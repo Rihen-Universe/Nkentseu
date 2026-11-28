@@ -1,0 +1,32 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_ssrniv.frag.nksl (20/11/2026, temps-reel-realiste-15) : les reflets dans l'ecran, un NIVEAU de la pyramide
+// (Include/NkSsr.glsli) : chaque texel couvre 4 x 4 texels du niveau d'en dessous ; rgb = leur MOYENNE (le flou du
+// cone de la rugosite), a = leur profondeur MINIMALE (la pyramide Hi-Z : une cellule dont le minimum est derriere le
+// rayon se saute entiere). Les texels hors de la source (taille non multiple de 4) sont ramenes au bord.
+//   pc.a = (largeur, hauteur de la source, -, -)
+@location(0) in  vec2 vUV;
+@location(0) out vec4 oColor;
+
+@binding(set=0, binding=0) uniform sampler2D uSource;
+
+layout(push_constant) uniform PC {
+    vec4 a;
+    vec4 b;
+} pc;
+
+@stage(fragment)
+@entry
+void main() {
+    ivec2 o = ivec2(gl_FragCoord.xy) * 4;
+    ivec2 m = ivec2(pc.a.xy) - ivec2(1, 1);
+    vec3 s = vec3(0.0, 0.0, 0.0);
+    float z = 1e30;
+    for (int j = 0; j < 4; j++) {
+        for (int i = 0; i < 4; i++) {
+            vec4 t = texelFetch(uSource, min(o + ivec2(i, j), m), 0);
+            s += t.rgb;
+            z = min(z, t.a);
+        }
+    }
+    oColor = vec4(s * 0.0625, z);
+}

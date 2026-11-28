@@ -1,0 +1,88 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_ssrresolve.frag.nksl (20/11/2026, temps-reel-realiste-16) : les reflets dans l'ecran, LA RECONSTRUCTION a pleine
+// resolution (NkRefletsEcran::RunResolveInPass) :
+//   1. SPATIALE : les quatre texels de la marche (demi-resolution) qui entourent le pixel, ponderes par la distance
+//      (bilineaire), la profondeur (3 % + 2 cm) et la normale (cos^16) de LEUR pixel plein contre celles du pixel : un
+//      reflet ne passe pas d'un objet a l'autre ni du sol au mur ;
+//   2. TEMPORELLE : l'historique (le resultat de l'image d'avant, reprojete par la position monde du pixel et la
+//      viewProj d'avant), borne au minimum / maximum de ces quatre texels (pas de fantome), melange au poids
+//      passe2.y de l'image courante. La phase de la marche tourne : l'historique rassemble les quatre pixels du carre.
+// passe2.z = 1 : la COPIE (passe SsrStore) : la sortie = tSsrTrace (ici le resultat) lu au pixel.
+// Sortie : rgb premultiplie par la confiance, a = la confiance (lus par Include/NkSsrLire.glsli a l'image suivante).
+@location(0) in  vec2 vUV;
+@location(0) out vec4 oColor;
+
+@binding(set=0, binding=0) uniform sampler2D tSsrCouleur;
+@binding(set=0, binding=1) uniform sampler2D tSsrTrace;
+@binding(set=0, binding=2) uniform sampler2D tSsrHist;
+@binding(set=0, binding=3) uniform sampler2D tSsrLibre;
+@binding(set=0, binding=4) uniform sampler2D tSsrGeo;
+#include "Include/NkSsrPasse.glsli"
+
+@stage(fragment)
+@entry
+void main() {
+    ivec2 rsP = ivec2(gl_FragCoord.xy);
+    if (uCam.passe2.z > 0.5) {
+        oColor = texelFetch(tSsrTrace, rsP, 0);
+        return;
+    }
+    vec4 rsG = texelFetch(tSsrGeo, rsP, 0);
+    float rsW = texelFetch(tSsrCouleur, rsP, 0).a;
+    if (rsG.w <= 0.01 || rsG.z >= 0.8 || rsW >= 59999.0) {
+        oColor = vec4(0.0, 0.0, 0.0, 0.0);
+        return;
+    }
+    vec3 rsN = NkSsrOctDecode(rsG.xy);
+    ivec2 rsMax = ivec2(uCam.viewport) - ivec2(1, 1);
+    ivec2 rsHMax = ivec2(uCam.demi) - ivec2(1, 1);
+    ivec2 rsPh = ivec2(uCam.passe.xy);
+    vec2 rsHc = (vec2(rsP) - vec2(rsPh)) * 0.5;
+    vec2 rsH0f = floor(rsHc);
+    vec2 rsF = rsHc - rsH0f;
+    ivec2 rsH0 = ivec2(rsH0f);
+    vec4 rsAcc = vec4(0.0, 0.0, 0.0, 0.0);
+    float rsK = 0.0;
+    vec4 rsMn = vec4(1e30, 1e30, 1e30, 1e30);
+    vec4 rsMx = vec4(-1e30, -1e30, -1e30, -1e30);
+    for (int j = 0; j < 2; j++) {
+        for (int i = 0; i < 2; i++) {
+            ivec2 rsH = clamp(rsH0 + ivec2(i, j), ivec2(0, 0), rsHMax);
+            ivec2 rsS = min(rsH * 2 + rsPh, rsMax);
+            vec4 rsT = texelFetch(tSsrTrace, rsH, 0);
+            vec4 rsGs = texelFetch(tSsrGeo, rsS, 0);
+            float rsWs = texelFetch(tSsrCouleur, rsS, 0).a;
+            float rsKb = (i == 0 ? 1.0 - rsF.x : rsF.x) * (j == 0 ? 1.0 - rsF.y : rsF.y) + 0.01;
+            float rsKz = max(0.0, 1.0 - abs(rsWs - rsW) / (0.03 * rsW + 0.02));
+            float rsKn = pow(max(dot(NkSsrOctDecode(rsGs.xy), rsN), 0.0), 16.0);
+            float rsKv = (rsGs.w > 0.01 && rsGs.z < 0.8) ? 1.0 : 0.0;
+            float rsKk = rsKb * rsKz * rsKn * rsKv;
+            rsAcc += rsT * rsKk;
+            rsK += rsKk;
+            if (rsKk > 0.0) {
+                rsMn = min(rsMn, rsT);
+                rsMx = max(rsMx, rsT);
+            }
+        }
+    }
+    if (rsK < 1e-4) {
+        oColor = vec4(0.0, 0.0, 0.0, 0.0);
+        return;
+    }
+    vec4 rsCur = rsAcc * (1.0 / rsK);
+    vec4 rsRes = rsCur;
+    if (uCam.passe2.x > 0.5) {
+        vec3 rsPos = NkSsrPositionMonde(rsP, rsW);
+        vec4 rsC = uCam.vpAvant * vec4(rsPos, 1.0);
+        if (rsC.w > 1e-3) {
+            vec2 rsNd = rsC.xy / rsC.w;
+            vec2 rsQ = vec2((rsNd.x * 0.5 + 0.5) * uCam.viewport.x, (0.5 - 0.5 * uCam.ssrParams.y * rsNd.y) * uCam.viewport.y);
+            if (rsQ.x >= 0.0 && rsQ.y >= 0.0 && rsQ.x < uCam.viewport.x && rsQ.y < uCam.viewport.y) {
+                vec4 rsHist = texture(tSsrHist, rsQ / uCam.viewport);
+                rsHist = clamp(rsHist, rsMn, rsMx);
+                rsRes = mix(rsHist, rsCur, clamp(uCam.passe2.y, 0.0, 1.0));
+            }
+        }
+    }
+    oColor = rsRes;
+}

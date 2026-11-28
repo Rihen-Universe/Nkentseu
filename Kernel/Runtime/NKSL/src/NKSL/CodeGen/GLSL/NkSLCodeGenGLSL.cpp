@@ -666,7 +666,9 @@ namespace nkentseu {
 		// Règle (réplique NkShaderConvert::flip_vert_y, gardée par !stage_inputs.empty()) :
 		// flip seulement si le VS a des INPUTS (sinon fullscreen/skybox en NDC direct), ET
 		// des varyings en sortie (pas depth-only/shadow), ET pas 2D-pur-PC (push sans UBO).
-		const bool purePC = mHasPushConst && !mHasUBO;
+		// (18/11/2026) « @gl-flip-y » (glForceFlipYPosition) : ce VS n'a que des constantes poussees mais rend de la
+		// GEOMETRIE en convention Vulkan (motion.vert.nksl) ; le prendre pour du 2D pur le rasterisait a l'envers.
+		const bool purePC = mHasPushConst && !mHasUBO && !(mOpts && mOpts->glForceFlipYPosition);
 		const bool depthOnly = !mHasVaryingOut;
 		const bool flipY = mOpts && mOpts->glFlipYPosition && mStage == NkSLStage::NK_VERTEX &&
 						   (fn->isEntry || fn->name == "main") && fn->body &&

@@ -299,7 +299,28 @@ namespace nkentseu {
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 		glDeleteFramebuffers(1, &fbo);
 #else
-		glGetTextureImage(texId, (GLint)r.mipLevel, GL_RGBA, GL_UNSIGNED_BYTE, (GLsizei)(r.width * r.height * 4),
+		// (16/11/2026, reconstruction-3d) le TYPE relu suit le format interne de la texture : une cible RGBA16F est
+		// relue en demi-flottants (8 octets par pixel), RGBA32F en flottants (16), comme Vulkan copie ses pixels.
+		// Avant, tout etait converti en RGBA8 (4 octets) : une cible flottante relue donnait des valeurs absurdes
+		// (13 200, nan) a qui lisait 8 octets par pixel (banc NKSplatBancGPU --api=opengl, G1 a G4).
+		// Un appelant qui a dimensionne son tampon a 4 octets par pixel garde l'ancienne conversion en RGBA8
+		// (bornee a [0, 1]) : seul un tampon assez grand recoit les flottants.
+		GLint interne = 0;
+		glGetTextureLevelParameteriv(texId, (GLint)r.mipLevel, GL_TEXTURE_INTERNAL_FORMAT, &interne);
+		GLint64 tailleTampon = 0;
+		glGetNamedBufferParameteri64v(bufId, GL_BUFFER_SIZE, &tailleTampon);
+		const GLint64 pixels = (GLint64)r.width * (GLint64)r.height;
+		const GLint64 place = tailleTampon - (GLint64)r.bufferOffset;
+		GLenum type = GL_UNSIGNED_BYTE;
+		GLsizei octetsPixel = 4;
+		if (interne == GL_RGBA16F && place >= pixels * 8) {
+			type = GL_HALF_FLOAT;
+			octetsPixel = 8;
+		} else if (interne == GL_RGBA32F && place >= pixels * 16) {
+			type = GL_FLOAT;
+			octetsPixel = 16;
+		}
+		glGetTextureImage(texId, (GLint)r.mipLevel, GL_RGBA, type, (GLsizei)(r.width * r.height) * octetsPixel,
 						  (void *)r.bufferOffset);
 #endif
 		glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);

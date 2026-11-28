@@ -12,6 +12,12 @@
 @location(6) in vec4 vColor;
 
 @location(0) out vec4 fragColor;
+#ifdef NK_SSR_PASSE
+#ifndef NK_PBR_SSR_GEO
+// (20/11/2026, trr16) la cible des reflets dans l'ecran, seconde sortie de la passe Geometry (variante PBRSsrP ; plus bas)
+@location(1) out vec4 fragSsrGeo;
+#endif
+#endif
 
 @binding(set=0, binding=0)
 uniform CameraUBO {
@@ -48,6 +54,13 @@ uniform CameraUBO {
     // 0 sans sondes. Voir Include/NkSondes.glsli.
     vec4  sondeMin;
     vec4  sondeMax;
+#ifdef NK_PBR_SSR
+    // (20/11/2026, temps-reel-realiste-15) LES REFLETS DANS L'ECRAN : la seule variante PBRSsr (pbrssr.frag.nksl) les
+    // declare ; ce nuanceur-ci, sans NK_PBR_SSR, garde le texte d'avant. Voir Include/NkSsr.glsli.
+    mat4  ssrPrevViewProj;
+    vec4  ssrParams;
+    vec4  ssrParams2;
+#endif
 } uCam;
 
 @binding(set=1, binding=1)
@@ -211,6 +224,20 @@ uniform MaterialUBO {
 @binding(set=0, binding=26) uniform samplerCube tSkyEnvCube;
 @binding(set=0, binding=27) uniform sampler3D   tVoxelOpacity;
 @binding(set=0, binding=1)  uniform sampler3D   tSondes;   // (10/11/2026) les sondes d'irradiance (NkSondes.glsli)
+#ifdef NK_PBR_SSR
+#ifndef NK_SSR_PASSE
+// (20/11/2026, trr15) l'image PRECEDENTE et sa pyramide (NkRendererImpl : SsrCouleur, SsrNiv1-3), Vulkan seul
+@binding(set=0, binding=32) uniform sampler2D   tSsrCouleur;
+@binding(set=0, binding=33) uniform sampler2D   tSsrNiv1;
+@binding(set=0, binding=34) uniform sampler2D   tSsrNiv2;
+@binding(set=0, binding=35) uniform sampler2D   tSsrNiv3;
+#else
+// (20/11/2026, trr16) LA PASSE A PART (variante PBRSsrP, Include/NkSsrLire.glsli) : l'image PRECEDENTE (a = sa
+// profondeur lineaire) et le reflet que ses passes SsrTrace + SsrResolve y ont reconstruit ; 34 et 35 ne sont pas lus
+@binding(set=0, binding=32) uniform sampler2D   tSsrCouleur;
+@binding(set=0, binding=33) uniform sampler2D   tSsrReflet;
+#endif
+#endif
 @binding(set=0, binding=11) uniform sampler2DShadow tShadowAtlas;
 @binding(set=0, binding=12) uniform sampler2D       tShadowAtlasRaw;
 #include "Include/NkShadowAtlas.glsli"
@@ -252,6 +279,13 @@ float SampleLight3DCubeCookie(int idx, vec3 dir) {
 #define NK_VOXEL_BORNES_UCAM 1
 #include "Include/NkVoxelAO.glsli"
 #include "Include/NkSondes.glsli"
+#ifdef NK_PBR_SSR
+#ifndef NK_SSR_PASSE
+#include "Include/NkSsr.glsli"
+#else
+#include "Include/NkSsrLire.glsli"
+#endif
+#endif
 
 float SampleLight3DCookie(int idx, vec2 uv) {
     if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 0.0;
@@ -577,6 +611,29 @@ void main() {
         float f0Water = ((nWater - 1.0) / (nWater + 1.0)) * ((nWater - 1.0) / (nWater + 1.0));
         F0 = mix(F0, vec3(f0Water), waterK);
     }
+#ifdef NK_SSR_PASSE
+    // (20/11/2026, temps-reel-realiste-16) LA CIBLE DES REFLETS DANS L'ECRAN : le MEME calcul que le rendu jusqu'ici
+    // (normale de la carte, rugosite de l'ORM, de l'anticrenelage speculaire et du mouillage) donne xy = la normale en
+    // octaedre, z = la rugosite, w = le POIDS du reflet (Fresnel x LUT x occultation x la part que la rugosite lui laisse :
+    // le meme qu'au rendu, plus bas). Variante PBRSsrP : une SECONDE SORTIE de la passe Geometry (NK_SSR=1 ; un pipeline
+    // sans cette cible l'ignore). Variante PBRSsrGeo (NK_PBR_SSR_GEO, la pre-passe redessinee, NK_SSR_PREPASSE=1) : la
+    // sortie unique, puis le retour -- tout le reste (lumieres, sondes, ombres) est elimine par le compilateur.
+    {
+        float sgNdV = max(dot(N, V), 0.0);
+        vec3 sgFi = F_SchlickR(sgNdV, F0, rog);
+        vec2 sgBrdf = texture(tBRDFLUT, vec2(sgNdV, rog)).rg;
+        float sgPoids = dot(sgFi * sgBrdf.x + sgBrdf.y, vec3(0.2126, 0.7152, 0.0722)) * ao * (1.0 - smoothstep(0.55, 0.8, rog));
+        vec3 sgN = N / max(abs(N.x) + abs(N.y) + abs(N.z), 1e-6);
+        vec2 sgSg = vec2(sgN.x >= 0.0 ? 1.0 : -1.0, sgN.y >= 0.0 ? 1.0 : -1.0);
+        vec2 sgO = sgN.z >= 0.0 ? sgN.xy : (vec2(1.0, 1.0) - abs(vec2(sgN.y, sgN.x))) * sgSg;
+#ifdef NK_PBR_SSR_GEO
+        fragColor = vec4(sgO, rog, sgPoids);
+        return;
+#else
+        fragSsrGeo = vec4(sgO, rog, sgPoids);
+#endif
+    }
+#endif
     // Base tangente PARTAGEE pour l'anisotropie (Gram-Schmidt sur N) : les
     // tangentes de sommets si valides, repli stable sinon — meme robustesse
     // que la normal map.
@@ -950,6 +1007,27 @@ void main() {
     float mirrorMix = 1.0 - smoothstep(0.05, 0.50, rog);
     vec3 pref       = mix(vec3(1.0), mix(prefRough, prefMirror, mirrorMix), hasEnv);
     vec2 brdf       = texture(tBRDFLUT, vec2(max(dot(N,V),0.0), rog)).rg;
+#ifdef NK_PBR_SSR
+    // (20/11/2026, trr15) LE REFLET DANS L'ECRAN (Include/NkSsr.glsli), dans la direction DOMINANTE du lobe GGX (Lagarde
+    // 2014 : de R vers N quand la rugosite monte) ; a = la confiance, le reste revient aux sondes et au ciel. Coupe dans la
+    // passe miroir (reflectionFlags.x) et la ou il ne changerait rien de visible : son POIDS (Fresnel x LUT x occultation,
+    // x la part que la rugosite lui laisse) sous 1 % -- un mur mat vu de face ; fondu de 1 a 2 % (pas de couture). Mesure
+    // (critere_ssr S5b, 13 h 05) : sans cette coupe ni celle des fragments caches (NkSsrTracer), Geometry passait de 14 a
+    // 36 ms en 1080p sur la maison.
+    vec4 ssrR = vec4(0.0, 0.0, 0.0, 0.0);
+    float ssrPoids = dot(Fi * brdf.x + brdf.y, vec3(0.2126, 0.7152, 0.0722)) * ao * (1.0 - smoothstep(0.55, 0.8, rog));
+    if (uCam.ssrParams.x > 0.5 && uCam.reflectionFlags.x < 0.5 && ssrPoids > 0.01) {
+#ifndef NK_SSR_PASSE
+        float ssrA = rog * rog;
+        vec3 ssrDir = normalize(mix(N, R, (1.0 - ssrA) * (sqrt(1.0 - ssrA) + ssrA)));
+        ssrR = NkSsrTracer(vWorldPos, geomN, ssrDir, rog);
+#else
+        // (trr16) la passe a part : le reflet reconstruit pour CE point par l'image precedente (NkSsrLire.glsli)
+        ssrR = NkSsrLire(vWorldPos);
+#endif
+        ssrR.a *= smoothstep(0.01, 0.02, ssrPoids);
+    }
+#endif
     // GI à un rebond + AO en UN SEUL balayage de cônes : la grille de voxels
     // porte rgb = radiance réémise et a = opacité (cf. Include/NkVoxelAO.glsli),
     // donc l'AO est un produit dérivé du GI et ne coûte rien de plus.
@@ -967,6 +1045,10 @@ void main() {
     // sont déjà contraints. Sans occluder injecté, voxGI.xyz vaut 0 et ce terme
     // disparaît : le rendu par défaut est strictement inchangé.
     amb += kDi * albedo * voxGI.xyz * ao * uCam.iblStrength;
+#ifdef NK_PBR_SSR
+    // (trr15) le terme d'avant (dehors, ou sans sondes) : son reflet du ciel cede au reflet dans l'ecran, a sa confiance
+    amb += (ssrR.rgb - pref * uCam.iblStrength * uCam.iblColor.rgb * voxAO) * (Fi * brdf.x + brdf.y) * ao * ssrR.a;
+#endif
     // (10/11/2026) LES SONDES D'IRRADIANCE (sondeMax.w >= 2, Include/NkSondes.glsli) : le diffus
     // ambiant EST l'irradiance cuite par le traceur (le ciel, la lumiere multiple ; la lumiere directe
     // reste celle des lumieres ci-dessus). Sans sondes : rien ne change.
@@ -990,6 +1072,10 @@ void main() {
             // LA REFLEXION PAR LES SONDES : la ou le reflet R ne voit pas le ciel, il voit la piece --
             // E(R)/pi, la radiance moyenne autour de R ; la ou il voit le ciel (une baie), l'IBL.
             envSpec = mix(sdRf.rgb * (1.0 / PI), cielSpec, clamp(sdRf.a, 0.0, 1.0));
+#ifdef NK_PBR_SSR
+            // (trr15) LE REPLI : les sondes (et le ciel par la baie) la ou l'ecran ne sait pas ; le reflet dans l'ecran ailleurs
+            envSpec = mix(envSpec, ssrR.rgb, ssrR.a);
+#endif
             sdRfCC = sdRf;
         }
         vec3 ambSd = (kDi * albedo * Esd * (1.0 / PI) + envSpec * (Fi * brdf.x + brdf.y)) * ao;
@@ -997,6 +1083,20 @@ void main() {
         // le terme d'avant (ciel + grille voxel) reprend la main : des sondes ne rendent jamais
         // l'exterieur pire que sans elles. Mode 4 : sans fondu (contre-epreuve).
         float fondu = (uCam.sondeMax.w < 3.5 || uCam.sondeMax.w > 4.5) ? smoothstep(0.001, 0.01, sdE.a) : 0.0;
+        // (18/11/2026, temps-reel-realiste-5) ... MAIS SEULEMENT LA OU LE TERME D'AVANT EST VALABLE. Dans le tableau d'une
+        // baie, les sondes voisines voient le ciel (fondu a 1) et la grille voxel prend le point pour enfoui (voxAO ~ 0) :
+        // le terme d'avant y est NOIR, d'ou le lisere noir festonne de l'embrasure du sejour (1 613 pixels de L* < 25,
+        // traceur 0). Le fondu cede donc aux sondes la ou voxAO s'effondre. Et, plus largement, la ou le terme d'avant
+        // est plus SOMBRE que celui des sondes : au traceur, la facade a l'ombre est claire (le ciel, le rebond du gazon),
+        // et le terme d'avant la rendait noire. Le fondu reste ce qu'il etait la ou il servait (des sondes plus sombres
+        // que le terme d'avant dehors, archive du 10/11). Mode des sondes + 0,25 (NK_REALISTE_SANS=fondu_ao) : le fondu
+        // d'avant, la contre-epreuve.
+        float sdModeFr = uCam.sondeMax.w - floor(uCam.sondeMax.w);
+        if (sdModeFr < 0.2 || sdModeFr > 0.3) {
+            float sdLAvant = dot(amb, vec3(0.2126, 0.7152, 0.0722));
+            float sdLSondes = max(dot(ambSd, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
+            fondu *= smoothstep(0.05, 0.25, voxAO) * smoothstep(0.5, 1.0, sdLAvant / sdLSondes);
+        }
         amb = mix(ambSd, amb, fondu);
         sdFonduCC = fondu;
     }
@@ -1143,6 +1243,12 @@ void main() {
         }
         color = mix(color, uCam.fogColor.rgb, clamp(f, 0.0, 1.0));
     }
+#ifdef NK_PBR_SSR
+    // (trr15) LA SONDE DU REFLET (NK_SSR_SONDE) : 1 = le reflet dans l'ecran seul (x confiance), 2 = la confiance en gris.
+    // Le temoin de la convention d'ecran : le reflet seul doit montrer la piece en miroir, au bon endroit.
+    if (uCam.ssrParams2.w > 1.5) color = vec3(ssrR.a, ssrR.a, ssrR.a);
+    else if (uCam.ssrParams2.w > 0.5) color = ssrR.rgb * ssrR.a;
+#endif
     // ── GARDE-FOU NaN / Inf (dernier rempart) ────────────────────────────────
     // Un seul pixel NaN ecrit dans la cible HDR contamine toute la chaine de BLOOM
     // (chaque down/up moyenne ses taps : le NaN se propage) et ressort en un gros

@@ -90,6 +90,15 @@ namespace nkentseu {
 		};
 		NkRrAmbiantTempsReel NkRrCalculerAmbiant(float32 force, bool sansIbl, bool nuit);
 
+		/// (17/11/2026, temps-reel-realiste) LA PARITE SOLEIL / CIEL AVEC LE TRACEUR. Le soleil d'une ambiance avait deux
+		/// reglages sans lien : une « force » du temps reel (6 le jour, a la main) et un eclairement du traceur (80 000
+		/// lux -> 80). Et le ciel du temps reel (IBL, ciel des sondes) suit la force du soleil (mesure du 17/11 : forces
+		/// 6 et 80, exposition libre, MEME image, b* -2,1 les deux fois). Le rapport soleil / ciel du temps reel etait
+		/// donc 80 / 6 fois plus petit qu'au traceur : la piece n'etait eclairee que par le ciel (cyan, sans tache de
+		/// soleil). Ici : la force devient l'eclairement du traceur (lux x 1e-3) et le ciel est divise d'autant, il
+		/// garde son niveau d'avant. Sans lux, ou force deja >= lux x 1e-3 : rien ne change (facteur 1).
+		void NkRrPariteSoleilCiel(float32 force, float32 lux, float32 *forceOut, float32 *facteurCiel);
+
 		/// la cle d'exposition automatique du temps reel pour une cle du traceur (x kNkArgileCleTempsReel) ; 0,18 sans cle
 		float32 NkRrCleTempsReel(float32 cleTraceur);
 
@@ -100,6 +109,15 @@ namespace nkentseu {
 		/// ECLAIREMENT HORIZONTAL EGAL a celui du degrade d'avant ; rend le facteur applique
 		constexpr int32 kNkRrCielW = 256, kNkRrCielH = 128;
 		float32 NkRrCielPhysique(NkScArchviz &s, float32 turbidite);
+		/// (18/11/2026, temps-reel-realiste-3) LE CIEL DU TEMPS REEL A L'ECHELLE DU TRACEUR. Le temps reel normalise son
+		/// Hosek-Wilkie « zenith de reference = force du soleil » (NkRender3D, NkEnvironmentSystem), le traceur a
+		/// l'eclairement horizontal du degrade de la description (NkRrCielPhysique). Avec la parite 6 / 80, le ciel du
+		/// temps reel (vu, IBL, sondes) restait 21 fois plus fort qu'au traceur face au meme soleil (zenith 6 contre
+		/// 0,29) : vitre surexposee, blanchie par l'ACES ; piece eclairee par le ciel, cyan. Rend le facteur a poser
+		/// sur le ciel du temps reel (ciel vu, IBL) pour un soleil du ciel de force `forceSoleil` : le facteur du traceur
+		/// divise par cette force. `zenith`, `horizon`, `intensite` : le degrade de la description ; `sol6` : son soleil.
+		float32 NkRrFacteurCielTraceur(const float32 *zenith, const float32 *horizon, float32 intensite, const float32 *sol6,
+									   float32 turbidite, float32 forceSoleil);
 
 		// ── LES SONDES D'IRRADIANCE du temps reel (deplacees de NkRenduRealiste.cpp) ───────────────────────────
 		/// la scene des sondes selon l'ambiance : soleil blanc (argile en jour neutre), sans soleil, sans ciel (la nuit)

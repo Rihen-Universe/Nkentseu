@@ -125,5 +125,11 @@ namespace nkentseu {
 				uint32 mNextId = 1u;
 		};
 
+		// RÉSERVÉ AUX BANCS (25/11/2026) : remet le rayon contre un champ de hauteur
+		// sur l'ANCIEN chemin (sa boîte englobante), pour la contre-épreuve dans le
+		// même binaire (NKPhysics/tests/test_relief.cpp). Faux par défaut ; le produit
+		// ne l'appelle jamais. Fonction libre : la taille de NkWorld ne change pas.
+		void NkRayonChampAncien(bool actif) noexcept;
+
 	} // namespace collision
 } // namespace nkentseu

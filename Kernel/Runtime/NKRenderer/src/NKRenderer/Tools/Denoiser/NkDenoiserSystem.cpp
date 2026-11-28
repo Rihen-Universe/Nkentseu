@@ -3,12 +3,28 @@
 // =============================================================================
 #include "NkDenoiserSystem.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
+#include "NKRenderer/Tools/Denoiser/NkPontOIDN.h" // (24/11/2026, oidn) le pont, interne
 
 namespace nkentseu {
 	namespace renderer {
 
 		NkDenoiserSystem::~NkDenoiserSystem() {
 			Shutdown();
+		}
+
+		// (24/11/2026, oidn) une image en memoire : le pont OIDN (NkPontOIDN.cpp) ; le chemin des textures
+		// (Denoise, plus bas) reste celui d'avant -- InitOIDN rend toujours faux tant que la relecture d'une texture
+		// de la carte n'est pas branchee : le backend OIDN de ce chemin n'est pas annonce disponible a tort.
+		bool NkDenoiserSystem::DebruiterImage(const NkDenoiseImage &img, NkDenoiseBilan *bilan) {
+			return pontoidn::Debruiter(img, bilan);
+		}
+
+		bool NkDenoiserSystem::OIDNDisponible(const char **raison) {
+			return pontoidn::Charger(raison);
+		}
+
+		void NkDenoiserSystem::LibererOIDN() {
+			pontoidn::Liberer();
 		}
 
 		bool NkDenoiserSystem::Init(NkIDevice *device, NkDenoiserBackend preferredBackend,

@@ -181,6 +181,52 @@ namespace nkentseu {
 				}
 
 				// =============================================================
+				// (28/11/2026, blueprint-refonte-3) L'ECHELLE DE RENDU (NkGuiCanvasBackend.h, NkGlypheEchelle)
+				//   L'interface travaille en POINTS : sa taille est celle de la fenetre divisee par k, la souris
+				//   aussi (a l'application de la diviser : EchelleRendu()). Les polices de la coquille sont
+				//   rasterisees a leur taille physique puis converties. k = 1 (le defaut) : l'identite.
+				// =============================================================
+				/// L'echelle voulue pour cette mise en page (relue a chaque OnLayout). 1 par defaut : aucun jeu,
+				/// aucune application existante ne bouge tant qu'elle ne la redefinit pas.
+				virtual float32 EchelleVoulue(const NkLayoutInfo &lay) const noexcept {
+					(void)lay;
+					return 1.f;
+				}
+				float32 EchelleRendu() const noexcept {
+					return mEchelleRendu;
+				}
+				float32 LargeurLogique() const noexcept {
+					return static_cast<float32>(Layout().width) / mEchelleRendu;
+				}
+				float32 HauteurLogique() const noexcept {
+					return static_cast<float32>(Layout().height) / mEchelleRendu;
+				}
+				/// Pose k (borne a [1, 4]) : le dorsal, la taille de l'interface en points, les polices rechargees.
+				void AppliquerEchelle(float32 k) noexcept {
+					k = k < 1.f ? 1.f : (k > 4.f ? 4.f : k);
+					const bool change = k != mEchelleRendu;
+					mEchelleRendu = k;
+					mGuiBackend.PoserEchelle(k);
+					if (k != 1.f || change) {
+						mGuiContext.viewW = static_cast<int32>(LargeurLogique() + 0.5f);
+						mGuiContext.viewH = static_cast<int32>(HauteurLogique() + 0.5f);
+					}
+					if (change && mGuiReady) {
+						LoadFonts(TaillePoliceCorps(Layout()));
+					}
+				}
+				/// Une police chargee a sa taille PHYSIQUE (taille en points x EchelleRendu()) : ses metriques passent
+				/// en points, puis elle part au GPU. A k = 1 : TeleverserPolice, a l'identique.
+				bool ConvertirEtTeleverserPolice(nkgui::NkGuiFont &f) noexcept {
+					mGuiBackend.ConvertirPolice(f);
+					return TeleverserPolice(f);
+				}
+				/// Pour les bancs : la table de recalage d'une police convertie.
+				const NkTableEchelle *TableEchelle(uint32 texId) const noexcept {
+					return mGuiBackend.TableEchelle(texId);
+				}
+
+				// =============================================================
 				// AIDES DE TEXTE — DES RELAIS, plus des implementations.
 				//
 				// ⚠️ CORRECTION DU 2026-09-01. Elles etaient ecrites ICI, en
@@ -234,6 +280,7 @@ namespace nkentseu {
 						return false;
 					}
 
+					AppliquerEchelle(EchelleVoulue(lay)); // (blueprint-refonte-3) avant les polices : elles la suivent
 					LoadFonts(TaillePoliceCorps(lay));
 					mGuiContext.font = &mFontBody;
 					mGuiReady = true;
@@ -249,6 +296,33 @@ namespace nkentseu {
 					OnTick(deltaTime);
 				}
 
+				// (28/11/2026, nkora-plantage-07) LA PERTE DU PERIPHERIQUE (NkCanvasApp::ReprendreApresPerte) : les
+				// textures de l'interface (polices, images, logo) lachent leurs identifiants de dorsal avant la
+				// destruction de la cible, puis sont refaites UNE fois depuis leur copie CPU sur la cible neuve, sous les
+				// memes texId : l'application n'a rien a retéléverser. Les deux crochets ci-dessous lui restent.
+				void OnPeripheriquePerdu() final {
+					mGuiBackend.OublierGPU();
+					OnGuiPeripheriquePerdu();
+				}
+				void OnPeripheriqueRecree() final {
+					int32 echecs = 0;
+					const int32 refaites = mGuiBackend.RecreerGPU(Target().GetRenderer(), &echecs);
+					logger.Info("[nkcanvasgui] reprise : {0} textures refaites depuis leur copie CPU, {1} en echec", refaites, echecs);
+					OnGuiPeripheriqueRecree(refaites, echecs);
+				}
+				/// L'application sauve ce qui doit l'etre (avant la recreation, qui peut echouer).
+				virtual void OnGuiPeripheriquePerdu() {
+				}
+				/// Les textures sont refaites (`echecs` : celles qui ne l'ont pas ete).
+				virtual void OnGuiPeripheriqueRecree(int32 refaites, int32 echecs) {
+					(void)refaites;
+					(void)echecs;
+				}
+				/// Les textures que l'interface tient (polices + images) : les bancs de longue duree.
+				uint32 TexturesDeLInterface() const noexcept {
+					return mGuiBackend.TexturesTenues();
+				}
+
 				void OnRender(NkRenderWindow &target) final {
 					const math::NkVec2u size = target.GetSize();
 					mGuiContext.BeginFrame(mLastDelta);
@@ -261,6 +335,12 @@ namespace nkentseu {
 				void OnLayout(const NkLayoutInfo &layout) override {
 					if (!mGuiReady) {
 						return; // OnInit n'a pas encore tourne : rien a recharger
+					}
+					// (blueprint-refonte-3) l'echelle d'abord : si elle change, les polices se rechargent avec elle.
+					const float32 kAvant = mEchelleRendu;
+					AppliquerEchelle(EchelleVoulue(layout));
+					if (mEchelleRendu != kAvant) {
+						return;
 					}
 					const float32 wanted = TaillePoliceCorps(layout);
 					const float32 ecart = wanted > mLoadedPx ? wanted - mLoadedPx : mLoadedPx - wanted;
@@ -349,13 +429,16 @@ namespace nkentseu {
 					mFontBody.calageHampes = mFontTitle.calageHampes = mFontSmall.calageHampes = mCalagePolices;
 					mFontBody.contrasteCouverture = mFontTitle.contrasteCouverture = mFontSmall.contrasteCouverture = mContrastePolices;
 
-					const bool ok = mFontBody.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx) ||
-									mFontBody.LoadEmbedded(NkEmbeddedFontId::ProggyClean, bodyPx);
-					mFontTitle.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 1.85f);
-					mFontSmall.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 0.78f);
+					// (blueprint-refonte-3) rasterisees a leur taille PHYSIQUE (x k), puis ramenees en points
+					const float32 k = mEchelleRendu;
+					const bool ok = mFontBody.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * k) ||
+									mFontBody.LoadEmbedded(NkEmbeddedFontId::ProggyClean, bodyPx * k);
+					mFontTitle.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 1.85f * k);
+					mFontSmall.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 0.78f * k);
 
 					nkgui::NkGuiFont *fonts[3] = {&mFontBody, &mFontTitle, &mFontSmall};
 					for (int32 i = 0; i < 3; ++i) {
+						mGuiBackend.ConvertirPolice(*fonts[i]); // sans effet a k = 1
 						if (fonts[i]->pixels != nullptr && fonts[i]->atlasW > 0 && fonts[i]->atlasH > 0) {
 							mGuiBackend.UploadFontGray8(fonts[i]->TexId(), fonts[i]->pixels, fonts[i]->atlasW,
 														fonts[i]->atlasH);
@@ -377,6 +460,7 @@ namespace nkentseu {
 				NkGuiCanvasBackend mGuiBackend;
 				nkgui::NkGuiFont mFontBody, mFontTitle, mFontSmall;
 				float32 mLoadedPx = 0.f;
+				float32 mEchelleRendu = 1.f; ///< (blueprint-refonte-3) l'echelle de rendu (AppliquerEchelle)
 				float32 mLastDelta = 1.f / 60.f;
 				bool mGuiReady = false;
 				bool mLogoPret = false;

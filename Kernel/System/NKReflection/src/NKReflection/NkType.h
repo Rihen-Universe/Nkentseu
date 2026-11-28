@@ -493,6 +493,21 @@ namespace nkentseu {
 				return NkTypeCategory::NK_FLOAT64;
 			}
 
+			// (26/11/2026, ecs-std-3) Les entiers que les alias nk_int* ne nomment pas tombaient en NK_CLASS :
+			// `char` (nk_int8 est `signed char`, un AUTRE type), `long` et `unsigned long` (nk_int32 est `int`,
+			// nk_int64 `long long` : `long` n'est aucun des deux, 32 bits sous Windows, 64 sous Linux et Android).
+			// Chacun prend la catégorie entière de sa taille et de son signe (le lecteur et l'écrivain de NkProperty
+			// copient des octets : la même disposition). NK_nk_char reste sans lecteur : il n'est pas employé.
+			if (traits::NkIsSame<T, char>::value) {
+				return traits::NkIsSigned<char>::value ? NkTypeCategory::NK_INT8 : NkTypeCategory::NK_UINT8;
+			}
+			if (traits::NkIsSame<T, long>::value) {
+				return sizeof(long) == 8u ? NkTypeCategory::NK_INT64 : NkTypeCategory::NK_INT32;
+			}
+			if (traits::NkIsSame<T, unsigned long>::value) {
+				return sizeof(unsigned long) == 8u ? NkTypeCategory::NK_UINT64 : NkTypeCategory::NK_UINT32;
+			}
+
 			if (traits::NkIsEnum<T>::value) {
 				return NkTypeCategory::NK_ENUM;
 			}

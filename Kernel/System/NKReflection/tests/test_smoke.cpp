@@ -72,6 +72,16 @@ TEST_CASE(NKReflectionSmoke, VariantFloatAndString) {
 // garder les membres accessibles dans le test, on declare chaque membre dans une
 // section `public:` puis on reflechit via NKENTSEU_REFLECT_PROPERTY (qui ajoute
 // l'accesseur + le registrar d'auto-enregistrement).
+//
+// ecs-std-4 (26/11/2026), zéro avertissement : NKENTSEU_REFLECT_CLASS ajoute `virtual GetClass()`, donc Monster
+// n'est pas « standard layout », et l'offsetof de NKENTSEU_REFLECT_PROPERTY (NkRegistry.h) donnait trois
+// -Winvalid-offsetof (lignes de health, speed, name). offsetof sur une telle classe est « conditionnellement pris
+// en charge » en C++17 ; Clang le calcule exactement pour une classe sans base virtuelle, ce qu'est Monster (le
+// banc GetSetValueGenericRoundTrip le vérifie en relisant les trois champs). L'avertissement est donc tu ICI
+// seulement, autour de la classe ; ce que le banc vérifie ne change pas. La racine (la macro elle-même) touche
+// un en-tête lu par tout le moteur : lot à part.
+NKENTSEU_DISABLE_WARNING_PUSH
+NKENTSEU_DISABLE_WARNING_CLANG("-Winvalid-offsetof")
 class Monster {
 		NKENTSEU_REFLECT_CLASS(Monster)
 	public:
@@ -84,6 +94,7 @@ class Monster {
 		nkentseu::NkString name;
 		NKENTSEU_REFLECT_PROPERTY(name)
 };
+NKENTSEU_DISABLE_WARNING_POP
 
 // Enregistrement de la classe dans le registre global (auto avant main()).
 NKENTSEU_REGISTER_CLASS(Monster)

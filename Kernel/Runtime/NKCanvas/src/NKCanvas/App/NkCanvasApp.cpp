@@ -17,6 +17,7 @@
 //      de redimensionnement ne viendra le dire.
 // =============================================================================
 #include "NKCanvas/App/NkCanvasApp.h"
+#include "NKCanvas/Core/NkIGraphicsContext.h" // (nkora-plantage-07) IsValid du contexte : la perte du peripherique
 
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkKeyboardEvent.h"
@@ -72,6 +73,31 @@ namespace nkentseu {
 					mCapturePath = a.SubStr(10);
 				} else if (a.StartsWith("--capture-frame=")) {
 					mCaptureFrame = NkString(a.SubStr(16)).ToInt32();
+				} else if (a.StartsWith("--densite=")) {
+					// --densite=D : les pixels par point que l'application recoit (NkLayoutInfo::density).
+					const float32 d = NkString(a.SubStr(10)).ToFloat32();
+					if (d > 0.f && d <= 8.f) {
+						mDensiteImposee = d;
+					} else {
+						logger.Warnf("[nkcanvasapp] %s ignoree : densite attendue dans ]0, 8]\n", a.CStr());
+					}
+				} else if (a.StartsWith("--zone-sure=")) {
+					// --zone-sure=H,B[,G,D] : la zone sure en pixels (encoche, barre d'etat, indicateur de geste).
+					float32 v[4] = {0.f, 0.f, 0.f, 0.f};
+					NkString reste = a.SubStr(12);
+					int32 k = 0;
+					while (k < 4 && reste.Size() > 0) {
+						const int32 virgule = reste.Find(",");
+						const NkString morceau = virgule >= 0 ? NkString(reste.SubStr(0, static_cast<uint32>(virgule))) : reste;
+						v[k++] = morceau.ToFloat32();
+						reste = virgule >= 0 ? NkString(reste.SubStr(static_cast<uint32>(virgule) + 1)) : NkString();
+					}
+					if (k >= 2) {
+						mZoneSureImposee = true;
+						mZoneSure = NkSafeAreaInsets(v[0], v[1], v[2], v[3]);
+					} else {
+						logger.Warnf("[nkcanvasapp] %s ignoree : forme attendue H,B[,G,D] (pixels)\n", a.CStr());
+					}
 				} else if (a.StartsWith("--taille=")) {
 					// --taille=LxH : impose la taille de la fenetre.
 					//
@@ -222,6 +248,17 @@ namespace nkentseu {
 				mTarget->Clear(mConfig.clearColor);
 				OnRender(*mTarget);
 				mTarget->Display();
+
+				// (28/11/2026, nkora-plantage-07) LE PERIPHERIQUE PERDU (DXGI_ERROR_DEVICE_REMOVED...) : le contexte
+				// s'est marque invalide. Avant, rien ne le regardait : l'ecran restait fige, la logique continuait, et
+				// chaque texture echouait a chaque image (NKORA 0.7 chez Rodolf, 28/11, 17 h 30).
+				if (mTarget->GetContext() != nullptr && !mTarget->GetContext()->IsValid()) {
+					ReprendreApresPerte();
+					if (!mRunning) {
+						break;
+					}
+					continue;
+				}
 
 				CadencerTrame(chronoTrame);
 
@@ -411,6 +448,51 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
+		// ChoisirLaCarte — NK_GPU et NK_SANS_VSYNC (27/11/2026, budget de NKORA)
+		//
+		// « Le budget se MESURE sur l'API graphique du systeme, sur la carte
+		// INTEGREE » (Rodolf, 27/11). Sans reglage, DX11 et DX12 prennent la carte
+		// la plus performante (DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE) : sur un
+		// portable a deux cartes, la NVIDIA, jamais la machine modeste.
+		//   NK_GPU=integree (ou economie)    la carte la plus econome (l'integree)
+		//   NK_GPU=performance (ou dediee)   la plus performante (le defaut DX)
+		//   NK_GPU=<n>                       l'adaptateur n de DXGI
+		//   NK_SANS_VSYNC=1                  sans synchro verticale : une mesure
+		//                                    voit le vrai temps d'une image
+		// ⚠️ Une valeur inconnue SE DIT (comme --backend) ; la carte RETENUE est
+		// ecrite par le dorsal (« Using adapter », DX11).
+		// Une fonction libre du fichier, pas un membre : l'en-tete (et la taille
+		// de NkCanvasApp chez ses utilisateurs) ne change pas.
+		// =====================================================================
+		static void ChoisirLaCarte(NkContextDesc &desc) {
+			const char *carte = env::GetEnvVar("NK_GPU");
+			if (carte != nullptr && carte[0] != '\0') {
+				const NkString v(carte);
+				if (v == "integree" || v == "economie") {
+					desc.gpu.preference = NkGpuPreference::NK_LOW_POWER;
+				} else if (v == "performance" || v == "dediee") {
+					desc.gpu.preference = NkGpuPreference::NK_HIGH_PERFORMANCE;
+				} else if (carte[0] >= '0' && carte[0] <= '9') {
+					desc.gpu.adapterIndex = v.ToInt32();
+				} else {
+					logger.Warn("[nkcanvasapp] NK_GPU={0} inconnu (integree, performance ou un numero) : carte par defaut",
+								carte);
+					return;
+				}
+				logger.Info("[nkcanvasapp] carte demandee par NK_GPU={0}", carte);
+			}
+			const char *sansVsync = env::GetEnvVar("NK_SANS_VSYNC");
+			if (sansVsync != nullptr && sansVsync[0] == '1') {
+				desc.dx11.vsync = false;
+				desc.dx12.vsync = false;
+				desc.vulkan.vsync = false;
+				desc.metal.vsync = false;
+				desc.opengl.swapInterval = NkGLSwapInterval::Immediate;
+				logger.Info("[nkcanvasapp] NK_SANS_VSYNC=1 : sans synchro verticale");
+			}
+		}
+
+		// =====================================================================
 		// CreateWindowAndTarget
 		// =====================================================================
 		bool NkCanvasApp::CreateWindowAndTarget() {
@@ -442,6 +524,14 @@ namespace nkentseu {
 				const char *cachee = env::GetEnvVar("NK_FENETRE_CACHEE");
 				if (cachee != nullptr && cachee[0] == '1') {
 					cfg.visible = false;
+					// (19/11/2026) Une fenetre cachee de capture peut etre PLUS GRANDE que le bureau : un telephone
+					// 3x (--taille=1170x2532) sur un ecran de 1440 lignes. Sans plafond declare, Windows ramene la
+					// fenetre a la taille de l'ecran (la capture sortait en 1170x1421, une autre mise en page) ; le
+					// plafond, pose a la taille demandee, remplace celui de l'ecran (WM_GETMINMAXINFO de NKWindow).
+					if (cfg.maxWidth >= 0xFFFFu && cfg.width > 0u)
+						cfg.maxWidth = cfg.width;
+					if (cfg.maxHeight >= 0xFFFFu && cfg.height > 0u)
+						cfg.maxHeight = cfg.height;
 				}
 			}
 
@@ -452,6 +542,7 @@ namespace nkentseu {
 
 			NkContextDesc desc;
 			desc.api = mBackendResolu;
+			ChoisirLaCarte(desc);
 
 			// Les dorsaux a essayer, dans l'ordre. Un seul, sauf sur macOS quand
 			// le dorsal vient du defaut de la plateforme : l'ordre complet
@@ -513,6 +604,51 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
+		// ReprendreApresPerte — (28/11/2026, nkora-plantage-07)
+		// =====================================================================
+		//  UNE reprise par perte : l'application lache ses identifiants de dorsal
+		//  et sauve ce qui doit l'etre (OnPeripheriquePerdu), la cible (contexte +
+		//  dorsal 2D) est detruite puis RECREEE avec le meme dorsal et la meme
+		//  carte, la mise en page est refaite, puis l'application refait ses
+		//  textures (OnPeripheriqueRecree). Si la cible ne se recree pas, ou si
+		//  le peripherique se perd plus de PERTES_MAX fois, l'application le dit
+		//  (OnPeripheriqueIrrecuperable) et la boucle s'arrete proprement, au
+		//  lieu d'echouer a chaque image.
+		void NkCanvasApp::ReprendreApresPerte() {
+			static constexpr int32 PERTES_MAX = 3;
+			++mPertesDuPeripherique;
+			logger.Error("[nkcanvasapp] peripherique graphique perdu (perte {0} sur {1} admises) : recreation de la cible",
+						 mPertesDuPeripherique, PERTES_MAX);
+			OnPeripheriquePerdu();
+			auto &alloc = memory::NkGetDefaultAllocator();
+			if (mTarget != nullptr) {
+				alloc.Delete(mTarget);
+				mTarget = nullptr;
+			}
+			if (mPertesDuPeripherique <= PERTES_MAX) {
+				NkContextDesc desc;
+				desc.api = mBackendResolu;
+				ChoisirLaCarte(desc);
+				mTarget = alloc.New<NkRenderWindow>(mWindow, desc);
+				if (mTarget != nullptr && !mTarget->IsValid()) {
+					alloc.Delete(mTarget);
+					mTarget = nullptr;
+				}
+			}
+			if (mTarget == nullptr) {
+				logger.Error("[nkcanvasapp] reprise IMPOSSIBLE apres la perte {0} : l'application s'arrete proprement",
+							 mPertesDuPeripherique);
+				OnPeripheriqueIrrecuperable();
+				mRunning = false;
+				return;
+			}
+			RefreshLayout(true);
+			OnPeripheriqueRecree();
+			logger.Info("[nkcanvasapp] reprise apres la perte {0} : cible recreee ({1}), la partie continue",
+						mPertesDuPeripherique, NkGraphicsApiName(mBackendResolu));
+		}
+
+		// =====================================================================
 		// RefreshLayout — appele a chaque trame, ne fait rien si rien n'a bouge
 		// =====================================================================
 		void NkCanvasApp::RefreshLayout(bool force) {
@@ -520,7 +656,17 @@ namespace nkentseu {
 				return;
 			}
 			const math::NkVec2u size = mTarget->GetSize();
-			if (!force && size.x == mLastWidth && size.y == mLastHeight) {
+			// La densite et la zone sure se relisent a chaque trame : un changement de DPI (fenetre passee sur un
+			// autre ecran, echelle de Windows a 150 %) ou de zone sure SANS changement de taille doit lui aussi
+			// rappeler OnLayout (19/11/2026 : seule la taille etait comparee).
+			float32 densite = mDensiteImposee > 0.f ? mDensiteImposee : mWindow.GetDpiScale();
+			if (densite <= 0.f) {
+				densite = 1.f;
+			}
+			const NkSafeAreaInsets zone = mZoneSureImposee ? mZoneSure : mWindow.GetSafeAreaInsets();
+			const bool memeZone = zone.top == mLayout.safeArea.top && zone.bottom == mLayout.safeArea.bottom &&
+								  zone.left == mLayout.safeArea.left && zone.right == mLayout.safeArea.right;
+			if (!force && size.x == mLastWidth && size.y == mLastHeight && densite == mLayout.density && memeZone) {
 				return;
 			}
 
@@ -535,11 +681,8 @@ namespace nkentseu {
 
 			mLayout.width = size.x;
 			mLayout.height = size.y;
-			mLayout.density = mWindow.GetDpiScale();
-			if (mLayout.density <= 0.f) {
-				mLayout.density = 1.f;
-			}
-			mLayout.safeArea = mWindow.GetSafeAreaInsets();
+			mLayout.density = densite;
+			mLayout.safeArea = zone;
 			OnLayout(mLayout);
 		}
 

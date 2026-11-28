@@ -1,0 +1,205 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// foliagenoge.frag.nksl — le feuillage de NOGE (28/11/2026, noge-realisme-1), VARIANTE de « Foliage » posee par
+// NkRenduNoge. Le corps est celui de foliage.frag.nksl (deux faces, decoupe, transmission, ambiance du ciel) ; ce qui
+// change, et pourquoi :
+//
+// 1. LE LIEN OPENGL : voir foliagenoge.vert.nksl (le bloc de camera est le meme des deux cotes).
+//
+// 2. LA DECOUPE QUI GARDE SA COUVERTURE AU LOIN. Les feuilles sont des cartes a l'alpha net (0 ou 1, l'atlas
+//    *_feuilles_v4.png). Leurs mipmaps (Lanczos3) MOYENNENT l'alpha : au loin, une feuille est une tache d'alpha
+//    0,3 a 0,6, et le seuil decide d'un pixel a l'autre, d'une image a l'autre, si elle existe : c'est le
+//    clignotement du feuillage (la carte de --banc=mouvement, 28/11). Le remede publie (B. Golus, « Anti-aliased
+//    alpha test : the esoteric alpha to coverage », 2017) : multiplier l'alpha par 1 + 0,25 x le niveau de mip
+//    calcule, et couper a 0,5 ; la part de la feuille qui passe le seuil reste celle de la pleine resolution.
+//    Avant : seuil 0,1 sur l'alpha brut (une tache de mip passait toujours : des feuilles grossies et pleines).
+//
+// 3. LA TEINTE TRANSMISE : celle de la feuille quand le materiau n'en pose pas (voir plus bas).
+//
+// 4. LA DIFFUSE ENVELOPPANTE (« wrap », le modele deux faces du feuillage des moteurs de jeu) : une feuille n'est pas
+//    un mur ; la lumiere diffuse dans la couronne, une feuille de biais au soleil n'est pas noire. Avec N.L seul, la
+//    moitie des feuilles (normales au hasard) sortait presque noire sur un sol clair : un feuillage sombre et tres
+//    contraste, qui clignote davantage en mouvement (mesure du 28/11).
+//
+// NK_FEUILLAGE_MASQUE (la variante FoliageMasque, pour le banc seul) : la meme decoupe, puis un magenta tres fort
+// (le banc de mouvement range ces pixels dans le masque du feuillage).
+@location(0) in vec3 vWorldPos;
+@location(1) in vec3 vNormal;
+@location(2) in vec2 vUV;
+@location(3) in vec4 vColor;
+@location(0) out vec4 fragColor;
+
+@binding(set=0, binding=0)
+uniform CameraUBO {
+    mat4  view, proj, viewProj, invViewProj;
+    vec4  camPos, camDir; vec2 viewport; float time, deltaTime;
+    float iblStrength;
+    float _p0, _p1, _p2;
+    mat4  mirrorViewProj;
+    vec4  reflectionFlags;
+    vec4  viewOpts;
+    vec4  iblColor;      // .xyz = teinte de l'ambiance (World Color) ; .w = 1 si un monde est charge
+} uCam;
+
+@binding(set=1, binding=1)
+uniform ObjectUBO {
+    mat4  model, normalMatrix; vec4 tint;
+    float metallic, roughness, aoStrength, emissiveStrength;
+    float normalStrength, clearcoat, clearcoatRoughness, subsurface;
+    vec4  subsurfaceColor;
+    vec4  shadowOverrides;
+    vec4  triplanarParams;
+} uObj;
+
+@binding(set=0, binding=2)
+uniform LightsUBO {
+    vec4  positions[32], colors[32], directions[32], angles[32];
+    int   count; int _pad0; int _pad1; int _pad2;
+    vec4  extras[32];
+} uLights;
+
+#include "Include/NkLightCommon.glsli"
+
+struct NkShadowSlot {
+    mat4 shadowMatrix;
+    vec4 tileUV;
+    vec4 lightPosOrDir;
+    vec4 packedIds;
+};
+@binding(set=0, binding=3)
+uniform ShadowSlotsUBO {
+    NkShadowSlot slots[256];
+    vec4 firstSlotPerLight[8];
+    vec4 slotCountPerLight[8];
+    vec4 globalCfg;
+    vec4 biasParams;
+} uShadows;
+@binding(set=0, binding=11) uniform sampler2DShadow tShadowAtlas;
+@binding(set=0, binding=12) uniform sampler2D tShadowAtlasRaw;
+#include "Include/NkShadowAtlas.glsli"
+
+@binding(set=2, binding=8)
+uniform MaterialUBO {
+    vec4  albedo;
+    vec4  emissive;
+    float metallic;
+    float roughness;
+    float ao;
+    float emissiveStrength;
+    float normalStrength;
+    float clearcoat;
+    float clearcoatRough;
+    float subsurface;
+    vec4  subsurfaceColor;
+    float anisotropy;
+    float sheen;
+    float reflFloorFaceMode;
+    float reflBlend;
+} uMat;
+
+@binding(set=2, binding=3) uniform sampler2D tAlbedo;
+@binding(set=0, binding=8) uniform samplerCube tEnvIrradiance;
+
+// Le niveau de mip que le materiel prend (isotrope) : la plus grande empreinte du pixel, en texels.
+float NkFeuilleMip(vec2 uv, vec2 taille) {
+    vec2 dx = dFdx(uv * taille);
+    vec2 dy = dFdy(uv * taille);
+    float d = max(dot(dx, dx), dot(dy, dy));
+    return max(0.5 * log2(max(d, 1e-8)), 0.0);
+}
+
+@stage(fragment)
+@entry
+void main() {
+    vec4 albSamp = texture(tAlbedo, vUV) * uMat.albedo * vColor;
+    vec3 albedo  = albSamp.rgb;
+    // LA DECOUPE QUI GARDE SA COUVERTURE (voir l'en-tete, point 2)
+    //   if (albSamp.a < 0.1) discard;   // foliage.frag.nksl
+    float mipF  = NkFeuilleMip(vUV, vec2(textureSize(tAlbedo, 0)));
+    float alpha = albSamp.a * (1.0 + 0.25 * mipF);
+#ifdef NK_FEUILLAGE_A2C
+    // (28/11/2026, noge-realisme-2) LA COUVERTURE ALPHA (variante FoliageNogeA2C, passe multi-échantillonnée, pipeline
+    // alphaToCoverage posé par NkMaterialSystem::SetFeuillageCouverture) : le bord de la feuille devient une couverture
+    // partielle d'échantillons au lieu d'un pixel tout ou rien. L'alpha est d'abord aiguisé sur la largeur d'un pixel
+    // (Golus 2017 : (a - 0,5) / fwidth(a) + 0,5) : la feuille garde son contour net de près, et le bord tient un pixel.
+    float largeurA = abs(dFdx(alpha)) + abs(dFdy(alpha)); // fwidth(alpha)
+    float nette = clamp((alpha - 0.5) / max(largeurA, 0.0001) + 0.5, 0.0, 1.0);
+    // Au loin (mip >= 2), la feuille est plus petite que le pixel : l'alpha moyenné du mip EST sa couverture ; l'aiguiser
+    // rendait au pixel un tout-ou-rien (mesure du 28/11 : a2c aiguisée partout 7,39 contre 7,40 sans couverture).
+    float couverture = mix(nette, clamp(alpha, 0.0, 1.0), clamp(mipF - 1.0, 0.0, 1.0));
+    if (couverture <= 0.0) discard;
+#else
+    if (alpha < 0.5) discard;
+    // (28/11/2026, noge-realisme-3) ESSAYEE ET RETIREE : LA DECOUPE TRAMEE (alpha test hache, Wyman et McGuire 2017 ; le
+    // « dither » des masques d'opacite d'Unreal sous TAA), pour une couverture qui ne depende plus de la resolution :
+    //   float seuilTrame = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    //   if (albSamp.a <= seuilTrame) discard;
+    // MESURE (reference refaite avec elle) : F1' 10,20 contre 7,40, seconde difference du feuillage 18,0 contre 16,1 :
+    // le bruit de la trame coute plus que la couverture qu'elle corrige. La decoupe au seuil 0,5 reste.
+#endif
+
+#ifdef NK_FEUILLAGE_MASQUE
+    fragColor = vec4(40.0, 0.0, 40.0, 1.0);
+#else
+    vec3 N = normalize(vNormal);
+    vec3 camPosForV = uCam.camPos.xyz;
+    if (uCam.reflectionFlags.x > 0.5) camPosForV.y = -camPosForV.y;
+    vec3 V = normalize(camPosForV - vWorldPos);
+    if (dot(N, V) < 0.0) N = -N;
+
+    // LA TEINTE TRANSMISE (point 3 de l'en-tete) : celle du materiau s'il en pose une (subsurface > 0), sinon celle
+    // de la feuille. foliage.frag.nksl prenait subsurfaceColor des que non nulle, or sa valeur par defaut
+    // (NkPBRParams : 1 ; 0,5 ; 0,3, l'orange de la peau) n'est jamais nulle : toute couronne dont le materiau ne la
+    // posait pas (NkVegetationSystem) sortait ORANGE (mesure du 28/11, image 120 de l'ile).
+    //   vec3 transC = uMat.subsurfaceColor.rgb;
+    //   if (dot(transC, transC) < 1e-4) transC = albedo;
+    vec3 transC = (uMat.subsurface > 0.0) ? uMat.subsurfaceColor.rgb : albedo;
+    float transAmt = max(uMat.subsurface, 0.35);
+
+    vec3 dWdx = dFdx(vWorldPos);
+    vec3 dWdy = dFdy(vWorldPos);
+
+    vec3 total = vec3(0.0);
+    for (int i = 0; i < uLights.count && i < 32; i++) {
+        vec4 lPos = uLights.positions[i];
+        vec3 L    = (lPos.w < 0.5)
+                  ? normalize(-uLights.directions[i].xyz)
+                  : normalize(lPos.xyz - vWorldPos);
+
+        float shadow = (uLights.angles[i].z > 0.5 && uObj.shadowOverrides.x > 0.5)
+                       ? SampleLightShadowExD(i, vWorldPos, N, L, uObj.shadowOverrides.z, dWdx, dWdy) : 1.0;
+        // (28/11/2026, noge-realisme-2) LA LUMIÈRE QUI TRAVERSE LA COURONNE : une feuille à l'ombre des autres reçoit
+        // encore ce qu'elles laissent passer et diffusent (une feuille transmet de l'ordre du tiers de la lumière).
+        // La carte d'ombre, elle, les compte opaques : presque toute la couronne sortait éclairée par la seule ambiance,
+        // sombre sur le sol pâle (mesure de noge-realisme-1 : le contraste fait le clignotement). Plancher de 0,35.
+        //   (avant : l'ombre telle quelle)
+        shadow = 0.35 + 0.65 * shadow;
+        float areaE = NkAreaFormFactor(i, vWorldPos, N);
+        vec3  rad   = uLights.colors[i].rgb * uLights.colors[i].w * shadow
+                    * ((areaE >= 0.0) ? NkAreaRangeWindow(i, vWorldPos)
+                                      : NkLightAtt(i, vWorldPos));
+
+        // LA DIFFUSE ENVELOPPANTE (point 4 de l'en-tete) : (N.L + 0,5) / 1,5, et non N.L seul
+        //   float lamb = (areaE >= 0.0) ? areaE : max(dot(N, L), 0.0) * 0.31830989;
+        float lamb = (areaE >= 0.0) ? areaE : max((dot(N, L) + 0.5) / 1.5, 0.0) * 0.31830989;
+        total += albedo * lamb * rad;
+
+        float back  = max(dot(-N, L), 0.0);
+        float align = pow(max(dot(V, -L), 0.0), 3.0);
+        float backE = (areaE >= 0.0) ? NkAreaFormFactor(i, vWorldPos, -N) : back * 0.31830989;
+        total += transC * backE * (0.35 + 0.65 * align) * transAmt * rad;
+    }
+
+    float hasEnv = uCam.iblColor.w;
+    vec3 irrF = mix(vec3(1.0), textureLod(tEnvIrradiance, N, 0.0).rgb, hasEnv);
+    vec3 irrB = mix(vec3(1.0), textureLod(tEnvIrradiance, -N, 0.0).rgb, hasEnv);
+    vec3 amb = (irrF * albedo + irrB * transC * transAmt) * uCam.iblStrength * uCam.iblColor.rgb * uMat.ao;
+    total += amb;
+    if (uLights.count == 0) total += albedo * 0.25;
+
+#ifdef NK_FEUILLAGE_A2C
+    fragColor = vec4(total, couverture);
+#else
+    fragColor = vec4(total, 1.0);
+#endif
+#endif
+}

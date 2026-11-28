@@ -107,6 +107,24 @@ namespace nkentseu {
 				// ecran, et le consommateur n'aurait aucun moyen de le savoir.
 				void FlushMotionVectors(NkICommandBuffer *cmd, NkRenderPassHandle rp);
 
+				// (20/11/2026, temps-reel-realiste-16) LA PRE-PASSE DES REFLETS DANS L'ECRAN (passe SsrGeo, apres Geometry) :
+				// redessine les SEULS dessins candidats (gabarit PBR, rugosite du dessin < 0,8 ou carte ORM) avec la
+				// variante PBRSsrGeo (pbr.frag.nksl, NK_PBR_SSR_GEO) : normale en octaedre, rugosite, poids du reflet.
+				// Profondeur LUE (LESS_EQUAL), jamais ecrite : le nuanceur de sommets est celui du rendu (PBRSsrP), la
+				// profondeur retombe au bit. Les jeux d'objets sont ceux que FlushOpaque a remplis pour CETTE image
+				// (retenus si SetSsrGeo(true)). Une pre-passe COMPLETE (comme MotionVectors) coute 2,3 a 2,5 ms sur la
+				// maison (journaux du -15) : plus que tout le budget, d'ou la restriction.
+				void SetSsrGeo(bool actif) {
+					mSsrGeoActif = actif;
+				}
+				// (trr16) LA CIBLE DES REFLETS EN SECONDE SORTIE DE GEOMETRY (le chemin par defaut de NK_SSR=1) : le pipeline
+				// PBR opaque et ceux des gabarits PBR / archviz opaques declarent une seconde cible ecrite (la variante PBRSsrP
+				// y sort normale, rugosite et poids). A poser AVANT la creation des pipelines. Limite connue : une passe miroir
+				// (une seule cible) ne peut plus reprendre ces pipelines -- reflets plans et reflets dans l'ecran ne vont pas
+				// ensemble dans ce mode.
+				void SetSsrMrt(bool actif);
+				void FlushSsrGeo(NkICommandBuffer *cmd, NkRenderPassHandle rp);
+
 				// Emet les overlays 3D. A appeler UNIQUEMENT depuis la passe dediee.
 				void FlushOverlay3D(NkICommandBuffer *cmd);
 
@@ -169,6 +187,17 @@ namespace nkentseu {
 				}
 				bool SondesActives() const {
 					return mSondesActives;
+				}
+				// (20/11/2026, temps-reel-realiste-15) LES REFLETS DANS L'ECRAN (variante PBRSsr, Include/NkSsr.glsli) :
+				// les quatre cibles de l'image PRECEDENTE (SsrCouleur, SsrNiv1-3 : bindings 32 a 35 du jeu global),
+				// la viewProj reelle de cette image, et les parametres (voir NkSsr.glsli : ssrParams, ssrParams2).
+				// Appele par NkRendererImpl dans la passe Geometry, AVANT Flush ; les cibles se lient au debut de
+				// Flush, avant que le jeu ne soit lie (Vulkan : pas de mise a jour d'un jeu deja lie). Sans appel,
+				// ou apres CoupeSsr : les champs a zero (le nuanceur PBR par defaut ne les lit pas).
+				void SetSsr(const NkTextureHandle cibles[4], const NkMat4f &prevViewProj, const NkVec4f &params,
+							const NkVec4f &params2);
+				void CoupeSsr() {
+					mSsrActif = false;
 				}
 
 				// Render des opaques castShadow=true depuis la perspective de la
@@ -265,6 +294,21 @@ namespace nkentseu {
 					return mTAAJitter;
 				}
 
+				// (25/11/2026, temps-reel-realiste-18) E1, L'AGRANDISSEMENT TEMPOREL (NkTAAVersion.h, NK_AGRANDIR) : la scene
+				// est rendue a la taille CALCULEE (w x h), plus petite que celle d'OnResize ; la gigue s'exprime en pixels
+				// calcules et parcourt `phases` phases de Halton (2, 3) au lieu de 8 ; le viewport de la camera (UBO) suit
+				// la taille calculee. (0, 0, 8) = le chemin d'avant, a l'identique.
+				void SetTailleRendu(uint32 w, uint32 h, uint32 phases) noexcept {
+					mRenduW = w;
+					mRenduH = h;
+					mTAAPhases = phases > 0u ? phases : 8u;
+				}
+
+				// la gigue SEULE de l'image (translation en NDC : [3][0], [3][1] ; identite sans gigue)
+				const NkMat4f &GetRenderJitter() const noexcept {
+					return mRenderJitter;
+				}
+
 				// Matrices EXACTEMENT celles utilisees pour rendre la frame courante
 				// (jitter TAA ET correction clip-Z [0,1] par backend comprises). Le
 				// TAA doit reprojeter avec ces matrices-la : les recalculer depuis la
@@ -272,6 +316,11 @@ namespace nkentseu {
 				// silencieusement (la profondeur lue vient de CETTE projection).
 				const NkMat4f &GetRenderViewProj() const noexcept {
 					return mRenderViewProj;
+				}
+				// (20/11/2026, trr15) la PROJECTION reellement utilisee (clip-Z et jitter compris) : les reflets dans
+				// l'ecran en tirent la profondeur lineaire (w = proj[3][2] / (d + proj[2][2]))
+				const NkMat4f &GetRenderProj() const noexcept {
+					return mRenderProj;
 				}
 
 				const NkMat4f &GetRenderInvViewProj() const noexcept {
@@ -292,6 +341,16 @@ namespace nkentseu {
 				// JITTEE : celle-la doit continuer d'utiliser les accesseurs du dessus.
 				const NkMat4f &GetRenderViewProjNoJitter() const noexcept {
 					return mRenderViewProjNoJitter;
+				}
+
+				// (28/11/2026, noge-realisme-2) l'origine flottante (NkRenderer::DecalerHistorique) : la vue x projection
+				// de l'image d'avant, que BeginScene archive pour les vecteurs de mouvement, passe dans le nouveau repere
+				// (VP x Translation(d)) ; appele entre deux images, avant BeginScene.
+				void DecalerHistorique(const math::NkVec3f &d) noexcept {
+					const NkMat4f t = NkMat4f::Translation(d);
+					mRenderViewProjNoJitter = mRenderViewProjNoJitter * t;
+					mPrevRenderViewProjNoJitter = mPrevRenderViewProjNoJitter * t;
+					mSsrPrevViewProj = mSsrPrevViewProj * t;
 				}
 
 				const NkMat4f &GetRenderInvViewProjNoJitter() const noexcept {
@@ -529,6 +588,12 @@ namespace nkentseu {
 				// des static_assert dans NkRender3D.cpp verifient que chaque bloc y tient.
 				static constexpr uint32 kObjectUBOBytes = 304;
 				uint32 mObjectPoolCap = kObjectPoolInitial;	   // capacité courante (dynamique)
+				bool mObjectPoolBloque = false; // (20/11/2026, trr16) un refus d'allocation a plafonne le pool (GrowObjectPool)
+				// (trr16) les blocs d'objet des projeteurs d'ombre, ecrits UNE fois par image et partages par les tuiles :
+				// le premier indice du pool, par passe (0 : RenderShadowPass, 1 : RenderShadowPassLinear) ; remis a
+				// kOmbreSansSlots par ResetFrame
+				static constexpr uint32 kOmbreSansSlots = 0xFFFFFFFFu;
+				uint32 mOmbreSlots[2] = {kOmbreSansSlots, kOmbreSansSlots};
 
 				// Nombre max de bones par skeleton (taille de l'UBO bones[N],
 				// std140). DOIT matcher mat4 bones[64] dans skin.vert.vk.glsl.
@@ -680,6 +745,22 @@ namespace nkentseu {
 				NkVec4f mSondesPremiere{0.f, 0.f, 0.f, 1.f}, mSondesDerniere{0.f, 0.f, 0.f, 2.f};
 				uint32 mSceneSamples = 1;	 // (12/11) MSAA de la passe Geometry
 				NkTextureHandle mSondesVide; // 1x1x1 : le binding 1 reste valide sans sondes
+				// (20/11/2026, trr15) les reflets dans l'ecran (SetSsr) ; mSsrLie : ce qui est lie a chaque jeu du
+				// cycle (on ne remet a jour un jeu que si ses cibles ont change : apres une reconstruction du graphe)
+				bool mSsrActif = false;
+				NkTextureHandle mSsrCibles[4];
+				NkMat4f mSsrPrevViewProj = NkMat4f::Identity();
+				NkVec4f mSsrParams{0.f, 0.f, 0.f, 0.f}, mSsrParams2{0.f, 0.f, 0.f, 0.f};
+				static constexpr uint32 kSsrJeuxMax = 8;
+				NkTextureHandle mSsrLie[kSsrJeuxMax][4];
+				// (trr16) la pre-passe des reflets (FlushSsrGeo) : le jeu d'objet de chaque dessin opaque de la passe
+				// principale (indice dans mOpaque ; invalide : pas dessine), retenu par FlushOpaque
+				bool mSsrGeoActif = false;
+				bool mSsrMrt = false;
+				NkVector<NkDescSetHandle> mSsrGeoObjets;
+				::nkentseu::NkShaderHandle mSsrGeoShader;
+				NkPipelineHandle mSsrGeoPipeline;
+				bool mSsrGeoEchec = false;
 				NkSamplerHandle mSondesVideSamp;
 				NkShaderLibrary *mShaderLib = nullptr;
 				NkResources *mResources = nullptr;
@@ -692,9 +773,13 @@ namespace nkentseu {
 				uint32 mTAAJitterIdx = 0;
 				NkMat4f mRenderViewProj = NkMat4f::Identity();
 				NkMat4f mRenderInvViewProj = NkMat4f::Identity();
+				NkMat4f mRenderProj = NkMat4f::Identity(); // (trr15) GetRenderProj
 				// Le meme couple sans le jitter (cf. GetRenderViewProjNoJitter).
 				NkMat4f mRenderViewProjNoJitter = NkMat4f::Identity();
 				NkMat4f mRenderInvViewProjNoJitter = NkMat4f::Identity();
+				// (17/11/2026) le jitter SEUL de l'image (identite sans TAA) : mRenderViewProj = mRenderJitter x
+				// mRenderViewProjNoJitter. La passe des vecteurs de mouvement en a besoin (cf. FlushMotionVectors).
+				NkMat4f mRenderJitter = NkMat4f::Identity();
 				// ── Vecteurs de mouvement (17/09/2026) ───────────────────────────
 				// La vue-projection de l'image PRECEDENTE, de-jittree, archivee UNE
 				// FOIS PAR IMAGE dans BeginScene (cf. le commentaire qui s'y trouve).
@@ -715,6 +800,9 @@ namespace nkentseu {
 				int32 mMatcapId = 0;		// index de matcap dans l'atlas (mode solid)
 				bool mMatcapCustom = false; // true = texture utilisateur (boule SEULE, pas l'atlas)
 				uint32 mW = 0, mH = 0; // taille courante (mise a jour par OnResize)
+				// (25/11/2026, trr18) E1 : la taille CALCULEE (0 = mW x mH) et les phases de la gigue (8 = le TAA natif)
+				uint32 mRenduW = 0, mRenduH = 0;
+				uint32 mTAAPhases = 8;
 				NkCullStats mCullStats; // stats frustum culling (reset par frame)
 
 				// Fallback material instance : utilise pour les drawcalls sans

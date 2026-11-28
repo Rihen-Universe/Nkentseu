@@ -1,0 +1,36 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_localexposure.frag.nksl : NKRenderer : EXPOSITION LOCALE : la grille de luminance (FS)
+// (18/11/2026, temps-reel-realiste-6) Unreal 5 « Local Exposure » en petit : chaque case de la grille (environ 32 x 32
+// pixels de l'image HDR) garde la MOYENNE de log2 de la luminance de sa zone (8 x 8 lectures bilineaires). Le rendu
+// des tons (PP_TonemapLE) en tire, pour chaque pixel, une BASE bilaterale (cases voisines, ponderees par la proximite
+// de luminance) : c'est elle qu'il comprime, le detail reste. Tout est en coordonnees de TEXTURE : la case (i, j)
+// couvre uv [i/l, (i+1)/l] x [j/h, (j+1)/h] de l'image HDR, et le rendu des tons la relit a la meme place.
+// Critere : Tests\temps_reel_realiste\listes\critere_x_exposition_locale.txt.
+
+@location(0) in  vec2 vUV;
+@location(0) out vec4 oLocal;
+
+@binding(set=0, binding=0) uniform sampler2D uHDR;
+
+layout(push_constant) uniform PC {
+    vec4 p0;   // (largeur de la grille, hauteur de la grille, _, _)
+} pc;
+
+@stage(fragment)
+@entry
+void main() {
+    vec2 cell = floor(gl_FragCoord.xy);
+    vec2 inv  = vec2(1.0 / max(pc.p0.x, 1.0), 1.0 / max(pc.p0.y, 1.0));
+    float s = 0.0;
+    for (int y = 0; y < 8; y = y + 1) {
+        for (int x = 0; x < 8; x = x + 1) {
+            vec2 uv = (cell + (vec2(float(x), float(y)) + 0.5) * 0.125) * inv;
+            vec3 c = texture(uHDR, uv).rgb;
+            float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+            s = s + log(max(l, 0.000001));
+        }
+    }
+    // log naturel -> log2 (1 / ln 2)
+    float m = s * (1.0 / 64.0) * 1.44269504;
+    oLocal = vec4(m, m, m, 1.0);
+}

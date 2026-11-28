@@ -6,6 +6,7 @@
 #include "NKMath/NkFunctions.h" // NkSqrt / NkCos (pas de <math.h> : regle projet)
 #include "NKTime/NkChrono.h"	// mesure du cout de la re-voxelisation / injection
 #include "NKMemory/NkFunction.h" // (09/11/2026) memory::NkSet
+#include "NKThreading/NkThreadPool.h" // (18/11/2026, trr8) l'injection en parallele
 #include <cstring>
 #include <cmath>
 #include <cstdlib> // getenv / atof (overrides de diagnostic NK_*)
@@ -346,8 +347,15 @@ namespace nkentseu {
 
 			const NkElapsedTime tInj0 = NkChrono::Now();
 			const float32 scale = mCfg.giScale > 1e-3f ? mCfg.giScale : 1e-3f;
-			uint32 lit = 0;
-			for (uint32 z = 0; z < mCfg.resZ; z++) {
+			// (18/11/2026, temps-reel-realiste-8) L'INJECTION EN PARALLELE, par tranche z : chaque voxel n'ecrit que ses 4 octets
+			// et les fonctions qu'il appelle sont const ; le resultat est le meme au bit. Elle arretait le fil de l'image
+			// ~2,2 s a chaque reconstruction (1,69 M voxels sur un fil). NK_VOXEL_INJECTION_SERIE=1 : un fil (contre-epreuve).
+			static const bool sSerie = getenv("NK_VOXEL_INJECTION_SERIE") != nullptr;
+			NkVector<uint32> litTranche;
+			litTranche.Resize(mCfg.resZ);
+			auto tranche = [&](nk_size zz) {
+				const uint32 z = (uint32)zz;
+				uint32 lit = 0;
 				for (uint32 y = 0; y < mCfg.resY; y++) {
 					for (uint32 x = 0; x < mCfg.resX; x++) {
 						const uint32 vi = (z * mCfg.resY + y) * mCfg.resX + x;
@@ -401,7 +409,19 @@ namespace nkentseu {
 							lit++;
 					}
 				}
+				litTranche[z] = lit;
+			};
+			if (sSerie) {
+				for (uint32 z = 0; z < mCfg.resZ; z++)
+					tranche((nk_size)z);
+			} else {
+				threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
+				pool.ParallelFor((nk_size)mCfg.resZ, tranche, (nk_size)1);
+				pool.Join();
 			}
+			uint32 lit = 0;
+			for (uint32 z = 0; z < mCfg.resZ; z++)
+				lit += litTranche[z];
 
 			// Sonde de diagnostic : NK_GI_DEBUG_FILL remplit TOUTE la grille d'une
 			// radiance uniforme (et d'une opacité franche). Si le rendu ne bouge

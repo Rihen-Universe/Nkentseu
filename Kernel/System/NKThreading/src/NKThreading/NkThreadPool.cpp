@@ -82,6 +82,7 @@ namespace nkentseu {
 				void Join();
 				void Shutdown();
 				[[nodiscard]] nk_uint32 GetNumWorkers() const;
+				void SetWorkerPriority(nk_int32 priority); ///< (19/11/2026, trr9)
 				[[nodiscard]] nk_size GetQueueSize() const;
 				[[nodiscard]] nk_uint64 GetTasksCompleted() const;
 
@@ -345,6 +346,12 @@ namespace nkentseu {
 			return mNumWorkers;
 		}
 
+		// (19/11/2026, temps-reel-realiste-9) la priorite de tous les workers (un groupe de fond passe sous le fil de l'image)
+		void NkThreadPoolImpl::SetWorkerPriority(nk_int32 priority) {
+			for (nk_size i = 0; i < mWorkers.Size(); ++i)
+				mWorkers[i].SetPriority(priority);
+		}
+
 		// -----------------------------------------------------------------
 		// Méthode : GetQueueSize (requête d'état)
 		// -----------------------------------------------------------------
@@ -507,6 +514,10 @@ namespace nkentseu {
 
 		nk_uint32 NkThreadPool::GetNumWorkers() const noexcept {
 			return mImpl->GetNumWorkers();
+		}
+
+		void NkThreadPool::SetWorkerPriority(nk_int32 priority) noexcept {
+			mImpl->SetWorkerPriority(priority);
 		}
 
 		nk_size NkThreadPool::GetQueueSize() const noexcept {

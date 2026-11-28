@@ -1,0 +1,130 @@
+{
+ "auteur": "AUTEUR : TEUGUIA TADJUIDJE Rodolf S\u00e9deris \u2014 Rihen",
+ "format": "fiche-vehicule-nkentseu/1",
+ "numero": 4,
+ "classe": "tout_terrain_4p",
+ "nom": "tout-terrain 4 portes (V6 3.6, boite automatique 5)",
+ "branchement": "nkvehicle",
+ "roues": 4,
+ "public": {
+  "masse_kg": 2086.0,
+  "masse_note": "a vide, essai magazine 2016, sans conducteur",
+  "longueur_m": 4.684,
+  "largeur_m": 1.877,
+  "hauteur_m": 1.798,
+  "empattement_m": 2.946,
+  "voie_av_m": 1.572,
+  "voie_ar_m": 1.572,
+  "voie_note": "voies : valeur courante, non confirmee par une source lue",
+  "puissance_kw": 212.5,
+  "regime_puissance": 6400.0,
+  "couple_nm": 352.5,
+  "regime_couple": 4800.0,
+  "regime_note": "regimes : valeur courante de ce moteur, non confirmee par une source lue",
+  "boite": "automatique",
+  "rapports": [
+   3.59,
+   2.19,
+   1.41,
+   1.0,
+   0.83
+  ],
+  "pont": 3.21,
+  "pont_note": "3,21 / 3,73 / 4,10 selon version ; 3,21 retenu (version de serie)",
+  "transmission": "propulsion",
+  "pneu_av": "255/70R18",
+  "pneu_ar": "255/70R18",
+  "vmax_kmh": 180.0,
+  "cylindree_l": 3.6
+ },
+ "estime": {
+  "masse_calcul_kg": 2161.0,
+  "repartition_av": 0.52,
+  "hauteur_cg_m": 0.75,
+  "garde_sol_m": 0.25,
+  "rayon_av_m": 0.3949,
+  "rayon_ar_m": 0.3949,
+  "regime_max": 6700.0,
+  "regime_ralenti": 750.0,
+  "regime_depart": 2400.0,
+  "convertisseur": 2.0,
+  "courbe_regimes": [
+   750,
+   2775,
+   4800,
+   6400,
+   6700
+  ],
+  "courbe_couples": [
+   253.8,
+   317.2,
+   352.5,
+   317.1,
+   287.7
+  ],
+  "rendement": 0.818,
+  "temps_passage_s": 0.25,
+  "masse_tournante_a": 0.0311,
+  "masse_tournante_b": 0.0007,
+  "inertie_moteur_kgm2": 0.236,
+  "cx": 0.55,
+  "surface_frontale_m2": 3.037,
+  "mu_pneu": 0.85,
+  "crr": 0.012,
+  "sensibilite_charge": 0.163,
+  "classe_pneu": "pneu routier de 4x4 (H/T)",
+  "frequence_suspension_hz": 1.2,
+  "taux_amortissement": 0.3,
+  "course_m": 0.359,
+  "braquage_deg": 33.0,
+  "frein_moteur": 0.15
+ },
+ "regles": {
+  "masse_calcul_kg": "masse publique a vide + 75 kg de conducteur (convention UE) ; deja comprise si la source dit 'UE'",
+  "repartition_av": "classe de caisse (moteur avant longitudinal ~0,52-0,53 ; traction transversale ~0,60 ; tricycle : moteur arriere)",
+  "hauteur_cg_m": "classe de caisse",
+  "garde_sol_m": "classe de caisse",
+  "rayon_m": "cote du pneu : jante/2 + largeur x serie ; pneu a cote en pouces : serie 0,92 (>= 6 po) ou 1,0 ; x 0,97 (rayon sous charge)",
+  "courbe": "forme de classe du moteur passant EXACTEMENT par le couple maxi et la puissance maxi publics (verifiee a 2 %) ; au regime maxi : 95 % de la puissance maxi (diesel : 0,80 x couple de puissance, regulateur)",
+  "regime_max": "public s'il l'est ; sinon regime de puissance x 1,05 (atmo, compresseur), x 1,12 (turbo essence), x 1,15 (diesel, regulateur), x 1,2 (petit monocylindre)",
+  "regime_depart": "boite manuelle : le regime de couple maxi (depart d'essai) ; automatique : calage du convertisseur = 0,5 x regime de couple, borne 1 800-2 600",
+  "convertisseur": "automatique : multiplication de 2,0 au calage, 1,0 a 85 % de glissement",
+  "rendement": "traction 0,90 ; propulsion 0,87 ; integrale permanente 0,82 ; chaine/cardan de tricycle 0,85 ; x 0,94 si automatique",
+  "temps_passage_s": "manuelle d'essai sportif 0,30 ; manuelle courante 0,45 ; utilitaire 0,60 ; automatique 0,25",
+  "masse_tournante": "facteur de masse 1 + a + b N^2 (N = rapport x pont) PAR LE CALCUL DES INERTIES : a = n x 0,6 m_roue / m (roue + pneu, m_roue de classe de pneu) ; b = I_moteur / (m r^2), I_moteur = 0,06 + 0,035 x cylindree publique (L), x 1,4 diesel, + 0,05 convertisseur ; petit monocylindre 0,01 + 0,03 x cylindree. CHANGEE APRES LA PREMIERE MESURE (18/11) : la regle de Gillespie 1 + 0,04 + 0,0025 N^2 ne depend ni de la masse ni du rayon (1,71 au 1er rapport du 2 portes)",
+  "cx": "classe de caisse, sauf si public",
+  "surface_frontale_m2": "facteur de classe x largeur x hauteur",
+  "mu_pneu": "classe de pneu (adherence de crete sur bitume sec)",
+  "crr": "classe de pneu",
+  "sensibilite_charge": "mu(Fz) = mu x (1 - k (Fz - Fz0)/Fz0), Fz0 = charge statique moyenne par roue ; k = -PDY2/PDY1 = 0,163 d'un jeu Magic Formula 5.2 publie (pneu de tourisme 205/60 R15) ; meme k pour toutes les classes faute de source qui les distingue ; un seul k en longitudinal et en lateral (un seul cercle de friction). Ecrite avant la mesure (18/11)",
+  "suspension": "raideur k = m_roue (2 pi f)^2 avec f de classe ; amortissement = taux x 2 racine(k m_roue) ; course >= 2 x enfoncement statique",
+  "freins": "calcules par le moteur (NkSpecDeriveHardware) : capables de bloquer la roue avant la plus chargee en freinage a mu (transfert mu h / empattement), marge 10 % ; l ABS borne ensuite a l adherence",
+  "braquage_deg": "rayon de braquage public si connu : atan(empattement / (rayon - voie/2)) ; sinon classe",
+  "rapports": "publics s'ils le sont ; sinon progression geometrique : 1er rapport -> effort = 0,60 m g (0,45 pour un tricycle) ; dernier -> regime de puissance a la vitesse ou la puissance a la roue egale traction aero + roulement (Cx, S, Crr estimes)",
+  "pont": "public s'il l'est ; sinon par la regle du dernier rapport",
+  "frein_moteur": "0,15 x couple maxi ramene a la roue",
+  "poste": "repere du modele 3D (x avant depuis le milieu de l'empattement, y depuis le sol, z lateral, conducteur a z < 0) ; siege, volant, colonne et planche LUS dans le generateur du modele (champ source) ; oeil = point H + 0,70 m le long du dossier (inclinaison du siege), point H = 0,13 m devant le bas du dossier et 0,07 m au-dessus du coussin ; 0,70 m = hauteur d'oeil assis (~0,79 m, 50e centile homme) moins hauteur de hanche (~0,09 m) : ESTIMATION d'anthropometrie courante, non sourcee ici ; volant perpendiculaire a sa colonne ; rapport de direction 15 (valeur courante de tourisme, non publique pour ces fiches)"
+ },
+ "mesures_publiques": {
+  "acceleration": {
+   "vitesse_kmh": 96.56,
+   "temps_s": 8.4,
+   "note": "essai magazine 2016"
+  },
+  "freinage": {
+   "vitesse_kmh": 112.65,
+   "distance_m": 63.7,
+   "note": "meme essai"
+  },
+  "virage": {
+   "rayon_m": 45.72,
+   "g": 0.63,
+   "note": "meme essai, anneau de 300 pieds, ESP coupe"
+  },
+  "vmax": {
+   "kmh": 180.0,
+   "limitee": false,
+   "note": "annonce europeenne"
+  }
+ }
+}

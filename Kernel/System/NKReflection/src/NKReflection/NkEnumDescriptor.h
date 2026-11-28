@@ -70,6 +70,19 @@ namespace nkentseu {
 					mName = name;
 				}
 
+				/**
+				 * @brief (26/11/2026, scripts-7) Le NOM D'AFFICHAGE : celui qu'écrivent les scripts et l'éditeur
+				 *        (« MatchState » pour ::nkentseu::ecs::NkMatchState). nullptr : aucun. GetName garde le nom
+				 *        typeid, la clé de FindFor<E> : on ne le remplace pas. La chaîne doit vivre (un littéral).
+				 */
+				const nk_char *GetDisplayName() const {
+					return mDisplayName;
+				}
+
+				void SetDisplayName(const nk_char *name) {
+					mDisplayName = name;
+				}
+
 				/** @brief Ajoute une paire {nom, valeur}. */
 				void Add(const nk_char *name, nk_int64 value) {
 					NkEnumEntry e;
@@ -124,6 +137,7 @@ namespace nkentseu {
 			private:
 				const nk_char *mName;
 				NkVector<NkEnumEntry> mEntries;
+				const nk_char *mDisplayName = nullptr; ///< (scripts-7)
 		};
 
 		// =================================================================
@@ -176,6 +190,20 @@ namespace nkentseu {
 				/** @brief Recherche le descripteur pour le type C++ E. */
 				template <typename E> const NkEnumDescriptor *FindFor() const {
 					return Find(typeid(E).name());
+				}
+
+				/** @brief (scripts-7) Recherche un descripteur par son NOM D'AFFICHAGE (« MatchState »). */
+				const NkEnumDescriptor *FindByDisplayName(const nk_char *displayName) const {
+					if (!displayName) {
+						return nullptr;
+					}
+					for (nk_usize i = 0; i < mCount; ++i) {
+						const nk_char *n = mDescs[i] ? mDescs[i]->GetDisplayName() : nullptr;
+						if (n && ::strcmp(n, displayName) == 0) {
+							return mDescs[i];
+						}
+					}
+					return nullptr;
 				}
 
 				nk_usize GetCount() const {

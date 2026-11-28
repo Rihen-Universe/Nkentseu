@@ -1,0 +1,55 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
+// NkSsrPasse.glsli — (20/11/2026, temps-reel-realiste-16) LES REFLETS DANS L'ECRAN, PASSE A PART : le bloc commun des
+// passes SsrTrace (demi-resolution) et SsrResolve (pleine) ; le meme bloc C++ (NkRefletsEcran::BlocPasse, std140).
+// Les noms des quatre premiers champs sont ceux qu'attend Include/NkSsr.glsli (la marche du -15, reprise telle quelle :
+// ici elle part du pixel lui-meme, dans l'image COURANTE, au lieu du fragment du rendu en avant dans l'image d'avant).
+//   ssrPrevViewProj : la viewProj REELLE de l'image dont SsrCouleur et SsrNiv1-3 sont faites (l'image courante)
+//   invViewProj     : son inverse (la position monde d'un pixel, de sa profondeur lineaire)
+//   vpAvant         : la viewProj reelle de l'image d'AVANT (l'historique de SsrResolve)
+//   ssrParams       : .x = 1, .y = signe du Y de l'ecran, .z = epaisseur (m), .w = longueur du rayon (m)
+//   ssrParams2      : .x = plan de coupe (m), .y = 1 : abscisse retournee (MUTATION du banc), .z = focale (px), .w = -
+//   viewport, demi  : la taille de l'image et celle de la cible demi-resolution
+//   camPos          : la camera (xyz)
+//   passe           : .xy = la PHASE (le pixel plein trace dans chaque carre 2 x 2 : elle tourne d'une image a l'autre,
+//                     l'historique rassemble les quatre) ; .z = A = proj[2][2], .w = B = proj[3][2] (w = B / (d + A),
+//                     donc clip.z = B - A w)
+//   passe2          : .x = 1 si l'historique est valide ; .y = le poids de l'image courante ; .z = 1 : COPIE (SsrStore :
+//                     la sortie = tSsrTrace lu au pixel) ; .w = -
+// =============================================================================
+#ifndef NK_SSR_PASSE_GLSLI
+#define NK_SSR_PASSE_GLSLI
+
+@binding(set=0, binding=5)
+uniform SsrPasseUBO {
+    mat4  ssrPrevViewProj;
+    mat4  invViewProj;
+    mat4  vpAvant;
+    vec4  ssrParams;
+    vec4  ssrParams2;
+    vec2  viewport;
+    vec2  demi;
+    vec4  camPos;
+    vec4  passe;
+    vec4  passe2;
+} uCam;
+
+// la normale codee en octaedre par la pre-passe (pbr.frag.nksl, NK_PBR_SSR_GEO)
+vec3 NkSsrOctDecode(vec2 odO) {
+    vec3 odN = vec3(odO.x, odO.y, 1.0 - abs(odO.x) - abs(odO.y));
+    if (odN.z < 0.0) {
+        vec2 odS = vec2(odO.x >= 0.0 ? 1.0 : -1.0, odO.y >= 0.0 ? 1.0 : -1.0);
+        odN = vec3((vec2(1.0, 1.0) - abs(vec2(odO.y, odO.x))) * odS, odN.z);
+    }
+    return normalize(odN);
+}
+
+// la position MONDE du centre du pixel plein `pmP`, de profondeur lineaire `pmW` (l'inverse exacte de NkSsrPixel)
+vec3 NkSsrPositionMonde(ivec2 pmP, float pmW) {
+    vec2 pmN = vec2((float(pmP.x) + 0.5) / uCam.viewport.x * 2.0 - 1.0,
+                    uCam.ssrParams.y * (1.0 - 2.0 * (float(pmP.y) + 0.5) / uCam.viewport.y));
+    vec4 pmC = uCam.invViewProj * vec4(pmN.x * pmW, pmN.y * pmW, uCam.passe.w - uCam.passe.z * pmW, pmW);
+    return pmC.xyz / pmC.w;
+}
+
+#endif // NK_SSR_PASSE_GLSLI

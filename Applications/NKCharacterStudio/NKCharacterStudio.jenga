@@ -1,0 +1,76 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+"""NKCharacterStudio — le studio de personnages (25/11/2026), d'abord LE VISAGE.
+
+Rodolf (25/11) : « faire n'importe quel type de tete et de visage, realiste comme stylise ». Une application NEUVE, a
+cote de NKCraft (NKAvatar ne bouge pas). D'abord en ligne de commande avec ses bancs ; l'interface (NKEditorKit) viendra.
+
+DETTE (ecrite dans Tests/agents_14-10/ETAT_nkcharacter-visage.md) : les sources NKAvatar de NKCraft (zones, epousage,
+lecteur MakeHuman) sont compilees ICI PAR LEUR CHEMIN, sans etre deplacees ni modifiees. Plus tard, NKAvatar devra
+devenir une bibliotheque, et ce projet la liera.
+
+Branche dans Nkentseu.jenga par
+    with includeprive("Applications/NKCharacterStudio/NKCharacterStudio.jenga"): pass
+"""
+from Jenga import *
+from jengaconfig import *
+
+_GLSLANG_LIBS_WINDOWS = [
+    "glslang", "SPIRV", "MachineIndependent", "GenericCodeGen",
+    "glslang-default-resource-limits",
+]
+_IS_MINGW = "mingw" in TC_WINDOWS.lower()
+
+with project("NKCharacterStudio"):
+    consoleapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    # la DETTE : les sources NKAvatar sont compilees par src/NKCharacterStudio/Dette/*.cpp, qui les INCLUENT par leur
+    # chemin (une unite de compilation chacune, lecture seule ; Applications/NKCraft/src est dans les inclusions)
+    files(["src/**.cpp"])
+
+    # NkAvatarZonesParam lit ses bases par les chargeurs de NKRenderer (OBJ, glTF) et ses profils de brosse
+    # (Tools/MeshSculpt) : la chaine de liaison de NKRenderer, comme NKEditMeshHarness.
+    nkentseudependson(
+        ["NKRenderer", "NKRHI", "NKSL", "NKWindow", "NKEvent", "NKFont", "NKImage",
+         "NKFileSystem", "NKSerialization", "NKReflection", "NKGlad", "NKMath", "NKTime",
+         "NKStream", "NKLogger", "NKContainers", "NKMemory", "NKCore", "NKPlatform",
+         "NKThreading", "NKGLSlang", "NKSPIRVCross"],
+        extra_includes=["src", "%{wks.location}/Applications/NKCraft/src", "%{wks.location}/Kernel/Runtime/NKGeometry/src",
+                        "%{NKGlad.location}/include"]
+                       + ([VULKAN_INCLUDE] if VULKAN_INCLUDE else []),
+        extra_defines=[f"NKENTSEU_ENABLE_VULKAN_BACKEND={1 if WANT_VULKAN else 0}"],
+    )
+    # NKGeometry n'est pas (encore) dans le registre des modules de nkentseudependson : comme NKSplatBanc et NKSplat,
+    # l'ordre de construction par dependson, le lien par links, l'en-tete par extra_includes (plus haut).
+    dependson(["NKGeometry"])
+    links(["NKGeometry"])
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+
+    with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+        usetoolchain(TC_WINDOWS)
+        defines(["WIN32_LEAN_AND_MEAN", "_UNICODE", "UNICODE"])
+        if VULKAN_LIB:
+            libdirs([VULKAN_LIB])
+        _WIN_LINKS = [
+            "NKGLSlang", "NKSPIRVCross",
+            "user32", "gdi32", "opengl32", "dwmapi", "shell32",
+            "uuid", "ole32", "dxguid",
+            "d3d11", "d3d12", "dxgi", "d3dcompiler",
+        ]
+        if WANT_VULKAN:
+            _WIN_LINKS.append("vulkan-1")
+            if not _IS_MINGW:
+                _WIN_LINKS.extend(_GLSLANG_LIBS_WINDOWS)
+        links(_WIN_LINKS)
+
+    with filter("config:Debug"):
+        defines(["_DEBUG", "DEBUG"])
+        optimize("Off")
+        symbols(True)
+    with filter("config:Release"):
+        defines(["NDEBUG"])
+        optimize("Speed")
+        symbols(False)

@@ -324,6 +324,31 @@ namespace nkentseu {
 				}
 
 				// =====================================================
+				// (28/11/2026, nkora-plantage-07) LA PERTE DU PERIPHERIQUE
+				// =====================================================
+				// Le contexte se marque invalide (DirectX 11 : Present rend
+				// DXGI_ERROR_DEVICE_REMOVED, et la raison est au journal) ; la
+				// boucle le voit apres Display et reprend UNE fois :
+				//   OnPeripheriquePerdu      : lacher les identifiants de
+				//                              dorsal, sauver ce qui doit l'etre ;
+				//   (la cible est detruite et recreee)
+				//   OnPeripheriqueRecree     : refaire les textures ;
+				//   OnPeripheriqueIrrecuperable : la recreation a echoue (ou
+				//                              trop de pertes) : le dire ; la
+				//                              boucle s'arrete ensuite.
+				// NK_SIMULER_PERTE_PERIPHERIQUE=N (DirectX 11) simule la perte a
+				// la N-ieme presentation, pour les bancs.
+				virtual void OnPeripheriquePerdu() {
+				}
+				virtual void OnPeripheriqueRecree() {
+				}
+				virtual void OnPeripheriqueIrrecuperable() {
+				}
+				int32 PertesDuPeripherique() const {
+					return mPertesDuPeripherique;
+				}
+
+				// =====================================================
 				// CE QUE LE SYSTEME NE LIVRE PAS, IL ACCEPTE DE LE FAIRE
 				// =====================================================
 				// Aucune plateforme mobile ne livre a une application les
@@ -381,6 +406,8 @@ namespace nkentseu {
 				bool HandleLifecycle(const NkEvent &event);
 				void DispatchTyped(const NkEvent &event);
 				void RefreshLayout(bool force);
+				/// (nkora-plantage-07) recree la cible UNE fois apres une perte du peripherique (voir le .cpp)
+				void ReprendreApresPerte();
 				/// Plafonne la cadence ET rend la main. Voir le .cpp : les deux
 				/// branches cedent, et c'est ce qui evite le gel de l'onglet Web.
 				void CadencerTrame(NkChrono &chrono);
@@ -406,6 +433,13 @@ namespace nkentseu {
 				int32 mCaptureFrame = 30;
 				int32 mFrameIndex = 0;
 				NkLayoutInfo mLayout;
+				// --densite=D et --zone-sure=H,B[,G,D] (19/11/2026) : un TELEPHONE SIMULE sur un bureau. Avec
+				// --taille=1170x2532 --densite=3 --zone-sure=141,102, l'application recoit la mise en page d'un
+				// telephone 3x a encoche (NkLayoutInfo) et dessine a sa densite reelle : une capture montre ce que le
+				// telephone montrera, au lieu d'un rendu 1x. 0 / non pose = ce que la fenetre declare.
+				float32 mDensiteImposee = 0.f;
+				bool mZoneSureImposee = false;
+				NkSafeAreaInsets mZoneSure;
 
 				float32 mTime = 0.f;
 				bool mRunning = true;
@@ -415,6 +449,7 @@ namespace nkentseu {
 				Raison mRaisonPause = Raison::INCONNUE; ///< renseigne a chaque OnPause
 				uint32 mLastWidth = 0;
 				uint32 mLastHeight = 0;
+				int32 mPertesDuPeripherique = 0; ///< (nkora-plantage-07) les pertes du peripherique reprises
 		};
 
 	} // namespace renderer

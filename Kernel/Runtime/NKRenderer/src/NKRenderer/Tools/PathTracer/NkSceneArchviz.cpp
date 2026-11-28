@@ -757,6 +757,58 @@ namespace nkentseu {
 			return echecs;
 		}
 
+		// (20/11/2026, trr13) LES PIECES SOMBRES posees (NkScPiecesSombres) : les noms a la suite, chacun termine par 0
+		namespace {
+			char gPiecesSombres[4096] = {0};
+			int32 gPiecesSombresN = 0;
+			bool PieceSombre(const char *piece) {
+				if (!piece || !piece[0])
+					return false;
+				const char *p = gPiecesSombres;
+				for (int32 i = 0; i < gPiecesSombresN; ++i) {
+					if (Egal(p, piece))
+						return true;
+					while (*p)
+						++p;
+					++p;
+				}
+				return false;
+			}
+		} // namespace
+
+		void NkScPiecesSombres(const char *texte) {
+			gPiecesSombresN = 0;
+			gPiecesSombres[0] = 0;
+			if (!texte || env::GetEnvVar("NK_PIECES_SOMBRES_MUTATION"))
+				return;
+			usize w = 0;
+			const char *q = texte;
+			while (*q) {
+				const char *d = q;
+				while (*q && *q != '\n' && *q != '\r')
+					++q;
+				const char *f = d;
+				while (f < q && *f != '#')
+					++f;
+				while (d < f && (*d == ' ' || *d == '\t'))
+					++d;
+				while (f > d && (f[-1] == ' ' || f[-1] == '\t'))
+					--f;
+				if (f > d && w + (usize)(f - d) + 1u < sizeof(gPiecesSombres)) {
+					for (const char *c = d; c < f; ++c)
+						gPiecesSombres[w++] = *c;
+					gPiecesSombres[w++] = 0;
+					++gPiecesSombresN;
+				}
+				while (*q == '\n' || *q == '\r')
+					++q;
+			}
+		}
+
+		int32 NkScPiecesSombresNombre() {
+			return gPiecesSombresN;
+		}
+
 		bool NkScArchvizCharger(NkScArchviz &s, const char *assemblage, const char *matieres, const char *lumieres,
 								const char *ambiance, float32 terrain) {
 			// ── l'assemblage : pieces, origines ───────────────────────────────
@@ -1159,19 +1211,44 @@ namespace nkentseu {
 				return false;
 			};
 			const float32 kPi = 3.14159265f;
+			const bool jour = Egal(ambiance, "jour");
 			for (int32 k = 0; k < jl.Nb(jsrc); ++k) {
 				const int32 src = jl.Elem(jsrc, k);
-				const float32 f = (float32)jl.Num(jl.Get(jl.Get(src, "ambiances"), ambiance), 1.0);
-				if (f <= 0.f)
-					continue;
 				const char *objet = jl.Txt(jl.Get(src, "objet"));
 				char doc[96];
 				int32 nd = 0;
 				while (objet[nd] && objet[nd] != ':')
 					++nd;
 				Copier(doc, 96, objet, nd);
-				float32 o[3];
-				if (!origineDe(doc, o)) {
+				float32 o[3] = {0.f, 0.f, 0.f};
+				const bool dansScene = origineDe(doc, o);
+				// (20/11/2026, trr13) chaque lampe et sa piece, allumee ou non (la mesure de la piece sombre) : sa position,
+				// ou chaque sommet de son ruban
+				const char *piece = jl.Txt(jl.Get(src, "piece"));
+				if (dansScene) {
+					const int32 ch = jl.Get(src, "chemin");
+					const bool ruban = Egal(jl.Txt(jl.Get(src, "forme")), "ruban");
+					const int32 nPts = ruban ? jl.Nb(ch) : 1;
+					for (int32 i = 0; i < nPts; ++i) {
+						NkScLampePiece lp;
+						Copier(lp.piece, 64, piece);
+						float32 q[3] = {0.f, 0.f, 0.f};
+						jl.Vec3(ruban ? jl.Elem(ch, i) : jl.Get(src, "position"), q);
+						for (int32 m = 0; m < 3; ++m)
+							lp.p[m] = q[m] + o[m];
+						s.lampesPieces.PushBack(lp);
+					}
+				}
+				float32 f = (float32)jl.Num(jl.Get(jl.Get(src, "ambiances"), ambiance), 1.0);
+				// (20/11/2026, trr13) LA PIECE SOMBRE : le jour, ses sources restent allumees (au flux du « soir »)
+				if (f <= 0.f && jour && PieceSombre(piece)) {
+					f = (float32)jl.Num(jl.Get(jl.Get(src, "ambiances"), "soir"), 1.0);
+					if (f > 0.f && dansScene)
+						++s.sourcesPiecesSombres;
+				}
+				if (f <= 0.f)
+					continue;
+				if (!dansScene) {
 					++horsScene;
 					continue;
 				}
@@ -1309,6 +1386,10 @@ namespace nkentseu {
 						   (int)pieces.Size(), (int)triangles, (int)nBib, (int)s.piecesParNom, (int)s.piecesParRegle,
 						   (int)s.piecesParMtl, (int)s.sources.Size(), ambiance, (int)horsScene, at.jsonLu ? "ok" : "ERREUR",
 						   jl.ok ? "ok" : "ERREUR");
+			if (jour && gPiecesSombresN > 0)
+				NkPrintfSortie("[scene] JOUR : %d source(s) allumee(s) dans %d piece(s) sombre(s) (NK_PIECES_SOMBRES_MUTATION=1 : "
+							   "aucune)\n",
+							   (int)s.sourcesPiecesSombres, (int)gPiecesSombresN);
 			return triangles > 0;
 		}
 

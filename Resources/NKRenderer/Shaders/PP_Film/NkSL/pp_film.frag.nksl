@@ -1,0 +1,33 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_film.frag.nksl (19/11/2026, temps-reel-realiste-10) : le MODE FILM (NkFilmRendu.h) : la MOYENNE CUMULEE des
+// sous-images en lumiere LINEAIRE (la scene HDR, avant le halo, l'exposition et le rendu des tons).
+//   FilmAccum : sortie = moyenne + (courant - moyenne) x poids ; poids = 1 / (k + 1) pour la sous-image k (1 : la moyenne
+//               repart de l'image courante ; 0 : la moyenne est figee, les n sous-images sont faites).
+//   FilmStore : poids 1 sur `uCourant` = la moyenne de l'image : la recopie, gardee pour la sous-image suivante.
+@location(0) in  vec2 vUV;
+@location(0) out vec4 oColor;
+
+@binding(set=0, binding=0) uniform sampler2D uCourant;
+@binding(set=0, binding=1) uniform sampler2D uMoyenne;
+
+layout(push_constant) uniform PC {
+    vec2  invResolution;
+    float yFlipUV;
+    float poids;
+} pc;
+
+// (19/11/2026, trr10) LE PIXEL, PAS L'UV : texelFetch au pixel du fragment (comme pp_resolvems), la sortie garde le
+// rangement de la scene HDR quels que soient le dorsal et le retournement d'UV. Avec texture(vUV) et le signe de Blit,
+// « Rendre la sequence » (la vue, en avant) sortait RETOURNEE de haut en bas, les vues des listes NK_REALISTE non.
+@stage(fragment)
+@entry
+void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    vec4 c = texelFetch(uCourant, px, 0);
+    if (pc.poids >= 1.0) {
+        oColor = c;
+        return;
+    }
+    vec4 m = texelFetch(uMoyenne, px, 0);
+    oColor = m + (c - m) * pc.poids;
+}

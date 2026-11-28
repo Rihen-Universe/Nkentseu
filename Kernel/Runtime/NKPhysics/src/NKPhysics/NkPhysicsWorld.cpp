@@ -392,7 +392,12 @@ namespace nkentseu {
 				}
 			};
 			mapEvents(mCollision.EnterEvents(), mTrigEnter, &mContactEnter);
-			mapEvents(mCollision.StayEvents(), mTrigStay, nullptr);
+			// (25/11/2026) les maintiens des solides, seulement si quelqu'un les lit
+			// (SetContactReports) ; avant : nullptr, toujours jetés.
+			if (mContactReportsOn) {
+				mContactStay.Clear();
+			}
+			mapEvents(mCollision.StayEvents(), mTrigStay, mContactReportsOn ? &mContactStay : nullptr);
 			mapEvents(mCollision.ExitEvents(), mTrigExit, &mContactExit);
 		}
 
@@ -740,6 +745,29 @@ namespace nkentseu {
 					we.t1 = c.p[k].t1Imp;
 					we.t2 = c.p[k].t2Imp;
 					mWarm.PushBack(we);
+				}
+			}
+			// (25/11/2026) Le rapport par paire (point moyen, normale, impulsion normale
+			// totale), recopié APRÈS les itérations : la simulation n'en dépend pas.
+			// Seulement si quelqu'un le lit (SetContactReports) : sinon, rien.
+			if (mContactReportsOn) {
+				mContactReports.Clear();
+				for (uint32 i = 0; i < (uint32)cs.Size(); ++i) {
+					const NkSolverContact &c = cs[i];
+					NkContactReport r;
+					r.a = c.a->id;
+					r.b = c.b->id;
+					r.normal = c.n;
+					r.points = c.count;
+					NkVec3f somme{0.f, 0.f, 0.f};
+					for (int32 k = 0; k < c.count; ++k) {
+						somme = somme + (c.a->position + c.p[k].rA);
+						r.impulse += c.p[k].nImp;
+					}
+					if (c.count > 0) {
+						r.point = somme * (1.f / (float32)c.count);
+					}
+					mContactReports.PushBack(r);
 				}
 			}
 		}

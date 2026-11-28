@@ -1,0 +1,5 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pbrssrgeo.vert.nksl (20/11/2026, temps-reel-realiste-16) : la PRE-PASSE des reflets (NkRender3D::FlushSsrGeo) :
+// EXACTEMENT le nuanceur de sommets de la variante PBRSsrP qui a dessine la passe Geometry -- la profondeur doit
+// retomber au bit sur la sienne (test LESS_EQUAL, ecriture coupee).
+#include "Resources/NKRenderer/Shaders/PBRSsrP/NkSL/pbrssrp.vert.nksl"

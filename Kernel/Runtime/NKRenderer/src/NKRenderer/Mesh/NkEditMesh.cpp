@@ -3,6 +3,7 @@
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 #include "NkEditMesh.h"
+#include "NKRenderer/Mesh/NkMeshNettoyage.h" // (18/11/2026) commandes de nettoyage
 #include "NKRenderer/Tools/MeshSculpt/NkMeshSculpt.h"
 #include "NKContainers/Associative/NkHashMap.h"
 #include "NKTime/NkChrono.h" // sonde de phases de l'entonnoir (NK_BFP_PHASES)
@@ -6823,6 +6824,13 @@ namespace nkentseu {
 					return m.ToSphereSelected(tosphere);
 				case NkMeshEditOp::ShrinkFatten:
 					return m.ShrinkFattenSelected(shrinkfatten);
+				// (18/11/2026) LE NETTOYAGE : un appel chacune, la logique vit dans NkMeshNettoyage.
+				case NkMeshEditOp::NettoyerIsoles:
+					return NkEditNettoyerIsoles(m, isoles);
+				case NkMeshEditOp::LisserAretes:
+					return NkEditLisserAretes(m, lissage);
+				case NkMeshEditOp::ProjeterSurface:
+					return NkEditProjeterMLS(m, projMLS);
 				case NkMeshEditOp::Move: {
 					bool changed = false;
 					for (uint32 k = 0; k < (uint32)selection.Size() && k < (uint32)moveDeltas.Size(); ++k) {
@@ -7079,7 +7087,8 @@ namespace nkentseu {
 			out.Clear();
 			EmW w{out};
 			w.U32(NK_EMREC_MAGIC);
-			w.U32(15u); // v15 : + la SYMETRIE du mode, enregistree avec le coup de brosse
+			w.U32(16u); // v16 (18/11/2026) : + les reglages des trois commandes de NETTOYAGE
+			//       v15 : + la SYMETRIE du mode, enregistree avec le coup de brosse
 			//       v14 : + la MATRICE du geste de gizmo (Transform de sculpture)
 			//       v13 : + L'OUTIL TRANSFORM DE SCULPTURE (partie non masquee)
 			//       v12 : + LE MASQUE EN BLOC (tout masquer / demasquer / inverser)
@@ -7203,6 +7212,17 @@ namespace nkentseu {
 				w.U8(c.sculpt.symX);
 				w.U8(c.sculpt.symY);
 				w.U8(c.sculpt.symZ);
+				// v16 : LE NETTOYAGE, en fin comme les quinze paliers precedents.
+				w.I32(c.isoles.voisins);
+				w.F32(c.isoles.ecartsTypes);
+				w.I32(c.isoles.passes);
+				w.F32(c.isoles.ilotRelatif);
+				w.F32(c.lissage.sigmaNormales);
+				w.F32(c.lissage.rayonSpatial);
+				w.I32(c.lissage.iterNormales);
+				w.I32(c.lissage.iterSommets);
+				w.F32(c.projMLS.rayonRelatif);
+				w.I32(c.projMLS.ordre);
 			}
 		}
 
@@ -8333,6 +8353,18 @@ namespace nkentseu {
 					c.sculpt.symX = r.U8();
 					c.sculpt.symY = r.U8();
 					c.sculpt.symZ = r.U8();
+				}
+				if (ver >= 16) {
+					c.isoles.voisins = r.I32();
+					c.isoles.ecartsTypes = r.F32();
+					c.isoles.passes = r.I32();
+					c.isoles.ilotRelatif = r.F32();
+					c.lissage.sigmaNormales = r.F32();
+					c.lissage.rayonSpatial = r.F32();
+					c.lissage.iterNormales = r.I32();
+					c.lissage.iterSommets = r.I32();
+					c.projMLS.rayonRelatif = r.F32();
+					c.projMLS.ordre = r.I32();
 				}
 				// ⚠️ ver < 10 : `faceSel` RESTE VIDE, et ce n'est pas un oubli. Une
 				//    session d'hier n'a jamais porte d'intention de face : lui en

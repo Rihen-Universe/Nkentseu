@@ -95,6 +95,14 @@ namespace nkentseu {
 				 * @return true si la file est vide, false sinon.
 				 */
 				virtual bool Empty() const noexcept = 0;
+
+				/**
+				 * @brief (25/11/2026, scripts) Émission EFFACÉE de type : l'appelant garantit que
+				 *        `event` pointe un événement du type de ce canal (NkGameplayEventBus::EmitRaw).
+				 * @note Non pure : un canal qui ne la surcharge pas ignore l'émission.
+				 */
+				virtual void EmitErased(const void * /*event*/) noexcept {
+				}
 		};
 
 		// =====================================================================
@@ -264,6 +272,13 @@ namespace nkentseu {
 				 * @return true si mQueue est vide, false sinon.
 				 */
 				bool Empty() const noexcept override;
+
+				/// (25/11/2026, scripts) `event` pointe un T : émis aux handlers typés de ce canal.
+				void EmitErased(const void *event) noexcept override {
+					if (event != nullptr) {
+						Emit(*static_cast<const T *>(event));
+					}
+				}
 
 				// ── Métriques et debug ─────────────────────────────────────
 				/**
@@ -455,6 +470,25 @@ namespace nkentseu {
 				 */
 				template <typename T> void Queue(T &&event) noexcept;
 
+				// ── (25/11/2026, scripts) Événements SANS GABARIT ────────────
+				// Pour les hôtes de script et le Blueprint : le type d'événement est désigné par son
+				// identifiant NkTypeRegistry (IdOf<T>() pour un type C++, RegisterDynamic pour un
+				// événement déclaré par un script). Corps dans NkGameplayEventBus.cpp.
+				//  - SubscribeRaw : `fn(utilisateur, evenement)` à chaque émission de ce type, typée
+				//    (Emit<T>) ou non (EmitRaw) ;
+				//  - EmitRaw : `evenement` pointe les octets d'un événement de ce type ; les abonnés
+				//    typés (Subscribe<T>) le reçoivent aussi.
+				// (25/11/2026, scripts-2) Les abonnés sans gabarit sont COPIÉS sous le verrou du bus, puis
+				// appelés verrou RENDU (EmitRaw et Emit<T>) : un rappel peut émettre à son tour, s'abonner
+				// ou se désabonner (un désabonné pendant l'émission reçoit encore CETTE émission, comme les
+				// événements de C#). Avant : interblocage (le verrou SRW n'est pas réentrant). Les abonnés
+				// typés (Subscribe<T>) tournent toujours sous le verrou de LEUR canal (NkEventChannel::Emit).
+				using NkRawEventFn = void (*)(void *utilisateur, const void *evenement);
+				static constexpr uint32 kMaxRawSubscribers = 128u;
+				SubscriptionId SubscribeRaw(NkComponentId typeId, NkRawEventFn fn, void *utilisateur) noexcept;
+				void UnsubscribeRaw(SubscriptionId id) noexcept;
+				void EmitRaw(NkComponentId typeId, const void *evenement) noexcept;
+
 				// ── Drain / Clear coordonnés sur tous les canaux ───────────
 				/**
 				 * @brief Exécute tous les événements en file sur tous les canaux actifs.
@@ -537,6 +571,31 @@ namespace nkentseu {
 
 				/// Mutex pour thread-safety sur la gestion des canaux
 				mutable threading::NkMutex mMutex;
+
+				/// (25/11/2026, scripts) Abonnés SANS GABARIT (SubscribeRaw), table fixe.
+				struct RawEntry {
+						NkComponentId typeId = kInvalidComponentId;
+						NkRawEventFn fn = nullptr;
+						void *utilisateur = nullptr;
+						uint32 id = 0;
+				};
+				RawEntry mRaw[kMaxRawSubscribers] = {};
+				uint32 mRawCount = 0;
+				uint32 mRawNextId = 1;
+
+				/// (25/11/2026, scripts) Appelle les abonnés sans gabarit de `typeId` (verrou tenu).
+				/// (25/11/2026, scripts-2) Plus appelée par le bus : CopyRawNoLock puis CallRaw, verrou rendu.
+				void DispatchRawNoLock(NkComponentId typeId, const void *evenement) noexcept;
+				/// (25/11/2026, scripts-2) Un appel à faire, copié sous le verrou (sans initialiseur : la copie
+				/// sur la pile ne coûte rien quand personne n'écoute).
+				struct RawCall {
+						NkRawEventFn fn;
+						void *utilisateur;
+				};
+				/// Copie (verrou TENU) les abonnés sans gabarit de `typeId` ; rend leur nombre.
+				uint32 CopyRawNoLock(NkComponentId typeId, RawCall *dst) const noexcept;
+				/// Appelle les `n` abonnés copiés (verrou RENDU).
+				static void CallRaw(const RawCall *appels, uint32 n, const void *evenement) noexcept;
 
 				/**
 				 * @brief Récupère ou crée un canal NkEventChannel<T> pour le type T.
@@ -700,16 +759,38 @@ namespace nkentseu {
 		}
 
 		// ── NkGameplayEventBus : Emit (immédiat) ─────────────────────────
+		// (25/11/2026, scripts-2) Le verrou du bus ne couvre plus que la recherche du canal et la copie des
+		// abonnés sans gabarit ; les rappels tournent verrou rendu (voir SubscribeRaw).
 		template <typename T> void NkGameplayEventBus::Emit(const T &event) noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
-			if (NkEventChannel<T> *ch = Find<T>()) {
+			RawCall bruts[kMaxRawSubscribers];
+			uint32 nbBruts = 0;
+			NkEventChannel<T> *ch = nullptr;
+			{
+				threading::NkScopedLockMutex lock(mMutex);
+				if (mRawCount != 0u) { // (25/11/2026, scripts) abonnés sans gabarit d'abord
+					nbBruts = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), bruts);
+				}
+				ch = Find<T>();
+			}
+			CallRaw(bruts, nbBruts, &event);
+			if (ch) {
 				ch->Emit(event);
 			}
 		}
 
 		template <typename T> void NkGameplayEventBus::Emit(T &&event) noexcept {
-			threading::NkScopedLockMutex lock(mMutex);
-			if (NkEventChannel<T> *ch = Find<T>()) {
+			RawCall bruts[kMaxRawSubscribers];
+			uint32 nbBruts = 0;
+			NkEventChannel<T> *ch = nullptr;
+			{
+				threading::NkScopedLockMutex lock(mMutex);
+				if (mRawCount != 0u) { // (25/11/2026, scripts) AVANT le déplacement de `event`
+					nbBruts = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), bruts);
+				}
+				ch = Find<T>();
+			}
+			CallRaw(bruts, nbBruts, &event);
+			if (ch) {
 				ch->Emit(traits::NkForward<T>(event));
 			}
 		}

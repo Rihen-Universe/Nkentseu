@@ -54,7 +54,24 @@ namespace nkentseu {
 				// bloc traînée de virage : la traînée va comme le CARRÉ de la force, et
 				// le carré d'un signal qui oscille autour de zéro ne vaut PAS zéro.
 				float32 latForceFilt = 0.f;
+				// ── LA CHAUSSÉE SOUS CETTE ROUE (16/11/2026) — voir NkRoadSurface.h ──
+				// Écrits à chaque contact quand une carte est posée (SetRoadSurface) ;
+				// sans carte, ils gardent ces valeurs, sauf `grip` qui vaut toujours le
+				// mu réellement employé par le cercle de friction de cette roue.
+				float32 roadOffset = 0.f;	 // m : relief lu par l'enveloppe (+ bosse, − trou)
+				float32 roadWater = 0.f;	 // m d'eau sous l'axe (la roue lit le FOND, pas l'eau)
+				float32 grip = 0.f;			 // mu EFFECTIF de cette roue : mu × facteur de la matière (× charge, 18/11)
+				float32 rollingFactor = 1.f; // facteur de la matière sur C_rr
+				uint32 roadMaterial = 0;	 // NkRoadMaterial (0 = bitume, ou pas de carte)
+				// Les facteurs de la matière EMPLOYÉS à ce sous-pas (1 hors carte), écrits
+				// par le contact et relus par l'adhérence (25/11/2026 : StepFixed pose
+				// d'abord toutes les suspensions, puis toutes les adhérences ; voir
+				// `staticFrictionForces`). `rollingFactor` ne suffit pas : hors carte, il
+				// garde sa dernière valeur, alors que le facteur employé vaut 1.
+				float32 gripFactorStep = 1.f, rollFactorStep = 1.f;
 		};
+
+		class NkRoadSurface; // NkRoadSurface.h — la carte n'est lue que par le .cpp
 
 		struct NkVehicleTuning {
 				float32 restLength = 0.35f;		// course de suspension (m)
@@ -90,6 +107,20 @@ namespace nkentseu {
 				// même sol. Ce pas-là change le comportement sur TOUS les sols : il
 				// attend une décision, pas une initiative.
 				float32 tyreFriction = 0.90f;	// mu du pneu ; sert quand mu vaut 0
+				// ── LA SENSIBILITÉ À LA CHARGE (18/11/2026, arbitrage du coordinateur) ──
+				// Un vrai pneu adhère MOINS par newton quand on le charge plus (Magic
+				// Formula : mu = PDY1 + PDY2·dfz, PDY2 < 0). Sans elle, le cercle de
+				// friction est linéaire en Fs : la somme des forces vaut mu·m·g quel que
+				// soit le transfert de charge, et un tout-terrain haut sur pattes tient
+				// l'anneau à mu, comme une sportive basse.
+				//   mu(Fs) = mu · (1 − k·dfz),  dfz = (Fs − Fz0) / Fz0,  Fz0 = m·g / n
+				// (la charge statique MOYENNE par roue). dfz est borné à (1 − k)/(2k) :
+				// au-delà, mu·Fs DÉCROÎTRAIT avec la charge, ce qu'aucun pneu ne fait.
+				// Un seul k pour le long. et le lat. : c'est un seul cercle de friction.
+				// ⚠️ 0 (le défaut) = le contact d'avant AU BIT : la branche n'est pas
+				// prise (empreinte de NkBancConduite, NK_BANC_EMPREINTE, 18/11). Pris en
+				// compte pour 0 < k < 1 seulement. Pneu de tourisme : ~0,16 (−PDY2/PDY1).
+				float32 loadSensitivity = 0.f;
 				// LE MONDE D'AVANT, pour pouvoir le remesurer (comme `alternateSweep` et
 				// `staticFriction`). true = on redérive mu du matériau du CHÂSSIS,
 				// c'est-à-dire 0,40, c'est-à-dire le comportement d'avant le 14/09.
@@ -173,6 +204,22 @@ namespace nkentseu {
 				// false = la retenue vise la vitesse du DÉBUT du pas (le comportement
 				// d'avant le 13/09, qui laissait la voiture fluer en pente frein serré).
 				bool staticFriction = true;
+				// ── LA RETENUE ANTICIPE AUSSI LES FORCES DU PAS (25/11/2026) ──────
+				// Mesuré (test_relief, V1) : garée frein serré sur 10 %, la voiture
+				// glissait de 112 mm en 10 s, autant sur une boîte que sur le relief, et
+				// quatre sous-pas divisaient le glissement par 4 (O(h)). La cause : la
+				// retenue n'anticipait que la GRAVITÉ. Son impulsion, posée sous le centre
+				// de masse, se partage entre l'avance et le TANGAGE (masse effective
+				// 1/(1/M + h²/I) < M) ; le couple des suspensions, intégré APRÈS, annule
+				// ce tangage, et la part manquante de l'avance reste : g·sinθ·h·M·h²/I,
+				// soit 11 mm/s pour cette caisse. true = la vitesse visée en fin de pas
+				// compte aussi les forces et couples DÉJÀ posés pendant ce sous-pas
+				// (suspensions, traînée), et les roues TENUES (la retenue les arrête, la
+				// gomme ne glisse pas) repassent en impulsions cumulées, en long ET en
+				// travers (NkVehicle.cpp, bloc d.) ; false = le calcul d'avant le 25/11.
+				// Ne joue que là où la retenue est plafonnée par « de quoi l'arrêter »,
+				// c'est-à-dire près de l'arrêt.
+				bool staticFrictionForces = true;
 				// ── TRAÎNÉE DE VIRAGE (2026-09-14) ──────────────────────
 				// Mesuré : sous saturation un virage coûtait **0,6 %** de vitesse, et
 				// au-delà la voiture en courbe décélérait 13 % de MOINS qu'en ligne
@@ -259,6 +306,18 @@ namespace nkentseu {
 				const NkVehicleTuning &Tuning() const noexcept { return mTuning; }
 				float32 ForwardSpeed() const noexcept; // m/s, signé, le long de l'axe du châssis
 
+				// ── la chaussée (16/11/2026) — voir NkRoadSurface.h ──
+				// Une carte de relief et de matières posée SUR le sol que les rayons
+				// touchent. nullptr (le défaut) : le chemin d'avant, au bit. La carte
+				// n'est pas copiée : elle doit vivre plus longtemps que ce véhicule, ou
+				// être retirée (SetRoadSurface(nullptr)) avant d'être détruite.
+				// `tyreWidth` : largeur du pneu (m) sur laquelle l'enveloppe lit le relief.
+				void SetRoadSurface(const NkRoadSurface *road, float32 tyreWidth = 0.20f) noexcept {
+					mRoad = road;
+					mTyreWidth = tyreWidth;
+				}
+				const NkRoadSurface *RoadSurface() const noexcept { return mRoad; }
+
 				// Appelé par le monde, DANS le sous-pas fixe. Pas par le jeu.
 				void StepFixed(float32 h);
 
@@ -280,6 +339,8 @@ namespace nkentseu {
 				float32 mSteer = 0.f, mThrottle = 0.f, mBrake = 0.f;
 				bool mTuned = false;
 				uint32 mSweep = 0; // parité du sous-pas (balayage alterné)
+				const NkRoadSurface *mRoad = nullptr; // la chaussée (16/11/2026), non possédée
+				float32 mTyreWidth = 0.20f;			   // m
 		};
 
 	} // namespace physics

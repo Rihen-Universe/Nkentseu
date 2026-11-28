@@ -1,0 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pbrssr.frag.nksl (20/11/2026, temps-reel-realiste-15) : la VARIANTE du nuanceur PBR AVEC les reflets dans l'ecran
+// (Include/NkSsr.glsli). Le meme texte que PBR/NkSL/pbr.frag.nksl, NK_PBR_SSR defini : seul un exe qui l'enregistre
+// (NkShaderLibrary::SetVariante, postProcess.ssr ou NK_SSR=1, Vulkan) la charge ; les exes figes lances depuis la meme
+// racine continuent de lire PBR, dont le texte apres preprocesseur ne change pas.
+#define NK_PBR_SSR 1
+#include "Resources/NKRenderer/Shaders/PBR/NkSL/pbr.frag.nksl"

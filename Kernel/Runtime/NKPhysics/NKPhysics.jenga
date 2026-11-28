@@ -74,4 +74,8 @@ with project("NKPhysics"):
         with test():
             testfiles(["tests/**.cpp"])
             testownmain()  # la suite fournit son main() -- le mot propre de Jenga 2.6 (2026-09-04)
-            links(["NKPhysics", "NKCollision", "NKContainers", "NKCore", "NKMemory", "NKLogger", "NKMath", "NKPlatform"])
+            # NKTime (2026-11-25) : NkChrono pour le cout des rayons de test_relief.cpp (la suite seule ; NKPhysics n'en depend pas).
+            links(["NKPhysics", "NKCollision", "NKContainers", "NKCore", "NKMemory", "NKLogger", "NKMath", "NKPlatform", "NKTime"])
+            includedirs(["%{NKTime.location}/src"])
+            with filter("system:Windows"):
+                links(["winmm"])  # NKTime : timeBeginPeriod / timeEndPeriod (BeginPreciseTiming)

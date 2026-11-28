@@ -1070,6 +1070,13 @@ câblé). C'est ce qui tourne sur les 11 démos et les 4 backends GPU.
 - **Culling** : octree + frustum **réels** mais orphelins (jamais branchés au pipeline).
 - **Denoiser** (OIDN/NRD `return false`), **AIRendering** (IssueCopy vide), **Voxel-sculpt**,
   **PixolSculpt** : partiels/stubs, orphelins.
+  - (24/11/2026, agent oidn) **OIDN BRANCHÉ pour une image en mémoire** : `NkDenoiserSystem::DebruiterImage`
+    (couleur HDR + albédo + normale, filtre RT, préfiltre des auxiliaires en option) derrière le PONT
+    `Tools/Denoiser/NkPontOIDN.cpp` (OIDN 2.5.1 chargé à l'exécution, aucun en-tête ni bibliothèque à la
+    construction ; Windows d'abord). Le traceur de chemins s'en sert (`NkTcReglages.debruiteur = 3`, NKCraft :
+    `traceur_debruiteur oidn` ou `NK_TRACEUR_DEBRUITEUR=oidn`). Absent : l'image reste non débruitée et le journal
+    le dit. Le chemin des TEXTURES (`Denoise`, `InitOIDN`) reste un bouchon. Banc : `Tests/oidn` (critere_oidn).
+    Emprunt à remplacer par le nôtre (EMPRUNTS_A_REMPLACER.md).
 
 **Reste à faire priorisé (re-vérifié à l'audit 2026-07-12)** :
 1) ~~Culling frustum de base~~ **précision d'audit + complément 2026-07-12** : le frustum cull

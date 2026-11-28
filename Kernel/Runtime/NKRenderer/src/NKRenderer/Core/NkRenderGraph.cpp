@@ -8,9 +8,94 @@
 #include <cstdlib>
 #include "NKLogger/NkLog.h"
 #include <cstring>
+#include "NKPlatform/NkEnv.h"
 
 namespace nkentseu {
 	namespace renderer {
+
+		// (18/11/2026, temps-reel-realiste-3) LE CHRONO GPU PAR PASSE (plan du rendu temps reel, etape 3).
+		// NK_CHRONO_PASSES=<n> : chaque passe du graphe est encadree de deux horodatages GPU (NkICommandBuffer::
+		// WriteTimestamp ; Vulkan : NkVulkanDevice, OpenGL : NkOpenglTimestamp.cpp) ; toutes les n images, le journal
+		// rend la moyenne de chaque passe (« [CHRONO-GPU] »). Un chrono par NOM de passe, a partir de l'indice 16 (0 a
+		// 15 : la frame, la passe VFX, le profil du SPH). Sans la variable : rien n'est ecrit, rien n'est cree.
+		// NK_CHRONO_PASSES_MUTATION=1 : chaque passe est chronometree VIDE (les deux horodatages se suivent, la passe
+		// s'execute apres) -- la contre-epreuve du banc : toutes les passes doivent rendre ~0.
+		namespace {
+			constexpr uint32 kChronoBase = 16, kChronoMax = 48;
+			struct ChronoPasse {
+					char nom[48];
+					float64 sommeMs;
+					uint32 n;
+			};
+			ChronoPasse sChronos[kChronoMax];
+			uint32 sChronoNb = 0, sChronoImage = 0;
+
+			int32 ChronoPeriode() {
+				static int32 p = -1;
+				if (p < 0) {
+					p = 0;
+					if (const char *v = env::GetEnvVar("NK_CHRONO_PASSES"))
+						for (const char *c = v; *c >= '0' && *c <= '9'; ++c)
+							p = p * 10 + (*c - '0');
+				}
+				return p;
+			}
+
+			int32 ChronoSlot(const char *nom) {
+				for (uint32 i = 0; i < sChronoNb; ++i) {
+					uint32 k = 0;
+					while (k < 47 && nom[k] && sChronos[i].nom[k] == nom[k])
+						++k;
+					if (sChronos[i].nom[k] == nom[k] || k == 47)
+						return (int32)i;
+				}
+				if (sChronoNb >= kChronoMax)
+					return -1;
+				ChronoPasse &c = sChronos[sChronoNb];
+				uint32 k = 0;
+				for (; k < 47 && nom[k]; ++k)
+					c.nom[k] = nom[k];
+				c.nom[k] = 0;
+				c.sommeMs = 0.0;
+				c.n = 0;
+				return (int32)sChronoNb++;
+			}
+
+			// les resultats arrives (images precedentes), puis le rapport toutes les n images
+			void ChronoRecolter(NkIDevice *dev) {
+				const int32 periode = ChronoPeriode();
+				if (periode <= 0 || !dev)
+					return;
+				const float64 ns = (float64)dev->GetTimestampPeriodNs();
+				for (uint32 i = 0; i < sChronoNb; ++i) {
+					uint64 t0 = 0, t1 = 0;
+					while (dev->GetTimestampResult(kChronoBase + i, t0, t1))
+						if (t1 >= t0) {
+							sChronos[i].sommeMs += (float64)(t1 - t0) * ns * 1e-6;
+							++sChronos[i].n;
+						}
+				}
+				if (++sChronoImage % (uint32)periode != 0)
+					return;
+				float64 total = 0.0;
+				for (uint32 i = 0; i < sChronoNb; ++i) {
+					const ChronoPasse &c = sChronos[i];
+					const float64 moy = c.n > 0 ? c.sommeMs / (float64)c.n : 0.0;
+					total += moy;
+					char ligne[160];
+					NkSnprintf(ligne, sizeof(ligne), "[CHRONO-GPU] image %u : passe %-24s %8.4f ms (%u mesures)\n",
+							   sChronoImage, c.nom, moy, c.n);
+					logger.Info("{0}", ligne);
+				}
+				char ligne[96];
+				NkSnprintf(ligne, sizeof(ligne), "[CHRONO-GPU] image %u : TOTAL des passes %8.4f ms\n", sChronoImage, total);
+				logger.Info("{0}", ligne);
+				for (uint32 i = 0; i < sChronoNb; ++i) {
+					sChronos[i].sommeMs = 0.0;
+					sChronos[i].n = 0;
+				}
+			}
+		} // namespace
 
 		NkRenderGraph::NkRenderGraph(NkIDevice *device) : mDevice(device) {
 		}
@@ -452,6 +537,9 @@ namespace nkentseu {
 
 			static int sFrameCounter = 0;
 			const bool logFrame = (sFrameCounter++ < 3);
+			// (18/11/2026) le chrono GPU par passe : les resultats arrives, et la contre-epreuve (passes VIDES)
+			ChronoRecolter(mDevice);
+			static const bool chronoVide = env::GetEnvVar("NK_CHRONO_PASSES_MUTATION") != nullptr;
 			if (logFrame)
 				logger.Info("[NkRenderGraph] Execute frame={0} : passes={1} swap={2}x{3}\n", (uint32)sFrameCounter,
 							(uint32)mSorted.Size(), swW, swH);
@@ -493,6 +581,16 @@ namespace nkentseu {
 								pass.name, pass.enabled, (bool)pass.execute, (uint32)pass.colors.Size(), pass.hasDepth);
 				if (!pass.enabled || !pass.execute)
 					continue;
+
+				// (18/11/2026) le chrono GPU de la passe (NK_CHRONO_PASSES, voir en tete) : son debut
+				int32 chrono = ChronoPeriode() > 0 ? ChronoSlot(pass.name.CStr()) : -1;
+				if (chrono >= 0) {
+					cmd->WriteTimestamp(2u * (kChronoBase + (uint32)chrono));
+					if (chronoVide) {
+						cmd->WriteTimestamp(2u * (kChronoBase + (uint32)chrono) + 1u);
+						chrono = -1;
+					}
+				}
 
 				// 1. Barrieres d'entree
 				InsertBarriers(cmd, pass);
@@ -747,6 +845,8 @@ namespace nkentseu {
 				if (needsRP) {
 					cmd->EndRenderPass();
 				}
+				if (chrono >= 0) // (18/11/2026) le chrono GPU de la passe : sa fin
+					cmd->WriteTimestamp(2u * (kChronoBase + (uint32)chrono) + 1u);
 			}
 
 			return NkRResult::NK_OK;

@@ -1,0 +1,155 @@
+{
+ "auteur": "AUTEUR : TEUGUIA TADJUIDJE Rodolf S\u00e9deris \u2014 Rihen",
+ "format": "fiche-vehicule-nkentseu/1",
+ "numero": 12,
+ "classe": "suv_familial",
+ "nom": "SUV familial (3 cylindres turbo 130 ch, boite manuelle 6)",
+ "branchement": "nkvehicle",
+ "roues": 4,
+ "public": {
+  "masse_kg": 1353.0,
+  "masse_note": "UE, conducteur compris (1 278 DIN)",
+  "longueur_m": 4.477,
+  "largeur_m": 1.856,
+  "hauteur_m": 1.609,
+  "empattement_m": 2.675,
+  "voie_av_m": 1.595,
+  "voie_ar_m": 1.61,
+  "puissance_kw": 96.0,
+  "regime_puissance": 5500.0,
+  "couple_nm": 230.0,
+  "regime_couple": 1750.0,
+  "boite": "manuelle",
+  "transmission": "traction",
+  "pneu_av": "225/55R18",
+  "pneu_ar": "225/55R18",
+  "vmax_kmh": 188.0,
+  "rayon_braquage_m": 11.05,
+  "cylindree_l": 1.199
+ },
+ "estime": {
+  "masse_calcul_kg": 1353.0,
+  "repartition_av": 0.6,
+  "hauteur_cg_m": 0.62,
+  "garde_sol_m": 0.19,
+  "rayon_av_m": 0.3418,
+  "rayon_ar_m": 0.3418,
+  "regime_max": 6150.0,
+  "regime_ralenti": 750.0,
+  "regime_depart": 1750.0,
+  "convertisseur": 0.0,
+  "courbe_regimes": [
+   750,
+   1750,
+   3500,
+   5500,
+   6150
+  ],
+  "courbe_couples": [
+   126.5,
+   230.0,
+   230.0,
+   166.7,
+   141.6
+  ],
+  "rendement": 0.9,
+  "temps_passage_s": 0.45,
+  "masse_tournante_a": 0.0355,
+  "masse_tournante_b": 0.000645,
+  "inertie_moteur_kgm2": 0.102,
+  "cx": 0.34,
+  "surface_frontale_m2": 2.568,
+  "mu_pneu": 1.0,
+  "crr": 0.011,
+  "sensibilite_charge": 0.163,
+  "classe_pneu": "pneu ete de tourisme (serie 50 a 65)",
+  "frequence_suspension_hz": 1.4,
+  "taux_amortissement": 0.35,
+  "course_m": 0.304,
+  "braquage_deg": 29.5,
+  "frein_moteur": 0.15,
+  "pont": 1.0,
+  "rapports": [
+   13.15,
+   10.22,
+   7.943,
+   6.173,
+   4.798,
+   3.729
+  ],
+  "rapports_regle": "progression geometrique ; pont pose a 1 (rapports = rapports TOTAUX)"
+ },
+ "regles": {
+  "masse_calcul_kg": "masse publique a vide + 75 kg de conducteur (convention UE) ; deja comprise si la source dit 'UE'",
+  "repartition_av": "classe de caisse (moteur avant longitudinal ~0,52-0,53 ; traction transversale ~0,60 ; tricycle : moteur arriere)",
+  "hauteur_cg_m": "classe de caisse",
+  "garde_sol_m": "classe de caisse",
+  "rayon_m": "cote du pneu : jante/2 + largeur x serie ; pneu a cote en pouces : serie 0,92 (>= 6 po) ou 1,0 ; x 0,97 (rayon sous charge)",
+  "courbe": "forme de classe du moteur passant EXACTEMENT par le couple maxi et la puissance maxi publics (verifiee a 2 %) ; au regime maxi : 95 % de la puissance maxi (diesel : 0,80 x couple de puissance, regulateur)",
+  "regime_max": "public s'il l'est ; sinon regime de puissance x 1,05 (atmo, compresseur), x 1,12 (turbo essence), x 1,15 (diesel, regulateur), x 1,2 (petit monocylindre)",
+  "regime_depart": "boite manuelle : le regime de couple maxi (depart d'essai) ; automatique : calage du convertisseur = 0,5 x regime de couple, borne 1 800-2 600",
+  "convertisseur": "automatique : multiplication de 2,0 au calage, 1,0 a 85 % de glissement",
+  "rendement": "traction 0,90 ; propulsion 0,87 ; integrale permanente 0,82 ; chaine/cardan de tricycle 0,85 ; x 0,94 si automatique",
+  "temps_passage_s": "manuelle d'essai sportif 0,30 ; manuelle courante 0,45 ; utilitaire 0,60 ; automatique 0,25",
+  "masse_tournante": "facteur de masse 1 + a + b N^2 (N = rapport x pont) PAR LE CALCUL DES INERTIES : a = n x 0,6 m_roue / m (roue + pneu, m_roue de classe de pneu) ; b = I_moteur / (m r^2), I_moteur = 0,06 + 0,035 x cylindree publique (L), x 1,4 diesel, + 0,05 convertisseur ; petit monocylindre 0,01 + 0,03 x cylindree. CHANGEE APRES LA PREMIERE MESURE (18/11) : la regle de Gillespie 1 + 0,04 + 0,0025 N^2 ne depend ni de la masse ni du rayon (1,71 au 1er rapport du 2 portes)",
+  "cx": "classe de caisse, sauf si public",
+  "surface_frontale_m2": "facteur de classe x largeur x hauteur",
+  "mu_pneu": "classe de pneu (adherence de crete sur bitume sec)",
+  "crr": "classe de pneu",
+  "sensibilite_charge": "mu(Fz) = mu x (1 - k (Fz - Fz0)/Fz0), Fz0 = charge statique moyenne par roue ; k = -PDY2/PDY1 = 0,163 d'un jeu Magic Formula 5.2 publie (pneu de tourisme 205/60 R15) ; meme k pour toutes les classes faute de source qui les distingue ; un seul k en longitudinal et en lateral (un seul cercle de friction). Ecrite avant la mesure (18/11)",
+  "suspension": "raideur k = m_roue (2 pi f)^2 avec f de classe ; amortissement = taux x 2 racine(k m_roue) ; course >= 2 x enfoncement statique",
+  "freins": "calcules par le moteur (NkSpecDeriveHardware) : capables de bloquer la roue avant la plus chargee en freinage a mu (transfert mu h / empattement), marge 10 % ; l ABS borne ensuite a l adherence",
+  "braquage_deg": "rayon de braquage public si connu : atan(empattement / (rayon - voie/2)) ; sinon classe",
+  "rapports": "publics s'ils le sont ; sinon progression geometrique : 1er rapport -> effort = 0,60 m g (0,45 pour un tricycle) ; dernier -> regime de puissance a la vitesse ou la puissance a la roue egale traction aero + roulement (Cx, S, Crr estimes)",
+  "pont": "public s'il l'est ; sinon par la regle du dernier rapport",
+  "frein_moteur": "0,15 x couple maxi ramene a la roue",
+  "poste": "repere du modele 3D (x avant depuis le milieu de l'empattement, y depuis le sol, z lateral, conducteur a z < 0) ; siege, volant, colonne et planche LUS dans le generateur du modele (champ source) ; oeil = point H + 0,70 m le long du dossier (inclinaison du siege), point H = 0,13 m devant le bas du dossier et 0,07 m au-dessus du coussin ; 0,70 m = hauteur d'oeil assis (~0,79 m, 50e centile homme) moins hauteur de hanche (~0,09 m) : ESTIMATION d'anthropometrie courante, non sourcee ici ; volant perpendiculaire a sa colonne ; rapport de direction 15 (valeur courante de tourisme, non publique pour ces fiches)"
+ },
+ "mesures_publiques": {
+  "acceleration": {
+   "vitesse_kmh": 100.0,
+   "temps_s": 11.2,
+   "note": "essai magazine"
+  },
+  "freinage": {
+   "vitesse_kmh": 100.0,
+   "distance_m": 34.0,
+   "note": "meme essai, pneus 225/55 R18"
+  },
+  "vmax": {
+   "kmh": 188.0,
+   "limitee": false,
+   "note": "constructeur"
+  }
+ },
+ "poste": {
+  "oeil_m": [
+   -0.293,
+   1.383,
+   -0.38
+  ],
+  "volant_centre_m": [
+   0.48,
+   0.99,
+   -0.38
+  ],
+  "volant_colonne_m": [
+   0.7,
+   0.89,
+   -0.38
+  ],
+  "volant_rayon_m": 0.185,
+  "planche_min_m": [
+   0.62,
+   0.8,
+   -0.7
+  ],
+  "planche_max_m": [
+   0.98,
+   1.03,
+   0.7
+  ],
+  "rapport_direction": 15.0,
+  "source": "outils/suv.py, interieur() (siege a x 0, plancher 0,40 + 0,12 ; volant 0,48 ; planche 0,62-0,98)"
+ }
+}

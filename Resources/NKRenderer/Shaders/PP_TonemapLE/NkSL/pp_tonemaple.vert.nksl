@@ -1,0 +1,25 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_tonemaple.vert.nksl : NKRenderer : le rendu des tons avec l'exposition locale (VS) (18/11/2026, trr6)
+// COPIE de PP_Tonemap/NkSL/pp_tonemap.vert.nksl (voir pp_tonemaple.frag.nksl pour le pourquoi). Fullscreen
+// triangle (gl_VertexID), aucun input → pas d'auto Y-flip GL ; le flip UV est géré par le shader via pc.p1.z.
+
+@location(0) out vec2 vUV;
+
+layout(push_constant) uniform PC {
+    vec4 p0;   // (exposure, gamma, vignetteIntens, saturation)
+    vec4 p1;   // (bloomStrength, lutStrength, yFlipUV, lutSize)
+    vec4 p2;   // (autoExpStrength, autoExpKey, bloomYFlip, hdrClamp)
+    vec4 p3;   // auto-exposure : (exposureMin, exposureMax, _, _)
+} pc;
+
+@stage(vertex)
+@entry
+void main() {
+    vec2 pos = vec2((gl_VertexID == 1) ? 3.0 : -1.0,
+                    (gl_VertexID == 2) ? 3.0 : -1.0);
+    gl_Position = vec4(pos, 0.0, 1.0);
+
+    vec2 uvBase = pos * 0.5 + 0.5;
+    float yFlipUV = pc.p1.z;
+    vUV = (yFlipUV < 0.0) ? vec2(uvBase.x, 1.0 - uvBase.y) : uvBase;
+}

@@ -270,8 +270,15 @@ namespace nkentseu {
 																	 cat);
 
 					// 4.b — NkProperty (acces direct par offset).
+					// (27/11/2026, ecs-std-6) Un champ EntityId prend le type REEL NkTypeOf<NkEntityId>() : sous le
+					// type proxy (NK_UINT64), NkReflectSerializer ecrivait le Pack() BRUT et le relisait tel quel
+					// dans un autre monde (l'index d'une autre entite). Sous le type reel, il n'est plus ecrit par le
+					// pont generique : la table de correspondance de NkEntitySerialization.h l'ecrit en identifiant
+					// LOCAL au fichier et le recoud au chargement.
+					const NkType &typeChamp =
+						f.type == NkFieldType::EntityId ? ::nkentseu::reflection::NkTypeOf<NkEntityId>() : *fieldType;
 					NkProperty *prop =
-						new (store.PropAt(i)) NkProperty(f.name, *fieldType, static_cast<nk_usize>(f.offset), 0u);
+						new (store.PropAt(i)) NkProperty(f.name, typeChamp, static_cast<nk_usize>(f.offset), 0u);
 
 					// 4.c — Metaflags : les bits NkMetaFlag (ECS) sont IDENTIQUES
 					// a NkReflectMeta (NKReflection) — pont 1:1 (cf. NkReflectMeta.h).

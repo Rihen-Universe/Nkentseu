@@ -16,5 +16,8 @@ layout(push_constant) uniform PC {
 @stage(fragment)
 @entry
 void main() {
-    oColor = vec4(texture(uSrc, vUV).rgb, 1.0);
+    // (17/11/2026) pc._pad = 1 : l'ALPHA est recopie (TAA_Store du TAA v2 : il porte le nombre d'images accumulees) ;
+    // 0, partout ailleurs : alpha 1, comme avant
+    vec4 s = texture(uSrc, vUV);
+    oColor = vec4(s.rgb, pc._pad > 0.5 ? s.a : 1.0);
 }

@@ -1,0 +1,329 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_taau.frag.nksl — NKRenderer — E1, l'AGRANDISSEMENT TEMPOREL (FS) ; (25/11/2026, temps-reel-realiste-18)
+//
+// Plan du rendu § 14.5 : 1080p AFFICHES a partir de 720p CALCULES. E1 part du TAA v2 (pp_taa.frag.nksl, que ce fichier
+// ne remplace pas : le TAA natif garde son nuanceur, intact, et E1 n'est charge que sous NK_AGRANDIR). Les idees
+// viennent du TAAU d'Unreal (idees publiees : Karis 2014, Salvi 2016) et de FSR 2 d'AMD (FidelityFX Super Resolution 2,
+// AMD, licence MIT : idees reprises, aucune ligne de son code copiee ici) :
+//   1. L'IMAGE COURANTE est plus petite que la sortie. Chaque texel calcule est un ECHANTILLON pose, a cause de la
+//      gigue, a la position (centre du texel - gigue) ; le pixel affiche le reconstruit des 3 x 3 echantillons voisins,
+//      ponderes par une gaussienne de leur DISTANCE A LUI en pixels affiches : exp(-noyau d^2) (noyau 2,29 par defaut,
+//      l'approximation gaussienne de la fenetre de Blackman-Harris). La somme des poids (bornee a 1) est la CONFIANCE
+//      de l'image courante : un pixel affiche loin de tout echantillon de cette image la croit peu.
+//   2. L'HISTORIQUE est a la taille AFFICHEE (sinon on ne garde rien de plus que 720p) : il accumule une MOYENNE
+//      PONDEREE VRAIE (poids de l'image = sa confiance ; la somme des poids, plafonnee a 64, est portee par l'alpha).
+//      Lu en Catmull-Rom a la taille affichee, comme le v2.
+//   3. LE REJET PAR LE VOISINAGE est celui du v2 (boite de variance YCoCg des 9 ECHANTILLONS calcules, l'historique
+//      ramene vers le centre, sa confiance divisee par l'ecart), avec l'anti-fantome dynamique du v2 (« calme » : rien
+//      ne bouge et la moyenne en tente ne change pas), son drapeau dynamique et son compteur de recurrence. Les
+//      empreintes du voisinage sont en pixels CALCULES (celles de l'image courante). La ou un objet passe devant un
+//      fond (les vecteurs du 3 x 3 divergent de plus de 1,5 pixel affiche) et la ou la camera est fixe sans que le pixel
+//      soit calme (une ombre glisse), la boite se resserre a l'EMPREINTE DU PIXEL AFFICHE (moments ponderes, min / max a
+//      1,6 pixel) : le 3 x 3 calcule couvre 4,5 pixels affiches et laissait passer la traine (banc C7, 6e jet).
+//   4. LA NETTETE : l'historique en Catmull-Rom (aucun flou de reechantillonnage ajoute en mouvement), un noyau etroit
+//      (reglable : NK_AGRANDIR_NOYAU), et en mouvement l'image courante monte comme au v2 (0,2 des 1 pixel affiche par
+//      image), ponderee par sa confiance.
+// L'ALPHA de la sortie : signe = drapeau dynamique (comme le v2) ; |alpha| x 128 = U + c / 8, U = arrondi de 2 x (somme
+// des poids), 1 a 128 (la somme des poids au demi pres, 0,5 a 64), c = compteur de recurrence 0 a 3 (exacts en
+// RGBA16F : de 64 a 129 le pas d'un demi-flottant vaut 1/16 ou 1/8). Le v2 rangeait n / 64 : les deux ne se melangent
+// jamais (E1 seul ecrit l'historique quand il tourne).
+
+@location(0) in  vec2 vUV;
+@location(0) out vec4 oColor;
+
+@binding(set=0, binding=0) uniform sampler2D uCurrent;  // LDR tonemappe de cette image, a la taille CALCULEE
+@binding(set=0, binding=1) uniform sampler2D uHistory;  // sortie E1 de l'image -1, a la taille AFFICHEE
+@binding(set=0, binding=2) uniform sampler2D uDepth;    // profondeur de cette image, taille calculee
+@binding(set=0, binding=3) uniform sampler2D uMotion;   // vecteurs de mouvement (fraction d'ecran), taille calculee
+
+layout(push_constant) uniform PC {
+    mat4  reproj;        // prevViewProj * invViewProj(courante), les deux SANS gigue
+    vec4  p0;            // (blendHistory, yFlipUV, invSortieW, invSortieH)
+    vec4  p1;            // (ndcYSign, rejetOn, noyau (0 = 2,29), motionOn)
+    vec4  p2;            // (motionYSign, +-(1 + variantes) : signe NEGATIF = profondeur retournee (UVGeo), _, gamma)
+    vec4  p3;            // (invRenduW, invRenduH, gigueU, gigueV) : uv jitte = uv sans gigue + gigue
+} pc;
+
+// la profondeur (et sous GL les vecteurs) sont rangees retournees : les memes regles que pp_taa.frag.nksl
+vec2 UVGeo(vec2 uv, float p2y) {
+    return p2y < 0.0 ? vec2(uv.x, 1.0 - uv.y) : uv;
+}
+
+vec2 UVMot(vec2 uv, float p1w) {
+    return p1w > 1.5 ? vec2(uv.x, 1.0 - uv.y) : uv;
+}
+
+vec3 VersYCoCg(vec3 c) {
+    return vec3(0.25 * c.r + 0.5 * c.g + 0.25 * c.b, 0.5 * c.r - 0.5 * c.b, -0.25 * c.r + 0.5 * c.g - 0.25 * c.b);
+}
+
+@stage(fragment)
+@entry
+void main() {
+    float blendHistory = pc.p0.x;
+    float ndcYSign     = pc.p1.x;
+    vec2  invS         = vec2(pc.p0.z, pc.p0.w);
+    vec2  invR         = vec2(pc.p3.x, pc.p3.y);
+    vec2  gigue        = vec2(pc.p3.z, pc.p3.w);
+    vec2  tailleS      = vec2(1.0 / invS.x, 1.0 / invS.y);
+    vec2  tailleR      = vec2(1.0 / invR.x, 1.0 / invR.y);
+    vec2  echelle      = vec2(tailleS.x * invR.x, tailleS.y * invR.y);   // pixels affiches par pixel calcule
+    float noyau        = pc.p1.z > 0.0 ? pc.p1.z : 2.29;
+
+    // VARIANTES (p2.y = 1 + bits, les memes numeros que le v2) : bit 1 = sans ponderation par la luminance ; bit 2 =
+    // sans voisin le plus proche ; bit 4 = pente du poids en mouvement / 2 ; bit 8 = sans anti-fantome dynamique ;
+    // bit 32 = sans drapeau dynamique ; bit 64 = sans compteur de recurrence ; bit 128 = historique garde des que rien
+    // ne bouge, sans aucun test.
+    float variante = max(abs(pc.p2.y) - 1.0, 0.0);
+    float vb1 = variante - 2.0 * floor(variante / 2.0);
+    float vq2 = floor(variante / 2.0);
+    float vb2 = vq2 - 2.0 * floor(vq2 / 2.0);
+    float vq4 = floor(variante / 4.0);
+    float vb4 = vq4 - 2.0 * floor(vq4 / 2.0);
+    float vq8 = floor(variante / 8.0);
+    float vb8 = vq8 - 2.0 * floor(vq8 / 2.0);
+    float vq32 = floor(variante / 32.0);
+    bool sansDrapeau = vq32 - 2.0 * floor(vq32 / 2.0) > 0.5;
+    float vq64 = floor(variante / 64.0);
+    bool sansCompteur = vq64 - 2.0 * floor(vq64 / 2.0) > 0.5;
+    float vq128 = floor(variante / 128.0);
+    bool gardeSansTest = vq128 - 2.0 * floor(vq128 / 2.0) > 0.5;
+    // (25/11, 2e jet, MESURE du 1er : fantome du banc C7 traine 1,35 % contre 0,34 % au TAA natif, ancienne 0 % ; l'ombre
+    // C7c 0,119 %) bit 256 = LA BOITE A L'EMPREINTE DU PIXEL AFFICHE : moments ponderes exp(-0,75 d^2) (d en pixels
+    // affiches, l'empreinte d'un 3 x 3 natif) et min / max des seuls echantillons a 1,6 pixel affiche au plus. Le 3 x 3
+    // calcule couvre 4,5 pixels affiches : un echantillon de la boite rouge a 2 pixels laissait passer son historique.
+    float vq256 = floor(variante / 256.0);
+    bool boitePixel = vq256 - 2.0 * floor(vq256 / 2.0) > 0.5;
+    // (3e jet, MESURE du 2e : fantome C7 0,257 % ok, C7c 0,001 % ok, MAIS papillotement en mouvement d2 2,94 contre 2,11
+    // au 1er jet et 1,92 au natif, et immobile C2 0,125 % > 0,10) bit 512 = la boite a l'empreinte du pixel SEULEMENT la
+    // ou le mouvement DIVERGE dans le 3 x 3 (ecart des vecteurs > 0,5 pixel affiche : un objet passe devant un fond qui
+    // ne bouge pas comme lui -- la desocclusion, la ou nait le fantome) ; ailleurs (camera seule, image fixe) la boite du
+    // 3 x 3 entier, celle du 1er jet.
+    float vq512 = floor(variante / 512.0);
+    bool boitePixelMv = vq512 - 2.0 * floor(vq512 / 2.0) > 0.5;
+    // (5e jet, MESURE du 4e : C7 0,257 % ok, d2 2,56, C2 0,075 % ok, MAIS l'ombre C7c 0,119 % : l'ombre glisse sans
+    // vecteur, rien ne diverge) bit 1024 = la boite du pixel aussi la ou la camera ne bouge pas et le pixel n'est pas
+    // calme (une lumiere ou une ombre change : il faut repondre vite) ; bit 2048 = le seuil de divergence a 1,5 pixel
+    // affiche au lieu de 0,5 (la parallaxe d'une camera qui glisse diverge peu ; un objet qui passe, beaucoup).
+    // (6e jet = LE DEFAUT, 25/11 vers 17 h 20, MESURE du 5e, variantes 3584 = 512 + 1024 + 2048 : banc C7 0,257 % ok,
+    // C7c 0,008 % ok, d2 2,126 (1er jet 2,114), C2 0,078 % ok ; maison M3 0,115 ok) ces trois reglages sont DESORMAIS PAR
+    // DEFAUT ; bit 4096 = les retirer tous (le 1er jet : la boite du 3 x 3 entier partout), la contre-epreuve du fantome.
+    // Les bits 512, 1024 et 2048 n'ont plus d'effet ; leur lecture d'avant, gardee en commentaire :
+    //   bool boitePixelMv = vq512 - 2.0 * floor(vq512 / 2.0) > 0.5;          (ligne active plus haut, valeur remplacee)
+    //   float vq1024 = floor(variante / 1024.0);
+    //   bool boitePixelFixe = vq1024 - 2.0 * floor(vq1024 / 2.0) > 0.5;
+    //   float vq2048 = floor(variante / 2048.0);
+    //   float seuilDiv = vq2048 - 2.0 * floor(vq2048 / 2.0) > 0.5 ? 1.5 : 0.5;
+    float vq4096 = floor(variante / 4096.0);
+    bool premierJet = vq4096 - 2.0 * floor(vq4096 / 2.0) > 0.5;
+    boitePixelMv = !premierJet;
+    bool boitePixelFixe = !premierJet;
+    float seuilDiv = 1.5;
+
+    // ── 1. L'IMAGE COURANTE, RECONSTRUITE AU PIXEL AFFICHE ──────────────────────────────────────────────────────
+    // Le texel calcule c (centre c + 0,5 en pixels calcules) porte l'echantillon de la position SANS GIGUE
+    // (c + 0,5) - gigue x tailleR : le plus proche de ce pixel affiche est donc celui qui contient (vUV + gigue).
+    vec2 pR = (vUV + gigue) * tailleR;
+    vec2 cR = floor(pR) + 0.5;
+    vec3 somme = vec3(0.0);
+    float wSomme = 0.0;
+    vec3 m1 = vec3(0.0);
+    vec3 m2 = vec3(0.0);
+    vec3 bMin = vec3(1e9);
+    vec3 bMax = vec3(-1e9);
+    vec3 cTente = vec3(0.0);
+    float mvMax = 0.0;
+    float dProche = 2.0;
+    vec2 uvProche = cR * invR;
+    vec3 mp1 = vec3(0.0);
+    vec3 mp2 = vec3(0.0);
+    float sPoids = 0.0;
+    vec3 pMin = vec3(1e9);
+    vec3 pMax = vec3(-1e9);
+    vec2 mvLo = vec2(1e9);
+    vec2 mvHi = vec2(-1e9);
+    for (int y = -1; y <= 1; y = y + 1) {
+        for (int x = -1; x <= 1; x = x + 1) {
+            vec2 o = vec2(float(x), float(y));
+            vec2 uvT = (cR + o) * invR;
+            vec3 c = texture(uCurrent, uvT).rgb;
+            vec2 d = (cR + o - pR) * echelle;
+            float d2 = dot(d, d);
+            float w = exp(-noyau * d2);
+            somme = somme + c * w;
+            wSomme = wSomme + w;
+            vec3 q = VersYCoCg(c);
+            m1 = m1 + q;
+            m2 = m2 + q * q;
+            bMin = min(bMin, q);
+            bMax = max(bMax, q);
+            float wp = exp(-0.75 * d2);
+            mp1 = mp1 + q * wp;
+            mp2 = mp2 + q * q * wp;
+            sPoids = sPoids + wp;
+            if (d2 <= 2.56) {   // le centre (a 1,06 pixel affiche au plus) y est toujours
+                pMin = min(pMin, q);
+                pMax = max(pMax, q);
+            }
+            cTente = cTente + q * ((2.0 - abs(o.x)) * (2.0 - abs(o.y)) / 16.0);
+            if (pc.p1.w > 0.5) {
+                vec2 mvn = texture(uMotion, UVMot(uvT, pc.p1.w)).rg;
+                mvMax = max(mvMax, max(abs(mvn.x), abs(mvn.y)));
+                mvLo = min(mvLo, mvn);
+                mvHi = max(mvHi, mvn);
+            }
+            float dz = texture(uDepth, UVGeo(uvT, pc.p2.y)).r;
+            if (dz < dProche) {
+                dProche = dz;
+                uvProche = uvT;
+            }
+        }
+    }
+    vec3 current = somme / max(wSomme, 1e-6);
+    float wCur = clamp(wSomme, 0.0, 1.0);
+    float uNeuf = clamp(floor(2.0 * wCur + 0.5), 1.0, 128.0);
+
+    // premiere image, ou historique coupe : la reconstruction seule
+    if (blendHistory < 0.001) {
+        oColor = vec4(current, uNeuf / 128.0);
+        return;
+    }
+
+    m1 = m1 / 9.0;
+    m2 = m2 / 9.0;
+    vec2 ecartMv = pc.p1.w > 0.5 ? (mvHi - mvLo) * tailleS : vec2(0.0);
+    bool boiteLocale = boitePixel || (boitePixelMv && max(ecartMv.x, ecartMv.y) > seuilDiv);
+    if (boiteLocale) {
+        m1 = mp1 / sPoids;
+        m2 = mp2 / sPoids;
+        bMin = pMin;
+        bMax = pMax;
+    }
+    vec3 sigma = sqrt(max(m2 - m1 * m1, vec3(0.0)));
+    float gammaV = pc.p2.w > 0.0 ? pc.p2.w : 1.25;
+    if (vb2 > 0.5) {
+        uvProche = cR * invR;
+        dProche = texture(uDepth, UVGeo(uvProche, pc.p2.y)).r;
+    }
+
+    // ── 2. LA REPROJECTION : la position du PIXEL AFFICHE (sans gigue), la profondeur et le vecteur du plus proche ──
+    float dRep = min(dProche, 0.99999);
+    vec4 ndcV = vec4(vUV.x * 2.0 - 1.0, ndcYSign * (vUV.y * 2.0 - 1.0), dRep, 1.0);
+    vec4 prevClipV = pc.reproj * ndcV;
+    bool valide = prevClipV.w > 1e-6;
+    vec2 prevUVV = vUV;
+    if (valide) {
+        vec3 pn = prevClipV.xyz / prevClipV.w;
+        prevUVV = vec2(pn.x * 0.5 + 0.5, (ndcYSign * pn.y) * 0.5 + 0.5);
+    }
+    if (pc.p1.w > 0.5) {
+        vec2 mvV = texture(uMotion, UVMot(uvProche, pc.p1.w)).rg;
+        mvV.y = mvV.y * pc.p2.x;
+        if (abs(mvV.x) > 0.0005 || abs(mvV.y) > 0.0005) {
+            prevUVV = vUV - mvV;
+            valide = true;
+        }
+    }
+    if (!valide || prevUVV.x < 0.0 || prevUVV.x > 1.0 || prevUVV.y < 0.0 || prevUVV.y > 1.0) {
+        oColor = vec4(current, uNeuf / 128.0);
+        return;
+    }
+
+    // la vitesse en pixels AFFICHES par image ; la boite de variance (elargie quand rien ne bouge)
+    float vitesse = length((vUV - prevUVV) * tailleS);
+    float gammaE = gammaV * (2.0 - clamp(vitesse, 0.0, 1.0));
+    vec3 vMin = max(bMin, m1 - sigma * gammaE);
+    vec3 vMax = min(bMax, m1 + sigma * gammaE);
+
+    // l'historique en Catmull-Rom (5 lectures bilineaires, Jimenez 2016), a la taille affichee
+    vec2 sp = prevUVV * tailleS;
+    vec2 t1 = floor(sp - 0.5) + 0.5;
+    vec2 f = sp - t1;
+    vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+    vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+    vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+    vec2 w3 = f * f * (-0.5 + 0.5 * f);
+    vec2 w12 = w1 + w2;
+    vec2 t0 = (t1 - 1.0) * invS;
+    vec2 t3 = (t1 + 2.0) * invS;
+    vec2 t12 = (t1 + w2 / w12) * invS;
+    vec3 hs = texture(uHistory, vec2(t12.x, t0.y)).rgb * (w12.x * w0.y)
+            + texture(uHistory, vec2(t0.x, t12.y)).rgb * (w0.x * w12.y)
+            + texture(uHistory, vec2(t12.x, t12.y)).rgb * (w12.x * w12.y)
+            + texture(uHistory, vec2(t3.x, t12.y)).rgb * (w3.x * w12.y)
+            + texture(uHistory, vec2(t12.x, t3.y)).rgb * (w12.x * w3.y);
+    float ws = w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y;
+    vec3 hist = max(hs / ws, vec3(0.0));
+    vec3 hq = VersYCoCg(hist);
+    vec3 cq = VersYCoCg(current);
+
+    // la somme des poids deja accumulee, le drapeau et le compteur (voir l'en-tete)
+    float aHist = texture(uHistory, prevUVV).a;
+    float vAbs = abs(aHist) * 128.0;
+    float uEnt = floor(vAbs + 0.01);
+    float cHors = floor((vAbs - uEnt) * 8.0 + 0.5);
+    bool histDyn = aHist < 0.0 && !sansDrapeau;
+    float wAvant = sansCompteur ? max(0.5 * vAbs, 0.5) : max(0.5 * uEnt, 0.5);
+
+    // ── 3. L'ANTI-FANTOME DYNAMIQUE DU v2, empreintes en pixels CALCULES ─────────────────────────────────────────
+    vec2 dH = 0.5 * invR;
+    vec3 h00 = texture(uHistory, prevUVV + vec2(-dH.x, -dH.y)).rgb;
+    vec3 h10 = texture(uHistory, prevUVV + vec2(dH.x, -dH.y)).rgb;
+    vec3 h01 = texture(uHistory, prevUVV + vec2(-dH.x, dH.y)).rgb;
+    vec3 h11 = texture(uHistory, prevUVV + vec2(dH.x, dH.y)).rgb;
+    vec3 hTq = VersYCoCg(0.25 * (h00 + h10 + h01 + h11));
+    vec3 lumW = vec3(0.25, 0.5, 0.25);
+    vec4 hY = vec4(dot(h00, lumW), dot(h10, lumW), dot(h01, lumW), dot(h11, lumW));
+    float yC = dot(hist, lumW);
+    float yG = dot(texture(uHistory, prevUVV + vec2(-invR.x, 0.0)).rgb, lumW);
+    float yD = dot(texture(uHistory, prevUVV + vec2(invR.x, 0.0)).rgb, lumW);
+    float yH = dot(texture(uHistory, prevUVV + vec2(0.0, -invR.y)).rgb, lumW);
+    float yB = dot(texture(uHistory, prevUVV + vec2(0.0, invR.y)).rgb, lumW);
+    float hMax = max(max(max(yG, yD), max(yH, yB)), max(yC, max(max(hY.x, hY.y), max(hY.z, hY.w))));
+    float hMin = min(min(min(yG, yD), min(yH, yB)), min(yC, min(min(hY.x, hY.y), min(hY.z, hY.w))));
+    float contraste = max(bMax.x - bMin.x, hMax - hMin);
+    vec3 eT = abs(hTq - cTente);
+    float seuilY = 0.02 + contraste;
+    float seuilC = 0.01 + 0.5 * contraste;
+    bool calme = vb8 < 0.5 && vitesse < 0.02 && mvMax < 0.0005 &&
+                 ((eT.x < seuilY && eT.y < seuilC && eT.z < seuilC) || gardeSansTest);
+    if (histDyn)
+        calme = false;
+    if (boitePixelFixe && !boiteLocale && vitesse < 0.02 && !calme) {
+        vec3 mpq = mp1 / sPoids;
+        vec3 sigmaP = sqrt(max(mp2 / sPoids - mpq * mpq, vec3(0.0)));
+        vMin = max(pMin, mpq - sigmaP * gammaE);
+        vMax = min(pMax, mpq + sigmaP * gammaE);
+    }
+    vec3 centre = 0.5 * (vMax + vMin);
+    vec3 demi = max(0.5 * (vMax - vMin), vec3(2.0 / 255.0));
+    vec3 vh = hq - centre;
+    vec3 ah = abs(vh / demi);
+    float mh = max(ah.x, max(ah.y, ah.z));
+    float cNouv = 0.0;
+    if (!sansCompteur && calme && mh > 1.0) {
+        if (cHors + 1.0 > 3.0)
+            calme = false;
+        else
+            cNouv = cHors + 1.0;
+    }
+    // LE REJET : l'historique hors de la boite est ramene vers son centre, et sa confiance divisee par l'ecart
+    // (p1.y = 0 : NK_AGRANDIR_SANS_REJET=1, la contre-epreuve du fantome)
+    if (pc.p1.y > 0.5 && !calme && mh > 1.0) {
+        hq = centre + vh / mh;
+        wAvant = max(wAvant / mh, 0.5);
+    }
+
+    // ── 4. LE MELANGE : moyenne ponderee vraie ; en mouvement, l'image courante monte (ponderee par sa confiance) ──
+    float wNouv = min(wAvant + wCur, 64.0);
+    float aMouv = clamp(2.0 * (1.0 - blendHistory), 0.02, 1.0) * clamp(vitesse * (vb4 > 0.5 ? 0.5 : 1.0), 0.0, 1.0);
+    float aC = max(wCur / wNouv, aMouv * wCur);
+    float wC = aC / (vb1 > 0.5 ? 1.0 : (1.0 + cq.x));
+    float wH = (1.0 - aC) / (vb1 > 0.5 ? 1.0 : (1.0 + hq.x));
+    vec3 rq = (cq * wC + hq * wH) / (wC + wH);
+    vec3 rgbV = vec3(rq.x + rq.y - rq.z, rq.x + rq.z, rq.x - rq.y - rq.z);
+    float signeDyn = (!sansDrapeau && mvMax >= 0.0005) ? -1.0 : 1.0;
+    float uNouv = clamp(floor(2.0 * wNouv + 0.5), 1.0, 128.0);
+    float nRange = sansCompteur ? uNouv : (uNouv + cNouv / 8.0);
+    oColor = vec4(max(rgbV, vec3(0.0)), signeDyn * nRange / 128.0);
+}

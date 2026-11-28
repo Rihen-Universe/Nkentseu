@@ -1,0 +1,20 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_localexposure.vert.nksl : NKRenderer : EXPOSITION LOCALE : la grille de luminance (VS)
+// (18/11/2026, temps-reel-realiste-6) Triangle plein ecran sur la petite cible de la grille. Aucun input sommet
+// (gl_VertexID) : aucun retournement Y injecte ; le fragment travaille en coordonnees de TEXTURE (case -> uv), pas
+// d'ecran, donc sans convention par dorsal. Bloc push_constant DECLARE A L'IDENTIQUE dans le VS et le FS (lien GL).
+
+@location(0) out vec2 vUV;
+
+layout(push_constant) uniform PC {
+    vec4 p0;   // (largeur de la grille, hauteur de la grille, _, _) : lue par le fragment
+} pc;
+
+@stage(vertex)
+@entry
+void main() {
+    vec2 pos = vec2((gl_VertexID == 1) ? 3.0 : -1.0,
+                    (gl_VertexID == 2) ? 3.0 : -1.0);
+    gl_Position = vec4(pos, 0.0, 1.0);
+    vUV = pos * 0.5 + 0.5;
+}

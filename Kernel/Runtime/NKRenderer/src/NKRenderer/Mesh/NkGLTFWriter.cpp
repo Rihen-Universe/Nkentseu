@@ -205,6 +205,84 @@ namespace nkentseu {
 				aMorphPos.PushBack((int32)a);
 				aMorphNor.PushBack(mo.dNormal != nullptr ? (int32)Acc(Vec3(mo.dNormal), 5126, nv, "VEC3") : -1);
 			}
+			// (22/11/2026, nkavatar-p4) LES PARTIES (NkGLTFWritePart) : leurs attributs, leurs indices, leur image. Rien sans
+			// partie : le fichier d'avant, octet pour octet.
+			struct PartieAcc {
+					int32 pos = -1, nor = -1, uv = -1, joi = -1, poi = -1, idx = -1, image = -1;
+			};
+			NkVector<PartieAcc> pa;
+			NkVector<uint32> vuesImages;
+			for (uint32 k = 0; k < (uint32)d.parts.Size(); ++k) {
+				const NkGLTFWritePart &p = d.parts[k];
+				if (p.positions == nullptr || p.vertexCount == 0 || p.indices == nullptr || p.indexCount < 3) {
+					return Refus("une partie est vide (positions ou triangles absents)");
+				}
+				for (uint32 i = 0; i < p.indexCount; ++i) {
+					if (p.indices[i] >= p.vertexCount) {
+						return Refus("un indice de triangle d'une partie depasse ses sommets");
+					}
+				}
+				const uint32 n = p.vertexCount;
+				PartieAcc a;
+				NkVector<float32> g;
+				auto V3 = [&](const NkVec3f *q) -> uint32 {
+					g.Resize(n * 3u);
+					for (uint32 i = 0; i < n; ++i) {
+						g[i * 3] = q[i].x;
+						g[i * 3 + 1] = q[i].y;
+						g[i * 3 + 2] = q[i].z;
+					}
+					return VueDe(g.Data(), (usize)n * 12u, 34962);
+				};
+				a.pos = (int32)Acc(V3(p.positions), 5126, n, "VEC3");
+				Bornes((uint32)a.pos, p.positions, n);
+				if (p.normals != nullptr) {
+					a.nor = (int32)Acc(V3(p.normals), 5126, n, "VEC3");
+				}
+				if (p.uvs != nullptr) {
+					g.Resize(n * 2u);
+					for (uint32 i = 0; i < n; ++i) {
+						g[i * 2] = p.uvs[i].x;
+						g[i * 2 + 1] = p.uvs[i].y;
+					}
+					a.uv = (int32)Acc(VueDe(g.Data(), (usize)n * 8u, 34962), 5126, n, "VEC2");
+				}
+				if (peau && p.joints4 != nullptr && p.weights4 != nullptr) {
+					NkVector<uint16> j4;
+					NkVector<float32> w4;
+					j4.Resize(n * 4u);
+					w4.Resize(n * 4u);
+					for (uint32 i = 0; i < n; ++i) {
+						float32 s = 0.f;
+						for (uint32 c = 0; c < 4; ++c) {
+							const int32 jj = (int32)(p.joints4[i * 4 + c] + 0.5f);
+							const float32 w = p.weights4[i * 4 + c];
+							j4[i * 4 + c] = (uint16)((jj >= 0 && (uint32)jj < d.jointCount && w > 0.f) ? jj : 0);
+							w4[i * 4 + c] = w > 0.f ? w : 0.f;
+							s += w4[i * 4 + c];
+						}
+						if (s > 1e-12f) {
+							for (uint32 c = 0; c < 4; ++c) {
+								w4[i * 4 + c] /= s;
+							}
+						} else {
+							w4[i * 4] = 1.f;
+						}
+					}
+					a.joi = (int32)Acc(VueDe(j4.Data(), (usize)n * 8u, 34962), 5123, n, "VEC4");
+					a.poi = (int32)Acc(VueDe(w4.Data(), (usize)n * 16u, 34962), 5126, n, "VEC4");
+				}
+				a.idx = (int32)Acc(VueDe(p.indices, (usize)p.indexCount * 4u, 34963), 5125, p.indexCount, "SCALAR");
+				if (!p.baseColorPng.Empty() && p.uvs != nullptr) {
+					const NkVector<nk_uint8> png = NkFile::ReadAllBytes(p.baseColorPng.CStr());
+					if (png.Size() < 8u) {
+						return Refus("la texture d'une partie est illisible");
+					}
+					a.image = (int32)vuesImages.Size();
+					vuesImages.PushBack(VueDe(png.Data(), png.Size(), 0));
+				}
+				pa.PushBack(a);
+			}
 			int32 aIbm = -1;
 			if (peau) {
 				NkVector<float32> ibm;
@@ -240,6 +318,10 @@ namespace nkentseu {
 				j.Append(",");
 			}
 			Ent(j, noeudMaillage);
+			for (uint32 k = 0; k < (uint32)pa.Size(); ++k) { // (22/11/2026) les parties : un noeud chacune, apres le maillage
+				j.Append(",");
+				Ent(j, noeudMaillage + 1u + k);
+			}
 			j.Append("]}],\"nodes\":[");
 			if (peau) {
 				for (uint32 k = 0; k < d.jointCount; ++k) {
@@ -281,7 +363,18 @@ namespace nkentseu {
 			if (peau) {
 				j.Append(",\"skin\":0");
 			}
-			j.Append("}]");
+			j.Append("}");
+			for (uint32 k = 0; k < (uint32)pa.Size(); ++k) { // (22/11/2026) les parties
+				j.Append(",{\"name\":");
+				Texte(j, d.parts[k].name);
+				j.Append(",\"mesh\":");
+				Ent(j, 1u + k);
+				if (peau && pa[k].joi >= 0) {
+					j.Append(",\"skin\":0");
+				}
+				j.Append("}");
+			}
+			j.Append("]");
 			// Le maillage.
 			j.Append(",\"meshes\":[{\"name\":");
 			Texte(j, d.name);
@@ -335,7 +428,34 @@ namespace nkentseu {
 				}
 				j.Append("]}");
 			}
-			j.Append("}]");
+			j.Append("}");
+			for (uint32 k = 0; k < (uint32)pa.Size(); ++k) { // (22/11/2026) les maillages des parties (sans formes)
+				const PartieAcc &a = pa[k];
+				j.Append(",{\"name\":");
+				Texte(j, d.parts[k].name);
+				j.Append(",\"primitives\":[{\"attributes\":{\"POSITION\":");
+				Ent(j, a.pos);
+				if (a.nor >= 0) {
+					j.Append(",\"NORMAL\":");
+					Ent(j, a.nor);
+				}
+				if (a.uv >= 0) {
+					j.Append(",\"TEXCOORD_0\":");
+					Ent(j, a.uv);
+				}
+				if (a.joi >= 0) {
+					j.Append(",\"JOINTS_0\":");
+					Ent(j, a.joi);
+					j.Append(",\"WEIGHTS_0\":");
+					Ent(j, a.poi);
+				}
+				j.Append("},\"indices\":");
+				Ent(j, a.idx);
+				j.Append(",\"material\":");
+				Ent(j, 1u + k);
+				j.Append(",\"mode\":4}]}");
+			}
+			j.Append("]");
 			// Le materiau.
 			j.Append(",\"materials\":[{\"name\":\"Materiau\",\"pbrMetallicRoughness\":{\"baseColorFactor\":[");
 			for (uint32 c = 0; c < 4; ++c) {
@@ -346,7 +466,51 @@ namespace nkentseu {
 			}
 			j.Append("],\"metallicFactor\":0,\"roughnessFactor\":");
 			Num(j, d.roughness);
-			j.Append("}}]");
+			j.Append("}}");
+			for (uint32 k = 0; k < (uint32)pa.Size(); ++k) { // (22/11/2026) un materiau par partie
+				const NkGLTFWritePart &p = d.parts[k];
+				j.Append(",{\"name\":");
+				Texte(j, p.name);
+				j.Append(",\"pbrMetallicRoughness\":{\"baseColorFactor\":[");
+				for (uint32 c = 0; c < 4; ++c) {
+					if (c > 0) {
+						j.Append(",");
+					}
+					Num(j, p.baseColor[c]);
+				}
+				j.Append("],\"metallicFactor\":0,\"roughnessFactor\":");
+				Num(j, p.roughness);
+				if (pa[k].image >= 0) {
+					j.Append(",\"baseColorTexture\":{\"index\":");
+					Ent(j, pa[k].image);
+					j.Append("}");
+				}
+				j.Append("}");
+				if (p.alphaBlend) {
+					j.Append(",\"alphaMode\":\"BLEND\"");
+				}
+				if (p.doubleSided) {
+					j.Append(",\"doubleSided\":true");
+				}
+				j.Append("}");
+			}
+			j.Append("]");
+			// (22/11/2026) les images embarquees et leurs textures (une texture par image)
+			if (!vuesImages.Empty()) {
+				j.Append(",\"images\":[");
+				for (uint32 i = 0; i < (uint32)vuesImages.Size(); ++i) {
+					j.Append(i > 0 ? ",{\"bufferView\":" : "{\"bufferView\":");
+					Ent(j, vuesImages[i]);
+					j.Append(",\"mimeType\":\"image/png\"}");
+				}
+				j.Append("],\"textures\":[");
+				for (uint32 i = 0; i < (uint32)vuesImages.Size(); ++i) {
+					j.Append(i > 0 ? ",{\"source\":" : "{\"source\":");
+					Ent(j, i);
+					j.Append("}");
+				}
+				j.Append("]");
+			}
 			// La peau.
 			if (peau) {
 				j.Append(",\"skins\":[{\"inverseBindMatrices\":");

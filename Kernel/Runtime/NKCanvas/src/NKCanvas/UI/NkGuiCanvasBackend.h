@@ -23,8 +23,261 @@
 namespace nkentseu {
 	namespace renderer {
 
+		// =============================================================================
+		// (28/11/2026, blueprint-refonte-3) L'ECHELLE DE RENDU : l'interface travaille en points LOGIQUES et le dorsal
+		// multiplie chaque sommet et chaque rognage par k (2560 x 1440 a 100 % -> k = 4/3). Tout suit d'un seul geste :
+		// polices, rangees, panneaux, noeuds, prises, fils, icones, marges. k = 1 (le defaut) : rien ne change, au bit pres.
+		//
+		// LE TEXTE RESTE NET : la police est rasterisee a sa taille PHYSIQUE (13 x k px), puis ses metriques sont
+		// ramenees en points (NkEchelleConvertirFace). Chaque quad de glyphe est ensuite recale ICI sur la grille des
+		// PIXELS : AddText (NKGui, fige) cale la ligne de base en points ; la table d'un glyphe (ses decalages
+		// physiques, entiers) permet de retrouver cette ligne de base exacte et de poser le glyphe au pixel entier, a
+		// sa taille d'atlas (un texel par pixel). Un glyphe sans table, ou d'un texte a l'echelle (taille differente
+		// de son atlas), est simplement multiplie par k : juste, mais moins net.
+		// =============================================================================
+		struct NkGlypheEchelle {
+				nkentseu::uint32 cleU = 0u; ///< les bits de u0 (la cle, avec cleV)
+				nkentseu::uint32 cleV = 0u;
+				nkentseu::float32 ig = 0.f;	 ///< le haut du glyphe en points, ENTIER (ce qu'AddText ajoute a la ligne de base)
+				nkentseu::float32 y0p = 0.f; ///< le haut du glyphe en pixels physiques (son decalage d'atlas)
+				nkentseu::int32 wp = -1;	 ///< la taille du glyphe en pixels physiques (-1 : case vide)
+				nkentseu::int32 hp = 0;
+		};
+
+		inline nkentseu::uint32 NkEchelleBits(nkentseu::float32 f) noexcept {
+			nkentseu::uint32 u = 0u;
+			const unsigned char *s = reinterpret_cast<const unsigned char *>(&f);
+			unsigned char *d = reinterpret_cast<unsigned char *>(&u);
+			for (int i = 0; i < 4; ++i) {
+				d[i] = s[i];
+			}
+			return u;
+		}
+
+		inline nkentseu::float32 NkEchelleArrondi(nkentseu::float32 v) noexcept {
+			return static_cast<nkentseu::float32>(static_cast<nkentseu::int32>(v < 0.f ? v - 0.5f : v + 0.5f));
+		}
+
+		/// Le recalage d'UN quad de glyphe (pur, verifie par le banc de l'echelle). Entree : le quad en points tel
+		/// qu'AddText l'a pose. Sortie : le quad en pixels, coin entier, taille de l'atlas. Faux = pas un glyphe a
+		/// sa taille d'atlas (texte a l'echelle) : l'appelant garde la simple multiplication.
+		inline bool NkEchelleCalerGlyphe(nkentseu::float32 k, const NkGlypheEchelle &g, nkentseu::float32 x0, nkentseu::float32 y0,
+										 nkentseu::float32 x1, nkentseu::float32 y1, nkentseu::float32 &X0, nkentseu::float32 &Y0,
+										 nkentseu::float32 &X1, nkentseu::float32 &Y1) noexcept {
+			const nkentseu::int32 w = static_cast<nkentseu::int32>(NkEchelleArrondi((x1 - x0) * k));
+			const nkentseu::int32 h = static_cast<nkentseu::int32>(NkEchelleArrondi((y1 - y0) * k));
+			if (g.wp < 0 || w != g.wp || h != g.hp) {
+				return false;
+			}
+			// x : la face convertie n'est pas calee en points (sousPixelH), x0 = plume + x0p / k exactement.
+			X0 = NkEchelleArrondi(x0 * k);
+			// y : AddText a pose y0 = cale(ligne de base) + ig, ig entier : la ligne de base calee est y0 - ig.
+			Y0 = NkEchelleArrondi((y0 - g.ig) * k + g.y0p);
+			X1 = X0 + static_cast<nkentseu::float32>(g.wp);
+			Y1 = Y0 + static_cast<nkentseu::float32>(g.hp);
+			return true;
+		}
+
+		/// La table d'une police convertie, par texId : une table de hachage ouverte (puissance de deux).
+		struct NkTableEchelle {
+				nkentseu::uint32 texId = 0u;
+				const ::nkentseu::NkFont *face = nullptr;
+				nkentseu::float32 tailleLogique = 0.f; ///< face->fontSize APRES conversion (la marque : deja convertie)
+				nkentseu::float32 k = 1.f;
+				nkentseu::NkVector<NkGlypheEchelle> cases;
+				nkentseu::uint32 masque = 0u;
+
+				const NkGlypheEchelle *Trouver(nkentseu::uint32 u, nkentseu::uint32 v) const noexcept {
+					if (cases.Size() == 0u) {
+						return nullptr;
+					}
+					nkentseu::uint32 i = (u * 2654435761u ^ v * 40503u) & masque;
+					for (nkentseu::uint32 n = 0; n <= masque; ++n) {
+						const NkGlypheEchelle &c = cases[i];
+						if (c.wp < 0) {
+							return nullptr;
+						}
+						if (c.cleU == u && c.cleV == v) {
+							return &c;
+						}
+						i = (i + 1u) & masque;
+					}
+					return nullptr;
+				}
+		};
+
+		/// Ramene une face rasterisee a sa taille PHYSIQUE en points (k > 1) et remplit sa table. Rend vrai si la face
+		/// a ete convertie (fausse si k vaut 1 ou si la face l'est deja).
+		inline bool NkEchelleConvertirFace(::nkentseu::NkFont &face, nkentseu::float32 k, NkTableEchelle &t) noexcept {
+			if (k > 0.999f && k < 1.001f) {
+				return false;
+			}
+			if (t.face == &face && t.k == k && face.fontSize == t.tailleLogique) {
+				return false; // deja convertie
+			}
+			const nkentseu::float32 ik = 1.f / k;
+			nkentseu::uint32 cap = 16u;
+			while (cap < face.glyphCount * 2u + 2u) {
+				cap <<= 1u;
+			}
+			t.cases.Clear();
+			t.cases.Resize(cap);
+			for (nkentseu::uint32 i = 0; i < cap; ++i) {
+				t.cases[i] = NkGlypheEchelle();
+			}
+			t.masque = cap - 1u;
+			for (nkentseu::uint32 gi = 0; gi < face.glyphCount; ++gi) {
+				::nkentseu::NkFontGlyph &g = face.glyphs[gi];
+				const nkentseu::float32 x0p = g.x0, y0p = g.y0, y1p = g.y1;
+				const nkentseu::int32 wp = static_cast<nkentseu::int32>(NkEchelleArrondi(g.x1 - g.x0));
+				const nkentseu::int32 hp = static_cast<nkentseu::int32>(NkEchelleArrondi(g.y1 - g.y0));
+				const nkentseu::float32 ig = NkEchelleArrondi(y0p * ik);
+				g.x0 = x0p * ik;
+				g.x1 = g.x1 * ik;
+				g.y0 = ig;
+				g.y1 = ig + (y1p - y0p) * ik;
+				g.advanceX = g.advanceX * ik;
+				if (!g.visible) {
+					continue;
+				}
+				NkGlypheEchelle e;
+				e.cleU = NkEchelleBits(g.u0);
+				e.cleV = NkEchelleBits(g.v0);
+				e.ig = ig;
+				e.y0p = y0p;
+				e.wp = wp;
+				e.hp = hp;
+				nkentseu::uint32 s = (e.cleU * 2654435761u ^ e.cleV * 40503u) & t.masque;
+				while (t.cases[s].wp >= 0 && !(t.cases[s].cleU == e.cleU && t.cases[s].cleV == e.cleV)) {
+					s = (s + 1u) & t.masque;
+				}
+				t.cases[s] = e;
+			}
+			face.fontSize *= ik;
+			face.ascent *= ik;
+			face.descent *= ik;
+			face.lineAdvance *= ik;
+			face.fallbackAdvanceX *= ik;
+			// AddText ne cale plus x en points (il le ferait sur une grille de 1/k pixel) : le dorsal le cale au pixel.
+			face.config.sousPixelH = true;
+			t.face = &face;
+			t.k = k;
+			t.tailleLogique = face.fontSize;
+			return true;
+		}
+
+		/// Convertit une police (rasterisee a sa taille physique) et range sa table sous son texId dans `tables`.
+		inline bool NkEchelleConvertirPolice(nkgui::NkGuiFont &f, nkentseu::float32 k, nkentseu::NkVector<NkTableEchelle> &tables) noexcept {
+			if (f.face == nullptr || (k > 0.999f && k < 1.001f)) {
+				return false;
+			}
+			NkTableEchelle *t = nullptr;
+			for (nkentseu::uint32 i = 0; i < tables.Size(); ++i) {
+				if (tables[i].texId == f.texId) {
+					t = &tables[i];
+					break;
+				}
+			}
+			if (t == nullptr) {
+				tables.PushBack(NkTableEchelle());
+				t = &tables[tables.Size() - 1u];
+				t->texId = f.texId;
+			}
+			return NkEchelleConvertirFace(*f.face, k, *t);
+		}
+
+		/// La table d'un texId parmi `n` (nullptr si aucune).
+		inline const NkTableEchelle *NkEchelleTable(const NkTableEchelle *tables, nkentseu::uint32 n, nkentseu::uint32 texId) noexcept {
+			for (nkentseu::uint32 i = 0; tables != nullptr && i < n; ++i) {
+				if (tables[i].texId == texId) {
+					return &tables[i];
+				}
+			}
+			return nullptr;
+		}
+
+		/// (28/11/2026, blueprint-refonte-3) Une liste d'affichage en points -> en pixels, EN PLACE : les captures la
+		/// rasterisent ensuite a la taille physique (NkGuiDrawListRaster, NKGui). Le meme recalage des glyphes que le
+		/// dorsal (NkEchelleCalerGlyphe). Rend le nombre de glyphes recales.
+		inline nkentseu::uint32 NkEchelleAppliquerListe(nkgui::NkGuiDrawList &dl, nkentseu::float32 k, const NkTableEchelle *tables,
+														nkentseu::uint32 nTables) noexcept {
+			using namespace nkentseu;
+			if (k > 0.999f && k < 1.001f) {
+				return 0u;
+			}
+			NkVector<uint8> fait;
+			fait.Resize(dl.vtx.Size());
+			for (uint32 i = 0; i < fait.Size(); ++i) {
+				fait[i] = 0u;
+			}
+			uint32 recales = 0u;
+			for (uint32 ci = 0; ci < dl.cmds.Size(); ++ci) {
+				nkgui::NkGuiDrawCmd &dc = dl.cmds[ci];
+				const NkTableEchelle *te = dc.texId != 0u ? NkEchelleTable(tables, nTables, dc.texId) : nullptr;
+				for (uint32 q = 0; te != nullptr && q + 5u < dc.idxCount; q += 6u) {
+					const uint32 b = dc.idxOffset + q;
+					const uint32 i0 = dl.idx[b], i1 = dl.idx[b + 1u], i2 = dl.idx[b + 2u], i3 = dl.idx[b + 5u];
+					if (dl.idx[b + 3u] != i0 || dl.idx[b + 4u] != i2 || i0 >= dl.vtx.Size() || i1 >= dl.vtx.Size() ||
+						i2 >= dl.vtx.Size() || i3 >= dl.vtx.Size() || fait[i0] != 0u) {
+						continue;
+					}
+					nkgui::NkGuiVertex &a = dl.vtx[i0];
+					nkgui::NkGuiVertex &c = dl.vtx[i2];
+					if (dl.vtx[i1].pos.y != a.pos.y || dl.vtx[i3].pos.x != a.pos.x || dl.vtx[i1].pos.x != c.pos.x ||
+						dl.vtx[i3].pos.y != c.pos.y) {
+						continue;
+					}
+					const NkGlypheEchelle *g = te->Trouver(NkEchelleBits(a.uv.x), NkEchelleBits(a.uv.y));
+					float32 X0 = 0.f, Y0 = 0.f, X1 = 0.f, Y1 = 0.f;
+					if (g == nullptr || !NkEchelleCalerGlyphe(k, *g, a.pos.x, a.pos.y, c.pos.x, c.pos.y, X0, Y0, X1, Y1)) {
+						continue;
+					}
+					dl.vtx[i0].pos = nkgui::NkVec2{X0, Y0};
+					dl.vtx[i1].pos = nkgui::NkVec2{X1, Y0};
+					dl.vtx[i2].pos = nkgui::NkVec2{X1, Y1};
+					dl.vtx[i3].pos = nkgui::NkVec2{X0, Y1};
+					fait[i0] = fait[i1] = fait[i2] = fait[i3] = 1u;
+					++recales;
+				}
+				if (dc.clipRect.w < 1.0e8f && dc.clipRect.h < 1.0e8f) {
+					const float32 x0 = NkEchelleArrondi(dc.clipRect.x * k), y0 = NkEchelleArrondi(dc.clipRect.y * k);
+					const float32 x1 = NkEchelleArrondi((dc.clipRect.x + dc.clipRect.w) * k);
+					const float32 y1 = NkEchelleArrondi((dc.clipRect.y + dc.clipRect.h) * k);
+					dc.clipRect = nkgui::NkRect{x0, y0, x1 - x0, y1 - y0};
+				}
+			}
+			for (uint32 i = 0; i < dl.vtx.Size(); ++i) {
+				if (fait[i] == 0u) {
+					dl.vtx[i].pos.x *= k;
+					dl.vtx[i].pos.y *= k;
+				}
+			}
+			return recales;
+		}
+
 		class NkGuiCanvasBackend {
 			public:
+				// (28/11/2026, blueprint-refonte-3) L'ECHELLE DE RENDU (voir NkGlypheEchelle) : 1 = l'identite.
+				void PoserEchelle(nkentseu::float32 k) noexcept {
+					mEchelle = (k > 0.f) ? k : 1.f;
+				}
+				nkentseu::float32 Echelle() const noexcept {
+					return mEchelle;
+				}
+				/// Convertit la police (rasterisee a sa taille physique) et garde sa table de recalage sous son texId.
+				bool ConvertirPolice(nkgui::NkGuiFont &f) noexcept {
+					return NkEchelleConvertirPolice(f, mEchelle, mTables);
+				}
+				/// Pour les bancs : la table d'un texId (nullptr si aucune).
+				const NkTableEchelle *TableEchelle(nkentseu::uint32 texId) const noexcept {
+					for (nkentseu::uint32 i = 0; i < mTables.Size(); ++i) {
+						if (mTables[i].texId == texId) {
+							return &mTables[i];
+						}
+					}
+					return nullptr;
+				}
+
 				~NkGuiCanvasBackend() {
 					auto &alloc = nkentseu::memory::NkGetDefaultAllocator();
 					for (nkentseu::uint32 i = 0; i < mFonts.Size(); ++i)
@@ -38,6 +291,65 @@ namespace nkentseu {
 				bool Init(nkentseu::renderer::NkIRenderer2D *renderer) {
 					mRenderer = renderer;
 					return renderer != nullptr;
+				}
+
+				// ═══════════════════════════════════════════════════════════════
+				//  (28/11/2026, nkora-plantage-07) LA PERTE DU PERIPHERIQUE GRAPHIQUE
+				// ═══════════════════════════════════════════════════════════════
+				//  Chaque texture garde la copie CPU de ses pixels (NkTexture, pour le
+				//  dorsal logiciel ; Update la tient a jour). Quand le peripherique
+				//  est perdu, NkCanvasApp detruit puis recree la cible et son dorsal :
+				//  1. OublierGPU AVANT la destruction : chaque texture lache son
+				//     identifiant de dorsal SANS l'appeler (le registre du dorsal mort
+				//     est vide par son Shutdown ; les identifiants du nouveau dorsal
+				//     repartent de 1 : un Destroy ulterieur detruirait une texture
+				//     NEUVE d'un autre proprietaire) ;
+				//  2. RecreerGPU APRES : chaque texture est refaite UNE fois sur le
+				//     nouveau dorsal depuis sa copie CPU, sous le MEME texId. Les
+				//     applications n'ont rien a retéléverser.
+				//  Rend le nombre de textures refaites ; `echecs` : celles qui n'ont
+				//  pas pu l'etre (pas de copie CPU, ou le dorsal refuse).
+				void OublierGPU() noexcept {
+					for (nkentseu::uint32 i = 0; i < mFonts.Size(); ++i)
+						if (mFonts[i].tex) {
+							mFonts[i].tex->SetGPUId(0u);
+							mFonts[i].tex->SetHandle(nullptr);
+						}
+					for (nkentseu::uint32 i = 0; i < mImages.Size(); ++i)
+						if (mImages[i].tex) {
+							mImages[i].tex->SetGPUId(0u);
+							mImages[i].tex->SetHandle(nullptr);
+						}
+					mRenderer = nullptr;
+				}
+
+				nkentseu::int32 RecreerGPU(nkentseu::renderer::NkIRenderer2D *renderer, nkentseu::int32 *echecs) noexcept {
+					mRenderer = renderer;
+					nkentseu::int32 refaites = 0, rates = 0;
+					for (nkentseu::uint32 i = 0; i < mFonts.Size(); ++i) {
+						if (RecreerUne(mFonts[i].tex)) {
+							++refaites;
+						} else if (mFonts[i].tex != nullptr) {
+							++rates;
+						}
+					}
+					for (nkentseu::uint32 i = 0; i < mImages.Size(); ++i) {
+						if (RecreerUne(mImages[i].tex)) {
+							++refaites;
+						} else if (mImages[i].tex != nullptr) {
+							++rates;
+						}
+					}
+					if (echecs != nullptr) {
+						*echecs = rates;
+					}
+					return refaites;
+				}
+
+				/// Les textures que ce dorsal d'interface tient (polices + images) : un nombre STABLE quand une
+				/// application retéléverse sous les memes identifiants (les bancs de NKORA le mesurent).
+				nkentseu::uint32 TexturesTenues() const noexcept {
+					return mFonts.Size() + mImages.Size();
 				}
 
 				// Upload (ou ré-upload) d'un atlas alpha8 sous l'id `texId` : étend gray ->
@@ -101,11 +413,24 @@ namespace nkentseu {
 					if (!mRenderer || !rgba || w <= 0 || h <= 0 || texId == 0u)
 						return false;
 					renderer::NkTexture *tex = nullptr;
+					uint32 rang = 0u;
 					for (uint32 i = 0; i < mImages.Size(); ++i)
 						if (mImages[i].id == texId) {
 							tex = mImages[i].tex;
+							rang = i;
 							break;
 						}
+					// (28/11/2026, nkora-plantage-07) UNE AUTRE TAILLE : la texture est REFAITE, l'ancienne liberee.
+					// Avant, la texture de l'id etait reutilisee telle quelle et Update ecrivait la nouvelle image
+					// dans l'ancienne taille : plus grande, la boite d'UpdateSubresource sortait de la texture
+					// (DirectX 11 : comportement indefini). Chez Rodolf (NKORA 0.7, 28/11, 17 h 30) un pion rendu
+					// en 23x32 dans une texture 20x27 : « Device lost » deux images plus tard. Plus petite, la
+					// texture gardait un reste de l'image d'avant autour. Meme regle qu'UploadFontGray8 ci-dessus.
+					if (tex && (tex->GetWidth() != static_cast<uint32>(w) || tex->GetHeight() != static_cast<uint32>(h))) {
+						memory::NkGetDefaultAllocator().Delete(tex); // ~NkTexture -> Destroy : la texture du dorsal
+						tex = nullptr;
+						(void)mImages.Erase(mImages.Begin() + rang);
+					}
 					if (!tex) {
 						auto &alloc = memory::NkGetDefaultAllocator();
 						tex = alloc.New<renderer::NkTexture>();
@@ -257,6 +582,14 @@ namespace nkentseu {
 						d.b = static_cast<uint8>((s.col >> 16) & 0xFFu);
 						d.a = static_cast<uint8>((s.col >> 24) & 0xFFu);
 					}
+					// (28/11/2026, blueprint-refonte-3) l'echelle de rendu : les points deviennent des pixels.
+					const bool echelle = !(mEchelle > 0.999f && mEchelle < 1.001f);
+					if (echelle) {
+						for (uint32 i = 0; i < mScratch.Size(); ++i) {
+							mScratch[i].x *= mEchelle;
+							mScratch[i].y *= mEchelle;
+						}
+					}
 
 					if (rel.actif) {
 						rel.conversion += hPoste.Elapsed().ToSeconds() * 1000.0;
@@ -276,6 +609,13 @@ namespace nkentseu {
 							float32 y0 = dc.clipRect.y < 0.f ? 0.f : dc.clipRect.y;
 							float32 x1 = dc.clipRect.x + dc.clipRect.w;
 							float32 y1 = dc.clipRect.y + dc.clipRect.h;
+							if (echelle) {
+								// le rognage aussi passe en pixels (bords arrondis : un pixel entier de plus ou de moins)
+								x0 = NkEchelleArrondi(x0 * mEchelle);
+								y0 = NkEchelleArrondi(y0 * mEchelle);
+								x1 = NkEchelleArrondi(x1 * mEchelle);
+								y1 = NkEchelleArrondi(y1 * mEchelle);
+							}
 							if (x1 > static_cast<float32>(fbW))
 								x1 = static_cast<float32>(fbW);
 							if (y1 > static_cast<float32>(fbH))
@@ -334,6 +674,13 @@ namespace nkentseu {
 									tex = mFonts[fi].tex;
 									break;
 								}
+							// (28/11/2026, blueprint-refonte-3) les glyphes d'une police convertie : recales au pixel.
+							if (echelle && tex != nullptr) {
+								const NkTableEchelle *te = TableEchelle(dc.texId);
+								if (te != nullptr) {
+									RecalerGlyphes(dl, dc, *te);
+								}
+							}
 							if (!tex)
 								for (uint32 ti = 0; ti < mImages.Size(); ++ti)
 									if (mImages[ti].id == dc.texId) {
@@ -559,10 +906,76 @@ namespace nkentseu {
 				}
 
 			private:
+				/// Les quads d'AddText (i0 i1 i2, i0 i2 i3 ; i0 en haut a gauche) d'une commande de police convertie.
+				void RecalerGlyphes(const nkentseu::nkgui::NkGuiDrawList &dl, const nkentseu::nkgui::NkGuiDrawCmd &dc,
+									const NkTableEchelle &te) noexcept {
+					using namespace nkentseu;
+					for (uint32 q = 0; q + 5u < dc.idxCount; q += 6u) {
+						const uint32 b = dc.idxOffset + q;
+						const uint32 i0 = dl.idx[b], i1 = dl.idx[b + 1u], i2 = dl.idx[b + 2u], i3 = dl.idx[b + 5u];
+						if (dl.idx[b + 3u] != i0 || dl.idx[b + 4u] != i2 || i0 >= dl.vtx.Size() || i1 >= dl.vtx.Size() ||
+							i2 >= dl.vtx.Size() || i3 >= dl.vtx.Size()) {
+							continue;
+						}
+						const nkgui::NkGuiVertex &a = dl.vtx[i0];
+						const nkgui::NkGuiVertex &c = dl.vtx[i2];
+						// un quad droit seulement (ni penche ni tourne)
+						if (dl.vtx[i1].pos.y != a.pos.y || dl.vtx[i3].pos.x != a.pos.x || dl.vtx[i1].pos.x != c.pos.x ||
+							dl.vtx[i3].pos.y != c.pos.y) {
+							continue;
+						}
+						const NkGlypheEchelle *g = te.Trouver(NkEchelleBits(a.uv.x), NkEchelleBits(a.uv.y));
+						if (g == nullptr) {
+							continue;
+						}
+						float32 X0 = 0.f, Y0 = 0.f, X1 = 0.f, Y1 = 0.f;
+						if (!NkEchelleCalerGlyphe(mEchelle, *g, a.pos.x, a.pos.y, c.pos.x, c.pos.y, X0, Y0, X1, Y1)) {
+							continue;
+						}
+						mScratch[i0].x = X0;
+						mScratch[i0].y = Y0;
+						mScratch[i1].x = X1;
+						mScratch[i1].y = Y0;
+						mScratch[i2].x = X1;
+						mScratch[i2].y = Y1;
+						mScratch[i3].x = X0;
+						mScratch[i3].y = Y1;
+					}
+				}
+
 				struct ImgTex {
 						nkentseu::uint32 id;
 						nkentseu::renderer::NkTexture *tex;
 				};
+
+				/// (nkora-plantage-07) Refait `tex` sur mRenderer depuis sa copie CPU (RecreerGPU) ; l'ancienne,
+				/// sans identifiant de dorsal depuis OublierGPU, est liberee sans appeler le dorsal.
+				bool RecreerUne(nkentseu::renderer::NkTexture *&tex) noexcept {
+					using namespace nkentseu;
+					if (tex == nullptr || mRenderer == nullptr) {
+						return false;
+					}
+					const uint8 *px = tex->GetCPUPixels();
+					const uint32 w = tex->GetWidth(), h = tex->GetHeight();
+					if (px == nullptr || w == 0u || h == 0u) {
+						return false;
+					}
+					auto &alloc = memory::NkGetDefaultAllocator();
+					renderer::NkTexture *neuve = alloc.New<renderer::NkTexture>();
+					if (neuve == nullptr) {
+						return false;
+					}
+					if (!neuve->Create(*mRenderer, w, h)) {
+						alloc.Delete(neuve);
+						return false;
+					}
+					neuve->SetFilter(tex->GetFilter());
+					neuve->SetWrap(tex->GetWrap());
+					(void)neuve->Update(px, w, h, 0u, 0u);
+					alloc.Delete(tex);
+					tex = neuve;
+					return true;
+				}
 
 				// Un atlas de police par texId (interface, code, ...). Plusieurs polices
 				// = plusieurs textures resolues par Submit selon le texId de la commande.
@@ -579,6 +992,8 @@ namespace nkentseu {
 				nkentseu::NkVector<nkentseu::renderer::NkVertex2D> mScratch;
 				nkentseu::NkVector<nkentseu::uint32> mIdxTmp; // indices rebases par commande
 				nkentseu::NkVector<nkentseu::uint8> mExpand;
+				nkentseu::float32 mEchelle = 1.f;		  ///< (blueprint-refonte-3) l'echelle de rendu
+				nkentseu::NkVector<NkTableEchelle> mTables; ///< les tables de recalage des polices converties
 		};
 
 	} // namespace renderer

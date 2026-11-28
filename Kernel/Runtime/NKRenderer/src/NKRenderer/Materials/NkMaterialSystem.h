@@ -623,6 +623,19 @@ namespace nkentseu {
 				void SetSharedContext(NkDescSetHandle globalLayout, NkDescSetHandle objectLayout,
 									  const NkVertexLayout &vertexLayout, NkRenderPassHandle rp = {});
 				void UpdateRenderPass(NkRenderPassHandle rp);
+				// (20/11/2026, temps-reel-realiste-16) la passe Geometry porte une SECONDE cible (les reflets dans l'ecran,
+				// NK_SSR=1) : les pipelines opaques des gabarits PBR et archviz la declarent ecrite (NkRender3D::SetSsrMrt).
+				// A poser avant la premiere compilation ; faux : les pipelines d'avant.
+				void SetSsrMrt(bool actif) {
+					mSsrMrt = actif;
+				}
+				// (28/11/2026, noge-realisme-2) LA COUVERTURE ALPHA DU FEUILLAGE : les pipelines des gabarits NK_FOLIAGE
+				// prennent alphaToCoverage (le bord d'une feuille couvre une part des echantillons d'une passe
+				// multi-echantillonnee ; le nuanceur doit sortir sa couverture en alpha : la variante FoliageNogeA2C).
+				// A poser avant la premiere compilation ; faux : les pipelines d'avant (NKCraft, le film, PV3DE).
+				void SetFeuillageCouverture(bool actif) {
+					mFeuillageCouverture = actif;
+				}
 
 				// Bind avant draw (met à jour descset si dirty, utilise mTexLib interne).
 				// Set materiau SEUL (descripteurs a jour, AUCUN pipeline) : pour la
@@ -787,6 +800,8 @@ namespace nkentseu {
 				NkDescSetHandle mSharedGlobalLayout;
 				NkDescSetHandle mSharedObjectLayout;
 				NkRenderPassHandle mCurrentRP;
+				bool mSsrMrt = false; // (trr16) SetSsrMrt
+				bool mFeuillageCouverture = false; // (noge-realisme-2) SetFeuillageCouverture
 
 				NkMatHandle mTmplPBR, mTmplToon, mTmplUnlit, mTmplWire;
 				NkMatHandle mTmplToonInk, mTmplEmissive; // oublies du registre (11 aout)

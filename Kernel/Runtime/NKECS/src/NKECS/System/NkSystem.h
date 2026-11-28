@@ -18,10 +18,13 @@
 
 #include "NKECS/NkECSDefines.h"
 #include "NKECS/Core/NkTypeRegistry.h"
-#include <functional> // pour std::function
-#include <string>	  // pour std::string
-#include <vector>	  // pour std::vector
-#include <typeindex>  // pour std::type_index
+#include "NKCore/NkTraits.h" // traits::NkMove (NkLambdaSystem)
+// (26/11/2026, ecs-std) Le lot std:: : <functional>, <string>, <vector> et <typeindex> retirés. std::function ->
+// NkFunction, std::vector<std::type_index> -> NkVector<NkSystemTypeId> (une empreinte de type, plus bas),
+// std::remove_const_t -> traits::NkRemoveConst_t. Témoins : Engine/Noge/tests/test_ordonnanceur_sans_std.cpp.
+#include "NKContainers/Sequential/NkVector.h"
+#include "NKContainers/Functional/NkFunction.h"
+#include "NKPlatform/NkCompilerDetect.h" // NKENTSEU_FUNCTION_NAME (l'empreinte de type)
 
 namespace nkentseu {
 	namespace ecs {
@@ -30,6 +33,28 @@ namespace nkentseu {
 		// Déclaration anticipée de NkWorld
 		// ---------------------------------------------------------------------
 		class NkWorld;
+
+		// =====================================================================
+		// NkSystemTypeId (26/11/2026, ecs-std) — l'identité d'un type de système, sans std::type_index
+		// =====================================================================
+		// L'empreinte FNV-1a de la signature de NkSystemTypeKey<T>, qui nomme T en toutes lettres : la même
+		// valeur dans tous les modules (un exécutable et ses DLL de script), comme std::type_index, dont la
+		// comparaison se fait par le nom sous Windows. Limite écrite : deux types de même nom dans deux espaces
+		// de noms ANONYMES de deux unités de compilation ont la même empreinte (l'ancien type_index les
+		// distinguait) ; cela ne compte que s'ils vivent dans le même ordonnanceur et servent à After<> ou à
+		// SetEnabled<>. Les const et volatile sont retirés, comme typeid le faisait.
+		using NkSystemTypeId = uint64;
+
+		namespace detail {
+			template <typename T> [[nodiscard]] inline NkSystemTypeId NkSystemTypeKeyBrut() noexcept {
+				static const NkSystemTypeId sCle = FNV1a(NKENTSEU_FUNCTION_NAME);
+				return sCle;
+			}
+		} // namespace detail
+
+		template <typename T> [[nodiscard]] inline NkSystemTypeId NkSystemTypeKey() noexcept {
+			return detail::NkSystemTypeKeyBrut<traits::NkRemoveCV_t<T>>();
+		}
 
 		// =====================================================================
 		// NkSystemGroup
@@ -64,7 +89,7 @@ namespace nkentseu {
 				const char *name = "<unnamed>";				 // Nom du système (débogage)
 
 				// --- Dépendances explicites ---
-				std::vector<std::type_index> afterTypes; // Types de systèmes à exécuter avant celui-ci
+				NkVector<NkSystemTypeId> afterTypes; // Types de systèmes à exécuter avant celui-ci (ecs-std : était std::vector<std::type_index>)
 
 				// -----------------------------------------------------------------
 				// Méthodes de configuration (fluent API)
@@ -72,26 +97,27 @@ namespace nkentseu {
 
 				// Déclare que le système lit le composant T.
 				template <typename T> NkSystemDesc &Reads() noexcept {
-					readMask.Set(NkIdOf<std::remove_const_t<T>>());
+					readMask.Set(NkIdOf<traits::NkRemoveConst_t<T>>());
 					return *this;
 				}
 
 				// Déclare que le système écrit le composant T (implique aussi la lecture).
 				template <typename T> NkSystemDesc &Writes() noexcept {
-					writeMask.Set(NkIdOf<std::remove_const_t<T>>());
-					readMask.Set(NkIdOf<std::remove_const_t<T>>()); // write implique read
+					writeMask.Set(NkIdOf<traits::NkRemoveConst_t<T>>());
+					readMask.Set(NkIdOf<traits::NkRemoveConst_t<T>>()); // write implique read
 					return *this;
 				}
 
 				// Déclare que le système exclut les entités possédant T de ses requêtes.
 				template <typename T> NkSystemDesc &Excludes() noexcept {
-					excludeMask.Set(NkIdOf<std::remove_const_t<T>>());
+					excludeMask.Set(NkIdOf<traits::NkRemoveConst_t<T>>());
 					return *this;
 				}
 
 				// Déclare une dépendance : ce système doit s'exécuter après `OtherSystem`.
+				// (ecs-std) était afterTypes.push_back(std::type_index(typeid(OtherSystem)))
 				template <typename OtherSystem> NkSystemDesc &After() noexcept {
-					afterTypes.push_back(std::type_index(typeid(OtherSystem)));
+					afterTypes.PushBack(NkSystemTypeKey<OtherSystem>());
 					return *this;
 				}
 
@@ -183,8 +209,19 @@ namespace nkentseu {
 					return mEnabled;
 				}
 
+				// (25/11/2026, scripts-2) Prévient le système d'un CHANGEMENT d'état (OnEnable / OnDisable),
+				// comme OnStartRunning / OnStopRunning d'Unity. Avant : OnEnable et OnDisable n'étaient
+				// appelés nulle part (banc Engine/Noge/tests/test_angelscript_banc_commun.cpp, s1).
 				void SetEnabled(bool enabled) noexcept {
+					if (enabled == mEnabled) {
+						return;
+					}
 					mEnabled = enabled;
+					if (enabled) {
+						OnEnable();
+					} else {
+						OnDisable();
+					}
 				}
 
 			protected:
@@ -206,10 +243,13 @@ namespace nkentseu {
 		class NkLambdaSystem final : public NkSystem {
 			public:
 				// Type de la fonction exécutée.
-				using ExecFn = std::function<void(NkWorld &, float32)>;
+				using ExecFn = NkFunction<void(NkWorld &, float32)>; // (ecs-std) était std::function
 
 				// Constructeur prenant un descripteur et une fonction.
-				NkLambdaSystem(NkSystemDesc desc, ExecFn fn) noexcept : mDesc(std::move(desc)), mFn(std::move(fn)) {
+				// (25/11/2026) traits::NkMove au lieu de std::move (règle : zéro std::) ; banc
+				// Engine/Noge/tests/test_cycle_de_vie.cpp, c14 (la lambda tourne une fois par Run).
+				NkLambdaSystem(NkSystemDesc desc, ExecFn fn) noexcept
+					: mDesc(traits::NkMove(desc)), mFn(traits::NkMove(fn)) {
 				}
 
 				// Implémentation de l'interface NkSystem.
@@ -256,10 +296,13 @@ namespace nkentseu {
 	public:
 		nkentseu::ecs::NkSystemDesc Describe() const override {
 			return nkentseu::ecs::NkSystemDesc{}
-				.Reads<Transform>()           // Lecture de Transform
-				.Writes<Velocity>()           // Écriture de Velocity (et lecture implicite)
+				.Writes<Transform>()          // Écriture de Transform (t.x += ...) (et lecture implicite)
+				.Reads<Velocity>()            // Lecture seule de Velocity
 				.InGroup(nkentseu::ecs::NkSystemGroup::Update)
 				.Named("MovementSystem");
+			// (25/11/2026) Avant : Reads<Transform>() et Writes<Velocity>(), l'inverse de ce que fait
+			// Execute. Un système qui lit Transform aurait tourné EN PARALLÈLE de celui-ci (aucun
+			// conflit déclaré). Banc : Engine/Noge/tests/test_cycle_de_vie.cpp, c15.
 		}
 
 		void Execute(nkentseu::ecs::NkWorld& world, float32 dt) override {
@@ -301,8 +344,8 @@ namespace nkentseu {
 	public:
 		nkentseu::ecs::NkSystemDesc Describe() const override {
 			return nkentseu::ecs::NkSystemDesc{}
-				.Reads<Transform>()
-				.Writes<Velocity>()
+				.Writes<Transform>()           // (25/11/2026) comme l'exemple 1 : il écrit Transform
+				.Reads<Velocity>()             // et lit Velocity (c'était inversé)
 				.After<InputSystem>()          // Garantit l'ordre InputSystem → MovementSystem
 				.InGroup(nkentseu::ecs::NkSystemGroup::Update)
 				.Named("MovementSystem");
@@ -330,7 +373,8 @@ namespace nkentseu {
 			.InGroup(nkentseu::ecs::NkSystemGroup::Update)
 			.Named("LambdaGravity");
 
-		auto gravitySystem = std::make_unique<nkentseu::ecs::NkLambdaSystem>(
+		// (ecs-std) sans std::make_unique : l'ordonnanceur crée et possède le système (AddLambda).
+		scheduler.AddLambda(
 			desc,
 			[](nkentseu::ecs::NkWorld& w, float32 dt) {
 				w.Query<Transform>().ForEach([dt](nkentseu::ecs::NkEntityId, Transform& t) {

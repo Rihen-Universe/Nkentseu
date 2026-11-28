@@ -144,6 +144,10 @@ _REGISTRY: dict = {
     # NKGui : framework UI nouvelle génération (réécriture de NKUI, immédiat+retenu).
     "NKGui"          : _m("NKENTSEU_NKGUI",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKThreading", "NKEvent", "NKFont", "NKImage"]),
     "NKAudio"        : _m("NKENTSEU_AUDIO",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKFileSystem", "NKThreading", "NKStream"]),
+    # (26/11/2026, scripts-9) NKBlueprint, PRIVE (sous-module Kernel/Blueprint) : le format et la machine des
+    # Blueprints d'Unkeny et de Noge. Bibliotheque statique sans macro d'export (None : aucun _STATIC_LIB). Sans le
+    # depot prive, ses clients sont retires en cascade (Nkentseu.jenga, retirerprojetssansdependances).
+    "NKBlueprint"    : _m(None,                    ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKFileSystem", "NKReflection", "NKSerialization"]),
 
     # ---- Engine --------------------------------------------------------------
     # Unkeny — moteur de jeu 2D sur NKCanvas.
@@ -158,7 +162,10 @@ _REGISTRY: dict = {
                                                     "NKECS", "NKCollision", "NKPhysics",
                                                     # Anim/NkUnkenyAnimateur : la HFSM de NKAnima (2026-09-29).
                                                     # Foundation seule, aucun GPU : l'exclusivite NKCanvas tient.
-                                                    "NKAnima"]),
+                                                    "NKAnima",
+                                                    # (26/11/2026, scripts-9) Script/NkUnkenyNatifsBp : le format et
+                                                    # la machine des Blueprints (prive, Kernel/Blueprint).
+                                                    "NKBlueprint"]),
     # « NKCanvas » et « NKUI » RETIRES de cette entree le 2026-10-08 (decision de
     # Rodolf : « Noge est encore lie a NKCanvas et NKUI, pourtant ca ne devrait
     # pas etre le cas »). Tant qu'ils y figuraient, TOUTE application listant

@@ -59,6 +59,13 @@ namespace nkentseu {
 				::nkentseu::NkShaderHandle LoadOrCompileVF(const NkString &materialName, const NkString &fallbackVS,
 														   const NkString &fallbackFS);
 
+				// (20/11/2026, temps-reel-realiste-15) UNE VARIANTE a la place d'un nuanceur : apres
+				// SetVariante("PBR", "PBRSsr"), LoadOrCompileVF("PBR") charge PBRSsr (la variante des reflets
+				// dans l'ecran) ; si la variante ne se compile pas, le nuanceur d'origine, comme avant. A poser
+				// AVANT le premier chargement (NkRender3D et le systeme de materiaux demandent « PBR » a l'Init).
+				// Sans appel : rien ne change. Un nom vide retire la variante.
+				void SetVariante(const NkString &nom, const NkString &variante);
+
 				// ── Hot-reload (polling en développement) ────────────────────────────
 				void PollHotReload();
 
@@ -111,6 +118,7 @@ namespace nkentseu {
 				NkShaderBackend *mNkSLBackend = nullptr;
 				NkHashMap<uint64, NkShaderProgram> mPrograms;
 				NkHashMap<NkString, ::nkentseu::NkShaderHandle> mByName;
+				NkHashMap<NkString, NkString> mVariantes; // (trr15) SetVariante
 				NkHashMap<NkString, uint64> mFileMtime;
 				uint64 mNextId = 1;
 				bool mPendingReload = false;

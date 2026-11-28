@@ -120,6 +120,12 @@ namespace nkentseu {
 				// Used internally to draw untextured geometry through the same shader path.
 				static NkTexture *GetWhiteTexture(NkIRenderer2D &renderer);
 
+				/// (28/11/2026, nkora-plantage-07) Les textures VIVANTES du dorsal courant : creees par une NkTexture
+				/// (LoadFromImage) et pas encore detruites ; remis a zero quand un dorsal s'enregistre ou se retire
+				/// (NkTextureSetBackend : son registre part avec lui). Les bancs de longue duree le relevent au debut et
+				/// a la fin : un nombre qui grossit est une fuite.
+				static int32 VivantesGPU();
+
 				void Destroy();
 
 				const uint8 *GetCPUPixels() const {

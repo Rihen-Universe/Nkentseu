@@ -10,6 +10,7 @@
 #include "NKFileSystem/NkPath.h" // GetDirectory() — resolution des textures relatives
 #include "NKImage/Core/NkImage.h" // NkDeflate::Decompress (zlib)
 #include "NKContainers/Sequential/NkVector.h"
+#include "NKPlatform/NkEnv.h" // (24/11/2026) env::GetEnvVar : les mutations de FbxPoserStatique
 
 namespace nkentseu {
 	namespace renderer {
@@ -462,6 +463,63 @@ namespace nkentseu {
 				return {q.x, q.y, q.z, q.w};
 			}
 
+			// ── (24/11/2026, nkcraft-glb-invisible) LA GEOMETRIE STATIQUE MISE EN PLACE ──────────────────
+			// Avant, les sommets d'une geometrie NON skinnee restaient dans l'espace local de leur Geometry : ni
+			// la transformation de son Model (Lcl Translation/Rotation/Scaling, pivots), ni l'unite du fichier,
+			// ni ses axes n'etaient appliques. Mesure : la boite de Blender (Lcl Rotation -90 X, Lcl Scaling
+			// 100, UnitScaleFactor 1) arrivait COUCHEE (Z en haut), le box.fbx d'assimp (UnitScaleFactor 100,
+			// GeometricScaling 0,0016) a 200 unites. Formule du SDK FBX (Model local) :
+			//   T * Roff * Rp * Rpre * R * Rpost^-1 * Rp^-1 * Soff * Sp * S * Sp^-1
+			// puis le parent (connexions OO Model -> Model), puis la transformation GEOMETRIQUE (Geometric*,
+			// propre a la geometrie, non heritee). Les geometries SKINNEES ne passent pas ici (ExtractSkin).
+			NkMat4f FbxModelLocal(const FbxNode &mo) {
+				float32 t[3] = {0.f, 0.f, 0.f}, s[3] = {1.f, 1.f, 1.f}, e[3] = {0.f, 0.f, 0.f};
+				float32 roff[3] = {0.f, 0.f, 0.f}, rp[3] = {0.f, 0.f, 0.f}, soff[3] = {0.f, 0.f, 0.f},
+						sp[3] = {0.f, 0.f, 0.f};
+				GetP70(mo, "Lcl Translation", 3, t);
+				GetP70(mo, "Lcl Scaling", 3, s);
+				GetP70(mo, "Lcl Rotation", 3, e);
+				// MUTATION NK_FBX_SANS_PIVOTS=1 : offsets et pivots ignores (la contre-epreuve du banc des pivots)
+				const char *mP = env::GetEnvVar("NK_FBX_SANS_PIVOTS");
+				if (!(mP && mP[0] == '1')) {
+					GetP70(mo, "RotationOffset", 3, roff);
+					GetP70(mo, "RotationPivot", 3, rp);
+					GetP70(mo, "ScalingOffset", 3, soff);
+					GetP70(mo, "ScalingPivot", 3, sp);
+				}
+				const NkVec4f q = FbxModelRotation(mo, e[0], e[1], e[2]); // Rpre * R * Rpost^-1
+				const NkMat4f R = NkQuatf(q.x, q.y, q.z, q.w).ToMat4();
+				return NkMat4f::Translation({t[0], t[1], t[2]}) * NkMat4f::Translation({roff[0], roff[1], roff[2]}) *
+					   NkMat4f::Translation({rp[0], rp[1], rp[2]}) * R *
+					   NkMat4f::Translation({-rp[0], -rp[1], -rp[2]}) *
+					   NkMat4f::Translation({soff[0], soff[1], soff[2]}) * NkMat4f::Translation({sp[0], sp[1], sp[2]}) *
+					   NkMat4f::Scale({s[0], s[1], s[2]}) * NkMat4f::Translation({-sp[0], -sp[1], -sp[2]});
+			}
+
+			NkMat4f FbxModelGeometric(const FbxNode &mo) {
+				float32 t[3] = {0.f, 0.f, 0.f}, r[3] = {0.f, 0.f, 0.f}, s[3] = {1.f, 1.f, 1.f};
+				GetP70(mo, "GeometricTranslation", 3, t);
+				GetP70(mo, "GeometricRotation", 3, r);
+				GetP70(mo, "GeometricScaling", 3, s);
+				const NkVec4f q = EulerDegToQuat(r[0], r[1], r[2], 0);
+				return NkMat4f::Translation({t[0], t[1], t[2]}) * NkQuatf(q.x, q.y, q.z, q.w).ToMat4() *
+					   NkMat4f::Scale({s[0], s[1], s[2]});
+			}
+
+			// Le monde d'un Model : ses parents Model (connexions OO), jusqu'a la racine (garde de 64 niveaux).
+			NkMat4f FbxModelWorld(const NkVector<FbxIdEntry> &models, const NkVector<FbxConn> &conns, int64 modelId) {
+				NkMat4f w = NkMat4f::Identity();
+				int64 id = modelId;
+				for (int32 g = 0; g < 64 && id >= 0; ++g) {
+					const FbxNode *mo = FindById(models, id);
+					if (!mo)
+						break;
+					w = FbxModelLocal(*mo) * w;
+					id = FindOwnerOO(conns, id, models);
+				}
+				return w;
+			}
+
 			// Construit out.nodes depuis les Model FBX : nom, TRS local
 			// (Properties70 "Lcl Translation"/"Lcl Rotation"/"Lcl Scaling",
 			// euler degres + RotationOrder + Pre/PostRotation composees, cf.
@@ -602,7 +660,7 @@ namespace nkentseu {
 							 const NkVector<FbxConn> &conns, const NkVector<int32> &nodeOfModel,
 							 const NkVector<int64> &ctrlOfVertex, const NkVector<int64> &geoIds,
 							 const NkVector<uint32> &geoStart, const NkVector<uint32> &geoEnd,
-							 NkGLTFMeshData &out) {
+							 NkGLTFMeshData &out, NkVector<uint8> *geoPeau = nullptr) {
 				const uint32 nodeCount = (uint32)out.nodes.Size();
 				if (nodeCount == 0)
 					return;
@@ -857,6 +915,9 @@ namespace nkentseu {
 					if (hasMeshWorld[s])
 						for (uint32 i = 0; i < 16 && !bake; ++i)
 							bake = std::fabs(meshWorld[s].data[i] - ((i % 5 == 0) ? 1.f : 0.f)) > 1e-4f;
+					// (24/11/2026, etape 2) cette geometrie est SKINNEE : le pivot le dira (subMeshSkinned)
+					if (geoPeau && (uint32)skins[s].range < (uint32)geoPeau->Size())
+						(*geoPeau)[(NkVector<uint8>::SizeType)skins[s].range] = 1;
 					for (uint32 v = vStart; v < vEnd && v < (uint32)out.vertices.Size(); ++v) {
 						skinOfVertex[v] = (int32)s;
 						if (!bake)
@@ -864,6 +925,12 @@ namespace nkentseu {
 						NkVertex3D &vt = out.vertices[v];
 						vt.pos = meshWorld[s].TransformPoint(vt.pos);
 						vt.normal = meshWorld[s].TransformNormal(vt.normal);
+						// (24/11/2026) les deltas des formes cles suivent leurs sommets (direction : partie lineaire)
+						for (uint32 t = 0; t < (uint32)out.morphTargets.Size(); ++t)
+							if (v < (uint32)out.morphTargets[t].dPos.Size()) {
+								out.morphTargets[t].dPos[v] = meshWorld[s].TransformVector(out.morphTargets[t].dPos[v]);
+								out.morphTargets[t].dNormal[v] = meshWorld[s].TransformVector(out.morphTargets[t].dNormal[v]);
+							}
 					}
 				}
 
@@ -1453,6 +1520,15 @@ namespace nkentseu {
 					else
 						pr.arrI.PushBack(ParseInt64(p, end));
 				}
+				// (24/11/2026) UN TABLEAU DE NOMBRES SANS POINT N'EST PAS FORCEMENT ENTIER : « Vertices: *72 { a:
+				// 150,0,-50,... } » (une boite en centimetres) est un tableau de reels que le texte ecrit sans
+				// decimale. Rendu seulement en arrI, ArrF ne le trouvait pas : « aucune geometrie exploitable » (mesure :
+				// fbx_ascii_cm.fbx). Les deux vues sont tenues ; le binaire, type, ne passe pas ici.
+				// MUTATION NK_FBX_ASCII_ENTIERS=1 : le tableau reste entier seulement (comme avant).
+				const char *mE = env::GetEnvVar("NK_FBX_ASCII_ENTIERS");
+				if (!isFloat && !(mE && mE[0] == '1'))
+					for (uint32 k = 0; k < (uint32)pr.arrI.Size(); ++k)
+						pr.arrF.PushBack((float64)pr.arrI[(NkVector<int64>::SizeType)k]);
 			}
 
 			bool ParseANode(const char *&p, const char *end, FbxNode &node) {
@@ -1584,6 +1660,250 @@ namespace nkentseu {
 				}
 			}
 
+			// ── (24/11/2026, nkcraft-glb-invisible) LA GEOMETRIE STATIQUE EN METRES, Y EN HAUT, A SA PLACE ──
+			// Pour chaque geometrie : W = unite * monde de son Model (FbxModelWorld) * transformation geometrique,
+			// puis les AXES du fichier ramenes a ceux du depot (Y en haut, Z vers l'avant, X a droite) :
+			//   x' = CoordAxisSign * v[CoordAxis] ; y' = UpAxisSign * v[UpAxis] ; z' = FrontAxisSign * v[FrontAxis]
+			// (Maya, Y en haut : identite ; 3ds Max, Z en haut, FrontAxis 1 signe -1 : (x, z, -y), l'ancienne
+			// permutation). Unite : UnitScaleFactor = centimetres par unite du fichier -> metres = x * USF / 100.
+			// Une transformation qui RETOURNE l'espace (determinant negatif : miroir, axes gauchers) retourne
+			// aussi l'enroulement de ses triangles, sinon la face vue de dehors deviendrait celle de dedans.
+			// MUTATIONS (contre-epreuves, dans le meme binaire) : NK_FBX_SANS_UNITE=1, NK_FBX_SANS_AXES=1,
+			// NK_FBX_SANS_NOEUDS=1 (ni Model, ni parents, ni transformation geometrique).
+			// ── (24/11/2026, nkcraft-import-complet, etape 2) LES FORMES CLES FBX (BlendShape) -> morphTargets du pivot ──
+			// Deformer « BlendShape » (connecte a la Geometry du maillage) -> Deformer « BlendShapeChannel » (son nom, son
+			// poids DeformPercent en %) -> Geometry « Shape » (Indexes : points de controle ; Vertices : leurs deltas, x y
+			// z ; Normals : deltas de normales, optionnels). Un sommet EMIS prend le delta de son point de controle
+			// (ctrlOfVertex) : les deltas sont paralleles a out.vertices, dans l'espace de la Geometry, et suivent ensuite
+			// leurs sommets (la cuisson de la peau, FbxPoserStatique, l'axe Z). Une forme INTERMEDIAIRE (plusieurs Shape
+			// par canal) : la derniere, la forme pleine. MUTATION NK_FBX_SANS_FORMES=1 : rien n'est lu (l'etat d'avant).
+			void ExtractBlendShapes(const NkVector<FbxIdEntry> &deformers, const NkVector<FbxIdEntry> &geometries,
+									const NkVector<FbxIdEntry> &models, const NkVector<FbxConn> &conns,
+									const NkVector<int32> &nodeOfModel, const NkVector<int64> &ctrlOfVertex,
+									const NkVector<int64> &geoIds, const NkVector<uint32> &geoStart,
+									const NkVector<uint32> &geoEnd, NkGLTFMeshData &out) {
+				const char *mut = env::GetEnvVar("NK_FBX_SANS_FORMES");
+				if (mut && mut[0] == '1')
+					return;
+				for (uint32 d = 0; d < (uint32)deformers.Size(); ++d) {
+					const FbxIdEntry &bs = deformers[(NkVector<FbxIdEntry>::SizeType)d];
+					if (!(SubClassOf(*bs.node) == NkString("BlendShape")))
+						continue;
+					const int64 geoId = FindOwnerOO(conns, bs.id, geometries);
+					int32 g = -1;
+					for (uint32 i = 0; i < (uint32)geoIds.Size() && g < 0; ++i)
+						if (geoIds[(NkVector<int64>::SizeType)i] == geoId)
+							g = (int32)i;
+					if (g < 0)
+						continue;
+					NkVector<int64> canaux;
+					FindChildrenOO(conns, bs.id, deformers, canaux);
+					for (uint32 c = 0; c < (uint32)canaux.Size(); ++c) {
+						const FbxNode *ch = FindById(deformers, canaux[(NkVector<int64>::SizeType)c]);
+						if (!ch || !(SubClassOf(*ch) == NkString("BlendShapeChannel")))
+							continue;
+						NkVector<int64> formes;
+						FindChildrenOO(conns, canaux[(NkVector<int64>::SizeType)c], geometries, formes);
+						const FbxNode *sh = formes.Empty() ? nullptr : FindById(geometries, formes[formes.Size() - 1]);
+						const NkVector<int64> *idx = sh ? ArrI(sh->Find("Indexes")) : nullptr;
+						const NkVector<float64> *vtx = sh ? ArrF(sh->Find("Vertices")) : nullptr;
+						const NkVector<float64> *nrm = sh ? ArrF(sh->Find("Normals")) : nullptr;
+						if (!idx || !vtx || vtx->Size() < idx->Size() * 3)
+							continue;
+						int64 cpMax = 0;
+						for (uint32 i = 0; i < (uint32)idx->Size(); ++i)
+							cpMax = (*idx)[(NkVector<int64>::SizeType)i] > cpMax ? (*idx)[(NkVector<int64>::SizeType)i] : cpMax;
+						NkVector<int32> rangDuCp;
+						rangDuCp.Resize((NkVector<int32>::SizeType)(cpMax + 1), -1);
+						for (uint32 i = 0; i < (uint32)idx->Size(); ++i) {
+							const int64 cp = (*idx)[(NkVector<int64>::SizeType)i];
+							if (cp >= 0)
+								rangDuCp[(NkVector<int32>::SizeType)cp] = (int32)i;
+						}
+						NkGLTFMeshData::NkGLTFMorphTarget mt;
+						mt.dPos.Resize(out.vertices.Size(), NkVec3f{0.f, 0.f, 0.f});
+						mt.dNormal.Resize(out.vertices.Size(), NkVec3f{0.f, 0.f, 0.f});
+						const uint32 v0 = geoStart[(NkVector<uint32>::SizeType)g], v1 = geoEnd[(NkVector<uint32>::SizeType)g];
+						for (uint32 v = v0; v < v1 && v < (uint32)ctrlOfVertex.Size(); ++v) {
+							const int64 cp = ctrlOfVertex[(NkVector<int64>::SizeType)v];
+							if (cp < 0 || cp > cpMax)
+								continue;
+							const int32 r = rangDuCp[(NkVector<int32>::SizeType)cp];
+							if (r < 0)
+								continue;
+							mt.dPos[v] = {(float32)(*vtx)[(NkVector<float64>::SizeType)(r * 3)],
+										  (float32)(*vtx)[(NkVector<float64>::SizeType)(r * 3 + 1)],
+										  (float32)(*vtx)[(NkVector<float64>::SizeType)(r * 3 + 2)]};
+							if (nrm && nrm->Size() >= (NkVector<float64>::SizeType)(r * 3 + 3))
+								mt.dNormal[v] = {(float32)(*nrm)[(NkVector<float64>::SizeType)(r * 3)],
+												 (float32)(*nrm)[(NkVector<float64>::SizeType)(r * 3 + 1)],
+												 (float32)(*nrm)[(NkVector<float64>::SizeType)(r * 3 + 2)]};
+						}
+						float32 pc = 0.f;
+						GetP70(*ch, "DeformPercent", 1, &pc);
+						if (const FbxNode *dp = ch->Find("DeformPercent"))
+							if (!dp->props.Empty())
+								pc = (float32)dp->props[0].scalar;
+						out.morphTargets.PushBack(static_cast<NkGLTFMeshData::NkGLTFMorphTarget &&>(mt));
+						out.morphNames.PushBack(FbxCleanName(StrOf(ch)));
+						out.morphDefaultWeights.PushBack(pc * 0.01f);
+						out.hasMorphs = true;
+						const int64 mid = FindOwnerOO(conns, geoId, models);
+						for (uint32 m = 0; m < (uint32)models.Size() && mid >= 0; ++m)
+							if (models[(NkVector<FbxIdEntry>::SizeType)m].id == mid && m < (uint32)nodeOfModel.Size())
+								out.morphNode = nodeOfModel[(NkVector<int32>::SizeType)m];
+					}
+				}
+				if (out.hasMorphs)
+					NkLog::Instance().Infof("[NkFBXLoader] formes cles : %u cible(s)", (uint32)out.morphTargets.Size());
+			}
+
+			// (24/11/2026, nkcraft-import-complet) LA CONVERSION GLOBALE (unite et axes) LUE UNE FOIS : la pose des
+			// geometries statiques (FbxPoserStatique) et le MONDE de chaque node donne au pivot (nodeWorld) la partagent.
+			struct FbxConvGlobale {
+					float32 k = 1.f;
+					bool axes = false, usfLu = false, sansU = false, sansA = false, sansN = false;
+					int32 iU = 1, iF = 2, iC = 0;
+					float32 sU = 1.f, sF = 1.f, sC = 1.f, detA = 1.f, up = 1.f, upS = 1.f, fr = 2.f, frS = 1.f, co = 0.f,
+							coS = 1.f, usf = 100.f;
+					/// La matrice de la conversion : x' = sC v[iC], y' = sU v[iU], z' = sF v[iF], fois l'unite.
+					NkMat4f Matrice() const {
+						NkMat4f A = NkMat4f::Identity();
+						if (axes) {
+							for (int32 c = 0; c < 3; ++c)
+								for (int32 r = 0; r < 3; ++r)
+									A.mat[c][r] = 0.f;
+							A.mat[iC][0] = sC;
+							A.mat[iU][1] = sU;
+							A.mat[iF][2] = sF;
+						}
+						return A * NkMat4f::Scale({k, k, k});
+					}
+			};
+			FbxConvGlobale FbxLireConversion(const NkVector<FbxNode> &roots, bool forceZup);
+
+			void FbxPoserStatique(const NkVector<FbxNode> &roots, const NkVector<FbxIdEntry> &models,
+								  const NkVector<FbxConn> &conns, const NkVector<int64> &geoIds,
+								  const NkVector<uint32> &geoStart, const NkVector<uint32> &geoEnd,
+								  const NkVector<uint32> &geoIdxStart, const NkVector<uint32> &geoIdxEnd, bool forceZup,
+								  NkGLTFMeshData &out, const NkString &path) {
+				const FbxConvGlobale cg = FbxLireConversion(roots, forceZup);
+				const bool usfLu = cg.usfLu, sansU = cg.sansU, sansA = cg.sansA, sansN = cg.sansN, axes = cg.axes;
+				const int32 iU = cg.iU, iF = cg.iF, iC = cg.iC;
+				const float32 sU = cg.sU, sF = cg.sF, sC = cg.sC, detA = cg.detA, k = cg.k;
+				auto axe = [&](const NkVec3f &v) -> NkVec3f {
+					if (!axes)
+						return v;
+					const float32 a[3] = {v.x, v.y, v.z};
+					return {sC * a[iC], sU * a[iU], sF * a[iF]};
+				};
+				uint32 retournees = 0;
+				for (uint32 g = 0; g < (uint32)geoIds.Size(); ++g) {
+					NkMat4f W = NkMat4f::Scale({k, k, k});
+					if (!sansN) {
+						const int64 mid = FindOwnerOO(conns, geoIds[(NkVector<int64>::SizeType)g], models);
+						const FbxNode *mo = mid >= 0 ? FindById(models, mid) : nullptr;
+						if (mo)
+							W = W * FbxModelWorld(models, conns, mid) * FbxModelGeometric(*mo);
+					}
+					const uint32 v0 = geoStart[(NkVector<uint32>::SizeType)g], v1 = geoEnd[(NkVector<uint32>::SizeType)g];
+					for (uint32 v = v0; v < v1 && v < (uint32)out.vertices.Size(); ++v) {
+						NkVertex3D &vt = out.vertices[v];
+						vt.pos = axe(W.TransformPoint(vt.pos));
+						vt.normal = axe(W.TransformNormal(vt.normal)).Normalized();
+						// (24/11/2026) les deltas des formes cles suivent leurs sommets (direction : partie lineaire)
+						for (uint32 t = 0; t < (uint32)out.morphTargets.Size(); ++t)
+							if (v < (uint32)out.morphTargets[t].dPos.Size()) {
+								out.morphTargets[t].dPos[v] = axe(W.TransformVector(out.morphTargets[t].dPos[v]));
+								out.morphTargets[t].dNormal[v] = axe(W.TransformVector(out.morphTargets[t].dNormal[v]));
+							}
+					}
+					if (W.Determinant() * detA < 0.f) {
+						const uint32 i0 = geoIdxStart[(NkVector<uint32>::SizeType)g];
+						const uint32 i1 = geoIdxEnd[(NkVector<uint32>::SizeType)g];
+						for (uint32 t = i0; t + 2 < i1 && t + 2 < (uint32)out.indices.Size(); t += 3) {
+							const uint32 echange = out.indices[t + 1];
+							out.indices[t + 1] = out.indices[t + 2];
+							out.indices[t + 2] = echange;
+						}
+						++retournees;
+					}
+				}
+				NkLog::Instance().Infof("[NkFBXLoader] %s : statique pose -- axes (haut %d%s, avant %d%s, droite %d%s)%s, "
+										"unite %s x%g%s, noeuds %s, %u geometrie(s) a l'enroulement retourne",
+										path.CStr(), iU, sU < 0.f ? "-" : "+", iF, sF < 0.f ? "-" : "+", iC,
+										sC < 0.f ? "-" : "+", axes ? "" : (sansA ? " SAUTES (mutation)" : " invalides, ignores"),
+										usfLu ? "lue" : "absente", (double)k, sansU ? " (mutation : sautee)" : "",
+										sansN ? "SAUTES (mutation)" : "appliques", retournees);
+			}
+
+			FbxConvGlobale FbxLireConversion(const NkVector<FbxNode> &roots, bool forceZup) {
+				FbxConvGlobale cg;
+				// UnitScaleFactor ABSENT (fichier sans GlobalSettings, ecrit a la main) : l'unite est gardee telle
+				// quelle (100 cm = 1 unite = 1 m), plutot que le centimetre du SDK qui le reduirait cent fois.
+				float32 up = 1.f, upS = 1.f, fr = 2.f, frS = 1.f, co = 0.f, coS = 1.f, usf = 100.f;
+				bool usfLu = false;
+				for (uint32 i = 0; i < (uint32)roots.Size(); ++i) {
+					const FbxNode &gs = roots[(NkVector<FbxNode>::SizeType)i];
+					if (!(gs.name == NkString("GlobalSettings")))
+						continue;
+					GetP70(gs, "UpAxis", 1, &up);
+					GetP70(gs, "UpAxisSign", 1, &upS);
+					GetP70(gs, "FrontAxis", 1, &fr);
+					GetP70(gs, "FrontAxisSign", 1, &frS);
+					GetP70(gs, "CoordAxis", 1, &co);
+					GetP70(gs, "CoordAxisSign", 1, &coS);
+					usfLu = GetP70(gs, "UnitScaleFactor", 1, &usf);
+					break;
+				}
+				if (forceZup) { // NK_FBX_ZUP : un fichier Z en haut mal etiquete (cf. l'en-tete)
+					up = 2.f;
+					upS = 1.f;
+					fr = 1.f;
+					frS = -1.f;
+					co = 0.f;
+					coS = 1.f;
+				}
+				const char *mU = env::GetEnvVar("NK_FBX_SANS_UNITE");
+				const char *mA = env::GetEnvVar("NK_FBX_SANS_AXES");
+				const char *mN = env::GetEnvVar("NK_FBX_SANS_NOEUDS");
+				const bool sansU = mU && mU[0] == '1', sansA = mA && mA[0] == '1', sansN = mN && mN[0] == '1';
+				const int32 iU = (int32)up, iF = (int32)fr, iC = (int32)co;
+				const bool axesValides = iU >= 0 && iU < 3 && iF >= 0 && iF < 3 && iC >= 0 && iC < 3 && iU != iF &&
+										 iU != iC && iF != iC;
+				const bool axes = !sansA && axesValides;
+				const float32 sU = upS < 0.f ? -1.f : 1.f, sF = frS < 0.f ? -1.f : 1.f, sC = coS < 0.f ? -1.f : 1.f;
+				// le determinant de la permutation signee (x' <- C, y' <- U, z' <- F)
+				float32 detA = 1.f;
+				if (axes) {
+					const int32 perm[3] = {iC, iU, iF};
+					const int32 inv = (perm[0] > perm[1]) + (perm[0] > perm[2]) + (perm[1] > perm[2]);
+					detA = ((inv % 2) ? -1.f : 1.f) * sU * sF * sC;
+				}
+				const float32 k = (sansU || !(usf > 0.f)) ? 1.f : usf * 0.01f;
+				cg.k = k;
+				cg.axes = axes;
+				cg.usfLu = usfLu;
+				cg.sansU = sansU;
+				cg.sansA = sansA;
+				cg.sansN = sansN;
+				cg.iU = iU;
+				cg.iF = iF;
+				cg.iC = iC;
+				cg.sU = sU;
+				cg.sF = sF;
+				cg.sC = sC;
+				cg.detA = detA;
+				cg.up = up;
+				cg.upS = upS;
+				cg.fr = fr;
+				cg.frS = frS;
+				cg.co = co;
+				cg.coS = coS;
+				cg.usf = usf;
+				return cg;
+			}
+
 			// ── Tronc commun (binaire ET ascii) : extrait la geometrie + UpAxis.
 			bool FinishFBX(NkVector<FbxNode> &roots, uint32 version, bool ascii, NkGLTFMeshData &out,
 						   const NkString &path) {
@@ -1639,18 +1959,29 @@ namespace nkentseu {
 				// chaque sommet emis + plage de sommets de chaque geometrie.
 				NkVector<int64> ctrlOfVertex, geoIds;
 				NkVector<uint32> geoStart, geoEnd;
+				NkVector<uint32> geoIdxStart, geoIdxEnd; // (24/11/2026) plage d'indices de chaque geometrie
+				NkVector<int32> trancheDeGeo;			 // (24/11/2026, etape 2) la tranche emise par chaque geometrie
+				NkVector<int64> modelDeGeo;				 // et le Model qui la porte
+				NkVector<int64> geoDeTranche;			 // et l'ID de la geometrie (pour subMeshSkinned)
 				for (uint32 g = 0; g < (uint32)geometries.Size(); ++g) {
 					const FbxIdEntry &ge = geometries[(NkVector<FbxIdEntry>::SizeType)g];
 					const uint32 smBefore = (uint32)out.subMeshes.Size();
 					const uint32 vBefore = (uint32)out.vertices.Size();
+					const uint32 iBefore = (uint32)out.indices.Size(); // (24/11/2026) pour un enroulement a retourner
 					ExtractGeometry(*ge.node, out, ctrlOfVertex);
 					geoIds.PushBack(ge.id);
 					geoStart.PushBack(vBefore);
 					geoEnd.PushBack((uint32)out.vertices.Size());
+					geoIdxStart.PushBack(iBefore);
+					geoIdxEnd.PushBack((uint32)out.indices.Size());
 					++geoCount;
 					if ((uint32)out.subMeshes.Size() <= smBefore)
 						continue; // geometrie vide/invalide : rien ajoute
 					const int64 modelId = FindOwnerOO(conns, ge.id, models);
+					// (24/11/2026, etape 2) la tranche et le Model qui la porte : la hierarchie du pivot, plus bas
+					trancheDeGeo.PushBack((int32)out.subMeshes.Size() - 1);
+					modelDeGeo.PushBack(modelId);
+					geoDeTranche.PushBack(ge.id);
 					if (modelId < 0)
 						continue;
 					// LE NOM DU MODEL PRIME sur celui de la Geometry : c'est celui
@@ -1679,7 +2010,12 @@ namespace nkentseu {
 				// Skinning (etape (b)) : tous les Deformer Skin rattaches a une
 				// geometrie chargee -> un squelette : skinJoints / inverseBind /
 				// skinnedVertices.
-				ExtractSkin(deformers, models, conns, nodeOfModel, ctrlOfVertex, geoIds, geoStart, geoEnd, out);
+				// (24/11/2026, etape 2) Les formes cles AVANT la peau : leurs deltas suivent la cuisson des sommets.
+				ExtractBlendShapes(deformers, geometries, models, conns, nodeOfModel, ctrlOfVertex, geoIds, geoStart, geoEnd,
+								   out);
+				NkVector<uint8> geoPeau; // (24/11/2026, etape 2) 1 par geometrie skinnee
+				geoPeau.Resize(geoIds.Size(), 0);
+				ExtractSkin(deformers, models, conns, nodeOfModel, ctrlOfVertex, geoIds, geoStart, geoEnd, out, &geoPeau);
 				// Animations (etape (c)) : chaque AnimationStack -> canaux TRS.
 				ExtractAnimations(animStacks, animLayers, animCurveNodes, animCurves, models, conns, nodeOfModel,
 								  out);
@@ -1713,11 +2049,79 @@ namespace nkentseu {
 						path.CStr());
 					upAxis = 1;
 				}
+				// (24/11/2026) UNE GEOMETRIE STATIQUE (fichier sans peau) passe par FbxPoserStatique : son Model
+				// (et ses parents), sa transformation geometrique, l'unite et les axes du fichier. L'ancienne
+				// permutation Z -> Y ci-dessous ne sert plus qu'aux fichiers skinnes, ou elle est deja sautee :
+				// leur chemin ne change pas (PV3DE, NkAnimaEditor, NkFBXParityDemo le lisent).
+				if (!out.isSkinned) {
+					FbxPoserStatique(roots, models, conns, geoIds, geoStart, geoEnd, geoIdxStart, geoIdxEnd,
+									 env::GetEnvVar("NK_FBX_ZUP") != nullptr, out, path);
+					upAxis = 1;
+				}
 				if (upAxis == 2) {
 					for (uint32 i = 0; i < (uint32)out.vertices.Size(); ++i) {
 						NkVertex3D &v = out.vertices[i];
 						v.pos = {v.pos.x, v.pos.z, -v.pos.y};
 						v.normal = {v.normal.x, v.normal.z, -v.normal.y};
+					}
+					for (uint32 t = 0; t < (uint32)out.morphTargets.Size(); ++t) // (24/11/2026) les deltas aussi
+						for (uint32 i = 0; i < (uint32)out.morphTargets[t].dPos.Size(); ++i) {
+							NkVec3f &d = out.morphTargets[t].dPos[i];
+							d = {d.x, d.z, -d.y};
+							NkVec3f &dn = out.morphTargets[t].dNormal[i];
+							dn = {dn.x, dn.z, -dn.y};
+						}
+				}
+				// ── (24/11/2026, nkcraft-import-complet, etape 2) LA HIERARCHIE DANS LE PIVOT (membres ajoutes : ce que les
+				// lecteurs d'avant lisent ne change pas) : le node de chaque tranche (le Model de sa Geometry), si son
+				// monde est CUIT dans les sommets (fichier statique : FbxPoserStatique ; un fichier a peau garde ses
+				// sommets : liaison pour les skinnees, espace de la Geometry pour les statiques), les racines, et le
+				// MONDE de chaque node dans l'espace final : conversion globale (unite, axes) x FbxModelWorld (Lcl,
+				// pivots, pre/post rotations). C'est ce monde qui pose aussi les objets STATIQUES d'un fichier a peau.
+				// MUTATION NK_FBX_SANS_HIERARCHIE=1 : rien n'est rempli (l'import garde son chemin a plat).
+				{
+					const char *mH = env::GetEnvVar("NK_FBX_SANS_HIERARCHIE");
+					if (!(mH && mH[0] == '1') && !out.nodes.Empty()) {
+						const FbxConvGlobale cg = FbxLireConversion(roots, env::GetEnvVar("NK_FBX_ZUP") != nullptr);
+						const NkMat4f C = cg.Matrice();
+						out.nodeWorld.Clear();
+						out.nodeWorld.Resize(out.nodes.Size(), NkMat4f::Identity());
+						for (uint32 m = 0; m < (uint32)models.Size() && m < (uint32)nodeOfModel.Size(); ++m) {
+							const int32 ni = nodeOfModel[(NkVector<int32>::SizeType)m];
+							if (ni >= 0 && ni < (int32)out.nodes.Size())
+								out.nodeWorld[(uint32)ni] =
+									C * FbxModelWorld(models, conns, models[(NkVector<FbxIdEntry>::SizeType)m].id);
+						}
+						out.subMeshNode.Clear();
+						out.subMeshBaked.Clear();
+						out.subMeshNode.Resize(out.subMeshes.Size(), -1);
+						out.subMeshBaked.Resize(out.subMeshes.Size(), (uint8)(out.isSkinned ? 0 : 1));
+						out.subMeshSkinned.Clear();
+						out.subMeshSkinned.Resize(out.subMeshes.Size(), 0);
+						for (uint32 g = 0; g < (uint32)trancheDeGeo.Size(); ++g) {
+							const int32 s = trancheDeGeo[(NkVector<int32>::SizeType)g];
+							const int64 mid = modelDeGeo[(NkVector<int64>::SizeType)g];
+							for (uint32 m = 0; m < (uint32)models.Size() && mid >= 0; ++m)
+								if (models[(NkVector<FbxIdEntry>::SizeType)m].id == mid && s >= 0 &&
+									s < (int32)out.subMeshNode.Size() && m < (uint32)nodeOfModel.Size())
+									out.subMeshNode[(uint32)s] = nodeOfModel[(NkVector<int32>::SizeType)m];
+							// la geometrie g de la tranche : son rang dans geoIds (trancheDeGeo suit les geometries emises)
+							for (uint32 gi = 0; gi < (uint32)geoIds.Size() && s >= 0 && s < (int32)out.subMeshSkinned.Size(); ++gi)
+								if (geoIds[(NkVector<int64>::SizeType)gi] == geoDeTranche[(NkVector<int64>::SizeType)g])
+									out.subMeshSkinned[(uint32)s] = geoPeau[(NkVector<uint8>::SizeType)gi];
+						}
+						NkVector<uint8> enfant;
+						enfant.Resize(out.nodes.Size(), 0);
+						for (uint32 i = 0; i < (uint32)out.nodes.Size(); ++i)
+							for (uint32 c = 0; c < (uint32)out.nodes[i].children.Size(); ++c) {
+								const int32 ci = out.nodes[i].children[c];
+								if (ci >= 0 && ci < (int32)out.nodes.Size())
+									enfant[(uint32)ci] = 1;
+							}
+						out.sceneRoots.Clear();
+						for (uint32 i = 0; i < (uint32)out.nodes.Size(); ++i)
+							if (!enfant[i])
+								out.sceneRoots.PushBack((int32)i);
 					}
 				}
 				ComputeBounds(out);

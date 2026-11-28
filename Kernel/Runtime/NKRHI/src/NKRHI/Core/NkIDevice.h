@@ -263,6 +263,16 @@ namespace nkentseu {
 											uint32 width, uint32 height, uint32 depth, uint32 mipLevel = 0,
 											uint32 arrayLayer = 0, uint32 rowPitch = 0) = 0;
 
+			// (19/11/2026, temps-reel-realiste-9) La meme ecriture, SANS ATTENDRE que la carte l'ait faite : les pixels
+			// sont recopies avant le retour, la copie part sur la file de l'image, et ce qui est soumis apres la voit.
+			// Vulkan l'implemente (tampon de transit libere quand sa barriere de fin est passee) ; par defaut, les autres
+			// dorsaux font l'ecriture ordinaire.
+			virtual bool WriteTextureRegionAsync(NkTextureHandle tex, const void *pixels, uint32 x, uint32 y, uint32 z,
+												 uint32 width, uint32 height, uint32 depth, uint32 mipLevel = 0,
+												 uint32 arrayLayer = 0, uint32 rowPitch = 0) {
+				return WriteTextureRegion(tex, pixels, x, y, z, width, height, depth, mipLevel, arrayLayer, rowPitch);
+			}
+
 			// Génération automatique des mip-maps (synchrone)
 			virtual bool GenerateMipmaps(NkTextureHandle tex, NkFilter filter = NkFilter::NK_LINEAR) = 0;
 

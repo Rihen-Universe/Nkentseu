@@ -646,6 +646,10 @@ namespace nkentseu {
 			// alpha-testée dans l'atlas (bug DX11/DX12 « ombre pointillée déplacée »).
 			slOpts.disableAutoYFlip = src.Contains("@gl-no-flip-y");
 			slOpts.glFlipYPosition = (target == NkSLTarget::NK_GLSL) && !slOpts.disableAutoYFlip;
+			// (18/11/2026, temps-reel-realiste-5) LE PRAGMA INVERSE, « @gl-flip-y » : un VS de GEOMETRIE (matrices en
+			// convention Vulkan) qui n'a que des constantes poussees, et que le heuristique « 2D pur » ne retournerait pas.
+			// Cas mesure : motion.vert.nksl, rasterise a l'envers de Geometry sous GL (fantome du TAA).
+			slOpts.glForceFlipYPosition = slOpts.glFlipYPosition && src.Contains("@gl-flip-y");
 			NkSLCompileResult r = nksl::GetCompiler().Compile(src, ToRHIStage(stage), target, slOpts, "nksl_renderer");
 
 			NkShaderCompileResult res;

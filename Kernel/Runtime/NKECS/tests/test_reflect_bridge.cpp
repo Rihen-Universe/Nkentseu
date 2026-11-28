@@ -123,6 +123,19 @@ static void TestRegistration() {
 	// Offsets corrects (acces direct).
 	const reflection::NkProperty *pScale = cls->GetProperty("scale");
 	EXPECT_TRUE(pScale != nullptr && pScale->GetOffset() == offsetof(Transform, scale));
+
+	// (26/11/2026, scripts-7, écrit avant la mesure) La TAILLE de chaque champ que décrivent les macros NK_FIELD*
+	// (sizeof(_T::Champ) depuis le retrait de std::declval) est celle du C++ : 4, 4 et 1 octets, des constantes
+	// écrites ici, sans le registre. Avant ce témoin, aucun banc ne voyait cette taille (mutation M24 : + 1, verte).
+	const NkTypeInfo *info = NkReflectRegistry::Global().Get(NkIdOf<Transform>());
+	EXPECT_TRUE(info != nullptr);
+	const NkFieldInfo *fPx = info != nullptr ? info->FindField("px") : nullptr;
+	const NkFieldInfo *fNb = info != nullptr ? info->FindField("nbChildren") : nullptr;
+	const NkFieldInfo *fAlive = info != nullptr ? info->FindField("alive") : nullptr;
+	EXPECT_TRUE(fPx != nullptr && fPx->size == 4u);
+	EXPECT_TRUE(fNb != nullptr && fNb->size == 4u);
+	EXPECT_TRUE(fAlive != nullptr && fAlive->size == 1u);
+	EXPECT_TRUE(info != nullptr && info->FindField("inconnu") == nullptr);
 }
 
 // =============================================================================

@@ -61,6 +61,7 @@ namespace nkentseu {
 
 		// Forward declaration pour les relations circulaires
 		class NkWorld;
+		class NkParallelCommandBuffer; // (27/11/2026, ecs-std-6) NKECS/World/NkCommandBuffer.h
 
 		// =====================================================================
 		// 🏗️ NkEntityBuilder — API fluente pour la création chaînée d'entités
@@ -168,7 +169,9 @@ namespace nkentseu {
 			public:
 				// ── Constructeurs / Destructeur ──────────────────────────────
 				NkWorld() noexcept;
-				~NkWorld() noexcept = default;
+				// (27/11/2026, ecs-std-6) défini dans NkWorld.cpp : il libère le tampon de commandes entre fils.
+				// ~NkWorld() noexcept = default;
+				~NkWorld() noexcept;
 
 				NkWorld(const NkWorld &) = delete;
 				NkWorld &operator=(const NkWorld &) = delete;
@@ -223,6 +226,34 @@ namespace nkentseu {
 				 */
 				void DestroyDeferred(NkEntityId id) noexcept;
 
+				/**
+				 * @brief (27/11/2026, ecs-std-5) LE TAMPON DE COMMANDES : diffère une commande quelconque (faire
+				 *        apparaître un objet, poser plusieurs composants...), jouée par FlushDeferred dans l'ordre de
+				 *        soumission, avec les AddDeferred / RemoveDeferred / DestroyDeferred (comme l'EntityCommandBuffer
+				 *        d'Unity ou le « defer » de flecs).
+				 * @note CreateEntity() ne touche aucun archétype : on peut RÉSERVER une entité pendant un parcours et
+				 *       la remplir par une commande. Une commande peut en différer d'autres : elles sont jouées dans le
+				 *       même FlushDeferred, après elle.
+				 * @warning Comme AddDeferred et DestroyDeferred, le tampon n'est PAS protégé entre fils : l'appeler
+				 *          depuis le fil principal ou un système Sequential() (les systèmes de script le sont).
+				 */
+				void Defer(NkFunction<void(NkWorld &)> commande) noexcept;
+
+				/// Le nombre d'opérations différées en attente.
+				[[nodiscard]] nk_usize DeferredCount() const noexcept {
+					return mDeferredOps.Size();
+				}
+
+				/**
+				 * @brief (27/11/2026, ecs-std-6) Le tampon de commandes PROTÉGÉ ENTRE FILS (NKECS/World/NkCommandBuffer.h,
+				 *        à inclure pour l'écrire) : des systèmes parallèles y créent, détruisent, ajoutent, chacun dans
+				 *        le tampon de son fil, avec une clé de tri ; FlushDeferred le joue EN PREMIER, dans l'ordre
+				 *        (clé, rang d'écriture), puis les opérations différées ci-dessus.
+				 */
+				[[nodiscard]] NkParallelCommandBuffer &ParallelCommands() noexcept {
+					return *mParallel;
+				}
+
 				// ── État des entités ─────────────────────────────────────────
 				[[nodiscard]] bool IsAlive(NkEntityId id) const noexcept {
 					return mEntityIndex.IsAlive(id);
@@ -230,6 +261,12 @@ namespace nkentseu {
 
 				[[nodiscard]] uint32 EntityCount() const noexcept {
 					return mEntityIndex.AliveCount();
+				}
+
+				// (25/11/2026) CONTRE-ÉPREUVE SEULEMENT (tests/test_free_list.cpp) : 256 rend
+				// l'ancienne liste d'indices libres plafonnée, 0 (défaut) celle qui grandit.
+				void SetLegacyFreeListCap(uint32 cap) noexcept {
+					mEntityIndex.SetLegacyFreeListCap(cap);
 				}
 
 				// ── Gestion des composants (ajout immédiat) ─────────────────
@@ -276,6 +313,27 @@ namespace nkentseu {
 				 *       Pour garantir l'ajout, utiliser Add<T>() à la place.
 				 */
 				template <typename T> void Set(NkEntityId id, const T &value) noexcept;
+
+				// ── (25/11/2026, scripts) Accès SANS GABARIT, par NkComponentId ──
+				// Pour les hôtes de script et le Blueprint (CONCEPTION_SCRIPTS.md, M10) : le
+				// composant peut n'avoir aucun type C++ (NkTypeRegistry::RegisterDynamic).
+				// Corps dans NkWorld.cpp. Banc : tests/test_monde_brut.cpp.
+				//
+				// AddRaw : ajoute, ou remplace s'il est déjà là ; `valeur` = octets initiaux, ou
+				// nullptr pour le défaut (zéro pour un composant dynamique). Rend l'adresse du
+				// composant, ou nullptr (entité morte, identifiant inconnu, marqueur vide).
+				void *AddRaw(NkEntityId id, NkComponentId cid, const void *valeur = nullptr) noexcept;
+				[[nodiscard]] void *GetRaw(NkEntityId id, NkComponentId cid) noexcept;
+				[[nodiscard]] bool HasRaw(NkEntityId id, NkComponentId cid) const noexcept;
+				void RemoveRaw(NkEntityId id, NkComponentId cid) noexcept;
+
+				// Parcourt chaque entité qui porte TOUS les composants ids[0..n) (n <= kMaxRawQuery) ;
+				// comps[i] est l'adresse du composant ids[i] de cette entité. Ne pas ajouter ni
+				// retirer de composant pendant le parcours (même règle que Query).
+				// Rend le nombre d'entités visitées.
+				static constexpr uint32 kMaxRawQuery = 16u;
+				using NkRawEachFn = void (*)(void *utilisateur, NkEntityId entite, void *const *comps);
+				uint32 ForEachRaw(const NkComponentId *ids, uint32 n, NkRawEachFn fn, void *utilisateur) noexcept;
 
 				// ── Système de requêtes (Queries) ───────────────────────────
 				/**
@@ -334,6 +392,13 @@ namespace nkentseu {
 				// ── Implémentation privée de Add (template) ─────────────────
 				template <typename T, typename TVal> T &AddImpl(NkEntityId id, TVal &&value) noexcept;
 
+				// (25/11/2026) L'exemplaire rendu par Add<T> quand T est un marqueur VIDE (sans
+				// stockage dans l'archétype) : un objet vide n'a pas d'état, le partager est sans effet.
+				template <typename T> static T &MarqueurVide() noexcept {
+					static T sMarqueur{};
+					return sMarqueur;
+				}
+
 				void RemoveImpl(NkEntityId id, NkComponentId cid) noexcept;
 
 				NkComponentMask SingleMask(NkComponentId cid) noexcept {
@@ -343,7 +408,7 @@ namespace nkentseu {
 				}
 
 				struct DeferredOp {
-						enum class Kind : uint8 { Add, Remove, Destroy };
+						enum class Kind : uint8 { Add, Remove, Destroy, Call }; // Call : (27/11/2026, ecs-std-5) Defer
 						Kind kind;
 						NkEntityId entity;
 						NkComponentId componentId = kInvalidComponentId;
@@ -354,6 +419,7 @@ namespace nkentseu {
 				NkEntityIndex mEntityIndex;
 				NkGameplayEventBus mEventBus;
 				NkVector<DeferredOp> mDeferredOps;
+				NkParallelCommandBuffer *mParallel = nullptr; // (27/11/2026, ecs-std-6) possédé, créé par le constructeur
 		};
 
 		// =====================================================================
@@ -514,9 +580,16 @@ namespace nkentseu {
 				NkArchetype *arch = mGraph.Get(rec->archetypeId);
 				if (arch && arch->Has(cid)) {
 					T *ptr = arch->GetComponent<T>(rec->row);
-					NKECS_ASSERT(ptr);
-					*ptr = std::forward<TVal>(value);
-					return *ptr;
+					if constexpr (traits::NkIsEmpty<T>::value) {
+						// (25/11/2026) Un marqueur VIDE (NkInactive...) n'a pas de stockage : voir plus bas.
+						(void)ptr;
+						(void)value;
+						return MarqueurVide<T>();
+					} else {
+						NKECS_ASSERT(ptr);
+						*ptr = traits::NkForward<TVal>(value);
+						return *ptr;
+					}
 				}
 			}
 
@@ -547,9 +620,20 @@ namespace nkentseu {
 			mEntityIndex.SetRecord(id, newArchId, newRow);
 
 			T *ptr = newArch->GetComponent<T>(newRow);
-			NKECS_ASSERT(ptr);
-			*ptr = std::forward<TVal>(value);
-			return *ptr;
+			if constexpr (traits::NkIsEmpty<T>::value) {
+				// (25/11/2026) Un marqueur VIDE (NkInactive, NkTag de type...) n'a pas de stockage
+				// (isZeroSize, NkTypeRegistry.h:256) : GetComponent rend nullptr. Avant, l'assertion
+				// « ptr » criait et `*ptr = value; return *ptr;` rendait une référence NULLE (chaque
+				// SetActive(false) le faisait, banc Engine/Noge/tests/test_cycle_de_vie.cpp, c16). Un
+				// marqueur vide n'a rien à écrire : on rend un exemplaire partagé, sans état.
+				(void)ptr;
+				(void)value;
+				return MarqueurVide<T>();
+			} else {
+				NKECS_ASSERT(ptr);
+				*ptr = traits::NkForward<TVal>(value);
+				return *ptr;
+			}
 		}
 
 	} // namespace ecs

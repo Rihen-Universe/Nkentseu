@@ -243,6 +243,12 @@ namespace nkentseu {
 				// Bornes de l'EXPOSURE resultante (key / luma), appliquees dans le tonemap.
 				float32 autoExposureMinExp = 0.05f;
 				float32 autoExposureMaxExp = 40.f;
+				// (28/11/2026, noge-realisme-2) LA TOLERANCE AVEC HYSTERESIS, en IL : l'exposition ne repart que si la
+				// cible s'ecarte de plus de autoExposureToleranceIL, puis va jusqu'a moins de autoExposureArretIL
+				// (PP_AutoExposure). 0 : l'adaptation continue d'avant, a l'identique (NKCraft, le film, PV3DE). Noge
+				// pose 0,25 / 0,05 (Noge/Rendu/NkRenduNoge.h). Override : NK_AUTOEXP_TOLERANCE=<IL> (0 : coupee).
+				float32 autoExposureToleranceIL = 0.f;
+				float32 autoExposureArretIL = 0.05f;
 				// SSR
 				bool ssr = false;
 				// Vignette / grain

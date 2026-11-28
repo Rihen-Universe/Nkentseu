@@ -1,0 +1,27 @@
+{
+ "auteur": "AUTEUR : TEUGUIA TADJUIDJE Rodolf S\u00e9deris \u2014 Rihen",
+ "format": "fiche-vehicule-nkentseu/1",
+ "numero": 6,
+ "classe": "moto",
+ "nom": "moto routiere bicylindre 1200",
+ "branchement": "aucun : deux-roues ; NkVehicle n'a pas d'equilibre (il faut un modele de deux-roues)",
+ "public": {
+  "masse_kg": 251.0,
+  "masse_note": "a vide",
+  "empattement_m": 1.52,
+  "puissance_kw": 50.0,
+  "cylindree_cm3": 1202,
+  "boite": "manuelle 5",
+  "pneu_av": "100/90-19",
+  "pneu_ar": "150/80-16"
+ },
+ "estime": {
+  "couple_nm": 107.0,
+  "regime_couple": 3500.0,
+  "regle": "couple : valeur courante, non confirmee"
+ },
+ "regles": {
+  "masse_calcul_kg": "masse publique a vide + 75 kg de conducteur (convention UE) ; deja comprise si la source dit 'UE'"
+ },
+ "mesures_publiques": {}
+}

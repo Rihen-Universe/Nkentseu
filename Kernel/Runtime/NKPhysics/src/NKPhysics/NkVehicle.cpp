@@ -4,6 +4,7 @@
 // vitesse à annuler bornée par le cercle de friction. Tout DANS le pas fixe.
 // =============================================================================
 #include "NKPhysics/NkVehicle.h"
+#include "NKPhysics/NkRoadSurface.h"
 
 #include <cmath>
 
@@ -26,6 +27,60 @@ namespace nkentseu {
 			}
 			constexpr float32 kG = 9.81f;
 			constexpr float32 kPi = 3.14159265358979f;
+
+			// Une roue TENUE pendant ce sous-pas (25/11/2026) : ce que relisent les passes
+			// de retenue de StepFixed (bloc d.). Impulsions cumulées de ce sous-pas.
+			struct RoueTenue {
+					NkVec3f r{}, lat{}, fwd{};
+					float32 mLat = 0.f, mLong = 0.f, Jlat = 0.f, Jlong = 0.f;
+					float32 Jmoteur = 0.f, budget = 0.f, Jmax = 0.f;
+			};
+			constexpr uint32 kTenuesMax = 16u;	   // au-delà, une roue garde la seule première passe
+			constexpr uint32 kPassesRetenue = 8u; // passes de Gauss-Seidel sur les roues tenues
+
+			// ── LA CHAUSSÉE SOUS UNE ROUE (16/11/2026) — voir NkRoadSurface.h ──────
+			// Corrige le contact que le rayon a trouvé sur le sol nu : la carte dit de
+			// combien l'enveloppe du pneu est au-dessus (bosse) ou au-dessous (trou)
+			// de ce sol, ET OÙ l'anneau touche le long de la roue. Rend « la roue
+			// touche » ; écrit dans `w` ce qu'elle a lu. Hors carte : le sol nu, comme
+			// avant (seul le test de longueur est refait, sur la même longueur).
+			bool LireChaussee(const NkRoadSurface &road, NkWheel &w, const NkVec3f &anchor, const NkVec3f &up,
+							  float32 R, float32 largeur, float32 rayLen, collision::NkRayHit3D &hit, float32 &gripF,
+							  float32 &rollF) noexcept {
+				const NkVec3f nB = Norm(hit.normal);
+				// l'avant de la roue, couché dans le plan du sol touché
+				const NkVec3f f = Norm(w.steerFwd - nB * w.steerFwd.Dot(nB));
+				NkRoadContact rc;
+				if (!road.Contact(hit.point.x, hit.point.z, f.x, f.z, R, largeur, rc))
+					return hit.t <= rayLen;
+				// La surcouche est portée par la normale du sol ; ramenée sur le rayon
+				// (dirigé selon −up), elle se divise par cos(normale, up).
+				const float32 cosA = nB.Dot(up);
+				const float32 dT = rc.offset / (cosA > 0.2f ? cosA : 0.2f);
+				hit.t -= dT;
+				if (rc.sAlong == 0.f) {
+					// l'anneau touche sous l'axe : le point glisse le long du rayon, la
+					// normale du sol est gardée telle quelle
+					hit.point = hit.point + up * dT;
+				} else {
+					// l'anneau touche EN AVANT (ou en arrière) de l'axe : la force passe par
+					// le centre de la roue, la normale penche — un rebord freine.
+					const float32 s = rc.sAlong;
+					const float32 rr = R * R - s * s;
+					const float32 cz = math::NkSqrt(rr > 0.f ? rr : 0.f);
+					const NkVec3f nC = Norm(f * (-s) + nB * cz);
+					const NkVec3f centre = anchor - up * (hit.t - R);
+					hit.point = centre - nC * R;
+					hit.normal = nC;
+				}
+				w.roadOffset = rc.offset;
+				w.roadWater = rc.water;
+				w.rollingFactor = rc.rolling;
+				w.roadMaterial = (uint32)rc.material;
+				gripF = rc.grip;
+				rollF = rc.rolling;
+				return hit.t <= rayLen;
+			}
 		} // namespace
 
 		NkVehicle::NkVehicle(NkPhysicsWorld &world) noexcept : mWorld(world) {
@@ -239,10 +294,18 @@ namespace nkentseu {
 				collision::NkRay3D ray;
 				ray.origin = anchor;
 				ray.dir = up * -1.f;
-				ray.maxT = rayLen;
+				// LA CHAUSSÉE (16/11/2026) : une bosse de la carte peut remonter le sol DANS
+				// la course alors que le sol nu est au-delà ; le rayon regarde plus loin
+				// d'autant, et SEULEMENT quand une carte est posée (sinon : rayLen, au bit).
+				const float32 rayLook = mRoad ? (rayLen + mRoad->MaxBump()) : rayLen;
+				ray.maxT = rayLook;
 				NkBodyId hitBody = NK_INVALID_BODY;
 				collision::NkRayHit3D hit;
-				const bool touche = mWorld.Raycast(ray, hitBody, hit, ~kChassisLayer) && hit.t <= rayLen;
+				bool touche = mWorld.Raycast(ray, hitBody, hit, ~kChassisLayer) && hit.t <= rayLook;
+				float32 gripF = 1.f, rollF = 1.f; // facteurs de la matière ; 1 sans carte (exact)
+				if (touche && mRoad)
+					touche = LireChaussee(*mRoad, w, anchor, up, mTuning.wheelRadius, mTyreWidth, rayLen, hit, gripF,
+										  rollF);
 
 				const float32 prevComp = w.compression;
 				if (!touche) {
@@ -258,6 +321,8 @@ namespace nkentseu {
 				w.contactPoint = hit.point;
 				w.contactNormal = Norm(hit.normal);
 				w.worldPos = anchor - up * (hit.t - mTuning.wheelRadius);
+				w.gripFactorStep = gripF; // relus par l'adhérence, plus bas (25/11)
+				w.rollFactorStep = rollF;
 
 				// ── b. suspension : ressort + amortisseur, trois gardes ────────
 				w.compression = Clamp((rayLen - hit.t) / mTuning.restLength, 0.f, 1.f);
@@ -278,9 +343,28 @@ namespace nkentseu {
 					Fs = FsMax; // un enfoncement d'une image n'éjecte pas au ciel
 				w.suspForce = Fs;
 				b->ApplyForceAtPoint(w.contactNormal * Fs, hit.point);
+			}
 
-				// ── c. adhérence : vitesse à annuler, bornée par le cercle ────
-				const NkVec3f r = hit.point - b->position;
+			// ── c. adhérence : vitesse à annuler, bornée par le cercle ────────────
+			// DEUX BOUCLES (25/11/2026) : toutes les suspensions d'abord, puis toutes
+			// les adhérences, DANS LE MÊME ORDRE. C'est le même calcul qu'avant, au bit :
+			// une suspension est une FORCE (elle s'accumule, elle ne touche à aucune
+			// vitesse) et le rayon ne lit que les positions ; l'adhérence, elle, ne lit
+			// que les vitesses. Ce qui change : quand l'adhérence part, les forces et
+			// couples de TOUT le sous-pas sont connus, et la retenue peut viser la
+			// vitesse de fin de pas qu'ils donneront (`staticFrictionForces`, NkVehicle.h).
+			const NkVec3f aForces = b->force * b->invMass;					// m/s², hors gravité
+			const NkVec3f alphaForces = NkInvInertiaApply(*b, b->torque); // rad/s²
+			RoueTenue tenues[kTenuesMax];								  // les roues tenues (d., plus bas)
+			uint32 nTenues = 0;
+			for (uint32 k = 0; k < WheelCount(); ++k) {
+				const uint32 i = aLEnvers ? (WheelCount() - 1u - k) : k;
+				NkWheel &w = mWheels[(NkVector<NkWheel>::SizeType)i];
+				if (!w.grounded)
+					continue; // en l'air : déjà dit plus haut, aucune force
+				const float32 Fs = w.suspForce;
+				const float32 gripF = w.gripFactorStep, rollF = w.rollFactorStep;
+				const NkVec3f r = w.contactPoint - b->position;
 				const NkVec3f vC = b->linearVelocity + b->angularVelocity.Cross(r);
 				const float32 cs = std::cos(w.steerAngle), sn = std::sin(w.steerAngle);
 				NkVec3f wheelFwd = fwd * cs + right * sn;
@@ -312,7 +396,7 @@ namespace nkentseu {
 				if (mBrake > 0.f)
 					Jret += mBrake * mTuning.brakeForce * h;
 				if (mTuning.rollingResistance > 0.f)
-					Jret += mTuning.rollingResistance * Fs * h; // ∝ la CHARGE : nulle roue en l'air
+					Jret += mTuning.rollingResistance * rollF * Fs * h; // ∝ la CHARGE : nulle roue en l'air ; × matière
 				if (gazLache && mTuning.engineBrake > 0.f && (w.flags & NkWheel::kPowered))
 					Jret += mTuning.engineBrake * mTuning.engineForce * h;
 				// ── LE FROTTEMENT STATIQUE (2026-09-13) ────────────────────
@@ -334,12 +418,22 @@ namespace nkentseu {
 				// Seule la gravité est anticipée : la suspension est portée par la
 				// normale (projection nulle sur wheelFwd) et la poussée moteur est
 				// déjà dans Jlong.
-				const float32 vLongFin =
+				float32 vLongFin =
 					mTuning.staticFriction ? (vLong + mWorld.Config().gravity.Dot(wheelFwd) * h) : vLong;
+				// 25/11 : la gravité seule ne suffisait pas (glissade de 112 mm en 10 s sur
+				// 10 %, voir NkVehicle.h) ; on ajoute ce que les forces et couples déjà
+				// posés feront à CE point pendant le pas. false : au bit le calcul d'avant.
+				if (mTuning.staticFriction && mTuning.staticFrictionForces)
+					vLongFin += (aForces + alphaForces.Cross(r)).Dot(wheelFwd) * h;
+				const float32 JretBudget = Jret; // tout ce qui peut retenir cette roue pendant ce pas
+				const float32 JlongMoteur = Jlong;
+				bool retenueBornee = false;		 // la retenue suffit à ARRÊTER la roue : elle la tient
 				if (Jret > 0.f) {
 					const float32 Jstop = std::fabs(vLongFin) * mLong; // de quoi l'arrêter, pas plus
-					if (Jret > Jstop)
+					if (Jret > Jstop) {
 						Jret = Jstop;
+						retenueBornee = true;
+					}
 					Jlong += (vLongFin > 0.f ? -Jret : Jret);
 				}
 				// ── TRAÎNÉE INDUITE DE VIRAGE (2026-09-14) ─────────────────
@@ -362,9 +456,23 @@ namespace nkentseu {
 					w.dragLat = 0.f;
 
 				// LE CERCLE DE FRICTION — la borne unique qui donne le survirage
-				const float32 Jmax = mTuning.mu * Fs * h;
+				// × la matière sous CETTE roue (16/11/2026) ; sans carte gripF = 1, exact.
+				float32 muW = mTuning.mu * gripF;
+				// × la sensibilité à la charge (18/11/2026, voir NkVehicle.h). k = 0 : branche
+				// non prise, le contact d'avant au bit.
+				const float32 kCharge = mTuning.loadSensitivity;
+				if (kCharge > 0.f && kCharge < 1.f && weightPerWheel > 0.f) {
+					float32 dfz = (Fs - weightPerWheel) / weightPerWheel;
+					const float32 dfzMax = (1.f - kCharge) / (2.f * kCharge);
+					if (dfz > dfzMax)
+						dfz = dfzMax;
+					muW *= 1.f - kCharge * dfz;
+				}
+				w.grip = muW;
+				const float32 Jmax = muW * Fs * h;
 				const float32 Jn = std::sqrt(Jlat * Jlat + Jlong * Jlong);
-				if (Jn > Jmax && Jn > 1e-12f) {
+				const bool glisse = Jn > Jmax && Jn > 1e-12f;
+				if (glisse) {
 					const float32 s = Jmax / Jn;
 					Jlat *= s;
 					Jlong *= s;
@@ -386,7 +494,7 @@ namespace nkentseu {
 					const float32 aF = 1.f - std::exp(-h / tau);
 					w.latForceFilt += ((Jlat / h) - w.latForceFilt) * aF;
 				}
-				NkApplyImpulseAtPoint(*b, lat * Jlat + wheelFwd * Jlong, hit.point);
+				NkApplyImpulseAtPoint(*b, lat * Jlat + wheelFwd * Jlong, w.contactPoint);
 
 				// glissements RÉSIDUELS après impulsion (ce que les bancs lisent)
 				const NkVec3f vC2 = b->linearVelocity + b->angularVelocity.Cross(r);
@@ -394,6 +502,62 @@ namespace nkentseu {
 				w.slipLong = vC2.Dot(wheelFwd) - vLong;
 				if (std::fabs(w.slipLat) < mTuning.freezeSpeed)
 					w.slipLat = 0.f; // gel sous la vitesse plancher : pas de vibration à l'arrêt
+
+				// la roue est TENUE (25/11) : la retenue l'arrête, MOTEUR COMPRIS (une roue que
+				// son moteur emporte n'est pas tenue), et la gomme ne glisse pas.
+				const bool tenue = retenueBornee && !glisse &&
+								   math::NkFabs(vLongFin * mLong + JlongMoteur) <= JretBudget;
+				if (tenue && mTuning.staticFriction && mTuning.staticFrictionForces && nTenues < kTenuesMax) {
+					RoueTenue &t = tenues[nTenues++];
+					t.r = r;
+					t.lat = lat;
+					t.fwd = wheelFwd;
+					t.mLat = mLat;
+					t.mLong = mLong;
+					t.Jlat = Jlat;
+					t.Jlong = Jlong;
+					t.Jmoteur = JlongMoteur;
+					t.budget = JretBudget;
+					t.Jmax = Jmax;
+				}
+			}
+
+			// ── d. LES PASSES DE RETENUE (25/11/2026) ─────────────────────────────
+			// Mesuré (test_relief, V1b) après l'anticipation des forces : 6,9 mm en 10 s
+			// sur 10 %, et toujours en O(h) (4 sous-pas : 1,8 mm). Le reste vient du
+			// balayage roue par roue : l'impulsion d'une roue fait tourner la caisse
+			// (lacet, tangage) et change la vitesse au contact des trois autres, qu'une
+			// seule passe ne revoit pas. Et en TRAVERS de la pente, la voiture garée
+			// glissait de 672 mm en 10 s : le latéral annule la vitesse du DÉBUT du pas,
+			// la gravité la recrée pendant le pas. Pour les seules roues TENUES (la
+			// retenue les arrête, la gomme ne glisse pas), on reprend donc les deux
+			// directions en impulsions CUMULÉES (Gauss-Seidel, plusieurs passes) vers la
+			// vitesse de FIN de pas, gravité et forces du pas comprises ; chaque roue
+			// reste bornée par sa retenue (frein, roulement, frein moteur) et par son
+			// cercle de friction. Une voiture qui roule n'a aucune roue tenue : pour elle,
+			// rien ne change.
+			if (nTenues > 0u) {
+				const NkVec3f gH = mWorld.Config().gravity * h;
+				for (uint32 passe = 0; passe < kPassesRetenue; ++passe)
+					for (uint32 k = 0; k < nTenues; ++k) {
+						RoueTenue &t = tenues[k];
+						const NkVec3f vFin = b->linearVelocity + b->angularVelocity.Cross(t.r) + gH +
+											 (aForces + alphaForces.Cross(t.r)) * h;
+						float32 JlongN = t.Jlong - vFin.Dot(t.fwd) * t.mLong;
+						const float32 Jr = Clamp(JlongN - t.Jmoteur, -t.budget, t.budget);
+						JlongN = t.Jmoteur + Jr;
+						float32 JlatN = t.Jlat - vFin.Dot(t.lat) * t.mLat;
+						const float32 n = math::NkSqrt(JlatN * JlatN + JlongN * JlongN);
+						if (n > t.Jmax && n > 1e-12f) {
+							const float32 s = t.Jmax / n;
+							JlatN *= s;
+							JlongN *= s;
+						}
+						NkApplyImpulseAtPoint(*b, t.lat * (JlatN - t.Jlat) + t.fwd * (JlongN - t.Jlong),
+											  b->position + t.r);
+						t.Jlat = JlatN;
+						t.Jlong = JlongN;
+					}
 			}
 		}
 

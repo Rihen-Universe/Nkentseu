@@ -1,0 +1,5 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pbrssr.vert.nksl (20/11/2026, temps-reel-realiste-15) : la variante PBRSsr (voir pbrssr.frag.nksl) : le meme
+// nuanceur de sommets, NK_PBR_SSR defini (le bloc camera doit etre IDENTIQUE dans les deux etages).
+#define NK_PBR_SSR 1
+#include "Resources/NKRenderer/Shaders/PBR/NkSL/pbr.vert.nksl"

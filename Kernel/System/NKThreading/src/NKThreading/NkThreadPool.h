@@ -201,6 +201,10 @@ namespace nkentseu {
 				/// @note Ne reflète pas l'état d'activité des threads (certains peuvent être idle).
 				[[nodiscard]] nk_uint32 GetNumWorkers() const noexcept;
 
+				/// @brief (19/11/2026, temps-reel-realiste-9) La priorite de scheduling de TOUS les workers (la meme echelle
+				///        que NkThread::SetPriority : -2 a +2). Un groupe de fond (cuisson, ciel) passe sous le fil de l'image.
+				void SetWorkerPriority(nk_int32 priority) noexcept;
+
 				/// @brief Récupère le nombre approximatif de tâches en attente.
 				/// @return Taille courante de la queue de tâches.
 				/// @note Valeur instantanée : peut changer immédiatement après la lecture.

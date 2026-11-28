@@ -1,0 +1,182 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Resources/NKRenderer/Shaders/PathTracer/NkSL/traceur_sondes.comp.nksl (19/11/2026, temps-reel-realiste-9)
+// ETAPE 5, BRIQUE 3 : LES RAYONS DES SONDES D'IRRADIANCE SUR LA CARTE. Ce fichier n'est que le point d'entree :
+// NkTraceurGPU.cpp (NkTcSondesGPU) le colle derriere traceur_chemins.comp.nksl, dont il retire le point d'entree de
+// l'image et ou il pose deux lignes, comme `c.sonde` du processeur (NkTcRayonsSonde) : au debut de chaque rebond
+// `spec = false` (ni disque solaire ni emission vue) et pas de milieu participant. Le fichier du traceur n'est PAS
+// modifie (le film le lit).
+// MODE 0 (P.oeil.w = 0, trr9) : une invocation par rayon. Entree : O.o[2i] = (origine, distance bornee dmax),
+// O.o[2i + 1] = (direction, graine en bits). Sortie : O.o[2i] = (radiance arrivante, distance du premier impact bornee a
+// dmax), O.o[2i + 1].x = le dos (1 : l'arriere d'une surface opaque, la normale de sommet interpolee ; 2 : le ciel, aucun
+// impact ; 0 : sinon).
+// P.rt.w : rayons par ligne de l'envoi ; P.up.w : rayons de l'envoi ; P.p1.x : premier rayon de l'envoi.
+// (19/11/2026, temps-reel-realiste-10) LE LOT ENTIER SUR LA CARTE : P.oeil = (n rayons par sonde, debut des sondes,
+// debut des texels, mode). Les sondes : O.o[bs + 3j] = (origine, dmax), (rotation de la sonde : quaternion), (graine en
+// bits, -, -, -).
+// MODE 1 : une invocation par rayon ; la direction = la spirale de Fibonacci tournee par la sonde (Directions du
+//   processeur), la graine du rayon tiree de celle de la sonde ; sortie : O.o[2i] = (radiance, distance),
+//   O.o[2i + 1] = (dos, direction).
+// MODE 2 : LA REDUCTION, un groupe de 8 x 8 par sonde (j = gl_WorkGroupID.x < P.up.w), un fil par texel de la carte
+//   octaedrique ; la meme somme que NkSdCuire (irradiance en cosinus, part du ciel, moyenne et moyenne du carre de la
+//   distance sous le lobe cos^32) ; sortie : O.o[bt + 128j + 2t] = (irradiance, part du ciel ou -1 : sonde eteinte),
+//   O.o[bt + 128j + 2t + 1] = (moyenne, moyenne du carre, part du ciel de la sphere, 1). P.fw.x : le seuil du dos ;
+//   P.fw.y = 1 : la contre-epreuve NK_SONDES_MUTATION (le cosinus de l'irradiance oublie).
+// Seul le tirage aleatoire differe du processeur (PCG) : les deux volumes se rejoignent a convergence.
+
+uint SdHacher(uint v) {
+    uint h = v * 747796405u + 2891336453u;
+    uint w = ((h >> ((h >> 28u) + 4u)) ^ h) * 277803737u;
+    return (w >> 22u) ^ w;
+}
+
+float SdLobe32(float c) {
+    if (c <= 0.80) return 0.0;
+    float c2 = c * c;
+    float c4 = c2 * c2;
+    float c8 = c4 * c4;
+    float c16 = c8 * c8;
+    return c16 * c16;
+}
+
+vec3 SdOctDecoder(vec2 p) {
+    float apx = abs(p.x);
+    float apz = abs(p.y);
+    float x = p.x;
+    float y = 1.0 - apx - apz;
+    float z = p.y;
+    if (y < 0.0) {
+        float sx = x >= 0.0 ? 1.0 : -1.0;
+        float sz = z >= 0.0 ? 1.0 : -1.0;
+        x = (1.0 - apz) * sx;
+        z = (1.0 - apx) * sz;
+    }
+    return vec3(x, y, z) / sqrt(x * x + y * y + z * z);
+}
+
+void SdReduire() {
+    int j = int(gl_WorkGroupID.x);
+    if (j >= int(P.up.w)) return;
+    int tx = int(gl_LocalInvocationID.x);
+    int ty = int(gl_LocalInvocationID.y);
+    int n = int(P.oeil.x);
+    int bs = int(P.oeil.y) + 3 * j;
+    int bt = int(P.oeil.z) + 128 * j + 2 * (ty * 8 + tx);
+    float dmax = O.o[bs].w;
+    bool mutation = P.fw.y > 0.5;
+    vec3 nt = SdOctDecoder(vec2((float(tx) + 0.5) / 8.0 * 2.0 - 1.0, (float(ty) + 0.5) / 8.0 * 2.0 - 1.0));
+    vec3 E = vec3(0.0, 0.0, 0.0);
+    float sw = 0.0;
+    float sd = 0.0;
+    float sd2 = 0.0;
+    float sc = 0.0;
+    float sct = 0.0;
+    int nDos = 0;
+    int nCiel = 0;
+    for (int i = 0; i < n; ++i) {
+        int b = 2 * (j * n + i);
+        vec4 a = O.o[b];
+        vec4 e = O.o[b + 1];
+        int dos = e.x > 1.5 ? 2 : (e.x > 0.5 ? 1 : 0);
+        if (dos == 1) nDos += 1;
+        if (dos == 2) nCiel += 1;
+        float c = nt.x * e.y + nt.y * e.z + nt.z * e.w;
+        if (c <= 0.0) continue;
+        sct += c;
+        if (dos == 2) sc += c;
+        float ce = mutation ? 1.0 : c;
+        E += a.xyz * ce;
+        float lw = SdLobe32(c);
+        if (lw > 0.0) {
+            sw += lw;
+            sd += lw * a.w;
+            sd2 += lw * a.w * a.w;
+        }
+    }
+    float mu = sw > 0.0 ? sd / sw : dmax;
+    float mu2 = sw > 0.0 ? sd2 / sw : dmax * dmax;
+    bool allumee = float(nDos) < P.fw.x * float(n);
+    float kE = 4.0 * 3.14159265358979 / float(n);
+    O.o[bt] = vec4(E * kE, allumee ? (sct > 0.0 ? sc / sct : 0.0) : -1.0);
+    O.o[bt + 1] = vec4(mu, mu2, float(nCiel) / float(n), 1.0);
+}
+
+@stage(compute)
+@entry
+void main() {
+    int mode = int(P.oeil.w + 0.5);
+    if (mode == 2) {
+        SdReduire();
+        return;
+    }
+    int L = int(P.rt.w);
+    int x = int(gl_GlobalInvocationID.x);
+    if (x >= L) return;
+    int i = int(P.p1.x) + int(gl_GlobalInvocationID.y) * L + x;
+    if (i >= int(P.p1.x) + int(P.up.w)) return;
+    vec3 o;
+    float dmax;
+    vec3 d;
+    if (mode == 1) {
+        int n = int(P.oeil.x);
+        int j = i / n;
+        int r = i - j * n;
+        int bs = int(P.oeil.y) + 3 * j;
+        vec4 s0 = O.o[bs];
+        vec4 q = O.o[bs + 1];
+        uint graine = uint(floatBitsToInt(O.o[bs + 2].x));
+        o = s0.xyz;
+        dmax = s0.w;
+        float y = 1.0 - (2.0 * float(r) + 1.0) / float(n);
+        float rr = sqrt(max(1.0 - y * y, 0.0));
+        float ph = fract(float(r) * 0.381966011250105) * 6.28318530717959;
+        vec3 v = vec3(rr * cos(ph), y, rr * sin(ph));
+        vec3 cq = cross(q.xyz, v);
+        vec3 ccq = cross(q.xyz, cq);
+        d = normalize(v + 2.0 * (q.w * cq + ccq));
+        gEtat = SdHacher(graine ^ (uint(r) * 2654435769u)) * 1973u + 26699u;
+    } else {
+        vec4 e0 = O.o[2 * i];
+        vec4 e1 = O.o[2 * i + 1];
+        o = e0.xyz;
+        dmax = e0.w;
+        d = normalize(e1.xyz);
+        gEtat = uint(floatBitsToInt(e1.w)) * 1973u + 26699u;
+    }
+    Pcg();
+    Pcg();
+    float t = dmax;
+    float dos = 2.0;
+    float th;
+    int tri;
+    float b1;
+    float b2;
+    if (Tracer(o, d, 1e6, th, tri, b1, b2)) {
+        dos = 0.0;
+        t = min(th, dmax);
+        int k = floatBitsToInt(P.off0.y) + 4 * tri;
+        int mat = int(S.d[k].w);
+        int bm = floatBitsToInt(P.off0.w) + 4 * mat;
+        if (S.d[bm + 1].y <= 0.5) {
+            int i0 = floatBitsToInt(S.d[k + 1].w);
+            int i1 = floatBitsToInt(S.d[k + 2].w);
+            int i2 = floatBitsToInt(S.d[k + 3].x);
+            int bs = floatBitsToInt(P.off0.z);
+            float w0 = 1.0 - b1 - b2;
+            vec3 ns = S.d[bs + 2 * i0].xyz * w0 + S.d[bs + 2 * i1].xyz * b1 + S.d[bs + 2 * i2].xyz * b2;
+            if (dot(ns, d) > 0.0) dos = 1.0;
+        }
+    }
+    vec3 a;
+    vec3 nn;
+    float zz;
+    vec3 dc;
+    vec3 c = Chemin(o, d, a, nn, zz, dc);
+    if (!(c.x == c.x && c.y == c.y && c.z == c.z) || c.x > 1e20 || c.y > 1e20 || c.z > 1e20) c = vec3(0.0, 0.0, 0.0);
+    c = min(max(c, vec3(0.0, 0.0, 0.0)), vec3(1e20, 1e20, 1e20));
+    O.o[2 * i] = vec4(c, t);
+    if (mode == 1) {
+        O.o[2 * i + 1] = vec4(dos, d.x, d.y, d.z);
+    } else {
+        O.o[2 * i + 1] = vec4(dos, 0.0, 0.0, 0.0);
+    }
+}

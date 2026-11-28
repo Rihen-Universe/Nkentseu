@@ -16,6 +16,8 @@
 #include "NKRenderer/Core/NkRendererResourcePath.h"
 #include "NkRender3D_PBRShaders.inl"
 #include "NkTriProfondeur.h" // (sim-cabine, 12/11) le tri stable des dessins
+#include "NKRenderer/Tools/PostProcess/NkTAAVersion.h" // (18/11/2026) NkMotionCommeGeometrieGL (NK_MOTION_GL_FLIP)
+#include "NKRenderer/Tools/PostProcess/NkFilmRendu.h" // (19/11/2026, trr10) la gigue des sous-images du mode film
 #include "NKPlatform/NkEnv.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKLogger/NkLog.h"
@@ -36,7 +38,8 @@ namespace nkentseu {
 		// 864 depuis l'ajout du BROUILLARD AU SOL (un vec4 en fin de bloc) :
 		// 848 auparavant. Le static_assert d'UploadUBOs verifie l'accord.
 		// (09/11/2026) 896 : les BORNES DE LA GRILLE VOXEL (deux vec4 en fin de bloc).
-		static constexpr uint32 kPBRCamUBOSize = 928; // (10/11/2026) + sondeMin, sondeMax
+		// (20/11/2026, trr15) 1024 : les REFLETS DANS L'ECRAN (une mat4 et deux vec4 en fin de bloc ; NkSsr.glsli).
+		static constexpr uint32 kPBRCamUBOSize = 1024; // (10/11/2026) + sondeMin, sondeMax ; (20/11) + ssr
 
 		NkRender3D::~NkRender3D() {
 			Shutdown();
@@ -350,6 +353,13 @@ namespace nkentseu {
 				// d'irradiance cuites par le traceur (NkSondes.glsli) ; libre en DX11 (t1), en
 				// Vulkan (set 0) et en OpenGL (unite 1).
 				.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+			// (20/11/2026, trr15) 32 a 35 : les reflets dans l'ecran (SetSsr ; lus par la seule variante PBRSsr). VULKAN
+			// SEUL : DX11 n'a que 16 echantillonneurs (s0-s15) et les autres dorsaux n'ont pas la variante ; hors du set 2
+			// (materiau, jusqu'a 31). Lies a une texture par defaut tant que rien ne les remplit (preBindGlobalSet).
+			const bool ssrPossible = mDevice->GetApi() == ::nkentseu::NkGraphicsApi::NK_GFX_API_VULKAN;
+			if (ssrPossible)
+				for (uint32 b = 32u; b <= 35u; ++b)
+					frameLayout.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
 			mGlobalLayout = mDevice->CreateDescriptorSetLayout(frameLayout);
 
 			// Object set layout (set 1) : Object UBO(1) + Bones/Instance UBO(4).
@@ -414,6 +424,10 @@ namespace nkentseu {
 					return;
 				if (mSondesVide.IsValid() && mSondesVideSamp.IsValid())
 					mDevice->BindTextureSampler(gs, 1, mSondesVide, mSondesVideSamp);
+				// (trr15) les reflets dans l'ecran (Vulkan) : une texture par defaut tant que SetSsr ne les remplit pas
+				if (ssrPossible && defAlbedo.IsValid() && mResources)
+					for (uint32 b = 32u; b <= 35u; ++b)
+						mDevice->BindTextureSampler(gs, b, defAlbedo, mResources->GetSamplerLinearClamp());
 				mDevice->BindUniformBuffer(gs, 0, cameraUBO);
 				mDevice->BindUniformBuffer(gs, 2, mUBOLightsRing[i]);
 
@@ -904,6 +918,10 @@ namespace nkentseu {
 			// CCW garanti (le plane par exemple a un winding inverse).
 			pd.rasterizer = NkRasterizerDesc::NoCull();
 			pd.blend = NkBlendDesc::Opaque();
+			// (20/11/2026, trr16) la cible des reflets dans l'ecran, ecrite (SetSsrMrt) ; les variantes blendees ci-dessous
+			// repartent d'une seule cible (le dorsal complete sans ecriture)
+			if (mSsrMrt)
+				pd.blend.attachments.PushBack(NkBlendAttachment::Opaque());
 			pd.debugName = "PBR_Opaque";
 			pd.renderPass = currentRP;
 			pd.descriptorSetLayouts.PushBack(mGlobalLayout);
@@ -1541,6 +1559,10 @@ namespace nkentseu {
 				mDevice->DestroyPipeline(mPBRPipeline);
 				mPBRPipeline = {};
 			}
+			if (mSsrGeoPipeline.IsValid()) { // (trr16) la pre-passe des reflets
+				mDevice->DestroyPipeline(mSsrGeoPipeline);
+				mSsrGeoPipeline = {};
+			}
 			// Sélection outline silhouette : pipelines + layout/set du sampler masque.
 			if (mSelMaskPipeline.IsValid()) {
 				mDevice->DestroyPipeline(mSelMaskPipeline);
@@ -1710,21 +1732,54 @@ namespace nkentseu {
 			// (HORS render pass — appelé depuis ResetFrame). Réplique le pré-bind d'Init :
 			// binding1 = ObjectUBO du slot, binding4 = bones ring de la frame (défaut ;
 			// réécrit dynamiquement par les draws instanciés/skinnés).
+			// (20/11/2026, temps-reel-realiste-16) UN REFUS PLAFONNE LE POOL, IL NE LE CASSE PLUS. Le pool de descripteurs
+			// du dorsal est fini (Vulkan : 12 288 jeux, 20 480 tampons d'uniformes) ; 4096 dessins x 3 images en vol x 2
+			// tampons par jeu le depassent. Avant : un jeu refuse restait dans le pool (Vulkan le rendait meme VALIDE, nul
+			// dedans) et un dessin l'utilisait : plantage (NKCraft, 4 lampes et plus). Desormais : la capacite retombe au
+			// premier indice qui n'a pas pu etre alloue POUR TOUTES les images, le reste est rendu, et la croissance
+			// s'arrete (mObjectPoolBloque). Les gardes « pool overflow » des dessins font le reste, comme avant.
+			uint32 capOk = newCap;
 			for (uint32 i = 0; i < mFramesInFlight; i++) {
 				const uint32 old = (uint32)mUBOObjectPool[i].Size();
 				mUBOObjectPool[i].Resize(newCap);
 				mObjectSetPool[i].Resize(newCap);
 				for (uint32 d = old; d < newCap; d++) {
+					if (d >= capOk) {
+						mUBOObjectPool[i][d] = {};
+						mObjectSetPool[i][d] = {};
+						continue;
+					}
 					mUBOObjectPool[i][d] = mDevice->CreateBuffer(NkBufferDesc::Uniform(kObjectUBOBytes));
 					NkDescSetHandle os = mDevice->AllocateDescriptorSet(mObjectLayout);
 					mObjectSetPool[i][d] = os;
-					if (os.IsValid()) {
-						if (mUBOObjectPool[i][d].IsValid())
-							mDevice->BindUniformBuffer(os, 1, mUBOObjectPool[i][d]);
-						if (i < mUBOBonesRing.Size() && mUBOBonesRing[i].IsValid())
-							mDevice->BindUniformBuffer(os, 4, mUBOBonesRing[i]);
+					if (!os.IsValid() || !mUBOObjectPool[i][d].IsValid()) {
+						capOk = d;
+						continue;
 					}
+					mDevice->BindUniformBuffer(os, 1, mUBOObjectPool[i][d]);
+					if (i < mUBOBonesRing.Size() && mUBOBonesRing[i].IsValid())
+						mDevice->BindUniformBuffer(os, 4, mUBOBonesRing[i]);
 				}
+			}
+			if (capOk < newCap) {
+				// rendre ce qui depasse la capacite commune, dans toutes les images
+				for (uint32 i = 0; i < mFramesInFlight; i++) {
+					for (uint32 d = capOk; d < (uint32)mObjectSetPool[i].Size(); d++) {
+						if (mObjectSetPool[i][d].IsValid())
+							mDevice->FreeDescriptorSet(mObjectSetPool[i][d]);
+						if (mUBOObjectPool[i][d].IsValid())
+							mDevice->DestroyBuffer(mUBOObjectPool[i][d]);
+					}
+					mUBOObjectPool[i].Resize(capOk);
+					mObjectSetPool[i].Resize(capOk);
+				}
+				mObjectPoolBloque = true;
+				logger.Error("[NkRender3D] pool d'objets : allocation refusee (descripteurs du dorsal epuises) : plafonne a {0} "
+							 "(demande {1}, x{2} images) ; les dessins au-dela sont ecartes (pool overflow)\n",
+							 capOk, newCap, mFramesInFlight);
+				if (capOk > mObjectPoolCap)
+					mObjectPoolCap = capOk;
+				return;
 			}
 			logger.Info("[NkRender3D] Object pool grown: {0} -> {1} (x{2} frames)\n", mObjectPoolCap, newCap,
 						mFramesInFlight);
@@ -1742,10 +1797,11 @@ namespace nkentseu {
 			// frame (ici = hors render pass). mObjectDrawIdx est plafonné à mObjectPoolCap
 			// par les guards → « == cap » signale un besoin non satisfait. Converge en
 			// quelques frames ; les guards évitent tout crash entre-temps.
-			if (mObjectDrawIdx >= mObjectPoolCap && mObjectPoolCap < kObjectPoolHardMax) {
+			if (mObjectDrawIdx >= mObjectPoolCap && mObjectPoolCap < kObjectPoolHardMax && !mObjectPoolBloque) {
 				GrowObjectPool(mObjectPoolCap * 2);
 			}
 			mObjectDrawIdx = 0;
+			mOmbreSlots[0] = mOmbreSlots[1] = kOmbreSansSlots; // (trr16) les blocs des projeteurs : a reecrire
 			mShadowInstIdx = 0; // pool d'instances shadow : reset pour la nouvelle frame
 
 			// -- LE CHIFFRE NE DOIT PAS DEPENDRE D'UNE FERMETURE PROPRE ---------
@@ -2344,6 +2400,14 @@ namespace nkentseu {
 				// parfaitement silencieux, et indiscernable de « rien ne bouge ».
 				pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
 				pd.rasterizer = NkRasterizerDesc::NoCull();
+				// (18/11/2026, temps-reel-realiste-5) SOUS OPENGL CE TEST MARCHE, MAIS LA PASSE ETAIT RETOURNEE. On avait
+				// ecrit ici (le 18/11, -4) « sous OpenGL ce test ne fait rien » : la cible etait identique avec LESS_EQUAL et
+				// avec ALWAYS. Sonde de l'etat GL reel (retiree) : FBO avec la profondeur de Geometry, test actif, LEQUAL,
+				// plage 0..1, profondeur remplie. La vraie cause : motion.vert.nksl n'a que des constantes poussees, et le
+				// generateur GLSL ne retourne pas (gl_Position.y = -gl_Position.y) un tel nuanceur (heuristique « 2D pur ») :
+				// la passe etait rasterisee A L'ENVERS de Geometry, la boite se comparait au ciel (LESS : 15 103 pixels,
+				// EQUAL : 0), puis le sol, compare lui aussi au ciel, ecrasait ses vecteurs. D'ou le fantome GL (C7 11,3 %).
+				// Correctif : le pragma « @gl-flip-y » dans motion.vert.nksl. NK_MOTION_GL_FLIP=0 : la contre-epreuve, plus bas.
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "MotionVectors";
 				pd.renderPass = rp;
@@ -2361,8 +2425,33 @@ namespace nkentseu {
 
 			cmd->BindGraphicsPipeline(mMotionPipeline);
 
-			const NkMat4f &vpCur = mRenderViewProjNoJitter;
-			const NkMat4f &vpPrev = mPrevRenderViewProjNoJitter;
+			// (17/11/2026, temps-reel-realiste-2) LE JITTER, DANS LES DEUX MATRICES. Le point 3 ci-dessus est vrai pour
+			// le VECTEUR, faux pour la RASTERISATION : Geometry a ecrit la profondeur AVEC le jitter, et cette passe la
+			// teste en LESS_EQUAL. Dessinee sans jitter, la meme face tombait un sous-pixel a cote, sur une profondeur
+			// un peu differente : selon la phase et la pente de la face, le test echouait sur environ la moitie des
+			// faces d'un objet mobile (mesure, banc BancTAA camera fixe : boite marquee 15 500 pixels une image, 6 400
+			// la suivante ; face et dessus en opposition). Le vecteur restait a zero -- « immobile ».
+			// Desormais : courante = la matrice JITTEE (la profondeur de Geometry, exactement) ; precedente = le MEME
+			// jitter compose avec la precedente de-jittee. Le jitter est une translation en NDC, la meme des deux
+			// cotes : il s'annule dans la difference, le vecteur reste celui de la geometrie (point 3 tenu).
+			// NK_MOTION_SANS_JITTER=1 : l'ancien chemin (la contre-epreuve).
+			static int sMotionSansJitter = -1;
+			if (sMotionSansJitter < 0) {
+				const char *v = getenv("NK_MOTION_SANS_JITTER");
+				sMotionSansJitter = (v && v[0] == '1') ? 1 : 0;
+			}
+			NkMat4f vpCur = sMotionSansJitter ? mRenderViewProjNoJitter : mRenderViewProj;
+			NkMat4f vpPrev = sMotionSansJitter ? mPrevRenderViewProjNoJitter : mRenderJitter * mPrevRenderViewProjNoJitter;
+			// (18/11/2026, temps-reel-realiste-5) LA CONTRE-EPREUVE DU RETOURNEMENT GL (NK_MOTION_GL_FLIP=0) : le nuanceur
+			// retourne gl_Position.y sous GL (pragma « @gl-flip-y ») ; Y nie dans les DEUX matrices, la passe retombe a son
+			// orientation d'avant, et le vecteur a son Y nie, que le TAA rend en poussant motionYSign = -1 (NkPostProcessStack).
+			// Chemin d'avant exact, dans le meme binaire. Sans effet hors GL et par defaut.
+			if (!NkMotionCommeGeometrieGL() && mDevice && mDevice->GetApi() == ::nkentseu::NkGraphicsApi::NK_GFX_API_OPENGL) {
+				NkMat4f nieY = NkMat4f::Identity();
+				nieY[1][1] = -1.f;
+				vpCur = nieY * vpCur;
+				vpPrev = nieY * vpPrev;
+			}
 
 			uint32 dessines = 0;
 			for (const auto &sd : mOpaque) {
@@ -2400,6 +2489,133 @@ namespace nkentseu {
 			}
 		}
 
+		// =====================================================================
+		// (20/11/2026, temps-reel-realiste-16) LA PRE-PASSE DES REFLETS DANS L'ECRAN (voir la declaration)
+		// =====================================================================
+		// Un dessin est CANDIDAT si le rendu peut lui donner un reflet : un gabarit qui dessine avec le nuanceur PBR
+		// (PBR metallique, archviz : la variante PBRSsrP ; les autres n'ont pas la lecture du reflet), et une rugosite
+		// qui peut descendre sous 0,8 (le rendu coupe le reflet au-dessus) : celle du dessin (uObj.roughness) ou une carte
+		// ORM qui la module (rog = orm.g x uObj.roughness). Les autres gardent l'effacement de la cible : « pas de reflet ».
+		void NkRender3D::SetSsrMrt(bool actif) {
+			mSsrMrt = actif;
+			if (mMat)
+				mMat->SetSsrMrt(actif);
+		}
+
+		// (Une fonction membre : NkRender3D est l'amie de NkMaterialInstance, qui garde ses parametres prives.)
+		void NkRender3D::FlushSsrGeo(NkICommandBuffer *cmd, NkRenderPassHandle rp) {
+			if (!cmd || !mDevice || !mMesh || !mMat || !mShaderLib || mWireframe)
+				return;
+			auto NkSsrGeoCandidat = [](const NkDrawCall3D &dc, NkMaterialInstance *inst, NkMaterialSystem *mat) -> bool {
+				if (!inst || !mat)
+					return dc.roughness < 0.8f;
+				const NkMaterialType t = mat->GetTemplateType(inst->GetTemplate());
+				if (t != NkMaterialType::NK_PBR_METALLIC && t != NkMaterialType::NK_ARCHIVIZ)
+					return false;
+				if (dc.roughness < 0.8f)
+					return true;
+				for (const auto &p : inst->mParams)
+					if (p.kind == NkMaterialInstance::Param::Kind::TEX && p.name == "orm")
+						return true;
+				return false;
+			};
+			// les jeux d'objets de CETTE image (FlushOpaque) : sinon rien (la cible reste « pas de reflet »)
+			if (mSsrGeoObjets.Size() != mOpaque.Size() || mOpaque.Empty())
+				return;
+			if (!mSsrGeoShader.IsValid() && !mSsrGeoEchec) {
+				auto prog = mShaderLib->LoadOrCompileVF("PBRSsrGeo", "", "");
+				if (prog.IsValid())
+					mSsrGeoShader = mShaderLib->GetRHIHandle(prog);
+				mSsrGeoEchec = !mSsrGeoShader.IsValid();
+				logger.Info("[NkRender3D] pre-passe des reflets, nuanceur PBRSsrGeo : valide={0}\n",
+							mSsrGeoShader.IsValid() ? 1 : 0);
+			}
+			if (!mSsrGeoShader.IsValid())
+				return;
+			if (!mSsrGeoPipeline.IsValid()) {
+				NkGraphicsPipelineDesc pd;
+				pd.shader = mSsrGeoShader;
+				// la profondeur de Geometry, LUE : le meme nuanceur de sommets la retrouve au bit (LESS_EQUAL), seuls les
+				// pixels visibles ecrivent (comme MotionVectors)
+				pd.depthStencil = NkDepthStencilDesc::ReadOnly();
+				pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+				pd.rasterizer = NkRasterizerDesc::NoCull();
+				pd.blend = NkBlendDesc::Opaque();
+				pd.debugName = "PBR_SsrGeo";
+				pd.renderPass = rp;
+				pd.descriptorSetLayouts.PushBack(mGlobalLayout);
+				pd.descriptorSetLayouts.PushBack(mObjectLayout);
+				if (mMat->GetInstanceLayout().IsValid())
+					pd.descriptorSetLayouts.PushBack(mMat->GetInstanceLayout());
+				pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
+					.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
+					.AddAttribute(1, 0, NkVertexFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
+					.AddAttribute(2, 0, NkVertexFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
+					.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
+					.AddAttribute(4, 0, NkVertexFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
+					.AddAttribute(5, 0, NkVertexFormat::NK_RGBA8_UNORM, 52, "COLOR", 0);
+				mSsrGeoPipeline = mDevice->CreateGraphicsPipeline(pd);
+				logger.Info("[NkRender3D] pre-passe des reflets, pipeline : valide={0}\n", mSsrGeoPipeline.IsValid() ? 1 : 0);
+			}
+			if (!mSsrGeoPipeline.IsValid())
+				return;
+			const NkDescSetHandle gs = (mFrameSlot < mGlobalSetRing.Size()) ? mGlobalSetRing[mFrameSlot] : NkDescSetHandle{};
+			if (!gs.IsValid())
+				return;
+			cmd->BindGraphicsPipeline(mSsrGeoPipeline);
+			cmd->BindDescriptorSet(gs, 0);
+			uint32 dessins = 0, candidats = 0;
+			for (uint32 k = 0; k < mOpaque.Size(); ++k) {
+				const NkDescSetHandle os = mSsrGeoObjets[k];
+				const NkDrawCall3D &dc = mOpaque[k].dc;
+				if (!os.IsValid() || !dc.visible || !dc.mesh.IsValid())
+					continue;
+				dessins++;
+				// l'instance comme FlushOpaque la choisit (le repli PBR pour un dessin sans materiau)
+				NkMaterialInstance *matInst = dc.material.IsValid() ? mMat->GetInstance(dc.material) : nullptr;
+				if (!matInst && mFallbackMatInst.IsValid())
+					matInst = mMat->GetInstance(mFallbackMatInst);
+				bool objetLie = false, mailleLiee = false;
+				if (!dc.materialSlots.Empty()) {
+					const uint32 nSubs = mMesh->GetSubMeshCount(dc.mesh);
+					for (uint32 si = 0; si < nSubs; si++) {
+						NkMaterialInstance *sInst = matInst;
+						if (si < dc.materialSlots.Size() && dc.materialSlots[si].IsValid()) {
+							if (NkMaterialInstance *cand = mMat->GetInstance(dc.materialSlots[si]))
+								sInst = cand;
+						}
+						if (!NkSsrGeoCandidat(dc, sInst, mMat) || !sInst || !mMat->BindInstanceSetOnly(cmd, sInst))
+							continue;
+						if (!objetLie) {
+							cmd->BindDescriptorSet(os, 1);
+							objetLie = true;
+						}
+						if (!mailleLiee) {
+							mMesh->BindMesh(cmd, dc.mesh);
+							mailleLiee = true;
+						}
+						mMesh->DrawSubMesh(cmd, dc.mesh, si);
+					}
+				} else if (matInst && NkSsrGeoCandidat(dc, matInst, mMat) && mMat->BindInstanceSetOnly(cmd, matInst)) {
+					cmd->BindDescriptorSet(os, 1);
+					objetLie = true;
+					mMesh->BindMesh(cmd, dc.mesh);
+					if (dc.subMeshIdx == 0xFFFFFFFFu)
+						mMesh->DrawAll(cmd, dc.mesh);
+					else
+						mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
+				}
+				if (objetLie)
+					candidats++;
+			}
+			// les 5 premieres images (le demarrage), puis une image sur 300 (la scene chargee)
+			static uint32 sDiagSsrGeo = 0;
+			sDiagSsrGeo++;
+			if (sDiagSsrGeo <= 5u || (sDiagSsrGeo % 300u) == 0u)
+				logger.Info("[SsrGeo] image={0} opaques={1} dessines={2} candidats={3}\n", sDiagSsrGeo,
+							(uint32)mOpaque.Size(), dessins, candidats);
+		}
+
 		void NkRender3D::FlushOverlay3D(NkICommandBuffer *cmd) {
 			if (!mOverlayAfterPost)
 				return;
@@ -2408,8 +2624,12 @@ namespace nkentseu {
 				rp = mGraph->GetPassRenderPass("Overlay3D");
 			const NkDescSetHandle gs =
 				(mFrameSlot < mGlobalSetRing.Size()) ? mGlobalSetRing[mFrameSlot] : NkDescSetHandle{};
-			if (gs.IsValid())
-				cmd->BindDescriptorSet(gs, 0);
+			// (17/11/2026, temps-reel-realiste) PLUS DE LIAISON DU JEU 0 ICI, AVANT TOUT PIPELINE. Elle prenait la
+			// disposition du DERNIER pipeline lie dans le tampon de commandes, celui d'une autre passe. Tant que
+			// c'etait le PBR (jeu 0 declare), elle passait par chance ; avec la passe des vecteurs de mouvement juste
+			// avant (son pipeline n'a AUCUN jeu), Vulkan plantait : « vkCmdBindDescriptorSets(): firstSet (0) plus
+			// descriptorSetCount (1) is greater than setLayoutCount (0) » (couche de validation, 17/11). Elle etait
+			// aussi inutile : FlushDebug relie `gs` apres CHAQUE BindGraphicsPipeline.
 			FlushDebug(cmd, rp, gs);
 		}
 
@@ -2424,6 +2644,19 @@ namespace nkentseu {
 			// frame qui a utilise GetFrameIndex() precedemment est terminee.
 			if (mDevice && mFramesInFlight > 0)
 				mFrameSlot = mDevice->GetFrameIndex() % mFramesInFlight;
+			// (20/11/2026, trr15) LES REFLETS DANS L'ECRAN : les cibles de l'image precedente aux bindings 32 a 35 du jeu
+			// global du cycle courant, AVANT que le jeu ne soit lie (le ciel, plus bas) ; seulement si elles ont change
+			// (une reconstruction du graphe), et jamais dans la passe miroir (son jeu garde la texture par defaut).
+			if (mSsrActif && !mPendingMirrorActive && mFrameSlot < mGlobalSetRing.Size() && mFrameSlot < kSsrJeuxMax &&
+				mResources) {
+				const NkDescSetHandle gsSsr = mGlobalSetRing[mFrameSlot];
+				for (uint32 i = 0; i < 4u && gsSsr.IsValid(); ++i) {
+					if (mSsrLie[mFrameSlot][i].id == mSsrCibles[i].id)
+						continue;
+					mDevice->BindTextureSampler(gsSsr, 32u + i, mSsrCibles[i], mResources->GetSamplerLinearClamp());
+					mSsrLie[mFrameSlot][i] = mSsrCibles[i];
+				}
+			}
 			SortDrawCalls();
 			UploadUBOs(cmd);
 
@@ -2675,6 +2908,21 @@ namespace nkentseu {
 			logger.Info("[NkRender3D] sondes d'irradiance {0} au binding 1\n", actives ? "liees" : "deliees");
 		}
 
+		// (20/11/2026, trr15) LES REFLETS DANS L'ECRAN : retenus ici, lies au debut de Flush (le jeu du cycle courant), ecrits
+		// dans l'UBO camera par UploadUBOs. Une cible invalide coupe le reflet (le nuanceur retombe sur les sondes).
+		void NkRender3D::SetSsr(const NkTextureHandle cibles[4], const NkMat4f &prevViewProj, const NkVec4f &params,
+								const NkVec4f &params2) {
+			bool ok = mDevice && mDevice->GetApi() == ::nkentseu::NkGraphicsApi::NK_GFX_API_VULKAN;
+			for (uint32 i = 0; i < 4u; ++i) {
+				mSsrCibles[i] = cibles[i];
+				ok = ok && cibles[i].IsValid();
+			}
+			mSsrActif = ok;
+			mSsrPrevViewProj = prevViewProj;
+			mSsrParams = params;
+			mSsrParams2 = params2;
+		}
+
 		// Remplace À CHAUD la boule matcap (binding 28). Permet à l'utilisateur de charger
 		// sa propre texture matcap (.exr/.png décodé) et de la changer au runtime.
 		void NkRender3D::SetMatcapTexture(NkTextureHandle tex) {
@@ -2859,6 +3107,11 @@ namespace nkentseu {
 					// voxel garde voxelMin/voxelMax : les deux vivent ensemble.
 					NkVec4f sondeMin;
 					NkVec4f sondeMax;
+					// (20/11/2026, trr15) LES REFLETS DANS L'ECRAN (Include/NkSsr.glsli ; SetSsr), EN FIN de struct : lus
+					// par la seule variante PBRSsr. Sans SetSsr : a zero (ssrParams.x = 0 : le reflet coupe).
+					NkMat4f ssrPrevViewProj;
+					NkVec4f ssrParams;
+					NkVec4f ssrParams2;
 			};
 
 			// L'ALLOCATION ET L'ECRITURE DOIVENT S'ACCORDER. Sans cette
@@ -2916,8 +3169,45 @@ namespace nkentseu {
 			// sur la grille jittee. Elle sert a composer la reprojection du TAA.
 			const NkMat4f viewProjSansJitter = cb.viewProj;
 			bool jitterApplique = false;
-			if (mTAAJitter && mW > 0 && mH > 0) {
-				const uint32 n = (mTAAJitterIdx % 8u) + 1u;
+			// (19/11/2026, temps-reel-realiste-10) LE MODE FILM (NkFilmRendu.h) : la gigue de la sous-image k (Halton 2, 3,
+			// en pixels) et la lentille : l'oeil deplace de (ox, oy) dans le repere de la camera (spirale de Fibonacci sur
+			// le disque de l'ouverture), la projection cisaillee de proj00 ox / F (et proj11 oy / F) pour que le plan a la
+			// distance F de mise au point ne bouge pas. Il passe avant le TAA (coupe en mode film).
+			float32 filmOx = 0.f, filmOy = 0.f;
+			if (NkFilm().actif && mW > 0 && mH > 0) {
+				const NkFilmRendu &film = NkFilm();
+				float32 gx = 0.f, gy = 0.f;
+				if (film.gigue)
+					NkFilmGigue(film.k, gx, gy);
+				float32 sx = 0.f, sy = 0.f;
+				if (film.ouverture > 0.f && film.miseAuPoint > 0.f) {
+					const int32 nf = film.n > 0 ? film.n : 1;
+					const int32 kf = film.k < 0 ? 0 : film.k % nf;
+					const float32 rl = film.ouverture * math::NkSqrt(((float32)kf + 0.5f) / (float32)nf);
+					const float32 th = 2.39996322972865f * (float32)kf;
+					filmOx = rl * math::NkCos(th);
+					filmOy = rl * math::NkSin(th);
+					NkMat4f tv = NkMat4f::Identity();
+					tv[3][0] = -filmOx;
+					tv[3][1] = -filmOy;
+					cb.view = tv * cb.view;
+					cb.viewProj = cb.proj * cb.view;
+					sx = cb.proj[0][0] * filmOx / film.miseAuPoint;
+					sy = cb.proj[1][1] * filmOy / film.miseAuPoint;
+				}
+				NkMat4f jit = NkMat4f::Identity();
+				jit[3][0] = gx * 2.f / (float32)mW + sx;
+				jit[3][1] = gy * 2.f / (float32)mH + sy;
+				cb.proj = jit * cb.proj;
+				cb.viewProj = jit * cb.viewProj;
+				jitterApplique = true;
+				mRenderJitter = jit;
+			}
+			if (!jitterApplique && mTAAJitter && mW > 0 && mH > 0) {
+				// (25/11/2026, trr18) E1 : la gigue en pixels CALCULES, sur mTAAPhases phases (8 et mW x mH sans E1)
+				const uint32 gw = mRenduW > 0u ? mRenduW : mW;
+				const uint32 gh = mRenduH > 0u ? mRenduH : mH;
+				const uint32 n = (mTAAJitterIdx % (mTAAPhases > 0u ? mTAAPhases : 8u)) + 1u;
 				float32 hx = 0.f;
 				float32 hy = 0.f;
 				for (uint32 i = n, f = 0; i != 0u; i >>= 1, ++f) {
@@ -2934,21 +3224,25 @@ namespace nkentseu {
 				}
 				// Halton donne [0,1[ -> recentrer sur [-0.5, +0.5] pixel, puis
 				// convertir en NDC : un pixel vaut 2/resolution en NDC.
-				const float32 jx = (hx - 0.5f) * 2.f / (float32)mW;
-				const float32 jy = (hy - 0.5f) * 2.f / (float32)mH;
+				const float32 jx = (hx - 0.5f) * 2.f / (float32)gw;
+				const float32 jy = (hy - 0.5f) * 2.f / (float32)gh;
 				NkMat4f jit = NkMat4f::Identity();
 				jit[3][0] = jx; // column-major : [3][*] = colonne de translation
 				jit[3][1] = jy;
 				cb.proj = jit * cb.proj;
 				cb.viewProj = jit * cb.viewProj;
 				jitterApplique = true;
+				mRenderJitter = jit;
 			}
+			if (!jitterApplique)
+				mRenderJitter = NkMat4f::Identity();
 
 			cb.invViewProj = cb.viewProj.Inverse();
 			// Memorise les matrices REELLEMENT utilisees (jitter + clip-Z compris) :
 			// le TAA reprojette avec elles, et la reconstruction de position monde
 			// du deferred lit une profondeur produite par cette meme projection.
 			mRenderViewProj = cb.viewProj;
+			mRenderProj = cb.proj; // (trr15) les reflets dans l'ecran
 			mRenderInvViewProj = cb.invViewProj;
 			// ── LE MEME COUPLE, SANS LE JITTER (17/09/2026) ──────────────────────
 			// C'est avec CELUI-LA que la reprojection du TAA se compose, parce que
@@ -2965,9 +3259,16 @@ namespace nkentseu {
 			NkVec3f pos = mCtx.camera.GetPosition();
 			NkVec3f fwd = mCtx.camera.GetForward();
 			cb.camPos = {pos.x, pos.y, pos.z, mCtx.camera.GetNear()};
+			if (filmOx != 0.f || filmOy != 0.f) { // (trr10) la lentille du mode film : l'oeil de la sous-image
+				const NkMat4f &vu = mCtx.camera.GetView();
+				cb.camPos.x += vu[0][0] * filmOx + vu[0][1] * filmOy;
+				cb.camPos.y += vu[1][0] * filmOx + vu[1][1] * filmOy;
+				cb.camPos.z += vu[2][0] * filmOx + vu[2][1] * filmOy;
+			}
 			cb.camDir = {fwd.x, fwd.y, fwd.z, mCtx.camera.GetFar()};
-			cb.viewportX = (float32)mW;
-			cb.viewportY = (float32)mH;
+			// (25/11/2026, trr18) E1 : la scene est rendue a la taille calculee (mW x mH sans E1)
+			cb.viewportX = (float32)(mRenduW > 0u ? mRenduW : mW);
+			cb.viewportY = (float32)(mRenduH > 0u ? mRenduH : mH);
 			cb.time = mCtx.time;
 			cb.deltaTime = mCtx.deltaTime;
 			cb.iblStrength = mIBLStrength;
@@ -2995,6 +3296,10 @@ namespace nkentseu {
 			// (10/11/2026) la grille des sondes (sondeMax.w = mode, 0 : eteintes)
 			cb.sondeMin = mSondesActives ? mSondesPremiere : NkVec4f{0.f, 0.f, 0.f, 1.f};
 			cb.sondeMax = mSondesActives ? mSondesDerniere : NkVec4f{0.f, 0.f, 0.f, 0.f};
+			// (20/11/2026, trr15) les reflets dans l'ecran (SetSsr) ; coupes : des zeros (ssrParams.x = 0)
+			cb.ssrPrevViewProj = mSsrActif ? mSsrPrevViewProj : NkMat4f::Identity();
+			cb.ssrParams = mSsrActif ? mSsrParams : NkVec4f{0.f, 0.f, 0.f, 0.f};
+			cb.ssrParams2 = mSsrActif ? mSsrParams2 : NkVec4f{0.f, 0.f, 0.f, 0.f};
 			if (mVoxelAO && mVoxelAO->HasCustomBounds()) {
 				const NkVoxelAOConfig &vc = mVoxelAO->GetConfig();
 				const float32 vsx = (vc.maxBounds.x - vc.minBounds.x) / (float32)(vc.resX ? vc.resX : 1u);
@@ -3223,8 +3528,17 @@ namespace nkentseu {
 				// angles : .x = cos(inner), .y = cos(outer) (precompute pour le shader),
 				// .z = castShadow flag, .w = cookieIdx (-1 = pas de cookie).
 				const float deg2rad = 3.14159265f / 180.f;
+				// (17/11/2026, temps-reel-realiste) SONDE NK_OMBRE_SOLEIL_OFF=1 : les lumieres DIRECTIONNELLES ne
+				// consultent plus la carte d'ombre (diagnostic du soleil qui n'entre pas dans le sejour de l'archviz :
+				// separe « la lumiere n'arrive pas » de « la carte d'ombre la bloque »). Absente : rien ne change.
+				static int32 sOmbreSoleilOff = -1;
+				if (sOmbreSoleilOff < 0) {
+					const char *v = env::GetEnvVar("NK_OMBRE_SOLEIL_OFF");
+					sOmbreSoleilOff = (v && v[0] == '1') ? 1 : 0;
+				}
+				const bool porteOmbre = l.castShadow && !(sOmbreSoleilOff == 1 && l.type == NkLightType::NK_DIRECTIONAL);
 				lb.angles[i] = {std::cos(l.innerAngle * deg2rad), std::cos(l.outerAngle * deg2rad),
-								(float32)l.castShadow, (float32)l.cookieIdx};
+								(float32)porteOmbre, (float32)l.cookieIdx};
 				// Enfin televersees : la loi d'attenuation choisie ET les dimensions
 				// de la surfacique (le panneau les exposait, le fichier les gardait,
 				// le GPU ne les voyait jamais — defaut n°3 du carnet).
@@ -3245,6 +3559,50 @@ namespace nkentseu {
 			if (mFrameSlot < mUBOLightsRing.Size())
 				mDevice->WriteBuffer(mUBOLightsRing[mFrameSlot], &lb, sizeof(lb));
 
+		}
+
+		// (20/11/2026, temps-reel-realiste-16) LE TRI DES PROJETEURS D'OMBRE PAR TUILE. Les plans de la tuile, tires de sa
+		// matrice (NkMat4f : m[colonne][ligne]) : les quatre lateraux (ligne 3 +/- ligne 0, ligne 3 +/- ligne 1 : |x|, |y| <=
+		// w) et le LOINTAIN (ligne 3 - ligne 2 : z <= w, vrai pour une profondeur [0, 1] comme [-1, 1]). Le proche n'est pas
+		// teste (les cascades gardent ce qui est derriere elles). EXACT : la rasterisation coupe tout ce qui sort de ces
+		// plans (aucun pipeline d'ombre ne pince la profondeur : depthClip vrai partout), un projeteur dehors n'ecrivait
+		// aucun texel de la tuile.
+		static void NkOmbrePlans(const NkMat4f &vp, float32 plans[5][4]) {
+			for (uint32 k = 0; k < 5u; ++k) {
+				const uint32 ligne = k < 2u ? 0u : (k < 4u ? 1u : 2u);
+				const float32 s = k == 4u ? -1.f : ((k % 2u) == 0u ? 1.f : -1.f);
+				for (uint32 c = 0; c < 4u; ++c)
+					plans[k][c] = vp[c][3] + s * vp[c][ligne];
+			}
+		}
+		// la boite MONDE est-elle entierement dehors d'un des plans ? (le sommet le plus loin DANS le demi-espace)
+		static bool NkOmbreHorsVue(const NkAABB &bb, const float32 plans[5][4]) {
+			for (uint32 k = 0; k < 5u; ++k) {
+				const float32 vx = plans[k][0] >= 0.f ? bb.max.x : bb.min.x;
+				const float32 vy = plans[k][1] >= 0.f ? bb.max.y : bb.min.y;
+				const float32 vz = plans[k][2] >= 0.f ? bb.max.z : bb.min.z;
+				if (plans[k][0] * vx + plans[k][1] * vy + plans[k][2] * vz + plans[k][3] < 0.f)
+					return true;
+			}
+			return false;
+		}
+		// NK_OMBRE_SLOT_PAR_DESSIN=1 : un bloc d'objet par dessin d'ombre (le chemin d'avant, la contre-epreuve)
+		static bool NkOmbreSlotParDessin() {
+			static int s = -1;
+			if (s < 0) {
+				const char *v = getenv("NK_OMBRE_SLOT_PAR_DESSIN");
+				s = (v && v[0] == '1') ? 1 : 0;
+			}
+			return s == 1;
+		}
+		// NK_OMBRE_SANS_TRI=1 : tous les projeteurs dans chaque tuile (le chemin d'avant, la contre-epreuve)
+		static bool NkOmbreSansTri() {
+			static int s = -1;
+			if (s < 0) {
+				const char *v = getenv("NK_OMBRE_SANS_TRI");
+				s = (v && v[0] == '1') ? 1 : 0;
+			}
+			return s == 1;
 		}
 
 		void NkRender3D::RenderShadowPass(NkICommandBuffer *cmd, const NkMat4f &lightVP) {
@@ -3311,8 +3669,76 @@ namespace nkentseu {
 			// (re-push du PC obligatoire apres switch : DX12 invalide les
 			// root parameters au changement de PSO).
 			bool usingAlpha = false;
+			// (20/11/2026, temps-reel-realiste-16) LE TRI DES PROJETEURS PAR TUILE (voir NkOmbreHorsVue) : chaque tuile de
+			// l'atlas (une cascade, un spot, une face d'omni : 6 par lampe) redessinait TOUS les projeteurs ; 16 lampes
+			// depassaient le pool d'objets (4096 dessins par image) -- le plantage de NKCraft des 4 lampes (archviz-2).
+			// NK_OMBRE_SANS_TRI=1 : sans le tri (la contre-epreuve, au bit).
+			float32 plansTri[5][4];
+			NkOmbrePlans(lightVP, plansTri);
+			const bool sansTriOmbre = NkOmbreSansTri();
+			uint32 triDessinesP = 0, triEcartesP = 0;
+			// (trr16) UN JEU D'OBJET PAR PROJETEUR ET PAR IMAGE, partage par toutes les tuiles. Le bloc d'objet d'une passe
+			// d'ombre ne depend que du projeteur (matrice, opacite, mode d'ombre transparente), pas de la tuile : chaque
+			// tuile en reecrivait pourtant un neuf -- tuiles x projeteurs (16 lampes x 6 faces x ~230 pieces de la maison :
+			// ~22 000 par image, pool plafonne a 4096 : des projeteurs ECARTES, puis la croissance jusqu'au refus du pool de
+			// descripteurs). Desormais : la premiere tuile de l'image ecrit les blocs de TOUS les projeteurs (une fois),
+			// les suivantes les relient. NK_OMBRE_SLOT_PAR_DESSIN=1 : un bloc par dessin, le chemin d'avant (contre-epreuve).
+			const uint32 nCast = (uint32)mShadowCasters.Size();
+			if (!NkOmbreSlotParDessin() && mOmbreSlots[0] == kOmbreSansSlots && nCast > 0u &&
+				mObjectDrawIdx + nCast <= mObjectPoolCap) {
+				mOmbreSlots[0] = mObjectDrawIdx;
+				for (uint32 k = 0; k < nCast; ++k) {
+					const NkDrawCall3D &dk = mShadowCasters[k].dc;
+					NkMaterialInstance *mk = (mMat && dk.material.IsValid()) ? mMat->GetInstance(dk.material) : nullptr;
+					ObjBlock ob{};
+					ob.model = dk.transform;
+					ob.normalMatrix = dk.transform.Inverse().Transpose();
+					ob.tint = {1, 1, 1, dk.alpha};
+					ob.shadowOverrides = {1.f, (float32)(mk ? mk->mTransShadowMode : 0u), 1.f, 0.f};
+					ob.metallic = 0.f;
+					ob.roughness = 0.5f;
+					ob.aoStrength = 1.f;
+					NkBufferHandle ubo = mUBOObjectPool[mFrameSlot][mObjectDrawIdx];
+					if (ubo.IsValid())
+						mDevice->WriteBuffer(ubo, &ob, sizeof(ob), 0);
+					mObjectDrawIdx++;
+				}
+			}
+			const uint32 baseSlots = NkOmbreSlotParDessin() ? kOmbreSansSlots : mOmbreSlots[0];
 			for (auto &sdc : mShadowCasters) {
 				auto &dc = sdc.dc;
+				if (!sansTriOmbre && !AABBNonRenseignee(dc.aabb) && NkOmbreHorsVue(dc.aabb, plansTri)) {
+					triEcartesP++;
+					continue;
+				}
+				triDessinesP++;
+				if (baseSlots != kOmbreSansSlots) {
+					// le bloc de ce projeteur, deja ecrit pour cette image : le meme dessin que plus bas, sans ecriture
+					const uint32 iCast = (uint32)(&sdc - &mShadowCasters[0]);
+					NkMaterialInstance *matInstP = (mMat && dc.material.IsValid()) ? mMat->GetInstance(dc.material) : nullptr;
+					const uint32 tsmP = matInstP ? matInstP->mTransShadowMode : 0u;
+					const bool semiTransP = (dc.alpha < 0.999f);
+					if (semiTransP && tsmP == 2u)
+						continue;
+					const bool wantAlphaP = mShadowAlphaPipeline.IsValid() && matInstP &&
+											(matInstP->mCastShadowAlphaTest || (semiTransP && tsmP == 1u));
+					if (wantAlphaP != usingAlpha) {
+						usingAlpha = wantAlphaP;
+						cmd->BindGraphicsPipeline(usingAlpha ? mShadowAlphaPipeline : mShadowPipeline);
+						cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkMat4f), &lightVP);
+					}
+					if (usingAlpha && matInstP->GetDescSet().IsValid())
+						cmd->BindDescriptorSet(matInstP->GetDescSet(), 2);
+					const NkDescSetHandle osP = mObjectSetPool[mFrameSlot][baseSlots + iCast];
+					if (osP.IsValid())
+						cmd->BindDescriptorSet(osP, 1);
+					mMesh->BindMesh(cmd, dc.mesh);
+					if (dc.subMeshIdx == 0xFFFFFFFFu)
+						mMesh->DrawAll(cmd, dc.mesh);
+					else
+						mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
+					continue;
+				}
 				if (mObjectDrawIdx >= mObjectPoolCap) {
 					logger.Errorf("[NkRender3D] ObjectUBO pool overflow (shadow): "
 								  "drawIdx=%u >= max=%u, skipping draw\n",
@@ -3500,6 +3926,13 @@ namespace nkentseu {
 					mObjectDrawIdx++;
 				}
 			}
+			// (trr16) le temoin du tri, sur les 64 premieres tuiles : projeteurs, dessines, ecartes
+			static uint32 sDiagTriP = 0;
+			sDiagTriP++;
+			if (sDiagTriP <= 16u || (sDiagTriP % 600u) == 0u) { // le demarrage, puis une tuile sur 600 (la scene chargee)
+				logger.Info("[OmbreTri] tuile={0} projeteurs={1} dessines={2} ecartes={3} sans_tri={4} pool={5} slots={6}\n", sDiagTriP,
+							(uint32)mShadowCasters.Size(), triDessinesP, triEcartesP, sansTriOmbre ? 1 : 0, mObjectPoolCap, mObjectDrawIdx);
+			}
 		}
 
 		// ── DEPOT D'OMBRE OMNI EN DISTANCE LINEAIRE ─────────────────────────────
@@ -3558,8 +3991,67 @@ namespace nkentseu {
 			if (!poolFrameValid)
 				return;
 
+			// (20/11/2026, temps-reel-realiste-16) LE TRI DES PROJETEURS PAR FACE. Chaque face d'une lampe (6 par lampe)
+			// redessinait TOUS les projeteurs de la scene : 4 lampes x 6 faces x ~1 000 objets de la maison depassaient
+			// le pool d'objets (4096 dessins par image), qui grandissait jusqu'a epuiser les descripteurs du dorsal
+			// (NKCraft plantait des 4 lampes). Ne sont dessines que les projeteurs dont la boite MONDE touche la sphere de
+			// la lampe (portee posFar.w) ET la pyramide de la face (les quatre plans lateraux de lightVP : |x|, |y| <= w).
+			// EXACT : un objet hors de la sphere ecrit dist / portee bornee a 1 (= l'effacement) ; hors de la pyramide, il
+			// ne couvre aucun pixel de la tuile. Une boite non renseignee (inversee) est dessinee (prudence).
+			// NK_OMBRE_SANS_TRI=1 : sans le tri (la contre-epreuve, au bit).
+			const int sOmbreSansTri = NkOmbreSansTri() ? 1 : 0;
+			float32 plans[5][4];
+			NkOmbrePlans(lightVP, plans);
+			const float32 portee2 = posFar.w * posFar.w;
+			uint32 triDessines = 0, triEcartes = 0;
+			// (trr16) un bloc d'objet par projeteur et par image, partage par toutes les faces (voir RenderShadowPass)
+			const uint32 nCastL = (uint32)mShadowCasters.Size();
+			if (!NkOmbreSlotParDessin() && mOmbreSlots[1] == kOmbreSansSlots && nCastL > 0u &&
+				mObjectDrawIdx + nCastL <= mObjectPoolCap) {
+				mOmbreSlots[1] = mObjectDrawIdx;
+				for (uint32 k = 0; k < nCastL; ++k) {
+					const NkDrawCall3D &dk = mShadowCasters[k].dc;
+					ObjBlock ob{};
+					ob.model = dk.transform;
+					ob.normalMatrix = dk.transform.Inverse().Transpose();
+					ob.tint = {1, 1, 1, 1};
+					ob.metallic = 0.f;
+					ob.roughness = 0.5f;
+					ob.aoStrength = 1.f;
+					NkBufferHandle ubo = mUBOObjectPool[mFrameSlot][mObjectDrawIdx];
+					if (ubo.IsValid())
+						mDevice->WriteBuffer(ubo, &ob, sizeof(ob), 0);
+					mObjectDrawIdx++;
+				}
+			}
+			const uint32 baseSlotsL = NkOmbreSlotParDessin() ? kOmbreSansSlots : mOmbreSlots[1];
+
 			for (auto &sdc : mShadowCasters) {
 				auto &dc = sdc.dc;
+				if (!sOmbreSansTri && !AABBNonRenseignee(dc.aabb)) {
+					// la sphere de la lampe (dist / portee bornee a 1 au-dela : l'effacement), puis les plans de la face
+					const NkAABB &bb = dc.aabb;
+					const float32 qx = posFar.x < bb.min.x ? bb.min.x - posFar.x : (posFar.x > bb.max.x ? posFar.x - bb.max.x : 0.f);
+					const float32 qy = posFar.y < bb.min.y ? bb.min.y - posFar.y : (posFar.y > bb.max.y ? posFar.y - bb.max.y : 0.f);
+					const float32 qz = posFar.z < bb.min.z ? bb.min.z - posFar.z : (posFar.z > bb.max.z ? posFar.z - bb.max.z : 0.f);
+					const bool dehors = qx * qx + qy * qy + qz * qz > portee2 || NkOmbreHorsVue(bb, plans);
+					if (dehors) {
+						triEcartes++;
+						continue;
+					}
+				}
+				triDessines++;
+				if (baseSlotsL != kOmbreSansSlots) {
+					const NkDescSetHandle osL = mObjectSetPool[mFrameSlot][baseSlotsL + (uint32)(&sdc - &mShadowCasters[0])];
+					if (osL.IsValid())
+						cmd->BindDescriptorSet(osL, 1);
+					mMesh->BindMesh(cmd, dc.mesh);
+					if (dc.subMeshIdx == 0xFFFFFFFFu)
+						mMesh->DrawAll(cmd, dc.mesh);
+					else
+						mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
+					continue;
+				}
 				if (mObjectDrawIdx >= mObjectPoolCap) {
 					logger.Errorf("[NkRender3D] ObjectUBO pool overflow (shadow lin): "
 								  "drawIdx=%u >= max=%u, skipping draw\n",
@@ -3586,6 +4078,13 @@ namespace nkentseu {
 				else
 					mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
 				mObjectDrawIdx++;
+			}
+			// (trr16) le temoin du tri, sur les 48 premieres faces : projeteurs, dessines, ecartes
+			static uint32 sDiagTri = 0;
+			sDiagTri++;
+			if (sDiagTri <= 16u || (sDiagTri % 600u) == 0u) { // le demarrage, puis une face sur 600
+				logger.Info("[OmbreTri] face={0} projeteurs={1} dessines={2} ecartes={3} sans_tri={4} pool={5}\n", sDiagTri,
+							(uint32)mShadowCasters.Size(), triDessines, triEcartes, sOmbreSansTri, mObjectPoolCap);
 			}
 		}
 
@@ -3644,6 +4143,15 @@ namespace nkentseu {
 			// utilise un materiau different du precedent. Le pipeline PBR est le
 			// fallback (deja lie dans Flush() avant FlushOpaque).
 			NkPipelineHandle lastPipeline = mPBRPipeline;
+
+			// (20/11/2026, trr16) la pre-passe des reflets (FlushSsrGeo) redessinera avec les jeux d'objets de CETTE passe :
+			// on les retient, passe principale seulement (la passe miroir a son propre plan de coupe et sa matrice)
+			const bool ssrGeoRetenir = mSsrGeoActif && !mPendingMirrorActive;
+			if (!mPendingMirrorActive) {
+				mSsrGeoObjets.Clear(); // ceux d'une image d'avant ne servent jamais
+				if (ssrGeoRetenir)
+					mSsrGeoObjets.Resize(mOpaque.Size());
+			}
 
 			for (auto &sdc : mOpaque) {
 				auto &dc = sdc.dc;
@@ -3758,6 +4266,11 @@ namespace nkentseu {
 					mDevice->WriteBuffer(ubo, &ob, sizeof(ob), 0);
 				if (os.IsValid())
 					cmd->BindDescriptorSet(os, 1);
+				if (ssrGeoRetenir) {
+					const uint32 iOp = (uint32)(&sdc - &mOpaque[0]);
+					if (iOp < mSsrGeoObjets.Size())
+						mSsrGeoObjets[iOp] = os;
+				}
 
 				// Phase M.8 : multi-material par sous-mesh (style Blender/glTF).
 				// Si materialSlots non-vide, iterer les sous-meshes du mesh et

@@ -174,6 +174,11 @@ namespace nkentseu {
 				const uint32 *GetIndices(NkMeshHandle h) const;
 				uint32 GetIndexCount(NkMeshHandle h) const;
 				bool HasCPUData(NkMeshHandle h) const;
+				/// (19/11/2026, temps-reel-realiste-11) LA REVISION de la copie CPU : un numero UNIQUE (tous maillages
+				/// confondus) pose a la creation et a chaque UpdateVertices / UpdateVerticesRange ; 0 sans copie CPU.
+				/// Un appelant qui deduit quelque chose des sommets (une boite) le garde tant que la revision ne bouge pas :
+				/// la vue 3D de NKCraft relisait chaque image les 22 millions de sommets de la maison assemblee (~180 ms).
+				uint32 GetCPURevision(NkMeshHandle h) const;
 
 			private:
 				struct MeshEntry {
@@ -187,9 +192,11 @@ namespace nkentseu {
 						// Copie CPU optionnelle (keepCPU) : autorite mesh cote CPU.
 						NkVector<uint8> cpuVerts; // vertexCount * layout.stride octets
 						NkVector<uint32> cpuIdx;  // indexCount indices
+						uint32 cpuRevision = 0;	  // (trr11) GetCPURevision
 				};
 
 				NkIDevice *mDevice = nullptr;
+				uint32 mRevisionCpu = 0; // (trr11) le compteur des revisions (GetCPURevision)
 				NkHashMap<uint64, MeshEntry> mMeshes;
 				uint64 mNextId = 1;
 

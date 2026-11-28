@@ -1,6 +1,13 @@
 // motion.vert.nksl — NKRenderer — vecteurs de mouvement par pixel (VS)
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
+// @gl-flip-y : (18/11/2026, temps-reel-realiste-5) CE VS DOIT ETRE RETOURNE SOUS OPENGL COMME GEOMETRY. Il n'a que des
+// constantes poussees, et le generateur GLSL ne retourne pas (gl_Position.y = -gl_Position.y) un tel VS, qu'il prend
+// pour du « 2D pur » ; or ses matrices sont celles de Geometry (convention Vulkan). Sans ce pragma, la passe etait
+// rasterisee a l'envers de la profondeur qu'elle teste : la boite mobile du banc se comparait au ciel, le sol ecrasait
+// ses vecteurs, et le TAA laissait un fantome sous GL (C7 11,3 % contre 0,34 % sous Vulkan). Les valeurs des vecteurs
+// ne changent pas (calculees avant le retournement) ; la cible est rangee comme la profondeur (cf. pp_taa, UVMot).
+//
 // CE QUE CETTE PASSE PRODUIT. Pour chaque pixel couvert par de la géométrie, le
 // déplacement à l'écran entre l'image précédente et l'image courante. Le TAA s'en
 // sert pour savoir OÙ aller chercher l'historique d'un pixel — ce que la seule

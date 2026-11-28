@@ -1,0 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// foliagemasque.frag.nksl — LE MASQUE DU FEUILLAGE pour le banc de mouvement (28/11/2026, noge-realisme-1) : la
+// decoupe de FoliageNoge, puis un magenta tres fort. NkRenduNoge pose cette variante sous NK_NOGE_FEUILLAGE=masque ;
+// le banc (NK_BANC_MASQUE_ECRIRE) range ces pixels dans le masque, et la course suivante (NK_BANC_MASQUE_LIRE) mesure
+// le clignotement SUR le feuillage et HORS de lui. Jamais un rendu.
+#define NK_FEUILLAGE_MASQUE 1
+#include "Resources/NKRenderer/Shaders/FoliageNoge/NkSL/foliagenoge.frag.nksl"

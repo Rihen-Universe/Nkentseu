@@ -21,6 +21,7 @@
 #pragma once
 
 #include "NkMeshSystem.h" // NkVertex3D + NkVector + NkVec3f/NkVec2f (transitif)
+#include "NkMeshNettoyageParams.h" // (18/11/2026) reglages des trois commandes de nettoyage
 
 namespace nkentseu {
 	namespace renderer {
@@ -1739,7 +1740,13 @@ namespace nkentseu {
 			// SCULPTURE (Blender). Il deplace / tourne / met a l'echelle la partie
 			// NON MASQUEE autour d'un pivot, avec la symetrie. C'est le premier
 			// consommateur du masque, et la raison pour laquelle il existe.
-			SculptTransform
+			SculptTransform,
+			// AJOUTEES EN FIN (18/11/2026, serialisees en uint8) : LE NETTOYAGE
+			// (NkMeshNettoyage.h). Commandes, donc annulables et rejouables, sur la
+			// SELECTION et l'identite soudee.
+			NettoyerIsoles,	 // points isoles (SOR) : les sommets aberrants sont supprimes
+			LisserAretes,	 // filtrage bilateral des normales, aretes gardees
+			ProjeterSurface	 // projection MLS (plan ou polynome local)
 		};
 
 		// ── PARAMETRES D'UN COUP DE BROSSE ─────────────────────────────
@@ -1858,6 +1865,10 @@ namespace nkentseu {
 				NkSculptTransformParams sculptXform; // (op == SculptTransform) la partie NON masquee
 				NkVector<NkVec3f> sculptPoints;  // centres des tampons
 				NkVector<NkVec3f> sculptNormals; // normale au point de pose (meme taille)
+				// (18/11/2026) LE NETTOYAGE : les VALEURS du geste (serialisees, v16).
+				NkIsolesParams isoles;			 // (op == NettoyerIsoles)
+				NkLissageAretesParams lissage;	 // (op == LisserAretes)
+				NkProjectionMLSParams projMLS;	 // (op == ProjeterSurface)
 
 				// Pose la sélection sur `m` puis exécute l'op. true si la géométrie a changé.
 				bool Apply(NkEditMesh &m) const;

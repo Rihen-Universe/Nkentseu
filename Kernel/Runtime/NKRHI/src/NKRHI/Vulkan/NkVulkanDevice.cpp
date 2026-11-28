@@ -718,6 +718,7 @@ namespace nkentseu {
 	void NkVulkanDevice::Shutdown() {
 		NkGLSLCompilerShutdown();
 		WaitIdle();
+		EnvoisDifferesRecolter(true, 0u); // (19/11, trr9) les ecritures sans attente : finies, liberees
 		DestroySwapchain();
 
 		for (auto &[id, b] : mBuffers) {
@@ -757,6 +758,9 @@ namespace nkentseu {
 		}
 		vkDestroyDescriptorPool(mDevice, mDescPool, nullptr);
 		vkDestroyCommandPool(mDevice, mOneShotPool, nullptr);
+		if (mChronoPool != VK_NULL_HANDLE) // (18/11/2026) le chrono GPU
+			vkDestroyQueryPool(mDevice, mChronoPool, nullptr);
+		mChronoPool = VK_NULL_HANDLE;
 		vkDestroyDevice(mDevice, nullptr);
 		if (mDebugMessenger != VK_NULL_HANDLE) {
 			DestroyVkDebugMessenger(mInstance, mDebugMessenger);
@@ -1487,6 +1491,7 @@ namespace nkentseu {
 	}
 
 	void NkVulkanDevice::DestroyTexture(NkTextureHandle &h) {
+		EnvoisDifferesRecolter(true, h.id); // (19/11, trr9) une ecriture sans attente de cette texture finit avant
 		threading::NkScopedLockMutex lock(mMutex);
 		auto it = mTextures.Find(h.id);
 		if (!it)
@@ -1541,6 +1546,153 @@ namespace nkentseu {
 		it->layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 		DestroyBuffer(stageH);
 		return true;
+	}
+
+	// (19/11/2026, temps-reel-realiste-9) L'ECRITURE SANS ATTENTE (critere S du rendu temps reel : un soleil anime sans
+	// image au-dela de 50 ms). WriteTextureRegion attend la carte (EndOneShot : vkQueueWaitIdle, donc toutes les images en
+	// vol) : sur une carte partagee, UNE ecriture du ciel de fond a coute 65 ms au fil de l'image (serie z8). Ici la meme
+	// copie part sur la meme file avec une barriere de fin (VkFence), sans attente ; le tampon de transit et la liste de
+	// commandes sont liberes quand elle est passee. L'ordre de la file fait voir la nouvelle texture a tout ce qui est
+	// soumis apres, comme avant. Les barrieres d'image prennent toutes les etapes : une lecture de l'image d'avant (calcul
+	// compris) peut encore tourner. NK_RHI_ECRITURE_SYNCHRONE=1 : l'ecriture d'avant (contre-epreuve).
+	bool NkVulkanDevice::WriteTextureRegionAsync(NkTextureHandle t, const void *pixels, uint32 x, uint32 y, uint32 z,
+												 uint32 w, uint32 h, uint32 d2, uint32 mip, uint32 layer,
+												 uint32 rowPitch) {
+		static const bool sSynchrone = getenv("NK_RHI_ECRITURE_SYNCHRONE") != nullptr;
+		if (sSynchrone)
+			return WriteTextureRegion(t, pixels, x, y, z, w, h, d2, mip, layer, rowPitch);
+		EnvoisDifferesRecolter(false, 0u);
+		auto it = mTextures.Find(t.id);
+		if (!it || !pixels)
+			return false;
+		auto &desc = it->desc;
+		const uint32 rp = rowPitch > 0 ? rowPitch : NkFormatRowPitch(desc.format, w);
+		const uint64 sz = (uint64)rp * NkFormatRowCount(desc.format, h) * d2;
+		// un tampon de transit garde (de la taille a deux fois la taille), sinon un neuf
+		NkBufferHandle stageH;
+		uint64 tailleTransit = sz;
+		{
+			threading::NkScopedLockMutex lock(mEnvoisMutex);
+			for (usize i = 0u; i < mTransitsLibres.Size(); ++i)
+				if (mTransitsLibres[i].taille >= sz && mTransitsLibres[i].taille <= sz * 2u) {
+					stageH = mTransitsLibres[i].h;
+					tailleTransit = mTransitsLibres[i].taille;
+					mTransitsLibresOctets -= tailleTransit;
+					mTransitsLibres[i] = mTransitsLibres[mTransitsLibres.Size() - 1u];
+					mTransitsLibres.Resize(mTransitsLibres.Size() - 1u);
+					break;
+				}
+		}
+		if (!stageH.IsValid()) {
+			NkBufferDesc sd = NkBufferDesc::Staging(sz);
+			stageH = CreateBuffer(sd);
+		}
+		auto &stage = mBuffers[stageH.id];
+		if (!stage.alloc.mapped) {
+			DestroyBuffer(stageH);
+			return false;
+		}
+		memcpy(stage.alloc.mapped, pixels, (size_t)sz);
+		const VkImageAspectFlags aspect =
+			NkFormatIsDepth(desc.format) ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT;
+		auto cmd = BeginOneShot();
+		VkImageMemoryBarrier b{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};
+		b.srcQueueFamilyIndex = b.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+		b.image = it->image;
+		b.subresourceRange = {aspect, mip, 1, layer, 1};
+		b.oldLayout = it->layout;
+		b.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+		b.srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
+		b.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+		vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0,
+							 nullptr, 1, &b);
+		VkBufferImageCopy cp{};
+		cp.imageSubresource = {aspect, mip, layer, 1};
+		cp.imageOffset = {(int32)x, (int32)y, (int32)z};
+		cp.imageExtent = {w, h, d2};
+		vkCmdCopyBufferToImage(cmd, stage.buffer, it->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &cp);
+		b.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+		b.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+		b.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+		b.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+		vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, nullptr, 0,
+							 nullptr, 1, &b);
+		vkEndCommandBuffer(cmd);
+		VkFenceCreateInfo fi{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+		VkFence fence = VK_NULL_HANDLE;
+		VkSubmitInfo si{VK_STRUCTURE_TYPE_SUBMIT_INFO};
+		si.commandBufferCount = 1;
+		si.pCommandBuffers = &cmd;
+		if (vkCreateFence(mDevice, &fi, nullptr, &fence) != VK_SUCCESS ||
+			vkQueueSubmit(mGraphicsQueue, 1, &si, fence) != VK_SUCCESS) {
+			vkQueueWaitIdle(mGraphicsQueue);
+			if (fence != VK_NULL_HANDLE)
+				vkDestroyFence(mDevice, fence, nullptr);
+			vkFreeCommandBuffers(mDevice, mOneShotPool, 1, &cmd);
+			DestroyBuffer(stageH);
+			return false;
+		}
+		it->layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+		threading::NkScopedLockMutex lock(mEnvoisMutex);
+		NkVkEnvoiDiffere e;
+		e.fence = fence;
+		e.cmd = cmd;
+		e.stage = stageH;
+		e.tex = t.id;
+		e.taille = tailleTransit;
+		mEnvoisDifferes.PushBack(e);
+		return true;
+	}
+
+	void NkVulkanDevice::EnvoisDifferesRecolter(bool attendre, uint64 tex) {
+		NkVector<NkVkEnvoiDiffere> finis;
+		{
+			threading::NkScopedLockMutex lock(mEnvoisMutex);
+			if (mEnvoisDifferes.Empty())
+				return;
+			usize k = 0u;
+			for (usize i = 0u; i < mEnvoisDifferes.Size(); ++i) {
+				NkVkEnvoiDiffere &e = mEnvoisDifferes[i];
+				bool fini = vkGetFenceStatus(mDevice, e.fence) == VK_SUCCESS;
+				if (!fini && attendre && (tex == 0u || e.tex == tex))
+					fini = vkWaitForFences(mDevice, 1, &e.fence, VK_TRUE, UINT64_MAX) == VK_SUCCESS;
+				if (fini)
+					finis.PushBack(e);
+				else
+					mEnvoisDifferes[k++] = e;
+			}
+			mEnvoisDifferes.Resize(k);
+		}
+		const uint64 kGardeMax = 128ull * 1024ull * 1024ull;
+		for (usize i = 0u; i < finis.Size(); ++i) {
+			vkDestroyFence(mDevice, finis[i].fence, nullptr);
+			vkFreeCommandBuffers(mDevice, mOneShotPool, 1, &finis[i].cmd);
+			bool garde = false;
+			if (!attendre || tex != 0u) { // a l'arret (attendre, tex = 0) : tout est libere
+				threading::NkScopedLockMutex lock(mEnvoisMutex);
+				if (mTransitsLibresOctets + finis[i].taille <= kGardeMax) {
+					NkVkTransitLibre l;
+					l.h = finis[i].stage;
+					l.taille = finis[i].taille;
+					mTransitsLibres.PushBack(l);
+					mTransitsLibresOctets += finis[i].taille;
+					garde = true;
+				}
+			}
+			if (!garde)
+				DestroyBuffer(finis[i].stage);
+		}
+		if (attendre && tex == 0u) { // l'arret : les tampons gardes aussi
+			NkVector<NkVkTransitLibre> libres;
+			{
+				threading::NkScopedLockMutex lock(mEnvoisMutex);
+				libres = mTransitsLibres;
+				mTransitsLibres.Clear();
+				mTransitsLibresOctets = 0u;
+			}
+			for (usize i = 0u; i < libres.Size(); ++i)
+				DestroyBuffer(libres[i].h);
+		}
 	}
 
 	bool NkVulkanDevice::GenerateMipmaps(NkTextureHandle t, NkFilter filter) {
@@ -1838,6 +1990,24 @@ namespace nkentseu {
 			blendAttachs[i].dstAlphaBlendFactor = ToVkBlendFactor(a.dstAlpha);
 			blendAttachs[i].alphaBlendOp = ToVkBlendOp(a.alphaOp);
 			blendAttachs[i].colorWriteMask = a.colorWriteMask & 0xF;
+		}
+		// (20/11/2026, temps-reel-realiste-16) AUTANT D'ETATS DE FUSION QUE LA PASSE A DE CIBLES (Vulkan l'exige). Une passe
+		// a plusieurs cibles (Geometry avec la cible des reflets dans l'ecran, NK_SSR=1) recoit aussi les pipelines qui
+		// n'en declarent qu'une (ciel, feuillage, lignes...) : les cibles en plus sont completees SANS ECRITURE (masque 0 :
+		// la cible garde son effacement) ; a l'inverse, les etats en trop d'un pipeline sont retires (la sortie du nuanceur
+		// sans cible est ignoree). Passe a une seule cible et pipeline a un seul etat : rien ne change (au bit).
+		if (d.renderPass.IsValid()) {
+			if (const auto *rpe = mRenderPasses.Find(d.renderPass.id)) {
+				const uint32 nCibles = (uint32)rpe->desc.colorAttachments.Size();
+				while ((uint32)blendAttachs.Size() < nCibles) {
+					VkPipelineColorBlendAttachmentState sans{};
+					sans.blendEnable = VK_FALSE;
+					sans.colorWriteMask = 0;
+					blendAttachs.PushBack(sans);
+				}
+				if ((uint32)blendAttachs.Size() > nCibles && nCibles > 0u)
+					blendAttachs.Resize(nCibles);
+			}
 		}
 		VkPipelineColorBlendStateCreateInfo cbsci{VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO};
 		cbsci.attachmentCount = (uint32)blendAttachs.Size();
@@ -2311,7 +2481,15 @@ namespace nkentseu {
 		ai.descriptorSetCount = 1;
 		ai.pSetLayouts = &lit->layout;
 		VkDescriptorSet set = VK_NULL_HANDLE;
-		NK_VK_CHECK(vkAllocateDescriptorSets(mDevice, &ai, &set));
+		// (20/11/2026, temps-reel-realiste-16) UN REFUS REND UNE POIGNEE INVALIDE. Avant : le refus (le pool plein :
+		// VK_ERROR_OUT_OF_POOL_MEMORY, -1000069000) etait journalise puis un jeu NUL etait enregistre sous une poignee
+		// VALIDE ; l'appelant, qui teste IsValid(), l'ecrivait et le liait : le pilote plantait plus loin (NKCraft des
+		// 4 lampes allumees : la croissance du pool d'objets de NkRender3D jusqu'a 4096 x 3 images en vol).
+		const VkResult r = vkAllocateDescriptorSets(mDevice, &ai, &set);
+		if (r != VK_SUCCESS || set == VK_NULL_HANDLE) {
+			NK_VK_ERR("vkAllocateDescriptorSets refuse : VkResult=%d (poignee invalide rendue)\n", (int)r);
+			return {};
+		}
 		uint64 hid = NextId();
 		mDescSets[hid] = {set, layoutHandle.id};
 		NkDescSetHandle h;
@@ -2537,6 +2715,91 @@ namespace nkentseu {
 	// =============================================================================
 	// Frame
 	// =============================================================================
+	// (18/11/2026, temps-reel-realiste-3) LE CHRONO GPU VULKAN (voir NkVulkanDevice.h). Une tranche de requetes par
+	// image en vol ; la tranche est remise a zero par le premier tampon de commandes commence dans l'image (hors
+	// passe de rendu : vkCmdResetQueryPool l'exige), lue apres l'attente de sa barriere (BeginFrame). Une requete ne
+	// s'ecrit qu'une fois par remise a zero : un second debut du meme chrono dans la meme image est ignore.
+	void NkVulkanDevice::VkChronoDebutCommandes(VkCommandBuffer cb) {
+		if (mChronoPool == VK_NULL_HANDLE || cb == VK_NULL_HANDLE || mChronoRemis[mFrameIndex])
+			return;
+		vkCmdResetQueryPool(cb, mChronoPool, mFrameIndex * kNkVkChronos * 2u, kNkVkChronos * 2u);
+		mChronoRemis[mFrameIndex] = true;
+		mChronoDebuts[mFrameIndex] = 0;
+		mChronoFins[mFrameIndex] = 0;
+	}
+
+	void NkVulkanDevice::VkChronoEcrire(VkCommandBuffer cb, uint32 idx) {
+		const uint32 k = idx >> 1;
+		if (cb == VK_NULL_HANDLE || k >= kNkVkChronos || mChronoRefuse)
+			return;
+		if (mChronoPool == VK_NULL_HANDLE) {
+			// la premiere demande cree la reserve ; la mesure commence a l'image suivante (tranche remise a zero)
+			VkQueryPoolCreateInfo qi{VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO};
+			qi.queryType = VK_QUERY_TYPE_TIMESTAMP;
+			qi.queryCount = MAX_FRAMES * kNkVkChronos * 2u;
+			if (!mCaps.timestampQueries || vkCreateQueryPool(mDevice, &qi, nullptr, &mChronoPool) != VK_SUCCESS) {
+				mChronoRefuse = true;
+				mChronoPool = VK_NULL_HANDLE;
+				NK_VK_LOG("chrono GPU absent : horodatages refuses par la carte (timestampComputeAndGraphics = %d)\n",
+						  mCaps.timestampQueries ? 1 : 0);
+				return;
+			}
+			VkPhysicalDeviceProperties pr{};
+			vkGetPhysicalDeviceProperties(mPhysicalDevice, &pr);
+			mChronoPeriodeNs = (float64)pr.limits.timestampPeriod;
+			for (uint32 f = 0; f < MAX_FRAMES; ++f)
+				mChronoRemis[f] = false;
+			return;
+		}
+		if (!mChronoRemis[mFrameIndex])
+			return;
+		const uint64 bit = 1ull << k;
+		const bool fin = (idx & 1u) != 0u;
+		if (fin ? ((mChronoFins[mFrameIndex] & bit) || !(mChronoDebuts[mFrameIndex] & bit)) : (mChronoDebuts[mFrameIndex] & bit))
+			return;
+		vkCmdWriteTimestamp(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, mChronoPool, mFrameIndex * kNkVkChronos * 2u + idx);
+		if (fin)
+			mChronoFins[mFrameIndex] |= bit;
+		else
+			mChronoDebuts[mFrameIndex] |= bit;
+	}
+
+	void NkVulkanDevice::ChronoRecolter(uint32 tranche) {
+		if (mChronoPool == VK_NULL_HANDLE || tranche >= MAX_FRAMES || !mChronoRemis[tranche])
+			return;
+		const uint64 complets = mChronoDebuts[tranche] & mChronoFins[tranche];
+		for (uint32 k = 0; k < kNkVkChronos; ++k) {
+			if (!(complets & (1ull << k)))
+				continue;
+			uint64 v[2] = {0, 0};
+			if (vkGetQueryPoolResults(mDevice, mChronoPool, tranche * kNkVkChronos * 2u + 2u * k, 2u, sizeof(v), v,
+									  sizeof(uint64), VK_QUERY_RESULT_64_BIT) != VK_SUCCESS)
+				continue;
+			if (mChronoResN[k] == kNkVkChronoAnneau) { // plein : le plus ancien est perdu
+				mChronoResLu[k] = (mChronoResLu[k] + 1u) % kNkVkChronoAnneau;
+				--mChronoResN[k];
+			}
+			const uint32 s = (mChronoResLu[k] + mChronoResN[k]) % kNkVkChronoAnneau;
+			mChronoRes[k][s][0] = (uint64)((float64)v[0] * mChronoPeriodeNs);
+			mChronoRes[k][s][1] = (uint64)((float64)v[1] * mChronoPeriodeNs);
+			++mChronoResN[k];
+		}
+		mChronoRemis[tranche] = false; // a remettre a zero avant toute nouvelle ecriture
+		mChronoDebuts[tranche] = 0;
+		mChronoFins[tranche] = 0;
+	}
+
+	bool NkVulkanDevice::GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) {
+		if (index >= kNkVkChronos || mChronoResN[index] == 0)
+			return false;
+		const uint32 s = mChronoResLu[index];
+		t0 = mChronoRes[index][s][0];
+		t1 = mChronoRes[index][s][1];
+		mChronoResLu[index] = (s + 1u) % kNkVkChronoAnneau;
+		--mChronoResN[index];
+		return true;
+	}
+
 	bool NkVulkanDevice::BeginFrame(NkFrameContext &frame) {
 		if (mSwapchain == VK_NULL_HANDLE || mWidth == 0 || mHeight == 0)
 			return false;
@@ -2544,6 +2807,8 @@ namespace nkentseu {
 		auto &fd = mFrames[mFrameIndex];
 		// Wait previous usage of this frame slot.
 		vkWaitForFences(mDevice, 1, &fd.inFlightFence, VK_TRUE, UINT64_MAX);
+		ChronoRecolter(mFrameIndex); // (18/11/2026) les horodatages de cette tranche sont termines
+		EnvoisDifferesRecolter(false, 0u); // (19/11, trr9) les ecritures sans attente finies
 
 		constexpr uint64 kAcquireTimeoutNs = 1000000000ull; // 1s
 		for (int attempt = 0; attempt < 2; ++attempt) {

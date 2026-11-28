@@ -238,7 +238,14 @@ namespace nkentseu {
 		dxgiAdp->GetDesc(&adpDesc);
 		mData.vramMB = (uint32)(adpDesc.DedicatedVideoMemory / (1024 * 1024));
 		if (selectedAdapter) {
-			NK_DX11_LOG("Using adapter #%u vendor=0x%04X device=0x%04X\n", selectedIndex,
+			// (27/11/2026) Le NOM de la carte retenue, en clair : une mesure de budget doit dire sur quelle carte
+			// elle tourne (l'integree ou la dediee) ; vendor 0x8086 = Intel, 0x10DE = NVIDIA, 0x1002 = AMD.
+			char nom[128] = {};
+			for (uint32 c = 0; c + 1 < sizeof(nom) && selectedDesc.Description[c] != 0; ++c) {
+				const WCHAR w = selectedDesc.Description[c];
+				nom[c] = (w >= 0x20 && w < 0x7F) ? static_cast<char>(w) : '?';
+			}
+			NK_DX11_LOG("Using adapter #%u \"%s\" vendor=0x%04X device=0x%04X\n", selectedIndex, nom,
 						(unsigned)selectedDesc.VendorId, (unsigned)selectedDesc.DeviceId);
 		}
 
@@ -339,8 +346,53 @@ namespace nkentseu {
 		mData.backTex.Reset();
 	}
 
+	namespace {
+		/// (28/11/2026, nkora-plantage-07) Le nom d'une raison de GetDeviceRemovedReason (les codes DXGI courants).
+		const char *NomRaisonPerte(HRESULT hr) {
+			switch (static_cast<unsigned>(hr)) {
+				case 0x00000000u:
+					return "S_OK (peripherique non retire : perte simulee ou deja reprise)";
+				case 0x887A0005u:
+					return "DXGI_ERROR_DEVICE_REMOVED (retire : pilote mis a jour ou carte retiree)";
+				case 0x887A0006u:
+					return "DXGI_ERROR_DEVICE_HUNG (commandes mal formees ou trop longues : la carte a ete reinitialisee)";
+				case 0x887A0007u:
+					return "DXGI_ERROR_DEVICE_RESET (commande mal formee : la carte a ete reinitialisee)";
+				case 0x887A0020u:
+					return "DXGI_ERROR_DRIVER_INTERNAL_ERROR (erreur interne du pilote)";
+				case 0x887A0001u:
+					return "DXGI_ERROR_INVALID_CALL (appel invalide)";
+				default:
+					return "raison inconnue";
+			}
+		}
+		/// (nkora-plantage-07) NK_SIMULER_PERTE_PERIPHERIQUE=N : a la N-ieme presentation du processus, la perte est
+		/// SIMULEE (HandleDeviceLost, comme un vrai DXGI_ERROR_DEVICE_REMOVED) : le chemin de reprise se met au banc sans
+		/// toucher au pilote (on libere notre propre peripherique, comme a la fermeture). Une seule fois par processus.
+		int32 gPresentations = 0;
+		int32 PresentationDeLaPerteSimulee() {
+			static int32 n = -1;
+			if (n < 0) {
+				char tampon[32] = {};
+				const DWORD l = GetEnvironmentVariableA("NK_SIMULER_PERTE_PERIPHERIQUE", tampon, sizeof(tampon));
+				n = 0;
+				for (DWORD i = 0; l > 0 && l < sizeof(tampon) && i < l && tampon[i] >= '0' && tampon[i] <= '9'; ++i) {
+					n = n * 10 + (tampon[i] - '0');
+				}
+			}
+			return n;
+		}
+	} // namespace
+
 	void NkDX11Context::HandleDeviceLost() {
-		NK_DX11_ERR("Device lost â€” attempting recovery\n");
+		// (28/11/2026, nkora-plantage-07) LA RAISON, avant de lacher le peripherique : sans elle, « Device lost » ne dit
+		// ni qui ni pourquoi (journal de Rodolf du 28/11, 17:30:40). Ce contexte ne reprend rien lui-meme : il se marque
+		// invalide ; c'est NkCanvasApp qui voit IsValid() faux et recree la cible UNE fois (puis les textures).
+		// Avant : NK_DX11_ERR("Device lost -- attempting recovery\n") (rien n'etait tente).
+		const HRESULT raison = mData.device ? mData.device->GetDeviceRemovedReason() : S_OK;
+		NK_DX11_ERR("Peripherique perdu : GetDeviceRemovedReason = 0x%08X, %s ; contexte marque invalide (reprise par "
+					"l'application)\n",
+					static_cast<unsigned>(raison), NomRaisonPerte(raison));
 		DestroyRenderTargets();
 		mData.swapchain.Reset();
 		mData.context.Reset();
@@ -396,6 +448,13 @@ namespace nkentseu {
 		bool allowTearing = mDesc.dx11.allowTearing;
 		UINT flags = (!mVSync && allowTearing) ? DXGI_PRESENT_ALLOW_TEARING : 0;
 		HRESULT hr = mData.swapchain->Present(mVSync ? 1 : 0, flags);
+		++gPresentations;
+		if (PresentationDeLaPerteSimulee() > 0 && gPresentations == PresentationDeLaPerteSimulee()) {
+			NK_DX11_ERR("NK_SIMULER_PERTE_PERIPHERIQUE=%d : perte SIMULEE a cette presentation\n",
+						static_cast<int>(gPresentations));
+			HandleDeviceLost();
+			return;
+		}
 		if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
 			HandleDeviceLost();
 		else if (FAILED(hr))

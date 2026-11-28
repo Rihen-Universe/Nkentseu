@@ -205,6 +205,9 @@ namespace nkentseu {
 		// correctif + palier g5 → zéro erreur de nuanceur. Le commentaire ci-dessus
 		// annonçait exactement ça depuis le début ; il n'avait simplement jamais été
 		// suivi par le commit qui en avait besoin.
+		// (18/11/2026, temps-reel-realiste-5) PAS de palier pour le pragma « @gl-flip-y » (NkSLCodeGenGLSL.cpp) : il ne
+		// change la sortie que d'un source qui le porte, et ce source (motion.vert.nksl) change de texte avec lui, donc
+		// de hachage. Tous les autres .nksc restent justes.
 		static const char *kShaderGenVersion = "g5";
 
 		static const char *ApiCacheTag(NkGraphicsApi api) {
@@ -707,6 +710,19 @@ namespace nkentseu {
 			// Taire le succès répété, jamais l'échec.
 			logger.Trace("[NkShaderLibrary] LoadOrCompileVF '{0}' (api={1})\n", materialName, (int)mApi);
 
+			// (20/11/2026, trr15) LA VARIANTE (SetVariante) : chargee sous son propre nom ; son echec rend le nuanceur
+			// d'origine (le chemin d'avant), jamais un trou.
+			if (const NkString *variante = mVariantes.Find(materialName)) {
+				if (!variante->Empty() && *variante != materialName) {
+					const NkString nomVariante = *variante;
+					const NkShaderHandle hv = LoadOrCompileVF(nomVariante, fallbackVS, fallbackFS);
+					if (hv.IsValid())
+						return hv;
+					logger.Error("[NkShaderLibrary] variante '{0}' de '{1}' invalide : repli sur '{1}'\n", nomVariante,
+								 materialName);
+				}
+			}
+
 			// Si ce shader a deja ete compile sous ce nom (ex : NkRender3D a compile
 			// "PBR" avant NkMaterialSystem), on retourne le handle cache directement.
 			{
@@ -909,6 +925,14 @@ namespace nkentseu {
 		}
 
 		// ── Accès ────────────────────────────────────────────────────────────────
+		void NkShaderLibrary::SetVariante(const NkString &nom, const NkString &variante) {
+			if (variante.Empty())
+				mVariantes.Remove(nom);
+			else
+				mVariantes.Insert(nom, variante); // ecrase une variante deja posee
+			logger.Info("[NkShaderLibrary] variante de '{0}' : '{1}'\n", nom, variante);
+		}
+
 		NkShaderHandle NkShaderLibrary::Find(const NkString &name) const {
 			auto *h = mByName.Find(name);
 			return h ? *h : NkShaderHandle::Null();

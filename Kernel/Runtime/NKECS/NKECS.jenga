@@ -173,3 +173,19 @@ with project("NKECS"):
                 "NKMath",
                 "NKPlatform",
             ])
+        # La liste des indices libres de NkEntityIndex (2026-11-25, monde-ouvert-3).
+        with test("FreeList"):
+            testfiles(["tests/test_free_list.cpp"])
+            testownmain()
+            links([
+                "NKECS",
+                "NKReflection",
+                "NKSerialization",
+                "NKThreading",
+                "NKContainers",
+                "NKCore",
+                "NKMemory",
+                "NKLogger",
+                "NKMath",
+                "NKPlatform",
+            ])

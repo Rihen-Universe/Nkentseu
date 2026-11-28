@@ -1,0 +1,27 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_taau.vert.nksl — NKRenderer — E1, l'agrandissement temporel (VS) ; (25/11/2026, temps-reel-realiste-18)
+// Le meme triangle plein ecran que pp_taa.vert.nksl (aucun input sommet). Le bloc push_constant est DECLARE A
+// L'IDENTIQUE dans le VS et le FS (sinon le link OpenGL sort « type mismatch between shaders for uniform
+// _PushConstants ») : 128 octets, la garantie Vulkan et les 32 DWORDs des root constants DX12.
+
+@location(0) out vec2 vUV;
+
+layout(push_constant) uniform PC {
+    mat4  reproj;        // prevViewProj * invViewProj(courante), les deux SANS gigue
+    vec4  p0;            // (blendHistory, yFlipUV, invSortieW, invSortieH)
+    vec4  p1;            // (ndcYSign, rejetOn, noyau, motionOn) — lu par le FS seul
+    vec4  p2;            // (motionYSign, +-(1 + variantes), _, gamma) — lu par le FS seul
+    vec4  p3;            // (invRenduW, invRenduH, gigueU, gigueV) — lu par le FS seul
+} pc;
+
+@stage(vertex)
+@entry
+void main() {
+    vec2 pos = vec2((gl_VertexID == 1) ? 3.0 : -1.0,
+                    (gl_VertexID == 2) ? 3.0 : -1.0);
+    gl_Position = vec4(pos, 0.0, 1.0);
+    // yFlipUV = -1 sur VK, +1 sur GL et DX (la meme regle que pp_taa.vert.nksl)
+    vec2 uvBase = pos * 0.5 + 0.5;
+    float yFlipUV = pc.p0.y;
+    vUV = (yFlipUV < 0.0) ? vec2(uvBase.x, 1.0 - uvBase.y) : uvBase;
+}

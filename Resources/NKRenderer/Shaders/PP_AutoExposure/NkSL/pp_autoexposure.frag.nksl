@@ -33,7 +33,7 @@
 
 layout(push_constant) uniform PC {
     vec4 p0;   // (dtSeconds, adaptSpeed, minLuma, maxLuma)
-    vec4 p1;   // (bloomStrength, hasBloom, _, _)
+    vec4 p1;   // (bloomStrength, hasBloom, toleranceDepartIL, toleranceArretIL) ; (28/11) 0, 0 : sans tolérance
 } pc;
 
 @stage(fragment)
@@ -179,10 +179,46 @@ void main() {
 
     float prev = texture(uPrevLuma, vec2(0.5, 0.5)).r;
     float adapted = target;
+    // (28/11/2026, noge-realisme-2) LA TOLÉRANCE AVEC HYSTÉRÉSIS (pc.p1.z = seuil de départ en IL, pc.p1.w = seuil
+    // d'arrêt ; 0 : l'adaptation continue d'avant, à l'identique). Mesuré sur la route de NkIleDemo (banc de
+    // mouvement) : une exposition qui GLISSE sans cesse, même de 0,03/255 par image, fait franchir un niveau de 8 bits
+    // à une part des pixels à chaque image ; le sol immobile « clignote » d'un niveau (terme d'ombre 0,46 contre 0,25
+    // exposition gelée). Ici l'exposition ne repart que si la cible s'écarte de plus de pc.p1.z IL, et elle va alors
+    // jusqu'à moins de pc.p1.w IL de la cible : immobile pour les petits écarts, elle suit les vrais changements.
+    // L'état (1 : en marche, 0 : posée) voyage dans .g de la cible 1x1 ; le tonemap et le relevé ne lisent que .r.
+    // LA CIBLE LISSÉE (.b) : la cible d'une image (256 points, écrêtage par tranches de 1,35) saute pour une image ou
+    // deux quand un échantillon change de tranche ; mesuré sur la route : l'hystérésis seule partait à l'image 14 sur
+    // un tel saut, puis glissait 200 images (0,3279). Le départ, la marche et l'arrêt se jugent sur la cible passée
+    // dans un premier filtre (même vitesse) ; l'exposition la suit deux fois plus vite.
+    float tolDepart = pc.p1.z;
+    float tolArret  = pc.p1.w;
+    float enMarche  = 0.0;
+    float lisse     = target;
     if (prev > 0.0) {
         float k = 1.0 - exp(-max(dt, 0.0) * max(speed, 0.0));
-        adapted = prev + (target - prev) * clamp(k, 0.0, 1.0);
+        if (tolDepart > 0.0 && dt < 0.0) {
+            adapted = target; // l'amorçage (dt < 0, posé par NkPostProcessStack avec la tolérance) : sur la cible
+        } else if (tolDepart > 0.0 && k < 0.999) {
+            float lissePrec = texture(uPrevLuma, vec2(0.5, 0.5)).b;
+            lisse = (lissePrec > 0.0) ? lissePrec + (target - lissePrec) * clamp(k, 0.0, 1.0) : target;
+            float ecartIL = abs(log(lisse / prev)) * 1.44269504;
+            float marchait = texture(uPrevLuma, vec2(0.5, 0.5)).g;
+            float seuil = (marchait > 0.5) ? tolArret : tolDepart;
+            if (ecartIL > seuil) {
+                float k2 = 1.0 - exp(-max(dt, 0.0) * max(speed, 0.0) * 2.0);
+                adapted = prev + (lisse - prev) * clamp(k2, 0.0, 1.0);
+                enMarche = 1.0;
+            } else {
+                adapted = prev;
+            }
+        } else {
+            adapted = prev + (target - prev) * clamp(k, 0.0, 1.0);
+        }
     }
 
-    oLuma = vec4(adapted, adapted, adapted, 1.0);
+    if (tolDepart > 0.0) {
+        oLuma = vec4(adapted, enMarche, lisse, 1.0);
+    } else {
+        oLuma = vec4(adapted, adapted, adapted, 1.0);
+    }
 }

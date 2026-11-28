@@ -17,9 +17,16 @@ namespace nkentseu {
 		// les operations sur NkTexture sont des no-ops tant qu'aucun renderer
 		// n'a appele NkTextureSetBackend() a la fin de son Initialize().
 		static NkTextureBackend gTextureBackend{};
+		// (28/11/2026, nkora-plantage-07) les textures vivantes du dorsal courant (NkTexture::VivantesGPU)
+		static int32 gVivantesGPU = 0;
 
 		void NkTextureSetBackend(const NkTextureBackend &backend) {
 			gTextureBackend = backend;
+			gVivantesGPU = 0; // un dorsal neuf a un registre vide ; un dorsal qui part emporte le sien
+		}
+
+		int32 NkTexture::VivantesGPU() {
+			return gVivantesGPU;
 		}
 
 		// White texture singleton
@@ -60,6 +67,7 @@ namespace nkentseu {
 			if (mGPUId && gTextureBackend.Destroy) {
 				gTextureBackend.Destroy(mGPUId);
 				mGPUId = 0;
+				gVivantesGPU = gVivantesGPU > 0 ? gVivantesGPU - 1 : 0;
 			}
 			mHandle = nullptr;
 			mWidth = 0;
@@ -165,6 +173,7 @@ namespace nkentseu {
 				logger.Errorf("[NkTexture] Backend Create returned 0");
 				return false;
 			}
+			++gVivantesGPU;
 			return true;
 		}
 
@@ -180,6 +189,14 @@ namespace nkentseu {
 		bool NkTexture::Update(const uint8 *pixels, uint32 width, uint32 height, uint32 destX, uint32 destY) {
 			if (!IsValid() || !pixels || !gTextureBackend.Update)
 				return false;
+			// (28/11/2026, nkora-plantage-07) JAMAIS HORS DE LA TEXTURE : la boite d'UpdateSubresource (DirectX 11)
+			// sortait de la texture quand on y ecrivait une image plus grande (NkGuiCanvasBackend::UploadImageRGBA,
+			// corrige) : comportement indefini, et chez Rodolf « Device lost ». Refuse, et dit pourquoi.
+			if (static_cast<uint64>(destX) + width > mWidth || static_cast<uint64>(destY) + height > mHeight) {
+				logger.Errorf("[NkTexture] Update hors de la texture refuse : %ux%u en (%u, %u) dans %ux%u", width, height, destX,
+							  destY, mWidth, mHeight);
+				return false;
+			}
 
 			if (!mCPUPixels.Empty() && destX == 0 && destY == 0 && width == mWidth && height == mHeight) {
 				memcpy(mCPUPixels.Data(), pixels, (usize)width * height * 4);

@@ -1,0 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pbrssrp.vert.nksl (20/11/2026, temps-reel-realiste-16) : la variante PBRSsrP (voir pbrssrp.frag.nksl) : le meme
+// nuanceur de sommets, NK_PBR_SSR defini (le bloc camera doit etre IDENTIQUE dans les deux etages). La pre-passe
+// PBRSsrGeo inclut CE fichier : la meme profondeur, au bit, que la passe Geometry (son test LESS_EQUAL en depend).
+#define NK_PBR_SSR 1
+#define NK_SSR_PASSE 1
+#include "Resources/NKRenderer/Shaders/PBR/NkSL/pbr.vert.nksl"
