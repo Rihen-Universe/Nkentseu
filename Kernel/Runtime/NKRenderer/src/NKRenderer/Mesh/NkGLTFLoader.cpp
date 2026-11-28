@@ -11,6 +11,7 @@
 #include "NKLogger/NkLog.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKFileSystem/NkPath.h"
+#include "NKPlatform/NkEnv.h" // (28/11, sans-std) env::GetEnvVar remplace getenv
 #include "NKSerialization/JSON/NkJSONReader.h"
 #include "NKSerialization/NkArchive.h"
 
@@ -251,8 +252,11 @@ namespace nkentseu {
 			// worldChild = worldParent * NodeLocal(node). Pour chaque node ayant
 			// mesh >= 0, enregistre meshWorld[node.mesh] (1er node gagne =
 			// instancing non supporte). Defaut = identite si non reference.
+			// (24/11/2026, nkcraft-import-complet) `meshNode` (optionnel) : le node RETENU pour chaque mesh (celui dont
+			// la matrice est cuite, -1 sinon) ; `rootsOut` (optionnel) : les racines de la scene, dans l'ordre du fichier.
 			void ComputeMeshWorldMatrices(const NkArchive &root, const NkVector<NkGLTFNode> &nodes, uint32 meshCount,
-										  NkVector<NkMat4f> &meshWorld, NkVector<bool> &meshAssigned) {
+										  NkVector<NkMat4f> &meshWorld, NkVector<bool> &meshAssigned,
+										  NkVector<int32> *meshNode = nullptr, NkVector<int32> *rootsOut = nullptr) {
 				meshWorld.Clear();
 				meshWorld.Resize(meshCount);
 				meshAssigned.Clear();
@@ -261,6 +265,12 @@ namespace nkentseu {
 					meshWorld[i] = NkMat4f::Identity();
 					meshAssigned[i] = false;
 				}
+				if (meshNode) {
+					meshNode->Clear();
+					meshNode->Resize(meshCount, -1);
+				}
+				if (rootsOut)
+					rootsOut->Clear();
 				const uint32 nodeCount = (uint32)nodes.Size();
 				if (nodeCount == 0)
 					return;
@@ -295,6 +305,11 @@ namespace nkentseu {
 							roots.PushBack((int32)i);
 				}
 
+				if (rootsOut)
+					for (uint32 r = 0; r < (uint32)roots.Size(); ++r)
+						if (roots[r] >= 0 && roots[r] < (int32)nodeCount)
+							rootsOut->PushBack(roots[r]);
+
 				// DFS iteratif (pile) : evite la recursion (zero-STL friendly).
 				struct Frame {
 						int32 node;
@@ -328,6 +343,8 @@ namespace nkentseu {
 							if (!meshAssigned[(uint32)mi]) {
 								meshWorld[(uint32)mi] = cur.world;
 								meshAssigned[(uint32)mi] = true;
+								if (meshNode)
+									(*meshNode)[(uint32)mi] = cur.node;
 							} else {
 								logger.Warnf("[NkGLTFLoader] instancing non supporte "
 											 "(mesh %d reference par plusieurs nodes, "
@@ -655,6 +672,26 @@ namespace nkentseu {
 				return (int32)ObjGetInt(*tex, "source", -1);
 			}
 
+			// (19/11/2026, nkavatar-h19-3) Garde les octets d'ORIGINE d'une image embarquee
+			// decodee avec succes, si c'est un PNG (les 8 octets de signature) : un import qui
+			// copie l'image sans la transformer les ecrit tels quels (NkGLTFImage::encodedPng).
+			// Variable d'environnement NK_MUTATION_PNG_REENCODE=1 (contre-epreuve) : rien n'est
+			// garde, l'import revient au re-encodage.
+			void GarderPngOrigine(const uint8 *octets, usize taille, NkGLTFImage &out) {
+				static const uint8 kSignature[8] = {0x89u, 0x50u, 0x4Eu, 0x47u, 0x0Du, 0x0Au, 0x1Au, 0x0Au};
+				if (!out.valid || !octets || taille < 8u)
+					return;
+				const char *mut = env::GetEnvVar("NK_MUTATION_PNG_REENCODE"); // (28/11, sans-std) etait getenv
+				if (mut && mut[0] == '1')
+					return;
+				for (uint32 i = 0; i < 8u; ++i) {
+					if (octets[i] != kSignature[i])
+						return;
+				}
+				out.encodedPng.Resize((nk_size)taille);
+				memcpy(out.encodedPng.Data(), octets, (size_t)taille);
+			}
+
 			// Decode une image glTF (entry de images[]) en RGBA8 dans out.decoded.
 			// Sources possibles :
 			//   - "uri" data:...;base64,XXX     -> base64 -> NKImage::LoadFromMemory
@@ -675,6 +712,7 @@ namespace nkentseu {
 							return;
 						if (out.decoded.LoadFromMemory(bytes.Data(), (usize)bytes.Size(), 4)) {
 							out.valid = out.decoded.IsValid();
+							GarderPngOrigine(bytes.Data(), (usize)bytes.Size(), out);
 						}
 					} else {
 						// Fichier externe relatif au .gltf
@@ -708,6 +746,7 @@ namespace nkentseu {
 					return;
 				if (out.decoded.LoadFromMemory(buf.data.Data() + byteOff, (usize)byteLen, 4)) {
 					out.valid = out.decoded.IsValid();
+					GarderPngOrigine(buf.data.Data() + byteOff, (usize)byteLen, out);
 				}
 			}
 
@@ -795,6 +834,10 @@ namespace nkentseu {
 			out.inverseBind.Clear();
 			out.nodes.Clear();
 			out.animations.Clear();
+			out.subMeshNode.Clear();
+			out.subMeshBaked.Clear();
+			out.subMeshSkinned.Clear();
+			out.sceneRoots.Clear();
 			out.isSkinned = false;
 			out.skinRootNode = -1;
 			out.bounds = NkAABB::Empty();
@@ -808,7 +851,8 @@ namespace nkentseu {
 			const uint32 meshCount = (uint32)meshes->Size();
 			NkVector<NkMat4f> meshWorld; // world matrix par index de mesh
 			NkVector<bool> meshAssigned; // true si un node reference le mesh
-			ComputeMeshWorldMatrices(root, out.nodes, meshCount, meshWorld, meshAssigned);
+			NkVector<int32> meshNode;	 // (24/11) le node retenu par mesh (hierarchie de l'import)
+			ComputeMeshWorldMatrices(root, out.nodes, meshCount, meshWorld, meshAssigned, &meshNode, &out.sceneRoots);
 			// Normal matrix = inverse-transpose de la 3x3 (gere le scale non-uniforme).
 			NkVector<NkMat4f> meshNormalMat;
 			meshNormalMat.Resize(meshCount);
@@ -996,6 +1040,20 @@ namespace nkentseu {
 
 						out.vertices.PushBack(v);
 
+						// (24/11/2026, nkcraft-import-complet) LE PARALLELISME, MESURE ROMPU : une primitive STATIQUE lue
+						// AVANT la premiere skinnee n'a pousse aucun sommet neutre (isSkinned etait encore faux) -- la
+						// scene riche de Blender : 96 sommets skinnes pour 144. On les comble ici, neutres (os 0, poids 1,
+						// comme la branche des primitives statiques), pour que skinnedVertices[i] decrive vertices[i].
+						if (primSkinned)
+							while (out.skinnedVertices.Size() + 1 < out.vertices.Size()) {
+								NkVertexSkinned nz;
+								static_cast<NkVertex3D &>(nz) = out.vertices[out.skinnedVertices.Size()];
+								nz.boneIdx[0] = nz.boneIdx[1] = nz.boneIdx[2] = nz.boneIdx[3] = 0.f;
+								nz.boneWeight[0] = 1.f;
+								nz.boneWeight[1] = nz.boneWeight[2] = nz.boneWeight[3] = 0.f;
+								out.skinnedVertices.PushBack(nz);
+							}
+
 						// ── Skinning : construit le vertex skinne parallele ───
 						// boneIdx stockes en float (cf. NkVertexSkinned), poids
 						// normalises (somme = 1) pour eviter les artefacts si le
@@ -1139,6 +1197,10 @@ namespace nkentseu {
 
 					// Index materiau glTF de cette primitive (-1 = aucun).
 					out.subMeshMaterial.PushBack((int32)ObjGetInt(prim, "material", -1));
+				// (24/11/2026) La hierarchie de la tranche : son node, et si sa matrice est cuite dans les sommets.
+				out.subMeshNode.PushBack(meshNode[(uint32)mi]);
+				out.subMeshBaked.PushBack(bake ? (uint8)1 : (uint8)0);
+				out.subMeshSkinned.PushBack(primSkinned ? (uint8)1 : (uint8)0);
 
 					out.bounds.Merge(subBounds);
 
@@ -1348,7 +1410,10 @@ namespace nkentseu {
 			//    animations[] (samplers TRS). Necessaire pour evaluer la pose.
 			//    AUSSI parcouru pour les meshes MORPHES non skinnes (canaux WEIGHTS
 			//    + nodes) — le sous-bloc skins tolere l'absence de skins[].
-			if (out.isSkinned || out.hasMorphs) {
+			// (24/11/2026, nkcraft-import-complet) ET pour un fichier aux animations d'OBJETS seules (ni peau ni forme :
+			// AnimatedCube, une scene de Blender) : sans cela ses animations n'etaient jamais lues (mesure : actions.glb,
+			// aucune action a l'import). Les consommateurs d'avant ne changent pas : EvaluateGLTFPose exige une peau.
+			if (out.isSkinned || out.hasMorphs || GetArrayNode(root, "animations")) {
 				const NkVector<NkArchiveNode> *nodesArr = GetArrayNode(root, "nodes");
 				const NkVector<NkArchiveNode> *skinsArr = GetArrayNode(root, "skins");
 				const NkVector<NkArchiveNode> *animArr = GetArrayNode(root, "animations");
@@ -1470,10 +1535,15 @@ namespace nkentseu {
 										// de nbT scalaires par cle -> valeur centrale.
 										uint32 oi = (strideW == 3) ? ((k * 3 + 1) * nbT + wti) : (k * nbT + wti);
 										gc.weightValues.PushBack(ReadAccessorFloat(*outBuf, aOut, oi, 0));
+										if (strideW == 3) { // (24/11/2026) les tangentes, gardees pour un import sans perte
+											gc.weightIn.PushBack(ReadAccessorFloat(*outBuf, aOut, (k * 3 + 0) * nbT + wti, 0));
+											gc.weightOut.PushBack(ReadAccessorFloat(*outBuf, aOut, (k * 3 + 2) * nbT + wti, 0));
+										}
 									}
 									if (gc.times[k] > ga.duration)
 										ga.duration = gc.times[k];
 								}
+								gc.interpFichier = gc.interp;
 								if (gc.interp == NkGLTFInterp::CUBICSPLINE)
 									gc.interp = NkGLTFInterp::LINEAR;
 								ga.channels.PushBack(traits::NkMove(gc));
@@ -1495,9 +1565,22 @@ namespace nkentseu {
 								if (aOut.compCount >= 4)
 									val.w = ReadAccessorFloat(*outBuf, aOut, oi, 3);
 								gc.values.PushBack(val);
+								if (stride == 3) { // (24/11/2026) les tangentes d'entree et de sortie, sans perte
+									for (uint32 tg = 0; tg < 2; ++tg) {
+										const uint32 ot = k * 3 + (tg == 0 ? 0u : 2u);
+										NkVec4f tv{0, 0, 0, 0};
+										tv.x = ReadAccessorFloat(*outBuf, aOut, ot, 0);
+										tv.y = ReadAccessorFloat(*outBuf, aOut, ot, 1);
+										tv.z = ReadAccessorFloat(*outBuf, aOut, ot, 2);
+										if (aOut.compCount >= 4)
+											tv.w = ReadAccessorFloat(*outBuf, aOut, ot, 3);
+										(tg == 0 ? gc.inTangents : gc.outTangents).PushBack(tv);
+									}
+								}
 								if (gc.times[k] > ga.duration)
 									ga.duration = gc.times[k];
 							}
+							gc.interpFichier = gc.interp;
 							if (gc.interp == NkGLTFInterp::CUBICSPLINE)
 								gc.interp = NkGLTFInterp::LINEAR;
 							ga.channels.PushBack(traits::NkMove(gc));

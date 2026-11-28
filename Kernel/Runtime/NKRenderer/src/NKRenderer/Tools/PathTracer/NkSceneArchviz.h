@@ -86,6 +86,13 @@ namespace nkentseu {
 				char objet[64] = {0};
 		};
 
+		/// (20/11/2026, trr13) UNE LAMPE ET SA PIECE (le champ « piece » de la description de lumieres), quelle que soit
+		/// l'ambiance : la mesure de la piece sombre (NKCraft) en tire les points du sol de chaque piece.
+		struct NkScLampePiece {
+				char piece[64] = {0};
+				float32 p[3] = {0.f, 0.f, 0.f}; ///< monde (l'origine du document ajoutee)
+		};
+
 		/// (10/11/2026) une piece attribuee : son document, son groupe, l'index de sa matiere
 		struct NkScAttribue {
 				char doc[96] = {0};
@@ -156,7 +163,19 @@ namespace nkentseu {
 				// (10/11) les pieces attribuees, une entree par (document, groupe, matiere) : le banc des
 				// matieres exactes les compare a celles du temps reel
 				NkVector<NkScAttribue> attribues;
+				// (20/11/2026, trr13) toutes les lampes de la description et leur piece (allumees ou non) ; le nombre de
+				// sources rallumees le jour parce que leur piece est sombre (NkScPiecesSombres)
+				NkVector<NkScLampePiece> lampesPieces;
+				int32 sourcesPiecesSombres = 0;
 		};
+
+		/// (20/11/2026, trr13) LES PIECES SOMBRES (regle de Rodolf du 19/11 : « n'allume plus en plein jour, sauf si la pièce
+		/// est sombre ») : `texte` = une piece par ligne (le champ « piece » des sources), « # » commente. A l'ambiance
+		/// « jour », NkScArchvizCharger charge les sources de ces pieces au flux de leur ambiance « soir ». nullptr ou vide :
+		/// aucune. NK_PIECES_SOMBRES_MUTATION=1 : la liste est ignoree (la contre-epreuve de son banc).
+		void NkScPiecesSombres(const char *texte);
+		/// le nombre de pieces sombres posees
+		int32 NkScPiecesSombresNombre();
 
 		/// Charge la scene. `assemblage` : le .nkscene ; `matieres` / `lumieres` : les deux JSON ;
 		/// `ambiance` : "soir" ou "jour" ; `terrain` : demi-cote du terrain d'herbe (0 : aucun).

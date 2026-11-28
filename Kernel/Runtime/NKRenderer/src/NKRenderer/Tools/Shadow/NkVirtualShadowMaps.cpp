@@ -225,7 +225,23 @@ namespace nkentseu {
 				// map là -> ombre coupée (surtout pour les casters périphériques hauts,
 				// ex. colonnes). On étend donc les bornes horizontalement de la longueur
 				// d'ombre projetée AVANT de fitter.
-				{
+				if (mCfg.autoFitSerre) {
+					// SERRE : l'ombre d'un point de hauteur h tombe en P + L x h / |L.y| : elle ne s'etend que du
+					// cote ou va la lumiere.
+					const float32 height = b.max.y - b.min.y;
+					const NkVec3f L = light.direction.Normalized();
+					const float32 elevY = math::NkMax(math::NkFabs(L.y), 0.15f);
+					const float32 dx = L.x * height / elevY;
+					const float32 dz = L.z * height / elevY;
+					if (dx > 0.f)
+						b.max.x += dx;
+					else
+						b.min.x += dx;
+					if (dz > 0.f)
+						b.max.z += dz;
+					else
+						b.min.z += dz;
+				} else {
 					const float32 height = b.max.y - b.min.y;
 					NkVec3f L = light.direction.Normalized();
 					const float32 elevY = (std::fabs(L.y) < 0.15f) ? 0.15f : std::fabs(L.y);
@@ -235,9 +251,35 @@ namespace nkentseu {
 					b.min.z -= shadowLen;
 					b.max.z += shadowLen;
 				}
+				// (19/11/2026, trr11) les bornes imposees : la boite (prolongee de ses ombres) coupee a celle de
+				// l'application, APRES le prolongement -- coupee avant, un soleil bas (|L.y| borne a 0,15) la
+				// reprolongeait de 100 m hors du batiment (rayon 61 m, texel 6 cm au lieu de ~3).
+				if (mCfg.autoFitBornes) {
+					NkAABB c = b;
+					c.min.x = math::NkMax(b.min.x, mCfg.autoFitMin.x);
+					c.min.y = math::NkMax(b.min.y, mCfg.autoFitMin.y);
+					c.min.z = math::NkMax(b.min.z, mCfg.autoFitMin.z);
+					c.max.x = math::NkMin(b.max.x, mCfg.autoFitMax.x);
+					c.max.y = math::NkMin(b.max.y, mCfg.autoFitMax.y);
+					c.max.z = math::NkMin(b.max.z, mCfg.autoFitMax.z);
+					if (c.min.x <= c.max.x && c.min.y <= c.max.y && c.min.z <= c.max.z)
+						b = c;
+				}
 				center = b.Center();
 				NkVec3f ex = {(b.max.x - b.min.x) * 0.5f, (b.max.y - b.min.y) * 0.5f, (b.max.z - b.min.z) * 0.5f};
 				radius = std::sqrt(ex.x * ex.x + ex.y * ex.y + ex.z * ex.z) * 1.05f;
+				if (mCfg.autoFitSerre) {
+					// le rayon = la demi-etendue de la boite VUE DU SOLEIL : |ex| projete sur les deux axes du plan
+					// de la lumiere (memes axes que l'accroche au texel plus bas). La profondeur (8 r) couvre
+					// toujours la boite : sa demi-etendue le long de L est <= la demi-diagonale <= 4 r.
+					const NkVec3f f = light.direction.Normalized();
+					const NkVec3f dr = (f.y * f.y > 0.9025f) ? NkVec3f{1, 0, 0} : NkVec3f{0, 1, 0}.Cross(f).Normalized();
+					const NkVec3f du = f.Cross(dr).Normalized();
+					const NkVec3f dr2 = du.Cross(f).Normalized();
+					const float32 rx = ex.x * math::NkFabs(dr2.x) + ex.y * math::NkFabs(dr2.y) + ex.z * math::NkFabs(dr2.z);
+					const float32 ry = ex.x * math::NkFabs(du.x) + ex.y * math::NkFabs(du.y) + ex.z * math::NkFabs(du.z);
+					radius = math::NkMax(rx, ry) * 1.05f;
+				}
 				if (radius < 1.f)
 					radius = 1.f;
 				// Trace AUTOMATIQUE (diagnostic du 4.7 « ombre du soleil trop
@@ -255,6 +297,25 @@ namespace nkentseu {
 							center.y, center.z, radius, radius * 2.f / float32(tilePx));
 					}
 				}
+			} else if (mCfg.stableSphereFit) {
+				// (28/11/2026, noge-rendu-stable-2) LA SPHERE STABLE (voir NkVirtualShadowMapsConfig). La tranche
+				// [n, f] : ses coins sont a la distance radiale (n ou f) x k de l'axe, k^2 = tan^2(fovY/2) (1 + a^2).
+				// Le centre sur l'axe a la distance z = (n + f)(1 + k^2) / 2 egalise les coins proches et lointains ;
+				// au-dela de f, le centre est f (la sphere du coin lointain contient alors les coins proches).
+				const float32 nTr = splitNear > 0.f ? splitNear : 0.f;
+				const float32 fTr = splitFar > nTr ? splitFar : nTr + 1.f;
+				const float32 tY = math::NkTan(mainCam.GetFOV() * 0.5f * 0.017453292519943295f);
+				const float32 asp = mainCam.GetAspect() > 0.f ? mainCam.GetAspect() : 1.f;
+				const float32 k2 = tY * tY * (1.f + asp * asp);
+				float32 zc = (nTr + fTr) * (1.f + k2) * 0.5f;
+				if (zc > fTr)
+					zc = fTr;
+				const float32 rLoin = math::NkSqrt((fTr - zc) * (fTr - zc) + fTr * fTr * k2);
+				const float32 rPres = math::NkSqrt((zc - nTr) * (zc - nTr) + nTr * nTr * k2);
+				radius = rLoin > rPres ? rLoin : rPres;
+				// au quart de metre superieur : le rayon (donc le texel) ne bouge pas d'un epsilon d'une image a l'autre
+				radius = static_cast<float32>(static_cast<int32>(radius * 4.f) + 1) * 0.25f;
+				center = mainCam.GetPosition() + mainCam.GetForward() * zc;
 			} else if (mCfg.useFixedCascadeRadius && cascadeIdx < kMaxCascades) {
 				// Center : soit ancre au monde (anti-swimming total pour une scene
 				// close couverte par une seule grande cascade), soit suivant la
@@ -346,7 +407,8 @@ namespace nkentseu {
 			for (uint32 c = 0; c < N; c++) {
 				if (mActiveSlotCount >= kMaxShadowSlots)
 					break;
-				uint32 tilePx = baseTile >> c; // 1024, 512, 256, 128
+				// 1024, 512, 256, 128 ; toutes a la base avec uniformCascadeTiles (28/11/2026)
+			uint32 tilePx = mCfg.uniformCascadeTiles ? baseTile : (baseTile >> c);
 				if (tilePx < 64)
 					tilePx = 64;
 				NkShadowTileRect rect;

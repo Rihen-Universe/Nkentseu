@@ -51,7 +51,15 @@ namespace nkentseu {
 			return false;
 		}
 		mRecording = true;
+		if (mDev) // (18/11/2026) le chrono GPU : la remise a zero de la tranche de l'image, hors passe de rendu
+			mDev->VkChronoDebutCommandes(mCmdBuf);
 		return true;
+	}
+
+	// (18/11/2026, temps-reel-realiste-3) le chrono GPU : pair = debut du chrono idx / 2, impair = sa fin
+	void NkVulkanCommandBuffer::WriteTimestamp(uint32 idx) {
+		if (mDev && mRecording)
+			mDev->VkChronoEcrire(mCmdBuf, idx);
 	}
 
 	void NkVulkanCommandBuffer::End() {

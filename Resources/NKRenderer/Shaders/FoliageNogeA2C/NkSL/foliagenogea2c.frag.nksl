@@ -1,0 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// foliagenogea2c.frag.nksl — LE FEUILLAGE DE NOGE À COUVERTURE ALPHA (28/11/2026, noge-realisme-2) : FoliageNoge, mais le
+// bord de la feuille sort en alpha aiguisé au lieu d'une découpe ; le pipeline (alphaToCoverage, posé par
+// NkMaterialSystem::SetFeuillageCouverture) en fait une couverture partielle des échantillons de la passe
+// multi-échantillonnée. NkRenduNoge pose cette variante quand le MSAA de Noge est actif (NK_NOGE_MSAA).
+#define NK_FEUILLAGE_A2C 1
+#include "Resources/NKRenderer/Shaders/FoliageNoge/NkSL/foliagenoge.frag.nksl"

@@ -29,6 +29,10 @@ int RunCouplageTests(int &pass, int &fail); // test_eau_couplage.cpp (2026-09-14
 int RunParticules2DTests(int &pass, int &fail); // test_particules2d.cpp (2026-09-29, corps mous et fluides 2D)
 int RunRigides2DTests(int &pass, int &fail);	// test_rigides2d.cpp (2026-09-29, plan, polygones, rayons, joints)
 int RunParticules2DJeuTests(int &pass, int &fail); // test_particules2d_jeu.cpp (2026-09-29, un corps mou personnage)
+int RunRouteTests(int &pass, int &fail);	// test_route.cpp (2026-11-16, la route degradee sentie par la voiture)
+bool RouteFiltre(const char *filtre);		// test_route.cpp : vrai pour NKPHYSICS_TESTS=route
+int RunReliefTests(int &pass, int &fail);	// test_relief.cpp (2026-11-25, la voiture sur le relief, monde ouvert)
+bool ReliefFiltre(const char *filtre);		// test_relief.cpp : vrai pour NKPHYSICS_TESTS=relief
 
 static bool Near(float32 a, float32 b, float32 eps = 1e-3f) {
 	float32 d = a - b;
@@ -45,6 +49,18 @@ int main() {
 		RunRigides2DTests(g_pass, g_fail);
 		RunParticules2DJeuTests(g_pass, g_fail);
 		logger.Info("=== NKPhysics (2d seulement) : {0} passes, {1} echecs ===\n", g_pass, g_fail);
+		return g_fail == 0 ? 0 : 1;
+	}
+	// NKPHYSICS_TESTS=route : la route degradee seule (2026-11-16), meme regle que « 2d ».
+	if (RouteFiltre(filtre)) {
+		RunRouteTests(g_pass, g_fail);
+		logger.Info("=== NKPhysics (route seulement) : {0} passes, {1} echecs ===\n", g_pass, g_fail);
+		return g_fail == 0 ? 0 : 1;
+	}
+	// NKPHYSICS_TESTS=relief : la voiture sur le relief seule (2026-11-25), meme regle.
+	if (ReliefFiltre(filtre)) {
+		RunReliefTests(g_pass, g_fail);
+		logger.Info("=== NKPhysics (relief seulement) : {0} passes, {1} echecs ===\n", g_pass, g_fail);
 		return g_fail == 0 ? 0 : 1;
 	}
 	// ── M0 : chute libre (Euler semi-implicite) ─────────────────────────────
@@ -694,6 +710,10 @@ int main() {
 	RunParticules2DTests(g_pass, g_fail);
 	RunRigides2DTests(g_pass, g_fail);
 	RunParticules2DJeuTests(g_pass, g_fail);
+	// La route degradee (2026-11-16) : test_route.cpp, memes compteurs.
+	RunRouteTests(g_pass, g_fail);
+	// La voiture sur le relief (2026-11-25) : test_relief.cpp, memes compteurs.
+	RunReliefTests(g_pass, g_fail);
 
 	logger.Info("=== NKPhysics : {0} passes, {1} echecs ===\n", g_pass, g_fail);
 	return g_fail == 0 ? 0 : 1;

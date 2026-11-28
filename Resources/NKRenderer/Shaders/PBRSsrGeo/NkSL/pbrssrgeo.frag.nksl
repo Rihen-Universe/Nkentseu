@@ -1,0 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pbrssrgeo.frag.nksl (20/11/2026, temps-reel-realiste-16) : la PRE-PASSE des reflets dans l'ecran (normale +
+// rugosite + poids, cible legere SsrGeo ; NkRender3D::FlushSsrGeo). Le texte du nuanceur PBR, NK_PBR_SSR_GEO defini :
+// il sort juste apres le calcul de la normale et de la rugosite (pbr.frag.nksl), donc les MEMES valeurs que le rendu,
+// cartes, anticrenelage speculaire et mouillage compris ; le reste (lumieres, sondes, ombres) est elimine.
+#define NK_PBR_SSR 1
+#define NK_SSR_PASSE 1
+#define NK_PBR_SSR_GEO 1
+#include "Resources/NKRenderer/Shaders/PBR/NkSL/pbr.frag.nksl"

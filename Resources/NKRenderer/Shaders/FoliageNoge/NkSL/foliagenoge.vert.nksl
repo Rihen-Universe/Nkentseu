@@ -1,0 +1,60 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// foliagenoge.vert.nksl — le feuillage de NOGE (28/11/2026, noge-realisme-1), VARIANTE de « Foliage » posee par
+// NkRenduNoge (NkShaderLibrary::SetVariante("Foliage", "FoliageNoge")) : NKCraft, le film et PV3DE gardent Foliage.
+//
+// POURQUOI UNE VARIANTE : sous OpenGL, le programme « Foliage » ne se liait pas (« struct type mismatch between
+// shaders for uniform (named CameraUBO) ») : foliage.frag.nksl declare le bloc de camera jusqu'a iblColor (11/11/2026),
+// foliage.vert.nksl s'arretait a reflectionFlags. OpenGL exige qu'un bloc partage par deux etages ait les MEMES membres
+// (la regle est ecrite dans pbr.vert.nksl) ; DX11 et Vulkan l'acceptaient. Ici le bloc est celui du fragment, membre
+// pour membre. Le reste est foliage.vert.nksl a l'identique.
+@location(0) in vec3 aPos;
+@location(1) in vec3 aNormal;
+@location(2) in vec3 aTangent;
+@location(3) in vec2 aUV;
+@location(4) in vec2 aUV2;
+@location(5) in vec4 aColor;
+
+@binding(set=0, binding=0)
+uniform CameraUBO {
+    mat4  view, proj, viewProj, invViewProj;
+    vec4  camPos, camDir; vec2 viewport; float time, deltaTime;
+    float iblStrength;
+    float _p0, _p1, _p2;
+    mat4  mirrorViewProj;
+    vec4  reflectionFlags;
+    // non lus ici, mais OBLIGATOIRES : les memes membres que foliagenoge.frag.nksl (le lien OpenGL)
+    vec4  viewOpts;
+    vec4  iblColor;
+} uCam;
+
+@binding(set=1, binding=1)
+uniform ObjectUBO {
+    mat4  model, normalMatrix; vec4 tint;
+    float metallic, roughness, aoStrength, emissiveStrength;
+    float normalStrength, clearcoat, clearcoatRoughness, subsurface;
+    vec4  subsurfaceColor;
+    vec4  shadowOverrides;
+    vec4  triplanarParams;
+} uObj;
+
+@location(0) out vec3 vWorldPos;
+@location(1) out vec3 vNormal;
+@location(2) out vec2 vUV;
+@location(3) out vec4 vColor;
+
+@stage(vertex)
+@entry
+void main() {
+    vec4 wp_mirror = uObj.model * vec4(aPos, 1.0);
+    vec4 wp_real   = wp_mirror;
+    vec3 N_real    = normalize(mat3(uObj.normalMatrix) * aNormal);
+    if (uCam.reflectionFlags.x > 0.5) {
+        wp_real.y = -wp_real.y;
+        N_real.y  = -N_real.y;
+    }
+    vWorldPos     = wp_real.xyz;
+    vNormal       = N_real;
+    vUV           = aUV;
+    vColor        = aColor * uObj.tint;
+    gl_Position   = uCam.viewProj * wp_mirror;
+}

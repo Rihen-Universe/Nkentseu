@@ -1,0 +1,21 @@
+{
+ "auteur": "AUTEUR : TEUGUIA TADJUIDJE Rodolf S\u00e9deris \u2014 Rihen",
+ "format": "fiche-vehicule-nkentseu/1",
+ "numero": 7,
+ "classe": "velo",
+ "nom": "velo tout-terrain 29 pouces",
+ "branchement": "aucun : deux-roues a pedales ; NkVehicle n'a ni equilibre ni pedalier",
+ "public": {},
+ "estime": {
+  "masse_kg": 13.5,
+  "roue_pouces": 29,
+  "pneu": "29x2.35",
+  "transmission": "1x12 (32 dents ; 10-51)",
+  "puissance_cycliste_w": 200.0,
+  "regle": "classe VTT semi-rigide ; aucun modele identifiable"
+ },
+ "regles": {
+  "masse_calcul_kg": "masse publique a vide + 75 kg de conducteur (convention UE) ; deja comprise si la source dit 'UE'"
+ },
+ "mesures_publiques": {}
+}

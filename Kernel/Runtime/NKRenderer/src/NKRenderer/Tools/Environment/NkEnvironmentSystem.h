@@ -341,7 +341,29 @@ namespace nkentseu {
 					return mSkyEnvCube;
 				}
 
+				// (18/11/2026, temps-reel-realiste-8) LE CIEL HORS DU FIL DE L'IMAGE : apres le premier ciel (synchrone),
+				// LoadProceduralEx lance le calcul du ciel et de son IBL sur un fil a part (le dernier demande gagne) ; Pump(),
+				// au debut de chaque image, envoie les textures d'un calcul fini et lance le suivant. NK_IBL_SYNCHRONE=1 :
+				// tout sur le fil de l'image, comme avant (contre-epreuve).
+				void Pump();
+
 			private:
+				struct NkIBLDiffere; // (trr8) le calcul de fond (NkEnvironmentSystem.cpp)
+				NkIBLDiffere *mDiffere = nullptr;
+				bool mIBLPremier = false;		// (trr8) le premier ciel est fait
+				bool mPompe = false; // (19/11, trr8) Pump() a deja ete appele : sans lui, le ciel reste synchrone (une application
+									 // qui ne l'appelle pas n'enverrait jamais un ciel calcule en fond)
+				bool mEcritureDifferee = false; // (trr8) vrai pendant le calcul de fond : les ecritures sont gardees
+				bool mLutFaite = false;			// (trr8) la LUT BRDF ne depend pas du ciel : une fois
+				uint32 mLutTaille = 0;
+				NkVector<uint8> mLutGardee;
+				void CalculerIBLProcedural(const NkSkyParams &params); // (trr8) l'ancien corps de LoadProceduralEx
+				void EcrireIBL(NkTextureHandle t, const void *data, uint32 w, uint32 h, uint32 mip, uint32 face, usize octets,
+							   bool entiere);
+				void LancerIBL(const NkSkyParams &params);
+				void EnvoyerIBL(bool tout);
+				void AttendreIBL(bool oublierAttente);
+
 				NkIDevice *mDevice = nullptr;
 				NkEnvironmentConfig mCfg;
 

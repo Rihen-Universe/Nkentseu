@@ -23,6 +23,10 @@
 	path = Kernel/AI
 	url = https://github.com/Rihen-Universe/NKAI.git
 	update = none
+[submodule "Kernel/Blueprint"]
+	path = Kernel/Blueprint
+	url = https://github.com/Rihen-Universe/NKBlueprint.git
+	update = none
 [submodule "Kernel/Bare"]
 	path = Kernel/Bare
 	url = https://github.com/Rihen-Universe/NKBare.git

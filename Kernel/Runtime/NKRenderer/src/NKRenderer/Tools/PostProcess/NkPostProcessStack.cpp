@@ -19,11 +19,36 @@
 #include "NKRenderer/Mesh/NkMeshSystem.h"
 #include "NKRenderer/Shader/NkShaderLibrary.h"
 #include "NKRenderer/Tools/Offscreen/NkOffscreenTarget.h" // NkOffscreenStoredIsBottomUp : la regle de stockage
+#include "NKRenderer/Tools/PostProcess/NkTAAVersion.h" // (17/11/2026) TAA v2 / v1 (NK_TAA_V1)
+#include "NKRenderer/Tools/PostProcess/NkFilmRendu.h" // (19/11/2026, trr12) l'exposition automatique du mode film
+#include "NKPlatform/NkEnv.h"
 
 #include "NKLogger/NkLog.h"
 
 namespace nkentseu {
 	namespace renderer {
+
+		// (23/11/2026, temps-reel-realiste-17) LA FINITION DU TRACEUR (NkPostFinitionTraceur, voir l'en-tete) : 0 = celle d'avant.
+		// p3.w (pp_tonemap) : contraste + 10 x round((chaleur + 1) x 100) ; l'aspect, le nuanceur le lit dans la taille de uHDR.
+		namespace {
+			float32 gVignetteTraceurTan = 0.f, gFinitionTraceurPaquet = 1000.f + 1.f; // chaleur 0, contraste 1
+			float32 VignetteTraceurTan() {
+				return gVignetteTraceurTan > 0.f ? gVignetteTraceurTan : 0.f;
+			}
+			float32 FinitionTraceurPaquet() {
+				return gVignetteTraceurTan > 0.f ? gFinitionTraceurPaquet : 0.f;
+			}
+		} // namespace
+		void NkPostFinitionTraceur(float32 tanDemiV, float32 contraste, float32 chaleur) {
+			gVignetteTraceurTan = tanDemiV;
+			const float32 c = contraste < 0.1f ? 0.1f : (contraste > 9.9f ? 9.9f : contraste);
+			const float32 h = chaleur < -1.f ? -1.f : (chaleur > 8.f ? 8.f : chaleur);
+			gFinitionTraceurPaquet = 10.f * (float32)(int32)((h + 1.f) * 100.f + 0.5f) + c;
+		}
+		void NkPostVignetteTraceur(float32 tanDemiV, float32 aspect) {
+			(void)aspect; // (23/11) lu par le nuanceur dans la taille de uHDR
+			NkPostFinitionTraceur(tanDemiV, 1.f, 0.f);
+		}
 
 		// Declarations ANTICIPEES : ces deux helpers sont definis plus bas (section
 		// « Phase L V1 — AUTO-EXPOSURE ») mais utilises AVANT, dans ExecuteRHI.
@@ -629,6 +654,28 @@ void main() {
 				mDevice->DestroyPipeline(mPipeBloomUp);
 			if (mPipeTone.IsValid())
 				mDevice->DestroyPipeline(mPipeTone);
+			// (18/11, trr6) l'exposition locale
+			if (mPipeToneLE.IsValid())
+				mDevice->DestroyPipeline(mPipeToneLE);
+			mPipeToneLE = {};
+			if (mPipeExpoLoc.IsValid())
+				mDevice->DestroyPipeline(mPipeExpoLoc);
+			mPipeExpoLoc = {};
+			for (int i = 0; i < kExpoLocDescSets; i++) {
+				if (mExpoLocSets[i].IsValid())
+					mDevice->FreeDescriptorSet(mExpoLocSets[i]);
+				mExpoLocSets[i] = {};
+			}
+			if (mToneLESet.IsValid())
+				mDevice->FreeDescriptorSet(mToneLESet);
+			mToneLESet = {};
+			if (mToneLELayout.IsValid())
+				mDevice->DestroyDescriptorSetLayout(mToneLELayout);
+			mToneLELayout = {};
+			if (mExpoLocRT.IsValid())
+				mExpoLocRT.Shutdown();
+			mExpoLocEssayee = false;
+			mExpoLocGrilleEcrite = false;
 			if (mPipeFXAA.IsValid())
 				mDevice->DestroyPipeline(mPipeFXAA);
 			if (mPipeBlit.IsValid())
@@ -643,6 +690,27 @@ void main() {
 			if (mPipeTAA.IsValid())
 				mDevice->DestroyPipeline(mPipeTAA);
 			mPipeTAA = {};
+			if (mPipeTAAU.IsValid()) // (25/11/2026, trr18) E1
+				mDevice->DestroyPipeline(mPipeTAAU);
+			mPipeTAAU = {};
+			if (mPipeNettete.IsValid())
+				mDevice->DestroyPipeline(mPipeNettete);
+			mPipeNettete = {};
+			// (19/11/2026, trr10) le mode film (ses cibles appartiennent au RenderGraph)
+			if (mPipeFilm.IsValid())
+				mDevice->DestroyPipeline(mPipeFilm);
+			if (mPipeFilmCopie.IsValid())
+				mDevice->DestroyPipeline(mPipeFilmCopie);
+			mPipeFilm = {};
+			mPipeFilmCopie = {};
+			for (int i = 0; i < kFilmDescSets; i++) {
+				if (mFilmSets[i].IsValid())
+					mDevice->FreeDescriptorSet(mFilmSets[i]);
+				mFilmSets[i] = {};
+			}
+			if (mFilmLayout.IsValid())
+				mDevice->DestroyDescriptorSetLayout(mFilmLayout);
+			mFilmLayout = {};
 			for (int i = 0; i < kResolveMSDescSets; i++) {
 				if (mResolveMSSets[i].IsValid())
 					mDevice->FreeDescriptorSet(mResolveMSSets[i]);
@@ -893,17 +961,25 @@ void main() {
 			if (!samp.IsValid())
 				return;
 
+			// (18/11/2026, trr6) L'EXPOSITION LOCALE prend la variante PP_TonemapLE (son jeu a une liaison de plus, la
+			// grille) seulement si elle est demandee, prete, et la grille ecrite par la passe AutoExposure ; sinon le
+			// chemin d'origine, inchange (contre-epreuve au bit).
+			const bool expoLoc = mExpoLocHautes > 0.f && mExpoLocGrilleEcrite && mPipeToneLE.IsValid() &&
+								 mToneLESet.IsValid() && mExpoLocRT.IsValid() && mLumaWrite >= 0;
+			const NkDescSetHandle toneSet = expoLoc ? mToneLESet : mToneSet;
+			if (expoLoc)
+				mDevice->BindTextureSampler(toneSet, 5, mTex->GetRHIHandle(mExpoLocRT.GetColorHandle()), samp);
 			// Phase H.2/H.3 : bind 3 textures au tonemap (uHDR=0 + uBloom=1 + uSSAO=2)
-			mDevice->BindTextureSampler(mToneSet, 0, hdrIn, samp);
+			mDevice->BindTextureSampler(toneSet, 0, hdrIn, samp);
 			if (bloomTex.IsValid()) {
-				mDevice->BindTextureSampler(mToneSet, 1, bloomTex, samp);
+				mDevice->BindTextureSampler(toneSet, 1, bloomTex, samp);
 			} else {
 				// Fallback : pas de bloom — bind l'HDR au binding=1 (shader avec
 				// bloomStrength=0 ignore le sample).
-				mDevice->BindTextureSampler(mToneSet, 1, hdrIn, samp);
+				mDevice->BindTextureSampler(toneSet, 1, hdrIn, samp);
 			}
 			if (ssaoTex.IsValid()) {
-				mDevice->BindTextureSampler(mToneSet, 2, ssaoTex, samp);
+				mDevice->BindTextureSampler(toneSet, 2, ssaoTex, samp);
 			} else {
 				// Fallback : pas de SSAO — BLANC 1x1, PAS l'HDR. Le shader
 				// multiplie INCONDITIONNELLEMENT par le canal rouge de ce
@@ -912,24 +988,24 @@ void main() {
 				// meme, et le bouton Actif du panneau semblait sans effet
 				// (constate par Rihen le 9 aout). Blanc = 1.0 = vraie identite.
 				NkTextureHandle white = mResources ? mResources->GetWhiteTex() : NkTextureHandle{};
-				mDevice->BindTextureSampler(mToneSet, 2, white.IsValid() ? white : hdrIn, samp);
+				mDevice->BindTextureSampler(toneSet, 2, white.IsValid() ? white : hdrIn, samp);
 			}
 			// Phase L : bind le LUT 3D (sampler3D au binding=3). Si pas alloue ou
 			// strength=0 le shader skip. Fallback : bind l'HDR pour eviter undefined.
 			if (mLUTTex.IsValid()) {
-				mDevice->BindTextureSampler(mToneSet, 3, mLUTTex, samp);
+				mDevice->BindTextureSampler(toneSet, 3, mLUTTex, samp);
 			} else {
-				mDevice->BindTextureSampler(mToneSet, 3, hdrIn, samp);
+				mDevice->BindTextureSampler(toneSet, 3, hdrIn, samp);
 			}
 			// Auto-exposure V1 : cible 1x1 de luminance moyenne au binding 4. Si la
 			// passe n'a pas tourne (auto-exposure off), on binde le HDR : le shader
 			// ignore ce slot des que autoExpStrength vaut 0.
 			{
 				NkTextureHandle lumaTex = GetAvgLumaTexRHI();
-				mDevice->BindTextureSampler(mToneSet, 4, lumaTex.IsValid() ? lumaTex : hdrIn, samp);
+				mDevice->BindTextureSampler(toneSet, 4, lumaTex.IsValid() ? lumaTex : hdrIn, samp);
 			}
-			cmd->BindGraphicsPipeline(mPipeTone);
-			cmd->BindDescriptorSet(mToneSet, 0);
+			cmd->BindGraphicsPipeline(expoLoc ? mPipeToneLE : mPipeTone);
+			cmd->BindDescriptorSet(toneSet, 0);
 
 			// Layout PC : 32 bytes
 			//   PC[0] = (exposure, gamma, vignetteIntens, saturation)
@@ -1014,7 +1090,11 @@ void main() {
 							  hdrClampValue,
 							  // p3 = (exposureMin, exposureMax, _, _) : bornes de l'exposure
 							  // calculee par l'auto-exposure (key / luminance mesuree).
-							  mCfg.autoExposureMinExp, mCfg.autoExposureMaxExp, 0.f, 0.f};
+							  mCfg.autoExposureMinExp, mCfg.autoExposureMaxExp,
+							  // p3.zw (18/11, trr6) : l'exposition locale (hautes lumieres, ombres) ; 0 = eteinte
+							  // (23/11/2026, trr17) sans elle (pp_tonemap), p3.z < 0 : la VIGNETTE DU TRACEUR (- tan du demi-champ
+							  // vertical ; p3.w : contraste et chaleur empaquetes ; NkPostFinitionTraceur) ; 0 : la finition d avant
+							  expoLoc ? mExpoLocHautes : (VignetteTraceurTan() > 0.f ? -VignetteTraceurTan() : 0.f), expoLoc ? mExpoLocOmbres : FinitionTraceurPaquet()};
 			// Push avec NK_ALL_GRAPHICS pour matcher la range pipeline (cf. fix
 			// VUID-vkCmdPushConstants-offset-01796 — VS lit yFlipUV au slot PC[1].z).
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), pc);
@@ -1206,9 +1286,74 @@ void main() {
 						  mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_METAL)
 							 ? -1.f
 							 : +1.f;
-			pc._pad = 0.f;
+			// (17/11/2026) TAA v2 : la copie GARDE l'alpha (le nombre d'images accumulees, cf. pp_taa.frag.nksl) ;
+			// v1 : alpha 1, comme avant. Seule TAA_Store appelle cette fonction.
+			pc._pad = NkTAAVersion2() ? 1.f : 0.f;
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
+		}
+
+		// (19/11/2026, temps-reel-realiste-10) LE MODE FILM : la moyenne cumulee (FilmAccum) et sa recopie (FilmStore). Le
+		// nuanceur PP_Film (deux textures : courant, moyenne ; constantes de Blit : invRes, yFlipUV, poids). L'orientation
+		// suit ExecuteBlitToRT (une copie hors ecran -> hors ecran la PRESERVE) : la moyenne garde celle de la scene HDR.
+		bool NkPostProcessStack::RunFilmInPass(NkICommandBuffer *cmd, NkTextureHandle courant, NkTextureHandle moyenne,
+											   float32 poids, NkRenderPassHandle rp, bool copie) {
+			if (!cmd || !mDevice || !courant.IsValid() || !mResources)
+				return false;
+			if (!mShaderFilm.IsValid() && mShaderLib) {
+				auto prog = mShaderLib->LoadOrCompileVF("PP_Film", "", "");
+				if (prog.IsValid())
+					mShaderFilm = mShaderLib->GetRHIHandle(prog);
+				logger.Info("[NkPostProcessStack] PP_Film shader : valid={0}\n", mShaderFilm.IsValid() ? 1 : 0);
+			}
+			if (!mShaderFilm.IsValid())
+				return false;
+			if (!mFilmLayout.IsValid()) {
+				NkDescriptorSetLayoutDesc fl;
+				fl.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				fl.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				mFilmLayout = mDevice->CreateDescriptorSetLayout(fl);
+				for (int i = 0; i < kFilmDescSets; i++)
+					mFilmSets[i] = mFilmLayout.IsValid() ? mDevice->AllocateDescriptorSet(mFilmLayout) : NkDescSetHandle{};
+			}
+			NkPipelineHandle &pipe = copie ? mPipeFilmCopie : mPipeFilm;
+			if (!pipe.IsValid() && mFilmLayout.IsValid()) {
+				NkGraphicsPipelineDesc pd;
+				pd.shader = mShaderFilm;
+				pd.depthStencil = NkDepthStencilDesc::NoDepth();
+				pd.rasterizer = NkRasterizerDesc::NoCull();
+				pd.blend = NkBlendDesc::Opaque();
+				pd.debugName = copie ? "PP_FilmStore" : "PP_FilmAccum";
+				pd.renderPass = rp;
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 16);
+				pd.descriptorSetLayouts.PushBack(mFilmLayout);
+				pipe = mDevice->CreateGraphicsPipeline(pd);
+				logger.Info("[NkPostProcessStack] {0} pipeline (lazy) : valid={1}\n", pd.debugName, pipe.IsValid() ? 1 : 0);
+			}
+			if (!pipe.IsValid())
+				return false;
+			NkDescSetHandle set = mFilmSets[mFilmSetCursor % kFilmDescSets];
+			mFilmSetCursor++;
+			if (!set.IsValid())
+				return false;
+			const NkSamplerHandle samp = mResources->GetSamplerLinearClamp();
+			mDevice->BindTextureSampler(set, 0, courant, samp);
+			mDevice->BindTextureSampler(set, 1, moyenne.IsValid() ? moyenne : courant, samp);
+			cmd->BindGraphicsPipeline(pipe);
+			cmd->BindDescriptorSet(set, 0);
+			struct PC {
+					float invResW, invResH, yFlipUV, poids;
+			} pc;
+			pc.invResW = 1.0f / (float)(mW > 0 ? mW : 1);
+			pc.invResH = 1.0f / (float)(mH > 0 ? mH : 1);
+			pc.yFlipUV = (mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN || mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_METAL)
+							 ? -1.f
+							 : +1.f;
+			// la copie : poids 1 sur le courant (la moyenne passee en `courant`) ; sans moyenne valide : la moyenne repart
+			pc.poids = (copie || !moyenne.IsValid()) ? 1.f : poids;
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->Draw(3, 1, 0, 0);
+			return true;
 		}
 
 		// Phase L : upload LUT 3D utilisateur (cf. header pour le layout voxel).
@@ -1545,6 +1690,24 @@ void main() {
 			return sHasEnv ? sEnv : fromConfig;
 		}
 
+		// (28/11/2026, noge-realisme-2) la tolerance de l'exposition, en IL : config, ou NK_AUTOEXP_TOLERANCE (0 : coupee,
+		// la contre-epreuve). Lu une seule fois, meme motif que NK_AUTOEXP_SPEED.
+		static float32 NkAutoExpTolerance(float32 fromConfig) {
+			static int sInit = 0;
+			static bool sHasEnv = false;
+			static float32 sEnv = 0.f;
+			if (!sInit) {
+				sInit = 1;
+				const char *v = getenv("NK_AUTOEXP_TOLERANCE");
+				if (v && v[0]) {
+					sHasEnv = true;
+					sEnv = (float32)atof(v);
+				}
+			}
+			const float32 t = sHasEnv ? sEnv : fromConfig;
+			return t > 0.f ? t : 0.f;
+		}
+
 		bool NkPostProcessStack::IsAutoExposureEnabled() const {
 			if (!mPipeAutoExp.IsValid() || !mLumaRT[0].IsValid() || !mLumaRT[1].IsValid())
 				return false;
@@ -1624,13 +1787,32 @@ void main() {
 			} pc;
 
 			pc.dt = (mLumaWrite < 0) ? 0.f : dt; // amorcage : saut direct sur la cible
+			// (19/11/2026, temps-reel-realiste-12) LE MODE FILM ne depend pas du rythme des images : l'adaptation suivait le
+			// temps ECOULE entre deux sous-images (dt), et deux courses du meme film differaient d'un niveau (critere F7-2 du
+			// -11 : 5 images sur 81 au bit). En mode film, le SAUT DIRECT sur la cible (k = 1 - exp(-dt x vitesse) = 1 dans
+			// PP_AutoExposure ; dt = 0 y FIGERAIT la valeur d'avant, qui depend elle aussi du rythme) : chaque image a
+			// l'exposition de sa propre moyenne, la meme d'une course a l'autre. (Avec une description, le mode film a deja
+			// l'exposition FIXE de la scene : NKCraft, NkRenduRealiste.) NK_FILM_EXPO_LIBRE=1 : le chemin d'avant (la
+			// contre-epreuve).
+			static const bool sFilmExpoLibre = env::GetEnvVar("NK_FILM_EXPO_LIBRE") != nullptr;
+			if (NkFilm().actif && !sFilmExpoLibre) {
+				pc.dt = 1.0e4f;
+				pc.speed = pc.speed > 1.f ? pc.speed : 1.f;
+			}
 			pc.speed = NkAutoExpSpeed(mCfg.autoExposureSpeed);
 			pc.minLuma = mCfg.autoExposureMinLuma > 0.f ? mCfg.autoExposureMinLuma : 0.0001f;
 			pc.maxLuma = mCfg.autoExposureMaxLuma > pc.minLuma ? mCfg.autoExposureMaxLuma : 8.f;
 			pc.bloomStr = aeHasBloom ? bloomStrength : 0.f;
 			pc.hasBloom = aeHasBloom ? 1.f : 0.f;
-			pc.pad0 = 0.f;
-			pc.pad1 = 0.f;
+			// (28/11/2026, noge-realisme-2) la tolerance avec hysteresis (PP_AutoExposure) : 0 = l'adaptation d'avant
+			pc.pad0 = NkAutoExpTolerance(mCfg.autoExposureToleranceIL);
+			pc.pad1 = pc.pad0 > 0.f ? (mCfg.autoExposureArretIL < pc.pad0 ? mCfg.autoExposureArretIL : pc.pad0) : 0.f;
+			// L'AMORCAGE, avec la tolerance seulement : dt = 0 y laissait l'exposition sur la valeur LUE (au premier
+			// passage, le texel central du HDR, lie a la place de l'historique absent), puis elle convergeait pendant
+			// plusieurs secondes (route du banc : encore en marche apres 64 images de chauffe). dt < 0 dit au nuanceur
+			// de sauter sur la cible. Sans tolerance, le chemin d'avant (dt = 0) reste tel quel.
+			if (pc.pad0 > 0.f && mLumaWrite < 0)
+				pc.dt = -1.f;
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 			mLumaRT[write].EndRender(cmd);
@@ -1640,6 +1822,135 @@ void main() {
 			// Le releve suit la mesure : la cible qu'on vient d'ecrire part vers
 			// la case courante de l'anneau, on lira celle d'il y a deux frames.
 			PumpExposureReadback(cmd);
+
+			// (18/11, trr6) l'exposition locale : sa grille de luminance, dans la meme passe (meme lecture du HDR).
+			if (mExpoLocHautes > 0.f)
+				RunGrilleLocale(cmd, hdrIn);
+		}
+
+		// ── (18/11/2026, temps-reel-realiste-6) L'EXPOSITION LOCALE ─────────────
+		// Une grille de log2 L (~W/32 x H/32, RGBA16F, cible PERSISTANTE hors graphe comme les cibles 1x1 de la mesure)
+		// et une variante du rendu des tons qui la lit (PP_TonemapLE, une liaison de plus). Creees au premier usage :
+		// une application qui ne la demande pas ne charge rien de plus.
+		void NkPostProcessStack::SetExpositionLocale(float32 hautes, float32 ombres) {
+			mExpoLocHautes = hautes > 0.f ? (hautes > 1.f ? 1.f : hautes) : 0.f;
+			mExpoLocOmbres = ombres > 0.f ? (ombres > 1.f ? 1.f : ombres) : 1.f;
+		}
+
+		// (18/11/2026, trr7) la force : 0 eteinte, 1 le reglage plein, le contraste lineaire entre les deux
+		void NkPostProcessStack::ExpositionLocaleDepuisForce(float32 force, float32 *hautes, float32 *ombres) {
+			const float32 f = force > 0.f ? (force > 1.f ? 1.f : force) : 0.f;
+			if (hautes)
+				*hautes = f > 0.f ? 1.f - f * (1.f - kExpoLocaleHautesPleine) : 0.f;
+			if (ombres)
+				*ombres = 1.f - f * (1.f - kExpoLocaleOmbresPleine);
+		}
+
+		void NkPostProcessStack::SetExpositionLocaleForce(float32 force) {
+			float32 h = 0.f, o = 1.f;
+			ExpositionLocaleDepuisForce(force, &h, &o);
+			SetExpositionLocale(h, o);
+		}
+
+		bool NkPostProcessStack::EnsureExpositionLocale() {
+			if (mPipeExpoLoc.IsValid() && mPipeToneLE.IsValid())
+				return true;
+			if (mExpoLocEssayee || !mShaderLib || !mDevice || !mInputTexLayout.IsValid())
+				return false;
+			mExpoLocEssayee = true;
+			// la grille d'abord : son render pass sert au pipeline (RGBA16F sans profondeur, comme les cibles 1x1)
+			mExpoLocW = (mW + 16u) / 32u > 0u ? (mW + 16u) / 32u : 1u;
+			mExpoLocH = (mH + 16u) / 32u > 0u ? (mH + 16u) / 32u : 1u;
+			{
+				NkRenderTargetDesc rtd;
+				rtd.width = mExpoLocW;
+				rtd.height = mExpoLocH;
+				rtd.hdr = true;
+				rtd.depth = false;
+				rtd.name = NkString("ExpoLocaleGrille");
+				mExpoLocRT.Init(mDevice, mTex, rtd);
+			}
+			auto progG = mShaderLib->LoadOrCompileVF("PP_LocalExposure", "", "");
+			if (progG.IsValid())
+				mShaderExpoLoc = mShaderLib->GetRHIHandle(progG);
+			auto progT = mShaderLib->LoadOrCompileVF("PP_TonemapLE", "", "");
+			if (progT.IsValid())
+				mShaderToneLE = mShaderLib->GetRHIHandle(progT);
+			if (mShaderExpoLoc.IsValid() && mExpoLocRT.IsValid()) {
+				NkGraphicsPipelineDesc pd;
+				pd.shader = mShaderExpoLoc;
+				pd.depthStencil = NkDepthStencilDesc::NoDepth();
+				pd.rasterizer = NkRasterizerDesc::NoCull();
+				pd.blend = NkBlendDesc::Opaque();
+				pd.debugName = "PP_LocalExposure";
+				pd.renderPass = mExpoLocRT.GetRenderPass();
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 16); // (largeur, hauteur, _, _)
+				pd.descriptorSetLayouts.PushBack(mInputTexLayout);
+				mPipeExpoLoc = mDevice->CreateGraphicsPipeline(pd);
+				for (int i = 0; i < kExpoLocDescSets; i++)
+					mExpoLocSets[i] = mDevice->AllocateDescriptorSet(mInputTexLayout);
+			}
+			if (mShaderToneLE.IsValid()) {
+				// le jeu du rendu des tons, plus la liaison 5 (la grille)
+				NkDescriptorSetLayoutDesc lay;
+				for (uint32 b = 0; b < 6; b++)
+					lay.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				mToneLELayout = mDevice->CreateDescriptorSetLayout(lay);
+				mToneLESet = mDevice->AllocateDescriptorSet(mToneLELayout);
+				NkGraphicsPipelineDesc pd;
+				pd.shader = mShaderToneLE;
+				pd.depthStencil = NkDepthStencilDesc::NoDepth();
+				pd.rasterizer = NkRasterizerDesc::NoCull();
+				pd.blend = NkBlendDesc::Opaque();
+				pd.debugName = "PP_ToneLE";
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 64); // comme PP_Tone
+				if (mToneLELayout.IsValid())
+					pd.descriptorSetLayouts.PushBack(mToneLELayout);
+				mPipeToneLE = mDevice->CreateGraphicsPipeline(pd);
+			}
+			logger.Info("[NkPostProcessStack] EXPOSITION LOCALE : grille {0}x{1}, nuanceurs {2}/{3}, pipelines {4}/{5}\n",
+						mExpoLocW, mExpoLocH, mShaderExpoLoc.IsValid() ? 1 : 0, mShaderToneLE.IsValid() ? 1 : 0,
+						mPipeExpoLoc.IsValid() ? 1 : 0, mPipeToneLE.IsValid() ? 1 : 0);
+			return mPipeExpoLoc.IsValid() && mPipeToneLE.IsValid();
+		}
+
+		void NkPostProcessStack::RunGrilleLocale(NkICommandBuffer *cmd, NkTextureHandle hdrIn) {
+			if (!cmd || !hdrIn.IsValid() || !EnsureExpositionLocale())
+				return;
+			NkSamplerHandle samp = mResources ? mResources->GetSamplerLinearClamp() : NkSamplerHandle{};
+			if (!samp.IsValid())
+				return;
+			// la taille suit l'image (une case ~32 px) : recreee si elle change (le pipeline reste : meme format)
+			const uint32 gw = (mW + 16u) / 32u > 0u ? (mW + 16u) / 32u : 1u;
+			const uint32 gh = (mH + 16u) / 32u > 0u ? (mH + 16u) / 32u : 1u;
+			if (gw != mExpoLocW || gh != mExpoLocH) {
+				NkRenderTargetDesc rtd;
+				rtd.width = gw;
+				rtd.height = gh;
+				rtd.hdr = true;
+				rtd.depth = false;
+				rtd.name = NkString("ExpoLocaleGrille");
+				mExpoLocRT.Shutdown();
+				mExpoLocRT.Init(mDevice, mTex, rtd);
+				mExpoLocW = gw;
+				mExpoLocH = gh;
+				mExpoLocGrilleEcrite = false;
+				if (!mExpoLocRT.IsValid())
+					return;
+			}
+			NkDescSetHandle set = mExpoLocSets[mExpoLocSetCursor % kExpoLocDescSets];
+			mExpoLocSetCursor++;
+			if (!set.IsValid())
+				return;
+			mDevice->BindTextureSampler(set, 0, hdrIn, samp);
+			mExpoLocRT.BeginRender(cmd, NkVec4f{0.f, 0.f, 0.f, 1.f}, false);
+			cmd->BindGraphicsPipeline(mPipeExpoLoc);
+			cmd->BindDescriptorSet(set, 0);
+			const float32 pc[4] = {(float32)gw, (float32)gh, 0.f, 0.f};
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), pc);
+			cmd->Draw(3, 1, 0, 0);
+			mExpoLocRT.EndRender(cmd);
+			mExpoLocGrilleEcrite = true;
 		}
 
 		// ── ANNEAU DE RELEVE : L'EXPOSITION REELLE REDESCEND VERS LE CPU ─────
@@ -1970,7 +2281,9 @@ void main() {
 			// exactement comme ToneLDR. VK retourne, les autres non.
 			const NkGraphicsApi api = mDevice ? mDevice->GetApi() : NkGraphicsApi::NK_GFX_API_OPENGL;
 			pc.yFlipUV = (api == NkGraphicsApi::NK_GFX_API_VULKAN || api == NkGraphicsApi::NK_GFX_API_METAL) ? -1.f : 1.f;
-			pc.pad0 = 0.f;
+			// (18/11/2026, temps-reel-realiste-5) 1 = la cible est rangee comme la profondeur (GL, pragma « @gl-flip-y ») :
+			// lue a (x, 1 - y), comme dans le TAA, pour que la carte reste a l'endroit. Un exe d'avant pousse 0.
+			pc.pad0 = (api == NkGraphicsApi::NK_GFX_API_OPENGL && NkMotionCommeGeometrieGL()) ? 1.f : 0.f;
 			pc.pad1 = 0.f;
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
@@ -2016,7 +2329,7 @@ void main() {
 					float32 reproj[16];
 					float32 blend, yFlipUV, invResW, invResH;	  // p0
 					float32 ndcYSign, clampOn, debugMode, motionOn; // p1
-					float32 motionYSign, motionUVFlip, _pad1, _pad2; // p2
+					float32 motionYSign, motionUVFlip, version, gamma; // p2
 			} pc;
 
 			memcpy(pc.reproj, &reproj, sizeof(pc.reproj));
@@ -2069,7 +2382,16 @@ void main() {
 			const bool isVK = (api == NkGraphicsApi::NK_GFX_API_VULKAN ||
 							   api == NkGraphicsApi::NK_GFX_API_METAL); // Metal = conventions VK
 			pc.yFlipUV = isVK ? -1.f : 1.f;
-			pc.ndcYSign = isDX ? 1.f : -1.f;
+			// (18/11/2026, temps-reel-realiste) SOUS OPENGL, LA PROFONDEUR EST LUE RETOURNEE (voir plus bas, UVGeo du
+			// nuanceur) ET ndcYSign VAUT +1. Le -1 n'avait ete eprouve qu'en mouvement HORIZONTAL, ou ce signe est sans
+			// effet. Banc du TAA, mouvement VERTICAL (NK_BANC_TAA_VERTICAL=1), GL, profondeur retournee : ndcYSign -1 ->
+			// 27,26 dB (FXAA 30,32) ; +1 -> 31,63 dB, C1 a C5 verts (Vulkan 32,44). NK_TAA_GEO_FLIP=0 rend les deux
+			// anciens reglages (la contre-epreuve).
+			bool retourneGeo = (api == NkGraphicsApi::NK_GFX_API_OPENGL);
+			if (const char *v = getenv("NK_TAA_GEO_FLIP"))
+				if (v[0] == '0')
+					retourneGeo = false;
+			pc.ndcYSign = (isDX || retourneGeo) ? 1.f : -1.f;
 			// Overrides de diagnostic : ces deux signes ne se VOIENT pas separement a
 			// l'oeil (le clamp de voisinage borne l'erreur), il faut pouvoir les
 			// mesurer en A/B. Servent surtout a valider un nouveau backend sans
@@ -2097,6 +2419,12 @@ void main() {
 			// `motionOn` n'est vrai que si la cible EXISTE : sans elle, le nuanceur
 			// ne doit surtout pas lire le slot de repli (cf. la liaison plus haut).
 			pc.motionOn = motionOk ? 1.f : 0.f;
+			// (18/11/2026, temps-reel-realiste-5) 2 = la cible est rangee COMME LA PROFONDEUR (sous OpenGL, la passe des
+			// vecteurs est desormais retournee comme Geometry : pragma « @gl-flip-y ») ; le nuanceur la lit alors a
+			// (x, 1 - y). Un exe d'avant pousse 1 et garde sa lecture. NK_MOTION_GL_FLIP=0 : 1, la contre-epreuve.
+			const bool motionCommeGeo = motionOk && api == NkGraphicsApi::NK_GFX_API_OPENGL && NkMotionCommeGeometrieGL();
+			if (motionCommeGeo)
+				pc.motionOn = 2.f;
 			// ── LA TROISIEME CONVENTION Y, ET ELLE SUIT CELLE DES TEXTURES ───────
 			// Le vecteur est lu dans une TEXTURE -- la cible `MotionVec`, un
 			// transient du graphe comme ToneLDR. Il suit donc la convention
@@ -2126,13 +2454,37 @@ void main() {
 			// la cible de mouvement est ecrite par une passe GEOMETRIQUE, donc elle
 			// porte l'orientation du framebuffer de rendu, celle-la meme que le blit
 			// vers l'ecran doit compenser sur DX.
+			// (18/11/2026, temps-reel-realiste) LA PROFONDEUR, ELLE, EST RETOURNEE SOUS OPENGL. Par rapport a ToneLDR, a
+			// l'historique et aux vecteurs : la sonde 5 du TAA (image 90 du banc) lisait la profondeur des fils du haut en
+			// bas et le sol comme du ciel, 4,8 % de pixels reprojetes par leur vecteur contre 49,6 % sous Vulkan et DX11 ;
+			// d'ou l'historique en blocs en mouvement. Le nuanceur lit donc uDepth a (x, 1 - y) sous GL (UVGeo, drapeau =
+			// signe NEGATIF de p2.y ; NK_TAA_GEO_FLIP=0 = la contre-epreuve). uMotion est a l'endroit (NK_MOTION_DEBUG) :
+			// sa lecture, et donc la mesure du signe ci-dessus, ne changent pas (le vertical le confirme : +1 -> 31,63 dB,
+			// -1 -> 29,04). Sur GL comme sur Vulkan, motionYSign = ndcYSign. (retourneGeo : pose plus haut.)
 			pc.motionYSign = (api == NkGraphicsApi::NK_GFX_API_OPENGL) ? 1.f : -1.f;
+			// (18/11/2026, trr5) le retournement de la passe ne change pas la VALEUR des vecteurs (calculee avant lui) : le
+			// signe reste +1 sous GL. La contre-epreuve NK_MOTION_GL_FLIP=0 nie Y dans les matrices de la passe : -1 la rend.
+			if (api == NkGraphicsApi::NK_GFX_API_OPENGL && !NkMotionCommeGeometrieGL())
+				pc.motionYSign = -1.f;
 			if (const char *v = getenv("NK_TAA_MOTION_YSIGN"))
 				if (v[0])
 					pc.motionYSign = (float32)atof(v);
 			pc.motionUVFlip = 1.f; // libre : cf. la note du nuanceur (hypothese refutee)
-			pc._pad1 = 0.f;
-			pc._pad2 = 0.f;
+			// (17/11/2026) le TAA v2 y lit ses VARIANTES de reglage : 1 + bits (NK_TAA_VARIANTE, outil de mesure ; 1 = aucune)
+			if (const char *v = getenv("NK_TAA_VARIANTE"))
+				if (v[0])
+					pc.motionUVFlip = 1.f + (float32)atoi(v);
+			if (retourneGeo)
+				pc.motionUVFlip = -pc.motionUVFlip;
+			// (17/11/2026, temps-reel-realiste) LA VERSION DU TAA (NkTAAVersion.h) : 1 = v2 (boite de variance YCoCg,
+			// Catmull-Rom, voisin le plus proche, ciel reprojete, melange pondere ; historique RGBA16F pose par
+			// NkRendererImpl.cpp), 0 = v1 (NK_TAA_V1=1, la contre-epreuve). Un exe d'avant pousse 0 ici (ancien _pad1).
+			pc.version = NkTAAVersion2() ? 1.f : 0.f;
+			// gamma de la boite de variance (0 = le defaut du nuanceur, 1,25) ; NK_TAA_GAMMA pour la regler en A/B
+			pc.gamma = 0.f;
+			if (const char *v = getenv("NK_TAA_GAMMA"))
+				if (v[0])
+					pc.gamma = (float32)atof(v);
 			pc.invResW = mW > 0 ? 1.f / (float32)mW : 0.f;
 			pc.invResH = mH > 0 ? 1.f / (float32)mH : 0.f;
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
@@ -2154,11 +2506,211 @@ void main() {
 			static int sDiag = 0;
 			if (sDiag < 5) {
 				sDiag++;
-				logger.Info("[TAA] image={7} useHistory={0} blend={1} yFlip={2} ndcY={3} motionOn={8} | ids ldr={4} hist={5} "
+				logger.Info("[TAA] image={7} useHistory={0} blend={1} yFlip={2} ndcY={3} motionOn={8} motionY={9} geoRetourne={10} | ids ldr={4} hist={5} "
 							"depth={6}\n",
 							histOk ? 1 : 0, pc.blend, pc.yFlipUV, pc.ndcYSign, (uint32)ldrIn.id, (uint32)histIn.id,
-							(uint32)depth.id, sDiag, pc.motionOn);
+							(uint32)depth.id, sDiag, pc.motionOn, pc.motionYSign, pc.motionUVFlip < 0.f ? 1 : 0);
 			}
+		}
+
+		// ── (25/11/2026, temps-reel-realiste-18) E1, L'AGRANDISSEMENT TEMPOREL ─────────────────────────────────────
+		// Le nuanceur PP_TAAU (Resources/NKRenderer/Shaders/PP_TAAU) ; voir son en-tete pour l'algorithme. Rien de ceci ne
+		// s'execute sans NK_AGRANDIR : le TAA natif (RunTAAInPass, PP_TAA) reste le chemin par defaut, intact.
+		bool NkPostProcessStack::EnsureTAAUShader() {
+			if (mShaderTAAU.IsValid())
+				return true;
+			if (mShaderTAAUEssaye || !mShaderLib)
+				return false;
+			mShaderTAAUEssaye = true;
+			auto prog = mShaderLib->LoadOrCompileVF("PP_TAAU", "", "");
+			if (prog.IsValid())
+				mShaderTAAU = mShaderLib->GetRHIHandle(prog);
+			logger.Info("[E1] nuanceur PP_TAAU : valid={0}\n", mShaderTAAU.IsValid() ? 1 : 0);
+			return mShaderTAAU.IsValid();
+		}
+
+		bool NkPostProcessStack::EnsureTAAUPipeline(NkRenderPassHandle rp) {
+			if (mPipeTAAU.IsValid())
+				return true;
+			if (!mShaderTAAU.IsValid() || !mDevice)
+				return false;
+			NkGraphicsPipelineDesc pd;
+			pd.shader = mShaderTAAU;
+			pd.depthStencil = NkDepthStencilDesc::NoDepth();
+			pd.rasterizer = NkRasterizerDesc::NoCull();
+			pd.blend = NkBlendDesc::Opaque();
+			pd.debugName = "PP_TAAU";
+			pd.renderPass = rp;
+			// 128 octets : mat4 reproj (64) + p0, p1, p2, p3 (64) -- la garantie Vulkan et les 32 DWORDs de DX12, pleins
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 128);
+			if (mTAALayout.IsValid())
+				pd.descriptorSetLayouts.PushBack(mTAALayout);
+			mPipeTAAU = mDevice->CreateGraphicsPipeline(pd);
+			logger.Info("[E1] pipeline PP_TAAU (lazy) : valid={0}\n", mPipeTAAU.IsValid() ? 1 : 0);
+			return mPipeTAAU.IsValid();
+		}
+
+		void NkPostProcessStack::RunTAAUInPass(NkICommandBuffer *cmd, NkTextureHandle ldrIn, NkTextureHandle histIn,
+											   NkTextureHandle depth, const NkMat4f &reproj, bool useHistory,
+											   NkRenderPassHandle rp, NkTextureHandle motion, uint32 renduW, uint32 renduH,
+											   float32 gigueNdcX, float32 gigueNdcY) {
+			if (!cmd || !ldrIn.IsValid() || !IsTAAEnabled() || renduW == 0u || renduH == 0u)
+				return;
+			if (!EnsureTAAUShader() || !EnsureTAAUPipeline(rp))
+				return;
+			NkSamplerHandle samp = mResources ? mResources->GetSamplerLinearClamp() : NkSamplerHandle{};
+			if (!samp.IsValid())
+				return;
+			NkDescSetHandle set = mTAASets[mTAASetCursor % kTAADescSets];
+			mTAASetCursor++;
+			if (!set.IsValid())
+				return;
+			const bool histOk = useHistory && histIn.IsValid();
+			const bool motionOk = motion.IsValid();
+			// les memes liaisons, et les memes replis, que RunTAAInPass
+			mDevice->BindTextureSampler(set, 0, ldrIn, samp);
+			mDevice->BindTextureSampler(set, 1, histOk ? histIn : ldrIn, samp);
+			mDevice->BindTextureSampler(set, 2, depth.IsValid() ? depth : ldrIn, samp);
+			mDevice->BindTextureSampler(set, 3, motionOk ? motion : (depth.IsValid() ? depth : ldrIn), samp);
+			cmd->BindGraphicsPipeline(mPipeTAAU);
+			cmd->BindDescriptorSet(set, 0);
+
+			struct PC {
+					float32 reproj[16];
+					float32 blend, yFlipUV, invSortieW, invSortieH; // p0
+					float32 ndcYSign, rejetOn, noyau, motionOn;	   // p1
+					float32 motionYSign, variantes, libre, gamma;	   // p2
+					float32 invRenduW, invRenduH, gigueU, gigueV;	   // p3
+			} pc;
+			static_assert(sizeof(PC) == 128, "E1 : 128 octets de constantes poussees");
+			memcpy(pc.reproj, &reproj, sizeof(pc.reproj));
+			pc.blend = (histOk && depth.IsValid()) ? NkTAABlend() : 0.f;
+			// ── LES CONVENTIONS Y : LES VALEURS DE RunTAAInPass, MESUREES LA (voir ses commentaires) ─────────────
+			// Les memes entrees (ToneLDR, l'historique recopie par TAA_Store, la profondeur, les vecteurs), donc les
+			// memes regles ; toute correction de l'un de ces signes se fait AUX DEUX SITES.
+			const NkGraphicsApi api = mDevice ? mDevice->GetApi() : NkGraphicsApi::NK_GFX_API_OPENGL;
+			const bool isDX = (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12);
+			const bool isVK = (api == NkGraphicsApi::NK_GFX_API_VULKAN || api == NkGraphicsApi::NK_GFX_API_METAL);
+			const bool isGL = (api == NkGraphicsApi::NK_GFX_API_OPENGL);
+			pc.yFlipUV = isVK ? -1.f : 1.f;
+			bool retourneGeo = isGL;
+			if (const char *v = getenv("NK_TAA_GEO_FLIP"))
+				if (v[0] == '0')
+					retourneGeo = false;
+			pc.ndcYSign = (isDX || retourneGeo) ? 1.f : -1.f;
+			if (const char *v = getenv("NK_TAA_YFLIP"))
+				if (v[0])
+					pc.yFlipUV = (float32)atof(v);
+			if (const char *v = getenv("NK_TAA_NDCY"))
+				if (v[0])
+					pc.ndcYSign = (float32)atof(v);
+			// le rejet par le voisinage : NK_AGRANDIR_SANS_REJET=1 (ou NK_TAA_CLAMP=0) le retire -- la contre-epreuve
+			pc.rejetOn = NkAgrandirSansRejet() ? 0.f : 1.f;
+			if (const char *v = getenv("NK_TAA_CLAMP"))
+				if (v[0] == '0')
+					pc.rejetOn = 0.f;
+			pc.noyau = NkAgrandirNoyau();
+			pc.motionOn = motionOk ? ((isGL && NkMotionCommeGeometrieGL()) ? 2.f : 1.f) : 0.f;
+			pc.motionYSign = isGL ? 1.f : -1.f;
+			if (isGL && !NkMotionCommeGeometrieGL())
+				pc.motionYSign = -1.f;
+			if (const char *v = getenv("NK_TAA_MOTION_YSIGN"))
+				if (v[0])
+					pc.motionYSign = (float32)atof(v);
+			pc.variantes = 1.f;
+			if (const char *v = getenv("NK_TAA_VARIANTE"))
+				if (v[0])
+					pc.variantes = 1.f + (float32)atoi(v);
+			if (retourneGeo)
+				pc.variantes = -pc.variantes;
+			pc.libre = 1.f;
+			pc.gamma = 0.f;
+			if (const char *v = getenv("NK_TAA_GAMMA"))
+				if (v[0])
+					pc.gamma = (float32)atof(v);
+			pc.invSortieW = mW > 0 ? 1.f / (float32)mW : 0.f;
+			pc.invSortieH = mH > 0 ? 1.f / (float32)mH : 0.f;
+			pc.invRenduW = 1.f / (float32)renduW;
+			pc.invRenduH = 1.f / (float32)renduH;
+			// LA GIGUE EN UV : le moteur translate le NDC de (gx, gy) ; en UV de cette passe, x : gx / 2 ; y : le NDC se
+			// relie a vUV.y par ndcYSign (comme la reprojection du nuanceur), donc ndcYSign x gy / 2.
+			// NK_AGRANDIR_GIGUE_Y=-1 inverse ce signe (le levier pour le refuter sur un dorsal neuf).
+			float32 signeGigueY = pc.ndcYSign;
+			if (const char *v = getenv("NK_AGRANDIR_GIGUE_Y"))
+				if (v[0] == '-')
+					signeGigueY = -signeGigueY;
+			pc.gigueU = 0.5f * gigueNdcX;
+			pc.gigueV = 0.5f * signeGigueY * gigueNdcY;
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->Draw(3, 1, 0, 0);
+
+			static int sDiag = 0;
+			if (sDiag < 3) {
+				sDiag++;
+				logger.Info("[E1] image={0} historique={1} rendu {2}x{3} -> affiche {4}x{5} gigue uv ({6}, {7}) noyau {8} "
+							"rejet {9} motionOn {10}\n",
+							sDiag, histOk ? 1 : 0, renduW, renduH, mW, mH, pc.gigueU, pc.gigueV, pc.noyau, pc.rejetOn,
+							pc.motionOn);
+			}
+		}
+
+		bool NkPostProcessStack::RunNetteteInPass(NkICommandBuffer *cmd, NkTextureHandle src, NkBlitCible cible,
+												  NkRenderPassHandle rp, float32 force) {
+			if (!cmd || !src.IsValid() || !mDevice)
+				return false;
+			if (!mShaderNettete.IsValid() && !mShaderNetteteEssaye && mShaderLib) {
+				mShaderNetteteEssaye = true;
+				auto prog = mShaderLib->LoadOrCompileVF("PP_Nettete", "", "");
+				if (prog.IsValid())
+					mShaderNettete = mShaderLib->GetRHIHandle(prog);
+				logger.Info("[E1] nuanceur PP_Nettete : valid={0}\n", mShaderNettete.IsValid() ? 1 : 0);
+			}
+			if (!mShaderNettete.IsValid() || !mTAALayout.IsValid())
+				return false;
+			if (!mPipeNettete.IsValid()) {
+				NkGraphicsPipelineDesc pd;
+				pd.shader = mShaderNettete;
+				pd.depthStencil = NkDepthStencilDesc::NoDepth();
+				pd.rasterizer = NkRasterizerDesc::NoCull();
+				pd.blend = NkBlendDesc::Opaque();
+				pd.debugName = "PP_Nettete";
+				pd.renderPass = rp;
+				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 16);
+				// la disposition du TAA (quatre echantillonneurs) : la passe n'en lit qu'un, les autres sont lies a la
+				// meme source (aucun emplacement laisse vide)
+				pd.descriptorSetLayouts.PushBack(mTAALayout);
+				mPipeNettete = mDevice->CreateGraphicsPipeline(pd);
+				logger.Info("[E1] pipeline PP_Nettete (lazy) : valid={0}\n", mPipeNettete.IsValid() ? 1 : 0);
+				if (!mPipeNettete.IsValid())
+					return false;
+			}
+			NkSamplerHandle samp = mResources ? mResources->GetSamplerLinearClamp() : NkSamplerHandle{};
+			if (!samp.IsValid())
+				return false;
+			NkDescSetHandle set = mTAASets[mTAASetCursor % kTAADescSets];
+			mTAASetCursor++;
+			if (!set.IsValid())
+				return false;
+			for (uint32 b = 0; b < 4u; ++b)
+				mDevice->BindTextureSampler(set, b, src, samp);
+			cmd->BindGraphicsPipeline(mPipeNettete);
+			cmd->BindDescriptorSet(set, 0);
+			// L'ORIENTATION : la regle d'ExecuteBlit, a l'identique (voir son commentaire, « LA REGLE DES DEUX
+			// DESTINATIONS ») ; toute correction se fait AUX DEUX SITES.
+			const bool versEcran = (cible == NkBlitCible::NK_VERS_ECRAN);
+			const bool pasOpenGL = mDevice->GetApi() != NkGraphicsApi::NK_GFX_API_OPENGL;
+			const bool estVulkan = (mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN ||
+									mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_METAL);
+			struct PC {
+					float32 invResW, invResH, yFlipUV, force;
+			} pc;
+			pc.invResW = 1.0f / (float32)(mW > 0 ? mW : 1);
+			pc.invResH = 1.0f / (float32)(mH > 0 ? mH : 1);
+			pc.yFlipUV = versEcran ? (pasOpenGL ? -1.f : +1.f) : (estVulkan ? -1.f : +1.f);
+			pc.force = force;
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->Draw(3, 1, 0, 0);
+			return true;
 		}
 
 	} // namespace renderer

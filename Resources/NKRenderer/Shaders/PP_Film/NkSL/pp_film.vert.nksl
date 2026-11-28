@@ -1,0 +1,20 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_film.vert.nksl (19/11/2026, temps-reel-realiste-10) : le MODE FILM : le triangle plein ecran de Blit, les memes
+// constantes (invResolution, yFlipUV, poids) ; NkPostProcessStack::RunFilmInPass.
+@location(0) out vec2 vUV;
+
+layout(push_constant) uniform PC {
+    vec2  invResolution;
+    float yFlipUV;
+    float poids;
+} pc;
+
+@stage(vertex)
+@entry
+void main() {
+    vec2 pos = vec2((gl_VertexID == 1) ? 3.0 : -1.0,
+                    (gl_VertexID == 2) ? 3.0 : -1.0);
+    gl_Position = vec4(pos, 0.0, 1.0);
+    vec2 uvBase = pos * 0.5 + 0.5;
+    vUV = (pc.yFlipUV < 0.0) ? vec2(uvBase.x, 1.0 - uvBase.y) : uvBase;
+}

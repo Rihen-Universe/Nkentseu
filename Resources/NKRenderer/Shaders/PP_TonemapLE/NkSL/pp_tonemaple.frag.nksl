@@ -1,0 +1,177 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_tonemaple.frag.nksl : NKRenderer : le rendu des tons AVEC L'EXPOSITION LOCALE (18/11/2026, temps-reel-realiste-6)
+// COPIE de PP_Tonemap/NkSL/pp_tonemap.frag.nksl (meme texte, au bloc « EXPOSITION LOCALE » et a la liaison 5 pres).
+// Pourquoi une variante et pas pp_tonemap lui-meme : les nuanceurs sont lus a l'execution par TOUS les executables
+// lances depuis la racine ; une liaison de plus dans pp_tonemap casserait ceux construits avant (leur jeu de
+// descripteurs n'en a que 5). Le pipeline de cette variante n'est cree et utilise que si l'exposition locale est
+// demandee (NkPostProcessStack::SetExpositionLocale). TOUTE CORRECTION DE pp_tonemap DOIT ETRE REPORTEE ICI : le banc
+// (critere_x_exposition_locale.txt, X6) compare cette variante, contraste 1, au chemin d'origine.
+// Origine : HDR + SSAO + Bloom + ACES + gamma + saturation + LUT 3D + vignette ; push_constant partage avec le VS.
+
+@location(0) in  vec2 vUV;
+@location(0) out vec4 oColor;
+
+@binding(set=0, binding=0) uniform sampler2D uHDR;
+@binding(set=0, binding=1) uniform sampler2D uBloom;
+@binding(set=0, binding=2) uniform sampler2D uSSAO;
+@binding(set=0, binding=3) uniform sampler3D uColorLUT;
+// Auto-exposure : cible 1x1 écrite par la passe PP_AutoExposure — luminance moyenne
+// logarithmique de la scène, déjà lissée temporellement. Valeur utile dans .r.
+@binding(set=0, binding=4) uniform sampler2D uAvgLuma;
+// (18/11/2026, temps-reel-realiste-6) EXPOSITION LOCALE : la grille de luminance (log2, ~W/32 x H/32) ecrite par la
+// passe PP_LocalExposure (dans AutoExposure). Lue seulement si pc.p3.z > 0.
+@binding(set=0, binding=5) uniform sampler2D uLocalLuma;
+
+layout(push_constant) uniform PC {
+    vec4 p0;   // (exposure, gamma, vignetteIntens, saturation)
+    vec4 p1;   // (bloomStrength, lutStrength, yFlipUV, lutSize)
+    vec4 p2;   // (autoExpStrength, autoExpKey, bloomYFlip, hdrClamp)
+    vec4 p3;   // (exposureMin, exposureMax, expo. locale : contraste des hautes lumieres (0 = eteinte), des ombres)
+} pc;
+
+vec3 ACESFilm(vec3 x) {
+    const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+    return clamp((x*(a*x+b)) / (x*(c*x+d)+e), 0.0, 1.0);
+}
+
+@stage(fragment)
+@entry
+void main() {
+    float exposure       = pc.p0.x;
+    float gamma          = pc.p0.y;
+    float vignetteIntens = pc.p0.z;
+    float saturation     = pc.p0.w;
+    float bloomStr       = pc.p1.x;
+    float autoExpStr     = pc.p2.x;
+    float autoExpKey     = pc.p2.y;
+    // bloomYFlip (pc.p2.z) : sur DX le BLOOM est stocké Y-UP (chaîne down/up via VS
+    // plein écran) alors que le HDR est Y-DOWN (VS 3D Y-négaté) → le tonemap doit
+    // échantillonner uBloom avec V INVERSÉ relativement au HDR, sinon le glow apparaît
+    // en MIROIR vertical ("ghost"/croissant sous la source). VK/GL : bloomYFlip=0.
+    // IMPORTANT : la SSAO est ALIGNÉE avec le HDR (même orientation, vérifié par dump RT)
+    // → on l'échantillonne à vUV, PAS bloomUV. La flipper assombrissait l'AO au mauvais
+    // endroit → objets quasi invisibles (régression). Seul uBloom utilise bloomUV.
+    float bloomYFlip     = pc.p2.z;
+    vec2  bloomUV        = vec2(vUV.x, mix(vUV.y, 1.0 - vUV.y, bloomYFlip));
+
+    // Auto-exposure V1 : luminance moyenne RÉELLE de la scène, mesurée par la passe
+    // PP_AutoExposure (moyenne logarithmique de 256 échantillons + adaptation
+    // temporelle) et lue dans une cible 1x1.
+    // La V0 échantillonnait UN SEUL pixel — le centre du RT de bloom — comme proxy du
+    // niveau de la scène : une source vive au centre écrasait l'exposition de toute
+    // l'image, et une scène sombre hors du centre restait sous-exposée.
+    if (autoExpStr > 0.001) {
+        float avgLuma = texture(uAvgLuma, vec2(0.5)).r;
+        if (avgLuma > 0.0) {
+            float autoExp = autoExpKey / max(avgLuma, 0.0001);
+            autoExp = clamp(autoExp, pc.p3.x, pc.p3.y);
+            exposure = mix(exposure, autoExp, clamp(autoExpStr, 0.0, 1.0));
+        }
+    }
+
+    // Garde-fou HDR (pc.p2.w) : borne max des valeurs HDR. 0 = desactive. Protege
+    // d'un emballement de brillance (scene sur-exposee -> bloom geant). Inoffensif
+    // sur un rendu sain (HDR de scene normal < ~16). Configurable / NK_HDR_CLAMP.
+    float hdrClamp = pc.p2.w;
+
+    // HDR * exposure, * SSAO (assombrit les zones occluses), + Bloom.
+    // LA COUVERTURE VOYAGE AVEC LA COULEUR : le PBR ecrit deja alpha = 1 sur la
+    // geometrie, et la passe Geometry efface avec l'alpha demande -- la cible
+    // HDR porte donc une couverture juste. L'ecraser plus bas la detruisait
+    // pour toute la suite, et rendait impossible la sortie a fond transparent :
+    // il fallait rendre DEUX fois, sur fond noir puis blanc, pour la
+    // reconstruire par difference. Un tonemap agit sur la LUMINANCE ; il n'a
+    // aucune raison de toucher a la couverture.
+    // L'EXPOSITION VIENT EN DERNIER, JUSTE AVANT LE TONEMAP.
+    // Elle ne multipliait que uHDR ; le bloom, lui, était ajouté APRÈS, sans
+    // jamais être exposé. Conséquence : aucune valeur d'exposition — ni la
+    // manuelle, ni l'automatique à sa borne basse — ne pouvait assombrir un
+    // halo. Sur un émissif à 100, la scène tombait bien à 5 (sous le seuil de
+    // saturation d'ACES, ~9) mais le bloom continuait de livrer ~150 : le
+    // disque blanc plat survivait à tout réglage. La chaîne correcte compose
+    // d'abord la scène et son halo, PUIS expose l'ensemble.
+    // (Rihen, 14 août : « quelque chose réinjecte de l'énergie après
+    // l'exposition ». C'était exactement ça.)
+    vec4  hdrS  = texture(uHDR, vUV);
+    vec3  scene = hdrS.rgb;
+    if (hdrClamp > 0.0) scene = min(scene, vec3(hdrClamp));
+    float ao    = texture(uSSAO, vUV).r;        // SSAO aligné HDR → vUV (PAS bloomUV)
+    scene *= ao;
+    vec3  bloom = texture(uBloom, bloomUV).rgb; // bloom Y-up sur DX → bloomUV
+    scene += bloom * bloomStr;
+
+    // EXPOSITION LOCALE (18/11/2026, temps-reel-realiste-6), Unreal 5 « Local Exposure » en petit
+    // (Tests\temps_reel_realiste\listes\critere_x_exposition_locale.txt). BASE = moyenne bilaterale de log2 L sur les
+    // cases voisines de la grille (tente de 1,5 case x proximite de luminance, sigma kSig EV) : une case de l'autre cote
+    // d'un bord franc (la baie contre le mur) ne compte presque pas, d'ou l'absence de halo. Le facteur ne depend que de
+    // la base : le DETAIL (pixel / base) reste. GENOU kGenou : rien ne bouge a moins de kGenou EV du gris moyen (la
+    // luminance que l'exposition amene a la cle) ; au-dela, l'ecart de la base est multiplie par le contraste
+    // (pc.p3.z hautes lumieres, pc.p3.w ombres ; 1 = rien).
+    if (pc.p3.z > 0.0) {
+        const float kSig   = 1.0;
+        const float kGenou = 1.0;
+        float cH = pc.p3.z;
+        float cS = (pc.p3.w > 0.0) ? pc.p3.w : 1.0;
+        float lp = log(max(dot(hdrS.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.000001)) * 1.44269504;
+        vec2 gs = vec2(textureSize(uLocalLuma, 0));
+        vec2 g  = vUV * gs - 0.5;
+        // 3 x 3 cases autour de la plus proche, tente de rayon 1,5 case : la case qui sort du voisinage quand la plus
+        // proche change est a 1,5 case, de poids nul (continu). 9 lectures (16 en 4 x 4 : cout X4, serie_w5).
+        vec2 g0 = floor(g + 0.5);
+        float sw = 0.0;
+        float sb = 0.0;
+        for (int j = -1; j <= 1; j = j + 1) {
+            for (int i = -1; i <= 1; i = i + 1) {
+                vec2 c  = clamp(g0 + vec2(float(i), float(j)), vec2(0.0, 0.0), gs - 1.0);
+                float b = textureLod(uLocalLuma, (c + 0.5) / gs, 0.0).r;
+                vec2 d  = abs(g - (g0 + vec2(float(i), float(j))));
+                float ws = max(1.0 - d.x * 0.6666667, 0.0) * max(1.0 - d.y * 0.6666667, 0.0);
+                float dr = (lp - b) / kSig;
+                float w  = ws * exp(-0.5 * dr * dr);
+                sw = sw + w;
+                sb = sb + w * b;
+            }
+        }
+        float base = (sb + 0.001 * lp) / (sw + 0.001);
+        float cle  = (autoExpKey > 0.0) ? autoExpKey : 0.18;
+        float mid  = log(max(cle / max(exposure, 0.000001), 0.000001)) * 1.44269504;
+        float dHi  = max(base - mid - kGenou, 0.0);
+        float dLo  = max(mid - kGenou - base, 0.0);
+        float lgE  = -(1.0 - cH) * dHi + (1.0 - cS) * dLo;
+        scene *= exp(lgE * 0.69314718);
+    }
+
+    vec3  hdr   = scene * exposure;
+    if (hdrClamp > 0.0) hdr = min(hdr, vec3(hdrClamp));
+
+    // Tonemap ACES filmic.
+    vec3 mapped = ACESFilm(hdr);
+
+    // Gamma manuel (VK swapchain sRGB gère le gamma → pc.gamma=1.0 côté VK).
+    if (gamma > 1.01) mapped = pow(mapped, vec3(1.0 / gamma));
+
+    // Saturation.
+    if (abs(saturation - 1.0) > 0.01) {
+        float lum = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
+        mapped = clamp(mix(vec3(lum), mapped, saturation), 0.0, 1.0);
+    }
+
+    // Color Grading LUT 3D (bias texel pour éviter le bleed aux bords).
+    float lutStrength = pc.p1.y;
+    float lutSize     = pc.p1.w;
+    if (lutStrength > 0.001 && lutSize > 0.5) {
+        vec3 lutCoord = clamp(mapped, 0.0, 1.0)
+                      * ((lutSize - 1.0) / lutSize)
+                      + (0.5 / lutSize);
+        vec3 graded   = texture(uColorLUT, lutCoord).rgb;
+        mapped = mix(mapped, graded, clamp(lutStrength, 0.0, 1.0));
+    }
+
+    // Vignette.
+    if (vignetteIntens > 0.001) {
+        vec2 uv = vUV * 2.0 - 1.0;
+        mapped *= clamp(1.0 - dot(uv, uv) * vignetteIntens, 0.0, 1.0);
+    }
+
+    oColor = vec4(mapped, hdrS.a);
+}

@@ -224,6 +224,107 @@ static void TestWorldRoundTrip() {
 	EXPECT_TRUE(foundBoth);
 }
 
+// =============================================================================
+// TEST 3 (27/11/2026, ecs-std-6) : la TABLE DE CORRESPONDANCE des NkEntityId.
+// CRITÈRES (écrits AVANT la mesure) : un composant NK_REFLECT « Lien » (cible : EntityId, poids). Dans src, a -> b,
+// b -> a, c -> x (x vivant, HORS de la liste écrite {a, b, c}). Écrits par SerializeEntities, passés en JSON, relus par
+// DeserializeEntities dans un monde DÉJÀ PEUPLÉ (5 entités, 2 détruites puis recréées : index et générations
+// différents de src) : a'.cible == b', b'.cible == a', c'.cible nul ; poids 1, 2, 3 ; écriture : 2 liées, 1 hors
+// du fichier ; relecture : 2 liées, 1 nulle. Une archive à l'ANCIENNE (cible = un Pack() brut, en nombre) : relue
+// NULLE (jamais l'index brut), 1 hors du fichier. Contre-épreuve (mutation MT, sans la table) : a'.cible != b'.
+// =============================================================================
+struct Lien {
+		NkEntityId cible;
+		float32 poids;
+};
+NK_COMPONENT(Lien)
+NK_REFLECT_BEGIN(Lien)
+NK_FIELD_EX(cible, ::nkentseu::ecs::reflect::NkFieldType::EntityId)
+NK_FIELD_EX(poids, ::nkentseu::ecs::reflect::NkFieldType::Float32)
+NK_REFLECT_END(Lien)
+
+static void TestEntityRefTable() {
+	printf("[TEST] table de correspondance des NkEntityId\n");
+	NkRegisterComponentReflection<Lien>();
+
+	NkWorld *src = new NkWorld();
+	const NkEntityId x = src->CreateEntity();
+	const NkEntityId a = src->CreateEntity();
+	const NkEntityId b = src->CreateEntity();
+	const NkEntityId c = src->CreateEntity();
+	src->Add<Lien>(a, Lien{b, 1.f});
+	src->Add<Lien>(b, Lien{a, 2.f});
+	src->Add<Lien>(c, Lien{x, 3.f});
+	const NkEntityId liste[3] = {a, b, c};
+	NkArchive ar;
+	serialization::NkEntityRefStats ecrit;
+	EXPECT_TRUE(serialization::SerializeEntities(*src, liste, 3u, ar, &ecrit));
+	NkString json;
+	EXPECT_TRUE(NkJSONWriter::WriteArchive(ar, json, false));
+	printf("    JSON : %.400s\n", json.CStr());
+
+	NkWorld *dst = new NkWorld();
+	NkEntityId peuple[5];
+	for (int i = 0; i < 5; ++i) {
+		peuple[i] = dst->CreateEntity();
+	}
+	dst->Destroy(peuple[1]);
+	dst->Destroy(peuple[3]);
+	(void)dst->CreateEntity();
+	NkArchive ar2;
+	NkString err;
+	EXPECT_TRUE(NkJSONReader::ReadArchive(json.View(), ar2, &err));
+	NkVector<NkEntityId> neuves;
+	serialization::NkEntityRefStats relu;
+	EXPECT_TRUE(serialization::DeserializeEntities(*dst, ar2, &neuves, &relu));
+	EXPECT_EQ(neuves.Size(), static_cast<nk_size>(3));
+	const Lien *la = neuves.Size() == 3 ? dst->Get<Lien>(neuves[0]) : nullptr;
+	const Lien *lb = neuves.Size() == 3 ? dst->Get<Lien>(neuves[1]) : nullptr;
+	const Lien *lc = neuves.Size() == 3 ? dst->Get<Lien>(neuves[2]) : nullptr;
+	const bool trois = la != nullptr && lb != nullptr && lc != nullptr;
+	printf("    ecrit : %u liees, %u nulles, %u hors ; relu : %u liees, %u nulles, %u hors\n", ecrit.liees, ecrit.nulles,
+		   ecrit.horsFichier, relu.liees, relu.nulles, relu.horsFichier);
+	if (trois) {
+		printf("    a' (%u,%u) -> (%u,%u) ; b' (%u,%u) -> (%u,%u) ; c' -> valide %d ; src a (%u,%u) b (%u,%u)\n",
+			   neuves[0].index, neuves[0].gen, la->cible.index, la->cible.gen, neuves[1].index, neuves[1].gen,
+			   lb->cible.index, lb->cible.gen, lc->cible.IsValid() ? 1 : 0, a.index, a.gen, b.index, b.gen);
+	}
+	EXPECT_TRUE(trois);
+	EXPECT_TRUE(trois && la->cible == neuves[1]);
+	EXPECT_TRUE(trois && lb->cible == neuves[0]);
+	EXPECT_TRUE(trois && !lc->cible.IsValid());
+	EXPECT_TRUE(trois && la->poids == 1.f && lb->poids == 2.f && lc->poids == 3.f);
+	EXPECT_TRUE(!(neuves.Size() == 3 && neuves[0] == a)); // le monde peuplé donne bien d'autres index
+	EXPECT_EQ(ecrit.liees, 2u);
+	EXPECT_EQ(ecrit.horsFichier, 1u);
+	EXPECT_EQ(relu.liees, 2u);
+	EXPECT_EQ(relu.nulles, 1u);
+	EXPECT_EQ(relu.horsFichier, 0u);
+
+	// Une archive à l'ANCIENNE : la cible en Pack() brut (un nombre), qui désigne une entité VIVANTE de dst.
+	NkArchive lien;
+	lien.SetUInt64("cible", peuple[0].Pack());
+	lien.SetFloat32("poids", 4.f);
+	NkArchive ent;
+	ent.SetUInt32("id", 1u);
+	ent.SetObject("Lien", lien);
+	NkVector<NkArchive> une;
+	une.PushBack(ent);
+	NkArchive ancienne;
+	ancienne.SetObjectArray("entities", une);
+	NkVector<NkEntityId> neuve;
+	serialization::NkEntityRefStats brut;
+	EXPECT_TRUE(serialization::DeserializeEntities(*dst, ancienne, &neuve, &brut));
+	const Lien *ld = neuve.Size() == 1 ? dst->Get<Lien>(neuve[0]) : nullptr;
+	printf("    ancienne : cible valide %d, poids %.1f, %u hors\n", ld != nullptr && ld->cible.IsValid() ? 1 : 0,
+		   ld != nullptr ? ld->poids : -1.f, brut.horsFichier);
+	EXPECT_TRUE(ld != nullptr && !ld->cible.IsValid());
+	EXPECT_TRUE(ld != nullptr && ld->poids == 4.f);
+	EXPECT_EQ(brut.horsFichier, 1u);
+	delete dst;
+	delete src;
+}
+
 int main() {
 	printf("======================================================\n");
 	printf("  NKECS - Serialisation niveau ENTITE / MONDE\n");
@@ -231,6 +332,7 @@ int main() {
 
 	TestEntityRoundTrip();
 	TestWorldRoundTrip();
+	TestEntityRefTable();
 
 	printf("======================================================\n");
 	printf("  Results: %d passed, %d failed\n", s_pass, s_fail);

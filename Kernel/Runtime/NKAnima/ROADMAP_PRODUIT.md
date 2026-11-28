@@ -103,6 +103,35 @@ livré, NKCollision orienté anim pour la physique), pas un outil externe.
 > **incrémentalement** vers cette spec. État actuel (NkAnimaEditor) = embryon : Timeline §3
 > (transport+keyframes+scrub) + aperçu squelette 2D (préfigure Viewport §2/§7).
 
+### Les trois familles d'animation (décision de Rodolf, 20/10/2026)
+
+Rodolf : « ajoute donc dans le système d'animation l'animation style Unreal ; donc on a les animations style
+Cascadeur, Character Animator et Unreal, qui vont nous permettre de définir des animations globales et variées,
+procédurales aussi, et qui pourront être pilotées par des agents d'IA ». NKAnima porte les trois familles, sur un
+même squelette et un même modèle de pose :
+
+| Famille | Ce qu'elle apporte | Où elle vit déjà, ou viendra |
+| --- | --- | --- |
+| **Cascadeur** : la pose-clé et la physique | Des poses reliées par des trajectoires continues ; la physique dosable de 0 à 100 % (le centre de masse balistique, l'équilibre) ; l'exagération après coup, sur la déformation | M1, M3 (livrés en partie) |
+| **Character Animator** (Adobe) : la performance | Le personnage joué en direct : le visage et les lèvres suivis depuis la voix ou la caméra, des déclencheurs de gestes, des comportements automatiques (respirer, cligner, marcher avec un style : fier, furtif, pressé) | À ouvrir : relie le rig facial (unités d'action, 52 courbes ARKit) et la voix (visèmes) |
+| **Unreal** : l'animation procédurale à l'exécution | Machines à états et espaces de mélange, IK du corps entier, Control Rig (un rig piloté par du code), motion matching, animation physique ; le visage de MetaHuman piloté par les mêmes courbes ARKit | M2 (machines à états, mélanges, reciblage), M0 (IK) ; le reste à ouvrir |
+
+**Ce que les trois servent ensemble : des animations globales, variées pour chaque personnage.** Une animation
+globale (marcher, courir, sauter, sourire, grimacer de douleur) a un **noyau commun**, ce qui fait qu'on la
+reconnaît, et chaque personnage y ajoute sa **signature** : un petit vecteur de paramètres (longueur du pas,
+balancement des bras, penche du tronc, boiterie ; poids des unités d'action, asymétrie, vitesse d'apparition et de
+retour, raideur de base). La signature est tirée une fois à la création du personnage (pour PV3DE, par la
+civilisation, comme ses traits) et figée par sa graine : le même personnage sourit et marche toujours à sa façon, et
+deux personnages ne le font pas pareil. Les outils des trois familles exécutent la signature ; ils ne la décident
+pas. Origine : la lecture du mémoire PV3DE (20/10), où Rodolf demande « des styles de marche, de course, de saut, de
+mimique variés selon les patients, chacun ayant sa manière, alors qu'on retrouve les mêmes (le sourire, la douleur)
+sur plusieurs individus ».
+
+**Pilotées par des agents d'IA** : un agent choisit l'animation globale, son intensité et son moment (la couche
+acteur et directeur, M4bis : le modèle de langue hors de la boucle temps réel, une sortie structurée validée par
+schéma) ; la famille qui l'exécute et la signature du personnage font le reste. Ordre : après le mémoire PV3DE et le
+chantier des formes correctives de pose ; rien n'est ouvert avant que Rodolf le place dans la file.
+
 ## Contexte de décision (2026-06-27)
 
 - L'autre IA tient **NKCode + NKReflection**. Rihen est libre sur le reste.

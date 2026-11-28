@@ -169,6 +169,8 @@ namespace nkentseu {
 			bool WriteTexture(NkTextureHandle t, const void *p, uint32 rp) override;
 			bool WriteTextureRegion(NkTextureHandle t, const void *p, uint32 x, uint32 y, uint32 z, uint32 w, uint32 h,
 									uint32 d2, uint32 mip, uint32 layer, uint32 rp) override;
+			bool WriteTextureRegionAsync(NkTextureHandle t, const void *p, uint32 x, uint32 y, uint32 z, uint32 w, uint32 h,
+										 uint32 d2, uint32 mip, uint32 layer, uint32 rp) override; // (19/11, trr9)
 			bool GenerateMipmaps(NkTextureHandle t, NkFilter f) override;
 
 			NkSamplerHandle CreateSampler(const NkSamplerDesc &d) override;
@@ -247,6 +249,17 @@ namespace nkentseu {
 			}
 
 			void OnResize(uint32 w, uint32 h) override;
+
+			// (18/11/2026, temps-reel-realiste-3) LE CHRONO GPU VULKAN, le contrat de NkOpenglTimestamp.cpp : le tampon de
+			// commandes ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus
+			// ancien resultat disponible du chrono k et le consomme, sans jamais bloquer. Avant : aucun horodatage en
+			// Vulkan (plan du 17/11, « instrument manquant »). Rien n'est cree tant que personne ne mesure.
+			bool GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) override;
+			float32 GetTimestampPeriodNs() override {
+				return 1.f; // les resultats sont deja convertis en nanosecondes (limits.timestampPeriod)
+			}
+			void VkChronoEcrire(VkCommandBuffer cb, uint32 idx); ///< NkVulkanCommandBuffer::WriteTimestamp
+			void VkChronoDebutCommandes(VkCommandBuffer cb);	 ///< NkVulkanCommandBuffer::Begin : la remise a zero
 
 			void *GetNativeDevice() const override {
 				return mDevice;
@@ -433,6 +446,40 @@ namespace nkentseu {
 			uint64 mFrameNumber = 0;
 			bool mFrameAcquired = false;
 			bool mFrameSubmitted = false;
+
+			// (18/11/2026, temps-reel-realiste-3) le chrono GPU : une tranche de requetes par image en vol
+			static constexpr uint32 kNkVkChronos = 64;	   ///< chronos (2 requetes chacun) par tranche
+			static constexpr uint32 kNkVkChronoAnneau = 8; ///< resultats gardes par chrono entre deux lectures
+			VkQueryPool mChronoPool = VK_NULL_HANDLE;
+			bool mChronoRefuse = false;
+			float64 mChronoPeriodeNs = 1.0;
+			uint64 mChronoDebuts[MAX_FRAMES] = {}, mChronoFins[MAX_FRAMES] = {}; ///< requetes ecrites, par tranche
+			bool mChronoRemis[MAX_FRAMES] = {};									  ///< tranche remise a zero dans cette image
+			uint64 mChronoRes[kNkVkChronos][kNkVkChronoAnneau][2] = {};
+			uint32 mChronoResN[kNkVkChronos] = {}, mChronoResLu[kNkVkChronos] = {};
+			void ChronoRecolter(uint32 tranche);
+
+			// (19/11/2026, temps-reel-realiste-9) les ecritures de texture SANS ATTENTE en vol : liberees quand leur
+			// barriere de fin est passee (ecriture suivante, debut d'image, destruction de leur texture, arret)
+			struct NkVkEnvoiDiffere {
+					VkFence fence = VK_NULL_HANDLE;
+					VkCommandBuffer cmd = VK_NULL_HANDLE;
+					NkBufferHandle stage;
+					uint64 tex = 0u;
+					uint64 taille = 0u; ///< la taille du tampon de transit (il est garde pour un envoi suivant)
+			};
+			NkVector<NkVkEnvoiDiffere> mEnvoisDifferes;
+			threading::NkMutex mEnvoisMutex;
+			// les tampons de transit liberes, GARDES pour les envois suivants (128 Mo au plus) : ni allocation ni premiere
+			// ecriture de pages a chaque envoi (le volume des sondes, 32 Mo, coutait jusqu'a 77 ms : serie z10)
+			struct NkVkTransitLibre {
+					NkBufferHandle h;
+					uint64 taille = 0u;
+			};
+			NkVector<NkVkTransitLibre> mTransitsLibres;
+			uint64 mTransitsLibresOctets = 0u;
+			/// libere les envois finis ; `attendre` : attend ceux de la texture `tex` (0 : tous) avant
+			void EnvoisDifferesRecolter(bool attendre, uint64 tex);
 
 			NkUnorderedMap<uint64, NkVkBuffer> mBuffers;
 			NkUnorderedMap<uint64, NkVkTexture> mTextures;

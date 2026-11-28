@@ -301,8 +301,12 @@ def retirerprojetssansdependances():
 with workspace("Nkentseu", location="."):
     nkentseutoolchain()
 
-    dutc(enable=True, allow=["NKCore_Tests", "NKMath_Tests", "NKContainers_Tests", "NKMemory_Tests", "NKPhysics_Tests", "NKFileSystem_Tests", "NKStream_Tests", "NKReflection_Tests", "NKWindow_Tests", "NKCamera_Tests", "NKCollision_Tests", "NKImage_Tests", "NKPlatform_Tests", "NKLogger_Tests", "NKTime_Tests", "Noge_Tests", "NKThreading_Tests", "NKNetwork_Tests", "NKSerialization_EnteteParapluie_Tests", "NKVFX_Tests", "NKAnima_Tests", "NKSerialization_Smoke_Tests", "NKECS_EntitySerialization_Tests", "NKXR_Xr_Tests", "NKAudio_Audio_Tests", "NKSerialization_ReflectSerializer_Tests", "NKSerialization_ReflectPhase3_Tests", "NKSerialization_ReflectObjContainer_Tests", "NKSerialization_Bench_Tests", "NKECS_ReflectBridge_Tests", "NKECS_Hierarchy_Tests", "NKXR_Ar_Tests", "NKSerialization_ReflectPhase5_Tests", "NKRenderer_Tests", "NKImage_TextureBake_Tests", "NKRenderer_TextureAsset_Tests", "NKFont_Tests", "NKImage_Palette_Tests", "NKNavigation_Tests", "NKCanvas_Tests"])  # reouverture module par module (2026-09-04, Rodolf : « on suit ta recommandation »)
-    dute(enable=True, allow=["NKCore_Tests", "NKMath_Tests", "NKContainers_Tests", "NKMemory_Tests", "NKPhysics_Tests", "NKFileSystem_Tests", "NKStream_Tests", "NKReflection_Tests", "NKWindow_Tests", "NKCamera_Tests", "NKCollision_Tests", "NKImage_Tests", "NKPlatform_Tests", "NKLogger_Tests", "NKTime_Tests", "Noge_Tests", "NKThreading_Tests", "NKNetwork_Tests", "NKSerialization_EnteteParapluie_Tests", "NKVFX_Tests", "NKAnima_Tests", "NKSerialization_Smoke_Tests", "NKECS_EntitySerialization_Tests", "NKXR_Xr_Tests", "NKAudio_Audio_Tests", "NKSerialization_ReflectSerializer_Tests", "NKSerialization_ReflectPhase3_Tests", "NKSerialization_ReflectObjContainer_Tests", "NKSerialization_Bench_Tests", "NKECS_ReflectBridge_Tests", "NKECS_Hierarchy_Tests", "NKXR_Ar_Tests", "NKSerialization_ReflectPhase5_Tests", "NKRenderer_Tests", "NKImage_TextureBake_Tests", "NKRenderer_TextureAsset_Tests", "NKFont_Tests", "NKImage_Palette_Tests", "NKNavigation_Tests", "NKCanvas_Tests"])
+    # NKORA (19/11) : ses tests ne sont autorises QUE si NK_NKORA=1 ; sans la variable, Jenga refusait la liste
+    # (projets absents) et bloquait toutes les constructions. Corrige par le coordinateur.
+    _NKORA_TESTS = (["NkoraCore_Tests", "NkoraRegles_Tests", "NkoraVue_Tests", "NkoraIA_Tests", "NkoraSession_Tests",
+                     "NkoraEcrans_Tests", "NkoraAnimation_Tests", "NkoraSon_Tests"] if os.environ.get("NK_NKORA") == "1" else [])
+    dutc(enable=True, allow=["NKCore_Tests", "NKMath_Tests", "NKContainers_Tests", "NKMemory_Tests", "NKPhysics_Tests", "NKFileSystem_Tests", "NKStream_Tests", "NKReflection_Tests", "NKWindow_Tests", "NKCamera_Tests", "NKCollision_Tests", "NKImage_Tests", "NKPlatform_Tests", "NKLogger_Tests", "NKTime_Tests", "Noge_Tests", "NKThreading_Tests", "NKNetwork_Tests", "NKSerialization_EnteteParapluie_Tests", "NKVFX_Tests", "NKAnima_Tests", "NKSerialization_Smoke_Tests", "NKECS_EntitySerialization_Tests", "NKXR_Xr_Tests", "NKAudio_Audio_Tests", "NKSerialization_ReflectSerializer_Tests", "NKSerialization_ReflectPhase3_Tests", "NKSerialization_ReflectObjContainer_Tests", "NKSerialization_Bench_Tests", "NKECS_ReflectBridge_Tests", "NKECS_Hierarchy_Tests", "NKXR_Ar_Tests", "NKSerialization_ReflectPhase5_Tests", "NKRenderer_Tests", "NKImage_TextureBake_Tests", "NKRenderer_TextureAsset_Tests", "NKFont_Tests", "NKImage_Palette_Tests", "NKNavigation_Tests", "NKCanvas_Tests", "NKECS_FreeList_Tests", "NKAngelScript_Tests"] + _NKORA_TESTS)  # reouverture module par module (2026-09-04, Rodolf : « on suit ta recommandation »)
+    dute(enable=True, allow=["NKCore_Tests", "NKMath_Tests", "NKContainers_Tests", "NKMemory_Tests", "NKPhysics_Tests", "NKFileSystem_Tests", "NKStream_Tests", "NKReflection_Tests", "NKWindow_Tests", "NKCamera_Tests", "NKCollision_Tests", "NKImage_Tests", "NKPlatform_Tests", "NKLogger_Tests", "NKTime_Tests", "Noge_Tests", "NKThreading_Tests", "NKNetwork_Tests", "NKSerialization_EnteteParapluie_Tests", "NKVFX_Tests", "NKAnima_Tests", "NKSerialization_Smoke_Tests", "NKECS_EntitySerialization_Tests", "NKXR_Xr_Tests", "NKAudio_Audio_Tests", "NKSerialization_ReflectSerializer_Tests", "NKSerialization_ReflectPhase3_Tests", "NKSerialization_ReflectObjContainer_Tests", "NKSerialization_Bench_Tests", "NKECS_ReflectBridge_Tests", "NKECS_Hierarchy_Tests", "NKXR_Ar_Tests", "NKSerialization_ReflectPhase5_Tests", "NKRenderer_Tests", "NKImage_TextureBake_Tests", "NKRenderer_TextureAsset_Tests", "NKFont_Tests", "NKImage_Palette_Tests", "NKNavigation_Tests", "NKCanvas_Tests", "NKAngelScript_Tests"] + _NKORA_TESTS)
 
     configurations(["Debug", "Release"])
 
@@ -547,6 +551,13 @@ with workspace("Nkentseu", location="."):
     with includeprive("Kernel/Splat/NKSplat.jenga"):
         pass
 
+    # NKGeometry et NKCharacterStudio (25/11/2026, Rodolf : « NKCharacter Studio, avec son NKGeometry », d'abord le
+    # visage ; agent nkcharacter-visage). includeprive : sans effet si les dossiers manquent.
+    with includeprive("Kernel/Runtime/NKGeometry/NKGeometry.jenga"):
+        pass
+    with includeprive("Applications/NKCharacterStudio/NKCharacterStudio.jenga"):
+        pass
+
     # NKNavigation (NavMesh + pathfinding A*, sur NKCollision -- raycast reel
     # de sondage walkable). Voir Engine/Noge/ROADMAP.md, pilier Navigation IA.
     with include("Kernel/Runtime/NKNavigation/NKNavigation.jenga"):
@@ -599,6 +610,12 @@ with workspace("Nkentseu", location="."):
     # depend). Sans cette inclusion le module serait declare dans le registre et
     # JAMAIS construit -- « declare mais pas honore » au niveau du build.
     with include("Kernel/Runtime/NKVFX/NKVFX.jenga"):
+        pass
+
+    # NKBlueprint (26/11/2026, PRIVE ; decision de Rodolf : « oui » ; agent scripts-9) : le format et la machine des
+    # Blueprints, dans le sous-module prive Kernel/Blueprint (depot Rihen-Universe/NKBlueprint), comme Kernel/AI.
+    # Clients : Noge et Unkeny. Sans le depot prive, retirerprojetssansdependances() les retire en cascade.
+    with includeprive("Kernel/Blueprint/NKBlueprint/NKBlueprint.jenga"):
         pass
 
     # ===== Sous-systeme IA (Kernel/AI) — construit bottom-up =====
@@ -740,6 +757,14 @@ with workspace("Nkentseu", location="."):
     with include("Applications/NkQualityProfileTest/NkQualityProfileTest.jenga"):
         pass
     with includeprive("Engine/Noge/Applications/NkSystemsRevivalTest/NkSystemsRevivalTest.jenga"):
+        pass
+    # Banc de conduite des fiches techniques (18/11/2026), console sans fenetre
+    with includeprive("Engine/Noge/Applications/NkBancConduite/NkBancConduite.jenga"):
+        pass
+    # Vue conducteur d'une fiche technique (18/11/2026) : camera a l'oeil, planche, volant qui braque
+    with includeprive("Engine/Noge/Applications/NkPosteConduite/NkPosteConduite.jenga"):
+        pass
+    with includeprive("Engine/Noge/Applications/NkIleDemo/NkIleDemo.jenga"):
         pass
     with include("Applications/NkFBXParityDemo/NkFBXParityDemo.jenga"):
         pass
@@ -1005,7 +1030,18 @@ with workspace("Nkentseu", location="."):
     with include("Kernel/Runtime/NKECS/NKECS.jenga"):
         pass
 
+    # (26/11/2026, agent scripts-6, décision du coordinateur) NKBlueprint : le format et la machine des Blueprints,
+    # COPIÉS d'Unkeny (inchangé), pour Noge. Enregistré AVANT Noge, qui lit %{NKBlueprint.location}.
+    # (26/11/2026, scripts-9) DÉPLACÉ : le module vit dans le sous-module PRIVÉ Kernel/Blueprint (décision de Rodolf) et
+    # s'inclut par includeprive() avant le sous-système IA, plus haut. L'ancienne inclusion, gardée pour mémoire :
+    # with include("Kernel/Runtime/NKBlueprint/NKBlueprint.jenga"):
+    #     pass
+
     with includeprive("Engine/Noge/Noge.jenga"):
+        pass
+
+    # (26/11/2026, ecs-std-2) la partie scripts de Noge pour le mobile et le web (NogeScripts, NogeScripts_Banc).
+    with includeprive("Engine/Noge/NogeScriptsPortable.jenga"):
         pass
 
     with includeprive("Applications/Nogee/Nogee.jenga"):
@@ -1140,6 +1176,12 @@ with workspace("Nkentseu", location="."):
 
     with includeprive("Labo/Mou/Mou.jenga"):
         pass
+
+    # NKORA (19/11/2026) : le Ludo multi-styles (Labo/NKORA). Inclus seulement avec NK_NKORA=1 tant que ses
+    # projets n'ont pas ete construits sur toutes les plateformes ; sans la variable, rien ne change.
+    if os.environ.get("NK_NKORA") == "1":
+        with includeprive("Labo/NKORA/NKORA.jenga"):
+            pass
 
     with include("Applications/NkImeTest/NkImeTest.jenga"):
         pass

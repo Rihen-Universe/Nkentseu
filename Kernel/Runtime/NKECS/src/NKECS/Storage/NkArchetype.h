@@ -478,6 +478,12 @@ namespace nkentseu {
 					return mNumEntries - static_cast<uint32>(mFreeList.Size());
 				}
 
+				// (25/11/2026) CONTRE-ÉPREUVE SEULEMENT (tests/test_free_list.cpp) : 256 rend
+				// l'ancienne liste plafonnée, 0 (défaut) la liste qui grandit.
+				void SetLegacyFreeListCap(uint32 cap) noexcept {
+					mFreeList.legacyCap = cap;
+				}
+
 				// -----------------------------------------------------------------
 				// Constructeur par défaut
 				// -----------------------------------------------------------------
@@ -502,7 +508,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				NkEntityIndex(NkEntityIndex &&other) noexcept
 					: mEntries(other.mEntries), mNumEntries(other.mNumEntries), mCapacity(other.mCapacity),
-					  mFreeList(other.mFreeList) {
+					  mFreeList(static_cast<FreeList &&>(other.mFreeList)) { // la liste a un tas (25/11) : déplacée
 					other.mEntries = nullptr;
 					other.mNumEntries = 0;
 					other.mCapacity = 0;
@@ -516,7 +522,7 @@ namespace nkentseu {
 						mEntries = other.mEntries;
 						mNumEntries = other.mNumEntries;
 						mCapacity = other.mCapacity;
-						mFreeList = other.mFreeList;
+						mFreeList = static_cast<FreeList &&>(other.mFreeList); // déplacée (25/11)
 
 						other.mEntries = nullptr;
 						other.mNumEntries = 0;
@@ -530,28 +536,94 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// FreeList interne
 				// -----------------------------------------------------------------
-				// Stocke les indices libérés pour une réutilisation rapide.
-				// Implémentation simple avec un tableau de taille fixe.
-				// La capacité de 256 est suffisante car la réutilisation est immédiate
-				// dans la majorité des cas (c'est une file LIFO). Voir discussion
-				// complémentaire plus bas.
+				// Stocke les indices libérés pour une réutilisation rapide (une pile :
+				// le dernier libéré est le premier repris).
+				//
+				// (25/11/2026, monde-ouvert-3) LA LISTE GRANDIT. Avant, c'était un tableau
+				// fixe de 256 places, et au-delà « l'index est simplement perdu. Cela
+				// n'affecte pas la correction » : c'était FAUX. Mesuré (tests/test_free_list.cpp,
+				// binaire d'avant) : 1 000 entités créées puis détruites laissaient
+				// EntityCount() à 744 (AliveCount compte les perdus comme vivants) ; 2 000
+				// tours de 1 000 créations et destructions atteignaient kMaxEntities au tour
+				// 1 409, et CreateEntity rendait Invalid. Un monde ouvert qui charge et
+				// décharge ses cellules y arrive.
+				// Désormais : les 256 premières places restent EN LIGNE (sans allocation,
+				// le cas courant), les suivantes vont sur le tas, qui double. Sous 256
+				// indices en attente, rien ne change : même pile, même ordre, mêmes
+				// générations (f3 du banc : l'empreinte du binaire d'avant).
+				// `legacyCap` (0 par défaut) rend l'ANCIENNE liste plafonnée : il ne sert
+				// qu'à la contre-épreuve du banc (NkWorld::SetLegacyFreeListCap).
 				struct FreeList {
-						static constexpr uint32 kCapacity = 256;
+						static constexpr uint32 kCapacity = 256; // les places en ligne
 						uint32 data[kCapacity] = {};
 						uint32 size = 0;
+						uint32 *heap = nullptr;	  // les indices au-delà des 256 premiers
+						uint32 heapCapacity = 0;
+						uint32 legacyCap = 0;	  // contre-épreuve : 256 = l'ancienne liste
+
+						FreeList() noexcept = default;
+						~FreeList() noexcept {
+							nkentseu::memory::NkFree(heap);
+						}
+						FreeList(const FreeList &) = delete;
+						FreeList &operator=(const FreeList &) = delete;
+						FreeList(FreeList &&o) noexcept {
+							Take(o);
+						}
+						FreeList &operator=(FreeList &&o) noexcept {
+							if (this != &o) {
+								nkentseu::memory::NkFree(heap);
+								heap = nullptr;
+								heapCapacity = 0;
+								Take(o);
+							}
+							return *this;
+						}
+						// prend le contenu de `o`, qui repart vide (sa contre-épreuve comprise)
+						void Take(FreeList &o) noexcept {
+							for (uint32 i = 0; i < kCapacity; ++i) {
+								data[i] = o.data[i];
+							}
+							size = o.size;
+							heap = o.heap;
+							heapCapacity = o.heapCapacity;
+							legacyCap = o.legacyCap;
+							o.size = 0;
+							o.heap = nullptr;
+							o.heapCapacity = 0;
+							o.legacyCap = 0;
+						}
 
 						void PushBack(uint32 v) noexcept {
+							if (legacyCap != 0u && size >= legacyCap) {
+								return; // l'ancienne liste (contre-épreuve) : l'index est perdu
+							}
 							if (size < kCapacity) {
 								data[size] = v;
 								++size;
+								return;
 							}
-							// Si la limite est atteinte, l'index est simplement perdu.
-							// Cela n'affecte pas la correction, seulement l'optimalité
-							// de la réutilisation (on allouera de nouveaux indices).
+							const uint32 k = size - kCapacity;
+							if (k >= heapCapacity) {
+								const uint32 newCap = heapCapacity < kCapacity ? kCapacity : heapCapacity * 2u;
+								uint32 *newHeap = static_cast<uint32 *>(
+									nkentseu::memory::NkAlloc(static_cast<nk_size>(newCap) * sizeof(uint32)));
+								if (newHeap == nullptr) {
+									return; // plus de mémoire : l'index est perdu, comme avant
+								}
+								for (uint32 i = 0; i < k; ++i) {
+									newHeap[i] = heap[i];
+								}
+								nkentseu::memory::NkFree(heap);
+								heap = newHeap;
+								heapCapacity = newCap;
+							}
+							heap[k] = v;
+							++size;
 						}
 
 						[[nodiscard]] uint32 Back() const noexcept {
-							return data[size - 1];
+							return size <= kCapacity ? data[size - 1] : heap[size - 1 - kCapacity];
 						}
 
 						void PopBack() noexcept {

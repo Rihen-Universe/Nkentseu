@@ -85,12 +85,55 @@ namespace nkentseu {
 		};
 
 		// =========================================================================
+		// (24/11/2026, oidn) LE DEBRUITAGE D'UNE IMAGE EN MEMOIRE : celui du TRACEUR DE CHEMINS (NkTraceurChemins,
+		// NkTcReglages.debruiteur = 3). Intel Open Image Denoise (Apache 2.0) derriere un PONT (NkPontOIDN.cpp,
+		// chargement dynamique : aucun en-tete ni aucune bibliotheque OIDN a la construction) ; le reste du moteur ne
+		// voit que ces deux structures. Emprunt inscrit dans Tests/agents_14-10/EMPRUNTS_A_REMPLACER.md : le notre
+		// (un petit reseau entraine sur nos rendus, execute par NKInfer) prendra la place du pont.
+		// =========================================================================
+		struct NkDenoiseImage {
+				const float32 *couleur = nullptr; ///< L x H x 3 flottants LINEAIRES (radiance HDR si `hdr`), de haut en bas
+				const float32 *albedo = nullptr;  ///< optionnel : L x H x 3 dans [0, 1] (premier impact non speculaire)
+				const float32 *normale = nullptr; ///< optionnel, EXIGE l'albedo (regle d'OIDN) : L x H x 3 dans [-1, 1]
+				float32 *sortie = nullptr;		  ///< L x H x 3 ; peut etre `couleur`
+				int32 largeur = 0, hauteur = 0;
+				bool hdr = true;
+				/// les auxiliaires sont DEBRUITES d'abord (un filtre a part pour l'albedo, un pour la normale), puis
+				/// annonces propres au filtre de la couleur (cleanAux) : la voie conseillee par Intel pour le rendu final
+				bool prefiltrerAux = false;
+				bool auxPropres = false; ///< les auxiliaires sont deja sans bruit (cleanAux sans prefiltre)
+				float32 echelle = 0.f;	 ///< inputScale d'OIDN (1 = 100 cd/m2) ; <= 0 : calculee par OIDN
+				int32 qualite = 0;		 ///< 0 : celle d'OIDN (haute) ; 4 rapide, 5 equilibree, 6 haute
+		};
+
+		struct NkDenoiseBilan {
+				bool fait = false;			 ///< faux : `sortie` n'a PAS ete ecrite (raison dans `raison`)
+				int32 version = 0;			 ///< celle de la bibliotheque chargee (20501 = 2.5.1)
+				char peripherique[16] = {0}; ///< "cpu", "cuda", "sycl", "hip", "metal"
+				float64 msPreparation = 0.0; ///< peripherique, filtres, tampons (0 quand rien n'a change d'un appel a l'autre)
+				float64 msFiltre = 0.0;		 ///< copies, filtres des auxiliaires, filtre de la couleur
+				char raison[256] = {0};		 ///< pourquoi rien n'a ete fait ; ou, si fait, un repli (ex. carte refusee -> cpu)
+		};
+
+		// =========================================================================
 		// NkDenoiserSystem
 		// =========================================================================
 		class NkDenoiserSystem {
 			public:
 				NkDenoiserSystem() = default;
 				~NkDenoiserSystem();
+
+				// ── (24/11/2026, oidn) Une image en memoire, par OIDN ────────────────
+				/// Debruite `img` (filtre « RT » d'OIDN) ; vrai si `img.sortie` est ecrite. Faux, sans rien ecrire, si la
+				/// bibliotheque est absente ou refuse (la raison dans `bilan`) : l'appelant le DIT, jamais de faux signal.
+				/// Le peripherique : NK_OIDN_PERIPH = cpu (defaut) | cuda | sycl | hip | auto ; une carte refusee retombe
+				/// sur le processeur. Les bibliotheques : NK_OIDN_DOSSIER, sinon <dossier de l'exe>/oidn, sinon celui de
+				/// l'exe. Peripherique, filtres et tampons sont GARDES d'un appel a l'autre (meme taille, memes entrees).
+				static bool DebruiterImage(const NkDenoiseImage &img, NkDenoiseBilan *bilan = nullptr);
+				/// Vrai si OIDN se charge (sans creer de peripherique) ; `raison` sinon.
+				static bool OIDNDisponible(const char **raison = nullptr);
+				/// Libere le peripherique, les filtres et les tampons gardes (la bibliotheque reste chargee).
+				static void LibererOIDN();
 
 				// ── Cycle de vie ──────────────────────────────────────────────────────
 				bool Init(NkIDevice *device, NkDenoiserBackend preferredBackend = NkDenoiserBackend::NK_DENOISE_AUTO,

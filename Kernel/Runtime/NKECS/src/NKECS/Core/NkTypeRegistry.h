@@ -112,6 +112,11 @@ namespace nkentseu {
 				// Remplit l'instance de composant a `comp` depuis l'archive via
 				// NkReflectSerializer::DeserializeReflected(reflectClass, comp, ar).
 				void (*deserialize)(void *comp, const ::nkentseu::NkArchive &ar) = nullptr;
+
+				// (25/11/2026, scripts) Vrai pour un composant DÉCLARÉ À L'EXÉCUTION (un script,
+				// NkTypeRegistry::RegisterDynamic) : aucun type C++, aucun crochet ; le pool le
+				// traite comme des octets (NkComponentPool : zéro, copie, déplacement).
+				bool isDynamic = false;
 		};
 
 		// =========================================================================
@@ -274,6 +279,53 @@ namespace nkentseu {
 				}
 
 				// ---------------------------------------------------------------------
+				// (25/11/2026, scripts) Enregistre un composant DÉCLARÉ À L'EXÉCUTION (par un
+				// script), SANS type C++ : c'est ce qui permet à un créateur de déclarer « Vie »
+				// en AngelScript, Python ou Lua sans macro (CONCEPTION_SCRIPTS.md, M10).
+				// Le composant est TRIVIAL : aucun crochet ; le pool met à zéro, copie et déplace
+				// ses octets. Idempotent par NOM : même nom, même taille, même alignement -> même
+				// identifiant. Un nom déjà pris avec une autre disposition (ou par un type C++)
+				// rend kInvalidComponentId : pas d'écrasement silencieux.
+				// Le nom n'est PAS copié : il doit vivre aussi longtemps que le registre.
+				// ---------------------------------------------------------------------
+				NkComponentId RegisterDynamic(const char *name, uint32 size, uint32 align) noexcept {
+					if (name == nullptr || name[0] == '\0' || size == 0u || align == 0u || (align & (align - 1u)) != 0u) {
+						return kInvalidComponentId;
+					}
+					UniqueLock lock(mMutex);
+					const NkComponentId existant = FindByNameNoLock(name);
+					if (existant != kInvalidComponentId) {
+						const ComponentMeta &m = mMetas[existant];
+						return (m.isDynamic && m.size == size && m.align == align) ? existant : kInvalidComponentId;
+					}
+					const NkComponentId id = detail::gNextComponentId.fetch_add(1u); // (28/11, sans-std) etait memory_order_relaxed ; l'ordre par defaut est plus fort, sous le verrou mMutex
+					if (id >= kMaxComponentTypes) {
+						return kInvalidComponentId;
+					}
+					ComponentMeta meta{};
+					meta.id = id;
+					meta.name = name;
+					meta.typeHash = detail::FNV1a(name);
+					meta.size = size;
+					meta.align = align;
+					meta.isZeroSize = false;
+					meta.isDynamic = true;
+					mMetas[id] = meta;
+					if (mNumRegistered < id + 1u) {
+						mNumRegistered = id + 1u;
+					}
+					return id;
+				}
+
+				// ---------------------------------------------------------------------
+				// (25/11/2026, scripts) Identifiant d'un composant par son NOM (celui de
+				// NK_COMPONENT, de SetName ou de RegisterDynamic) ; kInvalidComponentId sinon.
+				// ---------------------------------------------------------------------
+				[[nodiscard]] NkComponentId FindByName(const char *name) const noexcept {
+					return FindByNameNoLock(name);
+				}
+
+				// ---------------------------------------------------------------------
 				// Remplace le nom du composant par une chaîne plus lisible.
 				// Typiquement appelé par la macro NK_COMPONENT.
 				// ---------------------------------------------------------------------
@@ -345,6 +397,32 @@ namespace nkentseu {
 			private:
 				// Constructeur par défaut privé (singleton).
 				NkTypeRegistry() noexcept = default;
+
+				// (25/11/2026, scripts) Recherche par nom, sans verrou (l'appelant tient mMutex ou
+				// accepte une lecture concurrente, comme Get). Seules les entrées ENREGISTRÉES
+				// comptent (mMetas[i].id == i) : le nom par défaut "<unknown>" des cases vides
+				// ne répond jamais.
+				[[nodiscard]] NkComponentId FindByNameNoLock(const char *name) const noexcept {
+					if (name == nullptr) {
+						return kInvalidComponentId;
+					}
+					for (uint32 i = 0; i < mNumRegistered && i < kMaxComponentTypes; ++i) {
+						const char *n = mMetas[i].name;
+						if (mMetas[i].id != i || n == nullptr) {
+							continue;
+						}
+						const char *a = n;
+						const char *b = name;
+						while (*a != '\0' && *a == *b) {
+							++a;
+							++b;
+						}
+						if (*a == *b) {
+							return i;
+						}
+					}
+					return kInvalidComponentId;
+				}
 
 				// Tableau contenant les métadonnées de tous les composants enregistrés.
 				// Indexé par NkComponentId.

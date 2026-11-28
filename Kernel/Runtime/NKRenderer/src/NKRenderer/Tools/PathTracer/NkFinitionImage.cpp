@@ -10,6 +10,9 @@
 #include "NKCore/Text/NkSortie.h"
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"
+#include "NKThreading/NkThread.h" // (24/11/2026, film-final-maison) la finition sur plusieurs fils
+#include "NKTime/NkChrono.h"	  // (24/11/2026) le banc : le temps d'un fil et de plusieurs
+#include "NKMemory/NkUtils.h"	  // (24/11/2026) le banc : NkMemCompare (l'image au bit pres)
 
 namespace nkentseu {
 	namespace renderer {
@@ -26,8 +29,59 @@ namespace nkentseu {
 				return v < a ? a : (v > b ? b : v);
 			}
 
+			// (24/11/2026, film-final-maison) LA FINITION SUR PLUSIEURS FILS. Le film trace : 2,9 s de finition par image
+			// (1920 x 1080 : halo, vignette, etalonnage) sur un seul fil. La fin d'image en fond (NkTraceurChemins) la cache
+			// tant que la carte est bridee, plus a pleine puissance (rendu ~1,4 s a 16 echantillons) : elle fixerait le pas du
+			// film. Chaque boucle est coupee en tranches INDEPENDANTES (lignes, colonnes, pixels) : chaque valeur se calcule
+			// avec les memes operations, dans le meme ordre qu'avant -- l'image au bit pres (NkFinitionBanc, 7 : plusieurs
+			// fils = un seul fil = l'ancienne passe en colonnes). Des fils a part, pas le groupe global : la finition tourne
+			// aussi dans le fil de fond du traceur pendant que le fil du rendu se sert du groupe et l'attend (son Join attend
+			// TOUTES les taches du groupe). NK_FINITION_FILS=<n> (1 a 16, 8 par defaut ; 1 : un seul fil) ;
+			// NK_FINITION_FILS_MUTATION=1, la contre-epreuve : chaque tranche oublie son dernier indice.
+			int32 gFilsForces = 0;		// le banc : le nombre de fils impose (0 : la variable, ou 8)
+			bool gReference = false;	// le banc : l'ancienne passe en colonnes (BoiteColonnes)
+			int32 Fils() {
+				if (gFilsForces > 0)
+					return gFilsForces;
+				static const int32 n = [] {
+					const char *s = env::GetEnvVar("NK_FINITION_FILS");
+					int32 v = 0;
+					for (; s && *s >= '0' && *s <= '9'; ++s)
+						v = v * 10 + (int32)(*s - '0');
+					return v > 0 ? (v > 16 ? 16 : v) : 8;
+				}();
+				return n;
+			}
+			bool MutationFils() {
+				static const bool m = env::GetEnvVar("NK_FINITION_FILS_MUTATION") != nullptr;
+				return m;
+			}
+			// fn(a, b) : les indices [a, b) ; K tranches contigues, la premiere dans le fil appelant ; un fil qui ne
+			// demarre pas : sa tranche se fait ici
+			template <typename Fn> void EnTranches(int32 n, const Fn &fn) {
+				const int32 K = Fils();
+				if (K <= 1 || n < 2 * K) {
+					fn(0, n);
+					return;
+				}
+				threading::NkThread fils[16];
+				const bool mut = MutationFils();
+				for (int32 k = 1; k < K; ++k) {
+					const int32 a = (int32)((usize)n * (usize)k / (usize)K);
+					const int32 b = (int32)((usize)n * (usize)(k + 1) / (usize)K) - (mut ? 1 : 0);
+					fils[k] = threading::NkThread([&fn, a, b](void *) { fn(a, b); });
+					if (!fils[k].Joinable())
+						fn(a, b);
+				}
+				fn(0, (int32)((usize)n / (usize)K) - (mut ? 1 : 0));
+				for (int32 k = 1; k < K; ++k)
+					if (fils[k].Joinable())
+						fils[k].Join();
+			}
+
 			// une moyenne glissante (fenetre 2r + 1, bords prolonges), en x puis en y, sur 3 canaux
-			void Boite(NkVector<float32> &a, NkVector<float32> &t, int32 L, int32 H, int32 r) {
+			// (24/11/2026) LA PASSE D'AVANT, gardee : la reference du banc (gReference) ; Boite, plus bas, la remplace
+			void BoiteColonnes(NkVector<float32> &a, NkVector<float32> &t, int32 L, int32 H, int32 r) {
 				const float32 inv = 1.f / (float32)(2 * r + 1);
 				t.Resize(a.Size());
 				for (int32 y = 0; y < H; ++y)
@@ -56,24 +110,80 @@ namespace nkentseu {
 						}
 					}
 			}
+			// (24/11/2026, film-final-maison) LA MEME MOYENNE GLISSANTE, EN TRANCHES : en x, des tranches de lignes ; en y,
+			// des tranches de COLONNES (x, c) contigues, parcourues ligne a ligne avec une somme par colonne : pour chaque
+			// colonne, la meme somme de depart (k de -r a r) et les memes ajouts (s += bas - haut) dans le meme ordre que
+			// BoiteColonnes, mais la memoire lue dans l'ordre (la passe en colonnes sautait d'une ligne a chaque lecture)
+			void Boite(NkVector<float32> &a, NkVector<float32> &t, int32 L, int32 H, int32 r) {
+				const float32 inv = 1.f / (float32)(2 * r + 1);
+				t.Resize(a.Size());
+				float32 *A = a.Data();
+				float32 *Tt = t.Data();
+				const usize pas = (usize)L * 3u;
+				EnTranches(H, [&](int32 y0, int32 y1) {
+					for (int32 y = y0; y < y1; ++y)
+						for (int32 c = 0; c < 3; ++c) {
+							const float32 *l = A + (usize)y * pas + (usize)c;
+							float32 *o = Tt + (usize)y * pas + (usize)c;
+							float32 s = 0.f;
+							for (int32 k = -r; k <= r; ++k)
+								s += l[(usize)Borne(k, 0, L - 1) * 3u];
+							for (int32 x = 0; x < L; ++x) {
+								o[(usize)x * 3u] = s * inv;
+								s += l[(usize)Borne(x + r + 1, 0, L - 1) * 3u] - l[(usize)Borne(x - r, 0, L - 1) * 3u];
+							}
+						}
+				});
+				EnTranches(L * 3, [&](int32 j0, int32 j1) {
+					if (j1 <= j0)
+						return;
+					NkVector<float32> s;
+					s.Resize((usize)(j1 - j0));
+					float32 *S = s.Data(); // S[j - j0] : la somme de la colonne j
+					const int32 m = j1 - j0;
+					for (int32 j = 0; j < m; ++j)
+						S[j] = 0.f;
+					for (int32 k = -r; k <= r; ++k) {
+						const float32 *l = Tt + (usize)Borne(k, 0, H - 1) * pas + (usize)j0;
+						for (int32 j = 0; j < m; ++j)
+							S[j] += l[j];
+					}
+					for (int32 y = 0; y < H; ++y) {
+						float32 *o = A + (usize)y * pas + (usize)j0;
+						const float32 *bas = Tt + (usize)Borne(y + r + 1, 0, H - 1) * pas + (usize)j0;
+						const float32 *haut = Tt + (usize)Borne(y - r, 0, H - 1) * pas + (usize)j0;
+						for (int32 j = 0; j < m; ++j) {
+							o[j] = S[j] * inv;
+							S[j] += bas[j] - haut[j];
+						}
+					}
+				});
+			}
 			// une gaussienne d'ecart type `sigma` pixels : trois moyennes glissantes (Wells 1986)
 			void Gauss(NkVector<float32> &a, NkVector<float32> &t, int32 L, int32 H, float32 sigma) {
 				const float32 w = math::NkSqrt(4.f * sigma * sigma + 1.f);
 				int32 r = (int32)((w - 1.f) * 0.5f + 0.5f);
 				r = r < 1 ? 1 : r;
-				for (int32 k = 0; k < 3; ++k)
-					Boite(a, t, L, H, r);
+				for (int32 k = 0; k < 3; ++k) {
+					if (gReference)
+						BoiteColonnes(a, t, L, H, r);
+					else
+						Boite(a, t, L, H, r);
+				}
 			}
 
 			// la part au-dessus du seuil (seuil doux : la meme teinte, la luminance en exces)
 			void Exces(const float32 *rgb, usize n, float32 seuil, NkVector<float32> &br) {
 				br.Resize(n * 3u);
-				for (usize i = 0; i < n; ++i) {
-					const float32 l = Lum3(rgb + i * 3u);
-					const float32 k = l > seuil ? (l - seuil) / l : 0.f;
-					for (int32 c = 0; c < 3; ++c)
-						br[i * 3u + (usize)c] = rgb[i * 3u + (usize)c] * k;
-				}
+				float32 *B = br.Data();
+				EnTranches((int32)n, [&](int32 i0, int32 i1) { // (24/11/2026) en tranches de pixels
+					for (usize i = (usize)i0; i < (usize)i1; ++i) {
+						const float32 l = Lum3(rgb + i * 3u);
+						const float32 k = l > seuil ? (l - seuil) / l : 0.f;
+						for (int32 c = 0; c < 3; ++c)
+							B[i * 3u + (usize)c] = rgb[i * 3u + (usize)c] * k;
+					}
+				});
 			}
 
 			// 1. LE HALO : trois gaussiennes (r, 2r, 4r ; 0,5 0,3 0,2), energie conservee
@@ -82,20 +192,31 @@ namespace nkentseu {
 				NkVector<float32> br, g, t, acc;
 				Exces(rgb, n, f.bloomSeuil, br);
 				acc.Resize(n * 3u);
-				for (usize i = 0; i < n * 3u; ++i)
-					acc[i] = 0.f;
+				// (24/11/2026) chaque boucle par pixel en tranches (EnTranches) : les memes operations, element par element
+				float32 *Ac = acc.Data();
+				EnTranches((int32)(n * 3u), [&](int32 i0, int32 i1) {
+					for (usize i = (usize)i0; i < (usize)i1; ++i)
+						Ac[i] = 0.f;
+				});
 				const float32 r0 = math::NkMax(0.5f, f.bloomRayon * (float32)H);
 				const float32 sig[3] = {r0, 2.f * r0, 4.f * r0}, pds[3] = {0.5f, 0.3f, 0.2f};
 				for (int32 k = 0; k < 3; ++k) {
 					g = br;
 					Gauss(g, t, L, H, sig[k]);
-					for (usize i = 0; i < n * 3u; ++i)
-						acc[i] += pds[k] * g[i];
+					const float32 pk = pds[k];
+					const float32 *G = g.Data();
+					EnTranches((int32)(n * 3u), [&](int32 i0, int32 i1) {
+						for (usize i = (usize)i0; i < (usize)i1; ++i)
+							Ac[i] += pk * G[i];
+					});
 				}
 				const float32 b = math::NkMin(1.f, f.bloom);
 				const bool mut = Mutation();
-				for (usize i = 0; i < n * 3u; ++i)
-					rgb[i] += b * (acc[i] - (mut ? 0.f : br[i]));
+				const float32 *B = br.Data();
+				EnTranches((int32)(n * 3u), [&](int32 i0, int32 i1) {
+					for (usize i = (usize)i0; i < (usize)i1; ++i)
+						rgb[i] += b * (Ac[i] - (mut ? 0.f : B[i]));
+				});
 			}
 
 			// 2. LES ETOILES : N/2 directions, decroissance exponentielle, calculees au quart de la taille (le reflet
@@ -185,7 +306,8 @@ namespace nkentseu {
 				const float32 echelle[2] = {1.f - k, 1.f + k}; // rouge, bleu
 				const int32 canal[2] = {0, 2};
 				for (int32 j = 0; j < 2; ++j)
-					for (int32 y = 0; y < H; ++y)
+					EnTranches(H, [&](int32 ya, int32 yz) { // (24/11/2026) en tranches de lignes
+					for (int32 y = ya; y < yz; ++y)
 						for (int32 x = 0; x < L; ++x) {
 							const float32 sx = cx + ((float32)x + 0.5f - cx) * echelle[j] - 0.5f;
 							const float32 sy = cy + ((float32)y + 0.5f - cy) * echelle[j] - 0.5f;
@@ -202,6 +324,7 @@ namespace nkentseu {
 												  ty;
 							rgb[((usize)y * (usize)L + (usize)x) * 3u + c] = v;
 						}
+					});
 			}
 
 			// 4. LA VIGNETTE : cos^4 de l'angle de chaque pixel a l'axe, dosee
@@ -209,7 +332,8 @@ namespace nkentseu {
 				const float32 asp = (float32)L / (float32)H;
 				const float32 v = math::NkMin(1.f, f.vignette);
 				const bool mut = Mutation();
-				for (int32 y = 0; y < H; ++y)
+				EnTranches(H, [&](int32 ya, int32 yz) { // (24/11/2026) en tranches de lignes
+				for (int32 y = ya; y < yz; ++y)
 					for (int32 x = 0; x < L; ++x) {
 						const float32 px = (((float32)x + 0.5f) / (float32)L * 2.f - 1.f) * asp * tanDemiV;
 						const float32 py = (1.f - ((float32)y + 0.5f) / (float32)H * 2.f) * tanDemiV;
@@ -219,11 +343,13 @@ namespace nkentseu {
 						for (int32 c = 0; c < 3; ++c)
 							rgb[((usize)y * (usize)L + (usize)x) * 3u + (usize)c] *= k;
 					}
+				});
 			}
 
 			// 5. L'ETALONNAGE : contraste (log, autour de 0,18), saturation, chaleur
 			void Etalonnage(const NkFinition &f, float32 *rgb, usize n) {
-				for (usize i = 0; i < n; ++i) {
+				EnTranches((int32)n, [&](int32 i0, int32 i1) { // (24/11/2026) en tranches de pixels
+				for (usize i = (usize)i0; i < (usize)i1; ++i) {
 					float32 *c = rgb + i * 3u;
 					const float32 l = Lum3(c);
 					float32 l2 = l;
@@ -239,6 +365,7 @@ namespace nkentseu {
 						c[a] = v > 0.f ? v : 0.f;
 					}
 				}
+				});
 			}
 		} // namespace
 
@@ -382,6 +509,73 @@ namespace nkentseu {
 				NkFinitionAppliquer(g, img.Data(), 3, 1, 0.5f);
 				juge(math::NkFabs(img[6] - img[7]) < 1e-6f && math::NkFabs(img[7] - img[8]) < 1e-6f, "etalonnage : saturation 0 -> R = G = B",
 					 img[6], img[8]);
+			}
+			// (24/11/2026, film-final-maison) 6. PLUSIEURS FILS, L'IMAGE AU BIT PRES : une image de la taille du film
+			// (1920 x 1080), un fond bruite sous le seuil et des taches au-dessus, la finition du film (halo 0,04 1,0 0,012,
+			// vignette 0,30, etalonnage 1,04 1,0 0,3) plus l'aberration ; trois passes : (a) la reference, l'ancienne passe en
+			// colonnes sur un fil ; (b) Boite en tranches sur un fil ; (c) sur 8 fils. Octet pour octet : (b) = (a), (c) = (a).
+			// Les temps : ce que la fin d'image en fond gagne. NK_FINITION_FILS_MUTATION=1 : (c) doit tomber ROUGE.
+			{
+				const int32 L6 = 1920, H6 = 1080;
+				NkVector<float32> src;
+				src.Resize((usize)L6 * (usize)H6 * 3u);
+				uint32 alea = 12345u;
+				for (usize i = 0; i < src.Size(); ++i) {
+					alea = alea * 1664525u + 1013904223u;
+					src[i] = (float32)(alea >> 8) * (0.6f / 16777216.f);
+				}
+				for (int32 t = 0; t < 40; ++t) { // des lampes et des reflets : 40 taches de 9 x 9 au-dessus du seuil
+					alea = alea * 1664525u + 1013904223u;
+					const int32 cx = (int32)((alea >> 8) % (uint32)L6);
+					alea = alea * 1664525u + 1013904223u;
+					const int32 cy = (int32)((alea >> 8) % (uint32)H6);
+					for (int32 y = cy - 4; y <= cy + 4; ++y)
+						for (int32 x = cx - 4; x <= cx + 4; ++x)
+							if (x >= 0 && y >= 0 && x < L6 && y < H6)
+								for (int32 c = 0; c < 3; ++c)
+									src[((usize)y * (usize)L6 + (usize)x) * 3u + (usize)c] = 6.f + (float32)c;
+				}
+				NkFinition f;
+				f.bloom = 0.04f;
+				f.bloomSeuil = 1.f;
+				f.bloomRayon = 0.012f;
+				f.vignette = 0.3f;
+				f.contraste = 1.04f;
+				f.saturation = 1.f;
+				f.chaleur = 0.3f;
+				f.aberration = 1.5f;
+				NkVector<float32> ref = src, un = src, plus = src;
+				gReference = true;
+				gFilsForces = 1;
+				const NkElapsedTime t0 = NkChrono::Now();
+				NkFinitionAppliquer(f, ref.Data(), L6, H6, 0.5f);
+				const NkElapsedTime t1 = NkChrono::Now();
+				gReference = false;
+				NkFinitionAppliquer(f, un.Data(), L6, H6, 0.5f);
+				const NkElapsedTime t2 = NkChrono::Now();
+				gFilsForces = 8;
+				NkFinitionAppliquer(f, plus.Data(), L6, H6, 0.5f);
+				const NkElapsedTime t3 = NkChrono::Now();
+				gFilsForces = 0;
+				auto differents = [&](const NkVector<float32> &a) {
+					int32 d = 0;
+					for (usize i = 0; i < a.Size(); ++i)
+						d += (a[i] != ref[i]) ? 1 : 0;
+					return d;
+				};
+				auto memes = [&](const NkVector<float32> &a) {
+					return a.Size() == ref.Size() && memory::NkMemCompare(a.Data(), ref.Data(), (nk_size)(a.Size() * sizeof(float32))) == 0;
+				};
+				bool change = false; // la finition a bien agi (une reference inchangee ne prouverait rien)
+				for (usize i = 0; i < src.Size() && !change; ++i)
+					change = ref[i] != src[i];
+				const float64 ms[3] = {(t1 - t0).ToMilliseconds(), (t2 - t1).ToMilliseconds(), (t3 - t2).ToMilliseconds()};
+				NkPrintfSortie("[finition] FILS : 1920 x 1080, reference (colonnes, 1 fil) %.0f ms, tranches 1 fil %.0f ms, 8 fils %.0f ms ; "
+							   "valeurs differentes de la reference : %d et %d%s\n",
+							   ms[0], ms[1], ms[2], (int)differents(un), (int)differents(plus),
+							   MutationFils() ? " (MUTATION : chaque tranche oublie son dernier indice)" : "");
+				juge(change && memes(un), "fils : tranches sur 1 fil = passe en colonnes, au bit", ms[1], ms[0]);
+				juge(change && memes(plus), "fils : 8 fils = passe en colonnes, au bit", ms[2], ms[0]);
 			}
 			NkPrintfSortie("[finition] BANC DE LA FINITION : %d echec(s)%s -> %s\n", (int)echecs,
 						   Mutation() ? " (MUTATION : halo ajoute, vignette cos^2, aberration inversee)" : "", echecs == 0 ? "VERT" : "ROUGE");

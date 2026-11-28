@@ -1,0 +1,41 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_ssrtrace.frag.nksl (20/11/2026, temps-reel-realiste-16) : les reflets dans l'ecran, LA MARCHE en passe a part, a
+// DEMI-RESOLUTION (NkRefletsEcran::RunTraceInPass). Un texel = un pixel plein de chaque carre 2 x 2 (la phase,
+// Include/NkSsrPasse.glsli) : sa normale et sa rugosite viennent de la pre-passe (tSsrGeo), sa position de la
+// profondeur lineaire (tSsrCouleur.a) ; le rayon part dans la direction DOMINANTE du lobe GGX (Lagarde 2014, comme le
+// -15) et marche, par la pyramide Hi-Z, dans l'image COURANTE (NkSsrTracer, Include/NkSsr.glsli, inchange).
+// Sortie : rgb = le reflet PREMULTIPLIE par sa confiance, a = la confiance. Saute (0) : le ciel, les pixels que la
+// pre-passe n'a pas couverts ou dont le poids du reflet est sous 1 %, les rugosites >= 0,8 (le rendu y coupe deja le
+// reflet).
+@location(0) in  vec2 vUV;
+@location(0) out vec4 oColor;
+
+@binding(set=0, binding=0) uniform sampler2D tSsrCouleur;
+@binding(set=0, binding=1) uniform sampler2D tSsrNiv1;
+@binding(set=0, binding=2) uniform sampler2D tSsrNiv2;
+@binding(set=0, binding=3) uniform sampler2D tSsrNiv3;
+@binding(set=0, binding=4) uniform sampler2D tSsrGeo;
+#include "Include/NkSsrPasse.glsli"
+#include "Include/NkSsr.glsli"
+
+@stage(fragment)
+@entry
+void main() {
+    ivec2 trH = ivec2(gl_FragCoord.xy);
+    ivec2 trMax = ivec2(uCam.viewport) - ivec2(1, 1);
+    ivec2 trP = min(trH * 2 + ivec2(uCam.passe.xy), trMax);
+    vec4 trG = texelFetch(tSsrGeo, trP, 0);
+    float trW = texelFetch(tSsrCouleur, trP, 0).a;
+    if (trG.w <= 0.01 || trG.z >= 0.8 || trW >= 59999.0) {
+        oColor = vec4(0.0, 0.0, 0.0, 0.0);
+        return;
+    }
+    vec3 trPos = NkSsrPositionMonde(trP, trW);
+    vec3 trN = NkSsrOctDecode(trG.xy);
+    vec3 trV = normalize(uCam.camPos.xyz - trPos);
+    vec3 trR = reflect(-trV, trN);
+    float trA = trG.z * trG.z;
+    vec3 trDir = normalize(mix(trN, trR, (1.0 - trA) * (sqrt(1.0 - trA) + trA)));
+    vec4 trRes = NkSsrTracer(trPos, trN, trDir, trG.z);
+    oColor = vec4(trRes.rgb * trRes.a, trRes.a);
+}

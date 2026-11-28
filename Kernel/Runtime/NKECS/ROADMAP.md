@@ -111,7 +111,8 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 - `NkEntityIndex::FreeList` capacité fixe 256 : au-delà, les indices libérés sont perdus (commentaire explicite). À remplacer par une free-list extensible ou par un chaînage intrusif dans `Entry`.
 
 ### Benchmarks (P2)
-- `Benchmark/NkECSBenchmark.h` et `NkECSStressTest.h` présents mais aucun rapport publié. Cibler 1M entités, 50 archetypes, 10 systèmes parallélisés.
+- `Benchmark/NkECSBenchmark.h` et `NkECSStressTest.h` présents mais aucun rapport publié (26/11/2026 : rangés dans
+  `hors_service/Benchmark/`, ils ne compilaient plus et personne ne les incluait ; voir son LISEZMOI.md). Cibler 1M entités, 50 archetypes, 10 systèmes parallélisés.
 
 ---
 

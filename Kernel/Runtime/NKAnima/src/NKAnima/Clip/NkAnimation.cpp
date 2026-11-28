@@ -208,6 +208,29 @@ namespace nkentseu {
 				++hi;
 			}
 			const NkKeyframe<NkVec4f> &a = curve.GetKey(hi - 1);
+			// (24/11/2026) UNE ROTATION : slerp sur un segment lineaire (la norme glTF), sur l'arc le plus court.
+			if (kind == NkPropertyKind::NK_QUAT && a.interp == NkInterpMode::NK_LINEAR) {
+				const NkKeyframe<NkVec4f> &b = curve.GetKey(hi);
+				const float32 d = b.time - a.time;
+				const float32 u = d > 1e-6f ? (t - a.time) / d : 0.f;
+				float32 c = a.value.x * b.value.x + a.value.y * b.value.y + a.value.z * b.value.z + a.value.w * b.value.w;
+				const float32 sg = c < 0.f ? -1.f : 1.f;
+				c *= sg;
+				float32 wa = 1.f - u, wb = u;
+				if (c < 0.9995f) {
+					const float32 th = acosf(c), s = sinf(th);
+					wa = sinf((1.f - u) * th) / s;
+					wb = sinf(u * th) / s;
+				}
+				NkVec4f r;
+				for (uint32 k = 0; k < 4; ++k)
+					r[k] = wa * a.value[k] + wb * sg * b.value[k];
+				const float32 l = sqrtf(r.x * r.x + r.y * r.y + r.z * r.z + r.w * r.w);
+				if (l > 1e-12f)
+					for (uint32 k = 0; k < 4; ++k)
+						r[k] /= l;
+				return r;
+			}
 			if (a.interp != NkInterpMode::NK_CUBIC) {
 				return curve.Evaluate(t);
 			}
@@ -225,7 +248,35 @@ namespace nkentseu {
 				KeySlopes(hi, c, inB, outB);
 				r[c] = h00 * a.value[c] + h10 * d * outA + h01 * b.value[c] + h11 * d * inB;
 			}
+			if (kind == NkPropertyKind::NK_QUAT) { // (24/11/2026) la norme glTF : la sortie cubique d'une rotation est normee
+				const float32 l = sqrtf(r.x * r.x + r.y * r.y + r.z * r.z + r.w * r.w);
+				if (l > 1e-12f)
+					for (uint32 c = 0; c < 4; ++c)
+						r[c] /= l;
+			}
 			return r;
+		}
+
+		bool NkAnimationClip::EvaluateNodeTRS(const NkString &target, float32 t, NkVec3f &T, NkVec4f &R,
+											  NkVec3f &S) const {
+			bool anime = false;
+			for (uint32 k = 0; k < (uint32)propertyTracks.Size(); ++k) {
+				const NkPropertyTrack &p = propertyTracks[k];
+				if (!p.curve.enabled || p.curve.KeyCount() == 0 || !(p.target == target))
+					continue;
+				const NkVec4f v = p.Evaluate(t);
+				if (p.property == NkString("translation")) {
+					T = NkVec3f{v.x, v.y, v.z};
+					anime = true;
+				} else if (p.property == NkString("rotation")) {
+					R = v;
+					anime = true;
+				} else if (p.property == NkString("echelle")) {
+					S = NkVec3f{v.x, v.y, v.z};
+					anime = true;
+				}
+			}
+			return anime;
 		}
 
 		NkAnimationClip::NkPropertyTrack *NkAnimationClip::FindPropertyTrack(const NkString &target,
@@ -1196,10 +1247,27 @@ namespace nkentseu {
 			s.boneMatrices.Resize(clip->boneCount);
 			if (clip->skeletalLocal && !clip->jointTopo.Empty()) {
 				// Mode LOCAL : sample bone-local (slerp) -> FK -> skinning.
-				for (uint32 i = 0; i < clip->boneCount; i++)
-					s.boneMatrices[i] = (i < (uint32)clip->boneTracks.Size() && !clip->boneTracks[i].Empty())
-											? SampleBoneLocalSlerp(clip->boneTracks[i], t)
-											: ReposLocal(clip, i);
+				for (uint32 i = 0; i < clip->boneCount; i++) {
+					if (i < (uint32)clip->boneTracks.Size() && !clip->boneTracks[i].Empty()) {
+						s.boneMatrices[i] = SampleBoneLocalSlerp(clip->boneTracks[i], t);
+						continue;
+					}
+					s.boneMatrices[i] = ReposLocal(clip, i);
+					// (24/11/2026, nkcraft-import-complet) UN OS ANIME PAR SES PISTES DE PROPRIETES (une action importee
+					// sans perte, NKCraft) : sa locale = ces pistes, les composantes non animees venant de son repos --
+					// la MEME evaluation que NKCraft (EvaluateNodeTRS). Un clip sans telles pistes ne change pas.
+					if (i < (uint32)clip->jointNames.Size() && !clip->propertyTracks.Empty()) {
+						NkVec3f T, S;
+						NkMat4f Rm;
+						s.boneMatrices[i].DecomposeTRS(T, Rm, S);
+						const NkQuatf q0(Rm);
+						NkVec4f R{q0.x, q0.y, q0.z, q0.w};
+						if (clip->EvaluateNodeTRS(clip->jointNames[i], t, T, R, S)) {
+							const NkQuatf q(R.x, R.y, R.z, R.w);
+							s.boneMatrices[i] = NkMat4f::Translate(T) * q.Normalized().ToMat4() * NkMat4f::Scale(S);
+						}
+					}
+				}
 				clip->ApplyFKSkinning(s.boneMatrices);
 			} else {
 				// Mode legacy : boneTracks = matrices de skinning directes.

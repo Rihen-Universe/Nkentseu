@@ -93,14 +93,46 @@ void main() {
     vec3  hdr   = scene * exposure;
     if (hdrClamp > 0.0) hdr = min(hdr, vec3(hdrClamp));
 
+    // (23/11/2026, temps-reel-realiste-17) LA FINITION DU TRACEUR (pc.p3.z < 0 : - la tangente du demi-champ vertical ;
+    // NkPostFinitionTraceur) : les lois de NkFinitionImage, sur la lumiere LINEAIRE exposee avant ACES, dans son ordre --
+    // la VIGNETTE (1 - v + v cos^4 de l'angle a l'axe ; celle d'en bas agit apres ACES en 1 - |uv|^2 k : pour la meme dose
+    // elle assombrissait ~2,5 fois moins les bords, critere_scene_sondes17 F1), puis l'ETALONNAGE (Etalonnage : contraste en
+    // log autour de 0,18, saturation, chaleur ; les coins sombres restaient +7 a +11 % sans lui, F2). pc.p3.w empaquette
+    // contraste + 10 x round((chaleur + 1) x 100) ; l'aspect vient de la taille de uHDR. pc.p3.z >= 0 (tous les autres) :
+    // rien ne change.
+    bool vignetteTraceur = pc.p3.z < 0.0;
+    if (vignetteTraceur) {
+        if (vignetteIntens > 0.001) {
+            vec2 vtaille = vec2(textureSize(uHDR, 0));
+            float vtv = -pc.p3.z;
+            float vpx = (vUV.x * 2.0 - 1.0) * (vtaille.x / max(vtaille.y, 1.0)) * vtv;
+            float vpy = (vUV.y * 2.0 - 1.0) * vtv;
+            float vc2 = 1.0 / (1.0 + vpx * vpx + vpy * vpy);
+            float vdose = min(vignetteIntens, 1.0);
+            hdr *= 1.0 - vdose + vdose * vc2 * vc2;
+        }
+        float epaq = pc.p3.w;
+        float ekch = floor(epaq / 10.0);
+        float econtraste = epaq - 10.0 * ekch;
+        float echaleur = ekch / 100.0 - 1.0;
+        float el = dot(hdr, vec3(0.2126, 0.7152, 0.0722));
+        float el2 = el;
+        if (abs(econtraste - 1.0) > 1e-4 && el > 1e-8) el2 = 0.18 * pow(el / 0.18, econtraste);
+        float ek = el > 1e-8 ? el2 / el : 0.0;
+        vec3 ec = vec3(el2) + (hdr * ek - vec3(el2)) * saturation;
+        ec.r *= 1.0 + 0.1 * echaleur;
+        ec.b *= 1.0 - 0.1 * echaleur;
+        hdr = max(ec, vec3(0.0));
+    }
+
     // Tonemap ACES filmic.
     vec3 mapped = ACESFilm(hdr);
 
     // Gamma manuel (VK swapchain sRGB gère le gamma → pc.gamma=1.0 côté VK).
     if (gamma > 1.01) mapped = pow(mapped, vec3(1.0 / gamma));
 
-    // Saturation.
-    if (abs(saturation - 1.0) > 0.01) {
+    // Saturation (la finition du traceur l'a deja appliquee, avant ACES).
+    if (abs(saturation - 1.0) > 0.01 && !vignetteTraceur) {
         float lum = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
         mapped = clamp(mix(vec3(lum), mapped, saturation), 0.0, 1.0);
     }
@@ -117,7 +149,7 @@ void main() {
     }
 
     // Vignette.
-    if (vignetteIntens > 0.001) {
+    if (vignetteIntens > 0.001 && !vignetteTraceur) {
         vec2 uv = vUV * 2.0 - 1.0;
         mapped *= clamp(1.0 - dot(uv, uv) * vignetteIntens, 0.0, 1.0);
     }

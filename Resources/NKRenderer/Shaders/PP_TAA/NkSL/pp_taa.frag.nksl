@@ -55,8 +55,31 @@ layout(push_constant) uniform PC {
     mat4  reproj;
     vec4  p0;            // (blendHistory, yFlipUV, invResW, invResH)
     vec4  p1;            // (ndcYSign, clampOn, debugMode, motionOn)
-    vec4  p2;            // (motionYSign, _, _, _)
+    vec4  p2;            // (motionYSign, +-(1 + variantes) : signe NEGATIF = profondeur retournee (UVGeo),
+                         //  version : 1 = TAA v2 / 0 = v1, gamma de la boite de variance)
 } pc;
+
+// (18/11/2026, temps-reel-realiste) L'UV DE LA PROFONDEUR. Sous OpenGL, la profondeur est rangee retournee en Y par
+// rapport a uCurrent, uHistory ET uMotion. La sonde 5 le montrait (image 90 du banc, rd11) : les fils du haut avaient
+// une profondeur en bas, le sol etait lu comme du ciel, 4,8 % de pixels reprojetes par leur vecteur contre 49,6 % sous
+// Vulkan et DX11 ; la sonde des vecteurs (NK_MOTION_DEBUG) montre uMotion a l'endroit, comme l'image. Immobile, la
+// reprojection reste l'identite quelle que soit la profondeur lue : le defaut ne se voyait qu'en mouvement (historique
+// en blocs, 27,6 dB contre 30,1 pour le FXAA). Le drapeau est le SIGNE de p2.y, que le C++ rend negatif sous OpenGL
+// seul (NK_TAA_GEO_FLIP=0 : la contre-epreuve) : un exe d'avant pousse +1 ou plus et garde exactement son TAA, sur
+// tous les dorsaux, sans changer la taille des constantes. Toute lecture de uDepth passe par ici.
+vec2 UVGeo(vec2 uv, float p2y) {
+    return p2y < 0.0 ? vec2(uv.x, 1.0 - uv.y) : uv;
+}
+
+// (18/11/2026, temps-reel-realiste-5) L'UV DES VECTEURS. Le « uMotion a l'endroit » ci-dessus venait d'un defaut : sous
+// OpenGL, la passe des vecteurs etait rasterisee a l'envers de Geometry (motion.vert.nksl n'a que des constantes
+// poussees, que le generateur GLSL ne retourne pas) ; son test de profondeur comparait la boite au ciel, et le sol
+// ecrasait ses vecteurs (fantome GL, C7 11,3 %). Retournee desormais comme Geometry (pragma « @gl-flip-y »), la cible
+// est rangee comme la profondeur : le C++ pousse alors p1.w = 2 sous GL, et elle se lit par le meme retournement. Un
+// exe d'avant pousse 1 et garde exactement sa lecture.
+vec2 UVMot(vec2 uv, float p1w) {
+    return p1w > 1.5 ? vec2(uv.x, 1.0 - uv.y) : uv;
+}
 
 @stage(fragment)
 @entry
@@ -81,14 +104,307 @@ void main() {
     // tôt » — un chiffre parfaitement cohérent, et faux. Une sonde à borne
     // ouverte confisque tous les numéros au-dessus d'elle.
     if (pc.p1.z > 3.5 && pc.p1.z < 4.5) {
-        float dz = texture(uDepth, vUV).r;
+        float dz = texture(uDepth, UVGeo(vUV, pc.p2.y)).r;
         oColor = vec4(dz, dz, dz, 1.0);
         return;
     }
 
     // Historique désactivé (première frame, ou blend nul) : passe-plat.
+    // L'ALPHA de la sortie porte, en v2, le NOMBRE d'images accumulees / 64 (1/64 = une seule) ; en v1, 1.
+    float alphaNeuf = pc.p2.z > 0.5 ? (1.0 / 64.0) : 1.0;
     if (blendHistory < 0.001) {
-        oColor = vec4(current, 1.0);
+        oColor = vec4(current, alphaNeuf);
+        return;
+    }
+
+    // ── LE TAA v2 (17/11/2026, temps-reel-realiste ; reference : le TAA d'Unreal, Karis 2014, Salvi 2016) ──
+    // p2.z = 1 : ce chemin ; 0 : le chemin v1 ci-dessous, intact (NK_TAA_V1=1, la contre-epreuve ; un exe
+    // d'avant le 17/11 pousse 0 a cette place, il garde donc son TAA). Les sondes de diagnostic (p1.z > 0)
+    // restent sur le chemin v1. Ce qui change, et pourquoi :
+    //   1. la BORNE de l'historique est une boite de VARIANCE en YCoCg (moyenne +- gamma x ecart-type des 9
+    //      voisins, gamma 1,25, coupee par le min/max), et l'historique y est RAMENE VERS LE CENTRE (clip) au
+    //      lieu d'etre borne axe par axe en RVB : moins de fantome, moins de couleurs fausses, moins de
+    //      papillotement (une borne min/max laisse passer tout le voisinage, donc le bruit du jitter) ;
+    //   2. l'historique est lu en CATMULL-ROM (5 lectures) au lieu du bilineaire : le bilineaire refloute
+    //      l'image a chaque reprojection, et ce flou s'accumule tant que la camera bouge ;
+    //   3. la reprojection prend la profondeur et le vecteur du voisin LE PLUS PROCHE (3x3) : le bord d'un
+    //      objet suit l'objet, pas le fond ;
+    //   4. le CIEL se reprojette aussi (plan lointain) : avant, un pixel de ciel sortait sans historique, et le
+    //      bord d'une silhouette contre le ciel, qui change de cote a chaque phase du jitter, papillotait ;
+    //   5. le melange est pondere par la luminance (1 / (1 + Y)) : un reflet clair isole ne domine plus ;
+    //   6. (C++) l'historique et la sortie sont en RGBA16F : en 8 bits, un melange a 0,9 ne peut plus bouger
+    //      de moins d'un niveau, l'historique reste colle jusqu'a 5 niveaux de sa cible ;
+    //   7. (17/11, 2e jet, apres la 1re mesure du banc : immobile 2,4 % de pixels qui bougent de plus de 4 niveaux,
+    //      nettete en mouvement x0,84) LE POIDS DE L'IMAGE COURANTE n'est plus fixe. Immobile, c'est une MOYENNE
+    //      VRAIE des n images accumulees (1/n, n <= 64, compte dans l'alpha de l'historique, que TAA_Store garde) :
+    //      le pixel converge vers la moyenne des 8 phases du jitter au lieu d'osciller autour. En mouvement, il
+    //      monte vers 2 x (1 - blend) = 0,2 des 1 pixel par image (Unreal monte aussi vers 0,2 avec la vitesse,
+    //      plus lentement ; ici la pente est MESUREE sur le banc, 3e jet) : moins d'images
+    //      reechantillonnees empilees, donc moins de flou. Un historique RAMENE par la boite perd sa confiance
+    //      (n / ecart) : un fantome repart vite. La boite s'elargit (gamma x 2) quand rien ne bouge.
+    if (pc.p2.z > 0.5 && pc.p1.z < 0.5) {
+        vec3 m1 = vec3(0.0);
+        vec3 m2 = vec3(0.0);
+        vec3 bMin = vec3(1e9);
+        vec3 bMax = vec3(-1e9);
+        float dProche = 2.0;
+        vec2 oProche = vec2(0.0);
+        vec3 cTente = vec3(0.0);   // moyenne en tente (1 2 1) du voisinage courant, pour l'anti-fantome dynamique
+        float mvMax = 0.0;         // le plus grand deplacement du voisinage (camera ou objet)
+        vec3 cFiltre = vec3(0.0);  // (noge-realisme-3, bit 4096) l'image courante filtree (noyau d'Unreal), voir plus bas
+        float wFiltre = 0.0;
+        for (int y = -1; y <= 1; y = y + 1) {
+            for (int x = -1; x <= 1; x = x + 1) {
+                vec2 o = vec2(float(x), float(y)) * invRes;
+                vec3 c = texture(uCurrent, vUV + o).rgb;
+                vec3 q = vec3(0.25 * c.r + 0.5 * c.g + 0.25 * c.b, 0.5 * c.r - 0.5 * c.b, -0.25 * c.r + 0.5 * c.g - 0.25 * c.b);
+                m1 = m1 + q;
+                m2 = m2 + q * q;
+                bMin = min(bMin, q);
+                bMax = max(bMax, q);
+                cTente = cTente + q * ((2.0 - abs(float(x))) * (2.0 - abs(float(y))) / 16.0);
+                float wF = exp(-2.29 * float(x * x + y * y));
+                cFiltre = cFiltre + q * wF;
+                wFiltre = wFiltre + wF;
+                if (pc.p1.w > 0.5) {
+                    vec2 mvn = texture(uMotion, UVMot(vUV + o, pc.p1.w)).rg;
+                    mvMax = max(mvMax, max(abs(mvn.x), abs(mvn.y)));
+                }
+                float dz = texture(uDepth, UVGeo(vUV + o, pc.p2.y)).r;
+                if (dz < dProche) {
+                    dProche = dz;
+                    oProche = o;
+                }
+            }
+        }
+        m1 = m1 / 9.0;
+        m2 = m2 / 9.0;
+        vec3 sigma = sqrt(max(m2 - m1 * m1, vec3(0.0)));
+        float gammaV = pc.p2.w > 0.0 ? pc.p2.w : 1.25;
+        // VARIANTES de reglage (NK_TAA_VARIANTE, poussee en p2.y = 1 + bits ; un exe d'avant pousse 1 = aucune) :
+        // bit 1 = sans ponderation par la luminance ; bit 2 = sans voisin le plus proche ; bit 4 = pente du poids en
+        // mouvement / 2 (0,2 a 2 pixels par image, le 2e jet) ; bit 8 = sans anti-fantome dynamique (le 3e jet) ;
+        // (6e jet, 17/11 soir, les CONTRE-EPREUVES de ses trois parties, voir plus bas) bit 16 = la protection du 5e
+        // jet (seuils 0,3 / 0,15, contraste en tente seul, boite de demi-largeur 1e-5, ni drapeau ni compteur) ;
+        // bit 32 = sans drapeau d'historique dynamique ; bit 64 = sans compteur de recurrence ; bit 128 = historique
+        // garde des que rien ne bouge, sans aucun test (le fantome assure) ; bit 256 = SONDE (magenta : historique
+        // marque dynamique ; bleu : un vecteur dans le 3x3). Outil de MESURE, comme NK_TAA_GAMMA.
+        float variante = max(abs(pc.p2.y) - 1.0, 0.0);   // le signe porte le retournement (UVGeo)
+        float vb1 = variante - 2.0 * floor(variante / 2.0);
+        float vq2 = floor(variante / 2.0);
+        float vb2 = vq2 - 2.0 * floor(vq2 / 2.0);
+        float vq4 = floor(variante / 4.0);
+        float vb4 = vq4 - 2.0 * floor(vq4 / 2.0);
+        float vq8 = floor(variante / 8.0);
+        float vb8 = vq8 - 2.0 * floor(vq8 / 2.0);
+        float vq16 = floor(variante / 16.0);
+        bool jet5 = vq16 - 2.0 * floor(vq16 / 2.0) > 0.5;
+        float vq32 = floor(variante / 32.0);
+        bool sansDrapeau = jet5 || vq32 - 2.0 * floor(vq32 / 2.0) > 0.5;
+        float vq64 = floor(variante / 64.0);
+        bool sansCompteur = jet5 || vq64 - 2.0 * floor(vq64 / 2.0) > 0.5;
+        float vq128 = floor(variante / 128.0);
+        bool gardeSansTest = vq128 - 2.0 * floor(vq128 / 2.0) > 0.5;
+        float vq256 = floor(variante / 256.0);
+        bool sonde = vq256 - 2.0 * floor(vq256 / 2.0) > 0.5;
+        // (28/11/2026, noge-realisme-3) LE TAA DE NOGE, opt-in (Noge le pose par NkPostConfig::taaVariante ; NKCraft, le
+        // film et PV3DE ne le posent pas) : bit 1024 = le poids anti-clignotement d'Unreal en mouvement ; bit 2048 = la
+        // confiance gardee quand la boite rogne peu ; bit 4096 = l'image courante filtree. Voir au poids de l'image courante.
+        float vq1024 = floor(variante / 1024.0);
+        bool taaNoge = vq1024 - 2.0 * floor(vq1024 / 2.0) > 0.5;
+        float vq2048 = floor(variante / 2048.0);
+        bool confianceGardee = vq2048 - 2.0 * floor(vq2048 / 2.0) > 0.5;
+        float vq4096 = floor(variante / 4096.0);
+        bool courantFiltre = vq4096 - 2.0 * floor(vq4096 / 2.0) > 0.5;
+        if (vb2 > 0.5) {
+            dProche = texture(uDepth, UVGeo(vUV, pc.p2.y)).r;
+            oProche = vec2(0.0);
+        }
+
+        // reprojection : la profondeur la plus proche ; le ciel (1,0) se reprojette comme le plan lointain
+        float dRep = min(dProche, 0.99999);
+        vec4 ndcV = vec4(vUV.x * 2.0 - 1.0, ndcYSign * (vUV.y * 2.0 - 1.0), dRep, 1.0);
+        vec4 prevClipV = pc.reproj * ndcV;
+        bool valide = prevClipV.w > 1e-6;
+        vec2 prevUVV = vUV;
+        if (valide) {
+            vec3 pn = prevClipV.xyz / prevClipV.w;
+            prevUVV = vec2(pn.x * 0.5 + 0.5, (ndcYSign * pn.y) * 0.5 + 0.5);
+        }
+        if (pc.p1.w > 0.5) {
+            vec2 mvV = texture(uMotion, UVMot(vUV + oProche, pc.p1.w)).rg;
+            mvV.y = mvV.y * pc.p2.x;
+            if (abs(mvV.x) > 0.0005 || abs(mvV.y) > 0.0005) {
+                prevUVV = vUV - mvV;
+                valide = true;
+            }
+        }
+        if (!valide || prevUVV.x < 0.0 || prevUVV.x > 1.0 || prevUVV.y < 0.0 || prevUVV.y > 1.0) {
+            oColor = vec4(current, alphaNeuf);
+            return;
+        }
+
+        // la vitesse en pixels par image, et la boite de variance (elargie quand rien ne bouge)
+        vec2 tailleV = vec2(1.0 / invRes.x, 1.0 / invRes.y);
+        float vitesse = length((vUV - prevUVV) * tailleV);
+        float gammaE = gammaV * (2.0 - clamp(vitesse, 0.0, 1.0));
+        vec3 vMin = max(bMin, m1 - sigma * gammaE);
+        vec3 vMax = min(bMax, m1 + sigma * gammaE);
+
+        // l'historique en Catmull-Rom, 5 lectures bilineaires (Jimenez 2016)
+        vec2 sp = prevUVV * tailleV;
+        vec2 t1 = floor(sp - 0.5) + 0.5;
+        vec2 f = sp - t1;
+        vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+        vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+        vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+        vec2 w3 = f * f * (-0.5 + 0.5 * f);
+        vec2 w12 = w1 + w2;
+        vec2 t0 = (t1 - 1.0) * invRes;
+        vec2 t3 = (t1 + 2.0) * invRes;
+        vec2 t12 = (t1 + w2 / w12) * invRes;
+        vec3 hs = texture(uHistory, vec2(t12.x, t0.y)).rgb * (w12.x * w0.y)
+                + texture(uHistory, vec2(t0.x, t12.y)).rgb * (w0.x * w12.y)
+                + texture(uHistory, vec2(t12.x, t12.y)).rgb * (w12.x * w12.y)
+                + texture(uHistory, vec2(t3.x, t12.y)).rgb * (w3.x * w12.y)
+                + texture(uHistory, vec2(t12.x, t3.y)).rgb * (w12.x * w3.y);
+        float ws = w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y;
+        vec3 hist = max(hs / ws, vec3(0.0));
+
+        vec3 hq = vec3(0.25 * hist.r + 0.5 * hist.g + 0.25 * hist.b, 0.5 * hist.r - 0.5 * hist.b, -0.25 * hist.r + 0.5 * hist.g - 0.25 * hist.b);
+        vec3 cq = vec3(0.25 * current.r + 0.5 * current.g + 0.25 * current.b, 0.5 * current.r - 0.5 * current.b, -0.25 * current.r + 0.5 * current.g - 0.25 * current.b);
+        // (noge-realisme-3, bit 4096) L'IMAGE COURANTE FILTREE, comme le TAA d'Unreal (son noyau exp(-2,29 d^2), approche
+        // de Blackman-Harris ; ici sans la gigue, que les constantes ne portent pas) : un echantillon tout-ou-rien sur une
+        // feuille plus fine que le pixel pese 0,69 au lieu de 1, ses voisins prennent le reste
+        if (courantFiltre)
+            cq = cFiltre / wFiltre;
+        // le nombre d'images deja accumulees (alpha de l'historique x 64 ; un historique v1 ou neuf en dit 1). Depuis le
+        // 6e jet, l'alpha porte AUSSI, par son SIGNE, le drapeau « dynamique » (negatif : un vecteur de mouvement
+        // touchait le 3x3 a l'image d'avant) et, dans sa FRACTION, le compteur de recurrence (n entier + compteur / 8 ;
+        // en RGBA16F, n <= 64 et un huitieme sont exacts). Voir plus bas.
+        float aHist = texture(uHistory, prevUVV).a;
+        float vAbs = abs(aHist) * 64.0;
+        float nEnt = floor(vAbs + 0.01);
+        float cHors = floor((vAbs - nEnt) * 8.0 + 0.5);
+        bool histDyn = aHist < 0.0 && !sansDrapeau;
+        float nAvant = sansCompteur ? max(vAbs, 1.0) : max(nEnt, 1.0);
+        // ── L'ANTI-FANTOME DYNAMIQUE (17/11, 4e jet ; l'idee de l'AA_DYNAMIC_ANTIGHOST d'Unreal) ─────────────────
+        // Mesure du 3e jet : camera immobile, 0,90 % des pixels bougent encore de plus de 4 niveaux, TOUS sur des
+        // objets plus fins qu'un pixel (barreaux, fils, leurs ombres). Cause : une phase du jitter qui manque le
+        // barreau donne un voisinage sans lui, la boite rejette l'historique (qui l'a, en moyenne), le compte d'images
+        // retombe, le pixel saute. Pour la boite, ce rejet ressemble exactement a un fantome. Ce qui les separe :
+        // un fantome exige que quelque chose BOUGE ou CHANGE. Le pixel est donc « calme », et son historique GARDE
+        // sans borne, si (1) rien ne bouge (camera : vitesse ; objets : aucun vecteur dans le 3x3) ET (2) la moyenne
+        // en tente de l'historique (4 lectures bilineaires a +-0,5 pixel = poids 1 2 1) reste pres de celle du
+        // voisinage courant : un changement de lumiere ou une desocclusion deplacent toute la moyenne, un barreau
+        // manque par une phase ne la deplace que de sa part de 16. Seuils : voir le 5e jet ci-dessous.
+        // (5e jet, MESURE du 4e : seuils FIXES 0,10 / 0,05 -> immobile 0,90 % -> 0,46 %, mais une lumiere qui monte de
+        // 30 % restait en retard (critere C6 : 30,89 dB contre 31,22 exige). Le seuil suit donc le CONTRASTE local, pris
+        // dans le voisinage courant ET dans l'historique (quand une phase manque le barreau, seul l'historique l'a) :
+        // un aplat qui change de lumiere a un contraste nul et un seuil de 0,02 ; un bord fin en a un grand.)
+        vec2 dH = 0.5 * invRes;
+        vec3 h00 = texture(uHistory, prevUVV + vec2(-dH.x, -dH.y)).rgb;
+        vec3 h10 = texture(uHistory, prevUVV + vec2(dH.x, -dH.y)).rgb;
+        vec3 h01 = texture(uHistory, prevUVV + vec2(-dH.x, dH.y)).rgb;
+        vec3 h11 = texture(uHistory, prevUVV + vec2(dH.x, dH.y)).rgb;
+        vec3 hT = 0.25 * (h00 + h10 + h01 + h11);
+        vec3 hTq = vec3(0.25 * hT.r + 0.5 * hT.g + 0.25 * hT.b, 0.5 * hT.r - 0.5 * hT.b, -0.25 * hT.r + 0.5 * hT.g - 0.25 * hT.b);
+        vec4 hY = vec4(dot(h00, vec3(0.25, 0.5, 0.25)), dot(h10, vec3(0.25, 0.5, 0.25)), dot(h01, vec3(0.25, 0.5, 0.25)),
+                       dot(h11, vec3(0.25, 0.5, 0.25)));
+        // ── 6e JET (17/11 soir, temps-reel-realiste-2) : C2 restait a 0,34 %. MESURE image par image : 0,17 point sur
+        // 0,24 venaient de REJETS d'historique, pas du 1/n de la moyenne (0,07, sous le seuil) :
+        //   (a) BOITE DEGENEREE : un axe de chrominance plat (gris sur gris) avait une demi-largeur de 1e-5 ; le bruit
+        //       d'arrondi fp16 de l'historique (~5e-4) donnait mh ~ 50, donc n -> 1 et un saut de 100 niveaux. La
+        //       demi-largeur a desormais un PLANCHER de 2/255 (deux pas du 8 bits, au-dessus du bruit fp16) ;
+        //   (b) BARREAU DE 1 PIXEL : les 4 lectures en tente a +-0,5 pixel melangent toutes la colonne du barreau avec
+        //       sa voisine a 50 % : elles ne voient AUCUN contraste. Le contraste de l'historique prend donc aussi le
+        //       centre et la croix a +-1 pixel ;
+        //   (c) UNE LIGNE pese 0,5 a 0,75 de la tente (colonne entiere), plus que 0,3 x contraste : le seuil de
+        //       luminance vaut desormais 1,0 x contraste (0,5 pour la chrominance) : n'est « agite » que ce qui sort
+        //       de toute la plage locale.
+        // Le prix, MESURE (critere C7, camera fixe, boite qui glisse) : un historique dont le contraste vient de
+        // LUI-MEME se protege (un pixel rouge isole cree le contraste qui le garde) : traine de 22 %. Sur UNE image, un
+        // barreau de 1 pixel manque par la phase et une traine de 1 pixel sont IDENTIQUES ; seuls deux faits les
+        // separent, et l'alpha les porte d'une image a l'autre :
+        //   (d) le DRAPEAU DYNAMIQUE (signe de l'alpha) : un pixel qu'un vecteur de mouvement touchait a l'image
+        //       d'avant n'est jamais calme (la traine d'un objet qui bouge) ;
+        //   (e) le COMPTEUR DE RECURRENCE (fraction de l'alpha) : le barreau REVIENT dans le voisinage courant au moins
+        //       une phase sur 8, la traine d'une OMBRE (aucun vecteur : le sol ne bouge pas) jamais ; au-dela de 3
+        //       images consecutives hors de la boite, l'historique est rogne (limite 7 mesuree : l'ombre traine encore).
+        float contrasteH = max(max(hY.x, hY.y), max(hY.z, hY.w)) - min(min(hY.x, hY.y), min(hY.z, hY.w));
+        if (!jet5) {
+            vec3 lumW = vec3(0.25, 0.5, 0.25);
+            float yC = dot(hist, lumW);
+            float yG = dot(texture(uHistory, prevUVV + vec2(-invRes.x, 0.0)).rgb, lumW);
+            float yD = dot(texture(uHistory, prevUVV + vec2(invRes.x, 0.0)).rgb, lumW);
+            float yH = dot(texture(uHistory, prevUVV + vec2(0.0, -invRes.y)).rgb, lumW);
+            float yB = dot(texture(uHistory, prevUVV + vec2(0.0, invRes.y)).rgb, lumW);
+            float hMax = max(max(max(yG, yD), max(yH, yB)), max(yC, max(max(hY.x, hY.y), max(hY.z, hY.w))));
+            float hMin = min(min(min(yG, yD), min(yH, yB)), min(yC, min(min(hY.x, hY.y), min(hY.z, hY.w))));
+            contrasteH = hMax - hMin;
+        }
+        float contraste = max(bMax.x - bMin.x, contrasteH);
+        vec3 eT = abs(hTq - cTente);
+        float seuilY = 0.02 + (jet5 ? 0.30 : 1.0) * contraste;
+        float seuilC = 0.01 + (jet5 ? 0.15 : 0.5) * contraste;
+        bool calme = vb8 < 0.5 && vitesse < 0.02 && mvMax < 0.0005 &&
+                     ((eT.x < seuilY && eT.y < seuilC && eT.z < seuilC) || gardeSansTest);
+        if (histDyn)
+            calme = false;
+        vec3 centre = 0.5 * (vMax + vMin);
+        vec3 demi = max(0.5 * (vMax - vMin), vec3(jet5 ? 1e-5 : (2.0 / 255.0)));
+        vec3 vh = hq - centre;
+        vec3 ah = abs(vh / demi);
+        float mh = max(ah.x, max(ah.y, ah.z));
+        float cNouv = 0.0;
+        if (!sansCompteur && calme && mh > 1.0) {
+            if (cHors + 1.0 > 3.0)
+                calme = false;
+            else
+                cNouv = cHors + 1.0;
+        }
+        if (pc.p1.y > 0.5 && !calme && mh > 1.0) {
+            hq = centre + vh / mh;
+            // (noge-realisme-3, bit 2048) un rognage leger (mh <= 2 : la phase de la gigue qui manque une feuille) garde la
+            // confiance ; au-dela (desocclusion, fantome), elle tombe comme avant
+            if (!confianceGardee || mh > 2.0)
+                nAvant = max(nAvant / mh, 1.0);
+        }
+        float nNouv = min(nAvant + 1.0, 64.0);
+        // (17/11, 3e jet, MESURE : la pente 0,2 des 1 pixel par image, contre 2 pixels au 2e jet, passe le mouvement de
+        // 30,64 a 31,31 dB et la nettete de x0,842 a x0,887, a papillotement en mouvement toujours sous la reference)
+        float aMouv = clamp(2.0 * (1.0 - blendHistory), 0.02, 1.0) * clamp(vitesse * (vb4 > 0.5 ? 0.5 : 1.0), 0.0, 1.0);
+        float aC = max(1.0 / nNouv, aMouv);
+        // (28/11/2026, noge-realisme-3, bit 1024) LE POIDS ANTI-CLIGNOTEMENT D'UNREAL (TemporalAA d'UE4), en mouvement
+        // seulement : 1/8 de la distance de l'historique au bord de la plage de luminance du voisinage, rapportee a cette
+        // plage (~1/24 au centre, 0 au bord : un historique deja ramene au bord n'est pas tire vers l'autre bord), un
+        // minimum quand l'image courante et l'historique se ressemblent (0,01 x Y / ecart), et la pente d'Unreal en vitesse
+        // (0,2 a 40 pixels par image ; ici aMouv y est des 1 pixel). Il ne fait que BAISSER le poids de l'image courante :
+        // immobile (aMouv = 0), rien ne change. Mesure de noge-realisme-2 : le feuillage plus fin que le pixel clignote
+        // par la sortie du lissage (F1' 7,40 contre une reference a 9 echantillons, seuil 4,28).
+        if (taaNoge) {
+            float yHn = hq.x;
+            float plageY = bMax.x - bMin.x;
+            float dBord = min(abs(yHn - bMin.x), abs(bMax.x - yHn));
+            float aUE = clamp(0.125 * dBord / (dBord + plageY + 1e-4), 0.0, 1.0);
+            aUE = max(aUE, clamp(0.01 * yHn / max(abs(cq.x - yHn), 1e-4), 0.0, 1.0));
+            aUE = mix(aUE, 0.2, clamp(vitesse / 40.0, 0.0, 1.0));
+            aC = max(1.0 / nNouv, min(aMouv, aUE));
+        }
+        float wC = aC / (vb1 > 0.5 ? 1.0 : (1.0 + cq.x));
+        float wH = (1.0 - aC) / (vb1 > 0.5 ? 1.0 : (1.0 + hq.x));
+        vec3 rq = (cq * wC + hq * wH) / (wC + wH);
+        vec3 rgbV = vec3(rq.x + rq.y - rq.z, rq.x + rq.z, rq.x - rq.y - rq.z);
+        float signeDyn = (!sansDrapeau && mvMax >= 0.0005) ? -1.0 : 1.0;
+        float nRange = sansCompteur ? nNouv : (floor(nNouv) + cNouv / 8.0);
+        oColor = vec4(max(rgbV, vec3(0.0)), signeDyn * nRange / 64.0);
+        if (sonde)
+            oColor.rgb = histDyn ? vec3(1.0, 0.0, 1.0) : (mvMax >= 0.0005 ? vec3(0.0, 0.0, 1.0) : oColor.rgb);
+        // bit 512 = SONDE DE REPROJECTION : la vitesse en pixels par image x 10 (blanc : 0,1 pixel ; 0,01 : 25 niveaux),
+        // camera immobile elle doit etre NOIRE (un historique reechantillonne a chaque image accumule du flou)
+        float vq512 = floor(variante / 512.0);
+        if (vq512 - 2.0 * floor(vq512 / 2.0) > 0.5)
+            oColor.rgb = vec3(clamp(vitesse * 10.0, 0.0, 1.0), clamp(nAvant / 64.0, 0.0, 1.0), 0.0);
         return;
     }
 
@@ -105,7 +421,7 @@ void main() {
     }
 
     // ── Reprojection : uv courant + depth -> monde -> uv précédent ──────────
-    float depth = texture(uDepth, vUV).r;
+    float depth = texture(uDepth, UVGeo(vUV, pc.p2.y)).r;
     // Ciel / rien écrit : aucune position monde exploitable, on garde l'image
     // courante (le ciel ne bénéficie pas du TAA, il n'a pas de bord dur).
     if (depth >= 0.9999) {
@@ -150,7 +466,7 @@ void main() {
         // sur OpenGL : 1 334 962 contre 1 337 632. Il a donc ete RETIRE -- un
         // reglage qui ne deplace aucune mesure est indiscernable d'un placebo, et
         // pire, il ferme le dossier. La lecture se fait au meme UV que le reste.
-        vec2 mv = texture(uMotion, vUV).rg;
+        vec2 mv = texture(uMotion, UVMot(vUV, pc.p1.w)).rg;
         // Le signe Y relie la convention de la cible de mouvement (NDC du dorsal,
         // sans retournement) a celle des UV d'echantillonnage de CETTE passe.
         // Il est pousse par le C++ et mesurable en A/B : les deux conventions ne

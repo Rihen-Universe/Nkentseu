@@ -1,0 +1,42 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_nettete.frag.nksl — NKRenderer — E1, la NETTETE de sortie (FS) ; (25/11/2026, temps-reel-realiste-18)
+//
+// La quatrieme partie de E1 (plan du rendu § 14.5 : reprojection, rejet par le voisinage, NETTETE). La reconstruction
+// de E1 pese chaque echantillon calcule par une gaussienne de sa distance au pixel affiche : l'image convergee est un
+// peu plus douce que le natif (critere_e1.txt, D2). Cette passe la raffermit A LA PRESENTATION seulement : l'historique
+// de E1 n'en garde rien (TAA_Store recopie la sortie de E1 avant elle), donc aucune accentuation ne s'accumule d'une
+// image a l'autre. L'idee est celle de la netteté adaptative au contraste (CAS, puis RCAS de FSR 2 d'AMD, licence MIT ;
+// idee reprise, aucune ligne copiee) : un lobe negatif sur la croix des 4 voisins, d'autant plus faible que le pixel
+// est deja pres du noir ou du blanc de son voisinage (pas de halo sature), et le resultat borne par le min / max de la
+// croix (aucun depassement, donc aucun anneau).
+//   force (0 a 1) : 0 = la copie exacte de la source (le Blit), 1 = un lobe de -0,2.
+
+@location(0) in  vec2 vUV;
+@location(0) out vec4 oColor;
+
+@binding(set=0, binding=0) uniform sampler2D uSrc;
+
+layout(push_constant) uniform PC {
+    vec2  invResolution;
+    float yFlipUV;
+    float force;
+} pc;
+
+@stage(fragment)
+@entry
+void main() {
+    vec2 px = pc.invResolution;
+    vec3 e = texture(uSrc, vUV).rgb;
+    vec3 b = texture(uSrc, vUV + vec2(0.0, -px.y)).rgb;
+    vec3 d = texture(uSrc, vUV + vec2(-px.x, 0.0)).rgb;
+    vec3 f = texture(uSrc, vUV + vec2(px.x, 0.0)).rgb;
+    vec3 h = texture(uSrc, vUV + vec2(0.0, px.y)).rgb;
+    vec3 mn = min(min(min(b, d), min(f, h)), e);
+    vec3 mx = max(max(max(b, d), max(f, h)), e);
+    // la marge : la distance au noir et au blanc du voisinage, rapportee a son maximum (CAS)
+    vec3 marge = clamp(min(mn, vec3(1.0) - mx) / max(mx, vec3(1e-4)), vec3(0.0), vec3(1.0));
+    vec3 amp = sqrt(marge);
+    vec3 w = -0.2 * clamp(pc.force, 0.0, 1.0) * amp;
+    vec3 r = (e + w * (b + d + f + h)) / (vec3(1.0) + 4.0 * w);
+    oColor = vec4(clamp(r, mn, mx), 1.0);
+}

@@ -22,6 +22,10 @@
 #include "NKImage/Codecs/HDR/NkHDRCodec.h" // Phase N v0 : decoder Radiance .hdr
 #include "NkIBLCompute.h"				   // Phase N v1 : convolutions GPU (compute)
 #include "NKTime/NkChrono.h"			   // timings GPU vs CPU
+#include "NKCore/Text/NkSortie.h"		   // (18/11/2026, trr8) le chrono du ciel procedural, sur la sortie
+#include "NKThreading/NkThread.h"		   // (18/11/2026, trr8) le ciel hors du fil de l'image
+#include "NKCore/NkAtomic.h"
+#include "NKMemory/NkUtils.h"
 #include <cstdint>
 #include <cstring>
 #include <cmath>
@@ -1232,6 +1236,7 @@ namespace nkentseu {
 		}
 
 		bool NkEnvironmentSystem::RefreshBakedSkyVisual(const NkSkyParams &P) {
+			AttendreIBL(false); // (trr8) les tables du ciel sont partagees avec le calcul de fond
 			// MODELES CUITS EN QUASI TEMPS REEL (Prague, soleil alien). Mesure a
 			// la sonde : recuire la table de Prague coute ~11 ms, celle du ciel
 			// alien moins encore (formule, pas splines) ; reecrire la cubemap
@@ -1281,9 +1286,182 @@ namespace nkentseu {
 			return true;
 		}
 
+		// (18/11/2026, temps-reel-realiste-8) LE CIEL HORS DU FIL DE L'IMAGE (critere S, Tests\temps_reel_realiste\listes\
+		// critere_s_ciel_suit_soleil.txt). Un soleil qui bouge refaisait ici, a chaque image, le ciel et son IBL (~850 ms).
+		struct NkEnvironmentSystem::NkIBLDiffere {
+				struct Ecriture {
+						NkTextureHandle t;
+						uint32 w = 0, h = 0, mip = 0, face = 0;
+						bool entiere = false;
+						NkVector<uint8> octets;
+				};
+				threading::NkThread fil;
+				NkAtomic<int32> etat; // 0 libre, 1 en calcul, 2 fini (a envoyer)
+				NkSkyParams P, attente;
+				bool aAttente = false;
+				NkVector<Ecriture> ecritures;
+				NkElapsedTime tDemande, tFin;
+				usize envoi = 0; // (19/11) les ecritures deja envoyees (l'envoi par tranches)
+				int32 tranches = 0;
+				float64 msEnvoi = 0.0, msEnvoiMax = 0.0;
+				NkIBLDiffere() {
+					etat.Store(0);
+				}
+		};
+
+		// (19/11/2026, trr9) le ciel de fond SOUS le fil de l'image : ses fils en priorite basse (NK_FOND_PRIORITE_NORMALE=1 :
+		// la contre-epreuve, la priorite d'avant)
+		static bool FondPrioriteNormale() {
+			static const bool s = getenv("NK_FOND_PRIORITE_NORMALE") != nullptr;
+			return s;
+		}
+
+		static threading::NkThreadPool &PoolIBL() { // son propre groupe : le global sert au fil de l'image
+			static threading::NkThreadPool sPool(6u);
+			static bool sPose = false;
+			if (!sPose) {
+				sPose = true;
+				if (!FondPrioriteNormale())
+					sPool.SetWorkerPriority(-1);
+			}
+			return sPool;
+		}
+
+		void NkEnvironmentSystem::EcrireIBL(NkTextureHandle t, const void *data, uint32 w, uint32 h, uint32 mip, uint32 face,
+											usize octets, bool entiere) {
+			if (!mEcritureDifferee || !mDiffere) {
+				if (entiere)
+					mDevice->WriteTexture(t, data);
+				else
+					mDevice->WriteTextureRegion(t, data, 0, 0, 0, w, h, 1, mip, face);
+				return;
+			}
+			mDiffere->ecritures.PushBack(NkIBLDiffere::Ecriture{});
+			NkIBLDiffere::Ecriture &e = mDiffere->ecritures[mDiffere->ecritures.Size() - 1u];
+			e.t = t;
+			e.w = w;
+			e.h = h;
+			e.mip = mip;
+			e.face = face;
+			e.entiere = entiere;
+			e.octets.Resize(octets);
+			memory::NkMemCopy(e.octets.Data(), data, octets);
+		}
+
+		void NkEnvironmentSystem::LancerIBL(const NkSkyParams &P) {
+			NkIBLDiffere &d = *mDiffere;
+			d.P = P;
+			d.ecritures.Clear();
+			d.tDemande = NkChrono::Now();
+			d.etat.Store(1);
+			d.fil = threading::NkThread([this](void *) {
+				mEcritureDifferee = true;
+				CalculerIBLProcedural(mDiffere->P);
+				mEcritureDifferee = false;
+				mDiffere->tFin = NkChrono::Now();
+				mDiffere->etat.Store(2);
+			});
+			if (!FondPrioriteNormale())
+				d.fil.SetPriority(-1); // (trr9)
+		}
+
+		// (19/11, trr8) L'ENVOI PAR TRANCHES : chaque ecriture de texture coute de 1,5 a 25 ms sur le fil de l'image (mesure z7 :
+		// 48 ecritures, 71 a 1133 ms d'un bloc) ; `tout` faux : des ecritures jusqu'a NK_IBL_BUDGET_MS (4 ms par defaut, une au
+		// moins), la suite a l'image suivante (le ciel visible part le premier, puis l'irradiance, puis le prefiltre).
+		void NkEnvironmentSystem::EnvoyerIBL(bool tout) {
+			NkIBLDiffere &d = *mDiffere;
+			if (d.fil.Joinable())
+				d.fil.Join();
+			static float64 sBudget = -1.0;
+			if (sBudget < 0.0) {
+				sBudget = 4.0;
+				if (const char *b = getenv("NK_IBL_BUDGET_MS"))
+					sBudget = atof(b);
+			}
+			const NkElapsedTime t0 = NkChrono::Now();
+			while (d.envoi < d.ecritures.Size()) {
+				const NkIBLDiffere::Ecriture &e = d.ecritures[d.envoi];
+				++d.envoi;
+				if (e.t.IsValid()) {
+					// (19/11, trr9) sans attendre la carte (une ecriture attendait jusqu'a 65 ms : serie z8)
+					if (e.entiere)
+						mDevice->WriteTexture(e.t, e.octets.Data());
+					else
+						mDevice->WriteTextureRegionAsync(e.t, e.octets.Data(), 0, 0, 0, e.w, e.h, 1, e.mip, e.face);
+				}
+				if (!tout && (NkChrono::Now() - t0).ToMilliseconds() >= sBudget)
+					break;
+			}
+			const float64 ms = (NkChrono::Now() - t0).ToMilliseconds();
+			d.msEnvoi += ms;
+			if (ms > d.msEnvoiMax)
+				d.msEnvoiMax = ms;
+			++d.tranches;
+			if (d.envoi < d.ecritures.Size())
+				return; // la suite a l'image suivante
+			NkPrintfSortie("[environnement] ciel de fond envoye : %d ecriture(s) en %d tranche(s), calcul %.0f ms, envoi %.1f ms "
+						   "(tranche la plus longue %.1f ms), retard %.0f ms (demande -> envoi)%s\n",
+						   (int)d.ecritures.Size(), (int)d.tranches, (d.tFin - d.tDemande).ToMilliseconds(), d.msEnvoi, d.msEnvoiMax,
+						   (NkChrono::Now() - d.tDemande).ToMilliseconds(), d.aAttente ? " ; un autre attend" : "");
+			d.ecritures.Clear();
+			d.envoi = 0;
+			d.tranches = 0;
+			d.msEnvoi = 0.0;
+			d.msEnvoiMax = 0.0;
+			d.etat.Store(0);
+		}
+
+		void NkEnvironmentSystem::AttendreIBL(bool oublierAttente) {
+			if (!mDiffere)
+				return;
+			if (mDiffere->etat.Load() != 0)
+				EnvoyerIBL(true);
+			if (oublierAttente)
+				mDiffere->aAttente = false;
+		}
+
+		void NkEnvironmentSystem::Pump() {
+			mPompe = true; // (19/11) l'application pompe : le ciel de fond devient possible
+			if (!mDiffere || !mDevice)
+				return;
+			NkIBLDiffere &d = *mDiffere;
+			if (d.etat.Load() == 2)
+				EnvoyerIBL(false);
+			if (d.etat.Load() == 0 && d.aAttente) {
+				d.aAttente = false;
+				LancerIBL(d.attente);
+			}
+		}
+
 		void NkEnvironmentSystem::LoadProceduralEx(const NkSkyParams &P) {
 			if (!mDevice)
 				return;
+			static const bool sSynchrone = getenv("NK_IBL_SYNCHRONE") != nullptr;
+			// le premier ciel, la contre-epreuve, ou une application qui n'appelle pas Pump() (19/11 : NKCraft rejoue le debut
+			// d'image sans NkRendererImpl::BeginFrame ; ses ciels de fond n'etaient jamais envoyes) : sur ce fil, comme avant
+			if (sSynchrone || !mIBLPremier || !mPompe) {
+				AttendreIBL(true);
+				CalculerIBLProcedural(P);
+				mIBLPremier = true;
+				return;
+			}
+			if (!mDiffere)
+				mDiffere = new NkIBLDiffere();
+			if (mDiffere->etat.Load() != 0) { // un calcul tourne : celui-ci attend (le dernier demande gagne)
+				mDiffere->attente = P;
+				mDiffere->aAttente = true;
+				return;
+			}
+			LancerIBL(P);
+		}
+
+		void NkEnvironmentSystem::CalculerIBLProcedural(const NkSkyParams &P) {
+			if (!mDevice)
+				return;
+			// (18/11/2026, temps-reel-realiste-8) LE CHRONO de chaque morceau (un soleil qui bouge refait tout ceci a chaque
+			// image : ~670 ms mesures sur la vitrine) ; une ligne par appel sur la sortie. Mesure seule.
+			const NkElapsedTime tC0 = NkChrono::Now();
+			NkElapsedTime tC1 = tC0, tC2 = tC0, tC3 = tC0, tC4 = tC0, tC5 = tC0, tC6 = tC0;
 			// Alias locaux : le corps ci-dessous n'a pas change de forme, seuls
 			// les points d'echantillonnage passent desormais par SampleSkyModel.
 			const NkVec3f &skyTop = P.skyTop;
@@ -1298,6 +1476,7 @@ namespace nkentseu {
 				NkAlienBake(P);
 			if (P.model == NkSkyModel::NK_SKY_HOSEK)
 				NkHosekCielPreparer(P, sHosekIBL);
+			tC1 = NkChrono::Now();
 			(void)skyTop;
 			(void)horizon;
 			(void)ground;
@@ -1307,7 +1486,7 @@ namespace nkentseu {
 			const uint32 prefMips = mCfg.prefilterMips > 0 ? mCfg.prefilterMips : 5;
 			const uint32 lutSize = mCfg.brdfLUTSize > 0 ? mCfg.brdfLUTSize : 256;
 
-			auto &pool = ::nkentseu::threading::NkThreadPool::GetGlobal();
+			auto &pool = mEcritureDifferee ? PoolIBL() : ::nkentseu::threading::NkThreadPool::GetGlobal(); // (trr8) le fond a son groupe
 
 			// ── Phase N v1 : skybox cubemap procedural (gradient direct) ────
 			// En mode PROCEDURAL on n'a pas de "vrai HDR" — on sample le
@@ -1336,23 +1515,34 @@ namespace nkentseu {
 				pool.ParallelFor(6, [&](nk_size f) { skyFaceWork((uint32)f); }, 1);
 				pool.Join();
 				for (uint32 f = 0; f < 6; f++)
-					mDevice->WriteTextureRegion(mSkyEnvCube, skyData[f].data(), 0, 0, 0, prefSize, prefSize, 1, 0, f);
+					EcrireIBL(mSkyEnvCube, skyData[f].data(), prefSize, prefSize, 0, f, (usize)prefSize * prefSize * 4u * sizeof(float), false);
 			}
 
 			// ── Cache disque ────────────────────────────────────────────────────
+			tC2 = NkChrono::Now();
 			uint32 hash = IBLHashSky(P, irrSize, prefSize, prefMips, lutSize);
-			if (mCfg.enableCache) {
+			if (mCfg.enableCache && !mEcritureDifferee) { // (trr8) pas de cache disque pour un ciel de fond
 				auto path = IBLCachePath(mCfg.cacheDir, hash);
 				if (TryLoadIBLCache(path, hash, mDevice, mBrdfLUT, mIrradiance, mPrefilter, irrSize, prefSize, prefMips,
 									lutSize)) {
+					NkPrintfSortie("[environnement] ciel procedural %.1f ms (Hosek %.1f, cube %.1f, cache LU %.1f)\n",
+								   (NkChrono::Now() - tC0).ToMilliseconds(), (tC1 - tC0).ToMilliseconds(), (tC2 - tC1).ToMilliseconds(),
+								   (NkChrono::Now() - tC2).ToMilliseconds());
 					return; // charge depuis cache : aucun calcul CPU
 				}
 			}
+			tC3 = NkChrono::Now();
 
 			// ── BRDF LUT ────────────────────────────────────────────────────────
 			// 32 samples suffisent pour un gradient sky sans hautes frequences.
 			std::vector<uint8_t> lutData(lutSize * lutSize * 2);
-			if (mBrdfLUT.IsValid()) {
+			// (18/11/2026, trr8) la LUT ne depend pas du ciel : deja ecrite a cette taille, elle n'est ni recalculee ni
+			// reecrite (ses octets sont gardes pour le cache disque) ; NK_IBL_SYNCHRONE=1 la recalcule (contre-epreuve)
+			static const bool sLutChaqueFois = getenv("NK_IBL_SYNCHRONE") != nullptr;
+			const bool lutGardee = !sLutChaqueFois && mLutFaite && mLutTaille == lutSize && mLutGardee.Size() == lutData.size();
+			if (lutGardee)
+				memory::NkMemCopy(lutData.data(), mLutGardee.Data(), mLutGardee.Size());
+			if (mBrdfLUT.IsValid() && !lutGardee) {
 				const uint32 N = 32;
 				pool.ParallelFor(
 					lutSize,
@@ -1370,8 +1560,13 @@ namespace nkentseu {
 					},
 					/*grainSize=*/8);
 				pool.Join();
-				mDevice->WriteTexture(mBrdfLUT, lutData.data());
+				EcrireIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
+				mLutGardee.Resize(lutData.size());
+				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
+				mLutTaille = lutSize;
+				mLutFaite = true;
 			}
+			tC4 = NkChrono::Now();
 
 			// ── Irradiance convolution ──────────────────────────────────────────
 			// 4 strates × 16 azimuts = 64 samples : suffisant pour ciel gradient.
@@ -1429,9 +1624,10 @@ namespace nkentseu {
 				pool.ParallelFor(6, [&](nk_size f) { irrFaceWork((uint32)f); }, 1);
 				pool.Join();
 				for (uint32 f = 0; f < 6; f++)
-					mDevice->WriteTextureRegion(mIrradiance, irrData[f].data(), 0, 0, 0, irrSize, irrSize, 1, 0, f);
+					EcrireIBL(mIrradiance, irrData[f].data(), irrSize, irrSize, 0, f, irrData[f].size(), false);
 			}
 
+			tC5 = NkChrono::Now();
 			// ── Prefilter GGX par mip ───────────────────────────────────────────
 			// 16 samples : qualite correcte pour ciel sans hautes frequences.
 			std::vector<std::vector<std::vector<uint8_t>>> prefData(prefMips, std::vector<std::vector<uint8_t>>(6));
@@ -1497,16 +1693,21 @@ namespace nkentseu {
 					pool.ParallelFor(6, [&](nk_size f) { prefFaceWork((uint32)f); }, 1);
 					pool.Join();
 					for (uint32 f = 0; f < 6; f++)
-						mDevice->WriteTextureRegion(mPrefilter, mipBufs[f].data(), 0, 0, 0, mipSize, mipSize, 1, mip,
-													f);
+						EcrireIBL(mPrefilter, mipBufs[f].data(), mipSize, mipSize, mip, f, mipBufs[f].size(), false);
 				}
 			}
+			tC6 = NkChrono::Now();
 
 			// ── Sauvegarde du cache pour les prochains lancements ───────────────
-			if (mCfg.enableCache) {
+			if (mCfg.enableCache && !mEcritureDifferee) { // (trr8) un fichier par soleil : pas pour un ciel de fond
 				auto path = IBLCachePath(mCfg.cacheDir, hash);
 				SaveIBLCache(path, hash, irrSize, prefSize, prefMips, lutSize, lutData.data(), irrData, prefData);
 			}
+			NkPrintfSortie("[environnement] ciel procedural %.1f ms (Hosek %.1f, cube %.1f, cache %.1f, LUT BRDF %.1f, irradiance %.1f, "
+						   "prefiltre %.1f, sauvegarde %.1f)\n",
+						   (NkChrono::Now() - tC0).ToMilliseconds(), (tC1 - tC0).ToMilliseconds(), (tC2 - tC1).ToMilliseconds(),
+						   (tC3 - tC2).ToMilliseconds(), (tC4 - tC3).ToMilliseconds(), (tC5 - tC4).ToMilliseconds(),
+						   (tC6 - tC5).ToMilliseconds(), (NkChrono::Now() - tC6).ToMilliseconds());
 		}
 
 		// ── Phase N v0 : LoadFromHDR ────────────────────────────────────────
@@ -1517,6 +1718,7 @@ namespace nkentseu {
 		bool NkEnvironmentSystem::LoadFromHDR(const NkString &path) {
 			if (!mDevice)
 				return false;
+			AttendreIBL(true); // (trr8) une image HDR remplace le ciel de fond (et celui qui attendait)
 			if (path.Empty()) {
 				logger.Warnf("[NkEnvironmentSystem] LoadFromHDR : path vide\n");
 				return false;
@@ -1919,6 +2121,14 @@ namespace nkentseu {
 		}
 
 		void NkEnvironmentSystem::Shutdown() {
+			if (mDiffere) { // (trr8) le calcul de fond se termine avant que ses textures disparaissent
+				if (mDiffere->fil.Joinable())
+					mDiffere->fil.Join();
+				delete mDiffere;
+				mDiffere = nullptr;
+			}
+			mIBLPremier = false;
+			mLutFaite = false;
 			if (mLutSampler.IsValid()) {
 				mDevice->DestroySampler(mLutSampler);
 				mLutSampler = {};

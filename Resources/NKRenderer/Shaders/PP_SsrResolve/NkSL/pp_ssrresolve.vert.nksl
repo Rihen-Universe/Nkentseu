@@ -1,0 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_ssrresolve.vert.nksl (20/11/2026, temps-reel-realiste-16) : les reflets dans l'ecran, la reconstruction et la
+// copie de l'historique (NkRefletsEcran) : le triangle plein ecran ; le fragment travaille au pixel (gl_FragCoord).
+@location(0) out vec2 vUV;
+
+@stage(vertex)
+@entry
+void main() {
+    vec2 pos = vec2((gl_VertexID == 1) ? 3.0 : -1.0,
+                    (gl_VertexID == 2) ? 3.0 : -1.0);
+    gl_Position = vec4(pos, 0.0, 1.0);
+    vUV = pos * 0.5 + 0.5;
+}

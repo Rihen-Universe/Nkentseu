@@ -60,9 +60,16 @@ namespace nkentseu {
 		// Source possible : URI externe (relatif au .gltf), data URI base64, ou
 		// bufferView (.glb embarque). `decoded` contient les pixels RGBA8 si le
 		// decodage NKImage a reussi (sinon valid()==false : slot a ignorer).
+		//
+		// (19/11/2026, nkavatar-h19-3) `encodedPng` : les OCTETS D'ORIGINE de l'image quand
+		// elle est embarquee (bufferView ou data URI) ET qu'elle est deja un PNG (signature
+		// verifiee) ; vide sinon. Un import qui copie l'image sans la transformer ecrit ces
+		// octets tels quels au lieu de re-encoder `decoded` (un .glb de 3 textures 4096^2 :
+		// 38 s de re-encodage sur 39 s d'import, mesure du 19/11).
 		struct NkGLTFImage {
 				NkImage decoded; // pixels CPU (RGBA recommande via desiredChannels=4)
 				NkString uri;	 // pour diagnostic (vide si embarque)
+				NkVector<uint8> encodedPng; // octets PNG d'origine (embarque seulement), sinon vide
 				bool valid = false;
 		};
 
@@ -85,6 +92,12 @@ namespace nkentseu {
 				// WEIGHTS (morph targets) : poids PLATS, n keyframes × nbTargets
 				// (values reste vide pour ce path). nbTargets = weightValues/times.
 				NkVector<float32> weightValues;
+				// (24/11/2026, nkcraft-import-complet) SANS PERTE : l'interpolation DU FICHIER et, en CUBICSPLINE, les
+				// tangentes d'entree et de sortie de chaque cle (memes unites que les valeurs, par seconde). `interp`
+				// reste LINEAR pour les consommateurs d'avant (EvaluateGLTFPose...) ; l'import de NKCraft lit celles-ci.
+				NkGLTFInterp interpFichier = NkGLTFInterp::LINEAR;
+				NkVector<NkVec4f> inTangents, outTangents; // T/R/S en CUBICSPLINE (sinon vides)
+				NkVector<float32> weightIn, weightOut;	   // WEIGHTS en CUBICSPLINE (n cles x nbTargets)
 		};
 
 		struct NkGLTFAnimation {
@@ -208,6 +221,25 @@ namespace nkentseu {
 				// ── Scene graph + animations (pour evaluer la pose a un temps t) ──
 				NkVector<NkGLTFNode> nodes;			  // tous les nodes (TRS + children)
 				NkVector<NkGLTFAnimation> animations; // animations[]
+
+				// ── (24/11/2026, nkcraft-import-complet) LA HIERARCHIE DU FICHIER, pour un import qui la garde ──
+				// Membres AJOUTES (les lecteurs et consommateurs d'avant ne les voient pas). `subMeshNode`, parallele a
+				// `subMeshes` : le node qui porte la tranche (-1 : aucun, tranche qu'aucun node ne reference).
+				// `subMeshBaked` (parallele) : 1 si la matrice MONDE de ce node a ete CUITE dans les sommets de la
+				// tranche, 0 sinon (tranche skinnee : la norme glTF ignore la transformation de son node). `sceneRoots` :
+				// les racines de la scene, dans l'ordre du fichier. VIDES chez un lecteur qui ne les remplit pas :
+				// l'import de NKCraft garde alors son chemin a plat (NkImportCreate).
+				NkVector<int32> subMeshNode;
+				NkVector<uint8> subMeshBaked;
+				NkVector<int32> sceneRoots;
+				// (etape 2) `subMeshSkinned`, parallele a `subMeshes` : 1 si la tranche est REELLEMENT skinnee (ses
+				// sommets suivent des os) -- distinct de « non cuite » : un objet statique d'un fichier a peau n'est pas
+				// cuit non plus (FBX), et il ne doit pas recevoir de peau.
+				NkVector<uint8> subMeshSkinned;
+				// (24/11/2026, etape 2) `nodeWorld` (optionnel, parallele a `nodes`) : le MONDE de chaque node dans l'espace
+				// final du pivot quand le lecteur le connait mieux que la composition de ses TRS (FBX : pivots, unite et
+				// axes du fichier). VIDE : l'import compose les TRS (glTF).
+				NkVector<NkMat4f> nodeWorld;
 
 				// Copie desactivee (NkImage non copiable) — passe par reference.
 				NkGLTFMeshData() = default;

@@ -15,6 +15,8 @@
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"
+#include "NKMemory/NkUtils.h" // (19/11/2026, trr9) NkMemCompare, NkMemCopy : la memoire du facteur du ciel
+#include "NKCore/Text/NkSortie.h" // (18/11/2026) NkPrintfSortie : la ligne [ciel-physique]
 
 namespace nkentseu {
 	namespace renderer {
@@ -122,6 +124,19 @@ namespace nkentseu {
 			return a;
 		}
 
+		void NkRrPariteSoleilCiel(float32 force, float32 lux, float32 *forceOut, float32 *facteurCiel) {
+			const float32 forceLux = lux * 1e-3f;
+			float32 f = force, k = 1.f;
+			if (forceLux > force && force > 0.f) {
+				f = forceLux;
+				k = force / forceLux;
+			}
+			if (forceOut)
+				*forceOut = f;
+			if (facteurCiel)
+				*facteurCiel = k;
+		}
+
 		float32 NkRrCleTempsReel(float32 cleTraceur) {
 			return cleTraceur > 0.f ? cleTraceur * kNkArgileCleTempsReel : 0.18f;
 		}
@@ -159,13 +174,59 @@ namespace nkentseu {
 					eHosek += (float64)(w * (0.2126f * p[0] + 0.7152f * p[1] + 0.0722f * p[2]));
 				}
 			}
-			const float32 f = eHosek > 1e-12 ? (float32)(eAvant / eHosek) : 1.f;
+			float32 f = eHosek > 1e-12 ? (float32)(eAvant / eHosek) : 1.f;
+			// (18/11/2026, temps-reel-realiste-5) LE CIEL PHYSIQUE (decision de Rodolf du 18/11) : l'eclairement horizontal
+			// d'un CIEL CLAIR, E_kh = 0,8 + 15,5 (sin h)^0,5 klux (IES Lighting Handbook, disponibilite de la lumiere du
+			// jour), dans les unites du soleil (klux, s.soleilE), et non plus celui du degrade de la description (un decor,
+			// ~8 fois trop faible face au soleil). Les deux moteurs passent ici : la table du traceur, et le facteur du temps
+			// reel (NkRrFacteurCielTraceur : ciel vu, IBL, sondes). NK_CIEL_ANCIEN=1 : l'ancienne normalisation (contre-epreuve).
+			static const bool cielAncien = env::GetEnvVar("NK_CIEL_ANCIEN") != nullptr;
+			const float32 sinH = s.soleilDir[1] > 0.0349f ? s.soleilDir[1] : 0.0349f; // 2 deg au moins
+			if (!cielAncien && s.soleilE > 0.f && eHosek > 1e-12) {
+				const float64 dOmega = (3.14159265358979 / (float64)kNkRrCielH) * (6.28318530717959 / (float64)kNkRrCielW);
+				const float64 eKh = 0.8 + 15.5 * (float64)math::NkSqrt(sinH);
+				f = (float32)(eKh / (eHosek * dOmega));
+				NkPrintfSortie("[ciel-physique] sin(hauteur) %.4f : E_kh %.3f klux (ciel clair, IES) ; degrade d'avant %.3f klux "
+							   "(x%.2f) ; soleil %.2f klux ; facteur %.5f (avant %.5f)\n",
+							   (double)sinH, eKh, eAvant * dOmega, eKh / (eAvant * dOmega + 1e-12), (double)s.soleilE, (double)f,
+							   eAvant / eHosek);
+			}
 			for (usize i = 0; i < t.Size(); ++i)
 				t[i] *= f;
 			s.cielTable = t;
 			s.cielW = kNkRrCielW;
 			s.cielH = kNkRrCielH;
 			s.cielIntensite = 1.f;
+			return f;
+		}
+
+		float32 NkRrFacteurCielTraceur(const float32 *zenith, const float32 *horizon, float32 intensite, const float32 *sol6,
+									   float32 turbidite, float32 forceSoleil) {
+			if (!zenith || !horizon || !sol6 || forceSoleil <= 0.f)
+				return 1.f;
+			// (19/11/2026, temps-reel-realiste-9) LA MEMOIRE DU DERNIER CALCUL : une fonction pure (le ciel de la description,
+			// pas le soleil qui tourne) refaite a CHAQUE pose du soleil -- une table de Hosek 256 x 128 et son integrale, deux
+			// fois par image pendant un tour (serie z9 : la pose du soleil 14 a 68 ms). Memes entrees au bit : le meme
+			// facteur. NK_CIEL_FACTEUR_SANS_MEMOIRE=1 : le calcul a chaque appel (contre-epreuve).
+			static const bool sSansMemoire = env::GetEnvVar("NK_CIEL_FACTEUR_SANS_MEMOIRE") != nullptr;
+			const float32 cle[15] = {zenith[0],  horizon[0], zenith[1], horizon[1], zenith[2], horizon[2], intensite, sol6[0],
+									 sol6[1],	 sol6[2],	 sol6[3],	sol6[4],	sol6[5],   turbidite,  forceSoleil};
+			static thread_local float32 sCle[15] = {0.f};
+			static thread_local float32 sFacteur = 1.f;
+			static thread_local bool sConnu = false;
+			if (!sSansMemoire && sConnu && memory::NkMemCompare(cle, sCle, sizeof(cle)) == 0)
+				return sFacteur;
+			NkScArchviz s;
+			for (int32 q = 0; q < 3; ++q) {
+				s.cielZenith[q] = zenith[q];
+				s.cielHorizon[q] = horizon[q];
+			}
+			s.cielIntensite = intensite;
+			NkRrSoleilDescription(s, sol6);
+			const float32 f = NkRrCielPhysique(s, turbidite) / forceSoleil;
+			memory::NkMemCopy(sCle, cle, sizeof(cle));
+			sFacteur = f;
+			sConnu = true;
 			return f;
 		}
 
@@ -217,7 +278,10 @@ namespace nkentseu {
 			}
 			if (!gpu.samp.IsValid())
 				gpu.samp = dev->CreateSampler(NkSamplerDesc::Clamp());
-			if (!gpu.tex.IsValid() || !gpu.samp.IsValid() || !dev->WriteTexture(gpu.tex, v.texels.Data()))
+			// (19/11/2026, trr9) le volume (~32 Mo) SANS attendre la carte : chaque publication de la recuisson progressive
+			// l'ecrit ; WriteTexture attendait toutes les images en vol (critere S). Les images soumises apres le voient.
+			if (!gpu.tex.IsValid() || !gpu.samp.IsValid() ||
+				!dev->WriteTextureRegionAsync(gpu.tex, v.texels.Data(), 0, 0, 0, (uint32)v.W, (uint32)v.H, (uint32)v.D, 0, 0, 0))
 				return false;
 			r->GetRender3D()->SetSondes(
 				gpu.tex, gpu.samp, math::NkVec4f{g.origine[0], g.origine[1], g.origine[2], g.pas},

@@ -152,6 +152,17 @@ namespace nkentseu {
 								  NkTextureHandle depth, const NkMat4f &reproj, bool useHistory,
 								  NkRenderPassHandle rp, NkTextureHandle motion = NkTextureHandle{});
 
+				// (25/11/2026, temps-reel-realiste-18) E1, L'AGRANDISSEMENT TEMPOREL (NK_AGRANDIR, NkTAAVersion.h) : la
+				// meme passe que RunTAAInPass, avec le nuanceur PP_TAAU. ldrIn, depth et motion sont a la taille CALCULEE
+				// (renduW x renduH), histIn et la cible a la taille affichee (OnResize) ; gigue = la gigue de l'image en
+				// NDC (NkRender3D::GetRenderJitter, [3][0] et [3][1]). EnsureTAAUShader se demande a la construction du
+				// graphe : faux = le nuanceur manque, et le graphe garde le TAA natif (le repli est ecrit au journal).
+				bool EnsureTAAUShader();
+				void RunTAAUInPass(NkICommandBuffer *cmd, NkTextureHandle ldrIn, NkTextureHandle histIn,
+								   NkTextureHandle depth, const NkMat4f &reproj, bool useHistory, NkRenderPassHandle rp,
+								   NkTextureHandle motion, uint32 renduW, uint32 renduH, float32 gigueNdcX,
+								   float32 gigueNdcY);
+
 				// (12/11/2026) LA RESOLUTION DU MSAA, dans la passe « MSAA_Resolve » du graphe (couleur 1x +
 				// profondeur 1x attachees) : lit la couleur et la profondeur multi-echantillonnees de la passe
 				// Geometry, ecrit leur moyenne ponderee (couleur) et la plus proche (profondeur). Faux si rien n'a ete fait.
@@ -233,6 +244,18 @@ namespace nkentseu {
 				// distincte plutot qu'un parametre. rp = render pass de la passe
 				// appelante (cf. NkRenderGraph::GetPassRenderPass).
 				void ExecuteBlitToRT(NkICommandBuffer *cmd, NkTextureHandle src, NkRenderPassHandle rp);
+				// (25/11/2026, temps-reel-realiste-18) E1, LA NETTETE DE SORTIE (nuanceur PP_Nettete) : la presentation
+				// de TAA_Present (meme destination, meme orientation qu'ExecuteBlit) avec un lobe negatif adaptatif au
+				// contraste, force 0 a 1. Faux si son nuanceur ou son pipeline manque : l'appelant fait alors le Blit.
+				bool RunNetteteInPass(NkICommandBuffer *cmd, NkTextureHandle src, NkBlitCible cible, NkRenderPassHandle rp,
+									  float32 force);
+
+				// (19/11/2026, temps-reel-realiste-10) LE MODE FILM (NkFilmRendu.h) : la moyenne cumulee des sous-images en
+				// lumiere LINEAIRE, avant tout ce qui lit la scene HDR. `copie` faux (FilmAccum) : sortie = moyenne +
+				// (courant - moyenne) x poids (poids 1 : la moyenne repart ; 0 : figee) ; vrai (FilmStore) : la sortie recopie
+				// `courant` (la moyenne gardee pour la sous-image suivante). Pipelines et jeux a eux (cibles RGBA32F).
+				bool RunFilmInPass(NkICommandBuffer *cmd, NkTextureHandle courant, NkTextureHandle moyenne, float32 poids,
+								   NkRenderPassHandle rp, bool copie);
 
 				// Phase L : upload une LUT 3D de color grading utilisateur.
 				// rgba = size^3 voxels RGBA8, voxel (i,j,k) a l'index
@@ -330,7 +353,43 @@ namespace nkentseu {
 				/// cesse d'arriver.
 				bool ResolvedExposure(float32 *out, bool *stale) const;
 
+				/// (18/11/2026, temps-reel-realiste-6) EXPOSITION LOCALE, Unreal 5 « Local Exposure » en petit : une grille
+				/// de log2 L (~W/32 x H/32, ecrite dans la passe AutoExposure) et, au rendu des tons, une base bilaterale
+				/// comprimee au-dela d'un genou (variante PP_TonemapLE). `hautes` / `ombres` : contraste des hautes
+				/// lumieres / des ombres (1 = rien) ; `hautes` <= 0 : eteinte, le rendu des tons d'origine AU BIT.
+				/// Exige l'auto-exposition (sans elle, eteinte). Critere : Tests\temps_reel_realiste\listes\
+				/// critere_x_exposition_locale.txt.
+				void SetExpositionLocale(float32 hautes, float32 ombres);
+
+				/// (18/11/2026, temps-reel-realiste-7) LA FORCE de l'exposition locale, le reglage d'usage. 0 : eteinte
+				/// (le rendu des tons d'origine au bit) ; 1 : le reglage plein (contraste des hautes lumieres
+				/// kExpoLocaleHautesPleine, des ombres kExpoLocaleOmbresPleine) ; entre les deux, le contraste glisse
+				/// lineairement : la compression (en EV, au-dela du genou) est proportionnelle a la force. Elle agit sur
+				/// toutes les hautes lumieres, la baie ET la tache de soleil (comme Unreal 5). Defaut :
+				/// kExpoLocaleForceDefaut (plan RENDU_TEMPS_REEL_PLAN_17-11.md §12).
+				static constexpr float32 kExpoLocaleHautesPleine = 0.15f;
+				static constexpr float32 kExpoLocaleOmbresPleine = 0.85f;
+				// 0,5 (serie_y2) : la tache garde son eclat (L* 94,6, traceur 95,9) ; la baie b* -1,8 (traceur -1,4)
+				static constexpr float32 kExpoLocaleForceDefaut = 0.5f;
+				static void ExpositionLocaleDepuisForce(float32 force, float32 *hautes, float32 *ombres);
+				void SetExpositionLocaleForce(float32 force);
+
 			private:
+				// l'exposition locale : creation paresseuse (premier usage), grille recreee si la taille change
+				bool EnsureExpositionLocale();
+				void RunGrilleLocale(NkICommandBuffer *cmd, NkTextureHandle hdrIn);
+				float32 mExpoLocHautes = 0.f;
+				float32 mExpoLocOmbres = 1.f;
+				bool mExpoLocEssayee = false;  // creation tentee (une fois)
+				bool mExpoLocGrilleEcrite = false; // la grille a ete ecrite au moins une fois
+				uint32 mExpoLocW = 0, mExpoLocH = 0;
+				NkRenderTarget mExpoLocRT;
+				::nkentseu::NkShaderHandle mShaderExpoLoc, mShaderToneLE;
+				NkPipelineHandle mPipeExpoLoc, mPipeToneLE;
+				NkDescSetHandle mToneLELayout, mToneLESet;
+				static constexpr int kExpoLocDescSets = 6;
+				NkDescSetHandle mExpoLocSets[kExpoLocDescSets];
+				int mExpoLocSetCursor = 0;
 
 				// ── TAA ───────────────────────────────────────────────────────────
 				// Les deux cibles d'historique ping-pong appartiennent au RenderGraph
@@ -341,6 +400,17 @@ namespace nkentseu {
 				bool EnsureTAAPipeline(NkRenderPassHandle rp);
 				NkPipelineHandle mPipeTAA;
 				::nkentseu::NkShaderHandle mShaderTAA;
+				// (25/11/2026, trr18) E1 : le nuanceur PP_TAAU (charge a la premiere demande, jamais sans NK_AGRANDIR) et
+				// son pipeline (lazy, comme celui du TAA). Les jeux de descripteurs sont ceux du TAA (meme disposition :
+				// quatre echantillonneurs) : les deux passes ne tournent jamais dans la meme image.
+				bool EnsureTAAUPipeline(NkRenderPassHandle rp);
+				NkPipelineHandle mPipeTAAU;
+				::nkentseu::NkShaderHandle mShaderTAAU;
+				bool mShaderTAAUEssaye = false;
+				// (trr18) la nettete de sortie de E1 (PP_Nettete), chargee a la premiere demande
+				NkPipelineHandle mPipeNettete;
+				::nkentseu::NkShaderHandle mShaderNettete;
+				bool mShaderNetteteEssaye = false;
 				// ── Sonde de lecture des vecteurs de mouvement (17/09/2026) ──────
 				// Un seul sampler : la cible RG16F. Elle existe parce que le chemin
 				// de relecture eprouve du moteur est RGBA8 et qu'un banc ne peut donc
@@ -414,6 +484,13 @@ namespace nkentseu {
 				// et non avec le swapchain.
 				NkDescSetHandle mBlitRTSet;
 				NkPipelineHandle mPipeBlitRT;
+				// (19/11/2026, trr10) le mode film (RunFilmInPass)
+				::nkentseu::NkShaderHandle mShaderFilm;
+				NkPipelineHandle mPipeFilm, mPipeFilmCopie;
+				NkDescSetHandle mFilmLayout;
+				static constexpr int kFilmDescSets = 8;
+				NkDescSetHandle mFilmSets[kFilmDescSets];
+				int mFilmSetCursor = 0;
 
 				// Phase H.2 : pool de descriptor sets pour les sub-passes bloom.
 				// Vulkan interdit d'updater un descriptor set pendant qu'un draw
@@ -443,5 +520,16 @@ namespace nkentseu {
 				void BloomPass(NkICommandBuffer *cmd, NkPipelineHandle pipe, NkTextureHandle src, int targetIdx,
 							   const void *pushConst, uint32 pcSize);
 		};
+
+		/// (23/11/2026, temps-reel-realiste-17) LA VIGNETTE DU TRACEUR dans le rendu des tons (pp_tonemap, sans l'exposition
+		/// locale) : la loi de NkFinitionImage (1 - v + v cos^4 de l'angle a l'axe, sur la lumiere lineaire avant ACES), la dose
+		/// v etant NkPostConfig::vignetteIntens. `tanDemiV` : tangente du demi-champ vertical, `aspect` : largeur / hauteur.
+		/// tanDemiV <= 0 : la vignette d'avant (1 - |uv|^2 k apres ACES). Globale : une application, une loi.
+		void NkPostVignetteTraceur(float32 tanDemiV, float32 aspect);
+		/// (23/11/2026, trr17) LA FINITION DU TRACEUR entiere (NkFinitionImage) : la vignette ci-dessus PUIS l'etalonnage --
+		/// contraste (log autour de 0,18), saturation (NkPostConfig::saturation), chaleur (rouge x (1 + 0,1 c), bleu x (1 - 0,1 c))
+		/// -- sur la lumiere lineaire exposee, avant ACES ; la saturation d'apres ACES ne s'applique plus. tanDemiV <= 0 : la
+		/// finition d'avant. NkPostVignetteTraceur(t, a) vaut NkPostFinitionTraceur(t, 1, 0).
+		void NkPostFinitionTraceur(float32 tanDemiV, float32 contraste, float32 chaleur);
 	} // namespace renderer
 } // namespace nkentseu

@@ -463,6 +463,10 @@ namespace nkentseu {
 			// heuristique inputs+varyings les classerait a tort. Active par le
 			// consommateur via le pragma commentaire « @gl-no-flip-y » (NKRenderer).
 			bool disableAutoYFlip = false;
+			// (18/11/2026) Force le flip GL ci-dessus meme pour un VS « push constants sans UBO », que le heuristique
+			// prend pour du 2D pur (matrice ortho en convention GL) : pour un VS de GEOMETRIE en convention Vulkan qui
+			// n'a que des constantes poussees (motion.vert.nksl). Active par le pragma commentaire « @gl-flip-y ».
+			bool glForceFlipYPosition = false;
 			// NK_GLSL : ne pas émettre layout(set=) — aplatir vers layout(binding=)
 			bool flattenGLSLBindings = true;
 			bool preferSpirvCrossForMSL = true;

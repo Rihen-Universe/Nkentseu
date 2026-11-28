@@ -1,0 +1,50 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @File    Applications/NKCharacterStudio/src/main.cpp
+// @License Proprietary - All Rights Reserved (see LICENSE)
+// -----------------------------------------------------------------------------
+// NKCharacter Studio (25/11/2026) : d'abord le visage, en ligne de commande (bancs et sondes) ; l'interface viendra.
+//   --visage <f.nkchar> <sortie.obj>                    le visage parametrique (NkCsVisage.h)
+//   --nkchar-aller-retour <f.nkchar> <copie.nkchar>      la sauvegarde sans perte
+//   --source-mh <donnees> <reglages.nkmh> <sortie.obj>   la source B seule (NkSourceMakeHuman.h)
+//   --subdiviser <cage.obj> <sortie.obj> <niveaux>       Catmull-Clark par-dessus une cage (NkCsLissage.h)
+// Se lance depuis la racine Nkentseu\ ; aucune fenetre.
+// -----------------------------------------------------------------------------
+#include "NKCharacterStudio/NkCsLissage.h"
+#include "NKCharacterStudio/NkCsVisage.h"
+#include "NKCharacterStudio/Sources/NkSourceMakeHuman.h"
+#include "NKCore/Text/NkSortie.h"
+
+namespace {
+	bool Egal(const char *a, const char *b) {
+		while (*a && *a == *b) {
+			++a;
+			++b;
+		}
+		return *a == *b;
+	}
+} // namespace
+
+int main(int argc, char **argv) {
+	using namespace nkentseu;
+	if (argc >= 4 && Egal(argv[1], "--visage"))
+		return (int)studio::NkCsVisage(argv[2], argv[3]);
+	if (argc >= 4 && Egal(argv[1], "--nkchar-aller-retour"))
+		return (int)studio::NkCsAllerRetour(argv[2], argv[3]);
+	if (argc >= 5 && Egal(argv[1], "--source-mh"))
+		return (int)avatar::NkAvBancMh(argv[2], argv[3], argv[4]);
+	// (25/11, nkcharacter-visage-2) la subdivision seule, sur une cage deja ecrite (le temoin du « au bit » : elle doit
+	// redonner les octets du .lisse.obj que --visage ecrit quand le .nkchar porte « subdivision N »)
+	if (argc >= 5 && Egal(argv[1], "--subdiviser")) {
+		uint32 n = 0u;
+		for (const char *c = argv[4]; *c >= '0' && *c <= '9'; ++c)
+			n = n * 10u + (uint32)(*c - '0');
+		if (n < 1u || n > 4u) {
+			NkPrintfSortie("[subdiviser] ECHEC : niveaux %s (1 a 4)\n", argv[4]);
+			return 2;
+		}
+		return (int)studio::NkCsSubdiviser(argv[2], argv[3], n);
+	}
+	NkPrintfSortie("NKCharacterStudio : --visage <f.nkchar> <sortie.obj> | --nkchar-aller-retour <f.nkchar> <copie> | "
+				   "--source-mh <donnees> <reglages.nkmh> <sortie.obj> | --subdiviser <cage.obj> <sortie.obj> <niveaux>\n");
+	return 1;
+}

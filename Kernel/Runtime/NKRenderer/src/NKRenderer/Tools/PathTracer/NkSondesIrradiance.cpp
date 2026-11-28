@@ -7,6 +7,9 @@
 
 #include "NKRenderer/Tools/PathTracer/NkSondesIrradiance.h"
 #include "NKThreading/NkThreadPool.h"
+#include "NKThreading/NKThreading.h"
+#include "NKMemory/NkUtils.h"
+#include "NKContainers/Utilities/NkSort.h"
 #include "NKCore/Text/NkSortie.h"
 #include "NKMath/NkFunctions.h"
 #include "NKTime/NkChrono.h"
@@ -69,6 +72,18 @@ namespace nkentseu {
 					dirs[k * 3 + 1] = vy + 2.f * (qw * cy + ccy);
 					dirs[k * 3 + 2] = vz + 2.f * (qw * cz + ccz);
 				}
+			}
+
+			// (19/11/2026, temps-reel-realiste-10) la rotation de Directions seule (les memes trois tirages) : la carte tire
+			// les directions elle-meme (NkSdReglages::lotCarte). Directions reste telle quelle (le processeur, au bit).
+			void QuaternionSonde(uint64 graine, float32 q[4]) {
+				Hasard h{Melanger(graine)};
+				const float32 u1 = h.F(), u2 = h.F(), u3 = h.F();
+				const float32 a = math::NkSqrt(1.f - u1), b = math::NkSqrt(u1);
+				q[0] = a * math::NkSin(2.f * kPiSd * u2);
+				q[1] = a * math::NkCos(2.f * kPiSd * u2);
+				q[2] = b * math::NkSin(2.f * kPiSd * u3);
+				q[3] = b * math::NkCos(2.f * kPiSd * u3);
 			}
 
 			inline usize Index(const NkSdVolume &v, int32 x, int32 y, int32 z) {
@@ -227,6 +242,11 @@ namespace nkentseu {
 			v.H = g.nz * kSdTuile;
 			v.D = g.ny * 2;
 			v.texels.Resize((usize)v.W * (usize)v.H * (usize)v.D * 4u);
+			// (18/11/2026, trr7) la cuisson progressive part du volume d'avant : une sonde pas encore recuite le garde
+			// (sans depart de la meme taille, pas de publication : des sondes pas encore cuites seraient a zero)
+			const bool progressif = r.depart && r.depart->Size() == v.texels.Size();
+			if (progressif)
+				memory::NkMemCopy(v.texels.Data(), r.depart->Data(), v.texels.Size() * sizeof(uint16));
 			// les directions des texels (centres), une fois
 			const int32 T = kSdTexels;
 			float32 dirTexel[kSdTexels * kSdTexels * 3];
@@ -256,11 +276,60 @@ namespace nkentseu {
 			tDist.Resize((usize)lot * (usize)n);
 			tDos.Resize((usize)lot * (usize)n);
 			tEchec.Resize((usize)lot);
+			// (18/11/2026, trr7) L'ORDRE : par distance croissante a `prio` (l'oeil), sinon l'ordre d'avant. La graine
+			// d'une sonde depend de son INDEX, pas de son rang : le volume fini est le meme au bit, seul l'ordre change.
+			NkVector<int32> ordre;
+			ordre.Resize((usize)total);
+			for (int32 k = 0; k < total; ++k)
+				ordre[(usize)k] = k;
+			if (r.prio) {
+				NkVector<float32> d2;
+				d2.Resize((usize)total);
+				for (int32 k = 0; k < total; ++k) {
+					const float32 dx = g.origine[0] + g.pas * (float32)(k % g.nx) - r.prio[0];
+					const float32 dy = g.origine[1] + g.pas * (float32)((k / g.nx) % g.ny) - r.prio[1];
+					const float32 dz = g.origine[2] + g.pas * (float32)(k / (g.nx * g.ny)) - r.prio[2];
+					d2[(usize)k] = dx * dx + dy * dy + dz * dz;
+				}
+				const float32 *pd = d2.Data();
+				NkSort(ordre.Data(), ordre.Data() + total, [pd](int32 a, int32 b) { return pd[a] < pd[b] || (pd[a] == pd[b] && a < b); });
+			}
 			int32 debut = 0;
+			// (19/11/2026, temps-reel-realiste-9) BRIQUE 3 : LA CARTE TRACE LES RAYONS DU LOT (NkSdReglages::rayonsLot). Phase 1 :
+			// les directions, l'origine et la graine de chaque sonde du lot ; puis la carte ; phase 2 : la reduction en texels
+			// d'avant, inchangee, sur ce que la carte a rendu. Sans rayonsLot : la phase 0, le chemin d'avant au bit.
+			int32 phaseLot = 0;
+			bool parCarte = r.rayonsLot != nullptr;
+			NkVector<float32> origLot;
+			NkVector<uint64> graineLot;
+			if (parCarte) {
+				origLot.Resize((usize)lot * 3u);
+				graineLot.Resize((usize)lot);
+			}
+			float64 msCarte = 0.0;
+			int32 lotsCarte = 0;
+			// (19/11/2026, temps-reel-realiste-10) BRIQUE 3, SUITE : LE LOT ENTIER PAR LA CARTE (NkSdReglages::lotCarte) --
+			// par sonde (origine, dmax, quaternion de Directions, graine) ; la carte rend les texels ; ici, les demi-flottants
+			// et les bords seulement. Sans lotCarte : rien de ce qui suit ne s'execute (au bit).
+			bool parLot = r.lotCarte != nullptr;
+			static const int32 sTemoinMutation = [] { // (trr10) les contre-epreuves du temoin de la carte (plus bas) : 1, 2
+				const char *v = env::GetEnvVar("NK_SONDES_CARTE_TEMOIN_MUTATION");
+				return v && (v[0] == '1' || v[0] == '2') ? (int32)(v[0] - '0') : 0;
+			}();
+			NkVector<float32> sondeLot, texLot;
+			NkVector<uint64> graineLot2;
+			if (parLot) {
+				sondeLot.Resize((usize)lot * 8u);
+				graineLot2.Resize((usize)lot);
+				texLot.Resize((usize)lot * (usize)(T * T) * 8u);
+			}
+			float64 msLot = 0.0;
+			int32 lotsLot = 0;
 			auto sonde = [&](nk_size jj) {
-				const int32 j = (int32)jj, k = debut + j;
-				if (k >= total)
+				const int32 j = (int32)jj;
+				if (debut + j >= total)
 					return;
+				const int32 k = ordre[(usize)(debut + j)];
 				const int32 ix = k % g.nx, iy = (k / g.nx) % g.ny, iz = k / (g.nx * g.ny);
 				const float32 o[3] = {g.origine[0] + g.pas * (float32)ix, g.origine[1] + g.pas * (float32)iy,
 									  g.origine[2] + g.pas * (float32)iz};
@@ -270,7 +339,15 @@ namespace nkentseu {
 				uint8 *dos = tDos.Data() + (usize)j * (usize)n;
 				Directions(n, (uint64)k * 0x9E3779B97F4A7C15ULL + 7u, dirs);
 				uint64 ry = 0;
-				if (!NkTcRayonsSonde(o, dirs, n, Melanger((uint64)k + 0xA5A5ULL), dmax, r.traceur, rad, dist, dos, &ry)) {
+				if (phaseLot == 1) { // (trr9) brique 3 : ce que la carte doit savoir de cette sonde
+					for (int32 q = 0; q < 3; ++q)
+						origLot[(usize)j * 3u + (usize)q] = o[q];
+					graineLot[(usize)j] = Melanger((uint64)k + 0xA5A5ULL);
+					return;
+				}
+				if (phaseLot == 2) // (trr9) brique 3 : la carte a trace les rayons de cette sonde
+					ry = (uint64)n;
+				if (phaseLot != 2 && !NkTcRayonsSonde(o, dirs, n, Melanger((uint64)k + 0xA5A5ULL), dmax, r.traceur, rad, dist, dos, &ry)) {
 					tEchec[(usize)j] = 1u;
 					return;
 				}
@@ -327,13 +404,173 @@ namespace nkentseu {
 				Bords(v, ix * kSdTuile, iz * kSdTuile, iy * 2);
 				Bords(v, ix * kSdTuile, iz * kSdTuile, iy * 2 + 1);
 			};
+			auto ecrire = [&](nk_size jj) { // (trr10) les texels rendus par la carte -> le volume
+				const int32 j = (int32)jj;
+				if (debut + j >= total)
+					return;
+				const int32 k = ordre[(usize)(debut + j)];
+				const int32 ix = k % g.nx, iy = (k / g.nx) % g.ny, iz = k / (g.nx * g.ny);
+				const float32 *s = texLot.Data() + (usize)j * (usize)(T * T) * 8u;
+				for (int32 t = 0; t < T * T; ++t) {
+					const float32 *e = s + (usize)t * 8u;
+					const int32 tx = t % T, ty = t / T;
+					const usize ii = Index(v, ix * kSdTuile + 1 + tx, iz * kSdTuile + 1 + ty, iy * 2);
+					const usize iv = Index(v, ix * kSdTuile + 1 + tx, iz * kSdTuile + 1 + ty, iy * 2 + 1);
+					for (int32 q = 0; q < 4; ++q) {
+						v.texels[ii + (usize)q] = NkSdVersDemi(e[q]);
+						v.texels[iv + (usize)q] = NkSdVersDemi(e[4 + q]);
+					}
+				}
+				eteinte[(usize)k] = s[3] < -0.5f ? 1u : 0u; // a = -1 sur toute la carte d'une sonde eteinte
+				rayonsSonde[(usize)k] = (uint64)n;
+				Bords(v, ix * kSdTuile, iz * kSdTuile, iy * 2);
+				Bords(v, ix * kSdTuile, iz * kSdTuile, iy * 2 + 1);
+			};
 			threading::NkThreadPool &pool = groupe ? *groupe : threading::NkThreadPool::GetGlobal();
 			for (debut = 0; debut < total; debut += lot) {
-				pool.ParallelFor((nk_size)lot, sonde, (nk_size)4);
-				pool.Join();
+				bool lotFait = false; // (trr10) le lot entier par la carte
+				if (parLot) {
+					const NkElapsedTime tc = NkChrono::Now();
+					const int32 m = total - debut < lot ? total - debut : lot;
+					for (int32 j = 0; j < m; ++j) {
+						const int32 k = ordre[(usize)(debut + j)];
+						const int32 ix = k % g.nx, iy = (k / g.nx) % g.ny, iz = k / (g.nx * g.ny);
+						float32 *s = sondeLot.Data() + (usize)j * 8u;
+						s[0] = g.origine[0] + g.pas * (float32)ix;
+						s[1] = g.origine[1] + g.pas * (float32)iy;
+						s[2] = g.origine[2] + g.pas * (float32)iz;
+						s[3] = dmax;
+						QuaternionSonde((uint64)k * 0x9E3779B97F4A7C15ULL + 7u, s + 4);
+						graineLot2[(usize)j] = Melanger((uint64)k + 0xA5A5ULL);
+					}
+					// (trr10) contre-epreuve du temoin : NK_SONDES_CARTE_TEMOIN_MUTATION=1 envoie a la carte des origines
+					// deplacees de 1000 m vers le haut (la carte « ne voit pas la scene ») : le temoin doit refuser
+					if (debut == 0 && sTemoinMutation == 1)
+						for (int32 j = 0; j < m; ++j)
+							sondeLot[(usize)j * 8u + 1u] += 1000.f;
+					uint64 ryc = 0;
+					lotFait = r.lotCarte(sondeLot.Data(), graineLot2.Data(), m, n, r.seuilDos, mutation, r.traceur, texLot.Data(), &ryc);
+					// =2 : l'irradiance rendue par la carte x 0,3 (un eclairage indirect faux, la part du ciel juste)
+					if (debut == 0 && sTemoinMutation == 2 && lotFait)
+						for (usize q = 0; q < (usize)m * (usize)(T * T); ++q)
+							for (int32 c = 0; c < 3; ++c)
+								texLot[q * 8u + (usize)c] *= 0.3f;
+					// (19/11/2026, trr10) LE TEMOIN DE LA CARTE, au premier lot de chaque cuisson : 8 sondes etalees sur le
+					// lot, retracees par le PROCESSEUR (memes directions, NkTcRayonsSonde). La part du ciel de toute la sphere
+					// et l'extinction ne dependent que de la premiere intersection (seuls les arrondis different) ;
+					// l'irradiance (la meme somme, le tirage seul differe) doit s'accorder a 20 % sur les 8 sondes. En
+					// desaccord, la carte ne voit pas la scene du processeur (serie f1_n32 : 5 sondes eteintes au lieu de
+					// 6837, l'image jaune) : refus, le processeur fait toute la cuisson. Toujours la ; son cout est ecrit.
+					if (lotFait && debut == 0) {
+						const NkElapsedTime tt = NkChrono::Now();
+						const int32 kT = m < 8 ? m : 8;
+						float32 ecartCiel = 0.f;
+						int32 desaccords = 0;
+						bool traces = true;
+						float64 eCpu = 0.0, eCarte = 0.0;
+						const float32 kEt = 4.f * kPiSd / (float32)n;
+						for (int32 it = 0; it < kT && traces; ++it) {
+							const int32 j = (it * m) / kT;
+							const int32 k = ordre[(usize)j];
+							const float32 *so = sondeLot.Data() + (usize)j * 8u;
+							const float32 o[3] = {so[0], sTemoinMutation == 1 ? so[1] - 1000.f : so[1], so[2]};
+							float32 *dirs = tDirs.Data();
+							Directions(n, (uint64)k * 0x9E3779B97F4A7C15ULL + 7u, dirs);
+							uint64 ryt = 0;
+							traces = NkTcRayonsSonde(o, dirs, n, Melanger((uint64)k + 0xA5A5ULL), dmax, r.traceur, tRad.Data(), tDist.Data(),
+													 tDos.Data(), &ryt);
+							int32 nDos = 0, nCiel = 0;
+							for (int32 i = 0; i < n; ++i) {
+								nDos += tDos[(usize)i] == 1u ? 1 : 0;
+								nCiel += tDos[(usize)i] == 2u ? 1 : 0;
+							}
+							const float32 *s = texLot.Data() + (usize)j * (usize)(T * T) * 8u;
+							const float32 d = s[6] - (float32)nCiel / (float32)n;
+							ecartCiel += d < 0.f ? -d : d;
+							const bool eteinteCpu = !((float32)nDos < r.seuilDos * (float32)n);
+							desaccords += ((s[3] < -0.5f) != eteinteCpu) ? 1 : 0;
+							// l'irradiance des 64 texels (luminance), la somme de la reduction, des deux cotes
+							for (int32 t = 0; t < T * T; ++t) {
+								const float32 *nt = dirTexel + t * 3;
+								float32 E[3] = {0.f, 0.f, 0.f};
+								for (int32 i = 0; i < n; ++i) {
+									const float32 *w = dirs + i * 3;
+									const float32 c = nt[0] * w[0] + nt[1] * w[1] + nt[2] * w[2];
+									if (c <= 0.f)
+										continue;
+									const float32 ce = mutation ? 1.f : c;
+									for (int32 q = 0; q < 3; ++q)
+										E[q] += tRad[(usize)i * 3u + (usize)q] * ce;
+								}
+								eCpu += (float64)(0.2126f * E[0] + 0.7152f * E[1] + 0.0722f * E[2]) * (float64)kEt;
+								const float32 *e = s + (usize)t * 8u;
+								eCarte += (float64)(0.2126f * e[0] + 0.7152f * e[1] + 0.0722f * e[2]);
+							}
+						}
+						ecartCiel /= (float32)(kT > 0 ? kT : 1);
+						const float64 rapportE = eCpu > 1e-6 ? eCarte / eCpu : (eCarte > 1e-6 ? 99.0 : 1.0);
+						const bool accord = traces && ecartCiel <= 0.05f && desaccords <= 1 && rapportE >= 0.8 && rapportE <= 1.25;
+						NkPrintfSortie("[sondes] TEMOIN DE LA CARTE : %d sonde(s) retracee(s) par le processeur en %.0f ms ; part du ciel a %.3f "
+									   "pres, %d extinction(s) en desaccord, irradiance carte / processeur %.3f : %s%s\n",
+									   (int)kT, (NkChrono::Now() - tt).ToMilliseconds(), (double)ecartCiel, (int)desaccords, rapportE,
+									   accord ? "D'ACCORD" : "REFUS, le processeur fait la cuisson",
+									   sTemoinMutation ? " (MUTATION du banc)" : "");
+						if (!accord)
+							lotFait = false;
+					}
+					parLot = lotFait;
+					if (lotFait) {
+						pool.ParallelFor((nk_size)lot, ecrire, (nk_size)4);
+						pool.Join();
+					} else
+						NkPrintfSortie("[sondes] la carte refuse le lot entier des sondes %d a %d : %s fait la suite\n", (int)debut,
+									   (int)(debut + m - 1), r.rayonsLot ? "la carte (rayons seuls)" : "le processeur");
+					msLot += (NkChrono::Now() - tc).ToMilliseconds();
+					lotsLot += lotFait ? 1 : 0;
+				}
+				if (parCarte && !lotFait) { // (trr9) brique 3 : phase 1, la carte, puis la reduction (phase 2) par la boucle d'avant
+					const NkElapsedTime tc = NkChrono::Now();
+					const int32 m = total - debut < lot ? total - debut : lot;
+					phaseLot = 1;
+					pool.ParallelFor((nk_size)lot, sonde, (nk_size)4);
+					pool.Join();
+					uint64 ryc = 0;
+					parCarte = r.rayonsLot(origLot.Data(), m, tDirs.Data(), n, graineLot.Data(), dmax, r.traceur, tRad.Data(),
+										   tDist.Data(), tDos.Data(), &ryc);
+					phaseLot = parCarte ? 2 : 0;
+					if (!parCarte)
+						NkPrintfSortie("[sondes] la carte refuse le lot des sondes %d a %d : le processeur fait la suite\n", (int)debut,
+									   (int)(debut + m - 1));
+					msCarte += (NkChrono::Now() - tc).ToMilliseconds();
+					lotsCarte += parCarte ? 1 : 0;
+				}
+				if (!lotFait) { // (trr10) sinon la carte a tout fait
+					pool.ParallelFor((nk_size)lot, sonde, (nk_size)4);
+					pool.Join();
+				}
 				for (int32 j = 0; j < lot; ++j)
 					if (tEchec[(usize)j])
 						return false;
+				// (18/11/2026, trr7) la PUBLICATION : le lot est fini, le volume est coherent ; le fil de l'image le monte
+				// 1 demande -> 2 pret ; le fil de l'image prend 2 -> 3 (il monte) puis pose 0. Sans reponse en 0,5 s (fil de
+				// l'image arrete, fermeture), la cuisson reprend 2 -> 0 : celui des deux qui change 2 gagne, jamais les deux.
+				if (progressif && r.publication && r.publication->Load() == 1) {
+					if (r.faites)
+						*r.faites = debut + lot < total ? debut + lot : total; // lu apres le 2 (ordre de l'atomique)
+					r.publication->Store(2);
+					const NkElapsedTime tw = NkChrono::Now();
+					for (;;) {
+						const int32 s = r.publication->Load();
+						if (s != 2 && s != 3)
+							break;
+						if (s == 2 && (NkChrono::Now() - tw).ToMilliseconds() > 500.0) {
+							int32 attendu = 2;
+							if (r.publication->CompareExchangeStrong(attendu, 0))
+								break;
+						}
+						threading::Yield();
+					}
+				}
 			}
 			uint64 ry = 0;
 			int32 nEteintes = 0;
@@ -353,6 +590,12 @@ namespace nkentseu {
 						   (int)g.nx, (int)g.ny, (int)g.nz, (double)g.pas, (double)g.origine[0], (double)g.origine[1],
 						   (double)g.origine[2], (int)n, (int)nEteintes, ms, (double)ry * 1e-6, (int)v.W, (int)v.H, (int)v.D,
 						   (double)v.texels.Size() * 2.0 / (1024.0 * 1024.0));
+			if (r.rayonsLot) // (trr9) brique 3 : la part de la carte (les rayons comptes : un par direction, sans les rebonds)
+				NkPrintfSortie("[sondes] PAR LA CARTE : %d lot(s) sur %d, %.0f ms (directions, carte, sans la reduction)%s\n", (int)lotsCarte,
+							   (int)((total + lot - 1) / lot), msCarte, parCarte ? "" : " ; REPLI sur le processeur");
+			if (r.lotCarte) // (trr10) le lot entier : sondes, carte (rayons + reduction), texels ecrits
+				NkPrintfSortie("[sondes] LOT ENTIER PAR LA CARTE : %d lot(s) sur %d, %.0f ms (sondes, carte, texels)%s\n", (int)lotsLot,
+							   (int)((total + lot - 1) / lot), msLot, parLot ? "" : " ; REPLI");
 			return true;
 		}
 

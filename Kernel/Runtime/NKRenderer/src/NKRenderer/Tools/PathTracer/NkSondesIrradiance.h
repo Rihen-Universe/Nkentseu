@@ -30,6 +30,7 @@
 // =============================================================================
 
 #include "NKCore/NkTypes.h"
+#include "NKCore/NkAtomic.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKRenderer/Tools/PathTracer/NkTraceurChemins.h"
 
@@ -52,6 +53,27 @@ namespace nkentseu {
 				int32 rayons = 768;		   ///< rayons par sonde
 				float32 seuilDos = 0.25f;  ///< au-dela de cette part de rayons « de dos », la sonde est eteinte
 				NkTcReglages traceur;	   ///< rebonds, ecretage, contre-epreuves du traceur
+				// (18/11/2026, temps-reel-realiste-7) LA CUISSON PROGRESSIVE (plan, etape 5, brique 1). Tout a nul : la
+				// cuisson d'avant, au bit. `prio` : les sondes les plus proches de ce point (l'oeil) sont cuites d'abord.
+				// `depart` : le volume d'avant (memes W, H, D) ; les sondes pas encore recuites le gardent (sinon zero).
+				// `publication` : a la frontiere des lots, si le fil de l'image a pose 1, la cuisson pose 2 (le volume est
+				// coherent) ; le fil de l'image prend 2 -> 3 (CompareExchange), monte le volume, remet 0. Sans reponse en
+				// 0,5 s, la cuisson reprend 2 -> 0 (jamais de blocage a la fermeture). Une autre valeur (-1) : plus rien.
+				const float32 *prio = nullptr;
+				const NkVector<uint16> *depart = nullptr;
+				NkAtomic<int32> *publication = nullptr;
+				int32 *faites = nullptr; ///< (trr7) ecrit avant chaque publication : le nombre de sondes deja recuites
+				/// (19/11/2026, temps-reel-realiste-9) ETAPE 5, BRIQUE 3 : les rayons d'un LOT de sondes par un autre traceur
+				/// (la carte : renderer::NkTcSondesGPU) ; la reduction en texels reste celle du processeur. Nul : le processeur,
+				/// le chemin d'avant au bit. Un refus : le processeur fait la suite de la cuisson.
+				bool (*rayonsLot)(const float32 *orig3, int32 m, const float32 *dirs, int32 n, const uint64 *graines, float32 dmax,
+								  const NkTcReglages &r, float32 *rad3, float32 *dist, uint8 *dos, uint64 *rayons) = nullptr;
+				/// (19/11/2026, temps-reel-realiste-10) BRIQUE 3, SUITE : le LOT ENTIER sur la carte -- directions, rayons ET
+				/// reduction en texels (renderer::NkTcSondesLotGPU) ; par sonde : origine, dmax, la rotation de ses directions
+				/// (quaternion) et sa graine ; en retour kSdTexels^2 x 8 flottants. Passe avant rayonsLot ; un refus : rayonsLot
+				/// ou le processeur font la suite. Nul : rien ne change (au bit).
+				bool (*lotCarte)(const float32 *sonde8, const uint64 *graines, int32 m, int32 n, float32 seuilDos, bool mutation,
+								 const NkTcReglages &r, float32 *texels8, uint64 *rayons) = nullptr;
 		};
 
 		struct NkSdStats {

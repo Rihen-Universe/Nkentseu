@@ -394,7 +394,10 @@ namespace nkentseu {
 				//    l'applique pas : le consommateur (Unkeny) lit Evaluate et ecrit sa
 				//    propriete. Les pistes fixes plus haut (position, albedoColor...)
 				//    restent celles du rendu 3D ; celles-ci servent les editeurs.
-				enum class NkPropertyKind : uint8 { NK_NUMBER = 0, NK_VEC2, NK_VEC3, NK_VEC4, NK_COLOR, NK_STEP };
+				// (24/11/2026, nkcraft-import-complet) NK_QUAT : une ROTATION (quaternion x y z w) ; segment lineaire =
+				// slerp (la norme glTF), cubique = Hermite puis normalisation, palier = la cle. Ajoute en DERNIER : les
+				// genres d'avant gardent leur numero dans les fichiers.
+				enum class NkPropertyKind : uint8 { NK_NUMBER = 0, NK_VEC2, NK_VEC3, NK_VEC4, NK_COLOR, NK_STEP, NK_QUAT };
 				/// (2026-10-01 soir) La tangente d'une cle (pentes par seconde, par canal).
 				struct NkPropertyTangent {
 						NkTangentMode mode = NkTangentMode::NK_AUTO;
@@ -419,6 +422,12 @@ namespace nkentseu {
 						void KeySlopes(uint32 k, uint32 c, float32 &in, float32 &out) const;
 				};
 				NkVector<NkPropertyTrack> propertyTracks;
+				/// (24/11/2026, nkcraft-import-complet) LA LOCALE D'UN NOEUD a `t` par ses pistes « translation »,
+				/// « rotation » (NK_QUAT) et « echelle » (cible = son nom) : les composantes animees sont ecrites dans
+				/// `T`, `R` (x y z w), `S` ; les autres y restent (l'appelant y met le REPOS). Rend vrai si au moins une
+				/// piste a servi. L'UNIQUE evaluation de ces pistes : NKCraft (les actions importees) et le lecteur des
+				/// os (NkAnimationPlayer) l'appellent tous deux.
+				bool EvaluateNodeTRS(const NkString &target, float32 t, NkVec3f &T, NkVec4f &R, NkVec3f &S) const;
 				/// La piste (target, property), ou nul.
 				NkPropertyTrack *FindPropertyTrack(const NkString &target, const NkString &property);
 				/// La piste (target, property), creee vide si elle manque (le genre

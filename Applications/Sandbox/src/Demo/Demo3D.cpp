@@ -16,6 +16,9 @@
 #include "NKRenderer/Tools/VFX/NkFluidGrid.h"		  // sonde FEU sur grille (NK_FIRE_PROBE=1, 2026-09-13)
 #include "NKRenderer/Tools/VFX/NkFluidGridRaymarch.h" // idem : la marche de rayon CPU
 #include "NKPhysics/NkVehicle.h"          // sonde VEHICULE (NK_VEHICLE_PROBE=1)
+#include "NKPhysics/NkRoadSurface.h"      // NK_ROUTE_USEE=1 : la route usee sous la voiture (2026-11-16)
+#include "NKPlatform/NkEnv.h"             // idem : ses reglages, sans la bibliotheque standard
+#include "NKLogger/NkLog.h"               // idem : son journal
 #include "Noge/Physics/NkVehicleTuningIO.h" // NK_VEHICLE_CONFIG (2026-09-14)
 #include "NKRenderer/Mesh/NkFBXLoader.h"   // le VRAI corps de la voiture (2026-09-13)
 #include "NKPhysics/NkCloth.h"            // sonde TISSU XPBD (NK_CLOTH_PROBE=1, 2026-09-05)
@@ -64,6 +67,9 @@ namespace nkentseu {
 				// sonde VEHICULE (NK_VEHICLE_PROBE=1) : un monde physique et une voiture
 				nkentseu::physics::NkPhysicsWorld *vehWorld = nullptr;
 				nkentseu::physics::NkVehicle *veh = nullptr;
+				// NK_ROUTE_USEE=1 (2026-11-16) : la chaussee usee lue par les roues ; nullptr sans
+				// le reglage. Jamais detruite avant la voiture (la voiture ne l'est pas non plus).
+				nkentseu::physics::NkRoadSurface *vehRoute = nullptr;
 				float32 vehClock = 0.f;
 				// ── PILOTAGE / CAMERA / VRAI CORPS (2026-09-13) ─────────────────────
 				// L'entree n'est plus ecrite en dur : soit le CLAVIER (fleches + espace,
@@ -3268,6 +3274,59 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						bp->orientation = NkQuatf(NkAngle::FromRad(-st->vehPente), NkVec3f{1.f, 0.f, 0.f});
 						bp->position = {startPos.x, startPos.y, startPos.z};
 					}
+				}
+				// ── NK_ROUTE_USEE=1 : LA ROUTE USEE SOUS LA VOITURE (2026-11-16, oui de Rodolf) ──
+				// Une chaussee degradee par calcul (NKPhysics/NkRoadSurface.h) posee SUR le sol en
+				// boite, devant la voiture : 6 m de large, 200 m de long, au pas de 2 cm. Trous,
+				// fissures, bords effondres, flaques qui cachent un trou ; chaque roue lit le relief
+				// et la matiere sous elle. Reglages : NK_ROUTE_GRAINE (entier, defaut 1),
+				// NK_ROUTE_USURE (0..1, defaut 0,7), NK_ROUTE_PLUIE (0..1, defaut 0) ; la virgule ou
+				// le point. SANS NK_ROUTE_USEE RIEN NE CHANGE : pas de carte, le chemin d'avant au
+				// bit (banc C3 de NKPhysics/tests/test_route.cpp). La chaussee n'est pas encore
+				// DESSINEE : la voiture la sent, l'image viendra (ETAT_routes-degradees.md, E4).
+				if (const char *ru = nkentseu::env::GetEnvVar("NK_ROUTE_USEE"); ru && ru[0] == '1') {
+					// lecture d'un nombre sans la bibliotheque standard : [-]chiffres[.|,chiffres]
+					auto lireNombre = [](const char *s, float32 defaut) -> float32 {
+						if (!s || !s[0])
+							return defaut;
+						int32 i = 0;
+						float32 signe = 1.f;
+						if (s[i] == '-') {
+							signe = -1.f;
+							++i;
+						}
+						float32 v = 0.f, echelle = 1.f;
+						bool chiffre = false, fraction = false;
+						for (; s[i]; ++i) {
+							const char c = s[i];
+							if (c >= '0' && c <= '9') {
+								chiffre = true;
+								if (fraction) {
+									echelle *= 0.1f;
+									v += (float32)(c - '0') * echelle;
+								} else
+									v = v * 10.f + (float32)(c - '0');
+							} else if ((c == '.' || c == ',') && !fraction)
+								fraction = true;
+							else
+								break;
+						}
+						return chiffre ? signe * v : defaut;
+					};
+					nkentseu::physics::NkRoadWear reglage;
+					const float32 graineLue = lireNombre(nkentseu::env::GetEnvVar("NK_ROUTE_GRAINE"), 1.f);
+					reglage.graine = graineLue > 0.f ? (uint32)graineLue : 1u;
+					reglage.usure = lireNombre(nkentseu::env::GetEnvVar("NK_ROUTE_USURE"), 0.7f);
+					reglage.pluie = lireNombre(nkentseu::env::GetEnvVar("NK_ROUTE_PLUIE"), 0.f);
+					st->vehRoute = new nkentseu::physics::NkRoadSurface();
+					st->vehRoute->Create(startPos.x - 3.f, startPos.z - 5.f, 0.02f, 301u, 10001u);
+					nkentseu::physics::NkRoadDegrade(*st->vehRoute, reglage);
+					st->veh->SetRoadSurface(st->vehRoute);
+					logger.Infof("[VEHICULE ROUTE] route usee : graine %u, usure %.2f, pluie %.2f ; x %.1f..%.1f, "
+								 "z %.1f..%.1f m, pas 2 cm, bosse max %.1f mm",
+								 reglage.graine, reglage.usure, reglage.pluie, st->vehRoute->OriginX(),
+								 st->vehRoute->OriginX() + st->vehRoute->SizeX(), st->vehRoute->OriginZ(),
+								 st->vehRoute->OriginZ() + st->vehRoute->SizeZ(), st->vehRoute->MaxBump() * 1e3f);
 				}
 				// NK_VEHICLE_CONFIG=<fichier.json> : LE REGLAGE VIENT D UN FICHIER.
 				// Pose AVANT NK_VEHICLE_MU pour qu une variable d environnement puisse

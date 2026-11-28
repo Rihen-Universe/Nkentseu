@@ -120,6 +120,11 @@ namespace nkentseu {
 		bool DemoBancOmbre_Init(DemoCtx &);
 		void DemoBancOmbre_Frame(DemoCtx &, float32);
 		void DemoBancOmbre_Shutdown(DemoCtx &);
+		// (17/11/2026, temps-reel-realiste) le banc du TAA (DemoBancTAA.cpp)
+		bool DemoBancTAA_Init(DemoCtx &);
+		void DemoBancTAA_Frame(DemoCtx &, float32);
+		void DemoBancTAA_Shutdown(DemoCtx &);
+		NkRendererConfig DemoBancTAA_Config(NkGraphicsApi api, uint32 w, uint32 h);
 
 		static const DemoEntry kDemos[] = {
 			{"Subsystems", "Runtime enable/disable des sous-systemes", DemoSubsystems_Init, DemoSubsystems_Frame,
@@ -192,6 +197,10 @@ namespace nkentseu {
 			// deux captures qui ne cadrent pas la meme chose ne se comparent pas.
 			{"BancOmbre", "DemoBancOmbre : dalle + occultant, ombre transparente et ciel pilotes par NK_BANC_*",
 			 DemoBancOmbre_Init, DemoBancOmbre_Frame, DemoBancOmbre_Shutdown},
+			// (17/11/2026) le banc du TAA : scene de crenelage (barreaux, marches, sphere vernie, boite qui
+			// glisse), camera immobile puis en mouvement, une capture par image (NK_BANC_TAA_*)
+			{"BancTAA", "DemoBancTAA : crenelage et stabilite d'une image a l'autre (TAA, FXAA, aucun)",
+			 DemoBancTAA_Init, DemoBancTAA_Frame, DemoBancTAA_Shutdown},
 		};
 		static constexpr uint32 kDemoCount = (uint32)(sizeof(kDemos) / sizeof(kDemos[0]));
 
@@ -460,6 +469,8 @@ namespace nkentseu {
 					}
 					return c;
 				}
+				case 21: // DemoBancTAA : sa config de mesure vit dans son fichier (NK_BANC_AA)
+					return DemoBancTAA_Config(api, w, h);
 				default:
 					return NkRendererConfig::ForGame(api, w, h);
 			}
@@ -715,6 +726,10 @@ int nkmain(const NkEntryState &state) {
 	if (const char *e = getenv("NK_WIN_H")) if (atoi(e) >= 200) wcfg.height = (uint32)atoi(e);
 	wcfg.centered = true;
 	wcfg.resizable = true;
+	// (17/11/2026) NK_FENETRE_CACHEE=1 : fenetre invisible pendant les bancs (regle de la machine, meme variable que
+	// NkCanvasApp et NkDialogs) ; le rendu et la capture hors ecran ne changent pas.
+	if (const char *cachee = getenv("NK_FENETRE_CACHEE"); cachee && cachee[0] == '1')
+		wcfg.visible = false;
 
 	NkWindow window;
 	if (!window.Create(wcfg)) {

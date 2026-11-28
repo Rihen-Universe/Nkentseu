@@ -1,0 +1,38 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
+// NkSsrLire.glsli — (20/11/2026, temps-reel-realiste-16) LES REFLETS DANS L'ECRAN, PASSE A PART : LA LECTURE
+//
+// Lu par la seule variante PBRSsrP du nuanceur PBR (NK_PBR_SSR et NK_SSR_PASSE). Le -15 marchait le rayon DANS ce
+// nuanceur, pour chaque fragment ombre (caches compris) : ~5 ms en 1080p. Ici la marche est faite UNE fois par pixel,
+// a demi-resolution, par les passes de l'image PRECEDENTE (NkRendererImpl : SsrGeo, SsrTrace, SsrResolve, SsrStore ;
+// NkRefletsEcran) ; elles laissent, par pixel de cette image-la :
+//   tSsrReflet (binding 33) : rgb = le reflet PREMULTIPLIE par sa confiance, a = la confiance (0 : les sondes) ;
+//   tSsrCouleur (binding 32) : a = la profondeur LINEAIRE (w du clip, en metres).
+// Le fragment se reprojette dans l'image precedente (uCam.ssrPrevViewProj, sa viewProj reelle), verifie que c'est
+// bien LUI que cette image voyait (profondeur a 2 % + 5 cm ; sinon cache ou decouvert : confiance 0, les sondes) et
+// lit le reflet du pixel le plus proche (pas de melange entre deux objets voisins). Le prix : une image de retard
+// (camera immobile : rien ; en mouvement, le reflet suit la surface, comme la reprojection d'Unreal).
+//   uCam.ssrParams : .x = 1 si le reflet de l'image precedente est valide ; .y = signe du Y de l'ecran
+//   uCam.viewport  : la taille de l'image (pixels)
+// =============================================================================
+#ifndef NK_SSR_LIRE_GLSLI
+#define NK_SSR_LIRE_GLSLI
+
+// rgb = la radiance reflechie (unites de scene) ; a = la confiance
+vec4 NkSsrLire(vec3 slP) {
+    if (uCam.ssrParams.x < 0.5) return vec4(0.0, 0.0, 0.0, 0.0);
+    vec4 slC = uCam.ssrPrevViewProj * vec4(slP, 1.0);
+    if (slC.w < 1e-3) return vec4(0.0, 0.0, 0.0, 0.0);
+    vec2 slN = slC.xy / slC.w;
+    vec2 slT = uCam.viewport;
+    vec2 slS = vec2((slN.x * 0.5 + 0.5) * slT.x, (0.5 - 0.5 * uCam.ssrParams.y * slN.y) * slT.y);
+    if (slS.x < 0.0 || slS.y < 0.0 || slS.x >= slT.x || slS.y >= slT.y) return vec4(0.0, 0.0, 0.0, 0.0);
+    ivec2 slQ = ivec2(slS);
+    float slW = texelFetch(tSsrCouleur, slQ, 0).a;
+    if (abs(slC.w - slW) > slW * 0.02 + 0.05) return vec4(0.0, 0.0, 0.0, 0.0);
+    vec4 slR = texelFetch(tSsrReflet, slQ, 0);
+    if (slR.a < 1e-3) return vec4(0.0, 0.0, 0.0, 0.0);
+    return vec4(slR.rgb * (1.0 / slR.a), clamp(slR.a, 0.0, 1.0));
+}
+
+#endif // NK_SSR_LIRE_GLSLI

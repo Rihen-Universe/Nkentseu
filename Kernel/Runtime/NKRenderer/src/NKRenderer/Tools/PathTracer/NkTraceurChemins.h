@@ -99,7 +99,8 @@ namespace nkentseu {
 				float32 adaptPlancherRel = 0.25f;
 				float32 adaptPlancher = 0.f; ///< pose par le rendu (luminance absolue), pas par l'appelant
 				/// (13/11/2026) LE DEBRUITEUR : 2 = le nouveau (direct et indirect a part, variance prefiltree, a-trous
-				/// de type SVGF) ; 1 = l'ancien (la contre-epreuve du banc)
+				/// de type SVGF) ; 1 = l'ancien (la contre-epreuve du banc) ; (24/11/2026, oidn) 3 = Intel OIDN par
+				/// NkDenoiserSystem::DebruiterImage (absent : l'image reste non debruitee et le journal le dit)
 				int32 debruiteur = 2;
 				/// (13/11/2026) LES CANDIDATES de l'echantillonnage des lampes (RIS, 1 a 32) : 8 par defaut (l'image
 				/// d'avant) ; une scene aux centaines de lampes (la nuit) en demande plus
@@ -117,6 +118,20 @@ namespace nkentseu {
 				/// fenetre qui demande les structures d'acceleration (BLAS des triangles dans l'ordre du paquet, TLAS d'une
 				/// instance) et traverse par rayQuery ; sans elles, repli sur le calcul, la raison au journal. Faux : le calcul.
 				bool rtx = false;
+				/// (17/11/2026, rendu-realiste-2) LE DEBRUITAGE TEMPOREL d'une suite d'images (film, scene immobile) : les
+				/// sommes de l'image precedente, REPROJETEES par la profondeur et les deux cameras, s'ajoutent a celles de
+				/// l'image avec le poids `temporel` (0 : aucun, l'image seule -- l'image d'avant ; 0,8 : environ 5 images
+				/// d'historique). Un point cache dans l'image precedente (profondeur, plan tangent, normale) ou dont la
+				/// luminance a trop change (reflet qui glisse) n'en recoit pas ; l'historique tombe a une nouvelle scene,
+				/// a une autre taille ou a un saut de camera (NkTcOublierHistorique le fait tomber a la demande).
+				float32 temporel = 0.f;
+				/// (17/11/2026) LE NUMERO DE L'IMAGE dans la suite, ajoute a la graine de chaque echantillon : 0 = la graine
+				/// d'avant (la meme suite par pixel d'une image a l'autre). Avec `temporel`, des graines qui changent
+				/// d'une image a l'autre font de l'historique de VRAIS echantillons en plus.
+				int32 graineImage = 0;
+				/// (17/11/2026) GARDER LA PREPARATION de la carte graphique d'un appel a l'autre (nuanceur, tampons) --
+				/// comme NK_TRACEUR_GARDER=1 ; la vue progressive l'exige (NkTcLibererGPU la fait tomber).
+				bool garderPreparation = false;
 		};
 
 		struct NkTcStats {
@@ -128,6 +143,12 @@ namespace nkentseu {
 
 		/// Prepare la scene (BVH, cartes procedurales chargees depuis `dossierCartes`).
 		bool NkTcPreparer(const NkScArchviz &s, const char *dossierCartes, NkTcStats *stats);
+
+		/// (19/11/2026, temps-reel-realiste-8) LES SEULES LUMIERES : si la scene preparee a la meme geometrie (P, N, UV, tri,
+		/// triMat), les memes matieres (octet pour octet) et le meme dossier de cartes que `s`, recopie seulement sa lumiere
+		/// (soleil, ciel et sa table, sources et leur repartition, exposition) sans refaire la BVH ni relire les cartes, et
+		/// rend vrai. Sinon rend faux sans rien changer (`raison`, si non nul : pourquoi) : l'appelant fait NkTcPreparer.
+		bool NkTcPoserLumieres(const NkScArchviz &s, const char *dossierCartes, const char **raison);
 
 		/// Rend une vue. Ecrit `png` (debruite si demande) et `<png sans .png>_brut.png` (sans
 		/// debruiteur). Rend faux si la scene n'est pas preparee ou si l'ecriture echoue.
@@ -157,8 +178,18 @@ namespace nkentseu {
 				/// (11/11/2026) les cartes d'objet, le masque et la feuille mince (NkScMateriau::carte, masque,
 				/// translucide) : une table a la suite de la scene, lue par P.cartes[15].w ; 0 : aucune
 				int32 offObjet = 0;
+				/// (20/11/2026, temps-reel-realiste-17) LES PORTAILS DE LUMIERE (NK_TRACEUR_PORTAILS=1) : un rectangle par vitre
+				/// ouverte sur le dehors, 4 vec4 chacun a la suite de la scene ((coin, aire), (U, |U|^2), (V, |V|^2),
+				/// (normale, -)) ; nPortails = 0 : aucune table, le paquet d'avant au mot pres
+				int32 offPortails = 0, nPortails = 0;
 		};
 		bool NkTcEmpaqueter(NkTcPaquet &p);
+		/// (19/11/2026, temps-reel-realiste-10) LES SEULES LUMIERES : `p.scene` ne tient que les sources (4 vec4 chacune, en
+		/// p.offSources = 0) puis la table du ciel (en p.offCiel = 4 x nSources, s'il y en a une), les memes valeurs que
+		/// NkTcEmpaqueter, avec l'ambiance (soleil, zenith, horizon, puissance) ; ni noeuds, ni triangles, ni cartes. Pour une
+		/// scene dont seules les lumieres ont change (NkTcPoserLumieres) : l'appelant les ecrit a leur place dans le paquet
+		/// d'avant, si nSources, cielW et cielH n'ont pas change.
+		bool NkTcEmpaqueterLumieres(NkTcPaquet &p);
 		/// (13/11/2026, plan RTX etape 3) les triangles de la scene preparee DANS L'ORDRE du paquet (celui de la BVH : l'indice
 		/// de primitive de la BLAS vaut l'indice du bloc des triangles) : trois sommets monde par triangle, v0, v0 + e1,
 		/// v0 + e2. NK_RTX_ORDRE_MUTATION=1 : l'ordre de la scene (contre-epreuve de la parite)
@@ -185,9 +216,30 @@ namespace nkentseu {
 		/// les rayons lances a `*rayons`. Sans etat partage : appelable depuis plusieurs fils.
 		bool NkTcRayonsSonde(const float32 o[3], const float32 *dirs, int32 n, uint64 graine, float32 dmax,
 							 const NkTcReglages &r, float32 *rad3, float32 *dist, uint8 *dos, uint64 *rayons);
+		/// (20/11/2026, temps-reel-realiste-14) LA TRANSMISSION D'UN RAYON D'OMBRE sur la scene preparee, de `o` dans la
+		/// direction `d` jusqu'a `tmax` -- celle du soleil du traceur aux impacts : 0 si un opaque le coupe, chaque vitre
+		/// (matiere de transmission > 0,5) laisse passer sa teinte x 0,96, le milieu participant compris. `tr3` recoit la
+		/// teinte. Faux sans scene preparee. Sans etat partage.
+		bool NkTcTransmissionRayon(const float32 o[3], const float32 d[3], float32 tmax, float32 tr3[3]);
 
 		bool NkTcFinaliserSommes(const NkTcCamera &cam, const NkTcReglages &r, const char *png, const float32 *o4, int32 spp,
 								 float64 msRendu, uint64 rayons, NkTcStats *stats);
+
+		/// (17/11/2026, rendu-realiste-2) LA MEME FIN que NkTcFinaliserSommes (moyennes, balance, exposition, debruiteur si
+		/// `r.debruiter`, finition, ACES, sRGB), dans `rgba` (L x H x 4 octets, de haut en bas) au lieu d'un fichier, et
+		/// sans ligne de journal : l'image de la vue progressive.
+		bool NkTcFinaliserSommesRGBA(const NkTcCamera &cam, const NkTcReglages &r, const float32 *o4, int32 spp, uint8 *rgba);
+
+		/// (17/11/2026) Fait tomber l'historique du debruitage temporel (NkTcReglages.temporel) : la prochaine image
+		/// repart de ses seuls echantillons (debut d'un plan, coupe).
+		void NkTcOublierHistorique();
+		/// (24/11/2026, film-final-maison) Attend la fin d'image en tache de fond (NK_TRACEUR_ECRITURE_FOND=1 : finition,
+		/// sRGB et PNG sur un fil a part pendant l'image suivante) : a appeler a la fin d'une liste.
+		void NkTcAttendreEcritures();
+		/// (17/11/2026) LE BANC DE LA REPROJECTION (sans scene, sans carte) : un plan texture vu par deux cameras
+		/// proches ; l'historique reprojete doit retomber sur le meme point du plan (ecart de texture < 2 %), un bord
+		/// decouvert ne doit rien recevoir. 0 : vert ; NK_TRACEUR_TEMPOREL_MUTATION=1 (reprojection ignoree) : rouge.
+		int32 NkTcBancTemporel();
 
 	} // namespace renderer
 } // namespace nkentseu

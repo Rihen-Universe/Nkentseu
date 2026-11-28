@@ -98,6 +98,7 @@ namespace nkentseu {
 			void BeginDebugGroup(const char *name, float r, float g, float b) override;
 			void EndDebugGroup() override;
 			void InsertDebugLabel(const char *name) override;
+			void WriteTimestamp(uint32 idx) override; ///< (18/11/2026) le chrono GPU (NkVulkanDevice::VkChronoEcrire)
 
 		private:
 			static VkImageAspectFlags AspectFor(NkGPUFormat fmt);

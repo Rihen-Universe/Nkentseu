@@ -30,14 +30,17 @@
 @binding(set=0, binding=0) uniform sampler2D uMotion;
 
 layout(push_constant) uniform PC {
-    vec4 p0; // (amplification, yFlipUV, _, _)
+    vec4 p0; // (amplification, yFlipUV, cible rangee comme la profondeur (1, GL) ou non (0), _)
 } pc;
 
 @stage(fragment)
 @entry
 void main() {
     float amplification = pc.p0.x;
-    vec2 m = texture(uMotion, vUV).rg;
+    // (18/11/2026, temps-reel-realiste-5) sous OpenGL la passe des vecteurs est retournee comme Geometry (pragma
+    // « @gl-flip-y » de motion.vert.nksl) : la cible se lit a (x, 1 - y), comme la profondeur dans le TAA.
+    vec2 uvM = pc.p0.z > 0.5 ? vec2(vUV.x, 1.0 - vUV.y) : vUV;
+    vec2 m = texture(uMotion, uvM).rg;
     oColor = vec4(0.5 + m.x * amplification,
                   0.5 + m.y * amplification,
                   0.5,

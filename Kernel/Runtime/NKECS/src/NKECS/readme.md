@@ -151,7 +151,7 @@ Wrapper lifecycle. Gère `BeginPlay`, `Tick`, `LateTick`, `FixedTick`, recherche
 ```cpp
 nkentseu::NkScene scene(world, "MainLevel");
 scene.AddSceneScript<GameManager>();
-auto player = scene.SpawnActor<NkCharacter>("Player", {0,0,0});
+NkCharacter *player = scene.SpawnActor<NkCharacter>("Player", 0.f, 0.f, 0.f); // (25/11/2026) rend T*, l'acteur vit dans son hôte
 ```
 
 ### 🔹 `NkSceneTransformSystem`
@@ -337,8 +337,8 @@ int main() {
     // 1. Charger des Blueprints depuis JSON (via éditeur ou runtime)
     nkentseu::ecs::blueprint::NkBlueprint bp;
     // bp.LoadFromJSON("Assets/Blueprints/EnemyAI.json");
-    // auto enemy = scene.SpawnActor<NkGameObject>("Enemy", {10,0,0});
-    // enemy.Add<nkentseu::ecs::blueprint::NkBlueprintComponent>(std::move(bp));
+    // NkActor *enemy = scene.SpawnActor<NkActor>("Enemy", 10.f, 0.f, 0.f); // (25/11/2026) rend T*
+    // enemy->AddComponent<nkentseu::ecs::blueprint::NkBlueprintComponent>(traits::NkMove(bp));
 
     // 2. Systèmes
     scheduler.AddSystem<NkScriptSystem>();

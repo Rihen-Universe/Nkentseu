@@ -76,6 +76,26 @@ namespace nkentseu {
 			return NkComputeAABB3D(s);
 		}
 
+		// ── AABB d'un corps POUR LE PAS (25/11/2026, monde ouvert) ────────────
+		// Un champ de hauteur y est borné en XZ SEULEMENT. Son AABB exacte parcourt
+		// toutes ses hauteurs (16,8 M sur une carte de 4097²) ; Step la recalculait
+		// pour chaque paire, à chaque pas : 24,6 ms par pas mesurés (test_relief R3).
+		// Bornée en XZ, elle laisse passer jusqu'à l'étroite (NkConvexVsHeightfield3D)
+		// les corps au-dessus ou au-dessous du relief, qui y sont rejetés cellule par
+		// cellule : aucune paire de plus n'en sort, l'ordre des paires ne change pas,
+		// et rien n'est mis en cache (les hauteurs déformées en place restent lues).
+		// Toute autre forme : NkBodyAABB, au bit.
+		static NkAABB3D NkBodyAABBPas(const NkShape &s) noexcept {
+			if (s.type != NkShapeType::NK_HEIGHTFIELD3D)
+				return NkBodyAABB(s);
+			const float32 w = (s.cols > 0 ? (float32)(s.cols - 1) : 0.f) * s.p1.x;
+			const float32 d = (s.rows > 0 ? (float32)(s.rows - 1) : 0.f) * s.p1.z;
+			NkAABB3D a;
+			a.min = {s.p0.x, -1e30f, s.p0.z};
+			a.max = {s.p0.x + w, 1e30f, s.p0.z + d};
+			return a;
+		}
+
 		// ── Narrowphase 3D : dispatch type×type avec swap (normale A->B) ──────
 		static bool NkNarrow3D(const NkShape &A, const NkShape &B, NkManifold3D &m) noexcept {
 			using T = NkShapeType;
@@ -324,7 +344,7 @@ namespace nkentseu {
 				const NkBody &A = mBodies[i];
 				if (!A.active)
 					continue;
-				const NkAABB3D aabbA = NkBodyAABB(A.shape);
+				const NkAABB3D aabbA = NkBodyAABBPas(A.shape);
 				mTree.Query(aabbA, cand);
 				for (uint32 c = 0; c < (uint32)cand.Size(); ++c) {
 					const uint32 candId = cand[c];
@@ -336,7 +356,7 @@ namespace nkentseu {
 					const NkBody &B = *Bp;
 					if (!((A.layer & B.mask) && (B.layer & A.mask)))
 						continue; // filtre layers
-					if (!aabbA.Overlaps(NkBodyAABB(B.shape)))
+					if (!aabbA.Overlaps(NkBodyAABBPas(B.shape)))
 						continue; // AABB serrée
 					NkManifold3D m;
 					if (Narrow(A.shape, B.shape, m)) { // narrowphase
@@ -393,6 +413,13 @@ namespace nkentseu {
 		}
 
 		// ── Raycast 3D (hit le plus proche) ──────────────────────────────────
+		// L'ancien rayon contre un champ de hauteur (sa boîte), gardé pour la
+		// contre-épreuve des bancs (NkCollisionWorld.h, NkRayonChampAncien).
+		static bool sRayonChampAncien = false;
+		void NkRayonChampAncien(bool actif) noexcept {
+			sRayonChampAncien = actif;
+		}
+
 		bool NkWorld::Raycast3D(const NkRay3D &ray, NkRayHit3D &hit, uint32 mask) const {
 			bool found = false;
 			NkRayHit3D best;
@@ -422,6 +449,13 @@ namespace nkentseu {
 					case NkShapeType::NK_TRIANGLE3D:
 						if (s.verts && s.vertCount >= 3)
 							ok = NkRayTriangle3D(ray, s.verts[0], s.verts[1], s.verts[2], h);
+						break;
+					case NkShapeType::NK_HEIGHTFIELD3D: // exact depuis le 25/11/2026 (NkColConcave.h)
+						if (sRayonChampAncien) {
+							NkAABB3D a = NkComputeAABB3D(s); // l'ancien chemin, pour la contre-épreuve seule
+							ok = NkRayAABB3D(ray, a.min, a.max, h);
+						} else
+							ok = NkRayHeightfield3D(ray, s, h);
 						break;
 					case NkShapeType::NK_TRIMESH3D: { // triangle le plus proche
 						if (s.verts && s.indices) {

@@ -30,6 +30,18 @@ namespace nkentseu {
 				NkBodyId other = NK_INVALID_BODY;
 		};
 
+		// (25/11/2026) Ce que le solveur a fait d'une paire SOLIDE au dernier sous-pas :
+		// point de contact moyen (monde), normale (de a vers b) et impulsion normale
+		// totale (somme des points, N.s). Rempli seulement si SetContactReports(true).
+		struct NkContactReport {
+				NkBodyId a = NK_INVALID_BODY;
+				NkBodyId b = NK_INVALID_BODY;
+				NkVec3f point{};
+				NkVec3f normal{};
+				float32 impulse = 0.f;
+				int32 points = 0;
+		};
+
 		// Un contact d'un corps donne, lu dans les paires du dernier pas (2026-09-29).
 		// C'est la requete « suis-je au sol » d'un controleur de personnage : elle
 		// vaut pour toute forme, sans lancer de rayon.
@@ -148,6 +160,29 @@ namespace nkentseu {
 					return mContactExit;
 				}
 
+				// (25/11/2026) Ce qu'un jeu demande pour ses rappels de collision (Noge,
+				// NkPhysicsSystem) : les MAINTIENS des contacts solides (avant, jetés :
+				// ProcessTriggers ne les gardait que pour les zones) et le rapport du
+				// solveur par paire (NkContactReport). Éteint par défaut : rien n'est
+				// rempli, aucune allocation, et la simulation est la même allumée ou
+				// éteinte (ce ne sont que des copies, faites après le solveur).
+				void SetContactReports(bool on) noexcept {
+					mContactReportsOn = on;
+					if (!on) {
+						mContactStay.Clear();
+						mContactReports.Clear();
+					}
+				}
+				[[nodiscard]] bool ContactReportsEnabled() const noexcept {
+					return mContactReportsOn;
+				}
+				const NkVector<NkTriggerEvent> &ContactStay() const noexcept {
+					return mContactStay;
+				}
+				const NkVector<NkContactReport> &ContactReports() const noexcept {
+					return mContactReports;
+				}
+
 				// ── Validation « physiquement correct » (M10) ────────────────
 				// Requêtes sur les corps DYNAMIQUES filtrés par `layerMask` (passer le `group`
 				// d'un ragdoll pour ne mesurer que lui). Base de la validation type Cascadeur.
@@ -238,6 +273,10 @@ namespace nkentseu {
 				NkVector<NkJoint> mJoints;								   // articulations (M7)
 				NkVector<NkTriggerEvent> mTrigEnter, mTrigStay, mTrigExit; // M13
 				NkVector<NkTriggerEvent> mContactEnter, mContactExit;	   // chocs entre solides
+				// (25/11/2026) remplis seulement si mContactReportsOn (SetContactReports)
+				NkVector<NkTriggerEvent> mContactStay;
+				NkVector<NkContactReport> mContactReports;
+				bool mContactReportsOn = false;
 				float32 mAccumulator = 0.f;								   // pas fixe (M12)
 				NkBodyId mNextId = 1u;
 				NkJointId mNextJointId = 1u;

@@ -75,6 +75,22 @@ namespace nkentseu {
 						tb.Expand(tris[t][2]);
 						if (!cb.Overlaps(tb))
 							continue;
+						// SÉPARÉ PAR LA NORMALE DU TRIANGLE (25/11/2026, test_relief V2) : si le point
+						// le plus bas du convexe, le long de la normale montante du triangle, est
+						// au-dessus de son plan, ils ne se touchent pas (axe séparateur exact).
+						// Mesuré : la caisse d'une voiture, son coin le plus bas à 0,52 m au-dessus
+						// du sol, recevait de GJK/EPA un contact de profondeur 0 et de normale
+						// presque horizontale (0,09 0,26 −0,96) : un MUR, qui arrêtait la voiture au
+						// pied d'une pente de 11 %. Un corps SOUS le plan garde le chemin d'avant.
+						{
+							const NkVec3f e1 = tris[t][1] - tris[t][0], e2 = tris[t][2] - tris[t][0];
+							NkVec3f nt = e1.Cross(e2);
+							if (nt.y < 0.f)
+								nt = nt * -1.f;
+							const NkVec3f bas = NkSupport3D(convex, nt * -1.f);
+							if (nt.Dot(bas - tris[t][0]) > 0.f)
+								continue;
+						}
 						NkShape tri = NkShape::Triangle3D(tris[t]);
 						NkManifold3D m;
 						if (NkGJKEPA3D(tri, convex, m) && m.points[0].depth > bestDepth) {
@@ -86,6 +102,149 @@ namespace nkentseu {
 				}
 			}
 			return any;
+		}
+
+		// ── Rayon vs Heightfield, EXACT (25/11/2026, monde ouvert étape 2) ─────
+		// Jusqu'ici le rayon du monde lisait un champ de hauteur comme SA BOÎTE
+		// ENGLOBANTE (NkCollisionWorld.cpp, « concave non géré -> AABB ») : toute roue
+		// touchait le sommet le plus haut de la carte, et la voiture flottait.
+		//
+		// LA SURFACE EST CELLE DU CONTACT CI-DESSUS, au triangle près : deux triangles
+		// par cellule, {P00,P10,P11} là où fx >= fz et {P00,P11,P01} là où fz >= fx,
+		// séparés par la diagonale P00-P11 (fx, fz = position dans la cellule, de 0 à 1).
+		//
+		// LE PARCOURS : les cellules traversées, en 2D dans le plan XZ, dans l'ordre du
+		// rayon (Amanatides et Woo, 1987). Le premier zéro trouvé est donc le plus
+		// proche : on s'arrête là. Dans une cellule, « hauteur du rayon − hauteur de la
+		// surface » est affine par morceaux le long du rayon (deux morceaux au plus,
+		// coupés par la diagonale) : sa racine se calcule, sans itération. Deux cellules
+		// voisines partagent leur borne en t et la surface est continue : un rayon posé
+		// sur une arête ou un sommet ne passe pas entre deux triangles.
+		//
+		// Les bornes en t de chaque cellule sont RECALCULÉES depuis l'indice (pas
+		// additionnées) : aucune dérive sur 4 000 cellules. Les coordonnées sont prises
+		// relativement au coin du champ, pour garder la précision loin de l'origine.
+		//
+		// CONTRAT GARDÉ : le tableau est RELU à chaque appel, comme le contact
+		// (NkTerrainSable déforme les hauteurs en place) ; aucun cache. Double face,
+		// comme NkRayTriangle3D : un rayon parti sous la surface la touche en remontant ;
+		// la normale regarde le rayon. `hit.u` / `hit.v` ne sont pas remplis.
+		inline bool NkRayHeightfield3D(const NkRay3D &ray, const NkShape &hf, NkRayHit3D &hit) noexcept {
+			if (!hf.heights || hf.rows < 2 || hf.cols < 2)
+				return false;
+			const float32 dx = hf.p1.x, dz = hf.p1.z;
+			if (dx <= 0.f || dz <= 0.f)
+				return false;
+			const int32 nc = (int32)hf.cols - 1, nr = (int32)hf.rows - 1; // nombre de cellules en x, en z
+			const float32 W = (float32)nc * dx, D = (float32)nr * dz;
+			const float32 ox = ray.origin.x - hf.p0.x, oy = ray.origin.y - hf.p0.y, oz = ray.origin.z - hf.p0.z;
+			const float32 vx = ray.dir.x, vy = ray.dir.y, vz = ray.dir.z;
+			constexpr float32 kPetit = 1e-12f, kInf = 1e30f;
+
+			// 1) découpe du rayon par le rectangle du champ, en XZ
+			float32 t0 = 0.f, t1 = ray.maxT;
+			const float32 o2[2] = {ox, oz}, v2[2] = {vx, vz}, hi2[2] = {W, D};
+			for (int32 a = 0; a < 2; ++a) {
+				if (math::NkAbs(v2[a]) < kPetit) {
+					if (o2[a] < 0.f || o2[a] > hi2[a])
+						return false;
+					continue;
+				}
+				float32 ta = (0.f - o2[a]) / v2[a], tb = (hi2[a] - o2[a]) / v2[a];
+				if (ta > tb) {
+					const float32 tmp = ta;
+					ta = tb;
+					tb = tmp;
+				}
+				if (ta > t0)
+					t0 = ta;
+				if (tb < t1)
+					t1 = tb;
+				if (t0 > t1)
+					return false;
+			}
+
+			// 2) cellule de départ, pas en x et en z
+			auto bornei = [](int32 v, int32 lo, int32 hi) { return v < lo ? lo : (v > hi ? hi : v); };
+			int32 c = bornei((int32)math::NkFloor((ox + vx * t0) / dx), 0, nc - 1);
+			int32 r = bornei((int32)math::NkFloor((oz + vz * t0) / dz), 0, nr - 1);
+			const int32 sx = vx > kPetit ? 1 : (vx < -kPetit ? -1 : 0);
+			const int32 sz = vz > kPetit ? 1 : (vz < -kPetit ? -1 : 0);
+			const float32 ivx = sx != 0 ? 1.f / vx : 0.f, ivz = sz != 0 ? 1.f / vz : 0.f;
+			const float32 idx = 1.f / dx, idz = 1.f / dz;
+
+			float32 ta = t0;
+			for (;;) {
+				const float32 tbx = sx > 0 ? ((float32)(c + 1) * dx - ox) * ivx
+										   : (sx < 0 ? ((float32)c * dx - ox) * ivx : kInf);
+				const float32 tbz = sz > 0 ? ((float32)(r + 1) * dz - oz) * ivz
+										   : (sz < 0 ? ((float32)r * dz - oz) * ivz : kInf);
+				float32 tb = tbx < tbz ? tbx : tbz;
+				if (tb > t1)
+					tb = t1;
+				if (tb < ta)
+					tb = ta;
+
+				// 3) la cellule (c, r) sur [ta, tb]
+				const uint32 i00 = (uint32)r * hf.cols + (uint32)c;
+				const float32 h00 = hf.heights[i00], h10 = hf.heights[i00 + 1u];
+				const float32 h01 = hf.heights[i00 + hf.cols], h11 = hf.heights[i00 + hf.cols + 1u];
+				const float32 ya = oy + vy * ta, yb = oy + vy * tb;
+				const float32 hmin = math::NkMin(math::NkMin(h00, h10), math::NkMin(h01, h11));
+				const float32 hmax = math::NkMax(math::NkMax(h00, h10), math::NkMax(h01, h11));
+				if (!(math::NkMax(ya, yb) < hmin || math::NkMin(ya, yb) > hmax)) {
+					const float32 cx0 = ox - (float32)c * dx, cz0 = oz - (float32)r * dz; // rayon dans la cellule
+					// les deux morceaux : coupure à la diagonale fx = fz
+					const float32 ga = (cx0 + vx * ta) * idx - (cz0 + vz * ta) * idz;
+					const float32 gb = (cx0 + vx * tb) * idx - (cz0 + vz * tb) * idz;
+					float32 bornes[3] = {ta, tb, tb};
+					int32 nb = 1;
+					if ((ga > 0.f && gb < 0.f) || (ga < 0.f && gb > 0.f)) {
+						bornes[1] = ta + (tb - ta) * (ga / (ga - gb));
+						nb = 2;
+					}
+					for (int32 k = 0; k < nb; ++k) {
+						const float32 s0 = bornes[k], s1 = bornes[k + 1];
+						const float32 sm = 0.5f * (s0 + s1);
+						// le signe de fx − fz au milieu du morceau choisit le triangle (sur la
+						// diagonale elle-même, les deux triangles donnent la même hauteur)
+						const bool triA = (cx0 + vx * sm) * idx - (cz0 + vz * sm) * idz >= 0.f;
+						// h(fx, fz) = h00 + gx * fx + gz * fz sur le triangle choisi
+						const float32 gx = triA ? (h10 - h00) : (h11 - h01);
+						const float32 gz = triA ? (h11 - h10) : (h01 - h00);
+						const float32 f0 = (oy + vy * s0) - (h00 + gx * (cx0 + vx * s0) * idx + gz * (cz0 + vz * s0) * idz);
+						const float32 f1 = (oy + vy * s1) - (h00 + gx * (cx0 + vx * s1) * idx + gz * (cz0 + vz * s1) * idz);
+						float32 ts = -1.f;
+						if (f0 == 0.f)
+							ts = s0;
+						else if (f1 == 0.f || (f0 > 0.f) != (f1 > 0.f))
+							ts = s0 + (s1 - s0) * (f0 / (f0 - f1));
+						if (ts < 0.f)
+							continue;
+						NkVec3f n{-gx * idx, 1.f, -gz * idz};
+						n = n.Normalized();
+						if (n.Dot(ray.dir) > 0.f)
+							n = n * -1.f;
+						hit.hit = true;
+						hit.t = ts;
+						hit.point = ray.origin + ray.dir * ts;
+						hit.normal = n;
+						return true;
+					}
+				}
+				if (tb >= t1)
+					return false;
+				if (tbx <= tbz) {
+					c += sx;
+					if (c < 0 || c >= nc)
+						return false;
+				} else {
+					r += sz;
+					if (r < 0 || r >= nr)
+						return false;
+				}
+				ta = tb;
+			}
 		}
 
 		// ── Convexe vs Chain 2D (polyligne, segments consécutifs) ─────────────

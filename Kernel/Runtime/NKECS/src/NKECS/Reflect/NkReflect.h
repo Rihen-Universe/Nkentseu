@@ -5,14 +5,29 @@
 #pragma once
 #include "../NkECSDefines.h"
 #include "../Core/NkTypeRegistry.h"
-#include <cstdint>
-#include <cstring>
-#include <functional>
-#include <utility> // std::declval (utilise par les macros NK_FIELD*)
+// (26/11/2026, ecs-std) <cstdint>, <cstring> et <functional> retirés : ce fichier n'emploie plus rien d'eux
+// (gardés le matin par scripts-7 « à retirer avec le lot NkScheduler », fait). Étaient :
+//   #include <cstdint>
+//   #include <cstring>
+//   #include <functional>
+// (26/11/2026, scripts-7) <utility> retiré : les macros NK_FIELD* prennent la taille par sizeof(T::Champ) (opérande
+// non évalué, C++11), plus par std::declval.
 
 namespace nkentseu {
 	namespace ecs {
 		namespace reflect {
+
+			/// (scripts-7) Deux noms égaux (nul : jamais égal) ; remplace std::strcmp dans ce fichier.
+			[[nodiscard]] inline bool NkMemesNoms(const char *a, const char *b) noexcept {
+				if (a == nullptr || b == nullptr) {
+					return false;
+				}
+				while (*a != '\0' && *a == *b) {
+					++a;
+					++b;
+				}
+				return *a == *b;
+			}
 
 			// ============================================================================
 			// 1. TYPES DE CHAMPS SUPPORTÉS
@@ -184,7 +199,7 @@ namespace nkentseu {
 					// ── Helpers ──────────────────────────────────────────────────────────
 					[[nodiscard]] const NkFieldInfo *FindField(const char *name) const noexcept {
 						for (uint32 i = 0; i < fieldCount; ++i) {
-							if (std::strcmp(fields[i].name, name) == 0) {
+							if (NkMemesNoms(fields[i].name, name)) {
 								return &fields[i];
 							}
 						}
@@ -228,7 +243,7 @@ namespace nkentseu {
 					// Récupère les infos d'un type par nom
 					[[nodiscard]] const NkTypeInfo *GetByName(const char *name) const noexcept {
 						for (uint32 i = 0; i < mCount; ++i) {
-							if (mTypes[i].name && std::strcmp(mTypes[i].name, name) == 0) {
+							if (NkMemesNoms(mTypes[i].name, name)) {
 								return &mTypes[i];
 							}
 						}
@@ -270,7 +285,7 @@ namespace nkentseu {
 	{#FieldName,                                                                                                       \
 	 ::nkentseu::ecs::reflect::NkFieldType::Unknown,                                                                   \
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
-	 static_cast<uint32>(sizeof(std::declval<_T>().FieldName)),                                                        \
+	 static_cast<uint32>(sizeof(_T::FieldName)),                                                                       \
 	 1,                                                                                                                \
 	 NkMeta_Visible | NkMeta_EditAnywhere | NkMeta_Serialize,                                                          \
 	 nullptr,                                                                                                          \
@@ -289,7 +304,7 @@ namespace nkentseu {
 	{#FieldName,                                                                                                       \
 	 FieldType,                                                                                                        \
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
-	 static_cast<uint32>(sizeof(std::declval<_T>().FieldName)),                                                        \
+	 static_cast<uint32>(sizeof(_T::FieldName)),                                                                       \
 	 1,                                                                                                                \
 	 NkMeta_Visible | NkMeta_EditAnywhere | NkMeta_Serialize,                                                          \
 	 nullptr,                                                                                                          \
@@ -308,7 +323,7 @@ namespace nkentseu {
 	{#FieldName,                                                                                                       \
 	 ::nkentseu::ecs::reflect::NkFieldType::Unknown,                                                                   \
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
-	 static_cast<uint32>(sizeof(std::declval<_T>().FieldName)),                                                        \
+	 static_cast<uint32>(sizeof(_T::FieldName)),                                                                       \
 	 1,                                                                                                                \
 	 MetaFlags,                                                                                                        \
 	 Category,                                                                                                         \
@@ -327,7 +342,7 @@ namespace nkentseu {
 	{#FieldName,                                                                                                       \
 	 ::nkentseu::ecs::reflect::NkFieldType::Unknown,                                                                   \
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
-	 static_cast<uint32>(sizeof(std::declval<_T>().FieldName[0])),                                                     \
+	 static_cast<uint32>(sizeof(_T::FieldName[0])),                                                                    \
 	 Count,                                                                                                            \
 	 NkMeta_Visible | NkMeta_EditFixedSize | NkMeta_Serialize,                                                         \
 	 nullptr,                                                                                                          \
@@ -471,7 +486,7 @@ void Exemple_EditeurUI() {
 		}
 
 		// Afficher la catégorie
-		if (field.category && std::strcmp(field.category, "Stats") == 0) {
+		if (NkMemesNoms(field.category, "Stats")) {
 			printf("=== %s ===\n", field.category);
 		}
 

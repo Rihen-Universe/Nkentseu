@@ -10,6 +10,7 @@
 #include "NKRenderer/Materials/NkMaterialBindings.h"
 #include "NKLogger/NkLog.h"
 #include "NKMemory/NkAllocator.h"
+#include "NKPlatform/NkEnv.h" // (20/11/2026, trr16) NK_CANAUX_TEMOIN
 
 namespace nkentseu {
 	namespace renderer {
@@ -195,6 +196,17 @@ namespace nkentseu {
 			// masks parametriques. Shader Resources/.../Shaders/LayeredV1/VK/.
 			// L'instance ecrit NkLayeredV1Params (~336B) au lieu du PBR (96B).
 			mTmplLayeredV1 = reg(NkMaterialType::NK_LAYERED_V1, "Default_LayeredV1", "LayeredV1");
+			// (20/11/2026, trr16) LE BANC DE LA LISTE DES CANAUX (NK_CANAUX_TEMOIN=1, une fois au demarrage) : une instance
+			// PBR de passage recoit « detail » (connu : aucun bandeau attendu) puis « canal_banc_inconnu » (le bandeau
+			// attendu) par la VRAIE porte SetTexture ; le journal tranche. Sans la variable : rien.
+			if (env::GetEnvVar("NK_CANAUX_TEMOIN")) {
+				if (NkMaterialInstance *temoin = CreateInstance(mTmplPBR)) {
+					temoin->SetTexture("detail", NkTexHandle{});
+					temoin->SetTexture("canal_banc_inconnu", NkTexHandle{});
+					DestroyInstance(temoin);
+				}
+				logger.Info("[NkMaterialSystem] temoin des canaux : « detail » puis « canal_banc_inconnu » poses\n");
+			}
 		}
 
 		// ── Contexte partagé (NkRender3D → NkMaterialSystem) ──────────────────────
@@ -880,6 +892,12 @@ namespace nkentseu {
 					break;
 				default:
 					pd.blend = queueTrans ? NkBlendDesc::Alpha() : NkBlendDesc::Opaque();
+					// (20/11/2026, trr16) LA CIBLE DES REFLETS DANS L'ECRAN (SetSsrMrt) : un gabarit opaque dessine par le
+					// nuanceur PBR (sa variante PBRSsrP y sort normale, rugosite, poids) la declare ecrite ; les autres
+					// pipelines de la passe la gardent sans ecriture (le dorsal complete).
+					if (mSsrMrt && !queueTrans && !forceWireframe &&
+						(t.desc.type == NkMaterialType::NK_PBR_METALLIC || t.desc.type == NkMaterialType::NK_ARCHIVIZ))
+						pd.blend.attachments.PushBack(NkBlendAttachment::Opaque());
 					break;
 			}
 			// FACES ARRIERE ELIMINEES pour une famille transparente. Le
@@ -895,6 +913,9 @@ namespace nkentseu {
 			// par gabarit, chantier a part.
 			if (queueTrans)
 				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_BACK;
+			// (28/11/2026, noge-realisme-2) la couverture alpha du feuillage (SetFeuillageCouverture, NkMaterialSystem.h)
+			if (mFeuillageCouverture && t.desc.type == NkMaterialType::NK_FOLIAGE && !queueTrans && !forceWireframe)
+				pd.blend.alphaToCoverage = true;
 
 			// LA PROFONDEUR RESTE ECRITE, meme en file transparente. Couper
 			// l'ecriture semblait juste (ne pas masquer ce qui est derriere)
@@ -1173,8 +1194,10 @@ namespace nkentseu {
 			// d'avoir ses propres parametres, et un refus dur casserait ce qui
 			// marche aujourd'hui. Une fois par nom suffit a se faire entendre.
 			{
-				static const char *const kConnus[] = {"albedo",	 "normal", "orm",	 "emissive",
-													  "height", "mask",	 "matcap"};
+				// (20/11/2026, trr16) + « detail » : lu par la liaison (GetTexOr("detail"), le micro-relief de la peau) --
+				// le bandeau qu'il levait etait une fausse alarme (constat de l'agent NKAvatar)
+				static const char *const kConnus[] = {"albedo", "normal", "orm",	"emissive",
+													  "height", "mask",	  "matcap", "detail"};
 				bool connu = false;
 				for (uint32 i = 0; i < (uint32)(sizeof(kConnus) / sizeof(kConnus[0])); ++i)
 					if (n == kConnus[i]) {
@@ -1193,7 +1216,7 @@ namespace nkentseu {
 						sDeja.PushBack(n);
 						logger.Warn("[NkMaterialSystem] canal de texture INCONNU : « {0} ». Il sera "
 									"stocke mais JAMAIS LU -- le materiau retombera sur le blanc 1x1. "
-									"Canaux lus : albedo, normal, orm, emissive, height, mask, matcap. "
+									"Canaux lus : albedo, normal, orm, emissive, height, mask, matcap, detail. "
 									"Preferer les portes typees (SetAlbedoMap, SetNormalMap...).\n",
 									n.CStr());
 					}

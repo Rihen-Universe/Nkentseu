@@ -162,6 +162,30 @@ namespace nkentseu {
 				// Prioritaire sur useFixedCascadeCenter/useFixedCascadeRadius quand actif.
 				// A laisser false pour les grands mondes ouverts (cascade qui suit la camera).
 				bool autoFitDirectional = false;
+				// (18/11/2026, temps-reel-realiste-6) AUTO-FIT SERRE (avec autoFitDirectional) : l'ombre ne s'etend
+				// que du cote oppose au soleil (H x L.xz / |L.y|, pas +- H / |L.y| en x ET en z), et le rayon est la
+				// demi-etendue de la boite VUE DU SOLEIL (plan de la lumiere), pas sa demi-diagonale 3D. Sejour
+				// archviz : texel 6,1 -> ~3 cm a 2048 (listes\critere_t_tache.txt, T6). False : l'ajustement d'avant.
+				bool autoFitSerre = false;
+				// (19/11/2026, temps-reel-realiste-11) LES BORNES IMPOSEES (avec autoFitDirectional) : la boite des
+				// porteurs est coupee a [autoFitMin, autoFitMax]. La maison assemblee de l'archviz : un paysage de 4 km
+				// porte ombre, la cascade s'ajustait a 4 km (texel de plusieurs metres) et la tache de soleil du sejour
+				// disparaissait. Une intersection vide garde la boite des porteurs. False : l'ajustement d'avant.
+				bool autoFitBornes = false;
+				NkVec3f autoFitMin = {0.f, 0.f, 0.f};
+				NkVec3f autoFitMax = {0.f, 0.f, 0.f};
+				// (28/11/2026, noge-rendu-stable-2) LA SPHERE STABLE (mondes ouverts ; la configuration de Noge,
+				// Noge/Rendu/NkRenduNoge.h). Chaque cascade est la sphere qui englobe SA tranche de vue
+				// [decoupe c-1, decoupe c] : son rayon ne depend que des decoupes, du champ et du rapport d'aspect (ni
+				// de la position ni de l'orientation de la camera), donc le texel est constant et l'accroche au texel
+				// le fixe dans le monde ; son centre est sur l'axe de vue. Avant (rayons fixes 8/16/32/64 m centres sur
+				// la camera, tranches 8/19/48/200 m) : un point de la tranche hors du rayon sortait ECLAIRE (le
+				// nuanceur rend 1 hors de la carte), l'ombre apparaissait en s'approchant. Apres autoFitDirectional,
+				// avant useFixedCascadeRadius. False : rien ne change.
+				bool stableSphereFit = false;
+				// (28/11/2026) toutes les cascades a cascadeBaseTile pixels (false : base, base/2, base/4, base/8 ; la
+				// cascade 3 de 200 m avait des texels de plusieurs metres).
+				bool uniformCascadeTiles = false;
 		};
 
 		// Slot CPU (info de quoi rendre et ou).

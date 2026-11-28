@@ -124,6 +124,7 @@ namespace nkentseu {
 				const uint32 vbytes = desc.vertexCount * desc.layout.stride;
 				e.cpuVerts.Resize(vbytes);
 				std::memcpy(e.cpuVerts.Data(), desc.vertices, vbytes);
+				e.cpuRevision = ++mRevisionCpu; // (trr11)
 				if (desc.indices && desc.indexCount > 0) {
 					e.cpuIdx.Resize(desc.indexCount);
 					std::memcpy(e.cpuIdx.Data(), desc.indices, desc.indexCount * sizeof(uint32));
@@ -206,6 +207,7 @@ namespace nkentseu {
 				const uint32 bytes = count * e->layout.stride;
 				if (bytes == (uint32)e->cpuVerts.Size())
 					std::memcpy(e->cpuVerts.Data(), data, bytes);
+				e->cpuRevision = ++mRevisionCpu; // (trr11)
 			}
 			return mDevice->WriteBuffer(e->vbo, data, count * e->layout.stride);
 		}
@@ -219,8 +221,10 @@ namespace nkentseu {
 			const uint32 stride = e->layout.stride;
 			const uint64 offset = (uint64)firstVertex * (uint64)stride;
 			const uint64 bytes = (uint64)count * (uint64)stride;
-			if (!e->cpuVerts.Empty() && offset + bytes <= (uint64)e->cpuVerts.Size())
+			if (!e->cpuVerts.Empty() && offset + bytes <= (uint64)e->cpuVerts.Size()) {
 				std::memcpy(e->cpuVerts.Data() + offset, data, (size_t)bytes);
+				e->cpuRevision = ++mRevisionCpu; // (trr11)
+			}
 			return mDevice->WriteBuffer(e->vbo, data, bytes, offset);
 		}
 
@@ -318,6 +322,11 @@ namespace nkentseu {
 		bool NkMeshSystem::HasCPUData(NkMeshHandle h) const {
 			auto *e = mMeshes.Find(h.id);
 			return e && !e->cpuVerts.Empty();
+		}
+
+		uint32 NkMeshSystem::GetCPURevision(NkMeshHandle h) const {
+			auto *e = mMeshes.Find(h.id);
+			return (e && !e->cpuVerts.Empty()) ? e->cpuRevision : 0u;
 		}
 
 		// ── Draw ──────────────────────────────────────────────────────────────────

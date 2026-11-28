@@ -81,7 +81,12 @@ namespace nkentseu {
 			NK_MFINAL = 1 << 4,
 
 			// Methode marquee comme obsolete (depreciation)
-			NK_MDEPRECATED = 1 << 5
+			NK_MDEPRECATED = 1 << 5,
+
+			// (25/11/2026, scripts) Liaison de CLASSE : l'instance n'est pas capturee,
+			// c'est celle que recoit Invoke/InvokeVariant (MakeFromClassMember). Une
+			// seule NkMethod sert alors tous les objets de la classe (scripts, Blueprint).
+			NK_MCLASSBOUND = 1 << 6
 		};
 
 		// =================================================================
@@ -219,6 +224,16 @@ namespace nkentseu {
 					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MDEPRECATED)) != 0;
 				}
 
+				/**
+				 * @brief Verifie si la methode est liee a sa CLASSE (instance non capturee)
+				 * @return nk_bool vrai si le drapeau NK_MCLASSBOUND est positionne
+				 * @note Seule une methode liee a sa classe peut etre exposee aux langages de
+				 *       script : l'objet vise est alors celui passe a Invoke/InvokeVariant.
+				 */
+				nk_bool IsClassBound() const {
+					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MCLASSBOUND)) != 0;
+				}
+
 				// ---------------------------------------------------------
 				// GESTION DES PARAMETRES
 				// ---------------------------------------------------------
@@ -252,6 +267,31 @@ namespace nkentseu {
 				const NkType &GetParameterType(nk_usize index) const {
 					NKENTSEU_ASSERT(index < mParameterCount);
 					return *mParameterTypes[index];
+				}
+
+				/**
+				 * @brief (25/11/2026, scripts) Donne les NOMS des parametres
+				 * @param names Tableau de GetParameterCount() chaines (ou nullptr pour les oublier)
+				 * @note Pas de copie : le tableau et ses chaines doivent vivre aussi longtemps
+				 *       que la NkMethod (le generateur de liaisons emet des tableaux statiques).
+				 * @note Sert a l'appel par nom (Python, Lua), a la documentation et aux noeuds
+				 *       du Blueprint.
+				 */
+				void SetParameterNames(const nk_char *const *names) {
+					mParameterNames = names;
+				}
+
+				/**
+				 * @brief Retourne le nom d'un parametre par son index
+				 * @param index Index zero-base du parametre a interroger
+				 * @return Le nom donne par SetParameterNames, ou "" s'il n'a pas ete donne
+				 *         (jamais nullptr ; "" aussi pour un index hors limites)
+				 */
+				const nk_char *GetParameterName(nk_usize index) const {
+					if (mParameterNames == nullptr || index >= mParameterCount || mParameterNames[index] == nullptr) {
+						return "";
+					}
+					return mParameterNames[index];
 				}
 
 				// ---------------------------------------------------------
@@ -385,13 +425,59 @@ namespace nkentseu {
 				}
 
 				// ---------------------------------------------------------
+				// (25/11/2026, scripts) LIAISON DE CLASSE : SANS INSTANCE CAPTUREE
+				// ---------------------------------------------------------
+				// MakeFromMember capture UNE instance : la NkMethod n'agit que sur cet
+				// objet, et Invoke/InvokeVariant ignorent l'objet qu'on leur passe. Une
+				// classe ne peut donc pas etre liee une fois pour tous ses objets.
+				// MakeFromClassMember ne capture que le pointeur de methode : l'objet vise
+				// est celui que recoit Invoke(instance, args) / InvokeVariant(instance, ...).
+				// Une instance nulle ne fait rien et rend nullptr (variant invalide).
+
+				/**
+				 * @brief Cree une NkMethod liee a sa CLASSE (methode membre non const).
+				 * @code
+				 * static NkMethod soigner = NkMethod::MakeFromClassMember(&Vie::Soigner, "Soigner",
+				 *                                                         NkTypeOf<void>());
+				 * soigner.Invoke(&vieDuHeros, args);   // agit sur vieDuHeros
+				 * soigner.Invoke(&vieDuRocher, args);  // la meme NkMethod, un autre objet
+				 * @endcode
+				 */
+				template <typename ClassType, typename ReturnType, typename... Args>
+				static NkMethod MakeFromClassMember(ReturnType (ClassType::*methodPtr)(Args...), const nk_char *name,
+													const NkType &returnTypeMeta, nk_uint32 flags = 0) {
+					NkMethod method(name, returnTypeMeta,
+									flags | static_cast<nk_uint32>(NkMethodFlags::NK_MCLASSBOUND));
+					method.BindClassMember<ClassType, ReturnType, Args...>(methodPtr);
+					method.PopulateParameters<Args...>();
+					return method;
+				}
+
+				/**
+				 * @brief Surcharge pour methode membre CONST, liee a sa CLASSE.
+				 */
+				template <typename ClassType, typename ReturnType, typename... Args>
+				static NkMethod MakeFromClassMember(ReturnType (ClassType::*methodPtr)(Args...) const,
+													const nk_char *name, const NkType &returnTypeMeta,
+													nk_uint32 flags = 0) {
+					NkMethod method(name, returnTypeMeta,
+									flags | static_cast<nk_uint32>(NkMethodFlags::NK_MCONST) |
+										static_cast<nk_uint32>(NkMethodFlags::NK_MCLASSBOUND));
+					method.BindClassMemberConst<ClassType, ReturnType, Args...>(methodPtr);
+					method.PopulateParameters<Args...>();
+					return method;
+				}
+
+				// ---------------------------------------------------------
 				// INVOCATION GENERIQUE TYPE-ERASED (base Blueprint)
 				// ---------------------------------------------------------
 
 				/**
 				 * @brief Invoque la methode a partir de variants type-erased.
-				 * @param instance Instance cible (capturee dans le wrapper ; ce
-				 *                 parametre est conserve pour symetrie, non utilise).
+				 * @param instance Instance cible. (25/11/2026) Elle est TRANSMISE a
+				 *                 l'invocateur, comme le fait Invoke : une liaison de
+				 *                 classe (MakeFromClassMember) agit sur elle ; une
+				 *                 liaison capturee (MakeFromMember) l'ignore, comme avant.
 				 * @param args     Tableau de NkReflectVariant (un par parametre).
 				 * @param argCount Nombre d'arguments fournis.
 				 * @return Variant portant le retour (invalide pour void / echec).
@@ -404,7 +490,9 @@ namespace nkentseu {
 				 *       (DataPtr() pointe directement leurs octets).
 				 */
 				NkReflectVariant InvokeVariant(void *instance, const NkReflectVariant *args, nk_int32 argCount) const {
-					NKENTSEU_UNUSED(instance);
+					// (25/11/2026, scripts) L'instance n'est plus ignoree (ancienne ligne :
+					// « NKENTSEU_UNUSED(instance); », puis mInvoke(nullptr, rawArgs) plus bas) :
+					// sans elle, une liaison de classe ne saurait pas quel objet viser.
 					if (!mInvoke.IsValid()) {
 						return NkReflectVariant();
 					}
@@ -417,7 +505,7 @@ namespace nkentseu {
 						rawArgs[i] = const_cast<void *>(args[i].DataPtr());
 					}
 
-					void *rawResult = mInvoke(nullptr, rawArgs);
+					void *rawResult = mInvoke(instance, rawArgs);
 
 					// void : retour invalide. Sinon emballe les octets du retour.
 					if (mReturnType == nullptr || mReturnType->GetCategory() == NkTypeCategory::NK_VOID ||
@@ -450,6 +538,35 @@ namespace nkentseu {
 						NKENTSEU_UNUSED(obj);
 						using Seq = nkentseu::NkMakeIndexSequence<sizeof...(Args)>;
 						return CallMemberConst<ClassType, ReturnType, Args...>(instance, methodPtr, args, Seq{});
+					};
+					SetInvoke(InvokeFn(traits::NkMove(wrapper)));
+				}
+
+				// (25/11/2026, scripts) Liaison de CLASSE d'une methode NON const : seul le
+				// pointeur de methode est capture ; l'objet est celui recu par l'invocateur.
+				template <typename ClassType, typename ReturnType, typename... Args>
+				void BindClassMember(ReturnType (ClassType::*methodPtr)(Args...)) {
+					auto wrapper = [methodPtr](void *obj, void **args) -> void * {
+						if (obj == nullptr) {
+							return nullptr;
+						}
+						using Seq = nkentseu::NkMakeIndexSequence<sizeof...(Args)>;
+						return CallMember<ClassType, ReturnType, Args...>(static_cast<ClassType *>(obj), methodPtr,
+																		  args, Seq{});
+					};
+					SetInvoke(InvokeFn(traits::NkMove(wrapper)));
+				}
+
+				// (25/11/2026, scripts) Liaison de CLASSE d'une methode CONST.
+				template <typename ClassType, typename ReturnType, typename... Args>
+				void BindClassMemberConst(ReturnType (ClassType::*methodPtr)(Args...) const) {
+					auto wrapper = [methodPtr](void *obj, void **args) -> void * {
+						if (obj == nullptr) {
+							return nullptr;
+						}
+						using Seq = nkentseu::NkMakeIndexSequence<sizeof...(Args)>;
+						return CallMemberConst<ClassType, ReturnType, Args...>(static_cast<ClassType *>(obj),
+																			   methodPtr, args, Seq{});
 					};
 					SetInvoke(InvokeFn(traits::NkMove(wrapper)));
 				}
@@ -507,6 +624,8 @@ namespace nkentseu {
 				InvokeFn mInvoke;
 				const NkType **mParameterTypes;
 				nk_usize mParameterCount;
+				// (25/11/2026, scripts) Noms des parametres (SetParameterNames), sans copie.
+				const nk_char *const *mParameterNames = nullptr;
 		};
 
 		// -----------------------------------------------------------------

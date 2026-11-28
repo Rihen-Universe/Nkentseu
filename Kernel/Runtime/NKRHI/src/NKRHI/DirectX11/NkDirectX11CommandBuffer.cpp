@@ -64,13 +64,49 @@ namespace nkentseu {
 				for (auto &pr : mPendingReadbacks) {
 					ID3D11Buffer *dstBuf = dev->GetDXBuffer(pr.bufId);
 					D3D11_MAPPED_SUBRESOURCE msTex{}, msBuf{};
+					// (16/11/2026, reconstruction-3d) la taille d'un pixel vient du FORMAT de la texture : une cible
+					// RGBA16F a 8 octets par pixel, RGBA32F 16. Avant, 4 octets etaient copies quel que soit le
+					// format : une cible RGBA16F relue rendait la moitie gauche de chaque ligne, le reste NOIR
+					// (banc NKSplatBancGPU --api=dx11, G1 a G4).
+					D3D11_TEXTURE2D_DESC sd{};
+					pr.staging->GetDesc(&sd);
+					size_t octetsPixel = 4;
+					switch (sd.Format) {
+						case DXGI_FORMAT_R16G16B16A16_FLOAT:
+						case DXGI_FORMAT_R16G16B16A16_UNORM:
+						case DXGI_FORMAT_R32G32_FLOAT:
+							octetsPixel = 8;
+							break;
+						case DXGI_FORMAT_R32G32B32A32_FLOAT:
+							octetsPixel = 16;
+							break;
+						case DXGI_FORMAT_R16G16_FLOAT:
+						case DXGI_FORMAT_R32_FLOAT:
+							octetsPixel = 4;
+							break;
+						case DXGI_FORMAT_R16_FLOAT:
+						case DXGI_FORMAT_R8G8_UNORM:
+							octetsPixel = 2;
+							break;
+						case DXGI_FORMAT_R8_UNORM:
+							octetsPixel = 1;
+							break;
+						default:
+							break;
+					}
 					if (dstBuf && SUCCEEDED(ctx->Map(pr.staging, 0, D3D11_MAP_READ, 0, &msTex))) {
 						if (SUCCEEDED(ctx->Map(dstBuf, 0, D3D11_MAP_WRITE, 0, &msBuf))) {
 							const uint8 *s = static_cast<const uint8 *>(msTex.pData);
 							uint8 *d = static_cast<uint8 *>(msBuf.pData);
-							for (uint32 y = 0; y < pr.height; ++y)
-								memcpy(d + (size_t)y * pr.width * 4, s + (size_t)y * msTex.RowPitch,
-									   (size_t)pr.width * 4);
+							// Un tampon dimensionne a 4 octets par pixel garde l'ancienne copie (4 octets par pixel) ;
+							// et jamais au-dela du tampon de relecture.
+							D3D11_BUFFER_DESC bdsc{};
+							dstBuf->GetDesc(&bdsc);
+							if ((size_t)pr.width * pr.height * octetsPixel > (size_t)bdsc.ByteWidth)
+								octetsPixel = 4;
+							const size_t ligne = (size_t)pr.width * octetsPixel;
+							for (uint32 y = 0; y < pr.height && ((size_t)y + 1) * ligne <= (size_t)bdsc.ByteWidth; ++y)
+								memcpy(d + (size_t)y * ligne, s + (size_t)y * msTex.RowPitch, ligne);
 							ctx->Unmap(dstBuf, 0);
 						}
 						ctx->Unmap(pr.staging, 0);

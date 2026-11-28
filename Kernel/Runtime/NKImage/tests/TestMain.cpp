@@ -20,11 +20,13 @@
 
 int TestEXR_Run();
 int TestSVG_Run();
+int TestLanczos_Run(); // (27/11/2026, ludo-25) le vrai Lanczos-3 de NkImage::Resize
 
 int main() {
 	int codes = 0;
 	codes |= (TestEXR_Run() != 0) ? 1 : 0;
 	codes |= (TestSVG_Run() != 0) ? 1 : 0;
+	codes |= (TestLanczos_Run() != 0) ? 1 : 0;
 	std::printf("\n===== NKImage_Tests : %s =====\n", codes == 0 ? "VERT" : "ROUGE");
 	return codes;
 }

@@ -12,7 +12,7 @@
 //      groupe s'exécutent en parallèle via le job system
 //
 // Modèle de concurrence :
-//   - Thread pool simple (std::thread)
+//   - Thread pool simple (NkThread de NKThreading ; std::thread jusqu'au 26/11/2026)
 //   - Un system peut lire en parallèle d'un autre system s'il n'y a pas de write
 //   - Les structural changes (Add/Remove) sont toujours différés
 // =============================================================================
@@ -20,15 +20,20 @@
 #include "NKECS/NkECSDefines.h"
 #include "NkSystem.h"
 #include "NKECS/World/NkWorld.h"
-#include <memory>
-#include <vector>
-#include <thread>
-#include <atomic>
-#include <mutex>
-#include <condition_variable>
-#include <functional>
-#include <algorithm>
-#include <typeindex>
+// (26/11/2026, ecs-std) Le lot std:: : <memory>, <vector>, <thread>, <atomic>, <mutex>, <condition_variable>,
+// <functional>, <algorithm> et <typeindex> retirés. Le pool de fils passe sur NKThreading (NkThread, NkMutex,
+// NkConditionVariable) et NkAtomic, les conteneurs sur NkVector, NkFunction et NkUniquePtr, std::type_index sur
+// NkSystemTypeId (NkSystem.h), std::sort sur un tri par insertion STABLE, std::find sur une boucle. Même
+// algorithme, ligne pour ligne. Témoins écrits et mesurés AVANT : Engine/Noge/tests/test_ordonnanceur_sans_std.cpp.
+#include "NKContainers/Sequential/NkVector.h"
+#include "NKContainers/Functional/NkFunction.h"
+#include "NKMemory/NkUniquePtr.h"
+#include "NKThreading/NkThread.h"
+#include "NKThreading/NkMutex.h"
+#include "NKThreading/NkConditionVariable.h"
+#include "NKCore/NkAtomic.h"
+#include "NKCore/NkTraits.h"
+#include "NKPlatform/NkCPUFeatures.h" // platform::NkGetLogicalCoreCount
 
 namespace nkentseu {
 	namespace ecs {
@@ -39,57 +44,66 @@ namespace nkentseu {
 
 		class NkJobPool {
 			public:
+				// (ecs-std) Le nombre par défaut : les cœurs logiques moins un, au moins un. L'ancien
+				// std::max(1u, hardware_concurrency() - 1u) rendait 4 294 967 295 fils quand le nombre était
+				// inconnu (0 - 1 en non signé) ; ici, inconnu ou 1 donne 1.
 				explicit NkJobPool(uint32 threadCount = 0) noexcept {
-					const uint32 n = threadCount > 0
-										 ? threadCount
-										 : std::max(1u, static_cast<uint32>(std::thread::hardware_concurrency()) - 1u);
+					uint32 n = threadCount;
+					if (n == 0u) {
+						const int32 coeurs = static_cast<int32>(platform::NkGetLogicalCoreCount());
+						n = coeurs > 1 ? static_cast<uint32>(coeurs) - 1u : 1u;
+					}
 
-					mThreads.reserve(n);
+					mThreads.Reserve(n);
 					for (uint32 i = 0; i < n; ++i)
-						mThreads.emplace_back([this] { WorkerLoop(); });
+						mThreads.EmplaceBack([this](void *) { WorkerLoop(); });
 				}
 
 				~NkJobPool() noexcept {
 					{
-						std::unique_lock lock(mMutex);
+						threading::NkScopedLockMutex lock(mMutex);
 						mStopping = true;
 					}
-					mCv.notify_all();
+					mCv.NotifyAll();
 					for (auto &t : mThreads)
-						t.join();
+						if (t.Joinable())
+							t.Join();
 				}
 
+				NkJobPool(const NkJobPool &) = delete;
+				NkJobPool &operator=(const NkJobPool &) = delete;
+
 				// Soumet un job. Retourne immédiatement.
-				void Submit(std::function<void()> job) noexcept {
+				void Submit(NkFunction<void()> job) noexcept {
 					{
-						std::unique_lock lock(mMutex);
-						mJobs.push_back(std::move(job));
+						threading::NkScopedLockMutex lock(mMutex);
+						mJobs.PushBack(traits::NkMove(job));
 						++mPending;
 					}
-					mCv.notify_one();
+					mCv.NotifyOne();
 				}
 
 				// Attend que tous les jobs soumis soient terminés
 				void WaitAll() noexcept {
-					std::unique_lock lock(mDoneMutex);
-					mDoneCv.wait(lock, [this] { return mPending.load() == 0; });
+					threading::NkScopedLockMutex lock(mDoneMutex);
+					mDoneCv.WaitUntil(lock, [this] { return mPending.Load() == 0; });
 				}
 
 				[[nodiscard]] uint32 ThreadCount() const noexcept {
-					return static_cast<uint32>(mThreads.size());
+					return static_cast<uint32>(mThreads.Size());
 				}
 
 			private:
 				void WorkerLoop() noexcept {
 					while (true) {
-						std::function<void()> job;
+						NkFunction<void()> job;
 						{
-							std::unique_lock lock(mMutex);
-							mCv.wait(lock, [this] { return !mJobs.empty() || mStopping; });
-							if (mStopping && mJobs.empty())
+							threading::NkScopedLockMutex lock(mMutex);
+							mCv.WaitUntil(lock, [this] { return !mJobs.Empty() || mStopping; });
+							if (mStopping && mJobs.Empty())
 								return;
-							job = std::move(mJobs.back());
-							mJobs.pop_back();
+							job = traits::NkMove(mJobs.Back());
+							mJobs.PopBack();
 						}
 						job();
 						if (--mPending == 0) {
@@ -102,19 +116,19 @@ namespace nkentseu {
 							//    dans WaitAll, groupe PostUpdate, tous les ouvriers au
 							//    repos). Prendre le verrou ici attend que WaitAll dorme
 							//    vraiment (wait le relache atomiquement) : plus de trou.
-							std::lock_guard<std::mutex> lock(mDoneMutex);
-							mDoneCv.notify_all();
+							threading::NkScopedLockMutex lock(mDoneMutex);
+							mDoneCv.NotifyAll();
 						}
 					}
 				}
 
-				std::vector<std::thread> mThreads;
-				std::vector<std::function<void()>> mJobs;
-				std::mutex mMutex;
-				std::condition_variable mCv;
-				std::mutex mDoneMutex;
-				std::condition_variable mDoneCv;
-				std::atomic<int32> mPending{0};
+				NkVector<threading::NkThread> mThreads;
+				NkVector<NkFunction<void()>> mJobs;
+				threading::NkMutex mMutex;
+				threading::NkConditionVariable mCv;
+				threading::NkMutex mDoneMutex;
+				threading::NkConditionVariable mDoneCv;
+				NkAtomic<int32> mPending{0};
 				bool mStopping = false;
 		};
 
@@ -130,25 +144,25 @@ namespace nkentseu {
 				// ── Enregistrement ────────────────────────────────────────────────────────
 
 				// Enregistre un système typé (instanciation automatique)
+				// (ecs-std) new T(...) dans un NkUniquePtr à suppresseur `delete` (comme std::make_unique) ;
+				// l'empreinte du type est prise ICI, où T est connu (c'était typeid(*sys), le même type).
 				template <typename T, typename... Args> T &AddSystem(Args &&...args) noexcept {
-					static_assert(std::is_base_of_v<NkSystem, T>, "T must derive from NkSystem");
-					auto sys = std::make_unique<T>(std::forward<Args>(args)...);
-					T &ref = *sys;
-					RegisterSystem(std::move(sys));
-					return ref;
+					static_assert(traits::NkIsBaseOf_v<NkSystem, T>, "T must derive from NkSystem");
+					T *brut = new T(traits::NkForward<Args>(args)...);
+					RegisterSystem(SystemPtr(brut), NkSystemTypeKey<T>());
+					return *brut;
 				}
 
 				// Enregistre un système lambda (prototypage rapide)
-				NkLambdaSystem &AddLambda(NkSystemDesc desc, std::function<void(NkWorld &, float32)> fn) noexcept {
-					auto sys = std::make_unique<NkLambdaSystem>(std::move(desc), std::move(fn));
-					NkLambdaSystem &ref = *sys;
-					RegisterSystem(std::move(sys));
-					return ref;
+				NkLambdaSystem &AddLambda(NkSystemDesc desc, NkLambdaSystem::ExecFn fn) noexcept {
+					NkLambdaSystem *brut = new NkLambdaSystem(traits::NkMove(desc), traits::NkMove(fn));
+					RegisterSystem(SystemPtr(brut), NkSystemTypeKey<NkLambdaSystem>());
+					return *brut;
 				}
 
 				// Active/désactive un système par type
 				template <typename T> void SetEnabled(bool enabled) noexcept {
-					const auto tid = std::type_index(typeid(T));
+					const NkSystemTypeId tid = NkSystemTypeKey<T>();
 					for (auto &entry : mSystems)
 						if (entry.typeId == tid) {
 							entry.system->SetEnabled(enabled);
@@ -159,12 +173,32 @@ namespace nkentseu {
 				// ── Initialisation ────────────────────────────────────────────────────────
 
 				// Appelle OnCreate sur tous les systèmes + construit le DAG
+				// (25/11/2026, scripts-2) OnCreate une fois par système, actif ou non (comme Unity) ; le
+				// monde est retenu pour l'OnCreate des systèmes ajoutés APRÈS Init (RegisterSystem) et
+				// pour Shutdown. Avant : un système ajouté après Init n'avait jamais d'OnCreate.
 				void Init(NkWorld &world) noexcept {
-					for (auto &entry : mSystems)
-						if (entry.system->IsEnabled())
+					mMonde = &world;
+					for (auto &entry : mSystems) {
+						if (!entry.cree) {
+							entry.cree = true;
 							entry.system->OnCreate(world);
+						}
+					}
 					RebuildDAG();
 					mInitialized = true;
+				}
+
+				// (25/11/2026, scripts-2) OnDestroy de chaque système créé, dans l'ordre INVERSE de leur
+				// ajout, une seule fois ; appelé par NkEngineLayer::OnDetach. Avant : jamais appelé.
+				void Shutdown(NkWorld &world) noexcept {
+					for (uint32 i = static_cast<uint32>(mSystems.Size()); i > 0u; --i) {
+						SystemEntry &entry = mSystems[i - 1u];
+						if (entry.cree) {
+							entry.cree = false;
+							entry.system->OnDestroy(world);
+						}
+					}
+					mMonde = nullptr;
 				}
 
 				// ── Exécution par frame ───────────────────────────────────────────────────
@@ -201,12 +235,12 @@ namespace nkentseu {
 				// ── Statistiques ─────────────────────────────────────────────────────────
 
 				[[nodiscard]] uint32 SystemCount() const noexcept {
-					return static_cast<uint32>(mSystems.size());
+					return static_cast<uint32>(mSystems.Size());
 				}
 
 				// Retourne le nom du système (pour debugger)
 				[[nodiscard]] const char *GetSystemName(uint32 index) const noexcept {
-					if (index >= mSystems.size())
+					if (index >= mSystems.Size())
 						return "<invalid>";
 					return mSystems[index].desc.name;
 				}
@@ -214,33 +248,47 @@ namespace nkentseu {
 			private:
 				// ── Entrée interne ────────────────────────────────────────────────────────
 
+				// (ecs-std) Le suppresseur de std::unique_ptr : `delete` (le destructeur virtuel de NkSystem,
+				// l'adresse corrigée même si NkSystem n'est pas la première base). NkDefaultDelete de NKMemory
+				// passerait par un allocateur, que `new T` n'a pas employé.
+				struct NkSupprimerSysteme {
+						void operator()(NkSystem *systeme) const noexcept {
+							delete systeme;
+						}
+				};
+				using SystemPtr = memory::NkUniquePtr<NkSystem, NkSupprimerSysteme>;
+
 				struct SystemEntry {
-						std::unique_ptr<NkSystem> system;
+						SystemPtr system;
 						NkSystemDesc desc;
-						// std::type_index n'a pas de constructeur par defaut : sans initialiseur, le
-						// ctor par defaut de SystemEntry est implicitement supprime, ce qui casse la
-						// simple compilation de l'umbrella NKECS.h (`SystemEntry entry;`).
-						// NB: ceci n'est PAS la conversion zero-STL du scheduler (chantier separe) ;
-						// c'est uniquement un fix de compilation. Voir ROADMAP (#3 scheduler STL).
-						std::type_index typeId{typeid(void)};
-						std::vector<uint32> dependsOn; // indices dans mSystems
+						// (ecs-std) était std::type_index typeId{typeid(void)} (le constructeur par défaut manquait
+						// à type_index ; fix de compilation du 13/11). L'empreinte a un défaut : 0.
+						NkSystemTypeId typeId = 0u;
+						NkVector<uint32> dependsOn; // indices dans mSystems
 						uint32 index = 0;
+						bool cree = false; // (25/11/2026, scripts-2) OnCreate reçu, OnDestroy pas encore
 				};
 
 				// ── Enregistrement interne ────────────────────────────────────────────────
 
-				void RegisterSystem(std::unique_ptr<NkSystem> sys) noexcept {
+				// (ecs-std) L'empreinte vient de l'appelant (AddSystem<T>, AddLambda), qui connaît le type
+				// construit ; c'était entry.typeId = std::type_index(typeid(*sys)), le même type dynamique.
+				void RegisterSystem(SystemPtr sys, NkSystemTypeId typeId) noexcept {
 					SystemEntry entry;
 					entry.desc = sys->Describe();
-					// (13/11/2026) la reference d'abord : typeid(*sys) evaluait un appel (operator*) dans son operande
-					// (-Wpotentially-evaluated-expression) ; meme type dynamique, aucun changement de comportement
-					const NkSystem &systeme = *sys;
-					entry.typeId = std::type_index(typeid(systeme));
-					entry.index = static_cast<uint32>(mSystems.size());
-					entry.system = std::move(sys);
-					mSystems.push_back(std::move(entry));
-					if (mInitialized)
+					entry.typeId = typeId;
+					entry.index = static_cast<uint32>(mSystems.Size());
+					entry.system = traits::NkMove(sys);
+					mSystems.PushBack(traits::NkMove(entry));
+					if (mInitialized) {
+						// (25/11/2026, scripts-2) ajouté après Init : son OnCreate maintenant.
+						if (mMonde != nullptr) {
+							SystemEntry &ajoute = mSystems.Back();
+							ajoute.cree = true;
+							ajoute.system->OnCreate(*mMonde);
+						}
 						RebuildDAG();
+					}
 				}
 
 				// ── Construction du DAG ───────────────────────────────────────────────────
@@ -248,29 +296,29 @@ namespace nkentseu {
 				void RebuildDAG() noexcept {
 					// 1. Réinitialise les dépendances
 					for (auto &e : mSystems)
-						e.dependsOn.clear();
+						e.dependsOn.Clear();
 
 					// 2. Dépendances explicites After<>
-					for (uint32 i = 0; i < mSystems.size(); ++i) {
+					for (uint32 i = 0; i < mSystems.Size(); ++i) {
 						for (const auto &afterType : mSystems[i].desc.afterTypes) {
-							for (uint32 j = 0; j < mSystems.size(); ++j) {
+							for (uint32 j = 0; j < mSystems.Size(); ++j) {
 								if (i != j && mSystems[j].typeId == afterType)
-									mSystems[i].dependsOn.push_back(j);
+									mSystems[i].dependsOn.PushBack(j);
 							}
 						}
 					}
 
 					// 3. Conflits d'écriture implicites (dans le même groupe)
-					for (uint32 i = 0; i < mSystems.size(); ++i) {
+					for (uint32 i = 0; i < mSystems.Size(); ++i) {
 						for (uint32 j = 0; j < i; ++j) {
 							if (mSystems[i].desc.group != mSystems[j].desc.group)
 								continue;
 							if (mSystems[i].desc.ConflictsWith(mSystems[j].desc)) {
 								// j s'exécute avant i si j a une priorité plus basse
 								if (mSystems[j].desc.priority <= mSystems[i].desc.priority)
-									mSystems[i].dependsOn.push_back(j);
+									mSystems[i].dependsOn.PushBack(j);
 								else
-									mSystems[j].dependsOn.push_back(i);
+									mSystems[j].dependsOn.PushBack(i);
 							}
 						}
 					}
@@ -280,44 +328,50 @@ namespace nkentseu {
 
 				void RunGroup(NkWorld &world, float32 dt, NkSystemGroup group) noexcept {
 					// Collecte les systèmes du groupe, triés par priorité + dépendances
-					std::vector<uint32> toRun;
-					for (uint32 i = 0; i < mSystems.size(); ++i) {
+					NkVector<uint32> toRun;
+					for (uint32 i = 0; i < mSystems.Size(); ++i) {
 						SystemEntry &e = mSystems[i];
 						if (e.desc.group == group && e.system->IsEnabled())
-							toRun.push_back(i);
+							toRun.PushBack(i);
 					}
-					if (toRun.empty())
+					if (toRun.Empty())
 						return;
 
 					// Tri topologique (Kahn's algorithm)
-					const std::vector<uint32> sorted = TopoSort(toRun);
+					const NkVector<uint32> sorted = TopoSort(toRun);
 
 					// Exécution par vagues parallèles
 					// Chaque vague = ensemble de systèmes sans dépendances entre eux
-					std::vector<bool> done(mSystems.size(), false);
+					NkVector<bool> done;
+					done.Resize(mSystems.Size(), false);
 
-					uint32 remaining = static_cast<uint32>(sorted.size());
+					uint32 remaining = static_cast<uint32>(sorted.Size());
 					while (remaining > 0) {
 						// Collecte les systèmes prêts (toutes leurs dépendances sont done)
-						std::vector<uint32> wave;
+						NkVector<uint32> wave;
 						for (uint32 idx : sorted) {
 							if (done[idx])
 								continue;
 							bool ready = true;
 							for (uint32 dep : mSystems[idx].dependsOn) {
-								if (std::find(sorted.begin(), sorted.end(), dep) != sorted.end() && !done[dep]) {
+								if (Contient(sorted, dep) && !done[dep]) {
 									ready = false;
 									break;
 								}
 							}
 							if (ready)
-								wave.push_back(idx);
+								wave.PushBack(idx);
 						}
 
-						if (wave.empty())
+						if (wave.Empty())
 							break; // cycle de dépendances → abort
 
-						if (wave.size() == 1 || !mSystems[wave[0]].desc.runInParallel) {
+						// (25/11/2026, scripts-2) Avant, le PREMIER système de la vague décidait pour tous : un
+						// système « runInParallel = false » (une machine de script, qui n'est pas multi-fils)
+						// partait sur le fil des tâches dès qu'un système parallèle ouvrait sa vague. La règle
+						// de la vague ne change pas ; seuls les systèmes non parallèles d'une vague parallèle
+						// tournent maintenant ICI, sur le fil appelant, après les autres.
+						if (wave.Size() == 1 || !mSystems[wave[0]].desc.runInParallel) {
 							// Exécution séquentielle
 							for (uint32 idx : wave) {
 								mSystems[idx].system->Execute(world, dt);
@@ -325,13 +379,19 @@ namespace nkentseu {
 								--remaining;
 							}
 						} else {
-							// Exécution parallèle des systèmes de cette vague
-							std::atomic<uint32> waveCount{static_cast<uint32>(wave.size())};
+							// Exécution parallèle des systèmes parallèles de cette vague
+							// (ecs-std) Ici vivait `std::atomic<uint32> waveCount{wave.size()}`, construit et jamais
+							// lu (WaitAll attend déjà toute la vague) : non recopié.
 							for (uint32 idx : wave) {
-								mJobPool.Submit([&, idx] { mSystems[idx].system->Execute(world, dt); });
+								if (mSystems[idx].desc.runInParallel) {
+									mJobPool.Submit([&, idx] { mSystems[idx].system->Execute(world, dt); });
+								}
 							}
 							mJobPool.WaitAll();
 							for (uint32 idx : wave) {
+								if (!mSystems[idx].desc.runInParallel) {
+									mSystems[idx].system->Execute(world, dt);
+								}
 								done[idx] = true;
 								--remaining;
 							}
@@ -340,39 +400,60 @@ namespace nkentseu {
 				}
 
 				// Tri topologique (retourne les indices dans l'ordre d'exécution)
-				std::vector<uint32> TopoSort(const std::vector<uint32> &subset) const noexcept {
+				// (ecs-std) std::find(v.begin(), v.end(), x) != v.end()
+				[[nodiscard]] static bool Contient(const NkVector<uint32> &v, uint32 x) noexcept {
+					for (uint32 y : v) {
+						if (y == x) {
+							return true;
+						}
+					}
+					return false;
+				}
+
+				// (ecs-std) À la place de std::sort : un tri par insertion STABLE, par priorité croissante. À
+				// priorité égale, l'ordre d'arrivée (l'ordre d'ajout des systèmes) ; std::sort ne le promettait
+				// pas, mais le donnait sur ces petites listes (mesure AVANT de os2 : H puis I, à égalité).
+				void TrierParPriorite(NkVector<uint32> &v) const noexcept {
+					for (nk_size i = 1u; i < v.Size(); ++i) {
+						const uint32 x = v[i];
+						nk_size j = i;
+						while (j > 0u && mSystems[x].desc.priority < mSystems[v[j - 1u]].desc.priority) {
+							v[j] = v[j - 1u];
+							--j;
+						}
+						v[j] = x;
+					}
+				}
+
+				NkVector<uint32> TopoSort(const NkVector<uint32> &subset) const noexcept {
 					// Calcule le in-degree pour chaque nœud du sous-ensemble
-					std::vector<uint32> inDegree(mSystems.size(), 0);
+					NkVector<uint32> inDegree;
+					inDegree.Resize(mSystems.Size(), 0u);
 					for (uint32 idx : subset)
 						for (uint32 dep : mSystems[idx].dependsOn)
-							if (std::find(subset.begin(), subset.end(), dep) != subset.end())
+							if (Contient(subset, dep))
 								++inDegree[idx];
 
-					std::vector<uint32> queue, result;
+					NkVector<uint32> queue, result;
 					for (uint32 idx : subset)
 						if (inDegree[idx] == 0)
-							queue.push_back(idx);
+							queue.PushBack(idx);
 
 					// Trie par priorité dans la queue
-					auto sortByPriority = [&] {
-						std::sort(queue.begin(), queue.end(), [&](uint32 a, uint32 b) {
-							return mSystems[a].desc.priority < mSystems[b].desc.priority;
-						});
-					};
-					sortByPriority();
+					TrierParPriorite(queue);
 
-					while (!queue.empty()) {
-						const uint32 cur = queue.front();
-						queue.erase(queue.begin());
-						result.push_back(cur);
+					while (!queue.Empty()) {
+						const uint32 cur = queue[0];
+						queue.RemoveAt(0);
+						result.PushBack(cur);
 
 						for (uint32 idx : subset) {
 							for (uint32 dep : mSystems[idx].dependsOn) {
 								if (dep == cur && --inDegree[idx] == 0)
-									queue.push_back(idx);
+									queue.PushBack(idx);
 							}
 						}
-						sortByPriority();
+						TrierParPriorite(queue);
 					}
 
 					return result;
@@ -380,9 +461,10 @@ namespace nkentseu {
 
 				// ── Données ───────────────────────────────────────────────────────────────
 
-				std::vector<SystemEntry> mSystems;
+				NkVector<SystemEntry> mSystems;
 				NkJobPool mJobPool;
 				bool mInitialized = false;
+				NkWorld *mMonde = nullptr; // (25/11/2026, scripts-2) retenu par Init, oublié par Shutdown
 		};
 
 	} // namespace ecs

@@ -613,6 +613,171 @@ float FacteurSpot(vec4 s1, vec3 wi) {
     float ca = -dot(wi, s1.xyz);
     return max(0.0, min(1.0, (ca - s1.w) / max(1e-3, (1.0 - s1.w) * 0.15)));
 }
+#ifdef NK_PORTAILS
+// (20/11/2026, temps-reel-realiste-17) LES PORTAILS DE LUMIERE (l'idee publiee de Corona et de Cycles) : le CIEL tire a
+// travers les vitres qui s'ouvrent sur le dehors. Sans eux, le ciel d'une piece n'est trouve que par le hasard du rebond
+// (le chemin sort par la fenetre) : un mur loin des baies reste bruite. NkTcEmpaqueter pose un rectangle par vitre (table
+// en cartes[0].w, nombre en cartes[1].w ; 4 vec4 chacun : (coin, aire), (U, |U|^2), (V, |V|^2), (normale, -)). Au point :
+// un portail tire selon son angle solide approche, un point uniforme sur lui, le rayon d'ombre vers l'infini (les vitres
+// passent, un opaque coupe) ; la densite en angle solide est la SOMME sur tous les portails que la direction traverse ;
+// melange par l'heuristique de la puissance avec le rebond (Chemin : le ciel atteint apres une suite de vitres traversees
+// tout droit porte le poids du rebond). Rien de ceci n'existe sans la definition NK_PORTAILS (NkTraceurGPU.cpp) : le
+// nuanceur des executables d'avant et des sondes reste celui d'avant, au mot pres.
+bool gPortailSeul; // le dernier rebond du chemin : le rebond suivant n'existe pas, le portail porte tout
+// (22/11, trr17) LA VITRE VUE PAR LE PORTAIL, comme le CHEMIN la traverse : teinte x (1 - F) de Fresnel a l'angle du rayon
+// (n = 1,5 ; les faces d'une vitre sont paralleles : la sortie a le meme F que l'entree). Le rayon d'ombre du soleil
+// (Transmission) passe chaque face a teinte x 0,96 quel que soit l'angle : avec lui, le portail et le rebond estimaient deux
+// integrandes differentes et le melange penchait vers la plus forte (critere_portails17, serie 1 : +9 % au mur).
+float PortailUnMoinsF(int k, vec3 d) {
+    vec3 n = normalize(cross(S.d[k + 1].xyz, S.d[k + 2].xyz));
+    float ci = min(abs(dot(d, n)), 1.0);
+    float eta = 1.0 / 1.5;
+    float s2 = eta * eta * (1.0 - ci * ci);
+    float ct = sqrt(max(0.0, 1.0 - s2));
+    float rs = (eta * ci - ct) / (eta * ci + ct);
+    float rp = (ci - eta * ct) / (ci + eta * ct);
+    return 1.0 - 0.5 * (rs * rs + rp * rp);
+}
+vec3 TransmissionPortail(vec3 o, vec3 d) {
+    vec3 tr = vec3(1.0, 1.0, 1.0);
+    int bt = floatBitsToInt(P.off0.y);
+    int bm = floatBitsToInt(P.off0.w);
+#ifdef NK_RTX
+    rayQuery q;
+    rayQueryInitialize(q, scene, RAY_FLAG_NONE, 255u, o, 1e-4, d, 1e6);
+    while (rayQueryProceed(q)) {
+        if (rayQueryGetIntersectionType(q, false) == RAY_QUERY_CANDIDATE_TRIANGLE) {
+            int k = bt + 4 * rayQueryGetIntersectionPrimitiveIndex(q, false);
+            vec2 bc = rayQueryGetIntersectionBarycentrics(q, false);
+            if (AlphaPasse(k, bc.x, bc.y)) {
+                int mat = int(S.d[k].w);
+                vec4 m1 = S.d[bm + 4 * mat + 1];
+                if (m1.y > 0.5) {
+                    tr = tr * S.d[bm + 4 * mat].xyz * PortailUnMoinsF(k, d);
+                    if (LumC(tr) < 1e-3) {
+                        rayQueryTerminate(q);
+                        tr = vec3(0.0, 0.0, 0.0);
+                    }
+                } else {
+                    rayQueryTerminate(q);
+                    tr = vec3(0.0, 0.0, 0.0);
+                }
+            }
+        }
+    }
+#else
+    vec3 inv = Inverse(d);
+    int pile[64];
+    int np = 1;
+    pile[0] = 0;
+    while (np > 0) {
+        np = np - 1;
+        int ni = pile[np];
+        if (!Boite(ni, o, inv, 1e6)) continue;
+        int base = floatBitsToInt(P.off0.x) + 2 * ni;
+        int g = floatBitsToInt(S.d[base].w);
+        int nb = int(S.d[base + 1].w);
+        if (nb > 0) {
+            for (int i = 0; i < nb; ++i) {
+                int k = bt + 4 * (g + i);
+                float t;
+                float u;
+                float v;
+                if (!MT(k, o, d, 1e6, t, u, v)) continue;
+                if (!AlphaPasse(k, u, v)) continue;
+                int mat = int(S.d[k].w);
+                vec4 m1 = S.d[bm + 4 * mat + 1];
+                if (m1.y > 0.5) {
+                    tr = tr * S.d[bm + 4 * mat].xyz * PortailUnMoinsF(k, d);
+                    if (LumC(tr) < 1e-3) return vec3(0.0, 0.0, 0.0);
+                } else {
+                    return vec3(0.0, 0.0, 0.0);
+                }
+            }
+        } else if (np < 62) {
+            pile[np] = g;
+            pile[np + 1] = g + 1;
+            np = np + 2;
+        }
+    }
+#endif
+    if (tr.x <= 0.0 && tr.y <= 0.0 && tr.z <= 0.0) return tr;
+    return tr * TrMilieu(o, d, 1e6);
+}
+float PoidsPortail(int k, vec3 x, vec3 n) {
+    vec4 a = S.d[k];
+    vec3 U = S.d[k + 1].xyz;
+    vec3 V = S.d[k + 2].xyz;
+    vec3 N = S.d[k + 3].xyz;
+    // tout le rectangle derriere la surface : rien a tirer
+    float c0 = dot(n, a.xyz - x);
+    float c1 = dot(n, a.xyz + U - x);
+    float c2 = dot(n, a.xyz + V - x);
+    float c3 = dot(n, a.xyz + U + V - x);
+    if (max(max(c0, c1), max(c2, c3)) <= 0.0) return 0.0;
+    vec3 dv = a.xyz + 0.5 * (U + V) - x;
+    float l2 = max(dot(dv, dv), 1e-12);
+    vec3 w = dv / sqrt(l2);
+    return a.w * max(abs(dot(N, w)), 0.05) * max(dot(n, w), 0.05) / max(l2, a.w);
+}
+float PdfPortails(vec3 x, vec3 n, vec3 w) {
+    int off = floatBitsToInt(P.cartes[0].w);
+    int np = int(P.cartes[1].w);
+    float somme = 0.0;
+    float p = 0.0;
+    for (int i = 0; i < np; ++i) {
+        int k = off + 4 * i;
+        float wi = PoidsPortail(k, x, n);
+        somme = somme + wi;
+        if (wi <= 0.0) continue;
+        vec3 c0 = S.d[k].xyz;
+        vec3 N = S.d[k + 3].xyz;
+        float dn = dot(w, N);
+        if (abs(dn) < 1e-6) continue;
+        float t = dot(c0 - x, N) / dn;
+        if (t <= 0.0) continue;
+        vec3 q = x + w * t - c0;
+        float u = dot(q, S.d[k + 1].xyz) / S.d[k + 1].w;
+        float v = dot(q, S.d[k + 2].xyz) / S.d[k + 2].w;
+        if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0) continue;
+        p = p + wi * t * t / (S.d[k].w * abs(dn));
+    }
+    return somme > 0.0 ? p / somme : 0.0;
+}
+vec3 CielPortails(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo, vec3 o, vec3 oDos, bool mince) {
+    int off = floatBitsToInt(P.cartes[0].w);
+    int np = int(P.cartes[1].w);
+    float somme = 0.0;
+    for (int i = 0; i < np; ++i) somme = somme + PoidsPortail(off + 4 * i, p, ng);
+    if (somme <= 0.0) return vec3(0.0, 0.0, 0.0);
+    float u = Rnd() * somme;
+    int k = -1;
+    for (int i = 0; i < np && k < 0; ++i) {
+        float wi = PoidsPortail(off + 4 * i, p, ng);
+        if (wi > 0.0 && (u < wi || i == np - 1)) k = off + 4 * i;
+        else u = u - wi;
+    }
+    float r1 = Rnd();
+    float r2 = Rnd();
+    if (k < 0) return vec3(0.0, 0.0, 0.0);
+    vec3 pt = S.d[k].xyz + S.d[k + 1].xyz * r1 + S.d[k + 2].xyz * r2;
+    vec3 dv = pt - p;
+    float dl = length(dv);
+    if (dl <= 1e-4) return vec3(0.0, 0.0, 0.0);
+    vec3 wi = dv / dl;
+    if (!mince && dot(ng, wi) <= 0.0) return vec3(0.0, 0.0, 0.0);
+    vec3 f = EvalBsdf(ng, ns, alb, rug, met, wo, wi);
+    if (LumC(f) <= 0.0) return vec3(0.0, 0.0, 0.0);
+    float pp = PdfPortails(p, ng, wi);
+    if (pp <= 0.0) return vec3(0.0, 0.0, 0.0);
+    // la serie 1 (22/11, +9 % au mur) : vec3 tr = Transmission((mince && dot(ng, wi) < 0.0) ? oDos : o, wi, 1e6);
+    vec3 tr = TransmissionPortail((mince && dot(ng, wi) < 0.0) ? oDos : o, wi);
+    if (tr.x <= 0.0 && tr.y <= 0.0 && tr.z <= 0.0) return vec3(0.0, 0.0, 0.0);
+    float pb = PdfBsdf(ng, ns, rug, met, wo, wi);
+    float wm = gPortailSeul ? 1.0 : pp * pp / (pp * pp + pb * pb);
+    return f * Ciel(wi) * tr * (wm / pp);
+}
+#endif
 vec3 Directe(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo) {
     vec3 L = vec3(0.0, 0.0, 0.0);
     vec3 o = p + ng * 2e-3;
@@ -697,6 +862,9 @@ vec3 Directe(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo) 
             }
         }
     }
+#ifdef NK_PORTAILS
+    if (P.drap.y < 0.5 && int(P.cartes[1].w) > 0) L = L + CielPortails(p, ng, ns, alb, rug, met, wo, o, oDos, mince);
+#endif
     return L;
 }
 // (13/11) la lumiere directe en un point du milieu : le soleil et une source tiree selon la puissance -- comme
@@ -766,6 +934,15 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
     aZ = 1e4;
     int maxR = P.p1.w > 0.5 ? 1 : int(P.p0.z);
     float coneSol = 1.0 / (6.28318531 * (1.0 - P.sol.w));
+#ifdef NK_PORTAILS
+    // (trr17) le dernier rebond diffus : son point, sa normale, la densite de sa direction ; dMis : le ciel atteint ensuite
+    // tout droit (vitres traversees seulement) aurait pu etre tire par les portails depuis ce point
+    vec3 dP = vec3(0.0, 0.0, 0.0);
+    vec3 dN = vec3(0.0, 1.0, 0.0);
+    float dPdf = 0.0;
+    bool dMis = false;
+    bool portails = int(P.cartes[1].w) > 0;
+#endif
     for (int rebond = 0; rebond <= maxR; ++rebond) {
         float th;
         int tri;
@@ -799,6 +976,9 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
                     d = TirerHG(d, mc.z);
                     o = pm;
                     spec = false;
+#ifdef NK_PORTAILS
+                    dMis = false;
+#endif
                     if (rebond >= 3) {
                         float qm = min(0.95, max(beta.x, max(beta.y, beta.z)));
                         if (Rnd() > qm) break;
@@ -809,7 +989,21 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
             }
         }
         if (!touche) {
+#ifdef NK_PORTAILS
+            if (P.drap.y < 0.5) {
+                vec3 cl = Ciel(d);
+#ifdef NK_PORTAILS_MUTATION
+                dMis = false; // la contre-epreuve : le ciel du rebond sans son poids (compte deux fois)
+#endif
+                if (dMis) {
+                    float pp = PdfPortails(dP, dN, d);
+                    cl = cl * (dPdf * dPdf / (dPdf * dPdf + pp * pp));
+                }
+                L = L + beta * cl;
+            }
+#else
             if (P.drap.y < 0.5) L = L + beta * Ciel(d);
+#endif
             if (spec && P.drap.x < 0.5 && dot(d, P.sol.xyz) >= P.sol.w) L = L + beta * P.solE.xyz * coneSol;
             break;
         }
@@ -855,6 +1049,9 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
             if (Rnd() < F) {
                 d = d + n * (2.0 * ci);
                 o = p + n * 2e-3;
+#ifdef NK_PORTAILS
+                dMis = false; // reflechi : plus la direction du dernier rebond
+#endif
             } else {
                 d = normalize(dt);
                 o = p - n * 2e-3;
@@ -870,6 +1067,9 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
             aov = true;
         }
         vec3 wo = -d;
+#ifdef NK_PORTAILS
+        gPortailSeul = rebond == maxR;
+#endif
         vec3 Ld = Directe(p, ng, ns, alb, rug, met, wo);
         if (rebond > 0) {
             float l = LumC(beta * Ld);
@@ -887,6 +1087,12 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
         vec3 f = EvalBsdf(ng, ns, alb, rug, met, wo, wi);
         if (LumC(f) <= 0.0) break;
         beta = beta * f / pdf;
+#ifdef NK_PORTAILS
+        dP = p;
+        dN = ng;
+        dPdf = pdf;
+        dMis = portails;
+#endif
         // (10/11) seul le verre garde la vue du disque et de l'emission (la lumiere directe les compte)
         spec = regul ? false : rug < 0.08;
         if (rebond >= 3) {

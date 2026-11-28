@@ -24,6 +24,7 @@
 #include "NKECS/NkECSDefines.h"
 #include "NKECS/Core/NkTypeRegistry.h"
 #include "NKMemory/NkAllocator.h" // pour nkentseu::memory::NkAlloc / NkFree
+#include "NKMemory/NkUtils.h"	  // NkMemCopy / NkMemZero (composants triviaux, 25/11/2026)
 #include <cstring>				  // pour std::memcpy
 
 namespace nkentseu {
@@ -153,6 +154,11 @@ namespace nkentseu {
 					Reserve(mSize + 1);
 					if (!mMeta->isZeroSize && mMeta->defaultConstruct != nullptr) {
 						mMeta->defaultConstruct(Slot(mSize), 1);
+					} else if (!mMeta->isZeroSize) {
+						// (25/11/2026, scripts) Sans crochet : composant TRIVIAL (déclaré par un script,
+						// NkTypeRegistry::RegisterDynamic) ; ses octets partent de zéro. Même convention que
+						// Reserve, qui copie déjà les octets quand moveConstruct est absent.
+						::nkentseu::memory::NkMemZero(Slot(mSize), mMeta->size);
 					}
 					// Incrémente la taille logique.
 					return mSize++;
@@ -168,6 +174,13 @@ namespace nkentseu {
 					} else if (!mMeta->isZeroSize && mMeta->defaultConstruct != nullptr) {
 						// Fallback si src est null ou copyConstruct absent.
 						mMeta->defaultConstruct(Slot(mSize), 1);
+					} else if (!mMeta->isZeroSize) {
+						// (25/11/2026, scripts) Composant trivial sans crochet : copie des octets, ou zéro.
+						if (src != nullptr) {
+							::nkentseu::memory::NkMemCopy(Slot(mSize), src, mMeta->size);
+						} else {
+							::nkentseu::memory::NkMemZero(Slot(mSize), mMeta->size);
+						}
 					}
 					return mSize++;
 				}
@@ -181,6 +194,13 @@ namespace nkentseu {
 						mMeta->moveConstruct(Slot(mSize), src, 1);
 					} else if (!mMeta->isZeroSize && mMeta->defaultConstruct != nullptr) {
 						mMeta->defaultConstruct(Slot(mSize), 1);
+					} else if (!mMeta->isZeroSize) {
+						// (25/11/2026, scripts) Composant trivial sans crochet : copie des octets, ou zéro.
+						if (src != nullptr) {
+							::nkentseu::memory::NkMemCopy(Slot(mSize), src, mMeta->size);
+						} else {
+							::nkentseu::memory::NkMemZero(Slot(mSize), mMeta->size);
+						}
 					}
 					return mSize++;
 				}
@@ -202,6 +222,10 @@ namespace nkentseu {
 						// Échange l'élément à supprimer avec le dernier.
 						if (!mMeta->isZeroSize && mMeta->swapAt != nullptr) {
 							mMeta->swapAt(At(index), At(last));
+						} else if (!mMeta->isZeroSize) {
+							// (25/11/2026, scripts) Composant trivial sans crochet : le dernier prend la
+							// place de l'élément retiré (le dernier slot est abandonné juste après).
+							::nkentseu::memory::NkMemCopy(At(index), At(last), mMeta->size);
 						}
 					}
 
@@ -232,6 +256,10 @@ namespace nkentseu {
 					Reserve(mSize + 1);
 					if (mMeta->moveConstruct != nullptr) {
 						mMeta->moveConstruct(Slot(mSize), srcPool.At(srcIdx), 1);
+					} else {
+						// (25/11/2026, scripts) Composant trivial sans crochet : sans cette copie, la
+						// migration d'archétype laissait l'emplacement NON initialisé.
+						::nkentseu::memory::NkMemCopy(Slot(mSize), srcPool.At(srcIdx), mMeta->size);
 					}
 					++mSize;
 				}
