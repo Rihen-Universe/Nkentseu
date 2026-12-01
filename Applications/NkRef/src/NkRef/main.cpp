@@ -67,14 +67,98 @@
 #include "NkRef/NkRefBoard.h"
 #include "NkRef/NkRefFile.h"
 
-#include <cstdio>  // snprintf (chemins, titre — glue, OK)
-#include <cstdlib> // getenv/atoi (crochets d'agent, comme le modeleur)
-#include <cstring> // strchr/strncpy (parsing des crochets)
+// (01/12/2026) Plus aucune bibliothèque standard dans NkRef : le dépôt de départ du projet de décembre d'AN 2
+// impose « aucune bibliothèque standard, nulle part ». Les trois en-têtes d'avant, gardés pour mémoire :
+//   #include <cstdio>  // snprintf, printf  -> NkSnprintf, NkPrintfSortie
+//   #include <cstdlib> // getenv, atoi       -> env::GetEnvVar, NkRefEntier (plus bas)
+//   #include <cstring> // strchr, strlen, memcpy -> NkRefTrouver, NkRefLongueur, memory::NkMemCopy
+#include "NKCore/Text/NkSnprintf.h" // NkSnprintf (chemins, titre)
+#include "NKMemory/NkUtils.h"		// memory::NkMemCopy
 
 using namespace nkentseu;
 using namespace nkentseu::renderer;
 
 namespace {
+
+	// ── PETITS OUTILS DE TEXTE, SANS LIBC (01/12/2026) ─────────────────────
+	// Les crochets d'agent (NK_AGENT_*) lisent des listes « 12,30 » ou « 40:x:y ». Ces trois outils remplacent
+	// strchr, strlen et atoi, avec le même comportement.
+	const char *NkRefTrouver(const char *s, char c) {
+		if (!s)
+			return nullptr;
+		for (; *s; ++s)
+			if (*s == c)
+				return s;
+		return nullptr;
+	}
+
+	usize NkRefLongueur(const char *s) {
+		usize n = 0;
+		if (s)
+			while (s[n])
+				++n;
+		return n;
+	}
+
+	// Comme atoi : espaces de tête sautés, un signe, puis les chiffres jusqu'au premier autre caractère.
+	int32 NkRefEntier(const char *s) {
+		if (!s)
+			return 0;
+		while (*s == ' ' || *s == '\t')
+			++s;
+		bool negatif = false;
+		if (*s == '-' || *s == '+') {
+			negatif = (*s == '-');
+			++s;
+		}
+		int32 v = 0;
+		while (*s >= '0' && *s <= '9') {
+			v = v * 10 + (int32)(*s - '0');
+			++s;
+		}
+		return negatif ? -v : v;
+	}
+
+	// Comme sscanf(s, "%d:%f:%f", ...) : lit au plus n nombres séparés par ':', et rend combien ont été lus. Un
+	// nombre : un signe, des chiffres, une partie décimale après un point. On s'arrête au premier écart.
+	int32 NkRefNombres(const char *s, float64 *out, int32 n) {
+		int32 lus = 0;
+		while (s && lus < n) {
+			while (*s == ' ' || *s == '\t')
+				++s;
+			bool negatif = false;
+			if (*s == '-' || *s == '+') {
+				negatif = (*s == '-');
+				++s;
+			}
+			float64 v = 0.0;
+			bool chiffre = false;
+			while (*s >= '0' && *s <= '9') {
+				v = v * 10.0 + (float64)(*s - '0');
+				++s;
+				chiffre = true;
+			}
+			if (*s == '.') {
+				++s;
+				float64 echelle = 0.1;
+				while (*s >= '0' && *s <= '9') {
+					v += echelle * (float64)(*s - '0');
+					echelle *= 0.1;
+					++s;
+					chiffre = true;
+				}
+			}
+			if (!chiffre)
+				break;
+			out[lus++] = negatif ? -v : v;
+			if (lus < n) {
+				if (*s != ':')
+					break;
+				++s;
+			}
+		}
+		return lus;
+	}
 
 	// ── CAPTURES ────────────────────────────────────────────────────────────
 	// Premier chemin LIBRE captures/<prefixe>_NNN.png : numérotation simple,
@@ -83,7 +167,7 @@ namespace {
 	bool NkNextCapturePath(const char *prefix, char *out, int32 cap) {
 		NkDirectory::CreateRecursive("captures");
 		for (int32 i = 1; i < 1000; ++i) {
-			std::snprintf(out, (size_t)cap, "captures/%s_%03d.png", prefix, (int)i);
+			NkSnprintf(out, (usize)cap, "captures/%s_%03d.png", prefix, (int)i);
 			if (!NkFile::Exists(out))
 				return true;
 		}
@@ -146,7 +230,7 @@ namespace {
 	}
 #else
 	bool NkCaptureWholeWindow(NkWindow &, const char *) {
-		std::printf("[NkRef] capture : pas encore portee sur cette plateforme\n");
+		NkPrintfSortie("[NkRef] capture : pas encore portee sur cette plateforme\n");
 		return false;
 	}
 #endif
@@ -245,129 +329,123 @@ namespace {
 			void Read() {
 				if (const char *v = env::GetEnvVar("NK_AGENT_DEPOT"))
 					LireDepot(v);
-				if (const char *v = std::getenv("NK_AGENT_SHOT")) {
+				if (const char *v = env::GetEnvVar("NK_AGENT_SHOT")) {
 					const char *p = v;
 					while (*p && shotCount < kMax) {
-						shotFrames[shotCount++] = (int32)std::atoi(p);
+						shotFrames[shotCount++] = NkRefEntier(p);
 						while (*p && *p != ',')
 							++p;
 						if (*p == ',')
 							++p;
 					}
 				}
-				if (const char *v = std::getenv("NK_AGENT_EXIT"))
-					exitFrame = (int32)std::atoi(v);
-				if (const char *v = std::getenv("NK_AGENT_PAN")) {
-					int f = 0;
-					float dx = 0, dy = 0;
-					if (std::sscanf(v, "%d:%f:%f", &f, &dx, &dy) == 3) {
-						panFrame = (int32)f;
-						panDx = (float32)dx;
-						panDy = (float32)dy;
+				if (const char *v = env::GetEnvVar("NK_AGENT_EXIT"))
+					exitFrame = NkRefEntier(v);
+				if (const char *v = env::GetEnvVar("NK_AGENT_PAN")) {
+					float64 n[3] = {0, 0, 0};
+					if (NkRefNombres(v, n, 3) == 3) {
+						panFrame = (int32)n[0];
+						panDx = (float32)n[1];
+						panDy = (float32)n[2];
 					}
 				}
-				if (const char *v = std::getenv("NK_AGENT_ZOOM")) {
-					int f = 0;
-					float fac = 1, px = 0, py = 0;
-					if (std::sscanf(v, "%d:%f:%f:%f", &f, &fac, &px, &py) == 4) {
-						zoomFrame = (int32)f;
-						zoomFactor = (float32)fac;
-						zoomPx = (float32)px;
-						zoomPy = (float32)py;
+				if (const char *v = env::GetEnvVar("NK_AGENT_ZOOM")) {
+					float64 n[4] = {0, 1, 0, 0};
+					if (NkRefNombres(v, n, 4) == 4) {
+						zoomFrame = (int32)n[0];
+						zoomFactor = (float32)n[1];
+						zoomPx = (float32)n[2];
+						zoomPy = (float32)n[3];
 					}
 				}
 				// Le CHEMIN peut contenir des ':' (D:\...) : on coupe NOUS-MÊMES
 				// après le 3e deux-points, sscanf s'y tromperait.
-				if (const char *v = std::getenv("NK_AGENT_DROP")) {
+				if (const char *v = env::GetEnvVar("NK_AGENT_DROP")) {
 					const char *tok = v;
 					while (tok && *tok && dropCount < kMax) {
-						const char *end = std::strchr(tok, ';');
+						const char *end = NkRefTrouver(tok, ';');
 						Drop &d = drops[dropCount];
-						int f = 0;
-						float px = 0, py = 0;
-						const char *c1 = std::strchr(tok, ':');
-						const char *c2 = c1 ? std::strchr(c1 + 1, ':') : nullptr;
-						const char *c3 = c2 ? std::strchr(c2 + 1, ':') : nullptr;
-						if (c3 && std::sscanf(tok, "%d:%f:%f", &f, &px, &py) == 3) {
-							d.frame = (int32)f;
-							d.px = (float32)px;
-							d.py = (float32)py;
+						float64 nb[3] = {0, 0, 0};
+						const char *c1 = NkRefTrouver(tok, ':');
+						const char *c2 = c1 ? NkRefTrouver(c1 + 1, ':') : nullptr;
+						const char *c3 = c2 ? NkRefTrouver(c2 + 1, ':') : nullptr;
+						if (c3 && NkRefNombres(tok, nb, 3) == 3) {
+							d.frame = (int32)nb[0];
+							d.px = (float32)nb[1];
+							d.py = (float32)nb[2];
 							const char *p0 = c3 + 1;
-							const usize len = end ? (usize)(end - p0) : std::strlen(p0);
+							const usize len = end ? (usize)(end - p0) : NkRefLongueur(p0);
 							const usize n = len < sizeof(d.path) - 1 ? len : sizeof(d.path) - 1;
-							std::memcpy(d.path, p0, n);
+							memory::NkMemCopy(d.path, p0, n);
 							d.path[n] = '\0';
 							++dropCount;
 						}
 						tok = end ? end + 1 : nullptr;
 					}
 				}
-				if (const char *v = std::getenv("NK_AGENT_CLICK")) {
+				if (const char *v = env::GetEnvVar("NK_AGENT_CLICK")) {
 					const char *tok = v;
 					while (tok && *tok && clickCount < kMax) {
-						const char *end = std::strchr(tok, ';');
-						int f = 0;
-						float px = 0, py = 0;
-						if (std::sscanf(tok, "%d:%f:%f", &f, &px, &py) == 3) {
-							clicks[clickCount].frame = (int32)f;
-							clicks[clickCount].px = (float32)px;
-							clicks[clickCount].py = (float32)py;
+						const char *end = NkRefTrouver(tok, ';');
+						float64 nb[3] = {0, 0, 0};
+						if (NkRefNombres(tok, nb, 3) == 3) {
+							clicks[clickCount].frame = (int32)nb[0];
+							clicks[clickCount].px = (float32)nb[1];
+							clicks[clickCount].py = (float32)nb[2];
 							++clickCount;
 						}
 						tok = end ? end + 1 : nullptr;
 					}
 				}
-				if (const char *v = std::getenv("NK_AGENT_MOVE")) {
-					int f = 0;
-					float dx = 0, dy = 0;
-					if (std::sscanf(v, "%d:%f:%f", &f, &dx, &dy) == 3) {
-						moveFrame = (int32)f;
-						moveDx = (float32)dx;
-						moveDy = (float32)dy;
+				if (const char *v = env::GetEnvVar("NK_AGENT_MOVE")) {
+					float64 nb[3] = {0, 0, 0};
+					if (NkRefNombres(v, nb, 3) == 3) {
+						moveFrame = (int32)nb[0];
+						moveDx = (float32)nb[1];
+						moveDy = (float32)nb[2];
 					}
 				}
-				if (const char *v = std::getenv("NK_AGENT_PACK"))
-					packFrame = (int32)std::atoi(v);
-				if (const char *v = std::getenv("NK_AGENT_PANEL"))
-					panelFrame = (int32)std::atoi(v);
-				if (const char *v = std::getenv("NK_AGENT_MENU")) {
-					int f = 0;
-					float px = 0, py = 0;
-					if (std::sscanf(v, "%d:%f:%f", &f, &px, &py) == 3) {
-						menuFrame = (int32)f;
-						menuPx = (float32)px;
-						menuPy = (float32)py;
+				if (const char *v = env::GetEnvVar("NK_AGENT_PACK"))
+					packFrame = NkRefEntier(v);
+				if (const char *v = env::GetEnvVar("NK_AGENT_PANEL"))
+					panelFrame = NkRefEntier(v);
+				if (const char *v = env::GetEnvVar("NK_AGENT_MENU")) {
+					float64 nb[3] = {0, 0, 0};
+					if (NkRefNombres(v, nb, 3) == 3) {
+						menuFrame = (int32)nb[0];
+						menuPx = (float32)nb[1];
+						menuPy = (float32)nb[2];
 					}
 				}
-				if (const char *v = std::getenv("NK_AGENT_SETTINGS"))
-					settingsFrame = (int32)std::atoi(v);
+				if (const char *v = env::GetEnvVar("NK_AGENT_SETTINGS"))
+					settingsFrame = NkRefEntier(v);
 				// "n:chemin" — split au PREMIER ':' seulement (D:\... en contient).
-				if (const char *v = std::getenv("NK_AGENT_SAVEAS")) {
-					const char *c = std::strchr(v, ':');
+				if (const char *v = env::GetEnvVar("NK_AGENT_SAVEAS")) {
+					const char *c = NkRefTrouver(v, ':');
 					if (c && c[1]) {
-						saveFrame = (int32)std::atoi(v);
-						std::snprintf(savePath, sizeof(savePath), "%s", c + 1);
+						saveFrame = NkRefEntier(v);
+						NkSnprintf(savePath, sizeof(savePath), "%s", c + 1);
 					}
 				}
-				if (const char *v = std::getenv("NK_AGENT_OPEN")) {
-					const char *c = std::strchr(v, ':');
+				if (const char *v = env::GetEnvVar("NK_AGENT_OPEN")) {
+					const char *c = NkRefTrouver(v, ':');
 					if (c && c[1]) {
-						openFrame = (int32)std::atoi(v);
-						std::snprintf(openPath, sizeof(openPath), "%s", c + 1);
+						openFrame = NkRefEntier(v);
+						NkSnprintf(openPath, sizeof(openPath), "%s", c + 1);
 					}
 				}
-				if (const char *v = std::getenv("NK_AGENT_THEME")) {
-					int f = 0, dark = 1;
-					if (std::sscanf(v, "%d:%d", &f, &dark) == 2) {
-						themeFrame = (int32)f;
-						themeDark = dark != 0;
+				if (const char *v = env::GetEnvVar("NK_AGENT_THEME")) {
+					float64 nb[2] = {0, 1};
+					if (NkRefNombres(v, nb, 2) == 2) {
+						themeFrame = (int32)nb[0];
+						themeDark = nb[1] != 0.0;
 					}
 				}
-				if (const char *v = std::getenv("NK_AGENT_GRID")) {
-					int f = 0, show = 1;
-					if (std::sscanf(v, "%d:%d", &f, &show) == 2) {
-						gridFrame = (int32)f;
-						gridShow = show != 0;
+				if (const char *v = env::GetEnvVar("NK_AGENT_GRID")) {
+					float64 nb[2] = {0, 1};
+					if (NkRefNombres(v, nb, 2) == 2) {
+						gridFrame = (int32)nb[0];
+						gridShow = nb[1] != 0.0;
 					}
 				}
 			}
@@ -518,7 +596,7 @@ int nkmain(const NkEntryState &state) {
 	bool hasFont = uiFont.LoadEmbedded(*target.GetRenderer(), NkEmbeddedFontId::DroidSans);
 	if (!hasFont)
 		hasFont = uiFont.LoadFromFile(*target.GetRenderer(), "Resources/Fonts/Karla-Regular.ttf");
-	std::printf("[NkRef] police en-tete : %s\n", hasFont ? "chargee" : "INTROUVABLE (lancer depuis la racine)");
+	NkPrintfSortie("[NkRef] police en-tete : %s\n", hasFont ? "chargee" : "INTROUVABLE (lancer depuis la racine)");
 
 	nkref::NkRefView view;
 	nkref::NkRefBoard board;
@@ -645,7 +723,7 @@ int nkmain(const NkEntryState &state) {
 		NkImage img;
 		if (srcBytes.Empty() || !img.LoadFromMemory(srcBytes.Data(), (usize)srcBytes.Size())) {
 			logger.Warn("[NkRef] image illisible : %s", path);
-			std::snprintf(loadFailWhy, sizeof(loadFailWhy), "image illisible");
+			NkSnprintf(loadFailWhy, sizeof(loadFailWhy), "image illisible");
 			++loadFailCount;
 			loadFailTicks = 400; // ~4 s d'affichage dans le titre
 			return -1;
@@ -682,7 +760,7 @@ int nkmain(const NkEntryState &state) {
 		const uint32 w = (uint32)srcImg.Width(), h = (uint32)srcImg.Height();
 		if (!okTex) {
 			logger.Warn("[NkRef] upload GPU echoue : %s", path);
-			std::snprintf(loadFailWhy, sizeof(loadFailWhy), "envoi GPU");
+			NkSnprintf(loadFailWhy, sizeof(loadFailWhy), "envoi GPU");
 			if (tex)
 				alloc.Delete(tex);
 			++loadFailCount;
@@ -975,7 +1053,7 @@ int nkmain(const NkEntryState &state) {
 		boardDirty = false;
 		titleCooldown = 0;
 		addRecent(path);
-		std::printf("[NkRef] planche enregistree -> %s (%u octets)\n", path.CStr(), (unsigned)out.Size());
+		NkPrintfSortie("[NkRef] planche enregistree -> %s (%u octets)\n", path.CStr(), (unsigned)out.Size());
 		return true;
 	};
 
@@ -1015,7 +1093,7 @@ int nkmain(const NkEntryState &state) {
 		// coûte une ligne et évite de chercher au mauvais endroit.
 		if (bytes.Empty()) {
 			logger.Warn("[NkRef] planche introuvable ou vide : %s", path.CStr());
-			std::snprintf(loadFailWhy, sizeof(loadFailWhy), "introuvable");
+			NkSnprintf(loadFailWhy, sizeof(loadFailWhy), "introuvable");
 			++loadFailCount;
 			loadFailTicks = 400;
 			return false; // la planche courante n'est PAS touchée
@@ -1023,7 +1101,7 @@ int nkmain(const NkEntryState &state) {
 		if (!nkref::NkRefDeserialize(bytes.Data(), (usize)bytes.Size(), items, strokes, loadedView, loadedDark,
 									 loadedGrid)) {
 			logger.Warn("[NkRef] ce fichier n'est pas une planche NkRef : %s", path.CStr());
-			std::snprintf(loadFailWhy, sizeof(loadFailWhy), "pas une planche");
+			NkSnprintf(loadFailWhy, sizeof(loadFailWhy), "pas une planche");
 			++loadFailCount;
 			loadFailTicks = 400;
 			return false;
@@ -1042,7 +1120,7 @@ int nkmain(const NkEntryState &state) {
 			}
 			if (!tex) { // image du fichier corrompue : on la saute, on le dit
 				logger.Warn("[NkRef] image %u du .nkref illisible, ignoree", (unsigned)i);
-				std::snprintf(loadFailWhy, sizeof(loadFailWhy), "image du fichier");
+				NkSnprintf(loadFailWhy, sizeof(loadFailWhy), "image du fichier");
 				++loadFailCount;
 				loadFailTicks = 400;
 				continue;
@@ -1063,7 +1141,7 @@ int nkmain(const NkEntryState &state) {
 		boardDirty = false;
 		titleCooldown = 0;
 		addRecent(path);
-		std::printf("[NkRef] planche ouverte <- %s (%u images)\n", path.CStr(), (unsigned)board.items.Size());
+		NkPrintfSortie("[NkRef] planche ouverte <- %s (%u images)\n", path.CStr(), (unsigned)board.items.Size());
 		return true;
 	};
 
@@ -1526,7 +1604,7 @@ int nkmain(const NkEntryState &state) {
 						if (board.items[i].selected)
 							++selCount;
 					char line[96];
-					std::snprintf(line, sizeof(line), "%d image%s - %d selectionnee%s - %d trait%s",
+					NkSnprintf(line, sizeof(line), "%d image%s - %d selectionnee%s - %d trait%s",
 								  (int)board.items.Size(), board.items.Size() > 1 ? "s" : "", (int)selCount,
 								  selCount > 1 ? "s" : "", (int)board.strokes.Size(),
 								  board.strokes.Size() > 1 ? "s" : "");
@@ -1556,7 +1634,7 @@ int nkmain(const NkEntryState &state) {
 					for (int32 c = 0; c < (int32)(sizeof(kPen) / sizeof(kPen[0])); ++c) {
 						const bool active = penR == kPen[c].r && penG == kPen[c].g && penB == kPen[c].b;
 						char lbl[24];
-						std::snprintf(lbl, sizeof(lbl), "%s%s", active ? "[x] " : "", kPen[c].name);
+						NkSnprintf(lbl, sizeof(lbl), "%s%s", active ? "[x] " : "", kPen[c].name);
 						if (nkgui::Button(gui, lbl)) {
 							penR = kPen[c].r;
 							penG = kPen[c].g;
@@ -1670,7 +1748,7 @@ int nkmain(const NkEntryState &state) {
 					};
 					for (int32 b = 0; b < (int32)(sizeof(kBinds) / sizeof(kBinds[0])); ++b) {
 						char line[96];
-						std::snprintf(line, sizeof(line), "%-28s  %s", kBinds[b].action, kBinds[b].keys);
+						NkSnprintf(line, sizeof(line), "%-28s  %s", kBinds[b].action, kBinds[b].keys);
 						nkgui::Text(gui, line);
 					}
 					nkgui::Separator(gui);
@@ -2179,19 +2257,19 @@ int nkmain(const NkEntryState &state) {
 			char extra[96] = "";
 			// L'état « fenêtre discrète » se lit dans le titre (pas encore de menu).
 			if (window.IsAlwaysOnTop() && window.GetOpacity() < 1.0f)
-				std::snprintf(extra, sizeof(extra), " - devant - opacite %d%%",
+				NkSnprintf(extra, sizeof(extra), " - devant - opacite %d%%",
 							  (int)(window.GetOpacity() * 100.0f + 0.5f));
 			else if (window.IsAlwaysOnTop())
-				std::snprintf(extra, sizeof(extra), " - devant");
+				NkSnprintf(extra, sizeof(extra), " - devant");
 			else if (window.GetOpacity() < 1.0f)
-				std::snprintf(extra, sizeof(extra), " - opacite %d%%",
+				NkSnprintf(extra, sizeof(extra), " - opacite %d%%",
 							  (int)(window.GetOpacity() * 100.0f + 0.5f));
 			char avis[80] = "";
 			if (avisTicks > 0 && avisTexte[0])
-				std::snprintf(avis, sizeof(avis), " - %s", avisTexte);
+				NkSnprintf(avis, sizeof(avis), " - %s", avisTexte);
 			char fails[64] = "";
 			if (loadFailCount > 0 && loadFailTicks > 0)
-				std::snprintf(fails, sizeof(fails), " - %d fichier%s refuse%s (%s)", (int)loadFailCount,
+				NkSnprintf(fails, sizeof(fails), " - %d fichier%s refuse%s (%s)", (int)loadFailCount,
 							  loadFailCount > 1 ? "s" : "", loadFailCount > 1 ? "s" : "",
 							  loadFailWhy[0] ? loadFailWhy : "format");
 			// Nom de la planche + étoile « non enregistré » (même langage
@@ -2205,10 +2283,10 @@ int nkmain(const NkEntryState &state) {
 						bn = c + 1;
 			}
 			char t2[160];
-			std::snprintf(t2, sizeof(t2), "NkRef - %s%s - %d%% - %d image%s", bn, boardDirty ? "*" : "",
+			NkSnprintf(t2, sizeof(t2), "NkRef - %s%s - %d%% - %d image%s", bn, boardDirty ? "*" : "",
 						  (int)(view.zoom * 100.0f + 0.5f), (int)board.items.Size(),
 						  board.items.Size() > 1 ? "s" : "");
-			std::snprintf(windowTitle, sizeof(windowTitle), "%s%s%s%s", t2, extra, avis, fails);
+			NkSnprintf(windowTitle, sizeof(windowTitle), "%s%s%s%s", t2, extra, avis, fails);
 			window.SetTitle(windowTitle); // barre des tâches / Alt+Tab
 			titleCooldown = 15;
 		}
@@ -2220,7 +2298,7 @@ int nkmain(const NkEntryState &state) {
 				char capPath[256];
 				if (NkNextCapturePath("nkref", capPath, (int32)sizeof(capPath))) {
 					const bool okCap = NkCaptureWholeWindow(window, capPath);
-					std::printf("[NkRef] capture -> %s : %s\n", capPath, okCap ? "ecrite" : "ECHEC");
+					NkPrintfSortie("[NkRef] capture -> %s : %s\n", capPath, okCap ? "ecrite" : "ECHEC");
 				}
 			}
 		}
