@@ -10,6 +10,7 @@
 #include "NKWindow/Core/NkLauncher.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKPlatform/NkPlatformDetect.h"
+#include "NKPlatform/NkEnv.h" // (02/12/2026) env::GetEnvVar : la garde NK_SANS_NAVIGATEUR d'OpenURL
 #include "NKLogger/NkLog.h"
 
 #include <cstdlib> // system()
@@ -79,6 +80,17 @@ namespace nkentseu {
 	bool NkLauncher::OpenURL(const char *url) noexcept {
 		if (!url || !*url)
 			return false;
+		// (02/12/2026, nkcode-172-publication) JAMAIS LE NAVIGATEUR DE L'UTILISATEUR PENDANT UN BANC : deux Chrome
+		// se sont ouverts chez Rodolf pendant des bancs de NKCode (14:07 et 14:11). NK_SANS_NAVIGATEUR=1 coupe cette
+		// porte : l'adresse est ecrite au journal, rien n'est lance, et l'appel reussit (le banc continue).
+		// (02/12/2026) NK_SANS_NAVIGATEUR=1: during a test, the URL is logged and no browser is started.
+		{
+			const char *sans = env::GetEnvVar("NK_SANS_NAVIGATEUR");
+			if (sans && sans[0] == '1' && sans[1] == '\0') {
+				logger.Info("[NkLauncher] NK_SANS_NAVIGATEUR : navigateur non lance pour url={0}", url);
+				return true;
+			}
+		}
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 		// ShellExecute retourne un HINSTANCE > 32 si OK (Win32 historique).
