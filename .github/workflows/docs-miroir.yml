@@ -1,0 +1,76 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# =============================================================================
+# docs-miroir.yml : la documentation servie AUSSI par https://rihen-universe.com/docs/
+#
+# Pourquoi : le filtre Fortinet d'Orange Cameroun bloque toutes les adresses de GitHub Pages (docs.rihen-universe.com,
+# *.github.io, pages.github.com), donc tous ses clients, apprenants compris. rihen-universe.com passe.
+# Quand : après chaque publication de la branche gh-pages (le site publié), et à la main.
+# Comment : la branche gh-pages telle quelle, sauf le lien « / » de 404.html qui devient « /docs/ » (une page 404 se
+# sert à n'importe quelle adresse : son lien d'accueil reste absolu). Puis rsync vers le serveur, par une clé BRIDÉE
+# (rrsync -wo : écriture seule, dans /var/www/rihen-docs seulement), rangée dans les secrets du dépôt :
+#   DOCS_MIROIR_CLE    la clé privée (aucune autre copie)
+#   DOCS_MIROIR_HOTES  la ligne known_hosts du serveur
+# Le serveur (nginx, le dossier, la clé) a été posé par la session RihenPlatform, avec l'accord de Rodolf.
+# Préparation et preuves : C:\Rihen\docs_miroir\PREPARATION_MIROIR.md (154 pages, 15 224 liens relatifs, 0 mort).
+# =============================================================================
+name: Documentation, miroir sur rihen-universe.com
+
+# page_build : après chaque publication de GitHub Pages (un push sur gh-pages). Ce flux vit sur main : un « push »
+# sur gh-pages ne le lancerait pas, car GitHub lit les flux d'un push dans la branche poussée, et gh-pages n'en a pas.
+on:
+  page_build:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-miroir
+  cancel-in-progress: false
+
+jobs:
+  miroir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Le site publié (branche gh-pages)
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+
+      - name: Le lien d'accueil de la page 404 vers /docs/
+        run: |
+          test -f site/404.html || { echo "::error::404.html absent de gh-pages"; exit 1; }
+          avant=$(grep -c 'href="/"' site/404.html || true)
+          sed -i 's|href="/"|href="/docs/"|g' site/404.html
+          apres=$(grep -c 'href="/docs/"' site/404.html || true)
+          echo "404.html : $avant lien(s) « / » -> $apres lien(s) « /docs/ »"
+          test "$apres" -ge 1 || { echo "::error::aucun lien d'accueil réécrit dans 404.html"; exit 1; }
+
+      - name: Aucun lien absolu vers la racine, hors 404.html
+        run: |
+          n=$(grep -rl --include='*.html' -E '(href|src)="/[^/]' site | grep -v '^site/404.html$' | wc -l)
+          echo "pages avec un lien absolu vers la racine : $n"
+          test "$n" -eq 0 || { grep -rl --include='*.html' -E '(href|src)="/[^/]' site | head; echo "::error::lien absolu : il sortirait de /docs/"; exit 1; }
+
+      - name: Copie vers le serveur (clé bridée, écriture seule)
+        env:
+          CLE: ${{ secrets.DOCS_MIROIR_CLE }}
+          HOTES: ${{ secrets.DOCS_MIROIR_HOTES }}
+        run: |
+          test -n "$CLE" && test -n "$HOTES" || { echo "::error::secrets DOCS_MIROIR_CLE ou DOCS_MIROIR_HOTES absents"; exit 1; }
+          umask 077
+          printf '%s\n' "$CLE" > "$RUNNER_TEMP/cle"
+          printf '%s\n' "$HOTES" > "$RUNNER_TEMP/hotes"
+          rm -rf site/.git
+          rsync -a --delete --chmod=D755,F644 \
+            -e "ssh -i $RUNNER_TEMP/cle -o UserKnownHostsFile=$RUNNER_TEMP/hotes -o StrictHostKeyChecking=yes -o BatchMode=yes" \
+            site/ rihen@rihen-universe.com:
+          rm -f "$RUNNER_TEMP/cle" "$RUNNER_TEMP/hotes"
+
+      - name: La page servie répond
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://rihen-universe.com/docs/)
+          echo "https://rihen-universe.com/docs/ -> $code"
+          test "$code" = "200" || { echo "::error::la page d'accueil du miroir ne répond pas 200"; exit 1; }
