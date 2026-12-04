@@ -4,6 +4,8 @@
 #ifdef NK_RHI_DX11_ENABLED
 #include "NkDirectX11CommandBuffer.h"
 #include "NkDirectX11Device.h"
+#include "NKLogger/NkLog.h"					 // (trr26) ClearBuffer : un refus se dit, il ne se tait pas
+#include "NKRHI/Core/NkLiaisonsOrphelines.h" // (trr26) NkRhiEffacementMutation : la contre-epreuve de ClearBuffer
 #include <cstring>
 #include <algorithm>
 
@@ -15,6 +17,7 @@ namespace nkentseu {
 	}
 
 	NkDirectX11CommandBuffer::~NkDirectX11CommandBuffer() {
+		LibererVuesEffacement();
 		if (mCmdList) {
 			mCmdList->Release();
 			mCmdList = nullptr;
@@ -32,6 +35,7 @@ namespace nkentseu {
 			mCmdList->Release();
 			mCmdList = nullptr;
 		}
+		LibererVuesEffacement(); // (trr26) la liste qui les lisait est rendue
 		// Le contexte différé est déjà prêt à enregistrer après CreateDeferredContext
 		return true;
 	}
@@ -50,8 +54,77 @@ namespace nkentseu {
 			mCmdList->Release();
 			mCmdList = nullptr;
 		}
+		LibererVuesEffacement(); // (trr26)
 		if (mDeferred)
 			mDeferred->ClearState();
+	}
+
+	// (02/12/2026, trr26) Les vues des effacements du dernier enregistrement, rendues apres la liste qui les lisait.
+	void NkDirectX11CommandBuffer::LibererVuesEffacement() {
+		for (uint32 i = 0; i < mNbVuesEffacement; ++i) {
+			if (mVuesEffacement[i])
+				mVuesEffacement[i]->Release();
+			mVuesEffacement[i] = nullptr;
+		}
+		mNbVuesEffacement = 0;
+	}
+
+	// (02/12/2026, trr26 ; demande du coordinateur) LE REMPLISSAGE D'UN TAMPON SUR DX11. Avant : le corps de base (un
+	// avertissement, RIEN d'efface ; NkTensorGpu::ClearDisponible le voyait par son temoin). Le contrat de Vulkan
+	// (vkCmdFillBuffer) et de DX12 : offset et size multiples de 4 ; size = UINT64_MAX : jusqu'a la fin du tampon ; un
+	// tampon de stockage seulement (BIND_UNORDERED_ACCESS et ALLOW_RAW_VIEWS, NkDirectX11Device::CreateBuffer). Une vue
+	// RAW (R32_TYPELESS) de la plage est creee ; ClearUnorderedAccessViewUint, enregistre dans le contexte differe, remplit
+	// chaque mot de 32 bits (une vue RAW ne lit que la premiere valeur). DX11 ordonne seul les acces : aucune barriere.
+	// La vue est gardee jusqu'au prochain enregistrement (LibererVuesEffacement). Un refus est ecrit, jamais tu.
+	void NkDirectX11CommandBuffer::ClearBuffer(NkBufferHandle buffer, uint32 value, uint64 offset, uint64 size) {
+		if (!mDeferred || !mDev || !mDev->D3D()) {
+			logger.Warnf("[NkRHI_DX11] ClearBuffer REFUSE : aucun contexte differe, RIEN n'a ete efface.");
+			return;
+		}
+		ID3D11Buffer *buf = mDev->GetDXBuffer(buffer.id);
+		if (!buf) {
+			logger.Warnf("[NkRHI_DX11] ClearBuffer : tampon %llu introuvable, RIEN n'a ete efface.",
+						 (unsigned long long)buffer.id);
+			return;
+		}
+		D3D11_BUFFER_DESC bd{};
+		buf->GetDesc(&bd);
+		const uint64 total = (uint64)bd.ByteWidth;
+		const uint64 octets = (size == UINT64_MAX) ? (offset < total ? total - offset : 0) : size;
+		const bool brute = (bd.BindFlags & D3D11_BIND_UNORDERED_ACCESS) != 0 &&
+						   (bd.MiscFlags & D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS) != 0;
+		if ((offset % 4) != 0 || (octets % 4) != 0 || octets == 0 || offset > total || octets > total - offset ||
+			!brute) {
+			logger.Warnf("[NkRHI_DX11] ClearBuffer REFUSE : offset=%llu size=%llu (tampon de %llu octets%s) ; il faut des "
+						 "multiples de 4 dans le tampon, et un tampon de stockage (UAV). RIEN n'a ete efface.",
+						 (unsigned long long)offset, (unsigned long long)octets, (unsigned long long)total,
+						 brute ? "" : ", SANS UAV");
+			return;
+		}
+		if (mNbVuesEffacement >= kVuesEffacementMax) {
+			logger.Warnf("[NkRHI_DX11] ClearBuffer REFUSE : plus de %u effacements dans un enregistrement, RIEN n'a ete "
+						 "efface.",
+						 (unsigned)kVuesEffacementMax);
+			return;
+		}
+		D3D11_UNORDERED_ACCESS_VIEW_DESC ud{};
+		ud.Format = DXGI_FORMAT_R32_TYPELESS;
+		ud.ViewDimension = D3D11_UAV_DIMENSION_BUFFER;
+		ud.Buffer.FirstElement = (UINT)(offset / 4u);
+		ud.Buffer.NumElements = (UINT)(octets / 4u);
+		ud.Buffer.Flags = D3D11_BUFFER_UAV_FLAG_RAW;
+		ID3D11UnorderedAccessView *vue = nullptr;
+		const HRESULT hr = mDev->D3D()->CreateUnorderedAccessView(buf, &ud, &vue);
+		if (FAILED(hr) || !vue) {
+			logger.Warnf("[NkRHI_DX11] ClearBuffer REFUSE : vue UAV impossible (hr=0x%08X), RIEN n'a ete efface.",
+						 (unsigned)hr);
+			return;
+		}
+		mVuesEffacement[mNbVuesEffacement++] = vue;
+		if (NkRhiEffacementMutation()) // la contre-epreuve du banc : l'ancien corps, qui n'efface rien
+			return;
+		const UINT valeurs[4] = {value, value, value, value};
+		mDeferred->ClearUnorderedAccessViewUint(vue, valeurs);
 	}
 
 	void NkDirectX11CommandBuffer::Execute(NkDirectX11Device *dev) {

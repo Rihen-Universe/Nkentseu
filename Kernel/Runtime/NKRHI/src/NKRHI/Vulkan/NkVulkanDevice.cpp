@@ -8,6 +8,7 @@
 #include "NKRHI/Core/NkGpuPolicy.h"
 #include "NKSL/NKSL.h"
 #include "NKLogger/NkLog.h"
+#include "NKRHI/Core/NkLiaisonsOrphelines.h" // (02/12/2026, trr23)
 #include "NKMemory/NkAllocator.h"
 #include "NKContainers/Associative/NkSet.h"
 #include <cstring>
@@ -719,6 +720,12 @@ namespace nkentseu {
 		NkGLSLCompilerShutdown();
 		WaitIdle();
 		EnvoisDifferesRecolter(true, 0u); // (19/11, trr9) les ecritures sans attente : finies, liberees
+		// (02/12/2026, trr24) le releve des retours lus (NK_RHI_RETOURS_LUS=1), une ligne par appel
+		if (NkRhiRetoursLus()) {
+			NK_VK_LOG("RETOURS LUS : %u appel(s)\n", (unsigned)mNbRetoursLus);
+			for (uint32 i = 0; i < mNbRetoursLus; ++i)
+				NK_VK_LOG("RETOUR LU : %s\n", mRetoursLus[i]);
+		}
 		DestroySwapchain();
 
 		for (auto &[id, b] : mBuffers) {
@@ -1048,8 +1055,11 @@ namespace nkentseu {
 		VkSubmitInfo si{VK_STRUCTURE_TYPE_SUBMIT_INFO};
 		si.commandBufferCount = 1;
 		si.pCommandBuffers = &cmd;
-		vkQueueSubmit(mGraphicsQueue, 1, &si, VK_NULL_HANDLE);
-		vkQueueWaitIdle(mGraphicsQueue);
+		// (02/12/2026, trr24, demande de noyaux-vitesse) les retours LUS (l'erreur nommee de NkIDevice) ; avant :
+		//   vkQueueSubmit(mGraphicsQueue, 1, &si, VK_NULL_HANDLE);
+		//   vkQueueWaitIdle(mGraphicsQueue);
+		VerifierResultat("vkQueueSubmit (EndOneShot)", vkQueueSubmit(mGraphicsQueue, 1, &si, VK_NULL_HANDLE));
+		VerifierResultat("vkQueueWaitIdle (EndOneShot)", vkQueueWaitIdle(mGraphicsQueue));
 		vkFreeCommandBuffers(mDevice, mOneShotPool, 1, &cmd);
 	}
 
@@ -1225,6 +1235,7 @@ namespace nkentseu {
 		vkDestroyBuffer(mDevice, it->buffer, nullptr);
 		FreeMemory(it->alloc);
 		mBuffers.Erase(h.id);
+		++mGenerationDestructions; // (trr23)
 		h.id = 0;
 	}
 
@@ -1502,6 +1513,7 @@ namespace nkentseu {
 			FreeMemory(it->alloc);
 		}
 		mTextures.Erase(h.id);
+		++mGenerationDestructions; // (trr23) les jeux et framebuffers qui la liaient seront reverifies
 		h.id = 0;
 	}
 
@@ -1623,8 +1635,10 @@ namespace nkentseu {
 		VkSubmitInfo si{VK_STRUCTURE_TYPE_SUBMIT_INFO};
 		si.commandBufferCount = 1;
 		si.pCommandBuffers = &cmd;
+		// (trr24) le retour de l'envoi differe LU ; avant : vkQueueSubmit(mGraphicsQueue, 1, &si, fence) != VK_SUCCESS
 		if (vkCreateFence(mDevice, &fi, nullptr, &fence) != VK_SUCCESS ||
-			vkQueueSubmit(mGraphicsQueue, 1, &si, fence) != VK_SUCCESS) {
+			VerifierResultat("vkQueueSubmit (envoi differe)", vkQueueSubmit(mGraphicsQueue, 1, &si, fence)) !=
+				VK_SUCCESS) {
 			vkQueueWaitIdle(mGraphicsQueue);
 			if (fence != VK_NULL_HANDLE)
 				vkDestroyFence(mDevice, fence, nullptr);
@@ -1653,9 +1667,12 @@ namespace nkentseu {
 			usize k = 0u;
 			for (usize i = 0u; i < mEnvoisDifferes.Size(); ++i) {
 				NkVkEnvoiDiffere &e = mEnvoisDifferes[i];
-				bool fini = vkGetFenceStatus(mDevice, e.fence) == VK_SUCCESS;
+				// (trr24) les retours LUS (VK_NOT_READY n'est pas une erreur) ; avant : les deux appels nus
+				bool fini = VerifierResultat("vkGetFenceStatus (envoi differe)", vkGetFenceStatus(mDevice, e.fence)) ==
+							VK_SUCCESS;
 				if (!fini && attendre && (tex == 0u || e.tex == tex))
-					fini = vkWaitForFences(mDevice, 1, &e.fence, VK_TRUE, UINT64_MAX) == VK_SUCCESS;
+					fini = VerifierResultat("vkWaitForFences (envoi differe)",
+											vkWaitForFences(mDevice, 1, &e.fence, VK_TRUE, UINT64_MAX)) == VK_SUCCESS;
 				if (fini)
 					finis.PushBack(e);
 				else
@@ -1763,6 +1780,7 @@ namespace nkentseu {
 			return;
 		vkDestroySampler(mDevice, it->sampler, nullptr);
 		mSamplers.Erase(h.id);
+		++mGenerationDestructions; // (trr23)
 		h.id = 0;
 	}
 
@@ -2349,15 +2367,23 @@ namespace nkentseu {
 		const NkRenderPassHandle rpHandle = (d.renderPass.id != 0) ? d.renderPass : implicitRP;
 
 		NkVector<VkImageView> views;
+		uint64 idsVues[9] = {}; // (trr23) les textures des vues, pour reconnaitre une cible detruite
+		uint32 nIdsVues = 0;
 		for (uint32 i = 0; i < d.colorAttachments.Size(); i++) {
 			auto it = mTextures.Find(d.colorAttachments[i].id);
-			if (it)
+			if (it) {
 				views.PushBack(it->view);
+				if (nIdsVues < 9)
+					idsVues[nIdsVues++] = d.colorAttachments[i].id;
+			}
 		}
 		if (d.depthAttachment.IsValid()) {
 			auto it = mTextures.Find(d.depthAttachment.id);
-			if (it)
+			if (it) {
 				views.PushBack(it->view);
+				if (nIdsVues < 9)
+					idsVues[nIdsVues++] = d.depthAttachment.id;
+			}
 		}
 		VkFramebufferCreateInfo fci{VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO};
 		fci.renderPass = (VkRenderPass)rpit->renderPass;
@@ -2377,6 +2403,10 @@ namespace nkentseu {
 		fbRec.renderPassHandle = rpHandle;
 		fbRec.colorCount = (uint32)rpit->desc.colorAttachments.Size();
 		fbRec.hasDepth = rpit->desc.hasDepth;
+		for (uint32 k = 0; k < nIdsVues; ++k) // (trr23)
+			fbRec.texIds[k] = idsVues[k];
+		fbRec.nTex = nIdsVues;
+		fbRec.generation = mGenerationDestructions;
 		mFramebuffers[hid] = fbRec;
 		NkFramebufferHandle h;
 		h.id = hid;
@@ -2524,6 +2554,22 @@ namespace nkentseu {
 			auto sit = mDescSets.Find(w.set.id);
 			if (!sit)
 				continue;
+			{ // (02/12/2026, trr23) ce que la liaison lie, par identifiant ; le jeu sera reverifie a sa liaison
+				const uint32 cle = w.binding | (w.arrayElem << 16);
+				uint32 k = 0;
+				while (k < sit->nLiens && sit->liens[k].cle != cle)
+					++k;
+				if (k == sit->nLiens && sit->nLiens < NkVkDescSet::kMaxLiens) {
+					sit->liens[k].cle = cle;
+					++sit->nLiens;
+				}
+				if (k < sit->nLiens) {
+					sit->liens[k].texId = w.texture.id;
+					sit->liens[k].bufId = w.buffer.id;
+					sit->liens[k].sampId = w.sampler.id;
+				}
+				sit->generation = 0;
+			}
 			VkWriteDescriptorSet ws{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
 			ws.dstSet = sit->set;
 			ws.dstBinding = w.binding;
@@ -2617,7 +2663,8 @@ namespace nkentseu {
 			if (it)
 				vkFence = it->fence;
 		}
-		vkQueueSubmit(mGraphicsQueue, 1, &si, vkFence);
+		// (02/12/2026, trr23, demande de noyaux-vitesse) le retour LU (avant : ignore) : VerifierResultat
+		VerifierResultat("vkQueueSubmit (Submit)", vkQueueSubmit(mGraphicsQueue, 1, &si, vkFence));
 	}
 
 	void NkVulkanDevice::SubmitAndPresent(NkICommandBuffer *cb) {
@@ -2642,8 +2689,9 @@ namespace nkentseu {
 		si.pCommandBuffers = &cmdBuf;
 		si.signalSemaphoreCount = 1;
 		si.pSignalSemaphores = &frame.renderFinished;
-		if (vkQueueSubmit(mGraphicsQueue, 1, &si, frame.inFlightFence) != VK_SUCCESS) {
-			return;
+		if (VerifierResultat("vkQueueSubmit (SubmitAndPresent)", vkQueueSubmit(mGraphicsQueue, 1, &si,
+																			   frame.inFlightFence)) != VK_SUCCESS) {
+			return; // (trr23) l'echec est nomme (GetErreurPeripherique), plus un retour muet
 		}
 
 		VkPresentInfoKHR pi{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
@@ -2655,10 +2703,13 @@ namespace nkentseu {
 		VkResult r = vkQueuePresentKHR(mPresentQueue, &pi);
 		if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR) {
 			RecreateSwapchain(mWidth, mHeight);
+		} else {
+			VerifierResultat("vkQueuePresentKHR", r); // (trr23)
 		}
 
 		// External command buffer is reused every frame. Keep submission serialized.
-		vkWaitForFences(mDevice, 1, &frame.inFlightFence, VK_TRUE, UINT64_MAX);
+		VerifierResultat("vkWaitForFences (SubmitAndPresent)",
+						 vkWaitForFences(mDevice, 1, &frame.inFlightFence, VK_TRUE, UINT64_MAX)); // (trr23)
 		mFrameSubmitted = true;
 	}
 
@@ -2691,14 +2742,18 @@ namespace nkentseu {
 		auto it = mFences.Find(f.id);
 		if (!it)
 			return false;
-		return vkWaitForFences(mDevice, 1, &it->fence, VK_TRUE, to) == VK_SUCCESS;
+		// (trr24) le retour LU ; avant : return vkWaitForFences(...) == VK_SUCCESS;
+		return VerifierResultat("vkWaitForFences (WaitFence)", vkWaitForFences(mDevice, 1, &it->fence, VK_TRUE, to)) ==
+			   VK_SUCCESS;
 	}
 
 	bool NkVulkanDevice::IsFenceSignaled(NkFenceHandle f) {
 		auto it = mFences.Find(f.id);
 		if (!it)
 			return false;
-		return vkGetFenceStatus(mDevice, it->fence) == VK_SUCCESS;
+		// (trr24) le retour LU ; avant : return vkGetFenceStatus(mDevice, it->fence) == VK_SUCCESS;
+		return VerifierResultat("vkGetFenceStatus (IsFenceSignaled)", vkGetFenceStatus(mDevice, it->fence)) ==
+			   VK_SUCCESS;
 	}
 
 	void NkVulkanDevice::ResetFence(NkFenceHandle f) {
@@ -2709,7 +2764,7 @@ namespace nkentseu {
 	}
 
 	void NkVulkanDevice::WaitIdle() {
-		vkDeviceWaitIdle(mDevice);
+		VerifierResultat("vkDeviceWaitIdle (WaitIdle)", vkDeviceWaitIdle(mDevice)); // (trr24) avant : l'appel nu
 	}
 
 	// =============================================================================
@@ -2806,7 +2861,9 @@ namespace nkentseu {
 
 		auto &fd = mFrames[mFrameIndex];
 		// Wait previous usage of this frame slot.
-		vkWaitForFences(mDevice, 1, &fd.inFlightFence, VK_TRUE, UINT64_MAX);
+		// (trr24) le retour LU ; avant : vkWaitForFences(mDevice, 1, &fd.inFlightFence, VK_TRUE, UINT64_MAX);
+		VerifierResultat("vkWaitForFences (BeginFrame)",
+						 vkWaitForFences(mDevice, 1, &fd.inFlightFence, VK_TRUE, UINT64_MAX));
 		ChronoRecolter(mFrameIndex); // (18/11/2026) les horodatages de cette tranche sont termines
 		EnvoisDifferesRecolter(false, 0u); // (19/11, trr9) les ecritures sans attente finies
 
@@ -2827,6 +2884,8 @@ namespace nkentseu {
 				RecreateSwapchain(mWidth, mHeight);
 				continue;
 			}
+			// (trr24) un autre echec (appareil perdu...) devient l'erreur nommee ; avant : le retour muet seul
+			VerifierResultat("vkAcquireNextImageKHR (BeginFrame)", r);
 			return false;
 		}
 		return false;
@@ -2847,8 +2906,10 @@ namespace nkentseu {
 			si.pCommandBuffers = nullptr;
 			si.signalSemaphoreCount = 0;
 			si.pSignalSemaphores = nullptr;
-			if (vkQueueSubmit(mGraphicsQueue, 1, &si, VK_NULL_HANDLE) == VK_SUCCESS) {
-				vkQueueWaitIdle(mGraphicsQueue);
+			// (trr24) les retours LUS ; avant : if (vkQueueSubmit(...) == VK_SUCCESS) { vkQueueWaitIdle(mGraphicsQueue); }
+			if (VerifierResultat("vkQueueSubmit (EndFrame)", vkQueueSubmit(mGraphicsQueue, 1, &si, VK_NULL_HANDLE)) ==
+				VK_SUCCESS) {
+				VerifierResultat("vkQueueWaitIdle (EndFrame)", vkQueueWaitIdle(mGraphicsQueue));
 			}
 			if (mWidth > 0 && mHeight > 0) {
 				RecreateSwapchain(mWidth, mHeight);
@@ -2893,6 +2954,10 @@ namespace nkentseu {
 		mCaps.maxComputeGroupSizeX = props.limits.maxComputeWorkGroupSize[0];
 		mCaps.maxComputeGroupSizeY = props.limits.maxComputeWorkGroupSize[1];
 		mCaps.maxComputeGroupSizeZ = props.limits.maxComputeWorkGroupSize[2];
+		// (02/12/2026, trr23, demande de noyaux-vitesse) le nombre maximal de groupes d'un Dispatch, par axe
+		mCaps.maxComputeWorkGroupCountX = props.limits.maxComputeWorkGroupCount[0];
+		mCaps.maxComputeWorkGroupCountY = props.limits.maxComputeWorkGroupCount[1];
+		mCaps.maxComputeWorkGroupCountZ = props.limits.maxComputeWorkGroupCount[2];
 		mCaps.maxComputeSharedMemory = props.limits.maxComputeSharedMemorySize;
 		mCaps.maxSamplerAnisotropy = (uint32)props.limits.maxSamplerAnisotropy;
 		mCaps.minUniformBufferAlign = (uint32)props.limits.minUniformBufferOffsetAlignment;
@@ -2997,6 +3062,103 @@ namespace nkentseu {
 	VkDescriptorSet NkVulkanDevice::GetVkDescSet(uint64 id) const {
 		const auto *it = mDescSets.Find(id);
 		return it ? it->set : VK_NULL_HANDLE;
+	}
+
+	// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkLiaisonsOrphelines.h). Vulkan detruit la vue tout de suite et le
+	// VkDescriptorSet (le VkFramebuffer) la garde : le lier ensuite ferait lire une vue liberee. Une destruction fait
+	// monter la generation ; le jeu est reverifie a sa prochaine liaison (une comparaison d'entiers sinon) et, orphelin,
+	// il est REFUSE (le tampon de commandes saute alors les traces qui en dependent).
+	bool NkVulkanDevice::JeuUtilisable(uint64 setId) {
+		auto *ds = mDescSets.Find(setId);
+		if (!ds || NkRhiLiaisonsMutation())
+			return true; // inconnu : comme avant ; mutation : la contre-epreuve du banc (verification coupee)
+		if (ds->generation != mGenerationDestructions) {
+			threading::NkScopedLockMutex lock(mMutex);
+			ds->orphelin = false;
+			for (uint32 k = 0; k < ds->nLiens && !ds->orphelin; ++k) {
+				const auto &l = ds->liens[k];
+				if ((l.texId != 0 && !mTextures.Find(l.texId)) || (l.bufId != 0 && !mBuffers.Find(l.bufId)) ||
+					(l.sampId != 0 && !mSamplers.Find(l.sampId)))
+					ds->orphelin = true;
+			}
+			ds->generation = mGenerationDestructions;
+		}
+		if (!ds->orphelin)
+			return true;
+		++mLiaisonsOrphelines;
+		if (mLiaisonsOrphelines <= kNkRhiLiaisonsJournalMax)
+			NK_VK_ERR("LIAISON ORPHELINE : le jeu #%llu lie une ressource detruite : liaison REFUSEE, traces sautes (%llu "
+					  "en tout)\n",
+					  (unsigned long long)setId, (unsigned long long)mLiaisonsOrphelines);
+		return false;
+	}
+
+	bool NkVulkanDevice::FramebufferUtilisable(uint64 fbId) {
+		auto *fb = mFramebuffers.Find(fbId);
+		if (!fb || NkRhiLiaisonsMutation())
+			return true;
+		if (fb->generation != mGenerationDestructions) {
+			threading::NkScopedLockMutex lock(mMutex);
+			fb->orphelin = false;
+			for (uint32 k = 0; k < fb->nTex; ++k)
+				if (fb->texIds[k] != 0 && !mTextures.Find(fb->texIds[k]))
+					fb->orphelin = true;
+			fb->generation = mGenerationDestructions;
+		}
+		if (!fb->orphelin)
+			return true;
+		++mLiaisonsOrphelines;
+		if (mLiaisonsOrphelines <= kNkRhiLiaisonsJournalMax)
+			NK_VK_ERR("LIAISON ORPHELINE : le framebuffer #%llu a une cible detruite : passe REFUSEE (%llu en tout)\n",
+					  (unsigned long long)fbId, (unsigned long long)mLiaisonsOrphelines);
+		return false;
+	}
+
+	// (02/12/2026, trr23, demande de noyaux-vitesse) LE RETOUR LU, jamais ignore : un appareil perdu devient l'erreur
+	// nommee de NkIDevice (la premiere ; journalisee avec le nom Vulkan, que le garde-fou des courses reconnait).
+	VkResult NkVulkanDevice::VerifierResultat(const char *ou, VkResult r) {
+		// (trr24) avant : la mutation etait testee avec les succes, dans le meme if ; elle passe en tete pour que la
+		// contre-epreuve coupe aussi le releve des retours lus
+		if (NkRhiSoumissionMutation())
+			return r;
+		if (NkRhiRetoursLus()) { // (trr24) le releve : le nom de l'appel, une fois (par adresse : des litteraux)
+			bool connu = false;
+			for (uint32 i = 0; i < mNbRetoursLus && !connu; ++i)
+				connu = mRetoursLus[i] == ou;
+			if (!connu && mNbRetoursLus < 32u)
+				mRetoursLus[mNbRetoursLus++] = ou;
+		}
+		if (r == VK_SUCCESS || r == VK_TIMEOUT || r == VK_NOT_READY || r == VK_SUBOPTIMAL_KHR)
+			return r;
+		NkErreurPeripherique e = NkErreurPeripherique::NK_SOUMISSION_REFUSEE;
+		const char *nom = "VK_ERROR (autre)";
+		if (r == VK_ERROR_DEVICE_LOST) {
+			e = NkErreurPeripherique::NK_PERIPHERIQUE_PERDU;
+			nom = "VK_ERROR_DEVICE_LOST";
+		} else if (r == VK_ERROR_OUT_OF_HOST_MEMORY || r == VK_ERROR_OUT_OF_DEVICE_MEMORY) {
+			e = NkErreurPeripherique::NK_MEMOIRE_EPUISEE;
+			nom = r == VK_ERROR_OUT_OF_HOST_MEMORY ? "VK_ERROR_OUT_OF_HOST_MEMORY" : "VK_ERROR_OUT_OF_DEVICE_MEMORY";
+		}
+		if (NoterErreurPeripherique(e, ou, (int64)r))
+			NK_VK_ERR("ERREUR DU PERIPHERIQUE : %s : %s\n", nom, mErreurPeripheriqueTexte);
+		return r;
+	}
+
+	// (02/12/2026, trr24) voir la declaration : le texte compare, sans la bibliotheque du C
+	bool NkVulkanDevice::RetourLu(const char *ou) const {
+		if (!ou)
+			return false;
+		for (uint32 i = 0; i < mNbRetoursLus; ++i) {
+			const char *a = mRetoursLus[i];
+			const char *b = ou;
+			while (*a && *a == *b) {
+				++a;
+				++b;
+			}
+			if (*a == 0 && *b == 0)
+				return true;
+		}
+		return false;
 	}
 
 	bool NkVulkanDevice::IsComputePipeline(uint64 id) const {

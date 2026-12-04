@@ -116,13 +116,16 @@ namespace nkentseu {
 		// limite Tier 1 des 14 CBV en root descriptor NE s'applique PAS (OK tout GPU Tier 2+).
 		constexpr uint32 NUM_CBV = 32;
 		constexpr uint32 OFF_CBV = 0; // b0..b31 → bloc[0..31]
-		constexpr uint32 NUM_SRV = 32;
-		constexpr uint32 OFF_SRV = OFF_CBV + NUM_CBV; // t0..t31 → bloc[32..63]
+		// (01/12/2026, trr19) NUM_SRV et NUM_SAMP 32 -> 40 : les reflets dans l'ecran lisent t32-t35 / s32-s35 (jeu global
+		// de NkRender3D) ; hors de la signature racine, le pipeline les refusait. Bloc par dessin 72 -> 80 (anneau agrandi
+		// d'autant : NkDirectX12Device.cpp). Avant : NUM_SRV = 32, NUM_SAMP = 32.
+		constexpr uint32 NUM_SRV = 40;
+		constexpr uint32 OFF_SRV = OFF_CBV + NUM_CBV; // t0..t39 → bloc[32..71]
 		constexpr uint32 NUM_UAV = 8;
 		constexpr uint32 OFF_UAV = OFF_SRV + NUM_SRV;			// u0..u7  → bloc[64..71]
 		constexpr uint32 BLOCK_CBV_SRV_UAV = OFF_UAV + NUM_UAV; // 72 descripteurs / draw
 		// Les samplers combinés suivent le numéro de leur texture (tN/sN) → couvrir s0..s31.
-		constexpr uint32 NUM_SAMP = 32;
+		constexpr uint32 NUM_SAMP = 40; // (trr19) 32 -> 40
 		constexpr uint32 BLOCK_SAMPLER = NUM_SAMP; // 32 samplers / draw
 	} // namespace NkDX12RootLayout
 
@@ -409,6 +412,44 @@ namespace nkentseu {
 			UINT GetSamplerHeapIndex(uint64 id) const;
 			bool IsSwapchainTexture(uint64 id) const;
 
+			// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkLiaisonsOrphelines.h) : l'indice d'un objet vivant, sinon
+			// (objet detruit encore lie) le descripteur NUL, compte et journalise. Avant : UINT_MAX, non copie, et le bloc
+			// de l'anneau gardait le descripteur PERIME d'une ressource liberee.
+			UINT SrvTextureLiee(uint64 id);
+			UINT UavTextureLiee(uint64 id);
+			UINT CbvBufferLie(uint64 id);
+			UINT SrvBufferLie(uint64 id);
+			UINT UavBufferLie(uint64 id);
+			/// @brief (trr23) Faux si une cible du framebuffer est detruite (la passe est alors refusee).
+			bool FramebufferUtilisable(uint64 fbId);
+			uint64 LiaisonsOrphelines() const {
+				return mLiaisonsOrphelines;
+			}
+			/// @brief (trr23) Les objets vivants (textures, tampons, echantillonneurs, pipelines, jeux, framebuffers).
+			uint64 ObjetsVivants() const {
+				return (uint64)mTextures.Size() + (uint64)mBuffers.Size() + (uint64)mSamplers.Size() +
+					   (uint64)mPipelines.Size() + (uint64)mDescSets.Size() + (uint64)mFramebuffers.Size();
+			}
+			/// @brief (trr23) Le retour lu, jamais ignore : un HRESULT d'echec ou un retrait devient l'erreur nommee.
+			void VerifierRetrait(const char *ou, HRESULT hr);
+			/// @brief (trr23) Le banc des erreurs : le MEME chemin que Submit et Present, sans rien soumettre.
+			/// @brief (02/12/2026, trr25) Un emplacement de la reserve CPU (non visible des nuanceurs) garde pour
+			/// ClearBuffer : ClearUnorderedAccessViewUint y lit la vue a l'enregistrement. Reserve au premier appel ; la
+			/// reserve pleine (un emplacement deja pris serait ecrase) : ptr 0, ClearBuffer refuse.
+			D3D12_CPU_DESCRIPTOR_HANDLE EmplacementEffacementCPU() {
+				if (mEffacementIdx == UINT_MAX) {
+					if (mCbvSrvUavHeap.allocated >= mCbvSrvUavHeap.capacity) {
+						D3D12_CPU_DESCRIPTOR_HANDLE nul{};
+						return nul;
+					}
+					mEffacementIdx = mCbvSrvUavHeap.IndexOf(mCbvSrvUavHeap.AllocCPU());
+				}
+				return mCbvSrvUavHeap.CPUFrom(mEffacementIdx);
+			}
+			void BancSimulerRetour(const char *ou, HRESULT hr) {
+				VerifierRetrait(ou, hr);
+			}
+
 			const NkDX12Pipeline *GetPipeline(uint64 id) const;
 			const NkDX12DescSet *GetDescSet(uint64 id) const;
 			const NkDX12Framebuffer *GetFBO(uint64 id) const;
@@ -540,6 +581,7 @@ namespace nkentseu {
 			NkDX12DescHeap mCbvSrvUavHeap; // staging
 			NkDX12DescHeap mSamplerHeap;   // staging
 			NkDX12DescHeap mCbvSrvUavRing; // shader-visible (ring linéaire, reset/frame)
+			UINT mEffacementIdx = UINT_MAX; // (trr25) l'emplacement CPU de ClearBuffer (EmplacementEffacementCPU)
 			NkDX12DescHeap mSamplerRing;   // shader-visible (ring linéaire, reset/frame)
 			// Tête linéaire remise à 0 à chaque frame. Sûr car le présent est SÉRIALISÉ
 			// (SubmitAndPresent attend la fence → GPU idle entre frames). Si on pipeline les
@@ -552,6 +594,9 @@ namespace nkentseu {
 			// SRV/UAV = descripteurs NULL (lecture = 0), CBV = petit buffer dummy, sampler = défaut.
 			UINT mNullSrvIdx = UINT_MAX, mNullUavIdx = UINT_MAX, mDefaultCbvIdx = UINT_MAX,
 				 mDefaultSamplerIdx = UINT_MAX;
+			// (02/12/2026, trr23) les liaisons orphelines
+			UINT LiaisonOrpheline(const char *quoi, uint64 id, UINT nul);
+			uint64 mLiaisonsOrphelines = 0;
 			ComPtr<ID3D12Resource> mDummyCbvBuffer;
 			void InitNullDescriptors();
 			void LogDREDOutput(); // dump les auto-breadcrumbs + page fault sur device removed

@@ -321,7 +321,12 @@ namespace nkentseu {
 							GLenum textureTarget = 0; // GL_TEXTURE_2D / GL_TEXTURE_CUBE_MAP etc.
 							GLuint samplerId = 0;
 							GLSampler samplerState{}; // ES : parametres appliques a la texture
-					} bindings[32];
+					};
+					// (01/12/2026, trr19) 32 -> 40 : le tableau est INDEXE par le numero de binding ; le jeu global de
+					// NkRender3D a les bindings 32 a 35 (les reflets dans l'ecran). Au-dela : ignore (UpdateDescriptorSets,
+					// ApplyDescriptors), au lieu d'ecrire hors du tableau. Avant : `} bindings[32];`
+					static constexpr uint32 kMaxLiaisons = 40;
+					Binding bindings[kMaxLiaisons];
 			};
 
 			// Fence GL → GLsync

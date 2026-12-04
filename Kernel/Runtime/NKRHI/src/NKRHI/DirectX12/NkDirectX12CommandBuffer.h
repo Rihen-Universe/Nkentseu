@@ -82,6 +82,10 @@ namespace nkentseu {
 			void DispatchIndirect(NkBufferHandle buf, uint64 off) override;
 
 			void CopyBuffer(NkBufferHandle s, NkBufferHandle d, const NkBufferCopyRegion &r) override;
+			// (02/12/2026, trr25) un VRAI remplissage sur DX12 (ClearUnorderedAccessViewUint sur une vue RAW de la plage,
+			// puis une barriere UAV) ; un refus (tampon introuvable, sans UAV, plage non multiple de 4, plus de place pour
+			// les descripteurs) est ecrit dans le journal et rien n'est efface : jamais un succes menteur.
+			void ClearBuffer(NkBufferHandle buffer, uint32 value, uint64 offset, uint64 size) override;
 			void CopyBufferToTexture(NkBufferHandle s, NkTextureHandle d, const NkBufferTextureCopyRegion &r) override;
 			void CopyTextureToBuffer(NkTextureHandle s, NkBufferHandle d, const NkBufferTextureCopyRegion &r) override;
 			void CopyTexture(NkTextureHandle s, NkTextureHandle d, const NkTextureCopyRegion &r) override;
@@ -107,6 +111,8 @@ namespace nkentseu {
 			// création du pipeline a échoué, on saute PushConstants/BindDescriptorSet/Draw pour
 			// éviter SetRoot*/Draw sur une command list sans root sig (SIGSEGV driver).
 			bool mRootSigBound = false;
+			// (02/12/2026, trr23) la passe refusee (une cible detruite encore liee) : ses traces sont sautes
+			bool mPasseRejetee = false;
 			uint64 mActiveColorTexIds[8]{};
 			uint32 mActiveColorCount = 0;
 			uint64 mActiveDepthTexId = 0;
@@ -128,9 +134,9 @@ namespace nkentseu {
 			// depuis le dernier BeginRenderPass ; à chaque bind on ré-émet l'INTÉGRALITÉ de l'état
 			// fusionné dans un bloc de ring frais → le set 0 survit aux re-binds du set 1.
 			static constexpr uint32 kMergedCbv = 32;  // NUM_CBV (b0..b31, inclut MPC_UBO @ b25)
-			static constexpr uint32 kMergedSrv = 32;  // NUM_SRV
+			static constexpr uint32 kMergedSrv = 40;  // NUM_SRV (trr19 : 32 -> 40)
 			static constexpr uint32 kMergedUav = 8;	  // NUM_UAV
-			static constexpr uint32 kMergedSamp = 32; // NUM_SAMP
+			static constexpr uint32 kMergedSamp = 40; // NUM_SAMP (trr19 : 32 -> 40)
 			uint32 mMergedCbv[kMergedCbv]{};
 			uint32 mMergedSrv[kMergedSrv]{};
 			uint32 mMergedUav[kMergedUav]{};

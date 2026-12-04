@@ -92,6 +92,11 @@ namespace nkentseu {
 			uint32 rtvCount = 0;
 			ID3D11DepthStencilView *dsv = nullptr;
 			uint32 w = 0, h = 0;
+			// (02/12/2026, trr23) les textures des vues ci-dessus (rtvs[i] <- colorTexIds[i], dsv <- depthTexId) et la
+			// generation de leur derniere verification (NkLiaisonsOrphelines.h) : une cible detruite est retiree.
+			uint64 colorTexIds[8] = {};
+			uint64 depthTexId = 0;
+			uint64 generation = 0;
 	};
 
 	struct NkDX11DescSetLayout {
@@ -108,9 +113,19 @@ namespace nkentseu {
 					ID3D11SamplerState *ss = nullptr;
 					uint32 slot = 0;
 					NkDescriptorType type{};
+					// (02/12/2026, trr23) les objets dont viennent les pointeurs bruts ci-dessus : a la verification,
+					// un objet detruit voit ses vues RETIREES (jamais relues). 0 = rien.
+					uint64 texId = 0;
+					uint64 bufId = 0;
+					uint64 sampId = 0;
 			};
 
-			Slot slots[32];
+			uint64 generation = 0; // (trr23) la generation de la derniere verification
+
+			// (01/12/2026, trr19) 32 -> 40 : le jeu global de NkRender3D compte 31 entrees, 35 avec les reflets dans
+			// l'ecran (bindings 32 a 35). Au-dela : ignore (UpdateDescriptorSets). Avant : `Slot slots[32];`
+			static constexpr uint32 kMaxSlots = 40;
+			Slot slots[kMaxSlots];
 			uint32 count = 0;
 			uint64 layoutId = 0;
 	};
@@ -267,8 +282,27 @@ namespace nkentseu {
 			static constexpr uint32 kPushConstantReg = 13;	  // b13 (doit matcher le générateur HLSL)
 			static constexpr uint32 kPushConstantBytes = 256; // multiple de 16, couvre maxPushConstantBytes=128
 			const NkDX11Pipeline *GetPipeline(uint64 id) const;
-			const NkDX11DescSet *GetDescSet(uint64 id) const;
-			const NkDX11Framebuffer *GetFBO(uint64 id) const;
+			// (02/12/2026, trr23) NON const : le jeu et le framebuffer sont VERIFIES avant d'etre rendus (une ressource
+			// detruite depuis leur derniere verification voit sa vue retiree : NkLiaisonsOrphelines.h). Avant : const.
+			const NkDX11DescSet *GetDescSet(uint64 id);
+			const NkDX11Framebuffer *GetFBO(uint64 id);
+
+			/// @brief (trr23) Le nombre de liaisons orphelines retirees (une vue d'une ressource detruite encore liee).
+			uint64 LiaisonsOrphelines() const {
+				return mLiaisonsOrphelines;
+			}
+
+			/// @brief (trr23) Le banc des erreurs du peripherique : passe un HRESULT par le MEME chemin que Submit et
+			/// Present (VerifierRetrait), sans rien soumettre. Reserve au banc NkRhiBancErreurs.
+			void BancSimulerRetour(const char *ou, HRESULT hr) {
+				VerifierRetrait(ou, hr);
+			}
+
+			/// @brief (trr23) Les objets vivants (textures, tampons, echantillonneurs, pipelines, jeux, framebuffers).
+			uint64 ObjetsVivants() const {
+				return (uint64)mTextures.Size() + (uint64)mBuffers.Size() + (uint64)mSamplers.Size() +
+					   (uint64)mPipelines.Size() + (uint64)mDescSets.Size() + (uint64)mFramebuffers.Size();
+			}
 			void ApplyDescSet(uint64 id);
 			void ApplyPipeline(uint64 id);
 
@@ -293,6 +327,15 @@ namespace nkentseu {
 			}
 
 			NkAtomic<uint64> mNextId{0};
+
+			// (02/12/2026, trr23) les liaisons orphelines (NkLiaisonsOrphelines.h)
+			void VerifierJeu(NkDX11DescSet &ds);
+			void VerifierFramebuffer(NkDX11Framebuffer &fb);
+			void NoterLiaisonOrpheline(const char *quoi, uint64 id, uint32 liaison);
+			uint64 mGenerationDestructions = 1; // monte a chaque texture, tampon ou echantillonneur detruit
+			uint64 mLiaisonsOrphelines = 0;
+			// (trr23) le retour de la presentation et du retrait lu : NkIDevice::NoterErreurPeripherique
+			void VerifierRetrait(const char *ou, HRESULT hr);
 
 			ID3D11Device1 *mDevice = nullptr;
 			ID3D11DeviceContext1 *mContext = nullptr;

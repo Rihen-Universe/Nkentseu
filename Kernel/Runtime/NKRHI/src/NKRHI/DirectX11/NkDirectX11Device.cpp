@@ -7,6 +7,7 @@
 #include "NkDirectX11CommandBuffer.h"
 #include "NKRHI/Core/NkGpuPolicy.h"
 #include "NKLogger/NkLog.h"
+#include "NKRHI/Core/NkLiaisonsOrphelines.h" // (02/12/2026, trr23)
 #include "NKMemory/NkAllocator.h"
 #include "NKSL/ShaderConvert/NkShaderConvert.h" // NkShaderCache : cache du DXBC compilé
 #include <cstring>
@@ -712,6 +713,7 @@ namespace nkentseu {
 		NK_DX11_SAFE(it->uav);
 		NK_DX11_SAFE(it->buf);
 		mBuffers.Erase(h.id);
+		++mGenerationDestructions; // (trr23) les jeux qui le liaient seront reverifies
 		h.id = 0;
 	}
 
@@ -1083,6 +1085,7 @@ namespace nkentseu {
 			NK_DX11_SAFE(it->uav);
 		}
 		mTextures.Erase(h.id);
+		++mGenerationDestructions; // (trr23) les jeux et framebuffers qui la liaient seront reverifies
 		h.id = 0;
 	}
 
@@ -1156,6 +1159,7 @@ namespace nkentseu {
 			return;
 		NK_DX11_SAFE(it->ss);
 		mSamplers.Erase(h.id);
+		++mGenerationDestructions; // (trr23)
 		h.id = 0;
 	}
 
@@ -1487,14 +1491,19 @@ namespace nkentseu {
 		fb.h = d.height;
 		for (uint32 i = 0; i < d.colorAttachments.Size(); i++) {
 			auto it = mTextures.Find(d.colorAttachments[i].id);
-			if (it)
+			if (it) {
+				fb.colorTexIds[fb.rtvCount] = d.colorAttachments[i].id; // (trr23)
 				fb.rtvs[fb.rtvCount++] = it->rtv;
+			}
 		}
 		if (d.depthAttachment.IsValid()) {
 			auto it = mTextures.Find(d.depthAttachment.id);
-			if (it)
+			if (it) {
 				fb.dsv = it->dsv;
+				fb.depthTexId = d.depthAttachment.id; // (trr23)
+			}
 		}
+		fb.generation = mGenerationDestructions; // (trr23) verifie a sa creation
 		uint64 hid = NextId();
 		mFramebuffers[hid] = fb;
 		NkFramebufferHandle h;
@@ -1559,6 +1568,8 @@ namespace nkentseu {
 					break;
 				}
 			if (!slot) {
+				if (ds.count >= NkDX11DescSet::kMaxSlots) // (trr19) garde : jamais hors du tableau
+					continue;
 				slot = &ds.slots[ds.count++];
 				slot->slot = w.binding;
 			}
@@ -1572,6 +1583,8 @@ namespace nkentseu {
 					// le binder en SRV (VS/PS skinning) ou UAV (compute).
 					slot->srv = bit->srv;
 					slot->uav = bit->uav;
+					slot->bufId = w.buffer.id; // (trr23) d'ou viennent ces pointeurs
+					slot->texId = 0;
 				}
 			}
 			if (w.texture.IsValid()) {
@@ -1579,6 +1592,8 @@ namespace nkentseu {
 				if (tit) {
 					slot->srv = tit->srv;
 					slot->uav = tit->uav;
+					slot->texId = w.texture.id; // (trr23)
+					slot->bufId = 0;
 					slot->kind = slot->ss ? NkDX11DescSet::Slot::TextureAndSampler : NkDX11DescSet::Slot::Texture;
 				}
 			}
@@ -1586,6 +1601,7 @@ namespace nkentseu {
 				auto sit2 = mSamplers.Find(w.sampler.id);
 				if (sit2) {
 					slot->ss = sit2->ss;
+					slot->sampId = w.sampler.id; // (trr23)
 					slot->kind = slot->srv ? NkDX11DescSet::Slot::TextureAndSampler : NkDX11DescSet::Slot::Sampler;
 				}
 			}
@@ -1596,6 +1612,10 @@ namespace nkentseu {
 		auto it = mDescSets.Find(id);
 		if (!it)
 			return;
+		if (it->generation != mGenerationDestructions) { // (trr23) jamais une vue d'une ressource detruite
+			threading::NkScopedLockMutex lock(mMutex);
+			VerifierJeu(*it);
+		}
 		for (uint32 i = 0; i < it->count; i++) {
 			auto &s = it->slots[i];
 			switch (s.kind) {
@@ -1685,6 +1705,7 @@ namespace nkentseu {
 			if (dx)
 				dx->Execute(this);
 		}
+		VerifierRetrait("Submit (ExecuteCommandList)", S_OK); // (trr23) un retrait du peripherique ne reste pas muet
 		if (fence.IsValid()) {
 			auto it = mFences.Find(fence.id);
 			if (it)
@@ -1699,6 +1720,7 @@ namespace nkentseu {
 		const UINT syncInterval = mVsync ? 1u : 0u;
 		const UINT flags = (!mVsync && mAllowTearing) ? DXGI_PRESENT_ALLOW_TEARING : 0u;
 		HRESULT phr = mSwapchain->Present(syncInterval, flags);
+		VerifierRetrait("Present", phr); // (trr23) lu, jamais ignore
 		// DIAG gated (NK_DX11_PRESENT_DIAG) : log si Present ne renvoie pas S_OK
 		// (DXGI_STATUS_OCCLUDED=0x087A0001, DEVICE_REMOVED=0x887A0005...) + la taille
 		// courante -> sert à diagnostiquer le "figeage après maximize" (occlusion).
@@ -1839,14 +1861,111 @@ namespace nkentseu {
 		return it;
 	}
 
-	const NkDX11DescSet *NkDirectX11Device::GetDescSet(uint64 id) const {
+	// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkLiaisonsOrphelines.h). Le jeu et le framebuffer gardent des
+	// pointeurs BRUTS de vues ; une texture, un tampon ou un echantillonneur detruit fait monter la generation, et la
+	// porte suivante (GetDescSet, GetFBO, ApplyDescSet) reverifie : la vue d'un objet disparu est RETIREE, jamais relue.
+	// Le cout : une comparaison d'entiers par liaison tant que rien n'est detruit. Avant : `return it;` sans verification.
+	const NkDX11DescSet *NkDirectX11Device::GetDescSet(uint64 id) {
 		auto it = mDescSets.Find(id);
+		if (it && it->generation != mGenerationDestructions) {
+			threading::NkScopedLockMutex lock(mMutex);
+			VerifierJeu(*it);
+		}
 		return it;
 	}
 
-	const NkDX11Framebuffer *NkDirectX11Device::GetFBO(uint64 id) const {
+	const NkDX11Framebuffer *NkDirectX11Device::GetFBO(uint64 id) {
 		auto it = mFramebuffers.Find(id);
+		if (it && it->generation != mGenerationDestructions) {
+			threading::NkScopedLockMutex lock(mMutex);
+			VerifierFramebuffer(*it);
+		}
 		return it;
+	}
+
+	void NkDirectX11Device::NoterLiaisonOrpheline(const char *quoi, uint64 id, uint32 liaison) {
+		++mLiaisonsOrphelines;
+		if (mLiaisonsOrphelines <= kNkRhiLiaisonsJournalMax)
+			NK_DX11_ERR("LIAISON ORPHELINE : %s #%llu detruit(e) encore lie(e) (liaison %u) : vue retiree, jamais relue "
+						"(%llu en tout)\n",
+						quoi, (unsigned long long)id, (unsigned)liaison, (unsigned long long)mLiaisonsOrphelines);
+	}
+
+	void NkDirectX11Device::VerifierJeu(NkDX11DescSet &ds) {
+		if (NkRhiLiaisonsMutation())
+			return; // la contre-epreuve du banc : la verification coupee (le comportement d'avant)
+		for (uint32 i = 0; i < ds.count; i++) {
+			auto &s = ds.slots[i];
+			bool touche = false;
+			if (s.bufId != 0 && !mBuffers.Find(s.bufId)) {
+				NoterLiaisonOrpheline("tampon", s.bufId, s.slot);
+				s.buf = nullptr;
+				s.srv = nullptr;
+				s.uav = nullptr;
+				s.bufId = 0;
+				touche = true;
+			}
+			if (s.texId != 0 && !mTextures.Find(s.texId)) {
+				NoterLiaisonOrpheline("texture", s.texId, s.slot);
+				s.srv = nullptr;
+				s.uav = nullptr;
+				s.texId = 0;
+				touche = true;
+			}
+			if (s.sampId != 0 && !mSamplers.Find(s.sampId)) {
+				NoterLiaisonOrpheline("echantillonneur", s.sampId, s.slot);
+				s.ss = nullptr;
+				s.sampId = 0;
+				touche = true;
+			}
+			if (touche) { // le genre suit ce qui reste (seulement pour une liaison retouchee ici)
+				if (s.kind == NkDX11DescSet::Slot::Buffer)
+					s.kind = s.buf ? NkDX11DescSet::Slot::Buffer : NkDX11DescSet::Slot::None;
+				else if (s.srv || s.uav)
+					s.kind = s.ss ? NkDX11DescSet::Slot::TextureAndSampler : NkDX11DescSet::Slot::Texture;
+				else
+					s.kind = s.ss ? NkDX11DescSet::Slot::Sampler : NkDX11DescSet::Slot::None;
+			}
+		}
+		ds.generation = mGenerationDestructions;
+	}
+
+	void NkDirectX11Device::VerifierFramebuffer(NkDX11Framebuffer &fb) {
+		if (NkRhiLiaisonsMutation())
+			return;
+		for (uint32 i = 0; i < fb.rtvCount && i < 8; i++)
+			if (fb.colorTexIds[i] != 0 && !mTextures.Find(fb.colorTexIds[i])) {
+				NoterLiaisonOrpheline("cible de couleur", fb.colorTexIds[i], i);
+				fb.rtvs[i] = nullptr;
+				fb.colorTexIds[i] = 0;
+			}
+		if (fb.depthTexId != 0 && !mTextures.Find(fb.depthTexId)) {
+			NoterLiaisonOrpheline("cible de profondeur", fb.depthTexId, 0);
+			fb.dsv = nullptr;
+			fb.depthTexId = 0;
+		}
+		fb.generation = mGenerationDestructions;
+	}
+
+	// (02/12/2026, trr23, demande de noyaux-vitesse) le retour lu, jamais ignore : un HRESULT d'echec, ou un retrait du
+	// peripherique, devient l'erreur nommee de NkIDevice (la premiere, journalisee une fois).
+	void NkDirectX11Device::VerifierRetrait(const char *ou, HRESULT hr) {
+		if (mErreurPeripherique != NkErreurPeripherique::NK_AUCUNE || NkRhiSoumissionMutation())
+			return;
+		HRESULT rr = mDevice ? mDevice->GetDeviceRemovedReason() : S_OK;
+		if (SUCCEEDED(hr) && SUCCEEDED(rr))
+			return;
+		const HRESULT code = FAILED(rr) ? rr : hr;
+		NkErreurPeripherique e = NkErreurPeripherique::NK_SOUMISSION_REFUSEE;
+		if (code == DXGI_ERROR_DEVICE_REMOVED || code == DXGI_ERROR_DEVICE_HUNG || code == DXGI_ERROR_DEVICE_RESET ||
+			code == DXGI_ERROR_DRIVER_INTERNAL_ERROR)
+			e = NkErreurPeripherique::NK_PERIPHERIQUE_PERDU;
+		else if (code == E_OUTOFMEMORY)
+			e = NkErreurPeripherique::NK_MEMOIRE_EPUISEE;
+		else if (hr == DXGI_STATUS_OCCLUDED || hr == DXGI_ERROR_WAS_STILL_DRAWING)
+			return; // pas des erreurs : une fenetre cachee, une image pas encore prete
+		if (NoterErreurPeripherique(e, ou, (int64)(uint32)code))
+			NK_DX11_ERR("ERREUR DU PERIPHERIQUE : %s\n", mErreurPeripheriqueTexte);
 	}
 
 	// =============================================================================
