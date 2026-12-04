@@ -227,6 +227,19 @@ namespace nkentseu {
 			// --- Android specifics ---
 			bool hideSystemUI = false;	  // Masquer status bar + navigation bar
 			bool lockOrientation = false; // Empêcher la rotation
+			/// @brief (02/12/2026, unkeny-suite-11) L'IMAGE SOUS LA DÉCOUPE (l'encoche, le trou de la caméra) : vrai, la
+			///        fenêtre s'étend sous la découpe des bords COURTS, en portrait comme en paysage (Android 9, API 28+ :
+			///        LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES). La zone sûre (GetSafeAreaInsets) dit alors où est la
+			///        découpe, pour que l'interface l'évite. Faux (le défaut) : rien ne change, le système laisse une bande
+			///        noire en paysage (le mode DEFAULT). Ignoré hors d'Android.
+			bool cutoutShortEdges = false;
+			/// @brief (02/12/2026, unkeny-suite-11) « LIBRE » : vrai, NK_SCREEN_ORIENTATION_AUTO suit le capteur EN
+			///        RESPECTANT le verrou de rotation que l'utilisateur a mis sur son téléphone (Android :
+			///        SCREEN_ORIENTATION_FULL_USER, 13). Faux (le défaut) : AUTO suit le capteur même verrou mis
+			///        (SCREEN_ORIENTATION_FULL_SENSOR, 10), comme avant. Lu à chaque SetScreenOrientation : changer ce champ
+			///        (ConfigData()) puis rappeler SetScreenOrientation(AUTO) passe de « capteur » à « libre » en cours
+			///        de jeu. Ignoré hors d'Android.
+			bool autoRotateRespectsUserLock = false;
 
 			// --- Web / WASM ---
 			NkWebInputOptions webInput;

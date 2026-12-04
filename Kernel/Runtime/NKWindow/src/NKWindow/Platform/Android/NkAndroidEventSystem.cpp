@@ -490,7 +490,17 @@ namespace nkentseu {
 					}
 					NkWindowResizeEvent event(window.mData.mWidth, window.mData.mHeight, prevWidth, prevHeight);
 					gAndroidEventSystem->Enqueue_Public(event, id);
+					// (02/12/2026, unkeny-suite-11) Apres une rotation, la zone sure est recalculee ici (pas encore
+					// a APP_CMD_CONFIG_CHANGED) ; l'orientation n'est emise qu'une fois (elle ne change plus).
+					NkAndroidOnDisplayChanged(window);
 				});
+				break;
+			}
+			case APP_CMD_CONFIG_CHANGED: {
+				// (02/12/2026, unkeny-suite-11) L'ECRAN A TOURNE (ou la configuration a change) : le manifeste de
+				// Jenga declare configChanges=orientation|screenSize, l'activite n'est donc pas recreee et la colle
+				// vient de relire app->config. NkWindowOrientationChangedEvent si l'angle ou la forme change.
+				ForEachAndroidWindow([&](NkWindow &window, NkWindowId /*id*/) { NkAndroidOnDisplayChanged(window); });
 				break;
 			}
 			case APP_CMD_DESTROY: {

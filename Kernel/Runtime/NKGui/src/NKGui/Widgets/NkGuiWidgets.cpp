@@ -6268,7 +6268,15 @@ namespace nkentseu {
 			if (!text || !*text || !ctx.font || !ctx.font->Valid())
 				return;
 			const float32 padX = 9.f, padY = 6.f;
-			const float32 tw = ctx.font->MeasureWidth(text);
+			// (03/12) LE RACCOURCI A DROITE : « Enregistrer\tCtrl+S ». Ce qui suit la PREMIERE
+			// tabulation est le raccourci, peint a droite et plus pale par `EndFrame`. Sans
+			// tabulation, la largeur est celle d'avant, au pixel pres.
+			const char *tab = text;
+			while (*tab && *tab != '\t')
+				++tab;
+			const float32 ecart = 18.f;
+			const float32 tw = *tab ? ctx.font->MeasureWidth(text, tab) + ecart + ctx.font->MeasureWidth(tab + 1)
+									: ctx.font->MeasureWidth(text);
 			const float32 th = ctx.font->LineHeight();
 			const NkVec2 m = ctx.input.mousePos;
 			NkRect r = {m.x + 14.f, m.y + 18.f, tw + padX * 2.f, th + padY * 2.f};

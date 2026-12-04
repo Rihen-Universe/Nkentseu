@@ -4,6 +4,7 @@
 // =============================================================================
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKGui/Core/NkGuiFont.h"
+#include "NKGui/Core/NkGuiSondeBulles.h" // (03/12) la sonde des bulles : elements sans infobulle
 #include "NKPlatform/NkEnv.h" // NK_GUI_INTROSPECT : activation sans recompiler
 #include <cstddef> // offsetof — table de description des jetons
 #include <cstdlib> // getenv : la mutation de banc de la garde des sentinelles
@@ -135,6 +136,9 @@ namespace nkentseu {
 			// (10/10) LE FOCUS DE PANNEAU : une modale dessinee a l'image d'avant (le kit
 			// compte `modalDepth`, l'hote declare `appModal`) -- lu AVANT leur remise a zero.
 			const bool modalePrec = modalDepth > 0 || appModal;
+			// (03/12) LA SONDE DES BULLES (NkGuiSondeBulles.h) : boutons relaches AVANT NewFrame
+			// (jamais de clic), pas de temps fixe. Sans NK_SONDE_BULLES, un test de booleen.
+			NkGuiSondeBullesDebutImage(*this, dt);
 			input.dt = dt;
 			// Un rectangle pose et jamais consomme (widget conditionnel non
 			// atteint) ne doit pas s'appliquer a la frame suivante.
@@ -235,9 +239,14 @@ namespace nkentseu {
 				introspect.notes.Clear();
 				introspect.perdues = 0;
 			}
+			// (03/12) la souris VIRTUELLE de la sonde des bulles (l'hote a pose la sienne avant).
+			NkGuiSondeBullesSouris(*this);
 		}
 
 		void NkGuiContext::EndFrame() noexcept {
+			// (03/12) LA SONDE DES BULLES lit la bulle posee et la retire (jamais peinte sous sonde) ;
+			// une fois le releve ecrit, elle dessine ses boites. Sans elle, un test de booleen.
+			NkGuiSondeBullesAvantFin(*this);
 			// (09/11) LES POPUPS AU PREMIER PLAN, juste avant l'infobulle (voir `popupPlanDebut`). SAUF si une modale a ete
 			// peinte cette image (`modalDepth`) : la modale est la surface du dessus (un popup ouvert dedans est deja peint
 			// apres son fond), et l'ordre de ces images-la reste celui d'avant, a l'identique.
@@ -247,10 +256,30 @@ namespace nkentseu {
 			if (tooltipPose && font && font->Valid()) {
 				tooltipPose = false;
 				dlOverlay.PushClipRect({0.f, 0.f, 1.0e9f, 1.0e9f}, false);
-				dlOverlay.AddRectFilled(tooltipRect, NkColor{24, 26, 32, 245}, theme.rounding);
+				// (03/12) AU THEME DE L'APPLICATION : le fond etait un gris-noir FIXE {24, 26, 32, 245},
+				// et un theme clair y peignait son texte sombre (illisible). Le fond est la carte du
+				// theme, le texte son texte ; le raccourci (apres la tabulation) a droite, en pale.
+				// Contre-epreuve : NK_BULLE_MUTATION=fixe rend le fond d'avant.
+				static const bool kFondFixe = []() {
+					const char *v = nkentseu::env::GetEnvVar("NK_BULLE_MUTATION");
+					return v && v[0] == 'f';
+				}();
+				NkColor fond = kFondFixe ? NkColor{24, 26, 32, 245} : theme.card;
+				fond.a = 250;
+				dlOverlay.AddRectFilled(tooltipRect, fond, theme.rounding);
 				dlOverlay.AddRect(tooltipRect, theme.border, 1.f, theme.rounding);
+				int32 tab = 0;
+				while (tooltipTexte[tab] && tooltipTexte[tab] != '\t')
+					++tab;
 				dlOverlay.AddText(font->Face(), font->TexId(), {tooltipRect.x + tooltipPadX, tooltipBase}, tooltipTexte,
-								  theme.text);
+								  theme.text, -1.f, 0.f, tooltipTexte + tab);
+				if (tooltipTexte[tab] == '\t' && tooltipTexte[tab + 1]) {
+					const char *rac = tooltipTexte + tab + 1;
+					const float32 rw = font->MeasureWidth(rac);
+					dlOverlay.AddText(font->Face(), font->TexId(),
+									  {tooltipRect.x + tooltipRect.w - tooltipPadX - rw, tooltipBase}, rac,
+									  theme.textMuted);
+				}
 				dlOverlay.PopClipRect();
 			}
 			// ── Fenêtres : fusionner leurs draw-lists dans `dl` TRIÉES par z-order
@@ -337,6 +366,8 @@ namespace nkentseu {
 			input.wheel = 0.f; // molette consommée
 			input.wheelH = 0.f;
 			input.ClearPerFrameText(); // texte/touches consommés
+			// (03/12) la sonde des bulles compare l'image FINALE (fenetres fusionnees) a sa reference.
+			NkGuiSondeBullesApresFin(*this);
 		}
 
 		void NkGuiContext::PushId(const char *s) noexcept {
