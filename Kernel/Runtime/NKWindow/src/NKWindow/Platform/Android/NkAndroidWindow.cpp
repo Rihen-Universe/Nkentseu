@@ -13,6 +13,7 @@
 #include "NKWindow/Core/NkWindowAudit.h" // refus NOMME (BgColor)
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
+#include "NKEvent/NkWindowEvent.h" // (02/12/2026, unkeny-suite-11) l'orientation et la zone sure, emises
 #include "NKMemory/NkAllocator.h" // NkGetDefaultAllocator().New/Delete (regle maison : pas de new/delete)
 #include "NKCore/NkAtomic.h"
 #include "NKFileSystem/NkFile.h"
@@ -581,6 +582,51 @@ namespace nkentseu {
 			window.mData.mSafeArea.bottom = getInset("getSystemWindowInsetBottom");
 			window.mData.mSafeArea.left = getInset("getSystemWindowInsetLeft");
 			window.mData.mSafeArea.right = getInset("getSystemWindowInsetRight");
+
+			// (02/12/2026, unkeny-suite-11) L'image sous la decoupe (cutoutShortEdges) : la zone sure dit OU est la
+			// decoupe (DisplayCutout.getSafeInset*, API 28+), pour que l'interface l'evite. Le plus grand des deux
+			// retraits, cote par cote. Sans ce reglage, rien ne change (la fenetre ne recouvre pas la decoupe).
+			if (window.ConfigData().cutoutShortEdges) {
+				jmethodID getCutout = env->GetMethodID(insetsClass, "getDisplayCutout", "()Landroid/view/DisplayCutout;");
+				if (!getCutout || env->ExceptionCheck()) {
+					env->ExceptionClear();
+					break;
+				}
+				jobject cutout = env->CallObjectMethod(insetsObj, getCutout);
+				if (env->ExceptionCheck()) {
+					env->ExceptionClear();
+					cutout = nullptr;
+				}
+				if (!cutout) {
+					break; // pas de decoupe sous la fenetre (ou pas de decoupe du tout)
+				}
+				jclass cutoutClass = env->GetObjectClass(cutout);
+				if (cutoutClass) {
+					auto lireDecoupe = [&](const char *methodName) -> float {
+						jmethodID method = env->GetMethodID(cutoutClass, methodName, "()I");
+						if (!method || env->ExceptionCheck()) {
+							env->ExceptionClear();
+							return 0.0f;
+						}
+						const jint value = env->CallIntMethod(cutout, method);
+						if (env->ExceptionCheck()) {
+							env->ExceptionClear();
+							return 0.0f;
+						}
+						return static_cast<float>(value);
+					};
+					const float t = lireDecoupe("getSafeInsetTop");
+					const float b = lireDecoupe("getSafeInsetBottom");
+					const float l = lireDecoupe("getSafeInsetLeft");
+					const float r = lireDecoupe("getSafeInsetRight");
+					window.mData.mSafeArea.top = t > window.mData.mSafeArea.top ? t : window.mData.mSafeArea.top;
+					window.mData.mSafeArea.bottom = b > window.mData.mSafeArea.bottom ? b : window.mData.mSafeArea.bottom;
+					window.mData.mSafeArea.left = l > window.mData.mSafeArea.left ? l : window.mData.mSafeArea.left;
+					window.mData.mSafeArea.right = r > window.mData.mSafeArea.right ? r : window.mData.mSafeArea.right;
+					env->DeleteLocalRef(cutoutClass);
+				}
+				env->DeleteLocalRef(cutout);
+			}
 		} while (false);
 
 		if (insetsClass) {
@@ -618,6 +664,11 @@ namespace nkentseu {
 			jmethodID setRequestedOrientation = env->GetMethodID(actClass, "setRequestedOrientation", "(I)V");
 			if (setRequestedOrientation) {
 				jint requested = 10; // ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+				// (02/12/2026, unkeny-suite-11) « LIBRE » : le capteur, mais le verrou de rotation de l'utilisateur
+				// respecte (NkWindowConfig::autoRotateRespectsUserLock ; faux par defaut : rien ne change).
+				if (window.ConfigData().autoRotateRespectsUserLock) {
+					requested = 13; // ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+				}
 				if (orientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT) {
 					requested = 1; // SCREEN_ORIENTATION_PORTRAIT
 				} else if (orientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE) {
@@ -636,6 +687,324 @@ namespace nkentseu {
 
 		NkAndroidReleaseJniEnv(app, attached);
 		return ok;
+	}
+
+	// =========================================================================
+	// (02/12/2026, unkeny-suite-11) L'IMAGE SOUS LA DECOUPE (SHORT_EDGES)
+	// =========================================================================
+	// ⚠️ SUR LE FIL DE L'INTERFACE, JAMAIS SUR CELUI DU JEU. Window.setAttributes passe par
+	//    WindowManagerGlobal.updateViewLayout, qui fait View.setLayoutParams puis requestLayout :
+	//    ViewRootImpl.checkThread leve CalledFromWrongThreadException depuis le fil d'android_main
+	//    (la vue a moitie changee, le gestionnaire de fenetres non). Sans Java a nous, le seul code
+	//    natif qui tourne sur le fil de l'interface, ce sont les rappels d'ANativeActivity : on
+	//    enveloppe celui du focus (celui de la colle d'abord, puis le notre), et la decoupe se pose
+	//    a chaque prise de focus (idempotent : rien ne bouge si le mode y est deja).
+	static void (*sNkGlueOnWindowFocusChanged)(ANativeActivity *, int) = nullptr;
+	static volatile bool sNkDecoupeDemandee = false;
+	static volatile bool sNkDecoupePosee = false;
+
+	/// Pose LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES (1) sur la fenetre de `activity`. `env` : celui du fil de
+	/// l'interface (activity->env). API < 28 : le champ n'existe pas, l'erreur est effacee, rien ne change.
+	static bool NkAndroidPoserDecoupeSurFilUi(ANativeActivity *activity, JNIEnv *env) {
+		if (!activity || !activity->clazz || !env) {
+			return false;
+		}
+		bool ok = false;
+		jobject act = activity->clazz;
+		jclass actClass = env->GetObjectClass(act);
+		jobject windowObj = nullptr;
+		jclass windowClass = nullptr;
+		jobject lp = nullptr;
+		jclass lpClass = nullptr;
+		do {
+			if (!actClass) {
+				break;
+			}
+			jmethodID getWindow = env->GetMethodID(actClass, "getWindow", "()Landroid/view/Window;");
+			if (!getWindow || env->ExceptionCheck()) {
+				env->ExceptionClear();
+				break;
+			}
+			windowObj = env->CallObjectMethod(act, getWindow);
+			if (!windowObj || env->ExceptionCheck()) {
+				env->ExceptionClear();
+				break;
+			}
+			windowClass = env->GetObjectClass(windowObj);
+			if (!windowClass) {
+				break;
+			}
+			jmethodID getAttributes =
+				env->GetMethodID(windowClass, "getAttributes", "()Landroid/view/WindowManager$LayoutParams;");
+			jmethodID setAttributes =
+				env->GetMethodID(windowClass, "setAttributes", "(Landroid/view/WindowManager$LayoutParams;)V");
+			if (!getAttributes || !setAttributes || env->ExceptionCheck()) {
+				env->ExceptionClear();
+				break;
+			}
+			lp = env->CallObjectMethod(windowObj, getAttributes);
+			if (!lp || env->ExceptionCheck()) {
+				env->ExceptionClear();
+				break;
+			}
+			lpClass = env->GetObjectClass(lp);
+			if (!lpClass) {
+				break;
+			}
+			jfieldID mode = env->GetFieldID(lpClass, "layoutInDisplayCutoutMode", "I");
+			if (!mode || env->ExceptionCheck()) {
+				env->ExceptionClear(); // API < 28 : NoSuchFieldError
+				break;
+			}
+			if (env->GetIntField(lp, mode) == 1) {
+				ok = true; // deja pose : ne pas relancer une mise en page
+				break;
+			}
+			env->SetIntField(lp, mode, 1); // WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+			env->CallVoidMethod(windowObj, setAttributes, lp);
+			if (env->ExceptionCheck()) {
+				env->ExceptionClear();
+				break;
+			}
+			ok = true;
+		} while (false);
+		if (lpClass) {
+			env->DeleteLocalRef(lpClass);
+		}
+		if (lp) {
+			env->DeleteLocalRef(lp);
+		}
+		if (windowClass) {
+			env->DeleteLocalRef(windowClass);
+		}
+		if (windowObj) {
+			env->DeleteLocalRef(windowObj);
+		}
+		if (actClass) {
+			env->DeleteLocalRef(actClass);
+		}
+		return ok;
+	}
+
+	/// Le rappel du focus, ENVELOPPE : celui de la colle d'abord (APP_CMD_GAINED_FOCUS / LOST_FOCUS comme avant),
+	/// puis la decoupe, sur le fil de l'interface. Le refus est DIT, une fois.
+	static void NkAndroidOnWindowFocusChangedUi(ANativeActivity *activity, int hasFocus) {
+		if (sNkGlueOnWindowFocusChanged) {
+			sNkGlueOnWindowFocusChanged(activity, hasFocus);
+		}
+		if (hasFocus && sNkDecoupeDemandee && activity) {
+			const bool ok = NkAndroidPoserDecoupeSurFilUi(activity, activity->env);
+			if (ok && !sNkDecoupePosee) {
+				logger.Info("[NKWindow] decoupe : l'image s'etend sous la decoupe des bords courts (SHORT_EDGES)");
+			} else if (!ok && !sNkDecoupePosee) {
+				logger.Warn("[NKWindow] decoupe : SHORT_EDGES refuse (Android < 9, ou fenetre absente) ; la bande "
+							"noire du mode DEFAULT reste");
+			}
+			sNkDecoupePosee = true;
+		}
+	}
+
+	/// Demande la decoupe SHORT_EDGES : enveloppe le rappel du focus (une seule fois). Appelee sur le fil du jeu, a
+	/// la creation de la fenetre ; la pose elle-meme a lieu sur le fil de l'interface, a la prise de focus.
+	static void NkAndroidDemanderDecoupe(android_app *app) {
+		if (!app || !app->activity || !app->activity->callbacks) {
+			return;
+		}
+		sNkDecoupeDemandee = true;
+		ANativeActivityCallbacks *cb = app->activity->callbacks;
+		if (cb->onWindowFocusChanged != &NkAndroidOnWindowFocusChangedUi) {
+			sNkGlueOnWindowFocusChanged = cb->onWindowFocusChanged;
+			cb->onWindowFocusChanged = &NkAndroidOnWindowFocusChangedUi;
+		}
+	}
+
+	// =========================================================================
+	// (02/12/2026, unkeny-suite-11) L'ECRAN A TOURNE : l'angle, la forme, l'evenement
+	// =========================================================================
+	/// L'angle de l'ecran, dans le sens de NkWindowOrientationChangedEvent (rotation PHYSIQUE horaire depuis la
+	/// position naturelle). Display.getRotation rend l'angle du DESSIN, oppose a celui de l'appareil (sa doc :
+	/// tourne de 90 degres a gauche, le dessin tourne de 90 a droite et rend ROTATION_90) : 90 vers 270, 270 vers
+	/// 90. -1 si la lecture echoue.
+	/// (or1, 15:43) `largeur`/`hauteur` (facultatifs) : la taille de l'ecran DANS SA ROTATION (Display.getRealSize),
+	/// fraiche en meme temps que l'angle. app->config, elle, est encore l'ancienne a APP_CMD_WINDOW_RESIZED : la
+	/// forme lue la disait « paysage » juste apres le passage en portrait. 0 si la lecture echoue.
+	static int32 NkAndroidLireRotationDeg(android_app *app, int32 *largeur = nullptr, int32 *hauteur = nullptr) {
+		if (largeur) {
+			*largeur = 0;
+		}
+		if (hauteur) {
+			*hauteur = 0;
+		}
+		if (!app || !app->activity || !app->activity->clazz) {
+			return -1;
+		}
+		JNIEnv *env = nullptr;
+		bool attached = false;
+		if (!NkAndroidAcquireJniEnv(app, &env, &attached)) {
+			return -1;
+		}
+		int32 deg = -1;
+		jobject activity = app->activity->clazz;
+		jclass actClass = env->GetObjectClass(activity);
+		jobject wm = nullptr;
+		jclass wmClass = nullptr;
+		jobject display = nullptr;
+		jclass displayClass = nullptr;
+		do {
+			if (!actClass) {
+				break;
+			}
+			jmethodID getWm = env->GetMethodID(actClass, "getWindowManager", "()Landroid/view/WindowManager;");
+			if (!getWm || env->ExceptionCheck()) {
+				env->ExceptionClear();
+				break;
+			}
+			wm = env->CallObjectMethod(activity, getWm);
+			if (!wm || env->ExceptionCheck()) {
+				env->ExceptionClear();
+				break;
+			}
+			wmClass = env->GetObjectClass(wm);
+			if (!wmClass) {
+				break;
+			}
+			jmethodID getDisplay = env->GetMethodID(wmClass, "getDefaultDisplay", "()Landroid/view/Display;");
+			if (!getDisplay || env->ExceptionCheck()) {
+				env->ExceptionClear();
+				break;
+			}
+			display = env->CallObjectMethod(wm, getDisplay);
+			if (!display || env->ExceptionCheck()) {
+				env->ExceptionClear();
+				break;
+			}
+			displayClass = env->GetObjectClass(display);
+			if (!displayClass) {
+				break;
+			}
+			jmethodID getRotation = env->GetMethodID(displayClass, "getRotation", "()I");
+			if (!getRotation || env->ExceptionCheck()) {
+				env->ExceptionClear();
+				break;
+			}
+			const jint r = env->CallIntMethod(display, getRotation);
+			if (env->ExceptionCheck()) {
+				env->ExceptionClear();
+				break;
+			}
+			deg = static_cast<int32>(((4 - (r & 3)) & 3) * 90);
+			// La taille de l'ecran dans sa rotation : Display.getRealSize(Point) (API 17+).
+			if (largeur || hauteur) {
+				jclass pointClass = env->FindClass("android/graphics/Point");
+				if (!pointClass || env->ExceptionCheck()) {
+					env->ExceptionClear();
+					break;
+				}
+				jmethodID ctor = env->GetMethodID(pointClass, "<init>", "()V");
+				jmethodID getRealSize = env->GetMethodID(displayClass, "getRealSize", "(Landroid/graphics/Point;)V");
+				jfieldID fx = env->GetFieldID(pointClass, "x", "I");
+				jfieldID fy = env->GetFieldID(pointClass, "y", "I");
+				if (!ctor || !getRealSize || !fx || !fy || env->ExceptionCheck()) {
+					env->ExceptionClear();
+					env->DeleteLocalRef(pointClass);
+					break;
+				}
+				jobject point = env->NewObject(pointClass, ctor);
+				if (point && !env->ExceptionCheck()) {
+					env->CallVoidMethod(display, getRealSize, point);
+					if (!env->ExceptionCheck()) {
+						if (largeur) {
+							*largeur = static_cast<int32>(env->GetIntField(point, fx));
+						}
+						if (hauteur) {
+							*hauteur = static_cast<int32>(env->GetIntField(point, fy));
+						}
+					}
+					env->ExceptionClear();
+				} else {
+					env->ExceptionClear();
+				}
+				if (point) {
+					env->DeleteLocalRef(point);
+				}
+				env->DeleteLocalRef(pointClass);
+			}
+		} while (false);
+		if (displayClass) {
+			env->DeleteLocalRef(displayClass);
+		}
+		if (display) {
+			env->DeleteLocalRef(display);
+		}
+		if (wmClass) {
+			env->DeleteLocalRef(wmClass);
+		}
+		if (wm) {
+			env->DeleteLocalRef(wm);
+		}
+		if (actClass) {
+			env->DeleteLocalRef(actClass);
+		}
+		NkAndroidReleaseJniEnv(app, attached);
+		return deg;
+	}
+
+	/// La FORME de l'ecran : la configuration que la colle vient de relire (APP_CMD_CONFIG_CHANGED), sinon la taille
+	/// de la fenetre (la largeur l'emporte : paysage).
+	static NkScreenOrientation NkAndroidLireVue(const NkWindow &window, int32 largeurEcran = 0, int32 hauteurEcran = 0) {
+		// (or1, 15:43) La taille de l'ecran lue avec l'angle d'abord : elle est fraiche, la configuration non.
+		if (largeurEcran > 0 && hauteurEcran > 0) {
+			return largeurEcran >= hauteurEcran ? NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE
+												: NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT;
+		}
+		android_app *app = window.mData.mAndroidApp;
+		if (app && app->config) {
+			const int32_t o = AConfiguration_getOrientation(app->config);
+			if (o == ACONFIGURATION_ORIENTATION_PORT) {
+				return NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT;
+			}
+			if (o == ACONFIGURATION_ORIENTATION_LAND) {
+				return NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE;
+			}
+		}
+		if (window.mData.mWidth == 0u || window.mData.mHeight == 0u) {
+			return NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+		}
+		return window.mData.mWidth >= window.mData.mHeight ? NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE
+														   : NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT;
+	}
+
+	void NkAndroidOnDisplayChanged(NkWindow &window) {
+		if (!window.mData.mAndroidApp) {
+			return;
+		}
+		// L'orientation : n'emettre que si l'angle OU la forme change (un simple redimensionnement n'emet rien, et
+		// les deux commandes d'une meme rotation n'en font qu'un evenement).
+		int32 le = 0, he = 0;
+		const int32 deg = NkAndroidLireRotationDeg(window.mData.mAndroidApp, &le, &he);
+		const NkScreenOrientation vue = NkAndroidLireVue(window, le, he);
+		const bool premiere = window.mData.mRotationDeg < 0;
+		if (deg >= 0 && (deg != window.mData.mRotationDeg || vue != window.mData.mVue)) {
+			window.mData.mRotationDeg = deg;
+			window.mData.mVue = vue;
+			if (!premiere) {
+				NkWindowOrientationChangedEvent evt(vue, deg, window.GetId());
+				NkWESystem::Events().Enqueue_Public(evt, window.GetId());
+				logger.Info("[NKWindow] l'ecran a tourne : {0} degres, {1}", deg,
+							vue == NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT ? "portrait" : "paysage");
+			}
+		}
+		// La zone sure : la decoupe change de bord quand l'ecran tourne (avant : lue a la creation seulement).
+		const NkSafeAreaInsets avant = window.mData.mSafeArea;
+		NkAndroidUpdateSafeArea(window);
+		const NkSafeAreaInsets &apres = window.mData.mSafeArea;
+		if (avant.top != apres.top || avant.bottom != apres.bottom || avant.left != apres.left ||
+			avant.right != apres.right) {
+			NkWindowSafeAreaChangedEvent evt(apres, window.GetId());
+			NkWESystem::Events().Enqueue_Public(evt, window.GetId());
+			logger.Info("[NKWindow] zone sure : haut {0}, bas {1}, gauche {2}, droite {3}", apres.top, apres.bottom,
+						apres.left, apres.right);
+		}
 	}
 
 	// =========================================================================
@@ -806,7 +1175,18 @@ namespace nkentseu {
 		mData.mOrientation = config.screenOrientation;
 		if (mData.mAndroidApp) {
 			NkAndroidApplyOrientation(*this, mData.mOrientation);
+			// (02/12/2026, unkeny-suite-11) L'image sous la decoupe, si la configuration la demande (faux par
+			// defaut : rien ne change). Posee sur le fil de l'interface, a la prise de focus.
+			if (config.cutoutShortEdges) {
+				NkAndroidDemanderDecoupe(mData.mAndroidApp);
+			}
 			NkAndroidUpdateSafeArea(*this);
+			// (02/12/2026, unkeny-suite-11) Ce que l'ecran montre au depart : la premiere rotation se compare a ceci.
+			{
+				int32 le = 0, he = 0;
+				mData.mRotationDeg = NkAndroidLireRotationDeg(mData.mAndroidApp, &le, &he);
+				mData.mVue = NkAndroidLireVue(*this, le, he);
+			}
 			// La bascule de volume regle le flux media des la creation -- avant
 			// le premier son, sinon elle regle la sonnerie. Voir la fonction.
 			NkAndroidSetVolumeControlStream(mData.mAndroidApp);

@@ -37,7 +37,13 @@ namespace nkentseu {
 			bool mFullscreen = true;
 
 			NkSafeAreaInsets mSafeArea{};
+			/// La DEMANDE (ce que SetScreenOrientation a pris), pas la forme de l'écran : voir mVue.
 			NkScreenOrientation mOrientation = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+			/// (02/12/2026, unkeny-suite-11) CE QUE L'ÉCRAN MONTRE : l'angle (0, 90, 180, 270, dans le sens de
+			/// NkWindowOrientationChangedEvent ; -1 avant la première lecture) et la forme (portrait ou paysage), relus
+			/// à chaque changement de configuration. NkWindowOrientationChangedEvent n'est émis que s'ils changent.
+			int32 mRotationDeg = -1;
+			NkScreenOrientation mVue = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
 	};
 
 	class NkWindow;
@@ -47,6 +53,14 @@ namespace nkentseu {
 	void NkAndroidRegisterWindow(NkWindow *window);
 	void NkAndroidUnregisterWindow(NkWindow *window);
 	bool NkAndroidHideSystemUI(struct android_app *app); // Masquer status bar + navigation bar
+	/// @brief (02/12/2026, unkeny-suite-11) L'ÉCRAN A PEUT-ÊTRE TOURNÉ : relit l'angle (Display.getRotation), la forme
+	///        (la configuration, sinon la taille) et la zone sûre de `window`. Émet NkWindowOrientationChangedEvent si
+	///        l'angle ou la forme a changé, NkWindowSafeAreaChangedEvent si la zone sûre a changé ; rien sinon (un
+	///        redimensionnement sans rotation n'émet rien). Appelée par le système d'événements sur
+	///        APP_CMD_CONFIG_CHANGED et APP_CMD_WINDOW_RESIZED (les deux arrivent à chaque rotation : la seconde voit la
+	///        zone sûre déjà recalculée).
+	/// @param window La fenêtre Android à relire.
+	void NkAndroidOnDisplayChanged(NkWindow &window);
 	// La bascule de volume regle le flux MEDIA meme quand l'application se tait
 	// (Activity.setVolumeControlStream par JNI -- aucun Java a nous n'est requis).
 	bool NkAndroidSetVolumeControlStream(struct android_app *app);
