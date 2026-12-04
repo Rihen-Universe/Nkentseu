@@ -22,6 +22,11 @@ namespace nkentseu {
 				bool active = true;
 				bool trigger = false; // zone de détection (la physique au-dessus ne résout pas)
 				int32 proxy = -1;	  // index dans le DBVH (broadphase persistante)
+				// (04/12/2026, tags-calques-1) Un SECOND filtre, independant de layer/mask : le CALQUE d'une entite
+				// (Unkeny : 32 calques et leur matrice). Meme regle : deux corps se rencontrent si chacun est dans le
+				// masque de l'autre. Par defaut tout passe : rien ne change pour qui ne s'en sert pas.
+				uint32 filterLayer = 0x1u;
+				uint32 filterMask = 0xFFFFFFFFu;
 		};
 
 		// Paire en contact. Manifold universel 3D (les contacts 2D ont z=0).
@@ -91,6 +96,10 @@ namespace nkentseu {
 				// Meme rayon, en ignorant les zones (`trigger`) si demande et le corps
 				// `ignorer` (0 = aucun) : « qu'y a-t-il sous mes pieds, a part moi ».
 				bool Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignorerZones, uint32 ignorer) const;
+				// (04/12/2026, tags-calques-1) Le meme, qui ne voit aussi que les corps dont le SECOND filtre
+				// (`filterLayer`) est dans `filterMask` (les calques d'entites d'Unkeny).
+				bool Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignorerZones, uint32 ignorer,
+							   uint32 filterMask) const;
 				// L'ANCIEN Raycast2D, garde tel quel : cercle exact, toute autre forme
 				// touchee sur sa boite englobante, sans DBVH, sans bodyId.
 				bool Raycast2DBoites(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask = 0xFFFFFFFFu) const;

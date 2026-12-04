@@ -519,6 +519,22 @@ namespace nkentseu {
 		// ── Requetes 2D (2026-09-29) ──────────────────────────────────────────
 		bool NkPhysicsWorld::Raycast2D(const NkVec2f &origin, const NkVec2f &direction, float32 maxDistance, NkBodyId &outBody,
 									   collision::NkRayHit2D &hit, uint32 layerMask, bool ignoreTriggers, NkBodyId ignore) const {
+			return Raycast2D(origin, direction, maxDistance, outBody, hit, layerMask, ignoreTriggers, ignore, 0xFFFFFFFFu);
+		}
+
+		void NkPhysicsWorld::SetBodyFilter(NkBodyId id, uint32 filterLayer, uint32 filterMask) noexcept {
+			if (const NkRigidBody *b = GetBody(id)) {
+				if (collision::NkBody *cb = mCollision.GetBody(b->collisionId)) {
+					cb->filterLayer = filterLayer;
+					cb->filterMask = filterMask;
+				}
+			}
+		}
+
+		// (04/12/2026, tags-calques-1) Le corps du rayon 2D, avec le second filtre (`filterMask`, tout par defaut).
+		bool NkPhysicsWorld::Raycast2D(const NkVec2f &origin, const NkVec2f &direction, float32 maxDistance, NkBodyId &outBody,
+									   collision::NkRayHit2D &hit, uint32 layerMask, bool ignoreTriggers, NkBodyId ignore,
+									   uint32 filterMask) const {
 			outBody = NK_INVALID_BODY;
 			const float32 l = math::NkSqrt(direction.x * direction.x + direction.y * direction.y);
 			if (l < 1e-9f || maxDistance <= 0.f)
@@ -531,7 +547,7 @@ namespace nkentseu {
 			if (ignore != NK_INVALID_BODY)
 				if (const NkRigidBody *b = GetBody(ignore))
 					ignoreCid = b->collisionId;
-			if (!mCollision.Raycast2D(r, hit, layerMask, ignoreTriggers, ignoreCid))
+			if (!mCollision.Raycast2D(r, hit, layerMask, ignoreTriggers, ignoreCid, filterMask))
 				return false;
 			if (const NkRigidBody *b = FindByCollisionId(hit.bodyId))
 				outBody = b->id;
