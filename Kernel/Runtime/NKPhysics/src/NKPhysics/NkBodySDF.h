@@ -205,6 +205,18 @@ namespace nkentseu {
 				// Distance SIGNÉE au corps et normale, si un triangle est à moins de `maxDist`.
 				// Faux si rien n'est assez proche (l'appelant garde alors ses capsules).
 				bool Query(const NkVec3f &p, float32 maxDist, float32 &outDist, NkVec3f &outNormal) const noexcept;
+				// LE SIGNE SUR UNE ARÊTE OU UN SOMMET (04/12/2026, tissus-xpbd-3 ; banc test_cloth_contact.cpp, DIAG 3a
+				// et K'). Quand le point le plus proche est sur une arête ou un sommet, plusieurs triangles se le
+				// partagent ; le côté (dedans / dehors) se lit sur leur PSEUDONORMALE, la somme de leurs normales
+				// pondérées par l'angle au point (Bærentzen & Aanæs 2005 : exacte sur un maillage fermé). Avant, la
+				// requête ne gardait qu'UN triangle (le premier rencontré) et lisait le côté sur SA normale : faux
+				// sur toute arête vive (angle intérieur < 90°, une couture d'oreiller, un bord mince cousu) et, sur
+				// une arête droite, dans le plan d'une des faces (mesuré : 9 010 points faux autour d'une table ; une
+				// particule à 34 mm DEHORS lue à -34 mm, poussée de r vers la table, la poussée rendue au départ,
+				// les contraintes la ramènent : 22,7 m/s). Les triangles se reconnaissent par leur point le plus
+				// proche (à 10 µm près), pas par la topologie : un bord cousu par des sommets doublés compte aussi.
+				// MUTATION : faux = l'ancien (un seul triangle), jamais en production.
+				bool pseudoNormal = true;
 				uint32 TriangleCount() const noexcept {
 					return mTriCount;
 				}

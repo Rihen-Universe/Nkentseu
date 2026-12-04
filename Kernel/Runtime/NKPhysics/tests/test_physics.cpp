@@ -35,6 +35,7 @@ int RunReliefTests(int &pass, int &fail);	// test_relief.cpp (2026-11-25, la voi
 bool ReliefFiltre(const char *filtre);		// test_relief.cpp : vrai pour NKPHYSICS_TESTS=relief
 int RunClothContactTests(int &pass, int &fail); // test_cloth_contact.cpp (2026-12-03, le contact et la pression du tissu)
 bool TissuFiltre(const char *filtre);			 // test_cloth_contact.cpp : vrai pour NKPHYSICS_TESTS=tissu
+bool VetementsFiltre(const char *filtre);		 // test_cloth_contact.cpp : vrai pour NKPHYSICS_TESTS=vetements (04/12)
 
 static bool Near(float32 a, float32 b, float32 eps = 1e-3f) {
 	float32 d = a - b;
@@ -64,6 +65,12 @@ int main() {
 		RunClothTests(g_pass, g_fail);
 		RunClothContactTests(g_pass, g_fail);
 		logger.Info("=== NKPhysics (tissu seulement) : {0} passes, {1} echecs ===\n", g_pass, g_fail);
+		return g_fail == 0 ? 0 : 1;
+	}
+	// NKPHYSICS_TESTS=vetements : les vetements sur mannequin seuls (2026-12-04), meme regle.
+	if (VetementsFiltre(filtre)) {
+		RunGarmentTests(g_pass, g_fail);
+		logger.Info("=== NKPhysics (vetements seulement) : {0} passes, {1} echecs ===\n", g_pass, g_fail);
 		return g_fail == 0 ? 0 : 1;
 	}
 	// NKPHYSICS_TESTS=relief : la voiture sur le relief seule (2026-11-25), meme regle.

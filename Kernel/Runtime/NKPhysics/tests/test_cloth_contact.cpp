@@ -101,6 +101,8 @@ namespace {
 	// ── (K) le contact contre un maillage ─────────────────────────────────────
 	struct ResultatK {
 		float32 etirement = 0.f, montee = 0.f, borne = 0.f, vmax = 0.f, dmin = 0.f, nonInjecte = 0.f, pic = 0.f;
+		uint32 picPas = 0, picPart = 0; // (04/12, NK_TISSU_DIAG=3) le pas et la particule du pic, relevés à chaque pas
+		float32 monteeT = 0.f;			// (04/12) l'instant de la plus forte montée de l'énergie
 	};
 	// les réglages de la scène K (les témoins gardent ceux de la couette ; le DIAGNOSTIC les fait varier)
 	struct ReglageK {
@@ -109,9 +111,18 @@ namespace {
 		bool chaqueIteration = true;
 		bool bavard = true;
 		bool trace = false;
+		bool cherchePic = false; // (04/12) relever le pic à CHAQUE pas (pas un sur six)
+		uint32 arretPas = 0;	 // (04/12) arrêter la scène après ce pas (la trace phase par phase)
+		uint32 picDes = 0;		 // (04/12) le pic n'est cherché qu'à partir de ce pas (le repos, pas la chute)
+		bool etirements = false; // (04/12, DIAG 3c) les arêtes les plus étirées au repos
+		float32 cisaillement = 1e-4f; // (04/12, DIAG 3c) la compliance de cisaillement (celle de la couette)
+		bool frottPasse = false;	  // (04/12) la contre-épreuve de K3 : frictionSubstepDepth = faux (l'ancien)
+		bool cinPasse = false;		  // (09:55) NkClothParams::frictionKineticPass
 	};
+	uint32 gPireA[6], gPireB[6]; // (04/12, DIAG 3c) les arêtes déjà imprimées
 	uint32 gSuivie = 0xFFFFFFFFu; // la particule suivie par la trace
 	ReglageK gReg;
+	NkClothTrace *gTrace = nullptr; // (04/12) la trace phase par phase de NkCloth (NkCloth.h), branchée par DiagK3
 
 	// (K') AMENDEMENT (heure dans l'ETAT), écrit AVANT sa mesure : la bande ne reproduit pas le S3 de la couette
 	// (l'ancien contact y donne 0,92 %). La couette tombe TASSÉE (1,2 % de compression dans le plan, bruit de 6 mm
@@ -144,7 +155,7 @@ namespace {
 		}
 		NkClothParams &q = c.params;
 		q.compliance = 0.f;
-		q.shearCompliance = 1e-4f;
+		q.shearCompliance = gReg.cisaillement; // (04/12 ; avant : 1e-4f, la valeur par défaut du réglage)
 		q.bendCompliance = 0.03f;
 		q.damping = 3.f;
 		q.friction = gReg.mu;
@@ -155,8 +166,11 @@ namespace {
 		q.selfCollision = false;
 		q.frictionTrueDepth = vraieProfondeur;
 		q.contactNoInjection = sansInjection;
+		q.frictionSubstepDepth = !gReg.frottPasse; // (04/12)
+		q.frictionKineticPass = gReg.cinPasse;	   // (09:55)
 		c.colliders.PushBack(collision::NkShape::Plane3D({0.f, -1.f, 0.f}, {0.f, 1.f, 0.f}));
 		c.bodyProx = &prox;
+		c.params.trace = gTrace;
 		ResultatK R;
 		const float32 e0 = Energie(c);
 		float32 prec = e0;
@@ -165,6 +179,32 @@ namespace {
 		for (uint32 k = 1; k <= pas; ++k) {
 			c.Step(kDt, (float32)k * kDt);
 			R.nonInjecte += c.Stats().contactNotInjected;
+			if (gReg.cherchePic && k >= gReg.picDes) {
+				const NkVec3f *VV = c.Velocities();
+				for (uint32 i = 0; i < c.ParticleCount(); ++i) {
+					const float32 v = math::NkSqrt(VV[i].Dot(VV[i]));
+					if (v > R.pic) {
+						R.pic = v;
+						R.picPas = k;
+						R.picPart = i;
+					}
+				}
+			}
+			if (gReg.arretPas != 0u && k == gReg.arretPas)
+				return R; // la trace est prise : on s'arrête au pas du pic
+			if (!nappe && gReg.cherchePic && k % 30 == 0) {
+				// (04/12, DIAG 3) la BANDE glisse-t-elle ? son centre et sa vitesse max, toutes les 0,5 s
+				NkVec3f cg{0.f, 0.f, 0.f};
+				float32 v2 = 0.f;
+				for (uint32 i = 0; i < c.ParticleCount(); ++i) {
+					cg += c.Positions()[i];
+					const float32 w = c.Velocities()[i].Dot(c.Velocities()[i]);
+					v2 = w > v2 ? w : v2;
+				}
+				cg = cg * (1.f / (float32)c.ParticleCount());
+				Dire("    bande t %.1f s : centre (%.4f %.4f %.4f) | vmax %.4f m/s", (double)((float32)k * kDt), (double)cg.x,
+					 (double)cg.y, (double)cg.z, (double)math::NkSqrt(v2));
+			}
 			if (gReg.trace && nappe && traces < 14 && k >= 60) {
 				// LA TRACE (diagnostic) : après 1 s, la particule la plus rapide quand elle dépasse 1 m/s, puis
 				// LA MÊME pendant les pas suivants (sa vie, pas un instantané)
@@ -208,8 +248,10 @@ namespace {
 			}
 			if (k % tous == 0) {
 				const float32 e = Energie(c);
-				if (e - prec > R.montee)
+				if (e - prec > R.montee) {
 					R.montee = e - prec;
+					R.monteeT = (float32)k * kDt;
+				}
 				prec = e;
 				// DIAGNOSTIC (pas un critère) : des centres DANS la table ? où va la plus rapide ?
 				const NkVec3f *XX = c.Positions();
@@ -226,7 +268,7 @@ namespace {
 						iv = i;
 					}
 				}
-				if (math::NkSqrt(v2) > R.pic)
+				if (!gReg.cherchePic && math::NkSqrt(v2) > R.pic) // (04/12) le relevé de chaque pas prime
 					R.pic = math::NkSqrt(v2);
 				if (gReg.bavard && nappe && (k % 60 == 0 || dedans > 0))
 					Dire("    t %.1f s : dedans %u | vmax %.3f m/s en (%.3f %.3f %.3f) | non injecte %.4f m", (double)((float32)k * kDt),
@@ -239,6 +281,40 @@ namespace {
 		R.vmax = c.Stats().maxSpeed;
 		R.dmin = 1e30f;
 		const NkVec3f *X = c.Positions();
+		if (gReg.etirements && nappe) {
+			// (04/12, DIAG 3c) les 6 arêtes de la grille les plus étirées au repos : où sont-elles ?
+			for (uint32 m = 0; m < 6; ++m) {
+				float32 pire = -1.f;
+				uint32 pa = 0, pb = 0;
+				for (uint32 j = 0; j < 51; ++j)
+					for (uint32 i = 0; i < 51; ++i)
+						for (uint32 o = 0; o < 2; ++o) {
+							const uint32 a = j * 51 + i, b = o == 0 ? a + 1 : a + 51;
+							if ((o == 0 && i == 50) || (o == 1 && j == 50))
+								continue;
+							bool deja = false;
+							for (uint32 q = 0; q < m; ++q)
+								if (gPireA[q] == a && gPireB[q] == b)
+									deja = true;
+							const float32 e = (X[b] - X[a]).Len() / s - 1.f;
+							if (!deja && e > pire) {
+								pire = e;
+								pa = a;
+								pb = b;
+							}
+						}
+				gPireA[m] = pa;
+				gPireB[m] = pb;
+				float32 da = 0.f, db = 0.f;
+				NkVec3f na{0.f, 0.f, 0.f}, nb{0.f, 0.f, 0.f};
+				prox.Query(X[pa], 0.5f, da, na);
+				prox.Query(X[pb], 0.5f, db, nb);
+				Dire("    etiree %.2f %% : (%u,%u) x (%.4f %.4f %.4f) d %.1f mm n (%.2f %.2f %.2f) -- (%u,%u) x (%.4f %.4f %.4f) d %.1f mm",
+					 (double)(100.f * pire), pa % 51u, pa / 51u, (double)X[pa].x, (double)X[pa].y, (double)X[pa].z,
+					 (double)(1000.f * da), (double)na.x, (double)na.y, (double)na.z, pb % 51u, pb / 51u, (double)X[pb].x,
+					 (double)X[pb].y, (double)X[pb].z, (double)(1000.f * db));
+			}
+		}
 		for (uint32 i = 0; i < c.ParticleCount(); ++i) {
 			float32 d = 0.f;
 			NkVec3f nn{0.f, 1.f, 0.f};
@@ -246,6 +322,50 @@ namespace {
 				R.dmin = d;
 		}
 		return R;
+	}
+
+	// ── (G) LE SIGNE de la distance au maillage (04/12/2026, tissus-xpbd-3) ─────────────────────────────────
+	// NkBodyProximity::Query lisait le signe sur la normale d'UN triangle : près d'une arête ou d'un coin, un point
+	// DEHORS pouvait être lu dedans (et poussé à travers). Mesuré au DIAG 3a (réseau de 2,5 mm) : 9 010 signes faux
+	// autour de la table ; avec la pseudonormale (Bærentzen-Aanæs), 0. Ici le même réseau à 5 mm, compté.
+	//   G1 la pseudonormale : 0 signe faux à moins de 44 mm (la portée du contact) d'une boîte fermée ;
+	//   G1 contre-épreuve : pseudoNormal = faux (l'ancien) donne des signes faux (doit rougir G1).
+	uint32 SignesFaux(bool pseudo, uint32 &vus) {
+		NkVector<NkVec3f> BV;
+		NkVector<uint32> BI;
+		Boite({-0.3f, -0.1f, -0.3f}, {0.3f, 0.f, 0.3f}, BV, BI);
+		NkBodyProximity prox;
+		prox.Build(BV.Data(), (uint32)BV.Size(), BI.Data(), (uint32)BI.Size() / 3);
+		prox.pseudoNormal = pseudo;
+		uint32 faux = 0;
+		vus = 0;
+		for (int32 iz = 0; iz <= 144; ++iz)
+			for (int32 iy = 0; iy <= 44; ++iy)
+				for (int32 ix = 0; ix <= 144; ++ix) {
+					const NkVec3f p{-0.36f + 0.005f * (float32)ix, -0.16f + 0.005f * (float32)iy, -0.36f + 0.005f * (float32)iz};
+					const float32 qx = Ab(p.x) - 0.3f, qy = Ab(p.y + 0.05f) - 0.05f, qz = Ab(p.z) - 0.3f;
+					const float32 ox = qx > 0.f ? qx : 0.f, oy = qy > 0.f ? qy : 0.f, oz = qz > 0.f ? qz : 0.f;
+					const float32 m = qx > qy ? (qx > qz ? qx : qz) : (qy > qz ? qy : qz);
+					const float32 vraie = math::NkSqrt(ox * ox + oy * oy + oz * oz) + (m < 0.f ? m : 0.f);
+					if (Ab(vraie) > 0.044f || Ab(vraie) < 1e-4f)
+						continue;
+					float32 d = 0.f;
+					NkVec3f nn{0.f, 0.f, 0.f};
+					if (!prox.Query(p, 0.044f, d, nn))
+						continue;
+					++vus;
+					if ((d < 0.f) != (vraie < 0.f))
+						++faux;
+				}
+		return faux;
+	}
+	void TemoinsSigne() {
+		Dire("[TISSU (G)] le signe de la distance au maillage : reseau de 5 mm autour d'une boite fermee 0,6 x 0,1 x 0,6 m");
+		uint32 vn = 0, va = 0;
+		const uint32 fn = SignesFaux(true, vn), fa = SignesFaux(false, va);
+		Dire("  pseudonormale : %u signes faux sur %u points | un seul triangle (ancien) : %u sur %u", fn, vn, fa, va);
+		Verifier(vn > 1000u && fn == 0u, "(G1) pseudonormale : aucun signe faux a moins de 44 mm (sur plus de 1000 points)");
+		Verifier(fa > 0u, "(G1 contre-epreuve) pseudoNormal = faux : des signes faux (doit rougir G1)");
 	}
 
 	void TemoinsK() {
@@ -266,6 +386,20 @@ namespace {
 		Verifier(N.montee <= N.borne, "(K2) l'energie ne monte jamais de plus de 1e-3 x la chute (neuf)");
 		Verifier(N.vmax <= 0.02f, "(K3) repos : vitesse max finale <= 2 cm/s (neuf)");
 		Verifier(N.dmin >= 0.02f - 0.001f, "(K4) aucun centre a moins de r - 1 mm du maillage (neuf)");
+		// (04/12/2026) la contre-épreuve du frottement cumulé sur le sous-pas : le frottement jugé sur la poussée du
+		// SEUL passage laisse la bande glisser le long du chant (mesuré : 2,47 cm/s à 4 s), K3 doit rougir
+		{
+			const bool bav = gReg.bavard;
+			gReg.frottPasse = true;
+			gReg.bavard = false;
+			const ResultatK F = SceneK(true, true);
+			gReg.frottPasse = false;
+			gReg.bavard = bav;
+			Dire("  neuf, frottement du passage seul (frictionSubstepDepth = faux) : vmax finale %.4f m/s | etirement %.2f %%",
+				 (double)F.vmax, (double)(100.f * F.etirement));
+			Verifier(F.vmax > 0.02f, "(K3 contre-epreuve) frictionSubstepDepth = faux : la bande glisse, vmax finale > 2 cm/s "
+									 "(doit rougir K3)");
+		}
 		// contre-épreuve : l'ancienne profondeur du frottement (r) devait rougir K1. MESURÉ le 03/12 : elle RATE
 		// (0,92 % : la bande, posée à plat, ne reproduit pas l'étirement figé de la couette). Gardée, imprimée sans
 		// être comptée (sinon le banc est rouge pour toujours et ne protège plus) ; c'est la contre-épreuve de K'1,
@@ -421,8 +555,13 @@ namespace {
 
 	struct ResultatP {
 		float32 volume = 0.f, hauteur = 0.f, ymin = 0.f, etirement = 0.f, pression = 0.f;
+		float32 vmax = 0.f;			// (04/12, DIAG 5) la vitesse max à la fin
+		float32 volS[8] = {};		// (04/12, DIAG 5) le volume à chaque seconde (1 à 8 s)
 	};
 
+	float32 gPmu = 0.5f;  // (04/12, DIAG 5) le frottement de la scène P
+	bool gPsub = true;	  // (04/12, DIAG 5) frictionSubstepDepth
+	uint32 gPimages = 180; // (04/12, DIAG 5) la durée de la scène P, en images de 1/60 s (le banc : 180)
 	ResultatP SceneP(float32 cible, float32 compliance) {
 		NkCloth c;
 		Coussin(c, 13, 0.4f, 0.06f, 0.5f, 0.01f);
@@ -431,16 +570,22 @@ namespace {
 		q.shearCompliance = 1e-4f;
 		q.bendCompliance = 0.05f;
 		q.damping = 3.f;
-		q.friction = 0.5f;
+		q.friction = gPmu; // (04/12 ; avant : 0.5f, la valeur par défaut de gPmu)
+		q.frictionSubstepDepth = gPsub;
 		q.thickness = 0.01f;
 		q.substeps = 16;
 		q.iterations = 3;
 		q.volumeTarget = cible;
 		q.volumeCompliance = compliance;
 		c.colliders.PushBack(collision::NkShape::Plane3D({0.f, 0.f, 0.f}, {0.f, 1.f, 0.f}));
-		for (uint32 k = 1; k <= 180; ++k)
-			c.Step(kDt, (float32)k * kDt);
 		ResultatP R;
+		// (04/12 ; avant : k <= 180, la durée du banc, toujours celle par défaut de gPimages)
+		for (uint32 k = 1; k <= gPimages; ++k) {
+			c.Step(kDt, (float32)k * kDt);
+			if (k % 60 == 0 && k / 60 <= 8)
+				R.volS[k / 60 - 1] = c.Stats().volume;
+		}
+		R.vmax = c.Stats().maxSpeed;
 		const NkVec3f *X = c.Positions();
 		float32 y0 = 1e30f, y1 = -1e30f;
 		for (uint32 i = 0; i < c.ParticleCount(); ++i) {
@@ -468,12 +613,533 @@ namespace {
 				 (double)R[k]->ymin, (double)(100.f * R[k]->etirement), (double)R[k]->pression);
 		Verifier(Ab(dur.volume - cible) <= 0.02f * cible && dur.hauteur >= 0.07f,
 				 "(P1) gonfle : volume a 2 % de la cible et hauteur >= 7 cm (incompressible)");
-		Verifier(mou.volume >= 0.5f * cible && mou.volume <= 0.95f * cible && mou.hauteur < dur.hauteur,
-				 "(P2) affaisse sous son poids : le mou garde 50 a 95 % du volume et reste plus bas que le dur");
+		// (04/12/2026, tissus-xpbd-3) AMENDEMENT écrit avant sa mesure (ETAT_tissus-xpbd-3.md) : la borne haute 95 % ne
+		// tenait que par le frottement du passage seul ; sans frottement le mou garde 97,6 %, au frottement cumulé
+		// 98,4 % (DIAG 5) : le coussin cousu inextensible porte son poids comme une coque. Le critère juge ce qu'il veut
+		// juger : la compliance fait PERDRE du volume, l'incompressible non. Avant :
+		//   mou.volume >= 0.5f * cible && mou.volume <= 0.95f * cible && mou.hauteur < dur.hauteur
+		auto affaisse = [&](const ResultatP &m) {
+			return m.volume >= 0.5f * cible && m.volume <= 0.995f * cible && m.hauteur < dur.hauteur;
+		};
+		Verifier(affaisse(mou), "(P2) affaisse sous son poids : le mou garde 50 a 99,5 % du volume et reste plus bas que le dur");
+		Verifier(!(dur.volume >= 0.5f * cible && dur.volume <= 0.995f * cible),
+				 "(P2 contre-epreuve) le dur (sans compliance) garde plus de 99,5 % : le critere de P2 le refuse");
 		Verifier(dur.ymin >= 0.01f - 0.001f, "(P1b) le coussin ne traverse pas le plan (y min >= r - 1 mm)");
 		Verifier(plat.hauteur < 0.03f, "(P3 contre-epreuve) volumeTarget = 0 : hauteur < 3 cm (P1 doit rougir)");
 		Verifier(!(Ab(plat.volume - cible) <= 0.02f * cible && plat.hauteur >= 0.07f),
 				 "(P3 contre-epreuve) sans pression, le critere P1 rougit");
+	}
+	// (04/12, DIAG 5) le coussin mou de P selon le frottement : sans frottement, 0,5 ; le passage seul ou le sous-pas
+	void DiagP() {
+		const float32 mus[3] = {0.f, 0.5f, 0.5f};
+		const bool subs[3] = {true, false, true};
+		gPimages = 480; // 8 s : le coussin est-il au repos à 3 s, la fin du banc ?
+		for (uint32 k = 0; k < 3; ++k) {
+			gPmu = mus[k];
+			gPsub = subs[k];
+			const ResultatP m = SceneP(0.008f, 3e-5f);
+			Dire("[TISSU DIAG 5] mou, mu %.1f, frottement %s : volume %.1f %% | hauteur %.4f m | pression %.1f Pa | etirement %.2f %% | vmax %.4f m/s",
+				 (double)mus[k], subs[k] ? "sur le sous-pas" : "du passage seul", (double)(100.f * m.volume / 0.008f),
+				 (double)m.hauteur, (double)m.pression, (double)(100.f * m.etirement), (double)m.vmax);
+			// (le volume en % de la cible 0,008 m3 : x 12 500)
+			Dire("    volume (%%) a 1..8 s : %.1f %.1f %.1f %.1f %.1f %.1f %.1f %.1f", (double)(12500.f * m.volS[0]),
+				 (double)(12500.f * m.volS[1]), (double)(12500.f * m.volS[2]), (double)(12500.f * m.volS[3]),
+				 (double)(12500.f * m.volS[4]), (double)(12500.f * m.volS[5]), (double)(12500.f * m.volS[6]),
+				 (double)(12500.f * m.volS[7]));
+		}
+		gPmu = 0.5f;
+		gPsub = true;
+		gPimages = 180;
+	}
+
+	// ── (S) les SILLONS du piqué (04/12/2026) ────────────────────────────────────────────────────────
+	// Le plaid de la maison, posé sur la couette PIQUÉE (sillons gaussiens de 40 cm, 2,2 à 5,8 cm d'épaisseur),
+	// ne s'arrêtait pas : 0,2 m/s, 1,95e-4 J, des particules LIBRES en pont au-dessus des sillons qui oscillent
+	// (0,7 mm, ~32 Hz) sans que l'amortissement les éteigne (x 4 : 0,21 -> 0,15 m/s). Ici la même chose en petit :
+	// une dalle fermée dont le dessus est le piqué (lignes x = 0, +/- 0,4 et z = 0), une nappe aux réglages du plaid.
+	// `pend` : la dalle fait 0,5 m de large en x et la nappe 0,8 m (15 cm pendent de chaque côté, comme le plaid
+	// sur les arêtes du lit) ; sinon la dalle déborde la nappe.
+	struct ReglageS {
+		bool pend = true;
+		float32 mu = 0.7f;
+		uint32 sousPas = 16, iterations = 2;
+		float32 amort = 1.5f;
+		float32 tasse = 0.f;  // la nappe part tassée (positions x (1 - tasse) en x, le repos à plat)
+		bool sillons = true;  // faux : un dessus plat à 5,8 cm (la coque « lisse »)
+		uint32 images = 120;
+		bool trace = false;	  // la trace de la particule la plus rapide (relevée sur une première course)
+		// (04/12, 09:10) les hypothèses sur la source de la vibration
+		bool autoCol = true, xpbd = true, sansInjection = true, chaqueIter = true;
+		float32 flexion = 0.05f;
+		float32 cis = 1e-4f; // (09:20) la compliance de cisaillement
+		float32 amortFlex = 0.f; // (09:40) NkClothParams::bendDamping (09:45 : le rapport zeta ; d'abord beta en N.s/m)
+		bool frottPasse = false; // (09:52) NkClothParams::frictionSubstepDepth = faux
+		bool cinPasse = false;	 // (09:55) NkClothParams::frictionKineticPass
+	};
+	struct ResultatS {
+		float32 vmax = 0.f, K = 0.f, etirement = 0.f, dmin = 1e30f;
+		uint32 rapide = 0;
+		NkVec3f pRapide{0.f, 0.f, 0.f};
+		float32 vS[8] = {};	// vmax à chaque demi-seconde
+		float32 yS[8] = {};	// (09:20) la hauteur moyenne à chaque demi-seconde (le linge qui s'enfonce nourrit-il la vibration ?)
+	};
+	float32 HauteurPique(float32 x, float32 z) {
+		const float32 QC = 0.4f, QW = 0.03f, TMAX = 0.058f, TMIN = 0.022f;
+		auto bande = [&](float32 u) {
+			float32 f = u / QC + 0.5f;
+			f = f - (float32)(int32)(f >= 0.f ? f : f - 1.f);	// f mod 1 (u >= -QC/2)
+			const float32 d = f - 0.5f;
+			return (d < 0.f ? -d : d) * QC;
+		};
+		const float32 du = bande(x), dv = bande(z);
+		const float32 d = du < dv ? du : dv;
+		return TMIN + (TMAX - TMIN) * (1.f - math::NkExp(-(d / QW) * (d / QW)));
+	}
+	// une dalle FERMÉE (dessus en hauteur, dessous plat à y = -0,05, quatre côtés), orientée dehors, maille s
+	void DallePiquee(float32 x0, float32 x1, float32 z0, float32 z1, float32 s, bool sillons, NkVector<NkVec3f> &V,
+					 NkVector<uint32> &I) {
+		V.Clear();
+		I.Clear();
+		const uint32 nx = (uint32)((x1 - x0) / s + 0.5f), nz = (uint32)((z1 - z0) / s + 0.5f);
+		const uint32 o = (nx + 1) * (nz + 1);
+		for (uint32 k = 0; k <= nz; ++k)
+			for (uint32 i = 0; i <= nx; ++i) {
+				const float32 x = x0 + (x1 - x0) * (float32)i / (float32)nx, z = z0 + (z1 - z0) * (float32)k / (float32)nz;
+				V.PushBack({x, sillons ? HauteurPique(x, z) : 0.058f, z});
+			}
+		for (uint32 k = 0; k <= nz; ++k)
+			for (uint32 i = 0; i <= nx; ++i) {
+				const float32 x = x0 + (x1 - x0) * (float32)i / (float32)nx, z = z0 + (z1 - z0) * (float32)k / (float32)nz;
+				V.PushBack({x, -0.05f, z});
+			}
+		auto T = [&](uint32 i, uint32 k) { return k * (nx + 1) + i; };
+		auto tri = [&](uint32 a, uint32 b, uint32 c) {
+			I.PushBack(a);
+			I.PushBack(b);
+			I.PushBack(c);
+		};
+		for (uint32 k = 0; k < nz; ++k)
+			for (uint32 i = 0; i < nx; ++i) {
+				const uint32 a = T(i, k), b = T(i + 1, k), c = T(i + 1, k + 1), d = T(i, k + 1);
+				tri(a, d, c); // le dessus (+y)
+				tri(a, c, b);
+				tri(o + a, o + c, o + d); // le dessous (-y)
+				tri(o + a, o + b, o + c);
+			}
+		for (uint32 i = 0; i < nx; ++i) {
+			const uint32 a = T(i, 0), b = T(i + 1, 0); // z = z0 (-z)
+			tri(o + a, a, b);
+			tri(o + a, b, o + b);
+			const uint32 c = T(i, nz), d = T(i + 1, nz); // z = z1 (+z)
+			tri(o + c, o + d, d);
+			tri(o + c, d, c);
+		}
+		for (uint32 k = 0; k < nz; ++k) {
+			const uint32 a = T(0, k), d = T(0, k + 1); // x = x0 (-x)
+			tri(o + a, o + d, d);
+			tri(o + a, d, a);
+			const uint32 b = T(nx, k), c = T(nx, k + 1); // x = x1 (+x)
+			tri(o + b, b, c);
+			tri(o + b, c, o + c);
+		}
+	}
+	ReglageS gRegS;
+	ResultatS SceneS(uint32 tracePart = 0xFFFFFFFFu) {
+		const ReglageS &g = gRegS;
+		NkVector<NkVec3f> V;
+		NkVector<uint32> I;
+		const float32 demi = g.pend ? 0.25f : 0.6f;
+		DallePiquee(-demi, demi, -0.4f, 0.4f, 0.01f, g.sillons, V, I);
+		NkBodyProximity prox;
+		prox.Build(V.Data(), (uint32)V.Size(), I.Data(), (uint32)I.Size() / 3);
+		NkCloth c;
+		const float32 r = 0.01f, s = 0.015f;
+		const uint32 nx = 54, nz = 29; // 0,795 x 0,42 m, centrée sur le croisement x = 0, z = 0
+		const NkVec3f o{-0.5f * s * (float32)(nx - 1), 0.058f + r + 0.01f, -0.5f * s * (float32)(nz - 1)};
+		c.BuildGrid(nx, nz, o, {s, 0.f, 0.f}, {0.f, 0.f, s}, 1.2f * 0.795f * 0.42f / (2.38f * 0.42f));
+		if (g.tasse > 0.f)
+			for (uint32 k = 0; k < c.ParticleCount(); ++k) {
+				NkVec3f p = c.Positions()[k];
+				p.x *= 1.f - g.tasse;
+				c.SetPosition(k, p);
+			}
+		NkClothParams &q = c.params;
+		q.compliance = 0.f;
+		q.shearCompliance = g.cis; // (09:20 ; avant : 1e-4f, la valeur par défaut de g.cis)
+		q.bendCompliance = g.flexion;
+		q.bendDamping = g.amortFlex;
+		q.frictionSubstepDepth = !g.frottPasse; // (09:52)
+		q.frictionKineticPass = g.cinPasse;		// (09:55)
+		q.damping = g.amort;
+		q.friction = g.mu;
+		q.thickness = r;
+		q.substeps = g.sousPas;
+		q.iterations = g.iterations;
+		q.selfCollision = g.autoCol;
+		q.xpbd = g.xpbd;
+		q.contactNoInjection = g.sansInjection;
+		q.collidersEveryIteration = g.chaqueIter;
+		c.colliders.PushBack(collision::NkShape::Plane3D({0.f, -0.6f, 0.f}, {0.f, 1.f, 0.f}));
+		c.bodyProx = &prox;
+		NkClothTrace tr;
+		if (tracePart != 0xFFFFFFFFu) {
+			tr.particle = tracePart;
+			q.trace = &tr;
+		}
+		ResultatS R;
+		for (uint32 k = 1; k <= g.images; ++k) {
+			c.Step(kDt, (float32)k * kDt);
+			if (k % 30 == 0 && k / 30 <= 8)
+			{
+				R.vS[k / 30 - 1] = c.Stats().maxSpeed;
+				float32 ym = 0.f;
+				for (uint32 i = 0; i < c.ParticleCount(); ++i)
+					ym += c.Positions()[i].y;
+				R.yS[k / 30 - 1] = ym / (float32)c.ParticleCount();
+			}
+		}
+		const NkVec3f *X = c.Positions(), *Vv = c.Velocities();
+		for (uint32 i = 0; i < c.ParticleCount(); ++i) {
+			const float32 v = Vv[i].Len();
+			if (v > R.vmax) {
+				R.vmax = v;
+				R.rapide = i;
+				R.pRapide = X[i];
+			}
+			float32 d = 0.f;
+			NkVec3f nn;
+			if (prox.Query(X[i], 0.5f, d, nn) && d < R.dmin)
+				R.dmin = d;
+		}
+		R.K = c.Stats().kineticEnergy;
+		R.etirement = c.Stats().maxStretch;
+		if (tracePart != 0xFFFFFFFFu)
+			for (uint32 m = (tr.count > 40u ? tr.count - 40u : 0u); m < tr.count; ++m) {
+				const NkClothTraceSub &t = tr.ring[m % 64u];
+				Dire("    sp %u y %.5f pred %.4f dist %.4f/%.4f col %.4f/%.4f auto %.4f depart %.4f v %.4f contacts %u corps %u",
+					 m, (double)t.start.y, (double)(1e3f * (t.predicted - t.start).y), (double)(1e3f * t.dist.Len()),
+					 (double)(1e3f * t.dist.y), (double)(1e3f * t.col.Len()), (double)(1e3f * t.col.y),
+					 (double)(1e3f * t.self.Len()), (double)(1e3f * t.prevShift.Len()), (double)t.vel.y, t.contactPasses,
+					 t.bodyPasses);
+			}
+		return R;
+	}
+	// (04/12/2026, 09:40) (S) L'AMORTISSEMENT PROPRE DE LA FLEXION (NkClothParams::bendDamping, XPBD éq. 26). Le plaid
+	// de laine (flexion 0,05 m/N) posé sur les sillons d'une couette piquée vibrait sans fin : vmax 0,15 m/s à 4 s
+	// (DIAG 6, mesures x3_diag6*_rapport.txt), alors que la flexion raide (0) se pose (0,024) et le dessus plat aussi
+	// (0,016). Premier essai en beta direct (DIAG 6d, 09:38) : 0,5 N.s/m posait le plaid (0,008 m/s à 4 s, hauteur à
+	// 0,1 mm de celle sans), 0,14 non (0,124). Le paramètre est devenu le RAPPORT zeta (NkCloth.h) ; pour ce plaid,
+	// beta 0,5 = zeta 5. Écrit AVANT la mesure du témoin : zeta = 5.
+	void TemoinsS() {
+		Dire("[TISSU (S)] plaid de laine (flexion 0,05 m/N) sur les sillons d'une couette piquee, 4 s");
+		gRegS = ReglageS{};
+		gRegS.images = 240;
+		gRegS.amortFlex = 5.f;
+		const ResultatS a = SceneS();
+		gRegS.amortFlex = 0.f;
+		const ResultatS z = SceneS();
+		gRegS = ReglageS{};
+		Dire("  amortissement zeta 5 : vmax %.4f m/s, hauteur %.2f mm, etirement %.2f %% | sans (0) : vmax %.4f m/s, "
+			 "hauteur %.2f mm, etirement %.2f %%",
+			 (double)a.vmax, (double)(1e3f * a.yS[7]), (double)(100.f * a.etirement), (double)z.vmax,
+			 (double)(1e3f * z.yS[7]), (double)(100.f * z.etirement));
+		Verifier(a.vmax < 0.03f, "(S1) amortissement de flexion zeta 5 : le plaid se pose sur les sillons, vmax a 4 s < 3 cm/s");
+		Verifier(z.vmax > 0.08f, "(S1 contre-epreuve) bendDamping = 0 : le plaid vibre, vmax a 4 s > 8 cm/s (doit rougir S1)");
+		const float32 dy = a.yS[7] - z.yS[7];
+		Verifier(dy < 0.002f && dy > -0.002f, "(S2) l'amortissement ne change pas la pose : hauteur moyenne a 2 mm de celle sans");
+		// (04/12/2026, 10:25, tissus-xpbd-4) (S3) LA STABILITÉ : l'éq. 26 divergeait à zeta 15 (NaN) ; la vitesse de la
+		// flèche ne fait qu'ôter de l'énergie (NkCloth.h). Écrit AVANT la mesure : zeta 15 reste fini et pose le plaid.
+		gRegS = ReglageS{};
+		gRegS.images = 240;
+		gRegS.amortFlex = 15.f;
+		const ResultatS f = SceneS();
+		gRegS = ReglageS{};
+		Dire("  amortissement zeta 15 : vmax %.4f m/s, hauteur %.2f mm, etirement %.2f %%", (double)f.vmax,
+			 (double)(1e3f * f.yS[7]), (double)(100.f * f.etirement));
+		Verifier(f.vmax == f.vmax && f.vmax < 0.03f && f.etirement == f.etirement,
+				 "(S3) zeta 15 : fini (pas de NaN) et pose, vmax a 4 s < 3 cm/s");
+	}
+	// (04/12/2026, 10:30, tissus-xpbd-4) (R) LE RÉGLAGE D'UN OBJET N'EST PAS ÉCRASÉ PAR LE DÉFAUT COMMUN. Le lit garde le
+	// frottement HYBRIDE (frictionKineticPass) comme réglage PAR OBJET ; le défaut du moteur reste le cumul (décision du
+	// coordinateur, 04/12). Le piège connu (« le défaut du commun écrase le réglage de l'application », en silence) :
+	// le témoin est ce que le solveur a FAIT (NkClothStats::frictionKineticPassUses, les glissements jugés au passage),
+	// pas le réglage relu. Deux nappes glissent ENSEMBLE sur une pente de 30° (mu 0,3) : A hybride, B au défaut.
+	//   R1 A : le témoin compte (> 0) et le réglage tient après la course ;
+	//   R2 B : témoin 0, et B est au bit près la même nappe que B seule (le réglage de A ne fuit pas) ;
+	//   R3 l'effet : A et B ne finissent pas au même endroit ;
+	//   R4 CONTRE-ÉPREUVE (le piège rejoué) : A' reçoit son réglage, puis le bloc commun réécrit les paramètres au
+	//      défaut : son témoin doit dire 0 (le témoin voit l'écrasement ; R1 serait rouge).
+	struct NappeR {
+		NkCloth c;
+		unsigned long long kin = 0ull;
+	};
+	void ConstruireNappeR(NappeR &t, bool hybride, bool communApres) {
+		const uint32 nx = 12, nz = 12;
+		const float32 s = 0.02f, r = 0.005f;
+		// la pente : normale (sin 30°, cos 30°, 0) passant par l'origine ; la nappe posée à r au-dessus, dans le plan
+		const NkVec3f nrm{0.5f, 0.8660254f, 0.f};
+		const NkVec3f du{0.8660254f * s, -0.5f * s, 0.f}, dv{0.f, 0.f, s};
+		const NkVec3f o = nrm * (r * 1.2f) - du * (0.5f * (float32)(nx - 1)) - dv * (0.5f * (float32)(nz - 1));
+		t.c.BuildGrid(nx, nz, o, du, dv, 0.05f);
+		auto commun = [&](NkClothParams &q) {
+			q.compliance = 0.f;
+			q.shearCompliance = 1e-4f;
+			q.bendCompliance = 0.05f;
+			q.damping = 1.f;
+			q.friction = 0.3f;
+			q.thickness = r;
+			q.substeps = 8;
+			q.iterations = 2;
+			q.selfCollision = false;
+		};
+		commun(t.c.params);
+		if (hybride)
+			t.c.params.frictionKineticPass = true; // le réglage de l'OBJET
+		if (communApres) {
+			// le piège : un bloc commun qui repart du défaut du moteur APRÈS le réglage de l'objet
+			t.c.params = NkClothParams{};
+			commun(t.c.params);
+		}
+		t.c.colliders.PushBack(collision::NkShape::Plane3D({0.f, 0.f, 0.f}, nrm));
+	}
+	void TemoinsR() {
+		Dire("[TISSU (R)] le frottement hybride, reglage PAR OBJET : deux nappes glissent ensemble sur une pente de 30 deg");
+		NappeR A, B, Bseule, A2;
+		ConstruireNappeR(A, true, false);
+		ConstruireNappeR(B, false, false);
+		ConstruireNappeR(Bseule, false, false);
+		ConstruireNappeR(A2, true, true);
+		const uint32 images = 60;
+		for (uint32 k = 1; k <= images; ++k) { // A et B ensemble, dans le même processus, pas à pas alternés
+			A.c.Step(kDt, (float32)k * kDt);
+			A.kin += A.c.Stats().frictionKineticPassUses;
+			B.c.Step(kDt, (float32)k * kDt);
+			B.kin += B.c.Stats().frictionKineticPassUses;
+		}
+		for (uint32 k = 1; k <= images; ++k) {
+			Bseule.c.Step(kDt, (float32)k * kDt);
+			A2.c.Step(kDt, (float32)k * kDt);
+			A2.kin += A2.c.Stats().frictionKineticPassUses;
+		}
+		const uint32 n = A.c.ParticleCount();
+		uint32 egauxB = 0;
+		float32 ecartAB = 0.f, descente = 0.f;
+		for (uint32 i = 0; i < n; ++i) {
+			const NkVec3f pb = B.c.Positions()[i], ps = Bseule.c.Positions()[i];
+			if (pb.x == ps.x && pb.y == ps.y && pb.z == ps.z)
+				++egauxB;
+			const float32 e = (A.c.Positions()[i] - pb).Len();
+			if (e > ecartAB)
+				ecartAB = e;
+			descente += -pb.y;
+		}
+		descente /= (float32)n;
+		Dire("  A (hybride) : temoin %llu, reglage %d | B (defaut) : temoin %llu, %u/%u particules egales a B seule | "
+			 "ecart max A-B %.5f m | descente moyenne de B %.4f m | A' (defaut commun apres) : temoin %llu, reglage %d",
+			 A.kin, A.c.params.frictionKineticPass ? 1 : 0, B.kin, egauxB, n, (double)ecartAB, (double)descente, A2.kin,
+			 A2.c.params.frictionKineticPass ? 1 : 0);
+		Verifier(A.kin > 0ull && A.c.params.frictionKineticPass, "(R1) l'objet hybride : le solveur juge le glissement au passage");
+		Verifier(B.kin == 0ull && egauxB == n, "(R2) l'objet au defaut : temoin 0, au bit pres le meme que seul (pas de fuite)");
+		Verifier(ecartAB > 1e-4f && descente > 0.01f, "(R3) le reglage a un effet : la nappe glisse et A finit ailleurs que B");
+		Verifier(A2.kin == 0ull, "(R4 contre-epreuve) le defaut commun ecrit APRES l'objet : le temoin le voit (0)");
+	}
+	// NK_TISSU_DIAG=6 : les sillons, variante par variante (des chiffres, aucun critère)
+	void DiagS() {
+		struct VarS {
+			const char *nom;
+			ReglageS r;
+		};
+		VarS vs[16];
+		uint32 nv = 0;
+		vs[nv++] = {"plaid (pend, mu 0,7, 16 x 2, amort 1,5)", ReglageS{}};
+		// (09:10) NK_TISSU_DIAG=6h : les hypothèses seules (la source de la vibration)
+		const char *dgh = env::GetEnvVar("NK_TISSU_DIAG");
+		const bool hyp6c = dgh && dgh[0] == '6' && dgh[1] == 'c'; // (09:20) quelle compliance ?
+		const bool hyp6f = dgh && dgh[0] == '6' && dgh[1] == 'f'; // (09:30) la flexion du plaid plié en trois
+		const bool hyp6d = dgh && dgh[0] == '6' && dgh[1] == 'd'; // (09:40) l'amortissement propre de la flexion
+		// (09:52) le frottement : la couette réelle (cuits/v6) vibre SUR LE DESSUS PLAT avec le frottement cumulé (0,085 m/s),
+		// pas avec le frottement par passe (0,033, le bord qui pend) : le cumul est-il la source d'énergie des sillons aussi ?
+		const bool hyp6p = dgh && dgh[0] == '6' && dgh[1] == 'p';
+		const bool hyp = (dgh && dgh[0] == '6' && dgh[1] == 'h') || hyp6c || hyp6f || hyp6d || hyp6p;
+		if (hyp6p) {
+			{
+				ReglageS r;
+				r.frottPasse = true;
+				vs[nv++] = {"frottement PAR PASSE (zeta 0)", r};
+			}
+			{
+				ReglageS r;
+				r.frottPasse = true;
+				r.amortFlex = 5.f;
+				vs[nv++] = {"frottement PAR PASSE, zeta 5", r};
+			}
+			{
+				ReglageS r;
+				r.frottPasse = true;
+				r.sillons = false;
+				vs[nv++] = {"frottement PAR PASSE, dessus PLAT", r};
+			}
+			{
+				ReglageS r;
+				r.cinPasse = true;
+				vs[nv++] = {"cumul + cinetique au passage (zeta 0)", r};
+			}
+			{
+				ReglageS r;
+				r.cinPasse = true;
+				r.amortFlex = 5.f;
+				vs[nv++] = {"cumul + cinetique au passage, zeta 5", r};
+			}
+			// la bande qui pend de la table (K3), sous les trois frottements
+			const bool bav = gReg.bavard;
+			gReg.bavard = false;
+			for (uint32 m = 0; m < 3; ++m) {
+				gReg.frottPasse = m == 1;
+				gReg.cinPasse = m == 2;
+				const ResultatK F = SceneK(true, true);
+				Dire("[TISSU DIAG 6p] bande K3, %s : vmax finale %.4f m/s | etirement %.2f %%",
+					 m == 0 ? "cumul (04/12 08:22)" : (m == 1 ? "passage seul (avant)" : "cumul + cinetique au passage"),
+					 (double)F.vmax, (double)(100.f * F.etirement));
+			}
+			gReg.frottPasse = false;
+			gReg.cinPasse = false;
+			gReg.bavard = bav;
+		}
+		if (hyp6d) {
+			// 09:38, beta direct (gardé) : {0,03 ; 0,14 (critique d'une particule) ; 0,5 ; 2} N.s/m -> vmax 0,147 0,124 0,008 ?
+			// 09:45 : le rapport zeta (NkCloth.h, bendDamping)
+			const float32 be[4] = {1.f, 2.f, 5.f, 15.f};
+			const char *nb[4] = {"amort. flexion zeta 1", "amort. flexion zeta 2", "amort. flexion zeta 5", "amort. flexion zeta 15"};
+			for (uint32 m = 0; m < 4; ++m) {
+				ReglageS r;
+				r.amortFlex = be[m];
+				vs[nv++] = {nb[m], r};
+			}
+			{
+				ReglageS r;
+				r.amortFlex = 5.f;
+				r.sillons = false;
+				vs[nv++] = {"amort. flexion zeta 5, dessus PLAT", r};
+			}
+		}
+		if (hyp6f) {
+			const float32 fl[4] = {0.02f, 0.01f, 0.005f, 0.002f};
+			const char *nf[4] = {"flexion 0,02", "flexion 0,01", "flexion 0,005", "flexion 0,002 (0,05 / 27 : trois couches)"};
+			for (uint32 m = 0; m < 4; ++m) {
+				ReglageS r;
+				r.flexion = fl[m];
+				vs[nv++] = {nf[m], r};
+			}
+		}
+		if (hyp6c) {
+			{
+				ReglageS r;
+				r.flexion = 0.f;
+				vs[nv++] = {"XPBD, flexion raide (0)", r};
+			}
+			{
+				ReglageS r;
+				r.cis = 0.f;
+				vs[nv++] = {"XPBD, cisaillement raide (0)", r};
+			}
+			{
+				ReglageS r;
+				r.sillons = false;
+				vs[nv++] = {"dessus PLAT (temoin de la hauteur)", r};
+			}
+		}
+		if (hyp && !hyp6c) {
+			{
+				ReglageS r;
+				r.autoCol = false;
+				vs[nv++] = {"sans auto-collision", r};
+			}
+			{
+				ReglageS r;
+				r.xpbd = false;
+				vs[nv++] = {"PBD pur (compliances ignorees)", r};
+			}
+			{
+				ReglageS r;
+				r.sansInjection = false;
+				vs[nv++] = {"contact AVEC injection (l'ancien)", r};
+			}
+			{
+				ReglageS r;
+				r.flexion = 1.f;
+				vs[nv++] = {"flexion souple (1)", r};
+			}
+			{
+				ReglageS r;
+				r.chaqueIter = false;
+				vs[nv++] = {"colliders une fois par sous-pas", r};
+			}
+			{
+				ReglageS r;
+				r.iterations = 1;
+				vs[nv++] = {"1 iteration", r};
+			}
+		}
+		if (!hyp) {
+			ReglageS r;
+			r.sillons = false;
+			vs[nv++] = {"dessus PLAT (la coque lisse)", r};
+		}
+		if (!hyp) {
+			ReglageS r;
+			r.pend = false;
+			vs[nv++] = {"sans pendre (la dalle deborde)", r};
+		}
+		if (!hyp) {
+			ReglageS r;
+			r.mu = 0.f;
+			vs[nv++] = {"mu 0", r};
+		}
+		if (!hyp) {
+			ReglageS r;
+			r.amort = 6.f;
+			vs[nv++] = {"amort 6", r};
+		}
+		if (!hyp) {
+			ReglageS r;
+			r.sousPas = 32;
+			vs[nv++] = {"32 sous-pas", r};
+		}
+		if (!hyp) {
+			ReglageS r;
+			r.iterations = 6;
+			vs[nv++] = {"6 iterations", r};
+		}
+		if (!hyp) {
+			ReglageS r;
+			r.tasse = 0.02f;
+			vs[nv++] = {"tassee de 2 % en x", r};
+		}
+		const char *dimg = env::GetEnvVar("NK_TISSU_IMAGES"); // la durée (images), 120 par défaut
+		uint32 images = 0;
+		for (const char *p = dimg; p && *p >= '0' && *p <= '9'; ++p)
+			images = images * 10u + (uint32)(*p - '0');
+		if (images == 0)
+			images = 120u;
+		for (uint32 k = 0; k < nv; ++k) {
+			gRegS = vs[k].r;
+			gRegS.images = images;
+			const ResultatS R = SceneS();
+			Dire("[TISSU DIAG 6] %-38s : vmax %.4f m/s (particule %u : %.3f %.4f %.3f) | K %.3e J | etirement %.2f %% | dmin %.4f",
+				 vs[k].nom, (double)R.vmax, R.rapide, (double)R.pRapide.x, (double)R.pRapide.y, (double)R.pRapide.z,
+				 (double)R.K, (double)(100.f * R.etirement), (double)R.dmin);
+			Dire("    vmax par demi-seconde : %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f", (double)R.vS[0], (double)R.vS[1],
+				 (double)R.vS[2], (double)R.vS[3], (double)R.vS[4], (double)R.vS[5], (double)R.vS[6], (double)R.vS[7]);
+			Dire("    hauteur moyenne par demi-seconde (mm) : %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f", (double)(1e3f * R.yS[0]),
+				 (double)(1e3f * R.yS[1]), (double)(1e3f * R.yS[2]), (double)(1e3f * R.yS[3]), (double)(1e3f * R.yS[4]),
+				 (double)(1e3f * R.yS[5]), (double)(1e3f * R.yS[6]), (double)(1e3f * R.yS[7]));
+			if (k == 0 && !hyp) {
+				Dire("  la trace de la particule %u (la plus rapide de la variante 1), ses 40 derniers sous-pas (mm, m/s) :",
+					 R.rapide);
+				SceneS(R.rapide);
+			}
+		}
+		gRegS = ReglageS{};
 	}
 	// DIAGNOSTIC de la nappe tassée sur la table (K') : d'où vient la particule de l'arête qui s'emballe ?
 	void DiagK() {
@@ -506,10 +1172,164 @@ namespace {
 		}
 		gReg = ReglageK{};
 	}
+
+	// (04/12/2026, tissus-xpbd-3) DIAGNOSTIC 3 : la particule du pic de K', PHASE PAR PHASE (NkClothTrace). Premier
+	// passage : le pas et la particule du pic ; second passage (la simulation est déterministe) : la trace de cette
+	// particule branchée, arrêt au pas du pic, les 32 derniers sous-pas imprimés (mm) : ce que la prédiction, les
+	// distances, les colliders ont fait, le déplacement de la position de départ (contact sans injection), la
+	// vitesse de fin, la distance signée au maillage et sa normale.
+	void DiagK3() {
+		const char *dgq = env::GetEnvVar("NK_TISSU_DIAG");
+		const bool seulBande = dgq && dgq[0] == '4'; // NK_TISSU_DIAG=4 : la bande seule
+		// 3a : LE SIGNE de NkBodyProximity::Query autour de la table (une boîte FERMÉE, orientée dehors), contre la
+		// distance signée EXACTE d'une boîte : un réseau de 2,5 mm, les points à moins de 44 mm (la portée du
+		// contact de NkCloth : 2 r + 4 mm). Un désaccord de signe = une particule dehors poussée dedans (ou l'inverse).
+		for (uint32 mode = 0; mode < (seulBande ? 0u : 2u); ++mode) {
+			NkVector<NkVec3f> BV;
+			NkVector<uint32> BI;
+			const NkVec3f bmn{-0.3f, -0.1f, -0.3f}, bmx{0.3f, 0.f, 0.3f};
+			Boite(bmn, bmx, BV, BI);
+			NkBodyProximity prox;
+			prox.Build(BV.Data(), (uint32)BV.Size(), BI.Data(), (uint32)BI.Size() / 3);
+			prox.pseudoNormal = mode == 1; // 0 = l'ancien (un seul triangle), 1 = la pseudonormale
+			Dire("[TISSU DIAG 3a] %s", mode == 1 ? "pseudonormale (neuf)" : "un seul triangle (ancien)");
+			uint32 vus = 0, faux = 0, imprimes = 0;
+			float32 pire = 0.f;
+			for (float32 z = -0.36f; z <= 0.36f; z += 0.0025f)
+				for (float32 y = -0.16f; y <= 0.06f; y += 0.0025f)
+					for (float32 x = -0.36f; x <= 0.36f; x += 0.0025f) {
+						const NkVec3f p{x, y, z};
+						// distance signée exacte d'une boîte alignée
+						const NkVec3f c{0.f, -0.05f, 0.f}, he{0.3f, 0.05f, 0.3f};
+						const float32 qx = Ab(p.x - c.x) - he.x, qy = Ab(p.y - c.y) - he.y, qz = Ab(p.z - c.z) - he.z;
+						const float32 ox = qx > 0.f ? qx : 0.f, oy = qy > 0.f ? qy : 0.f, oz = qz > 0.f ? qz : 0.f;
+						const float32 m = qx > qy ? (qx > qz ? qx : qz) : (qy > qz ? qy : qz);
+						const float32 vraie = math::NkSqrt(ox * ox + oy * oy + oz * oz) + (m < 0.f ? m : 0.f);
+						if (Ab(vraie) > 0.044f || Ab(vraie) < 1e-4f)
+							continue;
+						float32 d = 0.f;
+						NkVec3f nn{0.f, 0.f, 0.f};
+						if (!prox.Query(p, 0.044f, d, nn))
+							continue;
+						++vus;
+						if ((d < 0.f) != (vraie < 0.f)) {
+							++faux;
+							if (Ab(d - vraie) > pire)
+								pire = Ab(d - vraie);
+							if (imprimes < 3) {
+								++imprimes;
+								Dire("    signe FAUX en (%.4f %.4f %.4f) : Query %.4f n (%.2f %.2f %.2f), vraie %.4f", (double)x, (double)y,
+									 (double)z, (double)d, (double)nn.x, (double)nn.y, (double)nn.z, (double)vraie);
+							}
+						}
+					}
+			Dire("[TISSU DIAG 3a] signe de Query autour de la table : %u points, %u signes FAUX (pire ecart %.4f m)", vus, faux,
+				 (double)pire);
+		}
+		struct V {
+			const char *nom;
+			float32 mu;
+			bool prof, inj;
+			uint32 picDes;
+			bool nappe;
+		};
+		// (04/12, après la pseudonormale) la variante « sans frottement » glisse jusqu'au sol (physique) : remplacée
+		// par le pic du REPOS (après 2 s), là où l'énergie monte encore. Avant :
+		//   {"neuf, mu 0 (sans frottement)", 0.f, true, true}
+		// (04/12) + la BANDE (K) au repos : sa vitesse finale est passée de 1,0 à 2,5 cm/s avec la pseudonormale
+		const V vs[3] = {{"neuf, mu 0.6 (temoin), toute la chute", 0.6f, true, true, 0u, true},
+						 {"neuf, mu 0.6, le repos (apres 2 s)", 0.6f, true, true, 120u, true},
+						 {"BANDE (K) neuf, la FIN (3,9 s et plus) ; indices (i % 51, i / 51) : la bande a 46 colonnes", 0.6f, true,
+						  true, 234u, false}};
+		// NK_TISSU_DIAG=4 : la bande seule (la variante 2)
+		const uint32 v0 = seulBande ? 2u : 0u;
+		for (uint32 k = v0; k < 3; ++k) {
+			gReg = ReglageK{};
+			gReg.mu = vs[k].mu;
+			gReg.bavard = false;
+			gReg.cherchePic = true;
+			gReg.picDes = vs[k].picDes;
+			const ResultatK R = SceneK(vs[k].prof, vs[k].inj, vs[k].nappe);
+			Dire("[TISSU DIAG 3] %s : pic %.3f m/s au pas %u, particule (%u,%u)", vs[k].nom, (double)R.pic, R.picPas,
+				 R.picPart % 51u, R.picPart / 51u);
+			NkClothTrace trace; // 64 sous-pas, 7 Ko : sur la pile
+			NkClothTrace *tr = &trace;
+			tr->particle = R.picPart;
+			gTrace = tr;
+			gReg.cherchePic = false;
+			gReg.arretPas = R.picPas;
+			SceneK(vs[k].prof, vs[k].inj, vs[k].nappe);
+			gTrace = nullptr;
+			// le maillage de la table, pour la distance signée de chaque position de fin
+			NkVector<NkVec3f> BV;
+			NkVector<uint32> BI;
+			Boite({-0.3f, -0.1f, -0.3f}, {0.3f, 0.f, 0.3f}, BV, BI);
+			NkBodyProximity prox;
+			prox.Build(BV.Data(), (uint32)BV.Size(), BI.Data(), (uint32)BI.Size() / 3);
+			const float32 mm = 1000.f;
+			Dire("  sous-pas | debut (m) | predit-debut | distances | colliders | depart deplace | fin-debut | vitesse "
+				 "fin (m/s) | contact | d fin (mm) n");
+			const uint32 nb = tr->count < 32u ? tr->count : 32u;
+			for (uint32 m = tr->count - nb; m < tr->count; ++m) {
+				const NkClothTraceSub &e = tr->ring[m % 64u];
+				const NkVec3f pr = e.predicted - e.start, fe = e.end - e.start;
+				float32 d = 0.f;
+				NkVec3f nn{0.f, 0.f, 0.f};
+				prox.Query(e.end, 0.5f, d, nn);
+				Dire("  %4u | %.4f %.4f %.4f | %+.2f %+.2f %+.2f | %+.2f %+.2f %+.2f | %+.2f %+.2f %+.2f | %+.2f %+.2f %+.2f "
+					 "| %+.2f %+.2f %+.2f | %+.2f %+.2f %+.2f | %u | %.2f (%.2f %.2f %.2f)",
+					 m, (double)e.start.x, (double)e.start.y, (double)e.start.z, (double)(mm * pr.x), (double)(mm * pr.y),
+					 (double)(mm * pr.z), (double)(mm * e.dist.x), (double)(mm * e.dist.y), (double)(mm * e.dist.z),
+					 (double)(mm * e.col.x), (double)(mm * e.col.y), (double)(mm * e.col.z), (double)(mm * e.prevShift.x),
+					 (double)(mm * e.prevShift.y), (double)(mm * e.prevShift.z), (double)(mm * fe.x), (double)(mm * fe.y),
+					 (double)(mm * fe.z), (double)e.vel.x, (double)e.vel.y, (double)e.vel.z, e.contactPasses,
+					 (double)(mm * d), (double)nn.x, (double)nn.y, (double)nn.z);
+				for (uint32 b = 0; b < e.bodyPasses && b < 4u; ++b) {
+					float32 dq = 0.f;
+					NkVec3f nq{0.f, 0.f, 0.f};
+					const bool okq = prox.Query(e.bodyX[b], 0.044f, dq, nq);
+					Dire("      passe %u : avant (%.4f %.4f %.4f) | d lue %.2f mm n (%.2f %.2f %.2f) | poussee %.2f mm, rendue au "
+						 "depart %.2f mm | Query refaite %s %.2f mm",
+						 b, (double)e.bodyX[b].x, (double)e.bodyX[b].y, (double)e.bodyX[b].z, (double)(mm * e.bodyD[b]),
+						 (double)e.bodyN[b].x, (double)e.bodyN[b].y, (double)e.bodyN[b].z, (double)(mm * e.bodyPush[b]),
+						 (double)(mm * e.bodyExces[b]), okq ? "" : "(rien)", (double)(mm * dq));
+				}
+			}
+		}
+		// 3c : où est l'étirement au repos de K', et QUAND l'énergie monte (neuf ; puis l'ancien frottement, K'1 c-é)
+		// + le cisaillement souple (1e-2) : si l'étirement des COINS de la table vient de la raideur du tissu (un coin de
+		// table demande du cisaillement), il tombe ; si c'est le contact, il reste
+		for (uint32 k = 0; k < (seulBande ? 0u : 3u); ++k) {
+			gReg = ReglageK{};
+			gReg.bavard = false;
+			gReg.etirements = true;
+			if (k == 2)
+				gReg.cisaillement = 1e-2f;
+			const ResultatK R = SceneK(k != 1, true, true);
+			Dire("[TISSU DIAG 3c] %s : etirement %.2f %% | montee de E %.3e J a t = %.2f s (borne %.3e) | vmax finale %.4f",
+				 k == 0 ? "neuf" : (k == 1 ? "frottement a la profondeur r" : "neuf, cisaillement souple 1e-2"),
+				 (double)(100.f * R.etirement), (double)R.montee, (double)R.monteeT, (double)R.borne, (double)R.vmax);
+		}
+		gReg = ReglageK{};
+	}
 } // namespace
 
 bool TissuFiltre(const char *filtre) {
 	const char *m = "tissu";
+	if (!filtre)
+		return false;
+	int i = 0;
+	for (; m[i] && filtre[i]; ++i)
+		if (m[i] != filtre[i])
+			return false;
+	return m[i] == 0 && filtre[i] == 0;
+}
+
+// (04/12/2026, tissus-xpbd-3) NKPHYSICS_TESTS=vetements : les vêtements sur mannequin seuls (h1-h7), pour mesurer la
+// cause des échecs h4 / h7 sans attendre la suite ; même règle que « tissu » (un avant / après se fait sur la suite
+// complète).
+bool VetementsFiltre(const char *filtre) {
+	const char *m = "vetements";
 	if (!filtre)
 		return false;
 	int i = 0;
@@ -539,8 +1359,32 @@ int RunClothContactTests(int &pass, int &fail) {
 		gRap = nullptr;
 		return 0;
 	}
+	// (04/12) NK_TISSU_DIAG=5 : le coussin mou de P selon le frottement (DiagP)
+	if (diag && diag[0] == '5') {
+		DiagP();
+		rap.Flush();
+		gRap = nullptr;
+		return 0;
+	}
+	// (04/12) NK_TISSU_DIAG=6 : les sillons du piqué (DiagS) ; NK_TISSU_IMAGES = la durée en images
+	if (diag && diag[0] == '6') {
+		DiagS();
+		rap.Flush();
+		gRap = nullptr;
+		return 0;
+	}
+	// (04/12) NK_TISSU_DIAG=3 : la particule du pic de K', phase par phase (DiagK3) ; =4 : la bande seule
+	if (diag && (diag[0] == '3' || diag[0] == '4')) {
+		DiagK3();
+		rap.Flush();
+		gRap = nullptr;
+		return 0;
+	}
 	TemoinsJ();
 	TemoinsP();
+	TemoinsSigne(); // (04/12)
+	TemoinsS();		// (04/12, 09:40)
+	TemoinsR();		// (04/12, 10:30, tissus-xpbd-4)
 	TemoinsK();
 	Dire("=== TISSU, CONTACT ET PRESSION : %d echecs ===", fail - f0);
 	rap.Flush();

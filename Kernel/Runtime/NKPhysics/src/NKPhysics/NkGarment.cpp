@@ -389,6 +389,14 @@ namespace nkentseu {
 			FitAgainst(-1, skel);
 			cloth.params.thickness = p.thickness;
 			cloth.params.friction = p.friction;
+			// (04/12/2026, tissus-xpbd-3) le vêtement garde le frottement jugé sur la poussée du SEUL passage (l'ancien
+			// défaut de NkCloth). Mesuré (T\mesures\x3_vet_it4_sub32.txt) : le frottement cumulé sur le sous-pas (Coulomb,
+			// le nouveau défaut, qui arrête le linge qui glissait le long d'une arête) serre les vêtements AJUSTÉS sur leurs
+			// capsules : robe h4 4,0 -> 5,3 %, pantalon h7 9,6 -> 23 %. Entre les épingles de la taille et la prise du
+			// frottement autour de la cuisse (cabestan), le tissu inextensible n'a pas de position permise ; la poussée
+			// normale cumulée y grandit avec les itérations (pantalon à 32 x 16 : 93 %). Le vêtement reste donc à
+			// l'ancien réglage (aucun chiffre des vêtements ne change) ; la vraie cause des h4 / h7 est écrite dans l'ETAT.
+			cloth.params.frictionSubstepDepth = false;
 			cloth.params.damping = p.damping;
 			cloth.params.substeps = p.substeps;
 			cloth.params.iterations = p.iterations;
