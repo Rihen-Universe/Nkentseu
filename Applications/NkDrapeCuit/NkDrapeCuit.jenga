@@ -1,0 +1,43 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+"""NkDrapeCuit — le DRAPE CUIT (03/12/2026, § T de MANDATS_01-12.md, les tissus dans le moteur).
+
+Un tissu NkCloth (XPBD, NKPhysics) tombe une fois sur les objets d'une scene fixe (le lit, le
+matelas, la banquette), lus dans le .obj de la scene comme maillage de collision exact
+(NkBodyProximity) ; sa forme de repos est ecrite en .obj, avec un journal d'energie et l'audit
+des traversees (arete contre triangle). Outil console, sans fenetre ni GPU.
+
+    NkDrapeCuit.exe <patron.txt> [--mutation sans_maillage|sans_auto|energie]
+"""
+from Jenga import *
+from jengaconfig import *
+
+
+with project("NkDrapeCuit"):
+    consoleapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files(["src/main.cpp"])
+
+    nkentseudependson(
+        ["NKPhysics", "NKCollision", "NKFileSystem", "NKMath", "NKContainers", "NKMemory",
+         "NKThreading", "NKLogger", "NKCore", "NKPlatform"],
+        extra_includes=["src"],
+    )
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+
+    with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+        usetoolchain(TC_WINDOWS)
+        defines(["WIN32_LEAN_AND_MEAN", "_UNICODE", "UNICODE"])
+        links(["user32", "gdi32", "shell32", "uuid", "ole32"])
+
+    with filter("config:Debug"):
+        defines(["_DEBUG", "DEBUG"])
+        optimize("Off")
+        symbols(True)
+    with filter("config:Release"):
+        defines(["NDEBUG"])
+        optimize("Speed")
+        symbols(False)
