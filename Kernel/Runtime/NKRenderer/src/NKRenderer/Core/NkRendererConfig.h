@@ -189,6 +189,13 @@ namespace nkentseu {
 				// passe tourne — le reglage honnete pour « attenuer sans couper ».
 				float32 ssaoIntensity = 1.f;
 				uint32 ssaoSamples = 32;
+				/// @brief (02/12/2026, trr21, demande D2 de noge-rendu-3) Le SSAO lit la profondeur au CENTRE d'un texel
+				/// choisi sans ambiguite (pp_ssao.frag.nksl, NkCentreTexel), lecture ET reconstruction de la position. La
+				/// passe tourne en demi-resolution sur la profondeur pleine : le centre de ses pixels tombe sur la frontiere
+				/// de deux texels, que les dorsaux tranchent chacun a leur maniere (bandes du sol sous OpenGL). Faux par
+				/// defaut : le calcul d'avant, au bit (PV3DE, NKCraft). NK_SSAO_CENTRE_TEXEL=1 ou 0, outil de mesure,
+				/// l'emporte (NkPostChoix.h).
+				bool ssaoCentreTexel = false;
 				bool hbao = false; // upgrade vers HBAO (qualite > SSAO)
 				// DOF
 				bool dof = false;
@@ -200,6 +207,12 @@ namespace nkentseu {
 				// AA
 				bool fxaa = true;
 				bool taa = false; // necessite history buffer + jittered proj
+				/// @brief (02/12/2026, trr21, demande D1 de noge-rendu-3) Les VARIANTES de reglage du TAA, un champ de bits
+				/// lu par pp_taa.frag.nksl et pp_taau.frag.nksl (1024 : le poids anti-clignotement d'Unreal en mouvement ;
+				/// 2048 : la confiance gardee quand la boite rogne peu ; 4096 : l'image courante filtree). -1 (le defaut) ou
+				/// 0 : aucune, le TAA d'avant. Noge y pose 7168 au lieu d'ecrire dans l'environnement du processus.
+				/// NK_TAA_VARIANTE, outil de mesure, l'emporte quand elle est posee (NkPostChoix.h).
+				int32 taaVariantes = -1;
 				// Color grading
 				bool colorGrading = false;
 				float32 contrast = 1.f;
@@ -251,11 +264,28 @@ namespace nkentseu {
 				float32 autoExposureArretIL = 0.05f;
 				// SSR
 				bool ssr = false;
+				/// @brief (02/12/2026, trr22) Les reflets dans l'ecran BASCULABLES en cours de route : SetPostConfig avec un
+				/// autre « ssr » les allume ou les eteint a l'image suivante (NkRendererImpl::BasculerReflets), sans recreer
+				/// le renderer ni perdre la scene. Lu a la CREATION seulement : les liaisons 32 a 35 du jeu global y sont
+				/// reservees sur les dorsaux ou la configuration allume les reflets (NkSsrParDefaut : Vulkan, DX11). Faux par
+				/// defaut : un changement de « ssr » apres la creation reste sans effet, comme avant (PV3DE, Noge, le film).
+				/// NKCraft le pose, pour sa case « Reflets d'ecran ».
+				bool ssrBasculable = false;
 				// Vignette / grain
 				bool vignette = false;
 				float32 vignetteIntens = 0.4f;
+				/// @brief (02/12/2026, trr26) LE GRAIN DE FILM, lu par pp_tonemap (avant trr26 : par AUCUNE passe) : apres la
+				/// table de couleurs, chaque pixel x (1 + 0,25 force n (1 - luminance)), n un bruit triangulaire dans
+				/// ]-1, 1[ fixe par pixel (NkGrainFilm, NkEtalonnage.h : la meme loi pour le traceur final). Faux : rien
+				/// (le rendu au bit).
 				bool filmGrain = false;
+				/// @brief La force du grain, de 0 a 1 (lue seulement si filmGrain).
 				float32 filmGrainStr = 0.3f;
+				/// @brief (02/12/2026, trr26) LA NETTETE DE LA SCENE, de 0 a 1 (0 : rien, le rendu au bit) : la loi de
+				/// PP_Nettete (adaptative au contraste, bornee par le voisinage : ni halo ni anneau) appliquee dans
+				/// pp_tonemap, juste apres ACES, sur la croix des quatre voisins. Pas sous l'exposition locale
+				/// (PP_TonemapLE) ; sous E1 (NK_AGRANDIR), la nettete de sortie d'E1 reste la sienne.
+				float32 nettete = 0.f;
 		};
 
 		struct NkIBLConfig {

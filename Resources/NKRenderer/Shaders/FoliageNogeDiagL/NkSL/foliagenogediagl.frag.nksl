@@ -1,0 +1,5 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// foliagenogediagl.frag.nksl — DIAGNOSTIC du clignotement du feuillage (02/12/2026, noge-rendu-7), jamais un rendu :
+// FoliageNoge, la lumière seule (un albédo constant). NK_NOGE_FEUILLAGE=diagL.
+#define NK_FEUILLAGE_DIAG_LUMIERE 1
+#include "Resources/NKRenderer/Shaders/FoliageNoge/NkSL/foliagenoge.frag.nksl"

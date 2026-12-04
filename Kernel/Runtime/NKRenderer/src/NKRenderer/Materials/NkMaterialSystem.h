@@ -629,6 +629,14 @@ namespace nkentseu {
 				void SetSsrMrt(bool actif) {
 					mSsrMrt = actif;
 				}
+				/**
+				 * @brief (02/12/2026, trr22) Oublie les pipelines de tous les gabarits (et leurs variantes filaires), et le
+				 *        nuanceur des gabarits qui le designent par un indice (« PBR ») : tout se recompile paresseusement au
+				 *        prochain GetPipeline, avec la variante et la passe du moment (les reflets allumes en cours de route).
+				 * @note Les nuanceurs donnes explicitement (gabarit sur mesure, sources en ligne) sont gardes. L'appelant
+				 *       attend la fin du GPU avant (les pipelines sont detruits tout de suite).
+				 */
+				void ReinitialiserPipelines();
 				// (28/11/2026, noge-realisme-2) LA COUVERTURE ALPHA DU FEUILLAGE : les pipelines des gabarits NK_FOLIAGE
 				// prennent alphaToCoverage (le bord d'une feuille couvre une part des echantillons d'une passe
 				// multi-echantillonnee ; le nuanceur doit sortir sa couverture en alpha : la variante FoliageNogeA2C).

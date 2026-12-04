@@ -114,9 +114,12 @@ void main() {
     // pour eviter le filtering aux bords (sinon le boundary du LUT bleed sur
     // l'image). Blend avec strength pour permettre des grading subtle.
     float lutStrength = pc.p1.y;
-    float lutSize     = pc.p1.w;
+    // (02/12/2026, trr25) p1.w < 0 : la table de l'ETALONNAGE, indexee par la racine carree (voir le NkSL)
+    float lutSize     = abs(pc.p1.w);
     if (lutStrength > 0.001 && lutSize > 0.5) {
-        vec3 lutCoord = clamp(mapped, 0.0, 1.0)
+        vec3 lutIndex = clamp(mapped, 0.0, 1.0);
+        if (pc.p1.w < 0.0) lutIndex = sqrt(lutIndex);
+        vec3 lutCoord = lutIndex
                       * ((lutSize - 1.0) / lutSize)
                       + (0.5 / lutSize);
         vec3 graded   = texture(uColorLUT, lutCoord).rgb;

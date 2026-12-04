@@ -170,6 +170,9 @@ namespace nkentseu {
 				float32 soleilDir[3] = {0.f, 1.f, 0.f}, soleilE[3] = {0.f, 0.f, 0.f};
 				float32 zenith[3] = {0.f, 0.f, 0.f}, horizon[3] = {0.f, 0.f, 0.f};
 				float32 cielIntensite = 1.f;
+				/// (03/12/2026, archviz-photos-27) le cosinus du demi-angle du soleil (NkScArchviz::soleilCosDemiAngle : le
+				/// type de ciel) ; 0,2665 deg par defaut, la valeur d'avant
+				float32 cosSoleil = 0.99998918f;
 				int32 offCiel = 0, cielW = 0, cielH = 0; ///< (10/11) le ciel en table, a la suite de la scene
 				/// (10/11) le vernis et les paillettes, un vec4 par matiere (vernis, rugosite du vernis,
 				/// paillettes, taille) a la suite ; 0 : aucune matiere vernie (le nuanceur lit
@@ -182,6 +185,10 @@ namespace nkentseu {
 				/// ouverte sur le dehors, 4 vec4 chacun a la suite de la scene ((coin, aire), (U, |U|^2), (V, |V|^2),
 				/// (normale, -)) ; nPortails = 0 : aucune table, le paquet d'avant au mot pres
 				int32 offPortails = 0, nPortails = 0;
+				/// (03/12/2026, archviz-photos-24) L'ABSORPTION EN VOLUME des dielectriques (NkScMateriau::absorption, 1/m) : un
+				/// vec4 par matiere (rouge, vert, bleu, -) a la suite, lu par P.cartes[2].w ; 0 : aucune matiere absorbante,
+				/// pas de table, le paquet d'avant au mot pres
+				int32 offAbsorption = 0;
 		};
 		bool NkTcEmpaqueter(NkTcPaquet &p);
 		/// (19/11/2026, temps-reel-realiste-10) LES SEULES LUMIERES : `p.scene` ne tient que les sources (4 vec4 chacune, en

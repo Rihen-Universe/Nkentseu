@@ -14,6 +14,8 @@
 #include "NKMath/NkFunctions.h"
 #include "NKTime/NkChrono.h"
 #include "NKPlatform/NkEnv.h"
+#include "NKFileSystem/NkFile.h"	   // (03/12/2026, video-rapide-4) NK_SONDES_VIDAGE : le volume cuit, vide tel quel
+#include "NKCore/Text/NkSnprintf.h" // (video-rapide-4) le suffixe de rang du vidage
 
 namespace nkentseu {
 	namespace renderer {
@@ -590,6 +592,29 @@ namespace nkentseu {
 						   (int)g.nx, (int)g.ny, (int)g.nz, (double)g.pas, (double)g.origine[0], (double)g.origine[1],
 						   (double)g.origine[2], (int)n, (int)nEteintes, ms, (double)ry * 1e-6, (int)v.W, (int)v.H, (int)v.D,
 						   (double)v.texels.Size() * 2.0 / (1024.0 * 1024.0));
+			// (03/12/2026, video-rapide-4) LE VIDAGE, pour prouver les sondes au md5 : l'image temps reel varie d'une course
+			// a l'autre (le bruit de course), le volume cuit doit, lui, se reproduire. NK_SONDES_VIDAGE=<fichier> ecrit le
+			// volume fini TEL QUEL (les texels RGBA16F : W x H x D x 4 demi-flottants, sans en-tete) ; la premiere cuisson
+			// de la course dans <fichier>, les suivantes dans <fichier>.1, .2, ... Coupe par defaut : rien n'est ecrit et
+			// le rendu ne change pas.
+			{
+				const char *vidage = env::GetEnvVar("NK_SONDES_VIDAGE");
+				if (vidage && vidage[0]) {
+					static NkAtomic<int32> sRangVidage(0);
+					const int32 rang = sRangVidage.FetchAdd(1);
+					char chemin[1024];
+					if (rang == 0)
+						NkSnprintf(chemin, sizeof(chemin), "%s", vidage);
+					else
+						NkSnprintf(chemin, sizeof(chemin), "%s.%d", vidage, (int)rang);
+					NkVector<nk_uint8> o;
+					o.Resize(v.texels.Size() * sizeof(uint16));
+					memory::NkMemCopy(o.Data(), v.texels.Data(), o.Size());
+					const bool ok = NkFile::WriteAllBytes(chemin, o);
+					NkPrintfSortie("[sondes] VIDAGE : volume %dx%dx%d (%llu octets) %s : %s\n", (int)v.W, (int)v.H, (int)v.D,
+								   (unsigned long long)o.Size(), ok ? "ecrit" : "NON ecrit", chemin);
+				}
+			}
 			if (r.rayonsLot) // (trr9) brique 3 : la part de la carte (les rayons comptes : un par direction, sans les rebonds)
 				NkPrintfSortie("[sondes] PAR LA CARTE : %d lot(s) sur %d, %.0f ms (directions, carte, sans la reduction)%s\n", (int)lotsCarte,
 							   (int)((total + lot - 1) / lot), msCarte, parCarte ? "" : " ; REPLI sur le processeur");

@@ -1,0 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// foliagenogehache.frag.nksl — LE FEUILLAGE DE NOGE AU SEUIL HACHÉ STABLE (02/12/2026, noge-rendu-7) : FoliageNoge, mais
+// la découpe compare l'alpha brut du mip à un seuil pseudo-aléatoire accroché à la position objet de la feuille
+// (Wyman et McGuire 2017), au lieu de l'alpha grossi (1 + 0,25 x mip) au seuil 0,5. Voir NkFeuilleSeuilHache dans
+// foliagenoge.frag.nksl. NkRenduNoge pose cette variante sous NK_NOGE_FEUILLAGE=hache.
+#define NK_FEUILLAGE_HACHE 1
+#include "Resources/NKRenderer/Shaders/FoliageNoge/NkSL/foliagenoge.frag.nksl"

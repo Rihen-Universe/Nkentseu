@@ -29,6 +29,11 @@
 layout(local_size_x = 8, local_size_y = 8) in;
 
 uint gEtat;
+#ifdef NK_GRAINE_MONDE
+// (03/12/2026, video-rapide-2) LA GRAINE ANCREE AU MONDE (NK_TRACEUR_GRAINE_MONDE, eteinte par defaut) : le numero de
+// l'echantillon (main l'ecrit), d'ou Chemin retire la graine au premier impact avec la case du monde touchee
+uint gEch;
+#endif
 // (10/11) le lustre des fibres de la surface courante (Surf l'ecrit, EvalBsdf le lit) : m2.z, m2.w
 float gLustre;
 float gLustreRug;
@@ -41,6 +46,42 @@ vec3 gNb;
 // (11/11/2026, nkcraft-arbres) la feuille mince de la surface courante : la part transmise en diffus par
 // l'autre face (Surf l'ecrit ; 0 : opaque, rien ne change)
 float gTrans;
+// (02/12/2026, archviz-photos-17) l'INDICE du dielectrique de la surface courante (Surf l'ecrit : m3.w, NkScMateriau::
+// indice, « ior » de la description) ; 0 (les executables d'avant, toute matiere sans « ior ») : le verre, 1,5
+float gIndice;
+// (03/12/2026, archviz-photos-24) L'ABSORPTION EN VOLUME (Beer-Lambert) : gAbs, celle du dielectrique de la surface courante
+// (Surf l'ecrit, la table de P.cartes[2].w, 1/m ; 0 sans table : les executables d'avant) ; gAbsChemin, celle du milieu
+// ou se trouve le chemin (Chemin l'ecrit a chaque traversee d'un dielectrique absorbant, les rayons d'ombre la lisent) --
+// comme Surface::absorption et Ctx::absChemin de NkTraceurChemins.cpp
+vec3 gAbs;
+vec3 gAbsChemin;
+#ifdef NK_COMPTE_RAYONS
+// (03/12/2026, video-rapide-1) LE COMPTE DES RAYONS de l'echantillon (le « Mrayons/s » du journal, qui ecrivait 0.0 sur
+// la carte) : un rayon par traversee -- Tracer (le chemin) et TransmissionSurfaces (l'ombre), comme ++c.rayons de
+// NkTraceurChemins.cpp -- et TransmissionPortail ; ajoute en O[4N + pix].x. Sans NK_COMPTE_RAYONS (les executables
+// d'avant, les sondes, la vue progressive) : rien de ceci n'existe. NK_COMPTE_RAYONS_MUTATION : la contre-epreuve du
+// banc (les rayons d'ombre ne sont plus comptes)
+uint gRayons;
+#endif
+vec3 Absorbee(vec3 s, float l) {
+    return vec3(exp(-s.x * l), exp(-s.y * l), exp(-s.z * l));
+}
+// le sens d'une traversee du triangle k (au point u, v) : la normale geometrique tournee du cote de la normale lissee
+// (comme Surf) ; vrai si le rayon d y entre
+bool EntreDans(int k, float u, float v, vec3 d) {
+    int bs = floatBitsToInt(P.off0.z);
+    int i0 = floatBitsToInt(S.d[k + 1].w);
+    int i1 = floatBitsToInt(S.d[k + 2].w);
+    int i2 = floatBitsToInt(S.d[k + 3].x);
+    vec3 nl = S.d[bs + 2 * i0].xyz * (1.0 - u - v) + S.d[bs + 2 * i1].xyz * u + S.d[bs + 2 * i2].xyz * v;
+    vec3 ng = cross(S.d[k + 1].xyz, S.d[k + 2].xyz);
+    if (dot(ng, nl) < 0.0) ng = -ng;
+#ifdef NK_ABSORPTION_MUTATION
+    return dot(d, ng) >= 0.0; // la contre-epreuve (NkTraceurGPU.cpp) : entree et sortie retournees
+#else
+    return dot(d, ng) < 0.0;
+#endif
+}
 uint Pcg() {
     gEtat = gEtat * 747796405u + 2891336453u;
     uint w = ((gEtat >> ((gEtat >> 28u) + 4u)) ^ gEtat) * 277803737u;
@@ -49,6 +90,18 @@ uint Pcg() {
 float Rnd() {
     return float(Pcg() >> 8u) * (1.0 / 16777216.0);
 }
+#ifdef NK_GRAINE_MONDE
+// (03/12/2026, video-rapide-2) un melange d'entiers (constantes 0x7feb352d et 0x846ca68b, ecrites en decimal) : chaque
+// bit de l'entree change la moitie des bits de la sortie ; la graine d'une case du monde
+uint HashMonde(uint x) {
+    x = x ^ (x >> 16u);
+    x = x * 2146121005u;
+    x = x ^ (x >> 15u);
+    x = x * 2221713035u;
+    x = x ^ (x >> 16u);
+    return x;
+}
+#endif
 float LumC(vec3 c) {
     return 0.2126 * c.x + 0.7152 * c.y + 0.0722 * c.z;
 }
@@ -129,12 +182,51 @@ bool AlphaPasse(int k, float b1, float b2) {
 // (13/11/2026, plan RTX etape 3) LA TRAVERSEE PAR LE MATERIEL (rayQuery) : le meme contrat que la BVH du calcul -- le
 // plus proche impact au-dela de 1e-4, les feuilles a masque testees (AlphaPasse) ; toutes les primitives sont non
 // opaques pour que le masque soit lu (le meme resultat que le calcul, au prix de quelques appels)
+// (03/12/2026, video-rapide-2) NK_TRACEUR_BLAS_OPAQUE=1 : les triangles sans masque ni vitre sont OPAQUES (NkTraceurGPU.cpp) ;
+// le materiel les retient seul, la boucle ne voit plus que les feuilles a masque et les vitres
+#ifdef NK_RTX_RAYON_OPAQUE
+// (03/12/2026, video-rapide-2) LE RAYON OPAQUE D'ABORD (NK_TRACEUR_RAYON_OPAQUE=1) : une premiere requete traite tout en
+// opaque (RAY_FLAG_OPAQUE : le materiel seul, sans la boucle) ; sa reponse ne sert que si elle est sure (TriMasque,
+// TriVitre : les memes tables qu'AlphaPasse et TransmissionSurfaces), sinon la requete d'avant, entiere
+bool TriMasque(int k) {
+    int X = floatBitsToInt(P.cartes[15].w);
+    if (X <= 0) return false;
+    vec4 e = S.d[X + 1 + int(S.d[k].w)];
+    return !(e.x < 0.0 || e.y <= 0.0);
+}
+bool TriVitre(int k) {
+    int bm = floatBitsToInt(P.off0.w);
+    return S.d[bm + 4 * int(S.d[k].w) + 1].y > 0.5;
+}
+#endif
 bool Tracer(vec3 o, vec3 d, float tmax, out float th, out int tri, out float b1, out float b2) {
+#ifdef NK_COMPTE_RAYONS
+    gRayons = gRayons + 1u;
+#endif
     int bt = floatBitsToInt(P.off0.y);
     th = tmax;
     tri = -1;
     b1 = 0.0;
     b2 = 0.0;
+#ifdef NK_RTX_RAYON_OPAQUE
+    // le plus proche triangle, tout opaque : rien, la requete entiere ne trouverait rien non plus ; un triangle sans
+    // masque, c'est la reponse (une vitre est un impact comme un autre) ; un triangle a masque : la requete d'avant
+    rayQuery qo;
+    rayQueryInitialize(qo, scene, RAY_FLAG_OPAQUE, 255u, o, 1e-4, d, tmax);
+    while (rayQueryProceed(qo)) {
+    }
+    if (rayQueryGetIntersectionType(qo, true) != RAY_QUERY_COMMITTED_TRIANGLE) return false;
+    int ko = rayQueryGetIntersectionPrimitiveIndex(qo, true);
+    vec2 bco = rayQueryGetIntersectionBarycentrics(qo, true);
+    // (22:45) un triangle a masque dont l'alpha passe a cet endroit est aussi la reponse : le plus proche de tous, retenu
+    if (!TriMasque(bt + 4 * ko) || AlphaPasse(bt + 4 * ko, bco.x, bco.y)) {
+        th = rayQueryGetIntersectionT(qo, true);
+        tri = ko;
+        b1 = bco.x;
+        b2 = bco.y;
+        return true;
+    }
+#endif
     rayQuery q;
     rayQueryInitialize(q, scene, RAY_FLAG_NONE, 255u, o, 1e-4, d, tmax);
     while (rayQueryProceed(q)) {
@@ -156,9 +248,45 @@ bool Tracer(vec3 o, vec3 d, float tmax, out float th, out int tri, out float b1,
 // la transmission d'un rayon d'ombre par le materiel : chaque candidat qui passe son masque est une vitre (sa teinte
 // x 0,96) ou un opaque (0) -- l'ordre des candidats n'importe pas (un produit)
 vec3 TransmissionSurfaces(vec3 o, vec3 d, float tmax) {
+#ifdef NK_COMPTE_RAYONS
+#ifndef NK_COMPTE_RAYONS_MUTATION
+    gRayons = gRayons + 1u;
+#endif
+#endif
     vec3 tr = vec3(1.0, 1.0, 1.0);
     int bt = floatBitsToInt(P.off0.y);
     int bm = floatBitsToInt(P.off0.w);
+    // (03/12/2026, archviz-photos-24) le volume traverse, sans tri (voir le TransmissionSurfaces du calcul, plus bas)
+    int offA = floatBitsToInt(P.cartes[2].w);
+    vec3 sE = vec3(0.0, 0.0, 0.0);
+    vec3 sX = vec3(0.0, 0.0, 0.0);
+    vec3 tE = vec3(0.0, 0.0, 0.0);
+    vec3 tX = vec3(0.0, 0.0, 0.0);
+    bool absorbant = offA > 0 && (gAbsChemin.x > 0.0 || gAbsChemin.y > 0.0 || gAbsChemin.z > 0.0);
+#ifdef NK_RTX_RAYON_OPAQUE
+    // (video-rapide-2) le rayon opaque d'abord, arrete au premier impact trouve : aucun impact, la boucle n'aurait rien vu
+    // (le volume seul, les memes operations que plus bas) ; un opaque (ni masque ni vitre) : le rayon est arrete ; une
+    // feuille a masque ou une vitre : la requete d'avant, entiere
+    rayQuery qo;
+    rayQueryInitialize(qo, scene, RAY_FLAG_OPAQUE | RAY_FLAG_TERMINATE_ON_FIRST_HIT, 255u, o, 1e-4, d, tmax);
+    while (rayQueryProceed(qo)) {
+    }
+    if (rayQueryGetIntersectionType(qo, true) != RAY_QUERY_COMMITTED_TRIANGLE) {
+        if (!absorbant) return tr;
+        vec3 fin0 = max(gAbsChemin, vec3(0.0, 0.0, 0.0));
+        return tr * Absorbee(max(fin0 * tmax, vec3(0.0, 0.0, 0.0)), 1.0);
+    }
+    int ko = bt + 4 * rayQueryGetIntersectionPrimitiveIndex(qo, true);
+    vec2 bco = rayQueryGetIntersectionBarycentrics(qo, true);
+    // (22:45) une feuille a masque dont l'alpha passe a cet endroit arrete aussi le rayon (la boucle d'avant l'aurait
+    // arrete en la rencontrant : un produit nul, quel que soit l'ordre)
+    bool pleine = !TriMasque(ko) || AlphaPasse(ko, bco.x, bco.y);
+#ifdef NK_RTX_RAYON_OPAQUE_MUTATION
+    if (pleine) return vec3(0.0, 0.0, 0.0); // la contre-epreuve : une vitre trouvee d'abord arrete le rayon
+#else
+    if (pleine && !TriVitre(ko)) return vec3(0.0, 0.0, 0.0);
+#endif
+#endif
     rayQuery q;
     rayQueryInitialize(q, scene, RAY_FLAG_NONE, 255u, o, 1e-4, d, tmax);
     while (rayQueryProceed(q)) {
@@ -174,6 +302,20 @@ vec3 TransmissionSurfaces(vec3 o, vec3 d, float tmax) {
                         rayQueryTerminate(q);
                         tr = vec3(0.0, 0.0, 0.0);
                     }
+                    if (offA > 0) {
+                        vec3 sa = S.d[offA + mat].xyz;
+                        if (sa.x > 0.0 || sa.y > 0.0 || sa.z > 0.0) {
+                            float tc = rayQueryGetIntersectionT(q, false);
+                            if (EntreDans(k, bc.x, bc.y, d)) {
+                                sE = sE + sa;
+                                tE = tE + sa * tc;
+                            } else {
+                                sX = sX + sa;
+                                tX = tX + sa * tc;
+                            }
+                            absorbant = true;
+                        }
+                    }
                 } else {
                     rayQueryTerminate(q);
                     tr = vec3(0.0, 0.0, 0.0);
@@ -181,10 +323,21 @@ vec3 TransmissionSurfaces(vec3 o, vec3 d, float tmax) {
             }
         }
     }
+    // (03/12/2026, video-rapide-2) LA BLAS OPAQUE (NkTraceurGPU.cpp, NK_TRACEUR_BLAS_OPAQUE) : un triangle sans masque ni
+    // vitre est declare opaque ; le materiel le retient sans passer par la boucle : un impact retenu est un opaque, le rayon
+    // d'ombre est arrete. Avec la BLAS d'avant (tout non opaque), rien n'est jamais retenu ici : le meme resultat.
+    if (rayQueryGetIntersectionType(q, true) == RAY_QUERY_COMMITTED_TRIANGLE) return vec3(0.0, 0.0, 0.0);
+    if (absorbant) {
+        vec3 fin = max(gAbsChemin + sE - sX, vec3(0.0, 0.0, 0.0));
+        tr = tr * Absorbee(max(fin * tmax + tX - tE, vec3(0.0, 0.0, 0.0)), 1.0);
+    }
     return tr;
 }
 #else
 bool Tracer(vec3 o, vec3 d, float tmax, out float th, out int tri, out float b1, out float b2) {
+#ifdef NK_COMPTE_RAYONS
+    gRayons = gRayons + 1u;
+#endif
     vec3 inv = Inverse(d);
     int pile[64];
     int np = 0;
@@ -224,6 +377,11 @@ bool Tracer(vec3 o, vec3 d, float tmax, out float th, out int tri, out float b1,
     return tri >= 0;
 }
 vec3 TransmissionSurfaces(vec3 o, vec3 d, float tmax) {
+#ifdef NK_COMPTE_RAYONS
+#ifndef NK_COMPTE_RAYONS_MUTATION
+    gRayons = gRayons + 1u;
+#endif
+#endif
     vec3 tr = vec3(1.0, 1.0, 1.0);
     vec3 inv = Inverse(d);
     int pile[64];
@@ -231,6 +389,15 @@ vec3 TransmissionSurfaces(vec3 o, vec3 d, float tmax) {
     pile[0] = 0;
     int bt = floatBitsToInt(P.off0.y);
     int bm = floatBitsToInt(P.off0.w);
+    // (03/12/2026, archviz-photos-24) LE VOLUME TRAVERSE, sans tri des impacts (le parcours n'est pas ordonne) : la
+    // profondeur optique tau = tmax x sigmaFin + somme(sorties) sigma t - somme(entrees) sigma t, sigmaFin = gAbsChemin +
+    // somme(entrees) sigma - somme(sorties) sigma (le milieu au bout du segment) ; sans table (offA = 0) : rien de plus
+    int offA = floatBitsToInt(P.cartes[2].w);
+    vec3 sE = vec3(0.0, 0.0, 0.0);
+    vec3 sX = vec3(0.0, 0.0, 0.0);
+    vec3 tE = vec3(0.0, 0.0, 0.0);
+    vec3 tX = vec3(0.0, 0.0, 0.0);
+    bool absorbant = offA > 0 && (gAbsChemin.x > 0.0 || gAbsChemin.y > 0.0 || gAbsChemin.z > 0.0);
     while (np > 0) {
         np = np - 1;
         int ni = pile[np];
@@ -251,6 +418,19 @@ vec3 TransmissionSurfaces(vec3 o, vec3 d, float tmax) {
                 if (m1.y > 0.5) {
                     tr = tr * S.d[bm + 4 * mat].xyz * 0.96;
                     if (LumC(tr) < 1e-3) return vec3(0.0, 0.0, 0.0);
+                    if (offA > 0) {
+                        vec3 sa = S.d[offA + mat].xyz;
+                        if (sa.x > 0.0 || sa.y > 0.0 || sa.z > 0.0) {
+                            if (EntreDans(k, u, v, d)) {
+                                sE = sE + sa;
+                                tE = tE + sa * t;
+                            } else {
+                                sX = sX + sa;
+                                tX = tX + sa * t;
+                            }
+                            absorbant = true;
+                        }
+                    }
                 } else {
                     return vec3(0.0, 0.0, 0.0);
                 }
@@ -260,6 +440,10 @@ vec3 TransmissionSurfaces(vec3 o, vec3 d, float tmax) {
             pile[np + 1] = g + 1;
             np = np + 2;
         }
+    }
+    if (absorbant) {
+        vec3 fin = max(gAbsChemin + sE - sX, vec3(0.0, 0.0, 0.0));
+        tr = tr * Absorbee(max(fin * tmax + tX - tE, vec3(0.0, 0.0, 0.0)), 1.0);
     }
     return tr;
 }
@@ -341,6 +525,10 @@ void Surf(int tri, float b1, float b2, vec3 o, vec3 d, float th, out vec3 p, out
     vec4 m2 = S.d[bm + 2];
     vec4 m3 = S.d[bm + 3];
     verre = m1.y > 0.5;
+    gIndice = m3.w; // (02/12/2026, archviz-photos-17)
+    // (03/12/2026, archviz-photos-24) l'absorption en volume de la matiere (0 hors des dielectriques, ou sans table)
+    int offA = floatBitsToInt(P.cartes[2].w);
+    gAbs = offA > 0 ? S.d[offA + mat].xyz : vec3(0.0, 0.0, 0.0);
     gLustre = m2.z;
     gLustreRug = m2.w;
     rug = max(m0.w, 0.03);
@@ -639,6 +827,9 @@ float PortailUnMoinsF(int k, vec3 d) {
     return 1.0 - 0.5 * (rs * rs + rp * rp);
 }
 vec3 TransmissionPortail(vec3 o, vec3 d) {
+#ifdef NK_COMPTE_RAYONS
+    gRayons = gRayons + 1u;
+#endif
     vec3 tr = vec3(1.0, 1.0, 1.0);
     int bt = floatBitsToInt(P.off0.y);
     int bm = floatBitsToInt(P.off0.w);
@@ -665,6 +856,8 @@ vec3 TransmissionPortail(vec3 o, vec3 d) {
             }
         }
     }
+    // (03/12/2026, video-rapide-2) la BLAS opaque : un impact retenu par le materiel est un opaque (voir TransmissionSurfaces)
+    if (rayQueryGetIntersectionType(q, true) == RAY_QUERY_COMMITTED_TRIANGLE) tr = vec3(0.0, 0.0, 0.0);
 #else
     vec3 inv = Inverse(d);
     int pile[64];
@@ -943,6 +1136,10 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
     bool dMis = false;
     bool portails = int(P.cartes[1].w) > 0;
 #endif
+    // (03/12/2026, archviz-photos-24) LE MILIEU ABSORBANT du chemin : l'air au depart ; un dielectrique absorbant traverse
+    // en entrant le pose, en sortant l'enleve (comme Chemin de NkTraceurChemins.cpp) ; sans table, dansAbs reste faux
+    gAbsChemin = vec3(0.0, 0.0, 0.0);
+    bool dansAbs = false;
     for (int rebond = 0; rebond <= maxR; ++rebond) {
         float th;
         int tri;
@@ -961,6 +1158,7 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
                 if (ts < mt1) {
                     vec3 pm = o + d * ts;
                     beta = beta * mc.y;
+                    if (dansAbs) beta = beta * Absorbee(gAbsChemin, ts); // (03/12/2026, archviz-photos-24)
                     if (!aov) {
                         aAlb = vec3(1.0, 1.0, 1.0);
                         aNrm = -d;
@@ -988,6 +1186,8 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
                 }
             }
         }
+        // (03/12/2026, archviz-photos-24) BEER-LAMBERT : le trajet jusqu'a la surface touchee, dans le milieu absorbant
+        if (dansAbs && touche) beta = beta * Absorbee(gAbsChemin, th);
         if (!touche) {
 #ifdef NK_PORTAILS
             if (P.drap.y < 0.5) {
@@ -1016,6 +1216,31 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
         float met;
         bool verre;
         Surf(tri, b1, b2, o, d, th, p, ng, ns, alb, emis, rug, met, verre);
+#ifdef NK_GRAINE_MONDE
+        // (03/12/2026, video-rapide-2) LA GRAINE ANCREE AU MONDE : au premier impact, la suite du chemin tire sa graine de la
+        // case du monde touchee et du numero d'echantillon, plus du pixel. Le cote de la case : la moitie de l'empreinte
+        // d'un pixel a cette distance (2 tan(fov/2) / H par metre ; NK_GRAINE_MONDE_GRANDE : deux empreintes), arrondi a
+        // une puissance de deux (une camera qui avance garde ses cases) ; le niveau entre dans la graine. Le bruit suit
+        // alors les surfaces d'une image a l'autre au lieu de rester colle a l'ecran.
+        if (rebond == 0) {
+#ifdef NK_GRAINE_MONDE_GRANDE
+            float kCase = 2.0;
+#else
+            float kCase = 0.5;
+#endif
+            float emp = max(th, 1e-4) * 2.0 * P.oeil.w / max(P.up.w, 1.0);
+            float niv = floor(log2(max(kCase * emp, 1e-6)));
+            float cote = exp2(niv);
+            vec3 cf = floor(p / cote);
+            uint h = HashMonde(gEch);
+            h = HashMonde(h ^ uint(int(niv) + 4096));
+            h = HashMonde(h ^ uint(int(cf.x)));
+            h = HashMonde(h ^ uint(int(cf.y)));
+            h = HashMonde(h ^ uint(int(cf.z)));
+            gEtat = h;
+            Pcg();
+        }
+#endif
         // (10/11) contre les lucioles (P.cartes[12].w = 1) : rugosite regularisee apres le premier
         // rebond, emission vue apres un rebond ecretee (comme NkTraceurChemins.cpp)
         bool regul = P.cartes[12].w > 0.5;
@@ -1035,6 +1260,9 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
             bool entre = dot(d, ng) < 0.0;
             vec3 n = entre ? ng : -ng;
             float eta = entre ? 1.0 / 1.5 : 1.5;
+            // (02/12/2026, archviz-photos-17) l'indice de la matiere quand elle en porte un (l'eau : 1,333) ; sinon le
+            // verre, 1,5, les memes constantes qu'avant. (v d'avant, gardee : toujours 1,5.)
+            if (gIndice > 0.5) eta = entre ? 1.0 / gIndice : gIndice;
             float ci = -dot(d, n);
             float s2 = eta * eta * (1.0 - ci * ci);
             float F = 1.0;
@@ -1056,6 +1284,16 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
                 d = normalize(dt);
                 o = p - n * 2e-3;
                 beta = beta * alb;
+                // (03/12/2026, archviz-photos-24) refracte dans un dielectrique absorbant : on y entre ou on en sort ; un
+                // dielectrique sans absorption ne change rien
+                if (gAbs.x > 0.0 || gAbs.y > 0.0 || gAbs.z > 0.0) {
+                    bool dedans = entre;
+#ifdef NK_ABSORPTION_MUTATION
+                    dedans = !entre; // la contre-epreuve : retourne
+#endif
+                    dansAbs = dedans;
+                    gAbsChemin = dedans ? gAbs : vec3(0.0, 0.0, 0.0);
+                }
             }
             spec = true;
             continue;
@@ -1117,6 +1355,9 @@ void main() {
     if (x >= L || y >= H || y >= int(P.p1.x) + int(P.p1.y)) return;
     int pix = y * L + x;
     int N = L * H;
+#ifdef NK_COMPTE_RAYONS
+    gRayons = 0u;
+#endif
     // (13/11) L'ECHANTILLONNAGE ADAPTATIF (cartes[9].w = seuil d'erreur relative, 0 : sans ; cartes[8].w = minimum
     // d'echantillons ; cartes[7].w = plancher de luminance) : un pixel CONVERGE ne recoit plus rien -- le meme
     // critere que PixelConverge de NkTraceurChemins.cpp ; le nombre d'echantillons du pixel est en O[3N + pix].z
@@ -1140,6 +1381,9 @@ void main() {
     int spp = int(P.p0.x);
     for (int s = 0; s < spp; ++s) {
         gEtat = uint(pix) * 1973u + uint(P.p0.y) * 9277u + uint(s) * 26699u + 1u;
+#ifdef NK_GRAINE_MONDE
+        gEch = uint(P.p0.y) * 9277u + uint(s) * 26699u + 1u; // (video-rapide-2) la graine sans le pixel
+#endif
         Pcg();
         Pcg();
         float px = (float(x) + Rnd()) / float(L) * 2.0 - 1.0;
@@ -1200,4 +1444,7 @@ void main() {
     O.o[N + pix] = O.o[N + pix] + vec4(sA, sD.y);
     O.o[2 * N + pix] = O.o[2 * N + pix] + vec4(sN, sD.z);
     O.o[3 * N + pix] = O.o[3 * N + pix] + vec4(sZ, sL2, float(spp), sI2);
+#ifdef NK_COMPTE_RAYONS
+    O.o[4 * N + pix] = O.o[4 * N + pix] + vec4(float(gRayons), 0.0, 0.0, 0.0);
+#endif
 }

@@ -1,0 +1,3 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// foliagenogediagl.vert.nksl — diagnostic du feuillage (voir foliagenogediagl.frag.nksl) : le sommet de FoliageNoge.
+#include "Resources/NKRenderer/Shaders/FoliageNoge/NkSL/foliagenoge.vert.nksl"

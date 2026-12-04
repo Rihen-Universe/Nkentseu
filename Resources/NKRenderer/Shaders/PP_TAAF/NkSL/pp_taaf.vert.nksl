@@ -1,0 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_taaf.vert.nksl — NKRenderer — (02/12/2026, temps-reel-realiste-28) le sommet du TAA du feuillage : celui de PP_TAA
+// (le meme bloc de constantes poussees, a l'identique, comme l'exige le lien OpenGL).
+#include "Resources/NKRenderer/Shaders/PP_TAA/NkSL/pp_taa.vert.nksl"

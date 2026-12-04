@@ -227,6 +227,27 @@ namespace nkentseu {
 			}
 		}
 
+		// (02/12/2026, trr22) voir la declaration : les reflets dans l'ecran allumes ou eteints en cours de route
+		void NkMaterialSystem::ReinitialiserPipelines() {
+			if (!mDevice)
+				return;
+			for (auto &pair : mTemplates) {
+				TemplateEntry &e = pair.Second;
+				if (e.pipeline.IsValid())
+					mDevice->DestroyPipeline(e.pipeline);
+				if (e.pipelineWire.IsValid())
+					mDevice->DestroyPipeline(e.pipelineWire);
+				e.pipeline = {};
+				e.pipelineWire = {};
+				e.compiled = false;
+				// le nuanceur designe par un indice (vertSrcGL seul, cas 2 de CompilePipeline) se relit : sa variante a pu
+				// changer ; un nuanceur explicite ou en ligne reste
+				const bool parIndice = !e.desc.vertSrcGL.Empty() && e.desc.fragSrcGL.Empty();
+				if (parIndice)
+					e.shaderHandle = {};
+			}
+		}
+
 		void NkMaterialSystem::UpdateRenderPass(NkRenderPassHandle rp) {
 			// Stocke uniquement le RP pour la PROCHAINE compilation lazy. Ne pas
 			// invalider les pipelines deja compiles : Vulkan accepte un pipeline

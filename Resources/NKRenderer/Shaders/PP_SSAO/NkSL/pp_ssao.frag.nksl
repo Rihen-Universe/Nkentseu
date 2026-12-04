@@ -48,6 +48,21 @@ vec3 NkWorldPos(vec2 uv, float d, float ySign) {
     return w.xyz / w.w;
 }
 
+// (02/12/2026, trr21, demande D2 de noge-rendu-3) LE CENTRE DU TEXEL DE PROFONDEUR. La passe tourne en DEMI-resolution
+// et lit la profondeur PLEINE : le centre d'un pixel demi-resolution, (i + 0,5) / largeurDemi, tombe EXACTEMENT sur la
+// frontiere des texels 2i et 2i + 1. Au plus proche, D3D tranche toujours du meme cote, OpenGL de l'un ou de l'autre
+// selon l'arrondi de vUV : la profondeur lue et la position reconstruite sautent d'un texel d'une rangee a l'autre, et le
+// sol s'occulte lui-meme en BANDES (strie du sol de NogeDemo : 0,187 sous OpenGL, 0,126 sous DX12, 0,068 sous DX11,
+// mesure de noge-rendu-3). Le correctif : chaque lecture ET la reconstruction de sa position se font au CENTRE d'un texel
+// choisi sans ambiguite. floor(t + 0,25), t = uv x taille en texels : a 0,25 de tout entier ET de tout demi-entier, donc
+// sur pour la grille demi-resolution (t entier : le texel 2i + 1) comme pour la pleine (t = i + 0,5 : le texel i).
+// ACTIF seulement si |p1.x| > 1,5 (le C++ pousse +-2 au lieu de +-1 : NkPostConfig::ssaoCentreTexel) ; sinon uv tel quel,
+// le calcul d'avant inchange (PV3DE, NKCraft : au bit).
+vec2 NkCentreTexel(vec2 uv, vec2 taille, float actif) {
+    vec2 c = (floor(uv * taille + 0.25) + 0.5) / taille;
+    return (actif > 0.5) ? c : uv;
+}
+
 @stage(fragment)
 @entry
 void main() {
@@ -57,12 +72,16 @@ void main() {
     float ySign     = pc.p1.y;
     float biasW     = pc.p1.z;
     float orthoOn   = pc.p1.w;
+    // (trr21, D2) le centre du texel de profondeur, voir NkCentreTexel
+    float centreOn  = (abs(pc.p1.x) > 1.5) ? 1.0 : 0.0;
+    vec2  tailleP   = vec2(textureSize(uDepth, 0));
+    vec2  uvP       = NkCentreTexel(vUV, tailleP, centreOn);
 
-    float d = texture(uDepth, vUV).r;
+    float d = texture(uDepth, uvP).r;
     // Ciel / rien d'écrit : rien à occlure (même early-out que TAA/v0).
     if (d >= 0.9999) { oColor = vec4(1.0); return; }
 
-    vec3 P = NkWorldPos(vUV, d, ySign);
+    vec3 P = NkWorldPos(uvP, d, ySign);
 
     // ── Normale par différences de profondeur ────────────────────────────
     // De chaque côté on garde le voisin dont la profondeur est la plus
@@ -73,16 +92,20 @@ void main() {
     // un symbole « du » — la redefinition faisait echouer CreateShader sur DX11.
     vec2 stepU = vec2(invRes.x, 0.0);
     vec2 stepV = vec2(0.0, invRes.y);
-    float dL = texture(uDepth, vUV - stepU).r;
-    float dR = texture(uDepth, vUV + stepU).r;
-    float dD = texture(uDepth, vUV - stepV).r;
-    float dU = texture(uDepth, vUV + stepV).r;
+    vec2 uvL = NkCentreTexel(vUV - stepU, tailleP, centreOn);
+    vec2 uvR = NkCentreTexel(vUV + stepU, tailleP, centreOn);
+    vec2 uvD = NkCentreTexel(vUV - stepV, tailleP, centreOn);
+    vec2 uvU = NkCentreTexel(vUV + stepV, tailleP, centreOn);
+    float dL = texture(uDepth, uvL).r;
+    float dR = texture(uDepth, uvR).r;
+    float dD = texture(uDepth, uvD).r;
+    float dU = texture(uDepth, uvU).r;
     vec3 dPdx = (abs(dR - d) < abs(dL - d))
-        ? (NkWorldPos(vUV + stepU, dR, ySign) - P)
-        : (P - NkWorldPos(vUV - stepU, dL, ySign));
+        ? (NkWorldPos(uvR, dR, ySign) - P)
+        : (P - NkWorldPos(uvL, dL, ySign));
     vec3 dPdy = (abs(dU - d) < abs(dD - d))
-        ? (NkWorldPos(vUV + stepV, dU, ySign) - P)
-        : (P - NkWorldPos(vUV - stepV, dD, ySign));
+        ? (NkWorldPos(uvU, dU, ySign) - P)
+        : (P - NkWorldPos(uvD, dD, ySign));
     vec3 N = normalize(cross(dPdx, dPdy));
     // Orientée vers l'observateur : direction de vue par pixel en
     // perspective, avant de caméra constant en ortho.
@@ -121,9 +144,10 @@ void main() {
         // Hors écran : le clamp du sampler étirerait le bord en fausse
         // géométrie proche -> on ignore le tap.
         if (uvS.x > 0.0 && uvS.x < 1.0 && uvS.y > 0.0 && uvS.y < 1.0) {
-            float dS = texture(uDepth, uvS).r;
+            vec2 uvSc = NkCentreTexel(uvS, tailleP, centreOn);
+            float dS = texture(uDepth, uvSc).r;
             if (dS < 0.9999) {
-                vec3 Q = NkWorldPos(uvS, dS, ySign);
+                vec3 Q = NkWorldPos(uvSc, dS, ySign);
                 vec3 v = Q - P;
                 float vv = dot(v, v);
                 float vn = dot(v, N) - biasW;

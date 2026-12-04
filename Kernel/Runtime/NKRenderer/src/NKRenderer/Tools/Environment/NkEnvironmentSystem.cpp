@@ -103,6 +103,10 @@ namespace nkentseu {
 			// La temperature de l'etoile change TOUT le ciel alien : l'oublier
 			// servirait l'eclairage d'une autre etoile depuis le cache.
 			mf(P.alienTempK);
+			// (03/12/2026, cour-temps-reel-2) l'echelle de stockage change les octets des cubes : dans la cle, SEULEMENT
+			// hors de 1 (les caches d'avant restent valables, au bit)
+			if (P.echelleStockage != 1.f)
+				mf(P.echelleStockage);
 			return h;
 		}
 
@@ -1399,6 +1403,8 @@ namespace nkentseu {
 			++d.tranches;
 			if (d.envoi < d.ecritures.Size())
 				return; // la suite a l'image suivante
+			// (03/12/2026, cour-temps-reel-2) les cubes de ce ciel sont tous sur la carte : leur echelle devient la bonne
+			mEchelleStockage = d.P.echelleStockage > 0.f ? d.P.echelleStockage : 1.f;
 			NkPrintfSortie("[environnement] ciel de fond envoye : %d ecriture(s) en %d tranche(s), calcul %.0f ms, envoi %.1f ms "
 						   "(tranche la plus longue %.1f ms), retard %.0f ms (demande -> envoi)%s\n",
 						   (int)d.ecritures.Size(), (int)d.tranches, (d.tFin - d.tDemande).ToMilliseconds(), d.msEnvoi, d.msEnvoiMax,
@@ -1462,6 +1468,12 @@ namespace nkentseu {
 			// image : ~670 ms mesures sur la vitrine) ; une ligne par appel sur la sortie. Mesure seule.
 			const NkElapsedTime tC0 = NkChrono::Now();
 			NkElapsedTime tC1 = tC0, tC2 = tC0, tC3 = tC0, tC4 = tC0, tC5 = tC0, tC6 = tC0;
+			// (03/12/2026, cour-temps-reel-2) L'ECHELLE DE STOCKAGE (NkSkyParams::echelleStockage) : les cubes 8 bits stockent
+			// la valeur x ech (x 1 : les memes octets qu'avant, au bit). Sur ce fil (synchrone), les cubes sont ecrits ici
+			// meme : leur echelle devient celle de la carte ; en fond, a la fin de l'envoi (EnvoyerIBL).
+			const float ech = P.echelleStockage > 0.f ? P.echelleStockage : 1.f;
+			if (!mEcritureDifferee)
+				mEchelleStockage = ech;
 			// Alias locaux : le corps ci-dessous n'a pas change de forme, seuls
 			// les points d'echantillonnage passent desormais par SampleSkyModel.
 			const NkVec3f &skyTop = P.skyTop;
@@ -1614,9 +1626,9 @@ namespace nkentseu {
 							Cy *= scale;
 							Cz *= scale;
 							uint32 idx = (y * irrSize + x) * 4;
-							buf[idx + 0] = (uint8_t)(NkClamp(Cx, 0.f, 1.f) * 255.f);
-							buf[idx + 1] = (uint8_t)(NkClamp(Cy, 0.f, 1.f) * 255.f);
-							buf[idx + 2] = (uint8_t)(NkClamp(Cz, 0.f, 1.f) * 255.f);
+							buf[idx + 0] = (uint8_t)(NkClamp(Cx * ech, 0.f, 1.f) * 255.f);
+							buf[idx + 1] = (uint8_t)(NkClamp(Cy * ech, 0.f, 1.f) * 255.f);
+							buf[idx + 2] = (uint8_t)(NkClamp(Cz * ech, 0.f, 1.f) * 255.f);
 							buf[idx + 3] = 255;
 						}
 					}
@@ -1625,6 +1637,16 @@ namespace nkentseu {
 				pool.Join();
 				for (uint32 f = 0; f < 6; f++)
 					EcrireIBL(mIrradiance, irrData[f].data(), irrSize, irrSize, 0, f, irrData[f].size(), false);
+				// (03/12/2026, cour-temps-reel-2) le temoin de l'ecretage : les canaux d'irradiance satures (255)
+				int32 satures = 0, canaux = 0;
+				for (uint32 f = 0; f < 6; f++)
+					for (usize i = 0; i + 3 < irrData[f].size(); i += 4) {
+						for (usize c = 0; c < 3; ++c)
+							satures += irrData[f][i + c] == 255 ? 1 : 0;
+						canaux += 3;
+					}
+				NkPrintfSortie("[environnement] IBL : echelle de stockage %.6f ; irradiance : %d canal(aux) ecrete(s) sur %d\n",
+							   (double)ech, (int)satures, (int)canaux);
 			}
 
 			tC5 = NkChrono::Now();
@@ -1653,9 +1675,9 @@ namespace nkentseu {
 								if (roughness < 1e-3f) {
 									NkVec3f s = SampleSkyModel(Nx, Ny, Nz, P);
 									uint32 idx = (y * mipSize + x) * 4;
-									buf[idx + 0] = (uint8_t)(NkClamp(s.x, 0.f, 1.f) * 255.f);
-									buf[idx + 1] = (uint8_t)(NkClamp(s.y, 0.f, 1.f) * 255.f);
-									buf[idx + 2] = (uint8_t)(NkClamp(s.z, 0.f, 1.f) * 255.f);
+									buf[idx + 0] = (uint8_t)(NkClamp(s.x * ech, 0.f, 1.f) * 255.f);
+									buf[idx + 1] = (uint8_t)(NkClamp(s.y * ech, 0.f, 1.f) * 255.f);
+									buf[idx + 2] = (uint8_t)(NkClamp(s.z * ech, 0.f, 1.f) * 255.f);
 									buf[idx + 3] = 255;
 									continue;
 								}
@@ -1683,9 +1705,9 @@ namespace nkentseu {
 								Cy *= inv;
 								Cz *= inv;
 								uint32 idx = (y * mipSize + x) * 4;
-								buf[idx + 0] = (uint8_t)(NkClamp(Cx, 0.f, 1.f) * 255.f);
-								buf[idx + 1] = (uint8_t)(NkClamp(Cy, 0.f, 1.f) * 255.f);
-								buf[idx + 2] = (uint8_t)(NkClamp(Cz, 0.f, 1.f) * 255.f);
+								buf[idx + 0] = (uint8_t)(NkClamp(Cx * ech, 0.f, 1.f) * 255.f);
+								buf[idx + 1] = (uint8_t)(NkClamp(Cy * ech, 0.f, 1.f) * 255.f);
+								buf[idx + 2] = (uint8_t)(NkClamp(Cz * ech, 0.f, 1.f) * 255.f);
 								buf[idx + 3] = 255;
 							}
 						}
@@ -1992,6 +2014,7 @@ namespace nkentseu {
 				for (uint32 f = 0; f < 6; f++)
 					mDevice->WriteTextureRegion(mIrradiance, irrData[f].data(), 0, 0, 0, irrSize, irrSize, 1, 0, f);
 			}
+			mEchelleStockage = 1.f; // (03/12/2026, cour-temps-reel-2) un HDR ecrit ses cubes sans echelle de stockage
 
 			// ── Prefilter GGX par mip (CPU, fallback / verify) ──────────────
 			// 32 samples : qualite correcte pour HDR a hautes frequences (vs

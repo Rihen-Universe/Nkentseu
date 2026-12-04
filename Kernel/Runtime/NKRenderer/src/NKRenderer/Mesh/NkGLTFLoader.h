@@ -307,6 +307,11 @@ namespace nkentseu {
 		// Retourne true si au moins une primitive a ete chargee.
 		// En cas d'echec (fichier introuvable, JSON invalide, aucune geometrie),
 		// retourne false et log un warning ; `out` reste vide.
+		// (02/12/2026, noge-rendu-8) L'ENROULEMENT RENDU EST CELUI DU DEPOT, pas celui du fichier : la norme glTF
+		// enroule CCW vu de dehors, le depot a l'inverse (le dessus de NkMeshSystem::CreatePlaneMesh) ; les deux
+		// derniers indices de chaque triangle sont echanges au chargement, les sommets et les normales ne changent
+		// pas. Un appelant ne retourne donc plus rien lui-meme. NK_IMPORT_GLTF_SANS_ENROULEMENT=1 garde l'ordre du
+		// fichier (la contre-epreuve). Banc : NkIleDemo --banc=enroulement (e6).
 		bool LoadGLTF(const NkString &path, NkGLTFMeshData &out);
 
 	} // namespace renderer

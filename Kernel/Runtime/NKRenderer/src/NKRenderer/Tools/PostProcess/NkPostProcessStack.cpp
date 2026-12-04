@@ -20,7 +20,11 @@
 #include "NKRenderer/Shader/NkShaderLibrary.h"
 #include "NKRenderer/Tools/Offscreen/NkOffscreenTarget.h" // NkOffscreenStoredIsBottomUp : la regle de stockage
 #include "NKRenderer/Tools/PostProcess/NkTAAVersion.h" // (17/11/2026) TAA v2 / v1 (NK_TAA_V1)
+#include "NKRenderer/Tools/PostProcess/NkLireReel.h"	 // (02/12/2026, trr20) RunTAAUInPass sans atof ni atoi
+#include "NKRenderer/Tools/PostProcess/NkPostChoix.h"	 // (02/12/2026, trr21) D1 et D2 : configuration contre variable
+#include "NKMemory/NkUtils.h"							 // (02/12/2026, trr20) memory::NkMemCopy (RunTAAUInPass, sans memcpy)
 #include "NKRenderer/Tools/PostProcess/NkFilmRendu.h" // (19/11/2026, trr12) l'exposition automatique du mode film
+#include "NKRenderer/Tools/PathTracer/NkSondesIrradiance.h" // (trr25) NkSdVersDemi : la table de l'etalonnage en RGBA16F
 #include "NKPlatform/NkEnv.h"
 
 #include "NKLogger/NkLog.h"
@@ -690,6 +694,9 @@ void main() {
 			if (mPipeTAA.IsValid())
 				mDevice->DestroyPipeline(mPipeTAA);
 			mPipeTAA = {};
+			if (mPipeTAAF.IsValid()) // (02/12/2026, trr28) le TAA du feuillage
+				mDevice->DestroyPipeline(mPipeTAAF);
+			mPipeTAAF = {};
 			if (mPipeTAAU.IsValid()) // (25/11/2026, trr18) E1
 				mDevice->DestroyPipeline(mPipeTAAU);
 			mPipeTAAU = {};
@@ -932,6 +939,25 @@ void main() {
 			return NkTexHandle::Null();
 		}
 
+		// (02/12/2026, trr26) |p1.z| du rendu des tons : 1 + grain + 4 x round(100 x nettete) (grain et nettete bornes a
+		// [0, 1] ; NkPostConfig::filmGrain, filmGrainStr, nettete). 1 : ni l'un ni l'autre, la valeur d'avant. Le nuanceur
+		// relit q = floor((|p1.z| - 1) / 4), puis grain = |p1.z| - 1 - 4 q (le grain < 4 ne deborde jamais sur q).
+		static float32 NkGrainNettetePaquet(const NkPostConfig &c) {
+			float32 g = c.filmGrain ? c.filmGrainStr : 0.f;
+			g = g > 0.f ? (g < 1.f ? g : 1.f) : 0.f;
+			float32 n = c.nettete > 0.f ? (c.nettete < 1.f ? c.nettete : 1.f) : 0.f;
+			// (02/12/2026, trr27) LA CONTRE-EPREUVE DU BANC DU GRAIN ET DE LA NETTETE (grain_nettete.py, serie_g27) :
+			// NK_GRAIN_NETTETE_MUTATION=1 envoie la MOITIE de chaque force au nuanceur ; le banc, qui attend la force
+			// demandee, doit alors tomber ROUGE. Absente : rien ne change (la valeur demandee, bornee).
+			static const bool sMutation = env::GetEnvVar("NK_GRAIN_NETTETE_MUTATION") != nullptr;
+			if (sMutation) {
+				g *= 0.5f;
+				n *= 0.5f;
+			}
+			const float32 q = (float32)(int32)(n * 100.f + 0.5f);
+			return 1.f + g + 4.f * q;
+		}
+
 		NkTexHandle NkPostProcessStack::RunTonemap(NkICommandBuffer *cmd, NkTexHandle hdr) {
 			// PC[0]=(exposure,gamma,vignette,sat) PC[1]=(bloomStr,bloomThr,invW,invH)
 			struct PC {
@@ -1066,7 +1092,10 @@ void main() {
 							  // OpenGL flip son viewport pour les FBO custom afin de matcher
 							  // la convention storage Vulkan). Le top screen rendu = ligne 0
 							  // du storage -> UV.y = 0 pour sampler -> flip via VS.
-							  -1.f, float32(mLUTSize),
+							  // (trr25) p1.w < 0 : la table de l'etalonnage, indexee par la racine carree de la couleur
+							  // (02/12/2026, trr26) p1.z = -(1 + grain + 4 x round(100 x nettete)) : le VS ne lit que le
+							  // signe ; -1 (le defaut : ni grain ni nettete) est la valeur d'avant, au bit.
+							  -NkGrainNettetePaquet(mCfg), mLUTRacine ? -float32(mLUTSize) : float32(mLUTSize),
 							  // p2 = (autoExposureStrength, autoExposureKey, bloomYFlip, hdrClamp)
 							  // Force effective = config OU override NK_AUTOEXP, et 0 si la
 							  // passe de mesure n'a pas tourne (sinon le shader lirait le HDR
@@ -1363,7 +1392,8 @@ void main() {
 		bool NkPostProcessStack::SetColorGradingLUT(const uint8 *rgba, uint32 size) {
 			if (!mDevice || !rgba || size < 2 || size > 64)
 				return false;
-			if (mLUTTex.IsValid() && mLUTSize != size) {
+			// (trr25) || mLUTReels : la table de l'etalonnage (RGBA16F) est remplacee par une texture 8 bits
+			if (mLUTTex.IsValid() && (mLUTSize != size || mLUTReels)) {
 				// La LUT courante peut etre referencee par une frame en vol :
 				// operation de setup rare -> WaitIdle avant destruction.
 				mDevice->WaitIdle();
@@ -1379,8 +1409,61 @@ void main() {
 			}
 			mLUTSize = size;
 			mCfg.lutSize = size;
+			mLUTReels = false;
+			mLUTRacine = false;
 			mDevice->WriteTextureRegion(mLUTTex, rgba, 0, 0, 0, size, size, size, 0, 0, 0);
 			return true;
+		}
+
+		// (02/12/2026, trr25) la table de l'etalonnage en reels (voir l'en-tete) : les reels deviennent des demi-flottants
+		// (NkSdVersDemi, arrondi au plus pres), dans une texture RGBA16F recreee si la taille ou le format change.
+		bool NkPostProcessStack::SetColorGradingLUTReels(const float32 *rgba, uint32 size, bool indexRacine) {
+			if (!mDevice || !rgba || size < 2 || size > 64)
+				return false;
+			const usize n = (usize)size * size * size * 4u;
+			NkVector<uint16> demi;
+			demi.Resize(n);
+			for (usize i = 0; i < n; ++i)
+				demi[i] = NkSdVersDemi(rgba[i]);
+			if (mLUTTex.IsValid() && (mLUTSize != size || !mLUTReels)) {
+				mDevice->WaitIdle(); // la table courante peut etre lue par une image en vol
+				mDevice->DestroyTexture(mLUTTex);
+				mLUTTex = {};
+			}
+			if (!mLUTTex.IsValid()) {
+				auto td = NkTextureDesc::Tex3D(size, size, size, NkGPUFormat::NK_RGBA16_FLOAT);
+				td.debugName = "ColorGradingLUT_Etalonnage";
+				mLUTTex = mDevice->CreateTexture(td);
+				if (!mLUTTex.IsValid()) {
+					// la texture d'avant est detruite : une table d'identite 8 bits la remplace (jamais de liaison vide)
+					NkVector<uint8> id;
+					id.Resize((usize)16 * 16 * 16 * 4u);
+					for (uint32 k = 0; k < 16u; ++k)
+						for (uint32 j = 0; j < 16u; ++j)
+							for (uint32 i = 0; i < 16u; ++i) {
+								uint8 *p = id.Data() + ((usize)(k * 16u + j) * 16u + i) * 4u;
+								p[0] = uint8((i * 255u) / 15u);
+								p[1] = uint8((j * 255u) / 15u);
+								p[2] = uint8((k * 255u) / 15u);
+								p[3] = 255;
+							}
+					mLUTReels = false;
+					(void)SetColorGradingLUT(id.Data(), 16u);
+					return false;
+				}
+			}
+			mLUTSize = size;
+			mCfg.lutSize = size;
+			mLUTReels = true;
+			mLUTRacine = indexRacine;
+			mDevice->WriteTextureRegion(mLUTTex, demi.Data(), 0, 0, 0, size, size, size, 0, 0, 0);
+			return true;
+		}
+
+		float32 NkPostProcessStack::GammaCouleurLUT() const {
+			// la regle de ExecuteRHI (p0.y) et de pp_tonemap (pow seulement si gamma > 1,01)
+			const float32 g = (mDevice && mDevice->IsSwapchainSrgb()) ? 1.0f : mCfg.gamma;
+			return g > 1.01f ? g : 1.f;
 		}
 
 		NkTexHandle NkPostProcessStack::RunFXAA(NkICommandBuffer *cmd, NkTexHandle ldr) {
@@ -1597,6 +1680,10 @@ void main() {
 			pc.p0[2] = mCfg.ssaoRadius > 0.f ? mCfg.ssaoRadius : 0.5f;
 			pc.p0[3] = mCfg.ssaoIntensity < 0.f ? 0.f : mCfg.ssaoIntensity;
 			pc.p1[0] = isVK ? -1.f : +1.f;
+			// (02/12/2026, trr21, D2) |p1.x| = 2 : la lecture au centre du texel de profondeur (pp_ssao.frag.nksl,
+			// NkCentreTexel) ; le VS ne lit que le signe. 1 : le calcul d'avant (un exe d'avant pousse +-1).
+			if (NkSsaoCentreTexel(env::GetEnvVar("NK_SSAO_CENTRE_TEXEL"), mCfg.ssaoCentreTexel))
+				pc.p1[0] *= 2.f;
 			pc.p1[1] = isDX ? +1.f : -1.f;
 			pc.p1[2] = mCfg.ssaoBias > 0.f ? mCfg.ssaoBias : 0.025f;
 			pc.p1[3] = frame.ortho ? 1.f : 0.f;
@@ -1733,6 +1820,23 @@ void main() {
 			// n'a pas de delta significatif -> 0 (le shader prend alors la cible
 			// directement puisque l'etat precedent est nul).
 			float32 dt = dtSeconds;
+			// (02/12/2026, trr26) (E) LE PAS FIXE DES CAPTURES. L'adaptation suit le temps REEL entre deux images ; sa cible
+			// (la moyenne de 256 points du HDR) bouge d'une image a l'autre avec la gigue du TAA. Mesure (NogeDemo --capture,
+			// OpenGL) : l'image capturee change d'une course a l'autre, AVEC OU SANS variable (exe trr26b : defaut cef0d3b9
+			// puis aad2c7c9) ; sans l'exposition automatique, ou sans le TAA, elle ne change plus. La variable « sans effet »
+			// du -24 n'etait qu'un tirage de plus. NK_AUTOEXP_PAS=<secondes> (> 0) : chaque image avance de ce pas, quel que
+			// soit le rythme (une capture, un banc : deux courses au bit) ; absente, le temps reel, comme avant.
+			static const float32 sPasFixe = [] {
+				float32 p = 0.f;
+				const char *v = env::GetEnvVar("NK_AUTOEXP_PAS");
+				if (!v || !NkLireReelSigne(v, p) || !(p > 0.f))
+					p = 0.f;
+				return p;
+			}();
+			if (dt < 0.f && sPasFixe > 0.f) {
+				dt = mAutoExpClockStarted ? sPasFixe : 0.f; // la premiere image : 0, comme le chemin du temps reel
+				mAutoExpClockStarted = true;
+			}
 			if (dt < 0.f) {
 				if (!mAutoExpClockStarted) {
 					// Premiere frame : on ARME l'horloge, la duree rendue par
@@ -1766,7 +1870,21 @@ void main() {
 			// laisser un slot non initialise (UB sur certains backends). Le shader
 			// ignore la valeur puisqu'elle ne sera pas <= 0 dans ce cas ; d'ou le
 			// clear explicite ci-dessous a la premiere frame.
-			mDevice->BindTextureSampler(set, 1, prevTex.IsValid() ? prevTex : hdrIn, samp);
+			// (02/12/2026, trr26) (E) L'AMORCAGE LIT UN ZERO, PAS UNE CIBLE JAMAIS ECRITE. Au premier passage, prevTex est
+			// mLumaRT[read], que personne n'a encore rendu : son contenu est INDEFINI. Mesure (NogeDemo, OpenGL) : une
+			// variable d'environnement SANS AUCUN SENS (NK_ZZZ_RIEN=1) rendait une image differente d'une course a l'autre
+			// (aad2c7c9, a2095c28 ; le defaut, stable, 0040317c) ; sans l'exposition automatique (NK_NOGE_EXPO=0), la meme
+			// variable ne changeait plus rien. Le reste lu partait comme exposition (dt = 0 : k = 0), puis convergeait avec le
+			// temps REEL entre deux images : un ecart qui depend du rythme. « Elle vaut 0 » (le commentaire d'avant) etait
+			// vrai par chance. Desormais la texture NOIRE des ressources (.r = 0 : le nuanceur prend la cible, l'amorcage
+			// voulu) ; NK_AUTOEXP_AMORCAGE_MUTATION=1 : l'ancienne liaison (la contre-epreuve du banc).
+			static const bool sAmorcageMutation = env::GetEnvVar("NK_AUTOEXP_AMORCAGE_MUTATION") != nullptr;
+			const NkTextureHandle zeroTex = mResources ? mResources->GetBlackTex() : NkTextureHandle{};
+			NkTextureHandle prevLie = prevTex.IsValid() ? prevTex : hdrIn;
+			if (mLumaWrite < 0 && zeroTex.IsValid() && !sAmorcageMutation)
+				prevLie = zeroTex;
+			// mDevice->BindTextureSampler(set, 1, prevTex.IsValid() ? prevTex : hdrIn, samp); // (avant trr26)
+			mDevice->BindTextureSampler(set, 1, prevLie, samp);
 			// Le halo. Absent (bloom eteint) : on rebinde le HDR pour ne pas laisser
 			// un slot vide, et hasBloom=0 dit au shader de l'ignorer.
 			const bool aeHasBloom = bloomIn.IsValid() && bloomStrength > 0.f;
@@ -1797,7 +1915,9 @@ void main() {
 			static const bool sFilmExpoLibre = env::GetEnvVar("NK_FILM_EXPO_LIBRE") != nullptr;
 			if (NkFilm().actif && !sFilmExpoLibre) {
 				pc.dt = 1.0e4f;
-				pc.speed = pc.speed > 1.f ? pc.speed : 1.f;
+				// (02/12/2026, trr26) RETIRE : cette ligne LISAIT pc.speed avant toute ecriture (une lecture non initialisee),
+				// et la ligne suivante l'ecrasait toujours : elle ne changeait rien, sauf a lire un reste de la pile.
+				// pc.speed = pc.speed > 1.f ? pc.speed : 1.f;
 			}
 			pc.speed = NkAutoExpSpeed(mCfg.autoExposureSpeed);
 			pc.minLuma = mCfg.autoExposureMinLuma > 0.f ? mCfg.autoExposureMinLuma : 0.0001f;
@@ -2157,6 +2277,46 @@ void main() {
 			return NkTAAEnabledEnv(mCfg.taa);
 		}
 
+		// (02/12/2026, temps-reel-realiste-28) LE TAA DU FEUILLAGE (la demande de noge-rendu-8, voir l'en-tete) : le bit
+		// 8192 des variantes, lu comme RunTAAInPass les lit (la variable posee l'emporte sur la configuration).
+		bool NkPostProcessStack::TAAMasqueFeuillage() const {
+			if (!IsTAAEnabled() || !NkTAAVersion2())
+				return false;
+			return NkTaaMasqueFeuillage(NkTaaVariantesBits(env::GetEnvVar("NK_TAA_VARIANTE"), mCfg.taaVariantes));
+		}
+
+		// le pipeline de PP_TAAF : celui de PP_TAA (meme disposition, memes 112 octets), son nuanceur charge a la premiere
+		// demande ; un echec (nuanceur absent ou invalide) rend faux et RunTAAInPass garde PP_TAA (jamais un trou)
+		bool NkPostProcessStack::EnsureTAAFPipeline(NkRenderPassHandle rp) {
+			if (mPipeTAAF.IsValid())
+				return true;
+			if (!mShaderTAAFEssaye) {
+				mShaderTAAFEssaye = true;
+				if (mShaderLib) {
+					auto prog = mShaderLib->LoadOrCompileVF("PP_TAAF", "", "");
+					if (prog.IsValid())
+						mShaderTAAF = mShaderLib->GetRHIHandle(prog);
+				}
+				logger.Info("[NkPostProcessStack] TAA du feuillage (PP_TAAF) : nuanceur valid={0}\n",
+							mShaderTAAF.IsValid() ? 1 : 0);
+			}
+			if (!mShaderTAAF.IsValid() || !mDevice)
+				return false;
+			NkGraphicsPipelineDesc pd;
+			pd.shader = mShaderTAAF;
+			pd.depthStencil = NkDepthStencilDesc::NoDepth();
+			pd.rasterizer = NkRasterizerDesc::NoCull();
+			pd.blend = NkBlendDesc::Opaque();
+			pd.debugName = "PP_TAAF";
+			pd.renderPass = rp;
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 112);
+			if (mTAALayout.IsValid())
+				pd.descriptorSetLayouts.PushBack(mTAALayout);
+			mPipeTAAF = mDevice->CreateGraphicsPipeline(pd);
+			logger.Info("[NkPostProcessStack] TAA du feuillage : pipeline valid={0}\n", mPipeTAAF.IsValid() ? 1 : 0);
+			return mPipeTAAF.IsValid();
+		}
+
 		bool NkPostProcessStack::EnsureTAAPipeline(NkRenderPassHandle rp) {
 			if (mPipeTAA.IsValid())
 				return true;
@@ -2322,7 +2482,16 @@ void main() {
 			const bool motionOk = motion.IsValid();
 			mDevice->BindTextureSampler(set, 3, motionOk ? motion : (depth.IsValid() ? depth : ldrIn), samp);
 
-			cmd->BindGraphicsPipeline(mPipeTAA);
+			// (02/12/2026, trr28) LE TAA DU FEUILLAGE : les bits des variantes, et leurs deux reglages sous le masque
+			// (NkTaaFeuillageBits : sans le bit 8192, les bits tels quels). PP_TAAF seulement si la cible du mouvement
+			// existe (elle porte alors le masque : NkRendererImpl la cree en RGBA16F sous TAAMasqueFeuillage) et si son
+			// pipeline se cree ; sinon PP_TAA, qui ignore le bit 8192 (le TAA d'avant).
+			const int32 bitsTAA =
+				NkTaaFeuillageBits(NkTaaVariantesBits(env::GetEnvVar("NK_TAA_VARIANTE"), mCfg.taaVariantes),
+								   env::GetEnvVar("NK_TAA_FEUILLAGE_GAMMA"), env::GetEnvVar("NK_TAA_FEUILLAGE_MELANGE"));
+			const bool taaFeuillage = NkTaaMasqueFeuillage(bitsTAA) && motionOk && NkTAAVersion2() && EnsureTAAFPipeline(rp);
+			// cmd->BindGraphicsPipeline(mPipeTAA); // (avant trr28)
+			cmd->BindGraphicsPipeline(taaFeuillage ? mPipeTAAF : mPipeTAA);
 			cmd->BindDescriptorSet(set, 0);
 
 			struct PC {
@@ -2471,9 +2640,10 @@ void main() {
 					pc.motionYSign = (float32)atof(v);
 			pc.motionUVFlip = 1.f; // libre : cf. la note du nuanceur (hypothese refutee)
 			// (17/11/2026) le TAA v2 y lit ses VARIANTES de reglage : 1 + bits (NK_TAA_VARIANTE, outil de mesure ; 1 = aucune)
-			if (const char *v = getenv("NK_TAA_VARIANTE"))
-				if (v[0])
-					pc.motionUVFlip = 1.f + (float32)atoi(v);
+			// (02/12/2026, trr21, D1) la variable posee l'emporte, sinon NkPostConfig::taaVariantes (NkPostChoix.h) ; avant :
+			//   if (const char *v = getenv("NK_TAA_VARIANTE")) if (v[0]) pc.motionUVFlip = 1.f + (float32)atoi(v);
+			// pc.motionUVFlip = 1.f + (float32)NkTaaVariantesBits(env::GetEnvVar("NK_TAA_VARIANTE"), mCfg.taaVariantes); // (avant trr28)
+			pc.motionUVFlip = 1.f + (float32)bitsTAA; // (trr28) les memes bits, et les reglages du feuillage sous le bit 8192
 			if (retourneGeo)
 				pc.motionUVFlip = -pc.motionUVFlip;
 			// (17/11/2026, temps-reel-realiste) LA VERSION DU TAA (NkTAAVersion.h) : 1 = v2 (boite de variance YCoCg,
@@ -2583,7 +2753,12 @@ void main() {
 					float32 invRenduW, invRenduH, gigueU, gigueV;	   // p3
 			} pc;
 			static_assert(sizeof(PC) == 128, "E1 : 128 octets de constantes poussees");
-			memcpy(pc.reproj, &reproj, sizeof(pc.reproj));
+			// (02/12/2026, trr20) CETTE FONCTION SANS LA BIBLIOTHEQUE C : memory::NkMemCopy au lieu de memcpy ;
+			// env::GetEnvVar au lieu de getenv ; NkLireReelSigne (NkLireReel.h, au bit comme atof sur un texte bien
+			// forme ; banc banc_lire_reel.cpp) au lieu de atof et atoi. Un texte qui n'est pas un reel laisse la valeur
+			// par defaut (atof rendait 0). Les lignes d'avant sont gardees en commentaire a cote de chaque remplacement.
+			//   memcpy(pc.reproj, &reproj, sizeof(pc.reproj));
+			::nkentseu::memory::NkMemCopy(pc.reproj, &reproj, sizeof(pc.reproj));
 			pc.blend = (histOk && depth.IsValid()) ? NkTAABlend() : 0.f;
 			// ── LES CONVENTIONS Y : LES VALEURS DE RunTAAInPass, MESUREES LA (voir ses commentaires) ─────────────
 			// Les memes entrees (ToneLDR, l'historique recopie par TAA_Store, la profondeur, les vecteurs), donc les
@@ -2594,19 +2769,17 @@ void main() {
 			const bool isGL = (api == NkGraphicsApi::NK_GFX_API_OPENGL);
 			pc.yFlipUV = isVK ? -1.f : 1.f;
 			bool retourneGeo = isGL;
-			if (const char *v = getenv("NK_TAA_GEO_FLIP"))
+			if (const char *v = env::GetEnvVar("NK_TAA_GEO_FLIP")) // avant : getenv
 				if (v[0] == '0')
 					retourneGeo = false;
 			pc.ndcYSign = (isDX || retourneGeo) ? 1.f : -1.f;
-			if (const char *v = getenv("NK_TAA_YFLIP"))
-				if (v[0])
-					pc.yFlipUV = (float32)atof(v);
-			if (const char *v = getenv("NK_TAA_NDCY"))
-				if (v[0])
-					pc.ndcYSign = (float32)atof(v);
+			// avant : if (const char *v = getenv("NK_TAA_YFLIP")) if (v[0]) pc.yFlipUV = (float32)atof(v);
+			NkLireReelSigne(env::GetEnvVar("NK_TAA_YFLIP"), pc.yFlipUV);
+			// avant : if (const char *v = getenv("NK_TAA_NDCY")) if (v[0]) pc.ndcYSign = (float32)atof(v);
+			NkLireReelSigne(env::GetEnvVar("NK_TAA_NDCY"), pc.ndcYSign);
 			// le rejet par le voisinage : NK_AGRANDIR_SANS_REJET=1 (ou NK_TAA_CLAMP=0) le retire -- la contre-epreuve
 			pc.rejetOn = NkAgrandirSansRejet() ? 0.f : 1.f;
-			if (const char *v = getenv("NK_TAA_CLAMP"))
+			if (const char *v = env::GetEnvVar("NK_TAA_CLAMP")) // avant : getenv
 				if (v[0] == '0')
 					pc.rejetOn = 0.f;
 			pc.noyau = NkAgrandirNoyau();
@@ -2614,20 +2787,21 @@ void main() {
 			pc.motionYSign = isGL ? 1.f : -1.f;
 			if (isGL && !NkMotionCommeGeometrieGL())
 				pc.motionYSign = -1.f;
-			if (const char *v = getenv("NK_TAA_MOTION_YSIGN"))
-				if (v[0])
-					pc.motionYSign = (float32)atof(v);
+			// avant : if (const char *v = getenv("NK_TAA_MOTION_YSIGN")) if (v[0]) pc.motionYSign = (float32)atof(v);
+			NkLireReelSigne(env::GetEnvVar("NK_TAA_MOTION_YSIGN"), pc.motionYSign);
 			pc.variantes = 1.f;
-			if (const char *v = getenv("NK_TAA_VARIANTE"))
-				if (v[0])
-					pc.variantes = 1.f + (float32)atoi(v);
+			// avant : if (const char *v = getenv("NK_TAA_VARIANTE")) if (v[0]) pc.variantes = 1.f + (float32)atoi(v);
+			// (la partie entiere, comme atoi : « 2,7 » donne 2)
+			// (02/12/2026, trr21, D1) la variable posee l'emporte, sinon NkPostConfig::taaVariantes (NkPostChoix.h) ; avant :
+			//   float32 variante = 0.f;
+			//   if (NkLireReelSigne(env::GetEnvVar("NK_TAA_VARIANTE"), variante)) pc.variantes = 1.f + (float32)(int32)variante;
+			pc.variantes = 1.f + (float32)NkTaaVariantesBits(env::GetEnvVar("NK_TAA_VARIANTE"), mCfg.taaVariantes);
 			if (retourneGeo)
 				pc.variantes = -pc.variantes;
 			pc.libre = 1.f;
 			pc.gamma = 0.f;
-			if (const char *v = getenv("NK_TAA_GAMMA"))
-				if (v[0])
-					pc.gamma = (float32)atof(v);
+			// avant : if (const char *v = getenv("NK_TAA_GAMMA")) if (v[0]) pc.gamma = (float32)atof(v);
+			NkLireReelSigne(env::GetEnvVar("NK_TAA_GAMMA"), pc.gamma);
 			pc.invSortieW = mW > 0 ? 1.f / (float32)mW : 0.f;
 			pc.invSortieH = mH > 0 ? 1.f / (float32)mH : 0.f;
 			pc.invRenduW = 1.f / (float32)renduW;
@@ -2636,7 +2810,7 @@ void main() {
 			// relie a vUV.y par ndcYSign (comme la reprojection du nuanceur), donc ndcYSign x gy / 2.
 			// NK_AGRANDIR_GIGUE_Y=-1 inverse ce signe (le levier pour le refuter sur un dorsal neuf).
 			float32 signeGigueY = pc.ndcYSign;
-			if (const char *v = getenv("NK_AGRANDIR_GIGUE_Y"))
+			if (const char *v = env::GetEnvVar("NK_AGRANDIR_GIGUE_Y")) // avant : getenv
 				if (v[0] == '-')
 					signeGigueY = -signeGigueY;
 			pc.gigueU = 0.5f * gigueNdcX;

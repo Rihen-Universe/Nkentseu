@@ -1,0 +1,5 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// foliagenogehache.vert.nksl — le feuillage de Noge au SEUIL HACHÉ STABLE (02/12/2026, noge-rendu-7) : le sommet de
+// FoliageNoge, qui passe en plus la position objet de la feuille (vObjPos) au fragment.
+#define NK_FEUILLAGE_HACHE 1
+#include "Resources/NKRenderer/Shaders/FoliageNoge/NkSL/foliagenoge.vert.nksl"

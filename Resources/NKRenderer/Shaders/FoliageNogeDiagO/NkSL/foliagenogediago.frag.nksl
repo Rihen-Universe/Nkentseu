@@ -1,0 +1,5 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// foliagenogediago.frag.nksl — DIAGNOSTIC du clignotement du feuillage (02/12/2026, noge-rendu-7), jamais un rendu :
+// FoliageNoge sans ombre portée sur les feuilles. NK_NOGE_FEUILLAGE=diagO.
+#define NK_FEUILLAGE_DIAG_SANS_OMBRE 1
+#include "Resources/NKRenderer/Shaders/FoliageNoge/NkSL/foliagenoge.frag.nksl"

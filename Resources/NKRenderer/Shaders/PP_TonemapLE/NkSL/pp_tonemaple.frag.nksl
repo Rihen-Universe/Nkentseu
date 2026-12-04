@@ -34,6 +34,16 @@ vec3 ACESFilm(vec3 x) {
     return clamp((x*(a*x+b)) / (x*(c*x+d)+e), 0.0, 1.0);
 }
 
+// (02/12/2026, trr26) LE GRAIN, la loi de pp_tonemap (voir ce fichier) ; la nettete de la scene ne tourne pas ici.
+float NkGrainHachage(vec2 p) {
+    vec3 p3 = fract(vec3(p.x, p.y, p.x) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+float NkGrainBruit(vec2 p) {
+    return NkGrainHachage(p) + NkGrainHachage(p + vec2(57.0, 113.0)) - 1.0;
+}
+
 @stage(fragment)
 @entry
 void main() {
@@ -158,9 +168,12 @@ void main() {
 
     // Color Grading LUT 3D (bias texel pour éviter le bleed aux bords).
     float lutStrength = pc.p1.y;
-    float lutSize     = pc.p1.w;
+    // (02/12/2026, trr25) p1.w < 0 : la table de l'ETALONNAGE, indexee par la racine carree (voir pp_tonemap.frag.nksl)
+    float lutSize     = abs(pc.p1.w);
     if (lutStrength > 0.001 && lutSize > 0.5) {
-        vec3 lutCoord = clamp(mapped, 0.0, 1.0)
+        vec3 lutIndex = clamp(mapped, 0.0, 1.0);
+        if (pc.p1.w < 0.0) lutIndex = sqrt(lutIndex);
+        vec3 lutCoord = lutIndex
                       * ((lutSize - 1.0) / lutSize)
                       + (0.5 / lutSize);
         vec3 graded   = texture(uColorLUT, lutCoord).rgb;
@@ -171,6 +184,15 @@ void main() {
     if (vignetteIntens > 0.001) {
         vec2 uv = vUV * 2.0 - 1.0;
         mapped *= clamp(1.0 - dot(uv, uv) * vignetteIntens, 0.0, 1.0);
+    }
+
+    // (02/12/2026, trr26) LE GRAIN DE FILM (|p1.z| = 1 + grain + 4 q, comme pp_tonemap ; -1 : rien, au bit)
+    float paquetGN   = max(abs(pc.p1.z) - 1.0, 0.0);
+    float grainForce = min(paquetGN - 4.0 * floor(paquetGN / 4.0), 1.0);
+    if (grainForce > 0.0005) {
+        vec2 gp = floor(vUV * vec2(textureSize(uHDR, 0)));
+        float gLum = clamp(dot(mapped, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+        mapped = max(mapped * (1.0 + 0.25 * grainForce * NkGrainBruit(gp) * (1.0 - gLum)), vec3(0.0));
     }
 
     oColor = vec4(mapped, hdrS.a);

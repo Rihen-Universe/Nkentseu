@@ -1,0 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// motionmasque.vert.nksl — NKRenderer — (02/12/2026, temps-reel-realiste-28) LE SOMMET DES VECTEURS DE MOUVEMENT AVEC LE
+// MASQUE DU FEUILLAGE : exactement celui de Motion (les memes constantes poussees, les memes sorties).
+// @gl-flip-y : retourne sous OpenGL comme Geometry, comme motion.vert.nksl (NkShaderBackend cherche ce pragma dans le
+// texte du nuanceur ; il est recopie ici pour qu'il y soit quoi que fasse l'inclusion).
+#include "Resources/NKRenderer/Shaders/Motion/NkSL/motion.vert.nksl"
