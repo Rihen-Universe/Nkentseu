@@ -372,24 +372,52 @@ namespace {
 	}
 
 	// ── l'audit des traversées : arête contre triangle (Möller et Trumbore 1997) ────────
+	// tissus-moteur-5 (04/12/2026) : le calcul passe en DOUBLE (positions float32 converties, sans perte) et le seuil du
+	// déterminant devient RELATIF : det^2 <= 1e-18 * |d|^2 * |e1|^2 * |e2|^2 (|det| <= 1e-9 * |d||e1||e2|, sans racine).
+	// Cause : deux revers v10 comptaient 1 auto-traversée fausse (une diagonale et le triangle du carreau voisin, sans
+	// sommet commun, dans un pan plat) : en float32 det = 2,8e-14, du bruit ; en double v = -0,998, hors du triangle.
+	// L'ancien code (float32, seuil absolu 1e-14f) est gardé en commentaire à la suite (« ne supprime pas »).
 	bool SegmentTriangle(const NkVec3f &p, const NkVec3f &q, const NkVec3f &a, const NkVec3f &b, const NkVec3f &c) {
-		const NkVec3f d = q - p, e1 = b - a, e2 = c - a;
-		const NkVec3f h = d.Cross(e2);
-		const float32 det = e1.Dot(h);
-		if (det > -1e-14f && det < 1e-14f)
+		const float64 px = (float64)p.x, py = (float64)p.y, pz = (float64)p.z;
+		const float64 dx = (float64)q.x - px, dy = (float64)q.y - py, dz = (float64)q.z - pz;
+		const float64 e1x = (float64)b.x - (float64)a.x, e1y = (float64)b.y - (float64)a.y, e1z = (float64)b.z - (float64)a.z;
+		const float64 e2x = (float64)c.x - (float64)a.x, e2y = (float64)c.y - (float64)a.y, e2z = (float64)c.z - (float64)a.z;
+		const float64 hx = dy * e2z - dz * e2y, hy = dz * e2x - dx * e2z, hz = dx * e2y - dy * e2x; // d x e2
+		const float64 det = e1x * hx + e1y * hy + e1z * hz;
+		const float64 nd = dx * dx + dy * dy + dz * dz, n1 = e1x * e1x + e1y * e1y + e1z * e1z, n2 = e2x * e2x + e2y * e2y + e2z * e2z;
+		if (det * det <= 1e-18 * nd * n1 * n2)
 			return false;
-		const float32 f = 1.f / det;
-		const NkVec3f s = p - a;
-		const float32 u = f * s.Dot(h);
-		if (u < 0.f || u > 1.f)
+		const float64 f = 1.0 / det;
+		const float64 sx = px - (float64)a.x, sy = py - (float64)a.y, sz = pz - (float64)a.z;
+		const float64 u = f * (sx * hx + sy * hy + sz * hz);
+		if (u < 0.0 || u > 1.0)
 			return false;
-		const NkVec3f qq = s.Cross(e1);
-		const float32 v = f * d.Dot(qq);
-		if (v < 0.f || u + v > 1.f)
+		const float64 qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x; // s x e1
+		const float64 v = f * (dx * qx + dy * qy + dz * qz);
+		if (v < 0.0 || u + v > 1.0)
 			return false;
-		const float32 t = f * e2.Dot(qq);
-		return t >= 0.f && t <= 1.f;
+		const float64 t = f * (e2x * qx + e2y * qy + e2z * qz);
+		return t >= 0.0 && t <= 1.0;
 	}
+	// ANCIEN (avant tissus-moteur-5) :
+	// bool SegmentTriangle(const NkVec3f &p, const NkVec3f &q, const NkVec3f &a, const NkVec3f &b, const NkVec3f &c) {
+	//	const NkVec3f d = q - p, e1 = b - a, e2 = c - a;
+	//	const NkVec3f h = d.Cross(e2);
+	//	const float32 det = e1.Dot(h);
+	//	if (det > -1e-14f && det < 1e-14f)
+	//		return false;
+	//	const float32 f = 1.f / det;
+	//	const NkVec3f s = p - a;
+	//	const float32 u = f * s.Dot(h);
+	//	if (u < 0.f || u > 1.f)
+	//		return false;
+	//	const NkVec3f qq = s.Cross(e1);
+	//	const float32 v = f * d.Dot(qq);
+	//	if (v < 0.f || u + v > 1.f)
+	//		return false;
+	//	const float32 t = f * e2.Dot(qq);
+	//	return t >= 0.f && t <= 1.f;
+	// }
 
 	// Grille de hachage des triangles (CSR sur une table de taille fixe).
 	struct GrilleTri {
@@ -449,8 +477,10 @@ namespace {
 
 	// Nombre d'arêtes (ea, eb) qui traversent un triangle de (TV, TI), sans sommet commun quand
 	// `meme` (le tissu contre lui-même : un triangle voisin ne compte pas).
+	// (04/12/2026, tissus-moteur-4) `quoi` (facultatif) : les 8 premières traversées (arête, triangle), pour les dire
+	// au journal (ligne TRAVERSEE) ; le compte est inchangé.
 	uint32 CompterTraversees(const NkVec3f *EV, const uint32 *EA, const uint32 *EB, uint32 ne, const NkVec3f *TV,
-							 const uint32 *TI, uint32 nt, const GrilleTri &G, bool meme) {
+							 const uint32 *TI, uint32 nt, const GrilleTri &G, bool meme, NkVector<uint32> *quoi = nullptr) {
 		NkVector<uint32> vu;
 		vu.Resize(nt);
 		for (uint32 t = 0; t < nt; ++t)
@@ -475,6 +505,10 @@ namespace {
 								continue;
 							if (SegmentTriangle(p, q, TV[a], TV[b], TV[c])) {
 								touche = true;
+								if (quoi && quoi->Size() < 16) {
+									quoi->PushBack(e);
+									quoi->PushBack(t);
+								}
 								break;
 							}
 						}
@@ -744,7 +778,7 @@ namespace {
 
 int main(int argc, char **argv) {
 	if (argc < 2) {
-		fprintf(stderr, "usage : NkDrapeCuit <patron.txt> [--mutation sans_maillage|sans_auto|energie|sans_orientation|ancien_contact|ancienne_profondeur|injection|sans_rampe|ancien_signe|frottement_passe|cinetique_passe|sans_pregonflage|preg_sans_pesanteur|sans_amort_flexion|defaut_commun]\n");
+		fprintf(stderr, "usage : NkDrapeCuit <patron.txt> [--mutation sans_maillage|sans_auto|energie|sans_orientation|ancien_contact|ancienne_profondeur|injection|sans_rampe|ancien_signe|frottement_passe|cinetique_passe|sans_pregonflage|preg_sans_pesanteur|sans_amort_flexion|defaut_commun|vitesse_decalee]\n");
 		return 2;
 	}
 	const char *mutation = "";
@@ -842,6 +876,11 @@ int main(int argc, char **argv) {
 		q.frictionTrueDepth = false;
 	if (Egal(mutation, "injection"))
 		q.contactNoInjection = false;
+	// (04/12/2026, tissus-moteur-2) la vitesse normale vers le contact GARDÉE après le décalage du départ (NkCloth.h,
+	// contactNoInjectionVelocity = faux : l'ancien chemin, la vitesse fictive du coussin long)
+	// (15:20) le moteur la laisse à faux par défaut (NkGarment inchangé) : NkDrapeCuit la met à vrai pour tous ses tissus.
+	// Avant : if (Egal(mutation, "vitesse_decalee")) q.contactNoInjectionVelocity = false;
+	q.contactNoInjectionVelocity = !Egal(mutation, "vitesse_decalee");
 	// (04/12/2026) le frottement jugé sur la poussée du SEUL passage (NkCloth.h, frictionSubstepDepth = faux)
 	if (Egal(mutation, "frottement_passe"))
 		q.frictionSubstepDepth = false;
@@ -1063,8 +1102,9 @@ int main(int argc, char **argv) {
 		cell = 1e-3f;
 	GrilleTri G;
 	G.Construire(X, TI.Data(), (uint32)TI.Size() / 3, cell);
-	const uint32 interAuto =
-		CompterTraversees(X, EA.Data(), EB.Data(), (uint32)EA.Size(), X, TI.Data(), (uint32)TI.Size() / 3, G, true);
+	NkVector<uint32> quoiAuto; // (04/12/2026, tissus-moteur-4) les traversées du tissu contre lui-même, pour le journal
+	const uint32 interAuto = CompterTraversees(X, EA.Data(), EB.Data(), (uint32)EA.Size(), X, TI.Data(),
+											   (uint32)TI.Size() / 3, G, true, &quoiAuto);
 	uint32 interMaillage = 0;
 	if (nmt > 0) {
 		GrilleTri GM;
@@ -1084,6 +1124,44 @@ int main(int argc, char **argv) {
 	// chute), à côté de ce que le patron demandait : un réglage d'objet écrasé par un défaut commun se lit ici
 	J.Fmt("FROTTEMENT patron=%d cumul=%d cinetique_passe=%d kin_passe=%llu\n", P.frottMode,
 		  cloth.params.frictionSubstepDepth ? 1 : 0, cloth.params.frictionKineticPass ? 1 : 0, kinPasse);
+	// (04/12/2026, tissus-moteur-2) le témoin de la vitesse après le décalage (NkCloth.h, contactNoInjectionVelocity),
+	// au dernier sous-pas : 1 = actif ; le nombre de vitesses normales ramenées à 0 et la plus grande ôtée (m/s)
+	J.Fmt("VITESSE_DECALAGE actif=%d ramenees=%u max_otee=%.5f\n",
+		  (cloth.params.contactNoInjection && cloth.params.contactNoInjectionVelocity) ? 1 : 0,
+		  st.contactVelocityClamped, (double)st.contactVelocityClampedMax);
+	// (04/12/2026, tissus-moteur-4) OÙ est l'inter_auto : chaque traversée gardée (8 au plus), l'arête (a b), le triangle
+	// (i j k), le point (repère de la scène), puis det, u, v, t du test en float32 (celui qui compte) et en double (le
+	// même calcul, en double, sur les mêmes positions) : une traversée réelle a les deux d'accord ; un det presque nul
+	// (arête presque dans le plan du triangle) donne en float32 des u, v, t de bruit.
+	for (uint32 m = 0; m + 1 < (uint32)quoiAuto.Size(); m += 2) {
+		const uint32 e = quoiAuto[m], tr = quoiAuto[m + 1];
+		const uint32 ia = EA[e], ib = EB[e], ta = TI[tr * 3], tb = TI[tr * 3 + 1], tc = TI[tr * 3 + 2];
+		const NkVec3f d = X[ib] - X[ia], e1 = X[tb] - X[ta], e2 = X[tc] - X[ta], s = X[ia] - X[ta];
+		const NkVec3f h = d.Cross(e2), qq = s.Cross(e1);
+		const float32 det = e1.Dot(h), f = 1.f / det;
+		const float32 u = f * s.Dot(h), v = f * d.Dot(qq), tt = f * e2.Dot(qq);
+		const auto moins = [](const NkVec3f &p, const NkVec3f &q, double *r) {
+			r[0] = (double)p.x - (double)q.x;
+			r[1] = (double)p.y - (double)q.y;
+			r[2] = (double)p.z - (double)q.z;
+		};
+		double D[3], E1[3], E2[3], S[3];
+		moins(X[ib], X[ia], D);
+		moins(X[tb], X[ta], E1);
+		moins(X[tc], X[ta], E2);
+		moins(X[ia], X[ta], S);
+		const double H[3] = {D[1] * E2[2] - D[2] * E2[1], D[2] * E2[0] - D[0] * E2[2], D[0] * E2[1] - D[1] * E2[0]};
+		const double Q[3] = {S[1] * E1[2] - S[2] * E1[1], S[2] * E1[0] - S[0] * E1[2], S[0] * E1[1] - S[1] * E1[0]};
+		const double dd = E1[0] * H[0] + E1[1] * H[1] + E1[2] * H[2];
+		const double fd = dd != 0.0 ? 1.0 / dd : 0.0;
+		const double ud = fd * (S[0] * H[0] + S[1] * H[1] + S[2] * H[2]), vd = fd * (D[0] * Q[0] + D[1] * Q[1] + D[2] * Q[2]);
+		const double td = fd * (E2[0] * Q[0] + E2[1] * Q[1] + E2[2] * Q[2]);
+		const NkVec3f pt = X[ia] + d * tt + centre;
+		J.Fmt("TRAVERSEE arete %u %u triangle %u %u %u en %.6f %.6f %.6f float32 det %.3e u %.4f v %.4f t %.4f "
+			  "double det %.3e u %.4f v %.4f t %.4f longueur %.5f\n",
+			  ia, ib, ta, tb, tc, (double)pt.x, (double)pt.y, (double)pt.z, (double)det, (double)u, (double)v, (double)tt,
+			  dd, ud, vd, td, (double)d.Len());
+	}
 	// (tissus-xpbd-3, 04/12) les cinq particules les plus rapides à la fin, dans le repère de la scène : le plaid de la
 	// couette piquée restait à 0,18 m/s pour une énergie de 2,7e-4 J (quelques particules qui vibrent, pas un drap qui
 	// glisse) ; ce relevé dit OÙ, pour chercher la cause sur la forme du support plutôt que de la deviner.
