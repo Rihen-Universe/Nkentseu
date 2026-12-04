@@ -148,6 +148,13 @@ _REGISTRY: dict = {
     # Blueprints d'Unkeny et de Noge. Bibliotheque statique sans macro d'export (None : aucun _STATIC_LIB). Sans le
     # depot prive, ses clients sont retires en cascade (Nkentseu.jenga, retirerprojetssansdependances).
     "NKBlueprint"    : _m(None,                    ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKFileSystem", "NKReflection", "NKSerialization"]),
+    # (01/12/2026, scripts-communs) NKScripting : les MACHINES de script communes a Noge et Unkeny (Lua ; puis
+    # PocketPy, AngelScript, Mono), sans rien d'un moteur. (kindexport exige une macro pour selfexport.)
+    # (02/12/2026, scripts-communs-6) + NKPocketPy : la machine Python (NkMachinePocketPy) ; + NKFileSystem : la
+    # machine C# (NkMachineMono, Mono chargé à l'exécution, rien de lié) écrit ses sources dans le cache.
+    # (02/12/2026, scripts-communs-7) + NKAngelScript : la machine AngelScript (NkMachineAngelScript).
+    "NKScripting"    : _m("NKENTSEU_SCRIPTING",    ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLua", "NKPocketPy",
+                                                    "NKThreading", "NKLogger", "NKFileSystem", "NKAngelScript"]),
 
     # ---- Engine --------------------------------------------------------------
     # Unkeny — moteur de jeu 2D sur NKCanvas.
@@ -165,7 +172,10 @@ _REGISTRY: dict = {
                                                     "NKAnima",
                                                     # (26/11/2026, scripts-9) Script/NkUnkenyNatifsBp : le format et
                                                     # la machine des Blueprints (prive, Kernel/Blueprint).
-                                                    "NKBlueprint"]),
+                                                    "NKBlueprint",
+                                                    # (01/12/2026, scripts-communs) Script/NkUnkenyScriptsTexte : les
+                                                    # machines de script communes (Lua ; NKLua suit par NKScripting).
+                                                    "NKScripting"]),
     # « NKCanvas » et « NKUI » RETIRES de cette entree le 2026-10-08 (decision de
     # Rodolf : « Noge est encore lie a NKCanvas et NKUI, pourtant ca ne devrait
     # pas etre le cas »). Tant qu'ils y figuraient, TOUTE application listant
@@ -180,7 +190,10 @@ _REGISTRY: dict = {
     "Noge"           : _m("NKENTSEU_NOGE",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers",
                                                     "NKMath", "NKThreading", "NKLogger", "NKTime",
                                                     "NKEvent", "NKWindow", "NKRHI", "NKRenderer", "NKSL",
-                                                    "NKFont", "NKImage", "NKAnima"]),
+                                                    "NKFont", "NKImage", "NKAnima",
+                                                    # (02/12/2026, scripts-communs-8) les hôtes de scripts de Noge
+                                                    # (ECS/Scripting) appellent le bas niveau commun de NKScripting.
+                                                    "NKScripting"]),
     # Socle d'editeur partage (coquille dockable, panneaux, palette).
     #
     # ⚠️ AGNOSTIQUE DU BACKEND DE RENDU depuis le 2026-09-01 -- NI NKCanvas NI
@@ -210,6 +223,13 @@ _REGISTRY: dict = {
     # (Vulkan SDK vs notre build, MSVC/MinGW, libdirs) reste dans les FILTRES des
     # consommateurs (NKSL/NKRHI/apps) — le registre ne gere que include+link+dependson.
     "NKGlad"         : _m(None, [], includes=["%{NKGlad.location}/include"]),
+    # (01/12/2026, scripts-communs) Lua 5.5.1 (Externals/Libs/NKLua), la machine de NKScripting.
+    "NKLua"          : _m(None, [], includes=["%{NKLua.location}/sdk/lua/src"]),
+    # (02/12/2026, scripts-communs-6) PocketPy 2.2.0 (Externals/Libs/NKPocketPy), la machine Python de NKScripting.
+    "NKPocketPy"     : _m(None, [], includes=["%{NKPocketPy.location}/sdk/pocketpy/include"]),
+    # (02/12/2026, scripts-communs-7) AngelScript 2.39.0 (Externals/Libs/NKAngelScript), la machine AngelScript de
+    # NKScripting (Noge le liait déjà à la main : Noge.jenga, NogeScriptsPortable.jenga).
+    "NKAngelScript"  : _m(None, [], includes=["%{NKAngelScript.location}/sdk/angelscript/include"]),
     # Chaine de compilation de shaders (compilee depuis Externals/Libs) :
     "NKGLSlang"      : _m(None, [], includes=["%{NKGLSlang.location}"]),       # glslang : <glslang/Public/ShaderLang.h>
     "NKSPIRVCross"   : _m(None, [], includes=["%{NKSPIRVCross.location}/src"]),# SPIRV-Cross
@@ -483,6 +503,14 @@ def nkentseudependson(deps=None, selfexport=None, extra_includes=None, extra_lin
     # 6. Backend de fenetrage Linux : TOUS les projets doivent voir le MEME
     #    define ET ecrire dans des dossiers SEPARES par backend.
     _emit_linux_backend_defines(is_lib)
+    # 7. (02/12/2026, temps-reel-realiste-20) LE COMPILATEUR DXC A COTE DE L'EXECUTABLE (decision du coordinateur,
+    #    delegation de Rodolf) : toute APPLICATION Windows qui tire NKRHI recoit dxcompiler.dll et dxil.dll, copiees
+    #    depuis le dossier verifie HORS du depot (Tools/Dxc/copier_dxc.py : empreintes SHA-256 epinglees, licences
+    #    DXC_*.txt a cote ; source absente = un avis et rien d'autre). Sans elles, DX12 retombe sur FXC (16
+    #    echantillonneurs) et le nuanceur PBR ne compile pas. Jamais commitees (Build/ est ignore).
+    if not is_lib and _resolve_key("NKRHI") in visited:
+        with filter("system:Windows"):
+            postbuild(['python "%{wks.location}/Tools/Dxc/copier_dxc.py" "%{prj.targetdir}"'])
 
 
 # =============================================================================

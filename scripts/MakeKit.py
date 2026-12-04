@@ -336,7 +336,87 @@ def RessourcesApresConstruction(kit, nomKit):
     return poses
 
 
-def Noter(kit, embarques, cibles, ressources=()):
+# (02/12/2026, temps-reel-realiste-21) LE COMPILATEUR DE NUANCEURS DE DIRECTX 12 DANS LE KIT. NKRHI ne charge plus que
+# la dxcompiler.dll situee A COTE DE L'EXECUTABLE (arbitrage du coordinateur du 02/12) ; dans le depot, le postbuild de
+# config/modules.jenga l'y copie depuis le dossier verifie de la machine (Tools/Dxc/copier_dxc.py). Chez l'etudiant ce
+# dossier n'existe pas : sans DXC, DX12 retombe sur FXC et les nuanceurs PBR ne compilent pas. Le kit EMPORTE donc les
+# deux DLL de la release Microsoft verifiee (memes empreintes SHA-256 epinglees que copier_dxc.py) et leurs licences, dans
+# Externes/dxc, et sa fonction d'usage les copie a cote de l'executable apres chaque construction Windows, sans Python.
+# Rien de cela n'entre dans git : le kit vit hors du depot (D:/Rihen/Livraisons).
+DXC_DOSSIER_KIT = "Externes/dxc"
+
+_DXC_JENGA = '''# (02/12/2026, scripts/MakeKit.py) LE COMPILATEUR DE NUANCEURS DE DIRECTX 12 (DXC), POSE A COTE DE L'EXECUTABLE.
+# NKRHI ne charge que la dxcompiler.dll situee a cote de l'executable ; sans elle, DX12 retombe sur FXC et les
+# nuanceurs PBR ne compilent pas. Ce kit emporte la release Microsoft verifiee (dxcompiler.dll, dxil.dll et leurs
+# licences DXC_*.txt) dans %s, et la copie apres chaque construction Windows, par une commande du systeme.
+def _kit_dxc_apres_construction(selection):
+    if "NKRHI" not in selection:
+        return
+    with filter("system:Windows"):
+        postbuild(['xcopy /I /Y /Q "%%s" "%%s"' %% (KIT_ROOT + "/" + "%s", "%%{prj.targetdir}")])
+
+'''
+
+
+def _ChargerCopierDxc():
+    """Le module Tools/Dxc/copier_dxc.py (ses empreintes epinglees et sa source par defaut), sans le dupliquer."""
+    import importlib.util
+    chemin = RACINE / "Tools" / "Dxc" / "copier_dxc.py"
+    spec = importlib.util.spec_from_file_location("copier_dxc", chemin)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def EmbarquerDxc(kit, nomKit, source=None):
+    """(02/12/2026) Copie dans <kit>/Externes/dxc les deux DLL de DXC VERIFIEES (empreintes epinglees de copier_dxc.py)
+    et leurs licences, puis pose leur copie a cote de l'executable dans chaque fonction d'usage du kit. Seulement si le
+    kit contient NKRHI. Source : `source`, sinon NK_DXC_DOSSIER, sinon le dossier par defaut de copier_dxc.py. Une source
+    absente ou une empreinte differente ARRETE le kit (un kit NKRHI sans DXC rend un DX12 casse chez l'etudiant).
+    Rend le nombre de fonctions d'usage qui copient DXC (0 : pas de NKRHI dans le kit)."""
+    if "NKRHI" not in ModulesDuKit(kit):
+        return 0
+    copier = _ChargerCopierDxc()
+    racine = Path(source or os.environ.get("NK_DXC_DOSSIER") or copier.DEFAUT)
+    binx64 = racine / "bin" / "x64"
+    if not binx64.is_dir():
+        raise SystemExit("DXC introuvable : %s. Le recuperer d'abord (Tools/Dxc/recuperer_dxc.ps1), ou poser NK_DXC_DOSSIER."
+                         % binx64)
+    for nom, attendue in copier.EPINGLEES.items():
+        f = binx64 / nom
+        if not f.is_file() or copier.empreinte(str(f)) != attendue:
+            raise SystemExit("DXC refuse : %s absent ou d'empreinte differente de la valeur epinglee (Tools/Dxc/copier_dxc.py)." % f)
+    destination = kit / DXC_DOSSIER_KIT
+    if destination.exists():
+        shutil.rmtree(destination)
+    destination.mkdir(parents=True)
+    for nom in copier.EPINGLEES:
+        shutil.copyfile(binx64 / nom, destination / nom)
+    for lic in copier.LICENCES:
+        if not (racine / lic).is_file():
+            raise SystemExit("DXC : licence absente, %s ; un kit ne part pas sans elle." % (racine / lic))
+        shutil.copyfile(racine / lic, destination / ("DXC_" + lic))
+    fichier = kit / (nomKit + ".jenga")
+    lignes = fichier.read_text(encoding="utf-8").split("\n")
+    sortie, poses, dans_usage, bloc_pose = [], 0, False, False
+    for ligne in lignes:
+        if _USAGE.match(ligne):
+            if not bloc_pose:
+                sortie.extend((_DXC_JENGA % (DXC_DOSSIER_KIT, DXC_DOSSIER_KIT)).split("\n"))
+                bloc_pose = True
+            dans_usage = True
+        sortie.append(ligne)
+        if dans_usage and ligne.rstrip() == _SELECTION:
+            sortie.append("    _kit_dxc_apres_construction(selection)  # (02/12/2026) DXC a cote de l'executable (DirectX 12)")
+            poses += 1
+            dans_usage = False
+    if poses == 0:
+        raise SystemExit("DXC du kit : aucune fonction d'usage avec « %s » dans %s" % (_SELECTION.strip(), fichier))
+    fichier.write_text("\n".join(sortie), encoding="utf-8", newline="\n")
+    return poses
+
+
+def Noter(kit, embarques, cibles, ressources=(), dxc=0):
     note = kit / "KIT.txt"
     ajout = ["", "Rendu autonome par scripts/MakeKit.py le %s." % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
              "Cibles : " + ", ".join(cibles) + "."]
@@ -357,6 +437,14 @@ def Noter(kit, embarques, cibles, ressources=()):
             ajout.append("  %s  <-  %s" % (str(destination / source.name).replace("\\", "/"), str(source).replace("\\", "/")))
         ajout.append("vulkan-1 est la bibliotheque d'import du chargeur Vulkan (Khronos, Apache-2.0). A l'execution,")
         ajout.append("le programme demande vulkan-1.dll, que les pilotes graphiques installent.")
+    if dxc:
+        ajout.append("")
+        ajout.append("DIRECTX 12 : LE COMPILATEUR DE NUANCEURS DXC (dans ce kit, %s) :" % DXC_DOSSIER_KIT)
+        ajout.append("  dxcompiler.dll et dxil.dll, release Microsoft v1.9.2609 verifiee (empreintes SHA-256 epinglees),")
+        ajout.append("  avec leurs licences DXC_LICENSE-MS.txt, DXC_LICENSE-LLVM.txt et DXC_LICENCE-MIT.txt.")
+        ajout.append("La fonction d'usage du kit les COPIE a cote de l'executable apres chaque construction Windows : le")
+        ajout.append("programme ne les cherche QUE la. Sans elles, DX12 ecrit « DXC INTROUVABLE » et ses nuanceurs PBR ne")
+        ajout.append("compilent pas (Vulkan, OpenGL et DX11 n'en ont pas besoin).")
     ancien = note.read_text(encoding="utf-8") if note.exists() else ""
     note.write_text(ancien.rstrip("\n") + "\n" + "\n".join(ajout) + "\n", encoding="utf-8", newline="\n")
 
@@ -414,7 +502,14 @@ def main():
     if ressources:
         Dire("ressources copiees a cote de l'executable par le kit : %d fonction(s) d'usage" % RessourcesApresConstruction(kit, nom))
         Verifier(kit, nom)  # le .jenga change : toujours aucun chemin absolu, toujours du Python qui se compile
-    Noter(kit, embarques, cibles_presentes, ressources)
+    # (02/12/2026, temps-reel-realiste-21) DXC, pour un kit Windows qui contient NKRHI (pas pour les plateformes croisees)
+    dxc = 0
+    if Systeme() == "Windows" and not args.platform:
+        dxc = EmbarquerDxc(kit, nom)
+        if dxc:
+            Dire("DXC (DirectX 12) embarque dans %s, copie a cote de l'executable : %d fonction(s) d'usage" % (DXC_DOSSIER_KIT, dxc))
+            Verifier(kit, nom)
+    Noter(kit, embarques, cibles_presentes, ressources, dxc)
     Dire("kit autonome : %s (%s)" % (kit, ", ".join(cibles_presentes)))
     if not args.sans_archive:
         archive, total = Archiver(kit, nom, sortie, "+".join(args.platform) if args.platform else None)
