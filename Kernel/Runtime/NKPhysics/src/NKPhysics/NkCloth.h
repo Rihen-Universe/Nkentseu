@@ -255,6 +255,24 @@ namespace nkentseu {
 				//     vitesse (Macklin et al. 2014, la « pré-stabilisation », faite au passage). Vaut pour les
 				//     colliders, le champ et l'auto-collision. Faux = l'ancien (mutation, jamais en production).
 				bool contactNoInjection = true;
+				// (2b) (04/12/2026, tissus-moteur-2) LA VITESSE NORMALE APRÈS LE DÉCALAGE. Quand (2) a DÉCALÉ la
+				//     position de départ, v = (x - départ) / h gardait une composante VERS le contact que rien
+				//     n'annulait. Si les contraintes ramènent la particule dans la coque à chaque sous-pas (le coin
+				//     d'un coussin : l'auto-collision pousse de 0,42 mm, les distances ramènent 0,41 mm), le décalage
+				//     revient à chaque sous-pas, et cette vitesse aussi, sans aucun mouvement (le coussin long du lit :
+				//     2,2 cm/s lus pour 0,3 mm/s de déplacement réel ; ETAT_tissus-xpbd-6.md, 13:40). Vrai = à la fin du
+				//     sous-pas (UpdateVelocities, avant l'amortissement de flexion), pour chaque contact qui a décalé
+				//     le départ, la vitesse normale RELATIVE vers le contact est ramenée à 0 (inélastique ; l'impulsion
+				//     répartie selon les masses ; une vitesse qui s'éloigne est gardée). Sans effet si (2) est faux.
+				//     Faux = l'ancien.
+				//     (04/12/2026, 15:20, tissus-moteur-2 ; raison réécrite à 15:36 par tissus-moteur-3) DÉFAUT FAUX,
+				//     réglage PAR OUTIL (comme le frottement hybride du lit, décision du 04/12). LA RAISON : ACTIVÉ PAR
+				//     DÉFAUT, IL FAIT ROUGIR h4 DU T-SHIRT dans la suite NKPhysics (témoin VETEMENTS h4 : vmax à 4 s
+				//     0,167 m/s contre 0,076 sans lui ; journal Tissus_03-12\journaux\m2_suite.log ; h7 du t-shirt,
+				//     lui, verdissait). NkGarment garde donc l'ancien chemin ; NkDrapeCuit (les lits, les oreillers) le
+				//     met à vrai (mutation vitesse_decalee = faux). Condition pour le passer à vrai par défaut : h4 du
+				//     t-shirt compris et vert avec lui. Avant : bool contactNoInjectionVelocity = true;
+				bool contactNoInjectionVelocity = false;
 				// (3) (04/12/2026, tissus-xpbd-3) LE FROTTEMENT SUR LE SOUS-PAS ENTIER. Le glissement que le frottement
 				//     juge est mesuré depuis le DÉBUT du sous-pas (toutes les itérations) ; la profondeur qui borne son
 				//     seuil (mu d) était celle du SEUL passage en cours. Les contacts sont résolus à chaque itération :
@@ -372,6 +390,11 @@ namespace nkentseu {
 				// Le contact (03/12/2026) : vitesse que le dernier sous-pas n'a PAS injectée (somme des parts de
 				// poussée rendues à la position de départ, en m ; 0 avec la mutation contactNoInjection = faux).
 				float32 contactNotInjected = 0.f;
+				// (04/12/2026, tissus-moteur-2) contactNoInjectionVelocity, au dernier sous-pas : le nombre de vitesses
+				// normales ramenées à 0 (contacts aux colliders + paires de l'auto-collision) et la plus grande
+				// vitesse normale ainsi ôtée (m/s). 0 et 0 avec la mutation contactNoInjectionVelocity = faux.
+				uint32 contactVelocityClamped = 0;
+				float32 contactVelocityClampedMax = 0.f;
 		};
 
 		class NkCloth {
@@ -552,6 +575,16 @@ namespace nkentseu {
 				NkVector<uint8> mContact;	// 1 si projeté contre un collider ce sous-pas
 				NkVector<NkVec3f> mContactN; // normale du dernier contact
 				NkVector<float32> mPushSum;	 // (04/12/2026) poussée normale cumulée sur le sous-pas (frictionSubstepDepth)
+				// (04/12/2026, tissus-moteur-2) les contacts qui ont DÉCALÉ le départ ce sous-pas (contactNoInjectionVelocity).
+				// Aux colliders, par particule : 1 si décalé, la normale et le déplacement du collider au point de contact
+				// sur le sous-pas (le dernier contact décalant l'emporte). À l'auto-collision, par paire : 1 si décalée, et
+				// la liste des paires décalées. Remis à zéro à chaque sous-pas (Step), lus par UpdateVelocities.
+				NkVector<uint8> mShiftCol;
+				NkVector<NkVec3f> mShiftColN, mShiftColRel;
+				NkVector<uint8> mShiftPair;
+				NkVector<uint32> mShiftPairs;
+				void MarkShiftCollider(uint32 i, const NkVec3f &nrm, const NkVec3f &rel) noexcept;
+				void ClampShiftedVelocities(float32 h);
 				// (04/12/2026, tissus-xpbd-4) le sommet du MILIEU de chaque contrainte (indice de contrainte -> particule ;
 				// 0xFFFFFFFF : pas de flexion, ou pas de milieu trouvé), pour l'amortissement de la flèche (bendDamping) ;
 				// construit une fois (BuildBendMid), refait si le nombre de contraintes change

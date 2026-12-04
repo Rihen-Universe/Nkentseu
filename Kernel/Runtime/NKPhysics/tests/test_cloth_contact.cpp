@@ -478,6 +478,224 @@ namespace {
 		return c.Stats().maxSpeed;
 	}
 
+	// ── (V) la vitesse après le décalage (04/12/2026, tissus-moteur-2 ; NkCloth.h, contactNoInjectionVelocity) ──
+	// Le coussin long du lit lisait 2,2 cm/s sans bouger (0,3 mm/s réels) : au coin, l'auto-collision pousse,
+	// les distances ramènent, le contact sans injection décale le départ à chaque sous-pas et la vitesse garde
+	// la part VERS le contact. Deux scènes, les critères écrits avant la mesure (ETAT_tissus-moteur-2.md) :
+	// (V1) L'ÉTAU : deux particules libres tenues chacune par trois distances RIGIDES à des épingles, posées à
+	//   2 r - 0,5 mm l'une de l'autre (r = 8 mm) : l'auto-collision les écarte, les distances les ramènent, à
+	//   chaque sous-pas. Sans gravité, 1 s, réglages du coussin (24 sous-pas x 3 itérations, amortissement 3).
+	//   V1a vmax lue <= 1 cm/s ; V1b la vitesse RÉELLE (déplacement sur la dernière image / dt) <= 1 mm/s ;
+	//   contre-épreuve contactNoInjectionVelocity = faux : vmax lue > 1 cm/s alors que la vitesse réelle reste
+	//   <= 1 mm/s (V1a rougit, la vitesse lue est fictive).
+	// (V2) LE COUSSIN : cousu comme celui du lit (23 x 12, maille 2,5 cm, bombe 2,8 cm, 0,35 kg, r = 8 mm,
+	//   auto-collision, cible 0,0055 m³ à 2,75e-5, flexion amortie zeta 5), posé sur un plan, 4 s.
+	//   V2a vmax lue <= 2 cm/s (le seuil O3 des oreillers) ; V2b vitesse réelle <= 2 cm/s ; contre-épreuve :
+	//   l'ancien chemin, vmax lue > 2 cm/s (V2a rougit), imprimée sans être comptée si elle ne rougit pas.
+	//   MESURÉ (15:00-15:07) : ni l'étau, ni le coussin à plat, ni le coussin penché ne reproduisent la vitesse fictive
+	//   (ancien : 0 ; 0,08 ; 1,6 mm/s). Les deux scènes restent des témoins de NON-RÉGRESSION ; la preuve du remède
+	//   (neuf sous le seuil, l'ancien rouge) est faite sur le coussin long du lit par NkDrapeCuit (voir TemoinsV).
+	struct ResultatV {
+		float32 vmax = 0.f;	 // Stats().maxSpeed à la fin
+		float32 vreel = 0.f; // max |x(fin) - x(fin - dt)| / dt
+		uint32 ramenees = 0; // Stats().contactVelocityClamped (dernier sous-pas)
+		float32 otee = 0.f;	 // Stats().contactVelocityClampedMax
+	};
+
+	ResultatV SceneV1(bool neuf) {
+		NkCloth c;
+		const float32 r = 0.008f, e = 2.f * r - 0.0005f;
+		const uint32 i = c.AddParticle({-0.5f * e, 0.f, 0.f}, 0.01f), j = c.AddParticle({0.5f * e, 0.f, 0.f}, 0.01f);
+		const NkVec3f ancres[6] = {{-0.5f * e, 0.f, -0.03f}, {-0.5f * e, 0.f, 0.03f}, {-0.5f * e - 0.03f, 0.f, 0.f},
+								   {0.5f * e, 0.f, -0.03f},	 {0.5f * e, 0.f, 0.03f},  {0.5f * e + 0.03f, 0.f, 0.f}};
+		for (uint32 k = 0; k < 6; ++k) {
+			const uint32 a = c.AddParticle(ancres[k], 0.01f);
+			c.Pin(a, true);
+			c.AddDistance(k < 3 ? i : j, a, NkCloth::STRUCTURAL);
+		}
+		NkClothParams &q = c.params;
+		q.gravity = {0.f, 0.f, 0.f};
+		q.compliance = 0.f;
+		q.damping = 3.f;
+		q.friction = 0.6f;
+		q.thickness = r;
+		q.substeps = 24;
+		q.iterations = 3;
+		q.collisions = false;
+		q.selfCollision = true;
+		q.contactNoInjectionVelocity = neuf;
+		NkVec3f xi{}, xj{};
+		for (uint32 k = 1; k <= 60; ++k) {
+			xi = c.Positions()[i];
+			xj = c.Positions()[j];
+			c.Step(kDt, (float32)k * kDt);
+		}
+		ResultatV R;
+		R.vmax = c.Stats().maxSpeed;
+		const float32 di = (c.Positions()[i] - xi).Len(), dj = (c.Positions()[j] - xj).Len();
+		R.vreel = (di > dj ? di : dj) / kDt;
+		R.ramenees = c.Stats().contactVelocityClamped;
+		R.otee = c.Stats().contactVelocityClampedMax;
+		return R;
+	}
+
+	// Un coussin cousu RECTANGULAIRE (nx x ny, maille s) : la règle de Coussin(), les deux panneaux cousus par le bord
+	void CoussinR(NkCloth &c, uint32 nx, uint32 ny, float32 s, float32 y0, float32 masse, float32 bombe) {
+		NkVector<uint32> T, B;
+		const uint32 nb = nx * ny + (nx - 2) * (ny - 2);
+		const float32 m = masse / (float32)nb;
+		const float32 x0 = -0.5f * s * (float32)(nx - 1), z0 = -0.5f * s * (float32)(ny - 1);
+		auto bord = [&](uint32 i, uint32 j) { return i == 0 || j == 0 || i == nx - 1 || j == ny - 1; };
+		for (uint32 j = 0; j < ny; ++j)
+			for (uint32 i = 0; i < nx; ++i)
+				T.PushBack(c.AddParticle({x0 + s * (float32)i, y0, z0 + s * (float32)j}, m));
+		for (uint32 j = 0; j < ny; ++j)
+			for (uint32 i = 0; i < nx; ++i)
+				B.PushBack(bord(i, j) ? T[j * nx + i] : c.AddParticle({x0 + s * (float32)i, y0, z0 + s * (float32)j}, m));
+		for (uint32 p = 0; p < 2; ++p) {
+			const NkVector<uint32> &G = p == 0 ? T : B;
+			auto ajoute = [&](uint32 i0, uint32 j0, uint32 i1, uint32 j1, NkCloth::Kind k) {
+				if (p == 1 && bord(i0, j0) && bord(i1, j1))
+					return;
+				c.AddDistance(G[j0 * nx + i0], G[j1 * nx + i1], k);
+			};
+			for (uint32 j = 0; j < ny; ++j)
+				for (uint32 i = 0; i < nx; ++i) {
+					if (i + 1 < nx)
+						ajoute(i, j, i + 1, j, NkCloth::STRUCTURAL);
+					if (j + 1 < ny)
+						ajoute(i, j, i, j + 1, NkCloth::STRUCTURAL);
+					if (i + 1 < nx && j + 1 < ny) {
+						ajoute(i, j, i + 1, j + 1, NkCloth::SHEAR);
+						ajoute(i + 1, j, i, j + 1, NkCloth::SHEAR);
+					}
+					if (i + 2 < nx)
+						ajoute(i, j, i + 2, j, NkCloth::BEND);
+					if (j + 2 < ny)
+						ajoute(i, j, i, j + 2, NkCloth::BEND);
+				}
+		}
+		for (uint32 j = 0; j + 1 < ny; ++j)
+			for (uint32 i = 0; i + 1 < nx; ++i) {
+				const uint32 a = j * nx + i, b = a + 1, cc = a + nx + 1, d = a + nx;
+				c.AddTriangle(T[a], T[cc], T[b]);
+				c.AddTriangle(T[a], T[d], T[cc]);
+				c.AddTriangle(B[a], B[b], B[cc]);
+				c.AddTriangle(B[a], B[cc], B[d]);
+			}
+		const float32 pi = 3.14159265f;
+		for (uint32 j = 1; j + 1 < ny; ++j)
+			for (uint32 i = 1; i + 1 < nx; ++i) {
+				const float32 u = (float32)i / (float32)(nx - 1), v = (float32)j / (float32)(ny - 1);
+				const float32 b = bombe * math::NkSin(pi * u) * math::NkSin(pi * v);
+				const NkVec3f pt{x0 + s * (float32)i, y0, z0 + s * (float32)j};
+				c.SetPosition(T[j * nx + i], pt + NkVec3f{0.f, b, 0.f});
+				c.SetPosition(B[j * nx + i], pt - NkVec3f{0.f, b, 0.f});
+			}
+	}
+
+	// penche (04/12, 15:06, AMENDEMENT écrit avant sa mesure : le coussin à plat ne reproduisait pas, ancien 0,08 mm/s) :
+	// le coussin DEBOUT comme le long du lit, son petit côté à 35° de la verticale, posé sur le sol et appuyé sur un plan
+	// incliné derrière lui (le dossier). Les critères de V2 sont inchangés.
+	ResultatV SceneV2(bool neuf, bool penche = false) {
+		NkCloth c;
+		CoussinR(c, 23, 12, 0.025f, 0.045f, 0.35f, 0.028f);
+		NkVec3f nAppui{0.f, 0.f, 0.f};
+		float32 sAppui = 0.f;
+		if (penche) {
+			// rotation autour de x : l'axe z du panneau -> (y, z) = (cos 35°, -sin 35°), la normale y -> (-sin 35°, -cos 35°)
+			const float32 sp = -0.81915f, cp = -0.57358f; // phi = -125°
+			const uint32 np0 = c.ParticleCount();
+			float32 ymin = 1e30f;
+			for (uint32 p = 0; p < np0; ++p) {
+				const NkVec3f x = c.Positions()[p];
+				const NkVec3f y{x.x, x.y * cp - x.z * sp, x.y * sp + x.z * cp};
+				c.SetPosition(p, y);
+				ymin = y.y < ymin ? y.y : ymin;
+			}
+			nAppui = {0.f, 0.57358f, 0.81915f}; // le dossier : normale vers le coussin et vers le haut
+			float32 smin = 1e30f;
+			for (uint32 p = 0; p < np0; ++p) {
+				NkVec3f x = c.Positions()[p];
+				x.y += 0.011f - ymin; // le bas à r + 3 mm du sol
+				c.SetPosition(p, x);
+				const float32 s = x.Dot(nAppui);
+				smin = s < smin ? s : smin;
+			}
+			sAppui = smin - 0.010f; // le dos à r + 2 mm du dossier
+		}
+		NkClothParams &q = c.params;
+		q.compliance = 0.f;
+		q.shearCompliance = 1e-4f;
+		q.bendCompliance = 0.05f;
+		q.bendDamping = 5.f;
+		q.damping = 3.f;
+		q.friction = 0.6f;
+		q.thickness = 0.008f;
+		q.substeps = 24;
+		q.iterations = 3;
+		q.selfCollision = true;
+		q.volumeTarget = 0.0055f;
+		q.volumeCompliance = 2.75e-5f;
+		q.contactNoInjectionVelocity = neuf;
+		c.colliders.PushBack(collision::NkShape::Plane3D({0.f, 0.f, 0.f}, {0.f, 1.f, 0.f}));
+		if (penche)
+			c.colliders.PushBack(collision::NkShape::Plane3D(nAppui * sAppui, nAppui));
+		const uint32 n = c.ParticleCount();
+		NkVector<NkVec3f> avant;
+		avant.Resize(n, NkVec3f{0.f, 0.f, 0.f});
+		for (uint32 k = 1; k <= 240; ++k) {
+			const NkVec3f *X = c.Positions();
+			for (uint32 p = 0; p < n; ++p)
+				avant[p] = X[p];
+			c.Step(kDt, (float32)k * kDt);
+		}
+		ResultatV R;
+		R.vmax = c.Stats().maxSpeed;
+		const NkVec3f *X = c.Positions();
+		float32 dm = 0.f;
+		for (uint32 p = 0; p < n; ++p) {
+			const float32 d = (X[p] - avant[p]).Len();
+			dm = d > dm ? d : dm;
+		}
+		R.vreel = dm / kDt;
+		R.ramenees = c.Stats().contactVelocityClamped;
+		R.otee = c.Stats().contactVelocityClampedMax;
+		return R;
+	}
+
+	void TemoinsV() {
+		Dire("[TISSU (V)] la vitesse apres le decalage du depart (contactNoInjectionVelocity)");
+		const ResultatV a = SceneV1(true), b = SceneV1(false);
+		Dire("  (V1) l'etau : neuf vmax lue %.5f m/s, reelle %.6f m/s, ramenees %u (max otee %.4f) | ancien vmax lue "
+			 "%.5f m/s, reelle %.6f m/s",
+			 (double)a.vmax, (double)a.vreel, a.ramenees, (double)a.otee, (double)b.vmax, (double)b.vreel);
+		Verifier(a.vmax <= 0.01f, "(V1a) l'etau : vmax lue <= 1 cm/s");
+		Verifier(a.vreel <= 0.001f, "(V1b) l'etau : vitesse reelle <= 1 mm/s");
+		// (04/12, 15:06) mesuré à 15:00 : l'étau NE REPRODUIT PAS (ancien 0 m/s : la traction des distances y est comptée
+		// comme approche, rien n'est décalé) ; sa contre-épreuve est imprimée sans être comptée, V1a et V1b restent comptés
+		// (non-régression). Avant : Verifier(b.vmax > 0.01f && b.vreel <= 0.001f, "(V1 contre-epreuve) ...");
+		Dire("  (V1 contre-epreuve, imprimee : l'etau ne reproduit pas le defaut) ancien vmax lue %.5f m/s %s 1 cm/s",
+			 (double)b.vmax, b.vmax > 0.01f ? ">" : "<=");
+		const ResultatV p = SceneV2(true), pa = SceneV2(false);
+		Dire("  (V2 diag) le coussin A PLAT : neuf vmax lue %.5f m/s, reelle %.5f m/s | ancien vmax lue %.5f m/s, reelle %.5f m/s",
+			 (double)p.vmax, (double)p.vreel, (double)pa.vmax, (double)pa.vreel);
+		const ResultatV c = SceneV2(true, true), d = SceneV2(false, true);
+		Dire("  (V2) le coussin PENCHE : neuf vmax lue %.5f m/s, reelle %.5f m/s, ramenees %u (max otee %.4f) | ancien vmax lue "
+			 "%.5f m/s, reelle %.5f m/s",
+			 (double)c.vmax, (double)c.vreel, c.ramenees, (double)c.otee, (double)d.vmax, (double)d.vreel);
+		Verifier(c.vmax <= 0.02f, "(V2a) le coussin penche : vmax lue <= 2 cm/s (le seuil O3)");
+		Verifier(c.vreel <= 0.02f, "(V2b) le coussin penche : vitesse reelle <= 2 cm/s");
+		// (04/12, 15:07) mesuré : le coussin penché NE REPRODUIT PAS non plus (ancien 1,6 mm/s, neuf 1,9 mm/s) ; le défaut
+		// vit dans la rencontre du coin du coussin long avec ses appuis maillés (la couette piquée, les oreillers). Sa preuve
+		// est faite sur le coussin long lui-même (NkDrapeCuit, cuits\v8\oreillers\long : ancien 2,199 cm/s, neuf 1,038,
+		// mutation vitesse_decalee 2,199 et identique au bit à l'ancien ; ETAT_tissus-moteur-2.md). Ici V1 et V2 restent
+		// comptés comme NON-RÉGRESSION (le neuf ne fabrique pas de vitesse), la contre-épreuve est imprimée. Avant :
+		//   Verifier(d.vmax > 0.02f && d.vreel <= 0.02f, "(V2 contre-epreuve) ... (V2a doit rougir)");
+		Dire("  (V2 contre-epreuve, imprimee : le coussin penche ne reproduit pas le defaut) ancien vmax lue %.5f m/s %s 2 cm/s",
+			 (double)d.vmax, d.vmax > 0.02f ? ">" : "<=");
+	}
+
 	void TemoinsJ() {
 		Dire("[TISSU (J)] l'injection : une nappe a moitie dans la coque de contact, sans gravite, un pas");
 		const char *noms[3] = {"maillage", "plan", "auto-collision"};
@@ -1380,6 +1598,15 @@ int RunClothContactTests(int &pass, int &fail) {
 		gRap = nullptr;
 		return 0;
 	}
+	// (04/12, tissus-moteur-2) NK_TISSU_DIAG=V : la vitesse après le décalage seule (TemoinsV)
+	if (diag && diag[0] == 'V') {
+		TemoinsV();
+		Dire("=== TISSU (V) seul : %d echecs ===", fail - f0);
+		rap.Flush();
+		gRap = nullptr;
+		return fail - f0;
+	}
+	TemoinsV();		// (04/12, tissus-moteur-2)
 	TemoinsJ();
 	TemoinsP();
 	TemoinsSigne(); // (04/12)

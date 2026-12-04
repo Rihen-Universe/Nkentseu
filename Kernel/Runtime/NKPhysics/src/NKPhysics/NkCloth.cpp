@@ -36,6 +36,11 @@ namespace nkentseu {
 			mPairA.Clear();
 			mPairB.Clear();
 			mPairBase.Clear();
+			mShiftCol.Clear(); // (04/12/2026, tissus-moteur-2) contactNoInjectionVelocity
+			mShiftColN.Clear();
+			mShiftColRel.Clear();
+			mShiftPair.Clear();
+			mShiftPairs.Clear();
 			mPinTarget.Clear();
 			mPinStart.Clear();
 			mPinHas.Clear();
@@ -659,6 +664,27 @@ namespace nkentseu {
 				uint8 *CT = mContact.Data();
 				for (uint32 i = 0; i < n; ++i)
 					CT[i] = 0;
+				// (04/12/2026, tissus-moteur-2) les contacts qui décaleront le départ ce sous-pas (contactNoInjectionVelocity) :
+				// tailles suivies (la liste des paires a pu être refaite au début du sous-pas), tout repart de zéro
+				{
+					if ((uint32)mShiftCol.Size() != n) {
+						mShiftCol.Resize(n, 0);
+						mShiftColN.Resize(n, NkVec3f{0.f, 0.f, 0.f});
+						mShiftColRel.Resize(n, NkVec3f{0.f, 0.f, 0.f});
+					}
+					uint8 *SC = mShiftCol.Data();
+					for (uint32 i = 0; i < n; ++i)
+						SC[i] = 0;
+					const uint32 npair = (uint32)mPairA.Size();
+					if ((uint32)mShiftPair.Size() != npair)
+						mShiftPair.Resize(npair, 0);
+					uint8 *SP = mShiftPair.Data();
+					for (uint32 q = 0; q < npair; ++q)
+						SP[q] = 0;
+					mShiftPairs.Clear();
+					mStats.contactVelocityClamped = 0;
+					mStats.contactVelocityClampedMax = 0.f;
+				}
 				// (04/12/2026) la poussée normale cumulée du sous-pas (NkCloth.h, frictionSubstepDepth) repart de zéro
 				if ((uint32)mPushSum.Size() != n)
 					mPushSum.Resize(n, 0.f);
@@ -1105,6 +1131,8 @@ namespace nkentseu {
 					if (noInj) {
 						ex = NkClothNoInjection(P[i], xb, dc, nrm, push);
 						notInjected += ex;
+						if (ex > 0.f)
+							MarkShiftCollider(i, nrm, dc); // (04/12/2026, tissus-moteur-2) contactNoInjectionVelocity
 					}
 					// la trace (04/12/2026, NkCloth.h) : ce passage, pour la particule tracée
 					if (mTraceSub && i == params.trace->particle && mTraceSub->bodyPasses < 4u) {
@@ -1151,8 +1179,14 @@ namespace nkentseu {
 								const NkVec3f xb = X[i];
 								X[i] = c + nrm * R;
 								X[i] += frotte((X[i] - P[i]) - dc, nrm, profondeur(i, R - l)); // (04/12 ; avant : R - l ; 09:55 : frotte)
-								if (noInj)
-									notInjected += NkClothNoInjection(P[i], xb, dc, nrm, R - l);
+								// (04/12/2026, tissus-moteur-2) le décalage marqué (contactNoInjectionVelocity) ; avant :
+								//   if (noInj) notInjected += NkClothNoInjection(P[i], xb, dc, nrm, R - l);
+								if (noInj) {
+									const float32 exm = NkClothNoInjection(P[i], xb, dc, nrm, R - l);
+									notInjected += exm;
+									if (exm > 0.f)
+										MarkShiftCollider(i, nrm, dc);
+								}
 								CT[i] = 1;
 								CN[i] = nrm;
 								++contacts;
@@ -1170,8 +1204,14 @@ namespace nkentseu {
 								const NkVec3f xb = X[i];
 								X[i] -= nrm * d;
 								X[i] += frotte((X[i] - P[i]) - d0, nrm, profondeur(i, -d)); // (04/12 ; avant : -d ; 09:55 : frotte)
-								if (noInj)
-									notInjected += NkClothNoInjection(P[i], xb, d0, nrm, -d);
+								// (04/12/2026, tissus-moteur-2) le décalage marqué ; avant :
+								//   if (noInj) notInjected += NkClothNoInjection(P[i], xb, d0, nrm, -d);
+								if (noInj) {
+									const float32 exm = NkClothNoInjection(P[i], xb, d0, nrm, -d);
+									notInjected += exm;
+									if (exm > 0.f)
+										MarkShiftCollider(i, nrm, d0);
+								}
 								CT[i] = 1;
 								CN[i] = nrm;
 								++contacts;
@@ -1219,8 +1259,14 @@ namespace nkentseu {
 							}
 							X[i] += nrm * best;
 							X[i] += frotte((X[i] - P[i]) - d0, nrm, profondeur(i, best)); // (04/12 ; avant : best ; 09:55 : frotte)
-							if (noInj)
-								notInjected += NkClothNoInjection(P[i], p, d0, nrm, best);
+							// (04/12/2026, tissus-moteur-2) le décalage marqué ; avant :
+							//   if (noInj) notInjected += NkClothNoInjection(P[i], p, d0, nrm, best);
+							if (noInj) {
+								const float32 exm = NkClothNoInjection(P[i], p, d0, nrm, best);
+								notInjected += exm;
+								if (exm > 0.f)
+									MarkShiftCollider(i, nrm, d0);
+							}
 							CT[i] = 1;
 							CN[i] = nrm;
 							++contacts;
@@ -1303,6 +1349,10 @@ namespace nkentseu {
 			const uint32 np = (uint32)mPairA.Size();
 			const uint32 *PA = mPairA.Data(), *PB = mPairB.Data();
 			const bool noInj = params.contactNoInjection;
+			// (04/12/2026, tissus-moteur-2) le marquage des paires qui décalent le départ (la taille suivie par Step ;
+			// SolveSelf appelé hors de Step, sans elle, ne marque rien)
+			uint8 *SPF = mShiftPair.Data();
+			const bool markPairs = noInj && params.contactNoInjectionVelocity && (uint32)mShiftPair.Size() == np;
 			float32 notInjected = 0.f;
 			uint32 contacts = 0;
 			for (uint32 q = 0; q < np; ++q) {
@@ -1324,6 +1374,12 @@ namespace nkentseu {
 						P[i] += nrm * (exces * W[i] / wsum);
 						P[j] -= nrm * (exces * W[j] / wsum);
 						notInjected += exces;
+						// (04/12/2026, tissus-moteur-2) la paire a décalé le départ : sa vitesse normale relative vers le
+						// contact sera ramenée à 0 en fin de sous-pas (contactNoInjectionVelocity, UpdateVelocities)
+						if (markPairs && SPF[q] == 0) {
+							SPF[q] = 1;
+							mShiftPairs.PushBack(q);
+						}
 					}
 				}
 				X[i] += nrm * (W[i] * dl);
@@ -1403,6 +1459,72 @@ namespace nkentseu {
 					X[i] += G[i] * (W[i] * dl);
 		}
 
+		// ── La vitesse normale après le décalage (04/12/2026, tissus-moteur-2 ; NkCloth.h, contactNoInjectionVelocity) ──
+		// Un contact aux colliders qui a décalé le départ de la particule i : sa normale et le déplacement du collider
+		// au point de contact sur le sous-pas (le dernier contact décalant l'emporte).
+		void NkCloth::MarkShiftCollider(uint32 i, const NkVec3f &nrm, const NkVec3f &rel) noexcept {
+			if (!params.contactNoInjectionVelocity || i >= (uint32)mShiftCol.Size())
+				return;
+			mShiftCol[i] = 1;
+			mShiftColN[i] = nrm;
+			mShiftColRel[i] = rel;
+		}
+
+		// Après v = (x - départ) / h : pour chaque contact qui a décalé le départ ce sous-pas, la vitesse normale
+		// RELATIVE vers le contact est ramenée à 0 (une vitesse qui s'éloigne est gardée). Aux colliders : relative
+		// au collider (son déplacement / h), la normale du contact. À l'auto-collision : la normale de la paire
+		// recalculée sur les positions finales, l'impulsion répartie selon les masses inverses (la quantité de
+		// mouvement de la paire est conservée). Les épingles (masse inverse nulle) ne bougent pas.
+		void NkCloth::ClampShiftedVelocities(float32 h) {
+			const uint32 n = (uint32)mPos.Size();
+			const NkVec3f *X = mPos.Data();
+			NkVec3f *V = mVel.Data();
+			const float32 *W = mInvMass.Data();
+			const float32 invH = 1.f / h;
+			uint32 clamped = 0;
+			float32 vmaxOte = 0.f;
+			if ((uint32)mShiftCol.Size() == n) {
+				const uint8 *SC = mShiftCol.Data();
+				const NkVec3f *SN = mShiftColN.Data(), *SR = mShiftColRel.Data();
+				for (uint32 i = 0; i < n; ++i) {
+					if (!SC[i] || W[i] <= 0.f)
+						continue;
+					const float32 vn = (V[i] - SR[i] * invH).Dot(SN[i]);
+					if (vn >= 0.f)
+						continue;
+					V[i] -= SN[i] * vn;
+					++clamped;
+					vmaxOte = -vn > vmaxOte ? -vn : vmaxOte;
+				}
+			}
+			const uint32 np = (uint32)mPairA.Size();
+			const uint32 *PA = mPairA.Data(), *PB = mPairB.Data();
+			const uint32 *L = mShiftPairs.Data();
+			for (uint32 k = 0; k < (uint32)mShiftPairs.Size(); ++k) {
+				const uint32 q = L[k];
+				if (q >= np)
+					continue;
+				const uint32 i = PA[q], j = PB[q];
+				const float32 wsum = W[i] + W[j];
+				if (wsum <= 0.f)
+					continue;
+				NkVec3f d = X[i] - X[j];
+				const float32 l = d.Len();
+				if (l < 1e-9f)
+					continue;
+				const NkVec3f nrm = d * (1.f / l);
+				const float32 vn = (V[i] - V[j]).Dot(nrm);
+				if (vn >= 0.f)
+					continue;
+				V[i] -= nrm * (vn * W[i] / wsum);
+				V[j] += nrm * (vn * W[j] / wsum);
+				++clamped;
+				vmaxOte = -vn > vmaxOte ? -vn : vmaxOte;
+			}
+			mStats.contactVelocityClamped = clamped;
+			mStats.contactVelocityClampedMax = vmaxOte;
+		}
+
 		void NkCloth::UpdateVelocities(float32 h) {
 			const uint32 n = (uint32)mPos.Size();
 			const NkVec3f *X = mPos.Data(), *P = mPrev.Data();
@@ -1420,6 +1542,10 @@ namespace nkentseu {
 				}
 				V[i] = (X[i] - P[i]) * (invH * damp);
 			}
+			// (04/12/2026, tissus-moteur-2) la vitesse normale des contacts qui ont décalé le départ, AVANT l'amortissement
+			// de flexion (qui la répartissait sur les voisines) ; NkCloth.h, contactNoInjectionVelocity
+			if (params.contactNoInjection && params.contactNoInjectionVelocity)
+				ClampShiftedVelocities(h);
 			// (04/12/2026, 10:00) L'AMORTISSEMENT PROPRE DE LA FLEXION, en vitesse (NkCloth.h, bendDamping = zeta) :
 			// pour chaque contrainte de flexion (a, b), la vitesse RELATIVE le long de son axe décroît comme celle d'un
 			// ressort amorti au rapport zeta, dv/dt = -2 zeta omega v, omega = racine((w_a + w_b) / alpha) : sur le
