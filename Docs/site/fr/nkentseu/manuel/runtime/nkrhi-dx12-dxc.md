@@ -25,7 +25,7 @@ Ces DLL ne vont jamais dans le dépôt git.
 ## Le récupérer et le vérifier
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Dxc\recuperer_dxc.ps1 -Destination C:\Rihen\outils_ext\dxc_v1.9.2609
+powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Dxc\recuperer_dxc.ps1 -Destination C:\outils_ext\dxc_v1.9.2609
 ```
 
 Le script refuse une destination dans le dépôt, puis vérifie, avant tout usage :

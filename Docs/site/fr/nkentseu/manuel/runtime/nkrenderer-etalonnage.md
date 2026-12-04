@@ -91,7 +91,7 @@ avec la scène (clés `grain` et `nettete` de l'objet « etalonnage »).
   minimum et le maximum du voisinage, donc ni halo ni anneau), appliquée dans le rendu des tons juste après ACES. Elle
   ne tourne pas sous l'exposition locale, et l'image du traceur final n'en a pas.
 
-```cpp
+```cpp fragment
 renderer::NkPostConfig pp = renderer->GetConfig().postProcess;
 pp.filmGrain = true;
 pp.filmGrainStr = 0.3f; // le grain

@@ -89,7 +89,7 @@ the scene (keys `grain` and `nettete` of the "etalonnage" object).
   minimum and maximum, so no halo and no ringing), applied in the tone mapping pass right after ACES. It does not run
   under local exposure, and the final path tracer image does not get it.
 
-```cpp
+```cpp fragment
 renderer::NkPostConfig pp = renderer->GetConfig().postProcess;
 pp.filmGrain = true;
 pp.filmGrainStr = 0.3f; // grain

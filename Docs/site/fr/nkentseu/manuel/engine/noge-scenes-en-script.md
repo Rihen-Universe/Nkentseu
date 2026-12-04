@@ -50,7 +50,7 @@ class Sortie(nk.Comportement):
 
 En AngelScript :
 
-```cpp
+```cpp fragment
 class Recommencer : nk::Comportement {
     void OnStart() {
         nk::Log("je recharge " + nk::GetSceneName());
@@ -74,7 +74,7 @@ string nom = Internal.NkCS_GetSceneName();
 
 Côté C++, le jeu relie chaque hôte de langage au gestionnaire de scènes de sa couche :
 
-```cpp
+```cpp fragment
 scripts::NkScenesGestionnaire scenes(couche.GetSceneManager()); // vit aussi longtemps que le lien
 hoteLua.LierScenes(&scenes);
 hotePython.LierScenes(&scenes);

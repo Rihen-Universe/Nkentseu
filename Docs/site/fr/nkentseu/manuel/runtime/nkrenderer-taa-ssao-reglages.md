@@ -27,7 +27,7 @@ Un champ de bits lu par les nuanceurs du TAA (`pp_taa.frag.nksl`, et `pp_taau.fr
 
 `-1` (le défaut) ou `0` : aucune variante, le TAA d'avant. Noge pose `7168` (les trois). Exemple :
 
-```cpp
+```cpp fragment
 NkRendererConfig c = NkRendererConfig::ForGame(api, largeur, hauteur);
 c.postProcess.taa = true;
 c.postProcess.taaVariantes = 7168;
@@ -56,7 +56,7 @@ Deux variables de mesure règlent ce qui se passe sous le masque :
 Le masque couvre la carte de chaque feuille, trous de la découpe compris : cette passe n'a pas la texture. C'est la région
 du feuillage, celle qui clignote. Exemple, sur les variantes de Noge :
 
-```cpp
+```cpp fragment
 c.postProcess.taaVariantes = 7168 + 8192;
 ```
 

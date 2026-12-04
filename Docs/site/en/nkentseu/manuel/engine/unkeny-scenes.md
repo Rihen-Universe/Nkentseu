@@ -96,7 +96,7 @@ Departure Image** in Blueprint. These shapes go over everything.
 
 A fade to black written by hand:
 
-```cpp
+```cpp fragment
 #include "Unkeny/Script/NkUnkenyScriptABI.h"
 
 class MyFade : public Unkeny::Script {
@@ -143,7 +143,7 @@ rather than to an object: the score, the clock, the winning rule, the next scene
 - In C++: `SceneScript()` returns its entity, `SceneScriptAs<MyLevel>()` returns the object itself, or `nullptr` when
   there is none or when it is not a `MyLevel`. You then call its methods directly:
 
-```cpp
+```cpp fragment
 #include "Unkeny/Script/NkUnkenyScriptABI.h"
 
 class MyLevel : public Unkeny::Script {
@@ -202,7 +202,7 @@ A limit to know: with a C++ parent, **Call Parent Event** does not call the C++ 
 - `Rideau.cpp`, the hand-written transition: two curtains close during the exit, the scene changes behind them, then
   they open during the entry.
 
-```cpp
+```cpp fragment
 class Rideau : public Unkeny::Script {
     public:
         void WhileTransitionRuns(float, int phase, float phaseProgress, float) override {

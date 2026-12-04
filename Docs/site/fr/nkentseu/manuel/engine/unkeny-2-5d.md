@@ -102,7 +102,7 @@ L'ombre est la plus grosse part (deux disques lissés par pion) ; une constructi
 ## Ce qui n'est pas encore là
 
 - Le vent ne penche pas une entité en profondeur ; un maillage 2D ne se couche pas au sol.
-- (Fait le 02/12/2026.) Un script lit et écrit les champs de `NkProfondeur2D` et de `NkDe2D` par leur nom, comme ceux de tout composant de la scène (voir « Lire et écrire le champ d'un composant » dans [les événements du jeu](unkeny-evenements-du-jeu.md)) : `Unkeny.SetFieldFloat(Unkeny.Self(), "NkProfondeur2D", "vitesseZ", 6)` fait sauter, `Unkeny.SetFieldBool(de, "NkDe2D", "lancer", true)` lance le dé, et `Unkeny.GetFieldInt(de, "NkDe2D", "valeur")` lit sa face.
+- (Fait le 02/12/2026.) Un script lit et écrit les champs de `NkProfondeur2D` et de `NkDe2D` par leur nom, comme ceux de tout composant de la scène (voir « Lire et écrire le champ d'un composant » dans [les événements du jeu](@/manuel/engine/unkeny-evenements-du-jeu)) : `Unkeny.SetFieldFloat(Unkeny.Self(), "NkProfondeur2D", "vitesseZ", 6)` fait sauter, `Unkeny.SetFieldBool(de, "NkDe2D", "lancer", true)` lance le dé, et `Unkeny.GetFieldInt(de, "NkDe2D", "valeur")` lit sa face.
 
 ## Le banc
 

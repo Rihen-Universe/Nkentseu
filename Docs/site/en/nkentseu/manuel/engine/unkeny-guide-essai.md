@@ -28,18 +28,18 @@ you edit.
 
 | Chapter | What it tries | The manual page |
 | --- | --- | --- |
-| G01 | events: the start, a timer, possession, an action (Jump) | [game events](unkeny-evenements-du-jeu.md) |
-| G02 | reading and writing a component field by its name | [game events](unkeny-evenements-du-jeu.md) |
-| G03 | replayable randomness (the seed) and moving with a sweep | [game events](unkeny-evenements-du-jeu.md) |
-| G04 | changing scene | [scenes](unkeny-scenes.md) |
-| G05 | a transition you write yourself | [scenes](unkeny-scenes.md) |
-| G06 | the scene script, and Blueprint inheritance (Call Parent Event) | [scenes](unkeny-scenes.md) |
-| G07 | cameras: the main one, the refusal, the tilt, the slide | [cameras](unkeny-cameras-2d.md), [in scripts](unkeny-cameras-scripts.md) |
-| G08 | 2.5D: a pawn that jumps | [2.5D](unkeny-2-5d.md) |
-| G09 | the mirror: facing the way you go | [the mirror](unkeny-miroir-et-mobile.md) |
-| G10 | Dash, Ghost and Trail | [abilities](unkeny-capacites-2d.md) |
-| G11 | Run on a phone, an emulator or the browser | [Run on](unkeny-lancer-sur.md) |
-| G12 | Play and Simulate: the world running with no pawn, the stop that restores the scene, switching between them | [Play and Simulate](unkeny-jouer-et-simuler.md) |
+| G01 | events: the start, a timer, possession, an action (Jump) | [game events](@/manuel/engine/unkeny-evenements-du-jeu) |
+| G02 | reading and writing a component field by its name | [game events](@/manuel/engine/unkeny-evenements-du-jeu) |
+| G03 | replayable randomness (the seed) and moving with a sweep | [game events](@/manuel/engine/unkeny-evenements-du-jeu) |
+| G04 | changing scene | [scenes](@/manuel/engine/unkeny-scenes) |
+| G05 | a transition you write yourself | [scenes](@/manuel/engine/unkeny-scenes) |
+| G06 | the scene script, and Blueprint inheritance (Call Parent Event) | [scenes](@/manuel/engine/unkeny-scenes) |
+| G07 | cameras: the main one, the refusal, the tilt, the slide | [cameras](@/manuel/engine/unkeny-cameras-2d), [in scripts](@/manuel/engine/unkeny-cameras-scripts) |
+| G08 | 2.5D: a pawn that jumps | [2.5D](@/manuel/engine/unkeny-2-5d) |
+| G09 | the mirror: facing the way you go | [the mirror](@/manuel/engine/unkeny-miroir-et-mobile) |
+| G10 | Dash, Ghost and Trail | [abilities](@/manuel/engine/unkeny-capacites-2d) |
+| G11 | Run on a phone, an emulator or the browser | [Run on](@/manuel/engine/unkeny-lancer-sur) |
+| G12 | Play and Simulate: the world running with no pawn, the stop that restores the scene, switching between them | [Play and Simulate](@/manuel/engine/unkeny-jouer-et-simuler) |
 
 ## Text scripts, in the editor
 

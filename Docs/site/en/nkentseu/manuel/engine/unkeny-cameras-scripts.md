@@ -6,7 +6,7 @@ cles: unkeny camera script abi main secondary setmaincamera swapcameras shakecam
 ---
 <!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
 
-This page completes [the cameras](unkeny-cameras-2d.md): there, what a camera is and how the editor sets it up;
+This page completes [the cameras](@/manuel/engine/unkeny-cameras-2d): there, what a camera is and how the editor sets it up;
 here, what a **script** can do with it during the game. Everything goes through the host table (the scripts ABI,
 minor 14): a C++ script calls it with the methods below; Blueprint nodes and the scripting languages call the same
 entries.
@@ -34,7 +34,7 @@ table entry.
 
 For both conversions, the null camera means the main one; with no camera at all, the scene's view is used.
 
-```cpp
+```cpp fragment
 // In a C++ script (Unkeny::Script): the boss camera takes over with a slide, the screen shakes.
 NkUnkEntite boss = FindByName("CameraBoss");
 if (SetMainCamera(boss, NK_UNK_CAMERA_GLISSEMENT, 1.5f)) {

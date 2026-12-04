@@ -6,7 +6,7 @@ cles: unkeny caméra camera script abi principale secondaire setmaincamera swapc
 ---
 <!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
 
-Cette page complète [les caméras](unkeny-cameras-2d.md) : là-bas, ce qu'est une caméra et comment l'éditeur la
+Cette page complète [les caméras](@/manuel/engine/unkeny-cameras-2d) : là-bas, ce qu'est une caméra et comment l'éditeur la
 règle ; ici, ce qu'un **script** peut en faire pendant la partie. Tout passe par la table de l'hôte (l'ABI des
 scripts, mineure 14) : un script C++ l'appelle par les méthodes ci-dessous ; les nœuds Blueprint et les langages de
 script appellent les mêmes entrées.
@@ -35,7 +35,7 @@ l'entrée de la table.
 Pour les deux conversions, la caméra nulle veut dire la principale ; sans caméra du tout, c'est la vue de la scène
 qui sert.
 
-```cpp
+```cpp fragment
 // Dans un script C++ (Unkeny::Script) : la caméra du boss prend la main en glissant, l'écran tremble.
 NkUnkEntite boss = FindByName("CameraBoss");
 if (SetMainCamera(boss, NK_UNK_CAMERA_GLISSEMENT, 1.5f)) {

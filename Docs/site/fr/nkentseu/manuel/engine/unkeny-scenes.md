@@ -97,7 +97,7 @@ Label** et **Draw Departure Image** en Blueprint. Ces formes passent par-dessus 
 
 Un fondu au noir écrit à la main :
 
-```cpp
+```cpp fragment
 #include "Unkeny/Script/NkUnkenyScriptABI.h"
 
 class MonFondu : public Unkeny::Script {
@@ -144,7 +144,7 @@ scène plutôt qu'à un objet : le score, le chrono, la règle de victoire, la s
 - En C++ : `SceneScript()` rend son entité, `SceneScriptAs<MonNiveau>()` rend l'objet lui-même, ou `nullptr` s'il
   n'y en a pas ou s'il n'est pas un `MonNiveau`. Tu appelles alors ses méthodes directement :
 
-```cpp
+```cpp fragment
 #include "Unkeny/Script/NkUnkenyScriptABI.h"
 
 class MonNiveau : public Unkeny::Script {
@@ -207,7 +207,7 @@ la compilation le dit.
 - `Rideau.cpp`, la transition écrite à la main : deux rideaux se ferment pendant la sortie, la scène change
   derrière eux, puis ils s'ouvrent pendant l'entrée.
 
-```cpp
+```cpp fragment
 class Rideau : public Unkeny::Script {
     public:
         void WhileTransitionRuns(float, int phase, float phaseProgress, float) override {
