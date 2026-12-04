@@ -465,6 +465,12 @@ with workspace("Nkentseu", location="."):
     with include("Externals/Libs/NKPocketPy/NKPocketPy.jenga"):
         pass
 
+    # (01/12/2026, scripts-communs ; Rodolf, « oui » à « un hôte de scripts commun à Noge et Unkeny ») NKScripting :
+    # les machines de script communes (Lua d'abord), sans rien d'un moteur. APRÈS les machines tierces, AVANT
+    # Unkeny et Noge qui le lient.
+    with include("Kernel/Runtime/NKScripting/NKScripting.jenga"):
+        pass
+
     with include("Externals/Libs/pybind11/pybind11.jenga"):
         pass
 
@@ -672,6 +678,11 @@ with workspace("Nkentseu", location="."):
         pass
 
     with include("Applications/NkFluidGridProbe/NkFluidGridProbe.jenga"):
+        pass
+
+    # NkDrapeCuit (03/12/2026, tissus-xpbd-1, § T « les tissus dans le moteur ») : le drape cuit,
+    # un NkCloth qui tombe une fois sur une scene fixe et s'ecrit en .obj (outil console, sans GPU).
+    with include("Applications/NkDrapeCuit/NkDrapeCuit.jenga"):
         pass
 
     with include("Applications/NkFluidEcsProbe/NkFluidEcsProbe.jenga"):
@@ -984,6 +995,9 @@ with workspace("Nkentseu", location="."):
 
     with includeprive("Labo/NKSculptHarness/NKSculptHarness.jenga"):
         pass
+    # (18/11/2026) Nettoyage des maillages : points isoles, lissage qui garde les aretes, MLS.
+    with includeprive("Labo/NKNettoyageHarness/NKNettoyageHarness.jenga"):
+        pass
 
     with includeprive("Kernel/AI/Applications/NKMeshRenderTest/NKMeshRenderTest.jenga"):
         pass
@@ -1020,6 +1034,12 @@ with workspace("Nkentseu", location="."):
     # TAA) et relit ses pixels, la ou les autres bancs hors-ecran s arretent au RHI.
     # Meme chaine de liaison que NkTerrainCheck : enregistre apres NkSableCheck.
     with include("Applications/NkTemporelProbe/NkTemporelProbe.jenga"):
+        pass
+
+    # NkRenduLivresProbe -- les correctifs de l etude des livres de rendu
+    # (ETUDE_LIVRES/RENDU_2026-10-10.md) prouves a l image, sans fenetre. Meme
+    # chaine de liaison que NkTemporelProbe : enregistre juste apres lui.
+    with include("Applications/NkRenduLivresProbe/NkRenduLivresProbe.jenga"):
         pass
 
     with includeprive("Labo/NKPA/NKPA.jenga"):
@@ -1167,7 +1187,13 @@ with workspace("Nkentseu", location="."):
     # ne pas casser `jenga build`. Le code source reste dans main ; reactiver apres migration.
     # with includeprive("Labo/Songoo/Songoo.jenga"):
     #     pass
-    if False:
+    # Songo V1.2 (18/11/2026) : copie de G:/SongoV1.2 dans Labo/SongooV1.2. Avec NK_SONGOO_V12=1, elle est
+    # incluse A LA PLACE de Labo/Songoo (meme nom de projet, « Songoo », que le lanceur Android affiche ;
+    # sorties a part dans Build/.../SongooV12). Sans la variable : Labo/Songoo, comme avant.
+    if os.environ.get("NK_SONGOO_V12") == "1":
+        with includeprive("Labo/SongooV1.2/Songoo.jenga"):
+            pass
+    else:
         with includeprive("Labo/Songoo/Songoo.jenga"):
             pass
 
