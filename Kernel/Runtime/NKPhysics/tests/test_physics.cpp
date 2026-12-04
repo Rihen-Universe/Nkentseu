@@ -33,6 +33,8 @@ int RunRouteTests(int &pass, int &fail);	// test_route.cpp (2026-11-16, la route
 bool RouteFiltre(const char *filtre);		// test_route.cpp : vrai pour NKPHYSICS_TESTS=route
 int RunReliefTests(int &pass, int &fail);	// test_relief.cpp (2026-11-25, la voiture sur le relief, monde ouvert)
 bool ReliefFiltre(const char *filtre);		// test_relief.cpp : vrai pour NKPHYSICS_TESTS=relief
+int RunClothContactTests(int &pass, int &fail); // test_cloth_contact.cpp (2026-12-03, le contact et la pression du tissu)
+bool TissuFiltre(const char *filtre);			 // test_cloth_contact.cpp : vrai pour NKPHYSICS_TESTS=tissu
 
 static bool Near(float32 a, float32 b, float32 eps = 1e-3f) {
 	float32 d = a - b;
@@ -55,6 +57,13 @@ int main() {
 	if (RouteFiltre(filtre)) {
 		RunRouteTests(g_pass, g_fail);
 		logger.Info("=== NKPhysics (route seulement) : {0} passes, {1} echecs ===\n", g_pass, g_fail);
+		return g_fail == 0 ? 0 : 1;
+	}
+	// NKPHYSICS_TESTS=tissu : les temoins du tissu seuls (2026-12-03), meme regle.
+	if (TissuFiltre(filtre)) {
+		RunClothTests(g_pass, g_fail);
+		RunClothContactTests(g_pass, g_fail);
+		logger.Info("=== NKPhysics (tissu seulement) : {0} passes, {1} echecs ===\n", g_pass, g_fail);
 		return g_fail == 0 ? 0 : 1;
 	}
 	// NKPHYSICS_TESTS=relief : la voiture sur le relief seule (2026-11-25), meme regle.
@@ -699,6 +708,8 @@ int main() {
 
 	// Tissu XPBD (2026-09-05) : les temoins vivent dans test_cloth.cpp, memes compteurs.
 	RunClothTests(g_pass, g_fail);
+	// Le contact et la pression du tissu (2026-12-03) : test_cloth_contact.cpp, memes compteurs.
+	RunClothContactTests(g_pass, g_fail);
 	// Vetements sur mannequin (2026-09-05) : temoins (h1)-(h7) dans test_garment.cpp, memes compteurs.
 	RunGarmentTests(g_pass, g_fail);
 	// L'eau au-dela du fluide (2026-09-06) : eclaboussures (§6.6 palier 1) et

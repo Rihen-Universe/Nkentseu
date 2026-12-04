@@ -216,6 +216,30 @@ namespace nkentseu {
 				// MUTATION : faux = PBD pur, la compliance est IGNORÉE (dlambda = -C / (w_a + w_b)).
 				// Le témoin (d) doit rougir. Jamais faux en production.
 				bool xpbd = true;
+				// LE CONTACT (03/12/2026, tissus-xpbd-2, mesuré sur la couette du lit de la suite et le banc
+				// test_cloth_contact.cpp). Deux défauts du contact, chacun gardé derrière sa MUTATION :
+				// (1) le frottement contre le champ / le maillage du corps recevait l'ÉPAISSEUR comme profondeur
+				//     (seuil statique mu x r par sous-pas, 1,2 cm pour la couette : la particule en contact était
+				//     COLLÉE, les corrections des contraintes annulées, l'étirement pris à l'impact restait).
+				//     Vrai = la profondeur RÉELLE, la poussée de ce passage, comme les sphères, les plans et les
+				//     boîtes l'ont toujours fait. Faux = l'ancien (mutation, jamais en production).
+				bool frictionTrueDepth = true;
+				// (2) la projection d'une pénétration DÉJÀ LÀ au début du sous-pas devenait une vitesse (v =
+				//     poussée / h) : de l'énergie injectée à chaque contact mal résolu (coin, creux, borne de la
+				//     poussée), une particule qui vibre (plaid : 15 m/s à 2,2 s). Vrai = contact INÉLASTIQUE sans
+				//     injection : la part de la poussée qui dépasse l'approche de la particule vers la surface (en
+				//     mouvement relatif) déplace aussi la position de début de sous-pas, elle ne fait pas de
+				//     vitesse (Macklin et al. 2014, la « pré-stabilisation », faite au passage). Vaut pour les
+				//     colliders, le champ et l'auto-collision. Faux = l'ancien (mutation, jamais en production).
+				bool contactNoInjection = true;
+				// LA PRESSION (03/12/2026, tissus-xpbd-2) : oreillers, coussins. Une contrainte de VOLUME XPBD
+				// sur les triangles EXPLICITES (SetTriangles / AddTriangle : un maillage FERMÉ, orienté vers
+				// l'extérieur) : C = V - volumeTarget, gradient de V en x_a = (1/6) (x_b - c) x (x_c - c)
+				// sommé sur ses triangles (Müller et al. 2007 §4.5, « cloth balloons »). volumeTarget <= 0 :
+				// pas de contrainte, zéro coût. volumeCompliance (m^5/N) = dV / dp : 0 = incompressible (un
+				// ballon d'eau) ; plus grand = le garnissage cède sous la charge (l'oreiller s'affaisse).
+				float32 volumeTarget = 0.f;
+				float32 volumeCompliance = 0.f;
 		};
 
 		// Profil du dernier pas, par phase (ms), si params.clock est fourni.
@@ -262,6 +286,13 @@ namespace nkentseu {
 				float32 wetMean = 0.f;
 				float32 dryMass = 0.f;
 				float32 complianceScale = 1.f;
+				// La pression (03/12/2026) : volume enfermé par les triangles explicites à la fin du pas (m³,
+				// 0 sans triangles), et la pression de la contrainte au dernier sous-pas (Pa, -lambda / h²).
+				float32 volume = 0.f;
+				float32 pressure = 0.f;
+				// Le contact (03/12/2026) : vitesse que le dernier sous-pas n'a PAS injectée (somme des parts de
+				// poussée rendues à la position de départ, en m ; 0 avec la mutation contactNoInjection = faux).
+				float32 contactNotInjected = 0.f;
 		};
 
 		class NkCloth {
@@ -414,9 +445,17 @@ namespace nkentseu {
 				bool SampleBody(const NkVec3f &p, float32 alpha, float32 &outDist, NkVec3f &outNormal) const;
 				void PrepareColliderStep(float32 alpha, float32 invDt); // remplit mColStep / mColV0 / mColV1 / mColSkip
 				void SolveSelf();
+				// la contrainte de volume (params.volumeTarget > 0), une passe XPBD ; lambda dans mVolLambda
+				void SolveVolume(float32 h);
+				// volume enfermé par mTri (m³), relatif au centre des particules (précision du float32)
+				float32 EnclosedVolume() const;
 				void UpdateVelocities(float32 h);
 				void Measure(float32 dt);
 				bool Adjacent(uint32 a, uint32 b) const noexcept;
+				NkVector<NkVec3f> mVolGrad; // gradient du volume par particule (sous-pas courant)
+				float32 mVolLambda = 0.f;	 // lambda de la contrainte de volume (repart de zéro à chaque sous-pas)
+				float32 mVolH = 0.f;		 // le sous-pas de ce lambda (pour la pression des Stats)
+				float32 mNotInjected = 0.f; // somme des parts de poussée rendues à la position de départ (sous-pas)
 
 				void ApplyWetness(); // masse et compliances du pas, depuis la carte
 

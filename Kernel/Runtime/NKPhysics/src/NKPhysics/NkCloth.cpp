@@ -577,10 +577,14 @@ namespace nkentseu {
 				float32 *L = mLambda.Data();
 				for (uint32 c = 0; c < (uint32)mLambda.Size(); ++c)
 					L[c] = 0.f; // XPBD 2016 §3.3 : lambda repart de zéro à chaque sous-pas (le chaud est instable, en-tête)
+				mVolLambda = 0.f; // la contrainte de volume suit la même règle (03/12/2026)
+				mVolH = h;
+				mNotInjected = 0.f;
 				uint8 *CT = mContact.Data();
 				for (uint32 i = 0; i < n; ++i)
 					CT[i] = 0;
 				lap(mProfile.predict);
+				const bool volume = params.volumeTarget > 0.f && mTri.Size() >= 12;
 				for (uint32 it = 0; it < iters; ++it) {
 					if (clk && mKindsGrouped) {
 						SolveDistances(h, mKindStart[0], mKindStart[1]);
@@ -593,6 +597,8 @@ namespace nkentseu {
 						SolveDistances(h, 0, (uint32)mCA.Size());
 						lap(mProfile.structural);
 					}
+					if (volume)
+						SolveVolume(h); // la pression : après les distances, avant les contacts (03/12/2026)
 					if (params.selfCollision && params.selfEveryIteration) {
 						SolveSelf();
 						lap(mProfile.selfSolve);
@@ -728,6 +734,24 @@ namespace nkentseu {
 			return dxT * (-lim / lt);	  // cinétique : réduit de mu d
 		}
 
+		// LE CONTACT SANS INJECTION (03/12/2026, tissus-xpbd-2 ; NkCloth.h, contactNoInjection). Une poussée
+		// `push` le long de `nrm` vient d'être appliquée à une particule qui était en `xBefore`, partie de `prev`
+		// au début du sous-pas ; `rel` est le déplacement de ce qu'elle touche sur le sous-pas (le collider,
+		// l'autre particule ; 0 pour un corps immobile). L'approche = ce que la particule a fait VERS la surface,
+		// en mouvement relatif. Ce que la poussée rend AU-DELÀ de l'approche défait une pénétration déjà là au
+		// début du sous-pas : cette part déplace aussi `prev`, elle ne devient pas une vitesse. Contact
+		// inélastique : après lui, la vitesse normale relative est nulle (approche > 0) ou celle que la particule
+		// avait déjà en s'éloignant (approche <= 0). Rend la part rendue (m), pour Stats.
+		static NK_FORCE_INLINE float32 NkClothNoInjection(NkVec3f &prev, const NkVec3f &xBefore, const NkVec3f &rel,
+														  const NkVec3f &nrm, float32 push) noexcept {
+			const float32 approche = -((xBefore - prev) - rel).Dot(nrm);
+			const float32 exces = push - (approche > 0.f ? approche : 0.f);
+			if (exces <= 0.f)
+				return 0.f;
+			prev += nrm * exces;
+			return exces;
+		}
+
 		void NkCloth::PrepareColliderStep(float32 alpha, float32 invDt) {
 			const uint32 nk = (uint32)colliders.Size();
 			mColStep.Resize(nk);
@@ -845,23 +869,27 @@ namespace nkentseu {
 		void NkCloth::SolveColliders(const collision::NkShape *S, uint32 nk, const NkVec3f *V0, const NkVec3f *V1,
 									 float32 h, float32 alpha) {
 			const uint32 n = (uint32)mPos.Size();
-			if (nk == 0)
+			// ── LE CHAMP DE DISTANCE D'ABORD : il décrit le corps, les capsules le complètent ──
+			// La vitesse du corps au point de contact est celle de la capsule la plus proche (même
+			// corps, mêmes os) : le champ, lui, ne porte pas de vitesse. Dit.
+			const bool hasBody = (bodyProx && bodyProx->Valid()) || (bodySDF && bodySDF->Valid());
+			// (03/12/2026) Avant : `if (nk == 0) return;` -- un corps (champ ou maillage exact) SANS aucune forme
+			// était ignoré en silence (NkDrapeCuit devait ajouter un plan pour que le maillage soit lu).
+			if (nk == 0 && !(params.sdfCollision && hasBody))
 				return;
 			NkVec3f *X = mPos.Data();
-			const NkVec3f *P = mPrev.Data();
+			NkVec3f *P = mPrev.Data(); // non const depuis le 03/12/2026 : le contact sans injection y rend sa part
 			const float32 *W = mInvMass.Data();
 			uint8 *CT = mContact.Data();
 			NkVec3f *CN = mContactN.Data();
 			const uint8 *SK = mColSkip.Data();
 			const float32 r = params.thickness;
 			const float32 mu = params.friction < 0.f ? 0.f : params.friction;
+			const bool noInj = params.contactNoInjection;
+			float32 notInjected = 0.f;
 			uint32 ignored = 0, contacts = 0, sdfContacts = 0;
 			const uint32 rings = params.sdfPinBlendRings;
 			const uint8 *PR = ((uint32)mPinRing.Size() == n) ? mPinRing.Data() : nullptr;
-			// ── LE CHAMP DE DISTANCE D'ABORD : il décrit le corps, les capsules le complètent ──
-			// La vitesse du corps au point de contact est celle de la capsule la plus proche (même
-			// corps, mêmes os) : le champ, lui, ne porte pas de vitesse. Dit.
-			const bool hasBody = (bodyProx && bodyProx->Valid()) || (bodySDF && bodySDF->Valid());
 			// la borne de projection : une cellule quand c'est un champ, l'épaisseur quand c'est exact
 			const float32 pushMax = (bodyProx && bodyProx->Valid())
 										? params.thickness
@@ -891,6 +919,7 @@ namespace nkentseu {
 					}
 					if (push <= 0.f)
 						continue;
+					const NkVec3f xb = X[i];
 					X[i] += nrm * push;
 					// vitesse du corps : celle de la capsule la plus proche (secours), sinon zéro
 					NkVec3f dc{0.f, 0.f, 0.f};
@@ -914,7 +943,11 @@ namespace nkentseu {
 							dc = (V0[k] + (V1[k] - V0[k]) * t) * h;
 						}
 					}
-					X[i] += NkClothFriction((X[i] - P[i]) - dc, nrm, r, mu);
+					// (03/12/2026) la profondeur du frottement est la poussée RÉELLE ; l'ancien passait
+					// l'épaisseur r (mutation frictionTrueDepth = faux, NkCloth.h)
+					X[i] += NkClothFriction((X[i] - P[i]) - dc, nrm, params.frictionTrueDepth ? push : r, mu);
+					if (noInj)
+						notInjected += NkClothNoInjection(P[i], xb, dc, nrm, push);
 					CT[i] = 1;
 					CN[i] = nrm;
 					++sdfContacts;
@@ -948,8 +981,11 @@ namespace nkentseu {
 							const float32 l = d.Len();
 							if (l < R) {
 								const NkVec3f nrm = (l > 1e-9f) ? d * (1.f / l) : NkVec3f{0.f, 1.f, 0.f};
+								const NkVec3f xb = X[i];
 								X[i] = c + nrm * R;
 								X[i] += NkClothFriction((X[i] - P[i]) - dc, nrm, R - l, mu);
+								if (noInj)
+									notInjected += NkClothNoInjection(P[i], xb, dc, nrm, R - l);
 								CT[i] = 1;
 								CN[i] = nrm;
 								++contacts;
@@ -964,8 +1000,11 @@ namespace nkentseu {
 								continue;
 							const float32 d = (X[i] - s.p0).Dot(nrm) - r;
 							if (d < 0.f) {
+								const NkVec3f xb = X[i];
 								X[i] -= nrm * d;
 								X[i] += NkClothFriction((X[i] - P[i]) - d0, nrm, -d, mu);
+								if (noInj)
+									notInjected += NkClothNoInjection(P[i], xb, d0, nrm, -d);
 								CT[i] = 1;
 								CN[i] = nrm;
 								++contacts;
@@ -1013,6 +1052,8 @@ namespace nkentseu {
 							}
 							X[i] += nrm * best;
 							X[i] += NkClothFriction((X[i] - P[i]) - d0, nrm, best, mu);
+							if (noInj)
+								notInjected += NkClothNoInjection(P[i], p, d0, nrm, best);
 							CT[i] = 1;
 							CN[i] = nrm;
 							++contacts;
@@ -1027,6 +1068,7 @@ namespace nkentseu {
 			mStats.collidersIgnored = ignored;
 			mStats.contacts = contacts;
 			mStats.sdfContacts = sdfContacts;
+			mNotInjected += notInjected;
 		}
 
 		bool NkCloth::SelfPairsStale() const {
@@ -1086,13 +1128,15 @@ namespace nkentseu {
 
 		void NkCloth::SolveSelf() {
 			NkVec3f *X = mPos.Data();
-			const NkVec3f *P = mPrev.Data();
+			NkVec3f *P = mPrev.Data(); // non const depuis le 03/12/2026 (contact sans injection)
 			const float32 *W = mInvMass.Data();
 			const float32 mu = params.friction < 0.f ? 0.f : params.friction;
 			const float32 dmin = 2.f * params.thickness;
 			const float32 dmin2 = dmin * dmin;
 			const uint32 np = (uint32)mPairA.Size();
 			const uint32 *PA = mPairA.Data(), *PB = mPairB.Data();
+			const bool noInj = params.contactNoInjection;
+			float32 notInjected = 0.f;
 			uint32 contacts = 0;
 			for (uint32 q = 0; q < np; ++q) {
 				const uint32 i = PA[q], j = PB[q];
@@ -1105,6 +1149,16 @@ namespace nkentseu {
 				// contrainte d'inégalité C = l - dmin < 0, rigide (Müller 2007 §4.4)
 				const float32 dl = (dmin - l) / wsum;
 				const NkVec3f nrm = d * (1.f / l);
+				// (03/12/2026) le contact sans injection, en mouvement RELATIF des deux pans (NkCloth.h)
+				if (noInj && wsum > 0.f) {
+					const float32 approche = -((X[i] - P[i]) - (X[j] - P[j])).Dot(nrm);
+					const float32 exces = (dmin - l) - (approche > 0.f ? approche : 0.f);
+					if (exces > 0.f) {
+						P[i] += nrm * (exces * W[i] / wsum);
+						P[j] -= nrm * (exces * W[j] / wsum);
+						notInjected += exces;
+					}
+				}
 				X[i] += nrm * (W[i] * dl);
 				X[j] -= nrm * (W[j] * dl);
 				// frottement en position sur le glissement RELATIF des deux pans (même règle)
@@ -1114,6 +1168,72 @@ namespace nkentseu {
 				++contacts;
 			}
 			mStats.selfContacts = contacts;
+			mNotInjected += notInjected;
+		}
+
+		// ── La pression : la contrainte de volume (03/12/2026, tissus-xpbd-2 ; NkCloth.h, volumeTarget) ──
+		float32 NkCloth::EnclosedVolume() const {
+			const uint32 nt = (uint32)mTri.Size() / 3;
+			const uint32 n = (uint32)mPos.Size();
+			if (nt == 0 || n == 0)
+				return 0.f;
+			const NkVec3f *X = mPos.Data();
+			const uint32 *T = mTri.Data();
+			NkVec3f c{0.f, 0.f, 0.f};
+			for (uint32 i = 0; i < n; ++i)
+				c += X[i];
+			c = c * (1.f / (float32)n);
+			float64 v6 = 0.0;
+			for (uint32 t = 0; t < nt; ++t) {
+				const NkVec3f a = X[T[3 * t]] - c, b = X[T[3 * t + 1]] - c, e = X[T[3 * t + 2]] - c;
+				v6 += (float64)a.Cross(b).Dot(e);
+			}
+			return (float32)(v6 / 6.0);
+		}
+
+		void NkCloth::SolveVolume(float32 h) {
+			const uint32 nt = (uint32)mTri.Size() / 3;
+			const uint32 n = (uint32)mPos.Size();
+			if (nt < 4 || n == 0)
+				return;
+			NkVec3f *X = mPos.Data();
+			const float32 *W = mInvMass.Data();
+			const uint32 *T = mTri.Data();
+			// le gradient par particule : 6 dV/dx_a = somme sur ses triangles de (x_b - c) x (x_c - c), dans
+			// l'ordre du triangle (a, b, c) -> (b, c, a) -> (c, a, b) ; le centre c ne change rien sur un
+			// maillage fermé (la somme de ses normales d'aire est nulle) et garde la précision du float32
+			mVolGrad.Resize(n);
+			NkVec3f *G = mVolGrad.Data();
+			NkVec3f c{0.f, 0.f, 0.f};
+			for (uint32 i = 0; i < n; ++i) {
+				c += X[i];
+				G[i] = {0.f, 0.f, 0.f};
+			}
+			c = c * (1.f / (float32)n);
+			float64 v6 = 0.0;
+			for (uint32 t = 0; t < nt; ++t) {
+				const uint32 ia = T[3 * t], ib = T[3 * t + 1], ic = T[3 * t + 2];
+				const NkVec3f a = X[ia] - c, b = X[ib] - c, e = X[ic] - c;
+				v6 += (float64)a.Cross(b).Dot(e);
+				G[ia] += b.Cross(e);
+				G[ib] += e.Cross(a);
+				G[ic] += a.Cross(b);
+			}
+			const float32 C = (float32)(v6 / 6.0) - params.volumeTarget;
+			float32 den = 0.f;
+			for (uint32 i = 0; i < n; ++i) {
+				G[i] = G[i] * (1.f / 6.f);
+				den += W[i] * G[i].Dot(G[i]);
+			}
+			const float32 at = params.volumeCompliance / (h * h);
+			if (den + at <= 1e-20f)
+				return;
+			// XPBD éq. 18, comme les distances : dlambda = (-C - alpha~ lambda) / (somme w |grad|² + alpha~)
+			const float32 dl = (-C - at * mVolLambda) / (den + at);
+			mVolLambda += dl;
+			for (uint32 i = 0; i < n; ++i)
+				if (W[i] > 0.f)
+					X[i] += G[i] * (W[i] * dl);
 		}
 
 		void NkCloth::UpdateVelocities(float32 h) {
@@ -1186,6 +1306,10 @@ namespace nkentseu {
 			mStats.structural = ns;
 			mStats.shear = nsh;
 			mStats.bend = nb;
+			// la pression et le contact (03/12/2026) : le volume se mesure dès qu'il y a des triangles explicites
+			mStats.volume = mTri.Empty() ? 0.f : EnclosedVolume();
+			mStats.pressure = (params.volumeTarget > 0.f && mVolH > 0.f) ? mVolLambda / (mVolH * mVolH) : 0.f;
+			mStats.contactNotInjected = mNotInjected;
 			mStats.mass = mass;
 			mStats.kineticEnergy = ke;
 			mStats.potentialEnergy = pe;
