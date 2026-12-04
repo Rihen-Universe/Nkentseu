@@ -104,9 +104,12 @@ namespace nkentseu {
 
 		// ── LE TRACEUR : le soleil et le ciel physique de la description (deplaces de DescriptionCielSoleil) ──────
 		/// le soleil d'une description dans la scene du traceur : `sol6` = azimut, hauteur (deg), lux, r, g, b
+		/// (03/12/2026) les lux sont ceux d'un jour clair : le type de ciel de `s` (s.cielType) les attenue
 		void NkRrSoleilDescription(NkScArchviz &s, const float32 *sol6);
 		/// le ciel physique (Hosek-Wilkie, le soleil de la scene) en table lat-long `kNkRrCielW` x `kNkRrCielH`, a
 		/// ECLAIREMENT HORIZONTAL EGAL a celui du degrade d'avant ; rend le facteur applique
+		/// (03/12/2026, archviz-photos-27) au ciel voile ou couvert (s.cielType) : Hosek melange au ciel couvert de la CIE,
+		/// la couche de nuages du type, a l'eclairement horizontal du type (IES)
 		constexpr int32 kNkRrCielW = 256, kNkRrCielH = 128;
 		float32 NkRrCielPhysique(NkScArchviz &s, float32 turbidite);
 		/// (18/11/2026, temps-reel-realiste-3) LE CIEL DU TEMPS REEL A L'ECHELLE DU TRACEUR. Le temps reel normalise son
@@ -116,8 +119,9 @@ namespace nkentseu {
 		/// 0,29) : vitre surexposee, blanchie par l'ACES ; piece eclairee par le ciel, cyan. Rend le facteur a poser
 		/// sur le ciel du temps reel (ciel vu, IBL) pour un soleil du ciel de force `forceSoleil` : le facteur du traceur
 		/// divise par cette force. `zenith`, `horizon`, `intensite` : le degrade de la description ; `sol6` : son soleil.
+		/// (03/12/2026, archviz-photos-27) `cielType` : le type de ciel de l'ambiance (NkScCielType*, 0 = clair : au bit).
 		float32 NkRrFacteurCielTraceur(const float32 *zenith, const float32 *horizon, float32 intensite, const float32 *sol6,
-									   float32 turbidite, float32 forceSoleil);
+									   float32 turbidite, float32 forceSoleil, int32 cielType = kNkScCielClair);
 
 		// ── LES SONDES D'IRRADIANCE du temps reel (deplacees de NkRenduRealiste.cpp) ───────────────────────────
 		/// la scene des sondes selon l'ambiance : soleil blanc (argile en jour neutre), sans soleil, sans ciel (la nuit)

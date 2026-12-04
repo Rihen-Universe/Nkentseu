@@ -750,6 +750,18 @@ namespace nkentseu {
 				}
 			}
 
+			// (02/12/2026, noge-rendu-8) LA MUTATION DE L'ENROULEMENT (voir LoadGLTF, « L'ENROULEMENT DU DÉPÔT ») :
+			// NK_IMPORT_GLTF_SANS_ENROULEMENT=1 garde l'ordre du fichier, comme avant (la contre-épreuve). Le nom est
+			// celui qu'avait la mutation de l'import de NKCraft (NkImpRetournerEnroulement), pour que ses bancs
+			// gardent leur contre-épreuve. Lue une fois.
+			bool GLTFOrdreDuFichier() {
+				static const bool sOrdre = [] {
+					const char *v = env::GetEnvVar("NK_IMPORT_GLTF_SANS_ENROULEMENT");
+					return v != nullptr && v[0] == '1';
+				}();
+				return sOrdre;
+			}
+
 		} // namespace
 
 		// ── API publique ──────────────────────────────────────────────────────
@@ -1166,6 +1178,31 @@ namespace nkentseu {
 						if (out.isSkinned && out.skinnedVertices.Size() == out.vertices.Size()) {
 							for (uint32 vi = 0; vi < vcount; ++vi)
 								out.skinnedVertices[baseVertex + vi].normal = out.vertices[baseVertex + vi].normal;
+						}
+					}
+
+					// ── (02/12/2026, noge-rendu-8 ; Rodolf : « oui ») L'ENROULEMENT DU DÉPÔT, À LA SOURCE ──
+					// Un glTF est écrit CCW vu de dehors (la norme : le produit (p1 - p0) x (p2 - p0) suit la normale
+					// du fichier). Le dépôt enroule à l'inverse : le dessus de NkMeshSystem::CreatePlaneMesh, (a, a + 1,
+					// b), a un produit de composante Y négative, et c'est la face AVANT pour le GPU sur les cinq dorsaux.
+					// Recopié tel quel, chaque triangle glTF était vu DE DOS ; le PBR, qui ne retire pas les faces,
+					// retournait alors sa normale (`if (!gl_FrontFacing) N = -N;`, pbr.frag.nksl) : le côté au soleil
+					// s'éteignait, l'autre s'allumait (mobilier de l'île : 27 550 triangles sur 27 550 ; une boîte
+					// glTF d'albédo 0,8 sortait à 56 contre 168 au cube de la scène dans NKCraft). Les appelants le
+					// corrigeaient chacun de son côté (NkMobilier::Charger, l'import de NKCraft) ; les autres non (le
+					// chargeur de maillages de NkMeshSystem, le streaming, NKScena, NkGLTFIO de Noge). On échange donc
+					// ICI les deux derniers indices de chaque triangle, APRÈS le calcul des normales absentes (qui
+					// suit l'ordre du fichier, donc sort du volume). Les sommets et les normales ne changent pas. Les
+					// correctifs d'aval sont retirés en même temps et gardés en commentaire (NkMobilier.cpp,
+					// NkModelerImport.h). Banc : NkIleDemo --banc=enroulement, e6 (et e4, le mobilier).
+					// MUTATION : NK_IMPORT_GLTF_SANS_ENROULEMENT=1, l'ordre du fichier (GLTFOrdreDuFichier).
+					// Limite connue, non traitée ici : un noeud CUIT de déterminant négatif (miroir) renverse encore
+					// l'enroulement (la norme le demande) ; aucun fichier mesuré n'en porte.
+					if (!GLTFOrdreDuFichier()) {
+						for (uint32 ii = 0; ii + 2 < idxCount; ii += 3) {
+							const uint32 echange = out.indices[firstIndex + ii + 1];
+							out.indices[firstIndex + ii + 1] = out.indices[firstIndex + ii + 2];
+							out.indices[firstIndex + ii + 2] = echange;
 						}
 					}
 

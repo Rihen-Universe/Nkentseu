@@ -54,13 +54,44 @@ namespace nkentseu {
 			// (20/11/2026, temps-reel-realiste-17) `portails` : NK_PORTAILS defini (le ciel tire par les vitres ; la table du
 			// paquet, NkTcPaquet::nPortails) ; NK_TRACEUR_PORTAILS_MUTATION=1 y ajoute NK_PORTAILS_MUTATION (la contre-epreuve :
 			// le ciel du rebond sans son poids, compte deux fois)
-			::nkentseu::NkShaderHandle Compiler(NkIDevice *device, bool rtx = false, bool portails = false) {
+			// (03/12/2026, video-rapide-1) `compte` : NK_COMPTE_RAYONS defini (le nuanceur compte ses rayons dans une cinquieme
+			// section de la sortie, O[4N + pix].x) ; NK_TRACEUR_COMPTE_MUTATION=1 y ajoute NK_COMPTE_RAYONS_MUTATION (la
+			// contre-epreuve du banc : les rayons d'ombre ne sont plus comptes)
+			::nkentseu::NkShaderHandle Compiler(NkIDevice *device, bool rtx = false, bool portails = false, bool compte = false) {
 				const NkString lu = NkFile::ReadAllText(kCheminNuanceur);
 				if (lu.Empty()) {
 					NkPrintfSortie("[traceur-gpu] nuanceur introuvable : %s (lancer depuis la racine Nkentseu)\n", kCheminNuanceur);
 					return ::nkentseu::NkShaderHandle{};
 				}
 				NkString src = rtx ? NkString("#define NK_RTX 1\n") + lu : lu;
+				if (compte) {
+					src = NkString("#define NK_COMPTE_RAYONS 1\n") + src;
+					if (env::GetEnvVar("NK_TRACEUR_COMPTE_MUTATION"))
+						src = NkString("#define NK_COMPTE_RAYONS_MUTATION 1\n") + src;
+				}
+				// (03/12/2026, archviz-photos-24) la contre-epreuve du banc de l'absorption (NK_ABSORPTION_MUTATION=1) : l'entree
+				// et la sortie des dielectriques absorbants retournees, comme MutationAbsorption de NkTraceurChemins.cpp
+				if (env::GetEnvVar("NK_ABSORPTION_MUTATION"))
+					src = NkString("#define NK_ABSORPTION_MUTATION 1\n") + src;
+				// (03/12/2026, video-rapide-2) LA GRAINE ANCREE AU MONDE (option, eteinte par defaut ; contre le scintillement des
+				// films) : NK_TRACEUR_GRAINE_MONDE=1, la case du monde vaut la moitie de l'empreinte d'un pixel ; =2, deux
+				// empreintes (Chemin, dans le nuanceur)
+				const char *gmo = env::GetEnvVar("NK_TRACEUR_GRAINE_MONDE");
+				if (gmo && (gmo[0] == '1' || gmo[0] == '2')) {
+					src = NkString("#define NK_GRAINE_MONDE 1\n") + src;
+					if (gmo[0] == '2')
+						src = NkString("#define NK_GRAINE_MONDE_GRANDE 1\n") + src;
+				}
+				// (03/12/2026, video-rapide-2) LE RAYON OPAQUE D'ABORD (voie materielle seule ; ALLUME par defaut, mesure au bit
+				// sur la cour A et la maison P2a, P8a ; maison -5 a -13 % de temps, cour +5 %) : une requete tout opaque, puis la
+				// requete d'avant si la reponse n'est pas sure (Tracer, TransmissionSurfaces). NK_TRACEUR_RAYON_OPAQUE=0 : la voie
+				// d'avant. NK_TRACEUR_RAYON_OPAQUE_MUTATION=1 : la contre-epreuve (une vitre trouvee d'abord arrete le rayon).
+				const char *ro = env::GetEnvVar("NK_TRACEUR_RAYON_OPAQUE");
+				if (rtx && !(ro && ro[0] == '0')) {
+					src = NkString("#define NK_RTX_RAYON_OPAQUE 1\n") + src;
+					if (env::GetEnvVar("NK_TRACEUR_RAYON_OPAQUE_MUTATION"))
+						src = NkString("#define NK_RTX_RAYON_OPAQUE_MUTATION 1\n") + src;
+				}
 				if (portails) {
 					src = NkString("#define NK_PORTAILS 1\n") + src;
 					if (env::GetEnvVar("NK_TRACEUR_PORTAILS_MUTATION"))
@@ -166,6 +197,7 @@ namespace nkentseu {
 					bool valide = false;
 					NkIDevice *device = nullptr; // le dispositif des ressources ; le RTX est POSSEDE par le cache
 					bool rtx = false, rtxDemande = false;
+					bool compte = false; // (03/12/2026, video-rapide-1) le nuanceur compte ses rayons (la sortie a 5 sections)
 					int32 L = 0, H = 0;
 					NkTcPaquet pq; // les decalages, le ciel, les cartes : scene et cartes videes apres le televersement
 					::nkentseu::NkShaderHandle sh;
@@ -173,6 +205,7 @@ namespace nkentseu {
 					NkPipelineHandle pipe;
 					NkBufferHandle bScene, bCartes, bSortie, bUbo;
 					NkAccelStructHandle blas, tlas;
+					NkAccelStructHandle blas2; // (03/12/2026, video-rapide-2) la BLAS non opaque, quand la BLAS opaque est en deux
 					uint32 images = 0;
 			};
 			CacheGPU &Cache() {
@@ -194,6 +227,7 @@ namespace nkentseu {
 				if (c.rtx) {
 					d->DestroyAccelStruct(c.tlas); // la TLAS d'abord : elle reference la BLAS
 					d->DestroyAccelStruct(c.blas);
+					d->DestroyAccelStruct(c.blas2); // (video-rapide-2) invalide sans la BLAS en deux : rien a faire
 					NkDeviceFactory::Destroy(d);
 				}
 				NkPrintfSortie("[traceur-gpu] PREPARATION GARDEE LIBEREE apres %u image(s)\n", (unsigned)c.images);
@@ -225,8 +259,14 @@ namespace nkentseu {
 			float32 mn[3], mx[3], sag[3];
 			NkTcPoserMilieu(r);
 			const bool milieu = NkTcMilieuBoite(mn, mx, sag);
+			// (03/12/2026, video-rapide-1) LE COMPTE DES RAYONS : une image ecrite (pas la vue progressive, ni les sondes) ;
+			// NK_TRACEUR_COMPTE=0 l'eteint (le nuanceur et la sortie d'avant). Le journal disait « 0.0 Mrayons/s » : la
+			// carte passait 0 rayon a NkTcFinaliserSommes.
+			const char *cv = env::GetEnvVar("NK_TRACEUR_COMPTE");
+			const bool compte = bavard && !(cv && cv[0] == '0');
+			const uint64 sections = compte ? 5u : 4u; // vec4 par pixel dans la sortie
 			const bool reprise = garder && !milieu && C.valide && C.rtxDemande == r.rtx && C.L == cam.L && C.H == cam.H &&
-								 (C.rtx || C.device == device);
+								 (C.rtx || C.device == device) && C.compte == compte;
 			if (!reprise)
 				Liberer(C); // un cache d'une autre scene, d'une autre taille, d'un autre dispositif (rien s'il n'y en a pas)
 			FinRTX finRtx;
@@ -266,6 +306,8 @@ namespace nkentseu {
 			NkPipelineHandle pipe;
 			NkBufferHandle bScene, bCartes, bSortie, bUbo;
 			NkAccelStructHandle blas, tlas;
+			NkAccelStructHandle blas2; // (03/12/2026, video-rapide-2) la BLAS non opaque de la BLAS en deux
+			bool zeroSurCarte = false;	// (03/12/2026, video-rapide-3) la sortie remise a zero par la carte (echauffement)
 			if (reprise) {
 				sh = C.sh;
 				layout = C.layout;
@@ -277,22 +319,36 @@ namespace nkentseu {
 				bUbo = C.bUbo;
 				blas = C.blas;
 				tlas = C.tlas;
+				blas2 = C.blas2;
 				// la sortie accumule les sommes : remise a zero (le chemin d'avant la creait a zero).
 				// NK_TRACEUR_GARDER_MUTATION=1 : la CONTRE-EPREUVE du banc (outils\banc_traceur_garde.py de l'archviz) --
 				// la sortie n'est pas remise a zero, l'image suivante herite des sommes de la precedente
 				const char *gm = env::GetEnvVar("NK_TRACEUR_GARDER_MUTATION");
-				NkVector<float32> zeros;
-				zeros.Resize(n * 16);
-				for (usize i = 0; i < zeros.Size(); ++i)
-					zeros[i] = 0.f;
+				// (03/12/2026, video-rapide-3) LA REMISE A ZERO SUR LA CARTE : en Vulkan, la sortie (n x 16 x sections
+				// octets : 166 Mo en 1920x1080 avec le compte) est remplie de zeros par la carte (ClearBuffer, soit
+				// vkCmdFillBuffer) au debut du tampon de commandes de l'echauffement, plus bas. Avant : un tableau de zeros
+				// rempli par le processeur puis envoye, 159 a 176 ms par image en 1920x1080 (mesure de video-rapide-2).
+				// Les autres API gardent l'envoi : le ClearBuffer de base ne fait rien, et ceux de DX11/DX12 n'ont pas ete
+				// eprouves ici. NK_TRACEUR_ZERO_PROCESSEUR=1 garde l'envoi en Vulkan (le temps d'avant, au meme exe ; et le
+				// repli si un pilote se trompait).
+				const char *zp = env::GetEnvVar("NK_TRACEUR_ZERO_PROCESSEUR");
 				if (gm && gm[0] == '1')
 					NkPrintfSortie("[traceur-gpu] PREPARATION GARDEE -- MUTATION : la sortie n'est pas remise a zero\n");
-				else if (!device->WriteBuffer(bSortie, zeros.Data(), (uint64)n * 64u, 0)) {
-					NkPrintfSortie("[traceur-gpu] PREPARATION GARDEE : remise a zero de la sortie refusee\n");
-					return false;
+				else if (device->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN && !(zp && zp[0] == '1'))
+					zeroSurCarte = true;
+				else {
+					// l'envoi d'avant, garde tel quel (les autres API, et NK_TRACEUR_ZERO_PROCESSEUR=1)
+					NkVector<float32> zeros;
+					zeros.Resize(n * 4 * (usize)sections); // (03/12/2026, video-rapide-1) 5 sections avec le compte (avant : n * 16)
+					for (usize i = 0; i < zeros.Size(); ++i)
+						zeros[i] = 0.f;
+					if (!device->WriteBuffer(bSortie, zeros.Data(), (uint64)n * 16u * sections, 0)) {
+						NkPrintfSortie("[traceur-gpu] PREPARATION GARDEE : remise a zero de la sortie refusee\n");
+						return false;
+					}
 				}
 			} else {
-				sh = Compiler(device, rtx, pq.nPortails > 0); // (trr17) NK_PORTAILS si le paquet a des portails
+				sh = Compiler(device, rtx, pq.nPortails > 0, compte); // (trr17) NK_PORTAILS si le paquet a des portails
 				if (!sh.IsValid()) {
 					NkPrintfSortie("[traceur-gpu] nuanceur refuse\n");
 					return false;
@@ -323,13 +379,13 @@ namespace nkentseu {
 				bc.debugName = "traceur_cartes";
 				bCartes = device->CreateBuffer(bc);
 				NkVector<float32> zeros;
-				zeros.Resize(n * 16);
+				zeros.Resize(n * 4 * (usize)sections); // (03/12/2026, video-rapide-1) 5 sections avec le compte (avant : n * 16)
 				for (usize i = 0; i < zeros.Size(); ++i)
 					zeros[i] = 0.f;
 				// PAS « lisible par le processeur » : sous DX11 un tampon de relecture est un tampon de
 				// TRANSIT, qu'aucune vue UAV ne peut lier -- le nuanceur ecrivait dans le vide, l'image
 				// sortait noire (mesure du 10/11 : 0,0 partout). ReadBuffer fait sa propre copie de transit.
-				NkBufferDesc bo = NkBufferDesc::Storage((uint64)n * 64u, false);
+				NkBufferDesc bo = NkBufferDesc::Storage((uint64)n * 16u * sections, false);
 				bo.initialData = zeros.Data();
 				bo.debugName = "traceur_sortie";
 				bSortie = device->CreateBuffer(bo);
@@ -366,21 +422,76 @@ namespace nkentseu {
 					idx.Resize(nv);
 					for (uint32 i = 0; i < nv; ++i)
 						idx[i] = i;
+					// (03/12/2026, video-rapide-2) LA BLAS OPAQUE (NK_TRACEUR_BLAS_OPAQUE=1) : un triangle sans masque (la table
+					// des cartes d'objet, lue comme AlphaPasse) ni vitre (transmission > 0,5, lue comme TransmissionSurfaces) est
+					// OPAQUE : le materiel le retient sans passer par la boucle du nuanceur. Deux BLAS des MEMES triangles dans le
+					// MEME ordre (l'indice de primitive reste l'indice du bloc des triangles) : l'une opaque, l'autre non opaque ;
+					// dans chacune, les triangles de l'autre sont INACTIFS (x = NaN : la regle de Vulkan, jamais touches). Deux
+					// instances identite dans la TLAS. Tous opaques : une seule BLAS opaque ; aucun : la BLAS d'avant.
+					// MESURE (03/12, 22:18) : REJETEE, gardee eteinte pour memoire. Maison P2a 9,4 -> 11,8 s, P8a 11,4 -> 14,0 s
+					// (deux BVH de toute la scene, l'une sur l'autre : chaque rayon traverse les deux) ; et l'image CHANGE (P2a :
+					// biais -0,64 %, la tache de soleil du canape plus sombre ; cause non trouvee, le classement est le bon : le
+					// rayon opaque d'abord, qui lit les memes tables, rend la meme image au bit). Employer NK_TRACEUR_RAYON_OPAQUE.
+					const char *bo = env::GetEnvVar("NK_TRACEUR_BLAS_OPAQUE");
+					const bool blasOpaque = bo && bo[0] == '1';
+					const uint32 nt = nv / 3u;
+					uint32 nOpaques = 0;
+					NkVector<uint8> opq;
+					if (blasOpaque) {
+						opq.Resize(nt);
+						for (uint32 i = 0; i < nt; ++i) {
+							const usize k = (usize)pq.offTris + 4u * (usize)i;
+							const int32 mat = (int32)pq.scene[k * 4u + 3u];
+							bool masque = false;
+							if (pq.offObjet > 0) {
+								const usize e = ((usize)pq.offObjet + 1u + (usize)mat) * 4u;
+								masque = !(pq.scene[e] < 0.f || pq.scene[e + 1u] <= 0.f);
+							}
+							const bool vitre = pq.scene[((usize)pq.offMats + 4u * (usize)mat + 1u) * 4u + 1u] > 0.5f;
+							opq[i] = (!masque && !vitre) ? (uint8)1 : (uint8)0;
+							nOpaques += opq[i];
+						}
+					}
+					const bool enDeux = blasOpaque && nOpaques > 0u && nOpaques < nt;
+					NkVector<float32> posN;
+					if (enDeux) {
+						const float32 nan = NkTcBits((int32)0x7FC00000);
+						posN.Resize(pos.Size());
+						for (usize j = 0; j < pos.Size(); ++j)
+							posN[j] = pos[j];
+						for (uint32 i = 0; i < nt; ++i) {
+							NkVector<float32> &inactif = opq[i] ? posN : pos; // le triangle s'eteint dans l'AUTRE BLAS
+							inactif[(usize)i * 9u] = nan;
+							inactif[(usize)i * 9u + 3u] = nan;
+							inactif[(usize)i * 9u + 6u] = nan;
+						}
+					}
 					NkBlasDesc bd;
 					bd.positions = pos.Data();
 					bd.vertexCount = nv;
 					bd.indices = idx.Data();
 					bd.indexCount = nv;
-					bd.opaque = false;
+					bd.opaque = blasOpaque && nOpaques > 0u; // (video-rapide-2) d'avant : false
 					bd.debugName = "traceur_blas";
 					blas = device->CreateBottomLevelAS(bd);
-					NkTlasInstance inst;
-					inst.blas = blas;
+					if (enDeux) {
+						NkBlasDesc bn = bd;
+						bn.positions = posN.Data();
+						bn.opaque = false;
+						bn.debugName = "traceur_blas_non_opaque";
+						blas2 = device->CreateBottomLevelAS(bn);
+					}
+					NkTlasInstance inst[2];
+					inst[0].blas = blas;
+					inst[1].blas = blas2;
 					NkTlasDesc td;
-					td.instances = &inst;
-					td.instanceCount = 1;
+					td.instances = inst;
+					td.instanceCount = enDeux ? 2u : 1u;
 					td.debugName = "traceur_tlas";
-					tlas = blas.IsValid() ? device->CreateTopLevelAS(td) : NkAccelStructHandle::Null();
+					tlas = blas.IsValid() && (!enDeux || blas2.IsValid()) ? device->CreateTopLevelAS(td) : NkAccelStructHandle::Null();
+					if (blasOpaque)
+						NkPrintfSortie("[traceur-rtx] BLAS OPAQUE (NK_TRACEUR_BLAS_OPAQUE=1) : %u triangles opaques sur %u%s\n",
+									   (unsigned)nOpaques, (unsigned)nt, enDeux ? " ; deux BLAS" : "");
 					if (!tlas.IsValid()) {
 						NkPrintfSortie("[traceur-rtx] structures d'acceleration refusees (%u triangles)\n", (unsigned)(nv / 3u));
 						return false;
@@ -411,7 +522,7 @@ namespace nkentseu {
 			Pose(pr.fw, fw[0], fw[1], fw[2], (float32)cam.L / (float32)cam.H);
 			Pose(pr.rt, rt[0], rt[1], rt[2], (float32)cam.L);
 			Pose(pr.up, up[0], up[1], up[2], (float32)cam.H);
-			Pose(pr.sol, pq.soleilDir[0], pq.soleilDir[1], pq.soleilDir[2], 0.99998918f);
+			Pose(pr.sol, pq.soleilDir[0], pq.soleilDir[1], pq.soleilDir[2], pq.cosSoleil); // (03/12/2026) le type de ciel ; avant 0.99998918f
 			// (10/11/2026) le ciel en table : solE.w = hauteur, hor.w = largeur, off1.w = decalage (0 : degrade)
 			Pose(pr.solE, pq.soleilE[0], pq.soleilE[1], pq.soleilE[2], (float32)pq.cielH);
 			Pose(pr.zen, pq.zenith[0], pq.zenith[1], pq.zenith[2], pq.cielIntensite);
@@ -442,6 +553,9 @@ namespace nkentseu {
 				// (13/11) cartes[6].w : les candidates de l'echantillonnage des lampes (0 : 8, l'image d'avant)
 				if (c == 5 && offMilieu > 0) // (13/11) cartes[5].w : le milieu participant (au bit pres)
 					w = NkTcBits(offMilieu);
+				// (03/12/2026, archviz-photos-24) cartes[2].w : la table de l'absorption en volume (au bit pres ; 0 : aucune)
+				if (c == 2 && pq.offAbsorption > 0)
+					w = NkTcBits(pq.offAbsorption);
 				if (c == 6 && r.risCandidats != 8)
 					w = (float32)r.risCandidats;
 				if (c == 10 && cam.ouverture > 0.f)
@@ -476,6 +590,24 @@ namespace nkentseu {
 				device->WriteBuffer(bUbo, &pr, sizeof(Params));
 				NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
 				cmd->Begin();
+				if (zeroSurCarte) {
+					// (03/12/2026, video-rapide-3) la sortie remise a zero par la carte, AVANT le premier envoi qui la lit
+					// puis y ajoute. La barriere : le remplissage (transfert, ecriture) acheve et visible avant le nuanceur
+					// de calcul ; l'etat d'arrivee NK_COMMON donne MEMORY_READ | MEMORY_WRITE (le nuanceur lit ET ecrit).
+					// NK_TRACEUR_ZERO_CARTE_MUTATION=1 : la CONTRE-EPREUVE -- la carte n'efface que la premiere moitie des
+					// octets ; la sortie est rangee PAR SECTIONS (n vec4 chacune) : les sections du bout, pour TOUS les
+					// pixels, heritent des sommes de l'image precedente (le banc doit sortir rouge : q_seq_mut, 03/12 23:10).
+					const char *zm = env::GetEnvVar("NK_TRACEUR_ZERO_CARTE_MUTATION");
+					const bool moitie = zm && zm[0] == '1';
+					const uint64 octets = (uint64)n * 16u * sections;
+					cmd->ClearBuffer(bSortie, 0u, 0u, moitie ? ((octets / 2u) & ~(uint64)3u) : octets);
+					NkBufferBarrier bz{bSortie, NkResourceState::NK_TRANSFER_DST, NkResourceState::NK_COMMON,
+									   NkPipelineStage::NK_TRANSFER, NkPipelineStage::NK_COMPUTE_SHADER};
+					cmd->Barrier(&bz, 1, nullptr, 0);
+					if (bavard)
+						NkPrintfSortie("[traceur-gpu] PREPARATION GARDEE : sortie remise a zero PAR LA CARTE (%.1f Mo)%s\n",
+									   (float64)octets / 1048576.0, moitie ? " -- MUTATION : la moitie seulement" : "");
+				}
 				cmd->BindComputePipeline(pipe);
 				cmd->BindDescriptorSet(set, 0);
 				cmd->Dispatch(((uint32)cam.L + 7u) / 8u, 1u, 1);
@@ -567,6 +699,16 @@ namespace nkentseu {
 			NkVector<float32> o4;
 			o4.Resize(n * 16);
 			device->ReadBuffer(bSortie, o4.Data(), (uint64)n * 64u, 0);
+			// (03/12/2026, video-rapide-1) LES RAYONS : la cinquieme section (un entier exact par pixel en flottant : moins de
+			// 2^24 rayons par pixel et par image), sommee ici ; sans le compte, 0 comme avant
+			uint64 rayons = 0;
+			if (compte) {
+				NkVector<float32> s4;
+				s4.Resize(n * 4);
+				device->ReadBuffer(bSortie, s4.Data(), (uint64)n * 16u, (uint64)n * 64u);
+				for (usize i = 0; i < n; ++i)
+					rayons += (uint64)s4[i * 4];
+			}
 			if (bavard)
 				NkPrintfSortie("[traceur-gpu] %dx%d, %d ech./pixel : preparation %.0f ms (compilation, tampons %.1f + %.1f Mo), rendu %.2f s "
 						   "(%.1f Mech./s)%s%s\n",
@@ -587,7 +729,7 @@ namespace nkentseu {
 				if (sppFait)
 					*sppFait = fait;
 			} else
-				ok = NkTcFinaliserSommes(cam, r, png, o4.Data(), fait, msRendu, 0, stats);
+				ok = NkTcFinaliserSommes(cam, r, png, o4.Data(), fait, msRendu, rayons, stats);
 			if (garder && !milieu) {
 				// (15/11/2026) LA PREPARATION EST GARDEE pour la vue suivante (CacheGPU) ; le paquet ne garde que ses
 				// decalages : la scene et les cartes vivent desormais sur la carte graphique
@@ -596,6 +738,7 @@ namespace nkentseu {
 					C.device = device;
 					C.rtx = rtx;
 					C.rtxDemande = r.rtx;
+					C.compte = compte; // (03/12/2026, video-rapide-1)
 					C.L = cam.L;
 					C.H = cam.H;
 					C.sh = sh;
@@ -608,6 +751,7 @@ namespace nkentseu {
 					C.bUbo = bUbo;
 					C.blas = blas;
 					C.tlas = tlas;
+					C.blas2 = blas2;
 					NkVector<float32> grosS; // les gros tableaux sortent du paquet AVANT la copie de ses decalages
 					NkVector<uint32> grosC;
 					pq.scene.Swap(grosS);
@@ -630,6 +774,7 @@ namespace nkentseu {
 				if (rtx) {
 					device->DestroyAccelStruct(tlas); // la TLAS d'abord : elle reference la BLAS
 					device->DestroyAccelStruct(blas);
+					device->DestroyAccelStruct(blas2); // (video-rapide-2) invalide sans la BLAS en deux : rien a faire
 				}
 			}
 			NkTcPoserMilieu(NkTcReglages{}); // (13/11) le milieu ne survit pas au rendu
@@ -856,6 +1001,7 @@ namespace nkentseu {
 								g.pq.horizon[a] = pl.horizon[a];
 							}
 							g.pq.cielIntensite = pl.cielIntensite;
+							g.pq.cosSoleil = pl.cosSoleil; // (03/12/2026, archviz-photos-27) le type de ciel
 							g.pq.puissanceTotale = pl.puissanceTotale;
 							g.lumieresAReprendre = false;
 							NkPrintfSortie("[sondes-gpu] scene gardee : lumieres ecrites a leur place en %.0f ms (%d source(s), ciel %dx%d)\n",
@@ -873,7 +1019,8 @@ namespace nkentseu {
 											premier = i;
 										++ecarts;
 									}
-								bool amb = pc.cielIntensite == g.pq.cielIntensite && pc.puissanceTotale == g.pq.puissanceTotale;
+								bool amb = pc.cielIntensite == g.pq.cielIntensite && pc.puissanceTotale == g.pq.puissanceTotale &&
+										   pc.cosSoleil == g.pq.cosSoleil;
 								for (int32 a = 0; a < 3; ++a)
 									amb = amb && pc.soleilDir[a] == g.pq.soleilDir[a] && pc.soleilE[a] == g.pq.soleilE[a] &&
 										  pc.zenith[a] == g.pq.zenith[a] && pc.horizon[a] == g.pq.horizon[a];
@@ -1053,7 +1200,7 @@ namespace nkentseu {
 			// les parametres : ceux de l'image (RendreInterne), sans camera, sans lentille, sans milieu, sans mutation
 			const NkTcPaquet &pq = g.pq;
 			Params pr{};
-			Pose(pr.sol, pq.soleilDir[0], pq.soleilDir[1], pq.soleilDir[2], 0.99998918f);
+			Pose(pr.sol, pq.soleilDir[0], pq.soleilDir[1], pq.soleilDir[2], pq.cosSoleil); // (03/12/2026) le type de ciel ; avant 0.99998918f
 			Pose(pr.solE, pq.soleilE[0], pq.soleilE[1], pq.soleilE[2], (float32)pq.cielH);
 			Pose(pr.zen, pq.zenith[0], pq.zenith[1], pq.zenith[2], pq.cielIntensite);
 			Pose(pr.hor, pq.horizon[0], pq.horizon[1], pq.horizon[2], (float32)pq.cielW);
@@ -1159,7 +1306,7 @@ namespace nkentseu {
 			const NkElapsedTime t2 = NkChrono::Now();
 			const NkTcPaquet &pq = g.pq;
 			Params pr{};
-			Pose(pr.sol, pq.soleilDir[0], pq.soleilDir[1], pq.soleilDir[2], 0.99998918f);
+			Pose(pr.sol, pq.soleilDir[0], pq.soleilDir[1], pq.soleilDir[2], pq.cosSoleil); // (03/12/2026) le type de ciel ; avant 0.99998918f
 			Pose(pr.solE, pq.soleilE[0], pq.soleilE[1], pq.soleilE[2], (float32)pq.cielH);
 			Pose(pr.zen, pq.zenith[0], pq.zenith[1], pq.zenith[2], pq.cielIntensite);
 			Pose(pr.hor, pq.horizon[0], pq.horizon[1], pq.horizon[2], (float32)pq.cielW);

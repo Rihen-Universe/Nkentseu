@@ -170,6 +170,16 @@ namespace nkentseu {
 										uint32 echantillons, NkRenderPassHandle rp);
 
 				bool IsTAAEnabled() const;
+				/**
+				 * @brief (02/12/2026, temps-reel-realiste-28) Le TAA du feuillage est-il demande pour cette image ? Le bit
+				 * 8192 des variantes du TAA (NkPostConfig::taaVariantes, ou NK_TAA_VARIANTE qui l'emporte ; NkPostChoix.h).
+				 * Vrai : NkRendererImpl range le masque du feuillage dans la cible du mouvement (RGBA16F, nuanceurs
+				 * MotionMasque et MotionFeuillage) et RunTAAInPass prend le nuanceur PP_TAAF ; sous le masque seulement, la
+				 * boite de variance s'elargit (NK_TAA_FEUILLAGE_GAMMA, 2,0 par defaut) et l'historique pese plus a faible
+				 * vitesse (NK_TAA_FEUILLAGE_MELANGE, 0,95 par defaut). Faux (le defaut) : le TAA d'avant, au bit.
+				 * @return Vrai si le TAA est actif et que le bit 8192 est pose.
+				 */
+				bool TAAMasqueFeuillage() const;
 
 				// ── LA SONDE DES VECTEURS DE MOUVEMENT ───────────────────────────
 				// Encode la cible RG16F dans la cible courante : r = 0,5 + x*amp,
@@ -267,6 +277,22 @@ namespace nkentseu {
 				// par renderer->GetPostProcess()->SetColorGradingLUT(...).
 				bool SetColorGradingLUT(const uint8 *rgba, uint32 size);
 
+				/// @brief (02/12/2026, trr25) La table de l'ETALONNAGE DES COULEURS (NkEtalonnage.h, NkEtalonnageCuire) en
+				/// REELS : RGBA16F sur la carte (une table 8 bits indexee en lineaire perdait les ombres). Une operation de
+				/// reglage, pas un appel par image (WaitIdle interne si la texture est recreee). Un appel a
+				/// SetColorGradingLUT (8 bits) reprend ensuite la main, comme avant. L'effet suit la configuration :
+				/// colorGrading vrai et lutStrength > 0.
+				/// @param rgba size^3 x 4 reels, l'ordre de SetColorGradingLUT ; @param size 2 a 64.
+				/// @param indexRacine vrai : la table est indexee par la RACINE CARREE de la couleur (pp_tonemap le lit au
+				/// signe de p1.w) ; la cuisson doit le savoir (NkEtalonnageCuire, indexRacine).
+				/// @return faux si la taille, les donnees, le peripherique ou la texture manquent (la table d'avant reste).
+				bool SetColorGradingLUTReels(const float32 *rgba, uint32 size, bool indexRacine);
+
+				/// @brief (trr25) L'encodage de la couleur que lit la table dans pp_tonemap, a donner a NkEtalonnageCuire :
+				/// 1 (lineaire) si la chaine d'affichage est sRGB ou si NkPostConfig::gamma ne depasse pas 1,01 ; sinon
+				/// NkPostConfig::gamma (la couleur y est encodee x^(1/gamma) avant la table).
+				float32 GammaCouleurLUT() const;
+
 			private:
 				NkIDevice *mDevice = nullptr;
 				NkTextureLibrary *mTex = nullptr;
@@ -281,6 +307,8 @@ namespace nkentseu {
 				// grading). User upload via SetColorGradingLUT(data, size).
 				NkTextureHandle mLUTTex;
 				uint32 mLUTSize = 16; // sync avec mCfg.lutSize
+				bool mLUTReels = false;	 // (trr25) la texture est RGBA16F (SetColorGradingLUTReels), sinon RGBA8
+				bool mLUTRacine = false; // (trr25) la table est indexee par la racine carree (p1.w < 0 pour pp_tonemap)
 
 				// Phase H.2 : bloom mipchain via NkRenderTarget (6 niveaux,
 				// W/2..W/64, RGBA16F sans depth). Chaque mip a son render pass
@@ -400,6 +428,12 @@ namespace nkentseu {
 				bool EnsureTAAPipeline(NkRenderPassHandle rp);
 				NkPipelineHandle mPipeTAA;
 				::nkentseu::NkShaderHandle mShaderTAA;
+				// (02/12/2026, trr28) LE TAA DU FEUILLAGE (TAAMasqueFeuillage) : le nuanceur PP_TAAF (charge a la premiere
+				// demande, jamais sans le bit 8192) et son pipeline (lazy, la disposition et les 112 octets de PP_TAA)
+				bool EnsureTAAFPipeline(NkRenderPassHandle rp);
+				NkPipelineHandle mPipeTAAF;
+				::nkentseu::NkShaderHandle mShaderTAAF;
+				bool mShaderTAAFEssaye = false;
 				// (25/11/2026, trr18) E1 : le nuanceur PP_TAAU (charge a la premiere demande, jamais sans NK_AGRANDIR) et
 				// son pipeline (lazy, comme celui du TAA). Les jeux de descripteurs sont ceux du TAA (meme disposition :
 				// quatre echantillonneurs) : les deux passes ne tournent jamais dans la meme image.

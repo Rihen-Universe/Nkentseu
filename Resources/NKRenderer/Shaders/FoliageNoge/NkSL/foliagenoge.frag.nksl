@@ -26,6 +26,10 @@
 @location(1) in vec3 vNormal;
 @location(2) in vec2 vUV;
 @location(3) in vec4 vColor;
+#ifdef NK_FEUILLAGE_HACHE
+// (02/12/2026, noge-rendu-7) la position OBJET de la feuille (variante FoliageNogeHache) : le seuil haché s'y accroche
+@location(4) in vec3 vObjPos;
+#endif
 @location(0) out vec4 fragColor;
 
 @binding(set=0, binding=0)
@@ -38,6 +42,13 @@ uniform CameraUBO {
     vec4  reflectionFlags;
     vec4  viewOpts;
     vec4  iblColor;      // .xyz = teinte de l'ambiance (World Color) ; .w = 1 si un monde est charge
+    // (01/12/2026, noge-rendu) LA BRUME de Noge (NkRenduNogeBrume, NK_NOGE_BRUME=1) : les champs du bloc camera de
+    // pbr.frag.nksl, a leur place (le ciel occupe 24 vec4 cote C++ entre fogParams et fogHeight). Sans brume,
+    // fogParams.x = 0 : le feuillage d'avant, au bit.
+    vec4  fogColor;      // .xyz = couleur ; .w = densite
+    vec4  fogParams;     // .x = actif ; .y = debut ; .z = fin ; .w = 0 lineaire, 1 exponentiel
+    vec4  _skyPad[24];
+    vec4  fogHeight;     // .x = altitude de base ; .y = epaisseur ; .z = souffle ; .w = temps
 } uCam;
 
 @binding(set=1, binding=1)
@@ -107,11 +118,53 @@ float NkFeuilleMip(vec2 uv, vec2 taille) {
     return max(0.5 * log2(max(d, 1e-8)), 0.0);
 }
 
+#ifdef NK_FEUILLAGE_HACHE
+// (02/12/2026, noge-rendu-7) LE SEUIL HACHÉ STABLE (variante FoliageNogeHache ; Wyman et McGuire, « Hashed Alpha
+// Testing », 2017, la forme isotrope). Au loin, l'alpha moyenné du mip EST la couverture de la feuille dans le pixel ;
+// la comparer à un seuil fixe (0,5) la rend tout ou rien, et le bord de la tache bascule d'une image à l'autre. Ici le
+// seuil est un nombre pseudo-aléatoire uniforme dans [0, 1] : une feuille d'alpha a passe dans une part a des pixels,
+// la couverture moyenne est GARDÉE à chaque niveau de mip (sans le facteur 1 + 0,25 x mip). Le seuil vient d'un hachage
+// de la position OBJET (vObjPos) découpée en cellules d'un pixel : il reste collé à la feuille quand la caméra bouge
+// (stable d'une image à l'autre), et le décalage sous-pixel du TAA fait tomber l'échantillon dans des cellules voisines,
+// que le TAA moyenne : la couverture partielle se reconstruit dans le temps. L'essai du 28/11 (noge-realisme-3) hachait
+// la position ÉCRAN (gl_FragCoord) : la trame restait fixe et la feuille glissait dessous, d'où un bruit qui changeait à
+// chaque image. Deux échelles de cellules (puissances de deux encadrant le pixel) sont mêlées, puis le mélange de deux
+// uniformes est ramené à une uniforme (la fonction de répartition de l'article) : pas de saut quand la distance change.
+// Le hachage : « hash13 » de D. Hoskins (« Hash without Sine », 2014), sans sinus, sur des cellules entières.
+float NkFeuilleHache(vec3 p) {
+    vec3 q = fract(p * 0.1031);
+    q += dot(q, q.zyx + 31.32);
+    return fract((q.x + q.y) * q.z);
+}
+
+float NkFeuilleSeuilHache(vec3 o) {
+    float derivee = max(length(dFdx(o)), length(dFdy(o)));   // mètres par pixel
+    float l = log2(1.0 / max(derivee, 1e-6));                // cellules d'un pixel
+    float e0 = exp2(floor(l));
+    float e1 = exp2(floor(l) + 1.0);
+    float t = fract(l);
+    float x = mix(NkFeuilleHache(floor(e0 * o)), NkFeuilleHache(floor(e1 * o)), t);
+    float a = min(t, 1.0 - t);
+    float d = max(2.0 * a * (1.0 - a), 1e-6);
+    float s = (x - 0.5 * a) / max(1.0 - a, 1e-6);
+    if (x < a)
+        s = x * x / d;
+    if (x > 1.0 - a)
+        s = 1.0 - (1.0 - x) * (1.0 - x) / d;
+    return clamp(s, 1e-6, 1.0);
+}
+#endif
+
 @stage(fragment)
 @entry
 void main() {
     vec4 albSamp = texture(tAlbedo, vUV) * uMat.albedo * vColor;
     vec3 albedo  = albSamp.rgb;
+#ifdef NK_FEUILLAGE_DIAG_LUMIERE
+    // (02/12/2026, noge-rendu-7) DIAGNOSTIC (variante FoliageNogeDiagL, jamais un rendu) : la lumière seule, un albédo
+    // constant, pour séparer ce que la lumière et ce que la couleur des feuilles font au clignotement
+    albedo = vec3(0.10, 0.18, 0.06);
+#endif
     // LA DECOUPE QUI GARDE SA COUVERTURE (voir l'en-tete, point 2)
     //   if (albSamp.a < 0.1) discard;   // foliage.frag.nksl
     float mipF  = NkFeuilleMip(vUV, vec2(textureSize(tAlbedo, 0)));
@@ -128,7 +181,15 @@ void main() {
     float couverture = mix(nette, clamp(alpha, 0.0, 1.0), clamp(mipF - 1.0, 0.0, 1.0));
     if (couverture <= 0.0) discard;
 #else
+#ifdef NK_FEUILLAGE_HACHE
+    // (02/12/2026, noge-rendu-7) le seuil haché sur l'alpha BRUT du mip (voir NkFeuilleSeuilHache) ; de près (texture
+    // agrandie, mip 0), l'alpha est net (0 ou 1) sauf sur la rampe bilinéaire du bord, qu'un seuil haché rendrait
+    // granuleuse : le seuil glisse de 0,5 (mip 0) au seuil haché (mip 1 et au-delà)
+    float seuilHache = mix(0.5, NkFeuilleSeuilHache(vObjPos), clamp(mipF, 0.0, 1.0));
+    if (albSamp.a < seuilHache) discard;
+#else
     if (alpha < 0.5) discard;
+#endif
     // (28/11/2026, noge-realisme-3) ESSAYEE ET RETIREE : LA DECOUPE TRAMEE (alpha test hache, Wyman et McGuire 2017 ; le
     // « dither » des masques d'opacite d'Unreal sous TAA), pour une couverture qui ne depende plus de la resolution :
     //   float seuilTrame = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
@@ -173,6 +234,10 @@ void main() {
         // sombre sur le sol pâle (mesure de noge-realisme-1 : le contraste fait le clignotement). Plancher de 0,35.
         //   (avant : l'ombre telle quelle)
         shadow = 0.35 + 0.65 * shadow;
+#ifdef NK_FEUILLAGE_DIAG_SANS_OMBRE
+        // (02/12/2026, noge-rendu-7) DIAGNOSTIC (variante FoliageNogeDiagO, jamais un rendu) : le feuillage sans ombre
+        shadow = 1.0;
+#endif
         float areaE = NkAreaFormFactor(i, vWorldPos, N);
         vec3  rad   = uLights.colors[i].rgb * uLights.colors[i].w * shadow
                     * ((areaE >= 0.0) ? NkAreaRangeWindow(i, vWorldPos)
@@ -195,6 +260,32 @@ void main() {
     vec3 amb = (irrF * albedo + irrB * transC * transAmt) * uCam.iblStrength * uCam.iblColor.rgb * uMat.ao;
     total += amb;
     if (uLights.count == 0) total += albedo * 0.25;
+#ifdef NK_FEUILLAGE_DIAG_ALBEDO
+    // (02/12/2026, noge-rendu-7) DIAGNOSTIC (variante FoliageNogeDiagA, jamais un rendu) : la couleur des feuilles seule,
+    // sans lumière ni ombre (voir NK_FEUILLAGE_DIAG_LUMIERE)
+    total = albedo * 1.2;
+#endif
+
+    // (01/12/2026, noge-rendu) LA BRUME, la loi de pbr.frag.nksl (exponentielle au carre ou lineaire, nappe au sol sans
+    // souffle) : sans elle, les arbres lointains se decoupaient en sombre sur un sol et un ciel brumeux.
+    if (uCam.fogParams.x > 0.5) {
+        float dist = length(uCam.camPos.xyz - vWorldPos);
+        float f;
+        if (uCam.fogParams.w > 0.5) {
+            float d = dist * uCam.fogColor.w;
+            f = 1.0 - exp(-d * d);
+        } else {
+            float fstart = uCam.fogParams.y;
+            float fend   = max(uCam.fogParams.z, fstart + 0.001);
+            f = clamp((dist - fstart) / (fend - fstart), 0.0, 1.0);
+        }
+        float thick = uCam.fogHeight.y;
+        if (thick > 0.001) {
+            float hRel = (vWorldPos.y - uCam.fogHeight.x) / thick;
+            f *= 1.0 - smoothstep(0.0, 1.0, clamp(hRel, 0.0, 1.0));
+        }
+        total = mix(total, uCam.fogColor.rgb, clamp(f, 0.0, 1.0));
+    }
 
 #ifdef NK_FEUILLAGE_A2C
     fragColor = vec4(total, couverture);

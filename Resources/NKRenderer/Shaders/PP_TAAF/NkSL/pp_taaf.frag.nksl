@@ -1,0 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// pp_taaf.frag.nksl — NKRenderer — (02/12/2026, temps-reel-realiste-28) LE TAA DU FEUILLAGE (la demande de noge-rendu-8) :
+// le TAA de PP_TAA, et, SOUS LE MASQUE DU FEUILLAGE SEULEMENT (uMotion.b, ecrit par MotionMasque / MotionFeuillage), une
+// boite de variance plus large et plus d'historique a faible vitesse. Hors du masque, le calcul de PP_TAA tel quel. Charge
+// par NkPostProcessStack quand le bit 8192 des variantes est pose ET que la cible du mouvement porte le masque ; PP_TAA,
+// lui, ne change pas (les blocs NK_TAA_FEUILLAGE n'y sont pas compiles). Voir pp_taa.frag.nksl, « LE TAA DU FEUILLAGE ».
+#define NK_TAA_FEUILLAGE 1
+#include "Resources/NKRenderer/Shaders/PP_TAA/NkSL/pp_taa.frag.nksl"

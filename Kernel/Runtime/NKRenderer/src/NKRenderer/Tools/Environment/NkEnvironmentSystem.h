@@ -224,6 +224,12 @@ namespace nkentseu {
 				// 5 778 K = notre soleil ; 3 000 K = naine rouge ; 15 000 K =
 				// etoile bleue. La teinte du MONDE entier en decoule.
 				float32 alienTempK = 5778.f;
+				// (03/12/2026, cour-temps-reel-2) L'ECHELLE DE STOCKAGE DE L'IBL. Les cubes d'irradiance et de prefiltre sont
+				// en 8 bits, bornes a [0, 1] ; le ciel physique (Hosek) a une radiance proportionnelle a sunIntensity (45 pour
+				// un soleil de 45 klux) : son irradiance y etait ECRETEE a 1, et le temps reel de la cour avait des ombres
+				// trente fois trop noires. Les cubes stockent la valeur x echelleStockage ; Render3D divise la force de
+				// l'IBL par l'echelle des cubes envoyes (GetEchelleStockage). 1 : rien ne change (le defaut, au bit).
+				float32 echelleStockage = 1.f;
 				// ROTATION CELESTE, en radians par seconde. Le champ d'etoiles
 				// tourne lentement, comme la voute vue du sol. A 0 il est fige.
 				// Une valeur realiste est minuscule (2*PI / 86164 s) ; pour un
@@ -330,6 +336,12 @@ namespace nkentseu {
 					return mLutSampler;
 				}
 
+				// (03/12/2026, cour-temps-reel-2) l'echelle de stockage des cubes d'IBL ENVOYES a la carte
+				// (NkSkyParams::echelleStockage) ; 1 sans echelle.
+				float32 GetEchelleStockage() const {
+					return mEchelleStockage;
+				}
+
 				// Phase N v1 : cubemap dedie au skybox (RGBA32F, mip 0, sans
 				// Reinhard tonemap) pour preserver le vrai dynamic range HDR
 				// dans le background. Le tEnvPrefilter (binding=9) reste
@@ -351,6 +363,7 @@ namespace nkentseu {
 				struct NkIBLDiffere; // (trr8) le calcul de fond (NkEnvironmentSystem.cpp)
 				NkIBLDiffere *mDiffere = nullptr;
 				bool mIBLPremier = false;		// (trr8) le premier ciel est fait
+				float32 mEchelleStockage = 1.f; // (03/12/2026, cour-temps-reel-2) l'echelle des cubes envoyes
 				bool mPompe = false; // (19/11, trr8) Pump() a deja ete appele : sans lui, le ciel reste synchrone (une application
 									 // qui ne l'appelle pas n'enverrait jamais un ciel calcule en fond)
 				bool mEcritureDifferee = false; // (trr8) vrai pendant le calcul de fond : les ecritures sont gardees

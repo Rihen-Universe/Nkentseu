@@ -560,6 +560,13 @@ namespace nkentseu {
 				m.rugosite = (float32)jm.Num(jm.Get(v, "rugosite"), 0.8);
 				m.metal = (float32)jm.Num(jm.Get(v, "metal"), 0.0);
 				m.transmission = (float32)jm.Num(jm.Get(v, "transmission"), 0.0);
+				// (02/12/2026, archviz-photos-17) l'indice du dielectrique : « ior » (l'eau 1,333) ; absent : 0, le verre (1,5)
+				m.indice = (float32)jm.Num(jm.Get(v, "ior"), 0.0);
+				// (03/12/2026, archviz-photos-24) l'absorption en volume : « absorption » [r, g, b] en 1/m (l'eau : 0,30 0,050
+				// 0,010) ; absente : 0, rien ne change. Une valeur negative compte pour 0.
+				jm.Vec3(jm.Get(v, "absorption"), m.absorption);
+				for (int32 a = 0; a < 3; ++a)
+					m.absorption[a] = m.absorption[a] > 0.f ? m.absorption[a] : 0.f;
 				m.emission = (float32)jm.Num(jm.Get(v, "emission"), 0.0);
 				m.classe = (m.transmission > 0.5f || m.emission > 0.f) ? -1 : ClasseDe(m.nom, m.tuile);
 				// (10/11) le LUSTRE des fibres : le velours le porte pleinement (reflet rasant serre), une
@@ -572,6 +579,9 @@ namespace nkentseu {
 					m.lustreRug = 0.5f;
 				}
 				m.lustre = (float32)jm.Num(jm.Get(v, "lustre"), (float64)m.lustre);
+				// (02/12/2026, archviz-photos-20) la FEUILLE MINCE d'une matiere de la bibliotheque (toile de parasol) : « translucide »
+				// (0 a 1, la part transmise en diffus vers l'autre face) ; absente : la valeur d'avant (0 : rien ne change)
+				m.translucide = (float32)jm.Num(jm.Get(v, "translucide"), (float64)m.translucide);
 				// (10/11) la peinture de carrosserie (agent vehicules : « vernis », « paillettes » ; la
 				// rugosite du vernis, la densite ou la taille des paillettes s'il les ecrit) : les
 				// parametres du type NK_CAR_PAINT (NkPeintureCarrosserie.h). Densite par defaut 1 : les
@@ -685,6 +695,99 @@ namespace nkentseu {
 				rgb[q] = s.cielHorizon[q] * (1.f - k) + s.cielZenith[q] * k;
 		}
 
+		// (03/12/2026, archviz-photos-27) LE TYPE DE CIEL : les formules de l'IES (voir NkSceneArchviz.h), une seule
+		// ecriture, lue par la description (le soleil), le ciel physique du moteur (NkRrCielPhysique : traceur et temps
+		// reel) et NKCraft (la couche de nuages et la douceur des ombres du temps reel).
+		int32 NkScCielTypeLire(const char *mot) {
+			if (!mot || !*mot)
+				return kNkScCielClair;
+			if (Commence(mot, "voil") || Commence(mot, "partiel") || Commence(mot, "intermediaire"))
+				return kNkScCielVoile;
+			if (Commence(mot, "couvert"))
+				return kNkScCielCouvert;
+			return kNkScCielClair;
+		}
+
+		const char *NkScCielTypeNom(int32 type) {
+			return type == kNkScCielVoile ? "voile" : type == kNkScCielCouvert ? "couvert" : "clair";
+		}
+
+		float32 NkScCielTypeEkh(int32 type, float32 sinH) {
+			const float32 s = sinH > 0.f ? sinH : 0.f;
+			if (type == kNkScCielVoile)
+				return 0.3f + 45.0f * s;
+			if (type == kNkScCielCouvert)
+				return 0.3f + 21.0f * s;
+			return 0.8f + 15.5f * math::NkSqrt(s);
+		}
+
+		float32 NkScCielTypeSoleil(int32 type, float32 sinH) {
+			if (type == kNkScCielCouvert)
+				return 0.f;
+			if (type != kNkScCielVoile)
+				return 1.f; // le ciel clair : exactement 1 (au bit)
+			// la masse d'air m = 1 / sin h (2 deg au moins, comme le ciel physique) ; c clair 0,21, voile 0,80 (IES)
+			static const bool mutation = env::GetEnvVar("NK_CIEL_TYPE_MUTATION") != nullptr;
+			const float32 s = sinH > 0.0349f ? sinH : 0.0349f;
+			const float32 cVoile = mutation ? 0.21f : 0.80f;
+			return (float32)math::NkExp(-(cVoile - 0.21f) / s);
+		}
+
+		float32 NkScCielTypeCosDemiAngle(int32 type) {
+			if (type == kNkScCielVoile)
+				return math::NkCos(2.5f * 0.017453292519943295f);
+			return 0.99998918f; // 0,2665 deg : la valeur d'avant des deux traceurs
+		}
+
+		float32 NkScCielTypeCouverture(int32 type) {
+			return type == kNkScCielVoile ? 0.5f : type == kNkScCielCouvert ? 1.f : 0.f;
+		}
+
+		float32 NkScCielTypeCouvertPart(int32 type) {
+			return type == kNkScCielVoile ? 0.5f : type == kNkScCielCouvert ? 1.f : 0.f;
+		}
+
+		int32 NkScCielTypeBanc() {
+			// les attendus, calcules a la main AVANT d'apres les formules de l'IES (h = 58 deg, sin h = 0,84805) :
+			// E_kh clair 0,8 + 15,5 x 0,92090 = 15,074 ; voile 0,3 + 45 x 0,84805 = 38,462 ; couvert 0,3 + 21 x 0,84805 =
+			// 18,109 klux ; soleil voile exp(-0,59 / 0,84805) = 0,49870 ; clair 1, couvert 0 ; demi-angle voile 2,5 deg :
+			// cos 0,999048 ; lecture des mots
+			int32 ko = 0;
+			auto proche = [](float32 a, float32 b, float32 tol) {
+				const float32 d = a - b;
+				return (d < 0.f ? -d : d) <= tol;
+			};
+			const float32 s = 0.84805f;
+			struct Cas {
+					const char *nom;
+					float32 lu, attendu, tol;
+			};
+			const Cas cas[] = {
+				{"E_kh clair", NkScCielTypeEkh(kNkScCielClair, s), 15.074f, 0.01f},
+				{"E_kh voile", NkScCielTypeEkh(kNkScCielVoile, s), 38.462f, 0.01f},
+				{"E_kh couvert", NkScCielTypeEkh(kNkScCielCouvert, s), 18.109f, 0.01f},
+				{"soleil clair", NkScCielTypeSoleil(kNkScCielClair, s), 1.f, 0.f},
+				{"soleil voile", NkScCielTypeSoleil(kNkScCielVoile, s), 0.4987f, 0.001f},
+				{"soleil couvert", NkScCielTypeSoleil(kNkScCielCouvert, s), 0.f, 0.f},
+				{"cos demi-angle clair", NkScCielTypeCosDemiAngle(kNkScCielClair), 0.99998918f, 0.f},
+				{"cos demi-angle voile", NkScCielTypeCosDemiAngle(kNkScCielVoile), 0.999048f, 0.000002f},
+				{"lire clair", (float32)NkScCielTypeLire("clair"), 0.f, 0.f},
+				{"lire nuit", (float32)NkScCielTypeLire("nuit"), 0.f, 0.f},
+				{"lire voile", (float32)NkScCielTypeLire("voile"), 1.f, 0.f},
+				{"lire voil\xC3\xA9", (float32)NkScCielTypeLire("voil\xC3\xA9"), 1.f, 0.f},
+				{"lire couvert", (float32)NkScCielTypeLire("couvert"), 2.f, 0.f},
+			};
+			for (const Cas &c : cas) {
+				const bool ok = proche(c.lu, c.attendu, c.tol);
+				if (!ok)
+					++ko;
+				NkPrintfSortie("[ciel-type-banc] %-22s lu %.6f attendu %.6f : %s\n", c.nom, (double)c.lu, (double)c.attendu,
+							   ok ? "VERT" : "ROUGE");
+			}
+			NkPrintfSortie("[ciel-type-banc] %d echec(s) sur %d\n", (int)ko, (int)(sizeof(cas) / sizeof(cas[0])));
+			return ko;
+		}
+
 		void NkScRotationEuler(const float32 deg[3], float32 R[9]) {
 			const float32 k = 0.017453292519943295f;
 			const float32 cx = math::NkCos(deg[0] * k), sx = math::NkSin(deg[0] * k);
@@ -754,6 +857,8 @@ namespace nkentseu {
 			}
 			NkPrintfSortie("[scene] BANC regex + json : %d echec(s) sur %d cas\n", (int)echecs,
 						   (int)(sizeof(k) / sizeof(k[0]) + 1));
+			// (03/12/2026, archviz-photos-27) les formules du type de ciel (IES), dans le meme banc (NK_REALISTE=banc_traceur)
+			echecs += NkScCielTypeBanc();
 			return echecs;
 		}
 
@@ -1326,6 +1431,28 @@ namespace nkentseu {
 				jl.Vec3(jl.Get(ci, "horizon"), s.cielHorizon);
 				s.cielIntensite = (float32)jl.Num(jl.Get(ci, "intensite"), 1.0);
 				s.expositionEV = (float32)jl.Num(jl.Get(amb, "exposition_EV"), 10.0);
+				// (03/12/2026, archviz-photos-27) LE TYPE DE CIEL de l'ambiance (« ciel.type » : clair, voile, couvert ; IES) :
+				// le soleil de la description est celui d'un jour clair, le type l'attenue (NkScCielTypeSoleil) et elargit
+				// le soleil vu (NkScCielTypeCosDemiAngle : un voile adoucit les ombres) ; « ciel.soleil_demi_angle » (deg) le
+				// remplace ; la luminance du degrade suit l'eclairement du type (le ciel physique, lui, est normalise dans
+				// NkRrCielPhysique). Absent, « clair » ou « nuit » : rien ne change (au bit).
+				s.cielType = NkScCielTypeLire(jl.Txt(jl.Get(ci, "type")));
+				const float64 demiAngle = jl.Num(jl.Get(ci, "soleil_demi_angle"), -1.0);
+				if (demiAngle > 0.0)
+					s.soleilCosDemiAngle = math::NkCos((float32)demiAngle * kPi / 180.f);
+				if (s.cielType != kNkScCielClair) {
+					const float32 sinH = s.soleilDir[1];
+					s.soleilE *= NkScCielTypeSoleil(s.cielType, sinH);
+					if (demiAngle <= 0.0)
+						s.soleilCosDemiAngle = NkScCielTypeCosDemiAngle(s.cielType);
+					s.cielIntensite *= NkScCielTypeEkh(s.cielType, sinH) / NkScCielTypeEkh(kNkScCielClair, sinH);
+					NkPrintfSortie("[scene] CIEL %s (ambiance %s) : soleil direct x%.4f -> %.3f klux, demi-angle du soleil %.3f deg, "
+								   "degrade x%.3f, nuages %.2f\n",
+								   NkScCielTypeNom(s.cielType), ambiance, (double)NkScCielTypeSoleil(s.cielType, sinH),
+								   (double)s.soleilE, (double)(math::NkAcos(s.soleilCosDemiAngle) * 180.f / kPi),
+								   (double)(NkScCielTypeEkh(s.cielType, sinH) / NkScCielTypeEkh(kNkScCielClair, sinH)),
+								   (double)NkScCielTypeCouverture(s.cielType));
+				}
 				// (13/11/2026, Rodolf : « pour le ciel, ajouter les nuages et tout, c'est déjà possible sur NKCraft ») LES
 				// NUAGES : « ciel.nuages » {couverture, densite, echelle, couleur} (les curseurs du ciel de NKCraft). A
 				// couverture > 0, le ciel devient une TABLE lat-long (le degrade, puis la couche de nuages du temps reel,
@@ -1334,7 +1461,9 @@ namespace nkentseu {
 				// par degre : flous). NK_CIEL_NUAGES_LARGEUR force la largeur (contre-epreuve du banc de nettete).
 				// Couverture nulle ou absente : aucune table, le degrade d'avant, a l'identique.
 				const int32 nu = jl.Get(ci, "nuages");
-				const float32 cov = nu >= 0 ? (float32)jl.Num(jl.Get(nu, "couverture"), 0.0) : 0.f;
+				// (03/12/2026, archviz-photos-27) sans couverture ecrite, celle du type de ciel (0 au clair : comme avant)
+				const int32 nuCov = nu >= 0 ? jl.Get(nu, "couverture") : -1;
+				const float32 cov = nuCov >= 0 ? (float32)jl.Num(nuCov, 0.0) : NkScCielTypeCouverture(s.cielType);
 				if (cov > 0.f) {
 					NkSkyParams P;
 					P.clouds = true;

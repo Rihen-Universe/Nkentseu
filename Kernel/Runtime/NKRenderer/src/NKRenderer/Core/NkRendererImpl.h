@@ -147,6 +147,9 @@ namespace nkentseu {
 				void SetPostConfig(const NkPostConfig &pp) override;
 				void SetWireframe(bool e) override;
 				void FlushGraphRebuilds() override;
+				bool RefletsEcranActifs() const override {
+					return mSsrABasculer ? mSsrPrevu : mSsrActif;
+				}
 
 				// Runtime subsystem toggle
 				bool EnableSubsystem(NkSubsystemFlags flags) override;
@@ -286,6 +289,19 @@ namespace nkentseu {
 				// mSsrActif decide a l'Initialize (postProcess.ssr ou NK_SSR=1, Vulkan, rendu en avant) ; la viewProj
 				// de l'image qui a rempli les cibles, et si elles sont valides (false apres une reconstruction du graphe).
 				bool mSsrActif = false;
+				// (02/12/2026, trr22) LA DECISION DES REFLETS, a un seul endroit (Init et BasculerReflets) : mSsrActif,
+				// mSsrPasse, mSsrMrt et la variante du nuanceur PBR, depuis mCfg.postProcess.ssr et NK_SSR.
+				void DeciderReflets();
+				// (trr22) la reponse de la decision, sans rien poser (NkSsrDecide et la garde des liaisons ; configSsr mis a
+				// jour par NK_SSR comme a l'Init) : DeciderReflets et SetPostConfig la partagent.
+				bool PrevoirReflets(bool &configSsr) const;
+				// (trr22) postProcess.ssrBasculable lu a la creation ; mSsrABasculer : un SetPostConfig a change la
+				// decision (mSsrPrevu), FlushGraphRebuilds (avant la scene) appelle BasculerReflets, qui l'applique et ne
+				// recree que ce qui en depend. D'ici la, l'image en cours garde l'etat d'avant, entier.
+				bool mSsrBasculable = false;
+				bool mSsrABasculer = false;
+				bool mSsrPrevu = false;
+				void BasculerReflets();
 				bool mSsrHasPrev = false;
 				NkMat4f mSsrPrevViewProj = NkMat4f::Identity();
 				NkRefletsEcran mReflets;

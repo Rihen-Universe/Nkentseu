@@ -147,6 +147,10 @@ namespace nkentseu {
 			s.soleilDir[1] = math::NkSin(el);
 			s.soleilDir[2] = math::NkCos(el) * math::NkCos(az);
 			s.soleilE = sol[2] * 1e-3f;
+			// (03/12/2026, archviz-photos-27) le soleil donne est celui d'un jour CLAIR : le type de ciel de l'ambiance
+			// (s.cielType, lu par NkScArchvizCharger) l'attenue (IES ; NkScCielTypeSoleil). Ciel clair : rien ne change.
+			if (s.cielType != kNkScCielClair)
+				s.soleilE *= NkScCielTypeSoleil(s.cielType, s.soleilDir[1]);
 			for (int32 q = 0; q < 3; ++q)
 				s.soleilCouleur[q] = sol[3 + q];
 		}
@@ -182,14 +186,71 @@ namespace nkentseu {
 			// reel (NkRrFacteurCielTraceur : ciel vu, IBL, sondes). NK_CIEL_ANCIEN=1 : l'ancienne normalisation (contre-epreuve).
 			static const bool cielAncien = env::GetEnvVar("NK_CIEL_ANCIEN") != nullptr;
 			const float32 sinH = s.soleilDir[1] > 0.0349f ? s.soleilDir[1] : 0.0349f; // 2 deg au moins
-			if (!cielAncien && s.soleilE > 0.f && eHosek > 1e-12) {
+			// (03/12/2026, archviz-photos-27) LE TYPE DE CIEL (NkScCielType*, « ciel.type » de l'ambiance) : le ciel couvert
+			// n'a plus de soleil direct (soleilE 0) mais reste un ciel de JOUR, normalise lui aussi
+			const bool typeJour = s.cielType != kNkScCielClair && s.soleilDir[1] > 0.f;
+			if (!cielAncien && (s.soleilE > 0.f || typeJour) && eHosek > 1e-12) {
 				const float64 dOmega = (3.14159265358979 / (float64)kNkRrCielH) * (6.28318530717959 / (float64)kNkRrCielW);
-				const float64 eKh = 0.8 + 15.5 * (float64)math::NkSqrt(sinH);
-				f = (float32)(eKh / (eHosek * dOmega));
-				NkPrintfSortie("[ciel-physique] sin(hauteur) %.4f : E_kh %.3f klux (ciel clair, IES) ; degrade d'avant %.3f klux "
-							   "(x%.2f) ; soleil %.2f klux ; facteur %.5f (avant %.5f)\n",
-							   (double)sinH, eKh, eAvant * dOmega, eKh / (eAvant * dOmega + 1e-12), (double)s.soleilE, (double)f,
-							   eAvant / eHosek);
+				if (s.cielType == kNkScCielClair) {
+					const float64 eKh = 0.8 + 15.5 * (float64)math::NkSqrt(sinH);
+					f = (float32)(eKh / (eHosek * dOmega));
+					NkPrintfSortie("[ciel-physique] sin(hauteur) %.4f : E_kh %.3f klux (ciel clair, IES) ; degrade d'avant %.3f klux "
+								   "(x%.2f) ; soleil %.2f klux ; facteur %.5f (avant %.5f)\n",
+								   (double)sinH, eKh, eAvant * dOmega, eKh / (eAvant * dOmega + 1e-12), (double)s.soleilE, (double)f,
+								   eAvant / eHosek);
+				} else {
+					// LE CIEL VOILE OU COUVERT : (1) la luminance de Hosek melangee a celle du ciel couvert normalise de la CIE
+					// (L = Lz (1 + 2 cos theta) / 3, gris neutre), chacune ramenee au meme eclairement horizontal, a la part
+					// du type (NkScCielTypeCouvertPart) ; (2) la couche de nuages du temps reel (NkSkyNuages, la meme
+					// fonction) a la couverture du type, posee a l'echelle du degrade de la description (eclairement pi x 0,6
+					// : les nuages s'eclairent sur la luminance locale, bornee entre 0,25 et 1,5) ; (3) l'ensemble ramene a
+					// l'eclairement horizontal du type (IES : NkScCielTypeEkh). Le facteur rendu (lu par le temps reel, qui
+					// dessine son propre Hosek et ses nuages) est celui qui donne au Hosek seul ce meme eclairement.
+					const float64 eKh = (float64)NkScCielTypeEkh(s.cielType, sinH);
+					const float32 w = NkScCielTypeCouvertPart(s.cielType);
+					float64 eCouv = 0.0;
+					for (int32 j = 0; j < kNkRrCielH / 2; ++j) {
+						const float32 th = 3.14159265f * ((float32)j + 0.5f) / (float32)kNkRrCielH;
+						const float32 ct = math::NkCos(th);
+						eCouv += (float64)(ct * math::NkSin(th) * (1.f + 2.f * ct) / 3.f) * (float64)kNkRrCielW;
+					}
+					const float32 kH = (float32)((1.0 - (float64)w) / eHosek), kC = (float32)((float64)w / eCouv);
+					NkSkyParams nu;
+					nu.clouds = true;
+					nu.cloudCoverage = NkScCielTypeCouverture(s.cielType);
+					const float32 echDegrade = (float32)(3.14159265358979 * 0.6 / dOmega);
+					float64 eMel = 0.0;
+					for (int32 j = 0; j < kNkRrCielH; ++j) {
+						const float32 th = 3.14159265f * ((float32)j + 0.5f) / (float32)kNkRrCielH;
+						const float32 st = math::NkSin(th), ct = math::NkCos(th);
+						const float32 lc = (1.f + 2.f * (ct > 0.f ? ct : 0.f)) / 3.f;
+						for (int32 i = 0; i < kNkRrCielW; ++i) {
+							const float32 ph = 6.28318531f * ((float32)i + 0.5f) / (float32)kNkRrCielW;
+							float32 *p = t.Data() + ((usize)j * (usize)kNkRrCielW + (usize)i) * 3u;
+							NkVec3f c{(p[0] * kH + lc * kC) * echDegrade, (p[1] * kH + lc * kC) * echDegrade,
+									  (p[2] * kH + lc * kC) * echDegrade};
+							c = NkSkyNuages(c, st * math::NkCos(ph), ct, st * math::NkSin(ph), nu);
+							p[0] = c.x;
+							p[1] = c.y;
+							p[2] = c.z;
+							if (j < kNkRrCielH / 2)
+								eMel += (float64)(ct * st * (0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z));
+						}
+					}
+					const float32 fm = eMel > 1e-12 ? (float32)(eKh / (eMel * dOmega)) : 0.f;
+					for (usize i = 0; i < t.Size(); ++i)
+						t[i] *= fm;
+					f = (float32)(eKh / (eHosek * dOmega));
+					NkPrintfSortie("[ciel-physique] CIEL %s : sin(hauteur) %.4f : E_kh %.3f klux (IES) ; part du ciel couvert CIE %.2f ; "
+								   "nuages %.2f ; soleil %.2f klux ; facteur du Hosek seul %.5f\n",
+								   NkScCielTypeNom(s.cielType), (double)sinH, eKh, (double)w, (double)nu.cloudCoverage,
+								   (double)s.soleilE, (double)f);
+					s.cielTable = t;
+					s.cielW = kNkRrCielW;
+					s.cielH = kNkRrCielH;
+					s.cielIntensite = 1.f;
+					return f;
+				}
 			}
 			for (usize i = 0; i < t.Size(); ++i)
 				t[i] *= f;
@@ -201,17 +262,19 @@ namespace nkentseu {
 		}
 
 		float32 NkRrFacteurCielTraceur(const float32 *zenith, const float32 *horizon, float32 intensite, const float32 *sol6,
-									   float32 turbidite, float32 forceSoleil) {
+									   float32 turbidite, float32 forceSoleil, int32 cielType) {
 			if (!zenith || !horizon || !sol6 || forceSoleil <= 0.f)
 				return 1.f;
+			// (03/12/2026, archviz-photos-27) le TYPE DE CIEL entre dans la cle (un ciel voile ne rend pas le facteur du clair)
+			// et dans la description reconstruite ; 0 (clair, la valeur par defaut) : le calcul d'avant, au bit.
 			// (19/11/2026, temps-reel-realiste-9) LA MEMOIRE DU DERNIER CALCUL : une fonction pure (le ciel de la description,
 			// pas le soleil qui tourne) refaite a CHAQUE pose du soleil -- une table de Hosek 256 x 128 et son integrale, deux
 			// fois par image pendant un tour (serie z9 : la pose du soleil 14 a 68 ms). Memes entrees au bit : le meme
 			// facteur. NK_CIEL_FACTEUR_SANS_MEMOIRE=1 : le calcul a chaque appel (contre-epreuve).
 			static const bool sSansMemoire = env::GetEnvVar("NK_CIEL_FACTEUR_SANS_MEMOIRE") != nullptr;
-			const float32 cle[15] = {zenith[0],  horizon[0], zenith[1], horizon[1], zenith[2], horizon[2], intensite, sol6[0],
-									 sol6[1],	 sol6[2],	 sol6[3],	sol6[4],	sol6[5],   turbidite,  forceSoleil};
-			static thread_local float32 sCle[15] = {0.f};
+			const float32 cle[16] = {zenith[0], horizon[0], zenith[1], horizon[1], zenith[2], horizon[2], intensite,	sol6[0],
+									 sol6[1],	sol6[2],	sol6[3],	sol6[4],	sol6[5],	turbidite,	forceSoleil, (float32)cielType};
+			static thread_local float32 sCle[16] = {0.f};
 			static thread_local float32 sFacteur = 1.f;
 			static thread_local bool sConnu = false;
 			if (!sSansMemoire && sConnu && memory::NkMemCompare(cle, sCle, sizeof(cle)) == 0)
@@ -222,6 +285,7 @@ namespace nkentseu {
 				s.cielHorizon[q] = horizon[q];
 			}
 			s.cielIntensite = intensite;
+			s.cielType = cielType;
 			NkRrSoleilDescription(s, sol6);
 			const float32 f = NkRrCielPhysique(s, turbidite) / forceSoleil;
 			memory::NkMemCopy(sCle, cle, sizeof(cle));

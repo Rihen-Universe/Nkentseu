@@ -25,6 +25,55 @@ vec3 ACESFilm(vec3 x) {
     return clamp((x*(a*x+b)) / (x*(c*x+d)+e), 0.0, 1.0);
 }
 
+// (02/12/2026, trr26) LE GRAIN (NkGrainBruit, NkEtalonnage.h : la meme loi sur le processeur) : le hachage sans
+// trigonometrie de Dave Hoskins (idee reprise, reecrite), deux tirages : un bruit triangulaire dans ]-1, 1[.
+float NkGrainHachage(vec2 p) {
+    vec3 p3 = fract(vec3(p.x, p.y, p.x) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+float NkGrainBruit(vec2 p) {
+    return NkGrainHachage(p) + NkGrainHachage(p + vec2(57.0, 113.0)) - 1.0;
+}
+
+// (02/12/2026, trr26) LA COULEUR D'UN VOISIN JUSQU'A ACES, pour la nettete de la scene : la MEME chaine que main (HDR
+// borne, x SSAO, + halo, x exposition, borne, la finition du traceur), a l'uv donne. Toute retouche de main avant ACES
+// se reporte ici.
+vec3 NkTonVoisin(vec2 uv, float exposure, float hdrClamp, float bloomStr, float bloomYFlip, float vignetteIntens,
+                 float saturation) {
+    vec2 buv = vec2(uv.x, mix(uv.y, 1.0 - uv.y, bloomYFlip));
+    vec3 scene = texture(uHDR, uv).rgb;
+    if (hdrClamp > 0.0) scene = min(scene, vec3(hdrClamp));
+    scene *= texture(uSSAO, uv).r;
+    scene += texture(uBloom, buv).rgb * bloomStr;
+    vec3 hdr = scene * exposure;
+    if (hdrClamp > 0.0) hdr = min(hdr, vec3(hdrClamp));
+    if (pc.p3.z < 0.0) {
+        if (vignetteIntens > 0.001) {
+            vec2 vtaille = vec2(textureSize(uHDR, 0));
+            float vtv = -pc.p3.z;
+            float vpx = (uv.x * 2.0 - 1.0) * (vtaille.x / max(vtaille.y, 1.0)) * vtv;
+            float vpy = (uv.y * 2.0 - 1.0) * vtv;
+            float vc2 = 1.0 / (1.0 + vpx * vpx + vpy * vpy);
+            float vdose = min(vignetteIntens, 1.0);
+            hdr *= 1.0 - vdose + vdose * vc2 * vc2;
+        }
+        float epaq = pc.p3.w;
+        float ekch = floor(epaq / 10.0);
+        float econtraste = epaq - 10.0 * ekch;
+        float echaleur = ekch / 100.0 - 1.0;
+        float el = dot(hdr, vec3(0.2126, 0.7152, 0.0722));
+        float el2 = el;
+        if (abs(econtraste - 1.0) > 1e-4 && el > 1e-8) el2 = 0.18 * pow(el / 0.18, econtraste);
+        float ek = el > 1e-8 ? el2 / el : 0.0;
+        vec3 ec = vec3(el2) + (hdr * ek - vec3(el2)) * saturation;
+        ec.r *= 1.0 + 0.1 * echaleur;
+        ec.b *= 1.0 - 0.1 * echaleur;
+        hdr = max(ec, vec3(0.0));
+    }
+    return ACESFilm(hdr);
+}
+
 @stage(fragment)
 @entry
 void main() {
@@ -128,6 +177,29 @@ void main() {
     // Tonemap ACES filmic.
     vec3 mapped = ACESFilm(hdr);
 
+    // (02/12/2026, trr26) LE GRAIN ET LA NETTETE DE LA SCENE : |p1.z| = 1 + grain + 4 q, q = round(100 x nettete) (le VS
+    // ne lit que le signe ; NkGrainNettetePaquet, NkPostProcessStack.cpp). -1 (le defaut, et tout exe d'avant) : ni l'un ni
+    // l'autre, aucun bloc ne tourne (au bit). Une valeur sous 1 (l'ancien chemin RunTonemap y met 1 / largeur) : rien.
+    float paquetGN     = max(abs(pc.p1.z) - 1.0, 0.0);
+    float netteteQ     = floor(paquetGN / 4.0);
+    float grainForce   = min(paquetGN - 4.0 * netteteQ, 1.0);
+    float netteteForce = min(netteteQ / 100.0, 1.0);
+    // LA NETTETE : la loi de PP_Nettete (CAS : un lobe negatif sur la croix des 4 voisins, d'autant plus faible que le
+    // voisinage est pres du noir ou du blanc, le resultat borne par son min / max : ni halo ni anneau), sur les couleurs
+    // juste apres ACES ; les voisins passent par la meme chaine (NkTonVoisin).
+    if (netteteForce > 0.0) {
+        vec2 npx = 1.0 / vec2(textureSize(uHDR, 0));
+        vec3 nb = NkTonVoisin(vUV + vec2(0.0, -npx.y), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation);
+        vec3 nd = NkTonVoisin(vUV + vec2(-npx.x, 0.0), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation);
+        vec3 nf = NkTonVoisin(vUV + vec2(npx.x, 0.0), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation);
+        vec3 nh = NkTonVoisin(vUV + vec2(0.0, npx.y), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation);
+        vec3 nmn = min(min(min(nb, nd), min(nf, nh)), mapped);
+        vec3 nmx = max(max(max(nb, nd), max(nf, nh)), mapped);
+        vec3 nmarge = clamp(min(nmn, vec3(1.0) - nmx) / max(nmx, vec3(1e-4)), vec3(0.0), vec3(1.0));
+        vec3 nw = -0.2 * netteteForce * sqrt(nmarge);
+        mapped = clamp((mapped + nw * (nb + nd + nf + nh)) / (vec3(1.0) + 4.0 * nw), nmn, nmx);
+    }
+
     // Gamma manuel (VK swapchain sRGB gère le gamma → pc.gamma=1.0 côté VK).
     if (gamma > 1.01) mapped = pow(mapped, vec3(1.0 / gamma));
 
@@ -139,9 +211,13 @@ void main() {
 
     // Color Grading LUT 3D (bias texel pour éviter le bleed aux bords).
     float lutStrength = pc.p1.y;
-    float lutSize     = pc.p1.w;
+    // (02/12/2026, trr25) p1.w < 0 : la table de l'ETALONNAGE (NkEtalonnage, SetColorGradingLUTReels), indexee par la
+    // RACINE CARREE de la couleur (plus de noeuds dans les ombres) ; p1.w > 0 : la table d'avant.
+    float lutSize     = abs(pc.p1.w);
     if (lutStrength > 0.001 && lutSize > 0.5) {
-        vec3 lutCoord = clamp(mapped, 0.0, 1.0)
+        vec3 lutIndex = clamp(mapped, 0.0, 1.0);
+        if (pc.p1.w < 0.0) lutIndex = sqrt(lutIndex);
+        vec3 lutCoord = lutIndex
                       * ((lutSize - 1.0) / lutSize)
                       + (0.5 / lutSize);
         vec3 graded   = texture(uColorLUT, lutCoord).rgb;
@@ -152,6 +228,14 @@ void main() {
     if (vignetteIntens > 0.001 && !vignetteTraceur) {
         vec2 uv = vUV * 2.0 - 1.0;
         mapped *= clamp(1.0 - dot(uv, uv) * vignetteIntens, 0.0, 1.0);
+    }
+
+    // (02/12/2026, trr26) LE GRAIN DE FILM (NkPostConfig::filmGrain ; NkGrainFilm, NkEtalonnage.h) : x (1 + 0,25 f n (1 - l)),
+    // n le bruit fixe du pixel, l la luminance bornee ; moins de grain dans les lumieres, le noir reste noir.
+    if (grainForce > 0.0005) {
+        vec2 gp = floor(vUV * vec2(textureSize(uHDR, 0)));
+        float gLum = clamp(dot(mapped, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+        mapped = max(mapped * (1.0 + 0.25 * grainForce * NkGrainBruit(gp) * (1.0 - gLum)), vec3(0.0));
     }
 
     oColor = vec4(mapped, hdrS.a);

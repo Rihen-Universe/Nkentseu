@@ -15,6 +15,13 @@ uniform CameraUBO {
     float _p0, _p1, _p2;
     mat4  mirrorViewProj;
     vec4  reflectionFlags;
+    // (02/12/2026, temps-reel-realiste-20) LE MEME BLOC que foliage.frag.nksl. OpenGL exige un bloc uniforme
+    // IDENTIQUE dans tous les etages d'un programme (« struct type mismatch between shaders for uniform (named
+    // CameraUBO) ») : viewOpts et iblColor, ajoutes au seul frag le 11/11/2026, faisaient echouer la liaison du
+    // feuillage sous OpenGL (le feuillage gris, vu aussi dans les reflets). Vulkan et DX ne l'exigent pas ; le vert
+    // ne les lit pas.
+    vec4  viewOpts;
+    vec4  iblColor;
 } uCam;
 
 @binding(set=1, binding=1)

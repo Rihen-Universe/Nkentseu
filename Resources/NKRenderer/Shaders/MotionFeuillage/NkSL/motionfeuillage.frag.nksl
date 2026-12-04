@@ -1,0 +1,5 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// motionfeuillage.frag.nksl — NKRenderer — (02/12/2026, temps-reel-realiste-28) LES VECTEURS DE MOUVEMENT D'UN DESSIN DE
+// FEUILLAGE : ceux de MotionMasque, le masque a 1 (.b). NkRender3D::FlushMotionVectors le pose pour un gabarit Foliage.
+#define NK_MOTION_FEUILLAGE 1
+#include "Resources/NKRenderer/Shaders/MotionMasque/NkSL/motionmasque.frag.nksl"

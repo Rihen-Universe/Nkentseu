@@ -41,6 +41,20 @@ namespace nkentseu {
 		// (20/11/2026, trr15) 1024 : les REFLETS DANS L'ECRAN (une mat4 et deux vec4 en fin de bloc ; NkSsr.glsli).
 		static constexpr uint32 kPBRCamUBOSize = 1024; // (10/11/2026) + sondeMin, sondeMax ; (20/11) + ssr
 
+		// (02/12/2026, trr19) les bindings 32 a 35 du jeu global (les reflets dans l'ecran) : sous Vulkan comme avant ;
+		// hors Vulkan, SEULEMENT a la demande (NK_SSR=1) et sur un dorsal qui les a (NkSsrDorsalPossible). Sans la
+		// variable, le jeu global des autres dorsaux reste celui d'avant, au binding pres.
+		// (02/12/2026, trr20) hors Vulkan, quand les reflets SERONT ACTIFS (DemandeLiaisonsSsr, decide par
+		// NkRendererImpl::Init : par defaut sous DX11, NK_SSR=1 sous OpenGL et DX12) ; la lecture de NK_SSR ici est
+		// retiree (deux sites lisaient la meme variable ; la decision vit maintenant a un seul). Avant :
+		//   const char *v = env::GetEnvVar("NK_SSR");
+		//   return v && v[0] == '1' && NkSsrDorsalPossible(api);
+		static bool NkSsrLiaisonsGlobales(::nkentseu::NkGraphicsApi api, bool demandees) {
+			if (api == ::nkentseu::NkGraphicsApi::NK_GFX_API_VULKAN)
+				return true;
+			return demandees && NkSsrDorsalPossible(api);
+		}
+
 		NkRender3D::~NkRender3D() {
 			Shutdown();
 		}
@@ -356,7 +370,18 @@ namespace nkentseu {
 			// (20/11/2026, trr15) 32 a 35 : les reflets dans l'ecran (SetSsr ; lus par la seule variante PBRSsr). VULKAN
 			// SEUL : DX11 n'a que 16 echantillonneurs (s0-s15) et les autres dorsaux n'ont pas la variante ; hors du set 2
 			// (materiau, jusqu'a 31). Lies a une texture par defaut tant que rien ne les remplit (preBindGlobalSet).
-			const bool ssrPossible = mDevice->GetApi() == ::nkentseu::NkGraphicsApi::NK_GFX_API_VULKAN;
+			// (01/12/2026, trr19) LA CAUSE du « Vulkan seul » n'etait pas les 16 echantillonneurs (le generateur HLSL les
+			// mutualise en s12-s15 et garde t<binding>) : c'etait la TAILLE des jeux emules des autres dorsaux (OpenGL
+			// bindings[32] indexe par le numero, DX11 slots[32] pour 35 entrees, DX12 t0-t31 et s0-s31 dans la signature
+			// racine). Portees a 40 dans NKRHI ; avant :
+			//   const bool ssrPossible = mDevice->GetApi() == NK_GFX_API_VULKAN;
+			// (02/12/2026 00 h 55, trr19) REPARATION : la ligne ci-dessous, sans garde, a fait planter TOUTE application
+			// OpenGL a l'ouverture (NkOpenGLDevice::UpdateDescriptorSets ecrivait bindings[32..35] hors du tableau, avant que
+			// NKRHI ne soit agrandi). Le defaut redevient EXACTEMENT celui d'avant (Vulkan seul) ; hors Vulkan, seulement si
+			// NK_SSR=1 est pose ET que le dorsal a les bindings (NkSsrDorsalPossible). Gardee pour memoire :
+			//   const bool ssrPossible = NkSsrDorsalPossible(mDevice->GetApi());
+			const bool ssrPossible = NkSsrLiaisonsGlobales(mDevice->GetApi(), mSsrLiaisonsDemandees); // (trr20) la demande
+			mSsrLiaisonsCreees = ssrPossible; // (trr22) LiaisonsSsrPresentes : la bascule en cours de route en depend
 			if (ssrPossible)
 				for (uint32 b = 32u; b <= 35u; ++b)
 					frameLayout.Add(b, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
@@ -2368,22 +2393,65 @@ namespace nkentseu {
 		//    Y laisser le jitter ajouterait a chaque vecteur l'ecart entre deux
 		//    phases de Halton -- exactement le defaut qui empechait l'accumulation
 		//    du TAA de converger, mesure le 17/09 (rapport 0,915 au lieu de 0,126).
-		void NkRender3D::FlushMotionVectors(NkICommandBuffer *cmd, NkRenderPassHandle rp) {
+		void NkRender3D::FlushMotionVectors(NkICommandBuffer *cmd, NkRenderPassHandle rp, bool masqueFeuillage) {
 			if (!cmd || !mDevice || !mMesh)
 				return;
 			if (!mHasPrevRenderViewProj)
 				return; // pas d'image -1 : voir le point 2 ci-dessus
 
-			if (!mMotionShader.IsValid() && mShaderLib) {
+			// (02/12/2026, temps-reel-realiste-28) LE MASQUE DU FEUILLAGE (masqueFeuillage, voir l'en-tete) : deux nuanceurs de
+			// plus, MotionMasque (.b = 0) et MotionFeuillage (.b = 1), sur la cible RGBA16F ; les memes matrices, le meme test
+			// de profondeur, les memes dessins, le meme vecteur. Sans lui : le chemin d'avant, intact. Un echec (nuanceur ou
+			// pipeline) laisse la cible effacee, « rien n'a bouge » (le repli honnete de cette passe).
+			if (masqueFeuillage) {
+				if (!mMotionMasqueEssaye && mShaderLib) {
+					mMotionMasqueEssaye = true;
+					const char *noms[2] = {"MotionMasque", "MotionFeuillage"};
+					for (int32 k = 0; k < 2; ++k) {
+						auto prog = mShaderLib->LoadOrCompileVF(noms[k], "", "");
+						if (prog.IsValid())
+							mMotionMasqueShader[k] = mShaderLib->GetRHIHandle(prog);
+					}
+					logger.Info("[NkRender3D] masque du feuillage : nuanceurs valid={0} {1}\n",
+								mMotionMasqueShader[0].IsValid() ? 1 : 0, mMotionMasqueShader[1].IsValid() ? 1 : 0);
+				}
+				for (int32 k = 0; k < 2; ++k) {
+					if (mMotionMasquePipeline[k].IsValid() || !mMotionMasqueShader[k].IsValid())
+						continue;
+					// le pipeline de Motion (voir plus bas, chaque reglage y est justifie), avec le nuanceur du masque
+					NkGraphicsPipelineDesc pd;
+					pd.shader = mMotionMasqueShader[k];
+					pd.depthStencil = NkDepthStencilDesc::ReadOnly();
+					pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+					pd.rasterizer = NkRasterizerDesc::NoCull();
+					pd.blend = NkBlendDesc::Opaque();
+					pd.debugName = k ? "MotionFeuillage" : "MotionMasque";
+					pd.renderPass = rp;
+					pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, 128);
+					pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
+						.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0);
+					mMotionMasquePipeline[k] = mDevice->CreateGraphicsPipeline(pd);
+					logger.Info("[NkRender3D] masque du feuillage : pipeline {0} valid={1}\n", k,
+								mMotionMasquePipeline[k].IsValid() ? 1 : 0);
+				}
+				if (!mMotionMasquePipeline[0].IsValid() || !mMotionMasquePipeline[1].IsValid())
+					return;
+			}
+
+			// (trr28) sans le masque seulement : le nuanceur et le pipeline de Motion (les lignes d'avant, sous ce drapeau)
+			// if (!mMotionShader.IsValid() && mShaderLib) { // (avant trr28)
+			if (!masqueFeuillage && !mMotionShader.IsValid() && mShaderLib) {
 				auto prog = mShaderLib->LoadOrCompileVF("Motion", "", "");
 				if (prog.IsValid())
 					mMotionShader = mShaderLib->GetRHIHandle(prog);
 				logger.Info("[NkRender3D] Motion shader compile: valid={0}\n", mMotionShader.IsValid() ? 1 : 0);
 			}
-			if (!mMotionShader.IsValid())
+			// if (!mMotionShader.IsValid()) // (avant trr28)
+			if (!masqueFeuillage && !mMotionShader.IsValid())
 				return;
 
-			if (!mMotionPipeline.IsValid()) {
+			// if (!mMotionPipeline.IsValid()) { // (avant trr28)
+			if (!masqueFeuillage && !mMotionPipeline.IsValid()) {
 				NkGraphicsPipelineDesc pd;
 				pd.shader = mMotionShader;
 				// Profondeur LUE mais pas ECRITE : la passe s'appuie sur le tampon de
@@ -2420,10 +2488,14 @@ namespace nkentseu {
 				mMotionPipeline = mDevice->CreateGraphicsPipeline(pd);
 				logger.Info("[NkRender3D] Motion pipeline create: valid={0}\n", mMotionPipeline.IsValid() ? 1 : 0);
 			}
-			if (!mMotionPipeline.IsValid())
+			// if (!mMotionPipeline.IsValid()) // (avant trr28)
+			if (!masqueFeuillage && !mMotionPipeline.IsValid())
 				return;
 
-			cmd->BindGraphicsPipeline(mMotionPipeline);
+			// cmd->BindGraphicsPipeline(mMotionPipeline); // (avant trr28)
+			if (!masqueFeuillage)
+				cmd->BindGraphicsPipeline(mMotionPipeline);
+			int32 masqueLie = -1; // (trr28) le pipeline du masque lie (0, 1), -1 : aucun
 
 			// (17/11/2026, temps-reel-realiste-2) LE JITTER, DANS LES DEUX MATRICES. Le point 3 ci-dessus est vrai pour
 			// le VECTEUR, faux pour la RASTERISATION : Geometry a ecrit la profondeur AVEC le jitter, et cette passe la
@@ -2470,6 +2542,43 @@ namespace nkentseu {
 				const NkMat4f mvpPrev = vpPrev * modelPrev;
 				std::memcpy(pc.mvpCur, &mvpCur, sizeof(pc.mvpCur));
 				std::memcpy(pc.mvpPrev, &mvpPrev, sizeof(pc.mvpPrev));
+				// (02/12/2026, trr28) LE MASQUE DU FEUILLAGE : le gabarit de chaque sous-maillage, choisi comme FlushOpaque et
+				// FlushSsrGeo le choisissent (l'emplacement du sous-maillage, sinon le materiau du dessin) ; Foliage ->
+				// MotionFeuillage (.b = 1), tout autre -> MotionMasque (.b = 0). Les constantes poussees apres chaque liaison.
+				if (masqueFeuillage) {
+					NkMaterialInstance *mi = (mMat && dc.material.IsValid()) ? mMat->GetInstance(dc.material) : nullptr;
+					auto estFeuille = [this](NkMaterialInstance *x) -> bool {
+						return x && mMat && mMat->GetTemplateType(x->GetTemplate()) == NkMaterialType::NK_FOLIAGE;
+					};
+					auto lier = [&](int32 k) {
+						if (k != masqueLie) {
+							cmd->BindGraphicsPipeline(mMotionMasquePipeline[k]);
+							masqueLie = k;
+						}
+						cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+					};
+					mMesh->BindMesh(cmd, dc.mesh);
+					if (dc.subMeshIdx == 0xFFFFFFFFu && !dc.materialSlots.Empty() && mMat) {
+						const uint32 nSubs = mMesh->GetSubMeshCount(dc.mesh);
+						for (uint32 si = 0; si < nSubs; si++) {
+							NkMaterialInstance *s = mi;
+							if (si < dc.materialSlots.Size() && dc.materialSlots[si].IsValid()) {
+								if (NkMaterialInstance *c = mMat->GetInstance(dc.materialSlots[si]))
+									s = c;
+							}
+							lier(estFeuille(s) ? 1 : 0);
+							mMesh->DrawSubMesh(cmd, dc.mesh, si);
+						}
+					} else {
+						lier(estFeuille(mi) ? 1 : 0);
+						if (dc.subMeshIdx == 0xFFFFFFFFu)
+							mMesh->DrawAll(cmd, dc.mesh);
+						else
+							mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
+					}
+					dessines++;
+					continue;
+				}
 				cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
 				mMesh->BindMesh(cmd, dc.mesh);
 				if (dc.subMeshIdx == 0xFFFFFFFFu)
@@ -2500,6 +2609,60 @@ namespace nkentseu {
 			mSsrMrt = actif;
 			if (mMat)
 				mMat->SetSsrMrt(actif);
+		}
+
+		// (02/12/2026, trr22) voir la declaration. Les pipelines detruits ici sont tous PARESSEUX (leur Ensure* les recree
+		// contre la passe courante : la passe Geometry neuve a une ou deux sorties selon les reflets) ; ceux des ombres, des
+		// vecteurs de mouvement, de la selection et des surimpressions vivent dans des passes que la bascule ne change pas.
+		void NkRender3D::ReconstruirePourSsr(bool mrt) {
+			if (!mDevice)
+				return;
+			NkPipelineHandle *pipelines[] = {&mPBRPipeline,			  &mPBRBlendPipeline, &mPBRBlendBackPipeline,
+											 &mSsrGeoPipeline,		  &mSkinPipeline,	   &mInstancePipeline,
+											 &mSkyboxPipeline,		  &mGridPipeline,	   &mToonOutlinePipeline,
+											 &mDeferredGeomPipeline, &mDeferredLightPipeline};
+			for (NkPipelineHandle *pl : pipelines) {
+				if (pl->IsValid())
+					mDevice->DestroyPipeline(*pl);
+				*pl = {};
+			}
+			// la variante « PBR » vient d'etre posee ou retiree par NkRendererImpl : le meme appel qu'Init la relit (le
+			// cache de la bibliotheque rend le nuanceur deja compile, sans recompiler)
+			if (mShaderLib) {
+				auto progHandle = mShaderLib->LoadOrCompileVF("PBR", kPBR_VS, kPBR_FS);
+				if (progHandle.IsValid())
+					mPBRShader = mShaderLib->GetRHIHandle(progHandle);
+			}
+			SetSsrMrt(mrt);
+			if (mMat)
+				mMat->ReinitialiserPipelines();
+			// les cibles liees a chaque jeu du cycle : a relier (le graphe neuf les recree)
+			for (uint32 j = 0; j < kSsrJeuxMax; ++j)
+				for (uint32 i = 0; i < 4u; ++i)
+					mSsrLie[j][i] = {};
+			for (uint32 i = 0; i < 4u; ++i)
+				mSsrCibles[i] = {};
+			mSsrActif = false;
+			mSsrGeoActif = false;
+			// (02/12/2026, trr22) LES LIAISONS 32 A 35 REVIENNENT A LA TEXTURE PAR DEFAUT (celle d'Init), AVANT que le graphe
+			// neuf ne detruise les cibles des reflets : NKRHI DX11 garde dans ses jeux emules le pointeur brut de la vue
+			// (NkDirectX11Device::UpdateDescriptorSets) ; reflets eteints, plus personne ne les reliait, et le jeu global
+			// lie a chaque dessin portait des vues liberees (c22_dx11_b21 s'arretait). Allumes, Flush les relie a l'image
+			// suivante (mSsrLie vient d'etre vide).
+			if (mSsrLiaisonsCreees && mResources) {
+				const NkTextureHandle blanc = mResources->GetWhiteTex();
+				const NkSamplerHandle samp = mResources->GetSamplerLinearClamp();
+				if (blanc.IsValid() && samp.IsValid()) {
+					for (uint32 i = 0; i < mGlobalSetRing.Size(); ++i)
+						if (mGlobalSetRing[i].IsValid())
+							for (uint32 b = 32u; b <= 35u; ++b)
+								mDevice->BindTextureSampler(mGlobalSetRing[i], b, blanc, samp);
+					for (uint32 i = 0; i < mGlobalSetMirrorRing.Size(); ++i)
+						if (mGlobalSetMirrorRing[i].IsValid())
+							for (uint32 b = 32u; b <= 35u; ++b)
+								mDevice->BindTextureSampler(mGlobalSetMirrorRing[i], b, blanc, samp);
+				}
+			}
 		}
 
 		// (Une fonction membre : NkRender3D est l'amie de NkMaterialInstance, qui garde ses parametres prives.)
@@ -2912,7 +3075,9 @@ namespace nkentseu {
 		// dans l'UBO camera par UploadUBOs. Une cible invalide coupe le reflet (le nuanceur retombe sur les sondes).
 		void NkRender3D::SetSsr(const NkTextureHandle cibles[4], const NkMat4f &prevViewProj, const NkVec4f &params,
 								const NkVec4f &params2) {
-			bool ok = mDevice && mDevice->GetApi() == ::nkentseu::NkGraphicsApi::NK_GFX_API_VULKAN;
+			// (01/12/2026, trr19) les dorsaux ou les bindings 32 a 35 existent (NkSsrDorsalPossible) ; avant : Vulkan seul
+			//   bool ok = mDevice && mDevice->GetApi() == NK_GFX_API_VULKAN;
+			bool ok = mDevice && NkSsrLiaisonsGlobales(mDevice->GetApi(), mSsrLiaisonsDemandees); // la garde du jeu global
 			for (uint32 i = 0; i < 4u; ++i) {
 				mSsrCibles[i] = cibles[i];
 				ok = ok && cibles[i].IsValid();
@@ -2921,6 +3086,16 @@ namespace nkentseu {
 			mSsrPrevViewProj = prevViewProj;
 			mSsrParams = params;
 			mSsrParams2 = params2;
+		}
+
+		// (01/12/2026, trr19) voir NkRender3D.h : la premiere ligne de pixels en haut (+1) ou en bas (-1, OpenGL)
+		float32 NkRender3D::SigneYEcran() const noexcept {
+			const auto api = mDevice ? mDevice->GetApi() : ::nkentseu::NkGraphicsApi::NK_GFX_API_OPENGL;
+			const bool origineEnHaut = (api == ::nkentseu::NkGraphicsApi::NK_GFX_API_VULKAN ||
+										api == ::nkentseu::NkGraphicsApi::NK_GFX_API_METAL ||
+										api == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX11 ||
+										api == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX12);
+			return origineEnHaut ? +1.f : -1.f;
 		}
 
 		// Remplace À CHAUD la boule matcap (binding 28). Permet à l'utilisateur de charger
@@ -3284,6 +3459,21 @@ namespace nkentseu {
 			// et l'ambiance restait directionnelle. C'est un CHOIX explicite.
 			const bool hasEnv = mIBLUseEnv && mEnv && mEnv->GetIrradianceCubemap().IsValid();
 			cb.iblColor = {mIBLColor.x, mIBLColor.y, mIBLColor.z, hasEnv ? 1.f : 0.f};
+			// (03/12/2026, cour-temps-reel-2) LES CUBES D'IBL STOCKENT LA VALEUR x ECHELLE (NkSkyParams::echelleStockage, contre
+			// l'ecretage 8 bits d'un ciel physique) : la force de l'IBL la divise. Echelle 1 : la force d'avant, au bit.
+			// (03/12/2026, cour-temps-reel-4) ... SAUF LE CUBE DU CIEL (mSkyEnvCube, la part miroir des rugosites < 0,5) : ecrit
+			// en flottant sans cette echelle, il sortait 1/echelle fois trop fort (les taches blanches du parquet de la cour).
+			// Le nuanceur PBR le ramene par uCam.viewOpts.w (0 : aucune echelle, le chemin d'avant au bit).
+			// NK_IBL_MIROIR_MUTATION=1 : le defaut d'avant (la contre-epreuve).
+			float32 echMiroir = 0.f;
+			if (hasEnv) {
+				const float32 echIbl = mEnv->GetEchelleStockage();
+				if (echIbl > 0.f && echIbl != 1.f) {
+					cb.iblStrength = mIBLStrength / echIbl;
+					static const bool sMiroirMutation = nkentseu::env::GetEnvVar("NK_IBL_MIROIR_MUTATION") != nullptr;
+					echMiroir = sMiroirMutation ? 0.f : echIbl;
+				}
+			}
 			cb.fogColor = {mCtx.fogColor.x, mCtx.fogColor.y, mCtx.fogColor.z, mCtx.fogDensity};
 			cb.fogParams = {mCtx.fogEnabled ? 1.f : 0.f, mCtx.fogStart, mCtx.fogEnd,
 							mCtx.fogDensity > 0.f ? 1.f : 0.f};
@@ -3304,7 +3494,10 @@ namespace nkentseu {
 				const NkVoxelAOConfig &vc = mVoxelAO->GetConfig();
 				const float32 vsx = (vc.maxBounds.x - vc.minBounds.x) / (float32)(vc.resX ? vc.resX : 1u);
 				cb.voxelMin = {vc.minBounds.x, vc.minBounds.y, vc.minBounds.z, vsx};
-				cb.voxelMax = {vc.maxBounds.x, vc.maxBounds.y, vc.maxBounds.z, 1.f};
+				// (03/12/2026, cour-temps-reel-5) voxelMax.w >= 2 : la grille porte ses niveaux (des cones, voir
+				// NkVoxelAOSystem::Televerser) et w est l'echelle de sa radiance (giScale) ; 1 : le chemin d'avant, au bit.
+				const float32 wGrille = vc.niveaux > 0u ? (vc.giScale > 2.f ? vc.giScale : 2.f) : 1.f;
+				cb.voxelMax = {vc.maxBounds.x, vc.maxBounds.y, vc.maxBounds.z, wGrille};
 			} else {
 				cb.voxelMin = {-10.f, -5.f, -10.f, 20.f / 64.f};
 				cb.voxelMax = {10.f, 5.f, 10.f, 0.f};
@@ -3403,8 +3596,10 @@ namespace nkentseu {
 			// viewOpts.z = 1 si les tables LTC sont chargees (bindings 29/30) :
 			// le shader bascule alors le speculaire surfacique du point
 			// representatif vers l'integration LTC.
+			// viewOpts.w (03/12/2026, cour-temps-reel-4) = l'echelle de stockage des cubes d'IBL pour la part miroir du
+			// cube du ciel (voir echMiroir plus haut) ; 0 sans echelle : le chemin d'avant.
 			cb.viewOpts = {mMatcapCustom ? 1.f : 0.f, mSkyIntensity,
-						   (mLTC1Tex.IsValid() && mLTC2Tex.IsValid()) ? 1.f : 0.f, 0.f};
+						   (mLTC1Tex.IsValid() && mLTC2Tex.IsValid()) ? 1.f : 0.f, echMiroir};
 			// yFlipNDC : UNIQUEMENT consommé par le SKYBOX (reconstruction du view-ray à
 			// partir de vNDC). C'est l'orientation Y du VS PLEIN ÉCRAN du skybox, qui
 			// n'a PAS d'inputs → le générateur HLSL ne le Y-négate PAS sur DX (il ne
@@ -3415,12 +3610,11 @@ namespace nkentseu {
 			// (Le précédent +1 pour DX supposait à tort que le skybox était Y-négaté
 			// comme la 3D → HDR/skybox à l'envers sur DX. yFlipNDC ne touche QUE le
 			// skybox ; les ombres au sol ne dépendent PAS de yFlipNDC.)
-			const auto _yApi = mDevice ? mDevice->GetApi() : ::nkentseu::NkGraphicsApi::NK_GFX_API_OPENGL;
-			const bool origineEnHaut = (_yApi == ::nkentseu::NkGraphicsApi::NK_GFX_API_VULKAN ||
-										_yApi == ::nkentseu::NkGraphicsApi::NK_GFX_API_METAL ||
-										_yApi == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX11 ||
-										_yApi == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX12);
-			cb.yFlipNDC = origineEnHaut ? +1.f : -1.f;
+			// (01/12/2026, trr19) la convention est lue a UN endroit, SigneYEcran (les reflets dans l'ecran la lisent
+			// aussi) ; le calcul d'avant, identique, garde ici :
+			//   origineEnHaut = api VULKAN || METAL || DX11 || DX12 ; cb.yFlipNDC = origineEnHaut ? +1 : -1
+			// (le commentaire ci-dessus, « DX : -1 », est d'avant la correction du 07/09/2026 : le code dit +1 sur DX.)
+			cb.yFlipNDC = SigneYEcran();
 			// Phase Planar Reflection : applique aussi la correction Vulkan
 			// clip-space à mirrorViewProj (sinon le sampling du RT serait clippé
 			// ou inversé sur Vulkan/DX). Identity en l'absence de reflet planaire.

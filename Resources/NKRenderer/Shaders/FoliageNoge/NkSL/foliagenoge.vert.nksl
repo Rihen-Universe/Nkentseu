@@ -25,6 +25,11 @@ uniform CameraUBO {
     // non lus ici, mais OBLIGATOIRES : les memes membres que foliagenoge.frag.nksl (le lien OpenGL)
     vec4  viewOpts;
     vec4  iblColor;
+    // (01/12/2026, noge-rendu) la brume, lue par le fragment (voir foliagenoge.frag.nksl) : les memes membres ici
+    vec4  fogColor;
+    vec4  fogParams;
+    vec4  _skyPad[24];
+    vec4  fogHeight;
 } uCam;
 
 @binding(set=1, binding=1)
@@ -41,6 +46,10 @@ uniform ObjectUBO {
 @location(1) out vec3 vNormal;
 @location(2) out vec2 vUV;
 @location(3) out vec4 vColor;
+#ifdef NK_FEUILLAGE_HACHE
+// (02/12/2026, noge-rendu-7) la position OBJET, pour le seuil haché de la variante FoliageNogeHache (foliagenoge.frag.nksl)
+@location(4) out vec3 vObjPos;
+#endif
 
 @stage(vertex)
 @entry
@@ -56,5 +65,8 @@ void main() {
     vNormal       = N_real;
     vUV           = aUV;
     vColor        = aColor * uObj.tint;
+#ifdef NK_FEUILLAGE_HACHE
+    vObjPos       = aPos;
+#endif
     gl_Position   = uCam.viewProj * wp_mirror;
 }

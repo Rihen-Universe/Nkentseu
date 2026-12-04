@@ -72,6 +72,15 @@ namespace nkentseu {
 				/// en tuiles, deja divisees, pour la scene relue du temps reel : 1) divisees par elle ; alors l'alpha
 				/// de la carte de couleur est la rugosite. 0 : une carte d'objet d'avant (UV du maillage, alpha = masque)
 				float32 carteEchelle = 0.f;
+				/// (02/12/2026, archviz-photos-17) L'INDICE DE REFRACTION du dielectrique (« ior » de la description) :
+				/// le traceur ne connaissait que celui du verre (1,5) et rendait l'eau (1,333) en verre. 0 (le defaut) :
+				/// le verre, 1,5, les memes calculs qu'avant au bit pres (CPU et GPU).
+				float32 indice = 0.f;
+				/// (03/12/2026, archviz-photos-24) L'ABSORPTION EN VOLUME du dielectrique (« absorption » de la description :
+				/// rouge, vert, bleu en 1/m) : la loi de Beer-Lambert, exp(-sigma x distance parcourue DANS la matiere, entree
+				/// par sa surface). Le traceur ne connaissait qu'une teinte par traversee, la meme a 1 cm et a 2 m. 0 (le
+				/// defaut, toute matiere sans « absorption ») : les memes calculs qu'avant au bit pres (CPU et GPU).
+				float32 absorption[3] = {0.f, 0.f, 0.f};
 		};
 
 		struct NkScSource {
@@ -151,6 +160,11 @@ namespace nkentseu {
 				float32 cielZenith[3] = {0.25f, 0.45f, 0.85f};
 				float32 cielHorizon[3] = {0.75f, 0.85f, 0.95f};
 				float32 cielIntensite = 1.f;
+				// (03/12/2026, archviz-photos-27) LE TYPE DE CIEL de l'ambiance (« ciel.type » : clair, voile, couvert ;
+				// NkScCielType*) et le cosinus du demi-angle du soleil qu'il donne (0,2665 deg au ciel clair : la valeur
+				// d'avant, ecrite en dur dans les deux traceurs). Absent, « clair » ou inconnu (« nuit ») : le ciel clair.
+				int32 cielType = 0;
+				float32 soleilCosDemiAngle = 0.99998918f;
 				// (10/11/2026) LE CIEL EN TABLE lat-long (W x H, RGB a plat ; theta depuis le zenith,
 				// phi autour de +y depuis +x vers +z : NkHosekCielTable). Present, il remplace le
 				// degrade (x cielIntensite).
@@ -192,6 +206,35 @@ namespace nkentseu {
 		/// l'horizon), SANS l'intensite : une seule ecriture, lue par le ciel du traceur (Ciel) et par la cuisson du ciel
 		/// a nuages (cielTable) ; `d` unitaire.
 		void NkScCielDegrade(const NkScArchviz &s, float32 dx, float32 dy, float32 dz, float32 rgb[3]);
+
+		/// (03/12/2026, archviz-photos-27) LE TYPE DE CIEL (Rodolf, 03/12 : « c'est en option dans NKCraft, j'espere ? ») :
+		/// les trois ciels normalises de l'IES (Lighting Handbook, « disponibilite de la lumiere du jour », d'apres IES
+		/// RP-21) : CLAIR, VOILE (le « partly cloudy » de l'IES) et COUVERT. Le ciel clair est celui d'avant, AU BIT.
+		/// Lu dans « ciel.type » de chaque ambiance de la description (donc par scene et par ambiance).
+		constexpr int32 kNkScCielClair = 0, kNkScCielVoile = 1, kNkScCielCouvert = 2;
+		/// « clair » -> 0 ; « voile », « voilé », « partiel... » -> 1 ; « couvert » -> 2 ; autre (« nuit », vide) -> 0
+		int32 NkScCielTypeLire(const char *mot);
+		/// le nom ecrit dans les journaux : « clair », « voile », « couvert »
+		const char *NkScCielTypeNom(int32 type);
+		/// l'eclairement horizontal du ciel SEUL (sans le soleil), en klux, a la hauteur du soleil (sin h) :
+		/// clair 0,8 + 15,5 (sin h)^0,5 ; voile 0,3 + 45,0 sin h ; couvert 0,3 + 21,0 sin h (IES)
+		float32 NkScCielTypeEkh(int32 type, float32 sinH);
+		/// le facteur du soleil DIRECT du type, rapporte au ciel clair (le soleil de la description est celui d'un jour
+		/// clair) : E_dn = E_xt exp(-c m), m = 1 / sin h, c = 0,21 (clair), 0,80 (voile) ; d'ou exp(-(0,80 - 0,21) m) au
+		/// ciel voile, 0 au couvert (aucun soleil direct), 1 exactement au clair
+		float32 NkScCielTypeSoleil(int32 type, float32 sinH);
+		/// le cosinus du demi-angle du soleil vu : clair 0,2665 deg (le disque) ; voile 2,5 deg (l'aureole circumsolaire,
+		/// au rayon conventionnel des pyrheliometres de l'OMM : un voile etale la lumiere directe, les ombres s'adoucissent) ;
+		/// couvert : celui du clair (aucun soleil)
+		float32 NkScCielTypeCosDemiAngle(int32 type);
+		/// la couverture de la couche de nuages (NkSkyNuages) du type : clair 0, voile 0,5, couvert 1
+		float32 NkScCielTypeCouverture(int32 type);
+		/// la part de la distribution du ciel couvert normalise de la CIE (L = Lz (1 + 2 cos theta) / 3, gris) dans la
+		/// luminance du ciel : clair 0, voile 0,5, couvert 1
+		float32 NkScCielTypeCouvertPart(int32 type);
+		/// le banc des formules du type de ciel (valeurs ecrites avant, d'apres les formules de l'IES) ; rend les echecs.
+		/// NK_CIEL_TYPE_MUTATION=1 : le voile prend le coefficient du ciel clair (contre-epreuve : le banc rougit)
+		int32 NkScCielTypeBanc();
 
 		/// Recherche d'une expression reguliere (sous-ensemble ^ $ | ( ) . [..] \d) dans un texte
 		/// (semantique de re.search). Expose pour son banc.

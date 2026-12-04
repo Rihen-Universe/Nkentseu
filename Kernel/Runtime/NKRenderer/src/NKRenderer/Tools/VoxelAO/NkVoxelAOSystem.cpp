@@ -70,39 +70,161 @@ namespace nkentseu {
 			mDirty = true;
 		}
 
-		bool NkVoxelAOSystem::WorldToVoxelRange(const math::NkVec3f &mn, const math::NkVec3f &mx, uint32 &vMinX,
-												uint32 &vMinY, uint32 &vMinZ, uint32 &vMaxX, uint32 &vMaxY,
-												uint32 &vMaxZ) const {
+		// (02/12/2026, noge-rendu-7) LA PLAGE DE VOXELS D'UNE BOÎTE, pour une grille donnée : le corps de
+		// WorldToVoxelRange DÉPLACÉ ici, statique, pour que VoxeliserOccludeur (et son banc) s'en servent sans grille
+		// vivante. L'arithmétique est la même ; `std::floor` devient `math::NkFloor` (règle du dépôt, sans la
+		// bibliothèque standard ; les deux rendent l'entier inférieur exact). Ajouts de robustesse, sans effet sur une
+		// entrée finie dans une grille non vide : une résolution nulle ou une borne non finie rendent false, et
+		// l'indice est borné à +-1e9 avant la conversion en entier.
+		static bool PlageVoxels(const NkVoxelAOConfig &cfg, const math::NkVec3f &mn, const math::NkVec3f &mx,
+								uint32 &vMinX, uint32 &vMinY, uint32 &vMinZ, uint32 &vMaxX, uint32 &vMaxY,
+								uint32 &vMaxZ) noexcept {
 			// Map world AABB -> voxel indices [0, res-1].
-			math::NkVec3f size = mCfg.maxBounds - mCfg.minBounds;
+			math::NkVec3f size = cfg.maxBounds - cfg.minBounds;
 			if (size.x <= 1e-5f || size.y <= 1e-5f || size.z <= 1e-5f)
+				return false;
+			if (cfg.resX == 0u || cfg.resY == 0u || cfg.resZ == 0u)
+				return false;
+			// fini : x - x vaut 0 ; faux pour l'infini et NaN
+			if (!(mn.x - mn.x == 0.f && mn.y - mn.y == 0.f && mn.z - mn.z == 0.f && mx.x - mx.x == 0.f &&
+				  mx.y - mx.y == 0.f && mx.z - mx.z == 0.f))
 				return false;
 
 			auto toVoxel = [&](float32 worldComp, float32 minB, float32 sizeB, uint32 res) -> int32 {
 				float32 t = (worldComp - minB) / sizeB;
-				return (int32)std::floor(t * (float32)res);
+				float32 f = math::NkFloor(t * (float32)res);
+				if (f > 1e9f)
+					f = 1e9f;
+				if (f < -1e9f)
+					f = -1e9f;
+				return (int32)f;
 			};
 
-			int32 ix0 = toVoxel(mn.x, mCfg.minBounds.x, size.x, mCfg.resX);
-			int32 iy0 = toVoxel(mn.y, mCfg.minBounds.y, size.y, mCfg.resY);
-			int32 iz0 = toVoxel(mn.z, mCfg.minBounds.z, size.z, mCfg.resZ);
-			int32 ix1 = toVoxel(mx.x, mCfg.minBounds.x, size.x, mCfg.resX);
-			int32 iy1 = toVoxel(mx.y, mCfg.minBounds.y, size.y, mCfg.resY);
-			int32 iz1 = toVoxel(mx.z, mCfg.minBounds.z, size.z, mCfg.resZ);
+			int32 ix0 = toVoxel(mn.x, cfg.minBounds.x, size.x, cfg.resX);
+			int32 iy0 = toVoxel(mn.y, cfg.minBounds.y, size.y, cfg.resY);
+			int32 iz0 = toVoxel(mn.z, cfg.minBounds.z, size.z, cfg.resZ);
+			int32 ix1 = toVoxel(mx.x, cfg.minBounds.x, size.x, cfg.resX);
+			int32 iy1 = toVoxel(mx.y, cfg.minBounds.y, size.y, cfg.resY);
+			int32 iz1 = toVoxel(mx.z, cfg.minBounds.z, size.z, cfg.resZ);
 
 			// Clamp aux bornes du voxel grid + reject si totalement hors grid.
 			if (ix1 < 0 || iy1 < 0 || iz1 < 0)
 				return false;
-			if (ix0 >= (int32)mCfg.resX || iy0 >= (int32)mCfg.resY || iz0 >= (int32)mCfg.resZ)
+			if (ix0 >= (int32)cfg.resX || iy0 >= (int32)cfg.resY || iz0 >= (int32)cfg.resZ)
 				return false;
 
 			vMinX = (uint32)NkMax(0, ix0);
 			vMinY = (uint32)NkMax(0, iy0);
 			vMinZ = (uint32)NkMax(0, iz0);
-			vMaxX = (uint32)NkMin((int32)mCfg.resX - 1, ix1);
-			vMaxY = (uint32)NkMin((int32)mCfg.resY - 1, iy1);
-			vMaxZ = (uint32)NkMin((int32)mCfg.resZ - 1, iz1);
+			vMaxX = (uint32)NkMin((int32)cfg.resX - 1, ix1);
+			vMaxY = (uint32)NkMin((int32)cfg.resY - 1, iy1);
+			vMaxZ = (uint32)NkMin((int32)cfg.resZ - 1, iz1);
 			return true;
+		}
+
+		bool NkVoxelAOSystem::WorldToVoxelRange(const math::NkVec3f &mn, const math::NkVec3f &mx, uint32 &vMinX,
+												uint32 &vMinY, uint32 &vMinZ, uint32 &vMaxX, uint32 &vMaxY,
+												uint32 &vMaxZ) const {
+			// (02/12/2026, noge-rendu-7) le corps est dans PlageVoxels (ci-dessus), avec la grille de ce système
+			return PlageVoxels(mCfg, mn, mx, vMinX, vMinY, vMinZ, vMaxX, vMaxY, vMaxZ);
+		}
+
+		// (02/12/2026, noge-rendu-7) voir NkVoxelAOSystem.h
+		float32 NkVoxelAOSystem::OpaciteAuPoint(const NkVoxelOccluder &o, const math::NkVec3f &p) noexcept {
+			if (!(o.opacity > 0.f))
+				return 0.f; // nulle, négative ou NaN
+			const float32 op = o.opacity < 1.f ? o.opacity : 1.f;
+			if (o.forme != NK_VOXEL_FORME_ELLIPSOIDE) {
+				const bool dedans = p.x >= o.minWorld.x && p.x <= o.maxWorld.x && p.y >= o.minWorld.y &&
+									p.y <= o.maxWorld.y && p.z >= o.minWorld.z && p.z <= o.maxWorld.z; // faux pour NaN
+				return dedans ? op : 0.f;
+			}
+			const float32 rx = 0.5f * (o.maxWorld.x - o.minWorld.x);
+			const float32 ry = 0.5f * (o.maxWorld.y - o.minWorld.y);
+			const float32 rz = 0.5f * (o.maxWorld.z - o.minWorld.z);
+			if (!(rx > 1e-6f) || !(ry > 1e-6f) || !(rz > 1e-6f))
+				return 0.f; // retournée, plate ou NaN
+			const float32 dx = (p.x - (o.minWorld.x + rx)) / rx;
+			const float32 dy = (p.y - (o.minWorld.y + ry)) / ry;
+			const float32 dz = (p.z - (o.minWorld.z + rz)) / rz;
+			const float32 r2 = dx * dx + dy * dy + dz * dz;
+			if (!(r2 < 1.f))
+				return 0.f; // dehors, infini ou NaN
+			float32 doux = o.bordDoux;
+			if (!(doux > 1e-3f))
+				doux = 1e-3f; // nul, négatif ou NaN : un bord net
+			if (doux > 1.f)
+				doux = 1.f;
+			const float32 f = (1.f - math::NkSqrt(r2)) / doux;
+			return f < 1.f ? op * f : op;
+		}
+
+		// (02/12/2026, noge-rendu-7) voir NkVoxelAOSystem.h. Le corps de la boucle des occludeurs de Build, DÉPLACÉ ici
+		// (même arithmétique pour la boîte), plus la forme ellipsoïde.
+		uint32 NkVoxelAOSystem::VoxeliserOccludeur(const NkVoxelOccluder &occ, const NkVoxelAOConfig &cfg, uint8 *opacite,
+												   uint8 *albedoRGB) noexcept {
+			if (opacite == nullptr || albedoRGB == nullptr)
+				return 0u;
+			uint32 vx0, vy0, vz0, vx1, vy1, vz1;
+			if (!PlageVoxels(cfg, occ.minWorld, occ.maxWorld, vx0, vy0, vz0, vx1, vy1, vz1))
+				return 0u;
+			// un octet depuis [0, 1] : NaN et négatif donnent 0 (NkClamp laissait passer NaN vers la conversion)
+			auto octet = [](float32 v) -> uint8 {
+				return (uint8)(v >= 0.f ? (v <= 1.f ? v * 255.f : 255.f) : 0.f);
+			};
+			const uint8 op = octet(occ.opacity);
+			const uint8 ar = octet(occ.albedo.x);
+			const uint8 ag = octet(occ.albedo.y);
+			const uint8 ab = octet(occ.albedo.z);
+			const bool ellipsoide = occ.forme == NK_VOXEL_FORME_ELLIPSOIDE;
+			const math::NkVec3f taille = cfg.maxBounds - cfg.minBounds;
+			uint32 marques = 0u, touches = 0u;
+			auto ecrire = [&](uint32 vi, uint8 o) {
+				if (o > opacite[vi]) {
+					if (opacite[vi] == 0)
+						marques++;
+					opacite[vi] = o;
+					albedoRGB[vi * 3 + 0] = ar;
+					albedoRGB[vi * 3 + 1] = ag;
+					albedoRGB[vi * 3 + 2] = ab;
+				}
+			};
+			for (uint32 z = vz0; z <= vz1; z++) {
+				for (uint32 y = vy0; y <= vy1; y++) {
+					uint32 rowStart = (z * cfg.resY + y) * cfg.resX;
+					for (uint32 x = vx0; x <= vx1; x++) {
+						uint8 o = op;
+						if (ellipsoide) {
+							const math::NkVec3f c{cfg.minBounds.x + (((float32)x + 0.5f) / (float32)cfg.resX) * taille.x,
+												  cfg.minBounds.y + (((float32)y + 0.5f) / (float32)cfg.resY) * taille.y,
+												  cfg.minBounds.z + (((float32)z + 0.5f) / (float32)cfg.resZ) * taille.z};
+							o = octet(OpaciteAuPoint(occ, c));
+							if (o == 0u)
+								continue;
+							++touches;
+						}
+						ecrire(rowStart + x, o);
+					}
+				}
+			}
+			// l'ellipsoïde plus petit que l'écart des centres : le voxel de son centre, au prorata de son volume
+			if (ellipsoide && touches == 0u) {
+				const float32 rx = 0.5f * (occ.maxWorld.x - occ.minWorld.x);
+				const float32 ry = 0.5f * (occ.maxWorld.y - occ.minWorld.y);
+				const float32 rz = 0.5f * (occ.maxWorld.z - occ.minWorld.z);
+				const math::NkVec3f c{occ.minWorld.x + rx, occ.minWorld.y + ry, occ.minWorld.z + rz};
+				uint32 cx0, cy0, cz0, cx1, cy1, cz1;
+				if (rx > 0.f && ry > 0.f && rz > 0.f && PlageVoxels(cfg, c, c, cx0, cy0, cz0, cx1, cy1, cz1)) {
+					const float32 volVoxel = (taille.x / (float32)cfg.resX) * (taille.y / (float32)cfg.resY) *
+											 (taille.z / (float32)cfg.resZ);
+					const float32 part = 4.18879020f * rx * ry * rz / volVoxel; // 4/3 pi r³ sur le voxel
+					const float32 opv = OpaciteAuPoint(occ, c) * (part < 1.f ? part : 1.f);
+					const uint8 o = octet(opv);
+					if (o > 0u)
+						ecrire((cz0 * cfg.resY + cy0) * cfg.resX + cx0, o);
+				}
+			}
+			return marques;
 		}
 
 		bool NkVoxelAOSystem::Build() {
@@ -130,7 +252,7 @@ namespace nkentseu {
 					sSaidEmpty = true;
 					logger.Info("[NkVoxelAOSystem] Build : aucun occluder (grille vide)\n");
 				}
-				mDevice->WriteTexture(mVoxelTex, mUpload.Data());
+				Televerser(mUpload); // (cour-temps-reel-5) la grille, ou l'atlas de ses niveaux
 				mDirty = false;
 				return true;
 			}
@@ -141,33 +263,11 @@ namespace nkentseu {
 			// couleur du rebond dans ce voxel.
 			const NkElapsedTime tBuild0 = NkChrono::Now();
 			uint32 voxelsMarked = 0;
-			for (uint32 oi = 0; oi < mOccluders.Size(); oi++) {
-				const auto &occ = mOccluders[oi];
-				uint32 vx0, vy0, vz0, vx1, vy1, vz1;
-				if (!WorldToVoxelRange(occ.minWorld, occ.maxWorld, vx0, vy0, vz0, vx1, vy1, vz1))
-					continue;
-
-				uint8 op = (uint8)NkClamp(occ.opacity * 255.f, 0.f, 255.f);
-				const uint8 ar = (uint8)NkClamp(occ.albedo.x * 255.f, 0.f, 255.f);
-				const uint8 ag = (uint8)NkClamp(occ.albedo.y * 255.f, 0.f, 255.f);
-				const uint8 ab = (uint8)NkClamp(occ.albedo.z * 255.f, 0.f, 255.f);
-				for (uint32 z = vz0; z <= vz1; z++) {
-					for (uint32 y = vy0; y <= vy1; y++) {
-						uint32 rowStart = (z * mCfg.resY + y) * mCfg.resX;
-						for (uint32 x = vx0; x <= vx1; x++) {
-							uint32 vi = rowStart + x;
-							if (op > mOpacity[vi]) {
-								if (mOpacity[vi] == 0)
-									voxelsMarked++;
-								mOpacity[vi] = op;
-								mAlbedoRGB[vi * 3 + 0] = ar;
-								mAlbedoRGB[vi * 3 + 1] = ag;
-								mAlbedoRGB[vi * 3 + 2] = ab;
-							}
-						}
-					}
-				}
-			}
+			// (02/12/2026, noge-rendu-7) le corps de cette boucle est DÉPLACÉ dans VoxeliserOccludeur (statique, même
+			// arithmétique pour la boîte ; la forme ellipsoïde en plus), pour que le banc --banc=couronnes de NkIleDemo le
+			// juge sans GPU.
+			for (uint32 oi = 0; oi < mOccluders.Size(); oi++)
+				voxelsMarked += VoxeliserOccludeur(mOccluders[oi], mCfg, mOpacity.Data(), mAlbedoRGB.Data());
 
 			// (09/11/2026) puis les triangles, voxel par voxel traverse.
 			if (!mTris.Empty())
@@ -179,7 +279,7 @@ namespace nkentseu {
 				mUpload[vi * 4 + 3] = mOpacity[vi];
 			if (mFiltre > 0)
 				Filtrer(mUpload); // (09/11/2026) opt-in, voir SetFiltre
-			mDevice->WriteTexture(mVoxelTex, mUpload.Data());
+			Televerser(mUpload); // (cour-temps-reel-5) la grille, ou l'atlas de ses niveaux
 			mDirty = false;
 
 			mLastBuildMs = (float32)(NkChrono::Now() - tBuild0).ToMilliseconds();
@@ -214,6 +314,74 @@ namespace nkentseu {
 			if (vi >= mOpacity.Size())
 				return 0.f;
 			return (float32)mOpacity[vi] / 255.f;
+		}
+
+		// (02/12/2026, noge-rendu-4) LE MIROIR CPU DU NUANCEUR (voir l'en-tete) : NkComputeVoxelGIPosees et
+		// NkVoxelConeTraceGIPosees de Include/NkVoxelAO.glsli, l'occlusion seule. La lecture trilineaire suit la
+		// convention des echantillonneurs (centres des texels en (i + 0,5) / res, bord bloque).
+		float32 NkVoxelAOSystem::OcclusionConesCPU(const math::NkVec3f &p, const math::NkVec3f &n) const {
+			const uint32 total = mCfg.resX * mCfg.resY * mCfg.resZ;
+			const math::NkVec3f size = mCfg.maxBounds - mCfg.minBounds;
+			if (!mBoundsCustom || total == 0u || mOpacity.Size() != total || size.x <= 1e-5f || size.y <= 1e-5f ||
+				size.z <= 1e-5f)
+				return 1.f;
+			auto lire = [&](int32 ix, int32 iy, int32 iz) -> float32 {
+				ix = ix < 0 ? 0 : (ix >= (int32)mCfg.resX ? (int32)mCfg.resX - 1 : ix);
+				iy = iy < 0 ? 0 : (iy >= (int32)mCfg.resY ? (int32)mCfg.resY - 1 : iy);
+				iz = iz < 0 ? 0 : (iz >= (int32)mCfg.resZ ? (int32)mCfg.resZ - 1 : iz);
+				return (float32)mOpacity[((uint32)iz * mCfg.resY + (uint32)iy) * mCfg.resX + (uint32)ix] / 255.f;
+			};
+			auto trilineaire = [&](float32 u, float32 v, float32 w) -> float32 {
+				const float32 x = u * (float32)mCfg.resX - 0.5f, y = v * (float32)mCfg.resY - 0.5f,
+							  z = w * (float32)mCfg.resZ - 0.5f;
+				const float32 fx0 = math::NkFloor(x), fy0 = math::NkFloor(y), fz0 = math::NkFloor(z);
+				const int32 x0 = (int32)fx0, y0 = (int32)fy0, z0 = (int32)fz0;
+				const float32 ax = x - fx0, ay = y - fy0, az = z - fz0;
+				const float32 c00 = lire(x0, y0, z0) * (1.f - ax) + lire(x0 + 1, y0, z0) * ax;
+				const float32 c10 = lire(x0, y0 + 1, z0) * (1.f - ax) + lire(x0 + 1, y0 + 1, z0) * ax;
+				const float32 c01 = lire(x0, y0, z0 + 1) * (1.f - ax) + lire(x0 + 1, y0, z0 + 1) * ax;
+				const float32 c11 = lire(x0, y0 + 1, z0 + 1) * (1.f - ax) + lire(x0 + 1, y0 + 1, z0 + 1) * ax;
+				const float32 c0 = c00 * (1.f - ay) + c10 * ay, c1 = c01 * (1.f - ay) + c11 * ay;
+				return c0 * (1.f - az) + c1 * az;
+			};
+			auto unitaire = [](const math::NkVec3f &a) -> math::NkVec3f {
+				const float32 l = math::NkSqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+				return l > 1e-20f ? math::NkVec3f{a.x / l, a.y / l, a.z / l} : math::NkVec3f{0.f, 1.f, 0.f};
+			};
+			const float32 vsx = size.x / (float32)mCfg.resX;
+			const float32 vs = vsx > 0.02f ? vsx : 0.02f;
+			// la base tangente du nuanceur : T = normalize(cross(Y, N)) si |N.y| < 0,99, sinon X ; B = normalize(cross(N, T))
+			const float32 absNy = n.y < 0.f ? -n.y : n.y;
+			const math::NkVec3f T = absNy < 0.99f ? unitaire(math::NkVec3f{n.z, 0.f, -n.x}) : math::NkVec3f{1.f, 0.f, 0.f};
+			const math::NkVec3f B = unitaire(math::NkVec3f{n.y * T.z - n.z * T.y, n.z * T.x - n.x * T.z,
+														  n.x * T.y - n.y * T.x});
+			const math::NkVec3f o{p.x + n.x * 3.f * vs, p.y + n.y * 3.f * vs, p.z + n.z * 3.f * vs};
+			const math::NkVec3f dirs[4] = {
+				n, unitaire(math::NkVec3f{T.x * 0.866f + n.x * 0.5f, T.y * 0.866f + n.y * 0.5f, T.z * 0.866f + n.z * 0.5f}),
+				unitaire(math::NkVec3f{T.x * -0.433f + n.x * 0.5f + B.x * 0.75f, T.y * -0.433f + n.y * 0.5f + B.y * 0.75f,
+									   T.z * -0.433f + n.z * 0.5f + B.z * 0.75f}),
+				unitaire(math::NkVec3f{T.x * -0.433f + n.x * 0.5f - B.x * 0.75f, T.y * -0.433f + n.y * 0.5f - B.y * 0.75f,
+									   T.z * -0.433f + n.z * 0.5f - B.z * 0.75f})};
+			float32 somme = 0.f;
+			for (int32 c = 0; c < 4; ++c) {
+				const math::NkVec3f &d = dirs[c];
+				float32 occ = 0.f, t = vs;
+				for (int32 i = 0; i < 16; ++i) {
+					const float32 u = (o.x + d.x * t - mCfg.minBounds.x) / size.x;
+					const float32 v = (o.y + d.y * t - mCfg.minBounds.y) / size.y;
+					const float32 w = (o.z + d.z * t - mCfg.minBounds.z) / size.z;
+					if (u < 0.f || v < 0.f || w < 0.f || u > 1.f || v > 1.f || w > 1.f)
+						break;
+					occ = occ + trilineaire(u, v, w) * (1.f - occ);
+					if (occ > 0.98f)
+						break;
+					const float32 pas = t * 0.3f;
+					t += pas < vs ? vs : (pas > 2.f * vs ? 2.f * vs : pas);
+				}
+				somme += occ;
+			}
+			const float32 a = somme * 0.25f;
+			return 1.f - (a < 0.f ? 0.f : (a > 1.f ? 1.f : a));
 		}
 
 		// Normale approchee = -gradient de l'opacite. Une voxelisation par AABB ne
@@ -446,7 +614,7 @@ namespace nkentseu {
 			if (mFiltre > 0)
 				Filtrer(mUpload); // (09/11/2026) opt-in, voir SetFiltre
 			mLastInjectMs = (float32)(NkChrono::Now() - tInj0).ToMilliseconds();
-			mDevice->WriteTexture(mVoxelTex, mUpload.Data());
+			Televerser(mUpload); // (cour-temps-reel-5) la grille, ou l'atlas de ses niveaux
 			mHasGI = true;
 			mLastLights = lights;
 
@@ -499,13 +667,16 @@ namespace nkentseu {
 				return false;
 			if (cfg.resX == 0 || cfg.resY == 0 || cfg.resZ == 0)
 				return false;
-			const bool resChange = cfg.resX != mCfg.resX || cfg.resY != mCfg.resY || cfg.resZ != mCfg.resZ;
+			// (cour-temps-reel-5) les niveaux changent la largeur de la texture (l'atlas) : elle se recree aussi
+			const bool resChange = cfg.resX != mCfg.resX || cfg.resY != mCfg.resY || cfg.resZ != mCfg.resZ ||
+								   LargeurTexture(cfg) != LargeurTexture(mCfg);
 			if (resChange || !mVoxelTex.IsValid()) {
 				if (mVoxelTex.IsValid()) {
 					mDevice->DestroyTexture(mVoxelTex);
 					mVoxelTex = {};
 				}
-				NkTextureDesc td = NkTextureDesc::Tex3D(cfg.resX, cfg.resY, cfg.resZ, NkGPUFormat::NK_RGBA8_UNORM);
+				NkTextureDesc td =
+					NkTextureDesc::Tex3D(LargeurTexture(cfg), cfg.resY, cfg.resZ, NkGPUFormat::NK_RGBA8_UNORM);
 				td.debugName = "VoxelAO";
 				mVoxelTex = mDevice->CreateTexture(td);
 				if (!mVoxelTex.IsValid()) {
@@ -513,13 +684,14 @@ namespace nkentseu {
 								  cfg.resZ);
 					return false;
 				}
-				const uint32 total = cfg.resX * cfg.resY * cfg.resZ;
+				const uint32 total = LargeurTexture(cfg) * cfg.resY * cfg.resZ; // (cour-temps-reel-5) l'atlas entier
 				NkVector<uint8> zeros;
 				zeros.Resize(total * 4);
 				memory::NkSet(zeros.Data(), 0, total * 4);
 				mDevice->WriteTexture(mVoxelTex, zeros.Data());
 			}
 			mCfg = cfg;
+			mAtlas.Clear();
 			mOpacity.Clear();
 			mAlbedoRGB.Clear();
 			mUpload.Clear();
@@ -541,12 +713,81 @@ namespace nkentseu {
 			c.resY = resY;
 			c.resZ = resZ;
 			c.giShadowSteps = giShadowSteps;
+			// (cour-temps-reel-5) les cones a niveaux voulus (SetNiveaux) : autant de niveaux que les resolutions se
+			// divisent par deux ; sans niveaux, l'echelle de la radiance d'origine (celle du chemin d'avant, au bit)
+			uint32 n = mNiveauxVoulus > 4u ? 4u : mNiveauxVoulus;
+			while (n > 0u && ((resX | resY | resZ) & ((1u << n) - 1u)) != 0u)
+				--n;
+			c.niveaux = n;
+			c.giScale = n > 0u ? (mEchelleVoulue > 2.f ? mEchelleVoulue : 2.f) : mCfgInit.giScale;
 			if (!ApplyConfig(c))
 				return false;
 			mBoundsCustom = true;
 			logger.Info("[NkVoxelAOSystem] Reconfigure : [{0},{1},{2}]..[{3},{4},{5}] en {6}x{7}x{8}, ombre {9} pas\n", mn.x,
 						mn.y, mn.z, mx.x, mx.y, mx.z, resX, resY, resZ, giShadowSteps);
 			return true;
+		}
+
+		// (03/12/2026, cour-temps-reel-5) LES NIVEAUX DE LA GRILLE, POUR DES CONES. La grille d'avant n'avait qu'une
+		// resolution : un « cone » n'y etait qu'un rayon, l'opacite y est binaire (un voxel touche est plein) et dilatee
+		// d'un voxel contre les murs sautes ; une lame de pergola, une feuille, un pied de chaise y devenaient des blocs
+		// de 60 cm, et la cour s'eteignait (banc g5 : sol Y 0,59 du traceur contre 1,02 sans la grille, 7 625 noirs
+		// exacts). Ici l'atlas porte la grille (x de 0 a resX) puis ses niveaux reduits de moitie, ranges a la suite le
+		// long de x (le niveau k commence a 2 resX (1 - 2^-k)). Une cellule de niveau k+1 resume ses huit enfants :
+		// - l'opacite : pour chaque axe, la moyenne des quatre colonnes de deux enfants composees (1 - (1-a)(1-b)), puis
+		//   le MAXIMUM des trois axes : un mur d'un voxel reste opaque vu de face (sa colonne le traverse), une lame
+		//   isolee ne bouche que la part de la cellule qu'elle couvre ;
+		// - la radiance (premultipliee) : la couleur moyenne des enfants occupes, a cette opacite.
+		void NkVoxelAOSystem::Televerser(const NkVector<uint8> &grille) {
+			if (mCfg.niveaux == 0u) {
+				mDevice->WriteTexture(mVoxelTex, grille.Data()); // le chemin d'avant, au bit
+				return;
+			}
+			const uint32 rx = mCfg.resX, ry = mCfg.resY, rz = mCfg.resZ, W = 2u * rx;
+			if (grille.Size() != (usize)rx * ry * rz * 4u)
+				return;
+			mAtlas.Resize((usize)W * ry * rz * 4u);
+			memory::NkSet(mAtlas.Data(), 0, mAtlas.Size());
+			for (uint32 z = 0; z < rz; ++z)
+				for (uint32 y = 0; y < ry; ++y)
+					memory::NkCopy(&mAtlas[((usize)(z * ry + y) * W) * 4u], &grille[((usize)(z * ry + y) * rx) * 4u],
+								   (usize)rx * 4u);
+			uint32 ox = 0, lx = rx, ly = ry, lz = rz;
+			for (uint32 k = 1; k <= mCfg.niveaux; ++k) {
+				const uint32 px = lx / 2u, py = ly / 2u, pz = lz / 2u, oxn = ox + lx;
+				if (px == 0u || py == 0u || pz == 0u)
+					break;
+				for (uint32 z = 0; z < pz; ++z)
+					for (uint32 y = 0; y < py; ++y)
+						for (uint32 x = 0; x < px; ++x) {
+							float32 a[8];
+							float32 somme[3] = {0.f, 0.f, 0.f};
+							float32 sa = 0.f;
+							for (uint32 e = 0; e < 8u; ++e) { // e = i + 2 j + 4 k (i le long de x)
+								const usize s = ((usize)((2u * z + (e >> 2)) * ry + (2u * y + ((e >> 1) & 1u))) * W + ox +
+												 2u * x + (e & 1u)) * 4u;
+								a[e] = (float32)mAtlas[s + 3] / 255.f;
+								sa += a[e];
+								for (uint32 c = 0; c < 3u; ++c)
+									somme[c] += (float32)mAtlas[s + c];
+							}
+							auto comp = [](float32 u, float32 v) { return 1.f - (1.f - u) * (1.f - v); };
+							const float32 ax = 0.25f * (comp(a[0], a[1]) + comp(a[2], a[3]) + comp(a[4], a[5]) + comp(a[6], a[7]));
+							const float32 ay = 0.25f * (comp(a[0], a[2]) + comp(a[1], a[3]) + comp(a[4], a[6]) + comp(a[5], a[7]));
+							const float32 az = 0.25f * (comp(a[0], a[4]) + comp(a[1], a[5]) + comp(a[2], a[6]) + comp(a[3], a[7]));
+							const float32 A = ax > ay ? (ax > az ? ax : az) : (ay > az ? ay : az);
+							const float32 f = sa > 1e-6f ? A / sa : 0.f; // la moyenne des enfants (somme / 8) x A / (sa / 8)
+							const usize d = ((usize)(z * ry + y) * W + oxn + x) * 4u;
+							for (uint32 c = 0; c < 3u; ++c)
+								mAtlas[d + c] = (uint8)NkClamp(somme[c] * f + 0.5f, 0.f, 255.f);
+							mAtlas[d + 3] = (uint8)NkClamp(A * 255.f + 0.5f, 0.f, 255.f);
+						}
+				ox = oxn;
+				lx = px;
+				ly = py;
+				lz = pz;
+			}
+			mDevice->WriteTexture(mVoxelTex, mAtlas.Data());
 		}
 
 		// La part du ciel vue depuis un voxel : `mCielRayons` directions reparties en
@@ -743,6 +984,14 @@ namespace nkentseu {
 			const math::NkVec3f vs{size.x / (float32)mCfg.resX, size.y / (float32)mCfg.resY, size.z / (float32)mCfg.resZ};
 			const math::NkVec3f h{vs.x * 0.5f, vs.y * 0.5f, vs.z * 0.5f};
 			uint32 marques = 0;
+			// (cour-temps-reel-6) la couverture : ses deux sommes par voxel, a zero ; sans elle, rien n'est alloue
+			uint32 echantillonnes = 0;
+			if (mCouverture) {
+				mCouvPlus.Resize(total);
+				mCouvMoins.Resize(total);
+				memory::NkSet(mCouvPlus.Data(), 0, sizeof(float32) * total);
+				memory::NkSet(mCouvMoins.Data(), 0, sizeof(float32) * total);
+			}
 			for (uint32 ti = 0; ti < mTris.Size(); ++ti) {
 				const NkVoxelTri &T = mTris[ti];
 				math::NkVec3f mn{VxMin3(T.a.x, T.b.x, T.c.x), VxMin3(T.a.y, T.b.y, T.c.y), VxMin3(T.a.z, T.b.z, T.c.z)};
@@ -761,6 +1010,103 @@ namespace nkentseu {
 				const uint8 ar = (uint8)NkClamp(T.albedo.x * 255.f, 0.f, 255.f);
 				const uint8 ag = (uint8)NkClamp(T.albedo.y * 255.f, 0.f, 255.f);
 				const uint8 ab = (uint8)NkClamp(T.albedo.z * 255.f, 0.f, 255.f);
+				// (03/12/2026, cour-temps-reel-6) LA COUVERTURE (SetCouverture) : un petit triangle (pas plus de deux
+				// voxels sur deux axes au moins) est echantillonne au quart de voxel (N x N sous-triangles, un echantillon
+				// au centre de chacun) ; chaque voxel recoit la part de sa face qu'il couvre, sommee par sens de la normale
+				// dominante (mCouvPlus, mCouvMoins ; l'opacite finale, apres la boucle, est le plus grand des deux sens).
+				// L'albedo du voxel reste celui du triangle qui le couvre le plus (mOpacity tient ce maximum pendant la
+				// boucle, comme le chemin plein). Les grands triangles prennent le chemin plein ci-dessous.
+				// (1er essai, banc c 18:51 : « petit » se lisait sur la boite du triangle -- les ventelles de la pergola, de
+				// biais sur 23 m, y depassaient deux voxels en x ET en z et prenaient le chemin plein ; la couche restait a
+				// 255.) « Petit » se lit sur la HAUTEUR du triangle (2 x aire / plus grand cote) : un ruban fin, une feuille,
+				// une lame sont echantillonnes ; un mur, un sol (hauteur de plus de deux voxels) restent pleins.
+				const math::NkVec3f e2{T.c.x - T.b.x, T.c.y - T.b.y, T.c.z - T.b.z};
+				const float32 l0 = math::NkSqrt(e0.x * e0.x + e0.y * e0.y + e0.z * e0.z);
+				const float32 l1 = math::NkSqrt(e1.x * e1.x + e1.y * e1.y + e1.z * e1.z);
+				const float32 l2 = math::NkSqrt(e2.x * e2.x + e2.y * e2.y + e2.z * e2.z);
+				const float32 lmax = VxMax3(l0, l1, l2);
+				if (mCouverture && nl / lmax < 2.f * VxMin3(vs.x, vs.y, vs.z)) {
+					{
+						const float32 ax = VxAbs(nu.x), ay = VxAbs(nu.y), az = VxAbs(nu.z);
+						float32 nd = ax, face = vs.y * vs.z, sens = nu.x; // la composante dominante et la face qui lui fait face
+						if (ay >= nd) {
+							nd = ay;
+							face = vs.x * vs.z;
+							sens = nu.y;
+						}
+						if (az >= nd) {
+							nd = az;
+							face = vs.x * vs.y;
+							sens = nu.z;
+						}
+						NkVector<float32> &somme = sens >= 0.f ? mCouvPlus : mCouvMoins;
+						const float32 pasE = 0.25f * VxMin3(vs.x, vs.y, vs.z);
+						int32 N = (int32)(lmax / pasE) + 1;
+						N = N > 256 ? 256 : N;
+						const float32 inv = 1.f / (float32)N;
+						// la part de face d'un echantillon : (aire / N^2) x composante dominante / face, x l'opacite du triangle
+						const float32 part = (0.5f * nl * inv * inv) * nd / face * (T.opacity > 0.f ? T.opacity : 0.f);
+						uint32 lvi[64];
+						float32 lcov[64];
+						int32 nloc = 0;
+						auto vider = [&]() {
+							for (int32 k = 0; k < nloc; ++k) {
+								const uint32 vi = lvi[k];
+								const float32 cv = lcov[k];
+								somme[vi] += cv;
+								const uint8 o = (uint8)(cv < 1.f ? cv * 255.f + 0.5f : 255.f);
+								if (o > mOpacity[vi]) {
+									if (mOpacity[vi] == 0)
+										++marques;
+									mOpacity[vi] = o;
+									mAlbedoRGB[vi * 3 + 0] = ar;
+									mAlbedoRGB[vi * 3 + 1] = ag;
+									mAlbedoRGB[vi * 3 + 2] = ab;
+								}
+								if (op >= 128) { // la normale, ponderee par la couverture
+									const float32 w = cv < 1.f ? cv : 1.f;
+									mTriNormal[vi * 3 + 0] += nu.x * w;
+									mTriNormal[vi * 3 + 1] += nu.y * w;
+									mTriNormal[vi * 3 + 2] += nu.z * w;
+								}
+							}
+							nloc = 0;
+						};
+						for (int32 i = 0; i < N; ++i)
+							for (int32 j = 0; j < N - i; ++j)
+								for (int32 s2 = 0; s2 < 2; ++s2) {
+									if (s2 == 1 && i + j >= N - 1)
+										continue; // le sous-triangle « bas » n'existe que sous la diagonale
+									const float32 u = ((float32)i + (s2 ? 0.6666667f : 0.3333333f)) * inv;
+									const float32 v = ((float32)j + (s2 ? 0.6666667f : 0.3333333f)) * inv;
+									const float32 fx = (T.a.x + e0.x * u + e1.x * v - mCfg.minBounds.x) / vs.x;
+									const float32 fy = (T.a.y + e0.y * u + e1.y * v - mCfg.minBounds.y) / vs.y;
+									const float32 fz = (T.a.z + e0.z * u + e1.z * v - mCfg.minBounds.z) / vs.z;
+									if (!(fx >= 0.f && fy >= 0.f && fz >= 0.f))
+										continue; // hors de la grille (ou NaN)
+									const uint32 ix = (uint32)fx, iy = (uint32)fy, iz = (uint32)fz;
+									if (ix >= mCfg.resX || iy >= mCfg.resY || iz >= mCfg.resZ)
+										continue;
+									const uint32 vi = (iz * mCfg.resY + iy) * mCfg.resX + ix;
+									int32 k = 0;
+									while (k < nloc && lvi[k] != vi)
+										++k;
+									if (k == nloc) {
+										if (nloc == 64) {
+											vider();
+											k = 0;
+										}
+										lvi[nloc] = vi;
+										lcov[nloc] = 0.f;
+										++nloc;
+									}
+									lcov[k] += part;
+								}
+						vider();
+						++echantillonnes;
+						continue;
+					}
+				}
 				for (uint32 z = z0; z <= z1; ++z)
 					for (uint32 y = y0; y <= y1; ++y)
 						for (uint32 x = x0; x <= x1; ++x) {
@@ -789,6 +1135,22 @@ namespace nkentseu {
 							}
 						}
 			}
+			// (cour-temps-reel-6) la couverture : l'opacite d'un voxel est le plus grand des deux sens (jamais moins que le
+			// chemin plein ni que le triangle qui le couvre le plus, deja dans mOpacity)
+			if (mCouverture) {
+				for (uint32 vi = 0; vi < total; ++vi) {
+					const float32 c = mCouvPlus[vi] > mCouvMoins[vi] ? mCouvPlus[vi] : mCouvMoins[vi];
+					if (!(c > 0.f))
+						continue;
+					const uint8 o = (uint8)(c < 1.f ? c * 255.f + 0.5f : 255.f);
+					if (o > mOpacity[vi])
+						mOpacity[vi] = o;
+				}
+				mCouvPlus.Clear();
+				mCouvMoins.Clear();
+				logger.Info("[NkVoxelAOSystem] couverture : {0} petits triangles echantillonnes\n", echantillonnes);
+			}
+			mCouvTriangles = echantillonnes;
 			logger.Info("[NkVoxelAOSystem] {0} triangles voxelises -> {1} voxels neufs\n", (uint32)mTris.Size(), marques);
 			return marques;
 		}

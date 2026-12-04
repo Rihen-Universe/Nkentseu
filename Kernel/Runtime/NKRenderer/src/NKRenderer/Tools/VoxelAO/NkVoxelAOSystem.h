@@ -61,6 +61,18 @@ namespace nkentseu {
 				// elle qui donne sa teinte a l'eclairage indirect (un mur rouge
 				// colore en rouge le sol voisin). 0.5 gris = neutre.
 				math::NkVec3f albedo = {0.5f, 0.5f, 0.5f};
+				// (02/12/2026, noge-rendu-7) LA FORME (NkVoxelForme) : NK_VOXEL_FORME_BOITE (défaut) marque tout voxel
+				// qui recouvre la boîte, comme avant, au bit ; NK_VOXEL_FORME_ELLIPSOIDE l'ellipsoïde inscrit dans la boîte,
+				// `opacity` au cœur, qui s'éteint sur la part `bordDoux` du rayon (voir OpaciteAuPoint). Une couronne
+				// d'arbre en boîte faisait au sol des taches à angles droits.
+				uint8 forme = 0;
+				float32 bordDoux = 0.35f;
+		};
+
+		/// (02/12/2026, noge-rendu-7) la forme d'un NkVoxelOccluder
+		enum NkVoxelForme : uint8 {
+			NK_VOXEL_FORME_BOITE = 0,	  ///< la boîte pleine (tout voxel qui la recouvre)
+			NK_VOXEL_FORME_ELLIPSOIDE = 1 ///< l'ellipsoïde inscrit, au bord doux
 		};
 
 		struct NkVoxelAOConfig {
@@ -83,6 +95,12 @@ namespace nkentseu {
 				// désactive le test : l'indirect devient uniforme (pas d'ombres
 				// portées dans le rebond), mais l'injection est ~8× plus rapide.
 				uint32 giShadowSteps = 12;
+				// (03/12/2026, cour-temps-reel-5) LES CONES A NIVEAUX. 0 (le defaut) : la grille d'avant, une seule
+				// resolution, au bit. n > 0 : la texture devient un ATLAS de largeur 2 x resX ou se rangent, le long de x,
+				// la grille puis n niveaux reduits de moitie (resX, resY, resZ multiples de 2^n) ; le nuanceur (chemin
+				// uCam.voxelMax.w >= 2, qui porte alors giScale) y lit des cones qui s'elargissent avec la distance.
+				// Voir Televerser() et Include/NkVoxelAO.glsli.
+				uint32 niveaux = 0;
 		};
 
 		class NkVoxelAOSystem {
@@ -110,6 +128,33 @@ namespace nkentseu {
 					RegisterOccluder({mn, mx, opacity});
 				}
 
+				/**
+				 * @brief (02/12/2026, noge-rendu-7) L'opacité qu'un occludeur donne au point `p`. Ellipsoïde : `opacity`
+				 *        (bornée à 1) au cœur, puis une pente linéaire sur la part `bordDoux` du rayon normalisé, 0 au bord
+				 *        et dehors. Boîte : `opacity` si `p` est dedans (Build, lui, marque tout voxel qui RECOUVRE la
+				 *        boîte : la règle d'avant). Fonction pure, sans grille ni GPU ; Build l'appelle au centre de chaque
+				 *        voxel d'un ellipsoïde, les bancs la jugent seule.
+				 * @param o L'occludeur ; une boîte retournée, plate, infinie ou NaN rend 0 pour l'ellipsoïde.
+				 * @param p Le point, repère monde.
+				 * @return L'opacité, toujours dans [0, 1] (0 pour une opacité négative ou NaN, un point NaN).
+				 */
+				static float32 OpaciteAuPoint(const NkVoxelOccluder &o, const math::NkVec3f &p) noexcept;
+
+				/**
+				 * @brief (02/12/2026, noge-rendu-7) Écrit un occludeur dans une grille d'opacité et d'albédo (le maximum
+				 *        des opacités par voxel ; l'albédo suit l'occludeur le plus opaque). Le chemin de Build, rendu
+				 *        statique pour qu'un banc le juge sans GPU. Boîte : la règle d'avant, au bit. Ellipsoïde : le centre
+				 *        de chaque voxel par OpaciteAuPoint ; un ellipsoïde qui ne contient aucun centre de voxel marque
+				 *        le voxel de son centre, au prorata de son volume (une petite couronne n'est pas perdue).
+				 * @param occ L'occludeur.
+				 * @param cfg La grille (bornes, résolution) ; une résolution nulle ou des bornes plates : rien.
+				 * @param opacite resX x resY x resZ octets, indice (z resY + y) resX + x ; nul : rien.
+				 * @param albedoRGB 3 octets par voxel ; nul : rien.
+				 * @return Le nombre de voxels qui passent de vides à marqués.
+				 */
+				static uint32 VoxeliserOccludeur(const NkVoxelOccluder &occ, const NkVoxelAOConfig &cfg, uint8 *opacite,
+												 uint8 *albedoRGB) noexcept;
+
 				void Clear() {
 					mOccluders.Clear();
 					mTris.Clear(); // (09/11/2026) les triangles aussi
@@ -134,6 +179,24 @@ namespace nkentseu {
 					return mBoundsCustom;
 				}
 
+				/**
+				 * @brief (02/12/2026, noge-rendu-4) Le facteur d'occlusion que le nuanceur PBR calculerait au point `p`
+				 *        de normale `n`, recalculé sur le CPU : le chemin des bornes posées de Include/NkVoxelAO.glsli
+				 *        (quatre cônes, départ à trois voxels de la surface, pas d'un voxel qui grandit de 30 %, lecture
+				 *        trilinéaire de l'opacité comme un échantillonneur linéaire en bord bloqué). Instrument de banc :
+				 *        il sépare ce que la grille CONTIENT de ce que le GPU en LIT. Toute modification du chemin du
+				 *        nuanceur doit être recopiée ici.
+				 * @param p Le point de surface (repère de la grille).
+				 * @param n La normale unitaire de la surface.
+				 * @return 1 dégagé, 0 occlus ; 1 sans bornes posées ou sans grille bâtie.
+				 */
+				float32 OcclusionConesCPU(const math::NkVec3f &p, const math::NkVec3f &n) const;
+				/// (02/12/2026, noge-rendu-4) l'opacité de la grille telle que Build l'a écrite (indice (z resY + y) resX
+				/// + x, 0 à 255), pour les bancs qui la vident sur disque ; vide avant le premier Build.
+				const NkVector<uint8> &OpaciteCPU() const {
+					return mOpacity;
+				}
+
 				// ── (09/11/2026) LA VOXELISATION PAR TRIANGLE ─────────────────────
 				// Une boite par objet faisait d'une facade entiere un bloc plein. Un
 				// triangle ne marque que les voxels qu'il TRAVERSE (recouvrement
@@ -153,6 +216,30 @@ namespace nkentseu {
 				// defaut) : rien ne change.
 				void SetFiltre(uint32 rayon) {
 					mFiltre = rayon;
+				}
+
+				// (03/12/2026, cour-temps-reel-5) Les cones a niveaux (NkVoxelAOConfig::niveaux) et l'echelle de la
+				// radiance qui va avec, appliques au PROCHAIN Reconfigure (ResetBounds rend la grille d'origine, sans
+				// niveaux). niveaux 0 : la grille d'avant, giScale d'origine.
+				void SetNiveaux(uint32 niveaux, float32 giScale) {
+					mNiveauxVoulus = niveaux;
+					mEchelleVoulue = giScale;
+				}
+
+				// (03/12/2026, cour-temps-reel-6) LA COUVERTURE des petits triangles, appliquee au PROCHAIN Build. false (le
+				// defaut) : tout voxel touche par un triangle est plein (son opacite), au bit. true : un triangle qui ne
+				// depasse pas deux voxels sur deux axes au moins est echantillonne (pas d'un quart de voxel) et ne remplit
+				// chaque voxel qu'a la part de sa face qu'il couvre (aire x composante dominante de la normale / face du
+				// voxel) ; les faces sont sommees par sens de la normale (dessus, dessous), l'opacite est le plus grand des
+				// deux sens (une lame fermee compte une fois, un plan decoupe en petits triangles compte plein). Les lames de
+				// 3,5 cm tous les 13 cm d'une pergola faisaient un toit plein (banc o de la cour, mesures\vox) ; ici ~27 %.
+				// Les grands triangles (murs, sols) restent pleins : la grille reste etanche. Voir VoxelizeTriangles().
+				void SetCouverture(bool oui) {
+					mCouverture = oui;
+				}
+				/// Le nombre de petits triangles echantillonnes au dernier Build (0 sans la couverture).
+				uint32 GetCouvertureTriangles() const {
+					return mCouvTriangles;
 				}
 
 				// (09/11/2026) LA LUMIERE DU CIEL DANS LE REBOND (opt-in). Le rebond ne portait
@@ -250,6 +337,19 @@ namespace nkentseu {
 				// traversent ; vide sans triangle) : l'injection la prefere au gradient.
 				NkVector<float32> mTriNormal;
 				uint32 mFiltre = 0;
+				// (cour-temps-reel-5) les cones a niveaux voulus (SetNiveaux), l'atlas televerse, et la largeur de la texture
+				uint32 mNiveauxVoulus = 0;
+				float32 mEchelleVoulue = 16.f;
+				NkVector<uint8> mAtlas;
+				// (cour-temps-reel-6) la couverture des petits triangles (SetCouverture) et ses deux sommes par voxel
+				// (normale dominante positive, negative), allouees seulement quand elle est voulue
+				bool mCouverture = false;
+				uint32 mCouvTriangles = 0;
+				NkVector<float32> mCouvPlus, mCouvMoins;
+				void Televerser(const NkVector<uint8> &grille);
+				static uint32 LargeurTexture(const NkVoxelAOConfig &c) {
+					return c.niveaux > 0 ? 2u * c.resX : c.resX;
+				}
 				math::NkVec3f mCielRad = {0.f, 0.f, 0.f};
 				uint32 mCielRayons = 0;
 				float32 CielVisible(const math::NkVec3f &c, const math::NkVec3f &n) const;

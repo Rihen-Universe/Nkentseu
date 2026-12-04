@@ -21,6 +21,7 @@
 #include "NKMemory/NkUtils.h"				 // (19/11/2026, trr8) NkMemCompare (NkTcPoserLumieres)
 #include "NKFileSystem/NkFile.h"			 // (23/11/2026, trr17) la BVH en cache disque
 #include "NKRenderer/Tools/Denoiser/NkDenoiserSystem.h" // (24/11/2026, oidn) le debruiteur 3 : Intel OIDN derriere son pont
+#include "NKRenderer/Tools/PostProcess/NkEtalonnage.h"	// (02/12/2026, trr25) l'etalonnage de l'image finale (EcrirePng)
 
 namespace nkentseu {
 	namespace renderer {
@@ -457,9 +458,24 @@ namespace nkentseu {
 				}
 				return h.tri >= 0;
 			}
+			// (03/12/2026, archviz-photos-24) LA LOI DE BEER-LAMBERT : la transmittance de `l` metres d'un milieu d'absorption
+			// `s` (1/m, par canal) ; le meme calcul que Absorbee du nuanceur
+			inline V3 Absorbee(V3 s, float32 l) {
+				return Mk(math::NkExp(-s.x * l), math::NkExp(-s.y * l), math::NkExp(-s.z * l));
+			}
+			// (03/12/2026, archviz-photos-24) LA CONTRE-EPREUVE du banc de l'absorption, lue une fois : NK_ABSORPTION_MUTATION=1
+			// retourne l'entree et la sortie (le milieu pose du MAUVAIS cote de la surface, au chemin et aux rayons d'ombre) ;
+			// sans la variable : faux. Le nuanceur fait de meme (NK_ABSORPTION_MUTATION defini par NkTraceurGPU.cpp).
+			bool MutationAbsorption() {
+				static const bool m = env::GetEnvVar("NK_ABSORPTION_MUTATION") != nullptr;
+				return m;
+			}
 			// Transmission le long d'un segment : 0 si un opaque le coupe ; le verre (mince)
 			// laisse passer (1 - F normal) x teinte.
-			V3 TransmissionSurfaces(const Scene &g, V3 o, V3 d, float32 tmax);
+			// (03/12/2026, archviz-photos-24) `sig0` : l'absorption du milieu ou part le rayon (Ctx::absChemin) ; non nul, les
+			// dielectriques absorbants traverses comptent aussi leur volume (Beer-Lambert, l'entree et la sortie lues sur la
+			// normale) ; nul (le defaut : sondes, temps reel, portails) : le calcul d'avant, au bit pres.
+			V3 TransmissionSurfaces(const Scene &g, V3 o, V3 d, float32 tmax, const V3 *sig0 = nullptr);
 			// (13/11) LES CONTRE-EPREUVES des bancs du milieu (processeur), lues une fois : NK_MILIEU_MUTATION=1 -> 1, les
 			// rayons d'ombre ignorent le milieu ; =phase -> 2, la phase est retournee (evaluee et tiree avec -g) ; =suite -> 3,
 			// le chemin s'arrete a la premiere diffusion (diffusion simple seulement). Sans la variable : 0.
@@ -481,15 +497,23 @@ namespace nkentseu {
 				return MutationMilieu() == 2 ? -gMilieu.g : gMilieu.g;
 			}
 			// (13/11) la transmission d'un rayon d'ombre : les surfaces (vitres, feuilles) x le milieu participant
-			V3 Transmission(const Scene &g, V3 o, V3 d, float32 tmax) {
-				const V3 ts = TransmissionSurfaces(g, o, d, tmax);
+			// (03/12/2026, archviz-photos-24) `sig0` : voir TransmissionSurfaces (nul : le calcul d'avant)
+			V3 Transmission(const Scene &g, V3 o, V3 d, float32 tmax, const V3 *sig0 = nullptr) {
+				const V3 ts = TransmissionSurfaces(g, o, d, tmax, sig0);
 				const bool mutation = MutationMilieu() == 1;
 				if (!gMilieu.actif || mutation || (ts.x <= 0.f && ts.y <= 0.f && ts.z <= 0.f))
 					return ts;
 				return ts * TrMilieu(o, d, tmax);
 			}
-			V3 TransmissionSurfaces(const Scene &g, V3 o, V3 d, float32 tmax) {
+			V3 TransmissionSurfaces(const Scene &g, V3 o, V3 d, float32 tmax, const V3 *sig0) {
 				V3 tr{1.f, 1.f, 1.f};
+				// (03/12/2026, archviz-photos-24) LE VOLUME TRAVERSE, sans tri des impacts (le parcours de la BVH n'est pas
+				// ordonne) : la profondeur optique tau = tmax x sigmaFin + somme(sorties) sigma t - somme(entrees) sigma t,
+				// sigmaFin = sig0 + somme(entrees) sigma - somme(sorties) sigma (le milieu au bout du segment). Parti dans
+				// l'eau et sorti a t : tau = sigma t ; entre a t vers une lampe noyee : sigma (tmax - t).
+				const bool vol = sig0 != nullptr;
+				V3 sE{0.f, 0.f, 0.f}, sX{0.f, 0.f, 0.f}, tE{0.f, 0.f, 0.f}, tX{0.f, 0.f, 0.f};
+				bool absorbant = vol && (sig0->x > 0.f || sig0->y > 0.f || sig0->z > 0.f);
 				const V3 inv = Inv(d);
 				const Noeud *NO = g.noeuds.Data();
 				const uint32 *OR = g.ordre.Data();
@@ -518,6 +542,27 @@ namespace nkentseu {
 								tr = Mul(tr, Mk(m.couleur[0], m.couleur[1], m.couleur[2]) * 0.96f);
 								if (Lum(tr) < 1e-3f)
 									return V3{0.f, 0.f, 0.f};
+								// (03/12/2026, archviz-photos-24) un dielectrique absorbant : entree ou sortie, lue sur la normale
+								// geometrique tournee du cote de la normale lissee (comme Surf)
+								if (vol && (m.absorption[0] > 0.f || m.absorption[1] > 0.f || m.absorption[2] > 0.f)) {
+									const float32 *N = g.s.N.Data();
+									const float32 w0 = 1.f - u - v;
+									const V3 nl = Mk(N[t.i0 * 3] * w0 + N[t.i1 * 3] * u + N[t.i2 * 3] * v,
+													 N[t.i0 * 3 + 1] * w0 + N[t.i1 * 3 + 1] * u + N[t.i2 * 3 + 1] * v,
+													 N[t.i0 * 3 + 2] * w0 + N[t.i1 * 3 + 2] * u + N[t.i2 * 3 + 2] * v);
+									V3 ng = Cross(t.e1, t.e2);
+									if (Dot(ng, nl) < 0.f)
+										ng = ng * -1.f;
+									const V3 s = Mk(m.absorption[0], m.absorption[1], m.absorption[2]);
+									if ((Dot(d, ng) < 0.f) != MutationAbsorption()) { // (la contre-epreuve : retourne)
+										sE = sE + s;
+										tE = tE + s * tt;
+									} else {
+										sX = sX + s;
+										tX = tX + s * tt;
+									}
+									absorbant = true;
+								}
 							} else
 								return V3{0.f, 0.f, 0.f};
 						}
@@ -525,6 +570,11 @@ namespace nkentseu {
 						pile[np++] = n.g;
 						pile[np++] = n.g + 1;
 					}
+				}
+				if (absorbant) {
+					const V3 fin = *sig0 + sE - sX;
+					const V3 tau = Mk(Max(0.f, fin.x), Max(0.f, fin.y), Max(0.f, fin.z)) * tmax + tX - tE;
+					tr = Mul(tr, Absorbee(Mk(Max(0.f, tau.x), Max(0.f, tau.y), Max(0.f, tau.z)), 1.f));
 				}
 				return tr;
 			}
@@ -542,6 +592,12 @@ namespace nkentseu {
 					int32 mat;
 					// (11/11) la feuille mince : la part transmise en diffus par l'autre face (0 : opaque)
 					float32 trans = 0.f;
+					// (02/12/2026, archviz-photos-17) l'indice du dielectrique (NkScMateriau::indice) ; 0 : le verre, 1,5
+					float32 indice = 0.f;
+					// (03/12/2026, archviz-photos-24) l'absorption en volume du dielectrique (NkScMateriau::absorption, 1/m) et
+					// son drapeau (une composante > 0) ; faux : la traversee ne change pas le milieu du chemin, comme avant
+					V3 absorption{0.f, 0.f, 0.f};
+					bool absorbe = false;
 			};
 			// (10/11/2026) LES PAILLETTES : une cellule cubique de cote `taille` (monde) = une paillette, de
 			// normale tiree au hasard autour de n (amplitude 0,6 x quantite par axe, cube [-1, 1]^3). Le
@@ -583,6 +639,9 @@ namespace nkentseu {
 				const NkScMateriau &m = g.s.mats.Data()[t.mat];
 				S.mat = t.mat;
 				S.verre = m.transmission > 0.5f;
+				S.indice = m.indice; // (02/12/2026, archviz-photos-17)
+				S.absorption = Mk(m.absorption[0], m.absorption[1], m.absorption[2]); // (03/12/2026, archviz-photos-24)
+				S.absorbe = S.verre && (m.absorption[0] > 0.f || m.absorption[1] > 0.f || m.absorption[2] > 0.f);
 				S.rug = Max(m.rugosite, 0.03f);
 				S.metal = m.metal;
 				S.albedo = Mk(m.couleur[0], m.couleur[1], m.couleur[2]);
@@ -878,6 +937,9 @@ namespace nkentseu {
 					// (10/11) rayon de SONDE : un rayon « secondaire » des le depart -- ni emission vue ni
 					// disque solaire (le temps reel les ajoute lui-meme), la lumiere aux impacts comprise
 					bool sonde = false;
+					// (03/12/2026, archviz-photos-24) l'absorption du milieu ou se trouve le chemin (1/m ; 0 : l'air) : Chemin
+					// l'ecrit a chaque traversee d'un dielectrique absorbant, les rayons d'ombre de Directe la lisent
+					V3 absChemin{0.f, 0.f, 0.f};
 			};
 
 			// NEE : soleil + une source (RIS) ; renvoie la contribution (sans le debit)
@@ -895,7 +957,8 @@ namespace nkentseu {
 					const V3 f = EvalBsdf(g, S, wo, wi);
 					if (Lum(f) > 0.f) {
 						++c.rayons;
-						const V3 tr = Transmission(g, (mince && Dot(S.ng, wi) < 0.f) ? oDos : o, wi, 1e6f);
+						// (03/12/2026, archviz-photos-24) &c.absChemin : le rayon d'ombre part du milieu du chemin (l'eau)
+						const V3 tr = Transmission(g, (mince && Dot(S.ng, wi) < 0.f) ? oDos : o, wi, 1e6f, &c.absChemin);
 						L = L + Mul(Mul(f, c.soleilE), tr);
 					}
 				}
@@ -955,7 +1018,7 @@ namespace nkentseu {
 						const V3 f = EvalBsdf(g, S, wo, wi);
 						if (I > 0.f && Lum(f) > 0.f) {
 							++c.rayons;
-							const V3 tr = Transmission(g, (mince && Dot(S.ng, wi) < 0.f) ? oDos : o, wi, dl - 2e-3f);
+							const V3 tr = Transmission(g, (mince && Dot(S.ng, wi) < 0.f) ? oDos : o, wi, dl - 2e-3f, &c.absChemin);
 							// estimateur RIS : f L / p_chap x (somme / M)
 							const V3 cen = Mk(q.p[0], q.p[1], q.p[2]) - S.p;
 							const float32 dc2 = Max(Dot(cen, cen), q.rayon * q.rayon + 1e-4f);
@@ -983,7 +1046,7 @@ namespace nkentseu {
 				V3 L{0.f, 0.f, 0.f};
 				if (!c.r->sansSoleil && Lum(c.soleilE) > 0.f) {
 					++c.rayons;
-					const V3 tr = Transmission(g, p, c.soleil, 1e6f);
+					const V3 tr = Transmission(g, p, c.soleil, 1e6f, &c.absChemin); // (03/12/2026, archviz-photos-24)
 					L = L + Mul(c.soleilE, tr) * PhaseHG(Dot(d, c.soleil), GMilieu());
 				}
 				const usize ns = g.s.sources.Size();
@@ -1011,7 +1074,7 @@ namespace nkentseu {
 					}
 					if (I > 0.f && pr > 0.f) {
 						++c.rayons;
-						const V3 tr = Transmission(g, p, wi, dl - 2e-3f);
+						const V3 tr = Transmission(g, p, wi, dl - 2e-3f, &c.absChemin); // (03/12/2026, archviz-photos-24)
 						L = L + Mul(Mk(q.couleur[0], q.couleur[1], q.couleur[2]), tr) * (I / d2 * PhaseHG(Dot(d, wi), GMilieu()) / pr);
 					}
 				}
@@ -1042,6 +1105,11 @@ namespace nkentseu {
 				V3 L{0.f, 0.f, 0.f}, beta{1.f, 1.f, 1.f};
 				bool speculaire = !c.sonde, aov = false, dirPris = false;
 				const int32 maxRebonds = c.r->unRebond ? 1 : c.r->rebonds;
+				// (03/12/2026, archviz-photos-24) LE MILIEU ABSORBANT du chemin : l'air au depart (la camera, une sonde) ; un
+				// dielectrique absorbant traverse en entrant le pose, en sortant l'enleve (Ctx::absChemin, lu par les rayons
+				// d'ombre). Sans matiere absorbante, `dansAbs` reste faux : aucun calcul de plus, l'image d'avant au bit pres.
+				c.absChemin = V3{0.f, 0.f, 0.f};
+				bool dansAbs = false;
 				for (int32 rebond = 0; rebond <= maxRebonds; ++rebond) {
 					Impact h;
 					++c.rayons;
@@ -1056,6 +1124,8 @@ namespace nkentseu {
 							if (ts < t1) {
 								const V3 p = o + d * ts;
 								beta = beta * gMilieu.albedo;
+								if (dansAbs) // (03/12/2026, archviz-photos-24) le trajet absorbant jusqu'a la diffusion
+									beta = Mul(beta, Absorbee(c.absChemin, ts));
 								if (!aov) {
 									aAlb = V3{1.f, 1.f, 1.f};
 									aNrm = d * -1.f;
@@ -1082,6 +1152,10 @@ namespace nkentseu {
 							}
 						}
 					}
+					// (03/12/2026, archviz-photos-24) BEER-LAMBERT : le trajet jusqu'a la surface touchee, dans le milieu absorbant
+					// (un chemin qui sortirait de l'eau sans en traverser la surface, par une fente du maillage : rien)
+					if (dansAbs && touche)
+						beta = Mul(beta, Absorbee(c.absChemin, h.t));
 					if (!touche) {
 						if (!c.r->sansCiel)
 							L = L + Mul(beta, Ciel(g, d));
@@ -1119,7 +1193,11 @@ namespace nkentseu {
 						// dielectrique lisse n = 1,5 : Fresnel exact, reflexion ou refraction
 						const bool entre = Dot(d, S.ng) < 0.f;
 						const V3 n = entre ? S.ng : S.ng * -1.f;
-						const float32 eta = entre ? 1.f / 1.5f : 1.5f;
+						// (02/12/2026, archviz-photos-17) l'indice de la matiere quand elle en porte un (l'eau : 1,333) ;
+						// sinon le verre, 1,5, les memes constantes qu'avant. (v d'avant, gardee : toujours 1,5.)
+						float32 eta = entre ? 1.f / 1.5f : 1.5f;
+						if (S.indice > 0.5f)
+							eta = entre ? 1.f / S.indice : S.indice;
 						const float32 ci = -Dot(d, n);
 						const float32 s2 = eta * eta * (1.f - ci * ci);
 						float32 F = 1.f;
@@ -1137,6 +1215,13 @@ namespace nkentseu {
 							d = Norm(dt);
 							o = S.p - n * 2e-3f;
 							beta = Mul(beta, S.albedo);
+							// (03/12/2026, archviz-photos-24) refracte dans un dielectrique absorbant : on y entre (son absorption
+							// devient celle du chemin) ou on en sort (l'air) ; un dielectrique sans absorption ne change rien
+							if (S.absorbe) {
+								const bool dedans = entre != MutationAbsorption(); // (la contre-epreuve : retourne)
+								dansAbs = dedans;
+								c.absChemin = dedans ? S.absorption : V3{0.f, 0.f, 0.f};
+							}
 						}
 						speculaire = true;
 						continue;
@@ -1221,17 +1306,36 @@ namespace nkentseu {
 				static const bool table = sTable && sTable[0] == '1';
 				return table ? Srgb8Table(c) : Srgb8(c);
 			}
-			bool EcrirePng(const char *chemin, const NkVector<float32> &rgb, int32 L, int32 H, float32 expo) {
+			// (02/12/2026, trr25) `etalonner` : L'ETALONNAGE DES COULEURS du traceur final (NkEtalonnage.h,
+			// NkEtalonnageTraceurPoser) : la table posee par l'application, lue apres l'ACES, avant l'encodage sRGB, sur
+			// l'image finale seulement (jamais l'image brute). Aucune table posee (le defaut) : les memes calculs, au bit.
+			bool EcrirePng(const char *chemin, const NkVector<float32> &rgb, int32 L, int32 H, float32 expo,
+						   bool etalonner = false) {
+				NkVector<float32> tEt;
+				uint32 nEt = 0u;
+				const bool et = etalonner && NkEtalonnageTraceurCopier(tEt, nEt); // une copie par image (sous le verrou)
+				// (02/12/2026, trr26) LE GRAIN du traceur final (NkEtalonnageTraceurGrain, la loi de pp_tonemap : NkGrainFilm),
+				// apres la table, avant l'encodage sRGB ; 0 (le defaut) : les memes calculs, au bit.
+				const float32 grain = etalonner ? NkEtalonnageTraceurGrainForce() : 0.f;
+				auto pixel = [&](usize i, uint8 *o) {
+					float32 c[3] = {Aces(rgb[i] * expo), Aces(rgb[i + 1] * expo), Aces(rgb[i + 2] * expo)};
+					if (et)
+						NkEtalonnageLireTable(tEt.Data(), nEt, c, true);
+					if (grain > 0.f && L > 0) {
+						const usize p = i / 3u;
+						NkGrainFilm((float32)(p % (usize)L), (float32)(p / (usize)L), grain, c);
+					}
+					o[0] = Srgb8Ecrit(c[0]);
+					o[1] = Srgb8Ecrit(c[1]);
+					o[2] = Srgb8Ecrit(c[2]);
+					o[3] = 255;
+				};
 				if (!chemin) {
 					if (!gRgbaSortie)
 						return false;
 					const usize n = (usize)L * (usize)H;
-					for (usize p = 0; p < n; ++p) {
-						gRgbaSortie[p * 4 + 0] = Srgb8Ecrit(Aces(rgb[p * 3] * expo));
-						gRgbaSortie[p * 4 + 1] = Srgb8Ecrit(Aces(rgb[p * 3 + 1] * expo));
-						gRgbaSortie[p * 4 + 2] = Srgb8Ecrit(Aces(rgb[p * 3 + 2] * expo));
-						gRgbaSortie[p * 4 + 3] = 255;
-					}
+					for (usize p = 0; p < n; ++p)
+						pixel(p * 3, gRgbaSortie + p * 4);
 					return true;
 				}
 				NkImage im = NkImage::Create((uint32)L, (uint32)H, 4, 0u);
@@ -1239,13 +1343,8 @@ namespace nkentseu {
 					return false;
 				for (int32 y = 0; y < H; ++y) {
 					uint8 *ln = im.RowPtr(y);
-					for (int32 x = 0; x < L; ++x) {
-						const usize i = ((usize)y * (usize)L + (usize)x) * 3;
-						ln[x * 4 + 0] = Srgb8Ecrit(Aces(rgb[i] * expo));
-						ln[x * 4 + 1] = Srgb8Ecrit(Aces(rgb[i + 1] * expo));
-						ln[x * 4 + 2] = Srgb8Ecrit(Aces(rgb[i + 2] * expo));
-						ln[x * 4 + 3] = 255;
-					}
+					for (int32 x = 0; x < L; ++x)
+						pixel(((usize)y * (usize)L + (usize)x) * 3, ln + x * 4);
 				}
 				// (24/11/2026, film-final-maison) NK_TRACEUR_FORMAT=qoi : l'image en QOI, sans perte et en une passe (un PNG de
 				// 1,6 Mpx prend ~2 s a NkImage::SavePNG) ; le meme nom, en .qoi. Sans la variable : PNG, comme avant.
@@ -1327,9 +1426,9 @@ namespace nkentseu {
 						for (usize i = 0; i < nn; ++i)
 							x.rgb[i] *= x.expo;
 						NkFinitionAppliquer(x.fin, x.rgb.Data(), x.L, x.H, x.tanDemiV);
-						x.ok = EcrirePng(x.chemin, x.rgb, x.L, x.H, 1.f);
+						x.ok = EcrirePng(x.chemin, x.rgb, x.L, x.H, 1.f, true);
 					} else
-						x.ok = EcrirePng(x.chemin, x.rgb, x.L, x.H, x.expo);
+						x.ok = EcrirePng(x.chemin, x.rgb, x.L, x.H, x.expo, true);
 				});
 				f.active = true;
 				return true;
@@ -1653,7 +1752,7 @@ namespace nkentseu {
 					c.r = &r;
 					c.soleil = Mk(g.s.soleilDir[0], g.s.soleilDir[1], g.s.soleilDir[2]);
 					c.soleilE = Mk(g.s.soleilCouleur[0], g.s.soleilCouleur[1], g.s.soleilCouleur[2]) * g.s.soleilE;
-					c.cosSoleil = 0.99998918f; // demi-angle 0,2665 deg
+					c.cosSoleil = g.s.soleilCosDemiAngle; // (03/12/2026, archviz-photos-27) le type de ciel ; avant 0.99998918f // demi-angle 0,2665 deg
 					c.rayons = 0;
 					c.nonFinis = 0;
 					tNoeuds = 0;
@@ -2511,7 +2610,7 @@ namespace nkentseu {
 				c.r = &r;
 				c.soleil = Norm(Mk(g.s.soleilDir[0], g.s.soleilDir[1], g.s.soleilDir[2]));
 				c.soleilE = Mk(g.s.soleilCouleur[0], g.s.soleilCouleur[1], g.s.soleilCouleur[2]) * g.s.soleilE;
-				c.cosSoleil = 0.99998918f;
+				c.cosSoleil = g.s.soleilCosDemiAngle; // (03/12/2026, archviz-photos-27) le type de ciel ; avant 0.99998918f
 				c.rayons = 0;
 				c.nonFinis = 0;
 				float64 somme = 0.0;
@@ -2859,9 +2958,9 @@ namespace nkentseu {
 					rgb[i] *= expo;
 				NkFinitionAppliquer(r.fin, rgb.Data(), cam.L, cam.H, 18.f / Max(1.f, cam.focaleMM));
 				tF5 = NkChrono::Now();
-				ok = EcrirePng(png, rgb, cam.L, cam.H, 1.f) && ok;
+				ok = EcrirePng(png, rgb, cam.L, cam.H, 1.f, true) && ok;
 			} else
-				ok = EcrirePng(png, rgb, cam.L, cam.H, expo) && ok;
+				ok = EcrirePng(png, rgb, cam.L, cam.H, expo, true) && ok;
 			if (png) {
 				const NkElapsedTime tF6 = NkChrono::Now();
 				NkPrintfSortie("[traceur] FIN D'IMAGE : temporel %.0f ms, moyennes %.0f ms, balance et exposition %.0f ms, image brute %.0f ms%s, "
@@ -2881,12 +2980,14 @@ namespace nkentseu {
 			if (!png)
 				return ok;
 			NkPrintfSortie("[traceur] RENDU (%s) %s : %dx%d, %d ech./pixel, %.1f s de rendu + %.1f s de debruitage, %.1f Mrayons/s, %d fils, "
-						   "exposition x%.3f (%s), %llu echantillon(s) non fini(s) ecarte(s) ; par rayon : %.1f noeuds, %.1f triangles\n",
+						   // (03/12/2026, video-rapide-1) le compte EXACT des rayons en fin de ligne (le banc du compteur le relit)
+						   "exposition x%.3f (%s), %llu echantillon(s) non fini(s) ecarte(s) ; par rayon : %.1f noeuds, %.1f triangles ; %llu rayons\n",
 						   materiel, png, (int)cam.L, (int)cam.H, (int)tb.spp, msRendu / 1000.0, msDeb / 1000.0,
 						   msRendu > 0.0 ? (float64)rayons / msRendu / 1000.0 : 0.0,
 						   (int)threading::NkThreadPool::GetGlobal().GetNumWorkers(), (double)expo,
 						   r.expoAuto ? "auto" : "EV de la scene", (unsigned long long)gNonFinis,
-						   rayons ? (float64)gNoeuds / (float64)rayons : 0.0, rayons ? (float64)gTris / (float64)rayons : 0.0);
+						   rayons ? (float64)gNoeuds / (float64)rayons : 0.0, rayons ? (float64)gTris / (float64)rayons : 0.0,
+						   (unsigned long long)rayons);
 			NkFflush(NkFlux::Sortie);
 			return ok;
 		}
@@ -2903,7 +3004,7 @@ namespace nkentseu {
 			c.r = &r;
 			c.soleil = Mk(g.s.soleilDir[0], g.s.soleilDir[1], g.s.soleilDir[2]);
 			c.soleilE = Mk(g.s.soleilCouleur[0], g.s.soleilCouleur[1], g.s.soleilCouleur[2]) * g.s.soleilE;
-			c.cosSoleil = 0.99998918f;
+			c.cosSoleil = g.s.soleilCosDemiAngle; // (03/12/2026, archviz-photos-27) le type de ciel ; avant 0.99998918f
 			c.rayons = 0;
 			c.nonFinis = 0;
 			c.sonde = true;
@@ -3328,10 +3429,12 @@ namespace nkentseu {
 				pousse(m.couleur[0], m.couleur[1], m.couleur[2], m.rugosite);
 				pousse(m.metal, m.transmission, m.emission, carte ? (float32)m.classe : -1.f);
 				pousse(m.tuile, carte && NkMatiereDe(m.classe).couleurPropre ? 1.f : 0.f, m.lustre, m.lustreRug); // (10/11) z, w : le lustre
+				// (02/12/2026, archviz-photos-17) .w : l'indice du dielectrique (traceur_chemins.comp.nksl, gIndice) ; 0
+				// (le defaut) : le verre, 1,5, le paquet d'avant au bit pres. (v d'avant, gardee : .w = 0 toujours.)
 				if (carte)
-					pousse(g.cartes[m.classe].moy[0], g.cartes[m.classe].moy[1], g.cartes[m.classe].moy[2], 0.f);
+					pousse(g.cartes[m.classe].moy[0], g.cartes[m.classe].moy[1], g.cartes[m.classe].moy[2], m.indice);
 				else
-					pousse(1.f, 1.f, 1.f, 0.f);
+					pousse(1.f, 1.f, 1.f, m.indice);
 			}
 			// sources : (p, type), (axe, cos), (couleur, intensite), (rayon, puissance, repartition cumulee, -)
 			aligner();
@@ -3371,6 +3474,7 @@ namespace nkentseu {
 				p.horizon[a] = g.s.cielHorizon[a];
 			}
 			p.cielIntensite = g.s.cielIntensite;
+			p.cosSoleil = g.s.soleilCosDemiAngle; // (03/12/2026, archviz-photos-27) le type de ciel
 			// (10/11/2026) le ciel en table, a la suite (rgb, 0) ; offCiel = 0 : le degrade
 			p.offCiel = 0;
 			p.cielW = p.cielH = 0;
@@ -3396,6 +3500,24 @@ namespace nkentseu {
 					const NkScMateriau &m = g.s.mats[i];
 					const bool v = m.transmission <= 0.5f;
 					pousse(v ? m.vernis : 0.f, Max(m.vernisRug, 0.03f), v ? m.paillettes : 0.f, NkCpTaillePaillette(m.paillettesDensite));
+				}
+			}
+			// (03/12/2026, archviz-photos-24) l'absorption en volume des dielectriques : un vec4 par matiere, a la suite, SEULEMENT
+			// si un dielectrique en porte une (le nuanceur lit P.cartes[2].w ; 0 : le paquet d'avant au mot pres)
+			p.offAbsorption = 0;
+			bool absorbantes = false;
+			for (usize i = 0; i < g.s.mats.Size(); ++i) {
+				const NkScMateriau &m = g.s.mats[i];
+				if (m.transmission > 0.5f && (m.absorption[0] > 0.f || m.absorption[1] > 0.f || m.absorption[2] > 0.f))
+					absorbantes = true;
+			}
+			if (absorbantes) {
+				aligner();
+				p.offAbsorption = (int32)(p.scene.Size() / 4);
+				for (usize i = 0; i < g.s.mats.Size(); ++i) {
+					const NkScMateriau &m = g.s.mats[i];
+					const bool v = m.transmission > 0.5f;
+					pousse(v ? m.absorption[0] : 0.f, v ? m.absorption[1] : 0.f, v ? m.absorption[2] : 0.f, 0.f);
 				}
 			}
 			// (11/11/2026, nkcraft-arbres) LES CARTES D'OBJET, LE MASQUE ET LA FEUILLE MINCE : une table a la suite,
@@ -3517,6 +3639,7 @@ namespace nkentseu {
 				p.horizon[a] = g.s.cielHorizon[a];
 			}
 			p.cielIntensite = g.s.cielIntensite;
+			p.cosSoleil = g.s.soleilCosDemiAngle; // (03/12/2026, archviz-photos-27) le type de ciel
 			p.offCiel = 0;
 			p.cielW = p.cielH = 0;
 			if (nCiel > 0u) {

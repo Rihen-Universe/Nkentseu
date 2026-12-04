@@ -1,0 +1,37 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// motionmasque.frag.nksl — NKRenderer — (02/12/2026, temps-reel-realiste-28) LES VECTEURS DE MOUVEMENT ET LE MASQUE DU
+// FEUILLAGE (la demande de noge-rendu-8 : un TAA plus patient SOUS le feuillage seulement).
+// SORTIE : RGBA16F ; .rg = le vecteur de Motion (motion.frag.nksl, la meme loi, au bit) ; .b = 1 pour un dessin de
+// feuillage (la variante MotionFeuillage, qui definit NK_MOTION_FEUILLAGE), 0 pour tout autre ; .a = 0. La cible n'est en
+// RGBA16F que si le TAA demande le masque (bit 8192 des variantes, NkPostChoix.h) ; sinon Motion et sa cible RG16F, intacts.
+// Le masque suit la passe : la profondeur de Geometry lue en LESS_EQUAL, donc le dessin le plus proche ecrit ; une carte de
+// feuille marque aussi les trous de sa decoupe (ce passage n'a pas la texture) : c'est la REGION du feuillage, celle ou la
+// feuille de devant change d'une phase de la gigue a l'autre.
+
+@location(0) in vec4 vClipCur;
+@location(1) in vec4 vClipPrev;
+
+@location(0) out vec4 oMotion;
+
+layout(push_constant) uniform PC {
+    mat4 mvpCur;
+    mat4 mvpPrev;
+} pc;
+
+@stage(fragment)
+@entry
+void main() {
+#ifdef NK_MOTION_FEUILLAGE
+    float masque = 1.0;
+#else
+    float masque = 0.0;
+#endif
+    // la garde de motion.frag.nksl : un w nul ou negatif rend un vecteur NUL (le masque, lui, reste)
+    if (vClipCur.w <= 1e-6 || vClipPrev.w <= 1e-6) {
+        oMotion = vec4(0.0, 0.0, masque, 0.0);
+        return;
+    }
+    vec2 ndcCur  = vClipCur.xy  / vClipCur.w;
+    vec2 ndcPrev = vClipPrev.xy / vClipPrev.w;
+    oMotion = vec4((ndcCur - ndcPrev) * 0.5, masque, 0.0);
+}

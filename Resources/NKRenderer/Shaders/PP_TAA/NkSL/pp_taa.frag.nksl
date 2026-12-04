@@ -210,12 +210,32 @@ void main() {
         // (28/11/2026, noge-realisme-3) LE TAA DE NOGE, opt-in (Noge le pose par NkPostConfig::taaVariante ; NKCraft, le
         // film et PV3DE ne le posent pas) : bit 1024 = le poids anti-clignotement d'Unreal en mouvement ; bit 2048 = la
         // confiance gardee quand la boite rogne peu ; bit 4096 = l'image courante filtree. Voir au poids de l'image courante.
+        // (02/12/2026, trr28) bit 8192 = le masque du feuillage : lu par PP_TAAF seulement (blocs NK_TAA_FEUILLAGE plus bas) ;
+        // ici, sans effet.
         float vq1024 = floor(variante / 1024.0);
         bool taaNoge = vq1024 - 2.0 * floor(vq1024 / 2.0) > 0.5;
         float vq2048 = floor(variante / 2048.0);
         bool confianceGardee = vq2048 - 2.0 * floor(vq2048 / 2.0) > 0.5;
         float vq4096 = floor(variante / 4096.0);
         bool courantFiltre = vq4096 - 2.0 * floor(vq4096 / 2.0) > 0.5;
+#ifdef NK_TAA_FEUILLAGE
+        // (02/12/2026, temps-reel-realiste-28) LE TAA DU FEUILLAGE (compile dans PP_TAAF seulement : pp_taaf.frag.nksl ; la
+        // demande de noge-rendu-8). Le masque : uMotion.b (1 sur un dessin de feuillage, MotionFeuillage ; 0 ailleurs,
+        // MotionMasque). Ses deux reglages sont ranges dans les variantes au-dessus du bit 8192 (NkPostChoix.h,
+        // NkTaaFeuillageBits) : sous le masque, le gamma de la boite de variance vaut 0,25 x G (G = bits 14 a 17 ; 0 : 2,0)
+        // et le melange a faible vitesse 0,90 + 0,005 x H (H = bits 18 a 21 ; 0 : 0,95). Hors du masque, rien ne change.
+        float feuille = 0.0;
+        if (pc.p1.w > 0.5)
+            feuille = texture(uMotion, UVMot(vUV, pc.p1.w)).b;
+        float vq16384 = floor(variante / 16384.0);
+        float fG = vq16384 - 16.0 * floor(vq16384 / 16.0);
+        float vq262144 = floor(variante / 262144.0);
+        float fH = vq262144 - 16.0 * floor(vq262144 / 16.0);
+        float gammaFeuille = fG > 0.5 ? 0.25 * fG : 2.0;
+        float blendFeuille = fH > 0.5 ? 0.90 + 0.005 * fH : 0.95;
+        if (feuille > 0.5)
+            gammaV = gammaFeuille;
+#endif
         if (vb2 > 0.5) {
             dProche = texture(uDepth, UVGeo(vUV, pc.p2.y)).r;
             oProche = vec2(0.0);
@@ -374,6 +394,17 @@ void main() {
         // (17/11, 3e jet, MESURE : la pente 0,2 des 1 pixel par image, contre 2 pixels au 2e jet, passe le mouvement de
         // 30,64 a 31,31 dB et la nettete de x0,842 a x0,887, a papillotement en mouvement toujours sous la reference)
         float aMouv = clamp(2.0 * (1.0 - blendHistory), 0.02, 1.0) * clamp(vitesse * (vb4 > 0.5 ? 0.5 : 1.0), 0.0, 1.0);
+#ifdef NK_TAA_FEUILLAGE
+        // (trr28) sous le masque : PLUS D'HISTORIQUE A FAIBLE VITESSE. La pente du poids de l'image courante passe de
+        // 2 (1 - blend) a 2 (1 - blendFeuille) pres de l'arret, et retrouve celle d'avant a 1 pixel par image et au-dela :
+        // le rejet par la vitesse est garde (pas de fantome quand la camera tourne vite).
+        if (feuille > 0.5) {
+            float v1 = clamp(vitesse * (vb4 > 0.5 ? 0.5 : 1.0), 0.0, 1.0);
+            float kF = clamp(2.0 * (1.0 - blendFeuille), 0.02, 1.0);
+            float k0 = clamp(2.0 * (1.0 - blendHistory), 0.02, 1.0);
+            aMouv = mix(kF, k0, v1) * v1;
+        }
+#endif
         float aC = max(1.0 / nNouv, aMouv);
         // (28/11/2026, noge-realisme-3, bit 1024) LE POIDS ANTI-CLIGNOTEMENT D'UNREAL (TemporalAA d'UE4), en mouvement
         // seulement : 1/8 de la distance de l'historique au bord de la plage de luminance du voisinage, rapportee a cette
@@ -400,6 +431,11 @@ void main() {
         oColor = vec4(max(rgbV, vec3(0.0)), signeDyn * nRange / 64.0);
         if (sonde)
             oColor.rgb = histDyn ? vec3(1.0, 0.0, 1.0) : (mvMax >= 0.0005 ? vec3(0.0, 0.0, 1.0) : oColor.rgb);
+#ifdef NK_TAA_FEUILLAGE
+        // (trr28) la sonde (bit 256) montre aussi le masque du feuillage : vert
+        if (sonde && feuille > 0.5)
+            oColor.rgb = vec3(0.0, 1.0, 0.0);
+#endif
         // bit 512 = SONDE DE REPROJECTION : la vitesse en pixels par image x 10 (blanc : 0,1 pixel ; 0,01 : 25 niveaux),
         // camera immobile elle doit etre NOIRE (un historique reechantillonne a chaque image accumule du flou)
         float vq512 = floor(variante / 512.0);

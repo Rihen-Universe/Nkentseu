@@ -163,6 +163,16 @@ namespace nkentseu {
                 // ── Configuration dynamique ───────────────────────────────────────────
                 virtual void SetVSync(bool enabled) = 0;
                 virtual void SetPostConfig(const NkPostConfig &pp) = 0;
+                /**
+                 * @brief (02/12/2026, trr22) Les reflets dans l'ecran sont-ils actifs (decides) ?
+                 * @return Vrai si le rendu les calcule (ou les calculera a l'image suivante, apres un SetPostConfig qui
+                 *         les a demandes sur un renderer cree avec postProcess.ssrBasculable). Faux si coupes : non
+                 *         demandes, dorsal sans reflets par defaut (OpenGL, DX12 : NK_SSR=1), rendu differe.
+                 * @note Pour le message d'une interface (la case de NKCraft) ; GetConfig().postProcess.ssr dit la DEMANDE.
+                 */
+                virtual bool RefletsEcranActifs() const {
+                    return false;
+                }
                 virtual void SetWireframe(bool enabled) = 0;
                 // Reconstruit le graphe SI un SetPostConfig a change le jeu de passes
                 // (SSAO/bloom/FXAA/TAA actives ou non). BeginFrame le fait tout seul ;

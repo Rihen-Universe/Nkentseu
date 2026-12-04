@@ -36,7 +36,7 @@ uniform CameraUBO {
     float matcapId;      // matcap en mode SOLID/WIREFRAME : index 0..29 dans l'atlas
     mat4  mirrorViewProj;
     vec4  reflectionFlags;
-    vec4  viewOpts;      // .x=1 si matcap PERSONNALISEE (texture seule, pas l'atlas) ; .yzw reserve
+    vec4  viewOpts;      // .x=1 si matcap PERSONNALISEE (texture seule, pas l'atlas) ; .y ciel affiche ; .z LTC ; .w echelle des cubes d'IBL (cour-temps-reel-4)
     vec4  iblColor;      // .xyz = teinte de l'ambiance (World Color) ; .w = 1 si un monde est charge
     vec4  fogColor;      // .xyz = couleur du brouillard ; .w = densite
     vec4  fogParams;     // .x = actif ; .y = debut ; .z = fin ; .w = 0 lineaire, 1 exponentiel
@@ -1003,6 +1003,12 @@ void main() {
     float hasEnv = uCam.iblColor.w;
     vec3 irr  = mix(vec3(1.0), texture(tEnvIrradiance, N).rgb, hasEnv);
     vec3 prefMirror = texture(tSkyEnvCube, R).rgb;
+    // (03/12/2026, cour-temps-reel-4) LE CUBE DU CIEL N'A PAS L'ECHELLE DE STOCKAGE DES CUBES D'IBL : il est ecrit en
+    // flottant, a la valeur du ciel (NkEnvironmentSystem, mSkyEnvCube), alors que la force de l'IBL est divisee par
+    // l'echelle des cubes 8 bits (NkRender3D, cour-temps-reel-2). La part miroir (rugosite < 0,5) sortait 1/echelle fois
+    // trop forte (180 pour un soleil de 45 klux) : les taches blanches du parquet photo et du marbre de la cour.
+    // uCam.viewOpts.w = l'echelle (0 : aucune, le chemin d'avant au bit). NK_IBL_MIROIR_MUTATION=1 : le defaut d'avant.
+    if (uCam.viewOpts.w > 0.0) prefMirror *= uCam.viewOpts.w;
     vec3 prefRough  = textureLod(tEnvPrefilter, R, rog*4.0).rgb;
     float mirrorMix = 1.0 - smoothstep(0.05, 0.50, rog);
     vec3 pref       = mix(vec3(1.0), mix(prefRough, prefMirror, mirrorMix), hasEnv);
@@ -1044,7 +1050,13 @@ void main() {
     // nulle = GI éteint), ce qui évite un binding de plus — les registres DX
     // sont déjà contraints. Sans occluder injecté, voxGI.xyz vaut 0 et ce terme
     // disparaît : le rendu par défaut est strictement inchangé.
-    amb += kDi * albedo * voxGI.xyz * ao * uCam.iblStrength;
+    // (03/12/2026, cour-temps-reel-4) LA FUMEE VERTE DE LA COUR : avec l'echelle de stockage des cubes d'IBL
+    // (viewOpts.w > 0), iblStrength porte 1/echelle (x180 pour un soleil de 45 klux) et le rebond de la grille
+    // sortait 180 fois plus fort qu'avant l'echelle (cour v2 : 12,7 % du mur jaune-vert ; avant l'echelle 0,2 %).
+    // La radiance de la grille est en unites de la scene (albedo/pi x I x cos, NkVoxelAOSystem::ComputeVoxelRadiance,
+    // les memes que la lumiere directe) : son facteur est alors 1, et NKCraft y injecte le ciel aux memes unites.
+    // Sans echelle (viewOpts.w = 0) : le facteur d'avant, au bit.
+    amb += kDi * albedo * voxGI.xyz * ao * (uCam.viewOpts.w > 0.0 ? 1.0 : uCam.iblStrength);
 #ifdef NK_PBR_SSR
     // (trr15) le terme d'avant (dehors, ou sans sondes) : son reflet du ciel cede au reflet dans l'ecran, a sa confiance
     amb += (ssrR.rgb - pref * uCam.iblStrength * uCam.iblColor.rgb * voxAO) * (Fi * brdf.x + brdf.y) * ao * ssrR.a;
@@ -1118,6 +1130,7 @@ void main() {
         float ccNdV = max(dot(Ncc, V), 0.0);
         vec3  Rcc = reflect(-V, Ncc);
         vec3  ccMir = texture(tSkyEnvCube, Rcc).rgb;
+        if (uCam.viewOpts.w > 0.0) ccMir *= uCam.viewOpts.w; // (cour-temps-reel-4) l'echelle des cubes, comme prefMirror
         vec3  ccRgh = textureLod(tEnvPrefilter, Rcc, ccR * 4.0).rgb;
         float ccMix = 1.0 - smoothstep(0.05, 0.50, ccR);
         vec3  ccCiel = mix(vec3(1.0), mix(ccRgh, ccMir, ccMix), hasEnv) * uCam.iblStrength * uCam.iblColor.rgb;

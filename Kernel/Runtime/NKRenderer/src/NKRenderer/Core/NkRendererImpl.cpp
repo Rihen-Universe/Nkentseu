@@ -14,6 +14,8 @@
 #include "NKTime/NkChrono.h" // cap FPS : pacing haute précision (Now/Sleep)
 #include "NKPlatform/NkEnv.h" // (12/11) NK_MSAA
 #include "NKRenderer/Tools/PostProcess/NkTAAVersion.h" // (17/11) historique du TAA : RGBA16F (v2) / RGBA8 (v1)
+#include "NKRenderer/Tools/PostProcess/NkLireReel.h"	 // (02/12/2026, trr20) les reglages des reflets, sans atof
+#include "NKRenderer/Tools/PostProcess/NkSsrDecision.h" // (02/12/2026, trr20) la decision des reflets (Vulkan, DX11)
 #include "NKRenderer/Tools/PostProcess/NkFilmRendu.h" // (19/11, trr10) le mode film : la moyenne des sous-images en HDR
 #include <cstdlib>			 // getenv (NK_FPS_CAP)
 #include <cstdio>			 // sonde NK_AGENT_TONELDR
@@ -176,27 +178,36 @@ namespace nkentseu {
 			// graphe, le nuanceur et l'UBO lu sont ceux d'avant.
 			{
 				const char *v = env::GetEnvVar("NK_SSR");
-				if (v && v[0] == '1')
-					mCfg.postProcess.ssr = true;
-				else if (v && v[0] == '0')
-					mCfg.postProcess.ssr = false;
-				const bool vulkan = mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN;
-				mSsrActif = mCfg.postProcess.ssr && vulkan && !mCfg.deferred;
-				// (20/11/2026, trr16) la passe a part par defaut ; NK_SSR_ANCIEN=1 : la marche du -15 (variante PBRSsr)
-				const char *ancien = env::GetEnvVar("NK_SSR_ANCIEN");
-				mSsrPasse = mSsrActif && !(ancien && ancien[0] == '1');
-				// (15 h 15) la normale et la rugosite en SECONDE SORTIE de Geometry (MRT) par defaut : la pre-passe redessinee
-				// (NK_SSR_PREPASSE=1, gardee pour comparer) coutait 2,53 ms a elle seule (p_alt, 13 dessins, 2 candidats :
-				// la maison entiere se redessine, comme MotionVectors)
-				const char *prepasse = env::GetEnvVar("NK_SSR_PREPASSE");
-				mSsrMrt = mSsrPasse && !(prepasse && prepasse[0] == '1');
-				if (mSsrActif)
-					mShaders->SetVariante("PBR", mSsrPasse ? "PBRSsrP" : "PBRSsr");
-				if (mCfg.postProcess.ssr)
-					logger.Info("[NkRendererImpl] reflets dans l'ecran : {0}\n",
-								!mSsrActif ? "demandes mais coupes (Vulkan et rendu en avant seuls)"
-										   : (mSsrPasse ? "ACTIFS (passe a part, variante PBRSsrP)"
-														: "ACTIFS (marche dans le rendu, variante PBRSsr : NK_SSR_ANCIEN)"));
+				// (02/12/2026, trr20) LA DECISION est maintenant NkSsrDecide (NkSsrDecision.h, sans effet de bord, eprouvee
+				// par banc_ssr_decision.cpp) ; les lignes d'avant, gardees en commentaire pour memoire :
+				//   if (v && v[0] == '1') mCfg.postProcess.ssr = true;
+				//   else if (v && v[0] == '0') mCfg.postProcess.ssr = false;
+				//   const bool vulkan = mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN;
+				// (01/12/2026, trr19) OpenGL, DX11 et DX12 aussi (NkSsrDorsalPossible : les jeux emules de NKRHI ont
+				// maintenant les bindings 32 a 35 ; le signe du Y vient de NkRender3D::SigneYEcran). Hors Vulkan, A LA
+				// DEMANDE seulement (NK_SSR=1) : la configuration seule (ForArchviz) ne les allume pas, pour que les rendus
+				// existants de ces dorsaux ne changent pas sans variable (question a Rodolf : le defaut partout). Avant :
+				//   mSsrActif = mCfg.postProcess.ssr && vulkan && !mCfg.deferred;
+				//   const bool demandeExplicite = v && v[0] == '1';
+				// (02/12/2026, trr20) PAR DEFAUT SOUS DX11 AUSSI (arbitrage du coordinateur, par delegation de Rodolf, 02/12 :
+				// l'accord avec Vulkan y est de 1 % du signal, critere_ssr19) : la configuration (postProcess.ssr : ForFilm,
+				// palier ULTRA ou CINEMATIC) les allume comme sous Vulkan, NK_SSR=0 les coupe. OpenGL (accord de 7 % : le
+				// defaut quand il passera sous 2 %, mesure) et DX12 (non mesure) : a la demande seulement (NK_SSR=1).
+				// PV3DE GARDE SON RENDU AU BIT, sur tous les dorsaux : sa configuration ne demande pas les reflets
+				// (postProcess.ssr faux, NkPatientRenderer.cpp), il ne passe donc pas par ce chemin ; et hors Vulkan les
+				// liaisons 32 a 35 ne s'ajoutent au jeu global que si les reflets sont actifs (DemandeLiaisonsSsr, dans
+				// InitRender3D) : son jeu global reste celui d'avant. Avant (trr19) :
+				//   const bool dorsalOk = vulkan || (demandeExplicite && NkSsrDorsalPossible(mDevice->GetApi()));
+				//   mSsrActif = mCfg.postProcess.ssr && dorsalOk && !mCfg.deferred;
+				// La regle des dorsaux par defaut (Vulkan, DX11) est NkSsrParDefaut, dans NkSsrDecision.h.
+				// NOTE (mesure du 02/12) : aucune application de production ne demande les reflets par sa configuration
+				// (NKCraft, NogeDemo, PV3DE : postProcess.ssr faux) ; seuls le palier ULTRA ou CINEMATIC, ForFilm et
+				// ForArchviz (differe : coupe) les demandent. Dans NKCraft, sous Vulkan comme sous DX11, c'est NK_SSR=1.
+				// (02/12/2026, trr22) la decision sortie dans DeciderReflets (le meme calcul sert a la bascule en cours de
+				// route, BasculerReflets) ; les lignes d'ici y sont deplacees telles quelles. La variable lue ici avant :
+				(void)v;
+				mSsrBasculable = mCfg.postProcess.ssrBasculable;
+				DeciderReflets();
 			}
 
 			// 3. RenderGraph (toujours actif — orchestre les sous-systemes)
@@ -385,6 +396,12 @@ namespace nkentseu {
 			if (mRender3D)
 				return true;
 			mRender3D.Reset(AllocOwned<NkRender3D>());
+			// (02/12/2026, trr20) hors Vulkan, les liaisons des reflets dans le jeu global SEULEMENT s'ils sont actifs (decide
+			// dans Init, plus haut) ; avant Init, qui cree le jeu global ; a chaque creation (un rechargement passe ici aussi)
+			// (02/12/2026, trr22) ET si les reflets sont basculables (postProcess.ssrBasculable) sur un dorsal ou la
+			// configuration les allume (NkSsrParDefaut) : la bascule en cours de route ne change pas le jeu global. Avant :
+			//   mRender3D->DemandeLiaisonsSsr(mSsrActif);
+			mRender3D->DemandeLiaisonsSsr(mSsrActif || (mSsrBasculable && NkSsrParDefaut(mDevice->GetApi())));
 			if (!mRender3D->Init(mDevice, mMeshSystem.Get(), mMaterials.Get(), mRenderGraph.Get(), mShadow.Get(),
 								 mEnvironment.Get(), mShaders.Get(), mResources.Get(), mCfg.framesInFlight)) {
 				mRender3D.Reset();
@@ -394,6 +411,8 @@ namespace nkentseu {
 			// (20/11/2026, trr16) la cible des reflets en seconde sortie de Geometry : avant toute creation de pipeline
 			if (mSsrMrt)
 				mRender3D->SetSsrMrt(true);
+			if (mSsrBasculable && mSsrActif && !mRender3D->LiaisonsSsrPresentes()) // (trr22) ne peut arriver : garde
+				logger.Error("[NkRendererImpl] reflets actifs sans les liaisons 32 a 35 du jeu global\n");
 			// Initialise la taille courante du Render3D à la résolution configurée :
 			// OnResize n'est appelé QUE sur un vrai changement de taille (cf. BeginFrame
 			// auto-resize) ; si la fenêtre s'ouvre pile à la taille config, mW/mH
@@ -983,12 +1002,28 @@ namespace nkentseu {
 				sLu = true;
 				const char *const noms[8] = {"NK_SSR_EPAISSEUR", "NK_SSR_DISTANCE", "NK_SSR_SONDE", "NK_SSR_SIGNE",
 											 "NK_SSR_ALTERNE", "NK_SSR_MIROIR_X", "NK_SSR_POIDS", "NK_SSR_PHASE_FIXE"};
-				for (uint32 k = 0; k < 8u; ++k)
-					if (const char *v = env::GetEnvVar(noms[k]))
-						if (v[0])
-							sVal[k] = (float32)atof(v);
+				// (02/12/2026, trr20) NkLireReelSigne (NkLireReel.h, au bit comme atof sur un texte bien forme ; banc
+				// banc_lire_reel.cpp) au lieu de la bibliotheque C ; un texte qui n'est pas un reel laisse le defaut (atof
+				// rendait 0). Avant :
+				//   if (const char *v = env::GetEnvVar(noms[k])) if (v[0]) sVal[k] = (float32)atof(v);
+				for (uint32 k = 0; k < 8u; ++k) {
+					float32 lu = 0.f;
+					if (NkLireReelSigne(env::GetEnvVar(noms[k]), lu))
+						sVal[k] = lu;
+				}
 			}
 			return i < 8u ? sVal[i] : 0.f;
+		}
+
+		// (01/12/2026, trr19) le signe du Y de l'ecran que lisent les reflets (ssrParams.y). 1er jet : la convention du
+		// ciel (NkRender3D::SigneYEcran, -1 sous OpenGL) fois NK_SSR_SIGNE. REFUTE PAR LA MESURE (02/12, critere_ssr19
+		// R4) : sous OpenGL, le reflet seul avec -1 s'ecarte de celui de Vulkan de 6,13 (44 % du signal), avec +1 de 1,03
+		// (7 %). Les cibles de la scene sont dans le meme sens sur les quatre dorsaux (la geometrie OpenGL est retournee
+		// a la compilation, flip_vert_y) ; seul le VS plein ecran du ciel ne l'est pas. Le signe est donc NK_SSR_SIGNE seul,
+		// comme avant ; la ligne du 1er jet, gardee : return (r3d ? r3d->SigneYEcran() : 1.f) * NkSsrReglage(3);
+		static float32 NkSsrSigneY(const NkRender3D *r3d) {
+			(void)r3d;
+			return NkSsrReglage(3);
 		}
 
 		// (trr16) le bloc des passes SsrTrace / SsrResolve / SsrStore (Include/NkSsrPasse.glsli), pour l'image COURANTE
@@ -998,7 +1033,7 @@ namespace nkentseu {
 			b.ssrPrevViewProj = mSsrPrevViewProj;
 			b.invViewProj = mSsrPrevViewProj.Inverse();
 			b.vpAvant = mSsrVPAvant;
-			b.ssrParams = NkVec4f{1.f, NkSsrReglage(3), NkSsrReglage(0), NkSsrReglage(1)};
+			b.ssrParams = NkVec4f{1.f, NkSsrSigneY(mRender3D.Get()), NkSsrReglage(0), NkSsrReglage(1)}; // (trr19) le signe
 			// (25/11/2026, trr18) RenduW / RenduH : la taille calculee sous E1, mCfg.width / height sinon
 			b.ssrParams2 = NkVec4f{0.05f, NkSsrReglage(5), proj[1][1] * 0.5f * (float32)RenduH(), 0.f};
 			b.viewport[0] = (float32)RenduW();
@@ -1245,7 +1280,8 @@ namespace nkentseu {
 								const NkTextureHandle tHist = mRenderGraph->GetResourceTexture(sHist);
 								const NkTextureHandle ciblesSsr[4] = {tCoul, tHist, tCoul, tCoul};
 								NkSsrAvancerAlternance();
-								const NkVec4f parSsr1{(mSsrResolu && !sSsrEteintParAlternance) ? 1.f : 0.f, NkSsrReglage(3),
+								const NkVec4f parSsr1{(mSsrResolu && !sSsrEteintParAlternance) ? 1.f : 0.f,
+													  NkSsrSigneY(mRender3D.Get()), // (trr19) le signe du dorsal
 													  NkSsrReglage(0), NkSsrReglage(1)};
 								const NkVec4f parSsr2{0.05f, 0.f, 0.f, NkSsrReglage(2)};
 								mRender3D->SetSsr(ciblesSsr, mSsrPrevViewProj, parSsr1, parSsr2);
@@ -1267,7 +1303,8 @@ namespace nkentseu {
 								// est en y ndc = +1 et en ligne 0 de gl_FragCoord. Focale en pixels : proj[1][1] x H / 2.
 								const NkMat4f &projSsr = mRender3D->GetRenderProj();
 								NkSsrAvancerAlternance();
-								const NkVec4f parSsr1{(mSsrHasPrev && !sSsrEteintParAlternance) ? 1.f : 0.f, NkSsrReglage(3),
+								const NkVec4f parSsr1{(mSsrHasPrev && !sSsrEteintParAlternance) ? 1.f : 0.f,
+													  NkSsrSigneY(mRender3D.Get()), // (trr19) le signe du dorsal
 													  NkSsrReglage(0), NkSsrReglage(1)};
 								const NkVec4f parSsr2{0.05f, NkSsrReglage(5), projSsr[1][1] * 0.5f * (float32)RenduH(), NkSsrReglage(2)};
 								mRender3D->SetSsr(ciblesSsr, mSsrPrevViewProj, parSsr1, parSsr2);
@@ -1304,8 +1341,14 @@ namespace nkentseu {
 			// condition d'avant (NK_MOTION seul), pour que la contre-epreuve soit le chemin d'avant entier.
 			const bool motionPourTAA = NkTAAVersion2() && mPostProcess && mPostProcess->IsTAAEnabled();
 			NkGraphResId motionId = NK_INVALID_RES_ID;
+			// (02/12/2026, temps-reel-realiste-28) LE MASQUE DU FEUILLAGE pour le TAA du feuillage (bit 8192 des variantes,
+			// NkPostProcessStack::TAAMasqueFeuillage ; la demande de noge-rendu-8) : la cible passe en RGBA16F et la passe y
+			// range le masque en .b (NkRender3D::FlushMotionVectors). Sans lui (le defaut) : RG16F et la passe d'avant, au bit.
+			const bool masqueFeuillage = motionPourTAA && mPostProcess->TAAMasqueFeuillage();
 			if (has3D && mainDepth != NK_INVALID_RES_ID && (NkMotionEnabledEnv() || motionPourTAA)) {
-				auto mdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RG16_FLOAT);
+				// auto mdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RG16_FLOAT); // (avant trr28)
+				auto mdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(),
+														 masqueFeuillage ? NkGPUFormat::NK_RGBA16_FLOAT : NkGPUFormat::NK_RG16_FLOAT);
 				mdesc.debugName = "MotionVec";
 				motionId = g.CreateTransient("MotionVec", mdesc);
 				if (motionId != NK_INVALID_RES_ID) {
@@ -1316,9 +1359,11 @@ namespace nkentseu {
 					// chose fabriquerait du mouvement la ou il n'y a pas de geometrie.
 					mv.SetColor(0, motionId, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 0.f})
 						.SetDepth(mainDepth, NkLoadOp::NK_LOAD);
-					mv.Execute([this](NkICommandBuffer *cmd) {
+					// mv.Execute([this](NkICommandBuffer *cmd) { // (avant trr28)
+					mv.Execute([this, masqueFeuillage](NkICommandBuffer *cmd) {
 						if (mRender3D)
-							mRender3D->FlushMotionVectors(cmd, mRenderGraph->GetPassRenderPass("MotionVectors"));
+							mRender3D->FlushMotionVectors(cmd, mRenderGraph->GetPassRenderPass("MotionVectors"),
+														  masqueFeuillage);
 					});
 				}
 			}
@@ -2633,9 +2678,93 @@ namespace nkentseu {
 							old.AutoExposureRequested() ? 1 : 0,
 							pp.AutoExposureRequested() ? 1 : 0);
 			}
+			// (02/12/2026, trr22) LES REFLETS DANS L'ECRAN BASCULES EN COURS DE ROUTE (renderer cree avec ssrBasculable) :
+			// la decision est prise TOUT DE SUITE (RefletsEcranActifs repond juste des le retour), le travail du GPU a
+			// l'aplomb de la frame suivante (FlushGraphRebuilds -> BasculerReflets). Sans ssrBasculable : comme avant, un
+			// autre « ssr » est retenu dans la configuration et sans effet.
+			const bool ssrChange = mSsrBasculable && old.ssr != pp.ssr;
 			mCfg.postProcess = pp;
+			if (ssrChange) {
+				// (avalanche : cocher puis decocher dans la meme image annule la bascule ; seule la derniere demande compte)
+				mSsrPrevu = PrevoirReflets(mCfg.postProcess.ssr);
+				mSsrABasculer = mSsrPrevu != mSsrActif;
+				if (mSsrABasculer)
+					mPostGraphDirty = true;
+			}
 			if (mPostProcess)
-				mPostProcess->SetConfig(pp);
+				mPostProcess->SetConfig(mCfg.postProcess);
+		}
+
+		// (02/12/2026, trr22) voir la declaration
+		bool NkRendererImpl::PrevoirReflets(bool &configSsr) const {
+			const char *v = env::GetEnvVar("NK_SSR");
+			bool actif = NkSsrDecide(mDevice->GetApi(), v, NkSsrDorsalPossible(mDevice->GetApi()), mCfg.deferred, configSsr);
+			// une bascule ne peut allumer les reflets que si le jeu global a leurs liaisons (creees a l'Init de Render3D ;
+			// a l'Init du renderer, Render3D n'existe pas encore : la garde ne joue pas, les liaisons suivront la decision)
+			if (actif && mRender3D && !mRender3D->LiaisonsSsrPresentes()) {
+				logger.Error("[NkRendererImpl] reflets demandes en cours de route, mais le jeu global n'a pas les liaisons "
+							 "32 a 35 : creer le renderer avec postProcess.ssrBasculable\n");
+				actif = false;
+			}
+			return actif;
+		}
+
+		// (02/12/2026, trr22) LA DECISION DES REFLETS (deplacee d'Init, telle quelle) : NkSsrDecide, la passe a part, la
+		// seconde sortie de Geometry, la variante du nuanceur PBR (posee si actifs, RETIREE sinon quand ils sont
+		// basculables : une bascule vers l'eteint rend le nuanceur d'origine).
+		void NkRendererImpl::DeciderReflets() {
+			mSsrActif = PrevoirReflets(mCfg.postProcess.ssr);
+			// (20/11/2026, trr16) la passe a part par defaut ; NK_SSR_ANCIEN=1 : la marche du -15 (variante PBRSsr)
+			const char *ancien = env::GetEnvVar("NK_SSR_ANCIEN");
+			mSsrPasse = mSsrActif && !(ancien && ancien[0] == '1');
+			// (15 h 15) la normale et la rugosite en SECONDE SORTIE de Geometry (MRT) par defaut : la pre-passe redessinee
+			// (NK_SSR_PREPASSE=1, gardee pour comparer) coutait 2,53 ms a elle seule (p_alt, 13 dessins, 2 candidats :
+			// la maison entiere se redessine, comme MotionVectors)
+			const char *prepasse = env::GetEnvVar("NK_SSR_PREPASSE");
+			mSsrMrt = mSsrPasse && !(prepasse && prepasse[0] == '1');
+			if (mSsrActif)
+				mShaders->SetVariante("PBR", mSsrPasse ? "PBRSsrP" : "PBRSsr");
+			else if (mSsrBasculable)
+				mShaders->SetVariante("PBR", "");
+			if (mCfg.postProcess.ssr)
+				logger.Info("[NkRendererImpl] reflets dans l'ecran : {0}\n",
+							!mSsrActif ? "demandes mais coupes (rendu en avant seul ; OpenGL et DX12 : NK_SSR=1)"
+									   : (mSsrPasse ? "ACTIFS (passe a part, variante PBRSsrP)"
+													: "ACTIFS (marche dans le rendu, variante PBRSsr : NK_SSR_ANCIEN)"));
+		}
+
+		// (02/12/2026, trr22) LA BASCULE, a l'aplomb de la frame (FlushGraphRebuilds, avant la scene) : le GPU fini, ne se
+		// recree que ce qui depend des reflets (pipelines de la passe Geometry et des materiaux, nuanceur PBR, passes de
+		// preparation) ; le graphe se reconstruit ensuite (l'appelant). La scene (maillages, materiaux, textures), la
+		// camera et les reglages du rendu restent. Les passes des reflets : Init si actifs, Shutdown sinon (aucune fuite
+		// d'une bascule a l'autre : leurs pipelines et jeux se recreent a la demande).
+		void NkRendererImpl::BasculerReflets() {
+			mSsrABasculer = false;
+			if (!mDevice || !mRender3D)
+				return;
+			const bool avant = mSsrActif;
+			DeciderReflets();
+			if (mSsrActif == avant)
+				return;
+			mDevice->WaitIdle();
+			mRender3D->ReconstruirePourSsr(mSsrMrt);
+			if (mSsrActif)
+				mReflets.Init(mDevice, mShaders.Get(), mResources.Get());
+			else
+				mReflets.Shutdown();
+			mSsrPhase = 0;
+			// (02/12/2026, trr23) LE TEMOIN QUI FUIT (banc de fuite des bascules, rien sans la variable) : une texture de
+			// 64 x 64 creee a chaque bascule et JAMAIS rendue. L'instrument (NkRhiObjetsVivants, la ligne « BANC reflets :
+			// etat final » de NKCraft) doit la voir monter d'une unite par bascule ; sinon la mesure ne prouve rien.
+			{
+				static const bool sFuite = env::GetEnvVar("NK_SSR_FUITE_TEMOIN") != nullptr;
+				if (sFuite)
+					(void)mDevice->CreateTexture(NkTextureDesc::Tex2D(64, 64, NkGPUFormat::NK_RGBA8_UNORM));
+			}
+			static uint32 sBascules = 0;
+			++sBascules;
+			logger.Info("[NkRendererImpl] reflets dans l'ecran BASCULES (#{0}) : {1}\n", sBascules,
+						mSsrActif ? "allumes" : "eteints");
 		}
 
 		void NkRendererImpl::SetWireframe(bool e) {
@@ -2650,6 +2779,8 @@ namespace nkentseu {
 			if (!mPostGraphDirty)
 				return;
 			mPostGraphDirty = false;
+			if (mSsrABasculer) // (02/12/2026, trr22) les reflets bascules : avant le graphe neuf, qui en depend
+				BasculerReflets();
 			RebuildRenderGraph();
 		}
 

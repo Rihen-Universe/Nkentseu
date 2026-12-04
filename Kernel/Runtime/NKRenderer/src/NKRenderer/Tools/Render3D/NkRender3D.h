@@ -28,6 +28,22 @@ namespace nkentseu {
 
 		// (NkViewMode et NkSceneContext sont definis dans Core/NkRendererTypes.h)
 
+		/**
+		 * @brief Les dorsaux ou les reflets dans l'ecran peuvent tourner (les bindings 32 a 35 du jeu global y existent).
+		 * @param api Le dorsal du device.
+		 * @return Vrai pour Vulkan, OpenGL, DX11 et DX12 ; faux pour Metal (non eprouve : aucune machine de banc) et le
+		 *         logiciel.
+		 * @note (01/12/2026, trr19) Avant : Vulkan seul. (02/12/2026, trr20) Possible n'est pas allume : PAR DEFAUT sous
+		 *       Vulkan et DX11 (accord avec Vulkan a 1 % du signal), a la demande (NK_SSR=1) sous OpenGL et DX12 ; la
+		 *       decision vit a UN endroit, NkRendererImpl::Init, qui la transmet par NkRender3D::DemandeLiaisonsSsr.
+		 */
+		inline bool NkSsrDorsalPossible(::nkentseu::NkGraphicsApi api) noexcept {
+			return api == ::nkentseu::NkGraphicsApi::NK_GFX_API_VULKAN ||
+				   api == ::nkentseu::NkGraphicsApi::NK_GFX_API_OPENGL ||
+				   api == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX11 ||
+				   api == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX12;
+		}
+
 		class NkRender3D {
 			public:
 				NkRender3D() = default;
@@ -105,7 +121,17 @@ namespace nkentseu {
 				// ⚠️ Ne fait RIEN a la premiere image : sans image -1, un vecteur
 				// calcule contre une matrice identite serait une aberration plein
 				// ecran, et le consommateur n'aurait aucun moyen de le savoir.
-				void FlushMotionVectors(NkICommandBuffer *cmd, NkRenderPassHandle rp);
+				// void FlushMotionVectors(NkICommandBuffer *cmd, NkRenderPassHandle rp); // (avant trr28)
+				/**
+				 * @brief La passe des vecteurs de mouvement (voir ci-dessus).
+				 * @param cmd Le tampon de commandes de la passe « MotionVectors ».
+				 * @param rp Le RP de cette passe (sa cible : RG16F, ou RGBA16F avec le masque).
+				 * @param masqueFeuillage (02/12/2026, temps-reel-realiste-28) Faux (le defaut) : le nuanceur Motion, la passe
+				 * d'avant au bit. Vrai : la cible est en RGBA16F et chaque dessin ecrit aussi le MASQUE DU FEUILLAGE en .b
+				 * (MotionFeuillage, 1, pour un gabarit Foliage, sous-maillage par sous-maillage ; MotionMasque, 0, pour
+				 * tout autre), que lit le TAA du feuillage (PP_TAAF, NkPostProcessStack::TAAMasqueFeuillage).
+				 */
+				void FlushMotionVectors(NkICommandBuffer *cmd, NkRenderPassHandle rp, bool masqueFeuillage = false);
 
 				// (20/11/2026, temps-reel-realiste-16) LA PRE-PASSE DES REFLETS DANS L'ECRAN (passe SsrGeo, apres Geometry) :
 				// redessine les SEULS dessins candidats (gabarit PBR, rugosite du dessin < 0,8 ou carte ORM) avec la
@@ -123,6 +149,25 @@ namespace nkentseu {
 				// (une seule cible) ne peut plus reprendre ces pipelines -- reflets plans et reflets dans l'ecran ne vont pas
 				// ensemble dans ce mode.
 				void SetSsrMrt(bool actif);
+				/**
+				 * @brief (02/12/2026, trr22) Les reflets dans l'ecran allumes ou eteints EN COURS DE ROUTE : detruit les
+				 *        pipelines dessines dans la passe Geometry (PBR et ses variantes blendees, peau, instances, ciel,
+				 *        grille, contour toon, differe, pre-passe SsrGeo ; ils se recreent paresseusement contre la passe
+				 *        neuve), relit le nuanceur PBR (la variante vient d'etre posee ou retiree), pose la seconde sortie
+				 *        et reinitialise les pipelines du systeme de materiaux. Le jeu global, les maillages, les materiaux
+				 *        et les reglages (ciel, grille, matcap, contours...) restent.
+				 * @param mrt La cible des reflets en seconde sortie de Geometry (comme SetSsrMrt).
+				 * @note L'appelant (NkRendererImpl::BasculerReflets) attend la fin du GPU AVANT, et reconstruit le graphe
+				 *       APRES. Sans effet avant Init.
+				 */
+				void ReconstruirePourSsr(bool mrt);
+				/**
+				 * @brief (trr22) Les liaisons 32 a 35 (cibles des reflets) existent-elles dans le jeu global cree par Init ?
+				 * @return Vrai sous Vulkan, ou si elles ont ete demandees (DemandeLiaisonsSsr) sur un dorsal qui les a.
+				 */
+				bool LiaisonsSsrPresentes() const noexcept {
+					return mSsrLiaisonsCreees;
+				}
 				void FlushSsrGeo(NkICommandBuffer *cmd, NkRenderPassHandle rp);
 
 				// Emet les overlays 3D. A appeler UNIQUEMENT depuis la passe dediee.
@@ -199,6 +244,30 @@ namespace nkentseu {
 				void CoupeSsr() {
 					mSsrActif = false;
 				}
+				/**
+				 * @brief Demande, hors Vulkan, les liaisons 32 a 35 du jeu global (les cibles des reflets dans l'ecran).
+				 * @param oui Vrai si les reflets seront actifs (NkRendererImpl::Init le decide avant d'appeler Init).
+				 * @note (02/12/2026, trr20) A appeler AVANT Init : le jeu global se cree dans Init (apres, sans effet
+				 *       jusqu'au prochain Init). Sous Vulkan les liaisons existent toujours, comme avant. Sans appel :
+				 *       faux, et le jeu global des autres dorsaux reste celui d'avant, au binding pres (PV3DE, et toute
+				 *       application qui ne demande pas les reflets). SetSsr suit la meme garde.
+				 */
+				void DemandeLiaisonsSsr(bool oui) noexcept {
+					mSsrLiaisonsDemandees = oui;
+				}
+				/**
+				 * @brief Le signe du Y de l'ecran du dorsal : +1 si la premiere ligne de pixels est en HAUT (Vulkan, Metal,
+				 *        DX11, DX12), -1 si elle est en bas (OpenGL). Le seul endroit qui connait cette convention.
+				 * @return +1 ou -1 ; -1 sans device (OpenGL, le defaut historique de ce fichier).
+				 * @note (01/12/2026, trr19) Lu par le ciel SEUL (yFlipNDC), pour passer d'un point de l'ecran (NDC) a son
+				 *       pixel : pixelY = (0,5 - 0,5 x signe x ndc.y) x H.
+				 *       (02/12/2026, trr20) La premiere version de cette note disait « et par les reflets dans l'ecran
+				 *       (ssrParams.y) » : REFUTE par la mesure (critere_ssr19, mutation NK_SSR_SIGNE) : sous OpenGL la
+				 *       geometrie de la scene est deja retournee a la compilation (flip_vert_y), ses cibles sont donc dans le
+				 *       meme sens que sous Vulkan ; seul le nuanceur plein ecran du ciel ne l'est pas. Le signe des reflets
+				 *       est NK_SSR_SIGNE seul (NkRendererImpl.cpp, NkSsrSigneY), +1 par defaut sur tous les dorsaux.
+				 */
+				float32 SigneYEcran() const noexcept;
 
 				// Render des opaques castShadow=true depuis la perspective de la
 				// lumiere (lightVP = lightProj * lightView), dans le FBO shadow
@@ -748,6 +817,8 @@ namespace nkentseu {
 				// (20/11/2026, trr15) les reflets dans l'ecran (SetSsr) ; mSsrLie : ce qui est lie a chaque jeu du
 				// cycle (on ne remet a jour un jeu que si ses cibles ont change : apres une reconstruction du graphe)
 				bool mSsrActif = false;
+				bool mSsrLiaisonsDemandees = false; // (02/12/2026, trr20) DemandeLiaisonsSsr, lu par Init et SetSsr
+				bool mSsrLiaisonsCreees = false;	// (trr22) le jeu global cree par Init les a (LiaisonsSsrPresentes)
 				NkTextureHandle mSsrCibles[4];
 				NkMat4f mSsrPrevViewProj = NkMat4f::Identity();
 				NkVec4f mSsrParams{0.f, 0.f, 0.f, 0.f}, mSsrParams2{0.f, 0.f, 0.f, 0.f};
@@ -794,6 +865,10 @@ namespace nkentseu {
 				// paresseusement (le RP de la passe n'existe qu'au premier Execute).
 				::nkentseu::NkShaderHandle mMotionShader;
 				NkPipelineHandle mMotionPipeline;
+				// (02/12/2026, trr28) la meme passe AVEC le masque du feuillage : [0] MotionMasque (0), [1] MotionFeuillage (1)
+				::nkentseu::NkShaderHandle mMotionMasqueShader[2];
+				NkPipelineHandle mMotionMasquePipeline[2];
+				bool mMotionMasqueEssaye = false;
 				bool mInScene = false;
 				bool mWireframe = false;
 				int32 mViewMode = 0;   // 0=rendered(lit) 1=solid(unlit)

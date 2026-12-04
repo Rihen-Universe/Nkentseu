@@ -1,0 +1,31 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+#pragma once
+// -----------------------------------------------------------------------------
+// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Environment/NkBrumeHorizon.h
+// @License Proprietary - All Rights Reserved (see LICENSE)
+// -----------------------------------------------------------------------------
+// (01/12/2026, noge-rendu-2) LA BRUME « COULEUR DE L'HORIZON DU CIEL », UN SEUL CHEMIN POUR NOGE ET NKCRAFT.
+//
+// Le brouillard est DÉJÀ un seul chemin dans NKRenderer : NkSceneContext (fogEnabled, fogColor, fogDensity, fogStart,
+// fogEnd, nappe au sol fogHeightBase / fogThickness / fogWind), lu par le nuanceur PBR (loi exponentielle au carré si
+// fogDensity > 0, sinon linéaire début / fin). NKCraft le remplit depuis son panneau (couleur choisie, loi linéaire ou
+// exponentielle) ; Noge depuis NkRenduNoge (loi exponentielle, couleur de l'horizon). Ce qui différait : la COULEUR.
+// Noge la calculait chez lui ; elle vit ici, pour que NKCraft la propose comme une loi de plus (« Exponentiel, couleur
+// de l'horizon du ciel ») sans recopier le calcul.
+//
+// La couleur : la radiance moyenne du ciel Hosek-Wilkie à 3 degrés au-dessus de l'horizon, sur 16 azimuts, avec la
+// même cuisson et la même échelle que le ciel affiché (NkHosekCielPreparer / NkHosekCielEval). Le lointain prend ainsi
+// la couleur du ciel qui le borde, au lieu de s'y découper. Elle suit le modèle Hosek même quand le ciel affiché en
+// est un autre (gradient, HDRI) : c'est alors l'horizon d'un ciel clair pour le même soleil.
+// -----------------------------------------------------------------------------
+
+#include "NKMath/NKMath.h"
+
+namespace nkentseu {
+	namespace renderer {
+		struct NkSkyParams;
+
+		/// La couleur de l'horizon du ciel (radiance linéaire, la même échelle que le ciel affiché) pour la brume.
+		math::NkVec3f NkBrumeCouleurHorizon(const NkSkyParams &ciel);
+	} // namespace renderer
+} // namespace nkentseu

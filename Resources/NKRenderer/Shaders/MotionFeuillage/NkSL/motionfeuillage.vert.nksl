@@ -1,0 +1,5 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// motionfeuillage.vert.nksl — NKRenderer — (02/12/2026, temps-reel-realiste-28) le sommet de MotionMasque pour les dessins
+// de feuillage (voir MotionMasque/NkSL/motionmasque.frag.nksl).
+// @gl-flip-y : retourne sous OpenGL comme Geometry, comme motion.vert.nksl.
+#include "Resources/NKRenderer/Shaders/Motion/NkSL/motion.vert.nksl"
