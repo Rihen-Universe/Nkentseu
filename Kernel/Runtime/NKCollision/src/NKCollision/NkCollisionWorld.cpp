@@ -356,6 +356,8 @@ namespace nkentseu {
 					const NkBody &B = *Bp;
 					if (!((A.layer & B.mask) && (B.layer & A.mask)))
 						continue; // filtre layers
+					if (!((A.filterLayer & B.filterMask) && (B.filterLayer & A.filterMask)))
+						continue; // (04/12/2026, tags-calques-1) le second filtre : les calques d'entites
 					if (!aabbA.Overlaps(NkBodyAABBPas(B.shape)))
 						continue; // AABB serrée
 					NkManifold3D m;
@@ -499,6 +501,12 @@ namespace nkentseu {
 		}
 
 		bool NkWorld::Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignorerZones, uint32 ignorer) const {
+			return Raycast2D(ray, hit, mask, ignorerZones, ignorer, 0xFFFFFFFFu);
+		}
+
+		// (04/12/2026, tags-calques-1) Le corps du rayon 2D exact, avec le second filtre (`filterMask`, tout par defaut).
+		bool NkWorld::Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignorerZones, uint32 ignorer,
+								uint32 filterMask) const {
 			bool found = false;
 			NkRayHit2D best;
 			best.t = ray.maxT;
@@ -512,7 +520,7 @@ namespace nkentseu {
 			mTree.RayCast(r3, cand);
 			for (uint32 i = 0; i < (uint32)cand.Size(); ++i) {
 				const NkBody *bp = GetBody(cand[i]);
-				if (!bp || !bp->active || !NkShapeIs2D(bp->shape.type) || !(bp->layer & mask))
+				if (!bp || !bp->active || !NkShapeIs2D(bp->shape.type) || !(bp->layer & mask) || !(bp->filterLayer & filterMask))
 					continue;
 				if ((ignorerZones && bp->trigger) || (ignorer != 0u && bp->id == ignorer))
 					continue;

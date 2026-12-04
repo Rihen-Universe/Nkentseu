@@ -127,6 +127,14 @@ namespace nkentseu {
 				bool Raycast2D(const NkVec2f &origin, const NkVec2f &direction, float32 maxDistance, NkBodyId &outBody,
 							   collision::NkRayHit2D &hit, uint32 layerMask = 0xFFFFFFFFu, bool ignoreTriggers = true,
 							   NkBodyId ignore = NK_INVALID_BODY) const;
+				// (04/12/2026, tags-calques-1) Le meme rayon, qui ne voit que les corps dont le SECOND filtre
+				// (SetBodyFilter : le calque d'une entite d'Unkeny) est dans `filterMask`.
+				bool Raycast2D(const NkVec2f &origin, const NkVec2f &direction, float32 maxDistance, NkBodyId &outBody,
+							   collision::NkRayHit2D &hit, uint32 layerMask, bool ignoreTriggers, NkBodyId ignore,
+							   uint32 filterMask) const;
+				// (04/12/2026, tags-calques-1) Le SECOND filtre de collision du corps (independant de layer/mask) :
+				// deux corps se rencontrent si chacun est dans le `filterMask` de l'autre. Par defaut 1 / tout.
+				void SetBodyFilter(NkBodyId id, uint32 filterLayer, uint32 filterMask) noexcept;
 				// Les contacts du corps `id` au DERNIER sous-pas (paires de NKCollision,
 				// zones exclues), normale orientee vers lui. Rend leur nombre.
 				uint32 BodyContacts(NkBodyId id, NkVector<NkBodyContact> &out) const;

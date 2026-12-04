@@ -34,7 +34,7 @@ Le champ `genre` dit ce que l'élément dessine et comment il répond :
 | 3 bouton | un bouton ; `clics` compte les clics | `texte`, `action`, `actionCible` |
 | 4 case | une case à cocher ; `valeur` vaut 0 ou 1 | `valeur` |
 | 5 glissière | une valeur entre deux bornes, par pas | `valeur`, `valeurMin`, `valeurMax`, `pas` |
-| 6 barre | une barre de progression : la barre de vie | `valeur`, `valeurMax`, `couleur` |
+| 6 barre | une barre de progression : la barre de vie ; `segments` (n morceaux) et `formeBarre` (ligne ou anneau, `barShape = ring` dans le `.nkgui`) en font une barre segmentée ou circulaire qui suit sa valeur (une barre segmentée s'allume par morceaux entiers, arrondis au plus proche) | `valeur`, `valeurMax`, `couleur`, `segments`, `formeBarre` |
 | 7 saisie | un champ où l'on tape | `texte` |
 | 8 liste | une liste qui défile (molette, doigt) | `defilement` |
 
@@ -361,13 +361,18 @@ NkUiExporterNkgui(*scene, ecran, texte); // le même menu, en .nkgui
 
 ## Dans l'éditeur
 
-- Le **viseur** montre l'interface comme le jeu : sur le bureau, ou sur le téléphone simulé du mode mobile, avec sa
-  zone sûre.
+- Le **viseur** montre l'interface comme le jeu **quand tu lances ou que tu simules** (Jouer, Simuler) : sur le
+  bureau, ou dans l'écran de l'appareil choisi (téléphone, tablette, navigateur...), avec sa zone sûre. Elle ne
+  déborde jamais de cet écran, et en Jouer le jeu non plus : l'appareil reste entier dans la vue.
+- En **édition**, l'interface n'est **pas** dessinée dans la vue de scène : elle a son propre éditeur, la page HUD
+  (et son bouton **Comme en jeu**). Son entité reste dans l'Outliner et dans les Détails. La bascule **Afficher
+  l'interface**, dans la barre de la vue (et au menu Réglages), la montre quand même ; elle est éteinte par défaut
+  et retenue pour chaque projet (`vue.interface=1` dans le `.nkprojet`).
 - **Ajouter > Interface de jeu** pose un écran, ou un élément (panneau, texte, image, bouton, case, glissière,
   barre de progression, champ de saisie, liste) : dans l'élément choisi s'il en contient d'autres (un écran, un
   panneau, une liste), à côté de lui sinon, et dans un écran neuf s'il n'y en a aucun. Il reçoit un nom libre
   (« Bouton », « Bouton 2 »...) et devient le choix. Ctrl+Z le retire.
-- En **édition**, un clic sur un élément d'interface le **choisit** (ses Détails s'ouvrent) ; le tirer le
+- En **édition**, avec **Afficher l'interface**, un clic sur un élément d'interface le **choisit** (ses Détails s'ouvrent) ; le tirer le
   **déplace**, et Ctrl+Z le remet à sa place (un geste, une annulation). L'élément choisi a son contour et ses deux
   ancres. Le reste se règle dans les Détails.
 - En **jeu** (Jouer), l'interface répond à la souris du viseur ; les actions des boutons se font.
@@ -381,6 +386,11 @@ NkUiExporterNkgui(*scene, ecran, texte); // le même menu, en .nkgui
 Un **actif HUD** est un `.nkgui` du Contenu (par exemple `Contenu/Interfaces/Partie.nkgui`) : ses éléments (la
 section `widgets`) et ses animations (la section `animations`, qu'un lecteur plus ancien laisse de côté).
 
+- **La créer** : dans le Contenu, clic droit > **Interface (HUD)…** (ou **+ Ajouter** > **Interface (HUD)…**). Donne-lui
+  un nom (« Partie » est proposé) : c'est un fichier, `Contenu/Interfaces/<Nom>.nkgui` (le dossier est créé s'il manque),
+  qui porte un écran vide, et il s'ouvre aussitôt dans la page HUD. Un nom déjà pris est refusé, et la boîte le dit.
+  Dans les Détails d'une entité qui porte le composant **Interface (HUD)**, **Créer…** à côté de son actif fait de même
+  et branche l'interface créée sur l'entité (Ctrl+Z la débranche).
 - **L'ouvrir** : double-clic dans le Contenu. Il s'ouvre dans un onglet « HUD : Partie.nkgui » : la hiérarchie à
   gauche, les propriétés à droite, et au milieu **trois écrans liés** à la taille des appareils (le Bureau
   1280 x 720, le téléphone en paysage 844 x 390 et en portrait 390 x 844, avec leur zone sûre). Choisis un élément
@@ -401,7 +411,8 @@ section `widgets`) et ses animations (la section `animations`, qu'un lecteur plu
   - L'**aperçu** suit le curseur dans les trois écrans ; il n'écrit rien dans l'actif.
 - **Enregistrer** (ou Ctrl+S) écrit le `.nkgui`. Les entités de la scène qui montrent cet actif le rechargent.
 - **Dans la scène** : ajoute à une entité le composant **Interface (HUD)** et donne-lui son actif
-  (`Contenu/Interfaces/Partie.nkgui`). Ses éléments apparaissent sous elle, dans le viseur ; ils ne sont ni dans
+  (`Contenu/Interfaces/Partie.nkgui`). Ses éléments apparaissent sous elle, dans le viseur, en Jouer et en Simuler (en édition, avec **Afficher
+  l'interface**) ; ils ne sont ni dans
   l'Outliner ni écrits dans la scène, car ils vivent dans l'actif (un clic dessus choisit l'entité). **Joue : à
   l'ouverture** (`aOuverture`) lance au chargement `joue`, sinon la première séquence, sinon la première animation.
   Le joueur fait de même au chargement de la scène.

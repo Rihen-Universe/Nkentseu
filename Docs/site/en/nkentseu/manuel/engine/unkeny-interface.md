@@ -33,7 +33,7 @@ The `genre` field says what the element draws and how it responds:
 | 3 button | a button; `clics` counts the clicks | `texte`, `action`, `actionCible` |
 | 4 checkbox | `valeur` is 0 or 1 | `valeur` |
 | 5 slider | a value between two bounds, by steps | `valeur`, `valeurMin`, `valeurMax`, `pas` |
-| 6 bar | a progress bar: the health bar | `valeur`, `valeurMax`, `couleur` |
+| 6 bar | a progress bar: the health bar; `segments` (n pieces) and `formeBarre` (line or ring, `barShape = ring` in the `.nkgui`) make it a segmented or circular bar that follows its value (a segmented bar lights whole pieces, rounded to the nearest) | `valeur`, `valeurMax`, `couleur`, `segments`, `formeBarre` |
 | 7 text field | a field you type into | `texte` |
 | 8 list | a scrolling list (wheel, finger) | `defilement` |
 
@@ -359,13 +359,18 @@ NkUiExporterNkgui(*scene, screen, text); // the same menu, in .nkgui
 
 ## In the editor
 
-- The **viewport** shows the interface as the game does: on the desktop, or on the simulated phone of the mobile
-  mode, with its safe area.
+- The **viewport** shows the interface as the game does **when you play or simulate** (Play, Simulate): on the
+  desktop, or inside the screen of the chosen device (phone, tablet, browser...), with its safe area. It never
+  overflows that screen, and in Play neither does the game: the device stays whole in the view.
+- In **edit mode**, the interface is **not** drawn in the scene view: it has its own editor, the HUD page (and its
+  **As in game** button). Its entity stays in the Outliner and in the Details. The **Show interface** toggle, in the
+  view bar (and in the Settings menu), shows it anyway; it is off by default and kept for each project
+  (`vue.interface=1` in the `.nkprojet`).
 - **Add > Game interface** places a screen, or an element (panel, text, image, button, checkbox, slider, progress
   bar, text field, list): inside the selected element if it holds others (a screen, a panel, a list), next to it
   otherwise, and in a new screen if there is none. It gets a free name ("Bouton", "Bouton 2"...) and becomes the
   selection. Ctrl+Z removes it.
-- In **edit mode**, a click on an interface element **selects** it (its Details open); dragging it **moves** it,
+- In **edit mode**, with **Show interface**, a click on an interface element **selects** it (its Details open); dragging it **moves** it,
   and Ctrl+Z puts it back (one gesture, one undo). The selected element shows its outline and its two anchors. The
   rest is set in the Details.
 - In **play** mode, the interface responds to the viewport mouse; button actions happen.
@@ -379,6 +384,11 @@ NkUiExporterNkgui(*scene, screen, text); // the same menu, in .nkgui
 A **HUD asset** is a `.nkgui` file in the Content folder (for example `Contenu/Interfaces/Partie.nkgui`): its elements
 (the `widgets` section) and its animations (the `animations` section, which an older reader leaves aside).
 
+- **Create it**: in the Content browser, right-click > **Interface (HUD)…** (or **+ Add** > **Interface (HUD)…**). Give it
+  a name ("Partie" is suggested): it is a file, `Contenu/Interfaces/<Name>.nkgui` (the folder is created if missing),
+  holding an empty screen, and it opens right away in the HUD page. A name already taken is refused, and the dialog
+  says so. In the Details of an entity that carries the **Interface (HUD)** component, **Create…** next to its asset
+  does the same and plugs the new interface into the entity (Ctrl+Z unplugs it).
 - **Open it**: double-click it in the Content browser. It opens in a "HUD : Partie.nkgui" tab: the hierarchy on the
   left, the properties on the right, and in the middle **three linked screens** sized like the devices (Desktop
   1280 x 720, the phone in landscape 844 x 390 and in portrait 390 x 844, with their safe areas). Pick an element in
@@ -399,7 +409,8 @@ A **HUD asset** is a `.nkgui` file in the Content folder (for example `Contenu/I
   - The **preview** follows the cursor in the three screens; it writes nothing into the asset.
 - **Save** (or Ctrl+S) writes the `.nkgui`. The scene entities that show this asset reload it.
 - **In the scene**: add the **Interface (HUD)** component to an entity and give it its asset
-  (`Contenu/Interfaces/Partie.nkgui`). Its elements appear under it, in the viewport; they are neither in the
+  (`Contenu/Interfaces/Partie.nkgui`). Its elements appear under it, in the viewport, in Play and Simulate (in edit mode, with **Show
+  interface**); they are neither in the
   Outliner nor written into the scene, because they live in the asset (a click on them picks the entity). **Play on
   open** (`aOuverture`) starts `joue` when the scene loads, otherwise the first sequence, otherwise the first
   animation. The player does the same when it loads the scene.
