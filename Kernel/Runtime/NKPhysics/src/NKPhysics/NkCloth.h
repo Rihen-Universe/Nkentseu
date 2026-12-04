@@ -137,6 +137,7 @@ namespace nkentseu {
 	namespace physics {
 
 		class NkPhysicsWorld;
+		struct NkClothTrace; // la trace d'une particule (04/12/2026, plus bas)
 
 		struct NkClothParams {
 				// Compliances XPBD, en m/N (0 = rigide). alpha~ = alpha / h².
@@ -144,6 +145,28 @@ namespace nkentseu {
 				float32 shearCompliance = 0.f;	// diagonales (cisaillement)
 				float32 bendCompliance = 1.f;	// sommets opposés (flexion, Provot) ; 1 m/N : la flexion CÈDE (table ci-dessus)
 				float32 damping = 1.f;			// 1/s : v *= max(0, 1 - damping h)
+				// (04/12/2026) Amortissement PROPRE des contraintes de flexion, en RAPPORT zeta (sans dimension,
+				// 1 = critique) : après chaque sous-pas, la vitesse relative de (a, b) le long de l'axe d'une contrainte
+				// de flexion est multipliée par exp(-2 zeta omega h), omega = racine((w_a + w_b) / alpha) (Müller et
+				// al. 2007, PBD §3.5) ; un même zeta vaut ainsi pour un voile léger et une laine lourde, et le facteur
+				// (entre 0 et 1) ne fait qu'ôter de l'énergie. 0 = rien, au bit près. Premier essai, ÉCARTÉ (gardé en
+				// commentaire dans SolveDistances) : l'éq. 26 de XPBD (Macklin, Müller, Chentanez, MIG 2016), qui
+				// divergeait (beta 2 N.s/m sur le plaid ; zeta 5 sur le revers). Mesuré (DIAG 6 du banc tissu) : un plaid à flexion souple
+				// (0,05 m/N) posé sur une couette piquée vibrait sans fin dans les sillons (vmax 0,15 m/s à 4 s) ;
+				// raide (0), il se posait (0,024 m/s). Le ressort de flexion n'avait que l'amortissement global
+				// (1,5/s), qui laisse vibrer ses 44 Hz. Premier essai en beta direct (N.s/m) : 0,5 posait le plaid
+				// (0,008 m/s), 0,14 non ; soit zeta 5 et 1,4 pour ce plaid.
+				// (04/12/2026, 10:20, tissus-xpbd-4) LE DEUXIÈME ESSAI, le long de l'AXE de (a, b) ci-dessus, est ÉCARTÉ
+				// (gardé en commentaire dans UpdateVelocities) : mesuré (DIAG 6v), il plafonne (zeta 5 : 0,092 m/s ;
+				// zeta 15 : 0,096 ; base 0,146) et étire (4,2 % contre 3,1 %). Cause : la vibration d'une flexion est
+				// TRANSVERSE (le sommet du milieu sort du plan) ; elle ne change la longueur de (a, b) qu'au second ordre,
+				// l'axe ne la voit pas. Le geste retenu amortit le MODE DE FLEXION lui-même : la vitesse de la flèche
+				// s = x_m - (x_a + x_b) / 2 (m, le sommet du milieu, trouvé une fois : NkCloth::BuildBendMid), projetée
+				// sur s (la vitesse de |s|, qui est nulle pour tout mouvement rigide : translation et rotation ne sont
+				// pas freinées), multipliée par exp(-2 zeta omega h), omega = racine((w_m + (w_a + w_b) / 4) / alpha).
+				// L'impulsion est conservée et l'énergie ne fait que baisser (facteur entre 0 et 1) : stable pour tout
+				// zeta. 0 = rien, au bit près.
+				float32 bendDamping = 0.f;
 				float32 friction = 0.2f;		// coefficient mu (statique = cinétique) des contacts, en position
 				float32 thickness = 0.005f;		// rayon d'une particule (m) : collision et auto-collision
 				// 16 x 2 : le budget mesuré avec la flexion à 1 m/N (table de l'en-tête) ; 32 passes par image.
@@ -232,6 +255,24 @@ namespace nkentseu {
 				//     vitesse (Macklin et al. 2014, la « pré-stabilisation », faite au passage). Vaut pour les
 				//     colliders, le champ et l'auto-collision. Faux = l'ancien (mutation, jamais en production).
 				bool contactNoInjection = true;
+				// (3) (04/12/2026, tissus-xpbd-3) LE FROTTEMENT SUR LE SOUS-PAS ENTIER. Le glissement que le frottement
+				//     juge est mesuré depuis le DÉBUT du sous-pas (toutes les itérations) ; la profondeur qui borne son
+				//     seuil (mu d) était celle du SEUL passage en cours. Les contacts sont résolus à chaque itération :
+				//     au premier passage la poussée porte la chute du sous-pas, aux suivants elle est presque nulle, et
+				//     le seuil aussi : les corrections des contraintes des itérations 2 et 3 glissaient sans frottement
+				//     (une bande qui pend d'une table rampe sur l'arête, le revers et la couette ne s'arrêtent pas).
+				//     Vrai = la profondeur est la poussée normale CUMULÉE de la particule sur le sous-pas (Coulomb sur
+				//     les deux cumuls). Faux = le passage seul (mutation, jamais en production).
+				bool frictionSubstepDepth = true;
+				// (4) (04/12/2026, 09:55) LE CINÉTIQUE AU PASSAGE (avec frictionSubstepDepth). Le frottement s'applique
+				//     à chaque itération sur le glissement depuis le début du sous-pas ; réduire ce glissement de mu fois
+				//     la poussée CUMULÉE à chaque itération compte la poussée du premier passage autant de fois qu'il y
+				//     a d'itérations (un frottement cinétique plus fort que le statique). Mesuré : la couette du lit
+				//     réel tremblait SUR LE DESSUS PLAT du matelas (vmax 0,085 m/s à 5 s, cuits/v6) avec le cumul, pas
+				//     avec le passage seul (0,033, le bord qui pend). Vrai = le seuil statique sur la poussée cumulée,
+				//     la réduction cinétique sur la poussée du passage (la somme des réductions vaut mu fois le cumul).
+				//     Faux = le cumul pour les deux (le 04/12 de 08:22 à 09:55).
+				bool frictionKineticPass = false;
 				// LA PRESSION (03/12/2026, tissus-xpbd-2) : oreillers, coussins. Une contrainte de VOLUME XPBD
 				// sur les triangles EXPLICITES (SetTriangles / AddTriangle : un maillage FERMÉ, orienté vers
 				// l'extérieur) : C = V - volumeTarget, gradient de V en x_a = (1/6) (x_b - c) x (x_c - c)
@@ -240,6 +281,40 @@ namespace nkentseu {
 				// ballon d'eau) ; plus grand = le garnissage cède sous la charge (l'oreiller s'affaisse).
 				float32 volumeTarget = 0.f;
 				float32 volumeCompliance = 0.f;
+				// LA TRACE (04/12/2026, tissus-xpbd-3) : un instrument, éteint par défaut (nullptr). Quand il est
+				// branché, Step écrit pour UNE particule (trace->particle), à chaque sous-pas, ce que chaque phase
+				// lui a fait (NkClothTrace, plus bas). Aucune influence sur la simulation : il ne fait que lire.
+				NkClothTrace *trace = nullptr;
+		};
+
+		// (04/12/2026, tissus-xpbd-3) LA TRACE d'une particule, phase par phase : le déplacement que chaque phase
+		// lui donne sur un sous-pas (sommé sur les itérations), et ce que le contact sans injection fait à sa
+		// position de départ. Un anneau des 64 derniers sous-pas. Mesuré pour trouver d'où vient l'énergie d'un
+		// tissu sur une arête vive (banc test_cloth_contact.cpp, NK_TISSU_DIAG=3).
+		struct NkClothTraceSub {
+				NkVec3f start;		// position au début du sous-pas
+				NkVec3f predicted;	// après la prédiction (gravité, vitesse)
+				NkVec3f dist;		// déplacement par les distances (toutes les itérations)
+				NkVec3f volume;		// par la pression
+				NkVec3f self;		// par l'auto-collision
+				NkVec3f col;		// par les colliders (poussées et frottement)
+				NkVec3f prevShift;	// déplacement de la position de départ (contact sans injection)
+				NkVec3f end;		// position de fin
+				NkVec3f vel;		// vitesse de fin
+				uint32 contactPasses = 0; // passages des colliders où la particule était en contact
+				// le contact du CORPS (champ ou maillage exact), passage par passage (les 4 premiers) : la position
+				// avant la poussée, la distance signée lue, la normale, la poussée, la part rendue au départ
+				uint32 bodyPasses = 0;
+				NkVec3f bodyX[4];
+				NkVec3f bodyN[4];
+				float32 bodyD[4] = {0.f, 0.f, 0.f, 0.f};
+				float32 bodyPush[4] = {0.f, 0.f, 0.f, 0.f};
+				float32 bodyExces[4] = {0.f, 0.f, 0.f, 0.f};
+		};
+		struct NkClothTrace {
+				uint32 particle = 0xFFFFFFFFu;
+				uint32 count = 0; // sous-pas écrits depuis le branchement (l'anneau garde les 64 derniers)
+				NkClothTraceSub ring[64];
 		};
 
 		// Profil du dernier pas, par phase (ms), si params.clock est fourni.
@@ -267,6 +342,10 @@ namespace nkentseu {
 				uint32 collidersIgnored = 0;		// formes d'un type non traité (dites, pas simulées)
 				uint32 collidersCulled = 0;			// formes sautées par l'élagage au dernier sous-pas
 				uint32 sdfContacts = 0;				// projections faites par le champ de distance au dernier sous-pas
+				// (04/12/2026, tissus-xpbd-4) le TÉMOIN du frottement hybride (params.frictionKineticPass) : le nombre de
+				// glissements jugés en cinétique sur la poussée du passage, sur TOUT le pas (tous sous-pas). 0 si le mode
+				// n'est pas celui de ce tissu : il dit ce que le solveur a FAIT, pas ce que le réglage demandait
+				uint32 frictionKineticPassUses = 0;
 				float32 contactRate = 0.f;			// fraction LISSÉE des particules libres en contact (rythme adaptatif)
 				uint32 freeParticles = 0;			// particules non épinglées (la population que les taux mesurent)
 				bool collidersEveryIterationUsed = true; // ce que le pas a VRAIMENT fait
@@ -456,6 +535,7 @@ namespace nkentseu {
 				float32 mVolLambda = 0.f;	 // lambda de la contrainte de volume (repart de zéro à chaque sous-pas)
 				float32 mVolH = 0.f;		 // le sous-pas de ce lambda (pour la pression des Stats)
 				float32 mNotInjected = 0.f; // somme des parts de poussée rendues à la position de départ (sous-pas)
+				NkClothTraceSub *mTraceSub = nullptr; // (04/12/2026) le sous-pas tracé en cours (Step), sinon nul
 
 				void ApplyWetness(); // masse et compliances du pas, depuis la carte
 
@@ -471,6 +551,12 @@ namespace nkentseu {
 				float32 mComplianceScale = 1.f;
 				NkVector<uint8> mContact;	// 1 si projeté contre un collider ce sous-pas
 				NkVector<NkVec3f> mContactN; // normale du dernier contact
+				NkVector<float32> mPushSum;	 // (04/12/2026) poussée normale cumulée sur le sous-pas (frictionSubstepDepth)
+				// (04/12/2026, tissus-xpbd-4) le sommet du MILIEU de chaque contrainte (indice de contrainte -> particule ;
+				// 0xFFFFFFFF : pas de flexion, ou pas de milieu trouvé), pour l'amortissement de la flèche (bendDamping) ;
+				// construit une fois (BuildBendMid), refait si le nombre de contraintes change
+				NkVector<uint32> mBendMid;
+				void BuildBendMid();
 				// épingles à cible (en-tête) : cible du pas, position de départ du pas, 1 si une cible est posée
 				NkVector<NkVec3f> mPinTarget, mPinStart;
 				NkVector<uint8> mPinHas;

@@ -191,6 +191,12 @@ namespace nkentseu {
 			float32 best2 = maxDist * maxDist;
 			NkVec3f bestPoint{}, bestNormal{0.f, 1.f, 0.f};
 			bool found = false;
+			// (04/12/2026) la PSEUDONORMALE (en-tête, pseudoNormal) : les triangles qui partagent le point le plus
+			// proche (à 10 µm près) additionnent leur normale pondérée par l'angle au point ; chacun UNE fois (un
+			// triangle est rangé dans toutes les cellules de sa boîte : il revient plusieurs fois)
+			const float32 tolP2 = 1e-10f;
+			uint32 partage[32];
+			uint32 nPartage = 0;
 			for (int32 k = ck - r; k <= ck + r; ++k) {
 				if (k < 0 || k >= (int32)mNZ)
 					continue;
@@ -210,6 +216,25 @@ namespace nkentseu {
 							const NkVec3f cp = NkClosestOnTriangle(p, a, b, cc, region);
 							const NkVec3f d = p - cp;
 							const float32 l2 = d.Dot(d);
+							if (pseudoNormal && found && (cp - bestPoint).LenSq() <= tolP2) {
+								// le même point : un triangle de plus s'y partage (arête, sommet)
+								bool vu = false;
+								for (uint32 m = 0; m < nPartage; ++m)
+									if (partage[m] == t) {
+										vu = true;
+										break;
+									}
+								if (!vu && nPartage < 32u) {
+									partage[nPartage++] = t;
+									NkVec3f nrm = (b - a).Cross(cc - a);
+									const float32 ln = nrm.Len();
+									if (ln > 1e-14f)
+										bestNormal += nrm * (NkTriangleCornerWeight(a, b, cc, region) / ln);
+								}
+								if (l2 < best2)
+									best2 = l2;
+								continue;
+							}
 							if (l2 < best2) {
 								best2 = l2;
 								bestPoint = cp;
@@ -219,6 +244,8 @@ namespace nkentseu {
 									nrm = nrm * (NkTriangleCornerWeight(a, b, cc, region) / ln);
 								bestNormal = nrm;
 								found = true;
+								nPartage = 0;
+								partage[nPartage++] = t;
 							}
 						}
 					}

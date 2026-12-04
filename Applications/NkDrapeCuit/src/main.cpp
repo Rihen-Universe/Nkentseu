@@ -48,7 +48,12 @@
 // (03/12/2026) Le COUSSIN : « coussin <bombe> » coud deux panneaux de la grille par leur bord, et
 // « pression <cible m³> <compliance> [rampe s] » le gonfle (contrainte de volume de NkCloth ; la rampe
 // mène la cible du volume cousu à la cible en <rampe> s ; mutation sans_rampe = la cible dès le départ).
+// (04/12/2026, tissus-xpbd-3) « pregonflage <s> » : le coussin gonflé sans gravité puis lâché au repos ; mutations
+// ancien_signe (le côté lu sur un seul triangle, NkBodySDF.h), frottement_passe (NkCloth.h, frictionSubstepDepth),
+// sans_pregonflage, sans_amort_flexion (« amort_flexion <beta> », XPBD éq. 26 sur la flexion) ; l'audit compte aussi dedans_enroulement (le nombre d'enroulement, sans code commun avec la requête).
 //
+// (04/12/2026, tissus-xpbd-5) « pregonflage <s> pose » : le prégonflage garde la gravité (le coussin s'affaisse
+// pendant le gonflage amorti, il part au repos déjà posé) ; mutation preg_sans_pesanteur.
 // Zéro STL : NkVector, NkFile ; le C (stdio) pour formater, comme les sondes du dépôt.
 // =============================================================================
 #include "NKPhysics/NkCloth.h"
@@ -513,6 +518,39 @@ namespace {
 			// 1,2 m/s puis divergence au contact de l'oreiller voisin). Avec une rampe, la cible va du volume du
 			// premier pas (cousu, sans pression) à la cible, linéairement en <rampe> s. 0 = l'ancien chemin.
 			float32 pRampe = 0.f;
+			// (04/12/2026, tissus-xpbd-3) LE PRÉGONFLAGE (s) : « pregonflage <durée> ». Mesuré le 03/12 (O0 rouge
+			// partout, 1,3 à 2,2 m/s à 0,1 s) : le coussin cousu part à 95 % de son volume (moins quand la bombe est
+			// plafonnée) et la contrainte de volume rattrape l'écart au premier sous-pas : un déplacement de quelques
+			// mm en 0,7 ms, une vitesse de plusieurs m/s. Ici le coussin est d'abord gonflé SANS gravité (amortissement
+			// fort, contacts actifs), puis ses vitesses sont remises à zéro : il part GONFLÉ et AU REPOS, la chute
+			// commence ensuite. 0 = l'ancien chemin ; mutation sans_pregonflage.
+			float32 preGonflage = 0.f;
+			// (04/12/2026, tissus-xpbd-5) « pregonflage <durée> pose » : le prégonflage GARDE la gravité (le coussin est
+			// gonflé là où il est posé, sous l'amortissement fort). Mesuré le 04/12 (T\diag_or) : gonflé sans gravité,
+			// le grand oreiller part dans une forme sans affaissement ; posé, il s'affaisse d'un coup et le volume, quasi
+			// incompressible, chasse les coutures de côté (pic 2,35 m/s à 0,117 s ; compliance du volume x100 : 0,75).
+			// Posé pendant le prégonflage, il part déjà affaissé, au repos. Sans le mot « pose » : l'ancien chemin ;
+			// mutation preg_sans_pesanteur = l'ancien chemin malgré le mot.
+			bool prePose = false;
+			// (04/12/2026, tissus-xpbd-3) « amort_flexion <zeta, 1 = critique> » : l'amortissement propre des contraintes de
+			// flexion (NkClothParams::bendDamping, XPBD éq. 26) ; 0 = l'ancien chemin ; mutation sans_amort_flexion.
+			float32 amortFlexion = 0.f;
+			// (04/12/2026, tissus-xpbd-4) « frottement_mode cumul|passe|hybride » : le frottement de CET OBJET
+			// (NkClothParams : cumul = frictionSubstepDepth, le défaut du moteur ; passe = sans le cumul ; hybride = le
+			// seuil statique sur le cumul, le cinétique au passage, frictionKineticPass). Absent (-1) : le défaut du
+			// moteur, intact. Donné DEUX fois : refus (un bloc commun écrit après l'objet ne peut pas l'écraser en
+			// silence). Mutation defaut_commun : la directive est lue puis ignorée (la contre-épreuve du témoin).
+			int32 frottMode = -1;
+			// (04/12/2026, tissus-xpbd-4) LE VÊTEMENT PENDU (la chemise sur cintre) : « anneau 1 » coud la colonne 0 de la
+			// grille à la dernière (un tube : structurelles, diagonales, flexion à travers la couture, longueurs de repos
+			// lues sur la grille de départ) ; « epingle_rangee <j> » épingle la rangée j (la ligne d'épaule tenue par le
+			// cintre), après le tassement et le froissage. Absents : rien ne change.
+			bool anneau = false;
+			int32 epingleRangee = -1;
+			// (04/12/2026, tissus-xpbd-3) LA TRACE d'une particule de la grille : « trace <i> <j> » ; NkCloth note,
+			// phase par phase (prédiction, distances, pression, auto-collision, colliders, départ déplacé), ses 64
+			// derniers sous-pas, tous au journal (lignes TRACE). -1 = pas de trace.
+			int32 traceI = -1, traceJ = -1;
 	};
 
 	NkVec3f V3(const Lignes &L, uint32 l, uint32 m, bool &ok) {
@@ -606,6 +644,28 @@ namespace {
 				P.pCompliance = Nombre(L.M(l, 2), ok);
 				if (n >= 4)
 					P.pRampe = Nombre(L.M(l, 3), ok);
+			} else if (Egal(d, "pregonflage") && n >= 2) {
+				P.preGonflage = Nombre(L.M(l, 1), ok);
+				P.prePose = n >= 3 && Egal(L.M(l, 2), "pose"); // (04/12/2026, tissus-xpbd-5)
+			}
+			else if (Egal(d, "amort_flexion") && n >= 2)
+				P.amortFlexion = Nombre(L.M(l, 1), ok);
+			else if (Egal(d, "frottement_mode") && n >= 2) { // (04/12/2026, tissus-xpbd-4)
+				const char *m = L.M(l, 1);
+				const int32 v = Egal(m, "cumul") ? 0 : (Egal(m, "passe") ? 1 : (Egal(m, "hybride") ? 2 : -1));
+				if (v < 0 || P.frottMode >= 0) {
+					fprintf(stderr, "[NkDrapeCuit] frottement_mode « %s » %s\n", m,
+							v < 0 ? "inconnu (cumul, passe, hybride)" : "donne deux fois : refus");
+					ok = false;
+				} else
+					P.frottMode = v;
+			} else if (Egal(d, "anneau") && n >= 2) // (04/12/2026, tissus-xpbd-4)
+				P.anneau = Entier(L.M(l, 1), ok) != 0;
+			else if (Egal(d, "epingle_rangee") && n >= 2) // (04/12/2026, tissus-xpbd-4)
+				P.epingleRangee = (int32)Entier(L.M(l, 1), ok);
+			else if (Egal(d, "trace") && n >= 3) {
+				P.traceI = (int32)Nombre(L.M(l, 1), ok);
+				P.traceJ = (int32)Nombre(L.M(l, 2), ok);
 			} else if (Egal(d, "sortie") && n >= 2)
 				Copier(P.sortie, sizeof(P.sortie), L.M(l, 1));
 			else if (Egal(d, "journal") && n >= 2)
@@ -684,7 +744,7 @@ namespace {
 
 int main(int argc, char **argv) {
 	if (argc < 2) {
-		fprintf(stderr, "usage : NkDrapeCuit <patron.txt> [--mutation sans_maillage|sans_auto|energie|sans_orientation|ancien_contact|ancienne_profondeur|injection|sans_rampe]\n");
+		fprintf(stderr, "usage : NkDrapeCuit <patron.txt> [--mutation sans_maillage|sans_auto|energie|sans_orientation|ancien_contact|ancienne_profondeur|injection|sans_rampe|ancien_signe|frottement_passe|cinetique_passe|sans_pregonflage|preg_sans_pesanteur|sans_amort_flexion|defaut_commun]\n");
 		return 2;
 	}
 	const char *mutation = "";
@@ -749,10 +809,29 @@ int main(int argc, char **argv) {
 		ConstruireCoussin(cloth, nx, ny, repos.Data(), P.masse, P.coussinBombe, en);
 	else
 		cloth.AppendPanel(nx, ny, repos.Data(), P.masse, false);
+	// (04/12/2026, tissus-xpbd-4) le tube (Patron::anneau) : la colonne nx-1 cousue à la colonne 0, rangée par rangée
+	if (P.anneau && !coussin && nx >= 3) {
+		auto id = [&](uint32 i, uint32 j) { return j * nx + i; };
+		for (uint32 j = 0; j < ny; ++j) {
+			cloth.AddDistance(id(nx - 1, j), id(0, j), NkCloth::STRUCTURAL);
+			if (j + 1 < ny) {
+				cloth.AddDistance(id(nx - 1, j), id(0, j + 1), NkCloth::SHEAR);
+				cloth.AddDistance(id(0, j), id(nx - 1, j + 1), NkCloth::SHEAR);
+			}
+			cloth.AddDistance(id(nx - 2, j), id(0, j), NkCloth::BEND);
+			cloth.AddDistance(id(nx - 1, j), id(1, j), NkCloth::BEND);
+		}
+	}
 	NkClothParams &q = cloth.params;
 	// (03/12/2026) la pression et la mutation du contact (NkCloth.h : frictionTrueDepth, contactNoInjection)
 	q.volumeTarget = P.pCible;
 	q.volumeCompliance = P.pCompliance;
+	// (04/12/2026, tissus-xpbd-4) le frottement de CET objet (Patron::frottMode), posé AVANT les mutations (une mutation
+	// de frottement reste la comparaison voulue) ; mutation defaut_commun : ignoré, le défaut du moteur reste
+	if (P.frottMode >= 0 && !Egal(mutation, "defaut_commun")) {
+		q.frictionSubstepDepth = P.frottMode != 1;
+		q.frictionKineticPass = P.frottMode == 2;
+	}
 	if (Egal(mutation, "ancien_contact")) {
 		q.frictionTrueDepth = false;
 		q.contactNoInjection = false;
@@ -763,9 +842,16 @@ int main(int argc, char **argv) {
 		q.frictionTrueDepth = false;
 	if (Egal(mutation, "injection"))
 		q.contactNoInjection = false;
+	// (04/12/2026) le frottement jugé sur la poussée du SEUL passage (NkCloth.h, frictionSubstepDepth = faux)
+	if (Egal(mutation, "frottement_passe"))
+		q.frictionSubstepDepth = false;
+	// (04/12/2026, 09:55) le seuil statique sur le cumul, le cinétique au passage (NkCloth.h, frictionKineticPass)
+	if (Egal(mutation, "cinetique_passe"))
+		q.frictionKineticPass = true;
 	q.compliance = P.cStruct;
 	q.shearCompliance = P.cCis;
 	q.bendCompliance = P.cFlex;
+	q.bendDamping = Egal(mutation, "sans_amort_flexion") ? 0.f : P.amortFlexion; // (04/12/2026)
 	q.damping = Egal(mutation, "energie") ? -2.f : P.amort;
 	q.friction = P.frott;
 	q.thickness = P.ep;
@@ -774,6 +860,13 @@ int main(int argc, char **argv) {
 	q.gravity = P.gravite;
 	q.selfCollision = P.autoCol && !Egal(mutation, "sans_auto");
 	q.collisions = true;
+	// (04/12/2026) la trace d'une particule (Patron::traceI, traceJ) : l'anneau vit ici, sur la pile de main, tant
+	// que le tissu vit
+	NkClothTrace trace;
+	if (P.traceI >= 0 && P.traceJ >= 0 && (uint32)P.traceI < nx && (uint32)P.traceJ < ny) {
+		trace.particle = (uint32)P.traceJ * nx + (uint32)P.traceI;
+		q.trace = &trace;
+	}
 	// la position de départ : tassée (du mou dans le plan) et froissée (relief le long de la normale) ;
 	// le coussin garde sa forme bombée (ConstruireCoussin)
 	for (uint32 j = 0; j < (coussin ? 0u : ny); ++j)
@@ -791,12 +884,19 @@ int main(int argc, char **argv) {
 				p += en * (P.froA * Bruit(u, v, P.froL, P.froG));
 			cloth.SetPosition(k, p);
 		}
+	// (04/12/2026, tissus-xpbd-4) la ligne d'épaule tenue par le cintre (Patron::epingleRangee)
+	if (P.epingleRangee >= 0 && (uint32)P.epingleRangee < ny && !coussin)
+		for (uint32 i = 0; i < nx; ++i)
+			cloth.Pin((uint32)P.epingleRangee * nx + i, true);
 	for (uint32 k = 0; k < (uint32)P.formes.Size(); ++k)
 		cloth.colliders.PushBack(P.formes[k]);
 	NkBodyProximity prox;
 	const uint32 nmt = (uint32)P.mi.Size() / 3;
 	if (nmt > 0) {
 		prox.Build(P.mv.Data(), (uint32)P.mv.Size(), P.mi.Data(), nmt);
+		// (04/12/2026) mutation « ancien_signe » : le côté lu sur UN triangle (NkBodySDF.h, pseudoNormal = faux).
+		// Elle vaut aussi pour l'AUDIT ci-dessous (même requête) : l'audit de l'ancien signe compte ses faux « dedans ».
+		prox.pseudoNormal = !Egal(mutation, "ancien_signe");
 		if (!Egal(mutation, "sans_maillage"))
 			cloth.bodyProx = &prox;
 	}
@@ -809,6 +909,10 @@ int main(int argc, char **argv) {
 		  "frottement %g, %u x %u, auto %d, mutation « %s »\n",
 		  P.nom, nx, ny, (double)P.ep, (double)P.cStruct, (double)P.cCis, (double)P.cFlex, (double)q.damping,
 		  (double)P.frott, P.sousPas, P.iterations, q.selfCollision ? 1 : 0, mutation);
+	// J.Fmt("# amortissement de flexion zeta %g (1 = critique, XPBD eq. 26)\n", (double)q.bendDamping); // (04/12/2026)
+	// (04/12/2026, tissus-xpbd-4) l'éq. 26 est écartée : c'est la vitesse de la flèche (NkCloth.h, bendDamping)
+	J.Fmt("# amortissement de flexion zeta %g (1 = critique, vitesse de la fleche)\n", (double)q.bendDamping);
+	J.Fmt("# frottement_mode patron %d (-1 absent, 0 cumul, 1 passe, 2 hybride)\n", P.frottMode);
 	J.Fmt("# t K U E vmax etirement contacts auto_contacts sdf_contacts penet_formes penet_sdf dmin_auto\n");
 	const uint32 nPas = (uint32)(P.duree / P.dt + 0.5f);
 	const uint32 tous = P.journalPas > 0.f ? (uint32)(P.journalPas / P.dt + 0.5f) : 1u;
@@ -816,7 +920,39 @@ int main(int argc, char **argv) {
 	// la rampe de la pression (Patron::pRampe) : le premier pas se fait SANS la contrainte de volume (cible 0),
 	// son volume (le coussin cousu, bombé) est le départ de la rampe
 	const bool rampe = coussin && P.pCible > 0.f && P.pRampe > 0.f && !Egal(mutation, "sans_rampe");
+	// (04/12/2026) le PRÉGONFLAGE (Patron::preGonflage) : sans gravité, amortissement fort, la cible pleine ; puis
+	// les vitesses remises à zéro (SetPosition garde la position et annule la vitesse). Le journal le dit.
+	if (coussin && P.pCible > 0.f && P.preGonflage > 0.f && !Egal(mutation, "sans_pregonflage")) {
+		const NkVec3f g0 = q.gravity;
+		const float32 a0 = q.damping;
+		// (04/12/2026, tissus-xpbd-5) « pose » : la gravité reste (Patron::prePose) ; avant : toujours nulle
+		const bool pose = P.prePose && !Egal(mutation, "preg_sans_pesanteur");
+		if (!pose)
+			q.gravity = {0.f, 0.f, 0.f};
+		q.damping = 30.f;
+		const uint32 nPre = (uint32)(P.preGonflage / P.dt + 0.5f);
+		// (04/12/2026, tissus-xpbd-5) les contacts avec les maillages à la PREMIÈRE image du prégonflage et à sa fin :
+		// posée, la pièce s'assoit pendant le prégonflage ; O2 (« plus de contacts qu'au départ ») compare à ce départ
+		uint32 sdfDebut = 0u;
+		for (uint32 s = 1; s <= nPre; ++s) {
+			cloth.Step(P.dt, -(float32)(nPre - s + 1) * P.dt);
+			if (s == 1)
+				sdfDebut = cloth.Stats().sdfContacts;
+		}
+		const float32 vPre = cloth.Stats().volume, vmaxPre = cloth.Stats().maxSpeed;
+		const uint32 sdfFin = cloth.Stats().sdfContacts;
+		for (uint32 k = 0; k < cloth.ParticleCount(); ++k)
+			cloth.SetPosition(k, cloth.Positions()[k]);
+		q.gravity = g0;
+		q.damping = a0;
+		J.Fmt("# pregonflage %.2f s%s : volume %.6f m3 (cible %.6f, %.1f %%), vmax %.4f m/s avant la remise a zero ; "
+			  "sdf_contacts_debut=%u sdf_contacts_fin=%u\n",
+			  (double)P.preGonflage, pose ? " pose (gravite gardee)" : "", (double)vPre, (double)P.pCible,
+			  (double)(100.f * vPre / P.pCible), (double)vmaxPre, sdfDebut, sdfFin);
+	}
 	float32 vDepart = 0.f;
+	// (04/12/2026, tissus-xpbd-4) le témoin du frottement hybride, cumulé sur la chute (NkClothStats::frictionKineticPassUses)
+	unsigned long long kinPasse = 0ull;
 	if (rampe)
 		q.volumeTarget = 0.f;
 	for (uint32 s = 1; s <= nPas; ++s) {
@@ -826,6 +962,7 @@ int main(int argc, char **argv) {
 		}
 		cloth.Step(P.dt, (float32)s * P.dt);
 		const NkClothStats &st = cloth.Stats();
+		kinPasse += st.frictionKineticPassUses; // (04/12/2026, tissus-xpbd-4)
 		if (rampe && s == 1)
 			vDepart = st.volume > 0.f ? st.volume : P.pCible;
 		if (!(st.kineticEnergy == st.kineticEnergy) || st.maxSpeed > 1e3f) {
@@ -847,14 +984,21 @@ int main(int argc, char **argv) {
 	// ── l'audit de la forme finale ──
 	float32 dmin = 1e30f;
 	uint32 dedans = 0;
+	// (04/12/2026) le second témoin, sans code commun avec la requête : le NOMBRE D'ENROULEMENT du maillage de
+	// collision (NkBodySDF::WindingNumber, exact sur des groupes fermés) pour chaque particule lue « dedans ».
+	// dedans_enroulement = celles qui le sont VRAIMENT ; l'écart = des signes faux de la requête.
+	uint32 dedansEnr = 0;
 	if (nmt > 0)
 		for (uint32 k = 0; k < npt; ++k) {
 			float32 d = 0.f;
 			NkVec3f nn{};
 			if (prox.Query(X[k], 0.5f, d, nn)) {
 				dmin = d < dmin ? d : dmin;
-				if (d < 0.f)
+				if (d < 0.f) {
 					++dedans;
+					if (NkBodySDF::WindingNumber(X[k], P.mv.Data(), P.mi.Data(), nmt) > 0.5f)
+						++dedansEnr;
+				}
 			}
 		}
 	float32 penForme = 0.f;
@@ -929,13 +1073,71 @@ int main(int argc, char **argv) {
 										  GM, false);
 	}
 	const NkClothStats &st = cloth.Stats();
-	J.Fmt("AUDIT groupes_retournes=%u ", P.retournes);
+	J.Fmt("AUDIT groupes_retournes=%u dedans_enroulement=%u ", P.retournes, dedansEnr);
 	J.Fmt("particules=%u triangles_maillage=%u epaisseur=%.5f dmin_maillage=%.5f dedans_maillage=%u "
 		  "penet_formes=%.5f inter_auto=%u inter_maillage=%u etirement_max=%.5f K_final=%.6e vmax_final=%.5f "
 		  "fini=%d volume=%.6f pression=%.3f coussin=%d\n",
 		  npt, nmt, (double)P.ep, (double)(nmt > 0 ? dmin : 0.f), dedans, (double)penForme, interAuto, interMaillage,
 		  (double)st.maxStretch, (double)st.kineticEnergy, (double)st.maxSpeed, fini ? 1 : 0, (double)st.volume,
 		  (double)st.pressure, coussin ? 1 : 0);
+	// (04/12/2026, tissus-xpbd-4) le frottement que le solveur a FAIT (lu sur le tissu à la fin, et compté pendant la
+	// chute), à côté de ce que le patron demandait : un réglage d'objet écrasé par un défaut commun se lit ici
+	J.Fmt("FROTTEMENT patron=%d cumul=%d cinetique_passe=%d kin_passe=%llu\n", P.frottMode,
+		  cloth.params.frictionSubstepDepth ? 1 : 0, cloth.params.frictionKineticPass ? 1 : 0, kinPasse);
+	// (tissus-xpbd-3, 04/12) les cinq particules les plus rapides à la fin, dans le repère de la scène : le plaid de la
+	// couette piquée restait à 0,18 m/s pour une énergie de 2,7e-4 J (quelques particules qui vibrent, pas un drap qui
+	// glisse) ; ce relevé dit OÙ, pour chercher la cause sur la forme du support plutôt que de la deviner.
+	{
+		const NkVec3f *Vv = cloth.Velocities();
+		uint32 top[5] = {0, 0, 0, 0, 0};
+		float32 tv[5] = {-1.f, -1.f, -1.f, -1.f, -1.f};
+		for (uint32 k = 0; k < npt; ++k) {
+			float32 v = Vv[k].Len();
+			uint32 id = k;
+			for (uint32 m = 0; m < 5; ++m)
+				if (v > tv[m]) {
+					const float32 tvm = tv[m];
+					const uint32 tim = top[m];
+					tv[m] = v;
+					top[m] = id;
+					v = tvm;
+					id = tim;
+				}
+		}
+		J.Fmt("RAPIDES");
+		for (uint32 m = 0; m < 5 && tv[m] >= 0.f; ++m) {
+			const NkVec3f p = X[top[m]] + centre;
+			J.Fmt(" %u:(%.4f,%.4f,%.4f)=%.4f", top[m], (double)p.x, (double)p.y, (double)p.z, (double)tv[m]);
+		}
+		J.Fmt("\n");
+	}
+	// (04/12/2026) la trace : les 24 derniers sous-pas de la particule suivie, chaque phase en mm (sa norme, puis sa
+	// composante verticale), la vitesse de fin en m/s, les passages en contact
+	if (q.trace && trace.count > 0) {
+		J.Fmt("# TRACE particule %u (i %d j %d) : sous-pas, y debut (m), pred, dist, vol, auto, col, depart (mm : "
+			  "norme/vertical), v fin (m/s), passages contact, passages corps\n",
+			  trace.particle, P.traceI, P.traceJ);
+		const uint32 nRing = 64u;
+		// (04/12 ; avant : 24 sous-pas, moins d'une demi-période de la vibration du plaid ; l'anneau entier)
+		const uint32 nAff = trace.count < nRing ? trace.count : nRing;
+		for (uint32 m = trace.count - nAff; m < trace.count; ++m) {
+			const NkClothTraceSub &s = trace.ring[m % nRing];
+			const NkVec3f pr = s.predicted - s.start;
+			J.Fmt("TRACE %u y %.5f pred %.3f/%.3f dist %.3f/%.3f vol %.3f/%.3f auto %.3f/%.3f col %.3f/%.3f "
+				  "depart %.3f/%.3f v %.4f (%.4f %.4f %.4f) contacts %u corps %u\n",
+				  m, (double)(s.start.y + centre.y), (double)(1e3f * pr.Len()), (double)(1e3f * pr.y),
+				  (double)(1e3f * s.dist.Len()), (double)(1e3f * s.dist.y), (double)(1e3f * s.volume.Len()),
+				  (double)(1e3f * s.volume.y), (double)(1e3f * s.self.Len()), (double)(1e3f * s.self.y),
+				  (double)(1e3f * s.col.Len()), (double)(1e3f * s.col.y), (double)(1e3f * s.prevShift.Len()),
+				  (double)(1e3f * s.prevShift.y), (double)s.vel.Len(), (double)s.vel.x, (double)s.vel.y,
+				  (double)s.vel.z, s.contactPasses, s.bodyPasses);
+			// le premier passage du corps (maillage) : la distance signée lue, la poussée, la part rendue au départ (mm)
+			if (s.bodyPasses > 0)
+				J.Fmt("TRACE_CORPS %u d %.3f poussee %.3f exces %.3f n (%.3f %.3f %.3f)\n", m, (double)(1e3f * s.bodyD[0]),
+					  (double)(1e3f * s.bodyPush[0]), (double)(1e3f * s.bodyExces[0]), (double)s.bodyN[0].x,
+					  (double)s.bodyN[0].y, (double)s.bodyN[0].z);
+		}
+	}
 
 	// ── le .obj cuit (repère de la scène) ──
 	// (coussin : les nx ny sommets du dessus d'abord, dans l'ordre de la grille, puis l'intérieur du dessous ;
