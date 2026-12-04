@@ -17,8 +17,15 @@ name: Documentation, miroir sur rihen-universe.com
 
 # page_build : après chaque publication de GitHub Pages (un push sur gh-pages). Ce flux vit sur main : un « push »
 # sur gh-pages ne le lancerait pas, car GitHub lit les flux d'un push dans la branche poussée, et gh-pages n'en a pas.
+# workflow_run (04/12/2026) : page_build n'a RIEN lancé après la publication de gh-pages 706c535c (06:27) ; le miroir a
+# dû partir à la main (exécution 47281479093). On écoute donc aussi la fin du flux de GitHub qui publie Pages
+# (« pages-build-deployment »), et seulement s'il a réussi (condition du travail ci-dessous). page_build est gardé :
+# le groupe de concurrence sérialise un éventuel double départ, et une copie de plus ne change rien au serveur.
 on:
   page_build:
+  workflow_run:
+    workflows: ["pages-build-deployment"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +37,7 @@ concurrency:
 
 jobs:
   miroir:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
