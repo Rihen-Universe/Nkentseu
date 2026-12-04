@@ -1,0 +1,6 @@
+par defaut : neutre
+archviz_chaude : actif ; gris moyen 180 180 180 -> 203 180 158 (milliemes, lineaire)
+table .cube : lue (taille 2)
+blanc par la table inverse -> 0 0 0
+table tronquee : refusee
+par la table : 204 180 159 (milliemes)
