@@ -9,6 +9,7 @@
 #include "NKRHI/Core/NkGpuPolicy.h"
 #include "NKContainers/Functional/NkFunction.h"
 #include "NKLogger/NkLog.h"
+#include "NKRHI/Core/NkLiaisonsOrphelines.h" // (02/12/2026, trr23)
 #include "NKMemory/NkAllocator.h"
 #include "NKSL/ShaderConvert/NkShaderConvert.h" // NkShaderCache : cache du DXIL/DXBC compilé
 #include <cstring>
@@ -116,7 +117,27 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
+#ifdef NK_HAS_DXC
+	namespace {
+		bool NkDxcDisponible(); // (trr21) defini plus bas, avec NkDxcCompileHLSL
+	}
+#endif
+
 	bool NkDirectX12Device::Initialize(const NkDeviceInitInfo &init) {
+#ifdef NK_HAS_DXC
+		// (02/12/2026, trr21) LE REFUS TOT ET PROPRE : sans la DXC verifiee a cote de l'executable, DX12 ne demarre pas
+		// (le message DXC INTROUVABLE dit quoi faire). Avant : chaque nuanceur tentait FXC, qui refuse le PBR (X4510), et
+		// l'echec venait 4 minutes plus tard (banc temps-reel-realiste-21_mesures/outils/dx12_refus.sh). NK_DISABLE_DXC
+		// (outil de banc : FXC voulu) garde l'ancien chemin. Rien n'est encore cree ici : rien a liberer.
+		{
+			char coupe[4];
+			const bool fxcVoulu = GetEnvironmentVariableA("NK_DISABLE_DXC", coupe, (DWORD)sizeof(coupe)) > 0;
+			if (!fxcVoulu && !NkDxcDisponible()) {
+				NK_DX12_ERR("le device DX12 REFUSE de demarrer : DXC introuvable (voir DXC INTROUVABLE ci-dessus).\n");
+				return false;
+			}
+		}
+#endif
 		mInit = init;
 		NkGpuPolicy::ApplyPreContext(mInit.context);
 
@@ -334,7 +355,9 @@ namespace nkentseu {
 		// Capacité CBV/SRV/UAV ring portée 32768→65536 (2026-06-23) : le bloc par-draw passe de
 		// 56 à 72 descripteurs (NUM_CBV 16→32). 65536/72 ≈ 910 draws/frame de marge (avant :
 		// 32768/72 ≈ 455). Bien sous la limite matérielle (1M descripteurs CBV/SRV/UAV Tier 1).
-		makeHeap(mCbvSrvUavRing, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 65536, true);
+		// (01/12/2026, trr19) 65536 -> 73728 : le bloc passe de 72 a 80 (NUM_SRV 40) ; 73728 / 80 = 921 dessins, la
+		// marge d'avant (910) gardee. Avant : 65536.
+		makeHeap(mCbvSrvUavRing, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 73728, true);
 		makeHeap(mSamplerRing, D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER, 2048, true);
 		mCbvSrvUavRingHead = 0;
 		mSamplerRingHead = 0;
@@ -1483,6 +1506,87 @@ namespace nkentseu {
 			return reinterpret_cast<void **>(p.GetAddressOf());
 		}
 
+		// (02/12/2026, trr21, 03 h 25) LE CHARGEMENT DE DXC, une fois par processus, sorti de NkDxcCompileHLSL pour que
+		// NkDirectX12Device::Initialize refuse TOT le device sans elle (NkDxcDisponible) : le premier jet laissait FXC tenter
+		// chaque nuanceur, 4 minutes avant l'echec (banc dx12_refus.sh, 03 h 11). Rend DxcCreateInstance, ou nullptr.
+		static NkDxcCreateInstanceFn NkDxcCharger() {
+			static NkDxcCreateInstanceFn createInstance = nullptr;
+			static bool tried = false;
+			if (!tried) {
+				tried = true;
+				// (02/12/2026, trr21) SEULE LA DLL A COTE DE L'EXECUTABLE est chargee, par son chemin complet : celle que la
+				// construction y copie apres en avoir verifie l'empreinte (config/modules.jenga, postbuild Windows ;
+				// Tools/Dxc/copier_dxc.py ; la release Microsoft v1.9.2609, Tools/Dxc/recuperer_dxc.ps1). Plus de recherche
+				// par le PATH (LoadLibraryA("dxcompiler.dll") la faisait), plus de NK_DXCOMPILER ni de %VULKAN_SDK%\Bin :
+				// ceux-ci chargeaient une DLL que personne n'avait verifiee (celle du SDK Vulkan est une 1.9.0 signee LunarG).
+				// Arbitrage du coordinateur, 02/12. Sans la DLL : le message DXC INTROUVABLE (une fois), puis l'ancien repli
+				// FXC, qui refuse les nuanceurs PBR (X4510, 16 echantillonneurs au plus). Banc :
+				// Tests/agents_14-10/temps-reel-realiste-21_mesures/outils/dx12_refus.sh.
+				// Ce qui etait la (noge-rendu-3, 02/12/2026), garde pour memoire :
+				//   HMODULE dll = LoadLibraryA("dxcompiler.dll");
+				//   si echec : NK_DXCOMPILER=<chemin complet>, puis %VULKAN_SDK%\Bin\dxcompiler.dll (LoadLibraryExA,
+				//   LOAD_WITH_ALTERED_SEARCH_PATH) ; sans eux, FXC.
+				HMODULE dll = nullptr;
+				char cheminDxc[MAX_PATH];
+				cheminDxc[0] = '\0';
+				const DWORD n = GetModuleFileNameA(nullptr, cheminDxc, (DWORD)sizeof(cheminDxc));
+				DWORD dossier = 0; // longueur du dossier de l'exe, separateur compris
+				if (n > 0 && n < (DWORD)sizeof(cheminDxc)) {
+					for (DWORD i = 0; i < n; ++i)
+						if (cheminDxc[i] == '\\' || cheminDxc[i] == '/')
+							dossier = i + 1;
+				}
+				const char *nomDll = "dxcompiler.dll";
+				DWORD k = 0;
+				while (nomDll[k] != '\0')
+					++k;
+				if (dossier > 0 && dossier + k < (DWORD)sizeof(cheminDxc)) {
+					for (DWORD i = 0; i <= k; ++i)
+						cheminDxc[dossier + i] = nomDll[i];
+					// LOAD_WITH_ALTERED_SEARCH_PATH : les dependances de la DLL se cherchent d'abord dans SON dossier.
+					dll = LoadLibraryExA(cheminDxc, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+				} else {
+					cheminDxc[0] = '\0';
+				}
+				if (dll)
+					createInstance = (NkDxcCreateInstanceFn)GetProcAddress(dll, "DxcCreateInstance");
+				if (!createInstance)
+					NK_DX12_ERR("DXC INTROUVABLE : %s absente, illisible ou sans DxcCreateInstance. DX12 retombe sur FXC "
+								"(Shader Model 5.1, 16 echantillonneurs au plus) : les nuanceurs PBR ne compileront pas. A "
+								"FAIRE : recuperer la release Microsoft verifiee (Tools\\Dxc\\recuperer_dxc.ps1, hors du "
+								"depot), puis reconstruire l'application avec Jenga : son postbuild copie dxcompiler.dll, "
+								"dxil.dll et leurs licences a cote de l'executable (Tools\\Dxc\\copier_dxc.py). Ou lancer "
+								"avec --backend=vulkan.\n",
+								cheminDxc[0] ? cheminDxc : "dxcompiler.dll (dossier de l'executable inconnu)");
+			}
+			return createInstance;
+		}
+
+		// (trr21) vrai si la DXC a cote de l'executable se charge (le message DXC INTROUVABLE, sinon, une fois)
+		bool NkDxcDisponible() {
+			return NkDxcCharger() != nullptr;
+		}
+
+		// (02/12/2026, trr21, 03 h 45) LE CACHE EMPOISONNE. Le repli FXC rangeait son DXBC (Shader Model 5.1) sous la cle
+		// « dxil_<entree> » ; une course suivante, AVEC DXC, le rechargeait pour certains etages et du DXIL pour d'autres :
+		// CreateGraphicsPipelineState E_INVALIDARG, la scene ne se peint pas (NogeDemo DX12 dans Build, cache du 02/12
+		// 00 h 07 : 69 blobs FXC ; banc des stries, 03 h 39). Vrai si le blob est un conteneur DXBC qui porte une partie
+		// « DXIL » (ce que DXC produit) ; faux pour le DXBC de FXC (parties SHEX / SHDR) ou un blob illisible.
+		bool NkBlobEstDxil(const uint8 *p, usize n) {
+			if (!p || n < 32u || p[0] != 'D' || p[1] != 'X' || p[2] != 'B' || p[3] != 'C')
+				return false;
+			const uint32 parts = (uint32)p[28] | ((uint32)p[29] << 8) | ((uint32)p[30] << 16) | ((uint32)p[31] << 24);
+			for (uint32 i = 0; i < parts; ++i) {
+				const usize o = 32u + 4u * (usize)i;
+				if (o + 4u > n)
+					break;
+				const usize off = (usize)p[o] | ((usize)p[o + 1] << 8) | ((usize)p[o + 2] << 16) | ((usize)p[o + 3] << 24);
+				if (off + 4u <= n && p[off] == 'D' && p[off + 1] == 'X' && p[off + 2] == 'I' && p[off + 3] == 'L')
+					return true;
+			}
+			return false;
+		}
+
 		static bool NkDxcCompileHLSL(const char *src, const wchar_t *profile, const char *entryUtf8,
 									 NkVector<uint8> &out, NkString &errOut) {
 			// Switch diagnostic : NK_DISABLE_DXC=1 force le fallback fxc.
@@ -1490,16 +1594,9 @@ namespace nkentseu {
 				errOut = "dxc desactive (NK_DISABLE_DXC)";
 				return false;
 			}
-			static NkDxcCreateInstanceFn createInstance = nullptr;
-			static bool tried = false;
-			if (!tried) {
-				tried = true;
-				HMODULE dll = LoadLibraryA("dxcompiler.dll");
-				if (dll)
-					createInstance = (NkDxcCreateInstanceFn)GetProcAddress(dll, "DxcCreateInstance");
-			}
+			const NkDxcCreateInstanceFn createInstance = NkDxcCharger();
 			if (!createInstance) {
-				errOut = "dxcompiler.dll indisponible";
+				errOut = "dxcompiler.dll indisponible (voir DXC INTROUVABLE)";
 				return false;
 			}
 
@@ -1613,11 +1710,28 @@ namespace nkentseu {
 				// Clé incluant l'entry point (un même HLSL peut avoir des entries différents).
 				const NkString dxCacheFmt = NkString("dxil_") + entry; // ex. dxil_VSMain
 				const uint64 dxCacheKey = NkShaderCache::ComputeKey(NkString(s.hlslSource), s.stage, dxCacheFmt);
+				// (02/12/2026, trr21) le DXBC de FXC se range sous SA cle (« dxbc_<entree> »), jamais sous celle du DXIL
+				const uint64 dxbcCacheKey =
+					NkShaderCache::ComputeKey(NkString(s.hlslSource), s.stage, NkString("dxbc_") + entry);
+				bool parFxc = false;
 				{
 					auto cached = NkShaderCache::Global().Load(dxCacheKey);
 					if (cached.success && !cached.binary.IsEmpty()) {
-						target->Assign(cached.binary.Data(), (usize)cached.binary.Size());
-						stageCompiled = true;
+#ifdef NK_HAS_DXC
+						// (trr21) un DXBC de FXC range sous la cle du DXIL par un exe d'avant le 02/12 : ignore, recompile
+						// par DXC et reecrit (le cache se guerit seul). Sans DXC (NK_DISABLE_DXC), l'ancien chemin.
+						static uint32 sIgnores = 0;
+						if (NkDxcDisponible() &&
+							!NkBlobEstDxil((const uint8 *)cached.binary.Data(), (usize)cached.binary.Size())) {
+							if (sIgnores++ == 0)
+								NK_DX12_ERR("cache des nuanceurs : un DXBC de FXC sous la cle du DXIL (exe d'avant le "
+											"02/12/2026) ; ignore, recompile par DXC et reecrit.\n");
+						} else
+#endif
+						{
+							target->Assign(cached.binary.Data(), (usize)cached.binary.Size());
+							stageCompiled = true;
+						}
 					}
 				}
 				if (stageCompiled) {
@@ -1661,15 +1775,17 @@ namespace nkentseu {
 						if (s.stage == NkShaderStage::NK_VERTEX)
 							sh.vsBlob = code;
 						stageCompiled = true;
+						parFxc = true; // (trr21) du DXBC : sa propre cle
 #ifdef NK_HAS_DXC
 					}
 #endif
 					// Sauver le DXIL/DXBC compilé (réutilisé aux prochains runs).
+					// (trr21) le DXBC de FXC sous « dxbc_ », que la lecture du DXIL ne voit pas ; avant : toujours dxCacheKey.
 					if (stageCompiled && !target->empty()) {
 						NkShaderConvertResult toCache;
 						toCache.success = true;
 						toCache.binary.Assign(target->Data(), (uint32)target->Size());
-						NkShaderCache::Global().Save(dxCacheKey, toCache);
+						NkShaderCache::Global().Save(parFxc ? dxbcCacheKey : dxCacheKey, toCache);
 					}
 				} // fin else (cache miss -> compile + save)
 			}
@@ -2247,6 +2363,7 @@ namespace nkentseu {
 		}
 		if (!lists.empty())
 			mGraphicsQueue->ExecuteCommandLists((UINT)lists.size(), lists.Data());
+		VerifierRetrait("Submit (ExecuteCommandLists)", S_OK); // (trr23) un retrait ne reste pas muet
 		if (fence.IsValid()) {
 			auto it = mFences.Find(fence.id);
 			if (it) {
@@ -2944,6 +3061,7 @@ namespace nkentseu {
 		const UINT syncInterval = mVsync ? 1u : 0u;
 		const UINT flags = (!mVsync && mAllowTearing && mTearingSupported) ? DXGI_PRESENT_ALLOW_TEARING : 0u;
 		HRESULT phr = mSwapchain->Present(syncInterval, flags);
+		VerifierRetrait("Present", phr); // (trr23) l'erreur nommee de NkIDevice
 		if (FAILED(phr)) {
 			HRESULT rr = mDevice ? mDevice->GetDeviceRemovedReason() : 0;
 			NK_DX12_ERR("Present FAILED hr=0x%X deviceRemovedReason=0x%X\n", (unsigned)phr, (unsigned)rr);
@@ -3159,6 +3277,80 @@ namespace nkentseu {
 	UINT NkDirectX12Device::GetTextureUavIndex(uint64 id) const {
 		auto it = mTextures.Find(id);
 		return it ? it->uavIdx : UINT_MAX;
+	}
+
+	// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkLiaisonsOrphelines.h) -------------------------------------------
+	UINT NkDirectX12Device::LiaisonOrpheline(const char *quoi, uint64 id, UINT nul) {
+		if (NkRhiLiaisonsMutation())
+			return UINT_MAX; // la contre-epreuve du banc : le comportement d'avant (rien de copie, le bloc garde l'ancien)
+		++mLiaisonsOrphelines;
+		if (mLiaisonsOrphelines <= kNkRhiLiaisonsJournalMax)
+			NK_DX12_ERR("LIAISON ORPHELINE : %s #%llu detruit(e) encore lie(e) : descripteur nul a la place (%llu en tout)\n",
+						quoi, (unsigned long long)id, (unsigned long long)mLiaisonsOrphelines);
+		return nul;
+	}
+
+	UINT NkDirectX12Device::SrvTextureLiee(uint64 id) {
+		auto it = mTextures.Find(id);
+		return it ? it->srvIdx : LiaisonOrpheline("texture (SRV)", id, mNullSrvIdx);
+	}
+
+	UINT NkDirectX12Device::UavTextureLiee(uint64 id) {
+		auto it = mTextures.Find(id);
+		return it ? it->uavIdx : LiaisonOrpheline("texture (UAV)", id, mNullUavIdx);
+	}
+
+	UINT NkDirectX12Device::CbvBufferLie(uint64 id) {
+		auto it = mBuffers.Find(id);
+		return it ? it->cbvIdx : LiaisonOrpheline("tampon (CBV)", id, mDefaultCbvIdx);
+	}
+
+	UINT NkDirectX12Device::SrvBufferLie(uint64 id) {
+		auto it = mBuffers.Find(id);
+		return it ? it->srvIdx : LiaisonOrpheline("tampon (SRV)", id, mNullSrvIdx);
+	}
+
+	UINT NkDirectX12Device::UavBufferLie(uint64 id) {
+		auto it = mBuffers.Find(id);
+		return it ? it->uavIdx : LiaisonOrpheline("tampon (UAV)", id, mNullUavIdx);
+	}
+
+	bool NkDirectX12Device::FramebufferUtilisable(uint64 fbId) {
+		auto *fb = mFramebuffers.Find(fbId);
+		if (!fb)
+			return false;
+		if (NkRhiLiaisonsMutation())
+			return true;
+		for (UINT i = 0; i < fb->rtvCount && i < 8; ++i)
+			if (fb->colorTexIds[i] != 0 && !mTextures.Find(fb->colorTexIds[i])) {
+				LiaisonOrpheline("cible de couleur (passe refusee)", fb->colorTexIds[i], 0);
+				return false;
+			}
+		if (fb->depthTexId != 0 && !mTextures.Find(fb->depthTexId)) {
+			LiaisonOrpheline("cible de profondeur (passe refusee)", fb->depthTexId, 0);
+			return false;
+		}
+		return true;
+	}
+
+	// (02/12/2026, trr23, demande de noyaux-vitesse) le retour lu, jamais ignore (voir NkIDevice::NkErreurPeripherique)
+	void NkDirectX12Device::VerifierRetrait(const char *ou, HRESULT hr) {
+		if (mErreurPeripherique != NkErreurPeripherique::NK_AUCUNE || NkRhiSoumissionMutation())
+			return;
+		const HRESULT rr = mDevice ? mDevice->GetDeviceRemovedReason() : S_OK;
+		if (SUCCEEDED(hr) && SUCCEEDED(rr))
+			return;
+		if (SUCCEEDED(rr) && (hr == DXGI_STATUS_OCCLUDED || hr == DXGI_ERROR_WAS_STILL_DRAWING))
+			return; // pas des erreurs : une fenetre cachee, une image pas encore prete
+		const HRESULT code = FAILED(rr) ? rr : hr;
+		NkErreurPeripherique e = NkErreurPeripherique::NK_SOUMISSION_REFUSEE;
+		if (code == DXGI_ERROR_DEVICE_REMOVED || code == DXGI_ERROR_DEVICE_HUNG || code == DXGI_ERROR_DEVICE_RESET ||
+			code == DXGI_ERROR_DRIVER_INTERNAL_ERROR)
+			e = NkErreurPeripherique::NK_PERIPHERIQUE_PERDU;
+		else if (code == E_OUTOFMEMORY)
+			e = NkErreurPeripherique::NK_MEMOIRE_EPUISEE;
+		if (NoterErreurPeripherique(e, ou, (int64)(uint32)code))
+			NK_DX12_ERR("ERREUR DU PERIPHERIQUE : %s\n", mErreurPeripheriqueTexte);
 	}
 
 	UINT NkDirectX12Device::GetSamplerHeapIndex(uint64 id) const {

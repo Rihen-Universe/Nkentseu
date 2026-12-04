@@ -69,6 +69,15 @@ namespace nkentseu {
 			void UpdateBuffer(NkBufferHandle, uint64, uint64, const void *) override {
 			} // TODO: ID3D11DeviceContext::UpdateSubresource
 
+			/// @brief (02/12/2026, trr26) Remplit les mots de 32 bits de [offset, offset + size) avec `value` (le contrat
+			/// de Vulkan, vkCmdFillBuffer : multiples de 4 ; size = UINT64_MAX : jusqu'a la fin). Un tampon de stockage
+			/// seulement (vue RAW). Un refus est ecrit dans le journal et ne touche a rien.
+			/// @param buffer Le tampon a remplir.
+			/// @param value La valeur de chaque mot.
+			/// @param offset Le premier octet (multiple de 4).
+			/// @param size Le nombre d'octets (multiple de 4), ou UINT64_MAX.
+			void ClearBuffer(NkBufferHandle buffer, uint32 value, uint64 offset, uint64 size) override;
+
 			void BindVertexBuffer(uint32 b, NkBufferHandle buf, uint64 off) override;
 			void BindVertexBuffers(uint32 first, const NkBufferHandle *bufs, const uint64 *offs, uint32 n) override;
 			void BindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 off) override;
@@ -125,6 +134,12 @@ namespace nkentseu {
 			bool mPendingClearColor = false; // un clear couleur a été demandé (loadOp CLEAR)
 			bool mPendingClearDepth = false;
 			uint8 mPushCpu[256] = {}; // shadow CPU des push constants (uploadé en b13)
+			// (trr26) Les vues RAW des effacements (ClearBuffer) de l'enregistrement : la liste differee les lit a son
+			// execution ; rendues au prochain Begin ou Reset, ou a la destruction. Pleine : ClearBuffer refuse (journal).
+			static constexpr uint32 kVuesEffacementMax = 32;
+			ID3D11UnorderedAccessView *mVuesEffacement[kVuesEffacementMax] = {};
+			uint32 mNbVuesEffacement = 0;
+			void LibererVuesEffacement();
 	};
 
 } // namespace nkentseu

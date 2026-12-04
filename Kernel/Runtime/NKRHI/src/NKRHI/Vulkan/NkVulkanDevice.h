@@ -107,6 +107,12 @@ namespace nkentseu {
 			NkRenderPassHandle renderPassHandle{};	  // Handle public du meme RP (pour GetFramebufferRenderPass)
 			uint32 colorCount = 0;					  // # color attachments du RP associe
 			bool hasDepth = false;					  // RP a-t-il un depth attachment
+			// (02/12/2026, trr23) les textures des vues du VkFramebuffer, et la verification (NkLiaisonsOrphelines.h) :
+			// une cible detruite rend le framebuffer ORPHELIN, et la passe est refusee.
+			uint64 texIds[9] = {};
+			uint32 nTex = 0;
+			uint64 generation = 0;
+			bool orphelin = false;
 	};
 
 	struct NkVkDescSetLayout {
@@ -117,6 +123,21 @@ namespace nkentseu {
 	struct NkVkDescSet {
 			VkDescriptorSet set = VK_NULL_HANDLE;
 			uint64 layoutId = 0;
+			// (02/12/2026, trr23) ce que le jeu lie, par identifiant (cle = liaison | element << 16) : quand une texture,
+			// un tampon ou un echantillonneur est detruit, la generation du dispositif monte, et le jeu est reverifie a sa
+			// prochaine liaison ; ORPHELIN, il est refuse (NkLiaisonsOrphelines.h). Au-dela de kMaxLiens elements (un
+			// tableau sans liaison fixe), les suivants ne sont pas suivis : limite connue.
+			struct Lien {
+					uint32 cle = 0;
+					uint64 texId = 0;
+					uint64 bufId = 0;
+					uint64 sampId = 0;
+			};
+			static constexpr uint32 kMaxLiens = 48;
+			Lien liens[kMaxLiens];
+			uint32 nLiens = 0;
+			uint64 generation = 0;
+			bool orphelin = false;
 	};
 
 	struct NkVkFenceObj {
@@ -313,6 +334,30 @@ namespace nkentseu {
 			uint32 GetVkPipelineSamples(uint64 id) const;
 			NkPipelineHandle VariantePipelineEchantillons(NkPipelineHandle p, uint32 echantillons, NkRenderPassHandle rp);
 			VkDescriptorSet GetVkDescSet(uint64 id) const;
+			// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkLiaisonsOrphelines.h) : faux = le jeu (le framebuffer) lie
+			// une ressource detruite ; la liaison (la passe) est alors refusee, comptee et journalisee.
+			bool JeuUtilisable(uint64 setId);
+			bool FramebufferUtilisable(uint64 fbId);
+			uint64 LiaisonsOrphelines() const {
+				return mLiaisonsOrphelines;
+			}
+			/// @brief (trr23) Les objets vivants (textures, tampons, echantillonneurs, pipelines, jeux, framebuffers).
+			uint64 ObjetsVivants() const {
+				return (uint64)mTextures.Size() + (uint64)mBuffers.Size() + (uint64)mSamplers.Size() +
+					   (uint64)mPipelines.Size() + (uint64)mDescSets.Size() + (uint64)mFramebuffers.Size();
+			}
+			/// @brief (trr23, demande de noyaux-vitesse) Le retour d'un appel Vulkan LU : un echec devient l'erreur nommee
+			/// de NkIDevice (la premiere, journalisee). Rend r.
+			VkResult VerifierResultat(const char *ou, VkResult r);
+			/// @brief (trr23) Le banc des erreurs : le MEME chemin que vkQueueSubmit, sans rien soumettre.
+			void BancSimulerRetour(const char *ou, VkResult r) {
+				VerifierResultat(ou, r);
+			}
+			/// @brief (trr24, demande de noyaux-vitesse) Vrai si le retour de l'appel nomme `ou` a ete lu par
+			/// VerifierResultat depuis la creation du dispositif. Le releve n'est tenu qu'avec NK_RHI_RETOURS_LUS=1
+			/// (NkRhiRetoursLus) : sans elle, rend toujours faux.
+			/// @param ou le nom de l'appel, compare au texte (« vkQueueSubmit (EndOneShot) »...).
+			bool RetourLu(const char *ou) const;
 			bool IsComputePipeline(uint64 id) const;
 			NkTextureDesc GetTextureDesc(uint64 id) const;
 			NkBufferDesc GetBufferDesc(uint64 id) const;
@@ -408,6 +453,13 @@ namespace nkentseu {
 			}
 
 			NkAtomic<uint64> mNextId{0};
+			// (02/12/2026, trr23) les liaisons orphelines
+			uint64 mGenerationDestructions = 1; // monte a chaque texture, tampon ou echantillonneur detruit
+			uint64 mLiaisonsOrphelines = 0;
+			// (02/12/2026, trr24) les appels dont le retour a ete lu (NK_RHI_RETOURS_LUS=1 seulement) : des litteraux,
+			// gardes par leur adresse, journalises a l'extinction
+			const char *mRetoursLus[32] = {};
+			uint32 mNbRetoursLus = 0;
 
 			NkVector<VkExtensionProperties> mExtensions;
 

@@ -53,6 +53,12 @@ namespace nkentseu {
 			uint32 maxComputeGroupSizeY = 1024;
 			uint32 maxComputeGroupSizeZ = 64;
 			uint32 maxComputeSharedMemory = 32768;
+			/// (02/12/2026, trr23, demande de noyaux-vitesse) le nombre MAXIMAL de groupes d'un Dispatch, par axe
+			/// (Vulkan : maxComputeWorkGroupCount ; DX11 et DX12 : 65535 par axe, D3D11_CS_DISPATCH_MAX_THREAD_GROUPS_
+			/// PER_DIMENSION ; OpenGL : GL_MAX_COMPUTE_WORK_GROUP_COUNT ; Metal et logiciel : la valeur par defaut).
+			uint32 maxComputeWorkGroupCountX = 65535;
+			uint32 maxComputeWorkGroupCountY = 65535;
+			uint32 maxComputeWorkGroupCountZ = 65535;
 			uint32 maxDescriptorSets = 4;
 			uint32 maxSamplerAnisotropy = 16;
 			// Combien d'echantillonneurs l'etage FRAGMENT peut adresser.
@@ -515,6 +521,76 @@ namespace nkentseu {
 
 			virtual void ResetFrameStats() {
 			}
+
+			// =========================================================================
+			// (02/12/2026, trr23, demande de noyaux-vitesse) LES ERREURS DU PERIPHERIQUE, jamais un silence : le retour
+			// d'une soumission (vkQueueSubmit, la presentation, l'attente d'une barriere, le retrait DX11/DX12) est lu ;
+			// la PREMIERE erreur est gardee, nommee, et journalisee au niveau erreur (une fois). Un appareil perdu le
+			// reste : l'application le lit ici au lieu de deviner.
+			// =========================================================================
+			enum class NkErreurPeripherique : uint32 {
+				NK_AUCUNE = 0,			   ///< tout va bien
+				NK_PERIPHERIQUE_PERDU = 1, ///< VK_ERROR_DEVICE_LOST, DXGI_ERROR_DEVICE_REMOVED / HUNG / RESET
+				NK_MEMOIRE_EPUISEE = 2,	   ///< VK_ERROR_OUT_OF_*_MEMORY, E_OUTOFMEMORY
+				NK_SOUMISSION_REFUSEE = 3  ///< tout autre echec d'une soumission
+			};
+
+			/// @brief La premiere erreur du peripherique (NK_AUCUNE tant que tout va bien).
+			NkErreurPeripherique GetErreurPeripherique() const {
+				return mErreurPeripherique;
+			}
+
+			/// @brief Le texte de la premiere erreur : son nom, l'appel qui l'a rendue et le code du dorsal (vide sinon).
+			const char *GetErreurPeripheriqueTexte() const {
+				return mErreurPeripheriqueTexte;
+			}
+
+			/// @brief Le nom court d'une erreur du peripherique (« aucune », « peripherique perdu »...).
+			static const char *NomErreurPeripherique(NkErreurPeripherique e) {
+				switch (e) {
+					case NkErreurPeripherique::NK_AUCUNE:
+						return "aucune";
+					case NkErreurPeripherique::NK_PERIPHERIQUE_PERDU:
+						return "peripherique perdu";
+					case NkErreurPeripherique::NK_MEMOIRE_EPUISEE:
+						return "memoire epuisee";
+					default:
+						return "soumission refusee";
+				}
+			}
+
+		protected:
+			/// @brief Garde la PREMIERE erreur (les suivantes ne l'ecrasent pas) et rend vrai si c'est elle.
+			/// @param e l'erreur ; @param ou l'appel du dorsal (« vkQueueSubmit »...) ; @param code son code brut.
+			bool NoterErreurPeripherique(NkErreurPeripherique e, const char *ou, int64 code) {
+				if (e == NkErreurPeripherique::NK_AUCUNE || mErreurPeripherique != NkErreurPeripherique::NK_AUCUNE)
+					return false;
+				mErreurPeripherique = e;
+				// le texte, sans la bibliotheque du C : « <nom> (<ou>, code 0x<hex>) »
+				uint32 n = 0;
+				auto ajouter = [&](const char *s) {
+					while (s && *s && n + 1 < sizeof(mErreurPeripheriqueTexte))
+						mErreurPeripheriqueTexte[n++] = *s++;
+				};
+				ajouter(NomErreurPeripherique(e));
+				ajouter(" (");
+				ajouter(ou);
+				ajouter(", code 0x");
+				const uint64 v = (uint64)code;
+				for (int32 k = 15; k >= 0; --k) {
+					const uint32 h = (uint32)((v >> (k * 4)) & 0xF);
+					if (n + 1 < sizeof(mErreurPeripheriqueTexte) && (h != 0 || k < 8))
+						mErreurPeripheriqueTexte[n++] = (char)(h < 10 ? '0' + h : 'A' + (h - 10));
+				}
+				ajouter(")");
+				mErreurPeripheriqueTexte[n] = 0;
+				return true;
+			}
+
+			NkErreurPeripherique mErreurPeripherique = NkErreurPeripherique::NK_AUCUNE;
+			char mErreurPeripheriqueTexte[128] = {};
+
+		public:
 
 			// Nommage des ressources pour les outils de débogage
 			virtual void SetDebugName(NkBufferHandle buf, const char *name) {

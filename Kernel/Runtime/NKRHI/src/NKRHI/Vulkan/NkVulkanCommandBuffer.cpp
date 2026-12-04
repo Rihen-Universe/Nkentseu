@@ -51,6 +51,8 @@ namespace nkentseu {
 			return false;
 		}
 		mRecording = true;
+		mJeuxRejetes = 0; // (trr23)
+		mPasseRejetee = false;
 		if (mDev) // (18/11/2026) le chrono GPU : la remise a zero de la tranche de l'image, hors passe de rendu
 			mDev->VkChronoDebutCommandes(mCmdBuf);
 		return true;
@@ -79,6 +81,12 @@ namespace nkentseu {
 		const VkFramebuffer vkFb = mDev->GetVkFB(fb.id);
 		if (vkFb == VK_NULL_HANDLE)
 			return false;
+		// (02/12/2026, trr23) une cible detruite encore liee : la passe est REFUSEE (le VkFramebuffer garde une vue
+		// liberee) ; ses traces sont sautes et EndRenderPass ne ferme rien. NkLiaisonsOrphelines.h.
+		if (!mDev->FramebufferUtilisable(fb.id)) {
+			mPasseRejetee = true;
+			return false;
+		}
 
 		// Fallback : si l'appelant passe un renderPass null, on utilise celui
 		// associe au framebuffer (stocke a sa creation). C'est la convention
@@ -128,6 +136,10 @@ namespace nkentseu {
 	}
 
 	void NkVulkanCommandBuffer::EndRenderPass() {
+		if (mPasseRejetee) { // (trr23) la passe refusee n'a rien ouvert
+			mPasseRejetee = false;
+			return;
+		}
 		vkCmdEndRenderPass(mCmdBuf);
 	}
 
@@ -230,6 +242,14 @@ namespace nkentseu {
 	}
 
 	void NkVulkanCommandBuffer::BindDescriptorSet(NkDescSetHandle set, uint32 idx, uint32 *off, uint32 cnt) {
+		// (02/12/2026, trr23) un jeu qui lie une ressource detruite est REFUSE (jamais lie : sa vue est liberee) ; les
+		// traces qui suivent sont sautes jusqu'a une liaison saine au meme indice. NkLiaisonsOrphelines.h.
+		const uint32 bit = idx < 32 ? (1u << idx) : 0u;
+		if (!mDev->JeuUtilisable(set.id)) {
+			mJeuxRejetes |= bit;
+			return;
+		}
+		mJeuxRejetes &= ~bit;
 		VkDescriptorSet ds = mDev->GetVkDescSet(set.id);
 		auto bp = mIsCompute ? VK_PIPELINE_BIND_POINT_COMPUTE : VK_PIPELINE_BIND_POINT_GRAPHICS;
 		vkCmdBindDescriptorSets(mCmdBuf, bp, mBoundLayout, idx, 1, &ds, cnt, off);
@@ -295,28 +315,41 @@ namespace nkentseu {
 	}
 
 	// ── Draw (les publiques comptent dans NkICommandBuffer, patron NVI) ──────────
+	// (02/12/2026, trr23) chaque trace et chaque envoi est saute tant qu'un jeu refuse ou une passe refusee tient
 	void NkVulkanCommandBuffer::DrawImpl(uint32 v, uint32 i, uint32 fv, uint32 fi) {
+		if (mJeuxRejetes != 0 || mPasseRejetee)
+			return;
 		vkCmdDraw(mCmdBuf, v, i, fv, fi);
 	}
 
 	void NkVulkanCommandBuffer::DrawIndexedImpl(uint32 idx, uint32 inst, uint32 fi, int32 vo, uint32 fInst) {
+		if (mJeuxRejetes != 0 || mPasseRejetee)
+			return;
 		vkCmdDrawIndexed(mCmdBuf, idx, inst, fi, vo, fInst);
 	}
 
 	void NkVulkanCommandBuffer::DrawIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) {
+		if (mJeuxRejetes != 0 || mPasseRejetee)
+			return;
 		vkCmdDrawIndirect(mCmdBuf, mDev->GetVkBuffer(buf.id), off, cnt, stride);
 	}
 
 	void NkVulkanCommandBuffer::DrawIndexedIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) {
+		if (mJeuxRejetes != 0 || mPasseRejetee)
+			return;
 		vkCmdDrawIndexedIndirect(mCmdBuf, mDev->GetVkBuffer(buf.id), off, cnt, stride);
 	}
 
 	// ── Compute ───────────────────────────────────────────────────────────────────
 	void NkVulkanCommandBuffer::Dispatch(uint32 gx, uint32 gy, uint32 gz) {
+		if (mJeuxRejetes != 0)
+			return;
 		vkCmdDispatch(mCmdBuf, gx, gy, gz);
 	}
 
 	void NkVulkanCommandBuffer::DispatchIndirect(NkBufferHandle buf, uint64 off) {
+		if (mJeuxRejetes != 0)
+			return;
 		vkCmdDispatchIndirect(mCmdBuf, mDev->GetVkBuffer(buf.id), off);
 	}
 

@@ -6,6 +6,7 @@
 #include "NkOpenglDevice.h"
 #include "NkOpenglCommandBuffer.h"
 #include "NKRHI/Core/NkGpuPolicy.h"
+#include "NKRHI/Core/NkLiaisonsOrphelines.h" // (02/12/2026, trr24) NkRhiRetoursLus, NkRhiSoumissionMutation
 #include "NKLogger/NkLog.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKContainers/Associative/NkUnorderedMap.h"
@@ -1307,6 +1308,13 @@ namespace nkentseu {
 				mCaps.maxComputeGroupSizeZ = (uint32)v;
 			if (NkGLQueryCap(GL_MAX_COMPUTE_SHARED_MEMORY_SIZE, v))
 				mCaps.maxComputeSharedMemory = (uint32)v;
+			// (02/12/2026, trr23, demande de noyaux-vitesse) le nombre maximal de groupes d'un Dispatch, par axe
+			if (NkGLQueryCapIndexed(GL_MAX_COMPUTE_WORK_GROUP_COUNT, 0, v))
+				mCaps.maxComputeWorkGroupCountX = (uint32)v;
+			if (NkGLQueryCapIndexed(GL_MAX_COMPUTE_WORK_GROUP_COUNT, 1, v))
+				mCaps.maxComputeWorkGroupCountY = (uint32)v;
+			if (NkGLQueryCapIndexed(GL_MAX_COMPUTE_WORK_GROUP_COUNT, 2, v))
+				mCaps.maxComputeWorkGroupCountZ = (uint32)v;
 		} else {
 			mCaps.maxStorageBufferRange = 0;
 			mCaps.minStorageBufferAlign = 0;
@@ -1314,6 +1322,9 @@ namespace nkentseu {
 			mCaps.maxComputeGroupSizeY = 0;
 			mCaps.maxComputeGroupSizeZ = 0;
 			mCaps.maxComputeSharedMemory = 0;
+			mCaps.maxComputeWorkGroupCountX = 0; // (trr23) pas de calcul
+			mCaps.maxComputeWorkGroupCountY = 0;
+			mCaps.maxComputeWorkGroupCountZ = 0;
 		}
 
 		// -- anisotropie : extension, absente du coeur WebGL2 ------------------
@@ -3531,6 +3542,8 @@ namespace nkentseu {
 			GLDescSet *set = mDescSets.Find(w.set.id);
 			if (!set)
 				continue;
+			if (w.binding >= GLDescSet::kMaxLiaisons) // (trr19) garde : jamais hors du tableau
+				continue;
 			auto &b = set->bindings[w.binding];
 			b.type = w.type;
 			if (w.buffer.IsValid()) {
@@ -3566,6 +3579,8 @@ namespace nkentseu {
 		const NkDescriptorSetLayoutDesc &layout = layoutObj->desc;
 		for (uint32 i = 0; i < layout.bindings.Size(); i++) {
 			auto &lb = layout.bindings[i];
+			if (lb.binding >= GLDescSet::kMaxLiaisons) // (trr19) garde : jamais hors du tableau
+				continue;
 			auto &b = ds.bindings[lb.binding];
 			switch (b.type) {
 				case NkDescriptorType::NK_UNIFORM_BUFFER:
@@ -3756,6 +3771,29 @@ namespace nkentseu {
 			glFlush();
 		}
 #endif
+		// (02/12/2026, trr24, demande de noyaux-vitesse) LA PERTE DU CONTEXTE, lue apres la presentation : un contexte
+		// reinitialise par le pilote (GL_GUILTY / INNOCENT / UNKNOWN_CONTEXT_RESET) devient l'erreur nommee de NkIDevice
+		// (GetErreurPeripherique, « peripherique perdu »), la premiere, journalisee une fois. LIMITE : sans contexte
+		// robuste (strategie LOSE_CONTEXT_ON_RESET), le pilote peut ne jamais la signaler (GL_NO_ERROR) ; l'appel reste
+		// sans danger. Contre-epreuve : NK_RHI_SOUMISSION_MUTATION ; banc : NK_RHI_GL_PERTE_SIMULEE (voir
+		// NkLiaisonsOrphelines.h).
+		if (glad_glGetGraphicsResetStatus && !NkRhiSoumissionMutation()) {
+			GLenum etat = glad_glGetGraphicsResetStatus();
+			const char *ou = "glGetGraphicsResetStatus (SubmitAndPresent)";
+			static bool sReleveDit = false;
+			if (NkRhiRetoursLus() && !sReleveDit) {
+				sReleveDit = true;
+				NK_GL_LOG("RETOUR LU : %s\n", ou);
+			}
+			static bool sSimulee = false;
+			if (etat == GL_NO_ERROR && NkRhiGlPerteSimulee() && !sSimulee) {
+				sSimulee = true;
+				etat = GL_UNKNOWN_CONTEXT_RESET;
+				ou = "glGetGraphicsResetStatus (SubmitAndPresent) (banc)";
+			}
+			if (etat != GL_NO_ERROR && NoterErreurPeripherique(NkErreurPeripherique::NK_PERIPHERIQUE_PERDU, ou, (int64)etat))
+				NK_GL_ERR("ERREUR DU PERIPHERIQUE : %s\n", mErreurPeripheriqueTexte);
+		}
 	}
 
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_HARMONYOS)
