@@ -25,7 +25,7 @@ In the editor: select the entity, then **Add component > Mirror 2D**; its two bo
 
 In Blueprint, the **Set Flip (Miroir)** node (Sprite category) takes the entity and the two boxes. In C++, the component fields by name:
 
-```cpp
+```cpp fragment
 // Face the wanted direction (side view): the last direction is kept when the key is released.
 const float x = GetActionValue("Avancer"); // the walking axis: -1 (left) to 1 (right)
 if (x > 0.1f || x < -0.1f) {

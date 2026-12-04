@@ -184,7 +184,7 @@ Unkeny.SetFieldInt(Unkeny.FindByName("Menu"), "NkUiTheme", "accent", 16711935)  
 Unkeny.SetFieldInt(Unkeny.FindByName("Menu"), "NkUiTheme", "accent", 16711935);         // C#
 ```
 
-```cpp
+```cpp fragment
 Unkeny::SetFieldInt(Unkeny::FindByName("Menu"), "NkUiTheme", "accent", 16711935);       // AngelScript
 SetFieldInt(FindByName("Menu"), "NkUiTheme", "accent", 16711935);                       // C++ (Unkeny::Script)
 ```
@@ -340,7 +340,7 @@ role per block (`Button "play" { ... }`), its properties inside. Unkeny reads it
 The compiled example, checked by its bench, is `Engine/Unkeny/exemples/interface_nkgui.cpp` (in the Unkeny
 repository):
 
-```cpp
+```cpp fragment
 const char *doc = "nkgui 0.4\n"
                   "widgets {\n"
                   "  VBox \"colonne\" {\n"

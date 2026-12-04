@@ -198,7 +198,7 @@ autre plateforme, il est retiré. Le jour où notre C# tournera ailleurs, une fo
 
 ## Le hasard et le balayage dans les scripts
 
-Les fonctions de l'ABI mineure 13 (voir [les scènes](unkeny-scenes.md), « Le hasard et le balayage ») sont aussi
+Les fonctions de l'ABI mineure 13 (voir [les scènes](@/manuel/engine/unkeny-scenes), « Le hasard et le balayage ») sont aussi
 celles des scripts texte et du Blueprint. Le générateur est celui de l'hôte : le C++, le Blueprint et les quatre
 langages tirent dans la MÊME suite, et la même graine la rejoue.
 
@@ -232,7 +232,7 @@ Le banc qui le prouve : `UnkenyPlayer --selftest`, (h1) à (h3), avec ses contre
 
 ## Les scènes et les caméras dans les scripts
 
-Les scripts texte parlent aux scènes et aux caméras avec les noms du C++ (voir [les scènes](unkeny-scenes.md)). En
+Les scripts texte parlent aux scènes et aux caméras avec les noms du C++ (voir [les scènes](@/manuel/engine/unkeny-scenes)). En
 Lua, Python et C# : `Unkeny.LoadScene(...)` ; en AngelScript : `Unkeny::LoadScene(...)`.
 
 | Ce que tu veux | L'appel | Ce qu'il rend |

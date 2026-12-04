@@ -1,6 +1,6 @@
 ---
 titre: NKRHI: DX12 and the DXC compiler
-resume: Why the DX12 backend needs Microsoft's DXC compiler, where it comes from, how to fetch and verify it, and how an application finds it.
+resume: Why the DX12 backend needs Microsoft's DXC compiler, where it comes from, how to download and verify it, and how an application finds it.
 ordre: 51
 cles: nkrhi dx12 directx dxc dxcompiler dxil fxc shaders shader model signature authenticode
 ---
@@ -25,7 +25,7 @@ These DLLs never go into the git repository.
 ## Fetching and verifying it
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Dxc\recuperer_dxc.ps1 -Destination C:\Rihen\outils_ext\dxc_v1.9.2609
+powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Dxc\recuperer_dxc.ps1 -Destination C:\outils_ext\dxc_v1.9.2609
 ```
 
 The script refuses a destination inside the repository, then checks, before any use:

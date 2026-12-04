@@ -27,18 +27,18 @@ scène **à faire soi-même**. Les scènes prêtes portent un autre nom (`G01_Ev
 
 | Chapitre | Ce qu'il essaie | La page du manuel |
 | --- | --- | --- |
-| G01 | les événements : le début, une minuterie, la possession, une action (Sauter) | [les événements du jeu](unkeny-evenements-du-jeu.md) |
-| G02 | lire et écrire le champ d'un composant par son nom | [les événements du jeu](unkeny-evenements-du-jeu.md) |
-| G03 | le hasard qu'on peut rejouer (la graine) et le déplacement avec balayage | [les événements du jeu](unkeny-evenements-du-jeu.md) |
-| G04 | changer de scène | [les scènes](unkeny-scenes.md) |
-| G05 | une transition écrite par toi | [les scènes](unkeny-scenes.md) |
-| G06 | le script de scène, et l'héritage des Blueprints (Call Parent Event) | [les scènes](unkeny-scenes.md) |
-| G07 | les caméras : la principale, le refus, l'inclinaison, le glissement | [les caméras](unkeny-cameras-2d.md), [dans les scripts](unkeny-cameras-scripts.md) |
-| G08 | la 2.5D : un pion qui saute | [la 2.5D](unkeny-2-5d.md) |
-| G09 | le miroir : se tourner du côté où l'on va | [le miroir](unkeny-miroir-et-mobile.md) |
-| G10 | Dash, Fantôme et Traînée | [les capacités](unkeny-capacites-2d.md) |
-| G11 | Lancer sur un téléphone, un émulateur ou le navigateur | [Lancer sur](unkeny-lancer-sur.md) |
-| G12 | Jouer et Simuler : le monde qui avance sans pion, l'arrêt qui rend la scène, le passage de l'un à l'autre | [Jouer et Simuler](unkeny-jouer-et-simuler.md) |
+| G01 | les événements : le début, une minuterie, la possession, une action (Sauter) | [les événements du jeu](@/manuel/engine/unkeny-evenements-du-jeu) |
+| G02 | lire et écrire le champ d'un composant par son nom | [les événements du jeu](@/manuel/engine/unkeny-evenements-du-jeu) |
+| G03 | le hasard qu'on peut rejouer (la graine) et le déplacement avec balayage | [les événements du jeu](@/manuel/engine/unkeny-evenements-du-jeu) |
+| G04 | changer de scène | [les scènes](@/manuel/engine/unkeny-scenes) |
+| G05 | une transition écrite par toi | [les scènes](@/manuel/engine/unkeny-scenes) |
+| G06 | le script de scène, et l'héritage des Blueprints (Call Parent Event) | [les scènes](@/manuel/engine/unkeny-scenes) |
+| G07 | les caméras : la principale, le refus, l'inclinaison, le glissement | [les caméras](@/manuel/engine/unkeny-cameras-2d), [dans les scripts](@/manuel/engine/unkeny-cameras-scripts) |
+| G08 | la 2.5D : un pion qui saute | [la 2.5D](@/manuel/engine/unkeny-2-5d) |
+| G09 | le miroir : se tourner du côté où l'on va | [le miroir](@/manuel/engine/unkeny-miroir-et-mobile) |
+| G10 | Dash, Fantôme et Traînée | [les capacités](@/manuel/engine/unkeny-capacites-2d) |
+| G11 | Lancer sur un téléphone, un émulateur ou le navigateur | [Lancer sur](@/manuel/engine/unkeny-lancer-sur) |
+| G12 | Jouer et Simuler : le monde qui avance sans pion, l'arrêt qui rend la scène, le passage de l'un à l'autre | [Jouer et Simuler](@/manuel/engine/unkeny-jouer-et-simuler) |
 
 ## Les scripts texte, dans l'éditeur
 

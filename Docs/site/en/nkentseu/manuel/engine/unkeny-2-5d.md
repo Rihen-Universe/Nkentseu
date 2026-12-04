@@ -102,7 +102,7 @@ The shadow is the largest part (two smoothed discs per pawn); a Release build is
 ## What is not there yet
 
 - Wind does not bend an entity in depth; a 2D mesh does not lie on the ground.
-- (Done on 02/12/2026.) A script reads and writes the fields of `NkProfondeur2D` and `NkDe2D` by name, like those of any component of the scene (see "Reading and writing a component field" in [the game events](unkeny-evenements-du-jeu.md)): `Unkeny.SetFieldFloat(Unkeny.Self(), "NkProfondeur2D", "vitesseZ", 6)` makes it jump, `Unkeny.SetFieldBool(die, "NkDe2D", "lancer", true)` throws the die, and `Unkeny.GetFieldInt(die, "NkDe2D", "valeur")` reads its face.
+- (Done on 02/12/2026.) A script reads and writes the fields of `NkProfondeur2D` and `NkDe2D` by name, like those of any component of the scene (see "Reading and writing a component field" in [the game events](@/manuel/engine/unkeny-evenements-du-jeu)): `Unkeny.SetFieldFloat(Unkeny.Self(), "NkProfondeur2D", "vitesseZ", 6)` makes it jump, `Unkeny.SetFieldBool(die, "NkDe2D", "lancer", true)` throws the die, and `Unkeny.GetFieldInt(die, "NkDe2D", "valeur")` reads its face.
 
 ## The bench
 

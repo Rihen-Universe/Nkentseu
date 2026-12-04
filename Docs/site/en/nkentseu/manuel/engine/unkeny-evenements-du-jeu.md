@@ -195,7 +195,7 @@ removed. The day our C# runs elsewhere, one function changes (`NkPlateformeJeuCS
 
 ## Randomness and sweeping in scripts
 
-The functions of ABI minor 13 (see [scenes](unkeny-scenes.md), "Randomness and sweeping") are also those of the
+The functions of ABI minor 13 (see [scenes](@/manuel/engine/unkeny-scenes), "Randomness and sweeping") are also those of the
 text scripts and of Blueprint. The generator is the host's: C++, Blueprint and the four languages draw from the SAME
 sequence, and the same seed replays it.
 
@@ -229,7 +229,7 @@ solver drives it): to say a wall was hit, write to the Journal or set a field. T
 
 ## Scenes and cameras in scripts
 
-Text scripts talk to scenes and cameras with the C++ names (see [scenes](unkeny-scenes.md)). In Lua, Python and C#:
+Text scripts talk to scenes and cameras with the C++ names (see [scenes](@/manuel/engine/unkeny-scenes)). In Lua, Python and C#:
 `Unkeny.LoadScene(...)`; in AngelScript: `Unkeny::LoadScene(...)`.
 
 | What you want | The call | What it returns |

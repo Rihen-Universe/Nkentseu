@@ -94,7 +94,7 @@ minimap above the big view), and `NkEcranVersMondeCamera2D` gives the world poin
 
 ## In C++
 
-```cpp
+```cpp fragment
 #include "Unkeny/Jeu/NkUnkenyCameras.h"
 
 // A minimap at the top right that may not become main.

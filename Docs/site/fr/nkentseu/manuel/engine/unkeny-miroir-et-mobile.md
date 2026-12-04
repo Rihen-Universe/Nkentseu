@@ -25,7 +25,7 @@ Dans l'éditeur : choisis l'entité, puis **Ajouter un composant > Miroir 2D** ;
 
 En Blueprint, le nœud **Set Flip (Miroir)** (catégorie Sprite) prend l'entité et les deux cases. En C++, l'accès aux champs des composants par leur nom :
 
-```cpp
+```cpp fragment
 // Se tourner vers la direction voulue (de côté) : la dernière direction est gardée quand on lâche.
 const float x = GetActionValue("Avancer"); // l'axe de marche : -1 (gauche) a 1 (droite)
 if (x > 0.1f || x < -0.1f) {

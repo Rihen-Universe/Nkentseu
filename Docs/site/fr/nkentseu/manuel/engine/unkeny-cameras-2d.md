@@ -95,7 +95,7 @@ mini-carte par-dessus la grande vue), et `NkEcranVersMondeCamera2D` rend le poin
 
 ## En C++
 
-```cpp
+```cpp fragment
 #include "Unkeny/Jeu/NkUnkenyCameras.h"
 
 // Une mini-carte en haut à droite, qui ne peut pas devenir principale.

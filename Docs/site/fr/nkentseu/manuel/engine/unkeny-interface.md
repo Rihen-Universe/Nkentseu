@@ -187,7 +187,7 @@ Unkeny.SetFieldInt(Unkeny.FindByName("Menu"), "NkUiTheme", "accent", 16711935)  
 Unkeny.SetFieldInt(Unkeny.FindByName("Menu"), "NkUiTheme", "accent", 16711935);         // C#
 ```
 
-```cpp
+```cpp fragment
 Unkeny::SetFieldInt(Unkeny::FindByName("Menu"), "NkUiTheme", "accent", 16711935);       // AngelScript
 SetFieldInt(FindByName("Menu"), "NkUiTheme", "accent", 16711935);                       // C++ (Unkeny::Script)
 ```
@@ -342,7 +342,7 @@ un rôle par bloc (`Button "jouer" { ... }`), ses propriétés dedans. Unkeny le
 
 L'exemple compilé, vérifié par son banc, est `Engine/Unkeny/exemples/interface_nkgui.cpp` (dans le dépôt d'Unkeny) :
 
-```cpp
+```cpp fragment
 const char *doc = "nkgui 0.4\n"
                   "widgets {\n"
                   "  VBox \"colonne\" {\n"

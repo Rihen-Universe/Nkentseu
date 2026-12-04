@@ -27,7 +27,7 @@ A bit field read by the TAA shaders (`pp_taa.frag.nksl`, and `pp_taau.frag.nksl`
 
 `-1` (the default) or `0`: no variant, the previous TAA. Noge sets `7168` (all three). Example:
 
-```cpp
+```cpp fragment
 NkRendererConfig c = NkRendererConfig::ForGame(api, width, height);
 c.postProcess.taa = true;
 c.postProcess.taaVariantes = 7168;
@@ -56,7 +56,7 @@ Two measurement variables tune what happens under the mask:
 The mask covers each leaf card, cut-out holes included: this pass does not have the texture. It is the foliage region,
 the one that flickers. Example, on top of Noge's variants:
 
-```cpp
+```cpp fragment
 c.postProcess.taaVariantes = 7168 + 8192;
 ```
 
