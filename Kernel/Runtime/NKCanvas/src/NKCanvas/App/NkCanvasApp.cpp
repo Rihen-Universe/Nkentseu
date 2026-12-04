@@ -73,6 +73,14 @@ namespace nkentseu {
 					mCapturePath = a.SubStr(10);
 				} else if (a.StartsWith("--capture-frame=")) {
 					mCaptureFrame = NkString(a.SubStr(16)).ToInt32();
+				} else if (a.StartsWith("--lissage=")) {
+					// (03/12/2026, antialiasing-1) --lissage=N : 0 coupe, 2/4/8 echantillons (Config().lissage)
+					mLissageLigne = NkString(a.SubStr(10)).ToInt32();
+				} else if (a == "--texte-coupe" || a == "--texte-coupe=1") {
+					// (03/12/2026, antialiasing-2) le texte sans lissage (Config().texteCoupe)
+					mTexteCoupeLigne = 1;
+				} else if (a == "--texte-coupe=0") {
+					mTexteCoupeLigne = 0;
 				} else if (a.StartsWith("--densite=")) {
 					// --densite=D : les pixels par point que l'application recoit (NkLayoutInfo::density).
 					const float32 d = NkString(a.SubStr(10)).ToFloat32();
@@ -543,6 +551,38 @@ namespace nkentseu {
 			NkContextDesc desc;
 			desc.api = mBackendResolu;
 			ChoisirLaCarte(desc);
+			// (03/12/2026, antialiasing-1) LE LISSAGE DE LA FENETRE, sur chaque dorsal qui sait le faire. Avant : DX11
+			// a 4 (son defaut), OpenGL a 0, Vulkan a 1 ; les formes pleines et les images tournees sortaient en
+			// escalier partout sauf sur DX11. Contre-epreuve des bancs : --lissage=0.
+			{
+				int32 l = mConfig.lissage;
+				if (mLissageLigne != -2) {
+					l = mLissageLigne;
+				} else if (const char *e = env::GetEnvVar("NK_LISSAGE")) {
+					if (e[0] >= '0' && e[0] <= '9')
+						l = NkString(e).ToInt32();
+				}
+				if (l < 0)
+					l = LissageParDefaut();
+				if (l == 1)
+					l = 0; // un echantillon, c'est sans lissage
+				if (l > 8)
+					l = 8;
+				mLissage = l;
+				PoserLissage(desc, l);
+			}
+			// (03/12/2026, antialiasing-2) LE TEXTE COUPE, resolu avant les polices (NkCanvasGuiApp le lit a leur
+			// televersement) : la ligne de commande, puis l'environnement, puis la configuration.
+			{
+				bool t = mConfig.texteCoupe;
+				if (mTexteCoupeLigne >= 0) {
+					t = mTexteCoupeLigne == 1;
+				} else if (const char *e = env::GetEnvVar("NK_TEXTE_COUPE")) {
+					if (e[0] == '0' || e[0] == '1')
+						t = e[0] == '1';
+				}
+				mTexteCoupe = t;
+			}
 
 			// Les dorsaux a essayer, dans l'ordre. Un seul, sauf sur macOS quand
 			// le dorsal vient du defaut de la plateforme : l'ordre complet
@@ -600,7 +640,65 @@ namespace nkentseu {
 			// Le backend RETENU, pas celui demande : quand les deux different,
 			// c'est la seule ligne qui permet de le savoir.
 			logger.Info("[nkcanvasapp] {0} — backend graphique retenu = {1}", mConfig.title, NkGraphicsApiName(desc.api));
+			// (03/12/2026, antialiasing-1) Ce que la fenetre a VRAIMENT obtenu (le meme nombre : DX11 rend sa cible
+			// telle quelle, OpenGL lit GL_SAMPLES ; -1 : un dorsal sans MSAA dans NKCanvas).
+			{
+				NkIGraphicsContext *ctx = mTarget->GetContext();
+				const int32 r = ctx != nullptr ? ctx->ChangerEchantillons(mLissage >= 2 ? static_cast<uint32>(mLissage) : 1u) : -1;
+				mEchantillons = r >= 1 ? r : 1;
+				logger.Info("[nkcanvasapp] lissage {0} : MSAA x{1} obtenu sur {2}{3}", mLissage, mEchantillons,
+							NkGraphicsApiName(desc.api),
+							(mLissage >= 2 && mEchantillons < 2) ? " (ce dorsal n'en a pas : seule la frange des traits lisse)" : "");
+			}
 			return true;
+		}
+
+		// (03/12/2026, antialiasing-1) Le lissage dans la description du contexte. `l` : 0 coupe, sinon les echantillons.
+		void NkCanvasApp::PoserLissage(NkContextDesc &desc, int32 l) noexcept {
+			const uint32 n = l >= 2 ? static_cast<uint32>(l) : 0u;
+			desc.dx11.msaaSamples = n >= 2u ? n : 1u;
+			desc.opengl.msaaSamples = static_cast<int32>(n);
+			// Vulkan de NKCanvas ne lit pas encore ce champ (pas de MSAA) : il est pose pour le jour ou il le lira.
+			// Metal n'est PAS touche : son MSAA n'est pas eprouve, et ce poste ne peut pas l'essayer.
+			desc.vulkan.msaaSamples = n >= 2u ? static_cast<int32>(n) : 1;
+		}
+
+		int32 NkCanvasApp::LissageParDefaut() noexcept {
+#if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_IOS) ||                    \
+	defined(NKENTSEU_PLATFORM_HARMONYOS)
+			return 2;
+#else
+			return 4;
+#endif
+		}
+
+		// (03/12/2026, antialiasing-2) Le texte coupe que le dorsal d'interface applique. La contre-epreuve des bancs
+		// (NK_LISSAGE_MUTATION=texte-ignore) le lit sans le transmettre : un banc qui reste vert sous elle ne prouve rien.
+		bool NkCanvasApp::TexteCoupePourLeDorsal() const noexcept {
+			if (!mTexteCoupe)
+				return false;
+			const char *m = env::GetEnvVar("NK_LISSAGE_MUTATION");
+			if (m != nullptr && NkString(m) == "texte-ignore")
+				return false;
+			return true;
+		}
+
+		bool NkCanvasApp::ChangerLissage(int32 lissage) {
+			int32 l = lissage < 0 ? LissageParDefaut() : lissage;
+			if (l == 1)
+				l = 0;
+			if (l > 8)
+				l = 8;
+			mLissage = l;
+			NkIGraphicsContext *ctx = mTarget != nullptr ? mTarget->GetContext() : nullptr;
+			const int32 r = ctx != nullptr ? ctx->ChangerEchantillons(l >= 2 ? static_cast<uint32>(l) : 1u) : -1;
+			// coupe sans MSAA a couper (Vulkan, DX12, logiciel de NKCanvas) : deja fait
+			const bool toutDeSuite = (l < 2) ? (r == 1 || (r < 0 && mEchantillons <= 1)) : (r >= 2);
+			if (r >= 1)
+				mEchantillons = r;
+			logger.Info("[nkcanvasapp] lissage change en {0} : MSAA x{1}{2}", l, mEchantillons,
+						toutDeSuite ? "" : " (le MSAA de ce dorsal ne change qu'au prochain demarrage ; la frange suit)");
+			return toutDeSuite;
 		}
 
 		// =====================================================================
@@ -629,6 +727,7 @@ namespace nkentseu {
 				NkContextDesc desc;
 				desc.api = mBackendResolu;
 				ChoisirLaCarte(desc);
+				PoserLissage(desc, mLissage); // (03/12/2026, antialiasing-1) la cible refaite garde son lissage
 				mTarget = alloc.New<NkRenderWindow>(mWindow, desc);
 				if (mTarget != nullptr && !mTarget->IsValid()) {
 					alloc.Delete(mTarget);
