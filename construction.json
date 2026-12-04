@@ -1,5 +1,5 @@
 {
- "pages": 154,
+ "pages": 242,
  "exemples": {
   "Foundation/NKPlatform/detection": "ok",
   "Foundation/NKPlatform/environnement_ecrire": "ok",
@@ -7,7 +7,10 @@
   "Foundation/NKPlatform/ordre_des_octets": "ok",
   "Foundation/NKPlatform/processeur": "ok",
   "Foundation/NKPlatform/processeur_resume": "ok",
-  "Foundation/NKPlatform/variables_environnement": "ok"
+  "Foundation/NKPlatform/variables_environnement": "ok",
+  "Runtime/NKRenderer/couronne_voxel": "ok",
+  "Runtime/NKRenderer/etalonnage": "ok",
+  "Runtime/NKRenderer/reglages_post": "ok"
  },
  "anglais_manquant": {},
  "paragraphes_internes_ecartes": 1,

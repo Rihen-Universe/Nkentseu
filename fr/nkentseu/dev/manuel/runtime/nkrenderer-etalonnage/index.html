@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="fr" data-racine="../../../" data-version="dev" data-rien="Rien pour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NKRenderer : l&#x27;étalonnage des couleurs, après le rendu · Nkentseu dev</title>
+<link rel="stylesheet" href="../../../../../../assets/site.css">
+<script src="../../../../../../assets/site.js"></script>
+<script src="../../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../../index.html">
+    <img class="logo-sombre" src="../../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Espaces"><a href="../../../apprendre/index.html">Apprendre</a><a href="../../index.html" class="actif" aria-current="page">Comprendre</a><a href="../../../guides/index.html">Faire</a><a href="../../../reference/index.html">Consulter</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Rechercher dans la doc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Rechercher dans la doc</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a href="../../../../0.1/manuel/runtime/nkrenderer-etalonnage/index.html">0.1.0-beta.11 <span class="mnote">dernière publiée</span></a><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Langue"><a data-l="fr" href="index.html" aria-current="true" lang="fr">FR</a><a data-l="en" href="../../../../../../en/nkentseu/dev/manuel/runtime/nkrenderer-etalonnage/index.html" aria-current="false" lang="en">EN</a></div>
+    <button class="theme" title="Changer de thème" aria-label="Changer de thème"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Comprendre"><div class="titre-arbre">Comprendre</div><a href="../../foundation/nkplatform/index.html">NKPlatform : savoir sur quoi tu tournes</a><a href="../../engine/unkeny-guide-essai/index.html">Unkeny : essayer chaque fonction, en Blueprint et dans les quatre langages de script</a><a href="../../engine/noge-rendu/index.html">Noge : le rendu temps réel et ses réglages</a><a href="../../engine/unkeny-2-5d/index.html">Unkeny : la 2.5D dans le moteur 2D</a><a href="../../engine/noge-scenes-en-script/index.html">Noge : changer de scène depuis un script</a><a href="../../engine/unkeny-miroir-et-mobile/index.html">Unkeny : le miroir d&#x27;un sprite, et le mode mobile de l&#x27;éditeur</a><a href="../../engine/unkeny-capacites-2d/index.html">Unkeny : le dash, le fantôme et la traînée</a><a href="../../engine/unkeny-cameras-2d/index.html">Unkeny : les caméras (principale, secondaires, mini-carte)</a><a href="../../engine/unkeny-cameras-scripts/index.html">Unkeny : les caméras depuis un script</a><a href="../../engine/unkeny-lancer-sur/index.html">Unkeny : lancer le jeu sur un téléphone, un émulateur ou le navigateur</a><a href="../../engine/unkeny-interface/index.html">Unkeny : l&#x27;interface du jeu (menus, HUD, pause)</a><a href="../../engine/unkeny-scripts-editeur/index.html">Unkeny : les scripts dans l&#x27;éditeur (ouvrir, glisser, choisir)</a><a href="../../engine/unkeny-modules-des-scripts/index.html">Unkeny : les modules et bibliothèques C++ des scripts</a><a href="../../engine/unkeny-jouer-et-simuler/index.html">Unkeny : Jouer et Simuler</a><a href="../../engine/unkeny-icones-composants/index.html">Unkeny : les icônes des composants</a><a href="../../engine/unkeny-scenes/index.html">Unkeny : changer de scène en jeu</a><a href="../nkrenderer-reflets-ecran/index.html">NKRenderer : les reflets dans l&#x27;écran, sur chaque dorsal</a><a href="../../engine/unkeny-evenements-du-jeu/index.html">Unkeny : les événements du jeu et de la fenêtre dans tes scripts</a><a href="../nkrhi-dx12-dxc/index.html">NKRHI : DX12 et le compilateur DXC</a><a href="../nkrenderer-taa-ssao-reglages/index.html">NKRenderer : les variantes du TAA et le SSAO au centre du texel</a><a class="actif" href="index.html">NKRenderer : l&#x27;étalonnage des couleurs, après le rendu</a><a href="../nkrenderer-exposition-automatique/index.html">NKRenderer : l&#x27;exposition automatique et les captures reproductibles</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Version de développement, non publiée.</span> Construite depuis main : elle montre ce qui vient (corrections, descriptions écrites depuis la dernière étiquette) et peut changer à chaque commit. <a href="../../../../0.1/manuel/runtime/nkrenderer-etalonnage/index.html">Aller à la version stable 0.1.0-beta.11</a></div><div class="ariane"><a href="../../../index.html">Nkentseu</a><span class="s">/</span><a href="../../index.html">Comprendre</a></div><h1>NKRenderer : l&#x27;étalonnage des couleurs, après le rendu</h1><p class="chapeau">Exposition, balance des blancs, contraste, saturation et vibrance, relevé, gamma et gain, courbes et tables .cube, réunis en une seule loi cuite dans une table 3D, lue par la carte (pp_tonemap) et par le traceur final. Neutre par défaut, au bit près. Dans NKCraft : le groupe « Etalonnage » des Propriétés, enregistré avec la scène.</p><h2 id="ce-que-c-est">Ce que c&#x27;est</h2>
+<p>L&#x27;étalonnage agit <strong>après le rendu</strong>, sur l&#x27;image finie : il change l&#x27;aspect sans rien recalculer de la lumière. On y règle ce que règlent les outils des studios d&#x27;archviz : l&#x27;exposition, la balance des blancs (température, teinte, et des gains par canal), le contraste, la saturation et la vibrance, le relevé, le gamma et le gain (lift, gamma, gain), une courbe de tons et une courbe par canal, puis une table de couleurs <code>.cube</code> (le format d&#x27;Adobe et de Resolve).</p>
+<p>Tout vit dans <code>NKRenderer/Tools/PostProcess/NkEtalonnage.h</code> : les réglages (<code>NkEtalonnage</code>), la loi (<code>NkEtalonnerCouleur</code>), la lecture des fichiers <code>.cube</code> (<code>NkTableCubeLire</code>), trois préréglages nommés (<code>neutre</code>, <code>archviz_chaude</code>, <code>crepuscule</code>) et la cuisson en table (<code>NkEtalonnageCuire</code>).</p>
+<h2 id="une-seule-loi-deux-chemins">Une seule loi, deux chemins</h2>
+<p>La loi s&#x27;applique dans cet ordre, à une couleur linéaire prise après le rendu des tons :</p>
+<ol><li>l&#x27;exposition (la couleur multipliée par 2 puissance EV) ;</li><li>la balance des blancs : la température (rouge contre bleu), la teinte (vert contre magenta) et les gains linéaires ;</li><li>le contraste, en logarithme autour du gris moyen 0,18 ;</li><li>la saturation autour de la luminance (Rec. 709), et la vibrance, qui sature davantage les couleurs ternes ;</li><li>le passage aux valeurs affichées (sRGB), où agissent les réglages suivants, comme dans les outils des studios ;</li><li>le relevé, le gain, puis le gamma, par canal ;</li><li>la courbe maîtresse, puis celle de chaque canal (Hermite monotone : une courbe qui monte ne redescend jamais) ;</li><li>la table <code>.cube</code>, mélangée par sa force ;</li><li>le retour au linéaire.</li></ol>
+<p>Cette loi est <strong>cuite</strong> dans une table 3D de 33 x 33 x 33. Le temps réel la lit sur la carte, dans la passe du rendu des tons (<code>pp_tonemap</code>), là où une table était déjà prévue ; le traceur final la lit sur le processeur, avec la même interpolation, entre le rendu des tons et l&#x27;encodage de l&#x27;image. Les deux chemins appliquent donc la même chose.</p>
+<h2 id="neutre-par-defaut-au-bit-pres">Neutre par défaut, au bit près</h2>
+<p>Les valeurs par défaut ne changent rien (<code>EstNeutre()</code>), et dans ce cas <strong>rien n&#x27;est appliqué</strong> : ni table, ni réglage de la passe. Une scène sans étalonnage rend la même image qu&#x27;avant, au bit près ; le banc le vérifie sur Vulkan, DX11 et OpenGL contre les images de référence.</p>
+<h2 id="la-table-sur-la-carte">La table sur la carte</h2>
+<p>La table est posée par <code>NkPostProcessStack::SetColorGradingLUTReels</code>, en demi-flottants (RGBA16F) : une table de 8 bits indexée par une couleur linéaire perdait les ombres. La couleur que lit la table est linéaire quand la chaîne d&#x27;affichage est sRGB, et encodée par le gamma configuré sinon : <code>GammaCouleurLUT()</code> le dit. Linéaire, la table est <strong>indexée par sa racine carrée</strong>, presque l&#x27;espace affiché : les noeuds se répartissent également entre les ombres et les lumières, et la passe le sait au signe de sa constante (<code>p1.w</code> négatif). Déjà encodée, la couleur sert d&#x27;index telle quelle. La cuisson suit la même règle (<code>NkEtalonnageCuire(..., gammaCouleur, indexRacine)</code>).</p>
+<div class="code" data-exemple="Runtime/NKRenderer/etalonnage"><div class="barre"><span class="fichier">Docs/exemples/Runtime/NKRenderer/etalonnage.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKRenderer) : l&#x27;étalonnage des couleurs (NkEtalonnage.h). Neutre par défaut, un</span>
+<span class="cm">// préréglage appliqué à un gris moyen, une table .cube lue depuis un texte, puis la table cuite que lisent la carte</span>
+<span class="cm">// (pp_tonemap) et le traceur final. Compilé et exécuté à chaque construction de la documentation ; sa sortie est</span>
+<span class="cm">// comparée à etalonnage.attendu. Les couleurs s&#x27;écrivent en millièmes (des entiers : la même sortie partout).</span>
+<span class="pp">#include</span> <span class="st">&quot;NKRenderer/Tools/PostProcess/NkEtalonnage.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">namespace</span> {
+	nkentseu::int32 <span class="fn">Milliemes</span>(nkentseu::float32 v) {
+		<span class="kw">return</span> (nkentseu::int32)(v * <span class="nu">1000</span>.f + <span class="nu">0.5f</span>);
+	}
+} <span class="cm">// namespace</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::renderer;
+
+	<span class="cm">// Les valeurs par défaut ne changent rien : l&#x27;étalonnage n&#x27;est alors PAS appliqué (le rendu reste au bit).</span>
+	<span class="ty">NkEtalonnage</span> e;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;par defaut : {}&quot;</span>, e.<span class="fn">EstNeutre</span>() ? <span class="st">&quot;neutre&quot;</span> : <span class="st">&quot;actif&quot;</span>);
+
+	<span class="cm">// Un préréglage nommé, appliqué à une couleur LINÉAIRE (après le rendu des tons) : un gris moyen.</span>
+	<span class="fn">NkEtalonnagePreregle</span>(<span class="st">&quot;archviz_chaude&quot;</span>, e);
+	float32 gris[<span class="nu">3</span>] = {<span class="nu">0.18f</span>, <span class="nu">0.18f</span>, <span class="nu">0.18f</span>};
+	<span class="fn">NkEtalonnerCouleur</span>(e, <span class="kw">nullptr</span>, gris);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;archviz_chaude : {} ; gris moyen 180 180 180 -&gt; {} {} {} (milliemes, lineaire)&quot;</span>,
+			  e.<span class="fn">EstNeutre</span>() ? <span class="st">&quot;neutre&quot;</span> : <span class="st">&quot;actif&quot;</span>, <span class="fn">Milliemes</span>(gris[<span class="nu">0</span>]), <span class="fn">Milliemes</span>(gris[<span class="nu">1</span>]), <span class="fn">Milliemes</span>(gris[<span class="nu">2</span>]));
+
+	<span class="cm">// Une table .cube (le format d&#x27;Adobe et de Resolve) : ici l&#x27;inverse des couleurs, en 2 x 2 x 2. Un texte mal formé</span>
+	<span class="cm">// est refusé, et le message dit pourquoi.</span>
+	<span class="kw">const</span> <span class="kw">char</span> *texte = <span class="st">&quot;TITLE \&quot;inverse\&quot;\nLUT_3D_SIZE 2\n&quot;</span>
+						<span class="st">&quot;1 1 1\n0 1 1\n1 0 1\n0 0 1\n1 1 0\n0 1 0\n1 0 0\n0 0 0\n&quot;</span>;
+	usize n = <span class="nu">0</span>;
+	<span class="kw">while</span> (texte[n])
+		++n;
+	<span class="ty">NkTableCube</span> cube;
+	<span class="kw">char</span> erreur[<span class="nu">96</span>] = {<span class="nu">0</span>};
+	<span class="kw">const</span> <span class="kw">bool</span> lue = <span class="fn">NkTableCubeLire</span>(texte, n, cube, erreur, <span class="kw">sizeof</span>(erreur));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;table .cube : {} (taille {})&quot;</span>, lue ? <span class="st">&quot;lue&quot;</span> : erreur, (int32)cube.taille);
+	<span class="ty">NkEtalonnage</span> avecTable;
+	avecTable.lutForce = <span class="nu">1</span>.f; <span class="cm">// la table entière</span>
+	float32 blanc[<span class="nu">3</span>] = {<span class="nu">1</span>.f, <span class="nu">1</span>.f, <span class="nu">1</span>.f};
+	<span class="fn">NkEtalonnerCouleur</span>(avecTable, &amp;cube, blanc);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;blanc par la table inverse -&gt; {} {} {}&quot;</span>, <span class="fn">Milliemes</span>(blanc[<span class="nu">0</span>]), <span class="fn">Milliemes</span>(blanc[<span class="nu">1</span>]), <span class="fn">Milliemes</span>(blanc[<span class="nu">2</span>]));
+	<span class="kw">const</span> <span class="kw">bool</span> refusee = !<span class="fn">NkTableCubeLire</span>(<span class="st">&quot;LUT_3D_SIZE 2\n0 0 0\n&quot;</span>, <span class="nu">20</span>, cube, erreur, <span class="kw">sizeof</span>(erreur));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;table tronquee : {}&quot;</span>, refusee ? <span class="st">&quot;refusee&quot;</span> : <span class="st">&quot;acceptee&quot;</span>);
+
+	<span class="cm">// La table cuite (33 x 33 x 33) : celle que NKCraft pose dans pp_tonemap et dans le traceur final. Indexée par la</span>
+	<span class="cm">// racine carrée de la couleur (plus de noeuds dans les ombres), elle rend la même couleur que le calcul direct, à</span>
+	<span class="cm">// l&#x27;interpolation près.</span>
+	<span class="ty">NkVector</span>&lt;float32&gt; table;
+	<span class="kw">const</span> uint32 t = kNkEtalonnageTaille;
+	table.<span class="fn">Resize</span>((usize)t * t * t * <span class="nu">4u</span>);
+	<span class="fn">NkEtalonnageCuire</span>(e, <span class="kw">nullptr</span>, t, table.<span class="fn">Data</span>(), <span class="nu">1</span>.f, <span class="kw">true</span>);
+	float32 parTable[<span class="nu">3</span>] = {<span class="nu">0.18f</span>, <span class="nu">0.18f</span>, <span class="nu">0.18f</span>};
+	<span class="fn">NkEtalonnageLireTable</span>(table.<span class="fn">Data</span>(), t, parTable, <span class="kw">true</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;par la table : {} {} {} (milliemes)&quot;</span>, <span class="fn">Milliemes</span>(parTable[<span class="nu">0</span>]), <span class="fn">Milliemes</span>(parTable[<span class="nu">1</span>]),
+			  <span class="fn">Milliemes</span>(parTable[<span class="nu">2</span>]));
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>par defaut : neutre
+archviz_chaude : actif ; gris moyen 180 180 180 -&gt; 203 180 158 (milliemes, lineaire)
+table .cube : lue (taille 2)
+blanc par la table inverse -&gt; 0 0 0
+table tronquee : refusee
+par la table : 204 180 159 (milliemes)</pre></div></div>
+<h2 id="dans-nkcraft">Dans NKCraft</h2>
+<p>Le groupe <strong>« Etalonnage »</strong> des Propriétés de la scène, sous « Reflets d&#x27;écran » : un préréglage, l&#x27;exposition, la température, la teinte, le contraste, la saturation, la vibrance, le relevé, le gamma et le gain (un curseur maître qui déplace les trois canaux ensemble, la teinte d&#x27;un préréglage reste), la courbe (ombres, tons moyens, lumières), une table <code>.cube</code> choisie parmi celles du projet (« Actualiser » relit le dossier) avec sa force, et le vignettage. La brume de profondeur est le groupe « Brouillard ».</p>
+<p>L&#x27;étalonnage s&#x27;enregistre avec la scène (l&#x27;objet <code>etalonnage</code> des réglages de rendu), et seulement s&#x27;il n&#x27;est pas neutre : une scène neutre garde le fichier d&#x27;avant. La table <code>.cube</code> s&#x27;y écrit par son chemin relatif au projet ; introuvable à l&#x27;ouverture, le reste de l&#x27;étalonnage s&#x27;applique et la console dit pourquoi. Il se compose avec les réglages de l&#x27;argile (leurs gains deviennent des gains linéaires de la balance).</p>
+<p>Les gains de l&#x27;argile et la chaleur de la finition (<code>fin_etalonnage</code>) ont deux tables, et le choix n&#x27;est pas encore fait. Par défaut, l&#x27;ancienne : une table 8 bits de 16 x 16 x 16 qui applique les gains en lumière sRGB. Avec la variable <code>NK_ARGILE_CHAINE=1</code>, la neuve : la table de l&#x27;étalonnage (RGBA16F, 33 x 33 x 33), qui applique les gains dans la lumière de la chaîne, celle que lit la passe du rendu des tons (une puissance 2,2). On a d&#x27;abord cru que l&#x27;ancienne décodait la couleur deux fois ; la mesure l&#x27;a réfuté sur Vulkan, DX11, OpenGL et DX12. Les deux tables donnent la même chaleur sur les quatre dorsaux et ne s&#x27;écartent que de 3 niveaux sur 255 au plus. L&#x27;ancienne reste le défaut pour que les rendus existants ne changent pas ; <code>NK_ARGILE_MUTATION=1</code> la force aussi.</p>
+<p>Pour les bancs, la variable <code>NK_ETALONNAGE</code> l&#x27;emporte sur la scène : <code>identite</code> pose une table qui ne change rien (pour mesurer la table elle-même), un nom de préréglage le pose.</p>
+<h2 id="le-grain-et-la-nettete">Le grain et la netteté</h2>
+<p>Deux réglages du même groupe « Etalonnage », de 0 à 1, éteints par défaut (le rendu reste alors au bit), enregistrés avec la scène (clés <code>grain</code> et <code>nettete</code> de l&#x27;objet « etalonnage »).</p>
+<ul><li><strong>Le grain</strong> (<code>NkPostConfig::filmGrain</code> et <code>filmGrainStr</code>) : après la table de couleurs, chaque pixel est multiplié par <code>1 + 0,25 × force × n × (1 - l)</code>, où <code>n</code> est un bruit fixe du pixel, triangulaire dans ]-1, 1[ (deux tirages du hachage sans trigonométrie de Dave Hoskins), et <code>l</code> la luminance. Il y a moins de grain dans les lumières, et le noir reste noir. La même loi tourne sur le processeur (<code>NkGrainFilm</code>) pour l&#x27;image du traceur final. Le grain est fixe : il ne change pas d&#x27;une image à l&#x27;autre (une capture reste reproductible).</li><li><strong>La netteté</strong> (<code>NkPostConfig::nettete</code>) : la loi de la netteté de sortie d&#x27;E1 (adaptative au contraste, comme le CAS d&#x27;AMD : un lobe négatif sur les quatre voisins, plus faible près du noir et du blanc, et le résultat borné par le minimum et le maximum du voisinage, donc ni halo ni anneau), appliquée dans le rendu des tons juste après ACES. Elle ne tourne pas sous l&#x27;exposition locale, et l&#x27;image du traceur final n&#x27;en a pas.</li></ul>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, non compilé</span></span></div><pre>renderer::<span class="ty">NkPostConfig</span> pp = renderer-&gt;<span class="fn">GetConfig</span>().postProcess;
+pp.filmGrain = <span class="kw">true</span>;
+pp.filmGrainStr = <span class="nu">0.3f</span>; <span class="cm">// le grain</span>
+pp.nettete = <span class="nu">0.5f</span>;      <span class="cm">// la netteté</span>
+renderer-&gt;<span class="fn">SetPostConfig</span>(pp);</pre></div>
+<p>Pour les bancs, <code>NK_GRAIN</code> et <code>NK_NETTETE</code> (de 0 à 1) l&#x27;emportent sur la scène dans NKCraft.</p><footer class="pied-page"><span>© Rihen</span><span>Générée par jenga docs depuis l'étiquette <code>main</code></span><a href="index.md">Cette page en Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Signaler un problème</a></footer></div></main><aside class="toc" aria-label="Sur cette page"><div class="t">Sur cette page</div><a href="#ce-que-c-est">Ce que c&#x27;est</a><a href="#une-seule-loi-deux-chemins">Une seule loi, deux chemins</a><a href="#neutre-par-defaut-au-bit-pres">Neutre par défaut, au bit près</a><a href="#la-table-sur-la-carte">La table sur la carte</a><a href="#dans-nkcraft">Dans NKCraft</a><a href="#le-grain-et-la-nettete">Le grain et la netteté</a></aside></div>
+<div class="voile" role="dialog" aria-label="Rechercher dans la doc">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Rechercher dans la doc" aria-label="Rechercher dans la doc"><kbd>Échap</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">Tout</button><button data-k="R" aria-pressed="false">Référence</button><button data-k="M" aria-pressed="false">Manuel</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutoriels</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span><span>Hors ligne · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

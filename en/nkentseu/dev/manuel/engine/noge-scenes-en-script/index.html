@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="en" data-racine="../../../" data-version="dev" data-rien="Nothing for">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noge: changing scenes from a script · Nkentseu dev</title>
+<link rel="stylesheet" href="../../../../../../assets/site.css">
+<script src="../../../../../../assets/site.js"></script>
+<script src="../../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../../index.html">
+    <img class="logo-sombre" src="../../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Spaces"><a href="../../../apprendre/index.html">Learn</a><a href="../../index.html" class="actif" aria-current="page">Understand</a><a href="../../../guides/index.html">Do</a><a href="../../../reference/index.html">Reference</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Search the docs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Search the docs</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a href="../../../../0.1/manuel/engine/noge-scenes-en-script/index.html">0.1.0-beta.11 <span class="mnote">latest published</span></a><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Language"><a data-l="fr" href="../../../../../../fr/nkentseu/dev/manuel/engine/noge-scenes-en-script/index.html" aria-current="false" lang="fr">FR</a><a data-l="en" href="index.html" aria-current="true" lang="en">EN</a></div>
+    <button class="theme" title="Switch theme" aria-label="Switch theme"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Understand"><div class="titre-arbre">Understand</div><a href="../../foundation/nkplatform/index.html">NKPlatform: know what you run on</a><a href="../unkeny-guide-essai/index.html">Unkeny: try every feature, in Blueprint and in the four script languages</a><a href="../noge-rendu/index.html">Noge: real-time rendering and its settings</a><a href="../unkeny-2-5d/index.html">Unkeny: 2.5D inside the 2D engine</a><a class="actif" href="index.html">Noge: changing scenes from a script</a><a href="../unkeny-miroir-et-mobile/index.html">Unkeny: mirroring a sprite, and the editor&#x27;s mobile mode</a><a href="../unkeny-capacites-2d/index.html">&quot;Unkeny: the dash, the ghost and the trail&quot;</a><a href="../unkeny-cameras-2d/index.html">Unkeny: cameras (main, secondary, minimap)</a><a href="../unkeny-cameras-scripts/index.html">Unkeny: cameras from a script</a><a href="../unkeny-lancer-sur/index.html">Unkeny: run the game on a phone, an emulator or the browser</a><a href="../unkeny-interface/index.html">Unkeny: the game interface (menus, HUD, pause)</a><a href="../unkeny-scripts-editeur/index.html">Unkeny: scripts in the editor (open, drag, choose)</a><a href="../unkeny-modules-des-scripts/index.html">Unkeny: the C++ modules and libraries of scripts</a><a href="../unkeny-jouer-et-simuler/index.html">Unkeny: Play and Simulate</a><a href="../unkeny-icones-composants/index.html">Unkeny: component icons</a><a href="../unkeny-scenes/index.html">Unkeny: changing scenes during play</a><a href="../../runtime/nkrenderer-reflets-ecran/index.html">NKRenderer: screen-space reflections, on every backend</a><a href="../unkeny-evenements-du-jeu/index.html">&quot;Unkeny: game and window events in your scripts&quot;</a><a href="../../runtime/nkrhi-dx12-dxc/index.html">NKRHI: DX12 and the DXC compiler</a><a href="../../runtime/nkrenderer-taa-ssao-reglages/index.html">NKRenderer: TAA variants and SSAO at the texel centre</a><a href="../../runtime/nkrenderer-etalonnage/index.html">NKRenderer: colour grading, after the render</a><a href="../../runtime/nkrenderer-exposition-automatique/index.html">NKRenderer: automatic exposure and reproducible captures</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Development version, not published.</span> Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit. <a href="../../../../0.1/manuel/engine/noge-scenes-en-script/index.html">Go to the stable version 0.1.0-beta.11</a></div><div class="ariane"><a href="../../../index.html">Nkentseu</a><span class="s">/</span><a href="../../index.html">Understand</a></div><h1>Noge: changing scenes from a script</h1><p class="chapeau">nk.LoadScene, nk.ReloadScene and nk.GetSceneName in the five Noge languages (Lua, Python, AngelScript, Blueprint, C#), the deferred load between two frames, the LierScenes link and what happens when it is missing.</p><h1 id="changing-scenes-from-a-script">Changing scenes from a script</h1>
+<p>A Noge script can load another scene, reload the current scene and read its name. This is Unity&#x27;s <code>SceneManager.LoadScene</code> and Unreal&#x27;s <code>Open Level</code>. The three functions have the same name in all five languages.</p>
+<table><thead><tr><th>Function</th><th>What it returns</th></tr></thead><tbody><tr><td><code>nk.LoadScene(name, fade)</code></td><td>true if the request is accepted; <code>fade</code> in seconds, optional (0: instant)</td></tr><tr><td><code>nk.ReloadScene()</code></td><td>true if there is a current scene, and its reload is accepted</td></tr><tr><td><code>nk.GetSceneName()</code></td><td>the name of the current scene, or an empty string</td></tr></tbody></table>
+<h2 id="the-load-is-deferred">The load is deferred</h2>
+<p><code>nk.LoadScene</code> does not destroy the scene right away. The request is <strong>kept</strong>, and the scene changes <strong>between two frames</strong>, after every system (<code>NkSceneManager::Update</code>, called by <code>NkEngineLayer::OnUpdate</code>). Your script is never destroyed in the middle of its own callback.</p>
+<p>Worth knowing: right after <code>nk.LoadScene(&quot;Niveau2&quot;)</code>, <code>nk.GetSceneName()</code> still returns the old name. The new name is read on the next frame. If you request two loads in the same frame, the last one wins.</p>
+<h2 id="examples">Examples</h2>
+<p>In Lua:</p>
+<div class="code"><div class="barre"><span class="fichier">lua</span></div><pre>local Porte = nk.Comportement(&quot;Porte&quot;)
+function Porte:OnTriggerEnter(autre)
+    if nk.GetSceneName() == &quot;Niveau1&quot; then
+        nk.LoadScene(&quot;Niveau2&quot;, 0.5)
+    end
+end</pre></div>
+<p>In Python:</p>
+<div class="code"><div class="barre"><span class="fichier">python</span></div><pre>class Sortie(nk.Comportement):
+    def OnStart(self):
+        if not nk.LoadScene(&quot;Niveau2&quot;):
+            nk.Log(&quot;scene refused&quot;)</pre></div>
+<p>In AngelScript:</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, not compiled</span></span></div><pre><span class="kw">class</span> Recommencer : nk::Comportement {
+    <span class="kw">void</span> <span class="fn">OnStart</span>() {
+        nk::<span class="fn">Log</span>(<span class="st">&quot;reloading &quot;</span> + nk::<span class="fn">GetSceneName</span>());
+        nk::<span class="fn">ReloadScene</span>();
+    }
+}</pre></div>
+<p>In Blueprint, the nodes are <strong>Open Level (by Name)</strong> (<code>nk.LoadScene</code>, inputs <code>nom</code> and <code>fondu</code>), <strong>Reload Current Level</strong> (<code>nk.ReloadScene</code>) and <strong>Get Current Level Name</strong> (<code>nk.GetSceneName</code>), in the Scenes category.</p>
+<p>In C#, they are internal calls of <code>NkECS.Internal</code>:</p>
+<div class="code"><div class="barre"><span class="fichier">csharp</span></div><pre>int kept = Internal.NkCS_LoadScene(&quot;Niveau2&quot;, 0.5f); // 1: kept, 0: refused
+string name = Internal.NkCS_GetSceneName();</pre></div>
+<h2 id="the-link-lierscenes">The link: LierScenes</h2>
+<p>On the C++ side, the game links each language host to the scene manager of its layer:</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, not compiled</span></span></div><pre>scripts::<span class="ty">NkScenesGestionnaire</span> <span class="fn">scenes</span>(layer.<span class="fn">GetSceneManager</span>()); <span class="cm">// lives as long as the link</span>
+luaHost.<span class="fn">LierScenes</span>(&amp;scenes);
+pythonHost.<span class="fn">LierScenes</span>(&amp;scenes);
+ecs::CSharpInternals::<span class="fn">NkCS_LierScenes</span>(&amp;scenes);</pre></div>
+<p><code>NkScenesGestionnaire</code> (<code>Noge/ECS/Scripting/NkScenesGestionnaire.h</code>) turns the requests into <code>NkSceneManager::RequestLoad</code> and <code>RequestReload</code>. The scenes must have been registered with <code>RegisterScene</code>.</p>
+<h2 id="a-refusal-is-always-explained">A refusal is always explained</h2>
+<p>A refusal returns false (or 0, or an empty string), and the host says why in <code>DerniereErreur()</code>:</p>
+<ul><li><strong>no link</strong>: &quot;nk.LoadScene : aucun gestionnaire de scènes lié (LierScenes)&quot;;</li><li><strong>unknown scene</strong>: &quot;nk.LoadScene : scène inconnue : &quot; followed by the name;</li><li><strong>nothing to reload</strong>: &quot;nk.ReloadScene : aucune scène courante&quot;.</li></ul>
+<p>In C#, the message is read in <code>CSharpInternals::NkCS_ErreurScenes()</code>.</p>
+<h2 id="the-scene-systems-follow-the-change">The scene systems follow the change</h2>
+<p>Since 03/12/2026, <code>NkEngineLayer::LoadScene</code> registers the three lifecycle systems (FixedTick, Tick, LateTick) <strong>only once</strong>, and they follow the manager&#x27;s current scene. Before, every load registered three more, which kept the scene of that moment: after a scene change, they called a destroyed scene, and the new one was never called.</p>
+<h2 id="the-proof">The proof</h2>
+<p>The test <code>Engine/Noge/tests/test_scenes_script.cpp</code> (case <code>NogeScenes</code>) plays the same script in the four class languages, then the C# internal calls:</p>
+<ul><li>linked, the exact log is &quot;nom Niveau1, charge 1, encore Niveau1, nom Niveau2, inconnue 0, recharge 1, nom Niveau2&quot;, and the layer does call the new scene;</li><li>not linked, everything is refused, and the error names LierScenes.</li></ul>
+<p>Its counter-tests (<code>NK_WS_MUTATION</code>): <code>sc14_refus_muet</code>, <code>sc14_inconnue_acceptee</code>, <code>sc14_chargement_ignore</code> and <code>sc14_cycle_fige</code> make it fail.</p><footer class="pied-page"><span>© Rihen</span><span>Generated by jenga docs from tag <code>main</code></span><a href="index.md">This page in Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Report a problem</a></footer></div></main><aside class="toc" aria-label="On this page"><div class="t">On this page</div><a href="#the-load-is-deferred">The load is deferred</a><a href="#examples">Examples</a><a href="#the-link-lierscenes">The link: LierScenes</a><a href="#a-refusal-is-always-explained">A refusal is always explained</a><a href="#the-scene-systems-follow-the-change">The scene systems follow the change</a><a href="#the-proof">The proof</a></aside></div>
+<div class="voile" role="dialog" aria-label="Search the docs">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs"><kbd>Esc</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">All</button><button data-k="R" aria-pressed="false">Reference</button><button data-k="M" aria-pressed="false">Manual</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutorials</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span>Offline · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

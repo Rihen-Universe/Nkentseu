@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="fr" data-racine="../../../" data-version="0.1" data-rien="Rien pour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NKRenderer : les variantes du TAA et le SSAO au centre du texel · Nkentseu 0.1</title>
+<link rel="stylesheet" href="../../../../../../assets/site.css">
+<script src="../../../../../../assets/site.js"></script>
+<script src="../../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../../index.html">
+    <img class="logo-sombre" src="../../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Espaces"><a href="../../../apprendre/index.html">Apprendre</a><a href="../../index.html" class="actif" aria-current="page">Comprendre</a><a href="../../../guides/index.html">Faire</a><a href="../../../reference/index.html">Consulter</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Rechercher dans la doc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Rechercher dans la doc</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> 0.1.0-beta.11 <span class="pastille">dernière</span> ▾</button><div class="menu" role="menu"><a class="courant" href="index.html">0.1.0-beta.11 <span class="mnote">dernière publiée</span></a><a href="../../../../dev/manuel/runtime/nkrenderer-taa-ssao-reglages/index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Langue"><a data-l="fr" href="index.html" aria-current="true" lang="fr">FR</a><a data-l="en" href="../../../../../../en/nkentseu/0.1/manuel/runtime/nkrenderer-taa-ssao-reglages/index.html" aria-current="false" lang="en">EN</a></div>
+    <button class="theme" title="Changer de thème" aria-label="Changer de thème"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Comprendre"><div class="titre-arbre">Comprendre</div><a href="../../foundation/nkplatform/index.html">NKPlatform : savoir sur quoi tu tournes</a><a href="../../engine/unkeny-guide-essai/index.html">Unkeny : essayer chaque fonction, en Blueprint et dans les quatre langages de script</a><a href="../../engine/noge-rendu/index.html">Noge : le rendu temps réel et ses réglages</a><a href="../../engine/unkeny-2-5d/index.html">Unkeny : la 2.5D dans le moteur 2D</a><a href="../../engine/noge-scenes-en-script/index.html">Noge : changer de scène depuis un script</a><a href="../../engine/unkeny-miroir-et-mobile/index.html">Unkeny : le miroir d&#x27;un sprite, et le mode mobile de l&#x27;éditeur</a><a href="../../engine/unkeny-capacites-2d/index.html">Unkeny : le dash, le fantôme et la traînée</a><a href="../../engine/unkeny-cameras-2d/index.html">Unkeny : les caméras (principale, secondaires, mini-carte)</a><a href="../../engine/unkeny-cameras-scripts/index.html">Unkeny : les caméras depuis un script</a><a href="../../engine/unkeny-lancer-sur/index.html">Unkeny : lancer le jeu sur un téléphone, un émulateur ou le navigateur</a><a href="../../engine/unkeny-interface/index.html">Unkeny : l&#x27;interface du jeu (menus, HUD, pause)</a><a href="../../engine/unkeny-scripts-editeur/index.html">Unkeny : les scripts dans l&#x27;éditeur (ouvrir, glisser, choisir)</a><a href="../../engine/unkeny-modules-des-scripts/index.html">Unkeny : les modules et bibliothèques C++ des scripts</a><a href="../../engine/unkeny-jouer-et-simuler/index.html">Unkeny : Jouer et Simuler</a><a href="../../engine/unkeny-icones-composants/index.html">Unkeny : les icônes des composants</a><a href="../../engine/unkeny-scenes/index.html">Unkeny : changer de scène en jeu</a><a href="../nkrenderer-reflets-ecran/index.html">NKRenderer : les reflets dans l&#x27;écran, sur chaque dorsal</a><a href="../../engine/unkeny-evenements-du-jeu/index.html">Unkeny : les événements du jeu et de la fenêtre dans tes scripts</a><a href="../nkrhi-dx12-dxc/index.html">NKRHI : DX12 et le compilateur DXC</a><a class="actif" href="index.html">NKRenderer : les variantes du TAA et le SSAO au centre du texel</a><a href="../nkrenderer-etalonnage/index.html">NKRenderer : l&#x27;étalonnage des couleurs, après le rendu</a><a href="../nkrenderer-exposition-automatique/index.html">NKRenderer : l&#x27;exposition automatique et les captures reproductibles</a></nav><main class="contenu "><div class="large"><div class="ariane"><a href="../../../index.html">Nkentseu</a><span class="s">/</span><a href="../../index.html">Comprendre</a></div><h1>NKRenderer : les variantes du TAA et le SSAO au centre du texel</h1><p class="chapeau">Deux réglages de NkPostConfig posés par la configuration, sans variable d&#x27;environnement : les variantes du TAA (taaVariantes) et la lecture du SSAO au centre du texel de profondeur (ssaoCentreTexel), qui ôte les bandes du sol sous OpenGL et Vulkan.</p><h2 id="pourquoi-dans-la-configuration">Pourquoi dans la configuration</h2>
+<p>Jusqu&#x27;au 02/12/2026, ces deux réglages ne se lisaient que dans l&#x27;environnement du processus (<code>NK_TAA_VARIANTE</code>). Un moteur qui voulait les poser (Noge) devait écrire dans cet environnement, que d&#x27;autres parties du programme lisent aussi. Ils sont désormais des champs de <code>NkPostConfig</code> (<code>NKRenderer/Core/NkRendererConfig.h</code>). La variable reste un outil de mesure : posée, elle l&#x27;emporte sur la configuration. La règle tient dans <code>NkPostChoix.h</code>, éprouvée par un banc hors de l&#x27;application (<code>Tests/temps_reel_realiste/outils/banc_post_choix.cpp</code>).</p>
+<h2 id="les-variantes-du-taa-taavariantes">Les variantes du TAA : <code>taaVariantes</code></h2>
+<p>Un champ de bits lu par les nuanceurs du TAA (<code>pp_taa.frag.nksl</code>, et <code>pp_taau.frag.nksl</code> pour l&#x27;agrandissement) :</p>
+<table><thead><tr><th>Bit</th><th>Effet</th></tr></thead><tbody><tr><td>1024</td><td>le poids anti-clignotement d&#x27;Unreal, en mouvement</td></tr><tr><td>2048</td><td>la confiance gardée quand la boîte de voisinage rogne peu</td></tr><tr><td>4096</td><td>l&#x27;image courante filtrée (le noyau du TAA d&#x27;Unreal)</td></tr><tr><td>8192</td><td>le TAA du feuillage (voir plus bas ; <code>pp_taa.frag.nksl</code> seul l&#x27;ignore)</td></tr></tbody></table>
+<p><code>-1</code> (le défaut) ou <code>0</code> : aucune variante, le TAA d&#x27;avant. Noge pose <code>7168</code> (les trois). Exemple :</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, non compilé</span></span></div><pre><span class="ty">NkRendererConfig</span> c = <span class="ty">NkRendererConfig</span>::<span class="fn">ForGame</span>(api, largeur, hauteur);
+c.postProcess.taa = <span class="kw">true</span>;
+c.postProcess.taaVariantes = <span class="nu">7168</span>;</pre></div>
+<p><code>NK_TAA_VARIANTE=&lt;bits&gt;</code> l&#x27;emporte quand elle est posée et non vide (<code>NK_TAA_VARIANTE=0</code> rend le TAA d&#x27;avant).</p>
+<h2 id="le-taa-du-feuillage-le-bit-8192">Le TAA du feuillage : le bit 8192</h2>
+<p>Le feuillage plus fin qu&#x27;un pixel clignote : d&#x27;une phase de la gigue à l&#x27;autre, la feuille de devant change. Le bit 8192 rend le TAA plus patient sur le feuillage seulement :</p>
+<ul><li>la passe des vecteurs de mouvement range un MASQUE dans sa cible, qui passe en RGBA16F : 1 sous un dessin dont le gabarit est <code>Foliage</code> (nuanceur <code>MotionFeuillage</code>), 0 ailleurs (<code>MotionMasque</code>) ; le vecteur ne change pas ;</li><li>le TAA prend alors le nuanceur <code>PP_TAAF</code> ; sous le masque, la boîte de variance s&#x27;élargit et l&#x27;historique pèse plus quand l&#x27;image bouge lentement ; dès un pixel par image, le poids d&#x27;avant revient, pour ne pas traîner de fantôme ;</li><li>hors du masque, le calcul est celui de <code>PP_TAA</code>, et sans le bit rien ne change.</li></ul>
+<p>Deux variables de mesure règlent ce qui se passe sous le masque :</p>
+<table><thead><tr><th>Variable</th><th>Effet</th><th>Défaut</th></tr></thead><tbody><tr><td><code>NK_TAA_FEUILLAGE_GAMMA</code></td><td>le gamma de la boîte de variance, de 0,25 à 3,75 par quarts</td><td>2,0</td></tr><tr><td><code>NK_TAA_FEUILLAGE_MELANGE</code></td><td>le mélange à faible vitesse, de 0,905 à 0,975 par pas de 0,005</td><td>0,95</td></tr></tbody></table>
+<p>Le masque couvre la carte de chaque feuille, trous de la découpe compris : cette passe n&#x27;a pas la texture. C&#x27;est la région du feuillage, celle qui clignote. Exemple, sur les variantes de Noge :</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, non compilé</span></span></div><pre>c.postProcess.taaVariantes = <span class="nu">7168</span> + <span class="nu">8192</span>;</pre></div>
+<h2 id="le-ssao-au-centre-du-texel-ssaocentretexel">Le SSAO au centre du texel : <code>ssaoCentreTexel</code></h2>
+<p>Le SSAO tourne en demi-résolution et lit la profondeur pleine. Le centre d&#x27;un de ses pixels tombe exactement sur la frontière de deux texels de profondeur. Au plus proche, DX11 tranche toujours du même côté ; OpenGL et Vulkan d&#x27;un côté ou de l&#x27;autre selon l&#x27;arrondi. La profondeur lue saute alors d&#x27;un texel d&#x27;une rangée à l&#x27;autre, et le sol s&#x27;occulte lui-même en bandes. Avec <code>ssaoCentreTexel = true</code>, chaque lecture, et la reconstruction de sa position, se fait au centre d&#x27;un texel choisi sans ambiguïté (<code>pp_ssao.frag.nksl</code>, <code>NkCentreTexel</code>).</p>
+<p>Mesure du 02/12/2026 sur NogeDemo (rayon 0,5 m, biais 0,025 m ; la « strie » du sol en 1/255, 0,068 sans SSAO) :</p>
+<table><thead><tr><th>Dorsal</th><th>Sans le réglage</th><th>Avec</th></tr></thead><tbody><tr><td>OpenGL</td><td>0,187</td><td>0,068</td></tr><tr><td>Vulkan</td><td>0,124</td><td>0,068</td></tr><tr><td>DX11</td><td>0,068</td><td>0,068</td></tr></tbody></table>
+<p>L&#x27;occlusion de contact reste (au moins 0,68 fois la précédente au pied du cube et sous la sphère). Le défaut est <code>false</code> : le calcul d&#x27;avant, au bit près (PV3DE, NKCraft). <code>NK_SSAO_CENTRE_TEXEL=1</code> ou <code>0</code> l&#x27;emporte, pour mesurer. Noge le pose depuis le 02/12/2026 (sa configuration, <code>NkRenduNoge.cpp</code>).</p>
+<h2 id="dans-un-programme">Dans un programme</h2>
+<p>Ce programme pose les trois réglages dans <code>NkPostConfig</code>, puis montre ce que le rendu en retient, avec et sans la variable de mesure. Les fonctions de choix (<code>NkPostChoix.h</code>, <code>NkSsrDecision.h</code>) sont celles que le rendu appelle.</p>
+<div class="code" data-exemple="Runtime/NKRenderer/reglages_post"><div class="barre"><span class="fichier">Docs/exemples/Runtime/NKRenderer/reglages_post.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKRenderer) : les réglages du TAA, de la SSAO et des reflets dans l&#x27;écran, posés dans</span>
+<span class="cm">// NkPostConfig, et ce que le rendu en retient (avec ou sans la variable d&#x27;environnement de mesure, qui l&#x27;emporte).</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à reglages_post.attendu.</span>
+<span class="cm">// Il ne lit pas l&#x27;environnement du processus : le texte de la variable est passé tel quel aux fonctions de choix,</span>
+<span class="cm">// pour que la sortie soit la même sur toutes les machines.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKRenderer/Core/NkRendererConfig.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKRenderer/Tools/PostProcess/NkPostChoix.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKRenderer/Tools/PostProcess/NkSsrDecision.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+	<span class="kw">using</span> renderer::<span class="ty">NkPostConfig</span>;
+
+	<span class="cm">// Les réglages se posent dans la configuration, avant NkRenderer::Create (ou par SetPostConfig).</span>
+	<span class="ty">NkPostConfig</span> pp;
+	pp.taa = <span class="kw">true</span>;
+	pp.taaVariantes = <span class="nu">7168</span>;		<span class="cm">// les variantes du TAA retenues par Noge</span>
+	pp.ssao = <span class="kw">true</span>;
+	pp.ssaoCentreTexel = <span class="kw">true</span>;	<span class="cm">// la SSAO lit la profondeur au centre du texel : plus de bandes au sol</span>
+	pp.ssrBasculable = <span class="kw">true</span>;	<span class="cm">// les reflets pourront s&#x27;allumer et s&#x27;éteindre en cours de route</span>
+
+	<span class="cm">// Ce que le rendu retient : la variable de mesure, quand elle est posée, l&#x27;emporte sur la configuration.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;variantes du TAA : {}&quot;</span>, renderer::<span class="fn">NkTaaVariantesBits</span>(<span class="kw">nullptr</span>, pp.taaVariantes));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;variantes du TAA avec NK_TAA_VARIANTE=0 : {}&quot;</span>, renderer::<span class="fn">NkTaaVariantesBits</span>(<span class="st">&quot;0&quot;</span>, pp.taaVariantes));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;SSAO au centre du texel : {}&quot;</span>, renderer::<span class="fn">NkSsaoCentreTexel</span>(<span class="kw">nullptr</span>, pp.ssaoCentreTexel) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;SSAO au centre du texel avec NK_SSAO_CENTRE_TEXEL=0 : {}&quot;</span>,
+			  renderer::<span class="fn">NkSsaoCentreTexel</span>(<span class="st">&quot;0&quot;</span>, pp.ssaoCentreTexel) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// Les reflets dans l&#x27;écran : demandés par la configuration, ils s&#x27;allument sous Vulkan et DX11 ; sous OpenGL,</span>
+	<span class="cm">// il faut encore NK_SSR=1. Le dernier paramètre est la demande, mise à jour par la variable.</span>
+	<span class="kw">using</span> graphics::<span class="ty">NkGraphicsApi</span>;
+	<span class="kw">bool</span> demande = <span class="kw">true</span>;
+	<span class="kw">const</span> <span class="kw">bool</span> vulkan = renderer::<span class="fn">NkSsrDecide</span>(<span class="ty">NkGraphicsApi</span>::NK_GFX_API_VULKAN, <span class="kw">nullptr</span>, <span class="kw">true</span>, <span class="kw">false</span>, demande);
+	demande = <span class="kw">true</span>;
+	<span class="kw">const</span> <span class="kw">bool</span> opengl = renderer::<span class="fn">NkSsrDecide</span>(<span class="ty">NkGraphicsApi</span>::NK_GFX_API_OPENGL, <span class="kw">nullptr</span>, <span class="kw">true</span>, <span class="kw">false</span>, demande);
+	demande = <span class="kw">true</span>;
+	<span class="kw">const</span> <span class="kw">bool</span> openglForce = renderer::<span class="fn">NkSsrDecide</span>(<span class="ty">NkGraphicsApi</span>::NK_GFX_API_OPENGL, <span class="st">&quot;1&quot;</span>, <span class="kw">true</span>, <span class="kw">false</span>, demande);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;reflets sous Vulkan : {}&quot;</span>, vulkan ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;reflets sous OpenGL : {}&quot;</span>, opengl ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;reflets sous OpenGL avec NK_SSR=1 : {}&quot;</span>, openglForce ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="kw">return</span> (vulkan &amp;&amp; !opengl &amp;&amp; openglForce) ? <span class="nu">0</span> : <span class="nu">1</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>variantes du TAA : 7168
+variantes du TAA avec NK_TAA_VARIANTE=0 : 0
+SSAO au centre du texel : oui
+SSAO au centre du texel avec NK_SSAO_CENTRE_TEXEL=0 : non
+reflets sous Vulkan : oui
+reflets sous OpenGL : non
+reflets sous OpenGL avec NK_SSR=1 : oui</pre></div></div><footer class="pied-page"><span>© Rihen</span><span>Générée par jenga docs depuis l'étiquette <code>v0.1.0-beta.11</code></span><a href="index.md">Cette page en Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Signaler un problème</a></footer></div></main><aside class="toc" aria-label="Sur cette page"><div class="t">Sur cette page</div><a href="#pourquoi-dans-la-configuration">Pourquoi dans la configuration</a><a href="#les-variantes-du-taa-taavariantes">Les variantes du TAA : taaVariantes</a><a href="#le-taa-du-feuillage-le-bit-8192">Le TAA du feuillage : le bit 8192</a><a href="#le-ssao-au-centre-du-texel-ssaocentretexel">Le SSAO au centre du texel : ssaoCentreTexel</a><a href="#dans-un-programme">Dans un programme</a></aside></div>
+<div class="voile" role="dialog" aria-label="Rechercher dans la doc">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Rechercher dans la doc" aria-label="Rechercher dans la doc"><kbd>Échap</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">Tout</button><button data-k="R" aria-pressed="false">Référence</button><button data-k="M" aria-pressed="false">Manuel</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutoriels</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span><span>Hors ligne · 0.1</span></div>
+  </div>
+</div>
+</body>
+</html>
