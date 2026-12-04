@@ -10,6 +10,7 @@
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKLogger/NkLog.h"
 #include "NKMemory/NkAllocator.h"
+#include "NKPlatform/NkEnv.h" // (03/12/2026, antialiasing-3) la contre-epreuve NK_LISSAGE_MUTATION
 
 #include <cstdlib>
 #include <cstring>
@@ -509,6 +510,9 @@ namespace nkentseu {
 		// resoudre. Le champ mSkipNextPresent est conserve mais neutralise ici,
 		// le temps de trouver la vraie sequence.
 		(void)mSkipNextPresent;
+		if (mGarderImage) {
+			GarderImageAvantPresentation(); // (03/12/2026, antialiasing-1) la capture lit l'image AVANT l'echange
+		}
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 		SwapWGL();
 #elif defined(NKENTSEU_WINDOWING_XLIB) || defined(NKENTSEU_WINDOWING_XCB)
@@ -522,6 +526,96 @@ namespace nkentseu {
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		SwapWebGL();
 #endif
+	}
+
+	// (03/12/2026, antialiasing-1) LA CAPTURE EN OPENGL (voir NkOpenGLContext.h). Le tampon arriere est lu tel qu'il
+	// sera presente ; glReadPixels resout lui-meme un tampon par defaut multi-echantillonne. Les rangees GL vont de
+	// bas en haut : elles sont rangees de haut en bas, comme les autres dorsaux.
+	void NkOpenGLContext::KeepLastFrame(bool keep) {
+		mGarderImage = keep;
+	}
+
+	// (03/12/2026, antialiasing-1) Le tampon par defaut garde les echantillons de sa creation ; OpenGL de bureau sait
+	// seulement les ignorer (GL_MULTISAMPLE coupe) ou les reprendre. OpenGL ES n'a pas cet interrupteur : -1, le
+	// reglage vaut au prochain demarrage.
+	//
+	// (03/12/2026, antialiasing-3) SOUS WINDOWS, CET INTERRUPTEUR N'ETAIT JAMAIS COMPILE. NKCanvas s'y construit sans
+	// glad (NK_NO_GLAD2, NKCanvas.jenga) : l'en-tete est alors <GL/gl.h> de Windows, qui s'arrete a OpenGL 1.1 et ne
+	// definit ni GL_MULTISAMPLE ni GL_SAMPLES (OpenGL 1.3). Le « #if defined(GL_MULTISAMPLE) » ci-dessous tombait dans
+	// sa branche « -1 » : couper le lissage en jeu n'appelait aucun glDisable, et le journal annoncait « MSAA x1 » pour
+	// une fenetre nee a 4 echantillons. Les deux valeurs sont celles de la norme (glDisable et glGetIntegerv existent
+	// dans opengl32 depuis 1.1). OpenGL ES n'est pas concerne : il n'a pas GL_MULTISAMPLE, et ces lignes ne le
+	// definissent que pour Windows.
+#if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(GL_MULTISAMPLE)
+#define GL_MULTISAMPLE 0x809D
+#endif
+#if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(GL_SAMPLES)
+#define GL_SAMPLES 0x80A9
+#endif
+	int32 NkOpenGLContext::ChangerEchantillons(uint32 echantillons) {
+#if defined(GL_MULTISAMPLE)
+		if (!mIsValid)
+			return -1;
+		GLint obtenus = static_cast<GLint>(mEchantillonsObtenus);
+		if (obtenus <= 1) {
+			glGetIntegerv(GL_SAMPLES, &obtenus); // les autres plateformes : la question au pilote
+			mEchantillonsObtenus = static_cast<int32>(obtenus);
+		}
+		// (03/12/2026, antialiasing-3) LA CONTRE-EPREUVE DES BANCS : NK_LISSAGE_MUTATION=gl-interrupteur-ignore rend la
+		// meme reponse sans toucher l'interrupteur (ce que faisait Windows avant ce correctif). Un banc du changement en
+		// cours de jeu qui reste vert sous elle ne prouve rien.
+		const char *mutation = nkentseu::env::GetEnvVar("NK_LISSAGE_MUTATION");
+		bool ignorer = mutation != nullptr;
+		if (ignorer) {
+			const char *attendu = "gl-interrupteur-ignore";
+			usize k = 0;
+			while (attendu[k] != '\0' && mutation[k] == attendu[k])
+				++k;
+			ignorer = attendu[k] == '\0' && mutation[k] == '\0';
+		}
+		if (echantillons <= 1u) {
+			if (!ignorer)
+				glDisable(GL_MULTISAMPLE);
+			return 1;
+		}
+		if (obtenus <= 1)
+			return -1; // le tampon n'a pas d'echantillons : il faut recreer la fenetre
+		if (!ignorer)
+			glEnable(GL_MULTISAMPLE);
+		return static_cast<int32>(obtenus);
+#else
+		(void)echantillons;
+		return -1;
+#endif
+	}
+
+	bool NkOpenGLContext::ReadLastFrame(NkVector<uint8> &rgba, uint32 &width, uint32 &height) const {
+		if (mDerniereLargeur == 0u || mDerniereHauteur == 0u || mDerniereImage.Size() == 0u)
+			return false;
+		rgba = mDerniereImage;
+		width = mDerniereLargeur;
+		height = mDerniereHauteur;
+		return true;
+	}
+
+	void NkOpenGLContext::GarderImageAvantPresentation() {
+		const uint32 w = mData.width, h = mData.height;
+		if (w == 0u || h == 0u)
+			return;
+		const usize rangee = static_cast<usize>(w) * 4u;
+		NkVector<uint8> brut;
+		brut.Resize(rangee * h);
+		glPixelStorei(GL_PACK_ALIGNMENT, 1);
+		glReadPixels(0, 0, static_cast<GLsizei>(w), static_cast<GLsizei>(h), GL_RGBA, GL_UNSIGNED_BYTE, brut.Data());
+		mDerniereImage.Resize(rangee * h);
+		for (uint32 y = 0; y < h; ++y) {
+			const uint8 *src = brut.Data() + static_cast<usize>(h - 1u - y) * rangee;
+			uint8 *dst = mDerniereImage.Data() + static_cast<usize>(y) * rangee;
+			for (usize k = 0; k < rangee; ++k)
+				dst[k] = src[k];
+		}
+		mDerniereLargeur = w;
+		mDerniereHauteur = h;
 	}
 
 	bool NkOpenGLContext::OnResize(uint32 w, uint32 h) {
@@ -774,6 +868,12 @@ namespace nkentseu {
 	}
 
 	bool NkOpenGLContext::InitWGL(const NkSurfaceDesc &surf, const NkOpenGLDesc &gl) {
+#ifdef NK_NO_GLAD2
+		// (03/12/2026, antialiasing-3) local a cette fonction : un champ de plus dans NkOpenGLContextData.h changerait
+		// la disposition lue par NkNativeContextAccess.h, donc par tous ses utilisateurs.
+		using NkLireAttributFormatWgl = BOOL(WINAPI *)(HDC, int, int, UINT, const int *, int *);
+		NkLireAttributFormatWgl lireAttributFormat = nullptr;
+#endif
 		mData.hwnd = static_cast<HWND>(surf.hwnd);
 		mData.hdc = GetDC(mData.hwnd);
 		if (!mData.hdc) {
@@ -782,40 +882,72 @@ namespace nkentseu {
 		}
 
 		// Ã‰tape 1 â€” Bootstrap avec NkWGLFallbackPixelFormat (configurable utilisateur)
-		PIXELFORMATDESCRIPTOR pfd = BuildPFD(gl.wglFallback);
-		int tmpFmt = ChoosePixelFormat(mData.hdc, &pfd);
-		if (!tmpFmt || !SetPixelFormat(mData.hdc, tmpFmt, &pfd)) {
-			NK_GL_ERR("Bootstrap SetPixelFormat failed\n");
+		//
+		// (03/12/2026, antialiasing-1) L'AMORCE SE FAIT SUR UNE FENETRE JETABLE, plus sur la vraie. Windows ne pose le
+		// format de pixel d'une fenetre qu'UNE fois : l'amorce le posait sur la vraie fenetre, et le SetPixelFormat
+		// final (format ARB : MSAA, sRGB...) echouait en silence. Mesure du banc du lissage (UnkenyPlayer
+		// --banc-lissage --backend=opengl, RTX 3070, pilote 616.92) : WGL_SAMPLES_ARB=4 demande, GL_SAMPLES=0 obtenu,
+		// bords en escalier. La fenetre jetable est de la classe predefinie STATIC, jamais montree, detruite aussitot.
+		// L'amorce d'avant, sur mData.hdc, est gardee en commentaire :
+		//   int tmpFmt = ChoosePixelFormat(mData.hdc, &pfd); SetPixelFormat(mData.hdc, tmpFmt, &pfd);
+		//   HGLRC tmpCtx = wglCreateContext(mData.hdc); wglMakeCurrent(mData.hdc, tmpCtx); gladLoadWGL(mData.hdc, ...)
+		HWND amorceWnd = CreateWindowExW(0, L"STATIC", L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, GetModuleHandleW(nullptr),
+										 nullptr);
+		HDC amorceDc = amorceWnd != nullptr ? GetDC(amorceWnd) : nullptr;
+		auto libererAmorce = [&]() {
+			if (amorceDc != nullptr && amorceWnd != nullptr)
+				ReleaseDC(amorceWnd, amorceDc);
+			if (amorceWnd != nullptr)
+				DestroyWindow(amorceWnd);
+			amorceDc = nullptr;
+			amorceWnd = nullptr;
+		};
+		if (amorceDc == nullptr) {
+			NK_GL_ERR("Bootstrap : fenetre d'amorce impossible\n");
+			libererAmorce();
 			return false;
 		}
-		HGLRC tmpCtx = wglCreateContext(mData.hdc);
+		PIXELFORMATDESCRIPTOR pfd = BuildPFD(gl.wglFallback);
+		int tmpFmt = ChoosePixelFormat(amorceDc, &pfd);
+		if (!tmpFmt || !SetPixelFormat(amorceDc, tmpFmt, &pfd)) {
+			NK_GL_ERR("Bootstrap SetPixelFormat failed\n");
+			libererAmorce();
+			return false;
+		}
+		HGLRC tmpCtx = wglCreateContext(amorceDc);
 		if (!tmpCtx) {
 			NK_GL_ERR("Bootstrap wglCreateContext failed\n");
+			libererAmorce();
 			return false;
 		}
-		wglMakeCurrent(mData.hdc, tmpCtx);
+		wglMakeCurrent(amorceDc, tmpCtx);
 
 		// Ã‰tape 2 â€” Charger les extensions WGL ARB
 #ifndef NK_NO_GLAD2
-		if (!gladLoadWGL(mData.hdc, (GLADloadfunc)wglGetProcAddress)) {
+		if (!gladLoadWGL(amorceDc, (GLADloadfunc)wglGetProcAddress)) {
 			NK_GL_ERR("gladLoadWGL failed\n");
 			wglMakeCurrent(nullptr, nullptr);
 			wglDeleteContext(tmpCtx);
+			libererAmorce();
 			return false;
 		}
 #else
 		mData._wglCreateCtxARB = (PFNWGLCREATECONTEXTATTRIBSARBPROC)wglGetProcAddress("wglCreateContextAttribsARB");
 		mData._wglChoosePFARB = (PFNWGLCHOOSEPIXELFORMATARBPROC)wglGetProcAddress("wglChoosePixelFormatARB");
 		mData._wglSwapIntervalEXT = (PFNWGLSWAPINTERVALEXTPROC)wglGetProcAddress("wglSwapIntervalEXT");
+		// (03/12/2026, antialiasing-3) la lecture des echantillons du format retenu, comme la branche glad (etape 3)
+		lireAttributFormat = (NkLireAttributFormatWgl)wglGetProcAddress("wglGetPixelFormatAttribivARB");
 		if (!mData._wglCreateCtxARB || !mData._wglChoosePFARB) {
 			NK_GL_ERR("WGL ARB extensions not found â€” driver too old?\n");
 			wglMakeCurrent(nullptr, nullptr);
 			wglDeleteContext(tmpCtx);
+			libererAmorce();
 			return false;
 		}
 #endif
 		wglMakeCurrent(nullptr, nullptr);
 		wglDeleteContext(tmpCtx);
+		libererAmorce();
 
 		// Ã‰tape 3 â€” Pixel format ARB final (attributs issus de NkOpenGLDesc)
 		const int pfAttribs[] = {WGL_DRAW_TO_WINDOW_ARB,
@@ -849,22 +981,59 @@ namespace nkentseu {
 								 0};
 		int pixFmt = 0;
 		UINT numFmt = 0;
+		// (03/12/2026, antialiasing-1) LE LISSAGE DEMANDE N'EMPECHE JAMAIS DE DEMARRER : un pilote sans format
+		// multi-echantillonne a ce nombre d'echantillons (une machine virtuelle, un pilote logiciel) rendait « failed »
+		// et la fenetre ne s'ouvrait pas. On retente alors SANS echantillons, et le journal le dit (comme le repli EGL).
+		int pfSansMsaa[sizeof(pfAttribs) / sizeof(pfAttribs[0])];
+		for (usize k = 0; k < sizeof(pfAttribs) / sizeof(pfAttribs[0]); ++k)
+			pfSansMsaa[k] = pfAttribs[k];
+		for (usize k = 0; k + 1u < sizeof(pfAttribs) / sizeof(pfAttribs[0]); k += 2u) {
+			if (pfSansMsaa[k] == WGL_SAMPLE_BUFFERS_ARB || pfSansMsaa[k] == WGL_SAMPLES_ARB)
+				pfSansMsaa[k + 1u] = 0;
+		}
 #ifndef NK_NO_GLAD2
-		if (!wglChoosePixelFormatARB(mData.hdc, pfAttribs, nullptr, 1, &pixFmt, &numFmt) || numFmt == 0) {
+		if ((!wglChoosePixelFormatARB(mData.hdc, pfAttribs, nullptr, 1, &pixFmt, &numFmt) || numFmt == 0) &&
+			gl.msaaSamples > 1) {
+			NK_GL_LOG("MSAA x%d refuse par le pilote : format sans echantillons\n", gl.msaaSamples);
+			numFmt = 0;
+			(void)wglChoosePixelFormatARB(mData.hdc, pfSansMsaa, nullptr, 1, &pixFmt, &numFmt);
+		}
+		if (numFmt == 0) {
 			NK_GL_ERR("wglChoosePixelFormatARB failed\n");
 			return false;
 		}
+		{
+			// (03/12/2026, antialiasing-1) les echantillons du format RETENU, lus a la source (GL_SAMPLES, lu plus tard,
+			// rendait 0 alors que le bord etait lisse : il depend du tampon lie a ce moment-la)
+			const int cle = WGL_SAMPLES_ARB;
+			int valeur = 0;
+			if (wglGetPixelFormatAttribivARB != nullptr &&
+				wglGetPixelFormatAttribivARB(mData.hdc, pixFmt, 0, 1, &cle, &valeur))
+				mEchantillonsObtenus = static_cast<int32>(valeur);
+		}
 #else
+		(void)pfSansMsaa;
 		if (!mData._wglChoosePFARB(mData.hdc, pfAttribs, nullptr, 1, &pixFmt, &numFmt) || numFmt == 0) {
 			NK_GL_ERR("wglChoosePixelFormatARB (manual) failed\n");
 			return false;
+		}
+		{
+			// (03/12/2026, antialiasing-3) les echantillons du format RETENU, lus a la source, comme la branche glad :
+			// cette branche (celle de Windows) ne les lisait pas, et la fenetre se croyait sans MSAA.
+			const int cle = WGL_SAMPLES_ARB;
+			int valeur = 0;
+			if (lireAttributFormat != nullptr && lireAttributFormat(mData.hdc, pixFmt, 0, 1, &cle, &valeur))
+				mEchantillonsObtenus = static_cast<int32>(valeur);
 		}
 #endif
 
 		// SetPixelFormat final (PFD en output â€” obligatoire mÃªme avec ARB)
 		PIXELFORMATDESCRIPTOR finalPfd = {};
 		DescribePixelFormat(mData.hdc, pixFmt, sizeof(finalPfd), &finalPfd);
-		SetPixelFormat(mData.hdc, pixFmt, &finalPfd);
+		if (!SetPixelFormat(mData.hdc, pixFmt, &finalPfd)) {
+			// (03/12/2026, antialiasing-1) plus jamais en silence : c'est ainsi que le MSAA se perdait
+			NK_GL_ERR("SetPixelFormat final refuse (format deja pose sur cette fenetre ?)\n");
+		}
 
 		// Ã‰tape 4 â€” Contexte final avec attributs version/profil
 		int ctxFlags = 0;

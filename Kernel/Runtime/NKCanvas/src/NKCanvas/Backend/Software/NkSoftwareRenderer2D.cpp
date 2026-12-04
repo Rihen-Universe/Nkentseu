@@ -13,6 +13,7 @@
 // =============================================================================
 #include "NkSoftwareRenderer2D.h"
 #include "NkSWPixel.h"
+#include "NkSWBalayage.h"
 #include "NKCanvas/Renderer/Resources/NkTexture.h"
 #include "NKCanvas/Renderer/Resources/NkTextureBackend.h"
 #include "NKCanvas/Renderer/Resources/NkShaderBackend.h"
@@ -418,82 +419,16 @@ namespace nkentseu {
 		//   • Texture sampling clampé [0, texW-1] × [0, texH-1]
 		// =============================================================================
 
-		// Données d'un sommet pour l'interpolateur scan-line
-		struct SWScanVert {
-				float32 x, y;
-				float32 r, g, b, a;
-				float32 u, v;
-		};
-
-		static NK_FORCE_INLINE SWScanVert MakeSV(const NkVertex2D &v) noexcept {
+		// Le balayage (quelles lignes, quels pixels) vit dans NkSWBalayage.h, avec sa regle : celle des GPU, centre du
+		// pixel dans le triangle, arete gauche/haute incluse, droite/basse exclue (19/11/2026 : une arete partagee
+		// etait peinte deux fois, d'ou des fissures claires dans les formes translucides). Ici : la couleur.
+		static NK_FORCE_INLINE NkSWSommet MakeSV(const NkVertex2D &v) noexcept {
 			return {v.x, v.y, (float32)v.r, (float32)v.g, (float32)v.b, (float32)v.a, v.u, v.v};
-		}
-
-		// Interpoler attributs d'un vertex sur une arête à la hauteur targetY
-		static NK_FORCE_INLINE void EdgeStep(const SWScanVert &a, const SWScanVert &b, float32 targetY, float32 &ox,
-											 float32 &or_, float32 &og, float32 &ob, float32 &oa, float32 &ou,
-											 float32 &ov) noexcept {
-			const float32 dy = b.y - a.y;
-			if (fabsf(dy) < 1e-6f) {
-				ox = a.x;
-				or_ = a.r;
-				og = a.g;
-				ob = a.b;
-				oa = a.a;
-				ou = a.u;
-				ov = a.v;
-				return;
-			}
-			// Le pas d'un cote, borne a l'arete.
-			//
-			// SANS LE BORNAGE, LE RASTERISEUR EXTRAPOLE. yMax vaut floor(y du
-			// sommet bas) : la derniere ligne balayee a donc pour centre
-			// floor(y)+0.5, qui peut depasser le sommet de 0.5 pixel. Sur une
-			// arete presque horizontale (dy petit), t depasse alors largement 1
-			// et x part tres loin du triangle. C'est la trainee de pixels que
-			// laissait le contour d'un rectangle : la barre du bas, haute de
-			// 2 px, debordait de 14 px. Signale par Rodolf le 2026-09-05.
-			float32 t = (targetY - a.y) / dy;
-			if (t < 0.f)
-				t = 0.f;
-			else if (t > 1.f)
-				t = 1.f;
-			ox = a.x + (b.x - a.x) * t;
-			or_ = a.r + (b.r - a.r) * t;
-			og = a.g + (b.g - a.g) * t;
-			ob = a.b + (b.b - a.b) * t;
-			oa = a.a + (b.a - a.a) * t;
-			ou = a.u + (b.u - a.u) * t;
-			ov = a.v + (b.v - a.v) * t;
 		}
 
 		void NkSoftwareRenderer2D::RasterizeTriangle(NkSoftwareFramebuffer &fb, const NkVertex2D &v0,
 													 const NkVertex2D &v1, const NkVertex2D &v2, const NkTexture *tex,
 													 NkBlendMode blendMode) {
-			// Convertir en SWScanVert pour un accès cache-friendly
-			SWScanVert sv[3] = {MakeSV(v0), MakeSV(v1), MakeSV(v2)};
-
-			// Tri stable par Y croissant (bubble sort sur 3 éléments)
-			if (sv[0].y > sv[1].y) {
-				SWScanVert tmp = sv[0];
-				sv[0] = sv[1];
-				sv[1] = tmp;
-			}
-			if (sv[1].y > sv[2].y) {
-				SWScanVert tmp = sv[1];
-				sv[1] = sv[2];
-				sv[2] = tmp;
-			}
-			if (sv[0].y > sv[1].y) {
-				SWScanVert tmp = sv[0];
-				sv[0] = sv[1];
-				sv[1] = tmp;
-			}
-
-			// Bornes Y clampées au framebuffer
-			int32 yMin = nk_clampi((int32)ceilf(sv[0].y), 0, (int32)fb.height - 1);
-			int32 yMax = nk_clampi((int32)floorf(sv[2].y), 0, (int32)fb.height - 1);
-
 			// Zone autorisee = le VIEWPORT, puis le clip s'il y en a un.
 			//
 			// Le viewport etait ignore : il etait pose a l'initialisation et au
@@ -523,11 +458,7 @@ namespace nkentseu {
 				if (cy1 < clipY1)
 					clipY1 = cy1;
 			}
-			if (yMin < clipY0)
-				yMin = clipY0;
-			if (yMax > clipY1 - 1)
-				yMax = clipY1 - 1;
-			if (yMin > yMax || clipX0 >= clipX1)
+			if (clipX0 >= clipX1 || clipY0 >= clipY1)
 				return;
 
 			// Texture CPU
@@ -550,108 +481,34 @@ namespace nkentseu {
 				}
 			}
 
-			for (int32 y = yMin; y <= yMax; ++y) {
-				const float32 fy = (float32)y + 0.5f;
+			NkSWBalayerTriangle(MakeSV(v0), MakeSV(v1), MakeSV(v2), clipX0, clipY0, clipX1, clipY1,
+								[&](const NkSWSpan &s) {
+				uint8 *row = fb.pixels.Data() + s.y * fb.stride;
+				const int32 count = s.x1 - s.x0 + 1;
+				float32 cr = s.r, cg = s.g, cb = s.b, ca = s.a, cu = s.u, cv = s.v;
 
-				// Côté long : toujours sv[0]→sv[2]
-				float32 xL, rL, gL, bL, aL, uL, vL;
-				EdgeStep(sv[0], sv[2], fy, xL, rL, gL, bL, aL, uL, vL);
-
-				// Côté court : sv[0]→sv[1] (moitié haute) ou sv[1]→sv[2] (moitié basse)
-				float32 xR, rR, gR, bR, aR, uR, vR;
-				if (fy <= sv[1].y) {
-					EdgeStep(sv[0], sv[1], fy, xR, rR, gR, bR, aR, uR, vR);
-				} else {
-					EdgeStep(sv[1], sv[2], fy, xR, rR, gR, bR, aR, uR, vR);
-				}
-
-				// Assurer L ≤ R
-				if (xL > xR) {
-					float32 tmp;
-					tmp = xL;
-					xL = xR;
-					xR = tmp;
-					tmp = rL;
-					rL = rR;
-					rR = tmp;
-					tmp = gL;
-					gL = gR;
-					gR = tmp;
-					tmp = bL;
-					bL = bR;
-					bR = tmp;
-					tmp = aL;
-					aL = aR;
-					aR = tmp;
-					tmp = uL;
-					uL = uR;
-					uR = tmp;
-					tmp = vL;
-					vL = vR;
-					vR = tmp;
-				}
-
-				// Span X (inclure les demi-pixels bord). Les bornes clipX viennent du
-				// viewport intersecte avec le clip : elles s'appliquent toujours.
-				int32 xStart = nk_clampi((int32)ceilf(xL - 0.5f), 0, (int32)fb.width - 1);
-				int32 xEnd = nk_clampi((int32)floorf(xR + 0.5f), 0, (int32)fb.width - 1);
-				{
-					if (xStart < clipX0)
-						xStart = clipX0;
-					if (xEnd > clipX1 - 1)
-						xEnd = clipX1 - 1;
-				}
-				if (xStart > xEnd)
-					continue;
-
-				const float32 spanW = xR - xL;
-				const float32 invSpan = (spanW > 1e-6f) ? 1.f / spanW : 0.f;
-
-				// Deltas par pixel X
-				const float32 drDx = (rR - rL) * invSpan;
-				const float32 dgDx = (gR - gL) * invSpan;
-				const float32 dbDx = (bR - bL) * invSpan;
-				const float32 daDx = (aR - aL) * invSpan;
-				const float32 duDx = (uR - uL) * invSpan;
-				const float32 dvDx = (vR - vL) * invSpan;
-
-				// Offset initial depuis xL vers xStart (sub-pixel correction)
-				const float32 off = (float32)xStart - xL + 0.5f;
-				float32 cr = rL + drDx * off;
-				float32 cg = gL + dgDx * off;
-				float32 cb = bL + dbDx * off;
-				float32 ca = aL + daDx * off;
-				float32 cu = uL + duDx * off;
-				float32 cv = vL + dvDx * off;
-
-				uint8 *row = fb.pixels.Data() + y * fb.stride;
-				const int32 count = xEnd - xStart + 1;
-
-				// ── Cas optimisé : span opaque sans texture → SIMD fill ──────────────
-				// On vérifie si le span entier est uniforme en couleur et opaque
-				// (cas très fréquent pour les primitives géométriques unies)
-				const bool uniformColor =
-					(fabsf(drDx) < 0.5f && fabsf(dgDx) < 0.5f && fabsf(dbDx) < 0.5f && fabsf(daDx) < 0.5f);
+				// ── Cas optimisé : span uni sans texture → remplissage SIMD ──────────
+				// Uni = chaque canal varie de moins d'un demi-niveau sur TOUT le span
+				// (NkSWCanalUni) ; sinon le degrade est interpole pixel par pixel.
+				const bool uniformColor = NkSWCanalUni(s.dr, count) && NkSWCanalUni(s.dg, count) &&
+										  NkSWCanalUni(s.db, count) && NkSWCanalUni(s.da, count);
 				const uint8 ca8 = nk_f2b(ca);
 
 				if (!texPix && uniformColor && ca8 == 255u) {
-					// Chemin ultra-rapide : FillSpanOpaque SIMD
-					FillSpanOpaque(row, xStart, xEnd + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb));
-					continue; // passer au Y suivant
+					FillSpanOpaque(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb));
+					return;
 				}
-
 				if (!texPix && uniformColor && blendMode == NkBlendMode::NK_ALPHA) {
-					BlendSpanAlpha(row, xStart, xEnd + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb), ca8);
-					continue;
+					BlendSpanAlpha(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb), ca8);
+					return;
 				}
-
 				if (!texPix && uniformColor && blendMode == NkBlendMode::NK_ADD) {
-					BlendSpanAdd(row, xStart, xEnd + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb), ca8);
-					continue;
+					BlendSpanAdd(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb), ca8);
+					return;
 				}
 
 				// ── Chemin général pixel par pixel ────────────────────────────────────
-				for (int32 x = xStart; x <= xEnd; ++x) {
+				for (int32 x = s.x0; x <= s.x1; ++x) {
 					uint8 sr, sg, sb, sa_out;
 
 					if (texPix) {
@@ -711,14 +568,14 @@ namespace nkentseu {
 						BlendPixel(d, sr, sg, sb, sa_out);
 					}
 
-					cr += drDx;
-					cg += dgDx;
-					cb += dbDx;
-					ca += daDx;
-					cu += duDx;
-					cv += dvDx;
+					cr += s.dr;
+					cg += s.dg;
+					cb += s.db;
+					ca += s.da;
+					cu += s.du;
+					cv += s.dv;
 				}
-			}
+			});
 		}
 
 

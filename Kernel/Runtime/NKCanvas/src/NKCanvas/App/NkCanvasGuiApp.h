@@ -326,6 +326,10 @@ namespace nkentseu {
 				void OnRender(NkRenderWindow &target) final {
 					const math::NkVec2u size = target.GetSize();
 					mGuiContext.BeginFrame(mLastDelta);
+					// (03/12/2026, antialiasing-1) LE LISSAGE COUPE l'est aussi pour la frange des traits de NKGui (le
+					// pixel art) ; une application qui pose elle-meme traitsLisses dans OnDraw garde le dernier mot.
+					mGuiContext.dl.traitsLisses = Lissage() != 0;
+					mGuiContext.dlOverlay.traitsLisses = Lissage() != 0;
 					OnDraw(mGuiContext.dl);
 					mGuiContext.EndFrame();
 					mGuiBackend.Submit(mGuiContext.dl, size.x, size.y);
@@ -416,6 +420,28 @@ namespace nkentseu {
 					}
 				}
 
+				/// (03/12/2026, antialiasing-2) le texte coupe, transmis au dorsal d'interface (NkGuiCanvasBackend)
+				void PoserTexteCoupeAuDorsal() noexcept {
+					mGuiBackend.PoserTexteCoupe(TexteCoupePourLeDorsal());
+				}
+
+				/// (antialiasing-2) ChangerTexteCoupe en cours de route : les trois polices sont retéléversées depuis leur
+				/// atlas (sans les rasteriser de nouveau) ; seuil et filtre suivent.
+				void OnTexteCoupeChange() override {
+					PoserTexteCoupeAuDorsal();
+					if (!mGuiReady) {
+						return; // OnInit n'a pas encore tourne : LoadFonts le lira
+					}
+					nkgui::NkGuiFont *fonts[3] = {&mFontBody, &mFontTitle, &mFontSmall};
+					for (int32 i = 0; i < 3; ++i) {
+						if (fonts[i]->pixels != nullptr && fonts[i]->atlasW > 0 && fonts[i]->atlasH > 0) {
+							mGuiBackend.UploadFontGray8(fonts[i]->TexId(), fonts[i]->pixels, fonts[i]->atlasW,
+														fonts[i]->atlasH);
+						}
+					}
+					logger.Info("[nkcanvasgui] texte coupe : {0}", mGuiBackend.TexteCoupe() ? "oui" : "non");
+				}
+
 				void LoadFonts(float32 bodyPx) {
 					// ⚠️ texId DISTINCT par police — voir l'en-tete de fichier.
 					mFontBody.texId = 0x4E4B4654u;
@@ -437,6 +463,7 @@ namespace nkentseu {
 					mFontSmall.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 0.78f * k);
 
 					nkgui::NkGuiFont *fonts[3] = {&mFontBody, &mFontTitle, &mFontSmall};
+					PoserTexteCoupeAuDorsal(); // (03/12/2026, antialiasing-2) avant les televersements
 					for (int32 i = 0; i < 3; ++i) {
 						mGuiBackend.ConvertirPolice(*fonts[i]); // sans effet a k = 1
 						if (fonts[i]->pixels != nullptr && fonts[i]->atlasW > 0 && fonts[i]->atlasH > 0) {

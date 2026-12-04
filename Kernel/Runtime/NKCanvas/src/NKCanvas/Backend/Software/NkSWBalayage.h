@@ -1,0 +1,162 @@
+#pragma once
+// -----------------------------------------------------------------------------
+// @File    NkSWBalayage.h
+// @Brief   Le balayage d'un triangle du dorsal LOGICIEL : quelles lignes, quels pixels, quelles valeurs au
+//          premier pixel. La couleur, la texture et le melange restent a NkSoftwareRenderer2D.
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @License Proprietary - All Rights Reserved (see LICENSE)
+//
+// POURQUOI UN EN-TETE A PART (19/11/2026). Les captures logicielles montraient des FISSURES dans les formes
+// translucides : un disque rempli en eventail laissait voir, a travers lui, une ligne plus claire le long de chaque
+// arete interieure. Cause : le balayage couvrait un pixel de trop a droite (`floor(xR + 0.5)`) et ses lignes
+// allaient de `ceil(yHaut)` a `floor(yBas)` en echantillonnant a `y + 0.5` ; une arete PARTAGEE par deux triangles
+// etait donc peinte deux fois, et deux couches d'alpha font une ligne. Le balayage vit ici pour que le banc
+// (NKCanvas_Tests, test_couverture_logicielle.cpp) mesure LE MEME code que le rendu, sans fenetre.
+//
+// LA REGLE, celle des GPU (Direct3D, OpenGL, Vulkan) : un pixel est couvert quand son CENTRE (x + 0.5, y + 0.5)
+// est dans le triangle ; un centre pose exactement sur une arete gauche ou haute est couvert, sur une arete droite
+// ou basse il ne l'est pas. Deux triangles qui partagent une arete couvrent donc chaque pixel UNE fois : ni
+// recouvrement (ligne claire), ni trou (fissure).
+// -----------------------------------------------------------------------------
+
+#include "NKCore/NkTypes.h"
+#include <cmath>
+
+namespace nkentseu {
+	namespace renderer {
+
+		/// Un sommet tel que le balayage le lit : position en pixels, couleur 0..255, uv.
+		struct NkSWSommet {
+				float32 x, y;
+				float32 r, g, b, a;
+				float32 u, v;
+		};
+
+		/// Les valeurs portees par une ligne au premier pixel couvert, et leur pas par pixel.
+		struct NkSWSpan {
+				int32 y = 0;
+				int32 x0 = 0, x1 = -1; ///< pixels couverts, bornes comprises (x1 < x0 : aucun)
+				float32 r = 0.f, g = 0.f, b = 0.f, a = 0.f, u = 0.f, v = 0.f;		///< au centre du pixel x0
+				float32 dr = 0.f, dg = 0.f, db = 0.f, da = 0.f, du = 0.f, dv = 0.f; ///< par pixel
+		};
+
+		/// Les lignes dont le centre tombe dans [yHaut, yBas) : de `premiere` a `derniere` comprises.
+		inline void NkSWLignesCouvertes(float32 yHaut, float32 yBas, int32 &premiere, int32 &derniere) noexcept {
+			premiere = static_cast<int32>(ceilf(yHaut - 0.5f));
+			derniere = static_cast<int32>(ceilf(yBas - 0.5f)) - 1;
+		}
+
+		/// Les pixels d'une ligne dont le centre tombe dans [xGauche, xDroite) : de `premier` a `dernier` compris.
+		inline void NkSWPixelsCouverts(float32 xGauche, float32 xDroite, int32 &premier, int32 &dernier) noexcept {
+			premier = static_cast<int32>(ceilf(xGauche - 0.5f));
+			dernier = static_cast<int32>(ceilf(xDroite - 0.5f)) - 1;
+		}
+
+		/// Un canal est UNI sur un span quand il varie de moins d'un demi-niveau sur TOUTE sa longueur (le chemin
+		/// rapide peint alors une seule valeur). Avant le 19/11, le test portait sur le pas PAR PIXEL : un degrade
+		/// lent (un halo qui s'eteint sur 150 pixels) passait pour uni et devenait un aplat par ligne.
+		inline bool NkSWCanalUni(float32 pasParPixel, int32 nbPixels) noexcept {
+			const float32 n = nbPixels > 1 ? static_cast<float32>(nbPixels - 1) : 0.f;
+			return fabsf(pasParPixel) * n < 0.5f;
+		}
+
+		/// La valeur d'une arete (a -> b) a la hauteur y. Le parametre est borne a l'arete : une ligne n'est
+		/// balayee que si son centre est dans le triangle, mais l'arrondi peut deborder d'un epsilon.
+		inline void NkSWSurArete(const NkSWSommet &a, const NkSWSommet &b, float32 y, NkSWSommet &o) noexcept {
+			const float32 dy = b.y - a.y;
+			if (fabsf(dy) < 1e-6f) {
+				o = a;
+				return;
+			}
+			float32 t = (y - a.y) / dy;
+			if (t < 0.f)
+				t = 0.f;
+			else if (t > 1.f)
+				t = 1.f;
+			o.x = a.x + (b.x - a.x) * t;
+			o.y = y;
+			o.r = a.r + (b.r - a.r) * t;
+			o.g = a.g + (b.g - a.g) * t;
+			o.b = a.b + (b.b - a.b) * t;
+			o.a = a.a + (b.a - a.a) * t;
+			o.u = a.u + (b.u - a.u) * t;
+			o.v = a.v + (b.v - a.v) * t;
+		}
+
+		/// Balaye un triangle dans la zone [cx0, cx1) x [cy0, cy1) et appelle `peindre(const NkSWSpan &)` pour
+		/// chaque ligne non vide.
+		template <typename FnSpan>
+		inline void NkSWBalayerTriangle(const NkSWSommet &s0, const NkSWSommet &s1, const NkSWSommet &s2, int32 cx0,
+										int32 cy0, int32 cx1, int32 cy1, FnSpan &&peindre) {
+			NkSWSommet sv[3] = {s0, s1, s2};
+			// Tri par y croissant (stable, trois elements).
+			if (sv[0].y > sv[1].y) {
+				const NkSWSommet t = sv[0];
+				sv[0] = sv[1];
+				sv[1] = t;
+			}
+			if (sv[1].y > sv[2].y) {
+				const NkSWSommet t = sv[1];
+				sv[1] = sv[2];
+				sv[2] = t;
+			}
+			if (sv[0].y > sv[1].y) {
+				const NkSWSommet t = sv[0];
+				sv[0] = sv[1];
+				sv[1] = t;
+			}
+			int32 yMin = 0, yMax = -1;
+			NkSWLignesCouvertes(sv[0].y, sv[2].y, yMin, yMax);
+			if (yMin < cy0)
+				yMin = cy0;
+			if (yMax > cy1 - 1)
+				yMax = cy1 - 1;
+			if (yMin > yMax || cx0 >= cx1)
+				return;
+
+			NkSWSpan s;
+			for (int32 y = yMin; y <= yMax; ++y) {
+				const float32 fy = static_cast<float32>(y) + 0.5f;
+				NkSWSommet g, d;
+				NkSWSurArete(sv[0], sv[2], fy, g); // cote long
+				if (fy < sv[1].y)
+					NkSWSurArete(sv[0], sv[1], fy, d);
+				else
+					NkSWSurArete(sv[1], sv[2], fy, d);
+				if (g.x > d.x) {
+					const NkSWSommet t = g;
+					g = d;
+					d = t;
+				}
+				int32 x0 = 0, x1 = -1;
+				NkSWPixelsCouverts(g.x, d.x, x0, x1);
+				if (x0 < cx0)
+					x0 = cx0;
+				if (x1 > cx1 - 1)
+					x1 = cx1 - 1;
+				if (x0 > x1)
+					continue;
+				const float32 l = d.x - g.x;
+				const float32 inv = l > 1e-6f ? 1.f / l : 0.f;
+				s.y = y;
+				s.x0 = x0;
+				s.x1 = x1;
+				s.dr = (d.r - g.r) * inv;
+				s.dg = (d.g - g.g) * inv;
+				s.db = (d.b - g.b) * inv;
+				s.da = (d.a - g.a) * inv;
+				s.du = (d.u - g.u) * inv;
+				s.dv = (d.v - g.v) * inv;
+				const float32 dx = static_cast<float32>(x0) + 0.5f - g.x; // du bord gauche au centre de x0
+				s.r = g.r + s.dr * dx;
+				s.g = g.g + s.dg * dx;
+				s.b = g.b + s.db * dx;
+				s.a = g.a + s.da * dx;
+				s.u = g.u + s.du * dx;
+				s.v = g.v + s.dv * dx;
+				peindre(s);
+			}
+		}
+
+	} // namespace renderer
+} // namespace nkentseu

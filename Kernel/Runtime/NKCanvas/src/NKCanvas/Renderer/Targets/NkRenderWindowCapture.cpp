@@ -14,6 +14,12 @@
 #include "NKCanvas/Core/NkIGraphicsContext.h"	 // NkIGraphicsContext::GetApi
 #include "NKImage/Core/NkImage.h"				 // NkImage::Create / Save (multi-format)
 #include "NKContainers/Sequential/NkVector.h"
+#if !defined(NKENTSEU_PLATFORM_IOS)
+#include "NKCanvas/Backend/OpenGL/NkOpenGLContext.h" // (03/12/2026, antialiasing-1) la capture en OpenGL
+#endif
+#if defined(NKENTSEU_PLATFORM_WINDOWS)
+#include "NKCanvas/Backend/DirectX/NkDXContext.h" // (03/12/2026, antialiasing-4) la capture en DX12
+#endif
 #include <cstring>
 
 namespace nkentseu {
@@ -94,6 +100,26 @@ namespace nkentseu {
 			back->Release();
 			return ok;
 		}
+		// (03/12/2026, antialiasing-4) Readback DX12 : l'image gardee par EndFrame AVANT sa presentation
+		// (NkDX12Context::KeepLastFrame, pose par PrepareCapture) ; sans PrepareCapture, false.
+		static bool NkReadbackDX12(NkIGraphicsContext *ctx, NkImage &out) noexcept {
+			NkVector<uint8> px;
+			uint32 w = 0, h = 0;
+			if (!static_cast<NkDX12Context *>(ctx)->LireDerniereImage(px, w, h) || w == 0 || h == 0) {
+				return false;
+			}
+			if (!out.Create(w, h, math::NkColor(0, 0, 0, 255), 4)) {
+				return false;
+			}
+			for (uint32 y = 0; y < h; ++y) {
+				const uint8 *s = px.Data() + static_cast<usize>(y) * w * 4u;
+				uint8 *o = out.RowPtr(static_cast<int32>(y));
+				for (uint32 i = 0; i < w * 4u; ++i) {
+					o[i] = s[i];
+				}
+			}
+			return true;
+		}
 #endif // NKENTSEU_PLATFORM_WINDOWS
 
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
@@ -135,12 +161,46 @@ namespace nkentseu {
 			return true;
 		}
 
+#if !defined(NKENTSEU_PLATFORM_IOS)
+		// OpenGL, OpenGL ES, WebGL (03/12/2026, antialiasing-1) : le contexte garde l'image lue JUSTE AVANT sa
+		// presentation quand PrepareCapture l'a demande (NkOpenGLContext::KeepLastFrame). Avant : false, toujours.
+		static bool NkReadbackOpenGL(NkIGraphicsContext *ctx, NkImage &out) noexcept {
+			auto *gl = static_cast<NkOpenGLContext *>(ctx);
+			NkVector<uint8> px;
+			uint32 w = 0, h = 0;
+			if (!gl || !gl->ReadLastFrame(px, w, h))
+				return false;
+			if (!out.Create(w, h, math::NkColor(0, 0, 0, 255), 4))
+				return false;
+			for (uint32 y = 0; y < h; ++y) {
+				uint8 *dst = out.RowPtr(static_cast<int32>(y));
+				const uint8 *src = px.Data() + static_cast<usize>(y) * w * 4u;
+				for (uint32 k = 0; k < w * 4u; ++k)
+					dst[k] = src[k];
+			}
+			return true;
+		}
+
+		static bool NkEstOpenGL(NkGraphicsApi api) noexcept {
+			return api == NkGraphicsApi::NK_GFX_API_OPENGL || api == NkGraphicsApi::NK_GFX_API_OPENGLES ||
+				   api == NkGraphicsApi::NK_GFX_API_WEBGL;
+		}
+#endif
+
 		void NkRenderWindow::PrepareCapture() {
 			if (!mContext)
 				return;
+#if !defined(NKENTSEU_PLATFORM_IOS)
+			if (NkEstOpenGL(mContext->GetApi()))
+				static_cast<NkOpenGLContext *>(mContext)->KeepLastFrame(true);
+#endif
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 			if (mContext->GetApi() == NkGraphicsApi::NK_GFX_API_METAL)
 				static_cast<NkMetalContext *>(mContext)->KeepLastFrame(true);
+#endif
+#if defined(NKENTSEU_PLATFORM_WINDOWS)
+			if (mContext->GetApi() == NkGraphicsApi::NK_GFX_API_DX12)
+				static_cast<NkDX12Context *>(mContext)->KeepLastFrame(true); // (03/12/2026, antialiasing-4)
 #endif
 		}
 
@@ -158,6 +218,8 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				case NkGraphicsApi::NK_GFX_API_DX11:
 					return NkReadbackDX11(mContext, out);
+				case NkGraphicsApi::NK_GFX_API_DX12:
+					return NkReadbackDX12(mContext, out); // (03/12/2026, antialiasing-4)
 #endif
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 				case NkGraphicsApi::NK_GFX_API_METAL:
@@ -165,8 +227,14 @@ namespace nkentseu {
 #endif
 				case NkGraphicsApi::NK_GFX_API_SOFTWARE:
 					return NkReadbackSoftware(mContext, out);
+#if !defined(NKENTSEU_PLATFORM_IOS)
+				case NkGraphicsApi::NK_GFX_API_OPENGL:
+				case NkGraphicsApi::NK_GFX_API_OPENGLES:
+				case NkGraphicsApi::NK_GFX_API_WEBGL:
+					return NkReadbackOpenGL(mContext, out);
+#endif
 				default:
-					return false; // GL / DX12 / Vulkan : a venir
+					return false; // Vulkan : a venir (DX12 : antialiasing-4, 03/12/2026)
 			}
 		}
 

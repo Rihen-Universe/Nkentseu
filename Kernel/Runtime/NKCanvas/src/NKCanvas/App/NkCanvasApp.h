@@ -137,6 +137,22 @@ namespace nkentseu {
 				/// fenetre aussitot ouverte.
 				NkGraphicsApi backend = NkGraphicsApi::NK_GFX_API_NONE;
 
+				/// (03/12/2026, antialiasing-1 ; Rodolf, 02/12 : « l'antialiasing doit etre fonctionnel sur tous nos
+				/// jeux et applications » ; « bien sur, le concepteur peut le desactiver s'il veut ») LE LISSAGE DE
+				/// L'APPLICATION. -1 : le defaut de la plateforme (NkCanvasLissageParDefaut : 4 sur un ordinateur, 2 sur
+				/// un telephone). 0 : COUPE, partout (pas de MSAA, pas de frange des traits de NKGui : le pixel art).
+				/// 2, 4 ou 8 : les echantillons du MSAA de la fenetre, sur les dorsaux qui en ont un (DX11, OpenGL,
+				/// OpenGL ES, WebGL) ; la frange des traits de NKGui reste active. Avant : 4 sur DX11 SEUL, 0 ailleurs
+				/// (les formes pleines et les images tournees en escalier sous OpenGL, donc sur les telephones).
+				/// --lissage=N et NK_LISSAGE=N (outil de mesure) l'emportent, dans cet ordre.
+				int32 lissage = -1;
+				/// (03/12/2026, antialiasing-2 ; Rodolf, 02/12 : « un jeu en pixel art doit pouvoir le couper
+				/// entierement, texte compris s'il le veut ») LE TEXTE COUPE. Faux (defaut) : le texte garde le lissage
+				/// de l'atlas de sa police (niveaux de gris), meme quand `lissage` vaut 0. Vrai : l'atlas est seuille a
+				/// 50 % (encre ou fond, rien entre) et lu au plus proche : des lettres en escalier, comme le reste du
+				/// pixel art. --texte-coupe[=0|1] et NK_TEXTE_COUPE=0|1 l'emportent, dans cet ordre.
+				bool texteCoupe = false;
+
 				NkColor2D clearColor = NkColor2D{18, 18, 24, 255};
 
 				/// Plafond du pas de temps. Au retour de veille, l'horloge rend
@@ -221,6 +237,42 @@ namespace nkentseu {
 				const NkLayoutInfo &Layout() const noexcept {
 					return mLayout;
 				}
+
+				/// (03/12/2026, antialiasing-1) LE LISSAGE EN VIGUEUR : 0 = coupe, sinon les echantillons voulus
+				/// (Config().lissage resolu par la ligne de commande, l'environnement et la plateforme).
+				int32 Lissage() const noexcept {
+					return mLissage;
+				}
+				/// Les echantillons du MSAA VRAIMENT obtenus de la fenetre : 1 = sans (dorsal sans MSAA dans NKCanvas :
+				/// Vulkan, DX12, logiciel ; ou pilote qui l'a refuse). C'est ce chiffre que les bancs comparent.
+				int32 EchantillonsObtenus() const noexcept {
+					return mEchantillons;
+				}
+				/// Change le lissage EN COURS DE ROUTE (un menu, un script). La frange des traits suit tout de suite ;
+				/// le MSAA aussi sur DX11 et OpenGL de bureau. Rend faux quand une partie attend le prochain demarrage
+				/// (le dorsal ne sait pas changer ses echantillons sans recreer la fenetre) : le journal le dit.
+				bool ChangerLissage(int32 lissage);
+				/// Le defaut de la plateforme : 4 sur un ordinateur ; 2 sur un telephone (Android, iOS, HarmonyOS : un
+				/// ecran dense, ou 2 echantillons suffisent a l'oeil, pour la moitie de la memoire de la surface).
+				static int32 LissageParDefaut() noexcept;
+				/// (03/12/2026, antialiasing-2) LE TEXTE COUPE EN VIGUEUR (Config().texteCoupe resolu par la ligne de
+				/// commande et l'environnement).
+				bool TexteCoupe() const noexcept {
+					return mTexteCoupe;
+				}
+				/// Change le texte coupe EN COURS DE ROUTE (un menu, un script) : NkCanvasGuiApp retéléverse ses trois
+				/// polices tout de suite (OnTexteCoupeChange) ; une police que l'application televerse elle-meme suit a
+				/// son prochain televersement.
+				void ChangerTexteCoupe(bool coupe) {
+					if (coupe == mTexteCoupe) {
+						return;
+					}
+					mTexteCoupe = coupe;
+					OnTexteCoupeChange();
+				}
+				/// Ce que le dorsal d'interface doit appliquer : TexteCoupe(), sauf sous la contre-epreuve des bancs
+				/// NK_LISSAGE_MUTATION=texte-ignore (le reglage lu, mais jamais transmis : le banc doit rougir).
+				bool TexteCoupePourLeDorsal() const noexcept;
 
 				/// Secondes ecoulees depuis OnInit, plafond applique.
 				float32 Time() const noexcept {
@@ -344,6 +396,10 @@ namespace nkentseu {
 				}
 				virtual void OnPeripheriqueIrrecuperable() {
 				}
+				/// (03/12/2026, antialiasing-2) TexteCoupe() vient de changer (ChangerTexteCoupe) : NkCanvasGuiApp
+				/// retéléverse ses polices.
+				virtual void OnTexteCoupeChange() {
+				}
 				int32 PertesDuPeripherique() const {
 					return mPertesDuPeripherique;
 				}
@@ -399,6 +455,8 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_MACOS)
 				static NkVector<NkGraphicsApi> OrdreMacOS();
 #endif
+				/// (03/12/2026, antialiasing-1) le lissage dans la description du contexte (creation et reprise)
+				static void PoserLissage(NkContextDesc &desc, int32 lissage) noexcept;
 				void PumpEvents();
 				/// Interroge la cible AU MOMENT de la pause : dix secondes plus
 				/// tard, l'ecran a pu s'eteindre pour une autre raison.
@@ -438,6 +496,13 @@ namespace nkentseu {
 				// telephone 3x a encoche (NkLayoutInfo) et dessine a sa densite reelle : une capture montre ce que le
 				// telephone montrera, au lieu d'un rendu 1x. 0 / non pose = ce que la fenetre declare.
 				float32 mDensiteImposee = 0.f;
+				// (03/12/2026, antialiasing-1) le lissage resolu, et ce que la fenetre a vraiment obtenu
+				int32 mLissageLigne = -2; // --lissage=N lu (-2 : absent)
+				int32 mLissage = 4;
+				int32 mEchantillons = 1;
+				// (03/12/2026, antialiasing-2) le texte coupe : --texte-coupe lu (-1 : absent), et sa valeur resolue
+				int32 mTexteCoupeLigne = -1;
+				bool mTexteCoupe = false;
 				bool mZoneSureImposee = false;
 				NkSafeAreaInsets mZoneSure;
 

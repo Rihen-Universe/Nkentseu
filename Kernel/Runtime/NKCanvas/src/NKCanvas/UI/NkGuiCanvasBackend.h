@@ -352,6 +352,16 @@ namespace nkentseu {
 					return mFonts.Size() + mImages.Size();
 				}
 
+				/// (03/12/2026, antialiasing-2) LE TEXTE COUPE (NkCanvasApp::TexteCoupe, le pixel art « texte
+				/// compris ») : les atlas televerses APRES cet appel sont seuilles a 50 % (alpha 0 ou 255, rien entre)
+				/// et lus au plus proche. Faux (defaut) : la couverture de l'atlas telle quelle, lue en lineaire.
+				void PoserTexteCoupe(bool coupe) noexcept {
+					mTexteCoupe = coupe;
+				}
+				bool TexteCoupe() const noexcept {
+					return mTexteCoupe;
+				}
+
 				// Upload (ou ré-upload) d'un atlas alpha8 sous l'id `texId` : étend gray ->
 				// RGBA (blanc + alpha = couverture du glyphe).
 				bool UploadFontGray8(nkentseu::uint32 texId, const nkentseu::uint8 *gray, nkentseu::int32 w,
@@ -367,7 +377,8 @@ namespace nkentseu {
 						d[i * 4u + 0u] = 255u;
 						d[i * 4u + 1u] = 255u;
 						d[i * 4u + 2u] = 255u;
-						d[i * 4u + 3u] = gray[i];
+						// (antialiasing-2) le texte coupe : encre ou fond, au seuil de 50 %
+						d[i * 4u + 3u] = mTexteCoupe ? (gray[i] >= 128u ? 255u : 0u) : gray[i];
 					}
 
 					// Cherche l'atlas de police existant pour ce texId (UI, code, ...).
@@ -381,6 +392,8 @@ namespace nkentseu {
 					// (Re)créer la texture si elle n'existe pas OU si la taille change (rechargement
 					// de police à une autre taille = zoom / DPI). Sinon Update() déborderait l'ancienne taille.
 					auto &alloc = memory::NkGetDefaultAllocator();
+					const renderer::NkTextureFilter filtre =
+						mTexteCoupe ? renderer::NkTextureFilter::NK_NEAREST : renderer::NkTextureFilter::NK_LINEAR;
 					if (!ft) {
 						mFonts.PushBack(FontTex{texId, nullptr, 0, 0});
 						ft = &mFonts[mFonts.Size() - 1u];
@@ -398,9 +411,14 @@ namespace nkentseu {
 							ft->tex = nullptr;
 							return false;
 						}
-						ft->tex->SetFilter(renderer::NkTextureFilter::NK_LINEAR);
+						// (antialiasing-2) le filtre suit le texte coupe (avant : NK_LINEAR, toujours)
+						ft->tex->SetFilter(filtre);
 						ft->w = w;
 						ft->h = h;
+					} else if (ft->tex->GetFilter() != filtre) {
+						// un changement en cours de route garde la meme taille, donc la meme texture : seul le filtre change
+						// (DX11 refait son echantillonneur a chaque SetFilter : seulement quand il change)
+						ft->tex->SetFilter(filtre);
 					}
 					return ft->tex->Update(mExpand.Data(), static_cast<uint32>(w), static_cast<uint32>(h), 0, 0);
 				}
@@ -994,6 +1012,7 @@ namespace nkentseu {
 				nkentseu::NkVector<nkentseu::uint8> mExpand;
 				nkentseu::float32 mEchelle = 1.f;		  ///< (blueprint-refonte-3) l'echelle de rendu
 				nkentseu::NkVector<NkTableEchelle> mTables; ///< les tables de recalage des polices converties
+				bool mTexteCoupe = false; ///< (antialiasing-2) PoserTexteCoupe : atlas seuilles, lus au plus proche
 		};
 
 	} // namespace renderer

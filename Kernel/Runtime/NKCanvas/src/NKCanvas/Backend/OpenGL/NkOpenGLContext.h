@@ -7,6 +7,7 @@
 #include "NKCanvas/Core/NkIGraphicsContext.h"
 #include "NKCanvas/Core/NkSurfaceDesc.h"
 #include "NkOpenGLContextData.h"
+#include "NKContainers/Sequential/NkVector.h" // (03/12/2026, antialiasing-1) l'image gardee pour la capture
 
 namespace nkentseu {
 
@@ -23,6 +24,7 @@ namespace nkentseu {
 			void EndFrame() override;
 			void Present() override;
 			bool OnResize(uint32 w, uint32 h) override;
+			int32 ChangerEchantillons(uint32 echantillons) override; // (03/12/2026, antialiasing-1)
 			void SetVSync(bool enabled) override;
 			bool GetVSync() const override;
 			NkGraphicsApi GetApi() const override;
@@ -49,7 +51,27 @@ namespace nkentseu {
 			// Caller prend ownership — nullptr si partage non supporté
 			NkOpenGLContext *CreateSharedContext(const NkWindow &window);
 
+			/// (03/12/2026, antialiasing-1) LA CAPTURE EN OPENGL : avant, NkRenderWindow::Capture rendait false sur
+			/// OpenGL, OpenGL ES et WebGL (la note « la capture du kit ne marche que sur DX11 »), et le lissage de ces
+			/// dorsaux ne se mesurait pas. `KeepLastFrame(true)` lit l'image JUSTE AVANT sa presentation
+			/// (glReadPixels sur le tampon arriere : apres l'echange, son contenu n'est plus defini), resolue si la
+			/// surface est multi-echantillonnee. Le cout (une synchronisation) n'est paye qu'apres la demande :
+			/// --capture, ou un banc. Meme contrat que NkMetalContext::KeepLastFrame.
+			void KeepLastFrame(bool keep);
+			/// L'image gardee, en RGBA8, rangee de HAUT en bas. Faux tant qu'aucune image n'a ete lue.
+			bool ReadLastFrame(NkVector<uint8> &rgba, uint32 &width, uint32 &height) const;
+			/// Les echantillons du tampon par defaut, tels que le pilote les a donnes (GL_SAMPLES) : 0 ou 1 sans MSAA.
+			int32 EchantillonsObtenus() const noexcept {
+				return mEchantillonsObtenus;
+			}
+
 		private:
+			void GarderImageAvantPresentation();
+			bool mGarderImage = false;
+			NkVector<uint8> mDerniereImage;
+			uint32 mDerniereLargeur = 0;
+			uint32 mDerniereHauteur = 0;
+			int32 mEchantillonsObtenus = 0;
 			bool LoadOpenGLEntryPoints(const NkOpenGLDesc &gl);
 			void FillInfo();
 

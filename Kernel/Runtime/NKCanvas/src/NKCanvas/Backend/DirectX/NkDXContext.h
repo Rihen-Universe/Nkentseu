@@ -25,6 +25,7 @@ namespace nkentseu {
 			void EndFrame() override;
 			void Present() override;
 			bool OnResize(uint32 w, uint32 h) override;
+			int32 ChangerEchantillons(uint32 echantillons) override; // (03/12/2026, antialiasing-1)
 			void SetVSync(bool enabled) override;
 			bool GetVSync() const override;
 			NkGraphicsApi GetApi() const override;
@@ -90,6 +91,14 @@ namespace nkentseu {
 
 			void FlushGPU(); // WaitIdle — appeler avant Shutdown ou resize manuel
 
+			/// (03/12/2026, antialiasing-4) LA CAPTURE en DX12 (NkRenderWindow::PrepareCapture puis CaptureToImage) : la
+			/// chaine FLIP_DISCARD jette le contenu d'une image presentee ; avec `KeepLastFrame(true)`, EndFrame copie le
+			/// back buffer dans un tampon de relecture JUSTE AVANT de le presenter. Meme contrat que
+			/// NkOpenGLContext::KeepLastFrame. `LireDerniereImage` attend le GPU puis rend l'image en RGBA (w x h x 4).
+			/// Contre-epreuve : NK_LISSAGE_MUTATION=dx12-capture-ignoree (rien n'est garde : la capture echoue).
+			void KeepLastFrame(bool garder);
+			bool LireDerniereImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h);
+
 			// Callback ID3D12InfoQueue1 : forwarde les messages debug GPU vers
 			// NkLogger (sans ca, les messages partent vers OutputDebugString et
 			// sont invisibles hors debugger). Signature stdcall imposee par DX12.
@@ -115,6 +124,16 @@ namespace nkentseu {
 			void DestroySwapchainDependents();
 			bool RecreateSwapchainDependents(uint32 w, uint32 h);
 			void WaitForFence(uint32 frameIndex);
+			/// (antialiasing-4) la copie du back buffer `frame` vers le tampon de relecture (dans la liste de EndFrame).
+			void CopierPourCapture(uint32 frame);
+
+			// (antialiasing-4) La capture : le tampon de relecture (tas READBACK) et l'empreinte de la derniere copie.
+			bool mGarderImage = false;
+			bool mImageGardee = false;
+			ComPtr<ID3D12Resource> mRelecture;
+			uint64 mRelectureTaille = 0;
+			D3D12_PLACED_SUBRESOURCE_FOOTPRINT mEmpreinte = {};
+			DXGI_FORMAT mRelectureFormat = DXGI_FORMAT_UNKNOWN;
 
 			// Stockage des callbacks clean/recreate
 			struct NkDX12CbEntry {

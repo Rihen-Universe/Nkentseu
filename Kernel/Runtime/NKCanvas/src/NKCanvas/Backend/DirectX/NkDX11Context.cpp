@@ -277,6 +277,22 @@ namespace nkentseu {
 		return true;
 	}
 
+	// (03/12/2026, antialiasing-1) Le lissage change en cours de route : la cible multi-echantillonnee est refaite au
+	// nouveau nombre (CreateRenderTargets le borne a ce que la carte offre), le tampon de la chaine reste le meme.
+	int32 NkDX11Context::ChangerEchantillons(uint32 echantillons) {
+		if (!mIsValid)
+			return -1;
+		const uint32 voulu = echantillons < 1u ? 1u : echantillons;
+		if (voulu == mDesc.dx11.msaaSamples && mData.msaaCount >= 1u)
+			return static_cast<int32>(mData.msaaCount);
+		mDesc.dx11.msaaSamples = voulu;
+		mData.context->ClearState();
+		DestroyRenderTargets();
+		if (!CreateRenderTargets())
+			return -1;
+		return static_cast<int32>(mData.msaaCount);
+	}
+
 	bool NkDX11Context::CreateRenderTargets() {
 		// Backbuffer du swapchain (toujours 1 échantillon en flip-model) : conservé pour le resolve.
 		NK_DX11_CHECK(mData.swapchain->GetBuffer(0, IID_PPV_ARGS(&mData.backTex)), "GetBuffer");
