@@ -1,0 +1,7 @@
+variantes du TAA : 7168
+variantes du TAA avec NK_TAA_VARIANTE=0 : 0
+SSAO au centre du texel : oui
+SSAO au centre du texel avec NK_SSAO_CENTRE_TEXEL=0 : non
+reflets sous Vulkan : oui
+reflets sous OpenGL : non
+reflets sous OpenGL avec NK_SSR=1 : oui
