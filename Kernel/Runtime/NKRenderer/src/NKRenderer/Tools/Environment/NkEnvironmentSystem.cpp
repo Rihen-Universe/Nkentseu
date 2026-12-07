@@ -107,6 +107,12 @@ namespace nkentseu {
 			// hors de 1 (les caches d'avant restent valables, au bit)
 			if (P.echelleStockage != 1.f)
 				mf(P.echelleStockage);
+			// (06/12/2026, cour-temps-reel-12) le sol eclaire change le bas des cubes : dans la cle, SEULEMENT s'il est
+			// demande (les caches d'avant restent valables, au bit)
+			if (P.solEclaire) {
+				mf(1.f);
+				mf(P.solEclairementSoleil);
+			}
 			return h;
 		}
 
@@ -629,6 +635,31 @@ namespace nkentseu {
 			const float32 lumRef = 0.2126f * zr.x + 0.7152f * zr.y + 0.0722f * zr.z;
 			c.echelle = P.sunIntensity / (lumRef > 1e-6f ? lumRef : 1e-6f);
 			c.fondu = elev > 0.f ? 1.f : (elev < -0.14f ? 0.f : 1.f + elev / 0.14f);
+			// (06/12/2026, cour-temps-reel-12) NkSkyParams::solEclaire : le sol sous l'horizon est un sol lambertien
+			// eclaire. E ciel horizontal = somme de L(dir) x cos(theta) x dOmega sur la demi-sphere du haut (8 x 16
+			// directions, au milieu de chaque case ; L au-dessus de l'horizon ne lit pas c.sol), plus le soleil.
+			if (P.solEclaire) {
+				const int32 kTh = 8, kPh = 16;
+				const float32 dTh = 1.5707963f / (float32)kTh, dPh = 6.2831853f / (float32)kPh;
+				float32 e[3] = {0.f, 0.f, 0.f};
+				for (int32 j = 0; j < kTh; ++j) {
+					const float32 th = dTh * ((float32)j + 0.5f);
+					const float32 st = math::NkSin(th), ct = math::NkCos(th);
+					const float32 w = ct * st * dTh * dPh;
+					for (int32 i = 0; i < kPh; ++i) {
+						const float32 ph = dPh * ((float32)i + 0.5f);
+						const NkVec3f l = NkHosekCielEval(c, st * math::NkCos(ph), ct, st * math::NkSin(ph));
+						e[0] += l.x * w;
+						e[1] += l.y * w;
+						e[2] += l.z * w;
+					}
+				}
+				const float32 sinS = s.y > 0.f ? s.y : 0.f;
+				const float32 es = (P.solEclairementSoleil > 0.f ? P.solEclairementSoleil : 0.f) * sinS;
+				const float32 invPi = 0.31830989f;
+				c.sol = {P.ground.x * (e[0] + es * P.sunColor.x) * invPi, P.ground.y * (e[1] + es * P.sunColor.y) * invPi,
+						 P.ground.z * (e[2] + es * P.sunColor.z) * invPi};
+			}
 		}
 		NkVec3f NkHosekCielEval(const NkHosekCiel &c, float32 dx, float32 dy, float32 dz) {
 			float32 cg = dx * c.versSoleil.x + dy * c.versSoleil.y + dz * c.versSoleil.z;

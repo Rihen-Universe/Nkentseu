@@ -33,7 +33,9 @@
 #include <android/native_window.h>
 #include <android/window.h>
 #include <android_native_app_glue.h>
+#include <android/log.h>
 #include <jni.h>
+#include <sys/system_properties.h>
 
 #define NKLOGD(...) logger.Debugf(__VA_ARGS__)
 
@@ -44,6 +46,33 @@ namespace nkentseu {
 
 	static NkEventSystem *gAndroidEventSystem = nullptr;
 	static NkWindowId gFocusedWindowId = NK_INVALID_WINDOW_ID;
+
+	// (06/12/2026, nkora-12) Une propriete systeme lue UNE fois (-1 : pas encore lue). Deux fils peuvent la lire en meme
+	// temps (le fil natif, le fil de l'interface par JNI) : ils ecrivent la meme valeur, l'ecart est sans effet.
+	static bool ProprieteVaut(const char *nom, const char *attendu, int32 &cache) {
+		if (cache < 0) {
+			char valeur[PROP_VALUE_MAX] = {0};
+			const int lu = __system_property_get(nom, valeur);
+			int32 egal = lu > 0 ? 1 : 0;
+			for (int32 i = 0; egal == 1 && (attendu[i] != '\0' || valeur[i] != '\0'); ++i) {
+				if (attendu[i] != valeur[i]) {
+					egal = 0;
+				}
+			}
+			cache = egal;
+		}
+		return cache == 1;
+	}
+
+	bool NkAndroidSondeSaisie() {
+		static int32 cache = -1;
+		return ProprieteVaut("debug.nkwindow.sonde", "1", cache);
+	}
+
+	bool NkAndroidMutationImeMuet() {
+		static int32 cache = -1;
+		return ProprieteVaut("debug.nkwindow.mutation", "ime-muet", cache);
+	}
 
 	// Convertit un keycode Android + metaState en point de code Unicode via
 	// KeyCharacterMap (JNI). Renvoie 0 si la touche ne produit pas de caractère
@@ -327,14 +356,29 @@ namespace nkentseu {
 			// Saisie de texte (clavier logiciel) : convertir la touche pressée en
 			// caractère Unicode et émettre NkTextInputEvent. Indépendant du mapping
 			// NkKey ci-dessus pour couvrir aussi la ponctuation non mappée.
+			uint32 cpSonde = 0;
 			if (action == AKEY_EVENT_ACTION_DOWN) {
 				const int32_t metaAll = AKeyEvent_getMetaState(ev);
 				const uint32 cp = AKeyToUnicode(keycode, metaAll);
+				cpSonde = cp;
 				if (cp >= 0x20 && cp != 0x7F) {
 					NkTextInputEvent textEvent(cp, targetWinId);
 					gAndroidEventSystem->Enqueue_Public(textEvent, targetWinId);
 					handledKey = true;
 				}
+			}
+
+			// (06/12/2026, nkora-12) LA SONDE : ce que la file native recoit VRAIMENT. Une action 2
+			// (AKEY_EVENT_ACTION_MULTIPLE) porte une chaine de caracteres que l'API native ne sait pas lire : le texte
+			// qu'elle transporte est perdu ici, et seule cette ligne le montre.
+			if (NkAndroidSondeSaisie()) {
+				__android_log_print(ANDROID_LOG_INFO, "NkSonde",
+									"file native : touche action=%d code=%d drapeaux=0x%x meta=0x%x repetition=%d "
+									"caractere=%u",
+									static_cast<int>(action), static_cast<int>(keycode),
+									static_cast<unsigned>(AKeyEvent_getFlags(ev)),
+									static_cast<unsigned>(AKeyEvent_getMetaState(ev)),
+									static_cast<int>(AKeyEvent_getRepeatCount(ev)), static_cast<unsigned>(cpSonde));
 			}
 
 			// Le RETOUR se reclame : sinon le systeme ferme l'activite avant

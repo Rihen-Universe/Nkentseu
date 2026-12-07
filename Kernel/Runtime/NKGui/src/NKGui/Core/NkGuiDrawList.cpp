@@ -821,6 +821,8 @@ namespace nkentseu {
 			}
 		}
 
+		bool NkGuiDrawList::sTexteLargeurMinimale = true; // (05/12/2026, hud-code-23) voir AddTextScaled
+
 		void NkGuiDrawList::AddTextScaled(const NkFont *face, uint32 texId, const NkVec2 &baseline,
 										  const char *text, const NkColor &col, float32 scale,
 										  float32 maxWidth) noexcept {
@@ -862,6 +864,22 @@ namespace nkentseu {
 					float32 x0 = 0.f, y0 = 0.f, x1 = 0.f, y1 = 0.f;
 					NkFontScaleRenderer::GetScaledGlyphQuad(g, x, y, scale, &x0, &y0, &x1, &y1,
 															nullptr);
+					// (05/12/2026, hud-code-23) UN GLYPHE PLUS ETROIT QU'UN PIXEL peut ne couvrir AUCUN centre de pixel,
+					// et disparaitre : le « l » de « demandee a l'IA » (un texel de large) fait 0,84 px a l'echelle 0,84
+					// et tombait entre deux centres (« a  'IA »), alors que les autres « l » tombaient sur un centre. Le
+					// quad se porte a un pixel au moins, centre sur sa place ; les UV et l'avance ne bougent pas.
+					if (sTexteLargeurMinimale) {
+						if (x1 - x0 < 1.f) {
+							const float32 cx = (x0 + x1) * 0.5f;
+							x0 = cx - 0.5f;
+							x1 = cx + 0.5f;
+						}
+						if (y1 - y0 < 1.f) {
+							const float32 cy = (y0 + y1) * 0.5f;
+							y0 = cy - 0.5f;
+							y1 = cy + 0.5f;
+						}
+					}
 					if (x1 > xEnd)
 						break; // troncature simple, comme AddText
 					const uint32 i0 = Vtx({x0, y0}, {g->u0, g->v0}, c);

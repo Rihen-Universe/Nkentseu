@@ -562,6 +562,8 @@ namespace nkentseu {
 				m.transmission = (float32)jm.Num(jm.Get(v, "transmission"), 0.0);
 				// (02/12/2026, archviz-photos-17) l'indice du dielectrique : « ior » (l'eau 1,333) ; absent : 0, le verre (1,5)
 				m.indice = (float32)jm.Num(jm.Get(v, "ior"), 0.0);
+				// (05/12/2026, guidage-rayons-2) la VITRE MINCE a faces paralleles : « vitre_mince » (1) ; absente : 0, rien ne change
+				m.vitreMince = (float32)jm.Num(jm.Get(v, "vitre_mince"), 0.0);
 				// (03/12/2026, archviz-photos-24) l'absorption en volume : « absorption » [r, g, b] en 1/m (l'eau : 0,30 0,050
 				// 0,010) ; absente : 0, rien ne change. Une valeur negative compte pour 0.
 				jm.Vec3(jm.Get(v, "absorption"), m.absorption);

@@ -66,7 +66,9 @@ namespace nkentseu {
 		class NkMachineScript {
 			public:
 				static constexpr uint32 kTailleErreur = 512u;
-				static constexpr uint32 kMaxNatives = 96u;
+				/// (06/12/2026, ukblob-langages-2) 96 -> 160 : la table d'Unkeny en compte 100 ; au-dela du plafond, une
+				/// native est ignoree EN SILENCE (Unkeny.DrawCircle valait nil).
+				static constexpr uint32 kMaxNatives = 160u;
 
 				virtual ~NkMachineScript() noexcept = default;
 

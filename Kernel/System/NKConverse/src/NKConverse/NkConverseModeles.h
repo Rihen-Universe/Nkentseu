@@ -34,6 +34,7 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKNetwork/HTTP/NkHTTPClient.h"
+#include "NKPlatform/NkEnv.h" // (06/12/2026, connexion-ia-2) la contre-epreuve de Compacter
 #include <cstdio>
 
 namespace nkentseu::converse {
@@ -69,6 +70,39 @@ namespace nkentseu::converse {
 	}
 
 	namespace modelesdetail {
+		/// (06/12/2026, connexion-ia-2) LE JSON SANS SES BLANCS. Les lecteurs ci-dessous cherchent `"cle":"` a la
+		/// lettre : un service qui aere sa reponse (`"name": "qwen"`, des retours a la ligne : un faux Ollama en
+		/// Python, un mandataire) n'avait plus aucun modele. Les blancs HORS des chaines sont retires (ceux des
+		/// chaines, et les guillemets echappes, restent) ; la lecture se fait ensuite sur la forme compacte.
+		/// Contre-epreuve du banc : NK_CONVERSE_MUTATION=json-blancs rend le texte tel quel.
+		inline NkString Compacter(const NkString &j) {
+			const char *mut = nkentseu::env::GetEnvVar("NK_CONVERSE_MUTATION");
+			if (mut && NkString(mut) == "json-blancs")
+				return j;
+			NkString o;
+			o.Reserve(j.Length());
+			bool chaine = false, echappe = false;
+			for (NkString::SizeType i = 0; i < j.Length(); ++i) {
+				const char c = j[i];
+				if (chaine) {
+					o.Append(c);
+					if (echappe)
+						echappe = false;
+					else if (c == '\\')
+						echappe = true;
+					else if (c == '"')
+						chaine = false;
+					continue;
+				}
+				if (c == ' ' || c == '\t' || c == '\n' || c == '\r')
+					continue;
+				if (c == '"')
+					chaine = true;
+				o.Append(c);
+			}
+			return o;
+		}
+
 		/// La chaine qui suit `"cle":"` a partir de `depuis`, jusqu'au guillemet
 		/// fermant (les noms de modele n'echappent rien).
 		inline bool Champ(const NkString &j, NkString::SizeType depuis, NkString::SizeType borne, const char *cle,
@@ -184,7 +218,7 @@ namespace nkentseu::converse {
 			motif.Append(")");
 			return false;
 		}
-		const NkString &j = r.body;
+		const NkString j = modelesdetail::Compacter(r.body); // (06/12) un JSON aere se lit aussi
 		// Chaque modele commence par `{"name":` ; on borne la lecture de ses
 		// champs au debut du suivant -- un champ absent ne se vole pas au voisin.
 		nkentseu::NkVector<NkString::SizeType> debuts;
@@ -207,12 +241,13 @@ namespace nkentseu::converse {
 			corps.Append("\"}");
 			const nkentseu::net::NkHTTPResponse s = http.Post(urlShow.Data(), corps.Data());
 			if (s.statusCode == 200u) {
-				const NkString::SizeType c = s.body.Find("\"capabilities\":[", 0);
+				const NkString corpsShow = modelesdetail::Compacter(s.body); // (06/12) aere ou non
+				const NkString::SizeType c = corpsShow.Find("\"capabilities\":[", 0);
 				if (c != NkString::npos) {
 					NkString::SizeType f = c;
-					while (f < s.body.Length() && s.body[f] != ']')
+					while (f < corpsShow.Length() && corpsShow[f] != ']')
 						++f;
-					const NkString caps(s.body.Data() + c, f - c);
+					const NkString caps(corpsShow.Data() + c, f - c);
 					m.pensee = caps.Find("\"thinking\"", 0) != NkString::npos;
 					m.vision = caps.Find("\"vision\"", 0) != NkString::npos;
 					m.outils = caps.Find("\"tools\"", 0) != NkString::npos;
@@ -247,17 +282,18 @@ namespace nkentseu::converse {
 			motif = NkString("le service de modeles ne repond pas");
 			return false;
 		}
+		const NkString corps = modelesdetail::Compacter(r.body); // (06/12) un JSON aere se lit aussi
 		NkString motifNom("{\"name\":\"");
 		motifNom.Append(nom ? nom : "");
 		motifNom.Append("\"");
-		const NkString::SizeType i = r.body.Find(motifNom.Data(), 0);
+		const NkString::SizeType i = corps.Find(motifNom.Data(), 0);
 		if (i == NkString::npos)
 			return false;
-		NkString::SizeType b = r.body.Find("{\"name\":\"", i + 1);
+		NkString::SizeType b = corps.Find("{\"name\":\"", i + 1);
 		if (b == NkString::npos)
-			b = r.body.Length();
-		octets = modelesdetail::Nombre(r.body, i, b, "size");
-		vram = modelesdetail::Nombre(r.body, i, b, "size_vram");
+			b = corps.Length();
+		octets = modelesdetail::Nombre(corps, i, b, "size");
+		vram = modelesdetail::Nombre(corps, i, b, "size_vram");
 		return true;
 	}
 

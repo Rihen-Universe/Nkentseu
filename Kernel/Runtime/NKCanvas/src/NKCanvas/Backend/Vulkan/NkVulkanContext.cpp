@@ -46,6 +46,41 @@
 
 namespace nkentseu {
 
+#if defined(NKENTSEU_PLATFORM_WINDOWS)
+	// (04/12/2026, unkeny-precompile-4) LA SONDE DU CHARGEUR VULKAN. Le joueur d'Unkeny charge vulkan-1.dll A LA DEMANDE
+	// (UnkenyPlayer.jenga, /DELAYLOAD) : le premier appel vk* charge la DLL, et si elle manque, l'assistant du chargement
+	// differe leve une exception et le processus meurt. Avant tout appel Vulkan, on charge donc la DLL NOUS-MEMES, par
+	// la meme recherche que lui (LoadLibrary, sans drapeau : le dossier de l'exe d'abord, puis le systeme) : absente,
+	// illisible ou sans ses deux points d'entree, le dorsal est refuse PROPREMENT et la coquille passe au suivant. Pour
+	// un exe qui importe vulkan-1.dll en statique (les autres applications), la DLL est deja la : la sonde rend vrai.
+	// SetThreadErrorMode : aucune boite de dialogue du systeme si l'image est illisible. Le module reste charge quand il
+	// est bon (le chargement differe le retrouvera ; une seule reference de plus).
+	static bool NkVulkanChargeurUtilisable() {
+		DWORD ancienMode = 0;
+		const BOOL modePose = SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &ancienMode);
+		HMODULE chargeur = LoadLibraryW(L"vulkan-1.dll");
+		const DWORD erreur = chargeur == nullptr ? GetLastError() : 0u;
+		if (modePose) {
+			SetThreadErrorMode(ancienMode, nullptr);
+		}
+		if (chargeur == nullptr) {
+			NK_VK_ERR("vulkan-1.dll introuvable ou illisible (erreur Windows %u) : pas de Vulkan sur cette machine pour ce "
+					  "programme ; dorsal Vulkan refuse sans etre touche\n",
+					  static_cast<unsigned>(erreur));
+			return false;
+		}
+		const bool complet = GetProcAddress(chargeur, "vkGetInstanceProcAddr") != nullptr &&
+							 GetProcAddress(chargeur, "vkCreateInstance") != nullptr;
+		if (!complet) {
+			NK_VK_ERR("vulkan-1.dll chargee mais sans vkGetInstanceProcAddr / vkCreateInstance : chargeur Vulkan incomplet ; "
+					  "dorsal Vulkan refuse sans etre touche\n");
+			FreeLibrary(chargeur);
+			return false;
+		}
+		return true;
+	}
+#endif
+
 	// =============================================================================
 	NkVulkanContext::~NkVulkanContext() {
 		if (mIsValid)
@@ -64,6 +99,10 @@ namespace nkentseu {
 			NK_VK_ERR("Invalid NkSurfaceDesc\n");
 			return false;
 		}
+#if defined(NKENTSEU_PLATFORM_WINDOWS)
+		if (!NkVulkanChargeurUtilisable())
+			return false;
+#endif
 
 		if (!CreateInstance(vk))
 			return false;

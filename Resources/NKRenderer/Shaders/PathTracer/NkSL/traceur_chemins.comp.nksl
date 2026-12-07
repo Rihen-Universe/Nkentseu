@@ -49,6 +49,21 @@ float gTrans;
 // (02/12/2026, archviz-photos-17) l'INDICE du dielectrique de la surface courante (Surf l'ecrit : m3.w, NkScMateriau::
 // indice, « ior » de la description) ; 0 (les executables d'avant, toute matiere sans « ior ») : le verre, 1,5
 float gIndice;
+#ifdef NK_VITRE_MINCE
+// (05/12/2026, guidage-rayons-2) LA VITRE MINCE de la surface courante (NkTcVitreMince, NkTraceurChemins.h) : Surf l'ecrit
+// (un verre dont l'indice du paquet est NEGATIF ; |indice| est l'indice) ; Chemin la traverse sans consommer de rebond.
+bool gMince;
+// 1 - F de Fresnel d'une face de vitre, cote air (ci : le cosinus de l'angle du rayon a la face ; n : l'indice). Les faces
+// d'une vitre mince sont paralleles : la sortie a le meme F que l'entree (Fresnel est symetrique).
+float VitreUnMoinsF(float ci, float n) {
+    float eta = 1.0 / n;
+    float s2 = eta * eta * (1.0 - ci * ci);
+    float ct = sqrt(max(0.0, 1.0 - s2));
+    float rs = (eta * ci - ct) / (eta * ci + ct);
+    float rp = (ci - eta * ct) / (ci + eta * ct);
+    return 1.0 - 0.5 * (rs * rs + rp * rp);
+}
+#endif
 // (03/12/2026, archviz-photos-24) L'ABSORPTION EN VOLUME (Beer-Lambert) : gAbs, celle du dielectrique de la surface courante
 // (Surf l'ecrit, la table de P.cartes[2].w, 1/m ; 0 sans table : les executables d'avant) ; gAbsChemin, celle du milieu
 // ou se trouve le chemin (Chemin l'ecrit a chaque traversee d'un dielectrique absorbant, les rayons d'ombre la lisent) --
@@ -199,6 +214,23 @@ bool TriVitre(int k) {
     return S.d[bm + 4 * int(S.d[k].w) + 1].y > 0.5;
 }
 #endif
+#ifdef NK_OMBRE_SEGMENTS
+#ifndef NK_RTX_RAYON_OPAQUE
+// (06/12/2026, guidage-rayons-5) LES MEMES DEUX LECTURES pour le rayon d'ombre du portail par segments
+// (TransmissionPortailSegments), quand le rayon opaque du soleil est coupe : r_ta (06/12) les cherchait sans elles. NkSL n'a
+// ni « #if defined(A) || defined(B) » ni #elif : COPIE MOT POUR MOT du bloc du dessus ; changer l'un, c'est changer l'autre.
+bool TriMasque(int k) {
+    int X = floatBitsToInt(P.cartes[15].w);
+    if (X <= 0) return false;
+    vec4 e = S.d[X + 1 + int(S.d[k].w)];
+    return !(e.x < 0.0 || e.y <= 0.0);
+}
+bool TriVitre(int k) {
+    int bm = floatBitsToInt(P.off0.w);
+    return S.d[bm + 4 * int(S.d[k].w) + 1].y > 0.5;
+}
+#endif
+#endif
 bool Tracer(vec3 o, vec3 d, float tmax, out float th, out int tri, out float b1, out float b2) {
 #ifdef NK_COMPTE_RAYONS
     gRayons = gRayons + 1u;
@@ -245,6 +277,28 @@ bool Tracer(vec3 o, vec3 d, float tmax, out float th, out int tri, out float b1,
     }
     return tri >= 0;
 }
+#ifdef NK_VITRE_COMPTE_OMBRE
+// (05/12/2026, guidage-rayons-2) DIAGNOSTIC (NK_TRACEUR_VITRE_DIAG contient « ombre », voie materielle seule) : le rayon
+// d'ombre a-t-il rencontre une vitre ? Pose par TransmissionSurfaces, lu par Directe (le soleil), compte par Chemin.
+bool gOmbreVitre;
+vec3 gCompteOmbre;
+#endif
+#ifdef NK_DIAG_SOURCE
+// (05/12/2026, guidage-rayons-2) DIAGNOSTIC DES SOURCES (NK_TRACEUR_DIAG_SOURCE=k, NkTraceurGPU.cpp ; rien sans lui) : le
+// chemin reste le meme (aucun tirage en plus) ; gLm accumule la seule part de la classe gDiagK, avec les ecretages de L
+// (leurs facteurs tires de la valeur entiere) : 1 soleil direct, 2 soleil indirect, 3 ciel direct, 4 ciel indirect,
+// 5 lampes (sources et emission), 6 autre (milieu participant). La somme des six images rend l'image entiere. « Direct » :
+// la lumiere du premier impact diffus (ou vue sans impact diffus) ; « indirect » : apres au moins deux impacts diffus.
+// gDirSol et gDirCiel : les parts du soleil et des portails dans le retour de Directe (le reste : les lampes).
+vec3 gLm;
+vec3 gLmDir;
+vec3 gDirSol;
+vec3 gDirCiel;
+int gDiagK;
+void DiagAjoute(int k, vec3 v) {
+    if (k == gDiagK) gLm = gLm + v;
+}
+#endif
 // la transmission d'un rayon d'ombre par le materiel : chaque candidat qui passe son masque est une vitre (sa teinte
 // x 0,96) ou un opaque (0) -- l'ordre des candidats n'importe pas (un produit)
 vec3 TransmissionSurfaces(vec3 o, vec3 d, float tmax) {
@@ -291,13 +345,29 @@ vec3 TransmissionSurfaces(vec3 o, vec3 d, float tmax) {
     rayQueryInitialize(q, scene, RAY_FLAG_NONE, 255u, o, 1e-4, d, tmax);
     while (rayQueryProceed(q)) {
         if (rayQueryGetIntersectionType(q, false) == RAY_QUERY_CANDIDATE_TRIANGLE) {
+#ifdef NK_COMPTE_RAYONS
+#ifdef NK_SURFACES_CANDIDATS
+            gRayons = gRayons + 1u; // (06/12/2026, guidage-rayons-4) diagnostic « candsurf » : chaque candidat examine
+#endif
+#endif
             int k = bt + 4 * rayQueryGetIntersectionPrimitiveIndex(q, false);
             vec2 bc = rayQueryGetIntersectionBarycentrics(q, false);
             if (AlphaPasse(k, bc.x, bc.y)) {
                 int mat = int(S.d[k].w);
                 vec4 m1 = S.d[bm + 4 * mat + 1];
                 if (m1.y > 0.5) {
+#ifdef NK_VITRE_COMPTE_OMBRE
+                    gOmbreVitre = true;
+#endif
+#ifdef NK_VITRE_MINCE
+                    // (05/12/2026, guidage-rayons-2) une VITRE MINCE (indice negatif) : teinte x (1 - F) de Fresnel a l'angle
+                    // du rayon, comme le chemin la traverse (Chemin) ; les autres verres : teinte x 0,96, comme avant
+                    float imV = S.d[bm + 4 * mat + 3].w;
+                    float tfV = imV < -0.5 ? VitreUnMoinsF(min(abs(dot(d, normalize(cross(S.d[k + 1].xyz, S.d[k + 2].xyz)))), 1.0), -imV) : 0.96;
+                    tr = tr * S.d[bm + 4 * mat].xyz * tfV;
+#else
                     tr = tr * S.d[bm + 4 * mat].xyz * 0.96;
+#endif
                     if (LumC(tr) < 1e-3) {
                         rayQueryTerminate(q);
                         tr = vec3(0.0, 0.0, 0.0);
@@ -416,7 +486,15 @@ vec3 TransmissionSurfaces(vec3 o, vec3 d, float tmax) {
                 int mat = int(S.d[k].w);
                 vec4 m1 = S.d[bm + 4 * mat + 1];
                 if (m1.y > 0.5) {
+#ifdef NK_VITRE_MINCE
+                    // (05/12/2026, guidage-rayons-2) une VITRE MINCE (indice negatif) : teinte x (1 - F) de Fresnel a l'angle
+                    // du rayon, comme le chemin la traverse (Chemin) ; les autres verres : teinte x 0,96, comme avant
+                    float imV = S.d[bm + 4 * mat + 3].w;
+                    float tfV = imV < -0.5 ? VitreUnMoinsF(min(abs(dot(d, normalize(cross(S.d[k + 1].xyz, S.d[k + 2].xyz)))), 1.0), -imV) : 0.96;
+                    tr = tr * S.d[bm + 4 * mat].xyz * tfV;
+#else
                     tr = tr * S.d[bm + 4 * mat].xyz * 0.96;
+#endif
                     if (LumC(tr) < 1e-3) return vec3(0.0, 0.0, 0.0);
                     if (offA > 0) {
                         vec3 sa = S.d[offA + mat].xyz;
@@ -526,6 +604,9 @@ void Surf(int tri, float b1, float b2, vec3 o, vec3 d, float th, out vec3 p, out
     vec4 m3 = S.d[bm + 3];
     verre = m1.y > 0.5;
     gIndice = m3.w; // (02/12/2026, archviz-photos-17)
+#ifdef NK_VITRE_MINCE
+    gMince = verre && m3.w < -0.5; // (05/12/2026, guidage-rayons-2) la vitre mince : l'indice du paquet est negatif
+#endif
     // (03/12/2026, archviz-photos-24) l'absorption en volume de la matiere (0 hors des dielectriques, ou sans table)
     int offA = floatBitsToInt(P.cartes[2].w);
     gAbs = offA > 0 ? S.d[offA + mat].xyz : vec3(0.0, 0.0, 0.0);
@@ -812,6 +893,9 @@ float FacteurSpot(vec4 s1, vec3 wi) {
 // tout droit porte le poids du rebond). Rien de ceci n'existe sans la definition NK_PORTAILS (NkTraceurGPU.cpp) : le
 // nuanceur des executables d'avant et des sondes reste celui d'avant, au mot pres.
 bool gPortailSeul; // le dernier rebond du chemin : le rebond suivant n'existe pas, le portail porte tout
+#ifdef NK_TACHES
+vec3 gSolT; // (06/12/2026, guidage-rayons-4) la part du soleil du dernier Directe (Chemin y pose le poids du tirage du BSDF)
+#endif
 // (22/11, trr17) LA VITRE VUE PAR LE PORTAIL, comme le CHEMIN la traverse : teinte x (1 - F) de Fresnel a l'angle du rayon
 // (n = 1,5 ; les faces d'une vitre sont paralleles : la sortie a le meme F que l'entree). Le rayon d'ombre du soleil
 // (Transmission) passe chaque face a teinte x 0,96 quel que soit l'angle : avec lui, le portail et le rebond estimaient deux
@@ -838,6 +922,11 @@ vec3 TransmissionPortail(vec3 o, vec3 d) {
     rayQueryInitialize(q, scene, RAY_FLAG_NONE, 255u, o, 1e-4, d, 1e6);
     while (rayQueryProceed(q)) {
         if (rayQueryGetIntersectionType(q, false) == RAY_QUERY_CANDIDATE_TRIANGLE) {
+#ifdef NK_COMPTE_RAYONS
+#ifdef NK_PORTAILS_CANDIDATS
+            gRayons = gRayons + 1u; // (06/12/2026, guidage-rayons-4) diagnostic « candidats » : chaque candidat examine
+#endif
+#endif
             int k = bt + 4 * rayQueryGetIntersectionPrimitiveIndex(q, false);
             vec2 bc = rayQueryGetIntersectionBarycentrics(q, false);
             if (AlphaPasse(k, bc.x, bc.y)) {
@@ -897,6 +986,80 @@ vec3 TransmissionPortail(vec3 o, vec3 d) {
     if (tr.x <= 0.0 && tr.y <= 0.0 && tr.z <= 0.0) return tr;
     return tr * TrMilieu(o, d, 1e6);
 }
+#ifdef NK_OMBRE_SEGMENTS
+// (06/12/2026, guidage-rayons-4) LE RAYON D'OMBRE DU PORTAIL PAR SEGMENTS (NK_TRACEUR_OMBRE_SEGMENTS=1 ; voie materielle avec
+// le rayon opaque d'abord). TransmissionPortail fait UNE requete non opaque jusqu'a l'infini : un rayon qui passe la
+// fenetre (le cas utile) fait examiner par la boucle chaque triangle qu'il croise dehors (arbres a masque, terrain) ; la
+// mesure (06/12) : les rayons des portails coutent ~15 fois un rayon moyen, P8a 59 s au lieu de 8,8 a 12,8 s. Ici : une
+// requete OPAQUE arretee au premier impact (le materiel seul) ; rien : le reste est libre ; un opaque plein (ni masque
+// ni vitre) : 0 ; une vitre ou un masque trouve a th : la boucle d'avant sur [t0, th + 1e-4] seulement, puis la suite
+// depuis la. Le meme produit (l'ordre des facteurs n'importe pas), le meme seuil 1e-3 sur le produit courant ; 8
+// segments au plus, puis la boucle jusqu'au bout.
+vec3 PortailPlein(vec3 o, vec3 d, float t0, float t1, vec3 tr0) {
+    vec3 tr = tr0;
+    int bt = floatBitsToInt(P.off0.y);
+    int bm = floatBitsToInt(P.off0.w);
+    rayQuery q;
+    rayQueryInitialize(q, scene, RAY_FLAG_NONE, 255u, o, t0, d, t1);
+    while (rayQueryProceed(q)) {
+        if (rayQueryGetIntersectionType(q, false) == RAY_QUERY_CANDIDATE_TRIANGLE) {
+#ifdef NK_COMPTE_RAYONS
+#ifdef NK_PORTAILS_CANDIDATS
+            gRayons = gRayons + 1u;
+#endif
+#endif
+            int k = bt + 4 * rayQueryGetIntersectionPrimitiveIndex(q, false);
+            vec2 bc = rayQueryGetIntersectionBarycentrics(q, false);
+            if (AlphaPasse(k, bc.x, bc.y)) {
+                int mat = int(S.d[k].w);
+                vec4 m1 = S.d[bm + 4 * mat + 1];
+                if (m1.y > 0.5) {
+                    tr = tr * S.d[bm + 4 * mat].xyz * PortailUnMoinsF(k, d);
+                    if (LumC(tr) < 1e-3) {
+                        rayQueryTerminate(q);
+                        tr = vec3(0.0, 0.0, 0.0);
+                    }
+                } else {
+                    rayQueryTerminate(q);
+                    tr = vec3(0.0, 0.0, 0.0);
+                }
+            }
+        }
+    }
+    if (rayQueryGetIntersectionType(q, true) == RAY_QUERY_COMMITTED_TRIANGLE) tr = vec3(0.0, 0.0, 0.0);
+    return tr;
+}
+vec3 TransmissionPortailSegments(vec3 o, vec3 d) {
+#ifdef NK_COMPTE_RAYONS
+    gRayons = gRayons + 1u;
+#endif
+    vec3 tr = vec3(1.0, 1.0, 1.0);
+    int bt = floatBitsToInt(P.off0.y);
+    float t0 = 1e-4;
+    for (int i = 0; i < 8; ++i) {
+        rayQuery qo;
+        rayQueryInitialize(qo, scene, RAY_FLAG_OPAQUE | RAY_FLAG_TERMINATE_ON_FIRST_HIT, 255u, o, t0, d, 1e6);
+        while (rayQueryProceed(qo)) {
+        }
+        if (rayQueryGetIntersectionType(qo, true) != RAY_QUERY_COMMITTED_TRIANGLE) return tr * TrMilieu(o, d, 1e6);
+        int ko = bt + 4 * rayQueryGetIntersectionPrimitiveIndex(qo, true);
+        vec2 bco = rayQueryGetIntersectionBarycentrics(qo, true);
+        bool pleine = !TriMasque(ko) || AlphaPasse(ko, bco.x, bco.y);
+#ifdef NK_OMBRE_SEGMENTS_MUTATION
+        if (pleine) return vec3(0.0, 0.0, 0.0); // la contre-epreuve : une vitre trouvee d'abord arrete le rayon
+#else
+        if (pleine && !TriVitre(ko)) return vec3(0.0, 0.0, 0.0);
+#endif
+        float t1 = rayQueryGetIntersectionT(qo, true) + 1e-4;
+        tr = PortailPlein(o, d, t0, t1, tr);
+        if (tr.x <= 0.0 && tr.y <= 0.0 && tr.z <= 0.0) return tr;
+        t0 = t1;
+    }
+    tr = PortailPlein(o, d, t0, 1e6, tr);
+    if (tr.x <= 0.0 && tr.y <= 0.0 && tr.z <= 0.0) return tr;
+    return tr * TrMilieu(o, d, 1e6);
+}
+#endif
 float PoidsPortail(int k, vec3 x, vec3 n) {
     vec4 a = S.d[k];
     vec3 U = S.d[k + 1].xyz;
@@ -937,11 +1100,174 @@ float PdfPortails(vec3 x, vec3 n, vec3 w) {
     }
     return somme > 0.0 ? p / somme : 0.0;
 }
+#ifdef NK_PORTAILS_RAPIDE
+// (06/12/2026, guidage-rayons-4) LES BOUCLES DES PORTAILS ALLEGEES (NK_TRACEUR_PORTAILS_RAPIDE=1). La mesure (06/12, P8a,
+// 79 portails) : sans le rayon d'ombre du portail (diagnostic « sansombre ») le rendu prend encore 39,5 s contre 12,5 s
+// sans portails ; les boucles coutent plus que le rayon. PdfPortails recalcule le poids de CHAQUE portail pour la somme,
+// alors que CielPortails vient de la calculer au meme point avec la meme normale, et le Chemin la recalcule encore quand
+// le rebond suivant voit le ciel. Ici la somme est donnee (gSommePortails, gardee par Chemin avec dP) et seuls les
+// portails que la direction traverse prennent leur poids : les memes termes dans le meme ordre, la meme densite.
+float gSommePortails;
+float PdfPortailsSomme(vec3 x, vec3 n, vec3 w, float somme) {
+    if (somme <= 0.0) return 0.0;
+    int off = floatBitsToInt(P.cartes[0].w);
+    int np = int(P.cartes[1].w);
+    float p = 0.0;
+    for (int i = 0; i < np; ++i) {
+        int k = off + 4 * i;
+        vec3 c0 = S.d[k].xyz;
+        vec3 N = S.d[k + 3].xyz;
+        float dn = dot(w, N);
+        if (abs(dn) < 1e-6) continue;
+        float t = dot(c0 - x, N) / dn;
+        if (t <= 0.0) continue;
+        vec3 q = x + w * t - c0;
+        float u = dot(q, S.d[k + 1].xyz) / S.d[k + 1].w;
+        float v = dot(q, S.d[k + 2].xyz) / S.d[k + 2].w;
+        if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0) continue;
+        float wi = PoidsPortail(k, x, n);
+        if (wi <= 0.0) continue;
+        p = p + wi * t * t / (S.d[k].w * abs(dn));
+    }
+    return p / somme;
+}
+#endif
+#ifdef NK_GRILLE_PORTAILS
+// (06/12/2026, guidage-rayons-7) LA GRILLE DES PORTAILS VISIBLES (NK_TRACEUR_GRILLE_PORTAILS=<cote>, GrilleDesPortails de
+// NkTraceurChemins.cpp). Le diagnostic des tirages perdus (criteres_bloques.txt, B2) : 99,4 % des rayons d'ombre des
+// portails de P8a sont arretes (un mur, ou dehors le terrain et les arbres) : PoidsPortail pese l'angle solide SANS la
+// visibilite. La table suit les taches (ou les portails) : (min, cote), (nx, ny, nz, -), puis par case 8 vec4 (indice du
+// portail en bits, part du ciel vue a travers lui depuis la case) x 2, les pleines d'abord, -1 : vide. Dans une case
+// pleine, hors du dernier rebond, le portail est tire parmi les 16 de la case selon PoidsPortail x part ; la densite est
+// celle de CE tirage (PdfPortailsGrille, au point et dans le Chemin) : un portail hors liste n'est trouve que par le rebond,
+// dont le poids du melange vaut alors 1 : jamais de biais. Hors grille et au dernier rebond : le tirage d'avant.
+int GpCase(vec3 x) {
+    int b = floatBitsToInt(P.cartes[0].w) + 4 * int(P.cartes[1].w);
+#ifdef NK_TACHES
+    b = b + 1 + 4 * int(S.d[b].x);
+#endif
+    vec4 g0 = S.d[b];
+    vec4 g1 = S.d[b + 1];
+    if (g0.w <= 0.0) return -1;
+    vec3 gf = (x - g0.xyz) / g0.w;
+    if (gf.x < 0.0 || gf.y < 0.0 || gf.z < 0.0) return -1;
+    int gx = int(gf.x);
+    int gy = int(gf.y);
+    int gz = int(gf.z);
+    if (gx >= int(g1.x) || gy >= int(g1.y) || gz >= int(g1.z)) return -1;
+    int gb = b + 2 + 8 * ((gz * int(g1.y) + gy) * int(g1.x) + gx);
+    return floatBitsToInt(S.d[gb].x) >= 0 ? gb : -1;
+}
+int GpIndice(int gb, int j) {
+    vec4 e = S.d[gb + (j >> 1)];
+    return floatBitsToInt((j & 1) == 0 ? e.x : e.z);
+}
+float GpPart(int gb, int j) {
+    vec4 e = S.d[gb + (j >> 1)];
+    return (j & 1) == 0 ? e.y : e.w;
+}
+float PdfPortailsGrille(int gb, vec3 x, vec3 n, vec3 w) {
+    int off = floatBitsToInt(P.cartes[0].w);
+    float somme = 0.0;
+    float p = 0.0;
+    for (int j = 0; j < 16; ++j) {
+        int id = GpIndice(gb, j);
+        if (id < 0) break;
+        int k = off + 4 * id;
+        float wi = PoidsPortail(k, x, n) * GpPart(gb, j);
+        somme = somme + wi;
+        if (wi <= 0.0) continue;
+        vec3 c0 = S.d[k].xyz;
+        vec3 N = S.d[k + 3].xyz;
+        float dn = dot(w, N);
+        if (abs(dn) < 1e-6) continue;
+        float t = dot(c0 - x, N) / dn;
+        if (t <= 0.0) continue;
+        vec3 q = x + w * t - c0;
+        float u = dot(q, S.d[k + 1].xyz) / S.d[k + 1].w;
+        float v = dot(q, S.d[k + 2].xyz) / S.d[k + 2].w;
+        if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0) continue;
+        p = p + wi * t * t / (S.d[k].w * abs(dn));
+    }
+    return somme > 0.0 ? p / somme : 0.0;
+}
+// la densite des portails au sommet x pour le poids du rebond (Chemin) : celle du tirage que CielPortails y a fait
+float PdfPortailsChemin(vec3 x, vec3 n, vec3 w) {
+    int gb = GpCase(x);
+    if (gb >= 0) {
+#ifdef NK_GRILLE_PORTAILS_MUTATION
+        return 0.0; // la contre-epreuve : le rebond ne voit pas la densite de la grille (le ciel compte deux fois)
+#else
+        return PdfPortailsGrille(gb, x, n, w);
+#endif
+    }
+    return PdfPortails(x, n, w);
+}
+vec3 CielPortailsGrille(int gb, vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo, vec3 o, vec3 oDos, bool mince) {
+    int off = floatBitsToInt(P.cartes[0].w);
+    float somme = 0.0;
+    for (int j = 0; j < 16; ++j) {
+        int id = GpIndice(gb, j);
+        if (id < 0) break;
+        somme = somme + PoidsPortail(off + 4 * id, p, ng) * GpPart(gb, j);
+    }
+    if (somme <= 0.0) return vec3(0.0, 0.0, 0.0);
+    float u = Rnd() * somme;
+    int k = -1;
+    for (int j = 0; j < 16 && k < 0; ++j) {
+        int id = GpIndice(gb, j);
+        if (id < 0) break;
+        float wj = PoidsPortail(off + 4 * id, p, ng) * GpPart(gb, j);
+        if (wj > 0.0 && (u < wj || j == 15 || GpIndice(gb, j + 1) < 0)) k = off + 4 * id;
+        else u = u - wj;
+    }
+    float r1 = Rnd();
+    float r2 = Rnd();
+    if (k < 0) return vec3(0.0, 0.0, 0.0);
+    vec3 pt = S.d[k].xyz + S.d[k + 1].xyz * r1 + S.d[k + 2].xyz * r2;
+    vec3 dv = pt - p;
+    float dl = length(dv);
+    if (dl <= 1e-4) return vec3(0.0, 0.0, 0.0);
+    vec3 wi = dv / dl;
+    if (!mince && dot(ng, wi) <= 0.0) return vec3(0.0, 0.0, 0.0);
+    vec3 f = EvalBsdf(ng, ns, alb, rug, met, wo, wi);
+    if (LumC(f) <= 0.0) return vec3(0.0, 0.0, 0.0);
+    float pp = PdfPortailsGrille(gb, p, ng, wi);
+    if (pp <= 0.0) return vec3(0.0, 0.0, 0.0);
+#ifdef NK_OMBRE_SEGMENTS
+    vec3 tr = TransmissionPortailSegments((mince && dot(ng, wi) < 0.0) ? oDos : o, wi);
+#else
+    vec3 tr = TransmissionPortail((mince && dot(ng, wi) < 0.0) ? oDos : o, wi);
+#endif
+#ifdef NK_COMPTE_RAYONS
+#ifdef NK_PORTAILS_BLOQUES
+    if (tr.x <= 0.0 && tr.y <= 0.0 && tr.z <= 0.0) gRayons = gRayons + 1u; // le diagnostic « pbloques », comme CielPortails
+#endif
+#ifdef NK_PORTAILS_TOUS
+    gRayons = gRayons + 1u;
+#endif
+#endif
+    if (tr.x <= 0.0 && tr.y <= 0.0 && tr.z <= 0.0) return vec3(0.0, 0.0, 0.0);
+    float pb = PdfBsdf(ng, ns, rug, met, wo, wi);
+    float wm = pp * pp / (pp * pp + pb * pb); // jamais le dernier rebond ici (CielPortails le garde au tirage d'avant)
+    return f * Ciel(wi) * tr * (wm / pp);
+}
+#endif
 vec3 CielPortails(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo, vec3 o, vec3 oDos, bool mince) {
+#ifdef NK_GRILLE_PORTAILS
+    // (06/12/2026, guidage-rayons-7) dans une case pleine de la grille, hors du dernier rebond : les portails visibles
+    if (!gPortailSeul) {
+        int gpb = GpCase(p);
+        if (gpb >= 0) return CielPortailsGrille(gpb, p, ng, ns, alb, rug, met, wo, o, oDos, mince);
+    }
+#endif
     int off = floatBitsToInt(P.cartes[0].w);
     int np = int(P.cartes[1].w);
     float somme = 0.0;
     for (int i = 0; i < np; ++i) somme = somme + PoidsPortail(off + 4 * i, p, ng);
+#ifdef NK_PORTAILS_RAPIDE
+    gSommePortails = somme; // (guidage-rayons-4) la somme, gardee pour PdfPortailsSomme (ici et au rebond suivant)
+#endif
     if (somme <= 0.0) return vec3(0.0, 0.0, 0.0);
     float u = Rnd() * somme;
     int k = -1;
@@ -961,10 +1287,34 @@ vec3 CielPortails(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3
     if (!mince && dot(ng, wi) <= 0.0) return vec3(0.0, 0.0, 0.0);
     vec3 f = EvalBsdf(ng, ns, alb, rug, met, wo, wi);
     if (LumC(f) <= 0.0) return vec3(0.0, 0.0, 0.0);
+#ifdef NK_PORTAILS_RAPIDE
+    float pp = PdfPortailsSomme(p, ng, wi, somme);
+#else
     float pp = PdfPortails(p, ng, wi);
+#endif
     if (pp <= 0.0) return vec3(0.0, 0.0, 0.0);
     // la serie 1 (22/11, +9 % au mur) : vec3 tr = Transmission((mince && dot(ng, wi) < 0.0) ? oDos : o, wi, 1e6);
+#ifdef NK_PORTAILS_SANS_OMBRE
+    // (06/12/2026, guidage-rayons-4) DIAGNOSTIC « sansombre » (NK_TRACEUR_PORTAILS_DIAG) : le rayon d'ombre n'est pas tire,
+    // la transmission vaut 1 (BIAISE : le temps seul, pour separer le cout du rayon de celui des boucles)
+    vec3 tr = vec3(1.0, 1.0, 1.0);
+#else
+#ifdef NK_OMBRE_SEGMENTS
+    vec3 tr = TransmissionPortailSegments((mince && dot(ng, wi) < 0.0) ? oDos : o, wi); // (guidage-rayons-4)
+#else
     vec3 tr = TransmissionPortail((mince && dot(ng, wi) < 0.0) ? oDos : o, wi);
+#endif
+#endif
+#ifdef NK_COMPTE_RAYONS
+#ifdef NK_PORTAILS_BLOQUES
+    // (06/12/2026, guidage-rayons-6) diagnostic « pbloques » : chaque rayon d'ombre du portail ARRETE (transmission nulle)
+    // compte un de plus ; lu contre le compte sans le mot (meme graine, memes chemins) : la part des tirages perdus
+    if (tr.x <= 0.0 && tr.y <= 0.0 && tr.z <= 0.0) gRayons = gRayons + 1u;
+#endif
+#ifdef NK_PORTAILS_TOUS
+    gRayons = gRayons + 1u; // (guidage-rayons-6) la contre-epreuve « ptous » : chaque rayon d'ombre du portail, arrete ou non
+#endif
+#endif
     if (tr.x <= 0.0 && tr.y <= 0.0 && tr.z <= 0.0) return vec3(0.0, 0.0, 0.0);
     float pb = PdfBsdf(ng, ns, rug, met, wo, wi);
     float wm = gPortailSeul ? 1.0 : pp * pp / (pp * pp + pb * pb);
@@ -977,7 +1327,14 @@ vec3 Directe(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo) 
     // (11/11) la feuille mince recoit aussi la lumiere par son autre face : le rayon d'ombre part de ce cote-la
     vec3 oDos = p - ng * 2e-3;
     bool mince = gTrans > 0.0;
+    // (05/12/2026, guidage-rayons-2) DIAGNOSTIC NK_VITRE_DISQUE_SEUL (NK_TRACEUR_VITRE_DIAG contient « disque ») : le soleil
+    // n'est plus tire ici ; Chemin le compte quand un rebond tombe dans son disque, apres tout rebond (l'estimateur du
+    // seul rebond, sans biais, tres bruite : la reference du soleil qui ne passe par aucun rayon d'ombre)
+#ifdef NK_VITRE_DISQUE_SEUL
+    if (false) {
+#else
     if (P.drap.x < 0.5 && LumC(P.solE.xyz) > 0.0 && (dot(ng, P.sol.xyz) > 0.0 || mince)) {
+#endif
         vec3 t;
         vec3 b;
         BaseDe(P.sol.xyz, t, b);
@@ -986,8 +1343,25 @@ vec3 Directe(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo) 
         float ph = 6.28318531 * Rnd();
         vec3 wi = normalize(t * (st * cos(ph)) + b * (st * sin(ph)) + P.sol.xyz * ct);
         vec3 f = EvalBsdf(ng, ns, alb, rug, met, wo, wi);
+#ifdef NK_VITRE_COMPTE_OMBRE
+        // (guidage-rayons-2) DIAGNOSTIC « ombre » : x les rayons d'ombre du soleil lances, y ceux qui ont rencontre une
+        // vitre, z ceux qui ont rencontre une vitre ET atteint le soleil (la meme transmission que la ligne d'avant)
+        if (LumC(f) > 0.0) {
+            gOmbreVitre = false;
+            vec3 trO = P.p1.z > 0.5 ? vec3(1.0, 1.0, 1.0) : Transmission((mince && dot(ng, wi) < 0.0) ? oDos : o, wi, 1e6);
+            gCompteOmbre = gCompteOmbre + vec3(1.0, gOmbreVitre ? 1.0 : 0.0, (gOmbreVitre && LumC(trO) > 0.0) ? 1.0 : 0.0);
+            L = L + f * P.solE.xyz * trO;
+        }
+#else
         if (LumC(f) > 0.0) L = L + f * P.solE.xyz * (P.p1.z > 0.5 ? vec3(1.0, 1.0, 1.0) : Transmission((mince && dot(ng, wi) < 0.0) ? oDos : o, wi, 1e6));
+#endif
     }
+#ifdef NK_DIAG_SOURCE
+    gDirSol = L; // (guidage-rayons-2, diagnostic des sources) la part du soleil : le premier terme de L
+#endif
+#ifdef NK_TACHES
+    gSolT = L; // (guidage-rayons-4) la part du soleil, pour le poids du tirage du BSDF (les taches de soleil)
+#endif
     int ns2 = int(P.off1.y);
     float ptot = P.off1.z;
     if (P.drap.z < 0.5 && ns2 > 0 && ptot > 0.0) {
@@ -997,7 +1371,50 @@ vec3 Directe(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo) 
         int cand[32];
         float w[32];
         float somme = 0.0;
+#ifdef NK_GRILLE_LAMPES
+        // (04/12/2026, visite-maison-1) LA GRILLE DES LAMPES (GrilleDesLampes de NkTraceurChemins.cpp, la meme regle) : une
+        // candidate sur `al` tiree dans la liste de la case du point, les autres selon la puissance ; le poids RIS prend la
+        // probabilite du MELANGE. g1.w < 0 : la contre-epreuve (le poids de la puissance seule, biais attendu).
+        int offG = floatBitsToInt(P.cartes[3].w);
+        vec4 g0 = S.d[offG];
+        vec4 g1 = S.d[offG + 1];
+        vec3 gf = (p - g0.xyz) / g0.w;
+        int gcase = -1;
+        if (gf.x >= 0.0 && gf.y >= 0.0 && gf.z >= 0.0) {
+            int gx = int(gf.x);
+            int gy = int(gf.y);
+            int gz = int(gf.z);
+            if (gx < int(g1.x) && gy < int(g1.y) && gz < int(g1.z)) gcase = (gz * int(g1.y) + gy) * int(g1.x) + gx;
+        }
+        int gb = offG + 2 + 8 * max(gcase, 0);
+        float al = (gcase >= 0 && floatBitsToInt(S.d[gb].x) >= 0) ? abs(g1.w) : 0.0;
+        bool gMut = g1.w < 0.0;
+#endif
         for (int k = 0; k < M; ++k) {
+#ifdef NK_GRILLE_LAMPES
+            float u0 = Rnd();
+            int lo = 0;
+            int hi = ns2 - 1;
+            if (u0 < al) {
+                float uc = u0 / al;
+                int j = 0;
+                for (int t = 0; t < 15; ++t) {
+                    vec4 e1 = S.d[gb + ((t + 1) >> 1)];
+                    int idSuiv = ((t + 1) & 1) == 0 ? floatBitsToInt(e1.x) : floatBitsToInt(e1.z);
+                    vec4 e0 = S.d[gb + (t >> 1)];
+                    float cdfT = (t & 1) == 0 ? e0.y : e0.w;
+                    if (j == t && idSuiv >= 0 && cdfT < uc) j = t + 1;
+                }
+                vec4 ej = S.d[gb + (j >> 1)];
+                lo = (j & 1) == 0 ? floatBitsToInt(ej.x) : floatBitsToInt(ej.z);
+            } else {
+                float u = (al > 0.0 ? (u0 - al) / (1.0 - al) : u0) * ptot;
+                while (lo < hi) {
+                    int mi = (lo + hi) / 2;
+                    if (S.d[bsrc + 4 * mi + 3].z < u) lo = mi + 1; else hi = mi;
+                }
+            }
+#else
             float u = Rnd() * ptot;
             int lo = 0;
             int hi = ns2 - 1;
@@ -1005,6 +1422,7 @@ vec3 Directe(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo) 
                 int mi = (lo + hi) / 2;
                 if (S.d[bsrc + 4 * mi + 3].z < u) lo = mi + 1; else hi = mi;
             }
+#endif
             cand[k] = lo;
             vec4 s0 = S.d[bsrc + 4 * lo];
             vec4 s2 = S.d[bsrc + 4 * lo + 2];
@@ -1015,6 +1433,21 @@ vec3 Directe(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo) 
             float ph = s2.w * (mince ? abs(dot(ns, wi)) : max(0.0, dot(ns, wi))) / d2;
             if (s0.w > 0.5) ph = ph * FacteurSpot(S.d[bsrc + 4 * lo + 1], wi);
             float pr = s3.y / ptot;
+#ifdef NK_GRILLE_LAMPES
+            // (04/12/2026, visite-maison-1) la probabilite du melange : (1 - al) puissance + al x sa part dans la case
+            if (al > 0.0 && !gMut) {
+                float qc = 0.0;
+                float avant = 0.0;
+                for (int t = 0; t < 16; ++t) {
+                    vec4 et = S.d[gb + (t >> 1)];
+                    int idT = (t & 1) == 0 ? floatBitsToInt(et.x) : floatBitsToInt(et.z);
+                    float cdfT = (t & 1) == 0 ? et.y : et.w;
+                    if (idT >= 0 && qc == 0.0 && idT == lo) qc = cdfT - avant;
+                    if (idT >= 0) avant = cdfT;
+                }
+                pr = (1.0 - al) * pr + al * qc;
+            }
+#endif
             w[k] = pr > 0.0 ? ph / pr : 0.0;
             somme = somme + w[k];
         }
@@ -1055,8 +1488,14 @@ vec3 Directe(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo) 
             }
         }
     }
+#ifdef NK_DIAG_SOURCE
+    vec3 lAvantPortails = L; // (guidage-rayons-2, diagnostic des sources) les portails : la part du ciel
+#endif
 #ifdef NK_PORTAILS
     if (P.drap.y < 0.5 && int(P.cartes[1].w) > 0) L = L + CielPortails(p, ng, ns, alb, rug, met, wo, o, oDos, mince);
+#endif
+#ifdef NK_DIAG_SOURCE
+    gDirCiel = L - lAvantPortails;
 #endif
     return L;
 }
@@ -1113,12 +1552,359 @@ vec3 TirerHG(vec3 d, float g) {
     vec3 b = cross(d, t);
     return normalize(t * (st * cos(ph)) + b * (st * sin(ph)) + d * ct);
 }
+#ifdef NK_GUIDAGE
+// (05/12/2026, guidage-rayons-1) LE GUIDAGE DES CHEMINS (NK_TRACEUR_GUIDAGE=<cote d'une case, m> ; NkTcPaquet::offGuide,
+// lu par P.cartes[4].w ; voir GuideConstruire de NkTraceurChemins.cpp) : une table hachee de cases (position, orientation
+// de la normale parmi six) ; par case 512 directions d'AIRE EGALE (16 bandes en y x 32 secteurs en phi : du = 0,125,
+// dphi = 2 pi / 32, l'angle solide de chacune vaut 4 pi / 512) et leur CUMUL normalise (le dernier vaut 1 ; 0 : une
+// case sans lumiere apprise, pas de guide). Le bloc : (min, cote), (nx, ny, nz, alpha), (table, cases, points, cumuls :
+// decalages en bits), (16, 32, mutation, essais), puis la table (cle 1, cle 2, case ; -1 : vide), puis 4 points par case
+// (position ; normale), puis 128 vec4 de cumul par case. Sans NK_GUIDAGE : le nuanceur d'avant au caractere pres.
+float GuComp(vec4 v, int i) {
+    return i == 0 ? v.x : (i == 1 ? v.y : (i == 2 ? v.z : v.w));
+}
+// la direction de la case b, (u1, u2) uniformes dans la case : y uniforme dans sa bande, phi dans son secteur
+vec3 GuDirBin(int b, float u1, float u2) {
+    int iu = b / 32;
+    int ip = b - iu * 32;
+    float y = -1.0 + (float(iu) + u1) * 0.125;
+    float ph = -3.14159265 + (float(ip) + u2) * 0.19634954;
+    float r = sqrt(max(0.0, 1.0 - y * y));
+    return vec3(r * cos(ph), y, r * sin(ph));
+}
+int GuBin(vec3 d) {
+    int iu = clamp(int(floor((d.y + 1.0) * 8.0)), 0, 15);
+    // atan2(0, 0) est indefini sur la carte (comme Ciel)
+    float ph = (abs(d.x) + abs(d.z) > 1e-7) ? atan(d.z, d.x) : 0.0;
+    int ip = clamp(int(floor((ph + 3.14159265) * 5.09295818)), 0, 31);
+    return iu * 32 + ip;
+}
+// la case du point p de normale n (orientee vers le rayon arrivant, comme Surf la rend) ; -1 : hors de la grille ou pas
+// dans la table. Le hachage, les cles et la classe de la normale sont ceux de GuideConstruire.
+int GuideCaseBrute(vec3 p, vec3 n) {
+    int og = floatBitsToInt(P.cartes[4].w);
+    vec4 h0 = S.d[og];
+    vec4 h1 = S.d[og + 1];
+    vec3 f = (p - h0.xyz) / h0.w;
+    if (f.x < 0.0 || f.y < 0.0 || f.z < 0.0 || f.x >= h1.x || f.y >= h1.y || f.z >= h1.z) return -1;
+    int ix = int(f.x);
+    int iy = int(f.y);
+    int iz = int(f.z);
+    vec3 an = abs(n);
+    int cl = (an.x >= an.y && an.x >= an.z) ? (n.x >= 0.0 ? 0 : 1) : (an.y >= an.z ? (n.y >= 0.0 ? 2 : 3) : (n.z >= 0.0 ? 4 : 5));
+#ifdef NK_GUIDAGE_FIN
+    // (06/12/2026, guidage-rayons-3) LA FUITE A TRAVERS LES MURS : le long de l'axe de l'orientation, l'indice fin (cote /
+    // fin ; fin au premier mot du 4e vec4 de l'en-tete, 1 : la cle d'avant), comme GuideConstruire (GuideCases::fin)
+    int fin = floatBitsToInt(S.d[og + 3].x);
+    if (fin > 1) {
+        int ax = cl / 2;
+        int jf = int((ax == 0 ? f.x : (ax == 1 ? f.y : f.z)) * float(fin));
+        if (ax == 0) ix = jf;
+        if (ax == 1) iy = jf;
+        if (ax == 2) iz = jf;
+    }
+#endif
+    vec4 h2 = S.d[og + 2];
+    int cap = floatBitsToInt(h2.x);
+    uint h = (uint(ix) * 73856093u) ^ (uint(iy) * 19349663u) ^ (uint(iz) * 83492791u) ^ (uint(cl) * 2654435761u);
+    int k1 = ix | (iy << 16);
+    int k2 = iz | (cl << 16);
+    int s = int(h & uint(cap - 1));
+    for (int t = 0; t < 64; ++t) {
+        vec4 e = S.d[og + 4 + s];
+        int ci = floatBitsToInt(e.z);
+        if (ci < 0) return -1;
+        if (floatBitsToInt(e.x) == k1 && floatBitsToInt(e.y) == k2) return ci;
+        s = (s + 1) & (cap - 1);
+    }
+    return -1;
+}
+// la case guidee du point : -1 aussi pour une case sans lumiere apprise (cumul final nul)
+int GuideCase(vec3 p, vec3 n) {
+    int ci = GuideCaseBrute(p, n);
+    if (ci < 0) return -1;
+    int oc = floatBitsToInt(S.d[floatBitsToInt(P.cartes[4].w) + 2].w) + ci * 128;
+    return S.d[oc + 127].w > 0.5 ? ci : -1;
+}
+// la densite (angle solide) du guide de la case c dans la direction w : la masse de sa direction / (4 pi / 512)
+float GuidePdf(int c, vec3 w) {
+    int oc = floatBitsToInt(S.d[floatBitsToInt(P.cartes[4].w) + 2].w) + c * 128;
+    int b = GuBin(w);
+    float hi = GuComp(S.d[oc + (b >> 2)], b & 3);
+    float lo = b > 0 ? GuComp(S.d[oc + ((b - 1) >> 2)], (b - 1) & 3) : 0.0;
+    return max(hi - lo, 0.0) * 40.7436654;
+}
+// une direction tiree selon le guide de la case c : la premiere direction dont le cumul depasse u, puis uniforme dedans
+vec3 GuideTirer(int c) {
+    int oc = floatBitsToInt(S.d[floatBitsToInt(P.cartes[4].w) + 2].w) + c * 128;
+    float u = Rnd();
+    int lo = 0;
+    int hi = 511;
+    while (lo < hi) {
+        int mi = (lo + hi) / 2;
+        if (GuComp(S.d[oc + (mi >> 2)], mi & 3) <= u) lo = mi + 1; else hi = mi;
+    }
+    float u1 = Rnd();
+    float u2 = Rnd();
+    return GuDirBin(lo, u1, u2);
+}
+#ifdef NK_GUIDAGE_APPRENDRE
+// L'APPRENTISSAGE, « un rebond d'avance » : la radiance qui arrive en o depuis d -- au premier impact non vitre, la
+// lumiere DIRECTE qu'il renvoie vers o (Directe : soleil, lampes, portails), sans son emission (apres un rebond diffus, le
+// chemin ne la compte pas : la lumiere directe le fait) ; sans impact, le ciel. Les vitres (4 au plus) laissent passer
+// leur teinte, tout droit.
+// (05/12, 01 h) PLUS L'INDIRECT APPRIS : la mesure (P8a sans écrêtage, NK_TRACEUR_REBONDS=1 : 2 % de la lumiere du mur)
+// dit que les murs interieurs sont eclaires apres DEUX rebonds et plus ; un guide d'un seul rebond ne voit pas leur
+// lumiere. L'impact renvoie donc aussi sa part diffuse de l'ECLAIREMENT de sa case, appris a l'iteration d'avant
+// (albedo x (1 - metal) / pi x E, E = la somme des valeurs de la case x 4 pi / 512, ecrite par le processeur entre deux
+// iterations a la suite des points) : chaque iteration ajoute un rebond, comme une radiosite sur les cases.
+vec3 GuRegarde(vec3 o, vec3 d) {
+    vec3 tr = vec3(1.0, 1.0, 1.0);
+    vec3 oo = o;
+    for (int i = 0; i < 4; ++i) {
+        float th;
+        int tri;
+        float b1;
+        float b2;
+        if (!Tracer(oo, d, 1e6, th, tri, b1, b2)) return P.drap.y < 0.5 ? tr * Ciel(d) : vec3(0.0, 0.0, 0.0);
+        vec3 p;
+        vec3 ng;
+        vec3 ns;
+        vec3 alb;
+        vec3 emis;
+        float rug;
+        float met;
+        bool verre;
+        Surf(tri, b1, b2, oo, d, th, p, ng, ns, alb, emis, rug, met, verre);
+        if (!verre) {
+            vec3 Lx = Directe(p, ng, ns, alb, rug, met, -d);
+            int cx = GuideCaseBrute(p, ng);
+            if (cx >= 0) {
+                vec4 h2 = S.d[floatBitsToInt(P.cartes[4].w) + 2];
+                float E = S.d[floatBitsToInt(h2.z) + floatBitsToInt(h2.y) * 8 + cx].x;
+                Lx = Lx + alb * ((1.0 - met) * E * 0.31830989);
+            }
+            return tr * Lx;
+        }
+        tr = tr * alb;
+        oo = p + d * 2e-3;
+    }
+    return vec3(0.0, 0.0, 0.0);
+}
+// une invocation = 4 directions d'une case (x : le quart de vec4, y + P.p1.x : la case) ; sa valeur par direction : la
+// moyenne de L x cos(theta) (luminance ; theta par rapport a la normale du point representatif) sur `essais` tirages,
+// les points representatifs tour a tour. Chaque invocation ECRIT SA PROPRE PLACE (aucun atomique), graine fixe : deux
+// courses donnent le meme guide au bit. Le processeur normalise ensuite (NkTraceurGPU.cpp).
+void GuApprendre() {
+    int og = floatBitsToInt(P.cartes[4].w);
+    vec4 h2 = S.d[og + 2];
+    vec4 h3 = S.d[og + 3];
+    int q = int(gl_GlobalInvocationID.x);
+    int c = int(gl_GlobalInvocationID.y) + int(P.p1.x);
+    if (q >= 128 || c >= int(P.p1.x) + int(P.p1.y) || c >= floatBitsToInt(h2.y)) return;
+    int op = floatBitsToInt(h2.z) + c * 8;
+    int ne = max(floatBitsToInt(h3.w), 1);
+    gEtat = uint(c) * 7919u + uint(q) * 104729u + 977u;
+    Pcg();
+    Pcg();
+#ifdef NK_PORTAILS
+    gPortailSeul = true;
+#endif
+    gAbsChemin = vec3(0.0, 0.0, 0.0);
+    vec4 res = vec4(0.0, 0.0, 0.0, 0.0);
+    for (int k = 0; k < 4; ++k) {
+        int b = 4 * q + k;
+        float acc = 0.0;
+        for (int e = 0; e < ne; ++e) {
+            int r = e - 4 * (e / 4);
+            vec4 pp = S.d[op + 2 * r];
+            vec4 pn = S.d[op + 2 * r + 1];
+            float u1 = Rnd();
+            float u2 = Rnd();
+            vec3 d = GuDirBin(b, u1, u2);
+            float cs = dot(d, pn.xyz);
+            if (cs > 0.0) acc = acc + cs * LumC(GuRegarde(pp.xyz + pn.xyz * 2e-3, d));
+        }
+        float v = acc / float(ne);
+        if (!(v == v) || v > 1e20) v = 0.0;
+        if (k == 0) res.x = v;
+        if (k == 1) res.y = v;
+        if (k == 2) res.z = v;
+        if (k == 3) res.w = v;
+    }
+    S.d[floatBitsToInt(h2.w) + c * 128 + q] = res;
+}
+#endif
+#endif
+#ifdef NK_TACHES
+// (06/12/2026, guidage-rayons-4) LES TACHES DE SOLEIL, SOURCES SECONDAIRES (NK_TRACEUR_TACHES=1 ; la table suit celle des
+// portails : un en-tete (nombre), puis 4 vec4 par tache comme un portail, l'eclairement approche en .w du 4e ;
+// TachesDeLaScene de NkTraceurChemins.cpp). Le terme estime : en un sommet diffus x, la lumiere du soleil renvoyee une fois
+// par le premier point y touche dans la direction w, S(y) = la part du soleil de Directe en y. DEUX estimateurs du meme
+// terme, melanges par l'heuristique de la puissance : (1) le tirage du BSDF (ou du melange du guide) de x, puis Directe au
+// sommet suivant (sa part du soleil, gSolT, prend p_b^2 / (p_b^2 + p_t^2)) ; (2) ici, une tache tiree, un point uniforme
+// sur elle, la direction w, le rayon x -> y, le soleil en y (f(x) S(y) p_t / (p_b^2 + p_t^2)). Les taches ne servent qu'a
+// TIRER : la lumiere est evaluee au vrai point touche ; une tache mal placee coute du bruit, pas du biais. Ni vitre au
+// point touche, ni milieu participant (alors rien d'ici et le poids 1 de l'autre cote), ni dernier rebond (le chemin
+// d'avant ne compte pas ce terme-la : l'image garde la meme esperance).
+int TachesOff() {
+    return floatBitsToInt(P.cartes[0].w) + 4 * int(P.cartes[1].w) + 1;
+}
+int TachesN() {
+    return int(S.d[TachesOff() - 1].x);
+}
+float PoidsTache(int k, vec3 x, vec3 n) {
+    // la face eclairee (normale tournee vers le soleil) doit regarder x
+    if (dot(S.d[k + 3].xyz, x - S.d[k].xyz) <= 0.0) return 0.0;
+    return PoidsPortail(k, x, n) * S.d[k + 3].w;
+}
+float PdfTaches(vec3 x, vec3 n, vec3 w) {
+    int off = TachesOff();
+    int nt = TachesN();
+    float somme = 0.0;
+    float p = 0.0;
+    for (int i = 0; i < nt; ++i) {
+        int k = off + 4 * i;
+        float wi = PoidsTache(k, x, n);
+        somme = somme + wi;
+        if (wi <= 0.0) continue;
+        vec3 c0 = S.d[k].xyz;
+        vec3 N = S.d[k + 3].xyz;
+        float dn = dot(w, N);
+        if (abs(dn) < 1e-6) continue;
+        float t = dot(c0 - x, N) / dn;
+        if (t <= 0.0) continue;
+        vec3 q = x + w * t - c0;
+        float u = dot(q, S.d[k + 1].xyz) / S.d[k + 1].w;
+        float v = dot(q, S.d[k + 2].xyz) / S.d[k + 2].w;
+        if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0) continue;
+        p = p + wi * t * t / (S.d[k].w * abs(dn));
+    }
+    return somme > 0.0 ? p / somme : 0.0;
+}
+// la part du soleil de Directe en un point (le meme tirage, la meme transmission ; sans les diagnostics des vitres)
+vec3 SoleilEn(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo) {
+    vec3 o = p + ng * 2e-3;
+    vec3 oDos = p - ng * 2e-3;
+    bool mince = gTrans > 0.0;
+    vec3 L = vec3(0.0, 0.0, 0.0);
+    if (P.drap.x < 0.5 && LumC(P.solE.xyz) > 0.0 && (dot(ng, P.sol.xyz) > 0.0 || mince)) {
+        vec3 t;
+        vec3 b;
+        BaseDe(P.sol.xyz, t, b);
+        float ct = 1.0 - Rnd() * (1.0 - P.sol.w);
+        float st = sqrt(max(0.0, 1.0 - ct * ct));
+        float ph = 6.28318531 * Rnd();
+        vec3 wi = normalize(t * (st * cos(ph)) + b * (st * sin(ph)) + P.sol.xyz * ct);
+        vec3 f = EvalBsdf(ng, ns, alb, rug, met, wo, wi);
+        if (LumC(f) > 0.0) L = f * P.solE.xyz * (P.p1.z > 0.5 ? vec3(1.0, 1.0, 1.0) : Transmission((mince && dot(ng, wi) < 0.0) ? oDos : o, wi, 1e6));
+    }
+    return L;
+}
+// le premier point touche depuis o dans la direction w, et sa part du soleil renvoyee vers o ; les globales de la
+// surface courante (Surf les ecrit, EvalBsdf les lit) sont gardees puis rendues
+vec3 TacheSoleil(vec3 o, vec3 w) {
+    float th;
+    int tri;
+    float b1;
+    float b2;
+    if (!Tracer(o, w, 1e6, th, tri, b1, b2)) return vec3(0.0, 0.0, 0.0);
+    float sLu = gLustre;
+    float sLuR = gLustreRug;
+    float sVe = gVernis;
+    float sVeR = gVernisRug;
+    vec3 sNb = gNb;
+    float sTr = gTrans;
+    float sIn = gIndice;
+#ifdef NK_VITRE_MINCE
+    bool sMi = gMince; // (06/12/2026, guidage-rayons-5) gMince n'existe qu'avec NK_VITRE_MINCE (r_ta : « undeclared identifier »)
+#endif
+    vec3 sAb = gAbs;
+    vec3 p;
+    vec3 ng;
+    vec3 ns;
+    vec3 alb;
+    vec3 emis;
+    float rug;
+    float met;
+    bool verre;
+    Surf(tri, b1, b2, o, w, th, p, ng, ns, alb, emis, rug, met, verre);
+    vec3 r = vec3(0.0, 0.0, 0.0);
+    if (!verre) {
+        // la regularisation de Chemin apres le premier rebond (y en est toujours un)
+        if (P.cartes[12].w > 0.5) {
+            rug = max(rug, 0.3);
+            gVernisRug = max(gVernisRug, 0.3);
+        }
+        r = SoleilEn(p, ng, ns, alb, rug, met, -w);
+    }
+    gLustre = sLu;
+    gLustreRug = sLuR;
+    gVernis = sVe;
+    gVernisRug = sVeR;
+    gNb = sNb;
+    gTrans = sTr;
+    gIndice = sIn;
+#ifdef NK_VITRE_MINCE
+    gMince = sMi;
+#endif
+    gAbs = sAb;
+    return r;
+}
+// l'estimateur (2) en x : la contribution, avant `beta` ; gc, ga : la case et l'alpha du guide (ga = 0 sans guide)
+vec3 TacheEstimer(vec3 p, vec3 ng, vec3 ns, vec3 alb, float rug, float met, vec3 wo, int gc, float ga) {
+    int off = TachesOff();
+    int nt = TachesN();
+    float somme = 0.0;
+    for (int i = 0; i < nt; ++i) somme = somme + PoidsTache(off + 4 * i, p, ng);
+    if (somme <= 0.0) return vec3(0.0, 0.0, 0.0);
+    float u = Rnd() * somme;
+    int k = -1;
+    for (int i = 0; i < nt && k < 0; ++i) {
+        float wi = PoidsTache(off + 4 * i, p, ng);
+        if (wi > 0.0 && (u < wi || i == nt - 1)) k = off + 4 * i;
+        else u = u - wi;
+    }
+    float r1 = Rnd();
+    float r2 = Rnd();
+    if (k < 0) return vec3(0.0, 0.0, 0.0);
+    vec3 q = S.d[k].xyz + S.d[k + 1].xyz * r1 + S.d[k + 2].xyz * r2;
+    vec3 dv = q - p;
+    float dl = length(dv);
+    if (dl <= 1e-4) return vec3(0.0, 0.0, 0.0);
+    vec3 w = dv / dl;
+    if (dot(ng, w) <= 0.0) return vec3(0.0, 0.0, 0.0);
+    vec3 f = EvalBsdf(ng, ns, alb, rug, met, wo, w);
+    if (LumC(f) <= 0.0) return vec3(0.0, 0.0, 0.0);
+    float pt = PdfTaches(p, ng, w);
+    if (pt <= 0.0) return vec3(0.0, 0.0, 0.0);
+    float pb = PdfBsdf(ng, ns, rug, met, wo, w);
+#ifdef NK_GUIDAGE
+    int og = floatBitsToInt(P.cartes[4].w);
+    if (ga > 0.0 && S.d[og + 3].z < 0.5) pb = ga * GuidePdf(gc, w) + (1.0 - ga) * pb;
+#endif
+    vec3 s1 = TacheSoleil(p + ng * 2e-3, w);
+#ifdef NK_COMPTE_RAYONS
+#ifdef NK_TACHES_BLOQUES
+    if (LumC(s1) <= 0.0) gRayons = gRayons + 1u; // (06/12/2026, guidage-rayons-6) « tbloques » : un tirage de tache perdu
+#endif
+#ifdef NK_TACHES_TOUS
+    gRayons = gRayons + 1u; // (guidage-rayons-6) « ttous » : chaque tirage de tache qui atteint le test, perdu ou non
+#endif
+#endif
+    if (LumC(s1) <= 0.0) return vec3(0.0, 0.0, 0.0);
+    return f * s1 * (pt / (pt * pt + pb * pb));
+}
+#endif
 // (13/11) `aDir` : la part DIRECTE (tout jusqu'a la lumiere directe du premier impact non speculaire compris) ; le
 // reste est l'INDIRECT -- comme Chemin de NkTraceurChemins.cpp
 vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3 aDir) {
     vec3 L = vec3(0.0, 0.0, 0.0);
     vec3 beta = vec3(1.0, 1.0, 1.0);
     bool spec = true;
+#ifdef NK_HEMI
+    spec = false; // (guidage-rayons-2) le rendu hemispherique : comme apres un rebond diffus
+#endif
     bool aov = false;
     bool dirPris = false;
     aDir = vec3(0.0, 0.0, 0.0);
@@ -1135,11 +1921,64 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
     float dPdf = 0.0;
     bool dMis = false;
     bool portails = int(P.cartes[1].w) > 0;
+#ifdef NK_PORTAILS_RAPIDE
+    float dSomme = 0.0; // (guidage-rayons-4) la somme des poids des portails au dernier sommet diffus (gSommePortails)
+#endif
+#endif
+#ifdef NK_TACHES
+    // (06/12/2026, guidage-rayons-4) les taches de soleil : le dernier sommet diffus (point, normale, densite du tirage) ;
+    // tMis : le sommet suivant, atteint tout droit (ni vitre ni milieu), pese la part du soleil de son Directe
+    vec3 tP = vec3(0.0, 0.0, 0.0);
+    vec3 tN = vec3(0.0, 1.0, 0.0);
+    float tPdf = 0.0;
+    bool tMis = false;
+    bool taches = TachesN() > 0 && floatBitsToInt(P.cartes[5].w) <= 0;
 #endif
     // (03/12/2026, archviz-photos-24) LE MILIEU ABSORBANT du chemin : l'air au depart ; un dielectrique absorbant traverse
     // en entrant le pose, en sortant l'enleve (comme Chemin de NkTraceurChemins.cpp) ; sans table, dansAbs reste faux
     gAbsChemin = vec3(0.0, 0.0, 0.0);
     bool dansAbs = false;
+    // (05/12/2026, guidage-rayons-2) DIAGNOSTICS DES VITRES (NK_TRACEUR_VITRE_DIAG, NkTraceurGPU.cpp ; rien sans eux) :
+    // « libre » (NK_VITRE_LIBRE) : une face de vitre traversee ou reflechie ne compte pas de rebond (16 au plus par
+    // chemin) ; « garde » (NK_VITRE_SPEC_GARDE) : le disque solaire vu apres une REFRACTION garde le drapeau d'avant la
+    // vitre (specSol), une reflexion le leve ; « ombre » : le compte des rayons d'ombre du soleil (gCompteOmbre)
+#ifdef NK_VITRE_LIBRE
+    int vitresLibres = 0;
+#endif
+#ifdef NK_VITRE_MINCE
+    int vitresMinces = 0; // (guidage-rayons-2) les faces de vitre mince traversees sans rebond (16 au plus par chemin)
+#endif
+#ifdef NK_VITRE_SPEC_GARDE
+    bool specSol = true;
+#endif
+#ifdef NK_VITRE_COMPTE_OMBRE
+    gCompteOmbre = vec3(0.0, 0.0, 0.0);
+#endif
+#ifdef NK_DIAG_SOURCE
+    // (guidage-rayons-2) diagnostic des sources : la classe gardee, et nDiff les impacts diffus (ou du milieu) passes
+    gLm = vec3(0.0, 0.0, 0.0);
+    gLmDir = vec3(0.0, 0.0, 0.0);
+    gDiagK = 0;
+#ifdef NK_DIAG_S1
+    gDiagK = 1;
+#endif
+#ifdef NK_DIAG_S2
+    gDiagK = 2;
+#endif
+#ifdef NK_DIAG_S3
+    gDiagK = 3;
+#endif
+#ifdef NK_DIAG_S4
+    gDiagK = 4;
+#endif
+#ifdef NK_DIAG_S5
+    gDiagK = 5;
+#endif
+#ifdef NK_DIAG_S6
+    gDiagK = 6;
+#endif
+    int nDiff = 0;
+#endif
     for (int rebond = 0; rebond <= maxR; ++rebond) {
         float th;
         int tri;
@@ -1168,12 +2007,25 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
                     if (!dirPris) {
                         aDir = L;
                         dirPris = true;
+#ifdef NK_DIAG_SOURCE
+                        gLmDir = gLm;
+#endif
                     }
+#ifdef NK_DIAG_SOURCE
+                    vec3 lMil = beta * DirecteMilieu(pm, d, mc.z);
+                    L = L + lMil;
+                    DiagAjoute(6, lMil);
+                    nDiff = nDiff + 1;
+#else
                     L = L + beta * DirecteMilieu(pm, d, mc.z);
+#endif
                     if (rebond == maxR) break;
                     d = TirerHG(d, mc.z);
                     o = pm;
                     spec = false;
+#ifdef NK_VITRE_SPEC_GARDE
+                    specSol = false;
+#endif
 #ifdef NK_PORTAILS
                     dMis = false;
 #endif
@@ -1196,15 +2048,48 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
                 dMis = false; // la contre-epreuve : le ciel du rebond sans son poids (compte deux fois)
 #endif
                 if (dMis) {
+#ifdef NK_GRILLE_PORTAILS
+                    float pp = PdfPortailsChemin(dP, dN, d); // (guidage-rayons-7) la densite du tirage fait en dP (grille ou non)
+#else
+#ifdef NK_PORTAILS_RAPIDE
+                    float pp = PdfPortailsSomme(dP, dN, d, dSomme); // (guidage-rayons-4) la somme gardee au sommet d'avant
+#else
                     float pp = PdfPortails(dP, dN, d);
+#endif
+#endif
                     cl = cl * (dPdf * dPdf / (dPdf * dPdf + pp * pp));
                 }
                 L = L + beta * cl;
+#ifdef NK_DIAG_SOURCE
+                DiagAjoute(nDiff <= 1 ? 3 : 4, beta * cl);
+#endif
+            }
+#else
+#ifdef NK_DIAG_SOURCE
+            if (P.drap.y < 0.5) {
+                vec3 lCiel = beta * Ciel(d);
+                L = L + lCiel;
+                DiagAjoute(nDiff <= 1 ? 3 : 4, lCiel); // le ciel vu du premier impact diffus (ou sans) : direct
             }
 #else
             if (P.drap.y < 0.5) L = L + beta * Ciel(d);
 #endif
+#endif
+            // (guidage-rayons-2) des #ifdef imbriques, jamais #elif : le preprocesseur de NkSL (NkSLCompiler.cpp) suivi
+            // d'un #else rendrait actifs les deux blocs
+#ifdef NK_VITRE_DISQUE_SEUL
+            if (P.drap.x < 0.5 && dot(d, P.sol.xyz) >= P.sol.w) L = L + beta * P.solE.xyz * coneSol; // (diagnostic « disque »)
+#else
+#ifdef NK_VITRE_SPEC_GARDE
+            if (specSol && P.drap.x < 0.5 && dot(d, P.sol.xyz) >= P.sol.w) L = L + beta * P.solE.xyz * coneSol; // (« garde »)
+#else
             if (spec && P.drap.x < 0.5 && dot(d, P.sol.xyz) >= P.sol.w) L = L + beta * P.solE.xyz * coneSol;
+#ifdef NK_DIAG_SOURCE
+            // le disque vu sans impact diffus : direct ; apres (par un miroir) : indirect
+            if (spec && P.drap.x < 0.5 && dot(d, P.sol.xyz) >= P.sol.w) DiagAjoute(nDiff == 0 ? 1 : 2, beta * P.solE.xyz * coneSol);
+#endif
+#endif
+#endif
             break;
         }
         vec3 p;
@@ -1255,8 +2140,46 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
                 if (le > P.p0.w) e = e * (P.p0.w / le);
             }
             L = L + e;
+#ifdef NK_DIAG_SOURCE
+            DiagAjoute(5, e);
+#endif
         }
         if (verre) {
+#ifdef NK_TACHES
+            tMis = false; // (guidage-rayons-4) une vitre entre les deux sommets : l'estimateur des taches ne le voit pas
+#endif
+#ifdef NK_VITRE_MINCE
+            // (05/12/2026, guidage-rayons-2) LA VITRE MINCE A FACES PARALLELES (NkTcVitreMince) : la face ne compte pas de
+            // rebond et ne refracte pas. Deux faces paralleles rendent la direction d'entree : le rayon garde la sienne et
+            // ne perd qu'un DECALAGE LATERAL, ignore : e = t sin(ti - tt) / cos(tt) (t l'epaisseur) ; 4 mm a 60 deg :
+            // tt = 35,3 deg, e = 4 x sin(24,7) / cos(35,3) = 2,05 mm ; a 30 deg 0,78 mm. Reflexion avec la probabilite F
+            // (cote air, la meme aux deux faces), sinon traversee x teinte. Une traversee garde `spec` (la regle : le rayon
+            // d'ombre traverse la vitre tout droit, avec la meme teinte x (1 - F)) ; une reflexion le leve. Une vitre
+            // absorbante (Beer-Lambert) reste a la refraction d'avant.
+            if (gMince && vitresMinces < 16 && !(gAbs.x > 0.0 || gAbs.y > 0.0 || gAbs.z > 0.0)) {
+                vec3 nf = dot(d, ng) < 0.0 ? ng : -ng; // la face, tournee vers le rayon
+                float ciM = min(-dot(d, nf), 1.0);
+                if (Rnd() < 1.0 - VitreUnMoinsF(ciM, -gIndice)) {
+                    d = d + nf * (2.0 * ciM);
+                    o = p + nf * 2e-3;
+                    spec = true;
+#ifdef NK_PORTAILS
+                    dMis = false; // reflechi : plus la direction du dernier rebond
+#endif
+                } else {
+                    o = p - nf * 2e-3;
+#ifndef NK_VITRE_MINCE_MUTATION
+                    beta = beta * alb;
+#endif
+#ifndef NK_SPEC_VITRE
+                    spec = true; // sans la regle : le comportement d'avant (toute vitre rearme)
+#endif
+                }
+                vitresMinces = vitresMinces + 1;
+                rebond = rebond - 1;
+                continue;
+            }
+#endif
             bool entre = dot(d, ng) < 0.0;
             vec3 n = entre ? ng : -ng;
             float eta = entre ? 1.0 / 1.5 : 1.5;
@@ -1280,6 +2203,12 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
 #ifdef NK_PORTAILS
                 dMis = false; // reflechi : plus la direction du dernier rebond
 #endif
+#ifdef NK_VITRE_SPEC_GARDE
+                specSol = true; // (diagnostic « garde ») reflechi : la lumiere directe ne voyait pas ce soleil-la
+#endif
+#ifdef NK_SPEC_VITRE
+                spec = true; // (la regle, plus bas) une vraie reflexion : la lumiere directe ne la sait pas faire
+#endif
             } else {
                 d = normalize(dt);
                 o = p - n * 2e-3;
@@ -1295,7 +2224,23 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
                     gAbsChemin = dedans ? gAbs : vec3(0.0, 0.0, 0.0);
                 }
             }
+            // (05/12/2026, guidage-rayons-2) LA REGLE DU COMPTE DE L'EMISSION (`spec`) : une surface que les rayons d'ombre
+            // traversent en ligne droite (TransmissionSurfaces : toute matiere a transmission, vitre, verre epais, eau) ne
+            // doit pas rearmer le compte de l'emission quand un chemin la traverse : la lumiere directe a deja compte, par
+            // ce rayon d'ombre, le soleil et les sources vus au travers ; les recompter ici les comptait DEUX FOIS (P8a :
+            // +10 % au mur, des lucioles ; ETAT_guidage-rayons-2.md). Une vraie reflexion speculaire, que la lumiere directe
+            // ne sait pas faire, garde le compte (plus haut). NK_SPEC_VITRE : la regle ; sans elle, le nuanceur d'avant
+            // (toute vitre rearmait le compte). Le meme choix dans Chemin de NkTraceurChemins.cpp.
+#ifndef NK_SPEC_VITRE
             spec = true;
+#endif
+#ifdef NK_VITRE_LIBRE
+            // (diagnostic « libre ») la face de vitre ne compte pas de rebond (16 au plus par chemin)
+            if (vitresLibres < 16) {
+                vitresLibres = vitresLibres + 1;
+                rebond = rebond - 1;
+            }
+#endif
             continue;
         }
         if (!aov) {
@@ -1309,6 +2254,33 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
         gPortailSeul = rebond == maxR;
 #endif
         vec3 Ld = Directe(p, ng, ns, alb, rug, met, wo);
+#ifdef NK_TACHES
+        // (guidage-rayons-4) le tirage du BSDF du sommet d'avant a touche ce point tout droit : la part du soleil de Directe
+        // prend son poids de la puissance contre les taches (l'autre estimateur du meme terme, TacheEstimer)
+        if (tMis) {
+            float ptb = PdfTaches(tP, tN, d);
+#ifdef NK_TACHES_MUTATION
+            ptb = 0.0; // la contre-epreuve : le poids 1, le terme compte deux fois
+#endif
+            float wb = tPdf * tPdf / (tPdf * tPdf + ptb * ptb);
+            Ld = Ld - gSolT * (1.0 - wb);
+        }
+        tMis = false;
+#endif
+#ifdef NK_DIAG_SOURCE
+        // le meme facteur d'ecretage que la ligne suivante, tire de la valeur entiere ; les lampes : le reste de Ld
+        float sLd = 1.0;
+        if (rebond > 0) {
+            float lD = LumC(beta * Ld);
+            if (lD > P.p0.w) sLd = P.p0.w / lD;
+        }
+        DiagAjoute(nDiff == 0 ? 1 : 2, beta * gDirSol * sLd);
+#ifdef NK_DIAG_MUTATION
+        DiagAjoute(nDiff == 0 ? 1 : 2, beta * gDirSol * sLd); // la contre-epreuve : le soleil compte deux fois
+#endif
+        DiagAjoute(nDiff == 0 ? 3 : 4, beta * gDirCiel * sLd);
+        DiagAjoute(5, beta * (Ld - gDirSol - gDirCiel) * sLd);
+#endif
         if (rebond > 0) {
             float l = LumC(beta * Ld);
             if (l > P.p0.w) Ld = Ld * (P.p0.w / l);
@@ -1317,10 +2289,57 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
         if (!dirPris) {
             aDir = L;
             dirPris = true;
+#ifdef NK_DIAG_SOURCE
+            gLmDir = gLm;
+#endif
         }
+#ifdef NK_DIAG_SOURCE
+        nDiff = nDiff + 1;
+#endif
         if (rebond == maxR) break;
+#ifdef NK_GUIDAGE
+        // (05/12/2026, guidage-rayons-1) LE GUIDAGE : sur une surface diffuse ou rugueuse (ni metal, ni feuille mince,
+        // rugosite >= 0,3) dont la case a un guide, la direction vient du guide avec la probabilite alpha, du BSDF sinon ;
+        // la densite est celle du MELANGE, alpha . guide + (1 - alpha) . BSDF, exacte pour toute direction : l'estimateur
+        // reste sans biais quel que soit le guide (les portails prennent cette densite, dPdf). La contre-epreuve (en-tete
+        // .z du 4e vec4 a 1, NK_TRACEUR_GUIDAGE_MUTATION=1) : la densite du BSDF seule, biais voulu.
+        int og = floatBitsToInt(P.cartes[4].w);
+        int gc = (gTrans <= 0.0 && met < 0.5 && rug >= 0.3) ? GuideCase(p, ng) : -1;
+        float ga = gc >= 0 ? S.d[og + 1].w : 0.0;
+#ifdef NK_TACHES
+        // (guidage-rayons-4) l'estimateur des taches en ce sommet (pas au dernier : la boucle est deja sortie), AVANT le
+        // tirage du BSDF (qu'il reussisse ou non) ; la meme surface que le guide ; ecrete comme la lumiere directe
+        bool tIci = taches && !dansAbs && gTrans <= 0.0 && met < 0.5 && rug >= 0.3;
+        if (tIci) {
+            vec3 lt = beta * TacheEstimer(p, ng, ns, alb, rug, met, wo, gc, ga);
+            if (rebond > 0) {
+                float lT = LumC(lt);
+                if (lT > P.p0.w) lt = lt * (P.p0.w / lT);
+            }
+            L = L + lt;
+        }
+#endif
+        vec3 wi;
+        if (ga > 0.0 && Rnd() < ga) wi = GuideTirer(gc);
+        else wi = TirerBsdf(ns, rug, met, wo);
+        float pdf = PdfBsdf(ng, ns, rug, met, wo, wi);
+        if (ga > 0.0 && S.d[og + 3].z < 0.5) pdf = ga * GuidePdf(gc, wi) + (1.0 - ga) * pdf;
+#else
+#ifdef NK_TACHES
+        // (guidage-rayons-4) l'estimateur des taches, sans guide (voir plus haut)
+        bool tIci = taches && !dansAbs && gTrans <= 0.0 && met < 0.5 && rug >= 0.3;
+        if (tIci) {
+            vec3 lt = beta * TacheEstimer(p, ng, ns, alb, rug, met, wo, -1, 0.0);
+            if (rebond > 0) {
+                float lT = LumC(lt);
+                if (lT > P.p0.w) lt = lt * (P.p0.w / lT);
+            }
+            L = L + lt;
+        }
+#endif
         vec3 wi = TirerBsdf(ns, rug, met, wo);
         float pdf = PdfBsdf(ng, ns, rug, met, wo, wi);
+#endif
         if (pdf <= 1e-8) break;
         vec3 f = EvalBsdf(ng, ns, alb, rug, met, wo, wi);
         if (LumC(f) <= 0.0) break;
@@ -1330,9 +2349,21 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
         dN = ng;
         dPdf = pdf;
         dMis = portails;
+#ifdef NK_PORTAILS_RAPIDE
+        dSomme = gSommePortails;
+#endif
+#endif
+#ifdef NK_TACHES
+        tP = p;
+        tN = ng;
+        tPdf = pdf;
+        tMis = tIci;
 #endif
         // (10/11) seul le verre garde la vue du disque et de l'emission (la lumiere directe les compte)
         spec = regul ? false : rug < 0.08;
+#ifdef NK_VITRE_SPEC_GARDE
+        specSol = spec;
+#endif
         if (rebond >= 3) {
             float q = min(0.95, max(beta.x, max(beta.y, beta.z)));
             if (Rnd() > q) break;
@@ -1342,12 +2373,27 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
         d = wi;
     }
     if (!dirPris) aDir = L; // aucun impact diffus (ciel, vitres) : tout est direct
+#ifdef NK_DIAG_SOURCE
+    if (!dirPris) gLmDir = gLm;
+#endif
+#ifdef NK_VITRE_COMPTE_OMBRE
+    // (guidage-rayons-2) diagnostic « ombre » : l'image est le compte (x lances, y vitre rencontree, z vitre et soleil
+    // atteint), tout « direct » (aucun ecretage de l'indirect)
+    aDir = gCompteOmbre;
+    return gCompteOmbre;
+#else
     return L;
+#endif
 }
 
 @stage(compute)
 @entry
 void main() {
+#ifdef NK_GUIDAGE_APPRENDRE
+    // (05/12/2026, guidage-rayons-1) le nuanceur d'APPRENTISSAGE du guide (NkTraceurGPU.cpp, une fois par preparation) : il
+    // ne rend aucune image
+    GuApprendre();
+#else
     int L = int(P.rt.w);
     int H = int(P.up.w);
     int x = int(gl_GlobalInvocationID.x);
@@ -1409,11 +2455,28 @@ void main() {
             o = o + P.rt.xyz * (lr * cos(lphi) * rl) + P.up.xyz * (lr * sin(lphi) * rl);
             d = normalize(pf - o);
         }
+#ifdef NK_HEMI
+        // (05/12/2026, guidage-rayons-2) LE RENDU HEMISPHERIQUE (NK_TRACEUR_HEMI=1, banc de la qualite du guide) : le pixel
+        // (x, y) couvre les directions d'AIRE EGALE du guide (y du monde de +1 en haut a -1 en bas, phi = atan(z, x) de -pi a
+        // pi, comme GuBin) ; l'oeil : le point du mur, decale de 1 cm sur sa normale (la visee) ; Chemin y rend la radiance
+        // qui arrive au point, sans l'emission ni le disque vus tout droit (Chemin part avec spec faux : la lumiere directe
+        // les compte) -- ce que le premier rebond depuis le mur doit trouver
+        {
+            float hy = 1.0 - (float(y) + Rnd()) / float(H) * 2.0;
+            float hph = -3.14159265 + (float(x) + Rnd()) / float(L) * 6.28318531;
+            float hr = sqrt(max(0.0, 1.0 - hy * hy));
+            d = vec3(hr * cos(hph), hy, hr * sin(hph));
+            o = P.oeil.xyz + P.fw.xyz * 0.01;
+        }
+#endif
         vec3 a;
         vec3 nn;
         float zz;
         vec3 dc;
         vec3 c = Chemin(o, d, a, nn, zz, dc);
+#ifdef NK_DIAG_SOURCE
+        bool diagValide = (c.x == c.x && c.y == c.y && c.z == c.z) && c.x <= 1e20 && c.y <= 1e20 && c.z <= 1e20;
+#endif
         if (!(c.x == c.x && c.y == c.y && c.z == c.z) || c.x > 1e20 || c.y > 1e20 || c.z > 1e20) c = vec3(0.0, 0.0, 0.0);
         if (!(dc.x == dc.x && dc.y == dc.y && dc.z == dc.z) || dc.x > 1e20 || dc.y > 1e20 || dc.z > 1e20) dc = vec3(0.0, 0.0, 0.0);
         // (10/11) le test x == x peut etre optimise par le compilateur HLSL : max/min ecartent un NaN
@@ -1423,11 +2486,24 @@ void main() {
         // (13/11) LES LUCIOLES : la part INDIRECTE de l'echantillon ecretee a P.p0.w (l'ecretage du chemin : il
         // bornait deja la lumiere directe et l'emission vues apres un rebond ; le CIEL vu apres un rebond y echappait,
         // et une reference a 4096 ech. gardait des points blancs, plus nombreux qu'a 256) -- avec la regularisation
+#ifdef NK_DIAG_SOURCE
+        // (guidage-rayons-2) diagnostic des sources : le facteur d'ecretage de l'indirect tire de la valeur entiere
+        float fDiag = 1.0;
+        if (P.cartes[12].w > 0.5) {
+            float li0d = LumC(c - dc);
+            if (li0d > P.p0.w) fDiag = P.p0.w / li0d;
+        }
+#endif
         if (P.cartes[12].w > 0.5) {
             vec3 ci = c - dc;
             float li0 = LumC(ci);
             if (li0 > P.p0.w) c = dc + ci * (P.p0.w / li0);
         }
+#ifdef NK_DIAG_SOURCE
+        // l'image ne garde que la classe gDiagK (la somme des six classes rend c)
+        dc = diagValide ? gLmDir : vec3(0.0, 0.0, 0.0);
+        c = diagValide ? dc + (gLm - gLmDir) * fDiag : vec3(0.0, 0.0, 0.0);
+#endif
         sL = sL + c;
         sA = sA + a;
         sN = sN + nn;
@@ -1446,5 +2522,6 @@ void main() {
     O.o[3 * N + pix] = O.o[3 * N + pix] + vec4(sZ, sL2, float(spp), sI2);
 #ifdef NK_COMPTE_RAYONS
     O.o[4 * N + pix] = O.o[4 * N + pix] + vec4(float(gRayons), 0.0, 0.0, 0.0);
+#endif
 #endif
 }

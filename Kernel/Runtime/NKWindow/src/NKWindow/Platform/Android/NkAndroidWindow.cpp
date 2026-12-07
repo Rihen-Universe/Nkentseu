@@ -19,6 +19,7 @@
 #include "NKFileSystem/NkFile.h"
 
 #include <android/configuration.h>
+#include <android/log.h>
 #include <android/native_window.h>
 #include <android/native_activity.h>
 #include <android/window.h>
@@ -669,10 +670,13 @@ namespace nkentseu {
 				if (window.ConfigData().autoRotateRespectsUserLock) {
 					requested = 13; // ActivityInfo.SCREEN_ORIENTATION_FULL_USER
 				}
+				// (06/12/2026, mobile-suite-2) NkWindowConfig::orientationBothSides : les deux sens (6 SENSOR_LANDSCAPE,
+				// 7 SENSOR_PORTRAIT) ; faux par defaut : un seul sens, comme avant.
+				const bool deuxSens = window.ConfigData().orientationBothSides;
 				if (orientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT) {
-					requested = 1; // SCREEN_ORIENTATION_PORTRAIT
+					requested = deuxSens ? 7 : 1; // SCREEN_ORIENTATION_SENSOR_PORTRAIT : SCREEN_ORIENTATION_PORTRAIT
 				} else if (orientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE) {
-					requested = 0; // SCREEN_ORIENTATION_LANDSCAPE
+					requested = deuxSens ? 6 : 0; // SCREEN_ORIENTATION_SENSOR_LANDSCAPE : SCREEN_ORIENTATION_LANDSCAPE
 				}
 
 				env->CallVoidMethod(activity, setRequestedOrientation, requested);
@@ -1106,6 +1110,8 @@ namespace nkentseu {
 	// Ancre anti-GC : force le linker a conserver les natives JNI de l'IME
 	// (definies dans NkAndroidTextInputJNI.cpp, appelees uniquement depuis Java).
 	extern "C" void *NkAndroidImeJniAnchor();
+	// (06/12/2026, nkora-12) NkAndroidTextInputJNI.cpp : lie nkCommitText / nkKeyEvent par RegisterNatives.
+	extern "C" jboolean NkAndroidImeEnregistrerNatives(JNIEnv *env, jclass classe);
 
 	bool NkWindow::Create(const NkWindowConfig &config) {
 		// Reference l'ancre pour que --gc-sections ne retire pas nkCommitText/
@@ -1799,6 +1805,16 @@ namespace nkentseu {
 			if (show) {
 				jmethodID m = env->GetMethodID(cls, "nkShowKeyboard", "(I)V");
 				if (m) {
+					// (06/12/2026, nkora-12) les natives de l'IME liees AVANT que l'IME puisse les appeler (voir
+					// NkAndroidImeEnregistrerNatives) ; une fois par processus
+					static bool sNativesLiees = false;
+					if (!sNativesLiees) {
+						sNativesLiees = NkAndroidImeEnregistrerNatives(env, cls) == JNI_TRUE;
+						if (NkAndroidSondeSaisie()) {
+							__android_log_print(ANDROID_LOG_INFO, "NkSonde", "ime : natives liees=%d",
+												sNativesLiees ? 1 : 0);
+						}
+					}
 					env->CallVoidMethod(activity, m, static_cast<jint>(inputType));
 					handled = true;
 				} else {

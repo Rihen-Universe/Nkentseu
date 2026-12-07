@@ -353,6 +353,9 @@ namespace nkentseu {
 				// ── Volume master ─────────────────────────────────────────────
 				float32 masterVolume = 1.0f;
 
+				// (06/12/2026, mobile-suite-1) la sortie suspendue (SuspendreSortie : le flux du backend en pause)
+				bool sortieSuspendue = false;
+
 				// ── Atomics pour communication inter-thread ───────────────────
 				NkAtomic<bool> shutdownRequested;
 
@@ -924,6 +927,7 @@ namespace nkentseu {
 			if (!mImpl->initialized)
 				return;
 
+			mImpl->sortieSuspendue = false; // (06/12/2026, mobile-suite-1) un moteur redemarre part avec sa sortie
 			if (mImpl->backend) {
 				mImpl->backend->Stop();
 				mImpl->backend->Shutdown();
@@ -1377,6 +1381,25 @@ namespace nkentseu {
 			for (int32 i = 0; i < mImpl->config.maxVoices; ++i)
 				if (mImpl->voices[i].state == VoiceState::PAUSED)
 					mImpl->voices[i].state = VoiceState::PLAYING;
+		}
+
+		// (06/12/2026, mobile-suite-1) La sortie suspendue : le Pause/Resume des backends (NkAudio.h, SuspendreSortie).
+		void AudioEngine::SuspendreSortie() {
+			if (!mImpl || !mImpl->initialized || mImpl->backend == nullptr || mImpl->sortieSuspendue)
+				return;
+			mImpl->backend->Pause();
+			mImpl->sortieSuspendue = true;
+		}
+
+		void AudioEngine::ReprendreSortie() {
+			if (!mImpl || !mImpl->initialized || mImpl->backend == nullptr || !mImpl->sortieSuspendue)
+				return;
+			mImpl->backend->Resume();
+			mImpl->sortieSuspendue = false;
+		}
+
+		bool AudioEngine::SortieSuspendue() const {
+			return mImpl != nullptr && mImpl->sortieSuspendue;
 		}
 
 		void AudioEngine::RenderToBuffer(float32 *outputBuffer, int32 frameCount, int32 channels) {

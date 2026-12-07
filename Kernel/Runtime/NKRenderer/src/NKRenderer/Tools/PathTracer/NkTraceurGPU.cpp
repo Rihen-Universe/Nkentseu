@@ -57,7 +57,13 @@ namespace nkentseu {
 			// (03/12/2026, video-rapide-1) `compte` : NK_COMPTE_RAYONS defini (le nuanceur compte ses rayons dans une cinquieme
 			// section de la sortie, O[4N + pix].x) ; NK_TRACEUR_COMPTE_MUTATION=1 y ajoute NK_COMPTE_RAYONS_MUTATION (la
 			// contre-epreuve du banc : les rayons d'ombre ne sont plus comptes)
-			::nkentseu::NkShaderHandle Compiler(NkIDevice *device, bool rtx = false, bool portails = false, bool compte = false) {
+			// (04/12/2026, visite-maison-1) `grille` : NK_GRILLE_LAMPES defini (la grille des lampes du paquet,
+			// NkTcPaquet::offGrille, lue par P.cartes[3].w) ; sans elle, le nuanceur d'avant au caractere pres
+			// (05/12/2026, guidage-rayons-1) `guide` : NK_GUIDAGE defini (le guidage des chemins, NkTcPaquet::offGuide, lu par
+			// P.cartes[4].w) ; `apprendre` y ajoute NK_GUIDAGE_APPRENDRE (le nuanceur d'apprentissage du guide, ApprendreGuide) ;
+			// sans eux, le nuanceur d'avant au caractere pres
+			::nkentseu::NkShaderHandle Compiler(NkIDevice *device, bool rtx = false, bool portails = false, bool compte = false,
+												bool grille = false, bool guide = false, bool apprendre = false) {
 				const NkString lu = NkFile::ReadAllText(kCheminNuanceur);
 				if (lu.Empty()) {
 					NkPrintfSortie("[traceur-gpu] nuanceur introuvable : %s (lancer depuis la racine Nkentseu)\n", kCheminNuanceur);
@@ -92,10 +98,141 @@ namespace nkentseu {
 					if (env::GetEnvVar("NK_TRACEUR_RAYON_OPAQUE_MUTATION"))
 						src = NkString("#define NK_RTX_RAYON_OPAQUE_MUTATION 1\n") + src;
 				}
+				if (grille)
+					src = NkString("#define NK_GRILLE_LAMPES 1\n") + src;
+				if (guide) {
+					src = NkString("#define NK_GUIDAGE 1\n") + src;
+					// (06/12/2026, guidage-rayons-3) l'en-tete du guide porte `fin` (les tranches le long de la normale, 1 : la
+					// cle d'avant) : GuideCaseBrute le lit sous NK_GUIDAGE_FIN. Un exe d'avant (ou ce mot valait 16, lu par
+					// personne) ne definit pas NK_GUIDAGE_FIN : sa cle reste la sienne avec ce nuanceur.
+					src = NkString("#define NK_GUIDAGE_FIN 1\n") + src;
+					if (apprendre)
+						src = NkString("#define NK_GUIDAGE_APPRENDRE 1\n") + src;
+				}
 				if (portails) {
 					src = NkString("#define NK_PORTAILS 1\n") + src;
 					if (env::GetEnvVar("NK_TRACEUR_PORTAILS_MUTATION"))
 						src = NkString("#define NK_PORTAILS_MUTATION 1\n") + src;
+					// (06/12/2026, guidage-rayons-4) LE COUT DES PORTAILS (diagnostic, rien sans la variable) :
+					// NK_TRACEUR_PORTAILS_DIAG=<mots> ; « sansombre » : le rayon d'ombre du portail n'est pas tire (transmission 1,
+					// BIAISE : le temps seul) ; « candidats » : dans le compte des rayons (NK_COMPTE_RAYONS, une image ecrite),
+					// chaque candidat que la boucle d'un rayon d'ombre du portail examine compte en plus ; « candsurf » : de meme
+					// pour les rayons d'ombre du soleil et des lampes (TransmissionSurfaces) ; le travail de ces rayons-la, lu
+					// contre le compte sans le mot.
+					if (const char *pd = env::GetEnvVar("NK_TRACEUR_PORTAILS_DIAG")) {
+						const NkString mots(pd);
+						if (mots.Find("sansombre") != NkString::npos)
+							src = NkString("#define NK_PORTAILS_SANS_OMBRE 1\n") + src;
+						if (mots.Find("candidats") != NkString::npos)
+							src = NkString("#define NK_PORTAILS_CANDIDATS 1\n") + src;
+						if (mots.Find("candsurf") != NkString::npos)
+							src = NkString("#define NK_SURFACES_CANDIDATS 1\n") + src;
+						// (06/12/2026, guidage-rayons-6) LES TIRAGES PERDUS, lus contre le compte sans le mot (meme graine) :
+						// « pbloques » : chaque rayon d'ombre du portail arrete compte un de plus ; « ptous » (la contre-epreuve) :
+						// chaque rayon d'ombre du portail, au meme endroit ; « tbloques » / « ttous » : de meme pour les taches.
+						if (mots.Find("pbloques") != NkString::npos)
+							src = NkString("#define NK_PORTAILS_BLOQUES 1\n") + src;
+						if (mots.Find("ptous") != NkString::npos)
+							src = NkString("#define NK_PORTAILS_TOUS 1\n") + src;
+						if (mots.Find("tbloques") != NkString::npos)
+							src = NkString("#define NK_TACHES_BLOQUES 1\n") + src;
+						if (mots.Find("ttous") != NkString::npos)
+							src = NkString("#define NK_TACHES_TOUS 1\n") + src;
+						NkPrintfSortie("[traceur-gpu] DIAGNOSTIC DES PORTAILS (NK_TRACEUR_PORTAILS_DIAG) : %s\n", pd);
+					}
+					// (06/12/2026, guidage-rayons-4) LE COUT DES PORTAILS, les remedes (options, rien sans les variables) :
+					// NK_TRACEUR_PORTAILS_RAPIDE=1 : NK_PORTAILS_RAPIDE (la somme des poids calculee une fois par sommet, la densite
+					// ne pese que les portails traverses : la meme densite) ; NK_TRACEUR_OMBRE_SEGMENTS=1 : NK_OMBRE_SEGMENTS (le
+					// rayon d'ombre du portail par segments, la requete opaque d'abord ; voie materielle avec le rayon opaque
+					// d'abord seulement) ; NK_TRACEUR_OMBRE_SEGMENTS_MUTATION=1 : sa contre-epreuve (une vitre arrete le rayon).
+					const char *pr = env::GetEnvVar("NK_TRACEUR_PORTAILS_RAPIDE");
+					if (pr && pr[0] == '1')
+						src = NkString("#define NK_PORTAILS_RAPIDE 1\n") + src;
+					const char *os = env::GetEnvVar("NK_TRACEUR_OMBRE_SEGMENTS");
+					if (os && os[0] == '1' && rtx && !(ro && ro[0] == '0')) {
+						src = NkString("#define NK_OMBRE_SEGMENTS 1\n") + src;
+						if (env::GetEnvVar("NK_TRACEUR_OMBRE_SEGMENTS_MUTATION"))
+							src = NkString("#define NK_OMBRE_SEGMENTS_MUTATION 1\n") + src;
+					}
+					// (06/12/2026, guidage-rayons-4) LES TACHES DE SOLEIL (NK_TRACEUR_TACHES=1 ; la table suit les portails, la meme
+					// condition que NkTcEmpaqueter) : NK_TACHES ; NK_TRACEUR_TACHES_MUTATION=1 y ajoute NK_TACHES_MUTATION (la
+					// contre-epreuve : le tirage du BSDF garde le poids 1, la part du soleil au sommet suivant comptee deux fois)
+					const char *ta = env::GetEnvVar("NK_TRACEUR_TACHES");
+					if (ta && ta[0] == '1') {
+						src = NkString("#define NK_TACHES 1\n") + src;
+						if (env::GetEnvVar("NK_TRACEUR_TACHES_MUTATION"))
+							src = NkString("#define NK_TACHES_MUTATION 1\n") + src;
+					}
+					// (06/12/2026, guidage-rayons-7) LA GRILLE DES PORTAILS VISIBLES (NK_TRACEUR_GRILLE_PORTAILS=<cote d'une case, m> ;
+					// la table suit les taches, la meme condition que NkTcEmpaqueter) : NK_GRILLE_PORTAILS ;
+					// NK_TRACEUR_GRILLE_PORTAILS_MUTATION=1 y ajoute NK_GRILLE_PORTAILS_MUTATION (la contre-epreuve : le rebond ne
+					// voit pas la densite de la grille, le ciel compte deux fois). Sans la variable : le nuanceur d'avant.
+					const char *gpv = env::GetEnvVar("NK_TRACEUR_GRILLE_PORTAILS");
+					if (gpv && gpv[0] && !(gpv[0] == '0' && gpv[1] == 0)) {
+						src = NkString("#define NK_GRILLE_PORTAILS 1\n") + src;
+						if (env::GetEnvVar("NK_TRACEUR_GRILLE_PORTAILS_MUTATION"))
+							src = NkString("#define NK_GRILLE_PORTAILS_MUTATION 1\n") + src;
+					}
+				}
+				// (05/12/2026, guidage-rayons-2) LA REGLE DU COMPTE DE L'EMISSION (NkTcSpecVitre, NkTraceurChemins.h) : une
+				// matiere que les rayons d'ombre traversent en ligne droite ne rearme pas `spec` quand un chemin la traverse
+				// (le soleil vu par une vitre apres un rebond diffus etait compte deux fois) ; NK_SPEC_VITRE dans le nuanceur
+				if (NkTcSpecVitre())
+					src = NkString("#define NK_SPEC_VITRE 1\n") + src;
+				// (05/12/2026, guidage-rayons-2) LA VITRE MINCE (NkTcVitreMince, option) : NK_VITRE_MINCE dans le nuanceur ;
+				// NK_TRACEUR_VITRE_MINCE_MUTATION=1 y ajoute la contre-epreuve (le chemin traverse la vitre mince sans sa teinte :
+				// le seul rebond ne suit plus la lumiere directe, biais attendu de l'ordre de 1 / teinte^4 sur le soleil vu par
+				// une fenetre double)
+				if (NkTcVitreMince()) {
+					src = NkString("#define NK_VITRE_MINCE 1\n") + src;
+					if (env::GetEnvVar("NK_TRACEUR_VITRE_MINCE_MUTATION"))
+						src = NkString("#define NK_VITRE_MINCE_MUTATION 1\n") + src;
+				}
+				// (05/12/2026, guidage-rayons-2) LES DIAGNOSTICS DES VITRES (banc de l'« aquarelle » des murs) :
+				// NK_TRACEUR_VITRE_DIAG=<mots> ; « libre » : une face de vitre ne compte pas de rebond ; « garde » : le disque
+				// solaire vu apres une refraction garde le drapeau d'avant la vitre ; « disque » : le soleil compte par le seul
+				// rebond (sans rayon d'ombre) ; « ombre » : l'image est le compte des rayons d'ombre du soleil (voie materielle).
+				// Sans la variable, le nuanceur d'avant au caractere pres.
+				if (const char *vd = env::GetEnvVar("NK_TRACEUR_VITRE_DIAG")) {
+					const NkString mots(vd);
+					if (mots.Find("libre") != NkString::npos)
+						src = NkString("#define NK_VITRE_LIBRE 1\n") + src;
+					if (mots.Find("garde") != NkString::npos)
+						src = NkString("#define NK_VITRE_SPEC_GARDE 1\n") + src;
+					if (mots.Find("disque") != NkString::npos)
+						src = NkString("#define NK_VITRE_DISQUE_SEUL 1\n") + src;
+					if (mots.Find("ombre") != NkString::npos)
+						src = NkString("#define NK_VITRE_COMPTE_OMBRE 1\n") + src;
+					NkPrintfSortie("[traceur-gpu] DIAGNOSTIC DES VITRES (NK_TRACEUR_VITRE_DIAG) : %s\n", vd);
+				}
+				// (05/12/2026, guidage-rayons-2) LE DIAGNOSTIC DES SOURCES : NK_TRACEUR_DIAG_SOURCE=k (1 soleil direct, 2 soleil
+				// indirect, 3 ciel direct, 4 ciel indirect, 5 lampes, 6 autre) ; l'image ne garde que la part de la classe k, le
+				// chemin et ses ecretages inchanges (la somme des six images rend l'image). Sans la variable, rien ne change.
+				if (const char *ds = env::GetEnvVar("NK_TRACEUR_DIAG_SOURCE")) {
+					if (ds[0] >= '1' && ds[0] <= '6' && ds[1] == '\0') {
+						char def[] = "#define NK_DIAG_SOURCE 1\n#define NK_DIAG_S0 1\n";
+						for (char *q = def; *q != '\0'; ++q) {
+							if (*q == '0') { // le seul « 0 » : celui de NK_DIAG_S0
+								*q = ds[0];
+								break;
+							}
+						}
+						src = NkString(def) + src;
+						// la contre-epreuve de la fermeture : le soleil compte deux fois dans sa classe
+						if (const char *dm = env::GetEnvVar("NK_TRACEUR_DIAG_SOURCE_MUTATION"))
+							if (dm[0] == '1')
+								src = NkString("#define NK_DIAG_MUTATION 1\n") + src;
+						NkPrintfSortie("[traceur-gpu] DIAGNOSTIC DES SOURCES (NK_TRACEUR_DIAG_SOURCE) : classe %c\n", ds[0]);
+					}
+				}
+				// (05/12/2026, guidage-rayons-2) LE RENDU HEMISPHERIQUE (NK_TRACEUR_HEMI=1, banc de la qualite du guide) : l'oeil
+				// de la vue est un point du mur, sa visee la normale ; chaque pixel couvre une direction d'aire egale (les cases
+				// du guide) et rend la radiance qui arrive au point depuis elle. Sans la variable, rien ne change.
+				if (const char *hm = env::GetEnvVar("NK_TRACEUR_HEMI")) {
+					if (hm[0] == '1') {
+						src = NkString("#define NK_HEMI 1\n") + src;
+						NkPrintfSortie("[traceur-gpu] RENDU HEMISPHERIQUE (NK_TRACEUR_HEMI) : les directions d'aire egale depuis l'oeil\n");
+					}
 				}
 				NkSLCompiler slc;
 				if (rtx) {
@@ -237,6 +374,364 @@ namespace nkentseu {
 				c.L = c.H = 0;
 				c.images = 0;
 			}
+
+			// (05/12/2026, guidage-rayons-1) L'APPRENTISSAGE DU GUIDE (NK_TRACEUR_GUIDAGE ; NkTcPaquet::offGuide), une fois par
+			// preparation : le nuanceur compile avec NK_GUIDAGE_APPRENDRE (meme disposition, meme jeu de descripteurs) ecrit,
+			// pour chaque case et chaque direction, la radiance apprise a la place de ses cumuls (GuApprendre) ; envois par bandes
+			// de cases (sous 150 ms, comme les bandes de l'image : le pilote coupe vers 2 s). Puis le processeur relit et
+			// normalise, dans un ordre fixe : par case, p_b = (1 - eps) v_b / somme + eps / 512 (eps = 0,05 : le plancher, aucune
+			// direction a zero), cumul croissant, le dernier a 1 exactement ; une case sans lumiere (somme nulle) garde des zeros
+			// (pas de guide : GuideCase). Aucun atomique : deux courses donnent le meme guide au bit (son empreinte au journal).
+			// Faux si un pas echoue : les cumuls restent a zero, aucune case n'a de guide (l'image d'un rendu sans guide).
+			// (05/12/2026, guidage-rayons-1) un reel positif d'une variable (chiffres, point decimal ; « 1e9 » compris)
+			bool GuReel(const char *s, float32 &v) {
+				float32 a = 0.f;
+				float32 fr = 1.f;
+				bool pt = false;
+				bool chiffre = false;
+				for (; *s && ((*s >= '0' && *s <= '9') || (*s == '.' && !pt)); ++s) {
+					if (*s == '.')
+						pt = true;
+					else {
+						chiffre = true;
+						if (pt) {
+							fr *= 0.1f;
+							a += (float32)(*s - '0') * fr;
+						} else
+							a = a * 10.f + (float32)(*s - '0');
+					}
+				}
+				if (chiffre && (*s == 'e' || *s == 'E')) {
+					int32 ex = 0;
+					for (++s; *s >= '0' && *s <= '9'; ++s)
+						ex = ex * 10 + (int32)(*s - '0');
+					for (int32 k = 0; k < ex && k < 38; ++k)
+						a *= 10.f;
+				}
+				v = a;
+				return chiffre;
+			}
+			int32 GuEntier(float32 f) {
+				union {
+						float32 f;
+						int32 i;
+				} u;
+				u.f = f;
+				return u.i;
+			}
+			// NK_TRACEUR_GUIDAGE_RAYON="ox oy oz dx dy dz" (DIAGNOSTIC) : le premier impact de ce rayon (NkTcRayonsSonde, le
+			// processeur) et, pour chacune des six orientations de sa case, la carte du guide appris `cum` (les cumuls) : 16
+			// lignes (bandes en y, de y = -1 a +1) x 32 secteurs ; « . » sous la part uniforme (1/512), puis 1 a 9 selon
+			// log2(p x 512) ; et les points representatifs de la case
+			void GuideVider(const char *ry, const NkTcPaquet &pq, const NkTcReglages &r, const NkVector<float32> &cum) {
+				float32 x[6] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
+				int32 k = 0;
+				const char *s = ry;
+				while (k < 6 && *s) {
+					while (*s && !((*s >= '0' && *s <= '9') || *s == '-' || *s == '.'))
+						++s;
+					if (!*s)
+						break;
+					float32 sg = 1.f;
+					if (*s == '-') {
+						sg = -1.f;
+						++s;
+					}
+					float32 a = 0.f;
+					float32 fr = 1.f;
+					bool pt = false;
+					for (; *s && ((*s >= '0' && *s <= '9') || (*s == '.' && !pt)); ++s) {
+						if (*s == '.')
+							pt = true;
+						else if (pt) {
+							fr *= 0.1f;
+							a += (float32)(*s - '0') * fr;
+						} else
+							a = a * 10.f + (float32)(*s - '0');
+					}
+					x[k] = sg * a;
+					++k;
+				}
+				if (k < 6)
+					return;
+				const float32 dl = math::NkSqrt(x[3] * x[3] + x[4] * x[4] + x[5] * x[5]);
+				const float32 d[3] = {x[3] / dl, x[4] / dl, x[5] / dl};
+				float32 rad[3], dist = 0.f;
+				uint8 dos = 0;
+				uint64 nr = 0;
+				if (!NkTcRayonsSonde(x, d, 1, 1u, 1e4f, r, rad, &dist, &dos, &nr))
+					return;
+				const float32 p[3] = {x[0] + d[0] * dist, x[1] + d[1] * dist, x[2] + d[2] * dist};
+				const float32 *h = &pq.scene[(usize)pq.offGuide * 4u];
+				const int32 cap = GuEntier(h[8]);
+				const int32 offPts = GuEntier(h[10]);
+				int32 ix = (int32)((p[0] - h[0]) / h[3]);
+				int32 iy = (int32)((p[1] - h[1]) / h[3]);
+				int32 iz = (int32)((p[2] - h[2]) / h[3]);
+				NkPrintfSortie("[traceur-gpu] GUIDE VIDE : impact a %.3f m, point %.3f %.3f %.3f, case %d %d %d (dos %d)\n", (double)dist,
+							   (double)p[0], (double)p[1], (double)p[2], (int)ix, (int)iy, (int)iz, (int)dos);
+				// (06/12/2026, guidage-rayons-3) l'en-tete porte `fin` (1 : la cle d'avant) : le long de l'axe de l'orientation,
+				// l'indice fin (GuideCases::fin de NkTraceurChemins.cpp, GuideCaseBrute du nuanceur)
+				const int32 fin = GuEntier(h[12]) > 1 ? GuEntier(h[12]) : 1;
+				for (int32 cl = 0; cl < 6; ++cl) {
+					const int32 ax = cl >> 1;
+					const int32 jf = (int32)((p[ax] - h[ax]) / h[3] * (float32)fin);
+					const int32 jx = (fin > 1 && ax == 0) ? jf : ix;
+					const int32 jy = (fin > 1 && ax == 1) ? jf : iy;
+					const int32 jz = (fin > 1 && ax == 2) ? jf : iz;
+					const uint32 hh = ((uint32)jx * 73856093u) ^ ((uint32)jy * 19349663u) ^ ((uint32)jz * 83492791u) ^ ((uint32)cl * 2654435761u);
+					int32 pl = (int32)(hh & (uint32)(cap - 1));
+					int32 ci = -1;
+					for (int32 t = 0; t < 64; ++t) {
+						const float32 *e = &pq.scene[((usize)pq.offGuide + 4u + (usize)pl) * 4u];
+						const int32 c = GuEntier(e[2]);
+						if (c < 0)
+							break;
+						if (GuEntier(e[0]) == (jx | (jy << 16)) && GuEntier(e[1]) == (jz | (cl << 16))) {
+							ci = c;
+							break;
+						}
+						pl = (pl + 1) & (cap - 1);
+					}
+					if (ci < 0) {
+						NkPrintfSortie("[traceur-gpu]   orientation %d : pas de case\n", (int)cl);
+						continue;
+					}
+					const float32 *q = &cum[(usize)ci * 512u];
+					NkPrintfSortie("[traceur-gpu]   orientation %d : case %d, cumul final %.3f ; points :", (int)cl, (int)ci, (double)q[511]);
+					for (int32 j = 0; j < 4; ++j) {
+						const float32 *pp = &pq.scene[((usize)offPts + (usize)ci * 8u + 2u * (usize)j) * 4u];
+						NkPrintfSortie(" (%.2f %.2f %.2f | %.2f %.2f %.2f)", (double)pp[0], (double)pp[1], (double)pp[2], (double)pp[4], (double)pp[5],
+									   (double)pp[6]);
+					}
+					NkPrintfSortie("\n");
+					for (int32 iu = 0; iu < 16; ++iu) {
+						char ligne[40];
+						for (int32 ip = 0; ip < 32; ++ip) {
+							const int32 b = iu * 32 + ip;
+							const float32 pb = q[b] - (b > 0 ? q[b - 1] : 0.f);
+							const float32 rel = pb * 512.f;
+							char ch = '.';
+							if (rel >= 1.f) {
+								int32 lg = 1;
+								float32 t = rel;
+								while (t >= 2.f && lg < 9) {
+									t *= 0.5f;
+									++lg;
+								}
+								ch = (char)('0' + lg);
+							}
+							ligne[ip] = ch;
+						}
+						ligne[32] = 0;
+						NkPrintfSortie("[traceur-gpu]     y %+.2f  %s\n", (double)(-1.f + ((float32)iu + 0.5f) * 0.125f), ligne);
+					}
+					// (05/12/2026, guidage-rayons-2) LA QUALITE DU GUIDE : les 512 probabilites de la case, en clair (une ligne,
+					// lue par le banc qui les compare a la radiance de reference du rendu hemispherique, NK_TRACEUR_HEMI)
+					NkPrintfSortie("[traceur-gpu]   GUIDE BRUT orientation %d :", (int)cl);
+					for (int32 b = 0; b < 512; ++b)
+						NkPrintfSortie(" %.5g", (double)(q[b] - (b > 0 ? q[b - 1] : 0.f)));
+					NkPrintfSortie("\n");
+				}
+			}
+			bool ApprendreGuide(NkIDevice *device, bool rtx, bool portails, bool compte, bool grille, const NkTcPaquet &pq,
+								NkDescSetHandle layout, NkDescSetHandle set, NkBufferHandle bScene, NkBufferHandle bUbo, Params pr,
+								const NkTcReglages &r) {
+				const NkElapsedTime t0 = NkChrono::Now();
+				::nkentseu::NkShaderHandle sh = Compiler(device, rtx, portails, compte, grille, true, true);
+				if (!sh.IsValid()) {
+					NkPrintfSortie("[traceur-gpu] GUIDE : nuanceur d'apprentissage refuse\n");
+					return false;
+				}
+				NkComputePipelineDesc cpd;
+				cpd.shader = sh;
+				cpd.debugName = "traceur_guide_apprendre";
+				cpd.descriptorSetLayouts.PushBack(layout);
+				NkPipelineHandle pipe = device->CreateComputePipeline(cpd);
+				if (!pipe.IsValid()) {
+					device->DestroyShader(sh);
+					NkPrintfSortie("[traceur-gpu] GUIDE : pipeline d'apprentissage refuse\n");
+					return false;
+				}
+				const int32 nc = pq.guideCases;
+				int32 bande = 64;
+				float64 envoiMax = 0.0;
+				int32 envois = 0;
+				// (05/12, 01 h) LES ITERATIONS (NK_TRACEUR_GUIDAGE_ITERATIONS, 4 par defaut, 1 a 12) : la premiere apprend un
+				// rebond (l'eclairement des cases est a zero) ; entre deux, le processeur relit les valeurs, en tire
+				// l'ECLAIREMENT de chaque case (somme x 4 pi / 512) et l'ecrit a la suite des points : l'iteration suivante
+				// ajoute un rebond (GuRegarde du nuanceur). Tout dans un ordre fixe : deterministe.
+				int32 iterations = 4;
+				if (const char *it = env::GetEnvVar("NK_TRACEUR_GUIDAGE_ITERATIONS")) {
+					float32 x = 0.f;
+					if (GuReel(it, x) && x >= 1.f && x <= 12.f)
+						iterations = (int32)x;
+				}
+				const usize nv = (usize)nc * 512u;
+				NkVector<float32> v;
+				v.Resize(nv);
+				NkVector<float32> ecl;
+				ecl.Resize((usize)nc * 4u);
+				float64 eclMoyen = 0.0;
+				for (int32 iter = 0; iter < iterations; ++iter) {
+					if (iter > 0) {
+						eclMoyen = 0.0;
+						for (int32 c = 0; c < nc; ++c) {
+							float64 s = 0.0;
+							for (int32 b = 0; b < 512; ++b)
+								s += v[(usize)c * 512u + (usize)b] > 0.f ? (float64)v[(usize)c * 512u + (usize)b] : 0.0;
+							const float32 E = (s > 0.0 && s < 1e30) ? (float32)(s * (12.5663706 / 512.0)) : 0.f;
+							ecl[(usize)c * 4u] = E;
+							ecl[(usize)c * 4u + 1u] = 0.f;
+							ecl[(usize)c * 4u + 2u] = 0.f;
+							ecl[(usize)c * 4u + 3u] = 0.f;
+							eclMoyen += (float64)E;
+						}
+						eclMoyen /= (float64)(nc > 0 ? nc : 1);
+						if (!device->WriteBuffer(bScene, ecl.Data(), (uint64)nc * 16u, (uint64)(pq.guideOffCumuls - nc) * 16u)) {
+							NkPrintfSortie("[traceur-gpu] GUIDE : ecriture de l'eclairement refusee\n");
+							device->DestroyPipeline(pipe);
+							device->DestroyShader(sh);
+							return false;
+						}
+					}
+					for (int32 c0 = 0; c0 < nc;) {
+						const int32 nb = bande < nc - c0 ? bande : nc - c0;
+						const NkElapsedTime te = NkChrono::Now();
+						Pose(pr.p1, (float32)c0, (float32)nb, 0.f, 0.f);
+						device->WriteBuffer(bUbo, &pr, sizeof(Params));
+						NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
+						cmd->Begin();
+						cmd->BindComputePipeline(pipe);
+						cmd->BindDescriptorSet(set, 0);
+						cmd->Dispatch(128u / 8u, ((uint32)nb + 7u) / 8u, 1);
+						cmd->UAVBarrier(bScene);
+						cmd->End();
+						device->Submit(&cmd, 1);
+						device->WaitIdle();
+						device->DestroyCommandBuffer(cmd);
+						c0 += nb;
+						++envois;
+						const float64 dt = (NkChrono::Now() - te).ToMilliseconds();
+						envoiMax = dt > envoiMax ? dt : envoiMax;
+						if (dt > 150.0 && bande > 8)
+							bande = bande / 2;
+						else if (dt < 40.0 && bande < 8192)
+							bande = bande * 2;
+					}
+					if (!device->ReadBuffer(bScene, v.Data(), (uint64)nv * 4u, (uint64)pq.guideOffCumuls * 16u)) {
+						NkPrintfSortie("[traceur-gpu] GUIDE : relecture refusee\n");
+						device->DestroyPipeline(pipe);
+						device->DestroyShader(sh);
+						return false;
+					}
+				}
+				device->DestroyPipeline(pipe);
+				device->DestroyShader(sh);
+				const float64 msCarte = (NkChrono::Now() - t0).ToMilliseconds();
+				int32 vides = 0;
+				float64 concentration = 0.0; // la moyenne, sur les cases eclairees, de la part des 16 directions les plus fortes
+				// NK_TRACEUR_GUIDAGE_UNIFORME=1 (diagnostic) : toutes les directions de toutes les cases a egalite (le guide tire la
+				// sphere uniformement) : l'image doit rester celle d'avant en moyenne, le melange et sa densite seuls en jeu
+				const char *un = env::GetEnvVar("NK_TRACEUR_GUIDAGE_UNIFORME");
+				if (un && un[0] == '1') {
+					for (usize i = 0u; i < nv; ++i)
+						v[i] = 1.f;
+					NkPrintfSortie("[traceur-gpu] GUIDE UNIFORME (diagnostic NK_TRACEUR_GUIDAGE_UNIFORME=1)\n");
+				}
+				// LE FLOU (NK_TRACEUR_GUIDAGE_FLOU=<passes>) : chaque passe, un noyau 1-2-1 en phi (periodique) puis en y (borne)
+				// sur les valeurs apprises : une case couvre des points qui ne voient pas tout a fait les memes directions, et
+				// quelques essais d'une direction font des pics isoles (une lampe proche, un reflet) ; le flou les etale
+				int32 flou = 0;
+				if (const char *fl = env::GetEnvVar("NK_TRACEUR_GUIDAGE_FLOU")) {
+					float32 x = 0.f;
+					if (GuReel(fl, x) && x >= 1.f && x <= 8.f)
+						flou = (int32)x;
+				}
+				if (flou > 0) {
+					float32 t[512];
+					for (int32 c = 0; c < nc; ++c) {
+						float32 *x = &v[(usize)c * 512u];
+						for (int32 ps = 0; ps < flou; ++ps) {
+							for (int32 iu = 0; iu < 16; ++iu)
+								for (int32 ip = 0; ip < 32; ++ip) {
+									const int32 g = iu * 32 + ((ip + 31) & 31);
+									const int32 d = iu * 32 + ((ip + 1) & 31);
+									t[iu * 32 + ip] = 0.25f * x[g] + 0.5f * x[iu * 32 + ip] + 0.25f * x[d];
+								}
+							for (int32 iu = 0; iu < 16; ++iu)
+								for (int32 ip = 0; ip < 32; ++ip) {
+									const int32 h = (iu > 0 ? iu - 1 : iu) * 32 + ip;
+									const int32 b = (iu < 15 ? iu + 1 : iu) * 32 + ip;
+									x[iu * 32 + ip] = 0.25f * t[h] + 0.5f * t[iu * 32 + ip] + 0.25f * t[b];
+								}
+						}
+					}
+				}
+				for (int32 c = 0; c < nc; ++c) {
+					float32 *x = &v[(usize)c * 512u];
+					float64 somme = 0.0;
+					for (int32 b = 0; b < 512; ++b)
+						somme += x[b] > 0.f ? (float64)x[b] : 0.0;
+					if (!(somme > 0.0) || somme > 1e30) {
+						for (int32 b = 0; b < 512; ++b)
+							x[b] = 0.f;
+						++vides;
+						continue;
+					}
+					// la part des 16 plus fortes (un temoin de la forme du guide ; sans effet sur lui)
+					float32 haut[16];
+					for (int32 k = 0; k < 16; ++k)
+						haut[k] = 0.f;
+					for (int32 b = 0; b < 512; ++b) {
+						float32 y = x[b] > 0.f ? x[b] : 0.f;
+						for (int32 k = 0; k < 16; ++k)
+							if (y > haut[k]) {
+								const float32 t = haut[k];
+								haut[k] = y;
+								y = t;
+							}
+					}
+					float64 s16 = 0.0;
+					for (int32 k = 0; k < 16; ++k)
+						s16 += (float64)haut[k];
+					concentration += s16 / somme;
+					float64 cumul = 0.0;
+					for (int32 b = 0; b < 512; ++b) {
+						cumul += 0.95 * (x[b] > 0.f ? (float64)x[b] : 0.0) / somme + 0.05 / 512.0;
+						x[b] = (float32)cumul;
+					}
+					x[511] = 1.f;
+				}
+				if (const char *ry = env::GetEnvVar("NK_TRACEUR_GUIDAGE_RAYON")) {
+					// (05/12/2026, guidage-rayons-2) plusieurs rayons, separes par « ; » (chacun ses six nombres)
+					const char *s = ry;
+					while (*s) {
+						GuideVider(s, pq, r, v);
+						while (*s && *s != ';')
+							++s;
+						if (*s == ';')
+							++s;
+					}
+				}
+				if (!device->WriteBuffer(bScene, v.Data(), (uint64)nv * 4u, (uint64)pq.guideOffCumuls * 16u)) {
+					NkPrintfSortie("[traceur-gpu] GUIDE : ecriture des cumuls refusee\n");
+					return false;
+				}
+				// l'empreinte du guide (FNV-1a 64 bits sur les octets des cumuls) : deux courses identiques, la meme
+				uint64 emp = 1469598103934665603ULL;
+				const uint8 *o = (const uint8 *)v.Data();
+				for (usize i = 0u; i < nv * 4u; ++i) {
+					emp ^= (uint64)o[i];
+					emp *= 1099511628211ULL;
+				}
+				const int32 eclairees = nc - vides;
+				NkPrintfSortie("[traceur-gpu] GUIDE APPRIS (guidage-rayons-1) : %d cases, %d sans lumiere, %d iteration(s) (eclairement moyen %.4g) ; les 16 directions les plus fortes "
+							   "portent %.1f %% en moyenne ; carte %.0f ms en %d envois (le plus long %.1f ms), total %.0f ms ; empreinte %016llx\n",
+							   (int)nc, (int)vides, (int)iterations, eclMoyen, eclairees > 0 ? 100.0 * concentration / (float64)eclairees : 0.0, msCarte, (int)envois,
+							   envoiMax, (NkChrono::Now() - t0).ToMilliseconds(), (unsigned long long)emp);
+				return true;
+			}
 		} // namespace
 
 		void NkTcLibererGPU() {
@@ -255,6 +750,19 @@ namespace nkentseu {
 			const char *gv = env::GetEnvVar("NK_TRACEUR_GARDER");
 			const bool garder = (gv && gv[0] == '1') || r.garderPreparation;
 			const bool bavard = sommes == nullptr;
+			// (05/12/2026, guidage-rayons-1) NK_TRACEUR_ECRETAGE=<luminance> (DIAGNOSTIC, banc du guidage) : la borne des
+			// contributions apres un rebond (NkTcReglages::ecretage, 20 ; P.p0.w) remplacee, pour mesurer le biais SANS
+			// ecretage (1e9) ; sans la variable, rien ne change
+			float32 ecretage = r.ecretage;
+			if (const char *ec = env::GetEnvVar("NK_TRACEUR_ECRETAGE")) {
+				float32 x = 0.f;
+				if (GuReel(ec, x) && x > 0.f) {
+					ecretage = x;
+					if (bavard)
+						NkPrintfSortie("[traceur-gpu] ECRETAGE %.3g (diagnostic NK_TRACEUR_ECRETAGE ; d'ordinaire %.3g)\n", (double)x,
+									   (double)r.ecretage);
+				}
+			}
 			CacheGPU &C = Cache();
 			float32 mn[3], mx[3], sag[3];
 			NkTcPoserMilieu(r);
@@ -348,7 +856,7 @@ namespace nkentseu {
 					}
 				}
 			} else {
-				sh = Compiler(device, rtx, pq.nPortails > 0, compte); // (trr17) NK_PORTAILS si le paquet a des portails
+				sh = Compiler(device, rtx, pq.nPortails > 0, compte, pq.offGrille > 0, pq.offGuide > 0); // (trr17) NK_PORTAILS si le paquet a des portails ; (04/12) NK_GRILLE_LAMPES s'il a une grille ; (05/12) NK_GUIDAGE s'il a un guide
 				if (!sh.IsValid()) {
 					NkPrintfSortie("[traceur-gpu] nuanceur refuse\n");
 					return false;
@@ -558,11 +1066,24 @@ namespace nkentseu {
 					w = NkTcBits(pq.offAbsorption);
 				if (c == 6 && r.risCandidats != 8)
 					w = (float32)r.risCandidats;
+				// (04/12/2026, visite-maison-1) cartes[3].w : la grille des lampes (0 : aucune, l'image d'avant)
+				if (c == 3 && pq.offGrille > 0)
+					w = NkTcBits(pq.offGrille);
+				// (05/12/2026, guidage-rayons-1) cartes[4].w : le guide des chemins (0 : aucun, l'image d'avant)
+				if (c == 4 && pq.offGuide > 0)
+					w = NkTcBits(pq.offGuide);
 				if (c == 10 && cam.ouverture > 0.f)
 					w = (cam.focaleMM * 1e-3f) / (2.f * cam.ouverture);
 				if (c == 11 && cam.ouverture > 0.f)
 					w = cam.miseAuPoint > 0.f ? cam.miseAuPoint : fl;
 				Pose(pr.cartes[c], (float32)pq.carteOff[c], (float32)pq.carteW[c], (float32)pq.carteH[c], w);
+			}
+			// (05/12/2026, guidage-rayons-1) LE GUIDE S'APPREND une fois par preparation (une preparation gardee le garde dans
+			// bScene) : les parametres fixes sont poses (soleil, ciel, decalages, cartes), la scene et la TLAS en place
+			if (!reprise && pq.offGuide > 0 && pq.guideCases > 0) {
+				Pose(pr.p0, 0.f, 0.f, (float32)r.rebonds, ecretage);
+				if (!ApprendreGuide(device, rtx, pq.nPortails > 0, compte, pq.offGrille > 0, pq, layout, set, bScene, bUbo, pr, r))
+					NkPrintfSortie("[traceur-gpu] GUIDE NON APPRIS : les cumuls restent a zero, le rendu se fait sans guide\n");
 			}
 			const float64 msPrep = (NkChrono::Now() - t0).ToMilliseconds();
 			// LES PASSES : 1 echantillon par pixel et par bande de 200 lignes par envoi (un envoi
@@ -585,7 +1106,7 @@ namespace nkentseu {
 			// tampons se paie sur un envoi qui ne calcule rien, pas sur une vraie bande
 			{
 				const NkElapsedTime tw = NkChrono::Now();
-				Pose(pr.p0, 0.f, 0.f, (float32)r.rebonds, r.ecretage);
+				Pose(pr.p0, 0.f, 0.f, (float32)r.rebonds, ecretage);
 				Pose(pr.p1, 0.f, 1.f, mutation ? 1.f : 0.f, r.unRebond ? 1.f : 0.f);
 				device->WriteBuffer(bUbo, &pr, sizeof(Params));
 				NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
@@ -629,7 +1150,7 @@ namespace nkentseu {
 					const NkElapsedTime te0 = NkChrono::Now();
 					// (17/11/2026) p0.y ne sert qu'a la graine : le numero de l'image dans la suite la decale (0 : la
 					// graine d'avant, la meme suite par pixel d'une image a l'autre ; 1031 > les echantillons d'une image)
-					Pose(pr.p0, 1.f, (float32)(s + r.graineImage * 1031), (float32)r.rebonds, r.ecretage);
+					Pose(pr.p0, 1.f, (float32)(s + r.graineImage * 1031), (float32)r.rebonds, ecretage);
 					Pose(pr.p1, (float32)y0, (float32)bande, mutation ? 1.f : 0.f, r.unRebond ? 1.f : 0.f);
 					device->WriteBuffer(bUbo, &pr, sizeof(Params));
 					NkICommandBuffer *cmd = device->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);

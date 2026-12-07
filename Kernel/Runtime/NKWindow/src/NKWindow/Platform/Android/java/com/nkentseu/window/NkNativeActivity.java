@@ -52,6 +52,10 @@ public class NkNativeActivity extends NativeActivity {
                 InputMethodManager imm =
                     (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                 if (imm != null) {
+                    // (06/12/2026, nkora-12) un éditeur NEUF à chaque demande : le type de clavier demandé est relu
+                    // (onCreateInputConnection) et l'IME oublie le texte du champ précédent (NkInputConnection et son
+                    // miroir repartent de zéro).
+                    imm.restartInput(mInputView);
                     imm.showSoftInput(mInputView, InputMethodManager.SHOW_FORCED);
                 }
             }

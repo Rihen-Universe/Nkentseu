@@ -230,6 +230,16 @@ namespace nkentseu {
 				// trente fois trop noires. Les cubes stockent la valeur x echelleStockage ; Render3D divise la force de
 				// l'IBL par l'echelle des cubes envoyes (GetEchelleStockage). 1 : rien ne change (le defaut, au bit).
 				float32 echelleStockage = 1.f;
+				// (06/12/2026, cour-temps-reel-12) LE SOL ECLAIRE SOUS L'HORIZON (ciel de Hosek). Le ciel y est multiplie par
+				// son echelle (sunIntensity / luminance de reference, ~45) mais le sol prenait `ground` TEL QUEL (0,25) :
+				// 180 fois plus sombre que le ciel, et un chrome qui regarde vers le bas (l'echelle de la piscine) refletait
+				// du noir. Vrai : sous l'horizon, la radiance d'un sol lambertien d'albedo `ground` (le meme albedo que
+				// Hosek recoit) eclaire par ce ciel et par le soleil : ground x (E ciel horizontal + solEclairementSoleil x
+				// sin(hauteur du soleil) x sunColor) / pi. Faux (le defaut) : rien ne change, au bit (ni le cube, ni sa cle).
+				bool solEclaire = false;
+				// L'eclairement du soleil sur un plan qui lui fait face, dans les unites de la radiance du ciel (celles de la
+				// directionnelle : sa force). 0 : le sol n'est eclaire que par le ciel.
+				float32 solEclairementSoleil = 0.f;
 				// ROTATION CELESTE, en radians par seconde. Le champ d'etoiles
 				// tourne lentement, comme la voute vue du sol. A 0 il est fige.
 				// Une valeur realiste est minuscule (2*PI / 86164 s) ; pour un

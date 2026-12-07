@@ -128,6 +128,8 @@ namespace nkentseu {
 					float32 echelle = 0.f;
 			};
 
+			constexpr int32 kGrK = 16; // (04/12/2026, visite-maison-1) lampes par case de la grille des lampes
+
 			struct Scene {
 					bool prete = false;
 					NkScArchviz s;
@@ -141,6 +143,18 @@ namespace nkentseu {
 					float32 lin[256];
 					NkVector<float32> cdfSources;
 					float32 puissanceTotale = 0.f;
+					// (04/12/2026, visite-maison-1) LA GRILLE DES LAMPES (NK_TRACEUR_GRILLE_LAMPES=<cote d'une case, m>, opt-in ;
+					// voir GrilleDesLampes) : par case, les kGrK lampes qui eclairent VRAIMENT la case (puissance / d2 x
+					// visibilite mesuree), cumul normalise ; une candidate RIS sur grAlpha y est tiree, les autres selon la
+					// puissance (le melange garde l'estimateur sans biais). Sans la variable : grille = false, rien ne change.
+					bool grille = false;
+					bool grilleMutation = false; // contre-epreuve : le poids ignore le melange (biais attendu)
+					float32 grMin[3] = {0.f, 0.f, 0.f};
+					float32 grCase = 1.f;
+					int32 grN[3] = {0, 0, 0};
+					float32 grAlpha = 0.75f;
+					NkVector<int32> grIdx;	 ///< ncases x kGrK, -1 : vide
+					NkVector<float32> grCdf; ///< ncases x kGrK, cumul normalise (le dernier rempli vaut 1)
 					bool mutationBanc = false; // contre-epreuve du banc : Lambert sans 1/pi
 					bool mutationVernis = false; // (10/11) contre-epreuve : la base n'est plus attenuee par le vernis
 			};
@@ -470,12 +484,18 @@ namespace nkentseu {
 				static const bool m = env::GetEnvVar("NK_ABSORPTION_MUTATION") != nullptr;
 				return m;
 			}
+			// (05/12/2026, guidage-rayons-2) LE BANC DE LA VITRE SEUL (NkTcBancVitre) : vrai, le soleil n'est plus tire par la
+			// lumiere directe et le chemin le compte quand un rebond tombe dans son disque, apres tout rebond (l'estimateur du
+			// seul rebond, sans rayon d'ombre : la reference de la regle du compte). Faux hors du banc : rien ne change.
+			bool gBancDisqueSeul = false;
 			// Transmission le long d'un segment : 0 si un opaque le coupe ; le verre (mince)
 			// laisse passer (1 - F normal) x teinte.
 			// (03/12/2026, archviz-photos-24) `sig0` : l'absorption du milieu ou part le rayon (Ctx::absChemin) ; non nul, les
 			// dielectriques absorbants traverses comptent aussi leur volume (Beer-Lambert, l'entree et la sortie lues sur la
 			// normale) ; nul (le defaut : sondes, temps reel, portails) : le calcul d'avant, au bit pres.
 			V3 TransmissionSurfaces(const Scene &g, V3 o, V3 d, float32 tmax, const V3 *sig0 = nullptr);
+			int32 CaseGrille(const Scene &g, V3 p);			 // (04/12/2026, visite-maison-1) la grille des lampes
+			float32 QCase(const Scene &g, int32 c, int32 i); // (04/12/2026, visite-maison-1)
 			// (13/11) LES CONTRE-EPREUVES des bancs du milieu (processeur), lues une fois : NK_MILIEU_MUTATION=1 -> 1, les
 			// rayons d'ombre ignorent le milieu ; =phase -> 2, la phase est retournee (evaluee et tiree avec -g) ; =suite -> 3,
 			// le chemin s'arrete a la premiere diffusion (diffusion simple seulement). Sans la variable : 0.
@@ -949,7 +969,7 @@ namespace nkentseu {
 				// (11/11) la feuille mince recoit aussi la lumiere par son autre face : le rayon d'ombre part de ce cote-la
 				const V3 oDos = S.p - S.ng * 2e-3f;
 				const bool mince = S.trans > 0.f;
-				if (!c.r->sansSoleil && Lum(c.soleilE) > 0.f && (Dot(S.ng, c.soleil) > 0.f || mince)) {
+				if (!c.r->sansSoleil && !gBancDisqueSeul && Lum(c.soleilE) > 0.f && (Dot(S.ng, c.soleil) > 0.f || mince)) {
 					V3 t, b;
 					Base(c.soleil, t, b);
 					const float32 ct = 1.f - r.F() * (1.f - c.cosSoleil), st = Racine(1.f - ct * ct), ph = 2.f * kPi * r.F();
@@ -971,15 +991,32 @@ namespace nkentseu {
 					const int32 M = c.r->risCandidats < 1 ? 1 : (c.r->risCandidats > 32 ? 32 : c.r->risCandidats);
 					int32 cand[32];
 					float32 w[32], somme = 0.f;
+					// (04/12/2026, visite-maison-1) LA GRILLE DES LAMPES (GrilleDesLampes) : une candidate sur grAlpha est tiree
+					// dans la liste de la case du point, les autres selon la puissance ; le poids RIS prend la probabilite du
+					// MELANGE (sans biais : la puissance couvre toutes les lampes). Sans grille, al = 0 : u = r.F() x puissance, le
+					// tirage d'avant au bit pres.
+					const int32 gcase = CaseGrille(g, S.p);
+					const float32 al = (gcase >= 0 && g.grIdx[(usize)gcase * (usize)kGrK] >= 0) ? g.grAlpha : 0.f;
 					for (int32 k = 0; k < M; ++k) {
-						const float32 u = r.F() * g.puissanceTotale;
+						const float32 u0 = r.F();
 						usize lo = 0, hi = ns - 1;
-						while (lo < hi) {
-							const usize mi = (lo + hi) / 2;
-							if (CDF[mi] < u)
-								lo = mi + 1;
-							else
-								hi = mi;
+						if (u0 < al) {
+							const float32 uc = u0 / al;
+							const int32 *gi = g.grIdx.Data() + (usize)gcase * (usize)kGrK;
+							const float32 *gcd = g.grCdf.Data() + (usize)gcase * (usize)kGrK;
+							int32 j = 0;
+							while (j < kGrK - 1 && gi[j + 1] >= 0 && gcd[j] < uc)
+								++j;
+							lo = (usize)gi[j];
+						} else {
+							const float32 u = (al > 0.f ? (u0 - al) / (1.f - al) : u0) * g.puissanceTotale;
+							while (lo < hi) {
+								const usize mi = (lo + hi) / 2;
+								if (CDF[mi] < u)
+									lo = mi + 1;
+								else
+									hi = mi;
+							}
 						}
 						cand[k] = (int32)lo;
 						const NkScSource &q = SRC[lo];
@@ -991,7 +1028,9 @@ namespace nkentseu {
 							const float32 ca = -Dot(wi, Mk(q.dir[0], q.dir[1], q.dir[2]));
 							ph *= Max(0.f, Min(1.f, (ca - q.cosExt) / Max(1e-3f, (1.f - q.cosExt) * 0.15f)));
 						}
-						const float32 p = q.puissance / g.puissanceTotale;
+						float32 p = q.puissance / g.puissanceTotale;
+						if (al > 0.f && !g.grilleMutation) // (04/12/2026) la probabilite du melange ; MUTATION : la puissance seule
+							p = (1.f - al) * p + al * QCase(g, gcase, (int32)lo);
 						w[k] = p > 0.f ? ph / p : 0.f;
 						somme += w[k];
 					}
@@ -1162,7 +1201,7 @@ namespace nkentseu {
 						// une sonde ne voit JAMAIS le disque solaire, meme par une vitre : le temps reel
 						// eclaire le point du soleil lui-meme (un seul rayon dans le disque ferait une sonde
 						// eblouie)
-						if (speculaire && !c.sonde && !c.r->sansSoleil && Dot(d, c.soleil) >= c.cosSoleil)
+						if ((speculaire || gBancDisqueSeul) && !c.sonde && !c.r->sansSoleil && Dot(d, c.soleil) >= c.cosSoleil)
 							L = L + Mul(beta, c.soleilE * (1.f / (2.f * kPi * (1.f - c.cosSoleil))));
 						if (!aov) {
 							aAlb = V3{1.f, 1.f, 1.f};
@@ -1208,9 +1247,15 @@ namespace nkentseu {
 							F = 0.5f * (rs * rs + rp * rp);
 							dt = d * eta + n * (eta * ci - ct);
 						}
+						// (05/12/2026, guidage-rayons-2) LA REGLE DU COMPTE DE L'EMISSION (NkTcSpecVitre) : les rayons d'ombre
+						// traversent cette matiere en ligne droite (Transmission) ; une REFRACTION ne rearme pas `speculaire`
+						// (le soleil et les sources vus au travers etaient comptes deux fois), une reflexion le rearme
+						const bool regleSpec = NkTcSpecVitre();
 						if (r.F() < F) {
 							d = d + n * (2.f * ci);
 							o = S.p + n * 2e-3f;
+							if (regleSpec)
+								speculaire = true;
 						} else {
 							d = Norm(dt);
 							o = S.p - n * 2e-3f;
@@ -1223,7 +1268,8 @@ namespace nkentseu {
 								c.absChemin = dedans ? S.absorption : V3{0.f, 0.f, 0.f};
 							}
 						}
-						speculaire = true;
+						if (!regleSpec) // sans la regle : toute traversee rearmait le compte (le comportement d'avant)
+							speculaire = true;
 						continue;
 					}
 					if (!aov) {
@@ -2299,6 +2345,182 @@ namespace nkentseu {
 				NkPrintfSortie("[traceur] BVH : cache %s (%.0f Mo) : %s\n", ok ? "ecrit" : "NON ecrit", (float64)o.Size() / 1048576.0, chemin);
 			}
 
+			// (04/12/2026, visite-maison-1) LA CASE de la grille des lampes ou tombe p ; -1 hors de la grille (ou sans grille)
+			int32 CaseGrille(const Scene &g, V3 p) {
+				if (!g.grille)
+					return -1;
+				const float32 inv = 1.f / g.grCase;
+				const float32 fx = (p.x - g.grMin[0]) * inv, fy = (p.y - g.grMin[1]) * inv, fz = (p.z - g.grMin[2]) * inv;
+				if (fx < 0.f || fy < 0.f || fz < 0.f)
+					return -1;
+				const int32 ix = (int32)fx, iy = (int32)fy, iz = (int32)fz;
+				if (ix >= g.grN[0] || iy >= g.grN[1] || iz >= g.grN[2])
+					return -1;
+				return (iz * g.grN[1] + iy) * g.grN[0] + ix;
+			}
+
+			// (04/12/2026, visite-maison-1) la probabilite de la lampe `i` dans la liste de la case `c` (0 : absente)
+			float32 QCase(const Scene &g, int32 c, int32 i) {
+				const int32 *id = g.grIdx.Data() + (usize)c * (usize)kGrK;
+				const float32 *cd = g.grCdf.Data() + (usize)c * (usize)kGrK;
+				float32 avant = 0.f;
+				for (int32 j = 0; j < kGrK && id[j] >= 0; ++j) {
+					if (id[j] == i)
+						return cd[j] - avant;
+					avant = cd[j];
+				}
+				return 0.f;
+			}
+
+			// (04/12/2026, visite-maison-1, film de la visite) LA GRILLE DES LAMPES. Le defaut mesure : dans les pieces de la
+			// maison (330 sources de jour, 68 700 lm), les candidates RIS sont tirees selon la PUISSANCE de toute la maison ;
+			// les lampes d'une petite piece en pesent ~1 % : elles sont rarement candidates, et la cible RIS (sans visibilite)
+			// choisit souvent une lampe d'une autre piece, dont le rayon d'ombre est bloque. Mur du dressing a 64 ech. :
+			// ecart type relatif par pixel 1,69, mediane |relatif| 0,91 ; OIDN en fait des taches (« aquarelle », Rodolf).
+			// ICI : une grille de cases (NK_TRACEUR_GRILLE_LAMPES=<cote, m>) sur la boite des sources (+3 m) ; pour chaque
+			// case, les 48 lampes de plus forte puissance / d2 au centre, leur VISIBILITE mesuree depuis 5 points de la case
+			// (rayons d'ombre vers le centre de la lampe), et les kGrK meilleures selon puissance / d2 x visibilite.
+			// Sans la variable : g.grille = false, aucune case, le tirage d'avant au bit pres.
+			void GrilleDesLampes(Scene &g) {
+				g.grille = false;
+				g.grIdx.Clear();
+				g.grCdf.Clear();
+				const char *v = env::GetEnvVar("NK_TRACEUR_GRILLE_LAMPES");
+				if (!v || !v[0] || (v[0] == '0' && v[1] == 0))
+					return;
+				// le cote d'une case (m) : chiffres et point decimal
+				float32 cote = 0.f, frac = 0.f;
+				bool point = false;
+				for (int32 k = 0; v[k]; ++k) {
+					if (v[k] == '.' || v[k] == ',')
+						point = true;
+					else if (v[k] >= '0' && v[k] <= '9') {
+						if (point) {
+							frac = frac == 0.f ? 0.1f : frac * 0.1f;
+							cote += (float32)(v[k] - '0') * frac;
+						} else
+							cote = cote * 10.f + (float32)(v[k] - '0');
+					}
+				}
+				const usize ns = g.s.sources.Size();
+				if (cote <= 0.f || ns == 0 || g.puissanceTotale <= 0.f)
+					return;
+				const NkElapsedTime t0 = NkChrono::Now();
+				float32 mn[3] = {1e30f, 1e30f, 1e30f}, mx[3] = {-1e30f, -1e30f, -1e30f};
+				for (usize i = 0; i < ns; ++i)
+					for (int32 a = 0; a < 3; ++a) {
+						mn[a] = Min(mn[a], g.s.sources[i].p[a] - 3.f);
+						mx[a] = Max(mx[a], g.s.sources[i].p[a] + 3.f);
+					}
+				// au plus 200 000 cases : le cote grandit si la boite est trop grande
+				for (;;) {
+					usize n = 1;
+					for (int32 a = 0; a < 3; ++a)
+						n *= (usize)((mx[a] - mn[a]) / cote) + 1u;
+					if (n <= 200000u)
+						break;
+					cote *= 1.25f;
+				}
+				for (int32 a = 0; a < 3; ++a) {
+					g.grMin[a] = mn[a];
+					g.grN[a] = (int32)((mx[a] - mn[a]) / cote) + 1;
+				}
+				g.grCase = cote;
+				const usize nc = (usize)g.grN[0] * (usize)g.grN[1] * (usize)g.grN[2];
+				g.grIdx.Resize(nc * (usize)kGrK);
+				g.grCdf.Resize(nc * (usize)kGrK);
+				g.grilleMutation = env::GetEnvVar("NK_TRACEUR_GRILLE_LAMPES_MUTATION") != nullptr;
+				const NkScSource *SRC = g.s.sources.Data();
+				threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
+				auto uneCase = [&](nk_size c) {
+					constexpr int32 kT = 48;
+					const int32 ix = (int32)(c % (usize)g.grN[0]);
+					const int32 iy = (int32)((c / (usize)g.grN[0]) % (usize)g.grN[1]);
+					const int32 iz = (int32)(c / ((usize)g.grN[0] * (usize)g.grN[1]));
+					const V3 ctr = Mk(g.grMin[0] + ((float32)ix + 0.5f) * cote, g.grMin[1] + ((float32)iy + 0.5f) * cote,
+									  g.grMin[2] + ((float32)iz + 0.5f) * cote);
+					// 1. les kT lampes de plus forte puissance / d2 au centre
+					int32 id[kT];
+					float32 e[kT];
+					int32 n = 0;
+					for (usize i = 0; i < ns; ++i) {
+						const V3 dv = Mk(SRC[i].p[0], SRC[i].p[1], SRC[i].p[2]) - ctr;
+						const float32 ei = Max(0.f, SRC[i].puissance) / Max(Dot(dv, dv), 0.25f);
+						if (ei <= 0.f)
+							continue;
+						if (n < kT) {
+							id[n] = (int32)i;
+							e[n] = ei;
+							++n;
+						} else {
+							int32 m = 0;
+							for (int32 k = 1; k < kT; ++k)
+								if (e[k] < e[m])
+									m = k;
+							if (ei > e[m]) {
+								id[m] = (int32)i;
+								e[m] = ei;
+							}
+						}
+					}
+					// 2. leur visibilite depuis 5 points de la case (le centre et un tetraedre a 0,3 cote)
+					const float32 h = 0.3f * cote;
+					const V3 pts[5] = {ctr, ctr + Mk(h, h, h), ctr + Mk(h, -h, -h), ctr + Mk(-h, h, -h), ctr + Mk(-h, -h, h)};
+					for (int32 k = 0; k < n; ++k) {
+						const NkScSource &q = SRC[id[k]];
+						const V3 pl = Mk(q.p[0], q.p[1], q.p[2]);
+						float32 vis = 0.f;
+						for (int32 j = 0; j < 5; ++j) {
+							const V3 dv = pl - pts[j];
+							const float32 dl = Racine(Max(Dot(dv, dv), 1e-8f));
+							const float32 tmax = dl - q.rayon - 2e-3f;
+							if (tmax <= 0.f) {
+								vis += 1.f;
+								continue;
+							}
+							const V3 tr = Transmission(g, pts[j], dv * (1.f / dl), tmax);
+							vis += (tr.x + tr.y + tr.z) * (1.f / 3.f);
+						}
+						e[k] *= vis * 0.2f;
+					}
+					// 3. les kGrK meilleures (tri par selection), cumul normalise
+					int32 *oi = g.grIdx.Data() + (usize)c * (usize)kGrK;
+					float32 *oc = g.grCdf.Data() + (usize)c * (usize)kGrK;
+					float32 somme = 0.f;
+					int32 pris = 0;
+					for (; pris < kGrK; ++pris) {
+						int32 m = -1;
+						for (int32 k = 0; k < n; ++k)
+							if (e[k] > 0.f && (m < 0 || e[k] > e[m]))
+								m = k;
+						if (m < 0)
+							break;
+						oi[pris] = id[m];
+						somme += e[m];
+						oc[pris] = somme;
+						e[m] = 0.f;
+					}
+					for (int32 k = 0; k < pris; ++k)
+						oc[k] = k == pris - 1 ? 1.f : oc[k] / somme;
+					for (int32 k = pris; k < kGrK; ++k) {
+						oi[k] = -1;
+						oc[k] = 2.f;
+					}
+				};
+				pool.ParallelFor((nk_size)nc, uneCase, (nk_size)64);
+				pool.Join();
+				g.grille = true; // apres la mesure : CaseGrille ne sert qu'aux rendus
+				usize pleines = 0;
+				for (usize c = 0; c < nc; ++c)
+					if (g.grIdx[c * (usize)kGrK] >= 0)
+						++pleines;
+				NkPrintfSortie("[traceur] GRILLE DES LAMPES : %d x %d x %d cases de %.2f m (%llu eclairees sur %llu), %d lampes par case, "
+							   "%.0f %% des candidates dans la case%s, %.0f ms\n",
+							   (int)g.grN[0], (int)g.grN[1], (int)g.grN[2], (float64)cote, (unsigned long long)pleines, (unsigned long long)nc,
+							   (int)kGrK, (float64)(g.grAlpha * 100.f), g.grilleMutation ? " -- MUTATION : poids sans le melange" : "",
+							   (NkChrono::Now() - t0).ToMilliseconds());
+			}
+
 			bool PreparerInterne(Scene &g, const char *dossierCartes) {
 				Hist().valide = false; // (17/11) une autre scene : l'historique du debruitage temporel tombe
 				g.prete = false;
@@ -2424,6 +2646,9 @@ namespace nkentseu {
 					g.puissanceTotale += Max(0.f, g.s.sources[i].puissance);
 					g.cdfSources[i] = g.puissanceTotale;
 				}
+				// (04/12/2026, visite-maison-1) la grille des lampes (NK_TRACEUR_GRILLE_LAMPES ; sans elle : rien)
+				if (nt > 0)
+					GrilleDesLampes(g);
 				g.prete = nt > 0;
 				return g.prete;
 			}
@@ -2503,6 +2728,7 @@ namespace nkentseu {
 				g.puissanceTotale += Max(0.f, g.s.sources[i].puissance);
 				g.cdfSources[i] = g.puissanceTotale;
 			}
+			GrilleDesLampes(g); // (04/12/2026, visite-maison-1) les lampes ont change : la grille aussi (sans la variable : rien)
 			return true;
 		}
 
@@ -2693,6 +2919,152 @@ namespace nkentseu {
 				verdict((s - gg < 0.0 ? gg - s : s - gg) < 0.005, "phase tiree : moyenne de cos(theta) = g", s, gg);
 			}
 			gMilieu = Milieu();
+			return echecs;
+		}
+
+		// (05/12/2026, guidage-rayons-2) LE BANC DE LA REGLE DU COMPTE DE L'EMISSION (processeur) -- NK_REALISTE=banc_vitre.
+		// Une vitre horizontale (deux faces paralleles a 10 m et 10,004 m, teinte 1, n = 1,5, +-1000 m), un soleil vertical
+		// E = 1 de demi-angle 20 deg (le disque assez grand pour que le rebond le trouve souvent), pas de ciel ; F = 0,04 a
+		// l'incidence normale, la vitre (deux faces, reflexions internes) T = (1 - F)^2 / (1 - F^2), R = 2F / (1 + F).
+		// La REFERENCE ne suppose rien du BSDF (premiere version, 01:36 : a / pi suppose, le BSDF du sol a aussi son reflet
+		// de Fresnel, le banc etait faux de 1,8 %) : l'estimateur du SEUL REBOND (gBancDisqueSeul : le soleil compte quand un
+		// rebond tombe dans le disque, aucun rayon d'ombre), sans biais par construction.
+		//   1. un sol de 1 x 1 m (albedo 0,5) SOUS la vitre, vu d'en haut : la lumiere directe (rayon d'ombre a 0,96 par face)
+		//      = le seul rebond, a max(3 sigma ; 0,5 %) (le modele du rayon d'ombre ignore les reflexions internes : 0,16 %) ;
+		//      sans la regle, le disque vu par le rebond apres la vitre s'ajoute a la lumiere directe (~ x 2) : ROUGE ;
+		//   2. le regard monte droit au soleil par la vitre : L = T / Omega (le compte de la camera, avant et apres) + R x L1
+		//      (le regard reflechi redescend sur le sol), a max(3 sigma ; 0,1 %) ;
+		//   3. un plafond de 0,1 x 0,1 m (meme matiere, tourne vers le bas, a 10 m) au-dessus d'une vitre a -90 m : il ne voit
+		//      le soleil que REFLECHI par la vitre (une vraie reflexion garde le compte) : la meme integrale que le 1 au seul
+		//      rebond, T remplace par R : L3 = L1(seul rebond) x R / T = L1 x 2F / (1 - F), a max(3 sigma ; 1 %).
+		// Contre-epreuve : NK_TRACEUR_SPEC_VITRE=0 rougit 1 (et 2, par le sol vu dans le reflet), pas 3.
+		int32 NkTcBancVitre() {
+			int32 echecs = 0;
+			auto verdict = [&](bool ok, const char *quoi, float64 mesure, float64 attendu, float64 sigma) {
+				NkPrintfSortie("[vitre-banc] %-46s mesure %.5f attendu %.5f (ecart %+.2f %%, sigma %.2f %%) : %s\n", quoi, mesure,
+							   attendu, (mesure / attendu - 1.0) * 100.0, sigma / attendu * 100.0, ok ? "VERT" : "ROUGE");
+				if (!ok)
+					++echecs;
+			};
+			gMilieu = Milieu();
+			gBancDisqueSeul = false;
+			const float32 cosA = math::NkCos(20.f * kPi / 180.f);
+			// une scene : des quadrilateres (x0 z0 x1 z1 a la hauteur y, normale +-y), chacun de sa matiere
+			struct Quad {
+					float32 x0, z0, x1, z1, y, ny;
+					int32 mat;
+			};
+			auto preparer = [&](const Quad *q, int32 nq) -> bool {
+				NkScArchviz s;
+				NkScMateriau sol;
+				sol.couleur[0] = sol.couleur[1] = sol.couleur[2] = 0.5f;
+				sol.rugosite = 1.f;
+				s.mats.PushBack(sol);
+				NkScMateriau verre;
+				verre.couleur[0] = verre.couleur[1] = verre.couleur[2] = 1.f;
+				verre.rugosite = 0.f;
+				verre.transmission = 1.f;
+				s.mats.PushBack(verre);
+				for (int32 k = 0; k < nq; ++k) {
+					const uint32 b = (uint32)(s.P.Size() / 3);
+					const float32 xs[4] = {q[k].x0, q[k].x1, q[k].x1, q[k].x0}, zs[4] = {q[k].z0, q[k].z0, q[k].z1, q[k].z1};
+					for (int32 i = 0; i < 4; ++i) {
+						s.P.PushBack(xs[i]);
+						s.P.PushBack(q[k].y);
+						s.P.PushBack(zs[i]);
+						s.N.PushBack(0.f);
+						s.N.PushBack(q[k].ny);
+						s.N.PushBack(0.f);
+						s.UV.PushBack(0.f);
+						s.UV.PushBack(0.f);
+					}
+					const uint32 t[6] = {0, 1, 2, 0, 2, 3};
+					for (int32 i = 0; i < 6; ++i)
+						s.tri.PushBack(b + t[i]);
+					s.triMat.PushBack(q[k].mat);
+					s.triMat.PushBack(q[k].mat);
+				}
+				s.soleilE = 1.f;
+				s.soleilDir[0] = 0.f;
+				s.soleilDir[1] = 1.f;
+				s.soleilDir[2] = 0.f;
+				s.soleilCosDemiAngle = cosA;
+				for (int32 a = 0; a < 3; ++a) {
+					s.soleilCouleur[a] = 1.f;
+					s.cielZenith[a] = 0.f;
+					s.cielHorizon[a] = 0.f;
+					s.mn[a] = -1000.f;
+					s.mx[a] = 1000.f;
+				}
+				s.cielIntensite = 0.f;
+				return NkTcPreparer(s, nullptr, nullptr);
+			};
+			// la radiance moyenne (trois canaux) de n chemins partis de o dans la direction d ; sigma : l'erreur-type
+			NkTcReglages r;
+			r.regulariser = false;
+			r.sansCiel = true;
+			r.rebonds = 8;
+			auto mesurer = [&](V3 o, V3 d, int32 n, uint64 graine, float64 &sigma) -> float64 {
+				Scene &g = G();
+				Ctx c;
+				c.r = &r;
+				c.soleil = Norm(Mk(g.s.soleilDir[0], g.s.soleilDir[1], g.s.soleilDir[2]));
+				c.soleilE = Mk(g.s.soleilCouleur[0], g.s.soleilCouleur[1], g.s.soleilCouleur[2]) * g.s.soleilE;
+				c.cosSoleil = g.s.soleilCosDemiAngle;
+				c.rayons = 0;
+				c.nonFinis = 0;
+				float64 somme = 0.0, somme2 = 0.0;
+				for (int32 i = 0; i < n; ++i) {
+					Rng rng{Melange(graine ^ ((uint64)(uint32)i * 0x9E3779B97F4A7C15ULL) ^ 0x5EC5EC5EULL)};
+					V3 a{1.f, 1.f, 1.f}, nn{0.f, 1.f, 0.f};
+					float32 zz = 1e4f;
+					const V3 L = Chemin(g, c, o, Norm(d), rng, a, nn, zz);
+					const float64 x = ((float64)L.x + (float64)L.y + (float64)L.z) / 3.0;
+					somme += x;
+					somme2 += x * x;
+				}
+				const float64 m = somme / (float64)n;
+				const float64 var = somme2 / (float64)n - m * m;
+				sigma = math::NkSqrt((var > 0.0 ? var : 0.0) / (float64)n);
+				return m;
+			};
+			auto ecart = [](float64 m, float64 a) -> float64 { return m > a ? m - a : a - m; };
+			auto borne = [](float64 s3, float64 rel) -> float64 { return s3 > rel ? s3 : rel; };
+			const float64 F = 0.04, omega = 2.0 * 3.14159265358979 * (1.0 - (float64)cosA);
+			const float64 T = (1.0 - F) / (1.0 + F), RsurT = 2.0 * F / (1.0 - F);
+			NkPrintfSortie("[vitre-banc] regle du compte de l'emission : %s ; soleil de 20 deg\n", NkTcSpecVitre() ? "ALLUMEE" : "eteinte");
+			const int32 N = 2000000;
+			float64 d1 = 0.0, sd1 = 0.0;
+			// 1 et 2 : la vitre a 10 m, le sol de 1 x 1 m a 0
+			const Quad sc1[3] = {{-0.5f, -0.5f, 0.5f, 0.5f, 0.f, 1.f, 0}, {-1000.f, -1000.f, 1000.f, 1000.f, 10.f, -1.f, 1},
+								 {-1000.f, -1000.f, 1000.f, 1000.f, 10.004f, 1.f, 1}};
+			if (preparer(sc1, 3)) {
+				float64 sg = 0.0;
+				const float64 m1 = mesurer(Mk(0.f, 0.5f, 0.f), Mk(0.f, -1.f, 0.f), N, 501u, sg);
+				gBancDisqueSeul = true;
+				d1 = mesurer(Mk(0.f, 0.5f, 0.f), Mk(0.f, -1.f, 0.f), N, 511u, sd1);
+				gBancDisqueSeul = false;
+				const float64 s1 = math::NkSqrt(sg * sg + sd1 * sd1);
+				NkPrintfSortie("[vitre-banc] 1. lumiere directe %.5f (sigma %.5f) ; seul rebond %.5f (sigma %.5f)\n", m1, sg, d1, sd1);
+				verdict(ecart(m1, d1) <= borne(3.0 * s1, 0.005 * d1), "1. sol sous la vitre : directe = seul rebond", m1, d1, s1);
+				// (01:38) le regard reflechi par la vitre (R) redescend droit sur le sol (vu d'en haut, comme au 1) : + R x d1 ;
+				// la premiere version l'oubliait (+0,44 %, cache par la borne de 0,5 %)
+				const float64 m2 = mesurer(Mk(0.f, 5.f, 0.f), Mk(0.f, 1.f, 0.f), N, 502u, sg);
+				const float64 a2 = T / omega + 2.0 * F / (1.0 + F) * d1;
+				const float64 s2 = math::NkSqrt(sg * sg + (2.0 * F / (1.0 + F) * sd1) * (2.0 * F / (1.0 + F) * sd1));
+				verdict(ecart(m2, a2) <= borne(3.0 * s2, 0.001 * a2), "2. regard au soleil par la vitre", m2, a2, s2);
+			} else
+				verdict(false, "1-2 : preparation", 0.0, 1.0, 0.0);
+			// 3 : le plafond (tourne vers le bas) a 10 m, la vitre a -90 m
+			const Quad sc3[3] = {{-0.05f, -0.05f, 0.05f, 0.05f, 10.f, -1.f, 0}, {-1000.f, -1000.f, 1000.f, 1000.f, -90.004f, -1.f, 1},
+								 {-1000.f, -1000.f, 1000.f, 1000.f, -90.f, 1.f, 1}};
+			if (preparer(sc3, 3) && d1 > 0.0) {
+				float64 sg = 0.0;
+				const float64 m3 = mesurer(Mk(0.f, 5.f, 0.f), Mk(0.f, 1.f, 0.f), N, 503u, sg);
+				const float64 a3 = d1 * RsurT, s3 = math::NkSqrt(sg * sg + (sd1 * RsurT) * (sd1 * RsurT));
+				verdict(ecart(m3, a3) <= borne(3.0 * s3, 0.01 * a3), "3. plafond, soleil reflechi par la vitre", m3, a3, s3);
+			} else
+				verdict(false, "3 : preparation", 0.0, 1.0, 0.0);
 			return echecs;
 		}
 
@@ -3067,6 +3439,31 @@ namespace nkentseu {
 		// nuanceur. Un flottant n'est exact que jusqu'a 2^24 : la maison de l'agent archviz (6,8 M triangles, 20 M
 		// sommets, scene de 1,17 Go = 77 M vec4, cartes de 266 Mo) depassait -- indices de sommets et decalages arrondis,
 		// cartes melangees au-dela de 162 matieres (l'endroit ou la table tombait sur un decalage non representable).
+		// (05/12/2026, guidage-rayons-2) LA REGLE DU COMPTE DE L'EMISSION (NkTraceurChemins.h) : lue une fois par processus.
+		// Le defaut (kSpecVitreDefaut) : la regle d'abord en option, pour la preuve (critere du coordinateur, 05/12) ; prouvee
+		// (banc du processeur NkTcBancVitre ; carte : P8a, criteres_regle_spec.txt S2), elle devient le DEFAUT a 01 h 59 :
+		// c'est un bug de justesse (le soleil vu par une vitre compte deux fois). NK_TRACEUR_SPEC_VITRE=0 rend l'ancien.
+		// (v d'avant, gardee : constexpr bool kSpecVitreDefaut = false;)
+		bool NkTcSpecVitre() {
+			constexpr bool kSpecVitreDefaut = true;
+			static const bool r = [] {
+				const char *v = env::GetEnvVar("NK_TRACEUR_SPEC_VITRE");
+				if (v && v[0] == '1')
+					return true;
+				if (v && v[0] == '0')
+					return false;
+				return kSpecVitreDefaut;
+			}();
+			return r;
+		}
+		// (05/12/2026, guidage-rayons-2) LA VITRE MINCE (NkTraceurChemins.h) : lue une fois par processus ; eteinte par defaut
+		bool NkTcVitreMince() {
+			static const bool r = [] {
+				const char *v = env::GetEnvVar("NK_TRACEUR_VITRE_MINCE");
+				return v && v[0] == '1';
+			}();
+			return r;
+		}
 		float32 NkTcBits(int32 v) {
 			// NK_TRACEUR_BITS_MUTATION=1 : la contre-epreuve du banc -- l'entier passe d'abord par un flottant, comme avant
 			// (arrondi au-dela de 2^24)
@@ -3331,6 +3728,608 @@ namespace nkentseu {
 								   (double)Racine(Dot(sortie[k].U, sortie[k].U)), (double)Racine(Dot(sortie[k].V, sortie[k].V)),
 								   (double)sortie[k].n.x, (double)sortie[k].n.y, (double)sortie[k].n.z);
 			}
+
+			// (06/12/2026, guidage-rayons-4) LES TACHES DE SOLEIL, SOURCES SECONDAIRES (NK_TRACEUR_TACHES=1, avec les portails ;
+			// la carte graphique seulement). La lumiere des murs interieurs vient pour moitie du soleil renvoye par les taches
+			// (decomposition_p8a.txt : « soleil indirect » 46 % de la moyenne, 52 % de la variance) ; le tirage du BSDF les
+			// trouve rarement. Ici, des taches APPROCHEES : chaque portail ou le soleil entre, coupe en 2 x 2 ; le rayon du
+			// centre d'un quart, le long de -soleil (les vitres sautees), donne le plan touche ; le quart PROJETE le long du
+			// soleil sur ce plan est la tache (un parallelogramme : coin, U, V, normale tournee vers le soleil) ; son
+			// eclairement approche = E x cos x la part du soleil qui passe (9 rayons d'ombre depuis le dedans, vitres comprises).
+			// Les 32 plus puissantes (eclairement x aire) sont gardees. Elles ne servent qu'a TIRER des directions : le
+			// nuanceur evalue la vraie lumiere au vrai point touche ; une tache mal placee coute du bruit, jamais du biais.
+			void TachesDeLaScene(const Scene &g, const NkVector<PortailRect> &po, NkVector<PortailRect> &sortie,
+								 NkVector<float32> &eclair) {
+				const NkElapsedTime t0 = NkChrono::Now();
+				sortie.Clear();
+				eclair.Clear();
+				V3 s = Mk(g.s.soleilDir[0], g.s.soleilDir[1], g.s.soleilDir[2]);
+				const float32 ls = Racine(Dot(s, s));
+				const float32 E = (g.s.soleilCouleur[0] + g.s.soleilCouleur[1] + g.s.soleilCouleur[2]) * g.s.soleilE / 3.f;
+				if (ls < 1e-6f || E <= 0.f)
+					return;
+				s = s * (1.f / ls);
+				if (s.y <= 0.f)
+					return;
+				NkVector<PortailRect> cand;
+				NkVector<float32> candE;
+				int32 sansSoleil = 0, sansPlan = 0;
+				for (usize k = 0u; k < po.Size(); ++k) {
+					const PortailRect &P = po[k];
+					const float32 cn = Dot(P.n, s);
+					if (Abs(cn) < 0.05f)
+						continue;
+					const V3 dehors = cn > 0.f ? P.n : P.n * -1.f; // le cote du soleil
+					for (int32 i = 0; i < 2; ++i) {
+						for (int32 j = 0; j < 2; ++j) {
+							const V3 Us = P.U * 0.5f, Vs = P.V * 0.5f;
+							const V3 a = P.c + Us * (float32)i + Vs * (float32)j;
+							// la part du soleil qui passe ce quart (9 rayons d'ombre partis du dedans, a 5 cm : vitres comprises)
+							float32 vis = 0.f;
+							for (int32 u = 0; u < 3; ++u) {
+								for (int32 v = 0; v < 3; ++v) {
+									const V3 q = a + Us * (((float32)u + 0.5f) / 3.f) + Vs * (((float32)v + 0.5f) / 3.f);
+									vis += Lum(TransmissionSurfaces(g, q - dehors * 0.05f, s, 1e6f));
+								}
+							}
+							vis /= 9.f;
+							if (vis <= 1e-4f) {
+								++sansSoleil;
+								continue;
+							}
+							// le plan touche par le rayon du centre, le long de -soleil, les vitres sautees (8 au plus)
+							V3 o = a + Us * 0.5f + Vs * 0.5f - dehors * 0.02f;
+							const V3 d = s * -1.f;
+							bool plan = false;
+							V3 hp = o, nh = s;
+							for (int32 essai = 0; essai < 8; ++essai) {
+								Impact h;
+								if (!Tracer(g, o, d, 1e6f, h))
+									break;
+								const Tri &t = g.tris[(usize)h.tri];
+								hp = o + d * h.t;
+								const bool vitre = t.mat >= 0 && (usize)t.mat < g.s.mats.Size() &&
+												   g.s.mats[(usize)t.mat].transmission > 0.5f;
+								if (vitre) {
+									o = hp + d * 1e-3f;
+									continue;
+								}
+								nh = Cross(t.e1, t.e2);
+								const float32 ln = Racine(Dot(nh, nh));
+								if (ln < 1e-12f)
+									break;
+								nh = nh * (1.f / ln);
+								if (Dot(nh, s) < 0.f)
+									nh = nh * -1.f;
+								plan = true;
+								break;
+							}
+							const float32 cs = Dot(nh, s);
+							if (!plan || cs < 0.05f) {
+								++sansPlan;
+								continue;
+							}
+							// la projection le long du soleil sur le plan (hp, nh) : x' = x - s (x - hp).nh / cs (affine)
+							PortailRect T;
+							T.c = a - s * (Dot(a - hp, nh) / cs);
+							T.U = Us - s * (Dot(Us, nh) / cs);
+							T.V = Vs - s * (Dot(Vs, nh) / cs);
+							T.n = nh;
+							const V3 cr = Cross(T.U, T.V);
+							T.aire = Racine(Dot(cr, cr));
+							if (T.aire < 1e-6f)
+								continue;
+							cand.PushBack(T);
+							candE.PushBack(E * cs * vis);
+						}
+					}
+				}
+				// les 32 plus puissantes (eclairement x aire), par selection ; celles sous 1 % de la plus forte ecartees
+				NkVector<uint8> pris;
+				pris.Resize(cand.Size());
+				for (usize k = 0u; k < cand.Size(); ++k)
+					pris[k] = 0u;
+				float32 phiMax = 0.f;
+				while (sortie.Size() < 32u) {
+					int32 best = -1;
+					float32 bv = 0.f;
+					for (usize k = 0u; k < cand.Size(); ++k) {
+						const float32 phi = candE[k] * cand[k].aire;
+						if (pris[k] == 0u && phi > bv) {
+							bv = phi;
+							best = (int32)k;
+						}
+					}
+					if (best < 0 || bv < 0.01f * phiMax)
+						break;
+					if (phiMax <= 0.f)
+						phiMax = bv;
+					pris[(usize)best] = 1u;
+					sortie.PushBack(cand[(usize)best]);
+					eclair.PushBack(candE[(usize)best]);
+				}
+				float32 aireTot = 0.f;
+				for (usize k = 0u; k < sortie.Size(); ++k)
+					aireTot += sortie[k].aire;
+				NkPrintfSortie("[traceur] TACHES DE SOLEIL (guidage-rayons-4) : %d candidate(s) (%d quart(s) sans soleil, %d sans plan) ; "
+							   "%d TACHE(S) gardee(s), %.2f m2, en %.0f ms\n",
+							   (int)cand.Size(), (int)sansSoleil, (int)sansPlan, (int)sortie.Size(), (double)aireTot,
+							   (NkChrono::Now() - t0).ToMilliseconds());
+				for (usize k = 0u; k < sortie.Size() && k < 8u; ++k)
+					NkPrintfSortie("[traceur]   tache %d : coin %.2f %.2f %.2f, %.2f m2, normale %.2f %.2f %.2f, eclairement %.3g\n", (int)k,
+								   (double)sortie[k].c.x, (double)sortie[k].c.y, (double)sortie[k].c.z, (double)sortie[k].aire,
+								   (double)sortie[k].n.x, (double)sortie[k].n.y, (double)sortie[k].n.z, (double)eclair[k]);
+			}
+
+			// (06/12/2026, guidage-rayons-7) LA GRILLE DES PORTAILS VISIBLES (NK_TRACEUR_GRILLE_PORTAILS=<cote d'une case, m>, avec
+			// les portails ; la carte graphique seulement). Le diagnostic des tirages perdus (criteres_bloques.txt, B2) : 99,4 %
+			// des rayons d'ombre des portails de P8a sont arretes (un mur, ou dehors le terrain et les arbres) : le choix d'un
+			// portail pese son angle solide SANS la visibilite. Ici, par case d'une grille sur la boite des portails (+3 m) :
+			// les kGpT portails de plus fort poids au centre, puis la part des rayons qui s'echappent vers le ciel A TRAVERS
+			// chacun (5 points de la case x 4 points du portail ; les vitres passent, comme le rayon d'ombre du portail) ; les
+			// kGpK meilleurs selon poids x part, avec leur part. Le nuanceur (NK_GRILLE_PORTAILS) tire parmi eux selon
+			// PoidsPortail x part au vrai point ; un portail hors liste n'est trouve que par le rebond : jamais de biais.
+			constexpr int32 kGpK = 16, kGpT = 32;
+			struct GrillePortails {
+					float32 mn[3] = {0.f, 0.f, 0.f};
+					float32 cote = 0.f; ///< 0 : aucune case (le nuanceur garde le tirage d'avant partout)
+					int32 n[3] = {0, 0, 0};
+					NkVector<int32> idx;	///< ncases x kGpK, -1 : vide (les pleines d'abord)
+					NkVector<float32> part; ///< la part du ciel vue a travers le portail depuis la case, 0 a 1
+			};
+			void GrilleDesPortails(const Scene &g, const NkVector<PortailRect> &po, const char *v, GrillePortails &gp) {
+				const NkElapsedTime t0 = NkChrono::Now();
+				gp.idx.Clear();
+				gp.part.Clear();
+				gp.cote = 0.f;
+				gp.n[0] = gp.n[1] = gp.n[2] = 0;
+				// le cote d'une case (m) : chiffres et point decimal (la regle de GrilleDesLampes)
+				float32 cote = 0.f, frac = 0.f;
+				bool point = false;
+				for (int32 k = 0; v && v[k]; ++k) {
+					if (v[k] == '.' || v[k] == ',')
+						point = true;
+					else if (v[k] >= '0' && v[k] <= '9') {
+						if (point) {
+							frac = frac == 0.f ? 0.1f : frac * 0.1f;
+							cote += (float32)(v[k] - '0') * frac;
+						} else
+							cote = cote * 10.f + (float32)(v[k] - '0');
+					}
+				}
+				const usize np = po.Size();
+				if (cote <= 0.f || np == 0u)
+					return;
+				float32 mn[3] = {1e30f, 1e30f, 1e30f}, mx[3] = {-1e30f, -1e30f, -1e30f};
+				for (usize i = 0; i < np; ++i) {
+					const V3 c[4] = {po[i].c, po[i].c + po[i].U, po[i].c + po[i].V, po[i].c + po[i].U + po[i].V};
+					for (int32 j = 0; j < 4; ++j) {
+						const float32 q[3] = {c[j].x, c[j].y, c[j].z};
+						for (int32 a = 0; a < 3; ++a) {
+							mn[a] = Min(mn[a], q[a] - 3.f);
+							mx[a] = Max(mx[a], q[a] + 3.f);
+						}
+					}
+				}
+				// au plus 200 000 cases : le cote grandit si la boite est trop grande
+				for (;;) {
+					usize n = 1;
+					for (int32 a = 0; a < 3; ++a)
+						n *= (usize)((mx[a] - mn[a]) / cote) + 1u;
+					if (n <= 200000u)
+						break;
+					cote *= 1.25f;
+				}
+				for (int32 a = 0; a < 3; ++a) {
+					gp.mn[a] = mn[a];
+					gp.n[a] = (int32)((mx[a] - mn[a]) / cote) + 1;
+				}
+				gp.cote = cote;
+				const usize nc = (usize)gp.n[0] * (usize)gp.n[1] * (usize)gp.n[2];
+				gp.idx.Resize(nc * (usize)kGpK);
+				gp.part.Resize(nc * (usize)kGpK);
+				const PortailRect *PO = po.Data();
+				threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
+				auto uneCase = [&](nk_size c) {
+					const int32 ix = (int32)(c % (usize)gp.n[0]);
+					const int32 iy = (int32)((c / (usize)gp.n[0]) % (usize)gp.n[1]);
+					const int32 iz = (int32)(c / ((usize)gp.n[0] * (usize)gp.n[1]));
+					const V3 ctr = Mk(gp.mn[0] + ((float32)ix + 0.5f) * cote, gp.mn[1] + ((float32)iy + 0.5f) * cote,
+									  gp.mn[2] + ((float32)iz + 0.5f) * cote);
+					// 1. les kGpT portails de plus fort poids au centre (PoidsPortail du nuanceur sans la normale du point)
+					int32 id[kGpT];
+					float32 e[kGpT], vu[kGpT];
+					int32 n = 0;
+					for (usize i = 0; i < np; ++i) {
+						const PortailRect &P = PO[i];
+						const V3 dv = P.c + P.U * 0.5f + P.V * 0.5f - ctr;
+						const float32 l2 = Max(Dot(dv, dv), 1e-12f);
+						const V3 w = dv * (1.f / Racine(l2));
+						const float32 ei = P.aire * Max(Abs(Dot(P.n, w)), 0.05f) / Max(l2, P.aire);
+						if (ei <= 0.f)
+							continue;
+						if (n < kGpT) {
+							id[n] = (int32)i;
+							e[n] = ei;
+							++n;
+						} else {
+							int32 m = 0;
+							for (int32 k = 1; k < kGpT; ++k)
+								if (e[k] < e[m])
+									m = k;
+							if (ei > e[m]) {
+								id[m] = (int32)i;
+								e[m] = ei;
+							}
+						}
+					}
+					// 2. la part du ciel vue a travers chacun : 5 points de la case x 4 points du portail, jusqu'a l'infini
+					const float32 h = 0.3f * cote;
+					const V3 pts[5] = {ctr, ctr + Mk(h, h, h), ctr + Mk(h, -h, -h), ctr + Mk(-h, h, -h), ctr + Mk(-h, -h, h)};
+					for (int32 k = 0; k < n; ++k) {
+						const PortailRect &P = PO[id[k]];
+						float32 vis = 0.f;
+						for (int32 j = 0; j < 5; ++j)
+							for (int32 q = 0; q < 4; ++q) {
+								const V3 pq = P.c + P.U * ((q & 1) ? 0.75f : 0.25f) + P.V * ((q & 2) ? 0.75f : 0.25f);
+								const V3 dv = pq - pts[j];
+								const float32 dl = Racine(Max(Dot(dv, dv), 1e-8f));
+								const V3 tr = TransmissionSurfaces(g, pts[j], dv * (1.f / dl), 1e6f);
+								vis += (tr.x + tr.y + tr.z) * (1.f / 3.f);
+							}
+						vu[k] = Min(1.f, vis * (1.f / 20.f));
+						e[k] *= vu[k];
+					}
+					// 3. les kGpK meilleurs (tri par selection), avec leur part
+					int32 *oi = gp.idx.Data() + (usize)c * (usize)kGpK;
+					float32 *op = gp.part.Data() + (usize)c * (usize)kGpK;
+					int32 pris = 0;
+					for (; pris < kGpK; ++pris) {
+						int32 m = -1;
+						for (int32 k = 0; k < n; ++k)
+							if (e[k] > 0.f && (m < 0 || e[k] > e[m]))
+								m = k;
+						if (m < 0)
+							break;
+						oi[pris] = id[m];
+						op[pris] = vu[m];
+						e[m] = 0.f;
+					}
+					for (int32 k = pris; k < kGpK; ++k) {
+						oi[k] = -1;
+						op[k] = 0.f;
+					}
+				};
+				pool.ParallelFor((nk_size)nc, uneCase, (nk_size)64);
+				pool.Join();
+				usize pleines = 0, entrees = 0;
+				float64 partSomme = 0.0;
+				for (usize c = 0; c < nc; ++c) {
+					if (gp.idx[c * (usize)kGpK] >= 0)
+						++pleines;
+					for (int32 k = 0; k < kGpK; ++k)
+						if (gp.idx[c * (usize)kGpK + (usize)k] >= 0) {
+							++entrees;
+							partSomme += (float64)gp.part[c * (usize)kGpK + (usize)k];
+						}
+				}
+				NkPrintfSortie("[traceur] GRILLE DES PORTAILS (guidage-rayons-7) : %d x %d x %d cases de %.2f m (%llu pleines sur %llu), "
+							   "%.1f portails par case pleine, part du ciel moyenne %.3f, %.0f ms\n",
+							   (int)gp.n[0], (int)gp.n[1], (int)gp.n[2], (float64)cote, (unsigned long long)pleines, (unsigned long long)nc,
+							   pleines ? (float64)entrees / (float64)pleines : 0.0, entrees ? partSomme / (float64)entrees : 0.0,
+							   (NkChrono::Now() - t0).ToMilliseconds());
+			}
+
+			// (05/12/2026, guidage-rayons-1) LE GUIDAGE DES CHEMINS (NK_TRACEUR_GUIDAGE=<cote d'une case, m>, opt-in ; la carte
+			// graphique seulement) : LES CASES. La lumiere des murs interieurs vient surtout du soleil renvoye par les taches au
+			// sol (visite-maison-1, 04/12) : le tirage du BSDF les trouve rarement, le debruiteur fait des taches du bruit. La
+			// scene et le soleil ne bougent pas pendant un film : le champ de lumiere s'apprend UNE FOIS par preparation, dans le
+			// monde. Ici, sur le processeur : les cases (le cote donne, x six orientations de la normale) ou se trouvent des
+			// surfaces de la boite du guide, chacune avec kGuR points representatifs tires au prorata de l'aire (reservoir
+			// pondere, hachage fixe : deterministe), dans une table hachee (sondage lineaire, kGuSondes essais au plus, comme
+			// GuideCase du nuanceur). Les deux faces de chaque triangle (la normale de Surf est tournee vers le rayon arrivant).
+			// La carte apprend ensuite la radiance de chaque direction de chaque case (GuApprendre, NkTraceurGPU.cpp).
+			constexpr int32 kGuR = 4;		 // points representatifs par case
+			constexpr int32 kGuSondes = 64; // essais au plus dans la table hachee (GuideCase : 64)
+			struct GuideCases {
+					float32 mn[3] = {0.f, 0.f, 0.f};
+					float32 cote = 0.f;
+					int32 n[3] = {0, 0, 0};
+					int32 cap = 0; ///< places de la table (puissance de deux)
+					int32 nCases = 0;
+					NkVector<int32> k1, k2, ci; ///< la table : les deux cles et l'indice de la case (-1 : vide)
+					NkVector<float32> pts;		 ///< par case, kGuR x (x, y, z, nx, ny, nz)
+					NkVector<float32> poids;	 ///< par case, l'aire deja vue (le reservoir)
+					float32 alpha = 0.5f;
+					bool mutation = false;
+					int32 essais = 8;
+					// (06/12/2026, guidage-rayons-3) LA FUITE A TRAVERS LES MURS : une case de 0,5 m melait, sous la meme
+					// orientation, les points des DEUX faces d'un mur ou d'une dalle (x = 46,05 et 46,15 au mur de P8a : la face
+					// arriere de l'autre cote, ses points DANS le mur). Le long de l'axe de son orientation, la case est donc
+					// coupee en `fin` tranches (cote / fin = 6,25 cm a 0,5 m : plus mince qu'un mur) ; les deux faces tombent dans
+					// deux cases. NK_TRACEUR_GUIDAGE_FUITE=1 : la cle d'avant (fin = 1), la contre-epreuve ; le nuanceur suit
+					// (NK_GUIDAGE_FIN, Compiler de NkTraceurGPU.cpp, lit la meme variable).
+					int32 fin = 8;
+			};
+			inline uint32 GuideHache(int32 ix, int32 iy, int32 iz, int32 cl) {
+				return ((uint32)ix * 73856093u) ^ ((uint32)iy * 19349663u) ^ ((uint32)iz * 83492791u) ^ ((uint32)cl * 2654435761u);
+			}
+			// la classe de la normale : l'axe dominant et son signe (0 +x, 1 -x, 2 +y, 3 -y, 4 +z, 5 -z), comme GuideCase
+			inline int32 GuideClasse(V3 n) {
+				const float32 ax = n.x < 0.f ? -n.x : n.x;
+				const float32 ay = n.y < 0.f ? -n.y : n.y;
+				const float32 az = n.z < 0.f ? -n.z : n.z;
+				if (ax >= ay && ax >= az)
+					return n.x >= 0.f ? 0 : 1;
+				if (ay >= az)
+					return n.y >= 0.f ? 2 : 3;
+				return n.z >= 0.f ? 4 : 5;
+			}
+			// un reel lu dans une variable (signe, chiffres, point decimal ; tout autre caractere separe) ; avance `s`
+			bool GuideReel(const char *&s, float32 &v) {
+				while (*s && !((*s >= '0' && *s <= '9') || *s == '-' || *s == '.'))
+					++s;
+				if (!*s)
+					return false;
+				float32 signe = 1.f;
+				if (*s == '-') {
+					signe = -1.f;
+					++s;
+				}
+				float32 x = 0.f;
+				float32 frac = 1.f;
+				bool point = false;
+				bool chiffre = false;
+				for (; *s; ++s) {
+					if (*s == '.' && !point)
+						point = true;
+					else if (*s >= '0' && *s <= '9') {
+						chiffre = true;
+						if (point) {
+							frac *= 0.1f;
+							x += (float32)(*s - '0') * frac;
+						} else
+							x = x * 10.f + (float32)(*s - '0');
+					} else
+						break;
+				}
+				v = signe * x;
+				return chiffre;
+			}
+			inline float32 GuideHasard(uint64 h) {
+				return (float32)(Melange(h) >> 40) * (1.f / 16777216.f);
+			}
+			// les cases du guide ; faux sans la variable ou sans surface dans la boite (aucun guide)
+			bool GuideConstruire(const Scene &g, GuideCases &gu) {
+				const char *v = env::GetEnvVar("NK_TRACEUR_GUIDAGE");
+				if (!v || !v[0])
+					return false;
+				float32 cote = 0.f;
+				if (!GuideReel(v, cote) || cote <= 0.f)
+					return false;
+				const NkElapsedTime t0 = NkChrono::Now();
+				// les reglages : alpha (la part tiree du guide), les essais par direction de l'apprentissage, les cases au plus,
+				// la contre-epreuve
+				int32 casesMax = 65536;
+				if (const char *a = env::GetEnvVar("NK_TRACEUR_GUIDAGE_ALPHA")) {
+					float32 x = 0.f;
+					if (GuideReel(a, x) && x > 0.f && x < 1.f)
+						gu.alpha = x;
+				}
+				if (const char *a = env::GetEnvVar("NK_TRACEUR_GUIDAGE_ESSAIS")) {
+					float32 x = 0.f;
+					if (GuideReel(a, x) && x >= 1.f && x <= 256.f)
+						gu.essais = (int32)x;
+				}
+				if (const char *a = env::GetEnvVar("NK_TRACEUR_GUIDAGE_MAX")) {
+					float32 x = 0.f;
+					if (GuideReel(a, x) && x >= 1024.f && x <= 1048576.f)
+						casesMax = (int32)x;
+				}
+				const char *mu = env::GetEnvVar("NK_TRACEUR_GUIDAGE_MUTATION");
+				gu.mutation = mu && mu[0] == '1';
+				const char *fu = env::GetEnvVar("NK_TRACEUR_GUIDAGE_FUITE"); // (guidage-rayons-3) la cle d'avant
+				gu.fin = (fu && fu[0] == '1') ? 1 : 8;
+				// la boite : NK_TRACEUR_GUIDAGE_BOITE=« x0 y0 z0 x1 y1 z1 » ; sinon celle des lampes elargie de 1,5 m (la maison) ;
+				// sinon celle de toute la scene
+				float32 bmn[3] = {1e30f, 1e30f, 1e30f};
+				float32 bmx[3] = {-1e30f, -1e30f, -1e30f};
+				bool boite = false;
+				if (const char *b = env::GetEnvVar("NK_TRACEUR_GUIDAGE_BOITE")) {
+					float32 x[6] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
+					int32 k = 0;
+					while (k < 6 && GuideReel(b, x[k]))
+						++k;
+					if (k == 6) {
+						for (int32 a = 0; a < 3; ++a) {
+							bmn[a] = Min(x[a], x[a + 3]);
+							bmx[a] = Max(x[a], x[a + 3]);
+						}
+						boite = true;
+					}
+				}
+				if (!boite && g.s.sources.Size() > 0u) {
+					for (usize i = 0u; i < g.s.sources.Size(); ++i)
+						for (int32 a = 0; a < 3; ++a) {
+							bmn[a] = Min(bmn[a], g.s.sources[i].p[a] - 1.5f);
+							bmx[a] = Max(bmx[a], g.s.sources[i].p[a] + 1.5f);
+						}
+					boite = true;
+				}
+				const usize nt = g.tris.Size();
+				if (!boite) {
+					for (usize i = 0u; i < nt; ++i) {
+						const Tri &t = g.tris[i];
+						const V3 q[3] = {t.v0, t.v0 + t.e1, t.v0 + t.e2};
+						for (int32 j = 0; j < 3; ++j) {
+							bmn[0] = Min(bmn[0], q[j].x);
+							bmn[1] = Min(bmn[1], q[j].y);
+							bmn[2] = Min(bmn[2], q[j].z);
+							bmx[0] = Max(bmx[0], q[j].x);
+							bmx[1] = Max(bmx[1], q[j].y);
+							bmx[2] = Max(bmx[2], q[j].z);
+						}
+					}
+				}
+				if (!(bmx[0] > bmn[0] && bmx[1] > bmn[1] && bmx[2] > bmn[2]))
+					return false;
+				int32 refusees = 0;
+				bool deborde = true;
+				for (int32 essai = 0; essai < 6 && deborde; ++essai) {
+					deborde = false;
+					refusees = 0;
+					gu.cote = cote;
+					for (int32 a = 0; a < 3; ++a) {
+						gu.mn[a] = bmn[a];
+						const float32 na = (bmx[a] - bmn[a]) / cote + 1.f;
+						gu.n[a] = na > 32767.f ? 32767 : (int32)na;
+						if (gu.n[a] * gu.fin > 32767) // (guidage-rayons-3) l'indice fin tient sur 15 bits, sinon la cle d'avant
+							gu.fin = 1;
+					}
+					gu.cap = 1;
+					while (gu.cap < 4 * casesMax)
+						gu.cap <<= 1;
+					gu.k1.Resize((usize)gu.cap);
+					gu.k2.Resize((usize)gu.cap);
+					gu.ci.Resize((usize)gu.cap);
+					for (int32 k = 0; k < gu.cap; ++k) {
+						gu.k1[(usize)k] = 0;
+						gu.k2[(usize)k] = 0;
+						gu.ci[(usize)k] = -1;
+					}
+					gu.pts.Clear();
+					gu.poids.Clear();
+					gu.nCases = 0;
+					const float32 pas2 = 0.25f * cote * cote; // l'aire d'un point : (cote / 2)^2
+					const float32 inv = 1.f / cote;
+					for (usize i = 0u; i < nt && !deborde; ++i) {
+						const Tri &t = g.tris[i];
+						if (t.mat >= 0 && (usize)t.mat < g.s.mats.Size() && g.s.mats[(usize)t.mat].transmission > 0.5f)
+							continue; // une vitre : jamais un sommet guide
+						const V3 c = t.v0 + (t.e1 + t.e2) * (1.f / 3.f);
+						if (c.x < bmn[0] - cote || c.y < bmn[1] - cote || c.z < bmn[2] - cote || c.x > bmx[0] + cote || c.y > bmx[1] + cote ||
+							c.z > bmx[2] + cote)
+							continue;
+						const V3 cr = Cross(t.e1, t.e2);
+						const float32 aire2 = Racine(Dot(cr, cr));
+						if (!(aire2 > 0.f))
+							continue;
+						const float32 aire = 0.5f * aire2;
+						const V3 nt3 = cr * (1.f / aire2);
+						const uint64 ht = Melange((uint64)i * 0x9E3779B97F4A7C15ULL + 1u);
+						int32 np = 1;
+						float32 wpt = aire;
+						if (aire < pas2) {
+							// un petit triangle : un point avec la probabilite aire / pas2, de poids pas2 (l'aire comptee reste juste)
+							if (GuideHasard(ht) * pas2 >= aire)
+								continue;
+							wpt = pas2;
+						} else {
+							const float32 q = aire / pas2;
+							np = q > 65536.f ? 65536 : (int32)math::NkCeil(q);
+							wpt = aire / (float32)np;
+						}
+						for (int32 k = 0; k < np && !deborde; ++k) {
+							// la suite R2 (Roberts), decalee par triangle, repliee dans le triangle : des points bien repartis
+							const float64 r1 = 0.5 + (float64)k * 0.7548776662466927 + (float64)(ht & 0xffffffULL) / 16777216.0;
+							const float64 r2 = 0.5 + (float64)k * 0.5698402909980532 + (float64)((ht >> 24) & 0xffffffULL) / 16777216.0;
+							float32 a1 = (float32)(r1 - (float64)(int64)r1);
+							float32 a2 = (float32)(r2 - (float64)(int64)r2);
+							if (a1 + a2 > 1.f) {
+								a1 = 1.f - a1;
+								a2 = 1.f - a2;
+							}
+							const V3 p = t.v0 + t.e1 * a1 + t.e2 * a2;
+							const float32 fx = (p.x - gu.mn[0]) * inv;
+							const float32 fy = (p.y - gu.mn[1]) * inv;
+							const float32 fz = (p.z - gu.mn[2]) * inv;
+							if (fx < 0.f || fy < 0.f || fz < 0.f || fx >= (float32)gu.n[0] || fy >= (float32)gu.n[1] || fz >= (float32)gu.n[2])
+								continue;
+							const int32 ix = (int32)fx;
+							const int32 iy = (int32)fy;
+							const int32 iz = (int32)fz;
+							const uint64 hk = Melange(((uint64)i << 20) ^ (uint64)k);
+							for (int32 sg = 0; sg < 2; ++sg) {
+								const V3 nn = sg == 0 ? nt3 : nt3 * -1.f;
+								const int32 cl = GuideClasse(nn);
+								// (guidage-rayons-3) le long de l'axe de l'orientation, l'indice fin (cote / fin) : voir GuideCases::fin
+								int32 jx = ix;
+								int32 jy = iy;
+								int32 jz = iz;
+								if (gu.fin > 1) {
+									const int32 ax = cl >> 1;
+									const int32 jf = (int32)((ax == 0 ? fx : (ax == 1 ? fy : fz)) * (float32)gu.fin);
+									if (ax == 0)
+										jx = jf;
+									else if (ax == 1)
+										jy = jf;
+									else
+										jz = jf;
+								}
+								const int32 c1 = jx | (jy << 16);
+								const int32 c2 = jz | (cl << 16);
+								int32 pl = (int32)(GuideHache(jx, jy, jz, cl) & (uint32)(gu.cap - 1));
+								int32 cas = -1;
+								int32 e = 0;
+								for (; e < kGuSondes; ++e) {
+									if (gu.ci[(usize)pl] < 0)
+										break;
+									if (gu.k1[(usize)pl] == c1 && gu.k2[(usize)pl] == c2) {
+										cas = gu.ci[(usize)pl];
+										break;
+									}
+									pl = (pl + 1) & (gu.cap - 1);
+								}
+								if (cas < 0) {
+									if (e >= kGuSondes) {
+										++refusees;
+										continue;
+									}
+									if (gu.nCases >= casesMax) {
+										deborde = true;
+										break;
+									}
+									cas = gu.nCases;
+									++gu.nCases;
+									gu.k1[(usize)pl] = c1;
+									gu.k2[(usize)pl] = c2;
+									gu.ci[(usize)pl] = cas;
+									for (int32 r = 0; r < kGuR * 6; ++r)
+										gu.pts.PushBack(0.f);
+									gu.poids.PushBack(0.f);
+								}
+								// le reservoir pondere : chaque place prend le point avec la probabilite (son aire) / (l'aire vue)
+								gu.poids[(usize)cas] += wpt;
+								const float32 W = gu.poids[(usize)cas];
+								for (int32 r = 0; r < kGuR; ++r) {
+									if (GuideHasard(hk * 31u + (uint64)(sg * kGuR + r) + 7u) * W < wpt) {
+										float32 *q = &gu.pts[((usize)cas * (usize)kGuR + (usize)r) * 6u];
+										q[0] = p.x;
+										q[1] = p.y;
+										q[2] = p.z;
+										q[3] = nn.x;
+										q[4] = nn.y;
+										q[5] = nn.z;
+									}
+								}
+							}
+						}
+					}
+					if (deborde) {
+						NkPrintfSortie("[traceur] GUIDAGE : plus de %d cases au cote %.3f m ; le cote passe a %.3f m\n", (int)casesMax,
+									   (double)cote, (double)(cote * 1.5f));
+						cote *= 1.5f;
+					}
+				}
+				NkPrintfSortie("[traceur] GUIDAGE (guidage-rayons-1) : %d cases de %.3f m (%d x %d x %d, 6 orientations), boite %.1f %.1f %.1f -> "
+							   "%.1f %.1f %.1f, table %d, %d point(s) refuse(s) ; alpha %.2f, %d essais par direction%s ; tranches le long de "
+							   "la normale %d ; %.0f ms\n",
+							   (int)gu.nCases, (double)gu.cote, (int)gu.n[0], (int)gu.n[1], (int)gu.n[2], (double)bmn[0], (double)bmn[1],
+							   (double)bmn[2], (double)bmx[0], (double)bmx[1], (double)bmx[2], (int)gu.cap, (int)refusees, (double)gu.alpha,
+							   (int)gu.essais, gu.mutation ? " -- MUTATION : la densite du BSDF seule" : "", (int)gu.fin,
+							   (NkChrono::Now() - t0).ToMilliseconds());
+				return !deborde && gu.nCases > 0;
+			}
 		} // namespace
 
 		bool NkTcEmpaqueter(NkTcPaquet &p) {
@@ -3345,6 +4344,9 @@ namespace nkentseu {
 			// compris, 3 vec4 au plus chacun) ; une table plus grande que prevu retomberait sur le doublement, jamais sur une
 			// faute. NK_EMPAQUETER_SANS_RESERVE=1 : le chemin d'avant (la contre-epreuve).
 			const NkElapsedTime tE00 = NkChrono::Now();
+			// (05/12/2026, guidage-rayons-1) LES CASES DU GUIDE (GuideConstruire ; sans NK_TRACEUR_GUIDAGE : rien, le paquet d'avant)
+			GuideCases gu;
+			const bool guide = GuideConstruire(g, gu);
 			usize reserveScene = 0u, reserveTexels = 0u;
 			if (!env::GetEnvVar("NK_EMPAQUETER_SANS_RESERVE")) {
 				const usize nm = g.s.mats.Size();
@@ -3353,6 +4355,10 @@ namespace nkentseu {
 						   g.cobj.Size() + 8u * 4u + 16u;
 				if (env::GetEnvVar("NK_TRACEUR_PORTAILS"))
 					v4 += 4u * 128u + 4u; // (trr17) la table des portails
+				if (g.grille)
+					v4 += 2u + g.grIdx.Size() / 2u + 4u; // (04/12/2026, visite-maison-1) la grille des lampes
+				if (guide) // (05/12/2026, guidage-rayons-1) l'en-tete, la table, les points, les cumuls
+					v4 += 4u + (usize)gu.cap + (usize)gu.nCases * (usize)(2 * kGuR + 1 + 128) + 4u;
 				usize texels = 8u;
 				for (int32 c = 0; c < kMatClasses; ++c)
 					if (g.cartes[c].w > 0)
@@ -3423,6 +4429,7 @@ namespace nkentseu {
 			// (moyenne de la carte, -)
 			aligner();
 			p.offMats = (int32)(p.scene.Size() / 4);
+			int32 nVitresMinces = 0; // (05/12/2026, guidage-rayons-2)
 			for (usize i = 0; i < g.s.mats.Size(); ++i) {
 				const NkScMateriau &m = g.s.mats[i];
 				const bool carte = m.classe >= 0 && m.classe < kMatClasses && g.cartes[m.classe].w > 0;
@@ -3431,11 +4438,22 @@ namespace nkentseu {
 				pousse(m.tuile, carte && NkMatiereDe(m.classe).couleurPropre ? 1.f : 0.f, m.lustre, m.lustreRug); // (10/11) z, w : le lustre
 				// (02/12/2026, archviz-photos-17) .w : l'indice du dielectrique (traceur_chemins.comp.nksl, gIndice) ; 0
 				// (le defaut) : le verre, 1,5, le paquet d'avant au bit pres. (v d'avant, gardee : .w = 0 toujours.)
+				// (05/12/2026, guidage-rayons-2) LA VITRE MINCE (NkTcVitreMince, option) : .w NEGATIF pour une matiere a
+				// transmission dont la bibliotheque dit « vitre_mince » ; |w| est l'indice (1,5 par defaut). Le nuanceur d'avant
+				// lit un indice negatif comme 0 (le verre, 1,5) : sans NK_VITRE_MINCE, rien ne change. Sans l'option : le
+				// paquet d'avant au bit pres.
+				float32 iw = m.indice;
+				if (NkTcVitreMince() && m.vitreMince > 0.5f && m.transmission > 0.5f) {
+					iw = -(m.indice > 0.5f ? m.indice : 1.5f);
+					++nVitresMinces;
+				}
 				if (carte)
-					pousse(g.cartes[m.classe].moy[0], g.cartes[m.classe].moy[1], g.cartes[m.classe].moy[2], m.indice);
+					pousse(g.cartes[m.classe].moy[0], g.cartes[m.classe].moy[1], g.cartes[m.classe].moy[2], iw);
 				else
-					pousse(1.f, 1.f, 1.f, m.indice);
+					pousse(1.f, 1.f, 1.f, iw);
 			}
+			if (NkTcVitreMince())
+				NkPrintfSortie("[traceur] VITRE MINCE (NK_TRACEUR_VITRE_MINCE) : %d matiere(s) a faces paralleles\n", (int)nVitresMinces);
 			// sources : (p, type), (axe, cos), (couleur, intensite), (rayon, puissance, repartition cumulee, -)
 			aligner();
 			p.offSources = (int32)(p.scene.Size() / 4);
@@ -3590,7 +4608,82 @@ namespace nkentseu {
 						pousse(P.V.x, P.V.y, P.V.z, Dot(P.V, P.V));
 						pousse(P.n.x, P.n.y, P.n.z, 0.f);
 					}
+					// (06/12/2026, guidage-rayons-4) LES TACHES DE SOLEIL (TachesDeLaScene ; NK_TRACEUR_TACHES=1) : juste apres les
+					// portails, un en-tete (nombre, -, -, -) puis 4 vec4 par tache comme un portail, l'eclairement en .w du 4e ;
+					// NkTraceurGPU.cpp definit NK_TACHES avec la meme condition. Sans la variable : rien, le paquet d'avant.
+					const char *ta = env::GetEnvVar("NK_TRACEUR_TACHES");
+					if (ta && ta[0] == '1') {
+						NkVector<PortailRect> tt;
+						NkVector<float32> te;
+						TachesDeLaScene(g, po, tt, te);
+						pousse((float32)tt.Size(), 0.f, 0.f, 0.f);
+						for (usize k = 0u; k < tt.Size(); ++k) {
+							const PortailRect &T = tt[k];
+							pousse(T.c.x, T.c.y, T.c.z, T.aire);
+							pousse(T.U.x, T.U.y, T.U.z, Dot(T.U, T.U));
+							pousse(T.V.x, T.V.y, T.V.z, Dot(T.V, T.V));
+							pousse(T.n.x, T.n.y, T.n.z, te[k]);
+						}
+					}
+					// (06/12/2026, guidage-rayons-7) LA GRILLE DES PORTAILS VISIBLES (GrilleDesPortails ; NK_TRACEUR_GRILLE_PORTAILS=
+					// <cote>) : juste apres les taches (ou les portails), (min, cote), (nx, ny, nz, -), puis par case 8 vec4
+					// (indice en bits, part) x 2 ; NkTraceurGPU.cpp definit NK_GRILLE_PORTAILS avec la meme condition. Une grille
+					// vide (cote 0) laisse le nuanceur au tirage d'avant. Sans la variable : rien, le paquet d'avant.
+					const char *gpv = env::GetEnvVar("NK_TRACEUR_GRILLE_PORTAILS");
+					if (gpv && gpv[0] && !(gpv[0] == '0' && gpv[1] == 0)) {
+						GrillePortails gp;
+						GrilleDesPortails(g, po, gpv, gp);
+						pousse(gp.mn[0], gp.mn[1], gp.mn[2], gp.cote);
+						pousse((float32)gp.n[0], (float32)gp.n[1], (float32)gp.n[2], 0.f);
+						for (usize k = 0u; k + 1u < gp.idx.Size(); k += 2u)
+							pousse(NkTcBits(gp.idx[k]), gp.part[k], NkTcBits(gp.idx[k + 1u]), gp.part[k + 1u]);
+					}
 				}
+			}
+			// (04/12/2026, visite-maison-1) LA GRILLE DES LAMPES (GrilleDesLampes ; sans NK_TRACEUR_GRILLE_LAMPES : ni table ni
+			// definition NK_GRILLE_LAMPES, le paquet d'avant au mot pres)
+			p.offGrille = 0;
+			if (g.grille) {
+				aligner();
+				p.offGrille = (int32)(p.scene.Size() / 4);
+				pousse(g.grMin[0], g.grMin[1], g.grMin[2], g.grCase);
+				pousse((float32)g.grN[0], (float32)g.grN[1], (float32)g.grN[2], g.grilleMutation ? -g.grAlpha : g.grAlpha);
+				const usize nk = g.grIdx.Size();
+				for (usize k = 0u; k + 1u < nk; k += 2u)
+					pousse(NkTcBits(g.grIdx[k]), g.grCdf[k], NkTcBits(g.grIdx[k + 1u]), g.grCdf[k + 1u]);
+			}
+			// (05/12/2026, guidage-rayons-1) LE GUIDE (GuideConstruire ; lu par P.cartes[4].w, voir GuideCase du nuanceur) :
+			// (min, cote), (nx, ny, nz, alpha), (table, cases, points, cumuls en bits), (16, 32, mutation, essais), la table
+			// (cle 1, cle 2, case), kGuR points par case (position, 1 ; normale, 0), puis 128 vec4 de cumul par case, a zero
+			// (la carte les apprend). Sans la variable : ni bloc ni definition NK_GUIDAGE, le paquet d'avant au mot pres.
+			p.offGuide = 0;
+			p.guideCases = 0;
+			p.guideOffCumuls = 0;
+			if (guide) {
+				aligner();
+				p.offGuide = (int32)(p.scene.Size() / 4);
+				const int32 offPts = p.offGuide + 4 + gu.cap;
+				// (05/12, 01 h) entre les points et les cumuls : un vec4 par case, son ECLAIREMENT appris (x ; GuRegarde du nuanceur)
+				const int32 offCum = offPts + gu.nCases * kGuR * 2 + gu.nCases;
+				pousse(gu.mn[0], gu.mn[1], gu.mn[2], gu.cote);
+				pousse((float32)gu.n[0], (float32)gu.n[1], (float32)gu.n[2], gu.alpha);
+				pousse(NkTcBits(gu.cap), NkTcBits(gu.nCases), NkTcBits(offPts), NkTcBits(offCum));
+				// (guidage-rayons-3) le premier mot portait 16 (les bandes, lu par personne) : il porte `fin`, les tranches le
+				// long de la normale (GuideCases::fin ; lu par GuideCaseBrute sous NK_GUIDAGE_FIN et par GuideVider)
+				pousse(NkTcBits(gu.fin), NkTcBits(32), gu.mutation ? 1.f : 0.f, NkTcBits(gu.essais));
+				for (int32 k = 0; k < gu.cap; ++k)
+					pousse(NkTcBits(gu.k1[(usize)k]), NkTcBits(gu.k2[(usize)k]), NkTcBits(gu.ci[(usize)k]), 0.f);
+				for (usize k = 0u; k < (usize)gu.nCases * (usize)kGuR; ++k) {
+					const float32 *q = &gu.pts[k * 6u];
+					pousse(q[0], q[1], q[2], 1.f);
+					pousse(q[3], q[4], q[5], 0.f);
+				}
+				for (int32 k = 0; k < gu.nCases; ++k)
+					pousse(0.f, 0.f, 0.f, 0.f); // l'eclairement appris, a zero avant la premiere iteration
+				for (usize k = 0u; k < (usize)gu.nCases * 128u; ++k)
+					pousse(0.f, 0.f, 0.f, 0.f);
+				p.guideCases = gu.nCases;
+				p.guideOffCumuls = offCum;
 			}
 			// (trr14) le temoin de la reserve (G6) : la borne doit couvrir le paquet, sinon le vecteur a double
 			const NkElapsedTime tE4 = NkChrono::Now();

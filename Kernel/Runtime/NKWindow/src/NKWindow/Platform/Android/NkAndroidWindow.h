@@ -82,6 +82,15 @@ namespace nkentseu {
 	/// indiscernable d'un ecran allume.
 	bool NkAndroidEcranAllume(struct android_app *app, bool *hors_service);
 
+	/// (06/12/2026, nkora-12) LA SONDE DE LA SAISIE, eteinte par defaut. `adb shell setprop debug.nkwindow.sonde 1`
+	/// AVANT le lancement : chaque touche recue par la file native (action, code, drapeaux, caractere) et chaque texte
+	/// remonte par l'IME (NkNativeActivity) s'ecrivent au journal, etiquette « NkSonde ». Lue une fois par processus.
+	bool NkAndroidSondeSaisie();
+	/// (06/12/2026, nkora-12) LA CONTRE-EPREUVE DU PONT IME : `adb shell setprop debug.nkwindow.mutation ime-muet` AVANT
+	/// le lancement : le texte que l'IME remonte par NkNativeActivity est JETE, comme sous l'ancienne NativeActivity.
+	/// Un banc de saisie doit alors rougir. Lue une fois par processus ; absente sur un telephone ordinaire.
+	bool NkAndroidMutationImeMuet();
+
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_ANDROID

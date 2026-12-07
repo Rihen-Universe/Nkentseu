@@ -240,6 +240,12 @@ namespace nkentseu {
 			///        (ConfigData()) puis rappeler SetScreenOrientation(AUTO) passe de « capteur » à « libre » en cours
 			///        de jeu. Ignoré hors d'Android.
 			bool autoRotateRespectsUserLock = false;
+			/// @brief (06/12/2026, mobile-suite-2) PAYSAGE ET PORTRAIT DANS LES DEUX SENS (Android). Vrai : une demande
+			///        NK_SCREEN_ORIENTATION_LANDSCAPE pose SCREEN_ORIENTATION_SENSOR_LANDSCAPE (6 : le paysage, d'un cote
+			///        ou de l'autre selon le capteur) et PORTRAIT pose SENSOR_PORTRAIT (7 : le portrait, a l'endroit ou
+			///        a l'envers). Faux (le defaut : rien ne change pour les autres applications) : LANDSCAPE (0) et
+			///        PORTRAIT (1), un seul sens. Lu a chaque SetScreenOrientation. Ignore hors d'Android.
+			bool orientationBothSides = false;
 
 			// --- Web / WASM ---
 			NkWebInputOptions webInput;

@@ -1,0 +1,257 @@
+# =============================================================================
+# unkeny-gabarits.yml : FABRIQUER LES GABARITS D'EXPORT D'UNKENY POUR LINUX, MACOS ET LE WEB (GitHub Actions)
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+#
+# (04/12/2026, unkeny-precompile-4 ; point 10 du plan des gabarits : « Windows d'abord, puis le nuage »)
+# PREPARE, JAMAIS LANCE : seulement a la main (workflow_dispatch), jamais sur un push. Rien n'est publie : les
+# gabarits sortent en ARTEFACTS de l'execution (gabarit-<plateforme>-<config>, gardes 14 jours) ; c'est le
+# coordinateur qui les pose a cote de l'editeur (UnkenyEditor/Gabarits/<Systeme>-<Config>/).
+#
+# UN GABARIT : un UnkenyPlayer deja compile, par plateforme et par profil, et son sceau gabarit.txt (version
+# d'Unkeny, format cuit, sha256 de l'executable) ; voir Applications/UnkenyEditor/src/Livraison/NkEditeurGabarit.h.
+# Sous Windows, l'editeur le fabrique (--fabriquer-gabarit=windows) ; ici, .github/scripts/fabriquer-gabarit.sh
+# ecrit le meme sceau (memes cles), sur la plateforme meme : le joueur y dit ce qu'il est (--gabarit-info). Le Web
+# ne se lance pas en ligne de commande : sa version et son format se lisent dans les en-tetes du meme commit.
+#
+# D'APRES le flux des jeux (Applications/UnkenyEditor/data/nuage/unkeny-export.yml, celui de l'assistant du nuage,
+# NKEditorKit/Github/NkGhAssistant) : le meme jeton, la meme liste minimale de sous-modules, la meme Jenga.
+#   linux   ubuntu-latest  Linux-<Config>/UnkenyPlayer (X11, OpenGL, ALSA du systeme)
+#   macos   macos-latest   MacOS-<Config>/UnkenyPlayer.app (arm64 : la machine du runner)
+#   web     ubuntu-latest  Web-<Config>/UnkenyPlayer.html, .js, .wasm (Emscripten, version epinglee)
+#
+# LE SECRET (Settings > Secrets and variables > Actions), le meme que unkeny-export.yml :
+#   UNKENY_SOURCES_JETON  un jeton a grain fin, LECTURE SEULE (Contents: read), sur les 5 depots prives qu'Unkeny
+#                         construit : NKBlueprint, Unkeny, NKEditorKit, UnkenyEditor, UnkenyPlayer. Jamais un jeton
+#                         qui ecrit ; il passe par un en-tete masque, jamais par une adresse ni un fichier.
+#
+# CE QUI MANQUE ENCORE (ecrit, pas fait) :
+#   - L'export PAR GABARIT n'existe que pour Windows (NkEditeurConstruire.cpp) : l'editeur ne sait pas encore copier
+#     un gabarit Linux, macOS ou Web sous le nom du jeu. Ces artefacts sont la matiere premiere de ce chantier.
+#   - L'editeur ne sait pas --fabriquer-gabarit=linux|macos|web : fabriquer-gabarit.sh en tient lieu (dette ecrite
+#     dans son en-tete ; le juge, NkLireGabarit, reste unique).
+#   - macOS : ajouter les donnees du jeu dans le .app casse sa signature ; il faut la refaire (codesign ad hoc,
+#     seulement sur un Mac) et, pour un joueur qui telecharge, la notarisation (compte Apple Developer). Le .app est
+#     arm64 seul : un Mac Intel demande un binaire universel (lipo), pas encore construit.
+#   - Web : les donnees du jeu sont embarquees AU LIEN (--preload-file, UnkenyPlayer.jenga) ; un joueur Web
+#     precompile doit apprendre a charger un paquet de donnees a cote de sa page (fetch) au demarrage.
+#   - Android (aucun gabarit ici) : un APK de gabarit refait avec les donnees du jeu doit etre re-aligne (zipalign,
+#     outils de compilation du SDK Android) puis RE-SIGNE (apksigner, Java, avec un magasin de cles : debogage ou
+#     celui du createur), et son identifiant de paquet change dans le manifeste BINAIRE (aapt2, ou une reecriture de
+#     ce XML binaire). Sans SDK chez l'utilisateur, l'editeur devrait porter ces trois gestes lui-meme.
+#   - iOS (aucun gabarit ici) : la signature exige un Mac (codesign), un certificat et un profil d'approvisionnement
+#     Apple ; un .app de simulateur non signe ne s'installe sur aucun iPhone. Seul le nuage (runner macOS, secrets
+#     IOS_* de unkeny-export.yml) peut signer pour un utilisateur sans Mac.
+# =============================================================================
+name: unkeny-gabarits
+run-name: "unkeny-gabarits ${{ inputs.plateformes }} / ${{ inputs.profils }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      plateformes:
+        description: "Les plateformes, separees par des espaces : linux macos web"
+        required: true
+        type: string
+        default: "linux macos web"
+      profils:
+        description: "developpement (Debug) et/ou expedition (Release)"
+        required: true
+        type: string
+        default: "developpement expedition"
+      unkeny_ref:
+        description: "Le commit d'Unkeny a construire (vide : celui de cette execution)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unkeny-gabarits-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NK_FENETRE_CACHEE: "1"
+  NK_SANS_NAVIGATEUR: "1"
+  NK_WEB_SANS_NAVIGATEUR: "1"
+  # La version d'Emscripten de la machine de Rodolf (C:\emsdk, emscripten-version.txt du 04/12/2026).
+  EMSDK_VERSION: "6.0.10"
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrice: ${{ steps.matrice.outputs.matrice }}
+    steps:
+      - name: Les gabarits demandes
+        id: matrice
+        env:
+          PLATEFORMES: ${{ inputs.plateformes }}
+          PROFILS: ${{ inputs.profils }}
+        run: |
+          set -eu
+          m='{"include":['
+          s=''
+          for p in $(printf '%s' "$PLATEFORMES" | tr ',' ' '); do
+            case "$p" in
+              linux) os=ubuntu-latest; nom=Linux ;;
+              macos) os=macos-latest;  nom=macOS ;;
+              web)   os=ubuntu-latest; nom=Web ;;
+              *) echo "::error::Plateforme inconnue : $p (linux macos web ; Windows se fabrique par l'editeur)"; exit 1 ;;
+            esac
+            for f in $(printf '%s' "$PROFILS" | tr ',' ' '); do
+              case "$f" in
+                developpement) cfg=Debug ;;
+                expedition)    cfg=Release ;;
+                *) echo "::error::Profil inconnu : $f (developpement expedition)"; exit 1 ;;
+              esac
+              m="$m$s{\"plateforme\":\"$p\",\"config\":\"$cfg\",\"os\":\"$os\",\"nom\":\"$nom $cfg\"}"
+              s=','
+            done
+          done
+          [ -n "$s" ] || { echo "::error::Aucun gabarit demande"; exit 1; }
+          m="$m]}"
+          echo "matrice=$m" >> "$GITHUB_OUTPUT"
+          echo "$m"
+
+  fabriquer:
+    name: ${{ matrix.nom }}
+    needs: plan
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrice) }}
+    env:
+      PLATEFORME: ${{ matrix.plateforme }}
+      CONFIG: ${{ matrix.config }}
+    steps:
+      - name: Le jeton des sources d'Unkeny est la
+        env:
+          JETON: ${{ secrets.UNKENY_SOURCES_JETON }}
+        run: |
+          [ -n "$JETON" ] || { echo "::error::Secret UNKENY_SOURCES_JETON absent : un jeton a grain fin, Contents: read, sur les depots prives d'Unkeny."; exit 1; }
+
+      # Le depot seul ; ses sous-modules prives (update = none dans .gitmodules), nommes un par un ensuite.
+      - name: Nkentseu (le depot public)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.unkeny_ref || github.sha }}
+          submodules: false
+          persist-credentials: false
+          path: nkentseu
+
+      # La liste minimale prouvee pour unkeny-export.yml (unkeny-nuage-2) : UnkenyPlayer et ce dont il depend.
+      - name: Les sous-modules d'Unkeny (et eux seuls)
+        working-directory: nkentseu
+        env:
+          JETON: ${{ secrets.UNKENY_SOURCES_JETON }}
+          SOUS_MODULES: >-
+            Kernel/Blueprint Engine/Unkeny Engine/NKEditorKit Applications/UnkenyEditor Applications/UnkenyPlayer
+            Externals/Libs/NKGlad Externals/Libs/NKGLSlang Externals/Libs/NKSPIRVCross
+        run: |
+          set -eu
+          ENTETE=$(printf 'x-access-token:%s' "$JETON" | base64 | tr -d '\n')
+          echo "::add-mask::$ENTETE"
+          git -c protocol.version=2 -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $ENTETE" \
+            submodule update --init --checkout --depth 1 -- $SOUS_MODULES
+          git submodule status -- $SOUS_MODULES
+
+      # ── Jenga : la version exigee par Unkeny (config/JENGA_VERSION), au tag v<version> ──
+      - name: Version de Jenga
+        id: jenga
+        run: |
+          set -eu
+          V=$(grep -v '^#' nkentseu/config/JENGA_VERSION | tr -d '[:space:]')
+          [ -n "$V" ] || { echo "::error::config/JENGA_VERSION vide ou introuvable"; exit 1; }
+          echo "ref=v$V" >> "$GITHUB_OUTPUT"
+          echo "Jenga exige : $V"
+
+      - name: Depot Jenga (public)
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: ${{ steps.jenga.outputs.ref }}
+          path: jenga-src
+
+      # ── Les chaines de la plateforme ──
+      - name: Bibliotheques Linux du joueur
+        if: ${{ matrix.plateforme == 'linux' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libx11-dev libxrandr-dev libxext-dev libgl1-mesa-dev libasound2-dev xvfb
+
+      - name: Emscripten (version epinglee)
+        if: ${{ matrix.plateforme == 'web' }}
+        run: |
+          set -eu
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+          echo "EMSDK=$RUNNER_TEMP/emsdk" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/emsdk" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/emsdk/upstream/emscripten/emcc" --version | head -1
+
+      - name: Xcode (on le dit, on ne le suppose pas)
+        if: ${{ matrix.plateforme == 'macos' }}
+        run: |
+          xcodebuild -version
+          uname -m
+
+      # ── Le joueur, puis son gabarit ──
+      - name: Construire UnkenyPlayer (${{ matrix.nom }})
+        working-directory: nkentseu
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-src
+        run: |
+          set -eu
+          set -o pipefail
+          chmod +x .github/scripts/*.sh
+          if [ "$PLATEFORME" = web ]; then
+            mkdir -p "$GITHUB_WORKSPACE/journaux"
+            python3 -m Jenga build --target UnkenyPlayer --config "$CONFIG" --platform web 2>&1 | tee "$GITHUB_WORKSPACE/journaux/build-UnkenyPlayer-web.log"
+          else
+            .github/scripts/construire.sh build UnkenyPlayer "$CONFIG" "$GITHUB_WORKSPACE/journaux"
+          fi
+
+      - name: Fabriquer le gabarit (${{ matrix.nom }})
+        working-directory: nkentseu
+        run: |
+          set -eu
+          set -o pipefail
+          case "$PLATEFORME" in
+            linux) SOURCE=$(find Build/Bin -type f -name UnkenyPlayer -perm -u+x -path "*$CONFIG*" -not -path "*.app/*" | head -1) ;;
+            macos) SOURCE=$(find Build/Bin -type d -name UnkenyPlayer.app -path "*$CONFIG*" | head -1) ;;
+            web)   SOURCE=$(dirname "$(find Build/Bin -type f -name UnkenyPlayer.wasm -path "*$CONFIG*" | head -1)") ;;
+          esac
+          [ -n "$SOURCE" ] && [ -e "$SOURCE" ] || { echo "::error::UnkenyPlayer $CONFIG introuvable sous Build/Bin apres la construction"; exit 1; }
+          echo "joueur : $SOURCE"
+          LANCER=""
+          if [ "$PLATEFORME" = linux ]; then LANCER="xvfb-run -a"; fi
+          $LANCER .github/scripts/fabriquer-gabarit.sh "$PLATEFORME" "$CONFIG" "$SOURCE" "$GITHUB_WORKSPACE/gabarits" . \
+            | tee "$GITHUB_WORKSPACE/journaux/gabarit-$PLATEFORME-$CONFIG.log"
+          grep -q '^GABARIT FABRIQUE : ' "$GITHUB_WORKSPACE/journaux/gabarit-$PLATEFORME-$CONFIG.log" ||
+            { echo "::error::Gabarit $PLATEFORME $CONFIG non fabrique"; exit 1; }
+          cat "$GITHUB_WORKSPACE"/gabarits/*/gabarit.txt
+          du -sh "$GITHUB_WORKSPACE"/gabarits/*
+
+      - name: Artefact gabarit-${{ matrix.plateforme }}-${{ matrix.config }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gabarit-${{ matrix.plateforme }}-${{ matrix.config }}
+          path: gabarits/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Journaux (meme en cas d'echec)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-gabarit-${{ matrix.plateforme }}-${{ matrix.config }}
+          path: journaux/
+          if-no-files-found: ignore
+          retention-days: 14

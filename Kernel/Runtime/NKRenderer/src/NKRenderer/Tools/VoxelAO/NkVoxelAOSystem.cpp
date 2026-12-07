@@ -614,6 +614,8 @@ namespace nkentseu {
 			if (mFiltre > 0)
 				Filtrer(mUpload); // (09/11/2026) opt-in, voir SetFiltre
 			mLastInjectMs = (float32)(NkChrono::Now() - tInj0).ToMilliseconds();
+			// (06/12/2026, cour-temps-reel-7) le rebond multiple (SetRebonds) ; 0 (le defaut) : rien, au bit
+			Rebondir();
 			Televerser(mUpload); // (cour-temps-reel-5) la grille, ou l'atlas de ses niveaux
 			mHasGI = true;
 			mLastLights = lights;
@@ -743,21 +745,49 @@ namespace nkentseu {
 				mDevice->WriteTexture(mVoxelTex, grille.Data()); // le chemin d'avant, au bit
 				return;
 			}
+			// (06/12/2026, cour-temps-reel-7) l'atlas se construit a part (ConstruireAtlas, le calcul d'avant tel quel) : le
+			// rebond multiple le relit entre deux passes sans le televerser
+			if (!ConstruireAtlas(grille))
+				return;
+			mDevice->WriteTexture(mVoxelTex, mAtlas.Data());
+		}
+
+		bool NkVoxelAOSystem::ConstruireAtlas(const NkVector<uint8> &grille, bool enFils) {
 			const uint32 rx = mCfg.resX, ry = mCfg.resY, rz = mCfg.resZ, W = 2u * rx;
 			if (grille.Size() != (usize)rx * ry * rz * 4u)
-				return;
+				return false;
 			mAtlas.Resize((usize)W * ry * rz * 4u);
-			memory::NkSet(mAtlas.Data(), 0, mAtlas.Size());
-			for (uint32 z = 0; z < rz; ++z)
-				for (uint32 y = 0; y < ry; ++y)
-					memory::NkCopy(&mAtlas[((usize)(z * ry + y) * W) * 4u], &grille[((usize)(z * ry + y) * rx) * 4u],
-								   (usize)rx * 4u);
+			// (06/12/2026, cour-temps-reel-9) enFils : chaque tranche z (la mise a zero de sa rangee, la copie du niveau 0,
+			// puis chaque niveau) dans un fil ; un niveau attend le precedent (Join). Le calcul de chaque texel est le meme.
+			threading::NkThreadPool *pool = enFils ? &threading::NkThreadPool::GetGlobal() : nullptr;
+			auto parTranches = [&](uint32 n, const auto &f) {
+				if (pool) {
+					pool->ParallelFor((nk_size)n, [&](nk_size zz) { f((uint32)zz); }, (nk_size)1);
+					pool->Join();
+				} else
+					for (uint32 z = 0; z < n; ++z)
+						f(z);
+			};
+			if (pool)
+				parTranches(rz, [&](uint32 z) {
+					memory::NkSet(&mAtlas[((usize)z * ry * W) * 4u], 0, (usize)ry * W * 4u);
+					for (uint32 y = 0; y < ry; ++y)
+						memory::NkCopy(&mAtlas[((usize)(z * ry + y) * W) * 4u], &grille[((usize)(z * ry + y) * rx) * 4u],
+									   (usize)rx * 4u);
+				});
+			else {
+				memory::NkSet(mAtlas.Data(), 0, mAtlas.Size());
+				for (uint32 z = 0; z < rz; ++z)
+					for (uint32 y = 0; y < ry; ++y)
+						memory::NkCopy(&mAtlas[((usize)(z * ry + y) * W) * 4u], &grille[((usize)(z * ry + y) * rx) * 4u],
+									   (usize)rx * 4u);
+			}
 			uint32 ox = 0, lx = rx, ly = ry, lz = rz;
 			for (uint32 k = 1; k <= mCfg.niveaux; ++k) {
 				const uint32 px = lx / 2u, py = ly / 2u, pz = lz / 2u, oxn = ox + lx;
 				if (px == 0u || py == 0u || pz == 0u)
 					break;
-				for (uint32 z = 0; z < pz; ++z)
+				parTranches(pz, [&](uint32 z) {
 					for (uint32 y = 0; y < py; ++y)
 						for (uint32 x = 0; x < px; ++x) {
 							float32 a[8];
@@ -782,12 +812,418 @@ namespace nkentseu {
 								mAtlas[d + c] = (uint8)NkClamp(somme[c] * f + 0.5f, 0.f, 255.f);
 							mAtlas[d + 3] = (uint8)NkClamp(A * 255.f + 0.5f, 0.f, 255.f);
 						}
+				});
 				ox = oxn;
 				lx = px;
 				ly = py;
 				lz = pz;
 			}
-			mDevice->WriteTexture(mVoxelTex, mAtlas.Data());
+			return true;
+		}
+
+		// (06/12/2026, cour-temps-reel-7) LE REBOND MULTIPLE (SetRebonds, voir l'en-tete). Les cones sont ceux de
+		// NkComputeVoxelGINiveaux (Include/NkVoxelAO.glsli), refaits ici au processeur sur l'atlas : memes six directions
+		// et poids, meme pas, meme cellule, meme filtrage trilineaire (centres des texels, bords serres comme
+		// NkSamplerDesc::Clamp). Le depart est la surface du voxel (son centre avance d'un demi-voxel selon la normale de
+		// l'injection), puis 1,5 voxel comme dans le shader. La radiance relue est en octets de l'atlas : albedo x opacite
+		// x somme(poids x cone) s'ajoute telle quelle a l'octet direct (l'echelle giScale du shader et celle du stockage
+		// s'annulent). Seuls les voxels de surface (un des six voisins vide, ou le bord de la grille) recoivent :
+		// l'interieur d'un mur ne voit rien et ne doit pas eclaircir les niveaux. L'opacite ne change pas (ni l'AO ni
+		// l'occultation). Une passe lit l'atlas de la precedente (Jacobi) ; NK_VOXEL_INJECTION_SERIE=1 : un fil.
+		void NkVoxelAOSystem::Rebondir() {
+			mLastRebondsMs = 0.f;
+			mRebondsEmpreinte = 0; // (cour-temps-reel-9)
+			mRebondsAtlasMs = 0.f;
+			mRebondsVoxels = 0;
+			const uint32 rx = mCfg.resX, ry = mCfg.resY, rz = mCfg.resZ;
+			const uint32 W = 2u * rx;
+			const usize total = (usize)rx * ry * rz;
+			if (mRebonds == 0u || mCfg.niveaux == 0u || mUpload.Size() != total * 4u || mAlbedoRGB.Size() != total * 3u ||
+				mOpacity.Size() != total)
+				return;
+			const NkElapsedTime t0 = NkChrono::Now();
+			// le premier rebond (l'injection) : le terme source de chaque passe
+			NkVector<uint8> direct;
+			direct.Resize(mUpload.Size());
+			memory::NkCopy(direct.Data(), mUpload.Data(), mUpload.Size());
+			const math::NkVec3f mn = mCfg.minBounds;
+			const float32 ex = mCfg.maxBounds.x - mn.x;
+			const float32 ey = mCfg.maxBounds.y - mn.y;
+			const float32 ez = mCfg.maxBounds.z - mn.z;
+			const float32 vsx = ex / (float32)rx;
+			const float32 vs = vsx > 0.02f ? vsx : 0.02f; // uCam.voxelMin.w, borne comme le shader
+			const float32 hx = 0.25f / (float32)rx;		 // un demi-texel de l'atlas (largeur 2 resX)
+			const float32 o = 1.5f * vs;
+			const bool triN = mTriNormal.Size() == total * 3u;
+			// un echantillon trilineaire de l'atlas (coordonnees de texture dans [0, 1]) ; s en octets (rgb et a)
+			auto texel = [&](float32 u, float32 v, float32 w, float32 s[4]) {
+				const float32 fx = u * (float32)W - 0.5f;
+				const float32 fy = v * (float32)ry - 0.5f;
+				const float32 fz = w * (float32)rz - 0.5f;
+				const float32 bx = math::NkFloor(fx);
+				const float32 by = math::NkFloor(fy);
+				const float32 bz = math::NkFloor(fz);
+				const float32 tx = fx - bx;
+				const float32 ty = fy - by;
+				const float32 tz = fz - bz;
+				for (uint32 c = 0; c < 4u; ++c)
+					s[c] = 0.f;
+				for (uint32 e = 0; e < 8u; ++e) {
+					int32 xi = (int32)bx + (int32)(e & 1u);
+					int32 yi = (int32)by + (int32)((e >> 1) & 1u);
+					int32 zi = (int32)bz + (int32)(e >> 2);
+					xi = xi < 0 ? 0 : (xi > (int32)W - 1 ? (int32)W - 1 : xi);
+					yi = yi < 0 ? 0 : (yi > (int32)ry - 1 ? (int32)ry - 1 : yi);
+					zi = zi < 0 ? 0 : (zi > (int32)rz - 1 ? (int32)rz - 1 : zi);
+					const float32 p = ((e & 1u) ? tx : 1.f - tx) * (((e >> 1) & 1u) ? ty : 1.f - ty) * ((e >> 2) ? tz : 1.f - tz);
+					const usize q = ((usize)((usize)zi * ry + (usize)yi) * W + (usize)xi) * 4u;
+					for (uint32 c = 0; c < 4u; ++c)
+						s[c] += p * (float32)mAtlas[q + c];
+				}
+			};
+			// NkVoxelNiveau, puis NkVoxelNiveaux (le melange de deux niveaux)
+			auto niveau = [&](const float32 uv[3], uint32 n, float32 s[4]) {
+				const float32 e = 1.f / (float32)(1u << n);
+				float32 x = uv[0] * 0.5f * e;
+				x = x > hx ? x : hx;
+				x = x < 0.5f * e - hx ? x : 0.5f * e - hx;
+				texel((1.f - e) + x, uv[1] * e, uv[2] * e, s);
+			};
+			auto niveaux = [&](const float32 uv[3], float32 lv, float32 s[4]) {
+				const float32 n0 = math::NkFloor(lv);
+				niveau(uv, (uint32)n0, s);
+				const float32 f = lv - n0;
+				if (f > 0.01f) {
+					float32 s2[4];
+					niveau(uv, (uint32)n0 + 1u, s2);
+					for (uint32 c = 0; c < 4u; ++c)
+						s[c] += (s2[c] - s[c]) * f;
+				}
+			};
+			// NkVoxelConeNiveaux : la radiance (octets) dans rad, l'occlusion en retour
+			auto cone = [&](const math::NkVec3f &P, const math::NkVec3f &d, float32 cosN, float32 rad[3]) {
+				for (uint32 c = 0; c < 3u; ++c)
+					rad[c] = 0.f;
+				float32 occ = 0.f;
+				float32 t = 0.5f * vs;
+				for (int32 i = 0; i < 16; ++i) {
+					if (t > 32.f * vs)
+						break;
+					const float32 uv[3] = {(P.x + d.x * t - mn.x) / ex, (P.y + d.y * t - mn.y) / ey, (P.z + d.z * t - mn.z) / ez};
+					if (uv[0] < 0.f || uv[1] < 0.f || uv[2] < 0.f || uv[0] > 1.f || uv[1] > 1.f || uv[2] > 1.f)
+						break;
+					float32 dd = 1.1547f * t;
+					const float32 dc = 0.5f * (o + t * cosN);
+					dd = dc < dd ? dc : dd;
+					dd = dd > vs ? dd : vs;
+					float32 lv = math::NkLog2(dd / vs);
+					lv = lv < 0.f ? 0.f : (lv > 3.f ? 3.f : lv);
+					const float32 cell = vs * math::NkPow(2.f, lv);
+					float32 pas = 0.4f * t;
+					pas = pas > 0.5f * vs ? pas : 0.5f * vs;
+					pas = pas < 1.5f * cell ? pas : 1.5f * cell;
+					float32 s[4];
+					niveaux(uv, lv, s);
+					const float32 sa = s[3] / 255.f;
+					const float32 reste = 1.f - sa;
+					const float32 a = reste > 0.f ? 1.f - math::NkPow(reste, pas / cell) : 1.f;
+					if (sa > 0.002f) {
+						const float32 k = (1.f - occ) * a / sa;
+						for (uint32 c = 0; c < 3u; ++c)
+							rad[c] += k * s[c];
+					}
+					occ += a * (1.f - occ);
+					if (occ > 0.98f)
+						break;
+					t += pas;
+				}
+				return occ;
+			};
+			// (06/12/2026, cour-temps-reel-9) LE CHEMIN RAPIDE DU MEME CALCUL (banc t : le rebond sous 1 500 ms, au bit).
+			// 1) Les pas d'un cone (t, niveau, cellule, pas) ne dependent que de t, du cosinus (1 ou 0,5), de vs et de o :
+			//    calcules UNE fois par cosinus, avec les memes expressions dans le meme ordre (plus de log2 ni de 2^lv par pas).
+			// 2) L'opacite d'abord : la couleur ne compte que si sa > 0,002 (la condition de `cone`) ; lue seulement alors.
+			// 3) Une opacite nulle donne reste = 1 et a = 1 - pow(1, y) = 0 exactement (pow(1, y) = 1 en C) : occ ne bouge
+			//    pas, la puissance est sautee. Le resultat est celui de `cone`, au bit (l'empreinte le prouve).
+			// NK_VOXEL_REBONDS_ANCIEN=1 : `cone` et l'atlas en un fil (le calcul de cour-temps-reel-7, la reference) ;
+			// NK_VOXEL_REBONDS_MUTATION=1 : le chemin rapide perd la couleur d'un echantillon sur deux (la contre-epreuve).
+			static const bool sAncien = getenv("NK_VOXEL_REBONDS_ANCIEN") != nullptr;
+			static const bool sMutation = getenv("NK_VOXEL_REBONDS_MUTATION") != nullptr;
+			// 4) (2e jet) LES PLANS : l'opacite seule (un octet par texel, 9 Mo au lieu des 36 de l'atlas) et le bloc vide (un
+			//    octet dit si les huit prises d'une base ont toutes une opacite nulle) : un echantillon dans le vide ne lit plus
+			//    qu'un octet. Construits a chaque passe apres l'atlas, en fils. NK_VOXEL_REBONDS_SANS_PLANS=1 : sans (le 1er jet).
+			static const bool sPlans = getenv("NK_VOXEL_REBONDS_SANS_PLANS") == nullptr;
+			struct PasCone {
+				float32 t, lv, cell, expo, f;
+				uint32 n0;
+			};
+			PasCone pas1[16], pas05[16];
+			uint32 nPas1 = 0, nPas05 = 0;
+			auto preparerPas = [&](float32 cosN, PasCone *tab, uint32 &nb) {
+				nb = 0;
+				float32 t = 0.5f * vs;
+				for (int32 i = 0; i < 16; ++i) {
+					if (t > 32.f * vs)
+						break;
+					float32 dd = 1.1547f * t;
+					const float32 dc = 0.5f * (o + t * cosN);
+					dd = dc < dd ? dc : dd;
+					dd = dd > vs ? dd : vs;
+					float32 lv = math::NkLog2(dd / vs);
+					lv = lv < 0.f ? 0.f : (lv > 3.f ? 3.f : lv);
+					const float32 cell = vs * math::NkPow(2.f, lv);
+					float32 pas = 0.4f * t;
+					pas = pas > 0.5f * vs ? pas : 0.5f * vs;
+					pas = pas < 1.5f * cell ? pas : 1.5f * cell;
+					const float32 n0 = math::NkFloor(lv);
+					tab[nb] = PasCone{t, lv, cell, pas / cell, lv - n0, (uint32)n0};
+					++nb;
+					t += pas;
+				}
+			};
+			preparerPas(1.f, pas1, nPas1);
+			preparerPas(0.5f, pas05, nPas05);
+			// les huit prises trilineaires d'un niveau (indices et poids de `texel`, dans le meme ordre) ; en deux temps :
+			// la BASE (le texel de coin et les fractions), puis, si le bloc n'est pas vide, les poids et les indices
+			struct Base {
+				int32 bx, by, bz;
+				float32 tx, ty, tz;
+			};
+			struct Prises {
+				usize q[8];
+				float32 p[8];
+			};
+			auto base = [&](const float32 uv[3], uint32 n, Base &b) {
+				const float32 e = 1.f / (float32)(1u << n);
+				float32 x = uv[0] * 0.5f * e;
+				x = x > hx ? x : hx;
+				x = x < 0.5f * e - hx ? x : 0.5f * e - hx;
+				const float32 u = (1.f - e) + x, v = uv[1] * e, w = uv[2] * e;
+				const float32 fx = u * (float32)W - 0.5f;
+				const float32 fy = v * (float32)ry - 0.5f;
+				const float32 fz = w * (float32)rz - 0.5f;
+				const float32 bx = math::NkFloor(fx);
+				const float32 by = math::NkFloor(fy);
+				const float32 bz = math::NkFloor(fz);
+				b.tx = fx - bx;
+				b.ty = fy - by;
+				b.tz = fz - bz;
+				b.bx = (int32)bx;
+				b.by = (int32)by;
+				b.bz = (int32)bz;
+			};
+			// le bloc 2x2x2 de base b est-il vide ? (le plan est pris a max(b, 0) : il couvre {b, b+1} serres)
+			auto blocVide = [&](const Base &b) {
+				const int32 x = b.bx < 0 ? 0 : (b.bx > (int32)W - 1 ? (int32)W - 1 : b.bx);
+				const int32 y = b.by < 0 ? 0 : (b.by > (int32)ry - 1 ? (int32)ry - 1 : b.by);
+				const int32 z = b.bz < 0 ? 0 : (b.bz > (int32)rz - 1 ? (int32)rz - 1 : b.bz);
+				return mPlanVide[(usize)((usize)z * ry + (usize)y) * W + (usize)x] != 0;
+			};
+			auto prises = [&](const Base &b, Prises &pr) {
+				const float32 tx = b.tx, ty = b.ty, tz = b.tz;
+				for (uint32 k = 0; k < 8u; ++k) {
+					int32 xi = b.bx + (int32)(k & 1u);
+					int32 yi = b.by + (int32)((k >> 1) & 1u);
+					int32 zi = b.bz + (int32)(k >> 2);
+					xi = xi < 0 ? 0 : (xi > (int32)W - 1 ? (int32)W - 1 : xi);
+					yi = yi < 0 ? 0 : (yi > (int32)ry - 1 ? (int32)ry - 1 : yi);
+					zi = zi < 0 ? 0 : (zi > (int32)rz - 1 ? (int32)rz - 1 : zi);
+					pr.p[k] = ((k & 1u) ? tx : 1.f - tx) * (((k >> 1) & 1u) ? ty : 1.f - ty) * ((k >> 2) ? tz : 1.f - tz);
+					pr.q[k] = (usize)((usize)zi * ry + (usize)yi) * W + (usize)xi; // l'indice du texel (x 4 dans l'atlas)
+				}
+			};
+			auto canal = [&](const Prises &pr, uint32 c) {
+				float32 s = 0.f;
+				for (uint32 k = 0; k < 8u; ++k)
+					s += pr.p[k] * (float32)mAtlas[pr.q[k] * 4u + c];
+				return s;
+			};
+			// l'opacite par son plan (les memes octets que mAtlas[.. + 3], la meme somme)
+			auto canalA = [&](const Prises &pr) {
+				float32 s = 0.f;
+				for (uint32 k = 0; k < 8u; ++k)
+					s += pr.p[k] * (float32)mPlanAlpha[pr.q[k]];
+				return s;
+			};
+			auto coneRapide = [&](const math::NkVec3f &P, const math::NkVec3f &d, const PasCone *tab, uint32 nb,
+								  float32 rad[3]) {
+				for (uint32 c = 0; c < 3u; ++c)
+					rad[c] = 0.f;
+				float32 occ = 0.f;
+				for (uint32 i = 0; i < nb; ++i) {
+					const PasCone &pc = tab[i];
+					const float32 t = pc.t;
+					const float32 uv[3] = {(P.x + d.x * t - mn.x) / ex, (P.y + d.y * t - mn.y) / ey, (P.z + d.z * t - mn.z) / ez};
+					if (uv[0] < 0.f || uv[1] < 0.f || uv[2] < 0.f || uv[0] > 1.f || uv[1] > 1.f || uv[2] > 1.f)
+						break;
+					Base b0, b1{};
+					base(uv, pc.n0, b0);
+					const bool deux = pc.f > 0.01f;
+					if (deux)
+						base(uv, pc.n0 + 1u, b1);
+					// les blocs vides : l'opacite vaut 0 exactement (s3 = 0 + (0 - 0) f), comme plus bas
+					if (sPlans && blocVide(b0) && (!deux || blocVide(b1)))
+						continue;
+					Prises p0, p1;
+					prises(b0, p0);
+					if (deux)
+						prises(b1, p1);
+					float32 s3 = sPlans ? canalA(p0) : canal(p0, 3u);
+					if (deux)
+						s3 += ((sPlans ? canalA(p1) : canal(p1, 3u)) - s3) * pc.f;
+					if (s3 == 0.f)
+						continue; // a = 0 : occ ne bouge pas (voir plus haut) ; t avance avec le tableau
+					const float32 sa = s3 / 255.f;
+					const float32 reste = 1.f - sa;
+					const float32 a = reste > 0.f ? 1.f - math::NkPow(reste, pc.expo) : 1.f;
+					if (sa > 0.002f && !(sMutation && (i & 1u))) {
+						const float32 k = (1.f - occ) * a / sa;
+						for (uint32 c = 0; c < 3u; ++c) {
+							float32 s = canal(p0, c);
+							if (deux)
+								s += (canal(p1, c) - s) * pc.f;
+							rad[c] += k * s;
+						}
+					}
+					occ += a * (1.f - occ);
+					if (occ > 0.98f)
+						break;
+				}
+				return occ;
+			};
+			auto coneChoisi = [&](const math::NkVec3f &P, const math::NkVec3f &d, float32 cosN, float32 rad[3]) {
+				if (sAncien)
+					return cone(P, d, cosN, rad);
+				return cosN > 0.75f ? coneRapide(P, d, pas1, nPas1, rad) : coneRapide(P, d, pas05, nPas05, rad);
+			};
+			static const bool sSerie = getenv("NK_VOXEL_INJECTION_SERIE") != nullptr;
+			NkVector<uint32> surfTranche;
+			surfTranche.Resize(rz);
+			for (uint32 z = 0; z < rz; z++)
+				surfTranche[z] = 0;
+			for (uint32 passe = 0; passe < mRebonds; ++passe) {
+				const NkElapsedTime tA = NkChrono::Now(); // (cour-temps-reel-9) la part de l'atlas et des plans
+				if (!ConstruireAtlas(mUpload, !sAncien)) // (cour-temps-reel-9) en fils, sauf l ancien calcul
+					break;
+				if (!sAncien && sPlans) {
+					// (cour-temps-reel-9) les plans (voir plus haut), tranche z par tranche z en fils
+					const usize nt = (usize)W * ry * rz;
+					mPlanAlpha.Resize(nt);
+					mPlanVide.Resize(nt);
+					threading::NkThreadPool &poolP = threading::NkThreadPool::GetGlobal();
+					poolP.ParallelFor((nk_size)rz, [&](nk_size zz) {
+						const usize z0 = (usize)zz;
+						for (usize i = z0 * ry * W; i < (z0 + 1) * ry * W; ++i)
+							mPlanAlpha[i] = mAtlas[i * 4u + 3u];
+					}, (nk_size)1);
+					poolP.Join();
+					poolP.ParallelFor((nk_size)rz, [&](nk_size zz) {
+						const uint32 z = (uint32)zz, z1 = z + 1u < rz ? z + 1u : z;
+						for (uint32 y = 0; y < ry; ++y) {
+							const uint32 y1 = y + 1u < ry ? y + 1u : y;
+							for (uint32 x = 0; x < W; ++x) {
+								const uint32 x1 = x + 1u < W ? x + 1u : x;
+								const usize a00 = ((usize)z * ry + y) * W, a01 = ((usize)z * ry + y1) * W;
+								const usize a10 = ((usize)z1 * ry + y) * W, a11 = ((usize)z1 * ry + y1) * W;
+								const uint32 o = (uint32)mPlanAlpha[a00 + x] | (uint32)mPlanAlpha[a00 + x1] |
+												 (uint32)mPlanAlpha[a01 + x] | (uint32)mPlanAlpha[a01 + x1] |
+												 (uint32)mPlanAlpha[a10 + x] | (uint32)mPlanAlpha[a10 + x1] |
+												 (uint32)mPlanAlpha[a11 + x] | (uint32)mPlanAlpha[a11 + x1];
+								mPlanVide[a00 + x] = (uint8)(o == 0u ? 1u : 0u);
+							}
+						}
+					}, (nk_size)1);
+					poolP.Join();
+				}
+				mRebondsAtlasMs += (float32)(NkChrono::Now() - tA).ToMilliseconds();
+				auto tranche = [&](nk_size zz) {
+					const uint32 z = (uint32)zz;
+					uint32 nb = 0;
+					for (uint32 y = 0; y < ry; y++) {
+						for (uint32 x = 0; x < rx; x++) {
+							const usize vi = ((usize)z * ry + y) * rx + x;
+							const uint8 op = mOpacity[vi];
+							if (op == 0)
+								continue;
+							bool surface = x == 0 || y == 0 || z == 0 || x + 1 == rx || y + 1 == ry || z + 1 == rz;
+							if (!surface)
+								surface = mOpacity[vi - 1] == 0 || mOpacity[vi + 1] == 0 || mOpacity[vi - rx] == 0 ||
+										  mOpacity[vi + rx] == 0 || mOpacity[vi - (usize)rx * ry] == 0 ||
+										  mOpacity[vi + (usize)rx * ry] == 0;
+							if (!surface)
+								continue;
+							nb++;
+							// la normale de l'injection (InjectLighting)
+							math::NkVec3f n = VoxelGradientNormal(x, y, z);
+							if (triN) {
+								const float32 nx = mTriNormal[vi * 3 + 0];
+								const float32 ny = mTriNormal[vi * 3 + 1];
+								const float32 nz = mTriNormal[vi * 3 + 2];
+								const float32 nl = math::NkSqrt(nx * nx + ny * ny + nz * nz);
+								if (nl > 0.3f)
+									n = math::NkVec3f{nx / nl, ny / nl, nz / nl};
+							}
+							// le repere des cones (NkComputeVoxelGINiveaux)
+							math::NkVec3f T{1.f, 0.f, 0.f};
+							if (n.y < 0.99f && n.y > -0.99f) {
+								const float32 tl = math::NkSqrt(n.z * n.z + n.x * n.x);
+								if (tl > 1e-6f)
+									T = math::NkVec3f{n.z / tl, 0.f, -n.x / tl};
+							}
+							math::NkVec3f B{n.y * T.z - n.z * T.y, n.z * T.x - n.x * T.z, n.x * T.y - n.y * T.x};
+							const float32 bl = math::NkSqrt(B.x * B.x + B.y * B.y + B.z * B.z);
+							if (bl > 1e-6f)
+								B = math::NkVec3f{B.x / bl, B.y / bl, B.z / bl};
+							const math::NkVec3f c = VoxelCenterWorld(x, y, z);
+							const float32 dep = 0.5f * vs + o;
+							const math::NkVec3f P{c.x + n.x * dep, c.y + n.y * dep, c.z + n.z * dep};
+							static const float32 kT[5] = {0.8660f, 0.2676f, -0.7006f, -0.7006f, 0.2676f};
+							static const float32 kB[5] = {0.f, 0.8236f, 0.5090f, -0.5090f, -0.8236f};
+							float32 G[3] = {0.f, 0.f, 0.f};
+							float32 r[3];
+							coneChoisi(P, n, 1.f, r); // (cour-temps-reel-9) le chemin rapide, ou cone (ANCIEN)
+							for (uint32 k = 0; k < 3u; ++k)
+								G[k] += 0.25f * r[k];
+							for (uint32 j = 0; j < 5u; ++j) {
+								math::NkVec3f d{n.x * 0.5f + T.x * kT[j] + B.x * kB[j], n.y * 0.5f + T.y * kT[j] + B.y * kB[j],
+												n.z * 0.5f + T.z * kT[j] + B.z * kB[j]};
+								const float32 dl = math::NkSqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+								d = math::NkVec3f{d.x / dl, d.y / dl, d.z / dl};
+								coneChoisi(P, d, 0.5f, r);
+								for (uint32 k = 0; k < 3u; ++k)
+									G[k] += 0.15f * r[k];
+							}
+							const float32 a = (float32)op / 255.f;
+							for (uint32 k = 0; k < 3u; ++k) {
+								const float32 alb = (float32)mAlbedoRGB[vi * 3 + k] / 255.f;
+								const float32 v = (float32)direct[vi * 4 + k] + alb * a * G[k] + 0.5f;
+								mUpload[vi * 4 + k] = (uint8)NkClamp(v, 0.f, 255.f);
+							}
+						}
+					}
+					surfTranche[z] = nb;
+				};
+				if (sSerie) {
+					for (uint32 z = 0; z < rz; z++)
+						tranche((nk_size)z);
+				} else {
+					threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
+					pool.ParallelFor((nk_size)rz, tranche, (nk_size)1);
+					pool.Join();
+				}
+			}
+			uint32 nb = 0;
+			for (uint32 z = 0; z < rz; z++)
+				nb += surfTranche[z];
+			mRebondsVoxels = nb;
+			mLastRebondsMs = (float32)(NkChrono::Now() - t0).ToMilliseconds();
+			// (06/12/2026, cour-temps-reel-9) l'empreinte de la grille rebondie (FNV-1a 32 bits), hors du chronometre
+			uint32 h = 2166136261u;
+			for (usize i = 0; i < mUpload.Size(); ++i) {
+				h ^= (uint32)mUpload[i];
+				h *= 16777619u;
+			}
+			mRebondsEmpreinte = h;
 		}
 
 		// La part du ciel vue depuis un voxel : `mCielRayons` directions reparties en

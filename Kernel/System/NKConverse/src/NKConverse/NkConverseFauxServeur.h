@@ -60,6 +60,9 @@ namespace nkentseu::converse {
 			/// Non vide : OpenAI exige « Authorization: Bearer <cle> », Anthropic
 			/// « x-api-key: <cle> ». Ollama n'en demande jamais (comme le vrai).
 			NkString cleAttendue;
+			/// (06/12/2026, connexion-ia-2) Vrai : /api/tags et /api/show rendent un JSON AERE (`"name": "x"`, des
+			/// retours a la ligne), comme un faux Ollama en Python : le lecteur de NkConverseModeles doit le lire.
+			bool aere = false;
 			nkentseu::uint32 pauseMs = 30u; ///< entre deux morceaux du flux
 
 			NkFauxServeurIA() = default;
@@ -182,6 +185,32 @@ namespace nkentseu::converse {
 			static bool Envoyer(nkentseu::net::NkSocket &s, const NkString &t) {
 				return t.Empty() || s.Send(t.CStr(), static_cast<nkentseu::uint32>(t.Length())) ==
 										nkentseu::net::NkNetResult::NK_NET_OK;
+			}
+			/// (06/12/2026, connexion-ia-2) Le JSON aere : une espace apres « : », un retour et deux espaces apres
+			/// « { » et « , » (hors des chaines).
+			static NkString Aerer(const NkString &j) {
+				NkString o;
+				bool chaine = false, echappe = false;
+				for (NkString::SizeType i = 0; i < j.Length(); ++i) {
+					const char c = j[i];
+					o.Append(c);
+					if (chaine) {
+						if (echappe)
+							echappe = false;
+						else if (c == '\\')
+							echappe = true;
+						else if (c == '"')
+							chaine = false;
+						continue;
+					}
+					if (c == '"')
+						chaine = true;
+					else if (c == ':')
+						o.Append(' ');
+					else if (c == ',' || c == '{')
+						o.Append("\n  ");
+				}
+				return o;
 			}
 			static void Repondre(nkentseu::net::NkSocket &s, nkentseu::uint32 statut, const char *type, const NkString &corps) {
 				char b[256];
@@ -323,7 +352,7 @@ namespace nkentseu::converse {
 								 "\"quantization_level\":\"Q4_K_M\"}}");
 					}
 					j.Append("]}");
-					Repondre(s, 200u, "application/json", j);
+					Repondre(s, 200u, "application/json", aere ? Aerer(j) : j);
 					return;
 				}
 				if (methode == "POST" && chemin == "/api/show") {
@@ -333,8 +362,8 @@ namespace nkentseu::converse {
 						Repondre(s, 404u, "application/json", NkString("{\"error\":\"model not found\"}"));
 						return;
 					}
-					Repondre(s, 200u, "application/json",
-							 NkString(outils ? "{\"capabilities\":[\"completion\",\"tools\"]}" : "{\"capabilities\":[\"completion\"]}"));
+					const NkString cap(outils ? "{\"capabilities\":[\"completion\",\"tools\"]}" : "{\"capabilities\":[\"completion\"]}");
+					Repondre(s, 200u, "application/json", aere ? Aerer(cap) : cap);
 					return;
 				}
 				if (methode == "GET" && chemin == "/v1/models") {

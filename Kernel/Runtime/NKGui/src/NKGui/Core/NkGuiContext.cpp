@@ -12,6 +12,12 @@
 namespace nkentseu {
 	namespace nkgui {
 
+		// (06/12/2026, unkeny-problemes-8) les lignes d'une bulle (NkGuiWidgets.cpp, pres de SetTooltip) : EndFrame
+		// replie le texte comme SetTooltip l'a mesure.
+		float32 NkGuiBulleLargeurMax(float32 largeurFenetre) noexcept;
+		void NkGuiBulleDecouper(const NkGuiFont *font, const char *text, const char *fin, float32 largeurMax, const char **debuts,
+								const char **fins, int32 maxLignes, int32 &n, float32 &largeur) noexcept;
+
 		const char *NkGuiVersion::String() noexcept {
 			return "0.1.0";
 		}
@@ -271,8 +277,37 @@ namespace nkentseu {
 				int32 tab = 0;
 				while (tooltipTexte[tab] && tooltipTexte[tab] != '\t')
 					++tab;
-				dlOverlay.AddText(font->Face(), font->TexId(), {tooltipRect.x + tooltipPadX, tooltipBase}, tooltipTexte,
-								  theme.text, -1.f, 0.f, tooltipTexte + tab);
+				// (06/12/2026, unkeny-problemes-8) PLUSIEURS LIGNES : le texte se replie dans la largeur que SetTooltip a
+				// donnee a la bulle (le meme decoupage, NkGuiBulleDecouper). Avant, une seule ligne :
+				//   dlOverlay.AddText(font->Face(), font->TexId(), {tooltipRect.x + tooltipPadX, tooltipBase}, tooltipTexte,
+				//                     theme.text, -1.f, 0.f, tooltipTexte + tab);
+				{
+					static const bool kUneLigne = []() {
+						const char *v = nkentseu::env::GetEnvVar("NK_BULLE_MUTATION");
+						return v != nullptr && v[0] == 'u';
+					}();
+					const char *debuts[24], *fins[24];
+					int32 n = 0;
+					float32 lw = 0.f;
+					// LA MEME largeur que SetTooltip (NkGuiWidgets.cpp) : la fenetre, le raccourci a droite.
+					float32 largeurTexte = NkGuiBulleLargeurMax(static_cast<float32>(viewW)) - 2.f * tooltipPadX;
+					if (tooltipTexte[tab] == '\t') {
+						const float32 rw = tooltipTexte[tab + 1] ? font->MeasureWidth(tooltipTexte + tab + 1) : 0.f;
+						if (largeurTexte > 2.f * (rw + 18.f))
+							largeurTexte -= rw + 18.f;
+					}
+					if (kUneLigne) {
+						n = 1;
+						debuts[0] = tooltipTexte;
+						fins[0] = tooltipTexte + tab;
+					} else {
+						NkGuiBulleDecouper(font, tooltipTexte, tooltipTexte + tab, largeurTexte, debuts, fins, 24, n, lw);
+					}
+					const float32 lh = font->LineHeight();
+					for (int32 i = 0; i < n && i < 24; ++i)
+						dlOverlay.AddText(font->Face(), font->TexId(), {tooltipRect.x + tooltipPadX, tooltipBase + lh * static_cast<float32>(i)},
+										  debuts[i], theme.text, -1.f, 0.f, fins[i]);
+				}
 				if (tooltipTexte[tab] == '\t' && tooltipTexte[tab + 1]) {
 					const char *rac = tooltipTexte + tab + 1;
 					const float32 rw = font->MeasureWidth(rac);

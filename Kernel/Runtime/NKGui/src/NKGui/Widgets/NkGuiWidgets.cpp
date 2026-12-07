@@ -11,6 +11,7 @@
 #include "NKContainers/String/NkString.h" // NkString : parse (ToFloat) + format (Format)
 #include "NKGui/Core/NkGuiIntrospect.h"   // le releve : ce que cette trame dessine
 #include "NKMath/NkFunctions.h"			  // math::NkClamp / NkRound (zéro stdlib)
+#include "NKPlatform/NkEnv.h"			  // (06/12/2026, unkeny-problemes-8) NK_BULLE_MUTATION=une-ligne
 #include <cstring>
 
 namespace nkentseu {
@@ -6260,6 +6261,73 @@ namespace nkentseu {
 			EndMenu(ctx);
 		}
 
+		// (06/12/2026, unkeny-problemes-8) declares ici, utilises aussi par NkGuiContext.cpp (EndFrame), sans en-tete.
+		float32 NkGuiBulleLargeurMax(float32 largeurFenetre) noexcept;
+		void NkGuiBulleDecouper(const NkGuiFont *font, const char *text, const char *fin, float32 largeurMax, const char **debuts,
+								const char **fins, int32 maxLignes, int32 &n, float32 &largeur) noexcept;
+
+		// (06/12/2026, unkeny-problemes-8) LA LARGEUR MAXIMALE D'UNE BULLE : 420 points, jamais plus que la fenetre
+		// moins 8 (une fenetre etroite replie plus tot).
+		float32 NkGuiBulleLargeurMax(float32 largeurFenetre) noexcept {
+			float32 l = 420.f;
+			if (largeurFenetre > 0.f && l > largeurFenetre - 8.f)
+				l = largeurFenetre - 8.f;
+			return l < 60.f ? 60.f : l;
+		}
+
+		// (06/12/2026, unkeny-problemes-8) LES LIGNES D'UNE BULLE : [text, fin) replie aux espaces a `largeurMax` ;
+		// un mot plus large que la ligne se coupe entre deux caracteres (jamais au milieu d'un caractere UTF-8).
+		// `debuts`/`fins` (facultatifs, `maxLignes` places) recoivent les lignes ; `n` leur nombre, `largeur` la plus
+		// large. LE MEME decoupage pour la taille (SetTooltip) et pour le dessin (NkGuiContext::EndFrame).
+		void NkGuiBulleDecouper(const NkGuiFont *font, const char *text, const char *fin, float32 largeurMax, const char **debuts,
+								const char **fins, int32 maxLignes, int32 &n, float32 &largeur) noexcept {
+			n = 0;
+			largeur = 0.f;
+			if (font == nullptr || text == nullptr)
+				return;
+			if (fin == nullptr) {
+				fin = text;
+				while (*fin)
+					++fin;
+			}
+			const char *p = text;
+			while (p < fin) {
+				while (p < fin && *p == ' ')
+					++p; // pas d'espace en tete d'une ligne repliee
+				if (p >= fin)
+					break;
+				const char *debut = p, *coupe = nullptr, *q = p;
+				// avance tant que [debut, q) tient ; retient la derniere coupure possible (un espace)
+				while (q < fin && *q != '\n') {
+					const char *suivant = q + 1;
+					while (suivant < fin && (static_cast<unsigned char>(*suivant) & 0xC0u) == 0x80u)
+						++suivant;
+					if (font->MeasureWidth(debut, suivant) > largeurMax && q > debut)
+						break;
+					if (*q == ' ')
+						coupe = q;
+					q = suivant;
+				}
+				const char *finLigne = q;
+				if (q < fin && *q != '\n' && coupe != nullptr && coupe > debut)
+					finLigne = coupe; // replie au dernier espace
+				const char *fl = finLigne;
+				while (fl > debut && fl[-1] == ' ')
+					--fl;
+				const float32 w = font->MeasureWidth(debut, fl);
+				if (w > largeur)
+					largeur = w;
+				if (debuts != nullptr && fins != nullptr && n < maxLignes) {
+					debuts[n] = debut;
+					fins[n] = fl;
+				}
+				++n;
+				p = finLigne;
+				if (p < fin && *p == '\n')
+					++p;
+			}
+		}
+
 		// ── Tooltip (infobulle au survol) ────────────────────────────────────
 		// Dessine une bulle à la position souris, dans la couche OVERLAY (au-dessus
 		// de TOUT, popups inclus). À appeler quand un widget est survolé, typiquement
@@ -6275,21 +6343,80 @@ namespace nkentseu {
 			while (*tab && *tab != '\t')
 				++tab;
 			const float32 ecart = 18.f;
-			const float32 tw = *tab ? ctx.font->MeasureWidth(text, tab) + ecart + ctx.font->MeasureWidth(tab + 1)
-									: ctx.font->MeasureWidth(text);
-			const float32 th = ctx.font->LineHeight();
+			// (06/12/2026, unkeny-problemes-8) LA BULLE PRES DE L'ELEMENT, GARDEE DANS LA FENETRE, SUR PLUSIEURS LIGNES.
+			// Rodolf : « les infos bulle ne sont pas toujour placer au bon endroit. et c'est seulement sur une ligne ca
+			// pose probleme si le text est long ». Avant : une ligne, au curseur + (14, 18), remontee de 20 px si elle
+			// debordait en bas, puis rognee a 0 (un texte plus large que la fenetre en sortait a droite, et une bulle
+			// trop haute couvrait l'element). Le code d'avant, garde :
+			//   const float32 tw = *tab ? ctx.font->MeasureWidth(text, tab) + ecart + ctx.font->MeasureWidth(tab + 1)
+			//                           : ctx.font->MeasureWidth(text);
+			//   const float32 th = ctx.font->LineHeight();
+			//   const NkVec2 m = ctx.input.mousePos;
+			//   NkRect r = {m.x + 14.f, m.y + 18.f, tw + padX * 2.f, th + padY * 2.f};
+			//   if (r.x + r.w > viewW) r.x = viewW - r.w;   if (r.x < 0) r.x = 0;
+			//   if (r.y + r.h > viewH) r.y = m.y - r.h - 20.f; // (07/10) 20 px et non 6 (capture de Rodolf)
+			//   if (r.y < 0) r.y = 0;
+			// Desormais : le texte (avant la tabulation) se replie aux espaces a NkGuiBulleLargeurMax ; la bulle se
+			// pose SOUS l'element survole (lastItemRect, s'il contient le curseur et reste une ligne d'interface),
+			// sinon sous le curseur ; elle se RETOURNE au-dessus si elle deborde en bas, a gauche si elle deborde a
+			// droite, et reste a 4 px des bords. Contre-epreuve : NK_BULLE_MUTATION=une-ligne (le placement d'avant).
+			const float32 W = static_cast<float32>(ctx.viewW), H = static_cast<float32>(ctx.viewH);
+			static const bool kUneLigne = []() {
+				const char *v = nkentseu::env::GetEnvVar("NK_BULLE_MUTATION");
+				return v != nullptr && v[0] == 'u';
+			}();
 			const NkVec2 m = ctx.input.mousePos;
-			NkRect r = {m.x + 14.f, m.y + 18.f, tw + padX * 2.f, th + padY * 2.f};
-			if (r.x + r.w > static_cast<float32>(ctx.viewW))
-				r.x = static_cast<float32>(ctx.viewW) - r.w;
-			if (r.x < 0.f)
-				r.x = 0.f;
-			if (r.y + r.h > static_cast<float32>(ctx.viewH))
-				// (07/10) 20 px et non 6 : a 6 px du curseur, l'infobulle d'un bouton du pied de
-				// fenetre recouvrait la rangee meme qu'elle commentait (capture de Rodolf).
-				r.y = m.y - r.h - 20.f; // au-dessus si déborde
-			if (r.y < 0.f)
-				r.y = 0.f;
+			NkRect r{0.f, 0.f, 0.f, 0.f};
+			if (kUneLigne) {
+				const float32 tw = *tab ? ctx.font->MeasureWidth(text, tab) + ecart + ctx.font->MeasureWidth(tab + 1)
+										: ctx.font->MeasureWidth(text);
+				const float32 th = ctx.font->LineHeight();
+				r = NkRect{m.x + 14.f, m.y + 18.f, tw + padX * 2.f, th + padY * 2.f};
+				if (r.x + r.w > W)
+					r.x = W - r.w;
+				if (r.x < 0.f)
+					r.x = 0.f;
+				if (r.y + r.h > H)
+					r.y = m.y - r.h - 20.f;
+				if (r.y < 0.f)
+					r.y = 0.f;
+			} else {
+				const float32 marge = 4.f;
+				const float32 rw = *tab ? ctx.font->MeasureWidth(tab + 1) : 0.f;
+				float32 largeurMax = NkGuiBulleLargeurMax(W) - padX * 2.f;
+				if (*tab && largeurMax > 2.f * (rw + ecart))
+					largeurMax -= rw + ecart; // le raccourci tient a droite de la premiere ligne
+				int32 n = 0;
+				float32 tw = 0.f;
+				const char *d0[1] = {text}, *f0[1] = {text};
+				NkGuiBulleDecouper(ctx.font, text, tab, largeurMax, d0, f0, 1, n, tw);
+				if (*tab) { // le raccourci a droite de la premiere ligne (EndFrame)
+					const float32 premiere = ctx.font->MeasureWidth(d0[0], f0[0]) + ecart + rw;
+					if (premiere > tw)
+						tw = premiere;
+				}
+				const float32 th = ctx.font->LineHeight() * static_cast<float32>(n > 0 ? n : 1);
+				r = NkRect{0.f, 0.f, tw + padX * 2.f, th + padY * 2.f};
+				// L'ancre : l'element survole (une ligne d'interface qui contient le curseur), sinon le curseur.
+				const NkRect &it = ctx.lastItemRect;
+				const bool surElement = ctx.lastItemHovered && it.w > 0.f && it.h > 0.f && it.h <= 64.f && m.x >= it.x &&
+										m.x <= it.x + it.w && m.y >= it.y && m.y <= it.y + it.h;
+				const float32 haut = surElement ? it.y : m.y - 2.f;
+				const float32 bas = surElement ? it.y + it.h : m.y + 18.f;
+				r.x = m.x + 2.f;
+				r.y = bas + 6.f;
+				if (r.y + r.h > H - marge) // retournee au-dessus de l'element
+					r.y = haut - r.h - 6.f;
+				if (r.y < marge) { // ni dessous ni dessus : du cote qui a le plus de place, dans la fenetre
+					r.y = (H - bas) >= haut ? H - marge - r.h : marge;
+					if (r.y < marge)
+						r.y = marge;
+				}
+				if (r.x + r.w > W - marge) // retournee a gauche du curseur
+					r.x = m.x - r.w - 2.f;
+				if (r.x < marge)
+					r.x = marge;
+			}
 
 			// (21/09, Q8) L'INFOBULLE EST PEINTE EN DERNIER, PAS ICI. Peinte a
 			// l'appel, dans l'overlay, elle passait SOUS tout ce qui s'y peignait
@@ -6298,7 +6425,8 @@ namespace nkentseu {
 			// plan »). Elle est retenue, et `EndFrame` la pose au sommet.
 			ctx.tooltipPose = true;
 			ctx.tooltipRect = r;
-			ctx.tooltipBase = CenteredBaseline(ctx, r);
+			// (unkeny-problemes-8) la ligne de base de la PREMIERE ligne (sur une ligne : la meme que CenteredBaseline).
+			ctx.tooltipBase = kUneLigne ? CenteredBaseline(ctx, r) : r.y + padY + ctx.font->Ascent();
 			ctx.tooltipPadX = padX;
 			int32 n = 0;
 			for (; text[n] && n + 1 < (int32)sizeof(ctx.tooltipTexte); ++n)

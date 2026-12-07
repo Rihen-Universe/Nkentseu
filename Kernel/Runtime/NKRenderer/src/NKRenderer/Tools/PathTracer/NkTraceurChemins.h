@@ -189,6 +189,15 @@ namespace nkentseu {
 				/// vec4 par matiere (rouge, vert, bleu, -) a la suite, lu par P.cartes[2].w ; 0 : aucune matiere absorbante,
 				/// pas de table, le paquet d'avant au mot pres
 				int32 offAbsorption = 0;
+				/// (04/12/2026, visite-maison-1) LA GRILLE DES LAMPES (NK_TRACEUR_GRILLE_LAMPES=<cote, m>) a la suite, lue par
+				/// P.cartes[3].w : (min x, y, z, cote), (nx, ny, nz, part tiree dans la case), puis par case 8 vec4 (indice en
+				/// bits, cumul, indice en bits, cumul) pour ses 16 lampes ; 0 : aucune grille, le paquet d'avant au mot pres
+				int32 offGrille = 0;
+				/// (05/12/2026, guidage-rayons-1) LE GUIDAGE DES CHEMINS (NK_TRACEUR_GUIDAGE=<cote d'une case, m>) a la suite, lu
+				/// par P.cartes[4].w : l'en-tete, la table hachee des cases, leurs points representatifs, puis leurs cumuls (a zero ;
+				/// la carte les apprend, NkTraceurGPU.cpp) ; `guideCases` cases, cumuls en `guideOffCumuls` (128 vec4 par case).
+				/// 0 : aucun guide, le paquet d'avant au mot pres
+				int32 offGuide = 0, guideCases = 0, guideOffCumuls = 0;
 		};
 		bool NkTcEmpaqueter(NkTcPaquet &p);
 		/// (19/11/2026, temps-reel-realiste-10) LES SEULES LUMIERES : `p.scene` ne tient que les sources (4 vec4 chacune, en
@@ -208,9 +217,24 @@ namespace nkentseu {
 		/// (extinction, albedo, phase) pour la carte graphique -- faux sans milieu
 		void NkTcPoserMilieu(const NkTcReglages &r);
 		bool NkTcMilieuBoite(float32 *mn3, float32 *mx3, float32 *sag3);
+		/// (05/12/2026, guidage-rayons-2) LA REGLE DU COMPTE DE L'EMISSION : vrai si une matiere que les rayons d'ombre
+		/// traversent en ligne droite (le verre, l'eau) ne rearme pas le compte de l'emission (`spec`, `speculaire`)
+		/// quand un chemin la REFRACTE (une reflexion le rearme toujours). Les deux traceurs (processeur et carte)
+		/// suivent la meme reponse. NK_TRACEUR_SPEC_VITRE=1 l'allume, =0 l'eteint ; absente : le defaut.
+		bool NkTcSpecVitre();
+		/// (05/12/2026, guidage-rayons-2) LA VITRE MINCE (option NK_TRACEUR_VITRE_MINCE=1, eteinte par defaut ; traceur de la
+		/// carte) : une matiere a transmission que la bibliotheque dit « vitre_mince » (NkScMateriau::vitreMince) est une
+		/// vitre a faces paralleles. Le chemin traverse chacune de ses faces SANS consommer de rebond et SANS refraction (la
+		/// direction ressort inchangee de deux faces paralleles ; le decalage lateral, quelques millimetres, est ignore) :
+		/// reflexion avec la probabilite F de Fresnel (cote air), sinon traversee (x teinte). Le rayon d'ombre y prend
+		/// teinte x (1 - F) a l'angle du rayon (au lieu de teinte x 0,96). Le nuanceur la lit par NK_VITRE_MINCE.
+		bool NkTcVitreMince();
 		/// (13/11) le banc du milieu participant (processeur) contre des valeurs exactes : four blanc, diffusion simple,
 		/// sens de la phase, phase tiree ; renvoie le nombre d'echecs (NK_REALISTE=banc_milieu dans NKCraft)
 		int32 NkTcBancMilieu();
+		/// (05/12/2026, guidage-rayons-2) le banc de la regle du compte de l'emission (NkTcSpecVitre), processeur, contre des
+		/// valeurs exactes (une vitre, un soleil de 5 deg) ; rend le nombre d'echecs. NK_REALISTE=banc_vitre.
+		int32 NkTcBancVitre();
 		/// La fin commune (moyennes, exposition, image brute, debruiteur, image) depuis les sommes de la
 		/// carte graphique : `o4` = 4 sections de L x H vec4 (couleur, albedo, normale, (profondeur,
 		/// luminance au carre)), sommees sur `spp` echantillons.

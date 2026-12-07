@@ -61,7 +61,9 @@ Avant le 2 décembre 2026, l'aperçu redessinait la scène dans l'appareil à un
 
 ## L'orientation du jeu sur un téléphone
 
-Le jeu construit pour Android (et HarmonyOS) tient l'**orientation du projet**. Elle se choisit dans la fenêtre **Construire**, rangée **Orientation** ; le projet la retient (`.nkprojet`, clé `jeu.orientation`) et la fenêtre la relit à chaque ouverture.
+Le jeu construit pour Android (et HarmonyOS) tient l'**orientation du projet**. Elle se choisit dans **Fenêtre > Réglages du projet : rendu et écran**, rangée **Orientation** (depuis le 6 décembre 2026), ou dans la fenêtre **Construire**, rangée **Orientation** : c'est le même réglage. Le projet le retient (`.nkprojet`, clé `jeu.orientation`) et chaque fenêtre le relit à son ouverture.
+
+Pour **forcer** une orientation, quoi que fasse le téléphone : **Portrait** ou **Paysage**. Pour que le jeu **tourne** avec le téléphone : **Selon le capteur** (même si l'utilisateur a verrouillé la rotation) ou **Libre** (le verrou de rotation du téléphone est respecté).
 
 | Choix | Ce que fait le jeu | Android (`screenOrientation`) | HarmonyOS |
 | --- | --- | --- | --- |
@@ -76,7 +78,9 @@ En ligne de commande : `UnkenyEditor --construire=android --orientation=portrait
 
 Pourquoi le jeu le demande aussi à sa fenêtre : avant le 2 décembre 2026, le manifeste disait déjà « paysage », mais la fenêtre du jeu demandait « selon le capteur » à sa création, par-dessus le manifeste ; dans l'émulateur, sans capteur, le jeu restait en portrait et le plateau, en paysage, s'affichait en petit au milieu de l'écran.
 
-Limites au 2 décembre 2026 : sur **iOS**, la liste des orientations de l'application est encore fixe (portrait et les deux paysages) : le réglage du projet ne l'atteint pas encore.
+**Quand l'écran tourne** (6 décembre 2026) : le jeu continue là où il était, sans redémarrer (le manifeste déclare `configChanges`), et son image reprend tout l'écran à la nouvelle taille. Avant, un téléphone qui recrée la surface du jeu pendant la rotation (ou un retour au jeu après avoir tourné l'appareil sur l'écran d'accueil) laissait le rendu à l'ancienne taille : écran noir en paysage, image tassée dans un carré en bas en portrait. Le banc : `rotation.sh` dans l'émulateur (rotation par `adb emu rotate`, captures avant et après, rangées et colonnes vides comptées).
+
+**iOS** : la liste des orientations de l'application (`UISupportedInterfaceOrientations` de l'Info.plist, iPhone et iPad) vient du même réglage dès que Jenga connaît `iosorientations([...])` (lot préparé le 6 décembre 2026, en attente d'intégration) ; Portrait ou Paysage ajoute `UIRequiresFullScreen`. Avant, elle était fixe (portrait et les deux paysages). Ce qui se passe sur un iPhone n'a pas pu être vérifié sur ce poste (pas de Mac).
 
 ## Le cadre du jeu : remplir l'écran, en portrait comme en paysage
 

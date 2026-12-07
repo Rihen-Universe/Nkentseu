@@ -53,6 +53,7 @@
 #include "NKFileSystem/NkDirectory.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKFileSystem/NkPath.h"
+#include "NKPlatform/NkEnv.h" // (06/12/2026, connexion-ia-2) env::GetEnvVar : la coherence du coffre et du dossier
 
 #include <cstdio>
 #include <cstdlib>
@@ -206,6 +207,63 @@ namespace nkentseu::converse {
 		return (nkentseu::NkPath(dossier.CStr()) / "cles" / (NkIaIdSur(id.CStr()) + ".cle").CStr()).ToString();
 	}
 
+	// ═══════════════════════════════════════════════════════════════════════
+	//  (06/12/2026, connexion-ia-2) LE COFFRE DE L'OS, BRANCHE PAR L'APPLICATION
+	// ═══════════════════════════════════════════════════════════════════════
+	// La cle allait EN CLAIR dans <dossier>/cles/<id>.cle. NKConverse (Kernel) ne connait aucun coffre :
+	// l'application pose ici le sien (NKEditorKit/Services/NkCoffreIa.h : Gestionnaire d'identification Windows,
+	// Trousseau, libsecret), puis migre au demarrage (NkIaMigrerClesAuCoffre). Rien de pose : l'ancien fichier.
+	struct NkIaCoffre {
+			bool (*lire)(const char *nom, NkString &valeur) = nullptr;
+			bool (*ecrire)(const char *nom, const NkString &valeur) = nullptr;
+			bool (*effacer)(const char *nom) = nullptr;
+	};
+	inline NkIaCoffre &NkIaCoffreApp() {
+		static NkIaCoffre c;
+		return c;
+	}
+	inline void NkIaPoserCoffre(bool (*lire)(const char *, NkString &), bool (*ecrire)(const char *, const NkString &),
+								bool (*effacer)(const char *)) {
+		NkIaCoffre &c = NkIaCoffreApp();
+		c.lire = lire;
+		c.ecrire = ecrire;
+		c.effacer = effacer;
+	}
+	/// Une variable posee et non vide ?
+	inline bool NkIaVariablePosee(const char *nom) {
+		const char *v = nkentseu::env::GetEnvVar(nom);
+		return v != nullptr && *v != '\0';
+	}
+	/// LE COFFRE SERT-IL ? Pose, ET coherent : le dossier (NK_IA_DOSSIER) et le coffre (NK_COFFRE_ESPACE) sont
+	/// deplaces ENSEMBLE (un banc) ou pas du tout (le vrai usage). Un banc qui ne deplace que l'un des deux garde
+	/// l'ancien fichier : jamais une fausse cle dans le vrai coffre, jamais une vraie cle dans un coffre de banc.
+	inline bool NkIaCoffreActif() {
+		const NkIaCoffre &c = NkIaCoffreApp();
+		if (!c.lire || !c.ecrire || !c.effacer)
+			return false;
+		return NkIaVariablePosee("NK_IA_DOSSIER") == NkIaVariablePosee("NK_COFFRE_ESPACE");
+	}
+	/// Le nom d'une cle de fournisseur dans le coffre : « ia/NK_IA_CLE_<ID> » (la variable propre, voir NkIaLireCle).
+	inline NkString NkIaNomCoffre(const NkString &id) {
+		NkString v("ia/NK_IA_CLE_");
+		const NkString s = NkIaIdSur(id.CStr());
+		for (NkString::SizeType i = 0; i < s.Length(); ++i) {
+			char c = s[i];
+			if (c >= 'a' && c <= 'z')
+				c = static_cast<char>(c - 'a' + 'A');
+			v.Append(c == '-' ? '_' : c);
+		}
+		return v;
+	}
+	/// Ecrit au coffre PUIS relit : vrai seulement si la relecture rend la meme cle.
+	inline bool NkIaCoffreEcrireVerifie(const NkString &nom, const NkString &cle) {
+		const NkIaCoffre &c = NkIaCoffreApp();
+		if (!c.ecrire(nom.CStr(), cle))
+			return false;
+		NkString relu;
+		return c.lire(nom.CStr(), relu) && relu == cle;
+	}
+
 	/// LA CLE d'un fournisseur, et D'OU elle vient (`source`, pour l'afficher :
 	/// « variable ANTHROPIC_API_KEY » ou « fichier hors du depot »). Faux = aucune.
 	inline bool NkIaLireCle(const NkString &dossier, const NkReglagesFournisseur &r, NkString &cle,
@@ -245,7 +303,27 @@ namespace nkentseu::converse {
 						*source = NkString("variable ") + vars[k];
 					return true;
 				}
-		// 3. Le fichier, hors du depot.
+		// 2 bis. (06/12/2026, connexion-ia-2) Le coffre de l'OS : la cle propre au fournisseur, puis celle du genre
+		// (« ia/ANTHROPIC_API_KEY » : la rangee par la fenetre « Se connecter a une IA »).
+		if (NkIaCoffreActif()) {
+			const NkIaCoffre &k = NkIaCoffreApp();
+			const NkString propre = NkIaNomCoffre(r.id);
+			if (k.lire(propre.CStr(), cle) && !cle.Empty()) {
+				if (source)
+					*source = NkString("coffre du systeme (") + propre + ")";
+				return true;
+			}
+			for (int j = 0; j < 3 && vars[j]; ++j) {
+				const NkString nomGenre = NkString("ia/") + vars[j];
+				if (k.lire(nomGenre.CStr(), cle) && !cle.Empty()) {
+					if (source)
+						*source = NkString("coffre du systeme (") + nomGenre + ")";
+					return true;
+				}
+			}
+			cle = NkString();
+		}
+		// 3. Le fichier, hors du depot (l'ancien rangement ; la migration le vide au demarrage).
 		const NkString f = NkIaCheminCle(dossier, r.id);
 		if (nkentseu::NkFile::Exists(f.CStr())) {
 			cle = nkentseu::NkFile::ReadAllText(f.CStr());
@@ -262,6 +340,30 @@ namespace nkentseu::converse {
 	/// Range la cle saisie (vide = l'efface). Rend faux ET NOMME la raison.
 	inline bool NkIaEcrireCle(const NkString &dossier, const NkString &id, const NkString &cle, NkString &pourquoi) {
 		const NkString f = NkIaCheminCle(dossier, id);
+		// (06/12/2026, connexion-ia-2) LE COFFRE, quand l'application l'a branche : la cle n'est JAMAIS ecrite en
+		// clair ; une ancienne copie en clair n'est effacee qu'apres la relecture verifiee de la nouvelle.
+		if (NkIaCoffreActif()) {
+			const NkIaCoffre &k = NkIaCoffreApp();
+			const NkString nom = NkIaNomCoffre(id);
+			if (cle.Empty()) {
+				if (!k.effacer(nom.CStr())) {
+					pourquoi = NkString("le coffre du systeme n'a pas efface ") + nom;
+					return false;
+				}
+				if (nkentseu::NkFile::Exists(f.CStr()))
+					nkentseu::NkFile::Delete(f.CStr());
+				return true;
+			}
+			NkString propre = cle;
+			propre.Trim();
+			if (!NkIaCoffreEcrireVerifie(nom, propre)) {
+				pourquoi = NkString("le coffre du systeme a refuse la cle (") + nom + ") : rien n'a ete ecrit en clair";
+				return false;
+			}
+			if (nkentseu::NkFile::Exists(f.CStr()))
+				nkentseu::NkFile::Delete(f.CStr());
+			return true;
+		}
 		if (cle.Empty()) {
 			if (nkentseu::NkFile::Exists(f.CStr()))
 				nkentseu::NkFile::Delete(f.CStr());
@@ -275,6 +377,75 @@ namespace nkentseu::converse {
 			return false;
 		}
 		return true;
+	}
+
+	/// (06/12/2026, connexion-ia-2) Le bilan de la migration : des fournisseurs, JAMAIS une cle.
+	struct NkIaBilanMigration {
+			bool refusee = false; ///< rien n'a ete tente (coffre absent, banc sans dossier propre) : `message` dit pourquoi
+			int32 trouvees = 0;	  ///< fichiers <id>.cle non vides
+			int32 migrees = 0;	  ///< copiees, relues identiques, PUIS effacees du disque
+			int32 gardees = 0;	  ///< laissees en clair, intactes : la copie ou la relecture a echoue
+			NkString message;	  ///< une phrase pour l'utilisateur (vide : rien a dire)
+	};
+
+	/// AU DEMARRAGE DE L'APPLICATION (apres NkIaPoserCoffre) : chaque <dossier>/cles/<id>.cle est copie au coffre,
+	/// RELU, et seulement si la relecture rend la meme cle, le fichier en clair est efface. Une relecture fausse :
+	/// on ne touche a rien et on le dit. Un banc qui n'a pas son propre dossier (NK_FENETRE_CACHEE=1 sans
+	/// NK_IA_DOSSIER) ne migre RIEN : les vraies cles ne bougent qu'a un vrai demarrage.
+	inline NkIaBilanMigration NkIaMigrerClesAuCoffre(const NkString &dossier) {
+		NkIaBilanMigration b;
+		if (!NkIaCoffreActif()) {
+			b.refusee = true;
+			b.message = NkString("cles d'IA : coffre non branche (ou dossier et coffre de banc incoherents), rien migre");
+			return b;
+		}
+		const char *cachee = nkentseu::env::GetEnvVar("NK_FENETRE_CACHEE");
+		if (cachee && NkString(cachee) == "1" && !NkIaVariablePosee("NK_IA_DOSSIER")) {
+			b.refusee = true;
+			b.message = NkString("cles d'IA : banc sans dossier propre, les vraies cles ne bougent pas");
+			return b;
+		}
+		const NkString rep = (nkentseu::NkPath(dossier.CStr()) / "cles").ToString();
+		if (!nkentseu::NkDirectory::Exists(rep.CStr()))
+			return b;
+		// Contre-epreuve du banc : la migration « oublie » d'effacer le clair (le banc doit rougir).
+		const char *mut = nkentseu::env::GetEnvVar("NK_IA_MUTATION");
+		const bool garderClair = mut && NkString(mut) == "garder-clair";
+		const nkentseu::NkVector<NkString> fichiers = nkentseu::NkDirectory::GetFiles(rep.CStr(), "*.cle");
+		NkString echecs;
+		for (usize i = 0; i < fichiers.Size(); ++i) {
+			const NkString &f = fichiers[i];
+			NkString cle = nkentseu::NkFile::ReadAllText(f.CStr());
+			cle.Trim();
+			if (cle.Empty())
+				continue;
+			++b.trouvees;
+			// L'identifiant : le nom du fichier sans « .cle » (deja passe par NkIaIdSur a l'ecriture).
+			NkString nomFichier = nkentseu::NkPath(f.CStr()).GetFileName();
+			if (nomFichier.EndsWith(".cle"))
+				nomFichier = NkString(nomFichier.CStr(), nomFichier.Length() - 4u);
+			const NkString nom = NkIaNomCoffre(nomFichier);
+			if (!NkIaCoffreEcrireVerifie(nom, cle)) {
+				++b.gardees;
+				echecs += echecs.Empty() ? nomFichier : NkString(", ") + nomFichier;
+				continue;
+			}
+			if (!garderClair)
+				nkentseu::NkFile::Delete(f.CStr());
+			if (nkentseu::NkFile::Exists(f.CStr()) && !garderClair) {
+				++b.gardees; // copiee et relue, mais le disque refuse l'effacement : on le dit
+				echecs += echecs.Empty() ? nomFichier : NkString(", ") + nomFichier;
+				continue;
+			}
+			++b.migrees;
+		}
+		if (b.gardees > 0)
+			b.message = NkString("cles d'IA : ") + echecs +
+						" laissee(s) EN CLAIR, intacte(s) : le coffre n'a pas rendu la meme cle a la relecture";
+		else if (b.migrees > 0)
+			b.message = NkString("cles d'IA : ") + NkString::Format("%d", (int)b.migrees) +
+						" cle(s) passee(s) au coffre du systeme, copie en clair effacee";
+		return b;
 	}
 
 	/// LA CLE MASQUEE pour l'affichage : « sk-a…9f2c » -- jamais la cle.

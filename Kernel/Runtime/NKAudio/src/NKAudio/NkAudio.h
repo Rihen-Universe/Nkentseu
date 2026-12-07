@@ -1313,6 +1313,16 @@ namespace nkentseu {
 				void PauseAll();
 				void ResumeAll();
 
+				/// (06/12/2026, mobile-suite-1) SUSPEND LA SORTIE : le flux du peripherique (AAudio, OpenSL ES, WASAPI...)
+				/// s'arrete ; les voix gardent leur etat et leur position, ReprendreSortie les fait repartir ou elles
+				/// etaient. Pour un jeu passe en arriere-plan, un telephone en veille, un appel (Rodolf : « quand je mets le
+				/// telephone en veille j'entends toujours le son »). Un volume nul ou PauseAll laissaient le flux tourner
+				/// (le systeme le voit actif, la batterie aussi), et ResumeAll relance aussi les voix que l'application
+				/// avait mises en pause elle-meme. Sans effet si le moteur n'est pas demarre ; idempotent.
+				void SuspendreSortie();
+				void ReprendreSortie();
+				bool SortieSuspendue() const;
+
 				/**
 				 * @brief Rend `frameCount` frames du mix dans `outputBuffer`.
 				 *

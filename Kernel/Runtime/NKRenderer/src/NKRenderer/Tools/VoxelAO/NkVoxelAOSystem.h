@@ -242,6 +242,37 @@ namespace nkentseu {
 					return mCouvTriangles;
 				}
 
+				// (06/12/2026, cour-temps-reel-7) LE REBOND MULTIPLE, avec les cones a niveaux seulement (niveaux > 0). L'injection
+				// donne UN rebond (chaque voxel renvoie la lumiere directe et le ciel qu'il voit) ; le traceur de la cour en fait
+				// douze. Ici, apres l'injection, `n` passes au processeur : chaque voxel de surface (occupe, un voisin vide)
+				// lit les six cones de NkComputeVoxelGINiveaux (Include/NkVoxelAO.glsli) sur l'atlas de la passe precedente et
+				// ajoute a sa radiance directe albedo x ce qu'il recoit (surface lambertienne : albedo / pi x E, E = pi x la
+				// moyenne ponderee des cones). n passes = n + 1 rebonds (iteration de Jacobi). 0 (le defaut) : un rebond, au
+				// bit. Voir Rebondir().
+				void SetRebonds(uint32 n) {
+					mRebonds = n;
+				}
+				uint32 GetRebonds() const {
+					return mRebonds;
+				}
+				/// Le cout des passes du dernier InjectLighting (ms ; 0 sans rebond) et les voxels de surface relus.
+				float32 GetLastRebondsMs() const {
+					return mLastRebondsMs;
+				}
+				uint32 GetLastRebondsVoxels() const {
+					return mRebondsVoxels;
+				}
+				/// (06/12/2026, cour-temps-reel-9) L'EMPREINTE de la grille apres le rebond (FNV-1a 32 bits sur ses octets,
+				/// calculee hors du chronometre ; 0 sans rebond) : le temoin qui dit si deux calculs du rebond donnent le meme
+				/// resultat au bit (banc t, NK_VOXEL_REBONDS_ANCIEN=1 contre le chemin rapide).
+				uint32 GetLastRebondsEmpreinte() const {
+					return mRebondsEmpreinte;
+				}
+				/// (cour-temps-reel-9) La part du temps du rebond passee a construire l'atlas et ses plans (ms).
+				float32 GetLastRebondsAtlasMs() const {
+					return mRebondsAtlasMs;
+				}
+
 				// (09/11/2026) LA LUMIERE DU CIEL DANS LE REBOND (opt-in). Le rebond ne portait
 				// que les lumieres (soleil, ponctuelles) : une piece eclairee par sa fenetre
 				// -- le ciel entre, frappe les murs, les murs eclairent la piece -- restait
@@ -346,6 +377,21 @@ namespace nkentseu {
 				bool mCouverture = false;
 				uint32 mCouvTriangles = 0;
 				NkVector<float32> mCouvPlus, mCouvMoins;
+				// (cour-temps-reel-7) le rebond multiple (SetRebonds), son cout et ses voxels de surface
+				uint32 mRebonds = 0;
+				float32 mLastRebondsMs = 0.f;
+				uint32 mRebondsVoxels = 0;
+				uint32 mRebondsEmpreinte = 0; // (cour-temps-reel-9) voir GetLastRebondsEmpreinte
+				float32 mRebondsAtlasMs = 0.f; // (cour-temps-reel-9) voir GetLastRebondsAtlasMs
+				// (cour-temps-reel-9) les plans du chemin rapide, a la disposition de l'atlas (2 resX x resY x resZ) :
+				// l'opacite seule (un octet par texel) et le BLOC VIDE (1 si les 2x2x2 texels a partir de celui-ci, bords
+				// serres, ont tous une opacite nulle : un echantillon trilineaire de base ce texel vaut alors 0 exactement).
+				NkVector<uint8> mPlanAlpha, mPlanVide;
+				void Rebondir();
+				// (cour-temps-reel-7) l'atlas de Televerser, sans le televersement (le rebond multiple le relit)
+				// (cour-temps-reel-9) enFils : les tranches z de chaque niveau en fils (le rebond seulement ; Televerser
+				// garde le calcul en un fil). Chaque texel se calcule seul : le resultat est le meme au bit.
+				bool ConstruireAtlas(const NkVector<uint8> &grille, bool enFils = false);
 				void Televerser(const NkVector<uint8> &grille);
 				static uint32 LargeurTexture(const NkVoxelAOConfig &c) {
 					return c.niveaux > 0 ? 2u * c.resX : c.resX;

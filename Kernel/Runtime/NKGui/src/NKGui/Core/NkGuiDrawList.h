@@ -234,6 +234,10 @@ namespace nkentseu {
 				// cran de zoom. À ~1, retombe sur AddText (pixel-snap).
 				void AddTextScaled(const NkFont *face, uint32 texId, const NkVec2 &baseline, const char *text,
 								   const NkColor &col, float32 scale, float32 maxWidth = -1.f) noexcept;
+				// (05/12/2026, hud-code-23) Vrai : un glyphe mis a l'echelle garde au moins un pixel de large et de haut
+				// (sinon un glyphe d'un texel, a 0,84, peut tomber entre deux centres de pixel et disparaitre). Faux
+				// seulement pour la contre-epreuve d'un banc (NK_WS_MUTATION=hud-texte-glyphe-etroit).
+				static bool sTexteLargeurMinimale;
 				// Dessine la sous-chaîne [begin, end) (sans troncature) — brique du
 				// retour à la ligne (TextWrapped) qui passe des plages de ligne.
 				void AddTextRange(const NkFont *face, uint32 texId, const NkVec2 &baseline, const char *begin,

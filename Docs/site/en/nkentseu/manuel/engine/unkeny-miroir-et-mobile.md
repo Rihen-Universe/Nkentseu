@@ -61,7 +61,9 @@ Before 2 December 2026, the preview redrew the scene inside the device with anot
 
 ## The game's orientation on a phone
 
-A game built for Android (and HarmonyOS) keeps the **project's orientation**. It is chosen in the **Build** window, **Orientation** row; the project remembers it (`.nkprojet`, key `jeu.orientation`) and the window reads it back each time it opens.
+A game built for Android (and HarmonyOS) keeps the **project's orientation**. It is chosen in **Window > Project settings: rendering and screen**, **Orientation** row (since December 6, 2026), or in the **Build** window, **Orientation** row: both are the same setting. The project remembers it (`.nkprojet`, key `jeu.orientation`) and each window reads it back when it opens.
+
+To **lock** one orientation, whatever the phone does: **Portrait** or **Landscape**. For the game to **turn** with the phone: **Sensor** (even when the user locked rotation) or **Free** (the phone's rotation lock is respected).
 
 | Choice | What the game does | Android (`screenOrientation`) | HarmonyOS |
 | --- | --- | --- | --- |
@@ -76,7 +78,9 @@ From the command line: `UnkenyEditor --construire=android --orientation=portrait
 
 Why the game also asks its window: before December 2, 2026, the manifest already said "landscape", but the game window asked for "sensor" when it was created, over the manifest; in the emulator, with no sensor, the game stayed in portrait and the landscape board was drawn small in the middle of the screen.
 
-Limits on December 2, 2026: on **iOS**, the application's orientation list is still fixed (portrait and both landscapes): the project setting does not reach it yet.
+**When the screen turns** (December 6, 2026): the game carries on where it was, without restarting (the manifest declares `configChanges`), and its image fills the whole screen at the new size again. Before, a phone that recreates the game's surface during the rotation (or coming back to the game after turning the device on the home screen) left the rendering at the old size: a black screen in landscape, the image squeezed into a square at the bottom in portrait. The bench: `rotation.sh` in the emulator (rotation through `adb emu rotate`, captures before and after, empty rows and columns counted).
+
+**iOS**: the application's orientation list (`UISupportedInterfaceOrientations` in Info.plist, iPhone and iPad) comes from the same setting as soon as Jenga knows `iosorientations([...])` (batch prepared on December 6, 2026, waiting for integration); Portrait or Landscape adds `UIRequiresFullScreen`. Before, it was fixed (portrait and both landscapes). What happens on an iPhone could not be checked on this machine (no Mac).
 
 ## The game's frame: filling the screen, in portrait and in landscape
 

@@ -37,6 +37,7 @@
 // s'inclut qu'une fois, dans le fichier qui EST le point d'entree.
 // On declare donc le seul symbole dont on a besoin.
 #include "NKWindow/Platform/Android/NkAndroidWindow.h"
+#include <sys/system_properties.h> // (06/12/2026, orientation-mobile-1) la contre-epreuve sur l'appareil
 struct android_app;
 namespace nkentseu {
 	extern android_app *nk_android_global_app;
@@ -45,6 +46,21 @@ namespace nkentseu {
 
 namespace nkentseu {
 	namespace renderer {
+
+		// (06/12/2026, orientation-mobile-1) LA CONTRE-EPREUVE DE LA REPRISE DE SURFACE : « rotation_ancienne » remet
+		// l'ancien comportement (la cible n'etait pas redimensionnee au retour de la surface). Sur un ordinateur :
+		// NK_CANVAS_MUTATION ; sur Android, ou un jeu ne recoit pas de variable d'environnement : la propriete
+		// systeme debug.nk.mutation (`adb shell setprop debug.nk.mutation rotation_ancienne`, puis relancer le jeu).
+		static bool NkCanvasMutation(const char *nom) noexcept {
+#if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
+			char valeur[PROP_VALUE_MAX] = {};
+			if (__system_property_get("debug.nk.mutation", valeur) > 0 && NkString(valeur) == nom) {
+				return true;
+			}
+#endif
+			const char *m = env::GetEnvVar("NK_CANVAS_MUTATION");
+			return m != nullptr && NkString(m) == nom;
+		}
 
 		// =====================================================================
 		// Execute — l'ordre des etapes est le livrable, pas un detail
@@ -194,6 +210,23 @@ namespace nkentseu {
 				// Recreer la surface AVANT de reprendre le rendu.
 				const bool recreated = (mTarget != nullptr) ? mTarget->RecreateSurface() : false;
 				mSurfaceAlive = true;
+				// (06/12/2026, orientation-mobile-1) LA CIBLE SUIT LA NOUVELLE SURFACE. Photos de Rodolf : un
+				// telephone tourne pendant que la surface est detruite puis recreee (arriere-plan, ou la rotation
+				// elle-meme selon l'appareil) : en paysage, ecran tout noir ; en portrait, le haut de l'image dans
+				// un carre en bas de l'ecran. La cause : la remise a zero ci-dessous fait passer la mesure
+				// suivante pour la « premiere » (RefreshLayout), qui ne redimensionne PAS la cible ; le jeu se
+				// mettait en page a la nouvelle taille (OnLayout) pendant que le rendu gardait l'ancienne (vue par
+				// defaut, glViewport decale hors du cadre). Reproduit dans l'emulateur : accueil, rotation, retour
+				// -> paysage 100 % sombre (banc rotation.sh, R6a, orientation-mobile-1). La cible est maintenant
+				// redimensionnee ICI, a la taille de la fenetre, des qu'elle differe de la derniere connue.
+				if (mTarget != nullptr && !NkCanvasMutation("rotation_ancienne")) {
+					const math::NkVec2u t = mWindow.GetSize();
+					if (t.x > 0 && t.y > 0 && (t.x != mLastWidth || t.y != mLastHeight)) {
+						(void)mTarget->OnResize(t.x, t.y);
+						logger.Info("[nkcanvasapp] surface revenue a {0}x{1} (avant {2}x{3}) : cible redimensionnee", t.x,
+									t.y, mLastWidth, mLastHeight);
+					}
+				}
 				// La taille a pu changer pendant l'absence : on force le
 				// recalcul plutot que d'attendre un evenement qui ne viendra pas.
 				mLastWidth = 0;
@@ -591,6 +624,20 @@ namespace nkentseu {
 			// main : demande explicite = ce dorsal-la, sans substitution.
 			NkVector<NkGraphicsApi> essais;
 			essais.PushBack(mBackendResolu);
+			mDorsalDemande = mBackendResolu;
+#if defined(NKENTSEU_PLATFORM_WINDOWS)
+			// (04/12/2026, unkeny-precompile-4) LE REPLI D'UN JEU LIVRE (Config().repliDeDorsal, pose par le joueur
+			// d'Unkeny) : apres le dorsal demande, DX11, OpenGL puis le logiciel. Le premier qui s'initialise est retenu ;
+			// chaque dorsal ecarte l'est dans le journal (boucle ci-dessous), et le repli lui-meme aussi, plus bas.
+			if (mConfig.repliDeDorsal) {
+				const NkGraphicsApi repli[3] = {NkGraphicsApi::NK_GFX_API_DX11, NkGraphicsApi::NK_GFX_API_OPENGL,
+												NkGraphicsApi::NK_GFX_API_SOFTWARE};
+				for (uint32 k = 0; k < 3u; ++k) {
+					if (repli[k] != mBackendResolu)
+						essais.PushBack(repli[k]);
+				}
+			}
+#endif
 #if defined(NKENTSEU_PLATFORM_MACOS)
 			NkString ecartes;
 			if (mBackendDuDefaut) {
@@ -630,6 +677,12 @@ namespace nkentseu {
 				mWindow.Close();
 				return false;
 			}
+#if defined(NKENTSEU_PLATFORM_WINDOWS)
+			if (mConfig.repliDeDorsal && desc.api != mBackendResolu)
+				logger.Warn("[nkcanvasapp] REPLI DE DORSAL : {0} demande, refuse sur cette machine (voir la ligne du dorsal "
+							"ci-dessus) ; {1} retenu a sa place",
+							NkGraphicsApiName(mBackendResolu), NkGraphicsApiName(desc.api));
+#endif
 			mBackendResolu = desc.api;
 #if defined(NKENTSEU_PLATFORM_MACOS)
 			if (mBackendDuDefaut)

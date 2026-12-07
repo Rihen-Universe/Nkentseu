@@ -1,6 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkMachineAngelScript : voir NkMachineAngelScript.h. AngelScript reste tiers (Externals/Libs/NKAngelScript).
 #include "NKScripting/AngelScript/NkMachineAngelScript.h"
+#include "NKScripting/AngelScript/NkAsConteneurs.h" // (06/12/2026, ukblob-langages-5) array<T>, s[i], substr, find
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -156,6 +157,12 @@ namespace nkentseu {
 				return lu == 1;
 			}
 
+			/// (06/12/2026, ukblob-langages-5) Vrai si NK_WS_MUTATION vaut `nom` (lu à chaque appel : rare, au chargement).
+			bool MutationNommee(const char *nom) noexcept {
+				const char *v = env::GetEnvVar("NK_WS_MUTATION");
+				return v != nullptr && NkStringView(v) == NkStringView(nom);
+			}
+
 		} // namespace
 
 		bool NkAsEnregistrerSocle(asIScriptEngine *m) noexcept {
@@ -190,6 +197,13 @@ namespace nkentseu {
 			r(m->RegisterObjectMethod("string", "uint length() const", asFUNCTION(ChaineLongueur), asCALL_GENERIC));
 			if (!MutationSocleAs()) {
 				r(m->RegisterStringFactory("string", &gFabriqueDeChaines));
+			}
+			// (06/12/2026, ukblob-langages-5) Le tableau array<T> (T[]) et les méthodes de texte, sur NkVector et NkString
+			// (NkAsConteneurs ; jamais les modules d'extension d'AngelScript, qui sont en std::). Contre-épreuve :
+			// NK_WS_MUTATION=as_sans_conteneurs -> les sondes SondeTableau / SondeChaineIndex / SondeChaineSub ne
+			// compilent plus.
+			if (ok && !MutationNommee("as_sans_conteneurs")) {
+				r(NkAsEnregistrerConteneurs(m) ? 0 : -1);
 			}
 			return ok;
 		}
@@ -441,6 +455,131 @@ namespace nkentseu {
 							return false;
 						}
 						const char *section = nomSection != nullptr ? nomSection : "script";
+						// (06/12/2026, ukblob-langages-5 ; décision du coordinateur : « tous les .as d'un projet se
+						// compilent en UN SEUL module par projet, donc l'état est partagé entre fichiers, comme le C# d'un
+						// projet »). Avant, chaque fichier était SON module (ChargerParFichier, gardé tel quel) : une
+						// globale d'UKOutils.as n'était pas vue de Niveau.as, et un héritier en tenait une COPIE.
+						// Contre-épreuve : NK_WS_MUTATION=as_module_par_fichier -> le chemin d'avant (les options, la file
+						// des clics et le niveau en cours d'UKBlob ne se partagent plus : le parcours des clics échoue).
+						if (MutationNommee("as_module_par_fichier")) {
+							return ChargerParFichier(section, source);
+						}
+						return ChargerDansLeProjet(section, source);
+					}
+
+					/// (ukblob-langages-5) Le fichier `section` rejoint LE MODULE DU PROJET (la machine sert un projet ;
+					/// les fichiers d'un autre projet y entreraient aussi). Tout le projet se recompile : une classe
+					/// d'AngelScript ne voit que son module. Un fichier déjà compilé tel quel n'est pas recompilé. Un échec
+					/// laisse servir le module d'avant ; le fichier ATTEND alors (il utilise peut-être un fichier qui vient
+					/// après : l'hôte le relance quand un autre se charge) et la première erreur est rendue.
+					/// Limite : un fichier retiré du projet reste dans le module jusqu'au prochain démarrage.
+					bool ChargerDansLeProjet(const char *section, const char *source) noexcept {
+						const NkString nomS(section);
+						const NkString texte(source);
+						const usize deja = Indice(mSectionsProjet, nomS);
+						if (deja < mSectionsProjet.Size() && mSourcesProjet[deja] == texte && !mModules.Empty()) {
+							(void)Retirer(mSectionsAttente, mSourcesAttente, nomS);
+							return true;
+						}
+						NkVector<NkString> sections = mSectionsProjet;
+						NkVector<NkString> sources = mSourcesProjet;
+						Poser(sections, sources, nomS, texte);
+						// 1. le projet, ce fichier et ceux qui attendent : un fichier qui attendait celui-ci compile avec lui
+						if (!mSectionsAttente.Empty()) {
+							NkVector<NkString> s1 = sections;
+							NkVector<NkString> t1 = sources;
+							for (usize k = 0u; k < mSectionsAttente.Size(); ++k) {
+								if (mSectionsAttente[k] != nomS) {
+									Poser(s1, t1, mSectionsAttente[k], mSourcesAttente[k]);
+								}
+							}
+							if (Construire(s1, t1, section)) {
+								mSectionsAttente.Clear();
+								mSourcesAttente.Clear();
+								return true;
+							}
+						}
+						// 2. le projet et ce fichier
+						if (Construire(sections, sources, section)) {
+							(void)Retirer(mSectionsAttente, mSourcesAttente, nomS);
+							return true;
+						}
+						Poser(mSectionsAttente, mSourcesAttente, nomS, texte);
+						return false;
+					}
+
+					/// Compile `sections` en UN module neuf. Réussi : il remplace le module du projet (les instances
+					/// vivantes gardent le code de leur module, comme après un rechargement). Raté : le module d'avant
+					/// reste, mErreur dit la première erreur.
+					bool Construire(const NkVector<NkString> &sections, const NkVector<NkString> &sources,
+									const char *section) noexcept {
+						mErreur[0] = '\0';
+						char nom[32] = {};
+						(void)NkSnprintf(nom, sizeof(nom), "nkas_%u", static_cast<unsigned int>(mProchainModule++));
+						asIScriptModule *mod = mMoteur->GetModule(nom, asGM_ALWAYS_CREATE);
+						if (mod == nullptr) {
+							NoterErreur("GetModule a échoué");
+							return false;
+						}
+						bool ajoute = mPrelude.Empty() || mod->AddScriptSection("nk_prelude", mPrelude.CStr()) >= 0;
+						for (usize k = 0u; ajoute && k < sections.Size(); ++k) {
+							ajoute = mod->AddScriptSection(sections[k].CStr(), sources[k].CStr()) >= 0;
+						}
+						const int r = ajoute ? mod->Build() : asERROR;
+						if (r < 0) {
+							if (mErreur[0] == '\0') {
+								(void)NkSnprintf(mErreur, kTailleErreur, "%s : la compilation AngelScript a échoué (code %d)", section, r);
+							}
+							mod->Discard();
+							return false;
+						}
+						for (usize k = 0u; k < mModules.Size(); ++k) {
+							mModules[k].module->Discard();
+						}
+						mModules.Clear();
+						ModuleAs m;
+						m.module = mod;
+						m.section = NkString("(projet)");
+						m.sections = sections;
+						m.sources = sources;
+						mModules.PushBack(m);
+						mSectionsProjet = sections;
+						mSourcesProjet = sources;
+						return true;
+					}
+
+					static usize Indice(const NkVector<NkString> &noms, const NkString &nom) noexcept {
+						for (usize k = 0u; k < noms.Size(); ++k) {
+							if (noms[k] == nom) {
+								return k;
+							}
+						}
+						return noms.Size();
+					}
+					/// Remplace la source de `nom` (même rang), ou l'ajoute à la fin.
+					static void Poser(NkVector<NkString> &noms, NkVector<NkString> &textes, const NkString &nom,
+									  const NkString &texte) noexcept {
+						const usize k = Indice(noms, nom);
+						if (k < noms.Size()) {
+							textes[k] = texte;
+							return;
+						}
+						noms.PushBack(nom);
+						textes.PushBack(texte);
+					}
+					static bool Retirer(NkVector<NkString> &noms, NkVector<NkString> &textes, const NkString &nom) noexcept {
+						const usize k = Indice(noms, nom);
+						if (k >= noms.Size()) {
+							return false;
+						}
+						noms.Erase(noms.Begin() + k);
+						textes.Erase(textes.Begin() + k);
+						return true;
+					}
+
+					/// Le chemin d'avant le 06/12/2026 (un module par fichier, l'héritier recevant les sections de sa base),
+					/// gardé pour la contre-épreuve as_module_par_fichier.
+					bool ChargerParFichier(const char *section, const char *source) noexcept {
 						char nom[32] = {};
 						(void)NkSnprintf(nom, sizeof(nom), "nkas_%u", static_cast<unsigned int>(mProchainModule++));
 						// (02/12/2026, scripts-communs-11) L'HÉRITAGE ENTRE FICHIERS : « class Niveau : NiveauBase » dont la
@@ -929,6 +1068,9 @@ namespace nkentseu {
 						const ValeurAs modele;
 						r(m->RegisterObjectProperty("Valeur", "double x", static_cast<int>(Decalage(&modele, &modele.x))));
 						r(m->RegisterObjectProperty("Valeur", "double y", static_cast<int>(Decalage(&modele, &modele.y))));
+						// (06/12/2026, ukblob-langages-5) le genre (0 rien, 1 réel, 2 entier, 3 booléen, 4 texte, 5 entité,
+						// 6 vec2), comme `genre` en C# : GetFieldBool / GetFieldVec2 disent ainsi si le champ a été lu.
+						r(m->RegisterObjectProperty("Valeur", "const uint genre", static_cast<int>(Decalage(&modele, &modele.genre))));
 						r(m->RegisterObjectMethod("Valeur", "double opImplConv() const", asFUNCTION(ValeurEnDouble), asCALL_GENERIC));
 						r(m->RegisterObjectMethod("Valeur", "float opImplConv() const", asFUNCTION(ValeurEnFloat), asCALL_GENERIC));
 						r(m->RegisterObjectMethod("Valeur", "int64 opImplConv() const", asFUNCTION(ValeurEnInt64), asCALL_GENERIC));
@@ -946,6 +1088,12 @@ namespace nkentseu {
 					NkString mPrelude;
 					uint32 mProchainModule = 0u;
 					NkVector<ModuleAs> mModules;
+					// (06/12/2026, ukblob-langages-5) LE MODULE DU PROJET : ses fichiers (sections) et leurs sources, dans
+					// l'ordre de leur premier chargement ; puis ceux qui attendent (leur compilation a échoué).
+					NkVector<NkString> mSectionsProjet;
+					NkVector<NkString> mSourcesProjet;
+					NkVector<NkString> mSectionsAttente;
+					NkVector<NkString> mSourcesAttente;
 					NkVector<CaseAs> mCases;
 					NkVector<uint32> mLibres;
 					NkNative mNatives[kMaxNatives];

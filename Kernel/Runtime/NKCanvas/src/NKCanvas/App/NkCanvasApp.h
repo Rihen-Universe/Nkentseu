@@ -152,6 +152,13 @@ namespace nkentseu {
 				/// 50 % (encre ou fond, rien entre) et lu au plus proche : des lettres en escalier, comme le reste du
 				/// pixel art. --texte-coupe[=0|1] et NK_TEXTE_COUPE=0|1 l'emportent, dans cet ordre.
 				bool texteCoupe = false;
+				/// (04/12/2026, unkeny-precompile-4) LE REPLI DE DORSAL D'UN JEU LIVRE. Faux (defaut) : un dorsal
+				/// demande (--backend, NK_GFX_BACKEND, `backend`) est CELUI-LA, sans substitution, et la coquille se
+				/// ferme s'il ne s'initialise pas (un banc doit mesurer ce qu'il demande). Vrai, sous Windows : s'il est
+				/// refuse (Vulkan sans vulkan-1.dll ni pilote, par exemple), la coquille essaie DX11, puis OpenGL, puis
+				/// le logiciel, et le DIT dans le journal (« REPLI DE DORSAL »). Le joueur d'Unkeny le pose : un jeu
+				/// exporte demarre sur un autre dorsal plutot que de se fermer chez un joueur sans Vulkan.
+				bool repliDeDorsal = false;
 
 				NkColor2D clearColor = NkColor2D{18, 18, 24, 255};
 
@@ -273,6 +280,16 @@ namespace nkentseu {
 				/// Ce que le dorsal d'interface doit appliquer : TexteCoupe(), sauf sous la contre-epreuve des bancs
 				/// NK_LISSAGE_MUTATION=texte-ignore (le reglage lu, mais jamais transmis : le banc doit rougir).
 				bool TexteCoupePourLeDorsal() const noexcept;
+
+				/// (04/12/2026, unkeny-precompile-4) LE DORSAL DEMANDE et LE DORSAL RETENU (valables des OnInit). Ils
+				/// different seulement apres un REPLI DE DORSAL (Config().repliDeDorsal) : l'application peut alors le
+				/// dire dans SON journal (le journal du logger d'une version Release ne garde que les erreurs).
+				NkGraphicsApi DorsalDemande() const noexcept {
+					return mDorsalDemande;
+				}
+				NkGraphicsApi DorsalRetenu() const noexcept {
+					return mBackendResolu;
+				}
 
 				/// Secondes ecoulees depuis OnInit, plafond applique.
 				float32 Time() const noexcept {
@@ -474,6 +491,8 @@ namespace nkentseu {
 				NkWindow mWindow;
 				NkRenderWindow *mTarget = nullptr;
 				NkGraphicsApi mBackendResolu = NkGraphicsApi::NK_GFX_API_NONE;
+				/// (04/12/2026, unkeny-precompile-4) le dorsal resolu AVANT les essais (DorsalDemande)
+				NkGraphicsApi mDorsalDemande = NkGraphicsApi::NK_GFX_API_NONE;
 				// Vrai quand le dorsal vient du DEFAUT de la plateforme (ni
 				// --backend, ni NK_GFX_BACKEND, ni Config().backend) : sur macOS,
 				// CreateWindowAndTarget essaie alors l'ordre complet

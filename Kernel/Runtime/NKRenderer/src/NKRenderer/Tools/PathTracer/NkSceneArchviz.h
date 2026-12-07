@@ -40,6 +40,10 @@ namespace nkentseu {
 				float32 rugosite = 0.8f;
 				float32 metal = 0.f;
 				float32 transmission = 0.f; ///< 1 : verre (dielectrique lisse, n = 1,5)
+				/// (05/12/2026, guidage-rayons-2) 1 : VITRE MINCE a faces paralleles (« vitre_mince » de la bibliotheque) : avec
+				/// NK_TRACEUR_VITRE_MINCE=1, le traceur de la carte la traverse sans consommer de rebond, la direction inchangee
+				/// (le decalage lateral de quelques millimetres ignore) ; 0 (le defaut) : rien ne change
+				float32 vitreMince = 0.f;
 				float32 emission = 0.f;		///< radiance emise = couleur x emission (unites de scene)
 				int32 classe = -1;			///< carte procedurale (NkMatieresProcedurales), -1 aucune
 				float32 tuile = 1.f;		///< metres par tuile de la carte
