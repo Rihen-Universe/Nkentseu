@@ -1523,6 +1523,199 @@ namespace nkentseu {
 			cmd->Draw(3, 1, 0, 0);
 		}
 
+		// ── RENDU DESSINE : L'ENCRE D'ECRAN (07/12/2026, rendu-dessine-1) ────────
+		// Pourquoi une passe d'ecran et pas la coque inversee (FlushToonOutline) :
+		//   1. la coque ne suit pas un bord DECOUPE par alpha : elle extrude la plaque
+		//      entiere, le trait dessine le rectangle de la plaque, pas la feuille ;
+		//   2. la bibliotheque l'a mesuree a 1-2 px sur des feuilles vues par la
+		//      tranche (bord d'encre 0,69 a 0,87, arbre_cartoon.py contour_2d) ;
+		//   3. son extrusion RADIALE depuis l'origine du maillage (indispensable aux
+		//      cubes) rentre sous un dome dont l'origine est au pied de l'arbre.
+		// Le masque ne garde que les pixels VISIBLES des objets a encre (profondeur
+		// principale en lecture) : un objet devant coupe le trait comme il le doit.
+		bool NkRender3D::EnsureDessinMasquePipeline(NkRenderPassHandle currentRP) {
+			if (mDessinMasquePipeline.IsValid() && mDessinMasqueRP == currentRP)
+				return true;
+			if (!mShaderLib || !mMat)
+				return false;
+			if (!mDessinMasqueShader.IsValid()) {
+				auto prog = mShaderLib->LoadOrCompileVF("DessinMasque", "", "");
+				if (!prog.IsValid()) {
+					logger.Errorf("[NkR3D::DessinMasque] shader compile FAIL\n");
+					return false;
+				}
+				mDessinMasqueShader = mShaderLib->GetRHIHandle(prog);
+			}
+			if (!mDessinMasqueShader.IsValid())
+				return false;
+			if (mDessinMasquePipeline.IsValid()) {
+				mDevice->DestroyPipeline(mDessinMasquePipeline);
+				mDessinMasquePipeline = {};
+			}
+			NkGraphicsPipelineDesc pd;
+			pd.shader = mDessinMasqueShader;
+			// Profondeur PRINCIPALE en lecture (comme MotionVectors) : LEQUAL, sans
+			// ecriture ; le sommet est tire d'un epsilon vers la camera (dessinmasque.vert).
+			pd.depthStencil = NkDepthStencilDesc::ReadOnly();
+			pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+			// Sans cull : les gabarits Toon sont sans cull (NkMaterialSystem, reg) et une
+			// plaque de feuilles se voit des deux cotes.
+			pd.rasterizer = NkRasterizerDesc::NoCull();
+			pd.blend = NkBlendDesc::Opaque();
+			pd.debugName = "DessinMasque";
+			pd.renderPass = currentRP;
+			pd.descriptorSetLayouts.PushBack(mGlobalLayout);
+			pd.descriptorSetLayouts.PushBack(mObjectLayout);
+			pd.descriptorSetLayouts.PushBack(mMat->GetInstanceLayout()); // jeu 2 du Toon (ToonUBO, tAlbedo)
+			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
+				.AddAttribute(0, 0, NkVertexFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
+				.AddAttribute(3, 0, NkVertexFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0);
+			mDessinMasquePipeline = mDevice->CreateGraphicsPipeline(pd);
+			mDessinMasqueRP = currentRP;
+			logger.Info("[NkRender3D] DessinMasque pipeline create: shader_valid={0} pipeline_valid={1}\n",
+						mDessinMasqueShader.IsValid() ? 1 : 0, mDessinMasquePipeline.IsValid() ? 1 : 0);
+			return mDessinMasquePipeline.IsValid();
+		}
+
+		void NkRender3D::RenderDessinMasque(NkICommandBuffer *cmd) {
+			if (!cmd || !mDessinActif || !mMat || !mMesh || mOpaque.Empty())
+				return;
+			NkRenderPassHandle rp{};
+			if (mGraph)
+				rp = mGraph->GetPassRenderPass("DessinMasque");
+			if (!EnsureDessinMasquePipeline(rp))
+				return;
+			const bool poolFrameValid =
+				(mFrameSlot < mUBOObjectPool.Size()) && (mFrameSlot < mObjectSetPool.Size());
+			if (!poolFrameValid)
+				return;
+			cmd->BindGraphicsPipeline(mDessinMasquePipeline);
+			NkDescSetHandle gs = (mFrameSlot < mGlobalSetRing.Size()) ? mGlobalSetRing[mFrameSlot] : NkDescSetHandle{};
+			if (gs.IsValid())
+				cmd->BindDescriptorSet(gs, 0);
+			for (auto &sdc : mOpaque) {
+				auto &dc = sdc.dc;
+				NkMaterialInstance *mi = dc.material.IsValid() ? mMat->GetInstance(dc.material) : nullptr;
+				if (!mi || mMat->InstanceEncrePx(mi) <= 0.f || !mi->GetDescSet().IsValid())
+					continue;
+				if (mObjectDrawIdx >= mObjectPoolCap)
+					break;
+				// Le bloc objet COMPLET (240 o, comme les autres passes) : seuls model et
+				// normalMatrix sont lus, le reste est ecrit a zero plutot que laisse a
+				// l'appreciation d'une mise a jour partielle de tampon constant.
+				struct ObjBlockDessin {
+						NkMat4f model;
+						NkMat4f normalMatrix;
+						NkVec4f reste[7];
+				};
+				static_assert(sizeof(ObjBlockDessin) == 240, "ObjBlock std140 masque d'encre");
+				ObjBlockDessin ob{};
+				ob.model = dc.transform;
+				ob.normalMatrix = dc.transform.Inverse().Transpose();
+				NkBufferHandle ubo = mUBOObjectPool[mFrameSlot][mObjectDrawIdx];
+				NkDescSetHandle os = mObjectSetPool[mFrameSlot][mObjectDrawIdx];
+				if (ubo.IsValid())
+					mDevice->WriteBuffer(ubo, &ob, sizeof(ob), 0);
+				if (os.IsValid())
+					cmd->BindDescriptorSet(os, 1);
+				cmd->BindDescriptorSet(mi->GetDescSet(), 2);
+				mMesh->BindMesh(cmd, dc.mesh);
+				if (dc.subMeshIdx == 0xFFFFFFFFu)
+					mMesh->DrawAll(cmd, dc.mesh);
+				else
+					mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
+				mObjectDrawIdx++;
+			}
+		}
+
+		bool NkRender3D::EnsureDessinEncrePipeline(NkRenderPassHandle currentRP) {
+			if (mDessinEncrePipeline.IsValid() && mDessinEncreRP == currentRP)
+				return true;
+			if (!mShaderLib)
+				return false;
+			if (!mDessinEncreShader.IsValid()) {
+				auto prog = mShaderLib->LoadOrCompileVF("DessinEncre", "", "");
+				if (!prog.IsValid()) {
+					logger.Errorf("[NkR3D::DessinEncre] shader compile FAIL\n");
+					return false;
+				}
+				mDessinEncreShader = mShaderLib->GetRHIHandle(prog);
+			}
+			if (!mDessinEncreShader.IsValid())
+				return false;
+			if (!mDessinTexLayout.IsValid()) {
+				NkDescriptorSetLayoutDesc layout;
+				layout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				mDessinTexLayout = mDevice->CreateDescriptorSetLayout(layout);
+				mDessinTexSet = mDevice->AllocateDescriptorSet(mDessinTexLayout);
+			}
+			if (mDessinEncrePipeline.IsValid()) {
+				mDevice->DestroyPipeline(mDessinEncrePipeline);
+				mDessinEncrePipeline = {};
+			}
+			NkGraphicsPipelineDesc pd;
+			pd.shader = mDessinEncreShader;
+			pd.depthStencil = NkDepthStencilDesc::NoDepth();
+			pd.rasterizer = NkRasterizerDesc::NoCull();
+			// Le trait REMPLACE le pixel (aplat d'encre) ; hors trait, le fragment est ecarte.
+			pd.blend = NkBlendDesc::Opaque();
+			pd.debugName = "DessinEncre";
+			pd.renderPass = currentRP;
+			// DEUX vec4, pas plus (cf. SelOutline : au-dela, OpenGL ne les livre pas surement).
+			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(NkVec4f) * 2);
+			if (mDessinTexLayout.IsValid())
+				pd.descriptorSetLayouts.PushBack(mDessinTexLayout);
+			mDessinEncrePipeline = mDevice->CreateGraphicsPipeline(pd);
+			mDessinEncreRP = currentRP;
+			logger.Info("[NkRender3D] DessinEncre pipeline create: shader_valid={0} pipeline_valid={1}\n",
+						mDessinEncreShader.IsValid() ? 1 : 0, mDessinEncrePipeline.IsValid() ? 1 : 0);
+			return mDessinEncrePipeline.IsValid();
+		}
+
+		void NkRender3D::CompositeDessinEncre(NkICommandBuffer *cmd, NkTextureHandle masqueTex, uint32 w, uint32 h) {
+			if (!cmd || !mDessinActif || !masqueTex.IsValid() || mDessinRayonPx <= 0.f || w == 0 || h == 0)
+				return;
+			NkRenderPassHandle rp{};
+			if (mGraph)
+				rp = mGraph->GetPassRenderPass("DessinEncre");
+			if (!EnsureDessinEncrePipeline(rp))
+				return;
+			if (mDessinTexSet.IsValid() && mResources) {
+				NkSamplerHandle samp = mResources->GetSamplerNearestClamp();
+				if (samp.IsValid())
+					mDevice->BindTextureSampler(mDessinTexSet, 0, masqueTex, samp);
+			}
+			cmd->BindGraphicsPipeline(mDessinEncrePipeline);
+			if (mDessinTexSet.IsValid())
+				cmd->BindDescriptorSet(mDessinTexSet, 0);
+			// Rayons bornes a 4 px : la boucle du nuanceur couvre un carre de 9 x 9.
+			// Traits interieurs : la marche de profondeur se compare a la TAILLE D'UN
+			// PIXEL a cette profondeur (empreinte), pas a la distance. P11 = 1/tan(fov/2)
+			// en perspective (taille = profondeur x 2/(P11 H)), 1/demi-hauteur en
+			// ortho (taille constante 2/(P11 H)). k = 6 : une pente reguliere ne trace
+			// qu'au-dela de atan(6) = 80,5 degres du regard, contre la silhouette.
+			// (Premiere version : 5 % de la distance ; a 30 m, il fallait une marche
+			// de 1,5 m, presque aucun trait interieur ne sortait. Mesure du 07/12.)
+			struct EncrePC {
+					NkVec4f p0;
+					NkVec4f p1;
+			} pc;
+			const float32 R = mDessinRayonPx < 4.f ? mDessinRayonPx : 4.f;
+			const float32 Ri = mDessinInterieurPx < 4.f ? mDessinInterieurPx : 4.f;
+			float32 p11 = mCtx.camera.GetProj()[1][1];
+			if (p11 < 0.f)
+				p11 = -p11;
+			if (p11 < 1.0e-6f)
+				p11 = 1.0e-6f;
+			const float32 taille = 2.f / (p11 * (float32)h);
+			const bool ortho = mCtx.camera.IsOrtho();
+			// pc.p0 = {R, Ri, 0.05f, 0.f};   // ancien seuil relatif (voir plus haut)
+			pc.p0 = {R, Ri, ortho ? 0.f : taille, ortho ? taille : 0.f};
+			pc.p1 = {(float32)w, (float32)h, 6.f, 0.f};
+			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
+			cmd->Draw(3, 1, 0, 0);
+		}
+
 		// CUMUL SUR TOUTE LA VIE DU PROCESSUS. `mCullStats` est remis a zero a
 		// chaque image : il ne peut pas repondre a « combien au total ». Ce
 		// compteur-ci est lu une fois, a l'arret, et donne le chiffre qu'on
@@ -1604,6 +1797,23 @@ namespace nkentseu {
 			if (mSelTexLayout.IsValid()) {
 				mDevice->DestroyDescriptorSetLayout(mSelTexLayout);
 				mSelTexLayout = {};
+			}
+			// (07/12/2026, rendu-dessine-1) rendu dessine : pipelines + layout/set du masque d'encre.
+			if (mDessinMasquePipeline.IsValid()) {
+				mDevice->DestroyPipeline(mDessinMasquePipeline);
+				mDessinMasquePipeline = {};
+			}
+			if (mDessinEncrePipeline.IsValid()) {
+				mDevice->DestroyPipeline(mDessinEncrePipeline);
+				mDessinEncrePipeline = {};
+			}
+			if (mDessinTexSet.IsValid()) {
+				mDevice->FreeDescriptorSet(mDessinTexSet);
+				mDessinTexSet = {};
+			}
+			if (mDessinTexLayout.IsValid()) {
+				mDevice->DestroyDescriptorSetLayout(mDessinTexLayout);
+				mDessinTexLayout = {};
 			}
 			// Les shader handles sont detenus par NkShaderLibrary, pas a detruire ici.
 			for (auto &s : mGlobalSetRing)
@@ -1872,7 +2082,30 @@ namespace nkentseu {
 			mSelectionActive.Clear(); // marqueur d'objet actif, parallèle à mSelection
 			mCullStats = NkCullStats{}; // stats de culling : nouvelles soumissions
 			mShadowStamp = 1469598103934665603ull; // FNV-1a : nouvelle empreinte
+			mDessinRayonPx = 0.f;	 // (rendu-dessine-1) largeurs d'encre : celles des soumissions de l'image
+			mDessinInterieurPx = 0.f;
 			// mObjectDrawIdx N'EST PAS reset ici — voir ResetFrame() ci-dessus.
+		}
+
+		// ── RENDU DESSINE (07/12/2026, rendu-dessine-1) ──────────────────────────
+		void NkRender3D::NoterEncre(const NkDrawCall3D &dc) {
+			if (!mMat || !dc.material.IsValid())
+				return;
+			NkMaterialInstance *mi = mMat->GetInstance(dc.material);
+			const float32 w = mi ? mMat->InstanceEncrePx(mi) : 0.f;
+			if (w <= 0.f)
+				return;
+			if (w > mDessinRayonPx)
+				mDessinRayonPx = w;
+			const float32 wi = mi->GetToon().dessin.w;
+			if (wi > mDessinInterieurPx)
+				mDessinInterieurPx = wi;
+			if (!mDessinActif) {
+				mDessinActif = true;
+				mDessinGraphDirty = true;
+				logger.Info("[NkRender3D] rendu dessine : encre demandee, passes DessinMasque + DessinEncre "
+							"ajoutees a la prochaine image\n");
+			}
 		}
 
 		// ── Submit ────────────────────────────────────────────────────────────────
@@ -1948,8 +2181,10 @@ namespace nkentseu {
 				if (!sCullVide) {
 					if (dc.alpha < 0.999f)
 						mTransparent.PushBack({dc, depth});
-					else
+					else {
 						mOpaque.PushBack({dc, depth});
+						NoterEncre(dc); // (rendu-dessine-1)
+					}
 					return;
 				}
 			}
@@ -1974,6 +2209,7 @@ namespace nkentseu {
 				return;
 			}
 			mOpaque.PushBack({dc, depth});
+			NoterEncre(dc); // (rendu-dessine-1)
 		}
 
 		void NkRender3D::SubmitMany(const NkDrawCall3D *dcs, uint32 count) {
@@ -4667,6 +4903,23 @@ namespace nkentseu {
 						cmd->BindDescriptorSet(os, 1);
 					if (matInst && mMat)
 						mMat->BindInstanceSetOnly(cmd, matInst);
+				}
+				// (06/12/2026, cour-temps-reel-11) L'EAU EN DEUX PASSES (NkMaterialInstance::SetEauDeuxPasses) : le meme
+				// maillage, d'abord EauTransmission (le fond filtre par canal), puis EauSurface (le reflet ajoute). Une
+				// instance sans la demande, ou un pipeline manquant : le dessin d'avant ci-dessous, inchange.
+				if (ownBlend && mMat->InstanceEauDeuxPasses(matInst) && mMat->BindEauPasse(cmd, matInst, 0)) {
+					for (int32 passe = 0; passe < 2; ++passe) {
+						if (passe == 1 && !mMat->BindEauPasse(cmd, matInst, 1))
+							break;
+						if (os.IsValid())
+							cmd->BindDescriptorSet(os, 1);
+						if (dc.subMeshIdx == 0xFFFFFFFFu)
+							mMesh->DrawAll(cmd, dc.mesh);
+						else
+							mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
+					}
+					mObjectDrawIdx++;
+					continue;
 				}
 				if (dc.subMeshIdx == 0xFFFFFFFFu)
 					mMesh->DrawAll(cmd, dc.mesh);

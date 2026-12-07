@@ -1,0 +1,45 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// dessinmasque.vert.nksl — NKRenderer — RENDU DESSINE (07/12/2026, rendu-dessine-1).
+// Masque d'ENCRE : les objets Toon qui demandent l'encre (SetEncre) sont
+// redessines dans une cible RGBA16F (rgb = couleur d'encre, a = distance a la
+// camera), sur la profondeur PRINCIPALE en lecture (LEQUAL, sans ecriture) :
+// seuls leurs pixels VISIBLES y entrent, un objet devant les cache.
+// Le sommet est tire vers la camera d'un epsilon en espace de decoupe : la
+// profondeur du rendu principal (toon.vert) et celle-ci sortent de la meme
+// formule, mais l'egalite au bit n'est pas promise d'un compilateur a l'autre.
+@location(0) in vec3 aPos;
+@location(3) in vec2 aUV;
+
+@binding(set=0, binding=0)
+uniform CameraUBO {
+    mat4  view, proj, viewProj, invViewProj;
+    vec4  camPos, camDir; vec2 viewport; float time, deltaTime;
+    float iblStrength;
+    float _p0, _p1, _p2;
+    mat4  mirrorViewProj;
+    vec4  reflectionFlags;
+} uCam;
+
+@binding(set=1, binding=1)
+uniform ObjectUBO {
+    mat4  model, normalMatrix; vec4 tint;
+    float metallic, roughness, aoStrength, emissiveStrength;
+    float normalStrength, clearcoat, clearcoatRoughness, subsurface;
+    vec4  subsurfaceColor;
+    vec4  shadowOverrides;
+    vec4  triplanarParams;
+} uObj;
+
+@location(0) out vec3 vWorldPos;
+@location(1) out vec2 vUV;
+
+@stage(vertex)
+@entry
+void main() {
+    vec4 wp   = uObj.model * vec4(aPos, 1.0);
+    vWorldPos = wp.xyz;
+    vUV       = aUV;
+    vec4 cp   = uCam.viewProj * wp;
+    cp.z     -= 2.0e-5 * cp.w;
+    gl_Position = cp;
+}

@@ -1,0 +1,63 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// dessinencre.frag.nksl — NKRenderer — RENDU DESSINE (07/12/2026, rendu-dessine-1).
+// Le TRAIT D'ENCRE, en espace ecran, d'apres le masque (rgb = encre, a = profondeur de vue) :
+//   - CONTOUR : un pixel d'objet a encre dont un voisin a moins de R px n'est pas
+//     a lui (fond, autre objet sans encre, objet devant) prend l'encre. Le trait
+//     est a l'INTERIEUR de la silhouette (comme contour_2d de la bibliotheque :
+//     la silhouette garde sa taille), large de R px a toute distance, et FERME
+//     par construction : tout pixel de bord a un voisin hors silhouette.
+//   - TRAITS INTERIEURS : un pixel dont un voisin a moins de Ri px est NETTEMENT
+//     plus loin est sur le bord avant d'une marche de profondeur (un dome devant
+//     un autre, le tronc devant les feuilles). « Nettement » se mesure en TAILLE
+//     DE PIXEL (empreinte) : la marche doit depasser k x ecart x taille, ou
+//     taille = profondeur x p0.z + p0.w (perspective : p0.z = 2/(P11 H) ;
+//     ortho : p0.w = 2/(P11 H)). Une surface continue inclinee de moins de
+//     atan(k) sur le regard ne trace donc rien. (Premiere version : un ecart
+//     RELATIF de 5 % de la distance ; a 30 m, 1,5 m de marche : presque aucun
+//     trait interieur ne sortait, mesure du 07/12.)
+// texelFetch partout : ni gradient dans la boucle (fxc), ni orientation d'UV.
+// ⚠️ NOMS : le generateur HLSL de NkSL met les identifiants en MINUSCULES. Deux
+// noms qui ne different que par la casse s'y confondent : la premiere version
+// (R2 et r2) donnait en HLSL « r2 <= r2 », toujours vrai -- le rayon disparaissait
+// et DX11 tracait un trait du carre 9 x 9 entier, deux fois plus large qu'OpenGL
+// (mesure du 07/12, sonde sur la ligne 350 de l'arbre). D'ou des noms distincts
+// en minuscules.
+@location(0) in vec2 vUV;
+@location(0) out vec4 fragColor;
+
+@binding(set=0, binding=0) uniform sampler2D tMasque;
+
+layout(push_constant) uniform PC {
+    vec4 p0;   // (R contour px <= 4, Ri interieur px <= 4, taille de pixel par unite de profondeur, taille constante)
+    vec4 p1;   // (largeur, hauteur de la cible, k pente, -)
+} pc;
+
+@stage(fragment)
+@entry
+void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    vec4 m = texelFetch(tMasque, px, 0);
+    if (m.a <= 0.0) discard;
+    float rayonContour2 = pc.p0.x * pc.p0.x;
+    float rayonInterieur2 = pc.p0.y * pc.p0.y;
+    float rayonMax2 = max(rayonContour2, rayonInterieur2);
+    // Ancien seuil relatif, garde pour memoire (trop haut, voir l'en-tete) :
+    // float distanceLoin = m.a * (1.0 + pc.p0.z);
+    float marcheParPixel = pc.p1.z * (m.a * pc.p0.z + pc.p0.w);
+    int largeurCible = int(pc.p1.x + 0.5);
+    int hauteurCible = int(pc.p1.y + 0.5);
+    float encre = 0.0;
+    for (int dy = -4; dy <= 4; dy++) {
+        for (int dx = -4; dx <= 4; dx++) {
+            float ecart2 = float(dx * dx + dy * dy);
+            ivec2 q = px + ivec2(dx, dy);
+            if (ecart2 <= rayonMax2 && q.x >= 0 && q.y >= 0 && q.x < largeurCible && q.y < hauteurCible) {
+                float aq = texelFetch(tMasque, q, 0).a;
+                if (ecart2 <= rayonContour2 && aq <= 0.0) encre = 1.0;
+                if (ecart2 <= rayonInterieur2 && aq > m.a + marcheParPixel * sqrt(ecart2)) encre = 1.0;
+            }
+        }
+    }
+    if (encre < 0.5) discard;
+    fragColor = vec4(m.rgb, 1.0);
+}

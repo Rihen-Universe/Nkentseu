@@ -1483,6 +1483,40 @@ namespace nkentseu {
 				}
 			}
 
+			// ── RENDU DESSINE : L'ENCRE D'ECRAN (07/12/2026, rendu-dessine-1) ──
+			// Deux passes, SEULEMENT quand un objet soumis porte un materiau Toon a
+			// encre (NkRender3D::IsDessinActif, collant ; reconstruction a l'aplomb
+			// de BeginFrame comme le lisere de selection). Sans encre : ni cible, ni
+			// passe, le graphe et l'image d'avant au bit.
+			//   1) DessinMasque : les objets a encre, profondeur PRINCIPALE en lecture
+			//      (LOAD, comme MotionVectors) -> rgb = encre, a = distance (RGBA16F).
+			//   2) DessinEncre : plein ecran sur la couleur de SCENE (HDR, avant le
+			//      post-traitement : l'encre prend l'exposition, le TAA et le FXAA comme
+			//      le reste de l'image). Avant les transparents (VFX) : une vitre devant
+			//      un arbre dessine le laisse voir avec son trait.
+			if (has3D && mRender3D && mRender3D->IsDessinActif() && mainDepth != NK_INVALID_RES_ID) {
+				auto ddesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RGBA16_FLOAT);
+				ddesc.debugName = "DessinMasque";
+				const NkGraphResId masqueId = g.CreateTransient("DessinMasque", ddesc);
+				if (masqueId != NK_INVALID_RES_ID) {
+					auto &dm = g.AddPass("DessinMasque", NkPassType::NK_GEOMETRY);
+					dm.SetColor(0, masqueId, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 0.f})
+						.SetDepth(mainDepth, NkLoadOp::NK_LOAD);
+					dm.Execute([this](NkICommandBuffer *cmd) {
+						if (mRender3D)
+							mRender3D->RenderDessinMasque(cmd);
+					});
+					auto &de = g.AddPass("DessinEncre", NkPassType::NK_POST_PROCESS);
+					de.Reads(masqueId);
+					de.SetColor(0, mainColor, NkLoadOp::NK_LOAD);
+					const uint32 dw = RenduW(), dh = RenduH();
+					de.Execute([this, masqueId, dw, dh](NkICommandBuffer *cmd) {
+						if (mRender3D)
+							mRender3D->CompositeDessinEncre(cmd, mRenderGraph->GetResourceTexture(masqueId), dw, dh);
+					});
+				}
+			}
+
 			// ── VFX pass (transparents) ───────────────────────────────────────
 			if (has3D && hasVFX) {
 				g.AddPass("VFX", NkPassType::NK_TRANSPARENT)
@@ -2421,6 +2455,10 @@ namespace nkentseu {
 			// passes SelectionMask + SelectionOutline du graph -> rebuild à l'aplomb de
 			// la frame (avant l'exécution du graph dans Present), comme pour un resize.
 			if (mRender3D.Get() && mRender3D->ConsumeSelOutlineGraphDirty())
+				RebuildRenderGraph();
+			// (07/12/2026, rendu-dessine-1) Meme aplomb pour l'encre du rendu dessine :
+			// la premiere soumission d'un materiau a encre ajoute ses deux passes.
+			if (mRender3D.Get() && mRender3D->ConsumeDessinGraphDirty())
 				RebuildRenderGraph();
 
 			// Meme aplomb pour un SetPostConfig qui change le jeu de passes

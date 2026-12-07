@@ -363,6 +363,25 @@ namespace nkentseu {
 			return this;
 		}
 
+		// (07/12/2026, rendu-dessine-1) rendu dessine
+		NkMaterial *NkMaterial::SetToonPalette(const float32 *seuils, const NkVec3f *couleurs, uint32 n) {
+			if (mInstance)
+				mInstance->SetToonPalette(seuils, couleurs, n);
+			return this;
+		}
+
+		NkMaterial *NkMaterial::SetEncre(float32 largeurPx, NkVec3f couleur, float32 interieurPx) {
+			if (mInstance)
+				mInstance->SetEncre(largeurPx, couleur, interieurPx);
+			return this;
+		}
+
+		NkMaterial *NkMaterial::SetDecoupeAlpha(float32 seuil) {
+			if (mInstance)
+				mInstance->SetDecoupeAlpha(seuil);
+			return this;
+		}
+
 		NkMaterial *NkMaterial::SetRim(float32 intensity, NkVec3f c) {
 			if (mInstance)
 				mInstance->SetRim(intensity, c);
@@ -431,6 +450,12 @@ namespace nkentseu {
 		NkMaterial *NkMaterial::SetReceiveShadow(bool b) {
 			if (mInstance)
 				mInstance->mReceiveShadow = b;
+			return this;
+		}
+
+		NkMaterial *NkMaterial::SetEauDeuxPasses(bool b) {
+			if (mInstance)
+				mInstance->SetEauDeuxPasses(b);
 			return this;
 		}
 

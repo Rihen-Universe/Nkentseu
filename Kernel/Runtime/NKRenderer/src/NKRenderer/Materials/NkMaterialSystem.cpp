@@ -88,6 +88,10 @@ namespace nkentseu {
 				TemplateEntry &e = pair.Second;
 				if (e.pipeline.IsValid())
 					mDevice->DestroyPipeline(e.pipeline);
+				// (cour-temps-reel-11) les passes de l'eau, compilees a la demande
+				for (int32 p = 0; p < 2; ++p)
+					if (e.pipelineEau[p].IsValid())
+						mDevice->DestroyPipeline(e.pipelineEau[p]);
 			}
 			mTemplates.Clear();
 			// Destruction differee des pipelines orphelins par UpdateRenderPass.
@@ -237,6 +241,13 @@ namespace nkentseu {
 					mDevice->DestroyPipeline(e.pipeline);
 				if (e.pipelineWire.IsValid())
 					mDevice->DestroyPipeline(e.pipelineWire);
+				// (cour-temps-reel-11) les passes de l'eau suivent leur gabarit
+				for (int32 p = 0; p < 2; ++p) {
+					if (e.pipelineEau[p].IsValid())
+						mDevice->DestroyPipeline(e.pipelineEau[p]);
+					e.pipelineEau[p] = {};
+					e.eauEssaye[p] = false;
+				}
 				e.pipeline = {};
 				e.pipelineWire = {};
 				e.compiled = false;
@@ -300,6 +311,12 @@ namespace nkentseu {
 				uboBytes = sizeof(NkLayeredParams);
 			else if (matType == NkMaterialType::NK_LAYERED_V1)
 				uboBytes = sizeof(NkLayeredV1Params);
+			// (07/12/2026, rendu-dessine-1) NkToonParams passe a 256 octets (palette, encre,
+			// decoupe) : le UBO des types Toon suit, sinon l'ecriture et la plage de 256
+			// deborderaient un tampon de 96. Ancien commentaire : « 96 B, suffit Toon/Anime aussi ».
+			else if (matType == NkMaterialType::NK_TOON || matType == NkMaterialType::NK_TOON_INK ||
+					 matType == NkMaterialType::NK_ANIME)
+				uboBytes = sizeof(NkToonParams);
 			inst->mUBO = mDevice->CreateBuffer(NkBufferDesc::Uniform(uboBytes));
 
 			// Allocate descriptor set
@@ -468,6 +485,12 @@ namespace nkentseu {
 						break;
 					case NK_TOON_O_BANDS:
 						child->mToon.bands = mToon.bands;
+						break;
+					case NK_TOON_O_DESSIN: // (07/12/2026, rendu-dessine-1)
+						child->mToon.dessin = mToon.dessin;
+						child->mToon.encre = mToon.encre;
+						for (uint32 k = 0; k < 8u; ++k)
+							child->mToon.palette[k] = mToon.palette[k];
 						break;
 					default:
 						break;
@@ -769,6 +792,32 @@ namespace nkentseu {
 			return tmplEntry && tmplEntry->desc.queue == NkRenderQueue::NK_TRANSPARENT;
 		}
 
+		// (06/12/2026, cour-temps-reel-11) L'EAU EN DEUX PASSES : voir la declaration (NkMaterialSystem.h).
+		bool NkMaterialSystem::InstanceEauDeuxPasses(NkMaterialInstance *inst) {
+			return inst && inst->mEauDeuxPasses && InstanceWantsOwnBlend(inst);
+		}
+
+		bool NkMaterialSystem::BindEauPasse(NkICommandBuffer *cmd, NkMaterialInstance *inst, int32 passe) {
+			if (!cmd || !inst || passe < 0 || passe > 1)
+				return false;
+			auto *tmplEntry = mTemplates.Find(inst->mTemplate.id);
+			if (!tmplEntry)
+				return false;
+			if (!tmplEntry->pipelineEau[passe].IsValid() && !tmplEntry->eauEssaye[passe]) {
+				tmplEntry->eauEssaye[passe] = true;
+				tmplEntry->pipelineEau[passe] = CompilePipeline(*tmplEntry, false, passe);
+				if (!tmplEntry->pipelineEau[passe].IsValid())
+					logger.Errorf("[NkMaterialSystem] passe %d de l'eau : pipeline invalide, dessin d'avant\n", (int)passe);
+			}
+			if (!tmplEntry->pipelineEau[passe].IsValid())
+				return false;
+			cmd->BindGraphicsPipeline(tmplEntry->pipelineEau[passe]);
+			UpdateInstanceDescriptors(inst);
+			if (inst->mDescSet.IsValid())
+				cmd->BindDescriptorSet(inst->mDescSet, 2);
+			return true;
+		}
+
 		float32 NkMaterialSystem::InstanceOutlineWidth(NkMaterialInstance *inst) {
 			if (!inst)
 				return 0.f;
@@ -794,6 +843,13 @@ namespace nkentseu {
 				return {0.f, 0.f, 0.f};
 			const NkVec4f c = inst->GetToon().outlineColor;
 			return {c.x, c.y, c.z};
+		}
+
+		float32 NkMaterialSystem::InstanceEncrePx(NkMaterialInstance *inst) {
+			if (!inst || GetTemplateType(inst->mTemplate) != NkMaterialType::NK_TOON)
+				return 0.f;
+			const float32 w = inst->GetToon().dessin.z;
+			return w > 0.f ? w : 0.f;
 		}
 
 		bool NkMaterialSystem::BindInstance(NkICommandBuffer *cmd, NkMaterialInstance *inst) {
@@ -828,7 +884,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		NkPipelineHandle NkMaterialSystem::CompilePipeline(TemplateEntry &t, bool forceWireframe) {
+		NkPipelineHandle NkMaterialSystem::CompilePipeline(TemplateEntry &t, bool forceWireframe, int32 passeEau) {
 			// Chargement lazy du shader au premier CompilePipeline().
 			// Priority :
 			//   1. shaderHandle deja valide (custom material ou appel precedent)
@@ -837,6 +893,17 @@ namespace nkentseu {
 			//   3. sources inline vertSrcVK/fragSrcVK (cas NK_CUSTOM)
 			//   4. skip → template param-only, aucun rendu direct
 			::nkentseu::NkShaderHandle sh = t.shaderHandle;
+			// (06/12/2026, cour-temps-reel-11) UNE PASSE DE L'EAU : son propre nuanceur (Resources/NKRenderer/Shaders/
+			// EauTransmission ou EauSurface), jamais celui du gabarit, qui reste tel quel (t.shaderHandle n'est pas touche)
+			if (passeEau >= 0) {
+				sh = {};
+				if (mShaderLib) {
+					auto progEau = mShaderLib->LoadOrCompileVF(passeEau == 0 ? "EauTransmission" : "EauSurface", "", "");
+					sh = mShaderLib->GetRHIHandle(progEau);
+				}
+				if (!sh.IsValid())
+					return {};
+			}
 
 			if (!sh.IsValid() && mShaderLib) {
 				// Cas 2 : hint de chemin stocke dans vertSrcGL par RegisterBuiltins
@@ -934,6 +1001,25 @@ namespace nkentseu {
 			// par gabarit, chantier a part.
 			if (queueTrans)
 				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_BACK;
+			// (06/12/2026, cour-temps-reel-11) LES DEUX PASSES DE L'EAU (BindEauPasse ; rien ne change sinon) :
+			//   0 EauTransmission : fond x T par canal (source x 0 + destination x couleur source), l'alpha de la
+			//     cible garde ; la profondeur testee et ecrite comme le Verre ;
+			//   1 EauSurface : + F x ciel + soleil (un + un), l'alpha garde ; profondeur testee en « inferieur ou
+			//     egal » (la meme surface que la passe 0, memes sommets) et non ecrite.
+			if (passeEau >= 0) {
+				NkBlendAttachment b;
+				b.blendEnable = true;
+				b.srcColor = passeEau == 0 ? NkBlendFactor::NK_ZERO : NkBlendFactor::NK_ONE;
+				b.dstColor = passeEau == 0 ? NkBlendFactor::NK_SRC_COLOR : NkBlendFactor::NK_ONE;
+				b.srcAlpha = NkBlendFactor::NK_ZERO;
+				b.dstAlpha = NkBlendFactor::NK_ONE;
+				pd.blend = NkBlendDesc{};
+				pd.blend.attachments[0] = b;
+				if (passeEau == 1) {
+					pd.depthStencil.depthCompareOp = NkCompareOp::NK_LESS_EQUAL;
+					pd.depthStencil.depthWriteEnable = false;
+				}
+			}
 			// (28/11/2026, noge-realisme-2) la couverture alpha du feuillage (SetFeuillageCouverture, NkMaterialSystem.h)
 			if (mFeuillageCouverture && t.desc.type == NkMaterialType::NK_FOLIAGE && !queueTrans && !forceWireframe)
 				pd.blend.alphaToCoverage = true;
@@ -1092,6 +1178,12 @@ namespace nkentseu {
 			return this;
 		}
 
+		// (06/12/2026, cour-temps-reel-11) voir la declaration (NkMaterialSystem.h)
+		NkMaterialInstance *NkMaterialInstance::SetEauDeuxPasses(bool b) {
+			mEauDeuxPasses = b;
+			return this;
+		}
+
 		NkMaterialInstance *NkMaterialInstance::SetRim(float32 intensity, NkVec3f c) {
 			mToon.rimIntensity = intensity;
 			mToon.rimColor = {c.x, c.y, c.z, 1};
@@ -1120,6 +1212,37 @@ namespace nkentseu {
 			// de 8 les paliers ne se distinguent plus d'un degrade.
 			mToon.bands = n < 2.f ? 2.f : (n > 8.f ? 8.f : n);
 			MarkToonChanged(NK_TOON_O_BANDS);
+			return this;
+		}
+
+		// ── RENDU DESSINE (07/12/2026, rendu-dessine-1) ─────────────────────
+		NkMaterialInstance *NkMaterialInstance::SetToonPalette(const float32 *seuils, const NkVec3f *couleurs, uint32 n) {
+			if (!seuils || !couleurs)
+				n = 0;
+			if (n > 8u)
+				n = 8u;
+			for (uint32 k = 0; k < 8u; ++k) {
+				if (k < n)
+					mToon.palette[k] = {couleurs[k].x, couleurs[k].y, couleurs[k].z, seuils[k]};
+				else
+					mToon.palette[k] = {0.f, 0.f, 0.f, 2.f}; // seuil hors d'atteinte : jamais choisie
+			}
+			mToon.dessin.x = (float32)n;
+			MarkToonChanged(NK_TOON_O_DESSIN);
+			return this;
+		}
+
+		NkMaterialInstance *NkMaterialInstance::SetEncre(float32 largeurPx, NkVec3f couleur, float32 interieurPx) {
+			mToon.dessin.z = largeurPx > 0.f ? largeurPx : 0.f;
+			mToon.dessin.w = (largeurPx > 0.f && interieurPx > 0.f) ? interieurPx : 0.f;
+			mToon.encre = {couleur.x, couleur.y, couleur.z, 1.f};
+			MarkToonChanged(NK_TOON_O_DESSIN);
+			return this;
+		}
+
+		NkMaterialInstance *NkMaterialInstance::SetDecoupeAlpha(float32 seuil) {
+			mToon.dessin.y = seuil > 0.f ? (seuil < 1.f ? seuil : 1.f) : 0.f;
+			MarkToonChanged(NK_TOON_O_DESSIN);
 			return this;
 		}
 

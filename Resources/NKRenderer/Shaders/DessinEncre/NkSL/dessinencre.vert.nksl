@@ -1,0 +1,20 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// dessinencre.vert.nksl — NKRenderer — RENDU DESSINE (07/12/2026, rendu-dessine-1).
+// Triangle plein ecran (trois sommets sans tampon, meme patron que PP_ResolveMS).
+// Le fragment lit le masque d'encre au pixel exact (texelFetch sur
+// gl_FragCoord) : aucune orientation d'UV a gerer selon le dorsal.
+@location(0) out vec2 vUV;
+
+layout(push_constant) uniform PC {
+    vec4 p0;   // (rayon du contour px, rayon des traits interieurs px, ecart relatif de profondeur, -)
+    vec4 p1;   // (largeur, hauteur de la cible, -, -)
+} pc;
+
+@stage(vertex)
+@entry
+void main() {
+    vec2 pos = vec2((gl_VertexID == 1) ? 3.0 : -1.0,
+                    (gl_VertexID == 2) ? 3.0 : -1.0);
+    gl_Position = vec4(pos, 0.0, 1.0);
+    vUV = pos * 0.5 + 0.5;
+}

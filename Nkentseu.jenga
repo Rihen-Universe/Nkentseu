@@ -1042,6 +1042,12 @@ with workspace("Nkentseu", location="."):
     with include("Applications/NkRenduLivresProbe/NkRenduLivresProbe.jenga"):
         pass
 
+    # NkRenduDessineProbe (07/12/2026, rendu-dessine-1) -- le rendu dessine 3D
+    # (aplats, encre, feuilles decoupees) prouve sur l arbre de la bibliotheque,
+    # sans fenetre. Meme chaine de liaison que NkRenduLivresProbe : juste apres lui.
+    with include("Applications/NkRenduDessineProbe/NkRenduDessineProbe.jenga"):
+        pass
+
     with includeprive("Labo/NKPA/NKPA.jenga"):
         pass
 

@@ -1,0 +1,73 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// eautransmission.frag.nksl — NKRenderer — L'EAU EN DEUX PASSES, 1re passe : la TRANSMISSION PAR CANAL.
+// (06/12/2026, cour-temps-reel-11) Rodolf : « l'eau du temps reel [...] n'est pas encore bonne ». Le Verre (une passe,
+// fusion alpha) ne sait que MELANGER le fond a sa couleur : fond x (1 - a) + couleur x a. L'eau d'une piscine ne
+// melange pas, elle FILTRE : chaque canal du fond est multiplie par sa transmission (le rouge s'eteint, le cyan reste).
+// Sans multiplication par canal, le Verre de la cour sortait un VOILE GRIS (son terme diffus « surf », eclaire par
+// 45 klux, a 18 % d'opacite) au lieu du fond bleu vu a travers.
+// Cette passe est dessinee en fusion MULTIPLICATIVE (destination x source, l'alpha de la cible garde) :
+//     fond' = fond x T,   T = teinte^2 x 0,96 x (1 - F)
+// - teinte^2 x 0,96 : le modele du traceur (NkTraceurChemins.cpp) ; le regard traverse la surface une fois
+//   (beta x couleur), la lumiere qui eclaire le fond l'a traversee une autre fois (rayon d'ombre : couleur x 0,96).
+//   Tout ce qui se voit sous l'eau n'est eclaire qu'a travers elle : les deux traversees se portent ici.
+// - (1 - F) : la part refractee ; la part reflechie F est ajoutee par la 2e passe (EauSurface).
+// L'indice vient du champ clearcoat (comme le Verre) ; l'eau par defaut : 1,333.
+@location(0) in vec3 vWorldPos;
+@location(1) in vec3 vNormal;
+@location(2) in vec2 vUV;
+@location(3) in vec4 vColor;
+@location(0) out vec4 fragColor;
+
+@binding(set=0, binding=0)
+uniform CameraUBO {
+    mat4  view, proj, viewProj, invViewProj;
+    vec4  camPos, camDir; vec2 viewport; float time, deltaTime;
+    float iblStrength;
+    float _p0, _p1, _p2;
+    mat4  mirrorViewProj;
+    vec4  reflectionFlags;
+} uCam;
+
+// Meme layout que NkPBRParams.
+@binding(set=2, binding=8)
+uniform MaterialUBO {
+    vec4  albedo;
+    vec4  emissive;
+    float metallic;
+    float roughness;
+    float ao;
+    float emissiveStrength;
+    float normalStrength;
+    float clearcoat;
+    float clearcoatRough;
+    float subsurface;
+    vec4  subsurfaceColor;
+    float anisotropy;
+    float sheen;
+    float reflFloorFaceMode;
+    float reflBlend;
+} uMat;
+
+@binding(set=2, binding=3) uniform sampler2D tAlbedo;
+
+@stage(fragment)
+@entry
+void main() {
+    vec3 teinte = (texture(tAlbedo, vUV) * uMat.albedo * vColor).rgb;
+
+    vec3 N = normalize(vNormal);
+    vec3 camPosForV = uCam.camPos.xyz;
+    if (uCam.reflectionFlags.x > 0.5) camPosForV.y = -camPosForV.y;
+    vec3 V = normalize(camPosForV - vWorldPos);
+    // vue de dessous (un nageur) : la meme face, du meme cote
+    if (dot(N, V) < 0.0) N = -N;
+    float cosV = max(dot(N, V), 0.0);
+
+    float ior = (uMat.clearcoat > 0.0) ? uMat.clearcoat : 1.333;
+    float f0r = (ior - 1.0) / (ior + 1.0);
+    float F0  = f0r * f0r;
+    float F   = F0 + (1.0 - F0) * pow(1.0 - cosV, 5.0);
+
+    vec3 T = teinte * teinte * (0.96 * (1.0 - F));
+    fragColor = vec4(clamp(T, vec3(0.0), vec3(1.0)), 1.0);
+}

@@ -222,6 +222,24 @@ namespace nkentseu {
 				// adouci par shadowSmooth. Occupe l'ancien bourrage : la taille du
 				// bloc (et son pas std140) ne change pas.
 				float32 bands = 0.f;
+				// ── RENDU DESSINE (07/12/2026, rendu-dessine-1) ─────────────────
+				// Membres AJOUTES EN QUEUE : les blocs ToonUBO de toonink.frag et
+				// anime.frag (plus courts) en restent un prefixe exact, et un
+				// materiau qui ne touche a rien les garde a zero = rendu d'avant.
+				// dessin.x = nombre de bandes de la PALETTE (0 = rampe d'avant ;
+				//            1..8 = aplats francs, voir palette[]) ;
+				// dessin.y = SEUIL DE DECOUPE alpha (0 = aucune ; 0,5 = glTF MASK),
+				//            lu par toon.frag ET par la passe DessinMasque ;
+				// dessin.z = largeur du trait d'ENCRE en pixels (0 = pas d'encre) ;
+				// dessin.w = largeur des traits INTERIEURS en pixels (0 = aucun).
+				NkVec4f dessin = {0.f, 0.f, 0.f, 0.f};
+				// rgb = couleur de l'encre (lineaire), a = reserve.
+				NkVec4f encre = {0.f, 0.f, 0.f, 1.f};
+				// Bande k : rgb = couleur (lineaire), a = seuil de LUMIERE RECUE
+				// (0..1, croissant). La couleur d'un point est celle du plus haut
+				// seuil <= lumiere recue, calculee a chaque image depuis les
+				// lumieres de la scene (rien n'est cuit).
+				NkVec4f palette[8] = {};
 		};
 
 		// ═════════════════════════════════════════════════════════════════════
@@ -262,7 +280,9 @@ namespace nkentseu {
 		static_assert(sizeof(NkPBRLayer) == 32, "NkPBRLayer a change de taille : layeredv1.frag doit suivre");
 		static_assert(sizeof(NkLayeredParams) == 208, "NkLayeredParams a change de taille : layered.frag doit suivre");
 		static_assert(sizeof(NkLayeredV1Params) == 336, "NkLayeredV1Params a change de taille : layeredv1.frag doit suivre");
-		static_assert(sizeof(NkToonParams) == 96, "NkToonParams a change de taille : toon.frag doit suivre");
+		// (07/12/2026, rendu-dessine-1) 96 -> 256 : + dessin, encre, palette[8] (toon.frag
+		// et dessinmasque.frag suivent). Ancienne garde : sizeof(NkToonParams) == 96.
+		static_assert(sizeof(NkToonParams) == 256, "NkToonParams a change de taille : toon.frag doit suivre");
 
 		// =========================================================================
 		// Descripteur template
@@ -318,6 +338,9 @@ namespace nkentseu {
 			NK_TOON_O_SPEC = 1u << 6,
 			NK_TOON_O_MATCAP = 1u << 7,
 			NK_TOON_O_BANDS = 1u << 8,
+			// (07/12/2026, rendu-dessine-1) palette, encre et decoupe : un seul bit,
+			// ils se reglent ensemble (le « rendu dessine » d'un materiau).
+			NK_TOON_O_DESSIN = 1u << 9,
 		};
 
 		// =========================================================================
@@ -390,8 +413,24 @@ namespace nkentseu {
 				// Toon) : largeur en unites du contour toon, couleur du trait.
 				// w <= 0 retire la coque.
 				NkMaterialInstance *SetHullOutline(float32 w, NkVec3f c);
+				// (06/12/2026, cour-temps-reel-11) L'EAU EN DEUX PASSES : une instance d'un gabarit en file
+				// TRANSPARENTE (le Verre) est dessinee par EauTransmission (fusion multiplicative : fond x teinte^2 x
+				// 0,96 x (1 - F)) puis EauSurface (additive : F x ciel + soleil), au lieu du melange alpha du Verre.
+				// Faux (le defaut) : le dessin d'avant, au bit (les deux pipelines ne sont meme pas compiles).
+				NkMaterialInstance *SetEauDeuxPasses(bool b);
 				// Rampe cel a n tons (Toon) : 2 = ombre/lumiere ; 3 a 5 = paliers.
 				NkMaterialInstance *SetToonBands(float32 n);
+				// ── RENDU DESSINE (07/12/2026, rendu-dessine-1) : Toon seulement ──
+				// Palette d'aplats : n bandes (seuil de lumiere recue croissant,
+				// couleur LINEAIRE). n = 0 retire la palette (rampe d'avant).
+				NkMaterialInstance *SetToonPalette(const float32 *seuils, const NkVec3f *couleurs, uint32 n);
+				// Trait d'ENCRE d'ecran (passes DessinMasque + DessinEncre) : largeur
+				// du contour en pixels, couleur lineaire, largeur des traits
+				// interieurs en pixels (0 = aucun). largeurPx <= 0 retire l'encre.
+				NkMaterialInstance *SetEncre(float32 largeurPx, NkVec3f couleur, float32 interieurPx = 0.f);
+				// Decoupe alpha (feuilles en plaques) : texel d'albedo d'alpha < seuil
+				// ecarte, dans le rendu ET dans le masque d'encre. 0 = aucune.
+				NkMaterialInstance *SetDecoupeAlpha(float32 seuil);
 				NkMaterialInstance *SetFloat(const NkString &n, float32 v);
 				NkMaterialInstance *SetVec2(const NkString &n, NkVec2f v);
 				NkMaterialInstance *SetVec3(const NkString &n, NkVec3f v);
@@ -520,6 +559,8 @@ namespace nkentseu {
 				// NkToonParams::outlineWidth (2) et les SetOutline existants
 				// (NKCraft, NkMaterialLibrary) ne l'arment pas.
 				bool mOutlineDemande = false;
+				// (06/12/2026, cour-temps-reel-11) SetEauDeuxPasses : l'eau dessinee en deux passes (NkRender3D)
+				bool mEauDeuxPasses = false;
 				NkLayeredParams mLayered;	  // M.1 v0 : utilise si type == NK_LAYERED
 				NkLayeredV1Params mLayeredV1; // M.1 v1 : utilise si type == NK_LAYERED_V1
 				// NkVSM v1 (2026-05-23) : overrides shadow per-material.
@@ -654,12 +695,23 @@ namespace nkentseu {
 				// des transparents doit le binder au lieu du PBR_Blend generique
 				// (sans quoi un materiau Verre etait dessine par le shader PBR).
 				bool InstanceWantsOwnBlend(NkMaterialInstance *inst);
+				// (06/12/2026, cour-temps-reel-11) L'EAU EN DEUX PASSES (NkMaterialInstance::SetEauDeuxPasses) :
+				// vrai si l'instance la demande ET que son gabarit porte sa propre fusion (file transparente).
+				bool InstanceEauDeuxPasses(NkMaterialInstance *inst);
+				// Binde le pipeline de la passe `passe` de l'eau (0 : EauTransmission, 1 : EauSurface ; compiles a
+				// la premiere demande, gardes par gabarit) et le jeu 2 de l'instance. Faux si le pipeline manque :
+				// l'appelant dessine alors comme avant.
+				bool BindEauPasse(NkICommandBuffer *cmd, NkMaterialInstance *inst, int32 passe);
 				// CONTOUR TOON : renvoie la largeur (0 = pas de contour) et sa
 				// couleur. Filtre sur le TYPE — le defaut de NkToonParams est 2,
 				// donc lire le champ sans verifier le gabarit entourerait TOUS
 				// les objets, PBR compris.
 				float32 InstanceOutlineWidth(NkMaterialInstance *inst);
 				NkVec3f InstanceOutlineColor(NkMaterialInstance *inst);
+				// (07/12/2026, rendu-dessine-1) Largeur du trait d'ENCRE d'ecran (px) d'une
+				// instance du gabarit Toon (SetEncre) ; 0 pour tout autre gabarit : le masque
+				// d'encre lie le jeu 2 du Toon (ToonUBO, tAlbedo), il n'accepte que lui.
+				float32 InstanceEncrePx(NkMaterialInstance *inst);
 				bool BindInstance(NkICommandBuffer *cmd, NkMaterialInstance *inst);
 
 				// Upload UBO + textures de l'instance SI dirty, SANS binder le
@@ -786,6 +838,9 @@ namespace nkentseu {
 						NkMaterialTemplateDesc desc;
 						NkPipelineHandle pipeline;
 						NkPipelineHandle pipelineWire;			 // variante wireframe (lazy, mode d'affichage)
+						// (06/12/2026, cour-temps-reel-11) les deux passes de l'eau (BindEauPasse), a la demande
+						NkPipelineHandle pipelineEau[2];
+						bool eauEssaye[2] = {false, false}; // une compilation ratee ne se retente pas a chaque image
 						::nkentseu::NkShaderHandle shaderHandle; // RHI shader handle
 						bool compiled = false;
 				};
@@ -829,7 +884,9 @@ namespace nkentseu {
 				class NkMaterialLibrary *mLibrary = nullptr;
 
 				void RegisterBuiltins();
-				NkPipelineHandle CompilePipeline(TemplateEntry &t, bool forceWireframe = false);
+				// passeEau (cour-temps-reel-11) : -1 le pipeline du gabarit (au bit, le chemin d'avant) ; 0 / 1 : la
+				// passe de l'eau (son nuanceur EauTransmission / EauSurface, sa fusion, sa profondeur)
+				NkPipelineHandle CompilePipeline(TemplateEntry &t, bool forceWireframe = false, int32 passeEau = -1);
 				bool mWireframe = false;
 		};
 

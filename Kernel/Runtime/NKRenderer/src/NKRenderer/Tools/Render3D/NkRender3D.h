@@ -762,6 +762,44 @@ namespace nkentseu {
 				void RenderSelectionMask(NkICommandBuffer *cmd);
 				void CompositeSelectionOutline(NkICommandBuffer *cmd, NkTextureHandle maskTex);
 
+				// ── RENDU DESSINE : l'ENCRE D'ECRAN (07/12/2026, rendu-dessine-1) ──
+				// Deux passes du graphe (DessinMasque puis DessinEncre), ajoutees
+				// SEULEMENT des qu'un objet opaque soumis porte un materiau Toon a
+				// encre (SetEncre) : une scene sans encre garde son graphe et son
+				// image au bit. L'activation est collante (aucun va-et-vient de
+				// reconstruction) et se consomme comme celle du lisere de selection.
+				bool IsDessinActif() const {
+					return mDessinActif;
+				}
+				bool ConsumeDessinGraphDirty() {
+					bool d = mDessinGraphDirty;
+					mDessinGraphDirty = false;
+					return d;
+				}
+				// Masque : les objets a encre, sur la profondeur principale (lecture).
+				void RenderDessinMasque(NkICommandBuffer *cmd);
+				// Trait : plein ecran sur la couleur de scene, d'apres le masque.
+				void CompositeDessinEncre(NkICommandBuffer *cmd, NkTextureHandle masqueTex, uint32 w, uint32 h);
+
+			private:
+				// Note les objets a encre d'une soumission opaque (largeurs de l'image,
+				// activation des passes).
+				void NoterEncre(const NkDrawCall3D &dc);
+				bool EnsureDessinMasquePipeline(NkRenderPassHandle currentRP);
+				bool EnsureDessinEncrePipeline(NkRenderPassHandle currentRP);
+				bool mDessinActif = false;
+				bool mDessinGraphDirty = false;
+				float32 mDessinRayonPx = 0.f;	  // max des largeurs d'encre de l'image (px)
+				float32 mDessinInterieurPx = 0.f; // max des traits interieurs de l'image (px)
+				::nkentseu::NkShaderHandle mDessinMasqueShader;
+				NkPipelineHandle mDessinMasquePipeline;
+				NkRenderPassHandle mDessinMasqueRP{};
+				::nkentseu::NkShaderHandle mDessinEncreShader;
+				NkPipelineHandle mDessinEncrePipeline;
+				NkRenderPassHandle mDessinEncreRP{};
+				NkDescSetHandle mDessinTexLayout;
+				NkDescSetHandle mDessinTexSet;
+
 			private:
 				struct SortedDC {
 						NkDrawCall3D dc;

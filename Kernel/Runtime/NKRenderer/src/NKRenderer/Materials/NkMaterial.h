@@ -144,6 +144,12 @@ namespace nkentseu {
 				NkMaterial *SetToonSmooth(float32 v);
 				NkMaterial *SetToonShadow(NkVec3f color);
 				NkMaterial *SetOutline(float32 width, NkVec3f color = {0, 0, 0});
+				// RENDU DESSINE (07/12/2026, rendu-dessine-1), Toon seulement : aplats a
+				// palette (seuil de lumiere recue, couleur lineaire), encre d'ecran (px),
+				// decoupe alpha des plaques de feuilles. Cf. NkMaterialInstance.
+				NkMaterial *SetToonPalette(const float32 *seuils, const NkVec3f *couleurs, uint32 n);
+				NkMaterial *SetEncre(float32 largeurPx, NkVec3f couleur = {0, 0, 0}, float32 interieurPx = 0.f);
+				NkMaterial *SetDecoupeAlpha(float32 seuil);
 				NkMaterial *SetRim(float32 intensity, NkVec3f color = {1, 1, 1});
 				NkMaterial *SetSpecHardness(float32 v);
 				NkMaterial *SetMatcapMap(NkTexHandle t);
@@ -163,6 +169,8 @@ namespace nkentseu {
 				// Permet a un materiau de specifier comment il interagit avec
 				// les shadow maps, en surcharge des defaults globaux.
 				NkMaterial *SetReceiveShadow(bool b);		// false = skip shadow sample
+				// (06/12/2026, cour-temps-reel-11) l'eau en deux passes (NkMaterialInstance::SetEauDeuxPasses)
+				NkMaterial *SetEauDeuxPasses(bool b);
 				NkMaterial *SetShadowBiasMul(float32 m);	// multiplicateur shadowBias
 				NkMaterial *SetCastShadowAlphaTest(bool b); // V1 reserve : alpha-tested
 				bool GetReceiveShadow() const;

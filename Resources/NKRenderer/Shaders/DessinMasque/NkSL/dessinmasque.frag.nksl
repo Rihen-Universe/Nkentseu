@@ -1,0 +1,54 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// dessinmasque.frag.nksl — NKRenderer — RENDU DESSINE (07/12/2026, rendu-dessine-1).
+// Ecrit rgb = couleur d'encre du materiau, a = profondeur de vue (> 0 : le fond
+// du masque reste a 0). La DECOUPE alpha est la meme que celle de
+// toon.frag (meme seuil, meme texture) : le bord d'encre suit le bord decoupe
+// d'une plaque de feuilles, pas le rectangle de la plaque.
+@location(0) in vec3 vWorldPos;
+@location(1) in vec2 vUV;
+@location(0) out vec4 fragColor;
+
+@binding(set=0, binding=0)
+uniform CameraUBO {
+    mat4  view, proj, viewProj, invViewProj;
+    vec4  camPos, camDir; vec2 viewport; float time, deltaTime;
+    float iblStrength;
+    float _p0, _p1, _p2;
+    mat4  mirrorViewProj;
+    vec4  reflectionFlags;
+} uCam;
+
+// Meme bloc que toon.frag (NkToonParams, 256 o) : le jeu 2 de l'instance Toon
+// est lie tel quel.
+@binding(set=2, binding=8)
+uniform ToonUBO {
+    vec4  albedoColor;
+    vec4  shadowColor;
+    float shadowThreshold;
+    float shadowSmooth;
+    float outlineWidth;
+    float rimIntensity;
+    vec4  outlineColor;
+    vec4  rimColor;
+    float specHardness;
+    float metallic;
+    float matcapStrength;
+    float bands;
+    vec4  dessin;
+    vec4  encre;
+    vec4  palette[8];
+} uToon;
+
+@binding(set=2, binding=3) uniform sampler2D tAlbedo;
+
+@stage(fragment)
+@entry
+void main() {
+    float a = texture(tAlbedo, vUV).a * uToon.albedoColor.a;
+    if (uToon.dessin.y > 0.0 && a < uToon.dessin.y) discard;
+    // PROFONDEUR DE VUE (le long de l'axe de la camera), pas la distance
+    // euclidienne : un plan face a une camera ortho garde une profondeur
+    // constante, et la taille d'un pixel s'en deduit (DessinEncre).
+    float d = dot(vWorldPos - uCam.camPos.xyz, uCam.camDir.xyz);
+    fragColor = vec4(uToon.encre.rgb, max(d, 1.0e-3));
+}
