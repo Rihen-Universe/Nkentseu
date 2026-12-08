@@ -86,6 +86,10 @@ namespace nkentseu {
 				/// Le clip dont viennent les os (noms, parents, ordre topologique) :
 				/// les masques s'y resolvent, le FK s'y fait. Nul = pas d'os.
 				const NkAnimationClip *skeleton = nullptr;
+				/// (08/12/2026, etude-rig-tripo-14) La torsion du SQUELETTE (non possedee), posee par
+				/// NkAdvanceController depuis NkAnimController::GetTwist ; ToSkinning l'applique APRES la FK,
+				/// comme NkAnimationPlayer::Update. Nulle : ToSkinning est inchange (CRITERES_14, K9).
+				const NkTwistConstraint *twist = nullptr;
 
 				void Clear();
 				bool Empty() const {
@@ -213,6 +217,19 @@ namespace nkentseu {
 				bool LoadFromBytes(const nk_uint8 *data, usize size);
 				bool SaveBinary(const NkString &path) const;
 				bool LoadBinary(const NkString &path);
+
+				/// (08/12/2026, etude-rig-tripo-14) Les os de torsion appartiennent au SQUELETTE : le controleur garde
+				/// un pointeur (non possede, non enregistre) ; NkAdvanceController le pose dans la pose de sortie et
+				/// NkAnimPose::ToSkinning l'applique apres la FK. Nul (le defaut) : rien ne change.
+				void SetTwist(const NkTwistConstraint *twistConstraint) {
+					mTwist = twistConstraint;
+				}
+				const NkTwistConstraint *GetTwist() const {
+					return mTwist;
+				}
+
+			private:
+				const NkTwistConstraint *mTwist = nullptr;
 		};
 
 		/// L'etat d'execution d'UNE couche pour UNE instance. FIXE et COPIABLE EN

@@ -67,6 +67,19 @@ namespace nkentseu {
 				uint8 segments = 1;
 				/// Repere du joint = repere de l'os * jointOffset (identite pour un os ne ici).
 				math::NkMat4f jointOffset = math::NkMat4f::Identity();
+				/// (07/12/2026, etude-rig-tripo-6) OS DE TORSION : vide pour un os ordinaire. Sinon, le nom
+				/// de l'os SOURCE dont la torsion (decomposition balancement/torsion de sa rotation locale autour
+				/// de l'axe du parent au repos) est recopiee, multipliee par twistFraction : + 0,5 quand la source
+				/// est l'enfant du parent (avant-bras : hand ; cou : head), - 0,5 quand la source est le parent
+				/// lui-meme (bras : l'os garde la moitie de la torsion a l'epaule). Les poids : NkRigDocument::AutoWeights.
+				NkString twistSource;
+				float32 twistFraction = 0.f;
+				/// (08/12/2026, etude-rig-tripo-34, PLAN_epaule_rig) OS D'AIDE : vide pour un os ordinaire. Sinon, le nom
+				/// de l'os SOURCE dont le BALANCEMENT (la rotation locale sans sa torsion autour de l'axe de la source au
+				/// repos) est suivi, multiplie par swingFraction (0,5 : l'aide de l'epaule suit la moitie du bras). Pose
+				/// par NkTwistConstraint (lien kind 1) ; cree par NkAutoRig sous NK_RIG34_AIDE=1 seulement.
+				NkString swingSource;
+				float32 swingFraction = 0.f;
 		};
 
 		class NkArmature {
@@ -131,6 +144,29 @@ namespace nkentseu {
 				/// les enfants (ou prolongee pour une feuille), le roulis et le decalage
 				/// calcules pour que JointMatrix(i) rende EXACTEMENT `world[i]`.
 				static NkArmature FromJoints(const math::NkMat4f *world, const int32 *parent, const NkString *names, uint32 n);
+				/// (08/12/2026, etude-rig-tripo-11, K4) La relecture des OS DE TORSION (extras glTF par noeud, ou tout
+				/// autre format) : `sources[i]` et `fractions[i]` vont a l'os i (nullptr : aucun). Rend le nombre d'os de
+				/// torsion dont la source existe dans l'armature (ceux que NkTwistConstraint::Build contraindra).
+				/// (08/12/2026, etude-rig-tripo-34) `swingSources[i]` et `swingFractions[i]` : les OS D'AIDE (nullptr par
+				/// defaut : aucun, et le compte rendu est celui d'avant). Les os d'aide dont la source existe s'ajoutent
+				/// au compte rendu.
+				uint32 ImportTwist(const NkString *sources, const float32 *fractions, uint32 n, const NkString *swingSources = nullptr,
+								   const float32 *swingFractions = nullptr) {
+					uint32 contraints = 0;
+					for (uint32 i = 0; i < n && i < Count(); ++i) {
+						bones[i].twistSource = sources != nullptr ? sources[i] : NkString();
+						bones[i].twistFraction = fractions != nullptr ? fractions[i] : 0.f;
+						if (!bones[i].twistSource.Empty() && Find(bones[i].twistSource.CStr()) >= 0) {
+							++contraints;
+						}
+						bones[i].swingSource = swingSources != nullptr ? swingSources[i] : NkString();
+						bones[i].swingFraction = swingFractions != nullptr ? swingFractions[i] : 0.f;
+						if (!bones[i].swingSource.Empty() && Find(bones[i].swingSource.CStr()) >= 0) {
+							++contraints;
+						}
+					}
+					return contraints;
+				}
 
 				// ── Noms et cotes ────────────────────────────────────────────────
 				/// « bras.L » -> « bras.R », « LeftArm » -> « RightArm », « main_gauche » ->

@@ -7,6 +7,7 @@
 // -----------------------------------------------------------------------------
 
 #include "NKAnima/Blend/NkAnimMix.h"
+#include "NKAnima/Rig/NkTwistConstraint.h" // (08/12/2026, etude-rig-tripo-14) ToSkinning : la torsion apres la FK
 
 #include "NKFileSystem/NkFile.h"
 #include "NKLogger/NkLog.h"
@@ -193,6 +194,7 @@ namespace nkentseu {
 			morphs.Clear();
 			props.Clear();
 			skeleton = nullptr;
+			twist = nullptr; // (08/12/2026, etude-rig-tripo-14) NkAdvanceController la repose en fin d'image
 		}
 
 		int32 NkAnimPose::FindProp(const NkString &target, const NkString &property) const {
@@ -239,6 +241,12 @@ namespace nkentseu {
 			}
 			ToLocalMatrices(out);
 			skeleton->ApplyFKSkinning(out);
+			// (08/12/2026, etude-rig-tripo-14) Les os de torsion du SQUELETTE, APRES la FK, sur les matrices de peau, avec
+			// la liaison inverse du squelette : le meme chemin que NkAnimationPlayer::Update. Sans contrainte, ou si les
+			// tailles ne s'accordent pas, les matrices ne changent pas (CRITERES_14, K9).
+			if (twist != nullptr && (uint32)skeleton->jointInverseBind.Size() == (uint32)out.Size()) {
+				(void)twist->ApplyToSkin(out.Data(), skeleton->jointInverseBind.Data(), (uint32)out.Size());
+			}
 			return true;
 		}
 
@@ -1120,6 +1128,8 @@ namespace nkentseu {
 					NkBlendPose(out, couche, w, poidsOs.Empty() ? nullptr : &poidsOs, mask);
 				}
 			}
+			// 3. (08/12/2026, etude-rig-tripo-14) La torsion du squelette : appliquee par ToSkinning, apres la FK.
+			out.twist = ctl.GetTwist();
 		}
 
 	} // namespace anim

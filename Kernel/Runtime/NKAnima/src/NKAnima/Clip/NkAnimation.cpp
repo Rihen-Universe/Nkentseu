@@ -7,6 +7,7 @@
 // ici ne tire le renderer, NKRHI ni un chargeur de format.
 // =============================================================================
 #include "NKAnima/Clip/NkAnimation.h"
+#include "NKAnima/Rig/NkTwistConstraint.h" // (08/12/2026, etude-rig-tripo-12) le lecteur applique la torsion du squelette
 #include "NKAnima/Skeleton/NkSkeletonDef.h" // LA conversion locale -> monde (2026-09-04)
 #include "NKMemory/NkAllocator.h"
 #include "NKFileSystem/NkFile.h"
@@ -1235,6 +1236,11 @@ namespace nkentseu {
 			} else {
 				Evaluate(mClip, mTime, mState);
 			}
+			// (08/12/2026, etude-rig-tripo-12) Les os de torsion suivent leur source APRES l'echantillonnage (et le
+			// melange) de n'importe quel clip : la contrainte vient du squelette, pas du clip (CRITERES_12, K6).
+			if (mTwist != nullptr && mClip != nullptr && (uint32)mClip->jointInverseBind.Size() == (uint32)mState.boneMatrices.Size()) {
+				mTwist->ApplyToSkin(mState.boneMatrices.Data(), mClip->jointInverseBind.Data(), (uint32)mState.boneMatrices.Size());
+			}
 
 			ComputeSpriteUV(mState, mClip);
 			ComputeTransformMatrix(mState);
@@ -1410,6 +1416,16 @@ namespace nkentseu {
 		// NkBlendTree1D
 		// =========================================================================
 
+		// (08/12/2026, etude-rig-tripo-13) Les os de torsion des arbres de melange et de la machine d'etats : le MEME
+		// chemin que NkAnimationPlayer::Update (ApplyToSkin sur les matrices de peau finales, avec la liaison inverse du
+		// clip de reference). Sans contrainte, ou si les tailles ne s'accordent pas, l'etat ne change pas (CRITERES_13, K8).
+		static void AppliquerTorsionSquelette(const NkTwistConstraint *twist, const NkAnimationClip *ref, NkAnimationState &s) {
+			if (twist == nullptr || ref == nullptr || (uint32)ref->jointInverseBind.Size() != (uint32)s.boneMatrices.Size()) {
+				return;
+			}
+			(void)twist->ApplyToSkin(s.boneMatrices.Data(), ref->jointInverseBind.Data(), (uint32)s.boneMatrices.Size());
+		}
+
 		// Evaluation SQUELETTE (+morphs) d'un clip — sous-ensemble du
 		// NkAnimationPlayer::Evaluate (les tracks materiau/camera ne sont pas
 		// concernees par le blend d'animations de personnage).
@@ -1502,6 +1518,7 @@ namespace nkentseu {
 				}
 			}
 
+			AppliquerTorsionSquelette(mTwist, A, mState); // (08/12/2026, etude-rig-tripo-13) apres le melange et la FK
 			// Morph weights : blend lineaire si les deux clips en ont.
 			const uint32 nmA = (uint32)A->morphTracks.Size();
 			const uint32 nmB = (uint32)B->morphTracks.Size();
@@ -1598,6 +1615,7 @@ namespace nkentseu {
 					EvalSkeletalLocal(skel, mNormTime * skel->duration, mLocalPose);
 				mState.boneMatrices = mLocalPose;
 				skel->ApplyFKSkinning(mState.boneMatrices);
+				AppliquerTorsionSquelette(mTwist, skel, mState); // (08/12/2026, etude-rig-tripo-13) apres le melange et la FK
 			} else {
 				mLocalPose.Clear();
 			}
@@ -2526,6 +2544,13 @@ namespace nkentseu {
 									  /*finished=*/true);
 				}
 			}
+			// (08/12/2026, etude-rig-tripo-13) Les os de torsion APRES l'etat, le fondu et la FK : la liaison inverse est
+			// celle du squelette de l'etat courant (skelA), sinon celle du clip de l'etat (matrices de peau directes).
+			const NkAnimationClip *refTorsion = skelA;
+			if (refTorsion == nullptr && mCurrent >= 0 && mCurrent < (int32)mStates.Size()) {
+				refTorsion = mStates[(uint32)mCurrent].clip;
+			}
+			AppliquerTorsionSquelette(mTwist, refTorsion, mState);
 		}
 
 		// ── Etat d'execution ─────────────────────────────────────────────────────

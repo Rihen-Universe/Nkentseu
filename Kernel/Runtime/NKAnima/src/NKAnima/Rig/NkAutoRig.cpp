@@ -6,6 +6,7 @@
 #include "NKAnima/Rig/NkAutoRig.h"
 #include "NKAnima/Rig/NkRigMath.h"
 #include "NKContainers/Utilities/NkSort.h"
+#include "NKPlatform/NkEnv.h" // (07/12, etude-rig-tripo-6) NK_RIG_TORSION : juger chaque os de torsion avec et sans lui
 
 #include <cmath>
 #include <cstdio>
@@ -435,6 +436,52 @@ namespace nkentseu {
 					coude[s] = CentreSection(pts, Lerp(S, bout, 0.42f), d, ep, ray);
 					poignet[s] = CentreSection(pts, Lerp(S, bout, 0.755f), d, ep, ray);
 					main[s] = Lerp(S, bout, 0.985f);
+					// (08/12/2026, etude-rig-tripo-20, D8) reperesDansLeVolume : l'epaule prend la profondeur du milieu
+					// du corps dans la tranche |x - S.x| < ep, |y - S.y| < ep de TOUT le maillage (le nuage du bras
+					// s'arrete a 1,3 demi-tronc, avant l'epaule). Coude, poignet et main, deja calcules depuis S, ne
+					// bougent pas. Moins de 3 sommets dans la tranche : l'epaule d'avant.
+					// Premiere version (profondeur seule, mesuree P par etude-rig-tripo-20) : l'epaule restait 2 cm
+					// AU-DESSUS du dessus de l'epaule (y de l'axe du bras prolonge). Desormais aussi la HAUTEUR : si
+					// l'epaule n'est pas a 1,5 ep sous le dessus du corps dans la colonne etroite (|x - S.x| < ep/2,
+					// |z - zc| < ep, y de S.y - ray a S.y + 2 ep, sous la tete), elle y descend, et la profondeur est
+					// reprise a la nouvelle hauteur.
+					if (opt.reperesDansLeVolume) {
+						auto milieuZ = [&](float32 y0, float32 &zc) {
+							float32 zMin = 1e30f, zMax = -1e30f;
+							uint32 nTranche = 0;
+							for (uint32 v = 0; v < m.VertexCount(); ++v) {
+								const NkVec3f &p = m.positions[v];
+								const float32 ex = p.x - S.x, ey = p.y - y0; // (sans std:: : bornes ecrites des deux cotes)
+								if (ex < ep && ex > -ep && ey < ep && ey > -ep) {
+									zMin = p.z < zMin ? p.z : zMin;
+									zMax = p.z > zMax ? p.z : zMax;
+									++nTranche;
+								}
+							}
+							if (nTranche >= 3) {
+								zc = (zMin + zMax) * 0.5f;
+							}
+							return nTranche >= 3;
+						};
+						float32 zc = S.z, yc = S.y;
+						if (milieuZ(S.y, zc)) {
+							float32 yDessus = -1e30f;
+							uint32 nColonne = 0;
+							for (uint32 v = 0; v < m.VertexCount(); ++v) {
+								const NkVec3f &p = m.positions[v];
+								const float32 ex = p.x - S.x, ez = p.z - zc, ey = p.y - S.y;
+								if (ex < 0.5f * ep && ex > -0.5f * ep && ez < ep && ez > -ep && ey > -ray && ey < 2.f * ep) {
+									yDessus = p.y > yDessus ? p.y : yDessus;
+									++nColonne;
+								}
+							}
+							if (nColonne >= 3 && yc > yDessus - 1.5f * ep) {
+								yc = yDessus - 1.5f * ep;
+								(void)milieuZ(yc, zc);
+							}
+							epaule[s] = V(S.x, yc, zc);
+						}
+					}
 				}
 				// ── LE COU : la coupe la plus etroite entre les epaules et le sommet.
 				const float32 epauleY = (epaule[0].y + epaule[1].y) * 0.5f;
@@ -776,6 +823,8 @@ namespace nkentseu {
 			const int32 hips = 0, chest = prec;
 			const int32 neck = a.Add("neck", pn, V(menton.x, menton.y, menton.z), chest, true);
 			(void)a.Add("head", a.bones[(uint32)neck].tail, sommet, neck, true);
+			int32 uaS[2] = {-1, -1}; // (07/12, etude-rig-tripo-6) bras et avant-bras, pour leurs os de torsion
+			int32 faS[2] = {-1, -1};
 			for (int32 s = 0; s < 2; ++s) {
 				const bool g = s == 0;
 				const NkVec3f ep = Lire(l, Cote("epaule", g).CStr()), co = Lire(l, Cote("coude", g).CStr());
@@ -785,6 +834,8 @@ namespace nkentseu {
 				const int32 ua = a.Add(Cote("upperarm", g).CStr(), ep, co, sh, true);
 				const int32 fa = a.Add(Cote("forearm", g).CStr(), co, po, ua, true);
 				(void)a.Add(Cote("hand", g).CStr(), po, ma, fa, true);
+				uaS[s] = ua;
+				faS[s] = fa;
 				const NkVec3f ge = Lire(l, Cote("genou", g).CStr()), ch = Lire(l, Cote("cheville", g).CStr());
 				const NkVec3f ot = Lire(l, Cote("orteils", g).CStr());
 				const NkVec3f hanche = V(ge.x, p0.y - 0.035f * H, (aine.z + ge.z) * 0.5f);
@@ -793,6 +844,63 @@ namespace nkentseu {
 				const NkVec3f balle = V(Lerp(ch, ot, 0.7f).x, ot.y + 0.01f * H, Lerp(ch, ot, 0.7f).z);
 				const int32 ft = a.Add(Cote("foot", g).CStr(), ch, balle, sn, true);
 				(void)a.Add(Cote("toe", g).CStr(), balle, ot, ft, true);
+			}
+			// (07/12/2026, etude-rig-tripo-6) LES OS DE TORSION (Rodolf, 07/12 : « ajoute », « partout ou c'est
+			// necessaire »). Ajoutes APRES les 21 autres : leurs indices ne bougent pas. Avant-bras (papillote
+			// 29,2 % contre 15,4 chez Tripo), bras (26 a 29 contre 24,6), cou (18 contre 16,6) ; cuisse et jambe
+			// deja sous 10 % : rien. Criteres : Tests\agents_14-10\etude-rig-tripo-6\CRITERES_6.md (F). Masque
+			// d'etude NK_RIG_TORSION (1 avant-bras, 2 bras, 4 cou ; 7 par defaut) : chaque os juge avec et sans lui.
+			// Os NON connecte, NON deformant pendant le calcul des poids (NkRigDocument::AutoWeights les partage).
+			const char *masqueTexte = env::GetEnvVar("NK_RIG_TORSION");
+			const int32 masque = (masqueTexte != nullptr && masqueTexte[0] >= '0' && masqueTexte[0] <= '7') ? (int32)(masqueTexte[0] - '0') : 7;
+			const auto torsion = [&a](const NkString &nom, int32 parent, float32 debut, float32 fin, const NkString &source, float32 fraction) {
+				// Copies par VALEUR : Add peut reallouer a.bones.
+				const NkVec3f ph = a.bones[(uint32)parent].head, pq = a.bones[(uint32)parent].tail;
+				const int32 t = a.Add(nom.CStr(), Lerp(ph, pq, debut), Lerp(ph, pq, fin), parent, false);
+				if (t >= 0) {
+					a.bones[(uint32)t].twistSource = source;
+					a.bones[(uint32)t].twistFraction = fraction;
+				}
+			};
+			for (int32 s = 0; s < 2; ++s) {
+				const bool g = s == 0;
+				if ((masque & 1) != 0 && faS[s] >= 0) {
+					torsion(Cote("forearm_twist", g), faS[s], 0.5f, 1.f, Cote("hand", g), 0.5f);
+				}
+				if ((masque & 2) != 0 && uaS[s] >= 0) {
+					torsion(Cote("upperarm_twist", g), uaS[s], 0.f, 0.5f, Cote("upperarm", g), -0.5f);
+				}
+			}
+			if ((masque & 4) != 0) {
+				torsion(NkString("neck_twist"), neck, 0.5f, 1.f, NkString("head"), 0.5f);
+			}
+			// (08/12/2026, etude-rig-tripo-34, PLAN_epaule_rig etape 4) L'OS D'AIDE DE L'EPAULE, sous NK_RIG34_AIDE=1 SEULEMENT :
+			// le squelette Rihen ne change pas par defaut (la decision d'ajouter ces os appartient a Rodolf). Ajoute APRES tous
+			// les autres os : leurs indices ne bougent pas. upperarm_swing : parent shoulder, tete a l'epaule, queue au quart du
+			// bras, deformant, swingSource upperarm, fraction 0,5 ; NK_RIG34_AIDE_F=0 ou 1 : les contre-epreuves de CRITERES_34.
+			const char *varAide = env::GetEnvVar("NK_RIG34_AIDE");
+			if (varAide != nullptr && varAide[0] == '1') {
+				const char *varAideF = env::GetEnvVar("NK_RIG34_AIDE_F");
+				// (etude-rig-tripo-36, CRITERES_36 section 0) « 0.d » (un chiffre apres la virgule) vaut d/10 ; « 0 » et « 1 » comme avant.
+				float32 fAide = (varAideF != nullptr && varAideF[0] == '0') ? 0.f : ((varAideF != nullptr && varAideF[0] == '1') ? 1.f : 0.5f);
+				if (varAideF != nullptr && varAideF[0] == '0' && varAideF[1] == '.' && varAideF[2] >= '0' && varAideF[2] <= '9' && varAideF[3] == '\0') {
+					fAide = (float32)(varAideF[2] - '0') / 10.f;
+				}
+				for (int32 s = 0; s < 2; ++s) {
+					const bool g = s == 0;
+					const int32 ua = uaS[s];
+					if (ua < 0 || a.bones[(uint32)ua].parent < 0) {
+						continue;
+					}
+					// Copies par VALEUR : Add peut reallouer a.bones.
+					const int32 shAide = a.bones[(uint32)ua].parent;
+					const NkVec3f epA = a.bones[(uint32)ua].head, coA = a.bones[(uint32)ua].tail;
+					const int32 ha = a.Add(Cote("upperarm_swing", g).CStr(), epA, Lerp(epA, coA, 0.25f), shAide, false);
+					if (ha >= 0) {
+						a.bones[(uint32)ha].swingSource = Cote("upperarm", g);
+						a.bones[(uint32)ha].swingFraction = fAide;
+					}
+				}
 			}
 			return true;
 		}

@@ -215,6 +215,39 @@ namespace nkentseu {
 			return retires;
 		}
 
+		void NkSkinWeights::ToGpuAll(uint32 v, float32 idx[kSlots], float32 w[kSlots]) const {
+			for (uint32 k = 0; k < kSlots; ++k) {
+				idx[k] = 0.f;
+				w[k] = 0.f;
+			}
+			if (v >= count) {
+				w[0] = 1.f;
+				return;
+			}
+			NkSkinInfluence tri[kSlots];
+			const NkSkinInfluence *src = Of(v);
+			for (uint32 k = 0; k < kSlots; ++k) {
+				tri[k] = src[k];
+			}
+			for (uint32 a = 0; a < kSlots; ++a) {
+				for (uint32 b = a + 1; b < kSlots; ++b) {
+					const float32 wa = tri[a].bone >= 0 ? tri[a].weight : -1.f;
+					const float32 wb = tri[b].bone >= 0 ? tri[b].weight : -1.f;
+					if (wb > wa) {
+						const NkSkinInfluence t = tri[a];
+						tri[a] = tri[b];
+						tri[b] = t;
+					}
+				}
+			}
+			for (uint32 k = 0; k < kSlots; ++k) {
+				if (tri[k].bone >= 0 && tri[k].weight > 0.f) {
+					idx[k] = (float32)tri[k].bone;
+					w[k] = tri[k].weight;
+				}
+			}
+		}
+
 		void NkSkinWeights::ToGpu(uint32 v, float32 idx[4], float32 w[4]) const {
 			for (uint32 k = 0; k < 4; ++k) {
 				idx[k] = 0.f;
@@ -866,7 +899,31 @@ namespace nkentseu {
 					const NkArmatureBone &o = arm.bones[(uint32)os[ordre[k]]];
 					float32 t = 0.f;
 					(void)DistanceSegment(p, o.head, o.tail, &t);
-					const NkVec3f q = Lerp(o.head, o.tail, t);
+					// (08/12/2026, etude-rig-tripo-19, D8) le point vise peut etre deplace (option), il n'est plus const :
+					// const NkVec3f q = Lerp(o.head, o.tail, t);
+					NkVec3f q = Lerp(o.head, o.tail, t);
+					// L'OPTION visibiliteInterieure : un os sorti du volume (l'epaule derriere le dos) etait rejete
+					// par le test ci-dessous, et le tronc devenait la source de chaleur du bras. Si le point le plus
+					// proche est dans un voxel vide, on vise le point du segment le plus proche de lui qui est plein.
+					if (opt.visibiliteInterieure && rp.voxelsSolides > 0) {
+						int32 cx = 0, cy = 0, cz = 0;
+						g.Cellule(q, cx, cy, cz);
+						if (!g.Solide(cx, cy, cz)) {
+							float32 meilleur = -1.f, ecart = 2.f;
+							for (uint32 e = 0; e <= 16; ++e) {
+								const float32 s = (float32)e / 16.f;
+								g.Cellule(Lerp(o.head, o.tail, s), cx, cy, cz);
+								const float32 de = s > t ? s - t : t - s;
+								if (g.Solide(cx, cy, cz) && de < ecart) {
+									ecart = de;
+									meilleur = s;
+								}
+							}
+							if (meilleur >= 0.f) {
+								q = Lerp(o.head, o.tail, meilleur);
+							}
+						}
+					}
 					// Recule d'un voxel vers l'interieur : le sommet est SUR la surface.
 					const NkVec3f depart = Lerp(p, q, g.h / (Dist(p, q) + 1e-12f) > 1.f ? 1.f : g.h / (Dist(p, q) + 1e-12f));
 					if (rp.voxelsSolides == 0 || g.SegmentInterieur(depart, q)) {

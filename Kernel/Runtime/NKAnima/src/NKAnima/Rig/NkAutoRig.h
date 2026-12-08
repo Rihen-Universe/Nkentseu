@@ -54,6 +54,11 @@ namespace nkentseu {
 				uint32 coupes = 96;		 ///< coupes horizontales du maillage
 				uint32 maillonsChaine = 6; ///< NK_RigTemplate_Chaine : nombre d'os
 				uint32 vertebres = 3;	 ///< humanoide : os de la colonne (bassin compris)
+				/// (08/12/2026, etude-rig-tripo-20, D8) humanoide : la PROFONDEUR (z) de l'epaule est posee au milieu de
+				/// l'avant et de l'arriere du corps, dans la tranche du maillage a sa hauteur et a son ecartement (le
+				/// point de l'axe du bras prolonge sortait du volume, derriere le dos, sur un bras en A tourne vers
+				/// l'avant). Coude, poignet et main gardent leur calcul. Faux par defaut : les reperes d'avant, au bit.
+				bool reperesDansLeVolume = false;
 		};
 
 		/// Les reperes d'un modele, a leur place par defaut dans une boite (sans

@@ -7,9 +7,12 @@
 //   --nkchar-aller-retour <f.nkchar> <copie.nkchar>      la sauvegarde sans perte
 //   --source-mh <donnees> <reglages.nkmh> <sortie.obj>   la source B seule (NkSourceMakeHuman.h)
 //   --subdiviser <cage.obj> <sortie.obj> <niveaux>       Catmull-Clark par-dessus une cage (NkCsLissage.h)
+//   --valider <maillage.obj> [brut.obj]                  le validateur (NkCsValidateur.h)
+//   --valider-rig <donnees> <reglages.nkmh|->            le squelette regresse sous des poses types
 // Se lance depuis la racine Nkentseu\ ; aucune fenetre.
 // -----------------------------------------------------------------------------
 #include "NKCharacterStudio/NkCsLissage.h"
+#include "NKCharacterStudio/NkCsValidateur.h"
 #include "NKCharacterStudio/NkCsVisage.h"
 #include "NKCharacterStudio/Sources/NkSourceMakeHuman.h"
 #include "NKCore/Text/NkSortie.h"
@@ -32,6 +35,11 @@ int main(int argc, char **argv) {
 		return (int)studio::NkCsAllerRetour(argv[2], argv[3]);
 	if (argc >= 5 && Egal(argv[1], "--source-mh"))
 		return (int)avatar::NkAvBancMh(argv[2], argv[3], argv[4]);
+	// (06/12, nkcharacter-modele-1) le validateur (NkCsValidateur.h) : mesure, ne juge pas
+	if (argc >= 3 && Egal(argv[1], "--valider"))
+		return (int)studio::NkCsValider(argv[2], argc >= 4 ? argv[3] : nullptr);
+	if (argc >= 4 && Egal(argv[1], "--valider-rig"))
+		return (int)studio::NkCsValiderRig(argv[2], argv[3]);
 	// (25/11, nkcharacter-visage-2) la subdivision seule, sur une cage deja ecrite (le temoin du « au bit » : elle doit
 	// redonner les octets du .lisse.obj que --visage ecrit quand le .nkchar porte « subdivision N »)
 	if (argc >= 5 && Egal(argv[1], "--subdiviser")) {

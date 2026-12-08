@@ -1025,6 +1025,41 @@ namespace nkentseu {
 				}
 			}
 
+			/// Les normales (non normees) des sommets hm08 : somme des normales des triangles du groupe body (eventail depuis
+			/// le premier sommet de chaque face). (06/12) Sortie de LevresEntrouvertes, inchangee.
+			void NormalesCorps(const NkAvMhDonnees &d, const NkVector<math::NkVec3f> &X, NkVector<float64> &nrm) {
+				nrm.Resize(3u * X.Size(), 0.0);
+				const NkString corpsNom("body");
+				for (uint32 fa = 0; fa < d.base.NbFaces(); ++fa) {
+					if (!(d.base.groupes[d.base.faceGroupe[fa]] == corpsNom))
+						continue;
+					const uint32 a = d.base.faceDebut[fa], z = d.base.faceDebut[fa + 1u];
+					const math::NkVec3f &p0 = X[d.base.faceSommets[a]];
+					for (uint32 c = a + 1u; c + 1u < z; ++c) {
+						const math::NkVec3f &p1 = X[d.base.faceSommets[c]], &p2 = X[d.base.faceSommets[c + 1u]];
+						const float64 u0 = p1.x - p0.x, u1 = p1.y - p0.y, u2 = p1.z - p0.z;
+						const float64 v0 = p2.x - p0.x, v1 = p2.y - p0.y, v2 = p2.z - p0.z;
+						const float64 n0 = u1 * v2 - u2 * v1, n1 = u2 * v0 - u0 * v2, n2 = u0 * v1 - u1 * v0;
+						const uint32 s3[3] = {d.base.faceSommets[a], d.base.faceSommets[c], d.base.faceSommets[c + 1u]};
+						for (uint32 t = 0; t < 3u; ++t) {
+							nrm[3u * s3[t]] += n0;
+							nrm[3u * s3[t] + 1u] += n1;
+							nrm[3u * s3[t] + 2u] += n2;
+						}
+					}
+				}
+			}
+
+			/// 0 sous a, 1 au-dessus de b, une marche douce entre les deux.
+			float64 Lisse(float64 x, float64 a, float64 b) {
+				if (x <= a)
+					return 0.0;
+				if (x >= b)
+					return 1.0;
+				const float64 s = (x - a) / (b - a);
+				return s * s * (3.0 - 2.0 * s);
+			}
+
 			/// (25/11, nkcharacter-visage-4) LA FENTE DES LEVRES ENTROUVERTE de `h` (decision du coordinateur, 25/11 vers
 			/// 19 h 15 : 0,3 mm, dans NOTRE correction, sans toucher aux donnees de MakeHuman). Constat (sonde, v3) :
 			/// l'identite « homme » de MakeHuman croise les levres (8 paires de triangles, de 10 a 17 mm du stomion, sur la
@@ -1047,35 +1082,12 @@ namespace nkentseu {
 				const float64 W = wg > wd ? wg : wd;
 				if (W <= 0.0)
 					return;
-				// les normales des sommets du corps (faces du groupe body, en eventail, comme les bancs)
+				// les normales des sommets du corps (faces du groupe body, en eventail, comme les bancs) ; (06/12) la
+				// boucle a DEMENAGE dans NormalesCorps, inchangee (LevresContactOrigines s'en sert aussi)
 				NkVector<float64> nrm;
-				nrm.Resize(3u * X.Size(), 0.0);
-				const NkString corpsNom("body");
-				for (uint32 fa = 0; fa < d.base.NbFaces(); ++fa) {
-					if (!(d.base.groupes[d.base.faceGroupe[fa]] == corpsNom))
-						continue;
-					const uint32 a = d.base.faceDebut[fa], z = d.base.faceDebut[fa + 1u];
-					const math::NkVec3f &p0 = X[d.base.faceSommets[a]];
-					for (uint32 c = a + 1u; c + 1u < z; ++c) {
-						const math::NkVec3f &p1 = X[d.base.faceSommets[c]], &p2 = X[d.base.faceSommets[c + 1u]];
-						const float64 u0 = p1.x - p0.x, u1 = p1.y - p0.y, u2 = p1.z - p0.z;
-						const float64 v0 = p2.x - p0.x, v1 = p2.y - p0.y, v2 = p2.z - p0.z;
-						const float64 n0 = u1 * v2 - u2 * v1, n1 = u2 * v0 - u0 * v2, n2 = u0 * v1 - u1 * v0;
-						const uint32 s3[3] = {d.base.faceSommets[a], d.base.faceSommets[c], d.base.faceSommets[c + 1u]};
-						for (uint32 t = 0; t < 3u; ++t) {
-							nrm[3u * s3[t]] += n0;
-							nrm[3u * s3[t] + 1u] += n1;
-							nrm[3u * s3[t] + 2u] += n2;
-						}
-					}
-				}
+				NormalesCorps(d, X, nrm);
 				auto lisse = [](float64 x, float64 a, float64 b) -> float64 {
-					if (x <= a)
-						return 0.0;
-					if (x >= b)
-						return 1.0;
-					const float64 s = (x - a) / (b - a);
-					return s * s * (3.0 - 2.0 * s);
+					return Lisse(x, a, b);
 				};
 				// decimetres : 2,5 et 5 mm ; 20 mm derriere, 5 mm devant
 				const float64 yPlein = 0.025, yMax = 0.05, zArriere = -0.2, zAvant = 0.05, nyPlein = 0.9;
@@ -1113,6 +1125,251 @@ namespace nkentseu {
 				}
 				rapport[0] = (float64)n;
 				rapport[1] = pire;
+			}
+
+			/// (06/12/2026, nkcharacter-modele-2 ; decision du coordinateur du 06/12) Les cibles ANCREES par la regle des
+			/// levres ci-dessous : l'epaisseur et le volume (mouth-upperlip-height, mouth-lowerlip-height,
+			/// mouth-upperlip-volume, mouth-lowerlip-volume ; `nom` ou `nom:max`). Toute autre cible (position, taille,
+			/// forme de la bouche, menton, machoire) reste dans la reference : la ligne de contact la suit.
+			bool LevreAncree(const char *nom) {
+				const char *mots[2] = {"lip-height", "lip-volume"};
+				for (uint32 m = 0; m < 2u; ++m)
+					for (const char *s = nom; *s && *s != ':'; ++s) {
+						usize k = 0;
+						while (mots[m][k] && s[k] == mots[m][k])
+							++k;
+						if (!mots[m][k])
+							return true;
+					}
+				return false;
+			}
+
+			/// (06/12/2026, nkcharacter-modele-1 ; la question du 25/11, tranchee par l'ordre de Rodolf du 06/12 : « finir
+			/// les levres de la femme africaine ») LES FACES DE CONTACT DES LEVRES SUR LES ORIGINES 1/3. Constat (visage-4,
+			/// sonde) : la cible d'identite AFRICAINE de MakeHuman epaissit le vermillon vers l'INTERIEUR ; les deux levres se
+			/// recouvrent d'environ 2 mm (166 paires de triangles, de 10 a 25 mm du stomion, z -5 mm, jusqu'au coin), ce que
+			/// les 0,3 mm de LevresEntrouvertes ne reglent pas. Regle (prototype proto_levres_afr.py du 25/11 : homme africain
+			/// 168 -> 4 paires) : dans la bande de la bouche de LevresEntrouvertes (memes bornes, meme coin ferme), le poids
+			/// w = bande * min(|ny| / 0,9 ; 1) ne prend que les faces de CONTACT (normale verticale) ; les faces avant
+			/// (ny ~ 0) gardent le volume africain. La hauteur de chaque sommet par rapport au stomion perd la part que
+			/// l'identite y ajoute : y -= w * ((G.y - G_sto.y) - (R.y - R_sto.y)), G la forme globale de la personne, R son
+			/// IDENTITE SEULE (macros, sans modificateur) aux origines 1/3 (voir l'appel). Les zones et les paupieres (deja
+			/// dans X) ne sont pas defaites. Origines 1/3 sans modificateur : R = G, rien ne bouge (au bit). `rapport` : sommets bouges, deplacement maximal (unites de la base).
+			/// (06/12, nkcharacter-modele-2, decision du coordinateur) R n'est plus l'identite seule : c'est la personne
+			/// ENTIERE aux origines 1/3, moins les cibles d'epaisseur et de volume des levres (LevreAncree). La ligne de
+			/// contact SUIT donc la position et la taille de la bouche ; seules les origines, l'epaisseur et le volume sont
+			/// ancres. L'ancienne reference reste la contre-epreuve NK_CS_LEVRES_ANCRER_TOUT=1 (voir l'appel).
+			void LevresContactOrigines(const NkAvMhDonnees &d, const NkVector<math::NkVec3f> &G,
+									   const NkVector<math::NkVec3f> &R, NkVector<math::NkVec3f> &X, float64 rapport[2]) {
+				rapport[0] = 0.0;
+				rapport[1] = 0.0;
+				const uint32 kSto = 520u, kChG = 7128u, kChD = 368u;
+				if (d.corps.Size() <= kChG || d.corps.Size() <= kSto || d.corps.Size() <= kChD)
+					return;
+				const math::NkVec3f st = X[d.corps[kSto]], cg = X[d.corps[kChG]], cd = X[d.corps[kChD]];
+				const float64 wg = math::NkFabs((float64)cg.x - (float64)st.x);
+				const float64 wd = math::NkFabs((float64)cd.x - (float64)st.x);
+				const float64 W = wg > wd ? wg : wd;
+				if (W <= 0.0)
+					return;
+				const float64 gSto = (float64)G[d.corps[kSto]].y;
+				const float64 rSto = (float64)R[d.corps[kSto]].y;
+				NkVector<float64> nrm;
+				NormalesCorps(d, X, nrm);
+				const float64 yPlein = 0.025, yMax = 0.05, zArriere = -0.2, zAvant = 0.05, nyPlein = 0.9;
+				NkVector<float64> dyv;
+				dyv.Resize(d.corps.Size(), 0.0);
+				for (usize q = 0; q < d.corps.Size(); ++q) {
+					const uint32 k = d.corps[q];
+					const float64 dx = math::NkFabs((float64)X[k].x - (float64)st.x);
+					const float64 dyy = math::NkFabs((float64)X[k].y - (float64)st.y);
+					const float64 dz = (float64)X[k].z - (float64)st.z;
+					if (dx > W || dyy > yMax || dz < zArriere || dz > zAvant)
+						continue;
+					const float64 l = math::NkSqrt(nrm[3u * k] * nrm[3u * k] + nrm[3u * k + 1u] * nrm[3u * k + 1u] +
+												   nrm[3u * k + 2u] * nrm[3u * k + 2u]);
+					if (l <= 0.0)
+						continue;
+					float64 ny = math::NkFabs(nrm[3u * k + 1u] / l) / nyPlein;
+					ny = ny > 1.0 ? 1.0 : ny;
+					const float64 w = (1.0 - Lisse(dx, 0.75 * W, W)) * (1.0 - Lisse(dyy, yPlein, yMax)) * ny;
+					const float64 part = ((float64)G[k].y - gSto) - ((float64)R[k].y - rSto);
+					if (w == 0.0 || part == 0.0)
+						continue;
+					dyv[q] = -w * part;
+				}
+				// appliquee APRES le calcul de toutes les normales
+				uint32 n = 0u;
+				float64 pire = 0.0;
+				for (usize q = 0; q < d.corps.Size(); ++q) {
+					if (dyv[q] == 0.0)
+						continue;
+					const uint32 k = d.corps[q];
+					X[k] = math::NkVec3f(X[k].x, (float32)((float64)X[k].y + dyv[q]), X[k].z);
+					const float64 a = math::NkFabs(dyv[q]);
+					pire = a > pire ? a : pire;
+					++n;
+				}
+				rapport[0] = (float64)n;
+				rapport[1] = pire;
+			}
+
+			/// (06/12/2026, nkcharacter-modele-3) LES PLIS DES ORIGINES. Constat (c1_cause.py, retournees.py, banc_melanges.py) :
+			/// les cibles d'ORIGINE de MakeHuman elles-memes retournent des faces, toutes nos regles coupees (femme africaine
+			/// pure 14 : commissures et canthus externe ; homme asiatique pur 32 ; caucasienne 6) ; un melange d'origines n'en a
+			/// pas. Regle, pour TOUTE personne (toutes origines, tous melanges) : D = G - R, la part que les origines ajoutent
+			/// (R : la meme personne aux origines 1/3) ; une face (eventail depuis son premier sommet, comme la mesure) est
+			/// PLIEE si sa normale dans X s'oppose a celle de X - D (la meme personne, nos regles comprises, sans la part des
+			/// origines). Chaque sommet d'une face pliee perd une fraction `a` de sa part d'origine (a += 0,1 par tour, au plus
+			/// 1 : le plus petit facteur qui defait le pli, au dixieme) ; les autres sommets des faces qui le touchent en
+			/// perdent au moins a/2 (la reprise reste douce) ; on recommence tant qu'une face est pliee (a = 1 sur ses trois
+			/// sommets : elle EST la face de X - D, donc non pliee). Un sommet que rien ne touche ne bouge pas (au bit).
+			/// `rapport` : sommets bouges, deplacement maximal (unites de la base), tours, faces pliees au depart, faces
+			/// encore pliees a la fin.
+			/// (06/12, 1re mesure, levres12/plis) La part d'origine ENTIERE porte aussi la forme d'ensemble du corps (taille,
+			/// proportions : jusqu'a 9 cm a la tete) : en reprendre une fraction sur une plaque cisaille son bord, les plis
+			/// se propagent (3 187 sommets, 64 tours, C1 8 -> 22). On ne reprend donc que la part LOCALE : D moins sa
+			/// moyenne lissee (20 moyennes sur les voisins, une douzaine de mm) ; le pli se juge toujours contre X - D.
+			void PlisOrigines(const NkAvMhDonnees &d, const NkVector<math::NkVec3f> &G, const NkVector<math::NkVec3f> &R,
+							  NkVector<math::NkVec3f> &X, float64 rapport[5]) {
+				for (uint32 k = 0; k < 5u; ++k)
+					rapport[k] = 0.0;
+				const usize n = X.Size();
+				if (G.Size() != n || R.Size() != n)
+					return;
+				const NkVector<math::NkVec3f> X0 = X;
+				NkVector<float64> a;
+				a.Resize(n, 0.0);
+				NkVector<uint8> pli;
+				pli.Resize(n, (uint8)0u);
+				const NkString corpsNom("body");
+				// la part locale : Dl = D - lisse(D)
+				NkVector<float64> Dl, Dm, acc;
+				Dl.Resize(3u * n, 0.0);
+				for (usize k = 0; k < n; ++k) {
+					Dl[3u * k] = (float64)G[k].x - (float64)R[k].x;
+					Dl[3u * k + 1u] = (float64)G[k].y - (float64)R[k].y;
+					Dl[3u * k + 2u] = (float64)G[k].z - (float64)R[k].z;
+				}
+				Dm = Dl;
+				for (uint32 it = 0; it < 20u; ++it) {
+					acc.Clear();
+					acc.Resize(4u * n, 0.0);
+					for (uint32 fa = 0; fa < d.base.NbFaces(); ++fa) {
+						if (!(d.base.groupes[d.base.faceGroupe[fa]] == corpsNom))
+							continue;
+						const uint32 deb = d.base.faceDebut[fa], fin = d.base.faceDebut[fa + 1u];
+						for (uint32 c = deb; c < fin; ++c)
+							for (uint32 e = deb; e < fin; ++e) {
+								const uint32 i = d.base.faceSommets[c], j = d.base.faceSommets[e];
+								acc[4u * i] += Dm[3u * j];
+								acc[4u * i + 1u] += Dm[3u * j + 1u];
+								acc[4u * i + 2u] += Dm[3u * j + 2u];
+								acc[4u * i + 3u] += 1.0;
+							}
+					}
+					for (usize k = 0; k < n; ++k)
+						if (acc[4u * k + 3u] > 0.0)
+							for (uint32 c = 0; c < 3u; ++c)
+								Dm[3u * k + c] = acc[4u * k + c] / acc[4u * k + 3u];
+				}
+				for (usize k = 0; k < 3u * n; ++k)
+					Dl[k] -= Dm[k];
+				// la position d'un sommet qui a perdu la fraction f de sa part d'origine LOCALE. 1re version (gardee) :
+				//   X0 - f * (G - R), la part entiere (voir plus haut pourquoi elle propageait les plis)
+				auto Pos = [&](usize k, float64 f) -> math::NkVec3f {
+					return math::NkVec3f((float32)((float64)X0[k].x - f * Dl[3u * k]),
+										 (float32)((float64)X0[k].y - f * Dl[3u * k + 1u]),
+										 (float32)((float64)X0[k].z - f * Dl[3u * k + 2u]));
+				};
+				// la reference du pli : R, la meme personne aux origines 1/3. (2e mesure, plis_essai : contre X - D, les plis
+				// du canthus externe de la femme africaine n'etaient pas vus, X - D portant les regles calculees pour ses
+				// origines ; 12 retournees restaient, 0 a la meme personne aux origines 1/3.) 2e version, gardee :
+				//   X0 - (G - R), la part d'origine entiere otee de X
+				// (3e mesure, plis_essai : contre R, la femme africaine garde 12 retournees au canthus externe : R, SANS nos
+				// regles, y est lui-meme plie quand les yeux sont grands ; la regle des paupieres le deplie aux origines 1/3,
+				// pas avec les origines africaines : la cause est la RENCONTRE regle des paupieres x origines, pas la part
+				// d'origine seule. Essai ecarte, garde : la BASE hm08 comme reference,
+				//   return d.base.sommets[k];
+				// 28 a 66 faces pliees au depart sur tout le corps, 64 tours sans converger, femme africaine 13.) On garde R.
+				auto Ref = [&](usize k) -> math::NkVec3f { return R[k]; };
+				auto Normale = [](const math::NkVec3f &p0, const math::NkVec3f &p1, const math::NkVec3f &p2, float64 o[3]) {
+					const float64 u0 = p1.x - p0.x, u1 = p1.y - p0.y, u2 = p1.z - p0.z;
+					const float64 v0 = p2.x - p0.x, v1 = p2.y - p0.y, v2 = p2.z - p0.z;
+					o[0] = u1 * v2 - u2 * v1;
+					o[1] = u2 * v0 - u0 * v2;
+					o[2] = u0 * v1 - u1 * v0;
+				};
+				// les faces pliees de X contre X - D ; leurs sommets marques dans `pli`
+				auto Compter = [&]() -> uint32 {
+					uint32 pliees = 0u;
+					for (uint32 fa = 0; fa < d.base.NbFaces(); ++fa) {
+						if (!(d.base.groupes[d.base.faceGroupe[fa]] == corpsNom))
+							continue;
+						const uint32 deb = d.base.faceDebut[fa], fin = d.base.faceDebut[fa + 1u];
+						for (uint32 c = deb + 1u; c + 1u < fin; ++c) {
+							const uint32 s3[3] = {d.base.faceSommets[deb], d.base.faceSommets[c], d.base.faceSommets[c + 1u]};
+							float64 nx[3], nr[3];
+							Normale(X[s3[0]], X[s3[1]], X[s3[2]], nx);
+							Normale(Ref(s3[0]), Ref(s3[1]), Ref(s3[2]), nr);
+							if (nx[0] * nr[0] + nx[1] * nr[1] + nx[2] * nr[2] < 0.0) {
+								++pliees;
+								for (uint32 t = 0; t < 3u; ++t)
+									pli[s3[t]] = 1u;
+							}
+						}
+					}
+					return pliees;
+				};
+				for (uint32 tour = 0; tour < 64u; ++tour) {
+					const uint32 pliees = Compter();
+					if (tour == 0u)
+						rapport[3] = (float64)pliees;
+					if (pliees == 0u)
+						break;
+					rapport[2] = (float64)(tour + 1u);
+					NkVector<float64> a2 = a;
+					for (usize k = 0; k < n; ++k)
+						if (pli[k])
+							a2[k] = a[k] + 0.1 > 1.0 ? 1.0 : a[k] + 0.1;
+					for (uint32 fa = 0; fa < d.base.NbFaces(); ++fa) {
+						if (!(d.base.groupes[d.base.faceGroupe[fa]] == corpsNom))
+							continue;
+						const uint32 deb = d.base.faceDebut[fa], fin = d.base.faceDebut[fa + 1u];
+						float64 m = 0.0;
+						for (uint32 c = deb; c < fin; ++c)
+							if (pli[d.base.faceSommets[c]] && a2[d.base.faceSommets[c]] > m)
+								m = a2[d.base.faceSommets[c]];
+						if (m <= 0.0)
+							continue;
+						for (uint32 c = deb; c < fin; ++c) {
+							const uint32 j = d.base.faceSommets[c];
+							if (!pli[j] && a2[j] < 0.5 * m)
+								a2[j] = 0.5 * m;
+						}
+					}
+					for (usize k = 0; k < n; ++k) {
+						pli[k] = 0u;
+						a[k] = a2[k];
+						if (a[k] > 0.0)
+							X[k] = Pos(k, a[k]);
+					}
+				}
+				uint32 bouges = 0u;
+				float64 pire = 0.0;
+				for (usize k = 0; k < n; ++k) {
+					if (a[k] <= 0.0)
+						continue;
+					const float64 dx = (float64)X[k].x - (float64)X0[k].x, dy = (float64)X[k].y - (float64)X0[k].y,
+								  dz = (float64)X[k].z - (float64)X0[k].z;
+					const float64 l = math::NkSqrt(dx * dx + dy * dy + dz * dz);
+					if (l > 0.0)
+						++bouges;
+					pire = l > pire ? l : pire;
+				}
+				rapport[0] = (float64)bouges;
+				rapport[1] = pire;
+				rapport[4] = (float64)Compter();
 			}
 
 		} // namespace
@@ -1474,6 +1731,54 @@ namespace nkentseu {
 									   rg[c][4], globeFixe ? 1.0 : (double)p.globeBorne);
 					}
 			}
+			// (06/12, nkcharacter-modele-1) les faces de contact des levres sur les origines 1/3 (LevresContactOrigines),
+			// AVANT la fente ; NK_CS_LEVRES_ORIGINES_LIBRES=1 : la contre-epreuve (les levres de l'identite, v4 au bit)
+			const char *originesLibres = env::GetEnvVar("NK_CS_LEVRES_ORIGINES_LIBRES");
+			if (originesLibres && originesLibres[0] == '1') {
+				NkPrintfSortie("[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_ORIGINES_LIBRES) : les levres gardent leurs origines\n");
+			} else {
+				NkAvMhReglages r13 = p.global;
+				r13.macro[kNkAvMhAfricaine] = 1.f / 3.f;
+				r13.macro[kNkAvMhAsiatique] = 1.f / 3.f;
+				r13.macro[kNkAvMhCaucasienne] = 1.f / 3.f;
+				// (06/12, 1re mesure : la reference « origines 1/3 AVEC les modificateurs » laissait 24 paires sur 88 chez la
+				// femme africaine, toutes a la bouche : levres_epaisseur (mouth-*lip-height) croise aussi les faces de
+				// contact. Gardee ici en commentaire :
+				//   const bool deja = <les trois origines deja a 1/3> ; if (!deja) NkAvMhConstruire(d, r13, R13, ...) )
+				// La reference est donc l'IDENTITE SEULE aux origines 1/3 (les macros, sans modificateur), comme le prototype
+				// du 25/11 (88 -> 0). Toute epaisseur de levre va vers l'EXTERIEUR ; un deplacement d'ensemble de la bouche
+				// (menton, machoire) ne compte pas (hauteurs relatives au stomion). Origines 1/3 sans modificateur : R = G,
+				// rien ne bouge (au bit).
+				// (06/12, nkcharacter-modele-2, decision du coordinateur) Cette reference annulait, sur les faces de contact,
+				// TOUT modificateur qui deplace les levres (hauteur, largeur, avancee de la bouche, menton...), pour tout le
+				// monde. Le principe reste (epaisseur et volume vers l'exterieur) mais la reference est desormais la personne
+				// ENTIERE aux origines 1/3, MOINS les cibles d'epaisseur et de volume (LevreAncree) : la ligne de contact
+				// suit la position et la taille de la bouche. Sans ancre (origines 1/3, ni epaisseur ni volume) : R = G, rien
+				// ne bouge (au bit). NK_CS_LEVRES_ANCRER_TOUT=1 : la contre-epreuve, la reference « identite seule » d'avant.
+				const char *ancrerTout = env::GetEnvVar("NK_CS_LEVRES_ANCRER_TOUT");
+				const bool toutAncre = ancrerTout && ancrerTout[0] == '1';
+				if (toutAncre) {
+					NkPrintfSortie("[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_ANCRER_TOUT) : la reference des levres est "
+								   "l'identite seule\n");
+				} else {
+					r13.cibles.Clear();
+					for (usize s = 0; s < p.global.cibles.Size(); ++s)
+						if (!LevreAncree(p.global.cibles[s].nom))
+							r13.cibles.PushBack(p.global.cibles[s]);
+				}
+				{
+					NkAvMhBilan b13;
+					NkVector<math::NkVec3f> R13;
+					if (!NkAvMhConstruire(d, r13, R13, b13, pq, sizeof(pq), couper, toutAncre)) {
+						NkPrintfSortie("[source-mh] ECHEC : reference aux origines 1/3 : %s\n", pq);
+						return 2;
+					}
+					float64 ro[2] = {0.0, 0.0};
+					LevresContactOrigines(d, G, R13, X, ro);
+					NkPrintfSortie("[source-mh] levres sur les origines 1/3 : %u sommets, %.3f mm au plus\n", (unsigned)ro[0],
+								   100.0 * ro[1]);
+				}
+			}
 			// (visage-4) la fente des levres entrouverte de 0,3 mm (LevresEntrouvertes) ; NK_CS_LEVRES_JOINTES=1 : la
 			// contre-epreuve (les levres telles que MakeHuman les pose, v3 au bit)
 			const char *jointes = env::GetEnvVar("NK_CS_LEVRES_JOINTES");
@@ -1484,6 +1789,30 @@ namespace nkentseu {
 				LevresEntrouvertes(d, X, 0.003, rl);
 				NkPrintfSortie("[source-mh] levres entrouvertes de 0,3 mm : %u sommets, %.3f mm au plus\n", (unsigned)rl[0],
 							   100.0 * rl[1]);
+			}
+			// (06/12, nkcharacter-modele-3) les faces que les cibles d'origine plient (PlisOrigines), en DERNIER : aucune
+			// regle ne les replie apres ; NK_CS_PLIS_LIBRES=1 : la contre-epreuve (les plis des origines restent). Origines
+			// deja a 1/3 : la part d'origine est nulle, rien ne bouge (la reference n'est pas construite).
+			const char *plisLibres = env::GetEnvVar("NK_CS_PLIS_LIBRES");
+			if (plisLibres && plisLibres[0] == '1') {
+				NkPrintfSortie("[source-mh] CONTRE-EPREUVE (NK_CS_PLIS_LIBRES) : les plis des origines restent\n");
+			} else if (!(p.global.macro[kNkAvMhAfricaine] == 1.f / 3.f && p.global.macro[kNkAvMhAsiatique] == 1.f / 3.f &&
+						 p.global.macro[kNkAvMhCaucasienne] == 1.f / 3.f)) {
+				NkAvMhReglages ro = p.global;
+				ro.macro[kNkAvMhAfricaine] = 1.f / 3.f;
+				ro.macro[kNkAvMhAsiatique] = 1.f / 3.f;
+				ro.macro[kNkAvMhCaucasienne] = 1.f / 3.f;
+				NkAvMhBilan bo;
+				NkVector<math::NkVec3f> Ro;
+				if (!NkAvMhConstruire(d, ro, Ro, bo, pq, sizeof(pq), couper)) {
+					NkPrintfSortie("[source-mh] ECHEC : reference des plis aux origines 1/3 : %s\n", pq);
+					return 2;
+				}
+				float64 rp[5] = {0.0, 0.0, 0.0, 0.0, 0.0};
+				PlisOrigines(d, G, Ro, X, rp);
+				NkPrintfSortie("[source-mh] plis des origines : %u faces pliees au depart, %u sommets, %.3f mm au plus, %u "
+							   "tours, %u encore pliees\n",
+							   (unsigned)rp[3], (unsigned)rp[0], 100.0 * rp[1], (unsigned)rp[2], (unsigned)rp[4]);
 			}
 			NkVector<math::NkVec3f> corps;
 			float64 dy = 0.0;

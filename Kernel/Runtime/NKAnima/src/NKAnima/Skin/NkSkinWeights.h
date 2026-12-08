@@ -73,6 +73,10 @@ namespace nkentseu {
 				uint32 Prune(float32 seuil);
 				/// Les 4 plus fortes, triees, normalisees -- ce que le GPU recoit.
 				void ToGpu(uint32 v, float32 idx[4], float32 w[4]) const;
+				/// (08/12/2026, etude-rig-tripo-8) Les kSlots cases, triees par poids decroissant, SANS
+				/// renormaliser (la somme du document) : l'export ecrit les 4 premieres dans JOINTS_0 et les
+				/// 4 suivantes dans JOINTS_1. ToGpu, lui, jette les cases 5 a 8 (CRITERES_8, L).
+				void ToGpuAll(uint32 v, float32 idx[kSlots], float32 w[kSlots]) const;
 				void FromGpu(uint32 v, const float32 idx[4], const float32 w[4]);
 				/// Un os a disparu (`remap` : ancien -> nouveau, -1 retire) ; son poids
 				/// passe a `heritier[ancien]` s'il est >= 0 (le parent, en general).
@@ -107,6 +111,10 @@ namespace nkentseu {
 				uint32 voxelResolution = 72; ///< voxels sur la plus grande dimension
 				float32 falloff = 4.f;		 ///< exposant de la decroissance geodesique
 				uint32 smoothPasses = 2;	 ///< lissages finaux sur la surface (voxels)
+				/// (08/12/2026, etude-rig-tripo-19, D8) chaleur : quand le point de l'os le plus proche d'un sommet
+				/// tombe HORS du volume (os mal place, par exemple l'epaule derriere le dos), la visibilite se
+				/// teste vers le point du segment le plus proche de lui qui est DANS le volume. Faux : comme avant.
+				bool visibiliteInterieure = false;
 		};
 
 		struct NkAutoWeightReport {

@@ -46,6 +46,12 @@ namespace nkentseu {
 				NkShapeKeySet shapes;
 				NkVector<NkRigLandmark> landmarks;
 				NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoide;
+				/// (08/12/2026, etude-rig-tripo-19, D8) poids par la chaleur : visibilite vers la partie de l'os qui
+				/// est DANS le volume (NkAutoWeightOptions::visibiliteInterieure). Faux par defaut : la chaleur d'avant.
+				bool poidsVisibiliteInterieure = false;
+				/// (08/12/2026, etude-rig-tripo-20, D8) reperes : la profondeur de l'epaule au milieu du corps
+				/// (NkAutoRigOptions::reperesDansLeVolume). Faux par defaut : les reperes d'avant.
+				bool reperesDansLeVolume = false;
 				NkVector<NkRigControl> controls;
 				/// La SYMETRIE X des gestes (os, reperes, peinture, sculpture).
 				bool symetrie = true;

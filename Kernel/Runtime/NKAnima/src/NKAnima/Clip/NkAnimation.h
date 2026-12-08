@@ -526,12 +526,26 @@ namespace nkentseu {
 				float32 ppVignette = 0.f;
 		};
 
+		// (08/12/2026, etude-rig-tripo-12) Les os de torsion appartiennent au SQUELETTE (NKAnima/Rig/NkTwistConstraint.h) :
+		// declaree ici sans inclure Rig, le lecteur ne garde qu'un pointeur.
+		class NkTwistConstraint;
+
 		// =========================================================================
 		// NkAnimationPlayer — joue un NkAnimationClip
 		// =========================================================================
 		class NkAnimationPlayer {
 			public:
 				NkString name;
+
+				/// (08/12/2026, etude-rig-tripo-12) La contrainte de torsion du squelette (nullptr : aucune), appliquee
+				/// dans Update APRES l'echantillonnage et le melange, a TOUT clip : un clip ne porte pas les os de
+				/// torsion, ils suivent leur source et leur part ecrites dans le squelette. Le lecteur ne la possede pas.
+				void SetTwist(const NkTwistConstraint *twist) {
+					mTwist = twist;
+				}
+				const NkTwistConstraint *GetTwist() const {
+					return mTwist;
+				}
 
 				void SetClip(const NkAnimationClip *clip, bool autoResize = true);
 				/// (05/10) Le MEME clip, deplace en memoire : le pointeur suit, le temps reste.
@@ -581,6 +595,7 @@ namespace nkentseu {
 				}
 
 			private:
+				const NkTwistConstraint *mTwist = nullptr; ///< (08/12/2026) la torsion du squelette, non possedee
 				const NkAnimationClip *mClip = nullptr;
 				const NkAnimationClip *mNextClip = nullptr;
 				float32 mTime = 0.f;
@@ -624,6 +639,19 @@ namespace nkentseu {
 				NkString name;
 
 				// Ajoute un clip a la position parametrique `pos` (insertion triee).
+				/// (08/12/2026, etude-rig-tripo-13) La contrainte de torsion du squelette (nullptr : aucune), appliquee
+				/// a la fin d'Update, APRES le melange et la FK, par le meme chemin que NkAnimationPlayer (ApplyToSkin).
+				void SetTwist(const NkTwistConstraint *twist) {
+					mTwist = twist;
+				}
+				const NkTwistConstraint *GetTwist() const {
+					return mTwist;
+				}
+
+			private:
+				const NkTwistConstraint *mTwist = nullptr; ///< (08/12/2026) la torsion du squelette, non possedee
+
+			public:
 				void AddClip(const NkAnimationClip *clip, float32 pos);
 
 				// Parametre de blend (clampe sur [posMin, posMax]).
@@ -697,6 +725,19 @@ namespace nkentseu {
 			public:
 				NkString name;
 
+				/// (08/12/2026, etude-rig-tripo-13) La contrainte de torsion du squelette (nullptr : aucune), appliquee
+				/// a la fin d'Update, APRES le melange et la FK, par le meme chemin que NkAnimationPlayer (ApplyToSkin).
+				void SetTwist(const NkTwistConstraint *twist) {
+					mTwist = twist;
+				}
+				const NkTwistConstraint *GetTwist() const {
+					return mTwist;
+				}
+
+			private:
+				const NkTwistConstraint *mTwist = nullptr; ///< (08/12/2026) la torsion du squelette, non possedee
+
+			public:
 				void AddClip(const NkAnimationClip *clip, NkVec2f pos);
 				void SetParameter(NkVec2f p);
 
@@ -982,6 +1023,19 @@ namespace nkentseu {
 				void SetPseudoPosition(int32 machine, int32 pseudo, float32 x, float32 y);
 				bool GetPseudoPosition(int32 machine, int32 pseudo, float32 &x, float32 &y) const;
 
+				/// (08/12/2026, etude-rig-tripo-13) La contrainte de torsion du squelette (nullptr : aucune), appliquee
+				/// a la fin d'Update, APRES l'etat, le fondu et la FK, par le meme chemin que NkAnimationPlayer.
+				void SetTwist(const NkTwistConstraint *twist) {
+					mTwist = twist;
+				}
+				const NkTwistConstraint *GetTwist() const {
+					return mTwist;
+				}
+
+			private:
+				const NkTwistConstraint *mTwist = nullptr; ///< (08/12/2026) la torsion du squelette, non possedee
+
+			public:
 				void Update(float32 dt);
 
 				const NkAnimationState &GetState() const {
