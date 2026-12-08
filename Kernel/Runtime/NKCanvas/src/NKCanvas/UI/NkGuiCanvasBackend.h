@@ -449,6 +449,28 @@ namespace nkentseu {
 						tex = nullptr;
 						(void)mImages.Erase(mImages.Begin() + rang);
 					}
+					// (mips-1) Le reglage « niveaux reduits » de cet identifiant a change depuis la creation : la texture est
+					// refaite (le moteur de jeu pose le reglage par NkMipmapsPoserImage AVANT de televerser).
+					const bool veutNiveaux = renderer::NkMipmapsImageDemandee(texId);
+					if (tex && tex->GetMipmaps() != veutNiveaux) {
+						memory::NkGetDefaultAllocator().Delete(tex);
+						tex = nullptr;
+						(void)mImages.Erase(mImages.Begin() + rang);
+					}
+					if (!tex && veutNiveaux) {
+						auto &alloc = memory::NkGetDefaultAllocator();
+						tex = alloc.New<renderer::NkTexture>();
+						if (!tex)
+							return false;
+						tex->SetMipmaps(true);
+						if (!tex->LoadFromRGBA(*mRenderer, rgba, static_cast<uint32>(w), static_cast<uint32>(h))) {
+							alloc.Delete(tex);
+							return false;
+						}
+						tex->SetFilter(renderer::NkTextureFilter::NK_LINEAR);
+						mImages.PushBack(ImgTex{texId, tex});
+						return true;
+					}
 					if (!tex) {
 						auto &alloc = memory::NkGetDefaultAllocator();
 						tex = alloc.New<renderer::NkTexture>();

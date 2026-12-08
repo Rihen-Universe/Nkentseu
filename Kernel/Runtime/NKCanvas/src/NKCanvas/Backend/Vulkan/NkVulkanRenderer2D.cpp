@@ -160,7 +160,7 @@ namespace nkentseu {
 			// Pas optimal (stall complet), mais simple et correct pour A.7.
 			// A revisiter avec un transfer queue + fences si on passe en hot path.
 			bool VkTexUploadPixels(VkImage image, uint32 dstX, uint32 dstY, uint32 width, uint32 height,
-								   const uint8 *rgba, bool transitionFromUndefined) {
+								   const uint8 *rgba, bool transitionFromUndefined, uint32 mipLevel = 0) {
 				VkDevice dev = gVkTexRegistry.device;
 				VkPhysicalDevice phys = gVkTexRegistry.physicalDevice;
 				VkQueue queue = gVkTexRegistry.graphicsQueue;
@@ -238,7 +238,7 @@ namespace nkentseu {
 				b1.image = image;
 				b1.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
 				b1.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-				b1.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+				b1.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, mipLevel, 1, 0, 1}; // (mips-1) un niveau a la fois
 				vkCmdPipelineBarrier(cmd,
 									 transitionFromUndefined ? VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT
 															 : VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
@@ -248,7 +248,7 @@ namespace nkentseu {
 				region.bufferOffset = 0;
 				region.bufferRowLength = 0;
 				region.bufferImageHeight = 0;
-				region.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+				region.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, mipLevel, 0, 1};
 				region.imageOffset = {(int32)dstX, (int32)dstY, 0};
 				region.imageExtent = {width, height, 1};
 				vkCmdCopyBufferToImage(cmd, staging, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
@@ -319,11 +319,13 @@ namespace nkentseu {
 		// ── NkTextureBackend dispatch — implementations statiques ──────────────────
 		// =============================================================================
 
-		uint32 NkVulkanRenderer2D::CreateVulkanTexture(uint32 w, uint32 h, const uint8 *rgba) {
+		// (mips-1) Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
+		static uint32 VkCreerTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
 			VkDevice dev = gVkTexRegistry.device;
 			VkPhysicalDevice phys = gVkTexRegistry.physicalDevice;
-			if (!dev || !phys || !w || !h)
+			if (!dev || !phys || !w || !h || n == 0)
 				return 0;
+			const uint8 *rgba = niv[0];
 
 			// ── VkImage device-local (sampling + transfert dst) ──────────────────
 			VkImageCreateInfo ici{};
@@ -331,7 +333,7 @@ namespace nkentseu {
 			ici.imageType = VK_IMAGE_TYPE_2D;
 			ici.format = VK_FORMAT_R8G8B8A8_UNORM;
 			ici.extent = {w, h, 1};
-			ici.mipLevels = 1;
+			ici.mipLevels = n;
 			ici.arrayLayers = 1;
 			ici.samples = VK_SAMPLE_COUNT_1_BIT;
 			ici.tiling = VK_IMAGE_TILING_OPTIMAL;
@@ -365,7 +367,16 @@ namespace nkentseu {
 
 			// ── Upload des pixels (UNDEFINED -> TRANSFER_DST -> SHADER_READ_ONLY) ─
 			if (rgba) {
-				if (!VkTexUploadPixels(entry.image, 0, 0, w, h, rgba, true)) {
+				bool ok = true;
+				for (uint32 l = 0; l < n && ok; ++l) { // (mips-1) un envoi par niveau (n = 1 : un seul, comme avant)
+					uint32 lw = w >> l, lh = h >> l;
+					if (lw == 0)
+						lw = 1;
+					if (lh == 0)
+						lh = 1;
+					ok = niv[l] && VkTexUploadPixels(entry.image, 0, 0, lw, lh, niv[l], true, l);
+				}
+				if (!ok) {
 					vkDestroyImage(dev, entry.image, nullptr);
 					vkFreeMemory(dev, entry.memory, nullptr);
 					return 0;
@@ -412,7 +423,7 @@ namespace nkentseu {
 			ivci.image = entry.image;
 			ivci.viewType = VK_IMAGE_VIEW_TYPE_2D;
 			ivci.format = VK_FORMAT_R8G8B8A8_UNORM;
-			ivci.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+			ivci.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, n, 0, 1};
 			if (vkCreateImageView(dev, &ivci, nullptr, &entry.view) != VK_SUCCESS) {
 				vkDestroyImage(dev, entry.image, nullptr);
 				vkFreeMemory(dev, entry.memory, nullptr);
@@ -432,6 +443,16 @@ namespace nkentseu {
 			}
 			entries.PushBack(entry);
 			return (uint32)entries.Size() - 1;
+		}
+
+		uint32 NkVulkanRenderer2D::CreateVulkanTexture(uint32 w, uint32 h, const uint8 *rgba) {
+			const uint8 *niv[1] = {rgba};
+			return VkCreerTextureN(w, h, 1u, niv);
+		}
+
+		// (mips-1) NkTextureBackend::CreateMips. Le sampler est partage et deja trilineaire (maxLod illimite).
+		static uint32 VkCreerTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
+			return VkCreerTextureN(w, h, n, niv);
 		}
 
 		void NkVulkanRenderer2D::UpdateVulkanTexture(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h,
@@ -538,6 +559,7 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkVulkanRenderer2D::CreateVulkanTexture;
+				backend.CreateMips = &VkCreerTextureMips; // (mips-1)
 				backend.Update = &NkVulkanRenderer2D::UpdateVulkanTexture;
 				backend.Destroy = &NkVulkanRenderer2D::DeleteVulkanTexture;
 				backend.SetFilter = &NkVulkanRenderer2D::SetVulkanTextureFilter;

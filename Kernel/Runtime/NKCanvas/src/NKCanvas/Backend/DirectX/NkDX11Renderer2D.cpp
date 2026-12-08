@@ -132,33 +132,42 @@ namespace nkentseu {
 				addr = D3D11_TEXTURE_ADDRESS_MIRROR;
 			sd.AddressU = sd.AddressV = sd.AddressW = addr;
 			sd.MinLOD = 0.f;
-			sd.MaxLOD = D3D11_FLOAT32_MAX;
+			// (mips-1) « au plus proche » ignore les niveaux reduits : le pixel art reste net (sans niveaux : sans effet)
+			sd.MaxLOD = (e->filter == NkTextureFilter::NK_NEAREST) ? 0.f : D3D11_FLOAT32_MAX;
 			gDX11Registry.device->CreateSamplerState(&sd, &e->sampler);
 		}
 
 		// =============================================================================
 		// Callbacks dispatch table NkTexture
 		// =============================================================================
-		uint32 NkDX11Renderer2D::CreateDX11Texture(uint32 w, uint32 h, const uint8 *rgba) {
-			if (!gDX11Registry.device || w == 0 || h == 0)
+		// (mips-1) Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
+		static uint32 DX11_CreerTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
+			if (!gDX11Registry.device || w == 0 || h == 0 || n == 0 || n > 16u)
 				return 0;
+			const uint8 *rgba = niv[0];
 
 			D3D11_TEXTURE2D_DESC td{};
 			td.Width = w;
 			td.Height = h;
-			td.MipLevels = 1;
+			td.MipLevels = n;
 			td.ArraySize = 1;
 			td.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 			td.SampleDesc.Count = 1;
 			td.Usage = D3D11_USAGE_DEFAULT;
 			td.BindFlags = D3D11_BIND_SHADER_RESOURCE;
 
-			D3D11_SUBRESOURCE_DATA init{};
-			init.pSysMem = rgba;
-			init.SysMemPitch = w * 4;
+			D3D11_SUBRESOURCE_DATA init[16]{};
+			for (uint32 l = 0; l < n; ++l) {
+				uint32 lw = w >> l, lh = h >> l;
+				(void)lh;
+				if (lw == 0)
+					lw = 1;
+				init[l].pSysMem = niv[l];
+				init[l].SysMemPitch = lw * 4;
+			}
 
 			ID3D11Texture2D *tex = nullptr;
-			HRESULT hr = gDX11Registry.device->CreateTexture2D(&td, rgba ? &init : nullptr, &tex);
+			HRESULT hr = gDX11Registry.device->CreateTexture2D(&td, rgba ? init : nullptr, &tex);
 			if (FAILED(hr) || !tex)
 				return 0;
 
@@ -166,7 +175,7 @@ namespace nkentseu {
 			sd.Format = td.Format;
 			sd.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
 			sd.Texture2D.MostDetailedMip = 0;
-			sd.Texture2D.MipLevels = 1;
+			sd.Texture2D.MipLevels = n;
 
 			ID3D11ShaderResourceView *srv = nullptr;
 			hr = gDX11Registry.device->CreateShaderResourceView(tex, &sd, &srv);
@@ -186,6 +195,16 @@ namespace nkentseu {
 
 			gDX11Registry.entries.PushBack(e);
 			return (uint32)gDX11Registry.entries.Size(); // ID 1-based
+		}
+
+		uint32 NkDX11Renderer2D::CreateDX11Texture(uint32 w, uint32 h, const uint8 *rgba) {
+			const uint8 *niv[1] = {rgba};
+			return DX11_CreerTextureN(w, h, 1u, niv);
+		}
+
+		// (mips-1) Texture avec niveaux reduits (NkTextureBackend::CreateMips).
+		static uint32 DX11_CreerTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
+			return DX11_CreerTextureN(w, h, n, niv);
 		}
 
 		void NkDX11Renderer2D::UpdateDX11Texture(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba) {
@@ -290,6 +309,7 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkDX11Renderer2D::CreateDX11Texture;
+				backend.CreateMips = &DX11_CreerTextureMips; // (mips-1)
 				backend.Update = &NkDX11Renderer2D::UpdateDX11Texture;
 				backend.Destroy = &NkDX11Renderer2D::DeleteDX11Texture;
 				backend.SetFilter = &NkDX11Renderer2D::SetDX11TextureFilter;

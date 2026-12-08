@@ -330,6 +330,8 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
+		static uint32 GL_CreerTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv); // (mips-1) plus bas
+
 		bool NkOpenGLRenderer2D::Initialize(NkIGraphicsContext *ctx) {
 			if (mIsValid) {
 				NK_GL2D_ERR("Already initialized");
@@ -394,6 +396,7 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkOpenGLRenderer2D::CreateGLTexture;
+				backend.CreateMips = &GL_CreerTextureMips; // (mips-1)
 				backend.Update = &NkOpenGLRenderer2D::UpdateGLTexture;
 				backend.Destroy = &NkOpenGLRenderer2D::DeleteGLTexture;
 				backend.SetFilter = &NkOpenGLRenderer2D::SetGLTextureFilter;
@@ -771,6 +774,47 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
+		// (mips-1) Les textures OpenGL qui portent des niveaux reduits (GLES n'a pas glGetTexLevelParameteriv : on les note).
+		static NkVector<uint32> &GL_IdsAvecNiveaux() {
+			static NkVector<uint32> ids;
+			return ids;
+		}
+		static bool GL_ALesNiveaux(uint32 id) {
+			NkVector<uint32> &v = GL_IdsAvecNiveaux();
+			for (usize i = 0; i < v.Size(); ++i)
+				if (v[i] == id)
+					return true;
+			return false;
+		}
+
+		// (mips-1) NkTextureBackend::CreateMips : tous les niveaux, calcules par NkBuildMipChain (aucun glGenerateMipmap).
+		static uint32 GL_CreerTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
+			if (w == 0 || h == 0 || n < 2u || !niv)
+				return 0;
+			GLuint id = 0;
+			glGenTextures(1, &id);
+			glBindTexture(GL_TEXTURE_2D, id);
+			glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+			for (uint32 l = 0; l < n; ++l) {
+				uint32 lw = w >> l, lh = h >> l;
+				if (lw == 0)
+					lw = 1;
+				if (lh == 0)
+					lh = 1;
+				glTexImage2D(GL_TEXTURE_2D, (GLint)l, GL_RGBA, (GLsizei)lw, (GLsizei)lh, 0, GL_RGBA, GL_UNSIGNED_BYTE, niv[l]);
+			}
+#ifdef GL_TEXTURE_MAX_LEVEL
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)(n - 1u));
+#endif
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+			GL_IdsAvecNiveaux().PushBack((uint32)id);
+			return (uint32)id;
+		}
+
 		uint32 NkOpenGLRenderer2D::CreateGLTexture(uint32 w, uint32 h, const uint8 *rgba) {
 			GLuint id = 0;
 			glGenTextures(1, &id);
@@ -832,12 +876,24 @@ namespace nkentseu {
 			NK_GL2D_LOG("DeleteGLTexture id=%u", id);
 			GLuint gid = (GLuint)id;
 			glDeleteTextures(1, &gid);
+			{
+				NkVector<uint32> &v = GL_IdsAvecNiveaux(); // (mips-1) l'identifiant sera reutilise par OpenGL
+				for (usize i = 0; i < v.Size(); ++i) {
+					if (v[i] == id) {
+						v[i] = v[v.Size() - 1u];
+						v.PopBack();
+						break;
+					}
+				}
+			}
 		}
 
 		void NkOpenGLRenderer2D::SetGLTextureFilter(uint32 id, NkTextureFilter filter) {
 			GLint gl = (filter == NkTextureFilter::NK_NEAREST) ? GL_NEAREST : GL_LINEAR;
+			// (mips-1) avec des niveaux, « lineaire » = trilineaire ; « au plus proche » ignore les niveaux (pixel art net)
+			const GLint glMin = (filter != NkTextureFilter::NK_NEAREST && GL_ALesNiveaux(id)) ? GL_LINEAR_MIPMAP_LINEAR : gl;
 			glBindTexture(GL_TEXTURE_2D, (GLuint)id);
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, glMin);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl);
 		}
 

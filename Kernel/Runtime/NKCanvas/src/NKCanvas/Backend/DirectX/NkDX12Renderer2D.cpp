@@ -191,9 +191,11 @@ namespace nkentseu {
 		// -----------------------------------------------------------------------------
 		// NkTextureBackend::Create
 		// -----------------------------------------------------------------------------
-		uint32 NkDX12Renderer2D::CreateDX12Texture(uint32 w, uint32 h, const uint8 *rgba) {
-			if (!gDX12Registry.device || w == 0 || h == 0)
+		// (mips-1) Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
+		static uint32 DX12_CreerTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
+			if (!gDX12Registry.device || w == 0 || h == 0 || n == 0 || n > 16u)
 				return 0;
+			const uint8 *rgba = niv[0];
 			if (gDX12Registry.nextSrvSlot && *gDX12Registry.nextSrvSlot >= gDX12Registry.srvHeapMaxSlots) {
 				NK_DX12_2D_ERR("SRV heap full (max=%u)", gDX12Registry.srvHeapMaxSlots);
 				return 0;
@@ -208,7 +210,7 @@ namespace nkentseu {
 			td.Width = w;
 			td.Height = h;
 			td.DepthOrArraySize = 1;
-			td.MipLevels = 1;
+			td.MipLevels = (UINT16)n;
 			td.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 			td.SampleDesc.Count = 1;
 			td.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
@@ -221,12 +223,13 @@ namespace nkentseu {
 				return 0;
 			}
 
-			// 2) Layout pour buffer d'upload (pitch aligne 256)
-			D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint{};
-			UINT numRows = 0;
-			UINT64 rowSizeBytes = 0;
+			// 2) Layout pour buffer d'upload (pitch aligne 256) : un empreinte par niveau
+			D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprints[16]{};
+			UINT numRowsN[16]{};
+			UINT64 rowSizeN[16]{};
 			UINT64 totalBytes = 0;
-			dev->GetCopyableFootprints(&td, 0, 1, 0, &footprint, &numRows, &rowSizeBytes, &totalBytes);
+			dev->GetCopyableFootprints(&td, 0, n, 0, footprints, numRowsN, rowSizeN, &totalBytes);
+			D3D12_PLACED_SUBRESOURCE_FOOTPRINT &footprint = footprints[0];
 
 			// 3) Upload heap (taille = totalBytes)
 			D3D12_HEAP_PROPERTIES hpUp{D3D12_HEAP_TYPE_UPLOAD};
@@ -251,28 +254,37 @@ namespace nkentseu {
 			if (rgba) {
 				void *mapped = nullptr;
 				if (SUCCEEDED(upload->Map(0, nullptr, &mapped))) {
-					uint8 *dst = (uint8 *)mapped + footprint.Offset;
-					const uint32 srcRowBytes = w * 4;
-					const uint32 dstRowPitch = footprint.Footprint.RowPitch;
-					for (uint32 row = 0; row < h; ++row) {
-						memcpy(dst + row * dstRowPitch, rgba + row * srcRowBytes, srcRowBytes);
+					for (uint32 l = 0; l < n; ++l) {
+						uint32 lw = w >> l, lh = h >> l;
+						if (lw == 0)
+							lw = 1;
+						if (lh == 0)
+							lh = 1;
+						uint8 *dst = (uint8 *)mapped + footprints[l].Offset;
+						const uint32 srcRowBytes = lw * 4;
+						const uint32 dstRowPitch = footprints[l].Footprint.RowPitch;
+						for (uint32 row = 0; row < lh; ++row) {
+							memcpy(dst + row * dstRowPitch, niv[l] + (size_t)row * srcRowBytes, srcRowBytes);
+						}
 					}
 					upload->Unmap(0, nullptr);
 				}
 			}
 
-			// 5) Copy upload -> tex puis transition COPY_DEST -> PIXEL_SHADER_RESOURCE
-			D3D12_TEXTURE_COPY_LOCATION dst{};
-			dst.pResource = tex;
-			dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
-			dst.SubresourceIndex = 0;
+			// 5) Copy upload -> tex (un niveau a la fois) puis transition COPY_DEST -> PIXEL_SHADER_RESOURCE
+			for (uint32 l = 0; l < n; ++l) {
+				D3D12_TEXTURE_COPY_LOCATION dst{};
+				dst.pResource = tex;
+				dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+				dst.SubresourceIndex = l;
 
-			D3D12_TEXTURE_COPY_LOCATION src{};
-			src.pResource = upload;
-			src.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
-			src.PlacedFootprint = footprint;
+				D3D12_TEXTURE_COPY_LOCATION src{};
+				src.pResource = upload;
+				src.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+				src.PlacedFootprint = footprints[l];
 
-			gDX12Registry.uploadCmdList->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
+				gDX12Registry.uploadCmdList->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
+			}
 
 			D3D12_RESOURCE_BARRIER barrier{};
 			barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
@@ -291,7 +303,7 @@ namespace nkentseu {
 			srvd.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 			srvd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
 			srvd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-			srvd.Texture2D.MipLevels = 1;
+			srvd.Texture2D.MipLevels = n;
 			dev->CreateShaderResourceView(tex, &srvd, NkDX12_RegCPUHandle(srvSlot));
 
 			// 8) Entree registry (recycle un slot mort si possible)
@@ -326,6 +338,16 @@ namespace nkentseu {
 			entry->alive = true;
 
 			return idx + 1; // id != 0
+		}
+
+		uint32 NkDX12Renderer2D::CreateDX12Texture(uint32 w, uint32 h, const uint8 *rgba) {
+			const uint8 *niv[1] = {rgba};
+			return DX12_CreerTextureN(w, h, 1u, niv);
+		}
+
+		// (mips-1) NkTextureBackend::CreateMips. Le sampler statique est lineaire, maxLOD illimite.
+		static uint32 DX12_CreerTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
+			return DX12_CreerTextureN(w, h, n, niv);
 		}
 
 		// -----------------------------------------------------------------------------
@@ -563,6 +585,7 @@ namespace nkentseu {
 
 				NkTextureBackend backend{};
 				backend.Create = &NkDX12Renderer2D::CreateDX12Texture;
+				backend.CreateMips = &DX12_CreerTextureMips; // (mips-1)
 				backend.Update = &NkDX12Renderer2D::UpdateDX12Texture;
 				backend.Destroy = &NkDX12Renderer2D::DeleteDX12Texture;
 				backend.SetFilter = &NkDX12Renderer2D::SetDX12TextureFilter;

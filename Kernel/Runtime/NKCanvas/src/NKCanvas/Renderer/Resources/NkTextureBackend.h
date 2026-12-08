@@ -12,8 +12,8 @@
 //     (texture name OpenGL, index dans une table Software, slot SRV DX12, …).
 //     NkTexture le stocke dans `mGPUId`. Une valeur 0 = invalide.
 //   - L'input pixel est RGBA8 (4 octets / pixel, packed, non premultiplie).
-//   - Pas de mipmaps automatiques ; NkTexture::GenerateMipmap est un no-op
-//     pour l'instant (chaque backend pourra l'exposer dans son dispatch v2).
+//   - Mipmaps (mips-1) : OPTIONNELS, reglage par texture (NkTexture::SetMipmaps, eteint par defaut). Les niveaux
+//     sont calcules une fois sur le processeur (NkMipmaps.h) et envoyes par la callback `CreateMips`.
 //
 // THREAD SAFETY
 //   Les callbacks sont appeles depuis le thread qui possede le contexte
@@ -45,6 +45,14 @@ namespace nkentseu {
 				void (*Destroy)(uint32 id) = nullptr;
 				void (*SetFilter)(uint32 id, NkTextureFilter f) = nullptr;
 				void (*SetWrap)(uint32 id, NkTextureWrap w) = nullptr;
+				/// (mips-1) OPTIONNEL : cree une texture AVEC ses niveaux reduits. `niveaux[0]` = niveau 0 (w x h),
+				/// `niveaux[n]` = niveau n (taille max(1, d >> n)), RGBA8 droit jointif, calcules par NkBuildMipChain
+				/// (memes octets pour tous les dorsaux). nullptr = le dorsal ne sait pas : NkTexture cree le niveau 0
+				/// seul et le dit. Le filtre NK_NEAREST ignore les niveaux (le pixel art reste net).
+				uint32 (*CreateMips)(uint32 w, uint32 h, uint32 niveauxCount, const uint8 *const *niveaux) = nullptr;
+				/// (mips-1) vrai = le dorsal echantillonne les pixels CPU de NkTexture (logiciel) : NkTexture garde la
+				/// chaine de niveaux en memoire ; faux = elle est liberee apres le televersement.
+				bool CPUSampling = false;
 		};
 
 		/// Enregistre la table de dispatch active. Appele par chaque backend

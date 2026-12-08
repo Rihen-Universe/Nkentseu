@@ -36,7 +36,8 @@ namespace nkentseu {
 		NkTexture::NkTexture(NkTexture &&other) noexcept
 			: mWidth(other.mWidth), mHeight(other.mHeight), mHandle(other.mHandle), mGPUId(other.mGPUId),
 			  mFilter(other.mFilter), mWrap(other.mWrap), mRenderer(other.mRenderer),
-			  mCPUPixels(static_cast<NkVector<uint8> &&>(other.mCPUPixels)) // transfere les pixels CPU
+			  mCPUPixels(static_cast<NkVector<uint8> &&>(other.mCPUPixels)), // transfere les pixels CPU
+			  mWantMips(other.mWantMips), mMipLevels(other.mMipLevels), mMips(static_cast<NkMipChain &&>(other.mMips))
 		{
 			other.mHandle = nullptr;
 			other.mGPUId = 0;
@@ -54,6 +55,9 @@ namespace nkentseu {
 				mWrap = other.mWrap;
 				mRenderer = other.mRenderer;
 				mCPUPixels = static_cast<NkVector<uint8> &&>(other.mCPUPixels); // transfere les pixels CPU
+				mWantMips = other.mWantMips;
+				mMipLevels = other.mMipLevels;
+				mMips = static_cast<NkMipChain &&>(other.mMips);
 				other.mHandle = nullptr;
 				other.mGPUId = 0;
 				other.mRenderer = nullptr;
@@ -64,6 +68,9 @@ namespace nkentseu {
 		// =============================================================================
 		void NkTexture::Destroy() {
 			mCPUPixels.Clear();
+			mMips.pixels.Clear();
+			mMips.levels = 1;
+			mMipLevels = 1; // (mips-1) le reglage mWantMips survit : il se relit au prochain chargement
 			if (mGPUId && gTextureBackend.Destroy) {
 				gTextureBackend.Destroy(mGPUId);
 				mGPUId = 0;
@@ -168,7 +175,7 @@ namespace nkentseu {
 				logger.Warnf("[NkTexture] No backend registered, texture will be invalid for rendering");
 				return false;
 			}
-			mGPUId = gTextureBackend.Create(mWidth, mHeight, image.Pixels());
+			mGPUId = CreerSurDorsal(image.Pixels());
 			if (!mGPUId) {
 				logger.Errorf("[NkTexture] Backend Create returned 0");
 				return false;
@@ -196,6 +203,34 @@ namespace nkentseu {
 				logger.Errorf("[NkTexture] Update hors de la texture refuse : %ux%u en (%u, %u) dans %ux%u", width, height, destX,
 							  destY, mWidth, mHeight);
 				return false;
+			}
+
+			// (mips-1) Une texture a niveaux : la mise a jour de la texture ENTIERE refait tous les niveaux (et recree la
+			// texture du dorsal : le GPUId change) ; une mise a jour PARTIELLE est refusee, jamais de niveaux perimes.
+			if (mMipLevels > 1) {
+				if (!(destX == 0 && destY == 0 && width == mWidth && height == mHeight)) {
+					logger.Errorf("[NkTexture] Update partielle refusee : la texture a des niveaux reduits (%ux%u en (%u, %u) "
+								  "dans %ux%u) ; mettre a jour la texture entiere ou eteindre SetMipmaps",
+								  width, height, destX, destY, mWidth, mHeight);
+					return false;
+				}
+				if (!mCPUPixels.Empty())
+					memcpy(mCPUPixels.Data(), pixels, (usize)width * height * 4);
+				const uint32 ancienId = mGPUId;
+				const uint32 anciensNiveaux = mMipLevels;
+				const uint32 nouveauId = CreerSurDorsal(pixels);
+				if (!nouveauId) {
+					mMipLevels = anciensNiveaux;
+					return false;
+				}
+				if (gTextureBackend.Destroy)
+					gTextureBackend.Destroy(ancienId);
+				mGPUId = nouveauId;
+				if (mFilter != NkTextureFilter::NK_LINEAR && gTextureBackend.SetFilter)
+					gTextureBackend.SetFilter(mGPUId, mFilter);
+				if (mWrap != NkTextureWrap::NK_CLAMP && gTextureBackend.SetWrap)
+					gTextureBackend.SetWrap(mGPUId, mWrap);
+				return true;
 			}
 
 			if (!mCPUPixels.Empty() && destX == 0 && destY == 0 && width == mWidth && height == mHeight) {
@@ -234,7 +269,64 @@ namespace nkentseu {
 		}
 
 		void NkTexture::GenerateMipmap() {
-			// Backend-specific — no-op in the base layer
+			// (mips-1) Etait un no-op. Allume le reglage et, si la texture existe deja, la recree avec ses niveaux
+			// a partir de ses pixels CPU (le GPUId change). Rien a faire si elle en a deja.
+			mWantMips = true;
+			if (!IsValid() || mMipLevels > 1 || mCPUPixels.Empty() || !gTextureBackend.Destroy)
+				return;
+			const uint32 ancienId = mGPUId;
+			const uint32 nouveauId = CreerSurDorsal(mCPUPixels.Data());
+			if (!nouveauId) {
+				mMipLevels = 1;
+				return;
+			}
+			gTextureBackend.Destroy(ancienId);
+			mGPUId = nouveauId;
+			if (mFilter != NkTextureFilter::NK_LINEAR && gTextureBackend.SetFilter)
+				gTextureBackend.SetFilter(mGPUId, mFilter);
+			if (mWrap != NkTextureWrap::NK_CLAMP && gTextureBackend.SetWrap)
+				gTextureBackend.SetWrap(mGPUId, mWrap);
+		}
+
+		// =============================================================================
+		uint32 NkTexture::CreerSurDorsal(const uint8 *rgba) {
+			mMipLevels = 1;
+			mMips.pixels.Clear();
+			mMips.levels = 1;
+			if (mWantMips && rgba && (mWidth > 1u || mHeight > 1u)) {
+				if (!gTextureBackend.CreateMips) {
+					logger.Warnf("[NkTexture] Ce dorsal ne sait pas creer de niveaux reduits : texture creee au niveau 0");
+				} else if (NkBuildMipChain(rgba, mWidth, mHeight, mMips) && mMips.levels > 1u) {
+					const uint8 *niveaux[32] = {};
+					const uint32 n = mMips.levels < 32u ? mMips.levels : 32u;
+					for (uint32 l = 0; l < n; ++l)
+						niveaux[l] = mMips.Level(rgba, l);
+					const uint32 id = gTextureBackend.CreateMips(mWidth, mHeight, n, niveaux);
+					if (id) {
+						mMipLevels = n;
+						if (!gTextureBackend.CPUSampling) {
+							mMips.pixels.Clear(); // seul le dorsal logiciel relit ces niveaux
+							mMips.pixels.ShrinkToFit();
+						}
+						return id;
+					}
+					logger.Warnf("[NkTexture] CreateMips a echoue : texture creee au niveau 0");
+					mMips.pixels.Clear();
+					mMips.levels = 1;
+				}
+			}
+			return gTextureBackend.Create(mWidth, mHeight, rgba);
+		}
+
+		// =============================================================================
+		bool NkTexture::LoadFromRGBA(NkIRenderer2D &renderer, const uint8 *rgba, uint32 width, uint32 height) {
+			if (!rgba || width == 0 || height == 0)
+				return false;
+			NkImage img;
+			if (!img.Create(width, height, math::NkColor(0, 0, 0, 0), 4))
+				return false;
+			memcpy(img.Pixels(), rgba, static_cast<usize>(width) * height * 4u);
+			return LoadFromImage(renderer, img);
 		}
 
 		// =============================================================================

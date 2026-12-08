@@ -88,6 +88,82 @@ namespace nkentseu {
 				// No-op : le sampling software est clampe pour l'instant.
 			}
 
+			// (mips-1) NkTextureBackend::CreateMips : rien a envoyer, NkTexture garde la chaine (CPUSampling).
+			static uint32 NkSW_CreateTextureMips(uint32 /*w*/, uint32 /*h*/, uint32 /*n*/, const uint8 *const * /*niv*/) {
+				return gSWNextTextureId++;
+			}
+
+			/// (mips-1) log2 approche (lineaire dans l'octave) : suffit a choisir et melanger deux niveaux.
+			static float32 NkSW_Log2Approx(float32 x) {
+				if (x <= 1.f)
+					return 0.f;
+				float32 l = 0.f;
+				while (x >= 2.f && l < 32.f) {
+					x *= 0.5f;
+					l += 1.f;
+				}
+				return l + (x - 1.f);
+			}
+
+			/// (mips-1) Echantillon BILINEAIRE d'un niveau (centres de texels, bords clampes), RGBA 0..255.
+			static void NkSW_EchantillonNiveau(const uint8 *px, int32 lw, int32 lh, float32 u, float32 v, float32 out[4]) {
+				const float32 fx = u * (float32)lw - 0.5f;
+				const float32 fy = v * (float32)lh - 0.5f;
+				int32 x0 = (int32)(fx < 0.f ? fx - 1.f : fx); // plancher
+				int32 y0 = (int32)(fy < 0.f ? fy - 1.f : fy);
+				const float32 tx = fx - (float32)x0;
+				const float32 ty = fy - (float32)y0;
+				const int32 x1 = nk_clampi(x0 + 1, 0, lw - 1);
+				const int32 y1 = nk_clampi(y0 + 1, 0, lh - 1);
+				x0 = nk_clampi(x0, 0, lw - 1);
+				y0 = nk_clampi(y0, 0, lh - 1);
+				const uint8 *p00 = px + ((usize)y0 * lw + x0) * 4u;
+				const uint8 *p10 = px + ((usize)y0 * lw + x1) * 4u;
+				const uint8 *p01 = px + ((usize)y1 * lw + x0) * 4u;
+				const uint8 *p11 = px + ((usize)y1 * lw + x1) * 4u;
+				for (int32 c = 0; c < 4; ++c) {
+					const float32 a = (float32)p00[c] + ((float32)p10[c] - (float32)p00[c]) * tx;
+					const float32 b = (float32)p01[c] + ((float32)p11[c] - (float32)p01[c]) * tx;
+					out[c] = a + (b - a) * ty;
+				}
+			}
+
+			/// (mips-1) Echantillon TRILINEAIRE : deux niveaux voisins du `lod`, bilineaires, melanges. Sert le
+			/// dorsal logiciel quand la texture a des niveaux et que le filtre n'est pas « au plus proche ».
+			static void NkSW_EchantillonMip(const NkTexture *tex, float32 u, float32 v, float32 lod, float32 out[4]) {
+				const uint32 n = tex->GetMipLevelCount();
+				const float32 maxLod = (float32)(n - 1u);
+				lod = lod < 0.f ? 0.f : (lod > maxLod ? maxLod : lod);
+				const uint32 l0 = (uint32)lod;
+				const uint32 l1 = l0 + 1u < n ? l0 + 1u : l0;
+				const float32 f = lod - (float32)l0;
+				uint32 w0 = 0, h0 = 0, w1 = 0, h1 = 0;
+				NkMipLevelSize(tex->GetWidth(), tex->GetHeight(), l0, w0, h0);
+				NkMipLevelSize(tex->GetWidth(), tex->GetHeight(), l1, w1, h1);
+				const uint8 *p0 = tex->GetMipPixels(l0);
+				const uint8 *p1 = tex->GetMipPixels(l1);
+				if (!p0 || !p1) {
+					out[0] = out[1] = out[2] = out[3] = 0.f;
+					return;
+				}
+				float32 a[4], b[4];
+				NkSW_EchantillonNiveau(p0, (int32)w0, (int32)h0, u, v, a);
+				if (l1 == l0 || f <= 0.f) {
+					for (int32 c = 0; c < 4; ++c)
+						out[c] = a[c];
+					return;
+				}
+				NkSW_EchantillonNiveau(p1, (int32)w1, (int32)h1, u, v, b);
+				for (int32 c = 0; c < 4; ++c)
+					out[c] = a[c] + (b[c] - a[c]) * f;
+			}
+
+			/// (mips-1) La texture echantillonne-t-elle ses niveaux ? (reglage allume, niveaux presents, filtre != plus proche)
+			static bool NkSW_UtiliseNiveaux(const NkTexture *tex) {
+				return tex && tex->GetMipLevelCount() > 1u && tex->GetFilter() != NkTextureFilter::NK_NEAREST &&
+					   tex->GetMipPixels(1u) != nullptr;
+			}
+
 			} // namespace
 
 		// ── Render-texture offscreen (framebuffer CPU dedie, echantillonne direct) ──
@@ -147,6 +223,8 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkSW_CreateTexture;
+				backend.CreateMips = &NkSW_CreateTextureMips; // (mips-1)
+				backend.CPUSampling = true;					  // (mips-1) NkTexture garde la chaine pour NkSW_EchantillonMip
 				backend.Update = &NkSW_UpdateTexture;
 				backend.Destroy = &NkSW_DeleteTexture;
 				backend.SetFilter = &NkSW_SetTextureFilter;
@@ -297,6 +375,31 @@ namespace nkentseu {
 			}
 			if (x0 >= x1 || y0 >= y1)
 				return;
+
+			// (mips-1) Texture a niveaux reduits : niveau choisi par le rapport d'echelle du quad (texels par pixel ecran),
+			// echantillonnage trilineaire. Sans niveaux (le cas d'avant) : le chemin « au plus proche » ci-dessous.
+			if (NkSW_UtiliseNiveaux(tex)) {
+				const float32 echelle = (float32)srcRect.width / (float32)dstW; // texels par pixel ecran, en x
+				const float32 echelleV = (float32)srcRect.height / (float32)dstH;
+				const float32 lod = NkSW_Log2Approx(echelle > echelleV ? echelle : echelleV);
+				for (int32 py = y0; py < y1; ++py) {
+					uint8 *dstRow = fb.pixels.Data() + py * fb.stride;
+					const float32 v = ((float32)srcRect.top + ((float32)(py - dstY) + 0.5f) * echelleV) / (float32)texH;
+					for (int32 px = x0; px < x1; ++px) {
+						const float32 u = ((float32)srcRect.left + ((float32)(px - dstX) + 0.5f) * echelle) / (float32)texW;
+						float32 t[4];
+						NkSW_EchantillonMip(tex, u, v, lod, t);
+						const uint8 sa = nk_f2b(t[3] * (float32)tint.a / 255.f);
+						if (sa == 0u)
+							continue;
+						const uint8 sr = nk_f2b(t[0] * (float32)tint.r / 255.f);
+						const uint8 sg = nk_f2b(t[1] * (float32)tint.g / 255.f);
+						const uint8 sb = nk_f2b(t[2] * (float32)tint.b / 255.f);
+						BlendPixel(dstRow + px * 4, sr, sg, sb, sa);
+					}
+				}
+				return;
+			}
 
 			// Facteurs de scale en virgule fixe (Q16.16)
 			const uint32 scaleU = (uint32)((float32)srcRect.width / (float32)dstW * 65536.f + 0.5f);
@@ -481,6 +584,21 @@ namespace nkentseu {
 				}
 			}
 
+			// (mips-1) Texture a niveaux : niveau choisi par le rapport d'echelle du triangle (racine de l'aire en
+			// texels sur l'aire ecran), constant sur le triangle ; trilineaire. Sinon le chemin d'avant, inchange.
+			const NkTexture *texMip = (texPix && NkSW_UtiliseNiveaux(tex) && texPix == tex->GetCPUPixels()) ? tex : nullptr;
+			float32 lodMip = 0.f;
+			if (texMip) {
+				const float32 aireEcran = (v1.x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (v1.y - v0.y);
+				const float32 aireUv = ((v1.u - v0.u) * (v2.v - v0.v) - (v2.u - v0.u) * (v1.v - v0.v)) * (float32)texW * (float32)texH;
+				const float32 ae = aireEcran < 0.f ? -aireEcran : aireEcran;
+				const float32 au = aireUv < 0.f ? -aireUv : aireUv;
+				if (ae > 1e-6f && au > 0.f)
+					lodMip = 0.5f * NkSW_Log2Approx(au / ae); // 0,5 * log2(rapport d'aires) = log2(rapport d'echelle)
+				else
+					texMip = nullptr;
+			}
+
 			NkSWBalayerTriangle(MakeSV(v0), MakeSV(v1), MakeSV(v2), clipX0, clipY0, clipX1, clipY1,
 								[&](const NkSWSpan &s) {
 				uint8 *row = fb.pixels.Data() + s.y * fb.stride;
@@ -511,7 +629,15 @@ namespace nkentseu {
 				for (int32 x = s.x0; x <= s.x1; ++x) {
 					uint8 sr, sg, sb, sa_out;
 
-					if (texPix) {
+					if (texMip) {
+						// (mips-1) trilineaire (pixels RGBA du CPU : jamais une render-texture)
+						float32 t[4];
+						NkSW_EchantillonMip(texMip, cu, cv, lodMip, t);
+						sr = nk_f2b(t[0] * cr / 255.f);
+						sg = nk_f2b(t[1] * cg / 255.f);
+						sb = nk_f2b(t[2] * cb / 255.f);
+						sa_out = nk_f2b(t[3] * ca / 255.f);
+					} else if (texPix) {
 						const int32 tx = nk_clampi((int32)(cu * texW), 0, texW - 1);
 						const int32 ty = nk_clampi((int32)(cv * texH), 0, texH - 1);
 						// Texture CPU en RGBA ; render-texture en BGRA (échange R/B).

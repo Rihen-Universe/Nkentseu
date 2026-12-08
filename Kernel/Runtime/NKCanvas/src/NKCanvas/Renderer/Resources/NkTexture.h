@@ -13,6 +13,7 @@
 // =============================================================================
 #include "NKImage/NKImage.h"
 #include "NKCanvas/Renderer/Core/NkRenderer2DTypes.h"
+#include "NKCanvas/Renderer/Resources/NkMipmaps.h"
 
 namespace nkentseu {
 	namespace renderer {
@@ -67,7 +68,37 @@ namespace nkentseu {
 				// ── Params ────────────────────────────────────────────────────────────
 				void SetFilter(NkTextureFilter filter);
 				void SetWrap(NkTextureWrap wrap);
+				/// (mips-1) Calcule les niveaux reduits d'une texture DEJA chargee (a partir de ses pixels CPU) et
+				/// allume le reglage. Le GPUId CHANGE (la texture du dorsal est recreee) : relire GetGPUId().
 				void GenerateMipmap();
+
+				/// (mips-1) Reglage par texture, ETEINT par defaut : lu au prochain Create / LoadFrom* / LoadFromRGBA.
+				/// Eteint, rien ne change (aucun niveau, meme rendu octet pour octet). Allume : niveaux calcules UNE
+				/// fois (NkBuildMipChain), echantillonnage trilineaire avec NK_LINEAR ; NK_NEAREST les ignore.
+				/// Une mise a jour PARTIELLE (Update d'une region) d'une texture a niveaux est REFUSEE (false + journal) ;
+				/// une mise a jour de la texture ENTIERE refait tous les niveaux. Jamais de niveau perime.
+				void SetMipmaps(bool actif) {
+					mWantMips = actif;
+				}
+
+				bool GetMipmaps() const {
+					return mWantMips;
+				}
+
+				/// Niveaux de la texture creee (1 = le niveau 0 seul).
+				uint32 GetMipLevelCount() const {
+					return mMipLevels;
+				}
+
+				/// Pixels RGBA du niveau demande pour le dorsal logiciel (nullptr si absent ou liberes).
+				const uint8 *GetMipPixels(uint32 niveau) const {
+					if (mCPUPixels.Empty() || (niveau > 0 && mMips.pixels.Empty()))
+						return nullptr;
+					return mMips.Level(mCPUPixels.Data(), niveau);
+				}
+
+				/// (mips-1) Charge des pixels RGBA8 jointifs (w*h*4 octets) : meme chose que LoadFromImage, sans NkImage.
+				bool LoadFromRGBA(NkIRenderer2D &renderer, const uint8 *rgba, uint32 width, uint32 height);
 
 				NkTextureFilter GetFilter() const {
 					return mFilter;
@@ -147,6 +178,12 @@ namespace nkentseu {
 				// Owning renderer — needed for lazy updates
 				NkIRenderer2D *mRenderer = nullptr;
 				NkVector<uint8> mCPUPixels;
+				bool mWantMips = false;	  // (mips-1) reglage, eteint par defaut
+				uint32 mMipLevels = 1;	  // niveaux effectivement crees sur le dorsal
+				NkMipChain mMips;		  // niveaux 1..n-1 (gardes seulement si le dorsal echantillonne le CPU)
+
+				/// Cree la texture du dorsal (avec niveaux si mWantMips et supporte) a partir de `rgba` (w*h*4).
+				uint32 CreerSurDorsal(const uint8 *rgba);
 
 				// White texture singleton per renderer context
 				static NkTexture *sWhiteTexture;
