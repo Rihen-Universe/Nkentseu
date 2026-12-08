@@ -6,6 +6,7 @@
 // =============================================================================
 
 #include "NKWindow/Core/NkSession.h"
+#include "NKWindow/Core/NkPlantage.h"
 #include "NKPlatform/NkPlatformDetect.h"
 
 #include <cstring>
@@ -27,7 +28,7 @@ namespace nkentseu {
 				bool fin = false;
 		};
 		// Portee de fichier, initialisation constante : une statique DE FONCTION demanderait __cxa_guard_acquire
-		// (libstdc++), et l'edition de liens de NKCode ne tire pas cette bibliotheque.
+		// (libstdc++), et l'edition de liens des applications ne tire pas cette bibliotheque.
 		NkSessionEtat sEtat;
 		NkSessionEtat &Etat() {
 			return sEtat;
@@ -70,6 +71,7 @@ namespace nkentseu {
 		if (e.fin)
 			return; // une seule fois, meme si le systeme envoie le message deux fois
 		e.fin = true;
+		NkPlantage::FinDeSession(); // l'arret qui suit n'est pas un plantage (compagnon des plantages)
 		if (e.rappel)
 			e.rappel(e.utilisateur);
 	}
