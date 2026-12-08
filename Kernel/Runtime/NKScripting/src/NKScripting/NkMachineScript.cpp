@@ -6,6 +6,9 @@
 #include "NKScripting/Python/NkMachinePocketPy.h" // (02/12/2026, scripts-communs-6)
 #include "NKScripting/CSharp/NkMachineMono.h"	  // (02/12/2026, scripts-communs-6)
 #include "NKScripting/AngelScript/NkMachineAngelScript.h" // (02/12/2026, scripts-communs-7)
+#include "NKContainers/String/NkStringView.h" // (07/12/2026, ukblob-langages-8) AccepterNatives : la contre-epreuve
+#include "NKCore/Text/NkSnprintf.h"			  // (07/12/2026, ukblob-langages-8) le refus nomme
+#include "NKPlatform/NkEnv.h"				  // (07/12/2026, ukblob-langages-8) NK_WS_MUTATION
 
 namespace nkentseu {
 	namespace scripting {
@@ -56,6 +59,41 @@ namespace nkentseu {
 				mErreur[i] = texte[i];
 			}
 			mErreur[i] = '\0';
+		}
+
+		// (07/12/2026, ukblob-langages-8) Voir NkMachineScript.h.
+		bool NkMachineScript::AccepterNatives(const char *module, const NkNative *natives, uint32 nombre,
+											  uint32 dejaPosees) noexcept {
+			const char *mutation = env::GetEnvVar("NK_WS_MUTATION");
+			if (mutation != nullptr && NkStringView(mutation) == NkStringView("natives_plafond_muet")) {
+				return true;
+			}
+			// NK_WS_MUTATION=natives_plafond_50 : le plafond ramene a 50 (la table d'Unkeny en a plus) ; le banc voit le
+			// refus traverser tout le chemin (machine refusee, script refuse au registre, « ne peut pas tourner »).
+			const uint32 plafond =
+				mutation != nullptr && NkStringView(mutation) == NkStringView("natives_plafond_50") ? 50u : kMaxNatives;
+			uint32 valides = dejaPosees;
+			const char *premiere = nullptr;
+			for (uint32 i = 0u; natives != nullptr && i < nombre; ++i) {
+				if (natives[i].nom == nullptr || natives[i].fonction == nullptr) {
+					continue;
+				}
+				++valides;
+				if (valides == plafond + 1u) {
+					premiere = natives[i].nom;
+				}
+			}
+			if (valides <= plafond) {
+				return true;
+			}
+			char texte[kTailleErreur] = {};
+			(void)NkSnprintf(texte, sizeof(texte),
+					   "plafond des natives depasse : %u natives pour %u places (NkMachineScript::kMaxNatives) ; « %s.%s » et "
+					   "les %u suivantes n'existeraient pas : aucune n'est posee, agrandir kMaxNatives",
+					   static_cast<unsigned>(valides), static_cast<unsigned>(plafond), module != nullptr ? module : "?",
+					   premiere != nullptr ? premiere : "?", static_cast<unsigned>(valides - plafond - 1u));
+			NoterErreur(texte);
+			return false;
 		}
 
 		namespace {

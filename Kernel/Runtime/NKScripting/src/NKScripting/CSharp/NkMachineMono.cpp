@@ -466,6 +466,9 @@ namespace nkentseu {
 						if (gDomaine == nullptr || module == nullptr) {
 							return false;
 						}
+						if (!AccepterNatives(module, natives, nombre, mNbNatives)) {
+							return false; // (07/12/2026, ukblob-langages-8) le plafond, nomme (DerniereErreur)
+						}
 						NkString cs = NkString::Format(kPontCs, module, declarer != nullptr ? declarer : "Script");
 						for (uint32 i = 0u; i < nombre && mNbNatives < kMaxNatives; ++i) {
 							if (natives[i].nom == nullptr || natives[i].fonction == nullptr) {

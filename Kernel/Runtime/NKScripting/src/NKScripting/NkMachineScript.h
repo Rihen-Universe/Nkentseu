@@ -104,6 +104,14 @@ namespace nkentseu {
 
 			protected:
 				void NoterErreur(const char *texte) noexcept;
+				/// @brief (07/12/2026, ukblob-langages-8) LE PLAFOND DES NATIVES, BRUYANT. Chaque PoserNatives l'appelle
+				///        AVANT de poser quoi que ce soit : faux (et DerniereErreur nomme la premiere native qui n'aurait pas
+				///        existe, le nombre demande et le plafond) si les `nombre` natives valides (nom et fonction non nuls)
+				///        ne tiennent pas dans kMaxNatives apres les `dejaPosees`. La machine n'en pose alors AUCUNE : un
+				///        langage a moitie branche ne se fait pas passer pour un langage complet. Avant, les natives
+				///        au-dela etaient ignorees en silence (Unkeny.DrawCircle valait nil, ukblob-langages-2).
+				///        Contre-epreuve : NK_WS_MUTATION=natives_plafond_muet (toujours vrai : l'ancien silence).
+				bool AccepterNatives(const char *module, const NkNative *natives, uint32 nombre, uint32 dejaPosees) noexcept;
 				char mErreur[kTailleErreur] = {};
 		};
 

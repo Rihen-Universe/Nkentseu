@@ -359,6 +359,49 @@ namespace nkentseu {
 				g->SetReturnObject(&t);
 			}
 
+			/// (07/12/2026, ukblob-langages-7) LES OPÉRATEURS ENTRE DEUX VALEURS. AngelScript refuse tout opérateur binaire
+			/// entre deux objets qui ne le surchargent pas, même quand chacun se convertit en nombre (as_compiler.cpp :
+			/// « No matching operator that takes the types 'Unkeny::Valeur' and 'Unkeny::Valeur' ») : « GetX(a) - GetX(b) »
+			/// ou « FindByName("A") == FindByName("B") » ne compilaient pas, alors que C#, Lua et Python les acceptent. Les
+			/// nombres se calculent en double (comme opImplConv double) ; l'égalité compare deux entités par leur
+			/// identifiant, deux textes par leur contenu, le reste par x et y. && et || ne se surchargent pas en AngelScript :
+			/// voir l'indice de NoterMessage. Contre-épreuve : NK_WS_MUTATION=as_valeur_sans_operateurs.
+			const ValeurAs &Autre(asIScriptGeneric *g) noexcept {
+				return *static_cast<const ValeurAs *>(g->GetArgAddress(0));
+			}
+			void ValeurPlus(asIScriptGeneric *g) {
+				g->SetReturnDouble(Soi(g).x + Autre(g).x);
+			}
+			void ValeurMoins(asIScriptGeneric *g) {
+				g->SetReturnDouble(Soi(g).x - Autre(g).x);
+			}
+			void ValeurFois(asIScriptGeneric *g) {
+				g->SetReturnDouble(Soi(g).x * Autre(g).x);
+			}
+			void ValeurDivise(asIScriptGeneric *g) {
+				g->SetReturnDouble(Soi(g).x / Autre(g).x);
+			}
+			void ValeurEgale(asIScriptGeneric *g) {
+				const ValeurAs &a = Soi(g);
+				const ValeurAs &b = Autre(g);
+				const uint32 entite = static_cast<uint32>(NkGenreValeur::NK_ENTITE);
+				const uint32 texte = static_cast<uint32>(NkGenreValeur::NK_TEXTE);
+				bool egal = false;
+				if (a.genre == entite || b.genre == entite) {
+					egal = a.genre == b.genre && a.entite == b.entite;
+				} else if (a.genre == texte || b.genre == texte) {
+					egal = a.genre == b.genre && a.texte == b.texte;
+				} else {
+					egal = a.x == b.x && a.y == b.y;
+				}
+				g->SetReturnByte(egal ? 1u : 0u);
+			}
+			void ValeurComparer(asIScriptGeneric *g) {
+				const float64 a = Soi(g).x, b = Autre(g).x;
+				const int32 c = a < b ? -1 : (a > b ? 1 : 0);
+				g->SetReturnDWord(static_cast<asDWORD>(c));
+			}
+
 			class NkMachineAngelScript;
 			void MessageAs(const asSMessageInfo *msg, void *machine);
 			void NativeAs(asIScriptGeneric *g);
@@ -419,6 +462,9 @@ namespace nkentseu {
 						if (!Prete() || !NomValide(module)) {
 							NoterErreur("machine AngelScript absente, ou nom de module invalide");
 							return false;
+						}
+						if (!AccepterNatives(module, natives, nombre, mNbNatives)) {
+							return false; // (07/12/2026, ukblob-langages-8) le plafond, nomme (DerniereErreur)
 						}
 						mErreur[0] = '\0';
 						bool ok = mMoteur->SetDefaultNamespace(module) >= 0;
@@ -805,8 +851,17 @@ namespace nkentseu {
 					/// La première erreur d'une compilation (la plus utile), avec son fichier et sa ligne.
 					void NoterMessage(const char *section, int ligne, int colonne, const char *message) noexcept {
 						if (mErreur[0] == '\0') {
-							(void)NkSnprintf(mErreur, kTailleErreur, "%s (%d, %d) : %s", section != nullptr ? section : "?", ligne,
-											 colonne, message != nullptr ? message : "");
+							// (07/12/2026, ukblob-langages-7) L'INDICE : « a && b » entre deux résultats de natives (deux
+							// Unkeny::Valeur) ne compile pas, et le message d'AngelScript ne dit pas quoi écrire. && || ^^ ne se
+							// surchargent pas : on dit la forme qui marche. Contre-épreuve : NK_WS_MUTATION=as_sans_indice.
+							const NkString m(message != nullptr ? message : "");
+							const bool deuxValeurs = m.Contains("No matching operator") && m.Contains("::Valeur' and '") &&
+													 m.Contains("::Valeur' found") && !MutationNommee("as_sans_indice");
+							(void)NkSnprintf(mErreur, kTailleErreur, "%s (%d, %d) : %s%s", section != nullptr ? section : "?", ligne,
+											 colonne, m.CStr(),
+											 deuxValeurs ? " (deux valeurs rendues par des natives : seuls + - * / == != < > <= >= les lient"
+														   " en AngelScript ; écris bool(a) && bool(b), ou range-les d'abord dans des variables typées)"
+														 : "");
 						}
 					}
 
@@ -1077,6 +1132,15 @@ namespace nkentseu {
 						r(m->RegisterObjectMethod("Valeur", "int opImplConv() const", asFUNCTION(ValeurEnInt), asCALL_GENERIC));
 						r(m->RegisterObjectMethod("Valeur", "bool opImplConv() const", asFUNCTION(ValeurEnBool), asCALL_GENERIC));
 						r(m->RegisterObjectMethod("Valeur", "string opImplConv() const", asFUNCTION(ValeurEnTexte), asCALL_GENERIC));
+						// (07/12/2026, ukblob-langages-7) les opérateurs entre deux valeurs (voir ValeurPlus).
+						if (!MutationNommee("as_valeur_sans_operateurs")) {
+							r(m->RegisterObjectMethod("Valeur", "double opAdd(const Valeur &in) const", asFUNCTION(ValeurPlus), asCALL_GENERIC));
+							r(m->RegisterObjectMethod("Valeur", "double opSub(const Valeur &in) const", asFUNCTION(ValeurMoins), asCALL_GENERIC));
+							r(m->RegisterObjectMethod("Valeur", "double opMul(const Valeur &in) const", asFUNCTION(ValeurFois), asCALL_GENERIC));
+							r(m->RegisterObjectMethod("Valeur", "double opDiv(const Valeur &in) const", asFUNCTION(ValeurDivise), asCALL_GENERIC));
+							r(m->RegisterObjectMethod("Valeur", "bool opEquals(const Valeur &in) const", asFUNCTION(ValeurEgale), asCALL_GENERIC));
+							r(m->RegisterObjectMethod("Valeur", "int opCmp(const Valeur &in) const", asFUNCTION(ValeurComparer), asCALL_GENERIC));
+						}
 						return ok;
 					}
 

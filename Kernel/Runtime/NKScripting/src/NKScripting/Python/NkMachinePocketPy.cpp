@@ -248,6 +248,9 @@ namespace nkentseu {
 						if (mPlace <= 0 || module == nullptr) {
 							return false;
 						}
+						if (!AccepterNatives(module, natives, nombre, mNbNatives)) {
+							return false; // (07/12/2026, ukblob-langages-8) le plafond, nomme (DerniereErreur)
+						}
 						GardeVm garde;
 						Activer();
 						py_GlobalRef m = py_getmodule(module);

@@ -105,6 +105,9 @@ namespace nkentseu {
 						if (mL == nullptr || module == nullptr) {
 							return false;
 						}
+						if (!AccepterNatives(module, natives, nombre, mNbNatives)) {
+							return false; // (07/12/2026, ukblob-langages-8) le plafond, nomme (DerniereErreur)
+						}
 						lua_createtable(mL, 0, static_cast<int>(nombre + 1u));
 						for (uint32 i = 0u; i < nombre && mNbNatives < kMaxNatives; ++i) {
 							if (natives[i].nom == nullptr || natives[i].fonction == nullptr) {
