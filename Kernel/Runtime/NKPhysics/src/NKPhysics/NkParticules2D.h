@@ -181,6 +181,14 @@ namespace nkentseu {
 				/// ni dans les zones. Rallume, il repart immobile. AJOUTE A LA FIN,
 				/// vrai par defaut : tout corps existant se simule comme avant.
 				bool actif = true;
+				/// Amortissement de l'air PROPRE a ce corps (1/s), ajoute a `reglages.amortAir`. 0 = le calcul d'avant,
+				/// au bit pres. Un pont veut se calmer en deux secondes quand l'air du monde ne le freine presque pas.
+				float32 freinAir = 0.f;
+				/// vrai : ce corps est un APPUI pour les rigides dynamiques qui le touchent (une caisse sur un pont).
+				/// Le contact ne les rebondit plus : il est resolu a deux cotes (la particule ET le rigide bougent, en
+				/// position), puis le rigide recoit UNE variation de vitesse par pas (voir ResoudreAppuis). Faux = le
+				/// contact d'avant. Limite : un rigide a rotation bloquee garde l'ancien contact, et tremble encore.
+				bool appuiStable = false;
 		};
 
 		/// La boite du monde. Facultative : un monde de jeu a son sol en corps
@@ -539,6 +547,14 @@ namespace nkentseu {
 						float32 mnx = 0.f, mny = 0.f, mxx = 0.f, mxy = 0.f; ///< boite englobante (etendue)
 						NkBodyId id = 0;		  ///< 2026-09-29 : pour les contacts et les attaches
 						float32 angleCorps = 0.f; ///< angle du corps au debut du pas (ancres des attaches)
+						// --- Pose et vitesse LOCALES au pas, pour les appuis (ResoudreAppuis) ---
+						bool appui = false;		  ///< dynamique a rotation libre, et un corps de particules est un appui
+						bool appuiTouche = false; ///< une particule d'appui l'a touche pendant ce pas
+						NkVec2f lPivot;			  ///< position locale du corps
+						NkVec2f lVit;
+						float32 lAngle = 0.f;	  ///< rotation locale depuis le debut du pas
+						float32 lOmega = 0.f;
+						NkVec2f gravite;		  ///< m/s^2 que le monde rigide lui applique
 				};
 
 				void SousPas(float32 h, int32 k) noexcept;
@@ -550,6 +566,10 @@ namespace nkentseu {
 				void ResoudreParticules() noexcept;
 				void PreparerRigides(NkPhysicsWorld *rigides) noexcept;
 				void ResoudreRigides(float32 h, float32 t) noexcept;
+				/// Les rigides dynamiques qui touchent un corps `appuiStable` : contact a deux cotes sur une pose locale.
+				void ResoudreAppuis(float32 h) noexcept;
+				/// Fin du pas : UNE variation de vitesse (et de rotation) pour chaque rigide touche par un appui.
+				void FinirAppuis(float32 dt) noexcept;
 				void ResoudreLimites() noexcept;
 				void MajVitesses(float32 h) noexcept;
 				void Viscosite() noexcept;
@@ -578,6 +598,7 @@ namespace nkentseu {
 				bool mGrilleValide = false;
 
 				NkVector<Rigide> mRigides;
+				bool mAppuiPresent = false; ///< un corps de particules au moins est `appuiStable` (calcule a chaque pas)
 				NkVector<uint32> mSaisis;
 				NkVector<NkVec2f> mSaisisDecalage;
 				NkVec2f mCibleSaisie;

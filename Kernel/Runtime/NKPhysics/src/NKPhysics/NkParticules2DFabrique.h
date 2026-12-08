@@ -65,6 +65,9 @@ namespace nkentseu {
 		int32 NkCreerCordeP2D(NkParticules2D &p, const NkVec2f &haut, int32 n = 34, float32 s = 0.09f) noexcept;
 		/// Pont de planches entre deux points epingles, avec 6 % de mou.
 		int32 NkCreerPontP2D(NkParticules2D &p, const NkVec2f &a, const NkVec2f &b) noexcept;
+		/// Le meme pont avec son mou (1,02 = 2 %) et la masse de ses particules libres (kg ; 0 = celle du preset).
+		/// L'ancienne signature l'appelle avec 1,06 et 0 : meme pont, au bit pres.
+		int32 NkCreerPontP2D(NkParticules2D &p, const NkVec2f &a, const NkVec2f &b, float32 mou, float32 masse) noexcept;
 
 	} // namespace physics
 } // namespace nkentseu

@@ -532,6 +532,7 @@ namespace nkentseu {
 			for (int32 k = 0; k < n; ++k) {
 				SousPas(h, k);
 			}
+			FinirAppuis(dtEff);
 			Souder();
 			if (mCasseesPurgeables > 512) {
 				PurgerLiens();
@@ -580,6 +581,7 @@ namespace nkentseu {
 			ResoudreForme();
 			ResoudreParticules();
 			ResoudreRigides(h, h * static_cast<float32>(k + 1));
+			ResoudreAppuis(h);
 			// 2026-09-29 : les attaches apres les contacts rigides, avec les memes
 			// poses extrapolees (voir NkParticules2DJeu.cpp).
 			ResoudreAttaches(h, h * static_cast<float32>(k + 1),
@@ -610,7 +612,8 @@ namespace nkentseu {
 					const float32 f = mat == NkMateriauP2D::NK_ATOMES ? 1.f : 0.5f;
 					p.vit += NkVec2f(Alea(), Alea()) * (agitation * f);
 				}
-				p.vit *= amort;
+				const float32 frein = corps[p.corps].freinAir;
+				p.vit *= frein != 0.f ? Clampf(1.f - (reglages.amortAir + frein) * h, 0.f, 1.f) : amort;
 				p.pos += p.vit * h;
 			}
 		}
@@ -903,6 +906,10 @@ namespace nkentseu {
 		void NkParticules2D::PreparerRigides(NkPhysicsWorld *monde) noexcept {
 			mRigides.Clear();
 			mZones.Clear();
+			mAppuiPresent = false;
+			for (uint32 c = 0; c < corps.Size() && !mAppuiPresent; ++c) {
+				mAppuiPresent = corps[c].appuiStable;
+			}
 			if (monde == nullptr) {
 				return;
 			}
@@ -971,6 +978,13 @@ namespace nkentseu {
 				r.invInertie = (dyn && (b.flags & NK_BODY_FIXED_ROT) == 0u) ? b.invInertiaDiag.z : 0.f;
 				r.friction = b.material.dynamicFriction;
 				r.rebond = b.material.restitution;
+				if (mAppuiPresent && r.invMasse > 0.f && r.invInertie > 0.f && r.forme != 3) {
+					r.appui = true;
+					r.lPivot = r.posCorps;
+					r.lVit = r.vitesse;
+					r.lOmega = r.omega;
+					r.gravite = NkVec2f(monde->Config().gravity.x, monde->Config().gravity.y) * b.gravityScale;
+				}
 				// Boite englobante de la forme sur tout le pas, gonflee d'une
 				// particule : c'est elle qui choisit les cellules a visiter.
 				float32 ext = r.rayon;
@@ -1039,6 +1053,9 @@ namespace nkentseu {
 					const NkCorpsP2D &cp = corps[p.corps];
 					if (!cp.couplageRigide) {
 						return;
+					}
+					if (r.appui && cp.appuiStable) {
+						return; // ResoudreAppuis s'en charge, juste apres
 					}
 					// --- contact cercle (particule) / forme -----------------------
 					NkVec2f n;
@@ -1167,6 +1184,160 @@ namespace nkentseu {
 					}
 				});
 				r.contactsPrec = r.contacts;
+			}
+		}
+
+		// Un APPUI : une caisse posee sur un pont. Le contact d'avant tire l'impulse de la VITESSE d'approche et la
+		// poussee de la PROFONDEUR : action et reaction inegales, et il ne passe que si la caisse approche. Une caisse
+		// posee sur une matiere mobile n'avait donc aucun etat de repos (elle rebondissait de 0,5 a 1,5 m/s). Ici le
+		// rigide a une pose et une vitesse LOCALES au pas : a chaque sous-pas, gravite puis deplacement, puis chaque
+		// contact corrige la particule ET la pose locale (XPBD a deux cotes, sans partage de masse ni rebond), et la
+		// vitesse locale se relit sur le deplacement. A la fin du pas (FinirAppuis) le vrai corps ne recoit qu'UNE
+		// variation de vitesse. `position` du corps n'est jamais ecrite : seul son solveur le deplace.
+		void NkParticules2D::ResoudreAppuis(float32 h) noexcept {
+			if (!mAppuiPresent) {
+				return;
+			}
+			for (uint32 ri = 0; ri < mRigides.Size(); ++ri) {
+				Rigide &r = mRigides[ri];
+				if (!r.appui) {
+					continue;
+				}
+				r.lVit += r.gravite * h;
+				const NkVec2f pivotPrec = r.lPivot;
+				const float32 anglePrec = r.lAngle;
+				r.lPivot += r.lVit * h;
+				r.lAngle += r.lOmega * h;
+				const uint8 nature = static_cast<uint8>(NK_P2D_CONTACT_DYNAMIQUE);
+				PourCellules(r.mnx, r.mny, r.mxx, r.mxy, [&](uint32 i) {
+					NkParticule2D &p = particules[i];
+					if (p.invMasse == 0.f) {
+						return;
+					}
+					const NkCorpsP2D &cp = corps[p.corps];
+					if (!cp.couplageRigide || !cp.appuiStable) {
+						return;
+					}
+					const float32 dA = r.lAngle;
+					const float32 cA = math::NkCos(dA);
+					const float32 sA = math::NkSin(dA);
+					auto pose = [&](const NkVec2f &q) { return r.lPivot + Rot(q - r.posCorps, cA, sA); };
+					const NkVec2f centre = pose(r.centre);
+					const float32 angle = r.angle + dA;
+					const float32 cB = math::NkCos(angle);
+					const float32 sB = math::NkSin(angle);
+					NkVec2f n;
+					float32 prof = 0.f;
+					NkVec2f point;
+					if (r.forme == 0) {
+						const NkVec2f d = p.pos - centre;
+						const float32 l2 = Len2(d);
+						const float32 rr = r.rayon + p.rayon;
+						if (l2 >= rr * rr) {
+							return;
+						}
+						const float32 l = math::NkSqrt(l2);
+						n = l > 1.0e-9f ? d / l : NkVec2f(0.f, 1.f);
+						prof = rr - l;
+						point = centre + n * r.rayon;
+					} else if (r.forme == 1) {
+						const NkVec2f loc = Rot(p.pos - centre, cB, -sB);
+						const NkVec2f q(Clampf(loc.x, -r.demi.x, r.demi.x), Clampf(loc.y, -r.demi.y, r.demi.y));
+						const NkVec2f dl = loc - q;
+						const float32 l2 = Len2(dl);
+						NkVec2f nl;
+						if (l2 > 1.0e-14f) {
+							if (l2 >= p.rayon * p.rayon) {
+								return;
+							}
+							const float32 l = math::NkSqrt(l2);
+							nl = dl / l;
+							prof = p.rayon - l;
+						} else {
+							const float32 fx = r.demi.x - (loc.x < 0.f ? -loc.x : loc.x);
+							const float32 fy = r.demi.y - (loc.y < 0.f ? -loc.y : loc.y);
+							if (fx < fy) {
+								nl = NkVec2f(loc.x < 0.f ? -1.f : 1.f, 0.f);
+								prof = fx + p.rayon;
+							} else {
+								nl = NkVec2f(0.f, loc.y < 0.f ? -1.f : 1.f);
+								prof = fy + p.rayon;
+							}
+						}
+						n = Rot(nl, cB, sB);
+						point = centre + Rot(q, cB, sB);
+					} else {
+						const NkVec2f A = pose(r.a);
+						const NkVec2f ab = pose(r.b) - A;
+						const float32 l2ab = Len2(ab);
+						const float32 u = l2ab > 1.0e-12f ? Clampf(Dot(p.pos - A, ab) / l2ab, 0.f, 1.f) : 0.f;
+						const NkVec2f proche = A + ab * u;
+						const NkVec2f d = p.pos - proche;
+						const float32 l2 = Len2(d);
+						const float32 rr = r.rayon + p.rayon;
+						if (l2 >= rr * rr) {
+							return;
+						}
+						const float32 l = math::NkSqrt(l2);
+						n = l > 1.0e-9f ? d / l : Perp(ab / Maxf(math::NkSqrt(l2ab), 1.0e-9f));
+						prof = rr - l;
+						point = proche + n * r.rayon;
+					}
+					// Contact a deux cotes : la particule monte de lambda*wP, le rigide descend de lambda*wB (rotation comprise).
+					const NkVec2f bras = point - r.lPivot;
+					const float32 rn = Cross(bras, n);
+					const float32 wB = r.invMasse + rn * rn * r.invInertie;
+					const float32 wP = p.invMasse;
+					const float32 lambda = prof / (wP + wB);
+					p.pos += n * (lambda * wP);
+					r.lPivot -= n * (lambda * r.invMasse);
+					r.lAngle -= rn * lambda * r.invInertie;
+					r.appuiTouche = true;
+					p.normale = n; // p.contact reste faux : pas de rebond de la particule (MajVitesses)
+					stats.contactsRigides++;
+					NoterContact(i, nature, n, r.id);
+					NoterPaire(cp.id, r.id, NkGenreEvenementP2D::NK_RIGIDE);
+
+					// Frottement en position, borne comme celui des particules (mu x profondeur), partage par les masses.
+					const float32 mu = 0.5f * (cp.friction + r.friction) * 1.5f;
+					if (mu > 0.f) {
+						const NkVec2f bras2 = point - r.lPivot;
+						const NkVec2f depCorps = (r.lPivot - pivotPrec) + Perp(bras2) * (r.lAngle - anglePrec);
+						const NkVec2f dep = (p.pos - p.prec) - depCorps;
+						const NkVec2f tang = dep - n * Dot(dep, n);
+						const float32 lt = Len(tang);
+						if (lt > 1.0e-9f) {
+							const float32 k = (lt < mu * prof) ? 1.f : Minf(mu * prof / lt, 1.f);
+							const float32 w = wP + r.invMasse;
+							p.pos -= tang * (k * wP / w);
+							r.lPivot += tang * (k * r.invMasse / w);
+						}
+					}
+				});
+				r.lVit = (r.lPivot - pivotPrec) * (1.f / h);
+				r.lOmega = (r.lAngle - anglePrec) * (1.f / h);
+			}
+		}
+
+		void NkParticules2D::FinirAppuis(float32 dt) noexcept {
+			if (!mAppuiPresent || dt <= 0.f) {
+				return;
+			}
+			for (uint32 ri = 0; ri < mRigides.Size(); ++ri) {
+				const Rigide &r = mRigides[ri];
+				NkRigidBody *c = static_cast<NkRigidBody *>(r.corps);
+				if (!r.appuiTouche || c == nullptr) {
+					continue;
+				}
+				// Le solveur rigide ajoutera g*dt apres nous : on le retire d'avance, pour que sa vitesse de fin de pas soit
+				// exactement le deplacement local sur le pas.
+				const NkVec2f dv = (r.lPivot - r.posCorps) * (1.f / dt) - r.vitessePose - r.gravite * dt;
+				const float32 dw = r.lAngle / dt - r.omegaPose;
+				c->linearVelocity.x += dv.x;
+				c->linearVelocity.y += dv.y;
+				c->angularVelocity.z += dw;
+				c->flags &= ~static_cast<uint32>(NK_BODY_SLEEPING);
+				c->sleepTimer = 0.f;
 			}
 		}
 

@@ -358,7 +358,14 @@ namespace nkentseu {
 		}
 
 		int32 NkCreerPontP2D(NkParticules2D &p, const NkVec2f &a, const NkVec2f &b) noexcept {
+			return NkCreerPontP2D(p, a, b, 1.06f, 0.f);
+		}
+
+		int32 NkCreerPontP2D(NkParticules2D &p, const NkVec2f &a, const NkVec2f &b, float32 mou, float32 masse) noexcept {
 			const uint32 ci = Ouvrir(p, NkPresetP2D::NK_PONT);
+			if (masse > 0.f) {
+				p.corps[ci].masseParticule = masse;
+			}
 			const NkVec2f ab = b - a;
 			const float32 L = math::NkSqrt(Len2(ab));
 			int32 n = static_cast<int32>(L / 0.15f) + 1;
@@ -372,7 +379,7 @@ namespace nkentseu {
 			}
 			for (int32 i = 0; i + 1 < n; ++i) {
 				const uint32 l = p.AjouterLien(base + static_cast<uint32>(i), base + static_cast<uint32>(i + 1), NkGenreLien2D::NK_STRUCTURE);
-				p.liens[l].repos *= 1.06f; // un peu de mou : un pont PEND
+				p.liens[l].repos *= mou; // un peu de mou : un pont PEND
 				p.liens[l].reposInitial = p.liens[l].repos;
 			}
 			p.BasculerEpingle(base);
