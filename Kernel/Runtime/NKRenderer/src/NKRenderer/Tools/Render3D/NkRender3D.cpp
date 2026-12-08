@@ -39,7 +39,8 @@ namespace nkentseu {
 		// 848 auparavant. Le static_assert d'UploadUBOs verifie l'accord.
 		// (09/11/2026) 896 : les BORNES DE LA GRILLE VOXEL (deux vec4 en fin de bloc).
 		// (20/11/2026, trr15) 1024 : les REFLETS DANS L'ECRAN (une mat4 et deux vec4 en fin de bloc ; NkSsr.glsli).
-		static constexpr uint32 kPBRCamUBOSize = 1024; // (10/11/2026) + sondeMin, sondeMax ; (20/11) + ssr
+		// static constexpr uint32 kPBRCamUBOSize = 1024; // (avant cour-temps-reel-37 : sans giDrapeaux)
+		static constexpr uint32 kPBRCamUBOSize = 1040; // (10/11/2026) + sondeMin, sondeMax ; (20/11) + ssr ; (08/12) + giDrapeaux
 
 		// (02/12/2026, trr19) les bindings 32 a 35 du jeu global (les reflets dans l'ecran) : sous Vulkan comme avant ;
 		// hors Vulkan, SEULEMENT a la demande (NK_SSR=1) et sur un dorsal qui les a (NkSsrDorsalPossible). Sans la
@@ -3523,6 +3524,11 @@ namespace nkentseu {
 					NkMat4f ssrPrevViewProj;
 					NkVec4f ssrParams;
 					NkVec4f ssrParams2;
+					// (08/12/2026, cour-temps-reel-37) LES DRAPEAUX DE LA GI (Include/NkVoxelAO.glsli, NkVoxelDrapeau), EN FIN de
+					// struct : .x = 0 le chemin d'avant (au bit), 1 le plan tangent geometrique des cones (NK_REALISTE_GI_PLAN=1),
+					// 2 drapeau sans effet (« K », la contre-epreuve) ; .yzw libres, a zero. Remplace la rustine de -36 (le
+					// drapeau dans la partie fractionnaire de voxelMax.w, l'echelle de la grille).
+					NkVec4f giDrapeaux;
 			};
 
 			// L'ALLOCATION ET L'ECRITURE DOIVENT S'ACCORDER. Sans cette
@@ -3726,6 +3732,15 @@ namespace nkentseu {
 			cb.ssrPrevViewProj = mSsrActif ? mSsrPrevViewProj : NkMat4f::Identity();
 			cb.ssrParams = mSsrActif ? mSsrParams : NkVec4f{0.f, 0.f, 0.f, 0.f};
 			cb.ssrParams2 = mSsrActif ? mSsrParams2 : NkVec4f{0.f, 0.f, 0.f, 0.f};
+			// (08/12/2026, cour-temps-reel-37) les drapeaux de la GI : NK_REALISTE_GI_PLAN (1 : le plan geometrique ; « K » :
+			// 2, sans effet) ; sans la variable, des zeros (le chemin d'avant)
+			{
+				float32 qPlan = 0.f;
+				if (const char *vp = env::GetEnvVar("NK_REALISTE_GI_PLAN"))
+					if (vp[0] != 0)
+						qPlan = (vp[0] == 'K' || vp[0] == 'k') ? 2.f : 1.f;
+				cb.giDrapeaux = NkVec4f{qPlan, 0.f, 0.f, 0.f};
+			}
 			if (mVoxelAO && mVoxelAO->HasCustomBounds()) {
 				const NkVoxelAOConfig &vc = mVoxelAO->GetConfig();
 				const float32 vsx = (vc.maxBounds.x - vc.minBounds.x) / (float32)(vc.resX ? vc.resX : 1u);

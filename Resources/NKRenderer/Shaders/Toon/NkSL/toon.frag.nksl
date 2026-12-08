@@ -242,5 +242,10 @@ void main() {
         total = bande * recuCoul;
     }
 
-    fragColor = vec4(total, albedo.a);
+    // (07/12/2026, rendu-dessine-2) COULEURS EXACTES (encre.w > 1,5, SetCouleursExactes ; palette seulement) : la
+    // couverture + 1 dans la HDR, que pp_tonemap reconnait (a > 1,5) pour sortir ces aplats sans courbe. Gabarit
+    // OPAQUE (aucun melange) : l'alpha n'est que la couverture que lit le tonemap. Sans l'option : l'alpha d'avant.
+    float alphaHdr = albedo.a;
+    if (uToon.dessin.x > 0.5 && uToon.encre.w > 1.5) alphaHdr = albedo.a + 1.0;
+    fragColor = vec4(total, alphaHdr);
 }

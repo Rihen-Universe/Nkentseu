@@ -1432,6 +1432,31 @@ namespace nkentseu {
 				jl.Vec3(jl.Get(ci, "zenith"), s.cielZenith);
 				jl.Vec3(jl.Get(ci, "horizon"), s.cielHorizon);
 				s.cielIntensite = (float32)jl.Num(jl.Get(ci, "intensite"), 1.0);
+				// (08/12/2026, cour-temps-reel-25) L'ALBEDO DU SOL DU CIEL : « ciel.sol_matiere » (le nom d'une matiere de la
+				// bibliotheque : sa couleur, une seule source) ou « ciel.sol » (r g b lineaires). UNE description lue par le
+				// traceur (NkRrCielPhysique : sa table et le facteur du temps reel) et par le temps reel (le cube du ciel).
+				// Avant : le cube prenait 0,25 0,22 0,20 (l'hote), la table 0,10 0,08 0,06 (NkSkyParams) ; CIEL-B de
+				// cour-temps-reel-23 ROUGE (horizon du reflet x1,15). Absent : le defaut, rien ne change (au bit).
+				// NK_EAU25_SOL_MUTATION=1 : la description du sol ignoree, l'etat d'avant (la contre-epreuve).
+				if (!env::GetEnvVar("NK_EAU25_SOL_MUTATION")) {
+					const char *nomSol = jl.Txt(jl.Get(ci, "sol_matiere"));
+					if (nomSol[0]) {
+						const int32 im = at.Index(nomSol);
+						if (im >= 0 && (usize)im < at.mats.Size()) {
+							for (int32 q = 0; q < 3; ++q)
+								s.cielSol[q] = at.mats[(usize)im].couleur[q];
+							s.cielSolDecrit = true;
+						} else
+							NkPrintfSortie("[archviz] ciel.sol_matiere '%s' inconnue de la bibliotheque : sol par defaut\n", nomSol);
+					} else if (jl.Get(ci, "sol") >= 0) {
+						jl.Vec3(jl.Get(ci, "sol"), s.cielSol);
+						s.cielSolDecrit = true;
+					}
+					if (s.cielSolDecrit)
+						NkPrintfSortie("[archviz] ciel de '%s' : sol (albedo de Hosek) %.4f %.4f %.4f%s%s\n", ambiance,
+									   (double)s.cielSol[0], (double)s.cielSol[1], (double)s.cielSol[2], nomSol[0] ? ", matiere " : "",
+									   nomSol);
+				}
 				s.expositionEV = (float32)jl.Num(jl.Get(amb, "exposition_EV"), 10.0);
 				// (03/12/2026, archviz-photos-27) LE TYPE DE CIEL de l'ambiance (« ciel.type » : clair, voile, couvert ; IES) :
 				// le soleil de la description est celui d'un jour clair, le type l'attenue (NkScCielTypeSoleil) et elargit

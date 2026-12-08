@@ -145,6 +145,11 @@ namespace nkentseu {
 
 				void SetVSync(bool e) override;
 				void SetPostConfig(const NkPostConfig &pp) override;
+				// (08/12/2026) l'historique du TAA oublie : meme effet que la reconstruction du graphe
+				// sur l'accumulation (NkRendererImpl.cpp, mTAAHasPrev = false), sans reconstruire le graphe.
+				void ResetTAAHistory() override {
+					mTAAHasPrev = false;
+				}
 				void SetWireframe(bool e) override;
 				void FlushGraphRebuilds() override;
 				bool RefletsEcranActifs() const override {

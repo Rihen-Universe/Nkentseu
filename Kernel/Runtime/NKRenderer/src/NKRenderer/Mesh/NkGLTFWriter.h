@@ -67,15 +67,40 @@ namespace nkentseu {
 				uint32 indexCount = 0;
 				float32 baseColor[4] = {0.8f, 0.8f, 0.8f, 1.f};
 				float32 roughness = 0.6f;
+				/// (07/12/2026, etude-rig-tripo-4) Les indices suivent L'ENROULEMENT DU DEPOT (celui que
+				/// LoadGLTF produit en echangeant les deux derniers indices de chaque triangle, voir
+				/// NkGLTFLoader.cpp) : l'ecrivain les rend alors a la norme glTF (CCW vu de dehors), et un
+				/// fichier lu puis reecrit garde l'ordre de ses triangles. Faux par defaut : les appelants
+				/// qui n'ont pas mesure leur enroulement (NKAvatar) ne changent pas. Contre-epreuve :
+				/// NK_EXPORT_GLTF_SANS_ENROULEMENT=1 ecrit les indices tels quels (l'export d'avant).
+				/// Vaut pour le maillage principal seulement, pas pour les parties (NkGLTFWritePart).
+				bool enroulementDuDepot = false;
 
 				// ── La peau (facultative : jointCount = 0 -> maillage statique) ──
 				uint32 jointCount = 0;
 				const math::NkMat4f *jointWorld = nullptr;	 ///< repos, monde (les noeuds en derivent leur local)
 				const int32 *jointParent = nullptr;			 ///< -1 = racine
 				const NkString *jointNames = nullptr;		 ///< facultatif
+				/// (08/12/2026, etude-rig-tripo-11, K4) FACULTATIF : les OS DE TORSION, un par joint. Un joint dont la
+				/// source n'est pas vide recoit `extras.twistSource` (le nom de l'os suivi) et `extras.twistFraction`
+				/// (la part f de sa torsion) dans son noeud glTF ; relus par ParseGLTFNodes (NkGLTFNode). Hors du
+				/// chemin de rendu. Contre-epreuve : NK_EXPORT_GLTF_SANS_TORSION=1 n'ecrit pas ces extras.
+				const NkString *jointTwistSource = nullptr;
+				const float32 *jointTwistFraction = nullptr;
+				/// (08/12/2026, etude-rig-tripo-34) FACULTATIF : les OS D'AIDE, un par joint. Un joint dont la source
+				/// n'est pas vide recoit `extras.swingSource` et `extras.swingFraction` ; sinon rien ne s'ecrit (au bit).
+				const NkString *jointSwingSource = nullptr;
+				const float32 *jointSwingFraction = nullptr;
 				const math::NkMat4f *inverseBind = nullptr;	 ///< facultatif : sinon inverse(jointWorld)
 				const float32 *joints4 = nullptr;			 ///< 4 indices par sommet (flottants, comme NkVertexSkinned)
 				const float32 *weights4 = nullptr;			 ///< 4 poids par sommet
+				/// (08/12/2026, etude-rig-tripo-8) FACULTATIF : les influences 5 a 8 (JOINTS_1, WEIGHTS_1, permis
+				/// par glTF). Si un sommet en a une non nulle, l'ecrivain ecrit le second jeu et normalise les 8
+				/// ensemble ; sinon rien ne change. Les 4 premieres doivent etre les plus fortes (le chargeur
+				/// renormalise JOINTS_0 seul pour le GPU). Contre-epreuve : NK_EXPORT_GLTF_4_INFLUENCES=1
+				/// ignore ce second jeu (l'export d'avant : les 4 premieres, renormalisees).
+				const float32 *joints4b = nullptr;
+				const float32 *weights4b = nullptr;
 
 				// ── Les formes ───────────────────────────────────────────────────
 				NkVector<NkGLTFWriteMorph> morphs;

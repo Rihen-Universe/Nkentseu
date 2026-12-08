@@ -182,6 +182,14 @@ namespace nkentseu {
 				NkMat4f matrix = NkMat4f::Identity();
 				int32 mesh = -1; // index dans meshes[] (-1 = aucun)
 				NkVector<int32> children;
+				// (08/12/2026, etude-rig-tripo-11, K4) L'OS DE TORSION (extras.twistSource, extras.twistFraction du
+				// noeud, ecrits par NkWriteGLB) : vide et 0 si le fichier n'en porte pas. Hors du chemin de rendu.
+				NkString twistSource;
+				float32 twistFraction = 0.f;
+				// (08/12/2026, etude-rig-tripo-34) L'OS D'AIDE (extras.swingSource, extras.swingFraction du noeud, ecrits
+				// par NkWriteGLB seulement si la source n'est pas vide) : vide et 0 sinon. Hors du chemin de rendu.
+				NkString swingSource;
+				float32 swingFraction = 0.f;
 		};
 
 		struct NkGLTFMeshData {
@@ -200,6 +208,13 @@ namespace nkentseu {
 				NkVector<int32> skinJoints;				   // skins[0].joints[] = node indices
 				NkVector<NkMat4f> inverseBind;			   // inverseBindMatrices[] (par joint)
 				int32 skinRootNode = -1;				   // skins[0].skeleton (optionnel)
+				// (08/12/2026, etude-rig-tripo-8) Les influences 5 a 8 (JOINTS_1, WEIGHTS_1), 4 par sommet,
+				// paralleles a skinnedVertices ; VIDES si aucune primitive n'en a (plus courtes : les manquants
+				// valent 0). Poids BRUTS du fichier (les 8 font 1) ; boneWeight, lui, reste renormalise sur
+				// les 4 premieres pour le GPU, comme avant. Le poids brut k (0 a 3) du fichier vaut donc
+				// boneWeight[k] * (1 - somme des 4 poids d'ici).
+				NkVector<float32> extraJoints;
+				NkVector<float32> extraWeights;
 
 				// ── Morph targets (rempli si primitives[].targets presents) ──────
 				// Deltas PAR VERTEX GLOBAL (paralleles a `vertices`, memes offsets

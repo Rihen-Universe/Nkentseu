@@ -2210,7 +2210,13 @@ vec3 Chemin(vec3 o, vec3 d, out vec3 aAlb, out vec3 aNrm, out float aZ, out vec3
                 spec = true; // (la regle, plus bas) une vraie reflexion : la lumiere directe ne la sait pas faire
 #endif
             } else {
+                // (08/12/2026, cour-temps-reel-27) INSTRUMENT DE BANC NK_EAU27_RAYON_DROIT (defini par NkTraceurGPU.cpp) : le
+                // rayon transmis garde sa direction d'arrivee (le rayon DROIT, celui du temps reel) au lieu de la direction
+                // refractee ; Fresnel, tirage, absorption et decalage inchanges. Mesure la part de la refraction dans le
+                // transmis de l'eau au loin (E-1). Sans la variable : la ligne d'avant, seule.
+#ifndef NK_EAU27_RAYON_DROIT
                 d = normalize(dt);
+#endif
                 o = p - n * 2e-3;
                 beta = beta * alb;
                 // (03/12/2026, archviz-photos-24) refracte dans un dielectrique absorbant : on y entre ou on en sort ; un

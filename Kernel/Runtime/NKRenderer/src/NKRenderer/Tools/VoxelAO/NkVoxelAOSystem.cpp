@@ -7,6 +7,8 @@
 #include "NKTime/NkChrono.h"	// mesure du cout de la re-voxelisation / injection
 #include "NKMemory/NkFunction.h" // (09/11/2026) memory::NkSet
 #include "NKThreading/NkThreadPool.h" // (18/11/2026, trr8) l'injection en parallele
+#include "NKCore/Text/NkSortie.h"		 // (cour-temps-reel-41) NkPrintfSortie : le N de « P » jusqu'au journal
+#include "NKPlatform/NkEnv.h"			 // (cour-temps-reel-41) env::GetEnvVar pour NK_VOXEL_COUV_AXES (garde std)
 #include <cstring>
 #include <cmath>
 #include <cstdlib> // getenv / atof (overrides de diagnostic NK_*)
@@ -1348,13 +1350,15 @@ namespace nkentseu {
 		}
 
 		void NkVoxelAOSystem::RegisterTriangle(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c,
-											   const math::NkVec3f &albedo, float32 opacity) {
+											   const math::NkVec3f &albedo, float32 opacity, bool deuxSens, bool ancienneCouv) {
 			NkVoxelTri t;
 			t.a = a;
 			t.b = b;
 			t.c = c;
 			t.albedo = albedo;
 			t.opacity = opacity;
+			t.deuxSens = deuxSens; // (cour-temps-reel-39) lu seulement par « F »
+			t.ancienneCouv = ancienneCouv; // (cour-temps-reel-40) lu seulement par « P »
 			mTris.PushBack(t);
 			mDirty = true;
 		}
@@ -1428,6 +1432,64 @@ namespace nkentseu {
 				memory::NkSet(mCouvPlus.Data(), 0, sizeof(float32) * total);
 				memory::NkSet(mCouvMoins.Data(), 0, sizeof(float32) * total);
 			}
+			// (08/12/2026, cour-temps-reel-37) LA COUVERTURE PAR AXE (NK_VOXEL_COUV_AXES=1). Les deux sommes ci-dessus melent
+			// les axes : la face +x et la face +z d'un pied de chaise vont dans la meme somme « plus » (un pied de 3 cm y vaut
+			// 2 x 0,15 = 0,30 de son voxel de 20 cm, et un barreau qui le croise y ajoute sa part). Ici, six sommes (x+, x-,
+			// y+, y-, z+, z-) : chaque echantillon ajoute a CHAQUE axe la part projetee de sa face (|n_a| / face_a), et
+			// l'opacite est la plus grande des six (la part du voxel que l'objet cache vraiment, vu de face) : un plateau de
+			// 3 cm couvre son voxel en y (1), un pied de 3 cm n'en cache que 0,15 en x et en z. « K » (la contre-epreuve) :
+			// les memes six sommes recombinees comme avant (plus = x+ + y+ + z+) : doit rendre le temoin. Sans la variable :
+			// rien n'est alloue, le chemin d'avant au bit.
+			// (08/12/2026, cour-temps-reel-38) « D » (AXE DOMINANT SEUL, couvAxes 3) : les six sommes separees, mais chaque
+			// echantillon n'ajoute qu'a l'axe et au sens de sa normale dominante (sans les composantes mineures des triangles
+			// penches) ; opacite = la plus grande des six, comme « 1 ». Sert a dire si les pixels que « 1 » eloigne du
+			// traceur viennent des triangles penches. Les faces alignees sur les axes rendent la meme chose qu'avec « 1 ».
+			// const char *vAxes = getenv("NK_VOXEL_COUV_AXES"); // (avant -41 : la garde std comptait cette ligne neuve)
+			const char *vAxes = env::GetEnvVar("NK_VOXEL_COUV_AXES"); // (cour-temps-reel-41) meme contrat : nullptr si absente
+			// const int32 couvAxes = (!mCouverture || vAxes == nullptr || vAxes[0] == 0) ? 0 : (vAxes[0] == 'K' ? 2 : 1); // (avant -38)
+			// (08/12/2026, cour-temps-reel-39) « F » (couvAxes 4) : comme « 1 », mais un triangle marque deuxSens (une
+			// feuille : une seule face, ouverte) ajoute sa part de chaque axe aux DEUX sens de cet axe. Avec « 1 », un
+			// nuage de feuilles d'orientations melees partage sa surface entre x+ et x- ; la plus grande des six sommes
+			// n'en garde qu'une moitie et le feuillage devient trop transparent (-38 : 94 % des pixels que « 1 » eloigne
+			// du traceur sont trop clairs, 85 % sous la pergola). Un objet ferme (pied, plateau) n'est pas marque : ses
+			// deux faces opposees remplissent deja les deux sens. Rien d'autre ne change (normales, albedo, plus/moins).
+			// const int32 couvAxes = (!mCouverture || vAxes == nullptr || vAxes[0] == 0)
+			//						   ? 0
+			//						   : (vAxes[0] == 'K' ? 2 : (vAxes[0] == 'D' ? 3 : 1)); // (avant -39)
+			// (08/12/2026, cour-temps-reel-40) « P » (couvAxes 5) : comme « 1 », mais un voxel couvert par un triangle marque
+			// ancienneCouv (la pergola, -39 : plus transparente sous « 1 », elle laisserait trop de lumiere dessous) garde
+			// l'ancien calcul, le plus grand des deux sens (plus, moins) ; tous les autres, la plus grande des six sommes.
+			// const int32 couvAxes =
+			//	(!mCouverture || vAxes == nullptr || vAxes[0] == 0)
+			//		? 0
+			//		: (vAxes[0] == 'K' ? 2 : (vAxes[0] == 'D' ? 3 : (vAxes[0] == 'F' ? 4 : 1))); // (avant -40)
+			// const int32 couvAxes =
+			//	(!mCouverture || vAxes == nullptr || vAxes[0] == 0)
+			//		? 0
+			//		: (vAxes[0] == 'K' ? 2 : (vAxes[0] == 'D' ? 3 : (vAxes[0] == 'F' ? 4 : (vAxes[0] == 'P' ? 5 : 1)))); // (avant -44)
+			// (08/12/2026, cour-temps-reel-44, decision du coordinateur) « P » (5) devient le DEFAUT de la couverture :
+			// variable absente ou vide -> 5. Mesure (-40, -41, -43) : tirets du parquet de la cour 1,90 -> 1,30 fois le
+			// traceur (seuil 1,45), 0,13 % de pixels eloignes de plus de 4 niveaux, ecart moyen 15,779 -> 15,727 ;
+			// le bruit de l'ancien chemin C est prouve sur 8 courses. Une valeur explicite rejoue l'ancien chemin
+			// (« A » ou « 0 » : couvAxes 0, retour en arriere et contre-epreuve) ou les autres (K, D, F, 1, P).
+			const int32 couvAxes =
+				!mCouverture
+					? 0
+					: ((vAxes == nullptr || vAxes[0] == 0)
+						   ? 5
+						   : ((vAxes[0] == 'A' || vAxes[0] == '0')
+								  ? 0
+								  : (vAxes[0] == 'K' ? 2 : (vAxes[0] == 'D' ? 3 : (vAxes[0] == 'F' ? 4 : (vAxes[0] == 'P' ? 5 : 1))))));
+			NkVector<float32> couv6;
+			if (couvAxes != 0) {
+				couv6.Resize(total * 6u);
+				memory::NkSet(couv6.Data(), 0, sizeof(float32) * total * 6u);
+			}
+			NkVector<uint8> ancienne; // (cour-temps-reel-40) « P » : 1 = ce voxel garde l'ancien calcul
+			if (couvAxes == 5) {
+				ancienne.Resize(total);
+				memory::NkSet(ancienne.Data(), 0, total);
+			}
 			for (uint32 ti = 0; ti < mTris.Size(); ++ti) {
 				const NkVoxelTri &T = mTris[ti];
 				math::NkVec3f mn{VxMin3(T.a.x, T.b.x, T.c.x), VxMin3(T.a.y, T.b.y, T.c.y), VxMin3(T.a.z, T.b.z, T.c.z)};
@@ -1465,15 +1527,18 @@ namespace nkentseu {
 					{
 						const float32 ax = VxAbs(nu.x), ay = VxAbs(nu.y), az = VxAbs(nu.z);
 						float32 nd = ax, face = vs.y * vs.z, sens = nu.x; // la composante dominante et la face qui lui fait face
+						uint32 aDom = 0; // (cour-temps-reel-38) l'axe dominant, pour « D »
 						if (ay >= nd) {
 							nd = ay;
 							face = vs.x * vs.z;
 							sens = nu.y;
+							aDom = 1;
 						}
 						if (az >= nd) {
 							nd = az;
 							face = vs.x * vs.y;
 							sens = nu.z;
+							aDom = 2;
 						}
 						NkVector<float32> &somme = sens >= 0.f ? mCouvPlus : mCouvMoins;
 						const float32 pasE = 0.25f * VxMin3(vs.x, vs.y, vs.z);
@@ -1485,11 +1550,27 @@ namespace nkentseu {
 						uint32 lvi[64];
 						float32 lcov[64];
 						int32 nloc = 0;
+						// (cour-temps-reel-37) la part de chaque axe rapportee a celle de l'axe dominant : (|n_a| / face_a) / (nd / face)
+						const float32 rAx[3] = {VxAbs(nu.x) / (vs.y * vs.z) * face / nd, VxAbs(nu.y) / (vs.x * vs.z) * face / nd,
+												VxAbs(nu.z) / (vs.x * vs.y) * face / nd};
+						const uint32 sAx[3] = {nu.x < 0.f ? 1u : 0u, nu.y < 0.f ? 1u : 0u, nu.z < 0.f ? 1u : 0u};
 						auto vider = [&]() {
 							for (int32 k = 0; k < nloc; ++k) {
 								const uint32 vi = lvi[k];
 								const float32 cv = lcov[k];
 								somme[vi] += cv;
+								if (couvAxes == 3) // (cour-temps-reel-38) « D » : l'axe dominant seul (rAx[aDom] vaut 1)
+									couv6[vi * 6u + 2u * aDom + sAx[aDom]] += cv;
+								else if (couvAxes == 4 && T.deuxSens) // (cour-temps-reel-39) « F » : une feuille, les deux sens
+									for (uint32 a = 0; a < 3u; ++a) {
+										couv6[vi * 6u + 2u * a + 0u] += cv * rAx[a];
+										couv6[vi * 6u + 2u * a + 1u] += cv * rAx[a];
+									}
+								else if (couvAxes != 0) // (cour-temps-reel-37) les six sommes (« F » hors feuilles aussi, -39)
+									for (uint32 a = 0; a < 3u; ++a)
+										couv6[vi * 6u + 2u * a + sAx[a]] += cv * rAx[a];
+								if (couvAxes == 5 && T.ancienneCouv) // (cour-temps-reel-40) « P » : ce voxel garde l'ancien calcul
+									ancienne[vi] = 1u;
 								const uint8 o = (uint8)(cv < 1.f ? cv * 255.f + 0.5f : 255.f);
 								if (o > mOpacity[vi]) {
 									if (mOpacity[vi] == 0)
@@ -1574,8 +1655,26 @@ namespace nkentseu {
 			// (cour-temps-reel-6) la couverture : l'opacite d'un voxel est le plus grand des deux sens (jamais moins que le
 			// chemin plein ni que le triangle qui le couvre le plus, deja dans mOpacity)
 			if (mCouverture) {
+				uint32 nAncienne = 0; // (cour-temps-reel-40) « P » : les voxels qui gardent l'ancien calcul
 				for (uint32 vi = 0; vi < total; ++vi) {
-					const float32 c = mCouvPlus[vi] > mCouvMoins[vi] ? mCouvPlus[vi] : mCouvMoins[vi];
+					// const float32 c = mCouvPlus[vi] > mCouvMoins[vi] ? mCouvPlus[vi] : mCouvMoins[vi]; // (avant -37, const)
+					float32 c = mCouvPlus[vi] > mCouvMoins[vi] ? mCouvPlus[vi] : mCouvMoins[vi];
+					// if (couvAxes == 1) { // (avant -38)
+					// if (couvAxes == 1 || couvAxes == 3) { // (avant -39)
+					// if (couvAxes == 1 || couvAxes == 3 || couvAxes == 4) { // (avant -40)
+					if (couvAxes == 5 && ancienne[vi] != 0u) // (cour-temps-reel-40) « P » : la pergola garde c (plus, moins)
+						++nAncienne;
+					else if (couvAxes == 1 || couvAxes == 3 || couvAxes == 4 || couvAxes == 5) { // la plus grande des six (« D » -38, « F » -39, « P » -40)
+						const float32 *s6 = couv6.Data() + (usize)vi * 6u;
+						c = s6[0];
+						for (uint32 a = 1; a < 6u; ++a)
+							c = s6[a] > c ? s6[a] : c;
+					} else if (couvAxes == 2) { // (cour-temps-reel-37) « K » : les six recombinees comme avant
+						const float32 *s6 = couv6.Data() + (usize)vi * 6u;
+						const float32 cp = s6[0] + s6[2] + s6[4];
+						const float32 cm = s6[1] + s6[3] + s6[5];
+						c = cp > cm ? cp : cm;
+					}
 					if (!(c > 0.f))
 						continue;
 					const uint8 o = (uint8)(c < 1.f ? c * 255.f + 0.5f : 255.f);
@@ -1585,6 +1684,11 @@ namespace nkentseu {
 				mCouvPlus.Clear();
 				mCouvMoins.Clear();
 				logger.Info("[NkVoxelAOSystem] couverture : {0} petits triangles echantillonnes\n", echantillonnes);
+				if (couvAxes == 5) {
+					logger.Info("[NkVoxelAOSystem] couverture P : {0} voxels gardent l'ancien calcul\n", nAncienne);
+					// (cour-temps-reel-41) le logger n'arrive pas au journal de la course : la meme ligne sur la sortie
+					NkPrintfSortie("[NkVoxelAOSystem] couverture P : %u voxels gardent l'ancien calcul\n", (unsigned)nAncienne);
+				}
 			}
 			mCouvTriangles = echantillonnes;
 			logger.Info("[NkVoxelAOSystem] {0} triangles voxelises -> {1} voxels neufs\n", (uint32)mTris.Size(), marques);

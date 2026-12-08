@@ -161,6 +161,15 @@ namespace nkentseu {
 			sp.sunDirection = {-s.soleilDir[0], -s.soleilDir[1], -s.soleilDir[2]};
 			sp.turbidity = turbidite;
 			sp.sunIntensity = 1.f;
+			// (08/12/2026, cour-temps-reel-25) LE SOL DE LA DESCRIPTION (s.cielSol, « ciel.sol_matiere » de l'ambiance) : le
+			// meme albedo que le cube du temps reel ; absent, le defaut de NkSkyParams (0,10 0,08 0,06), au bit.
+			sp.ground = {s.cielSol[0], s.cielSol[1], s.cielSol[2]};
+			// (cour-temps-reel-24, 08/12) instrument NK_EAU23_INSTRUMENT (lecture seule) : l'albedo de sol (sp.ground) que
+			// recoit Hosek pour la table du traceur et le facteur du temps reel ; a comparer a la ligne [eau24] IBL.
+			if (env::GetEnvVar("NK_EAU23_INSTRUMENT"))
+				NkPrintfSortie("[eau24] CIEL PHYSIQUE (table du traceur) : sol (sp.ground, albedo de Hosek) %.5f %.5f %.5f, "
+							   "trouble %.3f\n",
+							   (double)sp.ground.x, (double)sp.ground.y, (double)sp.ground.z, (double)sp.turbidity);
 			NkVector<float32> t;
 			NkHosekCielTable(sp, 1.f, kNkRrCielW, kNkRrCielH, t);
 			// l'eclairement horizontal, du degrade d'avant et du ciel physique
@@ -262,9 +271,13 @@ namespace nkentseu {
 		}
 
 		float32 NkRrFacteurCielTraceur(const float32 *zenith, const float32 *horizon, float32 intensite, const float32 *sol6,
-									   float32 turbidite, float32 forceSoleil, int32 cielType) {
+									   float32 turbidite, float32 forceSoleil, int32 cielType, const float32 *cielSol) {
 			if (!zenith || !horizon || !sol6 || forceSoleil <= 0.f)
 				return 1.f;
+			// (08/12/2026, cour-temps-reel-25) le sol du ciel de la description (nul : le defaut de NkScArchviz) entre dans
+			// la cle et dans la description reconstruite : le facteur est celui du ciel que le cube dessine.
+			NkScArchviz sd;
+			const float32 *gs = cielSol ? cielSol : sd.cielSol;
 			// (03/12/2026, archviz-photos-27) le TYPE DE CIEL entre dans la cle (un ciel voile ne rend pas le facteur du clair)
 			// et dans la description reconstruite ; 0 (clair, la valeur par defaut) : le calcul d'avant, au bit.
 			// (19/11/2026, temps-reel-realiste-9) LA MEMOIRE DU DERNIER CALCUL : une fonction pure (le ciel de la description,
@@ -272,9 +285,13 @@ namespace nkentseu {
 			// fois par image pendant un tour (serie z9 : la pose du soleil 14 a 68 ms). Memes entrees au bit : le meme
 			// facteur. NK_CIEL_FACTEUR_SANS_MEMOIRE=1 : le calcul a chaque appel (contre-epreuve).
 			static const bool sSansMemoire = env::GetEnvVar("NK_CIEL_FACTEUR_SANS_MEMOIRE") != nullptr;
-			const float32 cle[16] = {zenith[0], horizon[0], zenith[1], horizon[1], zenith[2], horizon[2], intensite,	sol6[0],
-									 sol6[1],	sol6[2],	sol6[3],	sol6[4],	sol6[5],	turbidite,	forceSoleil, (float32)cielType};
-			static thread_local float32 sCle[16] = {0.f};
+			// (cour-temps-reel-25) la cle a 16 valeurs d'avant, sans le sol : remplacee par celle a 19 (sol en fin).
+			// const float32 cle[16] = {zenith[0], horizon[0], zenith[1], horizon[1], zenith[2], horizon[2], intensite,	sol6[0],
+			//						 sol6[1],	sol6[2],	sol6[3],	sol6[4],	sol6[5],	turbidite,	forceSoleil, (float32)cielType};
+			const float32 cle[19] = {zenith[0], horizon[0], zenith[1], horizon[1], zenith[2],		  horizon[2], intensite,
+									 sol6[0],	sol6[1],	sol6[2],	sol6[3],	sol6[4],		  sol6[5],	  turbidite,
+									 forceSoleil, (float32)cielType, gs[0], gs[1], gs[2]};
+			static thread_local float32 sCle[19] = {0.f};
 			static thread_local float32 sFacteur = 1.f;
 			static thread_local bool sConnu = false;
 			if (!sSansMemoire && sConnu && memory::NkMemCompare(cle, sCle, sizeof(cle)) == 0)
@@ -286,6 +303,8 @@ namespace nkentseu {
 			}
 			s.cielIntensite = intensite;
 			s.cielType = cielType;
+			for (int32 q = 0; q < 3; ++q)
+				s.cielSol[q] = gs[q];
 			NkRrSoleilDescription(s, sol6);
 			const float32 f = NkRrCielPhysique(s, turbidite) / forceSoleil;
 			memory::NkMemCopy(sCle, cle, sizeof(cle));

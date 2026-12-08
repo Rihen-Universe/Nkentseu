@@ -202,8 +202,15 @@ namespace nkentseu {
 				// triangle ne marque que les voxels qu'il TRAVERSE (recouvrement
 				// triangle-boite par axes separateurs, Akenine-Moller 2001), et y laisse
 				// sa normale : l'injection eclaire alors la face, pas un gradient.
+				// (08/12/2026, cour-temps-reel-39) deuxSens : une face mince ouverte (une feuille) ; lue seulement par
+				// la couverture par axe « F » (NK_VOXEL_COUV_AXES=F), qui compte sa part dans les deux sens de chaque axe.
+				// (08/12/2026, cour-temps-reel-40) ancienneCouv : les voxels que ce triangle couvre gardent l'ancien
+				// calcul de la couverture (le plus grand des deux sens) ; lu seulement par « P » (NK_VOXEL_COUV_AXES=P).
+				// void RegisterTriangle(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c,
+				//					  const math::NkVec3f &albedo, float32 opacity = 1.f, bool deuxSens = false); // (avant -40)
 				void RegisterTriangle(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c,
-									  const math::NkVec3f &albedo, float32 opacity = 1.f);
+									  const math::NkVec3f &albedo, float32 opacity = 1.f, bool deuxSens = false,
+									  bool ancienneCouv = false);
 				uint32 GetTriangleCount() const {
 					return (uint32)mTris.Size();
 				}
@@ -360,6 +367,8 @@ namespace nkentseu {
 				struct NkVoxelTri {
 						math::NkVec3f a, b, c, albedo;
 						float32 opacity;
+						bool deuxSens = false; // (cour-temps-reel-39) face mince ouverte : voir RegisterTriangle
+						bool ancienneCouv = false; // (cour-temps-reel-40) l'ancien calcul pour ses voxels : voir RegisterTriangle
 				};
 				NkVector<NkVoxelTri> mTris;
 				bool mBoundsCustom = false;

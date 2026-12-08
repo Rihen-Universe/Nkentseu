@@ -52,7 +52,15 @@ uniform CameraUBO {
     mat4  ssrPrevViewProj;
     vec4  ssrParams;
     vec4  ssrParams2;
+#else
+    // (08/12/2026, coordinateur, apres cour-temps-reel-37) memes membres que pbr.frag.nksl (meme raison) : la place
+    // des reflets, puis giDrapeaux. Sans eux, l'edition de liens du programme PBR echouait sous OpenGL et PV3DE ne
+    // demarrait plus (« PBR shader handle INVALID », InitDevice en echec).
+    mat4  ssrPadVue;
+    vec4  ssrPad1;
+    vec4  ssrPad2;
 #endif
+    vec4  giDrapeaux;
 } uCam;
 // NOTE : en OpenGL, les deux etages d'un MEME programme doivent declarer un bloc
 // uniforme A L'IDENTIQUE. Omettre viewOpts cote vertex fait echouer le LINK avec

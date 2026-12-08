@@ -9,6 +9,7 @@
 #include "NKRenderer/Mesh/NkGLTFWriter.h"
 
 #include "NKFileSystem/NkFile.h"
+#include "NKPlatform/NkEnv.h" // (07/12) env::GetEnvVar : la contre-epreuve de l'enroulement a la sortie
 
 #include <cmath>
 #include <cstdio>
@@ -153,6 +154,19 @@ namespace nkentseu {
 			const uint32 aPos = Acc(Vec3(d.positions), 5126, nv, "VEC3");
 			Bornes(aPos, d.positions, nv);
 			int32 aNor = -1, aUv = -1, aJoi = -1, aPoi = -1;
+			int32 aJoi1 = -1;
+			int32 aPoi1 = -1;
+			// (08/12/2026, etude-rig-tripo-8) LE SECOND JEU D'INFLUENCES (CRITERES_8, L) : ecrit seulement si
+			// l'appelant le donne, qu'un sommet y a un poids non nul, et sans la contre-epreuve.
+			const char *quatreSeul = env::GetEnvVar("NK_EXPORT_GLTF_4_INFLUENCES");
+			bool second = d.joints4b != nullptr && d.weights4b != nullptr && !(quatreSeul != nullptr && quatreSeul[0] == '1');
+			if (second) {
+				bool nonNul = false;
+				for (uint32 i = 0; i < nv * 4u && !nonNul; ++i) {
+					nonNul = d.weights4b[i] > 0.f;
+				}
+				second = nonNul;
+			}
 			if (d.normals != nullptr) {
 				aNor = (int32)Acc(Vec3(d.normals), 5126, nv, "VEC3");
 			}
@@ -170,6 +184,12 @@ namespace nkentseu {
 				NkVector<float32> w4;
 				j4.Resize(nv * 4u);
 				w4.Resize(nv * 4u);
+				NkVector<uint16> j4b;
+				NkVector<float32> w4b;
+				if (second) {
+					j4b.Resize(nv * 4u);
+					w4b.Resize(nv * 4u);
+				}
 				for (uint32 i = 0; i < nv; ++i) {
 					float32 s = 0.f;
 					for (uint32 k = 0; k < 4; ++k) {
@@ -180,10 +200,22 @@ namespace nkentseu {
 						w4[i * 4 + k] = w > 0.f ? w : 0.f;
 						s += w4[i * 4 + k];
 					}
-					// glTF exige des poids NORMALISES (somme 1).
+					if (second) {
+						for (uint32 k = 0; k < 4; ++k) {
+							const int32 j = (int32)(d.joints4b[i * 4 + k] + 0.5f);
+							const float32 w = d.weights4b[i * 4 + k];
+							j4b[i * 4 + k] = (uint16)((j >= 0 && (uint32)j < d.jointCount && w > 0.f) ? j : 0);
+							w4b[i * 4 + k] = w > 0.f ? w : 0.f;
+							s += w4b[i * 4 + k];
+						}
+					}
+					// glTF exige des poids NORMALISES (somme 1) : les 8 ensemble quand le second jeu est ecrit.
 					if (s > 1e-12f) {
 						for (uint32 k = 0; k < 4; ++k) {
 							w4[i * 4 + k] /= s;
+							if (second) {
+								w4b[i * 4 + k] /= s;
+							}
 						}
 					} else {
 						w4[i * 4] = 1.f;
@@ -191,8 +223,31 @@ namespace nkentseu {
 				}
 				aJoi = (int32)Acc(VueDe(j4.Data(), (usize)nv * 8u, 34962), 5123, nv, "VEC4");
 				aPoi = (int32)Acc(VueDe(w4.Data(), (usize)nv * 16u, 34962), 5126, nv, "VEC4");
+				if (second) {
+					aJoi1 = (int32)Acc(VueDe(j4b.Data(), (usize)nv * 8u, 34962), 5123, nv, "VEC4");
+					aPoi1 = (int32)Acc(VueDe(w4b.Data(), (usize)nv * 16u, 34962), 5126, nv, "VEC4");
+				}
 			}
-			const uint32 aIdx = Acc(VueDe(d.indices, (usize)d.indexCount * 4u, 34963), 5125, d.indexCount, "SCALAR");
+			// (07/12/2026, etude-rig-tripo-4) L'ENROULEMENT, A LA SORTIE : le symetrique de LoadGLTF. Si
+			// l'appelant donne des indices dans l'enroulement du depot, on echange ICI les deux derniers
+			// indices de chaque triangle ; les sommets et les normales ne changent pas. Sans cela, chaque
+			// triangle exporte par NkAnimaEditor sortait retourne (6 126 sur 6 126 sur le modele d'etude ;
+			// banc : NkAnimaEditor --banc-rig, r3). MUTATION : NK_EXPORT_GLTF_SANS_ENROULEMENT=1.
+			NkVector<uint32> idxNorme;
+			const uint32 *idxSortie = d.indices;
+			const char *sansEnroulement = env::GetEnvVar("NK_EXPORT_GLTF_SANS_ENROULEMENT");
+			if (d.enroulementDuDepot && !(sansEnroulement != nullptr && sansEnroulement[0] == '1')) {
+				idxNorme.Resize(d.indexCount);
+				for (uint32 i = 0; i < d.indexCount; ++i) {
+					idxNorme[i] = d.indices[i];
+				}
+				for (uint32 i = 0; i + 2 < d.indexCount; i += 3) {
+					idxNorme[i + 1] = d.indices[i + 2];
+					idxNorme[i + 2] = d.indices[i + 1];
+				}
+				idxSortie = idxNorme.Data();
+			}
+			const uint32 aIdx = Acc(VueDe(idxSortie, (usize)d.indexCount * 4u, 34963), 5125, d.indexCount, "SCALAR");
 			// Les cibles de morph.
 			NkVector<int32> aMorphPos, aMorphNor;
 			for (uint32 m = 0; m < (uint32)d.morphs.Size(); ++m) {
@@ -353,6 +408,33 @@ namespace nkentseu {
 					if (enfants) {
 						j.Append("]");
 					}
+					// (08/12/2026, etude-rig-tripo-11, K4) l'os de torsion : son os suivi et sa part, en extras du noeud.
+					const char *sansTorsion = env::GetEnvVar("NK_EXPORT_GLTF_SANS_TORSION");
+					const bool torsionEcrite = !(sansTorsion != nullptr && sansTorsion[0] == '1');
+					// (08/12/2026, etude-rig-tripo-34) avant, un seul extras pour la torsion :
+					// if (torsionEcrite && d.jointTwistSource != nullptr && !d.jointTwistSource[k].Empty()) {
+					//     j.Append(",\"extras\":{\"twistSource\":"); Texte(j, d.jointTwistSource[k]);
+					//     j.Append(",\"twistFraction\":"); Num(j, ...); j.Append("}"); }
+					// Gardee en commentaire : l'os d'aide (swingSource) partage le meme objet extras. Sans os d'aide, les
+					// octets ecrits sont les memes qu'avant (meme ordre, memes separateurs).
+					const bool torsionIci = torsionEcrite && d.jointTwistSource != nullptr && !d.jointTwistSource[k].Empty();
+					const bool aideIci = d.jointSwingSource != nullptr && !d.jointSwingSource[k].Empty();
+					if (torsionIci || aideIci) {
+						j.Append(",\"extras\":{");
+						if (torsionIci) {
+							j.Append("\"twistSource\":");
+							Texte(j, d.jointTwistSource[k]);
+							j.Append(",\"twistFraction\":");
+							Num(j, d.jointTwistFraction != nullptr ? d.jointTwistFraction[k] : 0.f);
+						}
+						if (aideIci) {
+							j.Append(torsionIci ? ",\"swingSource\":" : "\"swingSource\":");
+							Texte(j, d.jointSwingSource[k]);
+							j.Append(",\"swingFraction\":");
+							Num(j, d.jointSwingFraction != nullptr ? d.jointSwingFraction[k] : 0.f);
+						}
+						j.Append("}");
+					}
 					j.Append("}");
 				}
 				j.Append(",");
@@ -393,6 +475,12 @@ namespace nkentseu {
 				Ent(j, aJoi);
 				j.Append(",\"WEIGHTS_0\":");
 				Ent(j, aPoi);
+			}
+			if (aJoi1 >= 0) {
+				j.Append(",\"JOINTS_1\":");
+				Ent(j, aJoi1);
+				j.Append(",\"WEIGHTS_1\":");
+				Ent(j, aPoi1);
 			}
 			j.Append("},\"indices\":");
 			Ent(j, aIdx);

@@ -155,6 +155,33 @@ namespace nkentseu {
 		// Le blanc en unites HDR depend de l'exposition : blanc = 7.24 / exposition.
 		static constexpr float32 kNkAcesWhitePoint = 7.24f;
 
+		// ── LE STYLE DE RENDU DE LA SCENE (07/12/2026, rendu-dessine-2) ─────
+		// Ordre de Rodolf : « en fonction de ce que l'utilisateur veut, aller sur un ton realiste, toon ou custom ».
+		// Le style decide de la FIN de la chaine (pp_tonemap), jamais des reglages enregistres : revenir au Realiste
+		// rend l'image d'avant au bit, quels que soient les reglages poses entre-temps.
+		//   REALISTE     : la chaine d'avant (ACES, exposition, halo, SSAO, saturation si colorGrading...), au bit.
+		//   DESSINE      : la couleur de la scene sort BRUTE, bornee a [0, 1], encodee en sRGB exact : la palette d'un
+		//                  toon (SetToonPalette) sort telle quelle. Ni courbe, ni exposition, ni halo, ni SSAO, ni
+		//                  saturation, ni table, ni vignette, ni grain.
+		//   PERSONNALISE : la courbe choisie (NkPostConfig::courbe), l'exposition, le contraste et la saturation
+		//                  (appliques meme sans colorGrading) ; halo, SSAO, table, vignette, grain comme configures.
+		enum class NkStyleRendu : uint8 {
+			NK_STYLE_RENDU_REALISTE = 0,
+			NK_STYLE_RENDU_DESSINE = 1,
+			NK_STYLE_RENDU_PERSONNALISE = 2,
+		};
+		// Courbe de tons du style Personnalise (le Realiste garde ACES). AUCUNE borne simplement la couleur a [0, 1].
+		// NEUTRE : la courbe « PBR Neutral » de Khronos (couleurs de base intactes jusqu'a 0,76, compression au-dela).
+		// (07/12, rendu-dessine-3) Ancien nom : `enum class NkCourbeTons` (rendu-dessine-2). Renomme parce que
+		// renderer::NkCourbeTons existe deja : la courbe a points de l'etalonnage (Tools/PostProcess/NkEtalonnage.h) ;
+		// tout fichier qui incluait les deux (NKCraft : NkDemo3D.cpp, NkRenduRealiste.cpp) ne compilait plus.
+		enum class NkOperateurTons : uint8 {
+			NK_COURBE_ACES = 0,
+			NK_COURBE_NEUTRE = 1,
+			NK_COURBE_REINHARD = 2,
+			NK_COURBE_AUCUNE = 3,
+		};
+
 		struct NkPostConfig {
 				// Tone mapping
 				bool toneMapping = true;
@@ -215,8 +242,14 @@ namespace nkentseu {
 				int32 taaVariantes = -1;
 				// Color grading
 				bool colorGrading = false;
+				// (07/12/2026, rendu-dessine-2) Lu par pp_tonemap dans le style PERSONNALISE seulement (avant : par
+				// AUCUN nuanceur ; le Realiste l'ignore toujours, pour rester au bit). En log autour de 0,18, sur la
+				// luminance apres la courbe, les rapports des canaux gardes. Borne a [0,01 ; 5].
 				float32 contrast = 1.f;
 				float32 saturation = 1.f;
+				// (07/12/2026, rendu-dessine-2) Le style de rendu et la courbe du Personnalise (voir NkStyleRendu).
+				NkStyleRendu styleRendu = NkStyleRendu::NK_STYLE_RENDU_REALISTE;
+				NkOperateurTons courbe = NkOperateurTons::NK_COURBE_ACES;
 				// Phase L : 3D LUT cinema (16^3 par defaut identity).
 				// Si lutStrength > 0, le tonemap blend la mapped color avec LUT(mapped).
 				// User peut uploader son LUT custom via NkRenderer::SetColorGradingLUT().

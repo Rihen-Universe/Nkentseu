@@ -382,6 +382,12 @@ namespace nkentseu {
 			return this;
 		}
 
+		NkMaterial *NkMaterial::SetCouleursExactes(bool oui) {
+			if (mInstance)
+				mInstance->SetCouleursExactes(oui);
+			return this;
+		}
+
 		NkMaterial *NkMaterial::SetRim(float32 intensity, NkVec3f c) {
 			if (mInstance)
 				mInstance->SetRim(intensity, c);

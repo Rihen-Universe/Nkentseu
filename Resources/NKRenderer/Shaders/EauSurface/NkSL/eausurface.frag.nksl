@@ -13,6 +13,15 @@
 // - Le reflet du soleil : GGX normalise, Fresnel au demi-vecteur ; la rugosite a un plancher de 0,08 (une eau a
 //   0,02 sur une houle de 271 746 triangles donnait des points isoles d'un pixel qui scintillent d'une image a
 //   l'autre).
+// - (08/12/2026, cour-temps-reel-18) E-1, LE REFLET DE LA SCENE : l'eau de la cour est vue a 0,6..3 degres sous
+//   l'horizon (vue A), F ~0,75..0,95 : sa couleur EST son reflet. Ce nuanceur ne reflechissait que le ciel ; le traceur
+//   y voit le mur du fond et la vegetation (bandes18.py : bande lointaine dG -0,212, dB -0,121 ; ailleurs dR +0,045).
+//   Sous l'echelle des cubes et les cones a niveaux, la meme loi que le PBR d'E-4 : un cone le long de R dans la grille
+//   (NkVoxelSpeculaireNiveaux) donne la radiance de la scene et son occultation, le reste du lobe voit le ciel.
+//   viewOpts.x = -1 (NK_CONE_SPECULAIRE_MUTATION, NkRender3D) : le reflet d'avant, le ciel seul (la contre-epreuve).
+//   RETIRE LE 08/12/2026 (cour-temps-reel-19, decision du coordinateur) : refute par -18 : la bande lointaine empire,
+//   dG passe de -0,212 a -0,334, et |dR| vaut 0,036. Les quatre blocs de ce correctif sont gardes plus bas EN
+//   COMMENTAIRE (marques « retire le 08/12 ») : le nuanceur rend exactement le texte d'avant -18.
 @location(0) in vec3 vWorldPos;
 @location(1) in vec3 vNormal;
 @location(2) in vec2 vUV;
@@ -29,6 +38,22 @@ uniform CameraUBO {
     vec4  reflectionFlags;
     vec4  viewOpts;      // .w echelle des cubes d'IBL (0 : aucune) -- meme bloc que pbr.frag.nksl
     vec4  iblColor;      // .xyz teinte de l'ambiance ; .w = 1 si un monde est charge
+    // (08/12/2026, cour-temps-reel-18) la suite du meme bloc que pbr.frag.nksl, jusqu'aux bornes de la grille de voxels
+    // retire le 08/12 (cour-temps-reel-19) : correctif (a') refute par -18 (bande lointaine dG -0,212 -> -0,334, |dR| 0,036)
+    // vec4  fogColor;
+    // vec4  fogParams;
+    // vec4  _skyPad[24];
+    // vec4  fogHeight;
+    // vec4  voxelMin;      // .xyz borne basse de la grille ; .w taille d'un voxel
+    // vec4  voxelMax;      // .xyz borne haute ; .w echelle de la grille (>= 2 : les cones a niveaux)
+    // (08/12/2026, cour-temps-reel-20) les memes membres, remis pour le cone de la REFRACTION (essai E-1, plus bas)
+    // retire le 08/12 a 02:00 (cour-temps-reel-20) : essai refute, voir le bloc « RETIRE LE 08/12/2026 a 02:00 »
+    // vec4  fogColor;
+    // vec4  fogParams;
+    // vec4  _skyPad[24];
+    // vec4  fogHeight;
+    // vec4  voxelMin;
+    // vec4  voxelMax;
 } uCam;
 
 @binding(set=1, binding=1)
@@ -72,6 +97,16 @@ uniform MaterialUBO {
 
 @binding(set=2, binding=3) uniform sampler2D tAlbedo;
 @binding(set=0, binding=9) uniform samplerCube tEnvPrefilter;
+// (08/12/2026, cour-temps-reel-18) la grille de voxels (le meme binding que le PBR) et le cone speculaire d'E-4
+// retire le 08/12 (cour-temps-reel-19) : correctif (a') refute par -18 (bande lointaine dG -0,212 -> -0,334, |dR| 0,036)
+// @binding(set=0, binding=27) uniform sampler3D tVoxelOpacity;
+// #define NK_VOXEL_BORNES_UCAM 1
+// #include "Include/NkVoxelAO.glsli"
+// (08/12/2026, cour-temps-reel-20) la meme grille, remise pour le cone de la REFRACTION (essai E-1, plus bas)
+// retire le 08/12 a 02:00 (cour-temps-reel-20) : essai refute, voir le bloc « RETIRE LE 08/12/2026 a 02:00 »
+// @binding(set=0, binding=27) uniform sampler3D tVoxelOpacity;
+// #define NK_VOXEL_BORNES_UCAM 1
+// #include "Include/NkVoxelAO.glsli"
 
 @stage(fragment)
 @entry
@@ -92,6 +127,21 @@ void main() {
     vec3 R    = reflect(-V, N);
     vec3 refl = textureLod(tEnvPrefilter, R, uMat.roughness * 4.0).rgb;
     if (uCam.viewOpts.w > 0.0) refl *= uCam.iblStrength * uCam.iblColor.rgb;
+    // (08/12/2026, cour-temps-reel-22) INSTRUMENT DE BANC, pas un correctif : sous la seule variable de banc
+    // NK_CONE_SPECULAIRE_MUTATION=1 (uCam.viewOpts.x = -1, NkRender3D.cpp), le reflet du cube s'eteint quand le rayon
+    // reflechi descend (R.y < 0) : la difference avec le rendu sans la variable donne F x cube(R) de ces pixels et
+    // leur masque (ETAT_cour-temps-reel-22, etape 1). Variable absente : rien ne change (prouve au bit sur e15 A).
+    // RETIRE LE 08/12/2026 a 02:25 (cour-temps-reel-22) apres la mesure (T\journaux\decomp22.txt, rendus g22_N et
+    // g22_NM) : la meme variable sert a la contre-epreuve du banc E-4, qui ne doit pas voir l'eau changer. Pour mesurer
+    // de nouveau : remettre la ligne, refaire g22_N et g22_NM (listes\serie_g22.txt). Neutre au bit sans la variable
+    // (prouve : g22_P = e15 A d2ece8fa).
+    // if (uCam.viewOpts.x < -0.5 && R.y < 0.0) refl = vec3(0.0);
+    // (08/12/2026, cour-temps-reel-18) le reflet de la scene : la condition et la loi de specEnv dans pbr.frag.nksl (E-4)
+    // retire le 08/12 (cour-temps-reel-19) : correctif (a') refute par -18 (bande lointaine dG -0,212 -> -0,334, |dR| 0,036)
+    // if (uCam.viewOpts.w > 0.0 && uCam.voxelMax.w > 1.5 && uCam.viewOpts.x > -0.5) {
+    //     vec4 voxSp = NkVoxelSpeculaireNiveaux(vWorldPos, N, R, uMat.roughness);
+    //     refl = voxSp.xyz + (1.0 - voxSp.w) * refl;
+    // }
 
     // le reflet du soleil (et des lampes)
     float rog = max(uMat.roughness, 0.08);
@@ -121,6 +171,46 @@ void main() {
         }
     }
 
+    // (08/12/2026, cour-temps-reel-21) E-1 : LES REFLETS MASQUES PAR LA HOULE RENTRENT DANS L'EAU. Quand le rayon
+    // reflechi descend (R.y < 0, surface vue d'en haut), il frappe forcement l'eau plus loin (la crete suivante) : il
+    // ne voit pas le ciel mais le dessous, non filtre par Fresnel, X = U / (1 - F), U etant ce que la passe 0
+    // (EauTransmission) a laisse : fond x teinte^2 x 0,96 x (1 - F). Le melange de la passe 1 est (un, 1 - alpha)
+    // depuis cour-temps-reel-21 (NkMaterialSystem.cpp) : alpha = -F masque / (1 - F) donne U + F masque X.
+    // Aucune constante ajustee (1e-4 : garde de division seulement ; U porte deja 1 - F). Ligne d'avant :
+    // vec3 col = F * refl + spec;
+    // RETIRE LE 08/12/2026 a 02:20 (cour-temps-reel-21) : REFUTE (T\journaux\bandes_g21r.txt, rendu g21_R md5 0eeeebd5) :
+    // bande 6 dG -0,212 -> -0,225 (seuil -0,100 ; le dessous rendu aux pixels masques est PLUS SOMBRE en G que le cube
+    // du ciel sous l'horizon qu'il remplace), bandes 1-5 |dR| 0,047 -> 0,033 et |dG| 0,050 -> 0,049 (meilleurs). Le
+    // texte actif redevient celui de HEAD. La ligne du melange (NkMaterialSystem.cpp) reste : neutre au bit a alpha 0
+    // (prouve : e15 A d2ece8fa, PV3DE dc8607f9, NogeDemo 22/0).
+    // float masque = (N.y > 0.0 && R.y < 0.0) ? 1.0 : 0.0;
+    // vec3 col = F * (1.0 - masque) * refl + spec;
+    // float aDessous = -F * masque / max(1.0 - F, 1e-4);
     vec3 col = F * refl + spec;
+    // (08/12/2026, cour-temps-reel-20) E-1, ESSAI : LE DESSOUS VU PAR REFRACTION. Le melange de la passe 1 est additif
+    // (NkMaterialSystem.cpp, un + un, alpha jete) : la surface ne peut pas retirer le dessous droit qu'EauTransmission a
+    // filtre, elle AJOUTE la difference entre le dessous refracte et le dessous droit, estimes par le meme cone de
+    // voxels d'E-4 (le biais de l'instrument s'annule au premier ordre), filtree par la transmission d'EauTransmission
+    // (teinte^2 x 0,96 x (1 - F)). Image = T x (dessous + Lc(refracte) - Lc(droit)). Aucune constante ajustee.
+    // RETIRE LE 08/12/2026 a 02:00 (cour-temps-reel-20) : REFUTE (T\journaux\bandes_g20r.txt, rendu g20_R) : le cone voit
+    // le dessous refracte PLUS SOMBRE que le dessous droit ; bande 6 dG -0,212 -> -0,244 (seuil -0,100), bandes 1-5
+    // |dG| moyen 0,050 -> 0,072 (|dR| 0,047 -> 0,043). Et la contre-epreuve (cette seule ligne en commentaire, les
+    // declarations actives) ne rendait PAS e15 au bit (md5 02236c18 contre d2ece8fa) : les declarations seules changent
+    // l'image. Tout le bloc et ses declarations sont donc en commentaire : le texte actif est celui d'avant -18.
+    // vec3 dRefr = vec3(0.0);
+    // if (uCam.viewOpts.w > 0.0 && uCam.voxelMax.w > 1.5) {
+    //     vec3 teinte = (texture(tAlbedo, vUV) * uMat.albedo * vColor).rgb;
+    //     vec3 Tv   = teinte * teinte * (0.96 * (1.0 - F));
+    //     vec3 Td   = refract(-V, N, 1.0 / ior);
+    //     vec4 cRef = NkVoxelSpeculaireNiveaux(vWorldPos, -N, Td, uMat.roughness);
+    //     vec4 cDro = NkVoxelSpeculaireNiveaux(vWorldPos, -N, -V, uMat.roughness);
+    //     dRefr = Tv * (cRef.xyz - cDro.xyz);
+    // }
+    // col += dRefr;
+    // (08/12/2026, cour-temps-reel-19) DIAGNOSTIC TEMPORAIRE, le temps d'un rendu (g19_U) : sous la mutation du cone
+    // (viewOpts.x = -1), la surface n'ecrit rien : l'image montre seulement ce qui est sous l'eau.
+    // retire le 08/12 a 01:45 apres le rendu g19_U (le fichier rend le texte d'avant -18 hors commentaire) :
+    // if (uCam.viewOpts.x < -0.5) col = vec3(0.0);
+    // retire le 08/12 a 02:20 (cour-temps-reel-21, refute, voir plus haut) : fragColor = vec4(max(col, vec3(0.0)), aDessous);
     fragColor = vec4(max(col, vec3(0.0)), 0.0);
 }

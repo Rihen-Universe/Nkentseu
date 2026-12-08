@@ -1082,9 +1082,44 @@ void main() {
 				if (sHasEnv)
 					baseExposure = sEnv;
 			}
+			// (07/12/2026, rendu-dessine-2) LE STYLE DE RENDU, empaquete sans agrandir les 64 octets : p0.y = gamma + 10 x
+			// code (0 ACES : le Realiste, la valeur d'avant au bit ; 1 neutre, 2 Reinhard, 3 aucune : le Personnalise ;
+			// 4 : le Dessine, couleur brute) ; p0.w = saturation + 10 x round(100 x contraste) quand le Personnalise
+			// demande un contraste different de 1 (sinon la saturation seule). NK_RD2_MUTATION=courbe_ignoree (code
+			// toujours 0) et contraste_ignore : contre-epreuves du banc NkRenduDessineProbe.
+			const float32 gammaPc = swapchainSrgb ? 1.0f : mCfg.gamma;
+			float32 codeStyle = 0.f;
+			float32 saturationPc = mCfg.colorGrading ? mCfg.saturation : 1.f;
+			{
+				static const char *sMut2 = getenv("NK_RD2_MUTATION");
+				auto egal = [](const char *a, const char *b) {
+					if (!a)
+						return false;
+					while (*a && *a == *b) {
+						++a;
+						++b;
+					}
+					return *a == *b;
+				};
+				const bool courbeIgnoree = egal(sMut2, "courbe_ignoree");
+				const bool contrasteIgnore = egal(sMut2, "contraste_ignore");
+				if (mCfg.styleRendu == NkStyleRendu::NK_STYLE_RENDU_DESSINE)
+					codeStyle = 4.f;
+				else if (mCfg.styleRendu == NkStyleRendu::NK_STYLE_RENDU_PERSONNALISE) {
+					const uint32 c = (uint32)mCfg.courbe;
+					codeStyle = (c <= 3u) ? (float32)c : 0.f;
+					saturationPc = mCfg.saturation < 0.f ? 0.f : (mCfg.saturation > 9.99f ? 9.99f : mCfg.saturation);
+					const float32 ct = mCfg.contrast < 0.01f ? 0.01f : (mCfg.contrast > 5.f ? 5.f : mCfg.contrast);
+					const float32 q = (float32)(int32)(ct * 100.f + 0.5f);
+					if (q != 100.f && !contrasteIgnore)
+						saturationPc += 10.f * q;
+				}
+				if (courbeIgnoree)
+					codeStyle = 0.f;
+			}
 			float32 pc[16] = {// p0 = (exposure, gamma, vignetteIntens, saturation)
-							  baseExposure, swapchainSrgb ? 1.0f : mCfg.gamma,
-							  mCfg.vignette ? mCfg.vignetteIntens : 0.f, mCfg.colorGrading ? mCfg.saturation : 1.f,
+							  baseExposure, gammaPc + 10.f * codeStyle,
+							  mCfg.vignette ? mCfg.vignetteIntens : 0.f, saturationPc,
 							  // p1 = (bloomStrength, lutStrength, yFlipUV, lutSize)
 							  mCfg.bloom ? mCfg.bloomStrength : 0.f, mCfg.colorGrading ? mCfg.lutStrength : 0.f,
 							  // yFlipUV = -1 dans les deux backends : le HDR transient (FBO

@@ -9,6 +9,19 @@
 //   mat->SetAlbedo({1, 0, 0})->SetRoughness(0.3f)->SetMetallic(0.8f);
 //   mat->SetAlbedoMap(myTex);   // et NON SetTexture("albedo_map", ...)
 //
+// ATTENTION (07/12/2026, mesure de NkRenduDessineProbe, critere L4) -- POUR LE PBR
+// EN RASTER, SetAlbedo, SetRoughness et SetMetallic NE CHANGENT RIEN A L'ECRAN :
+// pbr.frag.nksl lit l'albedo dans uObj.tint (= NkDrawCall3D::tint, multiplie par
+// la texture « albedo ») et la rugosite, le metal dans NkDrawCall3D::roughness,
+// ::metallic. Albedo 0,8 et 0,3 poses ici rendaient la meme valeur (0,1113, celle
+// de l'albedo 1). Ces trois valeurs de l'instance ne servent qu'au traceur de
+// chemins. Le choix est ecrit dans pbr.frag.nksl (« albedo, metallic et
+// roughness RESTENT sur uObj ») : NKCraft pose les deux canaux, lire aussi
+// uMat.albedo mettrait son albedo au carre. Pour le PBR : poser dc.tint,
+// dc.roughness, dc.metallic. Le toon, lui, lit bien l'albedo de l'instance.
+// (La ligne « render3D->Submit(mesh, mat, transform) » plus bas n'existe plus :
+// Submit prend un NkDrawCall3D, dont dc.material = mat->GetInstHandle().)
+//
 // ATTENTION -- CE COMMENTAIRE ENSEIGNAIT « albedo_map », ET CE CANAL N'EXISTE
 // PAS. La liaison lit « albedo » (NkMaterialSystem.cpp:620) ; un nom inconnu est
 // accepte sans un mot, stocke, et jamais lu -- le materiau retombe alors sur le
@@ -150,6 +163,8 @@ namespace nkentseu {
 				NkMaterial *SetToonPalette(const float32 *seuils, const NkVec3f *couleurs, uint32 n);
 				NkMaterial *SetEncre(float32 largeurPx, NkVec3f couleur = {0, 0, 0}, float32 interieurPx = 0.f);
 				NkMaterial *SetDecoupeAlpha(float32 seuil);
+				// (07/12/2026, rendu-dessine-2) aplats de palette exacts a l'ecran, meme en scene realiste.
+				NkMaterial *SetCouleursExactes(bool oui);
 				NkMaterial *SetRim(float32 intensity, NkVec3f color = {1, 1, 1});
 				NkMaterial *SetSpecHardness(float32 v);
 				NkMaterial *SetMatcapMap(NkTexHandle t);

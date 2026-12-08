@@ -190,6 +190,7 @@ namespace nkentseu {
 
 			// Forward : defini plus bas, utilise par ParseGLTFNodes.
 			uint32 ObjGetFloatArray(const NkArchive &obj, const char *key, float32 *dst, uint32 n);
+			float32 ObjGetFloat(const NkArchive &obj, const char *key, float32 def); // (08/12, K4) twistFraction, lu par ParseGLTFNodes
 
 			// Transforme une DIRECTION (w=0) par la 3x3 d'une NkMat4f column-major.
 			// (NkMat4f::TransformVector retourne un Vec4 -> conversion ambigue ;
@@ -237,6 +238,15 @@ namespace nkentseu {
 						}
 						gn.mesh = (int32)ObjGetInt(*node, "mesh", -1);
 						ObjGetString(*node, "name", gn.name); // optionnel : vide si absent
+						// (08/12/2026, etude-rig-tripo-11, K4) l'os de torsion, en extras du noeud (facultatif).
+						const NkArchiveNode *extrasNoeud = node->FindNode(NkStringView("extras"));
+						if (extrasNoeud && extrasNoeud->IsObject() && extrasNoeud->object) {
+							ObjGetString(*extrasNoeud->object, "twistSource", gn.twistSource);
+							gn.twistFraction = ObjGetFloat(*extrasNoeud->object, "twistFraction", 0.f); // un nombre, pas un tableau
+							// (08/12/2026, etude-rig-tripo-34) l'os d'aide (facultatif, absent sans NK_RIG34_AIDE).
+							ObjGetString(*extrasNoeud->object, "swingSource", gn.swingSource);
+							gn.swingFraction = ObjGetFloat(*extrasNoeud->object, "swingFraction", 0.f);
+						}
 						const NkArchiveNode *ch = node->FindNode(NkStringView("children"));
 						if (ch && ch->IsArray()) {
 							for (nk_size ci = 0; ci < ch->array.Size(); ++ci)
@@ -842,6 +852,8 @@ namespace nkentseu {
 			out.subMeshMaterial.Clear();
 			out.materials.Clear();
 			out.skinnedVertices.Clear();
+			out.extraJoints.Clear();  // (08/12) le second jeu d'influences
+			out.extraWeights.Clear();
 			out.skinJoints.Clear();
 			out.inverseBind.Clear();
 			out.nodes.Clear();
@@ -953,6 +965,12 @@ namespace nkentseu {
 					const RawBuffer *weightBuf = primSkinned ? bufOf(aWeight) : nullptr;
 					if (!jointBuf || !weightBuf)
 						primSkinned = false;
+					// (08/12/2026, etude-rig-tripo-8) JOINTS_1 / WEIGHTS_1 : les influences 5 a 8 (glTF le permet).
+					AccessorInfo aJoint1 = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "JOINTS_1", -1));
+					AccessorInfo aWeight1 = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "WEIGHTS_1", -1));
+					const bool second = primSkinned && aJoint1.valid && aWeight1.valid && aJoint1.compCount >= 4 && aWeight1.compCount >= 4;
+					const RawBuffer *jointBuf1 = second ? bufOf(aJoint1) : nullptr;
+					const RawBuffer *weightBuf1 = second ? bufOf(aWeight1) : nullptr;
 					if (primSkinned)
 						out.isSkinned = true;
 
@@ -1101,6 +1119,17 @@ namespace nkentseu {
 							sv.boneWeight[2] = w2;
 							sv.boneWeight[3] = w3;
 							out.skinnedVertices.PushBack(sv);
+							// (08/12/2026, etude-rig-tripo-8) Le second jeu (JOINTS_1, WEIGHTS_1), s'il existe.
+							if (jointBuf1 != nullptr && weightBuf1 != nullptr) {
+								while (out.extraJoints.Size() + 4u < out.skinnedVertices.Size() * 4u) {
+									out.extraJoints.PushBack(0.f);
+									out.extraWeights.PushBack(0.f);
+								}
+								for (uint32 c = 0; c < 4; ++c) {
+									out.extraJoints.PushBack((float32)ReadAccessorUInt(*jointBuf1, aJoint1, vi, c));
+									out.extraWeights.PushBack(ReadAccessorFloat(*weightBuf1, aWeight1, vi, c));
+								}
+							}
 						} else if (out.isSkinned) {
 							// Primitive non-skinnee dans un mesh skinne : pousse un
 							// vertex skinne neutre (bone 0, poids 1) pour garder

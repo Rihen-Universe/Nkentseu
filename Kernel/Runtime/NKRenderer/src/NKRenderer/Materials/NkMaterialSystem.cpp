@@ -1010,7 +1010,11 @@ namespace nkentseu {
 				NkBlendAttachment b;
 				b.blendEnable = true;
 				b.srcColor = passeEau == 0 ? NkBlendFactor::NK_ZERO : NkBlendFactor::NK_ONE;
-				b.dstColor = passeEau == 0 ? NkBlendFactor::NK_SRC_COLOR : NkBlendFactor::NK_ONE;
+				// (08/12/2026, cour-temps-reel-21, decision du coordinateur) passe 1 : destination x (1 - alpha source) au
+				// lieu de x 1. Neutre au bit tant que EauSurface ecrit alpha 0 (ce qu'elle fait) ; ouvre a la surface le
+				// droit de doser le dessous (E-1 : reflets masques par la houle qui rentrent dans l'eau). Ligne d'avant :
+				// b.dstColor = passeEau == 0 ? NkBlendFactor::NK_SRC_COLOR : NkBlendFactor::NK_ONE;
+				b.dstColor = passeEau == 0 ? NkBlendFactor::NK_SRC_COLOR : NkBlendFactor::NK_ONE_MINUS_SRC_ALPHA;
 				b.srcAlpha = NkBlendFactor::NK_ZERO;
 				b.dstAlpha = NkBlendFactor::NK_ONE;
 				pd.blend = NkBlendDesc{};
@@ -1235,7 +1239,14 @@ namespace nkentseu {
 		NkMaterialInstance *NkMaterialInstance::SetEncre(float32 largeurPx, NkVec3f couleur, float32 interieurPx) {
 			mToon.dessin.z = largeurPx > 0.f ? largeurPx : 0.f;
 			mToon.dessin.w = (largeurPx > 0.f && interieurPx > 0.f) ? interieurPx : 0.f;
-			mToon.encre = {couleur.x, couleur.y, couleur.z, 1.f};
+			// (07/12/2026, rendu-dessine-2) encre.a porte l'option « couleurs exactes » (SetCouleursExactes) : gardee.
+			mToon.encre = {couleur.x, couleur.y, couleur.z, mToon.encre.w};
+			MarkToonChanged(NK_TOON_O_DESSIN);
+			return this;
+		}
+
+		NkMaterialInstance *NkMaterialInstance::SetCouleursExactes(bool oui) {
+			mToon.encre.w = oui ? 2.f : 1.f;
 			MarkToonChanged(NK_TOON_O_DESSIN);
 			return this;
 		}

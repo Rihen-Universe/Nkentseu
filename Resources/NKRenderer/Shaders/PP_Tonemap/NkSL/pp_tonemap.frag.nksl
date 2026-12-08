@@ -25,6 +25,33 @@ vec3 ACESFilm(vec3 x) {
     return clamp((x*(a*x+b)) / (x*(c*x+d)+e), 0.0, 1.0);
 }
 
+// (07/12/2026, rendu-dessine-2) LA COURBE DE TONS AU CHOIX (NkPostConfig::styleRendu, courbe ; ordre de Rodolf : un
+// rendu realiste, dessine ou personnalise). Code empaquete dans p0.y = gamma + 10 x code (NkPostProcessStack) :
+// 0 ACES (le defaut, ET le style Realiste : le chemin d'avant), 1 la courbe NEUTRE de Khronos (PBR Neutral : les couleurs
+// de base intactes jusqu'a 0,76, puis une compression douce), 2 Reinhard, 3 AUCUNE (bornee a [0, 1]). Le code 4 (style
+// Dessine) ne passe pas ici : la couleur brute sort telle quelle (voir la fin de main). Noms distincts en minuscules
+// (le generateur HLSL de NkSL met les identifiants en minuscules).
+vec3 NkCourbeNeutre(vec3 coul) {
+    float depart = 0.76;
+    float plancher = min(coul.r, min(coul.g, coul.b));
+    float decal = (plancher < 0.08) ? (plancher - 6.25 * plancher * plancher) : 0.04;
+    vec3 cn = coul - vec3(decal);
+    float crete = max(cn.r, max(cn.g, cn.b));
+    if (crete < depart) return clamp(cn, 0.0, 1.0);
+    float marge = 1.0 - depart;
+    float nouvelle = 1.0 - marge * marge / (crete + marge - depart);
+    cn *= nouvelle / crete;
+    float desat = 1.0 - 1.0 / (0.15 * (crete - nouvelle) + 1.0);
+    return clamp(mix(cn, vec3(nouvelle), desat), 0.0, 1.0);
+}
+
+vec3 NkCourbeTons(vec3 x, float courbe) {
+    if (courbe < 0.5) return ACESFilm(x);
+    if (courbe < 1.5) return NkCourbeNeutre(x);
+    if (courbe < 2.5) return clamp(x / (vec3(1.0) + x), 0.0, 1.0);
+    return clamp(x, 0.0, 1.0);
+}
+
 // (02/12/2026, trr26) LE GRAIN (NkGrainBruit, NkEtalonnage.h : la meme loi sur le processeur) : le hachage sans
 // trigonometrie de Dave Hoskins (idee reprise, reecrite), deux tirages : un bruit triangulaire dans ]-1, 1[.
 float NkGrainHachage(vec2 p) {
@@ -40,7 +67,7 @@ float NkGrainBruit(vec2 p) {
 // borne, x SSAO, + halo, x exposition, borne, la finition du traceur), a l'uv donne. Toute retouche de main avant ACES
 // se reporte ici.
 vec3 NkTonVoisin(vec2 uv, float exposure, float hdrClamp, float bloomStr, float bloomYFlip, float vignetteIntens,
-                 float saturation) {
+                 float saturation, float courbe) {
     vec2 buv = vec2(uv.x, mix(uv.y, 1.0 - uv.y, bloomYFlip));
     vec3 scene = texture(uHDR, uv).rgb;
     if (hdrClamp > 0.0) scene = min(scene, vec3(hdrClamp));
@@ -71,16 +98,23 @@ vec3 NkTonVoisin(vec2 uv, float exposure, float hdrClamp, float bloomStr, float 
         ec.b *= 1.0 - 0.1 * echaleur;
         hdr = max(ec, vec3(0.0));
     }
-    return ACESFilm(hdr);
+    return NkCourbeTons(hdr, courbe);
 }
 
 @stage(fragment)
 @entry
 void main() {
     float exposure       = pc.p0.x;
-    float gamma          = pc.p0.y;
+    // (07/12/2026, rendu-dessine-2) p0.y = gamma + 10 x code de courbe (0 : ACES, le chemin d'avant, gamma intact) ;
+    // p0.w = saturation + 10 x round(100 x contraste) quand le contraste n'est pas 1 (sinon la saturation seule, au bit).
+    float courbe         = floor(pc.p0.y / 10.0);
+    float gamma          = pc.p0.y - 10.0 * courbe;
     float vignetteIntens = pc.p0.z;
-    float saturation     = pc.p0.w;
+    float paquetSc       = floor(pc.p0.w / 10.0);
+    float saturation     = pc.p0.w - 10.0 * paquetSc;
+    float contraste      = (paquetSc > 0.5) ? paquetSc / 100.0 : 1.0;
+    // Style Dessine (code 4) : la couleur brute de la scene sort telle quelle, pour TOUTE l'image.
+    bool  dessineGlobal  = courbe > 3.5;
     float bloomStr       = pc.p1.x;
     float autoExpStr     = pc.p2.x;
     float autoExpKey     = pc.p2.y;
@@ -175,7 +209,7 @@ void main() {
     }
 
     // Tonemap ACES filmic.
-    vec3 mapped = ACESFilm(hdr);
+    vec3 mapped = NkCourbeTons(hdr, courbe);
 
     // (02/12/2026, trr26) LE GRAIN ET LA NETTETE DE LA SCENE : |p1.z| = 1 + grain + 4 q, q = round(100 x nettete) (le VS
     // ne lit que le signe ; NkGrainNettetePaquet, NkPostProcessStack.cpp). -1 (le defaut, et tout exe d'avant) : ni l'un ni
@@ -189,15 +223,22 @@ void main() {
     // juste apres ACES ; les voisins passent par la meme chaine (NkTonVoisin).
     if (netteteForce > 0.0) {
         vec2 npx = 1.0 / vec2(textureSize(uHDR, 0));
-        vec3 nb = NkTonVoisin(vUV + vec2(0.0, -npx.y), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation);
-        vec3 nd = NkTonVoisin(vUV + vec2(-npx.x, 0.0), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation);
-        vec3 nf = NkTonVoisin(vUV + vec2(npx.x, 0.0), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation);
-        vec3 nh = NkTonVoisin(vUV + vec2(0.0, npx.y), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation);
+        vec3 nb = NkTonVoisin(vUV + vec2(0.0, -npx.y), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation, courbe);
+        vec3 nd = NkTonVoisin(vUV + vec2(-npx.x, 0.0), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation, courbe);
+        vec3 nf = NkTonVoisin(vUV + vec2(npx.x, 0.0), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation, courbe);
+        vec3 nh = NkTonVoisin(vUV + vec2(0.0, npx.y), exposure, hdrClamp, bloomStr, bloomYFlip, vignetteIntens, saturation, courbe);
         vec3 nmn = min(min(min(nb, nd), min(nf, nh)), mapped);
         vec3 nmx = max(max(max(nb, nd), max(nf, nh)), mapped);
         vec3 nmarge = clamp(min(nmn, vec3(1.0) - nmx) / max(nmx, vec3(1e-4)), vec3(0.0), vec3(1.0));
         vec3 nw = -0.2 * netteteForce * sqrt(nmarge);
         mapped = clamp((mapped + nw * (nb + nd + nf + nh)) / (vec3(1.0) + 4.0 * nw), nmn, nmx);
+    }
+
+    // (07/12/2026, rendu-dessine-2) LE CONTRASTE (style Personnalise) : en log autour de 0,18 sur la luminance apres la
+    // courbe (la loi de l'etalonnage NkEtalonnage), les rapports des canaux gardes. 1 (le defaut) : rien ne tourne.
+    if (abs(contraste - 1.0) > 1e-4) {
+        float lc = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
+        if (lc > 1e-6) mapped = clamp(mapped * (0.18 * pow(lc / 0.18, contraste) / lc), 0.0, 1.0);
     }
 
     // Gamma manuel (VK swapchain sRGB gère le gamma → pc.gamma=1.0 côté VK).
@@ -238,5 +279,23 @@ void main() {
         mapped = max(mapped * (1.0 + 0.25 * grainForce * NkGrainBruit(gp) * (1.0 - gLum)), vec3(0.0));
     }
 
-    oColor = vec4(mapped, hdrS.a);
+    // (07/12/2026, rendu-dessine-2) LA COULEUR EXACTE : le style Dessine (toute l'image) ou un materiau qui la demande
+    // (NK_TOON_O_EXACTE : le toon a palette ecrit a + 1 dans la HDR, a > 1,5). La couleur de la scene sort brute, bornee,
+    // encodee en sRGB EXACT quand l'encodage est a la main (la palette est donnee en sRGB) : ni exposition, ni courbe,
+    // ni halo, ni SSAO, ni saturation, ni table, ni vignette, ni grain. La couverture d'origine (a - 1) est rendue.
+    // Tout autre pixel (a <= 1, hors Dessine) garde la valeur calculee plus haut, au bit.
+    float alphaSortie = hdrS.a;
+    bool  pixelExact  = hdrS.a > 1.5;
+    if (dessineGlobal || pixelExact) {
+        vec3 brut = clamp(hdrS.rgb, 0.0, 1.0);
+        if (gamma > 1.01) {
+            vec3 brutBas  = brut * 12.92;
+            vec3 brutHaut = 1.055 * pow(brut, vec3(1.0 / 2.4)) - vec3(0.055);
+            brut = mix(brutBas, brutHaut, step(vec3(0.0031308), brut));
+        }
+        mapped = brut;
+        if (pixelExact) alphaSortie = hdrS.a - 1.0;
+    }
+
+    oColor = vec4(mapped, alphaSortie);
 }

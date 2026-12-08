@@ -171,10 +171,56 @@ vec4 NkVoxelConeNiveaux(vec3 P, vec3 dir, float cosN, float o, float vs, float h
     }
     return vec4(radiance, occlusion);
 }
+// ── (08/12/2026, cour-temps-reel-36) LE PLAN TANGENT GEOMETRIQUE (les tirets noirs du parquet, 1,70 fois le traceur) ──
+// N est la normale d'OMBRAGE (la carte de normales, pbr.frag) : aux joints dessines de la carte, les cones de 60 degres
+// passaient sous le plan reel de la surface et le depart P = x + 1,5 vs N penchait vers le sol ; la couche de voxels
+// du sol les bouchait (sans la GI, D1 du parquet = le traceur, mesure35_calib34). Ici le depart et la borne du plan
+// tangent suivent la normale GEOMETRIQUE (les derivees de la position, orientee comme N) ; l'axe d'un cone reste a
+// 30 degres au moins au-dessus du plan reel (sin 30 = 0,5). Sans carte de normales, Ng = N : rien ne bouge.
+// Le DRAPEAU : la partie fractionnaire de uCam.voxelMax.w (giScale, NkRenduRealiste.cpp, NK_REALISTE_GI_PLAN) ; un
+// shader ne lit pas l'environnement et l'uniforme propre est dans NkRender3D.cpp (a un autre chantier). 16 entier
+// sans la variable : q = 0, le chemin d'avant au bit ; q = 1 : ce plan ; q = 2 : sans effet (contre-epreuve).
+// float NkVoxelDrapeau() { return floor(fract(uCam.voxelMax.w) * 4.0 + 0.5); } // (-36 : la rustine, retiree par -37)
+// (08/12/2026, cour-temps-reel-37) LE VRAI CHAMP : uCam.giDrapeaux.x (NkRender3D.cpp, NK_REALISTE_GI_PLAN), declare par
+// les nuanceurs qui posent NK_VOXEL_DRAPEAUX_UCAM (pbr.frag.nksl) ; les autres inclusions (eau, couches) : 0, l'avant.
+#ifdef NK_VOXEL_DRAPEAUX_UCAM
+float NkVoxelDrapeau() { return floor(uCam.giDrapeaux.x + 0.5); }
+#else
+float NkVoxelDrapeau() { return 0.0; }
+#endif
+vec3 NkVoxelAuDessus(vec3 d, vec3 Ng) {
+    float c = dot(d, Ng);
+    return c < 0.45 ? normalize(d + Ng * (0.5 - c)) : d;
+}
+vec4 NkComputeVoxelGINiveauxPlan(vec3 worldPos, vec3 N, float vs, float hx) {
+    vec3  Ng = cross(dFdx(worldPos), dFdy(worldPos));
+    float lg = length(Ng);
+    Ng = lg > 1e-12 ? Ng / lg : N;
+    if (dot(Ng, N) < 0.0) Ng = -Ng;
+    vec3 T = abs(N.y) < 0.99 ? normalize(cross(vec3(0.0, 1.0, 0.0), N))
+                              : vec3(1.0, 0.0, 0.0);
+    vec3 B = normalize(cross(N, T));
+    float o = 1.5 * vs;
+    vec3 P = worldPos + Ng * o;
+    vec3 d0 = NkVoxelAuDessus(N, Ng);
+    vec3 d1 = NkVoxelAuDessus(normalize(N * 0.5 + T *  0.8660), Ng);
+    vec3 d2 = NkVoxelAuDessus(normalize(N * 0.5 + T *  0.2676 + B *  0.8236), Ng);
+    vec3 d3 = NkVoxelAuDessus(normalize(N * 0.5 + T * -0.7006 + B *  0.5090), Ng);
+    vec3 d4 = NkVoxelAuDessus(normalize(N * 0.5 + T * -0.7006 + B * -0.5090), Ng);
+    vec3 d5 = NkVoxelAuDessus(normalize(N * 0.5 + T *  0.2676 + B * -0.8236), Ng);
+    vec4 acc = 0.25 * NkVoxelConeNiveaux(P, d0, max(dot(d0, Ng), 0.05), o, vs, hx);
+    acc += 0.15 * NkVoxelConeNiveaux(P, d1, max(dot(d1, Ng), 0.05), o, vs, hx);
+    acc += 0.15 * NkVoxelConeNiveaux(P, d2, max(dot(d2, Ng), 0.05), o, vs, hx);
+    acc += 0.15 * NkVoxelConeNiveaux(P, d3, max(dot(d3, Ng), 0.05), o, vs, hx);
+    acc += 0.15 * NkVoxelConeNiveaux(P, d4, max(dot(d4, Ng), 0.05), o, vs, hx);
+    acc += 0.15 * NkVoxelConeNiveaux(P, d5, max(dot(d5, Ng), 0.05), o, vs, hx);
+    return vec4(acc.xyz * uCam.voxelMax.w, 1.0 - clamp(acc.w, 0.0, 1.0));
+}
 vec4 NkComputeVoxelGINiveaux(vec3 worldPos, vec3 N) {
     float vs = max(uCam.voxelMin.w, 0.02);
     float rx = floor((uCam.voxelMax.x - uCam.voxelMin.x) / vs + 0.5);
     float hx = 0.25 / max(rx, 1.0); // un demi-texel de l'atlas (largeur 2 resX)
+    if (abs(NkVoxelDrapeau() - 1.0) < 0.5) return NkComputeVoxelGINiveauxPlan(worldPos, N, vs, hx); // (cour-temps-reel-36)
     vec3 T = abs(N.y) < 0.99 ? normalize(cross(vec3(0.0, 1.0, 0.0), N))
                               : vec3(1.0, 0.0, 0.0);
     vec3 B = normalize(cross(N, T));

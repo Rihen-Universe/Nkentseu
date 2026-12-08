@@ -15,6 +15,9 @@
 //   NK_RD_API      = dx11 | dx12 | gl | vk   (defaut dx11)
 //   NK_RD_SORTIE   = <dossier> des images (defaut E:/Rihen_Rendus/rendu_dessine/banc)
 //   NK_RD_MUTATION = sans_palette | sans_encre | decalage | lumiere_figee | sans_decoupe | ombre_pleine
+//                    (07/12, rendu-dessine-2) | sans_exacte | lumiere_ignoree | (rendu-dessine-3)
+//                    albedo_par_instance | sans_plaques ; et NK_RD2_MUTATION (lue par le
+//                    moteur) = courbe_ignoree | contraste_ignore. Criteres D, M, P, L : ETAT_rendu-dessine-2.md.
 //   NK_RD_GLB, NK_RD_SPRITE, NK_RD_METRES, NK_RD_PIVOT_U, NK_RD_PIVOT_V : l'element (defaut : arbre_cartoon)
 //
 // CRITERES (ecrits AVANT ce code, ETAT_rendu-dessine-1.md, jamais relaches) :
@@ -356,6 +359,93 @@ namespace {
 		return m;
 	}
 
+	// ── (07/12/2026, rendu-dessine-2) D et M : la palette sort-elle telle quelle ? ──────────────────────────────────
+	// '#RRGGBB' -> octets sRGB, tels que la bibliotheque les ecrit.
+	void Octets(const char *h, uint8 o[3]) {
+		if (h[0] == '#')
+			++h;
+		for (int c = 0; c < 3; ++c)
+			o[c] = (uint8)(HexChiffre(h[2 * c]) * 16 + HexChiffre(h[2 * c + 1]));
+	}
+
+	// Couleurs EXACTES d'une region (sans regroupement : le critere est a +-1/255).
+	struct Histo {
+			int n = 0;
+			uint8 c[256][3] = {};
+			uint32 cnt[256] = {};
+			uint32 total = 0;
+			uint32 debord = 0;
+			void Ajouter(const uint8 *p) {
+				total++;
+				for (int k = 0; k < n; ++k)
+					if (c[k][0] == p[0] && c[k][1] == p[1] && c[k][2] == p[2]) {
+						cnt[k]++;
+						return;
+					}
+				if (n < 256) {
+					c[n][0] = p[0];
+					c[n][1] = p[1];
+					c[n][2] = p[2];
+					cnt[n] = 1;
+					n++;
+				} else
+					debord++;
+			}
+	};
+
+	// Chaque teinte significative (>= 0,5 % de la region) egale une couleur de la palette a +-1/255 par canal, et au
+	// moins 2 couleurs de la palette sont atteintes.
+	bool JugerRegionPalette(const Histo &h, const char *const *hex, uint32 nPal, const char *nom) {
+		uint8 pal[8][3] = {};
+		for (uint32 k = 0; k < nPal && k < 8u; ++k)
+			Octets(hex[k], pal[k]);
+		int nSig = 0, hors = 0;
+		bool atteinte[8] = {};
+		for (int i = 0; i < h.n; ++i) {
+			if (h.cnt[i] < (uint32)(0.005 * h.total + 0.5))
+				continue;
+			nSig++;
+			int meilleur = 1000, kb = 0;
+			for (uint32 k = 0; k < nPal && k < 8u; ++k) {
+				const int e = Ecart(h.c[i], pal[k]);
+				if (e < meilleur) {
+					meilleur = e;
+					kb = (int)k;
+				}
+			}
+			if (meilleur <= 1)
+				atteinte[kb] = true;
+			else
+				hors++;
+			printf("    %s : (%3d %3d %3d) %5.1f %% -> palette %d (%3d %3d %3d) ecart %d\n", nom, h.c[i][0], h.c[i][1],
+				   h.c[i][2], 100.0 * h.cnt[i] / (h.total ? h.total : 1), kb, pal[kb][0], pal[kb][1], pal[kb][2], meilleur);
+		}
+		int nAtt = 0;
+		for (int k = 0; k < 8; ++k)
+			nAtt += atteinte[k] ? 1 : 0;
+		printf("  %s : %u px, %d teintes significatives, %d hors palette (+-1), %d couleurs de la palette atteintes\n",
+			   nom, h.total, nSig, hors, nAtt);
+		return hors == 0 && nAtt >= 2;
+	}
+
+	bool JugerPalette(const Image &im, const Image &rg, const char *const *hE, uint32 nE, const char *const *hF,
+					  uint32 nF, const char *titre) {
+		Histo *e = new Histo(), *f = new Histo();
+		for (int y = 0; y < (int)kH; ++y)
+			for (int x = 0; x < (int)kW; ++x) {
+				const Region g = RegionDe(rg, x, y);
+				if (g == AUCUNE || !Couvert(im, x, y))
+					continue;
+				(g == ECORCE ? e : f)->Ajouter(Px(im, x, y));
+			}
+		const bool okE = JugerRegionPalette(*e, hE, nE, "ecorce");
+		const bool okF = JugerRegionPalette(*f, hF, nF, "feuillage");
+		delete e;
+		delete f;
+		printf("%s %s\n", (okE && okF) ? "[ ok ]" : "[ROUGE]", titre);
+		return okE && okF;
+	}
+
 	float32 EnvF(const char *nom, float32 defaut) {
 		const char *v = getenv(nom);
 		return (v && v[0]) ? (float32)atof(v) : defaut;
@@ -446,6 +536,42 @@ namespace {
 		if (!feuil || !ecorce || !feuilSans || !ecorceSans || !rgF || !rgE) {
 			printf("[ECHEC] materiaux Toon\n");
 			return 1;
+		}
+		// (07/12/2026, rendu-dessine-2) LES PLAQUES DE FEUILLES (glb « dessine » de bibliotheque-5) : un materiau de
+		// feuillage glTF en MASK porte sa texture (la feuille dans l'alpha) et son seuil ; les materiaux toon du
+		// feuillage (dessine, sans encre, regions) les reprennent : SetAlbedoMap + SetDecoupeAlpha (meme seuil dans le
+		// rendu, l'encre et l'ombre). Un seul texte de feuille attendu ; plusieurs : signale.
+		{
+			int32 imgMask = -1;
+			float32 seuilMask = 0.5f;
+			uint32 nImgs = 0;
+			for (uint32 i = 0; i < nT; ++i) {
+				const int32 mi = i < data.subMeshMaterial.Size() ? data.subMeshMaterial[i] : -1;
+				if (!estFeuillage[i] || mi < 0 || (uint32)mi >= data.materials.Size())
+					continue;
+				const NkGLTFMaterial &gm = data.materials[(uint32)mi];
+				if (gm.alphaMode != 1 || gm.baseColorImage < 0)
+					continue;
+				if (gm.baseColorImage != imgMask) {
+					nImgs++;
+					if (imgMask < 0) {
+						imgMask = gm.baseColorImage;
+						seuilMask = gm.alphaCutoff;
+					}
+				}
+			}
+			// (rendu-dessine-3) mutation sans_plaques : le bloc ne s'arme pas (feuillage toon plein) ; C3 doit chuter.
+			if (imgMask >= 0 && (uint32)imgMask < pbr.textures.Size() && !Mut("sans_plaques")) {
+				const NkTexHandle tf = pbr.textures[(uint32)imgMask];
+				NkMaterial *const fm[3] = {feuil, feuilSans, rgF};
+				for (int k = 0; k < 3; ++k) {
+					fm[k]->SetAlbedoMap(tf);
+					fm[k]->SetDecoupeAlpha(seuilMask);
+					fm[k]->SetCastShadowAlphaTest(true);
+				}
+				printf("feuilles en plaques : image %d, decoupe alpha %.2f%s\n", imgMask, seuilMask,
+					   nImgs > 1 ? " [ATTENTION] plusieurs images de feuilles, la premiere seule est prise" : "");
+			}
 		}
 
 		// Camera ORTHO de cote : le sprite couvre `metres` sur 512 px, le pied (origine)
@@ -653,6 +779,92 @@ namespace {
 			   nF4, partC, iouDD, c4 ? "[ ok ]" : "[ROUGE]");
 		if (!c4)
 			rouge = 2;
+
+		// ── (07/12/2026, rendu-dessine-2) D, M et la planche des trois styles (criteres ecrits avant le code,
+		// ETAT_rendu-dessine-2.md). L'arbre SANS encre (mode 2) : seuls les aplats sont juges.
+		{
+			const NkPostConfig ppAvant = b.r->GetConfig().postProcess;
+			NkPostConfig ppD = ppAvant;
+			ppD.styleRendu = NkStyleRendu::NK_STYLE_RENDU_DESSINE;
+			NkPostConfig ppP = ppAvant;
+			ppP.styleRendu = NkStyleRendu::NK_STYLE_RENDU_PERSONNALISE;
+			ppP.courbe = NkOperateurTons::NK_COURBE_NEUTRE;
+			ppP.exposure = 1.3f;
+			ppP.contrast = 1.15f;
+			ppP.saturation = 1.2f;
+			Image Dd, Dp, Dm;
+			b.r->SetPostConfig(ppD);
+			bool ok = Rendre(b, ctx, Appels(2), Dd);
+			b.r->SetPostConfig(ppP);
+			ok = ok && Rendre(b, ctx, Appels(2), Dp);
+			b.r->SetPostConfig(ppAvant);
+			// M : le Realiste, et ces deux materiaux a COULEURS EXACTES (mutation sans_exacte : l'option non posee).
+			feuilSans->SetCouleursExactes(!Mut("sans_exacte"));
+			ecorceSans->SetCouleursExactes(!Mut("sans_exacte"));
+			ok = ok && Rendre(b, ctx, Appels(2), Dm);
+			feuilSans->SetCouleursExactes(false);
+			ecorceSans->SetCouleursExactes(false);
+			Image Dr;
+			ok = ok && Rendre(b, ctx, Appels(2), Dr); // le Realiste de nouveau : rien ne doit rester
+			if (!ok) {
+				printf("[ECHEC] relecture (styles)\n");
+				return 1;
+			}
+			Ecrire(b, Dd, "arbre_style_dessine");
+			Ecrire(b, Dp, "arbre_style_personnalise");
+			Ecrire(b, Dm, "arbre_realiste_couleurs_exactes");
+			printf("\n-- D : style Dessine (palette exacte, +-1/255) --\n");
+			const bool d = JugerPalette(Dd, Rg, hE, 3, hF, 4, "D style Dessine : la palette sort telle quelle");
+			printf("-- M : Realiste + couleurs exactes par materiau --\n");
+			const bool m = JugerPalette(Dm, Rg, hE, 3, hF, 4, "M couleurs exactes en scene realiste");
+			uint32 nFond = 0, diffFond = 0, diffRetour = 0;
+			for (int y = 0; y < (int)kH; ++y)
+				for (int x = 0; x < (int)kW; ++x) {
+					if (Ecart(Px(Dr, x, y), Px(D0, x, y)) > 0)
+						diffRetour++;
+					if (RegionDe(Rg, x, y) != AUCUNE)
+						continue;
+					nFond++;
+					if (Ecart(Px(Dm, x, y), Px(D0, x, y)) > 0)
+						diffFond++;
+				}
+			const bool mFond = nFond > 1000 && diffFond == 0;
+			printf("M hors de l'arbre : %u px differents du Realiste sans option sur %u (0 attendu)\n%s M le reste de "
+				   "l'image au bit\n",
+				   diffFond, nFond, mFond ? "[ ok ]" : "[ROUGE]");
+			printf("retour au Realiste : %u px differents de la premiere image (0 attendu)\n%s R retour au Realiste au "
+				   "bit\n",
+				   diffRetour, diffRetour == 0 ? "[ ok ]" : "[ROUGE]");
+			printf("-- temoin : le Realiste sans option DOIT echouer au critere de palette (ACES eclaircit) --\n");
+			const bool t = JugerPalette(D0, Rg, hE, 3, hF, 4, "temoin Realiste (attendu ROUGE)");
+			if (t)
+				printf("[ROUGE] le temoin passe : le critere de palette ne distingue rien\n");
+			if (!d || !m || !mFond || diffRetour != 0 || t)
+				rouge |= 2;
+
+			// Planche des trois styles : Realiste | Dessine | Personnalise (neutre, expo 1,3, contraste 1,15, sat 1,2).
+			NkImage pl;
+			if (pl.Create(kW * 3, kH, math::NkColor(0, 0, 0, 255), 4)) {
+				uint8 *dp = pl.Pixels();
+				const Image *src[3] = {&D0, &Dd, &Dp};
+				for (uint32 y = 0; y < kH; ++y)
+					for (uint32 x = 0; x < kW; ++x)
+						for (uint32 k = 0; k < 3; ++k)
+							for (uint32 c = 0; c < 4; ++c)
+								dp[(y * kW * 3 + k * kW + x) * 4 + c] = c == 3 ? 255 : (*src[k])[(y * kW + x) * 4 + c];
+				NkImage vg;
+				if (vg.Create(kW, kH / 3, math::NkColor(0, 0, 0, 255), 4)) {
+					uint8 *v = vg.Pixels();
+					for (uint32 y = 0; y < kH / 3; ++y)
+						for (uint32 x = 0; x < kW; ++x)
+							for (uint32 c = 0; c < 4; ++c)
+								v[(y * kW + x) * 4 + c] = dp[((y * 3) * kW * 3 + x * 3) * 4 + c];
+					char chemin[1024];
+					snprintf(chemin, sizeof(chemin), "%s/%s_planche_trois_styles_vignette.png", b.sortie, b.nomApi);
+					printf("%s : %s\n", vg.Save(chemin) ? "vignette ecrite" : "[ECHEC] vignette", chemin);
+				}
+			}
+		}
 		return rouge;
 	}
 
@@ -858,6 +1070,308 @@ namespace {
 
 } // namespace
 
+namespace {
+	// ── SCENE STYLES (07/12/2026, rendu-dessine-2) : P (courbes et reglages du Personnalise) et L (lumieres) ──────
+	// Six plaques cote a cote. P : aplats toon d'une couleur sous une lumiere de face de couleur (2, 2, 2) : la HDR vaut
+	// 2 x couleur (le toon a palette n'a ni intensite ni ambiance) ; chaque sortie est comparee a la formule du
+	// nuanceur, recalculee ici. L : plaques PBR, courbe aucune, sortie decodee en lineaire.
+	const int kPlaques = 6;
+	const float32 kHdrP[kPlaques][3] = {{0.04f, 0.04f, 0.04f}, {0.18f, 0.18f, 0.18f}, {0.5f, 0.5f, 0.5f},
+										{0.9f, 0.9f, 0.9f},	   {1.8f, 1.8f, 1.8f},	  {1.2f, 0.6f, 0.2f}};
+
+	float32 Borne01(float32 v) {
+		return v < 0.f ? 0.f : (v > 1.f ? 1.f : v);
+	}
+	void CourbeCpu(int code, const float32 in[3], float32 out[3]) {
+		if (code == 1) { // neutre (Khronos), la loi de pp_tonemap
+			const float32 pl = in[0] < in[1] ? (in[0] < in[2] ? in[0] : in[2]) : (in[1] < in[2] ? in[1] : in[2]);
+			const float32 dec = pl < 0.08f ? pl - 6.25f * pl * pl : 0.04f;
+			float32 cn[3] = {in[0] - dec, in[1] - dec, in[2] - dec};
+			const float32 cr = cn[0] > cn[1] ? (cn[0] > cn[2] ? cn[0] : cn[2]) : (cn[1] > cn[2] ? cn[1] : cn[2]);
+			if (cr < 0.76f) {
+				for (int c = 0; c < 3; ++c)
+					out[c] = Borne01(cn[c]);
+				return;
+			}
+			const float32 mg = 0.24f, nv = 1.f - mg * mg / (cr + mg - 0.76f);
+			const float32 ds = 1.f - 1.f / (0.15f * (cr - nv) + 1.f);
+			for (int c = 0; c < 3; ++c)
+				out[c] = Borne01(cn[c] * nv / cr * (1.f - ds) + nv * ds);
+			return;
+		}
+		for (int c = 0; c < 3; ++c) {
+			const float32 x = in[c];
+			if (code == 0)
+				out[c] = Borne01((x * (2.51f * x + 0.03f)) / (x * (2.43f * x + 0.59f) + 0.14f));
+			else if (code == 2)
+				out[c] = Borne01(x / (1.f + x));
+			else
+				out[c] = Borne01(x);
+		}
+	}
+	float32 SrgbCpu(float32 v) {
+		return v <= 0.0031308f ? 12.92f * v : 1.055f * math::NkPow(v, 1.f / 2.4f) - 0.055f;
+	}
+
+	// La sortie attendue d'une plaque : code (0..3 courbe, 4 Dessine), exposition, contraste, saturation, gamma.
+	void AttenduCpu(const float32 hdr[3], int code, float32 expo, float32 ct, float32 sat, float32 gamma, float32 o[3]) {
+		if (code == 4) {
+			for (int c = 0; c < 3; ++c)
+				o[c] = gamma > 1.01f ? SrgbCpu(Borne01(hdr[c])) : Borne01(hdr[c]);
+			return;
+		}
+		const float32 e[3] = {hdr[0] * expo, hdr[1] * expo, hdr[2] * expo};
+		CourbeCpu(code, e, o);
+		if (ct != 1.f) {
+			const float32 l = 0.2126f * o[0] + 0.7152f * o[1] + 0.0722f * o[2];
+			if (l > 1e-6f)
+				for (int c = 0; c < 3; ++c)
+					o[c] = Borne01(o[c] * (0.18f * math::NkPow(l / 0.18f, ct) / l));
+		}
+		if (gamma > 1.01f)
+			for (int c = 0; c < 3; ++c)
+				o[c] = math::NkPow(o[c], 1.f / gamma);
+		if (sat != 1.f) {
+			const float32 l = 0.2126f * o[0] + 0.7152f * o[1] + 0.0722f * o[2];
+			for (int c = 0; c < 3; ++c)
+				o[c] = Borne01(l + (o[c] - l) * sat);
+		}
+	}
+
+	// Moyenne d'un carre de 9 x 9 au centre de la plaque k (0..5), en 0..255.
+	void LirePlaque(const Image &im, int k, float32 o[3]) {
+		const int cx = (int)((k + 0.5f) * kW / kPlaques), cy = (int)kH / 2;
+		double s[3] = {0, 0, 0};
+		for (int y = cy - 4; y <= cy + 4; ++y)
+			for (int x = cx - 4; x <= cx + 4; ++x)
+				for (int c = 0; c < 3; ++c)
+					s[c] += Px(im, x, y)[c];
+		for (int c = 0; c < 3; ++c)
+			o[c] = (float32)(s[c] / 81.0);
+	}
+
+	int SceneStyles(Banc &b) {
+		printf("\n--- scene styles : courbes, reglages du Personnalise, lumieres ---\n");
+		NkMeshHandle pv = Plaque(b, false);
+		if (!pv.IsValid()) {
+			printf("[ECHEC] plaque\n");
+			return 1;
+		}
+		NkSceneContext ctx;
+		ctx.camera.SetPosition({0.f, 0.f, 10.f});
+		ctx.camera.SetTarget({0.f, 0.f, 0.f});
+		ctx.camera.SetUp({0.f, 1.f, 0.f});
+		ctx.camera.SetAspect(kW, kH);
+		ctx.camera.SetNearFar(1.f, 60.f);
+		ctx.camera.SetOrtho(true, 0.5f * kPlaques);
+		auto Placer = [&](int k, NkMaterial *m, NkVector<NkDrawCall3D> &dcs) {
+			NkDrawCall3D dc;
+			dc.mesh = pv;
+			dc.material = m->GetInstHandle();
+			dc.transform = NkMat4f::Identity();
+			dc.transform[0][0] = 0.9f;
+			dc.transform[1][1] = 0.9f;
+			dc.transform[3][0] = (float32)k + 0.5f - 0.5f * kPlaques;
+			dcs.PushBack(dc);
+		};
+		const float32 gamma = b.device->IsSwapchainSrgb() ? 1.f : b.r->GetConfig().postProcess.gamma;
+		printf("gamma de sortie : %.2f\n", gamma);
+		const NkPostConfig ppAvant = b.r->GetConfig().postProcess;
+		int rouge = 0;
+
+		// ── P ──
+		{
+			NkVector<NkDrawCall3D> dcs;
+			for (int k = 0; k < kPlaques; ++k) {
+				NkMaterial *m = Unie(b, {kHdrP[k][0] * 0.5f, kHdrP[k][1] * 0.5f, kHdrP[k][2] * 0.5f});
+				if (!m) {
+					printf("[ECHEC] materiau\n");
+					return 1;
+				}
+				Placer(k, m, dcs);
+			}
+			NkSceneContext c = ctx;
+			NkLightDesc l;
+			l.type = NkLightType::NK_DIRECTIONAL;
+			l.direction = {0.f, 0.f, -1.f};
+			l.color = {2.f, 2.f, 2.f};
+			l.intensity = 3.f;
+			c.lights.PushBack(l);
+			struct Cas {
+					const char *nom;
+					NkStyleRendu style;
+					int code;
+					float32 expo, ct, sat;
+			};
+			const NkStyleRendu R = NkStyleRendu::NK_STYLE_RENDU_REALISTE, P = NkStyleRendu::NK_STYLE_RENDU_PERSONNALISE,
+							   D = NkStyleRendu::NK_STYLE_RENDU_DESSINE;
+			const Cas cas[10] = {{"Realiste (ACES)", R, 0, 1.f, 1.f, 1.f},	{"Perso ACES", P, 0, 1.f, 1.f, 1.f},
+								 {"Perso neutre", P, 1, 1.f, 1.f, 1.f},		{"Perso Reinhard", P, 2, 1.f, 1.f, 1.f},
+								 {"Perso aucune", P, 3, 1.f, 1.f, 1.f},		{"Perso aucune expo 2", P, 3, 2.f, 1.f, 1.f},
+								 {"Perso aucune contraste 1,5", P, 3, 1.f, 1.5f, 1.f},
+								 {"Perso aucune saturation 0", P, 3, 1.f, 1.f, 0.f},
+								 {"Perso aucune saturation 1,5", P, 3, 1.f, 1.f, 1.5f},
+								 {"Dessine", D, 4, 1.f, 1.f, 1.f}};
+			float32 lin1[kPlaques][3] = {}, lin2[kPlaques][3] = {};
+			for (int i = 0; i < 10; ++i) {
+				NkPostConfig pp = ppAvant;
+				pp.styleRendu = cas[i].style;
+				pp.courbe = (NkOperateurTons)(cas[i].code < 4 ? cas[i].code : 0);
+				pp.exposure = cas[i].expo;
+				pp.contrast = cas[i].ct;
+				pp.saturation = cas[i].sat;
+				b.r->SetPostConfig(pp);
+				Image im;
+				if (!Rendre(b, c, dcs, im)) {
+					printf("[ECHEC] relecture\n");
+					return 1;
+				}
+				float32 pire = 0.f;
+				for (int k = 0; k < kPlaques; ++k) {
+					float32 mes[3], att[3];
+					LirePlaque(im, k, mes);
+					AttenduCpu(kHdrP[k], cas[i].code, cas[i].expo, cas[i].ct, cas[i].sat, gamma, att);
+					for (int ch = 0; ch < 3; ++ch) {
+						const float32 e = mes[ch] - att[ch] * 255.f;
+						const float32 ae = e < 0.f ? -e : e;
+						if (ae > pire)
+							pire = ae;
+						if (i == 4)
+							lin1[k][ch] = gamma > 1.01f ? math::NkPow(mes[ch] / 255.f, gamma) : mes[ch] / 255.f;
+						if (i == 5)
+							lin2[k][ch] = gamma > 1.01f ? math::NkPow(mes[ch] / 255.f, gamma) : mes[ch] / 255.f;
+					}
+					if (k == 5 || k == 1)
+						printf("    plaque %d : mesure (%.1f %.1f %.1f) attendu (%.1f %.1f %.1f)\n", k, mes[0], mes[1], mes[2],
+							   att[0] * 255.f, att[1] * 255.f, att[2] * 255.f);
+				}
+				const bool ok = pire <= 2.f;
+				printf("%s P %s : pire ecart a la formule %.2f / 255 (<= 2)\n", ok ? "[ ok ]" : "[ROUGE]", cas[i].nom, pire);
+				if (!ok)
+					rouge |= 2;
+			}
+			// Exposition x 2, courbe aucune : lineaire x 2 a 2 % sur les plaques non ecretees (0, 1, 5 : HDR x 2 < 1).
+			float32 pireR = 0.f;
+			for (int k = 0; k < 2; ++k) {
+				const float32 r = lin2[k][1] / (lin1[k][1] > 1e-6f ? lin1[k][1] : 1e-6f);
+				const float32 e = r > 2.f ? r / 2.f - 1.f : 1.f - r / 2.f;
+				if (e > pireR)
+					pireR = e;
+				printf("    plaque %d : lineaire %.4f -> %.4f, rapport %.4f\n", k, lin1[k][1], lin2[k][1], r);
+			}
+			printf("%s P exposition x 2 -> lineaire x 2 (ecart %.4f, <= 0,02)\n", pireR <= 0.02f ? "[ ok ]" : "[ROUGE]", pireR);
+			if (pireR > 0.02f)
+				rouge |= 2;
+		}
+
+		// ── L : lumieres sur des plaques PBR (albedo 0,5), Personnalise courbe aucune, sortie decodee en lineaire ──
+		{
+			NkPostConfig pp = ppAvant;
+			pp.styleRendu = NkStyleRendu::NK_STYLE_RENDU_PERSONNALISE;
+			pp.courbe = NkOperateurTons::NK_COURBE_AUCUNE;
+			pp.exposure = 1.f;
+			b.r->SetPostConfig(pp);
+			NkMaterial *clair = NkMaterial::Create(b.mats, NkMaterialType::NK_PBR_METALLIC);
+			NkMaterial *sombre = NkMaterial::Create(b.mats, NkMaterialType::NK_PBR_METALLIC);
+			if (!clair || !sombre) {
+				printf("[ECHEC] materiaux PBR\n");
+				return 1;
+			}
+			clair->SetAlbedo({0.8f, 0.8f, 0.8f});
+			sombre->SetAlbedo({0.3f, 0.3f, 0.3f});
+			clair->SetRoughness(1.f);
+			sombre->SetRoughness(1.f);
+			NkVector<NkDrawCall3D> dcs;
+			for (int k = 0; k < kPlaques; ++k)
+			{
+				// Des PAVES plats (le cube du moteur, son enroulement), pas la plaque du banc : sous le PBR, la plaque
+				// rendait 0 en lumiere directe et la bonne valeur en ambiance (sa face est vue comme une face arriere :
+				// normale retournee, N.L < 0 ; l'ambiance uniforme ne depend pas de N). Mesure du 07/12, essai1.
+				Placer(k, k < 3 ? clair : sombre, dcs);
+				dcs[dcs.Size() - 1].mesh = b.meshes->GetCube();
+				dcs[dcs.Size() - 1].transform[2][2] = 0.05f;
+				// (07/12, rendu-dessine-3) L'ALBEDO DU PBR EN RASTER VIENT DU DRAW CALL, pas de l'instance. Mesure (essai2
+				// de -2) : 0,8 et 0,3 donnaient tous deux 0,1113 = albedo 1 (0,4 x 0,866 / pi). Code : pbr.frag.nksl lit
+				// albedo = texture x vColor, vColor = couleur de sommet x uObj.tint (= dc.tint) ; uMat.albedo n'y est lu
+				// nulle part (choix ecrit dans pbr.frag.nksl, « albedo, metallic et roughness RESTENT sur uObj » :
+				// NKCraft pose les deux, les multiplier mettrait l'albedo au carre). SetAlbedo / SetRoughness ci-dessus
+				// ne servent qu'au traceur. Le banc pose donc l'albedo et la rugosite par le canal que le raster lit.
+				// Mutation albedo_par_instance : l'ancien banc (instance seule) ; L4 doit rougir.
+				if (!Mut("albedo_par_instance")) {
+					const float32 alb = k < 3 ? 0.8f : 0.3f;
+					dcs[dcs.Size() - 1].tint = {alb, alb, alb};
+					dcs[dcs.Size() - 1].roughness = 1.f;
+				}
+			}
+			auto Lin = [&](const Image &im, int k, float32 o[3]) {
+				LirePlaque(im, k, o);
+				for (int c = 0; c < 3; ++c)
+					o[c] = gamma > 1.01f ? math::NkPow(o[c] / 255.f, gamma) : o[c] / 255.f;
+			};
+			auto Soleil = [&](NkVec3f coul, float32 inten) {
+				NkSceneContext c = ctx;
+				NkLightDesc l;
+				l.type = NkLightType::NK_DIRECTIONAL;
+				l.direction = {0.f, -0.5f, -0.866f};
+				l.color = coul;
+				l.intensity = inten;
+				// NK_RD2_OMBRE=0 : le soleil sans ombre portee (diagnostic : une plaque face a la lumiere a 0 ?).
+				l.castShadow = EnvF("NK_RD2_OMBRE", 1.f) > 0.5f;
+				c.lights.PushBack(l);
+				return c;
+			};
+			Image iBlanc, iCoul, iDouble, iAmb, iNoir;
+			const NkVec3f coulSoleil = Mut("lumiere_ignoree") ? NkVec3f{1.f, 1.f, 1.f} : NkVec3f{1.f, 0.5f, 0.25f};
+			bool ok = Rendre(b, Soleil({1.f, 1.f, 1.f}, 0.4f), dcs, iBlanc) &&
+					  Rendre(b, Soleil(coulSoleil, 0.4f), dcs, iCoul) && Rendre(b, Soleil({1.f, 1.f, 1.f}, 0.8f), dcs, iDouble);
+			// Ambiance seule (aucune lumiere) : SetIBLColor / SetIBLStrength, sans monde charge (ambiance uniforme).
+			b.r3d->SetIBLStrength(0.3f);
+			b.r3d->SetIBLColor({0.3f, 0.6f, 1.f});
+			ok = ok && Rendre(b, ctx, dcs, iAmb);
+			b.r3d->SetIBLStrength(0.f);
+			b.r3d->SetIBLColor({1.f, 1.f, 1.f});
+			ok = ok && Rendre(b, ctx, dcs, iNoir);
+			b.r->SetPostConfig(ppAvant);
+			if (!ok) {
+				printf("[ECHEC] relecture (lumieres)\n");
+				return 1;
+			}
+			Ecrire(b, iCoul, "lumieres_soleil_colore");
+			Ecrire(b, iAmb, "lumieres_ambiance_coloree");
+			float32 w[3], cc[3], d2[3], a[3], n[3], s[3];
+			Lin(iBlanc, 1, w);
+			Lin(iCoul, 1, cc);
+			Lin(iDouble, 1, d2);
+			Lin(iAmb, 1, a);
+			Lin(iNoir, 1, n);
+			Lin(iBlanc, 4, s);
+			const float32 gR = cc[1] / cc[0], bR = cc[2] / cc[0];
+			const bool l1 = gR > 0.49f && gR < 0.51f && bR > 0.245f && bR < 0.255f && w[0] < 0.9f;
+			printf("L1 soleil (1 ; 0,5 ; 0,25) : lineaire (%.4f %.4f %.4f), G/R %.4f, B/R %.4f (0,5 et 0,25 a 2 %%)\n%s L1 "
+				   "couleur du soleil\n",
+				   cc[0], cc[1], cc[2], gR, bR, l1 ? "[ ok ]" : "[ROUGE]");
+			const float32 aG = a[1] / (a[2] > 1e-6f ? a[2] : 1e-6f), aR = a[0] / (a[2] > 1e-6f ? a[2] : 1e-6f);
+			const bool l2 = a[2] > 0.01f && aG > 0.582f && aG < 0.618f && aR > 0.291f && aR < 0.309f;
+			printf("L2 ambiance (0,3 ; 0,6 ; 1) : lineaire (%.4f %.4f %.4f), R/B %.4f, G/B %.4f (0,3 et 0,6 a 3 %%)\n%s L2 "
+				   "couleur de l'ambiance\n",
+				   a[0], a[1], a[2], aR, aG, l2 ? "[ ok ]" : "[ROUGE]");
+			const float32 r2 = d2[1] / (w[1] > 1e-6f ? w[1] : 1e-6f);
+			const bool l3 = r2 > 1.9f && r2 < 2.1f && d2[1] < 0.95f;
+			printf("L3 puissance x 2 : lineaire %.4f -> %.4f, rapport %.4f (2 a 5 %%)\n%s L3 puissance x 2\n", w[1], d2[1], r2,
+				   l3 ? "[ ok ]" : "[ROUGE]");
+			const bool l4 = w[1] > s[1] * 1.5f;
+			printf("L4 murs clairs : albedo 0,8 -> %.4f ; albedo 0,3 -> %.4f\n%s L4 murs clairs, piece plus claire\n", w[1],
+				   s[1], l4 ? "[ ok ]" : "[ROUGE]");
+			const bool l5 = n[0] < 1.f / 255.f && n[1] < 1.f / 255.f && n[2] < 1.f / 255.f;
+			printf("L5 sans lumiere ni ambiance : lineaire (%.5f %.5f %.5f)\n%s L5 sans lampe, noir\n", n[0], n[1], n[2],
+				   l5 ? "[ ok ]" : "[ROUGE]");
+			if (!l1 || !l2 || !l3 || !l4 || !l5)
+				rouge |= 2;
+		}
+		return rouge;
+	}
+} // namespace
+
 int main(int argc, char **argv) {
 	(void)argc;
 	(void)argv;
@@ -951,6 +1465,7 @@ int main(int argc, char **argv) {
 	int rouge = 0;
 	rouge |= SceneArbre(b);
 	rouge |= SceneFeuilles(b);
+	rouge |= SceneStyles(b); // (07/12/2026, rendu-dessine-2)
 
 	NkRenderer::Destroy(r);
 	NkDeviceFactory::Destroy(device);

@@ -120,8 +120,11 @@ namespace nkentseu {
 		/// sur le ciel du temps reel (ciel vu, IBL) pour un soleil du ciel de force `forceSoleil` : le facteur du traceur
 		/// divise par cette force. `zenith`, `horizon`, `intensite` : le degrade de la description ; `sol6` : son soleil.
 		/// (03/12/2026, archviz-photos-27) `cielType` : le type de ciel de l'ambiance (NkScCielType*, 0 = clair : au bit).
+		/// (08/12/2026, cour-temps-reel-25) `cielSol` : l'albedo de sol de Hosek de la description (NkScArchviz::cielSol,
+		/// le meme que le cube du temps reel) ; nul : le defaut de NkScArchviz (au bit).
 		float32 NkRrFacteurCielTraceur(const float32 *zenith, const float32 *horizon, float32 intensite, const float32 *sol6,
-									   float32 turbidite, float32 forceSoleil, int32 cielType = kNkScCielClair);
+									   float32 turbidite, float32 forceSoleil, int32 cielType = kNkScCielClair,
+									   const float32 *cielSol = nullptr);
 
 		// ── LES SONDES D'IRRADIANCE du temps reel (deplacees de NkRenduRealiste.cpp) ───────────────────────────
 		/// la scene des sondes selon l'ambiance : soleil blanc (argile en jour neutre), sans soleil, sans ciel (la nuit)

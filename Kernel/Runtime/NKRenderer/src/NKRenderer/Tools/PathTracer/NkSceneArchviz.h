@@ -164,6 +164,11 @@ namespace nkentseu {
 				float32 cielZenith[3] = {0.25f, 0.45f, 0.85f};
 				float32 cielHorizon[3] = {0.75f, 0.85f, 0.95f};
 				float32 cielIntensite = 1.f;
+				// (08/12/2026, cour-temps-reel-25) L'ALBEDO DU SOL DU CIEL (« ciel.sol_matiere » ou « ciel.sol » de l'ambiance) :
+				// le sol que recoit Hosek, lu par le traceur (NkRrCielPhysique) ET par le temps reel (le cube du ciel). Le
+				// defaut est celui de NkSkyParams ; cielSolDecrit dit si la description l'a donne.
+				float32 cielSol[3] = {0.10f, 0.08f, 0.06f};
+				bool cielSolDecrit = false;
 				// (03/12/2026, archviz-photos-27) LE TYPE DE CIEL de l'ambiance (« ciel.type » : clair, voile, couvert ;
 				// NkScCielType*) et le cosinus du demi-angle du soleil qu'il donne (0,2665 deg au ciel clair : la valeur
 				// d'avant, ecrite en dur dans les deux traceurs). Absent, « clair » ou inconnu (« nuit ») : le ciel clair.

@@ -4504,6 +4504,22 @@ namespace nkentseu {
 				const usize n = (usize)g.s.cielW * (usize)g.s.cielH;
 				for (usize i = 0; i < n; ++i)
 					pousse(g.s.cielTable[i * 3], g.s.cielTable[i * 3 + 1], g.s.cielTable[i * 3 + 2], 0.f);
+				// (08/12/2026, cour-temps-reel-23) INSTRUMENT DE BANC, pas un correctif : sous la seule variable de banc
+				// NK_EAU23_INSTRUMENT=<dossier>, la table du ciel REELLEMENT envoyee au nuanceur, son intensite (P.zen.w) et
+				// le soleil, ecrits pour la comparer au cube du temps reel (ETAT_cour-temps-reel-23, etape 1). Absente : rien.
+				if (const char *dossier23 = env::GetEnvVar("NK_EAU23_INSTRUMENT")) {
+					NkVector<nk_uint8> octets23;
+					octets23.Resize(n * 3u * sizeof(float32));
+					const nk_uint8 *src23 = (const nk_uint8 *)g.s.cielTable.Data();
+					for (usize i = 0; i < octets23.Size(); ++i)
+						octets23[i] = src23[i];
+					char chemin23[600];
+					NkSnprintf(chemin23, sizeof(chemin23), "%s/ciel_tr23.f32", dossier23);
+					const bool ok23 = NkFile::WriteAllBytes(chemin23, octets23);
+					NkPrintfSortie("[eau23] TRACEUR : table %dx%d, intensite %.6f, vers le soleil %.5f %.5f %.5f -> %s : %s\n",
+								   (int)g.s.cielW, (int)g.s.cielH, (double)g.s.cielIntensite, (double)g.s.soleilDir[0],
+								   (double)g.s.soleilDir[1], (double)g.s.soleilDir[2], chemin23, ok23 ? "ecrite" : "ECHEC");
+				}
 			}
 			// (10/11/2026) le vernis et les paillettes : un vec4 par matiere, a la suite, s'il y en a
 			p.offVernis = 0;

@@ -233,7 +233,8 @@ namespace nkentseu {
 				// dessin.z = largeur du trait d'ENCRE en pixels (0 = pas d'encre) ;
 				// dessin.w = largeur des traits INTERIEURS en pixels (0 = aucun).
 				NkVec4f dessin = {0.f, 0.f, 0.f, 0.f};
-				// rgb = couleur de l'encre (lineaire), a = reserve.
+				// rgb = couleur de l'encre (lineaire), a = options (07/12/2026,
+				// rendu-dessine-2) : 1 = rien, 2 = COULEURS EXACTES (SetCouleursExactes).
 				NkVec4f encre = {0.f, 0.f, 0.f, 1.f};
 				// Bande k : rgb = couleur (lineaire), a = seuil de LUMIERE RECUE
 				// (0..1, croissant). La couleur d'un point est celle du plus haut
@@ -431,6 +432,10 @@ namespace nkentseu {
 				// Decoupe alpha (feuilles en plaques) : texel d'albedo d'alpha < seuil
 				// ecarte, dans le rendu ET dans le masque d'encre. 0 = aucune.
 				NkMaterialInstance *SetDecoupeAlpha(float32 seuil);
+				// (07/12/2026, rendu-dessine-2) COULEURS EXACTES (Toon a palette) : les aplats de ce materiau sortent
+				// tels quels a l'ecran meme dans une scene realiste (ni courbe, ni exposition, ni halo, ni SSAO :
+				// pp_tonemap reconnait ses pixels a l'alpha HDR + 1). Sans palette, sans effet. encre.a = 2.
+				NkMaterialInstance *SetCouleursExactes(bool oui);
 				NkMaterialInstance *SetFloat(const NkString &n, float32 v);
 				NkMaterialInstance *SetVec2(const NkString &n, NkVec2f v);
 				NkMaterialInstance *SetVec3(const NkString &n, NkVec3f v);

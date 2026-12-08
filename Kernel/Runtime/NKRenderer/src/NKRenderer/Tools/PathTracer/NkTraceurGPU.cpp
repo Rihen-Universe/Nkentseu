@@ -79,6 +79,11 @@ namespace nkentseu {
 				// et la sortie des dielectriques absorbants retournees, comme MutationAbsorption de NkTraceurChemins.cpp
 				if (env::GetEnvVar("NK_ABSORPTION_MUTATION"))
 					src = NkString("#define NK_ABSORPTION_MUTATION 1\n") + src;
+				// (08/12/2026, cour-temps-reel-27) INSTRUMENT DE BANC NK_EAU27_RAYON_DROIT=1 : dans un dielectrique epais (l'eau),
+				// le rayon transmis va DROIT au lieu d'etre refracte (Chemin, dans le nuanceur) ; rien d'autre ne change. Sans la
+				// variable : le nuanceur d'avant apres le preprocesseur.
+				if (env::GetEnvVar("NK_EAU27_RAYON_DROIT"))
+					src = NkString("#define NK_EAU27_RAYON_DROIT 1\n") + src;
 				// (03/12/2026, video-rapide-2) LA GRAINE ANCREE AU MONDE (option, eteinte par defaut ; contre le scintillement des
 				// films) : NK_TRACEUR_GRAINE_MONDE=1, la case du monde vaut la moitie de l'empreinte d'un pixel ; =2, deux
 				// empreintes (Chemin, dans le nuanceur)

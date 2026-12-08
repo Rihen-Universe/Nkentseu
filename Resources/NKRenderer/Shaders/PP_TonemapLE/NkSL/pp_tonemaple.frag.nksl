@@ -34,6 +34,29 @@ vec3 ACESFilm(vec3 x) {
     return clamp((x*(a*x+b)) / (x*(c*x+d)+e), 0.0, 1.0);
 }
 
+// (07/12/2026, rendu-dessine-2) LA COURBE DE TONS AU CHOIX : la meme que pp_tonemap.frag.nksl (voir son commentaire) ;
+// toute retouche de l'une se reporte dans l'autre.
+vec3 NkCourbeNeutre(vec3 coul) {
+    float depart = 0.76;
+    float plancher = min(coul.r, min(coul.g, coul.b));
+    float decal = (plancher < 0.08) ? (plancher - 6.25 * plancher * plancher) : 0.04;
+    vec3 cn = coul - vec3(decal);
+    float crete = max(cn.r, max(cn.g, cn.b));
+    if (crete < depart) return clamp(cn, 0.0, 1.0);
+    float marge = 1.0 - depart;
+    float nouvelle = 1.0 - marge * marge / (crete + marge - depart);
+    cn *= nouvelle / crete;
+    float desat = 1.0 - 1.0 / (0.15 * (crete - nouvelle) + 1.0);
+    return clamp(mix(cn, vec3(nouvelle), desat), 0.0, 1.0);
+}
+
+vec3 NkCourbeTons(vec3 x, float courbe) {
+    if (courbe < 0.5) return ACESFilm(x);
+    if (courbe < 1.5) return NkCourbeNeutre(x);
+    if (courbe < 2.5) return clamp(x / (vec3(1.0) + x), 0.0, 1.0);
+    return clamp(x, 0.0, 1.0);
+}
+
 // (02/12/2026, trr26) LE GRAIN, la loi de pp_tonemap (voir ce fichier) ; la nettete de la scene ne tourne pas ici.
 float NkGrainHachage(vec2 p) {
     vec3 p3 = fract(vec3(p.x, p.y, p.x) * 0.1031);
@@ -48,9 +71,15 @@ float NkGrainBruit(vec2 p) {
 @entry
 void main() {
     float exposure       = pc.p0.x;
-    float gamma          = pc.p0.y;
+    // (07/12/2026, rendu-dessine-2) le meme empaquetage que pp_tonemap : p0.y = gamma + 10 x courbe, p0.w = saturation
+    // + 10 x round(100 x contraste) ; code 4 = le style Dessine.
+    float courbe         = floor(pc.p0.y / 10.0);
+    float gamma          = pc.p0.y - 10.0 * courbe;
     float vignetteIntens = pc.p0.z;
-    float saturation     = pc.p0.w;
+    float paquetSc       = floor(pc.p0.w / 10.0);
+    float saturation     = pc.p0.w - 10.0 * paquetSc;
+    float contraste      = (paquetSc > 0.5) ? paquetSc / 100.0 : 1.0;
+    bool  dessineGlobal  = courbe > 3.5;
     float bloomStr       = pc.p1.x;
     float autoExpStr     = pc.p2.x;
     float autoExpKey     = pc.p2.y;
@@ -155,7 +184,13 @@ void main() {
     if (hdrClamp > 0.0) hdr = min(hdr, vec3(hdrClamp));
 
     // Tonemap ACES filmic.
-    vec3 mapped = ACESFilm(hdr);
+    vec3 mapped = NkCourbeTons(hdr, courbe);
+
+    // (07/12/2026, rendu-dessine-2) le contraste du Personnalise (la loi de pp_tonemap).
+    if (abs(contraste - 1.0) > 1e-4) {
+        float lc = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
+        if (lc > 1e-6) mapped = clamp(mapped * (0.18 * pow(lc / 0.18, contraste) / lc), 0.0, 1.0);
+    }
 
     // Gamma manuel (VK swapchain sRGB gère le gamma → pc.gamma=1.0 côté VK).
     if (gamma > 1.01) mapped = pow(mapped, vec3(1.0 / gamma));
@@ -195,5 +230,20 @@ void main() {
         mapped = max(mapped * (1.0 + 0.25 * grainForce * NkGrainBruit(gp) * (1.0 - gLum)), vec3(0.0));
     }
 
-    oColor = vec4(mapped, hdrS.a);
+    // (07/12/2026, rendu-dessine-2) la couleur exacte (style Dessine ou materiau NK_TOON_O_EXACTE, a > 1,5) : la loi
+    // de pp_tonemap.
+    float alphaSortie = hdrS.a;
+    bool  pixelExact  = hdrS.a > 1.5;
+    if (dessineGlobal || pixelExact) {
+        vec3 brut = clamp(hdrS.rgb, 0.0, 1.0);
+        if (gamma > 1.01) {
+            vec3 brutBas  = brut * 12.92;
+            vec3 brutHaut = 1.055 * pow(brut, vec3(1.0 / 2.4)) - vec3(0.055);
+            brut = mix(brutBas, brutHaut, step(vec3(0.0031308), brut));
+        }
+        mapped = brut;
+        if (pixelExact) alphaSortie = hdrS.a - 1.0;
+    }
+
+    oColor = vec4(mapped, alphaSortie);
 }

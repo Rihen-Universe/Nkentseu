@@ -60,7 +60,16 @@ uniform CameraUBO {
     mat4  ssrPrevViewProj;
     vec4  ssrParams;
     vec4  ssrParams2;
+#else
+    // (08/12/2026, cour-temps-reel-37) la place des reflets, pour que giDrapeaux tombe a son offset (PBRCamUBO)
+    mat4  ssrPadVue;
+    vec4  ssrPad1;
+    vec4  ssrPad2;
 #endif
+    // (08/12/2026, cour-temps-reel-37) LES DRAPEAUX DE LA GI (NkRender3D.cpp, PBRCamUBO::giDrapeaux) : .x = 0 le
+    // chemin d'avant, 1 le plan geometrique des cones (NK_REALISTE_GI_PLAN=1), 2 sans effet (« K ») ; lus par
+    // NkVoxelDrapeau (Include/NkVoxelAO.glsli, NK_VOXEL_DRAPEAUX_UCAM)
+    vec4  giDrapeaux;
 } uCam;
 
 @binding(set=1, binding=1)
@@ -276,7 +285,12 @@ float SampleLight3DCubeCookie(int idx, vec3 dir) {
 // ⚠ LA CLE DU CACHE (.nksc) SE CALCULE SUR CE TEXTE, PAS SUR LES INCLUSIONS : toute
 // modification de Include/NkVoxelAO.glsli doit monter cette revision, sinon le cache
 // ressert l'ancien nuanceur. Revision de l'inclusion : 12 (10/11 : sondes au binding 1, dedans/dehors, reflexion ; NkSondes.glsli).
+// Revision 13 (08/12/2026, cour-temps-reel-37) : NkVoxelDrapeau lit uCam.giDrapeaux.x (NK_VOXEL_DRAPEAUX_UCAM).
 #define NK_VOXEL_BORNES_UCAM 1
+// (cour-temps-reel-37) pas dans la passe des reflets (NK_SSR_PASSE : son bloc uCam peut etre celui de NkSsrPasse.glsli)
+#ifndef NK_SSR_PASSE
+#define NK_VOXEL_DRAPEAUX_UCAM 1
+#endif
 #include "Include/NkVoxelAO.glsli"
 #include "Include/NkSondes.glsli"
 #ifdef NK_PBR_SSR

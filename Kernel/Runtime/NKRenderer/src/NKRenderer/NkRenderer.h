@@ -164,6 +164,14 @@ namespace nkentseu {
                 virtual void SetVSync(bool enabled) = 0;
                 virtual void SetPostConfig(const NkPostConfig &pp) = 0;
                 /**
+                 * @brief (08/12/2026) Oublie l'historique du TAA : l'image suivante se rend sans melange
+                 *        (passe-plat), comme apres une reconstruction du graphe.
+                 * @note Pour une capture en plusieurs passes qui doivent accumuler la MEME chose (la sortie
+                 *       transparente de NKCraft : fond noir puis fond blanc). La phase de la gigue se remet a part
+                 *       (NkRender3D::SetTAAJitterIndex).
+                 */
+                virtual void ResetTAAHistory() = 0;
+                /**
                  * @brief (02/12/2026, trr22) Les reflets dans l'ecran sont-ils actifs (decides) ?
                  * @return Vrai si le rendu les calcule (ou les calculera a l'image suivante, apres un SetPostConfig qui
                  *         les a demandes sur un renderer cree avec postProcess.ssrBasculable). Faux si coupes : non

@@ -363,6 +363,19 @@ namespace nkentseu {
 					return mTAAJitter;
 				}
 
+				// (08/12/2026) LA PHASE DE LA GIGUE, posee de l'exterieur : la sortie transparente de
+				// NKCraft (fond noir puis fond blanc, HostOutTick) rejoue la MEME suite de gigue a chaque passe, sinon
+				// les deux images echantillonnent autrement les frontieres internes et l'alpha reconstruit
+				// (a = 1 - (blanc - noir)) sort partiel a l'interieur. BeginScene incremente AVANT l'usage :
+				// SetTAAJitterIndex(0) => la premiere image rendue ensuite prend la phase 1.
+				void SetTAAJitterIndex(uint32 idx) noexcept {
+					mTAAJitterIdx = idx;
+				}
+
+				uint32 GetTAAJitterIndex() const noexcept {
+					return mTAAJitterIdx;
+				}
+
 				// (25/11/2026, temps-reel-realiste-18) E1, L'AGRANDISSEMENT TEMPOREL (NkTAAVersion.h, NK_AGRANDIR) : la scene
 				// est rendue a la taille CALCULEE (w x h), plus petite que celle d'OnResize ; la gigue s'exprime en pixels
 				// calcules et parcourt `phases` phases de Halton (2, 3) au lieu de 8 ; le viewport de la camera (UBO) suit
