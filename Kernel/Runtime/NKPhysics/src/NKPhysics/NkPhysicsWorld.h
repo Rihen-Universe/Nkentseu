@@ -24,6 +24,12 @@
 namespace nkentseu {
 	namespace physics {
 
+		// Une paire de corps que le monde ne fait pas se rencontrer (SetIgnoredPairs).
+		struct NkBodyPair {
+				NkBodyId a = NK_INVALID_BODY;
+				NkBodyId b = NK_INVALID_BODY;
+		};
+
 		// Événement de zone de détection : `trigger` (le corps trigger) chevauche `other`.
 		struct NkTriggerEvent {
 				NkBodyId trigger = NK_INVALID_BODY;
@@ -135,6 +141,18 @@ namespace nkentseu {
 				// (04/12/2026, tags-calques-1) Le SECOND filtre de collision du corps (independant de layer/mask) :
 				// deux corps se rencontrent si chacun est dans le `filterMask` de l'autre. Par defaut 1 / tout.
 				void SetBodyFilter(NkBodyId id, uint32 filterLayer, uint32 filterMask) noexcept;
+				// Les paires de corps que le monde ignore (aucun contact, aucun événement, aucun solveur) : la liste
+				// REMPLACE la précédente ; `n` à 0 la vide. Elle vaut jusqu'au prochain appel.
+				void SetIgnoredPairs(const NkBodyPair *pairs, uint32 n) {
+					mCollision.ClearIgnoredPairs();
+					for (uint32 i = 0u; pairs != nullptr && i < n; ++i) {
+						const NkRigidBody *a = GetBody(pairs[i].a);
+						const NkRigidBody *b = GetBody(pairs[i].b);
+						if (a != nullptr && b != nullptr) {
+							mCollision.IgnorePair(a->collisionId, b->collisionId);
+						}
+					}
+				}
 				// Les contacts du corps `id` au DERNIER sous-pas (paires de NKCollision,
 				// zones exclues), normale orientee vers lui. Rend leur nombre.
 				uint32 BodyContacts(NkBodyId id, NkVector<NkBodyContact> &out) const;

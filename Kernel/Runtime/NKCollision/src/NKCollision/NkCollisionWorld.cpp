@@ -318,6 +318,7 @@ namespace nkentseu {
 			mStay.Clear();
 			mExit.Clear();
 			mPrevKeys.Clear();
+			mIgnoredPairs.Clear();
 			mTree.Clear();
 			mNextId = 1u;
 		}
@@ -326,6 +327,34 @@ namespace nkentseu {
 		static nkentseu::uint64 NkPairKey(uint32 a, uint32 b) noexcept {
 			const uint32 lo = a < b ? a : b, hi = a < b ? b : a;
 			return ((nkentseu::uint64)lo << 32) | (nkentseu::uint64)hi;
+		}
+
+		void NkWorld::IgnorePair(uint32 a, uint32 b) {
+			const nkentseu::uint64 key = NkPairKey(a, b);
+			uint32 i = (uint32)mIgnoredPairs.Size();
+			mIgnoredPairs.PushBack(key);
+			while (i > 0u && mIgnoredPairs[i - 1u] > key) { // insertion triée
+				mIgnoredPairs[i] = mIgnoredPairs[i - 1u];
+				--i;
+			}
+			mIgnoredPairs[i] = key;
+		}
+
+		bool NkWorld::IsPairIgnored(uint32 a, uint32 b) const noexcept {
+			if (mIgnoredPairs.Empty()) {
+				return false;
+			}
+			const nkentseu::uint64 key = NkPairKey(a, b);
+			uint32 lo = 0u, hi = (uint32)mIgnoredPairs.Size();
+			while (lo < hi) {
+				const uint32 mid = lo + (hi - lo) / 2u;
+				if (mIgnoredPairs[mid] < key) {
+					lo = mid + 1u;
+				} else {
+					hi = mid;
+				}
+			}
+			return lo < (uint32)mIgnoredPairs.Size() && mIgnoredPairs[lo] == key;
 		}
 
 		// ── Step : broadphase DBVH + narrowphase + événements enter/stay/exit ─
@@ -358,6 +387,8 @@ namespace nkentseu {
 						continue; // filtre layers
 					if (!((A.filterLayer & B.filterMask) && (B.filterLayer & A.filterMask)))
 						continue; // (04/12/2026, tags-calques-1) le second filtre : les calques d'entites
+					if (IsPairIgnored(A.id, B.id))
+						continue; // paire ignorée par l'appelant
 					if (!aabbA.Overlaps(NkBodyAABBPas(B.shape)))
 						continue; // AABB serrée
 					NkManifold3D m;
@@ -649,6 +680,8 @@ namespace nkentseu {
 			for (uint32 i = 0; i < (uint32)cand.Size(); ++i) {
 				if (cand[i] == id)
 					continue; // exclure soi-même
+				if (IsPairIgnored(id, cand[i]))
+					continue; // paire ignorée par l'appelant
 				const NkBody *bp = GetBody(cand[i]);
 				if (!bp || !bp->active || !(bp->layer & mask) || NkShapeIs2D(bp->shape.type) ||
 					!NkShapeIsConvex(bp->shape.type))

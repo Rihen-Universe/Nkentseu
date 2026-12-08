@@ -55,6 +55,15 @@ namespace nkentseu {
 				void SetShape(uint32 id, const NkShape &s);
 				void Clear();
 
+				// Paires IGNOREES : deux corps dont la paire est listee ne se rencontrent pas (ni paire, ni
+				// evenement), meme si leurs filtres l'autorisent. La liste est a l'appelant ; vide, rien ne change.
+				void ClearIgnoredPairs() noexcept {
+					mIgnoredPairs.Clear();
+				}
+
+				void IgnorePair(uint32 a, uint32 b);
+				bool IsPairIgnored(uint32 a, uint32 b) const noexcept;
+
 				// Broadphase + narrowphase -> remplit la liste des paires en contact.
 				void Step();
 
@@ -130,6 +139,7 @@ namespace nkentseu {
 				NkVector<NkCollisionPair> mPrevPairs; // paires de la frame précédente (warm-start)
 				NkVector<NkCollisionEvent> mEnter, mStay, mExit;
 				NkVector<nkentseu::uint64> mPrevKeys; // clés de paires de la frame précédente
+				NkVector<nkentseu::uint64> mIgnoredPairs; // clés (min<<32|max) des paires ignorées, triées
 				mutable NkDbvh mTree;				  // broadphase persistante (DBVH)
 				uint32 mNextId = 1u;
 		};

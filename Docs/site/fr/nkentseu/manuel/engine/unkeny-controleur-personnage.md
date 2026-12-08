@@ -36,6 +36,26 @@ Deux réglages parlent d'eux-mêmes une fois expliqués :
 
 La case de l'en-tête éteint le contrôleur. Le menu **⋮** de la carte contient « Retirer ». Ctrl+Z annule chaque geste.
 
+## Des plateformes que l'on traverse par en dessous
+
+Dans beaucoup de jeux, on saute **à travers** une dalle par en dessous, on se **pose dessus**, puis on la quitte vers le bas. Le composant **NkPlateforme2D** donne ce comportement à n'importe quel objet qui a déjà un collisionneur et un corps.
+
+**Étape 1.** Choisis la dalle (un objet avec un collisionneur et un corps), clique sur **Ajouter** dans le panneau **Détails**, tape `plateforme` et clique sur **NkPlateforme2D**.
+
+**Étape 2.** Place la dalle à la hauteur voulue. Ton personnage la traverse en montant et se pose dessus quand ses pieds arrivent au niveau du dessus.
+
+**Étape 3.** Pour redescendre, reste posé sur la dalle et **appuie sur la touche Bas** (S sur un clavier AZERTY). Le personnage passe à travers et tombe. Un appui suffit : il faut relâcher la touche et la presser de nouveau pour descendre d'une deuxième dalle.
+
+Trois réglages :
+
+- **actif** : éteint, la dalle redevient pleine ;
+- **descendre** : éteint, la touche Bas ne fait plus quitter la dalle ;
+- **tolérance** (en mètres, de 0,005 à 0,5, 0,03 par défaut) : si les pieds sont un peu sous le dessus, la dalle porte encore. Augmente-la si ton personnage retombe en butant sur le bord ; diminue-la si tu veux qu'il traverse plus facilement.
+
+La dalle porte aussi les autres objets dynamiques (caisses, ennemis), qui la traversent de la même façon. Une dalle penchée ou arrondie se juge sur son dessus, et ses côtés raides restent des murs.
+
+**Sa limite** : les corps mous (les particules liées) et les parties de maillage ne la traversent pas encore, ils la rencontrent comme une dalle pleine.
+
 ## Pour aller plus loin
 
 - **Dans un script**, en C++, Lua, Python, C#, AngelScript et Blueprint : `HasCharacterController(e)`, `AddCharacterController(e)`, `RemoveCharacterController(e)`, `GetCharacterControllerValue(e, "vitesseMax")` et `SetCharacterControllerValue(e, "facteurVitesse", 0.5)`.

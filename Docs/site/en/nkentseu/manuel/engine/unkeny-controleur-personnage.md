@@ -36,6 +36,26 @@ Two settings need a word:
 
 The header checkbox turns the controller off. The **⋮** menu of the card holds "Retirer" (Remove). Ctrl+Z undoes each gesture.
 
+## Platforms you can walk through from below
+
+In many games you jump **up through** a slab from below, **land on top** of it, then drop back down through it. The **NkPlateforme2D** component gives any object that already has a collider and a body this behaviour.
+
+**Step 1.** Pick the slab (an object with a collider and a body), click **Ajouter** (Add) in the **Détails** (Details) panel, type `plateforme` (platform) and click **NkPlateforme2D**.
+
+**Step 2.** Place the slab at the height you want. Your character passes through it going up and lands on it when its feet reach the top.
+
+**Step 3.** To come back down, stay on the slab and **press the Down key** (S on an AZERTY keyboard). The character passes through and falls. One press is enough: release the key and press it again to drop through a second slab.
+
+Three settings:
+
+- **actif** (active): off, the slab is solid again;
+- **descendre** (drop down): off, the Down key no longer lets you leave the slab;
+- **tolerance** (in metres, from 0.005 to 0.5, 0.03 by default): if the feet are slightly below the top, the slab still carries. Raise it if your character bumps against the edge and falls back; lower it if you want it to pass through more easily.
+
+The slab also carries other dynamic objects (crates, enemies), which pass through it the same way. A tilted or rounded slab is judged by its top surface, and its steep sides stay walls.
+
+**Its limit**: soft bodies (linked particles) and mesh parts do not pass through it yet; they meet it like a solid slab.
+
 ## Going further
 
 - **In a script**, in C++, Lua, Python, C#, AngelScript and Blueprint: `HasCharacterController(e)`, `AddCharacterController(e)`, `RemoveCharacterController(e)`, `GetCharacterControllerValue(e, "vitesseMax")` and `SetCharacterControllerValue(e, "facteurVitesse", 0.5)`.
