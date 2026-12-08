@@ -313,6 +313,93 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
+		// Le sol qu'offrent les corps mous a un rigide (2026-12-08)
+		// =====================================================================
+		NkSolMouP2D NkParticules2D::SolMouSous(NkBodyId rigide, float32 normaleYMin, uint32 options) const noexcept {
+			NkSolMouP2D r;
+			if (rigide == 0u) {
+				return r;
+			}
+			const uint32 n = static_cast<uint32>(mContactNature.Size());
+			const uint8 natRigide = static_cast<uint8>(NK_P2D_CONTACT_STATIQUE | NK_P2D_CONTACT_CINEMATIQUE | NK_P2D_CONTACT_DYNAMIQUE);
+			NkVec2f somme(0.f, 0.f);
+			float32 sommeY = 0.f;
+			uint32 meilleur = 0u;
+			uint32 touchesMeilleur = 0u;
+			for (uint32 ci = 0; ci < corps.Size(); ++ci) {
+				const NkCorpsP2D &c = corps[ci];
+				if (!c.actif) {
+					continue;
+				}
+				if ((options & NK_SOLMOU_FLUIDES) == 0u && (NkEstFluideP2D(c.mat) || c.mat == NkMateriauP2D::NK_SABLE)) {
+					continue;
+				}
+				uint32 touches = 0u;
+				NkVec2f sommeC(0.f, 0.f);
+				float32 sommeYC = 0.f;
+				float32 sommeVxLocale = 0.f;
+				for (uint32 i = c.debut; i < c.debut + c.nombre && i < n; ++i) {
+					if ((mContactNature[i] & natRigide) == 0u || mContactRigide[i] != rigide) {
+						continue;
+					}
+					const NkVec2f s = mContactNormale[i];
+					const float32 l = Len2d(s);
+					if (l <= 1.0e-9f) {
+						continue;
+					}
+					// La normale notee va du rigide vers la particule ; le sol est son oppose.
+					const NkVec2f u(-s.x / l, -s.y / l);
+					if (u.y < normaleYMin) {
+						continue;
+					}
+					touches++;
+					sommeC += u;
+					sommeYC += particules[i].vit.y;
+					sommeVxLocale += particules[i].vit.x;
+				}
+				if (touches > touchesMeilleur) {
+					touchesMeilleur = touches;
+					meilleur = ci;
+					somme = sommeC;
+					sommeY = sommeYC;
+					r.vitesse.x = sommeVxLocale / static_cast<float32>(touches);
+				}
+			}
+			if (touchesMeilleur == 0u) {
+				return r;
+			}
+			r.touche = true;
+			r.particules = touchesMeilleur;
+			const float32 l = Len2d(somme);
+			r.normale = l > 1.0e-9f ? somme * (1.f / l) : NkVec2f(0.f, 1.f);
+			r.vitesse.y = sommeY / static_cast<float32>(touchesMeilleur);
+			if ((options & NK_SOLMOU_VX_LOCALE) == 0u) {
+				// x : le corps mou ENTIER, sans ses epingles (immobiles : elles ne disent rien de sa vitesse).
+				// (2026-12-08, suite) Un corps mou EPINGLE ne transporte personne : le sol sur lequel on court est
+				// fixe, sa vitesse x vaut 0. La moyenne de ses particules libres n'est que l'entrainement par
+				// frottement de la marche elle-meme : la cible `6 + x` courait apres son propre effet (6,43 m/s).
+				// NK_SOLMOU_VX_CORPS rend l'ancien calcul (banc).
+				const NkCorpsP2D &c = corps[meilleur];
+				float32 vx = 0.f;
+				uint32 m = 0u;
+				bool epingle = false;
+				for (uint32 i = c.debut; i < c.debut + c.nombre; ++i) {
+					if (particules[i].invMasse > 0.f) {
+						vx += particules[i].vit.x;
+						m++;
+					} else {
+						epingle = true;
+					}
+				}
+				r.vitesse.x = (epingle && (options & NK_SOLMOU_VX_CORPS) == 0u) ? 0.f : (m > 0u ? vx / static_cast<float32>(m) : 0.f);
+			}
+			if ((options & NK_SOLMOU_X_NUL) != 0u) {
+				r.vitesse.x = 0.f; // contre-epreuve de banc : x toujours nul, meme pour un corps libre
+			}
+			return r;
+		}
+
+		// =====================================================================
 		// Pousser sans ecraser
 		// =====================================================================
 		void NkParticules2D::AjouterVitesse(uint32 ci, const NkVec2f &dv) noexcept {

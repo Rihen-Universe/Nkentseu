@@ -253,6 +253,20 @@ namespace nkentseu {
 				}
 		};
 
+		/// (2026-12-08) Ce que des particules molles (corde, pont, tissu, gelee...) offrent comme
+		/// SOL a un corps rigide : le resume de SolMouSous. Les fluides et le sable n'en offrent pas.
+		struct NkSolMouP2D {
+				bool touche = false;		///< au moins une particule porte le rigide (pente comprise)
+				uint32 particules = 0;		///< combien
+				NkVec2f normale{0.f, 0.f};	///< du SOL, vers le haut (opposee a celle notee sur la particule)
+				NkVec2f vitesse{0.f, 0.f};	///< y : moyenne des particules touchees ; x : du corps mou ENTIER, 0 s'il est epingle
+		};
+
+		constexpr uint32 NK_SOLMOU_FLUIDES = 1u;	///< SolMouSous : ne pas ecarter fluides et sable (banc)
+		constexpr uint32 NK_SOLMOU_VX_LOCALE = 2u; ///< SolMouSous : x lu sur les particules touchees (banc)
+		constexpr uint32 NK_SOLMOU_VX_CORPS = 4u;  ///< SolMouSous : x du corps entier meme epingle (ancien calcul, banc)
+		constexpr uint32 NK_SOLMOU_X_NUL = 8u;	   ///< SolMouSous : x toujours nul, meme libre (contre-epreuve de banc)
+
 		/// Un DEBUT ou une FIN de contact d'un corps mou, pour les evenements de jeu.
 		enum class NkGenreEvenementP2D : uint8 {
 			NK_RIGIDE = 0, ///< `autre` = NkBodyId d'un corps rigide solide
@@ -415,6 +429,17 @@ namespace nkentseu {
 				/// -2 (defaut) garde tout, murs et plafond compris.
 				NkContactCorpsP2D ContactCorps(uint32 corps, float32 normaleYMin = -2.f) const noexcept;
 				NkContactCorpsP2D ContactPartie(uint32 partie, float32 normaleYMin = -2.f) const noexcept;
+				/// (2026-12-08) Le rigide `rigide` se tient-il SUR des particules molles ? Garde celles qu'il
+				/// a touchees au dernier Pas, hors fluides et sable, dont la normale de sol (l'opposee de
+				/// celle notee) a y >= normaleYMin : un mur de particules est ecarte. Vitesse : y = moyenne
+				/// des particules touchees ; x = celle du corps mou ENTIER (les particules sous les pieds
+				/// suivent le personnage : leur x ajouterait sa vitesse a sa cible), et 0 si ce corps a une
+				/// particule epinglee (un sol fixe ne transporte personne ; sa moyenne n'est que l'entrainement
+				/// par frottement du personnage lui-meme).
+				/// `options` (0 en jeu) : NK_SOLMOU_FLUIDES garde aussi fluides et sable, NK_SOLMOU_VX_LOCALE
+				/// lit x sur les particules touchees, NK_SOLMOU_VX_CORPS rend l'ancien calcul (moyenne meme
+				/// epingle), NK_SOLMOU_X_NUL force x a 0 ; ce sont des contre-epreuves de banc, pas des reglages.
+				NkSolMouP2D SolMouSous(NkBodyId rigide, float32 normaleYMin, uint32 options = 0u) const noexcept;
 
 				// --- Evenements DEBUT / FIN (manque M5e) -----------------------
 				/// Les paires (corps mou, autre) qui ont COMMENCE, ou CESSE, de se
