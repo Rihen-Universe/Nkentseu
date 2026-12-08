@@ -52,8 +52,6 @@ The card is NKCode's, in the colors of Unkeny's theme (dark, or light under `--t
 | `UnkenyEditor.exe --nouveau-projet=D:/Jeux/Neige` | Création de Neige |
 | `UnkenyEditor.exe --scene=…/Niveau1.nkscene` | Ouverture de Niveau1 |
 
-### The bench
+### The time of each step
 
-The console keeps each event with its time: `[chargeur]   412 ms : etape ecran=1 Polices…`. The bench `Tests/agents_14-10/unkeny-chargeur-1/banc.sh` (with `NK_ECRAN_CHARGEMENT_ESSAI=1`) checks that the card opens before the window, the steps in order, the closing after two frames and no card under `--selftest` or without a window. Each witness has its counter-test through `NK_CHARGEUR_MUTATION`: `jamais-ferme`, `tard`, `partout`, `etape-oubliee`, `trop-tot`.
-
-The 150 ms and 0.4 s rule has its own bench (`unkeny-chargeur-2/banc.sh`, with `NK_CHARGEUR_ATTENTE_MS=250`) and its counter-tests `sans-delai`, `sans-minimum` and `demarrage-sans-carte`.
+The console keeps each event with its time: `[chargeur]   412 ms : etape ecran=1 Polices…`. Start the editor from a terminal to read it.

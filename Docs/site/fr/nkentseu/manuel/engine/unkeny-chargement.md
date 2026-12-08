@@ -52,8 +52,6 @@ La carte est celle de NKCode, aux couleurs du thème d'Unkeny (sombre, ou clair 
 | `UnkenyEditor.exe --nouveau-projet=D:/Jeux/Neige` | Création de Neige |
 | `UnkenyEditor.exe --scene=…/Niveau1.nkscene` | Ouverture de Niveau1 |
 
-### Le banc
+### L'heure de chaque étape
 
-La console garde chaque événement avec son heure : `[chargeur]   412 ms : etape ecran=1 Polices…`. Le banc `Tests/agents_14-10/unkeny-chargeur-1/banc.sh` (avec `NK_ECRAN_CHARGEMENT_ESSAI=1`) vérifie que la carte s'ouvre avant la fenêtre, les étapes dans l'ordre, la fermeture après deux images et l'absence de carte en `--selftest` et sans fenêtre. Chaque témoin a sa contre-épreuve par `NK_CHARGEUR_MUTATION` : `jamais-ferme`, `tard`, `partout`, `etape-oubliee`, `trop-tot`.
-
-La règle des 150 ms et des 0,4 s a son banc (`unkeny-chargeur-2/banc.sh`, avec `NK_CHARGEUR_ATTENTE_MS=250`) et ses contre-épreuves `sans-delai`, `sans-minimum` et `demarrage-sans-carte`.
+La console garde chaque événement avec son heure : `[chargeur]   412 ms : etape ecran=1 Polices…`. Lance l'éditeur depuis un terminal pour la lire.

@@ -1,6 +1,6 @@
 ---
 titre: Unkeny : les icônes des composants
-resume: Un seul endroit choisit l'icône d'un type de composant (les Détails, le menu « + Ajouter » et l'Outliner la reçoivent de lui), avec un jeu d'icônes interchangeable. Le défaut est le choix de Rodolf : la famille D pour l'interface, la famille A pour le Contenu, lues depuis les SVG ; le jeu d'avant et les tracés « rihen1 » restent derrière une variable.
+resume: Un seul endroit choisit l'icône d'un type de composant (les Détails, le menu « + Ajouter » et l'Outliner la reçoivent de lui), avec un jeu d'icônes interchangeable. Par défaut : la famille D pour l'interface, la famille A pour le Contenu, lues depuis les SVG ; le jeu d'avant et les tracés « rihen1 » restent derrière une variable.
 ordre: 49
 menu: Icônes des composants
 rubrique: scene
@@ -37,6 +37,6 @@ Une couleur désigne une famille : le rendu, la physique, le son, l'animation, l
 
 - **Un seul endroit choisit l'icône** : le module `Editeur/NkEditeurIcones.h`. `NkEditeurIconeDeCarte` sert les cartes, `NkEditeurIconeDeLibelle` les lignes du menu, `NkEditeurIconeDeEntite` l'Outliner.
 - **Le jeu d'icônes** (`NkJeuIcones`) : `NK_RIHEN_AD` par défaut (famille D, un trait, lue dans des SVG de `Applications/UnkenyEditor/data/icones/D/`), `NK_AVANT` avec `NK_UNKENY_ICONES=avant`, `NK_RIHEN1` avec `NK_UNKENY_ICONES=rihen1`.
-- **Le choix de Rodolf**, le 02/12/2026 : la famille A (la bande de couleur) pour le Contenu, la famille D (le trait) pour l'interface.
+- **Le choix retenu**, le 02/12/2026 : la famille A (la bande de couleur) pour le Contenu, la famille D (le trait) pour l'interface.
 - **Peindre une icône** par son nom : `NkEditeurDessinerIconeInterface(dl, "menu_annuler", case)`.
 - **Lire une livraison** telle quelle : `NK_UNKENY_ICONES_DOSSIER=<svg_final>`.
