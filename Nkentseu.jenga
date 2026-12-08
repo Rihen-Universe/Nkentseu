@@ -1048,6 +1048,11 @@ with workspace("Nkentseu", location="."):
     with include("Applications/NkRenduDessineProbe/NkRenduDessineProbe.jenga"):
         pass
 
+    # NkCaptureSprite (08/12/2026, capture-sprite-1) -- un personnage 3D en feuille de sprites 2,5D
+    # (couleur sans eclairage + normales), sans fenetre. Meme chaine de liaison : juste apres lui.
+    with include("Applications/NkCaptureSprite/NkCaptureSprite.jenga"):
+        pass
+
     with includeprive("Labo/NKPA/NKPA.jenga"):
         pass
 

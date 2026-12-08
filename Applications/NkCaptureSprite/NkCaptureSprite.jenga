@@ -1,0 +1,41 @@
+"""NkCaptureSprite -- un personnage 3D (.glb) devient une feuille de sprites 2,5D, couleur SANS eclairage et normales.
+
+AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+Application SANS FENETRE ni carte graphique : un tramage logiciel sur le maillage que lit NkGLTFLoader.
+Le banc se lance par `NkCaptureSprite --selftest` (sphere temoin, cinq criteres, contre-epreuves NK_CS_MUTATION).
+Voir src/main.cpp pour les options.
+"""
+
+from Jenga import *
+from jengaconfig import *
+import os
+
+with project("NkCaptureSprite"):
+    consoleapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files(["src/main.cpp", "src/NkCsRaster.h"])
+
+    cxxflags(["-Werror=format", "-Werror=format-insufficient-args", "-Werror=format-extra-args"])
+
+    nkentseudependson(
+        ["NKRenderer", "NKRHI", "NKSL", "NKWindow", "NKEvent", "NKFont", "NKImage",
+         "NKFileSystem", "NKSerialization", "NKReflection", "NKGlad", "NKMath", "NKTime",
+         "NKStream", "NKLogger", "NKContainers", "NKMemory", "NKCore", "NKPlatform",
+         "NKThreading", "NKGLSlang", "NKSPIRVCross"],
+        extra_includes=["src", "%{NKGlad.location}/include"],
+        extra_defines=["NKENTSEU_ENABLE_VULKAN_BACKEND=0"],
+    )
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+
+    with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+        usetoolchain(TC_WINDOWS)
+        defines(["WIN32_LEAN_AND_MEAN", "_UNICODE", "UNICODE"])
+        links(["NKGLSlang", "NKSPIRVCross",
+               "user32", "gdi32", "opengl32", "dwmapi", "shell32",
+               "uuid", "ole32", "dxguid",
+               "d3d11", "d3d12", "dxgi", "d3dcompiler"])
