@@ -2,63 +2,44 @@
 titre: Unkeny: the character controller
 resume: The component that makes a character walk, jump and climb. It shows in "Add a component" and in Details (settings, Ctrl+Z); scripts read and set it (C++, Lua, Python, C#, AngelScript, Blueprint).
 ordre: 53
+menu: Character controller
+rubrique: scene
 cles: unkeny character controller charactercontroller charactermovement player walk jump climb speed factor slow hascharactercontroller addcharactercontroller removecharactercontroller getcharactercontrollervalue setcharactercontrollervalue details component script
 ---
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 
-## What it is
+Page refaite sur le modèle du guide d'essai (07/12/2026). Anciennes figures, retirées de l'affichage, fichiers gardés :
+- ![The player's actions go through the character controller, which pushes the dynamic body: it walks, jumps, climbs.](images/unkeny-controleur-personnage.svg)
+  Raison : a diagram at the top of the page, which does not show the interface.
+-->
 
-The **character controller** reads the player's actions (horizontal axis, jump, climb) and drives the dynamic body
-of its entity: it walks, jumps, climbs. The character from **Place > Character** already has one, and so does the
-one the AI creates (`creer_forme` with the "personnage" or "capsule" shape).
+## Making a character walk and jump
 
-It is Unity's `CharacterController`, or Unreal's `CharacterMovement`.
+This page teaches you to add a **Contrôleur de personnage** (character controller). It is a **component** (a block of settings you stick on an object) that makes it walk, jump and climb. It reads the player's keys.
 
-## In the editor
+The character in the **Placer** (Place) menu already has one. For any other object, here are the steps.
 
-- **Add a component > Physics > Character controller**: on an entity that does not have one. The line is greyed out
-  if the entity already has one, if it is a soft body, or if it already has a soft-body controller.
-- **Details > Character controller**: max speed, acceleration, braking, air control, jump speed, coyote time, jump
-  buffer, max slope, falling (gravity, hang time, max fall, heavy fall), climb speed, corner correction, and the three
-  actions it listens to. The header checkbox turns it off.
-- **Ctrl+Z** undoes an add, a removal (⋮ menu > Remove), a reset, a paste or a dragged setting.
+**Step 1.** Pick the object, then click **Ajouter** (Add) in the **Détails** (Details, the right-hand panel). Type `personnage` (character) in the search and click **Contrôleur de personnage**.
 
-## In scripts
+![The Add menu searched for "personnage": the "Contrôleur de personnage" line is outlined.](images/unkeny-controleur-personnage-p1-ajouter.webp)
 
-| what you want | C++ (`Unkeny::Script`) | Lua, Python, C#, AngelScript (`Unkeny.`) | Blueprint |
-| --- | --- | --- | --- |
-| does it have one? | `HasCharacterController(e)`, `HasCharacterController()` (self) | `HasCharacterController(e)`; no argument: self | Has Character Controller |
-| add one | `AddCharacterController(e)` | `AddCharacterController(e)` | Add Character Controller |
-| remove it | `RemoveCharacterController(e)` | `RemoveCharacterController(e)` | Remove Character Controller |
-| read a setting | `GetCharacterControllerValue(e, "vitesseMax", fallback)` | `GetCharacterControllerValue(e, "vitesseMax")` (nil if refused) | Get Character Controller Value (value, read) |
-| change a setting | `SetCharacterControllerValue(e, "facteurVitesse", 0.5f)` | `SetCharacterControllerValue(e, "facteurVitesse", 0.5)` | Set Character Controller Value |
+The line is grey if the object already has one, or if it is a soft body.
 
-Setting names are the engine's: `vitesseMax`, `acceleration`, `freinage`, `controleAir`, `vitesseSaut`, `coyote`,
-`tamponSaut`, `penteMax`, `coupureSaut`, `graviteChute`, `flottement`, `seuilFlottement`, `chuteMax`,
-`vitesseGrimper`, `correctionCoin`, `chuteLourde`, `repriseLourde`, `actif` (0 or 1), the actions `actionX`,
-`actionSauter`, `actionMonter` (integers), and the two **in-game factors** `facteurVitesse` and `facteurSaut`.
-`auSol`, `grimpe` and `sauts` are read-only. An unknown name, a non-finite value or a read-only setting: the function
-returns false, and the Journal says why.
+**Step 2.** A **Contrôleur de personnage** card appears in the Détails. Set the speed, the jump, the fall.
 
-```lua
-local Mud = Unkeny.Script("Mud")
-function Mud:EveryFrame(dt)
-  -- the hero walks at half speed in the mud
-  local h = Unkeny.FindByName("Heros")
-  if Unkeny.HasCharacterController(h) then
-    Unkeny.SetCharacterControllerValue(h, "facteurVitesse", 0.5)
-  end
-end
-```
+![The "Contrôleur de personnage" card in the Détails, with "Vitesse du saut" (jump speed) and "Tampon du saut" (jump buffer).](images/unkeny-controleur-personnage-p2-reglages.webp)
 
-## What is saved
+Two settings need a word:
 
-The scene keeps the **settings** (those in Details). The two **factors** are never saved: they start at 1 on every
-play. An entity that fears the cold (Heat, stiffness threshold) has its factors rewritten at each step: for it, change
-the settings instead.
+- **Tampon du saut** (jump buffer): if you press a little too early before landing, the jump still happens;
+- **Coyote**: you can jump a moment after leaving the edge of a platform.
 
-## Proof
+The header checkbox turns the controller off. The **⋮** menu of the card holds "Retirer" (Remove). Ctrl+Z undoes each gesture.
 
-`UnkenyEditor --banc-controle` (the list, the card, Ctrl+Z and Ctrl+Y, Remove, the menu character and the AI one,
-Save then Open) and the scripts bench (`--selftest`, case a22: C++, Lua, Python, C#, AngelScript and Blueprint, then
-the scene written and read back).
+## Going further
+
+- **In a script**, in C++, Lua, Python, C#, AngelScript and Blueprint: `HasCharacterController(e)`, `AddCharacterController(e)`, `RemoveCharacterController(e)`, `GetCharacterControllerValue(e, "vitesseMax")` and `SetCharacterControllerValue(e, "facteurVitesse", 0.5)`.
+- **The setting names**: `vitesseMax`, `acceleration`, `freinage`, `controleAir`, `vitesseSaut`, `coyote`, `tamponSaut`, `penteMax`, `coupureSaut`, `graviteChute`, `flottement`, `chuteMax`, `vitesseGrimper`, `correctionCoin`, `chuteLourde`, `actif`.
+- **Read-only**: `auSol`, `grimpe`, `sauts`. An unknown name returns false, and the Journal says why.
+- **The two in-game factors** (`facteurVitesse`, `facteurSaut`) are never saved: they restart at 1 each game.
+- **The proofs**: `UnkenyEditor --banc-controle` and the script bench (`--selftest`, case a22).

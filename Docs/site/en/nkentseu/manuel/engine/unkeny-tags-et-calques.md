@@ -2,106 +2,56 @@
 titre: Unkeny: tags and layers
 resume: Several tags and one layer per entity, like Unity. Names are set in the project (64 tags, 32 layers and the collision matrix); scenes and prefabs keep them by name. Details, Outliner, scripts (C++, Lua, C#, Blueprint) and physics.
 ordre: 52
+menu: Tags and layers
+rubrique: scene
 cles: unkeny tag tags layer layers mask layermask matrix collision filter outliner details findbytag findwithtag hastag comparetag addtag removetag getlayer setlayer raycast ray physics trigger prefab rename
 ---
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 
-## What it is
+Page refaite sur le modèle du guide d'essai (07/12/2026). Anciennes figures, retirées de l'affichage, fichiers gardés :
+- ![An entity carries several tags and a single layer; the collision matrix says which layers collide.](images/unkeny-tags-et-calques.svg)
+  Raison : a diagram at the top of the page, which does not show the interface.
+-->
 
-An entity carries **several tags** ("Ennemi", "Volant", "Boss") and **one layer** ("Défaut", "Eau", "Joueur"). A tag
-is for **finding** and **recognising**: "every enemy", "is what I hit a bonus?". A layer is for **filtering**:
-physics (who meets whom) and rays (what a ray sees).
+## Labelling and sorting your objects
 
-This is Unity's model (`tag`, `layer`, the collision matrix), with one difference: an entity can carry **as many
-tags as you like** (64 names in a project).
+This page teaches you to give an object **tags** (labels) and a **layer** (a drawer). A tag finds objects: "all the enemies". A layer filters: who can touch whom, and what a ray sees.
 
-## Project settings
+An object has as many tags as you like, but only one layer.
 
-**Window > Project settings: tags and layers**:
+**Step 1.** Pick the object in the **Outliner** (the list of the objects in the scene). In the **Détails** (Details, the right-hand panel), the **Tags** (labels) row is under its name.
 
-- **Tags**: the project's tag list (64 at most). "Renommer" renames everywhere; "Retirer" also removes it from the
-  entities of the open scene (Ctrl+Z gives them back).
-- **Layers**: 32 slots. Layer 0, "Défaut" (default), is fixed; "Ignorer les rayons" (ignore raycast, 2), "Eau"
-  (water, 4) and "Interface" (UI, 5) are ready, as in Unity. Clearing a slot's name frees it.
-- **Collision matrix**: one box per pair of layers. An empty box: those two layers **pass through** each other.
-  "Tout touche tout" restores a new project's matrix.
+**Step 2.** Click **+** and type a name. If the tag does not exist yet, click "Créer le tag" (Create the tag).
 
-These settings live in the `.nkprojet` (keys `tags.liste`, `calques.liste`, `calques.sansContact`, `tags.alias`).
+![The Tags row with its list open: "Ennemi" was typed, and the "Créer le tag" line is offered.](images/unkeny-tags-et-calques-p1-tags.webp)
 
-## In the editor
+**Step 3.** For the layer, open the **Calque** (Layer) list and pick one.
 
-**Details**, under the entity's name, a single row as in Unity:
+![The Layer list open: Défaut (default), Ignorer les rayons (ignore rays), Eau (water) and Interface.](images/unkeny-tags-et-calques-p2-calque.webp)
 
-- on the left, the **Tags**: one chip per tag, its cross removes it; **+** opens a list with a search field (type the
-  name: a tag that does not exist yet is created, "Créer le tag …");
-- on the right, the **Calque** (layer): the project's layers, and "Modifier les tags et les calques…".
+Every gesture can be undone with Ctrl+Z.
 
-**Outliner**: the **Filtre** button, left of "Entité", shows only the entities of one tag or one layer.
+## Setting the project names
 
-Every action (add, remove, change layer) is undone with **Ctrl+Z**.
+Click **Fenêtre** (Window), then **Réglages du projet : tags et calques** (project settings: tags and layers). There you add tags (64 at most) and name layers (32 slots).
 
-## In files: always by name
+![The settings window: the "Nouveau tag" (new tag) field and the "Ajouter le tag" (add the tag) button are outlined.](images/unkeny-tags-et-calques-p3-reglages.webp)
 
-A scene writes `"tags": "Ennemi;Volant"` and `"calque": "Eau"`, never a number. As a result:
+Further down, the **collision matrix** (a table of boxes) says which layers touch. An empty box means those two layers pass through each other.
 
-- **renaming** a tag or a layer breaks nothing: the old name is kept (an alias), a scene written before finds it
-  under the new one;
-- **reordering** the project's list changes nothing in scenes;
-- a scene without tags opens and saves **identically**: nothing new is written.
+## Using them in a script
 
-A **prefab** passes its tags and layer to its instances. An instance can **override** them: updating the prefab keeps
-the override (like any other field).
+- Find: `FindByTag("Ennemi")` returns the first object with that tag.
+- Recognise: `HasTag(object, "Boss")` says whether it carries that tag.
+- Change layer: `SetLayer(object, "Eau")`.
 
-The player does not read the `.nkprojet`: each scene carries the project table (the `tagsCalques` block), written by
-the editor when the project has tags or layers.
+A camera only draws its own layers, and a light only lights its own: these choices are in the Détails.
 
-## In scripts
+## Going further
 
-| what you want | C++ (`Unkeny::Script`) | Lua, Python, C#, AngelScript (`Unkeny.`) | Blueprint |
-|---|---|---|---|
-| the first entity of a tag | `FindByTag("Ennemi")` | `FindByTag("Ennemi")` | Find By Tag (tag, rank 0) |
-| all of them | `FindAllByTag(tag, array, max)` (returns the count) | `FindAllByTag(tag)` returns the count; `FindByTag(tag, i)` the i-th | Count With Tag, then Find By Tag (tag, i) |
-| does it carry a tag? | `HasTag(e, "Boss")`, `HasTag("Boss")` (self) | `HasTag(e, "Boss")` | Has Tag |
-| add, remove | `AddTag(e, t)`, `RemoveTag(e, t)` | `AddTag(e, t)`, `RemoveTag(e, t)` | Add Tag, Remove Tag |
-| the layer | `GetLayer(e)` (number), `GetLayerName(e, ...)` | `GetLayer(e)` (the name) | Get Layer (name, number) |
-| change layer | `SetLayer(e, "Eau")` | `SetLayer(e, "Eau")` | Set Layer |
-| a mask by names | `LayerMask("Sol, Eau")` | `LayerMask("Sol, Eau")` | Layer Mask |
-| a filtered ray | `Raycast(ox, oy, dx, dy, distance, mask)` | `Raycast(ox, oy, dx, dy, distance [, mask])` | Raycast 2D By Layers |
-
-The entities of a tag come **by increasing identity**: the same order in every play.
-A ray's default mask: **every layer except "Ignorer les rayons"** (in Blueprint, a mask of 0).
-A layer is created in the project settings, not by a script: `SetLayer` with an unknown name returns false.
-
-```lua
-local Turret = Unkeny.Script("Turret")
-function Turret:EveryFrame(dt)
-  -- aim at the first enemy; the ray sees neither water nor the interface
-  local target = Unkeny.FindByTag("Ennemi")
-  local seen = Unkeny.Raycast(0, 0, 1, 0, 20, Unkeny.LayerMask("Défaut, Sol"))
-  if Unkeny.IsAlive(seen) and Unkeny.HasTag(seen, "Ennemi") then
-    Unkeny.Print("in sight")
-  end
-end
-```
-
-## Physics
-
-The project's matrix is applied by the solver: two bodies whose layers do not touch **pass through** each other, and
-a **trigger** does not report a body of a layer it does not touch. Changing an entity's layer (Details, script)
-rebuilds its body at once, velocities kept.
-
-A collider's "couches" (Details > Collision, sixteen per scene) stay what they were: a fine setting of one shape. The
-two filters add up: two bodies meet only if they pass both.
-
-## Cameras and lights
-
-A **camera** draws only its layers (Details > Camera, "Calques dessinés", the culling mask): a minimap without the
-UI, a view without the ghosts. A **light** lights only its layers (Details > Light, "Calques éclairés"): a sprite of
-another layer keeps the ambient light. Both masks are written by name, like the rest; every layer by default. A
-sprite's share of light is computed at its centre: a very large sprite gets a single tint.
-
-## Proofs
-
-`UnkenyPlayer --banc-tags` and `UnkenyEditor --banc-tags-editeur` (the table, round trip, renaming, old file,
-prefabs, physics; Details, Outliner, settings, Ctrl+Z), and the scripts bench (`--selftest`, case a20: the nine
-functions in C++, Lua, Python, C#, AngelScript and Blueprint).
+- **Names, never numbers**: a scene writes tags and layer by name, so renaming or reordering breaks nothing.
+- **Prefabs** pass their tags and layer to their instances, which can override them.
+- **In scripts**: `FindAllByTag`, `AddTag`, `RemoveTag`, `GetLayer`, `LayerMask("Sol, Eau")` and `Raycast` with a mask, in C++, Lua, Python, C#, AngelScript and Blueprint.
+- **Physics**: two bodies whose layers do not touch pass through each other; a trigger ignores those layers too.
+- **Rays** see every layer by default except "Ignorer les rayons".
+- **The proofs**: `UnkenyPlayer --banc-tags`, `UnkenyEditor --banc-tags-editeur` and the script bench (`--selftest`, case a20).

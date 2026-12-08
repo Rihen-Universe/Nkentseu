@@ -6,6 +6,8 @@ cles: noge rendering haze fog horizon indirect light voxel backend vulkan opengl
 ---
 <!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
 
+![Noge sets up NKRenderer's renderer at creation, afterwards, and every frame; the backend is chosen with NK_GFX_BACKEND.](images/noge-rendu-reglages.svg)
+
 ## What it is for
 
 Noge draws nothing by itself: it creates the NKRenderer renderer (the same one NKCraft uses) and SETS IT UP. All these

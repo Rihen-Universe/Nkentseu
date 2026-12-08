@@ -2,53 +2,82 @@
 titre: Unkeny: Play and Simulate
 resume: Play takes the pawn and looks through the game camera; Simulate lets the world run under the editor camera, with no pawn, while selection, dragging and the inspector stay live. Switching between them during a session, pause, the stop that restores the scene, and what a script knows about it.
 ordre: 48
+menu: Play and Simulate
+rubrique: demarrer
 cles: unkeny editor play simulate simulation simulate in editor play in editor pie sie pause stop eject f8 alt+s pawn possession camera timer modedejeu isplaying issimulating
 ---
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+Page rebuilt on the model of unkeny-guide-essai (07/12/2026): real editor captures, each right after the sentence it
+shows, caption below. The old figure is no longer displayed; its file stays in images/:
+- ![From edit mode, Play takes the pawn and the game camera; Simulate runs the world under the editor camera.](images/unkeny-jouer-et-simuler.svg)
+  Reason: a diagram, not the interface; the real captures show the buttons, the view border and the status bar.
+-->
 
 # Play and Simulate
 
-The Unkeny editor runs a scene in two ways, like Unreal ("Play In Editor" and "Simulate In Editor").
+This page shows you how to run your scene in the editor, in two ways: **Jouer** (Play) and **Simuler** (Simulate).
 
-| | Play (Space, ▶) | Simulate (Alt+S, hollow ▷) |
+With **Jouer** (Play), you play: the game takes the **pawn** (the object you steer) and the game camera. With **Simuler** (Simulate), the world runs but nobody plays. You keep the editor camera.
+
+| | Jouer (Space) | Simuler (Alt+S) |
 | --- | --- | --- |
-| The world advances (physics, scripts, animations, timers, effects) | yes | yes |
-| The pawn is possessed: keys, mouse and gamepads go to the game | yes | no |
+| The world advances (physics, scripts, animations, timers) | yes | yes |
+| Keys and mouse go to the game | yes | no |
 | The view | the game camera | the editor camera |
-| Selection, dragging, the gizmo, the inspector | no (the view belongs to the game) | yes, while it runs |
-| Stop (Escape, ■) restores the scene from before | yes | yes |
+| You can select and drag an object | no | yes |
+| Stop restores the previous scene | yes | yes |
 
-The playback bar has six buttons: Play, Pause, Stop, Step, Eject, Simulate. The bar's badge reads "EN JEU",
-"SIMULATION", "EN PAUSE" or "SIMULATION EN PAUSE", and the view border takes its colour: green in Play, teal in
-Simulate, amber when paused.
+## The playback buttons
+
+In the top bar, six buttons control playback. They have no text: hover one and a bubble tells what it does. Jouer (Play) is the green triangle, and Simuler (Simulate) is the last button on the right.
+
+![The top bar: the Jouer button (green triangle) and the Simuler button (on the right), boxed.](images/unkeny-jouer-et-simuler-barre.webp)
+
+Between them are four buttons: pause, stop, step and eject the camera. Here are their bubbles.
+
+![The four bubbles: "Mettre le jeu en pause", "Arrêter le jeu et revenir à l'édition", "Avancer d'une image (jeu en pause)" and "Éjecter la caméra du joueur" (F8).](images/unkeny-jouer-et-simuler-bulles.webp)
+
+## Play
+
+Click the green triangle. Its tooltip says "Jouer la scène" (Play the scene).
+
+The view gets a green border, and a banner says "LE JEU A LA MAIN" (the game has control). Esc gives control back to the editor.
+
+![During Jouer: the view border is green and the banner "LE JEU A LA MAIN" is boxed, like the Jouer button.](images/unkeny-jouer-et-simuler-jouer.webp)
 
 ## Simulate
 
-Simulating from edit mode takes the same scene snapshot as Play. The world advances, but nobody plays: the game never
-takes the input, even if you click in the view, and its actions stay at zero. The camera stays yours: the wheel zooms,
-the middle button pans. You can pick a falling object, drag it elsewhere, or change its position in the Details: a
-rigid body is teleported and the solver follows. The Details show the values as they move.
+Click the Simuler button, or press Alt+S. Its tooltip says "Simuler la scène sans joueur" (Simulate the scene without a player).
 
-## Switching during a session
+The view border turns teal (a blue-green). Keys and clicks do not reach the game: the wheel zooms and the middle button pans the view.
 
-- From Play to Simulate (Alt+S, or the Simulate button): you release the pawn, the editor camera takes over where the
-  game camera was, and the session goes on. Alt+S works even while the game has the input: the key comes back to the
-  editor.
-- From Simulate to Play (Space, F8 or the Play button): you take the pawn back from the current state, and the view
-  returns to the game camera, which kept running on its own.
+![During Simuler: the view border is teal and the Simuler button, boxed, is lit.](images/unkeny-jouer-et-simuler-simuler.webp)
 
-Nothing restarts when you switch: positions, velocities, frames counted by scripts and timers carry on. A timer set
-during Play also advances while you simulate.
+You can pick a falling object and drag it elsewhere. You can also change its position in the **Détails** (Details, the panel that shows the values of the picked object).
+
+## Switching between them
+
+- From Jouer to Simuler: press Alt+S. You let go of the pawn and the session continues.
+- From Simuler to Jouer: press Space, F8 or Jouer. You take the pawn back where it is.
+
+Nothing restarts from zero: positions, velocities and timers keep going.
 
 ## Pause and stop
 
-Pause works for both. In Simulate, Alt+S pauses and Alt+S resumes the simulation; Space, while paused, resumes in Play.
-A Blueprint breakpoint also pauses, and Continue resumes the previous mode. A step (▶|) from Simulate stays a paused
-simulation.
+Click the yellow button, the pause one, to freeze the world. The view border turns amber (an orange-yellow).
 
-Stop restores the scene from before the launch, bit for bit, whether you played, simulated or switched between them:
-positions, rotations, velocities and script variables.
+![Paused during a simulation: the view border is amber and the pause button, boxed, is lit.](images/unkeny-jouer-et-simuler-pause.webp)
 
-## What a script knows
+The status bar, at the bottom left, tells you where you are: "EN JEU" (playing), "SIMULATION" or "SIMULATION EN PAUSE" (paused simulation).
+
+![The status bar in the three cases: EN JEU, SIMULATION and SIMULATION EN PAUSE.](images/unkeny-jouer-et-simuler-etats.webp)
+
+The red square button stops the game. It restores the scene from before the launch, exactly as it was. This is true whether you played, simulated or switched between them.
+
+## Going further
+
+### What a script knows
 
 The script host tells each script the mode: 0 in edit mode, 1 in Play, 2 in Simulate (a pause keeps the mode it
 suspends). The editor sets it every frame, before the world steps (`NkEditeurModeDeJeu`, then
@@ -57,7 +86,7 @@ suspends). The editor sets it every frame, before the world steps (`NkEditeurMod
 Blueprint through the "Is Playing" and "Is Simulating" nodes. A script that should act only for a player (a tutorial, a
 camera that follows the pawn) tests `IsPlaying()`.
 
-## The test bench
+### The test bench
 
 `UnkenyEditor --banc-simuler` proves it on the editor's real path: in Simulate a body falls, a script counts its
 frames, a key or a click does not reach the script and the game does not have the input (in Play, the same key

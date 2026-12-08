@@ -1,104 +1,74 @@
 ---
 titre: Unkeny : les scripts dans l'éditeur (ouvrir, glisser, choisir)
-resume: Ouvrir un script dans NKCode sans jamais lancer deux NKCode pour le même projet, glisser un script du Contenu sur une entité, choisir dans une liste « Ajouter un script » bornée et filtrée, et reconnaître les scripts dans le Contenu. Compiler un Blueprint (F5, sans écrire) et l'enregistrer (Ctrl+S), même en erreur.
+resume: Ouvrir un script dans NKCode sans jamais lancer deux NKCode pour le même projet, glisser un script du Contenu sur une entité, choisir dans une liste « Ajouter un script » filtrée, et reconnaître les scripts dans le Contenu. Compiler un Blueprint (F5, sans écrire) et l'enregistrer (Ctrl+S), même en erreur.
 ordre: 46
+menu: Scripts dans l'éditeur
+rubrique: scripts
 cles: unkeny éditeur script nkcode instance unique tube ouvrir glisser déposer entité outliner ajouter un script filtre défilement contenu type lua python cs angelscript cpp blueprint compiler enregistrer f5 ctrl+s erreur fermer non enregistré
 ---
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+Page refaite sur le modèle de unkeny-guide-essai (07/12/2026) : de vraies captures de l'éditeur, chacune juste après la phrase qu'elle montre. Les anciennes animations sont retirées de l'affichage ; leurs fichiers restent dans images/ :
+- ![Animation : un script glissé depuis le panneau Scripts sur l'objet Joueur s'y attache.](images/unkeny-scripts-editeur-glisser.svg)
+  Raison : un schéma animé, pas l'interface ; la vraie capture du glisser, plus bas, montre l'étiquette qui s'affiche.
+- ![Animation : un objet déplacé revient à sa place quand tu appuies sur Ctrl+Z.](images/unkeny-annuler-ctrl-z.svg)
+  Raison : même schéma ; la page n'en a plus besoin, Ctrl+Z est dit en une phrase.
+-->
 
 # Les scripts dans l'éditeur
 
-Unkeny prend six façons d'écrire un script : le C++ (`.cpp`, `.h`, `.hpp`), le Lua (`.lua`), le Python (`.py`), le C#
-(`.cs`), l'AngelScript (`.as`) et le Blueprint (`.nkbp`). Les cinq premiers sont des fichiers texte ; le Blueprint se
-dessine dans l'éditeur de graphes. Cette page dit comment l'éditeur les ouvre, les pose sur une entité et les montre.
+Cette page t'apprend à ouvrir un script, à le poser sur un objet de ta scène, et à le compiler.
 
-## Ouvrir un script dans NKCode, une seule fois par projet
+Un **script** est un petit programme qui donne un comportement à un objet. Unkeny accepte six sortes : C++, Lua, Python, C#, AngelScript et **Blueprint** (un script qu'on dessine avec des blocs).
 
-Un double-clic sur un script texte du Contenu (ou « Ouvrir » dans les Détails) l'ouvre dans NKCode, sur le workspace
-du projet. NKCode garde **une fenêtre par projet** :
+## Où sont tes scripts
 
-- **NKCode a déjà le projet ouvert** : le script lui est envoyé. Il s'ouvre dans cette fenêtre, à la bonne ligne, et
-  la fenêtre passe au premier plan. Aucun NKCode de plus n'est lancé.
-- **Un NKCode lancé par l'éditeur pour ce projet démarre encore** : l'éditeur ne le relance pas. Le script attend, et
-  part dès que NKCode est prêt. Deux doubles-clics rapides ne font donc jamais deux fenêtres. Le même script demandé
-  plusieurs fois n'est ouvert qu'une fois.
-- **Aucun NKCode sur ce projet** : l'éditeur le lance, une fois.
+Tes scripts sont dans le **Contenu** (le panneau du bas, qui montre les fichiers de ton projet). Ouvre le dossier Scripts : chaque script a une icône et un type écrit dessous, comme « Script Lua » ou « Blueprint ».
 
-Un autre projet a son propre NKCode. Si un NKCode n'accepte rien en 20 secondes (une version d'avant la 1.7.2, qui ne
-sait pas recevoir un fichier), le script s'ouvre comme avant, par un nouveau lancement, et le Journal le dit.
+![Le dossier Scripts du Contenu : chaque tuile est un script, avec son type écrit dessous.](images/unkeny-scripts-editeur-contenu.webp)
 
-Comment ça marche : chaque fenêtre de NKCode qui a un dossier ouvert écoute sur un tube nommé propre à ce dossier
-(`Applications/NKCode/src/NKCode/Shell/NkInstanceUnique.h`). L'éditeur calcule le même nom et lui écrit la demande
-(`Applications/UnkenyEditor/src/Script/NkEditeurNKCodeUnique.h`). Les envois se font sans jamais bloquer l'image de
-l'éditeur.
+## Ouvrir un script
 
-Le banc : `UnkenyEditor --banc-nkcode-unique`, avec un NKCode de banc, sans fenêtre, sur un dossier personnel jetable
-et un tube à lui (il ne parle jamais au NKCode de l'utilisateur). Deux puis dix ouvertures du même projet font un seul
-lancement, un deuxième projet en fait un deuxième, 1 000 ouvertures n'en font aucun de plus, et aucune ouverture ne
-bloque plus de 50 ms. Contre-épreuves : `NK_WS_MUTATION=nkcode-un-lancement-par-ouverture` (l'ancien geste) et
-`nkcode-tube-faux` (le nom du tube ne s'accorde plus avec NKCode).
+Fais un double-clic sur un script texte. Il s'ouvre dans NKCode (l'éditeur de code de la famille Nkentseu), à la bonne ligne.
 
-## Glisser un script sur une entité
+NKCode garde une seule fenêtre par projet. Si elle est déjà ouverte, le script y arrive et la fenêtre passe devant. Deux doubles-clics rapides ne font jamais deux fenêtres.
 
-Prends un script dans le Contenu et lâche-le **sur une entité** : sur elle dans la vue, ou sur sa ligne dans l'Outliner.
-Il est posé exactement comme par « + Ajouter » des Détails : le même script, au même rang, et **une seule annulation**
-(Ctrl+Z) le retire. Le Blueprint se glisse de la même façon.
+## Poser un script sur un objet
 
-Pendant que tu traînes, la cible s'éclaire (un cercle autour de l'entité dans la vue, le cadre de l'Outliner), et
-l'étiquette sous le curseur dit ce qui va se passer : « script de « Porte » », « déjà posé sur cette entité », ou
-« lâchez-le sur une entité ». Lâché dans le vide, rien n'est posé et la barre d'état le dit.
+Prends un script dans le Contenu et lâche-le sur un objet. Lâche-le dans la vue, ou sur sa ligne de l'**Outliner** (la liste des objets de la scène). Pendant que tu glisses, une étiquette dit ce qui va se passer.
 
-Le banc : `UnkenyEditor --banc-glisser-script`, sur la vraie trame de l'éditeur, avec une souris de banc (jamais la
-vraie). Contre-épreuve : `NK_WS_MUTATION=depot-script-ignore`.
+![Pendant le glissé d'un script Lua sur Joueur, l'étiquette dit « déjà posé sur cette entité ».](images/unkeny-scripts-editeur-glisser.webp)
 
-## La liste « Ajouter un script » des Détails
+Une seule annulation, Ctrl+Z, retire le script posé. Si tu lâches dans le vide, rien n'est posé.
 
-Sous les scripts déjà posés, les Détails proposent les scripts du projet. La liste a un **filtre** en tête (tape une
-partie du nom : « porte », « .lua ») et ne montre que **8 rangées** à la fois, avec sa barre de défilement. La molette,
-au-dessus de la liste, fait défiler la liste et pas les Détails. Les Détails ne s'allongent donc plus avec le nombre de
-scripts du projet.
+Tu peux aussi passer par les **Détails** (le panneau de droite, qui montre l'objet choisi). Choisis l'objet, clique sur **+ Ajouter**, puis ouvre « Scripts et Blueprints ». Tape quelques lettres pour filtrer la liste.
 
-Le banc : `UnkenyEditor --banc-liste-scripts` (10, 100 et 1 000 scripts : la hauteur reste la même à partir de 8
-rangées, et la molette atteint le dernier). Contre-épreuve : `NK_WS_MUTATION=liste-scripts-sans-borne`.
+![Les Détails de Joueur : le bouton « + Ajouter » et la ligne « Scripts et Blueprints » sont encadrés.](images/unkeny-scripts-editeur-ajouter.webp)
 
-## Les scripts dans le Contenu
+## Compiler et enregistrer un Blueprint
 
-Dans le Contenu, les six façons ont le type « Script » : `.lua`, `.py`, `.cs`, `.as`, `.cpp`, `.h`, `.hpp` et `.nkbp`.
-Contre-épreuve : `NK_WS_MUTATION=contenu-scripts-fichier` (le type « Fichier » d'avant pour `.as`, `.cs` et le C++).
+Ce sont deux gestes différents. **Compiler** (F5) vérifie ton graphe et l'applique tout de suite à la partie, sans écrire le fichier. Le message dit « Compilé (non enregistré) ».
 
-## Compiler et Enregistrer un Blueprint
+**Enregistrer** (Ctrl+S) écrit le fichier. Un Blueprint en erreur s'enregistre quand même : ton travail n'est jamais perdu. Le message dit alors « Enregistré avec erreurs ».
 
-Comme dans Unreal, ce sont deux gestes différents.
+Si tu fermes un Blueprint non enregistré, une boîte te demande : Enregistrer, Ne pas enregistrer ou Annuler.
 
-- **Compiler** (le bouton à pastille, ou **F5**) vérifie le graphe, construit son module et l'applique tout de suite :
-  au registre des scripts, aux instances de la scène et à la partie en cours (Jouer ou Simuler). Il **n'écrit pas** le
-  fichier `.nkbp` : le Blueprint reste marqué « modifié » (le point de son onglet, la pastille de la disquette). Le
-  message le dit : « Compilé (non enregistré) ».
-- **Enregistrer** (la disquette, ou **Ctrl+S**) écrit le `.nkbp`. Si le graphe a changé depuis la dernière
-  compilation, il compile d'abord ; sinon il écrit ce qui vient d'être compilé. Le message dit « Enregistré ».
-- **Simuler** compile ce qu'on voit, sans écrire non plus.
+## Pour aller plus loin
 
-Un Blueprint **en erreur** s'enregistre quand même : ton travail n'est jamais perdu. Le fichier garde le graphe tel
-qu'il est, sans module (le jeu ne l'exécute pas), la pastille reste rouge et le message dit « Enregistré avec
-erreurs : » suivi de l'erreur. Le rouvrir redonne le même graphe et la même erreur, avec le nœud fautif entouré.
+### Les enfants suivent le parent compilé
 
-**Fermer** un Blueprint qui n'est pas enregistré (la croix de son onglet, Ctrl+W ou son bouton Fermer) ouvre la boîte
-« Enregistrer / Ne pas enregistrer / Annuler ». S'il a été compilé, la boîte le précise : la partie l'utilise déjà,
-mais le disque ne l'a pas. « Ne pas enregistrer » ferme l'onglet et rend à la partie la version du disque. Quitter
-l'éditeur pose la même question pour tous les Blueprints ouverts non enregistrés.
+Quand tu compiles un Blueprint parent, ses enfants se recompilent contre cette version, sans qu'aucun fichier ne bouge. « Ne pas enregistrer » à la fermeture du parent rend la version du disque au parent et à ses enfants. Le jeu exporté lit toujours la version enregistrée.
 
-**Les enfants suivent la version compilée**, comme dans Unreal. Quand tu compiles (F5) un Blueprint parent, ses
-Blueprints enfants (et petits-enfants) se recompilent tout de suite contre cette version, sans qu'aucun fichier ne
-bouge : la partie en cours les joue avec le parent compilé. Poser ce parent depuis le Contenu pose aussi sa version
-compilée (ses composants). « Ne pas enregistrer » à la fermeture du parent rend la version du disque au parent ET à
-ses enfants. Le jeu exporté (Construire), lui, lit toujours la version enregistrée : un enfant que tu enregistres
-pendant que son parent est compilé mais pas enregistré embarque le parent enregistré, pas le compilé.
+### Comment NKCode reçoit le script
 
-Avant le 03/12/2026, Compiler écrivait aussi le fichier : les deux boutons faisaient la même chose, et fermer un
-onglet modifié le fermait sans rien demander.
+Chaque NKCode qui a un dossier ouvert écoute sur un tube nommé (un canal local) propre à ce dossier (`Applications/NKCode/src/NKCode/Shell/NkInstanceUnique.h`). L'éditeur calcule le même nom et lui écrit la demande (`Applications/UnkenyEditor/src/Script/NkEditeurNKCodeUnique.h`), sans jamais bloquer l'image. Après 20 secondes sans réponse (un NKCode d'avant la 1.7.2), le script s'ouvre par un nouveau lancement et le Journal le dit.
 
-Le banc : `UnkenyEditor --banc-bp-enregistrer` (s0a à s0l ; `--banc-blueprint` le joue aussi). Il vérifie, par la
-sonde du banc et jamais par la vraie souris, que F5 laisse le contenu et la date du `.nkbp` inchangés alors que la
-partie en cours reçoit la nouvelle variable, que Ctrl+S écrit, qu'un Blueprint en erreur est écrit puis relu en
-erreur, et que la fermeture demande. Contre-épreuves (`NK_WS_MUTATION=`) : `s0_compiler_ecrit`,
-`s0_compiler_sans_registre`, `s0_enregistrer_n_ecrit_pas`, `s0_enregistrer_sans_compiler`,
-`s0_enregistrer_toujours_compile`, `s0_fermer_sans_question`, `s0_erreur_refuse_ecrire`, `s0_oublier_garde_le_compile`, `s0_enfant_ne_suit_pas`, `s0_parent_du_disque`, `s0_enfant_garde_le_compile`, `s0_ecrire_avec_le_compile`, `s0_releve_sans_reappliquer`, `s0_poser_depuis_le_disque` ; chacune rougit son témoin.
+### Les bancs
+
+- `UnkenyEditor --banc-nkcode-unique` : deux puis dix ouvertures du même projet font un seul lancement ; contre-épreuves `NK_WS_MUTATION=nkcode-un-lancement-par-ouverture` et `nkcode-tube-faux`.
+- `UnkenyEditor --banc-glisser-script` : contre-épreuve `NK_WS_MUTATION=depot-script-ignore`.
+- Règle : la liste « Ajouter un script » des Détails montre au plus 8 rangées de deux scripts (`kLignesMax = 8u` dans `NkEditeurDetails.cpp`). Au-delà, elle défile à la molette et une barre apparaît. Avec peu de scripts, tu ne vois pas cette limite.
+- `UnkenyEditor --banc-liste-scripts` : la liste des Détails reste de la même hauteur pour 10, 100 et 1 000 scripts ; contre-épreuve `NK_WS_MUTATION=liste-scripts-sans-borne`.
+- `UnkenyEditor --banc-bp-enregistrer` : F5 laisse le `.nkbp` inchangé, Ctrl+S l'écrit, un Blueprint en erreur est écrit puis relu en erreur, la fermeture demande. Ses contre-épreuves (`NK_WS_MUTATION=`) vont de `s0_compiler_ecrit` à `s0_ecrire_avec_le_compile`.
+
+Dans le Contenu, les six sortes ont le type « Script » (`.lua`, `.py`, `.cs`, `.as`, `.cpp`, `.h`, `.hpp`, `.nkbp`), contre-épreuve `NK_WS_MUTATION=contenu-scripts-fichier`. Avant le 03/12/2026, Compiler écrivait aussi le fichier.

@@ -17,6 +17,8 @@ langages.
 | `nk.ReloadScene()` | vrai si une scène courante existe, et son rechargement est retenu |
 | `nk.GetSceneName()` | le nom de la scène courante, ou une chaîne vide |
 
+![Un script de scène crée le joueur, pose le sol et règle la caméra : la scène « Niveau 1 » en sort.](images/noge-scenes-en-script-arbre.svg)
+
 ## Le chargement est différé
 
 `nk.LoadScene` ne détruit pas la scène tout de suite. La demande est **retenue**, et la scène change **entre deux

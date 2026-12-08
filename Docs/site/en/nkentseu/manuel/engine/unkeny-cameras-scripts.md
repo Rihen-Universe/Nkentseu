@@ -2,17 +2,51 @@
 titre: Unkeny: cameras from a script
 resume: What an Unkeny script (C++ and Blueprint, soon the scripting languages) can do with cameras: make a camera the main one with or without a transition, swap two cameras, follow, shake, zoom, rotate, tilt, place a camera in a corner of the screen, go from the screen to the world, and react when the main camera changes. With the rules that protect the game.
 ordre: 44
+menu: Cameras by script
+rubrique: cameras
 cles: unkeny camera script abi main secondary setmaincamera swapcameras shakecamera zoomcamera screentoworld worldtoscreen event main camera changed whenmaincamerachanges refusal journal
 ---
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 
-This page completes [the cameras](@/manuel/engine/unkeny-cameras-2d): there, what a camera is and how the editor sets it up;
-here, what a **script** can do with it during the game. Everything goes through the host table (the scripts ABI,
-minor 14): a C++ script calls it with the methods below; Blueprint nodes and the scripting languages call the same
-entries.
+Page refaite sur le modèle du guide d'essai (07/12/2026). Anciennes figures, retirées de l'affichage, fichiers gardés :
+- ![Animation: a script picks a gesture (follow, shake, zoom, rotate); the camera frame shakes.](images/unkeny-cameras-scripts-secousse.svg)
+  Raison : a diagram or an animation at the top of the page, which does not show the interface.
+-->
 
-## The gestures
+## Driving the cameras with a script
 
+This page teaches you to move the cameras during play with a **script** (a small program stuck on an object). A script can switch camera, follow, shake or zoom.
+
+**Step 1.** Pick the object that drives the cameras. Here it is the object Regisseur. Click it in the **Outliner** (the list of the objects).
+
+**Step 2.** Look at the **Détails** (Details, the right-hand panel). In its list of blocks, the **Scripts** (scripts) block holds the script.
+
+![The Details of the object Regisseur: the Scripts block, which holds its script, is outlined.](images/unkeny-cameras-scripts-p1-script.webp)
+
+**Step 3.** In the script, call a gesture: make a camera the main one, follow, shake or zoom. The C++ example is at the bottom of the page.
+
+In a **Blueprint** (a script made of linked blocks), these gestures are nodes of the **Camera** category. Set Main Camera and Shake Camera are two of them.
+
+## Good to know
+
+A gesture returns "true" when it is done. It returns "false" without ever crashing, in three cases. The camera is gone, a value is absurd, or the camera has no right to it. The refusal is written once in the **Journal** (the log, the list of editor messages).
+
+When the main camera changes, every script receives an event at the end of the frame.
+
+## Going further
+
+This page completes [the cameras](@/manuel/engine/unkeny-cameras-2d).
+
+**C++ example**: the boss camera takes over with a slide, then the screen shakes.
+
+```cpp fragment
+NkUnkEntite boss = FindByName("CameraBoss");
+if (SetMainCamera(boss, NK_UNK_CAMERA_GLISSEMENT, 1.5f)) {
+	ShakeCamera(boss, 0.2f, 0.6f);
+}
+```
+
+**The gestures**
 Each gesture targets a camera, that is an entity that carries the camera component. The name in brackets is the
 table entry.
 
@@ -42,8 +76,7 @@ if (SetMainCamera(boss, NK_UNK_CAMERA_GLISSEMENT, 1.5f)) {
 }
 ```
 
-## In a Blueprint
-
+**In a Blueprint**
 The same gestures are nodes of the **Camera** category: Set Main Camera, Get Main Camera, Swap Cameras, Camera Follow,
 Shake Camera, Zoom Camera, Set Camera Viewport, Set Camera Rotation, Set Camera Tilt, Set Camera Can Be Main, Set
 Camera Active, Screen To World and World To Screen. Each action node has a **fait** (done) output: true if the gesture
@@ -55,8 +88,7 @@ For example, a director that, at the start of the game, tilts the current camera
 Begin Play, then Set Camera Tilt (camera: Get Main Camera, degrees: 60), then Set Main Camera (camera: Find Entity By
 Name "CameraBoss", transition: 2, duration: 0.5).
 
-## The rules that protect the game
-
+**The rules that protect the game**
 A gesture returns true if it is done. It returns false, without ever crashing, if:
 
 - the camera is null or dead, even destroyed earlier in the same frame;
@@ -72,8 +104,7 @@ Each refusal is **named in the Journal**, with the camera and the reason, for ex
 the same refused gesture ten thousand times in a frame does not flood the Journal: the refusal is counted each time
 and named once.
 
-## When the main camera changes
-
+**When the main camera changes**
 Every script of the scene receives the event "the main camera changed", with the old main camera and the new one,
 **at the end of the frame** where the change happened, whatever caused it: a script, a swap, the main camera destroyed
 and replaced. It never arrives during the call that caused it: a script that changes the main camera again when it
@@ -83,8 +114,7 @@ a scene just loaded, is not a change.
 In the table, it is the JEU kind, sub-kind `NK_UNK_JEU_CAMERA_PRINCIPALE`: `autre` is the new main camera, `autre2` the
 old one (it may be dead). Its name in scripts, `WhenMainCameraChanges`, comes with the vocabulary.
 
-## What is proven
-
+**What is proven**
 `UnkenyEditor --banc-scenes`, witnesses (s26) to (s26e): the twelve expected refusals named, an avalanche of ten
 thousand refusals named once, no dead camera passed to the system, the right event for each script (including when a
 script changes the main camera on receiving it, and when the main camera is destroyed), values passed intact, and an
@@ -93,3 +123,4 @@ component: the minimap refused and named, the second camera made main with a sli
 plays a Blueprint: the minimap refused and named, the tilt set on the main camera found by Get Main Camera, the second
 camera made main, no fault; and the built game carries the three cameras and the Blueprint. Each witness has its
 counter-test.
+

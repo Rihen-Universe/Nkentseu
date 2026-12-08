@@ -2,53 +2,82 @@
 titre: Unkeny : Jouer et Simuler
 resume: Jouer, c'est prendre le pion et regarder par la caméra du jeu ; Simuler, c'est laisser le monde tourner sous la caméra de l'éditeur, sans pion, en gardant la sélection, le glisser et l'inspecteur. Le passage de l'un à l'autre en cours de partie, la pause, l'arrêt qui rend la scène d'avant, et ce qu'un script en sait.
 ordre: 48
+menu: Jouer et Simuler
+rubrique: demarrer
 cles: unkeny éditeur jouer simuler simulation simulate in editor play in editor pie sie pause arrêter éjecter f8 alt+s pion possession caméra minuterie modedejeu isplaying issimulating
 ---
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+Page refaite sur le modèle de unkeny-guide-essai (07/12/2026) : de vraies captures de l'éditeur, chacune juste après la
+phrase qu'elle montre, sa légende dessous. L'ancienne figure est retirée de l'affichage ; son fichier reste dans images/ :
+- ![Depuis l'édition, Jouer prend le pion et la caméra du jeu ; Simuler fait tourner le monde sous la caméra de l'éditeur.](images/unkeny-jouer-et-simuler.svg)
+  Raison : un schéma, pas l'interface ; les vraies captures montrent les boutons, le bord de la vue et la barre d'état.
+-->
 
 # Jouer et Simuler
 
-L'éditeur d'Unkeny lance une scène de deux façons, comme Unreal (« Play In Editor » et « Simulate In Editor »).
+Cette page t'apprend à lancer ta scène dans l'éditeur, de deux façons : **Jouer** et **Simuler**.
 
-| | Jouer (Espace, ▶) | Simuler (Alt+S, ▷ évidé) |
+Avec **Jouer**, tu joues : le jeu prend le **pion** (l'objet que tu diriges) et la caméra du jeu. Avec **Simuler**, le monde tourne, mais personne ne joue. Tu gardes la caméra de l'éditeur.
+
+| | Jouer (Espace) | Simuler (Alt+S) |
 | --- | --- | --- |
-| Le monde avance (physique, scripts, animations, minuteries, effets) | oui | oui |
-| Le pion est possédé : les touches, la souris et les manettes vont au jeu | oui | non |
+| Le monde avance (physique, scripts, animations, minuteries) | oui | oui |
+| Les touches et la souris vont au jeu | oui | non |
 | La vue | la caméra du jeu | la caméra de l'éditeur |
-| La sélection, le glisser, le gizmo, l'inspecteur | non (la vue est au jeu) | oui, pendant que ça tourne |
-| L'arrêt (Échap, ■) rend la scène d'avant | oui | oui |
+| Tu peux choisir et glisser un objet | non | oui |
+| Arrêter rend la scène d'avant | oui | oui |
 
-La barre des boutons de lecture en a six : Jouer, Pause, Arrêter, Un pas, Éjecter, Simuler. La pastille de la barre
-dit « EN JEU », « SIMULATION », « EN PAUSE » ou « SIMULATION EN PAUSE », et le bord de la vue prend sa couleur : vert en
-Jouer, sarcelle en Simuler, ambre en pause.
+## Les boutons de lecture
+
+Dans la barre du haut, six boutons lancent la lecture. Ils n'ont pas de texte : pose la souris sur l'un d'eux et une bulle dit ce qu'il fait. Jouer est le triangle vert, Simuler est le dernier bouton à droite.
+
+![La barre du haut : le bouton Jouer (triangle vert) et le bouton Simuler (à droite), encadrés.](images/unkeny-jouer-et-simuler-barre.webp)
+
+Entre les deux, quatre boutons : la pause, l'arrêt, le pas et l'éjection de la caméra. Voici leurs bulles.
+
+![Les quatre bulles : « Mettre le jeu en pause », « Arrêter le jeu et revenir à l'édition », « Avancer d'une image (jeu en pause) » et « Éjecter la caméra du joueur » (F8).](images/unkeny-jouer-et-simuler-bulles.webp)
+
+## Jouer
+
+Clique sur le triangle vert. Sa bulle dit « Jouer la scène ».
+
+La vue prend un bord vert, et un bandeau dit « LE JEU A LA MAIN ». Échap rend la main à l'éditeur.
+
+![Pendant Jouer : le bord de la vue est vert et le bandeau « LE JEU A LA MAIN » est encadré, comme le bouton Jouer.](images/unkeny-jouer-et-simuler-jouer.webp)
 
 ## Simuler
 
-Simuler depuis l'édition prend la même photo de la scène que Jouer. Le monde avance, mais personne ne joue : le jeu ne
-prend jamais la main, même si tu cliques dans la vue, et ses actions restent à zéro. La caméra reste la tienne : la
-molette zoome, le bouton du milieu déplace la vue. Tu peux choisir un objet qui tombe, le glisser ailleurs, ou changer
-sa position dans les Détails : un corps rigide est téléporté, le solveur suit. Les Détails montrent les valeurs qui
-bougent.
+Clique sur le bouton Simuler, ou appuie sur Alt+S. Sa bulle dit « Simuler la scène sans joueur ».
 
-## Passer de l'un à l'autre en cours de partie
+Le bord de la vue devient sarcelle (un bleu-vert). Ni les touches ni les clics n'arrivent au jeu : la molette zoome et le bouton du milieu déplace la vue.
 
-- De Jouer à Simuler (Alt+S, ou le bouton Simuler) : tu lâches le pion, la caméra de l'éditeur prend la main là où était
-  celle du jeu, et la partie continue. Alt+S marche même quand le jeu a la main : la touche revient à l'éditeur.
-- De Simuler à Jouer (Espace, F8 ou le bouton Jouer) : tu reprends le pion depuis l'état courant, et la vue revient à la
-  caméra du jeu, qui a continué à part.
+![Pendant Simuler : le bord de la vue est sarcelle et le bouton Simuler, encadré, est allumé.](images/unkeny-jouer-et-simuler-simuler.webp)
 
-Rien ne repart de zéro au passage : les positions, les vitesses, les images comptées par les scripts et les minuteries
-continuent. Une minuterie posée en Jouer avance aussi pendant que tu simules.
+Tu peux choisir un objet qui tombe et le glisser ailleurs. Tu peux aussi changer sa position dans les **Détails** (le panneau qui montre les valeurs de l'objet choisi).
+
+## Passer de l'un à l'autre
+
+- De Jouer à Simuler : appuie sur Alt+S. Tu lâches le pion et la partie continue.
+- De Simuler à Jouer : appuie sur Espace, sur F8 ou sur Jouer. Tu reprends le pion là où il en est.
+
+Rien ne repart de zéro : les positions, les vitesses et les minuteries continuent.
 
 ## La pause et l'arrêt
 
-La pause vaut pour les deux. En Simuler, Alt+S met en pause et Alt+S reprend la simulation ; Espace, en pause, reprend
-en Jouer. Un point d'arrêt d'un Blueprint met aussi en pause, et Continuer reprend le mode d'avant. Un pas (▶|) depuis
-Simuler reste une simulation en pause.
+Clique sur le bouton jaune, celui de la pause (« Mettre le jeu en pause »), pour figer le monde. Le bord de la vue devient ambre (un jaune orangé).
 
-Arrêter rend la scène d'avant le lancement, au bit près, que tu aies joué, simulé ou passé de l'un à l'autre : les
-positions, les rotations, les vitesses et les variables des scripts.
+![En pause pendant une simulation : le bord de la vue est ambre et le bouton de pause, encadré, est allumé.](images/unkeny-jouer-et-simuler-pause.webp)
 
-## Ce qu'un script en sait
+La barre d'état, en bas à gauche, dit où tu en es : « EN JEU », « SIMULATION » ou « SIMULATION EN PAUSE ».
+
+![La barre d'état dans les trois cas : EN JEU, SIMULATION et SIMULATION EN PAUSE.](images/unkeny-jouer-et-simuler-etats.webp)
+
+Le bouton carré rouge (« Arrêter le jeu et revenir à l'édition ») rend la scène d'avant le lancement, exactement comme elle était. C'est vrai que tu aies joué, simulé ou passé de l'un à l'autre.
+
+## Pour aller plus loin
+
+### Ce qu'un script en sait
 
 L'hôte des scripts dit le mode à chaque script : 0 en édition, 1 en Jouer, 2 en Simuler (la pause garde le mode qu'elle
 suspend). L'éditeur le pose à chaque image, avant le pas du monde (`NkEditeurModeDeJeu`, puis
@@ -57,7 +86,7 @@ suspend). L'éditeur le pose à chaque image, avant le pas du monde (`NkEditeurM
 par les nœuds « Is Playing » et « Is Simulating ». Un script qui ne doit agir que pour un joueur (un tutoriel, une caméra
 qui suit le pion) teste `IsPlaying()`.
 
-## Le banc
+### Le banc
 
 `UnkenyEditor --banc-simuler` le prouve sur le vrai chemin de l'éditeur : en Simuler un corps tombe, un script compte
 ses images, une touche ou un clic n'arrive pas au script et le jeu n'a pas la main (en Jouer, la même touche arrive), la

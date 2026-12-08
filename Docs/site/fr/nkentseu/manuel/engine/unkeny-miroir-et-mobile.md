@@ -2,12 +2,42 @@
 titre: Unkeny : le miroir d'un sprite, et le mode mobile de l'éditeur
 resume: Retourner un personnage vers la gauche ou la tête en bas sans toucher à sa collision (le composant Miroir 2D et le nœud Set Flip), le tourner vers la direction voulue (de côté, ou en 4 directions avec l'animateur directions4, en Blueprint et en C++), et régler un jeu pour un téléphone dans l'éditeur, en voyant et en cliquant ce que le téléphone montrera.
 ordre: 41
+menu: Miroir et mode mobile
+rubrique: rendu
 cles: unkeny miroir flip flipX flipY symétrie retourner sprite direction mobile téléphone appareil aperçu sélection caméra
 ---
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 
-## Le miroir d'un sprite
+Page refaite sur le modèle du guide d'essai (07/12/2026). Anciennes figures, retirées de l'affichage, fichiers gardés :
+- ![Animation : le personnage se retourne, sa boîte de collision et l'épée qu'il porte restent en place ; à droite, le téléphone en portrait et en paysage.](images/unkeny-miroir-et-mobile.svg)
+  Raison : un schéma ou une ancienne capture en tête de page, remplacés par les figures de cette page.
+-->
 
+## Retourner un sprite
+
+Cette page t'apprend à retourner un personnage vers la gauche, ou la tête en bas. Sa collision ne bouge pas.
+
+Ton personnage est dessiné tourné vers la droite. Quand le joueur va à gauche, tu retournes l'image. Tu n'as pas besoin d'une seconde image.
+
+**Pas 1.** Clique sur ton objet dans l'**Outliner** (la liste des objets de la scène). Dans les **Détails** (le panneau de droite), cherche le bloc **Miroir**. S'il manque, clique sur **Ajouter un composant** (ajouter un bloc de réglages à l'objet), puis choisis **Miroir 2D**.
+
+**Pas 2.** Coche **Horizontal**. L'image est retournée de gauche à droite : le personnage regarde de l'autre côté.
+
+![Avant et après : la case Horizontal du bloc Miroir est cochée, la flèche regarde à gauche.](images/unkeny-miroir-et-mobile-p1-horizontal.webp)
+
+**Pas 3.** Coche **Vertical** à la place. L'image est retournée de haut en bas.
+
+![Avant et après : la case Vertical du bloc Miroir est cochée, la flèche est la tête en bas.](images/unkeny-miroir-et-mobile-p2-vertical.webp)
+
+Seul le dessin se retourne. La position, la collision et les enfants de l'objet restent en place. L'image tourne autour de son **pivot** (le point d'accroche de l'image).
+
+## Bon à savoir
+
+Un script peut aussi retourner le sprite. Il utilise le nœud **Set Flip** (retourner un sprite) d'un **Blueprint** (un script fait de blocs reliés). Le menu **Appareil** (dans la barre du haut) pose un téléphone sur ta scène.
+
+## Pour aller plus loin
+
+**Le miroir d'un sprite**
 Ton personnage est dessiné tourné vers la droite. Quand le joueur va à gauche, il doit regarder à gauche : tu n'as pas besoin d'une seconde image, tu le retournes. C'est le composant **Miroir 2D** (`NkMiroir2D`), le `flipX` et le `flipY` d'Unity.
 
 - **horizontal** : l'image est retournée gauche-droite (il regarde de l'autre côté) ;
@@ -35,8 +65,7 @@ if (x > 0.1f || x < -0.1f) {
 
 L'entité doit porter le composant Miroir 2D : sinon l'appel est refusé (il rend `false`) et le Journal nomme le composant qui manque.
 
-## Se tourner vers la direction voulue : de côté, et en 4 directions
-
+**Se tourner vers la direction voulue : de côté, et en 4 directions**
 `UnkenyEditor --exemple-tourner=DOSSIER` écrit un projet complet, en Blueprint, et l'ouvre :
 
 - **de côté** (`TournerCote`) : l'action **Avancer** mène la vitesse X du corps (la vitesse Y est gardée : la gravité). Poussée vers la gauche (sous -0,1), **Set Flip** retourne le dessin ; vers la droite (au-dessus de 0,1), il le remet. Entre les deux (touche lâchée), rien ne change : il regarde toujours du dernier côté ;
@@ -48,8 +77,7 @@ Les mêmes en C++ (la vraie interface de scripts) sont les classes `TournerCote`
 
 Pourquoi la vitesse et pas **Move By** : Move By téléporte l'entité (il n'a pas de balayage au 2 décembre 2026) ; un personnage qui marche contre un mur le traverserait.
 
-## Le mode mobile de l'éditeur
-
+**Le mode mobile de l'éditeur**
 Le menu **Appareil** pose un téléphone, une tablette ou un navigateur sur ta scène. L'appareil est posé **dans le monde** : la molette l'agrandit avec la scène, le panoramique le déplace avec elle.
 
 - **L'écran de l'appareil est une fenêtre sur le monde** : tu y vois la scène telle qu'elle est dessous, à la même caméra que le reste de la vue. Ce que tu vois dans l'appareil, tu le cliques, tu le choisis, tu le déplaces avec les poignées.
@@ -59,8 +87,7 @@ Le menu **Appareil** pose un téléphone, une tablette ou un navigateur sur ta s
 
 Avant le 2 décembre 2026, l'aperçu redessinait la scène dans l'appareil à une autre caméra (centrée sur l'éditeur, avec un zoom qui variait comme le carré de celui de l'éditeur) : la scène glissait dans le téléphone pendant qu'on se déplaçait, et un clic sur ce qu'on voyait dans le téléphone ne choisissait rien.
 
-## L'orientation du jeu sur un téléphone
-
+**L'orientation du jeu sur un téléphone**
 Le jeu construit pour Android (et HarmonyOS) tient l'**orientation du projet**. Elle se choisit dans **Fenêtre > Réglages du projet : rendu et écran**, rangée **Orientation** (depuis le 6 décembre 2026), ou dans la fenêtre **Construire**, rangée **Orientation** : c'est le même réglage. Le projet le retient (`.nkprojet`, clé `jeu.orientation`) et chaque fenêtre le relit à son ouverture.
 
 Pour **forcer** une orientation, quoi que fasse le téléphone : **Portrait** ou **Paysage**. Pour que le jeu **tourne** avec le téléphone : **Selon le capteur** (même si l'utilisateur a verrouillé la rotation) ou **Libre** (le verrou de rotation du téléphone est respecté).
@@ -82,8 +109,7 @@ Pourquoi le jeu le demande aussi à sa fenêtre : avant le 2 décembre 2026, le 
 
 **iOS** : la liste des orientations de l'application (`UISupportedInterfaceOrientations` de l'Info.plist, iPhone et iPad) vient du même réglage dès que Jenga connaît `iosorientations([...])` (lot préparé le 6 décembre 2026, en attente d'intégration) ; Portrait ou Paysage ajoute `UIRequiresFullScreen`. Avant, elle était fixe (portrait et les deux paysages). Ce qui se passe sur un iPhone n'a pas pu être vérifié sur ce poste (pas de Mac).
 
-## Le cadre du jeu : remplir l'écran, en portrait comme en paysage
-
+**Le cadre du jeu : remplir l'écran, en portrait comme en paysage**
 Sans réglage, le jeu construit garde comme vue de référence le viseur de l'éditeur (ou 1280 x 720 en ligne de
 commande) : sur un téléphone en portrait, un plateau carré n'en occupe alors que la moitié. Le projet peut déclarer
 le rectangle du monde qu'il montre toujours en entier, son **cadre** : dans le `.nkprojet`, la clé `jeu.cadre` donne
@@ -94,8 +120,7 @@ en paysage) et le monde au-delà se voit : donne au fond du jeu une taille qui c
 « [camera] reference = le cadre du projet (jeu.cadre) ». Le banc : `Labo/NKORA_Unkeny/outils/banc_plein_ecran.sh`
 (quatre écrans, lus dans les pixels ; contre-épreuve `NK_WS_MUTATION=cadre_projet_ignore`).
 
-## Changer d'orientation pendant le jeu
-
+**Changer d'orientation pendant le jeu**
 L'orientation du projet n'est que celle du **départ**. Un script peut la changer à tout moment : un menu en portrait, puis une partie en paysage, puis rendre la main au téléphone.
 
 | Demande du script | Ce que fait l'écran | Android (`setRequestedOrientation`) |
@@ -113,9 +138,9 @@ Sur un ordinateur, la fenêtre ne tourne pas : la demande est retenue, rien ne t
 
 Sous le capot, dans NKWindow (`NkWindowConfig`) : `cutoutShortEdges` (la découpe, posée sur le fil de l'interface d'Android) et `autoRotateRespectsUserLock` (« libre »), tous deux faux par défaut, si bien que les autres applications ne changent pas ; sur Android, `NkWindowOrientationChangedEvent` et `NkWindowSafeAreaChangedEvent` sont émis quand l'écran tourne.
 
-## Les bancs
-
+**Les bancs**
 - `UnkenyEditor --banc-orientation` : les quatre noms (aller-retour, refus de l'inconnu), le workspace du jeu (une ligne `orientation` pour chacune), la fenêtre Construire sur la vraie trame (le clic choisit, le projet retient, la fenêtre relit, un autre projet garde la sienne), la robustesse (valeur illisible, deux clics, construction en cours, 200 clics) ; contre-épreuves `orientation_ignoree` et `orientation_non_retenue`. La preuve sur l'appareil : l'APK construit par `--construire=android --lancer-sur=avd:<nom>` s'ouvre en paysage dans l'émulateur.
 - `UnkenyEditor --banc-miroir` : le dessin retourné autour du pivot (les sommets du dessin), la forme, la photo, le fichier, la robustesse ; contre-épreuve `NK_WS_MUTATION=miroir_ignore`.
 - `UnkenyEditor --banc-tourner` : le Blueprint et le C++ jouent dans la même partie, avec les mêmes touches, et rendent les mêmes valeurs (de côté : D, Q, lâché ; vu de dessus : Z, S, Q, D, lâché, la diagonale, le mur) ; rechargement à chaud, entité détruite, 1 200 images de touches au hasard ; le dé et le pion menés par leurs champs ; le projet écrit rouvert. Contre-épreuves `tourner_cote_sans_garde` et `tourner_rpg_sans_garde`.
 - `UnkenyEditor --banc-mobile` : l'image rasterisée de l'appareil (le carré est vu où il est, après la molette et le panoramique), le clic qui le choisit, l'aperçu qui cache le dehors, le jeu construit relu du disque ; contre-épreuves `mobile_apercu_recentre` et `mobile_cuisson_viseur`.
+

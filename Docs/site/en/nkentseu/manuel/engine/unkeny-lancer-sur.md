@@ -2,9 +2,13 @@
 titre: Unkeny: run the game on a phone, an emulator or the browser
 resume: After building for Android or for the Web, Unkeny installs and starts the game on a plugged-in phone, starts an emulator if it is asleep, or serves the page on 127.0.0.1 and opens the browser, like NKCode.
 ordre: 45
+menu: Run on mobile or web
+rubrique: demarrer
 cles: unkeny run on phone android adb emulator avd web browser local server 127.0.0.1 apk install
 ---
 <!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+
+![The editor's "Run on" button sends the same game to a phone, an emulator or the browser.](images/unkeny-lancer-sur-cibles.svg)
 
 ## What "Run on" does
 

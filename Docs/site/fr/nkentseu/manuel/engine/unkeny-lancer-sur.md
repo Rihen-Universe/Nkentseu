@@ -2,9 +2,13 @@
 titre: Unkeny : lancer le jeu sur un téléphone, un émulateur ou le navigateur
 resume: Après la construction pour Android ou pour le Web, Unkeny installe et démarre le jeu sur un téléphone branché, démarre un émulateur s'il dort, ou sert la page sur 127.0.0.1 et ouvre le navigateur, comme NKCode.
 ordre: 45
+menu: Lancer sur mobile ou web
+rubrique: demarrer
 cles: unkeny lancer sur téléphone android adb émulateur emulator avd web navigateur serveur local 127.0.0.1 apk installer
 ---
 <!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+
+![Le bouton « Lancer sur » de l'éditeur envoie le même jeu vers un téléphone, un émulateur ou le navigateur.](images/unkeny-lancer-sur-cibles.svg)
 
 ## Ce que fait « Lancer sur »
 

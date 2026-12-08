@@ -320,6 +320,9 @@ div.carte:hover { transform: none; }
 .bandeau-trad { margin-bottom: 18px; }
 .figure-svg { margin: 12px 0 26px; overflow-x: auto; }
 .figure-svg figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.figure-img { margin: 12px 0 26px; }
+.figure-img img { max-width: 100%; height: auto; border-radius: 12px; }
+.figure-img figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
 .diagramme { max-width: 100%; height: auto; }
 .diagramme .boite { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1.5; }
 .diagramme a:hover .boite { stroke: var(--accent); }
@@ -327,3 +330,12 @@ div.carte:hover { transform: none; }
 .diagramme .arete { stroke: var(--muted); stroke-width: 1.4; }
 .diagramme .fleche { fill: var(--muted); }
 @media (max-width: 900px) { .liste-cartes { grid-template-columns: 1fr; } }
+
+/* Menu de gauche, version douce (08/12) : rubriques discrètes, plus d'air, marque légère pour la page active. */
+.arbre { padding: 22px 14px 48px 18px; font-size: 13.5px; line-height: 1.35; }
+.arbre .rubrique { font-size: 11px; font-weight: 500; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; margin: 22px 10px 6px; }
+.arbre .titre-arbre + .rubrique { margin-top: 14px; }
+.arbre a { position: relative; padding: 6px 10px 6px 14px; margin: 1px 0; border-radius: 8px; font-weight: 400; color: var(--muted); transition: background .15s, color .15s; }
+.arbre a:hover { color: var(--text); background: var(--surface-2); }
+.arbre a.actif { color: var(--heading); background: var(--accent-soft); font-weight: 500; box-shadow: none; }
+.arbre a.actif::before { content: ""; position: absolute; left: 3px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--accent); opacity: .75; }

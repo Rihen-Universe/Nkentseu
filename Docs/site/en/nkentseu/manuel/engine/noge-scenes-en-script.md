@@ -16,6 +16,8 @@ A Noge script can load another scene, reload the current scene and read its name
 | `nk.ReloadScene()` | true if there is a current scene, and its reload is accepted |
 | `nk.GetSceneName()` | the name of the current scene, or an empty string |
 
+![A scene script creates the player, lays the ground and sets the camera: the "Level 1" scene comes out of it.](images/noge-scenes-en-script-arbre.svg)
+
 ## The load is deferred
 
 `nk.LoadScene` does not destroy the scene right away. The request is **kept**, and the scene changes **between two

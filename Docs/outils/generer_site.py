@@ -31,6 +31,7 @@ import hashlib
 import html
 import json
 import os
+import posixpath
 import re
 import shutil
 import sys
@@ -438,6 +439,28 @@ class Rendu:
         self.toc: List[Tuple[str, str, int]] = []
         self.erreurs: List[str] = []
         self.liens_internes: List[str] = []
+        # Les images : le dossier du .md (posé par l'appelant, None = pas d'image possible) et, pour chaque image
+        # citée, (fichier source, chemin dans le site) : l'appelant les copie à côté de la page.
+        self.dossier_source: Optional[Path] = None
+        self.images: List[Tuple[Path, str]] = []
+
+    def figure(self, alt: str, src: str) -> str:
+        """Une image seule sur sa ligne, `![texte](images/x.svg)`, relative au .md : elle devient une figure dont la
+        légende est le texte alternatif. La page est rendue en <slug>/index.html, l'image en ../images/x.svg.
+        Image absente, texte vide, adresse hors de la page : ERREUR (jamais un « ! » et un lien cassé en silence)."""
+        alt = alt.strip()
+        if not alt:
+            self.erreurs.append(f"{self.chemin} : image {src} sans texte alternatif")
+        if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:|^/", src) or ".." in src.split("/"):
+            self.erreurs.append(f"{self.chemin} : l'image {src} doit être rangée à côté de la page (images/…)")
+            return ""
+        if self.dossier_source is None or not (self.dossier_source / src).is_file():
+            self.erreurs.append(f"{self.chemin} : l'image {src} n'existe pas à côté de la page")
+            return ""
+        cible = posixpath.normpath(posixpath.join(posixpath.dirname(posixpath.dirname(self.chemin)), src))
+        self.images.append((self.dossier_source / src, cible))
+        return (f'<figure class="figure-img"><img src="{e(Site.rel(self.chemin, cible))}" alt="{e(alt)}" loading="lazy">'
+                f'<figcaption>{e(alt)}</figcaption></figure>')
 
     def inline(self, s: str) -> str:
         codes: List[str] = []
@@ -528,6 +551,7 @@ class Rendu:
                                     f"la version {self.version}")
 
     def rendre(self, texte: str) -> str:
+        texte = retirer_h1_du_corps(texte)  # un seul titre visible : celui du front matter
         u = UI[self.langue]
         out: List[str] = []
         lignes = texte.split("\n")
@@ -556,6 +580,12 @@ class Rendu:
             if m:
                 fin_para()
                 out.append(self.bloc_exemple(m.group(2).strip(), m.group(3)))
+                i += 1
+                continue
+            m = re.match(r"^!\[([^\]]*)\]\(([^)\s]+)\)$", s)
+            if m:
+                fin_para()
+                out.append(self.figure(m.group(1), m.group(2)))
                 i += 1
                 continue
             if s.startswith("```"):
@@ -1045,9 +1075,11 @@ def generer_pages_ecrites(site: Site, projet: Dict[str, Any], version: Dict[str,
     for rel, meta, texte, esp, p in pages:
         chemin = base + rel + "/index.html"
         r = Rendu(site, chemin, langue, base, projet["id"], version["version"])
+        r.dossier_source = p.parent
         texte = filtrer_versions(texte, version["version"])
         corps_html = r.rendre(texte)
         site.erreurs.extend(r.erreurs)
+        copier_images(site.sortie, r.images)
         e_info = espace(site, projet, esp)
         ariane = (f'<div class="ariane"><a href="{Site.rel(chemin, base + "index.html")}">{e(projet["nom"])}</a><span class="s">/</span>'
                   f'<a href="{Site.rel(chemin, base + esp + "/index.html")}">{e(e_info[langue])}</a></div>')
@@ -1086,6 +1118,19 @@ def filtrer_versions(texte: str, version: str) -> str:
     return "\n".join(out)
 
 
+def retirer_h1_du_corps(texte: str) -> str:
+    """Une page porte UN titre visible : le « titre: » du front matter, que les deux générateurs affichent en <h1>.
+    Un « # » au début du corps le doublait, avec un libellé souvent différent : on le retire (hors blocs de code)."""
+    sortie, code = [], False
+    for l in texte.split("\n"):
+        if l.lstrip().startswith("```"):
+            code = not code
+        if not code and re.match(r"^#\s+\S", l.rstrip()):
+            continue
+        sortie.append(l)
+    return "\n".join(sortie)
+
+
 def texte_md(texte: str, site: Site) -> str:
     """La jumelle .md d'une page écrite : les directives d'exemple sont remplacées par le code réel et sa sortie."""
     def rempl(m):
@@ -1098,17 +1143,65 @@ def texte_md(texte: str, site: Site) -> str:
         if not ext:
             s += f"\nSortie :\n\n```text\n{ex['sortie'].rstrip()}\n```\n"
         return s
-    return re.sub(r"^\{\{(exemple|extrait):([^}#]+)(?:#([^}]+))?\}\}$", rempl, texte, flags=re.M)
+    texte = retirer_h1_du_corps(texte)
+    texte = re.sub(r"^\{\{(exemple|extrait):([^}#]+)(?:#([^}]+))?\}\}$", rempl, texte, flags=re.M)
+    # la jumelle est écrite en <slug>/index.md : une image relative au .md source est un dossier plus haut
+    return re.sub(r"^([ \t]*!\[[^\]]*\]\()(?![a-zA-Z][a-zA-Z0-9+.-]*:|/)([^)\s]+\)[ \t]*)$", r"\1../\2", texte, flags=re.M)
+
+
+def copier_images(sortie: Path, images: List[Tuple[Path, str]]) -> None:
+    """Les images citées par une page (Rendu.figure) : copiées telles quelles à leur chemin dans le site."""
+    for src, cible in images:
+        d = sortie / cible
+        d.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, d)
+
+
+# Les rubriques du menu de gauche (08/12, demande de Rodolf : menu plus professionnel et plus doux). Ordre fixe ;
+# une page choisit sa rubrique par `rubrique:` et son libellé court par `menu:` (sinon son titre) dans le front matter.
+RUBRIQUES = {
+    "demarrer": {"fr": "Démarrer", "en": "Start"},
+    "scripts": {"fr": "Scripts", "en": "Scripts"},
+    "scene": {"fr": "Scène", "en": "Scene"},
+    "cameras": {"fr": "Caméras", "en": "Cameras"},
+    "rendu": {"fr": "Rendu 2D", "en": "2D rendering"},
+    "donnees": {"fr": "Données", "en": "Data"},
+}
+
+
+def liens_menu(elements, actif: str, langue: str) -> str:
+    """Le corps du menu, partagé par le site et la doc locale : `elements` = [(clé, libellé, rubrique, href)].
+    Les pages sans rubrique viennent d'abord, sans titre ; puis chaque rubrique, dans l'ordre fixe, avec son titre.
+    Chaque page n'apparaît qu'une fois."""
+    out = []
+
+    def lien(cle, libelle, href):
+        cls = ' class="actif" aria-current="page"' if cle == actif else ""
+        out.append(f'<a{cls} href="{href}">{e(libelle)}</a>')
+
+    for cle, lib, rub, href in elements:
+        if rub not in RUBRIQUES:
+            lien(cle, lib, href)
+    for rub, noms in RUBRIQUES.items():
+        groupe = [x for x in elements if x[2] == rub]
+        if not groupe:
+            continue
+        out.append(f'<div class="rubrique">{e(noms[langue])}</div>')
+        for cle, lib, _, href in groupe:
+            lien(cle, lib, href)
+    return "".join(out)
 
 
 def arbre_ecrit(site: Site, chemin: str, base: str, pages, esp: str, rel_actif: str, langue: str,
                 projet: Dict[str, Any]) -> str:
     out = [f'<nav class="arbre" aria-label="{e(espace(site, projet, esp)[langue])}"><div class="titre-arbre">{e(espace(site, projet, esp)[langue])}</div>']
+    elements = []
     for rel, meta, _, e2, _ in sorted(pages, key=lambda x: (x[1].get("ordre", "50"), x[0])):
         if e2 != esp:
             continue
-        cls = ' class="actif"' if rel == rel_actif else ""
-        out.append(f'<a{cls} href="{Site.rel(chemin, base + rel + "/index.html")}">{e(meta.get("titre", rel))}</a>')
+        elements.append((rel, meta.get("menu") or meta.get("titre", rel), meta.get("rubrique", ""),
+                         Site.rel(chemin, base + rel + "/index.html")))
+    out.append(liens_menu(elements, rel_actif, langue))
     out.append("</nav>")
     return "".join(out)
 

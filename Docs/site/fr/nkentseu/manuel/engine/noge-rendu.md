@@ -6,6 +6,8 @@ cles: noge rendu brume brouillard horizon lumière indirecte voxel dorsal vulkan
 ---
 <!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
 
+![Noge règle le renderer de NKRenderer à la création, après, et à chaque image ; le dorsal se choisit par NK_GFX_BACKEND.](images/noge-rendu-reglages.svg)
+
 ## À quoi il sert
 
 Noge ne dessine rien lui-même : il crée le renderer de NKRenderer (le même que NKCraft) et le RÈGLE. Tous ces réglages

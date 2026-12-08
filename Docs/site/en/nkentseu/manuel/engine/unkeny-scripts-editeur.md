@@ -1,105 +1,74 @@
 ---
 titre: Unkeny: scripts in the editor (open, drag, choose)
-resume: Open a script in NKCode without ever starting two NKCode windows for the same project, drag a script from the Content onto an entity, pick from a bounded and filtered « Add a script » list, and recognise scripts in the Content. Compile a Blueprint (F5, without writing) and save it (Ctrl+S), even with errors.
+resume: Open a script in NKCode without ever starting two NKCode windows for the same project, drag a script from the Content onto an entity, pick from a filtered « Add a script » list, and recognise scripts in the Content. Compile a Blueprint (F5, without writing) and save it (Ctrl+S), even with errors.
 ordre: 46
+menu: Scripts in the editor
+rubrique: scripts
 cles: unkeny editor script nkcode single instance pipe open drag drop entity outliner add a script filter scroll content type lua python cs angelscript cpp blueprint compile save f5 ctrl+s error close unsaved
 ---
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+Page redone on the model of unkeny-guide-essai (07/12/2026): real captures of the editor, each right after the sentence it shows. The old animations are removed from the display; their files stay in images/:
+- ![Animation: a script dragged from the Scripts panel onto the object Joueur attaches to it.](images/unkeny-scripts-editeur-glisser.svg)
+  Reason: an animated diagram, not the interface; the real drag capture, below, shows the label that appears.
+- ![Animation: a moved object returns to its place when you press Ctrl+Z.](images/unkeny-annuler-ctrl-z.svg)
+  Reason: same diagram; the page no longer needs it, Ctrl+Z is said in one sentence.
+-->
 
 # Scripts in the editor
 
-Unkeny accepts six ways to write a script: C++ (`.cpp`, `.h`, `.hpp`), Lua (`.lua`), Python (`.py`), C# (`.cs`),
-AngelScript (`.as`) and Blueprint (`.nkbp`). The first five are text files; a Blueprint is drawn in the graph editor.
-This page explains how the editor opens them, puts them on an entity and shows them.
+This page teaches you to open a script, put it on an object of your scene, and compile it.
 
-## Opening a script in NKCode, once per project
+A **script** is a small program that gives an object a behavior. Unkeny accepts six kinds: C++, Lua, Python, C#, AngelScript and **Blueprint** (a script you draw with blocks instead of writing it).
 
-A double-click on a text script in the Content (or « Open » in the Details) opens it in NKCode, on the project's
-workspace. NKCode keeps **one window per project**:
+## Where your scripts are
 
-- **NKCode already has the project open**: the script is sent to it. It opens in that window, at the right line, and
-  the window comes to the front. No other NKCode is started.
-- **An NKCode started by the editor for this project is still loading**: the editor does not start it again. The
-  script waits and is sent as soon as NKCode is ready. Two quick double-clicks never make two windows. The same script
-  requested several times is opened once.
-- **No NKCode on this project**: the editor starts one, once.
+Your scripts are in the **Contenu** (Content, the bottom panel, which shows your project's files). Open the Scripts folder: each script has an icon and its type written below, like "Script Lua" or "Blueprint".
 
-Another project gets its own NKCode. If an NKCode accepts nothing within 20 seconds (a version older than 1.7.2, which
-cannot receive a file), the script opens as before, by a new start, and the Journal says so.
+![The Scripts folder of the Contenu: each tile is a script, with its type written below.](images/unkeny-scripts-editeur-contenu.webp)
 
-How it works: every NKCode window with an open folder listens on a named pipe of its own for that folder
-(`Applications/NKCode/src/NKCode/Shell/NkInstanceUnique.h`). The editor computes the same name and writes the request
-to it (`Applications/UnkenyEditor/src/Script/NkEditeurNKCodeUnique.h`). Sending never blocks the editor's frame.
+## Open a script
 
-The bench: `UnkenyEditor --banc-nkcode-unique`, with a bench NKCode, without a window, on a throwaway home folder and
-a pipe of its own (it never talks to the user's NKCode). Two then ten opens of the same project make one start, a
-second project makes a second one, 1,000 opens make no more, and no open blocks for more than 50 ms. Counter-tests:
-`NK_WS_MUTATION=nkcode-un-lancement-par-ouverture` (the old behaviour) and `nkcode-tube-faux` (the pipe name no longer
-matches NKCode's).
+Double-click a text script. It opens in NKCode (the Nkentseu family's code editor), at the right line.
 
-## Dragging a script onto an entity
+NKCode keeps a single window per project. If it is already open, the script arrives there and the window comes to the front. Two quick double-clicks never make two windows.
 
-Take a script in the Content and drop it **on an entity**: on it in the viewport, or on its row in the Outliner. It is
-added exactly as by « + Add » in the Details: the same script, in the same slot, and **a single undo** (Ctrl+Z) removes
-it. A Blueprint is dragged the same way.
+## Put a script on an object
 
-While you drag, the target lights up (a circle around the entity in the viewport, the Outliner's frame), and the label
-under the cursor says what will happen: « script de « Porte » » (script of « Porte »), « déjà posé sur cette entité »
-(already on this entity), or « lâchez-le sur une entité » (drop it on an entity). Dropped on empty space, nothing is
-added and the status bar says so.
+Take a script in the Contenu and drop it on an object. Drop it in the view, or on its line in the **Outliner** (the list of the scene's objects). While you drag, a label says what will happen.
 
-The bench: `UnkenyEditor --banc-glisser-script`, on the editor's real frame, with a bench mouse (never the real one).
-Counter-test: `NK_WS_MUTATION=depot-script-ignore`.
+![While dragging a Lua script onto Joueur, the label says "déjà posé sur cette entité" (already on this entity).](images/unkeny-scripts-editeur-glisser.webp)
 
-## The « Add a script » list in the Details
+One undo, Ctrl+Z, removes the placed script. If you drop it on empty space, nothing is placed.
 
-Below the scripts already on the entity, the Details offer the project's scripts. The list has a **filter** at its top
-(type part of the name: « porte », « .lua ») and shows only **8 rows** at a time, with its own scroll bar. The mouse
-wheel over the list scrolls the list, not the Details. The Details no longer grow with the number of scripts in the
-project.
+You can also use the **Détails** (Details, the right panel, which shows the chosen object). Choose the object, click **+ Ajouter** (Add), then open "Scripts et Blueprints". Type a few letters to filter the list.
 
-The bench: `UnkenyEditor --banc-liste-scripts` (10, 100 and 1,000 scripts: the height stays the same from 8 rows on,
-and the wheel reaches the last one). Counter-test: `NK_WS_MUTATION=liste-scripts-sans-borne`.
+![The Détails of Joueur: the "+ Ajouter" button and the "Scripts et Blueprints" line are boxed.](images/unkeny-scripts-editeur-ajouter.webp)
 
-## Scripts in the Content
+## Compile and save a Blueprint
 
-In the Content, the six ways have the type « Script »: `.lua`, `.py`, `.cs`, `.as`, `.cpp`, `.h`, `.hpp` and `.nkbp`.
-Counter-test: `NK_WS_MUTATION=contenu-scripts-fichier` (the former « File » type for `.as`, `.cs` and C++).
+These are two different actions. **Compile** (F5) checks your graph and applies it to the running game right away, without writing the file. The message says "Compilé (non enregistré)" (compiled, not saved).
 
-## Compiling and saving a Blueprint
+**Save** (Ctrl+S) writes the file. A Blueprint with an error is saved anyway: your work is never lost. The message then says "Enregistré avec erreurs" (saved with errors).
 
-As in Unreal, these are two different actions.
+If you close an unsaved Blueprint, a box asks: Save, Don't save or Cancel.
 
-- **Compile** (the button with the status dot, or **F5**) checks the graph, builds its module and applies it at once:
-  to the script registry, to the instances in the scene and to the running game (Play or Simulate). It does **not
-  write** the `.nkbp` file: the Blueprint stays marked « modified » (the dot on its tab, the dot on the floppy disk).
-  The message says so: « Compilé (non enregistré) » (compiled, not saved).
-- **Save** (the floppy disk, or **Ctrl+S**) writes the `.nkbp`. If the graph changed since the last compilation, it
-  compiles first; otherwise it writes what was just compiled. The message says « Enregistré » (saved).
-- **Simulate** compiles what you see, without writing either.
+## Going further
 
-A Blueprint **with errors** is saved anyway: your work is never lost. The file keeps the graph as it is, without a
-module (the game does not run it), the status dot stays red and the message says « Enregistré avec erreurs : »
-(saved with errors) followed by the error. Opening it again gives back the same graph and the same error, with the
-faulty node outlined.
+### Children follow the compiled parent
 
-**Closing** a Blueprint that is not saved (the cross on its tab, Ctrl+W or its Close button) opens the box « Save /
-Don't save / Cancel ». If it was compiled, the box says so: the game already uses it, but the disk does not have it.
-« Don't save » closes the tab and gives the disk version back to the game. Quitting the editor asks the same question
-for every open Blueprint that is not saved.
+When you compile a parent Blueprint, its children recompile against that version, without any file moving. "Don't save" when closing the parent gives the disk version back to the parent and its children. The exported game always reads the saved version.
 
-**Children follow the compiled version**, as in Unreal. When you compile (F5) a parent Blueprint, its child Blueprints
-(and grandchildren) are recompiled at once against that version, and no file changes: the running game plays them
-with the compiled parent. Placing that parent from the Content browser also places its compiled version (its
-components). « Don't save » when closing the parent gives the disk version back to the parent AND to its children.
-The exported game (Build) always reads the saved version: a child you save while its parent is compiled but not saved
-carries the saved parent, not the compiled one.
+### How NKCode receives the script
 
-Before 03/12/2026, Compile also wrote the file: both buttons did the same thing, and closing a modified tab closed it
-without asking.
+Each NKCode that has a folder open listens on a named pipe (a local channel) specific to that folder (`Applications/NKCode/src/NKCode/Shell/NkInstanceUnique.h`). The editor computes the same name and writes the request to it (`Applications/UnkenyEditor/src/Script/NkEditeurNKCodeUnique.h`), without ever blocking the frame. After 20 seconds without an answer (an NKCode older than 1.7.2), the script opens through a new launch and the Journal says so.
 
-The test bench: `UnkenyEditor --banc-bp-enregistrer` (s0a to s0l; `--banc-blueprint` runs it too). Through the
-bench's probe, never the real mouse, it checks that F5 leaves the content and the date of the `.nkbp` unchanged while
-the running game receives the new variable, that Ctrl+S writes, that a Blueprint with errors is written then read
-back with its error, and that closing asks. Counter-tests (`NK_WS_MUTATION=`): `s0_compiler_ecrit`,
-`s0_compiler_sans_registre`, `s0_enregistrer_n_ecrit_pas`, `s0_enregistrer_sans_compiler`,
-`s0_enregistrer_toujours_compile`, `s0_fermer_sans_question`, `s0_erreur_refuse_ecrire`, `s0_oublier_garde_le_compile`, `s0_enfant_ne_suit_pas`, `s0_parent_du_disque`, `s0_enfant_garde_le_compile`, `s0_ecrire_avec_le_compile`, `s0_releve_sans_reappliquer`, `s0_poser_depuis_le_disque`; each one turns its check red.
+### The benches
+
+- `UnkenyEditor --banc-nkcode-unique`: two then ten openings of the same project make a single launch; counter-tests `NK_WS_MUTATION=nkcode-un-lancement-par-ouverture` and `nkcode-tube-faux`.
+- `UnkenyEditor --banc-glisser-script`: counter-test `NK_WS_MUTATION=depot-script-ignore`.
+- Rule: the « Ajouter un script » (Add a script) list in the Détails shows at most 8 rows of two scripts (`kLignesMax = 8u` in `NkEditeurDetails.cpp`). Beyond that it scrolls with the mouse wheel and a bar appears. With few scripts you do not see this limit.
+- `UnkenyEditor --banc-liste-scripts`: the Détails list keeps the same height for 10, 100 and 1,000 scripts; counter-test `NK_WS_MUTATION=liste-scripts-sans-borne`.
+- `UnkenyEditor --banc-bp-enregistrer`: F5 leaves the `.nkbp` unchanged, Ctrl+S writes it, a Blueprint with an error is written then read back with the error, closing asks. Its counter-tests (`NK_WS_MUTATION=`) run from `s0_compiler_ecrit` to `s0_ecrire_avec_le_compile`.
+
+In the Contenu, the six kinds have the type "Script" (`.lua`, `.py`, `.cs`, `.as`, `.cpp`, `.h`, `.hpp`, `.nkbp`), counter-test `NK_WS_MUTATION=contenu-scripts-fichier`. Before 03/12/2026, Compile also wrote the file.
