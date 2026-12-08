@@ -1041,8 +1041,24 @@ void main() {
     float voxAO = voxGI.w;
     // L'ambiance porte une TEINTE (World Color de Blender) : blanc = neutre,
     // donc le comportement d'avant tant qu'on n'y touche pas.
-    vec3 amb  = (kDi*irr*albedo + pref*(Fi*brdf.x+brdf.y)) * ao * voxAO
+    // (08/12/2026, cour-temps-reel-15) E-4, LE METAL POLI NOIR : le speculaire prenait voxAO, l'occultation DIFFUSE
+    // (hemisphere autour de N) ; un tube d'inox de 4 cm contre la paroi y tombait a ~0 et, kDi = 0, sortait noir
+    // (banc T\mesures\v4\banc_e14_attendu.txt). Sous l'echelle des cubes (viewOpts.w > 0) et les cones a niveaux
+    // (voxelMax.w > 1,5) : un cone le long de R (Include/NkVoxelAO.glsli, NkVoxelSpeculaireNiveaux) donne la radiance
+    // reflechie (unites de la scene, facteur 1) et son occultation occR ; le reste du lobe voit le ciel. viewOpts.x = -1 :
+    // la contre-epreuve (NK_CONE_SPECULAIRE_MUTATION, NkRender3D), le chemin d'avant. Ailleurs : le texte d'avant, au
+    // bit ; specEnv y est l'expression d'avant de la ligne des reflets dans l'ecran (NK_PBR_SSR).
+    vec3 specEnv = pref * uCam.iblStrength * uCam.iblColor.rgb * voxAO;
+    vec3 amb;
+    if (uCam.viewOpts.w > 0.0 && uCam.voxelMax.w > 1.5 && uCam.viewOpts.x > -0.5) {
+        vec4 voxSp = NkVoxelSpeculaireNiveaux(vWorldPos, N, R, rog);
+        specEnv = voxSp.xyz + (1.0 - voxSp.w) * pref * uCam.iblStrength * uCam.iblColor.rgb;
+        amb = kDi*irr*albedo * ao * voxAO * uCam.iblStrength * uCam.iblColor.rgb
+            + specEnv * (Fi*brdf.x+brdf.y) * ao;
+    } else {
+        amb  = (kDi*irr*albedo + pref*(Fi*brdf.x+brdf.y)) * ao * voxAO
               * uCam.iblStrength * uCam.iblColor.rgb;
+    }
     // L'indirect S'AJOUTE à l'ambiant IBL au lieu de le remplacer : l'IBL porte
     // la lumière du ciel, le GI porte le rebond de la géométrie proche (c'est lui
     // qui fait qu'un mur rouge éclairé teinte le sol voisin). Aucun uniform
@@ -1059,7 +1075,9 @@ void main() {
     amb += kDi * albedo * voxGI.xyz * ao * (uCam.viewOpts.w > 0.0 ? 1.0 : uCam.iblStrength);
 #ifdef NK_PBR_SSR
     // (trr15) le terme d'avant (dehors, ou sans sondes) : son reflet du ciel cede au reflet dans l'ecran, a sa confiance
-    amb += (ssrR.rgb - pref * uCam.iblStrength * uCam.iblColor.rgb * voxAO) * (Fi * brdf.x + brdf.y) * ao * ssrR.a;
+    // (cour-temps-reel-15) specEnv : hors cone speculaire, l'expression d'avant, a l'identique
+    // amb += (ssrR.rgb - pref * uCam.iblStrength * uCam.iblColor.rgb * voxAO) * (Fi * brdf.x + brdf.y) * ao * ssrR.a;
+    amb += (ssrR.rgb - specEnv) * (Fi * brdf.x + brdf.y) * ao * ssrR.a;
 #endif
     // (10/11/2026) LES SONDES D'IRRADIANCE (sondeMax.w >= 2, Include/NkSondes.glsli) : le diffus
     // ambiant EST l'irradiance cuite par le traceur (le ciel, la lumiere multiple ; la lumiere directe

@@ -188,6 +188,51 @@ vec4 NkComputeVoxelGINiveaux(vec3 worldPos, vec3 N) {
     acc += 0.15 * NkVoxelConeNiveaux(P, normalize(N * 0.5 + T *  0.2676 + B * -0.8236), 0.5, o, vs, hx);
     return vec4(acc.xyz * uCam.voxelMax.w, 1.0 - clamp(acc.w, 0.0, 1.0));
 }
+// ── (08/12/2026, cour-temps-reel-15) LE CONE SPECULAIRE (E-4 : l'echelle inox polie de la cour sortait noire) ──────
+// Le speculaire IBL etait multiplie par voxAO, l'occultation DIFFUSE des six cones (l'hemisphere autour de N). Un metal
+// (kDi = 0) n'a que ce terme ; un tube de 4 cm dans des voxels de 19,7 cm, contre la paroi et la margelle, a voxAO ~ 0 :
+// le chrome devenait noir (part noire 0,1705, traceur 0 ; sans la grille 0). Ici UN cone le long de R, d'ouverture
+// selon la rugosite, rend la radiance de la geometrie reflechie (rgb, unites de la scene apres x voxelMax.w) et son
+// occultation (a) : ce qui n'est pas bouche voit le ciel. NkVoxelConeNiveauxOuv est NkVoxelConeNiveaux avec le
+// rapport diametre / distance k en parametre (1,1547 la-haut, 60 degres) ; l'original reste tel quel, au bit.
+vec4 NkVoxelConeNiveauxOuv(vec3 P, vec3 dir, float cosN, float o, float vs, float hx, float k) {
+    vec3  radiance  = vec3(0.0);
+    float occlusion = 0.0;
+    float t = 0.5 * vs;
+    for (int i = 0; i < 16; i++) {
+        if (t > 32.0 * vs) break;
+        vec3 uv3 = NkWorldToVoxelUVPosees(P + dir * t);
+        if (any(lessThan(uv3, vec3(0.0))) || any(greaterThan(uv3, vec3(1.0)))) break;
+        float d    = max(vs, min(k * t, 0.5 * (o + t * cosN)));
+        float lv   = clamp(log2(d / vs), 0.0, 3.0);
+        float cell = vs * exp2(lv);
+        float pas  = min(max(0.5 * vs, 0.4 * t), 1.5 * cell);
+        vec4  s    = NkVoxelNiveaux(uv3, lv, hx);
+        float a    = 1.0 - pow(max(1.0 - s.a, 0.0), pas / cell);
+        vec3  c    = s.a > 0.002 ? s.rgb * (a / s.a) : vec3(0.0);
+        radiance  = radiance + (1.0 - occlusion) * c;
+        occlusion = occlusion + a * (1.0 - occlusion);
+        if (occlusion > 0.98) break;
+        t += pas;
+    }
+    return vec4(radiance, occlusion);
+}
+// worldPos, N (normale ombree), R = reflect(-V, N), rog = la rugosite. Retour : rgb = radiance reflechie (x voxelMax.w,
+// l'echelle de la grille, comme NkComputeVoxelGINiveaux), a = l'occultation du cone (0 : le ciel entier).
+vec4 NkVoxelSpeculaireNiveaux(vec3 worldPos, vec3 N, vec3 R, float rog) {
+    float vs = max(uCam.voxelMin.w, 0.02);
+    float rx = floor((uCam.voxelMax.x - uCam.voxelMin.x) / vs + 0.5);
+    float hx = 0.25 / max(rx, 1.0);
+    float o = 1.5 * vs; // le meme depart que les cones diffus : hors de la couche de voxels de la surface
+    vec3 P = worldPos + N * o;
+    // ouverture : demi-angle du lobe ~ rugosite x pi / 4 (5,4 degres a 0,12 ; 45 degres a 1) ; k = 2 tan(demi-angle),
+    // ici en polynome (pente pi / 2 en 0, 2 en 1), sans tan.
+    float rc = clamp(rog, 0.0, 1.0);
+    float k = max(rc * (1.5708 + 0.4292 * rc * rc), 0.05);
+    float cosN = max(dot(R, N), 0.05);
+    vec4 c = NkVoxelConeNiveauxOuv(P, R, cosN, o, vs, hx, k);
+    return vec4(c.xyz * uCam.voxelMax.w, clamp(c.w, 0.0, 1.0));
+}
 #endif
 
 vec4 NkComputeVoxelGI(vec3 worldPos, vec3 N) {

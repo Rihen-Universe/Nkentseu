@@ -3834,7 +3834,11 @@ namespace nkentseu {
 			// representatif vers l'integration LTC.
 			// viewOpts.w (03/12/2026, cour-temps-reel-4) = l'echelle de stockage des cubes d'IBL pour la part miroir du
 			// cube du ciel (voir echMiroir plus haut) ; 0 sans echelle : le chemin d'avant.
-			cb.viewOpts = {mMatcapCustom ? 1.f : 0.f, mSkyIntensity,
+			// viewOpts.x = -1 (08/12/2026, cour-temps-reel-15) : NK_CONE_SPECULAIRE_MUTATION=1, la contre-epreuve du banc E-4 :
+			// le speculaire reprend voxAO (le chemin d'avant) au lieu du cone le long de R. Sans matcap perso seulement
+			// (le test du nuanceur est viewOpts.x > 0,5 pour la matcap : -1 n'y change rien).
+			static const bool sConeSpecMutation = nkentseu::env::GetEnvVar("NK_CONE_SPECULAIRE_MUTATION") != nullptr;
+			cb.viewOpts = {mMatcapCustom ? 1.f : (sConeSpecMutation ? -1.f : 0.f), mSkyIntensity,
 						   (mLTC1Tex.IsValid() && mLTC2Tex.IsValid()) ? 1.f : 0.f, echMiroir};
 			// yFlipNDC : UNIQUEMENT consommé par le SKYBOX (reconstruction du view-ray à
 			// partir de vNDC). C'est l'orientation Y du VS PLEIN ÉCRAN du skybox, qui
