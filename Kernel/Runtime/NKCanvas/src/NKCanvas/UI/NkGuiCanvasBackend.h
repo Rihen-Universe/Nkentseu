@@ -431,6 +431,110 @@ namespace nkentseu {
 					return ft->tex->Update(mExpand.Data(), static_cast<uint32>(w), static_cast<uint32>(h), 0, 0);
 				}
 
+				// (gels-12) UN ATLAS DE POLICE EN DEUX TEMPS, pour qu'un atlas de 2048 x 2048 ne fige plus l'interface :
+				//   1. PreparerAtlas : l'extension gris -> RGBA (11 ms), STATIQUE, des pixels en memoire seulement (ni GPU, ni dorsal) :
+				//      appelable depuis un fil de fond ;
+				//   2. PoserAtlas : sur le fil de l'interface, UNE bande de lignes par appel (creation vide, puis envoi des bandes).
+				struct AtlasPrepare {
+						nkentseu::NkVector<nkentseu::uint8> rgba;
+						nkentseu::int32 w = 0, h = 0;
+						nkentseu::int32 ligne = 0; ///< les lignes deja envoyees
+						bool coupe = false;
+				};
+
+				// (gels-13) STATIQUE : ne lit AUCUN membre du dorsal ; `coupe` (TexteCoupe) est lu par l'appelant sur le fil principal.
+				static AtlasPrepare *PreparerAtlas(const nkentseu::uint8 *gray, nkentseu::int32 w, nkentseu::int32 h, bool coupe) {
+					using namespace nkentseu;
+					if (!gray || w <= 0 || h <= 0)
+						return nullptr;
+					AtlasPrepare *p = memory::NkGetDefaultAllocator().New<AtlasPrepare>();
+					if (!p)
+						return nullptr;
+					const usize n = static_cast<usize>(w) * static_cast<usize>(h);
+					p->rgba.Resize(n * 4u);
+					p->w = w;
+					p->h = h;
+					p->coupe = coupe;
+					uint32 *d32 = reinterpret_cast<uint32 *>(p->rgba.Data());
+					if (p->coupe) {
+						for (usize i = 0; i < n; ++i)
+							d32[i] = gray[i] >= 128u ? 0xFFFFFFFFu : 0x00FFFFFFu;
+					} else {
+						for (usize i = 0; i < n; ++i)
+							d32[i] = 0x00FFFFFFu | (static_cast<uint32>(gray[i]) << 24);
+					}
+					return p;
+				}
+
+				void LibererAtlas(AtlasPrepare *p) {
+					if (p)
+						nkentseu::memory::NkGetDefaultAllocator().Delete(p);
+				}
+
+				/// 1 = l'atlas est pose (p libere), 0 = encore des bandes (rappeler a l'image suivante), -1 = echec ou texte
+				/// coupe change entre-temps (p libere : l'appelant retombe sur UploadFontGray8).
+				nkentseu::int32 PoserAtlas(nkentseu::uint32 texId, AtlasPrepare *&p, nkentseu::int32 bande = 128) {
+					using namespace nkentseu;
+					if (!p)
+						return -1;
+					if (!mRenderer || texId == 0u || p->coupe != mTexteCoupe) {
+						LibererAtlas(p);
+						p = nullptr;
+						return -1;
+					}
+					FontTex *ft = nullptr;
+					for (uint32 i = 0; i < mFonts.Size(); ++i)
+						if (mFonts[i].id == texId) {
+							ft = &mFonts[i];
+							break;
+						}
+					if (!ft) {
+						mFonts.PushBack(FontTex{texId, nullptr, 0, 0});
+						ft = &mFonts[mFonts.Size() - 1u];
+					}
+					auto &alloc = memory::NkGetDefaultAllocator();
+					if (p->ligne == 0 && (!ft->tex || ft->w != p->w || ft->h != p->h)) {
+						if (ft->tex) {
+							alloc.Delete(ft->tex);
+							ft->tex = nullptr;
+						}
+						ft->tex = alloc.New<renderer::NkTexture>();
+						if (!ft->tex || !ft->tex->Reserver(*mRenderer, static_cast<uint32>(p->w), static_cast<uint32>(p->h))) {
+							if (ft->tex) {
+								alloc.Delete(ft->tex);
+								ft->tex = nullptr;
+							}
+							LibererAtlas(p);
+							p = nullptr;
+							return -1;
+						}
+						ft->w = p->w;
+						ft->h = p->h;
+						return 0; // la creation a son image a elle ; les bandes suivent
+					}
+					if (!ft->tex || ft->w != p->w || ft->h != p->h) {
+						LibererAtlas(p);
+						p = nullptr;
+						return -1;
+					}
+					int32 lignes = p->h - p->ligne;
+					if (lignes > bande)
+						lignes = bande;
+					if (!ft->tex->Update(p->rgba.Data() + static_cast<usize>(p->ligne) * static_cast<usize>(p->w) * 4u,
+										 static_cast<uint32>(p->w), static_cast<uint32>(lignes), 0u, static_cast<uint32>(p->ligne))) {
+						LibererAtlas(p);
+						p = nullptr;
+						return -1;
+					}
+					p->ligne += lignes;
+					if (p->ligne < p->h)
+						return 0;
+					ft->tex->SetFilter(p->coupe ? renderer::NkTextureFilter::NK_NEAREST : renderer::NkTextureFilter::NK_LINEAR);
+					LibererAtlas(p);
+					p = nullptr;
+					return 1;
+				}
+
 				// Upload (ou ré-upload) d'une VRAIE image RGBA (4 octets/pixel, tight) sous
 				// `texId` → texture résolue par Submit pour les commandes Image().
 				bool UploadImageRGBA(nkentseu::uint32 texId, const nkentseu::uint8 *rgba, nkentseu::int32 w,

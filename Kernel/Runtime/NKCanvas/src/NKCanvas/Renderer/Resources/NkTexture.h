@@ -100,6 +100,10 @@ namespace nkentseu {
 				/// (mips-1) Charge des pixels RGBA8 jointifs (w*h*4 octets) : meme chose que LoadFromImage, sans NkImage.
 				bool LoadFromRGBA(NkIRenderer2D &renderer, const uint8 *rgba, uint32 width, uint32 height);
 
+				/// (gels-12) Une texture VIDE (transparente) de w x h, sans image intermediaire : pour la remplir ensuite par
+				/// bandes (Update d'une region), une bande par image, au lieu d'un seul envoi de toute la texture.
+				bool Reserver(NkIRenderer2D &renderer, uint32 width, uint32 height);
+
 				NkTextureFilter GetFilter() const {
 					return mFilter;
 				}

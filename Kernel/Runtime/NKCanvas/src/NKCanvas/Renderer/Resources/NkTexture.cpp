@@ -237,6 +237,14 @@ namespace nkentseu {
 				memcpy(mCPUPixels.Data(), pixels, (usize)width * height * 4);
 			}
 
+			// (gels-12) UNE BANDE : la copie CPU suit aussi (le dorsal logiciel et RecreerGPU la relisent) ; avant, seule la
+			// mise a jour de la texture entiere la gardait a jour.
+			if (!mCPUPixels.Empty() && !(destX == 0 && destY == 0 && width == mWidth && height == mHeight)) {
+				for (uint32 y = 0; y < height; ++y)
+					memcpy(mCPUPixels.Data() + ((usize)(destY + y) * mWidth + destX) * 4u, pixels + (usize)y * width * 4u,
+						   (usize)width * 4u);
+			}
+
 			gTextureBackend.Update(mGPUId, destX, destY, width, height, pixels);
 			return true;
 		}
@@ -316,6 +324,28 @@ namespace nkentseu {
 				}
 			}
 			return gTextureBackend.Create(mWidth, mHeight, rgba);
+		}
+
+		// =============================================================================
+		bool NkTexture::Reserver(NkIRenderer2D &renderer, uint32 width, uint32 height) {
+			if (width == 0 || height == 0)
+				return false;
+			Destroy();
+			mRenderer = &renderer;
+			mCPUPixels.Resize(static_cast<usize>(width) * height * 4u, 0);
+			mWidth = width;
+			mHeight = height;
+			if (!gTextureBackend.Create) {
+				logger.Warnf("[NkTexture] No backend registered, texture will be invalid for rendering");
+				return false;
+			}
+			mGPUId = CreerSurDorsal(mCPUPixels.Data());
+			if (!mGPUId) {
+				logger.Errorf("[NkTexture] Backend Create returned 0");
+				return false;
+			}
+			++gVivantesGPU;
+			return true;
 		}
 
 		// =============================================================================
