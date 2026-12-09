@@ -69,7 +69,18 @@ namespace nkentseu {
 				.Add(NK_MATBIND_DETAIL, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS);
 			mInstDescLayout = mDevice->CreateDescriptorSetLayout(instLayout);
 
-			mLinearSampler = mDevice->CreateSampler(NkSamplerDesc::Linear());
+			// (09/12/2026) NK_ANISOTROPIE=<2 a 16> : le filtrage anisotrope des cartes de matiere. En trilineaire, un sol vu au
+			// ras prend le niveau de mip de son axe le plus ecrase : les veines d'un parquet s'effacent a trois metres.
+			// Sans la variable : le filtrage d'avant, au bit.
+			NkSamplerDesc sdMat = NkSamplerDesc::Linear();
+			if (const char *va = env::GetEnvVar("NK_ANISOTROPIE")) {
+				uint32 k = 0u;
+				for (const char *c = va; *c >= '0' && *c <= '9'; ++c)
+					k = k * 10u + (uint32)(*c - '0');
+				if (k >= 2u)
+					sdMat.maxAnisotropy = (float32)(k > 16u ? 16u : k);
+			}
+			mLinearSampler = mDevice->CreateSampler(sdMat);
 
 			RegisterBuiltins();
 			return true;

@@ -252,6 +252,9 @@ namespace nkentseu {
 		/// (matiere de transmission > 0,5) laisse passer sa teinte x 0,96, le milieu participant compris. `tr3` recoit la
 		/// teinte. Faux sans scene preparee. Sans etat partage.
 		bool NkTcTransmissionRayon(const float32 o[3], const float32 d[3], float32 tmax, float32 tr3[3]);
+		/// (09/12/2026) les lampes de la scene preparee, `n` leur nombre (0 et nul sans scene) : valable jusqu'a la prochaine
+		/// preparation
+		const NkScSource *NkTcSources(usize &n);
 		/// (09/12/2026) L'ECLAIREMENT DIRECT (E, unites de scene) du point `p` de normale `n` par TOUTES les sources de la
 		/// scene preparee, avec leurs ombres ; ni soleil ni ciel. Une source sous `seuil` x l'eclairement sans ombre n'a pas
 		/// son rayon : elle prend la visibilite moyenne des autres. Faux sans scene preparee. Sans etat partage.

@@ -123,6 +123,8 @@ uniform MaterialUBO {
 // (09/12/2026) les sondes d'irradiance (le meme binding que le PBR)
 @binding(set=0, binding=1) uniform sampler3D tSondes;
 #include "Include/NkSondes.glsli"
+// Revision de l'inclusion NkSondesReflet.glsli : 2 (la cle du cache lit ce texte, pas les inclusions).
+#include "Include/NkSondesReflet.glsli"
 
 @stage(fragment)
 @entry
@@ -150,6 +152,11 @@ void main() {
         vec4 sdRf;
         vec4 sdE = NkSondesEclairement(vWorldPos, N, V, R, sdRf);
         refl = mix(sdRf.rgb * 0.31830989, refl, clamp(sdRf.a, 0.0, 1.0));
+    }
+    // (09/12/2026) LES SONDES DE REFLET (giDrapeaux.z, la loi du PBR) : la vitre reflete la piece elle-meme
+    if (uCam.giDrapeaux.z > 0.5 && uCam.sondeMax.w > 1.5) {
+        vec4 srRef = NkRefletSondes(vWorldPos, N, N, V, max(uMat.roughness, 0.03));
+        refl = mix(refl, srRef.rgb, srRef.a);
     }
     // (08/12/2026, cour-temps-reel-22) INSTRUMENT DE BANC, pas un correctif : sous la seule variable de banc
     // NK_CONE_SPECULAIRE_MUTATION=1 (uCam.viewOpts.x = -1, NkRender3D.cpp), le reflet du cube s'eteint quand le rayon

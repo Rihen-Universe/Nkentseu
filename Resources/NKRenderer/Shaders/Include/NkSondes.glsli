@@ -52,7 +52,7 @@ vec4 NkSondesEclairement(vec3 sdPos, vec3 sdNor, vec3 sdVue, vec3 sdRefl, out ve
     float sdPas = max(uCam.sondeMin.w, 1e-3);
     vec3 sdO = uCam.sondeMin.xyz;
     vec3 sdN = floor((uCam.sondeMax.xyz - sdO) / sdPas + vec3(0.5, 0.5, 0.5)) + vec3(1.0, 1.0, 1.0);
-    vec3 sdDims = vec3(sdN.x * 10.0, sdN.z * 10.0, sdN.y * 2.0 + uCam.giDrapeaux.y); // (09/12) + la carte de lumiere
+    vec3 sdDims = vec3(sdN.x * 10.0, sdN.z * 10.0, sdN.y * 2.0 + uCam.giDrapeaux.y + 2.0 * uCam.giDrapeaux.z); // (09/12) + la carte de lumiere, + les sondes de reflet
     float sdVis = (uCam.sondeMax.w < 2.5 || uCam.sondeMax.w > 3.5) ? 1.0 : 0.0;
     // le biais : vers la normale et vers l'oeil (Majercik 2019), une fraction du pas (0,5 : le point
     // sort de la couche de sondes collee a une surface ; 0,3 laissait des taches, essai du 10/11)
@@ -122,7 +122,7 @@ vec4 NkCarteLumiereLire(vec2 clUv) {
         float clB = clN.y * 2.0;
         float clT = floor(clUv.y / clH);
         if (clT >= clB) {
-            vec3 clUvw = vec3(clUv.x / (clN.x * 10.0), (clUv.y - clT * clH) / clH, (clT + 0.5) / (clB + uCam.giDrapeaux.y));
+            vec3 clUvw = vec3(clUv.x / (clN.x * 10.0), (clUv.y - clT * clH) / clH, (clT + 0.5) / (clB + uCam.giDrapeaux.y + 2.0 * uCam.giDrapeaux.z));
             clR = vec4(textureLod(tSondes, clUvw, 0.0).rgb, 1.0);
         }
     }

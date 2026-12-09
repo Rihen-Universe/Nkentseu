@@ -3432,6 +3432,13 @@ namespace nkentseu {
 			return true;
 		}
 
+		// (09/12/2026) les lampes de la scene preparee (les sondes de reflet, NkSondesReflet.cpp) ; nul sans scene
+		const NkScSource *NkTcSources(usize &n) {
+			Scene &g = G();
+			n = g.prete ? g.s.sources.Size() : 0u;
+			return n > 0u ? g.s.sources.Data() : nullptr;
+		}
+
 		// (09/12/2026) L'ECLAIREMENT DIRECT D'UN POINT par TOUTES les sources de la scene (la carte de lumiere,
 		// NkCarteLumiere.cpp) : l'intensite, le cone et la distance de Directe, sans tirage. Les rayons d'ombre vont vers
 		// des points FIXES de la sphere de la source (un tetraedre) : aucun grain dans la carte.

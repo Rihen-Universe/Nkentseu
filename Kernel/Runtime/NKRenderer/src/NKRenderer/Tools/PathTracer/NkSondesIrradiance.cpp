@@ -243,6 +243,7 @@ namespace nkentseu {
 			v.W = g.nx * kSdTuile;
 			v.H = g.nz * kSdTuile;
 			v.D = g.ny * 2;
+			v.reflets = 0; // (09/12/2026) une cuisson neuve repart sans sondes de reflet (NkSrCuire les ajoute)
 			v.texels.Resize((usize)v.W * (usize)v.H * (usize)v.D * 4u);
 			// (18/11/2026, trr7) la cuisson progressive part du volume d'avant : une sonde pas encore recuite le garde
 			// (sans depart de la meme taille, pas de publication : des sondes pas encore cuites seraient a zero)

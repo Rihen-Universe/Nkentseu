@@ -54,7 +54,17 @@ namespace nkentseu {
 				/// surfaces vues (l'eclairement change plus vite pres d'un angle)
 				float32 lisse = 5.f;
 				float32 lisseParDistance = 0.3f;
+				/// LES PICS DE L'INDIRECT : pres d'un ruban de petites lampes, un rayon sur quelques centaines tombe a deux centimetres
+				/// de l'une d'elles et pese cent fois les autres ; le lissage en fait des PATES (au sol sous un comptoir, au
+				/// plafond). `pic` : un rayon est borne a `pic` fois la moyenne des AUTRES rayons de son tour (le plus fort mis a
+				/// part). 0 : pas de borne. `lampes` : les candidates du tirage des lampes aux impacts (0 : celles du traceur, 8).
+				float32 pic = 0.f;
+				int32 lampes = 0;
 		};
+
+		/// La borne d'un tour de `n` rayons (`rad` : 3 flottants chacun) : `facteur` x la moyenne de leurs luminances, la plus
+		/// forte mise a part. Partagee avec les sondes de reflet.
+		float32 NkClBornePics(const float32 *rad, int32 n, float32 facteur);
 
 		struct NkClRect {
 				int32 x = 0, y = 0, tranche = 0, nu = 0, nv = 0;
@@ -77,6 +87,7 @@ namespace nkentseu {
 				float64 msDirect = 0.0, msIndirect = 0.0, msFin = 0.0;
 				uint64 rayonsDirect = 0, rayonsIndirect = 0;
 				usize points = 0, texels = 0, caches = 0; ///< caches : points enfermes, repris de leurs voisins
+				float64 partPics = 0.0; ///< la part de l'indirect que la borne des pics a retiree (NkClReglages::pic)
 		};
 
 		/// Coupe les faces dont un cote depasse `cote` metres (un rectangle ne depasse pas une tranche : sans cela, le texel

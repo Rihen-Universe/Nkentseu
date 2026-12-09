@@ -3286,10 +3286,11 @@ namespace nkentseu {
 		// (10/11/2026) LES SONDES D'IRRADIANCE au binding 1 (voir NkRender3D.h), a cote de la grille
 		// voxel (27) : les deux vivent ensemble. Une texture invalide les eteint (le volume vide).
 		void NkRender3D::SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &premiere,
-								   const NkVec4f &derniere, float32 tranchesCarte) {
+								   const NkVec4f &derniere, float32 tranchesCarte, float32 reflets) {
 			const bool actives = tex.IsValid() && samp.IsValid();
 			mSondesActives = actives;
 			mSondesCarte = actives ? tranchesCarte : 0.f;
+			mSondesReflets = actives ? reflets : 0.f;
 			mSondesTex = actives ? tex : NkTextureHandle{};
 			mSondesSamp = actives ? samp : NkSamplerHandle{};
 			mSondesPremiere = premiere;
@@ -3742,7 +3743,8 @@ namespace nkentseu {
 					if (vp[0] != 0)
 						qPlan = (vp[0] == 'K' || vp[0] == 'k') ? 2.f : 1.f;
 				// (09/12/2026) .y : les tranches de la carte de lumiere (Include/NkSondes.glsli) ; 0 : aucune
-				cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mSondesCarte : 0.f, 0.f, 0.f};
+				// .z : le nombre de sondes de reflet (Include/NkSondesReflet.glsli) ; 0 : aucune
+				cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mSondesCarte : 0.f, mSondesActives ? mSondesReflets : 0.f, 0.f};
 			}
 			if (mVoxelAO && mVoxelAO->HasCustomBounds()) {
 				const NkVoxelAOConfig &vc = mVoxelAO->GetConfig();

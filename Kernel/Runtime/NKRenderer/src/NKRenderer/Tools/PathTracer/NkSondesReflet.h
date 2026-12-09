@@ -1,0 +1,72 @@
+#pragma once
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// -----------------------------------------------------------------------------
+// @File    NKRenderer/Tools/PathTracer/NkSondesReflet.h
+// @License Proprietary - All Rights Reserved (see LICENSE)
+// -----------------------------------------------------------------------------
+//
+// =============================================================================
+//  LES SONDES DE REFLET CUITES PAR LE TRACEUR (09/12/2026)
+// =============================================================================
+//  Les sondes d'irradiance (NkSondesIrradiance.h) donnent a une surface polie la MOYENNE de ce que son reflet voit :
+//  8 x 8 texels par sonde, un lobe de la largeur d'une piece. Ni les baies, ni les lampes, ni le sol eclaire ne s'y
+//  lisent ; un marbre poli sort mat, un metal prend la teinte du jardin.
+//  Ici, quelques sondes (une douzaine par piece) gardent la RADIANCE de toutes les directions, nette, et la DISTANCE de ce
+//  qu'elles voient. Le nuanceur (Resources/NKRenderer/Shaders/Include/NkSondesReflet.glsli) lance le rayon reflechi DANS
+//  ces images (McGuire et al. 2017) : il avance le long du rayon, compare la distance a la sonde a celle qu'elle a
+//  gardee, et lit la radiance du point touche. Le reflet est donc a sa place (la parallaxe), et son flou suit la rugosite
+//  ET la distance du point touche.
+//  LA LOI EST CELLE DU TRACEUR apres un rebond brillant : les surfaces eclairees et le ciel par les rayons, les LAMPES
+//  (des spheres ponctuelles, qu'aucun rayon ne touche) par leur intensite, posees dans l'image a leur place si la sonde
+//  les voit.
+//  LE RANGEMENT : 2 tranches par sonde, AJOUTEES au volume des sondes apres la carte de lumiere (memes W et H) : aucune
+//  liaison de plus. Tranche paire : le niveau 0 (N x N texels, octaedre, bord d'un texel) ; tranche impaire : les niveaux
+//  1 a kSrNiveaux - 1 (N / 2^k), puis la place de la sonde. rgb = radiance ; a = 1 / distance (m).
+// =============================================================================
+
+#include "NKCore/NkTypes.h"
+#include "NKContainers/Sequential/NkVector.h"
+#include "NKRenderer/Tools/PathTracer/NkSceneArchviz.h"
+#include "NKRenderer/Tools/PathTracer/NkSondesIrradiance.h"
+
+namespace nkentseu {
+	namespace renderer {
+
+		constexpr int32 kSrNiveaux = 6; ///< niveaux de flou, le net compris
+		constexpr int32 kSrMax = 32;	///< sondes au plus (la boucle du nuanceur)
+
+		struct NkSrReglages {
+				int32 nombre = 16;		  ///< sondes demandees
+				int32 rayons = 64;		  ///< rayons par texel du niveau 0
+				float32 cielMax = 0.25f;  ///< au-dela de cette part de ciel, une place est DEHORS : pas de sonde de reflet
+				float32 degage = 0.35f;	  ///< metres libres autour d'une sonde
+				NkVector<float32> yeux;	  ///< trois flottants par oeil : les vues, les etapes d'une visite
+		};
+
+		struct NkSrStats {
+				float64 ms = 0.0;
+				uint64 rayons = 0;
+				int32 candidates = 0, sondes = 0, cote = 0;
+				int32 lampesVues = 0; ///< lampes posees, toutes sondes confondues
+		};
+
+		/// Le cote N du niveau 0 dans des tranches W x H (un multiple de 32, 256 au plus) ; 0 : trop petites.
+		int32 NkSrCote(int32 W, int32 H);
+
+		/// Choisit les places (les sondes d'irradiance allumees, dedans, degagees, que les yeux voient ou voient par un
+		/// relais ; les plus eloignees les unes des autres, plus serrees pres des yeux). Rend leur nombre (`pos` : 3 par sonde).
+		int32 NkSrPlacer(const NkSdVolume &v, const NkSrReglages &r, NkVector<float32> &pos, int32 *candidates = nullptr);
+
+		/// Cuit les sondes de reflet sur la scene PREPAREE du traceur et les ajoute au volume (`v.D` et `v.reflets`
+		/// grandissent), avec les lampes de cette scene (NkTcSources). `rayonsLot` : comme NkClCuire.
+		bool NkSrCuire(const NkSrReglages &r, const NkSdReglages &sondes,
+					   bool (*rayonsLot)(const float32 *, int32, const float32 *, int32, const uint64 *, float32,
+										 const NkTcReglages &, float32 *, float32 *, uint8 *, uint64 *),
+					   NkSdVolume &v, NkSrStats *st, threading::NkThreadPool *groupe = nullptr);
+
+		/// Le fichier (comme NkClEcrire / NkClRelire) : `cle`, celle de la carte de lumiere (NkClCle), melee aux reglages d'ici.
+		bool NkSrEcrire(const char *chemin, uint64 cle, const NkSrReglages &r, const NkSdVolume &v);
+		bool NkSrRelire(const char *chemin, uint64 cle, const NkSrReglages &r, NkSdVolume &v);
+
+	} // namespace renderer
+} // namespace nkentseu

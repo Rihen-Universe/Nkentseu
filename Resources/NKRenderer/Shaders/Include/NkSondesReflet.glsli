@@ -1,0 +1,168 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
+// NkSondesReflet.glsli  — (09/12/2026) LES SONDES DE REFLET cuites par le traceur
+//
+// Le rangement (NKRenderer/Tools/PathTracer/NkSondesReflet.h) : uCam.giDrapeaux.z sondes, 2 tranches chacune, apres la
+// carte de lumiere dans la texture des sondes (tSondes). Tranche paire : le niveau 0, N x N texels, octaedre, bord d'un
+// texel ; tranche impaire : les niveaux 1 a 5 (N / 2^k), et la place de la sonde. rgb = la radiance ; a = 1 / distance.
+// LE REFLET D'UN POINT : le rayon reflechi avance dans l'image de la sonde ; il touche la ou sa distance a la sonde
+// depasse celle qu'elle a gardee. Deux sondes au plus, les plus proches qui VOIENT le point ; leurs poids tombent a zero
+// la ou la troisieme les rejoint : aucune couture quand la surface passe de l'une a l'autre, et rien ne depend de l'oeil.
+// LE FLOU : le lobe GGX (2 x alpha en angle, son ecart-type 1,7 alpha ; serre de n.v en travers, aux angles rasants : les
+// reflets d'un sol s'etirent en hauteur), vu du point touche : net au contact, flou au loin.
+// rgb = la radiance ; a = la confiance (0 : la sonde n'a pas vu ce que le rayon voit ; l'appelant garde son repli).
+// LIMITE CONNUE (09/12/2026), a corriger avant de s'en servir : au ras d'un angle (pied d'un mur, haut d'un mur sous un
+// plafond), l'ecart de depart retire (srE0) laisse le rayon traverser la surface voisine ; il voit le ciel, et une bande
+// claire fausse suit l'angle. Sur trois vues jugees, l'image est moins juste avec ces sondes que sans : elles restent eteintes
+// tant que la scene ne les demande pas.
+// Demande : NkSondes.glsli avant (NkSdOct, tSondes, uCam).
+// =============================================================================
+#ifndef NK_SONDES_REFLET_GLSLI
+#define NK_SONDES_REFLET_GLSLI
+
+// le cote N du niveau 0 (NkSrCote)
+float NkSrCote(vec3 srCdims) {
+    return floor(min(min(srCdims.x, srCdims.y), 256.0) / 32.0) * 32.0;
+}
+
+// le texel filtre de la sonde `srLk`, au niveau entier `srLn`, dans la direction `srLd`
+vec4 NkSrLire(float srLk, float srLn, vec3 srLd, vec3 srLdims, float srLbase) {
+    float srLN = NkSrCote(srLdims);
+    float srLc = srLN * pow(0.5, srLn);
+    vec2 srLo = vec2(0.0, 0.0);
+    if (srLn > 1.5) srLo = vec2(srLN * 0.5, srLN * 0.5 - 2.0 * srLc);
+    vec2 srLp = srLo + vec2(1.0, 1.0) + (NkSdOct(srLd) * 0.5 + vec2(0.5, 0.5)) * (srLc - 2.0);
+    float srLt = srLbase + srLk * 2.0 + (srLn > 0.5 ? 1.0 : 0.0);
+    return textureLod(tSondes, vec3(srLp.x / srLdims.x, srLp.y / srLdims.y, (srLt + 0.5) / srLdims.z), 0.0);
+}
+
+// l'ecart relatif d'un point du rayon a la surface que la sonde voit dans sa direction : > 0 : derriere elle.
+// Lu au niveau `srEn`, floute : 1 / distance est lineaire dans la direction pour un plan, le flou le garde donc a sa place,
+// et seuls les bords s'adoucissent. Toujours le MEME niveau : un niveau par pixel ferait des coutures.
+float NkSrEcart(float srEk, float srEn, vec3 srEv, vec3 srEdims, float srEbase) {
+    float srEr = max(length(srEv), 1e-4);
+    return srEr * NkSrLire(srEk, srEn, srEv / srEr, srEdims, srEbase).a - 1.0;
+}
+
+// le reflet par UNE sonde (centre `srC`)
+vec4 NkSrMarcher(float srK, vec3 srC, vec3 srP, vec3 srN, vec3 srR, float srSigT, float srSigV, vec3 srDims, float srBase) {
+    // (09/12/2026, r2) UNE OCCUPATION CONTINUE, au lieu de « touche » ou « pas touche » : deux pixels voisins basculaient de
+    // l'un a l'autre et le reflet se dechirait. Chaque pas pose la part du rayon qui s'arrete (de 0 a 1 selon l'ecart), au
+    // croisement interpole entre les deux pas ; l'inverse de la distance du reflet est leur moyenne. Un rayon qui passe
+    // derriere un objet s'arrete a son bord : le reflet s'y etire, il ne se troue pas.
+    vec3 srO = srP - srC;
+    float srE0 = max(NkSrEcart(srK, 2.0, srO, srDims, srBase), 0.0) * 1.5;
+    float srLo = 5.0 / max(length(srO), 0.2); // l'inverse du cinquieme de la distance a la sonde : le pas du flou, trois fois
+    float srPas = 0.05;
+    float srTp = 0.0;
+    float srEp = -0.02;
+    float srReste = 1.0;
+    float srInv = 0.0;
+    for (int srI = 0; srI < 28; srI++) {
+        vec3 srV = srO + srR * srPas;
+        // pres d'un angle, le flou met le point lui-meme derriere la surface voisine : cet ecart de depart (srE0) se retire,
+        // et s'eteint quand le rayon s'eloigne ; sans quoi la surface se refletait elle-meme
+        float srEl = srPas * srLo;
+        float srE = NkSrEcart(srK, 2.0, srV, srDims, srBase) - 0.01 - srE0 / (1.0 + srEl * srEl);
+        if (srE > 0.0) {
+            float srX = srEp < 0.0 ? srTp + (srPas - srTp) * (srEp / (srEp - srE)) : srTp;
+            float srOc = smoothstep(0.0, 0.06, srE);
+            srInv += srReste * srOc / max(srX, 0.02);
+            srReste *= 1.0 - srOc;
+            if (srReste < 0.01) break;
+        }
+        srEp = srE;
+        srTp = srPas;
+        srPas = srPas * 1.28;
+    }
+    float srT = 1.0 / max(srInv + srReste / 60.0, 1.0 / 60.0);
+    // LE FLOU, vu de la sonde : l'angle du lobe x (distance du rayon / distance a la sonde)
+    vec3 srHv = srO + srR * srT;
+    float srRap = srT / max(length(srHv), 0.05);
+    float srTau = 3.5449077 / (NkSrCote(srDims) - 2.0);
+    float srS = sqrt(srSigT * srSigT + 0.1225 * srSigV * srSigV) * srRap;
+    float srNiv = clamp(log2(max(srS, 1e-5) / (0.7 * srTau)), 0.0, 5.0);
+    float srN0 = min(floor(srNiv), 4.0);
+    float srNf = srNiv - srN0;
+    vec3 srHaut = srN - srR * dot(srN, srR);
+    srHaut = srHaut / max(length(srHaut), 1e-4);
+    vec3 srSom = vec3(0.0, 0.0, 0.0);
+    float srW = 0.0;
+    for (int srQ = 0; srQ < 5; srQ++) {
+        float srU = (float(srQ) - 2.0) * 0.75;
+        vec3 srRq = srR + srHaut * (srU * srSigV);
+        if (dot(srRq, srN) > 0.0) {
+            vec3 srVq = normalize(srO + srRq * srT);
+            float srPq = exp(-0.5 * srU * srU);
+            vec3 srL0 = NkSrLire(srK, srN0, srVq, srDims, srBase).rgb;
+            vec3 srL1 = NkSrLire(srK, srN0 + 1.0, srVq, srDims, srBase).rgb;
+            srSom += mix(srL0, srL1, srNf) * srPq;
+            srW += srPq;
+        }
+    }
+    if (srW <= 0.0) return vec4(0.0, 0.0, 0.0, 0.0);
+    return vec4(srSom / srW, 1.0);
+}
+
+vec4 NkRefletSondes(vec3 srPos, vec3 srNg, vec3 srNs, vec3 srVue, float srRog) {
+    int srNb = int(uCam.giDrapeaux.z + 0.5);
+    vec3 srGn = floor((uCam.sondeMax.xyz - uCam.sondeMin.xyz) / max(uCam.sondeMin.w, 1e-3) + vec3(0.5, 0.5, 0.5)) + vec3(1.0, 1.0, 1.0);
+    float srBas = srGn.y * 2.0 + uCam.giDrapeaux.y;
+    vec3 srDim = vec3(srGn.x * 10.0, srGn.z * 10.0, srBas + 2.0 * uCam.giDrapeaux.z);
+    float srCo = NkSrCote(srDim);
+    vec3 srP0 = srPos + srNg * 0.015;
+    float srB1 = 1e9;
+    float srB2 = 1e9;
+    float srB3 = 1e9;
+    float srVu = 0.0;
+    float srK1 = 0.0;
+    float srK2 = 0.0;
+    vec3 srC1 = vec3(0.0, 0.0, 0.0);
+    vec3 srC2 = vec3(0.0, 0.0, 0.0);
+    for (int srG = 0; srG < 32; srG++) {
+        if (srG >= srNb) break;
+        float srGf = float(srG);
+        vec3 srCg = textureLod(tSondes, vec3((srCo * 0.75 + 6.0) / srDim.x, 2.0 / srDim.y, (srBas + srGf * 2.0 + 1.5) / srDim.z), 0.0).rgb;
+        vec3 srVg = srP0 - srCg;
+        // une sonde qui ne voit pas le point ne sert qu'a defaut
+        // (r2) au niveau 3 et sur un large fondu : le bord de ce qu'elle voit ne se dessine pas sur la surface
+        float srCa = smoothstep(0.03, 0.4, NkSrEcart(srGf, 3.0, srVg, srDim, srBas));
+        float srDg = (length(srVg) + 0.3) * (1.0 + 5.0 * srCa);
+        srVu = max(srVu, 1.0 - srCa);
+        if (srDg < srB1) {
+            srB3 = srB2;
+            srB2 = srB1;
+            srK2 = srK1;
+            srC2 = srC1;
+            srB1 = srDg;
+            srK1 = srGf;
+            srC1 = srCg;
+        } else if (srDg < srB2) {
+            srB3 = srB2;
+            srB2 = srDg;
+            srK2 = srGf;
+            srC2 = srCg;
+        } else if (srDg < srB3) {
+            srB3 = srDg;
+        }
+    }
+    float srW1 = max(1.0 - srB1 / srB3, 1e-3);
+    float srW2 = max(1.0 - srB2 / srB3, 0.0);
+    float srAl = srRog * srRog;
+    vec3 srRe = reflect(-srVue, srNs);
+    srRe = normalize(mix(srNs, srRe, (1.0 - srAl) * (sqrt(1.0 - srAl) + srAl))); // la direction dominante (Lagarde 2014)
+    // sous l'horizon de la surface (une carte normale) : ramene au ras
+    float srSous = dot(srRe, srNg);
+    if (srSous < 0.01) srRe = normalize(srRe + srNg * (0.01 - srSous));
+    float srSv = 1.7 * srAl;
+    float srSt = srSv * clamp(dot(srNs, srVue), 0.05, 1.0);
+    vec4 srR1 = NkSrMarcher(srK1, srC1, srP0, srNs, srRe, srSt, srSv, srDim, srBas);
+    vec4 srR2 = vec4(0.0, 0.0, 0.0, 0.0);
+    if (srW2 > 0.02 * srW1) srR2 = NkSrMarcher(srK2, srC2, srP0, srNs, srRe, srSt, srSv, srDim, srBas);
+    float srP1 = srW1 * max(srR1.a, 0.02);
+    float srP2 = srW2 * srR2.a;
+    // (r2) la confiance : une sonde au moins VOIT le point ; sinon (sous un meuble, dans un creux) l'appelant garde son repli
+    return vec4((srR1.rgb * srP1 + srR2.rgb * srP2) / (srP1 + srP2), smoothstep(0.05, 0.6, srVu));
+}
+
+#endif // NK_SONDES_REFLET_GLSLI

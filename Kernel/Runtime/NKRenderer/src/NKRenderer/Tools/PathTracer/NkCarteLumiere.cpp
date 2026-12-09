@@ -548,6 +548,20 @@ namespace nkentseu {
 			return true;
 		}
 
+		float32 NkClBornePics(const float32 *rad, int32 n, float32 facteur) {
+			float32 s = 0.f, m = 0.f;
+			int32 bons = 0;
+			for (int32 i = 0; i < n; ++i) {
+				const float32 l = 0.2126f * rad[i * 3] + 0.7152f * rad[i * 3 + 1] + 0.0722f * rad[i * 3 + 2];
+				if (!(l >= 0.f && l < 1e6f))
+					continue;
+				s += l;
+				m = math::NkMax(m, l);
+				++bons;
+			}
+			return bons > 1 ? math::NkMax(facteur * (s - m) / (float32)(bons - 1), 1e-4f) : 1e6f;
+		}
+
 		bool NkClCuire(const NkClAtlas &a, const NkClReglages &r, const NkSdReglages &sondes,
 					   bool (*rayonsLot)(const float32 *, int32, const float32 *, int32, const uint64 *, float32,
 										 const NkTcReglages &, float32 *, float32 *, uint8 *, uint64 *),
@@ -598,6 +612,10 @@ namespace nkentseu {
 			graines.Resize((usize)lot);
 			dosN.Resize(N, 0);
 			bool carte = rayonsLot != nullptr;
+			NkTcReglages tc = sondes.traceur;
+			if (r.lampes > 0)
+				tc.risCandidats = math::NkMin(r.lampes, 32);
+			float64 lumTout = 0.0, lumPics = 0.0;
 			for (int32 tour = 0; tour < tours; ++tour) {
 				quels.Clear();
 				for (usize k = 0; k < N; ++k)
@@ -632,7 +650,7 @@ namespace nkentseu {
 					}, (nk_size)32);
 					uint64 ry = 0;
 					if (carte)
-						carte = rayonsLot(orig.Data(), mm, dirs.Data(), n, graines.Data(), 1e4f, sondes.traceur, rad.Data(), dist.Data(),
+						carte = rayonsLot(orig.Data(), mm, dirs.Data(), n, graines.Data(), 1e4f, tc, rad.Data(), dist.Data(),
 										  dos.Data(), &ry);
 					if (!carte) {
 						for (int32 j = 0; j < mm; ++j)
@@ -640,7 +658,7 @@ namespace nkentseu {
 						ClParalleler(pool, (nk_size)mm, [&](nk_size j) {
 							uint64 r0 = 0;
 							const usize d = (usize)j * (usize)n;
-							if (!NkTcRayonsSonde(orig.Data() + j * 3u, dirs.Data() + d * 3u, n, graines[(usize)j], 1e4f, sondes.traceur,
+							if (!NkTcRayonsSonde(orig.Data() + j * 3u, dirs.Data() + d * 3u, n, graines[(usize)j], 1e4f, tc,
 												 rad.Data() + d * 3u, dist.Data() + d, dos.Data() + d, &r0))
 								echec[(usize)j] = 1u;
 						}, (nk_size)4);
@@ -652,6 +670,21 @@ namespace nkentseu {
 					for (int32 j = 0; j < mm; ++j) {
 						const usize k = (usize)qq[j], d = (usize)j * (usize)n;
 						float32 s[3] = {0.f, 0.f, 0.f};
+						if (r.pic > 0.f) { // les pics bornes, avant la somme (NkClReglages::pic)
+							const float32 b = NkClBornePics(rad.Data() + d * 3u, n, r.pic);
+							for (int32 i = 0; i < n; ++i) {
+								float32 *L = rad.Data() + (d + (usize)i) * 3u;
+								const float32 l = 0.2126f * L[0] + 0.7152f * L[1] + 0.0722f * L[2];
+								if (!(l >= 0.f && l < 1e6f))
+									continue;
+								lumTout += (float64)l;
+								if (l > b) {
+									lumPics += (float64)(l - b);
+									for (int32 q = 0; q < 3; ++q)
+										L[q] *= b / l;
+								}
+							}
+						}
 						for (int32 i = 0; i < n; ++i) {
 							const float32 *L = rad.Data() + (d + (usize)i) * 3u;
 							if (L[0] == L[0] && L[1] == L[1] && L[2] == L[2] && L[0] < 1e6f && L[1] < 1e6f && L[2] < 1e6f)
@@ -754,6 +787,7 @@ namespace nkentseu {
 				st->points = N;
 				st->texels = a.point.Size();
 				st->caches = caches;
+				st->partPics = lumTout > 0.0 ? lumPics / lumTout : 0.0;
 			}
 			return true;
 		}
@@ -795,6 +829,10 @@ namespace nkentseu {
 			const float32 reg[7] = {(float32)r.rayons, r.seuil, r.lisse, r.lisseParDistance, sondes.seuilDos, (float32)sondes.traceur.rebonds,
 									sondes.traceur.ecretage};
 			h = ClHacher(h, reg, sizeof(reg));
+			if (r.pic > 0.f || r.lampes > 0) { // sans eux : la cle d'avant, et la carte d'avant reste bonne
+				const float32 pics[2] = {r.pic, (float32)r.lampes};
+				h = ClHacher(h, pics, sizeof(pics));
+			}
 			h = ClHacherTableau(h, s.P);
 			h = ClHacherTableau(h, s.N);
 			h = ClHacherTableau(h, s.UV);

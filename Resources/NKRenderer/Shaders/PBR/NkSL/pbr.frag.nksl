@@ -289,6 +289,8 @@ float SampleLight3DCubeCookie(int idx, vec3 dir) {
 // Revision 13 (08/12/2026, cour-temps-reel-37) : NkVoxelDrapeau lit uCam.giDrapeaux.x (NK_VOXEL_DRAPEAUX_UCAM).
 // Revision 14 (09/12/2026) : NkSondes.glsli lit la carte de lumiere (uCam.giDrapeaux.y, NkCarteLumiereLire).
 // Revision 15 (09/12/2026) : le reflet des lampes cuites sur les surfaces mates que la carte couvre (envSpec).
+// Revision 16 (09/12/2026) : les sondes de reflet (uCam.giDrapeaux.z, NkSondesReflet.glsli), rangees apres la carte.
+// Revision 18 (09/12/2026) : leur marche en occupation continue (aucune dechirure), et le repli par la lumiere cuite au point.
 #define NK_VOXEL_BORNES_UCAM 1
 // (cour-temps-reel-37) pas dans la passe des reflets (NK_SSR_PASSE : son bloc uCam peut etre celui de NkSsrPasse.glsli)
 #ifndef NK_SSR_PASSE
@@ -296,6 +298,7 @@ float SampleLight3DCubeCookie(int idx, vec3 dir) {
 #endif
 #include "Include/NkVoxelAO.glsli"
 #include "Include/NkSondes.glsli"
+#include "Include/NkSondesReflet.glsli"
 #ifdef NK_PBR_SSR
 #ifndef NK_SSR_PASSE
 #include "Include/NkSsr.glsli"
@@ -1128,6 +1131,20 @@ void main() {
             // qu'elles est la lumiere directe des lampes. Son reflet sur une surface mate vaut en moyenne cette radiance
             // (E / pi : le lobe couvre l'hemisphere) ; sous 0,15 de rugosite, un lobe etroit ne la voit que par eclats : rien.
             if (clE.a > 0.5) envSpec += max(clE.rgb - sdE.rgb, vec3(0.0)) * (1.0 / PI) * smoothstep(0.15, 0.5, rog);
+            // (09/12/2026) LES SONDES DE REFLET : ce que le rayon reflechi VOIT (la piece eclairee, les baies, les lampes), net
+            // ou flou selon la rugosite, a la place des deux moyennes ci-dessus. Seulement la ou le reflet pese (1 % de son
+            // Fresnel, fondu a 2 %) et sous 0,6 de rugosite (fondu des 0,4) : au-dela, le lobe couvre la piece et la moyenne suffit.
+            if (uCam.giDrapeaux.z > 0.5 && rog < 0.6) {
+                float srPoids = dot(Fi * brdf.x + brdf.y, vec3(0.2126, 0.7152, 0.0722)) * ao;
+                if (srPoids > 0.01) {
+                    vec4 srRef = NkRefletSondes(vWorldPos, gl_FrontFacing ? geomN : -geomN, N, V, rog);
+                    // la ou aucune sonde ne voit le point (un creux, sous un meuble), la lumiere cuite au point dit seule ce qui
+                    // l'entoure : toute sa part directe compte, meme pour un lobe etroit
+                    vec3 srRepli = envSpec;
+                    if (clE.a > 0.5) srRepli += max(clE.rgb - sdE.rgb, vec3(0.0)) * (1.0 / PI) * (1.0 - smoothstep(0.15, 0.5, rog));
+                    envSpec = mix(envSpec, mix(srRepli, srRef.rgb, srRef.a), (1.0 - smoothstep(0.4, 0.6, rog)) * smoothstep(0.01, 0.02, srPoids));
+                }
+            }
 #ifdef NK_PBR_SSR
             // (trr15) LE REPLI : les sondes (et le ciel par la baie) la ou l'ecran ne sait pas ; le reflet dans l'ecran ailleurs
             envSpec = mix(envSpec, ssrR.rgb, ssrR.a);

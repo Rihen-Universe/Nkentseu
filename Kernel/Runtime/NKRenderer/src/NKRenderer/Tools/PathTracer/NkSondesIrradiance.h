@@ -86,6 +86,8 @@ namespace nkentseu {
 				NkSdGrille grille;
 				int32 W = 0, H = 0, D = 0;
 				NkVector<uint16> texels; ///< W x H x D x 4 demi-flottants (RGBA16F)
+				/// (09/12/2026) les sondes de REFLET rangees en fin de volume, 2 tranches chacune (NkSondesReflet.h) ; 0 : aucune
+				int32 reflets = 0;
 		};
 
 		/// Pose une grille reguliere sur la boite [mn, mx] : un pas d'au moins `pasMin`, elargi

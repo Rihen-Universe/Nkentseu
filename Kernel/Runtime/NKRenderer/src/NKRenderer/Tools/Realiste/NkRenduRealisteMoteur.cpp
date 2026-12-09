@@ -370,7 +370,8 @@ namespace nkentseu {
 				gpu.tex, gpu.samp, math::NkVec4f{g.origine[0], g.origine[1], g.origine[2], g.pas},
 				math::NkVec4f{g.origine[0] + g.pas * (float32)(g.nx - 1), g.origine[1] + g.pas * (float32)(g.ny - 1),
 							  g.origine[2] + g.pas * (float32)(g.nz - 1), mode},
-				(float32)(v.D - 2 * g.ny)); // (09/12/2026) les tranches de la carte de lumiere (NkClCuire) ; 0 sans elle
+				// (09/12/2026) les tranches de la carte de lumiere (NkClCuire), puis les sondes de reflet (NkSrCuire) ; 0 sans elles
+				(float32)(v.D - 2 * g.ny - 2 * v.reflets), (float32)v.reflets);
 			return true;
 		}
 
