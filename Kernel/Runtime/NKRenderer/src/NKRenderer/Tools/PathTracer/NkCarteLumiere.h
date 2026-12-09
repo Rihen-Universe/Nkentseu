@@ -64,6 +64,17 @@ namespace nkentseu {
 				/// un sol coupe un rectangle, le texel partage prend le cote SOMBRE (une fuite est claire, jamais sombre). Il en faut
 				/// un des que `lisse` depasse l'epaisseur d'un mur. Faux : la cuisson d'avant, et sa cle.
 				bool murs = false;
+				/// (09/12/2026, hall-temps-reel-13) LE DIAGNOSTIC DE LA CUISSON EN DES POINTS, sans effet sur la carte ni sur la cle :
+				/// `diag` = nDiag x 6 flottants (un point du monde, sa normale). Pour les points de la carte a moins de
+				/// `diagRayon` metres de chacun (normale a moins de 45 degres), NkClCuire dit au journal l'eclairement a chaque
+				/// etape (direct, indirect brut, apres le lissage, texels ecrits ; la part des points enfermes), puis relance les
+				/// rayons de l'indirect de ces points (memes graines, meme traceur) et range chacun : ciel libre, ciel a travers
+				/// une vitre, surface vue de face, arriere d'une surface. Fermeture : la somme relancee doit rendre l'indirect brut
+				/// de la cuisson. `diagMutation` (contre-epreuve) : les graines decalees d'un cran, la fermeture doit echouer.
+				const float32 *diag = nullptr;
+				int32 nDiag = 0;
+				float32 diagRayon = 0.06f;
+				bool diagMutation = false;
 		};
 
 		/// La borne d'un tour de `n` rayons (`rad` : 3 flottants chacun) : `facteur` x la moyenne de leurs luminances, la plus

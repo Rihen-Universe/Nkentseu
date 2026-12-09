@@ -12,6 +12,7 @@
 #include "NKContainers/Utilities/NkSort.h"
 #include "NKMath/NkFunctions.h"
 #include "NKTime/NkChrono.h"
+#include "NKCore/Text/NkSortie.h" // (09/12/2026, hall-temps-reel-13) le diagnostic de la cuisson en des points
 
 namespace nkentseu {
 	namespace renderer {
@@ -594,6 +595,228 @@ namespace nkentseu {
 			return bons > 1 ? math::NkMax(facteur * (s - m) / (float32)(bons - 1), 1e-4f) : 1e6f;
 		}
 
+		// ── (09/12/2026, hall-temps-reel-13) LE DIAGNOSTIC DE LA CUISSON EN DES POINTS (NkClReglages::diag) ───────────────────
+		// Sans effet sur la carte : il lit les tableaux de la cuisson a trois etapes (brut, lisse, texels ecrits) et relance les
+		// rayons de l'indirect de quelques points avec leurs graines. Rien sans `diag`.
+		namespace {
+			using ClRayonsLot = bool (*)(const float32 *, int32, const float32 *, int32, const uint64 *, float32, const NkTcReglages &,
+										 float32 *, float32 *, uint8 *, uint64 *);
+
+			struct ClDiag {
+					NkVector<int32> quel;  ///< par point de la carte : 1 + sa place dans `pts` (0 : aucun point du diagnostic)
+					NkVector<int32> pts;   ///< les points retenus, ranges par point du diagnostic
+					NkVector<int32> debut; ///< par point du diagnostic : sa place dans `pts` (nDiag + 1 valeurs)
+					NkVector<float32> brutD, brutI, lisseD, lisseI; ///< par point retenu : des luminances
+					NkVector<uint8> enferme;
+			};
+
+			void ClDiagChoisir(const NkClAtlas &a, const NkClReglages &r, ClDiag &d) {
+				const usize N = a.pos.Size() / 3u;
+				d.quel.Resize(N, 0);
+				d.debut.PushBack(0);
+				const float32 R2 = r.diagRayon * r.diagRayon;
+				for (int32 j = 0; j < r.nDiag; ++j) {
+					const float32 *P = r.diag + (usize)j * 6u;
+					float32 nn[3] = {P[3], P[4], P[5]};
+					(void)ClNormer(nn);
+					int32 pris = 0;
+					for (usize k = 0; k < N && pris < 4096; ++k) {
+						const float32 *p = a.pos.Data() + k * 3u;
+						const float32 e[3] = {p[0] - P[0], p[1] - P[1], p[2] - P[2]};
+						if (d.quel[k] != 0 || ClPoint(e, e) > R2 || ClPoint(a.nor.Data() + k * 3u, nn) < 0.7071f)
+							continue;
+						d.quel[k] = (int32)d.pts.Size() + 1;
+						d.pts.PushBack((int32)k);
+						++pris;
+					}
+					d.debut.PushBack((int32)d.pts.Size());
+				}
+				d.brutD.Resize(d.pts.Size(), 0.f);
+				d.brutI.Resize(d.pts.Size(), 0.f);
+				d.lisseD.Resize(d.pts.Size(), 0.f);
+				d.lisseI.Resize(d.pts.Size(), 0.f);
+				d.enferme.Resize(d.pts.Size(), (uint8)0u);
+			}
+
+			// LES RAYONS DE L'INDIRECT DU POINT k, comme NkClCuire les a lances : memes graines (decalees d'un cran sous
+			// `diagMutation`), memes directions (copie exacte : la fermeture le prouve), memes tours, meme borne des pics, meme
+			// traceur (`fn` si la cuisson a garde la carte graphique). Par classe c (0 ciel libre, 1 ciel a travers une vitre,
+			// 2 surface vue de face, 3 arriere d'une surface) : cls[2c] += pi / nb x la luminance sommee, cls[2c + 1] += la part
+			// des rayons ; `clsProc` : la meme chose par le traceur du processeur (son propre tirage). Rend l'indirect relance
+			// (la luminance de pi / nb x la somme par canal, comme la cuisson), ou -1 (refus).
+			float32 ClDiagPoint(const NkClAtlas &a, const NkClReglages &r, const NkSdReglages &sondes, const NkTcReglages &tc, int32 n,
+								int32 tours, ClRayonsLot fn, usize k, float64 *cls, float64 *clsProc) {
+				const float32 *no = a.nor.Data() + k * 3u, *po = a.pos.Data() + k * 3u;
+				float32 dirs[64 * 3], rad[64 * 3], dist[64], radp[64 * 3], distp[64];
+				uint8 dos[64], dosp[64];
+				float32 acc[3] = {0.f, 0.f, 0.f};
+				float64 c8[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}, p8[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+				int32 faits = 0, dosN = 0;
+				for (int32 tour = 0; tour < tours; ++tour) {
+					if (tour > 0 && !((float32)dosN <= sondes.seuilDos * (float32)(n * faits)))
+						break;
+					const uint64 gr = ClMelanger((uint64)k * 64u + (uint64)tour + 0xC1A0u + (r.diagMutation ? 1u : 0u));
+					float32 T[3] = {math::NkFabs(no[0]) < 0.9f ? 1.f : 0.f, math::NkFabs(no[0]) < 0.9f ? 0.f : 1.f, 0.f};
+					const float32 pr = ClPoint(T, no);
+					for (int32 q = 0; q < 3; ++q)
+						T[q] -= pr * no[q];
+					(void)ClNormer(T);
+					const float32 B[3] = {no[1] * T[2] - no[2] * T[1], no[2] * T[0] - no[0] * T[2], no[0] * T[1] - no[1] * T[0]};
+					const float32 r1 = ClUnite(ClMelanger(gr ^ 0x51u)), r2 = ClUnite(ClMelanger(gr ^ 0xA7u));
+					for (int32 i = 0; i < n; ++i) {
+						float32 u1 = ((float32)i + r1) / (float32)n, u2 = (float32)i * 0.61803399f + r2;
+						u2 -= math::NkFloor(u2);
+						const float32 ra = math::NkSqrt(u1), z = math::NkSqrt(math::NkMax(1.f - u1, 1e-6f)), ph = 6.2831853f * u2;
+						const float32 cx = ra * math::NkCos(ph), cy = ra * math::NkSin(ph);
+						for (int32 q = 0; q < 3; ++q)
+							dirs[i * 3 + q] = T[q] * cx + B[q] * cy + no[q] * z;
+					}
+					uint64 ry = 0;
+					if (!(fn && fn(po, 1, dirs, n, &gr, 1e4f, tc, rad, dist, dos, &ry)) &&
+						!NkTcRayonsSonde(po, dirs, n, gr, 1e4f, tc, rad, dist, dos, &ry))
+						return -1.f;
+					if (!NkTcRayonsSonde(po, dirs, n, gr, 1e4f, tc, radp, distp, dosp, &ry))
+						return -1.f;
+					if (r.pic > 0.f) { // la borne des pics de NkClCuire, a l'identique
+						const float32 b = NkClBornePics(rad, n, r.pic);
+						for (int32 i = 0; i < n; ++i) {
+							float32 *L = rad + i * 3;
+							const float32 l = 0.2126f * L[0] + 0.7152f * L[1] + 0.0722f * L[2];
+							if (l >= 0.f && l < 1e6f && l > b)
+								for (int32 q = 0; q < 3; ++q)
+									L[q] *= b / l;
+						}
+					}
+					float32 s[3] = {0.f, 0.f, 0.f};
+					for (int32 i = 0; i < n; ++i) {
+						const float32 *L = rad + i * 3, *Lp = radp + i * 3;
+						const bool bon = L[0] == L[0] && L[1] == L[1] && L[2] == L[2] && L[0] < 1e6f && L[1] < 1e6f && L[2] < 1e6f;
+						if (bon)
+							for (int32 q = 0; q < 3; ++q)
+								s[q] += L[q];
+						dosN += dos[i] == 1u ? 1 : 0;
+						float32 tr[3] = {0.f, 0.f, 0.f};
+						const bool vitre = dos[i] == 0u && NkTcTransmissionRayon(po, dirs + i * 3, 1e4f, tr) && ClLum(tr) > 0.f;
+						const int32 c = dos[i] == 2u ? 0 : (dos[i] == 1u ? 3 : (vitre ? 1 : 2));
+						c8[c * 2] += bon ? (float64)ClLum(L) : 0.0;
+						c8[c * 2 + 1] += 1.0;
+						float32 trp[3] = {0.f, 0.f, 0.f};
+						const bool vitrep = dosp[i] == 0u && NkTcTransmissionRayon(po, dirs + i * 3, 1e4f, trp) && ClLum(trp) > 0.f;
+						const int32 cp = dosp[i] == 2u ? 0 : (dosp[i] == 1u ? 3 : (vitrep ? 1 : 2));
+						const bool bonp = Lp[0] == Lp[0] && Lp[1] == Lp[1] && Lp[2] == Lp[2] && Lp[0] < 1e6f && Lp[1] < 1e6f && Lp[2] < 1e6f;
+						p8[cp * 2] += bonp ? (float64)ClLum(Lp) : 0.0;
+						p8[cp * 2 + 1] += 1.0;
+					}
+					++faits;
+					for (int32 q = 0; q < 3; ++q)
+						acc[q] += s[q];
+				}
+				const float32 nb = (float32)(n * math::NkMax(faits, 1));
+				for (int32 q = 0; q < 3; ++q)
+					acc[q] *= 3.14159265f / nb;
+				for (int32 c = 0; c < 4; ++c) {
+					cls[c * 2] += c8[c * 2] * 3.14159265 / (float64)nb;
+					cls[c * 2 + 1] += c8[c * 2 + 1] / (float64)nb;
+					clsProc[c * 2] += p8[c * 2] * 3.14159265 / (float64)nb;
+					clsProc[c * 2 + 1] += p8[c * 2 + 1] / (float64)nb;
+				}
+				return ClLum(acc);
+			}
+
+			// LE RAPPORT, apres les texels ecrits
+			void ClDiagRapport(const NkClAtlas &a, const NkClReglages &r, const NkSdReglages &sondes, const NkTcReglages &tc, int32 n,
+							   int32 tours, ClRayonsLot fn, const ClDiag &d, const NkSdVolume &v) {
+				const usize parTranche = (usize)a.W * (usize)a.H * 4u;
+				// les texels ecrits : la luminance de D + I relue du volume, par point du diagnostic ; a part, ceux des points
+				// OUVERTS (non enfermes a la cuisson : les surfaces que l'oeil voit ; un point enferme est souvent un mur cache
+				// derriere un panneau, a quelques centimetres)
+				NkVector<float64> tex, texO;
+				NkVector<int32> nTex, nTexO;
+				tex.Resize((usize)r.nDiag, 0.0);
+				texO.Resize((usize)r.nDiag, 0.0);
+				nTex.Resize((usize)r.nDiag, 0);
+				nTexO.Resize((usize)r.nDiag, 0);
+				for (usize kr = 0; kr < a.rects.Size(); ++kr) {
+					const NkClRect &R = a.rects[kr];
+					for (int32 y = 0; y < R.nv; ++y)
+						for (int32 x = 0; x < R.nu; ++x) {
+							const usize t = (usize)y * (usize)R.nu + (usize)x;
+							const int32 i = d.quel[(usize)a.point[R.premier + t]] - 1;
+							if (i < 0)
+								continue;
+							int32 j = 0;
+							while (j + 1 < r.nDiag && i >= d.debut[(usize)j + 1u])
+								++j;
+							const uint16 *o = v.texels.Data() + parTranche * (usize)(a.base + R.tranche) +
+											  ((usize)(R.y + y) * (usize)a.W + (usize)(R.x + x)) * 4u;
+							const float32 c[3] = {NkSdDepuisDemi(o[0]), NkSdDepuisDemi(o[1]), NkSdDepuisDemi(o[2])};
+							tex[(usize)j] += (float64)ClLum(c);
+							nTex[(usize)j]++;
+							if (!d.enferme[(usize)i]) {
+								texO[(usize)j] += (float64)ClLum(c);
+								nTexO[(usize)j]++;
+							}
+						}
+				}
+				for (int32 j = 0; j < r.nDiag; ++j) {
+					const float32 *P = r.diag + (usize)j * 6u;
+					const int32 d0 = d.debut[(usize)j], d1 = d.debut[(usize)j + 1u], m = d1 - d0;
+					// par etape, les points OUVERTS (o) et ENFERMES (f) a part
+					float64 sDo = 0.0, sDf = 0.0, sIo = 0.0, sIf = 0.0, lDo = 0.0, lDf = 0.0, lIo = 0.0, lIf = 0.0, tx = 0.0;
+					int32 ferme = 0;
+					for (int32 i = d0; i < d1; ++i) {
+						const bool fe = d.enferme[(usize)i] != 0u;
+						(fe ? sDf : sDo) += d.brutD[(usize)i];
+						(fe ? sIf : sIo) += d.brutI[(usize)i];
+						(fe ? lDf : lDo) += d.lisseD[(usize)i];
+						(fe ? lIf : lIo) += d.lisseI[(usize)i];
+						ferme += fe ? 1 : 0;
+						tx += a.tx[(usize)d.pts[(usize)i]];
+					}
+					const float64 fm = m > 0 ? 1.0 / (float64)m : 0.0;
+					const int32 ouverts = m - ferme;
+					const float64 fo = ouverts > 0 ? 1.0 / (float64)ouverts : 0.0, ff = ferme > 0 ? 1.0 / (float64)ferme : 0.0;
+					NkPrintfSortie("[carte-diag] point %d (%.3f %.3f %.3f ; n %.2f %.2f %.2f) : %d point(s) a moins de %.2f m, %d enferme(s) "
+								   "(%.1f %%), texel moyen %.4f m ; OUVERTS : BRUT direct %.4f indirect %.4f, LISSE direct %.4f indirect %.4f, "
+								   "TEXELS ECRITS %.4f (%d) ; ENFERMES : BRUT direct %.4f indirect %.4f, LISSE direct %.4f indirect %.4f ; TOUS : "
+								   "TEXELS ECRITS %.4f (%d)\n",
+								   j, (double)P[0], (double)P[1], (double)P[2], (double)P[3], (double)P[4], (double)P[5], m, (double)r.diagRayon,
+								   ferme, 100.0 * (float64)ferme * fm, tx * fm, sDo * fo, sIo * fo, lDo * fo, lIo * fo,
+								   nTexO[(usize)j] > 0 ? texO[(usize)j] / (float64)nTexO[(usize)j] : 0.0, nTexO[(usize)j], sDf * ff, sIf * ff,
+								   lDf * ff, lIf * ff, nTex[(usize)j] > 0 ? tex[(usize)j] / (float64)nTex[(usize)j] : 0.0, nTex[(usize)j]);
+					// les rayons relances : jusqu'a 48 points OUVERTS (non enfermes) du point du diagnostic, a pas regulier
+					float64 cls[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}, clp[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+					float64 ecartMax = 0.0, relance = 0.0, brut = 0.0;
+					int32 faits = 0, refus = 0;
+					const int32 pas = ouverts > 48 ? ouverts / 48 : 1;
+					int32 rang = 0;
+					for (int32 i = d0; i < d1 && faits < 48; ++i) {
+						if (d.enferme[(usize)i] || (rang++ % pas) != 0)
+							continue;
+						const float32 e = ClDiagPoint(a, r, sondes, tc, n, tours, fn, (usize)d.pts[(usize)i], cls, clp);
+						if (e < 0.f) {
+							++refus;
+							continue;
+						}
+						const float64 b = d.brutI[(usize)i];
+						ecartMax = math::NkMax(ecartMax, math::NkFabs((float64)e - b) / math::NkMax(b, 1e-9));
+						relance += (float64)e;
+						brut += b;
+						++faits;
+					}
+					const float64 f = faits > 0 ? 1.0 / (float64)faits : 0.0;
+					NkPrintfSortie("[carte-diag] point %d, RAYONS relances sur %d point(s) ouvert(s) (%d refus, traceur %s%s) : FERMETURE ecart "
+								   "relatif max %.3e (indirect relance %.4f, brut %.4f) ; CIEL LIBRE %.4f (%.1f %% des rayons), CIEL PAR UNE "
+								   "VITRE %.4f (%.1f %%), SURFACES DE FACE %.4f (%.1f %%), ARRIERES %.4f (%.1f %%) ; le traceur du processeur : "
+								   "%.4f (%.1f %%), %.4f (%.1f %%), %.4f (%.1f %%), %.4f (%.1f %%) ; ecretage %.3g, rebonds %d\n",
+								   j, faits, refus, fn ? "de la carte graphique" : "du processeur", r.diagMutation ? ", GRAINES MUTEES" : "",
+								   ecartMax, relance * f, brut * f, cls[0] * f, 100.0 * cls[1] * f, cls[2] * f, 100.0 * cls[3] * f, cls[4] * f,
+								   100.0 * cls[5] * f, cls[6] * f, 100.0 * cls[7] * f, clp[0] * f, 100.0 * clp[1] * f, clp[2] * f, 100.0 * clp[3] * f,
+								   clp[4] * f, 100.0 * clp[5] * f, clp[6] * f, 100.0 * clp[7] * f, (double)tc.ecretage, (int)tc.rebonds);
+				}
+			}
+		} // namespace
+
 		bool NkClCuire(const NkClAtlas &a, const NkClReglages &r, const NkSdReglages &sondes,
 					   bool (*rayonsLot)(const float32 *, int32, const float32 *, int32, const uint64 *, float32,
 										 const NkTcReglages &, float32 *, float32 *, uint8 *, uint64 *),
@@ -607,6 +830,9 @@ namespace nkentseu {
 			const float32 *pos = a.pos.Data(), *nor = a.nor.Data();
 			// 1. LE DIRECT : toutes les sources, leurs ombres
 			const NkElapsedTime t0 = NkChrono::Now();
+			ClDiag diag; // (09/12/2026, hall-temps-reel-13) NkClReglages::diag ; vide sans lui
+			if (r.diag && r.nDiag > 0)
+				ClDiagChoisir(a, r, diag);
 			NkVector<float32> dir, ind;
 			NkVector<uint8> ok;
 			NkVector<uint32> nr;
@@ -747,8 +973,19 @@ namespace nkentseu {
 			ferme.Resize(N, 0u);
 			for (usize k = 0; k < N; ++k)
 				ferme[k] = ok[k] ? 0u : 1u;
+			for (usize i = 0; i < diag.pts.Size(); ++i) { // (hall-temps-reel-13) le diagnostic : l'etape brute
+				const usize k = (usize)diag.pts[i];
+				diag.brutD[i] = ClLum(dir.Data() + k * 3u);
+				diag.brutI[i] = ClLum(ind.Data() + k * 3u);
+				diag.enferme[i] = ferme[k];
+			}
 			if (r.lisse > 0.f)
 				ClLisser(pool, a, r, proche, dir, ind, ok);
+			for (usize i = 0; i < diag.pts.Size(); ++i) { // (hall-temps-reel-13) le diagnostic : apres le lissage
+				const usize k = (usize)diag.pts[i];
+				diag.lisseD[i] = ClLum(dir.Data() + k * 3u);
+				diag.lisseI[i] = ClLum(ind.Data() + k * 3u);
+			}
 			v.texels.Resize(parTranche * (usize)(a.base + a.tranches), (uint16)0u);
 			ClParalleler(pool, (nk_size)a.rects.Size(), [&](nk_size kr) {
 				const NkClRect &R = a.rects[(usize)kr];
@@ -844,6 +1081,8 @@ namespace nkentseu {
 					}
 			}, (nk_size)16);
 			v.D = a.base + a.tranches;
+			if (!diag.pts.Empty() || (r.diag && r.nDiag > 0)) // (hall-temps-reel-13) le diagnostic : texels ecrits, rayons relances
+				ClDiagRapport(a, r, sondes, tc, n, tours, carte ? rayonsLot : nullptr, diag, v);
 			if (st) {
 				const NkElapsedTime t3 = NkChrono::Now();
 				st->msDirect = (t1 - t0).ToMilliseconds();
