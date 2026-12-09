@@ -56,10 +56,22 @@ The slab also carries other dynamic objects (crates, enemies), which pass throug
 
 **Its limit**: soft bodies (linked particles) and mesh parts do not pass through it yet; they meet it like a solid slab.
 
+## A ladder, a rope, a leaning trunk
+
+The **NkGrimpable2D** component says where the character climbs. The character needs a climbing speed: set **Vitesse pour grimper** (climbing speed) in the **Contrôleur de personnage** card (1.2 m/s suits a child).
+
+**Step 1.** Create an empty object in the middle of the ladder, click **Ajouter** (Add), type `grimpable` and click **NkGrimpable2D**.
+
+**Step 2.** Tick **axe** (axis). Give both ends of the line the **feet** follow, in metres from the object: **axeBas** (bottom) on the ground, **axeHaut** (top) on the upper side of the landing. For a leaning ladder, give two different `x` values. **demiTaille.x** is how far away you can grab it, on each side.
+
+**Step 3.** At the top, place an **NkPlateforme2D** slab (see above). Run the game and hold Up: the character first walks to the line, climbs along it, passes through the slab and stands up, whether you keep the key down or not. Down takes it back along the same line. Walking sideways, on its own, leaves the ladder.
+
+With no slab at the top (a rope), it holds on at the end of the line. Without **axe**, the area is a plain rectangle (**demiTaille**), and the character climbs wherever it stands. Do not move a climbing character with `Teleport`: it would lose its footing on the landing at every frame.
+
 ## Going further
 
 - **In a script**, in C++, Lua, Python, C#, AngelScript and Blueprint: `HasCharacterController(e)`, `AddCharacterController(e)`, `RemoveCharacterController(e)`, `GetCharacterControllerValue(e, "vitesseMax")` and `SetCharacterControllerValue(e, "facteurVitesse", 0.5)`.
 - **The setting names**: `vitesseMax`, `acceleration`, `freinage`, `controleAir`, `vitesseSaut`, `coyote`, `tamponSaut`, `penteMax`, `coupureSaut`, `graviteChute`, `flottement`, `chuteMax`, `vitesseGrimper`, `correctionCoin`, `chuteLourde`, `actif`.
-- **Read-only**: `auSol`, `grimpe`, `sauts`. An unknown name returns false, and the Journal says why.
+- **Read-only**: `auSol`, `grimpe`, `sauts`, `penteGrimpe` (the slope of the ladder: metres sideways per metre up, to place hands and feet on it). An unknown name returns false, and the Journal says why.
 - **The two in-game factors** (`facteurVitesse`, `facteurSaut`) are never saved: they restart at 1 each game.
 - **The proofs**: `UnkenyEditor --banc-controle` and the script bench (`--selftest`, case a22).

@@ -56,10 +56,22 @@ La dalle porte aussi les autres objets dynamiques (caisses, ennemis), qui la tra
 
 **Sa limite** : les corps mous (les particules liées) et les parties de maillage ne la traversent pas encore, ils la rencontrent comme une dalle pleine.
 
+## Une échelle, une corde, un tronc penché
+
+Le composant **NkGrimpable2D** dit où le personnage grimpe. Il lui faut une vitesse pour grimper : règle **Vitesse pour grimper** dans la carte **Contrôleur de personnage** (1,2 m/s convient à une enfant).
+
+**Étape 1.** Crée un objet vide au milieu de l'échelle, clique sur **Ajouter**, tape `grimpable` et clique sur **NkGrimpable2D**.
+
+**Étape 2.** Coche **axe**. Donne les deux bouts de la ligne que suivent les **pieds**, en mètres depuis l'objet : **axeBas** au sol, **axeHaut** sur le dessus du palier. Pour une échelle penchée, donne deux `x` différents. **demiTaille.x** est la distance à laquelle on peut l'attraper, de chaque côté.
+
+**Étape 3.** En haut, pose une dalle **NkPlateforme2D** (voir plus haut). Lance le jeu et tiens Haut : le personnage rejoint d'abord la ligne à pied, monte dessus, traverse la dalle et se tient debout, que tu gardes la touche ou non. Bas le fait redescendre par la même ligne. La marche de côté, seule, fait quitter l'échelle.
+
+Sans dalle en haut (une corde), il se tient au bout de la ligne. Sans **axe**, la zone est un simple rectangle (**demiTaille**), et le personnage grimpe là où il se trouve. Ne déplace pas un personnage qui grimpe avec `Teleport` : il perdrait son appui sur le palier à chaque image.
+
 ## Pour aller plus loin
 
 - **Dans un script**, en C++, Lua, Python, C#, AngelScript et Blueprint : `HasCharacterController(e)`, `AddCharacterController(e)`, `RemoveCharacterController(e)`, `GetCharacterControllerValue(e, "vitesseMax")` et `SetCharacterControllerValue(e, "facteurVitesse", 0.5)`.
 - **Les noms des réglages** : `vitesseMax`, `acceleration`, `freinage`, `controleAir`, `vitesseSaut`, `coyote`, `tamponSaut`, `penteMax`, `coupureSaut`, `graviteChute`, `flottement`, `chuteMax`, `vitesseGrimper`, `correctionCoin`, `chuteLourde`, `actif`.
-- **Seulement en lecture** : `auSol`, `grimpe`, `sauts`. Un nom inconnu rend faux, et le Journal dit pourquoi.
+- **Seulement en lecture** : `auSol`, `grimpe`, `sauts`, `penteGrimpe` (la pente de l'échelle : mètres de côté par mètre de haut, pour y poser les mains et les pieds). Un nom inconnu rend faux, et le Journal dit pourquoi.
 - **Les deux facteurs en jeu** (`facteurVitesse`, `facteurSaut`) ne s'enregistrent jamais : ils repartent à 1 à chaque partie.
 - **Les preuves** : `UnkenyEditor --banc-controle` et le banc des scripts (`--selftest`, cas a22).
