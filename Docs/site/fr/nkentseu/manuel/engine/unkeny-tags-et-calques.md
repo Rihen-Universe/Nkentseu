@@ -44,6 +44,7 @@ Plus bas, la **matrice de collision** (un tableau de cases) dit quels calques se
 - Trouver : `FindByTag("Ennemi")` rend le premier objet qui porte ce tag.
 - Reconnaître : `HasTag(objet, "Boss")` dit s'il porte ce tag.
 - Changer de calque : `SetLayer(objet, "Eau")`.
+- Passer devant ou derrière : `SetSortingOrder(objet, 3)`. C'est l'**ordre de dessin** (la plus grande couche passe devant), pas le calque : `SetLayer(objet, 13)` ne change pas l'ordre de dessin, il refuse un nombre. `GetSortingOrder(objet)` le relit. Sur une pièce à peau (os et peau), l'image et son maillage changent ensemble.
 
 Une caméra ne dessine que ses calques, et une lumière n'éclaire que les siens : ces choix sont dans les Détails.
 
@@ -54,4 +55,4 @@ Une caméra ne dessine que ses calques, et une lumière n'éclaire que les siens
 - **Dans les scripts** : `FindAllByTag`, `AddTag`, `RemoveTag`, `GetLayer`, `LayerMask("Sol, Eau")` et `Raycast` avec un masque, en C++, Lua, Python, C#, AngelScript et Blueprint.
 - **La physique** : deux corps dont les calques ne se touchent pas se traversent ; un déclencheur ignore aussi ces calques.
 - **Les rayons** voient par défaut tous les calques sauf « Ignorer les rayons ».
-- **Les preuves** : `UnkenyPlayer --banc-tags`, `UnkenyEditor --banc-tags-editeur` et le banc des scripts (`--selftest`, cas a20).
+- **Les preuves** : `UnkenyPlayer --banc-tags`, `UnkenyEditor --banc-tags-editeur` et le banc des scripts (`--selftest`, cas a20 ; l'ordre de dessin : cas a25).

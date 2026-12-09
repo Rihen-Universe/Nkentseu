@@ -44,6 +44,7 @@ Further down, the **collision matrix** (a table of boxes) says which layers touc
 - Find: `FindByTag("Ennemi")` returns the first object with that tag.
 - Recognise: `HasTag(object, "Boss")` says whether it carries that tag.
 - Change layer: `SetLayer(object, "Eau")`.
+- Move in front or behind: `SetSortingOrder(object, 3)`. This is the **drawing order** (the highest number is drawn in front), not the layer: `SetLayer(object, 13)` does not change the drawing order, it refuses a number. `GetSortingOrder(object)` reads it back. On a skinned piece (bones and skin), the image and its mesh change together.
 
 A camera only draws its own layers, and a light only lights its own: these choices are in the Détails.
 
@@ -54,4 +55,4 @@ A camera only draws its own layers, and a light only lights its own: these choic
 - **In scripts**: `FindAllByTag`, `AddTag`, `RemoveTag`, `GetLayer`, `LayerMask("Sol, Eau")` and `Raycast` with a mask, in C++, Lua, Python, C#, AngelScript and Blueprint.
 - **Physics**: two bodies whose layers do not touch pass through each other; a trigger ignores those layers too.
 - **Rays** see every layer by default except "Ignorer les rayons".
-- **The proofs**: `UnkenyPlayer --banc-tags`, `UnkenyEditor --banc-tags-editeur` and the script bench (`--selftest`, case a20).
+- **The proofs**: `UnkenyPlayer --banc-tags`, `UnkenyEditor --banc-tags-editeur` and the script bench (`--selftest`, case a20; the drawing order: case a25).
