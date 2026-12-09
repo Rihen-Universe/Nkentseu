@@ -295,6 +295,8 @@ float SampleLight3DCubeCookie(int idx, vec3 dir) {
 // Revision 20 (09/12/2026, hall-temps-reel-6) : le reflet plan du PBR (NkRefletPlanLire, plan du dessin dans normalMatrix[3]).
 // Revision 21 (09/12/2026, hall-temps-reel-15) : la rotation des prises du reflet plan par la phase du TAA, essayee en deux
 // jets et refutee (le reflet d'un emetteur fin trop concentre) ; l'horloge d'avant reste active (NkRefletPlanLire).
+// Revision 22 (09/12/2026, hall-temps-reel-17) : le reflet plan ecarte ses prises sous l'horizon du plan (reflectionFlags.z :
+// toutes, le chemin d'avant) ; la sonde des termes (NK_PBR_TERME, giDrapeaux.w + 4 k).
 #define NK_VOXEL_BORNES_UCAM 1
 // (cour-temps-reel-37) pas dans la passe des reflets (NK_SSR_PASSE : son bloc uCam peut etre celui de NkSsrPasse.glsli)
 #ifndef NK_SSR_PASSE
@@ -500,6 +502,17 @@ vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog) {
     // L'HORLOGE D'AVANT, REMISE (les deux jets refutes par (L2)) :
     float rot   = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * fract(uCam.time * 13.7) * 64.0,
                                                            vec2(0.06711056, 0.00583715))));
+    // (09/12/2026, hall-temps-reel-17) LES PRISES SOUS L'HORIZON DU PLAN NE VOIENT RIEN. Une prise qui monte a l'ecran (le
+    // long de axe) baisse l'elevation du reflet de 2 x la demi-direction (atan(t a)) ; sous 0, le reflet entre dans le plan :
+    // le sol le masque (le terme G de la table A, B le compte deja), et la cible miroir, a cet endroit de l'ecran, montre ce
+    // qui est DERRIERE le mur du fond (le jardin au soleil reflechi, que le vrai mur cache). Au rasant, ces prises faisaient
+    // le reflet du parquet du hall 17 fois trop clair (sonde NK_PBR_TERME=7, fenetre loin : 0,504 ; les seules prises qui
+    // descendent : 0,030 ; le mur du fond vu : 0,048). Elles sont ecartees, et la part couverte se compte sur les prises
+    // restantes (la sous-integrale du lobe hors du plan, comme le prefiltrage n.l > 0). uCam.reflectionFlags.z = 1
+    // (NK_REFLET_PLAN_SOUS_HORIZON=1, NkRender3D) : toutes les prises, le chemin d'avant (la contre-epreuve).
+    float elev0   = asin(clamp(dot(N, V), 0.0, 1.0)); // l'elevation du reflet au-dessus du plan
+    bool  horizon = uCam.reflectionFlags.z < 0.5;
+    float valides = 0.0;
     vec4  somme = vec4(0.0);
     for (int i = 0; i < 16; ++i) {
         float u   = min((float(i) + fract(rot * 0.618034 + float(i) * 0.381966)) / 16.0, 0.97);
@@ -508,11 +521,16 @@ vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog) {
         // vec2  o   = vec2(cos(phi), sin(phi)) * min(t * echPx, 256.0);
         // vec4  c   = textureLod(tEmissive, uv0 + o * etire, 0.0);
         vec2  o   = (trav * cos(phi) + axe * sin(phi)) * min(t * echPx, 256.0);
+        // (hall-temps-reel-17, DIAGNOSTIC fait) les seules prises qui descendent a l'ecran : 0,030 au lieu de 0,504 (ci-dessus)
+        // if (uCam.giDrapeaux.w > 35.5 && sin(phi) > 0.0) continue;
+        if (horizon && elev0 - 2.0 * atan(t * rog * rog) * sin(phi) <= 0.0) continue;
+        valides += 1.0;
         vec4  c   = textureLod(tEmissive, uv0 + o / ecran, 0.0);
         if (c.a > 0.5) somme += vec4(c.rgb, 1.0);
     }
     if (somme.a < 0.5) return vec4(0.0);
-    return vec4(somme.rgb / somme.a, somme.a / 16.0);
+    // return vec4(somme.rgb / somme.a, somme.a / 16.0);
+    return vec4(somme.rgb / somme.a, horizon ? somme.a / max(valides, 1.0) : somme.a / 16.0);
 }
 
 @stage(fragment)
@@ -662,6 +680,10 @@ void main() {
     if (miroirPlan) {
         vec3 camPl = uCam.camPos.xyz - 2.0 * (dot(plMiroir.xyz, uCam.camPos.xyz) + plMiroir.w) * plMiroir.xyz;
         V = normalize(camPl - vWorldPos);
+        // (09/12/2026, hall-temps-reel-17) ESSAI REFUTE : un seuil +2 mm (« le recepteur se dessine dans sa propre cible »)
+        // ne deplacait pas le parquet (fenetre loin 2,917 -> 2,949) : le recepteur n'y etait pas ; la cause etait les prises
+        // sous l'horizon du plan (NkRefletPlanLire). Le seuil d'avant reste.
+        // if (dot(plMiroir.xyz, vWorldPos) + plMiroir.w < (uCam.reflectionFlags.z > 0.5 ? -0.002 : 0.002)) discard;
         if (dot(plMiroir.xyz, vWorldPos) + plMiroir.w < -0.002) discard;
     }
     // (10/11/2026) LA NORMALE DU VERNIS : Ncc, LISSE (la « Coat Normal » de Cycles) ; la base peut s'en
@@ -1246,6 +1268,11 @@ void main() {
     // (10/11) le reflet par les sondes, garde pour le vernis (a = la part du ciel ; 1 : le ciel seul) et
     // le fondu dedans / dehors (1 : dehors, le terme d'avant)
     vec4 sdRfCC = vec4(0.0, 0.0, 0.0, 1.0);
+    // (hall-temps-reel-17) les termes gardes pour la sonde des termes (NK_PBR_TERME, a la fin) ; ils ne changent rien d'autre
+    vec3 dbgDif = vec3(0.0);
+    vec3 dbgSpec = vec3(0.0);
+    vec3 dbgEnvAvant = vec3(0.0);
+    vec3 dbgPoids = vec3(0.0);
     float sdFonduCC = 1.0;
     float sdBorne = 1.0; // (09/12/2026) ce que la carte de lumiere laisse du reflet des sondes (plus bas) ; le vernis la suit
     if (uCam.sondeMax.w > 1.5) {
@@ -1300,6 +1327,7 @@ void main() {
             // (hall-temps-reel-8) son poids F0 x A + B (ci-dessus) : envSpec est multiplie plus bas par Fi x A + B
             // if (rpR.a > 0.0) envSpec = mix(envSpec, rpR.rgb * (F0 * brdf.x + brdf.y) / max(Fi * brdf.x + brdf.y, vec3(1e-4)), rpR.a);
             // (hall-temps-reel-9) envSpec est multiplie plus bas par FiEnv x A + B : avec reflet_f0, le plan y garde F0 x A + B
+            dbgEnvAvant = envSpec; // (hall-temps-reel-17) le reflet des sondes, avant le reflet plan
             if (rpR.a > 0.0) envSpec = mix(envSpec, rpR.rgb * (F0 * brdf.x + brdf.y) / max(FiEnv * brdf.x + brdf.y, vec3(1e-4)), rpR.a);
             sdRfCC = sdRf;
         }
@@ -1311,7 +1339,9 @@ void main() {
         // rapport 0,904). Ajustement de la moyenne a 0,5 % pres : F0 + (1 - F0) x 0,028 x (1 - n.v)^4.
         // giDrapeaux.w >= 2 (NK_DIFFUS_FRESNEL_AVANT) : kDi d'avant (contre-epreuve).
         vec3 kDiSd = kDi;
-        if (clE.a > 0.5 && uCam.giDrapeaux.w < 1.5) {
+        // if (clE.a > 0.5 && uCam.giDrapeaux.w < 1.5) {
+        // (hall-temps-reel-17) .w porte aussi + 4 x k (NK_PBR_TERME) : le drapeau du diffus est son reste modulo 4
+        if (clE.a > 0.5 && mod(uCam.giDrapeaux.w, 4.0) < 1.5) {
             float kdNv = 1.0 - max(dot(N, V), 0.0);
             float kdNv2 = kdNv * kdNv;
             kDiSd = (vec3(1.0) - (F0 + (vec3(1.0) - F0) * (0.028 * kdNv2 * kdNv2))) * (1.0 - met);
@@ -1319,6 +1349,9 @@ void main() {
         // vec3 ambSd = (kDi * albedo * Esd * (1.0 / PI) + envSpec * (Fi * brdf.x + brdf.y)) * ao;
         // vec3 ambSd = (kDiSd * albedo * Esd * (1.0 / PI) + envSpec * (Fi * brdf.x + brdf.y)) * ao;
         vec3 ambSd = (kDiSd * albedo * Esd * (1.0 / PI) + envSpec * (FiEnv * brdf.x + brdf.y)) * ao; // (hall-temps-reel-9)
+        dbgDif = kDiSd * albedo * Esd * (1.0 / PI) * ao; // (hall-temps-reel-17) sonde des termes
+        dbgSpec = envSpec * (FiEnv * brdf.x + brdf.y) * ao;
+        dbgPoids = FiEnv * brdf.x + brdf.y;
         // LE FONDU (10/11) : dehors -- la part du ciel de la sphere des sondes, ou hors de la grille --
         // le terme d'avant (ciel + grille voxel) reprend la main : des sondes ne rendent jamais
         // l'exterieur pire que sans elles. Mode 4 : sans fondu (contre-epreuve).
@@ -1493,6 +1526,31 @@ void main() {
     if (uCam.ssrParams2.w > 1.5) color = vec3(ssrR.a, ssrR.a, ssrR.a);
     else if (uCam.ssrParams2.w > 0.5) color = ssrR.rgb * ssrR.a;
 #endif
+    // (09/12/2026, hall-temps-reel-17) LA SONDE DES TERMES (NK_PBR_TERME=k, giDrapeaux.w + 4 k ; NkRender3D) : l'image montre un
+    // seul terme, dans les unites de la scene (l'exposition et le reste du post s'appliquent ensuite) ; passe principale
+    // seulement (la passe miroir garde la vraie couleur : son image est lue par le reflet plan). 1 Lo (les lumieres) ;
+    // 2 le diffus ambiant cuit ; 3 son reflet (sondes ou plan, x poids) ; 4 le reflet plan x F0 A + B ; 5 le reflet des sondes
+    // avant le plan, x poids ; 6 vernis + emission ; 7 la radiance du reflet plan ; 8 celle des sondes avant le plan ; 9 la
+    // cible miroir au pixel, sans flou.
+    float kTerme = floor(uCam.giDrapeaux.w / 4.0 + 0.01);
+    if (kTerme > 0.5 && uCam.reflectionFlags.x < 0.5) {
+        if (kTerme < 1.5) color = Lo;
+        else if (kTerme < 2.5) color = dbgDif;
+        else if (kTerme < 3.5) color = dbgSpec;
+        else if (kTerme < 4.5) color = rpR.rgb * (F0 * brdf.x + brdf.y) * ao;
+        else if (kTerme < 5.5) color = dbgEnvAvant * dbgPoids * ao;
+        else if (kTerme < 6.5) color = ccContrib + emissive;
+        else if (kTerme < 7.5) color = rpR.rgb;
+        else if (kTerme < 8.5) color = dbgEnvAvant;
+        // else color = amb;
+        // 9 : l'image de la cible miroir AU PIXEL, sans flou (ce que le plan reflechit net ; recepteurs du plan seulement)
+        // else color = uMat.reflFloorFaceMode > 3.5 ? textureLod(tEmissive, gl_FragCoord.xy / max(uCam.viewport, vec2(1.0)), 0.0).rgb
+        //                                           : vec3(0.0);
+        // 9 (DIAGNOSTIC fait) : la radiance du reflet plan par les seules prises qui descendent a l'ecran (NkRefletPlanLire)
+        // else color = rpR.rgb;
+        else color = uMat.reflFloorFaceMode > 3.5 ? textureLod(tEmissive, gl_FragCoord.xy / max(uCam.viewport, vec2(1.0)), 0.0).rgb
+                                                  : vec3(0.0);
+    }
     // ── GARDE-FOU NaN / Inf (dernier rempart) ────────────────────────────────
     // Un seul pixel NaN ecrit dans la cible HDR contamine toute la chaine de BLOOM
     // (chaque down/up moyenne ses taps : le NaN se propage) et ressort en un gros

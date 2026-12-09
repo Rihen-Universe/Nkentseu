@@ -3794,8 +3794,15 @@ namespace nkentseu {
 					// (09/12/2026, hall-temps-reel-5) .w + 2 avec NK_DIFFUS_FRESNEL_AVANT=1 : le diffus cuit garde le Fresnel a
 					// l'angle de vue (kDi d'avant) au lieu de la loi du traceur (pbr.frag, contre-epreuve)
 					const char *kdAvant = env::GetEnvVar("NK_DIFFUS_FRESNEL_AVANT");
+				// (09/12/2026, hall-temps-reel-17) .w + 4 x k avec NK_PBR_TERME=k (1 a 9) : la SONDE DES TERMES du PBR, l'image
+				// montre un seul terme de l'eclairage (pbr.frag, la liste a la fin) ; sans la variable : 0, le chemin d'avant
+				const char *terme = env::GetEnvVar("NK_PBR_TERME");
+				const float32 kTerme = (terme && terme[0] >= '1' && terme[0] <= '9') ? (float32)(terme[0] - '0') : 0.f;
+				// cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mSondesCarte : 0.f, mSondesActives ? mSondesReflets : 0.f,
+				//						(brut && brut[0] == '1' ? 1.f : 0.f) + (kdAvant && kdAvant[0] == '1' ? 2.f : 0.f)};
 				cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mSondesCarte : 0.f, mSondesActives ? mSondesReflets : 0.f,
-										(brut && brut[0] == '1' ? 1.f : 0.f) + (kdAvant && kdAvant[0] == '1' ? 2.f : 0.f)};
+										(brut && brut[0] == '1' ? 1.f : 0.f) + (kdAvant && kdAvant[0] == '1' ? 2.f : 0.f) +
+											4.f * kTerme};
 			}
 			if (mVoxelAO && mVoxelAO->HasCustomBounds()) {
 				const NkVoxelAOConfig &vc = mVoxelAO->GetConfig();
@@ -3962,7 +3969,12 @@ namespace nkentseu {
 			// sont en Y inverse -> sample shadow incorrect).
 			// cb.reflectionFlags = {mPendingMirrorActive ? 1.f : 0.f, 0.f, 0.f, 0.f};
 			// (09/12/2026, hall-temps-reel-9) .y = le poids du reflet ambiant F0 x A + B (SetPoidsRefletF0, pbr.frag) ; 0 : d'avant
-			cb.reflectionFlags = {mPendingMirrorActive ? 1.f : 0.f, mPoidsRefletF0 ? 1.f : 0.f, 0.f, 0.f};
+			// cb.reflectionFlags = {mPendingMirrorActive ? 1.f : 0.f, mPoidsRefletF0 ? 1.f : 0.f, 0.f, 0.f};
+			// (09/12/2026, hall-temps-reel-17) .z = 1 avec NK_REFLET_PLAN_SOUS_HORIZON=1 : le reflet plan garde ses prises sous
+			// l'horizon du plan (le chemin d'avant, la contre-epreuve ; pbr.frag, NkRefletPlanLire)
+			const char *sousHorizon = env::GetEnvVar("NK_REFLET_PLAN_SOUS_HORIZON");
+			cb.reflectionFlags = {mPendingMirrorActive ? 1.f : 0.f, mPoidsRefletF0 ? 1.f : 0.f,
+								  (sousHorizon && sousHorizon[0] == '1') ? 1.f : 0.f, 0.f};
 			// Phase Planar Reflection fix : ecrire dans le bon UBO selon le mode.
 			// Sans cette redirection, Flush principal (qui suit FlushIntoRT)
 			// ecrasait le UBO main avec reflectionFlags=0 + view=real, perdant
