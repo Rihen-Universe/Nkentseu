@@ -3,6 +3,7 @@
 // NkMipmaps.cpp — voir NkMipmaps.h
 // =============================================================================
 #include "NkMipmaps.h"
+#include "NKMath/NkFunctions.h"
 
 namespace nkentseu {
 	namespace renderer {
@@ -160,6 +161,91 @@ namespace nkentseu {
 					}
 				}
 			}
+			/// Poids du filtre sinus cardinal fenetre (Lanczos, rayon 3) : sinc(x) * sinc(x / 3) pour |x| < 3.
+			static inline float PoidsLanczos(float x) {
+				if (x < 0.f)
+					x = -x;
+				if (x >= 3.f)
+					return 0.f;
+				if (x < 1e-6f)
+					return 1.f;
+				const float pi = 3.14159265358979f;
+				const float px = pi * x;
+				return (math::NkSin(px) / px) * (math::NkSin(px / 3.f) / (px / 3.f));
+			}
+
+			/// Reduction (sw x sh) -> (dw x dh) par un filtre passe-bas Lanczos 3 separable : le rayon du noyau est
+			/// multiplie par le rapport de reduction (la coupure suit la frequence du niveau d'arrivee), l'alpha est
+			/// PREMULTIPLIE, les bords sont repetes, les valeurs sont bornees a [0, 255].
+			static void ReduireLanczos(const uint8 *src, uint32 sw, uint32 sh, uint8 *dst, uint32 dw, uint32 dh,
+									   bool premultiplie, float elargir = 1.f) {
+				// passe horizontale -> tampon flottant (dw x sh x 4 : a*r, a*g, a*b, a ; ou r, g, b, a si non premultiplie)
+				NkVector<float> tmp;
+				tmp.Resize(static_cast<usize>(dw) * sh * 4u, 0.f);
+				const float rx = static_cast<float>(sw) / static_cast<float>(dw);
+				const float ry = static_cast<float>(sh) / static_cast<float>(dh);
+				const float ex = (rx > 1.f ? rx : 1.f) * elargir; // etalement du noyau
+				const float ey = (ry > 1.f ? ry : 1.f) * elargir;
+				for (uint32 y = 0; y < sh; ++y) {
+					for (uint32 x = 0; x < dw; ++x) {
+						const float c = (static_cast<float>(x) + 0.5f) * rx - 0.5f;
+						const int32 i0 = static_cast<int32>(c - 3.f * ex) - 1;
+						const int32 i1 = static_cast<int32>(c + 3.f * ex) + 1;
+						float acc[4] = {0.f, 0.f, 0.f, 0.f};
+						float ws = 0.f;
+						for (int32 i = i0; i <= i1; ++i) {
+							const float w = PoidsLanczos((static_cast<float>(i) - c) / ex);
+							if (w == 0.f)
+								continue;
+							const int32 ii = i < 0 ? 0 : (i >= static_cast<int32>(sw) ? static_cast<int32>(sw) - 1 : i);
+							const uint8 *p = src + (static_cast<usize>(y) * sw + static_cast<uint32>(ii)) * 4u;
+							const float a = premultiplie ? static_cast<float>(p[3]) / 255.f : 1.f;
+							acc[0] += w * a * p[0];
+							acc[1] += w * a * p[1];
+							acc[2] += w * a * p[2];
+							acc[3] += w * static_cast<float>(p[3]);
+							ws += w;
+						}
+						float *o = tmp.Data() + (static_cast<usize>(y) * dw + x) * 4u;
+						for (int32 k = 0; k < 4; ++k)
+							o[k] = acc[k] / ws;
+					}
+				}
+				// passe verticale puis de-premultiplication
+				for (uint32 y = 0; y < dh; ++y) {
+					const float c = (static_cast<float>(y) + 0.5f) * ry - 0.5f;
+					const int32 j0 = static_cast<int32>(c - 3.f * ey) - 1;
+					const int32 j1 = static_cast<int32>(c + 3.f * ey) + 1;
+					for (uint32 x = 0; x < dw; ++x) {
+						float acc[4] = {0.f, 0.f, 0.f, 0.f};
+						float ws = 0.f;
+						for (int32 j = j0; j <= j1; ++j) {
+							const float w = PoidsLanczos((static_cast<float>(j) - c) / ey);
+							if (w == 0.f)
+								continue;
+							const int32 jj = j < 0 ? 0 : (j >= static_cast<int32>(sh) ? static_cast<int32>(sh) - 1 : j);
+							const float *p = tmp.Data() + (static_cast<usize>(jj) * dw + x) * 4u;
+							acc[0] += w * p[0];
+							acc[1] += w * p[1];
+							acc[2] += w * p[2];
+							acc[3] += w * p[3];
+							ws += w;
+						}
+						for (int32 k = 0; k < 4; ++k)
+							acc[k] /= ws;
+						// alpha borne, couleur de-premultipliee (somme(a*c) / somme(a)) puis bornee
+						float a = acc[3] < 0.f ? 0.f : (acc[3] > 255.f ? 255.f : acc[3]);
+						uint8 *o = dst + (static_cast<usize>(y) * dw + x) * 4u;
+						o[3] = static_cast<uint8>(a + 0.5f);
+						const float an = a / 255.f;
+						for (int32 k = 0; k < 3; ++k) {
+							float v = (premultiplie && an > 1e-4f) ? acc[k] / an : acc[k];
+							v = v < 0.f ? 0.f : (v > 255.f ? 255.f : v);
+							o[k] = static_cast<uint8>(v + 0.5f);
+						}
+					}
+				}
+			}
 		} // namespace
 
 		static int32 gMutationBanc = 0;
@@ -193,9 +279,17 @@ namespace nkentseu {
 			for (uint32 l = 1; l < n; ++l) {
 				uint32 lw = 0, lh = 0;
 				NkMipLevelSize(w, h, l, lw, lh);
-				ReduireNiveau(src, sw, sh, dst, lw, lh, premultiplie);
-				if (l >= 2u) // le niveau 1 reste la moyenne exacte 2x2 (reduction par 2 : mesure du banc)
-					Adoucir(dst, lw, lh, premultiplie);
+				if (gMutationBanc == 4) // essai : Lanczos 3 depuis le niveau 0
+					ReduireLanczos(rgba, w, h, dst, lw, lh, premultiplie);
+				else if (gMutationBanc == 5) // essai : Lanczos 3 depuis le niveau precedent
+					ReduireLanczos(src, sw, sh, dst, lw, lh, premultiplie);
+				else if (gMutationBanc == 6) // essai : Lanczos 3 depuis le niveau 0, noyau elargi de 1,5 (coupure plus basse)
+					ReduireLanczos(rgba, w, h, dst, lw, lh, premultiplie, 1.5f);
+				else {
+					ReduireNiveau(src, sw, sh, dst, lw, lh, premultiplie);
+					if (l >= 2u) // le niveau 1 reste la moyenne exacte 2x2 (reduction par 2 : mesure du banc)
+						Adoucir(dst, lw, lh, premultiplie);
+				}
 				src = dst;
 				sw = lw;
 				sh = lh;
