@@ -322,11 +322,26 @@ namespace nkentseu {
 		bool NkTexture::LoadFromRGBA(NkIRenderer2D &renderer, const uint8 *rgba, uint32 width, uint32 height) {
 			if (!rgba || width == 0 || height == 0)
 				return false;
-			NkImage img;
-			if (!img.Create(width, height, math::NkColor(0, 0, 0, 0), 4))
+			// (gels-11) DIRECT : plus d'image intermediaire (un remplissage et une copie de moins sur toute la texture).
+			// Meme resultat que LoadFromImage sur du RGBA8 compact : une copie CPU, puis UN seul envoi au dorsal.
+			Destroy(); // libere l'ancien etat AVANT de remplir mCPUPixels
+			mRenderer = &renderer;
+			const usize octets = static_cast<usize>(width) * height * 4u;
+			mCPUPixels.Resize(octets, 0);
+			memcpy(mCPUPixels.Data(), rgba, octets);
+			mWidth = width;
+			mHeight = height;
+			if (!gTextureBackend.Create) {
+				logger.Warnf("[NkTexture] No backend registered, texture will be invalid for rendering");
 				return false;
-			memcpy(img.Pixels(), rgba, static_cast<usize>(width) * height * 4u);
-			return LoadFromImage(renderer, img);
+			}
+			mGPUId = CreerSurDorsal(mCPUPixels.Data());
+			if (!mGPUId) {
+				logger.Errorf("[NkTexture] Backend Create returned 0");
+				return false;
+			}
+			++gVivantesGPU;
+			return true;
 		}
 
 		// =============================================================================

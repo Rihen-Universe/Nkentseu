@@ -372,13 +372,17 @@ namespace nkentseu {
 
 					const usize n = static_cast<usize>(w) * static_cast<usize>(h);
 					mExpand.Resize(n * 4u);
+					// (gels-11) UN mot de 32 bits par pixel (blanc + alpha) au lieu de quatre octets : l'extension d'un atlas
+					// de 2048 x 2048 coutait 28 ms au fil de l'interface. Meme octets : R, G, B a 255, A en dernier
+					// (l'ordre d'octets est celui du processeur : petit-boutiste sur toutes nos cibles).
 					uint8 *d = mExpand.Data();
-					for (usize i = 0; i < n; ++i) {
-						d[i * 4u + 0u] = 255u;
-						d[i * 4u + 1u] = 255u;
-						d[i * 4u + 2u] = 255u;
-						// (antialiasing-2) le texte coupe : encre ou fond, au seuil de 50 %
-						d[i * 4u + 3u] = mTexteCoupe ? (gray[i] >= 128u ? 255u : 0u) : gray[i];
+					uint32 *d32 = reinterpret_cast<uint32 *>(d);
+					if (mTexteCoupe) { // (antialiasing-2) le texte coupe : encre ou fond, au seuil de 50 %
+						for (usize i = 0; i < n; ++i)
+							d32[i] = gray[i] >= 128u ? 0xFFFFFFFFu : 0x00FFFFFFu;
+					} else {
+						for (usize i = 0; i < n; ++i)
+							d32[i] = 0x00FFFFFFu | (static_cast<uint32>(gray[i]) << 24);
 					}
 
 					// Cherche l'atlas de police existant pour ce texId (UI, code, ...).
@@ -406,7 +410,10 @@ namespace nkentseu {
 						ft->tex = alloc.New<renderer::NkTexture>();
 						if (!ft->tex)
 							return false;
-						if (!ft->tex->Create(*mRenderer, static_cast<uint32>(w), static_cast<uint32>(h))) {
+						// (gels-11) la texture naît AVEC ses pixels, un seul envoi : avant, Create la faisait vide
+						// (remplissage + envoi) puis Update la recopiait et l'envoyait une seconde fois.
+						if (!ft->tex->LoadFromRGBA(*mRenderer, mExpand.Data(), static_cast<uint32>(w),
+												   static_cast<uint32>(h))) {
 							alloc.Delete(ft->tex);
 							ft->tex = nullptr;
 							return false;
@@ -415,6 +422,7 @@ namespace nkentseu {
 						ft->tex->SetFilter(filtre);
 						ft->w = w;
 						ft->h = h;
+						return true;
 					} else if (ft->tex->GetFilter() != filtre) {
 						// un changement en cours de route garde la meme taille, donc la meme texture : seul le filtre change
 						// (DX11 refait son echantillonneur a chaque SetFilter : seulement quand il change)
