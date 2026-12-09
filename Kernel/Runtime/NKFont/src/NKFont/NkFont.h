@@ -149,6 +149,10 @@ namespace nkentseu {
 			// ── Paramètres ────────────────────────────────────────────────────────
 			nkft_int32 texDesiredWidth = 0;
 			nkft_int32 texGlyphPadding = 2; ///< Padding recommandé ≥ 2 pour éviter le bleeding.
+			/// (09/12/2026, gels-9) Vrai : la texture n'a que la hauteur des rangées utilisées (au lieu d'un carré). Les glyphes
+			/// sont les mêmes, seule la place inutilisée disparaît (4096 x 4096 pour quinze polices du Markdown : 67 Mo de GPU chacune).
+			/// Faux (défaut) : le carré d'avant, à l'identique.
+			bool texHauteurAjustee = false;
 
 			// ── Mode SDF ──────────────────────────────────────────────────────────
 			bool sdfMode = false;

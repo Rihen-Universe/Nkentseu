@@ -50,6 +50,7 @@
 // -----------------------------------------------------------------------------
 
 #include "NkFontParser.h"
+#include "NkFontVerrou.h"
 #include <math.h>
 #include <string.h>
 
@@ -673,6 +674,7 @@ namespace nkentseu {
 		void NkMakeGlyphBitmapExact(const NkFontFaceInfo *info, nkft_uint8 *output, nkft_int32 outW, nkft_int32 outH,
 									nkft_int32 outStride, nkft_float32 scaleX, nkft_float32 scaleY, nkft_float32 shiftX,
 									nkft_float32 shiftY, NkGlyphId glyph) {
+			threading::NkScopedLock<threading::NkRecursiveMutex> verrou(NkFontVerrou()); // statiques du rasteriseur (gels-9)
 			if (!info || !output || outW <= 0 || outH <= 0) {
 				return;
 			}
@@ -1135,6 +1137,7 @@ namespace nkentseu {
 		void NkMakeGlyphBitmapCale(const NkFontFaceInfo *info, nkft_uint8 *output, nkft_int32 outW, nkft_int32 outH,
 								   nkft_int32 outStride, nkft_float32 scaleX, nkft_float32 scaleY, nkft_float32 shiftX,
 								   nkft_float32 shiftY, NkGlyphId glyph, const NkCalageVertical *c) {
+			threading::NkScopedLock<threading::NkRecursiveMutex> verrou(NkFontVerrou()); // statiques du rasteriseur (gels-9)
 			if (!c) {
 				NkMakeGlyphBitmapExact(info, output, outW, outH, outStride, scaleX, scaleY, shiftX, shiftY, glyph);
 				return;

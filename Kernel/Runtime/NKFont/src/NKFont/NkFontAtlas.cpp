@@ -11,6 +11,7 @@
 
 #include "NKFont/NkFont.h"
 #include "NKFont/Core/NkFontParser.h"
+#include "NKFont/Core/NkFontVerrou.h"
 #include "NKFont/Core/NkUtils.h"
 #include "NKLogger/NkLog.h"
 #include "NKMemory/NkAllocator.h"
@@ -404,6 +405,7 @@ namespace nkentseu {
 			logger.Info("[NkFontAtlas] Build():aucune fonte\n");
 			return false;
 		}
+		threading::NkScopedLock<threading::NkRecursiveMutex> verrou(nkfont::NkFontVerrou()); // tampons statiques : un fil a la fois (gels-9)
 		ClearTexData();
 
 		static nkfont::NkFontFaceInfo faceInfos[NK_FONT_ATLAS_MAX_FONTS];
@@ -588,6 +590,17 @@ namespace nkentseu {
 		if (!packOk) {
 			logger.Info("[NkFontAtlas] Build():packing echec\n");
 			return false;
+		}
+
+		if (texHauteurAjustee) { // (gels-9) la hauteur des rangees utilisees, au multiple de 4 : les glyphes ne bougent pas
+			nkft_int32 utile = 0;
+			for (nkft_uint32 i = 0; i < totalRects; ++i)
+				if (packRects[i].packed && packRects[i].y + packRects[i].h > utile)
+					utile = packRects[i].y + packRects[i].h;
+			utile += texGlyphPadding;
+			utile = (utile + 3) & ~3;
+			if (utile > 0 && utile < atlasH)
+				atlasH = utile;
 		}
 
 		texWidth = atlasW;
