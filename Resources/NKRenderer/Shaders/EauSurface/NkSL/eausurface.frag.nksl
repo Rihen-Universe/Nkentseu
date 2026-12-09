@@ -54,6 +54,19 @@ uniform CameraUBO {
     // vec4  fogHeight;
     // vec4  voxelMin;
     // vec4  voxelMax;
+    // (09/12/2026) la suite du bloc de pbr.frag.nksl, jusqu'aux drapeaux de la GI : le reflet d'une vitre par les sondes
+    vec4  fogColor;
+    vec4  fogParams;
+    vec4  _skyPad[24];
+    vec4  fogHeight;
+    vec4  voxelMin;
+    vec4  voxelMax;
+    vec4  sondeMin;
+    vec4  sondeMax;
+    mat4  ssrPadVue;
+    vec4  ssrPad1;
+    vec4  ssrPad2;
+    vec4  giDrapeaux;
 } uCam;
 
 @binding(set=1, binding=1)
@@ -107,6 +120,9 @@ uniform MaterialUBO {
 // @binding(set=0, binding=27) uniform sampler3D tVoxelOpacity;
 // #define NK_VOXEL_BORNES_UCAM 1
 // #include "Include/NkVoxelAO.glsli"
+// (09/12/2026) les sondes d'irradiance (le meme binding que le PBR)
+@binding(set=0, binding=1) uniform sampler3D tSondes;
+#include "Include/NkSondes.glsli"
 
 @stage(fragment)
 @entry
@@ -127,6 +143,14 @@ void main() {
     vec3 R    = reflect(-V, N);
     vec3 refl = textureLod(tEnvPrefilter, R, uMat.roughness * 4.0).rgb;
     if (uCam.viewOpts.w > 0.0) refl *= uCam.iblStrength * uCam.iblColor.rgb;
+    // (09/12/2026) LA VITRE DEDANS ne reflete pas le ciel : la ou R voit la piece, les sondes (la loi du PBR, envSpec) ;
+    // une porte vitree au fond d'un hall sortait grise. Seulement avec une carte de lumiere (giDrapeaux.y) : sans elle,
+    // le reflet d'avant.
+    if (uCam.giDrapeaux.y > 0.5 && uCam.sondeMax.w > 1.5) {
+        vec4 sdRf;
+        vec4 sdE = NkSondesEclairement(vWorldPos, N, V, R, sdRf);
+        refl = mix(sdRf.rgb * 0.31830989, refl, clamp(sdRf.a, 0.0, 1.0));
+    }
     // (08/12/2026, cour-temps-reel-22) INSTRUMENT DE BANC, pas un correctif : sous la seule variable de banc
     // NK_CONE_SPECULAIRE_MUTATION=1 (uCam.viewOpts.x = -1, NkRender3D.cpp), le reflet du cube s'eteint quand le rayon
     // reflechi descend (R.y < 0) : la difference avec le rendu sans la variable donne F x cube(R) de ces pixels et

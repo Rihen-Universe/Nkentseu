@@ -221,7 +221,10 @@ namespace nkentseu {
 				// texture 3D au binding 1 (a cote de la grille voxel, binding 27), et l'UBO camera porte
 				// leur grille (sondeMin = premiere sonde + pas, sondeMax = derniere sonde + mode :
 				// voir NkSondes.glsli). Texture invalide : eteintes. Sans appel, RIEN ne change.
-				void SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &premiere, const NkVec4f &derniere);
+				// (09/12/2026) `tranchesCarte` : les tranches de la CARTE DE LUMIERE rangees apres les sondes dans la meme
+				// texture (NkCarteLumiere.h) ; 0 : aucune, rien ne change.
+				void SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &premiere, const NkVec4f &derniere,
+							   float32 tranchesCarte = 0.f);
 				// (12/11/2026) LE MSAA : les echantillons de la passe Geometry (le graphe le dit a sa construction) ;
 				// 1 : rien ne change.
 				void SetSceneSamples(uint32 n) {
@@ -863,6 +866,7 @@ namespace nkentseu {
 				NkTextureHandle mSondesTex;
 				NkSamplerHandle mSondesSamp;
 				NkVec4f mSondesPremiere{0.f, 0.f, 0.f, 1.f}, mSondesDerniere{0.f, 0.f, 0.f, 2.f};
+				float32 mSondesCarte = 0.f; // (09/12/2026) les tranches de la carte de lumiere (giDrapeaux.y)
 				uint32 mSceneSamples = 1;	 // (12/11) MSAA de la passe Geometry
 				NkTextureHandle mSondesVide; // 1x1x1 : le binding 1 reste valide sans sondes
 				// (20/11/2026, trr15) les reflets dans l'ecran (SetSsr) ; mSsrLie : ce qui est lie a chaque jeu du

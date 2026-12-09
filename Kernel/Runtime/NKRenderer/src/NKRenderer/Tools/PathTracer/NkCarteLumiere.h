@@ -1,0 +1,117 @@
+#pragma once
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// -----------------------------------------------------------------------------
+// @File    NKRenderer/Tools/PathTracer/NkCarteLumiere.h
+// @License Proprietary - All Rights Reserved (see LICENSE)
+// -----------------------------------------------------------------------------
+//
+// =============================================================================
+//  LA CARTE DE LUMIERE CUITE PAR LE TRACEUR (09/12/2026)
+// =============================================================================
+//  Les sondes d'irradiance (NkSondesIrradiance.h) ne portent que la lumiere qui REVIENT des surfaces : un rayon ne
+//  touche jamais une source ponctuelle. Dans un interieur a centaines de petites lampes (gorges, rubans, lustre,
+//  spots), la lumiere DIRECTE manquait donc au temps reel, qui ne sait poser que 32 lumieres.
+//  Ici, chaque surface recoit un rectangle de texels ; chaque texel garde l'eclairement E de son point :
+//    - le DIRECT de toutes les sources, avec leurs ombres (NkTcEclairementDirect, au processeur) ;
+//    - l'INDIRECT (le ciel, les rebonds) : des rayons du traceur dans l'hemisphere, en cosinus (sur la carte graphique
+//      si elle est donnee), lisse entre points voisins de meme normale ; le direct, lui, n'est jamais lisse.
+//  Le soleil direct reste celui du temps reel.
+//  LE RANGEMENT : des TRANCHES AJOUTEES au volume des sondes (memes W et H, la profondeur grandit) : aucune liaison de
+//  plus. uv2 du sommet, en TEXELS : x = colonne + 0,5 ; y = (2 ny + tranche) x H + ligne + 0,5. Un sommet sans carte
+//  garde uv2 = 0 : il lit les sondes, comme avant. Les coins d'un triangle tombent au CENTRE de texels : le filtrage
+//  ne sort jamais de son rectangle (aucune marge).
+//  Le nuanceur qui la lit : Resources/NKRenderer/Shaders/Include/NkSondes.glsli (NkCarteLumiereLire).
+// =============================================================================
+
+#include "NKCore/NkTypes.h"
+#include "NKContainers/Sequential/NkVector.h"
+#include "NKRenderer/Core/NkRendererTypes.h"
+#include "NKRenderer/Tools/PathTracer/NkSondesIrradiance.h"
+
+namespace nkentseu {
+	namespace renderer {
+
+		/// Un maillage du monde (sommets NON partages entre triangles) ; `uv2` y est ecrit par NkClPlacer.
+		struct NkClMaillage {
+				NkVertex3D *sommets = nullptr;
+				usize nSommets = 0;
+				const uint32 *indices = nullptr;
+				usize nIndices = 0;
+				bool exclu = false; ///< garde les sondes (feuillage, verre, matiere emissive)
+		};
+
+		struct NkClReglages {
+				float32 texel = 0.04f;	///< metres par texel vises (le plus petit, avec `parMetre`)
+				int32 rayons = 128;		///< rayons de l'indirect par point
+				int32 tranchesMax = 96; ///< au-dela, le texel est elargi
+				float32 seuil = 0.002f; ///< une source sous cette part de l'eclairement n'a pas son propre rayon d'ombre
+				/// LE TEXEL SUIT LA DISTANCE : `parMetre` x la distance de la surface a l'oeil le plus proche de `yeux` (trois
+				/// flottants par oeil : les vues, les etapes d'une visite), entre `texel` et `texelMax`. 0 : un seul texel.
+				float32 parMetre = 0.f;
+				float32 texelMax = 0.16f;
+				NkVector<float32> yeux;
+				/// le lissage de l'indirect, en texels (0 : aucun) : borne a `lisseParDistance` x la distance moyenne des
+				/// surfaces vues (l'eclairement change plus vite pres d'un angle)
+				float32 lisse = 5.f;
+				float32 lisseParDistance = 0.3f;
+		};
+
+		struct NkClRect {
+				int32 x = 0, y = 0, tranche = 0, nu = 0, nv = 0;
+				usize premier = 0; ///< la place de son premier texel dans NkClAtlas::point
+		};
+
+		struct NkClAtlas {
+				int32 W = 0, H = 0, tranches = 0, base = 0; ///< `base` : 2 ny, la premiere tranche de la carte
+				float32 texel = 0.f;						///< le texel retenu
+				NkVector<NkClRect> rects;
+				NkVector<int32> point; ///< par texel des rectangles : l'index de son point
+				NkVector<float32> pos, nor;
+				NkVector<float32> tx; ///< par point : le texel de sa surface (m)
+				bool Pret() const {
+					return tranches > 0 && point.Size() > 0u;
+				}
+		};
+
+		struct NkClStats {
+				float64 msDirect = 0.0, msIndirect = 0.0, msFin = 0.0;
+				uint64 rayonsDirect = 0, rayonsIndirect = 0;
+				usize points = 0, texels = 0, caches = 0; ///< caches : points enfermes, repris de leurs voisins
+		};
+
+		/// Coupe les faces dont un cote depasse `cote` metres (un rectangle ne depasse pas une tranche : sans cela, le texel
+		/// d'un grand plafond grossit). Sommets NON partages, en entree comme en sortie ; un maillage a sommets partages
+		/// reste tel quel. Rend le nombre de triangles ajoutes.
+		usize NkClDiviser(NkVector<NkVertex3D> &sommets, NkVector<uint32> &indices, float32 cote);
+
+		/// Range les surfaces dans l'atlas et ecrit uv2. `g` : la grille que les sondes auront (W, H et la base en viennent).
+		bool NkClPlacer(const NkSdGrille &g, NkClMaillage *m, usize n, const NkClReglages &r, NkClAtlas &a);
+
+		/// Cuit la carte sur la scene PREPAREE du traceur et l'AJOUTE au volume des sondes deja cuit (`v.D` grandit).
+		/// `rayonsLot` : le traceur de la carte graphique (NkTcSondesGPU) ; nul ou refuse : le processeur.
+		bool NkClCuire(const NkClAtlas &a, const NkClReglages &r, const NkSdReglages &sondes,
+					   bool (*rayonsLot)(const float32 *, int32, const float32 *, int32, const uint64 *, float32,
+										 const NkTcReglages &, float32 *, float32 *, uint8 *, uint64 *),
+					   NkSdVolume &v, NkClStats *st, threading::NkThreadPool *groupe = nullptr);
+
+		/// LE BANC DU DIRECT, sur `n` points de l'atlas : par orientation (0 plafonds, 1 sols, 2 murs), la somme de la
+		/// luminance de reference (`tirages` points par source), de la cuisson, et de la cuisson mutee (`coin` de
+		/// NkTcEclairementDirect : la contre-epreuve). Critere : cuit / reference dans [0,97 ; 1,03] partout, la mutation
+		/// dehors. Rend faux sans scene preparee.
+		struct NkClBanc {
+				float64 reference[3] = {0.0, 0.0, 0.0}, cuit[3] = {0.0, 0.0, 0.0}, mute[3] = {0.0, 0.0, 0.0};
+				usize points[3] = {0, 0, 0};
+		};
+		bool NkClBancDirect(const NkClAtlas &a, const NkClReglages &r, usize n, int32 tirages, NkClBanc &b,
+							threading::NkThreadPool *groupe = nullptr);
+
+		/// LE FICHIER DE LA CARTE (une cuisson de plusieurs minutes ne se refait pas a chaque lancement). La cle porte tout ce
+		/// que la cuisson lit : les points, les reglages, la geometrie, les matieres, les sources, le soleil, le ciel (le
+		/// contenu des images des cartes n'y est pas : seulement leur chemin).
+		uint64 NkClCle(const NkClAtlas &a, const NkClReglages &r, const NkSdReglages &sondes, const NkScArchviz &s);
+		bool NkClEcrire(const char *chemin, uint64 cle, const NkClAtlas &a, const NkSdVolume &v);
+		/// Ajoute la carte du fichier au volume des sondes (comme NkClCuire) ; faux si absente, d'une autre cle ou tronquee.
+		bool NkClRelire(const char *chemin, uint64 cle, const NkClAtlas &a, NkSdVolume &v);
+
+	} // namespace renderer
+} // namespace nkentseu

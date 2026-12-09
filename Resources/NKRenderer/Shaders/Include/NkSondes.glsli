@@ -52,7 +52,7 @@ vec4 NkSondesEclairement(vec3 sdPos, vec3 sdNor, vec3 sdVue, vec3 sdRefl, out ve
     float sdPas = max(uCam.sondeMin.w, 1e-3);
     vec3 sdO = uCam.sondeMin.xyz;
     vec3 sdN = floor((uCam.sondeMax.xyz - sdO) / sdPas + vec3(0.5, 0.5, 0.5)) + vec3(1.0, 1.0, 1.0);
-    vec3 sdDims = vec3(sdN.x * 10.0, sdN.z * 10.0, sdN.y * 2.0);
+    vec3 sdDims = vec3(sdN.x * 10.0, sdN.z * 10.0, sdN.y * 2.0 + uCam.giDrapeaux.y); // (09/12) + la carte de lumiere
     float sdVis = (uCam.sondeMax.w < 2.5 || uCam.sondeMax.w > 3.5) ? 1.0 : 0.0;
     // le biais : vers la normale et vers l'oeil (Majercik 2019), une fraction du pas (0,5 : le point
     // sort de la couche de sondes collee a une surface ; 0,3 laissait des taches, essai du 10/11)
@@ -108,6 +108,25 @@ vec4 NkSondesEclairement(vec3 sdPos, vec3 sdNor, vec3 sdVue, vec3 sdRefl, out ve
     sdReflet = sdSw > 0.0 ? vec4(sdSommeR / sdSw, sdCielR / sdSw) : vec4(0.0, 0.0, 0.0, 1.0);
     float sdS = sdSw > 0.0 ? sdCiel / sdSw : 1.0;
     return vec4(sdSw > 0.0 ? sdSomme / sdSw : vec3(0.0, 0.0, 0.0), max(sdS, sdHors));
+}
+
+// (09/12/2026) LA CARTE DE LUMIERE (NKRenderer/Tools/PathTracer/NkCarteLumiere.h) : des tranches rangees APRES les
+// sondes dans la meme texture (uCam.giDrapeaux.y : leur nombre ; 0 : aucune). uv2 est en TEXELS : x = colonne + 0,5 ;
+// y = tranche x hauteur + ligne + 0,5. rgb = l'eclairement cuit (le direct des lampes, le ciel, les rebonds ; sans le
+// soleil direct) ; a = 1 si la surface a sa carte, 0 sinon (elle lit les sondes).
+vec4 NkCarteLumiereLire(vec2 clUv) {
+    vec4 clR = vec4(0.0, 0.0, 0.0, 0.0);
+    if (uCam.giDrapeaux.y > 0.5) {
+        vec3 clN = floor((uCam.sondeMax.xyz - uCam.sondeMin.xyz) / max(uCam.sondeMin.w, 1e-3) + vec3(0.5, 0.5, 0.5)) + vec3(1.0, 1.0, 1.0);
+        float clH = clN.z * 10.0;
+        float clB = clN.y * 2.0;
+        float clT = floor(clUv.y / clH);
+        if (clT >= clB) {
+            vec3 clUvw = vec3(clUv.x / (clN.x * 10.0), (clUv.y - clT * clH) / clH, (clT + 0.5) / (clB + uCam.giDrapeaux.y));
+            clR = vec4(textureLod(tSondes, clUvw, 0.0).rgb, 1.0);
+        }
+    }
+    return clR;
 }
 
 #endif // NK_SONDES_GLSLI

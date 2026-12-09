@@ -3432,6 +3432,122 @@ namespace nkentseu {
 			return true;
 		}
 
+		// (09/12/2026) L'ECLAIREMENT DIRECT D'UN POINT par TOUTES les sources de la scene (la carte de lumiere,
+		// NkCarteLumiere.cpp) : l'intensite, le cone et la distance de Directe, sans tirage. Les rayons d'ombre vont vers
+		// des points FIXES de la sphere de la source (un tetraedre) : aucun grain dans la carte.
+		bool NkTcEclairementDirect(const float32 p[3], const float32 n[3], float32 seuil, float32 rgb[3], uint64 *rayons,
+								   bool coin) {
+			Scene &g = G();
+			if (!g.prete || !p || !n || !rgb)
+				return false;
+			rgb[0] = rgb[1] = rgb[2] = 0.f;
+			const V3 o = Mk(p[0], p[1], p[2]), no = Mk(n[0], n[1], n[2]);
+			const usize ns = g.s.sources.Size();
+			const NkScSource *SRC = g.s.sources.Data();
+			auto part = [&](const NkScSource &q) { // l'eclairement sans ombre, sans couleur (Directe, « ph »)
+				const V3 dv = Mk(q.p[0], q.p[1], q.p[2]) - o;
+				const float32 c = Dot(no, dv);
+				if (c <= 0.f)
+					return 0.f;
+				const float32 d2 = Max(Dot(dv, dv), q.rayon * q.rayon + 1e-4f);
+				const float32 inv = 1.f / Racine(d2);
+				float32 ph = q.intensite * c * inv / d2;
+				if (q.type == 1) {
+					const float32 ca = -Dot(dv, Mk(q.dir[0], q.dir[1], q.dir[2])) * inv;
+					ph *= Max(0.f, Min(1.f, (ca - q.cosExt) / Max(1e-3f, (1.f - q.cosExt) * 0.15f)));
+				}
+				return ph;
+			};
+			float32 total = 0.f;
+			for (usize i = 0; i < ns; ++i)
+				total += part(SRC[i]);
+			if (!(total > 0.f))
+				return true;
+			static const float32 kCoins[4][3] = {{0.57735f, 0.57735f, 0.57735f},
+												 {-0.57735f, -0.57735f, 0.57735f},
+												 {-0.57735f, 0.57735f, -0.57735f},
+												 {0.57735f, -0.57735f, -0.57735f}};
+			V3 E{0.f, 0.f, 0.f}, reste{0.f, 0.f, 0.f}, tr{0.f, 0.f, 0.f};
+			if (seuil < 0.f) { // LA REFERENCE : chaque source, ses points au hasard sur la sphere (comme Directe)
+				const int32 tirages = (int32)Max(1.f, -seuil);
+				uint32 h = 2166136261u;
+				for (int32 k = 0; k < 3; ++k)
+					h = (h ^ (uint32)(int32)(p[k] * 8192.f)) * 16777619u;
+				auto alea = [&h]() {
+					h ^= h << 13;
+					h ^= h >> 17;
+					h ^= h << 5;
+					return (float32)(h >> 8) * (1.f / 16777216.f);
+				};
+				h |= 1u;
+				for (usize i = 0; i < ns; ++i) {
+					const NkScSource &q = SRC[i];
+					const float32 ph = part(q);
+					if (ph <= 0.f)
+						continue;
+					V3 t{0.f, 0.f, 0.f};
+					for (int32 k = 0; k < tirages; ++k) {
+						const float32 z = 1.f - 2.f * alea(), a = 2.f * kPi * alea(), rz = Racine(Max(0.f, 1.f - z * z));
+						const V3 dv = Mk(q.p[0], q.p[1], q.p[2]) + Mk(rz * math::NkCos(a), z, rz * math::NkSin(a)) * q.rayon - o;
+						const float32 dl = Racine(Max(Dot(dv, dv), 1e-8f));
+						t = t + Transmission(g, o, dv * (1.f / dl), dl - 2e-3f) * (1.f / (float32)tirages);
+					}
+					if (rayons)
+						*rayons += (uint64)tirages;
+					E = E + Mul(Mk(q.couleur[0], q.couleur[1], q.couleur[2]) * ph, t);
+				}
+				rgb[0] = E.x;
+				rgb[1] = E.y;
+				rgb[2] = E.z;
+				return true;
+			}
+			float32 vu = 0.f, pese = 0.f;
+			const NkScSource *prec = nullptr; // plusieurs cones au meme point (un spot decrit par anneaux) : une seule ombre
+			int32 precPoints = 0;
+			uint64 ry = 0;
+			for (usize i = 0; i < ns; ++i) {
+				const NkScSource &q = SRC[i];
+				const float32 ph = part(q);
+				if (ph <= 0.f)
+					continue;
+				const V3 c = Mk(q.couleur[0], q.couleur[1], q.couleur[2]) * ph;
+				if (ph < seuil * total) { // trop faible pour un rayon a elle : la visibilite moyenne des autres
+					reste = reste + c;
+					continue;
+				}
+				const int32 points = ph > 0.01f * total ? 4 : 1;
+				const bool meme = prec && precPoints >= points && prec->p[0] == q.p[0] && prec->p[1] == q.p[1] &&
+								  prec->p[2] == q.p[2] && prec->rayon == q.rayon;
+				if (!meme) {
+					tr = V3{0.f, 0.f, 0.f};
+					for (int32 k = 0; k < points; ++k) {
+						V3 cible = Mk(q.p[0], q.p[1], q.p[2]);
+						// un seul point : le CENTRE. Un coin fixe de la sphere, essaye et mesure (NkClBancDirect), perd 7 % sur les
+						// sols (0,927 de la reference contre 0,984) : il ne sert plus que de contre-epreuve
+						const int32 c4 = points > 1 ? k : (int32)((i * 2654435761ull >> 7) & 3ull);
+						if (points > 1 || coin)
+							cible = cible + Mk(kCoins[c4][0], kCoins[c4][1], kCoins[c4][2]) * q.rayon;
+						const V3 dv = cible - o;
+						const float32 dl = Racine(Max(Dot(dv, dv), 1e-8f));
+						++ry;
+						tr = tr + Transmission(g, o, dv * (1.f / dl), dl - 2e-3f) * (1.f / (float32)points);
+					}
+					prec = &q;
+					precPoints = points;
+				}
+				E = E + Mul(c, tr);
+				vu += ph * Lum(tr);
+				pese += ph;
+			}
+			E = E + reste * (pese > 0.f ? vu / pese : 1.f);
+			rgb[0] = E.x;
+			rgb[1] = E.y;
+			rgb[2] = E.z;
+			if (rayons)
+				*rayons += ry;
+			return true;
+		}
+
 		// =====================================================================
 		//  POUR LA CARTE GRAPHIQUE : la scene preparee, a plat (NkTraceurGPU.cpp)
 		// =====================================================================

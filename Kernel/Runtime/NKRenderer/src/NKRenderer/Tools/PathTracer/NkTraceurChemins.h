@@ -252,6 +252,13 @@ namespace nkentseu {
 		/// (matiere de transmission > 0,5) laisse passer sa teinte x 0,96, le milieu participant compris. `tr3` recoit la
 		/// teinte. Faux sans scene preparee. Sans etat partage.
 		bool NkTcTransmissionRayon(const float32 o[3], const float32 d[3], float32 tmax, float32 tr3[3]);
+		/// (09/12/2026) L'ECLAIREMENT DIRECT (E, unites de scene) du point `p` de normale `n` par TOUTES les sources de la
+		/// scene preparee, avec leurs ombres ; ni soleil ni ciel. Une source sous `seuil` x l'eclairement sans ombre n'a pas
+		/// son rayon : elle prend la visibilite moyenne des autres. Faux sans scene preparee. Sans etat partage.
+		/// `seuil` < 0 : LA REFERENCE du banc, -seuil points au hasard sur la sphere de chaque source, sans raccourci.
+		/// `coin` (contre-epreuve du banc, hors critere) : une source faible visee sur un coin de sa sphere, pas en son centre.
+		bool NkTcEclairementDirect(const float32 p[3], const float32 n[3], float32 seuil, float32 rgb[3], uint64 *rayons,
+								   bool coin = false);
 
 		bool NkTcFinaliserSommes(const NkTcCamera &cam, const NkTcReglages &r, const char *png, const float32 *o4, int32 spp,
 								 float64 msRendu, uint64 rayons, NkTcStats *stats);

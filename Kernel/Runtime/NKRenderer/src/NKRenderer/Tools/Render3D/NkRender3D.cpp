@@ -3286,9 +3286,10 @@ namespace nkentseu {
 		// (10/11/2026) LES SONDES D'IRRADIANCE au binding 1 (voir NkRender3D.h), a cote de la grille
 		// voxel (27) : les deux vivent ensemble. Une texture invalide les eteint (le volume vide).
 		void NkRender3D::SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &premiere,
-								   const NkVec4f &derniere) {
+								   const NkVec4f &derniere, float32 tranchesCarte) {
 			const bool actives = tex.IsValid() && samp.IsValid();
 			mSondesActives = actives;
+			mSondesCarte = actives ? tranchesCarte : 0.f;
 			mSondesTex = actives ? tex : NkTextureHandle{};
 			mSondesSamp = actives ? samp : NkSamplerHandle{};
 			mSondesPremiere = premiere;
@@ -3526,7 +3527,8 @@ namespace nkentseu {
 					NkVec4f ssrParams2;
 					// (08/12/2026, cour-temps-reel-37) LES DRAPEAUX DE LA GI (Include/NkVoxelAO.glsli, NkVoxelDrapeau), EN FIN de
 					// struct : .x = 0 le chemin d'avant (au bit), 1 le plan tangent geometrique des cones (NK_REALISTE_GI_PLAN=1),
-					// 2 drapeau sans effet (« K », la contre-epreuve) ; .yzw libres, a zero. Remplace la rustine de -36 (le
+					// 2 drapeau sans effet (« K », la contre-epreuve) ; .y (09/12/2026) : les tranches de la carte de lumiere, 0 sans
+					// elle ; .zw libres, a zero. Remplace la rustine de -36 (le
 					// drapeau dans la partie fractionnaire de voxelMax.w, l'echelle de la grille).
 					NkVec4f giDrapeaux;
 			};
@@ -3739,7 +3741,8 @@ namespace nkentseu {
 				if (const char *vp = env::GetEnvVar("NK_REALISTE_GI_PLAN"))
 					if (vp[0] != 0)
 						qPlan = (vp[0] == 'K' || vp[0] == 'k') ? 2.f : 1.f;
-				cb.giDrapeaux = NkVec4f{qPlan, 0.f, 0.f, 0.f};
+				// (09/12/2026) .y : les tranches de la carte de lumiere (Include/NkSondes.glsli) ; 0 : aucune
+				cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mSondesCarte : 0.f, 0.f, 0.f};
 			}
 			if (mVoxelAO && mVoxelAO->HasCustomBounds()) {
 				const NkVoxelAOConfig &vc = mVoxelAO->GetConfig();

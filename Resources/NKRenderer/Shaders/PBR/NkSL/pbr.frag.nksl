@@ -68,7 +68,8 @@ uniform CameraUBO {
 #endif
     // (08/12/2026, cour-temps-reel-37) LES DRAPEAUX DE LA GI (NkRender3D.cpp, PBRCamUBO::giDrapeaux) : .x = 0 le
     // chemin d'avant, 1 le plan geometrique des cones (NK_REALISTE_GI_PLAN=1), 2 sans effet (« K ») ; lus par
-    // NkVoxelDrapeau (Include/NkVoxelAO.glsli, NK_VOXEL_DRAPEAUX_UCAM)
+    // NkVoxelDrapeau (Include/NkVoxelAO.glsli, NK_VOXEL_DRAPEAUX_UCAM) ; .y = les tranches de la carte de lumiere
+    // (NkCarteLumiereLire, Include/NkSondes.glsli), 0 sans elle
     vec4  giDrapeaux;
 } uCam;
 
@@ -286,6 +287,8 @@ float SampleLight3DCubeCookie(int idx, vec3 dir) {
 // modification de Include/NkVoxelAO.glsli doit monter cette revision, sinon le cache
 // ressert l'ancien nuanceur. Revision de l'inclusion : 12 (10/11 : sondes au binding 1, dedans/dehors, reflexion ; NkSondes.glsli).
 // Revision 13 (08/12/2026, cour-temps-reel-37) : NkVoxelDrapeau lit uCam.giDrapeaux.x (NK_VOXEL_DRAPEAUX_UCAM).
+// Revision 14 (09/12/2026) : NkSondes.glsli lit la carte de lumiere (uCam.giDrapeaux.y, NkCarteLumiereLire).
+// Revision 15 (09/12/2026) : le reflet des lampes cuites sur les surfaces mates que la carte couvre (envSpec).
 #define NK_VOXEL_BORNES_UCAM 1
 // (cour-temps-reel-37) pas dans la passe des reflets (NK_SSR_PASSE : son bloc uCam peut etre celui de NkSsrPasse.glsli)
 #ifndef NK_SSR_PASSE
@@ -1051,7 +1054,11 @@ void main() {
     // GI à un rebond + AO en UN SEUL balayage de cônes : la grille de voxels
     // porte rgb = radiance réémise et a = opacité (cf. Include/NkVoxelAO.glsli),
     // donc l'AO est un produit dérivé du GI et ne coûte rien de plus.
-    vec4  voxGI = NkComputeVoxelGI(vWorldPos, N);
+    // (09/12/2026) LA CARTE DE LUMIERE (NkCarteLumiereLire) : la ou elle couvre la surface (clE.a = 1), elle porte deja
+    // le ciel, les rebonds et leurs occultations : ni cones de la grille voxel, ni fondu vers le terme d'avant.
+    vec4  clE = NkCarteLumiereLire(vUV2);
+    vec4  voxGI = vec4(0.0, 0.0, 0.0, 1.0);
+    if (clE.a < 0.5) voxGI = NkComputeVoxelGI(vWorldPos, N);
     float voxAO = voxGI.w;
     // L'ambiance porte une TEINTE (World Color de Blender) : blanc = neutre,
     // donc le comportement d'avant tant qu'on n'y touche pas.
@@ -1064,7 +1071,7 @@ void main() {
     // bit ; specEnv y est l'expression d'avant de la ligne des reflets dans l'ecran (NK_PBR_SSR).
     vec3 specEnv = pref * uCam.iblStrength * uCam.iblColor.rgb * voxAO;
     vec3 amb;
-    if (uCam.viewOpts.w > 0.0 && uCam.voxelMax.w > 1.5 && uCam.viewOpts.x > -0.5) {
+    if (uCam.viewOpts.w > 0.0 && uCam.voxelMax.w > 1.5 && uCam.viewOpts.x > -0.5 && clE.a < 0.5) {
         vec4 voxSp = NkVoxelSpeculaireNiveaux(vWorldPos, N, R, rog);
         specEnv = voxSp.xyz + (1.0 - voxSp.w) * pref * uCam.iblStrength * uCam.iblColor.rgb;
         amb = kDi*irr*albedo * ao * voxAO * uCam.iblStrength * uCam.iblColor.rgb
@@ -1104,6 +1111,7 @@ void main() {
         vec4 sdRf;
         vec4 sdE = NkSondesEclairement(vWorldPos, N, V, R, sdRf);
         vec3 Esd = sdE.rgb;
+        if (clE.a > 0.5) Esd = clE.rgb; // (09/12/2026) l'eclairement cuit au point, au lieu de celui des sondes voisines
         vec3 cielSpec = pref * uCam.iblStrength * uCam.iblColor.rgb;
         vec3 envSpec;
         if (uCam.sondeMax.w > 4.5) {
@@ -1116,6 +1124,10 @@ void main() {
             // LA REFLEXION PAR LES SONDES : la ou le reflet R ne voit pas le ciel, il voit la piece --
             // E(R)/pi, la radiance moyenne autour de R ; la ou il voit le ciel (une baie), l'IBL.
             envSpec = mix(sdRf.rgb * (1.0 / PI), cielSpec, clamp(sdRf.a, 0.0, 1.0));
+            // (09/12/2026) LE REFLET DES LAMPES CUITES : les sondes ne portent que l'indirect ; ce que la carte recoit de plus
+            // qu'elles est la lumiere directe des lampes. Son reflet sur une surface mate vaut en moyenne cette radiance
+            // (E / pi : le lobe couvre l'hemisphere) ; sous 0,15 de rugosite, un lobe etroit ne la voit que par eclats : rien.
+            if (clE.a > 0.5) envSpec += max(clE.rgb - sdE.rgb, vec3(0.0)) * (1.0 / PI) * smoothstep(0.15, 0.5, rog);
 #ifdef NK_PBR_SSR
             // (trr15) LE REPLI : les sondes (et le ciel par la baie) la ou l'ecran ne sait pas ; le reflet dans l'ecran ailleurs
             envSpec = mix(envSpec, ssrR.rgb, ssrR.a);
@@ -1141,6 +1153,7 @@ void main() {
             float sdLSondes = max(dot(ambSd, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
             fondu *= smoothstep(0.05, 0.25, voxAO) * smoothstep(0.5, 1.0, sdLAvant / sdLSondes);
         }
+        if (clE.a > 0.5) fondu = 0.0; // (09/12/2026) la carte de lumiere sait deja ou est le ciel
         amb = mix(ambSd, amb, fondu);
         sdFonduCC = fondu;
     }
