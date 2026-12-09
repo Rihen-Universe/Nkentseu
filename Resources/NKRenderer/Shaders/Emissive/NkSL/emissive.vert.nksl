@@ -31,6 +31,9 @@ uniform ObjectUBO {
 @location(1) out vec3 vNormal;
 @location(2) out vec2 vUV;
 @location(3) out vec4 vColor;
+// (09/12/2026, hall-temps-reel-14) la distance au plan du point REEL dans la passe miroir d'un plan quelconque (le plan du
+// dessin dans uObj.normalMatrix[3], comme pbr.vert) ; -1 hors de cette passe
+@location(4) out float vPlanDist;
 
 @stage(vertex)
 @entry
@@ -46,5 +49,11 @@ void main() {
     vNormal       = N_real;
     vUV           = aUV;
     vColor        = aColor * uObj.tint;
+    // (09/12/2026, hall-temps-reel-14) le point dessine est le MIROIR du point reel (modele = miroir x transformation) : sa
+    // distance signee au plan est l'opposee de celle du point reel
+    vPlanDist     = -1.0;
+    vec4 plMiroir = uObj.normalMatrix[3];
+    if (uCam.reflectionFlags.x > 0.5 && dot(plMiroir.xyz, plMiroir.xyz) > 0.25)
+        vPlanDist = max(-(dot(plMiroir.xyz, wp_mirror.xyz) + plMiroir.w), 0.0);
     gl_Position   = uCam.viewProj * wp_mirror;
 }

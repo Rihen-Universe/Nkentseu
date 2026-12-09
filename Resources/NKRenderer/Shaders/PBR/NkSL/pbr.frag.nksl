@@ -293,6 +293,8 @@ float SampleLight3DCubeCookie(int idx, vec3 dir) {
 // Revision 18 (09/12/2026) : leur marche en occupation continue (aucune dechirure), et le repli par la lumiere cuite au point.
 // Revision 19 (09/12/2026, hall-temps-reel-5) : le diffus cuit (carte de lumiere) suit le Fresnel du traceur, F(v.h) moyen (kDiSd).
 // Revision 20 (09/12/2026, hall-temps-reel-6) : le reflet plan du PBR (NkRefletPlanLire, plan du dessin dans normalMatrix[3]).
+// Revision 21 (09/12/2026, hall-temps-reel-15) : la rotation des prises du reflet plan par la phase du TAA, essayee en deux
+// jets et refutee (le reflet d'un emetteur fin trop concentre) ; l'horloge d'avant reste active (NkRefletPlanLire).
 #define NK_VOXEL_BORNES_UCAM 1
 // (cour-temps-reel-37) pas dans la passe des reflets (NK_SSR_PASSE : son bloc uCam peut etre celui de NkSsrPasse.glsli)
 #ifndef NK_SSR_PASSE
@@ -474,6 +476,28 @@ vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog) {
         if (dot(dA, dA) > 1e-8) axe = normalize(dA);
     }
     vec2  trav  = vec2(-axe.y, axe.x) * nv;
+    // (avant hall-temps-reel-15 : l'horloge murale ; deux courses capturaient a des temps differents, 12 % des pixels du
+    // parquet differaient)
+    // float rot   = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * fract(uCam.time * 13.7) * 64.0,
+    //                                                        vec2(0.06711056, 0.00583715))));
+    // (09/12/2026, hall-temps-reel-15) LA ROTATION PAR LA PHASE DU TAA : la gigue de la projection (proj[2][0], proj[2][1],
+    // ramenee en pixels) change a chaque image et revient toutes les 8 phases : l'anticrenelage temporel moyenne toujours
+    // des prises differentes, et deux courses capturees a la meme phase rendent la meme image. Sans gigue : une rotation fixe.
+    // 1er jet, RETIRE (hall-temps-reel-15) : deterministe (r2a = r2b au pixel) mais le reflet du filet lumineux dans le
+    // parquet sortait plus concentre que le traceur ((L2) 1,71 pour [0,38 ; 1,53]) : ses 8 phases, tirees d'un melange des
+    // deux gigues, se groupaient.
+    // float phaseTaa = fract(dot(vec2(uCam.proj[2][0], uCam.proj[2][1]) * ecran, vec2(0.7548777, 0.5698403)) + 0.5);
+    // float rot   = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * phaseTaa * 64.0,
+    //                                                        vec2(0.06711056, 0.00583715))));
+    // 2e jet, RETIRE (hall-temps-reel-15) : le NUMERO de la phase (la gigue en x, Halton de base 2 : 8 valeurs distinctes)
+    // comme indice d'image du bruit de gradient entrelace : deterministe aussi (r3a = r3b au pixel), et (L2) 1,706, ROUGE
+    // de meme. Ce n'est pas le groupement des phases : HUIT rotations seulement, chacune liee a sa gigue, concentrent le
+    // reflet d'un emetteur fin ; l'horloge en donnait une neuve a chaque image. Piste : une horloge DETERMINISTE (le numero
+    // d'image depuis le debut de la mesure, l'historique du TAA remis a zero a ce moment) au lieu de l'horloge murale.
+    // float phaseTaa = floor((uCam.proj[2][0] * ecran.x * 0.5 + 0.5) * 16.0 + 0.5);
+    // float rot   = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * phaseTaa,
+    //                                                        vec2(0.06711056, 0.00583715))));
+    // L'HORLOGE D'AVANT, REMISE (les deux jets refutes par (L2)) :
     float rot   = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * fract(uCam.time * 13.7) * 64.0,
                                                            vec2(0.06711056, 0.00583715))));
     vec4  somme = vec4(0.0);

@@ -7,6 +7,8 @@
 @location(1) in vec3 vNormal;
 @location(2) in vec2 vUV;
 @location(3) in vec4 vColor;
+// (09/12/2026, hall-temps-reel-14) la distance au plan du point reel (emissive.vert.nksl) ; -1 hors de la passe miroir
+@location(4) in float vPlanDist;
 @location(0) out vec4 fragColor;
 
 // Meme layout que NkPBRParams (upload C++ type-aware, cf. NkMaterialSystem).
@@ -41,5 +43,10 @@ void main() {
     // Texture emissive (blanche par defaut) x couleur x intensite du materiau.
     vec3 emissive = texture(tEmissive, vUV).rgb * uMat.emissive.rgb * uMat.emissiveStrength;
     // Un soupcon d'albedo pour garder la silhouette lisible quand emission=0.
-    fragColor = vec4(albSamp.rgb * 0.05 + emissive, alpha);
+    // fragColor = vec4(albSamp.rgb * 0.05 + emissive, alpha); // (avant hall-temps-reel-14)
+    // (09/12/2026, hall-temps-reel-14) passe miroir d'un plan quelconque : un opaque ecrit 1 + sa distance au plan, comme
+    // pbr.frag (l'alpha 1 d'avant faisait lire une distance nulle a NkRefletPlanLire : le reflet d'un emetteur n'etait
+    // jamais floute, une ligne d'un pixel sur le parquet). Hors de cette passe (vPlanDist < 0) : l'alpha d'avant.
+    float aOut = (vPlanDist >= 0.0 && alpha > 0.999) ? 1.0 + vPlanDist : alpha;
+    fragColor = vec4(albSamp.rgb * 0.05 + emissive, aOut);
 }

@@ -68,6 +68,10 @@ void main() {
     float F0  = f0r * f0r;
     float F   = F0 + (1.0 - F0) * pow(1.0 - cosV, 5.0);
 
-    vec3 T = teinte * teinte * (0.96 * (1.0 - F));
+    // vec3 T = teinte * teinte * (0.96 * (1.0 - F)); // (avant hall-temps-reel-15 : une seule interface)
+    // (09/12/2026, hall-temps-reel-15) LA LAME A DEUX FACES (uMat.clearcoatRough > 0,5, voir eausurface.frag.nksl) : la
+    // part transmise par les deux interfaces et leurs reflexions internes, (1 - F) / (1 + F), le complement de 2F / (1 + F)
+    float Tl = uMat.clearcoatRough > 0.5 ? (1.0 - F) / (1.0 + F) : 1.0 - F;
+    vec3 T = teinte * teinte * (0.96 * Tl);
     fragColor = vec4(clamp(T, vec3(0.0), vec3(1.0)), 1.0);
 }
