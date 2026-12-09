@@ -1199,6 +1199,86 @@ namespace nkentseu {
 			outBias = B / float(numSamples);
 		}
 
+		// (09/12/2026, hall-temps-reel-10) LA TABLE (A, B) DU TRACEUR : la meme integrale que IntegrateBRDF, avec l'ombrage
+		// que le traceur de chemins prend (NkTraceurChemins.cpp G1 : Smith SEPARABLE exact, a2 = rugosite^4) au lieu de
+		// l'approximation de Karis (k = a/2), qui le sous-estime au rasant (G1 exact 0,775 contre 0,667 a rugosite 0,5,
+		// n.v 0,2). 256 echantillons : a 1 % de 16 384 (outils/table_ab.py, mesures/c_echantillons.txt).
+		static inline float G1SmithExact(float c, float a2) {
+			return 2.f * c / (c + math::NkSqrt(a2 + (1.f - a2) * c * c) + 1e-12f);
+		}
+		static inline void IntegrateBRDFTraceur(float NoV, float roughness, uint32 numSamples, float &outScale,
+												float &outBias) {
+			const float Vx = math::NkSqrt(math::NkMax(0.f, 1.f - NoV * NoV));
+			const float Vz = NoV;
+			const float a2 = (roughness * roughness) * (roughness * roughness);
+			float A = 0.f;
+			float B = 0.f;
+			for (uint32 i = 0; i < numSamples; i++) {
+				float xiX, xiY;
+				Hammersley(i, numSamples, xiX, xiY);
+				float Hx, Hy, Hz;
+				ImportanceSampleGGX(xiX, xiY, roughness, 0.f, 0.f, 1.f, Hx, Hy, Hz);
+				float VoH = Vx * Hx + Vz * Hz;
+				const float Lz = 2.f * VoH * Hz - Vz;
+				const float NoL = math::NkMax(Lz, 0.f);
+				const float NoH = math::NkMax(Hz, 0.f);
+				VoH = math::NkMax(VoH, 0.f);
+				if (NoL > 0.f) {
+					const float G = G1SmithExact(NoV, a2) * G1SmithExact(NoL, a2);
+					const float G_Vis = (G * VoH) / math::NkMax(NoH * NoV, 1e-6f);
+					const float Fc = math::NkPow(1.f - VoH, 5.f);
+					A += (1.f - Fc) * G_Vis;
+					B += Fc * G_Vis;
+				}
+			}
+			outScale = A / float(numSamples);
+			outBias = B / float(numSamples);
+		}
+		// la table entiere (x = n.v, y = rugosite, comme celle d'avant), en octets ARRONDIS (la table d'avant tronque)
+		static void RemplirTableBrdfTraceur(uint8 *donnees, uint32 taille, ::nkentseu::threading::NkThreadPool &pool) {
+			pool.ParallelFor(
+				taille,
+				[&](nk_size yi) {
+					const uint32 y = (uint32)yi;
+					const float roughness = (float(y) + 0.5f) / float(taille);
+					for (uint32 x = 0; x < taille; x++) {
+						const float NoV = (float(x) + 0.5f) / float(taille);
+						float A = 0.f;
+						float B = 0.f;
+						IntegrateBRDFTraceur(NoV, roughness, 256u, A, B);
+						const uint32 idx = (y * taille + x) * 2u;
+						donnees[idx + 0] = (uint8)(NkClamp(A, 0.f, 1.f) * 255.f + 0.5f);
+						donnees[idx + 1] = (uint8)(NkClamp(B, 0.f, 1.f) * 255.f + 0.5f);
+					}
+				},
+				/*grainSize=*/8);
+			pool.Join();
+		}
+		// la cle du cache disque : sans la table du traceur, celle d'avant
+		static uint32 IBLCleTable(uint32 h, bool traceur) {
+			return traceur ? (h ^ 0x54524143u) * 0x01000193u : h; // 'TRAC'
+		}
+
+		void NkEnvironmentSystem::SetTableBrdfTraceur(bool traceur) {
+			if (traceur == mTableBrdfTraceur)
+				return;
+			mTableBrdfTraceur = traceur;
+			if (!mBrdfLUT.IsValid() || !mDevice)
+				return;
+			const uint32 lutSize = mCfg.brdfLUTSize > 0 ? mCfg.brdfLUTSize : 256;
+			if (!traceur) {
+				// retour a la table d'avant : celle qu'on garde si elle est la, sinon au prochain ciel
+				if (mLutFaite && !mLutGardeeTraceur && mLutGardee.Size() == (usize)lutSize * lutSize * 2u)
+					mDevice->WriteTexture(mBrdfLUT, mLutGardee.Data());
+				return;
+			}
+			NkVector<uint8> table;
+			table.Resize((usize)lutSize * lutSize * 2u);
+			RemplirTableBrdfTraceur(table.Data(), lutSize, ::nkentseu::threading::NkThreadPool::GetGlobal());
+			mDevice->WriteTexture(mBrdfLUT, table.Data());
+			NkPrintfSortie("[environnement] TABLE BRDF DU TRACEUR (Smith separable exact, 256 echantillons) ecrite\n");
+		}
+
 		NkEnvironmentSystem::~NkEnvironmentSystem() {
 			Shutdown();
 		}
@@ -1724,6 +1804,7 @@ namespace nkentseu {
 			// kIBLVersionDemi), tampons de 8 octets par texel. Sans la variable, la cle et le fichier sont ceux d'avant, au bit.
 			// Avant : if (mCfg.enableCache && !mEcritureDifferee && !demi29) -- le cache etait saute sous la variable.
 			hash = IBLCleDemi(hash, demi29);
+			hash = IBLCleTable(hash, mTableBrdfTraceur); // (hall-temps-reel-10) sans la table du traceur : la cle d'avant
 			if (mCfg.enableCache && !mEcritureDifferee) { // (trr8) pas de cache disque pour un ciel de fond
 				auto path = IBLCachePath(mCfg.cacheDir, hash);
 				if (TryLoadIBLCache(path, hash, mDevice, mBrdfLUT, mIrradiance, mPrefilter, irrSize, prefSize, prefMips,
@@ -1742,10 +1823,22 @@ namespace nkentseu {
 			// (18/11/2026, trr8) la LUT ne depend pas du ciel : deja ecrite a cette taille, elle n'est ni recalculee ni
 			// reecrite (ses octets sont gardes pour le cache disque) ; NK_IBL_SYNCHRONE=1 la recalcule (contre-epreuve)
 			static const bool sLutChaqueFois = getenv("NK_IBL_SYNCHRONE") != nullptr;
-			const bool lutGardee = !sLutChaqueFois && mLutFaite && mLutTaille == lutSize && mLutGardee.Size() == lutData.size();
+			// const bool lutGardee = !sLutChaqueFois && mLutFaite && mLutTaille == lutSize && mLutGardee.Size() == lutData.size();
+			// (hall-temps-reel-10) la table gardee doit etre celle qu'on demande (la table du traceur ou celle d'avant)
+			const bool lutGardee = !sLutChaqueFois && mLutFaite && mLutTaille == lutSize && mLutGardee.Size() == lutData.size() &&
+								   mLutGardeeTraceur == mTableBrdfTraceur;
 			if (lutGardee)
 				memory::NkMemCopy(lutData.data(), mLutGardee.Data(), mLutGardee.Size());
-			if (mBrdfLUT.IsValid() && !lutGardee) {
+			if (mBrdfLUT.IsValid() && !lutGardee && mTableBrdfTraceur) {
+				// (hall-temps-reel-10) la table du traceur (SetTableBrdfTraceur)
+				RemplirTableBrdfTraceur(lutData.data(), lutSize, pool);
+				EcrireIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
+				mLutGardee.Resize(lutData.size());
+				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
+				mLutTaille = lutSize;
+				mLutFaite = true;
+				mLutGardeeTraceur = true;
+			} else if (mBrdfLUT.IsValid() && !lutGardee) {
 				const uint32 N = 32;
 				pool.ParallelFor(
 					lutSize,
@@ -1768,6 +1861,7 @@ namespace nkentseu {
 				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
 				mLutTaille = lutSize;
 				mLutFaite = true;
+				mLutGardeeTraceur = false; // (hall-temps-reel-10)
 			}
 			tC4 = NkChrono::Now();
 
@@ -1998,6 +2092,7 @@ namespace nkentseu {
 			mix(kIBLVersion);
 			mix(0x48445201u); // marker "HDR1" pour ne pas collisionner avec LoadProcedural
 			hash = IBLCleDemi(hash, demiHdr); // (cour-temps-reel-32) sans la variable : la cle d'avant
+			hash = IBLCleTable(hash, mTableBrdfTraceur); // (hall-temps-reel-10) sans la table du traceur : la cle d'avant
 			const uint32 octetsTexel = demiHdr ? 8u : 4u; // (cour-temps-reel-32) RGBA16F sous la variable, RGBA8 sinon
 
 			auto &pool = ::nkentseu::threading::NkThreadPool::GetGlobal();
@@ -2045,7 +2140,11 @@ namespace nkentseu {
 
 			// ── BRDF LUT (identique a LoadProcedural — universel) ───────────
 			std::vector<uint8_t> lutData(lutSize * lutSize * 2);
-			if (mBrdfLUT.IsValid()) {
+			if (mBrdfLUT.IsValid() && mTableBrdfTraceur) {
+				// (hall-temps-reel-10) la table du traceur (SetTableBrdfTraceur)
+				RemplirTableBrdfTraceur(lutData.data(), lutSize, pool);
+				mDevice->WriteTexture(mBrdfLUT, lutData.data());
+			} else if (mBrdfLUT.IsValid()) {
 				const uint32 N = 32;
 				pool.ParallelFor(
 					lutSize,

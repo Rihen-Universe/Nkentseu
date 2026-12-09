@@ -208,6 +208,13 @@ namespace nkentseu {
 				float32 bloomThreshold = 1.f;
 				float32 bloomStrength = 1.5f;	// intensite de la halo
 				uint32 bloomPasses = 6;
+				// (09/12/2026, hall-temps-reel-5) LE HALO DU TRACEUR (NkFinitionImage, Halo) : > 0, la loi du traceur, son
+				// rayon en fraction de la HAUTEUR rendue. Le seuil se lit alors en lumiere EXPOSEE (bloomThreshold /
+				// exposition, sans le blanc d'ACES : le traceur irradie des 1, le temps reel des 7,24) et les six niveaux de
+				// la remontee sont ponderes pour rendre trois gaussiennes r, 2r, 4r (0,5 0,3 0,2) au lieu de l'eparpillement
+				// unique (0,7 : 55 % de l'energie dans les 4 premiers pixels, le traceur 28 % ; outils\halo_sim.py du
+				// chantier). 0 : le halo d'avant, au bit.
+				float32 bloomRayonTraceur = 0.f;
 				// SSAO (ground-truth ambient occlusion)
 				bool ssao = true;
 				float32 ssaoRadius = 0.5f; // en METRES depuis la v1 (rayon monde projete)

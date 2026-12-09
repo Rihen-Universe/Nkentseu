@@ -282,6 +282,14 @@ namespace nkentseu {
 				NkString DumpDOT() const;
 				NkString DumpTimings() const;
 
+				// (09/12/2026, hall-temps-reel-12) LE CHRONO GPU D'UNE PASSE HORS DU GRAPHE (NK_CHRONO_PASSES, la meme table
+				// que les passes du graphe, rapportee avec elles par « [CHRONO-GPU] ») : la passe miroir des reflets plans,
+				// rendue avant le graphe, dans le meme cmd. ChronoDebutHors rend l'indice du chrono, -1 sans la variable ;
+				// avec NK_CHRONO_PASSES_MUTATION, le chrono est ferme aussitot (passe VIDE, la contre-epreuve) et rend -1.
+				// ChronoFinHors(cmd, -1) ne fait rien. Sans la variable : rien n'est ecrit.
+				static int32 ChronoDebutHors(NkICommandBuffer *cmd, const char *nom);
+				static void ChronoFinHors(NkICommandBuffer *cmd, int32 chrono);
+
 				bool IsCompiled() const noexcept {
 					return mCompiled;
 				}

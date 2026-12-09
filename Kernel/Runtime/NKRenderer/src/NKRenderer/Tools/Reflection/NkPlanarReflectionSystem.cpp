@@ -128,6 +128,29 @@ namespace nkentseu {
 				const bool needsBack = p.desc.twoSided || p.desc.faceMode == NkPlanarFaceMode::BOTH ||
 									   p.desc.faceMode == NkPlanarFaceMode::BACK_ONLY;
 
+				// (09/12/2026, hall-temps-reel-6) LA CIBLE PBR (NkPlanarReflectionDesc::pbr) : une passe, le plan avec chaque
+				// dessin (planPbr), le RT efface a alpha 0 (rien de reflechi), puis le slot « emissive » de chaque cible
+				// et reflFloorFaceMode = 4 (pbr.frag, NkRefletPlanLire). Le chemin d'avant ci-dessous reste tel quel.
+				if (p.desc.pbr) {
+					const NkMat4f mirror = BuildMirrorMatrix(N, d);
+					const NkMat4f mirrorViewProj = ctx.camera.GetViewProj() * mirror;
+					const NkVec4f clipPlane{N.x, N.y, N.z, d};
+					r3d->SetMirrorViewProj(mirrorViewProj);
+					p.rtPos.BeginRender(cmd, NkVec4f{0.f, 0.f, 0.f, 0.f});
+					r3d->FlushIntoRT(cmd, p.rtPos.GetRenderPass(), mirror, mirrorViewProj, clipPlane, true);
+					p.rtPos.EndRender(cmd);
+					if (mMatSys) {
+						for (usize k = 0; k < p.desc.pbrTargets.Size(); ++k) {
+							auto *inst = mMatSys->GetInstance(p.desc.pbrTargets[k]);
+							if (!inst)
+								continue;
+							inst->SetTexture(NkString("emissive"), p.rtPos.GetColorHandle());
+							inst->SetReflFloorFaceMode(4);
+						}
+					}
+					continue;
+				}
+
 				// ── Passe RT+ (face avant : objets cote +N) ──────────────────
 				{
 					const NkMat4f mirror = BuildMirrorMatrix(N, d);

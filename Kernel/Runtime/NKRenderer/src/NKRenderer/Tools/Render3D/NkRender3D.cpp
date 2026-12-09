@@ -20,6 +20,7 @@
 #include "NKRenderer/Tools/PostProcess/NkFilmRendu.h" // (19/11/2026, trr10) la gigue des sous-images du mode film
 #include "NKPlatform/NkEnv.h"
 #include "NKCore/Text/NkSnprintf.h"
+#include "NKCore/Text/NkSortie.h" // (hall-temps-reel-10) les compteurs de la passe miroir, sur la sortie
 #include "NKLogger/NkLog.h"
 #include <cstring>
 #include <algorithm>
@@ -1724,6 +1725,33 @@ namespace nkentseu {
 		static uint64 sAABBNonRenseigneeCumul = 0;
 		static uint64 sSoumissionsCumul = 0;
 
+		// (09/12/2026, hall-temps-reel-10) LES DESSINS HORS DU MIROIR : la passe miroir (FlushIntoRT) redessinait TOUT ce
+		// que la camera principale voit (culling a la soumission), et les lots instancies SANS aucun culling. Un dessin dont
+		// l'etendue REFLECHIE (les 8 coins par la matrice miroir) sort du cone de la camera ne peut allumer aucun pixel de la
+		// cible : il est ecarte. Seulement pour la cible PBR (planPbr, hall-temps-reel-6) ; NK_MIROIR_SANS_CULL=1 : sans
+		// (contre-epreuve). Les compteurs de la derniere passe sont dits une fois (sortie).
+		// MESURE (hall v8, vue H1, sol au diviseur 2) : 0 dessin ecarte sur 43 -- la scene est faite de gros dessins
+		// fusionnes, que leur etendue reflechie garde toujours dans le cone ; le temps de la passe ne bouge pas (17,03 contre
+		// 16,92 ms sans). Garde pour les lots instancies (aucun culling en miroir avant) et les scenes en petits dessins.
+		static NkAABB AABBDansMiroir(const NkMat4f &miroir, const NkAABB &b) {
+			NkAABB r;
+			for (uint32 k = 0; k < 8u; ++k) {
+				const NkVec3f c{(k & 1u) ? b.max.x : b.min.x, (k & 2u) ? b.max.y : b.min.y, (k & 4u) ? b.max.z : b.min.z};
+				const NkVec3f m = miroir.TransformPoint(c);
+				r.min = {m.x < r.min.x ? m.x : r.min.x, m.y < r.min.y ? m.y : r.min.y, m.z < r.min.z ? m.z : r.min.z};
+				r.max = {m.x > r.max.x ? m.x : r.max.x, m.y > r.max.y ? m.y : r.max.y, m.z > r.max.z ? m.z : r.max.z};
+			}
+			return r;
+		}
+		static uint32 sMiroirDessins = 0;
+		static uint32 sMiroirEcartes = 0;
+		static bool MiroirSansCull() {
+			// (hall-temps-reel-11) par le module d'environnement de Nkentseu, pas par getenv de la bibliotheque C
+			// static const bool sSans = getenv("NK_MIROIR_SANS_CULL") != nullptr;
+			static const bool sSans = nkentseu::env::GetEnvVar("NK_MIROIR_SANS_CULL") != nullptr;
+			return sSans;
+		}
+
 		void NkRender3D::Shutdown() {
 			// -- LE CHIFFRE QUE L'ON CHERCHE, DIT UNE FOIS ----------------------
 			// Combien de soumissions, sur toute la vie de ce processus, portaient
@@ -3239,6 +3267,12 @@ namespace nkentseu {
 			mPendingRP = {};
 		}
 
+		// (09/12/2026, hall-temps-reel-10) la table (A, B) que le traceur integre (NkEnvironmentSystem::SetTableBrdfTraceur)
+		void NkRender3D::SetTableBrdfTraceur(bool traceur) {
+			if (mEnv)
+				mEnv->SetTableBrdfTraceur(traceur);
+		}
+
 		void NkRender3D::SetMaterialCollection(NkMaterialCollection *mpc) {
 			if (!mpc)
 				return;
@@ -3359,9 +3393,10 @@ namespace nkentseu {
 		}
 
 		void NkRender3D::FlushIntoRT(NkICommandBuffer *cmd, NkRenderPassHandle rp, const NkMat4f &mirrorMat,
-									 const NkMat4f &mirrorViewProj, const NkVec4f &clipPlane) {
+									 const NkMat4f &mirrorViewProj, const NkVec4f &clipPlane, bool planPbr) {
 			if (!mInScene)
 				return;
+			mPendingMirrorPlan = planPbr; // (hall-temps-reel-6) lu par FlushOpaque, remis a faux plus bas
 
 			// Sauve l'etat de scene pour permettre le Flush principal apres.
 			// mObjectDrawIdx avance dans le pool ; on le rewind PAS pour que
@@ -3381,13 +3416,23 @@ namespace nkentseu {
 			mPendingClipPlane = clipPlane;
 			mPendingRP = rp;
 
+			sMiroirDessins = 0; // (hall-temps-reel-10) les compteurs de cette passe
+			sMiroirEcartes = 0;
 			Flush(cmd);
+			// (hall-temps-reel-10) dits une fois, a la premiere passe de cible PBR qui en voit
+			static bool sMiroirDit = false;
+			if (planPbr && !sMiroirDit && sMiroirDessins > 0) {
+				sMiroirDit = true;
+				NkPrintfSortie("[NkRender3D] PASSE MIROIR : %u dessin(s) ecarte(s) hors du miroir sur %u%s\n", sMiroirEcartes,
+							   sMiroirDessins, MiroirSansCull() ? " (NK_MIROIR_SANS_CULL : aucun)" : "");
+			}
 
 			mPendingRP = {};
 			mPendingMirror = NkMat4f::Identity();
 			mPendingMirrorActive = false;
 			mPendingMirrorViewProj = NkMat4f::Identity();
 			mPendingClipPlane = {0.f, 0.f, 0.f, 0.f};
+			mPendingMirrorPlan = false;
 
 			// Restore l'etat de scene pour que le Flush principal puisse continuer.
 			// On garde mObjectDrawIdx avance pour que les UBOs deja ecrits par la
@@ -3744,7 +3789,13 @@ namespace nkentseu {
 						qPlan = (vp[0] == 'K' || vp[0] == 'k') ? 2.f : 1.f;
 				// (09/12/2026) .y : les tranches de la carte de lumiere (Include/NkSondes.glsli) ; 0 : aucune
 				// .z : le nombre de sondes de reflet (Include/NkSondesReflet.glsli) ; 0 : aucune
-				cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mSondesCarte : 0.f, mSondesActives ? mSondesReflets : 0.f, 0.f};
+				// .w : 1 avec NK_SONDES_REFLET_BRUT, le reflet des sondes sans la borne de la lumiere cuite (contre-epreuve)
+				const char *brut = env::GetEnvVar("NK_SONDES_REFLET_BRUT");
+					// (09/12/2026, hall-temps-reel-5) .w + 2 avec NK_DIFFUS_FRESNEL_AVANT=1 : le diffus cuit garde le Fresnel a
+					// l'angle de vue (kDi d'avant) au lieu de la loi du traceur (pbr.frag, contre-epreuve)
+					const char *kdAvant = env::GetEnvVar("NK_DIFFUS_FRESNEL_AVANT");
+				cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mSondesCarte : 0.f, mSondesActives ? mSondesReflets : 0.f,
+										(brut && brut[0] == '1' ? 1.f : 0.f) + (kdAvant && kdAvant[0] == '1' ? 2.f : 0.f)};
 			}
 			if (mVoxelAO && mVoxelAO->HasCustomBounds()) {
 				const NkVoxelAOConfig &vc = mVoxelAO->GetConfig();
@@ -3909,7 +3960,9 @@ namespace nkentseu {
 			// Flag isMirrorPass : lu par les shaders (Layered) pour skip le
 			// shadow sampling pendant les passes miroir (les positions world
 			// sont en Y inverse -> sample shadow incorrect).
-			cb.reflectionFlags = {mPendingMirrorActive ? 1.f : 0.f, 0.f, 0.f, 0.f};
+			// cb.reflectionFlags = {mPendingMirrorActive ? 1.f : 0.f, 0.f, 0.f, 0.f};
+			// (09/12/2026, hall-temps-reel-9) .y = le poids du reflet ambiant F0 x A + B (SetPoidsRefletF0, pbr.frag) ; 0 : d'avant
+			cb.reflectionFlags = {mPendingMirrorActive ? 1.f : 0.f, mPoidsRefletF0 ? 1.f : 0.f, 0.f, 0.f};
 			// Phase Planar Reflection fix : ecrire dans le bon UBO selon le mode.
 			// Sans cette redirection, Flush principal (qui suit FlushIntoRT)
 			// ecrasait le UBO main avec reflectionFlags=0 + view=real, perdant
@@ -4626,6 +4679,14 @@ namespace nkentseu {
 						if (side <= 0.f)
 							continue;
 					}
+					// (hall-temps-reel-10) hors du miroir : l'etendue reflechie hors du cone de la camera (cible PBR)
+					if (mPendingMirrorPlan && !MiroirSansCull() && !AABBNonRenseignee(dc.aabb)) {
+						++sMiroirDessins;
+						if (!mCtx.camera.IsAABBVisible(AABBDansMiroir(mPendingMirror, dc.aabb))) {
+							++sMiroirEcartes;
+							continue;
+						}
+					}
 				}
 
 				// Determine pipeline + instance materiau.
@@ -4668,6 +4729,15 @@ namespace nkentseu {
 				const NkMat4f xform = mPendingMirrorActive ? (mPendingMirror * dc.transform) : dc.transform;
 				ob.model = xform;
 				ob.normalMatrix = xform.Inverse().Transpose();
+				// (09/12/2026, hall-temps-reel-6) LE PLAN DU MIROIR AVEC LE DESSIN : la colonne 3 de normalMatrix (inutilisee, le
+				// nuanceur n'en prend que la 3x3 ; (0,0,0,1) pour une transformation affine) porte (N, d). Chaque plan de l'image
+				// a le sien, que l'UBO camera miroir, unique et ecrite a l'enregistrement, ne pourrait pas porter.
+				if (mPendingMirrorActive && mPendingMirrorPlan) {
+					ob.normalMatrix[3][0] = mPendingClipPlane.x;
+					ob.normalMatrix[3][1] = mPendingClipPlane.y;
+					ob.normalMatrix[3][2] = mPendingClipPlane.z;
+					ob.normalMatrix[3][3] = mPendingClipPlane.w;
+				}
 				ob.tint = {dc.tint.x, dc.tint.y, dc.tint.z, dc.alpha};
 				ob.metallic = dc.metallic;
 				ob.roughness = dc.roughness;
@@ -5170,6 +5240,13 @@ namespace nkentseu {
 							mCullStats.instancedCulled++;
 							continue;
 						}
+					} else if (mPendingMirrorPlan && !MiroirSansCull() && !AABBNonRenseignee(dc.aabb)) {
+						// (hall-temps-reel-10) la passe miroir de la cible PBR : l'etendue reflechie du lot
+						++sMiroirDessins;
+						if (!mCtx.camera.IsAABBVisible(AABBDansMiroir(mPendingMirror, dc.aabb))) {
+							++sMiroirEcartes;
+							continue;
+						}
 					}
 
 					NkMaterialInstance *matInst = nullptr;
@@ -5254,6 +5331,13 @@ namespace nkentseu {
 					mCullStats.instancedBatches++;
 					if (!mCtx.camera.IsAABBVisible(dc.aabb)) {
 						mCullStats.instancedCulled++;
+						continue;
+					}
+				} else if (mPendingMirrorPlan && !MiroirSansCull() && !AABBNonRenseignee(dc.aabb)) {
+					// (hall-temps-reel-10) la passe miroir de la cible PBR : l'etendue reflechie du lot
+					++sMiroirDessins;
+					if (!mCtx.camera.IsAABBVisible(AABBDansMiroir(mPendingMirror, dc.aabb))) {
+						++sMiroirEcartes;
 						continue;
 					}
 				}

@@ -141,6 +141,15 @@ void main() {
     vec3 T_real = T_mirror;
 
     // Passe miroir : un-mirror Y (espace "real geometry" pour lighting/shadow/IBL).
+    // (09/12/2026, hall-temps-reel-6) LE REFLET PLAN DU PBR : le plan quelconque (N, d) du miroir, pose par
+    // NkRender3D dans la colonne 3 de normalMatrix (inutilisee : nm = mat3) pour CE dessin et CE plan -- le parquet
+    // et le plateau du comptoir dans la meme image ont chacun le leur. Colonne (0,0,0,1) : le plan y = 0 d'avant.
+    vec4 plMiroir = uObj.normalMatrix[3];
+    if (uCam.reflectionFlags.x > 0.5 && dot(plMiroir.xyz, plMiroir.xyz) > 0.25) {
+        worldPos_real.xyz -= 2.0 * (dot(plMiroir.xyz, worldPos_real.xyz) + plMiroir.w) * plMiroir.xyz;
+        N_real            -= 2.0 * dot(plMiroir.xyz, N_real) * plMiroir.xyz;
+        T_real            -= 2.0 * dot(plMiroir.xyz, T_real) * plMiroir.xyz;
+    } else
     if (uCam.reflectionFlags.x > 0.5) {
         worldPos_real.y = -worldPos_real.y;
         N_real.y        = -N_real.y;

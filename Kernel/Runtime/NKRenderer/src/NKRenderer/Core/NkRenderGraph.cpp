@@ -97,6 +97,27 @@ namespace nkentseu {
 			}
 		} // namespace
 
+		// (09/12/2026, hall-temps-reel-12) le chrono d'une passe hors du graphe (voir NkRenderGraph.h) : le meme debut et
+		// la meme fin que les passes du graphe (Execute), la meme contre-epreuve
+		int32 NkRenderGraph::ChronoDebutHors(NkICommandBuffer *cmd, const char *nom) {
+			if (!cmd || !nom || ChronoPeriode() <= 0)
+				return -1;
+			const int32 chrono = ChronoSlot(nom);
+			if (chrono < 0)
+				return -1;
+			cmd->WriteTimestamp(2u * (kChronoBase + (uint32)chrono));
+			if (env::GetEnvVar("NK_CHRONO_PASSES_MUTATION") != nullptr) {
+				cmd->WriteTimestamp(2u * (kChronoBase + (uint32)chrono) + 1u);
+				return -1;
+			}
+			return chrono;
+		}
+
+		void NkRenderGraph::ChronoFinHors(NkICommandBuffer *cmd, int32 chrono) {
+			if (cmd && chrono >= 0)
+				cmd->WriteTimestamp(2u * (kChronoBase + (uint32)chrono) + 1u);
+		}
+
 		NkRenderGraph::NkRenderGraph(NkIDevice *device) : mDevice(device) {
 		}
 

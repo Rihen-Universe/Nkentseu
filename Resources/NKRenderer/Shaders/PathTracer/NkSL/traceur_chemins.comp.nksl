@@ -193,6 +193,23 @@ bool AlphaPasse(int k, float b1, float b2) {
     uint px = TexelObjet(k, int(e.x), b1, b2);
     return float(px >> 24u) >= e.y * 255.0;
 }
+#ifdef NK_DIAG_SOURCE
+// (09/12/2026, hall-temps-reel-12) DEPLACE ICI, hors de « #ifdef NK_RTX » : les deux voies (materielle et calcul) l'ont.
+// (05/12/2026, guidage-rayons-2) DIAGNOSTIC DES SOURCES (NK_TRACEUR_DIAG_SOURCE=k, NkTraceurGPU.cpp ; rien sans lui) : le
+// chemin reste le meme (aucun tirage en plus) ; gLm accumule la seule part de la classe gDiagK, avec les ecretages de L
+// (leurs facteurs tires de la valeur entiere) : 1 soleil direct, 2 soleil indirect, 3 ciel direct, 4 ciel indirect,
+// 5 lampes (sources et emission), 6 autre (milieu participant). La somme des six images rend l'image entiere. « Direct » :
+// la lumiere du premier impact diffus (ou vue sans impact diffus) ; « indirect » : apres au moins deux impacts diffus.
+// gDirSol et gDirCiel : les parts du soleil et des portails dans le retour de Directe (le reste : les lampes).
+vec3 gLm;
+vec3 gLmDir;
+vec3 gDirSol;
+vec3 gDirCiel;
+int gDiagK;
+void DiagAjoute(int k, vec3 v) {
+    if (k == gDiagK) gLm = gLm + v;
+}
+#endif
 #ifdef NK_RTX
 // (13/11/2026, plan RTX etape 3) LA TRAVERSEE PAR LE MATERIEL (rayQuery) : le meme contrat que la BVH du calcul -- le
 // plus proche impact au-dela de 1e-4, les feuilles a masque testees (AlphaPasse) ; toutes les primitives sont non
@@ -283,22 +300,10 @@ bool Tracer(vec3 o, vec3 d, float tmax, out float th, out int tri, out float b1,
 bool gOmbreVitre;
 vec3 gCompteOmbre;
 #endif
-#ifdef NK_DIAG_SOURCE
-// (05/12/2026, guidage-rayons-2) DIAGNOSTIC DES SOURCES (NK_TRACEUR_DIAG_SOURCE=k, NkTraceurGPU.cpp ; rien sans lui) : le
-// chemin reste le meme (aucun tirage en plus) ; gLm accumule la seule part de la classe gDiagK, avec les ecretages de L
-// (leurs facteurs tires de la valeur entiere) : 1 soleil direct, 2 soleil indirect, 3 ciel direct, 4 ciel indirect,
-// 5 lampes (sources et emission), 6 autre (milieu participant). La somme des six images rend l'image entiere. « Direct » :
-// la lumiere du premier impact diffus (ou vue sans impact diffus) ; « indirect » : apres au moins deux impacts diffus.
-// gDirSol et gDirCiel : les parts du soleil et des portails dans le retour de Directe (le reste : les lampes).
-vec3 gLm;
-vec3 gLmDir;
-vec3 gDirSol;
-vec3 gDirCiel;
-int gDiagK;
-void DiagAjoute(int k, vec3 v) {
-    if (k == gDiagK) gLm = gLm + v;
-}
-#endif
+// (09/12/2026, hall-temps-reel-12) le bloc NK_DIAG_SOURCE (gLm, gDirSol, DiagAjoute) qui etait ICI est DEPLACE plus haut,
+// avant « #ifdef NK_RTX » : ici il vivait dans la seule branche materielle (le #ifdef NK_RTX ouvert plus haut ne se ferme
+// qu'apres la BVH du calcul), et la voie du calcul (sans dispositif RTX) refusait le nuanceur : « 'gDirSol' : undeclared
+// identifier », puis le repli sur le processeur, sans diagnostic.
 // la transmission d'un rayon d'ombre par le materiel : chaque candidat qui passe son masque est une vitre (sa teinte
 // x 0,96) ou un opaque (0) -- l'ordre des candidats n'importe pas (un produit)
 vec3 TransmissionSurfaces(vec3 o, vec3 d, float tmax) {

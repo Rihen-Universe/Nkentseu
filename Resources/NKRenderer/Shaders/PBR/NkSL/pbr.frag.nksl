@@ -291,6 +291,8 @@ float SampleLight3DCubeCookie(int idx, vec3 dir) {
 // Revision 15 (09/12/2026) : le reflet des lampes cuites sur les surfaces mates que la carte couvre (envSpec).
 // Revision 16 (09/12/2026) : les sondes de reflet (uCam.giDrapeaux.z, NkSondesReflet.glsli), rangees apres la carte.
 // Revision 18 (09/12/2026) : leur marche en occupation continue (aucune dechirure), et le repli par la lumiere cuite au point.
+// Revision 19 (09/12/2026, hall-temps-reel-5) : le diffus cuit (carte de lumiere) suit le Fresnel du traceur, F(v.h) moyen (kDiSd).
+// Revision 20 (09/12/2026, hall-temps-reel-6) : le reflet plan du PBR (NkRefletPlanLire, plan du dessin dans normalMatrix[3]).
 #define NK_VOXEL_BORNES_UCAM 1
 // (cour-temps-reel-37) pas dans la passe des reflets (NK_SSR_PASSE : son bloc uCam peut etre celui de NkSsrPasse.glsli)
 #ifndef NK_SSR_PASSE
@@ -430,6 +432,65 @@ vec2 NkParallaxUV(vec2 uv, vec3 viewTS, float scale) {
     return prev * w + cur * (1.0 - w);
 }
 
+// (09/12/2026, hall-temps-reel-6) LE REFLET PLAN DU PBR (NkPlanarReflectionSystem, cible PBR : le parquet, le plateau du
+// comptoir). La passe miroir a rendu la scene reflechie VUE DE LA VRAIE CAMERA (modele = miroir x transformation) : un point
+// du plan etant son propre miroir, le reflet du fragment est au MEME point de l'ecran. Sa cible arrive par tEmissive
+// (uMat.reflFloorFaceMode = 4 ; le parquet n'emet pas), son alpha = 1 + la distance au plan du point reflechi (0 : rien,
+// le ciel, que la passe miroir ne dessine pas -- le reflet d'avant y reste). Le flou suit le lobe GGX : demi-largeur
+// ~ 1,1 a^2 (a = rugosite) a la distance du point reflechi, vue a (camera + reflet) ; etire en hauteur au rasant.
+// Rend rgb = la radiance reflechie (unites de la scene), a = la part couverte.
+vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog) {
+    // le disque de Poisson a 16 points (kPoissonDisk, plus haut) ; celui a 12 des ombres laissait voir ses copies
+    vec2  ecran = max(uCam.viewport, vec2(1.0));
+    vec2  uv0   = gl_FragCoord.xy / ecran;
+    vec4  c0    = textureLod(tEmissive, uv0, 0.0);
+    float nv    = clamp(dot(N, V), 0.05, 1.0);
+    float dPlan = c0.a > 0.5 ? c0.a - 1.0 : 2.0;
+    float dRef  = dPlan / nv;
+    float dCam  = length(uCam.camPos.xyz - P);
+    float focale = 0.5 * ecran.y * abs(uCam.proj[1][1]);
+    // float rayon = clamp(1.1 * rog * rog * dRef * focale / max(dCam + dRef, 1e-3), 0.5, 64.0);
+    // (r1a, r2a, 06:40) 17 prises FIXES (disque de Poisson) sur une cible HDR ou les emetteurs (gorge, lustre, lentilles)
+    // valent 100 a 1000 fois le reste : chaque prise en faisait une copie nette a 1/17 (points et trainees blancs), et le
+    // disque concentrait l'energie que GGX etale dans ses queues. Desormais : 16 prises TIREES selon GGX (la demi-direction,
+    // tan = a sqrt(u / (1 - u)), u stratifie ; le reflet devie du double), tournees par pixel et par image (bruit de gradient
+    // entrelace, uCam.time) : l'anticrenelage temporel les moyenne au fil des images.
+    float echPx = 2.0 * rog * rog * dRef * focale / max(dCam + dRef, 1e-3); // pixels par unite de tan(demi-direction)
+    // vec2  etire = vec2(1.0, mix(1.0, 3.0, 1.0 - nv)) / ecran;
+    // (09/12/2026, hall-temps-reel-7) L'EMPREINTE DU LOBE A L'ECRAN, anisotrope : pencher la normale DANS le plan
+    // d'incidence tourne le reflet de 2 x l'angle (le long de la normale du plan vue a l'ecran) ; la pencher EN TRAVERS ne le
+    // tourne que de 2 x l'angle x n.v. L'etirement d'avant (x1 en travers, jusqu'a x3 le long) elargissait le lobe de 1/n.v
+    // en travers et de 3 le long au rasant : le fond du parquet allait chercher le plafond, la gorge et le lustre
+    // (parquet noir, vue H1 : sol 8,0 fois le traceur).
+    vec4  pc0   = uCam.viewProj * vec4(P, 1.0);
+    vec4  pc1   = uCam.viewProj * vec4(P + N * 0.05, 1.0);
+    vec2  s0    = pc0.xy / pc0.w;
+    vec2  axe   = vec2(0.0, 1.0);
+    if (pc0.w > 1e-4 && pc1.w > 1e-4) {
+        vec2 dA = (pc1.xy / pc1.w - s0) * ecran;
+        // la convention de Y du dorsal : le point doit retomber sur son propre pixel
+        float yEcr = (s0.y * 0.5 + 0.5) * ecran.y;
+        if (abs(yEcr - gl_FragCoord.y) > abs(ecran.y - yEcr - gl_FragCoord.y)) dA.y = -dA.y;
+        if (dot(dA, dA) > 1e-8) axe = normalize(dA);
+    }
+    vec2  trav  = vec2(-axe.y, axe.x) * nv;
+    float rot   = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * fract(uCam.time * 13.7) * 64.0,
+                                                           vec2(0.06711056, 0.00583715))));
+    vec4  somme = vec4(0.0);
+    for (int i = 0; i < 16; ++i) {
+        float u   = min((float(i) + fract(rot * 0.618034 + float(i) * 0.381966)) / 16.0, 0.97);
+        float t   = sqrt(u / (1.0 - u));
+        float phi = rot + 2.3999632 * float(i);
+        // vec2  o   = vec2(cos(phi), sin(phi)) * min(t * echPx, 256.0);
+        // vec4  c   = textureLod(tEmissive, uv0 + o * etire, 0.0);
+        vec2  o   = (trav * cos(phi) + axe * sin(phi)) * min(t * echPx, 256.0);
+        vec4  c   = textureLod(tEmissive, uv0 + o / ecran, 0.0);
+        if (c.a > 0.5) somme += vec4(c.rgb, 1.0);
+    }
+    if (somme.a < 0.5) return vec4(0.0);
+    return vec4(somme.rgb / somme.a, somme.a / 16.0);
+}
+
 @stage(fragment)
 @entry
 void main() {
@@ -468,6 +529,10 @@ void main() {
         TnP *= invMax;
         BnP *= invMax;
         vec3 camP = uCam.camPos.xyz;
+        // (hall-temps-reel-6) le plan quelconque du dessin (pbr.vert), sinon y = 0 comme avant
+        vec4 plP = uObj.normalMatrix[3];
+        if (uCam.reflectionFlags.x > 0.5 && dot(plP.xyz, plP.xyz) > 0.25) camP -= 2.0 * (dot(plP.xyz, camP) + plP.w) * plP.xyz;
+        else
         if (uCam.reflectionFlags.x > 0.5) camP.y = -camP.y;
         vec3 vW = normalize(camP - vWorldPos);
         vec3 vTS = vec3(dot(vW, TnP), dot(vW, BnP), dot(vW, geomN));
@@ -556,8 +621,25 @@ void main() {
     }
 
     vec3 camPosForV = uCam.camPos.xyz;
+    // (09/12/2026, hall-temps-reel-6) LE PLAN QUELCONQUE DU MIROIR (pbr.vert) : la camera reflechie par le plan du dessin ;
+    // ses fragments du mauvais cote du plan (un mur qui descend sous le plateau du comptoir) ne se reflechissent pas
+    vec4 plMiroir = uObj.normalMatrix[3];
+    bool miroirPlan = uCam.reflectionFlags.x > 0.5 && dot(plMiroir.xyz, plMiroir.xyz) > 0.25;
+    // if (miroirPlan) {
+    //     camPosForV -= 2.0 * (dot(plMiroir.xyz, camPosForV) + plMiroir.w) * plMiroir.xyz;
+    //     if (dot(plMiroir.xyz, vWorldPos) + plMiroir.w < -0.002) discard;
+    // } else
+    // (09/12/2026, hall-temps-reel-9) ... les quatre lignes ci-dessus ont deplace UN pixel d'UN niveau dans les scenes SANS
+    // miroir (z1x 9bdfa46a -> 824cb55c, cour1 b0f6f1cc -> f335837d) : le pilote compilait autrement le calcul de V des qu'une
+    // branche, meme jamais prise, touchait camPosForV (une branche nulle qui ne lit pas le plan donnait la meme image).
+    // V se calcule donc comme avant, et la passe miroir d'un plan le recalcule a part : z1x et cour1 de nouveau au bit.
     if (uCam.reflectionFlags.x > 0.5) camPosForV.y = -camPosForV.y;
     vec3 V    = normalize(camPosForV - vWorldPos);
+    if (miroirPlan) {
+        vec3 camPl = uCam.camPos.xyz - 2.0 * (dot(plMiroir.xyz, uCam.camPos.xyz) + plMiroir.w) * plMiroir.xyz;
+        V = normalize(camPl - vWorldPos);
+        if (dot(plMiroir.xyz, vWorldPos) + plMiroir.w < -0.002) discard;
+    }
     // (10/11/2026) LA NORMALE DU VERNIS : Ncc, LISSE (la « Coat Normal » de Cycles) ; la base peut s'en
     // ecarter (les paillettes de la carrosserie, ci-dessous). Hors carrosserie : Ncc = N, rien ne change.
     vec3 Ncc = N;
@@ -1033,6 +1115,11 @@ void main() {
     float mirrorMix = 1.0 - smoothstep(0.05, 0.50, rog);
     vec3 pref       = mix(vec3(1.0), mix(prefRough, prefMirror, mirrorMix), hasEnv);
     vec2 brdf       = texture(tBRDFLUT, vec2(max(dot(N,V),0.0), rog)).rg;
+    // (09/12/2026, hall-temps-reel-9) LE POIDS DU REFLET AMBIANT (sondes, ciel, cones, reflets dans l'ecran, plans) : la
+    // table (A, B) integre DEJA le Fresnel sur le lobe GGX, la reflectance est F0 x A + B (Karis 2013) ; Fi x A + B le compte
+    // deux fois au rasant (x1,45 a n.v 0,35, x1,49 a 0,2 : parquet du hall, hall-temps-reel-8). uCam.reflectionFlags.y = 1
+    // (mot `reflet_f0` du rendu realiste, NkRender3D::SetPoidsRefletF0) : F0 ; 0 : Fi, le poids d'avant. Le diffus (kDi) garde Fi.
+    vec3 FiEnv = uCam.reflectionFlags.y > 0.5 ? F0 : Fi;
 #ifdef NK_PBR_SSR
     // (20/11/2026, trr15) LE REFLET DANS L'ECRAN (Include/NkSsr.glsli), dans la direction DOMINANTE du lobe GGX (Lagarde
     // 2014 : de R vers N quand la rugosite monte) ; a = la confiance, le reste revient aux sondes et au ciel. Coupe dans la
@@ -1054,6 +1141,19 @@ void main() {
         ssrR.a *= smoothstep(0.01, 0.02, ssrPoids);
     }
 #endif
+    // (09/12/2026, hall-temps-reel-6) LE REFLET PLAN (NkRefletPlanLire) : la ou la matiere le recoit (reflFloorFaceMode = 4),
+    // hors passe miroir ; il prend la place du reflet des sondes et du ciel, a la part que sa cible couvre (a = 0 ailleurs :
+    // rien ne change, les termes ci-dessous ne sont touches que si a > 0).
+    vec4 rpR = vec4(0.0);
+    // Le flou suit la rugosite de la MATIERE (le vernis, uObj.roughness), pas le grain de sa carte : d'un pixel a l'autre la
+    // carte descend a 0,05 et le lobe mince y voyait net la gorge et le lustre -- des mouchetures blanches sur le parquet (r1a).
+    // (06:45) ... ce n'etait pas la carte : le traceur prend la meme loi (orm.g x rugosite, NkTraceurChemins.cpp l. 702),
+    // et le flou plus large (r2a) a empire (moyenne 1,08). La cause etait l'echantillonnage (ci-dessus) : retour a rog.
+    // rpR = NkRefletPlanLire(vWorldPos, N, V, max(rog, uObj.roughness));
+    // (09/12/2026, hall-temps-reel-8) rog porte l'elargissement anti-crenelage (kRough, plus haut) : mesure sur un parquet
+    // vu au rasant, il n'ajoute que 1,5 % a la rugosite de la matiere, et le flou sans lui deplace le sol de 0,2 % : il reste.
+    if (uMat.reflFloorFaceMode > 3.5 && uCam.reflectionFlags.x < 0.5)
+        rpR = NkRefletPlanLire(vWorldPos, N, V, rog);
     // GI à un rebond + AO en UN SEUL balayage de cônes : la grille de voxels
     // porte rgb = radiance réémise et a = opacité (cf. Include/NkVoxelAO.glsli),
     // donc l'AO est un produit dérivé du GI et ne coûte rien de plus.
@@ -1077,10 +1177,14 @@ void main() {
     if (uCam.viewOpts.w > 0.0 && uCam.voxelMax.w > 1.5 && uCam.viewOpts.x > -0.5 && clE.a < 0.5) {
         vec4 voxSp = NkVoxelSpeculaireNiveaux(vWorldPos, N, R, rog);
         specEnv = voxSp.xyz + (1.0 - voxSp.w) * pref * uCam.iblStrength * uCam.iblColor.rgb;
+        // amb = kDi*irr*albedo * ao * voxAO * uCam.iblStrength * uCam.iblColor.rgb
+        //     + specEnv * (Fi*brdf.x+brdf.y) * ao;
         amb = kDi*irr*albedo * ao * voxAO * uCam.iblStrength * uCam.iblColor.rgb
-            + specEnv * (Fi*brdf.x+brdf.y) * ao;
+            + specEnv * (FiEnv*brdf.x+brdf.y) * ao;
     } else {
-        amb  = (kDi*irr*albedo + pref*(Fi*brdf.x+brdf.y)) * ao * voxAO
+        // amb  = (kDi*irr*albedo + pref*(Fi*brdf.x+brdf.y)) * ao * voxAO
+        //       * uCam.iblStrength * uCam.iblColor.rgb;
+        amb  = (kDi*irr*albedo + pref*(FiEnv*brdf.x+brdf.y)) * ao * voxAO
               * uCam.iblStrength * uCam.iblColor.rgb;
     }
     // L'indirect S'AJOUTE à l'ambiant IBL au lieu de le remplacer : l'IBL porte
@@ -1101,8 +1205,17 @@ void main() {
     // (trr15) le terme d'avant (dehors, ou sans sondes) : son reflet du ciel cede au reflet dans l'ecran, a sa confiance
     // (cour-temps-reel-15) specEnv : hors cone speculaire, l'expression d'avant, a l'identique
     // amb += (ssrR.rgb - pref * uCam.iblStrength * uCam.iblColor.rgb * voxAO) * (Fi * brdf.x + brdf.y) * ao * ssrR.a;
-    amb += (ssrR.rgb - specEnv) * (Fi * brdf.x + brdf.y) * ao * ssrR.a;
+    // amb += (ssrR.rgb - specEnv) * (Fi * brdf.x + brdf.y) * ao * ssrR.a;
+    amb += (ssrR.rgb - specEnv) * (FiEnv * brdf.x + brdf.y) * ao * ssrR.a; // (hall-temps-reel-9) FiEnv
 #endif
+    // (hall-temps-reel-6) le reflet plan, comme le reflet dans l'ecran ci-dessus
+    // if (rpR.a > 0.0) amb += (rpR.rgb - specEnv) * (Fi * brdf.x + brdf.y) * ao * rpR.a;
+    // (09/12/2026, hall-temps-reel-8) LE POIDS DU REFLET PLAN : F0 x A + B, la reflectance du lobe GGX de la table (A et B
+    // integrent deja le Fresnel sur le lobe). Fi x A + B le comptait deux fois : x1,45 a n.v 0,35, x1,49 a 0,2 (parquet
+    // vu au rasant). Le terme qu'il remplace (specEnv) garde son poids d'avant, au bit la ou le plan ne couvre rien (a = 0).
+    // if (rpR.a > 0.0) amb += (rpR.rgb * (F0 * brdf.x + brdf.y) - specEnv * (Fi * brdf.x + brdf.y)) * ao * rpR.a;
+    // (hall-temps-reel-9) le terme remplace porte le poids qu'il a recu plus haut (FiEnv)
+    if (rpR.a > 0.0) amb += (rpR.rgb * (F0 * brdf.x + brdf.y) - specEnv * (FiEnv * brdf.x + brdf.y)) * ao * rpR.a;
     // (10/11/2026) LES SONDES D'IRRADIANCE (sondeMax.w >= 2, Include/NkSondes.glsli) : le diffus
     // ambiant EST l'irradiance cuite par le traceur (le ciel, la lumiere multiple ; la lumiere directe
     // reste celle des lumieres ci-dessus). Sans sondes : rien ne change.
@@ -1110,6 +1223,7 @@ void main() {
     // le fondu dedans / dehors (1 : dehors, le terme d'avant)
     vec4 sdRfCC = vec4(0.0, 0.0, 0.0, 1.0);
     float sdFonduCC = 1.0;
+    float sdBorne = 1.0; // (09/12/2026) ce que la carte de lumiere laisse du reflet des sondes (plus bas) ; le vernis la suit
     if (uCam.sondeMax.w > 1.5) {
         vec4 sdRf;
         vec4 sdE = NkSondesEclairement(vWorldPos, N, V, R, sdRf);
@@ -1127,6 +1241,14 @@ void main() {
             // LA REFLEXION PAR LES SONDES : la ou le reflet R ne voit pas le ciel, il voit la piece --
             // E(R)/pi, la radiance moyenne autour de R ; la ou il voit le ciel (une baie), l'IBL.
             envSpec = mix(sdRf.rgb * (1.0 / PI), cielSpec, clamp(sdRf.a, 0.0, 1.0));
+            // (09/12/2026) LE REFLET DES SONDES SUIT LA LUMIERE CUITE : pres d'un mur mince, les sondes voisines sont DEHORS, et leur
+            // reflet (4 % d'un sol au soleil) blanchissait un couloir noir, en dents au pas des sondes. La carte sait ce que le point
+            // recoit vraiment : la ou les sondes disent plus (sdE), leur reflet baisse d'autant. giDrapeaux.w = 1 : sans (contre-epreuve).
+            // (09/12/2026, hall-temps-reel-5) .w porte aussi + 2 (NK_DIFFUS_FRESNEL_AVANT) : le reflet brut est son bit 1
+            // if (clE.a > 0.5 && uCam.giDrapeaux.w < 0.5)
+            if (clE.a > 0.5 && mod(uCam.giDrapeaux.w, 2.0) < 0.5)
+                sdBorne = min(1.0, dot(clE.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(sdE.rgb, vec3(0.2126, 0.7152, 0.0722)), 1e-6));
+            envSpec *= sdBorne;
             // (09/12/2026) LE REFLET DES LAMPES CUITES : les sondes ne portent que l'indirect ; ce que la carte recoit de plus
             // qu'elles est la lumiere directe des lampes. Son reflet sur une surface mate vaut en moyenne cette radiance
             // (E / pi : le lobe couvre l'hemisphere) ; sous 0,15 de rugosite, un lobe etroit ne la voit que par eclats : rien.
@@ -1149,9 +1271,30 @@ void main() {
             // (trr15) LE REPLI : les sondes (et le ciel par la baie) la ou l'ecran ne sait pas ; le reflet dans l'ecran ailleurs
             envSpec = mix(envSpec, ssrR.rgb, ssrR.a);
 #endif
+            // (hall-temps-reel-6) LE REFLET PLAN : ce que le plan reflechit vraiment, a la place des moyennes des sondes
+            // if (rpR.a > 0.0) envSpec = mix(envSpec, rpR.rgb, rpR.a);
+            // (hall-temps-reel-8) son poids F0 x A + B (ci-dessus) : envSpec est multiplie plus bas par Fi x A + B
+            // if (rpR.a > 0.0) envSpec = mix(envSpec, rpR.rgb * (F0 * brdf.x + brdf.y) / max(Fi * brdf.x + brdf.y, vec3(1e-4)), rpR.a);
+            // (hall-temps-reel-9) envSpec est multiplie plus bas par FiEnv x A + B : avec reflet_f0, le plan y garde F0 x A + B
+            if (rpR.a > 0.0) envSpec = mix(envSpec, rpR.rgb * (F0 * brdf.x + brdf.y) / max(FiEnv * brdf.x + brdf.y, vec3(1e-4)), rpR.a);
             sdRfCC = sdRf;
         }
-        vec3 ambSd = (kDi * albedo * Esd * (1.0 / PI) + envSpec * (Fi * brdf.x + brdf.y)) * ao;
+        // (09/12/2026, hall-temps-reel-5) LE DIFFUS CUIT SUIT LA LOI DU TRACEUR : la ou la carte couvre la surface, son
+        // eclairement vient de toutes les directions, et le traceur (EvalBase) retire du diffus le Fresnel a l'angle
+        // de la DEMI-direction, F(v.h), pas a celui de la vue : moyenne sur un eclairage en cosinus, 0,960 de face,
+        // 0,948 a 75 degres, 0,934 a 89 (F0 0,04). kDi (Fresnel de la vue, rugosite comprise) tombait a 0,86 puis 0,54
+        // a rugosite 0,5 : plafonds, retombees et murs vus de biais 10 a 25 % trop sombres (hall, vue H1, ciel seul :
+        // rapport 0,904). Ajustement de la moyenne a 0,5 % pres : F0 + (1 - F0) x 0,028 x (1 - n.v)^4.
+        // giDrapeaux.w >= 2 (NK_DIFFUS_FRESNEL_AVANT) : kDi d'avant (contre-epreuve).
+        vec3 kDiSd = kDi;
+        if (clE.a > 0.5 && uCam.giDrapeaux.w < 1.5) {
+            float kdNv = 1.0 - max(dot(N, V), 0.0);
+            float kdNv2 = kdNv * kdNv;
+            kDiSd = (vec3(1.0) - (F0 + (vec3(1.0) - F0) * (0.028 * kdNv2 * kdNv2))) * (1.0 - met);
+        }
+        // vec3 ambSd = (kDi * albedo * Esd * (1.0 / PI) + envSpec * (Fi * brdf.x + brdf.y)) * ao;
+        // vec3 ambSd = (kDiSd * albedo * Esd * (1.0 / PI) + envSpec * (Fi * brdf.x + brdf.y)) * ao;
+        vec3 ambSd = (kDiSd * albedo * Esd * (1.0 / PI) + envSpec * (FiEnv * brdf.x + brdf.y)) * ao; // (hall-temps-reel-9)
         // LE FONDU (10/11) : dehors -- la part du ciel de la sphere des sondes, ou hors de la grille --
         // le terme d'avant (ciel + grille voxel) reprend la main : des sondes ne rendent jamais
         // l'exterieur pire que sans elles. Mode 4 : sans fondu (contre-epreuve).
@@ -1201,7 +1344,7 @@ void main() {
         vec2  brdfCC = texture(tBRDFLUT, vec2(ccNdV, ccR)).rg;
         float ccAlb = (0.04 * brdfCC.x + brdfCC.y) * uMat.clearcoat;
         float ccOcc = mix(ao, ao * voxAO, sdFonduCC);
-        ccContrib = ccEnv * (ccAlb * ccOcc);
+        ccContrib = ccEnv * (ccAlb * ccOcc) * sdBorne;
         amb *= (1.0 - ccAlb);
     }
 
@@ -1218,6 +1361,8 @@ void main() {
     // emissive, la couleur choisie emet seule ; avec une carte, elle la module.
     // C'est ce que promet le panneau, et ce que fait Blender.
     vec3 emissive = uMat.emissive.rgb * texture(tEmissive, uvP).rgb * uMat.emissiveStrength;
+    // (hall-temps-reel-6) tEmissive porte le reflet plan : la teinte emet seule (le neutre blanc)
+    if (uMat.reflFloorFaceMode > 3.5) emissive = uMat.emissive.rgb * uMat.emissiveStrength;
 
     vec3 color = amb + Lo + ccContrib + emissive;
     // Mode SOLID / UNLIT (façon Blender Solid & Wireframe) : couleur plate = albedo*tint,
@@ -1373,5 +1518,8 @@ void main() {
     // fondre avec le reste. Sans effet sur un opaque (alpha deja a 1).
     float specCov = clamp(max(LoSpec.r, max(LoSpec.g, LoSpec.b)), 0.0, 1.0);
     float aOut    = clamp(alpha + (1.0 - alpha) * specCov, 0.0, 1.0);
+    // (09/12/2026, hall-temps-reel-6) passe miroir d'un plan quelconque : un opaque ecrit 1 + sa distance au plan
+    // (NkRefletPlanLire en tire le flou ; la cible est effacee a 0 : rien)
+    if (miroirPlan && aOut > 0.999) aOut = 1.0 + max(dot(plMiroir.xyz, vWorldPos) + plMiroir.w, 0.0);
     fragColor  = vec4(color, aOut);
 }

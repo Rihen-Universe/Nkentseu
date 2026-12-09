@@ -71,6 +71,16 @@ namespace nkentseu {
 				// Le shader ReflFloor sample le bon RT selon le cote vu. Force
 				// automatiquement si faceMode == BOTH.
 				bool twoSided = false;
+
+				// (09/12/2026, hall-temps-reel-6) LA CIBLE PBR (le parquet, le plateau d'un comptoir) : le RT va au slot
+				// « emissive » de CHAQUE instance de pbrTargets (une matiere coupee en plusieurs seaux en a plusieurs), leur
+				// reflFloorFaceMode vaut 4, et pbr.frag le lit au point de l'ecran du fragment (NkRefletPlanLire), floute
+				// selon la rugosite, a la place du reflet des sondes. La passe miroir porte le plan avec chaque dessin
+				// (NkRender3D::FlushIntoRT, planPbr) : le plan peut etre quelconque, et plusieurs plans par image. Le RT est
+				// efface a (0,0,0,0) : alpha 0 = rien de reflechi (le ciel), le reflet d'avant y reste. Le RT doit avoir les
+				// PROPORTIONS de la vue (la lecture se fait en coordonnees d'ecran). twoSided et faceMode ne s'y appliquent pas.
+				bool pbr = false;
+				NkVector<NkMatInstHandle> pbrTargets;
 		};
 
 		struct NkPlanarReflectionHandle {

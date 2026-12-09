@@ -60,6 +60,10 @@ namespace nkentseu {
 				/// part). 0 : pas de borne. `lampes` : les candidates du tirage des lampes aux impacts (0 : celles du traceur, 8).
 				float32 pic = 0.f;
 				int32 lampes = 0;
+				/// LES FUITES. `murs` : deux points que la geometrie separe ne se lissent pas l'un l'autre, et la ou un mur pose sur
+				/// un sol coupe un rectangle, le texel partage prend le cote SOMBRE (une fuite est claire, jamais sombre). Il en faut
+				/// un des que `lisse` depasse l'epaisseur d'un mur. Faux : la cuisson d'avant, et sa cle.
+				bool murs = false;
 		};
 
 		/// La borne d'un tour de `n` rayons (`rad` : 3 flottants chacun) : `facteur` x la moyenne de leurs luminances, la plus

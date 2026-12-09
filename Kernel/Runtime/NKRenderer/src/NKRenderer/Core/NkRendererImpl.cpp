@@ -862,7 +862,9 @@ namespace nkentseu {
 			}
 			if (aeExposure < 0.0001f)
 				aeExposure = 0.0001f;
-			const float thr = mCfg.postProcess.bloomThreshold * renderer::kNkAcesWhitePoint / aeExposure;
+			// (09/12/2026, hall-temps-reel-5) le halo du traceur (bloomRayonTraceur > 0) : le seuil en lumiere exposee
+			const float thr = mCfg.postProcess.bloomThreshold *
+							  (mCfg.postProcess.bloomRayonTraceur > 0.f ? 1.f : renderer::kNkAcesWhitePoint) / aeExposure;
 
 			// [MESURE cas4 — TEMPORAIRE, a retirer apres le run de Rodolf]
 			// On ne trace QUE les transitions (>1 % d'ecart) : la fonction est
@@ -896,6 +898,44 @@ namespace nkentseu {
 		// Construit un graphe de rendu opt-in en fonction des sous-systemes actifs.
 		// Si l'utilisateur a desactive RENDER3D, on n'ajoute ni Shadow ni Geometry.
 		// Si POST_PROCESS est off, on ecrit Geometry directement dans Swapchain.
+		// (09/12/2026, hall-temps-reel-5) LE HALO DU TRACEUR (NkPostConfig::bloomRayonTraceur) : l'eparpillement de la
+		// remontee `niveau` (0 : mip1 -> mip0 ; 4 : mip5 -> mip4) pour que les six niveaux pesent ce que pesent trois
+		// gaussiennes r, 2r, 4r (0,5 0,3 0,2 ; r = rayon x hauteur, NkFinitionImage::Halo). Chaque gaussienne va aux deux
+		// niveaux dont le sigma equivalent l'encadre, en log2 ; ces sigmas sont ceux de la chaine (13 prises, tente 3x3)
+		// mesures sur une impulsion a 1080 de large (outils\halo_sim.py du chantier : la marge cumulee de la regle suit
+		// celle du traceur a 1 % pres, de 1 a 128 px) et suivent la largeur rendue. Poids w_k -> eparpillement :
+		// w_0 = 1 - s_0, w_k = s_0 ... s_(k-1) (1 - s_k), w_5 = s_0 ... s_4.
+		static float NkBloomEparpillementTraceur(int niveau, float32 rayon, uint32 renduW, uint32 renduH) {
+			static const float32 kSigma1080[6] = {1.12f, 3.86f, 8.39f, 15.92f, 31.26f, 71.05f};
+			float32 w[6] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f}, l[6];
+			const float32 echelle = (float32)(renduW > 0u ? renduW : 1u) / 1080.f;
+			for (int k = 0; k < 6; ++k)
+				l[k] = math::NkLog2(kSigma1080[k] * echelle);
+			const float32 r0 = math::NkMax(0.5f, rayon * (float32)renduH);
+			const float32 sg[3] = {r0, 2.f * r0, 4.f * r0}, pds[3] = {0.5f, 0.3f, 0.2f};
+			for (int j = 0; j < 3; ++j) {
+				const float32 t = math::NkLog2(sg[j]);
+				if (t <= l[0]) {
+					w[0] += pds[j];
+				} else if (t >= l[5]) {
+					w[5] += pds[j];
+				} else {
+					int k = 0;
+					while (k < 4 && l[k + 1] <= t)
+						++k;
+					const float32 f = (t - l[k]) / math::NkMax(l[k + 1] - l[k], 1e-6f);
+					w[k] += pds[j] * (1.f - f);
+					w[k + 1] += pds[j] * f;
+				}
+			}
+			float32 reste = 1.f, s = 1.f; // reste = s_0 ... s_(k-1)
+			for (int k = 0; k <= niveau && k < 5; ++k) {
+				s = reste > 1e-6f ? 1.f - w[k] / reste : 1.f;
+				s = s < 0.f ? 0.f : (s > 1.f ? 1.f : s);
+				reste *= s;
+			}
+			return s;
+		}
 		// ── NK_MOTION : la passe des vecteurs de mouvement (17/09/2026) ───────
 		// Elle ne s'allume pas toute seule, et c'est deliberе : tant qu'aucun
 		// consommateur ne lit la cible, l'activer par defaut serait payer un dessin
@@ -1713,7 +1753,8 @@ namespace nkentseu {
 					uint32 srcW = RenduW() / div ? RenduW() / div : 1;
 					uint32 srcH = RenduH() / div ? RenduH() / div : 1;
 					NkGraphResId src = bloomMip[i + 1];
-					up.Execute([this, src, srcW, srcH](NkICommandBuffer *cmd) {
+					const int niveau = i; // (09/12/2026, hall-temps-reel-5) le halo du traceur : l'eparpillement par niveau
+					up.Execute([this, src, srcW, srcH, niveau](NkICommandBuffer *cmd) {
 						NkTextureHandle srcTex = mRenderGraph->GetResourceTexture(src);
 						if (mPostProcess && srcTex.IsValid()) {
 							// L'EPARPILLEMENT s : poids du niveau grossier dans le lerp de
@@ -1735,7 +1776,10 @@ namespace nkentseu {
 								if (sScatter > 1.f)
 									sScatter = 1.f;
 							}
-							mPostProcess->DrawBloomUpPass(cmd, srcTex, srcW, srcH, sScatter);
+							const float32 rayonTr = mCfg.postProcess.bloomRayonTraceur;
+							mPostProcess->DrawBloomUpPass(cmd, srcTex, srcW, srcH,
+														  rayonTr > 0.f ? NkBloomEparpillementTraceur(niveau, rayonTr, RenduW(), RenduH())
+																		: sScatter);
 						}
 					});
 				}

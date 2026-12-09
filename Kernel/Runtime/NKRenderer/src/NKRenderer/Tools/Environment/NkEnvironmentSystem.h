@@ -338,6 +338,17 @@ namespace nkentseu {
 					return mBrdfLUT;
 				}
 
+				// (09/12/2026, hall-temps-reel-10) LA TABLE (A, B) DU TRACEUR : vrai, la table integre ce que le traceur de
+				// chemins integre (NkTraceurChemins.cpp EvalBase : Smith SEPARABLE exact, a2 = rugosite^4, Schlick F(v.h)),
+				// 256 echantillons, arrondie ; faux, la table d'avant (Karis, k = a/2, 32 echantillons, tronquee), au bit.
+				// Mesure (outils/table_ab.py de hall-temps-reel-10) : la table d'avant rend F0 x A + B de 6 a 22 % SOUS ce
+				// que le traceur integre aux angles rasants (parquet, n.v 0,2 a 0,35 : 0,88 a 0,93 ; murs rugueux : 0,78 a
+				// 0,86). La table est reecrite tout de suite si elle existe ; la cle du cache disque la distingue.
+				void SetTableBrdfTraceur(bool traceur);
+				bool GetTableBrdfTraceur() const {
+					return mTableBrdfTraceur;
+				}
+
 				NkSamplerHandle GetEnvSampler() const {
 					return mEnvSampler;
 				}
@@ -380,6 +391,8 @@ namespace nkentseu {
 				bool mLutFaite = false;			// (trr8) la LUT BRDF ne depend pas du ciel : une fois
 				uint32 mLutTaille = 0;
 				NkVector<uint8> mLutGardee;
+				bool mTableBrdfTraceur = false;	 // (hall-temps-reel-10) SetTableBrdfTraceur
+				bool mLutGardeeTraceur = false;	 // (hall-temps-reel-10) la table gardee est celle du traceur
 				void CalculerIBLProcedural(const NkSkyParams &params); // (trr8) l'ancien corps de LoadProceduralEx
 				void EcrireIBL(NkTextureHandle t, const void *data, uint32 w, uint32 h, uint32 mip, uint32 face, usize octets,
 							   bool entiere);

@@ -195,6 +195,28 @@ namespace nkentseu {
 				return math::NkMin(math::NkMax(d * r.parMetre, r.texel), math::NkMax(r.texelMax, r.texel));
 			}
 
+			inline float32 ClLum(const float32 *c) {
+				return 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
+			}
+			// deux eclairements assez differents pour que leur melange se voie : `rapport` entre eux
+			inline bool ClDiffere(float32 a, float32 b, float32 rapport) {
+				return math::NkMax(a, b) > rapport * math::NkMin(a, b) + 1e-6f;
+			}
+			// DEUX POINTS SE VOIENT-ILS ? Le segment est souleve selon les normales (une surface courbe ne se coupe pas elle-meme),
+			// sans depasser ce qui est pose juste au-dessus (`proche` : la distance des surfaces vues).
+			bool ClSeVoient(const float32 *p, const float32 *n, const float32 *pj, const float32 *nj, float32 proche) {
+				const float32 h = math::NkMin(0.2f * ClEcart(p, pj), 0.3f * proche);
+				float32 o[3], d[3], tr[3];
+				for (int32 q = 0; q < 3; ++q) {
+					o[q] = p[q] + n[q] * h;
+					d[q] = pj[q] + nj[q] * h - o[q];
+				}
+				const float32 l = math::NkSqrt(ClPoint(d, d));
+				if (!(l > 1e-4f) || !ClNormer(d))
+					return true;
+				return !NkTcTransmissionRayon(o, d, l, tr) || ClLum(tr) > 0.3f; // sans scene preparee : comme avant
+			}
+
 			// LE LISSAGE DE L'INDIRECT (le bruit des tirages) entre POINTS voisins dans le monde, d'une surface a l'autre : un
 			// rectangle de deux texels (une surface courbe, une lame) n'avait rien a lisser chez lui. Poids : la distance, la
 			// normale, l'ecart au plan. Un point enferme (ok = 0) ne donne rien et reprend ses voisins ; ok passe a 1.
@@ -229,8 +251,9 @@ namespace nkentseu {
 					const usize k = (usize)kk;
 					// un point enferme cherche ses voisins valides plus loin ; un point valide se lisse selon ce qu'il voit
 					const float32 ray = O[k] ? math::NkMin(r.lisse * a.tx[k], math::NkMax(1.5f * a.tx[k], r.lisseParDistance * proche[k]))
-											 : 3.f * a.tx[k];
+											 : (r.murs ? 1.6f : 3.f) * a.tx[k]; // `murs` : son cote du mur, pas l'autre
 					const float32 rr = math::NkMin(ray, 4.f * cote);
+					const float32 lk = ClLum(I.Data() + k * 3u);
 					const int32 c = (int32)math::NkCeil(rr / cote);
 					const float32 *p = pos + k * 3u, *n = nor + k * 3u;
 					const float32 s2 = 1.f / math::NkMax(rr * rr * 0.25f, 1e-12f); // ecart type : la moitie du rayon
@@ -254,7 +277,16 @@ namespace nkentseu {
 										continue;
 									const float32 h = ClPoint(e, n);
 									const float32 pl = 1.f - math::NkMin(1.f, math::NkFabs(h) / (0.25f * rr));
-									const float32 q = math::NkExp(-0.5f * d2 * s2) * (cn - 0.8f) * 5.f * pl * a.tx[(usize)j] * a.tx[(usize)j];
+									float32 q = math::NkExp(-0.5f * d2 * s2) * (cn - 0.8f) * 5.f * pl * a.tx[(usize)j] * a.tx[(usize)j];
+									if (r.murs && q > 0.f && (usize)j != k) {
+										const float32 lj = ClLum(I.Data() + (usize)j * 3u);
+										if (!O[k]) { // enferme : les voisins des deux cotes d'un mur, le cote sombre l'emporte
+											const float32 t = lj + ClLum(D.Data() + (usize)j * 3u) + 1e-5f;
+											q /= t * t;
+										} else if (ClDiffere(lk, lj, 1.5f) && // un rayon seulement la ou le melange se verrait
+												   !ClSeVoient(p, n, pj, nj, math::NkMin(proche[k], proche[(usize)j])))
+											continue;
+									}
 									w += q;
 									for (int32 b = 0; b < 3; ++b) {
 										si[b] += I[(usize)j * 3u + (usize)b] * q;
@@ -711,6 +743,10 @@ namespace nkentseu {
 			// 3. LE LISSAGE entre points voisins, puis LES RECTANGLES : un point encore enferme (aucun voisin valide) reprend
 			// ceux de son rectangle
 			const NkElapsedTime t2 = NkChrono::Now();
+			NkVector<uint8> ferme; // les points enfermes a la cuisson (ok passe a 1 quand le lissage les remplit)
+			ferme.Resize(N, 0u);
+			for (usize k = 0; k < N; ++k)
+				ferme[k] = ok[k] ? 0u : 1u;
 			if (r.lisse > 0.f)
 				ClLisser(pool, a, r, proche, dir, ind, ok);
 			v.texels.Resize(parTranche * (usize)(a.base + a.tranches), (uint16)0u);
@@ -731,6 +767,32 @@ namespace nkentseu {
 						I[t * 3u + q] = ind[p * 3u + q];
 					}
 				}
+				if (r.murs) {
+					// UN MUR PLUS MINCE QU'UN TEXEL : deux texels voisins, l'un dehors, l'autre dedans, que le filtrage melangerait. Le
+					// plus clair prend la valeur du plus sombre (un liset sombre d'un texel au pied du mur, au lieu d'une fuite).
+					const NkVector<float32> D0 = D, I0 = I;
+					for (int32 y = 0; y < nv; ++y)
+						for (int32 x = 0; x < nu; ++x) {
+							const usize t = (usize)y * (usize)nu + (usize)x;
+							const usize pt = (usize)a.point[R.premier + t];
+							float32 lt = ClLum(D0.Data() + t * 3u) + ClLum(I0.Data() + t * 3u);
+							for (int32 c = 0; c < 4; ++c) {
+								const int32 x2 = x + (c == 0 ? 1 : (c == 1 ? -1 : 0)), y2 = y + (c == 2 ? 1 : (c == 3 ? -1 : 0));
+								if (!K[t] || x2 < 0 || y2 < 0 || x2 >= nu || y2 >= nv)
+									continue;
+								const usize o = (usize)y2 * (usize)nu + (usize)x2, po = (usize)a.point[R.premier + o];
+								const float32 lo = ClLum(D0.Data() + o * 3u) + ClLum(I0.Data() + o * 3u);
+								if (!K[o] || po == pt || !(lt > 3.f * lo + 1e-5f) || ferme[pt] || ferme[po] ||
+									ClSeVoient(pos + pt * 3u, nor + pt * 3u, pos + po * 3u, nor + po * 3u, math::NkMin(proche[pt], proche[po])))
+									continue;
+								lt = lo;
+								for (usize q = 0; q < 3u; ++q) {
+									D[t * 3u + q] = D0[o * 3u + q];
+									I[t * 3u + q] = I0[o * 3u + q];
+								}
+							}
+						}
+				}
 				for (int32 tour = 0; tour < 6; ++tour) {
 					K2 = K;
 					bool reste = false;
@@ -747,10 +809,15 @@ namespace nkentseu {
 									const usize o = (usize)(y + b) * (usize)nu + (usize)(x + c);
 									if (!K[o])
 										continue;
-									w += 1.f;
+									float32 g = 1.f;
+									if (r.murs) { // deux cotes d'un mur : le sombre l'emporte
+										const float32 l = ClLum(D.Data() + o * 3u) + ClLum(I.Data() + o * 3u) + 1e-5f;
+										g = 1.f / (l * l);
+									}
+									w += g;
 									for (usize q = 0; q < 3u; ++q) {
-										s[q] += D[o * 3u + q];
-										s[3u + q] += I[o * 3u + q];
+										s[q] += D[o * 3u + q] * g;
+										s[3u + q] += I[o * 3u + q] * g;
 									}
 								}
 							reste = true;
@@ -833,6 +900,8 @@ namespace nkentseu {
 				const float32 pics[2] = {r.pic, (float32)r.lampes};
 				h = ClHacher(h, pics, sizeof(pics));
 			}
+			if (r.murs) // NkClReglages::murs : sans lui, la cle d'avant
+				h = ClMelanger(h ^ 0x31u);
 			h = ClHacherTableau(h, s.P);
 			h = ClHacherTableau(h, s.N);
 			h = ClHacherTableau(h, s.UV);

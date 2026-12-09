@@ -245,8 +245,15 @@ namespace nkentseu {
 					if (!glr.success) {
 						for (uint32 i = 0; i < glr.errors.Size() && i < 5; ++i)
 							NkPrintfSortie("[traceur-rtx] NkSL, ligne %u : %s\n", (unsigned)glr.errors[i].line, glr.errors[i].message.CStr());
+						// (09/12/2026, hall-temps-reel-12) un refus sans erreur listee se dit aussi (avant : « nuanceur refuse » seul)
+						if (glr.errors.Empty())
+							NkPrintfSortie("[traceur-rtx] NkSL refuse, sans erreur listee\n");
 						return ::nkentseu::NkShaderHandle{};
 					}
+					// (09/12/2026, hall-temps-reel-12) INSTRUMENT NK_TRACEUR_ECRIRE_GLSL (voir la voie du calcul, plus bas)
+					if (const char *eg = env::GetEnvVar("NK_TRACEUR_ECRIRE_GLSL"))
+						if (eg[0] != '\0')
+							NkPrintfSortie("[traceur-rtx] GLSL ecrit : %s (%s)\n", eg, NkFile::WriteAllText(eg, glr.source.CStr()) ? "ok" : "ECHEC");
 					const NkGLSLCompileResult spv = NkGLSLToSPIRV(NkSLStage::NK_COMPUTE, glr.source.CStr(), "main", 105u);
 					if (!spv.success) {
 						NkPrintfSortie("[traceur-rtx] GLSL -> SPIR-V refuse : %s\n", spv.errorLog ? spv.errorLog : "?");
@@ -255,14 +262,26 @@ namespace nkentseu {
 					NkShaderDesc sdr;
 					sdr.debugName = "traceur_chemins_rtx";
 					sdr.AddSPIRV(NkShaderStage::NK_COMPUTE, spv.spirv.Data(), (uint64)spv.spirv.Size() * 4u);
-					return device->CreateShader(sdr);
+					// return device->CreateShader(sdr);
+					// (09/12/2026, hall-temps-reel-12) le refus du dispositif se dit (le journal du RHI ne va pas sur la sortie)
+					const ::nkentseu::NkShaderHandle hr = device->CreateShader(sdr);
+					if (!hr.IsValid())
+						NkPrintfSortie("[traceur-rtx] CreateShader refuse (SPIR-V de %u mots)\n", (unsigned)spv.spirv.Size());
+					return hr;
 				}
 				NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
 				if (!gl.success) {
 					for (uint32 i = 0; i < gl.errors.Size() && i < 5; ++i)
 						NkPrintfSortie("[traceur-gpu] NkSL, ligne %u : %s\n", (unsigned)gl.errors[i].line, gl.errors[i].message.CStr());
+					if (gl.errors.Empty()) // (09/12/2026, hall-temps-reel-12)
+						NkPrintfSortie("[traceur-gpu] NkSL refuse, sans erreur listee\n");
 					return ::nkentseu::NkShaderHandle{};
 				}
+				// (09/12/2026, hall-temps-reel-12) INSTRUMENT : NK_TRACEUR_ECRIRE_GLSL=<fichier> y ecrit le GLSL que NkSL produit
+				// (accepte ou non ensuite ; les numeros de ligne d'un refus de glslang sont les siens). Sans la variable : rien.
+				if (const char *eg = env::GetEnvVar("NK_TRACEUR_ECRIRE_GLSL"))
+					if (eg[0] != '\0')
+						NkPrintfSortie("[traceur-gpu] GLSL ecrit : %s (%s)\n", eg, NkFile::WriteAllText(eg, gl.source.CStr()) ? "ok" : "ECHEC");
 				NkShaderDesc sd;
 				sd.debugName = "traceur_chemins";
 				NkShaderConvertResult hl, sp, ms;
@@ -277,8 +296,12 @@ namespace nkentseu {
 					sd.AddHLSL(NkShaderStage::NK_COMPUTE, hl.source.CStr(), "main");
 				} else if (api == NkGraphicsApi::NK_GFX_API_VULKAN) {
 					sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_COMPUTE, "traceur_chemins");
-					if (!sp.success)
+					if (!sp.success) {
+						// (09/12/2026, hall-temps-reel-12) le refus se dit (avant : « nuanceur refuse » seul) ; le GLSL refuse :
+						// NK_TRACEUR_ECRIRE_GLSL (plus haut)
+						NkPrintfSortie("[traceur-gpu] GLSL -> SPIR-V refuse : %s\n", sp.errors.CStr());
 						return ::nkentseu::NkShaderHandle{};
+					}
 					sd.AddSPIRV(NkShaderStage::NK_COMPUTE, sp.binary.Data(), (uint64)sp.binary.Size());
 				} else if (api == NkGraphicsApi::NK_GFX_API_METAL) {
 					ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_COMPUTE, "traceur_chemins");
@@ -292,7 +315,12 @@ namespace nkentseu {
 					sd.AddGLSL(NkShaderStage::NK_COMPUTE, glo.source.CStr(), "main");
 				} else
 					return ::nkentseu::NkShaderHandle{};
-				return device->CreateShader(sd);
+				// return device->CreateShader(sd);
+				// (09/12/2026, hall-temps-reel-12) le refus du dispositif se dit (le journal du RHI ne va pas sur la sortie)
+				const ::nkentseu::NkShaderHandle hs = device->CreateShader(sd);
+				if (!hs.IsValid())
+					NkPrintfSortie("[traceur-gpu] CreateShader refuse (API %d)\n", (int)api);
+				return hs;
 			}
 
 			// (13/11/2026, plan RTX etape 3) le dispositif du lancer de rayons materiel : Vulkan SANS fenetre, structures

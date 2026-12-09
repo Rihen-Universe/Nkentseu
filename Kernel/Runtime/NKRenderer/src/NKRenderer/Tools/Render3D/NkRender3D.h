@@ -189,8 +189,12 @@ namespace nkentseu {
 				// (utilise par PlanarReflection pour ne miroirser que les objets
 				// du cote actif du plan ; le sol lui-meme et les objets de l'autre
 				// cote sont exclus).
+				// (09/12/2026, hall-temps-reel-6) planPbr : le plan (clipPlane) part avec CHAQUE dessin opaque, dans la colonne 3
+				// de normalMatrix (le PBR n'en lit que la 3x3) ; pbr.vert / pbr.frag y lisent un plan QUELCONQUE (dé-miroir,
+				// camera reflechie, coupe au plan, distance au plan en alpha). Faux : le chemin d'avant (le plan y = 0), au bit.
 				void FlushIntoRT(NkICommandBuffer *cmd, NkRenderPassHandle renderPass, const NkMat4f &mirrorMat,
-								 const NkMat4f &mirrorViewProj, const NkVec4f &clipPlane = {0.f, 0.f, 0.f, 0.f});
+								 const NkMat4f &mirrorViewProj, const NkVec4f &clipPlane = {0.f, 0.f, 0.f, 0.f},
+								 bool planPbr = false);
 
 				// Renvoie true entre BeginScene et le Flush principal.
 				bool IsInScene() const {
@@ -226,6 +230,17 @@ namespace nkentseu {
 				// `reflets` : les sondes de REFLET rangees apres la carte, 2 tranches chacune (NkSondesReflet.h) ; 0 : aucune.
 				void SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &premiere, const NkVec4f &derniere,
 							   float32 tranchesCarte = 0.f, float32 reflets = 0.f);
+				// (09/12/2026, hall-temps-reel-9) LE POIDS DU REFLET AMBIANT (sondes, ciel, cones, reflets dans l'ecran et
+				// plans) : vrai, F0 x A + B, la reflectance du lobe GGX de la table (A et B integrent deja le Fresnel) ;
+				// faux, Fi x A + B d'avant (le Fresnel compte deux fois au rasant). uCam.reflectionFlags.y. Sans appel :
+				// faux, rien ne change.
+				void SetPoidsRefletF0(bool f0) {
+					mPoidsRefletF0 = f0;
+				}
+				// (09/12/2026, hall-temps-reel-10) LA TABLE (A, B) DU TRACEUR (NkEnvironmentSystem::SetTableBrdfTraceur) :
+				// vrai, la table integre l'ombrage de Smith exact du traceur (la table d'avant, Karis k = a/2, rendait
+				// F0 x A + B de 6 a 22 % trop bas au rasant) ; faux, la table d'avant. Sans environnement : rien.
+				void SetTableBrdfTraceur(bool traceur);
 				// (12/11/2026) LE MSAA : les echantillons de la passe Geometry (le graphe le dit a sa construction) ;
 				// 1 : rien ne change.
 				void SetSceneSamples(uint32 n) {
@@ -869,6 +884,7 @@ namespace nkentseu {
 				NkVec4f mSondesPremiere{0.f, 0.f, 0.f, 1.f}, mSondesDerniere{0.f, 0.f, 0.f, 2.f};
 				float32 mSondesCarte = 0.f;	  // (09/12/2026) les tranches de la carte de lumiere (giDrapeaux.y)
 				float32 mSondesReflets = 0.f; // (09/12/2026) le nombre de sondes de reflet (giDrapeaux.z)
+				bool mPoidsRefletF0 = false;  // (09/12/2026, hall-temps-reel-9) SetPoidsRefletF0 (reflectionFlags.y)
 				uint32 mSceneSamples = 1;	 // (12/11) MSAA de la passe Geometry
 				NkTextureHandle mSondesVide; // 1x1x1 : le binding 1 reste valide sans sondes
 				// (20/11/2026, trr15) les reflets dans l'ecran (SetSsr) ; mSsrLie : ce qui est lie a chaque jeu du
@@ -1040,6 +1056,8 @@ namespace nkentseu {
 				// le centre AABB verifie dot(N, center) + d <= 0 sont skip
 				// (filtre cote actif du plan dans la passe miroir).
 				NkVec4f mPendingClipPlane = {0.f, 0.f, 0.f, 0.f};
+				// (09/12/2026, hall-temps-reel-6) le plan part avec chaque dessin opaque (FlushIntoRT, planPbr)
+				bool mPendingMirrorPlan = false;
 
 				// PBR pipeline + shader (charges depuis Resources/Shaders/PBR/GL/).
 				// Le pipeline est cree paresseusement au 1er FlushOpaque, quand
