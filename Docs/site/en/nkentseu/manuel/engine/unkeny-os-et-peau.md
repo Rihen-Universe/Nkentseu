@@ -114,6 +114,20 @@ enregistrer-scene
 
 With `repere=image`, the places are **pixels** of the picture, read in any drawing program. Without it, they are meters around the pivot of the object.
 
+**A real elbow, a real knee.** This third calculation is chosen by command: `melange=articule`. The outside of the fold stays round, and the two sides touch in the crease instead of crossing. It is tested up to 120 degrees:
+
+```
+maillage Bras densite=10 marge=1
+peau Bras melange=articule
+poser-os Bras bas=110
+verifier-peau Bras melange=articule retournes=0 etire=2.5
+```
+
+- `marge=1`: the edge of the skin goes one pixel beyond the picture. The outline you see is then the one of the drawing, smooth, and not the one of the triangles;
+- `retournes=0` and `etire=2.5`: the command fails if, **in the current pose**, a triangle is flipped or an edge is stretched more than 2.5 times.
+
+**Hide a limb in a script**: `SetVisible` hides and shows the skin. The original picture, which the skin replaces, stays hidden.
+
 ## To go further
 
 - **Who has the last word**: in each frame of the game, the animation goes first, your script next. If both move the **same** bone, the script wins, and the animation keeps the others. So you can animate a whole character and let a script aim with one arm.

@@ -165,6 +165,7 @@ namespace nkentseu {
 			// doit jamais avoir a tester "ai-je deja recu ma taille ?".
 			RefreshLayout(true);
 
+			int codeSortie = 0; // 2 : la capture demandee n'a pas pu etre prise
 			if (!OnInit()) {
 				logger.Error("[nkcanvasapp] OnInit a refuse de demarrer");
 				if (mTarget != nullptr) {
@@ -316,6 +317,12 @@ namespace nkentseu {
 					if (ok || mFrameIndex >= mCaptureFrame + 300) {
 						logger.Info("[nkcanvasapp] capture vers {0} (image {1}) : {2}", mCapturePath.Data(),
 									mFrameIndex, ok ? "ok" : "ECHEC");
+						// (09/12/2026) Une capture ratee ne rend plus 0 : un script qui lance --capture
+						// doit pouvoir voir l'echec par le code de sortie, pas seulement dans le journal.
+						if (!ok) {
+							logger.Error("[nkcanvasapp] la capture n'a pas ete ecrite : {0}", mCapturePath.Data());
+							codeSortie = 2;
+						}
 						mRunning = false;
 					}
 				}
@@ -331,7 +338,7 @@ namespace nkentseu {
 			// (07/11, 1.5.8) la boucle est finie : l'activite doit l'etre aussi, sinon elle reste au premier plan, figee (retour sans effet).
 			(void)NkAndroidFinishActivity(nk_android_global_app);
 #endif
-			return 0;
+			return codeSortie;
 		}
 
 		// =====================================================================

@@ -114,6 +114,20 @@ enregistrer-scene
 
 Avec `repere=image`, les places sont des **pixels** de l'image, lus dans n'importe quel logiciel de dessin. Sans lui, ce sont des mètres autour du pivot de l'objet.
 
+**Un vrai coude, un vrai genou.** Ce troisième calcul se choisit par commande : `melange=articule`. Le dehors du pli garde son arrondi, et les deux chairs se touchent dans le creux au lieu de se traverser. Il est éprouvé jusqu'à 120 degrés :
+
+```
+maillage Bras densite=10 marge=1
+peau Bras melange=articule
+poser-os Bras bas=110
+verifier-peau Bras melange=articule retournes=0 etire=2.5
+```
+
+- `marge=1` : le bord de la peau dépasse l'image d'un pixel. Le contour que tu vois est alors celui du dessin, lisse, et non celui des triangles ;
+- `retournes=0` et `etire=2.5` : la commande échoue si, **dans la pose du moment**, un triangle est retourné ou si une arête est étirée de plus de 2,5 fois.
+
+**Cacher un membre dans un script** : `SetVisible` cache et montre la peau. L'image d'origine, que la peau remplace, reste masquée.
+
 ## Pour aller plus loin
 
 - **Qui a le dernier mot** : à chaque image du jeu, l'animation passe d'abord, ton script ensuite. Si les deux bougent le **même** os, c'est le script qui gagne, et l'animation garde les autres. Tu peux donc animer un personnage entier et laisser un script viser avec un seul bras.
