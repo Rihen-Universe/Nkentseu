@@ -31,6 +31,8 @@
 //         le clip le refuse en le nommant ; un magic etranger est refuse
 //   (h9)  UNE definition, deux personnages (GetRuntime / SetRuntime) : chacun
 //         avance comme s'il avait sa propre machine
+//   (h10) (10/12/2026) TIME_IN_STATE depuis le DEBUT du clip (fondu d'entree
+//         compris) ; contre-epreuve NK_RT_MUTATION=exit_from_fade_end
 //
 // Contre-epreuves faites a la main (mutation temporaire, puis remise) : voir
 // le rapport de la branche comble/nkanima-hfsm.
@@ -40,6 +42,7 @@
 
 #include "NKAnima/NKAnima.h"
 #include "NKFileSystem/NkFile.h"
+#include "NKPlatform/NkEnv.h" // (h10) la contre-epreuve NK_RT_MUTATION
 
 #include <cstring>
 
@@ -926,4 +929,46 @@ TEST_CASE(NKAnima, HFSM_h9_UneDefinitionDeuxPersonnages) {
 	partage.sm.SetRuntime(faux);
 	partage.sm.Update(0.05f);
 	ASSERT_EQUAL(partage.idle, partage.sm.GetCurrentState());
+}
+
+// (h10) (10/12/2026) TIME_IN_STATE compte depuis le DEBUT du clip de l'etat source, fondu d'entree compris (le temps de
+// sortie de Unity). ECRIT AVANT LA MESURE : pas de 1/64 s (exact en binaire) ; A -> B si go, fondu 0,25 s (16 pas) ;
+// B -> C apres 1,4 s dans B, fondu 0,25 s. go est pose avant le pas 161 : le fondu vers B se joue aux pas 161 a 176, le
+// clip de B part au pas 161. Le fondu B -> C doit partir au pas 250 (B a joue (250 - 160) / 64 = 1,40625 s, le premier
+// pas ou 1,4 est atteint), et GetTimeInState(B) vaut 0,25 au pas 176 (le fondu d'entree deja joue). L'ancien contrat
+// (depuis la fin du fondu) partait au pas 266 et rendait 0 au pas 176.
+// Contre-epreuve dans le MEME binaire : NK_RT_MUTATION=exit_from_fade_end remet l'ancien contrat ; ce test doit ROUGIR.
+TEST_CASE(NKAnima, HFSM_h10_ApresDepuisLeDebutDuClip) {
+	const char *mut = env::GetEnvVar("NK_RT_MUTATION");
+	const bool ancien = mut != nullptr && NkString(mut) == NkString("exit_from_fade_end");
+	const uint32 avant = anim::NkAnimStateMachineMutations();
+	if (ancien) {
+		anim::NkAnimStateMachineSetMutations(avant | anim::NK_SM_MUT_EXIT_FROM_FADE_END);
+	}
+	SM m;
+	const int32 a = m.AddEmptyState("A");
+	const int32 b = m.AddEmptyState("B");
+	const int32 c = m.AddEmptyState("C");
+	int32 t = m.AddTransitionEx(a, b, 0.25f);
+	m.AddCondition(t, "go", Kind::BOOL_TRUE);
+	t = m.AddTransitionEx(b, c, 0.25f);
+	m.AddCondition(t, "", Kind::TIME_IN_STATE, 1.4f);
+	const float32 dt = 1.f / 64.f;
+	int32 depart = -1;
+	float32 dansB176 = -9.f;
+	for (int32 k = 1; k <= 300; ++k) {
+		if (k == 161) {
+			m.SetBool("go", true);
+		}
+		m.Update(dt);
+		if (k == 176) {
+			dansB176 = m.GetTimeInState(b);
+		}
+		if (depart < 0 && m.GetRuntime().next == c) {
+			depart = k;
+		}
+	}
+	anim::NkAnimStateMachineSetMutations(avant);
+	ASSERT_EQUAL(250, depart);
+	ASSERT_NEAR(0.25f, dansB176, 1e-6f);
 }

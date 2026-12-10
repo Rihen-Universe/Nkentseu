@@ -2255,7 +2255,18 @@ namespace nkentseu {
 			return out;
 		}
 
-		void NkAnimStateMachine::MarkEntered(int32 from, int32 to) {
+		// (10/12/2026) Les mutations de banc de la machine a etats (NkAnimStateMachineMutation).
+		namespace {
+			uint32 gAnimStateMachineMutations = 0u;
+		} // namespace
+		void NkAnimStateMachineSetMutations(uint32 bits) noexcept {
+			gAnimStateMachineMutations = bits;
+		}
+		uint32 NkAnimStateMachineMutations() noexcept {
+			return gAnimStateMachineMutations;
+		}
+
+		void NkAnimStateMachine::MarkEntered(int32 from, int32 to, float32 depuis) {
 			int32 pa[NK_MAX_DEPTH];
 			int32 pb[NK_MAX_DEPTH];
 			const int32 na = BuildPath(from, pa);
@@ -2267,7 +2278,8 @@ namespace nkentseu {
 				++d;
 			}
 			for (; d < NK_MAX_DEPTH; ++d) {
-				mEnteredAt[d] = mClock;
+				// mEnteredAt[d] = mClock; (avant le 10/12/2026 : l'entree datee de la fin du fondu)
+				mEnteredAt[d] = mClock - depuis;
 			}
 		}
 
@@ -2538,7 +2550,12 @@ namespace nkentseu {
 					const int32 prev = mCurrent;
 					mCurrent = mNext;
 					mNext = -1;
-					MarkEntered(prev, mCurrent);
+					// MarkEntered(prev, mCurrent);
+					// (10/12/2026) Le clip d'arrivee a deja joue tout le fondu (mFadeDur - mFadeT : le fondu, plus le
+					// depassement du dernier pas) : l'entree est datee de son DEBUT, et TIME_IN_STATE compte depuis le
+					// debut du clip (le temps de sortie de Unity). Mutation de banc : l'ancienne date, la fin du fondu.
+					const bool depuisFinDuFondu = (gAnimStateMachineMutations & NK_SM_MUT_EXIT_FROM_FADE_END) != 0u;
+					MarkEntered(prev, mCurrent, depuisFinDuFondu ? 0.f : mFadeDur - mFadeT);
 					if (mTransitionCb)
 						mTransitionCb(mStates[(uint32)prev].name, mStates[(uint32)mCurrent].name,
 									  /*finished=*/true);

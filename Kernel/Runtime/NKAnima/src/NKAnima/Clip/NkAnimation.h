@@ -820,6 +820,16 @@ namespace nkentseu {
 		// Update(dt) : teste les transitions, evalue la feuille courante, avance
 		// le fondu. GetState() = pose finale a soumettre au renderer.
 		// =========================================================================
+
+		// ── Les MUTATIONS des bancs (le negatif dans le meme binaire) ─────────────
+		// (10/12/2026) Une mutation remet l'ancien comportement, pour qu'un banc prouve qu'il le distingue du neuf.
+		enum NkAnimStateMachineMutation : uint32 {
+			NK_SM_MUT_NONE = 0u,
+			NK_SM_MUT_EXIT_FROM_FADE_END = 1u << 0, ///< TIME_IN_STATE compte depuis la FIN du fondu d'entree (l'ancien contrat)
+		};
+		void NkAnimStateMachineSetMutations(uint32 bits) noexcept;
+		[[nodiscard]] uint32 NkAnimStateMachineMutations() noexcept;
+
 		class NkAnimStateMachine {
 			public:
 				// La racine n'est pas un etat : c'est le conteneur implicite de tout
@@ -878,7 +888,12 @@ namespace nkentseu {
 					FLOAT_LESS,
 					BOOL_FALSE,	   // param bool == false (absent = false : la condition tient)
 					TRIGGER,	   // declencheur pose par SetTrigger, CONSOMME quand la transition tire
-					TIME_IN_STATE, // l'etat source est actif depuis au moins `threshold` s
+					// TIME_IN_STATE, // l'etat source est actif depuis au moins `threshold` s
+					// (10/12/2026) Le temps se compte depuis le DEBUT du clip de l'etat source, fondu d'entree compris,
+					// comme le temps de sortie de Unity : `threshold` 1,4 part quand le clip a joue 1,4 s. Avant, il se
+					// comptait depuis la FIN du fondu d'entree (1,4 s + le fondu). Contre-epreuve :
+					// NK_SM_MUT_EXIT_FROM_FADE_END (NkAnimStateMachineSetMutations).
+					TIME_IN_STATE,
 				};
 				void AddTransition(int32 from, int32 to, const NkString &paramName, NkCondKind kind,
 								   float32 threshold = 0.f, float32 fadeDur = 0.25f);
@@ -971,6 +986,8 @@ namespace nkentseu {
 				// "Sol/marche" : les noms du chemin actif, de la racine a la feuille.
 				NkString GetCurrentPath() const;
 				// Temps passe dans `state` s'il est actif, -1 sinon.
+				// (10/12/2026) Depuis le DEBUT de son clip, fondu d'entree compris (le temps de sortie de Unity) ;
+				// avant : depuis la fin du fondu d'entree.
 				float32 GetTimeInState(int32 state) const;
 
 				// ── Lecture de la structure (inspecteur, sauvegarde) ────────────
@@ -1166,7 +1183,10 @@ namespace nkentseu {
 				// Remplit path[0..n-1] (niveau 0 -> feuille) ; rend n.
 				int32 BuildPath(int32 leaf, int32 *path) const;
 				// Note l'entree dans les niveaux ou `to` quitte le chemin de `from`.
-				void MarkEntered(int32 from, int32 to);
+				// void MarkEntered(int32 from, int32 to);
+				// (10/12/2026) `depuis` : les secondes que `to` a DEJA jouees (son fondu d'entree) ; l'entree est datee
+				// d'autant plus tot, pour que TIME_IN_STATE compte depuis le debut du clip.
+				void MarkEntered(int32 from, int32 to, float32 depuis = 0.f);
 				void EnsureStarted();
 				int32 PickTransition() const;
 

@@ -98,6 +98,28 @@ end
 
 Put the **pivot** of the hand picture at the wrist: that point lands on the end of the bone.
 
+## Knowing where the animation is
+
+When an animation controller plays the bone clips, a script reads where it is, without counting seconds on the side:
+
+| What you want | The function |
+|---|---|
+| the state being played ("Sol/marche") | `GetAnimState(e)` |
+| where its clip is, in seconds | `GetAnimTime(e)`: wrapped if the clip loops, held at its length otherwise |
+| the length of that clip | `GetAnimLength(e)` (0 for a state without a clip) |
+| whether a blend is playing, and towards what | `GetAnimNextState(e)`: the arrival state, nothing outside a blend |
+| where the arrival clip is | `GetAnimNextTime(e)` |
+
+During a blend from A to B, `GetAnimState(e)` already returns B, and `GetAnimTime(e)` the time of B's clip: B's clip starts from 0 when the blend begins. The `apres:1` condition of a transition leaving B also counts from the start of B's clip. Example, waiting for a kick to end:
+
+```lua
+if Unkeny.GetAnimState(moi) == "Coup" and Unkeny.GetAnimTime(moi) >= Unkeny.GetAnimLength(moi) then
+  -- the kick is over
+end
+```
+
+In Blueprint: the **Get Anim Time**, **Get Anim Length**, **Get Anim Next State** and **Get Anim Next Time** nodes (category **Animation**).
+
 ## Without a mouse: commands
 
 Everything can also be done in a `.nkcmd` file (a text, one command per line):

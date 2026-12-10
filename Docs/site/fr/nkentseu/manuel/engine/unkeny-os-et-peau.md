@@ -98,6 +98,28 @@ end
 
 Mets le **pivot** de l'image de la main à l'endroit du poignet : c'est ce point qui se pose au bout de l'os.
 
+## Savoir où en est l'animation
+
+Quand un contrôleur d'animation joue les clips d'os, un script lit où il en est, sans compter les secondes à côté :
+
+| Ce que tu veux | La fonction |
+|---|---|
+| l'état joué (« Sol/marche ») | `GetAnimState(e)` |
+| où en est son clip, en secondes | `GetAnimTime(e)` : replié si le clip boucle, arrêté à sa durée sinon |
+| la durée de ce clip | `GetAnimLength(e)` (0 pour un état sans clip) |
+| savoir si un fondu se joue, et vers quoi | `GetAnimNextState(e)` : l'état d'arrivée, rien hors fondu |
+| où en est le clip d'arrivée | `GetAnimNextTime(e)` |
+
+Pendant un fondu de A vers B, `GetAnimState(e)` rend déjà B, et `GetAnimTime(e)` le temps du clip de B : le clip de B part de 0 au début du fondu. La condition `apres:1` d'une transition qui quitte B compte, elle aussi, depuis le début du clip de B. Exemple, attendre la fin d'un coup de pied :
+
+```lua
+if Unkeny.GetAnimState(moi) == "Coup" and Unkeny.GetAnimTime(moi) >= Unkeny.GetAnimLength(moi) then
+  -- le coup de pied est fini
+end
+```
+
+En Blueprint : les nœuds **Get Anim Time**, **Get Anim Length**, **Get Anim Next State** et **Get Anim Next Time** (catégorie **Animation**).
+
 ## Sans souris : par commande
 
 Tout se fait aussi dans un fichier `.nkcmd` (un texte, une commande par ligne) :
