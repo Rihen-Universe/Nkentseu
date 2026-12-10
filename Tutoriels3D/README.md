@@ -63,3 +63,5 @@ jenga build --target Tuto03Scene --config Release
 - **Le CPU reste maître de la géométrie** : `NkMeshDesc::Simple` transforme un
   simple tableau de sommets écrit à la main en mesh GPU ; `NkEditMesh` (demi-arête,
   façon Blender) permet d'éditer la topologie puis de re-trianguler vers le GPU.
+
+Mis à jour le 11/12/2026 d'après le code (noms Nk* cités et cibles `Tuto01` à `Tuto05` vérifiés dans `Tutoriels3D.jenga`).

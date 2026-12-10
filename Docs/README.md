@@ -8,12 +8,13 @@ celle de son étiquette git : la référence se lit dans les en-têtes À L'ÉTI
 | Dossier | Contenu |
 |---|---|
 | `site/site.json` | Les projets, leurs familles (Moteur, Outils, Kits, Jeux), leurs versions, les couches du moteur |
-| `site/<langue>/<projet>/` | Les pages écrites, en Markdown simple : `apprendre/`, `manuel/`, `guides/` |
+| `site/<langue>/<projet>/` | Les pages écrites (langues `fr` et `en`, projets `nkentseu` et `nkcode`), en Markdown simple : `apprendre/`, `manuel/`, `guides/` |
 | `exemples/<Couche>/<Module>/<nom>.cpp` | Les exemples : de vrais programmes, avec `<nom>.attendu` (leur sortie exacte) |
 | `exemples/NkDocExemples.jenga` | Un projet console par exemple (inclus seulement avec `NK_DOC_EXEMPLES=1`) |
 | `traductions/en/<Module>.json` | L'anglais des descriptions de la référence (clé : symbole et empreinte du français) |
 | `theme/` | La feuille de style, le script, les polices (Poppins, licence SIL Open Font License 1.1) et les logos de Rihen, tous en local. Avengenz n'y est pas : sa version gratuite exige une licence web commerciale |
-| `outils/` | Le générateur (`generer_site.py`) et ses deux bancs (`banc_site.py`, `banc_generateur.py`) |
+| `outils/` | Le générateur (`generer_site.py`), ses deux bancs (`banc_site.py`, `banc_generateur.py`) et `verifier_entetes.py` (vérifie qu'une documentation écrite dans des en-têtes n'est faite que de commentaires, et que ses phrases tirées du code sont vraies) |
+| `archives/` | Éléments rangés de la documentation (dossier `NKPlatform`), conservés sans être publiés |
 | `publication/` | Le flux GitHub Actions (`docs.yml`, inactif ici) et le fichier `CNAME` |
 
 ## Construire en local (depuis la racine du dépôt)
@@ -38,3 +39,5 @@ py -3 -I Docs/outils/banc_generateur.py --construction build-docs
 - Un exemple n'emploie que l'API présente à l'étiquette de la version où il s'affiche.
 - Au tutoiement en français, sans tiret long ; l'anglais ne montre jamais une traduction périmée.
 - Rien de privé n'entre : le générateur ne lit que les chemins de ce tableau, et `banc_site.py` fouille la sortie.
+
+Mis à jour le 11/12/2026 d'après le code (dossiers, outils et commande `jenga docs` revérifiés ; rien n'est publié sans la confirmation de Rodolf).

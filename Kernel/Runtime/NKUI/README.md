@@ -1,5 +1,7 @@
 # NKUI - Guide Complet de Maintenance et Integration
 
+> **Dépréciée le 16/08/2026** : NKUI est remplacée par [NKGui](../NKGui/README.md) (noms 100 % Nkentseu, voir son README). Ce guide reste utile pour maintenir ce qui dépend encore de NKUI ; le code neuf utilise NKGui.
+
 Ce document explique l architecture de `NKUI`, les responsabilites de chaque fichier, le cycle frame par frame, les points sensibles (focus, input, clipping, scroll, rendu), et une methode de debug pour corriger les bugs sans casser ce qui fonctionne.
 
 ## 1. Objectif de NKUI
@@ -208,3 +210,5 @@ jenga build --target NkUIDemoNKEngine
 ---
 
 Ce README est volontairement operationnel: il sert de reference de maintenance, pas seulement de presentation.
+
+Mis à jour le 11/12/2026 d'après le code (avis de dépréciation seulement ; le corps du guide date de mai 2026 et n'a pas été revérifié).

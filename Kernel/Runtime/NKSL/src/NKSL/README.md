@@ -1,5 +1,7 @@
 # NkSL — Shader Language Cross-Compiler v4.0
 
+> **Vérifié le 11/12/2026.** Générateurs présents dans `CodeGen/` : GLSL, GLSL Vulkan, HLSL (DX11, DX12), MSL (dont une voie par SPIRV-Cross), C++ et bytecode ; SPIR-V vient de glslang. `NkSLIntegration` (cité plus bas) n'est pas dans NKSL : il vit dans `Kernel/Runtime/NKRHI/src/NKRHI/SL/`.
+
 Système de langage de shader cross-platform pour NKEngine.  
 **Un source → sept cibles** : GLSL (OpenGL), GLSL (Vulkan), SPIR-V, HLSL DX11 (SM5), HLSL DX12 (SM6+), MSL, C++ (software rasterizer).
 
@@ -309,3 +311,5 @@ target_link_libraries(MyApp PRIVATE NkSL)
 - [ ] Vecteurs `hvec2/hvec3/hvec4` (FP16 vectoriel) — non fait dans cette passe (scalaire only)
 - [ ] Validation `half` sur device GPU réel (Vulkan/GL) — bloquée tant qu'un palier NKAI tourne
       sur le GPU (cf `Kernel/AI/ROADMAP.md`, section FP16)
+
+Mis à jour le 11/12/2026 d'après le code.

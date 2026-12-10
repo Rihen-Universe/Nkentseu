@@ -243,3 +243,5 @@ bâtir une scène éclairée avec ombres, la parcourir à la souris/au tactile, 
 créer/éditer votre propre géométrie avec une sélection précise. La suite
 logique : matériaux texturés, import de modèles
 (voir les loaders OBJ/glTF/FBX du moteur), et NKGui pour une interface riche.
+
+Mis à jour le 11/12/2026 d'après le code (noms Nk* cités et cibles `Tuto01` à `Tuto05` vérifiés dans `Tutoriels3D.jenga`).

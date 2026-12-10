@@ -217,3 +217,5 @@ doigts, pincement.
 **Étape suivante → [05-Meshes](../05-Meshes/README.md)** : créer sa propre
 géométrie (sommets écrits dans le code + mesh éditable) et sélectionner des
 objets par rayon précis.
+
+Mis à jour le 11/12/2026 d'après le code (noms Nk* cités et cibles `Tuto01` à `Tuto05` vérifiés dans `Tutoriels3D.jenga`).

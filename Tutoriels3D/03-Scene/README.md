@@ -194,3 +194,5 @@ shaders) et préfixer `MESA_GL_VERSION_OVERRIDE=4.6` sous WSLg.
 **Étape suivante → [04-Camera](../04-Camera/README.md)** : la caméra devient
 interactive (orbite, pan, zoom, WASD) — et le code d'entrées part dans son
 propre fichier.
+
+Mis à jour le 11/12/2026 d'après le code (noms Nk* cités et cibles `Tuto01` à `Tuto05` vérifiés dans `Tutoriels3D.jenga`).

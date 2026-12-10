@@ -4,7 +4,12 @@
 **NKCollision**. Bibliothèque de simulation **pure** (manipule des *bodies*, pas
 d'entités ECS). Namespace `nkentseu::physics`.
 
-> État : **scaffold** (structure + specs). Voir [ROADMAP.md](ROADMAP.md) pour les jalons.
+> État : **livré et enregistré** dans `Nkentseu.jenga` (vérifié le 11/12/2026 : `include("Kernel/Runtime/NKPhysics/NKPhysics.jenga")`).
+> Moteur de corps rigides complet, jalons M0 à M13 (contacts, frottement, sommeil, articulations, ragdoll actif,
+> CCD, requêtes), plus des briques posées par-dessus : tissu et vêtements (`NkCloth`, `NkGarment`, `NkMannequin`),
+> particules 2D (`NkParticules2D*`), champ de distance du corps (`NkBodySDF`), surface de route
+> (`NkRoadSurface`) et véhicule (`NkVehicle`, `NkVehicleSpec`). Onze bancs sous `tests/`. Environ 9 700 lignes de `.cpp`
+> et 3 700 de `.h`. Voir [ROADMAP.md](ROADMAP.md) pour les jalons et leurs preuves.
 
 ## Place dans l'architecture
 
@@ -29,7 +34,7 @@ NKPhysics  ───utilise──►  NKCollision        (deux libs de simulatio
 NKPhysics/
   ROADMAP.md                 # jalons M0..M10 (format hybride)
   README.md                  # ce fichier
-  NKPhysics.jenga            # module staticlib (dep NKCollision) — non enregistré (scaffold)
+  NKPhysics.jenga            # module staticlib (dep NKCollision), enregistré dans Nkentseu.jenga
   src/NKPhysics/
     NKPhysics.h              # umbrella
     NkPhysicsTypes.h         # NkBodyType, flags, ids, NkPhysicsConfig
@@ -65,3 +70,9 @@ NkVec3f rest = world.GetBody(id)->position;            // ~ posée sur le sol
 
 Voir la section « Principes » de [ROADMAP.md](ROADMAP.md) : zéro-STL, ECS-free,
 inspiration Box2D/Bullet *puis amélioration*, 2D **et** 3D, testé par vague.
+
+---
+
+**Historique.** Le texte d'origine (juin 2026) disait « scaffold (structure + specs) » ; les en-têtes marqués « (spec) » dans l'arbre ci-dessus sont aujourd'hui implémentés.
+
+Mis à jour le 11/12/2026 d'après le code (liste de `src/NKPhysics/`, `tests/`, ROADMAP). L'arbre « Structure » ne liste pas tous les fichiers : lire `src/NKPhysics/`.

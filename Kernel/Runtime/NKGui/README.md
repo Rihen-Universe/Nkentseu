@@ -23,6 +23,9 @@ paradigme **immédiat**.
 Mesuré sur cette branche : **9 051 lignes**, **116 fonctions** déclarées dans
 `NkGuiWidgets.h`, **15 projets dépendants**.
 
+> Mesuré de nouveau le 10/12/2026 : **26 968 lignes** sous `src/` (`.h` et `.cpp`) et au moins **22 projets
+> d'applications** qui citent NKGui dans leur `.jenga` (`Applications/*`). Les chiffres ci-dessus sont ceux du 18/08.
+
 | Domaine | État |
 |---|---|
 | Liste de dessin (`NkGuiDrawList`) | rect plein/contour **arrondis**, cercle plein/contour, ligne, polyligne, polygone convexe, dégradés, image, texte |
@@ -69,3 +72,5 @@ unitaires est désactivée par la politique du workspace**
 Zéro-STL, mémoire **NKMemory** uniquement (jamais `new`/`delete`), `NkPascalCase`,
 rendu via backends (NKCanvas 2D / NKRHI 3D), polices NKFont, images NKImage,
 entrée NKEvent, curseur `NkWindow::SetCursor`. Commentaires en français.
+
+Mis à jour le 10/12/2026 d'après le code (taille et nombre d'utilisateurs ; le reste du tableau n'a pas été revérifié ligne à ligne : à voir si besoin).

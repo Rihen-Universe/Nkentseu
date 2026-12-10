@@ -5,6 +5,8 @@ IA, power-ups, obstacles, particules, multijoueur LAN, audio), pensé pour démo
 la couche graphique 2D **NKCanvas** + l'UI immediate-mode **NKUI** sur toutes les
 plateformes cibles.
 
+> **Vérifié le 11/12/2026 d'après le code.** L'« état » ci-dessous (31/05) est périmé sur un point : `Pong.jenga` compile désormais **tout** `src/**.cpp` (24 fichiers : PongApp, Game, Net, Audio, UI, Render), et non plus seulement `Apps.cpp`. Le projet dépend de NKCanvas, NKAudio, NKMedia, NKNetwork, NKFont, NKImage, NKTime, NKStream et NKGlad ; aucune dépendance à NKUI ni à NKGui n'apparaît dans le `.jenga` ni dans `src/`. Le rendu maison OpenGL est conservé « pour repartir de la baseline » (commentaire du `.jenga`, chantier A.9 de migration vers NKCanvas, en cours). Un démarrage sur le Web est noté dans l'historique git. Le fonctionnement par backend (seul OpenGL fiable) n'a pas été revérifié.
+
 - **Roadmap / état d'avancement** : [ROADMAP.md](ROADMAP.md)
 - **Game Design Document** : [docs/GDD_PONG_ULTRA_ARENA_v1.1.docx](docs/GDD_PONG_ULTRA_ARENA_v1.1.docx)
 - **Maquettes** : [docs/01_splash_et_menus.html](docs/01_splash_et_menus.html) ·
@@ -123,3 +125,5 @@ Pong/
 ## Licence
 
 GPL-3.0 — voir [../../LICENSE](../../LICENSE). Éditeur : **Rihen Universe**.
+
+Mis à jour le 11/12/2026 d'après le code.

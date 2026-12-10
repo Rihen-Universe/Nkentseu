@@ -193,3 +193,5 @@ reste en place.
 
 **Étape suivante → [03-Scene](../03-Scene/README.md)** : caméra, lumière,
 ombres et premiers objets 3D.
+
+Mis à jour le 11/12/2026 d'après le code (noms Nk* cités et cibles `Tuto01` à `Tuto05` vérifiés dans `Tutoriels3D.jenga`).

@@ -64,7 +64,7 @@ Applications (Mou, Pong, Songoo, Nkoung, Sandbox, demos, …)
 Engine — Noge (framework Application : boucle, LayerStack, EventBus, ECS gameplay)
         ▲
 Runtime — NKWindow · NKEvent · NKCanvas · NKRHI · NKImage · NKAudio · NKCamera ·
-          NKFont · NKECS · NKUI · NKCollision · NKRenderer
+          NKFont · NKECS · NKGui (NKUI dépréciée) · NKCollision · NKPhysics · NKRenderer
         ▲
 System — NKLogger · NKThreading · NKTime · NKStream · NKFileSystem · NKNetwork ·
          NKReflection · NKSerialization
@@ -83,15 +83,17 @@ Nkentseu/
 │   ├── System/       NKLogger · NKThreading · NKTime · NKStream · NKFileSystem ·
 │   │                 NKNetwork · NKReflection · NKSerialization
 │   ├── Runtime/      NKWindow · NKEvent · NKCanvas · NKRHI · NKImage · NKAudio ·
-│   │                 NKCamera · NKFont · NKECS · NKUI · NKCollision · NKRenderer
-│   ├── AI/           (scaffold — sous-système ML/DL/RL à venir)
+│   │                 NKCamera · NKFont · NKECS · NKGui · NKUI (dépréciée) · NKCollision ·
+│   │                 NKPhysics · NKRenderer (et NKAnima, NKMedia, NKVFX, NKXR, NKNavigation…)
+│   ├── AI/           (dépôt privé : sous-système d'intelligence artificielle : déjà en service, ce n'est plus un scaffold ; voir Kernel/AI/README.md)
 │   └── Bare/         (scaffold — couche OS bare-metal, différé)
-├── Engine/Noge/      Framework Application (moteur de jeu sur NKRenderer)
-├── Applications/     Mou · Pong · Songoo · Nkoung · Sandbox · NKCode · Nogee · PV3DE ·
-│                     NkCameraDemos · NkImageDemo · NkAudioDemo · …
+├── Engine/           Noge (framework Application), NKEditorKit, Unkeny (privé)
+├── Applications/     Pong · Sandbox · NKCode · NKCraft · Nogee · PV3DE · UnkenyEditor ·
+│                     NkCameraDemos · NkImageDemo · NkAudioDemo · … (jeux Mou, Songoo,
+│                     Nkoung : dans Labo/, privé)
 ├── Externals/        Dépendances vendored (ex. NKGlad)
-├── Spark/            NkSpark — langage embarqué maison (scaffold)
-├── Guides/           Tutoriels d'usage (style SFML)
+├── Spark/            NkSpark : langage maison (dossier de conception seul, aucun code ; scaffold)
+├── Conception/Guides/ Tutoriels d'usage (style SFML)
 ├── Nkentseu.jenga    Workspace de build racine
 └── gitcommit.sh · gitpush.sh · gitpr.sh   Scripts git du dépôt
 ```
@@ -123,8 +125,8 @@ Nkentseu/
 | **NKStream** | Flux binaire / texte, interface `NKIResource` | ✅ |
 | **NKFileSystem** | Path, fichiers, watcher | ✅ |
 | **NKSerialization** | JSON / XML / YAML / binaire / NkNative | ✅ |
-| **NKReflection** | Réflexion minimaliste | 🔶 |
-| **NKNetwork** | Sockets / transport (couche Replication ECS non implémentée) | 🔶 |
+| **NKReflection** | Réflexion (audit du 19/07 : mature, pont NKECS branché) | ✅ |
+| **NKNetwork** | Sockets UDP/TCP, protocole, RPC, lobby, HTTP/HTTPS ; réplication V1 (NkNetWorld, agnostique ECS) livrée, prédiction client à faire | 🔶 |
 
 ### Runtime
 
@@ -135,13 +137,15 @@ Nkentseu/
 | **NKImage** | 12 codecs from-scratch (PNG, JPEG, BMP, TGA, QOI, HDR, EXR, SVG…) | ✅ |
 | **NKAudio** | Moteur audio AAA STL-free (256 voix, HRTF, buses, MP3, OGG) | ✅ |
 | **NKCamera** | Capture caméra multi-OS, conversion de formats | ✅ |
-| **NKFont** | Parsing TTF / OTF, atlas (SDF à venir) | ✅ |
+| **NKFont** | Parsing TTF / OTF, atlas, SDF (NkMakeSDFFromBitmap) | ✅ |
 | **NKRHI** | RHI bas niveau 6 backends — validé bout-en-bout sur **5** (Vulkan · OpenGL · DX11 · DX12 · Software) ; compute & cross-compile de shaders | ✅ |
 | **NKCanvas** | Couche 2D SFML-like (sprites, formes, texte, transformations, render textures) — rend sur 5 backends (GL · DX11 · DX12 · SW · Vulkan) ; Metal en stub | 🔶 |
 | **NKRenderer** | Rendu 3D ~80 % d'un MVP UE5-like (PBR, IBL HDR + convolutions GPU, CSM/Virtual Shadow Maps, Planar Reflection, Bloom, ACES, Voxel AO) ; **4 backends GPU à parité** (Vulkan/OpenGL/DX11/DX12) ; viewport d'édition (gizmos, view modes, edit mode) ; **capture PNG + enregistrement vidéo MP4 asynchrone** (fenêtre vivante, [doc](Conception/wiki/Runtime/NKRenderer/Capture.md)) | 🔶 |
-| **NKECS** | ECS bas niveau à archétypes | 🔶 |
-| **NKUI** | UI immediate-mode (docking, thèmes, widgets) | 🔶 |
-| **NKCollision** | Collisions / physique | ⏳ |
+| **NKECS** | ECS bas niveau à archétypes, sérialisation par réflexion ; la façade gameplay est dans Noge | ✅ |
+| **NKGui** | UI immediate-mode, remplaçante de NKUI (documents `.nkgui`, thèmes) | ✅ |
+| **NKUI** | UI immediate-mode, **dépréciée le 16/08/2026** au profit de NKGui | ⚠️ dépréciée |
+| **NKCollision** | Collisions : phases larges, narrowphase GJK/EPA 2D+3D, self-test 47/47 (concaves à faire) | ✅ |
+| **NKPhysics** | Physique (M0 à M13 livrés, 11 bancs) | ✅ |
 
 ### Engine
 
@@ -153,15 +157,16 @@ Nkentseu/
 
 | App | Description | Statut |
 |-----|-------------|:--:|
-| **Mou** | Plateforme de 6 jeux éducatifs maternelle (3–5 ans), sur NKCanvas | ✅ jouable (Windows + Android) |
+| **Mou** | Plateforme de 6 jeux éducatifs maternelle (3–5 ans), sur NKCanvas ; vit dans `Labo/Mou` (privé) | ✅ jouable (Windows + Android) |
 | **Pong** | Jeu de référence multi-backend sur NKCanvas | ✅ |
-| **Songoo** | Jeu 2D (migration NKCanvas + build Android) | 🔶 |
-| **Nkoung** | Plateforme de mini-jeux 2D | 🔶 |
+| **NKCraft / NKGui démos / outils** | Voir `Applications/` (dossiers par application) | 🔶 |
+| **Songoo** | Jeu 2D (migration NKCanvas + build Android) ; dans `Labo/Songoo` (privé) | 🔶 |
+| **Nkoung** | Plateforme de mini-jeux 2D ; dans `Labo/Nkoung` (privé) | 🔶 |
 | **Sandbox** | Bac à sable de démos (NKRHI, NKRenderer, NKUI…) | 🔶 |
 | **NkCameraDemos / NkImageDemo / NkAudioDemo** | Démos de modules | ✅ |
-| **NKCode** | IDE/éditeur de code sur Nkentseu+Jenga | ⏳ scaffold |
-| **Nogee** | Éditeur de jeu | ⏳ coquille |
-| **PV3DE** | Patient Virtuel 3D Émotif (médical) | ⏳ doc |
+| **NKCode** | IDE/éditeur de code sur Nkentseu+Jenga | ✅ livré (version 1.7.3 dans `main.cpp`) |
+| **Nogee** | Éditeur de jeu (33 .cpp dans `src/`, projet privé) | 🔶 |
+| **PV3DE** | Patient Virtuel 3D Émotif (médical, projet de recherche privé, ~124 .cpp) | 🔶 |
 
 ---
 
@@ -232,3 +237,5 @@ Les bibliothèques tierces gardent leurs propres licences : voir
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 **Auteur** : Rihen — nkentseu@gmail.com
+
+Mis à jour le 11/12/2026 d'après le code (arborescence, tableaux de modules et d'applications revérifiés contre Nkentseu.jenga, les ROADMAP et les dossiers).

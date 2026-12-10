@@ -1,5 +1,7 @@
 # NkSL — Ajout des sous-modules git
 
+> **Vérifié le 11/12/2026.** Les commandes `git submodule add ... third_party/...` ci-dessous sont l'ancienne méthode. Dans le superprojet, glslang et SPIRV-Cross sont les sous-modules `Externals/Libs/NKGLSlang` et `Externals/Libs/NKSPIRVCross` (dépôts Rihen-Universe, voir `.gitmodules`), inclus par `Nkentseu.jenga` ; `NKSL.jenga` les utilise par `%{NKGLSlang.location}` et `%{NKSPIRVCross.location}`.
+
 ## Dépendances embarquées
 
 NkSL embarque deux bibliothèques en sous-modules git.
@@ -148,3 +150,5 @@ if (result.success) {
     printf("Generated layout:\n%s\n", layoutCode.CStr());
 }
 ```
+
+Mis à jour le 11/12/2026 d'après le code.

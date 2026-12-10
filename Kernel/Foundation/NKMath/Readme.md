@@ -284,21 +284,21 @@ float32 NkAtan2(float32 y, float32 x) noexcept;
 
 // Racine et puissance
 float32 NkSqrt(float32 x) noexcept;
-float32 NkInvSqrt(float32 x) noexcept;  // 1/sqrt(x) — optimisé
+float32 NkRsqrt(float32 x) noexcept;  // 1/sqrt(x) (NkFunctions.h)
 float32 NkPow(float32 base, float32 exp) noexcept;
 
 // Clamping et interpolation
-float32 NkClamp(float32 v, float32 min, float32 max) noexcept;
-float32 NkLerp(float32 a, float32 b, float32 t) noexcept;  // a + (b-a)*t
-float32 NkInverseLerp(float32 a, float32 b, float32 v) noexcept;
+template <typename T> T NkClamp(T v, T lo, T hi) noexcept;
+template <typename T> T NkLerp(T a, T b, float32 t) noexcept;  // a + (b-a)*t
+// (pas de NkInverseLerp dans NKMath au 11/12/2026)
 
 // Comparaisons avec tolérance
-bool NkApproxEqual(float32 a, float32 b, float32 epsilon = NkEpsilon) noexcept;
-bool NkIsZero(float32 v, float32 epsilon = NkEpsilon) noexcept;
+bool NkNearlyEqual(float32 a, float32 b, float32 absEpsilon = ..., float32 relEpsilon = ...) noexcept;
+bool NkIsNearlyZero(float32 value, float32 absEpsilon = ...) noexcept;
 
 // Utilitaires divers
 float32 NkFabs(float32 x) noexcept;
-float32 NkSign(float32 x) noexcept;  // Retourne -1, 0, ou +1
+// (pas de NkSign dans NKMath au 11/12/2026)
 ```
 
 ### 📏 Types Angulaires
@@ -1329,3 +1329,5 @@ Pour toute demande de licence ou partenariat :
 > **Changelog complet** : [Voir RELEASES.md](./RELEASES.md)
 
 ✨ *Merci d'utiliser NkMath — Construisons des mondes virtuels, ensemble.* ✨
+
+Mis à jour le 11/12/2026 d'après le code (signatures de `NkFunctions.h` : `NkRsqrt`, `NkNearlyEqual`, `NkIsNearlyZero`, `NkLerp` et `NkClamp` génériques ; `NkInverseLerp` et `NkSign` n'existent pas). Les noms `Nk...Tests`, `NkNewFeature`, `NkExisting` du guide sont des exemples, pas du code.

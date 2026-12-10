@@ -1,5 +1,8 @@
 # 📘 NKECS : Guide de Référence & Architecture Complète
 
+> **État vérifié le 11/12/2026 d'après le code.** Ce guide couvre deux couches. Le noyau (World, Archetype, Query, Scheduler, CommandBuffer, Hierarchy, Reflect, sérialisation, bus d'événements) vit dans ce module NKECS. La façade gameplay (NkActor, NkScene, NkBehaviour, NkScriptComponent, NkPrefabInstance, NkCharacter, Blueprint) vit dans `Engine/Noge/src/Noge/ECS/` au-dessus de NKECS, et non ici. Voir `ROADMAP.md` pour l'état du noyau. Les ponts de script (NkCSharpBridge, NkPythonBridge), NkProfiler, NkComponentBag et NkTagBit sont aussi dans Noge (Scripting, Core, Entities, Components), pas dans NKECS.
+
+
 Ce document résume l'architecture, l'API publique et les workflows de production de votre système ECS. Il est structuré comme un manuel technique destiné aux développeurs du moteur et aux programmeurs gameplay.
 
 ---
@@ -431,3 +434,5 @@ int main() {
 4. **Benchmark de production** : 100k entités, 50 systèmes, validation du DAG scheduler et du flush différé.
 
 Ce guide couvre l'intégralité du système tel qu'implémenté dans vos fichiers. Il est prêt à être distribué comme documentation officielle aux développeurs gameplay et outils. 📘🛠️
+
+Mis à jour le 11/12/2026 d'après le code.

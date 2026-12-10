@@ -65,25 +65,33 @@ Resources/NKRenderer/
 │   ├── Render2D/    — Sprites 2D + shapes (overlay UI)
 │   ├── Shadow/      — Depth-only pour les shadow maps
 │   └── PostProcess/ — Tonemap, Bloom, FXAA, SSAO, ...
-├── Textures/
-│   └── Defaults/    — White1x1, Black1x1, Normal1x1, Magenta1x1
-├── Fonts/           — Polices fallback (ProggyClean, NotoSans...)
-└── Env/             — Cubemaps IBL, HDRI, BRDF LUTs précalculées
+├── Textures/        : Defaults/ (textures par défaut), Vracs/
+├── LUT/             : tables LTC précalculées (ltc1.bin, ltc2.bin)
+├── Materials/       : matériaux .nkasset
+└── Models/          : modèles de test (morphs, skin)
 ```
 
 ## Status courant
 
-État (mai 2026) : la majorité des shaders existent dans
-`Kernel/Runtime/NKRenderer/src/NKRenderer/Shaders/<Material>/<Backend>/` et
-sont **embarqués en raw string** dans les sous-systèmes (Render2D, Render3D,
-PostProcess, Shadow). Le **loader file-system** qui charge en priorité
-depuis `Resources/NKRenderer/Shaders/` est sur la roadmap (Phase D.2c +).
+Mis à jour le 11/12/2026 d'après le code. Le dossier contient aujourd'hui **83 sous-dossiers
+de shaders** (PBR, Toon, Water, Foliage, PostProcess en passes `PP_*`, ombres, SSR, TAA,
+PathTracer, Skybox, Terrain, etc.), plus `LUT/` (ltc1.bin, ltc2.bin), `Materials/`
+(`.nkasset`), `Models/` (MorphTest, SkinMorphTest) et `Textures/` (`Defaults/`, `Vracs/`).
+Les dossiers `Fonts/` et `Env/` cités dans l'ancienne version de ce fichier n'existent pas.
 
-En attendant, pour ajouter un nouveau material custom :
+Les fichiers sont **réellement lus** : `NkShaderLibrary` (`ReadFile`, chemins `vertPath` et
+`fragPath`) et `NkShaderIncludeResolver` passent par `NkRendererResolvePath`, qui retrouve
+`Resources/NKRenderer` par `NkPath::LocateResource` (dossier courant, puis l'exécutable et ses
+parents). Tous les matériaux ne sont pas encore couverts par fichier : certains restent
+**embarqués en raw string** dans les sous-systèmes, et sont utilisés si aucun fichier n'est trouvé.
+
+Pour ajouter un matériau :
 1. Créer le sous-dossier `Resources/NKRenderer/Shaders/MonMat/<Backend>/`
-2. Y placer les fichiers shader selon la convention
-3. (Une fois le loader implémenté) appeler
-   `renderer->GetShaders()->LoadFromFile("MonMat")` pour compiler+enregistrer
+2. Y placer les fichiers shader selon la convention ci-dessus
+3. Le référencer dans le programme de shader (chemins `vertPath` / `fragPath`)
+
+> Historique : la version de mai 2026 de ce fichier annonçait le chargement depuis le disque
+> comme « sur la roadmap (Phase D.2c) » ; il est livré.
 
 ## Override d'un shader stock
 
@@ -95,3 +103,5 @@ Resources/NKRenderer/Shaders/PBR/GL/pbr.frag.gl.glsl
 ```
 
 Le moteur le détectera et l'utilisera à la place de l'embarqué.
+
+Mis à jour le 11/12/2026 d'après le code.
