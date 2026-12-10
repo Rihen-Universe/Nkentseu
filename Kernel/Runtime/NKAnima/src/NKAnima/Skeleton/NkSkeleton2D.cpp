@@ -165,6 +165,12 @@ namespace nkentseu {
 			b.sx = std::sqrt(m.m00 * m.m00 + m.m01 * m.m01);
 			b.sy = std::sqrt(m.m10 * m.m10 + m.m11 * m.m11);
 			b.angle = b.sx > 1e-8f ? std::atan2(m.m01, m.m00) : std::atan2(-m.m10, m.m11);
+			// (10/12/2026) Un MIROIR (determinant negatif) : sans ce signe, sx et sy sortaient tous deux positifs et le
+			// miroir devenait une rotation de 180 degres (les deux axes retournes), une autre matrice. L'angle reste celui
+			// de l'axe x ; le retournement est porte par y. Seulement si l'axe x existe : sinon le signe n'a pas de sens.
+			if (b.sx > 1e-8f && m.m00 * m.m11 - m.m10 * m.m01 < 0.f) {
+				b.sy = -b.sy;
+			}
 			return b;
 		}
 
