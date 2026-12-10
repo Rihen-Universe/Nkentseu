@@ -182,6 +182,9 @@ namespace nkentseu {
 			}
 		}
 
+		// (10/12/2026, unkeny-film-2) Voir la déclaration : 0 en service, posé par un banc seulement.
+		int32 NkH264Decoder::sMutationBanc = 0;
+
 		bool NkH264Decoder::ParseSps(const uint8 *nal, usize size, NkH264Sps &out) {
 			out = NkH264Sps{};
 			if (!nal || size < 5)
@@ -258,6 +261,28 @@ namespace nkentseu {
 				cropB = (int32)br.UE();
 			}
 			// (vui_parameters_present_flag suit — non nécessaire pour les dimensions.)
+			// (10/12/2026, unkeny-film-2) La VUI porte pourtant la PLAGE des échantillons : on la lit jusqu'à
+			// video_signal_type (§E.1.1). Sans elle, nos propres mp4 (pleine plage, NkH264Encoder) se
+			// relisaient assombris. Le reste de la VUI (timing, HRD) n'est pas lu : rien ne s'en sert ici.
+			if (br.U1()) {				 // vui_parameters_present_flag
+				if (br.U1()) {			 // aspect_ratio_info_present_flag
+					if (br.U(8) == 255) { // aspect_ratio_idc = Extended_SAR
+						br.U(16);		 // sar_width
+						br.U(16);		 // sar_height
+					}
+				}
+				if (br.U1()) // overscan_info_present_flag
+					br.U1(); // overscan_appropriate_flag
+				if (br.U1()) { // video_signal_type_present_flag
+					br.U(3);								// video_format
+					out.fullRange = (int32)br.U1();			// video_full_range_flag
+					if (br.U1()) {							// colour_description_present_flag
+						br.U(8);							// colour_primaries
+						br.U(8);							// transfer_characteristics
+						out.matrixCoeffs = (int32)br.U(8); // matrix_coefficients
+					}
+				}
+			}
 
 			const int32 width = (int32)wMbs * 16;
 			const int32 height = (int32)hMap * (2 - (int32)frameMbsOnly) * 16;

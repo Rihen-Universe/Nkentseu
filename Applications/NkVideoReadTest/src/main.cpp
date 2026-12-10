@@ -270,9 +270,97 @@ int main(int argc, char **argv) {
 		printf("  [ %s ] NkWavWriter::SelfTest (RIFF/WAVE round-trip)\n", okWav ? "OK " : "KO");
 		bool okWebm = NkWebmWriter::SelfTest();
 		printf("  [ %s ] NkWebmWriter::SelfTest (EBML/WebM VP9 round-trip)\n", okWebm ? "OK " : "KO");
-		bool all = ok && okH264 && okCavlc && okVp9 && okAv1 && okHevc && okHevcCabac && okWav && okWebm;
+		// (10/12/2026, unkeny-film-2) Aller-retour H.264 a PLUSIEURS tranches et pleine plage : NkH264Encoder
+		// -> mp4 -> NkVideoReader (le rouge d'un film d'Unkeny disparaissait au relu). Mp4 dans le dossier courant.
+		NkString rapportH264;
+		const int32 echecsH264 = NkVideoReader::SelfTestH264(nullptr, rapportH264);
+		printf("%s", rapportH264.CStr());
+		printf("  [ %s ] NkVideoReader::SelfTestH264 (encodeur maison -> mp4 -> lecteur, %d echec(s))\n",
+			   echecsH264 == 0 ? "OK " : "KO", (int)echecsH264);
+		bool all = ok && okH264 && okCavlc && okVp9 && okAv1 && okHevc && okHevcCabac && okWav && okWebm && echecsH264 == 0;
 		printf("=== %s ===\n", all ? "LECTURE VIDEO OPERATIONNELLE" : "ECHEC");
 		return all ? 0 : 1;
+	}
+
+	// =========================================================================
+	// (10/12/2026, unkeny-film-2) Mode --h264-aller-retour <dossier> [mutation] : le meme banc que le
+	// self-test (NkVideoReader::SelfTestH264), mp4 gardes dans <dossier> pour un temoin externe (Chrome).
+	// Contre-epreuves dans CE binaire : h264-premiere-tranche (seule la 1re tranche decodee, l'ancien
+	// defaut) et h264-plage-limitee (pleine plage ignoree) ; chacune doit rendre le banc ROUGE (code 1).
+	// =========================================================================
+	if (argc >= 3 && strcmp(argv[1], "--h264-aller-retour") == 0) {
+		if (argc >= 4) {
+			if (strcmp(argv[3], "h264-premiere-tranche") == 0)
+				NkH264Decoder::sMutationBanc = 1;
+			else if (strcmp(argv[3], "h264-plage-limitee") == 0)
+				NkH264Decoder::sMutationBanc = 2;
+			else {
+				printf("  [ERREUR] mutation inconnue : %s\n", argv[3]);
+				return 2;
+			}
+			printf("  CONTRE-EPREUVE : %s\n", argv[3]);
+		}
+		NkString rapport;
+		const int32 echecs = NkVideoReader::SelfTestH264(argv[2], rapport);
+		printf("%s", rapport.CStr());
+		printf("=== h264-aller-retour : %d echec(s) ===\n", (int)echecs);
+		return echecs == 0 ? 0 : 1;
+	}
+
+	// (10/12/2026, unkeny-film-2) Mode --pixels <video> "<i1,i2,...>" "<fx:fy,...>" : decode TOUTES les images
+	// et ecrit, pour les indices demandes, la couleur aux points (fractions de largeur et hauteur, comme le
+	// temoin Chrome temoin.py, pour comparer point a point) ; puis l'EMPREINTE FNV-1a de tous les pixels
+	// decodes (non-regression d'un lecteur a l'autre sur un meme fichier).
+	if (argc >= 5 && strcmp(argv[1], "--pixels") == 0) {
+		NkVideoReader rd;
+		if (!rd.Open(argv[2])) {
+			printf("[ERREUR] ouverture de %s\n", argv[2]);
+			return 2;
+		}
+		printf("TAILLE %dx%d IMAGES %d IPS %.3f\n", (int)rd.Info().width, (int)rd.Info().height,
+			   (int)rd.Info().frameCount, rd.Info().fps);
+		NkVideoFrame fr;
+		uint64 empreinte = 1469598103934665603ull;
+		int32 n = 0;
+		while (rd.ReadFrame(fr)) {
+			for (uint64 i = 0; i < fr.rgba.Size(); ++i) {
+				empreinte ^= fr.rgba[i];
+				empreinte *= 1099511628211ull;
+			}
+			bool voulu = false;
+			for (const char *p = argv[3]; *p;) {
+				if (atoi(p) == n)
+					voulu = true;
+				while (*p && *p != ',')
+					++p;
+				if (*p == ',')
+					++p;
+			}
+			if (voulu && fr.width > 0 && fr.height > 0) {
+				printf("image %d", (int)n);
+				for (const char *p = argv[4]; *p;) {
+					const double fx = atof(p);
+					while (*p && *p != ':')
+						++p;
+					if (*p == ':')
+						++p;
+					const double fy = atof(p);
+					while (*p && *p != ',')
+						++p;
+					if (*p == ',')
+						++p;
+					int32 x = (int32)(fx * fr.width), y = (int32)(fy * fr.height);
+					x = x < fr.width ? x : fr.width - 1;
+					y = y < fr.height ? y : fr.height - 1;
+					const uint8 *c = &fr.rgba[((uint64)y * fr.width + x) * 4];
+					printf(" (%d,%d)=%d,%d,%d", (int)x, (int)y, (int)c[0], (int)c[1], (int)c[2]);
+				}
+				printf("\n");
+			}
+			++n;
+		}
+		printf("IMAGES_DECODEES %d EMPREINTE %016llx\n", (int)n, (unsigned long long)empreinte);
+		return n > 0 ? 0 : 1;
 	}
 
 	// =========================================================================

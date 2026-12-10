@@ -58,6 +58,11 @@ namespace nkentseu {
 				int32 picHeightInMapUnits = 0;
 				// Scaling matrices du SPS (résolues au parsing : fallback A + listes par défaut).
 				NkH264ScalingLists scaling;
+				// (10/12/2026, unkeny-film-2) VUI, video_signal_type (§E.2.1) : l'encodeur maison écrit
+				// video_full_range_flag = 1 (YUV 0..255, BT.601) ; le lecteur supposait la plage limitée et
+				// assombrissait tout (fond 20,23,31 relu 3,9,16). 0 = plage limitée (défaut de la norme).
+				int32 fullRange = 0;
+				int32 matrixCoeffs = 2; // matrix_coefficients : 2 = non précisé ; 1 = BT.709 ; 5/6 = BT.601
 		};
 
 		// Infos extraites d'un PPS (baseline / CAVLC).
@@ -103,6 +108,10 @@ namespace nkentseu {
 				int32 lumaW = 0, lumaH = 0;
 				int32 chromaW = 0, chromaH = 0;
 				int32 cropW = 0, cropH = 0;
+				// (10/12/2026) Plage et matrice du SPS de l'image (voir NkH264Sps) : la conversion en RGB en
+				// dépend ; 0 = plage limitée 16..235, 1 = pleine plage 0..255.
+				int32 fullRange = 0;
+				int32 matrixCoeffs = 2;
 				// frame_num de l'image : identifie la reference pour ref_pic_list_modification
 				// (§8.2.4.3.1 reordonne la liste par PicNum, derive de frame_num).
 				int32 frameNum = 0;
@@ -131,6 +140,12 @@ namespace nkentseu {
 
 		class NkH264Decoder {
 			public:
+				// (10/12/2026, unkeny-film-2) Contre-épreuves du banc aller-retour H.264
+				// (NkVideoReader::SelfTestH264), dans le MÊME binaire : 1 = « h264-premiere-tranche » (seule la
+				// 1re tranche est décodée, le défaut d'avant) ; 2 = « h264-plage-limitee » (le lecteur ignore la
+				// pleine plage signalée). 0 en service ; seul un banc le change.
+				static int32 sMutationBanc;
+
 				// Découpe un flux Annex-B (start codes 00 00 01 / 00 00 00 01) en unités NAL.
 				static void SplitNalsAnnexB(const uint8 *data, usize size, NkVector<NkH264Nal> &out);
 
@@ -139,7 +154,8 @@ namespace nkentseu {
 
 				// Décode UNE image (I-slice IDR OU P-slice) baseline CAVLC. `ref` = image précédente
 				// décodée (nécessaire pour une P-slice ; nullptr pour une IDR). Renvoie false si non
-				// géré (CABAC, B-slice, I_PCM, slices multiples…).
+				// géré (B-slice CAVLC, I_PCM CAVLC…). (10/12/2026) Les tranches MULTIPLES sont décodées en
+				// CAVLC (toutes, dans l'ordre) ; en CABAC seule la première l'est encore.
 				static bool DecodeFrame(const uint8 *annexB, usize size, const NkH264Frame *ref, NkH264Frame &out);
 
 				// Variante MULTI-RÉFÉRENCE : `refs` = RefPicList0 (index 0 = référence la plus récente),

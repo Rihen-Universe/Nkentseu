@@ -69,6 +69,13 @@ namespace nkentseu {
 				// et vérifie dimensions + nombre d'images + plausibilité des pixels.
 				static bool SelfTest();
 
+				// (10/12/2026, unkeny-film-2) Aller-retour H.264 : NkH264Encoder écrit des mp4 à PLUSIEURS
+				// tranches (aplat rouge plein cadre, carré rouge sur fond sombre, carré qui bouge ; gop 1 puis
+				// 30), NkVideoReader les relit, chaque critère est vérifié. `dossier` : où écrire les mp4
+				// (gardés pour un témoin externe ; nullptr = dossier courant). `rapport` reçoit une ligne par
+				// critère. Renvoie le nombre de critères en échec (0 = vert).
+				static int32 SelfTestH264(const char *dossier, NkString &rapport);
+
 			private:
 				struct Impl;
 				Impl *mImpl = nullptr;

@@ -7,6 +7,7 @@
 #include "NKImage/Core/NkImage.h"
 #include "NKImage/Codecs/JPEG/NkJPEGCodec.h"
 #include "NKMedia/Codecs/Video/H264/NkH264Decoder.h"
+#include "NKMedia/Codecs/Video/H264/NkH264Encoder.h" // (10/12/2026) SelfTestH264 : l'aller-retour
 #include "NKMedia/Codecs/Video/VP8/NkVp8Decoder.h"
 #include "NKMedia/Codecs/Video/VP9/NkVp9Decoder.h"
 #include "NKMedia/Codecs/Video/HEVC/NkHevcDecoder.h"
@@ -2344,6 +2345,13 @@ namespace nkentseu {
 							const int32 bandRows = 64;
 							const int32 nBands = (h + bandRows - 1) / bandRows;
 							const NkH264Frame &ff = f;
+							// (10/12/2026, unkeny-film-2) La PLAGE vient du SPS (VUI video_full_range_flag) :
+							// pleine plage (NkH264Encoder, JPEG) = Y tel quel, coefficients 1,402 / 0,344 /
+							// 0,714 / 1,772 ; sinon plage limitée comme avant. Lire nos mp4 en plage limitée
+							// assombrissait tout (fond 20,23,31 relu 3,9,16). La matrice reste BT.601 (la BT.709
+							// signalée par certains flux n'est pas encore suivie : ff.matrixCoeffs la porte).
+							// (Contre-épreuve h264-plage-limitee : sMutationBanc == 2 fait ignorer la VUI.)
+							const bool pleinePlage = ff.fullRange != 0 && NkH264Decoder::sMutationBanc != 2;
 							ReaderParallelRun(nBands, convThreads, [&](int32 b) {
 								const int32 y0 = b * bandRows;
 								const int32 y1 = (y0 + bandRows < h) ? y0 + bandRows : h;
@@ -2355,9 +2363,16 @@ namespace nkentseu {
 										const int32 C = Y - 16, D = U - 128, E = V - 128;
 										auto cl = [](int32 v) -> uint8 { return (uint8)(v < 0 ? 0 : (v > 255 ? 255 : v)); };
 										const usize oi = ((usize)y * (usize)w + (usize)x) * 4;
-										o[oi + 0] = cl((298 * C + 409 * E + 128) >> 8);
-										o[oi + 1] = cl((298 * C - 100 * D - 208 * E + 128) >> 8);
-										o[oi + 2] = cl((298 * C + 516 * D + 128) >> 8);
+										if (pleinePlage) {
+											const int32 Y8 = Y * 256;
+											o[oi + 0] = cl((Y8 + 359 * E + 128) >> 8);
+											o[oi + 1] = cl((Y8 - 88 * D - 183 * E + 128) >> 8);
+											o[oi + 2] = cl((Y8 + 454 * D + 128) >> 8);
+										} else {
+											o[oi + 0] = cl((298 * C + 409 * E + 128) >> 8);
+											o[oi + 1] = cl((298 * C - 100 * D - 208 * E + 128) >> 8);
+											o[oi + 2] = cl((298 * C + 516 * D + 128) >> 8);
+										}
 										o[oi + 3] = 255;
 									}
 							});
@@ -3192,6 +3207,138 @@ namespace nkentseu {
 				++count;
 			}
 			return count == N && nonZero;
+		}
+
+		// (10/12/2026, unkeny-film-2) Aller-retour H.264 : NkH264Encoder -> mp4 -> NkVideoReader.
+		// Le défaut qu'il garde : l'objet rouge d'un film d'Unkeny, présent dans la capture PNG, ABSENT du mp4
+		// relu (Chrome, lui, le voyait : l'encodeur était juste). Deux causes dans le lecteur : seule la
+		// 1re tranche était décodée (l'encodeur en écrit une par coeur), et la pleine plage signalée par la
+		// VUI était ignorée (tout assombri). Image 320x320 = 20 rangées de MB, 4 tranches forcées.
+		// CRITÈRES (écrits AVANT la mesure) :
+		//  - chaque scénario : images relues = écrites ; taille relue = écrite ;
+		//  - écart moyen absolu (toute l'image, R G B) <= 3,0 par image (QP 18, aplats : quasi exact) ;
+		//  - aplat rouge (gop 1) : centre et trois coins R >= 235, G <= 20, B <= 20 ;
+		//  - carré rouge 64x64 (x 128..191, y 176..239, 3e tranche) sur fond 20,23,31 (gop 1 puis 30) : centre
+		//    du carré R > 200, G < 60, B < 60 ; fond en (32,32), (32,300), (300,208) à 6 près par canal ;
+		//  - carré qui bouge de 8 px par image (gop 30, 12 images : 1 IDR + 11 P) : centre du carré à SA
+		//    position de chaque image R > 200, G < 60, B < 60 (les P sont bien appliquées).
+		int32 NkVideoReader::SelfTestH264(const char *dossier, NkString &rapport) {
+			const int32 W = 320, H = 320;
+			const uint8 fondR = 20, fondG = 23, fondB = 31;
+			int32 echecs = 0;
+			auto critere = [&](bool ok, const NkString &texte) {
+				rapport += ok ? "  [ OK ] " : "  [ECHEC] ";
+				rapport += texte.CStr();
+				rapport += "\n";
+				if (!ok)
+					++echecs;
+			};
+			// Une image source : fond (ou aplat rouge), carré rouge en (cx, 176) si cx >= 0.
+			auto source = [&](NkVector<nk_uint8> &rgb, bool aplat, int32 cx) {
+				rgb.Resize((uint64)W * H * 3);
+				for (int32 y = 0; y < H; ++y)
+					for (int32 x = 0; x < W; ++x) {
+						const bool rouge = aplat || (cx >= 0 && x >= cx && x < cx + 64 && y >= 176 && y < 240);
+						nk_uint8 *p = &rgb[((uint64)y * W + x) * 3];
+						p[0] = rouge ? 255 : fondR;
+						p[1] = rouge ? 0 : fondG;
+						p[2] = rouge ? 0 : fondB;
+					}
+			};
+			struct Scenario {
+					const char *nom;
+					bool aplat;
+					int32 gop, images, pas; // pas : déplacement du carré par image (0 = fixe)
+			};
+			const Scenario sc[] = {
+				{"aplat_gop1", true, 1, 4, 0},
+				{"carre_gop1", false, 1, 4, 0},
+				{"carre_gop30", false, 30, 4, 0},
+				{"bouge_gop30", false, 30, 12, 8},
+			};
+			for (const Scenario &s : sc) {
+				const NkString chemin = NkString::Format("%s%snkvideoreader_h264_%s.mp4", dossier ? dossier : "",
+														 dossier ? "/" : "", s.nom);
+				auto xCarre = [&](int32 f) { return s.aplat ? -1 : (s.pas ? 16 + s.pas * f : 128); };
+				{
+					NkH264Encoder enc;
+					enc.tranches = 4; // plusieurs tranches par image : c'est ce que le lecteur ratait
+					if (!enc.Open(chemin.CStr(), W, H, 30, 1, 18, s.gop)) {
+						critere(false, NkString::Format("%s : ouverture de l'encodeur", s.nom));
+						continue;
+					}
+					NkVector<nk_uint8> rgb;
+					for (int32 f = 0; f < s.images; ++f) {
+						source(rgb, s.aplat, xCarre(f));
+						enc.WriteFrame(rgb.Data(), NkVideoInputFormat::RGB24);
+					}
+					enc.Close();
+				}
+				NkVideoReader rd;
+				if (!rd.Open(chemin.CStr())) {
+					critere(false, NkString::Format("%s : %s ne s'ouvre pas", s.nom, chemin.CStr()));
+					continue;
+				}
+				NkVideoFrame fr;
+				NkVector<nk_uint8> rgb;
+				int32 lues = 0, tailleFausse = 0, ecartTrop = 0, rougeManque = 0, fondFaux = 0;
+				double pireEcart = 0.0;
+				NkString detail;
+				while (rd.ReadFrame(fr)) {
+					const int32 f = lues++;
+					if (fr.width != W || fr.height != H || fr.rgba.Size() != (uint64)W * H * 4) {
+						++tailleFausse;
+						continue;
+					}
+					source(rgb, s.aplat, xCarre(f));
+					double somme = 0.0;
+					for (int32 i = 0; i < W * H; ++i)
+						for (int32 k = 0; k < 3; ++k) {
+							const int32 d = (int32)fr.rgba[(uint64)i * 4 + k] - (int32)rgb[(uint64)i * 3 + k];
+							somme += (double)(d < 0 ? -d : d);
+						}
+					const double ecart = somme / (double)(W * H * 3);
+					if (ecart > pireEcart)
+						pireEcart = ecart;
+					if (ecart > 3.0)
+						++ecartTrop;
+					auto px = [&](int32 x, int32 y, int32 k) -> int32 { return fr.rgba[((uint64)y * W + x) * 4 + k]; };
+					auto estRouge = [&](int32 x, int32 y) {
+						return s.aplat ? (px(x, y, 0) >= 235 && px(x, y, 1) <= 20 && px(x, y, 2) <= 20)
+									   : (px(x, y, 0) > 200 && px(x, y, 1) < 60 && px(x, y, 2) < 60);
+					};
+					auto estFond = [&](int32 x, int32 y) {
+						auto pres = [](int32 a, int32 b) { return (a - b <= 6) && (b - a <= 6); };
+						return pres(px(x, y, 0), fondR) && pres(px(x, y, 1), fondG) && pres(px(x, y, 2), fondB);
+					};
+					const int32 cx = xCarre(f);
+					const int32 rx = s.aplat ? W / 2 : cx + 32, ry = s.aplat ? H / 2 : 208;
+					bool rougeOk = estRouge(rx, ry);
+					if (s.aplat)
+						rougeOk = rougeOk && estRouge(4, 4) && estRouge(W - 5, H - 5) && estRouge(4, H - 5);
+					if (!rougeOk) {
+						++rougeManque;
+						if (detail.Empty())
+							detail = NkString::Format(" ; image %d, (%d,%d) = %d,%d,%d", (int)f, (int)rx, (int)ry,
+													  (int)px(rx, ry, 0), (int)px(rx, ry, 1), (int)px(rx, ry, 2));
+					}
+					if (!s.aplat && !s.pas && !(estFond(32, 32) && estFond(32, 300) && estFond(300, 208))) {
+						++fondFaux;
+						if (detail.Empty())
+							detail = NkString::Format(" ; image %d, fond (32,300) = %d,%d,%d", (int)f, (int)px(32, 300, 0),
+													  (int)px(32, 300, 1), (int)px(32, 300, 2));
+					}
+				}
+				critere(lues == s.images && tailleFausse == 0,
+						NkString::Format("%s : %d image(s) relue(s) sur %d, %d de taille fausse", s.nom, (int)lues,
+										 (int)s.images, (int)tailleFausse));
+				critere(lues > 0 && ecartTrop == 0, NkString::Format("%s : écart moyen <= 3,0 (pire %.2f, %d image(s) au-delà)",
+																	 s.nom, pireEcart, (int)ecartTrop));
+				critere(lues > 0 && rougeManque == 0 && fondFaux == 0,
+						NkString::Format("%s : rouge là où il doit (%d manque(s)), fond juste (%d faux)%s", s.nom,
+										 (int)rougeManque, (int)fondFaux, detail.CStr()));
+			}
+			return echecs;
 		}
 
 	} // namespace media
