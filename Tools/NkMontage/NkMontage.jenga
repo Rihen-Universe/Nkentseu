@@ -1,0 +1,43 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+"""NkMontage : le banc de montage de Nkentseu.
+
+Rodolf (10/12/2026) : « Unkeny n'a pas son propre encodeur ? ». Il en a un (NKMedia, H.264). Cet outil fait le reste
+d'un montage court sans aucun outil extérieur : il lit des films (NkVideoReader), en découpe des cadres, pose des
+voiles et des cartons de texte (NKFont, police Inter embarquée ou un .ttf) et encode le tout en H.264 dans un .mp4
+(NkH264Encoder), d'après une description en texte (.nkmontage) rejouable à l'identique.
+
+Outil de LIGNE DE COMMANDE, sans GPU ni fenêtre : il tourne à côté d'un rendu sans lui prendre la carte.
+Banc : NkMontage --banc=<dossier> (mutations par NK_MONTAGE_MUTATION).
+"""
+from Jenga import *
+from jengaconfig import *
+
+with project("NkMontage"):
+    consoleapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files(["src/main.cpp"])
+
+    nkentseudependson(
+        ["NKMedia", "NKImage", "NKStream", "NKFileSystem", "NKFont", "NKMath", "NKLogger",
+         "NKContainers", "NKMemory", "NKCore", "NKPlatform", "NKThreading", "NKTime"],
+        extra_includes=["src"],
+    )
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+
+    with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+        usetoolchain(TC_WINDOWS)
+        defines(["WIN32_LEAN_AND_MEAN", "_UNICODE", "UNICODE"])
+        links(["user32"])
+
+    with filter("config:Debug"):
+        defines(["_DEBUG", "DEBUG"])
+        optimize("Off")
+        symbols(True)
+
+    with filter("config:Release"):
+        defines(["NDEBUG"])
+        optimize("Speed")

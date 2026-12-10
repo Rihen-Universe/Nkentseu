@@ -1315,6 +1315,11 @@ with workspace("Nkentseu", location="."):
     with include("Tools/NkTexBake/NkTexBake.jenga"):
         pass
 
+    # (10/12/2026, unkeny-montage-1) Le banc de montage : des films lus par NkVideoReader, cadrés, des voiles et des
+    # cartons (NKFont), encodés en H.264 (NkH264Encoder), d'après une description en texte. Sans GPU ni fenêtre.
+    with include("Tools/NkMontage/NkMontage.jenga"):
+        pass
+
     # Banc du sequenceur de Noge : des cles entrent, des images PNG numerotees
     # sortent. Sans fenetre et sans GPU -- les pixels sont peints par le
     # processeur. Il prouve le pilote temporel (cles -> pose ECS -> fichiers),
