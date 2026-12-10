@@ -85,6 +85,15 @@ namespace nkentseu {
 	NKENTSEU_CORE_API void NkSortieFixerTampon(NkFlux flux, usize taille) noexcept;
 	NKENTSEU_CORE_API uint64 NkSortieAppelsSysteme(NkFlux flux) noexcept;
 
+	/// (10/12/2026, nkora-unkeny-8) LE JOURNAL DU SYSTÈME. Sur Android, la sortie standard d'une application va dans
+	/// /dev/null : les messages des applications (le joueur d'Unkeny, ses scripts, ses bancs) n'atteignaient pas logcat.
+	/// Chaque LIGNE complète écrite sur la sortie ou l'erreur y part aussi (étiquette « NkSortie », info ou avertissement),
+	/// et le flux se vide alors à chaque fin de ligne. Le rappel ci-dessous REMPLACE ce journal (les bancs, sur toute
+	/// plateforme) ; nul : le journal de la plateforme (logcat sur Android, aucun ailleurs). Le rappel est appelé sous le
+	/// verrou du flux : il n'écrit JAMAIS sur la sortie. Contre-épreuve : NK_WS_MUTATION=sortie-sans-journal-systeme.
+	using NkSortieJournal = void (*)(void *donnees, NkFlux flux, const char *ligne);
+	NKENTSEU_CORE_API void NkSortieBrancherJournal(NkSortieJournal rappel, void *donnees) noexcept;
+
 } // namespace nkentseu
 
 #endif // NK_CORE_TEXT_NKSORTIE_H_INCLUDED

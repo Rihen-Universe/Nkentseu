@@ -9,6 +9,7 @@
 #include "NKLogger/NkLog.h"
 #include "NKCore/NkTraits.h"
 
+#include <stdlib.h> // (10/12/2026, nkora-unkeny-10) setenv : HOME, le dossier prive de l'application
 #include <android/looper.h>
 #include <android_native_app_glue.h>
 #include <jni.h>
@@ -56,6 +57,17 @@ extern "C" void android_main(android_app *app) {
 		NK_ANDROID_BOOTLOG("android_main early exit before state creation");
 		nkentseu::nk_android_global_app = nullptr;
 		return;
+	}
+
+	// (10/12/2026, nkora-unkeny-10) LE DOSSIER DE L'UTILISATEUR SUR ANDROID : le dossier PRIVE de l'application
+	// (internalDataPath de l'activite, /data/user/0/<paquet>/files). Avant, HOME valait « /data » : les reglages d'un jeu
+	// Unkeny partaient vers /data/.config/Nkentseu/... (« reglages : ecriture impossible », APK 2 de NKORA, logcat du
+	// 10/12 12:30), donc ni reglages ni profil gardes. NkDirectory::GetHomeDirectory lit HOME et GetAppDataDirectory en
+	// tire HOME/.config : poser HOME ICI, au point d'entree, sert tous les jeux et applications Nkentseu sur Android, sans
+	// toucher a l'en-tete de NKFileSystem. Preuve : sur l'emulateur, reglages ecrits puis relus apres relance.
+	if (app->activity && app->activity->internalDataPath && app->activity->internalDataPath[0] != '\0') {
+		setenv("HOME", app->activity->internalDataPath, 1);
+		NK_ANDROID_BOOTLOG("HOME = %s", app->activity->internalDataPath);
 	}
 
 	// Read package metadata with JNI.

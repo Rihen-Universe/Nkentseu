@@ -236,6 +236,38 @@ solver drives it): to say a wall was hit, write to the Journal or set a field. T
 `UnkenyPlayer --selftest`, (h1) to (h3), with its counter-tests `sc9_graine_ignoree` and `sc9_sweep_traverse`
 (NK_WS_MUTATION).
 
+### A generator of your own, replayable: Lcg32Next and Lcg32Below
+
+`Random()` draws from the host's sequence, which everyone shares. When an object must keep ITS OWN sequence (the die
+of a match, which must replay identically from its seed, in any language), you keep the generator's STATE yourself,
+an integer from 0 to 4294967295, and the engine does the computation: it is `math::NkLcg32` from NKMath, the same as
+the C++ one. One single definition of the generator, so the same match in C++, Lua, Python, C# and AngelScript.
+
+| What you want | Lua, Python, C#, AngelScript | What it means in C++ |
+| --- | --- | --- |
+| the next state (also the 32-bit drawn value) | `Lcg32Next(state)` | `NkLcg32 g(state); g.NextUInt32()` |
+| an integer in [0 ; bound[ drawn from the state | `Lcg32Below(state, bound)` | `NkLcg32 g(state); g.NextUInt32(bound)` |
+
+`Lcg32Below` does not change the state: you move forward yourself with `Lcg32Next`. NKORA's die in Lua
+(`Labo/NKORA_Unkeny/Contenu/Scripts/Lua/De.lua`):
+
+```lua
+local De = Unkeny.Script("De")
+function De.Generateur(graine) return { etat = graine & 0xFFFFFFFF } end
+function De.Lancer(g)
+  local face = Unkeny.Lcg32Below(g.etat, 6)   -- 0 to 5, like NkLcg32::NextUInt32(6)
+  g.etat = Unkeny.Lcg32Next(g.etat)
+  return face + 1
+end
+```
+
+What stays solid: a state that is not an integer from 0 to 4294967295 (a string, a negative, too large or fractional
+number) and a zero bound are REFUSED, with a message (an error that `pcall` catches): truncation would have lost them
+silently, and the C++ would return 0 for a zero bound. Neither function needs the host: they also work outside an
+event. The benches that prove it: `UnkenyEditor --selftest`, (lcg1) (the NkLcg32 values and four refusals),
+counter-test `nat_lcg32_decale` (NK_WS_MUTATION); and `Labo/NKORA_Unkeny/outils/lua/banc_equivalence.sh`, which plays
+the same match in Lua and in C++ and compares both logs line by line.
+
 ## Scenes and cameras in scripts
 
 Text scripts talk to scenes and cameras with the C++ names (see [scenes](@/manuel/engine/unkeny-scenes)). In Lua, Python and C#:

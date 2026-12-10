@@ -47,6 +47,8 @@ with project("NKCore"):
         pchheader("")
         pchsource("")
         usetoolchain("android-ndk")
+        # (10/12/2026, nkora-unkeny-8) NkSortie ecrit aussi dans logcat (__android_log_write)
+        links(["log"])
     with filter("system:HarmonyOS"):
         # PCH desactive (NDK OHOS clang, meme contrainte qu'Android)
         pchheader("")

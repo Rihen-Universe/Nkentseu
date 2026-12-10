@@ -239,6 +239,40 @@ signature : Move By (Sweep) est un nœud NEUF, et les Blueprints déjà écrits 
 Le banc qui le prouve : `UnkenyPlayer --selftest`, (h1) à (h3), avec ses contre-épreuves `sc9_graine_ignoree` et
 `sc9_sweep_traverse` (NK_WS_MUTATION).
 
+### Un générateur à toi, rejouable : Lcg32Next et Lcg32Below
+
+`Random()` tire dans la suite de l'hôte, que tout le monde partage. Quand un objet doit garder SA suite (le dé d'une
+partie, qui doit se rejouer à l'identique depuis sa graine, dans n'importe quel langage), tu gardes toi-même l'ÉTAT
+du générateur, un entier de 0 à 4294967295, et le moteur fait le calcul : c'est `math::NkLcg32` de NKMath, le même
+que celui du C++. Une seule définition du générateur, donc la même partie en C++, en Lua, en Python, en C# et en
+AngelScript.
+
+| Ce que tu veux | Lua, Python, C#, AngelScript | Ce que ça vaut en C++ |
+| --- | --- | --- |
+| l'état suivant (aussi la valeur tirée sur 32 bits) | `Lcg32Next(etat)` | `NkLcg32 g(etat); g.NextUInt32()` |
+| un entier de [0 ; borne[ tiré depuis l'état | `Lcg32Below(etat, borne)` | `NkLcg32 g(etat); g.NextUInt32(borne)` |
+
+`Lcg32Below` ne change pas l'état : tu avances toi-même avec `Lcg32Next`. Le dé de NKORA en Lua
+(`Labo/NKORA_Unkeny/Contenu/Scripts/Lua/De.lua`) :
+
+```lua
+local De = Unkeny.Script("De")
+function De.Generateur(graine) return { etat = graine & 0xFFFFFFFF } end
+function De.Lancer(g)
+  local face = Unkeny.Lcg32Below(g.etat, 6)   -- de 0 à 5, comme NkLcg32::NextUInt32(6)
+  g.etat = Unkeny.Lcg32Next(g.etat)
+  return face + 1
+end
+```
+
+Ce qui reste solide : un état qui n'est pas un entier de 0 à 4294967295 (un texte, un nombre négatif, trop grand ou à
+virgule) et une borne nulle sont REFUSÉS en le disant (une erreur que `pcall` attrape) : la troncature les aurait
+perdus en silence, et le C++ rendrait 0 pour une borne nulle. Ces deux fonctions ne demandent pas l'hôte : elles
+marchent aussi hors d'un événement. Les bancs qui le prouvent : `UnkenyEditor --selftest`, (lcg1) (les valeurs de
+NkLcg32 et quatre refus), contre-épreuve `nat_lcg32_decale` (NK_WS_MUTATION) ; et
+`Labo/NKORA_Unkeny/outils/lua/banc_equivalence.sh`, qui joue la même partie en Lua et en C++ et compare les deux
+journaux ligne à ligne.
+
 ## Les scènes et les caméras dans les scripts
 
 Les scripts texte parlent aux scènes et aux caméras avec les noms du C++ (voir [les scènes](@/manuel/engine/unkeny-scenes)). En

@@ -24,6 +24,10 @@
 #include <errno.h>
 #include <unistd.h>
 #endif
+#if defined(__ANDROID__)
+#include <android/log.h> // (10/12/2026, nkora-unkeny-8) le journal du système : logcat
+#endif
+#include "NKPlatform/NkEnv.h" // (10/12/2026, nkora-unkeny-8) la contre-épreuve du journal (NK_WS_MUTATION)
 
 namespace nkentseu {
 
@@ -56,7 +60,13 @@ namespace nkentseu {
 				void *poignee;			 // la poignée lue au dernier appel système
 				unsigned char reste[4];	 // console Windows : octets UTF-8 d'une séquence incomplète
 				usize nReste;
+				char ligne[1024];		 // (nkora-unkeny-8) la ligne en cours, pour le journal du système
+				usize nLigne;
 		};
+
+		// (10/12/2026, nkora-unkeny-8) Le journal qui remplace celui de la plateforme (les bancs) ; nul : la plateforme.
+		NkSortieJournal gJournal = nullptr;
+		void *gJournalDonnees = nullptr;
 
 		Flux gSortie;
 		Flux gErreur;
@@ -181,7 +191,60 @@ namespace nkentseu {
 		}
 #endif
 
+		// ── (10/12/2026, nkora-unkeny-8) Le journal du système ─────────────
+		// Actif sur Android (logcat), ou quand un banc branche son rappel ; jamais sous la contre-épreuve.
+		bool JournalActif() noexcept {
+			static int mutation = -1; // lue une fois : -1 inconnue, 0 non, 1 oui
+			if (mutation < 0) {
+				const char *v = env::GetEnvVar("NK_WS_MUTATION");
+				const char *m = "sortie-sans-journal-systeme";
+				usize i = 0;
+				while (v != nullptr && v[i] != '\0' && v[i] == m[i])
+					++i;
+				mutation = (v != nullptr && v[i] == '\0' && m[i] == '\0') ? 1 : 0;
+			}
+			if (mutation == 1)
+				return false;
+#if defined(__ANDROID__)
+			return true;
+#else
+			return gJournal != nullptr;
+#endif
+		}
+
+		void LigneVersJournal(Flux &f, NkFlux flux) noexcept {
+			f.ligne[f.nLigne] = '\0';
+			f.nLigne = 0;
+			if (gJournal != nullptr) {
+				gJournal(gJournalDonnees, flux, f.ligne);
+				return;
+			}
+#if defined(__ANDROID__)
+			__android_log_write(flux == NkFlux::Erreur ? ANDROID_LOG_WARN : ANDROID_LOG_INFO, "NkSortie", f.ligne);
+#endif
+		}
+
+		// Les octets qui partent au système partent AUSSI au journal, ligne par ligne (le retour chariot est ôté ; une
+		// ligne plus longue que le tampon part en morceaux de 1 023 octets : rien n'est perdu).
+		void Journaliser(Flux &f, NkFlux flux, const char *p, usize n) noexcept {
+			if (n == 0 || !JournalActif())
+				return;
+			for (usize i = 0; i < n; ++i) {
+				const char c = p[i];
+				if (c == '\n') {
+					LigneVersJournal(f, flux);
+					continue;
+				}
+				if (c == '\r')
+					continue;
+				f.ligne[f.nLigne++] = c;
+				if (f.nLigne + 1 >= sizeof(f.ligne))
+					LigneVersJournal(f, flux);
+			}
+		}
+
 		bool EcrireSysteme(Flux &f, NkFlux flux, const char *p, usize n) noexcept {
+			Journaliser(f, flux, p, n); // (nkora-unkeny-8) avant l'appel système, qui peut aller nulle part
 #if defined(_WIN32)
 			// La poignée se relit à chaque fois : AllocConsole (NKWindow en Debug)
 			// remplace les poignées standard après le démarrage.
@@ -262,7 +325,9 @@ namespace nkentseu {
 		// vide si une fin de ligne a été écrite.
 		bool FinDAppel(Flux &f, NkFlux flux, bool finDeLigne) noexcept {
 			ConnaitreEtat(f, flux);
-			if (flux == NkFlux::Erreur || (finDeLigne && f.etat == EtatConsole))
+			// (nkora-unkeny-8) avec un journal du système, chaque fin de ligne s'y lit tout de suite (pas au tampon plein).
+			// Avant : if (flux == NkFlux::Erreur || (finDeLigne && f.etat == EtatConsole))
+			if (flux == NkFlux::Erreur || (finDeLigne && (f.etat == EtatConsole || JournalActif())))
 				return Vider(f, flux);
 			return true;
 		}
@@ -280,6 +345,20 @@ namespace nkentseu {
 		Videur gVideur;
 
 	} // namespace
+
+	// (10/12/2026, nkora-unkeny-8) Ce qui était retenu part d'abord au journal d'avant ; une ligne commencée ne passe pas
+	// d'un journal à l'autre.
+	void NkSortieBrancherJournal(NkSortieJournal rappel, void *donnees) noexcept {
+		NkFflushTout();
+		Verrouiller(gSortie);
+		Verrouiller(gErreur);
+		gJournal = rappel;
+		gJournalDonnees = donnees;
+		gSortie.nLigne = 0;
+		gErreur.nLigne = 0;
+		Deverrouiller(gErreur);
+		Deverrouiller(gSortie);
+	}
 
 	int NkFputs(const char *texte, NkFlux flux) noexcept {
 		if (texte == nullptr)
