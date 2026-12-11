@@ -1,0 +1,20 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# MonProjetVR : NKXR et NKRenderer dans le même projet, avec le seul kit R3D (version {VERSION}).
+#
+# Le kit R3D contient NKXR depuis sa version 1.1.0 : un seul loadkit, une seule fonction d'usage.
+# Ne chargez pas en plus un kit NKXR d'une autre livraison : Jenga refuserait le mélange (deux
+# constructions différentes des mêmes modules), avec un message qui le dit.
+#
+# Le kit se pose dans le dossier Kits de cet espace : Kits/R3D/R3D.jenga.
+from Jenga import *
+
+with workspace("MonProjetVR", location="."):
+    configurations(["Debug", "Release"])
+    loadkit("R3D")
+    with project("MonProjetVR"):
+        consoleapp()
+        language("C++")
+        cppdialect("C++17")
+        location(".")
+        files(["src/**.cpp"])
+        user3d()

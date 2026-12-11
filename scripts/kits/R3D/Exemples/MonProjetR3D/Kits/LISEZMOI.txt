@@ -1,0 +1,2 @@
+Posez ici le dossier R3D du kit (celui qui contient R3D.jenga) : Kits/R3D/R3D.jenga.
+Put the R3D kit folder here (the one that contains R3D.jenga): Kits/R3D/R3D.jenga.

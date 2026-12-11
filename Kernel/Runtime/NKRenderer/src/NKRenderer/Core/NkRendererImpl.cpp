@@ -2540,6 +2540,31 @@ namespace nkentseu {
 			// Phase M.2 : upload du UBO de la collection si dirty.
 			if (mMaterialCollection)
 				mMaterialCollection->Upload();
+			// (11/12/2026, kits-correctifs-1) LA PROJECTION 2D PAR DEFAUT, A CHAQUE IMAGE. Render2D ne
+			// recevait sa projection que de Begin(cmd, w, h), que personne ne disait obligatoire : le
+			// cours « Ma salle » (etapes 3 et 5, kit R3D) dessinait sans l'appeler, gardait une matrice
+			// NULLE, et la fenetre ne montrait que la couleur d'effacement de la passe Overlay2D. Un
+			// apprenant l'a vu en Vulkan sur NVIDIA (« fenetre noire, capture hors ecran correcte » : la
+			// capture lisait la 3D, jamais le 2D). Mesure (couche VK_LAYER_LUNARG_screenshot, image
+			// presentee) : 0 pixel dessine sans projection, 98 % avec. La taille est celle de la cible
+			// du rendu ; un appelant qui veut une camera 2D appelle toujours Begin() ensuite.
+			// Contre-epreuve : NK_RENDERER_MUTATION=projection-2d-absente.
+			if (mRender2D.Get()) {
+				// Lecture maison (env::GetEnvVar, comparaison a la main) : aucun std:: ajoute.
+				bool projectionRetiree = false;
+				if (const char *mutation = env::GetEnvVar("NK_RENDERER_MUTATION")) {
+					const char *attendu = "projection-2d-absente";
+					usize i = 0;
+					while (attendu[i] != '\0' && mutation[i] == attendu[i])
+						++i;
+					projectionRetiree = (attendu[i] == '\0' && mutation[i] == '\0');
+				}
+				if (!projectionRetiree) {
+					const uint32 w2 = (mRenderOverrideW != 0) ? mRenderOverrideW : mCfg.width;
+					const uint32 h2 = (mRenderOverrideW != 0) ? mRenderOverrideH : mCfg.height;
+					mRender2D->SetViewSize(w2, h2);
+				}
+			}
 			mFrameState = NkFrameState::Recording;
 			return true;
 		}

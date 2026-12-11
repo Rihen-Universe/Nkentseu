@@ -766,13 +766,26 @@ void main() {
 		void NkRender2D::Begin(NkICommandBuffer *cmd, uint32 w, uint32 h, float32 cX, float32 cY, float32 zoom,
 							   float32 rotDeg) {
 			mCmd = cmd;
-			mW = w;
-			mH = h;
 			mInFrame = true;
 			// NB : on NE clear PAS mVerts/mBatches ici. Plusieurs systemes (Render2D
 			// depuis Demo, puis Overlay) appellent Begin successivement dans la meme
 			// frame ; ils doivent accumuler leurs draws ensemble. Le clear est fait
 			// par Flush() apres le dessin.
+			ComputeOrtho(w, h, cX, cY, zoom);
+			(void)rotDeg; // TODO: rotation ortho
+		}
+
+		void NkRender2D::SetViewSize(uint32 w, uint32 h) {
+			ComputeOrtho(w, h, 0.f, 0.f, 1.f);
+		}
+
+		void NkRender2D::ComputeOrtho(uint32 w, uint32 h, float32 cX, float32 cY, float32 zoom) {
+			mW = w;
+			mH = h;
+			// Une taille nulle (fenetre reduite) ou un zoom nul ne donnent pas de projection : on garde
+			// la precedente plutot que de diviser par zero.
+			if (w == 0 || h == 0 || zoom == 0.f)
+				return;
 			// Ortho ecran : (cX,cY) = coin haut-gauche, (cX+w/zoom,cY+h/zoom) = bas-droite.
 			// Avec defauts (cX=0, cY=0, zoom=1) → coords pixel directes (0..w, 0..h)
 			// qui mappent vers clip space (-1..1, 1..-1) (Y inverse, top-left origin).
@@ -785,7 +798,6 @@ void main() {
 			mOrtho[3][0] = -(r + l) / (r - l);
 			mOrtho[3][1] = -(t + b) / (t - b);
 			mOrtho[3][3] = 1.f;
-			(void)rotDeg; // TODO: rotation ortho
 		}
 
 		void NkRender2D::End() {

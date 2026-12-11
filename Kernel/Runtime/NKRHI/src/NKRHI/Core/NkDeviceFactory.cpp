@@ -296,7 +296,48 @@ namespace nkentseu {
 		return NkGraphicsApi::NK_GFX_API_NONE;
 	}
 
+	// (11/12/2026, kits-correctifs-1) NK_GPU=<nvidia|amd|intel|dediee|integree|N> : la CARTE, porte de
+	// secours a cote de NK_GFX_BACKEND (l'API). Sur un portable a deux cartes (Optimus : Intel + NVIDIA), un
+	// apprenant dont la fenetre restait noire n'avait aucun moyen d'essayer l'autre carte sans recompiler.
+	// MEME NOM et memes valeurs que NkCanvasApp (ChoisirLaCarte, NKCanvas), qui la lisait deja pour ses
+	// applications : une seule variable pour l'apprenant, qu'il passe par NKCanvas ou par NKRenderer.
+	//   nvidia, amd, intel : le constructeur (la carte des autres constructeurs est ecartee) ;
+	//   dediee (ou performance) : la carte la plus puissante ; integree (ou economie) : la plus econome ;
+	//   un nombre N : la N-ieme carte (0 = la premiere), dans l'ordre du pilote.
+	// La variable l'emporte sur le choix du programme, et le journal le dit. Lue par CreateAutoDetect.
+	static void NkCarteDepuisEnvironnement(NkDeviceInitInfo &init) {
+		const char *v = getenv("NK_GPU");
+		if (!v || !*v)
+			return;
+		char n[16] = {0};
+		for (uint32 i = 0; i < 15 && v[i]; ++i)
+			n[i] = (char)((v[i] >= 'A' && v[i] <= 'Z') ? v[i] + 32 : v[i]);
+		NkGpuSelectionDesc &gpu = init.context.gpu;
+		if (!strcmp(n, "nvidia")) {
+			gpu.vendorPreference = NkGpuVendor::NK_NVIDIA;
+		} else if (!strcmp(n, "amd")) {
+			gpu.vendorPreference = NkGpuVendor::NK_AMD;
+		} else if (!strcmp(n, "intel")) {
+			gpu.vendorPreference = NkGpuVendor::NK_INTEL;
+		} else if (!strcmp(n, "dediee") || !strcmp(n, "performance") || !strcmp(n, "discrete")) {
+			gpu.preference = NkGpuPreference::NK_HIGH_PERFORMANCE;
+		} else if (!strcmp(n, "integree") || !strcmp(n, "economie") || !strcmp(n, "integrated")) {
+			gpu.preference = NkGpuPreference::NK_LOW_POWER;
+		} else if (n[0] >= '0' && n[0] <= '9') {
+			int32 index = 0;
+			for (uint32 i = 0; n[i] >= '0' && n[i] <= '9' && i < 6; ++i)
+				index = index * 10 + (int32)(n[i] - '0');
+			gpu.adapterIndex = index;
+		} else {
+			logger_src.Infof("[NkDeviceFactory] NK_GPU=%s inconnu (nvidia, amd, intel, dediee, integree ou un "
+							 "numero) : choix automatique\n", v);
+			return;
+		}
+		logger_src.Infof("[NkDeviceFactory] NK_GPU=%s : carte demandee par l'environnement\n", v);
+	}
+
 	NkIDevice *NkDeviceFactory::CreateAutoDetect(NkDeviceInitInfo &init) {
+		NkCarteDepuisEnvironnement(init);
 		NkVector<NkGraphicsApi> order = GetPlatformPriorityOrder();
 		const NkGraphicsApi voulu = NkApiDepuisEnvironnement();
 		if (voulu != NkGraphicsApi::NK_GFX_API_NONE) {

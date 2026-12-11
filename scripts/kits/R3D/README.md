@@ -1,0 +1,125 @@
+# R3D kit {VERSION}: NKRenderer, NKAudio and NKXR
+
+(French version: `LISEZMOI.md`.)
+
+For Windows x86_64, built with clang 18 and libc++ (the NKCode compiler, llvm-mingw), in Debug and Release.
+The kit holds the headers (`include/`), the libraries (`lib/`), the runtime resources (`Resources/NKRenderer/`:
+shaders and LTC tables), the `user3d()` usage function (`R3D.jenga`) and two examples (`Exemples/`). No file from
+the Nkentseu repository is needed.
+
+## What changed since the previous version
+
+Version {VERSION} replaces the R3D kit of the 22 October 2026 courses (no number, counted as 1.0.0):
+
+- **NKXR is in the kit.** Virtual reality builds with the R3D kit alone (example `MonProjetVR`). An NKXR kit from
+  ANOTHER delivery loaded on top is refused with a clear message: two different builds of the same modules are no
+  longer mixed silently.
+- **The LTC tables are in the kit** (`Resources/NKRenderer/LUT`). The message "Table LTC absente ou invalide ...
+  (0 octets)" came from their absence. The engine now says "introuvable" (not found) for a missing file.
+- **The black window is fixed** ("Ma salle" course, steps 3 and 5). Flat drawing (`GetRender2D()`) only had a
+  projection when the program called `Begin(cmd, width, height)`, and nothing said so: all 2D drawing vanished and
+  the window only showed its clear colour, on every API (the offscreen capture was right). The engine now sets the
+  window projection every frame; an explicit `Begin()` still takes over (2D camera). Your code does not change.
+- **Choosing the graphics card**: the `NK_GPU` variable (section 6). The Vulkan log names the card it picked.
+- **The kit number shows**: Jenga prints `[kit R3D {VERSION}] charge depuis <folder>` when it loads the kit.
+- **Two examples ready to build**: `Exemples/MonProjetR3D` (3D) and `Exemples/MonProjetVR` (NKXR with NKRenderer).
+
+## 1. Where to unzip
+
+Unzip the archive: it holds an `R3D` folder. Put this folder in the `Kits` folder of your project:
+
+```text
+MonProjet/
+    MonProjet.jenga
+    src/main.cpp
+    Kits/
+        R3D/          <- the kit folder (it holds R3D.jenga)
+```
+
+A path with spaces or accents is fine (`C:\Users\First Last\Documents\Course\MonProjet`).
+
+Or, for all your projects at once: copy the `R3D` folder once into `%LOCALAPPDATA%\Jenga\kits\` (type this path in
+the address bar of the file explorer).
+
+## 2. How the project finds the kit
+
+In `MonProjet.jenga`, one line loads the kit, another plugs it into the project:
+
+```python
+from Jenga import *
+
+with workspace("MonProjet", location="."):
+    configurations(["Debug", "Release"])
+    loadkit("R3D")                 # loads Kits/R3D/R3D.jenga
+    with project("MonProjet"):
+        consoleapp()
+        language("C++")
+        cppdialect("C++17")
+        location(".")
+        files(["src/**.cpp"])
+        user3d()                   # headers, libraries, resources next to the exe
+```
+
+`loadkit("R3D")` searches, in this order: next to the `.jenga`, in the folders given by `kitpaths(...)`, in the
+`JENGA_KITS` variable, in `%LOCALAPPDATA%\Jenga\kits`, at the workspace root, then in `Kits/` and `kits/`.
+
+Do **not** write `dependson(["NKCore"])` or `include(".../NKCore.jenga")`: the modules (NKCore, NKRenderer...) are
+not projects of your workspace, they are the libraries of the kit, and `user3d()` links them all. There is no
+`nkentseu.jenga` in the kit: that is normal, this file builds the engine, it is not needed to use it.
+
+## 3. Try the examples
+
+1. Copy `R3D/Exemples/MonProjetR3D` wherever you like (for example in `Documents\Course\`).
+2. Copy the `R3D` folder (the whole kit) into `MonProjetR3D/Kits/`.
+3. In a terminal opened in `MonProjetR3D`:
+
+```text
+jenga build
+jenga run
+```
+
+In NKCode: File menu, "Ouvrir un workspace (.jenga)...", pick `MonProjetR3D.jenga`, then build and run as usual
+(NKCode calls the same `jenga build`). The two commands above are the tested way.
+
+The window shows a light floor, a yellow cube and a blue sphere. `MonProjetVR` is prepared the same way: the window shows
+what each eye of a simulated headset sees (no headset needed).
+
+## 4. A project from scratch
+
+1. Create a `MonProjet` folder, with a `src` folder and a `Kits` folder.
+2. Put the `R3D` folder in `Kits`.
+3. Write `MonProjet.jenga` as in section 2, and your `src/main.cpp` (start from the one in `MonProjetR3D`).
+4. `jenga build`, then `jenga run`.
+
+## 5. "Not found": what to do
+
+- **`loadkit: kit 'R3D' introuvable. Endroits fouilles, dans l'ordre : ...`**: Jenga lists every folder it searched.
+  Check that one of them holds `R3D/R3D.jenga` (and not `R3D/R3D/R3D.jenga`: unzipping may have added one folder
+  too many). Or give the path: `loadkit("C:/Course/Kits/R3D")` (with `/`, not `\`).
+- **`name 'user3d' is not defined`**: the `loadkit("R3D")` line is missing, or it comes after the project.
+- **`'NKCore/...h' file not found`**: `user3d()` is missing in the project.
+- **`depends on unknown project 'NKCore'`**: remove `dependson(["NKCore"])` (see section 2).
+- **`Le module NKCore vient de deux constructions differentes`**: you load two kits from different deliveries.
+  Take kits from the same delivery, or the R3D kit alone (it holds NKXR).
+
+## 6. Black window, choosing the API or the card
+
+With this kit, a window that only shows its clear colour no longer has the cause of 22 October (see above). To try
+another API or another card, set two environment variables before starting the program (in a `cmd` terminal):
+
+```text
+set NK_GFX_BACKEND=opengl      (or vulkan, dx11, dx12)
+set NK_GPU=nvidia          (or amd, intel, dediee, integree, or a number: 0, 1...)
+jenga run
+```
+
+`NK_GFX_BACKEND` picks the API tried first; `NK_GPU` picks the card (useful on a laptop with two cards, Intel and
+NVIDIA). The program log names the API and the card it kept. If the window stays black, send this log to your
+teacher, with the kit number ({VERSION}).
+
+## 7. What the kit needs
+
+- The NKCode compiler (clang 18, libc++) or llvm-mingw 18. Another compiler (MSVC, MSYS2 gcc) does not link these
+  libraries.
+- Jenga 2.12.0 or later: the one in NKCode 1.7.2 (tested with this kit).
+- The "Prague" physical sky is not in the kit (19 MB): the default sky works without it.

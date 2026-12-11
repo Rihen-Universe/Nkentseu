@@ -288,11 +288,20 @@ namespace nkentseu {
 			// manquent). Provenance et licence : THIRD_PARTY_LICENSES.md.
 			{
 				auto loadLtc = [&](const char *path, const char *dbg) -> NkTextureHandle {
+					// (11/12/2026, kits-correctifs-1) Un fichier ABSENT se dit absent. Avant, il
+					// sortait en « (0 octets) » : des apprenants ont cherche des tables vides dans
+					// leur kit, alors que le kit ne les contenait pas du tout.
+					if (!NkFile::Exists(path)) {
+						logger.Warn("[NkRender3D] Table LTC introuvable : {0} (fichier absent ; "
+									"copiez Resources/NKRenderer/LUT du kit) - repli point representatif\n",
+									path);
+						return {};
+					}
 					NkVector<nk_uint8> bytes = NkFile::ReadAllBytes(path);
 					if (bytes.Size() != 64u * 64u * 4u * sizeof(float32)) {
-						logger.Warn("[NkRender3D] Table LTC absente ou invalide : {0} "
-									"({1} octets) — repli point representatif\n",
-									path, (uint64)bytes.Size());
+						logger.Warn("[NkRender3D] Table LTC invalide : {0} "
+									"({1} octets, {2} attendus) - repli point representatif\n",
+									path, (uint64)bytes.Size(), (uint64)(64u * 64u * 4u * sizeof(float32)));
 						return {};
 					}
 					auto td2 = NkTextureDesc::Tex2D(64, 64, NkGPUFormat::NK_RGBA32_FLOAT, 1);

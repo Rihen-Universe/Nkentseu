@@ -61,6 +61,14 @@ KITS_CONNUS = {
     "NKCanvasReseau": ["NKCanvas", "NKGui", "NKAudio", "NKNetwork"],
     "RHI": ["NKRHI"],
     "Renderer": ["NKRenderer"],
+    # (11/12/2026, kits-correctifs-1) Le kit des cours de rendu 3D, ENFIN nomme ici (il se faisait a la main :
+    # --name R3D --target NKRenderer,NKAudio). Il porte NKXR depuis sa version 1.1.0 : la realite virtuelle des
+    # cours se rend avec NKRenderer, et deux kits construits a part portaient NKCore..NKWindow en double (deux
+    # constructions dans un meme programme). Un seul kit, une seule construction : rien a accorder.
+    "R3D": ["NKRenderer", "NKAudio", "NKXR"],
+    # NKXR seul, pour qui rend lui-meme (NKRHI direct). Charge AVEC R3D, le garde du kit (Jenga 2.12.2) saute les
+    # modules communs si les archives sont identiques (meme livraison) et refuse sinon.
+    "NKXR": ["NKXR"],
 }
 
 # Ce qu'un kit embarque EN PLUS de ses bibliotheques : les fichiers que ses modules
@@ -73,8 +81,14 @@ KITS_CONNUS = {
 # (`--name R3D --target NKRenderer,...`) contient NKRenderer sans s'appeler « Renderer » : il
 # sortait sans nuanceurs, et le programme de l'etudiant ne demarrait pas -- le defaut du 08/10,
 # revenu par un autre nom.
+#
+# (11/12/2026, kits-correctifs-1) + les tables LTC (Resources/NKRenderer/LUT, 2 x 64 Ko) : NkRender3D les lit
+# au demarrage pour le speculaire des lumieres surfaciques. Le kit R3D du 22/10 ne les avait pas, et le moteur
+# ecrivait « Table LTC absente ou invalide : ... (0 octets) » : des apprenants ont cru a des fichiers vides.
+# Le ciel de Prague (Resources/NKRenderer/Sky, 19 Mo) n'est lu que si on choisit ce modele de ciel : il reste
+# hors du kit (le LISEZMOI le dit).
 RESSOURCES_PAR_MODULE = {
-    "NKRenderer": ["Resources/NKRenderer/Shaders"],
+    "NKRenderer": ["Resources/NKRenderer/Shaders", "Resources/NKRenderer/LUT"],
 }
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -103,9 +117,12 @@ def CommandeJenga():
         return ["jenga"]
 
 
-def LancerJengaKit(nom, cibles, configs, dossier, plateformes=(), manquants_permis=False):
+def LancerJengaKit(nom, cibles, configs, dossier, plateformes=(), manquants_permis=False, version=""):
     commande = CommandeJenga() + ["kit", "--target", ",".join(cibles), "--name", nom,
                                   "--output", str(dossier).replace("\\", "/"), "--force"]
+    # (11/12/2026) la version du kit (Jenga 2.12.2 et plus) : dans <NOM>.jenga, KIT.txt, et dite au chargement
+    if version:
+        commande += ["--kit-version", version]
     for c in configs:
         commande += ["--config", c]
     # (04/11/2026) plateformes croisees : `jenga kit --platform Android-arm64` ; sans option, l'hote (inchange).
@@ -270,6 +287,11 @@ def EmbarquerRessources(kit, nomKit):
         if destination.exists():
             shutil.rmtree(destination)
         shutil.copytree(source, destination)
+        # (11/12/2026) Un fichier de ressource VIDE ne part jamais dans un kit : le moteur le lirait comme
+        # « invalide » chez l'apprenant, loin de la cause (une copie ratee, un fichier LFS non tire).
+        vides = sorted(str(f.relative_to(kit)) for f in destination.rglob("*") if f.is_file() and f.stat().st_size == 0)
+        if vides:
+            raise SystemExit("ressources VIDES dans le kit (0 octet) : %s" % ", ".join(vides))
         faits.append((rel, sum(1 for f in destination.rglob("*") if f.is_file())))
     return faits
 
@@ -449,8 +471,39 @@ def Noter(kit, embarques, cibles, ressources=(), dxc=0):
     note.write_text(ancien.rstrip("\n") + "\n" + "\n".join(ajout) + "\n", encoding="utf-8", newline="\n")
 
 
-def Archiver(kit, nomKit, sortie, systeme=None):
+DOCUMENTATION_KITS = RACINE / "scripts" / "kits"
+
+
+def EmbarquerDocumentation(kit, nomKit, version=""):
+    """(11/12/2026) Copie scripts/kits/<Nom>/ (LISEZMOI.md, README.md, Exemple*/) a la racine du kit. Dans les
+    textes, « {VERSION} » devient la version du kit. Rend la liste des fichiers copies."""
+    source = DOCUMENTATION_KITS / nomKit
+    if not source.is_dir():
+        return []
+    faits = []
+    for f in sorted(source.rglob("*")):
+        if not f.is_file():
+            continue
+        rel = f.relative_to(source)
+        destination = kit / rel
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if f.suffix.lower() in (".md", ".txt", ".jenga", ".cpp", ".h"):
+            texte = f.read_text(encoding="utf-8").replace("{VERSION}", version or "(sans version)")
+            destination.write_text(texte, encoding="utf-8", newline="\n")
+        else:
+            shutil.copy2(f, destination)
+        faits.append(rel.as_posix())
+    return faits
+
+
+def Archiver(kit, nomKit, sortie, systeme=None, version=""):
     archive = sortie / ("%s-kit-%s.zip" % (nomKit, systeme or Systeme()))
+    # (11/12/2026) Avec une version, le nom suit celui des publications (publier_kits.py) :
+    # <Nom>-<version>-windows-x86_64-clang18-libcxx-statique.zip. Le numero est dans le nom du fichier.
+    if version and not systeme and Systeme() == "Windows":
+        archive = sortie / ("%s-%s-windows-x86_64-clang18-libcxx-statique.zip" % (nomKit, version))
+    elif version:
+        archive = sortie / ("%s-%s-kit-%s.zip" % (nomKit, version, systeme or Systeme()))
     if archive.exists():
         archive.unlink()
     total = 0
@@ -472,6 +525,8 @@ def main():
     ap.add_argument("--platform", action="append",
                     help="plateforme croisee, OS[-arch] : Android-arm64, Web, HarmonyOS-arm64... (repetable ; defaut : l'hote)")
     ap.add_argument("--sans-archive", action="store_true", help="ne pas ecrire le .zip")
+    ap.add_argument("--version", default="",
+                    help="version du kit (ex. 1.1.0) : dans le kit (.jenga, KIT.txt), le LISEZMOI et le nom de l'archive")
     ap.add_argument("--allow-missing", action="store_true",
                     help="garder le kit meme si une configuration n'existe pas sur toutes les plateformes")
     args = ap.parse_args()
@@ -490,7 +545,7 @@ def main():
     kit = sortie / "Kits" / nom
     kit.parent.mkdir(parents=True, exist_ok=True)
 
-    LancerJengaKit(nom, cibles, configs, kit, args.platform or (), args.allow_missing)
+    LancerJengaKit(nom, cibles, configs, kit, args.platform or (), args.allow_missing, args.version)
     embarques = RendreAutonome(kit, nom)
     LienStatiqueWindows(kit, nom)
     for source, destination in embarques:
@@ -510,9 +565,13 @@ def main():
             Dire("DXC (DirectX 12) embarque dans %s, copie a cote de l'executable : %d fonction(s) d'usage" % (DXC_DOSSIER_KIT, dxc))
             Verifier(kit, nom)
     Noter(kit, embarques, cibles_presentes, ressources, dxc)
+    # (11/12/2026, kits-correctifs-1) le LISEZMOI du kit et son espace d'exemple, tenus dans le depot
+    # (scripts/kits/<Nom>/) : un apprenant qui ouvre le kit sait ou le poser et quoi ecrire.
+    for rel in EmbarquerDocumentation(kit, nom, args.version):
+        Dire("documentation : %s" % rel)
     Dire("kit autonome : %s (%s)" % (kit, ", ".join(cibles_presentes)))
     if not args.sans_archive:
-        archive, total = Archiver(kit, nom, sortie, "+".join(args.platform) if args.platform else None)
+        archive, total = Archiver(kit, nom, sortie, "+".join(args.platform) if args.platform else None, args.version)
         Dire("archive : %s (%d fichiers, %.1f Mo)" % (archive, total, archive.stat().st_size / 1e6))
     Dire("fichier a designer dans NKCode (Nouveau projet) : %s" % (kit / (nom + ".jenga")))
     return 0

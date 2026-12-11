@@ -1,0 +1,2 @@
+Posez ici le dossier NKCanvasReseau du kit (celui qui contient NKCanvasReseau.jenga) : Kits/NKCanvasReseau/NKCanvasReseau.jenga.
+Put the NKCanvasReseau kit folder here (the one that contains NKCanvasReseau.jenga): Kits/NKCanvasReseau/NKCanvasReseau.jenga.

@@ -1,0 +1,19 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# MonProjetR3D : un espace Jenga prêt à construire avec le kit R3D (version {VERSION}).
+#
+# Le kit se pose dans le dossier Kits de cet espace : Kits/R3D/R3D.jenga. loadkit("R3D") le trouve
+# là (ou dans le dossier de kits de l'utilisateur, %LOCALAPPDATA%\Jenga\kits). S'il est introuvable,
+# Jenga écrit chaque endroit fouillé : lisez le LISEZMOI du kit, section « Introuvable ».
+from Jenga import *
+
+with workspace("MonProjetR3D", location="."):
+    configurations(["Debug", "Release"])
+    loadkit("R3D")
+    with project("MonProjetR3D"):
+        consoleapp()
+        language("C++")
+        cppdialect("C++17")
+        location(".")
+        files(["src/**.cpp"])
+        # Les en-têtes, les bibliothèques, et la copie des ressources (nuanceurs, tables LTC) à côté de l'exécutable.
+        user3d()

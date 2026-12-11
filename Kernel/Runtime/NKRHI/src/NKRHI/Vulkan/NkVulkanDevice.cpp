@@ -471,6 +471,19 @@ namespace nkentseu {
 			NK_VK_ERR("No Vulkan GPU supports required queues/swapchain\n");
 			return false;
 		}
+		// (11/12/2026, kits-correctifs-1) La carte RETENUE se dit. Un apprenant a fenetre noire envoyait son
+		// journal ; il n'y avait pas le nom de la carte, et sur un portable a deux cartes on ne savait pas
+		// laquelle dessinait. NK_GPU (NkDeviceFactory) permet d'en choisir une autre.
+		{
+			VkPhysicalDeviceProperties retenue{};
+			vkGetPhysicalDeviceProperties(mPhysicalDevice, &retenue);
+			const char *genre = (retenue.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)	  ? "dediee"
+								: (retenue.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU) ? "integree"
+								: (retenue.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU)			  ? "logicielle"
+																								  : "autre";
+			NK_VK_LOG("carte retenue : %s (%s, %u carte(s) vue(s) ; NK_GPU pour en choisir une autre)\n",
+					  retenue.deviceName, genre, gpuCount);
+		}
 		if (!CreateLogicalDevice()) {
 			return false;
 		}

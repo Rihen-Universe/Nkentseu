@@ -1,0 +1,18 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# MonProjetCanvas : un espace Jenga prêt à construire avec le kit NKCanvasReseau (version {VERSION}).
+#
+# Le kit se pose dans le dossier Kits de cet espace : Kits/NKCanvasReseau/NKCanvasReseau.jenga.
+# loadkit("NKCanvasReseau") le trouve là (ou dans %LOCALAPPDATA%\Jenga\kits). S'il est introuvable,
+# Jenga écrit chaque endroit fouillé : lisez le LISEZMOI du kit, section « Introuvable ».
+from Jenga import *
+
+with workspace("MonProjetCanvas", location="."):
+    configurations(["Debug", "Release"])
+    loadkit("NKCanvasReseau")
+    with project("MonProjetCanvas"):
+        consoleapp()
+        language("C++")
+        cppdialect("C++17")
+        location(".")
+        files(["src/**.cpp"])
+        usenkcanvasreseau()

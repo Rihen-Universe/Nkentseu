@@ -33,8 +33,17 @@ namespace nkentseu {
 				}
 
 				// ── Frame ──────────────────────────────────────────────────────────────
+				// Begin() pose la projection (coordonnees en pixels, origine en haut a gauche) et le
+				// command buffer. Il est FACULTATIF depuis le 11/12/2026 : NkRenderer::BeginFrame pose
+				// a chaque image la projection par defaut (SetViewSize, taille de la cible) ; Begin()
+				// ne sert plus qu'a une camera 2D (cX, cY, zoom).
 				void Begin(NkICommandBuffer *cmd, uint32 w, uint32 h, float32 cX = 0, float32 cY = 0,
 						   float32 zoom = 1.f, float32 rotDeg = 0.f);
+				// (11/12/2026, kits-correctifs-1) La projection par defaut, en pixels de la cible (w x h),
+				// SANS toucher au command buffer. Avant, un appelant qui dessinait sans Begin() (le cours
+				// « Ma salle », etapes 3 et 5) gardait une projection NULLE : tous les sommets en (0,0,0,0),
+				// rien de dessine, et une fenetre « noire » (seule la couleur d'effacement) sur toutes les API.
+				void SetViewSize(uint32 w, uint32 h);
 				void End();
 				void FlushPending(NkICommandBuffer *cmd);
 
@@ -260,6 +269,8 @@ namespace nkentseu {
 				uint32 mW = 0, mH = 0;
 				NkMat4f mOrtho;
 				uint32 mBatchCount = 0, mVertCount = 0;
+				// Le seul calcul de la projection 2D, partage par Begin() et SetViewSize().
+				void ComputeOrtho(uint32 w, uint32 h, float32 cX, float32 cY, float32 zoom);
 
 				uint32 PackColor(NkVec4f c) {
 					uint8 r = (uint8)(c.x * 255);
