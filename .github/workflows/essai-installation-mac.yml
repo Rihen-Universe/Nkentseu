@@ -22,9 +22,21 @@ on:
         description: "Version publiee de NKCode (release de Rihen-Universe/NKCode-Beta) dont on prend le tar.gz macOS"
         required: true
         default: "1.7.2"
+  # Un flux workflow_dispatch absent de main peut etre refuse au lancement manuel : le poussage de la
+  # branche d'essai le lance donc aussi (paquet publie 1.7.2 par defaut).
+  push:
+    branches: [essai-mac]
+    paths:
+      - ".github/workflows/essai-installation-mac.yml"
+      - ".github/scripts/empaqueter-mac.sh"
+      - ".github/scripts/essai-installation-mac.sh"
+      - ".github/scripts/mac/**"
 
 permissions:
   contents: read
+
+env:
+  VERSION: ${{ inputs.version || '1.7.2' }}
 
 jobs:
   essai:
@@ -52,7 +64,7 @@ jobs:
       - name: Le paquet publie, telecharge comme par un navigateur
         run: |
           set -e
-          U="https://github.com/Rihen-Universe/NKCode-Beta/releases/download/v${{ inputs.version }}/NKCode-macos-${{ matrix.arch }}.tar.gz"
+          U="https://github.com/Rihen-Universe/NKCode-Beta/releases/download/v${{ env.VERSION }}/NKCode-macos-${{ matrix.arch }}.tar.gz"
           mkdir -p "$RUNNER_TEMP/paquet"
           curl -fsSL -o "$RUNNER_TEMP/paquet/NKCode-macos-${{ matrix.arch }}.tar.gz" "$U"
           ls -l "$RUNNER_TEMP/paquet"
@@ -62,7 +74,7 @@ jobs:
         if: matrix.cas == 'diagnostic'
         run: |
           bash .github/scripts/essai-installation-mac.sh "$RUNNER_TEMP/paquet/NKCode-macos-${{ matrix.arch }}.tar.gz" banc | tee banc.txt || true
-          echo "### Diagnostic ${{ matrix.arch }} (paquet ${{ inputs.version }} publie)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Diagnostic ${{ matrix.arch }} (paquet ${{ env.VERSION }} publie)" >> "$GITHUB_STEP_SUMMARY"
           grep "^ECHEC\|^VERDICT" banc.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
 
       - name: NKCode.app complet et dmg (empaqueter-mac.sh)
@@ -74,12 +86,12 @@ jobs:
           X="$RUNNER_TEMP/extrait"
           mkdir -p "$X"
           tar -xzf "$RUNNER_TEMP/paquet/NKCode-macos-${{ matrix.arch }}.tar.gz" -C "$X"
-          bash .github/scripts/empaqueter-mac.sh "$X/NKCode" "${{ inputs.version }}" "${{ matrix.arch }}" dmg
+          bash .github/scripts/empaqueter-mac.sh "$X/NKCode" "${{ env.VERSION }}" "${{ matrix.arch }}" dmg
 
       - name: Banc d'installation (VERT attendu)
         if: matrix.cas == 'corrige'
         run: |
-          bash .github/scripts/essai-installation-mac.sh dmg/NKCode-${{ inputs.version }}-macos-${{ matrix.arch }}.dmg banc | tee banc.txt
+          bash .github/scripts/essai-installation-mac.sh dmg/NKCode-${{ env.VERSION }}-macos-${{ matrix.arch }}.dmg banc | tee banc.txt
           RC=${PIPESTATUS[0]}
           echo "### Corrige ${{ matrix.arch }} : $(tail -1 banc.txt)" >> "$GITHUB_STEP_SUMMARY"
           exit $RC
@@ -87,7 +99,7 @@ jobs:
       - name: Contre-epreuve (ROUGE attendu)
         if: matrix.cas == 'contre-epreuve'
         run: |
-          bash .github/scripts/essai-installation-mac.sh dmg/NKCode-${{ inputs.version }}-macos-${{ matrix.arch }}.dmg banc | tee banc.txt
+          bash .github/scripts/essai-installation-mac.sh dmg/NKCode-${{ env.VERSION }}-macos-${{ matrix.arch }}.dmg banc | tee banc.txt
           RC=${PIPESTATUS[0]}
           echo "### Contre-epreuve ${{ matrix.mutation }} ${{ matrix.arch }} : $(tail -1 banc.txt)" >> "$GITHUB_STEP_SUMMARY"
           grep "^ECHEC" banc.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
