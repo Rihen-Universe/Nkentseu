@@ -34,6 +34,19 @@ on:
         type: choice
         options: [Release, Debug]
         default: "Release"
+      # (11/12/2026) La CI lit Jenga au tag v<config/JENGA_VERSION>. Pour eprouver une sortie AVANT que
+      # l'etiquette de Jenga existe (elle n'est poussee qu'apres la validation de NKCode), un lancement
+      # manuel peut donner une autre ref : un SHA complet de Rihen-Universe/Jenga (ex. Jenga 2.12.1 =
+      # 02aedbdfdc7685fc5dff2c41326decbb999750bd). Vide = le tag, comme avant. Toute derogation est
+      # annoncee en avertissement sur le run (.github/scripts/ref-jenga.sh).
+      jenga_ref:
+        description: "Ref de Jenga a la place du tag v<JENGA_VERSION> (vide = le tag)"
+        required: false
+        default: ""
+
+env:
+  # Derogation TEMPORAIRE au tag de Jenga (voir .github/scripts/ref-jenga.sh).
+  JENGA_REF_FORCEE: ${{ inputs.jenga_ref || '' }}
 
 jobs:
   build:
@@ -102,6 +115,8 @@ jobs:
           test -n "$V" || { echo "::error::JENGA_VERSION vide ou introuvable"; exit 1; }
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "Jenga exige par NKCode : $V"
+          # Tag v$V, SAUF derogation explicite (entree jenga_ref) : ref-jenga.sh ecrit ref=... et l'annonce.
+          bash .github/scripts/ref-jenga.sh "$V" "${JENGA_REF_FORCEE:-}"
 
       - name: Depot Jenga
         uses: actions/checkout@v4
@@ -113,7 +128,9 @@ jobs:
           # vieux que le paquet Windows, sans que rien ne le dise. La branche
           # est un ANCETRE de v2.6.3 (verifie par merge-base), rien ne se perd.
           # Bumper ce tag a chaque release de Jenga.
-          ref: v${{ steps.jenga-version.outputs.version }}
+          # (11/12/2026) La ref vient de ref-jenga.sh : le tag v<version>, ou l'entree jenga_ref.
+          # Avant : ref: v${{ steps.jenga-version.outputs.version }} (le tag seul, sans derogation possible).
+          ref: ${{ steps.jenga-version.outputs.ref }}
           path: jenga-src
 
       - name: Dependances systeme (Linux)
@@ -243,8 +260,28 @@ jobs:
                 ""|@rpath/*) : ;;
                 *) install_name_tool -change "$PYDEP" "@rpath/$(basename "$PYDEP")" "$BIN" ;;
               esac
+              # (11/12/2026) Le rpath ABSOLU de l'arbre du depot (/Users/runner/work/...) est retire : sur
+              # la CI il trouvait libpython A LA PLACE du paquet, et masquait donc tout rpath relatif casse
+              # (c'est ainsi que le NKCode.app de Jenga, sans tools/ a cote, n'a jamais ete vu en defaut).
+              for r in $(otool -l "$BIN" | awk '/cmd LC_RPATH/{f=1} f && $1=="path"{print $2; f=0}'); do
+                case "$r" in @*) : ;; *) install_name_tool -delete_rpath "$r" "$BIN" && echo "rpath retire : $r" ;; esac
+              done
               codesign --force -s - "$BIN"
               otool -L "$BIN" | head -8
+              # (11/12/2026) Le NKCode.app que Jenga pose a cote de l'exe est A MOITIE FAIT : sans
+              # Info.plist (Pillow absent ici, Jenga s'arrete avant le plist), sans data/ ni tools/ a cote
+              # de son executable (libpython introuvable). Glisse dans Applications, il ne demarre pas :
+              # c'est le « pas installable » des utilisateurs Mac. Il SORT du tar ; la vraie application
+              # est faite a l'etape suivante (empaqueter-mac.sh -> dmg).
+              if [ -d "$APP/NKCode.app" ]; then
+                rm -rf "$APP/NKCode.app"
+                echo "NKCode.app incomplet de Jenga retire du paquet (remplace par le dmg)"
+              fi
+              # Tous les Mach-O signes ad hoc (Intel : la CI les laissait sans signature ; arm64 : la
+              # signature du lieur suffit, la refaire ne change rien).
+              find "$APP" -type f -print0 | while IFS= read -r -d '' f; do
+                if file -b "$f" | grep -q "Mach-O"; then codesign --force -s - "$f"; fi
+              done
             fi
             echo "contenu du paquet NKCode :"
             ls "$APP" "$APP/tools" 2>/dev/null || true
@@ -258,6 +295,28 @@ jobs:
         with:
           name: ${{ inputs.target }}-${{ inputs.platform }}-${{ inputs.config }}
           path: ${{ inputs.target }}-${{ inputs.platform }}.tar.gz
+
+      # ── (11/12/2026) L'APPLICATION macOS QUI S'INSTALLE ─────────────────────────
+      # Le tar.gz reste (la mise a jour integree le lit : NkUpdate.cpp cherche NKCode/NKCode). Le
+      # paquet que l'utilisateur telecharge est le dmg : NKCode.app complet, signe ad hoc, un lien vers
+      # Applications et la page « Ouvrir NKCode » (.github/scripts/empaqueter-mac.sh).
+      - name: Application macOS (dmg)
+        id: dmg
+        if: inputs.target == 'NKCode' && (inputs.platform == 'macos' || inputs.platform == 'macos-intel')
+        run: |
+          set -e
+          V=$(grep -o 'appversion("[^"]*")' Applications/NKCode/NKCode.jenga | head -1 | sed 's/.*("\(.*\)")/\1/')
+          test -n "$V" || { echo "::error::appversion introuvable dans NKCode.jenga"; exit 1; }
+          if [ "${{ inputs.platform }}" = "macos" ]; then ARCH=arm64; else ARCH=x86_64; fi
+          bash .github/scripts/empaqueter-mac.sh paquet/NKCode "$V" "$ARCH" dmg Applications/NKCode/Resources/nkcode_icon.png
+          echo "dmg=dmg/NKCode-$V-macos-$ARCH.dmg" >> "$GITHUB_OUTPUT"
+
+      - name: Artefact (dmg)
+        if: steps.dmg.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.target }}-${{ inputs.platform }}-dmg
+          path: ${{ steps.dmg.outputs.dmg }}
 
       # ── Le paquet NKCode marche-t-il SANS RIEN ? ─────────────────────────────
       # Regle du depot : une distribution s'eprouve sur une machine qui n'a rien
@@ -332,3 +391,21 @@ jobs:
           fi
           echo "NKCode demarre et reste vivant 10 s"
           journal
+
+      # ── (11/12/2026) S'INSTALLE-T-IL CHEZ UN UTILISATEUR MAC ? ─────────────────
+      # Le dmg telecharge comme par un navigateur (quarantaine), monte, glisse dans /Applications,
+      # verifie (codesign, architectures, dependances), Gatekeeper, autorise, lance par LaunchServices,
+      # puis le Jenga du bundle construit un projet. Banc : .github/scripts/essai-installation-mac.sh.
+      # Contre-epreuves (signature retiree, bit x retire) : workflow essai-installation-mac.yml.
+      - name: Installation comme un utilisateur (macOS)
+        if: steps.dmg.outcome == 'success'
+        run: |
+          V=$(grep -v '^#' config/JENGA_VERSION | tr -d '[:space:]')
+          bash .github/scripts/essai-installation-mac.sh "${{ steps.dmg.outputs.dmg }}" banc-installation "$V"
+
+      - name: Artefact (banc d'installation)
+        if: always() && steps.dmg.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.target }}-${{ inputs.platform }}-banc-installation
+          path: banc-installation

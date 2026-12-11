@@ -1,0 +1,113 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# =============================================================================
+# essai-installation-mac.yml — LE PAQUET MAC DE NKCODE S'INSTALLE-T-IL ? (11/12/2026)
+#
+# « Ceux de Mac disent que la version de NKCode pour le Mac n'est pas installable, ils le font
+# manuellement et ça bug » (Rodolf, 11/12/2026). Nous n'avons pas de Mac : ce flux joue le parcours d'un
+# utilisateur sur les executeurs macOS de GitHub (arm64 et Intel), SANS construire NKCode : il prend le
+# paquet PUBLIE (tar.gz de la release, telecharge comme un navigateur) et :
+#   diagnostic     le parcours d'avant (decompresser, glisser NKCode.app) : le constat, jamais bloquant ;
+#   corrige        le meme contenu remis en NKCode.app complet + dmg (empaqueter-mac.sh) : DOIT etre VERT ;
+#   contre-epreuve le dmg corrige, puis signature retiree ou bit x retire : DOIT etre ROUGE.
+# Le banc est .github/scripts/essai-installation-mac.sh ; ses captures d'ecran et journaux sont des artefacts.
+#
+#   gh workflow run essai-installation-mac.yml --ref <branche> -f version=1.7.2
+# =============================================================================
+name: essai-installation-mac
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version publiee de NKCode (release de Rihen-Universe/NKCode-Beta) dont on prend le tar.gz macOS"
+        required: true
+        default: "1.7.2"
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-latest, arch: arm64, cas: diagnostic, mutation: "" }
+          - { runner: macos-15-intel, arch: x86_64, cas: diagnostic, mutation: "" }
+          - { runner: macos-latest, arch: arm64, cas: corrige, mutation: "" }
+          - { runner: macos-15-intel, arch: x86_64, cas: corrige, mutation: "" }
+          - { runner: macos-latest, arch: arm64, cas: contre-epreuve, mutation: sans-signature }
+          - { runner: macos-latest, arch: arm64, cas: contre-epreuve, mutation: sans-bits-x }
+          - { runner: macos-15-intel, arch: x86_64, cas: contre-epreuve, mutation: sans-signature }
+    name: ${{ matrix.cas }} ${{ matrix.arch }} ${{ matrix.mutation }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - name: Scripts du depot (sans sous-modules)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          submodules: false
+
+      - name: Le paquet publie, telecharge comme par un navigateur
+        run: |
+          set -e
+          U="https://github.com/Rihen-Universe/NKCode-Beta/releases/download/v${{ inputs.version }}/NKCode-macos-${{ matrix.arch }}.tar.gz"
+          mkdir -p "$RUNNER_TEMP/paquet"
+          curl -fsSL -o "$RUNNER_TEMP/paquet/NKCode-macos-${{ matrix.arch }}.tar.gz" "$U"
+          ls -l "$RUNNER_TEMP/paquet"
+          shasum -a 256 "$RUNNER_TEMP/paquet/"*.tar.gz
+
+      - name: Diagnostic (le parcours d'avant, jamais bloquant)
+        if: matrix.cas == 'diagnostic'
+        run: |
+          bash .github/scripts/essai-installation-mac.sh "$RUNNER_TEMP/paquet/NKCode-macos-${{ matrix.arch }}.tar.gz" banc | tee banc.txt || true
+          echo "### Diagnostic ${{ matrix.arch }} (paquet ${{ inputs.version }} publie)" >> "$GITHUB_STEP_SUMMARY"
+          grep "^ECHEC\|^VERDICT" banc.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: NKCode.app complet et dmg (empaqueter-mac.sh)
+        if: matrix.cas != 'diagnostic'
+        env:
+          NK_MAC_MUTATION: ${{ matrix.mutation }}
+        run: |
+          set -e
+          X="$RUNNER_TEMP/extrait"
+          mkdir -p "$X"
+          tar -xzf "$RUNNER_TEMP/paquet/NKCode-macos-${{ matrix.arch }}.tar.gz" -C "$X"
+          bash .github/scripts/empaqueter-mac.sh "$X/NKCode" "${{ inputs.version }}" "${{ matrix.arch }}" dmg
+
+      - name: Banc d'installation (VERT attendu)
+        if: matrix.cas == 'corrige'
+        run: |
+          bash .github/scripts/essai-installation-mac.sh dmg/NKCode-${{ inputs.version }}-macos-${{ matrix.arch }}.dmg banc | tee banc.txt
+          RC=${PIPESTATUS[0]}
+          echo "### Corrige ${{ matrix.arch }} : $(tail -1 banc.txt)" >> "$GITHUB_STEP_SUMMARY"
+          exit $RC
+
+      - name: Contre-epreuve (ROUGE attendu)
+        if: matrix.cas == 'contre-epreuve'
+        run: |
+          bash .github/scripts/essai-installation-mac.sh dmg/NKCode-${{ inputs.version }}-macos-${{ matrix.arch }}.dmg banc | tee banc.txt
+          RC=${PIPESTATUS[0]}
+          echo "### Contre-epreuve ${{ matrix.mutation }} ${{ matrix.arch }} : $(tail -1 banc.txt)" >> "$GITHUB_STEP_SUMMARY"
+          grep "^ECHEC" banc.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+          if [ "$RC" -eq 0 ]; then echo "::error::la contre-epreuve ${{ matrix.mutation }} n'a PAS fait rougir le banc"; exit 1; fi
+          echo "contre-epreuve ${{ matrix.mutation }} : le banc rougit, comme attendu"
+
+      - name: Artefact (journaux, captures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: essai-${{ matrix.cas }}-${{ matrix.arch }}${{ matrix.mutation && format('-{0}', matrix.mutation) || '' }}
+          path: |
+            banc
+            banc.txt
+          if-no-files-found: ignore
+
+      - name: Artefact (le dmg corrige)
+        if: always() && matrix.cas == 'corrige'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dmg-${{ matrix.arch }}
+          path: dmg/*.dmg
+          if-no-files-found: ignore
