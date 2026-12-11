@@ -274,8 +274,11 @@ jobs:
             find "$P/Kits/NKCanvasReseau/lib" -name "libNKGui.a" -print -delete
           fi
           cd "$P"
-          python3 -m Jenga build --no-daemon > "$GITHUB_WORKSPACE/journaux/eleve_build_defaut.log" 2>&1; r1=$?
-          python3 -m Jenga build --config Release --no-daemon > "$GITHUB_WORKSPACE/journaux/eleve_build_release.log" 2>&1; r2=$?
+          # Le shell des pas est `bash -e` : sans « || », un echec de jenga arretait le pas AVANT r1=$?, sans
+          # rien dire (premier lancement du 11/12). Les deux codes sont pris, puis les journaux montres.
+          r1=0; r2=0
+          python3 -m Jenga build --no-daemon > "$GITHUB_WORKSPACE/journaux/eleve_build_defaut.log" 2>&1 || r1=$?
+          python3 -m Jenga build --config Release --no-daemon > "$GITHUB_WORKSPACE/journaux/eleve_build_release.log" 2>&1 || r2=$?
           grep -a -h "\[kit " "$GITHUB_WORKSPACE"/journaux/eleve_build_*.log | sort -u
           echo "jenga build -> $r1 ; jenga build --config Release -> $r2"
           if [ "$r1" != 0 ] || [ "$r2" != 0 ]; then
