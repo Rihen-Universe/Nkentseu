@@ -443,10 +443,14 @@ vec2 NkParallaxUV(vec2 uv, vec3 viewTS, float scale) {
 // le ciel, que la passe miroir ne dessine pas -- le reflet d'avant y reste). Le flou suit le lobe GGX : demi-largeur
 // ~ 1,1 a^2 (a = rugosite) a la distance du point reflechi, vue a (camera + reflet) ; etire en hauteur au rasant.
 // Rend rgb = la radiance reflechie (unites de la scene), a = la part couverte.
-vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog) {
+// (11/12/2026, pv3de-nemotron-3) `rpFrag` = gl_FragCoord.xy, PASSE par main : le generateur HLSL de NkSL traduit
+// gl_FragCoord en `input._Position`, qui n'existe que dans main ; lu ici, DX11 refusait le nuanceur PBR entier
+// (« error X3004: undeclared identifier 'input' » ; PV3DE : « NkRenderer refuse »). Ancien :
+// vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog) {   (et gl_FragCoord lu trois fois ci-dessous)
+vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog, vec2 rpFrag) {
     // le disque de Poisson a 16 points (kPoissonDisk, plus haut) ; celui a 12 des ombres laissait voir ses copies
     vec2  ecran = max(uCam.viewport, vec2(1.0));
-    vec2  uv0   = gl_FragCoord.xy / ecran;
+    vec2  uv0   = rpFrag / ecran;
     vec4  c0    = textureLod(tEmissive, uv0, 0.0);
     float nv    = clamp(dot(N, V), 0.05, 1.0);
     float dPlan = c0.a > 0.5 ? c0.a - 1.0 : 2.0;
@@ -474,7 +478,7 @@ vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog) {
         vec2 dA = (pc1.xy / pc1.w - s0) * ecran;
         // la convention de Y du dorsal : le point doit retomber sur son propre pixel
         float yEcr = (s0.y * 0.5 + 0.5) * ecran.y;
-        if (abs(yEcr - gl_FragCoord.y) > abs(ecran.y - yEcr - gl_FragCoord.y)) dA.y = -dA.y;
+        if (abs(yEcr - rpFrag.y) > abs(ecran.y - yEcr - rpFrag.y)) dA.y = -dA.y;
         if (dot(dA, dA) > 1e-8) axe = normalize(dA);
     }
     vec2  trav  = vec2(-axe.y, axe.x) * nv;
@@ -500,7 +504,7 @@ vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog) {
     // float rot   = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * phaseTaa,
     //                                                        vec2(0.06711056, 0.00583715))));
     // L'HORLOGE D'AVANT, REMISE (les deux jets refutes par (L2)) :
-    float rot   = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * fract(uCam.time * 13.7) * 64.0,
+    float rot   = 6.2831853 * fract(52.9829189 * fract(dot(rpFrag + 5.588238 * fract(uCam.time * 13.7) * 64.0,
                                                            vec2(0.06711056, 0.00583715))));
     // (09/12/2026, hall-temps-reel-17) LES PRISES SOUS L'HORIZON DU PLAN NE VOIENT RIEN. Une prise qui monte a l'ecran (le
     // long de axe) baisse l'elevation du reflet de 2 x la demi-direction (atan(t a)) ; sous 0, le reflet entre dans le plan :
@@ -1199,7 +1203,7 @@ void main() {
     // (09/12/2026, hall-temps-reel-8) rog porte l'elargissement anti-crenelage (kRough, plus haut) : mesure sur un parquet
     // vu au rasant, il n'ajoute que 1,5 % a la rugosite de la matiere, et le flou sans lui deplace le sol de 0,2 % : il reste.
     if (uMat.reflFloorFaceMode > 3.5 && uCam.reflectionFlags.x < 0.5)
-        rpR = NkRefletPlanLire(vWorldPos, N, V, rog);
+        rpR = NkRefletPlanLire(vWorldPos, N, V, rog, gl_FragCoord.xy); // (11/12) gl_FragCoord passe ici (main), voir la fonction
     // GI à un rebond + AO en UN SEUL balayage de cônes : la grille de voxels
     // porte rgb = radiance réémise et a = opacité (cf. Include/NkVoxelAO.glsli),
     // donc l'AO est un produit dérivé du GI et ne coûte rien de plus.

@@ -27,10 +27,14 @@ float NkSrCote(vec3 srCdims) {
 
 // le texel filtre de la sonde `srLk`, au niveau entier `srLn`, dans la direction `srLd`
 vec4 NkSrLire(float srLk, float srLn, vec3 srLd, vec3 srLdims, float srLbase) {
-    float srLN = NkSrCote(srLdims);
-    float srLc = srLN * pow(0.5, srLn);
+    // (11/12/2026, pv3de-nemotron-3) `srLN` (le cote) devient `srLcote` : le generateur HLSL de NkSL ecrit les noms en
+    // minuscules, `srLN` et le parametre `srLn` y devenaient tous deux `srln` (DX11 : « error X3036: redefinition of
+    // formal parameter 'srln' ») et le nuanceur PBR entier ne compilait plus (PV3DE : « NkRenderer refuse »).
+    // Ancien : float srLN = NkSrCote(srLdims); ... srLN * pow(0.5, srLn) ... vec2(srLN * 0.5, srLN * 0.5 - 2.0 * srLc)
+    float srLcote = NkSrCote(srLdims);
+    float srLc = srLcote * pow(0.5, srLn);
     vec2 srLo = vec2(0.0, 0.0);
-    if (srLn > 1.5) srLo = vec2(srLN * 0.5, srLN * 0.5 - 2.0 * srLc);
+    if (srLn > 1.5) srLo = vec2(srLcote * 0.5, srLcote * 0.5 - 2.0 * srLc);
     vec2 srLp = srLo + vec2(1.0, 1.0) + (NkSdOct(srLd) * 0.5 + vec2(0.5, 0.5)) * (srLc - 2.0);
     float srLt = srLbase + srLk * 2.0 + (srLn > 0.5 ? 1.0 : 0.0);
     return textureLod(tSondes, vec3(srLp.x / srLdims.x, srLp.y / srLdims.y, (srLt + 0.5) / srLdims.z), 0.0);
