@@ -307,7 +307,8 @@ jobs:
             X=$(find Build/Bin -type f -name MonProjetCanvas -perm -u+x -path "*$CFG*" | head -1)
             if [ -z "$X" ]; then echo "::error::MonProjetCanvas ($CFG) introuvable"; rc=1; continue; fi
             PNG="$C/monprojetcanvas-${{ matrix.nom }}-$CFG.png"
-            bash "$GITHUB_WORKSPACE/.github/scripts/capturer-rendu.sh" "$PWD/$X" metal "$N" "$PNG" "$C" --canvas || { rc=1; continue; }
+            NJ=0; [ "$CFG" = "Release" ] && NJ=1
+            NK_CAPTURE_API_NON_JOURNALISEE=$NJ bash "$GITHUB_WORKSPACE/.github/scripts/capturer-rendu.sh" "$PWD/$X" metal "$N" "$PNG" "$C" --canvas || { rc=1; continue; }
             BMP="${PNG%.png}.bmp"
             sips -s format bmp "$PNG" --out "$BMP" > /dev/null || { echo "::error::sips n'a pas lu $PNG"; rc=1; continue; }
             python3 - "$BMP" "$CFG" <<'PY' || rc=1
