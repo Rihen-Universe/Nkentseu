@@ -224,7 +224,9 @@ _REGISTRY: dict = {
     #    NKUI retire au passage : module DEPRECIE, et le kit n'en a aucun usage.
     "NKEditorKit"    : _m("NKENTSEU_EDITORKIT",    ["NKPlatform", "NKCore", "NKMemory", "NKContainers",
                                                     "NKMath", "NKLogger", "NKTime", "NKStream", "NKFileSystem",
-                                                    "NKEvent", "NKWindow", "NKFont", "NKImage", "NKGui"]),
+                                                    "NKEvent", "NKWindow", "NKFont", "NKImage", "NKGui",
+                                                    # (11/12/2026, vfx-6) la carte d'un effet .nkvfx (NkCarteEffet)
+                                                    "NKVFXCore"]),
 
     # ---- Externes -----------------------------------------------------------
     # Pas de macro d'export Nkentseu (export=None -> aucun _STATIC_LIB emis).
