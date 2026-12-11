@@ -179,10 +179,24 @@ lancer() { # lancer <etiquette> : par LaunchServices (le double-clic), 15 s, pui
 	local tag=$1 t0
 	t0=$(date "+%Y-%m-%d %H:%M:%S")
 	arreter
-	open --stdout "$OUT/$tag.out" --stderr "$OUT/$tag.err" "$APP" > "$OUT/$tag.open.txt" 2>&1
-	info "open (code $?) : $(tr '\n' ' ' < "$OUT/$tag.open.txt")"
+	# (11/12/2026, 1re course) « open » ne rend PAS la main tant que la fenetre de Gatekeeper attend une
+	# reponse : lance en avant-plan, il a tenu le banc 43 min jusqu'a la limite du job. Il part donc en fond ;
+	# encore la apres 15 s = macOS attend une decision de l'utilisateur.
+	open --stdout "$OUT/$tag.out" --stderr "$OUT/$tag.err" "$APP" > "$OUT/$tag.open.txt" 2>&1 &
+	local po=$!
 	sleep 15
 	capture "$tag"
+	if kill -0 "$po" 2> /dev/null; then
+		info "open attend encore apres 15 s : macOS demande une decision a l'utilisateur (fenetre de Gatekeeper, voir $tag.png)"
+		kill "$po" 2> /dev/null
+		# La fenetre reste sinon a l'ecran de l'executeur (machine jetable de la CI) et bloquerait le
+		# lancement suivant : son agent est relance par le systeme.
+		pkill -x CoreServicesUIAgent 2> /dev/null
+		sleep 3
+	else
+		wait "$po"
+		info "open (code $?) : $(tr '\n' ' ' < "$OUT/$tag.open.txt")"
+	fi
 	log show --start "$t0" --style compact --predicate 'eventMessage CONTAINS[c] "NKCode"' 2> /dev/null | tail -80 > "$OUT/$tag.journal.txt"
 	grep -i "gatekeeper\|quarantin\|translocat\|killed\|denied\|reject\|malware\|damaged\|code signature\|not valid\|unsigned" "$OUT/$tag.journal.txt" | tail -8 | sed 's/^/INFO   journal : /'
 	for c in "$HOME"/Library/Logs/DiagnosticReports/NKCode*; do [ -f "$c" ] && cp "$c" "$OUT/" && info "rapport de plantage : $(basename "$c")"; done
@@ -255,7 +269,7 @@ fi
 
 echo "=== 10. Information"
 if [ -x "$EXE" ]; then
-	(cd "$H" && borne 900 env -i PATH=/usr/bin:/bin HOME="$H" TMPDIR="${TMPDIR:-/tmp}" USER="${USER:-runner}" NK_FENETRE_CACHEE=1 \
+	(cd "$H" && borne 600 env -i PATH=/usr/bin:/bin HOME="$H" TMPDIR="${TMPDIR:-/tmp}" USER="${USER:-runner}" NK_FENETRE_CACHEE=1 \
 		NK_COLLAB_BOUCLE_LOCALE=1 "$EXE" --selftest) > "$OUT/selftest.txt" 2>&1
 	info "--selftest (code $?) : $(grep -i "reussi\|echec\|bilan\|total" "$OUT/selftest.txt" | tail -3 | tr '\n' ' ')"
 fi
@@ -267,9 +281,12 @@ fi
 if [ -n "$X" ] && [ -f "$X/NKCode/NKCode" ]; then
 	# Parcours d'avant : le dossier et son executable nu. Un double-clic dans le Finder l'ouvre dans Terminal,
 	# encore en quarantaine.
-	open -a Terminal "$X/NKCode/NKCode" > "$OUT/10-dossier-terminal.open.txt" 2>&1
+	open -a Terminal "$X/NKCode/NKCode" > "$OUT/10-dossier-terminal.open.txt" 2>&1 &
+	PO=$!
 	sleep 15
 	capture 10-dossier-terminal
+	kill "$PO" 2> /dev/null # meme raison que dans lancer() : open peut attendre une decision
+	pkill -x CoreServicesUIAgent 2> /dev/null
 	if pgrep -f "$X/NKCode/NKCode" > /dev/null; then
 		info "dossier : l'executable nu, en quarantaine, DEMARRE par Terminal"
 	else
