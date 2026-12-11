@@ -4,7 +4,7 @@
 // NkConverseOutilsCli.h — LE PONT VERS LES OUTILS OFFICIELS EN LIGNE DE COMMANDE DES FOURNISSEURS (11/12/2026,
 // connexion-ia-3).
 //
-// Rodolf (11/12) : NKMboa et NKCode peuvent se servir de Claude Code, Codex, Gemini CLI, Grok… quand l'utilisateur y
+// Rodolf (11/12) : NKAgency et NKCode peuvent se servir de Claude Code, Codex, Gemini CLI, Grok… quand l'utilisateur y
 // est DÉJÀ connecté, mais SEULEMENT après un geste explicite de sa part. GBS fait de travers ce qu'on fait ici :
 // à son premier lancement, SANS geste, il lance ces outils et lit l'usage des comptes (gbs-essai-1, 11/12).
 //
