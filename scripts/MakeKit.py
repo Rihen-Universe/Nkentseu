@@ -358,6 +358,59 @@ def RessourcesApresConstruction(kit, nomKit):
     return poses
 
 
+# (12/12/2026, kits-correctifs-2) LES FRAMEWORKS DE macOS DANS LE KIT. `jenga kit` range les liens (links) mais pas les
+# frameworks(...) des modules : l'essai de l'apprenant sur macOS echouait a l'edition de liens (_glReadPixels,
+# _glPixelStorei, _glGetString introuvables : NKCanvas.a appelle OpenGL, jamais lie). La fonction d'usage les pose donc
+# elle-meme sous filter("system:macOS"), selon les modules du kit (ceux que declarent leurs .jenga).
+FRAMEWORKS_MACOS_PAR_MODULE = {
+    "NKWindow": ["Cocoa", "QuartzCore", "OpenGL", "Metal"],
+    "NKCanvas": ["Metal", "QuartzCore", "OpenGL", "AppKit"],
+    "NKAudio": ["AudioToolbox", "CoreAudio", "CoreFoundation"],
+}
+
+_FRAMEWORKS_JENGA = '''# (12/12/2026, scripts/MakeKit.py) LES FRAMEWORKS DE macOS (non rangees par `jenga kit`).
+KIT_FRAMEWORKS_MACOS = %s
+
+def _kit_frameworks_macos(selection):
+    _noms = []
+    for _module, _liste in sorted(KIT_FRAMEWORKS_MACOS.items()):
+        if _module in selection:
+            for _f in _liste:
+                if _f not in _noms:
+                    _noms.append(_f)
+    if _noms:
+        with filter("system:macOS"):
+            frameworks(_noms)
+
+'''
+
+
+def FrameworksMacOS(kit, nomKit):
+    """Pose les frameworks de macOS dans la fonction d'usage du kit. Rend le nombre d'appels poses."""
+    presents = ModulesDuKit(kit)
+    table = {m: d for m, d in sorted(FRAMEWORKS_MACOS_PAR_MODULE.items()) if m in presents}
+    if not table:
+        return 0
+    fichier = kit / (nomKit + ".jenga")
+    lignes = fichier.read_text(encoding="utf-8").split("\n")
+    sortie, poses, dans_usage, bloc_pose = [], 0, False, False
+    for ligne in lignes:
+        if _USAGE.match(ligne):
+            if not bloc_pose:
+                sortie.extend((_FRAMEWORKS_JENGA % repr(table)).split("\n"))
+                bloc_pose = True
+            dans_usage = True
+        sortie.append(ligne)
+        if dans_usage and ligne.rstrip() == _SELECTION:
+            sortie.append("    _kit_frameworks_macos(selection)  # (12/12/2026) les frameworks de macOS")
+            poses += 1
+            dans_usage = False
+    if poses == 0:
+        raise SystemExit("frameworks du kit : aucune fonction d'usage avec « %s » dans %s" % (_SELECTION.strip(), fichier))
+    fichier.write_text("\n".join(sortie), encoding="utf-8", newline="\n")
+    return poses
+
+
 # (02/12/2026, temps-reel-realiste-21) LE COMPILATEUR DE NUANCEURS DE DIRECTX 12 DANS LE KIT. NKRHI ne charge plus que
 # la dxcompiler.dll situee A COTE DE L'EXECUTABLE (arbitrage du coordinateur du 02/12) ; dans le depot, le postbuild de
 # config/modules.jenga l'y copie depuis le dossier verifie de la machine (Tools/Dxc/copier_dxc.py). Chez l'etudiant ce
@@ -557,6 +610,9 @@ def main():
     if ressources:
         Dire("ressources copiees a cote de l'executable par le kit : %d fonction(s) d'usage" % RessourcesApresConstruction(kit, nom))
         Verifier(kit, nom)  # le .jenga change : toujours aucun chemin absolu, toujours du Python qui se compile
+    if args.platform and any(str(p).startswith("macOS") for p in args.platform):
+        Dire("frameworks de macOS poses dans le kit : %d fonction(s) d'usage" % FrameworksMacOS(kit, nom))
+        Verifier(kit, nom)
     # (02/12/2026, temps-reel-realiste-21) DXC, pour un kit Windows qui contient NKRHI (pas pour les plateformes croisees)
     dxc = 0
     if Systeme() == "Windows" and not args.platform:
