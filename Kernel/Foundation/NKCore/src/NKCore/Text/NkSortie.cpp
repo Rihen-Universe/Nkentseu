@@ -27,6 +27,16 @@
 #if defined(__ANDROID__)
 #include <android/log.h> // (10/12/2026, nkora-unkeny-8) le journal du système : logcat
 #endif
+#if defined(__OHOS__)
+// (11/12/2026, harmonyos-1) le journal du système sur HarmonyOS : hilog (lien hilog_ndk.z, NKCore.jenga). Sans lui, les
+// lignes de NkSortie (celles du moteur et du joueur : « [joueur] dorsal graphique », « [Jeu] scène chargée ») n'arrivaient
+// NULLE PART sur HarmonyOS, alors que logcat les a sur Android. Mesuré le 11/12 (harmonyos-2, NKORA dans l'émulateur) :
+// 20 lignes « NkSortie » avec ce correctif, 0 sans. ATTENTION : les Print des SCRIPTS (« [nkora] ECRAN ... ») ne passent
+// PAS par ici (NkJoueurAcheminerPrint, le logger, NkConsoleSink) et restaient absents de hilog le 11/12 : autre chantier.
+// (Ancienne phrase, inexacte : « Sans lui, les Print des scripts d'un jeu Unkeny n'arrivaient NULLE PART sur HarmonyOS
+// (UKBlob le 04/12, NKORA le 11/12 : aucune ligne « [nkora] ECRAN ... ») ».)
+#include <hilog/log.h>
+#endif
 #include "NKPlatform/NkEnv.h" // (10/12/2026, nkora-unkeny-8) la contre-épreuve du journal (NK_WS_MUTATION)
 
 namespace nkentseu {
@@ -205,7 +215,8 @@ namespace nkentseu {
 			}
 			if (mutation == 1)
 				return false;
-#if defined(__ANDROID__)
+			// (11/12/2026, harmonyos-1) HarmonyOS aussi (hilog). Avant : « #if defined(__ANDROID__) ».
+#if defined(__ANDROID__) || defined(__OHOS__)
 			return true;
 #else
 			return gJournal != nullptr;
@@ -221,6 +232,10 @@ namespace nkentseu {
 			}
 #if defined(__ANDROID__)
 			__android_log_write(flux == NkFlux::Erreur ? ANDROID_LOG_WARN : ANDROID_LOG_INFO, "NkSortie", f.ligne);
+#elif defined(__OHOS__)
+			// (11/12/2026, harmonyos-1) Même étiquette que sur Android. Domaine 0x3200 et %{public}s : comme NKLogger
+			// (NkConsoleSink.cpp) ; sans %{public}, hilog remplace la ligne par <private>.
+			OH_LOG_Print(LOG_APP, flux == NkFlux::Erreur ? LOG_WARN : LOG_INFO, 0x3200, "NkSortie", "%{public}s", f.ligne);
 #endif
 		}
 

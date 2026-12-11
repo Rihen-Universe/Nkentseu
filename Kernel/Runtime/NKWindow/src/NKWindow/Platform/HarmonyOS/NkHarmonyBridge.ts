@@ -93,6 +93,16 @@ export class NkHarmonyBridge {
             NkHarmonyBridge.isPC = (type === '2in1' || type === 'pc');
         } catch (_) {}
 
+        // (11/12/2026, harmonyos-1) LE PLEIN ÉCRAN sur téléphone et tablette. Le natif (NkHarmonyWindow.cpp,
+        // mData.mFullscreen = isPC ? config.fullscreen : true) tient ces appareils pour plein écran, mais rien ne le
+        // demandait au système : le jeu s'affichait entre la barre d'état (lignes 0-125) et la barre de gestes
+        // (2629-2719) de l'émulateur 1260 x 2720 (UKBlob, 04/12). Comme Android (NkAndroidWindow.cpp,
+        // IMMERSIVE_STICKY) : la fenêtre occupe tout l'écran, la barre d'état et l'indicateur de navigation se cachent ;
+        // la zone sûre (découpe) part toujours au natif par _readAndSendInitialSafeArea et avoidAreaChange.
+        if (!NkHarmonyBridge.isPC) {
+            await NkHarmonyBridge._pleinEcranMobile();
+        }
+
         NkHarmonyBridge._registerWindowCallbacks();
         NkHarmonyBridge._registerOrientationCallback();
         NkHarmonyBridge._setupInputMethod();
@@ -339,6 +349,21 @@ export class NkHarmonyBridge {
     }
 
     // ── UI système ────────────────────────────────────────────────────────────────
+
+    /** (11/12/2026, harmonyos-1) Plein écran d'un téléphone ou d'une tablette, appelé par init(). API 11+ :
+     *  setSpecificSystemBarEnabled cache aussi l'indicateur de navigation, que setWindowSystemBarEnable([]) laisse. */
+    private static async _pleinEcranMobile(): Promise<void> {
+        const win = NkHarmonyBridge.mainWindow;
+        if (!win) return;
+        try {
+            await win.setWindowLayoutFullScreen(true);
+            await win.setSpecificSystemBarEnabled('status', false);
+            await win.setSpecificSystemBarEnabled('navigationIndicator', false);
+            console.info('[NkBridge] plein ecran : fenetre sur tout l ecran, barres cachees');
+        } catch (e) {
+            console.warn('[NkBridge] plein ecran refuse : ' + JSON.stringify(e));
+        }
+    }
 
     static async setFullscreen(fullscreen: boolean): Promise<void> {
         const win = NkHarmonyBridge.mainWindow;

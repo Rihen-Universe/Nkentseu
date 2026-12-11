@@ -54,6 +54,8 @@ with project("NKCore"):
         pchheader("")
         pchsource("")
         usetoolchain("ohos-ndk")
+        # (11/12/2026, harmonyos-1) NkSortie ecrit aussi dans hilog (OH_LOG_Print), comme logcat sur Android
+        links(["hilog_ndk.z"])
     with filter("system:Web"):
         usetoolchain("emscripten")
     with filter("system:XboxSeries || system:XboxOne"):
