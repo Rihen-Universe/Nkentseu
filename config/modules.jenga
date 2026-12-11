@@ -119,7 +119,12 @@ _REGISTRY: dict = {
     # s ajouteront quand un effet les exigera VRAIMENT -- une dependance declaree
     # que personne n honore ferait lier tous les consommateurs pour rien.
     # NKTime : reclame par NkVfxLiveness.h (NkChrono, le controle de vie) depuis le 2026-09-12.
-    "NKVFX"          : _m("NKENTSEU_VFX",          ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKTime", "NKRenderer"]),
+    # (10/12/2026, vfx-4) NKVFXCore : le NOYAU SANS HOTE des effets (lumiere emise, distorsion, ruban), NKMath seul,
+    # rien de graphique. Unkeny (2D, NKCanvas) et NKVFX (3D, NKRenderer) le tirent tous deux. Decision de Rodolf du
+    # 10/12 vers 23:27 : il entre dans NKVFX maintenant (PV3DE reconstruit et eprouve avant le samedi 12/12 04:00).
+    # NKVFX l'honore par NKVFX/NkVfxLumieresEmises.cpp. Banc du graphe : Kernel/Runtime/NKVFXCore/tests/graphe_sans_cycle.py.
+    "NKVFXCore"      : _m("NKENTSEU_VFXCORE",      ["NKPlatform", "NKCore", "NKMath"]),
+    "NKVFX"          : _m("NKENTSEU_VFX",          ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKTime", "NKRenderer", "NKVFXCore"]),
     "NKImage"        : _m("NKENTSEU_IMAGE",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKFileSystem"]),
     "NKMedia"        : _m("NKENTSEU_MEDIA",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKStream", "NKFileSystem", "NKImage", "NKThreading"]),
     # (27/11/2026, ludo-24) NKFileSystem : NkFontAtlas::AddFontFromFile lit par NkFile (les assets d'un APK aussi).
@@ -175,7 +180,11 @@ _REGISTRY: dict = {
                                                     "NKBlueprint",
                                                     # (01/12/2026, scripts-communs) Script/NkUnkenyScriptsTexte : les
                                                     # machines de script communes (Lua ; NKLua suit par NKScripting).
-                                                    "NKScripting"]),
+                                                    "NKScripting",
+                                                    # (10/12/2026, vfx-4) Effets/NkVfxNoyau2D.h renvoie au noyau sans
+                                                    # hote, qui a demenage dans NKVFXCore (NKMath seul : l'exclusivite
+                                                    # NKCanvas tient, aucun NKRenderer).
+                                                    "NKVFXCore"]),
     # « NKCanvas » et « NKUI » RETIRES de cette entree le 2026-10-08 (decision de
     # Rodolf : « Noge est encore lie a NKCanvas et NKUI, pourtant ca ne devrait
     # pas etre le cas »). Tant qu'ils y figuraient, TOUTE application listant

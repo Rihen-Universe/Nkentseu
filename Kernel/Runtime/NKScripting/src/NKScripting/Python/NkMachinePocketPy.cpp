@@ -347,6 +347,17 @@ namespace nkentseu {
 
 					NkAppel Appeler(void *instance, const char *methode, const NkValeur *args,
 									uint32 nombre) noexcept override {
+						return AppelerInterne(instance, methode, args, nombre, nullptr);
+					}
+					/// (10/12/2026, nkora-lua-7) La valeur rendue : py_retval() après l'appel (None : NK_RIEN).
+					NkAppel AppelerAvecValeur(void *instance, const char *methode, const NkValeur *args, uint32 nombre,
+											  NkValeur &sortie) noexcept override {
+						sortie = NkValeur();
+						return AppelerInterne(instance, methode, args, nombre, &sortie);
+					}
+					/// (nkora-lua-7) Le corps d'Appeler (inchangé), et `sortie` : nul, rien n'est lu (comme avant).
+					NkAppel AppelerInterne(void *instance, const char *methode, const NkValeur *args, uint32 nombre,
+										   NkValeur *sortie) noexcept {
 						if (mPlace <= 0 || instance == nullptr || methode == nullptr) {
 							return NkAppel::NK_ABSENTE;
 						}
@@ -386,6 +397,9 @@ namespace nkentseu {
 							NoterException();
 							py_clearexc(MutationPile() ? nullptr : p0);
 							return NkAppel::NK_ERREUR;
+						}
+						if (sortie != nullptr) {
+							*sortie = GarderRendu(Lire(py_retval())); // (nkora-lua-7) copié avant que la pile ne revienne
 						}
 						py_clearexc(p0); // aucune exception : ramène la pile à p0 (o, f et les arguments)
 						return NkAppel::NK_FAITE;

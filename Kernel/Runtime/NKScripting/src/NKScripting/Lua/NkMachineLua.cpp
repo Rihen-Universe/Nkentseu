@@ -201,6 +201,19 @@ namespace nkentseu {
 
 					NkAppel Appeler(void *instance, const char *methode, const NkValeur *args,
 									uint32 nombre) noexcept override {
+						return AppelerInterne(instance, methode, args, nombre, nullptr);
+					}
+					/// (10/12/2026, nkora-lua-7) La valeur rendue : le premier résultat de la méthode (Lire).
+					NkAppel AppelerAvecValeur(void *instance, const char *methode, const NkValeur *args, uint32 nombre,
+											  NkValeur &sortie) noexcept override {
+						sortie = NkValeur();
+						return AppelerInterne(instance, methode, args, nombre, &sortie);
+					}
+
+				private:
+					/// (nkora-lua-7) Le corps d'Appeler (inchangé), et `sortie` : nul, aucun résultat demandé (comme avant).
+					NkAppel AppelerInterne(void *instance, const char *methode, const NkValeur *args, uint32 nombre,
+										   NkValeur *sortie) noexcept {
 						if (mL == nullptr || instance == nullptr || methode == nullptr) {
 							return NkAppel::NK_ABSENTE;
 						}
@@ -214,12 +227,17 @@ namespace nkentseu {
 						for (uint32 i = 0u; i < nombre; ++i) {
 							Pousser(mL, args[i]);
 						}
-						const bool ok = NkLuaAppelProtege(mL, static_cast<int>(nombre + 1u), 0, mErreur, kTailleErreur);
+						// (nkora-lua-7) un résultat si `sortie` le demande. Avant : NkLuaAppelProtege(..., 0, ...).
+						const bool ok = NkLuaAppelProtege(mL, static_cast<int>(nombre + 1u), sortie != nullptr ? 1 : 0, mErreur, kTailleErreur);
+						if (ok && sortie != nullptr) {
+							// Indice ABSOLU : Lire empile x puis y pour une table (un -1 glisserait). Le texte est copié
+							// avant que la pile ne le rende.
+							*sortie = GarderRendu(Lire(mL, lua_gettop(mL)));
+						}
 						lua_settop(mL, haut);
 						return ok ? NkAppel::NK_FAITE : NkAppel::NK_ERREUR;
 					}
 
-				private:
 					static void Pousser(lua_State *L, const NkValeur &v) noexcept {
 						switch (v.genre) {
 							case NkGenreValeur::NK_REEL:

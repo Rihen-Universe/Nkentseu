@@ -61,6 +61,22 @@ namespace nkentseu {
 			mErreur[i] = '\0';
 		}
 
+		// (10/12/2026, nkora-lua-7) Voir NkMachineScript.h (AppelerAvecValeur).
+		NkValeur NkMachineScript::GarderRendu(const NkValeur &v) noexcept {
+			const char *mutation = env::GetEnvVar("NK_WS_MUTATION");
+			if (mutation != nullptr && NkStringView(mutation) == NkStringView("av_valeur_muette")) {
+				return NkValeur();
+			}
+			NkValeur r = v;
+			if (r.genre == NkGenreValeur::NK_TEXTE) {
+				mTexteRendu = NkString(r.texte != nullptr ? r.texte : "");
+				r.texte = mTexteRendu.CStr();
+			} else {
+				r.texte = nullptr;
+			}
+			return r;
+		}
+
 		// (07/12/2026, ukblob-langages-8) Voir NkMachineScript.h.
 		bool NkMachineScript::AccepterNatives(const char *module, const NkNative *natives, uint32 nombre,
 											  uint32 dejaPosees) noexcept {

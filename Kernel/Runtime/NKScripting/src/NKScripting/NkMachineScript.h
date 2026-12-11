@@ -25,6 +25,7 @@
 #pragma once
 
 #include "NKCore/NkTypes.h"
+#include "NKContainers/String/NkString.h" // (10/12/2026, nkora-lua-7) le texte rendu (AppelerAvecValeur)
 
 namespace nkentseu {
 	namespace scripting {
@@ -91,6 +92,17 @@ namespace nkentseu {
 				/// Appelle `methode` de `instance` ; NK_ABSENTE si la classe ne l'a pas.
 				virtual NkAppel Appeler(void *instance, const char *methode, const NkValeur *args,
 										uint32 nombre) noexcept = 0;
+				/// @brief (10/12/2026, nkora-lua-7) Appelle `methode` comme Appeler, et rend dans `sortie` la VALEUR que la
+				///        méthode rend (le Blueprint lit ainsi une valeur calculée par un script Lua, Python, AngelScript ou
+				///        C#). NK_RIEN : la méthode ne rend rien, ou un genre que NkValeur ne dit pas (une table, un objet).
+				///        Un texte rendu est COPIÉ par la machine : valide jusqu'à son prochain AppelerAvecValeur.
+				///        Par défaut (une machine qui ne sait pas lire le retour) : Appeler, et NK_RIEN.
+				///        Contre-épreuve : NK_WS_MUTATION=av_valeur_muette (toujours NK_RIEN : l'état d'avant).
+				virtual NkAppel AppelerAvecValeur(void *instance, const char *methode, const NkValeur *args, uint32 nombre,
+												  NkValeur &sortie) noexcept {
+					sortie = NkValeur();
+					return Appeler(instance, methode, args, nombre);
+				}
 
 				[[nodiscard]] const char *DerniereErreur() const noexcept {
 					return mErreur;
@@ -112,7 +124,12 @@ namespace nkentseu {
 				///        au-dela etaient ignorees en silence (Unkeny.DrawCircle valait nil, ukblob-langages-2).
 				///        Contre-epreuve : NK_WS_MUTATION=natives_plafond_muet (toujours vrai : l'ancien silence).
 				bool AccepterNatives(const char *module, const NkNative *natives, uint32 nombre, uint32 dejaPosees) noexcept;
+				/// @brief (10/12/2026, nkora-lua-7) La valeur RENDUE par une méthode (AppelerAvecValeur), gardée par la
+				///        machine : un texte est copié dans mTexteRendu (le texte du script meurt avec sa pile). Sous la
+				///        mutation av_valeur_muette : NK_RIEN.
+				NkValeur GarderRendu(const NkValeur &v) noexcept;
 				char mErreur[kTailleErreur] = {};
+				NkString mTexteRendu; ///< (nkora-lua-7) le texte rendu par le dernier AppelerAvecValeur
 		};
 
 		/// Une machine du langage `langage` (« lua »... ; aussi l'extension d'un fichier : « .lua », « .py »).

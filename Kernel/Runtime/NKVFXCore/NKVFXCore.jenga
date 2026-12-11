@@ -1,0 +1,112 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+from Jenga import *
+from jengaconfig import *
+
+# =============================================================================
+# NKVFXCore — LE NOYAU SANS HÔTE des effets visuels (10/12/2026).
+#
+# ── POURQUOI CE MODULE EXISTE ────────────────────────────────────────────────
+# UN système d'effets pour tous les moteurs, du dessin léger (2D, 2.5D, CPU) au dessin complet (3D, GPU). Le registre
+# de config/modules.jenga tranche où le calcul commun peut vivre : un moteur léger tire NKCanvas et jamais NKRenderer
+# (les deux sont exclusifs), NKVFX tire NKRenderer. Le calcul commun descend donc ICI, sous les deux, sans rien de
+# graphique :
+#     NKVFXCore -> NKPlatform, NKCore, NKMath           (aucun GPU, aucun ECS, aucune scène)
+#     NKVFX     -> NKRenderer + NKVFXCore                (le dessin complet)
+# Acyclique : NKVFXCore ne dépend de rien qui dépende de lui (banc : tests/graphe_sans_cycle.py).
+#
+# ── CE QUI Y VIT ─────────────────────────────────────────────────────────────
+# NkVfxNoyau2D : le regroupement des particules qui éclairent en quelques lumières (énergie conservée, plafond
+# compté), le champ de distorsion de chaleur, le ruban des traînées. Du calcul pur : déterministe, sans allocation.
+#
+# ── LES DÉPENDANCES : SEULEMENT CELLES QU'UN FICHIER HONORE ──────────────────
+# NKCore (les types) et NKMath (NkVec2f, NkSqrt) ; NKPlatform les porte. NKMemory, NKContainers, NKFileSystem viendront
+# avec le format .nkvfx (lecture, écriture) le jour où un fichier les exigera, pas avant (la règle de NKVFX.jenga).
+#
+# Le modèle des filtres de plateforme est celui de NKCollision (Android compris : la bibliothèque se construit pour
+# chaque cible qui la tire).
+# =============================================================================
+
+with project("NKVFXCore"):
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+
+    nkentseudependson(
+        ["NKPlatform", "NKCore", "NKMath"],
+        selfexport="NKVFXCore",
+        extra_includes=["src"],
+    )
+
+    files(["src/**.cpp"])
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Lib/%{cfg.buildcfg}-%{cfg.system}")
+
+    with filter("system:Windows && options:windows-runtime=uwp"):
+        objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}-uwp/%{prj.name}")
+        targetdir("%{wks.location}/Build/Lib/%{cfg.buildcfg}-%{cfg.system}-uwp")
+
+    with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+        usetoolchain(TC_WINDOWS)
+        defines(["WIN32_LEAN_AND_MEAN", "_UNICODE", "UNICODE"])
+
+    with filter("system:Linux && options:linux-backend=headless || system:Linux && options:headless"):
+        objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}-headless/%{prj.name}")
+        targetdir("%{wks.location}/Build/Lib/%{cfg.buildcfg}-%{cfg.system}-headless")
+
+    with filter("system:Linux && options:linux-backend=xcb"):
+        objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}-xcb/%{prj.name}")
+        targetdir("%{wks.location}/Build/Lib/%{cfg.buildcfg}-%{cfg.system}-xcb")
+
+    with filter("system:Linux"):
+        links(["pthread"])
+
+    with filter("system:macOS"):
+        usetoolchain("clang-native")
+
+    with filter("system:Android"):
+        usetoolchain("android-ndk")
+        links(["android", "log"])
+        androidminsdk(21)
+        androidtargetsdk(34)
+        androidcompilesdk(34)
+        androidabis(["armeabi-v7a", "arm64-v8a", "x86", "x86_64"])
+
+    with filter("system:HarmonyOS"):
+        pchheader("")
+        pchsource("")
+        usetoolchain("ohos-ndk")
+        links(["hilog_ndk.z"])
+
+    with filter("system:iOS"):
+        iosminsdk("13.0")
+
+    with filter("system:Web"):
+        usetoolchain("emscripten")
+
+    with filter("system:UWP || system:Windows && options:windows-runtime=uwp"):
+        usetoolchain("xbox-clang")
+        defines(["NKENTSEU_PLATFORM_UWP"])
+        links(["windowsapp"])
+
+    with filter("system:XboxSeries || system:XboxOne"):
+        usetoolchain("xbox-clang")
+        defines(["NKENTSEU_PLATFORM_XBOX"])
+
+    with filter("config:Debug"):
+        defines(["_DEBUG", "DEBUG"])
+        optimize("Off")
+        symbols(True)
+
+    with filter("config:Release"):
+        defines(["NDEBUG"])
+        optimize("Speed")
+        symbols(False)
+
+    # Le banc du noyau, sans hôte (desktop seulement) : regroupement, distorsion, ruban (critères N1 à N7 écrits en tête
+    # de tests/test_noyau.cpp, leurs négatifs dans le même binaire).
+    with filter("(system:Linux || system:macOS || (system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne)) && !system:Android && !system:iOS && !system:Web"):
+        with test():
+            testfiles(["tests/**.cpp"])
+            # Ordre de liaison : le noyau, puis la fermeture de ses dépendances (NKMath tire NKContainers et NKMemory).
+            links(["NKVFXCore", "NKMath", "NKContainers", "NKMemory", "NKCore", "NKPlatform"])

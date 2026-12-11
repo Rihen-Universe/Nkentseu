@@ -430,7 +430,10 @@ namespace nkentseu {
 				"      object[] a = new object[ps.Length];\n"
 				"      int n = NbArgs();\n"
 				"      for (int i = 0; i < ps.Length; ++i) a[i] = i < n ? Arg(i, ps[i].ParameterType) : (ps[i].ParameterType.IsValueType ? Activator.CreateInstance(ps[i].ParameterType) : null);\n"
-				"      try { m.Invoke(o, a); return 1; }\n"
+				// (10/12/2026, nkora-lua-7) LA VALEUR RENDUE (AppelerAvecValeur) : après l'appel, les poses sont vidées
+				// puis, si la méthode rend quelque chose, sa valeur est posée (le C++ lit mPoses[0]). Avant :
+				// "      try { m.Invoke(o, a); return 1; }\n"
+				"      try { object r = m.Invoke(o, a); Vider(); if (m.ReturnType != typeof(void)) PoserObjet(r); return 1; }\n"
 				"      catch (TargetInvocationException e) { Erreur((e.InnerException ?? e).Message); return -1; }\n"
 				"      catch (Exception e) { Erreur(e.Message); return -1; }\n"
 				"    }\n"
@@ -638,6 +641,24 @@ namespace nkentseu {
 
 					NkAppel Appeler(void *instance, const char *methode, const NkValeur *args,
 									uint32 nombre) noexcept override {
+						const NkAppel a = AppelerPont(instance, methode, args, nombre);
+						ViderPoses(); // (nkora-lua-7) la valeur rendue que le pont a posée : personne ne la lit ici
+						return a;
+					}
+					/// (10/12/2026, nkora-lua-7) La valeur rendue : le pont C# (AppelerMethode) vide les poses après
+					/// l'appel puis pose la valeur de la méthode si elle en rend une ; elle est la pose 0.
+					NkAppel AppelerAvecValeur(void *instance, const char *methode, const NkValeur *args, uint32 nombre,
+											  NkValeur &sortie) noexcept override {
+						sortie = NkValeur();
+						const NkAppel a = AppelerPont(instance, methode, args, nombre);
+						if (a == NkAppel::NK_FAITE && mNbPoses > 0u) {
+							sortie = GarderRendu(mPoses[0]); // le texte (mono_string_to_utf8) est copié avant ViderPoses
+						}
+						ViderPoses();
+						return a;
+					}
+					/// (nkora-lua-7) Le corps d'Appeler (inchangé).
+					NkAppel AppelerPont(void *instance, const char *methode, const NkValeur *args, uint32 nombre) noexcept {
 						if (!Prete() || instance == nullptr || methode == nullptr) {
 							return NkAppel::NK_ABSENTE;
 						}

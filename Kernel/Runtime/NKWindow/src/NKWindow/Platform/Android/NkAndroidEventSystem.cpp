@@ -472,6 +472,66 @@ namespace nkentseu {
 		return 0;
 	}
 
+	// =========================================================================
+	// (10/12/2026, nkora-unkeny-14) LA FENETRE A GRANDI D'UN COTE : LA BANDE NOIRE DU HAUT
+	// =========================================================================
+	// Constat (NKORA, emulateur Pixel 6, APK 4) : SHORT_EDGES se pose au premier focus, APRES la creation de la surface
+	// (NkAndroidWindow.cpp, NkAndroidDemanderDecoupe). La fenetre passe de 1080x2272 a 1080x2400 (dumpsys : frame
+	// [0,0][1080,2400] ; SurfaceFlinger : tampon 1080x2400) MAIS ANativeWindow_getHeight et EGL restent a 2272 : aucun
+	// APP_CMD_WINDOW_RESIZED. Le jeu se met en page en 2272 et son glViewport tombe en bas (origine GL en bas) : les 128
+	// lignes du haut restent NOIRES. Seule une surface recreee (arriere-plan puis retour) rattrapait la taille.
+	// La vue de contenu de NativeActivity, elle, a la vraie taille : la colle la donne par APP_CMD_CONTENT_RECT_CHANGED.
+	// Regle : si le contenu a grandi d'UN SEUL cote par rapport a la fenetre native (la decoupe ; pas une rotation, ou
+	// les deux cotes changent, ni le clavier, qui retrecit le contenu), la taille des tampons est posee a celle du
+	// contenu (ANativeWindow_setBuffersGeometry : getWidth/getHeight et EGL la suivent), puis le redimensionnement et la
+	// zone sure, comme APP_CMD_WINDOW_RESIZED. Si les deux cotes different d'une taille posee avant (une rotation), la
+	// main est rendue au defaut (0, 0). Une trace « tampons poses » va au logcat (balise NkSortie) pour les bancs.
+	// Contre-epreuve : l'APK construit sans ce correctif (export_android5 de nkora-unkeny-13) garde la bande (banc
+	// emulateur juger_emu.sh de nkora-unkeny-14).
+	// (10/12/2026, nkora-unkeny-14, plus tard) CE CONSTAT ETAIT INCOMPLET : sur l'APK 6, cette regle ne trouve « rien a
+	// poser » (contenu 1080x2125, fenetre native 1080x2272) et la bande reste. La vraie cause est la course au premier
+	// focus : SHORT_EDGES n'etait jamais pose (voir NkAndroidWindow.cpp, « LA COURSE AU PREMIER FOCUS »). La regle est
+	// gardee : sans effet quand la decoupe est posee, et sa trace « [NKWindow] contenu ... » sert au diagnostic.
+	static bool sNkTamponsPoses = false;
+
+	static void NkAndroidSuivreContenu(NkWindow &window, android_app *app, NkWindowId id) {
+		if (!app || !window.mData.mNativeWindow || window.mData.mExternal) {
+			return;
+		}
+		const int32 cl = static_cast<int32>(app->contentRect.right - app->contentRect.left);
+		const int32 ch = static_cast<int32>(app->contentRect.bottom - app->contentRect.top);
+		if (cl <= 0 || ch <= 0) {
+			return;
+		}
+		ANativeWindow *nw = window.mData.mNativeWindow;
+		const int32 fl = ANativeWindow_getWidth(nw);
+		const int32 fh = ANativeWindow_getHeight(nw);
+		const bool unCote = (cl == fl && ch > fh) || (ch == fh && cl > fl);
+		const bool deuxCotes = cl != fl && ch != fh;
+		const char *quoi = "rien a poser";
+		if (unCote) {
+			ANativeWindow_setBuffersGeometry(nw, cl, ch, WINDOW_FORMAT_RGBA_8888);
+			sNkTamponsPoses = true;
+			quoi = "tampons poses a la taille du contenu (la decoupe)";
+		} else if (deuxCotes && sNkTamponsPoses) {
+			ANativeWindow_setBuffersGeometry(nw, 0, 0, WINDOW_FORMAT_RGBA_8888);
+			sNkTamponsPoses = false;
+			quoi = "taille posee rendue au defaut (rotation)";
+		}
+		__android_log_print(ANDROID_LOG_INFO, "NkSortie", "[NKWindow] contenu %dx%d, fenetre native %dx%d : %s", cl, ch,
+							fl, fh, quoi);
+		const uint32 prevWidth = window.mData.mWidth;
+		const uint32 prevHeight = window.mData.mHeight;
+		const auto taille = window.GetSize(); // relit la fenetre native (et met mData a jour)
+		if (taille.x != prevWidth || taille.y != prevHeight) {
+			window.mData.mPrevWidth = prevWidth;
+			window.mData.mPrevHeight = prevHeight;
+			NkWindowResizeEvent event(taille.x, taille.y, prevWidth, prevHeight);
+			gAndroidEventSystem->Enqueue_Public(event, id);
+			NkAndroidOnDisplayChanged(window);
+		}
+	}
+
 	static void OnAndroidAppCmd(android_app *app, int32_t cmd) {
 		if (!gAndroidEventSystem) {
 			return;
@@ -538,6 +598,11 @@ namespace nkentseu {
 					// a APP_CMD_CONFIG_CHANGED) ; l'orientation n'est emise qu'une fois (elle ne change plus).
 					NkAndroidOnDisplayChanged(window);
 				});
+				break;
+			}
+			case APP_CMD_CONTENT_RECT_CHANGED: {
+				// (10/12/2026, nkora-unkeny-14) la vue de contenu a change de taille : voir NkAndroidSuivreContenu.
+				ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) { NkAndroidSuivreContenu(window, app, id); });
 				break;
 			}
 			case APP_CMD_CONFIG_CHANGED: {

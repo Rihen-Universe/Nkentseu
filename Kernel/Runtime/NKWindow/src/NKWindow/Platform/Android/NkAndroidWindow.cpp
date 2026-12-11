@@ -706,6 +706,17 @@ namespace nkentseu {
 	static void (*sNkGlueOnWindowFocusChanged)(ANativeActivity *, int) = nullptr;
 	static volatile bool sNkDecoupeDemandee = false;
 	static volatile bool sNkDecoupePosee = false;
+	// (10/12/2026, nkora-unkeny-14) LA COURSE AU PREMIER FOCUS. Constat (NKORA, emulateur Pixel 6, APK 6) : le premier
+	// focus (20:33:04.460) arrive AVANT la creation de NkWindow (~04.54), qui appelle NkAndroidDemanderDecoupe. Le rappel
+	// enveloppe n'existe pas encore au seul focus de la vie de l'activite : SHORT_EDGES n'est JAMAIS pose (dumpsys : pas de
+	// cutoutMode ; frame [0,128][1080,2400]) et les 128 lignes du haut restent noires. Seule une sortie puis un retour
+	// (nouveau focus) la posait. Regle : la demande enveloppe AUSSI les rappels du fil de l'interface qui suivent la
+	// creation de la fenetre (le rectangle de contenu change quand les barres se cachent, NkAndroidHideSystemUI vient
+	// APRES la demande ; la fenetre native change de taille) ; le premier qui passe pose la decoupe. Trace au logcat
+	// (balise NkSortie) : « [NKWindow] decoupe posee (SHORT_EDGES) par <rappel> », pour les bancs (juger_emu.sh).
+	static void (*sNkGlueOnContentRectChanged)(ANativeActivity *, const ARect *) = nullptr;
+	static void (*sNkGlueOnNativeWindowResized)(ANativeActivity *, ANativeWindow *) = nullptr;
+	static volatile bool sNkDecoupeTracee = false;
 
 	/// Pose LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES (1) sur la fenetre de `activity`. `env` : celui du fil de
 	/// l'interface (activity->env). API < 28 : le champ n'existe pas, l'erreur est effacee, rien ne change.
@@ -798,6 +809,12 @@ namespace nkentseu {
 		}
 		if (hasFocus && sNkDecoupeDemandee && activity) {
 			const bool ok = NkAndroidPoserDecoupeSurFilUi(activity, activity->env);
+			// (10/12/2026, nkora-unkeny-14) la meme trace logcat que les autres rappels (bancs de l'emulateur).
+			if (ok && !sNkDecoupeTracee) {
+				sNkDecoupeTracee = true;
+				__android_log_print(ANDROID_LOG_INFO, "NkSortie", "[NKWindow] decoupe posee (SHORT_EDGES) par %s",
+									"onWindowFocusChanged");
+			}
 			if (ok && !sNkDecoupePosee) {
 				logger.Info("[NKWindow] decoupe : l'image s'etend sous la decoupe des bords courts (SHORT_EDGES)");
 			} else if (!ok && !sNkDecoupePosee) {
@@ -808,8 +825,42 @@ namespace nkentseu {
 		}
 	}
 
+	/// (10/12/2026, nkora-unkeny-14) Pose la decoupe si elle est demandee et pas encore en place, sur le fil de
+	/// l'interface (appelee par les rappels enveloppes ci-dessous). Idempotente : une fois le mode a 1,
+	/// NkAndroidPoserDecoupeSurFilUi ne relance aucune mise en page. Un refus est retente au rappel suivant.
+	static void NkAndroidPoserDecoupeSiDemandee(ANativeActivity *activity, const char *ou) {
+		if (!sNkDecoupeDemandee || !activity || sNkDecoupeTracee) {
+			return;
+		}
+		if (NkAndroidPoserDecoupeSurFilUi(activity, activity->env)) {
+			sNkDecoupeTracee = true;
+			sNkDecoupePosee = true;
+			__android_log_print(ANDROID_LOG_INFO, "NkSortie", "[NKWindow] decoupe posee (SHORT_EDGES) par %s", ou);
+		}
+	}
+
+	/// (10/12/2026, nkora-unkeny-14) Le rectangle de contenu, ENVELOPPE : celui de la colle d'abord
+	/// (APP_CMD_CONTENT_RECT_CHANGED comme avant), puis la decoupe si elle attend encore (la course au premier focus).
+	static void NkAndroidOnContentRectChangedUi(ANativeActivity *activity, const ARect *rect) {
+		if (sNkGlueOnContentRectChanged) {
+			sNkGlueOnContentRectChanged(activity, rect);
+		}
+		NkAndroidPoserDecoupeSiDemandee(activity, "onContentRectChanged");
+	}
+
+	/// (10/12/2026, nkora-unkeny-14) La fenetre native redimensionnee, ENVELOPPEE : la colle d'abord
+	/// (APP_CMD_WINDOW_RESIZED comme avant), puis la decoupe si elle attend encore.
+	static void NkAndroidOnNativeWindowResizedUi(ANativeActivity *activity, ANativeWindow *window) {
+		if (sNkGlueOnNativeWindowResized) {
+			sNkGlueOnNativeWindowResized(activity, window);
+		}
+		NkAndroidPoserDecoupeSiDemandee(activity, "onNativeWindowResized");
+	}
+
 	/// Demande la decoupe SHORT_EDGES : enveloppe le rappel du focus (une seule fois). Appelee sur le fil du jeu, a
 	/// la creation de la fenetre ; la pose elle-meme a lieu sur le fil de l'interface, a la prise de focus.
+	/// (10/12/2026, nkora-unkeny-14) ET au premier rectangle de contenu ou redimensionnement qui suit : le premier focus
+	/// peut etre deja passe (voir « LA COURSE AU PREMIER FOCUS » plus haut).
 	static void NkAndroidDemanderDecoupe(android_app *app) {
 		if (!app || !app->activity || !app->activity->callbacks) {
 			return;
@@ -819,6 +870,14 @@ namespace nkentseu {
 		if (cb->onWindowFocusChanged != &NkAndroidOnWindowFocusChangedUi) {
 			sNkGlueOnWindowFocusChanged = cb->onWindowFocusChanged;
 			cb->onWindowFocusChanged = &NkAndroidOnWindowFocusChangedUi;
+		}
+		if (cb->onContentRectChanged != &NkAndroidOnContentRectChangedUi) {
+			sNkGlueOnContentRectChanged = cb->onContentRectChanged;
+			cb->onContentRectChanged = &NkAndroidOnContentRectChangedUi;
+		}
+		if (cb->onNativeWindowResized != &NkAndroidOnNativeWindowResizedUi) {
+			sNkGlueOnNativeWindowResized = cb->onNativeWindowResized;
+			cb->onNativeWindowResized = &NkAndroidOnNativeWindowResizedUi;
 		}
 	}
 

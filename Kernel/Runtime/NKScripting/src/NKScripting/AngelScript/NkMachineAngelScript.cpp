@@ -778,6 +778,18 @@ namespace nkentseu {
 
 					NkAppel Appeler(void *instance, const char *methode, const NkValeur *args,
 									uint32 nombre) noexcept override {
+						return AppelerInterne(instance, methode, args, nombre, nullptr);
+					}
+					/// (10/12/2026, nkora-lua-7) La valeur rendue : lue par GetAddressOfReturnValue AVANT Fermer (qui rend
+					/// le contexte), selon le type de retour de la méthode (void : NK_RIEN).
+					NkAppel AppelerAvecValeur(void *instance, const char *methode, const NkValeur *args, uint32 nombre,
+											  NkValeur &sortie) noexcept override {
+						sortie = NkValeur();
+						return AppelerInterne(instance, methode, args, nombre, &sortie);
+					}
+					/// (nkora-lua-7) Le corps d'Appeler (inchangé), et `sortie` : nul, rien n'est lu (comme avant).
+					NkAppel AppelerInterne(void *instance, const char *methode, const NkValeur *args, uint32 nombre,
+										   NkValeur *sortie) noexcept {
 						CaseAs *c = Prete() ? Case(instance) : nullptr;
 						if (c == nullptr || methode == nullptr) {
 							return NkAppel::NK_ABSENTE;
@@ -817,6 +829,17 @@ namespace nkentseu {
 							if (r != asEXECUTION_FINISHED) {
 								NoterExecution(r, f);
 								resultat = NkAppel::NK_ERREUR;
+							} else if (sortie != nullptr) {
+								// (nkora-lua-7) Une référence rendue : l'adresse lue est celle du pointeur vers la valeur.
+								asDWORD drapeaux = 0u;
+								const int tid = f->GetReturnTypeId(&drapeaux);
+								void *p = tid != asTYPEID_VOID ? mContexte->GetAddressOfReturnValue() : nullptr;
+								if (p != nullptr && (drapeaux & asTM_INOUTREF) != 0u) {
+									p = *static_cast<void **>(p);
+								}
+								if (p != nullptr && (tid & asTYPEID_OBJHANDLE) == 0) {
+									*sortie = GarderRendu(Lire(tid, p));
+								}
 							}
 						}
 						Fermer(imbrique);
