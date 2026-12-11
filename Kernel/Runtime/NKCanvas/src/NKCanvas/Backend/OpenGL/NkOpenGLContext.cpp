@@ -1241,6 +1241,32 @@ namespace nkentseu {
 			const int *fbAttribs = windowVisualId ? fbAttribsWithVisual : fbAttribsNoVisual;
 			int count = 0;
 			GLXFBConfig *cfgs = glXChooseFBConfig(mData.display, screen, fbAttribs, &count);
+			// (11/12/2026, plateformes-2) LE REPLI GLX, comme celui de WGL (antialiasing-1) et d'EGL : le lissage ou
+			// l'alpha demandes n'empechent jamais de demarrer. Sous Xvfb (llvmpipe, le banc Linux de NKORA), AUCUNE
+			// configuration n'a d'echantillons, et le visuel 24 bits de la fenetre n'en a aucune avec alpha 8 : le jeu
+			// s'arretait sur « glXChooseFBConfig failed » (mesure 07:25 : 240 configurations, 0 multi-echantillonnee).
+			// On retente SANS echantillons, puis aussi sans alpha (le visuel de la fenetre decide), et le journal le
+			// dit. Contre-epreuve : NK_GLX_SANS_REPLI=1 (l'ancien comportement : le banc Linux rougit).
+			const char *sansRepli = nkentseu::env::GetEnvVar("NK_GLX_SANS_REPLI");
+			if ((!cfgs || count == 0) && !(sansRepli != nullptr && sansRepli[0] == '1')) {
+				int repli[sizeof(fbAttribsWithVisual) / sizeof(fbAttribsWithVisual[0])] = {};
+				const usize n = windowVisualId ? sizeof(fbAttribsWithVisual) / sizeof(fbAttribsWithVisual[0])
+											   : sizeof(fbAttribsNoVisual) / sizeof(fbAttribsNoVisual[0]);
+				for (usize k = 0; k < n; ++k)
+					repli[k] = fbAttribs[k];
+				for (int etape = 0; etape < 2 && (!cfgs || count == 0); ++etape) {
+					for (usize k = 0; k + 1u < n; k += 2u) {
+						if (repli[k] == GLX_SAMPLE_BUFFERS || repli[k] == GLX_SAMPLES || (etape == 1 && repli[k] == GLX_ALPHA_SIZE))
+							repli[k + 1u] = 0;
+					}
+					if (cfgs)
+						XFree(cfgs);
+					count = 0;
+					cfgs = glXChooseFBConfig(mData.display, screen, repli, &count);
+					NK_GL_LOG("GLX : aucune configuration demandee ; repli %s : %d configuration(s)\n",
+							  etape == 0 ? "sans echantillons" : "sans echantillons ni alpha", count);
+				}
+			}
 			if (!cfgs || count == 0) {
 				NK_GL_ERR("glXChooseFBConfig failed\n");
 				return false;

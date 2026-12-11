@@ -1074,11 +1074,25 @@ namespace nkentseu {
 				return; // free(nullptr) est no-op, mais on évite l'appel pour cohérence
 			}
 
+			// (11/12/2026, plateformes-4) LA MÊME CHAÎNE DE CONDITIONS QUE NkAllocateAligned, dans le même ordre : la
+			// libération doit défaire exactement ce que l'allocation a fait. Avant, la libération testait
+			// NKENTSEU_PLATFORM_POSIX, plus large que les branches de l'allocation : sur le Web (Emscripten définit
+			// __unix__, donc UNIX, donc POSIX), et aussi sur les BSD, tvOS, watchOS et visionOS, l'allocation prenait le
+			// repli (malloc décalé) mais la libération appelait free() sur le pointeur DÉCALÉ, que la libc ignore : tout
+			// bloc aligné fuyait (partie NKORA du Web : de 400 Mo à 2 Go, puis « Cannot enlarge memory »). Banc :
+			// NKCore/bancs/banc_aligne.sh (ROUGE sur l'ancienne chaîne : 8000 allocations, 0 libération).
+			// L'ancienne chaîne, gardée pour mémoire :
+			//   #if defined(NKENTSEU_PLATFORM_WINDOWS)                                        -> _aligned_free(ptr);
+			//   #elif defined(NKENTSEU_PLATFORM_POSIX) && !defined(NKENTSEU_PLATFORM_ANDROID) -> free(ptr);
+			//   #elif defined(NKENTSEU_PLATFORM_ANDROID)                                      -> free(ptr);
+			//   #else                                                                         -> le repli
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			// Windows : _aligned_free (doit correspondre à _aligned_malloc)
 			_aligned_free(ptr);
-#elif defined(NKENTSEU_PLATFORM_POSIX) && !defined(NKENTSEU_PLATFORM_ANDROID)
-			free(ptr); // posix_memalign et aligned_alloc utilisent free()
+#elif defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
+			free(ptr); // posix_memalign utilise free()
+#elif defined(NKENTSEU_PLATFORM_LINUX)
+			free(ptr); // aligned_alloc et posix_memalign utilisent free()
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
 			free(ptr); // posix_memalign utilise free()
 #else
