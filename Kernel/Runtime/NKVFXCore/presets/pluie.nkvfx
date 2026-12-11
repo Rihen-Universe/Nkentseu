@@ -1,0 +1,11 @@
+nkvfx 2
+systeme graine=1 plafond=1024 espace=monde dimension=2d
+emetteur nom=pluie graine=1 max=600
+apparition debit=260 duree=1 rafale=0 boucle=oui zone=ligne rayon=0 largeur=24 decalageX=0 decalageY=0
+vie min=1.1 max=1.3
+mouvement vitesseMin=9 vitesseMax=11 direction=-1.6507964 dispersion=0.03 gravite=2 frein=0 graviteX=0
+taille debut=0.035 fin=0.035
+couleur debut=AAC4FF90 milieu=AAC4FF90 fin=AAC4FF40
+forme type=trait additif=non
+vent prise=0.3 souffle=0
+fin

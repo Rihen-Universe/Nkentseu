@@ -1,0 +1,12 @@
+nkvfx 2
+systeme graine=1 plafond=1024 espace=monde dimension=2d
+emetteur nom=explosion graine=1 max=200
+apparition debit=0 duree=0.12 rafale=140 boucle=non zone=point rayon=0 largeur=0 decalageX=0 decalageY=0
+vie min=0.35 max=1.1
+mouvement vitesseMin=1.5 vitesseMax=7.5 direction=1.5707964 dispersion=3.1415927 gravite=2 frein=2.4 graviteX=0
+taille debut=0.55 fin=0.12
+couleur debut=FFF8D0FF milieu=FF8024D0 fin=50403800
+forme type=douce additif=oui
+vent prise=0.25 souffle=9
+eclairage couleur=FFB060FF intensite=2.5 portee=8 scintillement=0 ombres=oui
+fin

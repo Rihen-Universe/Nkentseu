@@ -189,15 +189,18 @@ namespace nkentseu {
 					const float32 vitesse = Melange(em.vitesseMin, em.vitesseMax, u4);
 					const float32 vx = vitesse * math::NkCos(angle);
 					const float32 vy = vitesse * math::NkSin(angle);
-					// Le mouvement EXACT : dv/dt = -frein·v - gravite·ŷ.
+					// (vfx-7, v2) Le point d'émission.
+					x0 += em.decalageX;
+					y0 += em.decalageY;
+					// Le mouvement EXACT : dv/dt = -frein·v - gravite·ŷ + graviteX·x̂ (graviteX : v2, nulle en v1).
 					float32 x = x0, y = y0;
 					if (!immobile) {
 						if (em.frein > 1e-4f) {
 							const float32 f = (1.f - math::NkExp(-em.frein * t)) / em.frein;
-							x = x0 + vx * f;
+							x = x0 + vx * f + em.graviteX * (t - f) / em.frein;
 							y = y0 + vy * f - em.gravite * (t - f) / em.frein;
 						} else {
-							x = x0 + vx * t;
+							x = x0 + vx * t + 0.5f * em.graviteX * t * t;
 							y = y0 + vy * t - 0.5f * em.gravite * t * t;
 						}
 					}
@@ -205,10 +208,17 @@ namespace nkentseu {
 					NkVfxPointApercu &p = sortie[n++];
 					p.x = x;
 					p.y = y;
-					const float32 taille = Melange(em.tailleDebut, em.tailleFin, v);
+					// (vfx-7, v2) La courbe de taille multiplie la taille début-fin ; le dégradé remplace les trois
+					// couleurs. La courbe de vitesse n'entre pas dans cette forme close (le mouvement exact n'y a plus
+					// d'expression simple) : l'aperçu la néglige, c'est dit ; la rotation ne se voit pas sur un point.
+					float32 taille = Melange(em.tailleDebut, em.tailleFin, v);
+					if (em.courbeTaille.present) {
+						taille *= NkVfxEvaluer(em.courbeTaille, v);
+					}
 					p.rayon = taille > 0.f ? taille * 0.5f : 0.f;
-					p.couleur = v < 0.5f ? MelangeCouleur(em.couleurDebut, em.couleurMilieu, v * 2.f)
-										 : MelangeCouleur(em.couleurMilieu, em.couleurFin, v * 2.f - 1.f);
+					p.couleur = em.degrade.present ? NkVfxEvaluer(em.degrade, v)
+							  : v < 0.5f		   ? MelangeCouleur(em.couleurDebut, em.couleurMilieu, v * 2.f)
+												   : MelangeCouleur(em.couleurMilieu, em.couleurFin, v * 2.f - 1.f);
 					p.emetteur = static_cast<uint8>(e);
 					p.forme = static_cast<uint8>(em.forme);
 					p.additif = em.additif;

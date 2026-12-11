@@ -1,0 +1,11 @@
+nkvfx 2
+systeme graine=1 plafond=1024 espace=monde dimension=2d
+emetteur nom=poussiere graine=1 max=160
+apparition debit=18 duree=1 rafale=0 boucle=oui zone=ligne rayon=0 largeur=6 decalageX=0 decalageY=0
+vie min=2.5 max=4
+mouvement vitesseMin=0.1 vitesseMax=0.4 direction=1.5707964 dispersion=3.1415927 gravite=0.06 frein=0.6 graviteX=0
+taille debut=0.05 fin=0.035
+couleur debut=E6D7A8C0 milieu=D8C894A0 fin=C8B88000
+forme type=pleine additif=non
+vent prise=1.3 souffle=0
+fin

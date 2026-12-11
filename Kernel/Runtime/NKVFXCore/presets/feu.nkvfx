@@ -1,0 +1,12 @@
+nkvfx 2
+systeme graine=1 plafond=1024 espace=monde dimension=2d
+emetteur nom=feu graine=1 max=160
+apparition debit=70 duree=1 rafale=0 boucle=oui zone=disque rayon=0.18 largeur=0 decalageX=0 decalageY=0
+vie min=0.45 max=0.9
+mouvement vitesseMin=0.5 vitesseMax=1.2 direction=1.5707964 dispersion=0.32 gravite=-1.6 frein=1.2 graviteX=0
+taille debut=0.42 fin=0.08
+couleur debut=FFF0A0FF milieu=FF7A1EC8 fin=6E140000
+forme type=douce additif=oui
+vent prise=0.55 souffle=0
+eclairage couleur=FF9A48FF intensite=1.25 portee=5 scintillement=0.3 ombres=oui
+fin

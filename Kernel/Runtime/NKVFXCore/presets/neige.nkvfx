@@ -1,0 +1,11 @@
+nkvfx 2
+systeme graine=1 plafond=1024 espace=monde dimension=2d
+emetteur nom=neige graine=1 max=400
+apparition debit=45 duree=1 rafale=0 boucle=oui zone=ligne rayon=0 largeur=24 decalageX=0 decalageY=0
+vie min=5 max=7
+mouvement vitesseMin=0.4 vitesseMax=0.9 direction=-1.5707964 dispersion=0.45 gravite=0.15 frein=0.4 graviteX=0.1
+taille debut=0.1 fin=0.08
+couleur debut=FFFFFFE0 milieu=F4F8FFD0 fin=F4F8FF00
+forme type=douce additif=non
+vent prise=1 souffle=0
+fin

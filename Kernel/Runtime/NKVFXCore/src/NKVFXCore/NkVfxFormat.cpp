@@ -3,6 +3,8 @@
 // =============================================================================
 // Le texte .nkvfx v1 : une seule table des champs (section, clé, genre, décalage) sert à l'ÉCRITURE et à la LECTURE,
 // pour que les deux ne divergent jamais (un champ ajouté à la table est écrit ET lu). Voir NkVfxFormat.h.
+// (11/12/2026, vfx-7) Version 2 : chaque section et chaque champ porte la version qui l'a introduit (`depuis`) ; la
+// lecture d'un texte « nkvfx 1 » refuse ce qui vient après la 1 ; l'écriture rend « nkvfx 2 ».
 //
 // Pourquoi 9 chiffres suffisent toujours (à l'écriture, on vérifie quand même, par la lecture elle-même) : un
 // flottant x écrit avec 9 chiffres significatifs donne un décimal v = m x 10^e, m < 10^9, à moins de 5e-9 x |x| de x,
@@ -25,6 +27,8 @@ namespace nkentseu {
 			/// Vrai si la contre-épreuve `nom` est demandée (NK_WS_MUTATION, la variable de tous les bancs). Deux vivent
 			/// ici : `vfx-format-six-chiffres` (6 chiffres au plus et pas de repli sur les bits : F1 et F3 doivent
 			/// rougir) et `vfx-format-laxiste` (une clé inconnue est ignorée au lieu d'être refusée : F5 doit rougir).
+			/// (vfx-7) Une troisième : `vfx-format-version-ignoree` (une section ou une clé de la v2 passe dans un texte
+			/// v1 : F7 doit rougir).
 			bool MutationDemandee(const char *nom) noexcept {
 				const char *m = env::GetEnvVar("NK_WS_MUTATION");
 				if (m == nullptr || nom == nullptr) {
@@ -41,7 +45,22 @@ namespace nkentseu {
 			// La table des champs
 			// -----------------------------------------------------------------
 
-			enum class Genre : uint8 { REEL, ENTIER, BOOLEEN, COULEUR, NOM, ESPACE, DIMENSION, ZONE, FORME };
+			/// (vfx-7, v2) INTERPOLATION : palier, lineaire, lisse ; CLES : « t:v,t:v » (NkVfxCourbe entière au
+			/// décalage) ; CLES_COULEUR : « t:RRGGBBAA,... » (NkVfxDegrade entier au décalage).
+			enum class Genre : uint8 {
+				REEL,
+				ENTIER,
+				BOOLEEN,
+				COULEUR,
+				NOM,
+				ESPACE,
+				DIMENSION,
+				ZONE,
+				FORME,
+				INTERPOLATION,
+				CLES,
+				CLES_COULEUR
+			};
 			/// Ce que la section décrit : le système, ou l'émetteur en cours.
 			enum class Porteur : uint8 { SYSTEME, EMETTEUR };
 
@@ -49,6 +68,7 @@ namespace nkentseu {
 					const char *cle;
 					Genre genre;
 					uint32 decalage; ///< dans le porteur
+					uint8 depuis;	 ///< (vfx-7) la version du format qui a introduit ce champ
 			};
 
 			/// Pas de module « présent » pour une section qui n'est pas facultative.
@@ -60,10 +80,19 @@ namespace nkentseu {
 					uint32 drapeau; ///< décalage du booléen `present` dans l'émetteur, ou SANS_DRAPEAU
 					const Champ *champs;
 					uint32 nb;
+					uint8 depuis; ///< (vfx-7) la version du format qui a introduit cette section
+					/// (vfx-7) La cohérence du module entier, une fois sa ligne lue (et avant de l'écrire) : nul si
+					/// valide, sinon la raison. Nul : aucune vérification au-delà des champs.
+					const char *(*verifier)(const uint8 *base);
 			};
 
-#define NK_VFX_CHAMP_S(cle, genre, membre) {cle, Genre::genre, static_cast<uint32>(__builtin_offsetof(NkVfxSysteme, membre))}
-#define NK_VFX_CHAMP_E(cle, genre, membre) {cle, Genre::genre, static_cast<uint32>(__builtin_offsetof(NkVfxEmetteur, membre))}
+#define NK_VFX_CHAMP_S(cle, genre, membre)                                                                             \
+	{cle, Genre::genre, static_cast<uint32>(__builtin_offsetof(NkVfxSysteme, membre)), 1}
+#define NK_VFX_CHAMP_E(cle, genre, membre)                                                                             \
+	{cle, Genre::genre, static_cast<uint32>(__builtin_offsetof(NkVfxEmetteur, membre)), 1}
+/// (vfx-7) Un champ de la version 2 ajouté à une section de la version 1 (une section v2 entière porte sa version).
+#define NK_VFX_CHAMP_E2(cle, genre, membre)                                                                            \
+	{cle, Genre::genre, static_cast<uint32>(__builtin_offsetof(NkVfxEmetteur, membre)), 2}
 
 			const Champ kSysteme[] = {
 				NK_VFX_CHAMP_S("graine", ENTIER, graine), NK_VFX_CHAMP_S("plafond", ENTIER, plafond),
@@ -74,12 +103,14 @@ namespace nkentseu {
 				NK_VFX_CHAMP_E("debit", REEL, debit),	 NK_VFX_CHAMP_E("duree", REEL, duree),
 				NK_VFX_CHAMP_E("rafale", ENTIER, rafale), NK_VFX_CHAMP_E("boucle", BOOLEEN, boucle),
 				NK_VFX_CHAMP_E("zone", ZONE, zone),		 NK_VFX_CHAMP_E("rayon", REEL, rayonZone),
-				NK_VFX_CHAMP_E("largeur", REEL, largeurZone)};
+				NK_VFX_CHAMP_E("largeur", REEL, largeurZone), NK_VFX_CHAMP_E2("decalageX", REEL, decalageX),
+				NK_VFX_CHAMP_E2("decalageY", REEL, decalageY)};
 			const Champ kVie[] = {NK_VFX_CHAMP_E("min", REEL, vieMin), NK_VFX_CHAMP_E("max", REEL, vieMax)};
 			const Champ kMouvement[] = {
 				NK_VFX_CHAMP_E("vitesseMin", REEL, vitesseMin), NK_VFX_CHAMP_E("vitesseMax", REEL, vitesseMax),
 				NK_VFX_CHAMP_E("direction", REEL, direction),	 NK_VFX_CHAMP_E("dispersion", REEL, dispersion),
-				NK_VFX_CHAMP_E("gravite", REEL, gravite),		 NK_VFX_CHAMP_E("frein", REEL, frein)};
+				NK_VFX_CHAMP_E("gravite", REEL, gravite),		 NK_VFX_CHAMP_E("frein", REEL, frein),
+				NK_VFX_CHAMP_E2("graviteX", REEL, graviteX)};
 			const Champ kTaille[] = {NK_VFX_CHAMP_E("debut", REEL, tailleDebut), NK_VFX_CHAMP_E("fin", REEL, tailleFin)};
 			const Champ kCouleur[] = {NK_VFX_CHAMP_E("debut", COULEUR, couleurDebut),
 									  NK_VFX_CHAMP_E("milieu", COULEUR, couleurMilieu),
@@ -98,28 +129,178 @@ namespace nkentseu {
 				NK_VFX_CHAMP_E("vitesse", REEL, distorsion.vitesse), NK_VFX_CHAMP_E("bord", REEL, distorsion.bord),
 				NK_VFX_CHAMP_E("pas", REEL, distorsion.pas),		 NK_VFX_CHAMP_E("graine", ENTIER, distorsion.graine),
 				NK_VFX_CHAMP_E("suit", BOOLEEN, distorsion.suitEmetteur)};
+			// (vfx-7, v2) Les courbes sur la vie : le mode, puis les clés (la courbe entière au décalage de « cles »).
+			const Champ kCourbeVitesse[] = {NK_VFX_CHAMP_E("mode", INTERPOLATION, courbeVitesse.mode),
+											NK_VFX_CHAMP_E("cles", CLES, courbeVitesse)};
+			const Champ kCourbeRotation[] = {NK_VFX_CHAMP_E("mode", INTERPOLATION, courbeRotation.mode),
+											 NK_VFX_CHAMP_E("cles", CLES, courbeRotation)};
+			const Champ kCourbeTaille[] = {NK_VFX_CHAMP_E("mode", INTERPOLATION, courbeTaille.mode),
+										   NK_VFX_CHAMP_E("cles", CLES, courbeTaille)};
+			const Champ kDegrade[] = {NK_VFX_CHAMP_E("mode", INTERPOLATION, degrade.mode),
+									  NK_VFX_CHAMP_E("cles", CLES_COULEUR, degrade)};
+			// (vfx-7, v2) Les images animées.
+			const Champ kImages[] = {
+				NK_VFX_CHAMP_E("colonnes", ENTIER, images.colonnes), NK_VFX_CHAMP_E("lignes", ENTIER, images.lignes),
+				NK_VFX_CHAMP_E("nombre", ENTIER, images.nombre),	 NK_VFX_CHAMP_E("cadence", REEL, images.cadence),
+				NK_VFX_CHAMP_E("hasard", BOOLEEN, images.hasard),	 NK_VFX_CHAMP_E("boucle", BOOLEEN, images.boucle)};
+			// (vfx-7, v2) Les sous-émetteurs.
+			const Champ kSousNaissance[] = {
+				NK_VFX_CHAMP_E("cible", NOM, sousNaissance.cible), NK_VFX_CHAMP_E("nombre", ENTIER, sousNaissance.nombre),
+				NK_VFX_CHAMP_E("chance", REEL, sousNaissance.chance),
+				NK_VFX_CHAMP_E("heritage", REEL, sousNaissance.heritage)};
+			const Champ kSousMort[] = {
+				NK_VFX_CHAMP_E("cible", NOM, sousMort.cible), NK_VFX_CHAMP_E("nombre", ENTIER, sousMort.nombre),
+				NK_VFX_CHAMP_E("chance", REEL, sousMort.chance), NK_VFX_CHAMP_E("heritage", REEL, sousMort.heritage)};
+			// (vfx-7, v2) Le vent de l'hôte et la lumière liée (les presets d'Unkeny, sans perte).
+			const Champ kVent[] = {NK_VFX_CHAMP_E("prise", REEL, vent.prise), NK_VFX_CHAMP_E("souffle", REEL, vent.souffle)};
+			const Champ kEclairage[] = {
+				NK_VFX_CHAMP_E("couleur", COULEUR, eclairage.couleur), NK_VFX_CHAMP_E("intensite", REEL, eclairage.intensite),
+				NK_VFX_CHAMP_E("portee", REEL, eclairage.portee),
+				NK_VFX_CHAMP_E("scintillement", REEL, eclairage.scintillement),
+				NK_VFX_CHAMP_E("ombres", BOOLEEN, eclairage.ombres)};
+
+			// (vfx-7) Les vérifications des modules entiers (Section::verifier).
+			const NkVfxEmetteur &EmetteurDe(const uint8 *base) noexcept {
+				return *reinterpret_cast<const NkVfxEmetteur *>(base);
+			}
+			const char *VerifierCourbeVitesse(const uint8 *base) noexcept {
+				return NkVfxCourbeValide(EmetteurDe(base).courbeVitesse) ? nullptr : "courbe sans cle ou desordonnee";
+			}
+			const char *VerifierCourbeRotation(const uint8 *base) noexcept {
+				return NkVfxCourbeValide(EmetteurDe(base).courbeRotation) ? nullptr : "courbe sans cle ou desordonnee";
+			}
+			const char *VerifierCourbeTaille(const uint8 *base) noexcept {
+				return NkVfxCourbeValide(EmetteurDe(base).courbeTaille) ? nullptr : "courbe sans cle ou desordonnee";
+			}
+			const char *VerifierDegrade(const uint8 *base) noexcept {
+				return NkVfxDegradeValide(EmetteurDe(base).degrade) ? nullptr : "degrade sans cle ou desordonne";
+			}
+			const char *VerifierImages(const uint8 *base) noexcept {
+				return NkVfxImagesValide(EmetteurDe(base).images) ? nullptr
+																  : "planche hors bornes (1 a 64 cases par cote)";
+			}
+			const char *VerifierSous(const NkVfxModuleSous &s) noexcept {
+				if (s.cible[0] == '\0') {
+					return "sous-emetteur sans cible";
+				}
+				if (s.nombre == 0u || s.nombre > NK_VFX_SOUS_NOMBRE_MAX) {
+					return "sous-emetteur : nombre hors de [1, 64]";
+				}
+				if (!(s.chance >= 0.f && s.chance <= 1.f)) {
+					return "sous-emetteur : chance hors de [0, 1]";
+				}
+				if (!(s.heritage >= -3.4e38f && s.heritage <= 3.4e38f)) {
+					return "sous-emetteur : heritage non fini";
+				}
+				return nullptr;
+			}
+			const char *VerifierSousNaissance(const uint8 *base) noexcept {
+				return VerifierSous(EmetteurDe(base).sousNaissance);
+			}
+			const char *VerifierSousMort(const uint8 *base) noexcept {
+				return VerifierSous(EmetteurDe(base).sousMort);
+			}
+
+			bool MemeNom(const char *a, const char *b) noexcept {
+				for (uint32 i = 0u; i < NK_VFX_NOM_MAX; ++i) {
+					if (a[i] != b[i]) {
+						return false;
+					}
+					if (a[i] == '\0') {
+						return true;
+					}
+				}
+				return true;
+			}
+
+			/// (vfx-7) Les liens des sous-émetteurs d'un système entier : chaque cible existe, n'est pas l'émetteur
+			/// lui-même, et aucun CYCLE (une chaîne d'événements se termine toujours). Nul si tout va bien.
+			const char *VerifierLiens(const NkVfxSysteme &s) noexcept {
+				const uint32 n = s.nbEmetteurs < NK_VFX_EMETTEURS_MAX ? s.nbEmetteurs : NK_VFX_EMETTEURS_MAX;
+				int32 vers[NK_VFX_EMETTEURS_MAX][2] = {};
+				for (uint32 e = 0u; e < n; ++e) {
+					const NkVfxModuleSous *liens[2] = {&s.emetteurs[e].sousNaissance, &s.emetteurs[e].sousMort};
+					for (uint32 k = 0u; k < 2u; ++k) {
+						vers[e][k] = -1;
+						if (!liens[k]->present) {
+							continue;
+						}
+						for (uint32 c = 0u; c < n; ++c) {
+							if (MemeNom(s.emetteurs[c].nom, liens[k]->cible)) {
+								vers[e][k] = static_cast<int32>(c);
+								break;
+							}
+						}
+						if (vers[e][k] < 0) {
+							return "sous-emetteur : cible inconnue";
+						}
+						if (vers[e][k] == static_cast<int32>(e)) {
+							return "sous-emetteur : il se vise lui-meme";
+						}
+					}
+				}
+				// Un cycle : en partant de chaque émetteur, une chaîne de plus de n liens repasse forcément par un
+				// émetteur déjà vu. On suit toutes les chaînes jusqu'à n + 1 liens (n <= 8, deux liens chacun).
+				for (uint32 e = 0u; e < n; ++e) {
+					uint32 front = 1u << e; // les émetteurs atteints en exactement `pas` liens
+					for (uint32 pas = 0u; pas <= n && front != 0u; ++pas) {
+						uint32 suivant = 0u;
+						for (uint32 a = 0u; a < n; ++a) {
+							if ((front & (1u << a)) == 0u) {
+								continue;
+							}
+							for (uint32 k = 0u; k < 2u; ++k) {
+								if (vers[a][k] >= 0) {
+									suivant |= 1u << static_cast<uint32>(vers[a][k]);
+								}
+							}
+						}
+						front = suivant;
+					}
+					if (front != 0u) {
+						return "sous-emetteurs en cycle";
+					}
+				}
+				return nullptr;
+			}
 
 #define NK_VFX_NB(t) static_cast<uint32>(sizeof(t) / sizeof(t[0]))
 #define NK_VFX_DRAPEAU(module) static_cast<uint32>(__builtin_offsetof(NkVfxEmetteur, module.present))
 
 			/// L'ordre de cette table EST l'ordre canonique du texte. « emetteur » ouvre un émetteur, « fin » le clôt
-			/// (mot sans champs, traité à part).
+			/// (mot sans champs, traité à part). (vfx-7) Les sections de la v2 se rangent près de ce qu'elles règlent.
 			const Section kSections[] = {
-				{"systeme", Porteur::SYSTEME, SANS_DRAPEAU, kSysteme, NK_VFX_NB(kSysteme)},
-				{"emetteur", Porteur::EMETTEUR, SANS_DRAPEAU, kEmetteur, NK_VFX_NB(kEmetteur)},
-				{"apparition", Porteur::EMETTEUR, SANS_DRAPEAU, kApparition, NK_VFX_NB(kApparition)},
-				{"vie", Porteur::EMETTEUR, SANS_DRAPEAU, kVie, NK_VFX_NB(kVie)},
-				{"mouvement", Porteur::EMETTEUR, SANS_DRAPEAU, kMouvement, NK_VFX_NB(kMouvement)},
-				{"taille", Porteur::EMETTEUR, SANS_DRAPEAU, kTaille, NK_VFX_NB(kTaille)},
-				{"couleur", Porteur::EMETTEUR, SANS_DRAPEAU, kCouleur, NK_VFX_NB(kCouleur)},
-				{"forme", Porteur::EMETTEUR, SANS_DRAPEAU, kForme, NK_VFX_NB(kForme)},
-				{"trainee", Porteur::EMETTEUR, NK_VFX_DRAPEAU(trainee), kTrainee, NK_VFX_NB(kTrainee)},
-				{"lumiere", Porteur::EMETTEUR, NK_VFX_DRAPEAU(lumiere), kLumiere, NK_VFX_NB(kLumiere)},
-				{"distorsion", Porteur::EMETTEUR, NK_VFX_DRAPEAU(distorsion), kDistorsion, NK_VFX_NB(kDistorsion)}};
+				{"systeme", Porteur::SYSTEME, SANS_DRAPEAU, kSysteme, NK_VFX_NB(kSysteme), 1, nullptr},
+				{"emetteur", Porteur::EMETTEUR, SANS_DRAPEAU, kEmetteur, NK_VFX_NB(kEmetteur), 1, nullptr},
+				{"apparition", Porteur::EMETTEUR, SANS_DRAPEAU, kApparition, NK_VFX_NB(kApparition), 1, nullptr},
+				{"vie", Porteur::EMETTEUR, SANS_DRAPEAU, kVie, NK_VFX_NB(kVie), 1, nullptr},
+				{"mouvement", Porteur::EMETTEUR, SANS_DRAPEAU, kMouvement, NK_VFX_NB(kMouvement), 1, nullptr},
+				{"courbeVitesse", Porteur::EMETTEUR, NK_VFX_DRAPEAU(courbeVitesse), kCourbeVitesse,
+				 NK_VFX_NB(kCourbeVitesse), 2, VerifierCourbeVitesse},
+				{"courbeRotation", Porteur::EMETTEUR, NK_VFX_DRAPEAU(courbeRotation), kCourbeRotation,
+				 NK_VFX_NB(kCourbeRotation), 2, VerifierCourbeRotation},
+				{"taille", Porteur::EMETTEUR, SANS_DRAPEAU, kTaille, NK_VFX_NB(kTaille), 1, nullptr},
+				{"courbeTaille", Porteur::EMETTEUR, NK_VFX_DRAPEAU(courbeTaille), kCourbeTaille, NK_VFX_NB(kCourbeTaille),
+				 2, VerifierCourbeTaille},
+				{"couleur", Porteur::EMETTEUR, SANS_DRAPEAU, kCouleur, NK_VFX_NB(kCouleur), 1, nullptr},
+				{"degrade", Porteur::EMETTEUR, NK_VFX_DRAPEAU(degrade), kDegrade, NK_VFX_NB(kDegrade), 2, VerifierDegrade},
+				{"forme", Porteur::EMETTEUR, SANS_DRAPEAU, kForme, NK_VFX_NB(kForme), 1, nullptr},
+				{"images", Porteur::EMETTEUR, NK_VFX_DRAPEAU(images), kImages, NK_VFX_NB(kImages), 2, VerifierImages},
+				{"vent", Porteur::EMETTEUR, NK_VFX_DRAPEAU(vent), kVent, NK_VFX_NB(kVent), 2, nullptr},
+				{"trainee", Porteur::EMETTEUR, NK_VFX_DRAPEAU(trainee), kTrainee, NK_VFX_NB(kTrainee), 1, nullptr},
+				{"lumiere", Porteur::EMETTEUR, NK_VFX_DRAPEAU(lumiere), kLumiere, NK_VFX_NB(kLumiere), 1, nullptr},
+				{"eclairage", Porteur::EMETTEUR, NK_VFX_DRAPEAU(eclairage), kEclairage, NK_VFX_NB(kEclairage), 2, nullptr},
+				{"distorsion", Porteur::EMETTEUR, NK_VFX_DRAPEAU(distorsion), kDistorsion, NK_VFX_NB(kDistorsion), 1,
+				 nullptr},
+				{"sousNaissance", Porteur::EMETTEUR, NK_VFX_DRAPEAU(sousNaissance), kSousNaissance,
+				 NK_VFX_NB(kSousNaissance), 2, VerifierSousNaissance},
+				{"sousMort", Porteur::EMETTEUR, NK_VFX_DRAPEAU(sousMort), kSousMort, NK_VFX_NB(kSousMort), 2,
+				 VerifierSousMort}};
 			constexpr uint32 kNbSections = NK_VFX_NB(kSections);
 
 #undef NK_VFX_CHAMP_S
 #undef NK_VFX_CHAMP_E
+#undef NK_VFX_CHAMP_E2
 #undef NK_VFX_DRAPEAU
 
 			/// Les mots des énumérations, rangés par valeur.
@@ -127,6 +308,31 @@ namespace nkentseu {
 			const char *const kDimensions[] = {"2d", "2.5d", "3d"};
 			const char *const kZones[] = {"point", "disque", "ligne", "boite"};
 			const char *const kFormes[] = {"douce", "trait", "pleine", "ruban"};
+			const char *const kInterpolations[] = {"palier", "lineaire", "lisse"}; // (vfx-7)
+
+			/// Les mots d'une énumération et leur nombre (nul : le genre n'est pas une énumération).
+			const char *const *MotsDe(Genre g, uint32 &nb) noexcept {
+				switch (g) {
+					case Genre::ESPACE:
+						nb = 2u;
+						return kEspaces;
+					case Genre::DIMENSION:
+						nb = 3u;
+						return kDimensions;
+					case Genre::ZONE:
+						nb = 4u;
+						return kZones;
+					case Genre::FORME:
+						nb = 4u;
+						return kFormes;
+					case Genre::INTERPOLATION:
+						nb = 3u;
+						return kInterpolations;
+					default:
+						nb = 0u;
+						return nullptr;
+				}
+			}
 
 			// -----------------------------------------------------------------
 			// Petits outils de texte
@@ -397,17 +603,46 @@ namespace nkentseu {
 					case Genre::ESPACE:
 					case Genre::DIMENSION:
 					case Genre::ZONE:
-					case Genre::FORME: {
+					case Genre::FORME:
+					case Genre::INTERPOLATION: {
 						const uint8 v = *p;
-						const char *const *mots = c.genre == Genre::ESPACE	   ? kEspaces
-												  : c.genre == Genre::DIMENSION ? kDimensions
-												  : c.genre == Genre::ZONE	   ? kZones
-																				   : kFormes;
-						const uint32 nb = c.genre == Genre::ESPACE ? 2u : c.genre == Genre::DIMENSION ? 3u : 4u;
+						uint32 nb = 0u;
+						const char *const *mots = MotsDe(c.genre, nb);
 						if (v >= nb) {
 							return false;
 						}
 						w.Texte(mots[v]);
+						return true;
+					}
+					case Genre::CLES: {
+						// (vfx-7) « t:v,t:v » ; une courbe invalide ne s'écrit pas.
+						const NkVfxCourbe &k = *reinterpret_cast<const NkVfxCourbe *>(p);
+						if (!NkVfxCourbeValide(k)) {
+							return false;
+						}
+						for (uint32 i = 0; i < k.nb; ++i) {
+							if (i > 0u) {
+								w.Car(',');
+							}
+							w.Reel(k.cles[i].t, sixChiffres);
+							w.Car(':');
+							w.Reel(k.cles[i].v, sixChiffres);
+						}
+						return true;
+					}
+					case Genre::CLES_COULEUR: {
+						const NkVfxDegrade &d = *reinterpret_cast<const NkVfxDegrade *>(p);
+						if (!NkVfxDegradeValide(d)) {
+							return false;
+						}
+						for (uint32 i = 0; i < d.nb; ++i) {
+							if (i > 0u) {
+								w.Car(',');
+							}
+							w.Reel(d.cles[i].t, sixChiffres);
+							w.Car(':');
+							w.Hexa8(d.cles[i].couleur);
+						}
 						return true;
 					}
 				}
@@ -463,12 +698,10 @@ namespace nkentseu {
 					case Genre::ESPACE:
 					case Genre::DIMENSION:
 					case Genre::ZONE:
-					case Genre::FORME: {
-						const char *const *mots = c.genre == Genre::ESPACE	   ? kEspaces
-												  : c.genre == Genre::DIMENSION ? kDimensions
-												  : c.genre == Genre::ZONE	   ? kZones
-																				   : kFormes;
-						const uint32 nb = c.genre == Genre::ESPACE ? 2u : c.genre == Genre::DIMENSION ? 3u : 4u;
+					case Genre::FORME:
+					case Genre::INTERPOLATION: {
+						uint32 nb = 0u;
+						const char *const *mots = MotsDe(c.genre, nb);
 						for (uint32 k = 0; k < nb; ++k) {
 							if (Egal(v, nv, mots[k])) {
 								*p = static_cast<uint8>(k);
@@ -476,6 +709,63 @@ namespace nkentseu {
 							}
 						}
 						return false;
+					}
+					case Genre::CLES:
+					case Genre::CLES_COULEUR: {
+						// (vfx-7) Une liste « t:v » séparée par des virgules, 1 à NK_VFX_CLES_MAX éléments, instants
+						// strictement croissants dans [0, 1] (vérifiés par NkVfxCourbeValide, NkVfxDegradeValide).
+						const bool couleur = c.genre == Genre::CLES_COULEUR;
+						NkVfxCourbe *courbe = couleur ? nullptr : reinterpret_cast<NkVfxCourbe *>(p);
+						NkVfxDegrade *degrade = couleur ? reinterpret_cast<NkVfxDegrade *>(p) : nullptr;
+						uint32 nb = 0u;
+						uint32 i = 0u;
+						while (i < nv) {
+							uint32 fin = i;
+							while (fin < nv && v[fin] != ',') {
+								++fin;
+							}
+							uint32 deux = i;
+							while (deux < fin && v[deux] != ':') {
+								++deux;
+							}
+							if (deux == i || deux >= fin || nb >= NK_VFX_CLES_MAX) {
+								return false; // « t:v » attendu, ou trop de clés
+							}
+							float32 t = 0.f;
+							if (!LireReel(v + i, deux - i, t)) {
+								return false;
+							}
+							const char *val = v + deux + 1u;
+							const uint32 nval = fin - deux - 1u;
+							if (couleur) {
+								degrade->cles[nb].t = t;
+								if (!LireHexa8(val, nval, degrade->cles[nb].couleur)) {
+									return false;
+								}
+							} else {
+								courbe->cles[nb].t = t;
+								if (!LireReel(val, nval, courbe->cles[nb].v)) {
+									return false;
+								}
+							}
+							++nb;
+							if (fin < nv && fin + 1u == nv) {
+								return false; // virgule finale
+							}
+							i = fin + 1u;
+						}
+						if (couleur) {
+							degrade->nb = nb;
+							for (uint32 k = nb; k < NK_VFX_CLES_MAX; ++k) {
+								degrade->cles[k] = NkVfxCleCouleur();
+							}
+							return NkVfxDegradeValide(*degrade);
+						}
+						courbe->nb = nb;
+						for (uint32 k = nb; k < NK_VFX_CLES_MAX; ++k) {
+							courbe->cles[k] = NkVfxCle();
+						}
+						return NkVfxCourbeValide(*courbe);
 					}
 				}
 				return false;
@@ -525,17 +815,26 @@ namespace nkentseu {
 			if (s.nbEmetteurs > NK_VFX_EMETTEURS_MAX) {
 				return 0u;
 			}
+			if (VerifierLiens(s) != nullptr) {
+				return 0u; // (vfx-7) une cible inconnue, soi-même ou un cycle ne s'écrivent pas
+			}
 			const bool six = MutationDemandee("vfx-format-six-chiffres");
 			Ecrivain w;
 			w.t = tampon;
 			w.cap = capacite;
-			w.Texte("nkvfx 1\n");
+			w.Texte("nkvfx "); // (vfx-7) la version écrite : NK_VFX_FORMAT_VERSION (2)
+			w.Entier(NK_VFX_FORMAT_VERSION);
+			w.Car('\n');
 			bool ok = EcrireSection(w, kSections[0], reinterpret_cast<const uint8 *>(&s), six);
 			for (uint32 e = 0; ok && e < s.nbEmetteurs; ++e) {
 				const uint8 *base = reinterpret_cast<const uint8 *>(&s.emetteurs[e]);
 				for (uint32 k = 1u; ok && k < kNbSections; ++k) {
 					if (kSections[k].drapeau != SANS_DRAPEAU && !*reinterpret_cast<const bool *>(base + kSections[k].drapeau)) {
 						continue; // module absent : pas de ligne
+					}
+					if (kSections[k].verifier != nullptr && kSections[k].verifier(base) != nullptr) {
+						ok = false; // (vfx-7) un module incohérent ne s'écrit pas
+						break;
 					}
 					ok = EcrireSection(w, kSections[k], base, six);
 				}
@@ -551,10 +850,12 @@ namespace nkentseu {
 
 		bool NkVfxLireTexte(const char *texte, uint32 taille, NkVfxSysteme &sortie, NkVfxErreurFormat *erreur) noexcept {
 			const bool laxiste = MutationDemandee("vfx-format-laxiste");
+			const bool versionIgnoree = MutationDemandee("vfx-format-version-ignoree"); // (vfx-7) contre-épreuve de F7
 			sortie = NkVfxSysteme();
 			uint32 numero = 0u;
 			const char *raison = nullptr;
 			bool entete = false;
+			uint32 version = 0u; // (vfx-7) celle de l'en-tête : 1 ou 2
 			NkVfxEmetteur *courant = nullptr;
 			uint32 i = 0u;
 			if (texte == nullptr) {
@@ -578,9 +879,11 @@ namespace nkentseu {
 				}
 				if (!entete) {
 					if (!Egal(l.mot[0], l.taille[0], "nkvfx")) {
-						raison = "en-tete « nkvfx 1 » attendu";
-					} else if (l.nb != 2u || !Egal(l.mot[1], l.taille[1], "1")) {
-						raison = "version non prise en charge (1 seulement)";
+						raison = "en-tete « nkvfx 2 » attendu";
+					} else if (l.nb != 2u || !(Egal(l.mot[1], l.taille[1], "1") || Egal(l.mot[1], l.taille[1], "2"))) {
+						raison = "version non prise en charge (1 ou 2)";
+					} else {
+						version = l.mot[1][0] == '1' ? 1u : 2u;
 					}
 					entete = true;
 					continue;
@@ -601,6 +904,10 @@ namespace nkentseu {
 				}
 				if (sec == nullptr) {
 					raison = "mot de section inconnu";
+					break;
+				}
+				if (sec->depuis > version && !versionIgnoree) {
+					raison = "section d'une version posterieure a celle de l'en-tete";
 					break;
 				}
 				uint8 *base = nullptr;
@@ -652,6 +959,10 @@ namespace nkentseu {
 						raison = "cle inconnue";
 						break;
 					}
+					if (ch->depuis > version && !versionIgnoree) {
+						raison = "cle d'une version posterieure a celle de l'en-tete";
+						break;
+					}
 					if (!LireValeur(*ch, base, mot + egal + 1u, n - egal - 1u)) {
 						raison = "valeur mal formee";
 						break;
@@ -660,13 +971,21 @@ namespace nkentseu {
 				if (raison == nullptr && sec == &kSections[1] && courant != nullptr && courant->nom[0] == '\0') {
 					raison = "emetteur sans nom";
 				}
+				// (vfx-7) Le module entier doit être cohérent (une courbe sans clé, une planche hors bornes ne se lisent
+				// pas : elles ne s'écriraient pas non plus).
+				if (raison == nullptr && sec->verifier != nullptr) {
+					raison = sec->verifier(base);
+				}
 			}
 			if (raison == nullptr && !entete) {
-				raison = "texte vide (en-tete « nkvfx 1 » attendu)";
+				raison = "texte vide (en-tete « nkvfx 2 » attendu)";
 			}
 			if (raison == nullptr && courant != nullptr) {
 				raison = "emetteur non clos (« fin » attendu)";
 				++numero; // l'erreur est à la fin du texte
+			}
+			if (raison == nullptr) {
+				raison = VerifierLiens(sortie); // (vfx-7) les cibles se jugent sur le système entier
 			}
 			if (raison != nullptr) {
 				sortie = NkVfxSysteme();

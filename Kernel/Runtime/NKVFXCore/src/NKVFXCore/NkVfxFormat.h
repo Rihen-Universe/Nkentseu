@@ -9,8 +9,27 @@
 //   champs du lot 1 (Effets/NkUnkenyVfxComposants2D.h, Scene/NkUnkenyComposants.h::NkEmetteur2D) sous leur forme
 //   commune. Courbes, images animées, sous-émetteurs et collisions viendront en version 2 du texte.
 //
+//   VERSION 2 (11/12/2026, vfx-7) : la table des champs s'allonge ; l'écriture rend « nkvfx 2 » ; la lecture prend
+//   la version 1 ET la version 2. Chaque section et chaque clé porte la version qui l'a introduite : une section ou
+//   une clé de la version 2 dans un texte « nkvfx 1 » est REFUSÉE (un texte v1 ne peut rien dire de plus qu'un v1).
+//   Ajouts de la v2 (modules facultatifs : une ligne si présents) :
+//     - les COURBES sur la vie (NkVfxCourbe.h) : courbeVitesse (multiplie la vitesse), courbeRotation (l'angle de la
+//       particule, en radians), courbeTaille (multiplie la taille début-fin), degrade (la couleur RGBA, remplace
+//       début-milieu-fin) :  « courbeTaille mode=lisse cles=0:1,0.4:1.8,1:0 », « degrade mode=lineaire
+//       cles=0:FFF0A0FF,1:6E140000 » (instant:valeur, séparés par des virgules, instants croissants dans [0, 1]) ;
+//     - les IMAGES ANIMÉES (NkVfxPlanche.h) : « images colonnes=4 lignes=4 nombre=0 cadence=0 hasard=non boucle=oui » ;
+//     - les SOUS-ÉMETTEURS (joués par NkVfxProducteur.h) : « sousMort cible=eclats nombre=8 chance=1 heritage=0.3 »,
+//       « sousNaissance ... » ; la cible est le NOM d'un autre émetteur du même système ; une cible inconnue, soi-même
+//       ou un CYCLE (a -> b -> a) sont refusés à la lecture et à l'écriture (une chaîne se termine toujours). Au
+//       contact : avec les collisions (pas encore dans le format) ;
+//     - ce que les presets d'Unkeny règlent (NkEmetteur2D <-> NkVfxEmetteur sans perte) : les clés « decalageX »,
+//       « decalageY » (apparition) et « graviteX » (mouvement, > 0 vers +x ; `gravite` reste > 0 vers le BAS, -y,
+//       convention de NkVfxApercu.h), et deux modules : « vent prise=1 souffle=0 » (absent : le vent est ignoré),
+//       « eclairage couleur= intensite= portee= scintillement= ombres= » (la lumière liée à l'émetteur). Un texte v1
+//       relu se réécrit avec ces clés à 0 (aucune ligne de module en plus).
+//
 //   Le texte, une ligne par module, des paires clé=valeur ; « # » commente jusqu'à la fin de la ligne :
-//       nkvfx 1
+//       nkvfx 2
 //       systeme graine=1 plafond=1024 espace=monde dimension=2d
 //       emetteur nom=braises
 //       apparition debit=20 duree=1 rafale=0 boucle=oui zone=point rayon=0 largeur=0
@@ -21,16 +40,16 @@
 //
 // Caractéristiques :
 //   - À L'OCTET : l'écriture est CANONIQUE (ordre fixe, tous les champs des modules présents), donc
-//     écrire(lire(écrire(s))) rend les mêmes octets que écrire(s). Et AU BIT : lire(écrire(s)) rend les mêmes valeurs,
+//     écrire(lire(écrire(s))) rend les mêmes octets que écrire(s) (un texte v1 relu se réécrit en v2). Et AU BIT : lire(écrire(s)) rend les mêmes valeurs,
 //     flottants compris. Un flottant s'écrit en décimal le plus court (6 à 9 chiffres) que la lecture rend au bit
 //     (vérifié à l'écriture : 9 chiffres suffisent toujours, voir NkVfxFormat.cpp) ; à défaut, ses bits (« b3E99999A »).
 //   - STRICTE : une clé inconnue, un nombre mal formé, une valeur hors domaine, un module hors d'un émetteur, une
-//     version autre que 1 : la lecture échoue, dit la ligne et la raison, et rend un système par défaut (rien de
+//     version autre que 1 ou 2, une courbe sans clé ou aux instants désordonnés : la lecture échoue, dit la ligne et la raison, et rend un système par défaut (rien de
 //     partiel). Une erreur de frappe ne devient jamais un réglage silencieusement ignoré.
 //   - SANS HÔTE ni allocation : le texte entre et sort par un tampon fourni par l'appelant (le fichier, c'est l'hôte).
 //     NKCore seulement (NkSnprintf, exact et sans libc, pour les décimaux).
 //
-// Banc : tests/test_format.cpp (NKVFXCore_Tests, critères F1 à F6).
+// Banc : tests/test_format.cpp (NKVFXCore_Tests, critères F1 à F7 ; F7 : la lecture des textes v1).
 // =============================================================================
 
 #pragma once
@@ -39,11 +58,14 @@
 #define __NKENTSEU_NKVFXCORE_NKVFXFORMAT_H__
 
 #include "NKCore/NkTypes.h"
+#include "NKVFXCore/NkVfxCourbe.h"
+#include "NKVFXCore/NkVfxPlanche.h"
 
 namespace nkentseu {
 	namespace vfx {
 
-		constexpr uint32 NK_VFX_FORMAT_VERSION = 1u;
+		/// La version ÉCRITE (11/12/2026, vfx-7 : 2 ; la lecture prend aussi la 1).
+		constexpr uint32 NK_VFX_FORMAT_VERSION = 2u;
 		/// Les émetteurs d'un système (un feu : flammes, braises, fumée, étincelles, lueur... ; huit suffisent au lot 2).
 		constexpr uint32 NK_VFX_EMETTEURS_MAX = 8u;
 		/// Le nom d'un émetteur, zéro final compris (octets ; l'UTF-8 passe, ni espace, ni « = », ni « # »).
@@ -89,6 +111,37 @@ namespace nkentseu {
 				bool suitEmetteur = true;
 		};
 
+		/// (vfx-7, v2) Les particules lâchées au plus par UN événement d'un sous-émetteur.
+		constexpr uint32 NK_VFX_SOUS_NOMBRE_MAX = 64u;
+
+		/// (vfx-7, v2) UN SOUS-ÉMETTEUR : à chaque événement (naissance, ou mort, d'une particule de l'émetteur qui le
+		/// porte), `nombre` particules de l'émetteur `cible` naissent là où il a lieu, si le tirage de `chance` le veut.
+		struct NkVfxModuleSous {
+				bool present = false;
+				char cible[NK_VFX_NOM_MAX] = {}; ///< le nom d'un AUTRE émetteur du même système
+				uint32 nombre = 1u;				 ///< 1 à NK_VFX_SOUS_NOMBRE_MAX particules par événement
+				float32 chance = 1.f;			 ///< [0, 1]
+				float32 heritage = 0.f;			 ///< la part de la vitesse du parent ajoutée à celle de chaque enfant
+		};
+
+		/// (vfx-7, v2) LE VENT DE L'HÔTE. Absent, les particules l'ignorent.
+		struct NkVfxModuleVent {
+				bool present = false;
+				float32 prise = 1.f;   ///< [0, 2] la part de la vitesse de l'air que prennent les particules
+				float32 souffle = 0.f; ///< m/s : la bouffée soufflée à la rafale de l'effet (0 : aucune)
+		};
+
+		/// (vfx-7, v2) LA LUMIÈRE LIÉE à l'émetteur (un feu éclaire) : UNE lumière de l'hôte, qui suit l'activité de
+		/// l'effet. À ne pas confondre avec `lumiere`, la lumière émise PAR les particules (regroupées).
+		struct NkVfxModuleEclairage {
+				bool present = false;
+				uint32 couleur = 0xFF9A48FFu; ///< RGBA
+				float32 intensite = 1.f;
+				float32 portee = 4.f;
+				float32 scintillement = 0.f; ///< [0, 1] l'amplitude du vacillement
+				bool ombres = true;
+		};
+
 		struct NkVfxEmetteur {
 				char nom[NK_VFX_NOM_MAX] = {};
 				// apparition
@@ -125,6 +178,21 @@ namespace nkentseu {
 				NkVfxModuleTrainee trainee;
 				NkVfxModuleLumiere lumiere;
 				NkVfxModuleDistorsion distorsion;
+				// --- version 2 (11/12/2026, vfx-7), ajoutés À LA FIN ---
+				// Les courbes sur la vie (NkVfxCourbe.h). Absentes, l'émetteur est celui de la v1, au bit près.
+				NkVfxCourbe courbeVitesse;	///< multiplie la vitesse (1 : inchangée)
+				NkVfxCourbe courbeRotation; ///< l'angle de la particule, en radians (sens trigonométrique)
+				NkVfxCourbe courbeTaille;	///< multiplie la taille interpolée de tailleDebut à tailleFin
+				NkVfxDegrade degrade;		///< la couleur RGBA ; présent, il remplace couleurDebut, Milieu, Fin
+				NkVfxModuleImages images;	///< la planche d'images animées (NkVfxPlanche.h)
+				NkVfxModuleSous sousNaissance; ///< à la naissance de chacune de ses particules
+				NkVfxModuleSous sousMort;	   ///< à la mort de chacune (à sa dernière position)
+				// Ce que les presets d'Unkeny règlent en plus : NkEmetteur2D <-> NkVfxEmetteur sans perte.
+				float32 graviteX = 0.f;	 ///< la composante HORIZONTALE de la gravité propre, > 0 vers +x
+				float32 decalageX = 0.f; ///< le point d'émission, depuis l'origine de l'effet
+				float32 decalageY = 0.f;
+				NkVfxModuleVent vent;
+				NkVfxModuleEclairage eclairage;
 		};
 
 		struct NkVfxSysteme {

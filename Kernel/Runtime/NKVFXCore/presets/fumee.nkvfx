@@ -1,0 +1,11 @@
+nkvfx 2
+systeme graine=1 plafond=1024 espace=monde dimension=2d
+emetteur nom=fumee graine=1 max=64
+apparition debit=10 duree=1 rafale=0 boucle=oui zone=disque rayon=0.15 largeur=0 decalageX=0 decalageY=0
+vie min=2.2 max=3.6
+mouvement vitesseMin=0.25 vitesseMax=0.55 direction=1.5707964 dispersion=0.35 gravite=-0.25 frein=0.35 graviteX=0.15
+taille debut=0.35 fin=1.6
+couleur debut=5C5C6490 milieu=6E6E7460 fin=80808200
+forme type=douce additif=non
+vent prise=1 souffle=0
+fin
