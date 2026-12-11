@@ -70,6 +70,9 @@ namespace nkentseu::converse {
 			NkString erreur;			  ///< ce qui a manque, quand `statut == 0`
 			bool viaCurl = false;
 			bool annule = false;		  ///< le lecteur du flux a demande l'arret
+			/// (11/12/2026, connexion-ia-3) Les en-tetes de la reponse (chemin NKNetwork ; vide par curl) : un serveur MCP
+			/// de l'ancienne ere y rend sa session « Mcp-Session-Id ».
+			NkVector<NkEnteteIA> entetesReponse;
 	};
 
 	using NkFluxHttpIA = nkentseu::NkFunction<bool(nkentseu::uint32, const char *, nkentseu::uint32)>;
@@ -196,6 +199,18 @@ namespace nkentseu::converse {
 #endif
 		}
 
+		/// (11/12/2026, connexion-ia-3) L'appelant a-t-il pose son propre « Content-Type » (formulaire OAuth) ? Alors le
+		/// JSON par defaut n'est PAS ajoute : deux Content-Type, et le serveur lit le premier.
+		inline bool AUnType(const NkRequeteHttpIA &rq) {
+			for (nkentseu::usize i = 0; i < rq.entetes.Size(); ++i) {
+				NkString c = rq.entetes[i].cle;
+				c.ToLower();
+				if (c == "content-type")
+					return true;
+			}
+			return false;
+		}
+
 		/// Le chemin NKNetwork (http, ou https quand TLS est compile).
 		inline void ParNKNetwork(const NkRequeteHttpIA &rq, NkResultatHttpIA &res, const NkFluxHttpIA *flux) {
 			nkentseu::net::NkHTTPClient http;
@@ -209,7 +224,8 @@ namespace nkentseu::converse {
 			r.timeoutMs = rq.delaiMs;
 			if (rq.post) {
 				r.body = rq.corps;
-				r.AddHeader("Content-Type", "application/json");
+				if (!AUnType(rq)) // (11/12/2026, connexion-ia-3) OAuth parle en formulaire : un SEUL Content-Type
+					r.AddHeader("Content-Type", "application/json");
 			}
 			for (nkentseu::usize i = 0; i < rq.entetes.Size(); ++i)
 				r.AddHeader(rq.entetes[i].cle.CStr(), rq.entetes[i].valeur.CStr());
@@ -220,6 +236,8 @@ namespace nkentseu::converse {
 			const nkentseu::net::NkHTTPResponse rep = http.Send(r);
 			res.statut = rep.statusCode;
 			res.corps = rep.body;
+			for (nkentseu::usize i = 0; i < rep.headers.Size(); ++i)
+				res.entetesReponse.PushBack({rep.headers[i].key, rep.headers[i].value});
 			res.erreur = rep.error;
 			res.annule = rep.error == "flux arrete par l'appelant";
 		}
@@ -230,7 +248,7 @@ namespace nkentseu::converse {
 			const NkString fEntetes = FichierTemporaire("entetes.txt");
 			const NkString fCorps = FichierTemporaire("corps.json");
 			NkString entetes;
-			if (rq.post)
+			if (rq.post && !AUnType(rq))
 				entetes.Append("Content-Type: application/json\n");
 			for (nkentseu::usize i = 0; i < rq.entetes.Size(); ++i) {
 				entetes.Append(rq.entetes[i].cle);
