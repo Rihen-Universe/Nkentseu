@@ -22,7 +22,8 @@
 #      macOS refuse encore, la ligne « xattr -dr » de la page, et c'est DIT ;
 #   8. NKCode doit etre VIVANT 15 s apres son lancement par LaunchServices ;
 #   9. NKCode --version, puis le Jenga embarque construit et execute un projet, depuis le bundle installe ;
-#  10. information : --selftest sans fenetre, le sceau apres usage.
+#  10. information : --selftest sans fenetre, le sceau apres usage ;
+#  11. NKCode se relance encore par un double-clic apres cet usage.
 #
 # USAGE
 #   essai-installation-mac.sh <paquet .dmg|.tar.gz> <sortie> [version de Jenga attendue]
@@ -37,6 +38,8 @@ JV="${3:-}"
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
 ECHECS=0
+BLOQUE=""
+OUVERT=""
 ARCH=$(uname -m)
 H=$(mktemp -d)
 
@@ -184,9 +187,11 @@ lancer() { # lancer <etiquette> : par LaunchServices (le double-clic), 15 s, pui
 	# encore la apres 15 s = macOS attend une decision de l'utilisateur.
 	open --stdout "$OUT/$tag.out" --stderr "$OUT/$tag.err" "$APP" > "$OUT/$tag.open.txt" 2>&1 &
 	local po=$!
+	BLOQUE=""
 	sleep 15
 	capture "$tag"
 	if kill -0 "$po" 2> /dev/null; then
+		BLOQUE=1
 		info "open attend encore apres 15 s : macOS demande une decision a l'utilisateur (fenetre de Gatekeeper, voir $tag.png)"
 		kill "$po" 2> /dev/null
 		# La fenetre reste sinon a l'ecran de l'executeur (machine jetable de la CI) et bloquerait le
@@ -200,6 +205,12 @@ lancer() { # lancer <etiquette> : par LaunchServices (le double-clic), 15 s, pui
 	log show --start "$t0" --style compact --predicate 'eventMessage CONTAINS[c] "NKCode"' 2> /dev/null | tail -80 > "$OUT/$tag.journal.txt"
 	grep -i "gatekeeper\|quarantin\|translocat\|killed\|denied\|reject\|malware\|damaged\|code signature\|not valid\|unsigned" "$OUT/$tag.journal.txt" | tail -8 | sed 's/^/INFO   journal : /'
 	for c in "$HOME"/Library/Logs/DiagnosticReports/NKCode*; do [ -f "$c" ] && cp "$c" "$OUT/" && info "rapport de plantage : $(basename "$c")"; done
+	# (2e course) Pendant que la fenetre attend, le processus EXISTE deja (traduit, en attente) : il ne
+	# compte pas comme un demarrage. Code 2 = bloque par une decision demandee a l'utilisateur.
+	if [ -n "$BLOQUE" ]; then
+		arreter
+		return 2
+	fi
 	if vivant; then
 		info "processus : $(pgrep -fl "NKCode.app/Contents/MacOS/NKCode" | head -2 | tr '\n' ' ')"
 		return 0
@@ -209,11 +220,12 @@ lancer() { # lancer <etiquette> : par LaunchServices (le double-clic), 15 s, pui
 }
 
 echo "=== 6. Premier lancement (double-clic), application en quarantaine"
-if lancer 6-premier-lancement; then
-	info "NKCode demarre DES le premier double-clic (Gatekeeper ne l'a pas arrete sur cet executeur)"
-else
-	info "NKCode ne demarre pas au premier double-clic (attendu : Gatekeeper demande l'autorisation)"
-fi
+lancer 6-premier-lancement
+case $? in
+	0) info "NKCode demarre DES le premier double-clic (Gatekeeper ne l'a pas arrete sur cet executeur)" ;;
+	2) info "premier double-clic : macOS demande l'autorisation (attendu pour une signature ad hoc, voir 6-premier-lancement.png)" ;;
+	*) info "premier double-clic : NKCode s'arrete aussitot (voir 6-premier-lancement.err et le rapport de plantage)" ;;
+esac
 arreter
 
 echo "=== 7-8. L'utilisateur autorise (« Ouvrir quand meme »), puis lance"
@@ -273,10 +285,20 @@ if [ -x "$EXE" ]; then
 		NK_COLLAB_BOUCLE_LOCALE=1 "$EXE" --selftest) > "$OUT/selftest.txt" 2>&1
 	info "--selftest (code $?) : $(grep -i "reussi\|echec\|bilan\|total" "$OUT/selftest.txt" | tail -3 | tr '\n' ' ')"
 fi
-if codesign --verify --deep --strict "$APP" > "$OUT/codesign-apres.txt" 2>&1; then
+if codesign --verify --deep --strict --verbose=4 "$APP" > "$OUT/codesign-apres.txt" 2>&1; then
 	info "sceau intact apres usage"
 else
-	info "sceau MODIFIE apres usage : $(tail -2 "$OUT/codesign-apres.txt" | tr '\n' ' ')"
+	info "sceau MODIFIE apres usage : $(grep -c "^file " "$OUT/codesign-apres.txt") fichier(s), dont : $(grep "^file " "$OUT/codesign-apres.txt" | head -6 | sed "s#$APP/##" | tr '\n' ' ')"
+fi
+# (2e course) Apres usage (Jenga, --selftest), l'application se relance-t-elle encore, comme le lendemain
+# chez l'utilisateur ? Un bundle modifie par lui-meme ne doit pas devenir « endommage ».
+if [ -n "$OUVERT" ]; then
+	if lancer 11-relance-apres-usage; then
+		ok "NKCode se relance apres usage (double-clic)"
+	else
+		ko "NKCode ne se relance plus apres usage (voir 11-relance-apres-usage.png et .err)"
+	fi
+	arreter
 fi
 if [ -n "$X" ] && [ -f "$X/NKCode/NKCode" ]; then
 	# Parcours d'avant : le dossier et son executable nu. Un double-clic dans le Finder l'ouvre dans Terminal,

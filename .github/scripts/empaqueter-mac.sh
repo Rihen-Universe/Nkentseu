@@ -133,6 +133,21 @@ if [ -n "$ICNS" ]; then
 fi
 plutil -lint "$P"
 
+# ── Bytecode Python compile d'avance ─────────────────────────────────────────
+# (11/12/2026, 2e course de essai-installation-mac) Apres un « jenga build » depuis l'application installee,
+# codesign disait « a sealed resource is missing or invalid » : Python ecrit ses __pycache__ A COTE des
+# sources (tools/jenga-src, la bibliotheque standard) s'il ne les trouve pas, donc DANS le bundle scelle.
+# Compiles ici, avec le Python embarque lui-meme, AVANT la signature : ils sont scelles avec le reste, et
+# Python ne reecrit pas un .pyc a jour (date et taille de la source, conservees par ditto et le dmg).
+PYE="$APP/Contents/Resources/tools/python-embed/bin/python3"
+if [ -x "$PYE" ]; then
+	for d in "$APP/Contents/Resources/tools/jenga-src" "$APP/Contents/Resources/tools/python-embed/lib"; do
+		# « || true » : quelques fichiers de test de la bibliotheque standard sont volontairement invalides.
+		[ -d "$d" ] && { "$PYE" -m compileall -q -j 0 "$d" > /dev/null 2>&1 || true; }
+	done
+	echo "bytecode compile : $(find "$APP/Contents/Resources/tools" -name '*.pyc' | wc -l | tr -d ' ') .pyc"
+fi
+
 # ── 3. Signature ad hoc, de l'interieur vers l'exterieur ─────────────────────
 signer() { codesign --force --sign - --timestamp=none "$1"; }
 N=0
@@ -183,7 +198,17 @@ ln -s /Applications "$ST/Applications"
 cp "$ICI/mac/Ouvrir NKCode sur Mac.txt" "$ST/LISEZ-MOI - Ouvrir NKCode.txt"
 DMG="$OUT/NKCode-$V-macos-$ARCH.dmg"
 rm -f "$DMG"
-hdiutil create -volname "NKCode $V" -srcfolder "$ST" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG" >/dev/null
+# (11/12/2026) « hdiutil: create failed - Resource busy » arrive par intermittence sur les executeurs de
+# GitHub (vu sur macos-15-intel, 2e course) : quelques essais espaces.
+for essai in 1 2 3 4 5; do
+	if hdiutil create -volname "NKCode $V" -srcfolder "$ST" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG" > /dev/null; then
+		break
+	fi
+	[ "$essai" = 5 ] && { echo "::error::hdiutil create a echoue 5 fois"; exit 1; }
+	echo "hdiutil create a echoue (essai $essai) : nouvel essai dans 15 s"
+	rm -f "$DMG"
+	sleep 15
+done
 hdiutil verify "$DMG" >/dev/null
 rm -rf "$ST"
 ls -l "$DMG"
