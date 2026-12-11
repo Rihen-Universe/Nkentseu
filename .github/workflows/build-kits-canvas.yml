@@ -26,12 +26,32 @@ on:
         required: false
         type: string
         default: ""
+      # (11/12/2026, kits-correctifs-1) le kit NKCanvasReseau pour macOS : voir le job kit-canvas-reseau.
+      kit:
+        description: "Kit a fabriquer : NKCanvas (iOS, macOS, Linux) ou NKCanvasReseau (macOS arm64 et x86_64)"
+        required: false
+        type: choice
+        options: [NKCanvas, NKCanvasReseau]
+        default: NKCanvas
+      version:
+        description: "Version du kit NKCanvasReseau (dans le kit, son LISEZMOI et le nom de l'archive)"
+        required: false
+        type: string
+        default: "1.1.0"
+      contre_epreuve:
+        description: "NKCanvasReseau : aucune, ou une contre-epreuve qui DOIT rougir (kit-sans-nkgui, exemple-sans-image)"
+        required: false
+        type: choice
+        options: [aucune, kit-sans-nkgui, exemple-sans-image]
+        default: aucune
 
 env:
   JENGA_REF_FORCEE: ${{ inputs.jenga_ref || '' }}
 
 jobs:
   kit-canvas:
+    # Sans entree `kit` (ancien lancement) ou avec NKCanvas : le job d'avant, inchange.
+    if: ${{ inputs.kit != 'NKCanvasReseau' }}
     strategy:
       fail-fast: false
       matrix:
@@ -138,6 +158,185 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kit-nkcanvas-${{ matrix.nom }}
+          path: |
+            kits/
+            journaux/
+
+  # ===========================================================================
+  # (11/12/2026, kits-correctifs-1) LE KIT NKCanvasReseau POUR macOS. Rodolf : « il y a encore des defauts sur les
+  # kits » ; l'un d'eux : pas de kit Canvas pour macOS (nkcanvasreseau-v1.0.1 n'a que Linux et Windows). Arbitrage
+  # du coordinateur (11/12) : E autorise. Lancement : gh workflow run build-kits-canvas.yml -f kit=NKCanvasReseau
+  #   [-f version=1.1.0] [-f jenga_ref=<ref de Jenga qui connait `jenga kit --kit-version`>]
+  #   [-f contre_epreuve=kit-sans-nkgui | exemple-sans-image]   (la contre-epreuve DOIT rougir)
+  # PREUVE : le kit (Debug et Release) est fabrique par scripts/MakeKit.py, puis un APPRENANT ORDINAIRE le prend :
+  # archive decompressee dans « Élève Test/Téléchargements » (espaces, accents), l'exemple MonProjetCanvas du kit
+  # copie, le kit pose dans son Kits/, `jenga build` (Debug) et `--config Release` avec le Jenga du TAG de
+  # config/JENGA_VERSION (celui des apprenants, pas la ref forcee qui fabrique le kit). L'exemple demarre en Metal,
+  # sa 30e image est ecrite en PNG (--capture, capturer-rendu.sh) et mesuree : au moins 5 % de pixels differents du
+  # fond et 8 couleurs, sinon ROUGE. Rien n'est publie : archives et SHA256 en artefacts.
+  # ===========================================================================
+  kit-canvas-reseau:
+    if: ${{ inputs.kit == 'NKCanvasReseau' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: macos-arm64
+            runner: macos-latest
+            plateforme: macOS-arm64
+          - nom: macos-x86_64
+            runner: macos-15-intel
+            plateforme: macOS-x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      NK_ENABLE_VULKAN: "0"
+      VERSION_KIT: ${{ inputs.version || '1.1.0' }}
+      CONTRE_EPREUVE: ${{ inputs.contre_epreuve || 'aucune' }}
+    steps:
+      - name: Depot Nkentseu (+ sous-modules Externals)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Version de Jenga exigee
+        id: jenga-version
+        run: |
+          V=$(grep -v '^#' config/JENGA_VERSION | tr -d '[:space:]')
+          test -n "$V" || { echo "::error::JENGA_VERSION vide ou introuvable"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/ref-jenga.sh "$V" "${JENGA_REF_FORCEE:-}"
+
+      - name: Jenga qui FABRIQUE le kit (ref forcee possible)
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: ${{ steps.jenga-version.outputs.ref }}
+          path: jenga-src
+
+      - name: Jenga de l'APPRENANT (tag v<JENGA_VERSION>, jamais la ref forcee)
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: v${{ steps.jenga-version.outputs.version }}
+          path: jenga-eleve
+
+      - name: Xcode disponible (on le DIT, on ne le suppose pas)
+        run: xcodebuild -version
+
+      - name: Construire NKCanvas, NKGui, NKAudio, NKNetwork (Debug et Release) - ${{ matrix.nom }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-src
+        run: |
+          set -u
+          mkdir -p journaux
+          for CFG in Debug Release; do
+            for B in NKCanvas NKGui NKAudio NKNetwork; do
+              J="journaux/build_${B}_${CFG}.log"
+              python3 -m Jenga build --target "$B" --config "$CFG" --platform "${{ matrix.plateforme }}" --no-daemon \
+                > "$J" 2>&1 || { echo "$B $CFG : ECHEC"; tail -60 "$J"; exit 1; }
+              echo "$B $CFG : construit ($(grep -a -c 'warning:' "$J") avertissement(s))"
+            done
+          done
+
+      - name: Extraire le kit NKCanvasReseau ${{ env.VERSION_KIT }} - ${{ matrix.nom }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-src
+        run: |
+          set -eu
+          mkdir -p sortie kits
+          python3 scripts/MakeKit.py NKCanvasReseau --platform "${{ matrix.plateforme }}" --config Debug --config Release \
+            --version "$VERSION_KIT" --sortie sortie > journaux/makekit.log 2>&1 || { tail -60 journaux/makekit.log; exit 1; }
+          Z=$(ls sortie/NKCanvasReseau-*.zip | head -1)
+          A="NKCanvasReseau-${VERSION_KIT}-${{ matrix.nom }}-appleclang-libcxx-statique.zip"
+          cp "$Z" "kits/$A"
+          grep -E "version|construit le|Cibles" sortie/Kits/NKCanvasReseau/KIT.txt || true
+          (cd kits && shasum -a 256 "$A" > "SHA256SUMS-${{ matrix.nom }}.txt" && cat "SHA256SUMS-${{ matrix.nom }}.txt")
+          echo "ARCHIVE=$PWD/kits/$A" >> "$GITHUB_ENV"
+
+      - name: Essai de l'apprenant depuis zero (archive, LISEZMOI, Jenga v${{ steps.jenga-version.outputs.version }}) - ${{ matrix.nom }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-eleve
+        run: |
+          set -u
+          ELEVE="$RUNNER_TEMP/Élève Test"
+          TEL="$ELEVE/Téléchargements"
+          DOC="$ELEVE/Documents/Cours 2D"
+          mkdir -p "$TEL" "$DOC"
+          (cd "$TEL" && unzip -q "$ARCHIVE")
+          test -f "$TEL/NKCanvasReseau/NKCanvasReseau.jenga" || { echo "::error::l'archive n'a pas NKCanvasReseau/NKCanvasReseau.jenga"; exit 1; }
+          P="$DOC/MonProjetCanvas"
+          cp -R "$TEL/NKCanvasReseau/Exemples/MonProjetCanvas" "$P"
+          cp -R "$TEL/NKCanvasReseau" "$P/Kits/"
+          if [ "$CONTRE_EPREUVE" = "kit-sans-nkgui" ]; then
+            echo "::warning title=Contre-epreuve::NKGui retire du kit de l'apprenant : le lien DOIT echouer"
+            find "$P/Kits/NKCanvasReseau/lib" -name "libNKGui.a" -print -delete
+          fi
+          cd "$P"
+          python3 -m Jenga build --no-daemon > "$GITHUB_WORKSPACE/journaux/eleve_build_defaut.log" 2>&1; r1=$?
+          python3 -m Jenga build --config Release --no-daemon > "$GITHUB_WORKSPACE/journaux/eleve_build_release.log" 2>&1; r2=$?
+          grep -a -h "\[kit " "$GITHUB_WORKSPACE"/journaux/eleve_build_*.log | sort -u
+          echo "jenga build -> $r1 ; jenga build --config Release -> $r2"
+          if [ "$r1" != 0 ] || [ "$r2" != 0 ]; then
+            tail -40 "$GITHUB_WORKSPACE"/journaux/eleve_build_*.log
+            echo "::error::l'exemple ne se construit pas avec le kit"
+            exit 1
+          fi
+          grep -a -q "\[kit NKCanvasReseau $VERSION_KIT\] charge depuis" "$GITHUB_WORKSPACE/journaux/eleve_build_defaut.log" \
+            || { echo "::error::le numero du kit ($VERSION_KIT) ne s'affiche pas au chargement"; exit 1; }
+          echo "PROJET=$P" >> "$GITHUB_ENV"
+
+      - name: L'exemple demarre et dessine (Debug et Release, Metal) - ${{ matrix.nom }}
+        run: |
+          set -u
+          cd "$PROJET"
+          N=30
+          if [ "$CONTRE_EPREUVE" = "exemple-sans-image" ]; then
+            echo "::warning title=Contre-epreuve::image demandee jamais atteinte : aucun PNG, le pas DOIT echouer"
+            N=1000000
+            export NK_CAPTURE_DELAI=20
+          fi
+          C="$GITHUB_WORKSPACE/journaux/captures"
+          mkdir -p "$C"
+          rc=0
+          for CFG in Debug Release; do
+            X=$(find Build/Bin -type f -name MonProjetCanvas -perm -u+x -path "*$CFG*" | head -1)
+            if [ -z "$X" ]; then echo "::error::MonProjetCanvas ($CFG) introuvable"; rc=1; continue; fi
+            PNG="$C/monprojetcanvas-${{ matrix.nom }}-$CFG.png"
+            bash "$GITHUB_WORKSPACE/.github/scripts/capturer-rendu.sh" "$PWD/$X" metal "$N" "$PNG" "$C" --canvas || { rc=1; continue; }
+            BMP="${PNG%.png}.bmp"
+            sips -s format bmp "$PNG" --out "$BMP" > /dev/null || { echo "::error::sips n'a pas lu $PNG"; rc=1; continue; }
+            python3 - "$BMP" "$CFG" <<'PY' || rc=1
+          import struct, sys
+          d = open(sys.argv[1], "rb").read()
+          debut = struct.unpack_from("<I", d, 10)[0]
+          l, h = struct.unpack_from("<ii", d, 18)
+          n = struct.unpack_from("<H", d, 28)[0] // 8
+          h = abs(h)
+          pas = (l * n + 3) & ~3
+          fond = d[debut:debut + 3]
+          diff, couleurs = 0, set()
+          for y in range(h):
+              b = debut + y * pas
+              for x in range(l):
+                  p = d[b + x * n:b + x * n + 3]
+                  if p != fond:
+                      diff += 1
+                  if (x + y) % 7 == 0:
+                      couleurs.add(p)
+          pc = 100.0 * diff / (l * h)
+          print("MonProjetCanvas %s : image %dx%d, %.1f %% de pixels differents du fond, %d couleurs" % (sys.argv[2], l, h, pc, len(couleurs)))
+          sys.exit(0 if pc >= 5.0 and len(couleurs) >= 8 else 1)
+          PY
+          done
+          exit $rc
+
+      - name: Artefact - kit NKCanvasReseau ${{ matrix.nom }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kit-nkcanvasreseau-${{ matrix.nom }}-${{ env.CONTRE_EPREUVE }}
           path: |
             kits/
             journaux/

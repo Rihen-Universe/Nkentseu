@@ -1,6 +1,8 @@
 # Kit NKCanvasReseau {VERSION} : NKCanvas, NKGui, NKAudio et NKNetwork
 
-Pour Windows x86_64, compilé par clang 18 et libc++ (le compilateur de NKCode, llvm-mingw), en Debug et en Release.
+Pour Windows x86_64 (clang 18 et libc++, le compilateur de NKCode, llvm-mingw) et pour macOS (AppleClang de Xcode,
+libc++), en Debug et en Release. Prenez l'archive de votre système : `...-windows-x86_64-...zip`,
+`...-macos-arm64-...zip` (Mac à puce Apple) ou `...-macos-x86_64-...zip` (Mac à processeur Intel).
 Le kit des jeux et outils 2D : une fenêtre et son dessin (NKCanvas), des widgets (NKGui), le son (NKAudio) et le
 réseau (NKNetwork, deux joueurs en réseau local). Il contient les en-têtes (`include/`), les bibliothèques
 (`lib/`), la fonction d'usage `usenkcanvasreseau()` (`NKCanvasReseau.jenga`) et un exemple (`Exemples/`).
@@ -10,6 +12,7 @@ réseau (NKNetwork, deux joueurs en réseau local). Il contient les en-têtes (`
 Version {VERSION}, à la place de NKCanvasReseau 1.0.1 (24 novembre 2026) :
 
 - Construit avec le moteur de décembre 2026.
+- Nouveau : le kit pour macOS, Mac à puce Apple (arm64) et Mac Intel (x86_64).
 - Le numéro du kit se voit : Jenga écrit `[kit NKCanvasReseau {VERSION}] charge depuis <dossier>` au chargement.
 - Un exemple prêt à construire : `Exemples/MonProjetCanvas` (un panneau, un bouton, une glissière, un champ).
 - Ce LISEZMOI : où poser le kit, comment le projet le trouve, que faire s'il est introuvable.
@@ -81,7 +84,11 @@ set NK_GPU=dediee              (ou integree, ou un numero : 0, 1...)
 jenga run
 ```
 
+Sous macOS, dans le Terminal : `export NK_GFX_BACKEND=metal` (ou opengl, software), puis `jenga run`.
+
 ## 6. Ce que le kit demande
 
-Le compilateur de NKCode (clang 18, libc++) ou llvm-mingw 18, et Jenga 2.12.0 ou plus : celui de NKCode 1.7.2
-(éprouvé avec ce kit). Ce kit est pour Windows ; le kit NKCanvasReseau pour macOS n'existe pas encore.
+- Windows : le compilateur de NKCode (clang 18, libc++) ou llvm-mingw 18, et Jenga 2.12.0 ou plus : celui de
+  NKCode 1.7.2 (éprouvé avec ce kit).
+- macOS 12 ou plus : Xcode ou ses outils en ligne de commande (`xcode-select --install`), Python 3 et Jenga 2.12.0
+  ou plus (éprouvé avec ce kit sur un Mac à puce Apple et sur un Mac Intel).

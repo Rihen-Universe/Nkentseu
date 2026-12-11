@@ -2,7 +2,9 @@
 
 (French version: `LISEZMOI.md`.)
 
-For Windows x86_64, built with clang 18 and libc++ (the NKCode compiler, llvm-mingw), in Debug and Release.
+For Windows x86_64 (clang 18 and libc++, the NKCode compiler, llvm-mingw) and for macOS (Xcode AppleClang,
+libc++), in Debug and Release. Take the archive for your system: `...-windows-x86_64-...zip`,
+`...-macos-arm64-...zip` (Apple silicon Mac) or `...-macos-x86_64-...zip` (Intel Mac).
 The kit for 2D games and tools: a window and its drawing (NKCanvas), widgets (NKGui), sound (NKAudio) and network
 (NKNetwork, two players on a local network). It holds the headers (`include/`), the libraries (`lib/`), the
 `usenkcanvasreseau()` usage function (`NKCanvasReseau.jenga`) and one example (`Exemples/`).
@@ -12,6 +14,7 @@ The kit for 2D games and tools: a window and its drawing (NKCanvas), widgets (NK
 Version {VERSION} replaces NKCanvasReseau 1.0.1 (24 November 2026):
 
 - Built with the December 2026 engine.
+- New: the macOS kit, for Apple silicon Macs (arm64) and Intel Macs (x86_64).
 - The kit number shows: Jenga prints `[kit NKCanvasReseau {VERSION}] charge depuis <folder>` when it loads the kit.
 - An example ready to build: `Exemples/MonProjetCanvas` (a panel, a button, a slider, a text field).
 - This README: where to put the kit, how the project finds it, what to do when it is not found.
@@ -82,7 +85,11 @@ set NK_GPU=dediee              (or integree, or a number: 0, 1...)
 jenga run
 ```
 
+On macOS, in the Terminal: `export NK_GFX_BACKEND=metal` (or opengl, software), then `jenga run`.
+
 ## 6. What the kit needs
 
-The NKCode compiler (clang 18, libc++) or llvm-mingw 18, and Jenga 2.12.0 or later: the one in NKCode 1.7.2
-(tested with this kit). This kit is for Windows; the NKCanvasReseau kit for macOS does not exist yet.
+- Windows: the NKCode compiler (clang 18, libc++) or llvm-mingw 18, and Jenga 2.12.0 or later: the one in
+  NKCode 1.7.2 (tested with this kit).
+- macOS 12 or later: Xcode or its command line tools (`xcode-select --install`), Python 3 and Jenga 2.12.0 or later
+  (tested with this kit on an Apple silicon Mac and on an Intel Mac).
