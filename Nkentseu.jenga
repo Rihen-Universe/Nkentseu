@@ -672,6 +672,9 @@ with workspace("Nkentseu", location="."):
         pass
     with includeprive("Kernel/AI/NKSpeech/NKSpeech.jenga"):
         pass
+    # NKMission (11/12/2026) : registre des missions de l'atelier d'agents, commande nkmission et ses bancs.
+    with includeprive("Kernel/AI/NKMission/NKMission.jenga"):
+        pass
 
     with includeprive("Kernel/AI/Applications/NKTensorDemo/NKTensorDemo.jenga"):
         pass

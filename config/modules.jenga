@@ -88,6 +88,8 @@ _REGISTRY: dict = {
     "NKGen"          : _m("NKENTSEU_GEN",           ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKAutograd", "NKNN"]),
     "NKGpt"          : _m("NKENTSEU_GPT",           ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKAutograd", "NKNN", "NKOptim", "NKFileSystem", "NKTime", "NKData"]),
     "NKSpeech"       : _m("NKENTSEU_SPEECH",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger"]),
+    # NKMission (11/12/2026) : registre des objectifs et missions de l'atelier d'agents (prive, Kernel/AI).
+    "NKMission"      : _m("NKENTSEU_MISSION",       ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKFileSystem", "NKTime", "NKThreading", "NKLogger"]),
 
     # ---- System --------------------------------------------------------------
     "NKThreading"    : _m("NKENTSEU_THREADING",    ["NKPlatform", "NKCore", "NKMemory", "NKContainers"]),
