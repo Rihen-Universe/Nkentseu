@@ -21,6 +21,7 @@
 #include "NKWindow/Core/NkWindowIdentite.h" // (19/11) l'AUMID : une identite par executable
 #include "NKPlatform/NkEnv.h" // (19/11) NK_DIRE_AUMID
 #include <stdio.h> // (19/11) NK_DIRE_AUMID : une ligne sur la sortie standard
+#include <stdlib.h> // (12/12) getenv : NK_ENTREE_MUTATION
 #include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
@@ -1205,6 +1206,23 @@ namespace nkentseu {
 		return mData.mHwnd && IsIconic(mData.mHwnd) != 0;
 	}
 
+	// (12/12/2026) LE BOUTON EST-IL ENCORE TENU ? La boucle de deplacement ou de redimensionnement du
+	// systeme attend le RELACHEMENT pour finir. Entree bouton deja leve (un clic bref sur un bord, dont
+	// l'appui et le relachement sont arrives ensemble), elle attendait un relachement deja passe : la
+	// fenetre restait collee au curseur, figee pour l'utilisateur, jusqu'au clic suivant.
+	// `GetAsyncKeyState` lit l'etat physique ; les boutons inverses (gaucher) sont pris en compte.
+	// Contre-epreuve : NK_ENTREE_MUTATION=perdu (on entre dans la boucle quoi qu'il arrive).
+	static bool NkWin32_BoutonGaucheTenu() {
+		static const bool mutation = []() {
+			const char *v = getenv("NK_ENTREE_MUTATION");
+			return v && v[0] == 'p';
+		}();
+		if (mutation)
+			return true;
+		const int touche = GetSystemMetrics(SM_SWAPBUTTON) ? VK_RBUTTON : VK_LBUTTON;
+		return (GetAsyncKeyState(touche) & 0x8000) != 0;
+	}
+
 	void NkWindow::BeginDragMove() {
 		// Hand-off natif : l'OS prend la main sur le deplacement (snap Aero inclus).
 		// Indispensable pour une barre de titre custom (fenetre sans bordure).
@@ -1215,6 +1233,8 @@ namespace nkentseu {
 								   "BeginDragMove appele sur une fenetre creee movable=false : ignore");
 			return;
 		}
+		if (!NkWin32_BoutonGaucheTenu())
+			return;
 		POINT souris;
 		GetCursorPos(&souris);
 		// (05/11) Rodolf : la fenetre agrandie ne se deplace pas. Comme VS Code : tirer sa barre de titre la restaure sous le
@@ -1755,6 +1775,8 @@ namespace nkentseu {
 								   "BeginResize appele sur une fenetre creee resizable=false : ignore");
 			return;
 		}
+		if (!NkWin32_BoutonGaucheTenu())
+			return;
 		WPARAM ht = HTCAPTION;
 		switch (edge) {
 			case NkResizeEdge::Left:
