@@ -1,0 +1,49 @@
+NKCode sur Mac : l'installer, puis l'ouvrir la première fois
+============================================================
+AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen
+
+1. Le bon paquet. Menu Pomme, puis « À propos de ce Mac » :
+   - « Puce Apple » (M1, M2, M3, M4...) : prends le dmg « arm64 » ;
+   - « Processeur Intel » : prends le dmg « x86_64 ».
+
+2. Glisse l'icône NKCode sur le dossier Applications, dans cette fenêtre.
+   Puis éjecte « NKCode » dans la barre latérale du Finder.
+
+3. La première fois, macOS dit qu'il ne peut pas vérifier NKCode.
+   Ce n'est pas une panne : NKCode n'est pas notarisé par Apple (il faudrait un
+   compte payant). Tu l'autorises UNE fois, ensuite il s'ouvre normalement.
+
+   macOS 12, 13 et 14 :
+     dans Applications, clic droit (ou Contrôle + clic) sur NKCode, puis
+     « Ouvrir », puis « Ouvrir » dans la fenêtre qui s'affiche.
+
+   macOS 15 et plus récent :
+     double-clique sur NKCode, puis « Terminé » ;
+     ouvre Réglages Système, puis « Confidentialité et sécurité » ;
+     descends jusqu'à « NKCode a été bloqué » et clique « Ouvrir quand même » ;
+     confirme avec ton mot de passe.
+
+4. Si macOS dit que NKCode « est endommagé », ou si rien ne s'ouvre :
+   ouvre Terminal (Applications, Utilitaires) et tape cette ligne, puis Entrée :
+
+     xattr -dr com.apple.quarantine /Applications/NKCode.app
+
+   Puis ouvre NKCode.
+
+5. Pour construire et exécuter tes projets, NKCode utilise les outils de
+   ligne de commande d'Apple. Une seule fois, dans Terminal :
+
+     xcode-select --install
+
+
+NKCode on a Mac: install it, then open it the first time
+--------------------------------------------------------
+1. Apple menu, About This Mac: "Apple chip" takes the arm64 dmg, "Intel" the x86_64 dmg.
+2. Drag NKCode onto the Applications folder in this window, then eject "NKCode".
+3. The first time, macOS says it cannot verify NKCode (it is not notarized by Apple).
+   macOS 12 to 14: right-click NKCode in Applications, Open, then Open again.
+   macOS 15 and later: double-click NKCode, Done, then System Settings, Privacy & Security,
+   "NKCode was blocked", Open Anyway, and confirm with your password.
+4. If macOS says NKCode "is damaged" or nothing opens, run in Terminal:
+     xattr -dr com.apple.quarantine /Applications/NKCode.app
+5. To build and run projects, install Apple's command line tools once: xcode-select --install
