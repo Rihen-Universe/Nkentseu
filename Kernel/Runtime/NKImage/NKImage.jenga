@@ -45,6 +45,9 @@ with project("NKImage"):
         "src/NKImage/Codecs/GIF/NkGIFCodec.cpp",
         "src/NKImage/Codecs/ICO/NkICOCodec.cpp",
         "src/NKImage/Codecs/WEBP/NkWebPCodec.cpp",
+        "src/NKImage/Codecs/WEBP/NkWebPDecodeur.cpp",
+        # Le décodeur VP8, partagé par les images WebP et les vidéos (NKMedia).
+        "src/NKImage/Codecs/VP8/NkVp8Decoder.cpp",
         # SVG (reecrit from scratch 2026-05-19 inspire NanoSVG, mono-fichier)
         # NkSVGDOM.cpp + NkSVGRenderer.cpp retires (pipeline DOM inutilise).
         "src/NKImage/Codecs/SVG/NkSVGCodec.cpp",

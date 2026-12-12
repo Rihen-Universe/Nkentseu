@@ -50,6 +50,7 @@
 #include "NKImage/Codecs/EXR/NkEXRCodec.h"
 #include "NKImage/Codecs/PPM/NkPPMCodec.h"
 #include "NKImage/Codecs/QOI/NkQOICodec.h"
+#include "NKImage/Codecs/WEBP/NkWebPCodec.h"
 #include "NKImage/Codecs/GIF/NkGIFCodec.h"
 #include "NKImage/Codecs/ICO/NkICOCodec.h"
 #include "NKImage/Codecs/SVG/NkSVGCodec.h"
@@ -1513,6 +1514,7 @@ namespace nkentseu {
 	 *   ICO  : 00 00 01/02 00
 	 *   HDR  : 23 3F         (#?)
 	 *   EXR  : 76 2F 31 01   (little-endian 0x01312F76)
+	 *   WebP : "RIFF", quatre octets de taille, "WEBP"
 	 *   PPM/PGM/PBM : P1..P6
 	 *   TGA  : détection heuristique (champ image type octet 2)
 	 *   SVG  : balise <?xml ou <svg dans les 256 premiers octets
@@ -1556,6 +1558,11 @@ namespace nkentseu {
 		// ── OpenEXR : magic 0x01312F76 (little-endian : 76 2F 31 01) ─────────
 		if (size >= 4 && data[0] == 0x76 && data[1] == 0x2F && data[2] == 0x31 && data[3] == 0x01)
 			return NkImageFormat::NK_EXR;
+
+		// ── WebP : "RIFF", la taille, puis "WEBP" ─────────────────────────────
+		if (size >= 12 && data[0] == 'R' && data[1] == 'I' && data[2] == 'F' && data[3] == 'F' && data[8] == 'W' &&
+			data[9] == 'E' && data[10] == 'B' && data[11] == 'P')
+			return NkImageFormat::NK_WEBP;
 
 		// ── PBM/PGM/PPM : commence par "P" suivi d'un chiffre 1..6 ────────────
 		if (size >= 2 && data[0] == 'P' && data[1] >= '1' && data[1] <= '6') {
@@ -1673,6 +1680,9 @@ namespace nkentseu {
 				break;
 			case NkImageFormat::NK_SVG:
 				img = NkSVGCodec::Decode(data, size);
+				break;
+			case NkImageFormat::NK_WEBP:
+				img = NkWebPCodec::Decode(data, size);
 				break;
 			default:
 				return img; // format inconnu : image invalide
@@ -1983,6 +1993,8 @@ namespace nkentseu {
 			return SaveQOI(path);
 		if (nkEq(ext, "gif"))
 			return SaveGIF(path);
+		if (nkEq(ext, "webp"))
+			return SaveWebP(path, true, quality);
 		return false; // extension non reconnue
 	}
 
@@ -2074,11 +2086,17 @@ namespace nkentseu {
 	}
 
 	/**
-	 * SaveWebP — non implémenté.
-	 * Nécessiterait libwebp ou une implémentation custom VP8/VP8L.
+	 * Encode en WebP et écrit sur disque. Toujours SANS PERTE : l'écriture avec pertes
+	 * n'existe pas encore, `lossless` et `quality` sont gardés pour elle.
 	 */
-	bool NkImage::SaveWebP(const char *, bool, int32) const noexcept {
-		return false;
+	bool NkImage::SaveWebP(const char *path, bool lossless, int32 quality) const noexcept {
+		uint8 *data = nullptr;
+		usize size = 0;
+		if (!NkWebPCodec::Encode(*this, data, size, lossless, quality))
+			return false;
+		bool ok = nkWF(path, data, size);
+		nkFree(data);
+		return ok;
 	}
 
 	/**

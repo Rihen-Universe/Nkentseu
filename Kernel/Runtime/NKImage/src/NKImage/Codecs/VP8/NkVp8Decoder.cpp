@@ -1,6 +1,10 @@
 // =============================================================================
-// NKMedia/Codecs/Video/VP8/NkVp8Decoder.cpp
+// NKImage/Codecs/VP8/NkVp8Decoder.cpp
 // -----------------------------------------------------------------------------
+// (12/12/2026) Descendu de NKMedia/Codecs/Video/VP8 vers NKImage/Codecs/VP8 : une image
+// WebP avec pertes EST une image clé VP8, et NKMedia dépend de NKImage, pas l'inverse.
+// Les vidéos s'en servent toujours, par les en-têtes de renvoi restés dans NKMedia.
+//
 // Brique 3 : en-tête compressé complet (RFC 6386 §9.2-9.11). Ordre des champs et
 // logique VÉRIFIÉS contre le décodeur de référence libvpx (vp8/decoder/decodeframe.c
 // `vp8_decode_frame` + vp8/decoder/decodemv.c `mb_mode_mv_init`), pas seulement la
@@ -10,18 +14,18 @@
 //
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
-#include "NKMedia/Codecs/Video/VP8/NkVp8Decoder.h"
-#include "NKMedia/Codecs/Video/VP8/NkVp8Tables.inc"
-#include <cstring>
+#include "NKImage/Codecs/VP8/NkVp8Decoder.h"
+#include "NKImage/Codecs/VP8/NkVp8Tables.inc"
+#include "NKMemory/NkFunction.h"
 
 namespace nkentseu {
 	namespace media {
 
 		void NkVp8ResetFrameContext(NkVp8FrameContext &fc) {
-			memcpy(fc.coefProbs, kVp8DefaultCoefProbs, sizeof(fc.coefProbs));
-			memcpy(fc.yModeProb, kVp8YModeProb, sizeof(fc.yModeProb));
-			memcpy(fc.uvModeProb, kVp8UvModeProb, sizeof(fc.uvModeProb));
-			memcpy(fc.mvContext, kVp8DefaultMvContext, sizeof(fc.mvContext));
+			memory::NkCopy(fc.coefProbs, kVp8DefaultCoefProbs, sizeof(fc.coefProbs));
+			memory::NkCopy(fc.yModeProb, kVp8YModeProb, sizeof(fc.yModeProb));
+			memory::NkCopy(fc.uvModeProb, kVp8UvModeProb, sizeof(fc.uvModeProb));
+			memory::NkCopy(fc.mvContext, kVp8DefaultMvContext, sizeof(fc.mvContext));
 		}
 
 		bool NkVp8ParseCompressedHeader(NkVp8BoolDecoder &bd, bool keyFrame, NkVp8FrameHeader &out,
@@ -855,6 +859,18 @@ namespace nkentseu {
 									   const NkVp8LoopFilterDeltas &lfDeltas,
 									   const NkVector<NkVp8MbModeInfo> &mbInfo, int32 width,
 									   int32 height, NkVp8Image &out) {
+			return NkVp8ReconstructKeyFrame(&tokenBd, 1, fc, hdr, nullptr, lfDeltas, mbInfo, width,
+											height, out);
+		}
+
+		bool NkVp8ReconstructKeyFrame(NkVp8BoolDecoder *tokenBds, int32 nbTokenBds,
+									   const NkVp8FrameContext &fc, const NkVp8FrameHeader &hdr,
+									   const NkVp8Segmentation *seg,
+									   const NkVp8LoopFilterDeltas &lfDeltas,
+									   const NkVector<NkVp8MbModeInfo> &mbInfo, int32 width,
+									   int32 height, NkVp8Image &out) {
+			if (!tokenBds || nbTokenBds < 1 || (nbTokenBds & (nbTokenBds - 1)) != 0)
+				return false;
 			const int32 mbCols = (width + 15) / 16;
 			const int32 mbRows = (height + 15) / 16;
 			if (mbCols <= 0 || mbRows <= 0)
@@ -862,9 +878,8 @@ namespace nkentseu {
 			const int32 miStride = mbCols + 1;
 			if (mbInfo.Size() < (uint64)((mbRows + 1) * miStride))
 				return false;
-			// Segmentation par macrobloc non gérée à ce stade (aucun de nos flux de test ne
-			// l'active) : on refuse proprement plutôt que de produire des pixels faux.
-			if (hdr.segmentationEnabled)
+			// Une image segmentée sans ses réglages de segment donnerait des pixels faux : refus.
+			if (hdr.segmentationEnabled && !seg)
 				return false;
 
 			// Buffers avec bordure : 1 pixel à gauche, 1 ligne au-dessus, marge à droite
@@ -904,8 +919,19 @@ namespace nkentseu {
 			initBorders(out.U(), out.uvStride, cW, cH);
 			initBorders(out.V(), out.uvStride, cW, cH);
 
-			NkVp8Dequant dq;
-			NkVp8ComputeDequant(hdr, hdr.baseQIndex, dq);
+			// Quantification et niveau de filtre de chaque segment (§9.3) ; sans segmentation,
+			// tous les macroblocs portent le segment 0 et prennent les valeurs de l'image.
+			NkVp8Dequant dqs[4];
+			int32 niveaux[4];
+			for (int32 s = 0; s < 4; ++s) {
+				int32 q = hdr.baseQIndex, f = hdr.filterLevel;
+				if (hdr.segmentationEnabled) {
+					q = seg->featureData[0][s] + (seg->absDelta ? 0 : q);
+					f = seg->featureData[1][s] + (seg->absDelta ? 0 : f);
+				}
+				NkVp8ComputeDequant(hdr, q, dqs[s]);
+				niveaux[s] = f < 0 ? 0 : (f > 63 ? 63 : f);
+			}
 
 			NkVector<NkVp8EntropyContext> aboveCtx;
 			aboveCtx.Resize((uint64)mbCols);
@@ -924,8 +950,10 @@ namespace nkentseu {
 
 			for (int32 r = 0; r < mbRows; ++r) {
 				NkVp8EntropyContext leftCtx;
+				NkVp8BoolDecoder &tokenBd = tokenBds[r & (nbTokenBds - 1)];
 				for (int32 c = 0; c < mbCols; ++c) {
 					const NkVp8MbModeInfo &mi = mbInfo[(uint64)(r + 1) * miStride + (c + 1)];
+					const NkVp8Dequant &dq = dqs[mi.segmentId & 3];
 					const bool isBPred = (mi.yMode == kVp8MbBPred);
 					const bool upAvail = (r != 0);
 					const bool leftAvail = (c != 0);
@@ -1057,12 +1085,12 @@ namespace nkentseu {
 						const NkVp8MbModeInfo &mi = mbInfo[(uint64)(r + 1) * miStride + (c + 1)];
 						const bool isBPred = (mi.yMode == kVp8MbBPred);
 
-						// Niveau par MB (image clé, sans segmentation) : niveau de base +
+						// Niveau par MB (image clé) : niveau de base du segment +
 						// ajustements par référence/mode si activés — B_PRED a son propre
 						// delta de mode, les autres modes intra n'en ont pas.
-						int32 lvl = hdr.filterLevel;
+						int32 lvl = niveaux[mi.segmentId & 3];
 						if (hdr.lfDeltaEnabled) {
-							int32 lvlRef = hdr.filterLevel + lfDeltas.refLfDeltas[0]; // [0] = INTRA
+							int32 lvlRef = lvl + lfDeltas.refLfDeltas[0]; // [0] = INTRA
 							if (isBPred)
 								lvlRef += lfDeltas.modeLfDeltas[0]; // [0] = B_PRED
 							lvl = lvlRef < 0 ? 0 : (lvlRef > 63 ? 63 : lvlRef);
@@ -2046,6 +2074,63 @@ namespace nkentseu {
 			if (!hdr.refreshEntropyProbs)
 				st.fc = st.fcSaved;
 
+			return true;
+		}
+
+		// ── Une image clé seule (12/12/2026) ─────────────────────────────────────
+		bool NkVp8DecodeStillImage(const uint8 *data, usize size, NkVp8Image &out) {
+			NkVp8FrameTag tag;
+			if (!NkVp8ParseFrameTag(data, size, tag) || !tag.keyFrame || tag.version > 3)
+				return false;
+			if (tag.width <= 0 || tag.height <= 0 || tag.firstPartSize == 0)
+				return false;
+			if ((usize)tag.firstPartSize > size - tag.headerSize)
+				return false;
+
+			NkVp8BoolDecoder bd(data + tag.headerSize, (usize)tag.firstPartSize);
+			NkVp8FrameContext fc;
+			NkVp8Segmentation seg;
+			NkVp8LoopFilterDeltas lfDeltas;
+			NkVp8FrameHeader hdr;
+			if (!NkVp8ParseCompressedHeader(bd, true, hdr, fc, seg, lfDeltas))
+				return false;
+
+			NkVector<NkVp8MbModeInfo> mbInfo;
+			if (!NkVp8DecodeKeyFrameModes(bd, hdr, seg, (tag.width + 15) / 16, (tag.height + 15) / 16, mbInfo))
+				return false;
+
+			// §9.5 : les tailles des partitions (3 octets chacune), sauf celle de la dernière,
+			// qui va jusqu'au bout des données.
+			const int32 nb = 1 << hdr.log2NbrOfDctPartitions;
+			const uint8 *tailles = data + tag.headerSize + tag.firstPartSize;
+			usize reste = size - tag.headerSize - (usize)tag.firstPartSize;
+			const usize enTetes = (usize)(3 * (nb - 1));
+			if (reste <= enTetes)
+				return false;
+			const uint8 *p = tailles + enTetes;
+			reste -= enTetes;
+			NkVp8BoolDecoder tokenBds[8];
+			for (int32 i = 0; i < nb; ++i) {
+				usize n = reste;
+				if (i + 1 < nb) {
+					n = (usize)tailles[3 * i] | ((usize)tailles[3 * i + 1] << 8) | ((usize)tailles[3 * i + 2] << 16);
+					if (n > reste)
+						return false;
+				}
+				tokenBds[i].Init(p, n);
+				p += n;
+				reste -= n;
+			}
+			if (!NkVp8ReconstructKeyFrame(tokenBds, nb, fc, hdr, &seg, lfDeltas, mbInfo, tag.width, tag.height, out))
+				return false;
+
+			// Un flux tronqué se lit « sans erreur » : le décodeur booléen sert des zéros passé
+			// la fin. Deux ou trois octets d'avance sont normaux ; davantage, non.
+			if (bd.overreadBytes > 4)
+				return false;
+			for (int32 i = 0; i < nb; ++i)
+				if (tokenBds[i].overreadBytes > 4)
+					return false;
 			return true;
 		}
 

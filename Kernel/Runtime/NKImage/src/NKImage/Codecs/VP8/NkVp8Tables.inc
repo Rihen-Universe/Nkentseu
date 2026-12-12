@@ -1,6 +1,10 @@
 // =============================================================================
-// NKMedia/Codecs/Video/VP8/NkVp8Tables.inc
+// NKImage/Codecs/VP8/NkVp8Tables.inc
 // -----------------------------------------------------------------------------
+// (12/12/2026) Descendu de NKMedia/Codecs/Video/VP8 vers NKImage/Codecs/VP8 : une image
+// WebP avec pertes EST une image clé VP8, et NKMedia dépend de NKImage, pas l'inverse.
+// Les vidéos s'en servent toujours, par les en-têtes de renvoi restés dans NKMedia.
+//
 // Tables normatives VP8 (RFC 6386) EXTRAITES PAR SCRIPT depuis le source de
 // reference libvpx (webmproject/libvpx, BSD), PAS transcrites a la main (regle du
 // projet apres les bugs de table du decodeur H.264 -- voir ROADMAP NKMedia).

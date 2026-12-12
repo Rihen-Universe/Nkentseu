@@ -149,6 +149,7 @@ namespace nkentseu {
 		NK_ICO,	 ///< Windows Icon (.ico)
 		NK_SVG,	 ///< Scalable Vector Graphics (.svg) — rastérisé via NkSVGCodec
 		NK_EXR,	 ///< OpenEXR (.exr) — RGB96F / RGBA128F via NkEXRCodec
+		NK_WEBP, ///< WebP (.webp), avec ou sans pertes, transparence comprise
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────────
