@@ -102,6 +102,27 @@ namespace nkentseu {
 				void ClearMouseButtonEvents() noexcept {
 					fileBoutonsN = 0;
 				}
+				/// (12/12) LE RELACHEMENT QUI NE VIENDRA PAS. La fenetre perd le clavier, ou le systeme
+				/// prend la souris (deplacement, redimensionnement natifs) : c'est lui qui recoit le
+				/// relachement, pas nous. Sans ceci `mouseDown` restait vrai jusqu'au clic suivant, et
+				/// l'application croyait tenir un geste sans fin.
+				/// ⚠️ LA POSITION SORT DE LA FENETRE : un bouton valide au relachement ne doit pas
+				///    prendre cet abandon pour un clic. Le prochain mouvement la ramene.
+				/// Rend le nombre de boutons qui etaient tenus.
+				int32 RelacherBoutons() noexcept {
+					int32 tenus = 0;
+					fileBoutonsN = 0;
+					for (int32 i = 0; i < 3; ++i)
+						if (mouseDown[i]) {
+							mouseDown[i] = false;
+							++tenus;
+						}
+					if (tenus > 0) {
+						mousePos = {-100000.f, -100000.f};
+						posForcee = false;
+					}
+					return tenus;
+				}
 				float32 clickTime[3] = {-1.f, -1.f, -1.f}; ///< temps depuis le dernier clic (détection interne)
 				NkVec2 clickPos[3] = {}; ///< POSITION du dernier clic — cf. kDblMaxDist
 				/// Écart maximal, en pixels, entre deux clics pour qu'ils forment un
