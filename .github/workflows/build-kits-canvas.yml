@@ -271,7 +271,7 @@ jobs:
           cp -R "$TEL/NKCanvasReseau" "$P/Kits/"
           if [ "$CONTRE_EPREUVE" = "kit-sans-nkgui" ]; then
             echo "::warning title=Contre-epreuve::NKGui retire du kit de l'apprenant : le lien DOIT echouer"
-            find "$P/Kits/NKCanvasReseau/lib" -name "libNKGui.a" -print -delete
+            find "$P/Kits/NKCanvasReseau/lib" -name "NKGui.a" -print -delete
           fi
           cd "$P"
           # Le shell des pas est `bash -e` : sans « || », un echec de jenga arretait le pas AVANT r1=$?, sans
