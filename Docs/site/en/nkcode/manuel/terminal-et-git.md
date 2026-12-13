@@ -8,6 +8,10 @@ cles: terminal powershell shell git commit push pull branch history conflict sta
 
 ## The terminal
 
+![The Terminal panel: the shell tab, the button that opens a new terminal and the output of Jenga.](images/terminal.webp)
+
+In the picture: **1** the shell tab; **2** the **+** button, for another terminal; **3** the output of the `jenga` command.
+
 The terminal is a real terminal: **PowerShell** on Windows, your shell on Linux and macOS. It opens in the folder of your workspace. Type your commands as anywhere else: `git`, `jenga`, your programs.
 
 - The terminal button, in the small strip at the bottom left, opens or closes the panel. When you fold it away, another click brings it back as it was.
@@ -21,7 +25,13 @@ The program started by **Run** does not write in the terminal, but in the **Outp
 
 ## The Git panel
 
+![The Git panel: the branch, the fetch, pull and push buttons, the commit message, the staged files and the history.](images/git-panneau.webp)
+
+In the picture: **1** the branch, with what you are ahead and behind; **2** fetch, pull, push; **3** the message and the commit button; **4** the staged and unstaged files; **5** the history.
+
 ![The Git panel, showing the detail of a commit: the author, the message, the list of changed files and the differences line by line.](images/git.webp)
+
+In the picture: **1** the **Back** button to the list; **2** the author, the date and the identifier; **3** the commit message; **4** the changed files; **5** the difference of the chosen file, removed line in red and added line in green.
 
 The **Git** button of the left column opens the version control of the workspace. What you see comes from real `git` commands: the panel invents nothing. If Git is not installed, or if the folder is not a repository, the panel tells you with Git's own message, and offers **Create a repository here (git init)**.
 

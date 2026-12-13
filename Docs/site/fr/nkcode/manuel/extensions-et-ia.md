@@ -8,6 +8,10 @@ cles: extensions catalogue nkext thème snippet langage installer désinstaller 
 
 ## Les extensions
 
+![La vue Extensions de NKCode : la recherche, les onglets Installées et Catalogue, et la liste des extensions installées.](images/extensions.webp)
+
+Sur l'image : **1** le bouton de la vue Extensions ; **2** la recherche ; **3** les onglets **Installées** et **Catalogue** ; **4** une extension, avec son nom, sa version et ce qu'elle apporte ; **5** le bouton **Désinstaller**.
+
 Une extension ajoute quelque chose à NKCode : un thème, des extraits de code, des configurations d'exécution, un langage. Le bouton **Extensions** de la colonne de gauche ouvre leur vue.
 
 ### Ce qui est installé
@@ -27,6 +31,10 @@ L'onglet **Catalogue** liste les extensions publiées, par catégorie : thèmes,
 Les thèmes des extensions apparaissent ensuite dans **Réglages > Thème**, à côté des thèmes de NKCode. Voir [Réglages et raccourcis](@/manuel/reglages-et-raccourcis).
 
 ## L'assistant IA
+
+![Le panneau de l'assistant IA avec la liste des modèles ouverte.](images/assistant.webp)
+
+Sur l'image : **1** la famille d'IA ; **2** l'historique et la nouvelle conversation ; **3** la liste des modèles de la famille ; **4** la zone où tu écris ; **5** le modèle choisi ; **6** le mode (par exemple Agent) ; **7** le bouton d'envoi.
 
 L'assistant est un panneau qui s'ouvre à droite de la fenêtre. Ouvre-le avec **Ctrl+Maj+A**, avec le bouton de la petite bande, ou avec le menu **IA > Basculer l'assistant IA**.
 

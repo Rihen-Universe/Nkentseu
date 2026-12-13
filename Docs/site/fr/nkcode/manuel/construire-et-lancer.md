@@ -10,6 +10,10 @@ NKCode ne compile pas lui-même : il demande à **Jenga** de le faire, puis il t
 
 ## Choisir la cible
 
+![La barre de construction : la pilule de cible, Démarrer, Déboguer, Construire, Reconstruire tout, Nettoyer et Tests.](images/barre-construire.webp)
+
+Sur l'image, de gauche à droite : **1** la pilule de cible ; **2** Démarrer ; **3** Déboguer ; **4** Construire ; **5** Reconstruire tout ; **6** Nettoyer ; **7** Tests.
+
 La **pilule de cible**, dans la barre du haut, dit ce que **Démarrer** va construire et lancer. Un clic l'ouvre. Elle propose quatre choix :
 
 - le **projet** : un workspace en contient parfois plusieurs, comme une bibliothèque, un outil et un jeu. Choisis celui à construire, ou tous ;
@@ -42,6 +46,10 @@ Le **triangle vert** (ou **Ctrl+R**) reconstruit ce qui a changé, puis lance to
 Le menu **Exécuter** contient les mêmes gestes avec leurs noms complets : **Exécuter**, **Arrêter**, **Construire**, **Recompiler de zéro**, **Nettoyer**, **Exécuter les tests**, et **Extraire un kit…**.
 
 ## Lire la sortie et les problèmes
+
+![Le panneau Problèmes ouvert : le filtre, les compteurs d'erreurs et d'avertissements, la liste par fichier et le nombre d'erreurs dans la barre d'état.](images/problemes-panneau.webp)
+
+Sur l'image : **1** le filtre ; **2** le nombre d'erreurs et d'avertissements ; **3** la liste, groupée par fichier ; **4** le bouton du panneau, avec le total ; **5** les erreurs, rappelées dans la barre d'état.
 
 Les deux panneaux se trouvent dans la petite bande en bas à gauche.
 

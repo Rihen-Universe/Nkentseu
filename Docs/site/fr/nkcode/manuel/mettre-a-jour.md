@@ -10,7 +10,13 @@ Tout se passe dans le menu **Aide > Mettre à jour**. Il contient quatre entrée
 
 ![Le sous-menu Mettre à jour du menu Aide : En ligne, Mettre à jour depuis un dossier ou un zip, Revenir à la version précédente, Mettre a jour Jenga.](images/maj.webp)
 
+Sur l'image : **1** En ligne ; **2** depuis un dossier ou un zip ; **3** revenir à la version précédente ; **4** mettre à jour Jenga.
+
 ## En ligne
+
+![Le chemin d'une mise à jour en ligne : lire la liste, télécharger, vérifier, redémarrer, nouvelle version.](images/maj-chemin.webp)
+
+Le chemin se lit de gauche à droite. À l'étape **3**, une archive qui ne correspond pas est refusée : rien n'est installé.
 
 C'est le chemin normal. L'entrée **En ligne** montre l'état à côté de son nom.
 

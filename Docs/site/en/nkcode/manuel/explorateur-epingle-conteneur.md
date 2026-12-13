@@ -23,6 +23,10 @@ A click on a sticky line moves the cursor there and scrolls it just below the sc
 
 ## The container folder
 
+![An open container folder: the list of workspaces found in the subfolders, above the tree.](images/conteneur.webp)
+
+In the picture: **1** the workspaces found in the subfolders; **2** the tree of the container folder.
+
 You open a folder that **contains** your workspace without being one (for example `D:/Travail/Nkentseu`, whose
 workspace is `Nkentseu/Nkentseu.jenga`). Before 1.7.2, NKCode then fell back to "single file" mode: clangd with no
 include path at all, and dozens of false errors ("'Noge/Core/NkApplication.h' file not found", then "NkDirectory

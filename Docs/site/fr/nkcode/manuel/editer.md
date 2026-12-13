@@ -25,6 +25,10 @@ Chaque fichier ouvert a son onglet. Un point sur l'onglet dit que le fichier a d
 
 ## L'éditeur
 
+![L'éditeur avec un fichier C++ ouvert : l'arbre, l'onglet, le chemin du fichier, les numéros de ligne, la minicarte et la ligne courante.](images/editeur.webp)
+
+Sur l'image : **1** l'arbre des fichiers ; **2** l'onglet du fichier (le point dit qu'il n'est pas enregistré) ; **3** le chemin du fichier ; **4** les numéros de ligne (la gouttière) ; **5** la minicarte ; **6** la ligne courante.
+
 Le curseur se pose où tu cliques. La coloration suit le langage du fichier. Les traits verticaux discrets sont les guides d'indentation, un par niveau.
 
 | Geste | Touches |
@@ -61,6 +65,10 @@ Le menu **Édition** contient tous ces gestes, plus **Couper**, **Copier**, **Co
 À gauche du texte, la gouttière montre les numéros de ligne, les flèches pour **replier** un bloc, et la colonne des **points d'arrêt**. Un clic dans cette colonne, ou **F9**, pose un point d'arrêt sur la ligne. Voir [Construire et lancer](@/manuel/construire-et-lancer) pour déboguer.
 
 ### Les problèmes dans le code
+
+![Un avertissement dans l'éditeur : la marque dans la gouttière, le mot souligné, le message en ligne et le compteur en haut à droite.](images/editeur-problemes.webp)
+
+Sur l'image : **1** la marque dans la gouttière ; **2** le mot souligné ; **3** le message, écrit sur la ligne ; **4** le compteur d'avertissements.
 
 Les erreurs et les avertissements de la dernière construction sont listés dans le panneau des problèmes. **F8** saute au problème suivant, **Maj+F8** au précédent. Le menu **Aller** propose aussi **Aller à la définition** et **Aller aux références** pour le nom sous le curseur.
 

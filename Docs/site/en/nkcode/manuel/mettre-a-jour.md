@@ -10,7 +10,13 @@ Everything happens in the menu **Help > Update**. It has four entries. You can u
 
 ![The Update submenu of the Help menu: Online, Update from a folder or a zip, Go back to the previous version, Update Jenga.](images/maj.webp)
 
+In the picture: **1** Online; **2** from a folder or a zip; **3** go back to the previous version; **4** update Jenga.
+
 ## Online
+
+![The path of an online update: read the list, download, check, restart, new version.](images/maj-chemin.webp)
+
+Read the path from left to right. At step **3**, an archive that does not match is refused: nothing is installed.
 
 This is the normal way. The **Online** entry shows the state next to its name.
 
