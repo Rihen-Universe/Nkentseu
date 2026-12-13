@@ -72,6 +72,7 @@ UI = {
         "dev_titre": "Version de développement, non publiée.",
         "dev_texte": " Construite depuis main : elle montre ce qui vient (corrections, descriptions écrites depuis la dernière étiquette) et peut changer à chaque commit.",
         "vers_stable": "Aller à la version stable",
+        "arbre": "Arbre de la documentation", "menu": "Ouvrir l'arbre de la documentation",
     },
     "en": {
         "doc": "Documentation", "rechercher": "Search the docs", "version": "Version", "derniere": "latest",
@@ -103,6 +104,7 @@ UI = {
         "dev_titre": "Development version, not published.",
         "dev_texte": " Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit.",
         "vers_stable": "Go to the stable version",
+        "arbre": "Documentation tree", "menu": "Open the documentation tree",
     },
 }
 
@@ -266,6 +268,7 @@ ICONES = {
     "manuel": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
     "guides": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14.7 6.3 3 3L9 18H6v-3l8.7-8.7Z"/><path d="m13 8 3 3"/></svg>',
     "reference": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>',
+    "menu": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
 }
 
 
@@ -343,8 +346,18 @@ def gabarit(site: Site, chemin: str, langue: str, titre: str, corps: str, projet
     if langue == "en" and ' lang="fr"' in corps:
         # jamais un anglais périmé ni inventé : le français s'affiche, et la page le dit
         corps = f'<div class="note bandeau-trad"><span class="nt">{u["non_traduit"]}</span></div>' + corps
+    # (13/12/2026) l'arbre complet du site (data-arbre-site) : sur téléphone, il devient un tiroir ouvert par le bouton
+    # du menu. Le tiroir marche sans script : une case à cocher cachée, que le bouton et le voile (des <label>) basculent.
+    tiroir = 'data-arbre-site' in arbre
+    case_tiroir = '<input type="checkbox" id="nk-tiroir" class="tiroir-case" hidden>\n' if tiroir else ""
+    btn_tiroir = (f'<label class="btn-tiroir" for="nk-tiroir" role="button" tabindex="0" title="{u["menu"]}" '
+                  f'aria-label="{u["menu"]}">{ICONES["menu"]}</label>\n  '
+                  if tiroir else "")
+    if tiroir:
+        arbre += f'<label class="tiroir-voile" for="nk-tiroir" aria-hidden="true"></label>'
+    script_arbre = f'\n<script src="{racine_version}arbre.js" defer></script>' if tiroir else ""
     entete = f"""<header class="entete">
-  <a class="marque" href="{lien_marque}">
+  {btn_tiroir}<a class="marque" href="{lien_marque}">
     <img class="logo-sombre" src="{assets}brand/logo_horizontal_blanc.svg" alt="Rihen">
     <img class="logo-clair" src="{assets}brand/logo_horizontal_couleur.svg" alt="Rihen">
     <span class="sep"></span>
@@ -370,7 +383,8 @@ def gabarit(site: Site, chemin: str, langue: str, titre: str, corps: str, projet
   </div>
 </div>"""
     if arbre or toc_html:
-        contenu = f'<div class="cadre">{arbre}<main class="contenu {classe_main}"><div class="large">{corps}</div></main>{toc_html}</div>'
+        contenu = (f'<div class="cadre{"" if toc_html else " sans-toc"}">{arbre}<main class="contenu {classe_main}">'
+                   f'<div class="large">{corps}</div></main>{toc_html}</div>')
     else:
         contenu = f'<main class="{classe_main or "accueil"}">{corps}</main>'
     return f"""<!DOCTYPE html>
@@ -382,10 +396,10 @@ def gabarit(site: Site, chemin: str, langue: str, titre: str, corps: str, projet
 <title>{e(titre)}</title>
 <link rel="stylesheet" href="{assets}site.css">
 <script src="{assets}site.js"></script>
-<script src="{racine_version}recherche.js" defer></script>
+<script src="{racine_version}recherche.js" defer></script>{script_arbre}
 </head>
 <body>
-{entete}
+{case_tiroir}{entete}
 {contenu}
 {recherche}
 </body>
@@ -871,7 +885,8 @@ def hierarchie(site: Site, s: Dict[str, Any]) -> Tuple[List[str], List[Dict[str,
     return bases, derivees
 
 
-def generer_reference(site: Site, projet: Dict[str, Any], version: Dict[str, Any], langue: str) -> None:
+def generer_reference(site: Site, projet: Dict[str, Any], version: Dict[str, Any], langue: str,
+                      arbre_d: Optional[Dict[str, Any]] = None) -> None:
     u = UI[langue]
     base = f"{langue}/{projet['id']}/{version['version']}/"
     etiquette = version["etiquette"]
@@ -890,11 +905,11 @@ def generer_reference(site: Site, projet: Dict[str, Any], version: Dict[str, Any
                 md.append(f"- [{m}]({dossier_module(site.apis[m])[len('reference/'):]}index.md)")
             else:
                 mods.append(f'<span class="puce-mod vide" title="{u["a_venir"]}">{e(m)}</span>')
-        couches.append(f'<div class="couche" style="--c:{c["couleur"]}"><div class="nom-c">{e(c["nom"])}</div><div class="mods">{"".join(mods)}</div></div>')
+        couches.append(f'<div class="couche" id="c-{ancre(c["nom"])}" style="--c:{c["couleur"]}"><div class="nom-c">{e(c["nom"])}</div><div class="mods">{"".join(mods)}</div></div>')
     corps_idx = tete + f'<div class="couches">{"".join(couches)}</div>' + pied(site, langue, chemin, etiquette=etiquette)
     site.ecrire(chemin, gabarit(site, chemin, langue, f"{u['reference']} · {projet['nom']} {vv}", corps_idx,
                                 projet, version, "reference",
-                                arbre=arbre_reference(site, chemin, base, projet, "", "", langue)), "\n".join(md) + "\n")
+                                arbre=(arbre_site(site, chemin, base, arbre_d, langue) if arbre_d else arbre_reference(site, chemin, base, projet, "", "", langue))), "\n".join(md) + "\n")
 
     for mod, api in site.apis.items():
         info = projet["documentes"][mod]
@@ -944,7 +959,7 @@ def generer_reference(site: Site, projet: Dict[str, Any], version: Dict[str, Any
         site.ecrire(chemin, gabarit(site, chemin, langue, f"{mod} · {u['reference']} {projet['nom']} {vv}", corps, projet,
                                     version, "reference", toc=[("utiliser", u["pour_utiliser"], 2), ("dependances", u["dependances"], 2),
                                                                ("entetes", u["entetes"], 2)],
-                                    arbre=arbre_reference(site, chemin, base, projet, mod, "", langue)), md)
+                                    arbre=(arbre_site(site, chemin, base, arbre_d, langue) if arbre_d else arbre_reference(site, chemin, base, projet, mod, "", langue))), md)
         site.indexer(langue, pid, vv, "R", mod, f"{info['couche']} › {mod}", Site.rel(base + "x", chemin), info[langue])
 
         # --- une page par en-tête ---
@@ -988,7 +1003,7 @@ def generer_reference(site: Site, projet: Dict[str, Any], version: Dict[str, Any
             parties.append(pied(site, langue, chemin, etiquette=etiquette))
             site.ecrire(chemin, gabarit(site, chemin, langue, f"{os.path.basename(f['chemin'])} · {mod} {vv}", "".join(parties),
                                         projet, version, "reference", toc=toc,
-                                        arbre=arbre_reference(site, chemin, base, projet, mod, pe, langue)), "\n".join(md) + "\n")
+                                        arbre=(arbre_site(site, chemin, base, arbre_d, langue) if arbre_d else arbre_reference(site, chemin, base, projet, mod, pe, langue))), "\n".join(md) + "\n")
             site.indexer(langue, pid, vv, "R", os.path.basename(f["chemin"]), f"{mod}", Site.rel(base + "x", chemin),
                          f.get("brief", "") if langue == "fr" else "")
 
@@ -1039,7 +1054,7 @@ def generer_reference(site: Site, projet: Dict[str, Any], version: Dict[str, Any
                         f"{', '.join(x['qualifie'] for x in derivees) or u['aucune']}\n\n## {u['membres']}\n\n"
                         + "\n".join(md_symbole(m, langue, site, mod) for m in membres))
                 site.ecrire(chemin_t, gabarit(site, chemin_t, langue, f"{t['nom']} · {mod} {vv}", corps_t, projet, version,
-                                              "reference", toc=toc_t, arbre=arbre_reference(site, chemin_t, base, projet, mod, pe, langue)), md_t)
+                                              "reference", toc=toc_t, arbre=(arbre_site(site, chemin_t, base, arbre_d, langue) if arbre_d else arbre_reference(site, chemin_t, base, projet, mod, pe, langue))), md_t)
                 site.indexer(langue, pid, vv, "R", t["qualifie"], f"{mod} › {os.path.basename(f['chemin'])}",
                              Site.rel(base + "x", chemin_t), b[:80])
                 for m in membres:
@@ -1063,14 +1078,13 @@ def espace(site: Site, projet: Dict[str, Any], ident: str) -> Dict[str, str]:
 # Les pages écrites (Apprendre, Comprendre, Faire)
 # ---------------------------------------------------------------------------------------------------------------
 
-def generer_pages_ecrites(site: Site, projet: Dict[str, Any], version: Dict[str, Any], langue: str) -> Dict[str, List[Dict[str, str]]]:
-    u = UI[langue]
-    base = f"{langue}/{projet['id']}/{version['version']}/"
+def lister_pages_ecrites(projet: Dict[str, Any], version: Dict[str, Any], langue: str):
+    """Les pages écrites d'une version : [(rel, meta, texte, espace, fichier)]. Lues AVANT de rendre quoi que ce soit :
+    l'arbre de gauche (donnees_arbre) les connaît toutes dès la première page."""
     src = DOCS / "site" / langue / projet["id"]
-    par_espace: Dict[str, List[Dict[str, str]]] = {}
-    if not src.is_dir():
-        return par_espace
     pages = []
+    if not src.is_dir():
+        return pages
     for p in sorted(src.rglob("*.md")):
         rel = p.relative_to(src).with_suffix("").as_posix()
         meta, texte = lire_page(p)
@@ -1079,6 +1093,15 @@ def generer_pages_ecrites(site: Site, projet: Dict[str, Any], version: Dict[str,
             continue
         esp = rel.split("/", 1)[0]
         pages.append((rel, meta, texte, esp, p))
+    return pages
+
+
+def generer_pages_ecrites(site: Site, projet: Dict[str, Any], version: Dict[str, Any], langue: str,
+                          pages=None, arbre_d: Optional[Dict[str, Any]] = None) -> Dict[str, List[Dict[str, str]]]:
+    base = f"{langue}/{projet['id']}/{version['version']}/"
+    par_espace: Dict[str, List[Dict[str, str]]] = {}
+    if pages is None:
+        pages = lister_pages_ecrites(projet, version, langue)
     for rel, meta, texte, esp, p in pages:
         chemin = base + rel + "/index.html"
         r = Rendu(site, chemin, langue, base, projet["id"], version["version"])
@@ -1098,7 +1121,8 @@ def generer_pages_ecrites(site: Site, projet: Dict[str, Any], version: Dict[str,
         md = f"# {meta.get('titre', rel)}\n\n{resume}\n\n" + texte_md(texte, site)
         site.ecrire(chemin, gabarit(site, chemin, langue, f"{meta.get('titre', rel)} · {projet['nom']} {version['version']}",
                                     corps, projet, version, esp, toc=r.toc or None,
-                                    arbre=arbre_ecrit(site, chemin, base, pages, esp, rel, langue, projet)), md)
+                                    arbre=(arbre_site(site, chemin, base, arbre_d, langue) if arbre_d
+                                           else arbre_ecrit(site, chemin, base, pages, esp, rel, langue, projet))), md)
         k = ESPACE_REPERTOIRE.get(esp, "M")
         site.indexer(langue, projet["id"], version["version"], k, meta.get("titre", rel), e_info[langue],
                      Site.rel(base + "x", chemin), meta.get("cles", "") + " " + resume)
@@ -1213,24 +1237,191 @@ def arbre_ecrit(site: Site, chemin: str, base: str, pages, esp: str, rel_actif: 
     return "".join(out)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# (13/12/2026) L'arbre complet à gauche, à la manière de la barre de gauche de la doc de Godot (l'organisation, pas
+# l'apparence) : projet > espace > section > page ; dans la Référence : couche > module > classe (et ses en-têtes).
+# Deux moitiés, une seule donnée :
+#   - <langue>/<projet>/<version>/arbre.js (window.NK_ARBRE_SITE) : l'arbre entier, UNE fois par version et par
+#     langue ; assets/site.js le lit, construit l'accordéon, ouvre la branche courante et surligne la page ;
+#   - le repli sans script, écrit dans chaque page : la branche courante seulement (les dossiers voisins sont des
+#     liens vers leur page). L'arbre entier n'est jamais recopié dans une page.
+# Un noeud : {"n": libellé, "u": chemin depuis la racine de la version, "c": [enfants], "k": "r" (titre de rubrique)
+# ou "v" (module à venir), "p": classe de la puce de couche}. Tout noeud qui a des enfants a aussi un "u".
+# Remplace arbre_ecrit et arbre_reference (gardées plus haut : liens_menu sert aussi la doc locale d'Unkeny).
+# ---------------------------------------------------------------------------------------------------------------
+
+def nom_section(projet: Dict[str, Any], dossier: str) -> str:
+    """Le libellé d'un sous-dossier d'espace (manuel/foundation) : le nom de la couche s'il en est une."""
+    return next((c["nom"] for c in projet.get("couches", []) if c["nom"].lower() == dossier.lower()),
+                dossier.replace("-", " ").capitalize())
+
+
+def ordre_sections(projet: Dict[str, Any], dossiers) -> List[str]:
+    """Les sections dans l'ordre des couches, puis les autres par nom."""
+    ordre_c = [c["nom"].lower() for c in projet.get("couches", [])]
+    return sorted(dossiers, key=lambda d: (ordre_c.index(d.lower()) if d.lower() in ordre_c else len(ordre_c), d))
+
+
+def par_rubriques(items: List[Tuple[str, str, str]], langue: str) -> List[Dict[str, Any]]:
+    """`items` = [(rel, libellé, rubrique)] déjà triés : d'abord les pages sans rubrique, puis chaque rubrique (ordre
+    fixe de RUBRIQUES) précédée de son titre. Même règle que liens_menu."""
+    out = [{"n": lib, "u": rel + "/index.html"} for rel, lib, rub in items if rub not in RUBRIQUES]
+    for rub, noms in RUBRIQUES.items():
+        groupe = [{"n": lib, "u": rel + "/index.html"} for rel, lib, r in items if r == rub]
+        if groupe:
+            out.append({"n": noms[langue], "k": "r"})
+            out.extend(groupe)
+    return out
+
+
+def noeuds_ecrits(projet: Dict[str, Any], pages, esp: str, langue: str) -> List[Dict[str, Any]]:
+    racine: List[Tuple[str, str, str]] = []
+    sections: Dict[str, List[Tuple[str, str, str]]] = {}
+    for rel, meta, _, e2, _ in sorted(pages, key=lambda x: (x[1].get("ordre", "50"), x[0])):
+        if e2 != esp:
+            continue
+        morceaux = rel.split("/")
+        item = (rel, meta.get("menu") or meta.get("titre", rel), meta.get("rubrique", ""))
+        if len(morceaux) > 2:
+            sections.setdefault(morceaux[1], []).append(item)
+        else:
+            racine.append(item)
+    out = par_rubriques(racine, langue)
+    for dos in ordre_sections(projet, sections):
+        out.append({"n": nom_section(projet, dos), "u": f"{esp}/index.html#s-{ancre(dos)}",
+                    "c": par_rubriques(sections[dos], langue)})
+    return out
+
+
+def noeuds_reference(site: Site, projet: Dict[str, Any], langue: str) -> List[Dict[str, Any]]:
+    out = []
+    for c in projet.get("couches", []):
+        cls = "couche-" + c["nom"][0].lower()
+        mods = []
+        for m in c["modules"]:
+            if m not in site.apis:
+                mods.append({"n": m, "k": "v", "p": cls})
+                continue
+            api = site.apis[m]
+            d = dossier_module(api)
+            # les mêmes types que ceux qui reçoivent une page (generer_reference : par en-tête, sans parent)
+            types, vus = [], set()
+            for f in api["fichiers"]:
+                for s in api["symboles"]:
+                    if s["fichier"] == f["chemin"] and not s.get("parent") and s["nature"] in ("classe", "struct", "union", "enum"):
+                        url = d + page_type(s) + "/index.html"
+                        if url not in vus:
+                            vus.add(url)
+                            types.append({"n": s["nom"] or s["qualifie"], "u": url})
+            types.sort(key=lambda x: (x["n"].lower(), x["u"]))
+            ent = [{"n": os.path.basename(f["chemin"]), "u": d + page_entete(f["chemin"]) + "/index.html"} for f in api["fichiers"]]
+            enfants = types + ([{"n": UI[langue]["entetes"], "u": d + "index.html#entetes", "c": ent}] if ent else [])
+            mods.append({"n": m, "u": d + "index.html", "p": cls, "c": enfants})
+        out.append({"n": c["nom"], "u": f"reference/index.html#c-{ancre(c['nom'])}", "p": cls, "c": mods})
+    return out
+
+
+def donnees_arbre(site: Site, projet: Dict[str, Any], langue: str, pages) -> Dict[str, Any]:
+    espaces = []
+    for esp in site.config["genres"][projet.get("genre", "moteur")]["espaces"]:
+        enfants = (noeuds_reference(site, projet, langue) if esp["id"] == "reference"
+                   else noeuds_ecrits(projet, pages, esp["id"], langue))
+        espaces.append({"n": esp[langue], "u": esp["id"] + "/index.html", "c": enfants})
+    return {"t": projet["nom"], "a": UI[langue]["accueil"], "c": espaces}
+
+
+def ecrire_arbre_js(site: Site, langue: str, projet: Dict[str, Any], version: Dict[str, Any], d: Dict[str, Any]) -> None:
+    chemin = f"{langue}/{projet['id']}/{version['version']}/arbre.js"
+    p = site.sortie / chemin
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("// Arbre de la documentation (" + langue + ", " + projet["id"] + " " + version["version"] + "), écrit par "
+                 "Docs/outils/generer_site.py : lu par assets/site.js.\nwindow.NK_ARBRE_SITE = "
+                 + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+
+
+def chemin_vers(noeuds: List[Dict[str, Any]], ici: str) -> List[Dict[str, Any]]:
+    """Les noeuds de la racine jusqu'à la page `ici` (chemin depuis la racine de la version), ou [] si absente."""
+    for n in noeuds:
+        if n.get("u") == ici:
+            return [n]
+        if n.get("c"):
+            sous = chemin_vers(n["c"], ici)
+            if sous:
+                return [n] + sous
+    return []
+
+
+def coupe(s: str) -> str:
+    """Un nom long (NkStringHashEqualIgnoreCase) se coupe entre ses mots, pas au milieu : <wbr> avant chaque majuscule
+    qui suit une minuscule ou un chiffre. <wbr> ne change pas le texte copié."""
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "<wbr>", e(s))
+
+
+def arbre_site(site: Site, chemin: str, base: str, d: Dict[str, Any], langue: str) -> str:
+    """Le repli sans script de l'arbre : les noeuds de la branche courante sont ouverts (<details open>) avec leurs
+    enfants ; un dossier voisin est un simple lien vers sa page. Le script remplace ce contenu par l'arbre entier."""
+    ici = chemin[len(base):]
+    sur = {id(n) for n in chemin_vers(d["c"], ici)}
+
+    def lien(n: Dict[str, Any], cls: str = "") -> str:
+        actif = n["u"] == ici
+        c = (cls + (" actif" if actif else "")).strip()
+        puce = f'<span class="puce {n["p"]}"></span>' if n.get("p") else ""
+        return (f'<a{f" class=\"{c}\"" if c else ""} href="{Site.rel(chemin, base + n["u"])}"'
+                f'{" aria-current=\"page\"" if actif else ""}>{puce}{coupe(n["n"])}</a>')
+
+    def rendre(n: Dict[str, Any], prof: int) -> str:
+        if n.get("k") == "r":
+            return f'<div class="rubrique">{e(n["n"])}</div>'
+        if n.get("k") == "v":
+            return f'<span class="a-venir"><span class="puce {n.get("p", "")}"></span>{e(n["n"])}</span>'
+        if not n.get("c"):
+            return lien(n)
+        if id(n) not in sur:
+            return lien(n, f"ar-dossier ar-p{prof}")
+        return (f'<details class="ar-n ar-p{prof}" open><summary>{lien(n)}</summary><div class="ar-in">'
+                + "".join(rendre(x, prof + 1) for x in n["c"]) + "</div></details>")
+
+    tete = (f'<div class="titre-arbre">{e(d["t"])}</div>'
+            + lien({"n": d["a"], "u": "index.html"}, "ar-accueil"))
+    return (f'<nav class="arbre ar" aria-label="{UI[langue]["arbre"]}" data-arbre-site data-ici="{e(ici)}">'
+            + tete + "".join(rendre(n, 1) for n in d["c"]) + "</nav>")
+
+
 def generer_index_espaces(site: Site, projet: Dict[str, Any], version: Dict[str, Any], langue: str,
-                          par_espace: Dict[str, List[Dict[str, str]]]) -> None:
-    u = UI[langue]
+                          par_espace: Dict[str, List[Dict[str, str]]], arbre_d: Optional[Dict[str, Any]] = None) -> None:
     base = f"{langue}/{projet['id']}/{version['version']}/"
     for esp in site.config["genres"][projet.get("genre", "moteur")]["espaces"]:
         if esp["id"] == "reference":
             continue
         chemin = base + esp["id"] + "/index.html"
         items = sorted(par_espace.get(esp["id"], []), key=lambda x: (x["ordre"], x["titre"]))
-        liste = "".join(f'<a class="carte" href="{Site.rel(chemin, x["chemin"])}"><h3>{e(x["titre"])}</h3><p>{e(x["resume"])}</p></a>'
-                        for x in items)
+
+        def cartes(xs) -> str:
+            return "".join(f'<a class="carte" href="{Site.rel(chemin, x["chemin"])}"><h3>{e(x["titre"])}</h3><p>{e(x["resume"])}</p></a>'
+                           for x in xs)
+        # (13/12/2026) les pages rangées dans un sous-dossier (manuel/foundation/...) forment une section, avec son titre
+        # et son ancre « s-<dossier> » (l'arbre de gauche y mène) ; les autres viennent d'abord, sans titre
+        sections: Dict[str, List[Dict[str, str]]] = {}
+        seules = []
+        for x in items:
+            morceaux = x["chemin"][len(base):-len("/index.html")].split("/")
+            if len(morceaux) > 2:
+                sections.setdefault(morceaux[1], []).append(x)
+            else:
+                seules.append(x)
+        liste = f'<div class="liste-cartes">{cartes(seules)}</div>' if seules else ""
+        for dos in ordre_sections(projet, sections):
+            liste += (f'<h2 class="titre-section" id="s-{ancre(dos)}">{e(nom_section(projet, dos))}</h2>'
+                      f'<div class="liste-cartes">{cartes(sections[dos])}</div>')
         corps = (f'<div class="ariane"><a href="{Site.rel(chemin, base + "index.html")}">{e(projet["nom"])}</a><span class="s">/</span>{e(esp[langue])}</div>'
-                 f'<h1>{e(esp[langue])}</h1><p class="chapeau">{e(esp["r" + langue])}</p><div class="liste-cartes">{liste}</div>'
+                 f'<h1>{e(esp[langue])}</h1><p class="chapeau">{e(esp["r" + langue])}</p>{liste}'
                  + pied(site, langue, chemin, etiquette=version["etiquette"]))
         md = f"# {esp[langue]}\n\n{esp['r' + langue]}\n\n" + "\n".join(
             f"- [{x['titre']}]({os.path.relpath(x['chemin'], os.path.dirname(chemin)).replace(os.sep, '/')[:-5]}.md) : {x['resume']}" for x in items) + "\n"
         site.ecrire(chemin, gabarit(site, chemin, langue, f"{esp[langue]} · {projet['nom']} {version['version']}", corps,
-                                    projet, version, esp["id"], classe_main="page-espace"), md)
+                                    projet, version, esp["id"], classe_main="" if arbre_d else "page-espace",
+                                    arbre=arbre_site(site, chemin, base, arbre_d, langue) if arbre_d else ""), md)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1476,11 +1667,15 @@ def main() -> int:
                 continue
             for v in p["versions"]:
                 site.apis = site.apis_par_version.get(v["version"], {})
-                par_espace = generer_pages_ecrites(site, p, v, langue)
+                # (13/12/2026) l'arbre de gauche se calcule d'abord : chaque page porte sa branche courante
+                pages = lister_pages_ecrites(p, v, langue)
+                arbre_d = donnees_arbre(site, p, langue, pages)
+                ecrire_arbre_js(site, langue, p, v, arbre_d)
+                par_espace = generer_pages_ecrites(site, p, v, langue, pages, arbre_d)
                 # une application (genre « outil ») n'a pas de référence d'API
                 if any(x["id"] == "reference" for x in config["genres"][p.get("genre", "moteur")]["espaces"]):
-                    generer_reference(site, p, v, langue)
-                generer_index_espaces(site, p, v, langue, par_espace)
+                    generer_reference(site, p, v, langue, arbre_d)
+                generer_index_espaces(site, p, v, langue, par_espace, arbre_d)
                 generer_accueil_projet(site, p, v, langue, par_espace, site.exemples)
     verifier_liens_internes(site)
     ecrire_index(site)

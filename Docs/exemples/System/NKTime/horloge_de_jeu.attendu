@@ -1,0 +1,13 @@
+numéro de la frame : 1
+durée de la frame positive : true
+temps total positif : true
+vitesse : 0.5
+pas fixe : 0.02
+pas fixe avec la vitesse : 0.01
+durée avec la vitesse = durée * vitesse : true
+en pause : true
+delta : 0
+images par seconde : 0
+numéro de la frame : 3
+en pause : false
+frames après Reset : 0

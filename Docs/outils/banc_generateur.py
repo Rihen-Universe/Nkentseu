@@ -13,7 +13,9 @@ des données (api.json, graphe.json, exemples.json, pages) et regarde la sortie.
   6. manuel : un bloc ```cpp sans fichier derrière est une erreur ; « ```cpp fragment » passe ;
   7. version : un exemple qui emploie un nom absent de l'étiquette publiée est une erreur ;
   8. exemples (jenga docs exemples) : un attendu changé rend l'exemple rouge ; une source plus récente que son
-     exécutable (construction ratée ou pas relancée) aussi ; l'original est vert.
+     exécutable (construction ratée ou pas relancée) aussi ; l'original est vert ;
+  9. arbre de gauche (13/12/2026) : une classe ajoutée a son entrée dans arbre.js de sa version (retirée, elle
+     disparaît) ; une page « versions: dev » n'est que dans l'arbre de dev.
 
 Usage (depuis la racine Nkentseu) :
   py -3 -I Docs/outils/banc_generateur.py --construction <dossier> [--jenga <arbre Jenga pour jenga docs exemples>]
@@ -73,6 +75,9 @@ def main() -> int:
     ap.add_argument("--construction", required=True)
     ap.add_argument("--jenga", default=os.environ.get("JENGA_SRC", ""),
                     help="Arbre Jenga qui contient « jenga docs exemples » (défaut : JENGA_SRC, sinon le Jenga installé)")
+    ap.add_argument("--racine", default=str(RACINE),
+                    help="Racine Nkentseu où sont construits les exemples (Build/Bin), défaut : celle de ce Docs/ ; utile "
+                         "quand le banc tourne sur une copie figée de Docs/ (13/12/2026)")
     a = ap.parse_args()
     src = Path(a.construction)
     base = {
@@ -114,9 +119,14 @@ def main() -> int:
         p = lire(site, page_type)
         avec = "DeriveeDEssai" in p and re.search(r"<text[^>]*>DeriveeDEssai</text>", p) is not None
         cas("hiérarchie : une classe dérivée ajoutée apparaît sous sa base (texte et diagramme)", code == 0 and avec)
+        # (13/12/2026) l'arbre de gauche de la version suit la référence : la classe neuve y a son entrée
+        arbre_01 = "fr/nkentseu/0.1/arbre.js"
+        cas("arbre : la classe ajoutée a son entrée dans l'arbre de sa version",
+            '"n":"DeriveeDEssai"' in lire(site, arbre_01) and '"n":"DeriveeDEssai"' not in lire(site, "fr/nkentseu/dev/arbre.js"))
         mut["api"]["symboles"].remove(derivee)
         code, out, site = generer(tmp, mut, docs)
         cas("hiérarchie : retirée, elle disparaît de l'arbre", "DeriveeDEssai" not in lire(site, page_type))
+        cas("arbre : retirée, son entrée disparaît de l'arbre de gauche", '"n":"DeriveeDEssai"' not in lire(site, arbre_01))
 
         # 2. dépendances
         mut = copy.deepcopy(base)
@@ -179,6 +189,9 @@ def main() -> int:
         code, out, site = generer(tmp, base, docs)
         cas("versions : une page « versions: dev » existe en dev et pas dans la version publiée",
             code == 0 and (site / chemin_dev).exists() and not (site / chemin_stable).exists())
+        cas("arbre : la page « versions: dev » est dans l'arbre de dev, pas dans celui de la version publiée",
+            '"manuel/essai-versions/index.html"' in lire(site, "fr/nkentseu/dev/arbre.js")
+            and '"manuel/essai-versions/index.html"' not in lire(site, "fr/nkentseu/0.1/arbre.js"))
         # le menu des versions de la page de dev ne mène pas à une page absente de la stable (il mène à son accueil)
         cas("versions : le menu d'une page de dev mène à l'accueil de la stable, pas à une page absente",
             'href="../../../0.1/index.html"' in lire(site, chemin_dev)
@@ -187,6 +200,8 @@ def main() -> int:
         code, out, site = generer(tmp, base, docs)
         cas("versions : sans la clé « versions », la même page est aussi dans la version publiée",
             code == 0 and (site / chemin_stable).exists())
+        cas("arbre : sans la clé, elle est aussi dans l'arbre de la version publiée",
+            '"manuel/essai-versions/index.html"' in lire(site, "fr/nkentseu/0.1/arbre.js"))
         pv.unlink()
 
         # 7. une application (genre « outil », état « dev ») : NKCode (13/12/2026)
@@ -217,18 +232,18 @@ def main() -> int:
         if DocsExemples:
             ex_dir = tmp / "exemples"
             shutil.copytree(DOCS / "exemples", ex_dir, copy_function=shutil.copy2)
-            r0 = DocsExemples.Lancer(RACINE, ex_dir, "NkDocEx_", "Debug")
+            r0 = DocsExemples.Lancer(Path(a.racine), ex_dir, "NkDocEx_", "Debug")
             cas("exemples : l'original est vert", r0["ok"] == r0["total"] and r0["total"] > 0, f"{r0['ok']}/{r0['total']}")
             att = next(ex_dir.rglob("ordre_des_octets.attendu"))
             st = att.stat()
             att.write_text(att.read_text(encoding="utf-8").replace("petit-boutiste", "gros-boutiste"), encoding="utf-8")
             os.utime(att, (st.st_atime, st.st_mtime))
-            r1 = DocsExemples.Lancer(RACINE, ex_dir, "NkDocEx_", "Debug")
+            r1 = DocsExemples.Lancer(Path(a.racine), ex_dir, "NkDocEx_", "Debug")
             x1 = next(x for x in r1["exemples"] if x["nom"] == "ordre_des_octets")
             cas("exemples : un attendu changé rend l'exemple rouge", x1["statut"] != "ok", x1["raison"])
             cpp = next(ex_dir.rglob("variables_environnement.cpp"))
             os.utime(cpp, None)   # la source devient plus récente que son exécutable
-            r2 = DocsExemples.Lancer(RACINE, ex_dir, "NkDocEx_", "Debug")
+            r2 = DocsExemples.Lancer(Path(a.racine), ex_dir, "NkDocEx_", "Debug")
             x2 = next(x for x in r2["exemples"] if x["nom"] == "variables_environnement")
             cas("exemples : une source plus récente que son exécutable est refusée", x2["statut"] != "ok" and "plus ancien" in x2["raison"])
 

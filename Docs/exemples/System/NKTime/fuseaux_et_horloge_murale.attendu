@@ -1,0 +1,16 @@
+UTC : UTC
+fuseau fixe : UTC+5:30, écart 19800 secondes
+la machine a un fuseau : true
+10 h UTC devient : 15:30:00.000.000000
+et revient à : 10:00:00.000.000000
+écart à cette date : 05:30:00
+UTC a l'heure d'été en juillet : false
+fuseau fixe a l'heure d'été en juillet : false
+même genre que le fuseau de la machine : true
+lecture réussie : true
+année plausible : true
+mois entre 1 et 12 : true
+secondes Unix positives : true
+écrit : true
+longueur : 15
+séparateur à la position 8 : true

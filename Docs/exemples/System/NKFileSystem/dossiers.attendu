@@ -1,0 +1,23 @@
+créé : true
+existe : true
+vide : true
+2 fichiers png dans images
+4 fichiers en tout
+2 dossiers en tout
+  a.png : 1 octets, fichier : true
+  b.png : 2 octets, fichier : true
+total : 3 octets
+racine : plein = true
+petites, sans sous-dossier : vide = true
+inconnu : illisible = true
+copie : true
+le fichier est dans la copie : true
+déplacement : true
+sauvegarde existe encore : false
+archive existe : true
+effacer sans contenu : false
+effacer avec contenu : true
+archive existe encore : false
+temporaire non vide : true
+dossier de l'utilisateur non vide : true
+dossier courant non vide : true

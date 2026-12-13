@@ -1,0 +1,16 @@
+chemin : D:/Jeux/MonJeu/assets/hero.texture.png
+dossier : D:/Jeux/MonJeu/assets
+nom : hero.texture.png
+nom sans extension : hero.texture
+extension : .png
+racine : D:/
+absolu : true
+relatif : false
+a une extension : true
+assets/hero.png est relatif : true
+assemblé : D:/Jeux/MonJeu/config/reglages.ini
+combiné : D:/Jeux/MonJeu/lisezmoi.txt
+autre extension : D:/Jeux/MonJeu/assets/hero.jpg
+autre nom : D:/Jeux/MonJeu/assets/villain.jpg
+parent : D:/Jeux/MonJeu/assets
+normalisé : D:/Jeux/MonJeu/assets

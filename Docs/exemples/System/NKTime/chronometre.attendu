@@ -1,0 +1,16 @@
+au moins 30 ms : true
+moins d'une seconde : true
+le premier intervalle est plus long : true
+1500000000 ns
+1500000 us
+1500 ms
+1.5 s
+texte : 1.500 s
+a + b = 2.5 s
+a - b = 1.5 s
+a * 3 = 6 s
+a / 4 = 500 ms
+a > b : true
+l'horloge ne recule pas : true
+la fréquence est positive : true
+5 ms de sommeil précis : true

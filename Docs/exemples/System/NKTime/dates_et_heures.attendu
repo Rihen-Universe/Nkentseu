@@ -1,0 +1,23 @@
+date : 2024-02-29
+année 2024, mois 2, jour 29
+nom du mois : Février
+jours de février 2024 : 29
+jours de février 2025 : 28
+2000 est bissextile : true
+1900 est bissextile : false
+avant < apres : true
+avant == apres : false
+heure : 12:30:15.250.000000
+12 h 30 min 15 s 250 ms
+10 h 75 min : 10:15:00.000.000000
+23 h + 2 h : 01:00:00.000.000000
+écart : 1j 02:30:00
+1 j 2 h 30 min
+total en secondes : 95400
+2 jours : 2j 00:00:00
+49 heures : 2j 01:00:00
+49 heures, partie heures : 1 (le reste après 2 jours)
+-90 minutes : -01:30:00
+2 jours + 3 heures : 2j 03:00:00
+2 jours / 2 : 1j 00:00:00
+2 jours < 49 heures : true

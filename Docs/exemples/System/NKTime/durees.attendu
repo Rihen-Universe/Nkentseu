@@ -1,0 +1,24 @@
+90 minutes : 1.50h
+1,5 seconde : 1.500s
+zéro : 0s
+millisecondes : 5430000
+heures entières : 1
+heures avec virgule : 1.50833
+nanosecondes : 5430000000000
+250.000ms
+3.000s
+5.00h
+2.00d
+250000000 ns
+heure + quart = 1.25h
+heure - quart = 45.00min
+quart * 3 = 45.00min
+heure / 4 = 15.00min
+heure / quart = 4
+négative : true
+valeur : -45.00min
+valeur absolue : 45.00min
+nulle : true, positive : true
+quart < heure : true
+quart == 15 minutes : true
+la plus grande valeur possible : 106751.99d

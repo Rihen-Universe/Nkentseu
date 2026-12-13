@@ -15,7 +15,9 @@ Le banc du site de documentation (repris de maquettes/banc_maquettes.py, 25/11/2
   8. l'anglais : chaque @brief de la référence a sa traduction (Docs/traductions/en/<Module>.json), pour le texte
      français ACTUEL (clé : identifiant + empreinte) ;
   9. les en-têtes restent courts (règle de Rodolf, 25/11) : par en-tête, lignes de commentaire de documentation par
-     symbole public, et part des commentaires dans le fichier ; seuils annoncés ci-dessous.
+     symbole public, et part des commentaires dans le fichier ; seuils annoncés ci-dessous ;
+ 10. l'arbre de gauche (13/12/2026) : chaque entrée de arbre.js mène à une page, chaque page de la version est dans
+     l'arbre et le porte (repli écrit + script), le repli montre la page courante et ne recopie pas l'arbre entier.
 
 --contre-epreuve rejoue le banc sur des copies MUTÉES en mémoire (une mutation par contrôle) : chacune doit rougir.
 
@@ -52,7 +54,7 @@ PAIRES = [  # (texte, fond, seuil) : celles de banc_maquettes.py
 PRIVES = [r"FEUILLE_DE_ROUTE", r"CHECKLIST", r"SUGGESTIONS_THEMES", r"ROADMAP", r"ORDRE_DES_TRAVAUX", r"\bETAT_\w+",
           r"\bMANDAT_\w+", r"agents_14-10", r"RihenPlatform", r"HANDOVER", r"\bDette\b", r"Nkentseu-Conception",
           r"Nkentseu-Documentation", r"[A-Za-z]:[\\/](?:Projets|Rihen|Users)\b", r"/d/Projets", r"/c/Users",
-          r"AppData", r"scratchpad", r"\bcorrigés?\s+des\s+exercices"]
+          r"\bAppData[\\/](?:Local|Roaming|LocalLow)\b", r"scratchpad", r"\bcorrigés?\s+des\s+exercices"]
 
 
 def lum(h):
@@ -192,6 +194,8 @@ def controler(textes, tailles, entetes=None, traductions=None, apis=None, limite
                       and (s["id"] + "|" + hashlib.sha1(s["doc"]["brief"].strip().encode("utf-8")).hexdigest()[:10]) not in tr]
             if manque:
                 f.append(f"[anglais] {mod} : {len(manque)} @brief sans traduction à jour (ex. {manque[0]})")
+    # 10. l'arbre de gauche (13/12/2026)
+    f.extend(controler_arbre(textes, tailles, pages))
     # 9. en-têtes courts
     for nom, (lignes_doc, symboles, part) in (entetes or {}).items():
         lps = lignes_doc / max(symboles, 1)
@@ -200,6 +204,75 @@ def controler(textes, tailles, entetes=None, traductions=None, apis=None, limite
         if part > SEUIL_PART_COMMENTAIRES:
             f.append(f"[en-tête long] {nom} : {100 * part:.0f} % de commentaires > {100 * SEUIL_PART_COMMENTAIRES:.0f} %")
     return f, total
+
+
+MARQUE_ARBRE = "window.NK_ARBRE_SITE = "
+
+
+def lire_arbre(t):
+    """Relit un arbre.js (l'arbre d'une version et d'une langue, écrit par generer_site.py)."""
+    return json.loads(t[t.index(MARQUE_ARBRE) + len(MARQUE_ARBRE):].rstrip().rstrip(";"))
+
+
+def noeuds_de(d):
+    pile = list(d.get("c", []))
+    while pile:
+        n = pile.pop()
+        yield n
+        pile.extend(n.get("c", []))
+
+
+def controler_arbre(textes, tailles, pages):
+    """10. L'arbre de gauche : chaque entrée de <langue>/<projet>/<version>/arbre.js mène à une page (et son ancre à
+    un id) ; chaque page de la version est dans l'arbre et porte l'arbre (le repli écrit, data-ici, le script
+    arbre.js) ; le repli contient la page courante (aria-current) ; il ne recopie pas l'arbre entier (au plus la
+    moitié des entrées, ou 60)."""
+    f = []
+    arbres = {}
+    for k, t in textes.items():
+        m = re.match(r"^((?:fr|en)/[^/]+/[^/]+/)arbre\.js$", k)
+        if m:
+            try:
+                arbres[m.group(1)] = lire_arbre(t)
+            except (ValueError, KeyError) as exc:
+                f.append(f"[arbre] {k} illisible ({exc})")
+    ids = {}
+    for base, d in arbres.items():
+        dans = set()
+        total = 0
+        for n in noeuds_de(d):
+            if not n.get("u"):
+                continue
+            total += 1
+            chemin, _, frag = n["u"].partition("#")
+            cible = base + chemin
+            if cible not in tailles:
+                f.append(f"[arbre] {base}arbre.js : « {n['n']} » mène à {n['u']}, absente")
+                continue
+            if frag:
+                if cible not in ids:
+                    ids[cible] = ids_de(textes.get(cible, ""))
+                if frag not in ids[cible]:
+                    f.append(f"[arbre] {base}arbre.js : « {n['n']} » mène à l'ancre absente {n['u']}")
+            dans.add(cible)
+        plafond = max(60, total // 2)
+        for k, t in pages.items():
+            if not k.startswith(base) or k == base + "index.html":
+                continue
+            if k not in dans:
+                f.append(f"[arbre] {k} : page absente de l'arbre de sa version")
+            m = re.search(r'<nav class="arbre ar"[^>]*\bdata-arbre-site\b[^>]*\bdata-ici="([^"]*)"[^>]*>(.*?)</nav>', t, re.S)
+            if not m or not re.search(r'<script src="[^"]*arbre\.js"', t):
+                f.append(f"[arbre] {k} : la page ne porte pas l'arbre (repli écrit et script arbre.js)")
+                continue
+            if base + m.group(1) != k:
+                f.append(f"[arbre] {k} : data-ici « {m.group(1)} » ne désigne pas la page")
+            if 'aria-current="page"' not in m.group(2):
+                f.append(f"[arbre] {k} : la branche courante manque au repli (aucune page en surbrillance)")
+            n_liens = m.group(2).count("<a ")
+            if n_liens > plafond:
+                f.append(f"[arbre] {k} : le repli recopie l'arbre ({n_liens} liens > {plafond})")
+    return f
 
 
 def mesurer_entetes(dossier: Path, api):
@@ -248,9 +321,15 @@ def main():
     apis, traductions = None, None
     if a.construction:
         apis, traductions = {}, {}
+        # (13/12/2026) seuls les modules que le site SERT (site.json, « documentes », clé « versions ») : un module en
+        # cours d'écriture, dont l'api.json est déjà dans la construction, n'est pas encore une page publique
+        cfg = json.loads((DOCS / "site" / "site.json").read_text(encoding="utf-8"))
+        servis = {(v["version"], info["api"]) for pr in cfg["projets"] for info in (pr.get("documentes") or {}).values()
+                  for v in pr.get("versions", [])
+                  if not info.get("versions") or v["version"] in [x.strip() for x in info["versions"].split(",")]}
         # chaque version affichée (api/<version>/<Module>/api.json) ; « main » ne sert qu'à la garde des exemples
         for p in sorted((Path(a.construction) / "api").glob("*/*/api.json")):
-            if p.parent.parent.name == "main":
+            if p.parent.parent.name == "main" or (p.parent.parent.name, p.parent.name) not in servis:
                 continue
             mod = p.parent.name
             apis[p.parent.parent.name + "/" + mod] = json.loads(p.read_text(encoding="utf-8"))
@@ -291,11 +370,46 @@ def main():
         "ancre morte": (muter(page_fr, "</main>", '<a href="#nulle-part">x</a></main>'), tailles, {}),
         "exemple en échec": (dict(textes, **{"construction.json": json.dumps(cons_mut)}), tailles, {}),
         "marqueur privé": (muter(page_fr, "</main>", "<p>voir docs/FEUILLE_DE_ROUTE.md</p></main>"), tailles, {}),
+        # (13/12/2026) « AppData » ne rougit plus dans un nom de l'API (GetAppDataDirectory, « AppData/.config ») ;
+        # un chemin réel de Windows (AppData\Local, Roaming, LocalLow), si
+        "chemin AppData": (muter(page_fr, "</main>", "<p>%USERPROFILE%\\AppData\\Local\\Temp</p></main>"), tailles, {}),
         "taille": (textes, dict(tailles, **{"gros.bin": 950 * 1000 * 1000}), {}),
         "licence absente": (textes, {k: v for k, v in tailles.items() if k != "assets/fonts/OFL.txt"}, {}),
         "bandeau absent": (muter("fr/nkentseu/dev/index.html", 'class="note attention bandeau-dev"', 'class="note"'), tailles, {}),
         "bandeau en stable": (muter(page_fr, "</main>", '<div class="note attention bandeau-dev">x</div></main>'), tailles, {}),
     }
+    # (13/12/2026) l'arbre de gauche : cinq mutations, sur l'arbre de la version de développement française
+    ka = "fr/nkentseu/dev/arbre.js"
+    if ka in textes:
+        d0 = lire_arbre(textes[ka])
+        tete = textes[ka][:textes[ka].index(MARQUE_ARBRE)]
+
+        def arbre_mute(retouche):
+            d = json.loads(json.dumps(d0))
+            retouche(d)
+            return dict(textes, **{ka: tete + MARQUE_ARBRE + json.dumps(d, ensure_ascii=False) + ";\n"})
+
+        def retirer_feuille(d):
+            # la première page de classe de la référence disparaît de l'arbre
+            for n in noeuds_de(d):
+                enf = n.get("c", [])
+                for i, x in enumerate(enf):
+                    if "/reference/" in "/" + x.get("u", "") and not x.get("c") and "#" not in x.get("u", ""):
+                        del enf[i]
+                        return
+
+        page_ar = next(k for k in sorted(textes) if k.startswith("fr/nkentseu/dev/reference/") and k.endswith("/index.html")
+                       and k.count("/") >= 7)
+        nav0 = re.search(r'<nav class="arbre ar".*?</nav>', textes[page_ar], re.S).group(0)
+        lien0 = re.search(r"<a [^>]*>.*?</a>", nav0, re.S).group(0)
+        total0 = sum(1 for n in noeuds_de(d0) if n.get("u"))
+        mutations.update({
+            "arbre : page orpheline": (arbre_mute(retirer_feuille), tailles, {}),
+            "arbre : entrée morte": (arbre_mute(lambda d: d["c"][0]["c"].append({"n": "x", "u": "reference/absente/index.html"})), tailles, {}),
+            "arbre : recopié dans une page": (muter(page_ar, nav0, nav0.replace("</nav>", lien0 * total0 + "</nav>")), tailles, {}),
+            "arbre : branche courante absente": (muter(page_ar, nav0, nav0.replace(' aria-current="page"', "")), tailles, {}),
+            "arbre : absent d'une page": (muter(page_ar, nav0, '<nav class="arbre"></nav>'), tailles, {}),
+        })
     if apis:
         mod = next(iter(apis))
         tr_mut = {m: dict(v) for m, v in traductions.items()}

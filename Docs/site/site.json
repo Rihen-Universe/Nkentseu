@@ -59,7 +59,13 @@
      "en": "Threads, locks, waits, the thread pool, futures and per-thread values."},
     "NKLogger": {"couche": "System", "api": "NKLogger",
      "fr": "Le journal du programme : des messages classés par gravité, envoyés vers la console ou des fichiers, avec la forme de ligne de ton choix.",
-     "en": "The log of the program: messages sorted by severity, sent to the console or to files, with the line shape you choose."}
+     "en": "The log of the program: messages sorted by severity, sent to the console or to files, with the line shape you choose."},
+    "NKTime": {"couche": "System", "api": "NKTime",
+     "fr": "Mesurer le temps, dire une durée, cadencer une boucle de jeu, lire la date et l'heure, changer de fuseau horaire.",
+     "en": "Measure time, say a duration, drive a game loop, read the date and the time, change time zone."},
+    "NKFileSystem": {"couche": "System", "api": "NKFileSystem",
+     "fr": "Les chemins, les fichiers, les dossiers, les disques, et la surveillance des changements.",
+     "en": "Paths, files, directories, drives, and watching for changes."}
    }
   },
   {"id": "nkcode", "nom": "NKCode", "famille": "outils", "genre": "outil", "etat": "dev",

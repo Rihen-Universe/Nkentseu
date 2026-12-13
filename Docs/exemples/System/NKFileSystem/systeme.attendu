@@ -1,0 +1,16 @@
+au moins un disque : true
+espace total positif : true
+espace libre positif : true
+libre au plus égal au total : true
+lecture seule : false, caché : false
+après SetReadOnly : true
+après SetReadOnly(false) : false
+dernière écriture connue : true
+rapport.txt : true
+rapport?.txt (un point d'interrogation) : false
+nom vide : false
+chemin ordinaire : true
+un chemin absolu commence par la racine : true
+premier appel : créé = true
+second appel : existait déjà = true
+le contenu n'a pas changé : premier

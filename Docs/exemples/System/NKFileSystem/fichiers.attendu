@@ -1,0 +1,21 @@
+existe : true
+taille : 31 octets
+29 caractères lus
+taille après ajout : 48 octets
+ouvert : true
+3 lignes
+  1 : premiere ligne
+  2 : seconde ligne
+  3 : troisieme ligne
+position : 13
+contenu : alpha
+beta
+
+3 octets : 10 20 30
+2 octets lus : 20 30
+position : 3, taille : 3
+à la fin : position = taille : true
+copie faite : true
+deuxième copie sans écraser : false
+deuxième copie en écrasant : true
+copie existe encore : false
