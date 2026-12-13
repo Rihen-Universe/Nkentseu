@@ -1,0 +1,11 @@
+Insert(5) : ajouté
+Insert(2) : ajouté
+Insert(8) : ajouté
+Insert(5) : déjà là
+taille : 3
+éléments : 2 5 8 
+Contains(2) : oui
+Contains(3) : non
+Erase(2) : retiré
+Erase(2) encore : absent
+taille : 2

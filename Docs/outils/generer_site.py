@@ -1399,6 +1399,10 @@ def charger(site: Site) -> None:
         for mod, info in (p.get("documentes") or {}).items():
             # une référence PAR VERSION : api/<version>/<Module>/api.json (l'étiquette, ou main pour « dev »)
             for v in p.get("versions", []):
+                # (13/12/2026) « versions »: "dev" dans site.json : le module n'est servi que dans ces versions (une
+                # étiquette publiée ne se réécrit pas ; sa référence attend l'étiquette suivante). Sans la clé : toutes.
+                if info.get("versions") and v["version"] not in [x.strip() for x in info["versions"].split(",")]:
+                    continue
                 f = c / "api" / v["version"] / info["api"] / "api.json"
                 api = json.loads(f.read_text(encoding="utf-8"))
                 api["_couche"] = info["couche"]

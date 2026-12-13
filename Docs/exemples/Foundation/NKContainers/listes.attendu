@@ -1,0 +1,7 @@
+NkList : taille 3, premier 1, dernier 3
+parcours : 1 2 3 
+après Reverse : premier 3, dernier 1
+après PopFront : premier 2, taille 2
+NkDoubleList après Insert : 10 20 30 
+NkDeque : taille 3, deque[0] = 1, deque[2] = 3
+après PopBack et PopFront : taille 1, reste 2

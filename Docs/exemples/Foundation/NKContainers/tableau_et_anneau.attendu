@@ -1,0 +1,12 @@
+taille : 4
+cases[0] = 10, cases.At(3) = 40
+premier = 10, dernier = 40
+après Fill(7), la somme vaut 28
+taille 3, plein : oui
+plus ancien : 1, plus récent : 3
+après Push(4) : plus ancien 2, plus récent 4
+  anneau[0] = 2
+  anneau[1] = 3
+  anneau[2] = 4
+Pop a rendu 2, il reste 2 éléments
+après Clear : vide = oui

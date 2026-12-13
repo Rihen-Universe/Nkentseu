@@ -1,0 +1,23 @@
+Nkentseu est un moteur de jeu.
+longueur : 30, vide : non
+premier caractère : N, dernier : .
+Contains(chien) : oui
+StartsWith(un) : oui
+EndsWith(cheval) : oui
+Find(chien) rend la position 12
+RFind(un) rend la position 19
+Find(zèbre) rend npos : oui
+SubStr(3, 4) : chat
+[Bonjour le monde]
+BONJOUR LE MONDE
+Salut le monde
+Salut le monde
+« 1234 » devient le nombre 1234
+« abc » est un nombre : non
+ToInt32 avec une valeur par défaut : -1
+clé : [clé], valeur : [valeur]
+  morceau 1 : a
+  morceau 2 : b
+  morceau 3 : c
+  morceau 4 : d
+NkJoin : un + deux + trois

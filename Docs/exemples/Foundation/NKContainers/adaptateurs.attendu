@@ -1,0 +1,9 @@
+sommet : 3, taille : 3
+  dépile 3
+  dépile 2
+  dépile 1
+devant : 10, derrière : 30
+  sert 10
+  sert 20
+  sert 30
+ordre de sortie : 42 17 8 5 

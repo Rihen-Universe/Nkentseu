@@ -1,0 +1,21 @@
+après trois PushBack (taille 3) : 12 15 9
+liste de départ (taille 6) : 4 8 15 16 23 42
+premier : 4, dernier : 42
+liste[2] vaut 15
+liste.At(3) vaut 16
+vide : non
+après Insert (taille 7) : 4 5 8 15 16 23 42
+après Erase (taille 6) : 5 8 15 16 23 42
+après PopBack (taille 5) : 5 8 15 16 23
+après RemoveAt(2) (taille 4) : 5 8 16 23
+Contains(16) : oui
+Contains(99) : non
+IndexOf(16) : 2
+Find(23) a trouvé 23
+somme des éléments : 52
+après Reserve(100) : taille 0, capacité >= 100 : oui
+après Resize(5, 7) (taille 5) : 7 7 7 7 7
+après Clear : taille 0, capacité >= 100 : oui
+original (taille 3) : 1 2 3
+copie (taille 4) : 1 2 3 4
+égaux : non

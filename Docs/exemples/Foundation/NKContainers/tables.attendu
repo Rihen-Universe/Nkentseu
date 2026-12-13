@@ -1,0 +1,15 @@
+taille : 3
+contient bruno : oui
+contient david : non
+alice vaut maintenant 14
+chloe : 9
+david trouvé : non
+bruno : 15
+Erase(bruno) : retiré
+Erase(bruno) encore : absent
+total des scores : 24
+  1 : janvier
+  2 : février
+  3 : mars
+InsertOrAssign(2) : valeur remplacée
+mois[2] = FEVRIER

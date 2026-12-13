@@ -299,7 +299,7 @@ namespace nkentseu {
 			 * @warning DANGEREUX : La vue est conçue comme read-only.
 			 *          Modifier les données peut corrompre la source originale.
 			 *          À utiliser avec extrême précaution uniquement si
-			 *          vous contrôlez la durée de vie et l'unicité de la source.
+			 *          tu contrôles la durée de vie et l'unicité de la source.
 			 */
 			NKENTSEU_CONSTEXPR char *DataMutable() noexcept {
 				return const_cast<char *>(mData);

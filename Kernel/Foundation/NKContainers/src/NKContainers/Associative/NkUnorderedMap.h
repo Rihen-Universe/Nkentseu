@@ -110,7 +110,7 @@ namespace nkentseu {
 			 * @brief Cle sans contenu expose : on hache ses octets, comme avant.
 			 *
 			 * Valable pour les types triviaux sans remplissage ni pointeur. Pour
-			 * tout le reste, fournissez un hacheur a vous : deux objets egaux dont
+			 * tout le reste, fournis ton propre hacheur : deux objets egaux dont
 			 * les octets different ne se retrouveront jamais.
 			 */
 			template <typename K> static usize HashOf(const K &key, long) {
