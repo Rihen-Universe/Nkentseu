@@ -1,0 +1,10 @@
+particule : x 1.5, vie 10
+capacité : 1024 octets, utilisé : 0
+deux blocs différents : oui
+utilisé après deux blocs de 100 octets, au moins 200 : oui
+utilisé après Reset : 0
+bloc de 5000 octets dans 1024 : refusé (nullptr)
+deux blocs accordés : oui
+après FreeToMarker, le marqueur est retrouvé : oui
+blocs accordés sur 5 demandés : 4
+un bloc rendu est réutilisé : oui

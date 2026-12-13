@@ -1,0 +1,10 @@
+copie[0] : 1, copie[7] : 8
+tampon[3] après NkMemSet : 0xAB
+tampon[3] après NkMemZero : 0
+source et copie sont égales : oui
+après un changement, elles sont égales : non
+après le décalage : 1 2 1 2 3 4
+64 est une puissance de deux : oui
+48 est une puissance de deux : non
+aligne est aligné sur 16 : oui
+aligne + 1 est aligné sur 16 : non

@@ -1,0 +1,11 @@
+  Texture 1 créée
+propriétaires : 1
+propriétaires avec b : 2
+même objet : oui
+propriétaires après la sortie de b : 1
+expiré avant : non
+Lock donne la texture 1
+  Texture 1 détruite
+expiré après : oui
+Lock sur un objet détruit est vide : oui
+fin du programme

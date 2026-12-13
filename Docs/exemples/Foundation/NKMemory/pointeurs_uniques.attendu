@@ -1,0 +1,16 @@
+entrée dans le bloc
+  Ressource 1 créée
+  numéro lu par ->  : 1
+  valide : oui
+  Ressource 1 détruite
+sortie du bloc
+  Ressource 2 créée
+premier est vide après le déplacement : oui
+second possède la ressource 2
+  Ressource 3 créée
+  Ressource 2 détruite
+après Reset, second possède la ressource 3
+après Release, second est vide : oui
+  Ressource 3 détruite
+nombres[3] : 30
+fin du programme
