@@ -48,6 +48,10 @@ def generer(tmp: Path, cons: dict, docs: Path) -> tuple:
     for v, cle in (("0.1", "api"), ("dev", "api_main"), ("main", "api_main")):
         (c / "api" / v / MOD).mkdir(parents=True)
         (c / "api" / v / MOD / "api.json").write_text(json.dumps(cons[cle], ensure_ascii=False), encoding="utf-8")
+    # les autres modules documentés (NKCore...) sont recopiés tels quels : le banc ne mute que MOD
+    for (v, autre), api in cons.get("autres", {}).items():
+        (c / "api" / v / autre).mkdir(parents=True, exist_ok=True)
+        (c / "api" / v / autre / "api.json").write_text(json.dumps(api, ensure_ascii=False), encoding="utf-8")
     (c / "graphe.json").write_text(json.dumps(cons["graphe"], ensure_ascii=False), encoding="utf-8")
     (c / "exemples.json").write_text(json.dumps(cons["exemples"], ensure_ascii=False), encoding="utf-8")
     site = tmp / "site"
@@ -76,6 +80,9 @@ def main() -> int:
         "api_main": json.loads((src / "api" / "main" / MOD / "api.json").read_text(encoding="utf-8")),
         "graphe": json.loads((src / "graphe.json").read_text(encoding="utf-8")),
         "exemples": json.loads((src / "exemples.json").read_text(encoding="utf-8")),
+        "autres": {(v.name, m.name): json.loads((m / "api.json").read_text(encoding="utf-8"))
+                   for v in sorted((src / "api").iterdir()) if v.is_dir()
+                   for m in sorted(v.iterdir()) if m.is_dir() and m.name != MOD},
     }
     resultats = []
 
@@ -162,6 +169,25 @@ def main() -> int:
         code, out, site = generer(tmp, mut, docs)
         cas("version : un exemple qui emploie SetEnvVar (absent de 0.1.0-beta.11) est refusé",
             code != 0 and "SetEnvVar" in out and "absent de la version" in out)
+
+        # 9. versions : « versions: dev » garde une page hors de la version publiée (contre-épreuve : sans la clé, elle y est)
+        pv = docs / "site" / "fr" / "nkentseu" / "manuel" / "essai-versions.md"
+        corps_v = "---\ntitre: Essai\nresume: Une page d'essai du banc.\nordre: 99\n{CLE}---\nUne page sans exemple.\n"
+        chemin_dev = "fr/nkentseu/dev/manuel/essai-versions/index.html"
+        chemin_stable = "fr/nkentseu/0.1/manuel/essai-versions/index.html"
+        pv.write_text(corps_v.replace("{CLE}", "versions: dev\n"), encoding="utf-8")
+        code, out, site = generer(tmp, base, docs)
+        cas("versions : une page « versions: dev » existe en dev et pas dans la version publiée",
+            code == 0 and (site / chemin_dev).exists() and not (site / chemin_stable).exists())
+        # le menu des versions de la page de dev ne mène pas à une page absente de la stable (il mène à son accueil)
+        cas("versions : le menu d'une page de dev mène à l'accueil de la stable, pas à une page absente",
+            'href="../../../0.1/index.html"' in lire(site, chemin_dev)
+            and 'href="../../../0.1/manuel/essai-versions/index.html"' not in lire(site, chemin_dev))
+        pv.write_text(corps_v.replace("{CLE}", ""), encoding="utf-8")
+        code, out, site = generer(tmp, base, docs)
+        cas("versions : sans la clé « versions », la même page est aussi dans la version publiée",
+            code == 0 and (site / chemin_stable).exists())
+        pv.unlink()
 
         # 8. exemples (jenga docs exemples)
         if a.jenga:

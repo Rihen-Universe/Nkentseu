@@ -1,0 +1,12 @@
+bits à 1 dans 0xAA : 4
+zéros de fin de 0x100 : 8
+0xAA est une puissance de deux : non
+64 est une puissance de deux : oui
+plus petite puissance de deux >= 1000 : 1024
+plus petite puissance de deux >= 3 : 4
+0x12345678 tourné de 8 bits à gauche : 0x34567812
+et remis dans l'autre sens : 0x12345678
+après SET_BIT 0 et 3 : 9
+le bit 3 est levé : oui
+après CLEAR_BIT 3 : 1
+après TOGGLE_BIT 1 : 3

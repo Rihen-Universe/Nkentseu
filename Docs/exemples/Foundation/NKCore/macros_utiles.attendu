@@ -1,0 +1,11 @@
+NK_MIN(3, 8) = 3
+NK_MAX(3, 8) = 8
+NK_CLAMP(15, 0, 10) = 10
+NK_CLAMP(-4, 0, 10) = 0
+NK_ABS(-7) = 7
+NK_MAX(i++, 0) rend 6 et i vaut 7
+le tableau a 4 éléments
+NK_ALIGN_UP(13, 8) = 16
+NK_ALIGN_UP(16, 8) = 16
+NK_BIT(5) = 32
+après NK_SWAP : a = 2, b = 1

@@ -1,0 +1,8 @@
+numéro du type contenu : 0
+contient un entier : oui
+contient un réel : non
+valeur lue : 42
+lecture comme réel : nullptr (ce n'est pas un réel)
+un entier : 42
+un réel : 2.5
+un booléen : vrai

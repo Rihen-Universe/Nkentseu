@@ -1,0 +1,7 @@
+avant : 10, maintenant : 15
+après ++ : 16
+16 devient 100 : oui, valeur : 100
+16 devient 200 : non, la valeur lue est 100
+TryLock pendant la garde : refusé
+TryLock après la garde : pris
+partage = 1

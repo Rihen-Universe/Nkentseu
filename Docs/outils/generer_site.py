@@ -312,6 +312,10 @@ def gabarit(site: Site, chemin: str, langue: str, titre: str, corps: str, projet
         items = []
         for v in projet["versions"]:
             cible = chemin.replace(f"/{version['version']}/", f"/{v['version']}/", 1)
+            # une page absente d'une version déjà écrite (page « versions: dev », symbole nouveau) : on mène à l'accueil
+            accueil_v = f"{langue}/{projet['id']}/{v['version']}/index.html"
+            if cible not in site.pages and accueil_v in site.pages:
+                cible = accueil_v
             cls = ' class="courant"' if v["version"] == version["version"] else ""
             note = f' <span class="mnote">{u["derniere_pub"]}</span>' if v.get("derniere") else ""
             items.append(f'<a{cls} href="{Site.rel(chemin, cible)}">{e(libelle_version(v))}{note}</a>')
@@ -1070,6 +1074,9 @@ def generer_pages_ecrites(site: Site, projet: Dict[str, Any], version: Dict[str,
     for p in sorted(src.rglob("*.md")):
         rel = p.relative_to(src).with_suffix("").as_posix()
         meta, texte = lire_page(p)
+        # « versions: dev » (ou « 0.1, dev ») : la page n'existe que dans les versions nommées ; sans la clé, dans toutes
+        if meta.get("versions") and version["version"] not in [x.strip() for x in meta["versions"].split(",")]:
+            continue
         esp = rel.split("/", 1)[0]
         pages.append((rel, meta, texte, esp, p))
     for rel, meta, texte, esp, p in pages:

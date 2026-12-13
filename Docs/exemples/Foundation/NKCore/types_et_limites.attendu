@@ -1,0 +1,7 @@
+nk_int8 : 1 octet, nk_int32 : 4 octets, nk_int64 : 8 octets
+nk_float32 : 4 octets, nk_float64 : 8 octets
+nk_size est aussi large qu'un pointeur : oui
+nk_int32 va de -2147483648 à 2147483647
+nk_uint8 va de 0 à 255
+nk_int32 a un signe : oui
+octet = 200, grand = 5000000000, reel = 1.5

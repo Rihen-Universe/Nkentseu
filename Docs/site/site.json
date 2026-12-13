@@ -38,7 +38,10 @@
    "documentes": {
     "NKPlatform": {"couche": "Foundation", "api": "NKPlatform",
      "fr": "Savoir sur quoi tu tournes : système, processeur, compilateur, ordre des octets, variables d'environnement.",
-     "en": "Know what you run on: system, processor, compiler, byte order, environment variables."}
+     "en": "Know what you run on: system, processor, compiler, byte order, environment variables."},
+    "NKCore": {"couche": "Foundation", "api": "NKCore",
+     "fr": "Les types de taille fixe, les limites, l'optionnel, le variant, les bits, les atomiques et les assertions.",
+     "en": "Fixed-size types, limits, optional, variant, bits, atomics and assertions."}
    }
   },
   {"id": "nkcode", "nom": "NKCode", "famille": "outils", "genre": "moteur", "etat": "a_venir",
