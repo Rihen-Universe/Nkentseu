@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="en" data-racine="../../../" data-version="dev" data-rien="Nothing for">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NKMemory: memory, its owners and its allocators · Nkentseu dev</title>
+<link rel="stylesheet" href="../../../../../../assets/site.css">
+<script src="../../../../../../assets/site.js"></script>
+<script src="../../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../../index.html">
+    <img class="logo-sombre" src="../../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Spaces"><a href="../../../apprendre/index.html">Learn</a><a href="../../index.html" class="actif" aria-current="page">Understand</a><a href="../../../guides/index.html">Do</a><a href="../../../reference/index.html">Reference</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Search the docs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Search the docs</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a href="../../../../0.1/index.html">0.1.0-beta.11 <span class="mnote">latest published</span></a><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Language"><a data-l="fr" href="../../../../../../fr/nkentseu/dev/manuel/foundation/nkmemory/index.html" aria-current="false" lang="fr">FR</a><a data-l="en" href="index.html" aria-current="true" lang="en">EN</a></div>
+    <button class="theme" title="Switch theme" aria-label="Switch theme"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Understand"><div class="titre-arbre">Understand</div><a href="../nkplatform/index.html">NKPlatform: know what you run on</a><a href="../nkcore/index.html">NKCore: the basic types and tools</a><a class="actif" aria-current="page" href="index.html">NKMemory: memory, its owners and its allocators</a><a href="../../engine/noge-rendu/index.html">Noge: real-time rendering and its settings</a><a href="../nkmath/index.html">NKMath: vectors, matrices and math</a><a href="../../engine/noge-scenes-en-script/index.html">Noge: changing scenes from a script</a><a href="../../runtime/nkrenderer-reflets-ecran/index.html">NKRenderer: screen-space reflections, on every backend</a><a href="../../runtime/nkrhi-dx12-dxc/index.html">NKRHI: DX12 and the DXC compiler</a><a href="../../runtime/nkrenderer-taa-ssao-reglages/index.html">NKRenderer: TAA variants and SSAO at the texel centre</a><a href="../../runtime/nkrenderer-etalonnage/index.html">NKRenderer: colour grading, after the render</a><a href="../../runtime/nkrenderer-exposition-automatique/index.html">NKRenderer: automatic exposure and reproducible captures</a><a href="../../runtime/nkrenderer-style-de-rendu/index.html">NKRenderer: the render style (realistic, drawn, custom) and control over the lights</a><div class="rubrique">Start</div><a href="../../engine/unkeny-guide-essai/index.html">Trial guide</a><a href="../../engine/unkeny-exporter/index.html">Export your game</a><a href="../../engine/unkeny-lancer-sur/index.html">Run on mobile or web</a><a href="../../engine/unkeny-interface/index.html">Game interface</a><a href="../../engine/unkeny-interface-reference/index.html">Interface: reference</a><a href="../../engine/unkeny-jouer-et-simuler/index.html">Play and Simulate</a><a href="../../engine/unkeny-chargement/index.html">Loading screen</a><div class="rubrique">Scripts</div><a href="../../engine/unkeny-scripts-editeur/index.html">Scripts in the editor</a><a href="../../engine/unkeny-modules-des-scripts/index.html">C++ modules</a><a href="../../engine/unkeny-evenements-du-jeu/index.html">Game events</a><a href="../../engine/unkeny-evenements-du-jeu-reference/index.html">Events: reference</a><a href="../../engine/unkeny-bibliotheques-blueprint/index.html">Blueprint libraries</a><div class="rubrique">Scene</div><a href="../../engine/unkeny-physique-globale/index.html">Scene gravity</a><a href="../../engine/unkeny-icones-composants/index.html">Component icons</a><a href="../../engine/unkeny-scenes/index.html">Changing scenes</a><a href="../../engine/unkeny-tags-et-calques/index.html">Tags and layers</a><a href="../../engine/unkeny-controleur-personnage/index.html">Character controller</a><a href="../../engine/unkeny-os-et-peau/index.html">Bones and a skin</a><div class="rubrique">Cameras</div><a href="../../engine/unkeny-cameras-2d/index.html">2D cameras</a><a href="../../engine/unkeny-cameras-scripts/index.html">Cameras by script</a><div class="rubrique">2D rendering</div><a href="../../engine/unkeny-2-5d/index.html">2.5D</a><a href="../../engine/unkeny-miroir-et-mobile/index.html">Mirror and mobile mode</a><a href="../../engine/unkeny-capacites-2d/index.html">Dash, ghost, trail</a><a href="../../engine/unkeny-cartes-de-normales/index.html">Normals and 2D light</a><a href="../../engine/unkeny-etalonnage-2d/index.html">2D color grading</a><div class="rubrique">Data</div><a href="../../engine/unkeny-tables-de-donnees/index.html">Data tables</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Development version, not published.</span> Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit. <a href="../../../../0.1/index.html">Go to the stable version 0.1.0-beta.11</a></div><div class="ariane"><a href="../../../index.html">Nkentseu</a><span class="s">/</span><a href="../../index.html">Understand</a></div><h1>NKMemory: memory, its owners and its allocators</h1><p class="chapeau">Pointers that free by themselves, allocators suited to each need, tools to copy bytes and a system to count the memory in use. Everything you need to never forget to free.</p><h2 id="what-it-is-for">What it is for</h2>
+<p>A program asks for memory, uses it, then must give it back. If you forget to give it back, this is a leak: the program grows without end. If you give it back twice, it crashes. NKMemory helps you avoid both.</p>
+<p>You find four families of tools.</p>
+<ul><li><strong>Pointers that free by themselves.</strong> <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkuniqueptr/index.html"><code>NkUniquePtr</code></a> has one owner. <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nksharedptr/index.html"><code>NkSharedPtr</code></a> has several and frees when the last one leaves. <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkweakptr/index.html"><code>NkWeakPtr</code></a> watches a <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nksharedptr/index.html"><code>NkSharedPtr</code></a> without keeping it alive.</li><li><strong>Allocators.</strong> An allocator gives memory and takes it back. Each one has its own way: <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nklinearallocator/index.html"><code>NkLinearAllocator</code></a> gives memory one block after another, <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkarenaallocator/index.html"><code>NkArenaAllocator</code></a> can go back, <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkpoolallocator/index.html"><code>NkPoolAllocator</code></a> gives blocks of the same size, <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkfreelistallocator/index.html"><code>NkFreeListAllocator</code></a> can do everything.</li><li><strong>Functions on bytes.</strong> <code>NkMemCopy</code>, <code>NkMemSet</code>, <code>NkMemMove</code>, <code>NkMemCompare</code>, <code>NkMemZero</code> replace <code>memcpy</code> and its relatives.</li><li><strong>A tracking system.</strong> <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkmemorysystem/index.html"><code>NkMemorySystem</code></a> counts the allocations and can tell which ones were not given back.</li></ul>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li>You create an object with <code>new</code>: give it to a <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkuniqueptr/index.html"><code>NkUniquePtr</code></a> right away. You cannot forget the <code>delete</code> any more.</li><li>Several parts of the program use the same object (a texture, a sound): <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nksharedptr/index.html"><code>NkSharedPtr</code></a>.</li><li>You create thousands of small objects of the same size (particles): <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkpoolallocator/index.html"><code>NkPoolAllocator</code></a>.</li><li>You have data that lives only for one frame: <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nklinearallocator/index.html"><code>NkLinearAllocator</code></a>, then <code>Reset()</code> at the end of the frame.</li><li>You look for a leak: <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkmemorysystem/index.html"><code>NkMemorySystem</code></a> and the macros <code>NK_MEM_NEW</code> and <code>NK_MEM_ALLOC</code>.</li></ul>
+<p>To link it, one line in your <code>.jenga</code>:</p>
+<div class="code"><div class="barre"><span class="fichier">Jenga (.jenga)</span></div><pre>nkentseudependson([&quot;NKMemory&quot;])</pre></div>
+<p>In a C++ file, include what you need:</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, not compiled</span></span></div><pre><span class="pp">#include</span> <span class="st">&quot;NKMemory/NkUniquePtr.h&quot;</span>    <span class="cm">// NkUniquePtr, NkMakeUnique</span>
+<span class="pp">#include</span> <span class="st">&quot;NKMemory/NkSharedPtr.h&quot;</span>    <span class="cm">// NkSharedPtr, NkWeakPtr, NkMakeShared</span>
+<span class="pp">#include</span> <span class="st">&quot;NKMemory/NkAllocator.h&quot;</span>    <span class="cm">// the allocators</span>
+<span class="pp">#include</span> <span class="st">&quot;NKMemory/NkUtils.h&quot;</span>        <span class="cm">// NkMemCopy, NkMemSet, NkMemCompare...</span>
+<span class="pp">#include</span> <span class="st">&quot;NKMemory/NKMemory.h&quot;</span>       <span class="cm">// NkMemorySystem and the NK_MEM_* macros</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::memory;    <span class="cm">// the names of NKMemory live in nkentseu::memory</span></pre></div>
+<div class="note attention"><span class="nt">Two namespaces</span>The NKMemory types are in <code>nkentseu::memory</code>. The fixed-size types (<code>nk_int32</code>...) are in <code>nkentseu</code>. Write the two <code>using namespace</code> lines, or put a prefix before each name.</div>
+<h2 id="one-owner-nkuniqueptr">One owner: NkUniquePtr</h2>
+<p>A <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkuniqueptr/index.html"><code>NkUniquePtr</code></a> owns an object. When it is destroyed, the object is destroyed too. You create the object with <code>NkMakeUnique&lt;T&gt;(arguments)</code>. Here is a class that announces its creation and its destruction:</p>
+<div class="code" data-exemple="Foundation/NKMemory/pointeurs_uniques"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/pointeurs_uniques.cpp · classe</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Une classe qui dit quand elle est créée et quand elle est détruite.</span>
+<span class="kw">class</span> Ressource {
+	<span class="kw">public</span>:
+		<span class="kw">explicit</span> <span class="fn">Ressource</span>(nk_int32 numero) : <span class="fn">mNumero</span>(numero) {
+			<span class="fn">NkPrintln</span>(<span class="st">&quot;  Ressource {} créée&quot;</span>, mNumero);
+		}
+		~<span class="fn">Ressource</span>() {
+			<span class="fn">NkPrintln</span>(<span class="st">&quot;  Ressource {} détruite&quot;</span>, mNumero);
+		}
+		nk_int32 <span class="fn">Numero</span>() <span class="kw">const</span> {
+			<span class="kw">return</span> mNumero;
+		}
+
+	<span class="kw">private</span>:
+		nk_int32 mNumero;
+};</pre></div>
+<p>When the block ends, the resource is freed without you writing <code>delete</code>:</p>
+<div class="code" data-exemple="Foundation/NKMemory/pointeurs_uniques"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/pointeurs_uniques.cpp · portee</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="fn">NkPrintln</span>(<span class="st">&quot;entrée dans le bloc&quot;</span>);
+{
+	<span class="ty">NkUniquePtr</span>&lt;Ressource&gt; r = <span class="ty">NkMakeUnique</span>&lt;Ressource&gt;(<span class="nu">1</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;  numéro lu par -&gt;  : {}&quot;</span>, r-&gt;<span class="fn">Numero</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;  valide : {}&quot;</span>, r.<span class="fn">IsValid</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+} <span class="cm">// r est détruit ici : la Ressource est libérée sans que tu écrives delete</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;sortie du bloc&quot;</span>);</pre></div>
+<p>A <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkuniqueptr/index.html"><code>NkUniquePtr</code></a> cannot be copied, because there is only one owner. It is moved: the new owner takes the object, the old one becomes empty.</p>
+<div class="code" data-exemple="Foundation/NKMemory/pointeurs_uniques"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/pointeurs_uniques.cpp · deplacer</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un NkUniquePtr ne se copie pas : il se déplace. Le nouveau propriétaire prend la ressource.</span>
+<span class="ty">NkUniquePtr</span>&lt;Ressource&gt; premier = <span class="ty">NkMakeUnique</span>&lt;Ressource&gt;(<span class="nu">2</span>);
+<span class="ty">NkUniquePtr</span>&lt;Ressource&gt; second = <span class="kw">static_cast</span>&lt;<span class="ty">NkUniquePtr</span>&lt;Ressource&gt; &amp;&amp;&gt;(premier);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;premier est vide après le déplacement : {}&quot;</span>, premier.<span class="fn">IsValid</span>() ? <span class="st">&quot;non&quot;</span> : <span class="st">&quot;oui&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;second possède la ressource {}&quot;</span>, second-&gt;<span class="fn">Numero</span>());</pre></div>
+<p>The useful methods:</p>
+<ul><li><code>Get()</code> returns the raw pointer, without changing the owner. <code>*p</code> and <code>p-&gt;</code> give access to the object.</li><li><code>IsValid()</code> tells whether there is an object.</li><li><code>Reset(new_one)</code> destroys the old object and takes the new one. <code>Reset()</code> alone destroys and empties.</li><li><code>Release()</code> returns the raw pointer and gives up ownership: you must destroy it yourself afterwards.</li><li><code>Swap(other)</code> swaps two owners.</li></ul>
+<div class="code" data-exemple="Foundation/NKMemory/pointeurs_uniques"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/pointeurs_uniques.cpp · reset</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Reset remplace la ressource : l&#x27;ancienne est détruite tout de suite.</span>
+second.<span class="fn">Reset</span>(<span class="kw">new</span> <span class="fn">Ressource</span>(<span class="nu">3</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;après Reset, second possède la ressource {}&quot;</span>, second-&gt;<span class="fn">Numero</span>());
+<span class="cm">// Release rend le pointeur brut et abandonne la propriété : c&#x27;est à toi de le détruire.</span>
+Ressource *brut = second.<span class="fn">Release</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;après Release, second est vide : {}&quot;</span>, second.<span class="fn">IsValid</span>() ? <span class="st">&quot;non&quot;</span> : <span class="st">&quot;oui&quot;</span>);
+<span class="kw">delete</span> brut;</pre></div>
+<p>For an array, <code>NkMakeUniqueArray&lt;T&gt;(count)</code> returns a <code>NkUniquePtr&lt;T[]&gt;</code> that you read with <code>[]</code>.</p>
+<div class="code" data-exemple="Foundation/NKMemory/pointeurs_uniques"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/pointeurs_uniques.cpp · tableau</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="ty">NkUniquePtr</span>&lt;nk_int32[]&gt; nombres = <span class="ty">NkMakeUniqueArray</span>&lt;nk_int32&gt;(<span class="nu">4</span>);
+<span class="kw">for</span> (nk_size i = <span class="nu">0</span>; i &lt; <span class="nu">4</span>; ++i) {
+	nombres[i] = <span class="kw">static_cast</span>&lt;nk_int32&gt;(i * <span class="nu">10</span>);
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;nombres[3] : {}&quot;</span>, nombres[<span class="nu">3</span>]);</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/pointeurs_uniques"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/pointeurs_uniques.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMemory) : NkUniquePtr, un propriétaire unique qui libère tout seul.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à pointeurs_uniques.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMemory/NkUniquePtr.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::memory;
+
+<span class="cm">// Une classe qui dit quand elle est créée et quand elle est détruite.</span>
+<span class="kw">class</span> Ressource {
+	<span class="kw">public</span>:
+		<span class="kw">explicit</span> <span class="fn">Ressource</span>(nk_int32 numero) : <span class="fn">mNumero</span>(numero) {
+			<span class="fn">NkPrintln</span>(<span class="st">&quot;  Ressource {} créée&quot;</span>, mNumero);
+		}
+		~<span class="fn">Ressource</span>() {
+			<span class="fn">NkPrintln</span>(<span class="st">&quot;  Ressource {} détruite&quot;</span>, mNumero);
+		}
+		nk_int32 <span class="fn">Numero</span>() <span class="kw">const</span> {
+			<span class="kw">return</span> mNumero;
+		}
+
+	<span class="kw">private</span>:
+		nk_int32 mNumero;
+};
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;entrée dans le bloc&quot;</span>);
+	{
+		<span class="ty">NkUniquePtr</span>&lt;Ressource&gt; r = <span class="ty">NkMakeUnique</span>&lt;Ressource&gt;(<span class="nu">1</span>);
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  numéro lu par -&gt;  : {}&quot;</span>, r-&gt;<span class="fn">Numero</span>());
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  valide : {}&quot;</span>, r.<span class="fn">IsValid</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	} <span class="cm">// r est détruit ici : la Ressource est libérée sans que tu écrives delete</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;sortie du bloc&quot;</span>);
+
+	<span class="cm">// Un NkUniquePtr ne se copie pas : il se déplace. Le nouveau propriétaire prend la ressource.</span>
+	<span class="ty">NkUniquePtr</span>&lt;Ressource&gt; premier = <span class="ty">NkMakeUnique</span>&lt;Ressource&gt;(<span class="nu">2</span>);
+	<span class="ty">NkUniquePtr</span>&lt;Ressource&gt; second = <span class="kw">static_cast</span>&lt;<span class="ty">NkUniquePtr</span>&lt;Ressource&gt; &amp;&amp;&gt;(premier);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;premier est vide après le déplacement : {}&quot;</span>, premier.<span class="fn">IsValid</span>() ? <span class="st">&quot;non&quot;</span> : <span class="st">&quot;oui&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;second possède la ressource {}&quot;</span>, second-&gt;<span class="fn">Numero</span>());
+
+	<span class="cm">// Reset remplace la ressource : l&#x27;ancienne est détruite tout de suite.</span>
+	second.<span class="fn">Reset</span>(<span class="kw">new</span> <span class="fn">Ressource</span>(<span class="nu">3</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Reset, second possède la ressource {}&quot;</span>, second-&gt;<span class="fn">Numero</span>());
+	<span class="cm">// Release rend le pointeur brut et abandonne la propriété : c&#x27;est à toi de le détruire.</span>
+	Ressource *brut = second.<span class="fn">Release</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Release, second est vide : {}&quot;</span>, second.<span class="fn">IsValid</span>() ? <span class="st">&quot;non&quot;</span> : <span class="st">&quot;oui&quot;</span>);
+	<span class="kw">delete</span> brut;
+
+	<span class="ty">NkUniquePtr</span>&lt;nk_int32[]&gt; nombres = <span class="ty">NkMakeUniqueArray</span>&lt;nk_int32&gt;(<span class="nu">4</span>);
+	<span class="kw">for</span> (nk_size i = <span class="nu">0</span>; i &lt; <span class="nu">4</span>; ++i) {
+		nombres[i] = <span class="kw">static_cast</span>&lt;nk_int32&gt;(i * <span class="nu">10</span>);
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;nombres[3] : {}&quot;</span>, nombres[<span class="nu">3</span>]);
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;fin du programme&quot;</span>);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>entrée dans le bloc
+  Ressource 1 créée
+  numéro lu par -&gt;  : 1
+  valide : oui
+  Ressource 1 détruite
+sortie du bloc
+  Ressource 2 créée
+premier est vide après le déplacement : oui
+second possède la ressource 2
+  Ressource 3 créée
+  Ressource 2 détruite
+après Reset, second possède la ressource 3
+après Release, second est vide : oui
+  Ressource 3 détruite
+nombres[3] : 30
+fin du programme</pre></div></div>
+<div class="note attention"><span class="nt">Release gives the responsibility</span>After <code>Release()</code>, the <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkuniqueptr/index.html"><code>NkUniquePtr</code></a> no longer destroys the object. If you do not call <code>delete</code> yourself, it is a leak.</div>
+<h2 id="several-owners-nksharedptr-and-nkweakptr">Several owners: NkSharedPtr and NkWeakPtr</h2>
+<p>A <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nksharedptr/index.html"><code>NkSharedPtr</code></a> keeps a counter: the number of owners. Each copy raises it, each destruction lowers it. When it reaches zero, the object is destroyed. You create the object with <code>NkMakeShared&lt;T&gt;(arguments)</code>. <code>UseCount()</code> gives the counter, and the counter is safe for several threads.</p>
+<div class="code" data-exemple="Foundation/NKMemory/pointeurs_partages"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/pointeurs_partages.cpp · partage</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="ty">NkSharedPtr</span>&lt;Texture&gt; a = <span class="ty">NkMakeShared</span>&lt;Texture&gt;(<span class="nu">1</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;propriétaires : {}&quot;</span>, a.<span class="fn">UseCount</span>());
+{
+	<span class="ty">NkSharedPtr</span>&lt;Texture&gt; b = a; <span class="cm">// une copie : deux propriétaires, une seule Texture</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;propriétaires avec b : {}&quot;</span>, a.<span class="fn">UseCount</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;même objet : {}&quot;</span>, a.<span class="fn">Get</span>() == b.<span class="fn">Get</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;propriétaires après la sortie de b : {}&quot;</span>, a.<span class="fn">UseCount</span>());</pre></div>
+<p>A <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkweakptr/index.html"><code>NkWeakPtr</code></a> looks at the object without keeping it alive. It helps avoid two objects that hold each other and are never freed. <code>Expired()</code> tells whether the object is gone. <code>Lock()</code> returns a <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nksharedptr/index.html"><code>NkSharedPtr</code></a>: full if the object still exists, empty if not.</p>
+<div class="code" data-exemple="Foundation/NKMemory/pointeurs_partages"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/pointeurs_partages.cpp · faible</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un NkWeakPtr observe sans posséder : il n&#x27;empêche pas la destruction.</span>
+<span class="ty">NkWeakPtr</span>&lt;Texture&gt; observateur = a;
+<span class="fn">NkPrintln</span>(<span class="st">&quot;expiré avant : {}&quot;</span>, observateur.<span class="fn">Expired</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="ty">NkSharedPtr</span>&lt;Texture&gt; verrou = observateur.<span class="fn">Lock</span>(); <span class="cm">// un NkSharedPtr, vide si l&#x27;objet n&#x27;existe plus</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Lock donne la texture {}&quot;</span>, verrou-&gt;<span class="fn">Numero</span>());
+verrou.<span class="fn">Reset</span>();
+a.<span class="fn">Reset</span>(); <span class="cm">// le dernier propriétaire part : la Texture est détruite</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;expiré après : {}&quot;</span>, observateur.<span class="fn">Expired</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Lock sur un objet détruit est vide : {}&quot;</span>, observateur.<span class="fn">Lock</span>().<span class="fn">IsValid</span>() ? <span class="st">&quot;non&quot;</span> : <span class="st">&quot;oui&quot;</span>);</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/pointeurs_partages"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/pointeurs_partages.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMemory) : NkSharedPtr et NkWeakPtr.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à pointeurs_partages.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMemory/NkSharedPtr.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::memory;
+
+<span class="kw">class</span> Texture {
+	<span class="kw">public</span>:
+		<span class="kw">explicit</span> <span class="fn">Texture</span>(nk_int32 numero) : <span class="fn">mNumero</span>(numero) {
+			<span class="fn">NkPrintln</span>(<span class="st">&quot;  Texture {} créée&quot;</span>, mNumero);
+		}
+		~<span class="fn">Texture</span>() {
+			<span class="fn">NkPrintln</span>(<span class="st">&quot;  Texture {} détruite&quot;</span>, mNumero);
+		}
+		nk_int32 <span class="fn">Numero</span>() <span class="kw">const</span> {
+			<span class="kw">return</span> mNumero;
+		}
+
+	<span class="kw">private</span>:
+		nk_int32 mNumero;
+};
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="ty">NkSharedPtr</span>&lt;Texture&gt; a = <span class="ty">NkMakeShared</span>&lt;Texture&gt;(<span class="nu">1</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;propriétaires : {}&quot;</span>, a.<span class="fn">UseCount</span>());
+	{
+		<span class="ty">NkSharedPtr</span>&lt;Texture&gt; b = a; <span class="cm">// une copie : deux propriétaires, une seule Texture</span>
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;propriétaires avec b : {}&quot;</span>, a.<span class="fn">UseCount</span>());
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;même objet : {}&quot;</span>, a.<span class="fn">Get</span>() == b.<span class="fn">Get</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;propriétaires après la sortie de b : {}&quot;</span>, a.<span class="fn">UseCount</span>());
+
+	<span class="cm">// Un NkWeakPtr observe sans posséder : il n&#x27;empêche pas la destruction.</span>
+	<span class="ty">NkWeakPtr</span>&lt;Texture&gt; observateur = a;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;expiré avant : {}&quot;</span>, observateur.<span class="fn">Expired</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="ty">NkSharedPtr</span>&lt;Texture&gt; verrou = observateur.<span class="fn">Lock</span>(); <span class="cm">// un NkSharedPtr, vide si l&#x27;objet n&#x27;existe plus</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Lock donne la texture {}&quot;</span>, verrou-&gt;<span class="fn">Numero</span>());
+	verrou.<span class="fn">Reset</span>();
+	a.<span class="fn">Reset</span>(); <span class="cm">// le dernier propriétaire part : la Texture est détruite</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;expiré après : {}&quot;</span>, observateur.<span class="fn">Expired</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Lock sur un objet détruit est vide : {}&quot;</span>, observateur.<span class="fn">Lock</span>().<span class="fn">IsValid</span>() ? <span class="st">&quot;non&quot;</span> : <span class="st">&quot;oui&quot;</span>);
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;fin du programme&quot;</span>);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>  Texture 1 créée
+propriétaires : 1
+propriétaires avec b : 2
+même objet : oui
+propriétaires après la sortie de b : 1
+expiré avant : non
+Lock donne la texture 1
+  Texture 1 détruite
+expiré après : oui
+Lock sur un objet détruit est vide : oui
+fin du programme</pre></div></div>
+<div class="note attention"><span class="nt">Lock before you use it</span>Do not use the object of a <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkweakptr/index.html"><code>NkWeakPtr</code></a> without going through <code>Lock()</code>, and test the result with <code>IsValid()</code>. The object may be gone by then.</div>
+<div class="note attention"><span class="nt">Known problem: NkIntrusivePtr</span>The file <code>NKMemory/NkIntrusivePtr.h</code> does not build today: a documentation comment that is not closed properly breaks the file. Until this is fixed, do not include this file and use <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nksharedptr/index.html"><code>NkSharedPtr</code></a>.</div>
+<h2 id="allocators">Allocators</h2>
+<p>An allocator is an object that gives memory (<code>Allocate(size)</code>) and takes it back (<code>Deallocate(pointer)</code>). All allocators have the same interface, <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkallocator/index.html"><code>NkAllocator</code></a>. So you can choose the one that fits without changing the rest of the code.</p>
+<ul><li><code>Allocate(size)</code> returns a pointer, or <code>nullptr</code> if there is no room. <strong>Always test the result.</strong></li><li><code>New&lt;T&gt;(arguments)</code> allocates and constructs an object. <code>Delete(pointer)</code> destroys it and gives it back. <code>NewArray&lt;T&gt;(count)</code> and <code>DeleteArray</code> do the same for an array.</li><li><code>Reset()</code> gives everything back at once, for the allocators that allow it.</li><li><code>NkGetDefaultAllocator()</code> gives the default allocator.</li></ul>
+<div class="code" data-exemple="Foundation/NKMemory/allocateurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/allocateurs.cpp · defaut</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// L&#x27;allocateur par défaut sert à créer et détruire des objets : New construit, Delete détruit.</span>
+<span class="ty">NkAllocator</span> &amp;defaut = <span class="fn">NkGetDefaultAllocator</span>();
+Particule *p = defaut.New&lt;Particule&gt;();
+p-&gt;x = <span class="nu">1.5f</span>;
+p-&gt;vie = <span class="nu">10</span>;
+<span class="fn">NkPrintln</span>(<span class="st">&quot;particule : x {:.1f}, vie {}&quot;</span>, p-&gt;x, p-&gt;vie);
+defaut.<span class="fn">Delete</span>(p);</pre></div>
+<p>Which allocator to choose?</p>
+<ul><li><a href="../../../reference/foundation/nkmemory/nkentseu-memory-nklinearallocator/index.html"><code>NkLinearAllocator</code></a>: you take memory one block after another, and give everything back with <code>Reset()</code>. Very fast. For the data of one frame.</li><li><a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkarenaallocator/index.html"><code>NkArenaAllocator</code></a>: like the linear one, but <code>CreateMarker()</code> notes the position and <code>FreeToMarker(marker)</code> goes back to that position.</li><li><a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkstackallocator/index.html"><code>NkStackAllocator</code></a>: like a stack, you can only give back the last block taken.</li><li><a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkpoolallocator/index.html"><code>NkPoolAllocator</code></a>: blocks of a fixed size, <code>NkPoolAllocator(blockSize, blockCount)</code>. A block that was given back can be used again. For many identical objects.</li><li><a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkfreelistallocator/index.html"><code>NkFreeListAllocator</code></a>: all sizes, in any order. Slower, but the most flexible.</li><li><code>NkNewAllocator</code> and <code>NkMallocAllocator</code>: go through <code>operator new</code> and <code>malloc</code>.</li></ul>
+<div class="code" data-exemple="Foundation/NKMemory/allocateurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/allocateurs.cpp · lineaire</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un allocateur linéaire donne de la mémoire à la suite. Il ne reprend rien morceau par morceau :</span>
+<span class="cm">// Reset rend tout d&#x27;un coup. C&#x27;est idéal pour les données d&#x27;une seule image.</span>
+<span class="ty">NkLinearAllocator</span> <span class="fn">image</span>(<span class="nu">1024</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;capacité : {} octets, utilisé : {}&quot;</span>, image.<span class="fn">Capacity</span>(), image.<span class="fn">Used</span>());
+<span class="kw">void</span> *a = image.<span class="fn">Allocate</span>(<span class="nu">100</span>);
+<span class="kw">void</span> *b = image.<span class="fn">Allocate</span>(<span class="nu">100</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;deux blocs différents : {}&quot;</span>, (a != <span class="kw">nullptr</span> &amp;&amp; b != <span class="kw">nullptr</span> &amp;&amp; a != b) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="cm">// Used compte aussi le remplissage ajouté pour l&#x27;alignement : au moins 200 octets, parfois un peu plus.</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;utilisé après deux blocs de 100 octets, au moins 200 : {}&quot;</span>, image.<span class="fn">Used</span>() &gt;= <span class="nu">200</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+image.<span class="fn">Reset</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;utilisé après Reset : {}&quot;</span>, image.<span class="fn">Used</span>());</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/allocateurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/allocateurs.cpp · plein</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Quand la place manque, Allocate rend nullptr : teste toujours le résultat.</span>
+<span class="kw">void</span> *trop = image.<span class="fn">Allocate</span>(<span class="nu">5000</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;bloc de 5000 octets dans 1024 : {}&quot;</span>, trop == <span class="kw">nullptr</span> ? <span class="st">&quot;refusé (nullptr)&quot;</span> : <span class="st">&quot;accordé&quot;</span>);</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/allocateurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/allocateurs.cpp · marqueur</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Une arène permet de poser un marqueur, puis de revenir à ce marqueur.</span>
+<span class="ty">NkArenaAllocator</span> <span class="fn">arene</span>(<span class="nu">1024</span>);
+<span class="kw">void</span> *base = arene.<span class="fn">Allocate</span>(<span class="nu">64</span>);
+<span class="kw">const</span> <span class="ty">NkArenaAllocator</span>::Marker marqueur = arene.<span class="fn">CreateMarker</span>();
+<span class="kw">void</span> *temporaire = arene.<span class="fn">Allocate</span>(<span class="nu">256</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;deux blocs accordés : {}&quot;</span>, (base != <span class="kw">nullptr</span> &amp;&amp; temporaire != <span class="kw">nullptr</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+arene.<span class="fn">FreeToMarker</span>(marqueur); <span class="cm">// le bloc temporaire est repris, la base reste</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;après FreeToMarker, le marqueur est retrouvé : {}&quot;</span>, arene.<span class="fn">CreateMarker</span>() == marqueur ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/allocateurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/allocateurs.cpp · pool</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un pool donne des blocs de taille fixe. Ici : 4 blocs de la taille d&#x27;une particule.</span>
+<span class="ty">NkPoolAllocator</span> <span class="fn">pool</span>(<span class="kw">sizeof</span>(Particule), <span class="nu">4</span>);
+<span class="kw">void</span> *blocs[<span class="nu">5</span>] = {<span class="kw">nullptr</span>, <span class="kw">nullptr</span>, <span class="kw">nullptr</span>, <span class="kw">nullptr</span>, <span class="kw">nullptr</span>};
+nk_int32 accordes = <span class="nu">0</span>;
+<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">5</span>; ++i) {
+	blocs[i] = pool.<span class="fn">Allocate</span>(<span class="kw">sizeof</span>(Particule));
+	<span class="kw">if</span> (blocs[i] != <span class="kw">nullptr</span>) {
+		++accordes;
+	}
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;blocs accordés sur 5 demandés : {}&quot;</span>, accordes);
+pool.<span class="fn">Deallocate</span>(blocs[<span class="nu">0</span>]); <span class="cm">// un bloc rendu peut servir de nouveau</span>
+<span class="kw">void</span> *recycle = pool.<span class="fn">Allocate</span>(<span class="kw">sizeof</span>(Particule));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;un bloc rendu est réutilisé : {}&quot;</span>, recycle != <span class="kw">nullptr</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/allocateurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/allocateurs.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMemory) : les allocateurs, pour choisir comment la mémoire est donnée et reprise.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à allocateurs.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMemory/NkAllocator.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::memory;
+
+<span class="kw">struct</span> Particule {
+	nk_float32 x;
+	nk_float32 y;
+	nk_int32 vie;
+};
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// L&#x27;allocateur par défaut sert à créer et détruire des objets : New construit, Delete détruit.</span>
+	<span class="ty">NkAllocator</span> &amp;defaut = <span class="fn">NkGetDefaultAllocator</span>();
+	Particule *p = defaut.New&lt;Particule&gt;();
+	p-&gt;x = <span class="nu">1.5f</span>;
+	p-&gt;vie = <span class="nu">10</span>;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;particule : x {:.1f}, vie {}&quot;</span>, p-&gt;x, p-&gt;vie);
+	defaut.<span class="fn">Delete</span>(p);
+
+	<span class="cm">// Un allocateur linéaire donne de la mémoire à la suite. Il ne reprend rien morceau par morceau :</span>
+	<span class="cm">// Reset rend tout d&#x27;un coup. C&#x27;est idéal pour les données d&#x27;une seule image.</span>
+	<span class="ty">NkLinearAllocator</span> <span class="fn">image</span>(<span class="nu">1024</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;capacité : {} octets, utilisé : {}&quot;</span>, image.<span class="fn">Capacity</span>(), image.<span class="fn">Used</span>());
+	<span class="kw">void</span> *a = image.<span class="fn">Allocate</span>(<span class="nu">100</span>);
+	<span class="kw">void</span> *b = image.<span class="fn">Allocate</span>(<span class="nu">100</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;deux blocs différents : {}&quot;</span>, (a != <span class="kw">nullptr</span> &amp;&amp; b != <span class="kw">nullptr</span> &amp;&amp; a != b) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="cm">// Used compte aussi le remplissage ajouté pour l&#x27;alignement : au moins 200 octets, parfois un peu plus.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;utilisé après deux blocs de 100 octets, au moins 200 : {}&quot;</span>, image.<span class="fn">Used</span>() &gt;= <span class="nu">200</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	image.<span class="fn">Reset</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;utilisé après Reset : {}&quot;</span>, image.<span class="fn">Used</span>());
+
+	<span class="cm">// Quand la place manque, Allocate rend nullptr : teste toujours le résultat.</span>
+	<span class="kw">void</span> *trop = image.<span class="fn">Allocate</span>(<span class="nu">5000</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;bloc de 5000 octets dans 1024 : {}&quot;</span>, trop == <span class="kw">nullptr</span> ? <span class="st">&quot;refusé (nullptr)&quot;</span> : <span class="st">&quot;accordé&quot;</span>);
+
+	<span class="cm">// Une arène permet de poser un marqueur, puis de revenir à ce marqueur.</span>
+	<span class="ty">NkArenaAllocator</span> <span class="fn">arene</span>(<span class="nu">1024</span>);
+	<span class="kw">void</span> *base = arene.<span class="fn">Allocate</span>(<span class="nu">64</span>);
+	<span class="kw">const</span> <span class="ty">NkArenaAllocator</span>::Marker marqueur = arene.<span class="fn">CreateMarker</span>();
+	<span class="kw">void</span> *temporaire = arene.<span class="fn">Allocate</span>(<span class="nu">256</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;deux blocs accordés : {}&quot;</span>, (base != <span class="kw">nullptr</span> &amp;&amp; temporaire != <span class="kw">nullptr</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	arene.<span class="fn">FreeToMarker</span>(marqueur); <span class="cm">// le bloc temporaire est repris, la base reste</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après FreeToMarker, le marqueur est retrouvé : {}&quot;</span>, arene.<span class="fn">CreateMarker</span>() == marqueur ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// Un pool donne des blocs de taille fixe. Ici : 4 blocs de la taille d&#x27;une particule.</span>
+	<span class="ty">NkPoolAllocator</span> <span class="fn">pool</span>(<span class="kw">sizeof</span>(Particule), <span class="nu">4</span>);
+	<span class="kw">void</span> *blocs[<span class="nu">5</span>] = {<span class="kw">nullptr</span>, <span class="kw">nullptr</span>, <span class="kw">nullptr</span>, <span class="kw">nullptr</span>, <span class="kw">nullptr</span>};
+	nk_int32 accordes = <span class="nu">0</span>;
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">5</span>; ++i) {
+		blocs[i] = pool.<span class="fn">Allocate</span>(<span class="kw">sizeof</span>(Particule));
+		<span class="kw">if</span> (blocs[i] != <span class="kw">nullptr</span>) {
+			++accordes;
+		}
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;blocs accordés sur 5 demandés : {}&quot;</span>, accordes);
+	pool.<span class="fn">Deallocate</span>(blocs[<span class="nu">0</span>]); <span class="cm">// un bloc rendu peut servir de nouveau</span>
+	<span class="kw">void</span> *recycle = pool.<span class="fn">Allocate</span>(<span class="kw">sizeof</span>(Particule));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;un bloc rendu est réutilisé : {}&quot;</span>, recycle != <span class="kw">nullptr</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>particule : x 1.5, vie 10
+capacité : 1024 octets, utilisé : 0
+deux blocs différents : oui
+utilisé après deux blocs de 100 octets, au moins 200 : oui
+utilisé après Reset : 0
+bloc de 5000 octets dans 1024 : refusé (nullptr)
+deux blocs accordés : oui
+après FreeToMarker, le marqueur est retrouvé : oui
+blocs accordés sur 5 demandés : 4
+un bloc rendu est réutilisé : oui</pre></div></div>
+<div class="note attention"><span class="nt">Allocate can fail</span>An allocator with a fixed capacity (linear, arena, pool) returns <code>nullptr</code> when it is full. If you write through a null pointer, the program crashes.</div>
+<div class="note attention"><span class="nt">A linear allocator does not destroy your objects</span><code>Reset()</code> gives the memory back, but calls no destructor. Put simple data in it, or destroy your objects yourself before <code>Reset()</code>.</div>
+<h2 id="copy-fill-and-compare-bytes">Copy, fill and compare bytes</h2>
+<p>These functions work on raw bytes, without the C library.</p>
+<ul><li><code>NkMemCopy(destination, source, size)</code> copies. The two zones must not overlap.</li><li><code>NkMemMove(destination, source, size)</code> also copies when the zones overlap.</li><li><code>NkMemSet(destination, value, size)</code> puts the same value in each byte. <code>NkMemZero(destination, size)</code> puts zero.</li><li><code>NkMemCompare(a, b, size)</code> returns 0 if the two zones are equal.</li><li><code>NkIsPowerOfTwo(n)</code> and <code>NkIsAlignedPtr(pointer, alignment)</code> test a power of two and an alignment.</li></ul>
+<div class="code" data-exemple="Foundation/NKMemory/outils_memoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/outils_memoire.cpp · copier</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre>nk_uint8 source[<span class="nu">8</span>] = {<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">4</span>, <span class="nu">5</span>, <span class="nu">6</span>, <span class="nu">7</span>, <span class="nu">8</span>};
+nk_uint8 copie[<span class="nu">8</span>];
+<span class="fn">NkMemCopy</span>(copie, source, <span class="kw">sizeof</span>(source));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;copie[0] : {}, copie[7] : {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(copie[<span class="nu">0</span>]), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(copie[<span class="nu">7</span>]));</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/outils_memoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/outils_memoire.cpp · remplir</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre>nk_uint8 tampon[<span class="nu">8</span>];
+<span class="fn">NkMemSet</span>(tampon, <span class="nu">0xAB</span>, <span class="kw">sizeof</span>(tampon));        <span class="cm">// chaque octet vaut 0xAB</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;tampon[3] après NkMemSet : 0x{:02X}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(tampon[<span class="nu">3</span>]));
+<span class="fn">NkMemZero</span>(tampon, <span class="kw">sizeof</span>(tampon));             <span class="cm">// tout à zéro</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;tampon[3] après NkMemZero : {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(tampon[<span class="nu">3</span>]));</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/outils_memoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/outils_memoire.cpp · comparer</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="fn">NkPrintln</span>(<span class="st">&quot;source et copie sont égales : {}&quot;</span>, <span class="fn">NkMemCompare</span>(source, copie, <span class="kw">sizeof</span>(source)) == <span class="nu">0</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+copie[<span class="nu">5</span>] = <span class="nu">99</span>;
+<span class="fn">NkPrintln</span>(<span class="st">&quot;après un changement, elles sont égales : {}&quot;</span>, <span class="fn">NkMemCompare</span>(source, copie, <span class="kw">sizeof</span>(source)) == <span class="nu">0</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/outils_memoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/outils_memoire.cpp · deplacer</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// NkMemMove marche aussi quand la source et la destination se recouvrent : ici on décale de deux cases.</span>
+nk_uint8 ligne[<span class="nu">6</span>] = {<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">4</span>, <span class="nu">5</span>, <span class="nu">6</span>};
+<span class="fn">NkMemMove</span>(ligne + <span class="nu">2</span>, ligne, <span class="nu">4</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;après le décalage : {} {} {} {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">0</span>]), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">1</span>]),
+          <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">2</span>]), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">3</span>]), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">4</span>]),
+          <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">5</span>]));</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/outils_memoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/outils_memoire.cpp · alignement</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="fn">NkPrintln</span>(<span class="st">&quot;64 est une puissance de deux : {}&quot;</span>, <span class="fn">NkIsPowerOfTwo</span>(<span class="nu">64</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;48 est une puissance de deux : {}&quot;</span>, <span class="fn">NkIsPowerOfTwo</span>(<span class="nu">48</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="kw">alignas</span>(<span class="nu">16</span>) nk_uint8 aligne[<span class="nu">32</span>];
+<span class="fn">NkPrintln</span>(<span class="st">&quot;aligne est aligné sur 16 : {}&quot;</span>, <span class="fn">NkIsAlignedPtr</span>(aligne, <span class="nu">16</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;aligne + 1 est aligné sur 16 : {}&quot;</span>, <span class="fn">NkIsAlignedPtr</span>(aligne + <span class="nu">1</span>, <span class="nu">16</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/outils_memoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/outils_memoire.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMemory) : copier, remplir et comparer des octets, et tester un alignement.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à outils_memoire.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMemory/NkUtils.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::memory;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	nk_uint8 source[<span class="nu">8</span>] = {<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">4</span>, <span class="nu">5</span>, <span class="nu">6</span>, <span class="nu">7</span>, <span class="nu">8</span>};
+	nk_uint8 copie[<span class="nu">8</span>];
+	<span class="fn">NkMemCopy</span>(copie, source, <span class="kw">sizeof</span>(source));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;copie[0] : {}, copie[7] : {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(copie[<span class="nu">0</span>]), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(copie[<span class="nu">7</span>]));
+
+	nk_uint8 tampon[<span class="nu">8</span>];
+	<span class="fn">NkMemSet</span>(tampon, <span class="nu">0xAB</span>, <span class="kw">sizeof</span>(tampon));        <span class="cm">// chaque octet vaut 0xAB</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;tampon[3] après NkMemSet : 0x{:02X}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(tampon[<span class="nu">3</span>]));
+	<span class="fn">NkMemZero</span>(tampon, <span class="kw">sizeof</span>(tampon));             <span class="cm">// tout à zéro</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;tampon[3] après NkMemZero : {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(tampon[<span class="nu">3</span>]));
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;source et copie sont égales : {}&quot;</span>, <span class="fn">NkMemCompare</span>(source, copie, <span class="kw">sizeof</span>(source)) == <span class="nu">0</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	copie[<span class="nu">5</span>] = <span class="nu">99</span>;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après un changement, elles sont égales : {}&quot;</span>, <span class="fn">NkMemCompare</span>(source, copie, <span class="kw">sizeof</span>(source)) == <span class="nu">0</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// NkMemMove marche aussi quand la source et la destination se recouvrent : ici on décale de deux cases.</span>
+	nk_uint8 ligne[<span class="nu">6</span>] = {<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">4</span>, <span class="nu">5</span>, <span class="nu">6</span>};
+	<span class="fn">NkMemMove</span>(ligne + <span class="nu">2</span>, ligne, <span class="nu">4</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après le décalage : {} {} {} {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">0</span>]), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">1</span>]),
+	          <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">2</span>]), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">3</span>]), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">4</span>]),
+	          <span class="kw">static_cast</span>&lt;nk_uint32&gt;(ligne[<span class="nu">5</span>]));
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;64 est une puissance de deux : {}&quot;</span>, <span class="fn">NkIsPowerOfTwo</span>(<span class="nu">64</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;48 est une puissance de deux : {}&quot;</span>, <span class="fn">NkIsPowerOfTwo</span>(<span class="nu">48</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="kw">alignas</span>(<span class="nu">16</span>) nk_uint8 aligne[<span class="nu">32</span>];
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;aligne est aligné sur 16 : {}&quot;</span>, <span class="fn">NkIsAlignedPtr</span>(aligne, <span class="nu">16</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;aligne + 1 est aligné sur 16 : {}&quot;</span>, <span class="fn">NkIsAlignedPtr</span>(aligne + <span class="nu">1</span>, <span class="nu">16</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>copie[0] : 1, copie[7] : 8
+tampon[3] après NkMemSet : 0xAB
+tampon[3] après NkMemZero : 0
+source et copie sont égales : oui
+après un changement, elles sont égales : non
+après le décalage : 1 2 1 2 3 4
+64 est une puissance de deux : oui
+48 est une puissance de deux : non
+aligne est aligné sur 16 : oui
+aligne + 1 est aligné sur 16 : non</pre></div></div>
+<h2 id="count-the-memory-nkmemorysystem">Count the memory: NkMemorySystem</h2>
+<p><a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkmemorysystem/index.html"><code>NkMemorySystem</code></a> is one system for the whole program. You reach it through <code>NK_MEMORY_SYSTEM</code>. It counts every allocation made by the <code>NK_MEM_*</code> macros, and can tell which ones were not given back.</p>
+<ul><li><code>NK_MEM_NEW(T, arguments)</code> and <code>NK_MEM_DELETE(pointer)</code>: like <code>new</code> and <code>delete</code>.</li><li><code>NK_MEM_NEW_ARRAY(T, count)</code> and <code>NK_MEM_DELETE_ARRAY(pointer)</code>: for an array.</li><li><code>NK_MEM_ALLOC(bytes)</code> and <code>NK_MEM_FREE(pointer)</code>: like <code>malloc</code> and <code>free</code>.</li><li><code>NK_MEMORY_SYSTEM.Initialize()</code> starts the system (it also starts by itself at the first allocation).</li><li><code>NK_MEMORY_SYSTEM.GetStats()</code> returns a <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkmemorystats/index.html"><code>NkMemoryStats</code></a>: <code>liveBytes</code> (live bytes), <code>peakBytes</code> (the peak), <code>liveAllocations</code> (live allocations) and <code>totalAllocations</code>.</li><li><code>NK_MEMORY_SYSTEM.DumpLeaks()</code> writes the list of allocations that were never given back, with the file and the line of each one. <code>Shutdown(true)</code> does the same at shutdown.</li></ul>
+<div class="code" data-exemple="Foundation/NKMemory/suivi_memoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/suivi_memoire.cpp · compter</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="kw">const</span> <span class="ty">NkMemoryStats</span> avant = NK_MEMORY_SYSTEM.<span class="fn">GetStats</span>();
+
+Monstre *m = <span class="fn">NK_MEM_NEW</span>(Monstre, <span class="nu">50</span>); <span class="cm">// comme new, mais l&#x27;allocation est comptée</span>
+<span class="kw">void</span> *tampon = <span class="fn">NK_MEM_ALLOC</span>(<span class="nu">256</span>);     <span class="cm">// comme malloc, mais comptée aussi</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;vie du monstre : {}&quot;</span>, m-&gt;vie);
+
+<span class="kw">const</span> <span class="ty">NkMemoryStats</span> pendant = NK_MEMORY_SYSTEM.<span class="fn">GetStats</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;allocations vivantes en plus : {}&quot;</span>, pendant.liveAllocations - avant.liveAllocations);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;au moins 256 octets en plus : {}&quot;</span>, (pendant.liveBytes - avant.liveBytes) &gt;= <span class="nu">256</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/suivi_memoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/suivi_memoire.cpp · rendre</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="fn">NK_MEM_FREE</span>(tampon);
+<span class="fn">NK_MEM_DELETE</span>(m);
+<span class="kw">const</span> <span class="ty">NkMemoryStats</span> apres = NK_MEMORY_SYSTEM.<span class="fn">GetStats</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;allocations vivantes après avoir tout rendu : {}&quot;</span>, apres.liveAllocations - avant.liveAllocations);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;le pic est au moins celui de la période : {}&quot;</span>, apres.peakBytes &gt;= pendant.liveBytes ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="code" data-exemple="Foundation/NKMemory/suivi_memoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMemory/suivi_memoire.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMemory) : compter la mémoire utilisée avec NkMemorySystem et les macros NK_MEM_*.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à suivi_memoire.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMemory/NKMemory.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::memory;
+
+<span class="kw">struct</span> Monstre {
+	nk_int32 vie;
+	<span class="kw">explicit</span> <span class="fn">Monstre</span>(nk_int32 v) : <span class="fn">vie</span>(v) {
+	}
+};
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	NK_MEMORY_SYSTEM.<span class="fn">Initialize</span>();
+
+	<span class="kw">const</span> <span class="ty">NkMemoryStats</span> avant = NK_MEMORY_SYSTEM.<span class="fn">GetStats</span>();
+
+	Monstre *m = <span class="fn">NK_MEM_NEW</span>(Monstre, <span class="nu">50</span>); <span class="cm">// comme new, mais l&#x27;allocation est comptée</span>
+	<span class="kw">void</span> *tampon = <span class="fn">NK_MEM_ALLOC</span>(<span class="nu">256</span>);     <span class="cm">// comme malloc, mais comptée aussi</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;vie du monstre : {}&quot;</span>, m-&gt;vie);
+
+	<span class="kw">const</span> <span class="ty">NkMemoryStats</span> pendant = NK_MEMORY_SYSTEM.<span class="fn">GetStats</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;allocations vivantes en plus : {}&quot;</span>, pendant.liveAllocations - avant.liveAllocations);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;au moins 256 octets en plus : {}&quot;</span>, (pendant.liveBytes - avant.liveBytes) &gt;= <span class="nu">256</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="fn">NK_MEM_FREE</span>(tampon);
+	<span class="fn">NK_MEM_DELETE</span>(m);
+	<span class="kw">const</span> <span class="ty">NkMemoryStats</span> apres = NK_MEMORY_SYSTEM.<span class="fn">GetStats</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;allocations vivantes après avoir tout rendu : {}&quot;</span>, apres.liveAllocations - avant.liveAllocations);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le pic est au moins celui de la période : {}&quot;</span>, apres.peakBytes &gt;= pendant.liveBytes ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>vie du monstre : 50
+allocations vivantes en plus : 2
+au moins 256 octets en plus : oui
+allocations vivantes après avoir tout rendu : 0
+le pic est au moins celui de la période : oui</pre></div></div>
+<div class="note attention"><span class="nt">An allocation made with plain new is not counted</span>Only the allocations made by <code>NK_MEM_*</code> (or by an allocator of the tracking) are counted. A plain <code>new</code> stays invisible to <a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkmemorysystem/index.html"><code>NkMemorySystem</code></a>.</div>
+<h2 id="going-further">Going further</h2>
+<p>NKMemory also contains a garbage collector (<a href="../../../reference/foundation/nkmemory/nkentseu-memory-nkgarbagecollector/index.html"><code>NkGarbageCollector</code></a>), tracking by category with budgets, an allocation profiler, hash tables of pointers and a multi-level allocator. They are in the reference.</p>
+<ul><li>The tutorial <a href="../../../apprendre/nkmemory-premiers-pas/index.html">Your first program with NKMemory</a> builds programs step by step.</li><li>All the complete examples are in <a href="../../../guides/exemples-nkmemory/index.html">The NKMemory examples</a>.</li><li>The <a href="../../../reference/foundation/nkmemory/index.html">NKMemory reference</a> lists every type and function, with its signature.</li></ul><footer class="pied-page"><span>© Rihen</span><span>Generated by jenga docs from tag <code>main</code></span><a href="index.md">This page in Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Report a problem</a></footer></div></main><aside class="toc" aria-label="On this page"><div class="t">On this page</div><a href="#what-it-is-for">What it is for</a><a href="#when-to-use-it">When to use it</a><a href="#one-owner-nkuniqueptr">One owner: NkUniquePtr</a><a href="#several-owners-nksharedptr-and-nkweakptr">Several owners: NkSharedPtr and NkWeakPtr</a><a href="#allocators">Allocators</a><a href="#copy-fill-and-compare-bytes">Copy, fill and compare bytes</a><a href="#count-the-memory-nkmemorysystem">Count the memory: NkMemorySystem</a><a href="#going-further">Going further</a></aside></div>
+<div class="voile" role="dialog" aria-label="Search the docs">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs"><kbd>Esc</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">All</button><button data-k="R" aria-pressed="false">Reference</button><button data-k="M" aria-pressed="false">Manual</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutorials</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span>Offline · dev</span></div>
+  </div>
+</div>
+</body>
+</html>
