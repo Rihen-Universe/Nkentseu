@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="fr" data-racine="../../" data-version="dev" data-rien="Rien pour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chercher et remplacer · NKCode dev</title>
+<link rel="stylesheet" href="../../../../../assets/site.css">
+<script src="../../../../../assets/site.js"></script>
+<script src="../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../index.html">
+    <img class="logo-sombre" src="../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">NKCode<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Espaces"><a href="../index.html" class="actif" aria-current="page">Manuel</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Rechercher dans la doc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Rechercher dans la doc</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Langue"><a data-l="fr" href="index.html" aria-current="true" lang="fr">FR</a><a data-l="en" href="../../../../../en/nkcode/dev/manuel/chercher/index.html" aria-current="false" lang="en">EN</a></div>
+    <button class="theme" title="Changer de thème" aria-label="Changer de thème"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Manuel"><div class="titre-arbre">Manuel</div><a href="../installer/index.html">Installer NKCode et le lancer</a><a href="../la-fenetre/index.html">La fenêtre de NKCode</a><a href="../ouvrir-un-projet/index.html">Ouvrir ou créer un projet</a><a href="../editer/index.html">Écrire du code : l&#x27;explorateur et l&#x27;éditeur</a><a class="actif" aria-current="page" href="index.html">Chercher et remplacer</a><a href="../explorateur-epingle-conteneur/index.html">L&#x27;Explorateur, le défilement épinglé et le dossier conteneur (NKCode 1.7.2)</a><a href="../terminal-et-git/index.html">Le terminal et Git</a><a href="../construire-et-lancer/index.html">Construire, lancer et déboguer avec Jenga</a><a href="../extensions-et-ia/index.html">Les extensions et l&#x27;assistant IA</a><a href="../mettre-a-jour/index.html">Mettre à jour NKCode et Jenga</a><a href="../reglages-et-raccourcis/index.html">Les réglages, les thèmes et les raccourcis clavier</a><a href="../problemes-courants/index.html">Problèmes courants et leurs solutions</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Version de développement, non publiée.</span> Construite depuis main : elle montre ce qui vient (corrections, descriptions écrites depuis la dernière étiquette) et peut changer à chaque commit.</div><div class="ariane"><a href="../../index.html">NKCode</a><span class="s">/</span><a href="../index.html">Manuel</a></div><h1>Chercher et remplacer</h1><p class="chapeau">Chercher dans un fichier, dans tout le workspace, un fichier ou une commande avec Ctrl+K, la palette de commandes, et remplacer en sûreté.</p><p>Il y a quatre façons de chercher dans NKCode. Choisis selon ce que tu cherches.</p>
+<table><thead><tr><th>Je cherche…</th><th>J&#x27;utilise</th><th>Touches</th></tr></thead><tbody><tr><td>un mot dans le fichier ouvert</td><td>la bulle de recherche</td><td>Ctrl+F</td></tr><tr><td>un mot dans tous les fichiers</td><td>la vue Recherche</td><td>Ctrl+Maj+F</td></tr><tr><td>un fichier, un symbole ou une commande</td><td>la barre du haut</td><td>Ctrl+K</td></tr><tr><td>une commande de NKCode</td><td>la palette</td><td>Ctrl+P</td></tr></tbody></table>
+<h2 id="dans-le-fichier-ouvert">Dans le fichier ouvert</h2>
+<p><strong>Ctrl+F</strong> ouvre la bulle de recherche, en haut à droite de l&#x27;éditeur. Tape ton texte : les occurrences s&#x27;affichent. Deux boutons règlent la recherche : <strong>Aa</strong> respecte la casse, <strong>ab</strong> ne cherche que le mot entier. <strong>F3</strong> va à l&#x27;occurrence suivante, <strong>Maj+F3</strong> à la précédente. <strong>Échap</strong> ferme la bulle.</p>
+<p><strong>Ctrl+H</strong> ajoute le champ <strong>Remplacer</strong> : tu remplaces une occurrence à la fois, ou toutes d&#x27;un coup.</p>
+<p><strong>Ctrl+G</strong> va à une ligne : tape le numéro, puis Entrée.</p>
+<h2 id="dans-tout-le-workspace">Dans tout le workspace</h2>
+<figure class="figure-img"><img src="../images/recherche.webp" alt="Le panneau Recherche : le motif en haut avec les boutons Aa, ab et .*, le champ Remplacer dessous, puis les résultats rangés par fichier." loading="lazy"><figcaption>Le panneau Recherche : le motif en haut avec les boutons Aa, ab et .*, le champ Remplacer dessous, puis les résultats rangés par fichier.</figcaption></figure>
+<p>Le bouton <strong>Recherche</strong> de la colonne de gauche ouvre la recherche dans tous les fichiers du workspace. <strong>Ctrl+Maj+F</strong> fait la même chose.</p>
+<ol><li>Tape ce que tu cherches. Les résultats arrivent pendant la frappe. <strong>Entrée</strong> cherche tout de suite.</li><li>Règle la recherche avec les boutons du champ : <strong>Aa</strong> respecte la casse, <strong>ab</strong> cherche le mot entier, <strong>.\</strong>* lit ton texte comme une <strong>expression régulière</strong>. Le bouton <strong>…</strong> choisit les fichiers à inclure ou à exclure, par exemple <code>*.h</code> ou <code>src/**</code>.</li><li>Chaque ligne trouvée montre le passage surligné. Un clic ouvre le fichier à cette ligne.</li></ol>
+<p>NKCode ne fouille pas les fichiers binaires, ni les dossiers <code>Build</code> et <code>.git</code>, ni ce que ton <code>.gitignore</code> écarte.</p>
+<h3 id="remplacer-partout">Remplacer partout</h3>
+<p>Le chevron à gauche du champ ouvre le champ <strong>Remplacer</strong> (<strong>Ctrl+Maj+H</strong> aussi). Tu remplaces une occurrence, tous les résultats d&#x27;un fichier, ou tout. Avant que tu valides, l&#x27;ancien texte apparaît barré à côté du nouveau : relis-le. Dans une expression régulière, <code>$1</code> désigne le premier groupe entre parenthèses.</p>
+<h2 id="un-fichier-un-symbole-ou-une-commande">Un fichier, un symbole ou une commande</h2>
+<p><strong>Ctrl+K</strong> met le clavier dans la barre <strong>Rechercher partout…</strong>, en haut de la fenêtre. Tape une partie du nom d&#x27;un fichier, d&#x27;un symbole ou d&#x27;une commande, choisis avec les flèches, valide avec Entrée. <strong>Échap</strong> quitte la barre.</p>
+<h2 id="la-palette-de-commandes">La palette de commandes</h2>
+<p><strong>Ctrl+P</strong> ouvre la palette : toutes les commandes de NKCode, à chercher par leur nom, par exemple « Construire », « Formater le document » ou « Capture ». Les commandes qui ont un raccourci le montrent à droite. <strong>Échap</strong> referme la palette.</p>
+<h2 id="renommer-un-nom-dans-tout-le-projet">Renommer un nom dans tout le projet</h2>
+<p>Pour changer le nom d&#x27;une fonction ou d&#x27;une variable partout, ne cherche pas et ne remplace pas : mets le curseur sur le nom et appuie sur <strong>F2</strong>. La boîte <strong>Renommer</strong> remplace l&#x27;ancien nom par le nouveau dans tout le workspace.</p><footer class="pied-page"><span>© Rihen</span><span>Générée par jenga docs depuis l'étiquette <code>main</code></span><a href="index.md">Cette page en Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Signaler un problème</a></footer></div></main><aside class="toc" aria-label="Sur cette page"><div class="t">Sur cette page</div><a href="#dans-le-fichier-ouvert">Dans le fichier ouvert</a><a href="#dans-tout-le-workspace">Dans tout le workspace</a><a class="n2" href="#remplacer-partout">Remplacer partout</a><a href="#un-fichier-un-symbole-ou-une-commande">Un fichier, un symbole ou une commande</a><a href="#la-palette-de-commandes">La palette de commandes</a><a href="#renommer-un-nom-dans-tout-le-projet">Renommer un nom dans tout le projet</a></aside></div>
+<div class="voile" role="dialog" aria-label="Rechercher dans la doc">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Rechercher dans la doc" aria-label="Rechercher dans la doc"><kbd>Échap</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">Tout</button><button data-k="R" aria-pressed="false">Référence</button><button data-k="M" aria-pressed="false">Manuel</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutoriels</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span><span>Hors ligne · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

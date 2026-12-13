@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="en" data-racine="../../" data-version="dev" data-rien="Nothing for">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update NKCode and Jenga · NKCode dev</title>
+<link rel="stylesheet" href="../../../../../assets/site.css">
+<script src="../../../../../assets/site.js"></script>
+<script src="../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../index.html">
+    <img class="logo-sombre" src="../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">NKCode<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Spaces"><a href="../index.html" class="actif" aria-current="page">Manual</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Search the docs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Search the docs</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Language"><a data-l="fr" href="../../../../../fr/nkcode/dev/manuel/mettre-a-jour/index.html" aria-current="false" lang="fr">FR</a><a data-l="en" href="index.html" aria-current="true" lang="en">EN</a></div>
+    <button class="theme" title="Switch theme" aria-label="Switch theme"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Manual"><div class="titre-arbre">Manual</div><a href="../installer/index.html">Install NKCode and start it</a><a href="../la-fenetre/index.html">The NKCode window</a><a href="../ouvrir-un-projet/index.html">Open or create a project</a><a href="../editer/index.html">Write code: the explorer and the editor</a><a href="../chercher/index.html">Search and replace</a><a href="../explorateur-epingle-conteneur/index.html">The Explorer, sticky scroll and the container folder (NKCode 1.7.2)</a><a href="../terminal-et-git/index.html">The terminal and Git</a><a href="../construire-et-lancer/index.html">Build, run and debug with Jenga</a><a href="../extensions-et-ia/index.html">Extensions and the AI assistant</a><a class="actif" aria-current="page" href="index.html">Update NKCode and Jenga</a><a href="../reglages-et-raccourcis/index.html">Settings, themes and keyboard shortcuts</a><a href="../problemes-courants/index.html">Common problems and their solutions</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Development version, not published.</span> Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit.</div><div class="ariane"><a href="../../index.html">NKCode</a><span class="s">/</span><a href="../index.html">Manual</a></div><h1>Update NKCode and Jenga</h1><p class="chapeau">The Help &gt; Update submenu: online, from a folder or a zip when the network is cut, go back to the previous version, and update Jenga alone.</p><p>Everything happens in the menu <strong>Help &gt; Update</strong>. It has four entries. You can update NKCode without touching Jenga, and Jenga without touching NKCode.</p>
+<figure class="figure-img"><img src="../images/maj.webp" alt="The Update submenu of the Help menu: Online, Update from a folder or a zip, Go back to the previous version, Update Jenga." loading="lazy"><figcaption>The Update submenu of the Help menu: Online, Update from a folder or a zip, Go back to the previous version, Update Jenga.</figcaption></figure>
+<h2 id="online">Online</h2>
+<p>This is the normal way. The <strong>Online</strong> entry shows the state next to its name.</p>
+<ol><li>Click <strong>Online</strong>. NKCode reads the list of published versions.</li><li>If a newer version exists, the entry says so: &quot;Version x.y.z available&quot;. NKCode <strong>downloads it in the background</strong>: you keep working. The entry shows the percentage, the size and the time left; a click on it opens the details.</li><li>NKCode <strong>checks</strong> the archive: its size, then its SHA-256 fingerprint. An archive that does not match what is announced is refused, and nothing is installed.</li><li>When everything is ready, the entry becomes <strong>Restart to update (x.y.z)</strong>. Click it when you want.</li><li>If you have modified files, NKCode asks: <strong>Save and restart</strong>, or <strong>Restart without saving</strong>.</li><li>NKCode restarts in the new version, and tells you so.</li></ol>
+<p>By default, NKCode also looks for an update <strong>at startup</strong>. You can turn this off in <strong>Settings</strong>, section <strong>Updates</strong>.</p>
+<p>If you are offline, NKCode says so, then tries again at the next startup.</p>
+<h3 id="when-nkcode-cannot-update-itself">When NKCode cannot update itself</h3>
+<ul><li>If NKCode is in a folder that it cannot modify (for example <code>Program Files</code>), it says so. The entry then opens the release page: download the new version and install it yourself.</li><li>A development build does not update automatically.</li></ul>
+<h2 id="from-a-folder-or-a-zip">From a folder or a zip</h2>
+<p>Use <strong>Update from a folder or a zip…</strong> when the network is cut, or too slow for the download.</p>
+<ol><li>On another machine, or later, get the file <code>NKCode-win64.zip</code> <strong>and</strong> the file <code>manifeste.json</code> from the releases page. Put them in the same folder.</li><li>Click the entry. A box asks you to choose the <strong>zip</strong> (with its <code>manifeste.json</code> beside it) or the <strong>folder</strong> that holds both.</li><li>Click <strong>Update</strong>.</li></ol>
+<p>NKCode applies the same checks as online: the <code>manifeste.json</code> must exist, and the size and the fingerprint must match. Otherwise it refuses, and nothing is installed.</p>
+<h2 id="go-back-to-the-previous-version">Go back to the previous version</h2>
+<p>When NKCode has been updated, it keeps the version before. The entry <strong>Go back to the previous version (x.y.z)</strong> then appears, with the number of that version. Click it if the new version bothers you. NKCode restarts in the old one, and tells you so. The new one stays available.</p>
+<p>While a check or a download is running, the entry is greyed out. Hover over it: it says why.</p>
+<h2 id="update-jenga">Update Jenga</h2>
+<p>The entry <strong>Mettre a jour Jenga</strong> updates <strong>Jenga alone</strong>, without reinstalling NKCode. It is a small download. Its state shows next to the name.</p>
+<p>Why a separate entry? A Jenga that is too old does not complain: it builds, but it does not know the words that a recent <code>.jenga</code> file uses. The error then never says &quot;Jenga&quot;. If a build fails for no clear reason, update Jenga.</p>
+<p>The Jenga version in use shows in the status bar, at the bottom.</p>
+<div class="note attention"><span class="nt">Known problem</span>In the menu, the name of this entry is written in French, &quot;Mettre a jour Jenga&quot;, without an accent on the &quot;a&quot;, even when NKCode is in English.</div>
+<h2 id="know-which-version-you-have">Know which version you have</h2>
+<p><strong>Help &gt; About NKCode</strong> gives the version and the build date. The <strong>Release Notes</strong>, in the Help menu, list what changed.</p><footer class="pied-page"><span>© Rihen</span><span>Generated by jenga docs from tag <code>main</code></span><a href="index.md">This page in Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Report a problem</a></footer></div></main><aside class="toc" aria-label="On this page"><div class="t">On this page</div><a href="#online">Online</a><a class="n2" href="#when-nkcode-cannot-update-itself">When NKCode cannot update itself</a><a href="#from-a-folder-or-a-zip">From a folder or a zip</a><a href="#go-back-to-the-previous-version">Go back to the previous version</a><a href="#update-jenga">Update Jenga</a><a href="#know-which-version-you-have">Know which version you have</a></aside></div>
+<div class="voile" role="dialog" aria-label="Search the docs">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs"><kbd>Esc</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">All</button><button data-k="R" aria-pressed="false">Reference</button><button data-k="M" aria-pressed="false">Manual</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutorials</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span>Offline · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

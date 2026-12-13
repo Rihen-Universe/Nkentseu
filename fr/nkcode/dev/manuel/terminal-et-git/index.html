@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="fr" data-racine="../../" data-version="dev" data-rien="Rien pour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le terminal et Git · NKCode dev</title>
+<link rel="stylesheet" href="../../../../../assets/site.css">
+<script src="../../../../../assets/site.js"></script>
+<script src="../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../index.html">
+    <img class="logo-sombre" src="../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">NKCode<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Espaces"><a href="../index.html" class="actif" aria-current="page">Manuel</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Rechercher dans la doc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Rechercher dans la doc</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Langue"><a data-l="fr" href="index.html" aria-current="true" lang="fr">FR</a><a data-l="en" href="../../../../../en/nkcode/dev/manuel/terminal-et-git/index.html" aria-current="false" lang="en">EN</a></div>
+    <button class="theme" title="Changer de thème" aria-label="Changer de thème"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Manuel"><div class="titre-arbre">Manuel</div><a href="../installer/index.html">Installer NKCode et le lancer</a><a href="../la-fenetre/index.html">La fenêtre de NKCode</a><a href="../ouvrir-un-projet/index.html">Ouvrir ou créer un projet</a><a href="../editer/index.html">Écrire du code : l&#x27;explorateur et l&#x27;éditeur</a><a href="../chercher/index.html">Chercher et remplacer</a><a href="../explorateur-epingle-conteneur/index.html">L&#x27;Explorateur, le défilement épinglé et le dossier conteneur (NKCode 1.7.2)</a><a class="actif" aria-current="page" href="index.html">Le terminal et Git</a><a href="../construire-et-lancer/index.html">Construire, lancer et déboguer avec Jenga</a><a href="../extensions-et-ia/index.html">Les extensions et l&#x27;assistant IA</a><a href="../mettre-a-jour/index.html">Mettre à jour NKCode et Jenga</a><a href="../reglages-et-raccourcis/index.html">Les réglages, les thèmes et les raccourcis clavier</a><a href="../problemes-courants/index.html">Problèmes courants et leurs solutions</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Version de développement, non publiée.</span> Construite depuis main : elle montre ce qui vient (corrections, descriptions écrites depuis la dernière étiquette) et peut changer à chaque commit.</div><div class="ariane"><a href="../../index.html">NKCode</a><span class="s">/</span><a href="../index.html">Manuel</a></div><h1>Le terminal et Git</h1><p class="chapeau">Le vrai terminal intégré, le panneau Git pour indexer, valider, tirer et pousser, l&#x27;historique, les branches, et le menu Git.</p><h2 id="le-terminal">Le terminal</h2>
+<p>Le terminal est un vrai terminal : <strong>PowerShell</strong> sous Windows, ton shell sous Linux et macOS. Il s&#x27;ouvre dans le dossier de ton workspace. Tape tes commandes comme ailleurs : <code>git</code>, <code>jenga</code>, tes programmes.</p>
+<ul><li>Le bouton du terminal, dans la petite bande en bas à gauche, ouvre ou ferme le panneau. Quand tu le replies, un autre clic le rouvre tel qu&#x27;il était.</li><li>Le <strong>+</strong> de l&#x27;onglet ouvre un autre terminal. La croix du terminal le ferme. Tu peux en avoir plusieurs.</li><li><strong>Ctrl+molette</strong> grossit ou réduit le texte du terminal seul, sans toucher à l&#x27;éditeur.</li><li>La commande <strong>Terminal : invite courte (masquer mes chemins) / complète</strong>, dans la palette (Ctrl+P), raccourcit l&#x27;invite. C&#x27;est utile pour une capture ou une vidéo.</li></ul>
+<p>Les commandes de Jenga marchent dans ce terminal, même si tu n&#x27;as pas installé Jenga à part : NKCode apporte le sien.</p>
+<p>Le programme que lance <strong>Démarrer</strong> n&#x27;écrit pas dans le terminal, mais dans le panneau <strong>Sortie</strong>. Voir <a href="../construire-et-lancer/index.html">Construire et lancer</a>.</p>
+<h2 id="le-panneau-git">Le panneau Git</h2>
+<figure class="figure-img"><img src="../images/git.webp" alt="Le panneau Git, en détail d&#x27;un commit : l&#x27;auteur, le message, la liste des fichiers changés et les différences ligne par ligne." loading="lazy"><figcaption>Le panneau Git, en détail d&#x27;un commit : l&#x27;auteur, le message, la liste des fichiers changés et les différences ligne par ligne.</figcaption></figure>
+<p>Le bouton <strong>Git</strong> de la colonne de gauche ouvre le contrôle de version du workspace. Ce que tu vois vient de vraies commandes <code>git</code> : le panneau n&#x27;invente rien. Si Git n&#x27;est pas installé, ou si le dossier n&#x27;est pas un dépôt, le panneau te le dit avec le message de Git, et propose <strong>Créer un dépôt ici (git init)</strong>.</p>
+<h3 id="la-branche-et-le-distant">La branche et le distant</h3>
+<p>En haut, tu vois ta <strong>branche</strong> et son écart avec le dépôt distant. Les boutons <strong>Récupérer</strong>, <strong>Tirer</strong> et <strong>Pousser</strong> envoient et reçoivent les changements. Pour une branche qui n&#x27;a pas encore de distant, le bouton s&#x27;appelle <strong>Publier</strong>. Une commande longue peut s&#x27;annuler. Une action qui fait perdre du travail demande d&#x27;abord ta confirmation.</p>
+<h3 id="valider-tes-changements">Valider tes changements</h3>
+<ol><li><strong>Coche</strong> les fichiers à indexer.</li><li>Écris le <strong>message</strong> du commit dans le champ.</li><li>Clique sur <strong>Valider</strong>.</li></ol>
+<p>Un clic sur un fichier montre ses différences, ligne par ligne : les lignes retirées en rouge, les lignes ajoutées en vert.</p>
+<h3 id="l-historique-et-les-branches">L&#x27;historique et les branches</h3>
+<p>Plus bas, des sections que tu replies à ta guise montrent :</p>
+<ul><li>l&#x27;<strong>historique</strong> en graphe ; un clic sur un commit montre son auteur, son message et ses fichiers ;</li><li>les <strong>branches</strong> locales et distantes ;</li><li>les <strong>remisages</strong> (stash), pour mettre tes changements de côté ;</li><li>les <strong>conflits</strong> à résoudre, quand une fusion ou un tirage se heurte à tes changements ;</li><li>les <strong>demandes de fusion GitHub</strong> (pull requests), après connexion à ton compte.</li></ul>
+<h3 id="ton-nom-pour-les-commits">Ton nom pour les commits</h3>
+<p>Git signe chaque commit avec un nom et une adresse. Dans <strong>Réglages &gt; Git</strong>, tu les écris une fois pour toutes. Voir <a href="../reglages-et-raccourcis/index.html">Réglages et raccourcis</a>.</p>
+<h2 id="le-menu-git">Le menu Git</h2>
+<p>Le menu <strong>Git</strong> de la barre de menus lance des commandes de Git <strong>dans le terminal</strong> et en montre le résultat : <strong>Status</strong>, <strong>Init</strong>, <strong>Push</strong>, <strong>Pull</strong>, <strong>Fetch</strong>, <strong>Sync (pull + push)</strong>, <strong>Stage All</strong>, <strong>Branches</strong>, <strong>Stash</strong>, <strong>Apply Stash</strong>, <strong>History</strong>, <strong>Diff</strong> et <strong>Blame</strong> (pour le fichier actif). L&#x27;entrée <strong>Commit</strong> ouvre le panneau Git.</p>
+<div class="note attention"><span class="nt">Problème connu</span>Les entrées du menu Git ont des noms anglais, même quand NKCode est en français, et l&#x27;entrée <strong>Pull Request</strong> est grisée avec la mention « À venir ». Les demandes de fusion GitHub se gèrent dans le panneau Git.</div>
+<h2 id="pour-les-commandes-que-le-panneau-n-offre-pas">Pour les commandes que le panneau n&#x27;offre pas</h2>
+<p>Utilise le terminal. Le panneau et le terminal travaillent sur le même dépôt : ce que tu fais dans l&#x27;un se voit dans l&#x27;autre.</p><footer class="pied-page"><span>© Rihen</span><span>Générée par jenga docs depuis l'étiquette <code>main</code></span><a href="index.md">Cette page en Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Signaler un problème</a></footer></div></main><aside class="toc" aria-label="Sur cette page"><div class="t">Sur cette page</div><a href="#le-terminal">Le terminal</a><a href="#le-panneau-git">Le panneau Git</a><a class="n2" href="#la-branche-et-le-distant">La branche et le distant</a><a class="n2" href="#valider-tes-changements">Valider tes changements</a><a class="n2" href="#l-historique-et-les-branches">L&#x27;historique et les branches</a><a class="n2" href="#ton-nom-pour-les-commits">Ton nom pour les commits</a><a href="#le-menu-git">Le menu Git</a><a href="#pour-les-commandes-que-le-panneau-n-offre-pas">Pour les commandes que le panneau n&#x27;offre pas</a></aside></div>
+<div class="voile" role="dialog" aria-label="Rechercher dans la doc">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Rechercher dans la doc" aria-label="Rechercher dans la doc"><kbd>Échap</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">Tout</button><button data-k="R" aria-pressed="false">Référence</button><button data-k="M" aria-pressed="false">Manuel</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutoriels</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span><span>Hors ligne · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

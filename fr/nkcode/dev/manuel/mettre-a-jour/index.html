@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="fr" data-racine="../../" data-version="dev" data-rien="Rien pour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mettre à jour NKCode et Jenga · NKCode dev</title>
+<link rel="stylesheet" href="../../../../../assets/site.css">
+<script src="../../../../../assets/site.js"></script>
+<script src="../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../index.html">
+    <img class="logo-sombre" src="../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">NKCode<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Espaces"><a href="../index.html" class="actif" aria-current="page">Manuel</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Rechercher dans la doc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Rechercher dans la doc</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Langue"><a data-l="fr" href="index.html" aria-current="true" lang="fr">FR</a><a data-l="en" href="../../../../../en/nkcode/dev/manuel/mettre-a-jour/index.html" aria-current="false" lang="en">EN</a></div>
+    <button class="theme" title="Changer de thème" aria-label="Changer de thème"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Manuel"><div class="titre-arbre">Manuel</div><a href="../installer/index.html">Installer NKCode et le lancer</a><a href="../la-fenetre/index.html">La fenêtre de NKCode</a><a href="../ouvrir-un-projet/index.html">Ouvrir ou créer un projet</a><a href="../editer/index.html">Écrire du code : l&#x27;explorateur et l&#x27;éditeur</a><a href="../chercher/index.html">Chercher et remplacer</a><a href="../explorateur-epingle-conteneur/index.html">L&#x27;Explorateur, le défilement épinglé et le dossier conteneur (NKCode 1.7.2)</a><a href="../terminal-et-git/index.html">Le terminal et Git</a><a href="../construire-et-lancer/index.html">Construire, lancer et déboguer avec Jenga</a><a href="../extensions-et-ia/index.html">Les extensions et l&#x27;assistant IA</a><a class="actif" aria-current="page" href="index.html">Mettre à jour NKCode et Jenga</a><a href="../reglages-et-raccourcis/index.html">Les réglages, les thèmes et les raccourcis clavier</a><a href="../problemes-courants/index.html">Problèmes courants et leurs solutions</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Version de développement, non publiée.</span> Construite depuis main : elle montre ce qui vient (corrections, descriptions écrites depuis la dernière étiquette) et peut changer à chaque commit.</div><div class="ariane"><a href="../../index.html">NKCode</a><span class="s">/</span><a href="../index.html">Manuel</a></div><h1>Mettre à jour NKCode et Jenga</h1><p class="chapeau">Le sous-menu Aide &gt; Mettre à jour : en ligne, depuis un dossier ou un zip quand le réseau est coupé, revenir à la version d&#x27;avant, et mettre à jour Jenga seul.</p><p>Tout se passe dans le menu <strong>Aide &gt; Mettre à jour</strong>. Il contient quatre entrées. Tu peux mettre à jour NKCode sans toucher à Jenga, et Jenga sans toucher à NKCode.</p>
+<figure class="figure-img"><img src="../images/maj.webp" alt="Le sous-menu Mettre à jour du menu Aide : En ligne, Mettre à jour depuis un dossier ou un zip, Revenir à la version précédente, Mettre a jour Jenga." loading="lazy"><figcaption>Le sous-menu Mettre à jour du menu Aide : En ligne, Mettre à jour depuis un dossier ou un zip, Revenir à la version précédente, Mettre a jour Jenga.</figcaption></figure>
+<h2 id="en-ligne">En ligne</h2>
+<p>C&#x27;est le chemin normal. L&#x27;entrée <strong>En ligne</strong> montre l&#x27;état à côté de son nom.</p>
+<ol><li>Clique sur <strong>En ligne</strong>. NKCode lit la liste des versions publiées.</li><li>S&#x27;il existe une version plus récente, l&#x27;entrée le dit : « Version x.y.z disponible ». NKCode la <strong>télécharge en arrière-plan</strong> : tu continues à travailler. L&#x27;entrée montre le pourcentage, la taille et le temps restant ; un clic dessus ouvre le détail.</li><li>NKCode <strong>vérifie</strong> l&#x27;archive : sa taille, puis son empreinte SHA-256. Une archive qui ne correspond pas à ce qui est annoncé est refusée, et rien n&#x27;est installé.</li><li>Quand tout est prêt, l&#x27;entrée devient <strong>Redémarrer pour mettre à jour (x.y.z)</strong>. Clique dessus quand tu veux.</li><li>Si tu as des fichiers modifiés, NKCode demande : <strong>Enregistrer et redémarrer</strong>, ou <strong>Redémarrer sans enregistrer</strong>.</li><li>NKCode redémarre dans la nouvelle version, et te le dit.</li></ol>
+<p>Par défaut, NKCode cherche aussi une mise à jour <strong>au démarrage</strong>. Tu peux couper cela dans <strong>Réglages</strong>, rubrique <strong>Mises à jour</strong>.</p>
+<p>Si tu es hors ligne, NKCode le dit, puis il réessaie au prochain démarrage.</p>
+<h3 id="quand-nkcode-ne-peut-pas-se-mettre-a-jour-tout-seul">Quand NKCode ne peut pas se mettre à jour tout seul</h3>
+<ul><li>Si NKCode est dans un dossier qu&#x27;il ne peut pas modifier (par exemple <code>Program Files</code>), il le dit. L&#x27;entrée ouvre alors la page de la publication : télécharge la nouvelle version et installe-la toi-même.</li><li>Une version de développement ne se met pas à jour automatiquement.</li></ul>
+<h2 id="depuis-un-dossier-ou-un-zip">Depuis un dossier ou un zip</h2>
+<p>Utilise <strong>Mettre à jour depuis un dossier ou un zip…</strong> quand le réseau est coupé, ou trop lent pour le téléchargement.</p>
+<ol><li>Sur une autre machine, ou plus tard, récupère depuis la page des publications le fichier <code>NKCode-win64.zip</code> <strong>et</strong> le fichier <code>manifeste.json</code>. Mets-les dans le même dossier.</li><li>Clique sur l&#x27;entrée. Une boîte te demande de choisir le <strong>zip</strong> (avec son <code>manifeste.json</code> à côté) ou le <strong>dossier</strong> qui contient les deux.</li><li>Clique sur <strong>Mettre à jour</strong>.</li></ol>
+<p>NKCode applique les mêmes vérifications qu&#x27;en ligne : le <code>manifeste.json</code> doit exister, la taille et l&#x27;empreinte doivent correspondre. Sinon il refuse, et rien n&#x27;est installé.</p>
+<h2 id="revenir-a-la-version-precedente">Revenir à la version précédente</h2>
+<p>Quand NKCode a été mis à jour, il garde la version d&#x27;avant. L&#x27;entrée <strong>Revenir à la version précédente (x.y.z)</strong> apparaît alors, avec le numéro de cette version. Clique dessus si la nouvelle version te gêne. NKCode redémarre dans l&#x27;ancienne, et te le dit. La nouvelle reste disponible.</p>
+<p>Tant qu&#x27;une vérification ou un téléchargement tourne, l&#x27;entrée est grisée. Passe la souris dessus : elle dit pourquoi.</p>
+<h2 id="mettre-a-jour-jenga">Mettre à jour Jenga</h2>
+<p>L&#x27;entrée <strong>Mettre a jour Jenga</strong> met à jour <strong>Jenga seul</strong>, sans réinstaller NKCode. C&#x27;est un petit téléchargement. Son état s&#x27;affiche à côté du nom.</p>
+<p>Pourquoi une entrée à part ? Un Jenga trop vieux ne se plaint pas : il construit, mais il ne connaît pas les mots qu&#x27;un fichier <code>.jenga</code> récent emploie. L&#x27;erreur ne dit alors jamais « Jenga ». Si une construction échoue sans raison claire, mets Jenga à jour.</p>
+<p>La version de Jenga utilisée s&#x27;affiche dans la barre d&#x27;état, en bas.</p>
+<div class="note attention"><span class="nt">Problème connu</span>Dans le menu, le nom de cette entrée s&#x27;écrit « Mettre a jour Jenga », sans accent sur le « a ».</div>
+<h2 id="savoir-quelle-version-tu-as">Savoir quelle version tu as</h2>
+<p><strong>Aide &gt; À propos de NKCode</strong> donne la version et la date de construction. Les <strong>Notes de version</strong>, dans le menu Aide, listent ce qui a changé.</p><footer class="pied-page"><span>© Rihen</span><span>Générée par jenga docs depuis l'étiquette <code>main</code></span><a href="index.md">Cette page en Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Signaler un problème</a></footer></div></main><aside class="toc" aria-label="Sur cette page"><div class="t">Sur cette page</div><a href="#en-ligne">En ligne</a><a class="n2" href="#quand-nkcode-ne-peut-pas-se-mettre-a-jour-tout-seul">Quand NKCode ne peut pas se mettre à jour tout seul</a><a href="#depuis-un-dossier-ou-un-zip">Depuis un dossier ou un zip</a><a href="#revenir-a-la-version-precedente">Revenir à la version précédente</a><a href="#mettre-a-jour-jenga">Mettre à jour Jenga</a><a href="#savoir-quelle-version-tu-as">Savoir quelle version tu as</a></aside></div>
+<div class="voile" role="dialog" aria-label="Rechercher dans la doc">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Rechercher dans la doc" aria-label="Rechercher dans la doc"><kbd>Échap</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">Tout</button><button data-k="R" aria-pressed="false">Référence</button><button data-k="M" aria-pressed="false">Manuel</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutoriels</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span><span>Hors ligne · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

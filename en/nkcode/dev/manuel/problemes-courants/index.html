@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="en" data-racine="../../" data-version="dev" data-rien="Nothing for">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common problems and their solutions · NKCode dev</title>
+<link rel="stylesheet" href="../../../../../assets/site.css">
+<script src="../../../../../assets/site.js"></script>
+<script src="../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../index.html">
+    <img class="logo-sombre" src="../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">NKCode<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Spaces"><a href="../index.html" class="actif" aria-current="page">Manual</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Search the docs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Search the docs</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Language"><a data-l="fr" href="../../../../../fr/nkcode/dev/manuel/problemes-courants/index.html" aria-current="false" lang="fr">FR</a><a data-l="en" href="index.html" aria-current="true" lang="en">EN</a></div>
+    <button class="theme" title="Switch theme" aria-label="Switch theme"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Manual"><div class="titre-arbre">Manual</div><a href="../installer/index.html">Install NKCode and start it</a><a href="../la-fenetre/index.html">The NKCode window</a><a href="../ouvrir-un-projet/index.html">Open or create a project</a><a href="../editer/index.html">Write code: the explorer and the editor</a><a href="../chercher/index.html">Search and replace</a><a href="../explorateur-epingle-conteneur/index.html">The Explorer, sticky scroll and the container folder (NKCode 1.7.2)</a><a href="../terminal-et-git/index.html">The terminal and Git</a><a href="../construire-et-lancer/index.html">Build, run and debug with Jenga</a><a href="../extensions-et-ia/index.html">Extensions and the AI assistant</a><a href="../mettre-a-jour/index.html">Update NKCode and Jenga</a><a href="../reglages-et-raccourcis/index.html">Settings, themes and keyboard shortcuts</a><a class="actif" aria-current="page" href="index.html">Common problems and their solutions</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Development version, not published.</span> Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit.</div><div class="ariane"><a href="../../index.html">NKCode</a><span class="s">/</span><a href="../index.html">Manual</a></div><h1>Common problems and their solutions</h1><p class="chapeau">The build buttons that are off, a build that fails, no compiler, Git missing, an update that will not install, a silent AI assistant, and how to report a problem.</p><p>Look for your case in the list, then follow the steps.</p>
+<h2 id="the-build-and-run-buttons-are-off">The Build and Run buttons are off</h2>
+<p>NKCode builds <strong>Jenga workspaces</strong>. Without a <code>.jenga</code> file in the open folder, there is nothing to build: the folder opens in simple editing, and the buttons stay off.</p>
+<ul><li>Open the folder that holds the <code>.jenga</code> file: <strong>File &gt; Open Workspace (.jenga)…</strong>.</li><li>Or create a workspace: <strong>Home &gt; New Jenga workspace…</strong>.</li><li>If you just added a <code>.jenga</code> file to the open folder, wait a moment: NKCode detects it and turns the buttons on by itself.</li></ul>
+<p>See <a href="../ouvrir-un-projet/index.html">Open or create a project</a>.</p>
+<h2 id="the-list-of-projects-is-empty">The list of projects is empty</h2>
+<p>Jenga reads your <code>.jenga</code> file to find the projects. If Jenga cannot read it, the list stays empty. Open the file and look for the error in the <strong>Output</strong> panel. If the file is fine, update Jenga: <strong>Help &gt; Update &gt; Mettre a jour Jenga</strong>.</p>
+<h2 id="the-build-fails">The build fails</h2>
+<ol><li>Open the <strong>Problems</strong> panel and read the <strong>first</strong> error.</li><li>Try <strong>Rebuild all</strong>.</li><li>Check the target pill: the right project, the right platform, the right configuration.</li><li>Update Jenga if the error says nothing clear.</li></ol>
+<p>See <a href="../construire-et-lancer/index.html">Build, run and debug</a>.</p>
+<h2 id="no-compiler-is-found">No compiler is found</h2>
+<p>Open <strong>Home &gt; Toolchains</strong>: you see the compilers that Jenga detected. If there is none, install a compiler, or install NKCode again with the <strong>complete</strong> installer, which brings one. See <a href="../installer/index.html">Install NKCode</a>.</p>
+<h2 id="windows-or-the-antivirus-blocks-nkcode">Windows or the antivirus blocks NKCode</h2>
+<p>NKCode is not yet signed: Windows shows &quot;unknown publisher&quot; and some antivirus programs give a false alarm. The steps are in <a href="../installer/index.html">Install NKCode</a>.</p>
+<h2 id="git-does-not-answer-or-the-git-panel-is-empty">Git does not answer, or the Git panel is empty</h2>
+<ul><li>The panel says &quot;git is missing&quot;: install Git on your machine, then reopen NKCode.</li><li>The panel says the folder is not a repository: click <strong>Create a repository here (git init)</strong>, or open the right folder.</li><li>A push or a pull fails: read the Git message that the panel shows. It comes from Git itself.</li></ul>
+<p>See <a href="../terminal-et-git/index.html">The terminal and Git</a>.</p>
+<h2 id="i-have-no-network">I have no network</h2>
+<p>Writing, building and running work without a network. Only the extension <strong>catalog</strong>, the <strong>online</strong> update, cloning a repository and the remote AI assistants need one. To update without a network, use <strong>Update from a folder or a zip…</strong>. See <a href="../mettre-a-jour/index.html">Update</a>.</p>
+<h2 id="the-update-will-not-install">The update will not install</h2>
+<ul><li>NKCode is in a protected folder: it opens the release page. Download the version and install it yourself.</li><li>The archive is refused: its size or its fingerprint does not match. Download it again.</li><li>Nothing works: use <strong>Go back to the previous version</strong>, if the entry exists.</li></ul>
+<h2 id="the-ai-assistant-does-not-answer">The AI assistant does not answer</h2>
+<ol><li>Look at the <strong>AI family</strong> chosen, at the top of the panel.</li><li>For a remote assistant, check your key or your account in <strong>Settings &gt; Accounts</strong>.</li><li>For <strong>Ollama</strong>, check that Ollama is installed and running. For <strong>Codex</strong>, the list tells you what to configure.</li><li>Try <strong>NkAI</strong>, which runs on your machine.</li></ol>
+<p>See <a href="../extensions-et-ia/index.html">Extensions and the AI assistant</a>.</p>
+<h2 id="a-menu-entry-is-greyed-out">A menu entry is greyed out</h2>
+<p>Hover over it: NKCode tells why, for example &quot;No breakpoint set&quot; or &quot;Nothing is running&quot;.</p>
+<h2 id="i-do-not-see-the-menus">I do not see the menus</h2>
+<p>Click the three-line icon at the top left. To keep them visible, tick <strong>Always-visible menus</strong> in <strong>Settings &gt; Theme</strong>.</p>
+<h2 id="the-text-is-too-small-or-too-big">The text is too small or too big</h2>
+<p><strong>Ctrl+wheel</strong> changes the size of the area under the mouse: the editor, the terminal or the explorer, each its own. <strong>Ctrl+0</strong> resets the zoom. The general text size is in <strong>Settings &gt; General</strong>.</p>
+<h2 id="strange-errors-when-i-open-a-folder-that-contains-my-workspace">Strange errors when I open a folder that contains my workspace</h2>
+<p>If you open a folder that <strong>contains</strong> your workspace without being one, NKCode follows the settings of the nearest workspace. If you still see false include errors, open the workspace folder directly. See <a href="../explorateur-epingle-conteneur/index.html">The Explorer, the pinned scroll and the container folder</a>.</p>
+<h2 id="known-problems">Known problems</h2>
+<p>These faults are known. They do not stop you from working.</p>
+<ul><li>The Jenga update entry is written &quot;Mettre a jour Jenga&quot;, without an accent.</li><li>The entries of the <strong>Git</strong> menu have English names, and <strong>Pull Request</strong> is greyed out there.</li><li>In the list of AI families, &quot;API Anthropic (clé)&quot; can show a badly encoded character.</li></ul>
+<h2 id="report-a-problem">Report a problem</h2>
+<p><strong>Help &gt; Report Issue</strong> opens the page where you write your report. Help us understand it:</p>
+<ol><li>Say what you wanted to do, and what happened.</li><li>Give the NKCode version: <strong>Help &gt; About NKCode</strong>.</li><li>Attach a picture: the <strong>Capture</strong> button, in the status bar, takes a picture of the NKCode window.</li><li>If you can, copy the error message from the <strong>Output</strong> or <strong>Problems</strong> panel.</li></ol><footer class="pied-page"><span>© Rihen</span><span>Generated by jenga docs from tag <code>main</code></span><a href="index.md">This page in Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Report a problem</a></footer></div></main><aside class="toc" aria-label="On this page"><div class="t">On this page</div><a href="#the-build-and-run-buttons-are-off">The Build and Run buttons are off</a><a href="#the-list-of-projects-is-empty">The list of projects is empty</a><a href="#the-build-fails">The build fails</a><a href="#no-compiler-is-found">No compiler is found</a><a href="#windows-or-the-antivirus-blocks-nkcode">Windows or the antivirus blocks NKCode</a><a href="#git-does-not-answer-or-the-git-panel-is-empty">Git does not answer, or the Git panel is empty</a><a href="#i-have-no-network">I have no network</a><a href="#the-update-will-not-install">The update will not install</a><a href="#the-ai-assistant-does-not-answer">The AI assistant does not answer</a><a href="#a-menu-entry-is-greyed-out">A menu entry is greyed out</a><a href="#i-do-not-see-the-menus">I do not see the menus</a><a href="#the-text-is-too-small-or-too-big">The text is too small or too big</a><a href="#strange-errors-when-i-open-a-folder-that-contains-my-workspace">Strange errors when I open a folder that contains my workspace</a><a href="#known-problems">Known problems</a><a href="#report-a-problem">Report a problem</a></aside></div>
+<div class="voile" role="dialog" aria-label="Search the docs">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs"><kbd>Esc</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">All</button><button data-k="R" aria-pressed="false">Reference</button><button data-k="M" aria-pressed="false">Manual</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutorials</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span>Offline · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

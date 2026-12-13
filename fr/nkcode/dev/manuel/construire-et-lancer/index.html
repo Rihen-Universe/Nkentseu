@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="fr" data-racine="../../" data-version="dev" data-rien="Rien pour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construire, lancer et déboguer avec Jenga · NKCode dev</title>
+<link rel="stylesheet" href="../../../../../assets/site.css">
+<script src="../../../../../assets/site.js"></script>
+<script src="../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../index.html">
+    <img class="logo-sombre" src="../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">NKCode<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Espaces"><a href="../index.html" class="actif" aria-current="page">Manuel</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Rechercher dans la doc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Rechercher dans la doc</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Langue"><a data-l="fr" href="index.html" aria-current="true" lang="fr">FR</a><a data-l="en" href="../../../../../en/nkcode/dev/manuel/construire-et-lancer/index.html" aria-current="false" lang="en">EN</a></div>
+    <button class="theme" title="Changer de thème" aria-label="Changer de thème"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Manuel"><div class="titre-arbre">Manuel</div><a href="../installer/index.html">Installer NKCode et le lancer</a><a href="../la-fenetre/index.html">La fenêtre de NKCode</a><a href="../ouvrir-un-projet/index.html">Ouvrir ou créer un projet</a><a href="../editer/index.html">Écrire du code : l&#x27;explorateur et l&#x27;éditeur</a><a href="../chercher/index.html">Chercher et remplacer</a><a href="../explorateur-epingle-conteneur/index.html">L&#x27;Explorateur, le défilement épinglé et le dossier conteneur (NKCode 1.7.2)</a><a href="../terminal-et-git/index.html">Le terminal et Git</a><a class="actif" aria-current="page" href="index.html">Construire, lancer et déboguer avec Jenga</a><a href="../extensions-et-ia/index.html">Les extensions et l&#x27;assistant IA</a><a href="../mettre-a-jour/index.html">Mettre à jour NKCode et Jenga</a><a href="../reglages-et-raccourcis/index.html">Les réglages, les thèmes et les raccourcis clavier</a><a href="../problemes-courants/index.html">Problèmes courants et leurs solutions</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Version de développement, non publiée.</span> Construite depuis main : elle montre ce qui vient (corrections, descriptions écrites depuis la dernière étiquette) et peut changer à chaque commit.</div><div class="ariane"><a href="../../index.html">NKCode</a><span class="s">/</span><a href="../index.html">Manuel</a></div><h1>Construire, lancer et déboguer avec Jenga</h1><p class="chapeau">Choisir la cible, construire, lancer, déboguer, lire les erreurs, lancer les tests, et construire pour le web et pour un téléphone.</p><p>NKCode ne compile pas lui-même : il demande à <strong>Jenga</strong> de le faire, puis il te montre le résultat. Tout ce chapitre suppose qu&#x27;un workspace avec un fichier <code>.jenga</code> est ouvert. Voir <a href="../ouvrir-un-projet/index.html">Ouvrir ou créer un projet</a>.</p>
+<h2 id="choisir-la-cible">Choisir la cible</h2>
+<p>La <strong>pilule de cible</strong>, dans la barre du haut, dit ce que <strong>Démarrer</strong> va construire et lancer. Un clic l&#x27;ouvre. Elle propose quatre choix :</p>
+<ul><li>le <strong>projet</strong> : un workspace en contient parfois plusieurs, comme une bibliothèque, un outil et un jeu. Choisis celui à construire, ou tous ;</li><li>la <strong>configuration</strong> : <strong>Debug</strong> pour chercher les erreurs (points d&#x27;arrêt, vérifications), <strong>Release</strong> pour la vitesse, ou les deux à la suite ;</li><li>la <strong>plateforme</strong> : Windows, Linux, Android, Web… et le processeur visé (x86_64, arm64). Jenga construit pour ce couple ;</li><li>le <strong>compilateur</strong> que Jenga emploie. <strong>Auto</strong> prend le meilleur qu&#x27;il a trouvé sur ta machine.</li></ul>
+<p>Échap referme le sélecteur, et la pilule montre ton choix. NKCode le garde avec le workspace.</p>
+<h2 id="construire">Construire</h2>
+<p>Le <strong>marteau</strong> (ou <strong>Ctrl+B</strong>) compile la cible choisie avec Jenga. Le panneau du bas montre chaque étape et chaque erreur. Dans un terminal, la même chose s&#x27;écrit <code>jenga build</code>.</p>
+<h2 id="demarrer">Démarrer</h2>
+<p>Le <strong>triangle vert</strong> (ou <strong>Ctrl+R</strong>) reconstruit ce qui a changé, puis lance ton programme. Ce que ton programme écrit arrive dans le panneau <strong>Sortie</strong>. L&#x27;entrée <strong>Arrêter</strong> du menu <strong>Exécuter</strong> arrête la construction ou le programme lancé par NKCode.</p>
+<h2 id="deboguer">Déboguer</h2>
+<p><strong>F5</strong> lance ton programme sous le débogueur (<code>jenga gdb</code>), avec tes points d&#x27;arrêt. Pose un point d&#x27;arrêt avec un clic dans la gouttière de l&#x27;éditeur, ou avec <strong>F9</strong> sur la ligne. Le menu <strong>Déboguer</strong> propose aussi <strong>Déboguer et exécuter aussitôt</strong>, <strong>Basculer le point d&#x27;arrêt</strong> et <strong>Supprimer tous les points d&#x27;arrêt</strong>.</p>
+<h2 id="les-autres-boutons">Les autres boutons</h2>
+<table><thead><tr><th>Bouton</th><th>Ce qu&#x27;il fait</th></tr></thead><tbody><tr><td><strong>Reconstruire tout</strong></td><td>Nettoie, puis recompile toute la cible. Utile quand un changement ne semble pas pris.</td></tr><tr><td><strong>Nettoyer</strong></td><td>Efface les objets et les programmes de la cible.</td></tr><tr><td><strong>Tests</strong></td><td>Construit, puis lance les tests du projet. Les résultats s&#x27;ouvrent dans une fenêtre. Le bouton reste éteint s&#x27;il n&#x27;y a aucun test.</td></tr></tbody></table>
+<p>Le menu <strong>Exécuter</strong> contient les mêmes gestes avec leurs noms complets : <strong>Exécuter</strong>, <strong>Arrêter</strong>, <strong>Construire</strong>, <strong>Recompiler de zéro</strong>, <strong>Nettoyer</strong>, <strong>Exécuter les tests</strong>, et <strong>Extraire un kit…</strong>.</p>
+<h2 id="lire-la-sortie-et-les-problemes">Lire la sortie et les problèmes</h2>
+<p>Les deux panneaux se trouvent dans la petite bande en bas à gauche.</p>
+<ul><li><strong>Sortie</strong> : le journal de Jenga (chaque fichier compilé, chaque erreur), et, dessous, ce que ton programme écrit quand <strong>Démarrer</strong> le lance.</li><li><strong>Problèmes</strong> : chaque erreur et chaque avertissement de la dernière construction, rangés par fichier. Un clic t&#x27;emmène à la ligne. Le champ filtre, et les boutons trient par gravité. Un badge compte les erreurs. <strong>F8</strong> va au problème suivant dans le code, <strong>Maj+F8</strong> au précédent.</li><li><strong>Profilage</strong> : ce que ton programme mesure (images par seconde, durées) pendant qu&#x27;il tourne.</li></ul>
+<p>Un seul panneau du bas est ouvert à la fois : la bande passe de l&#x27;un à l&#x27;autre.</p>
+<h2 id="construire-pour-le-web">Construire pour le web</h2>
+<p>Le menu <strong>Exécuter</strong> contient <strong>Web : servir un dossier ou ouvrir une adresse locale…</strong>. Il ouvre le panneau Web.</p>
+<ol><li>Choisis un dossier : la sortie web d&#x27;un projet Jenga, ou n&#x27;importe quel site.</li><li>NKCode le sert sur <code>127.0.0.1</code>, jamais ailleurs. Tu l&#x27;arrêtes quand tu veux.</li><li>L&#x27;<strong>Aperçu</strong> montre la page dans NKCode.</li></ol>
+<p>Si un serveur tourne déjà, par exemple sur <code>http://127.0.0.1:3000</code>, donne son adresse : elle s&#x27;ouvre telle quelle. Pour un projet Jenga, <code>jenga run --platform web</code>, dans le terminal, fait la même chose en une commande.</p>
+<h2 id="construire-pour-un-telephone">Construire pour un téléphone</h2>
+<p>Le menu <strong>Exécuter</strong> contient <strong>Mobile : appareils, ABI et émulateurs…</strong>. Il ouvre le panneau Mobile.</p>
+<ul><li>Choisis le téléphone ou l&#x27;émulateur qui recevra ton application, et son architecture (ABI). Le bouton <strong>Construire et lancer</strong> fabrique l&#x27;APK (Android) ou le HAP (HarmonyOS), l&#x27;installe et le lance.</li><li>Un téléphone branché en USB, avec le débogage USB activé, apparaît dans la liste, comme les émulateurs Android et HarmonyOS. Tu peux les démarrer, les arrêter et les supprimer.</li><li>Le <strong>certificat</strong> signe l&#x27;application : celui de débogage pour essayer, le tien pour publier.</li><li>Le panneau dit aussi ce qui manque pour construire (le SDK, le NDK) et comment l&#x27;installer.</li></ul>
+<p>Agrandis le panneau pour tout voir. La pilule d&#x27;appareil, à côté de la cible, change d&#x27;appareil sans rouvrir le panneau.</p>
+<h2 id="si-la-construction-echoue">Si la construction échoue</h2>
+<ol><li>Ouvre le panneau <strong>Problèmes</strong> et lis la première erreur : les suivantes viennent souvent d&#x27;elle.</li><li>Essaie <strong>Reconstruire tout</strong>.</li><li>Vérifie la <strong>pilule de cible</strong> : le bon projet, la bonne plateforme, la bonne configuration.</li><li>Regarde si ton compilateur est détecté : <strong>Accueil &gt; Toolchains</strong>.</li><li>Si Jenga semble trop vieux pour ton fichier <code>.jenga</code>, mets-le à jour : voir <a href="../mettre-a-jour/index.html">Mettre à jour NKCode et Jenga</a>.</li></ol><footer class="pied-page"><span>© Rihen</span><span>Générée par jenga docs depuis l'étiquette <code>main</code></span><a href="index.md">Cette page en Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Signaler un problème</a></footer></div></main><aside class="toc" aria-label="Sur cette page"><div class="t">Sur cette page</div><a href="#choisir-la-cible">Choisir la cible</a><a href="#construire">Construire</a><a href="#demarrer">Démarrer</a><a href="#deboguer">Déboguer</a><a href="#les-autres-boutons">Les autres boutons</a><a href="#lire-la-sortie-et-les-problemes">Lire la sortie et les problèmes</a><a href="#construire-pour-le-web">Construire pour le web</a><a href="#construire-pour-un-telephone">Construire pour un téléphone</a><a href="#si-la-construction-echoue">Si la construction échoue</a></aside></div>
+<div class="voile" role="dialog" aria-label="Rechercher dans la doc">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Rechercher dans la doc" aria-label="Rechercher dans la doc"><kbd>Échap</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">Tout</button><button data-k="R" aria-pressed="false">Référence</button><button data-k="M" aria-pressed="false">Manuel</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutoriels</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span><span>Hors ligne · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

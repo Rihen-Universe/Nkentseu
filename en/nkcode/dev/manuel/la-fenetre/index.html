@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="en" data-racine="../../" data-version="dev" data-rien="Nothing for">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The NKCode window · NKCode dev</title>
+<link rel="stylesheet" href="../../../../../assets/site.css">
+<script src="../../../../../assets/site.js"></script>
+<script src="../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../index.html">
+    <img class="logo-sombre" src="../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">NKCode<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Spaces"><a href="../index.html" class="actif" aria-current="page">Manual</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Search the docs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Search the docs</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Language"><a data-l="fr" href="../../../../../fr/nkcode/dev/manuel/la-fenetre/index.html" aria-current="false" lang="fr">FR</a><a data-l="en" href="index.html" aria-current="true" lang="en">EN</a></div>
+    <button class="theme" title="Switch theme" aria-label="Switch theme"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Manual"><div class="titre-arbre">Manual</div><a href="../installer/index.html">Install NKCode and start it</a><a class="actif" aria-current="page" href="index.html">The NKCode window</a><a href="../ouvrir-un-projet/index.html">Open or create a project</a><a href="../editer/index.html">Write code: the explorer and the editor</a><a href="../chercher/index.html">Search and replace</a><a href="../explorateur-epingle-conteneur/index.html">The Explorer, sticky scroll and the container folder (NKCode 1.7.2)</a><a href="../terminal-et-git/index.html">The terminal and Git</a><a href="../construire-et-lancer/index.html">Build, run and debug with Jenga</a><a href="../extensions-et-ia/index.html">Extensions and the AI assistant</a><a href="../mettre-a-jour/index.html">Update NKCode and Jenga</a><a href="../reglages-et-raccourcis/index.html">Settings, themes and keyboard shortcuts</a><a href="../problemes-courants/index.html">Common problems and their solutions</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Development version, not published.</span> Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit.</div><div class="ariane"><a href="../../index.html">NKCode</a><span class="s">/</span><a href="../index.html">Manual</a></div><h1>The NKCode window</h1><p class="chapeau">A tour of the window: the menus, the search bar, the build buttons, the explorer, the editor, the AI assistant, the terminal and the status bar.</p><h2 id="the-tour-in-one-picture">The tour in one picture</h2>
+<figure class="figure-img"><img src="../images/fenetre.webp" alt="The NKCode window with a workspace open: menus and search at the top, explorer on the left, editor in the middle, AI assistant on the right, terminal at the bottom." loading="lazy"><figcaption>The NKCode window with a workspace open: menus and search at the top, explorer on the left, editor in the middle, AI assistant on the right, terminal at the bottom.</figcaption></figure>
+<h2 id="at-the-top">At the top</h2>
+<ul><li><strong>The menus</strong>: File, Edit, View, Go, Run, Debug, Git, AI, Tools, Window and Help. If you do not see them, click the three-line icon at the top left. In the appearance settings you can keep them always visible. A greyed-out entry tells you why it is greyed out when you hover over it.</li><li><strong>The &quot;Search everywhere…&quot; bar</strong> (Ctrl+K). Type a file name, a symbol or a command, without leaving the keyboard.</li><li><strong>The target pill</strong>. It tells what <strong>Run</strong> will build and start: which project, which platform, which configuration.</li><li><strong>The build buttons</strong>, from left to right: Run (the green triangle, Ctrl+R), Debug (F5), Build (the hammer, Ctrl+B), Rebuild all, Clean and Tests.</li></ul>
+<h2 id="on-the-left-the-explorer-and-its-views">On the left: the explorer and its views</h2>
+<p>Six buttons change the left view: the <strong>files</strong>, the <strong>search</strong>, <strong>Git</strong>, the <strong>Jenga projects</strong>, the <strong>extensions</strong> and the <strong>live session</strong>. The file tree shows the folder you opened.</p>
+<h2 id="in-the-middle-the-editor">In the middle: the editor</h2>
+<p>Each open file has its tab. The <strong>Home</strong> page is a tab like the others: it comes back when no file is open. A file that is not text opens in its viewer: image, PDF, Markdown, CSV table, JSON. See <a href="../editer/index.html">Write code</a>.</p>
+<h2 id="on-the-right-the-ai-assistant">On the right: the AI assistant</h2>
+<p>The assistant panel opens with Ctrl+Shift+A. See <a href="../extensions-et-ia/index.html">Extensions and AI assistant</a>.</p>
+<h2 id="at-the-bottom-the-panels">At the bottom: the panels</h2>
+<p>A small strip of buttons, at the far left of the bottom, opens one panel at a time:</p>
+<ul><li>the <strong>terminal</strong>;</li><li>the <strong>output</strong>, where Jenga writes what it compiles and where your program writes what it prints;</li><li>the <strong>problems</strong>, the list of errors and warnings of the last build;</li><li>the <strong>profiling</strong>, which shows what your program measures while it runs.</li></ul>
+<p>The terminal button folds the terminal away when you want more room for code, and brings it back as it was.</p>
+<h2 id="the-status-bar">The status bar</h2>
+<p>At the very bottom you read the NKCode version, the Jenga version in use, the chosen configuration, the line and column of the cursor, the indentation, the file encoding and the line ending. Two buttons live there as well: <strong>Capture</strong> takes a picture of the NKCode window, and <strong>Direct</strong> opens live broadcasting and working together.</p>
+<h2 id="the-command-palette">The command palette</h2>
+<p>Ctrl+P opens the palette: every NKCode command, searchable by name. Esc closes it, like almost everything that opens on top of the window.</p>
+<h2 id="several-windows">Several windows</h2>
+<p>Ctrl+Shift+N opens another NKCode window, for another workspace. The <strong>Window</strong> menu also offers to save and restore the layout of the panels, or to reset it.</p><footer class="pied-page"><span>© Rihen</span><span>Generated by jenga docs from tag <code>main</code></span><a href="index.md">This page in Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Report a problem</a></footer></div></main><aside class="toc" aria-label="On this page"><div class="t">On this page</div><a href="#the-tour-in-one-picture">The tour in one picture</a><a href="#at-the-top">At the top</a><a href="#on-the-left-the-explorer-and-its-views">On the left: the explorer and its views</a><a href="#in-the-middle-the-editor">In the middle: the editor</a><a href="#on-the-right-the-ai-assistant">On the right: the AI assistant</a><a href="#at-the-bottom-the-panels">At the bottom: the panels</a><a href="#the-status-bar">The status bar</a><a href="#the-command-palette">The command palette</a><a href="#several-windows">Several windows</a></aside></div>
+<div class="voile" role="dialog" aria-label="Search the docs">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs"><kbd>Esc</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">All</button><button data-k="R" aria-pressed="false">Reference</button><button data-k="M" aria-pressed="false">Manual</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutorials</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span>Offline · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

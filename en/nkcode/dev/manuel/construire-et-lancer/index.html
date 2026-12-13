@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="en" data-racine="../../" data-version="dev" data-rien="Nothing for">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build, run and debug with Jenga · NKCode dev</title>
+<link rel="stylesheet" href="../../../../../assets/site.css">
+<script src="../../../../../assets/site.js"></script>
+<script src="../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../index.html">
+    <img class="logo-sombre" src="../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">NKCode<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Spaces"><a href="../index.html" class="actif" aria-current="page">Manual</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Search the docs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Search the docs</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Language"><a data-l="fr" href="../../../../../fr/nkcode/dev/manuel/construire-et-lancer/index.html" aria-current="false" lang="fr">FR</a><a data-l="en" href="index.html" aria-current="true" lang="en">EN</a></div>
+    <button class="theme" title="Switch theme" aria-label="Switch theme"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Manual"><div class="titre-arbre">Manual</div><a href="../installer/index.html">Install NKCode and start it</a><a href="../la-fenetre/index.html">The NKCode window</a><a href="../ouvrir-un-projet/index.html">Open or create a project</a><a href="../editer/index.html">Write code: the explorer and the editor</a><a href="../chercher/index.html">Search and replace</a><a href="../explorateur-epingle-conteneur/index.html">The Explorer, sticky scroll and the container folder (NKCode 1.7.2)</a><a href="../terminal-et-git/index.html">The terminal and Git</a><a class="actif" aria-current="page" href="index.html">Build, run and debug with Jenga</a><a href="../extensions-et-ia/index.html">Extensions and the AI assistant</a><a href="../mettre-a-jour/index.html">Update NKCode and Jenga</a><a href="../reglages-et-raccourcis/index.html">Settings, themes and keyboard shortcuts</a><a href="../problemes-courants/index.html">Common problems and their solutions</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Development version, not published.</span> Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit.</div><div class="ariane"><a href="../../index.html">NKCode</a><span class="s">/</span><a href="../index.html">Manual</a></div><h1>Build, run and debug with Jenga</h1><p class="chapeau">Choose the target, build, run, debug, read the errors, run the tests, and build for the web and for a phone.</p><p>NKCode does not compile by itself: it asks <strong>Jenga</strong> to do it, then shows you the result. This whole chapter assumes that a workspace with a <code>.jenga</code> file is open. See <a href="../ouvrir-un-projet/index.html">Open or create a project</a>.</p>
+<h2 id="choose-the-target">Choose the target</h2>
+<p>The <strong>target pill</strong>, in the top bar, tells what <strong>Run</strong> will build and start. A click opens it. It offers four choices:</p>
+<ul><li>the <strong>project</strong>: a workspace sometimes holds several, like a library, a tool and a game. Pick the one to build, or all of them;</li><li>the <strong>configuration</strong>: <strong>Debug</strong> to look for errors (breakpoints, checks), <strong>Release</strong> for speed, or both one after the other;</li><li>the <strong>platform</strong>: Windows, Linux, Android, Web… and the target processor (x86_64, arm64). Jenga builds for this pair;</li><li>the <strong>compiler</strong> that Jenga uses. <strong>Auto</strong> takes the best one it found on your machine.</li></ul>
+<p>Esc closes the selector, and the pill shows your choice. NKCode keeps it with the workspace.</p>
+<h2 id="build">Build</h2>
+<p>The <strong>hammer</strong> (or <strong>Ctrl+B</strong>) compiles the chosen target with Jenga. The bottom panel shows each step and each error. In a terminal, the same thing is written <code>jenga build</code>.</p>
+<h2 id="run">Run</h2>
+<p>The <strong>green triangle</strong> (or <strong>Ctrl+R</strong>) rebuilds what changed, then starts your program. What your program prints arrives in the <strong>Output</strong> panel. The <strong>Stop</strong> entry of the <strong>Run</strong> menu stops the build or the program started by NKCode.</p>
+<h2 id="debug">Debug</h2>
+<p><strong>F5</strong> starts your program under the debugger (<code>jenga gdb</code>), with your breakpoints. Set a breakpoint with a click in the editor gutter, or with <strong>F9</strong> on the line. The <strong>Debug</strong> menu also offers <strong>Debug and Run Immediately</strong>, <strong>Toggle Breakpoint</strong> and <strong>Remove All Breakpoints</strong>.</p>
+<h2 id="the-other-buttons">The other buttons</h2>
+<table><thead><tr><th>Button</th><th>What it does</th></tr></thead><tbody><tr><td><strong>Rebuild all</strong></td><td>Cleans, then recompiles the whole target. Useful when a change does not seem to take effect.</td></tr><tr><td><strong>Clean</strong></td><td>Deletes the objects and the programs of the target.</td></tr><tr><td><strong>Tests</strong></td><td>Builds, then runs the tests of the project. The results open in a window. The button stays off if there is no test.</td></tr></tbody></table>
+<p>The <strong>Run</strong> menu holds the same gestures with their full names: <strong>Run</strong>, <strong>Stop</strong>, <strong>Run Build Task</strong>, <strong>Rebuild</strong>, <strong>Clean</strong>, <strong>Run Tests</strong>, and <strong>Extract a Kit…</strong>.</p>
+<h2 id="read-the-output-and-the-problems">Read the output and the problems</h2>
+<p>Both panels are in the small strip at the bottom left.</p>
+<ul><li><strong>Output</strong>: Jenga&#x27;s log (each compiled file, each error), and, below it, what your program prints when <strong>Run</strong> starts it.</li><li><strong>Problems</strong>: each error and each warning of the last build, grouped by file. A click takes you to the line. The field filters, and the buttons sort by severity. A badge counts the errors. <strong>F8</strong> goes to the next problem in the code, <strong>Shift+F8</strong> to the previous one.</li><li><strong>Profiling</strong>: what your program measures (frames per second, durations) while it runs.</li></ul>
+<p>Only one bottom panel is open at a time: the strip switches from one to the other.</p>
+<h2 id="build-for-the-web">Build for the web</h2>
+<p>The <strong>Run</strong> menu contains <strong>Web: serve a folder or open a local address…</strong>. It opens the Web panel.</p>
+<ol><li>Choose a folder: the web output of a Jenga project, or any website.</li><li>NKCode serves it on <code>127.0.0.1</code>, never anywhere else. You stop it when you want.</li><li>The <strong>Preview</strong> shows the page inside NKCode.</li></ol>
+<p>If a server is already running, for example on <code>http://127.0.0.1:3000</code>, give its address: it opens as it is. For a Jenga project, <code>jenga run --platform web</code>, in the terminal, does the same in one command.</p>
+<h2 id="build-for-a-phone">Build for a phone</h2>
+<p>The <strong>Run</strong> menu contains <strong>Mobile: devices, ABIs and emulators…</strong>. It opens the Mobile panel.</p>
+<ul><li>Choose the phone or the emulator that will receive your application, and its architecture (ABI). The <strong>Build and run</strong> button makes the APK (Android) or the HAP (HarmonyOS), installs it and starts it.</li><li>A phone plugged in by USB, with USB debugging turned on, shows in the list, like the Android and HarmonyOS emulators. You can start them, stop them and delete them.</li><li>The <strong>certificate</strong> signs the application: the debug one to try it, yours to publish it.</li><li>The panel also tells what is missing to build (the SDK, the NDK) and how to install it.</li></ul>
+<p>Enlarge the panel to see everything. The device pill, next to the target, changes the device without reopening the panel.</p>
+<h2 id="if-the-build-fails">If the build fails</h2>
+<ol><li>Open the <strong>Problems</strong> panel and read the first error: the next ones often come from it.</li><li>Try <strong>Rebuild all</strong>.</li><li>Check the <strong>target pill</strong>: the right project, the right platform, the right configuration.</li><li>See whether your compiler is detected: <strong>Home &gt; Toolchains</strong>.</li><li>If Jenga seems too old for your <code>.jenga</code> file, update it: see <a href="../mettre-a-jour/index.html">Update NKCode and Jenga</a>.</li></ol><footer class="pied-page"><span>© Rihen</span><span>Generated by jenga docs from tag <code>main</code></span><a href="index.md">This page in Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Report a problem</a></footer></div></main><aside class="toc" aria-label="On this page"><div class="t">On this page</div><a href="#choose-the-target">Choose the target</a><a href="#build">Build</a><a href="#run">Run</a><a href="#debug">Debug</a><a href="#the-other-buttons">The other buttons</a><a href="#read-the-output-and-the-problems">Read the output and the problems</a><a href="#build-for-the-web">Build for the web</a><a href="#build-for-a-phone">Build for a phone</a><a href="#if-the-build-fails">If the build fails</a></aside></div>
+<div class="voile" role="dialog" aria-label="Search the docs">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs"><kbd>Esc</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">All</button><button data-k="R" aria-pressed="false">Reference</button><button data-k="M" aria-pressed="false">Manual</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutorials</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span>Offline · dev</span></div>
+  </div>
+</div>
+</body>
+</html>
