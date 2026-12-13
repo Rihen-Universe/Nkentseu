@@ -1,0 +1,12 @@
+orange : 255 128 0 opacité 255
+fantôme : opacité 64
+rouge : 255 0 0
+gris moitié : 127
+en réel : 0.50
+rouge éclairci : 255 127 127
+rouge assombri : 127 0 0
+rouge à moitié transparent : opacité 100
+orange en gris : r = g = b : oui
+rouge et bleu à parts égales : 127 0 127
+le vert a la teinte 120 degrés
+teinte 240, saturation 100, valeur 100 : 0 0 255

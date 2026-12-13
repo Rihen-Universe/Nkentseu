@@ -1,0 +1,24 @@
+90 degrés valent 1.5708 radians
+pi radians valent 180.0 degrés
+90 + 180 degrés : -90.0
+370 degrés devient 10.0
+-90 degrés devient -90.0
+tangage 10, lacet 45, roulis 0
+NkClamp(15, 0, 10) : 10
+NkClamp(-2.5, 0, 1) : 0.0
+NkSaturate(1.7) : 1.0
+NkMin(3, 8) : 3, NkMax(3, 8) : 8
+NkAbs(-4) : 4
+NkLerp(10, 20, 0.5) : 15.0
+NkSmoothstep(0.25) : 0.1562
+NkSmoothstep(-1) : 0.0, NkSmoothstep(2) : 1.0
+NkSqrt(81) : 9.0
+NkPow(2, 10) : 1024.0
+NkCbrt(27) : 3.0
+NkFloor(2.7) : 2.0, NkCeil(2.2) : 3.0, NkRound(2.5) : 3.0
+NkSin(pi/2) : 1.0, NkCos(0) : 1.0
+0.1 + 0.2 == 0.3 : non
+NkNearlyEqual(0.1 + 0.2, 0.3) : oui
+NkIsNearlyZero(0.0000001) : oui
+NkGcd(12, 18) : 6
+NkIsPowerOf2(64) : oui, NkNextPowerOf2(100) : 128

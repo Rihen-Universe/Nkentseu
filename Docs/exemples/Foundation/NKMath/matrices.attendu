@@ -1,0 +1,12 @@
+identité : 1.0 2.0 3.0
+déplacé de 10 en x : 11.0 0.0 0.0
+tourné de 90 degrés autour de Z : -1.0 2.0 0.0
+agrandi deux fois : 2.0 4.0 6.0
+tourner puis déplacer : 9.0 2.0 0.0
+déplacer puis tourner : -1.0 12.0 0.0
+un point de l'objet, placé dans le monde : 7.0 0.0 0.0
+retrouvé dans l'objet : 0.0 0.0 1.0
+déterminant de l'identité : 1.0
+déterminant d'un agrandissement par 2 : 8.0
+l'origine vue depuis la caméra : 0.0 0.0 -10.0
+projection : première valeur 0.9743

@@ -1,0 +1,13 @@
+bouton : x 10 y 20 largeur 100 hauteur 50
+le point (20, 40) est dedans : oui
+le point (200, 40) est dedans : non
+le coin bas droit (110, 70) est dedans : non
+centre : 60 45
+longueur du segment : 5.0
+début : 0.0 0.0, fin : 3.0 4.0
+longueur 100, centre 50
+42 est dans la plage : oui
+150 ramené dans la plage : 100
+plage (10, 2) : de 2 à 10
+les deux plages se touchent : oui
+partie commune : de 50 à 100

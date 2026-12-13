@@ -1,0 +1,13 @@
+angle de la rotation : 90.0 degrés
+angle de l'identité : 0.0 degrés
+longueur : 1.0
+devant tourné de 90 degrés autour de Y : 1.0 0.0 0.0
+son devant : 1.0 0.0 0.0
+deux rotations de suite : 0.0 -1.0 0.0
+rotation défaite : 0.0 0.0 1.0
+à mi-chemin : 45.0 degrés
+depuis trois angles : 30.0 degrés autour de Y
+et retour aux trois angles : lacet 30.0
+par la matrice : 1.0 0.0 0.0
+un objet qui regarde en diagonale : 0.7 0.0 0.7
+vers la droite et vers le haut : 0.7 0.7 0.0

@@ -1,0 +1,16 @@
+position : 1.0 2.0 3.0
+rien : 0.0 0.0 0.0
+partout : 7.0 7.0 7.0
+après 2 s : 2.0 2.0 1.0
+vitesse : longueur 1.118, longueur au carré 1.25
+distance entre position et apres : 2.24
+direction : 0.6 0.0 0.8, longueur 1.0
+modifié sur place : 0.0 1.0 0.0
+produit scalaire droite . haut : 0.0
+produit vectoriel droite x haut : 0.0 0.0 1.0
+au quart du chemin : 2.5 5.0 0.0
+rebond sur le sol : 1.0 1.0 0.0
+vecteur 2D de longueur 5.0
+(2, 3) tourné de 90 degrés : -3.0 2.0
+vecteur 4D par défaut : 0.0 0.0 0.0 1.0
+cellule : 4 7

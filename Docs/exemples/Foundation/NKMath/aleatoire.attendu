@@ -1,0 +1,7 @@
+1000 tirages dans leurs bornes : oui
+même graine, premier nombre : 1083814273 et 1083814273
+même graine, deuxième nombre : 378494188 et 378494188
+graine 43, premier nombre : 1085478798
+après Seed(7), on retrouve le même premier nombre : oui
+un réel dans [0, 1[ : oui
+un entier dans [0, 6[ : oui

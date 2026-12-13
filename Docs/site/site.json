@@ -41,7 +41,10 @@
      "en": "Know what you run on: system, processor, compiler, byte order, environment variables."},
     "NKCore": {"couche": "Foundation", "api": "NKCore",
      "fr": "Les types de taille fixe, les limites, l'optionnel, le variant, les bits, les atomiques et les assertions.",
-     "en": "Fixed-size types, limits, optional, variant, bits, atomics and assertions."}
+     "en": "Fixed-size types, limits, optional, variant, bits, atomics and assertions."},
+    "NKMath": {"couche": "Foundation", "api": "NKMath",
+     "fr": "Les vecteurs, les angles, les matrices, les quaternions, les couleurs, le hasard et les fonctions de calcul.",
+     "en": "Vectors, angles, matrices, quaternions, colors, random numbers and math functions."}
    }
   },
   {"id": "nkcode", "nom": "NKCode", "famille": "outils", "genre": "moteur", "etat": "a_venir",
