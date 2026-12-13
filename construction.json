@@ -1,6 +1,15 @@
 {
- "pages": 1248,
+ "pages": 1524,
  "exemples": {
+  "Foundation/NKContainers/adaptateurs": "ok",
+  "Foundation/NKContainers/chaines": "ok",
+  "Foundation/NKContainers/ensembles": "ok",
+  "Foundation/NKContainers/formatage": "ok",
+  "Foundation/NKContainers/listes": "ok",
+  "Foundation/NKContainers/paires": "ok",
+  "Foundation/NKContainers/tableau_et_anneau": "ok",
+  "Foundation/NKContainers/tables": "ok",
+  "Foundation/NKContainers/vecteur": "ok",
   "Foundation/NKCore/atomiques": "ok",
   "Foundation/NKCore/bits": "ok",
   "Foundation/NKCore/macros_utiles": "ok",
@@ -32,6 +41,6 @@
   "Runtime/NKRenderer/reglages_post": "ok"
  },
  "anglais_manquant": {},
- "paragraphes_internes_ecartes": 5,
+ "paragraphes_internes_ecartes": 6,
  "erreurs": []
 }

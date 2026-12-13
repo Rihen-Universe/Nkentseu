@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="en" data-racine="../../" data-version="dev" data-rien="Nothing for">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The NKContainers examples · Nkentseu dev</title>
+<link rel="stylesheet" href="../../../../../assets/site.css">
+<script src="../../../../../assets/site.js"></script>
+<script src="../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../index.html">
+    <img class="logo-sombre" src="../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Spaces"><a href="../../apprendre/index.html">Learn</a><a href="../../manuel/index.html">Understand</a><a href="../index.html" class="actif" aria-current="page">Do</a><a href="../../reference/index.html">Reference</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Search the docs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Search the docs</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a href="../../../0.1/index.html">0.1.0-beta.11 <span class="mnote">latest published</span></a><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Language"><a data-l="fr" href="../../../../../fr/nkentseu/dev/guides/exemples-nkcontainers/index.html" aria-current="false" lang="fr">FR</a><a data-l="en" href="index.html" aria-current="true" lang="en">EN</a></div>
+    <button class="theme" title="Switch theme" aria-label="Switch theme"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Do"><div class="titre-arbre">Do</div><a href="../exemples-nkplatform/index.html">NKPlatform examples</a><a href="../exemples-nkcore/index.html">The NKCore examples</a><a href="../exemples-nkmemory/index.html">The NKMemory examples</a><a href="../archviz-caler-sur-une-image/index.html">Archviz, matching a model to an image</a><a class="actif" aria-current="page" href="index.html">The NKContainers examples</a><a href="../exemples-nkmath/index.html">The NKMath examples</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Development version, not published.</span> Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit. <a href="../../../0.1/index.html">Go to the stable version 0.1.0-beta.11</a></div><div class="ariane"><a href="../../index.html">Nkentseu</a><span class="s">/</span><a href="../index.html">Do</a></div><h1>The NKContainers examples</h1><p class="chapeau">Complete programs, built and run every time the documentation is built, with what they print.</p><p>Each example is a file in <code>Docs/exemples/Foundation/NKContainers/</code>. Jenga builds it as a console program, then <code>jenga docs exemples</code> runs it and compares its output with the expected text. An example that no longer builds, or that prints something else, stops the site build.</p>
+<h2 id="the-vector">The vector</h2>
+<div class="code" data-exemple="Foundation/NKContainers/vecteur"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/vecteur.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKContainers) : NkVector, le tableau qui grandit.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à vecteur.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Sequential/NkVector.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="cm">// Écrit tout le contenu d&#x27;un vecteur d&#x27;entiers sur une ligne.</span>
+<span class="kw">static</span> <span class="kw">void</span> <span class="fn">Afficher</span>(<span class="kw">const</span> <span class="kw">char</span> *titre, <span class="kw">const</span> <span class="ty">NkVector</span>&lt;nk_int32&gt; &amp;v) {
+	<span class="ty">NkString</span> ligne = <span class="fn">NkFormat</span>(<span class="st">&quot;{} (taille {}) :&quot;</span>, titre, v.<span class="fn">Size</span>());
+	<span class="kw">for</span> (nk_size i = <span class="nu">0</span>; i &lt; v.<span class="fn">Size</span>(); ++i) {
+		ligne += <span class="fn">NkFormat</span>(<span class="st">&quot; {}&quot;</span>, v[i]);
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, ligne);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="ty">NkVector</span>&lt;nk_int32&gt; notes;       <span class="cm">// vide au départ</span>
+	notes.<span class="fn">PushBack</span>(<span class="nu">12</span>);             <span class="cm">// ajoute à la fin</span>
+	notes.<span class="fn">PushBack</span>(<span class="nu">15</span>);
+	notes.<span class="fn">PushBack</span>(<span class="nu">9</span>);
+	<span class="fn">Afficher</span>(<span class="st">&quot;après trois PushBack&quot;</span>, notes);
+
+	<span class="ty">NkVector</span>&lt;nk_int32&gt; liste = {<span class="nu">4</span>, <span class="nu">8</span>, <span class="nu">15</span>, <span class="nu">16</span>, <span class="nu">23</span>, <span class="nu">42</span>}; <span class="cm">// avec des valeurs de départ</span>
+	<span class="fn">Afficher</span>(<span class="st">&quot;liste de départ&quot;</span>, liste);
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;premier : {}, dernier : {}&quot;</span>, liste.<span class="fn">Front</span>(), liste.<span class="fn">Back</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;liste[2] vaut {}&quot;</span>, liste[<span class="nu">2</span>]);        <span class="cm">// sans vérification (plus rapide)</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;liste.At(3) vaut {}&quot;</span>, liste.<span class="fn">At</span>(<span class="nu">3</span>));  <span class="cm">// avec vérification des bornes</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;vide : {}&quot;</span>, liste.<span class="fn">IsEmpty</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	liste.<span class="fn">Insert</span>(liste.<span class="fn">Begin</span>() + <span class="nu">1</span>, <span class="nu">5</span>);  <span class="cm">// insère 5 à la position 1</span>
+	<span class="fn">Afficher</span>(<span class="st">&quot;après Insert&quot;</span>, liste);
+	liste.<span class="fn">Erase</span>(liste.<span class="fn">Begin</span>());          <span class="cm">// retire le premier élément</span>
+	<span class="fn">Afficher</span>(<span class="st">&quot;après Erase&quot;</span>, liste);
+	liste.<span class="fn">PopBack</span>();                     <span class="cm">// retire le dernier</span>
+	<span class="fn">Afficher</span>(<span class="st">&quot;après PopBack&quot;</span>, liste);
+	liste.<span class="fn">RemoveAt</span>(<span class="nu">2</span>);                   <span class="cm">// retire l&#x27;élément à la position 2</span>
+	<span class="fn">Afficher</span>(<span class="st">&quot;après RemoveAt(2)&quot;</span>, liste);
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Contains(16) : {}&quot;</span>, liste.<span class="fn">Contains</span>(<span class="nu">16</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Contains(99) : {}&quot;</span>, liste.<span class="fn">Contains</span>(<span class="nu">99</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;IndexOf(16) : {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_int64&gt;(liste.<span class="fn">IndexOf</span>(<span class="nu">16</span>)));
+	<span class="ty">NkVector</span>&lt;nk_int32&gt;::Iterator trouve = liste.<span class="fn">Find</span>(<span class="nu">23</span>);
+	<span class="kw">if</span> (trouve != liste.<span class="fn">End</span>()) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;Find(23) a trouvé {}&quot;</span>, *trouve);
+	}
+
+	nk_int32 somme = <span class="nu">0</span>;
+	<span class="kw">for</span> (nk_int32 valeur : liste) {
+		somme += valeur;
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;somme des éléments : {}&quot;</span>, somme);
+
+	<span class="ty">NkVector</span>&lt;nk_int32&gt; grand;
+	grand.<span class="fn">Reserve</span>(<span class="nu">100</span>);                  <span class="cm">// réserve la place d&#x27;un coup : pas de recopie ensuite</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Reserve(100) : taille {}, capacité &gt;= 100 : {}&quot;</span>, grand.<span class="fn">Size</span>(), grand.<span class="fn">Capacity</span>() &gt;= <span class="nu">100</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	grand.<span class="fn">Resize</span>(<span class="nu">5</span>, <span class="nu">7</span>);                  <span class="cm">// 5 éléments, tous égaux à 7</span>
+	<span class="fn">Afficher</span>(<span class="st">&quot;après Resize(5, 7)&quot;</span>, grand);
+	grand.<span class="fn">Clear</span>();                       <span class="cm">// retire tout, garde la mémoire</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Clear : taille {}, capacité &gt;= 100 : {}&quot;</span>, grand.<span class="fn">Size</span>(), grand.<span class="fn">Capacity</span>() &gt;= <span class="nu">100</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="ty">NkVector</span>&lt;nk_int32&gt; original = {<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>};
+	<span class="ty">NkVector</span>&lt;nk_int32&gt; copie = original;  <span class="cm">// copie complète : deux vecteurs indépendants</span>
+	copie.<span class="fn">PushBack</span>(<span class="nu">4</span>);
+	<span class="fn">Afficher</span>(<span class="st">&quot;original&quot;</span>, original);
+	<span class="fn">Afficher</span>(<span class="st">&quot;copie&quot;</span>, copie);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;égaux : {}&quot;</span>, original == copie ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>après trois PushBack (taille 3) : 12 15 9
+liste de départ (taille 6) : 4 8 15 16 23 42
+premier : 4, dernier : 42
+liste[2] vaut 15
+liste.At(3) vaut 16
+vide : non
+après Insert (taille 7) : 4 5 8 15 16 23 42
+après Erase (taille 6) : 5 8 15 16 23 42
+après PopBack (taille 5) : 5 8 15 16 23
+après RemoveAt(2) (taille 4) : 5 8 16 23
+Contains(16) : oui
+Contains(99) : non
+IndexOf(16) : 2
+Find(23) a trouvé 23
+somme des éléments : 52
+après Reserve(100) : taille 0, capacité &gt;= 100 : oui
+après Resize(5, 7) (taille 5) : 7 7 7 7 7
+après Clear : taille 0, capacité &gt;= 100 : oui
+original (taille 3) : 1 2 3
+copie (taille 4) : 1 2 3 4
+égaux : non</pre></div></div>
+<h2 id="the-fixed-array-and-the-ring">The fixed array and the ring</h2>
+<div class="code" data-exemple="Foundation/NKContainers/tableau_et_anneau"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/tableau_et_anneau.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKContainers) : NkArray (taille fixe) et NkRingBuffer (tampon circulaire).</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à tableau_et_anneau.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/CacheFriendly/NkArray.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/CacheFriendly/NkRingBuffer.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// La taille fait partie du type : NkArray&lt;nk_int32, 4&gt; a toujours 4 éléments.</span>
+	<span class="ty">NkArray</span>&lt;nk_int32, <span class="nu">4</span>&gt; cases = {<span class="nu">10</span>, <span class="nu">20</span>, <span class="nu">30</span>, <span class="nu">40</span>};
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;taille : {}&quot;</span>, cases.<span class="fn">Size</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;cases[0] = {}, cases.At(3) = {}&quot;</span>, cases[<span class="nu">0</span>], cases.<span class="fn">At</span>(<span class="nu">3</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;premier = {}, dernier = {}&quot;</span>, cases.<span class="fn">Front</span>(), cases.<span class="fn">Back</span>());
+
+	cases.<span class="fn">Fill</span>(<span class="nu">7</span>);  <span class="cm">// met la même valeur partout</span>
+	nk_int32 somme = <span class="nu">0</span>;
+	<span class="kw">for</span> (nk_int32 valeur : cases) {
+		somme += valeur;
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Fill(7), la somme vaut {}&quot;</span>, somme);
+
+	<span class="cm">// Un anneau a une capacité fixe. Quand il est plein, Push écrase le plus ancien.</span>
+	<span class="ty">NkRingBuffer</span>&lt;nk_int32&gt; <span class="fn">anneau</span>(<span class="nu">3</span>);
+	anneau.<span class="fn">Push</span>(<span class="nu">1</span>);
+	anneau.<span class="fn">Push</span>(<span class="nu">2</span>);
+	anneau.<span class="fn">Push</span>(<span class="nu">3</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;taille {}, plein : {}&quot;</span>, anneau.<span class="fn">Size</span>(), anneau.<span class="fn">IsFull</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;plus ancien : {}, plus récent : {}&quot;</span>, anneau.<span class="fn">Front</span>(), anneau.<span class="fn">Back</span>());
+
+	anneau.<span class="fn">Push</span>(<span class="nu">4</span>);  <span class="cm">// écrase le 1</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Push(4) : plus ancien {}, plus récent {}&quot;</span>, anneau.<span class="fn">Front</span>(), anneau.<span class="fn">Back</span>());
+	<span class="kw">for</span> (nk_size i = <span class="nu">0</span>; i &lt; anneau.<span class="fn">Size</span>(); ++i) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  anneau[{}] = {}&quot;</span>, i, anneau[i]);
+	}
+
+	nk_int32 sorti = anneau.<span class="fn">Pop</span>();  <span class="cm">// retire et rend le plus ancien</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Pop a rendu {}, il reste {} éléments&quot;</span>, sorti, anneau.<span class="fn">Size</span>());
+	anneau.<span class="fn">Clear</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Clear : vide = {}&quot;</span>, anneau.<span class="fn">Empty</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>taille : 4
+cases[0] = 10, cases.At(3) = 40
+premier = 10, dernier = 40
+après Fill(7), la somme vaut 28
+taille 3, plein : oui
+plus ancien : 1, plus récent : 3
+après Push(4) : plus ancien 2, plus récent 4
+  anneau[0] = 2
+  anneau[1] = 3
+  anneau[2] = 4
+Pop a rendu 2, il reste 2 éléments
+après Clear : vide = oui</pre></div></div>
+<h2 id="the-lists">The lists</h2>
+<div class="code" data-exemple="Foundation/NKContainers/listes"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/listes.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKContainers) : NkList, NkDoubleList et NkDeque.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à listes.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Sequential/NkList.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Sequential/NkDoubleList.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Sequential/NkDeque.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// NkList : une liste simplement chaînée. Ajouts et retraits rapides au début et à la fin.</span>
+	<span class="ty">NkList</span>&lt;nk_int32&gt; liste;
+	liste.<span class="fn">PushBack</span>(<span class="nu">2</span>);
+	liste.<span class="fn">PushBack</span>(<span class="nu">3</span>);
+	liste.<span class="fn">PushFront</span>(<span class="nu">1</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkList : taille {}, premier {}, dernier {}&quot;</span>, liste.<span class="fn">Size</span>(), liste.<span class="fn">Front</span>(), liste.<span class="fn">Back</span>());
+	<span class="ty">NkString</span> texte;
+	<span class="kw">for</span> (nk_int32 valeur : liste) {
+		texte += <span class="fn">NkFormat</span>(<span class="st">&quot;{} &quot;</span>, valeur);
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;parcours : {}&quot;</span>, texte);
+	liste.<span class="fn">Reverse</span>();  <span class="cm">// inverse l&#x27;ordre</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Reverse : premier {}, dernier {}&quot;</span>, liste.<span class="fn">Front</span>(), liste.<span class="fn">Back</span>());
+	liste.<span class="fn">PopFront</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après PopFront : premier {}, taille {}&quot;</span>, liste.<span class="fn">Front</span>(), liste.<span class="fn">Size</span>());
+
+	<span class="cm">// NkDoubleList : une liste doublement chaînée. On peut aussi insérer et retirer au milieu.</span>
+	<span class="ty">NkDoubleList</span>&lt;nk_int32&gt; double_liste;
+	double_liste.<span class="fn">PushBack</span>(<span class="nu">10</span>);
+	double_liste.<span class="fn">PushBack</span>(<span class="nu">30</span>);
+	<span class="ty">NkDoubleList</span>&lt;nk_int32&gt;::Iterator milieu = double_liste.<span class="fn">begin</span>();
+	++milieu;  <span class="cm">// pointe sur le 30</span>
+	double_liste.<span class="fn">Insert</span>(milieu, <span class="nu">20</span>);  <span class="cm">// insère le 20 avant le 30</span>
+	<span class="ty">NkString</span> resultat;
+	<span class="kw">for</span> (nk_int32 valeur : double_liste) {
+		resultat += <span class="fn">NkFormat</span>(<span class="st">&quot;{} &quot;</span>, valeur);
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkDoubleList après Insert : {}&quot;</span>, resultat);
+
+	<span class="cm">// NkDeque : ajouts aux deux bouts ET accès par numéro.</span>
+	<span class="ty">NkDeque</span>&lt;nk_int32&gt; deque;
+	deque.<span class="fn">PushBack</span>(<span class="nu">2</span>);
+	deque.<span class="fn">PushBack</span>(<span class="nu">3</span>);
+	deque.<span class="fn">PushFront</span>(<span class="nu">1</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkDeque : taille {}, deque[0] = {}, deque[2] = {}&quot;</span>, deque.<span class="fn">Size</span>(), deque[<span class="nu">0</span>], deque[<span class="nu">2</span>]);
+	deque.<span class="fn">PopBack</span>();
+	deque.<span class="fn">PopFront</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après PopBack et PopFront : taille {}, reste {}&quot;</span>, deque.<span class="fn">Size</span>(), deque[<span class="nu">0</span>]);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>NkList : taille 3, premier 1, dernier 3
+parcours : 1 2 3
+après Reverse : premier 3, dernier 1
+après PopFront : premier 2, taille 2
+NkDoubleList après Insert : 10 20 30
+NkDeque : taille 3, deque[0] = 1, deque[2] = 3
+après PopBack et PopFront : taille 1, reste 2</pre></div></div>
+<h2 id="the-tables">The tables</h2>
+<div class="code" data-exemple="Foundation/NKContainers/tables"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/tables.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKContainers) : NkHashMap (table de hachage) et NkMap (table triée).</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à tables.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Associative/NkHashMap.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Associative/NkMap.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// NkHashMap : cherche une clé très vite. L&#x27;ordre de parcours n&#x27;est PAS défini.</span>
+	<span class="ty">NkHashMap</span>&lt;<span class="ty">NkString</span>, nk_int32&gt; scores;
+	scores.<span class="fn">Insert</span>(<span class="st">&quot;alice&quot;</span>, <span class="nu">12</span>);
+	scores.<span class="fn">Insert</span>(<span class="st">&quot;bruno&quot;</span>, <span class="nu">15</span>);
+	scores[<span class="st">&quot;chloe&quot;</span>] = <span class="nu">9</span>;                  <span class="cm">// operator[] crée l&#x27;entrée si elle manque</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;taille : {}&quot;</span>, scores.<span class="fn">Size</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;contient bruno : {}&quot;</span>, scores.<span class="fn">Contains</span>(<span class="st">&quot;bruno&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;contient david : {}&quot;</span>, scores.<span class="fn">Contains</span>(<span class="st">&quot;david&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	scores.<span class="fn">Insert</span>(<span class="st">&quot;alice&quot;</span>, <span class="nu">14</span>);           <span class="cm">// clé déjà présente : la valeur est remplacée</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;alice vaut maintenant {}&quot;</span>, scores.<span class="fn">At</span>(<span class="st">&quot;alice&quot;</span>));
+
+	<span class="cm">// Find rend un pointeur sur la valeur, ou nullptr si la clé manque.</span>
+	nk_int32 *trouve = scores.<span class="fn">Find</span>(<span class="st">&quot;chloe&quot;</span>);
+	<span class="kw">if</span> (trouve != <span class="kw">nullptr</span>) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;chloe : {}&quot;</span>, *trouve);
+		*trouve = <span class="nu">10</span>;                     <span class="cm">// on peut modifier la valeur par ce pointeur</span>
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;david trouvé : {}&quot;</span>, scores.<span class="fn">Find</span>(<span class="st">&quot;david&quot;</span>) != <span class="kw">nullptr</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// TryGet copie la valeur dans une variable et dit si la clé existait.</span>
+	nk_int32 lu = <span class="nu">0</span>;
+	<span class="kw">if</span> (scores.<span class="fn">TryGet</span>(<span class="st">&quot;bruno&quot;</span>, lu)) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;bruno : {}&quot;</span>, lu);
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Erase(bruno) : {}&quot;</span>, scores.<span class="fn">Erase</span>(<span class="st">&quot;bruno&quot;</span>) ? <span class="st">&quot;retiré&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Erase(bruno) encore : {}&quot;</span>, scores.<span class="fn">Erase</span>(<span class="st">&quot;bruno&quot;</span>) ? <span class="st">&quot;retiré&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+
+	<span class="cm">// On parcourt des paires : First est la clé, Second est la valeur.</span>
+	nk_int32 total = <span class="nu">0</span>;
+	<span class="kw">for</span> (<span class="kw">auto</span> &amp;paire : scores) {
+		total += paire.Second;
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;total des scores : {}&quot;</span>, total);
+
+	<span class="cm">// NkMap : garde les clés TRIÉES. Le parcours suit l&#x27;ordre croissant des clés.</span>
+	<span class="ty">NkMap</span>&lt;nk_int32, <span class="ty">NkString</span>&gt; mois;
+	mois.<span class="fn">Insert</span>(<span class="nu">3</span>, <span class="st">&quot;mars&quot;</span>);
+	mois.<span class="fn">Insert</span>(<span class="nu">1</span>, <span class="st">&quot;janvier&quot;</span>);
+	mois.<span class="fn">Insert</span>(<span class="nu">2</span>, <span class="st">&quot;février&quot;</span>);
+	<span class="kw">for</span> (<span class="kw">auto</span> &amp;paire : mois) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  {} : {}&quot;</span>, paire.First, paire.Second);
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;InsertOrAssign(2) : {}&quot;</span>, mois.<span class="fn">InsertOrAssign</span>(<span class="nu">2</span>, <span class="st">&quot;FEVRIER&quot;</span>) ? <span class="st">&quot;nouvelle clé&quot;</span> : <span class="st">&quot;valeur remplacée&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;mois[2] = {}&quot;</span>, mois[<span class="nu">2</span>]);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>taille : 3
+contient bruno : oui
+contient david : non
+alice vaut maintenant 14
+chloe : 9
+david trouvé : non
+bruno : 15
+Erase(bruno) : retiré
+Erase(bruno) encore : absent
+total des scores : 24
+  1 : janvier
+  2 : février
+  3 : mars
+InsertOrAssign(2) : valeur remplacée
+mois[2] = FEVRIER</pre></div></div>
+<h2 id="the-set">The set</h2>
+<div class="code" data-exemple="Foundation/NKContainers/ensembles"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/ensembles.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKContainers) : NkSet, un ensemble sans doublons, trié.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à ensembles.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Associative/NkSet.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="ty">NkSet</span>&lt;nk_int32&gt; ensemble;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Insert(5) : {}&quot;</span>, ensemble.<span class="fn">Insert</span>(<span class="nu">5</span>) ? <span class="st">&quot;ajouté&quot;</span> : <span class="st">&quot;déjà là&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Insert(2) : {}&quot;</span>, ensemble.<span class="fn">Insert</span>(<span class="nu">2</span>) ? <span class="st">&quot;ajouté&quot;</span> : <span class="st">&quot;déjà là&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Insert(8) : {}&quot;</span>, ensemble.<span class="fn">Insert</span>(<span class="nu">8</span>) ? <span class="st">&quot;ajouté&quot;</span> : <span class="st">&quot;déjà là&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Insert(5) : {}&quot;</span>, ensemble.<span class="fn">Insert</span>(<span class="nu">5</span>) ? <span class="st">&quot;ajouté&quot;</span> : <span class="st">&quot;déjà là&quot;</span>);  <span class="cm">// un doublon est refusé</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;taille : {}&quot;</span>, ensemble.<span class="fn">Size</span>());
+
+	<span class="cm">// Le parcours donne les éléments dans l&#x27;ordre croissant.</span>
+	<span class="ty">NkString</span> texte;
+	<span class="kw">for</span> (nk_int32 valeur : ensemble) {
+		texte += <span class="fn">NkFormat</span>(<span class="st">&quot;{} &quot;</span>, valeur);
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;éléments : {}&quot;</span>, texte);
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Contains(2) : {}&quot;</span>, ensemble.<span class="fn">Contains</span>(<span class="nu">2</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Contains(3) : {}&quot;</span>, ensemble.<span class="fn">Contains</span>(<span class="nu">3</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Erase(2) : {}&quot;</span>, ensemble.<span class="fn">Erase</span>(<span class="nu">2</span>) ? <span class="st">&quot;retiré&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Erase(2) encore : {}&quot;</span>, ensemble.<span class="fn">Erase</span>(<span class="nu">2</span>) ? <span class="st">&quot;retiré&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;taille : {}&quot;</span>, ensemble.<span class="fn">Size</span>());
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>Insert(5) : ajouté
+Insert(2) : ajouté
+Insert(8) : ajouté
+Insert(5) : déjà là
+taille : 3
+éléments : 2 5 8
+Contains(2) : oui
+Contains(3) : non
+Erase(2) : retiré
+Erase(2) encore : absent
+taille : 2</pre></div></div>
+<h2 id="stacks-and-queues">Stacks and queues</h2>
+<div class="code" data-exemple="Foundation/NKContainers/adaptateurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/adaptateurs.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKContainers) : NkStack (pile), NkQueue (file) et NkPriorityQueue (file de priorité).</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à adaptateurs.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Adapters/NkStack.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Adapters/NkQueue.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Associative/NkPriorityQueue.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Une pile : le dernier arrivé est le premier sorti.</span>
+	<span class="ty">NkStack</span>&lt;nk_int32&gt; pile;
+	pile.<span class="fn">Push</span>(<span class="nu">1</span>);
+	pile.<span class="fn">Push</span>(<span class="nu">2</span>);
+	pile.<span class="fn">Push</span>(<span class="nu">3</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;sommet : {}, taille : {}&quot;</span>, pile.<span class="fn">Top</span>(), pile.<span class="fn">Size</span>());
+	<span class="kw">while</span> (!pile.<span class="fn">Empty</span>()) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  dépile {}&quot;</span>, pile.<span class="fn">Top</span>());
+		pile.<span class="fn">Pop</span>();  <span class="cm">// Pop retire le sommet et ne rend rien</span>
+	}
+
+	<span class="cm">// Une file : le premier arrivé est le premier sorti.</span>
+	<span class="ty">NkQueue</span>&lt;nk_int32&gt; file;
+	file.<span class="fn">Push</span>(<span class="nu">10</span>);
+	file.<span class="fn">Push</span>(<span class="nu">20</span>);
+	file.<span class="fn">Push</span>(<span class="nu">30</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;devant : {}, derrière : {}&quot;</span>, file.<span class="fn">Front</span>(), file.<span class="fn">Back</span>());
+	<span class="kw">while</span> (!file.<span class="fn">Empty</span>()) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  sert {}&quot;</span>, file.<span class="fn">Front</span>());
+		file.<span class="fn">Pop</span>();
+	}
+
+	<span class="cm">// Une file de priorité : Top donne toujours le plus GRAND élément.</span>
+	<span class="ty">NkPriorityQueue</span>&lt;nk_int32&gt; priorite;
+	priorite.<span class="fn">Push</span>(<span class="nu">5</span>);
+	priorite.<span class="fn">Push</span>(<span class="nu">42</span>);
+	priorite.<span class="fn">Push</span>(<span class="nu">17</span>);
+	priorite.<span class="fn">Push</span>(<span class="nu">8</span>);
+	<span class="ty">NkString</span> ordre;
+	<span class="kw">while</span> (!priorite.<span class="fn">Empty</span>()) {
+		ordre += <span class="fn">NkFormat</span>(<span class="st">&quot;{} &quot;</span>, priorite.<span class="fn">Top</span>());
+		priorite.<span class="fn">Pop</span>();
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;ordre de sortie : {}&quot;</span>, ordre);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>sommet : 3, taille : 3
+  dépile 3
+  dépile 2
+  dépile 1
+devant : 10, derrière : 30
+  sert 10
+  sert 20
+  sert 30
+ordre de sortie : 42 17 8 5</pre></div></div>
+<h2 id="pairs-and-tuples">Pairs and tuples</h2>
+<div class="code" data-exemple="Foundation/NKContainers/paires"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/paires.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKContainers) : NkPair et NkTuple, regrouper des valeurs.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à paires.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Heterogeneous/NkPair.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Heterogeneous/NkTuple.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="cm">// Une fonction qui rend deux valeurs d&#x27;un coup : la division et son reste.</span>
+<span class="kw">static</span> <span class="ty">NkPair</span>&lt;nk_int32, nk_int32&gt; <span class="fn">Diviser</span>(nk_int32 a, nk_int32 b) {
+	<span class="kw">return</span> <span class="ty">NkPair</span>&lt;nk_int32, nk_int32&gt;(a / b, a % b);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="ty">NkPair</span>&lt;nk_int32, nk_int32&gt; resultat = <span class="fn">Diviser</span>(<span class="nu">17</span>, <span class="nu">5</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;17 divisé par 5 : quotient {}, reste {}&quot;</span>, resultat.First, resultat.Second);
+
+	<span class="kw">auto</span> nom_age = <span class="fn">NkMakePair</span>(<span class="fn">NkString</span>(<span class="st">&quot;Aline&quot;</span>), <span class="kw">static_cast</span>&lt;nk_int32&gt;(<span class="nu">30</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{} a {} ans&quot;</span>, nom_age.First, nom_age.Second);
+
+	<span class="cm">// Un tuple regroupe autant de valeurs que tu veux, de types différents.</span>
+	<span class="kw">auto</span> point = <span class="fn">NkMakeTuple</span>(<span class="kw">static_cast</span>&lt;nk_int32&gt;(<span class="nu">10</span>), <span class="nu">2.5f</span>, <span class="fn">NkString</span>(<span class="st">&quot;A&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;x = {}, y = {}, nom = {}&quot;</span>, <span class="ty">NkGet</span>&lt;<span class="nu">0</span>&gt;(point), <span class="ty">NkGet</span>&lt;<span class="nu">1</span>&gt;(point), <span class="ty">NkGet</span>&lt;<span class="nu">2</span>&gt;(point));
+
+	<span class="ty">NkGet</span>&lt;<span class="nu">0</span>&gt;(point) = <span class="nu">99</span>;  <span class="cm">// on peut modifier une valeur</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;x vaut maintenant {}&quot;</span>, <span class="ty">NkGet</span>&lt;<span class="nu">0</span>&gt;(point));
+
+	<span class="kw">auto</span> a = <span class="fn">NkMakeTuple</span>(<span class="nu">1</span>, <span class="nu">2</span>);
+	<span class="kw">auto</span> b = <span class="fn">NkMakeTuple</span>(<span class="nu">1</span>, <span class="nu">3</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;(1, 2) &lt; (1, 3) : {}&quot;</span>, a &lt; b ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;(1, 2) == (1, 3) : {}&quot;</span>, a == b ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>17 divisé par 5 : quotient 3, reste 2
+Aline a 30 ans
+x = 10, y = 2.5, nom = A
+x vaut maintenant 99
+(1, 2) &lt; (1, 3) : oui
+(1, 2) == (1, 3) : non</pre></div></div>
+<h2 id="strings">Strings</h2>
+<div class="code" data-exemple="Foundation/NKContainers/chaines"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/chaines.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKContainers) : NkString, NkStringView et les outils de découpe.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à chaines.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkString.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkStringView.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkStringUtils.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::string;  <span class="cm">// NkSplitEach et NkJoin vivent dans nkentseu::string</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="ty">NkString</span> nom = <span class="st">&quot;Nkentseu&quot;</span>;
+	<span class="ty">NkString</span> phrase = nom + <span class="st">&quot; est un moteur&quot;</span>;   <span class="cm">// + colle deux chaînes</span>
+	phrase += <span class="st">&quot; de jeu&quot;</span>;                        <span class="cm">// += ajoute à la fin</span>
+	phrase.<span class="fn">Append</span>(<span class="st">&#x27;.&#x27;</span>);                         <span class="cm">// Append ajoute du texte ou un caractère</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, phrase);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;longueur : {}, vide : {}&quot;</span>, phrase.<span class="fn">Length</span>(), phrase.<span class="fn">Empty</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;premier caractère : {}, dernier : {}&quot;</span>, phrase.<span class="fn">Front</span>(), phrase.<span class="fn">Back</span>());
+
+	<span class="ty">NkString</span> texte = <span class="st">&quot;un chat, un chien, un cheval&quot;</span>;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Contains(chien) : {}&quot;</span>, texte.<span class="fn">Contains</span>(<span class="st">&quot;chien&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;StartsWith(un) : {}&quot;</span>, texte.<span class="fn">StartsWith</span>(<span class="st">&quot;un&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;EndsWith(cheval) : {}&quot;</span>, texte.<span class="fn">EndsWith</span>(<span class="st">&quot;cheval&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Find(chien) rend la position {}&quot;</span>, texte.<span class="fn">Find</span>(<span class="st">&quot;chien&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;RFind(un) rend la position {}&quot;</span>, texte.<span class="fn">RFind</span>(<span class="st">&quot;un&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Find(zèbre) rend npos : {}&quot;</span>, texte.<span class="fn">Find</span>(<span class="st">&quot;zèbre&quot;</span>) == <span class="ty">NkString</span>::npos ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;SubStr(3, 4) : {}&quot;</span>, texte.<span class="fn">SubStr</span>(<span class="nu">3</span>, <span class="nu">4</span>));
+
+	<span class="ty">NkString</span> m = <span class="st">&quot;  Bonjour le monde  &quot;</span>;
+	m.<span class="fn">Trim</span>();                          <span class="cm">// retire les espaces au début et à la fin</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;[{}]&quot;</span>, m);
+	m.<span class="fn">ToUpper</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, m);
+	m.<span class="fn">ToLower</span>();
+	m.<span class="fn">Replace</span>(<span class="nu">0</span>, <span class="nu">7</span>, <span class="st">&quot;Salut&quot;</span>);          <span class="cm">// remplace 7 caractères à partir de la position 0</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, m);
+	m.<span class="fn">Insert</span>(<span class="nu">0</span>, <span class="st">&quot;&gt;&gt; &quot;</span>);
+	m.<span class="fn">Erase</span>(<span class="nu">0</span>, <span class="nu">3</span>);                     <span class="cm">// retire 3 caractères à partir de la position 0</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, m);
+
+	nk_int32 entier = <span class="nu">0</span>;
+	<span class="kw">if</span> (<span class="fn">NkString</span>(<span class="st">&quot;1234&quot;</span>).<span class="fn">ToInt</span>(entier)) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;« 1234 » devient le nombre {}&quot;</span>, entier);
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;« abc » est un nombre : {}&quot;</span>, <span class="fn">NkString</span>(<span class="st">&quot;abc&quot;</span>).<span class="fn">ToInt</span>(entier) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;ToInt32 avec une valeur par défaut : {}&quot;</span>, <span class="fn">NkString</span>(<span class="st">&quot;xyz&quot;</span>).<span class="fn">ToInt32</span>(-<span class="nu">1</span>));
+
+	<span class="cm">// Un NkStringView regarde du texte sans le copier. Il ne possède rien : le texte doit vivre plus longtemps.</span>
+	<span class="ty">NkString</span> source = <span class="st">&quot;clé = valeur&quot;</span>;
+	<span class="ty">NkStringView</span> vue = source.<span class="fn">View</span>();
+	nk_size egal = vue.<span class="fn">Find</span>(<span class="st">&#x27;=&#x27;</span>);
+	<span class="ty">NkStringView</span> cle = vue.<span class="fn">Left</span>(egal).<span class="fn">Trimmed</span>();       <span class="cm">// « clé »</span>
+	<span class="ty">NkStringView</span> valeur = vue.<span class="fn">Mid</span>(egal + <span class="nu">1</span>).<span class="fn">Trimmed</span>(); <span class="cm">// « valeur »</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;clé : [{}], valeur : [{}]&quot;</span>, cle, valeur);
+
+	<span class="cm">// NkSplitEach appelle une fonction pour chaque morceau, sans rien allouer.</span>
+	nk_int32 morceaux = <span class="nu">0</span>;
+	<span class="fn">NkSplitEach</span>(<span class="st">&quot;a,b,c,d&quot;</span>, <span class="st">&#x27;,&#x27;</span>, [&amp;morceaux](<span class="ty">NkStringView</span> morceau) {
+		morceaux++;
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  morceau {} : {}&quot;</span>, morceaux, morceau);
+	});
+	<span class="ty">NkStringView</span> mots[] = {<span class="st">&quot;un&quot;</span>, <span class="st">&quot;deux&quot;</span>, <span class="st">&quot;trois&quot;</span>};
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkJoin : {}&quot;</span>, <span class="fn">NkJoin</span>(mots, <span class="st">&quot; + &quot;</span>));
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>Nkentseu est un moteur de jeu.
+longueur : 30, vide : non
+premier caractère : N, dernier : .
+Contains(chien) : oui
+StartsWith(un) : oui
+EndsWith(cheval) : oui
+Find(chien) rend la position 12
+RFind(un) rend la position 19
+Find(zèbre) rend npos : oui
+SubStr(3, 4) : chat
+[Bonjour le monde]
+BONJOUR LE MONDE
+Salut le monde
+Salut le monde
+« 1234 » devient le nombre 1234
+« abc » est un nombre : non
+ToInt32 avec une valeur par défaut : -1
+clé : [clé], valeur : [valeur]
+  morceau 1 : a
+  morceau 2 : b
+  morceau 3 : c
+  morceau 4 : d
+NkJoin : un + deux + trois</pre></div></div>
+<h2 id="formatting">Formatting</h2>
+<div class="code" data-exemple="Foundation/NKContainers/formatage"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/formatage.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKContainers) : NkFormat, NkPrintln et NkStringBuilder.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à formatage.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkFormat.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkStringBuilder.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Chaque {} reçoit une valeur, dans l&#x27;ordre. NkFormat rend une NkString.</span>
+	<span class="ty">NkString</span> ligne = <span class="fn">NkFormat</span>(<span class="st">&quot;{} a {} ans et mesure {} m&quot;</span>, <span class="st">&quot;Aline&quot;</span>, <span class="nu">30</span>, <span class="nu">1.7</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, ligne);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{0} {1} {0}&quot;</span>, <span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>);   <span class="cm">// {0} et {1} choisissent la valeur par son numéro</span>
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;[{:5}] [{:&lt;5}] [{:&gt;5}] [{:^5}]&quot;</span>, <span class="nu">42</span>, <span class="nu">42</span>, <span class="nu">42</span>, <span class="nu">42</span>);   <span class="cm">// largeur et alignement</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;[{:05}] [{:+}] [{:.2f}] [{:8.3f}]&quot;</span>, <span class="nu">42</span>, <span class="nu">42</span>, <span class="nu">3.14159</span>, <span class="nu">3.14159</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;hexa {:x}, hexa avec préfixe {:#x}, binaire {:b}&quot;</span>, <span class="nu">255</span>, <span class="nu">255</span>, <span class="nu">5</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;avec séparateur : {:,}&quot;</span>, <span class="nu">1234567</span>);
+
+	<span class="cm">// NkStringBuilder assemble un long texte morceau par morceau, sans recopier à chaque ajout.</span>
+	<span class="ty">NkStringBuilder</span> bati;
+	bati.<span class="fn">Append</span>(<span class="st">&quot;Score : &quot;</span>);
+	bati.<span class="fn">Append</span>(<span class="kw">static_cast</span>&lt;nk_int32&gt;(<span class="nu">120</span>));
+	bati.<span class="fn">Append</span>(<span class="st">&quot; / &quot;</span>);
+	bati.<span class="fn">Append</span>(<span class="kw">static_cast</span>&lt;nk_int32&gt;(<span class="nu">150</span>));
+	bati &lt;&lt; <span class="st">&quot; (&quot;</span> &lt;&lt; <span class="kw">static_cast</span>&lt;nk_int32&gt;(<span class="nu">80</span>) &lt;&lt; <span class="st">&quot; %)&quot;</span>;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, bati.<span class="fn">ToString</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;longueur : {}&quot;</span>, bati.<span class="fn">Length</span>());
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>Aline a 30 ans et mesure 1.7 m
+a b a
+[   42] [42   ] [   42] [ 42  ]
+[00042] [+42] [3.14] [   3.142]
+hexa ff, hexa avec préfixe 0xff, binaire 101
+avec séparateur : 1,234,567
+Score : 120 / 150 (80 %)
+longueur : 24</pre></div></div><footer class="pied-page"><span>© Rihen</span><span>Generated by jenga docs from tag <code>main</code></span><a href="index.md">This page in Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Report a problem</a></footer></div></main><aside class="toc" aria-label="On this page"><div class="t">On this page</div><a href="#the-vector">The vector</a><a href="#the-fixed-array-and-the-ring">The fixed array and the ring</a><a href="#the-lists">The lists</a><a href="#the-tables">The tables</a><a href="#the-set">The set</a><a href="#stacks-and-queues">Stacks and queues</a><a href="#pairs-and-tuples">Pairs and tuples</a><a href="#strings">Strings</a><a href="#formatting">Formatting</a></aside></div>
+<div class="voile" role="dialog" aria-label="Search the docs">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs"><kbd>Esc</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">All</button><button data-k="R" aria-pressed="false">Reference</button><button data-k="M" aria-pressed="false">Manual</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutorials</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span>Offline · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

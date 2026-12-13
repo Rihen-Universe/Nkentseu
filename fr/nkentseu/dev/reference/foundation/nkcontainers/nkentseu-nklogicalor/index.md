@@ -1,0 +1,28 @@
+# nkentseu::NkLogicalOr
+
+Opérateur logique OU générique, équivalent à std::logical_or
+
+`#include "NKContainers/Functional/NkFuntionV1.h"`
+
+## Hiérarchie
+
+- Classes de base : aucune
+- Classes dérivées : aucune
+
+## Membres
+
+### operator()
+
+```cpp
+constexpr bool operator()(const T &lhs, const T &rhs) const noexcept
+```
+
+
+
+### operator()
+
+```cpp
+constexpr bool operator()(const T &lhs, const T &rhs) const noexcept
+```
+
+Applique l'opérateur logique OU entre deux valeurs

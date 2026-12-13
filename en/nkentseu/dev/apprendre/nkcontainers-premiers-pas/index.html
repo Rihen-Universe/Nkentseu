@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="en" data-racine="../../" data-version="dev" data-rien="Nothing for">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first program with NKContainers · Nkentseu dev</title>
+<link rel="stylesheet" href="../../../../../assets/site.css">
+<script src="../../../../../assets/site.js"></script>
+<script src="../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../index.html">
+    <img class="logo-sombre" src="../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Spaces"><a href="../index.html" class="actif" aria-current="page">Learn</a><a href="../../manuel/index.html">Understand</a><a href="../../guides/index.html">Do</a><a href="../../reference/index.html">Reference</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Search the docs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Search the docs</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a href="../../../0.1/index.html">0.1.0-beta.11 <span class="mnote">latest published</span></a><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Language"><a data-l="fr" href="../../../../../fr/nkentseu/dev/apprendre/nkcontainers-premiers-pas/index.html" aria-current="false" lang="fr">FR</a><a data-l="en" href="index.html" aria-current="true" lang="en">EN</a></div>
+    <button class="theme" title="Switch theme" aria-label="Switch theme"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Learn"><div class="titre-arbre">Learn</div><a href="../nkplatform-premiers-pas/index.html">Your first program with NKPlatform</a><a href="../nkcore-premiers-pas/index.html">Your first program with NKCore</a><a href="../nkmemory-premiers-pas/index.html">Your first program with NKMemory</a><a class="actif" aria-current="page" href="index.html">Your first program with NKContainers</a><a href="../nkmath-premiers-pas/index.html">Your first program with NKMath</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Development version, not published.</span> Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit. <a href="../../../0.1/index.html">Go to the stable version 0.1.0-beta.11</a></div><div class="ariane"><a href="../../index.html">Nkentseu</a><span class="s">/</span><a href="../index.html">Learn</a></div><h1>Your first program with NKContainers</h1><p class="chapeau">In six steps, you store numbers in a vector, you search by name in a table, you remove duplicates, you handle queues, you work with text and you format what you write.</p><p>All the code in this tutorial is real: these are programs from <code>Docs/exemples/</code>, built and run every time this documentation is built. What you read under &quot;Output&quot; is what they printed.</p>
+<p>Your <code>.jenga</code> looks like the one in the <a href="../nkcore-premiers-pas/index.html">NKCore tutorial</a>. It adds NKContainers to the list:</p>
+<div class="code"><div class="barre"><span class="fichier">Jenga (.jenga)</span></div><pre>with project(&quot;MonPremierProgramme&quot;):
+    consoleapp()
+    language(&quot;C++&quot;)
+    cppdialect(&quot;C++20&quot;)
+    files([&quot;main.cpp&quot;])
+    nkentseudependson([&quot;NKContainers&quot;, &quot;NKMemory&quot;, &quot;NKCore&quot;, &quot;NKPlatform&quot;])</pre></div>
+<h2 id="step-1-a-vector">Step 1: a vector</h2>
+<p>A <a href="../../reference/foundation/nkcontainers/nkentseu-nkvector/index.html"><code>NkVector</code></a> is a list of values that grows when you add. <code>PushBack</code> adds at the end.</p>
+<div class="code" data-exemple="Foundation/NKContainers/vecteur"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/vecteur.cpp · creer</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="ty">NkVector</span>&lt;nk_int32&gt; notes;       <span class="cm">// vide au départ</span>
+notes.<span class="fn">PushBack</span>(<span class="nu">12</span>);             <span class="cm">// ajoute à la fin</span>
+notes.<span class="fn">PushBack</span>(<span class="nu">15</span>);
+notes.<span class="fn">PushBack</span>(<span class="nu">9</span>);
+<span class="fn">Afficher</span>(<span class="st">&quot;après trois PushBack&quot;</span>, notes);
+
+<span class="ty">NkVector</span>&lt;nk_int32&gt; liste = {<span class="nu">4</span>, <span class="nu">8</span>, <span class="nu">15</span>, <span class="nu">16</span>, <span class="nu">23</span>, <span class="nu">42</span>}; <span class="cm">// avec des valeurs de départ</span>
+<span class="fn">Afficher</span>(<span class="st">&quot;liste de départ&quot;</span>, liste);</pre></div>
+<p>Read an element with <code>[number]</code> (the first one has number 0), or with <code>At(number)</code> which checks the number.</p>
+<div class="code" data-exemple="Foundation/NKContainers/vecteur"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/vecteur.cpp · lire</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="fn">NkPrintln</span>(<span class="st">&quot;premier : {}, dernier : {}&quot;</span>, liste.<span class="fn">Front</span>(), liste.<span class="fn">Back</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;liste[2] vaut {}&quot;</span>, liste[<span class="nu">2</span>]);        <span class="cm">// sans vérification (plus rapide)</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;liste.At(3) vaut {}&quot;</span>, liste.<span class="fn">At</span>(<span class="nu">3</span>));  <span class="cm">// avec vérification des bornes</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;vide : {}&quot;</span>, liste.<span class="fn">IsEmpty</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<h2 id="step-2-insert-remove-search">Step 2: insert, remove, search</h2>
+<div class="code" data-exemple="Foundation/NKContainers/vecteur"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/vecteur.cpp · modifier</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre>liste.<span class="fn">Insert</span>(liste.<span class="fn">Begin</span>() + <span class="nu">1</span>, <span class="nu">5</span>);  <span class="cm">// insère 5 à la position 1</span>
+<span class="fn">Afficher</span>(<span class="st">&quot;après Insert&quot;</span>, liste);
+liste.<span class="fn">Erase</span>(liste.<span class="fn">Begin</span>());          <span class="cm">// retire le premier élément</span>
+<span class="fn">Afficher</span>(<span class="st">&quot;après Erase&quot;</span>, liste);
+liste.<span class="fn">PopBack</span>();                     <span class="cm">// retire le dernier</span>
+<span class="fn">Afficher</span>(<span class="st">&quot;après PopBack&quot;</span>, liste);
+liste.<span class="fn">RemoveAt</span>(<span class="nu">2</span>);                   <span class="cm">// retire l&#x27;élément à la position 2</span>
+<span class="fn">Afficher</span>(<span class="st">&quot;après RemoveAt(2)&quot;</span>, liste);</pre></div>
+<div class="code" data-exemple="Foundation/NKContainers/vecteur"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/vecteur.cpp · chercher</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="fn">NkPrintln</span>(<span class="st">&quot;Contains(16) : {}&quot;</span>, liste.<span class="fn">Contains</span>(<span class="nu">16</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Contains(99) : {}&quot;</span>, liste.<span class="fn">Contains</span>(<span class="nu">99</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;IndexOf(16) : {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_int64&gt;(liste.<span class="fn">IndexOf</span>(<span class="nu">16</span>)));
+<span class="ty">NkVector</span>&lt;nk_int32&gt;::Iterator trouve = liste.<span class="fn">Find</span>(<span class="nu">23</span>);
+<span class="kw">if</span> (trouve != liste.<span class="fn">End</span>()) {
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Find(23) a trouvé {}&quot;</span>, *trouve);
+}</pre></div>
+<h2 id="step-3-search-by-name-with-a-table">Step 3: search by name with a table</h2>
+<p>A <a href="../../reference/foundation/nkcontainers/nkentseu-nkhashmap/index.html"><code>NkHashMap</code></a> links a key (here a name) to a value (here a score).</p>
+<div class="code" data-exemple="Foundation/NKContainers/tables"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/tables.cpp · hachage</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// NkHashMap : cherche une clé très vite. L&#x27;ordre de parcours n&#x27;est PAS défini.</span>
+<span class="ty">NkHashMap</span>&lt;<span class="ty">NkString</span>, nk_int32&gt; scores;
+scores.<span class="fn">Insert</span>(<span class="st">&quot;alice&quot;</span>, <span class="nu">12</span>);
+scores.<span class="fn">Insert</span>(<span class="st">&quot;bruno&quot;</span>, <span class="nu">15</span>);
+scores[<span class="st">&quot;chloe&quot;</span>] = <span class="nu">9</span>;                  <span class="cm">// operator[] crée l&#x27;entrée si elle manque</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;taille : {}&quot;</span>, scores.<span class="fn">Size</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;contient bruno : {}&quot;</span>, scores.<span class="fn">Contains</span>(<span class="st">&quot;bruno&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;contient david : {}&quot;</span>, scores.<span class="fn">Contains</span>(<span class="st">&quot;david&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+scores.<span class="fn">Insert</span>(<span class="st">&quot;alice&quot;</span>, <span class="nu">14</span>);           <span class="cm">// clé déjà présente : la valeur est remplacée</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;alice vaut maintenant {}&quot;</span>, scores.<span class="fn">At</span>(<span class="st">&quot;alice&quot;</span>));</pre></div>
+<p>When you are not sure that the key exists, <code>Find</code> returns a pointer, or <code>nullptr</code> if it is missing.</p>
+<div class="code" data-exemple="Foundation/NKContainers/tables"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/tables.cpp · chercher</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Find rend un pointeur sur la valeur, ou nullptr si la clé manque.</span>
+nk_int32 *trouve = scores.<span class="fn">Find</span>(<span class="st">&quot;chloe&quot;</span>);
+<span class="kw">if</span> (trouve != <span class="kw">nullptr</span>) {
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;chloe : {}&quot;</span>, *trouve);
+	*trouve = <span class="nu">10</span>;                     <span class="cm">// on peut modifier la valeur par ce pointeur</span>
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;david trouvé : {}&quot;</span>, scores.<span class="fn">Find</span>(<span class="st">&quot;david&quot;</span>) != <span class="kw">nullptr</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+<span class="cm">// TryGet copie la valeur dans une variable et dit si la clé existait.</span>
+nk_int32 lu = <span class="nu">0</span>;
+<span class="kw">if</span> (scores.<span class="fn">TryGet</span>(<span class="st">&quot;bruno&quot;</span>, lu)) {
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;bruno : {}&quot;</span>, lu);
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Erase(bruno) : {}&quot;</span>, scores.<span class="fn">Erase</span>(<span class="st">&quot;bruno&quot;</span>) ? <span class="st">&quot;retiré&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Erase(bruno) encore : {}&quot;</span>, scores.<span class="fn">Erase</span>(<span class="st">&quot;bruno&quot;</span>) ? <span class="st">&quot;retiré&quot;</span> : <span class="st">&quot;absent&quot;</span>);</pre></div>
+<h2 id="step-4-remove-duplicates-with-a-set">Step 4: remove duplicates with a set</h2>
+<p>A <a href="../../reference/foundation/nkplatform/nkenv-h/index.html#nkset"><code>NkSet</code></a> refuses a value it already has, and is visited in increasing order.</p>
+<div class="code" data-exemple="Foundation/NKContainers/ensembles"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/ensembles.cpp · ensemble</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="ty">NkSet</span>&lt;nk_int32&gt; ensemble;
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Insert(5) : {}&quot;</span>, ensemble.<span class="fn">Insert</span>(<span class="nu">5</span>) ? <span class="st">&quot;ajouté&quot;</span> : <span class="st">&quot;déjà là&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Insert(2) : {}&quot;</span>, ensemble.<span class="fn">Insert</span>(<span class="nu">2</span>) ? <span class="st">&quot;ajouté&quot;</span> : <span class="st">&quot;déjà là&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Insert(8) : {}&quot;</span>, ensemble.<span class="fn">Insert</span>(<span class="nu">8</span>) ? <span class="st">&quot;ajouté&quot;</span> : <span class="st">&quot;déjà là&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Insert(5) : {}&quot;</span>, ensemble.<span class="fn">Insert</span>(<span class="nu">5</span>) ? <span class="st">&quot;ajouté&quot;</span> : <span class="st">&quot;déjà là&quot;</span>);  <span class="cm">// un doublon est refusé</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;taille : {}&quot;</span>, ensemble.<span class="fn">Size</span>());</pre></div>
+<div class="code" data-exemple="Foundation/NKContainers/ensembles"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/ensembles.cpp · parcours</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Le parcours donne les éléments dans l&#x27;ordre croissant.</span>
+<span class="ty">NkString</span> texte;
+<span class="kw">for</span> (nk_int32 valeur : ensemble) {
+	texte += <span class="fn">NkFormat</span>(<span class="st">&quot;{} &quot;</span>, valeur);
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;éléments : {}&quot;</span>, texte);</pre></div>
+<h2 id="step-5-a-queue-and-a-stack">Step 5: a queue and a stack</h2>
+<p>A queue serves in the order of arrival. A stack serves in the opposite order.</p>
+<div class="code" data-exemple="Foundation/NKContainers/adaptateurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/adaptateurs.cpp · file</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Une file : le premier arrivé est le premier sorti.</span>
+<span class="ty">NkQueue</span>&lt;nk_int32&gt; file;
+file.<span class="fn">Push</span>(<span class="nu">10</span>);
+file.<span class="fn">Push</span>(<span class="nu">20</span>);
+file.<span class="fn">Push</span>(<span class="nu">30</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;devant : {}, derrière : {}&quot;</span>, file.<span class="fn">Front</span>(), file.<span class="fn">Back</span>());
+<span class="kw">while</span> (!file.<span class="fn">Empty</span>()) {
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;  sert {}&quot;</span>, file.<span class="fn">Front</span>());
+	file.<span class="fn">Pop</span>();
+}</pre></div>
+<div class="code" data-exemple="Foundation/NKContainers/adaptateurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/adaptateurs.cpp · pile</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Une pile : le dernier arrivé est le premier sorti.</span>
+<span class="ty">NkStack</span>&lt;nk_int32&gt; pile;
+pile.<span class="fn">Push</span>(<span class="nu">1</span>);
+pile.<span class="fn">Push</span>(<span class="nu">2</span>);
+pile.<span class="fn">Push</span>(<span class="nu">3</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;sommet : {}, taille : {}&quot;</span>, pile.<span class="fn">Top</span>(), pile.<span class="fn">Size</span>());
+<span class="kw">while</span> (!pile.<span class="fn">Empty</span>()) {
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;  dépile {}&quot;</span>, pile.<span class="fn">Top</span>());
+	pile.<span class="fn">Pop</span>();  <span class="cm">// Pop retire le sommet et ne rend rien</span>
+}</pre></div>
+<h2 id="step-6-text">Step 6: text</h2>
+<p>A <a href="../../reference/foundation/nkcontainers/nkentseu-nkstring/index.html"><code>NkString</code></a> is joined with <code>+</code>, searched with <code>Contains</code> and <code>Find</code>, and formatted with <code>NkFormat</code>.</p>
+<div class="code" data-exemple="Foundation/NKContainers/chaines"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/chaines.cpp · creer</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="ty">NkString</span> nom = <span class="st">&quot;Nkentseu&quot;</span>;
+<span class="ty">NkString</span> phrase = nom + <span class="st">&quot; est un moteur&quot;</span>;   <span class="cm">// + colle deux chaînes</span>
+phrase += <span class="st">&quot; de jeu&quot;</span>;                        <span class="cm">// += ajoute à la fin</span>
+phrase.<span class="fn">Append</span>(<span class="st">&#x27;.&#x27;</span>);                         <span class="cm">// Append ajoute du texte ou un caractère</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, phrase);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;longueur : {}, vide : {}&quot;</span>, phrase.<span class="fn">Length</span>(), phrase.<span class="fn">Empty</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;premier caractère : {}, dernier : {}&quot;</span>, phrase.<span class="fn">Front</span>(), phrase.<span class="fn">Back</span>());</pre></div>
+<div class="code" data-exemple="Foundation/NKContainers/chaines"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/chaines.cpp · chercher</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="ty">NkString</span> texte = <span class="st">&quot;un chat, un chien, un cheval&quot;</span>;
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Contains(chien) : {}&quot;</span>, texte.<span class="fn">Contains</span>(<span class="st">&quot;chien&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;StartsWith(un) : {}&quot;</span>, texte.<span class="fn">StartsWith</span>(<span class="st">&quot;un&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;EndsWith(cheval) : {}&quot;</span>, texte.<span class="fn">EndsWith</span>(<span class="st">&quot;cheval&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Find(chien) rend la position {}&quot;</span>, texte.<span class="fn">Find</span>(<span class="st">&quot;chien&quot;</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;RFind(un) rend la position {}&quot;</span>, texte.<span class="fn">RFind</span>(<span class="st">&quot;un&quot;</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Find(zèbre) rend npos : {}&quot;</span>, texte.<span class="fn">Find</span>(<span class="st">&quot;zèbre&quot;</span>) == <span class="ty">NkString</span>::npos ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;SubStr(3, 4) : {}&quot;</span>, texte.<span class="fn">SubStr</span>(<span class="nu">3</span>, <span class="nu">4</span>));</pre></div>
+<div class="code" data-exemple="Foundation/NKContainers/formatage"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKContainers/formatage.cpp · simple</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Chaque {} reçoit une valeur, dans l&#x27;ordre. NkFormat rend une NkString.</span>
+<span class="ty">NkString</span> ligne = <span class="fn">NkFormat</span>(<span class="st">&quot;{} a {} ans et mesure {} m&quot;</span>, <span class="st">&quot;Aline&quot;</span>, <span class="nu">30</span>, <span class="nu">1.7</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, ligne);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;{0} {1} {0}&quot;</span>, <span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>);   <span class="cm">// {0} et {1} choisissent la valeur par son numéro</span></pre></div>
+<h2 id="and-now">And now</h2>
+<ul><li>Read <a href="../../manuel/foundation/nkcontainers/index.html">NKContainers: containers, strings and printing</a> for the lists, the ring, the pairs, the tuples and the traps.</li><li>All the complete examples are in <a href="../../guides/exemples-nkcontainers/index.html">The NKContainers examples</a>.</li></ul><footer class="pied-page"><span>© Rihen</span><span>Generated by jenga docs from tag <code>main</code></span><a href="index.md">This page in Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Report a problem</a></footer></div></main><aside class="toc" aria-label="On this page"><div class="t">On this page</div><a href="#step-1-a-vector">Step 1: a vector</a><a href="#step-2-insert-remove-search">Step 2: insert, remove, search</a><a href="#step-3-search-by-name-with-a-table">Step 3: search by name with a table</a><a href="#step-4-remove-duplicates-with-a-set">Step 4: remove duplicates with a set</a><a href="#step-5-a-queue-and-a-stack">Step 5: a queue and a stack</a><a href="#step-6-text">Step 6: text</a><a href="#and-now">And now</a></aside></div>
+<div class="voile" role="dialog" aria-label="Search the docs">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs"><kbd>Esc</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">All</button><button data-k="R" aria-pressed="false">Reference</button><button data-k="M" aria-pressed="false">Manual</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutorials</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span>Offline · dev</span></div>
+  </div>
+</div>
+</body>
+</html>
