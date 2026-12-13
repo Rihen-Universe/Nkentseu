@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="en" data-racine="../../../" data-version="dev" data-rien="Nothing for">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NKCore: the basic types and tools · Nkentseu dev</title>
+<link rel="stylesheet" href="../../../../../../assets/site.css">
+<script src="../../../../../../assets/site.js"></script>
+<script src="../../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../../index.html">
+    <img class="logo-sombre" src="../../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Spaces"><a href="../../../apprendre/index.html">Learn</a><a href="../../index.html" class="actif" aria-current="page">Understand</a><a href="../../../guides/index.html">Do</a><a href="../../../reference/index.html">Reference</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Search the docs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Search the docs</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a href="../../../../0.1/index.html">0.1.0-beta.11 <span class="mnote">latest published</span></a><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Language"><a data-l="fr" href="../../../../../../fr/nkentseu/dev/manuel/foundation/nkcore/index.html" aria-current="false" lang="fr">FR</a><a data-l="en" href="index.html" aria-current="true" lang="en">EN</a></div>
+    <button class="theme" title="Switch theme" aria-label="Switch theme"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Understand"><div class="titre-arbre">Understand</div><a href="../nkplatform/index.html">NKPlatform: know what you run on</a><a class="actif" aria-current="page" href="index.html">NKCore: the basic types and tools</a><a href="../../engine/noge-rendu/index.html">Noge: real-time rendering and its settings</a><a href="../../engine/noge-scenes-en-script/index.html">Noge: changing scenes from a script</a><a href="../../runtime/nkrenderer-reflets-ecran/index.html">NKRenderer: screen-space reflections, on every backend</a><a href="../../runtime/nkrhi-dx12-dxc/index.html">NKRHI: DX12 and the DXC compiler</a><a href="../../runtime/nkrenderer-taa-ssao-reglages/index.html">NKRenderer: TAA variants and SSAO at the texel centre</a><a href="../../runtime/nkrenderer-etalonnage/index.html">NKRenderer: colour grading, after the render</a><a href="../../runtime/nkrenderer-exposition-automatique/index.html">NKRenderer: automatic exposure and reproducible captures</a><a href="../../runtime/nkrenderer-style-de-rendu/index.html">NKRenderer: the render style (realistic, drawn, custom) and control over the lights</a><div class="rubrique">Start</div><a href="../../engine/unkeny-guide-essai/index.html">Trial guide</a><a href="../../engine/unkeny-exporter/index.html">Export your game</a><a href="../../engine/unkeny-lancer-sur/index.html">Run on mobile or web</a><a href="../../engine/unkeny-interface/index.html">Game interface</a><a href="../../engine/unkeny-interface-reference/index.html">Interface: reference</a><a href="../../engine/unkeny-jouer-et-simuler/index.html">Play and Simulate</a><a href="../../engine/unkeny-chargement/index.html">Loading screen</a><div class="rubrique">Scripts</div><a href="../../engine/unkeny-scripts-editeur/index.html">Scripts in the editor</a><a href="../../engine/unkeny-modules-des-scripts/index.html">C++ modules</a><a href="../../engine/unkeny-evenements-du-jeu/index.html">Game events</a><a href="../../engine/unkeny-evenements-du-jeu-reference/index.html">Events: reference</a><a href="../../engine/unkeny-bibliotheques-blueprint/index.html">Blueprint libraries</a><div class="rubrique">Scene</div><a href="../../engine/unkeny-physique-globale/index.html">Scene gravity</a><a href="../../engine/unkeny-icones-composants/index.html">Component icons</a><a href="../../engine/unkeny-scenes/index.html">Changing scenes</a><a href="../../engine/unkeny-tags-et-calques/index.html">Tags and layers</a><a href="../../engine/unkeny-controleur-personnage/index.html">Character controller</a><a href="../../engine/unkeny-os-et-peau/index.html">Bones and a skin</a><div class="rubrique">Cameras</div><a href="../../engine/unkeny-cameras-2d/index.html">2D cameras</a><a href="../../engine/unkeny-cameras-scripts/index.html">Cameras by script</a><div class="rubrique">2D rendering</div><a href="../../engine/unkeny-2-5d/index.html">2.5D</a><a href="../../engine/unkeny-miroir-et-mobile/index.html">Mirror and mobile mode</a><a href="../../engine/unkeny-capacites-2d/index.html">Dash, ghost, trail</a><a href="../../engine/unkeny-cartes-de-normales/index.html">Normals and 2D light</a><a href="../../engine/unkeny-etalonnage-2d/index.html">2D color grading</a><div class="rubrique">Data</div><a href="../../engine/unkeny-tables-de-donnees/index.html">Data tables</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Development version, not published.</span> Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit. <a href="../../../../0.1/index.html">Go to the stable version 0.1.0-beta.11</a></div><div class="ariane"><a href="../../../index.html">Nkentseu</a><span class="s">/</span><a href="../../index.html">Understand</a></div><h1>NKCore: the basic types and tools</h1><p class="chapeau">Types whose size never changes, limits, an optional value, a variant, bit operations, atomic variables, assertions and a few macros. Everything you need before you write code that runs everywhere.</p><h2 id="what-it-is-for">What it is for</h2>
+<p>NKCore is the basic toolbox of Nkentseu. Almost every other module uses it. It depends only on NKPlatform and does not use the C++ standard library.</p>
+<p>You find six families of tools in it.</p>
+<ul><li><strong>Types of fixed size.</strong> <a href="../../../reference/foundation/nkcore/nktypes-h/index.html#nk-int32"><code>nk_int32</code></a>, <a href="../../../reference/foundation/nkcore/nktypes-h/index.html#nk-uint8"><code>nk_uint8</code></a>, <a href="../../../reference/foundation/nkcore/nktypes-h/index.html#nk-float64"><code>nk_float64</code></a>... A <code>nk_int32</code> is 4 bytes everywhere. A C++ <code>int</code> can change size from one system to another.</li><li><strong>The limits of a type.</strong> <a href="../../../reference/foundation/nkcore/nkentseu-nknumericlimits/index.html"><code>NkNumericLimits</code></a> gives the smallest and the largest number of a type.</li><li><strong>Special values.</strong> <a href="../../../reference/foundation/nkcore/nkentseu-nkoptional/index.html"><code>NkOptional</code></a> is a value that can be missing. <a href="../../../reference/foundation/nkcore/nkentseu-nkvariant/index.html"><code>NkVariant</code></a> is a value that has one type among several.</li><li><strong>Bits.</strong> <a href="../../../reference/foundation/nkcore/nkentseu-nkbits/index.html"><code>NkBits</code></a> counts, rotates and searches bits. Macros such as <a href="../../../reference/foundation/nkcore/nktypeutils-h/index.html#nk-set-bit"><code>NK_SET_BIT</code></a> and <a href="../../../reference/foundation/nkcore/nktypeutils-h/index.html#nk-test-bit"><code>NK_TEST_BIT</code></a> raise and test a flag.</li><li><strong>Several threads.</strong> <a href="../../../reference/foundation/nkcore/nkentseu-nkatomic/index.html"><code>NkAtomic</code></a> is a value that several threads change without conflict. <a href="../../../reference/foundation/nkcore/nkentseu-nkspinlock/index.html"><code>NkSpinLock</code></a> protects a small piece of code.</li><li><strong>Safety checks.</strong> Assertions (<a href="../../../reference/foundation/nkcore/nkassert-h/index.html#nkentseu-assert"><code>NKENTSEU_ASSERT</code></a>, <a href="../../../reference/foundation/nkcore/nkassert-h/index.html#nkentseu-verify"><code>NKENTSEU_VERIFY</code></a>) stop the program when a condition that had to be true is false.</li></ul>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li>You want a number to have the same size on Windows, Linux, Android and macOS: use a <code>nk_*</code> type.</li><li>You write a function that may find nothing: return an <code>NkOptional&lt;T&gt;</code>, not a special code such as <code>-1</code>.</li><li>You write a file or network format: the <code>nk_*</code> types fix the size of each field.</li><li>You share a counter between two threads: use <code>NkAtomic</code>, not an ordinary variable.</li></ul>
+<p>To link it, one line in your <code>.jenga</code>:</p>
+<div class="code"><div class="barre"><span class="fichier">Jenga (.jenga)</span></div><pre>nkentseudependson([&quot;NKCore&quot;])</pre></div>
+<p>In a C++ file:</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, not compiled</span></span></div><pre><span class="pp">#include</span> <span class="st">&quot;NKCore/NKCore.h&quot;</span>    <span class="cm">// types, limits, traits, bits, assertions, macros</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkOptional.h&quot;</span> <span class="cm">// NkOptional: include it separately</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkAtomic.h&quot;</span>   <span class="cm">// NkAtomic and NkSpinLock: include them separately</span></pre></div>
+<div class="note attention"><span class="nt">NKCore.h does not contain everything</span><code>NKCore/NKCore.h</code> includes the types, <a href="../../../reference/foundation/nkcore/nkentseu-nknumericlimits/index.html"><code>NkNumericLimits</code></a>, the traits, <a href="../../../reference/foundation/nkcore/nkentseu-nkvariant/index.html"><code>NkVariant</code></a>, <a href="../../../reference/foundation/nkcore/nkentseu-nkbits/index.html"><code>NkBits</code></a>, the assertions, the macros and the version. It does not include <code>NkOptional.h</code>, <code>NkAtomic.h</code>, <code>NkEnumeration.h</code> or the files of the <code>Text/</code> folder: include them yourself.</div>
+<h2 id="types-of-fixed-size">Types of fixed size</h2>
+<p>The <code>nk_*</code> types have a name that tells their size: <code>nk_int8</code>, <code>nk_int16</code>, <code>nk_int32</code>, <code>nk_int64</code> (with a sign), <code>nk_uint8</code>, <code>nk_uint16</code>, <code>nk_uint32</code>, <code>nk_uint64</code> (without a sign), <code>nk_float32</code>, <code>nk_float64</code>. <code>nk_size</code> has the size of a pointer. <code>nk_bool</code> is a boolean, <code>nk_char</code> a character.</p>
+<p>They also exist without the prefix (<code>int32</code>, <code>uint8</code>, <code>float32</code>...) and in a short form (<code>i32</code>, <code>u8</code>...). In this documentation, we write the <code>nk_*</code> form.</p>
+<div class="code" data-exemple="Foundation/NKCore/types_et_limites"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKCore/types_et_limites.cpp · tailles</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un type nk_* a la même taille sur tous les systèmes.</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_int8 : {} octet, nk_int32 : {} octets, nk_int64 : {} octets&quot;</span>,
+          <span class="kw">sizeof</span>(nk_int8), <span class="kw">sizeof</span>(nk_int32), <span class="kw">sizeof</span>(nk_int64));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_float32 : {} octets, nk_float64 : {} octets&quot;</span>, <span class="kw">sizeof</span>(nk_float32), <span class="kw">sizeof</span>(nk_float64));
+<span class="cm">// nk_size a la taille d&#x27;un pointeur : 8 octets sur une machine 64 bits.</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_size est aussi large qu&#x27;un pointeur : {}&quot;</span>, <span class="kw">sizeof</span>(nk_size) == <span class="kw">sizeof</span>(<span class="kw">void</span> *) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<p><a href="../../../reference/foundation/nkcore/nkentseu-nknumericlimits/index.html"><code>NkNumericLimits</code></a> gives the bounds of a type:</p>
+<div class="code" data-exemple="Foundation/NKCore/types_et_limites"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKCore/types_et_limites.cpp · limites</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// NkNumericLimits donne les bornes d&#x27;un type, sans rien inclure d&#x27;autre.</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_int32 va de {} à {}&quot;</span>, <span class="ty">NkNumericLimits</span>&lt;nk_int32&gt;::<span class="fn">min</span>(), <span class="ty">NkNumericLimits</span>&lt;nk_int32&gt;::<span class="fn">max</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_uint8 va de {} à {}&quot;</span>, <span class="ty">NkNumericLimits</span>&lt;nk_uint8&gt;::<span class="fn">min</span>(), <span class="ty">NkNumericLimits</span>&lt;nk_uint8&gt;::<span class="fn">max</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_int32 a un signe : {}&quot;</span>, <span class="ty">NkNumericLimits</span>&lt;nk_int32&gt;::is_signed ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<p>A suffix gives the type of a number written in the code: <code>200_u8</code>, <code>5000000000_i64</code>, <code>1.5_f32</code>. The suffixes are in the <code>nkentseu</code> namespace: a <code>using namespace nkentseu;</code> makes them available.</p>
+<div class="code" data-exemple="Foundation/NKCore/types_et_limites"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKCore/types_et_limites.cpp · suffixes</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un suffixe donne à un nombre écrit en dur le type voulu, sans conversion à écrire.</span>
+<span class="kw">const</span> nk_uint8 octet = 200_u8;
+<span class="kw">const</span> nk_int64 grand = 5000000000_i64;
+<span class="kw">const</span> nk_float32 reel = <span class="nu">1</span>.5_f32;
+<span class="fn">NkPrintln</span>(<span class="st">&quot;octet = {}, grand = {}, reel = {}&quot;</span>, octet, grand, reel);</pre></div>
+<p>The complete program:</p>
+<div class="code" data-exemple="Foundation/NKCore/types_et_limites"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKCore/types_et_limites.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKCore) : les types de taille fixe, leurs limites et les suffixes de littéraux.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à types_et_limites.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkLimits.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypeUtils.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+	<span class="cm">// Un type nk_* a la même taille sur tous les systèmes.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_int8 : {} octet, nk_int32 : {} octets, nk_int64 : {} octets&quot;</span>,
+	          <span class="kw">sizeof</span>(nk_int8), <span class="kw">sizeof</span>(nk_int32), <span class="kw">sizeof</span>(nk_int64));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_float32 : {} octets, nk_float64 : {} octets&quot;</span>, <span class="kw">sizeof</span>(nk_float32), <span class="kw">sizeof</span>(nk_float64));
+	<span class="cm">// nk_size a la taille d&#x27;un pointeur : 8 octets sur une machine 64 bits.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_size est aussi large qu&#x27;un pointeur : {}&quot;</span>, <span class="kw">sizeof</span>(nk_size) == <span class="kw">sizeof</span>(<span class="kw">void</span> *) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// NkNumericLimits donne les bornes d&#x27;un type, sans rien inclure d&#x27;autre.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_int32 va de {} à {}&quot;</span>, <span class="ty">NkNumericLimits</span>&lt;nk_int32&gt;::<span class="fn">min</span>(), <span class="ty">NkNumericLimits</span>&lt;nk_int32&gt;::<span class="fn">max</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_uint8 va de {} à {}&quot;</span>, <span class="ty">NkNumericLimits</span>&lt;nk_uint8&gt;::<span class="fn">min</span>(), <span class="ty">NkNumericLimits</span>&lt;nk_uint8&gt;::<span class="fn">max</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;nk_int32 a un signe : {}&quot;</span>, <span class="ty">NkNumericLimits</span>&lt;nk_int32&gt;::is_signed ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// Un suffixe donne à un nombre écrit en dur le type voulu, sans conversion à écrire.</span>
+	<span class="kw">const</span> nk_uint8 octet = 200_u8;
+	<span class="kw">const</span> nk_int64 grand = 5000000000_i64;
+	<span class="kw">const</span> nk_float32 reel = <span class="nu">1</span>.5_f32;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;octet = {}, grand = {}, reel = {}&quot;</span>, octet, grand, reel);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>nk_int8 : 1 octet, nk_int32 : 4 octets, nk_int64 : 8 octets
+nk_float32 : 4 octets, nk_float64 : 8 octets
+nk_size est aussi large qu&#x27;un pointeur : oui
+nk_int32 va de -2147483648 à 2147483647
+nk_uint8 va de 0 à 255
+nk_int32 a un signe : oui
+octet = 200, grand = 5000000000, reel = 1.5</pre></div></div>
+<h2 id="a-value-that-can-be-missing-nkoptional">A value that can be missing: NkOptional</h2>
+<p>A search can find nothing. Returning <code>-1</code> forces you to remember what <code>-1</code> means. <a href="../../../reference/foundation/nkcore/nkentseu-nkoptional/index.html"><code>NkOptional</code></a> says it clearly: it holds a value, or nothing.</p>
+<ul><li>An <a href="../../../reference/foundation/nkcore/nkentseu-nkoptional/index.html"><code>NkOptional</code></a> with no argument, or equal to <code>NkNullOpt</code>, is empty.</li><li><code>HasValue()</code> and <code>Empty()</code> answer the question &quot;is there a value?&quot;.</li><li><code>*box</code> or <code>Value()</code> read the value.</li><li><code>ValueOr(fallback)</code> returns the value, or <code>fallback</code> if the box is empty.</li><li><code>GetIf()</code> returns a pointer to the value, or <code>nullptr</code>.</li><li><code>Reset()</code> empties the box, <code>Emplace(...)</code> builds the value in place.</li></ul>
+<div class="code" data-exemple="Foundation/NKCore/optionnel"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKCore/optionnel.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKCore) : NkOptional, une valeur qui peut être absente.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à optionnel.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkOptional.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="cm">// Une fonction qui peut ne rien trouver rend un NkOptional au lieu d&#x27;un code spécial comme -1.</span>
+<span class="kw">static</span> <span class="ty">NkOptional</span>&lt;nk_int32&gt; <span class="fn">ChercherPosition</span>(<span class="kw">const</span> nk_int32 *valeurs, nk_int32 nombre, nk_int32 cherchee) {
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; nombre; ++i) {
+		<span class="kw">if</span> (valeurs[i] == cherchee) {
+			<span class="kw">return</span> i;
+		}
+	}
+	<span class="kw">return</span> <span class="ty">NkNullOpt</span>;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">const</span> nk_int32 valeurs[] = {<span class="nu">10</span>, <span class="nu">20</span>, <span class="nu">30</span>};
+
+	<span class="ty">NkOptional</span>&lt;nk_int32&gt; trouve = <span class="fn">ChercherPosition</span>(valeurs, <span class="nu">3</span>, <span class="nu">20</span>);
+	<span class="kw">if</span> (trouve.<span class="fn">HasValue</span>()) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;20 est à la position {}&quot;</span>, *trouve);
+	}
+
+	<span class="ty">NkOptional</span>&lt;nk_int32&gt; absent = <span class="fn">ChercherPosition</span>(valeurs, <span class="nu">3</span>, <span class="nu">99</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;99 trouvé : {}&quot;</span>, absent.<span class="fn">HasValue</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="cm">// ValueOr donne une valeur de secours : aucun test à écrire.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;position de 99, ou -1 : {}&quot;</span>, absent.<span class="fn">ValueOr</span>(-<span class="nu">1</span>));
+
+	<span class="ty">NkOptional</span>&lt;nk_int32&gt; boite;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;au départ, vide : {}&quot;</span>, boite.<span class="fn">Empty</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	boite = <span class="nu">7</span>;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après = 7, contient {}&quot;</span>, *boite);
+	boite.<span class="fn">Reset</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Reset, vide : {}&quot;</span>, boite.<span class="fn">Empty</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>20 est à la position 1
+99 trouvé : non
+position de 99, ou -1 : -1
+au départ, vide : oui
+après = 7, contient 7
+après Reset, vide : oui</pre></div></div>
+<div class="note attention"><span class="nt">Reading an empty box</span><code>*box</code> and <code>Value()</code> check nothing. On an empty box, the behavior is undefined. Test <code>HasValue()</code> first, or use <code>ValueOr()</code>.</div>
+<h2 id="one-type-among-several-nkvariant">One type among several: NkVariant</h2>
+<p><code>NkVariant&lt;nk_int32, nk_float32, bool&gt;</code> holds an integer, or a real number, or a boolean. Never two at once. It is useful for a setting whose type depends on its name.</p>
+<ul><li><code>Index()</code> gives the number of the held type (0 for the first of the list).</li><li><code>HoldsAlternative&lt;T&gt;()</code> asks whether the held type is <code>T</code>.</li><li><code>GetIf&lt;T&gt;()</code> returns a pointer to the value, or <code>nullptr</code> if the type is another one: this is the safe way to read.</li><li><code>Visit(visitor)</code> calls the right function for the held type.</li><li><code>Emplace&lt;T&gt;(...)</code> and <code>Reset()</code> replace or empty the content.</li></ul>
+<div class="code" data-exemple="Foundation/NKCore/variant"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKCore/variant.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKCore) : NkVariant, une valeur qui est d&#x27;UN type parmi plusieurs.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à variant.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkVariant.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="cm">// Un visiteur est un objet avec un operator() par type possible : le bon est appelé selon le contenu.</span>
+<span class="kw">struct</span> Afficheur {
+	<span class="kw">void</span> <span class="kw">operator</span>()(nk_int32 v) <span class="kw">const</span> { <span class="fn">NkPrintln</span>(<span class="st">&quot;un entier : {}&quot;</span>, v); }
+	<span class="kw">void</span> <span class="kw">operator</span>()(nk_float32 v) <span class="kw">const</span> { <span class="fn">NkPrintln</span>(<span class="st">&quot;un réel : {}&quot;</span>, v); }
+	<span class="kw">void</span> <span class="kw">operator</span>()(<span class="kw">bool</span> v) <span class="kw">const</span> { <span class="fn">NkPrintln</span>(<span class="st">&quot;un booléen : {}&quot;</span>, v ? <span class="st">&quot;vrai&quot;</span> : <span class="st">&quot;faux&quot;</span>); }
+};
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Ce NkVariant contient soit un entier, soit un réel, soit un booléen, jamais deux à la fois.</span>
+	<span class="ty">NkVariant</span>&lt;nk_int32, nk_float32, <span class="kw">bool</span>&gt; <span class="fn">v</span>(<span class="nu">42</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;numéro du type contenu : {}&quot;</span>, v.<span class="fn">Index</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;contient un entier : {}&quot;</span>, v.HoldsAlternative&lt;nk_int32&gt;() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;contient un réel : {}&quot;</span>, v.HoldsAlternative&lt;nk_float32&gt;() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// GetIf rend un pointeur vers la valeur si le type est le bon, sinon nullptr : c&#x27;est la lecture sûre.</span>
+	<span class="kw">if</span> (<span class="kw">const</span> nk_int32 *entier = v.GetIf&lt;nk_int32&gt;()) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;valeur lue : {}&quot;</span>, *entier);
+	}
+	<span class="kw">const</span> nk_float32 *reel = v.GetIf&lt;nk_float32&gt;();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;lecture comme réel : {}&quot;</span>, reel == <span class="kw">nullptr</span> ? <span class="st">&quot;nullptr (ce n&#x27;est pas un réel)&quot;</span> : <span class="st">&quot;ok&quot;</span>);
+
+	v.<span class="fn">Visit</span>(Afficheur{});
+	v = <span class="nu">2.5f</span>;
+	v.<span class="fn">Visit</span>(Afficheur{});
+	v = <span class="kw">true</span>;
+	v.<span class="fn">Visit</span>(Afficheur{});
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>numéro du type contenu : 0
+contient un entier : oui
+contient un réel : non
+valeur lue : 42
+lecture comme réel : nullptr (ce n&#x27;est pas un réel)
+un entier : 42
+un réel : 2.5
+un booléen : vrai</pre></div></div>
+<div class="note attention"><span class="nt">Get is not GetIf</span><code>Get&lt;T&gt;()</code> does not check the type: if the variant holds something else, the behavior is undefined. <code>GetChecked&lt;T&gt;()</code> checks in Debug only. For a read that is safe in every case, use <code>GetIf&lt;T&gt;()</code> or <code>Visit</code>.</div>
+<h2 id="bits-nkbits-and-the-mask-macros">Bits: NkBits and the mask macros</h2>
+<p><a href="../../../reference/foundation/nkcore/nkentseu-nkbits/index.html"><code>NkBits</code></a> is a class of static functions: <code>NkBits::CountBits(x)</code> counts the bits set to 1, <code>CountTrailingZeros</code>, <code>CountLeadingZeros</code>, <code>FindFirstSet</code>, <code>FindLastSet</code>, <code>RotateLeft</code>, <code>RotateRight</code>, <code>ByteSwap32</code>, <code>IsPowerOfTwo</code>, <code>NextPowerOfTwo</code>, <code>Log2</code>, <code>ExtractBits</code>, <code>InsertBits</code>, <code>ReverseBits</code>.</p>
+<div class="code" data-exemple="Foundation/NKCore/bits"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKCore/bits.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKCore) : NkBits, les opérations sur les bits, et les macros de masque.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à bits.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkBits.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypeUtils.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+	<span class="kw">const</span> nk_uint32 valeur = <span class="nu">0xAAu</span>; <span class="cm">// en binaire : 1010 1010</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;bits à 1 dans 0xAA : {}&quot;</span>, <span class="ty">NkBits</span>::<span class="fn">CountBits</span>(valeur));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;zéros de fin de 0x100 : {}&quot;</span>, <span class="ty">NkBits</span>::<span class="fn">CountTrailingZeros</span>(<span class="kw">static_cast</span>&lt;nk_uint32&gt;(<span class="nu">0x100u</span>)));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;0xAA est une puissance de deux : {}&quot;</span>, <span class="ty">NkBits</span>::<span class="fn">IsPowerOfTwo</span>(valeur) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;64 est une puissance de deux : {}&quot;</span>, <span class="ty">NkBits</span>::<span class="fn">IsPowerOfTwo</span>(<span class="kw">static_cast</span>&lt;nk_uint32&gt;(<span class="nu">64u</span>)) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// NextPowerOfTwo arrondit vers le haut : pratique pour dimensionner un tampon.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;plus petite puissance de deux &gt;= 1000 : {}&quot;</span>, <span class="ty">NkBits</span>::<span class="fn">NextPowerOfTwo</span>(<span class="kw">static_cast</span>&lt;nk_uint32&gt;(<span class="nu">1000u</span>)));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;plus petite puissance de deux &gt;= 3 : {}&quot;</span>, <span class="ty">NkBits</span>::<span class="fn">NextPowerOfTwo</span>(<span class="kw">static_cast</span>&lt;nk_uint32&gt;(<span class="nu">3u</span>)));
+
+	<span class="cm">// Une rotation fait tourner les bits ; ceux qui sortent d&#x27;un côté rentrent de l&#x27;autre.</span>
+	<span class="kw">const</span> nk_uint32 x = <span class="nu">0x12345678u</span>;
+	<span class="kw">const</span> nk_uint32 tourne = <span class="ty">NkBits</span>::<span class="fn">RotateLeft</span>(x, <span class="nu">8</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;0x{:08X} tourné de 8 bits à gauche : 0x{:08X}&quot;</span>, x, tourne);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;et remis dans l&#x27;autre sens : 0x{:08X}&quot;</span>, <span class="ty">NkBits</span>::<span class="fn">RotateRight</span>(tourne, <span class="nu">8</span>));
+
+	<span class="cm">// Les macros NK_BIT, NK_SET_BIT, NK_CLEAR_BIT, NK_TEST_BIT et NK_TOGGLE_BIT travaillent sur un entier.</span>
+	nk_uint32 drapeaux = <span class="nu">0</span>;
+	<span class="fn">NK_SET_BIT</span>(drapeaux, <span class="nu">0</span>);
+	<span class="fn">NK_SET_BIT</span>(drapeaux, <span class="nu">3</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après SET_BIT 0 et 3 : {}&quot;</span>, drapeaux);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le bit 3 est levé : {}&quot;</span>, <span class="fn">NK_TEST_BIT</span>(drapeaux, <span class="nu">3</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NK_CLEAR_BIT</span>(drapeaux, <span class="nu">3</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après CLEAR_BIT 3 : {}&quot;</span>, drapeaux);
+	<span class="fn">NK_TOGGLE_BIT</span>(drapeaux, <span class="nu">1</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après TOGGLE_BIT 1 : {}&quot;</span>, drapeaux);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>bits à 1 dans 0xAA : 4
+zéros de fin de 0x100 : 8
+0xAA est une puissance de deux : non
+64 est une puissance de deux : oui
+plus petite puissance de deux &gt;= 1000 : 1024
+plus petite puissance de deux &gt;= 3 : 4
+0x12345678 tourné de 8 bits à gauche : 0x34567812
+et remis dans l&#x27;autre sens : 0x12345678
+après SET_BIT 0 et 3 : 9
+le bit 3 est levé : oui
+après CLEAR_BIT 3 : 1
+après TOGGLE_BIT 1 : 3</pre></div></div>
+<h2 id="atomic-variables-nkatomic-and-nkspinlock">Atomic variables: NkAtomic and NkSpinLock</h2>
+<p>If two threads do <code>counter++</code> at the same time on an ordinary variable, one addition can be lost. <a href="../../../reference/foundation/nkcore/nkentseu-nkatomic/index.html"><code>NkAtomic</code></a> solves this problem: each operation is indivisible. Shortcuts exist: <code>NkAtomicInt32</code>, <code>NkAtomicUInt32</code>, <code>NkAtomicInt64</code>, <code>NkAtomicBool</code>, <code>NkAtomicSize</code>...</p>
+<p>The main methods: <code>Load()</code>, <code>Store(v)</code>, <code>Exchange(v)</code>, <code>FetchAdd(v)</code>, <code>FetchSub(v)</code>, <code>CompareExchangeStrong(expected, wanted)</code>. The last optional argument is the memory order (<a href="../../../reference/foundation/nkcore/nkentseu-nkmemoryorder/index.html"><code>NkMemoryOrder</code></a>); without it, you get the safest one: <code>NK_SEQCST</code>.</p>
+<p><a href="../../../reference/foundation/nkcore/nkentseu-nkspinlock/index.html"><code>NkSpinLock</code></a> is a lock that waits in a loop. It suits a very short piece of code. <a href="../../../reference/foundation/nkcore/nkentseu-nkscopedspinlock/index.html"><code>NkScopedSpinLock</code></a> takes it when it is created and gives it back when it is destroyed: even if you leave the block with a <code>return</code>, the lock is given back.</p>
+<div class="code" data-exemple="Foundation/NKCore/atomiques"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKCore/atomiques.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKCore) : NkAtomic et NkSpinLock.</span>
+<span class="cm">// Un seul fil d&#x27;exécution ici, pour que la sortie soit toujours la même : ce qui est montré est l&#x27;API.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à atomiques.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkAtomic.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+	<span class="cm">// Un NkAtomic est une valeur que plusieurs fils peuvent lire et changer sans se marcher dessus.</span>
+	<span class="ty">NkAtomicInt32</span> <span class="fn">compteur</span>(<span class="nu">0</span>);
+	compteur.<span class="fn">Store</span>(<span class="nu">10</span>);
+	<span class="kw">const</span> nk_int32 avant = compteur.<span class="fn">FetchAdd</span>(<span class="nu">5</span>); <span class="cm">// rend la valeur d&#x27;AVANT l&#x27;ajout</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;avant : {}, maintenant : {}&quot;</span>, avant, compteur.<span class="fn">Load</span>());
+	++compteur;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après ++ : {}&quot;</span>, compteur.<span class="fn">Load</span>());
+
+	<span class="cm">// CompareExchangeStrong change la valeur seulement si elle est celle qu&#x27;on attend.</span>
+	nk_int32 attendu = <span class="nu">16</span>;
+	<span class="kw">const</span> nk_bool reussi = compteur.<span class="fn">CompareExchangeStrong</span>(attendu, <span class="nu">100</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;16 devient 100 : {}, valeur : {}&quot;</span>, reussi ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>, compteur.<span class="fn">Load</span>());
+	attendu = <span class="nu">16</span>; <span class="cm">// la valeur est maintenant 100, pas 16 : l&#x27;échange échoue</span>
+	<span class="kw">const</span> nk_bool rate = compteur.<span class="fn">CompareExchangeStrong</span>(attendu, <span class="nu">200</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;16 devient 200 : {}, la valeur lue est {}&quot;</span>, rate ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>, attendu);
+
+	<span class="cm">// Un NkSpinLock protège un petit morceau de code. NkScopedSpinLock le prend à sa création et le rend à sa fin.</span>
+	<span class="ty">NkSpinLock</span> verrou;
+	nk_int32 partage = <span class="nu">0</span>;
+	{
+		<span class="ty">NkScopedSpinLock</span> <span class="fn">garde</span>(verrou);
+		partage += <span class="nu">1</span>;
+		<span class="cm">// Pendant que la garde existe, TryLock échoue : le verrou est pris.</span>
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;TryLock pendant la garde : {}&quot;</span>, verrou.<span class="fn">TryLock</span>() ? <span class="st">&quot;pris&quot;</span> : <span class="st">&quot;refusé&quot;</span>);
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;TryLock après la garde : {}&quot;</span>, verrou.<span class="fn">TryLock</span>() ? <span class="st">&quot;pris&quot;</span> : <span class="st">&quot;refusé&quot;</span>);
+	verrou.<span class="fn">Unlock</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;partage = {}&quot;</span>, partage);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>avant : 10, maintenant : 15
+après ++ : 16
+16 devient 100 : oui, valeur : 100
+16 devient 200 : non, la valeur lue est 100
+TryLock pendant la garde : refusé
+TryLock après la garde : pris
+partage = 1</pre></div></div>
+<div class="note attention"><span class="nt">A lock that waits in a loop</span>An <code>NkSpinLock</code> keeps the processor busy while it waits. Keep the protected section very short, with no file reading and no waiting. For long work, use a lock from the NKThreading module.</div>
+<h2 id="useful-macros">Useful macros</h2>
+<div class="code" data-exemple="Foundation/NKCore/macros_utiles"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKCore/macros_utiles.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKCore) : les petites macros de NkMacros.h et NkTypeUtils.h, et leur piège.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à macros_utiles.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkMacros.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypeUtils.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NK_MIN(3, 8) = {}&quot;</span>, <span class="fn">NK_MIN</span>(<span class="nu">3</span>, <span class="nu">8</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NK_MAX(3, 8) = {}&quot;</span>, <span class="fn">NK_MAX</span>(<span class="nu">3</span>, <span class="nu">8</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NK_CLAMP(15, 0, 10) = {}&quot;</span>, <span class="fn">NK_CLAMP</span>(<span class="nu">15</span>, <span class="nu">0</span>, <span class="nu">10</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NK_CLAMP(-4, 0, 10) = {}&quot;</span>, <span class="fn">NK_CLAMP</span>(-<span class="nu">4</span>, <span class="nu">0</span>, <span class="nu">10</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NK_ABS(-7) = {}&quot;</span>, <span class="fn">NK_ABS</span>(-<span class="nu">7</span>));
+
+	<span class="cm">// Une macro recopie ses arguments : un argument qui a un effet (comme ++) est évalué DEUX fois.</span>
+	nk_int32 i = <span class="nu">5</span>;
+	<span class="kw">const</span> nk_int32 r = <span class="fn">NK_MAX</span>(i++, <span class="nu">0</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NK_MAX(i++, 0) rend {} et i vaut {}&quot;</span>, r, i);
+
+	<span class="kw">const</span> nk_int32 notes[] = {<span class="nu">12</span>, <span class="nu">15</span>, <span class="nu">9</span>, <span class="nu">18</span>};
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le tableau a {} éléments&quot;</span>, <span class="fn">NK_ARRAY_SIZE</span>(notes));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NK_ALIGN_UP(13, 8) = {}&quot;</span>, <span class="fn">NK_ALIGN_UP</span>(<span class="nu">13</span>, <span class="nu">8</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NK_ALIGN_UP(16, 8) = {}&quot;</span>, <span class="fn">NK_ALIGN_UP</span>(<span class="nu">16</span>, <span class="nu">8</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NK_BIT(5) = {}&quot;</span>, <span class="fn">NK_BIT</span>(<span class="nu">5</span>));
+
+	nk_int32 a = <span class="nu">1</span>;
+	nk_int32 b = <span class="nu">2</span>;
+	<span class="fn">NK_SWAP</span>(a, b, nk_int32);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après NK_SWAP : a = {}, b = {}&quot;</span>, a, b);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>NK_MIN(3, 8) = 3
+NK_MAX(3, 8) = 8
+NK_CLAMP(15, 0, 10) = 10
+NK_CLAMP(-4, 0, 10) = 0
+NK_ABS(-7) = 7
+NK_MAX(i++, 0) rend 6 et i vaut 7
+le tableau a 4 éléments
+NK_ALIGN_UP(13, 8) = 16
+NK_ALIGN_UP(16, 8) = 16
+NK_BIT(5) = 32
+après NK_SWAP : a = 2, b = 1</pre></div></div>
+<div class="note attention"><span class="nt">A macro evaluates its arguments twice</span><code>NK_MAX(i++, 0)</code> writes <code>i++</code> twice: <code>i</code> grows by two, and the result is wrong. Give these macros simple values, never a function call or a <code>++</code>.</div>
+<h2 id="writing-text-into-a-buffer">Writing text into a buffer</h2>
+<p><a href="../../../reference/foundation/nkcore/nksnprintf-h/index.html#nksnprintf"><code>NkSnprintf</code></a> writes formatted text into a character array of fixed size, like the C function <code>snprintf</code>, but without the C library. It never writes more than the given size, and it returns the length the whole text would have had.</p>
+<div class="code" data-exemple="Foundation/NKCore/texte_formate"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKCore/texte_formate.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKCore) : NkSnprintf, écrire du texte formaté dans un tampon à toi.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à texte_formate.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKCore/Text/NkSnprintf.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+	<span class="cm">// NkSnprintf écrit dans un tampon de taille fixe, et ne déborde jamais de cette taille.</span>
+	<span class="kw">char</span> tampon[<span class="nu">32</span>];
+	<span class="kw">const</span> <span class="kw">int</span> n = <span class="fn">NkSnprintf</span>(tampon, <span class="kw">sizeof</span>(tampon), <span class="st">&quot;niveau %d, vie %5.1f%%&quot;</span>, <span class="nu">3</span>, <span class="nu">87.5</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;écrit : {} (longueur {})&quot;</span>, tampon, n);
+
+	<span class="cm">// Si le tampon est trop petit, le texte est coupé, terminé par un zéro,</span>
+	<span class="cm">// et la valeur rendue dit la longueur qu&#x27;il AURAIT fallu.</span>
+	<span class="kw">char</span> petit[<span class="nu">8</span>];
+	<span class="kw">const</span> <span class="kw">int</span> voulu = <span class="fn">NkSnprintf</span>(petit, <span class="kw">sizeof</span>(petit), <span class="st">&quot;%s&quot;</span>, <span class="st">&quot;bonjour tout le monde&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;gardé : {}, longueur voulue : {}&quot;</span>, petit, voulu);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>écrit : niveau 3, vie  87.5% (longueur 20)
+gardé : bonjour, longueur voulue : 21</pre></div></div>
+<p>To print on the screen, <code>NkPrintln</code> (NKContainers module) is simpler.</p>
+<h2 id="assertions">Assertions</h2>
+<p>An assertion says: &quot;at this place, this condition is true&quot;. If it is false, the program stops with a message that names the file and the line.</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, not compiled</span></span></div><pre><span class="fn">NKENTSEU_ASSERT</span>(index &lt; size);                          <span class="cm">// stops if false, in Debug only</span>
+<span class="fn">NKENTSEU_ASSERT_MSG</span>(index &lt; size, <span class="st">&quot;index out of range&quot;</span>); <span class="cm">// with a message</span>
+<span class="fn">NKENTSEU_VERIFY</span>(<span class="fn">Open</span>(file));                            <span class="cm">// the expression is ALWAYS evaluated</span>
+<span class="fn">NKENTSEU_STATIC_ASSERT</span>(u32_size, <span class="kw">sizeof</span>(nk_uint32) == <span class="nu">4</span>, <span class="st">&quot;nk_uint32 must be 4 bytes&quot;</span>);</pre></div>
+<ul><li><a href="../../../reference/foundation/nkcore/nkassert-h/index.html#nkentseu-assert"><code>NKENTSEU_ASSERT</code></a> and <a href="../../../reference/foundation/nkcore/nkassert-h/index.html#nkentseu-assert-msg"><code>NKENTSEU_ASSERT_MSG</code></a> do something only in Debug (when <code>NKENTSEU_ENABLE_ASSERTS</code> is defined). In Release, they disappear: the expression is not evaluated.</li><li><a href="../../../reference/foundation/nkcore/nkassert-h/index.html#nkentseu-verify"><code>NKENTSEU_VERIFY</code></a> always evaluates its expression. Only the check disappears in Release. Use it when the expression has an effect (opening a file, for example).</li><li><a href="../../../reference/foundation/nkcore/nkassert-h/index.html#nkentseu-static-assert"><code>NKENTSEU_STATIC_ASSERT</code></a> checks at compile time: the program does not build if the condition is false.</li><li><a href="../../../reference/foundation/nkcore/nkentseu-nkasserthandler/index.html"><code>NkAssertHandler</code></a> lets you choose what happens when an assertion fails. <code>NkAssertHandler::SetCallback(f)</code> registers your function. It receives an <a href="../../../reference/foundation/nkcore/nkentseu-nkassertioninfo/index.html"><code>NkAssertionInfo</code></a> (expression, message, file, line, function) and returns an <a href="../../../reference/foundation/nkcore/nkentseu-nkassertaction/index.html"><code>NkAssertAction</code></a>: <code>NK_CONTINUE</code>, <code>NK_BREAK</code>, <code>NK_ABORT</code> or <code>NK_IGNORE</code>.</li></ul>
+<div class="note attention"><span class="nt">No side effect inside NKENTSEU_ASSERT</span><code>NKENTSEU_ASSERT(Open(file))</code> opens nothing in Release. If the expression must always run, use <code>NKENTSEU_VERIFY</code>.</div>
+<h2 id="the-version">The version</h2>
+<p><a href="../../../reference/foundation/nkcore/nkversion-h/index.html#nkentseu-version-core-string"><code>NKENTSEU_VERSION_CORE_STRING</code></a> is the version of NKCore as text. <code>NKENTSEU_VERSION_AT_LEAST(major, minor, patch)</code> is true if the version is at least the given one: useful to keep code that exists only in a recent version.</p>
+<h2 id="going-further">Going further</h2>
+<ul><li>The tutorial <a href="../../../apprendre/nkcore-premiers-pas/index.html">Your first program with NKCore</a> builds programs step by step.</li><li>All the complete examples are in <a href="../../../guides/exemples-nkcore/index.html">The NKCore examples</a>.</li><li>The <a href="../../../reference/foundation/nkcore/index.html">NKCore reference</a> lists every type, function and macro, with its signature.</li></ul><footer class="pied-page"><span>© Rihen</span><span>Generated by jenga docs from tag <code>main</code></span><a href="index.md">This page in Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Report a problem</a></footer></div></main><aside class="toc" aria-label="On this page"><div class="t">On this page</div><a href="#what-it-is-for">What it is for</a><a href="#when-to-use-it">When to use it</a><a href="#types-of-fixed-size">Types of fixed size</a><a href="#a-value-that-can-be-missing-nkoptional">A value that can be missing: NkOptional</a><a href="#one-type-among-several-nkvariant">One type among several: NkVariant</a><a href="#bits-nkbits-and-the-mask-macros">Bits: NkBits and the mask macros</a><a href="#atomic-variables-nkatomic-and-nkspinlock">Atomic variables: NkAtomic and NkSpinLock</a><a href="#useful-macros">Useful macros</a><a href="#writing-text-into-a-buffer">Writing text into a buffer</a><a href="#assertions">Assertions</a><a href="#the-version">The version</a><a href="#going-further">Going further</a></aside></div>
+<div class="voile" role="dialog" aria-label="Search the docs">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs"><kbd>Esc</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">All</button><button data-k="R" aria-pressed="false">Reference</button><button data-k="M" aria-pressed="false">Manual</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutorials</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span>Offline · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

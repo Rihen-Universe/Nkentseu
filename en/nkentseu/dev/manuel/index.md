@@ -3,6 +3,7 @@
 The manual, domain by domain, with the reasons.
 
 - [NKPlatform: know what you run on](foundation/nkplatform/index.md) : The lowest module of the engine. At compile time, it tells you which system, processor and compiler you build for; at run time, what the processor can do and what the environment holds.
+- [NKCore: the basic types and tools](foundation/nkcore/index.md) : Types whose size never changes, limits, an optional value, a variant, bit operations, atomic variables, assertions and a few macros. Everything you need before you write code that runs everywhere.
 - [Unkeny: try every feature, in Blueprint and in the five script languages](engine/unkeny-guide-essai/index.md) : The Unkeny test guide runs each feature the same way in Blueprint, C++, Lua, Python, C# and AngelScript, with the complete script, what you should see, and an editor test bench that proves every test.
 - [Noge: real-time rendering and its settings](engine/noge-rendu/index.md) : How Noge sets up the NKRenderer renderer (temporal anti-aliasing, exposure, shadows, sky, haze, indirect light), how you choose the graphics backend, and which environment variables change what.
 - [Unkeny: 2.5D inside the 2D engine](engine/unkeny-2-5d/index.md) : A board that recedes, pawns sorted by depth, a height with its shadow on the ground, and a rolling die, without leaving the 2D engine. One tilted camera, three components, and what each technique costs.

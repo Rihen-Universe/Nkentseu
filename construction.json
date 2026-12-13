@@ -1,6 +1,13 @@
 {
- "pages": 294,
+ "pages": 764,
  "exemples": {
+  "Foundation/NKCore/atomiques": "ok",
+  "Foundation/NKCore/bits": "ok",
+  "Foundation/NKCore/macros_utiles": "ok",
+  "Foundation/NKCore/optionnel": "ok",
+  "Foundation/NKCore/texte_formate": "ok",
+  "Foundation/NKCore/types_et_limites": "ok",
+  "Foundation/NKCore/variant": "ok",
   "Foundation/NKPlatform/detection": "ok",
   "Foundation/NKPlatform/environnement_ecrire": "ok",
   "Foundation/NKPlatform/journal_fondation": "ok",
