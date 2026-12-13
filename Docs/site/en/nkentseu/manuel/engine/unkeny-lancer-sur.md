@@ -21,8 +21,10 @@ You built your game (**Build** window) for **Android** or for the **Web**. "Run 
 | A sleeping emulator (an AVD) | starts it, waits until it has finished booting, then installs and starts |
 | The browser | a local server serves the folder of the page, on `127.0.0.1` only, then the browser opens it |
 
-The Android identifier of the game (`com.unkeny.<project>`) is read from the `.jenga` file written by the build: it is
-the one the APK carries.
+The Android identifier of the game is read from the `.jenga` file written by the build: it is the one the APK carries.
+It is the one you chose in the **Application** tab of the Build window (General section, for example
+`com.mystudio.mygame`, kept in the `.nkprojet` as `app.identifiant`); if you chose none, it is `com.unkeny.<project>`.
+Once the game is published on Google Play, do not change it again: Google Play would see another game.
 
 ## From the Build window
 

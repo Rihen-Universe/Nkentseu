@@ -22,8 +22,10 @@ veux le voir :
 | Un émulateur endormi (un AVD) | il le démarre, attend qu'il ait fini de démarrer, puis installe et lance |
 | Le navigateur | un serveur local sert le dossier de la page, sur `127.0.0.1` seulement, puis le navigateur l'ouvre |
 
-L'identifiant Android du jeu (`com.unkeny.<projet>`) est lu dans le fichier `.jenga` que la construction a écrit :
-c'est celui que porte l'APK.
+L'identifiant Android du jeu est lu dans le fichier `.jenga` que la construction a écrit : c'est celui que porte
+l'APK. C'est celui que tu as choisi dans l'onglet **Application** de la fenêtre Construire (section Général, par
+exemple `com.monstudio.monjeu`, retenu par le `.nkprojet` sous `app.identifiant`) ; si tu n'en as choisi aucun, c'est
+`com.unkeny.<projet>`. Une fois le jeu publié sur Google Play, ne le change plus : Google Play y verrait un autre jeu.
 
 ## Depuis la fenêtre Construire
 
