@@ -1269,6 +1269,23 @@ def generer_accueil_projet(site: Site, projet: Dict[str, Any], version: Dict[str
     u = UI[langue]
     base = f"{langue}/{projet['id']}/{version['version']}/"
     chemin = base + "index.html"
+    if projet.get("genre") == "outil":
+        # l'accueil d'une application : son nom, sa phrase, ses espaces (ni couches, ni graphe, ni jauges d'API)
+        cartes = []
+        for esp in site.config["genres"]["outil"]["espaces"]:
+            items = sorted(par_espace.get(esp["id"], []), key=lambda x: (x["ordre"], x["titre"]))
+            lis = "".join(f'<li><a href="{Site.rel(chemin, x["chemin"])}">{e(x["titre"])}</a></li>' for x in items)
+            cartes.append(f'<div class="carte"><a class="carte-tete" href="{Site.rel(chemin, base + esp["id"] + "/index.html")}">'
+                          f'<div class="ic">{ICONES.get(esp["id"], "")}</div><h3>{e(esp[langue])}</h3></a><p>{e(esp["r" + langue])}</p><ul>{lis}</ul></div>')
+        corps = (f'<section class="heros"><div class="sur">{"Outil de Rihen" if langue == "fr" else "Rihen tool"}</div>'
+                 f'<h1><span class="mot">{e(projet["nom"])}</span></h1><p>{e(projet[langue])}</p>'
+                 f'<div class="vers">{u["version"]} {e(libelle_version(version))}</div></section>'
+                 f'<div class="quatre">{"".join(cartes)}</div>' + pied(site, langue, chemin, etiquette=version["etiquette"]))
+        md = (f"# {projet['nom']} {version['version']}\n\n{projet[langue]}\n\n"
+              + "\n".join(f"- [{esp[langue]}]({esp['id']}/index.md) : {esp['r' + langue]}" for esp in site.config['genres']['outil']['espaces']) + "\n")
+        site.ecrire(chemin, gabarit(site, chemin, langue, f"{projet['nom']} {version['version']} · {u['doc']}", corps, projet, version), md)
+        site.indexer(langue, projet["id"], version["version"], "M", projet["nom"], u["accueil"], "index.html", projet[langue])
+        return
     cartes = []
     for esp in site.config["genres"][projet.get("genre", "moteur")]["espaces"]:
         items = sorted(par_espace.get(esp["id"], []), key=lambda x: (x["ordre"], x["titre"]))[:3]
@@ -1453,12 +1470,16 @@ def main() -> int:
     for langue in config["langues"]:
         generer_portail(site, langue)
         for p in config["projets"]:
-            if p["etat"] != "actif":
+            # (13/12/2026) « etat: dev » : un projet pas encore publié (ses pages n'existent que dans une version « non publiée »)
+            # est généré, mais le portail le montre toujours « à venir ».
+            if p["etat"] not in ("actif", "dev"):
                 continue
             for v in p["versions"]:
                 site.apis = site.apis_par_version.get(v["version"], {})
                 par_espace = generer_pages_ecrites(site, p, v, langue)
-                generer_reference(site, p, v, langue)
+                # une application (genre « outil ») n'a pas de référence d'API
+                if any(x["id"] == "reference" for x in config["genres"][p.get("genre", "moteur")]["espaces"]):
+                    generer_reference(site, p, v, langue)
                 generer_index_espaces(site, p, v, langue, par_espace)
                 generer_accueil_projet(site, p, v, langue, par_espace, site.exemples)
     verifier_liens_internes(site)

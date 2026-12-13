@@ -189,6 +189,23 @@ def main() -> int:
             code == 0 and (site / chemin_stable).exists())
         pv.unlink()
 
+        # 7. une application (genre « outil », état « dev ») : NKCode (13/12/2026)
+        page_app = "fr/nkcode/dev/manuel/installer/index.html"
+        accueil_app = "fr/nkcode/dev/index.html"
+        code, out, site = generer(tmp, base, docs)
+        cas("application : NKCode (état dev) a son accueil et ses pages, sans référence d'API",
+            code == 0 and (site / accueil_app).exists() and (site / page_app).exists()
+            and not (site / "fr/nkcode/dev/reference").exists(), out.strip().splitlines()[-1] if code else "")
+        cas("application : ses pages portent le bandeau « non publiée »", "bandeau-dev" in lire(site, page_app))
+        cas("application : le portail la montre toujours « à venir » (aucun lien vers ses pages)",
+            "nkcode/dev" not in lire(site, "fr/index.html"))
+        sj = docs / "site" / "site.json"
+        orig = sj.read_text(encoding="utf-8")
+        sj.write_text(orig.replace('"genre": "outil", "etat": "dev"', '"genre": "outil", "etat": "a_venir"'), encoding="utf-8")
+        code, out, site = generer(tmp, base, docs)
+        cas("application : repassée « à venir », ses pages disparaissent", code == 0 and not (site / page_app).exists())
+        sj.write_text(orig, encoding="utf-8")
+
         # 8. exemples (jenga docs exemples)
         if a.jenga:
             sys.path.insert(0, a.jenga)

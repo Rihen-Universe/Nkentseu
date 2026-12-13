@@ -24,7 +24,7 @@ Un clic sur une ligne épinglée y amène le curseur, et la fait défiler juste 
 
 ## Le dossier conteneur
 
-Tu ouvres un dossier qui **contient** ton workspace sans en être un (par exemple `D:/Projets/2026/Nkentseu`, dont le
+Tu ouvres un dossier qui **contient** ton workspace sans en être un (par exemple `D:/Travail/Nkentseu`, dont le
 workspace est `Nkentseu/Nkentseu.jenga`). Avant la 1.7.2, NKCode passait alors en mode « fichier seul » : clangd sans
 aucun chemin d'inclusion, et des dizaines de fausses erreurs (« 'Noge/Core/NkApplication.h' file not found », puis
 « NkDirectory non déclaré »...).

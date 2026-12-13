@@ -41,6 +41,12 @@ PAGES = [
     "fr/nkentseu/dev/guides/exemples-nkmemory/index.html",
     "fr/nkentseu/0.1/manuel/foundation/nkplatform/index.html",
     "en/nkentseu/dev/manuel/foundation/nkmemory/index.html",
+    # (13/12/2026) le manuel de NKCode : accueil de l'application, tableaux de touches, tableau de fichiers, image
+    "fr/nkcode/dev/index.html",
+    "fr/nkcode/dev/manuel/installer/index.html",
+    "fr/nkcode/dev/manuel/editer/index.html",
+    "fr/nkcode/dev/manuel/reglages-et-raccourcis/index.html",
+    "en/nkcode/dev/manuel/mettre-a-jour/index.html",
 ]
 MARQUE_DEBUT = "/* MOBILE-DEBUT"
 MARQUE_FIN = "/* MOBILE-FIN"
