@@ -121,3 +121,9 @@ with project("NKConverse"):
         defines(["NDEBUG"])
         optimize("Speed")
         symbols(False)
+
+    # Tests unitaires (13/12/2026) : requete et reponse, dorsaux fichier/processus/conserve, conversation, appel non
+    # bloquant. Aucun reseau, aucun service payant ; meme patron que NKThreading.
+    with filter("(system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne) || system:Linux || system:macOS || system:Web"):
+        with test():
+            testfiles(["tests/**.cpp"])

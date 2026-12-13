@@ -101,7 +101,10 @@ _REGISTRY: dict = {
     "NKReflection"   : _m("NKENTSEU_REFLECTION",   ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKThreading", "NKLogger"]),
     "NKSerialization": _m("NKENTSEU_SERIALIZATION",["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKReflection", "NKFileSystem", "NKLogger"]),
     "NKNetwork"      : _m("NKENTSEU_NETWORK",      ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKThreading", "NKMath"]),
-    "NKECS"          : _m("NKENTSEU_ECS",          ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath"]),
+    # (13/12/2026) "NKECS" n'est PAS déclaré ici : une clé écrite deux fois dans un dictionnaire est écrasée en silence
+    # par la seconde. L'entrée effective (dépendances NKThreading, NKReflection, NKSerialization) est dans la section Runtime.
+    # L'ancienne ligne morte, gardée pour mémoire :
+    # "NKECS"          : _m("NKENTSEU_ECS",          ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath"]),
 
     # ---- Runtime -------------------------------------------------------------
     "NKEvent"        : _m("NKENTSEU_EVENT",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath"]),

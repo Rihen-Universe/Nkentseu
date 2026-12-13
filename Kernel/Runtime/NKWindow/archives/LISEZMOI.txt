@@ -1,0 +1,1 @@
+NkEventSystem.h.orpheline : copie orpheline (548 lignes) de nkentseu::NkEventSystem, deplacee de src/NKWindow/Core/ le 13/12/2026 : incluse par aucun fichier ; la vraie est Kernel/Runtime/NKEvent/src/NKEvent/NkEventSystem.h. Gardee, non supprimee.

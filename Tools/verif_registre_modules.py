@@ -141,7 +141,10 @@ import types
 # pas une perte -- le banc a rougi, on a nomme, on corrige l'attendu en le disant.
 # 2026-09-12, fusion de feat/noge-eau : 55 -> 56, DECLARE AVANT DE LANCER la fusion.
 # noge-eau apporte NKVFX (cle declaree dans son modules.jenga). Une entree de plus.
-ATTENDU_REGISTRY = 56
+# 2026-12-13 : 56 -> 64, DECLARE. Huit modules sont entres au registre depuis le 12/09 sans que l'attendu suive
+# (le banc etait rouge sur 4a-compte et personne ne le lisait) : NKAngelScript, NKBlueprint, NKConverse, NKLua,
+# NKMission, NKPocketPy, NKScripting, NKVFXCore. Aucun retrait. Le doublon NKECS (4b) est corrige le meme jour.
+ATTENDU_REGISTRY = 64
 # Les alias, eux, restent 36 : les cinq que le '#' avalait ont ete rendus.
 ATTENDU_ALIASES = 36
 

@@ -18,25 +18,22 @@ from Jenga import *
 from jengaconfig import *
 import os
 
-# TLS/HTTPS : ACTIVE PAR DEFAUT depuis le 2026-08-11 (backend mbed-TLS, C pur,
-# cross-compile pour toutes les plateformes y compris iOS).
+# TLS/HTTPS : OPTIONNEL, DESACTIVE PAR DEFAUT (commentaire rendu vrai le 13/12/2026 ; le comportement n'a pas change).
 #
-# POURQUOI CE CHANGEMENT DE DEFAUT. Il etait auparavant opt-in par la variable
-# NK_ENABLE_TLS, et l'oubli ne se voyait qu'a l'execution : toute requete vers une
-# adresse en https rendait un code 0. Or le web est aujourd'hui en https quasi
-# partout — un client HTTP sans TLS ne sert a rien dans les faits, et son absence
-# se paie en heures de diagnostic pour un reglage qu'on ne pouvait pas deviner.
-# Un defaut qu'il faut penser a activer pour que la chose marche est un mauvais
-# defaut.
+# La ligne qui decide est plus bas : `_WANT_MBEDTLS = _TLS_OPT in ("1", "true", "on", "yes", "mbedtls")`, ou
+# `_TLS_OPT` est la variable d'environnement NK_ENABLE_TLS. Absente ou autre : pas de TLS.
+#   - POUR L'ACTIVER : construire avec NK_ENABLE_TLS=1 (ou true, on, yes, mbedtls). NKNetwork depend alors de
+#     NKMbedTLS (backend mbed-TLS, C pur) et definit NKENTSEU_HTTP_USE_MBEDTLS, que NkHTTPClient.cpp lit.
+#   - SANS : NkHTTPClient est compile sans backend TLS ; une requete vers une adresse https echoue avec le message
+#     « HTTPS not compiled in (rebuild with NK_ENABLE_TLS=1) » dans response.error. Le http simple marche.
+#   - NK_DISABLE_TLS n'existe pas : aucun fichier ne le lit (ancien nom, retire de ce commentaire).
 #
-# NK_DISABLE_TLS=1 permet de s'en passer (cible embarquee sans pile TLS, ou
-# construction volontairement minimale).
-# ⚠️ REVENU EN OPTION le 2026-08-11. Active par defaut, mbed-TLS a fait
-# DISPARAITRE la lecture des PDF dans la meme construction : un document qui
-# rendait 21 Mo de contenu et 2 000 000 d'operations n'etait plus ouvert du tout.
-# Les deux ne coexistent pas encore, et une fonctionnalite qui en casse une autre
-# en silence ne peut pas etre un defaut. A rouvrir quand la cause sera trouvee
-# (piste : conflit de symbole entre mbed-TLS et le decompresseur du PDF).
+# POURQUOI OPTIONNEL. Le 2026-08-11 le TLS avait ete mis actif par defaut (le web est en https quasi partout), puis
+# REMIS EN OPTION le jour meme : active par defaut, mbed-TLS a fait DISPARAITRE la lecture des PDF dans la meme
+# construction (un document qui rendait 21 Mo de contenu et 2 000 000 d'operations n'etait plus ouvert du tout).
+# Les deux ne coexistent pas encore, et une fonctionnalite qui en casse une autre en silence ne peut pas etre un
+# defaut. A rouvrir quand la cause sera trouvee (piste : conflit de symbole entre mbed-TLS et le decompresseur du
+# PDF).
 _TLS_OPT = os.getenv("NK_ENABLE_TLS", "").strip().lower()
 _WANT_MBEDTLS = _TLS_OPT in ("1", "true", "on", "yes", "mbedtls")
 
