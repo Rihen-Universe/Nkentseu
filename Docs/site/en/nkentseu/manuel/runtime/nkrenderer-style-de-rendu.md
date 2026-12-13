@@ -32,7 +32,7 @@ colour keeps its hue). **Saturation** moves each channel towards or away from th
 
 ## In C++
 
-```cpp
+```cpp fragment
 renderer::NkPostConfig pp = rendu->GetConfig().postProcess;
 pp.styleRendu = renderer::NkStyleRendu::NK_STYLE_RENDU_DESSINE;      // or _REALISTE, _PERSONNALISE
 // for the Custom style:
@@ -50,7 +50,7 @@ end of the chain (`pp_tonemap`), it never erases a stored setting.
 
 In a realistic scene, a drawn character or tree can keep its exact palette:
 
-```cpp
+```cpp fragment
 NkMaterial *tree = NkMaterial::Create(materials, NkMaterialType::NK_TOON);
 tree->SetToonPalette(thresholds, colours, 4);
 tree->SetCouleursExactes(true);   // its flat colours come out as they are, the rest of the image keeps ACES

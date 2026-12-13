@@ -33,7 +33,7 @@ luminance (0 : niveaux de gris).
 
 ## En C++
 
-```cpp
+```cpp fragment
 renderer::NkPostConfig pp = rendu->GetConfig().postProcess;
 pp.styleRendu = renderer::NkStyleRendu::NK_STYLE_RENDU_DESSINE;      // ou _REALISTE, _PERSONNALISE
 // pour le Personnalisé :
@@ -51,7 +51,7 @@ seulement de la fin de la chaîne (`pp_tonemap`), il n'efface aucun réglage enr
 
 Dans une scène réaliste, un personnage ou un arbre dessiné peut garder sa palette exacte :
 
-```cpp
+```cpp fragment
 NkMaterial *arbre = NkMaterial::Create(materiaux, NkMaterialType::NK_TOON);
 arbre->SetToonPalette(seuils, couleurs, 4);
 arbre->SetCouleursExactes(true);   // ses aplats sortent tels quels, le reste de l'image garde ACES
