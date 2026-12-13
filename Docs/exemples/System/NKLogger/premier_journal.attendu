@@ -1,0 +1,12 @@
+destinations : 1
+[TRC] detail tres fin
+[DBG] pour le developpeur
+[INF] le programme demarre
+[WRN] attention, disque presque plein
+[ERR] fichier introuvable
+[CRT] memoire epuisee
+[INF] 12 fichiers lus en 340 ms
+[INF] joueur Rihen au niveau 7
+[WRN] ce message passe
+Info passe : non
+Error passe : oui

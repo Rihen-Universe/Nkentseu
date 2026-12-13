@@ -1,0 +1,14 @@
+l'attendeur lit la donnée : 123
+avant Set, signalé : non
+Wait(10) sans signal : délai dépassé
+après Set, signalé : oui
+Wait(10) après Set : signalé
+après ce Wait, signalé : non
+loquet prêt : oui, somme des parts : 60
+sommes vues : 6 6 6
+fils qui ont reçu vrai : 1
+première place : prise
+deuxième place : prise
+troisième place : aucune
+TryAcquireFor(10) sans place : délai dépassé
+places libres : 1

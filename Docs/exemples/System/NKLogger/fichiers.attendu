@@ -1,0 +1,9 @@
+  Build/DocExemples/journal.log :
+    [INF] premier message
+    [WRN] deuxieme message
+    [ERR] troisieme message
+taille : 69 octets
+tournant.log   : existe
+tournant.log.0 : existe
+tournant.log.1 : existe
+tournant.log.2 : absent

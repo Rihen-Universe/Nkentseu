@@ -136,7 +136,7 @@ namespace nkentseu {
 				/// @brief Numéro de ligne source : %# → 42
 				NK_SOURCE_LINE = 14,
 
-				/// @brief Nom de la fonction émettrice : %f → "ProcessInput"
+				/// @brief Nom de la fonction émettrice : %F → "ProcessInput" (%f est pris par les microsecondes)
 				NK_FUNCTION = 15,
 
 				/// @brief Contenu du message de log : %v → "Connection established"

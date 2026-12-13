@@ -53,7 +53,13 @@
      "en": "Arrays, lists, tables, sets, stacks and queues, strings and text formatting."},
     "NKMemory": {"couche": "Foundation", "api": "NKMemory",
      "fr": "Les pointeurs qui libèrent tout seuls, les allocateurs, les fonctions sur les octets et le suivi de la mémoire.",
-     "en": "Pointers that free by themselves, allocators, byte functions and memory tracking."}
+     "en": "Pointers that free by themselves, allocators, byte functions and memory tracking."},
+    "NKThreading": {"couche": "System", "api": "NKThreading",
+     "fr": "Les fils d'exécution, les verrous, les attentes, le pool de fils, les futurs et les valeurs propres à chaque fil.",
+     "en": "Threads, locks, waits, the thread pool, futures and per-thread values."},
+    "NKLogger": {"couche": "System", "api": "NKLogger",
+     "fr": "Le journal du programme : des messages classés par gravité, envoyés vers la console ou des fichiers, avec la forme de ligne de ton choix.",
+     "en": "The log of the program: messages sorted by severity, sent to the console or to files, with the line shape you choose."}
    }
   },
   {"id": "nkcode", "nom": "NKCode", "famille": "outils", "genre": "outil", "etat": "dev",

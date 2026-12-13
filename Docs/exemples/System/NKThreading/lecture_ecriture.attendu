@@ -1,0 +1,7 @@
+valeur au départ : 1
+valeur après Changer(5) : 5
+lectures des trois fils : 5 5 5
+un deuxième lecteur entre : oui
+un écrivain entre pendant la lecture : non
+un écrivain entre quand tout est libre : oui
+un lecteur entre pendant l'écriture : non

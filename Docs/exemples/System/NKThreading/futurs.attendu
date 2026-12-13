@@ -1,0 +1,6 @@
+résultat prêt au départ : non
+résultat reçu par Get : 42
+résultat prêt après : oui
+WaitFor(20) sans résultat : délai dépassé
+le fil principal voit : 101
+l'autre fil voyait au départ : 100

@@ -1,0 +1,7 @@
+nombre de fils du pool : 2
+somme de 1 à 10 calculée par le pool : 55
+tâches terminées : 10
+doubles : 0 2 4 6 8 10 12 14
+total : 56
+pool arrêté
+le pool global a écrit : 99

@@ -1,0 +1,13 @@
+[WRN] disque presque plein
+stockage | warning | disque presque plein
+stockage.cpp:42 dans VerifierEspace : disque presque plein
+<WRN> disque presque plein
+motif courant : <%L> %v
+  0 : court TRC, long trace
+  1 : court DBG, long debug
+  2 : court INF, long info
+  3 : court WRN, long warning
+  4 : court ERR, long error
+  5 : court CRT, long critical
+  6 : court FTL, long fatal
+"warning" se lit comme : warning

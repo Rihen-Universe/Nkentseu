@@ -1,0 +1,5 @@
+4 fils x 5000 ajouts = 20000
+TryLock quand le mutex est pris : refusé
+TryLock quand le mutex est libre : réussi
+solde après deux dépôts de 50 : 100
+total avec le verrou court : 10000
