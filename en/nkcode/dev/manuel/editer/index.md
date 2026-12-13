@@ -22,6 +22,10 @@ Each open file has its tab. A dot on the tab means the file has unsaved changes.
 
 ## The editor
 
+![The editor with a C++ file open: the tree, the tab, the file path, the line numbers, the minimap and the current line.](../images/editeur.webp)
+
+In the picture: **1** the file tree; **2** the file tab (the dot says it is not saved); **3** the file path; **4** the line numbers (the gutter); **5** the minimap; **6** the current line.
+
 The cursor lands where you click. The colors follow the language of the file. The faint vertical lines are the indentation guides, one per level.
 
 | Gesture | Keys |
@@ -58,6 +62,10 @@ The **Edit** menu holds all these gestures, plus **Cut**, **Copy**, **Paste**, *
 On the left of the text, the gutter shows the line numbers, the arrows to **fold** a block, and the **breakpoint** column. A click in this column, or **F9**, sets a breakpoint on the line. See [Build and run](@/manuel/construire-et-lancer) to debug.
 
 ### Problems in the code
+
+![A warning in the editor: the mark in the gutter, the underlined word, the inline message and the counter at the top right.](../images/editeur-problemes.webp)
+
+In the picture: **1** the mark in the gutter; **2** the underlined word; **3** the message, written on the line; **4** the warning counter.
 
 The errors and warnings of the last build are listed in the problems panel. **F8** jumps to the next problem, **Shift+F8** to the previous one. The **Go** menu also offers **Go to Definition** and **Go to References** for the name under the cursor.
 

@@ -11,6 +11,10 @@ L'Accueil de NKCode : créer un workspace, ouvrir un dossier, cloner un dépôt 
 
 ## L'Accueil
 
+![L'Accueil avec ses cinq actions de démarrage numérotées, les raccourcis et les projets récents.](../images/accueil.webp)
+
+Sur l'image : **1** nouveau workspace Jenga ; **2** ouvrir un dossier ; **3** cloner un dépôt Git ; **4** ouvrir un exemple ; **5** rejoindre une session en direct ; **6** les raccourcis ; **7** les projets récents.
+
 L'Accueil s'affiche au démarrage, et chaque fois qu'aucun fichier n'est ouvert. Il propose six actions.
 
 | Action | Ce qu'elle fait |

@@ -5,6 +5,10 @@ Install themes, code snippets and languages, then get help from the AI assistant
 
 ## Extensions
 
+![The Extensions view of NKCode: the search, the Installed and Catalog tabs, and the list of installed extensions.](../images/extensions.webp)
+
+In the picture: **1** the button of the Extensions view; **2** the search; **3** the two tabs, **Installées** (installed) and **Catalogue** (catalog); **4** an extension, with its name, version and what it adds; **5** the **Désinstaller** (uninstall) button. In this version of NKCode, these labels are still in French.
+
 An extension adds something to NKCode: a theme, code snippets, run configurations, a language. The **Extensions** button of the left column opens their view.
 
 ### What is installed
@@ -24,6 +28,10 @@ The **Catalog** tab lists the published extensions, by category: themes, code sn
 The themes of the extensions then appear in **Settings > Theme**, next to the NKCode themes. See [Settings and shortcuts](@/manuel/reglages-et-raccourcis).
 
 ## The AI assistant
+
+![The AI assistant panel with the model list open.](../images/assistant.webp)
+
+In the picture: **1** the AI family; **2** the history and the new conversation; **3** the list of models of the family; **4** the box where you write; **5** the chosen model; **6** the mode (for example Agent); **7** the send button.
 
 The assistant is a panel that opens on the right of the window. Open it with **Ctrl+Shift+A**, with the button of the small strip, or with the menu **AI > Toggle AI Assistant**.
 

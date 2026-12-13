@@ -4,3 +4,5 @@
 - [NKCore](foundation/nkcore/index.md)
 - [NKMemory](foundation/nkmemory/index.md)
 - [NKMath](foundation/nkmath/index.md)
+- [NKThreading](system/nkthreading/index.md)
+- [NKLogger](system/nklogger/index.md)

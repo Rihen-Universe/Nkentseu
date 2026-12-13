@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="fr" data-racine="../../../" data-version="dev" data-rien="Rien pour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NKLogger : écrire le journal de ton programme · Nkentseu dev</title>
+<link rel="stylesheet" href="../../../../../../assets/site.css">
+<script src="../../../../../../assets/site.js"></script>
+<script src="../../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../../index.html">
+    <img class="logo-sombre" src="../../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Espaces"><a href="../../../apprendre/index.html">Apprendre</a><a href="../../index.html" class="actif" aria-current="page">Comprendre</a><a href="../../../guides/index.html">Faire</a><a href="../../../reference/index.html">Consulter</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Rechercher dans la doc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Rechercher dans la doc</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a href="../../../../0.1/index.html">0.1.0-beta.11 <span class="mnote">dernière publiée</span></a><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Langue"><a data-l="fr" href="index.html" aria-current="true" lang="fr">FR</a><a data-l="en" href="../../../../../../en/nkentseu/dev/manuel/system/nklogger/index.html" aria-current="false" lang="en">EN</a></div>
+    <button class="theme" title="Changer de thème" aria-label="Changer de thème"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Comprendre"><div class="titre-arbre">Comprendre</div><a href="../../foundation/nkplatform/index.html">NKPlatform : savoir sur quoi tu tournes</a><a href="../../foundation/nkcore/index.html">NKCore : les types et les outils de base</a><a href="../../foundation/nkmemory/index.html">NKMemory : la mémoire, ses propriétaires et ses allocateurs</a><a href="../../engine/noge-rendu/index.html">Noge : le rendu temps réel et ses réglages</a><a href="../../foundation/nkcontainers/index.html">NKContainers : les conteneurs, les chaînes et l&#x27;affichage</a><a href="../../foundation/nkmath/index.html">NKMath : les vecteurs, les matrices et les calculs</a><a href="../../engine/noge-scenes-en-script/index.html">Noge : changer de scène depuis un script</a><a href="../../runtime/nkrenderer-reflets-ecran/index.html">NKRenderer : les reflets dans l&#x27;écran, sur chaque dorsal</a><a href="../nkthreading/index.html">NKThreading : plusieurs fils d&#x27;exécution en sécurité</a><a href="../../runtime/nkrhi-dx12-dxc/index.html">NKRHI : DX12 et le compilateur DXC</a><a href="../../runtime/nkrenderer-taa-ssao-reglages/index.html">NKRenderer : les variantes du TAA et le SSAO au centre du texel</a><a href="../../runtime/nkrenderer-etalonnage/index.html">NKRenderer : l&#x27;étalonnage des couleurs, après le rendu</a><a href="../../runtime/nkrenderer-exposition-automatique/index.html">NKRenderer : l&#x27;exposition automatique et les captures reproductibles</a><a href="../../runtime/nkrenderer-style-de-rendu/index.html">NKRenderer : le style de rendu (réaliste, dessiné, personnalisé) et la main sur les lumières</a><a class="actif" aria-current="page" href="index.html">NKLogger : écrire le journal de ton programme</a><div class="rubrique">Démarrer</div><a href="../../engine/unkeny-guide-essai/index.html">Guide d&#x27;essai</a><a href="../../engine/unkeny-exporter/index.html">Exporter ton jeu</a><a href="../../engine/unkeny-lancer-sur/index.html">Lancer sur mobile ou web</a><a href="../../engine/unkeny-interface/index.html">Interface du jeu</a><a href="../../engine/unkeny-interface-reference/index.html">Interface : référence</a><a href="../../engine/unkeny-jouer-et-simuler/index.html">Jouer et Simuler</a><a href="../../engine/unkeny-chargement/index.html">Écran de chargement</a><div class="rubrique">Scripts</div><a href="../../engine/unkeny-scripts-editeur/index.html">Scripts dans l&#x27;éditeur</a><a href="../../engine/unkeny-modules-des-scripts/index.html">Modules C++</a><a href="../../engine/unkeny-evenements-du-jeu/index.html">Événements du jeu</a><a href="../../engine/unkeny-evenements-du-jeu-reference/index.html">Événements : référence</a><a href="../../engine/unkeny-bibliotheques-blueprint/index.html">Bibliothèques Blueprint</a><div class="rubrique">Scène</div><a href="../../engine/unkeny-physique-globale/index.html">Gravité de la scène</a><a href="../../engine/unkeny-icones-composants/index.html">Icônes des composants</a><a href="../../engine/unkeny-scenes/index.html">Changer de scène</a><a href="../../engine/unkeny-tags-et-calques/index.html">Tags et calques</a><a href="../../engine/unkeny-controleur-personnage/index.html">Contrôleur de personnage</a><a href="../../engine/unkeny-os-et-peau/index.html">Des os et une peau</a><div class="rubrique">Caméras</div><a href="../../engine/unkeny-cameras-2d/index.html">Caméras 2D</a><a href="../../engine/unkeny-cameras-scripts/index.html">Caméras par script</a><div class="rubrique">Rendu 2D</div><a href="../../engine/unkeny-2-5d/index.html">La 2.5D</a><a href="../../engine/unkeny-miroir-et-mobile/index.html">Miroir et mode mobile</a><a href="../../engine/unkeny-capacites-2d/index.html">Dash, fantôme, traînée</a><a href="../../engine/unkeny-cartes-de-normales/index.html">Normales et lumière 2D</a><a href="../../engine/unkeny-etalonnage-2d/index.html">Étalonnage 2D</a><div class="rubrique">Données</div><a href="../../engine/unkeny-tables-de-donnees/index.html">Tables de données</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Version de développement, non publiée.</span> Construite depuis main : elle montre ce qui vient (corrections, descriptions écrites depuis la dernière étiquette) et peut changer à chaque commit. <a href="../../../../0.1/index.html">Aller à la version stable 0.1.0-beta.11</a></div><div class="ariane"><a href="../../../index.html">Nkentseu</a><span class="s">/</span><a href="../../index.html">Comprendre</a></div><h1>NKLogger : écrire le journal de ton programme</h1><p class="chapeau">Écrire des messages classés par gravité, les envoyer vers la console ou vers des fichiers, choisir la forme des lignes, et écrire sans ralentir ton programme.</p><h2 id="a-quoi-il-sert">À quoi il sert</h2>
+<p>Un journal (un « log ») est la trace écrite de ce que fait ton programme : il démarre, il charge un fichier, une erreur arrive. Quand un utilisateur te dit « ça ne marche pas », le journal te dit pourquoi.</p>
+<p>NKLogger sépare trois choses.</p>
+<ul><li><strong>Le logger</strong> (<a href="../../../reference/system/nklogger/nkentseu-nklogger/index.html"><code>NkLogger</code></a>) reçoit les messages. Chaque message a un niveau de gravité : <code>Trace</code>, <code>Debug</code>, <code>Info</code>, <code>Warn</code>, <code>Error</code>, <code>Critical</code>, <code>Fatal</code>.</li><li><strong>Les sinks</strong> (les destinations) écrivent le message quelque part : <a href="../../../reference/system/nklogger/nkentseu-nkconsolesink/index.html"><code>NkConsoleSink</code></a> vers la console, <a href="../../../reference/system/nklogger/nkentseu-nkfilesink/index.html"><code>NkFileSink</code></a> vers un fichier, <a href="../../../reference/system/nklogger/nkentseu-nkrotatingfilesink/index.html"><code>NkRotatingFileSink</code></a> vers des fichiers qui tournent, <a href="../../../reference/system/nklogger/nkentseu-nkdailyfilesink/index.html"><code>NkDailyFileSink</code></a> vers un fichier par jour. Un logger peut avoir plusieurs sinks.</li><li><strong>Le motif</strong> (le « pattern ») décrit la forme d&#x27;une ligne : la date, le niveau, le nom, le message.</li></ul>
+<h2 id="quand-l-utiliser">Quand l&#x27;utiliser</h2>
+<ul><li>Tu veux voir ce que fait ton programme pendant que tu le développes : <a href="../../../reference/system/nklogger/nkentseu-nkconsolesink/index.html"><code>NkConsoleSink</code></a>.</li><li>Tu veux garder une trace pour plus tard, ou pour un utilisateur : <a href="../../../reference/system/nklogger/nkentseu-nkfilesink/index.html"><code>NkFileSink</code></a>.</li><li>Ton journal grossit sans fin : <a href="../../../reference/system/nklogger/nkentseu-nkrotatingfilesink/index.html"><code>NkRotatingFileSink</code></a> garde une taille limite.</li><li>Tu écris beaucoup de messages et tu ne veux pas ralentir le programme : <a href="../../../reference/system/nklogger/nkentseu-nkasynclogger/index.html"><code>NkAsyncLogger</code></a>.</li><li>Tu veux un seul logger pour tout le programme : <a href="../../../reference/foundation/nkmath/nkfunctions-h/index.html#nklog-1"><code>NkLog</code></a> et la macro <code>logger</code>.</li></ul>
+<p>Pour le lier, une ligne dans ton <code>.jenga</code> :</p>
+<div class="code"><div class="barre"><span class="fichier">Jenga (.jenga)</span></div><pre>nkentseudependson([&quot;NKLogger&quot;])</pre></div>
+<p>Dans un fichier C++, inclus ce dont tu as besoin :</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, non compilé</span></span></div><pre><span class="pp">#include</span> <span class="st">&quot;NKLogger/NkLogger.h&quot;</span>                    <span class="cm">// NkLogger</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/NkLogLevel.h&quot;</span>                  <span class="cm">// NkLogLevel</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkConsoleSink.h&quot;</span>         <span class="cm">// NkConsoleSink</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkFileSink.h&quot;</span>            <span class="cm">// NkFileSink</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkRotatingFileSink.h&quot;</span>    <span class="cm">// NkRotatingFileSink</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkAsyncSink.h&quot;</span>           <span class="cm">// NkAsyncLogger</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/NkLog.h&quot;</span>                       <span class="cm">// NkLog et la macro logger</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;   <span class="cm">// tous les noms de NKLogger vivent dans nkentseu</span></pre></div>
+<h2 id="ton-premier-journal">Ton premier journal</h2>
+<p>Un <a href="../../../reference/system/nklogger/nkentseu-nklogger/index.html"><code>NkLogger</code></a> a un nom. Tu lui ajoutes un sink avec <code>AddSink</code>. Les sinks se passent sous la forme d&#x27;un pointeur partagé, que tu crées avec <code>memory::NkMakeShared</code>. Ici, la console, sans couleur, avec les erreurs aussi sur la sortie normale.</p>
+<div class="code" data-exemple="System/NKLogger/premier_journal"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/premier_journal.cpp · creer</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Un logger a un nom. Il envoie ses messages à des sinks (des destinations).</span>
+<span class="ty">NkLogger</span> <span class="fn">journal</span>(<span class="st">&quot;Application&quot;</span>);
+
+<span class="cm">// Une destination console, sans couleur, avec les erreurs aussi sur la sortie normale.</span>
+<span class="kw">auto</span> console = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkConsoleSink</span>&gt;();
+console-&gt;<span class="fn">SetColorEnabled</span>(<span class="kw">false</span>);
+console-&gt;<span class="fn">SetUseStderrForErrors</span>(<span class="kw">false</span>);
+journal.<span class="fn">AddSink</span>(console);
+journal.<span class="fn">SetPattern</span>(<span class="st">&quot;[%L] %v&quot;</span>); <span class="cm">// %L : le niveau en trois lettres, %v : le message</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;destinations : {}&quot;</span>, journal.<span class="fn">GetSinkCount</span>());</pre></div>
+<p>Ensuite, une fonction par niveau. <code>SetLevel</code> choisit le niveau le plus bas qui passe.</p>
+<div class="code" data-exemple="System/NKLogger/premier_journal"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/premier_journal.cpp · ecrire</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre>journal.<span class="fn">SetLevel</span>(<span class="ty">NkLogLevel</span>::NK_TRACE); <span class="cm">// tout laisser passer</span>
+journal.<span class="fn">Trace</span>(<span class="st">&quot;détail très fin&quot;</span>);
+journal.<span class="fn">Debug</span>(<span class="st">&quot;pour le développeur&quot;</span>);
+journal.<span class="fn">Info</span>(<span class="st">&quot;le programme démarre&quot;</span>);
+journal.<span class="fn">Warn</span>(<span class="st">&quot;attention, disque presque plein&quot;</span>);
+journal.<span class="fn">Error</span>(<span class="st">&quot;fichier introuvable&quot;</span>);
+journal.<span class="fn">Critical</span>(<span class="st">&quot;mémoire épuisée&quot;</span>);</pre></div>
+<p>Dans un message, <code>{0}</code>, <code>{1}</code>... sont remplacés par les arguments, dans l&#x27;ordre.</p>
+<div class="code" data-exemple="System/NKLogger/premier_journal"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/premier_journal.cpp · arguments</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Les accolades numérotées sont remplacées par les arguments.</span>
+journal.<span class="fn">Info</span>(<span class="st">&quot;{0} fichiers lus en {1} ms&quot;</span>, <span class="nu">12</span>, <span class="nu">340</span>);
+journal.<span class="fn">Info</span>(<span class="st">&quot;joueur {0} au niveau {1}&quot;</span>, <span class="st">&quot;Rihen&quot;</span>, <span class="nu">7</span>);</pre></div>
+<p>Avec un seuil, les messages moins graves sont ignorés. <code>ShouldLog(niveau)</code> dit si un niveau passe. Le seuil <code>NK_OFF</code> coupe tout.</p>
+<div class="code" data-exemple="System/NKLogger/premier_journal"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/premier_journal.cpp · seuil</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Avec un seuil, les messages moins graves sont ignorés.</span>
+journal.<span class="fn">SetLevel</span>(<span class="ty">NkLogLevel</span>::NK_WARN);
+journal.<span class="fn">Info</span>(<span class="st">&quot;ce message est ignoré&quot;</span>);
+journal.<span class="fn">Warn</span>(<span class="st">&quot;ce message passe&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Info passe : {}&quot;</span>, journal.<span class="fn">ShouldLog</span>(<span class="ty">NkLogLevel</span>::NK_INFO) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Error passe : {}&quot;</span>, journal.<span class="fn">ShouldLog</span>(<span class="ty">NkLogLevel</span>::NK_ERROR) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="note attention"><span class="nt">Les accents sont retirés</span>Le logger remplace les lettres accentuées par la lettre sans accent : « démarre » s&#x27;écrit « demarre » dans le journal. C&#x27;est voulu : un fichier de journal se lit partout, sans souci d&#x27;encodage. Écris tes messages en sachant cela.</div>
+<div class="note attention"><span class="nt">Règle le motif sur le logger, après AddSink</span><code>AddSink</code> donne au sink le motif du logger. Un <code>SetPattern</code> fait sur le sink avant <code>AddSink</code> est remplacé. Écris <code>journal.SetPattern(...)</code> après <code>journal.AddSink(...)</code>.</div>
+<div class="code" data-exemple="System/NKLogger/premier_journal"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/premier_journal.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKLogger) : un logger, une destination console, des niveaux et des arguments.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à premier_journal.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/NkLogger.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/NkLogLevel.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkConsoleSink.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Un logger a un nom. Il envoie ses messages à des sinks (des destinations).</span>
+	<span class="ty">NkLogger</span> <span class="fn">journal</span>(<span class="st">&quot;Application&quot;</span>);
+
+	<span class="cm">// Une destination console, sans couleur, avec les erreurs aussi sur la sortie normale.</span>
+	<span class="kw">auto</span> console = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkConsoleSink</span>&gt;();
+	console-&gt;<span class="fn">SetColorEnabled</span>(<span class="kw">false</span>);
+	console-&gt;<span class="fn">SetUseStderrForErrors</span>(<span class="kw">false</span>);
+	journal.<span class="fn">AddSink</span>(console);
+	journal.<span class="fn">SetPattern</span>(<span class="st">&quot;[%L] %v&quot;</span>); <span class="cm">// %L : le niveau en trois lettres, %v : le message</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;destinations : {}&quot;</span>, journal.<span class="fn">GetSinkCount</span>());
+
+	journal.<span class="fn">SetLevel</span>(<span class="ty">NkLogLevel</span>::NK_TRACE); <span class="cm">// tout laisser passer</span>
+	journal.<span class="fn">Trace</span>(<span class="st">&quot;détail très fin&quot;</span>);
+	journal.<span class="fn">Debug</span>(<span class="st">&quot;pour le développeur&quot;</span>);
+	journal.<span class="fn">Info</span>(<span class="st">&quot;le programme démarre&quot;</span>);
+	journal.<span class="fn">Warn</span>(<span class="st">&quot;attention, disque presque plein&quot;</span>);
+	journal.<span class="fn">Error</span>(<span class="st">&quot;fichier introuvable&quot;</span>);
+	journal.<span class="fn">Critical</span>(<span class="st">&quot;mémoire épuisée&quot;</span>);
+
+	<span class="cm">// Les accolades numérotées sont remplacées par les arguments.</span>
+	journal.<span class="fn">Info</span>(<span class="st">&quot;{0} fichiers lus en {1} ms&quot;</span>, <span class="nu">12</span>, <span class="nu">340</span>);
+	journal.<span class="fn">Info</span>(<span class="st">&quot;joueur {0} au niveau {1}&quot;</span>, <span class="st">&quot;Rihen&quot;</span>, <span class="nu">7</span>);
+
+	<span class="cm">// Avec un seuil, les messages moins graves sont ignorés.</span>
+	journal.<span class="fn">SetLevel</span>(<span class="ty">NkLogLevel</span>::NK_WARN);
+	journal.<span class="fn">Info</span>(<span class="st">&quot;ce message est ignoré&quot;</span>);
+	journal.<span class="fn">Warn</span>(<span class="st">&quot;ce message passe&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Info passe : {}&quot;</span>, journal.<span class="fn">ShouldLog</span>(<span class="ty">NkLogLevel</span>::NK_INFO) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Error passe : {}&quot;</span>, journal.<span class="fn">ShouldLog</span>(<span class="ty">NkLogLevel</span>::NK_ERROR) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>destinations : 1
+[TRC] detail tres fin
+[DBG] pour le developpeur
+[INF] le programme demarre
+[WRN] attention, disque presque plein
+[ERR] fichier introuvable
+[CRT] memoire epuisee
+[INF] 12 fichiers lus en 340 ms
+[INF] joueur Rihen au niveau 7
+[WRN] ce message passe
+Info passe : non
+Error passe : oui</pre></div></div>
+<h2 id="les-niveaux-et-les-motifs">Les niveaux et les motifs</h2>
+<p>Il y a sept niveaux, du plus bavard au plus grave : <code>NK_TRACE</code>, <code>NK_DEBUG</code>, <code>NK_INFO</code>, <code>NK_WARN</code>, <code>NK_ERROR</code>, <code>NK_CRITICAL</code>, <code>NK_FATAL</code>, plus <code>NK_OFF</code> qui coupe tout. <code>NkLogLevelToString</code> et <code>NkLogLevelToShortString</code> donnent leur nom, <code>NkStringToLogLevel</code> lit un nom.</p>
+<p>Un motif est un texte où chaque <code>%</code> suivi d&#x27;une lettre est remplacé par une information.</p>
+<table><thead><tr><th>Lettre</th><th>Sens</th></tr></thead><tbody><tr><td><code>%v</code></td><td>le message</td></tr><tr><td><code>%L</code></td><td>le niveau en trois lettres (<code>INF</code>)</td></tr><tr><td><code>%l</code></td><td>le niveau en toutes lettres (<code>info</code>)</td></tr><tr><td><code>%n</code></td><td>le nom du logger</td></tr><tr><td><code>%Y</code> <code>%m</code> <code>%d</code></td><td>l&#x27;année, le mois, le jour</td></tr><tr><td><code>%H</code> <code>%M</code> <code>%S</code></td><td>l&#x27;heure, la minute, la seconde</td></tr><tr><td><code>%e</code></td><td>les millisecondes</td></tr><tr><td><code>%t</code></td><td>le numéro du fil</td></tr><tr><td><code>%s</code> <code>%#</code> <code>%F</code></td><td>le fichier source, la ligne, la fonction</td></tr><tr><td><code>%^</code> <code>%$</code></td><td>début et fin de la zone en couleur</td></tr><tr><td><code>%%</code></td><td>un signe <code>%</code></td></tr></tbody></table>
+<p>Un <a href="../../../reference/system/nklogger/nkentseu-nkloggerformatter/index.html"><code>NkLoggerFormatter</code></a> applique un motif à un <a href="../../../reference/system/nklogger/nkentseu-nklogmessage/index.html"><code>NkLogMessage</code></a>. Tu n&#x27;en as pas besoin pour écrire un journal, mais il montre bien l&#x27;effet d&#x27;un motif.</p>
+<div class="code" data-exemple="System/NKLogger/motifs"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/motifs.cpp · motif</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Un NkLogMessage porte un niveau, un texte, et si tu veux le fichier, la ligne, la fonction et le nom du logger.</span>
+<span class="ty">NkLogMessage</span> <span class="fn">message</span>(<span class="ty">NkLogLevel</span>::NK_WARN, <span class="st">&quot;disque presque plein&quot;</span>, <span class="st">&quot;src/stockage.cpp&quot;</span>, <span class="nu">42</span>, <span class="st">&quot;VerifierEspace&quot;</span>, <span class="st">&quot;stockage&quot;</span>);
+
+<span class="cm">// Un motif décrit la forme de la ligne. Chaque lettre après % remplace une information.</span>
+<span class="ty">NkLoggerFormatter</span> <span class="fn">court</span>(<span class="st">&quot;[%L] %v&quot;</span>);
+<span class="ty">NkLoggerFormatter</span> <span class="fn">nomme</span>(<span class="st">&quot;%n | %l | %v&quot;</span>);
+<span class="ty">NkLoggerFormatter</span> <span class="fn">source</span>(<span class="st">&quot;%s:%# dans %F : %v&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, court.<span class="fn">Format</span>(message).<span class="fn">CStr</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, nomme.<span class="fn">Format</span>(message).<span class="fn">CStr</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, source.<span class="fn">Format</span>(message).<span class="fn">CStr</span>());</pre></div>
+<div class="code" data-exemple="System/NKLogger/motifs"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/motifs.cpp · changer</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// On peut changer le motif d&#x27;un formateur déjà créé, et le relire.</span>
+court.<span class="fn">SetPattern</span>(<span class="st">&quot;&lt;%L&gt; %v&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, court.<span class="fn">Format</span>(message).<span class="fn">CStr</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;motif courant : {}&quot;</span>, court.<span class="fn">GetPattern</span>().<span class="fn">CStr</span>());</pre></div>
+<div class="code" data-exemple="System/NKLogger/motifs"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/motifs.cpp · niveaux</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Les sept niveaux, du plus bavard au plus grave, et leurs noms.</span>
+<span class="kw">const</span> <span class="ty">NkLogLevel</span> niveaux[<span class="nu">7</span>] = {<span class="ty">NkLogLevel</span>::NK_TRACE, <span class="ty">NkLogLevel</span>::NK_DEBUG, <span class="ty">NkLogLevel</span>::NK_INFO, <span class="ty">NkLogLevel</span>::NK_WARN,
+							   <span class="ty">NkLogLevel</span>::NK_ERROR, <span class="ty">NkLogLevel</span>::NK_CRITICAL, <span class="ty">NkLogLevel</span>::NK_FATAL};
+<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">7</span>; ++i) {
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;  {} : court {}, long {}&quot;</span>, i, <span class="fn">NkLogLevelToShortString</span>(niveaux[i]), <span class="fn">NkLogLevelToString</span>(niveaux[i]));
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;\&quot;warning\&quot; se lit comme : {}&quot;</span>, <span class="fn">NkLogLevelToString</span>(<span class="fn">NkStringToLogLevel</span>(<span class="st">&quot;warning&quot;</span>)));</pre></div>
+<p>Des motifs tout faits existent : <code>NkLoggerFormatter::NK_DEFAULT_PATTERN</code>, <code>NK_SIMPLE_PATTERN</code> (le message seul), <code>NK_DETAILED_PATTERN</code>, <code>NK_SHORT_PATTERN</code>, <code>NK_ISO8601_PATTERN</code>, <code>NK_JSON_PATTERN</code> et d&#x27;autres.</p>
+<div class="note attention"><span class="nt">Problème connu : la lettre %f</span>Dans le code, <code>%f</code> donne les microsecondes et <code>%F</code> donne le nom de la fonction. Un commentaire de l&#x27;en-tête dit le contraire, et <code>NK_JSON_PATTERN</code> emploie <code>%f</code> pour la fonction. Pour la fonction, écris <code>%F</code>.</div>
+<div class="code" data-exemple="System/NKLogger/motifs"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/motifs.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKLogger) : les motifs (patterns) du formateur et les niveaux de log.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à motifs.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/NkLoggerFormatter.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/NkLogMessage.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/NkLogLevel.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Un NkLogMessage porte un niveau, un texte, et si tu veux le fichier, la ligne, la fonction et le nom du logger.</span>
+	<span class="ty">NkLogMessage</span> <span class="fn">message</span>(<span class="ty">NkLogLevel</span>::NK_WARN, <span class="st">&quot;disque presque plein&quot;</span>, <span class="st">&quot;src/stockage.cpp&quot;</span>, <span class="nu">42</span>, <span class="st">&quot;VerifierEspace&quot;</span>, <span class="st">&quot;stockage&quot;</span>);
+
+	<span class="cm">// Un motif décrit la forme de la ligne. Chaque lettre après % remplace une information.</span>
+	<span class="ty">NkLoggerFormatter</span> <span class="fn">court</span>(<span class="st">&quot;[%L] %v&quot;</span>);
+	<span class="ty">NkLoggerFormatter</span> <span class="fn">nomme</span>(<span class="st">&quot;%n | %l | %v&quot;</span>);
+	<span class="ty">NkLoggerFormatter</span> <span class="fn">source</span>(<span class="st">&quot;%s:%# dans %F : %v&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, court.<span class="fn">Format</span>(message).<span class="fn">CStr</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, nomme.<span class="fn">Format</span>(message).<span class="fn">CStr</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, source.<span class="fn">Format</span>(message).<span class="fn">CStr</span>());
+
+	<span class="cm">// On peut changer le motif d&#x27;un formateur déjà créé, et le relire.</span>
+	court.<span class="fn">SetPattern</span>(<span class="st">&quot;&lt;%L&gt; %v&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{}&quot;</span>, court.<span class="fn">Format</span>(message).<span class="fn">CStr</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;motif courant : {}&quot;</span>, court.<span class="fn">GetPattern</span>().<span class="fn">CStr</span>());
+
+	<span class="cm">// Les sept niveaux, du plus bavard au plus grave, et leurs noms.</span>
+	<span class="kw">const</span> <span class="ty">NkLogLevel</span> niveaux[<span class="nu">7</span>] = {<span class="ty">NkLogLevel</span>::NK_TRACE, <span class="ty">NkLogLevel</span>::NK_DEBUG, <span class="ty">NkLogLevel</span>::NK_INFO, <span class="ty">NkLogLevel</span>::NK_WARN,
+								   <span class="ty">NkLogLevel</span>::NK_ERROR, <span class="ty">NkLogLevel</span>::NK_CRITICAL, <span class="ty">NkLogLevel</span>::NK_FATAL};
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">7</span>; ++i) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  {} : court {}, long {}&quot;</span>, i, <span class="fn">NkLogLevelToShortString</span>(niveaux[i]), <span class="fn">NkLogLevelToString</span>(niveaux[i]));
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;\&quot;warning\&quot; se lit comme : {}&quot;</span>, <span class="fn">NkLogLevelToString</span>(<span class="fn">NkStringToLogLevel</span>(<span class="st">&quot;warning&quot;</span>)));
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>[WRN] disque presque plein
+stockage | warning | disque presque plein
+stockage.cpp:42 dans VerifierEspace : disque presque plein
+&lt;WRN&gt; disque presque plein
+motif courant : &lt;%L&gt; %v
+  0 : court TRC, long trace
+  1 : court DBG, long debug
+  2 : court INF, long info
+  3 : court WRN, long warning
+  4 : court ERR, long error
+  5 : court CRT, long critical
+  6 : court FTL, long fatal
+&quot;warning&quot; se lit comme : warning</pre></div></div>
+<h2 id="ecrire-dans-un-fichier">Écrire dans un fichier</h2>
+<p>Un <a href="../../../reference/system/nklogger/nkentseu-nkfilesink/index.html"><code>NkFileSink</code></a> écrit dans le fichier dont tu donnes le chemin. Avec <code>true</code> en second paramètre, il efface l&#x27;ancien contenu au départ ; sinon, il ajoute à la suite. <code>Flush()</code> force l&#x27;écriture sur le disque. <code>GetFileSize()</code> donne la taille.</p>
+<div class="code" data-exemple="System/NKLogger/fichiers"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/fichiers.cpp · fichier</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Un NkFileSink écrit dans un fichier. Le second paramètre vrai efface l&#x27;ancien contenu au départ.</span>
+<span class="ty">NkLogger</span> <span class="fn">journal</span>(<span class="st">&quot;Fichier&quot;</span>);
+<span class="kw">auto</span> sinkFichier = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkFileSink</span>&gt;(<span class="st">&quot;Build/DocExemples/journal.log&quot;</span>, <span class="kw">true</span>);
+journal.<span class="fn">AddSink</span>(sinkFichier);
+journal.<span class="fn">SetPattern</span>(<span class="st">&quot;[%L] %v&quot;</span>);
+journal.<span class="fn">Info</span>(<span class="st">&quot;premier message&quot;</span>);
+journal.<span class="fn">Warn</span>(<span class="st">&quot;deuxième message&quot;</span>);
+journal.<span class="fn">Error</span>(<span class="st">&quot;troisième message&quot;</span>);
+journal.<span class="fn">Flush</span>(); <span class="cm">// force l&#x27;écriture sur le disque</span>
+<span class="fn">MontrerFichier</span>(<span class="st">&quot;Build/DocExemples/journal.log&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;taille : {} octets&quot;</span>, sinkFichier-&gt;<span class="fn">GetFileSize</span>());</pre></div>
+<p>Un <a href="../../../reference/system/nklogger/nkentseu-nkrotatingfilesink/index.html"><code>NkRotatingFileSink</code></a> change de fichier quand le fichier devient trop gros. Tu donnes la taille maximale et le nombre d&#x27;anciens fichiers à garder. Les anciens s&#x27;appellent <code>.0</code> (le plus récent), <code>.1</code>, et ainsi de suite, jusqu&#x27;au nombre demandé : avec 2, il n&#x27;y a jamais de <code>.2</code>.</p>
+<div class="code" data-exemple="System/NKLogger/fichiers"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/fichiers.cpp · tournant</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Un NkRotatingFileSink change de fichier quand il devient trop gros.</span>
+<span class="cm">// Ici : 120 octets de limite, et 2 anciens fichiers gardés (.0 est le plus récent, il n&#x27;y aura jamais de .2).</span>
+::<span class="fn">remove</span>(<span class="st">&quot;Build/DocExemples/tournant.log&quot;</span>);
+::<span class="fn">remove</span>(<span class="st">&quot;Build/DocExemples/tournant.log.0&quot;</span>);
+::<span class="fn">remove</span>(<span class="st">&quot;Build/DocExemples/tournant.log.1&quot;</span>);
+::<span class="fn">remove</span>(<span class="st">&quot;Build/DocExemples/tournant.log.2&quot;</span>);
+<span class="ty">NkLogger</span> <span class="fn">tournant</span>(<span class="st">&quot;Tournant&quot;</span>);
+tournant.<span class="fn">AddSink</span>(memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkRotatingFileSink</span>&gt;(<span class="st">&quot;Build/DocExemples/tournant.log&quot;</span>, <span class="nu">120</span>, <span class="nu">2</span>));
+tournant.<span class="fn">SetPattern</span>(<span class="st">&quot;%v&quot;</span>);
+<span class="kw">for</span> (nk_int32 i = <span class="nu">1</span>; i &lt;= <span class="nu">22</span>; ++i) {
+	tournant.<span class="fn">Info</span>(<span class="st">&quot;message numero {0} du journal tournant&quot;</span>, i);
+}
+tournant.<span class="fn">Flush</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;tournant.log   : {}&quot;</span>, <span class="fn">Existe</span>(<span class="st">&quot;Build/DocExemples/tournant.log&quot;</span>) ? <span class="st">&quot;existe&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;tournant.log.0 : {}&quot;</span>, <span class="fn">Existe</span>(<span class="st">&quot;Build/DocExemples/tournant.log.0&quot;</span>) ? <span class="st">&quot;existe&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;tournant.log.1 : {}&quot;</span>, <span class="fn">Existe</span>(<span class="st">&quot;Build/DocExemples/tournant.log.1&quot;</span>) ? <span class="st">&quot;existe&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;tournant.log.2 : {}&quot;</span>, <span class="fn">Existe</span>(<span class="st">&quot;Build/DocExemples/tournant.log.2&quot;</span>) ? <span class="st">&quot;existe&quot;</span> : <span class="st">&quot;absent&quot;</span>);</pre></div>
+<p>Un <a href="../../../reference/system/nklogger/nkentseu-nkdailyfilesink/index.html"><code>NkDailyFileSink</code></a> change de fichier chaque jour, à l&#x27;heure que tu donnes (<code>NkDailyFileSink(chemin, heure, minute, joursGardés)</code>).</p>
+<div class="note attention"><span class="nt">Problème connu : la limite n&#x27;est pas exacte</span>La taille est lue sur le disque, et un message écrit n&#x27;y est pas toujours déjà compté. Le fichier courant peut donc dépasser la limite avant la rotation. Ne compte pas sur la taille maximale à l&#x27;octet près.</div>
+<div class="code" data-exemple="System/NKLogger/fichiers"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/fichiers.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKLogger) : écrire le journal dans un fichier, puis dans des fichiers qui tournent.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fichiers.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/NkLogger.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkFileSink.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkRotatingFileSink.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+<span class="pp">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="cm">// Petite aide : affiche les lignes d&#x27;un fichier texte, ou dit qu&#x27;il n&#x27;existe pas.</span>
+<span class="kw">static</span> <span class="kw">void</span> <span class="fn">MontrerFichier</span>(<span class="kw">const</span> <span class="kw">char</span> *chemin) {
+	FILE *fichier = ::<span class="fn">fopen</span>(chemin, <span class="st">&quot;rb&quot;</span>);
+	<span class="kw">if</span> (fichier == <span class="kw">nullptr</span>) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  {} : absent&quot;</span>, chemin);
+		<span class="kw">return</span>;
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;  {} :&quot;</span>, chemin);
+	<span class="kw">char</span> ligne[<span class="nu">256</span>];
+	<span class="kw">while</span> (::<span class="fn">fgets</span>(ligne, <span class="kw">sizeof</span>(ligne), fichier) != <span class="kw">nullptr</span>) {
+		<span class="kw">for</span> (<span class="kw">char</span> *c = ligne; *c != <span class="st">&#x27;\0&#x27;</span>; ++c) {
+			<span class="kw">if</span> (*c == <span class="st">&#x27;\n&#x27;</span> || *c == <span class="st">&#x27;\r&#x27;</span>) {
+				*c = <span class="st">&#x27;\0&#x27;</span>; <span class="cm">// retire la fin de ligne</span>
+				<span class="kw">break</span>;
+			}
+		}
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;    {}&quot;</span>, ligne);
+	}
+	::<span class="fn">fclose</span>(fichier);
+}
+
+<span class="cm">// Petite aide : dit si un fichier existe.</span>
+<span class="kw">static</span> <span class="kw">bool</span> <span class="fn">Existe</span>(<span class="kw">const</span> <span class="kw">char</span> *chemin) {
+	FILE *fichier = ::<span class="fn">fopen</span>(chemin, <span class="st">&quot;rb&quot;</span>);
+	<span class="kw">if</span> (fichier == <span class="kw">nullptr</span>) {
+		<span class="kw">return</span> <span class="kw">false</span>;
+	}
+	::<span class="fn">fclose</span>(fichier);
+	<span class="kw">return</span> <span class="kw">true</span>;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Un NkFileSink écrit dans un fichier. Le second paramètre vrai efface l&#x27;ancien contenu au départ.</span>
+	<span class="ty">NkLogger</span> <span class="fn">journal</span>(<span class="st">&quot;Fichier&quot;</span>);
+	<span class="kw">auto</span> sinkFichier = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkFileSink</span>&gt;(<span class="st">&quot;Build/DocExemples/journal.log&quot;</span>, <span class="kw">true</span>);
+	journal.<span class="fn">AddSink</span>(sinkFichier);
+	journal.<span class="fn">SetPattern</span>(<span class="st">&quot;[%L] %v&quot;</span>);
+	journal.<span class="fn">Info</span>(<span class="st">&quot;premier message&quot;</span>);
+	journal.<span class="fn">Warn</span>(<span class="st">&quot;deuxième message&quot;</span>);
+	journal.<span class="fn">Error</span>(<span class="st">&quot;troisième message&quot;</span>);
+	journal.<span class="fn">Flush</span>(); <span class="cm">// force l&#x27;écriture sur le disque</span>
+	<span class="fn">MontrerFichier</span>(<span class="st">&quot;Build/DocExemples/journal.log&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;taille : {} octets&quot;</span>, sinkFichier-&gt;<span class="fn">GetFileSize</span>());
+
+	<span class="cm">// Un NkRotatingFileSink change de fichier quand il devient trop gros.</span>
+	<span class="cm">// Ici : 120 octets de limite, et 2 anciens fichiers gardés (.0 est le plus récent, il n&#x27;y aura jamais de .2).</span>
+	::<span class="fn">remove</span>(<span class="st">&quot;Build/DocExemples/tournant.log&quot;</span>);
+	::<span class="fn">remove</span>(<span class="st">&quot;Build/DocExemples/tournant.log.0&quot;</span>);
+	::<span class="fn">remove</span>(<span class="st">&quot;Build/DocExemples/tournant.log.1&quot;</span>);
+	::<span class="fn">remove</span>(<span class="st">&quot;Build/DocExemples/tournant.log.2&quot;</span>);
+	<span class="ty">NkLogger</span> <span class="fn">tournant</span>(<span class="st">&quot;Tournant&quot;</span>);
+	tournant.<span class="fn">AddSink</span>(memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkRotatingFileSink</span>&gt;(<span class="st">&quot;Build/DocExemples/tournant.log&quot;</span>, <span class="nu">120</span>, <span class="nu">2</span>));
+	tournant.<span class="fn">SetPattern</span>(<span class="st">&quot;%v&quot;</span>);
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">1</span>; i &lt;= <span class="nu">22</span>; ++i) {
+		tournant.<span class="fn">Info</span>(<span class="st">&quot;message numero {0} du journal tournant&quot;</span>, i);
+	}
+	tournant.<span class="fn">Flush</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;tournant.log   : {}&quot;</span>, <span class="fn">Existe</span>(<span class="st">&quot;Build/DocExemples/tournant.log&quot;</span>) ? <span class="st">&quot;existe&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;tournant.log.0 : {}&quot;</span>, <span class="fn">Existe</span>(<span class="st">&quot;Build/DocExemples/tournant.log.0&quot;</span>) ? <span class="st">&quot;existe&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;tournant.log.1 : {}&quot;</span>, <span class="fn">Existe</span>(<span class="st">&quot;Build/DocExemples/tournant.log.1&quot;</span>) ? <span class="st">&quot;existe&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;tournant.log.2 : {}&quot;</span>, <span class="fn">Existe</span>(<span class="st">&quot;Build/DocExemples/tournant.log.2&quot;</span>) ? <span class="st">&quot;existe&quot;</span> : <span class="st">&quot;absent&quot;</span>);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>  Build/DocExemples/journal.log :
+    [INF] premier message
+    [WRN] deuxieme message
+    [ERR] troisieme message
+taille : 69 octets
+tournant.log   : existe
+tournant.log.0 : existe
+tournant.log.1 : existe
+tournant.log.2 : absent</pre></div></div>
+<h2 id="le-logger-global-et-le-registre">Le logger global et le registre</h2>
+<p>Pour ne pas passer un logger partout, <a href="../../../reference/foundation/nkmath/nkfunctions-h/index.html#nklog-1"><code>NkLog</code></a> est un logger unique pour tout le programme. La macro <code>logger</code> l&#x27;atteint et ajoute le fichier, la ligne et la fonction du message.</p>
+<div class="code" data-exemple="System/NKLogger/global_et_registre"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/global_et_registre.cpp · global</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Le logger global : un seul pour tout le programme. Au départ, il a déjà une console et deux fichiers.</span>
+<span class="cm">// Ici, on enlève ces destinations et on met la nôtre : la sortie ne dépend plus de la configuration.</span>
+<span class="kw">auto</span> console = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkConsoleSink</span>&gt;();
+console-&gt;<span class="fn">SetColorEnabled</span>(<span class="kw">false</span>);
+<span class="ty">NkLog</span>::<span class="fn">Instance</span>().<span class="fn">ClearSinks</span>();
+<span class="ty">NkLog</span>::<span class="fn">Instance</span>().<span class="fn">AddSink</span>(console);
+<span class="cm">// Initialize règle son nom, son motif et son seuil. Le motif &quot;%n&quot; donne le nom du logger.</span>
+<span class="ty">NkLog</span>::<span class="fn">Initialize</span>(<span class="st">&quot;Jeu&quot;</span>, <span class="st">&quot;[%L] %n : %v&quot;</span>, <span class="ty">NkLogLevel</span>::NK_INFO);
+logger.<span class="fn">Info</span>(<span class="st">&quot;le jeu démarre&quot;</span>);
+logger.<span class="fn">Info</span>(<span class="st">&quot;niveau {0} chargé&quot;</span>, <span class="nu">3</span>);
+logger.<span class="fn">Debug</span>(<span class="st">&quot;ce détail est ignoré, car le seuil est Info&quot;</span>);</pre></div>
+<p><code>Named(nom)</code>, <code>Level(niveau)</code> et <code>Pattern(motif)</code> règlent le logger global et rendent le logger, pour que tu puisses enchaîner l&#x27;appel suivant.</p>
+<div class="code" data-exemple="System/NKLogger/global_et_registre"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/global_et_registre.cpp · chaine</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Named change le nom du logger global, et on peut chaîner l&#x27;appel suivant. Ce nom RESTE jusqu&#x27;au prochain Named.</span>
+logger.<span class="fn">Named</span>(<span class="st">&quot;Reseau&quot;</span>).<span class="fn">Info</span>(<span class="st">&quot;paquet reçu : {0} octets&quot;</span>, <span class="nu">512</span>);
+logger.<span class="fn">Named</span>(<span class="st">&quot;Jeu&quot;</span>).<span class="fn">Info</span>(<span class="st">&quot;retour au nom Jeu&quot;</span>);</pre></div>
+<div class="note attention"><span class="nt">Problème connu : Named ne dure pas un seul message</span>L&#x27;en-tête dit que le nom changé par <code>Named</code> ne vaut que pour le message qui suit. En réalité, le nom reste jusqu&#x27;au prochain <code>Named</code>. Dis le nom que tu veux à chaque fois, comme dans l&#x27;exemple.</div>
+<div class="note attention"><span class="nt">Le logger global a déjà des destinations</span>Au départ, <a href="../../../reference/foundation/nkmath/nkfunctions-h/index.html#nklog-1"><code>NkLog</code></a> écrit dans la console et dans deux fichiers du dossier <code>logs/</code> (<code>app.log</code>, et un fichier par exécution, les 20 derniers sont gardés). En Debug, la console montre les messages à partir de <code>Debug</code>. En Release, elle ne montre que <code>Error</code> et plus grave, sur la sortie d&#x27;erreur. Pour choisir toi-même, appelle <code>ClearSinks()</code> puis <code>AddSink(...)</code>, comme dans l&#x27;exemple. Les variables d&#x27;environnement <code>NK_LOG_LEVEL</code> (le seuil), <code>NK_LOG_CONSOLE</code> (la console) et <code>NK_LOG_QUIET</code> (couper les deux lignes de démarrage) règlent ces valeurs sans recompiler.</div>
+<div class="note attention"><span class="nt">Inclure NkRegistry.h avant NkLog.h</span>La macro <code>logger</code> remplace tous les mots « logger » écrits après <code>NkLog.h</code>, même dans les en-têtes que tu inclus ensuite. Si tu utilises le registre, inclus <code>NkRegistry.h</code> avant <code>NkLog.h</code>. Ne nomme pas non plus une de tes variables <code>logger</code>.</div>
+<p>Le <a href="../../../reference/system/nklogger/nkentseu-nkregistry/index.html"><code>NkRegistry</code></a> garde des loggers par leur nom, pour les retrouver de n&#x27;importe où. <code>GetOrCreate(nom)</code> rend celui qui existe ou en crée un. <code>Exists</code>, <code>Get</code>, <code>Register</code>, <code>Unregister</code>, <code>SetGlobalLevel</code> et <code>FlushAll</code> servent à les gérer.</p>
+<div class="code" data-exemple="System/NKLogger/global_et_registre"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/global_et_registre.cpp · registre</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Le registre garde des loggers par leur nom. GetOrCreate rend celui qui existe, ou en crée un.</span>
+<span class="ty">NkRegistry</span> &amp;registre = <span class="ty">NkRegistry</span>::<span class="fn">Instance</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Audio existe : {}&quot;</span>, registre.<span class="fn">Exists</span>(<span class="st">&quot;Audio&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="kw">auto</span> audio = registre.<span class="fn">GetOrCreate</span>(<span class="st">&quot;Audio&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Audio existe maintenant : {}&quot;</span>, registre.<span class="fn">Exists</span>(<span class="st">&quot;Audio&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;même logger à la deuxième demande : {}&quot;</span>, registre.<span class="fn">GetOrCreate</span>(<span class="st">&quot;Audio&quot;</span>).<span class="fn">Get</span>() == audio.<span class="fn">Get</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="code" data-exemple="System/NKLogger/global_et_registre"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/global_et_registre.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKLogger) : le logger global (la macro logger), puis le registre de loggers nommés.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à global_et_registre.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/NkRegistry.h&quot;</span> <span class="cm">// avant NkLog.h : la macro logger de NkLog.h renomme tout mot « logger » qui suit</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/NkLog.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkConsoleSink.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Le logger global : un seul pour tout le programme. Au départ, il a déjà une console et deux fichiers.</span>
+	<span class="cm">// Ici, on enlève ces destinations et on met la nôtre : la sortie ne dépend plus de la configuration.</span>
+	<span class="kw">auto</span> console = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkConsoleSink</span>&gt;();
+	console-&gt;<span class="fn">SetColorEnabled</span>(<span class="kw">false</span>);
+	<span class="ty">NkLog</span>::<span class="fn">Instance</span>().<span class="fn">ClearSinks</span>();
+	<span class="ty">NkLog</span>::<span class="fn">Instance</span>().<span class="fn">AddSink</span>(console);
+	<span class="cm">// Initialize règle son nom, son motif et son seuil. Le motif &quot;%n&quot; donne le nom du logger.</span>
+	<span class="ty">NkLog</span>::<span class="fn">Initialize</span>(<span class="st">&quot;Jeu&quot;</span>, <span class="st">&quot;[%L] %n : %v&quot;</span>, <span class="ty">NkLogLevel</span>::NK_INFO);
+	logger.<span class="fn">Info</span>(<span class="st">&quot;le jeu démarre&quot;</span>);
+	logger.<span class="fn">Info</span>(<span class="st">&quot;niveau {0} chargé&quot;</span>, <span class="nu">3</span>);
+	logger.<span class="fn">Debug</span>(<span class="st">&quot;ce détail est ignoré, car le seuil est Info&quot;</span>);
+
+	<span class="cm">// Named change le nom du logger global, et on peut chaîner l&#x27;appel suivant. Ce nom RESTE jusqu&#x27;au prochain Named.</span>
+	logger.<span class="fn">Named</span>(<span class="st">&quot;Reseau&quot;</span>).<span class="fn">Info</span>(<span class="st">&quot;paquet reçu : {0} octets&quot;</span>, <span class="nu">512</span>);
+	logger.<span class="fn">Named</span>(<span class="st">&quot;Jeu&quot;</span>).<span class="fn">Info</span>(<span class="st">&quot;retour au nom Jeu&quot;</span>);
+
+	<span class="cm">// Le registre garde des loggers par leur nom. GetOrCreate rend celui qui existe, ou en crée un.</span>
+	<span class="ty">NkRegistry</span> &amp;registre = <span class="ty">NkRegistry</span>::<span class="fn">Instance</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Audio existe : {}&quot;</span>, registre.<span class="fn">Exists</span>(<span class="st">&quot;Audio&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="kw">auto</span> audio = registre.<span class="fn">GetOrCreate</span>(<span class="st">&quot;Audio&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Audio existe maintenant : {}&quot;</span>, registre.<span class="fn">Exists</span>(<span class="st">&quot;Audio&quot;</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;même logger à la deuxième demande : {}&quot;</span>, registre.<span class="fn">GetOrCreate</span>(<span class="st">&quot;Audio&quot;</span>).<span class="fn">Get</span>() == audio.<span class="fn">Get</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>[INF] Jeu : le jeu demarre
+[INF] Jeu : niveau 3 charge
+[INF] Reseau : paquet recu : 512 octets
+[INF] Jeu : retour au nom Jeu
+Audio existe : non
+Audio existe maintenant : oui
+même logger à la deuxième demande : oui</pre></div></div>
+<h2 id="ecrire-sans-ralentir-nkasynclogger">Écrire sans ralentir : NkAsyncLogger</h2>
+<p>Écrire dans un fichier prend du temps. Un <a href="../../../reference/system/nklogger/nkentseu-nkasynclogger/index.html"><code>NkAsyncLogger</code></a> met les messages dans une file et les écrit dans un fil de travail, pendant que ton programme continue. <code>Start()</code> démarre le fil, <code>Flush()</code> attend que la file soit vide, <code>Stop()</code> l&#x27;arrête.</p>
+<div class="code" data-exemple="System/NKLogger/asynchrone"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/asynchrone.cpp · asynchrone</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Un NkAsyncLogger met les messages dans une file. Un fil de travail les écrit pendant que ton programme continue.</span>
+<span class="ty">NkAsyncLogger</span> <span class="fn">journal</span>(<span class="st">&quot;Asynchrone&quot;</span>, <span class="nu">1024</span>, <span class="nu">50</span>);
+<span class="kw">auto</span> console = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkConsoleSink</span>&gt;();
+console-&gt;<span class="fn">SetColorEnabled</span>(<span class="kw">false</span>);
+journal.<span class="fn">AddSink</span>(console);
+journal.<span class="fn">SetPattern</span>(<span class="st">&quot;[%L] %v&quot;</span>);
+journal.<span class="fn">Start</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;fil de travail démarré : {}&quot;</span>, journal.<span class="fn">IsRunning</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="kw">for</span> (nk_int32 i = <span class="nu">1</span>; i &lt;= <span class="nu">3</span>; ++i) {
+	journal.<span class="fn">Info</span>(<span class="st">&quot;message asynchrone {0}&quot;</span>, i);
+}
+journal.<span class="fn">Flush</span>(); <span class="cm">// attend que la file soit vidée</span>
+journal.<span class="fn">Stop</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;fil de travail arrêté : {}&quot;</span>, journal.<span class="fn">IsRunning</span>() ? <span class="st">&quot;non, il tourne&quot;</span> : <span class="st">&quot;oui&quot;</span>);</pre></div>
+<p>Si la file est pleine, une règle dit quoi faire (<code>SetOverflowPolicy</code>) : <code>NK_DROP_OLDEST</code> jette le plus ancien message, <code>NK_DROP_NEWEST</code> jette le nouveau, <code>NK_BLOCK</code> fait attendre ton programme.</p>
+<p>Deux autres sinks sont utiles. Un <a href="../../../reference/system/nklogger/nkentseu-nkdistributingsink/index.html"><code>NkDistributingSink</code></a> envoie chaque message à plusieurs sinks. Un <a href="../../../reference/system/nklogger/nkentseu-nknullsink/index.html"><code>NkNullSink</code></a> ne garde rien : pratique pour couper un journal.</p>
+<div class="code" data-exemple="System/NKLogger/asynchrone"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/asynchrone.cpp · distribuer</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Un NkDistributingSink envoie chaque message à plusieurs destinations, un NkNullSink ne garde rien.</span>
+<span class="kw">auto</span> vers1 = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkNullSink</span>&gt;();
+<span class="kw">auto</span> vers2 = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkNullSink</span>&gt;();
+<span class="ty">NkDistributingSink</span> distributeur;
+distributeur.<span class="fn">AddSink</span>(vers1);
+distributeur.<span class="fn">AddSink</span>(vers2);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;destinations du distributeur : {}&quot;</span>, distributeur.<span class="fn">GetSinkCount</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;vers1 en fait partie : {}&quot;</span>, distributeur.<span class="fn">ContainsSink</span>(vers1) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+distributeur.<span class="fn">RemoveSink</span>(vers1);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;après retrait : {}&quot;</span>, distributeur.<span class="fn">GetSinkCount</span>());</pre></div>
+<div class="note attention"><span class="nt">Arrête le logger asynchrone avant la fin</span>Appelle <code>Flush()</code> puis <code>Stop()</code> avant de quitter. Sinon, des messages encore dans la file peuvent se perdre.</div>
+<div class="code" data-exemple="System/NKLogger/asynchrone"><div class="barre"><span class="fichier">Docs/exemples/System/NKLogger/asynchrone.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKLogger) : un logger asynchrone, plusieurs destinations et une destination qui jette tout.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à asynchrone.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/NkLogger.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkAsyncSink.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkConsoleSink.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkNullSink.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKLogger/Sinks/NkDistributingSink.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Un NkAsyncLogger met les messages dans une file. Un fil de travail les écrit pendant que ton programme continue.</span>
+	<span class="ty">NkAsyncLogger</span> <span class="fn">journal</span>(<span class="st">&quot;Asynchrone&quot;</span>, <span class="nu">1024</span>, <span class="nu">50</span>);
+	<span class="kw">auto</span> console = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkConsoleSink</span>&gt;();
+	console-&gt;<span class="fn">SetColorEnabled</span>(<span class="kw">false</span>);
+	journal.<span class="fn">AddSink</span>(console);
+	journal.<span class="fn">SetPattern</span>(<span class="st">&quot;[%L] %v&quot;</span>);
+	journal.<span class="fn">Start</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;fil de travail démarré : {}&quot;</span>, journal.<span class="fn">IsRunning</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">1</span>; i &lt;= <span class="nu">3</span>; ++i) {
+		journal.<span class="fn">Info</span>(<span class="st">&quot;message asynchrone {0}&quot;</span>, i);
+	}
+	journal.<span class="fn">Flush</span>(); <span class="cm">// attend que la file soit vidée</span>
+	journal.<span class="fn">Stop</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;fil de travail arrêté : {}&quot;</span>, journal.<span class="fn">IsRunning</span>() ? <span class="st">&quot;non, il tourne&quot;</span> : <span class="st">&quot;oui&quot;</span>);
+
+	<span class="cm">// Un NkDistributingSink envoie chaque message à plusieurs destinations, un NkNullSink ne garde rien.</span>
+	<span class="kw">auto</span> vers1 = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkNullSink</span>&gt;();
+	<span class="kw">auto</span> vers2 = memory::<span class="ty">NkMakeShared</span>&lt;<span class="ty">NkNullSink</span>&gt;();
+	<span class="ty">NkDistributingSink</span> distributeur;
+	distributeur.<span class="fn">AddSink</span>(vers1);
+	distributeur.<span class="fn">AddSink</span>(vers2);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;destinations du distributeur : {}&quot;</span>, distributeur.<span class="fn">GetSinkCount</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;vers1 en fait partie : {}&quot;</span>, distributeur.<span class="fn">ContainsSink</span>(vers1) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	distributeur.<span class="fn">RemoveSink</span>(vers1);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après retrait : {}&quot;</span>, distributeur.<span class="fn">GetSinkCount</span>());
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>fil de travail démarré : oui
+[INF] message asynchrone 1
+[INF] message asynchrone 2
+[INF] message asynchrone 3
+fil de travail arrêté : oui
+destinations du distributeur : 2
+vers1 en fait partie : oui
+après retrait : 1</pre></div></div>
+<h2 id="pour-aller-plus-loin">Pour aller plus loin</h2>
+<ul><li>Le tutoriel <a href="../../../apprendre/nklogger-premiers-pas/index.html">Ton premier programme avec NKLogger</a> construit des programmes pas à pas.</li><li>Tous les exemples complets sont dans <a href="../../../guides/exemples-nklogger/index.html">Les exemples de NKLogger</a>.</li><li>La <a href="../../../reference/system/nklogger/index.html">référence de NKLogger</a> liste chaque type et chaque fonction, avec sa signature.</li></ul><footer class="pied-page"><span>© Rihen</span><span>Générée par jenga docs depuis l'étiquette <code>main</code></span><a href="index.md">Cette page en Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Signaler un problème</a></footer></div></main><aside class="toc" aria-label="Sur cette page"><div class="t">Sur cette page</div><a href="#a-quoi-il-sert">À quoi il sert</a><a href="#quand-l-utiliser">Quand l&#x27;utiliser</a><a href="#ton-premier-journal">Ton premier journal</a><a href="#les-niveaux-et-les-motifs">Les niveaux et les motifs</a><a href="#ecrire-dans-un-fichier">Écrire dans un fichier</a><a href="#le-logger-global-et-le-registre">Le logger global et le registre</a><a href="#ecrire-sans-ralentir-nkasynclogger">Écrire sans ralentir : NkAsyncLogger</a><a href="#pour-aller-plus-loin">Pour aller plus loin</a></aside></div>
+<div class="voile" role="dialog" aria-label="Rechercher dans la doc">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Rechercher dans la doc" aria-label="Rechercher dans la doc"><kbd>Échap</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">Tout</button><button data-k="R" aria-pressed="false">Référence</button><button data-k="M" aria-pressed="false">Manuel</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutoriels</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span><span>Hors ligne · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

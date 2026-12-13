@@ -26,6 +26,10 @@ Chaque publication contient les fichiers suivants :
 
 ## Installer
 
+![Le chemin d'une installation en quatre étapes : télécharger, installer, accepter l'avertissement de Windows si besoin, premier lancement.](../images/installer-chemin.webp)
+
+Les étapes se lisent de gauche à droite. L'étape **3** n'arrive que si Windows ou ton antivirus proteste.
+
 **Avec l'archive** (Windows) :
 
 1. Extrais `NKCode-win64.zip` dans un dossier où tu peux écrire, par exemple dans ton dossier personnel. Évite `Program Files` : NKCode ne pourrait pas s'y mettre à jour tout seul.
@@ -45,6 +49,10 @@ NKCode n'est pas encore signé par un éditeur connu de Windows. Deux choses peu
 Télécharge toujours NKCode depuis la page des publications citée plus haut, jamais depuis une autre adresse.
 
 ## Le premier lancement
+
+![L'Accueil de NKCode au premier lancement, avec la version et le bouton Guide repérés.](../images/installer-accueil.webp)
+
+Sur l'image : **1** la version de NKCode et celle de Jenga ; **2** le bouton **Guide**.
 
 Au démarrage, NKCode ouvre l'**Accueil**. Tu y vois des actions rapides : créer un workspace, ouvrir un dossier, cloner un dépôt Git, ouvrir un exemple. Le chapitre [Ouvrir ou créer un projet](@/manuel/ouvrir-un-projet) les explique une par une.
 

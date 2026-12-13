@@ -5,6 +5,10 @@ Où régler la langue, le thème, les chemins, Jenga, Git et tes comptes, commen
 
 ## Ouvrir les réglages
 
+![Le menu Fichier, avec l'entrée Préférences en bas.](../images/reglages-menu.webp)
+
+Sur l'image : **1** l'entrée **Préférences**, qui ouvre les réglages.
+
 Il y a deux portes :
 
 - le bouton **Réglages** de l'Accueil ;
@@ -25,6 +29,10 @@ Les réglages se rangent en huit rubriques. **Échap** les referme.
 
 ## Changer le thème
 
+![La rubrique Thème des réglages, avec la liste des thèmes ouverte.](../images/reglages-theme.webp)
+
+Sur l'image : **1** les rubriques ; **2** la liste des thèmes ; **3** le bouton **Appliquer**.
+
 Dans **Thème**, tu trouves les thèmes intégrés, clairs et sombres, puis ceux des extensions que tu as installées. Le choix s'applique tout de suite.
 
 - La **couleur d'accent** colore les boutons pleins et les sélections. Tape-la en hexadécimal, par exemple `#3B82F6`.
@@ -44,6 +52,10 @@ Le menu **Affichage** propose aussi **Thème…**, **Polices…** et **Langages�
 | **Réinitialiser la disposition** | Remet les panneaux à leur place d'origine. |
 
 ## Les raccourcis clavier
+
+![Les raccourcis les plus utiles, tels que l'Accueil les montre.](../images/raccourcis.webp)
+
+Sur l'image : **1** le panneau des raccourcis de l'Accueil ; **2** chaque commande et sa combinaison.
 
 La liste complète est dans **Aide > Référence des raccourcis**, et dans **Réglages > Raccourcis**. Voici ceux qu'il faut connaître en premier.
 

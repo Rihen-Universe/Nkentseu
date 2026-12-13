@@ -7,6 +7,10 @@ Cherche ton cas dans la liste, puis suis les étapes.
 
 ## Les boutons Construire et Démarrer sont éteints
 
+![Les quatre questions à se poser quand les boutons Construire et Démarrer sont éteints.](../images/problemes-flux.webp)
+
+Réponds aux étapes dans l'ordre. Les actions détaillées sont dans la liste qui suit.
+
 NKCode construit des **workspaces Jenga**. Sans fichier `.jenga` dans le dossier ouvert, il n'y a rien à construire : le dossier s'ouvre en édition simple, et les boutons restent éteints.
 
 - Ouvre le dossier qui contient le fichier `.jenga` : **Fichier > Ouvrir un workspace (.jenga)…**.

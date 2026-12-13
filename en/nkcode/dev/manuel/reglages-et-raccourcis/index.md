@@ -5,6 +5,10 @@ Where to set the language, the theme, the paths, Jenga, Git and your accounts, h
 
 ## Open the settings
 
+![The File menu, with the Preferences entry at the bottom.](../images/reglages-menu.webp)
+
+In the picture: **1** the **Preferences** entry, which opens the settings.
+
 There are two doors:
 
 - the **Settings** button of the Home page;
@@ -25,6 +29,10 @@ The settings are grouped in eight sections. **Esc** closes them.
 
 ## Change the theme
 
+![The Theme section of the settings, with the theme list open.](../images/reglages-theme.webp)
+
+In the picture: **1** the sections; **2** the theme list; **3** the **Apply** button.
+
 In **Theme**, you find the built-in themes, light and dark, then those of the extensions you installed. The choice applies at once.
 
 - The **accent color** colors the solid buttons and the selections. Type it in hexadecimal, for example `#3B82F6`.
@@ -44,6 +52,10 @@ The **View** menu also offers **Theme…**, **Fonts…** and **Languages…**, a
 | **Reset Layout** | Puts the panels back in their original place. |
 
 ## Keyboard shortcuts
+
+![The most useful shortcuts, as the Home page shows them.](../images/raccourcis.webp)
+
+In the picture: **1** the shortcuts panel of the Home page; **2** each command and its key combination.
 
 The full list is in **Help > Keyboard Shortcuts Reference**, and in **Settings > Shortcuts**. Here are the ones to know first.
 

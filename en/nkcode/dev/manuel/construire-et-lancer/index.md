@@ -7,6 +7,10 @@ NKCode does not compile by itself: it asks **Jenga** to do it, then shows you th
 
 ## Choose the target
 
+![The build bar: the target pill, Run, Debug, Build, Rebuild all, Clean and Tests.](../images/barre-construire.webp)
+
+In the picture, from left to right: **1** the target pill; **2** Run; **3** Debug; **4** Build; **5** Rebuild all; **6** Clean; **7** Tests.
+
 The **target pill**, in the top bar, tells what **Run** will build and start. A click opens it. It offers four choices:
 
 - the **project**: a workspace sometimes holds several, like a library, a tool and a game. Pick the one to build, or all of them;
@@ -39,6 +43,10 @@ The **green triangle** (or **Ctrl+R**) rebuilds what changed, then starts your p
 The **Run** menu holds the same gestures with their full names: **Run**, **Stop**, **Run Build Task**, **Rebuild**, **Clean**, **Run Tests**, and **Extract a Kit…**.
 
 ## Read the output and the problems
+
+![The Problems panel open: the filter, the error and warning counters, the list by file and the error count in the status bar.](../images/problemes-panneau.webp)
+
+In the picture: **1** the filter; **2** the number of errors and warnings; **3** the list, grouped by file; **4** the panel button, with the total; **5** the errors, repeated in the status bar.
 
 Both panels are in the small strip at the bottom left.
 

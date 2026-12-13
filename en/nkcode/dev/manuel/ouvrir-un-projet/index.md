@@ -11,6 +11,10 @@ The NKCode Home page: create a workspace, open a folder, clone a Git repository,
 
 ## The Home page
 
+![The Home page with its five numbered start actions, the shortcuts and the recent projects.](../images/accueil.webp)
+
+In the picture: **1** new Jenga workspace; **2** open a folder; **3** clone a Git repository; **4** open an example; **5** join a live session; **6** the shortcuts; **7** the recent projects.
+
 The Home page shows when you start NKCode, and each time no file is open. It offers six actions.
 
 | Action | What it does |

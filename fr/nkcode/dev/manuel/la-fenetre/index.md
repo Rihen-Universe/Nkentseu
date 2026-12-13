@@ -7,6 +7,8 @@ Un tour de la fenêtre : les menus, la recherche, les boutons de construction, l
 
 ![La fenêtre de NKCode avec un workspace ouvert : menus et recherche en haut, explorateur à gauche, éditeur au centre, assistant IA à droite, terminal en bas.](../images/fenetre.webp)
 
+Sur l'image : **1** les menus et la recherche ; **2** la pilule de cible et les boutons de construction ; **3** les six vues de gauche ; **4** l'arbre des fichiers ; **5** l'éditeur ; **6** l'assistant IA ; **7** la bande des panneaux ; **8** le panneau du bas ; **9** la barre d'état.
+
 ## En haut
 
 - **Les menus** : Fichier, Édition, Affichage, Aller, Exécuter, Déboguer, Git, IA, Outils, Fenêtre et Aide. Si tu ne les vois pas, clique sur l'icône à trois traits, en haut à gauche. Dans les réglages d'apparence, tu peux les garder toujours visibles. Une entrée grisée dit pourquoi elle l'est quand tu la survoles.

@@ -7,6 +7,8 @@ A tour of the window: the menus, the search bar, the build buttons, the explorer
 
 ![The NKCode window with a workspace open: menus and search at the top, explorer on the left, editor in the middle, AI assistant on the right, terminal at the bottom.](../images/fenetre.webp)
 
+In the picture: **1** the menus and the search; **2** the target pill and the build buttons; **3** the six views on the left; **4** the file tree; **5** the editor; **6** the AI assistant; **7** the strip of panels; **8** the bottom panel; **9** the status bar.
+
 ## At the top
 
 - **The menus**: File, Edit, View, Go, Run, Debug, Git, AI, Tools, Window and Help. If you do not see them, click the three-line icon at the top left. In the appearance settings you can keep them always visible. A greyed-out entry tells you why it is greyed out when you hover over it.

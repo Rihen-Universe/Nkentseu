@@ -1,5 +1,5 @@
 {
- "pages": 1552,
+ "pages": 1848,
  "exemples": {
   "Foundation/NKContainers/adaptateurs": "ok",
   "Foundation/NKContainers/chaines": "ok",
@@ -38,7 +38,18 @@
   "Foundation/NKPlatform/variables_environnement": "ok",
   "Runtime/NKRenderer/couronne_voxel": "ok",
   "Runtime/NKRenderer/etalonnage": "ok",
-  "Runtime/NKRenderer/reglages_post": "ok"
+  "Runtime/NKRenderer/reglages_post": "ok",
+  "System/NKLogger/asynchrone": "ok",
+  "System/NKLogger/fichiers": "ok",
+  "System/NKLogger/global_et_registre": "ok",
+  "System/NKLogger/motifs": "ok",
+  "System/NKLogger/premier_journal": "ok",
+  "System/NKThreading/attendre": "ok",
+  "System/NKThreading/fils": "ok",
+  "System/NKThreading/futurs": "ok",
+  "System/NKThreading/lecture_ecriture": "ok",
+  "System/NKThreading/pool": "ok",
+  "System/NKThreading/verrous": "ok"
  },
  "anglais_manquant": {},
  "paragraphes_internes_ecartes": 6,

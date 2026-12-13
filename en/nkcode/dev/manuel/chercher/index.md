@@ -24,6 +24,8 @@ There are four ways to search in NKCode. Pick one by what you look for.
 
 ![The Search panel: the pattern at the top with the Aa, ab and .* buttons, the Replace field below it, then the results grouped by file.](../images/recherche.webp)
 
+In the picture: **1** the number of results and files; **2** the pattern; **3** the Aa (case), ab (whole word) and .* (regular expression) buttons; **4** the results, grouped by file.
+
 The **Search** button of the left column opens the search across all files of the workspace. **Ctrl+Shift+F** does the same.
 
 1. Type what you look for. Results come as you type. **Enter** searches right away.
@@ -34,9 +36,17 @@ NKCode does not search binary files, nor the `Build` and `.git` folders, nor wha
 
 ### Replace everywhere
 
+![The Replace field under the pattern, with the regular expression on and each result shown before and after.](../images/remplacer.webp)
+
+In the picture: **1** the Aa and .* buttons on; **2** the replacement text; **3** the button that replaces everything; **4** each result with the old text in red and the new one in green.
+
 The chevron on the left of the field opens the **Replace** field (**Ctrl+Shift+H** too). You replace one match, all the results of one file, or everything. Before you confirm, the old text appears struck through next to the new one: read it again. In a regular expression, `$1` stands for the first group in parentheses.
 
 ## A file, a symbol or a command
+
+![The search-everywhere bar with the start of a file name and the result offered below.](../images/palette.webp)
+
+In the picture: **1** the bar, opened with Ctrl+K; **2** the result, with its folder.
 
 **Ctrl+K** puts the keyboard in the **Search everywhere…** bar, at the top of the window. Type part of the name of a file, a symbol or a command, choose with the arrows, confirm with Enter. **Esc** leaves the bar.
 

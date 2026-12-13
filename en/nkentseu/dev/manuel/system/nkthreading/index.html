@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="en" data-racine="../../../" data-version="dev" data-rien="Nothing for">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NKThreading: several threads, safely · Nkentseu dev</title>
+<link rel="stylesheet" href="../../../../../../assets/site.css">
+<script src="../../../../../../assets/site.js"></script>
+<script src="../../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../../index.html">
+    <img class="logo-sombre" src="../../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Spaces"><a href="../../../apprendre/index.html">Learn</a><a href="../../index.html" class="actif" aria-current="page">Understand</a><a href="../../../guides/index.html">Do</a><a href="../../../reference/index.html">Reference</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Search the docs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Search the docs</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a href="../../../../0.1/index.html">0.1.0-beta.11 <span class="mnote">latest published</span></a><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Language"><a data-l="fr" href="../../../../../../fr/nkentseu/dev/manuel/system/nkthreading/index.html" aria-current="false" lang="fr">FR</a><a data-l="en" href="index.html" aria-current="true" lang="en">EN</a></div>
+    <button class="theme" title="Switch theme" aria-label="Switch theme"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Understand"><div class="titre-arbre">Understand</div><a href="../../foundation/nkplatform/index.html">NKPlatform: know what you run on</a><a href="../../foundation/nkcore/index.html">NKCore: the basic types and tools</a><a href="../../foundation/nkmemory/index.html">NKMemory: memory, its owners and its allocators</a><a href="../../engine/noge-rendu/index.html">Noge: real-time rendering and its settings</a><a href="../../foundation/nkcontainers/index.html">NKContainers: containers, strings and printing</a><a href="../../foundation/nkmath/index.html">NKMath: vectors, matrices and math</a><a href="../../engine/noge-scenes-en-script/index.html">Noge: changing scenes from a script</a><a href="../../runtime/nkrenderer-reflets-ecran/index.html">NKRenderer: screen-space reflections, on every backend</a><a class="actif" aria-current="page" href="index.html">NKThreading: several threads, safely</a><a href="../../runtime/nkrhi-dx12-dxc/index.html">NKRHI: DX12 and the DXC compiler</a><a href="../../runtime/nkrenderer-taa-ssao-reglages/index.html">NKRenderer: TAA variants and SSAO at the texel centre</a><a href="../../runtime/nkrenderer-etalonnage/index.html">NKRenderer: colour grading, after the render</a><a href="../../runtime/nkrenderer-exposition-automatique/index.html">NKRenderer: automatic exposure and reproducible captures</a><a href="../../runtime/nkrenderer-style-de-rendu/index.html">NKRenderer: the render style (realistic, drawn, custom) and control over the lights</a><a href="../nklogger/index.html">NKLogger: write the log of your program</a><div class="rubrique">Start</div><a href="../../engine/unkeny-guide-essai/index.html">Trial guide</a><a href="../../engine/unkeny-exporter/index.html">Export your game</a><a href="../../engine/unkeny-lancer-sur/index.html">Run on mobile or web</a><a href="../../engine/unkeny-interface/index.html">Game interface</a><a href="../../engine/unkeny-interface-reference/index.html">Interface: reference</a><a href="../../engine/unkeny-jouer-et-simuler/index.html">Play and Simulate</a><a href="../../engine/unkeny-chargement/index.html">Loading screen</a><div class="rubrique">Scripts</div><a href="../../engine/unkeny-scripts-editeur/index.html">Scripts in the editor</a><a href="../../engine/unkeny-modules-des-scripts/index.html">C++ modules</a><a href="../../engine/unkeny-evenements-du-jeu/index.html">Game events</a><a href="../../engine/unkeny-evenements-du-jeu-reference/index.html">Events: reference</a><a href="../../engine/unkeny-bibliotheques-blueprint/index.html">Blueprint libraries</a><div class="rubrique">Scene</div><a href="../../engine/unkeny-physique-globale/index.html">Scene gravity</a><a href="../../engine/unkeny-icones-composants/index.html">Component icons</a><a href="../../engine/unkeny-scenes/index.html">Changing scenes</a><a href="../../engine/unkeny-tags-et-calques/index.html">Tags and layers</a><a href="../../engine/unkeny-controleur-personnage/index.html">Character controller</a><a href="../../engine/unkeny-os-et-peau/index.html">Bones and a skin</a><div class="rubrique">Cameras</div><a href="../../engine/unkeny-cameras-2d/index.html">2D cameras</a><a href="../../engine/unkeny-cameras-scripts/index.html">Cameras by script</a><div class="rubrique">2D rendering</div><a href="../../engine/unkeny-2-5d/index.html">2.5D</a><a href="../../engine/unkeny-miroir-et-mobile/index.html">Mirror and mobile mode</a><a href="../../engine/unkeny-capacites-2d/index.html">Dash, ghost, trail</a><a href="../../engine/unkeny-cartes-de-normales/index.html">Normals and 2D light</a><a href="../../engine/unkeny-etalonnage-2d/index.html">2D color grading</a><div class="rubrique">Data</div><a href="../../engine/unkeny-tables-de-donnees/index.html">Data tables</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Development version, not published.</span> Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit. <a href="../../../../0.1/index.html">Go to the stable version 0.1.0-beta.11</a></div><div class="ariane"><a href="../../../index.html">Nkentseu</a><span class="s">/</span><a href="../../index.html">Understand</a></div><h1>NKThreading: several threads, safely</h1><p class="chapeau">Run work in other threads, protect the data they share, make them wait for each other, spread tasks over a pool and pass a result from one thread to another.</p><h2 id="what-it-is-for">What it is for</h2>
+<p>A program can do several things at the same time. Each thing runs in a thread. While one thread loads a file, another one can draw the screen.</p>
+<p>The danger is data that two threads change at the same time: the result becomes wrong, with no visible error. NKThreading gives you the tools to avoid this.</p>
+<ul><li><strong>A thread.</strong> <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkthread"><code>NkThread</code></a> runs a function in another thread.</li><li><strong>Locks.</strong> <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkmutex"><code>NkMutex</code></a>, <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkrecursivemutex"><code>NkRecursiveMutex</code></a> and <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkreaderwriterlock"><code>NkReaderWriterLock</code></a> let one thread in at a time (or several readers). <a href="../../../reference/system/nkthreading/nkentseu-threading-nkscopedlock/index.html"><code>NkScopedLock</code></a> gives the lock back by itself.</li><li><strong>Waits.</strong> <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkconditionvariable"><code>NkConditionVariable</code></a>, <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkevent"><code>NkEvent</code></a>, <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nklatch"><code>NkLatch</code></a>, <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkbarrier"><code>NkBarrier</code></a> and <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nksemaphore"><code>NkSemaphore</code></a> make a thread wait for a signal.</li><li><strong>A pool.</strong> <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkthreadpool"><code>NkThreadPool</code></a> keeps threads ready and gives them tasks.</li><li><strong>Results.</strong> <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkpromise"><code>NkPromise</code></a> and <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkfuture"><code>NkFuture</code></a> pass a value from one thread to another. <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkthreadlocal"><code>NkThreadLocal</code></a> gives each thread its own copy of a value.</li></ul>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li>You want a long job not to block the rest: <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkthread"><code>NkThread</code></a> or <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkthreadpool"><code>NkThreadPool</code></a>.</li><li>Several threads change the same data: <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkmutex"><code>NkMutex</code></a> with <a href="../../../reference/system/nkthreading/nkentseu-threading-nkscopedlock/index.html"><code>NkScopedLock</code></a>.</li><li>Many threads read and few write: <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkreaderwriterlock"><code>NkReaderWriterLock</code></a>.</li><li>One thread must wait until another one is done: <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nklatch"><code>NkLatch</code></a> or <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkfuture"><code>NkFuture</code></a>.</li><li>You have a loop of thousands of indexes to spread out: <code>ParallelFor</code> of <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkthreadpool"><code>NkThreadPool</code></a>.</li></ul>
+<p>To link it, one line in your <code>.jenga</code>:</p>
+<div class="code"><div class="barre"><span class="fichier">Jenga (.jenga)</span></div><pre>nkentseudependson([&quot;NKThreading&quot;])</pre></div>
+<p>In a C++ file, include what you need:</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, not compiled</span></span></div><pre><span class="pp">#include</span> <span class="st">&quot;NKThreading/NkThread.h&quot;</span>                     <span class="cm">// NkThread</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkMutex.h&quot;</span>                      <span class="cm">// NkMutex, NkRecursiveMutex, NkScopedLockMutex</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkScopedLock.h&quot;</span>                 <span class="cm">// NkScopedLock</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkSpinLock.h&quot;</span>                   <span class="cm">// NkSpinLock, NkScopedSpinLock</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkConditionVariable.h&quot;</span>          <span class="cm">// NkConditionVariable</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkSemaphore.h&quot;</span>                  <span class="cm">// NkSemaphore</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/Synchronization/NkEvent.h&quot;</span>      <span class="cm">// NkEvent</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/Synchronization/NkLatch.h&quot;</span>      <span class="cm">// NkLatch</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/Synchronization/NkBarrier.h&quot;</span>    <span class="cm">// NkBarrier</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/Synchronization/NkReaderWriterLock.h&quot;</span> <span class="cm">// NkReaderWriterLock, NkReadLock, NkWriteLock</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkThreadPool.h&quot;</span>                 <span class="cm">// NkThreadPool</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkFuture.h&quot;</span>                     <span class="cm">// NkPromise, NkFuture</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkThreadLocal.h&quot;</span>                <span class="cm">// NkThreadLocal</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::threading;   <span class="cm">// the names of NKThreading live in nkentseu::threading</span></pre></div>
+<p>You can also include <code>NKThreading/NKThreading.h</code>, which includes all the others in one go.</p>
+<div class="note attention"><span class="nt">Two namespaces and some names that cross</span>The types of NKThreading are in <code>nkentseu::threading</code>. The fixed-size types (<code>nk_int32</code>...) and <code>NkPrintln</code> are in <code>nkentseu</code>. Write both <code>using namespace</code> lines.  Some names need care. <code>NkScopedLock</code>, <code>NkThreadLocal</code>, <code>NkPromise</code> and <code>NkFuture</code> exist in both namespaces, and the compiler refuses an ambiguous name: write <code>threading::NkScopedLock&lt;NkMutex&gt;</code>, <code>threading::NkThreadLocal&lt;nk_int32&gt;</code> or <code>threading::NkPromise&lt;nk_int32&gt;</code>. In the same way, the <code>NkSpinLock</code> of NKThreading is in <code>nkentseu::memory</code>, and NKCore also has an <code>NkSpinLock</code> in <code>nkentseu</code>: write <code>memory::NkSpinLock</code> for the one of NKThreading.</div>
+<h2 id="a-thread-nkthread">A thread: NkThread</h2>
+<p>A <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkthread"><code>NkThread</code></a> starts as soon as you give it a function. The function receives a <code>void *</code> pointer that you can ignore, as in the example. When you need the result, <code>Join()</code> waits for the thread to end.</p>
+<div class="code" data-exemple="System/NKThreading/fils"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/fils.cpp · demarrer</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Le fil démarre tout de suite. La fonction reçoit un pointeur void : tu peux l&#x27;ignorer.</span>
+nk_int32 resultat = <span class="nu">0</span>;
+<span class="ty">NkThread</span> <span class="fn">fil</span>([&amp;resultat](<span class="kw">void</span> *) {
+	resultat = <span class="nu">6</span> * <span class="nu">7</span>;
+});
+<span class="fn">NkPrintln</span>(<span class="st">&quot;le fil est joignable : {}&quot;</span>, fil.<span class="fn">Joinable</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+fil.<span class="fn">Join</span>(); <span class="cm">// attend la fin du fil</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;résultat écrit par le fil : {}&quot;</span>, resultat);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;après Join, joignable : {}&quot;</span>, fil.<span class="fn">Joinable</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<p>To start several threads, keep them in an array and start them with <code>Start</code>. When each thread writes in its own cell, you do not need a lock.</p>
+<div class="code" data-exemple="System/NKThreading/fils"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/fils.cpp · plusieurs</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Chaque fil écrit dans SA case : aucun fil ne touche la case d&#x27;un autre, donc aucun verrou n&#x27;est nécessaire.</span>
+<span class="kw">constexpr</span> nk_int32 NOMBRE = <span class="nu">4</span>;
+nk_int32 carres[NOMBRE] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+<span class="ty">NkThread</span> fils[NOMBRE];
+<span class="kw">for</span> (nk_int32 numero = <span class="nu">0</span>; numero &lt; NOMBRE; ++numero) {
+	fils[numero].<span class="fn">Start</span>([&amp;carres, numero](<span class="kw">void</span> *) {
+		carres[numero] = numero * numero;
+	});
+}
+<span class="kw">for</span> (nk_int32 numero = <span class="nu">0</span>; numero &lt; NOMBRE; ++numero) {
+	fils[numero].<span class="fn">Join</span>();
+}
+<span class="kw">for</span> (nk_int32 numero = <span class="nu">0</span>; numero &lt; NOMBRE; ++numero) {
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;  carré de {} = {}&quot;</span>, numero, carres[numero]);
+}</pre></div>
+<p><code>GetID()</code> returns the identifier of a thread. <code>NkThread::GetCurrentThreadId()</code> returns the one of the thread that calls it.</p>
+<div class="code" data-exemple="System/NKThreading/fils"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/fils.cpp · identifiant</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Chaque fil a un identifiant. Dans le fil, GetCurrentThreadId() rend le sien.</span>
+<span class="ty">NkThread</span>::ThreadId identifiantVu = <span class="nu">0</span>;
+<span class="ty">NkThread</span> <span class="fn">autre</span>([&amp;identifiantVu](<span class="kw">void</span> *) {
+	identifiantVu = <span class="ty">NkThread</span>::<span class="fn">GetCurrentThreadId</span>();
+});
+<span class="kw">const</span> <span class="ty">NkThread</span>::ThreadId identifiantDuFil = autre.<span class="fn">GetID</span>();
+autre.<span class="fn">Join</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;le fil se voit avec son identifiant : {}&quot;</span>, identifiantVu == identifiantDuFil ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;le fil principal a un autre identifiant : {}&quot;</span>, <span class="ty">NkThread</span>::<span class="fn">GetCurrentThreadId</span>() != identifiantDuFil ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<p>Other functions: <code>Detach()</code> lets the thread live alone, <code>Joinable()</code> tells if you still have to wait for it, <code>SetName(name)</code> gives it a name for the debugger, <code>SetPriority(value)</code> sets its priority between -2 (low) and 2 (high), <code>SetAffinity(core)</code> pins it on one core of the processor.</p>
+<div class="note attention"><span class="nt">A thread you let go</span>If a <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkthread"><code>NkThread</code></a> is destroyed while it is not finished and not joined, it is detached: it goes on alone. If it uses a variable of your function (captured by reference), this variable no longer exists when the function ends. Always call <code>Join()</code> before the end of the block that created the variables.</div>
+<div class="code" data-exemple="System/NKThreading/fils"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/fils.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKThreading) : NkThread, lancer du travail dans un autre fil et l&#x27;attendre.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fils.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkThread.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::threading;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Le fil démarre tout de suite. La fonction reçoit un pointeur void : tu peux l&#x27;ignorer.</span>
+	nk_int32 resultat = <span class="nu">0</span>;
+	<span class="ty">NkThread</span> <span class="fn">fil</span>([&amp;resultat](<span class="kw">void</span> *) {
+		resultat = <span class="nu">6</span> * <span class="nu">7</span>;
+	});
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le fil est joignable : {}&quot;</span>, fil.<span class="fn">Joinable</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	fil.<span class="fn">Join</span>(); <span class="cm">// attend la fin du fil</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;résultat écrit par le fil : {}&quot;</span>, resultat);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Join, joignable : {}&quot;</span>, fil.<span class="fn">Joinable</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// Chaque fil écrit dans SA case : aucun fil ne touche la case d&#x27;un autre, donc aucun verrou n&#x27;est nécessaire.</span>
+	<span class="kw">constexpr</span> nk_int32 NOMBRE = <span class="nu">4</span>;
+	nk_int32 carres[NOMBRE] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+	<span class="ty">NkThread</span> fils[NOMBRE];
+	<span class="kw">for</span> (nk_int32 numero = <span class="nu">0</span>; numero &lt; NOMBRE; ++numero) {
+		fils[numero].<span class="fn">Start</span>([&amp;carres, numero](<span class="kw">void</span> *) {
+			carres[numero] = numero * numero;
+		});
+	}
+	<span class="kw">for</span> (nk_int32 numero = <span class="nu">0</span>; numero &lt; NOMBRE; ++numero) {
+		fils[numero].<span class="fn">Join</span>();
+	}
+	<span class="kw">for</span> (nk_int32 numero = <span class="nu">0</span>; numero &lt; NOMBRE; ++numero) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  carré de {} = {}&quot;</span>, numero, carres[numero]);
+	}
+
+	<span class="cm">// Chaque fil a un identifiant. Dans le fil, GetCurrentThreadId() rend le sien.</span>
+	<span class="ty">NkThread</span>::ThreadId identifiantVu = <span class="nu">0</span>;
+	<span class="ty">NkThread</span> <span class="fn">autre</span>([&amp;identifiantVu](<span class="kw">void</span> *) {
+		identifiantVu = <span class="ty">NkThread</span>::<span class="fn">GetCurrentThreadId</span>();
+	});
+	<span class="kw">const</span> <span class="ty">NkThread</span>::ThreadId identifiantDuFil = autre.<span class="fn">GetID</span>();
+	autre.<span class="fn">Join</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le fil se voit avec son identifiant : {}&quot;</span>, identifiantVu == identifiantDuFil ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le fil principal a un autre identifiant : {}&quot;</span>, <span class="ty">NkThread</span>::<span class="fn">GetCurrentThreadId</span>() != identifiantDuFil ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>le fil est joignable : oui
+résultat écrit par le fil : 42
+après Join, joignable : non
+  carré de 0 = 0
+  carré de 1 = 1
+  carré de 2 = 4
+  carré de 3 = 9
+le fil se voit avec son identifiant : oui
+le fil principal a un autre identifiant : oui</pre></div></div>
+<h2 id="protect-data-nkmutex">Protect data: NkMutex</h2>
+<p>A <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkmutex"><code>NkMutex</code></a> is a lock. <code>Lock()</code> takes it: if another thread holds it, you wait. <code>Unlock()</code> gives it back. If you forget <code>Unlock()</code>, the program blocks, so get into the habit of using <a href="../../../reference/system/nkthreading/nkentseu-threading-nkscopedlock/index.html"><code>NkScopedLock</code></a>: it locks when it is created and unlocks at the end of the block, even if you leave with a <code>return</code>.</p>
+<div class="code" data-exemple="System/NKThreading/verrous"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/verrous.cpp · compteur</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un compteur partagé : le mutex garantit qu&#x27;un seul fil à la fois modifie la valeur.</span>
+<span class="kw">class</span> Compteur {
+	<span class="kw">public</span>:
+		<span class="kw">void</span> <span class="fn">Ajouter</span>() {
+			threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkMutex</span>&gt; <span class="fn">garde</span>(mMutex); <span class="cm">// verrouille ici, déverrouille à la fin du bloc</span>
+			++mValeur;
+		}
+		nk_int32 <span class="fn">Lire</span>() {
+			threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkMutex</span>&gt; <span class="fn">garde</span>(mMutex);
+			<span class="kw">return</span> mValeur;
+		}
+
+	<span class="kw">private</span>:
+		<span class="ty">NkMutex</span> mMutex;
+		nk_int32 mValeur = <span class="nu">0</span>;
+};</pre></div>
+<p>Four threads add 5,000 times each: without a lock, the total would be wrong. With the lock, it is always 20,000.</p>
+<div class="code" data-exemple="System/NKThreading/verrous"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/verrous.cpp · fils</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre>Compteur compteur;
+<span class="kw">constexpr</span> nk_int32 FILS = <span class="nu">4</span>;
+<span class="kw">constexpr</span> nk_int32 TOURS = <span class="nu">5000</span>;
+<span class="ty">NkThread</span> fils[FILS];
+<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; FILS; ++i) {
+	fils[i].<span class="fn">Start</span>([&amp;compteur](<span class="kw">void</span> *) {
+		<span class="kw">for</span> (nk_int32 tour = <span class="nu">0</span>; tour &lt; TOURS; ++tour) {
+			compteur.<span class="fn">Ajouter</span>();
+		}
+	});
+}
+<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; FILS; ++i) {
+	fils[i].<span class="fn">Join</span>();
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;{} fils x {} ajouts = {}&quot;</span>, FILS, TOURS, compteur.<span class="fn">Lire</span>());</pre></div>
+<p>Two functions do not block, or not for long. <code>TryLock()</code> tries once and returns true if you got the lock. <code>TryLockFor(milliseconds)</code> tries during this time.</p>
+<div class="code" data-exemple="System/NKThreading/verrous"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/verrous.cpp · essayer</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="ty">NkMutex</span> mutex;
+mutex.<span class="fn">Lock</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;TryLock quand le mutex est pris : {}&quot;</span>, mutex.<span class="fn">TryLock</span>() ? <span class="st">&quot;réussi&quot;</span> : <span class="st">&quot;refusé&quot;</span>);
+mutex.<span class="fn">Unlock</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;TryLock quand le mutex est libre : {}&quot;</span>, mutex.<span class="fn">TryLock</span>() ? <span class="st">&quot;réussi&quot;</span> : <span class="st">&quot;refusé&quot;</span>);
+mutex.<span class="fn">Unlock</span>();</pre></div>
+<p>The same thread cannot take a <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkmutex"><code>NkMutex</code></a> twice: it would block itself. If one of your functions calls another one and both lock, take a <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkrecursivemutex"><code>NkRecursiveMutex</code></a>: the same thread can take it again, as long as it gives it back the same number of times.</p>
+<div class="code" data-exemple="System/NKThreading/verrous"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/verrous.cpp · recursif</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Une méthode publique en appelle une autre : le même fil reprend le même verrou.</span>
+<span class="cm">// Un NkMutex simple se bloquerait lui-même ; un NkRecursiveMutex le permet.</span>
+<span class="kw">class</span> Compte {
+	<span class="kw">public</span>:
+		<span class="kw">void</span> <span class="fn">Deposer</span>(nk_int32 somme) {
+			threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkRecursiveMutex</span>&gt; <span class="fn">garde</span>(mVerrou);
+			mSolde += somme;
+		}
+		<span class="kw">void</span> <span class="fn">DeposerDeuxFois</span>(nk_int32 somme) {
+			threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkRecursiveMutex</span>&gt; <span class="fn">garde</span>(mVerrou);
+			<span class="fn">Deposer</span>(somme);
+			<span class="fn">Deposer</span>(somme);
+		}
+		nk_int32 <span class="fn">Solde</span>() {
+			threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkRecursiveMutex</span>&gt; <span class="fn">garde</span>(mVerrou);
+			<span class="kw">return</span> mSolde;
+		}
+
+	<span class="kw">private</span>:
+		<span class="ty">NkRecursiveMutex</span> mVerrou;
+		nk_int32 mSolde = <span class="nu">0</span>;
+};</pre></div>
+<div class="code" data-exemple="System/NKThreading/verrous"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/verrous.cpp · recursif_usage</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre>Compte compte;
+compte.<span class="fn">DeposerDeuxFois</span>(<span class="nu">50</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;solde après deux dépôts de 50 : {}&quot;</span>, compte.<span class="fn">Solde</span>());</pre></div>
+<p>For a very short piece of code, <code>memory::NkSpinLock</code> waits by spinning instead of sleeping, with its guard <code>memory::NkScopedSpinLock</code>. It suits a few instructions, not more.</p>
+<div class="code" data-exemple="System/NKThreading/verrous"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/verrous.cpp · spin</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un verrou à attente active : pour une section très courte seulement.</span>
+<span class="cm">// Celui de NKThreading vit dans nkentseu::memory : on écrit memory:: devant le nom,</span>
+<span class="cm">// car NKCore a lui aussi un NkSpinLock dans nkentseu.</span>
+memory::<span class="ty">NkSpinLock</span> verrouCourt;
+nk_int32 total = <span class="nu">0</span>;
+<span class="ty">NkThread</span> <span class="fn">a</span>([&amp;verrouCourt, &amp;total](<span class="kw">void</span> *) {
+	<span class="kw">for</span> (nk_int32 tour = <span class="nu">0</span>; tour &lt; TOURS; ++tour) {
+		memory::<span class="ty">NkScopedSpinLock</span> <span class="fn">garde</span>(verrouCourt);
+		++total;
+	}
+});
+<span class="ty">NkThread</span> <span class="fn">b</span>([&amp;verrouCourt, &amp;total](<span class="kw">void</span> *) {
+	<span class="kw">for</span> (nk_int32 tour = <span class="nu">0</span>; tour &lt; TOURS; ++tour) {
+		memory::<span class="ty">NkScopedSpinLock</span> <span class="fn">garde</span>(verrouCourt);
+		++total;
+	}
+});
+a.<span class="fn">Join</span>();
+b.<span class="fn">Join</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;total avec le verrou court : {}&quot;</span>, total);</pre></div>
+<div class="note attention"><span class="nt">Locks cannot be copied</span><a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkmutex"><code>NkMutex</code></a>, <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkrecursivemutex"><code>NkRecursiveMutex</code></a> and the others can be neither copied nor moved. Put them in the object they protect, as in the example, or pass them by reference.</div>
+<div class="code" data-exemple="System/NKThreading/verrous"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/verrous.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKThreading) : protéger une donnée partagée avec NkMutex, NkScopedLock,</span>
+<span class="cm">// NkRecursiveMutex et NkSpinLock.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à verrous.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkThread.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkMutex.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkScopedLock.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkRecursiveMutex.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkSpinLock.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::threading;
+
+<span class="cm">// Un compteur partagé : le mutex garantit qu&#x27;un seul fil à la fois modifie la valeur.</span>
+<span class="kw">class</span> Compteur {
+	<span class="kw">public</span>:
+		<span class="kw">void</span> <span class="fn">Ajouter</span>() {
+			threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkMutex</span>&gt; <span class="fn">garde</span>(mMutex); <span class="cm">// verrouille ici, déverrouille à la fin du bloc</span>
+			++mValeur;
+		}
+		nk_int32 <span class="fn">Lire</span>() {
+			threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkMutex</span>&gt; <span class="fn">garde</span>(mMutex);
+			<span class="kw">return</span> mValeur;
+		}
+
+	<span class="kw">private</span>:
+		<span class="ty">NkMutex</span> mMutex;
+		nk_int32 mValeur = <span class="nu">0</span>;
+};
+
+<span class="cm">// Une méthode publique en appelle une autre : le même fil reprend le même verrou.</span>
+<span class="cm">// Un NkMutex simple se bloquerait lui-même ; un NkRecursiveMutex le permet.</span>
+<span class="kw">class</span> Compte {
+	<span class="kw">public</span>:
+		<span class="kw">void</span> <span class="fn">Deposer</span>(nk_int32 somme) {
+			threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkRecursiveMutex</span>&gt; <span class="fn">garde</span>(mVerrou);
+			mSolde += somme;
+		}
+		<span class="kw">void</span> <span class="fn">DeposerDeuxFois</span>(nk_int32 somme) {
+			threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkRecursiveMutex</span>&gt; <span class="fn">garde</span>(mVerrou);
+			<span class="fn">Deposer</span>(somme);
+			<span class="fn">Deposer</span>(somme);
+		}
+		nk_int32 <span class="fn">Solde</span>() {
+			threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkRecursiveMutex</span>&gt; <span class="fn">garde</span>(mVerrou);
+			<span class="kw">return</span> mSolde;
+		}
+
+	<span class="kw">private</span>:
+		<span class="ty">NkRecursiveMutex</span> mVerrou;
+		nk_int32 mSolde = <span class="nu">0</span>;
+};
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	Compteur compteur;
+	<span class="kw">constexpr</span> nk_int32 FILS = <span class="nu">4</span>;
+	<span class="kw">constexpr</span> nk_int32 TOURS = <span class="nu">5000</span>;
+	<span class="ty">NkThread</span> fils[FILS];
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; FILS; ++i) {
+		fils[i].<span class="fn">Start</span>([&amp;compteur](<span class="kw">void</span> *) {
+			<span class="kw">for</span> (nk_int32 tour = <span class="nu">0</span>; tour &lt; TOURS; ++tour) {
+				compteur.<span class="fn">Ajouter</span>();
+			}
+		});
+	}
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; FILS; ++i) {
+		fils[i].<span class="fn">Join</span>();
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{} fils x {} ajouts = {}&quot;</span>, FILS, TOURS, compteur.<span class="fn">Lire</span>());
+
+	<span class="ty">NkMutex</span> mutex;
+	mutex.<span class="fn">Lock</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;TryLock quand le mutex est pris : {}&quot;</span>, mutex.<span class="fn">TryLock</span>() ? <span class="st">&quot;réussi&quot;</span> : <span class="st">&quot;refusé&quot;</span>);
+	mutex.<span class="fn">Unlock</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;TryLock quand le mutex est libre : {}&quot;</span>, mutex.<span class="fn">TryLock</span>() ? <span class="st">&quot;réussi&quot;</span> : <span class="st">&quot;refusé&quot;</span>);
+	mutex.<span class="fn">Unlock</span>();
+
+	Compte compte;
+	compte.<span class="fn">DeposerDeuxFois</span>(<span class="nu">50</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;solde après deux dépôts de 50 : {}&quot;</span>, compte.<span class="fn">Solde</span>());
+
+	<span class="cm">// Un verrou à attente active : pour une section très courte seulement.</span>
+	<span class="cm">// Celui de NKThreading vit dans nkentseu::memory : on écrit memory:: devant le nom,</span>
+	<span class="cm">// car NKCore a lui aussi un NkSpinLock dans nkentseu.</span>
+	memory::<span class="ty">NkSpinLock</span> verrouCourt;
+	nk_int32 total = <span class="nu">0</span>;
+	<span class="ty">NkThread</span> <span class="fn">a</span>([&amp;verrouCourt, &amp;total](<span class="kw">void</span> *) {
+		<span class="kw">for</span> (nk_int32 tour = <span class="nu">0</span>; tour &lt; TOURS; ++tour) {
+			memory::<span class="ty">NkScopedSpinLock</span> <span class="fn">garde</span>(verrouCourt);
+			++total;
+		}
+	});
+	<span class="ty">NkThread</span> <span class="fn">b</span>([&amp;verrouCourt, &amp;total](<span class="kw">void</span> *) {
+		<span class="kw">for</span> (nk_int32 tour = <span class="nu">0</span>; tour &lt; TOURS; ++tour) {
+			memory::<span class="ty">NkScopedSpinLock</span> <span class="fn">garde</span>(verrouCourt);
+			++total;
+		}
+	});
+	a.<span class="fn">Join</span>();
+	b.<span class="fn">Join</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;total avec le verrou court : {}&quot;</span>, total);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>4 fils x 5000 ajouts = 20000
+TryLock quand le mutex est pris : refusé
+TryLock quand le mutex est libre : réussi
+solde après deux dépôts de 50 : 100
+total avec le verrou court : 10000</pre></div></div>
+<h2 id="many-readers-one-writer-nkreaderwriterlock">Many readers, one writer: NkReaderWriterLock</h2>
+<p>When data is read often and changed rarely, a <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkmutex"><code>NkMutex</code></a> makes the readers wait for nothing. A <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkreaderwriterlock"><code>NkReaderWriterLock</code></a> lets several readers in together, but only one writer. <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkreadlock"><code>NkReadLock</code></a> takes the lock for reading, <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkwritelock"><code>NkWriteLock</code></a> for writing, and each gives it back at the end of the block.</p>
+<div class="code" data-exemple="System/NKThreading/lecture_ecriture"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/lecture_ecriture.cpp · reglage</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un réglage lu souvent et changé rarement. Les lecteurs se partagent le verrou ; l&#x27;écrivain l&#x27;a pour lui seul.</span>
+<span class="kw">class</span> Reglage {
+	<span class="kw">public</span>:
+		nk_int32 <span class="fn">Lire</span>() {
+			<span class="ty">NkReadLock</span> <span class="fn">garde</span>(mVerrou); <span class="cm">// lecture : plusieurs fils en même temps</span>
+			<span class="kw">return</span> mValeur;
+		}
+		<span class="kw">void</span> <span class="fn">Changer</span>(nk_int32 nouvelle) {
+			<span class="ty">NkWriteLock</span> <span class="fn">garde</span>(mVerrou); <span class="cm">// écriture : un seul fil, sans lecteur</span>
+			mValeur = nouvelle;
+		}
+
+	<span class="kw">private</span>:
+		<span class="ty">NkReaderWriterLock</span> mVerrou;
+		nk_int32 mValeur = <span class="nu">1</span>;
+};</pre></div>
+<div class="code" data-exemple="System/NKThreading/lecture_ecriture"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/lecture_ecriture.cpp · usage</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre>Reglage reglage;
+<span class="fn">NkPrintln</span>(<span class="st">&quot;valeur au départ : {}&quot;</span>, reglage.<span class="fn">Lire</span>());
+reglage.<span class="fn">Changer</span>(<span class="nu">5</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;valeur après Changer(5) : {}&quot;</span>, reglage.<span class="fn">Lire</span>());
+
+<span class="cm">// Trois lecteurs lisent en même temps : la somme de leurs lectures est connue.</span>
+nk_int32 lectures[<span class="nu">3</span>] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+<span class="ty">NkThread</span> lecteurs[<span class="nu">3</span>];
+<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+	lecteurs[i].<span class="fn">Start</span>([&amp;reglage, &amp;lectures, i](<span class="kw">void</span> *) {
+		lectures[i] = reglage.<span class="fn">Lire</span>();
+	});
+}
+<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+	lecteurs[i].<span class="fn">Join</span>();
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;lectures des trois fils : {} {} {}&quot;</span>, lectures[<span class="nu">0</span>], lectures[<span class="nu">1</span>], lectures[<span class="nu">2</span>]);</pre></div>
+<p>By hand: <code>LockRead()</code>, <code>UnlockRead()</code>, <code>LockWrite()</code>, <code>UnlockWrite()</code>, and the versions <code>TryLockRead()</code> and <code>TryLockWrite()</code> that return true or false without waiting.</p>
+<div class="code" data-exemple="System/NKThreading/lecture_ecriture"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/lecture_ecriture.cpp · essayer</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="ty">NkReaderWriterLock</span> verrou;
+verrou.<span class="fn">LockRead</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;un deuxième lecteur entre : {}&quot;</span>, verrou.<span class="fn">TryLockRead</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+verrou.<span class="fn">UnlockRead</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;un écrivain entre pendant la lecture : {}&quot;</span>, verrou.<span class="fn">TryLockWrite</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+verrou.<span class="fn">UnlockRead</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;un écrivain entre quand tout est libre : {}&quot;</span>, verrou.<span class="fn">TryLockWrite</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;un lecteur entre pendant l&#x27;écriture : {}&quot;</span>, verrou.<span class="fn">TryLockRead</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+verrou.<span class="fn">UnlockWrite</span>();</pre></div>
+<p>The names <code>NkSharedMutex</code>, <code>NkSharedLock</code> and <code>NkUniqueLock</code> are other names for <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkreaderwriterlock"><code>NkReaderWriterLock</code></a>, <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkreadlock"><code>NkReadLock</code></a> and <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkwritelock"><code>NkWriteLock</code></a>.</p>
+<div class="code" data-exemple="System/NKThreading/lecture_ecriture"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/lecture_ecriture.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKThreading) : beaucoup de lecteurs, un seul écrivain, avec NkReaderWriterLock.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à lecture_ecriture.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkThread.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/Synchronization/NkReaderWriterLock.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::threading;
+
+<span class="cm">// Un réglage lu souvent et changé rarement. Les lecteurs se partagent le verrou ; l&#x27;écrivain l&#x27;a pour lui seul.</span>
+<span class="kw">class</span> Reglage {
+	<span class="kw">public</span>:
+		nk_int32 <span class="fn">Lire</span>() {
+			<span class="ty">NkReadLock</span> <span class="fn">garde</span>(mVerrou); <span class="cm">// lecture : plusieurs fils en même temps</span>
+			<span class="kw">return</span> mValeur;
+		}
+		<span class="kw">void</span> <span class="fn">Changer</span>(nk_int32 nouvelle) {
+			<span class="ty">NkWriteLock</span> <span class="fn">garde</span>(mVerrou); <span class="cm">// écriture : un seul fil, sans lecteur</span>
+			mValeur = nouvelle;
+		}
+
+	<span class="kw">private</span>:
+		<span class="ty">NkReaderWriterLock</span> mVerrou;
+		nk_int32 mValeur = <span class="nu">1</span>;
+};
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	Reglage reglage;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;valeur au départ : {}&quot;</span>, reglage.<span class="fn">Lire</span>());
+	reglage.<span class="fn">Changer</span>(<span class="nu">5</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;valeur après Changer(5) : {}&quot;</span>, reglage.<span class="fn">Lire</span>());
+
+	<span class="cm">// Trois lecteurs lisent en même temps : la somme de leurs lectures est connue.</span>
+	nk_int32 lectures[<span class="nu">3</span>] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+	<span class="ty">NkThread</span> lecteurs[<span class="nu">3</span>];
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+		lecteurs[i].<span class="fn">Start</span>([&amp;reglage, &amp;lectures, i](<span class="kw">void</span> *) {
+			lectures[i] = reglage.<span class="fn">Lire</span>();
+		});
+	}
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+		lecteurs[i].<span class="fn">Join</span>();
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;lectures des trois fils : {} {} {}&quot;</span>, lectures[<span class="nu">0</span>], lectures[<span class="nu">1</span>], lectures[<span class="nu">2</span>]);
+
+	<span class="ty">NkReaderWriterLock</span> verrou;
+	verrou.<span class="fn">LockRead</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;un deuxième lecteur entre : {}&quot;</span>, verrou.<span class="fn">TryLockRead</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	verrou.<span class="fn">UnlockRead</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;un écrivain entre pendant la lecture : {}&quot;</span>, verrou.<span class="fn">TryLockWrite</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	verrou.<span class="fn">UnlockRead</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;un écrivain entre quand tout est libre : {}&quot;</span>, verrou.<span class="fn">TryLockWrite</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;un lecteur entre pendant l&#x27;écriture : {}&quot;</span>, verrou.<span class="fn">TryLockRead</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	verrou.<span class="fn">UnlockWrite</span>();
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>valeur au départ : 1
+valeur après Changer(5) : 5
+lectures des trois fils : 5 5 5
+un deuxième lecteur entre : oui
+un écrivain entre pendant la lecture : non
+un écrivain entre quand tout est libre : oui
+un lecteur entre pendant l&#x27;écriture : non</pre></div></div>
+<h2 id="wait-for-a-signal">Wait for a signal</h2>
+<h3 id="nkconditionvariable">NkConditionVariable</h3>
+<p>A <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkconditionvariable"><code>NkConditionVariable</code></a> puts a thread to sleep until another one wakes it. You use it with a <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkmutex"><code>NkMutex</code></a> and a <a href="../../../reference/system/nkthreading/nkentseu-threading-nkscopedlockmutex/index.html"><code>NkScopedLockMutex</code></a>, the guard that <code>Wait</code> expects. <code>WaitUntil(guard, condition)</code> puts the thread back to sleep while the condition is false. <code>NotifyOne()</code> wakes one thread, <code>NotifyAll()</code> wakes them all. <code>WaitFor(guard, milliseconds)</code> waits at most this time.</p>
+<div class="code" data-exemple="System/NKThreading/attendre"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/attendre.cpp · condition</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un fil attend qu&#x27;une donnée soit prête. Le mutex protège la donnée, la condition réveille l&#x27;attendeur.</span>
+<span class="ty">NkMutex</span> mutex;
+<span class="ty">NkConditionVariable</span> condition;
+nk_bool prete = <span class="kw">false</span>;
+nk_int32 donnee = <span class="nu">0</span>;
+
+<span class="ty">NkThread</span> <span class="fn">attendeur</span>([&amp;](<span class="kw">void</span> *) {
+	<span class="ty">NkScopedLockMutex</span> <span class="fn">garde</span>(mutex);
+	condition.<span class="fn">WaitUntil</span>(garde, [&amp;]() { <span class="kw">return</span> prete; }); <span class="cm">// rendort le fil tant que prete est faux</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;l&#x27;attendeur lit la donnée : {}&quot;</span>, donnee);
+});
+
+{
+	<span class="ty">NkScopedLockMutex</span> <span class="fn">garde</span>(mutex);
+	donnee = <span class="nu">123</span>;
+	prete = <span class="kw">true</span>;
+}
+condition.<span class="fn">NotifyOne</span>(); <span class="cm">// réveille un fil qui attend</span>
+attendeur.<span class="fn">Join</span>();</pre></div>
+<div class="note attention"><span class="nt">A special guard</span><a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkconditionvariable"><code>NkConditionVariable</code></a> asks for a <a href="../../../reference/system/nkthreading/nkentseu-threading-nkscopedlockmutex/index.html"><code>NkScopedLockMutex</code></a>. A <code>NkScopedLock&lt;NkMutex&gt;</code> does not fit here.</div>
+<h3 id="nkevent">NkEvent</h3>
+<p>A <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkevent"><code>NkEvent</code></a> is a flag you can wait for. <code>Set()</code> raises it, <code>Wait(delay)</code> waits until it is raised and returns true, or false if the delay has passed. <code>IsSignaled()</code> looks without waiting. By default, a successful <code>Wait</code> puts the flag back down. To keep it raised, create it with <code>NkEvent event(true);</code>. <code>Reset()</code> lowers it, <code>Pulse()</code> only wakes the threads that are already waiting.</p>
+<div class="code" data-exemple="System/NKThreading/attendre"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/attendre.cpp · evenement</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un NkEvent est un drapeau qu&#x27;on peut attendre. Par défaut, il se remet à zéro tout seul après un Wait.</span>
+<span class="ty">NkEvent</span> evenement;
+<span class="fn">NkPrintln</span>(<span class="st">&quot;avant Set, signalé : {}&quot;</span>, evenement.<span class="fn">IsSignaled</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Wait(10) sans signal : {}&quot;</span>, evenement.<span class="fn">Wait</span>(<span class="nu">10</span>) ? <span class="st">&quot;signalé&quot;</span> : <span class="st">&quot;délai dépassé&quot;</span>);
+evenement.<span class="fn">Set</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;après Set, signalé : {}&quot;</span>, evenement.<span class="fn">IsSignaled</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;Wait(10) après Set : {}&quot;</span>, evenement.<span class="fn">Wait</span>(<span class="nu">10</span>) ? <span class="st">&quot;signalé&quot;</span> : <span class="st">&quot;délai dépassé&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;après ce Wait, signalé : {}&quot;</span>, evenement.<span class="fn">IsSignaled</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<h3 id="nklatch">NkLatch</h3>
+<p>A <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nklatch"><code>NkLatch</code></a> has a starting counter. Each thread calls <code>CountDown()</code> when it is done. <code>Wait()</code> waits until the counter reaches zero. The counter never goes back up: a latch is used only once.</p>
+<div class="code" data-exemple="System/NKThreading/attendre"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/attendre.cpp · loquet</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un NkLatch attend que N fils aient fini leur part. Le compteur ne remonte jamais.</span>
+<span class="ty">NkLatch</span> <span class="fn">loquet</span>(<span class="nu">3</span>);
+nk_int32 parts[<span class="nu">3</span>] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+<span class="ty">NkThread</span> travailleurs[<span class="nu">3</span>];
+<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+	travailleurs[i].<span class="fn">Start</span>([&amp;loquet, &amp;parts, i](<span class="kw">void</span> *) {
+		parts[i] = (i + <span class="nu">1</span>) * <span class="nu">10</span>;
+		loquet.<span class="fn">CountDown</span>();
+	});
+}
+(<span class="kw">void</span>)loquet.<span class="fn">Wait</span>(); <span class="cm">// rend vrai quand le compteur est à zéro</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;loquet prêt : {}, somme des parts : {}&quot;</span>, loquet.<span class="fn">IsReady</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>, parts[<span class="nu">0</span>] + parts[<span class="nu">1</span>] + parts[<span class="nu">2</span>]);
+<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+	travailleurs[i].<span class="fn">Join</span>();
+}</pre></div>
+<h3 id="nkbarrier">NkBarrier</h3>
+<p>A <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkbarrier"><code>NkBarrier</code></a> is made for an exact number of threads. Each one calls <code>Wait()</code>, and nobody goes on before all have arrived. <code>Wait()</code> returns true for one thread only, the last to arrive: it can do a common job. The barrier is then ready for the next phase.</p>
+<div class="code" data-exemple="System/NKThreading/attendre"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/attendre.cpp · barriere</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Une NkBarrier fait attendre tous les fils au même endroit. Wait rend vrai pour UN seul fil par phase.</span>
+<span class="ty">NkBarrier</span> <span class="fn">barriere</span>(<span class="nu">3</span>);
+nk_int32 phase1[<span class="nu">3</span>] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+nk_int32 sommesVues[<span class="nu">3</span>] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+nk_int32 chefs[<span class="nu">3</span>] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+<span class="ty">NkThread</span> equipe[<span class="nu">3</span>];
+<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+	equipe[i].<span class="fn">Start</span>([&amp;barriere, &amp;phase1, &amp;sommesVues, &amp;chefs, i](<span class="kw">void</span> *) {
+		phase1[i] = i + <span class="nu">1</span>;               <span class="cm">// phase 1 : chacun écrit sa valeur</span>
+		chefs[i] = barriere.<span class="fn">Wait</span>() ? <span class="nu">1</span> : <span class="nu">0</span>; <span class="cm">// tous attendent ici</span>
+		sommesVues[i] = phase1[<span class="nu">0</span>] + phase1[<span class="nu">1</span>] + phase1[<span class="nu">2</span>]; <span class="cm">// phase 2 : tout le monde voit les trois valeurs</span>
+	});
+}
+<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+	equipe[i].<span class="fn">Join</span>();
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;sommes vues : {} {} {}&quot;</span>, sommesVues[<span class="nu">0</span>], sommesVues[<span class="nu">1</span>], sommesVues[<span class="nu">2</span>]);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;fils qui ont reçu vrai : {}&quot;</span>, chefs[<span class="nu">0</span>] + chefs[<span class="nu">1</span>] + chefs[<span class="nu">2</span>]);</pre></div>
+<div class="note attention"><span class="nt">The right number of threads</span>If you create a <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkbarrier"><code>NkBarrier</code></a> for 3 threads and only 2 arrive, they wait forever. Count your threads first.</div>
+<h3 id="nksemaphore">NkSemaphore</h3>
+<p>A <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nksemaphore"><code>NkSemaphore</code></a> counts free places. <code>Acquire()</code> takes a place and waits if there are none left. <code>TryAcquire()</code> tries without waiting, <code>TryAcquireFor(delay)</code> tries during a delay. <code>Release()</code> gives places back and returns false if that would go over the maximum given to the constructor. <code>GetCount()</code> tells how many places are free.</p>
+<div class="code" data-exemple="System/NKThreading/attendre"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/attendre.cpp · semaphore</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un NkSemaphore compte des places libres. Ici, deux places au départ.</span>
+<span class="ty">NkSemaphore</span> <span class="fn">places</span>(<span class="nu">2</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;première place : {}&quot;</span>, places.<span class="fn">TryAcquire</span>() ? <span class="st">&quot;prise&quot;</span> : <span class="st">&quot;aucune&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;deuxième place : {}&quot;</span>, places.<span class="fn">TryAcquire</span>() ? <span class="st">&quot;prise&quot;</span> : <span class="st">&quot;aucune&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;troisième place : {}&quot;</span>, places.<span class="fn">TryAcquire</span>() ? <span class="st">&quot;prise&quot;</span> : <span class="st">&quot;aucune&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;TryAcquireFor(10) sans place : {}&quot;</span>, places.<span class="fn">TryAcquireFor</span>(<span class="nu">10</span>) ? <span class="st">&quot;prise&quot;</span> : <span class="st">&quot;délai dépassé&quot;</span>);
+(<span class="kw">void</span>)places.<span class="fn">Release</span>(); <span class="cm">// rend une place</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;places libres : {}&quot;</span>, places.<span class="fn">GetCount</span>());</pre></div>
+<div class="code" data-exemple="System/NKThreading/attendre"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/attendre.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKThreading) : faire attendre un fil jusqu&#x27;à un signal, avec NkConditionVariable,</span>
+<span class="cm">// NkEvent, NkLatch, NkBarrier et NkSemaphore.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à attendre.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkThread.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkMutex.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkScopedLock.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkConditionVariable.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkSemaphore.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/Synchronization/NkEvent.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/Synchronization/NkLatch.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/Synchronization/NkBarrier.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::threading;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Un fil attend qu&#x27;une donnée soit prête. Le mutex protège la donnée, la condition réveille l&#x27;attendeur.</span>
+	<span class="ty">NkMutex</span> mutex;
+	<span class="ty">NkConditionVariable</span> condition;
+	nk_bool prete = <span class="kw">false</span>;
+	nk_int32 donnee = <span class="nu">0</span>;
+
+	<span class="ty">NkThread</span> <span class="fn">attendeur</span>([&amp;](<span class="kw">void</span> *) {
+		<span class="ty">NkScopedLockMutex</span> <span class="fn">garde</span>(mutex);
+		condition.<span class="fn">WaitUntil</span>(garde, [&amp;]() { <span class="kw">return</span> prete; }); <span class="cm">// rendort le fil tant que prete est faux</span>
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;l&#x27;attendeur lit la donnée : {}&quot;</span>, donnee);
+	});
+
+	{
+		<span class="ty">NkScopedLockMutex</span> <span class="fn">garde</span>(mutex);
+		donnee = <span class="nu">123</span>;
+		prete = <span class="kw">true</span>;
+	}
+	condition.<span class="fn">NotifyOne</span>(); <span class="cm">// réveille un fil qui attend</span>
+	attendeur.<span class="fn">Join</span>();
+
+	<span class="cm">// Un NkEvent est un drapeau qu&#x27;on peut attendre. Par défaut, il se remet à zéro tout seul après un Wait.</span>
+	<span class="ty">NkEvent</span> evenement;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;avant Set, signalé : {}&quot;</span>, evenement.<span class="fn">IsSignaled</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Wait(10) sans signal : {}&quot;</span>, evenement.<span class="fn">Wait</span>(<span class="nu">10</span>) ? <span class="st">&quot;signalé&quot;</span> : <span class="st">&quot;délai dépassé&quot;</span>);
+	evenement.<span class="fn">Set</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Set, signalé : {}&quot;</span>, evenement.<span class="fn">IsSignaled</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;Wait(10) après Set : {}&quot;</span>, evenement.<span class="fn">Wait</span>(<span class="nu">10</span>) ? <span class="st">&quot;signalé&quot;</span> : <span class="st">&quot;délai dépassé&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après ce Wait, signalé : {}&quot;</span>, evenement.<span class="fn">IsSignaled</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// Un NkLatch attend que N fils aient fini leur part. Le compteur ne remonte jamais.</span>
+	<span class="ty">NkLatch</span> <span class="fn">loquet</span>(<span class="nu">3</span>);
+	nk_int32 parts[<span class="nu">3</span>] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+	<span class="ty">NkThread</span> travailleurs[<span class="nu">3</span>];
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+		travailleurs[i].<span class="fn">Start</span>([&amp;loquet, &amp;parts, i](<span class="kw">void</span> *) {
+			parts[i] = (i + <span class="nu">1</span>) * <span class="nu">10</span>;
+			loquet.<span class="fn">CountDown</span>();
+		});
+	}
+	(<span class="kw">void</span>)loquet.<span class="fn">Wait</span>(); <span class="cm">// rend vrai quand le compteur est à zéro</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;loquet prêt : {}, somme des parts : {}&quot;</span>, loquet.<span class="fn">IsReady</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>, parts[<span class="nu">0</span>] + parts[<span class="nu">1</span>] + parts[<span class="nu">2</span>]);
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+		travailleurs[i].<span class="fn">Join</span>();
+	}
+
+	<span class="cm">// Une NkBarrier fait attendre tous les fils au même endroit. Wait rend vrai pour UN seul fil par phase.</span>
+	<span class="ty">NkBarrier</span> <span class="fn">barriere</span>(<span class="nu">3</span>);
+	nk_int32 phase1[<span class="nu">3</span>] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+	nk_int32 sommesVues[<span class="nu">3</span>] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+	nk_int32 chefs[<span class="nu">3</span>] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+	<span class="ty">NkThread</span> equipe[<span class="nu">3</span>];
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+		equipe[i].<span class="fn">Start</span>([&amp;barriere, &amp;phase1, &amp;sommesVues, &amp;chefs, i](<span class="kw">void</span> *) {
+			phase1[i] = i + <span class="nu">1</span>;               <span class="cm">// phase 1 : chacun écrit sa valeur</span>
+			chefs[i] = barriere.<span class="fn">Wait</span>() ? <span class="nu">1</span> : <span class="nu">0</span>; <span class="cm">// tous attendent ici</span>
+			sommesVues[i] = phase1[<span class="nu">0</span>] + phase1[<span class="nu">1</span>] + phase1[<span class="nu">2</span>]; <span class="cm">// phase 2 : tout le monde voit les trois valeurs</span>
+		});
+	}
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; ++i) {
+		equipe[i].<span class="fn">Join</span>();
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;sommes vues : {} {} {}&quot;</span>, sommesVues[<span class="nu">0</span>], sommesVues[<span class="nu">1</span>], sommesVues[<span class="nu">2</span>]);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;fils qui ont reçu vrai : {}&quot;</span>, chefs[<span class="nu">0</span>] + chefs[<span class="nu">1</span>] + chefs[<span class="nu">2</span>]);
+
+	<span class="cm">// Un NkSemaphore compte des places libres. Ici, deux places au départ.</span>
+	<span class="ty">NkSemaphore</span> <span class="fn">places</span>(<span class="nu">2</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;première place : {}&quot;</span>, places.<span class="fn">TryAcquire</span>() ? <span class="st">&quot;prise&quot;</span> : <span class="st">&quot;aucune&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;deuxième place : {}&quot;</span>, places.<span class="fn">TryAcquire</span>() ? <span class="st">&quot;prise&quot;</span> : <span class="st">&quot;aucune&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;troisième place : {}&quot;</span>, places.<span class="fn">TryAcquire</span>() ? <span class="st">&quot;prise&quot;</span> : <span class="st">&quot;aucune&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;TryAcquireFor(10) sans place : {}&quot;</span>, places.<span class="fn">TryAcquireFor</span>(<span class="nu">10</span>) ? <span class="st">&quot;prise&quot;</span> : <span class="st">&quot;délai dépassé&quot;</span>);
+	(<span class="kw">void</span>)places.<span class="fn">Release</span>(); <span class="cm">// rend une place</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;places libres : {}&quot;</span>, places.<span class="fn">GetCount</span>());
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>l&#x27;attendeur lit la donnée : 123
+avant Set, signalé : non
+Wait(10) sans signal : délai dépassé
+après Set, signalé : oui
+Wait(10) après Set : signalé
+après ce Wait, signalé : non
+loquet prêt : oui, somme des parts : 60
+sommes vues : 6 6 6
+fils qui ont reçu vrai : 1
+première place : prise
+deuxième place : prise
+troisième place : aucune
+TryAcquireFor(10) sans place : délai dépassé
+places libres : 1</pre></div></div>
+<h2 id="a-pool-of-threads-nkthreadpool">A pool of threads: NkThreadPool</h2>
+<p>Creating a thread takes time. A <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkthreadpool"><code>NkThreadPool</code></a> creates its threads once, then gives them tasks. <code>Enqueue(task)</code> adds a task: a function without parameters. <code>Join()</code> waits until all tasks are done. <code>GetNumWorkers()</code> tells how many threads it has, <code>GetTasksCompleted()</code> how many tasks are finished. With <code>NkThreadPool pool(0)</code> or no number, the pool takes as many threads as your processor has logical cores.</p>
+<div class="code" data-exemple="System/NKThreading/pool"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/pool.cpp · taches</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un pool de 2 fils. Enqueue donne une tâche ; Join attend que toutes les tâches soient finies.</span>
+<span class="ty">NkThreadPool</span> <span class="fn">pool</span>(<span class="nu">2</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;nombre de fils du pool : {}&quot;</span>, pool.<span class="fn">GetNumWorkers</span>());
+
+<span class="ty">NkMutex</span> mutex;
+nk_int32 somme = <span class="nu">0</span>;
+<span class="kw">for</span> (nk_int32 i = <span class="nu">1</span>; i &lt;= <span class="nu">10</span>; ++i) {
+	pool.<span class="fn">Enqueue</span>([&amp;mutex, &amp;somme, i]() {
+		threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkMutex</span>&gt; <span class="fn">garde</span>(mutex);
+		somme += i;
+	});
+}
+pool.<span class="fn">Join</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;somme de 1 à 10 calculée par le pool : {}&quot;</span>, somme);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;tâches terminées : {}&quot;</span>, pool.<span class="fn">GetTasksCompleted</span>());</pre></div>
+<p><code>ParallelFor(count, function)</code> calls your function for each index from 0 to <code>count - 1</code>, spread over the threads. It returns at once: call <code>Join()</code> to wait for the end. The third parameter, <code>grainSize</code>, groups several indexes in one task.</p>
+<div class="code" data-exemple="System/NKThreading/pool"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/pool.cpp · boucle</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// ParallelFor coupe une boucle entre les fils. Chaque indice écrit sa propre case : pas de verrou.</span>
+<span class="kw">constexpr</span> nk_size TAILLE = <span class="nu">8</span>;
+nk_int32 doubles[TAILLE] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+pool.<span class="fn">ParallelFor</span>(TAILLE, [&amp;doubles](nk_size indice) {
+	doubles[indice] = <span class="kw">static_cast</span>&lt;nk_int32&gt;(indice) * <span class="nu">2</span>;
+});
+pool.<span class="fn">Join</span>();
+nk_int32 total = <span class="nu">0</span>;
+<span class="kw">for</span> (nk_size i = <span class="nu">0</span>; i &lt; TAILLE; ++i) {
+	total += doubles[i];
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;doubles : {} {} {} {} {} {} {} {}&quot;</span>, doubles[<span class="nu">0</span>], doubles[<span class="nu">1</span>], doubles[<span class="nu">2</span>], doubles[<span class="nu">3</span>], doubles[<span class="nu">4</span>], doubles[<span class="nu">5</span>], doubles[<span class="nu">6</span>], doubles[<span class="nu">7</span>]);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;total : {}&quot;</span>, total);</pre></div>
+<p><code>Shutdown()</code> stops the pool. The destructor does it too. A task added after the stop is ignored, with no message.</p>
+<div class="code" data-exemple="System/NKThreading/pool"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/pool.cpp · arret</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Shutdown arrête le pool. Le destructeur l&#x27;appelle aussi : tu n&#x27;as pas besoin de l&#x27;écrire.</span>
+pool.<span class="fn">Shutdown</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;pool arrêté&quot;</span>);</pre></div>
+<p><code>NkThreadPool::GetGlobal()</code> returns a pool shared by the whole program, created at the first call.</p>
+<div class="code" data-exemple="System/NKThreading/pool"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/pool.cpp · global</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Un pool commun à tout le programme existe déjà : GetGlobal().</span>
+nk_int32 vu = <span class="nu">0</span>;
+<span class="ty">NkThreadPool</span>::<span class="fn">GetGlobal</span>().<span class="fn">Enqueue</span>([&amp;vu]() {
+	vu = <span class="nu">99</span>;
+});
+<span class="ty">NkThreadPool</span>::<span class="fn">GetGlobal</span>().<span class="fn">Join</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;le pool global a écrit : {}&quot;</span>, vu);</pre></div>
+<p>Other functions tune the tasks: <code>EnqueuePriority(task, priority)</code> (priority from -2 to 2), <code>EnqueueAffinity(task, core)</code>, <code>SetWorkerPriority(value)</code> and <code>GetQueueSize()</code>.</p>
+<div class="note attention"><span class="nt">ParallelFor copies your function</span>Each task receives a copy of the function. If it changes a variable, capture it by reference (<code>[&amp;total]</code>) and protect it with a lock, or write each index in its own cell, as in the example.</div>
+<div class="code" data-exemple="System/NKThreading/pool"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/pool.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKThreading) : NkThreadPool, des fils déjà prêts à qui on donne des tâches.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à pool.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkThreadPool.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkMutex.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkScopedLock.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::threading;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Un pool de 2 fils. Enqueue donne une tâche ; Join attend que toutes les tâches soient finies.</span>
+	<span class="ty">NkThreadPool</span> <span class="fn">pool</span>(<span class="nu">2</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;nombre de fils du pool : {}&quot;</span>, pool.<span class="fn">GetNumWorkers</span>());
+
+	<span class="ty">NkMutex</span> mutex;
+	nk_int32 somme = <span class="nu">0</span>;
+	<span class="kw">for</span> (nk_int32 i = <span class="nu">1</span>; i &lt;= <span class="nu">10</span>; ++i) {
+		pool.<span class="fn">Enqueue</span>([&amp;mutex, &amp;somme, i]() {
+			threading::<span class="ty">NkScopedLock</span>&lt;<span class="ty">NkMutex</span>&gt; <span class="fn">garde</span>(mutex);
+			somme += i;
+		});
+	}
+	pool.<span class="fn">Join</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;somme de 1 à 10 calculée par le pool : {}&quot;</span>, somme);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;tâches terminées : {}&quot;</span>, pool.<span class="fn">GetTasksCompleted</span>());
+
+	<span class="cm">// ParallelFor coupe une boucle entre les fils. Chaque indice écrit sa propre case : pas de verrou.</span>
+	<span class="kw">constexpr</span> nk_size TAILLE = <span class="nu">8</span>;
+	nk_int32 doubles[TAILLE] = {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>};
+	pool.<span class="fn">ParallelFor</span>(TAILLE, [&amp;doubles](nk_size indice) {
+		doubles[indice] = <span class="kw">static_cast</span>&lt;nk_int32&gt;(indice) * <span class="nu">2</span>;
+	});
+	pool.<span class="fn">Join</span>();
+	nk_int32 total = <span class="nu">0</span>;
+	<span class="kw">for</span> (nk_size i = <span class="nu">0</span>; i &lt; TAILLE; ++i) {
+		total += doubles[i];
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;doubles : {} {} {} {} {} {} {} {}&quot;</span>, doubles[<span class="nu">0</span>], doubles[<span class="nu">1</span>], doubles[<span class="nu">2</span>], doubles[<span class="nu">3</span>], doubles[<span class="nu">4</span>], doubles[<span class="nu">5</span>], doubles[<span class="nu">6</span>], doubles[<span class="nu">7</span>]);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;total : {}&quot;</span>, total);
+
+	<span class="cm">// Shutdown arrête le pool. Le destructeur l&#x27;appelle aussi : tu n&#x27;as pas besoin de l&#x27;écrire.</span>
+	pool.<span class="fn">Shutdown</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;pool arrêté&quot;</span>);
+
+	<span class="cm">// Un pool commun à tout le programme existe déjà : GetGlobal().</span>
+	nk_int32 vu = <span class="nu">0</span>;
+	<span class="ty">NkThreadPool</span>::<span class="fn">GetGlobal</span>().<span class="fn">Enqueue</span>([&amp;vu]() {
+		vu = <span class="nu">99</span>;
+	});
+	<span class="ty">NkThreadPool</span>::<span class="fn">GetGlobal</span>().<span class="fn">Join</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le pool global a écrit : {}&quot;</span>, vu);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>nombre de fils du pool : 2
+somme de 1 à 10 calculée par le pool : 55
+tâches terminées : 10
+doubles : 0 2 4 6 8 10 12 14
+total : 56
+pool arrêté
+le pool global a écrit : 99</pre></div></div>
+<h2 id="pass-a-result-nkpromise-and-nkfuture">Pass a result: NkPromise and NkFuture</h2>
+<p>One thread computes, another one waits for the result. The thread that computes keeps a <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkpromise"><code>NkPromise</code></a> and calls <code>SetValue(value)</code>. The other one keeps the <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkfuture"><code>NkFuture</code></a> given by <code>GetFuture()</code>. <code>Get()</code> waits until the value is there, then returns it. <code>IsReady()</code> looks without waiting. <code>WaitFor(delay)</code> waits at most this delay and returns false if the value has not arrived. For a signal without a value, use <code>NkPromise&lt;void&gt;</code> and <code>NkFuture&lt;void&gt;</code> (<code>SetValue()</code> with no argument).</p>
+<div class="code" data-exemple="System/NKThreading/futurs"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/futurs.cpp · promesse</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// Une NkPromise écrit le résultat ; la NkFuture associée le lit. Get attend si le résultat n&#x27;est pas prêt.</span>
+threading::<span class="ty">NkPromise</span>&lt;nk_int32&gt; promesse;
+threading::<span class="ty">NkFuture</span>&lt;nk_int32&gt; futur = promesse.<span class="fn">GetFuture</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;résultat prêt au départ : {}&quot;</span>, futur.<span class="fn">IsReady</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+<span class="ty">NkThread</span> <span class="fn">calculateur</span>([&amp;promesse](<span class="kw">void</span> *) {
+	promesse.<span class="fn">SetValue</span>(<span class="nu">6</span> * <span class="nu">7</span>);
+});
+<span class="fn">NkPrintln</span>(<span class="st">&quot;résultat reçu par Get : {}&quot;</span>, futur.<span class="fn">Get</span>()); <span class="cm">// attend, puis rend 42</span>
+calculateur.<span class="fn">Join</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;résultat prêt après : {}&quot;</span>, futur.<span class="fn">IsReady</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="code" data-exemple="System/NKThreading/futurs"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/futurs.cpp · delai</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// WaitFor attend au plus un délai. Rend faux si le résultat n&#x27;est pas arrivé.</span>
+threading::<span class="ty">NkPromise</span>&lt;nk_int32&gt; jamais;
+threading::<span class="ty">NkFuture</span>&lt;nk_int32&gt; futurVide = jamais.<span class="fn">GetFuture</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;WaitFor(20) sans résultat : {}&quot;</span>, futurVide.<span class="fn">WaitFor</span>(<span class="nu">20</span>) ? <span class="st">&quot;prêt&quot;</span> : <span class="st">&quot;délai dépassé&quot;</span>);</pre></div>
+<h2 id="one-value-per-thread-nkthreadlocal">One value per thread: NkThreadLocal</h2>
+<p>With a <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkthreadlocal"><code>NkThreadLocal</code></a>, each thread sees its own copy. A thread that changes the value does not change the others. The starting value given to the constructor is the one each thread finds the first time it touches it. <code>Get()</code> returns a reference to the copy of the thread, <code>Set(value)</code> changes it.</p>
+<div class="code" data-exemple="System/NKThreading/futurs"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/futurs.cpp · local</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// NkThreadLocal : chaque fil voit SA copie de la valeur, avec la valeur de départ donnée au constructeur.</span>
+threading::<span class="ty">NkThreadLocal</span>&lt;nk_int32&gt; <span class="fn">compteurLocal</span>(<span class="nu">100</span>);
+compteurLocal.<span class="fn">Set</span>(compteurLocal.<span class="fn">Get</span>() + <span class="nu">1</span>); <span class="cm">// fil principal : 101</span>
+nk_int32 vuParLeFil = <span class="nu">0</span>;
+<span class="ty">NkThread</span> <span class="fn">fil</span>([&amp;compteurLocal, &amp;vuParLeFil](<span class="kw">void</span> *) {
+	vuParLeFil = compteurLocal.<span class="fn">Get</span>(); <span class="cm">// le fil part de 100, pas de 101</span>
+	compteurLocal.<span class="fn">Set</span>(vuParLeFil + <span class="nu">5</span>);
+});
+fil.<span class="fn">Join</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;le fil principal voit : {}&quot;</span>, compteurLocal.<span class="fn">Get</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;l&#x27;autre fil voyait au départ : {}&quot;</span>, vuParLeFil);</pre></div>
+<div class="note attention"><span class="nt">Known problem: one copy per type</span>Two <code>NkThreadLocal&lt;nk_int32&gt;</code> objects share the same value in a thread: the copy depends on the type, not on the object. Use only one <a href="../../../reference/system/nkthreading/nkthreading-h/index.html#nkthreadlocal"><code>NkThreadLocal</code></a> per type of value, or put several values in a structure.</div>
+<div class="code" data-exemple="System/NKThreading/futurs"><div class="barre"><span class="fichier">Docs/exemples/System/NKThreading/futurs.cpp</span><span class="droite-b"><span class="badge compile">✓ compiled and run</span><button data-copier>Copy</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKThreading) : NkPromise et NkFuture (passer un résultat d&#x27;un fil à un autre),</span>
+<span class="cm">// NkThreadLocal (une valeur par fil).</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à futurs.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkThread.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkFuture.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/NkThreadLocal.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::threading;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Une NkPromise écrit le résultat ; la NkFuture associée le lit. Get attend si le résultat n&#x27;est pas prêt.</span>
+	threading::<span class="ty">NkPromise</span>&lt;nk_int32&gt; promesse;
+	threading::<span class="ty">NkFuture</span>&lt;nk_int32&gt; futur = promesse.<span class="fn">GetFuture</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;résultat prêt au départ : {}&quot;</span>, futur.<span class="fn">IsReady</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="ty">NkThread</span> <span class="fn">calculateur</span>([&amp;promesse](<span class="kw">void</span> *) {
+		promesse.<span class="fn">SetValue</span>(<span class="nu">6</span> * <span class="nu">7</span>);
+	});
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;résultat reçu par Get : {}&quot;</span>, futur.<span class="fn">Get</span>()); <span class="cm">// attend, puis rend 42</span>
+	calculateur.<span class="fn">Join</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;résultat prêt après : {}&quot;</span>, futur.<span class="fn">IsReady</span>() ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// WaitFor attend au plus un délai. Rend faux si le résultat n&#x27;est pas arrivé.</span>
+	threading::<span class="ty">NkPromise</span>&lt;nk_int32&gt; jamais;
+	threading::<span class="ty">NkFuture</span>&lt;nk_int32&gt; futurVide = jamais.<span class="fn">GetFuture</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;WaitFor(20) sans résultat : {}&quot;</span>, futurVide.<span class="fn">WaitFor</span>(<span class="nu">20</span>) ? <span class="st">&quot;prêt&quot;</span> : <span class="st">&quot;délai dépassé&quot;</span>);
+
+	<span class="cm">// NkThreadLocal : chaque fil voit SA copie de la valeur, avec la valeur de départ donnée au constructeur.</span>
+	threading::<span class="ty">NkThreadLocal</span>&lt;nk_int32&gt; <span class="fn">compteurLocal</span>(<span class="nu">100</span>);
+	compteurLocal.<span class="fn">Set</span>(compteurLocal.<span class="fn">Get</span>() + <span class="nu">1</span>); <span class="cm">// fil principal : 101</span>
+	nk_int32 vuParLeFil = <span class="nu">0</span>;
+	<span class="ty">NkThread</span> <span class="fn">fil</span>([&amp;compteurLocal, &amp;vuParLeFil](<span class="kw">void</span> *) {
+		vuParLeFil = compteurLocal.<span class="fn">Get</span>(); <span class="cm">// le fil part de 100, pas de 101</span>
+		compteurLocal.<span class="fn">Set</span>(vuParLeFil + <span class="nu">5</span>);
+	});
+	fil.<span class="fn">Join</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le fil principal voit : {}&quot;</span>, compteurLocal.<span class="fn">Get</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;l&#x27;autre fil voyait au départ : {}&quot;</span>, vuParLeFil);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Output</div><pre>résultat prêt au départ : non
+résultat reçu par Get : 42
+résultat prêt après : oui
+WaitFor(20) sans résultat : délai dépassé
+le fil principal voit : 101
+l&#x27;autre fil voyait au départ : 100</pre></div></div>
+<h2 id="going-further">Going further</h2>
+<ul><li>The tutorial <a href="../../../apprendre/nkthreading-premiers-pas/index.html">Your first program with NKThreading</a> builds programs step by step.</li><li>All the complete examples are in <a href="../../../guides/exemples-nkthreading/index.html">The NKThreading examples</a>.</li><li>The <a href="../../../reference/system/nkthreading/index.html">NKThreading reference</a> lists every type and function, with its signature.</li></ul><footer class="pied-page"><span>© Rihen</span><span>Generated by jenga docs from tag <code>main</code></span><a href="index.md">This page in Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Report a problem</a></footer></div></main><aside class="toc" aria-label="On this page"><div class="t">On this page</div><a href="#what-it-is-for">What it is for</a><a href="#when-to-use-it">When to use it</a><a href="#a-thread-nkthread">A thread: NkThread</a><a href="#protect-data-nkmutex">Protect data: NkMutex</a><a href="#many-readers-one-writer-nkreaderwriterlock">Many readers, one writer: NkReaderWriterLock</a><a href="#wait-for-a-signal">Wait for a signal</a><a class="n2" href="#nkconditionvariable">NkConditionVariable</a><a class="n2" href="#nkevent">NkEvent</a><a class="n2" href="#nklatch">NkLatch</a><a class="n2" href="#nkbarrier">NkBarrier</a><a class="n2" href="#nksemaphore">NkSemaphore</a><a href="#a-pool-of-threads-nkthreadpool">A pool of threads: NkThreadPool</a><a href="#pass-a-result-nkpromise-and-nkfuture">Pass a result: NkPromise and NkFuture</a><a href="#one-value-per-thread-nkthreadlocal">One value per thread: NkThreadLocal</a><a href="#going-further">Going further</a></aside></div>
+<div class="voile" role="dialog" aria-label="Search the docs">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs"><kbd>Esc</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">All</button><button data-k="R" aria-pressed="false">Reference</button><button data-k="M" aria-pressed="false">Manual</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutorials</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span>Offline · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

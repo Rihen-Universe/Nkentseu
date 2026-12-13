@@ -7,3 +7,5 @@ First steps and step-by-step tutorials.
 - [Your first program with NKMemory](nkmemory-premiers-pas/index.md) : In five steps, you let a pointer free your memory, you share an object, you choose an allocator, you copy bytes and you count the memory in use.
 - [Your first program with NKContainers](nkcontainers-premiers-pas/index.md) : In six steps, you store numbers in a vector, you search by name in a table, you remove duplicates, you handle queues, you work with text and you format what you write.
 - [Your first program with NKMath](nkmath-premiers-pas/index.md) : In six steps, you create vectors, measure distances, turn an object, place it with a matrix, mix colors and draw random numbers.
+- [Your first program with NKThreading](nkthreading-premiers-pas/index.md) : In five steps, you start a thread, protect a shared counter, wait for several threads, spread tasks over a pool and get a result back.
+- [Your first program with NKLogger](nklogger-premiers-pas/index.md) : In five steps, you create a logger, write at several levels, choose the shape of the lines, write in a file and use the global logger.

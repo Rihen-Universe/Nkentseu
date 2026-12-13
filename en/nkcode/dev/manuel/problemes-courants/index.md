@@ -7,6 +7,10 @@ Look for your case in the list, then follow the steps.
 
 ## The Build and Run buttons are off
 
+![The four questions to ask when the Build and Run buttons are off.](../images/problemes-flux.webp)
+
+Answer the steps in order. The detailed actions are in the list that follows.
+
 NKCode builds **Jenga workspaces**. Without a `.jenga` file in the open folder, there is nothing to build: the folder opens in simple editing, and the buttons stay off.
 
 - Open the folder that holds the `.jenga` file: **File > Open Workspace (.jenga)…**.

@@ -34,6 +34,8 @@
 <table><thead><tr><th>File</th><th>For whom</th></tr></thead><tbody><tr><td><code>NKCode-win64.zip</code></td><td>64-bit Windows. An archive: you extract it, you start the program.</td></tr><tr><td><code>NKCode-linux-x86_64.tar.gz</code></td><td>64-bit Linux.</td></tr><tr><td>an installer that ends with <code>win64-setup.exe</code></td><td>Windows, when the release offers one: you double-click it.</td></tr></tbody></table>
 <div class="note"><span class="nt">Two variants of the installer</span>The <strong>complete</strong> installer also contains a C and C++ compiler. Pick it if you have no compiler on your machine yet. The simple installer uses the ones NKCode finds on your machine.</div>
 <h2 id="install">Install</h2>
+<figure class="figure-img"><img src="../images/installer-chemin.webp" alt="The path of an installation in four steps: download, install, accept the Windows warning if needed, first start." loading="lazy"><figcaption>The path of an installation in four steps: download, install, accept the Windows warning if needed, first start.</figcaption></figure>
+<p>Read the steps from left to right. Step <strong>3</strong> only happens if Windows or your antivirus objects.</p>
 <p><strong>With the archive</strong> (Windows):</p>
 <ol><li>Extract <code>NKCode-win64.zip</code> into a folder where you can write, for example in your personal folder. Avoid <code>Program Files</code>: NKCode could not update itself there.</li><li>Open the <code>NKCode</code> folder, then double-click <code>NKCode.exe</code>.</li></ol>
 <p><strong>With the archive</strong> (Linux): <code>tar xzf NKCode-linux-x86_64.tar.gz</code>, then start the program in the <code>NKCode</code> folder.</p>
@@ -43,6 +45,8 @@
 <ul><li><strong>SmartScreen</strong>, the Windows filter, shows a blue screen that speaks of an unknown publisher. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</li><li><strong>Your antivirus</strong> puts the installer or the built-in compiler in quarantine. This is a false alarm: the name of the detection often ends with <code>!ml</code>, which means a statistical model guessed, without recognizing a known virus. If you downloaded the file from the releases page, you can restore it from your antivirus quarantine.</li></ul>
 <p>Always download NKCode from the releases page named above, never from another address.</p>
 <h2 id="the-first-start">The first start</h2>
+<figure class="figure-img"><img src="../images/installer-accueil.webp" alt="The NKCode Home page at the first start, with the version and the Guide button marked." loading="lazy"><figcaption>The NKCode Home page at the first start, with the version and the Guide button marked.</figcaption></figure>
+<p>In the picture: <strong>1</strong> the NKCode and Jenga versions; <strong>2</strong> the <strong>Guide</strong> button.</p>
 <p>When it starts, NKCode opens the <strong>Home</strong> page. You see quick actions there: create a workspace, open a folder, clone a Git repository, open an example. The chapter <a href="../ouvrir-un-projet/index.html">Open or create a project</a> explains them one by one.</p>
 <p>To know your version, open <strong>Help &gt; About NKCode</strong>. You can also run <code>NKCode --version</code> in a terminal: NKCode prints its version without opening a window.</p>
 <h2 id="the-built-in-guides">The built-in guides</h2>

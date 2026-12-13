@@ -26,6 +26,10 @@ Each release contains the following files:
 
 ## Install
 
+![The path of an installation in four steps: download, install, accept the Windows warning if needed, first start.](../images/installer-chemin.webp)
+
+Read the steps from left to right. Step **3** only happens if Windows or your antivirus objects.
+
 **With the archive** (Windows):
 
 1. Extract `NKCode-win64.zip` into a folder where you can write, for example in your personal folder. Avoid `Program Files`: NKCode could not update itself there.
@@ -45,6 +49,10 @@ NKCode is not yet signed by a publisher that Windows knows. So two things can ha
 Always download NKCode from the releases page named above, never from another address.
 
 ## The first start
+
+![The NKCode Home page at the first start, with the version and the Guide button marked.](../images/installer-accueil.webp)
+
+In the picture: **1** the NKCode and Jenga versions; **2** the **Guide** button.
 
 When it starts, NKCode opens the **Home** page. You see quick actions there: create a workspace, open a folder, clone a Git repository, open an example. The chapter [Open or create a project](@/manuel/ouvrir-un-projet) explains them one by one.
 
