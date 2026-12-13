@@ -1,5 +1,5 @@
 {
- "pages": 764,
+ "pages": 996,
  "exemples": {
   "Foundation/NKCore/atomiques": "ok",
   "Foundation/NKCore/bits": "ok",
@@ -8,6 +8,13 @@
   "Foundation/NKCore/texte_formate": "ok",
   "Foundation/NKCore/types_et_limites": "ok",
   "Foundation/NKCore/variant": "ok",
+  "Foundation/NKMath/aleatoire": "ok",
+  "Foundation/NKMath/angles_et_fonctions": "ok",
+  "Foundation/NKMath/couleurs": "ok",
+  "Foundation/NKMath/formes_2d": "ok",
+  "Foundation/NKMath/matrices": "ok",
+  "Foundation/NKMath/quaternions": "ok",
+  "Foundation/NKMath/vecteurs": "ok",
   "Foundation/NKPlatform/detection": "ok",
   "Foundation/NKPlatform/environnement_ecrire": "ok",
   "Foundation/NKPlatform/journal_fondation": "ok",
@@ -20,6 +27,6 @@
   "Runtime/NKRenderer/reglages_post": "ok"
  },
  "anglais_manquant": {},
- "paragraphes_internes_ecartes": 1,
+ "paragraphes_internes_ecartes": 2,
  "erreurs": []
 }

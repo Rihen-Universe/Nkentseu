@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="fr" data-racine="../../../" data-version="dev" data-rien="Rien pour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NKMath : les vecteurs, les matrices et les calculs · Nkentseu dev</title>
+<link rel="stylesheet" href="../../../../../../assets/site.css">
+<script src="../../../../../../assets/site.js"></script>
+<script src="../../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../../index.html">
+    <img class="logo-sombre" src="../../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Espaces"><a href="../../../apprendre/index.html">Apprendre</a><a href="../../index.html" class="actif" aria-current="page">Comprendre</a><a href="../../../guides/index.html">Faire</a><a href="../../../reference/index.html">Consulter</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Rechercher dans la doc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Rechercher dans la doc</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a href="../../../../0.1/index.html">0.1.0-beta.11 <span class="mnote">dernière publiée</span></a><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Langue"><a data-l="fr" href="index.html" aria-current="true" lang="fr">FR</a><a data-l="en" href="../../../../../../en/nkentseu/dev/manuel/foundation/nkmath/index.html" aria-current="false" lang="en">EN</a></div>
+    <button class="theme" title="Changer de thème" aria-label="Changer de thème"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Comprendre"><div class="titre-arbre">Comprendre</div><a href="../nkplatform/index.html">NKPlatform : savoir sur quoi tu tournes</a><a href="../nkcore/index.html">NKCore : les types et les outils de base</a><a href="../../engine/noge-rendu/index.html">Noge : le rendu temps réel et ses réglages</a><a class="actif" aria-current="page" href="index.html">NKMath : les vecteurs, les matrices et les calculs</a><a href="../../engine/noge-scenes-en-script/index.html">Noge : changer de scène depuis un script</a><a href="../../runtime/nkrenderer-reflets-ecran/index.html">NKRenderer : les reflets dans l&#x27;écran, sur chaque dorsal</a><a href="../../runtime/nkrhi-dx12-dxc/index.html">NKRHI : DX12 et le compilateur DXC</a><a href="../../runtime/nkrenderer-taa-ssao-reglages/index.html">NKRenderer : les variantes du TAA et le SSAO au centre du texel</a><a href="../../runtime/nkrenderer-etalonnage/index.html">NKRenderer : l&#x27;étalonnage des couleurs, après le rendu</a><a href="../../runtime/nkrenderer-exposition-automatique/index.html">NKRenderer : l&#x27;exposition automatique et les captures reproductibles</a><a href="../../runtime/nkrenderer-style-de-rendu/index.html">NKRenderer : le style de rendu (réaliste, dessiné, personnalisé) et la main sur les lumières</a><div class="rubrique">Démarrer</div><a href="../../engine/unkeny-guide-essai/index.html">Guide d&#x27;essai</a><a href="../../engine/unkeny-exporter/index.html">Exporter ton jeu</a><a href="../../engine/unkeny-lancer-sur/index.html">Lancer sur mobile ou web</a><a href="../../engine/unkeny-interface/index.html">Interface du jeu</a><a href="../../engine/unkeny-interface-reference/index.html">Interface : référence</a><a href="../../engine/unkeny-jouer-et-simuler/index.html">Jouer et Simuler</a><a href="../../engine/unkeny-chargement/index.html">Écran de chargement</a><div class="rubrique">Scripts</div><a href="../../engine/unkeny-scripts-editeur/index.html">Scripts dans l&#x27;éditeur</a><a href="../../engine/unkeny-modules-des-scripts/index.html">Modules C++</a><a href="../../engine/unkeny-evenements-du-jeu/index.html">Événements du jeu</a><a href="../../engine/unkeny-evenements-du-jeu-reference/index.html">Événements : référence</a><a href="../../engine/unkeny-bibliotheques-blueprint/index.html">Bibliothèques Blueprint</a><div class="rubrique">Scène</div><a href="../../engine/unkeny-physique-globale/index.html">Gravité de la scène</a><a href="../../engine/unkeny-icones-composants/index.html">Icônes des composants</a><a href="../../engine/unkeny-scenes/index.html">Changer de scène</a><a href="../../engine/unkeny-tags-et-calques/index.html">Tags et calques</a><a href="../../engine/unkeny-controleur-personnage/index.html">Contrôleur de personnage</a><a href="../../engine/unkeny-os-et-peau/index.html">Des os et une peau</a><div class="rubrique">Caméras</div><a href="../../engine/unkeny-cameras-2d/index.html">Caméras 2D</a><a href="../../engine/unkeny-cameras-scripts/index.html">Caméras par script</a><div class="rubrique">Rendu 2D</div><a href="../../engine/unkeny-2-5d/index.html">La 2.5D</a><a href="../../engine/unkeny-miroir-et-mobile/index.html">Miroir et mode mobile</a><a href="../../engine/unkeny-capacites-2d/index.html">Dash, fantôme, traînée</a><a href="../../engine/unkeny-cartes-de-normales/index.html">Normales et lumière 2D</a><a href="../../engine/unkeny-etalonnage-2d/index.html">Étalonnage 2D</a><div class="rubrique">Données</div><a href="../../engine/unkeny-tables-de-donnees/index.html">Tables de données</a></nav><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Version de développement, non publiée.</span> Construite depuis main : elle montre ce qui vient (corrections, descriptions écrites depuis la dernière étiquette) et peut changer à chaque commit. <a href="../../../../0.1/index.html">Aller à la version stable 0.1.0-beta.11</a></div><div class="ariane"><a href="../../../index.html">Nkentseu</a><span class="s">/</span><a href="../../index.html">Comprendre</a></div><h1>NKMath : les vecteurs, les matrices et les calculs</h1><p class="chapeau">Des vecteurs, des angles, des matrices, des quaternions, des couleurs, du hasard, des rectangles et les fonctions de calcul de tous les jours. Tout ce qu&#x27;il faut pour placer, tourner et dessiner des objets.</p><h2 id="a-quoi-il-sert">À quoi il sert</h2>
+<p>NKMath est la boîte à outils de calcul de Nkentseu. Un jeu, un éditeur ou une simulation place des objets dans l&#x27;espace, les tourne, les déplace et leur donne des couleurs. NKMath fait ces calculs.</p>
+<p>Tu y trouves huit familles d&#x27;outils.</p>
+<ul><li><strong>Des vecteurs.</strong> <a href="../../../reference/foundation/nkmath/nkentseu-math-nkvec3t/index.html"><code>NkVec3T</code></a> est un point ou une direction dans l&#x27;espace, avec trois nombres : <code>x</code>, <code>y</code>, <code>z</code>. Il existe aussi en 2D (<a href="../../../reference/foundation/nkmath/nkentseu-math-nkvec2t/index.html"><code>NkVec2T</code></a>) et en 4D (<a href="../../../reference/foundation/nkmath/nkentseu-math-nkvec4t/index.html"><code>NkVec4T</code></a>). Les noms courts sont <code>NkVec2f</code>, <code>NkVec3f</code>, <code>NkVec4f</code> (nombres réels), <code>NkVec3i</code> (entiers), <code>NkVec3d</code> (réels doubles), <code>NkVec3u</code> (entiers sans signe).</li><li><strong>Des angles.</strong> <a href="../../../reference/foundation/nkmath/nkangle-h/index.html#nkangle"><code>NkAngle</code></a> garde un angle, en degrés ou en radians, sans que tu aies à te souvenir de l&#x27;unité. <a href="../../../reference/foundation/nkmath/nkentseu-math-nkeulerangle/index.html"><code>NkEulerAngle</code></a> regroupe trois angles : tangage, lacet et roulis.</li><li><strong>Des fonctions.</strong> <code>NkSqrt</code>, <code>NkClamp</code>, <code>NkLerp</code>, <code>NkSin</code>... Les calculs de tous les jours, sans la bibliothèque standard.</li><li><strong>Des matrices.</strong> <a href="../../../reference/foundation/nkmath/nkentseu-math-nkmat4t/index.html"><code>NkMat4T</code></a> (nom court <code>NkMat4f</code>) range un déplacement, une rotation et un agrandissement dans un seul objet. Il existe aussi en 2x2 (<a href="../../../reference/foundation/nkmath/nkentseu-math-nkmat2t/index.html"><code>NkMat2T</code></a>) et 3x3 (<a href="../../../reference/foundation/nkmath/nkentseu-math-nkmat3t/index.html"><code>NkMat3T</code></a>).</li><li><strong>Des quaternions.</strong> <a href="../../../reference/foundation/nkmath/nkentseu-math-nkquatt/index.html"><code>NkQuatT</code></a> (nom court <code>NkQuatf</code>) représente une rotation. Il se mélange mieux que des angles.</li><li><strong>Des couleurs.</strong> <a href="../../../reference/foundation/nkmath/nkentseu-math-nkcolor/index.html"><code>NkColor</code></a> (huit bits par canal), <a href="../../../reference/foundation/nkmath/nkentseu-math-nkcolorf/index.html"><code>NkColorF</code></a> (réels entre 0 et 1) et <a href="../../../reference/foundation/nkmath/nkentseu-math-nkhsv/index.html"><code>NkHSV</code></a> (teinte, saturation, valeur).</li><li><strong>Du hasard.</strong> <a href="../../../reference/foundation/nkmath/nkentseu-math-nkrandom/index.html"><code>NkRandom</code></a> donne des nombres différents à chaque lancement. <a href="../../../reference/foundation/nkmath/nkentseu-math-nklcg32/index.html"><code>NkLcg32</code></a> donne la même suite à chaque fois, pour une scène que tu veux rejouer.</li><li><strong>Des formes simples.</strong> Des rectangles (<a href="../../../reference/foundation/nkmath/nkentseu-math-nkrectt/index.html"><code>NkRectT</code></a>), des segments (<a href="../../../reference/foundation/nkmath/nkentseu-math-nksegment/index.html"><code>NkSegment</code></a>) et des plages de valeurs (<a href="../../../reference/foundation/nkmath/nkentseu-math-nkranget/index.html"><code>NkRangeT</code></a>).</li></ul>
+<h2 id="quand-l-utiliser">Quand l&#x27;utiliser</h2>
+<ul><li>Tu places un objet dans un monde 3D : <code>NkVec3f</code> pour sa position, <code>NkQuatf</code> pour son orientation, <code>NkMat4f</code> pour envoyer le tout à la carte graphique.</li><li>Tu déplaces quelque chose en douceur : <code>NkLerp</code> ou <code>Lerp</code> entre deux valeurs.</li><li>Tu écris une interface : <code>NkRect2i</code> donne la zone d&#x27;un bouton, et <code>Contains</code> dit si la souris est dedans.</li><li>Tu veux un monde qui se génère de la même façon à chaque fois : <code>NkLcg32</code> avec une graine fixe.</li></ul>
+<p>Pour le lier, une ligne dans ton <code>.jenga</code> :</p>
+<div class="code"><div class="barre"><span class="fichier">Jenga (.jenga)</span></div><pre>nkentseudependson([&quot;NKMath&quot;])</pre></div>
+<p>Dans un fichier C++ :</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, non compilé</span></span></div><pre><span class="pp">#include</span> <span class="st">&quot;NKMath/NKMath.h&quot;</span>   <span class="cm">// tout NKMath : vecteurs, angles, matrices, quaternions, couleurs, hasard, formes</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::math;   <span class="cm">// les noms de NKMath vivent dans nkentseu::math</span></pre></div>
+<div class="note attention"><span class="nt">Deux espaces de noms</span>Les types de NKMath sont dans <code>nkentseu::math</code>. Les types de taille fixe de NKCore (<code>nk_uint32</code>...) sont dans <code>nkentseu</code>. Écris les deux lignes <code>using namespace</code> ci-dessus, ou préfixe chaque nom.</div>
+<h2 id="les-reperes-a-connaitre">Les repères à connaître</h2>
+<ul><li><strong>Y est en haut, Z est devant, X est à droite.</strong> <code>NkVec3f::Up()</code> vaut <code>(0, 1, 0)</code>, <code>Forward()</code> vaut <code>(0, 0, 1)</code>, <code>Right()</code> vaut <code>(1, 0, 0)</code>.</li><li><strong>Une rotation positive suit la règle de la main droite</strong> : le pouce sur l&#x27;axe, les doigts montrent le sens.</li><li><strong><code>M * v</code> applique la matrice <code>M</code> au vecteur <code>v</code>.</strong> Dans un produit <code>A * B</code>, B s&#x27;applique en premier.</li><li><strong>Les angles sont en degrés quand tu les écris, et gardés dans <code>]-180, 180]</code>.</strong></li></ul>
+<h2 id="les-vecteurs">Les vecteurs</h2>
+<p>Un vecteur se crée avec ses nombres, ou sans argument (tout à zéro), ou avec un seul nombre (le même partout). Tu lis ses composantes avec <code>x</code>, <code>y</code>, <code>z</code> (et <code>w</code> pour la 4D). Pour une couleur, les mêmes cases s&#x27;appellent aussi <code>r</code>, <code>g</code>, <code>b</code>.</p>
+<div class="code" data-exemple="Foundation/NKMath/vecteurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/vecteurs.cpp · creer</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">position</span>(<span class="nu">1.0f</span>, <span class="nu">2.0f</span>, <span class="nu">3.0f</span>);
+<span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">vitesse</span>(<span class="nu">0.5f</span>, <span class="nu">0.0f</span>, -<span class="nu">1.0f</span>);
+<span class="kw">const</span> <span class="ty">NkVec3f</span> rien;                 <span class="cm">// sans argument : (0, 0, 0)</span>
+<span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">partout</span>(<span class="nu">7.0f</span>);        <span class="cm">// un seul nombre : (7, 7, 7)</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;position : {:.1f} {:.1f} {:.1f}&quot;</span>, position.x, position.y, position.z);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;rien : {:.1f} {:.1f} {:.1f}&quot;</span>, rien.x, rien.y, rien.z);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;partout : {:.1f} {:.1f} {:.1f}&quot;</span>, partout.x, partout.y, partout.z);</pre></div>
+<p>Les opérateurs <code>+</code>, <code>-</code>, <code>*</code> (par un nombre) et <code>/</code> marchent comme sur des nombres.</p>
+<div class="code" data-exemple="Foundation/NKMath/vecteurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/vecteurs.cpp · calculer</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkVec3f</span> apres = position + vitesse * <span class="nu">2.0f</span>; <span class="cm">// où sera l&#x27;objet après 2 secondes</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;après 2 s : {:.1f} {:.1f} {:.1f}&quot;</span>, apres.x, apres.y, apres.z);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;vitesse : longueur {:.3f}, longueur au carré {:.2f}&quot;</span>, vitesse.<span class="fn">Len</span>(), vitesse.<span class="fn">LenSq</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;distance entre position et apres : {:.2f}&quot;</span>, position.<span class="fn">Distance</span>(apres));</pre></div>
+<p>Les méthodes les plus utiles :</p>
+<ul><li><code>Len()</code> et <code>LenSq()</code> : la longueur, et la longueur au carré (plus rapide, sans racine carrée : utile pour comparer deux distances).</li><li><code>Distance(autre)</code> : la distance entre deux points.</li><li><code>Normalized()</code> rend un vecteur de même sens et de longueur 1. <code>Normalize()</code> change le vecteur lui-même.</li><li><code>Dot(autre)</code> : le produit scalaire. Il vaut 0 pour deux directions perpendiculaires.</li><li><code>Cross(autre)</code> (3D seulement) : le produit vectoriel, un vecteur perpendiculaire aux deux.</li><li><code>Lerp(vers, t)</code> : le point à la fraction <code>t</code> du chemin (0 donne le départ, 1 donne l&#x27;arrivée). <code>NLerp</code> et <code>SLerp</code> font la même chose pour des directions.</li><li><code>Reflect(normale)</code> : le rebond sur une surface. <code>Project(sur)</code> et <code>Reject(sur)</code> : la part d&#x27;un vecteur dans une direction, et le reste.</li><li><code>Zero()</code>, <code>One()</code>, <code>Up()</code>, <code>Down()</code>, <code>Left()</code>, <code>Right()</code>, <code>Forward()</code>, <code>Backward()</code> : les vecteurs courants.</li></ul>
+<div class="code" data-exemple="Foundation/NKMath/vecteurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/vecteurs.cpp · normaliser</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkVec3f</span> direction = <span class="fn">NkVec3f</span>(<span class="nu">3.0f</span>, <span class="nu">0.0f</span>, <span class="nu">4.0f</span>).<span class="fn">Normalized</span>(); <span class="cm">// même sens, longueur 1</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;direction : {:.1f} {:.1f} {:.1f}, longueur {:.1f}&quot;</span>, direction.x, direction.y, direction.z, direction.<span class="fn">Len</span>());
+<span class="ty">NkVec3f</span> <span class="fn">modifie</span>(<span class="nu">0.0f</span>, <span class="nu">10.0f</span>, <span class="nu">0.0f</span>);
+modifie.<span class="fn">Normalize</span>(); <span class="cm">// change le vecteur lui-même</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;modifié sur place : {:.1f} {:.1f} {:.1f}&quot;</span>, modifie.x, modifie.y, modifie.z);</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/vecteurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/vecteurs.cpp · produits</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkVec3f</span> droite = <span class="ty">NkVec3f</span>::<span class="fn">Right</span>();
+<span class="kw">const</span> <span class="ty">NkVec3f</span> haut = <span class="ty">NkVec3f</span>::<span class="fn">Up</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;produit scalaire droite . haut : {:.1f}&quot;</span>, droite.<span class="fn">Dot</span>(haut)); <span class="cm">// 0 : les deux sont perpendiculaires</span>
+<span class="kw">const</span> <span class="ty">NkVec3f</span> devant = droite.<span class="fn">Cross</span>(haut); <span class="cm">// un vecteur perpendiculaire aux deux</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;produit vectoriel droite x haut : {:.1f} {:.1f} {:.1f}&quot;</span>, devant.x, devant.y, devant.z);</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/vecteurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/vecteurs.cpp · milieu</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">depart</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>);
+<span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">arrivee</span>(<span class="nu">10.0f</span>, <span class="nu">20.0f</span>, <span class="nu">0.0f</span>);
+<span class="kw">const</span> <span class="ty">NkVec3f</span> quart = depart.<span class="fn">Lerp</span>(arrivee, <span class="nu">0.25f</span>); <span class="cm">// t = 0 donne depart, t = 1 donne arrivee</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;au quart du chemin : {:.1f} {:.1f} {:.1f}&quot;</span>, quart.x, quart.y, quart.z);
+<span class="kw">const</span> <span class="ty">NkVec3f</span> rebond = <span class="fn">NkVec3f</span>(<span class="nu">1.0f</span>, -<span class="nu">1.0f</span>, <span class="nu">0.0f</span>).<span class="fn">Reflect</span>(<span class="ty">NkVec3f</span>::<span class="fn">Up</span>()); <span class="cm">// rebond sur un sol horizontal</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;rebond sur le sol : {:.1f} {:.1f} {:.1f}&quot;</span>, rebond.x, rebond.y, rebond.z);</pre></div>
+<p>Les vecteurs 2D ont aussi <code>Rotate90()</code>, <code>Rotate180()</code>, <code>Rotate270()</code> et <code>Normal()</code>. Un <code>NkVec4f</code> sans argument vaut <code>(0, 0, 0, 1)</code> : son <code>w</code> est 1, pas 0.</p>
+<div class="code" data-exemple="Foundation/NKMath/vecteurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/vecteurs.cpp · autres</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkVec2f</span> <span class="fn">plan</span>(<span class="nu">3.0f</span>, <span class="nu">4.0f</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;vecteur 2D de longueur {:.1f}&quot;</span>, plan.<span class="fn">Len</span>());
+<span class="kw">const</span> <span class="ty">NkVec2f</span> tourne = <span class="fn">NkVec2f</span>(<span class="nu">2.0f</span>, <span class="nu">3.0f</span>).<span class="fn">Rotate90</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;(2, 3) tourné de 90 degrés : {:.1f} {:.1f}&quot;</span>, tourne.x, tourne.y);
+<span class="kw">const</span> <span class="ty">NkVec4f</span> point; <span class="cm">// sans argument, w vaut 1 (et non 0) : c&#x27;est un point</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;vecteur 4D par défaut : {:.1f} {:.1f} {:.1f} {:.1f}&quot;</span>, point.x, point.y, point.z, point.w);
+<span class="kw">const</span> <span class="ty">NkVec2i</span> <span class="fn">cellule</span>(<span class="nu">4</span>, <span class="nu">7</span>);                       <span class="cm">// des entiers, par exemple pour une grille</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;cellule : {} {}&quot;</span>, cellule.x, cellule.y);</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/vecteurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/vecteurs.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMath) : les vecteurs NkVec2f, NkVec3f et NkVec4f.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à vecteurs.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMath/NKMath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::math;
+
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">position</span>(<span class="nu">1.0f</span>, <span class="nu">2.0f</span>, <span class="nu">3.0f</span>);
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">vitesse</span>(<span class="nu">0.5f</span>, <span class="nu">0.0f</span>, -<span class="nu">1.0f</span>);
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> rien;                 <span class="cm">// sans argument : (0, 0, 0)</span>
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">partout</span>(<span class="nu">7.0f</span>);        <span class="cm">// un seul nombre : (7, 7, 7)</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;position : {:.1f} {:.1f} {:.1f}&quot;</span>, position.x, position.y, position.z);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;rien : {:.1f} {:.1f} {:.1f}&quot;</span>, rien.x, rien.y, rien.z);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;partout : {:.1f} {:.1f} {:.1f}&quot;</span>, partout.x, partout.y, partout.z);
+
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> apres = position + vitesse * <span class="nu">2.0f</span>; <span class="cm">// où sera l&#x27;objet après 2 secondes</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après 2 s : {:.1f} {:.1f} {:.1f}&quot;</span>, apres.x, apres.y, apres.z);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;vitesse : longueur {:.3f}, longueur au carré {:.2f}&quot;</span>, vitesse.<span class="fn">Len</span>(), vitesse.<span class="fn">LenSq</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;distance entre position et apres : {:.2f}&quot;</span>, position.<span class="fn">Distance</span>(apres));
+
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> direction = <span class="fn">NkVec3f</span>(<span class="nu">3.0f</span>, <span class="nu">0.0f</span>, <span class="nu">4.0f</span>).<span class="fn">Normalized</span>(); <span class="cm">// même sens, longueur 1</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;direction : {:.1f} {:.1f} {:.1f}, longueur {:.1f}&quot;</span>, direction.x, direction.y, direction.z, direction.<span class="fn">Len</span>());
+	<span class="ty">NkVec3f</span> <span class="fn">modifie</span>(<span class="nu">0.0f</span>, <span class="nu">10.0f</span>, <span class="nu">0.0f</span>);
+	modifie.<span class="fn">Normalize</span>(); <span class="cm">// change le vecteur lui-même</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;modifié sur place : {:.1f} {:.1f} {:.1f}&quot;</span>, modifie.x, modifie.y, modifie.z);
+
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> droite = <span class="ty">NkVec3f</span>::<span class="fn">Right</span>();
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> haut = <span class="ty">NkVec3f</span>::<span class="fn">Up</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;produit scalaire droite . haut : {:.1f}&quot;</span>, droite.<span class="fn">Dot</span>(haut)); <span class="cm">// 0 : les deux sont perpendiculaires</span>
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> devant = droite.<span class="fn">Cross</span>(haut); <span class="cm">// un vecteur perpendiculaire aux deux</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;produit vectoriel droite x haut : {:.1f} {:.1f} {:.1f}&quot;</span>, devant.x, devant.y, devant.z);
+
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">depart</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>);
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">arrivee</span>(<span class="nu">10.0f</span>, <span class="nu">20.0f</span>, <span class="nu">0.0f</span>);
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> quart = depart.<span class="fn">Lerp</span>(arrivee, <span class="nu">0.25f</span>); <span class="cm">// t = 0 donne depart, t = 1 donne arrivee</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;au quart du chemin : {:.1f} {:.1f} {:.1f}&quot;</span>, quart.x, quart.y, quart.z);
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> rebond = <span class="fn">NkVec3f</span>(<span class="nu">1.0f</span>, -<span class="nu">1.0f</span>, <span class="nu">0.0f</span>).<span class="fn">Reflect</span>(<span class="ty">NkVec3f</span>::<span class="fn">Up</span>()); <span class="cm">// rebond sur un sol horizontal</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;rebond sur le sol : {:.1f} {:.1f} {:.1f}&quot;</span>, rebond.x, rebond.y, rebond.z);
+
+	<span class="kw">const</span> <span class="ty">NkVec2f</span> <span class="fn">plan</span>(<span class="nu">3.0f</span>, <span class="nu">4.0f</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;vecteur 2D de longueur {:.1f}&quot;</span>, plan.<span class="fn">Len</span>());
+	<span class="kw">const</span> <span class="ty">NkVec2f</span> tourne = <span class="fn">NkVec2f</span>(<span class="nu">2.0f</span>, <span class="nu">3.0f</span>).<span class="fn">Rotate90</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;(2, 3) tourné de 90 degrés : {:.1f} {:.1f}&quot;</span>, tourne.x, tourne.y);
+	<span class="kw">const</span> <span class="ty">NkVec4f</span> point; <span class="cm">// sans argument, w vaut 1 (et non 0) : c&#x27;est un point</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;vecteur 4D par défaut : {:.1f} {:.1f} {:.1f} {:.1f}&quot;</span>, point.x, point.y, point.z, point.w);
+	<span class="kw">const</span> <span class="ty">NkVec2i</span> <span class="fn">cellule</span>(<span class="nu">4</span>, <span class="nu">7</span>);                       <span class="cm">// des entiers, par exemple pour une grille</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;cellule : {} {}&quot;</span>, cellule.x, cellule.y);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>position : 1.0 2.0 3.0
+rien : 0.0 0.0 0.0
+partout : 7.0 7.0 7.0
+après 2 s : 2.0 2.0 1.0
+vitesse : longueur 1.118, longueur au carré 1.25
+distance entre position et apres : 2.24
+direction : 0.6 0.0 0.8, longueur 1.0
+modifié sur place : 0.0 1.0 0.0
+produit scalaire droite . haut : 0.0
+produit vectoriel droite x haut : 0.0 0.0 1.0
+au quart du chemin : 2.5 5.0 0.0
+rebond sur le sol : 1.0 1.0 0.0
+vecteur 2D de longueur 5.0
+(2, 3) tourné de 90 degrés : -3.0 2.0
+vecteur 4D par défaut : 0.0 0.0 0.0 1.0
+cellule : 4 7</pre></div></div>
+<div class="note attention"><span class="nt">Une comparaison avec == est large</span>Pour des réels, <code>a == b</code> dit « oui » quand chaque composante est très proche (moins de 1e-12 d&#x27;écart). Ce n&#x27;est pas une égalité de bits.</div>
+<div class="note attention"><span class="nt">Normaliser un vecteur nul</span><code>Normalized()</code> d&#x27;un vecteur de longueur nulle (ou presque) rend ce vecteur tel quel : pas d&#x27;erreur, mais pas de direction non plus, la longueur reste 0. Vérifie <code>LenSq()</code> avant si ton vecteur peut être nul.</div>
+<h2 id="les-angles">Les angles</h2>
+<p><a href="../../../reference/foundation/nkmath/nkangle-h/index.html#nkangle"><code>NkAngle</code></a> se crée avec <code>NkAngle::FromDeg(degrés)</code> ou <code>NkAngle::FromRad(radians)</code>. Tu relis la valeur avec <code>Deg()</code> ou <code>Rad()</code>. Il garde l&#x27;angle entre -180 (exclu) et 180 degrés : 370 degrés devient 10, et 90 plus 180 devient -90.</p>
+<div class="code" data-exemple="Foundation/NKMath/angles_et_fonctions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/angles_et_fonctions.cpp · angle</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkAngle</span> quart = <span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;90 degrés valent {:.4f} radians&quot;</span>, quart.<span class="fn">Rad</span>());
+<span class="kw">const</span> <span class="ty">NkAngle</span> demi = <span class="ty">NkAngle</span>::<span class="fn">FromRad</span>(NK_PI_F);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;pi radians valent {:.1f} degrés&quot;</span>, demi.<span class="fn">Deg</span>());
+<span class="kw">const</span> <span class="ty">NkAngle</span> somme = quart + demi;
+<span class="fn">NkPrintln</span>(<span class="st">&quot;90 + 180 degrés : {:.1f}&quot;</span>, somme.<span class="fn">Deg</span>());</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/angles_et_fonctions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/angles_et_fonctions.cpp · tour</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Un NkAngle ramène toujours sa valeur dans un tour : 370 degrés et 10 degrés sont le même angle.</span>
+<span class="kw">const</span> <span class="ty">NkAngle</span> <span class="fn">tour</span>(<span class="nu">370.0f</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;370 degrés devient {:.1f}&quot;</span>, tour.<span class="fn">Deg</span>());
+<span class="kw">const</span> <span class="ty">NkAngle</span> <span class="fn">negatif</span>(-<span class="nu">90.0f</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;-90 degrés devient {:.1f}&quot;</span>, negatif.<span class="fn">Deg</span>());</pre></div>
+<p><a href="../../../reference/foundation/nkmath/nkentseu-math-nkeulerangle/index.html"><code>NkEulerAngle</code></a> regroupe trois angles : <code>pitch</code> (tangage, autour de X), <code>yaw</code> (lacet, autour de Y) et <code>roll</code> (roulis, autour de Z).</p>
+<div class="code" data-exemple="Foundation/NKMath/angles_et_fonctions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/angles_et_fonctions.cpp · euler</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Trois angles pour orienter un objet : tangage (axe X), lacet (axe Y), roulis (axe Z).</span>
+<span class="kw">const</span> <span class="ty">NkEulerAngle</span> <span class="fn">orientation</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">10.0f</span>), <span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">45.0f</span>), <span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">0.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;tangage {:.0f}, lacet {:.0f}, roulis {:.0f}&quot;</span>, orientation.pitch.<span class="fn">Deg</span>(), orientation.yaw.<span class="fn">Deg</span>(), orientation.roll.<span class="fn">Deg</span>());</pre></div>
+<h2 id="les-fonctions-de-calcul">Les fonctions de calcul</h2>
+<p>Les fonctions de NKMath s&#x27;écrivent avec le préfixe <code>Nk</code> : <code>NkSqrt</code>, <code>NkPow</code>, <code>NkSin</code>, <code>NkCos</code>, <code>NkTan</code>, <code>NkAtan2</code>, <code>NkFloor</code>, <code>NkCeil</code>, <code>NkRound</code>, <code>NkAbs</code>, <code>NkMin</code>, <code>NkMax</code>, <code>NkClamp</code>, <code>NkLerp</code>, <code>NkSmoothstep</code>... Elles existent pour des réels de 32 bits et de 64 bits. Les constantes s&#x27;appellent <code>NK_PI_F</code>, <code>NK_2PI_F</code>, <code>NK_PI_2_F</code> (la version <code>_F</code> est en réel de 32 bits).</p>
+<div class="code" data-exemple="Foundation/NKMath/angles_et_fonctions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/angles_et_fonctions.cpp · bornes</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="fn">NkPrintln</span>(<span class="st">&quot;NkClamp(15, 0, 10) : {}&quot;</span>, <span class="fn">NkClamp</span>(<span class="nu">15</span>, <span class="nu">0</span>, <span class="nu">10</span>)); <span class="cm">// reste dans l&#x27;intervalle</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkClamp(-2.5, 0, 1) : {:.1f}&quot;</span>, <span class="fn">NkClamp</span>(-<span class="nu">2.5f</span>, <span class="nu">0.0f</span>, <span class="nu">1.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkSaturate(1.7) : {:.1f}&quot;</span>, <span class="fn">NkSaturate</span>(<span class="nu">1.7f</span>));  <span class="cm">// comme NkClamp entre 0 et 1</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkMin(3, 8) : {}, NkMax(3, 8) : {}&quot;</span>, <span class="fn">NkMin</span>(<span class="nu">3</span>, <span class="nu">8</span>), <span class="fn">NkMax</span>(<span class="nu">3</span>, <span class="nu">8</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkAbs(-4) : {}&quot;</span>, <span class="fn">NkAbs</span>(-<span class="nu">4</span>));</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/angles_et_fonctions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/angles_et_fonctions.cpp · interpoler</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="fn">NkPrintln</span>(<span class="st">&quot;NkLerp(10, 20, 0.5) : {:.1f}&quot;</span>, <span class="fn">NkLerp</span>(<span class="nu">10.0f</span>, <span class="nu">20.0f</span>, <span class="nu">0.5f</span>));      <span class="cm">// à mi-chemin</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkSmoothstep(0.25) : {:.4f}&quot;</span>, <span class="fn">NkSmoothstep</span>(<span class="nu">0.25f</span>));              <span class="cm">// démarre et finit en douceur</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkSmoothstep(-1) : {:.1f}, NkSmoothstep(2) : {:.1f}&quot;</span>, <span class="fn">NkSmoothstep</span>(-<span class="nu">1.0f</span>), <span class="fn">NkSmoothstep</span>(<span class="nu">2.0f</span>));</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/angles_et_fonctions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/angles_et_fonctions.cpp · puissances</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="fn">NkPrintln</span>(<span class="st">&quot;NkSqrt(81) : {:.1f}&quot;</span>, <span class="fn">NkSqrt</span>(<span class="nu">81.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkPow(2, 10) : {:.1f}&quot;</span>, <span class="fn">NkPow</span>(<span class="nu">2.0f</span>, <span class="nu">10.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkCbrt(27) : {:.1f}&quot;</span>, <span class="fn">NkCbrt</span>(<span class="nu">27.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkFloor(2.7) : {:.1f}, NkCeil(2.2) : {:.1f}, NkRound(2.5) : {:.1f}&quot;</span>, <span class="fn">NkFloor</span>(<span class="nu">2.7f</span>), <span class="fn">NkCeil</span>(<span class="nu">2.2f</span>), <span class="fn">NkRound</span>(<span class="nu">2.5f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkSin(pi/2) : {:.1f}, NkCos(0) : {:.1f}&quot;</span>, <span class="fn">NkSin</span>(NK_PI_2_F), <span class="fn">NkCos</span>(<span class="nu">0.0f</span>));</pre></div>
+<p>Pour comparer deux réels, n&#x27;utilise pas <code>==</code>. Les réels ont de petites erreurs d&#x27;arrondi. Utilise <code>NkNearlyEqual(a, b)</code> ou <code>NkIsNearlyZero(x)</code>.</p>
+<div class="code" data-exemple="Foundation/NKMath/angles_et_fonctions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/angles_et_fonctions.cpp · comparer</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Deux nombres à virgule qui devraient être égaux ne le sont presque jamais exactement.</span>
+<span class="kw">const</span> nk_float64 a = <span class="nu">0.1</span> + <span class="nu">0.2</span>; <span class="cm">// en base 2, 0.1 et 0.2 n&#x27;ont pas d&#x27;écriture exacte</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;0.1 + 0.2 == 0.3 : {}&quot;</span>, a == <span class="nu">0.3</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkNearlyEqual(0.1 + 0.2, 0.3) : {}&quot;</span>, <span class="fn">NkNearlyEqual</span>(a, <span class="nu">0.3</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkIsNearlyZero(0.0000001) : {}&quot;</span>, <span class="fn">NkIsNearlyZero</span>(<span class="nu">0.0000001f</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<p>Quelques fonctions travaillent sur des entiers : <code>NkGcd</code> et <code>NkLcm</code> (plus grand diviseur et plus petit multiple communs), <code>NkIsPowerOf2</code>, <code>NkNextPowerOf2</code>, <code>NkPopcount</code>, <code>NkClz</code>, <code>NkCtz</code>.</p>
+<div class="code" data-exemple="Foundation/NKMath/angles_et_fonctions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/angles_et_fonctions.cpp · entiers</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="fn">NkPrintln</span>(<span class="st">&quot;NkGcd(12, 18) : {}&quot;</span>, <span class="fn">NkGcd</span>(<span class="nu">12u</span>, <span class="nu">18u</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;NkIsPowerOf2(64) : {}, NkNextPowerOf2(100) : {}&quot;</span>, <span class="fn">NkIsPowerOf2</span>(<span class="nu">64u</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>, <span class="fn">NkNextPowerOf2</span>(<span class="nu">100u</span>));</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/angles_et_fonctions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/angles_et_fonctions.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMath) : les angles et les fonctions mathématiques de tous les jours.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à angles_et_fonctions.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMath/NKMath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::math;
+
+	<span class="kw">const</span> <span class="ty">NkAngle</span> quart = <span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;90 degrés valent {:.4f} radians&quot;</span>, quart.<span class="fn">Rad</span>());
+	<span class="kw">const</span> <span class="ty">NkAngle</span> demi = <span class="ty">NkAngle</span>::<span class="fn">FromRad</span>(NK_PI_F);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;pi radians valent {:.1f} degrés&quot;</span>, demi.<span class="fn">Deg</span>());
+	<span class="kw">const</span> <span class="ty">NkAngle</span> somme = quart + demi;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;90 + 180 degrés : {:.1f}&quot;</span>, somme.<span class="fn">Deg</span>());
+
+	<span class="cm">// Un NkAngle ramène toujours sa valeur dans un tour : 370 degrés et 10 degrés sont le même angle.</span>
+	<span class="kw">const</span> <span class="ty">NkAngle</span> <span class="fn">tour</span>(<span class="nu">370.0f</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;370 degrés devient {:.1f}&quot;</span>, tour.<span class="fn">Deg</span>());
+	<span class="kw">const</span> <span class="ty">NkAngle</span> <span class="fn">negatif</span>(-<span class="nu">90.0f</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;-90 degrés devient {:.1f}&quot;</span>, negatif.<span class="fn">Deg</span>());
+
+	<span class="cm">// Trois angles pour orienter un objet : tangage (axe X), lacet (axe Y), roulis (axe Z).</span>
+	<span class="kw">const</span> <span class="ty">NkEulerAngle</span> <span class="fn">orientation</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">10.0f</span>), <span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">45.0f</span>), <span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">0.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;tangage {:.0f}, lacet {:.0f}, roulis {:.0f}&quot;</span>, orientation.pitch.<span class="fn">Deg</span>(), orientation.yaw.<span class="fn">Deg</span>(), orientation.roll.<span class="fn">Deg</span>());
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkClamp(15, 0, 10) : {}&quot;</span>, <span class="fn">NkClamp</span>(<span class="nu">15</span>, <span class="nu">0</span>, <span class="nu">10</span>)); <span class="cm">// reste dans l&#x27;intervalle</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkClamp(-2.5, 0, 1) : {:.1f}&quot;</span>, <span class="fn">NkClamp</span>(-<span class="nu">2.5f</span>, <span class="nu">0.0f</span>, <span class="nu">1.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkSaturate(1.7) : {:.1f}&quot;</span>, <span class="fn">NkSaturate</span>(<span class="nu">1.7f</span>));  <span class="cm">// comme NkClamp entre 0 et 1</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkMin(3, 8) : {}, NkMax(3, 8) : {}&quot;</span>, <span class="fn">NkMin</span>(<span class="nu">3</span>, <span class="nu">8</span>), <span class="fn">NkMax</span>(<span class="nu">3</span>, <span class="nu">8</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkAbs(-4) : {}&quot;</span>, <span class="fn">NkAbs</span>(-<span class="nu">4</span>));
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkLerp(10, 20, 0.5) : {:.1f}&quot;</span>, <span class="fn">NkLerp</span>(<span class="nu">10.0f</span>, <span class="nu">20.0f</span>, <span class="nu">0.5f</span>));      <span class="cm">// à mi-chemin</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkSmoothstep(0.25) : {:.4f}&quot;</span>, <span class="fn">NkSmoothstep</span>(<span class="nu">0.25f</span>));              <span class="cm">// démarre et finit en douceur</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkSmoothstep(-1) : {:.1f}, NkSmoothstep(2) : {:.1f}&quot;</span>, <span class="fn">NkSmoothstep</span>(-<span class="nu">1.0f</span>), <span class="fn">NkSmoothstep</span>(<span class="nu">2.0f</span>));
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkSqrt(81) : {:.1f}&quot;</span>, <span class="fn">NkSqrt</span>(<span class="nu">81.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkPow(2, 10) : {:.1f}&quot;</span>, <span class="fn">NkPow</span>(<span class="nu">2.0f</span>, <span class="nu">10.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkCbrt(27) : {:.1f}&quot;</span>, <span class="fn">NkCbrt</span>(<span class="nu">27.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkFloor(2.7) : {:.1f}, NkCeil(2.2) : {:.1f}, NkRound(2.5) : {:.1f}&quot;</span>, <span class="fn">NkFloor</span>(<span class="nu">2.7f</span>), <span class="fn">NkCeil</span>(<span class="nu">2.2f</span>), <span class="fn">NkRound</span>(<span class="nu">2.5f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkSin(pi/2) : {:.1f}, NkCos(0) : {:.1f}&quot;</span>, <span class="fn">NkSin</span>(NK_PI_2_F), <span class="fn">NkCos</span>(<span class="nu">0.0f</span>));
+
+	<span class="cm">// Deux nombres à virgule qui devraient être égaux ne le sont presque jamais exactement.</span>
+	<span class="kw">const</span> nk_float64 a = <span class="nu">0.1</span> + <span class="nu">0.2</span>; <span class="cm">// en base 2, 0.1 et 0.2 n&#x27;ont pas d&#x27;écriture exacte</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;0.1 + 0.2 == 0.3 : {}&quot;</span>, a == <span class="nu">0.3</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkNearlyEqual(0.1 + 0.2, 0.3) : {}&quot;</span>, <span class="fn">NkNearlyEqual</span>(a, <span class="nu">0.3</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkIsNearlyZero(0.0000001) : {}&quot;</span>, <span class="fn">NkIsNearlyZero</span>(<span class="nu">0.0000001f</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkGcd(12, 18) : {}&quot;</span>, <span class="fn">NkGcd</span>(<span class="nu">12u</span>, <span class="nu">18u</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;NkIsPowerOf2(64) : {}, NkNextPowerOf2(100) : {}&quot;</span>, <span class="fn">NkIsPowerOf2</span>(<span class="nu">64u</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>, <span class="fn">NkNextPowerOf2</span>(<span class="nu">100u</span>));
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>90 degrés valent 1.5708 radians
+pi radians valent 180.0 degrés
+90 + 180 degrés : -90.0
+370 degrés devient 10.0
+-90 degrés devient -90.0
+tangage 10, lacet 45, roulis 0
+NkClamp(15, 0, 10) : 10
+NkClamp(-2.5, 0, 1) : 0.0
+NkSaturate(1.7) : 1.0
+NkMin(3, 8) : 3, NkMax(3, 8) : 8
+NkAbs(-4) : 4
+NkLerp(10, 20, 0.5) : 15.0
+NkSmoothstep(0.25) : 0.1562
+NkSmoothstep(-1) : 0.0, NkSmoothstep(2) : 1.0
+NkSqrt(81) : 9.0
+NkPow(2, 10) : 1024.0
+NkCbrt(27) : 3.0
+NkFloor(2.7) : 2.0, NkCeil(2.2) : 3.0, NkRound(2.5) : 3.0
+NkSin(pi/2) : 1.0, NkCos(0) : 1.0
+0.1 + 0.2 == 0.3 : non
+NkNearlyEqual(0.1 + 0.2, 0.3) : oui
+NkIsNearlyZero(0.0000001) : oui
+NkGcd(12, 18) : 6
+NkIsPowerOf2(64) : oui, NkNextPowerOf2(100) : 128</pre></div></div>
+<h2 id="les-matrices">Les matrices</h2>
+<p>Une matrice <a href="../../../reference/foundation/nkmath/nkentseu-math-nkmat4t/index.html"><code>NkMat4T</code></a> de 4 lignes et 4 colonnes range un déplacement, une rotation et un agrandissement. Tu la crées avec une fonction :</p>
+<ul><li><code>NkMat4f::Identity()</code> : la matrice qui ne change rien.</li><li><code>NkMat4f::Translation(vec3)</code> : un déplacement.</li><li><code>NkMat4f::RotationX(angle)</code>, <code>RotationY(angle)</code>, <code>RotationZ(angle)</code>, <code>Rotation(axe, angle)</code> : une rotation.</li><li><code>NkMat4f::Scaling(vec3)</code> : un agrandissement.</li><li><code>NkMat4f::TRS(position, rotation, échelle)</code> : les trois d&#x27;un coup, pour un objet du monde. La rotation est un quaternion.</li><li><code>NkMat4f::LookAt(oeil, cible, haut)</code> : la matrice de vue d&#x27;une caméra.</li><li><code>NkMat4f::Perspective(champ de vision vertical, rapport largeur/hauteur, plan proche, plan lointain)</code> : la projection en perspective. <code>NkMat4f::Orthogonal(...)</code> : la projection sans perspective.</li></ul>
+<p>Pour appliquer une matrice, <code>TransformPoint(point)</code> déplace, tourne et agrandit un point. <code>TransformVector(direction)</code> tourne et agrandit une direction sans la déplacer.</p>
+<div class="code" data-exemple="Foundation/NKMath/matrices"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/matrices.cpp · identite</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkMat4f</span> neutre = <span class="ty">NkMat4f</span>::<span class="fn">Identity</span>(); <span class="cm">// ne change rien</span>
+<span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">point</span>(<span class="nu">1.0f</span>, <span class="nu">2.0f</span>, <span class="nu">3.0f</span>);
+<span class="kw">const</span> <span class="ty">NkVec3f</span> inchange = neutre.<span class="fn">TransformPoint</span>(point);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;identité : {:.1f} {:.1f} {:.1f}&quot;</span>, inchange.x, inchange.y, inchange.z);</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/matrices"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/matrices.cpp · transformer</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkMat4f</span> deplacement = <span class="ty">NkMat4f</span>::<span class="fn">Translation</span>(<span class="fn">NkVec3f</span>(<span class="nu">10.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>));
+<span class="kw">const</span> <span class="ty">NkMat4f</span> quartDeTour = <span class="ty">NkMat4f</span>::<span class="fn">RotationZ</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>));
+<span class="kw">const</span> <span class="ty">NkMat4f</span> agrandir = <span class="ty">NkMat4f</span>::<span class="fn">Scaling</span>(<span class="fn">NkVec3f</span>(<span class="nu">2.0f</span>, <span class="nu">2.0f</span>, <span class="nu">2.0f</span>));
+
+<span class="kw">const</span> <span class="ty">NkVec3f</span> deplace = deplacement.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">1.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;déplacé de 10 en x : {:.1f} {:.1f} {:.1f}&quot;</span>, deplace.x, deplace.y, deplace.z);
+<span class="kw">const</span> <span class="ty">NkVec3f</span> tourne = quartDeTour.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">2.0f</span>, <span class="nu">1.0f</span>, <span class="nu">0.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;tourné de 90 degrés autour de Z : {:.1f} {:.1f} {:.1f}&quot;</span>, tourne.x, tourne.y, tourne.z);
+<span class="kw">const</span> <span class="ty">NkVec3f</span> agrandi = agrandir.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">1.0f</span>, <span class="nu">2.0f</span>, <span class="nu">3.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;agrandi deux fois : {:.1f} {:.1f} {:.1f}&quot;</span>, agrandi.x, agrandi.y, agrandi.z);</pre></div>
+<p>L&#x27;ordre compte. Le produit <code>A * B</code> applique B d&#x27;abord, puis A.</p>
+<div class="code" data-exemple="Foundation/NKMath/matrices"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/matrices.cpp · ordre</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Un produit de matrices s&#x27;applique de droite à gauche : ici on tourne d&#x27;abord, on déplace ensuite.</span>
+<span class="kw">const</span> <span class="ty">NkMat4f</span> tournerPuisDeplacer = deplacement * quartDeTour;
+<span class="kw">const</span> <span class="ty">NkMat4f</span> deplacerPuisTourner = quartDeTour * deplacement;
+<span class="kw">const</span> <span class="ty">NkVec3f</span> a = tournerPuisDeplacer.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">2.0f</span>, <span class="nu">1.0f</span>, <span class="nu">0.0f</span>));
+<span class="kw">const</span> <span class="ty">NkVec3f</span> b = deplacerPuisTourner.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">2.0f</span>, <span class="nu">1.0f</span>, <span class="nu">0.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;tourner puis déplacer : {:.1f} {:.1f} {:.1f}&quot;</span>, a.x, a.y, a.z);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;déplacer puis tourner : {:.1f} {:.1f} {:.1f}&quot;</span>, b.x, b.y, b.z);</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/matrices"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/matrices.cpp · trs</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// TRS range « position, rotation, échelle » dans une seule matrice : c&#x27;est la matrice d&#x27;un objet du monde.</span>
+<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">rotation</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Up</span>());
+<span class="kw">const</span> <span class="ty">NkMat4f</span> monde = <span class="ty">NkMat4f</span>::<span class="fn">TRS</span>(<span class="fn">NkVec3f</span>(<span class="nu">5.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>), rotation, <span class="fn">NkVec3f</span>(<span class="nu">2.0f</span>, <span class="nu">2.0f</span>, <span class="nu">2.0f</span>));
+<span class="kw">const</span> <span class="ty">NkVec3f</span> coin = monde.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">1.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;un point de l&#x27;objet, placé dans le monde : {:.1f} {:.1f} {:.1f}&quot;</span>, coin.x, coin.y, coin.z);</pre></div>
+<p><code>Inverse()</code> rend la matrice qui défait l&#x27;autre. <code>Transpose()</code> échange lignes et colonnes. <code>Determinant()</code> donne un nombre qui vaut 0 si la matrice ne peut pas être inversée.</p>
+<div class="code" data-exemple="Foundation/NKMath/matrices"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/matrices.cpp · inverse</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// L&#x27;inverse défait la transformation : du monde vers l&#x27;objet.</span>
+<span class="kw">const</span> <span class="ty">NkMat4f</span> retour = monde.<span class="fn">Inverse</span>();
+<span class="kw">const</span> <span class="ty">NkVec3f</span> retrouve = retour.<span class="fn">TransformPoint</span>(coin);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;retrouvé dans l&#x27;objet : {:.1f} {:.1f} {:.1f}&quot;</span>, retrouve.x, retrouve.y, retrouve.z);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;déterminant de l&#x27;identité : {:.1f}&quot;</span>, neutre.<span class="fn">Determinant</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;déterminant d&#x27;un agrandissement par 2 : {:.1f}&quot;</span>, agrandir.<span class="fn">Determinant</span>());</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/matrices"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/matrices.cpp · camera</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Une caméra : la matrice de vue place le monde devant l&#x27;oeil, la matrice de projection fait la perspective.</span>
+<span class="kw">const</span> <span class="ty">NkMat4f</span> vue = <span class="ty">NkMat4f</span>::<span class="fn">LookAt</span>(<span class="fn">NkVec3f</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">10.0f</span>), <span class="fn">NkVec3f</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Up</span>());
+<span class="kw">const</span> <span class="ty">NkVec3f</span> devantCamera = vue.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;l&#x27;origine vue depuis la caméra : {:.1f} {:.1f} {:.1f}&quot;</span>, devantCamera.x, devantCamera.y, devantCamera.z);
+<span class="kw">const</span> <span class="ty">NkMat4f</span> projection = <span class="ty">NkMat4f</span>::<span class="fn">Perspective</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">60.0f</span>), <span class="nu">16.0f</span> / <span class="nu">9.0f</span>, <span class="nu">0.1f</span>, <span class="nu">100.0f</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;projection : première valeur {:.4f}&quot;</span>, projection.mat[<span class="nu">0</span>][<span class="nu">0</span>]);</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/matrices"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/matrices.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMath) : les matrices 4x4 NkMat4f, pour placer, tourner et agrandir des objets.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à matrices.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMath/NKMath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::math;
+
+	<span class="kw">const</span> <span class="ty">NkMat4f</span> neutre = <span class="ty">NkMat4f</span>::<span class="fn">Identity</span>(); <span class="cm">// ne change rien</span>
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> <span class="fn">point</span>(<span class="nu">1.0f</span>, <span class="nu">2.0f</span>, <span class="nu">3.0f</span>);
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> inchange = neutre.<span class="fn">TransformPoint</span>(point);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;identité : {:.1f} {:.1f} {:.1f}&quot;</span>, inchange.x, inchange.y, inchange.z);
+
+	<span class="kw">const</span> <span class="ty">NkMat4f</span> deplacement = <span class="ty">NkMat4f</span>::<span class="fn">Translation</span>(<span class="fn">NkVec3f</span>(<span class="nu">10.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>));
+	<span class="kw">const</span> <span class="ty">NkMat4f</span> quartDeTour = <span class="ty">NkMat4f</span>::<span class="fn">RotationZ</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>));
+	<span class="kw">const</span> <span class="ty">NkMat4f</span> agrandir = <span class="ty">NkMat4f</span>::<span class="fn">Scaling</span>(<span class="fn">NkVec3f</span>(<span class="nu">2.0f</span>, <span class="nu">2.0f</span>, <span class="nu">2.0f</span>));
+
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> deplace = deplacement.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">1.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;déplacé de 10 en x : {:.1f} {:.1f} {:.1f}&quot;</span>, deplace.x, deplace.y, deplace.z);
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> tourne = quartDeTour.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">2.0f</span>, <span class="nu">1.0f</span>, <span class="nu">0.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;tourné de 90 degrés autour de Z : {:.1f} {:.1f} {:.1f}&quot;</span>, tourne.x, tourne.y, tourne.z);
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> agrandi = agrandir.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">1.0f</span>, <span class="nu">2.0f</span>, <span class="nu">3.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;agrandi deux fois : {:.1f} {:.1f} {:.1f}&quot;</span>, agrandi.x, agrandi.y, agrandi.z);
+
+	<span class="cm">// Un produit de matrices s&#x27;applique de droite à gauche : ici on tourne d&#x27;abord, on déplace ensuite.</span>
+	<span class="kw">const</span> <span class="ty">NkMat4f</span> tournerPuisDeplacer = deplacement * quartDeTour;
+	<span class="kw">const</span> <span class="ty">NkMat4f</span> deplacerPuisTourner = quartDeTour * deplacement;
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> a = tournerPuisDeplacer.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">2.0f</span>, <span class="nu">1.0f</span>, <span class="nu">0.0f</span>));
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> b = deplacerPuisTourner.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">2.0f</span>, <span class="nu">1.0f</span>, <span class="nu">0.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;tourner puis déplacer : {:.1f} {:.1f} {:.1f}&quot;</span>, a.x, a.y, a.z);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;déplacer puis tourner : {:.1f} {:.1f} {:.1f}&quot;</span>, b.x, b.y, b.z);
+
+	<span class="cm">// TRS range « position, rotation, échelle » dans une seule matrice : c&#x27;est la matrice d&#x27;un objet du monde.</span>
+	<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">rotation</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Up</span>());
+	<span class="kw">const</span> <span class="ty">NkMat4f</span> monde = <span class="ty">NkMat4f</span>::<span class="fn">TRS</span>(<span class="fn">NkVec3f</span>(<span class="nu">5.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>), rotation, <span class="fn">NkVec3f</span>(<span class="nu">2.0f</span>, <span class="nu">2.0f</span>, <span class="nu">2.0f</span>));
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> coin = monde.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">1.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;un point de l&#x27;objet, placé dans le monde : {:.1f} {:.1f} {:.1f}&quot;</span>, coin.x, coin.y, coin.z);
+
+	<span class="cm">// L&#x27;inverse défait la transformation : du monde vers l&#x27;objet.</span>
+	<span class="kw">const</span> <span class="ty">NkMat4f</span> retour = monde.<span class="fn">Inverse</span>();
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> retrouve = retour.<span class="fn">TransformPoint</span>(coin);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;retrouvé dans l&#x27;objet : {:.1f} {:.1f} {:.1f}&quot;</span>, retrouve.x, retrouve.y, retrouve.z);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;déterminant de l&#x27;identité : {:.1f}&quot;</span>, neutre.<span class="fn">Determinant</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;déterminant d&#x27;un agrandissement par 2 : {:.1f}&quot;</span>, agrandir.<span class="fn">Determinant</span>());
+
+	<span class="cm">// Une caméra : la matrice de vue place le monde devant l&#x27;oeil, la matrice de projection fait la perspective.</span>
+	<span class="kw">const</span> <span class="ty">NkMat4f</span> vue = <span class="ty">NkMat4f</span>::<span class="fn">LookAt</span>(<span class="fn">NkVec3f</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">10.0f</span>), <span class="fn">NkVec3f</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Up</span>());
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> devantCamera = vue.<span class="fn">TransformPoint</span>(<span class="fn">NkVec3f</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">0.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;l&#x27;origine vue depuis la caméra : {:.1f} {:.1f} {:.1f}&quot;</span>, devantCamera.x, devantCamera.y, devantCamera.z);
+	<span class="kw">const</span> <span class="ty">NkMat4f</span> projection = <span class="ty">NkMat4f</span>::<span class="fn">Perspective</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">60.0f</span>), <span class="nu">16.0f</span> / <span class="nu">9.0f</span>, <span class="nu">0.1f</span>, <span class="nu">100.0f</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;projection : première valeur {:.4f}&quot;</span>, projection.mat[<span class="nu">0</span>][<span class="nu">0</span>]);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>identité : 1.0 2.0 3.0
+déplacé de 10 en x : 11.0 0.0 0.0
+tourné de 90 degrés autour de Z : -1.0 2.0 0.0
+agrandi deux fois : 2.0 4.0 6.0
+tourner puis déplacer : 9.0 2.0 0.0
+déplacer puis tourner : -1.0 12.0 0.0
+un point de l&#x27;objet, placé dans le monde : 7.0 0.0 0.0
+retrouvé dans l&#x27;objet : 0.0 0.0 1.0
+déterminant de l&#x27;identité : 1.0
+déterminant d&#x27;un agrandissement par 2 : 8.0
+l&#x27;origine vue depuis la caméra : 0.0 0.0 -10.0
+projection : première valeur 0.9743</pre></div></div>
+<div class="note attention"><span class="nt">Une matrice sans argument est nulle</span><code>NkMat4f m;</code> remplit la matrice de zéros, pas d&#x27;une identité. Une matrice nulle écrase tout ce qu&#x27;elle touche. Écris <code>NkMat4f::Identity()</code>.</div>
+<div class="note attention"><span class="nt">Inverse d&#x27;une matrice qui ne s&#x27;inverse pas</span>Si la matrice ne peut pas être inversée (son déterminant est nul), <code>Inverse()</code> rend l&#x27;identité sans rien dire. Si ça peut arriver chez toi, teste <code>Determinant()</code> avant.</div>
+<p>Les données sont rangées par colonnes (c&#x27;est la convention d&#x27;OpenGL). <code>m.data</code> donne les 16 nombres à la suite, <code>m.mat[colonne][ligne]</code> un nombre. <code>m.position</code> est la dernière colonne : l&#x27;endroit où la matrice place l&#x27;origine.</p>
+<h2 id="les-quaternions">Les quaternions</h2>
+<p>Un quaternion <a href="../../../reference/foundation/nkmath/nkentseu-math-nkquatt/index.html"><code>NkQuatT</code></a> décrit une rotation avec quatre nombres. Tu n&#x27;as pas à les lire : tu le crées avec un angle et un axe, et tu l&#x27;utilises.</p>
+<p>Pourquoi pas seulement trois angles ? Avec trois angles, certaines orientations se « bloquent » (le blocage de cardan), et mélanger deux orientations donne de drôles de trajets. Un quaternion n&#x27;a pas ces défauts.</p>
+<div class="code" data-exemple="Foundation/NKMath/quaternions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/quaternions.cpp · creer</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Un quaternion se crée avec un angle PUIS un axe.</span>
+<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">quartDeTour</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Up</span>());
+<span class="kw">const</span> <span class="ty">NkQuatf</span> rien; <span class="cm">// sans argument : l&#x27;identité, qui ne tourne pas</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;angle de la rotation : {:.1f} degrés&quot;</span>, quartDeTour.<span class="fn">Angle</span>().<span class="fn">Deg</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;angle de l&#x27;identité : {:.1f} degrés&quot;</span>, rien.<span class="fn">Angle</span>().<span class="fn">Deg</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;longueur : {:.1f}&quot;</span>, quartDeTour.<span class="fn">Len</span>()); <span class="cm">// un quaternion de rotation a la longueur 1</span></pre></div>
+<div class="note attention"><span class="nt">L&#x27;angle d&#x27;abord, puis l&#x27;axe</span>Le constructeur est <code>NkQuatf(angle, axe)</code> : l&#x27;angle en premier, puis l&#x27;axe.</div>
+<p>Multiplier un quaternion par un vecteur tourne le vecteur. Multiplier deux quaternions compose deux rotations : comme pour les matrices, la rotation de droite s&#x27;applique d&#x27;abord.</p>
+<div class="code" data-exemple="Foundation/NKMath/quaternions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/quaternions.cpp · tourner</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Multiplier un quaternion par un vecteur tourne le vecteur.</span>
+<span class="kw">const</span> <span class="ty">NkVec3f</span> devant = <span class="ty">NkVec3f</span>::<span class="fn">Forward</span>(); <span class="cm">// (0, 0, 1)</span>
+<span class="kw">const</span> <span class="ty">NkVec3f</span> tourne = quartDeTour * devant;
+<span class="fn">NkPrintln</span>(<span class="st">&quot;devant tourné de 90 degrés autour de Y : {:.1f} {:.1f} {:.1f}&quot;</span>, tourne.x, tourne.y, tourne.z);
+<span class="cm">// Le quaternion sait aussi dire où est son « devant ».</span>
+<span class="kw">const</span> <span class="ty">NkVec3f</span> regard = quartDeTour.<span class="fn">Forward</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;son devant : {:.1f} {:.1f} {:.1f}&quot;</span>, regard.x, regard.y, regard.z);</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/quaternions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/quaternions.cpp · composer</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Deux rotations se composent par une multiplication ; l&#x27;inverse défait une rotation.</span>
+<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">autourDeX</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Right</span>());
+<span class="kw">const</span> <span class="ty">NkQuatf</span> deuxRotations = quartDeTour * autourDeX;
+<span class="kw">const</span> <span class="ty">NkVec3f</span> resultat = deuxRotations * <span class="ty">NkVec3f</span>::<span class="fn">Forward</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;deux rotations de suite : {:.1f} {:.1f} {:.1f}&quot;</span>, resultat.x, resultat.y, resultat.z);
+<span class="kw">const</span> <span class="ty">NkVec3f</span> defait = quartDeTour.<span class="fn">Inverse</span>() * tourne;
+<span class="fn">NkPrintln</span>(<span class="st">&quot;rotation défaite : {:.1f} {:.1f} {:.1f}&quot;</span>, defait.x, defait.y, defait.z);</pre></div>
+<p><code>SLerp(autre, t)</code> mélange deux rotations : c&#x27;est le bon outil pour animer une orientation de l&#x27;une à l&#x27;autre. <code>NLerp</code> est plus rapide et un peu moins régulier.</p>
+<div class="code" data-exemple="Foundation/NKMath/quaternions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/quaternions.cpp · melanger</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// SLerp mélange deux rotations : t = 0 donne la première, t = 1 la seconde. À t = 0.5, la rotation à mi-chemin.</span>
+<span class="kw">const</span> <span class="ty">NkQuatf</span> milieu = rien.<span class="fn">SLerp</span>(quartDeTour, <span class="nu">0.5f</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;à mi-chemin : {:.1f} degrés&quot;</span>, milieu.<span class="fn">Angle</span>().<span class="fn">Deg</span>());</pre></div>
+<p>On passe d&#x27;une forme à l&#x27;autre facilement :</p>
+<div class="code" data-exemple="Foundation/NKMath/quaternions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/quaternions.cpp · conversions</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkEulerAngle</span> <span class="fn">euler</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">0.0f</span>), <span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">30.0f</span>), <span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">0.0f</span>));
+<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">depuisEuler</span>(euler);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;depuis trois angles : {:.1f} degrés autour de Y&quot;</span>, depuisEuler.<span class="fn">Angle</span>().<span class="fn">Deg</span>());
+<span class="kw">const</span> <span class="ty">NkEulerAngle</span> retour = <span class="kw">static_cast</span>&lt;<span class="ty">NkEulerAngle</span>&gt;(depuisEuler);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;et retour aux trois angles : lacet {:.1f}&quot;</span>, retour.yaw.<span class="fn">Deg</span>());
+<span class="kw">const</span> <span class="ty">NkMat4f</span> matrice = quartDeTour.<span class="fn">ToMat4</span>();
+<span class="kw">const</span> <span class="ty">NkVec3f</span> parMatrice = matrice.<span class="fn">TransformPoint</span>(<span class="ty">NkVec3f</span>::<span class="fn">Forward</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;par la matrice : {:.1f} {:.1f} {:.1f}&quot;</span>, parMatrice.x, parMatrice.y, parMatrice.z);</pre></div>
+<p><code>NkQuatf::LookAt(direction, haut)</code> oriente un objet pour qu&#x27;il regarde dans une direction. Utilise-la avec une direction horizontale.</p>
+<div class="code" data-exemple="Foundation/NKMath/quaternions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/quaternions.cpp · regarder</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Faire regarder un objet dans une direction horizontale : la direction, puis le haut du monde.</span>
+<span class="kw">const</span> <span class="ty">NkQuatf</span> vers = <span class="ty">NkQuatf</span>::<span class="fn">LookAt</span>(<span class="fn">NkVec3f</span>(<span class="nu">1.0f</span>, <span class="nu">0.0f</span>, <span class="nu">1.0f</span>).<span class="fn">Normalized</span>(), <span class="ty">NkVec3f</span>::<span class="fn">Up</span>());
+<span class="kw">const</span> <span class="ty">NkVec3f</span> cap = vers.<span class="fn">Forward</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;un objet qui regarde en diagonale : {:.1f} {:.1f} {:.1f}&quot;</span>, cap.x, cap.y, cap.z);
+
+<span class="cm">// Pour une direction inclinée, compose un cap (autour de Y) et une inclinaison (autour de X, négative vers le haut).</span>
+<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">cap90</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Up</span>());
+<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">monte</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(-<span class="nu">45.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Right</span>());
+<span class="kw">const</span> <span class="ty">NkVec3f</span> incline = (cap90 * monte).<span class="fn">Forward</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;vers la droite et vers le haut : {:.1f} {:.1f} {:.1f}&quot;</span>, incline.x, incline.y, incline.z);</pre></div>
+<div class="note attention"><span class="nt">Problème connu : LookAt avec une direction inclinée</span><code>NkQuatf::LookAt(direction, haut)</code> donne un mauvais résultat quand la direction n&#x27;est pas horizontale : le quaternion rendu ne regarde pas exactement vers la direction demandée. Pour une direction horizontale, le résultat est juste. Pour une direction inclinée, compose toi-même un cap (une rotation autour de Y) et une inclinaison (une rotation autour de X), comme dans l&#x27;exemple ci-dessus.</div>
+<div class="code" data-exemple="Foundation/NKMath/quaternions"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/quaternions.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMath) : les quaternions NkQuatf, pour tourner sans blocage et mélanger deux rotations.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à quaternions.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMath/NKMath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::math;
+
+	<span class="cm">// Un quaternion se crée avec un angle PUIS un axe.</span>
+	<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">quartDeTour</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Up</span>());
+	<span class="kw">const</span> <span class="ty">NkQuatf</span> rien; <span class="cm">// sans argument : l&#x27;identité, qui ne tourne pas</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;angle de la rotation : {:.1f} degrés&quot;</span>, quartDeTour.<span class="fn">Angle</span>().<span class="fn">Deg</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;angle de l&#x27;identité : {:.1f} degrés&quot;</span>, rien.<span class="fn">Angle</span>().<span class="fn">Deg</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;longueur : {:.1f}&quot;</span>, quartDeTour.<span class="fn">Len</span>()); <span class="cm">// un quaternion de rotation a la longueur 1</span>
+
+	<span class="cm">// Multiplier un quaternion par un vecteur tourne le vecteur.</span>
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> devant = <span class="ty">NkVec3f</span>::<span class="fn">Forward</span>(); <span class="cm">// (0, 0, 1)</span>
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> tourne = quartDeTour * devant;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;devant tourné de 90 degrés autour de Y : {:.1f} {:.1f} {:.1f}&quot;</span>, tourne.x, tourne.y, tourne.z);
+	<span class="cm">// Le quaternion sait aussi dire où est son « devant ».</span>
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> regard = quartDeTour.<span class="fn">Forward</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;son devant : {:.1f} {:.1f} {:.1f}&quot;</span>, regard.x, regard.y, regard.z);
+
+	<span class="cm">// Deux rotations se composent par une multiplication ; l&#x27;inverse défait une rotation.</span>
+	<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">autourDeX</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Right</span>());
+	<span class="kw">const</span> <span class="ty">NkQuatf</span> deuxRotations = quartDeTour * autourDeX;
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> resultat = deuxRotations * <span class="ty">NkVec3f</span>::<span class="fn">Forward</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;deux rotations de suite : {:.1f} {:.1f} {:.1f}&quot;</span>, resultat.x, resultat.y, resultat.z);
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> defait = quartDeTour.<span class="fn">Inverse</span>() * tourne;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;rotation défaite : {:.1f} {:.1f} {:.1f}&quot;</span>, defait.x, defait.y, defait.z);
+
+	<span class="cm">// SLerp mélange deux rotations : t = 0 donne la première, t = 1 la seconde. À t = 0.5, la rotation à mi-chemin.</span>
+	<span class="kw">const</span> <span class="ty">NkQuatf</span> milieu = rien.<span class="fn">SLerp</span>(quartDeTour, <span class="nu">0.5f</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;à mi-chemin : {:.1f} degrés&quot;</span>, milieu.<span class="fn">Angle</span>().<span class="fn">Deg</span>());
+
+	<span class="kw">const</span> <span class="ty">NkEulerAngle</span> <span class="fn">euler</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">0.0f</span>), <span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">30.0f</span>), <span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">0.0f</span>));
+	<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">depuisEuler</span>(euler);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;depuis trois angles : {:.1f} degrés autour de Y&quot;</span>, depuisEuler.<span class="fn">Angle</span>().<span class="fn">Deg</span>());
+	<span class="kw">const</span> <span class="ty">NkEulerAngle</span> retour = <span class="kw">static_cast</span>&lt;<span class="ty">NkEulerAngle</span>&gt;(depuisEuler);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;et retour aux trois angles : lacet {:.1f}&quot;</span>, retour.yaw.<span class="fn">Deg</span>());
+	<span class="kw">const</span> <span class="ty">NkMat4f</span> matrice = quartDeTour.<span class="fn">ToMat4</span>();
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> parMatrice = matrice.<span class="fn">TransformPoint</span>(<span class="ty">NkVec3f</span>::<span class="fn">Forward</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;par la matrice : {:.1f} {:.1f} {:.1f}&quot;</span>, parMatrice.x, parMatrice.y, parMatrice.z);
+
+	<span class="cm">// Faire regarder un objet dans une direction horizontale : la direction, puis le haut du monde.</span>
+	<span class="kw">const</span> <span class="ty">NkQuatf</span> vers = <span class="ty">NkQuatf</span>::<span class="fn">LookAt</span>(<span class="fn">NkVec3f</span>(<span class="nu">1.0f</span>, <span class="nu">0.0f</span>, <span class="nu">1.0f</span>).<span class="fn">Normalized</span>(), <span class="ty">NkVec3f</span>::<span class="fn">Up</span>());
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> cap = vers.<span class="fn">Forward</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;un objet qui regarde en diagonale : {:.1f} {:.1f} {:.1f}&quot;</span>, cap.x, cap.y, cap.z);
+
+	<span class="cm">// Pour une direction inclinée, compose un cap (autour de Y) et une inclinaison (autour de X, négative vers le haut).</span>
+	<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">cap90</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(<span class="nu">90.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Up</span>());
+	<span class="kw">const</span> <span class="ty">NkQuatf</span> <span class="fn">monte</span>(<span class="ty">NkAngle</span>::<span class="fn">FromDeg</span>(-<span class="nu">45.0f</span>), <span class="ty">NkVec3f</span>::<span class="fn">Right</span>());
+	<span class="kw">const</span> <span class="ty">NkVec3f</span> incline = (cap90 * monte).<span class="fn">Forward</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;vers la droite et vers le haut : {:.1f} {:.1f} {:.1f}&quot;</span>, incline.x, incline.y, incline.z);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>angle de la rotation : 90.0 degrés
+angle de l&#x27;identité : 0.0 degrés
+longueur : 1.0
+devant tourné de 90 degrés autour de Y : 1.0 0.0 0.0
+son devant : 1.0 0.0 0.0
+deux rotations de suite : 0.0 -1.0 0.0
+rotation défaite : 0.0 0.0 1.0
+à mi-chemin : 45.0 degrés
+depuis trois angles : 30.0 degrés autour de Y
+et retour aux trois angles : lacet 30.0
+par la matrice : 1.0 0.0 0.0
+un objet qui regarde en diagonale : 0.7 0.0 0.7
+vers la droite et vers le haut : 0.7 0.7 0.0</pre></div></div>
+<h2 id="les-couleurs">Les couleurs</h2>
+<p><a href="../../../reference/foundation/nkmath/nkentseu-math-nkcolor/index.html"><code>NkColor</code></a> garde quatre nombres entre 0 et 255 : rouge, vert, bleu et opacité (255 est opaque). Des couleurs toutes faites existent : <code>NkColor::Red</code>, <code>NkColor::Blue</code>, <code>NkColor::SkyBlue</code>...</p>
+<div class="code" data-exemple="Foundation/NKMath/couleurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/couleurs.cpp · creer</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkColor</span> <span class="fn">orange</span>(<span class="nu">255</span>, <span class="nu">128</span>, <span class="nu">0</span>);          <span class="cm">// rouge, vert, bleu ; l&#x27;opacité vaut 255 par défaut</span>
+<span class="kw">const</span> <span class="ty">NkColor</span> <span class="fn">fantome</span>(<span class="nu">255</span>, <span class="nu">255</span>, <span class="nu">255</span>, <span class="nu">64</span>);   <span class="cm">// blanc, presque transparent</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;orange : {} {} {} opacité {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(orange.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(orange.g),
+          <span class="kw">static_cast</span>&lt;nk_uint32&gt;(orange.b), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(orange.a));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;fantôme : opacité {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(fantome.a));
+<span class="kw">const</span> <span class="ty">NkColor</span> rouge = <span class="ty">NkColor</span>::Red; <span class="cm">// des couleurs toutes faites</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;rouge : {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(rouge.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(rouge.g), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(rouge.b));</pre></div>
+<p><code>NkColor::RGBf(r, g, b)</code> prend des réels entre 0 et 1 (comme dans un shader). <a href="../../../reference/foundation/nkmath/nkentseu-math-nkcolorf/index.html"><code>NkColorF</code></a> garde des réels entre 0 et 1 : <code>ToColorF()</code> y mène.</p>
+<div class="code" data-exemple="Foundation/NKMath/couleurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/couleurs.cpp · flottant</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Avec des nombres entre 0 et 1, comme dans un shader.</span>
+<span class="kw">const</span> <span class="ty">NkColor</span> moitie = <span class="ty">NkColor</span>::<span class="fn">RGBf</span>(<span class="nu">0.5f</span>, <span class="nu">0.5f</span>, <span class="nu">0.5f</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;gris moitié : {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(moitie.r));
+<span class="kw">const</span> <span class="ty">NkColorF</span> enReel = moitie.<span class="fn">ToColorF</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;en réel : {:.2f}&quot;</span>, enReel.r);</pre></div>
+<p>Pour changer une couleur : <code>Lighten(quantité)</code>, <code>Darken(quantité)</code>, <code>WithAlpha(opacité)</code>, <code>ToGrayscale()</code>, et <code>Lerp(autre, t)</code> pour mélanger deux couleurs.</p>
+<div class="code" data-exemple="Foundation/NKMath/couleurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/couleurs.cpp · ajuster</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkColor</span> clair = rouge.<span class="fn">Lighten</span>(<span class="nu">0.5f</span>);
+<span class="kw">const</span> <span class="ty">NkColor</span> sombre = rouge.<span class="fn">Darken</span>(<span class="nu">0.5f</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;rouge éclairci : {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(clair.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(clair.g), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(clair.b));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;rouge assombri : {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(sombre.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(sombre.g), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(sombre.b));
+<span class="kw">const</span> <span class="ty">NkColor</span> transparent = rouge.<span class="fn">WithAlpha</span>(<span class="nu">100</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;rouge à moitié transparent : opacité {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(transparent.a));
+<span class="kw">const</span> <span class="ty">NkColor</span> gris = orange.<span class="fn">ToGrayscale</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;orange en gris : r = g = b : {}&quot;</span>, (gris.r == gris.g &amp;&amp; gris.g == gris.b) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/couleurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/couleurs.cpp · melanger</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkColor</span> bleu = <span class="ty">NkColor</span>::Blue;
+<span class="kw">const</span> <span class="ty">NkColor</span> milieu = rouge.<span class="fn">Lerp</span>(bleu, <span class="nu">0.5f</span>); <span class="cm">// à mi-chemin entre rouge et bleu</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;rouge et bleu à parts égales : {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(milieu.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(milieu.g),
+          <span class="kw">static_cast</span>&lt;nk_uint32&gt;(milieu.b));</pre></div>
+<p><a href="../../../reference/foundation/nkmath/nkentseu-math-nkhsv/index.html"><code>NkHSV</code></a> décrit une couleur par sa teinte (0 à 360 degrés), sa saturation et sa valeur (0 à 100). C&#x27;est pratique pour faire défiler les couleurs de l&#x27;arc-en-ciel : tu ne changes que la teinte.</p>
+<div class="code" data-exemple="Foundation/NKMath/couleurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/couleurs.cpp · teinte</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Teinte, saturation, valeur : pratique pour faire tourner les couleurs d&#x27;un arc-en-ciel.</span>
+<span class="kw">const</span> <span class="ty">NkHSV</span> vert = <span class="ty">NkColor</span>::Green.<span class="fn">ToHSV</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;le vert a la teinte {:.0f} degrés&quot;</span>, vert.hue);
+<span class="kw">const</span> <span class="ty">NkColor</span> tourne = <span class="ty">NkColor</span>::<span class="fn">FromHSV</span>(<span class="fn">NkHSV</span>(<span class="nu">240.0f</span>, <span class="nu">100.0f</span>, <span class="nu">100.0f</span>));
+<span class="fn">NkPrintln</span>(<span class="st">&quot;teinte 240, saturation 100, valeur 100 : {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(tourne.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(tourne.g),
+          <span class="kw">static_cast</span>&lt;nk_uint32&gt;(tourne.b));</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/couleurs"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/couleurs.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMath) : les couleurs NkColor (huit bits par canal), NkColorF et NkHSV.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à couleurs.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMath/NKMath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::math;
+
+	<span class="kw">const</span> <span class="ty">NkColor</span> <span class="fn">orange</span>(<span class="nu">255</span>, <span class="nu">128</span>, <span class="nu">0</span>);          <span class="cm">// rouge, vert, bleu ; l&#x27;opacité vaut 255 par défaut</span>
+	<span class="kw">const</span> <span class="ty">NkColor</span> <span class="fn">fantome</span>(<span class="nu">255</span>, <span class="nu">255</span>, <span class="nu">255</span>, <span class="nu">64</span>);   <span class="cm">// blanc, presque transparent</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;orange : {} {} {} opacité {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(orange.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(orange.g),
+	          <span class="kw">static_cast</span>&lt;nk_uint32&gt;(orange.b), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(orange.a));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;fantôme : opacité {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(fantome.a));
+	<span class="kw">const</span> <span class="ty">NkColor</span> rouge = <span class="ty">NkColor</span>::Red; <span class="cm">// des couleurs toutes faites</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;rouge : {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(rouge.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(rouge.g), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(rouge.b));
+
+	<span class="cm">// Avec des nombres entre 0 et 1, comme dans un shader.</span>
+	<span class="kw">const</span> <span class="ty">NkColor</span> moitie = <span class="ty">NkColor</span>::<span class="fn">RGBf</span>(<span class="nu">0.5f</span>, <span class="nu">0.5f</span>, <span class="nu">0.5f</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;gris moitié : {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(moitie.r));
+	<span class="kw">const</span> <span class="ty">NkColorF</span> enReel = moitie.<span class="fn">ToColorF</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;en réel : {:.2f}&quot;</span>, enReel.r);
+
+	<span class="kw">const</span> <span class="ty">NkColor</span> clair = rouge.<span class="fn">Lighten</span>(<span class="nu">0.5f</span>);
+	<span class="kw">const</span> <span class="ty">NkColor</span> sombre = rouge.<span class="fn">Darken</span>(<span class="nu">0.5f</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;rouge éclairci : {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(clair.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(clair.g), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(clair.b));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;rouge assombri : {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(sombre.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(sombre.g), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(sombre.b));
+	<span class="kw">const</span> <span class="ty">NkColor</span> transparent = rouge.<span class="fn">WithAlpha</span>(<span class="nu">100</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;rouge à moitié transparent : opacité {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(transparent.a));
+	<span class="kw">const</span> <span class="ty">NkColor</span> gris = orange.<span class="fn">ToGrayscale</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;orange en gris : r = g = b : {}&quot;</span>, (gris.r == gris.g &amp;&amp; gris.g == gris.b) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="kw">const</span> <span class="ty">NkColor</span> bleu = <span class="ty">NkColor</span>::Blue;
+	<span class="kw">const</span> <span class="ty">NkColor</span> milieu = rouge.<span class="fn">Lerp</span>(bleu, <span class="nu">0.5f</span>); <span class="cm">// à mi-chemin entre rouge et bleu</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;rouge et bleu à parts égales : {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(milieu.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(milieu.g),
+	          <span class="kw">static_cast</span>&lt;nk_uint32&gt;(milieu.b));
+
+	<span class="cm">// Teinte, saturation, valeur : pratique pour faire tourner les couleurs d&#x27;un arc-en-ciel.</span>
+	<span class="kw">const</span> <span class="ty">NkHSV</span> vert = <span class="ty">NkColor</span>::Green.<span class="fn">ToHSV</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le vert a la teinte {:.0f} degrés&quot;</span>, vert.hue);
+	<span class="kw">const</span> <span class="ty">NkColor</span> tourne = <span class="ty">NkColor</span>::<span class="fn">FromHSV</span>(<span class="fn">NkHSV</span>(<span class="nu">240.0f</span>, <span class="nu">100.0f</span>, <span class="nu">100.0f</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;teinte 240, saturation 100, valeur 100 : {} {} {}&quot;</span>, <span class="kw">static_cast</span>&lt;nk_uint32&gt;(tourne.r), <span class="kw">static_cast</span>&lt;nk_uint32&gt;(tourne.g),
+	          <span class="kw">static_cast</span>&lt;nk_uint32&gt;(tourne.b));
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>orange : 255 128 0 opacité 255
+fantôme : opacité 64
+rouge : 255 0 0
+gris moitié : 127
+en réel : 0.50
+rouge éclairci : 255 127 127
+rouge assombri : 127 0 0
+rouge à moitié transparent : opacité 100
+orange en gris : r = g = b : oui
+rouge et bleu à parts égales : 127 0 127
+le vert a la teinte 120 degrés
+teinte 240, saturation 100, valeur 100 : 0 0 255</pre></div></div>
+<h2 id="le-hasard">Le hasard</h2>
+<p>Deux outils, pour deux besoins.</p>
+<p><a href="../../../reference/foundation/nkmath/nkentseu-math-nkrandom/index.html"><code>NkRandom</code></a> est unique dans le programme. Tu l&#x27;appelles par <code>NkRand</code> : <code>NkRand.NextInt32(1, 7)</code> rend un entier de 1 à 6 (la borne haute est exclue), <code>NkRand.NextFloat32(a, b)</code> un réel de <code>a</code> inclus à <code>b</code> exclu. Sa suite est différente à chaque lancement.</p>
+<p><a href="../../../reference/foundation/nkmath/nkentseu-math-nklcg32/index.html"><code>NkLcg32</code></a> est un petit générateur que tu crées toi-même avec une graine : <code>NkLcg32 hasard(42u);</code>. La même graine redonne toujours la même suite de nombres, sur toutes les machines. C&#x27;est ce qu&#x27;il te faut pour un niveau, un terrain ou un test que tu veux rejouer. <code>Seed(graine)</code> revient au début ; <code>State()</code> donne la position pour reprendre plus tard.</p>
+<div class="code" data-exemple="Foundation/NKMath/aleatoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/aleatoire.cpp · hasard</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// NkRand donne des nombres différents à chaque lancement du programme.</span>
+<span class="cm">// L&#x27;exemple ne montre donc que ce qui est vrai à chaque fois : la valeur reste dans ses bornes.</span>
+<span class="kw">bool</span> toutBon = <span class="kw">true</span>;
+<span class="kw">for</span> (<span class="kw">int</span> essai = <span class="nu">0</span>; essai &lt; <span class="nu">1000</span>; ++essai) {
+	<span class="kw">const</span> nk_int32 de = <span class="ty">NkRand</span>.<span class="fn">NextInt32</span>(<span class="nu">1</span>, <span class="nu">7</span>);          <span class="cm">// de 1 à 6 : la borne haute est exclue</span>
+	<span class="kw">const</span> nk_float32 reel = <span class="ty">NkRand</span>.<span class="fn">NextFloat32</span>(-<span class="nu">1.0f</span>, <span class="nu">1.0f</span>); <span class="cm">// dans [-1, 1[</span>
+	<span class="kw">if</span> (de &lt; <span class="nu">1</span> || de &gt; <span class="nu">6</span> || reel &lt; -<span class="nu">1.0f</span> || reel &gt;= <span class="nu">1.0f</span>) {
+		toutBon = <span class="kw">false</span>;
+	}
+}
+<span class="fn">NkPrintln</span>(<span class="st">&quot;1000 tirages dans leurs bornes : {}&quot;</span>, toutBon ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/aleatoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/aleatoire.cpp · rejouable</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// NkLcg32 part d&#x27;une graine : la même graine redonne toujours la même suite, sur toutes les machines.</span>
+<span class="ty">NkLcg32</span> <span class="fn">premier</span>(<span class="nu">42u</span>);
+<span class="ty">NkLcg32</span> <span class="fn">second</span>(<span class="nu">42u</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;même graine, premier nombre : {} et {}&quot;</span>, premier.<span class="fn">NextUInt32</span>(), second.<span class="fn">NextUInt32</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;même graine, deuxième nombre : {} et {}&quot;</span>, premier.<span class="fn">NextUInt32</span>(), second.<span class="fn">NextUInt32</span>());
+
+<span class="ty">NkLcg32</span> <span class="fn">autre</span>(<span class="nu">43u</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;graine 43, premier nombre : {}&quot;</span>, autre.<span class="fn">NextUInt32</span>());</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/aleatoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/aleatoire.cpp · reprendre</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Seed ramène le générateur au début ; State garde sa position pour reprendre plus tard.</span>
+<span class="ty">NkLcg32</span> <span class="fn">monde</span>(<span class="nu">7u</span>);
+<span class="kw">const</span> nk_uint32 a = monde.<span class="fn">NextUInt32</span>();
+monde.<span class="fn">Seed</span>(<span class="nu">7u</span>);
+<span class="kw">const</span> nk_uint32 b = monde.<span class="fn">NextUInt32</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;après Seed(7), on retrouve le même premier nombre : {}&quot;</span>, a == b ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="kw">const</span> nk_float32 reel = monde.<span class="fn">NextFloat32</span>(); <span class="cm">// dans [0, 1[</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;un réel dans [0, 1[ : {}&quot;</span>, (reel &gt;= <span class="nu">0.0f</span> &amp;&amp; reel &lt; <span class="nu">1.0f</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;un entier dans [0, 6[ : {}&quot;</span>, monde.<span class="fn">NextUInt32</span>(<span class="nu">6u</span>) &lt; <span class="nu">6u</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/aleatoire"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/aleatoire.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMath) : les nombres au hasard, NkRandom (hasard libre) et NkLcg32 (hasard rejouable).</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à aleatoire.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMath/NKMath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::math;
+
+	<span class="cm">// NkRand donne des nombres différents à chaque lancement du programme.</span>
+	<span class="cm">// L&#x27;exemple ne montre donc que ce qui est vrai à chaque fois : la valeur reste dans ses bornes.</span>
+	<span class="kw">bool</span> toutBon = <span class="kw">true</span>;
+	<span class="kw">for</span> (<span class="kw">int</span> essai = <span class="nu">0</span>; essai &lt; <span class="nu">1000</span>; ++essai) {
+		<span class="kw">const</span> nk_int32 de = <span class="ty">NkRand</span>.<span class="fn">NextInt32</span>(<span class="nu">1</span>, <span class="nu">7</span>);          <span class="cm">// de 1 à 6 : la borne haute est exclue</span>
+		<span class="kw">const</span> nk_float32 reel = <span class="ty">NkRand</span>.<span class="fn">NextFloat32</span>(-<span class="nu">1.0f</span>, <span class="nu">1.0f</span>); <span class="cm">// dans [-1, 1[</span>
+		<span class="kw">if</span> (de &lt; <span class="nu">1</span> || de &gt; <span class="nu">6</span> || reel &lt; -<span class="nu">1.0f</span> || reel &gt;= <span class="nu">1.0f</span>) {
+			toutBon = <span class="kw">false</span>;
+		}
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;1000 tirages dans leurs bornes : {}&quot;</span>, toutBon ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="cm">// NkLcg32 part d&#x27;une graine : la même graine redonne toujours la même suite, sur toutes les machines.</span>
+	<span class="ty">NkLcg32</span> <span class="fn">premier</span>(<span class="nu">42u</span>);
+	<span class="ty">NkLcg32</span> <span class="fn">second</span>(<span class="nu">42u</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;même graine, premier nombre : {} et {}&quot;</span>, premier.<span class="fn">NextUInt32</span>(), second.<span class="fn">NextUInt32</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;même graine, deuxième nombre : {} et {}&quot;</span>, premier.<span class="fn">NextUInt32</span>(), second.<span class="fn">NextUInt32</span>());
+
+	<span class="ty">NkLcg32</span> <span class="fn">autre</span>(<span class="nu">43u</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;graine 43, premier nombre : {}&quot;</span>, autre.<span class="fn">NextUInt32</span>());
+
+	<span class="cm">// Seed ramène le générateur au début ; State garde sa position pour reprendre plus tard.</span>
+	<span class="ty">NkLcg32</span> <span class="fn">monde</span>(<span class="nu">7u</span>);
+	<span class="kw">const</span> nk_uint32 a = monde.<span class="fn">NextUInt32</span>();
+	monde.<span class="fn">Seed</span>(<span class="nu">7u</span>);
+	<span class="kw">const</span> nk_uint32 b = monde.<span class="fn">NextUInt32</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après Seed(7), on retrouve le même premier nombre : {}&quot;</span>, a == b ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="kw">const</span> nk_float32 reel = monde.<span class="fn">NextFloat32</span>(); <span class="cm">// dans [0, 1[</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;un réel dans [0, 1[ : {}&quot;</span>, (reel &gt;= <span class="nu">0.0f</span> &amp;&amp; reel &lt; <span class="nu">1.0f</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;un entier dans [0, 6[ : {}&quot;</span>, monde.<span class="fn">NextUInt32</span>(<span class="nu">6u</span>) &lt; <span class="nu">6u</span> ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>1000 tirages dans leurs bornes : oui
+même graine, premier nombre : 1083814273 et 1083814273
+même graine, deuxième nombre : 378494188 et 378494188
+graine 43, premier nombre : 1085478798
+après Seed(7), on retrouve le même premier nombre : oui
+un réel dans [0, 1[ : oui
+un entier dans [0, 6[ : oui</pre></div></div>
+<div class="note attention"><span class="nt">Ne tire pas un secret avec ces outils</span><code>NkRandom</code> et <code>NkLcg32</code> ne sont pas faits pour la sécurité. Ne les utilise pas pour un mot de passe, un jeton ou une clé.</div>
+<h2 id="rectangles-segments-et-plages">Rectangles, segments et plages</h2>
+<p>Un rectangle <a href="../../../reference/foundation/nkmath/nkentseu-math-nkrectt/index.html"><code>NkRectT</code></a> (<code>NkRect2i</code> pour des entiers, <code>NkRect2f</code> pour des réels) a une position <code>x</code>, <code>y</code> (son coin en haut à gauche) et une taille <code>width</code>, <code>height</code>. <code>Contains(x, y)</code> dit si un point est dedans (le bord du bas et celui de droite sont exclus). <code>GetCenter()</code> donne le centre.</p>
+<div class="code" data-exemple="Foundation/NKMath/formes_2d"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/formes_2d.cpp · rectangle</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Un rectangle : sa position (x, y) est son coin en haut à gauche, puis sa largeur et sa hauteur.</span>
+<span class="kw">const</span> <span class="ty">NkRect2i</span> <span class="fn">bouton</span>(<span class="nu">10</span>, <span class="nu">20</span>, <span class="nu">100</span>, <span class="nu">50</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;bouton : x {} y {} largeur {} hauteur {}&quot;</span>, bouton.x, bouton.y, bouton.width, bouton.height);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;le point (20, 40) est dedans : {}&quot;</span>, bouton.<span class="fn">Contains</span>(<span class="nu">20</span>, <span class="nu">40</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;le point (200, 40) est dedans : {}&quot;</span>, bouton.<span class="fn">Contains</span>(<span class="nu">200</span>, <span class="nu">40</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;le coin bas droit (110, 70) est dedans : {}&quot;</span>, bouton.<span class="fn">Contains</span>(<span class="nu">110</span>, <span class="nu">70</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>); <span class="cm">// le bord bas et droit est exclu</span>
+<span class="kw">const</span> <span class="ty">NkVec2i</span> milieu = bouton.<span class="fn">GetCenter</span>();
+<span class="fn">NkPrintln</span>(<span class="st">&quot;centre : {} {}&quot;</span>, milieu.x, milieu.y);</pre></div>
+<p>Un segment <a href="../../../reference/foundation/nkmath/nkentseu-math-nksegment/index.html"><code>NkSegment</code></a> relie deux points : <code>points[0]</code> et <code>points[1]</code>. <code>Length()</code> donne sa longueur.</p>
+<div class="code" data-exemple="Foundation/NKMath/formes_2d"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/formes_2d.cpp · segment</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="kw">const</span> <span class="ty">NkSegment</span> <span class="fn">ligne</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">3.0f</span>, <span class="nu">4.0f</span>); <span class="cm">// du point (0, 0) au point (3, 4)</span>
+<span class="fn">NkPrintln</span>(<span class="st">&quot;longueur du segment : {:.1f}&quot;</span>, ligne.<span class="fn">Length</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;début : {:.1f} {:.1f}, fin : {:.1f} {:.1f}&quot;</span>, ligne.points[<span class="nu">0</span>].x, ligne.points[<span class="nu">0</span>].y, ligne.points[<span class="nu">1</span>].x, ligne.points[<span class="nu">1</span>].y);</pre></div>
+<p>Une plage <a href="../../../reference/foundation/nkmath/nkentseu-math-nkranget/index.html"><code>NkRangeT</code></a> (<code>NkRange</code> pour des réels, <code>NkRangeInt</code> pour des entiers) va d&#x27;un minimum à un maximum. <code>Contains</code>, <code>Clamp</code>, <code>Overlaps</code>, <code>Length</code> et <code>Center</code> répondent aux questions courantes. <code>NkRange::Intersect(a, b)</code> rend la partie commune de deux plages.</p>
+<div class="code" data-exemple="Foundation/NKMath/formes_2d"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/formes_2d.cpp · plage</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// Une plage va d&#x27;un minimum à un maximum. Si tu donnes les bornes à l&#x27;envers, elle les remet dans l&#x27;ordre.</span>
+<span class="kw">const</span> <span class="ty">NkRange</span> <span class="fn">vie</span>(<span class="nu">0.0f</span>, <span class="nu">100.0f</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;longueur {:.0f}, centre {:.0f}&quot;</span>, vie.<span class="fn">Length</span>(), vie.<span class="fn">Center</span>());
+<span class="fn">NkPrintln</span>(<span class="st">&quot;42 est dans la plage : {}&quot;</span>, vie.<span class="fn">Contains</span>(<span class="nu">42.0f</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;150 ramené dans la plage : {:.0f}&quot;</span>, vie.<span class="fn">Clamp</span>(<span class="nu">150.0f</span>));
+<span class="kw">const</span> <span class="ty">NkRange</span> <span class="fn">renversee</span>(<span class="nu">10.0f</span>, <span class="nu">2.0f</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;plage (10, 2) : de {:.0f} à {:.0f}&quot;</span>, renversee.<span class="fn">GetMin</span>(), renversee.<span class="fn">GetMax</span>());
+<span class="kw">const</span> <span class="ty">NkRange</span> <span class="fn">autre</span>(<span class="nu">50.0f</span>, <span class="nu">200.0f</span>);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;les deux plages se touchent : {}&quot;</span>, vie.<span class="fn">Overlaps</span>(autre) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+<span class="kw">const</span> <span class="ty">NkRange</span> commun = <span class="ty">NkRange</span>::<span class="fn">Intersect</span>(vie, autre);
+<span class="fn">NkPrintln</span>(<span class="st">&quot;partie commune : de {:.0f} à {:.0f}&quot;</span>, commun.<span class="fn">GetMin</span>(), commun.<span class="fn">GetMax</span>());</pre></div>
+<div class="code" data-exemple="Foundation/NKMath/formes_2d"><div class="barre"><span class="fichier">Docs/exemples/Foundation/NKMath/formes_2d.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKMath) : les rectangles (NkRect2i, NkRect2f), les segments et les plages de valeurs.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à formes_2d.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKMath/NKMath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+	<span class="kw">using</span> <span class="kw">namespace</span> nkentseu::math;
+
+	<span class="cm">// Un rectangle : sa position (x, y) est son coin en haut à gauche, puis sa largeur et sa hauteur.</span>
+	<span class="kw">const</span> <span class="ty">NkRect2i</span> <span class="fn">bouton</span>(<span class="nu">10</span>, <span class="nu">20</span>, <span class="nu">100</span>, <span class="nu">50</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;bouton : x {} y {} largeur {} hauteur {}&quot;</span>, bouton.x, bouton.y, bouton.width, bouton.height);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le point (20, 40) est dedans : {}&quot;</span>, bouton.<span class="fn">Contains</span>(<span class="nu">20</span>, <span class="nu">40</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le point (200, 40) est dedans : {}&quot;</span>, bouton.<span class="fn">Contains</span>(<span class="nu">200</span>, <span class="nu">40</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le coin bas droit (110, 70) est dedans : {}&quot;</span>, bouton.<span class="fn">Contains</span>(<span class="nu">110</span>, <span class="nu">70</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>); <span class="cm">// le bord bas et droit est exclu</span>
+	<span class="kw">const</span> <span class="ty">NkVec2i</span> milieu = bouton.<span class="fn">GetCenter</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;centre : {} {}&quot;</span>, milieu.x, milieu.y);
+
+	<span class="kw">const</span> <span class="ty">NkSegment</span> <span class="fn">ligne</span>(<span class="nu">0.0f</span>, <span class="nu">0.0f</span>, <span class="nu">3.0f</span>, <span class="nu">4.0f</span>); <span class="cm">// du point (0, 0) au point (3, 4)</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;longueur du segment : {:.1f}&quot;</span>, ligne.<span class="fn">Length</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;début : {:.1f} {:.1f}, fin : {:.1f} {:.1f}&quot;</span>, ligne.points[<span class="nu">0</span>].x, ligne.points[<span class="nu">0</span>].y, ligne.points[<span class="nu">1</span>].x, ligne.points[<span class="nu">1</span>].y);
+
+	<span class="cm">// Une plage va d&#x27;un minimum à un maximum. Si tu donnes les bornes à l&#x27;envers, elle les remet dans l&#x27;ordre.</span>
+	<span class="kw">const</span> <span class="ty">NkRange</span> <span class="fn">vie</span>(<span class="nu">0.0f</span>, <span class="nu">100.0f</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;longueur {:.0f}, centre {:.0f}&quot;</span>, vie.<span class="fn">Length</span>(), vie.<span class="fn">Center</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;42 est dans la plage : {}&quot;</span>, vie.<span class="fn">Contains</span>(<span class="nu">42.0f</span>) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;150 ramené dans la plage : {:.0f}&quot;</span>, vie.<span class="fn">Clamp</span>(<span class="nu">150.0f</span>));
+	<span class="kw">const</span> <span class="ty">NkRange</span> <span class="fn">renversee</span>(<span class="nu">10.0f</span>, <span class="nu">2.0f</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;plage (10, 2) : de {:.0f} à {:.0f}&quot;</span>, renversee.<span class="fn">GetMin</span>(), renversee.<span class="fn">GetMax</span>());
+	<span class="kw">const</span> <span class="ty">NkRange</span> <span class="fn">autre</span>(<span class="nu">50.0f</span>, <span class="nu">200.0f</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;les deux plages se touchent : {}&quot;</span>, vie.<span class="fn">Overlaps</span>(autre) ? <span class="st">&quot;oui&quot;</span> : <span class="st">&quot;non&quot;</span>);
+	<span class="kw">const</span> <span class="ty">NkRange</span> commun = <span class="ty">NkRange</span>::<span class="fn">Intersect</span>(vie, autre);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;partie commune : de {:.0f} à {:.0f}&quot;</span>, commun.<span class="fn">GetMin</span>(), commun.<span class="fn">GetMax</span>());
+
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>bouton : x 10 y 20 largeur 100 hauteur 50
+le point (20, 40) est dedans : oui
+le point (200, 40) est dedans : non
+le coin bas droit (110, 70) est dedans : non
+centre : 60 45
+longueur du segment : 5.0
+début : 0.0 0.0, fin : 3.0 4.0
+longueur 100, centre 50
+42 est dans la plage : oui
+150 ramené dans la plage : 100
+plage (10, 2) : de 2 à 10
+les deux plages se touchent : oui
+partie commune : de 50 à 100</pre></div></div>
+<h2 id="pour-aller-plus-loin">Pour aller plus loin</h2>
+<ul><li>Le tutoriel <a href="../../../apprendre/nkmath-premiers-pas/index.html">Ton premier programme avec NKMath</a> construit des programmes pas à pas.</li><li>Tous les exemples complets sont dans <a href="../../../guides/exemples-nkmath/index.html">Les exemples de NKMath</a>.</li><li>La <a href="../../../reference/foundation/nkmath/index.html">référence de NKMath</a> liste chaque type et chaque fonction, avec sa signature.</li><li>NKMath contient aussi des outils plus spécialisés (calcul vectoriel accéléré, enveloppe convexe, découpage de polygones, surfaces d&#x27;eau). Ils sont dans la référence.</li></ul><footer class="pied-page"><span>© Rihen</span><span>Générée par jenga docs depuis l'étiquette <code>main</code></span><a href="index.md">Cette page en Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Signaler un problème</a></footer></div></main><aside class="toc" aria-label="Sur cette page"><div class="t">Sur cette page</div><a href="#a-quoi-il-sert">À quoi il sert</a><a href="#quand-l-utiliser">Quand l&#x27;utiliser</a><a href="#les-reperes-a-connaitre">Les repères à connaître</a><a href="#les-vecteurs">Les vecteurs</a><a href="#les-angles">Les angles</a><a href="#les-fonctions-de-calcul">Les fonctions de calcul</a><a href="#les-matrices">Les matrices</a><a href="#les-quaternions">Les quaternions</a><a href="#les-couleurs">Les couleurs</a><a href="#le-hasard">Le hasard</a><a href="#rectangles-segments-et-plages">Rectangles, segments et plages</a><a href="#pour-aller-plus-loin">Pour aller plus loin</a></aside></div>
+<div class="voile" role="dialog" aria-label="Rechercher dans la doc">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Rechercher dans la doc" aria-label="Rechercher dans la doc"><kbd>Échap</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">Tout</button><button data-k="R" aria-pressed="false">Référence</button><button data-k="M" aria-pressed="false">Manuel</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutoriels</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span><span>Hors ligne · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

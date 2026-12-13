@@ -4,3 +4,4 @@ First steps and step-by-step tutorials.
 
 - [Your first program with NKPlatform](nkplatform-premiers-pas/index.md) : In five steps, you declare a console program in Jenga, read your machine's byte order, convert an integer to network order, then read an environment variable.
 - [Your first program with NKCore](nkcore-premiers-pas/index.md) : In five steps, you choose types of fixed size, read their limits, return a value that can be missing, store one type among several, then work with bits.
+- [Your first program with NKMath](nkmath-premiers-pas/index.md) : In six steps, you create vectors, measure distances, turn an object, place it with a matrix, mix colors and draw random numbers.
