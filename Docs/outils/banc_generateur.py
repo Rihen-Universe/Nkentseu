@@ -15,7 +15,10 @@ des données (api.json, graphe.json, exemples.json, pages) et regarde la sortie.
   8. exemples (jenga docs exemples) : un attendu changé rend l'exemple rouge ; une source plus récente que son
      exécutable (construction ratée ou pas relancée) aussi ; l'original est vert ;
   9. arbre de gauche (13/12/2026) : une classe ajoutée a son entrée dans arbre.js de sa version (retirée, elle
-     disparaît) ; une page « versions: dev » n'est que dans l'arbre de dev.
+     disparaît) ; une page « versions: dev » n'est que dans l'arbre de dev ;
+ 10. descriptions écrites à part (Docs/reference, 13/12/2026) : le texte d'un membre s'affiche sur la page de sa classe
+     (dev seulement, jamais dans l'étiquette publiée) et compte ce membre comme décrit ; un texte pour un membre qui
+     n'existe pas est une erreur ; une page écrite qui cite la classe en code apparaît dans ses « Tutoriels ».
 
 Usage (depuis la racine Nkentseu) :
   py -3 -I Docs/outils/banc_generateur.py --construction <dossier> [--jenga <arbre Jenga pour jenga docs exemples>]
@@ -87,7 +90,9 @@ def main() -> int:
         "exemples": json.loads((src / "exemples.json").read_text(encoding="utf-8")),
         "autres": {(v.name, m.name): json.loads((m / "api.json").read_text(encoding="utf-8"))
                    for v in sorted((src / "api").iterdir()) if v.is_dir()
-                   for m in sorted(v.iterdir()) if m.is_dir() and m.name != MOD},
+                   # (13/12/2026) un module dont api.json n'est pas encore écrit (jenga docs api en cours chez un autre
+                   # agent) ne fait pas partie de la construction : avant, le banc mourait sur FileNotFoundError
+                   for m in sorted(v.iterdir()) if m.is_dir() and m.name != MOD and (m / "api.json").is_file()},
     }
     resultats = []
 
@@ -203,6 +208,54 @@ def main() -> int:
         cas("arbre : sans la clé, elle est aussi dans l'arbre de la version publiée",
             '"manuel/essai-versions/index.html"' in lire(site, "fr/nkentseu/0.1/arbre.js"))
         pv.unlink()
+
+        # 10. descriptions écrites à part et tutoriels (13/12/2026), sur une classe de MOD qui a des membres
+        api_m = base["api_main"]
+        cl = next(s for s in api_m["symboles"] if not s.get("parent") and s["nature"] in ("classe", "struct")
+                  and any(m.get("parent") == s["id"] and m["nom"] for m in api_m["symboles"]))
+        m0 = next(m for m in api_m["symboles"] if m.get("parent") == cl["id"] and m["nom"])
+        slug = re.sub(r"[^a-z0-9]+", "-", cl["qualifie"].lower()).strip("-")
+        page_cl_dev = f"fr/nkentseu/dev/reference/foundation/nkplatform/{slug}/index.html"
+        page_cl_01 = f"fr/nkentseu/0.1/reference/foundation/nkplatform/{slug}/index.html"
+        mut = copy.deepcopy(base)
+        for m in mut["api_main"]["symboles"]:
+            if m["id"] == m0["id"] and m.get("ligne") == m0.get("ligne"):
+                m.setdefault("doc", {})["brief"] = ""     # ce membre n'a plus de commentaire : il n'est plus décrit
+        dref = docs / "reference" / "fr" / MOD
+        dref.mkdir(parents=True, exist_ok=True)
+        fref = dref / f"{cl['nom']}.md"
+        tuto = docs / "site" / "fr" / "nkentseu" / "manuel" / "essai-tuto.md"
+        tuto.write_text(f"---\ntitre: Essai des tutoriels\nresume: Une page d'essai du banc.\nordre: 99\n---\nCette page cite `{cl['nom']}`.\n",
+                        encoding="utf-8")
+
+        def decrits(site_):
+            c = json.loads(lire(site_, "construction.json") or "{}").get("descriptions", {}).get(f"fr/nkentseu/dev/{MOD}", {})
+            return c.get("decrits", -1), c.get("total", -1)
+        code, out, site = generer(tmp, mut, docs)
+        sans = decrits(site)
+        fref.write_text(f"---\nclasse: {cl['nom']}\n---\n# {cl['nom']}\n\n<!-- CommentaireDuBanc -->\n\n## Membres\n\n### `{m0['nom']}`\n\nTexteEcritParLeBanc pour ce membre.\n",
+                        encoding="utf-8")
+        code, out, site = generer(tmp, mut, docs)
+        avec = decrits(site)
+        cas("descriptions : le texte écrit à part s'affiche sur la page de la classe (dev)",
+            code == 0 and "TexteEcritParLeBanc" in lire(site, page_cl_dev), out.strip().splitlines()[-1] if code else "")
+        cas("descriptions : et jamais dans l'étiquette publiée (0.1)", "TexteEcritParLeBanc" not in lire(site, page_cl_01))
+        cas("descriptions : le titre « # Classe » du fichier n'est pas rendu (un seul <h1> sur la page)",
+            lire(site, page_cl_dev).count("<h1") == 1, str(lire(site, page_cl_dev).count("<h1")))
+        cas("descriptions : le commentaire HTML du fichier (l'auteur) n'est pas rendu dans la page",
+            "CommentaireDuBanc" not in lire(site, page_cl_dev))
+        cas("descriptions : le membre redevient « décrit » (le compte monte de un)", avec[0] == sans[0] + 1 and avec[1] == sans[1],
+            f"{sans} -> {avec}")
+        cas("tutoriels : la page qui cite la classe en code est dans ses « Tutoriels »",
+            "essai-tuto/index.html" in lire(site, page_cl_dev) and 'id="sec-tutoriels"' in lire(site, page_cl_dev))
+        fref.write_text(f"---\nclasse: {cl['nom']}\n---\n# AutreNomDuBanc\n\n## Membres\n\n### `MembreQuiNExistePas`\n\nTexte.\n", encoding="utf-8")
+        code, out, site = generer(tmp, base, docs)
+        cas("descriptions : un texte pour un membre qui n'existe pas est une erreur de construction",
+            code != 0 and "MembreQuiNExistePas" in out
+            and any("MembreQuiNExistePas" in x for x in json.loads(lire(site, "construction.json") or "{}").get("descriptions_orphelines", [])))
+        cas("descriptions : un titre « # Nom » qui ne nomme pas le fichier est une erreur", code != 0 and "AutreNomDuBanc" in out)
+        fref.unlink()
+        tuto.unlink()
 
         # 7. une application (genre « outil », état « dev ») : NKCode (13/12/2026)
         page_app = "fr/nkcode/dev/manuel/installer/index.html"

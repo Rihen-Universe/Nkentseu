@@ -73,6 +73,12 @@ UI = {
         "dev_texte": " Construite depuis main : elle montre ce qui vient (corrections, descriptions écrites depuis la dernière étiquette) et peut changer à chaque commit.",
         "vers_stable": "Aller à la version stable",
         "arbre": "Arbre de la documentation", "menu": "Ouvrir l'arbre de la documentation",
+        "herite_de": "Hérite de", "herite_par": "Hérité par", "description": "Description", "proprietes": "Propriétés",
+        "methodes": "Méthodes", "enumerations": "Énumérations", "constantes": "Constantes", "types_membres": "Types membres",
+        "d_proprietes": "Descriptions des propriétés", "d_methodes": "Descriptions des méthodes",
+        "d_enumerations": "Descriptions des énumérations", "d_constantes": "Descriptions des constantes",
+        "d_types_membres": "Descriptions des types membres", "decrits": "Membres décrits", "valeur": "Valeur",
+        "classes": "Classes", "retourne": "Retour", "signature": "Signature", "definition": "Définition",
     },
     "en": {
         "doc": "Documentation", "rechercher": "Search the docs", "version": "Version", "derniere": "latest",
@@ -105,6 +111,12 @@ UI = {
         "dev_texte": " Built from main: it shows what is coming (fixes, descriptions written since the last tag) and can change with every commit.",
         "vers_stable": "Go to the stable version",
         "arbre": "Documentation tree", "menu": "Open the documentation tree",
+        "herite_de": "Inherits", "herite_par": "Inherited by", "description": "Description", "proprietes": "Properties",
+        "methodes": "Methods", "enumerations": "Enumerations", "constantes": "Constants", "types_membres": "Member types",
+        "d_proprietes": "Property descriptions", "d_methodes": "Method descriptions",
+        "d_enumerations": "Enumeration descriptions", "d_constantes": "Constant descriptions",
+        "d_types_membres": "Member type descriptions", "decrits": "Members described", "valeur": "Value",
+        "classes": "Classes", "retourne": "Returns", "signature": "Signature", "definition": "Definition",
     },
 }
 
@@ -709,14 +721,56 @@ def lien_symbole(base: str, mod: str, api: Dict[str, Any], s: Dict[str, Any]) ->
     return d + page_entete(s["fichier"]) + "/index.html#" + ancre_symbole(api, s)
 
 
+_SIGNES = {"=": "eq", "!": "non", "<": "lt", ">": "gt", "+": "plus", "-": "moins", "*": "fois", "/": "div", "%": "mod",
+           "&": "et", "|": "ou", "^": "xor", "~": "tilde", "[": "crochet", "(": "appel", ",": "virgule"}
+
+
+def ancre_nom(nom: str) -> str:
+    """(13/12/2026) L'ancre d'un nom de membre. Un opérateur garde ses signes en mots (operator== donne op-eq-eq,
+    operator[] donne op-crochet) : avant, tous les opérateurs d'une classe donnaient « op » et leurs ancres se
+    marchaient dessus."""
+    m = re.match(r"^operator\b\s*(.*)$", nom)
+    if m:
+        reste = m.group(1).strip()
+        if reste.startswith('""'):
+            return "op-litteral-" + ancre(reste[2:])
+        if reste and not re.match(r"[A-Za-z_]", reste):
+            return "op-" + ("-".join(_SIGNES[c] for c in reste if c in _SIGNES) or "x")
+        return "op-" + ancre(reste)
+    return ancre(nom)
+
+
+def calculer_ancres(api: Dict[str, Any]) -> Dict[int, str]:
+    """Toutes les ancres d'une référence, calculées une fois. Les surcharges sont numérotées dans l'ordre de l'en-tête ;
+    deux noms qui donnent la même ancre (Front et front) ne la partagent pas : le premier la garde, les autres
+    prennent « -v2 », « -v3 »... (les noms tout en minuscules d'abord). Les membres d'un type sont comptés ensemble
+    même si le type est défini dans deux en-têtes (ils partagent sa page) ; les symboles libres, par en-tête."""
+    groupes: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
+    for s in api["symboles"]:
+        groupes.setdefault((s["parent"], "") if s.get("parent") else ("", s["fichier"]), []).append(s)
+    out: Dict[int, str] = {}
+    for freres in groupes.values():
+        bases = {id(s): ancre_nom(nom_declare(s)) for s in freres}
+        noms_par_base: Dict[str, set] = {}
+        for s in freres:
+            noms_par_base.setdefault(bases[id(s)], set()).add(nom_declare(s))
+        for s in freres:
+            b = bases[id(s)]
+            variantes = sorted(noms_par_base[b], key=lambda n: (n != n.lower(), n))
+            if len(variantes) > 1 and variantes.index(nom_declare(s)) > 0:
+                b += "-v" + str(variantes.index(nom_declare(s)) + 1)
+            meme = [x for x in freres if nom_declare(x) == nom_declare(s)]
+            rang = next(i for i, x in enumerate(meme) if x is s)
+            out[id(s)] = b + ("-" + str(rang + 1) if len(meme) > 1 else "")
+    return out
+
+
 def ancre_symbole(api: Dict[str, Any], s: Dict[str, Any]) -> str:
-    """Une ancre stable par symbole ; les surcharges sont numérotées dans l'ordre de l'en-tête."""
-    base = ancre(s["nom"] or s["nature"])
-    meme = [x for x in api["symboles"] if x.get("parent") == s.get("parent") and x["nom"] == s["nom"]
-            and x["fichier"] == s["fichier"]]
-    if len(meme) > 1:
-        return base + "-" + str(meme.index(s) + 1)
-    return base
+    """Une ancre stable par symbole (calculer_ancres, gardé dans api["_ancres"])."""
+    cache = api.get("_ancres")
+    if cache is None or id(s) not in cache:
+        cache = api["_ancres"] = calculer_ancres(api)
+    return cache[id(s)]
 
 
 def brief(site: Site, s: Dict[str, Any], langue: str, mod: str) -> Tuple[str, bool]:
@@ -735,7 +789,8 @@ def brief(site: Site, s: Dict[str, Any], langue: str, mod: str) -> Tuple[str, bo
 
 
 def bloc_symbole(site: Site, s: Dict[str, Any], api: Dict[str, Any], langue: str, mod: str, chemin: str,
-                 etiquette: str) -> str:
+                 etiquette: str, ecrit: str = "") -> str:
+    """Un membre décrit. `ecrit` : le HTML du texte écrit à part (Docs/reference), ajouté après la description courte."""
     u = UI[langue]
     d = s.get("doc") or {}
     a = ancre_symbole(api, s)
@@ -751,6 +806,8 @@ def bloc_symbole(site: Site, s: Dict[str, Any], api: Dict[str, Any], langue: str
     corps = []
     if b:
         corps.append(f"<p{attr_fr}>{texte_inline(b)}</p>")
+    if ecrit:
+        corps.append(f'<div class="ecrit">{ecrit}</div>')
     if langue == "fr":
         for x in public(d.get("details", [])):
             corps.append(f"<p>{texte_inline(x)}</p>")
@@ -776,7 +833,7 @@ def bloc_symbole(site: Site, s: Dict[str, Any], api: Dict[str, Any], langue: str
         corps.append(f'<div class="code"><div class="barre"><span class="fichier">@code</span><span class="droite-b">'
                      f'<span class="badge fragment">{u["fragment"]}</span></span></div><pre>{colorer_cpp(c)}</pre></div>')
     src = f'{site.config["depot"]}/blob/{etiquette}/{api["source"]["racine"]}/{s["fichier"]}#L{s["ligne"]}'
-    return (f'<section class="membre" id="{a}"><div class="tete"><h3>{e(s["nom"] or s["qualifie"])}</h3>'
+    return (f'<section class="membre" id="{a}"><div class="tete"><h3>{e((nom_declare(s) if s["nom"] else "") or s["qualifie"])}</h3>'
             f'<a class="ancre" href="#{a}" aria-label="#">#</a><div class="badges">{"".join(badges)}</div></div>'
             f'<div class="sig">{colorer_cpp(s.get("signature", ""))}</div><div class="corps">{"".join(corps)}</div>'
             f'<div class="pied"><span>{u["source"]} : <a href="{e(src)}">{e(os.path.basename(s["fichier"]))}, '
@@ -885,8 +942,199 @@ def hierarchie(site: Site, s: Dict[str, Any]) -> Tuple[List[str], List[Dict[str,
     return bases, derivees
 
 
+# --- (13/12/2026) la page d'une classe, à la manière de la Class Reference de Godot (l'organisation, pas l'apparence) :
+# hérite de / hérité par, description courte puis longue, tutoriels trouvés tout seuls, tableaux (propriétés,
+# méthodes, énumérations, constantes, types membres), puis chaque membre décrit un à un.
+
+CATEGORIES = ("proprietes", "methodes", "enumerations", "constantes", "types_membres")
+
+
+def categorie(m: Dict[str, Any]) -> str:
+    n = m["nature"]
+    if n == "enum":
+        return "enumerations"
+    if n in ("alias", "classe", "struct", "union"):
+        return "types_membres"
+    if n in ("champ", "variable"):
+        sig = m.get("signature", "")
+        if "constexpr" in (m.get("proprietes") or []) or re.search(r"\bconstexpr\b", sig) \
+                or (re.search(r"\bstatic\b", sig) and re.search(r"\bconst\b", sig)):
+            return "constantes"
+        return "proprietes"
+    return "methodes"
+
+
+def valeur_initiale(sig: str) -> str:
+    """La valeur par défaut écrite dans la déclaration (« = 0 », « {1} »), sinon vide."""
+    m = re.search(r"(?<![=!<>])=(?!=)\s*(.+?)\s*;?$", sig)
+    if m:
+        return m.group(1)
+    m = re.search(r"\{(.*)\}\s*;?$", sig)
+    return m.group(1) if m else ""
+
+
+def membres_publics(api: Dict[str, Any], t: Dict[str, Any]) -> List[Dict[str, Any]]:
+    return [s for s in api["symboles"] if s.get("parent") == t["id"]]
+
+
+def compter_classe(site: Site, api: Dict[str, Any], mod: str, t: Dict[str, Any], langue: str,
+                   version: Dict[str, Any]) -> Tuple[int, int]:
+    ms = membres_publics(api, t)
+    return sum(1 for m in ms if membre_decrit(site, api, mod, t, m, langue, version)), len(ms)
+
+
+def jauge(u: Dict[str, str], langue: str, n: int, total: int) -> str:
+    pc = round(100.0 * n / total, 1) if total else 100.0
+    txt = str(pc).replace(".", ",") if langue == "fr" else str(pc)
+    return (f'<span class="jauge"><span class="barre-j"><i style="width:{pc:.0f}%"></i></span> {n} / {total} ({txt} %)</span>')
+
+
+def rendre_ecrit(site: Site, chemin: str, langue: str, base: str, projet: Dict[str, Any], version: Dict[str, Any],
+                 texte: str) -> str:
+    """Le Markdown d'un texte écrit à part, rendu comme une page écrite ([[Symbole]], `code`, liens @/)."""
+    if not texte:
+        return ""
+    r = Rendu(site, chemin, langue, base, projet["id"], version["version"])
+    h = r.rendre(texte)
+    site.erreurs.extend(r.erreurs)
+    site._liens_a_verifier = getattr(site, "_liens_a_verifier", []) + [(chemin, x) for x in r.liens_internes]
+    return h
+
+
+def ligne_tableau(site: Site, api: Dict[str, Any], mod: str, base: str, chemin_t: str, m: Dict[str, Any], cat: str) -> str:
+    a = "#" + ancre_symbole(api, m)
+    nom_m = (nom_declare(m) if m["nom"] else "") or m["qualifie"]
+    sig = m.get("signature", "")
+    nom = f'<a href="{e(a)}"><code>{e(nom_m)}</code></a>'
+
+    def code(x: str) -> str:
+        return f"<code>{e(x)}</code>" if x else ""
+    if cat in ("proprietes", "constantes"):
+        return f'<tr><td>{code(m.get("type") or "")}</td><td>{nom}</td><td>{code(valeur_initiale(sig))}</td></tr>'
+    if cat == "enumerations":
+        return f'<tr><td>{nom}</td><td>{code(", ".join(v["nom"] for v in (m.get("valeurs") or [])))}</td></tr>'
+    if cat == "types_membres":
+        return f'<tr><td>{nom}</td><td>{code(sig)}</td></tr>'
+    # méthodes : le type de retour, puis UNE ligne de code : le nom (lien), ses paramètres, ce qui suit la parenthèse
+    params = ", ".join((p["type"] + " " + p["nom"]).strip() + (f" = {p['defaut']}" if p.get("defaut") else "")
+                       for p in (m.get("parametres") or []))
+    fin = sig[sig.rfind(")") + 1:].strip() if ")" in sig else ""
+    fin = fin if len(fin) <= 40 else ""
+    return (f'<tr><td>{code(m.get("retour_type") or "")}</td><td><code><a href="{e(a)}">{e(nom_m)}</a>({e(params)})'
+            f'{(" " + e(fin)) if fin else ""}</code></td></tr>')
+
+
+ENTETES_TABLEAUX = {"proprietes": ("type", "nom", "defaut"), "constantes": ("type", "nom", "valeur"),
+                    "methodes": ("retourne", "signature"), "enumerations": ("nom", "valeurs"),
+                    "types_membres": ("nom", "definition")}
+
+
+def page_classe(site: Site, projet: Dict[str, Any], version: Dict[str, Any], langue: str, base: str, mod: str,
+                api: Dict[str, Any], info: Dict[str, Any], f: Dict[str, Any], t: Dict[str, Any],
+                tutos: Dict[str, List[Tuple[str, str]]], arbre_d: Optional[Dict[str, Any]], chemin_entete: str) -> None:
+    u = UI[langue]
+    etiquette = version["etiquette"]
+    pid, vv = projet["id"], version["version"]
+    d = base + dossier_module(api)
+    chemin_t = d + page_type(t) + "/index.html"
+    inclure = f["chemin"].split("src/", 1)[-1]
+    membres = membres_publics(api, t)
+    b, ok = brief(site, t, langue, mod)
+    dd = getattr(site, "descriptions", {}).get((langue, mod, t["nom"])) if etiquette == "main" else None
+    if dd and dd["resume"]:
+        b, ok = dd["resume"], True
+    bases, derivees = hierarchie(site, t)
+
+    def lien_type(nom_c: str) -> str:
+        n = nom_simple(nom_c)
+        for m2, a2 in site.apis.items():
+            x = next((s for s in a2["symboles"] if s["nom"] == n and not s.get("parent")
+                      and s["nature"] in ("classe", "struct", "union", "enum")), None)
+            if x is not None:
+                return f'<a href="{Site.rel(chemin_t, lien_symbole(base, m2, a2, x))}"><code>{e(nom_c)}</code></a>'
+        return f"<code>{e(nom_c)}</code>"
+    tete_h = []
+    if bases:
+        tete_h.append(f'<span class="k">{u["herite_de"]}</span> ' + ", ".join(lien_type(x) for x in bases))
+    if derivees:
+        tete_h.append(f'<span class="k">{u["herite_par"]}</span> ' + ", ".join(
+            f'<a href="{Site.rel(chemin_t, lien_symbole(base, mod2, site.apis[mod2], x))}"><code>{e(x["nom"])}</code></a>'
+            for x in derivees for mod2 in [next((m2 for m2, a2 in site.apis.items() if x in a2["symboles"]), mod)]))
+    toc = [("utiliser", u["pour_utiliser"], 2)]
+    parties = [f'<div class="ariane"><a href="{Site.rel(chemin_t, base + "reference/index.html")}">{u["reference"]}</a><span class="s">/</span>'
+               f'{e(info["couche"])}<span class="s">/</span><a href="{Site.rel(chemin_t, d + "index.html")}">{e(mod)}</a><span class="s">/</span>'
+               f'<a href="{Site.rel(chemin_t, chemin_entete)}">{e(os.path.basename(f["chemin"]))}</a></div>',
+               f'<h1>{e(t["nom"])}</h1><div class="badges"><span class="badge">{e(NATURES[langue][t["nature"]])}</span>'
+               + (f'<span class="badge">{u["modele"]}</span>' if t.get("modele") else "") + "</div>",
+               (f'<p class="heritage">{" · ".join(tete_h)}</p>' if tete_h else ""),
+               f'<p class="chapeau"{"" if ok else " lang=\"fr\""}>{texte_inline(b)}</p>',
+               f'<div class="utiliser" id="utiliser"><div class="k">{u["module"]}</div><div><a href="{Site.rel(chemin_t, d + "index.html")}"><code>{e(mod)}</code></a></div>'
+               f'<div class="k">{u["inclure"]}</div><div><code>#include "{e(inclure)}"</code></div>'
+               f'<div class="k">{u["espace_noms"]}</div><div><code>{e(t["espace"] or "::")}</code></div>'
+               f'<div class="k">{u["lier"]}</div><div><code>nkentseudependson(["{e(mod)}"])</code></div>'
+               f'<div class="k">C++</div><div><code>{e(t.get("signature", ""))}</code></div>'
+               + (f'<div class="k">{u["decrits"]}</div><div>{jauge(u, langue, *compter_classe(site, api, mod, t, langue, version))}</div>'
+                  if membres else "") + "</div>"]
+    # la description longue : les détails du commentaire (en français), puis le texte écrit à part
+    longue = [f"<p>{texte_inline(x)}</p>" for x in public((t.get("doc") or {}).get("details", []))] if langue == "fr" else []
+    ecrit_t = rendre_ecrit(site, chemin_t, langue, base, projet, version, texte_ecrit(site, api, mod, t, None, langue, version))
+    if ecrit_t:
+        longue.append(f'<div class="ecrit">{ecrit_t}</div>')
+    if longue:
+        parties.append(f'<h2 id="sec-description">{u["description"]}</h2>' + "".join(longue))
+        toc.append(("sec-description", u["description"], 2))
+    if tutos.get(t["nom"]):
+        parties.append(f'<h2 id="sec-tutoriels">{u["tutoriels"]}</h2><ul class="tutoriels">'
+                       + "".join(f'<li><a href="{Site.rel(chemin_t, c)}">{e(ti)}</a></li>' for ti, c in tutos[t["nom"]]) + "</ul>")
+        toc.append(("sec-tutoriels", u["tutoriels"], 2))
+    if bases or derivees:
+        rangees = []
+        if bases:
+            rangees.append([("b:" + x, nom_simple(x)) for x in bases])
+        rangees.append([("t", t["nom"])])
+        if derivees:
+            rangees.append([("d:" + x["id"], x["nom"]) for x in derivees])
+        aretes = [("t", "b:" + x) for x in bases] + [("d:" + x["id"], "t") for x in derivees]
+        parties.append(f'<h2 id="hierarchie">{u["hierarchie"]}</h2>'
+                       f'<figure class="figure-svg" data-diagramme="classes">{svg_rangees(rangees, u["hierarchie"] + " : " + t["nom"], aretes=aretes)}</figure>')
+        toc.append(("hierarchie", u["hierarchie"], 2))
+    par_cat = {c: [m for m in membres if categorie(m) == c] for c in CATEGORIES}
+    for c in CATEGORIES:
+        if par_cat[c]:
+            tetes = "".join(f"<th>{u[x]}</th>" for x in ENTETES_TABLEAUX[c])
+            parties.append(f'<h2 id="sec-{c}">{u[c]} <span class="compte">· {len(par_cat[c])}</span></h2>'
+                           f'<table class="membres t-{c}"><thead><tr>{tetes}</tr></thead><tbody>'
+                           + "".join(ligne_tableau(site, api, mod, base, chemin_t, m, c) for m in par_cat[c]) + "</tbody></table>")
+            toc.append(("sec-" + c, u[c], 2))
+    for c in CATEGORIES:
+        if par_cat[c]:
+            parties.append(f'<h2 id="sec-d-{c}">{u["d_" + c]}</h2>' + "".join(
+                bloc_symbole(site, m, api, langue, mod, chemin_t, etiquette,
+                             rendre_ecrit(site, chemin_t, langue, base, projet, version, texte_ecrit(site, api, mod, t, m, langue, version)))
+                for m in par_cat[c]))
+            toc.append(("sec-d-" + c, u["d_" + c], 2))
+    if t["nature"] == "enum":
+        parties.append(bloc_symbole(site, t, api, langue, mod, chemin_t, etiquette))
+    parties.append(pied(site, langue, chemin_t, etiquette=etiquette))
+    md_t = (f"# {t['qualifie']}\n\n{tiret(b)}\n\n`#include \"{inclure}\"`\n\n"
+            + (f"- {u['herite_de']} : {', '.join(bases)}\n" if bases else "")
+            + (f"- {u['herite_par']} : {', '.join(x['qualifie'] for x in derivees)}\n" if derivees else "")
+            + (f"\n## {u['tutoriels']}\n\n" + "\n".join(f"- {ti}" for ti, _ in tutos.get(t["nom"], [])) + "\n" if tutos.get(t["nom"]) else "")
+            + "".join(f"\n## {u['d_' + c]}\n\n" + "\n".join(md_symbole(m, langue, site, mod) for m in par_cat[c])
+                      for c in CATEGORIES if par_cat[c]))
+    site.ecrire(chemin_t, gabarit(site, chemin_t, langue, f"{t['nom']} · {mod} {vv}", "".join(parties), projet, version,
+                                  "reference", toc=toc,
+                                  arbre=(arbre_site(site, chemin_t, base, arbre_d, langue) if arbre_d
+                                         else arbre_reference(site, chemin_t, base, projet, mod, page_entete(f["chemin"]), langue))), md_t)
+    site.indexer(langue, pid, vv, "R", t["qualifie"], f"{mod} › {os.path.basename(f['chemin'])}",
+                 Site.rel(base + "x", chemin_t), b[:80])
+    for m in membres:
+        site.indexer(langue, pid, vv, "R", t["nom"] + "::" + (m["nom"] or ""), f"{mod} › {t['nom']}",
+                     Site.rel(base + "x", lien_symbole(base, mod, api, m)), brief(site, m, langue, mod)[0][:80])
+
+
 def generer_reference(site: Site, projet: Dict[str, Any], version: Dict[str, Any], langue: str,
-                      arbre_d: Optional[Dict[str, Any]] = None) -> None:
+                      arbre_d: Optional[Dict[str, Any]] = None, tutos: Optional[Dict[str, List[Tuple[str, str]]]] = None) -> None:
     u = UI[langue]
     base = f"{langue}/{projet['id']}/{version['version']}/"
     etiquette = version["etiquette"]
@@ -937,6 +1185,23 @@ def generer_reference(site: Site, projet: Dict[str, Any], version: Dict[str, Any
                             f'{e(os.path.basename(f["chemin"]))}</code></a></td><td>{texte_inline(f.get("brief")) if langue == "fr" else ""}</td>'
                             f'<td>{n}</td></tr>')
         inc = f'{mod}/{mod}.h' if any(os.path.basename(f["chemin"]) == f"{mod}.h" for f in api["fichiers"]) else ""
+        # (13/12/2026) les classes du module, avec leurs membres décrits (commentaires du code + Docs/reference)
+        lignes_c, tot_d, tot_n, par_classe = [], 0, 0, {}
+        for f in api["fichiers"]:
+            for t in api["symboles"]:
+                if t["fichier"] == f["chemin"] and not t.get("parent") and t["nature"] in ("classe", "struct", "union", "enum"):
+                    n_d, n_t = compter_classe(site, api, mod, t, langue, version)
+                    tot_d, tot_n = tot_d + n_d, tot_n + n_t
+                    par_classe[t["qualifie"]] = [n_d, n_t]
+                    bt, okt = brief(site, t, langue, mod)
+                    lignes_c.append(f'<tr><td><a href="{Site.rel(chemin, d + page_type(t) + "/index.html")}"><code>{e(t["nom"])}</code></a></td>'
+                                    f'<td{"" if okt else " lang=\"fr\""}>{texte_inline(bt)}</td><td class="nb">{f"{n_d} / {n_t}" if n_t else ""}</td></tr>')
+        site.couverture_descriptions = getattr(site, "couverture_descriptions", {})
+        site.couverture_descriptions[f"{langue}/{pid}/{vv}/{mod}"] = {"decrits": tot_d, "total": tot_n, "classes": par_classe}
+        bloc_classes = (f'<h2 id="classes">{u["classes"]} <span class="compte">· {len(lignes_c)}</span></h2>'
+                        f'<p>{u["decrits"]} : {jauge(u, langue, tot_d, tot_n)}</p>'
+                        f'<table class="membres"><thead><tr><th>{u["nom"]}</th><th>{u["role"]}</th><th>{u["decrits"]}</th></tr></thead>'
+                        f'<tbody>{"".join(lignes_c)}</tbody></table>') if lignes_c else ""
         corps = f"""<div class="ariane"><a href="{Site.rel(chemin, base + 'reference/index.html')}">{u['reference']}</a><span class="s">/</span>{e(info['couche'])}<span class="s">/</span>{e(mod)}</div>
 <h1>{e(mod)}</h1>
 <div class="badges"><span class="badge">{u['module']}</span><span class="badge version">{e(etiquette)}</span></div>
@@ -946,6 +1211,7 @@ def generer_reference(site: Site, projet: Dict[str, Any], version: Dict[str, Any
   {f'<div class="k">{u["inclure"]}</div><div><code>#include "{e(inc)}"</code></div>' if inc else ''}
   <div class="k">{u['couverture']}</div><div><span class="jauge"><span class="barre-j"><i style="width:{cv['pourcent']:.0f}%"></i></span> {cv['documentes']} / {cv['total']} ({str(cv['pourcent']).replace('.', ',') if langue == 'fr' else cv['pourcent']} %)</span></div>
 </div>
+{bloc_classes}
 <h2 id="dependances">{u['dependances']}</h2>
 <p>{u['depend_de']} : {', '.join(f'<code>{e(x)}</code>' for x in dep) or u['aucune']}. {u['utilise_par']} : {', '.join(f'<code>{e(x)}</code>' for x in par) or u['aucune']}.</p>
 <figure class="figure-svg">{svg}</figure>
@@ -957,8 +1223,9 @@ def generer_reference(site: Site, projet: Dict[str, Any], version: Dict[str, Any
               f"{u['utilise_par']} : {', '.join(par) or u['aucune']}\n\n## {u['entetes']}\n\n"
               + "\n".join(f"- [{os.path.basename(f['chemin'])}]({page_entete(f['chemin'])}/index.md)" for f in api["fichiers"]) + "\n")
         site.ecrire(chemin, gabarit(site, chemin, langue, f"{mod} · {u['reference']} {projet['nom']} {vv}", corps, projet,
-                                    version, "reference", toc=[("utiliser", u["pour_utiliser"], 2), ("dependances", u["dependances"], 2),
-                                                               ("entetes", u["entetes"], 2)],
+                                    version, "reference", toc=[("utiliser", u["pour_utiliser"], 2)]
+                                    + ([("classes", u["classes"], 2)] if lignes_c else [])
+                                    + [("dependances", u["dependances"], 2), ("entetes", u["entetes"], 2)],
                                     arbre=(arbre_site(site, chemin, base, arbre_d, langue) if arbre_d else arbre_reference(site, chemin, base, projet, mod, "", langue))), md)
         site.indexer(langue, pid, vv, "R", mod, f"{info['couche']} › {mod}", Site.rel(base + "x", chemin), info[langue])
 
@@ -1007,59 +1274,174 @@ def generer_reference(site: Site, projet: Dict[str, Any], version: Dict[str, Any
             site.indexer(langue, pid, vv, "R", os.path.basename(f["chemin"]), f"{mod}", Site.rel(base + "x", chemin),
                          f.get("brief", "") if langue == "fr" else "")
 
-            # --- une page par type ---
+            # --- une page par type (13/12/2026 : page_classe, à la manière de la Class Reference de Godot) ---
             for t in types:
-                chemin_t = d + page_type(t) + "/index.html"
-                membres = [s for s in api["symboles"] if s.get("parent") == t["id"]]
-                b, ok = brief(site, t, langue, mod)
-                bases, derivees = hierarchie(site, t)
-                h = [f'<h2 id="hierarchie">{u["hierarchie"]}</h2>',
-                     f'<p>{u["bases"]} : {", ".join("<code>" + e(x) + "</code>" for x in bases) or u["aucune"]}. '
-                     f'{u["derivees"]} : {", ".join("<code>" + e(x["qualifie"]) + "</code>" for x in derivees) or u["aucune"]}.</p>']
-                rangees = []
-                if bases:
-                    rangees.append([("b:" + x, nom_simple(x)) for x in bases])
-                rangees.append([("t", t["nom"])])
-                if derivees:
-                    rangees.append([("d:" + x["id"], x["nom"]) for x in derivees])
-                aretes = [("t", "b:" + x) for x in bases] + [("d:" + x["id"], "t") for x in derivees]
-                h.append(f'<figure class="figure-svg" data-diagramme="classes">{svg_rangees(rangees, u["hierarchie"] + " : " + t["nom"], aretes=aretes)}</figure>')
-                groupes: Dict[str, List[Dict[str, Any]]] = {}
-                for m in membres:
-                    groupes.setdefault((m.get("doc") or {}).get("groupe") or u["membres"], []).append(m)
-                partie_m = [f'<h2 id="membres">{u["membres"]} <span class="compte">· {len(membres)}</span></h2>']
-                for gname, ms in groupes.items():
-                    if len(groupes) > 1:
-                        partie_m.append(f'<h3 id="g-{ancre(gname)}">{e(gname)} <span class="compte">· {len(ms)}</span></h3>')
-                    partie_m.append(tableau_resume(site, ms, api, langue, mod, chemin_t, base, True))
-                corps_t = (f'<div class="ariane"><a href="{Site.rel(chemin_t, base + "reference/index.html")}">{u["reference"]}</a><span class="s">/</span>'
-                           f'{e(info["couche"])}<span class="s">/</span><a href="{Site.rel(chemin_t, d + "index.html")}">{e(mod)}</a><span class="s">/</span>'
-                           f'<a href="{Site.rel(chemin_t, d + pe + "/index.html")}">{e(os.path.basename(f["chemin"]))}</a></div>'
-                           f'<h1>{e(t["nom"])}</h1><div class="badges"><span class="badge">{e(NATURES[langue][t["nature"]])}</span>'
-                           + (f'<span class="badge">{u["modele"]}</span>' if t.get("modele") else "") + "</div>"
-                           f'<p class="chapeau"{"" if ok else " lang=\"fr\""}>{texte_inline(b)}</p>'
-                           f'<div class="utiliser" id="utiliser"><div class="k">{u["inclure"]}</div><div><code>#include "{e(inclure)}"</code></div>'
-                           f'<div class="k">{u["espace_noms"]}</div><div><code>{e(t["espace"] or "::")}</code></div>'
-                           f'<div class="k">{u["lier"]}</div><div><code>nkentseudependson(["{e(mod)}"])</code></div>'
-                           f'<div class="k">C++</div><div><code>{e(t.get("signature", ""))}</code></div></div>'
-                           + "".join(h) + ("".join(partie_m) if membres else "")
-                           + (f'<h2 id="details">{u["details"]}</h2>' + "".join(bloc_symbole(site, m, api, langue, mod, chemin_t, etiquette) for m in membres) if membres else "")
-                           + (bloc_symbole(site, t, api, langue, mod, chemin_t, etiquette) if t["nature"] == "enum" else "")
-                           + pied(site, langue, chemin_t, etiquette=etiquette))
-                toc_t = [("utiliser", u["pour_utiliser"], 2), ("hierarchie", u["hierarchie"], 2)]
-                if membres:
-                    toc_t += [("membres", u["membres"], 2), ("details", u["details"], 2)]
-                md_t = (f"# {t['qualifie']}\n\n{tiret(b)}\n\n`#include \"{inclure}\"`\n\n## {u['hierarchie']}\n\n"
-                        f"- {u['bases']} : {', '.join(bases) or u['aucune']}\n- {u['derivees']} : "
-                        f"{', '.join(x['qualifie'] for x in derivees) or u['aucune']}\n\n## {u['membres']}\n\n"
-                        + "\n".join(md_symbole(m, langue, site, mod) for m in membres))
-                site.ecrire(chemin_t, gabarit(site, chemin_t, langue, f"{t['nom']} · {mod} {vv}", corps_t, projet, version,
-                                              "reference", toc=toc_t, arbre=(arbre_site(site, chemin_t, base, arbre_d, langue) if arbre_d else arbre_reference(site, chemin_t, base, projet, mod, pe, langue))), md_t)
-                site.indexer(langue, pid, vv, "R", t["qualifie"], f"{mod} › {os.path.basename(f['chemin'])}",
-                             Site.rel(base + "x", chemin_t), b[:80])
-                for m in membres:
-                    site.indexer(langue, pid, vv, "R", t["nom"] + "::" + (m["nom"] or ""), f"{mod} › {t['nom']}",
-                                 Site.rel(base + "x", lien_symbole(base, mod, api, m)), brief(site, m, langue, mod)[0][:80])
+                page_classe(site, projet, version, langue, base, mod, api, info, f, t, tutos or {}, arbre_d, chemin)
+
+# ---------------------------------------------------------------------------------------------------------------
+# (13/12/2026) Les descriptions écrites À PART du code, à la manière des fichiers de la Class Reference de Godot :
+# Docs/reference/<langue>/<Module>/<Classe>.md. Jamais dans le code ; fusionnées ici avec les commentaires (api.json).
+#   ---
+#   classe: NkOptional
+#   ---
+#   ## Résumé            (en : ## Summary)      la description courte, si le code n'en a pas ou en a une pauvre
+#   ## Description                              la description longue (Markdown simple, [[Symbole]], `code`)
+#   ## Membres           (en : ## Members)
+#   ### `Emplace`                               le texte de TOUTES les surcharges de Emplace
+#   ### `Emplace#2`                             le texte de la 2e surcharge seulement (ordre de l'en-tête)
+# Elles ne s'appliquent qu'à la version construite depuis main (une étiquette publiée ne change pas). Un membre
+# décrit qui n'existe pas (ou plus) dans la référence de main est une ERREUR, et le banc la compte.
+# ---------------------------------------------------------------------------------------------------------------
+
+TITRES_DESCRIPTION = {"résumé": "resume", "resume": "resume", "summary": "resume", "description": "description",
+                      "membres": "membres", "members": "membres"}
+
+
+def lire_description(p: Path) -> Dict[str, Any]:
+    meta, texte = lire_page(p)
+    d: Dict[str, Any] = {"meta": meta, "resume": "", "description": "", "membres": {}, "fichier": p, "inconnus": [],
+                         "titre": ""}
+    partie, cle, lignes = "description", None, []
+
+    def ranger():
+        t = "\n".join(lignes).strip()
+        if partie == "membres":
+            if cle is not None:
+                d["membres"][cle] = t
+        elif t:
+            d[partie] = (d[partie] + "\n\n" + t).strip()
+    for l in texte.split("\n"):
+        m2 = re.match(r"^##\s+(.+?)\s*$", l)
+        m3 = re.match(r"^###\s+`([^`]+)`\s*$", l)
+        m1 = re.match(r"^#\s+(.+?)\s*$", l)
+        if re.match(r"^\s*<!--.*-->\s*$", l):
+            # (13/12/2026) un commentaire HTML d'une ligne (l'auteur du fichier) n'est pas un texte à rendre : le
+            # rendu l'échappait et la page affichait « <!-- AUTEUR ... --> »
+            continue
+        if m1 and not d["titre"] and partie == "description" and not any(x.strip() for x in lignes):
+            # (13/12/2026) le titre « # NomDeLaClasse » en tête du fichier (pour les vérificateurs de Markdown) : le
+            # nom de la classe, pas un texte à rendre ; vérifié contre le nom du fichier
+            d["titre"] = m1.group(1)
+        elif m2 and not l.startswith("###"):
+            ranger()
+            titre = m2.group(1).strip().lower()
+            partie = TITRES_DESCRIPTION.get(titre, "")
+            if not partie:
+                d["inconnus"].append(m2.group(1))
+                partie = "description"
+            cle, lignes = None, []
+        elif m3 and partie == "membres":
+            ranger()
+            cle, lignes = m3.group(1).strip(), []
+        else:
+            lignes.append(l)
+    ranger()
+    return d
+
+
+def charger_descriptions(site: Site) -> None:
+    racine = DOCS / "reference"
+    site.descriptions = {}
+    if not racine.is_dir():
+        return
+    for p in sorted(racine.glob("*/*/*.md")):
+        langue, mod, nom = p.parent.parent.name, p.parent.name, p.stem
+        site.descriptions[(langue, mod, nom)] = lire_description(p)
+
+
+def nom_declare(m: Dict[str, Any]) -> str:
+    """Le nom d'un membre tel que le code l'écrit. Pour une conversion, le nom relevé vers un paramètre de modèle est
+    « operator type-parameter-0-0 » : on prend celui de la déclaration (« operator T * »), sans « template <...> »."""
+    nom = m["nom"] or m["nature"]
+    sig = m.get("signature", "")
+    if m["nature"] == "conversion" and "(" in sig:
+        tete = re.sub(r"^template\s*<[^>]*>\s*", "", sig.split("(", 1)[0].strip())
+        nom = re.sub(r"^(explicit\s+|constexpr\s+|inline\s+)*", "", tete).strip() or nom
+    return nom
+
+
+def cle_membre(api: Dict[str, Any], m: Dict[str, Any]) -> Tuple[str, str]:
+    """Les deux clés qui peuvent décrire un membre : son nom (toutes les surcharges) et « nom#n » (la n-ième)."""
+    nom = nom_declare(m)
+    meme = [x for x in api["symboles"] if x.get("parent") == m.get("parent") and nom_declare(x) == nom]
+    return nom, f"{nom}#{next(i for i, x in enumerate(meme) if x is m) + 1}"
+
+
+def texte_ecrit(site: Site, api: Dict[str, Any], mod: str, t: Dict[str, Any], m: Optional[Dict[str, Any]], langue: str,
+                version: Dict[str, Any]) -> str:
+    """Le texte écrit à part pour le type `t` (m None : sa description longue) ou pour son membre `m`."""
+    if version.get("etiquette") != "main":
+        return ""
+    d = getattr(site, "descriptions", {}).get((langue, mod, t["nom"]))
+    if not d:
+        return ""
+    if m is None:
+        return d["description"]
+    nom, precis = cle_membre(api, m)
+    return d["membres"].get(precis) or d["membres"].get(nom, "")
+
+
+def verifier_descriptions(site: Site, projet: Dict[str, Any]) -> None:
+    """Chaque fichier de Docs/reference vise un module documenté, une classe et des membres qui existent dans la
+    référence de main ; sinon ERREUR (la description d'un membre disparu ne doit pas se taire)."""
+    mods = {m: info for m, info in (projet.get("documentes") or {}).items()}
+    site.descriptions_orphelines = getattr(site, "descriptions_orphelines", [])
+    for (langue, mod, nom), d in sorted(getattr(site, "descriptions", {}).items()):
+        rel = f"Docs/reference/{langue}/{mod}/{nom}.md"
+        api = site.apis_main.get(mod)
+        if mod not in mods or api is None:
+            site.descriptions_orphelines.append(f"{rel} : le module {mod} n'est pas documenté")
+            continue
+        types = [s for s in api["symboles"] if s["nom"] == nom and not s.get("parent")
+                 and s["nature"] in ("classe", "struct", "union", "enum")]
+        if not types:
+            site.descriptions_orphelines.append(f"{rel} : la classe {nom} n'existe pas dans {mod}")
+            continue
+        if d["titre"] and d["titre"] != nom:
+            site.descriptions_orphelines.append(f"{rel} : le titre « # {d['titre']} » ne nomme pas le fichier")
+        if d["meta"].get("classe") and d["meta"]["classe"] != nom:
+            site.descriptions_orphelines.append(f"{rel} : « classe: {d['meta']['classe']} » ne nomme pas le fichier")
+        for x in d["inconnus"]:
+            site.descriptions_orphelines.append(f"{rel} : titre « ## {x} » inconnu (Résumé, Description, Membres)")
+        cles = set()
+        for t in types:
+            for m in api["symboles"]:
+                if m.get("parent") == t["id"]:
+                    cles.update(cle_membre(api, m))
+        for c in d["membres"]:
+            if c not in cles:
+                site.descriptions_orphelines.append(f"{rel} : le membre « {c} » n'existe pas dans {nom}")
+    site.erreurs.extend(site.descriptions_orphelines)
+
+
+def index_tutoriels(site: Site, projet: Dict[str, Any], version: Dict[str, Any], langue: str, pages) -> Dict[str, List[Tuple[str, str]]]:
+    """Pour chaque classe de la référence : les pages écrites (Apprendre, Comprendre, Faire) qui la citent, dans leur
+    texte ou dans le code d'un exemple qu'elles montrent. Trouvé tout seul : [(titre, chemin de la page)]."""
+    noms = {s["nom"] for api in site.apis.values() for s in api["symboles"]
+            if not s.get("parent") and s["nature"] in ("classe", "struct", "union", "enum") and s["nom"]}
+    base = f"{langue}/{projet['id']}/{version['version']}/"
+    rang = {esp["id"]: i for i, esp in enumerate(site.config["genres"][projet.get("genre", "moteur")]["espaces"])}
+    out: Dict[str, List[Tuple[str, str]]] = {}
+    for rel, meta, texte, esp, _ in sorted(pages, key=lambda x: (rang.get(x[3], 99), x[1].get("ordre", "50"), x[0])):
+        texte = filtrer_versions(texte, version["version"])
+        # seulement là où un nom est du CODE (bloc, `code`, [[Nom]], exemple montré) : « Byte » dans une phrase
+        # anglaise n'est pas une citation de la structure Byte
+        blocs = re.findall(r"```[^\n]*\n(.*?)```", texte, flags=re.S)
+        prose = re.sub(r"```[^\n]*\n.*?```", " ", texte, flags=re.S)
+        code = "\n".join(blocs + re.findall(r"`([^`\n]+)`", prose) + re.findall(r"\[\[([^\]]+)\]\]", prose))
+        code += "".join((site.exemples.get(m.group(1).strip()) or {}).get("code", "")
+                        for m in re.finditer(r"\{\{(?:exemple|extrait):([^}#]+)(?:#[^}]+)?\}\}", texte))
+        cites = set(re.findall(r"[A-Za-z_]\w*", code)) & noms
+        for n in cites:
+            out.setdefault(n, []).append((meta.get("titre", rel), base + rel + "/index.html"))
+    return out
+
+
+def membre_decrit(site: Site, api: Dict[str, Any], mod: str, t: Dict[str, Any], m: Dict[str, Any], langue: str,
+                  version: Dict[str, Any]) -> bool:
+    """Décrit = une description courte dans cette langue (le @brief, sa traduction en anglais) ou un texte écrit à part."""
+    b, ok = brief(site, m, langue, mod)
+    return (bool(b) and ok) or bool(texte_ecrit(site, api, mod, t, m, langue, version))
 
 
 def couverture(api: Dict[str, Any]) -> Dict[str, Any]:
@@ -1657,6 +2039,9 @@ def main() -> int:
     sortie.mkdir(parents=True)
     site = Site(sortie, config, Path(a.construction))
     charger(site)
+    # (13/12/2026) les descriptions écrites à part (Docs/reference), vérifiées contre la référence de main
+    charger_descriptions(site)
+    verifier_descriptions(site, next(p for p in config["projets"] if p.get("principal")))
     copier_theme(site)
     for langue in config["langues"]:
         generer_portail(site, langue)
@@ -1674,7 +2059,7 @@ def main() -> int:
                 par_espace = generer_pages_ecrites(site, p, v, langue, pages, arbre_d)
                 # une application (genre « outil ») n'a pas de référence d'API
                 if any(x["id"] == "reference" for x in config["genres"][p.get("genre", "moteur")]["espaces"]):
-                    generer_reference(site, p, v, langue, arbre_d)
+                    generer_reference(site, p, v, langue, arbre_d, index_tutoriels(site, p, v, langue, pages))
                 generer_index_espaces(site, p, v, langue, par_espace, arbre_d)
                 generer_accueil_projet(site, p, v, langue, par_espace, site.exemples)
     verifier_liens_internes(site)
@@ -1687,9 +2072,15 @@ def main() -> int:
     (sortie / "construction.json").write_text(json.dumps({
         "pages": len(site.pages), "exemples": {k: v["statut"] for k, v in site.exemples.items()},
         "anglais_manquant": {k: len(v) for k, v in site.manques_trad.items()},
-        "paragraphes_internes_ecartes": len(set(ECARTES)), "erreurs": site.erreurs},
+        "paragraphes_internes_ecartes": len(set(ECARTES)), "erreurs": site.erreurs,
+        "descriptions": getattr(site, "couverture_descriptions", {}),
+        "descriptions_orphelines": getattr(site, "descriptions_orphelines", [])},
         ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(site.pages)} pages écrites dans {sortie}")
+    # (13/12/2026) les membres décrits, par module (version de développement, français)
+    for k, c in sorted(getattr(site, "couverture_descriptions", {}).items()):
+        if k.startswith("fr/") and "/dev/" in k:
+            print(f"  membres décrits {k.rsplit('/', 1)[1]:14s} : {c['decrits']} / {c['total']}")
     for x in site.erreurs:
         print("ERREUR " + x)
     return 1 if site.erreurs else 0

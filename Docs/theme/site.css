@@ -413,3 +413,17 @@ div.carte:hover { transform: none; }
   .tiroir-case:checked ~ .cadre > .tiroir-voile { display: block; position: fixed; inset: 0; z-index: 44; background: rgba(5,8,10,.55); }
 }
 /* ARBRE-FIN */
+
+/* CLASSE-DEBUT (13/12/2026) La page d'une classe : héritage, texte écrit à part (Docs/reference), tableaux des membres. */
+.heritage { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13.5px; color: var(--muted); margin: -4px 0 12px; }
+.heritage .k { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin-right: 4px; }
+.ecrit > p:first-child { margin-top: 0; }
+ul.tutoriels { margin: 6px 0 18px; padding-left: 20px; }
+ul.tutoriels li { margin: 4px 0; }
+table.t-methodes td:first-child { width: 28%; text-align: right; color: var(--dim); }
+table.t-methodes td code, table.t-types_membres td code { white-space: normal; overflow-wrap: anywhere; }
+table.t-proprietes td:first-child, table.t-constantes td:first-child { width: 28%; }
+table.t-enumerations td:first-child, table.t-types_membres td:first-child { width: 30%; }
+table.t-methodes td:nth-child(2) a { color: var(--tok-fn); }
+td.nb { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* CLASSE-FIN */

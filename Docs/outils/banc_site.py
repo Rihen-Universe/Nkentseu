@@ -6,7 +6,8 @@ Le banc du site de documentation (repris de maquettes/banc_maquettes.py, 25/11/2
   1. contraste WCAG AA (4,5) de 25 paires de rôles, thèmes clair et sombre (assets/site.css) ;
   2. aucune ressource distante (script, feuille, image, police, url() ou @import vers le réseau) ;
   3. ni tiret long, ni vouvoiement (pages françaises), dans les pages et leurs jumelles .md ;
-  4. aucun lien mort : chaque lien relatif mène à un fichier du site, et son #ancre à un id de la page visée ;
+  4. aucun lien mort : chaque lien relatif mène à un fichier du site, et son #ancre à un id de la page visée ; aucun id
+     en double dans une page (13/12/2026) ;
   5. tous les exemples passent : construction.json ne porte aucune erreur, chaque exemple est « ok », et chaque bloc
      d'exemple affiché porte la marque « compilé et exécuté » ;
   6. rien de privé : aucun marqueur interne (feuille de route, checklist, suggestions, état d'agent, mandat...) ni
@@ -17,7 +18,10 @@ Le banc du site de documentation (repris de maquettes/banc_maquettes.py, 25/11/2
   9. les en-têtes restent courts (règle de Rodolf, 25/11) : par en-tête, lignes de commentaire de documentation par
      symbole public, et part des commentaires dans le fichier ; seuils annoncés ci-dessous ;
  10. l'arbre de gauche (13/12/2026) : chaque entrée de arbre.js mène à une page, chaque page de la version est dans
-     l'arbre et le porte (repli écrit + script), le repli montre la page courante et ne recopie pas l'arbre entier.
+     l'arbre et le porte (repli écrit + script), le repli montre la page courante et ne recopie pas l'arbre entier ;
+ 11. les descriptions écrites à part (Docs/reference, 13/12/2026) : aucune ne vise une classe ou un membre qui
+     n'existe pas (construction.json, « descriptions_orphelines ») ; les membres décrits sont comptés et affichés,
+     par module (et, avec --classes, par classe).
 
 --contre-epreuve rejoue le banc sur des copies MUTÉES en mémoire (une mutation par contrôle) : chacune doit rougir.
 
@@ -196,6 +200,17 @@ def controler(textes, tailles, entetes=None, traductions=None, apis=None, limite
                 f.append(f"[anglais] {mod} : {len(manque)} @brief sans traduction à jour (ex. {manque[0]})")
     # 10. l'arbre de gauche (13/12/2026)
     f.extend(controler_arbre(textes, tailles, pages))
+    # 4 bis. une ancre ne vaut que si son id est UNIQUE dans la page (Front et front, operator== et operator= se
+    # marchaient dessus : le lien menait au premier des deux)
+    for k, t in pages.items():
+        vus, doubles = set(), set()
+        for x in re.findall(r'\bid="([^"]+)"', t):
+            (doubles if x in vus else vus).add(x)
+        if doubles:
+            f.append(f"[id en double] {k} : {', '.join(sorted(doubles)[:4])}")
+    # 11. les descriptions écrites à part : un texte pour un membre qui n'existe pas (ou plus) est rouge
+    for x in cons.get("descriptions_orphelines", []):
+        f.append(f"[description orpheline] {x}")
     # 9. en-têtes courts
     for nom, (lignes_doc, symboles, part) in (entetes or {}).items():
         lps = lignes_doc / max(symboles, 1)
@@ -315,6 +330,7 @@ def main():
     ap.add_argument("--construction", help="Dossier api/ (pour la couverture de l'anglais)")
     ap.add_argument("--entetes", action="append", default=[], help="Dossier d'en-têtes à mesurer (règle « en-têtes courts »)")
     ap.add_argument("--contre-epreuve", action="store_true")
+    ap.add_argument("--classes", action="store_true", help="Affiche aussi les membres décrits classe par classe")
     a = ap.parse_args()
     site = Path(a.site)
     textes, tailles = charger(site)
@@ -348,6 +364,15 @@ def main():
     nb_pages = sum(1 for k in textes if k.endswith(".html"))
     print(f"banc_site : {'VERT' if not fautes else 'ROUGE'} ({len(fautes)} faute(s) ; {nb_pages} pages ; "
           f"{total / 1e6:.2f} Mo sur {LIMITE_OCTETS / 1e6:.0f} Mo permis ; {len(PAIRES)} paires x 2 thèmes)")
+    # 11. les membres décrits (commentaires du code + Docs/reference), par module puis, sur demande, par classe
+    cons0 = json.loads(textes.get("construction.json", "{}") or "{}")
+    for k, c in sorted(cons0.get("descriptions", {}).items()):
+        if "/dev/" in k:
+            print(f"  membres décrits {k:34s} : {c['decrits']:5d} / {c['total']:5d}")
+            if a.classes:
+                for cl, (n_d, n_t) in sorted(c["classes"].items()):
+                    if n_t:
+                        print(f"      {cl:48s} {n_d:4d} / {n_t:4d}")
     for nom, (doc, n, part) in entetes.items():
         print(f"  en-tête {nom:28s} : {doc:5d} lignes de doc, {n:4d} symboles, {doc / max(n, 1):5.1f} par symbole, "
               f"{100 * part:3.0f} % de commentaires")
@@ -377,6 +402,10 @@ def main():
         "licence absente": (textes, {k: v for k, v in tailles.items() if k != "assets/fonts/OFL.txt"}, {}),
         "bandeau absent": (muter("fr/nkentseu/dev/index.html", 'class="note attention bandeau-dev"', 'class="note"'), tailles, {}),
         "bandeau en stable": (muter(page_fr, "</main>", '<div class="note attention bandeau-dev">x</div></main>'), tailles, {}),
+        "id en double": (muter(page_fr, "</main>", '<p id="double-essai"></p><p id="double-essai"></p></main>'), tailles, {}),
+        "description orpheline": (dict(textes, **{"construction.json": json.dumps(dict(
+            cons, descriptions_orphelines=["Docs/reference/fr/NKCore/NkAtomic.md : le membre « Absent » n'existe pas dans NkAtomic"]))}),
+            tailles, {}),
     }
     # (13/12/2026) l'arbre de gauche : cinq mutations, sur l'arbre de la version de développement française
     ka = "fr/nkentseu/dev/arbre.js"
