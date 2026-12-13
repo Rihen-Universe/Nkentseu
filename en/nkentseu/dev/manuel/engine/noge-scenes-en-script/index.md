@@ -3,7 +3,6 @@
 nk.LoadScene, nk.ReloadScene and nk.GetSceneName in the five Noge languages (Lua, Python, AngelScript, Blueprint, C#), the deferred load between two frames, the LierScenes link and what happens when it is missing.
 
 
-# Changing scenes from a script
 
 A Noge script can load another scene, reload the current scene and read its name. This is Unity's
 `SceneManager.LoadScene` and Unreal's `Open Level`. The three functions have the same name in all five languages.
@@ -13,6 +12,8 @@ A Noge script can load another scene, reload the current scene and read its name
 | `nk.LoadScene(name, fade)` | true if the request is accepted; `fade` in seconds, optional (0: instant) |
 | `nk.ReloadScene()` | true if there is a current scene, and its reload is accepted |
 | `nk.GetSceneName()` | the name of the current scene, or an empty string |
+
+![A scene script creates the player, lays the ground and sets the camera: the "Level 1" scene comes out of it.](../images/noge-scenes-en-script-arbre.svg)
 
 ## The load is deferred
 

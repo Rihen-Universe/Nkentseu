@@ -3,7 +3,6 @@
 nk.LoadScene, nk.ReloadScene et nk.GetSceneName dans les cinq langages de Noge (Lua, Python, AngelScript, Blueprint, C#), le chargement différé entre deux images, le lien LierScenes et ce qui se passe quand il manque.
 
 
-# Changer de scène depuis un script
 
 Un script de Noge peut charger une autre scène, recharger la scène courante et lire son nom. C'est le
 `SceneManager.LoadScene` d'Unity et l'`Open Level` d'Unreal. Les trois fonctions ont le même nom dans les cinq
@@ -14,6 +13,8 @@ langages.
 | `nk.LoadScene(nom, fondu)` | vrai si la demande est retenue ; `fondu` en secondes, facultatif (0 : instantané) |
 | `nk.ReloadScene()` | vrai si une scène courante existe, et son rechargement est retenu |
 | `nk.GetSceneName()` | le nom de la scène courante, ou une chaîne vide |
+
+![Un script de scène crée le joueur, pose le sol et règle la caméra : la scène « Niveau 1 » en sort.](../images/noge-scenes-en-script-arbre.svg)
 
 ## Le chargement est différé
 

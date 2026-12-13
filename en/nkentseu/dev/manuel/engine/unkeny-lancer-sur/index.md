@@ -3,6 +3,8 @@
 After building for Android or for the Web, Unkeny installs and starts the game on a plugged-in phone, starts an emulator if it is asleep, or serves the page on 127.0.0.1 and opens the browser, like NKCode.
 
 
+![The editor's "Run on" button sends the same game to a phone, an emulator or the browser.](../images/unkeny-lancer-sur-cibles.svg)
+
 ## What "Run on" does
 
 You built your game (**Build** window) for **Android** or for the **Web**. "Run on" puts it where you want to see it:

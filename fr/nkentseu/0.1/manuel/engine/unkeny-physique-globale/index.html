@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="fr" data-racine="../../../" data-version="0.1" data-rien="Rien pour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unkeny : la gravité de la scène, par objet et par zone · Nkentseu 0.1</title>
+<link rel="stylesheet" href="../../../../../../assets/site.css">
+<script src="../../../../../../assets/site.js"></script>
+<script src="../../../recherche.js" defer></script>
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="../../../index.html">
+    <img class="logo-sombre" src="../../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Espaces"><a href="../../../apprendre/index.html">Apprendre</a><a href="../../index.html" class="actif" aria-current="page">Comprendre</a><a href="../../../guides/index.html">Faire</a><a href="../../../reference/index.html">Consulter</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Rechercher dans la doc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Rechercher dans la doc</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> 0.1.0-beta.11 <span class="pastille">dernière</span> ▾</button><div class="menu" role="menu"><a class="courant" href="index.html">0.1.0-beta.11 <span class="mnote">dernière publiée</span></a><a href="../../../../dev/manuel/engine/unkeny-physique-globale/index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Langue"><a data-l="fr" href="index.html" aria-current="true" lang="fr">FR</a><a data-l="en" href="../../../../../../en/nkentseu/0.1/manuel/engine/unkeny-physique-globale/index.html" aria-current="false" lang="en">EN</a></div>
+    <button class="theme" title="Changer de thème" aria-label="Changer de thème"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre" aria-label="Comprendre"><div class="titre-arbre">Comprendre</div><a href="../../foundation/nkplatform/index.html">NKPlatform : savoir sur quoi tu tournes</a><a href="../noge-rendu/index.html">Noge : le rendu temps réel et ses réglages</a><a href="../noge-scenes-en-script/index.html">Noge : changer de scène depuis un script</a><a href="../../runtime/nkrenderer-reflets-ecran/index.html">NKRenderer : les reflets dans l&#x27;écran, sur chaque dorsal</a><a href="../../runtime/nkrhi-dx12-dxc/index.html">NKRHI : DX12 et le compilateur DXC</a><a href="../../runtime/nkrenderer-taa-ssao-reglages/index.html">NKRenderer : les variantes du TAA et le SSAO au centre du texel</a><a href="../../runtime/nkrenderer-etalonnage/index.html">NKRenderer : l&#x27;étalonnage des couleurs, après le rendu</a><a href="../../runtime/nkrenderer-exposition-automatique/index.html">NKRenderer : l&#x27;exposition automatique et les captures reproductibles</a><a href="../../runtime/nkrenderer-style-de-rendu/index.html">NKRenderer : le style de rendu (réaliste, dessiné, personnalisé) et la main sur les lumières</a><div class="rubrique">Démarrer</div><a href="../unkeny-guide-essai/index.html">Guide d&#x27;essai</a><a href="../unkeny-exporter/index.html">Exporter ton jeu</a><a href="../unkeny-lancer-sur/index.html">Lancer sur mobile ou web</a><a href="../unkeny-interface/index.html">Interface du jeu</a><a href="../unkeny-interface-reference/index.html">Interface : référence</a><a href="../unkeny-jouer-et-simuler/index.html">Jouer et Simuler</a><a href="../unkeny-chargement/index.html">Écran de chargement</a><div class="rubrique">Scripts</div><a href="../unkeny-scripts-editeur/index.html">Scripts dans l&#x27;éditeur</a><a href="../unkeny-modules-des-scripts/index.html">Modules C++</a><a href="../unkeny-evenements-du-jeu/index.html">Événements du jeu</a><a href="../unkeny-evenements-du-jeu-reference/index.html">Événements : référence</a><a href="../unkeny-bibliotheques-blueprint/index.html">Bibliothèques Blueprint</a><div class="rubrique">Scène</div><a class="actif" aria-current="page" href="index.html">Gravité de la scène</a><a href="../unkeny-icones-composants/index.html">Icônes des composants</a><a href="../unkeny-scenes/index.html">Changer de scène</a><a href="../unkeny-tags-et-calques/index.html">Tags et calques</a><a href="../unkeny-controleur-personnage/index.html">Contrôleur de personnage</a><a href="../unkeny-os-et-peau/index.html">Des os et une peau</a><div class="rubrique">Caméras</div><a href="../unkeny-cameras-2d/index.html">Caméras 2D</a><a href="../unkeny-cameras-scripts/index.html">Caméras par script</a><div class="rubrique">Rendu 2D</div><a href="../unkeny-2-5d/index.html">La 2.5D</a><a href="../unkeny-miroir-et-mobile/index.html">Miroir et mode mobile</a><a href="../unkeny-capacites-2d/index.html">Dash, fantôme, traînée</a><a href="../unkeny-cartes-de-normales/index.html">Normales et lumière 2D</a><a href="../unkeny-etalonnage-2d/index.html">Étalonnage 2D</a><div class="rubrique">Données</div><a href="../unkeny-tables-de-donnees/index.html">Tables de données</a></nav><main class="contenu "><div class="large"><div class="ariane"><a href="../../../index.html">Nkentseu</a><span class="s">/</span><a href="../../index.html">Comprendre</a></div><h1>Unkeny : la gravité de la scène, par objet et par zone</h1><p class="chapeau">Une seule gravité pour toute la scène, que tu lis et changes à tout moment ; puis ses exceptions. Par objet, l&#x27;échelle de gravité (0 l&#x27;annule, un négatif l&#x27;inverse) et la physique coupée (l&#x27;objet ne bouge plus, mais reste un obstacle). Par zone, une Zone de gravité qui remplace ou s&#x27;ajoute à celle de la scène, avec une priorité. Comme dans Unity, Godot et Unreal.</p><h2 id="une-physique-pour-la-scene-des-exceptions-pour-les-objets">Une physique pour la scène, des exceptions pour les objets</h2>
+<p>Cette page t&#x27;apprend à régler la <strong>gravité</strong>, la force qui fait tomber les objets. Tu la règles pour la scène, pour un objet, puis pour un endroit.</p>
+<p>Une scène d&#x27;Unkeny a <strong>une seule gravité</strong>. Elle s&#x27;applique à tout ce qui tombe : les corps rigides et la matière (corps mous, fluides, sable). Tu la règles sur la ligne <strong>Gravité (m/s²)</strong> de l&#x27;onglet <strong>Monde</strong>, visible seulement si la scène contient de la matière. Un script peut la changer.</p>
+<p>Exceptions :</p>
+<table><thead><tr><th>Ce que tu veux</th><th>Unkeny</th><th>Unity</th><th>Godot</th><th>Unreal</th></tr></thead><tbody><tr><td>Changer la gravité de toute la scène</td><td>gravité de la scène</td><td><code>Physics2D.gravity</code></td><td>gravité par défaut</td><td>gravité du monde</td></tr><tr><td>Un objet sans gravité, ou qui tombe vers le haut</td><td>échelle de gravité</td><td><code>gravityScale</code></td><td><code>gravity_scale</code></td><td>Enable Gravity</td></tr><tr><td>Un objet qui ne bouge plus du tout</td><td>physique coupée</td><td><code>simulated</code></td><td><code>freeze</code></td><td>Simulate Physics</td></tr><tr><td>Une gravité différente dans un endroit</td><td>zone de gravité</td><td>(un effecteur)</td><td><code>Area2D</code></td><td>(un volume)</td></tr></tbody></table>
+<h2 id="la-gravite-de-la-scene">La gravité de la scène</h2>
+<p>Elle se mesure en mètres par seconde au carré. <code>(0 ; -9,81)</code> est celle de la Terre : Y négatif fait tomber. <code>(0 ; 0)</code>, c&#x27;est l&#x27;espace. <code>(3 ; 0)</code> pousse tout vers la droite.</p>
+<p>Quand tu la changes, Unkeny la change <strong>partout à la fois</strong> : pour les corps rigides et pour la matière. Les objets endormis (posés, immobiles) sont réveillés : si tu inverses la gravité, une caisse posée part vers le haut.</p>
+<p>Les gestes du personnage suivent la gravité <strong>du moment</strong>. Sur une échelle, il ne glisse pas quand la gravité change. Sa chute garde son facteur, et son dash aérien file droit.</p>
+<h2 id="par-objet-l-echelle-de-gravite">Par objet : l&#x27;échelle de gravité</h2>
+<p>Le <strong>Corps rigide</strong> (le composant qui laisse la physique bouger l&#x27;objet) a un réglage <strong>Gravité (x)</strong>, l&#x27;échelle de gravité. Voici où le trouver.</p>
+<p><strong>Pas 1.</strong> Choisis l&#x27;objet dans l&#x27;Outliner (la liste des objets de la scène). Dans le panneau Détails, clique sur <strong>Ajouter</strong>, puis sur <strong>Corps rigide</strong>.</p>
+<figure class="figure-img"><img src="../images/unkeny-physique-globale-p1-ajouter-corps-rigide.webp" alt="Le menu Ajouter du panneau Détails, avec « Corps rigide » encadré." loading="lazy"><figcaption>Le menu Ajouter du panneau Détails, avec « Corps rigide » encadré.</figcaption></figure>
+<p><strong>Pas 2.</strong> Dans la barre « Rechercher une propriété », écris <code>gravit</code>. Le réglage <strong>Gravité (x)</strong> apparaît, à 1 par défaut.</p>
+<figure class="figure-img"><img src="../images/unkeny-physique-globale-p1-gravite-echelle.webp" alt="Le composant Corps rigide filtré sur « gravit » : le réglage « Gravité (x) », à 1.000, encadré." loading="lazy"><figcaption>Le composant Corps rigide filtré sur « gravit » : le réglage « Gravité (x) », à 1.000, encadré.</figcaption></figure>
+<p>Cette valeur multiplie la gravité que l&#x27;objet subit :</p>
+<ul><li><strong>1</strong> : normal ;</li><li><strong>0</strong> : il ne tombe plus, mais il se laisse pousser et heurter ;</li><li><strong>0,5</strong> : il tombe deux fois moins vite, comme sur la Lune ;</li><li><strong>-1</strong> : il tombe vers le haut.</li></ul>
+<p>Les autres objets ne sont pas touchés. L&#x27;échelle est gardée dans le fichier de la scène.</p>
+<h2 id="par-objet-la-physique-coupee">Par objet : la physique coupée</h2>
+<p>Ajoute le composant <strong>Physique coupée</strong> (ou appelle-le depuis un script) : l&#x27;objet s&#x27;arrête net, là où il est. Il reste <strong>visible</strong> et il reste un <strong>obstacle</strong> : une caisse lâchée dessus s&#x27;y pose. Rien ne le pousse plus, ni la gravité, ni les chocs.</p>
+<p>Retire-le : l&#x27;objet repart. Avec <strong>Garder vitesse</strong> coché (par défaut), il reprend la vitesse qu&#x27;il avait quand tu l&#x27;as coupé, comme une pause. Décoché, il repart immobile.</p>
+<p>Ce n&#x27;est pas la case <strong>Actif</strong> : un objet éteint disparaît aussi de l&#x27;écran. Un objet coupé reste là.</p>
+<h2 id="par-zone-la-zone-de-gravite">Par zone : la zone de gravité</h2>
+<p>Crée une entité vide, place-la, et ajoute-lui le composant <strong>Zone de gravité</strong>. Tout corps rigide dont le <strong>centre</strong> est dedans subit sa gravité ; en sortant, il retrouve celle de la scène.</p>
+<ul><li><strong>Forme</strong> : 0 rectangle (<strong>Demi taille</strong>), 1 cercle (<strong>Rayon</strong>). La zone suit la position, la rotation et l&#x27;échelle de son entité ;</li><li><strong>Mode</strong> : 0 <strong>remplace</strong> la gravité de la scène, 1 <strong>s&#x27;ajoute</strong> à elle ;</li><li><strong>Gravité</strong> : sa valeur, dans le repère du monde. Par défaut <code>(0 ; 0)</code> : une zone d&#x27;apesanteur ;</li><li><strong>Vers centre</strong> : coché, la zone <strong>attire</strong> vers son centre avec l&#x27;<strong>Intensité</strong> donnée, comme une petite planète (la <strong>Gravité</strong> est alors ignorée) ;</li><li><strong>Priorité</strong> : quand des zones se chevauchent, la plus haute décide d&#x27;abord. Une zone qui s&#x27;ajoute laisse décider la suivante ; une zone qui remplace arrête tout (les zones plus basses et la scène ne comptent plus) ;</li><li><strong>Actif</strong> : décoché, la zone ne fait rien.</li></ul>
+<p>L&#x27;échelle de gravité de l&#x27;objet compte aussi dans une zone : à 0, rien ne l&#x27;attire.</p>
+<p>Les zones agissent sur les <strong>corps rigides</strong>. La matière (corps mous, fluides) garde la gravité de la scène.</p>
+<h2 id="pour-aller-plus-loin">Pour aller plus loin</h2>
+<h3 id="dans-les-scripts">Dans les scripts</h3>
+<p>Un script peut <strong>couper</strong> la physique de son objet, la <strong>changer pour lui seul</strong> (son échelle de gravité), ou la changer pour <strong>toute la scène</strong>. Les mêmes noms servent dans les six façons de scripter. Sans entité, la fonction parle de <strong>soi</strong> (l&#x27;objet qui porte le script).</p>
+<table><thead><tr><th>ce que tu veux</th><th>C++ (<code>Unkeny::Script</code>)</th><th>Lua, Python, C#, AngelScript (<code>Unkeny.</code>)</th><th>Blueprint</th></tr></thead><tbody><tr><td>lire la gravité de la scène</td><td><code>GetSceneGravity()</code> (un <code>Vec2</code>)</td><td><code>GetSceneGravity()</code> (un Vec2, <code>.x</code> et <code>.y</code>)</td><td>Get Scene Gravity</td></tr><tr><td>la changer pour toute la scène</td><td><code>SetSceneGravity(Unkeny::Vec2(0, 9.81f))</code></td><td><code>SetSceneGravity(0, 9.81)</code> ou <code>SetSceneGravity(Vec2)</code></td><td>Set Scene Gravity</td></tr><tr><td>lire l&#x27;échelle d&#x27;un objet</td><td><code>GetGravityScale(e, repli)</code>, <code>GetGravityScale()</code> (soi)</td><td><code>GetGravityScale(e)</code> (nil si l&#x27;objet n&#x27;a pas de corps rigide)</td><td>Get Gravity Scale (échelle, lu)</td></tr><tr><td>la changer pour un objet</td><td><code>SetGravityScale(e, 0)</code>, <code>SetGravityScale(0)</code> (soi)</td><td><code>SetGravityScale(e, 0)</code>, <code>SetGravityScale(0)</code> (soi)</td><td>Set Gravity Scale</td></tr><tr><td>sa physique est-elle coupée ?</td><td><code>IsPhysicsFrozen(e)</code>, <code>IsPhysicsFrozen()</code></td><td><code>IsPhysicsFrozen(e)</code> ; sans argument : soi</td><td>Is Physics Frozen</td></tr><tr><td>la couper, la rétablir</td><td><code>SetPhysicsFrozen(e, true)</code>, <code>SetPhysicsFrozen(false)</code> (soi)</td><td><code>SetPhysicsFrozen(e, true)</code>, <code>SetPhysicsFrozen(false)</code></td><td>Set Physics Frozen</td></tr><tr><td>la gravité en un point</td><td><code>GetGravityAt(Unkeny::Vec2(x, y))</code></td><td><code>GetGravityAt(x, y)</code> ou <code>GetGravityAt(Vec2)</code></td><td>Get Gravity At</td></tr></tbody></table>
+<p><code>GetGravityAt</code> compte les <strong>zones</strong> : c&#x27;est la gravité que subirait, en ce point, un objet d&#x27;échelle 1. Une valeur non finie (ou plus grande que 10^30), un objet sans <strong>Corps rigide</strong> : la fonction rend faux, et le Journal dit pourquoi.</p>
+<h3 id="un-objet-qui-flotte">Un objet qui flotte</h3>
+<p>Pose ce script sur l&#x27;objet : il ne tombe plus, mais il se laisse pousser. Les autres objets tombent comme avant.</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, non compilé</span></span></div><pre><span class="kw">class</span> Flotte : <span class="kw">public</span> Unkeny::Script {
+    <span class="kw">public</span>:
+        <span class="kw">void</span> <span class="fn">BeforeFirstFrame</span>() override {
+            <span class="fn">SetGravityScale</span>(<span class="nu">0</span>.f); <span class="cm">// soi</span>
+        }
+};
+<span class="fn">NK_UNKENY_CLASSE</span>(Flotte)</pre></div>
+<div class="code"><div class="barre"><span class="fichier">lua</span></div><pre>local Flotte = Unkeny.Script(&quot;Flotte&quot;)
+function Flotte:BeforeFirstFrame()
+  Unkeny.SetGravityScale(0)
+end</pre></div>
+<div class="code"><div class="barre"><span class="fichier">python</span></div><pre>import Unkeny
+class Flotte(Unkeny.Script):
+    def BeforeFirstFrame(self):
+        Unkeny.SetGravityScale(0)</pre></div>
+<div class="code"><div class="barre"><span class="fichier">csharp</span></div><pre>public class Flotte : Unkeny.Script {
+    public void BeforeFirstFrame() {
+        Unkeny.SetGravityScale(0);
+    }
+}</pre></div>
+<div class="code"><div class="barre"><span class="fichier">angelscript</span></div><pre>class Flotte : Unkeny::Script {
+    void BeforeFirstFrame() {
+        Unkeny::SetGravityScale(0);
+    }
+}</pre></div>
+<p>En Blueprint : sous <strong>Before First Frame</strong>, un nœud <strong>Set Gravity Scale</strong> (entité : <strong>Self</strong>, échelle : 0).</p>
+<h3 id="un-objet-qui-inverse-la-gravite-de-toute-la-scene">Un objet qui inverse la gravité de toute la scène</h3>
+<p>Pose ce script sur un objet : dès le début de la partie, tout ce qui tombait part vers le haut. Les zones de gravité, elles, gardent la leur.</p>
+<div class="code"><div class="barre"><span class="fichier">C++</span><span class="droite-b"><span class="badge fragment">fragment, non compilé</span></span></div><pre><span class="kw">class</span> Inverseur : <span class="kw">public</span> Unkeny::Script {
+    <span class="kw">public</span>:
+        <span class="kw">void</span> <span class="fn">BeforeFirstFrame</span>() override {
+            <span class="kw">const</span> Unkeny::Vec2 g = <span class="fn">GetSceneGravity</span>();
+            <span class="fn">SetSceneGravity</span>(Unkeny::<span class="fn">Vec2</span>(g.x, -g.y));
+        }
+};
+<span class="fn">NK_UNKENY_CLASSE</span>(Inverseur)</pre></div>
+<div class="code"><div class="barre"><span class="fichier">lua</span></div><pre>local Inverseur = Unkeny.Script(&quot;Inverseur&quot;)
+function Inverseur:BeforeFirstFrame()
+  local g = Unkeny.GetSceneGravity()
+  Unkeny.SetSceneGravity(g.x, -g.y)
+end</pre></div>
+<div class="code"><div class="barre"><span class="fichier">python</span></div><pre>import Unkeny
+class Inverseur(Unkeny.Script):
+    def BeforeFirstFrame(self):
+        g = Unkeny.GetSceneGravity()
+        Unkeny.SetSceneGravity(g.x, -g.y)</pre></div>
+<div class="code"><div class="barre"><span class="fichier">csharp</span></div><pre>public class Inverseur : Unkeny.Script {
+    public void BeforeFirstFrame() {
+        var g = Unkeny.GetSceneGravity();
+        Unkeny.SetSceneGravity(g.x, -g.y);
+    }
+}</pre></div>
+<div class="code"><div class="barre"><span class="fichier">angelscript</span></div><pre>class Inverseur : Unkeny::Script {
+    void BeforeFirstFrame() {
+        auto g = Unkeny::GetSceneGravity();
+        Unkeny::SetSceneGravity(g.x, -g.y);
+    }
+}</pre></div>
+<p>En Blueprint : sous <strong>Before First Frame</strong>, <strong>Get Scene Gravity</strong>, puis <strong>Set Scene Gravity</strong> avec le vecteur dont tu as changé le signe du Y.</p>
+<p>Pour un levier, mets les deux mêmes lignes dans <strong>Every Frame</strong>, sous la condition de ton choix (une action pressée, un contact) : chaque appui inverse la gravité de nouveau.</p>
+<h3 id="le-controleur-d-un-corps-mou">Le contrôleur d&#x27;un corps mou</h3>
+<p>Un <strong>corps mou</strong> (une gelée, une balle molle) se pilote avec le <strong>Contrôleur de corps mou</strong>, comme un personnage avec le sien. Les fonctions sont les mêmes, avec « SoftBody » à la place de « Character » : <code>HasSoftBodyController(e)</code>, <code>AddSoftBodyController(e)</code>, <code>RemoveSoftBodyController(e)</code>, <code>GetSoftBodyControllerValue(e, &quot;vitesseMax&quot;)</code>, <code>SetSoftBodyControllerValue(e, &quot;vitesseMax&quot;, 3.5)</code>, et pour les deux noms de parties <code>GetSoftBodyControllerText(e, &quot;partiePoussee&quot;)</code>, <code>SetSoftBodyControllerText(e, &quot;partieSol&quot;, &quot;Pieds&quot;)</code> (23 caractères au plus ; &quot;&quot; : tout le corps). En Blueprint : <strong>Has / Add / Remove Soft Body Controller</strong>, <strong>Get / Set Soft Body Controller Value</strong>, <strong>Get / Set Soft Body Controller Text</strong>.</p>
+<p>Les réglages : <code>vitesseMax</code>, <code>acceleration</code>, <code>freinage</code>, <code>controleAir</code>, <code>vitesseSaut</code>, <code>coyote</code>, <code>tamponSaut</code>, <code>penteMax</code>, <code>redressement</code> (de 0, il roule, à 1, il se tient droit), <code>actif</code>, <code>actionX</code>, <code>actionSauter</code> ; <code>auSol</code> et <code>sauts</code> se lisent seulement. <code>facteurVitesse</code>, <code>facteurSaut</code>, <code>grimpe</code> et <code>actionMonter</code> n&#x27;existent que pour un personnage : la fonction rend faux. On ne peut ajouter ce contrôleur qu&#x27;à un corps mou qui n&#x27;a pas déjà un contrôleur de personnage.</p>
+<h3 id="ce-qui-est-verifie">Ce qui est vérifié</h3>
+<p>Le banc <code>--banc-gravite</code> d&#x27;UnkenyEditor (joué aussi par <code>--selftest</code>) mesure tout cela : la chute suit la gravité écrite au millième de mètre près, un objet d&#x27;échelle 0 ne bouge pas d&#x27;un millionième pendant que son voisin tombe, un objet coupé ne bouge pas puis repart avec sa vitesse, une zone change l&#x27;accélération dedans et la rend dehors, les priorités, l&#x27;attraction vers un centre, et la règle d&#x27;une seule gravité. Chaque mesure a sa contre-épreuve : le défaut, introduit exprès, la fait échouer.</p><footer class="pied-page"><span>© Rihen</span><span>Générée par jenga docs depuis l'étiquette <code>v0.1.0-beta.11</code></span><a href="index.md">Cette page en Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Signaler un problème</a></footer></div></main><aside class="toc" aria-label="Sur cette page"><div class="t">Sur cette page</div><a href="#une-physique-pour-la-scene-des-exceptions-pour-les-objets">Une physique pour la scène, des exceptions pour les objets</a><a href="#la-gravite-de-la-scene">La gravité de la scène</a><a href="#par-objet-l-echelle-de-gravite">Par objet : l&#x27;échelle de gravité</a><a href="#par-objet-la-physique-coupee">Par objet : la physique coupée</a><a href="#par-zone-la-zone-de-gravite">Par zone : la zone de gravité</a><a href="#pour-aller-plus-loin">Pour aller plus loin</a><a class="n2" href="#dans-les-scripts">Dans les scripts</a><a class="n2" href="#un-objet-qui-flotte">Un objet qui flotte</a><a class="n2" href="#un-objet-qui-inverse-la-gravite-de-toute-la-scene">Un objet qui inverse la gravité de toute la scène</a><a class="n2" href="#le-controleur-d-un-corps-mou">Le contrôleur d&#x27;un corps mou</a><a class="n2" href="#ce-qui-est-verifie">Ce qui est vérifié</a></aside></div>
+<div class="voile" role="dialog" aria-label="Rechercher dans la doc">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Rechercher dans la doc" aria-label="Rechercher dans la doc"><kbd>Échap</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">Tout</button><button data-k="R" aria-pressed="false">Référence</button><button data-k="M" aria-pressed="false">Manuel</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutoriels</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span><span>Hors ligne · 0.1</span></div>
+  </div>
+</div>
+</body>
+</html>

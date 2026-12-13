@@ -3,6 +3,8 @@
 How Noge sets up the NKRenderer renderer (temporal anti-aliasing, exposure, shadows, sky, haze, indirect light), how you choose the graphics backend, and which environment variables change what.
 
 
+![Noge sets up NKRenderer's renderer at creation, afterwards, and every frame; the backend is chosen with NK_GFX_BACKEND.](../images/noge-rendu-reglages.svg)
+
 ## What it is for
 
 Noge draws nothing by itself: it creates the NKRenderer renderer (the same one NKCraft uses) and SETS IT UP. All these

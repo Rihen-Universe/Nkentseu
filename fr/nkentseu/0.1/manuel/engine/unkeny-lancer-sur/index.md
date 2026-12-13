@@ -3,6 +3,8 @@
 Après la construction pour Android ou pour le Web, Unkeny installe et démarre le jeu sur un téléphone branché, démarre un émulateur s'il dort, ou sert la page sur 127.0.0.1 et ouvre le navigateur, comme NKCode.
 
 
+![Le bouton « Lancer sur » de l'éditeur envoie le même jeu vers un téléphone, un émulateur ou le navigateur.](../images/unkeny-lancer-sur-cibles.svg)
+
 ## Ce que fait « Lancer sur »
 
 Tu as construit ton jeu (fenêtre **Construire**) pour **Android** ou pour le **Web**. « Lancer sur » le met là où tu

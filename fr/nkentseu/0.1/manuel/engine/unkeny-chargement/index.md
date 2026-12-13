@@ -1,0 +1,46 @@
+# Unkeny : l'écran de chargement (démarrage et ouverture d'un projet)
+
+Au lancement d'Unkeny et à l'ouverture d'un projet, une petite carte sans barre de titre dit ce que l'éditeur charge (fenêtre et rendu, polices, interface et scène, projet, première image) au lieu d'un écran noir ou d'une fenêtre figée. La même carte que NKCode, aux couleurs d'Unkeny.
+
+
+
+Cette page te montre la petite carte qui s'affiche pendant qu'Unkeny se prépare, pour que tu saches que rien n'est bloqué.
+
+## Au lancement
+
+Quand tu lances Unkeny, une petite carte apparaît au centre de l'écran, sans barre de titre. Elle dit ce que tu as demandé et l'étape en cours, avec une barre qui avance.
+
+Le titre dépend de ce que tu lances. Sans rien, il dit « Démarrage ». Avec un projet, il dit « Ouverture de Foret ». Pour un projet neuf, il dit « Création de Neige ».
+
+![La vraie carte au démarrage : le titre « Démarrage », l'étape « Fenêtre et rendu… » et sa barre.](../images/unkeny-chargement-capture.webp)
+
+Les étapes défilent ensuite : la fenêtre et le rendu, les polices, l'interface, le projet, la première image.
+
+Quand l'éditeur a dessiné ses deux premières images, il apparaît et la carte se ferme. Tu n'as jamais un écran noir.
+
+## Quand tu ouvres un projet
+
+Depuis l'Accueil, le lanceur ou le menu **Fichier**, la même carte s'affiche par-dessus l'éditeur : « Ouverture de » suivi du nom du projet. Elle reste animée pendant que l'éditeur charge.
+
+Un petit projet s'ouvre si vite que la carte n'apparaît pas : elle ne vient qu'après 150 ms (millisecondes) de chargement. Une fois affichée, elle reste au moins 0,4 s, pour ne pas clignoter.
+
+## Pour aller plus loin
+
+### Quand elle ne s'affiche pas
+
+Jamais dans les modes sans fenêtre (`--selftest`, `--construire=`, `--cuire=`, `--jouer-essai=`), ni avec `--fenetre-cachee` ou `NK_FENETRE_CACHEE=1`. Hors de Windows pour l'instant, la fenêtre s'affiche comme avant.
+
+La carte est celle de NKCode, aux couleurs du thème d'Unkeny (sombre, ou clair sous `--theme=clair`). Elle vit sur son propre fil : elle s'anime même quand l'éditeur est occupé.
+
+### Les lignes de commande
+
+| Tu lances | Le titre |
+| --- | --- |
+| `UnkenyEditor.exe` | Démarrage |
+| `UnkenyEditor.exe --projet=D:/Jeux/Foret` ou un double-clic sur `Foret.nkprojet` | Ouverture de Foret |
+| `UnkenyEditor.exe --nouveau-projet=D:/Jeux/Neige` | Création de Neige |
+| `UnkenyEditor.exe --scene=…/Niveau1.nkscene` | Ouverture de Niveau1 |
+
+### L'heure de chaque étape
+
+La console garde chaque événement avec son heure : `[chargeur]   412 ms : etape ecran=1 Polices…`. Lance l'éditeur depuis un terminal pour la lire.
