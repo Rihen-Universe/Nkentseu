@@ -4,52 +4,12 @@ Classe template implémentant un graphe générique avec sommets et arêtes pond
 
 `#include "NKContainers/Specialized/NkGraph.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKContainers : les conteneurs, les chaînes et l'affichage
 
-### Edge
-
-```cpp
-struct Edge
-```
-
-Structure représentant une arête pondérée du graphe
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### VertexList
-
-```cpp
-using VertexList = NkVector<VertexType, Allocator>
-```
-
-
-
-### EdgeList
-
-```cpp
-using EdgeList = NkVector<Edge, Allocator>
-```
-
-
-
-### AdjacencyList
-
-```cpp
-using AdjacencyList = NkHashMap<VertexType, VertexList, Allocator>
-```
-
-
+## Descriptions des méthodes
 
 ### NkGraph
 
@@ -178,3 +138,45 @@ template <typename Func> void BFS(const VertexType &start, Func visitor)
 ```
 
 Parcours en largeur (BFS - Breadth First Search) avec foncteur de visite
+
+## Descriptions des types membres
+
+### Edge
+
+```cpp
+struct Edge
+```
+
+Structure représentant une arête pondérée du graphe
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### VertexList
+
+```cpp
+using VertexList = NkVector<VertexType, Allocator>
+```
+
+
+
+### EdgeList
+
+```cpp
+using EdgeList = NkVector<Edge, Allocator>
+```
+
+
+
+### AdjacencyList
+
+```cpp
+using AdjacencyList = NkHashMap<VertexType, VertexList, Allocator>
+```
+
+

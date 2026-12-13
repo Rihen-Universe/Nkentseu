@@ -4,12 +4,8 @@
 
 `#include "NKFileSystem/NkFileSystem.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### Name
 
@@ -66,6 +62,8 @@ bool IsReady
 ```
 
 
+
+## Method descriptions
 
 ### NkDriveInfo
 

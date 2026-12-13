@@ -4,12 +4,8 @@ Chaîne de caractères allouée dynamiquement (sans STL)
 
 `#include "NKPlatform/NkEnv.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkEnvString
 

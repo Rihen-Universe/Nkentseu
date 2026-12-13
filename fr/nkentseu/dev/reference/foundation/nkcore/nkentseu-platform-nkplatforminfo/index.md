@@ -4,12 +4,8 @@ Informations complètes sur la plateforme runtime
 
 `#include "NKCore/NkPlatform.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### platform
 

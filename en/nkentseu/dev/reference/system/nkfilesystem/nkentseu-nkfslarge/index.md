@@ -4,20 +4,8 @@ A UTF-8 path to UTF-16 (fallback: the local code page, like the "A" API). `ok` i
 
 `#include "NKFileSystem/NkFsLarge.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### kMax
-
-```cpp
-static const int kMax = 4096
-```
-
-
+## Property descriptions
 
 ### w
 
@@ -35,10 +23,22 @@ bool ok = false
 
 
 
+## Method descriptions
+
 ### NkFsLarge
 
 ```cpp
 explicit NkFsLarge(const char *chemin) noexcept
+```
+
+
+
+## Constant descriptions
+
+### kMax
+
+```cpp
+static const int kMax = 4096
 ```
 
 

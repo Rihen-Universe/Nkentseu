@@ -4,20 +4,14 @@
 
 `#include "NKTime/NkTimeZone.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKTime
+- NKTime: measure time, say a duration, read the date
+- The NKTime examples
 
-### NkKind
-
-```cpp
-enum class NkKind : uint8
-```
-
-
+## Method descriptions
 
 ### GetLocal
 
@@ -130,3 +124,13 @@ NKTIME_NODISCARD bool operator!=(const NkTimeZone &o) const noexcept
 ```
 
 Inequality: the opposite of operator==
+
+## Enumeration descriptions
+
+### NkKind
+
+```cpp
+enum class NkKind : uint8
+```
+
+

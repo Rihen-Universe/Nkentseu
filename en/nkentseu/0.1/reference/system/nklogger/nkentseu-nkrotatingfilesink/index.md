@@ -4,12 +4,9 @@ Sink that writes to a file and starts a new file when it gets too big.
 
 `#include "NKLogger/Sinks/NkRotatingFileSink.h"`
 
-## Hierarchy
+- Inherits : NkFileSink
 
-- Base classes : NkFileSink
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkRotatingFileSink
 

@@ -4,12 +4,9 @@ Default singleton logger with a fluent API for simple use.
 
 `#include "NKLogger/NkLog.h"`
 
-## Hierarchy
+- Inherits : NkLogger
 
-- Base classes : NkLogger
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### Instance
 

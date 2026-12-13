@@ -1,15 +1,17 @@
 # nkentseu::math::NkEulerAngle
 
-
+Three angles that describe an orientation in 3D: pitch, yaw and roll.
 
 `#include "NKMath/NkEulerAngle.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKMath
+- NKMath: vectors, matrices and math
+- The NKMath examples
+
+## Property descriptions
 
 ### pitch
 
@@ -34,6 +36,8 @@ NkAngle roll
 ```
 
 
+
+## Method descriptions
 
 ### NkEulerAngle
 

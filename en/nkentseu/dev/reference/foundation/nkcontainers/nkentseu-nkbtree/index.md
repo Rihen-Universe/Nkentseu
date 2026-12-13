@@ -4,12 +4,12 @@ Template class implementing a self-balancing B-tree
 
 `#include "NKContainers/Associative/NkBTree.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKContainers: containers, strings and printing
+
+## Method descriptions
 
 ### NkBTree
 

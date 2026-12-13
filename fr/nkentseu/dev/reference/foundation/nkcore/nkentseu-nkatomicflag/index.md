@@ -4,12 +4,8 @@ Flag atomique pour synchronisation légère (spinlock minimal)
 
 `#include "NKCore/NkAtomic.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkAtomicFlag
 

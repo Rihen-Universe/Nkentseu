@@ -4,12 +4,8 @@ Comparateur d'égalité pour utilisation avec les foncteurs de hachage.
 
 `#include "NKContainers/String/NkStringHash.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### operator()
 

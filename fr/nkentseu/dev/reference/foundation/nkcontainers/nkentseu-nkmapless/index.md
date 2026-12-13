@@ -4,12 +4,8 @@ Foncteur de comparaison par défaut pour NkMap
 
 `#include "NKContainers/Associative/NkMap.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### operator()
 

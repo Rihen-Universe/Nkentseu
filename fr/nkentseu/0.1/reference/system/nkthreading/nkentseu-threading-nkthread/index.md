@@ -4,28 +4,8 @@
 
 `#include "NKThreading/NkThread.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### ThreadFunc
-
-```cpp
-using ThreadFunc = NkFunction<void(void *userData)>
-```
-
-Type de fonction exécutable par le thread.
-
-### ThreadId
-
-```cpp
-using ThreadId = nk_uint64
-```
-
-Type d'identifiant unique de thread.
+## Descriptions des méthodes
 
 ### NkThread
 
@@ -162,3 +142,21 @@ void Start(ThreadFunc &&function) noexcept
 ```
 
 Démarre l'exécution du thread avec la fonction spécifiée.
+
+## Descriptions des types membres
+
+### ThreadFunc
+
+```cpp
+using ThreadFunc = NkFunction<void(void *userData)>
+```
+
+Type de fonction exécutable par le thread.
+
+### ThreadId
+
+```cpp
+using ThreadId = nk_uint64
+```
+
+Type d'identifiant unique de thread.

@@ -4,28 +4,13 @@ Structure template représentant une paire de valeurs hétérogènes
 
 `#include "NKContainers/Heterogeneous/NkPair.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Les exemples de NKContainers
 
-### FirstType
-
-```cpp
-using FirstType = T1
-```
-
-
-
-### SecondType
-
-```cpp
-using SecondType = T2
-```
-
-
+## Descriptions des propriétés
 
 ### First
 
@@ -42,6 +27,8 @@ T2 Second
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkPair
 
@@ -146,3 +133,21 @@ void Swap(NkPair &other) NKENTSEU_NOEXCEPT
 ```
 
 Échange les valeurs de cette paire avec une autre en temps constant
+
+## Descriptions des types membres
+
+### FirstType
+
+```cpp
+using FirstType = T1
+```
+
+
+
+### SecondType
+
+```cpp
+using SecondType = T2
+```
+
+

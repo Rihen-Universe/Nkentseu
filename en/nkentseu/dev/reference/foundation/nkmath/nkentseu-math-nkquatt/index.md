@@ -1,23 +1,16 @@
 # nkentseu::math::NkQuatT
 
-
+A 3D rotation, stored as a quaternion: four numbers, with no gimbal lock, easy to combine and to interpolate.
 
 `#include "NKMath/NkQuat.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKMath
+- NKMath: vectors, matrices and math
 
-### nkentseu::math::NkQuatT::
-
-```cpp
-union
-```
-
-
+## Method descriptions
 
 ### NkQuatT
 
@@ -487,6 +480,16 @@ static NkQuatT Reflection(const NkVec3T<T> &planeNormal) noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Member type descriptions
+
+### nkentseu::math::NkQuatT::
+
+```cpp
+union
 ```
 
 

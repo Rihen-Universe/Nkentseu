@@ -4,20 +4,8 @@
 
 `#include "NKMath/NkQuat.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### nkentseu::math::NkQuatT::
-
-```cpp
-union
-```
-
-
+## Method descriptions
 
 ### NkQuatT
 
@@ -487,6 +475,16 @@ static NkQuatT Reflection(const NkVec3T<T> &planeNormal) noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Member type descriptions
+
+### nkentseu::math::NkQuatT::
+
+```cpp
+union
 ```
 
 

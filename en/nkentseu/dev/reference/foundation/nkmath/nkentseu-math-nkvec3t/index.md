@@ -1,23 +1,16 @@
 # nkentseu::math::NkVec3T
 
-
+A vector with three components: a position, a direction, a velocity or a color in 3D.
 
 `#include "NKMath/NkVec.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKMath
+- NKMath: vectors, matrices and math
 
-### nkentseu::math::NkVec3T::
-
-```cpp
-union
-```
-
-
+## Method descriptions
 
 ### NkVec3T
 
@@ -647,6 +640,16 @@ void zy(const NkVec2T<T> &vector)
 
 ```cpp
 void zy(float32 newZ, float32 newY)
+```
+
+
+
+## Member type descriptions
+
+### nkentseu::math::NkVec3T::
+
+```cpp
+union
 ```
 
 

@@ -4,12 +4,8 @@ Interface passée à Trace() pour déclarer les références sortantes
 
 `#include "NKMemory/NkGc.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkGcTracer
 

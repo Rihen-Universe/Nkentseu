@@ -4,12 +4,8 @@ Generic equality predicate, equivalent to std::equal_to
 
 `#include "NKContainers/Functional/NkFuntionV1.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

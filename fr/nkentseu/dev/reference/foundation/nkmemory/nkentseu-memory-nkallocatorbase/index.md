@@ -4,12 +4,9 @@ Classe de base pour tous les allocateurs NKMemory
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hiérarchie
+- Hérité par : nkentseu::memory::NkAllocator
 
-- Classes de base : aucune
-- Classes dérivées : nkentseu::memory::NkAllocator
-
-## Membres
+## Descriptions des méthodes
 
 ### NkAllocatorBase
 

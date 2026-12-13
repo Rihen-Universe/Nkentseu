@@ -4,12 +4,14 @@ Référence faible non-possessive vers un objet géré par NkSharedPtr
 
 `#include "NKMemory/NkSharedPtr.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKMemory
+- NKMemory : la mémoire, ses propriétaires et ses allocateurs
+- Les exemples de NKMemory
+
+## Descriptions des méthodes
 
 ### NkWeakPtr
 

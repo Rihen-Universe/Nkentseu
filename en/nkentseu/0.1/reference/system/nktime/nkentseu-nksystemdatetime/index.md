@@ -4,12 +4,8 @@ A calendar instant, split into parts. The fields are already separate because th
 
 `#include "NKTime/NkSystemClock.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### year
 

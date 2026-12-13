@@ -4,12 +4,8 @@ Foncteur de comparaison d'égalité par défaut pour les clés
 
 `#include "NKContainers/Associative/NkUnorderedMap.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### operator()
 

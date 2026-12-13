@@ -4,12 +4,9 @@ Base polymorphe pour le bloc de contrôle des références
 
 `#include "NKMemory/NkSharedPtr.h"`
 
-## Hiérarchie
+- Hérité par : nkentseu::memory::NkSharedControlBlock
 
-- Classes de base : aucune
-- Classes dérivées : nkentseu::memory::NkSharedControlBlock
-
-## Membres
+## Descriptions des méthodes
 
 ### NkSharedControlBlockBase
 

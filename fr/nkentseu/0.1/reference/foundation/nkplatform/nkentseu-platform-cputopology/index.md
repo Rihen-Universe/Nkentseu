@@ -4,12 +4,8 @@ Informations sur la topologie du processeur
 
 `#include "NKPlatform/NkCPUFeatures.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### numPhysicalCores
 
@@ -42,6 +38,8 @@ bool hasHyperThreading
 ```
 
 Indique si l'Hyper-Threading/SMT est activé
+
+## Descriptions des méthodes
 
 ### CPUTopology
 

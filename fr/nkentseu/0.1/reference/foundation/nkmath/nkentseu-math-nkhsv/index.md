@@ -4,12 +4,8 @@ Structure légère pour la représentation HSV (Teinte/Saturation/Valeur)
 
 `#include "NKMath/NkColor.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### hue
 
@@ -34,6 +30,8 @@ float32 value
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkHSV
 

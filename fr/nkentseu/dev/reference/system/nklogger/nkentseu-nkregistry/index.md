@@ -4,12 +4,14 @@
 
 `#include "NKLogger/NkRegistry.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKLogger
+- NKLogger : écrire le journal de ton programme
+- Les exemples de NKLogger
+
+## Descriptions des méthodes
 
 ### Instance
 

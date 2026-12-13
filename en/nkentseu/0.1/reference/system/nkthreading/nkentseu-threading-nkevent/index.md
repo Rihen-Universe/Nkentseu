@@ -4,12 +4,8 @@
 
 `#include "NKThreading/Synchronization/NkEvent.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkEvent
 

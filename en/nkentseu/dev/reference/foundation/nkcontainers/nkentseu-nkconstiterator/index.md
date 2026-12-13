@@ -4,52 +4,8 @@ Constant iterator for NKContainers containers
 
 `#include "NKContainers/Iterators/NkIterator.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### Pointer
-
-```cpp
-using Pointer = const T *
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = const T &
-```
-
-
-
-### DifferenceType
-
-```cpp
-using DifferenceType = nkentseu::ptrdiff
-```
-
-
-
-### IteratorCategory
-
-```cpp
-using IteratorCategory = Category
-```
-
-
+## Method descriptions
 
 ### NkConstIterator
 
@@ -247,6 +203,48 @@ template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIt
 
 ```cpp
 [[nodiscard]] bool operator!=(const NkIterator<T, Category> &other) const NKENTSEU_NOEXCEPT
+```
+
+
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### Pointer
+
+```cpp
+using Pointer = const T *
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = const T &
+```
+
+
+
+### DifferenceType
+
+```cpp
+using DifferenceType = nkentseu::ptrdiff
+```
+
+
+
+### IteratorCategory
+
+```cpp
+using IteratorCategory = Category
 ```
 
 

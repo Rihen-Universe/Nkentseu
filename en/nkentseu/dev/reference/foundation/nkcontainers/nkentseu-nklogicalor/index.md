@@ -4,12 +4,8 @@ Generic logical OR operator, equivalent to std::logical_or
 
 `#include "NKContainers/Functional/NkFuntionV1.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

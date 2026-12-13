@@ -4,12 +4,8 @@ Tracker de fuites mémoire O(1) via table de hachage
 
 `#include "NKMemory/NkTracker.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkMemoryTracker
 
@@ -75,14 +71,6 @@ void DumpLeaks() const noexcept
 
 Dump formaté de toutes les allocations non-libérées (fuites)
 
-### Stats
-
-```cpp
-struct Stats
-```
-
-Snapshot des statistiques du tracker
-
 ### GetStats
 
 ```cpp
@@ -98,3 +86,13 @@ void Clear() noexcept
 ```
 
 Réinitialise complètement le tracker (libère toutes les entrées)
+
+## Descriptions des types membres
+
+### Stats
+
+```cpp
+struct Stats
+```
+
+Snapshot des statistiques du tracker

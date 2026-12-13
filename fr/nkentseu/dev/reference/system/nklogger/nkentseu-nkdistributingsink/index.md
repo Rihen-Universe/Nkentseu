@@ -4,12 +4,14 @@ Sink composite qui distribue les messages à plusieurs sous-sinks
 
 `#include "NKLogger/Sinks/NkDistributingSink.h"`
 
-## Hiérarchie
+- Hérite de : NkISink
 
-- Classes de base : NkISink
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKLogger : écrire le journal de ton programme
+- Les exemples de NKLogger
+
+## Descriptions des méthodes
 
 ### NkDistributingSink
 

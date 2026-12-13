@@ -4,36 +4,12 @@ Template class implementing a QuadTree for 2D spatial partitioning
 
 `#include "NKContainers/Specialized/NkQuadTree.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKContainers: containers, strings and printing
 
-### Bounds
-
-```cpp
-struct Bounds
-```
-
-Structure representing a 2D axis-aligned bounding area (AABB)
-
-### Entry
-
-```cpp
-struct Entry
-```
-
-Structure that wraps an indexed object with its spatial coordinates
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
+## Method descriptions
 
 ### NkQuadTree
 
@@ -114,3 +90,29 @@ Allocator *GetAllocator() const NKENTSEU_NOEXCEPT
 ```
 
 Returns the pointer to the allocator used by the QuadTree
+
+## Member type descriptions
+
+### Bounds
+
+```cpp
+struct Bounds
+```
+
+Structure representing a 2D axis-aligned bounding area (AABB)
+
+### Entry
+
+```cpp
+struct Entry
+```
+
+Structure that wraps an indexed object with its spatial coordinates
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+

@@ -4,10 +4,5 @@ Check for a signed type
 
 `#include "NKCore/NkTraits.h"`
 
-## Hierarchy
-
-- Base classes : NkFalseType
-- Derived classes : nkentseu::traits::NkIsSigned
-
-## Members
-
+- Inherits : NkFalseType
+- Inherited by : nkentseu::traits::NkIsSigned

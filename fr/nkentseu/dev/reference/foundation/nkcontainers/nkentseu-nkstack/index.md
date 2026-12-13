@@ -4,52 +4,14 @@ Classe template implémentant un adaptateur de pile LIFO (Last In First Out)
 
 `#include "NKContainers/Adapters/NkStack.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKContainers
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Les exemples de NKContainers
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-
-
-### ContainerType
-
-```cpp
-using ContainerType = Container
-```
-
-
+## Descriptions des méthodes
 
 ### NkStack
 
@@ -178,3 +140,45 @@ void Swap(NkStack &other) NKENTSEU_NOEXCEPT
 ```
 
 Échange le contenu de cette pile avec une autre en temps constant
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+
+
+### ContainerType
+
+```cpp
+using ContainerType = Container
+```
+
+

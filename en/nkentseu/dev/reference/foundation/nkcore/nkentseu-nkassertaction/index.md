@@ -4,10 +4,7 @@ Possible actions after an assertion failure
 
 `#include "NKCore/Assert/NkAssertion.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
-
+- NKCore: the basic types and tools

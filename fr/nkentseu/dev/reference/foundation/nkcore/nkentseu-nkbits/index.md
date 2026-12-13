@@ -4,12 +4,14 @@ Classe utilitaire pour manipulation avancée de bits
 
 `#include "NKCore/NkBits.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKCore
+- NKCore : les types et les outils de base
+- Les exemples de NKCore
+
+## Descriptions des méthodes
 
 ### CountBits
 

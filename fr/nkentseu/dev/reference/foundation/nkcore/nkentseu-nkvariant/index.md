@@ -4,28 +4,14 @@
 
 `#include "NKCore/NkVariant.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKCore
+- NKCore : les types et les outils de base
+- Les exemples de NKCore
 
-### kTypeCount
-
-```cpp
-static constexpr nk_size kTypeCount = sizeof...(Ts)
-```
-
-Nombre de types supportés par ce variant
-
-### kNpos
-
-```cpp
-static constexpr nk_size kNpos = static_cast<nk_size>(-1)
-```
-
-Valeur sentinelle pour index invalide (équivalent à std::variant::npos)
+## Descriptions des méthodes
 
 ### NkVariant
 
@@ -210,3 +196,21 @@ void Swap(NkVariant &other)
 ```
 
 Échange le contenu de ce variant avec un autre
+
+## Descriptions des constantes
+
+### kTypeCount
+
+```cpp
+static constexpr nk_size kTypeCount = sizeof...(Ts)
+```
+
+Nombre de types supportés par ce variant
+
+### kNpos
+
+```cpp
+static constexpr nk_size kNpos = static_cast<nk_size>(-1)
+```
+
+Valeur sentinelle pour index invalide (équivalent à std::variant::npos)

@@ -4,12 +4,8 @@ Marker type for an empty optional value
 
 `#include "NKCore/NkOptional.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkNullOpt_t
 

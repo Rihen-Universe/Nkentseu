@@ -4,36 +4,12 @@ Classe template représentant un arbre binaire de recherche générique
 
 `#include "NKContainers/Associative/NkBinaryTree.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKContainers : les conteneurs, les chaînes et l'affichage
 
-### Node
-
-```cpp
-struct Node
-```
-
-Structure interne représentant un nœud de l'arbre
-
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
+## Descriptions des méthodes
 
 ### NkBinaryTree
 
@@ -186,3 +162,29 @@ bool IsBalanced() const
 ```
 
 Vérifie si l'arbre respecte le critère d'équilibrage AVL
+
+## Descriptions des types membres
+
+### Node
+
+```cpp
+struct Node
+```
+
+Structure interne représentant un nœud de l'arbre
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+

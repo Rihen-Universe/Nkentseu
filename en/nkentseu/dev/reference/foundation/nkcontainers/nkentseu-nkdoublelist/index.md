@@ -4,84 +4,13 @@ Doubly linked list: a sequential container with O(1) insertion and removal every
 
 `#include "NKContainers/Sequential/NkDoubleList.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKContainers: containers, strings and printing
+- The NKContainers examples
 
-### Iterator
-
-```cpp
-class Iterator
-```
-
-Mutable iterator for bidirectional traversal of the list
-
-### ConstIterator
-
-```cpp
-class ConstIterator
-```
-
-Constant iterator for read-only bidirectional traversal
-
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-Type of the values stored in the container
-
-### AllocatorType
-
-```cpp
-using AllocatorType = Allocator
-```
-
-Type of the allocator used for memory management
-
-### SizeType
-
-```cpp
-using SizeType = nk_size
-```
-
-Type used to represent sizes and indexes
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-Type of mutable reference to the elements
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-Type of constant reference to the elements
-
-### ReverseIterator
-
-```cpp
-using ReverseIterator = NkReverseIterator<Iterator>
-```
-
-Type of mutable reverse iterator
-
-### ConstReverseIterator
-
-```cpp
-using ConstReverseIterator = NkReverseIterator<ConstIterator>
-```
-
-Type of constant reverse iterator
+## Method descriptions
 
 ### NkDoubleList
 
@@ -434,3 +363,77 @@ void Swap(NkDoubleList &other) NKENTSEU_NOEXCEPT
 ```
 
 Swaps the content of this list with another one in O(1)
+
+## Member type descriptions
+
+### Iterator
+
+```cpp
+class Iterator
+```
+
+Mutable iterator for bidirectional traversal of the list
+
+### ConstIterator
+
+```cpp
+class ConstIterator
+```
+
+Constant iterator for read-only bidirectional traversal
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+Type of the values stored in the container
+
+### AllocatorType
+
+```cpp
+using AllocatorType = Allocator
+```
+
+Type of the allocator used for memory management
+
+### SizeType
+
+```cpp
+using SizeType = nk_size
+```
+
+Type used to represent sizes and indexes
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+Type of mutable reference to the elements
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+Type of constant reference to the elements
+
+### ReverseIterator
+
+```cpp
+using ReverseIterator = NkReverseIterator<Iterator>
+```
+
+Type of mutable reverse iterator
+
+### ConstReverseIterator
+
+```cpp
+using ConstReverseIterator = NkReverseIterator<ConstIterator>
+```
+
+Type of constant reverse iterator

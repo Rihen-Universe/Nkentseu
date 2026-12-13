@@ -4,12 +4,8 @@
 
 `#include "NKMath/NkRectangle.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### corner
 
@@ -26,6 +22,8 @@ NkVector2f size
 ```
 
 
+
+## Method descriptions
 
 ### NkRectangle
 

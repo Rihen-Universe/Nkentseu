@@ -4,10 +4,5 @@ Vérification d'égalité de type
 
 `#include "NKCore/NkTraits.h"`
 
-## Hiérarchie
-
-- Classes de base : NkFalseType
-- Classes dérivées : nkentseu::traits::NkIsVoid, nkentseu::traits::NkIsNullPointer
-
-## Membres
-
+- Hérite de : NkFalseType
+- Hérité par : nkentseu::traits::NkIsVoid, nkentseu::traits::NkIsNullPointer

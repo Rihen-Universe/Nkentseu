@@ -4,52 +4,14 @@ Template class implementing a LIFO (Last In First Out) stack adapter
 
 `#include "NKContainers/Adapters/NkStack.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKContainers
+- NKContainers: containers, strings and printing
+- The NKContainers examples
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-
-
-### ContainerType
-
-```cpp
-using ContainerType = Container
-```
-
-
+## Method descriptions
 
 ### NkStack
 
@@ -178,3 +140,45 @@ void Swap(NkStack &other) NKENTSEU_NOEXCEPT
 ```
 
 Swaps the content of this stack with another one in constant time
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+
+
+### ContainerType
+
+```cpp
+using ContainerType = Container
+```
+
+

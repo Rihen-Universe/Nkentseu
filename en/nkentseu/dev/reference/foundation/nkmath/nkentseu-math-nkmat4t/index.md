@@ -1,23 +1,17 @@
 # nkentseu::math::NkMat4T
 
-
+A 4 x 4 matrix, stored column by column: the full transform of an object in 3D (translation, rotation, scale), a
+camera view or a projection.
 
 `#include "NKMath/NkMat.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKMath
+- NKMath: vectors, matrices and math
 
-### nkentseu::math::NkMat4T::
-
-```cpp
-union
-```
-
-
+## Method descriptions
 
 ### NkMat4T
 
@@ -479,6 +473,16 @@ NkMat4T AsRowMajor() const noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Member type descriptions
+
+### nkentseu::math::NkMat4T::
+
+```cpp
+union
 ```
 
 

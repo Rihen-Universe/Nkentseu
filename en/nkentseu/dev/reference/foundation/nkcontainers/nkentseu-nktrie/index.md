@@ -4,12 +4,12 @@ Template class implementing a prefix tree (Trie) for strings
 
 `#include "NKContainers/Associative/NkTrie.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKContainers: containers, strings and printing
+
+## Method descriptions
 
 ### NkTrie
 

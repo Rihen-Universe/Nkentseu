@@ -4,12 +4,12 @@ Global assertion handler with a configurable callback
 
 `#include "NKCore/Assert/NkAssertHandler.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKCore: the basic types and tools
+
+## Method descriptions
 
 ### GetCallback
 

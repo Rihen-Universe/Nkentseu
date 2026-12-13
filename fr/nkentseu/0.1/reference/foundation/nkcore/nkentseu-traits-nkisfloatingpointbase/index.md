@@ -4,10 +4,5 @@ Vérification de type flottant
 
 `#include "NKCore/NkTraits.h"`
 
-## Hiérarchie
-
-- Classes de base : NkFalseType
-- Classes dérivées : nkentseu::traits::NkIsFloatingPoint
-
-## Membres
-
+- Hérite de : NkFalseType
+- Hérité par : nkentseu::traits::NkIsFloatingPoint

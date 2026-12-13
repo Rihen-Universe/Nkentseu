@@ -4,12 +4,8 @@ HashSet optimized for pointer keys (const void*)
 
 `#include "NKMemory/NkHash.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkPointerHashSet
 

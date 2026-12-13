@@ -63,5 +63,4716 @@
  },
  "anglais_manquant": {},
  "paragraphes_internes_ecartes": 7,
- "erreurs": []
+ "erreurs": [],
+ "descriptions": {
+  "fr/nkentseu/0.1/NKPlatform": {
+   "decrits": 146,
+   "total": 146,
+   "classes": {
+    "nkentseu::graphics::NkGraphicsApi": [
+     0,
+     0
+    ],
+    "nkentseu::graphics::NkGPUVendor": [
+     0,
+     0
+    ],
+    "nkentseu::graphics::NkGPUType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::CacheInfo": [
+     6,
+     6
+    ],
+    "nkentseu::platform::CPUTopology": [
+     5,
+     5
+    ],
+    "nkentseu::platform::SIMDFeatures": [
+     19,
+     19
+    ],
+    "nkentseu::platform::ExtendedFeatures": [
+     16,
+     16
+    ],
+    "nkentseu::platform::CPUFeatures": [
+     16,
+     16
+    ],
+    "nkentseu::platform::NkEndianness": [
+     0,
+     0
+    ],
+    "nkentseu::env::NkEnvString": [
+     15,
+     15
+    ],
+    "nkentseu::env::NkEnvPair": [
+     5,
+     5
+    ],
+    "nkentseu::env::NkEnvVector": [
+     22,
+     22
+    ],
+    "nkentseu::env::NkEnvUMap": [
+     13,
+     13
+    ],
+    "nkentseu::platform::PlatformConfig": [
+     15,
+     15
+    ],
+    "nkentseu::platform::PlatformCapabilities": [
+     14,
+     14
+    ]
+   }
+  },
+  "fr/nkentseu/0.1/NKCore": {
+   "decrits": 183,
+   "total": 211,
+   "classes": {
+    "nkentseu::NkAssertHandler": [
+     4,
+     4
+    ],
+    "nkentseu::NkAssertionInfo": [
+     5,
+     5
+    ],
+    "nkentseu::NkAssertAction": [
+     0,
+     0
+    ],
+    "nkentseu::NkMemoryOrder": [
+     0,
+     0
+    ],
+    "nkentseu::NkAtomic": [
+     23,
+     25
+    ],
+    "nkentseu::NkAtomicFlag": [
+     4,
+     4
+    ],
+    "nkentseu::NkSpinLock": [
+     4,
+     4
+    ],
+    "nkentseu::NkScopedSpinLock": [
+     2,
+     4
+    ],
+    "nkentseu::NkBits": [
+     18,
+     18
+    ],
+    "nkentseu::NkEnumeration": [
+     11,
+     12
+    ],
+    "nkentseu::NkIsInvocable": [
+     1,
+     1
+    ],
+    "nkentseu::NkNumericLimits": [
+     1,
+     1
+    ],
+    "nkentseu::NkNullOpt_t": [
+     1,
+     1
+    ],
+    "nkentseu::NkOptional": [
+     28,
+     28
+    ],
+    "nkentseu::platform::NkPlatformType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkArchitectureType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkDisplayType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkGraphicsAPI": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkVersionInfo": [
+     0,
+     4
+    ],
+    "nkentseu::platform::NkPlatformInfo": [
+     33,
+     39
+    ],
+    "nkentseu::platform::NkSourceLocation": [
+     6,
+     6
+    ],
+    "nkentseu::traits::NkIntegralConstant": [
+     5,
+     5
+    ],
+    "nkentseu::traits::NkTypeIdentity": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkEnableIf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkConditional": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsSame": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkRemoveConst": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveVolatile": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveCV": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkAddLValueReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkAddRValueReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemovePointer": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveExtent": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsVoid": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsNullPointer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsConst": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsVolatile": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsLValueReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsRValueReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPointer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsArray": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsIntegralBase": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsIntegral": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFloatingPointBase": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFloatingPoint": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsArithmetic": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsSignedImpl": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsSigned": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsUnsigned": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsEnum": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsClass": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsUnion": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkAddPointer": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkConjunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkDisjunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkNegation": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsAnyOf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkDecay": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkHasSize": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCharacterType": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsValidCharType": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFundamental": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsScalar": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsObject": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsBaseOf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCompound": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkNounType": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsPlatformSupported": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTriviallyCopyable": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCopyConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCopyConstructibleImpl": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsMoveConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTriviallyMoveConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsDefaultConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsAssignable": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTrivial": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsStandardLayout": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPOD": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkBitSize": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsEmpty": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPolymorphic": [
+     0,
+     0
+    ],
+    "nkentseu::Byte": [
+     12,
+     12
+    ],
+    "nkentseu::NkVariant": [
+     25,
+     25
+    ]
+   }
+  },
+  "fr/nkentseu/0.1/NKMath": {
+   "decrits": 91,
+   "total": 797,
+   "classes": {
+    "nkentseu::math::NkAngleT": [
+     22,
+     43
+    ],
+    "nkentseu::math::NkHSV": [
+     2,
+     5
+    ],
+    "nkentseu::math::NkColorF": [
+     28,
+     79
+    ],
+    "nkentseu::math::NkColor": [
+     39,
+     122
+    ],
+    "nkentseu::math::NkEulerAngle": [
+     0,
+     20
+    ],
+    "nkentseu::math::Ldiv": [
+     0,
+     2
+    ],
+    "nkentseu::math::NkPrimitiveType": [
+     0,
+     0
+    ],
+    "nkentseu::math::NkMat2T": [
+     0,
+     29
+    ],
+    "nkentseu::math::NkMat3T": [
+     0,
+     30
+    ],
+    "nkentseu::math::NkMat4T": [
+     0,
+     59
+    ],
+    "nkentseu::math::NkQuatT": [
+     0,
+     60
+    ],
+    "nkentseu::math::NkRandom": [
+     0,
+     32
+    ],
+    "nkentseu::math::NkRangeT": [
+     0,
+     25
+    ],
+    "nkentseu::math::NkRectangle": [
+     0,
+     16
+    ],
+    "nkentseu::math::NkRectT": [
+     0,
+     14
+    ],
+    "nkentseu::math::NkSegment": [
+     0,
+     11
+    ],
+    "nkentseu::math::simd::nk_simd_vec4f": [
+     0,
+     3
+    ],
+    "nkentseu::math::simd::nk_simd_vec8f": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkVec2T": [
+     0,
+     55
+    ],
+    "nkentseu::math::NkVec3T": [
+     0,
+     80
+    ],
+    "nkentseu::math::NkVec4T": [
+     0,
+     109
+    ]
+   }
+  },
+  "fr/nkentseu/0.1/NKMemory": {
+   "decrits": 266,
+   "total": 415,
+   "classes": {
+    "nkentseu::memory::NkMemoryFlag": [
+     0,
+     0
+    ],
+    "nkentseu::memory::NkAllocatorBase": [
+     3,
+     7
+    ],
+    "nkentseu::memory::NkAllocator": [
+     14,
+     19
+    ],
+    "nkentseu::memory::NkNewAllocator": [
+     0,
+     6
+    ],
+    "nkentseu::memory::NkMallocAllocator": [
+     0,
+     7
+    ],
+    "nkentseu::memory::NkVirtualAllocator": [
+     3,
+     9
+    ],
+    "nkentseu::memory::NkLinearAllocator": [
+     4,
+     12
+    ],
+    "nkentseu::memory::NkArenaAllocator": [
+     2,
+     11
+    ],
+    "nkentseu::memory::NkStackAllocator": [
+     0,
+     10
+    ],
+    "nkentseu::memory::NkPoolAllocator": [
+     1,
+     10
+    ],
+    "nkentseu::memory::NkFreeListAllocator": [
+     0,
+     9
+    ],
+    "nkentseu::memory::NkBuddyAllocator": [
+     1,
+     8
+    ],
+    "nkentseu::memory::NkContainerAllocatorStats": [
+     1,
+     7
+    ],
+    "nkentseu::memory::NkContainerAllocator": [
+     15,
+     17
+    ],
+    "nkentseu::memory::NkGcTracer": [
+     2,
+     2
+    ],
+    "nkentseu::memory::NkGcObject": [
+     5,
+     5
+    ],
+    "nkentseu::memory::NkGcRoot": [
+     3,
+     3
+    ],
+    "nkentseu::memory::NkGarbageCollector": [
+     17,
+     21
+    ],
+    "nkentseu::memory::NkPointerHashSet": [
+     13,
+     15
+    ],
+    "nkentseu::memory::NkPointerHashMap": [
+     6,
+     18
+    ],
+    "nkentseu::memory::NkMemoryStats": [
+     1,
+     5
+    ],
+    "nkentseu::memory::NkGcProfile": [
+     1,
+     6
+    ],
+    "nkentseu::memory::NkMemorySystem": [
+     20,
+     20
+    ],
+    "nkentseu::memory::NkMultiLevelAllocatorStatsPool": [
+     1,
+     4
+    ],
+    "nkentseu::memory::NkMultiLevelAllocatorStats": [
+     1,
+     6
+    ],
+    "nkentseu::memory::NkMultiLevelAllocator": [
+     14,
+     16
+    ],
+    "nkentseu::memory::NkFixedPoolAllocator": [
+     10,
+     12
+    ],
+    "nkentseu::memory::NkVariablePoolAllocator": [
+     8,
+     10
+    ],
+    "nkentseu::memory::NkTypedPool": [
+     9,
+     15
+    ],
+    "nkentseu::memory::NkMemoryProfiler": [
+     9,
+     9
+    ],
+    "nkentseu::memory::NkSharedControlBlockBase": [
+     10,
+     12
+    ],
+    "nkentseu::memory::NkSharedControlBlock": [
+     1,
+     1
+    ],
+    "nkentseu::memory::NkSharedPtr": [
+     20,
+     21
+    ],
+    "nkentseu::memory::NkWeakPtr": [
+     12,
+     14
+    ],
+    "nkentseu::memory::NkMemoryTag": [
+     0,
+     0
+    ],
+    "nkentseu::memory::NkMemoryTagStats": [
+     8,
+     8
+    ],
+    "nkentseu::memory::NkMemoryBudget": [
+     11,
+     11
+    ],
+    "nkentseu::memory::NkAllocationInfo": [
+     14,
+     14
+    ],
+    "nkentseu::memory::NkMemoryTracker": [
+     9,
+     11
+    ],
+    "nkentseu::memory::NkDefaultDelete": [
+     2,
+     3
+    ],
+    "nkentseu::memory::NkUniquePtr": [
+     15,
+     21
+    ]
+   }
+  },
+  "fr/nkentseu/0.1/NKThreading": {
+   "decrits": 156,
+   "total": 157,
+   "classes": {
+    "nkentseu::threading::NkConditionVariable": [
+     12,
+     12
+    ],
+    "nkentseu::threading::NkMutex": [
+     11,
+     12
+    ],
+    "nkentseu::threading::NkRecursiveMutex": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkScopedLockMutex": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkScopedLock": [
+     4,
+     4
+    ],
+    "nkentseu::threading::NkSemaphore": [
+     10,
+     10
+    ],
+    "nkentseu::memory::NkSpinLock": [
+     10,
+     10
+    ],
+    "nkentseu::memory::NkScopedSpinLock": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkThread": [
+     19,
+     19
+    ],
+    "nkentseu::threading::NkThreadLocal": [
+     10,
+     10
+    ],
+    "nkentseu::threading::NkThreadPool": [
+     16,
+     16
+    ],
+    "nkentseu::threading::NkBarrier": [
+     5,
+     5
+    ],
+    "nkentseu::threading::NkEvent": [
+     8,
+     8
+    ],
+    "nkentseu::threading::NkLatch": [
+     7,
+     7
+    ],
+    "nkentseu::threading::NkReaderWriterLock": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkReadLock": [
+     4,
+     4
+    ],
+    "nkentseu::threading::NkWriteLock": [
+     4,
+     4
+    ]
+   }
+  },
+  "fr/nkentseu/0.1/NKLogger": {
+   "decrits": 204,
+   "total": 211,
+   "classes": {
+    "nkentseu::NkLog": [
+     7,
+     7
+    ],
+    "nkentseu::NkLogger": [
+     41,
+     48
+    ],
+    "nkentseu::NkPatternToken": [
+     3,
+     3
+    ],
+    "nkentseu::NkLoggerFormatter": [
+     16,
+     16
+    ],
+    "nkentseu::NkLogLevel": [
+     0,
+     0
+    ],
+    "nkentseu::NkLogMessage": [
+     20,
+     20
+    ],
+    "nkentseu::NkRegistry": [
+     19,
+     19
+    ],
+    "nkentseu::NkISink": [
+     14,
+     14
+    ],
+    "nkentseu::NkAsyncOverflowPolicy": [
+     0,
+     0
+    ],
+    "nkentseu::NkAsyncLogger": [
+     13,
+     13
+    ],
+    "nkentseu::NkConsoleStream": [
+     0,
+     0
+    ],
+    "nkentseu::NkConsoleSink": [
+     15,
+     15
+    ],
+    "nkentseu::NkDailyFileSink": [
+     9,
+     9
+    ],
+    "nkentseu::NkDistributingSink": [
+     15,
+     15
+    ],
+    "nkentseu::NkFileSink": [
+     16,
+     16
+    ],
+    "nkentseu::NkNullSink": [
+     8,
+     8
+    ],
+    "nkentseu::NkRotatingFileSink": [
+     8,
+     8
+    ]
+   }
+  },
+  "fr/nkentseu/0.1/NKTime": {
+   "decrits": 178,
+   "total": 238,
+   "classes": {
+    "nkentseu::NkChrono": [
+     14,
+     18
+    ],
+    "nkentseu::NkClock": [
+     17,
+     20
+    ],
+    "nkentseu::NkDate": [
+     16,
+     21
+    ],
+    "nkentseu::NkDuration": [
+     40,
+     55
+    ],
+    "nkentseu::NkElapsedTime": [
+     18,
+     26
+    ],
+    "nkentseu::NkSystemDateTime": [
+     1,
+     8
+    ],
+    "nkentseu::NkSystemClock": [
+     5,
+     5
+    ],
+    "nkentseu::NkTime": [
+     23,
+     30
+    ],
+    "nkentseu::NkTimeSpan": [
+     30,
+     40
+    ],
+    "nkentseu::NkTimeZone": [
+     14,
+     15
+    ]
+   }
+  },
+  "fr/nkentseu/0.1/NKFileSystem": {
+   "decrits": 192,
+   "total": 224,
+   "classes": {
+    "nkentseu::NkDirectoryEntry": [
+     1,
+     8
+    ],
+    "nkentseu::NkSearchOption": [
+     0,
+     0
+    ],
+    "nkentseu::NkDirectory": [
+     27,
+     28
+    ],
+    "nkentseu::NkFileMode": [
+     0,
+     0
+    ],
+    "nkentseu::NkSeekOrigin": [
+     0,
+     0
+    ],
+    "nkentseu::NkFile": [
+     51,
+     54
+    ],
+    "nkentseu::NkFileSystemType": [
+     0,
+     0
+    ],
+    "nkentseu::NkDriveInfo": [
+     1,
+     8
+    ],
+    "nkentseu::NkFileAttributes": [
+     1,
+     10
+    ],
+    "nkentseu::NkFileSystem": [
+     45,
+     45
+    ],
+    "nkentseu::NkFileChangeType": [
+     0,
+     0
+    ],
+    "nkentseu::NkFileChangeEvent": [
+     2,
+     6
+    ],
+    "nkentseu::NkFileWatcherCallback": [
+     2,
+     2
+    ],
+    "nkentseu::NkFileWatcher": [
+     15,
+     15
+    ],
+    "nkentseu::NkSimpleFileWatcher": [
+     7,
+     7
+    ],
+    "nkentseu::NkPath": [
+     40,
+     41
+    ]
+   }
+  },
+  "fr/nkentseu/dev/NKPlatform": {
+   "decrits": 146,
+   "total": 146,
+   "classes": {
+    "nkentseu::graphics::NkGraphicsApi": [
+     0,
+     0
+    ],
+    "nkentseu::graphics::NkGPUVendor": [
+     0,
+     0
+    ],
+    "nkentseu::graphics::NkGPUType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::CacheInfo": [
+     6,
+     6
+    ],
+    "nkentseu::platform::CPUTopology": [
+     5,
+     5
+    ],
+    "nkentseu::platform::SIMDFeatures": [
+     19,
+     19
+    ],
+    "nkentseu::platform::ExtendedFeatures": [
+     16,
+     16
+    ],
+    "nkentseu::platform::CPUFeatures": [
+     16,
+     16
+    ],
+    "nkentseu::platform::NkEndianness": [
+     0,
+     0
+    ],
+    "nkentseu::env::NkEnvString": [
+     15,
+     15
+    ],
+    "nkentseu::env::NkEnvPair": [
+     5,
+     5
+    ],
+    "nkentseu::env::NkEnvVector": [
+     22,
+     22
+    ],
+    "nkentseu::env::NkEnvUMap": [
+     13,
+     13
+    ],
+    "nkentseu::platform::PlatformConfig": [
+     15,
+     15
+    ],
+    "nkentseu::platform::PlatformCapabilities": [
+     14,
+     14
+    ]
+   }
+  },
+  "fr/nkentseu/dev/NKCore": {
+   "decrits": 203,
+   "total": 269,
+   "classes": {
+    "nkentseu::NkAssertHandler": [
+     4,
+     4
+    ],
+    "nkentseu::NkAssertionInfo": [
+     5,
+     5
+    ],
+    "nkentseu::NkAssertAction": [
+     0,
+     0
+    ],
+    "nkentseu::NkMemoryOrder": [
+     0,
+     0
+    ],
+    "nkentseu::NkAtomic": [
+     25,
+     25
+    ],
+    "nkentseu::NkAtomicFlag": [
+     4,
+     4
+    ],
+    "nkentseu::NkSpinLock": [
+     4,
+     4
+    ],
+    "nkentseu::NkScopedSpinLock": [
+     2,
+     4
+    ],
+    "nkentseu::NkBits": [
+     18,
+     18
+    ],
+    "nkentseu::NkEnumeration": [
+     11,
+     12
+    ],
+    "nkentseu::NkIsInvocable": [
+     1,
+     1
+    ],
+    "nkentseu::NkNumericLimits": [
+     1,
+     1
+    ],
+    "nkentseu::NkNullOpt_t": [
+     1,
+     1
+    ],
+    "nkentseu::NkOptional": [
+     28,
+     28
+    ],
+    "nkentseu::platform::NkPlatformType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkArchitectureType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkDisplayType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkGraphicsAPI": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkVersionInfo": [
+     0,
+     4
+    ],
+    "nkentseu::platform::NkPlatformInfo": [
+     33,
+     39
+    ],
+    "nkentseu::platform::NkSourceLocation": [
+     6,
+     6
+    ],
+    "nkentseu::traits::NkIntegralConstant": [
+     5,
+     5
+    ],
+    "nkentseu::traits::NkTypeIdentity": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkEnableIf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkConditional": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsSame": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkRemoveConst": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveVolatile": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveCV": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkAddLValueReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkAddRValueReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemovePointer": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveExtent": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsVoid": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsNullPointer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsConst": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsVolatile": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsLValueReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsRValueReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPointer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsArray": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsIntegralBase": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsIntegral": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFloatingPointBase": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFloatingPoint": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsArithmetic": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsSignedImpl": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsSigned": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsUnsigned": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsEnum": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsClass": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsUnion": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkAddPointer": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkConjunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkDisjunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkNegation": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsAnyOf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkDecay": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkHasSize": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCharacterType": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsValidCharType": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFundamental": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsScalar": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsObject": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsBaseOf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCompound": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkNounType": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsPlatformSupported": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTriviallyCopyable": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCopyConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCopyConstructibleImpl": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsMoveConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTriviallyMoveConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsDefaultConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsAssignable": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTrivial": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsStandardLayout": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPOD": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkBitSize": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsEmpty": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPolymorphic": [
+     0,
+     0
+    ],
+    "nkentseu::Byte": [
+     12,
+     12
+    ],
+    "nkentseu::NkVariant": [
+     25,
+     25
+    ],
+    "nkentseu::NkIGlyphSink": [
+     4,
+     6
+    ],
+    "nkentseu::NkIGlyphSource": [
+     6,
+     7
+    ],
+    "nkentseu::numtext::NkCharSink": [
+     1,
+     8
+    ],
+    "nkentseu::numtext::NkNumSpec": [
+     0,
+     8
+    ],
+    "nkentseu::numtext::NkBigUInt": [
+     6,
+     14
+    ],
+    "nkentseu::numtext::NkDoubleBits": [
+     0,
+     7
+    ],
+    "nkentseu::numtext::NkDecimalExpansion": [
+     1,
+     8
+    ],
+    "nkentseu::NkFlux": [
+     0,
+     0
+    ]
+   }
+  },
+  "fr/nkentseu/dev/NKMath": {
+   "decrits": 624,
+   "total": 972,
+   "classes": {
+    "nkentseu::math::NkAngleT": [
+     23,
+     44
+    ],
+    "nkentseu::math::NkBuoyancyParams": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkBuoyancyResult": [
+     0,
+     9
+    ],
+    "nkentseu::math::NkHSV": [
+     2,
+     5
+    ],
+    "nkentseu::math::NkColorF": [
+     28,
+     79
+    ],
+    "nkentseu::math::NkColor": [
+     40,
+     123
+    ],
+    "nkentseu::math::NkContactEvent": [
+     0,
+     7
+    ],
+    "nkentseu::math::NkContactQueue": [
+     0,
+     10
+    ],
+    "nkentseu::math::NkEulerAngle": [
+     20,
+     20
+    ],
+    "nkentseu::math::Ldiv": [
+     0,
+     2
+    ],
+    "nkentseu::math::NkPrimitiveType": [
+     0,
+     0
+    ],
+    "nkentseu::math::NkIForceField": [
+     0,
+     2
+    ],
+    "nkentseu::math::NkUniformForceField": [
+     0,
+     4
+    ],
+    "nkentseu::math::NkMat2T": [
+     29,
+     29
+    ],
+    "nkentseu::math::NkMat3T": [
+     30,
+     30
+    ],
+    "nkentseu::math::NkMat4T": [
+     59,
+     59
+    ],
+    "nkentseu::math::NkProjectedGridParams": [
+     0,
+     10
+    ],
+    "nkentseu::math::NkProjectedGrid": [
+     0,
+     23
+    ],
+    "nkentseu::math::NkQuatT": [
+     60,
+     60
+    ],
+    "nkentseu::math::NkRandom": [
+     32,
+     32
+    ],
+    "nkentseu::math::NkLcg32": [
+     7,
+     7
+    ],
+    "nkentseu::math::NkRangeT": [
+     25,
+     25
+    ],
+    "nkentseu::math::NkRectangle": [
+     0,
+     16
+    ],
+    "nkentseu::math::NkRectT": [
+     14,
+     14
+    ],
+    "nkentseu::math::NkSegment": [
+     11,
+     11
+    ],
+    "nkentseu::math::simd::nk_simd_vec4f": [
+     0,
+     3
+    ],
+    "nkentseu::math::simd::nk_simd_vec8f": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkSplashLawKind": [
+     0,
+     0
+    ],
+    "nkentseu::math::NkSplashParams": [
+     0,
+     12
+    ],
+    "nkentseu::math::NkSplashDrop": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkVec2T": [
+     55,
+     55
+    ],
+    "nkentseu::math::NkVec3T": [
+     80,
+     80
+    ],
+    "nkentseu::math::NkVec4T": [
+     109,
+     109
+    ],
+    "nkentseu::math::NkWaterSource": [
+     0,
+     8
+    ],
+    "nkentseu::math::NkWaterDisturbanceSample": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkWaterDisturbance": [
+     0,
+     14
+    ],
+    "nkentseu::math::NkWaterWakeParams": [
+     0,
+     4
+    ],
+    "nkentseu::math::NkWaterWake": [
+     0,
+     2
+    ],
+    "nkentseu::math::NkGerstnerWave": [
+     0,
+     5
+    ],
+    "nkentseu::math::NkWaterParams": [
+     0,
+     4
+    ],
+    "nkentseu::math::NkWaterPoint": [
+     0,
+     9
+    ],
+    "nkentseu::math::NkWaterOptics": [
+     0,
+     5
+    ],
+    "nkentseu::math::NkWetMaterial": [
+     0,
+     6
+    ],
+    "nkentseu::math::NkWetShading": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkWetnessMap": [
+     0,
+     16
+    ],
+    "nkentseu::math::NkPlanarProjector": [
+     0,
+     4
+    ]
+   }
+  },
+  "fr/nkentseu/dev/NKContainers": {
+   "decrits": 1264,
+   "total": 1496,
+   "classes": {
+    "nkentseu::NkQueue": [
+     18,
+     23
+    ],
+    "nkentseu::NkStack": [
+     16,
+     21
+    ],
+    "nkentseu::NkBinaryTree": [
+     20,
+     22
+    ],
+    "nkentseu::NkBTree": [
+     6,
+     6
+    ],
+    "nkentseu::NkHashMapDefaultHasher": [
+     1,
+     1
+    ],
+    "nkentseu::NkHashMapDefaultEqual": [
+     1,
+     1
+    ],
+    "nkentseu::NkHashMap": [
+     48,
+     55
+    ],
+    "nkentseu::NkMapLess": [
+     1,
+     1
+    ],
+    "nkentseu::NkMap": [
+     38,
+     44
+    ],
+    "nkentseu::NkPriorityLess": [
+     1,
+     1
+    ],
+    "nkentseu::NkPriorityQueue": [
+     16,
+     20
+    ],
+    "nkentseu::NkSetLess": [
+     1,
+     1
+    ],
+    "nkentseu::NkSet": [
+     25,
+     29
+    ],
+    "nkentseu::NkTrie": [
+     9,
+     9
+    ],
+    "nkentseu::NkUnorderedMapDefaultHasher": [
+     1,
+     1
+    ],
+    "nkentseu::NkUnorderedMapDefaultEqual": [
+     1,
+     1
+    ],
+    "nkentseu::NkUnorderedMap": [
+     40,
+     46
+    ],
+    "nkentseu::NkUnorderedSetDefaultHasher": [
+     1,
+     1
+    ],
+    "nkentseu::NkUnorderedSetDefaultEqual": [
+     1,
+     1
+    ],
+    "nkentseu::NkUnorderedSet": [
+     18,
+     22
+    ],
+    "nkentseu::NkArray": [
+     37,
+     55
+    ],
+    "nkentseu::NkPool": [
+     17,
+     19
+    ],
+    "nkentseu::NkRingBuffer": [
+     28,
+     34
+    ],
+    "nkentseu::NkHash": [
+     1,
+     2
+    ],
+    "nkentseu::NkEqual": [
+     1,
+     2
+    ],
+    "nkentseu::NkLess": [
+     1,
+     2
+    ],
+    "nkentseu::NkGreater": [
+     1,
+     2
+    ],
+    "nkentseu::NkLessEqual": [
+     1,
+     2
+    ],
+    "nkentseu::NkGreaterEqual": [
+     1,
+     2
+    ],
+    "nkentseu::NkLogicalAnd": [
+     1,
+     2
+    ],
+    "nkentseu::NkLogicalOr": [
+     1,
+     2
+    ],
+    "nkentseu::NkLogicalNot": [
+     1,
+     2
+    ],
+    "nkentseu::NkPair": [
+     13,
+     17
+    ],
+    "nkentseu::NkInitializerList": [
+     24,
+     34
+    ],
+    "nkentseu::NkInitializerListHelper": [
+     2,
+     3
+    ],
+    "nkentseu::NkInputIteratorTag": [
+     0,
+     0
+    ],
+    "nkentseu::NkOutputIteratorTag": [
+     0,
+     0
+    ],
+    "nkentseu::NkForwardIteratorTag": [
+     0,
+     0
+    ],
+    "nkentseu::NkBidirectionalIteratorTag": [
+     0,
+     0
+    ],
+    "nkentseu::NkRandomAccessIteratorTag": [
+     0,
+     0
+    ],
+    "nkentseu::NkIteratorTraits": [
+     0,
+     5
+    ],
+    "nkentseu::NkIterator": [
+     0,
+     27
+    ],
+    "nkentseu::NkConstIterator": [
+     0,
+     30
+    ],
+    "nkentseu::NkReverseIterator": [
+     0,
+     26
+    ],
+    "nkentseu::NkIsIterator": [
+     0,
+     0
+    ],
+    "nkentseu::NkPiecewiseTag": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkHasBeginEnd": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsAssociativeContainer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsSequentialContainer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkSequentialContainerTag": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkAssociativeContainerTag": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkContainerCategory": [
+     0,
+     1
+    ],
+    "nkentseu::NkDeque": [
+     45,
+     45
+    ],
+    "nkentseu::NkDoubleList": [
+     53,
+     53
+    ],
+    "nkentseu::NkList": [
+     36,
+     36
+    ],
+    "nkentseu::NkVector": [
+     86,
+     92
+    ],
+    "nkentseu::errors::NkVectorError": [
+     0,
+     0
+    ],
+    "nkentseu::NkGraph": [
+     17,
+     21
+    ],
+    "nkentseu::NkOctree": [
+     12,
+     13
+    ],
+    "nkentseu::NkQuadTree": [
+     12,
+     13
+    ],
+    "nkentseu::encoding::NkEncodingType": [
+     0,
+     0
+    ],
+    "nkentseu::encoding::NkConversionResult": [
+     0,
+     0
+    ],
+    "nkentseu::NkCharTraits": [
+     8,
+     8
+    ],
+    "nkentseu::NkBasicString": [
+     65,
+     65
+    ],
+    "nkentseu::NkFormatProps": [
+     1,
+     13
+    ],
+    "nkentseu::NkString": [
+     125,
+     125
+    ],
+    "nkentseu::NkStringBuilder": [
+     171,
+     171
+    ],
+    "nkentseu::string::NkStringHash": [
+     2,
+     2
+    ],
+    "nkentseu::string::NkStringHashIgnoreCase": [
+     2,
+     2
+    ],
+    "nkentseu::string::NkSeededStringHash": [
+     3,
+     4
+    ],
+    "nkentseu::string::NkStringHashEqual": [
+     2,
+     2
+    ],
+    "nkentseu::string::NkStringHashEqualIgnoreCase": [
+     2,
+     2
+    ],
+    "nkentseu::NkStringView": [
+     152,
+     152
+    ],
+    "nkentseu::nkdetail_sv::NkSvLike": [
+     0,
+     0
+    ],
+    "nkentseu::NkSuccess": [
+     0,
+     3
+    ],
+    "nkentseu::NkError": [
+     0,
+     3
+    ],
+    "nkentseu::NkResult": [
+     41,
+     46
+    ],
+    "nkentseu::NkSimpleError": [
+     0,
+     5
+    ],
+    "nkentseu::NkSpan": [
+     27,
+     27
+    ]
+   }
+  },
+  "fr/nkentseu/dev/NKMemory": {
+   "decrits": 271,
+   "total": 421,
+   "classes": {
+    "nkentseu::memory::NkMemoryFlag": [
+     0,
+     0
+    ],
+    "nkentseu::memory::NkAllocatorBase": [
+     3,
+     7
+    ],
+    "nkentseu::memory::NkAllocator": [
+     14,
+     19
+    ],
+    "nkentseu::memory::NkNewAllocator": [
+     0,
+     6
+    ],
+    "nkentseu::memory::NkMallocAllocator": [
+     0,
+     7
+    ],
+    "nkentseu::memory::NkVirtualAllocator": [
+     3,
+     9
+    ],
+    "nkentseu::memory::NkLinearAllocator": [
+     4,
+     12
+    ],
+    "nkentseu::memory::NkArenaAllocator": [
+     2,
+     11
+    ],
+    "nkentseu::memory::NkStackAllocator": [
+     0,
+     10
+    ],
+    "nkentseu::memory::NkPoolAllocator": [
+     1,
+     10
+    ],
+    "nkentseu::memory::NkFreeListAllocator": [
+     0,
+     9
+    ],
+    "nkentseu::memory::NkBuddyAllocator": [
+     1,
+     8
+    ],
+    "nkentseu::memory::NkContainerAllocatorStats": [
+     1,
+     7
+    ],
+    "nkentseu::memory::NkContainerAllocator": [
+     15,
+     17
+    ],
+    "nkentseu::memory::NkGcTracer": [
+     2,
+     2
+    ],
+    "nkentseu::memory::NkGcObject": [
+     5,
+     5
+    ],
+    "nkentseu::memory::NkGcRoot": [
+     3,
+     3
+    ],
+    "nkentseu::memory::NkGarbageCollector": [
+     17,
+     21
+    ],
+    "nkentseu::memory::NkPointerHashSet": [
+     13,
+     15
+    ],
+    "nkentseu::memory::NkPointerHashMap": [
+     6,
+     18
+    ],
+    "nkentseu::memory::NkMemoryStats": [
+     1,
+     5
+    ],
+    "nkentseu::memory::NkGcProfile": [
+     1,
+     6
+    ],
+    "nkentseu::memory::NkMemorySystem": [
+     20,
+     20
+    ],
+    "nkentseu::memory::NkMultiLevelAllocatorStatsPool": [
+     1,
+     4
+    ],
+    "nkentseu::memory::NkMultiLevelAllocatorStats": [
+     1,
+     6
+    ],
+    "nkentseu::memory::NkMultiLevelAllocator": [
+     14,
+     16
+    ],
+    "nkentseu::memory::NkFixedPoolAllocator": [
+     10,
+     12
+    ],
+    "nkentseu::memory::NkVariablePoolAllocator": [
+     8,
+     10
+    ],
+    "nkentseu::memory::NkTypedPool": [
+     9,
+     15
+    ],
+    "nkentseu::memory::NkMemoryProfiler": [
+     9,
+     9
+    ],
+    "nkentseu::memory::NkSharedControlBlockBase": [
+     10,
+     12
+    ],
+    "nkentseu::memory::NkSharedControlBlock": [
+     1,
+     1
+    ],
+    "nkentseu::memory::NkPointeurConvertible": [
+     0,
+     1
+    ],
+    "nkentseu::memory::NkSharedPtr": [
+     22,
+     23
+    ],
+    "nkentseu::memory::NkWeakPtr": [
+     12,
+     14
+    ],
+    "nkentseu::memory::NkMemoryTag": [
+     0,
+     0
+    ],
+    "nkentseu::memory::NkMemoryTagStats": [
+     8,
+     8
+    ],
+    "nkentseu::memory::NkMemoryBudget": [
+     11,
+     11
+    ],
+    "nkentseu::memory::NkAllocationInfo": [
+     14,
+     14
+    ],
+    "nkentseu::memory::NkMemoryTracker": [
+     9,
+     11
+    ],
+    "nkentseu::memory::NkDefaultDelete": [
+     3,
+     4
+    ],
+    "nkentseu::memory::NkUniquePtr": [
+     17,
+     23
+    ]
+   }
+  },
+  "fr/nkentseu/dev/NKThreading": {
+   "decrits": 178,
+   "total": 179,
+   "classes": {
+    "nkentseu::threading::NkConditionVariable": [
+     12,
+     12
+    ],
+    "nkentseu::threading::NkFuture": [
+     11,
+     11
+    ],
+    "nkentseu::threading::NkPromise": [
+     10,
+     10
+    ],
+    "nkentseu::threading::NkMutex": [
+     11,
+     12
+    ],
+    "nkentseu::threading::NkRecursiveMutex": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkScopedLockMutex": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkScopedLock": [
+     4,
+     4
+    ],
+    "nkentseu::threading::NkSemaphore": [
+     10,
+     10
+    ],
+    "nkentseu::memory::NkSpinLock": [
+     10,
+     10
+    ],
+    "nkentseu::memory::NkScopedSpinLock": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkThread": [
+     19,
+     19
+    ],
+    "nkentseu::threading::NkThreadLocal": [
+     10,
+     10
+    ],
+    "nkentseu::threading::NkThreadPool": [
+     17,
+     17
+    ],
+    "nkentseu::threading::NkBarrier": [
+     5,
+     5
+    ],
+    "nkentseu::threading::NkEvent": [
+     8,
+     8
+    ],
+    "nkentseu::threading::NkLatch": [
+     7,
+     7
+    ],
+    "nkentseu::threading::NkReaderWriterLock": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkReadLock": [
+     4,
+     4
+    ],
+    "nkentseu::threading::NkWriteLock": [
+     4,
+     4
+    ]
+   }
+  },
+  "fr/nkentseu/dev/NKLogger": {
+   "decrits": 204,
+   "total": 211,
+   "classes": {
+    "nkentseu::NkLog": [
+     7,
+     7
+    ],
+    "nkentseu::NkLogger": [
+     41,
+     48
+    ],
+    "nkentseu::NkPatternToken": [
+     3,
+     3
+    ],
+    "nkentseu::NkLoggerFormatter": [
+     16,
+     16
+    ],
+    "nkentseu::NkLogLevel": [
+     0,
+     0
+    ],
+    "nkentseu::NkLogMessage": [
+     20,
+     20
+    ],
+    "nkentseu::NkRegistry": [
+     19,
+     19
+    ],
+    "nkentseu::NkISink": [
+     14,
+     14
+    ],
+    "nkentseu::NkAsyncOverflowPolicy": [
+     0,
+     0
+    ],
+    "nkentseu::NkAsyncLogger": [
+     13,
+     13
+    ],
+    "nkentseu::NkConsoleStream": [
+     0,
+     0
+    ],
+    "nkentseu::NkConsoleSink": [
+     15,
+     15
+    ],
+    "nkentseu::NkDailyFileSink": [
+     9,
+     9
+    ],
+    "nkentseu::NkDistributingSink": [
+     15,
+     15
+    ],
+    "nkentseu::NkFileSink": [
+     16,
+     16
+    ],
+    "nkentseu::NkNullSink": [
+     8,
+     8
+    ],
+    "nkentseu::NkRotatingFileSink": [
+     8,
+     8
+    ]
+   }
+  },
+  "fr/nkentseu/dev/NKTime": {
+   "decrits": 178,
+   "total": 238,
+   "classes": {
+    "nkentseu::NkChrono": [
+     14,
+     18
+    ],
+    "nkentseu::NkClock": [
+     17,
+     20
+    ],
+    "nkentseu::NkDate": [
+     16,
+     21
+    ],
+    "nkentseu::NkDuration": [
+     40,
+     55
+    ],
+    "nkentseu::NkElapsedTime": [
+     18,
+     26
+    ],
+    "nkentseu::NkSystemDateTime": [
+     1,
+     8
+    ],
+    "nkentseu::NkSystemClock": [
+     5,
+     5
+    ],
+    "nkentseu::NkTime": [
+     23,
+     30
+    ],
+    "nkentseu::NkTimeSpan": [
+     30,
+     40
+    ],
+    "nkentseu::NkTimeZone": [
+     14,
+     15
+    ]
+   }
+  },
+  "fr/nkentseu/dev/NKFileSystem": {
+   "decrits": 200,
+   "total": 238,
+   "classes": {
+    "nkentseu::NkDirectoryEntry": [
+     1,
+     8
+    ],
+    "nkentseu::NkSearchOption": [
+     0,
+     0
+    ],
+    "nkentseu::NkDirectory": [
+     29,
+     32
+    ],
+    "nkentseu::NkFileMode": [
+     0,
+     0
+    ],
+    "nkentseu::NkSeekOrigin": [
+     0,
+     0
+    ],
+    "nkentseu::NkFile": [
+     55,
+     58
+    ],
+    "nkentseu::NkCreateExclusiveResult": [
+     0,
+     0
+    ],
+    "nkentseu::NkFileSystemType": [
+     0,
+     0
+    ],
+    "nkentseu::NkDriveInfo": [
+     1,
+     8
+    ],
+    "nkentseu::NkFileAttributes": [
+     1,
+     10
+    ],
+    "nkentseu::NkFileSystem": [
+     45,
+     45
+    ],
+    "nkentseu::NkFileChangeType": [
+     0,
+     0
+    ],
+    "nkentseu::NkFileChangeEvent": [
+     2,
+     6
+    ],
+    "nkentseu::NkFileWatcherCallback": [
+     2,
+     2
+    ],
+    "nkentseu::NkFileWatcher": [
+     15,
+     15
+    ],
+    "nkentseu::NkSimpleFileWatcher": [
+     7,
+     7
+    ],
+    "nkentseu::NkFsLarge": [
+     0,
+     4
+    ],
+    "nkentseu::NkPath": [
+     42,
+     43
+    ]
+   }
+  },
+  "en/nkentseu/0.1/NKPlatform": {
+   "decrits": 146,
+   "total": 146,
+   "classes": {
+    "nkentseu::graphics::NkGraphicsApi": [
+     0,
+     0
+    ],
+    "nkentseu::graphics::NkGPUVendor": [
+     0,
+     0
+    ],
+    "nkentseu::graphics::NkGPUType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::CacheInfo": [
+     6,
+     6
+    ],
+    "nkentseu::platform::CPUTopology": [
+     5,
+     5
+    ],
+    "nkentseu::platform::SIMDFeatures": [
+     19,
+     19
+    ],
+    "nkentseu::platform::ExtendedFeatures": [
+     16,
+     16
+    ],
+    "nkentseu::platform::CPUFeatures": [
+     16,
+     16
+    ],
+    "nkentseu::platform::NkEndianness": [
+     0,
+     0
+    ],
+    "nkentseu::env::NkEnvString": [
+     15,
+     15
+    ],
+    "nkentseu::env::NkEnvPair": [
+     5,
+     5
+    ],
+    "nkentseu::env::NkEnvVector": [
+     22,
+     22
+    ],
+    "nkentseu::env::NkEnvUMap": [
+     13,
+     13
+    ],
+    "nkentseu::platform::PlatformConfig": [
+     15,
+     15
+    ],
+    "nkentseu::platform::PlatformCapabilities": [
+     14,
+     14
+    ]
+   }
+  },
+  "en/nkentseu/0.1/NKCore": {
+   "decrits": 183,
+   "total": 211,
+   "classes": {
+    "nkentseu::NkAssertHandler": [
+     4,
+     4
+    ],
+    "nkentseu::NkAssertionInfo": [
+     5,
+     5
+    ],
+    "nkentseu::NkAssertAction": [
+     0,
+     0
+    ],
+    "nkentseu::NkMemoryOrder": [
+     0,
+     0
+    ],
+    "nkentseu::NkAtomic": [
+     23,
+     25
+    ],
+    "nkentseu::NkAtomicFlag": [
+     4,
+     4
+    ],
+    "nkentseu::NkSpinLock": [
+     4,
+     4
+    ],
+    "nkentseu::NkScopedSpinLock": [
+     2,
+     4
+    ],
+    "nkentseu::NkBits": [
+     18,
+     18
+    ],
+    "nkentseu::NkEnumeration": [
+     11,
+     12
+    ],
+    "nkentseu::NkIsInvocable": [
+     1,
+     1
+    ],
+    "nkentseu::NkNumericLimits": [
+     1,
+     1
+    ],
+    "nkentseu::NkNullOpt_t": [
+     1,
+     1
+    ],
+    "nkentseu::NkOptional": [
+     28,
+     28
+    ],
+    "nkentseu::platform::NkPlatformType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkArchitectureType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkDisplayType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkGraphicsAPI": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkVersionInfo": [
+     0,
+     4
+    ],
+    "nkentseu::platform::NkPlatformInfo": [
+     33,
+     39
+    ],
+    "nkentseu::platform::NkSourceLocation": [
+     6,
+     6
+    ],
+    "nkentseu::traits::NkIntegralConstant": [
+     5,
+     5
+    ],
+    "nkentseu::traits::NkTypeIdentity": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkEnableIf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkConditional": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsSame": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkRemoveConst": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveVolatile": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveCV": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkAddLValueReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkAddRValueReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemovePointer": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveExtent": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsVoid": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsNullPointer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsConst": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsVolatile": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsLValueReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsRValueReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPointer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsArray": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsIntegralBase": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsIntegral": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFloatingPointBase": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFloatingPoint": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsArithmetic": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsSignedImpl": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsSigned": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsUnsigned": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsEnum": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsClass": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsUnion": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkAddPointer": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkConjunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkDisjunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkNegation": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsAnyOf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkDecay": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkHasSize": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCharacterType": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsValidCharType": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFundamental": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsScalar": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsObject": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsBaseOf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCompound": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkNounType": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsPlatformSupported": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTriviallyCopyable": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCopyConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCopyConstructibleImpl": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsMoveConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTriviallyMoveConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsDefaultConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsAssignable": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTrivial": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsStandardLayout": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPOD": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkBitSize": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsEmpty": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPolymorphic": [
+     0,
+     0
+    ],
+    "nkentseu::Byte": [
+     12,
+     12
+    ],
+    "nkentseu::NkVariant": [
+     25,
+     25
+    ]
+   }
+  },
+  "en/nkentseu/0.1/NKMath": {
+   "decrits": 91,
+   "total": 797,
+   "classes": {
+    "nkentseu::math::NkAngleT": [
+     22,
+     43
+    ],
+    "nkentseu::math::NkHSV": [
+     2,
+     5
+    ],
+    "nkentseu::math::NkColorF": [
+     28,
+     79
+    ],
+    "nkentseu::math::NkColor": [
+     39,
+     122
+    ],
+    "nkentseu::math::NkEulerAngle": [
+     0,
+     20
+    ],
+    "nkentseu::math::Ldiv": [
+     0,
+     2
+    ],
+    "nkentseu::math::NkPrimitiveType": [
+     0,
+     0
+    ],
+    "nkentseu::math::NkMat2T": [
+     0,
+     29
+    ],
+    "nkentseu::math::NkMat3T": [
+     0,
+     30
+    ],
+    "nkentseu::math::NkMat4T": [
+     0,
+     59
+    ],
+    "nkentseu::math::NkQuatT": [
+     0,
+     60
+    ],
+    "nkentseu::math::NkRandom": [
+     0,
+     32
+    ],
+    "nkentseu::math::NkRangeT": [
+     0,
+     25
+    ],
+    "nkentseu::math::NkRectangle": [
+     0,
+     16
+    ],
+    "nkentseu::math::NkRectT": [
+     0,
+     14
+    ],
+    "nkentseu::math::NkSegment": [
+     0,
+     11
+    ],
+    "nkentseu::math::simd::nk_simd_vec4f": [
+     0,
+     3
+    ],
+    "nkentseu::math::simd::nk_simd_vec8f": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkVec2T": [
+     0,
+     55
+    ],
+    "nkentseu::math::NkVec3T": [
+     0,
+     80
+    ],
+    "nkentseu::math::NkVec4T": [
+     0,
+     109
+    ]
+   }
+  },
+  "en/nkentseu/0.1/NKMemory": {
+   "decrits": 266,
+   "total": 415,
+   "classes": {
+    "nkentseu::memory::NkMemoryFlag": [
+     0,
+     0
+    ],
+    "nkentseu::memory::NkAllocatorBase": [
+     3,
+     7
+    ],
+    "nkentseu::memory::NkAllocator": [
+     14,
+     19
+    ],
+    "nkentseu::memory::NkNewAllocator": [
+     0,
+     6
+    ],
+    "nkentseu::memory::NkMallocAllocator": [
+     0,
+     7
+    ],
+    "nkentseu::memory::NkVirtualAllocator": [
+     3,
+     9
+    ],
+    "nkentseu::memory::NkLinearAllocator": [
+     4,
+     12
+    ],
+    "nkentseu::memory::NkArenaAllocator": [
+     2,
+     11
+    ],
+    "nkentseu::memory::NkStackAllocator": [
+     0,
+     10
+    ],
+    "nkentseu::memory::NkPoolAllocator": [
+     1,
+     10
+    ],
+    "nkentseu::memory::NkFreeListAllocator": [
+     0,
+     9
+    ],
+    "nkentseu::memory::NkBuddyAllocator": [
+     1,
+     8
+    ],
+    "nkentseu::memory::NkContainerAllocatorStats": [
+     1,
+     7
+    ],
+    "nkentseu::memory::NkContainerAllocator": [
+     15,
+     17
+    ],
+    "nkentseu::memory::NkGcTracer": [
+     2,
+     2
+    ],
+    "nkentseu::memory::NkGcObject": [
+     5,
+     5
+    ],
+    "nkentseu::memory::NkGcRoot": [
+     3,
+     3
+    ],
+    "nkentseu::memory::NkGarbageCollector": [
+     17,
+     21
+    ],
+    "nkentseu::memory::NkPointerHashSet": [
+     13,
+     15
+    ],
+    "nkentseu::memory::NkPointerHashMap": [
+     6,
+     18
+    ],
+    "nkentseu::memory::NkMemoryStats": [
+     1,
+     5
+    ],
+    "nkentseu::memory::NkGcProfile": [
+     1,
+     6
+    ],
+    "nkentseu::memory::NkMemorySystem": [
+     20,
+     20
+    ],
+    "nkentseu::memory::NkMultiLevelAllocatorStatsPool": [
+     1,
+     4
+    ],
+    "nkentseu::memory::NkMultiLevelAllocatorStats": [
+     1,
+     6
+    ],
+    "nkentseu::memory::NkMultiLevelAllocator": [
+     14,
+     16
+    ],
+    "nkentseu::memory::NkFixedPoolAllocator": [
+     10,
+     12
+    ],
+    "nkentseu::memory::NkVariablePoolAllocator": [
+     8,
+     10
+    ],
+    "nkentseu::memory::NkTypedPool": [
+     9,
+     15
+    ],
+    "nkentseu::memory::NkMemoryProfiler": [
+     9,
+     9
+    ],
+    "nkentseu::memory::NkSharedControlBlockBase": [
+     10,
+     12
+    ],
+    "nkentseu::memory::NkSharedControlBlock": [
+     1,
+     1
+    ],
+    "nkentseu::memory::NkSharedPtr": [
+     20,
+     21
+    ],
+    "nkentseu::memory::NkWeakPtr": [
+     12,
+     14
+    ],
+    "nkentseu::memory::NkMemoryTag": [
+     0,
+     0
+    ],
+    "nkentseu::memory::NkMemoryTagStats": [
+     8,
+     8
+    ],
+    "nkentseu::memory::NkMemoryBudget": [
+     11,
+     11
+    ],
+    "nkentseu::memory::NkAllocationInfo": [
+     14,
+     14
+    ],
+    "nkentseu::memory::NkMemoryTracker": [
+     9,
+     11
+    ],
+    "nkentseu::memory::NkDefaultDelete": [
+     2,
+     3
+    ],
+    "nkentseu::memory::NkUniquePtr": [
+     15,
+     21
+    ]
+   }
+  },
+  "en/nkentseu/0.1/NKThreading": {
+   "decrits": 156,
+   "total": 157,
+   "classes": {
+    "nkentseu::threading::NkConditionVariable": [
+     12,
+     12
+    ],
+    "nkentseu::threading::NkMutex": [
+     11,
+     12
+    ],
+    "nkentseu::threading::NkRecursiveMutex": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkScopedLockMutex": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkScopedLock": [
+     4,
+     4
+    ],
+    "nkentseu::threading::NkSemaphore": [
+     10,
+     10
+    ],
+    "nkentseu::memory::NkSpinLock": [
+     10,
+     10
+    ],
+    "nkentseu::memory::NkScopedSpinLock": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkThread": [
+     19,
+     19
+    ],
+    "nkentseu::threading::NkThreadLocal": [
+     10,
+     10
+    ],
+    "nkentseu::threading::NkThreadPool": [
+     16,
+     16
+    ],
+    "nkentseu::threading::NkBarrier": [
+     5,
+     5
+    ],
+    "nkentseu::threading::NkEvent": [
+     8,
+     8
+    ],
+    "nkentseu::threading::NkLatch": [
+     7,
+     7
+    ],
+    "nkentseu::threading::NkReaderWriterLock": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkReadLock": [
+     4,
+     4
+    ],
+    "nkentseu::threading::NkWriteLock": [
+     4,
+     4
+    ]
+   }
+  },
+  "en/nkentseu/0.1/NKLogger": {
+   "decrits": 204,
+   "total": 211,
+   "classes": {
+    "nkentseu::NkLog": [
+     7,
+     7
+    ],
+    "nkentseu::NkLogger": [
+     41,
+     48
+    ],
+    "nkentseu::NkPatternToken": [
+     3,
+     3
+    ],
+    "nkentseu::NkLoggerFormatter": [
+     16,
+     16
+    ],
+    "nkentseu::NkLogLevel": [
+     0,
+     0
+    ],
+    "nkentseu::NkLogMessage": [
+     20,
+     20
+    ],
+    "nkentseu::NkRegistry": [
+     19,
+     19
+    ],
+    "nkentseu::NkISink": [
+     14,
+     14
+    ],
+    "nkentseu::NkAsyncOverflowPolicy": [
+     0,
+     0
+    ],
+    "nkentseu::NkAsyncLogger": [
+     13,
+     13
+    ],
+    "nkentseu::NkConsoleStream": [
+     0,
+     0
+    ],
+    "nkentseu::NkConsoleSink": [
+     15,
+     15
+    ],
+    "nkentseu::NkDailyFileSink": [
+     9,
+     9
+    ],
+    "nkentseu::NkDistributingSink": [
+     15,
+     15
+    ],
+    "nkentseu::NkFileSink": [
+     16,
+     16
+    ],
+    "nkentseu::NkNullSink": [
+     8,
+     8
+    ],
+    "nkentseu::NkRotatingFileSink": [
+     8,
+     8
+    ]
+   }
+  },
+  "en/nkentseu/0.1/NKTime": {
+   "decrits": 178,
+   "total": 238,
+   "classes": {
+    "nkentseu::NkChrono": [
+     14,
+     18
+    ],
+    "nkentseu::NkClock": [
+     17,
+     20
+    ],
+    "nkentseu::NkDate": [
+     16,
+     21
+    ],
+    "nkentseu::NkDuration": [
+     40,
+     55
+    ],
+    "nkentseu::NkElapsedTime": [
+     18,
+     26
+    ],
+    "nkentseu::NkSystemDateTime": [
+     1,
+     8
+    ],
+    "nkentseu::NkSystemClock": [
+     5,
+     5
+    ],
+    "nkentseu::NkTime": [
+     23,
+     30
+    ],
+    "nkentseu::NkTimeSpan": [
+     30,
+     40
+    ],
+    "nkentseu::NkTimeZone": [
+     14,
+     15
+    ]
+   }
+  },
+  "en/nkentseu/0.1/NKFileSystem": {
+   "decrits": 192,
+   "total": 224,
+   "classes": {
+    "nkentseu::NkDirectoryEntry": [
+     1,
+     8
+    ],
+    "nkentseu::NkSearchOption": [
+     0,
+     0
+    ],
+    "nkentseu::NkDirectory": [
+     27,
+     28
+    ],
+    "nkentseu::NkFileMode": [
+     0,
+     0
+    ],
+    "nkentseu::NkSeekOrigin": [
+     0,
+     0
+    ],
+    "nkentseu::NkFile": [
+     51,
+     54
+    ],
+    "nkentseu::NkFileSystemType": [
+     0,
+     0
+    ],
+    "nkentseu::NkDriveInfo": [
+     1,
+     8
+    ],
+    "nkentseu::NkFileAttributes": [
+     1,
+     10
+    ],
+    "nkentseu::NkFileSystem": [
+     45,
+     45
+    ],
+    "nkentseu::NkFileChangeType": [
+     0,
+     0
+    ],
+    "nkentseu::NkFileChangeEvent": [
+     2,
+     6
+    ],
+    "nkentseu::NkFileWatcherCallback": [
+     2,
+     2
+    ],
+    "nkentseu::NkFileWatcher": [
+     15,
+     15
+    ],
+    "nkentseu::NkSimpleFileWatcher": [
+     7,
+     7
+    ],
+    "nkentseu::NkPath": [
+     40,
+     41
+    ]
+   }
+  },
+  "en/nkentseu/dev/NKPlatform": {
+   "decrits": 146,
+   "total": 146,
+   "classes": {
+    "nkentseu::graphics::NkGraphicsApi": [
+     0,
+     0
+    ],
+    "nkentseu::graphics::NkGPUVendor": [
+     0,
+     0
+    ],
+    "nkentseu::graphics::NkGPUType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::CacheInfo": [
+     6,
+     6
+    ],
+    "nkentseu::platform::CPUTopology": [
+     5,
+     5
+    ],
+    "nkentseu::platform::SIMDFeatures": [
+     19,
+     19
+    ],
+    "nkentseu::platform::ExtendedFeatures": [
+     16,
+     16
+    ],
+    "nkentseu::platform::CPUFeatures": [
+     16,
+     16
+    ],
+    "nkentseu::platform::NkEndianness": [
+     0,
+     0
+    ],
+    "nkentseu::env::NkEnvString": [
+     15,
+     15
+    ],
+    "nkentseu::env::NkEnvPair": [
+     5,
+     5
+    ],
+    "nkentseu::env::NkEnvVector": [
+     22,
+     22
+    ],
+    "nkentseu::env::NkEnvUMap": [
+     13,
+     13
+    ],
+    "nkentseu::platform::PlatformConfig": [
+     15,
+     15
+    ],
+    "nkentseu::platform::PlatformCapabilities": [
+     14,
+     14
+    ]
+   }
+  },
+  "en/nkentseu/dev/NKCore": {
+   "decrits": 203,
+   "total": 269,
+   "classes": {
+    "nkentseu::NkAssertHandler": [
+     4,
+     4
+    ],
+    "nkentseu::NkAssertionInfo": [
+     5,
+     5
+    ],
+    "nkentseu::NkAssertAction": [
+     0,
+     0
+    ],
+    "nkentseu::NkMemoryOrder": [
+     0,
+     0
+    ],
+    "nkentseu::NkAtomic": [
+     25,
+     25
+    ],
+    "nkentseu::NkAtomicFlag": [
+     4,
+     4
+    ],
+    "nkentseu::NkSpinLock": [
+     4,
+     4
+    ],
+    "nkentseu::NkScopedSpinLock": [
+     2,
+     4
+    ],
+    "nkentseu::NkBits": [
+     18,
+     18
+    ],
+    "nkentseu::NkEnumeration": [
+     11,
+     12
+    ],
+    "nkentseu::NkIsInvocable": [
+     1,
+     1
+    ],
+    "nkentseu::NkNumericLimits": [
+     1,
+     1
+    ],
+    "nkentseu::NkNullOpt_t": [
+     1,
+     1
+    ],
+    "nkentseu::NkOptional": [
+     28,
+     28
+    ],
+    "nkentseu::platform::NkPlatformType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkArchitectureType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkDisplayType": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkGraphicsAPI": [
+     0,
+     0
+    ],
+    "nkentseu::platform::NkVersionInfo": [
+     0,
+     4
+    ],
+    "nkentseu::platform::NkPlatformInfo": [
+     33,
+     39
+    ],
+    "nkentseu::platform::NkSourceLocation": [
+     6,
+     6
+    ],
+    "nkentseu::traits::NkIntegralConstant": [
+     5,
+     5
+    ],
+    "nkentseu::traits::NkTypeIdentity": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkEnableIf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkConditional": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsSame": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkRemoveConst": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveVolatile": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveCV": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkAddLValueReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkAddRValueReference": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemovePointer": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkRemoveExtent": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsVoid": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsNullPointer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsConst": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsVolatile": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsLValueReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsRValueReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsReference": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPointer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsArray": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsIntegralBase": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsIntegral": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFloatingPointBase": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFloatingPoint": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsArithmetic": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsSignedImpl": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsSigned": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsUnsigned": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsEnum": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsClass": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsUnion": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkAddPointer": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkConjunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkDisjunction": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkNegation": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsAnyOf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkDecay": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkHasSize": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCharacterType": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsValidCharType": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsFundamental": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsScalar": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsObject": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsBaseOf": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCompound": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkNounType": [
+     0,
+     1
+    ],
+    "nkentseu::traits::NkIsPlatformSupported": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTriviallyCopyable": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCopyConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsCopyConstructibleImpl": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsMoveConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTriviallyMoveConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsDefaultConstructible": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsAssignable": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsTrivial": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsStandardLayout": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPOD": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkBitSize": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsEmpty": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsPolymorphic": [
+     0,
+     0
+    ],
+    "nkentseu::Byte": [
+     12,
+     12
+    ],
+    "nkentseu::NkVariant": [
+     25,
+     25
+    ],
+    "nkentseu::NkIGlyphSink": [
+     4,
+     6
+    ],
+    "nkentseu::NkIGlyphSource": [
+     6,
+     7
+    ],
+    "nkentseu::numtext::NkCharSink": [
+     1,
+     8
+    ],
+    "nkentseu::numtext::NkNumSpec": [
+     0,
+     8
+    ],
+    "nkentseu::numtext::NkBigUInt": [
+     6,
+     14
+    ],
+    "nkentseu::numtext::NkDoubleBits": [
+     0,
+     7
+    ],
+    "nkentseu::numtext::NkDecimalExpansion": [
+     1,
+     8
+    ],
+    "nkentseu::NkFlux": [
+     0,
+     0
+    ]
+   }
+  },
+  "en/nkentseu/dev/NKMath": {
+   "decrits": 624,
+   "total": 972,
+   "classes": {
+    "nkentseu::math::NkAngleT": [
+     23,
+     44
+    ],
+    "nkentseu::math::NkBuoyancyParams": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkBuoyancyResult": [
+     0,
+     9
+    ],
+    "nkentseu::math::NkHSV": [
+     2,
+     5
+    ],
+    "nkentseu::math::NkColorF": [
+     28,
+     79
+    ],
+    "nkentseu::math::NkColor": [
+     40,
+     123
+    ],
+    "nkentseu::math::NkContactEvent": [
+     0,
+     7
+    ],
+    "nkentseu::math::NkContactQueue": [
+     0,
+     10
+    ],
+    "nkentseu::math::NkEulerAngle": [
+     20,
+     20
+    ],
+    "nkentseu::math::Ldiv": [
+     0,
+     2
+    ],
+    "nkentseu::math::NkPrimitiveType": [
+     0,
+     0
+    ],
+    "nkentseu::math::NkIForceField": [
+     0,
+     2
+    ],
+    "nkentseu::math::NkUniformForceField": [
+     0,
+     4
+    ],
+    "nkentseu::math::NkMat2T": [
+     29,
+     29
+    ],
+    "nkentseu::math::NkMat3T": [
+     30,
+     30
+    ],
+    "nkentseu::math::NkMat4T": [
+     59,
+     59
+    ],
+    "nkentseu::math::NkProjectedGridParams": [
+     0,
+     10
+    ],
+    "nkentseu::math::NkProjectedGrid": [
+     0,
+     23
+    ],
+    "nkentseu::math::NkQuatT": [
+     60,
+     60
+    ],
+    "nkentseu::math::NkRandom": [
+     32,
+     32
+    ],
+    "nkentseu::math::NkLcg32": [
+     7,
+     7
+    ],
+    "nkentseu::math::NkRangeT": [
+     25,
+     25
+    ],
+    "nkentseu::math::NkRectangle": [
+     0,
+     16
+    ],
+    "nkentseu::math::NkRectT": [
+     14,
+     14
+    ],
+    "nkentseu::math::NkSegment": [
+     11,
+     11
+    ],
+    "nkentseu::math::simd::nk_simd_vec4f": [
+     0,
+     3
+    ],
+    "nkentseu::math::simd::nk_simd_vec8f": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkSplashLawKind": [
+     0,
+     0
+    ],
+    "nkentseu::math::NkSplashParams": [
+     0,
+     12
+    ],
+    "nkentseu::math::NkSplashDrop": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkVec2T": [
+     55,
+     55
+    ],
+    "nkentseu::math::NkVec3T": [
+     80,
+     80
+    ],
+    "nkentseu::math::NkVec4T": [
+     109,
+     109
+    ],
+    "nkentseu::math::NkWaterSource": [
+     0,
+     8
+    ],
+    "nkentseu::math::NkWaterDisturbanceSample": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkWaterDisturbance": [
+     0,
+     14
+    ],
+    "nkentseu::math::NkWaterWakeParams": [
+     0,
+     4
+    ],
+    "nkentseu::math::NkWaterWake": [
+     0,
+     2
+    ],
+    "nkentseu::math::NkGerstnerWave": [
+     0,
+     5
+    ],
+    "nkentseu::math::NkWaterParams": [
+     0,
+     4
+    ],
+    "nkentseu::math::NkWaterPoint": [
+     0,
+     9
+    ],
+    "nkentseu::math::NkWaterOptics": [
+     0,
+     5
+    ],
+    "nkentseu::math::NkWetMaterial": [
+     0,
+     6
+    ],
+    "nkentseu::math::NkWetShading": [
+     0,
+     3
+    ],
+    "nkentseu::math::NkWetnessMap": [
+     0,
+     16
+    ],
+    "nkentseu::math::NkPlanarProjector": [
+     0,
+     4
+    ]
+   }
+  },
+  "en/nkentseu/dev/NKContainers": {
+   "decrits": 1264,
+   "total": 1496,
+   "classes": {
+    "nkentseu::NkQueue": [
+     18,
+     23
+    ],
+    "nkentseu::NkStack": [
+     16,
+     21
+    ],
+    "nkentseu::NkBinaryTree": [
+     20,
+     22
+    ],
+    "nkentseu::NkBTree": [
+     6,
+     6
+    ],
+    "nkentseu::NkHashMapDefaultHasher": [
+     1,
+     1
+    ],
+    "nkentseu::NkHashMapDefaultEqual": [
+     1,
+     1
+    ],
+    "nkentseu::NkHashMap": [
+     48,
+     55
+    ],
+    "nkentseu::NkMapLess": [
+     1,
+     1
+    ],
+    "nkentseu::NkMap": [
+     38,
+     44
+    ],
+    "nkentseu::NkPriorityLess": [
+     1,
+     1
+    ],
+    "nkentseu::NkPriorityQueue": [
+     16,
+     20
+    ],
+    "nkentseu::NkSetLess": [
+     1,
+     1
+    ],
+    "nkentseu::NkSet": [
+     25,
+     29
+    ],
+    "nkentseu::NkTrie": [
+     9,
+     9
+    ],
+    "nkentseu::NkUnorderedMapDefaultHasher": [
+     1,
+     1
+    ],
+    "nkentseu::NkUnorderedMapDefaultEqual": [
+     1,
+     1
+    ],
+    "nkentseu::NkUnorderedMap": [
+     40,
+     46
+    ],
+    "nkentseu::NkUnorderedSetDefaultHasher": [
+     1,
+     1
+    ],
+    "nkentseu::NkUnorderedSetDefaultEqual": [
+     1,
+     1
+    ],
+    "nkentseu::NkUnorderedSet": [
+     18,
+     22
+    ],
+    "nkentseu::NkArray": [
+     37,
+     55
+    ],
+    "nkentseu::NkPool": [
+     17,
+     19
+    ],
+    "nkentseu::NkRingBuffer": [
+     28,
+     34
+    ],
+    "nkentseu::NkHash": [
+     1,
+     2
+    ],
+    "nkentseu::NkEqual": [
+     1,
+     2
+    ],
+    "nkentseu::NkLess": [
+     1,
+     2
+    ],
+    "nkentseu::NkGreater": [
+     1,
+     2
+    ],
+    "nkentseu::NkLessEqual": [
+     1,
+     2
+    ],
+    "nkentseu::NkGreaterEqual": [
+     1,
+     2
+    ],
+    "nkentseu::NkLogicalAnd": [
+     1,
+     2
+    ],
+    "nkentseu::NkLogicalOr": [
+     1,
+     2
+    ],
+    "nkentseu::NkLogicalNot": [
+     1,
+     2
+    ],
+    "nkentseu::NkPair": [
+     13,
+     17
+    ],
+    "nkentseu::NkInitializerList": [
+     24,
+     34
+    ],
+    "nkentseu::NkInitializerListHelper": [
+     2,
+     3
+    ],
+    "nkentseu::NkInputIteratorTag": [
+     0,
+     0
+    ],
+    "nkentseu::NkOutputIteratorTag": [
+     0,
+     0
+    ],
+    "nkentseu::NkForwardIteratorTag": [
+     0,
+     0
+    ],
+    "nkentseu::NkBidirectionalIteratorTag": [
+     0,
+     0
+    ],
+    "nkentseu::NkRandomAccessIteratorTag": [
+     0,
+     0
+    ],
+    "nkentseu::NkIteratorTraits": [
+     0,
+     5
+    ],
+    "nkentseu::NkIterator": [
+     0,
+     27
+    ],
+    "nkentseu::NkConstIterator": [
+     0,
+     30
+    ],
+    "nkentseu::NkReverseIterator": [
+     0,
+     26
+    ],
+    "nkentseu::NkIsIterator": [
+     0,
+     0
+    ],
+    "nkentseu::NkPiecewiseTag": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkHasBeginEnd": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsAssociativeContainer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkIsSequentialContainer": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkSequentialContainerTag": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkAssociativeContainerTag": [
+     0,
+     0
+    ],
+    "nkentseu::traits::NkContainerCategory": [
+     0,
+     1
+    ],
+    "nkentseu::NkDeque": [
+     45,
+     45
+    ],
+    "nkentseu::NkDoubleList": [
+     53,
+     53
+    ],
+    "nkentseu::NkList": [
+     36,
+     36
+    ],
+    "nkentseu::NkVector": [
+     86,
+     92
+    ],
+    "nkentseu::errors::NkVectorError": [
+     0,
+     0
+    ],
+    "nkentseu::NkGraph": [
+     17,
+     21
+    ],
+    "nkentseu::NkOctree": [
+     12,
+     13
+    ],
+    "nkentseu::NkQuadTree": [
+     12,
+     13
+    ],
+    "nkentseu::encoding::NkEncodingType": [
+     0,
+     0
+    ],
+    "nkentseu::encoding::NkConversionResult": [
+     0,
+     0
+    ],
+    "nkentseu::NkCharTraits": [
+     8,
+     8
+    ],
+    "nkentseu::NkBasicString": [
+     65,
+     65
+    ],
+    "nkentseu::NkFormatProps": [
+     1,
+     13
+    ],
+    "nkentseu::NkString": [
+     125,
+     125
+    ],
+    "nkentseu::NkStringBuilder": [
+     171,
+     171
+    ],
+    "nkentseu::string::NkStringHash": [
+     2,
+     2
+    ],
+    "nkentseu::string::NkStringHashIgnoreCase": [
+     2,
+     2
+    ],
+    "nkentseu::string::NkSeededStringHash": [
+     3,
+     4
+    ],
+    "nkentseu::string::NkStringHashEqual": [
+     2,
+     2
+    ],
+    "nkentseu::string::NkStringHashEqualIgnoreCase": [
+     2,
+     2
+    ],
+    "nkentseu::NkStringView": [
+     152,
+     152
+    ],
+    "nkentseu::nkdetail_sv::NkSvLike": [
+     0,
+     0
+    ],
+    "nkentseu::NkSuccess": [
+     0,
+     3
+    ],
+    "nkentseu::NkError": [
+     0,
+     3
+    ],
+    "nkentseu::NkResult": [
+     41,
+     46
+    ],
+    "nkentseu::NkSimpleError": [
+     0,
+     5
+    ],
+    "nkentseu::NkSpan": [
+     27,
+     27
+    ]
+   }
+  },
+  "en/nkentseu/dev/NKMemory": {
+   "decrits": 271,
+   "total": 421,
+   "classes": {
+    "nkentseu::memory::NkMemoryFlag": [
+     0,
+     0
+    ],
+    "nkentseu::memory::NkAllocatorBase": [
+     3,
+     7
+    ],
+    "nkentseu::memory::NkAllocator": [
+     14,
+     19
+    ],
+    "nkentseu::memory::NkNewAllocator": [
+     0,
+     6
+    ],
+    "nkentseu::memory::NkMallocAllocator": [
+     0,
+     7
+    ],
+    "nkentseu::memory::NkVirtualAllocator": [
+     3,
+     9
+    ],
+    "nkentseu::memory::NkLinearAllocator": [
+     4,
+     12
+    ],
+    "nkentseu::memory::NkArenaAllocator": [
+     2,
+     11
+    ],
+    "nkentseu::memory::NkStackAllocator": [
+     0,
+     10
+    ],
+    "nkentseu::memory::NkPoolAllocator": [
+     1,
+     10
+    ],
+    "nkentseu::memory::NkFreeListAllocator": [
+     0,
+     9
+    ],
+    "nkentseu::memory::NkBuddyAllocator": [
+     1,
+     8
+    ],
+    "nkentseu::memory::NkContainerAllocatorStats": [
+     1,
+     7
+    ],
+    "nkentseu::memory::NkContainerAllocator": [
+     15,
+     17
+    ],
+    "nkentseu::memory::NkGcTracer": [
+     2,
+     2
+    ],
+    "nkentseu::memory::NkGcObject": [
+     5,
+     5
+    ],
+    "nkentseu::memory::NkGcRoot": [
+     3,
+     3
+    ],
+    "nkentseu::memory::NkGarbageCollector": [
+     17,
+     21
+    ],
+    "nkentseu::memory::NkPointerHashSet": [
+     13,
+     15
+    ],
+    "nkentseu::memory::NkPointerHashMap": [
+     6,
+     18
+    ],
+    "nkentseu::memory::NkMemoryStats": [
+     1,
+     5
+    ],
+    "nkentseu::memory::NkGcProfile": [
+     1,
+     6
+    ],
+    "nkentseu::memory::NkMemorySystem": [
+     20,
+     20
+    ],
+    "nkentseu::memory::NkMultiLevelAllocatorStatsPool": [
+     1,
+     4
+    ],
+    "nkentseu::memory::NkMultiLevelAllocatorStats": [
+     1,
+     6
+    ],
+    "nkentseu::memory::NkMultiLevelAllocator": [
+     14,
+     16
+    ],
+    "nkentseu::memory::NkFixedPoolAllocator": [
+     10,
+     12
+    ],
+    "nkentseu::memory::NkVariablePoolAllocator": [
+     8,
+     10
+    ],
+    "nkentseu::memory::NkTypedPool": [
+     9,
+     15
+    ],
+    "nkentseu::memory::NkMemoryProfiler": [
+     9,
+     9
+    ],
+    "nkentseu::memory::NkSharedControlBlockBase": [
+     10,
+     12
+    ],
+    "nkentseu::memory::NkSharedControlBlock": [
+     1,
+     1
+    ],
+    "nkentseu::memory::NkPointeurConvertible": [
+     0,
+     1
+    ],
+    "nkentseu::memory::NkSharedPtr": [
+     22,
+     23
+    ],
+    "nkentseu::memory::NkWeakPtr": [
+     12,
+     14
+    ],
+    "nkentseu::memory::NkMemoryTag": [
+     0,
+     0
+    ],
+    "nkentseu::memory::NkMemoryTagStats": [
+     8,
+     8
+    ],
+    "nkentseu::memory::NkMemoryBudget": [
+     11,
+     11
+    ],
+    "nkentseu::memory::NkAllocationInfo": [
+     14,
+     14
+    ],
+    "nkentseu::memory::NkMemoryTracker": [
+     9,
+     11
+    ],
+    "nkentseu::memory::NkDefaultDelete": [
+     3,
+     4
+    ],
+    "nkentseu::memory::NkUniquePtr": [
+     17,
+     23
+    ]
+   }
+  },
+  "en/nkentseu/dev/NKThreading": {
+   "decrits": 178,
+   "total": 179,
+   "classes": {
+    "nkentseu::threading::NkConditionVariable": [
+     12,
+     12
+    ],
+    "nkentseu::threading::NkFuture": [
+     11,
+     11
+    ],
+    "nkentseu::threading::NkPromise": [
+     10,
+     10
+    ],
+    "nkentseu::threading::NkMutex": [
+     11,
+     12
+    ],
+    "nkentseu::threading::NkRecursiveMutex": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkScopedLockMutex": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkScopedLock": [
+     4,
+     4
+    ],
+    "nkentseu::threading::NkSemaphore": [
+     10,
+     10
+    ],
+    "nkentseu::memory::NkSpinLock": [
+     10,
+     10
+    ],
+    "nkentseu::memory::NkScopedSpinLock": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkThread": [
+     19,
+     19
+    ],
+    "nkentseu::threading::NkThreadLocal": [
+     10,
+     10
+    ],
+    "nkentseu::threading::NkThreadPool": [
+     17,
+     17
+    ],
+    "nkentseu::threading::NkBarrier": [
+     5,
+     5
+    ],
+    "nkentseu::threading::NkEvent": [
+     8,
+     8
+    ],
+    "nkentseu::threading::NkLatch": [
+     7,
+     7
+    ],
+    "nkentseu::threading::NkReaderWriterLock": [
+     9,
+     9
+    ],
+    "nkentseu::threading::NkReadLock": [
+     4,
+     4
+    ],
+    "nkentseu::threading::NkWriteLock": [
+     4,
+     4
+    ]
+   }
+  },
+  "en/nkentseu/dev/NKLogger": {
+   "decrits": 204,
+   "total": 211,
+   "classes": {
+    "nkentseu::NkLog": [
+     7,
+     7
+    ],
+    "nkentseu::NkLogger": [
+     41,
+     48
+    ],
+    "nkentseu::NkPatternToken": [
+     3,
+     3
+    ],
+    "nkentseu::NkLoggerFormatter": [
+     16,
+     16
+    ],
+    "nkentseu::NkLogLevel": [
+     0,
+     0
+    ],
+    "nkentseu::NkLogMessage": [
+     20,
+     20
+    ],
+    "nkentseu::NkRegistry": [
+     19,
+     19
+    ],
+    "nkentseu::NkISink": [
+     14,
+     14
+    ],
+    "nkentseu::NkAsyncOverflowPolicy": [
+     0,
+     0
+    ],
+    "nkentseu::NkAsyncLogger": [
+     13,
+     13
+    ],
+    "nkentseu::NkConsoleStream": [
+     0,
+     0
+    ],
+    "nkentseu::NkConsoleSink": [
+     15,
+     15
+    ],
+    "nkentseu::NkDailyFileSink": [
+     9,
+     9
+    ],
+    "nkentseu::NkDistributingSink": [
+     15,
+     15
+    ],
+    "nkentseu::NkFileSink": [
+     16,
+     16
+    ],
+    "nkentseu::NkNullSink": [
+     8,
+     8
+    ],
+    "nkentseu::NkRotatingFileSink": [
+     8,
+     8
+    ]
+   }
+  },
+  "en/nkentseu/dev/NKTime": {
+   "decrits": 178,
+   "total": 238,
+   "classes": {
+    "nkentseu::NkChrono": [
+     14,
+     18
+    ],
+    "nkentseu::NkClock": [
+     17,
+     20
+    ],
+    "nkentseu::NkDate": [
+     16,
+     21
+    ],
+    "nkentseu::NkDuration": [
+     40,
+     55
+    ],
+    "nkentseu::NkElapsedTime": [
+     18,
+     26
+    ],
+    "nkentseu::NkSystemDateTime": [
+     1,
+     8
+    ],
+    "nkentseu::NkSystemClock": [
+     5,
+     5
+    ],
+    "nkentseu::NkTime": [
+     23,
+     30
+    ],
+    "nkentseu::NkTimeSpan": [
+     30,
+     40
+    ],
+    "nkentseu::NkTimeZone": [
+     14,
+     15
+    ]
+   }
+  },
+  "en/nkentseu/dev/NKFileSystem": {
+   "decrits": 200,
+   "total": 238,
+   "classes": {
+    "nkentseu::NkDirectoryEntry": [
+     1,
+     8
+    ],
+    "nkentseu::NkSearchOption": [
+     0,
+     0
+    ],
+    "nkentseu::NkDirectory": [
+     29,
+     32
+    ],
+    "nkentseu::NkFileMode": [
+     0,
+     0
+    ],
+    "nkentseu::NkSeekOrigin": [
+     0,
+     0
+    ],
+    "nkentseu::NkFile": [
+     55,
+     58
+    ],
+    "nkentseu::NkCreateExclusiveResult": [
+     0,
+     0
+    ],
+    "nkentseu::NkFileSystemType": [
+     0,
+     0
+    ],
+    "nkentseu::NkDriveInfo": [
+     1,
+     8
+    ],
+    "nkentseu::NkFileAttributes": [
+     1,
+     10
+    ],
+    "nkentseu::NkFileSystem": [
+     45,
+     45
+    ],
+    "nkentseu::NkFileChangeType": [
+     0,
+     0
+    ],
+    "nkentseu::NkFileChangeEvent": [
+     2,
+     6
+    ],
+    "nkentseu::NkFileWatcherCallback": [
+     2,
+     2
+    ],
+    "nkentseu::NkFileWatcher": [
+     15,
+     15
+    ],
+    "nkentseu::NkSimpleFileWatcher": [
+     7,
+     7
+    ],
+    "nkentseu::NkFsLarge": [
+     0,
+     4
+    ],
+    "nkentseu::NkPath": [
+     42,
+     43
+    ]
+   }
+  }
+ },
+ "descriptions_orphelines": []
 }

@@ -4,12 +4,14 @@
 
 `#include "NKFileSystem/NkFileWatcher.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKFileSystem
+- NKFileSystem: paths, files and directories
+- The NKFileSystem examples
+
+## Property descriptions
 
 ### Type
 
@@ -42,6 +44,8 @@ nk_int64 Timestamp
 ```
 
 
+
+## Method descriptions
 
 ### NkFileChangeEvent
 

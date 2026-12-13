@@ -4,20 +4,8 @@
 
 `#include "NKMath/NkSegment.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### nkentseu::math::NkSegment::
-
-```cpp
-union
-```
-
-
+## Method descriptions
 
 ### NkSegment
 
@@ -95,6 +83,16 @@ bool Equivalent(const NkSegment &other)
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Member type descriptions
+
+### nkentseu::math::NkSegment::
+
+```cpp
+union
 ```
 
 

@@ -4,28 +4,8 @@ Complete structure of the detected CPU features
 
 `#include "NKPlatform/NkCPUFeatures.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### VENDOR_CAPACITY
-
-```cpp
-static constexpr size_t VENDOR_CAPACITY = 32u
-```
-
-Maximum capacity of the vendor string
-
-### BRAND_CAPACITY
-
-```cpp
-static constexpr size_t BRAND_CAPACITY = 128u
-```
-
-Maximum capacity of the brand string
+## Property descriptions
 
 ### vendor
 
@@ -115,6 +95,8 @@ int32_t maxFrequency
 
 Maximum frequency in MHz (Turbo)
 
+## Method descriptions
+
 ### Get
 
 ```cpp
@@ -138,3 +120,21 @@ const char *ToString() const
 ```
 
 Gets a convenient string representation (internal static buffer)
+
+## Constant descriptions
+
+### VENDOR_CAPACITY
+
+```cpp
+static constexpr size_t VENDOR_CAPACITY = 32u
+```
+
+Maximum capacity of the vendor string
+
+### BRAND_CAPACITY
+
+```cpp
+static constexpr size_t BRAND_CAPACITY = 128u
+```
+
+Maximum capacity of the brand string

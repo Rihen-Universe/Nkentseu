@@ -4,12 +4,9 @@ Buddy-system allocator that reduces external fragmentation
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hierarchy
+- Inherits : NkAllocator
 
-- Base classes : NkAllocator
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkBuddyAllocator
 

@@ -4,12 +4,8 @@
 
 `#include "NKCore/Text/NkNumberToText.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### intDigits
 
@@ -42,6 +38,8 @@ unsigned k = 0u
 ```
 
 
+
+## Method descriptions
 
 ### Init
 

@@ -4,12 +4,8 @@ Manager of memory budgets by category
 
 `#include "NKMemory/NkTag.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### SetBudget
 

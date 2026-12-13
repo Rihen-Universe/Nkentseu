@@ -4,28 +4,12 @@ Template class implementing an object pool for fast allocation
 
 `#include "NKContainers/CacheFriendly/NkPool.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKContainers: containers, strings and printing
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
+## Method descriptions
 
 ### NkPool
 
@@ -162,3 +146,21 @@ void Clear()
 ```
 
 Frees all the slots without automatic destruction of the objects
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+

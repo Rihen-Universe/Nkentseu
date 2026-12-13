@@ -4,20 +4,8 @@
 
 `#include "NKCore/Text/NkNumberToText.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### kMaxLimbs
-
-```cpp
-static constexpr uint32 kMaxLimbs = 40u
-```
-
-
+## Property descriptions
 
 ### limb
 
@@ -34,6 +22,8 @@ uint32 n
 ```
 
 
+
+## Method descriptions
 
 ### NkBigUInt
 
@@ -122,3 +112,13 @@ usize ToDecimal(char *out)
 ```
 
 Writes the value in decimal (most significant first), returns the number of digits. Destroys the value. Zero gives no digit.
+
+## Constant descriptions
+
+### kMaxLimbs
+
+```cpp
+static constexpr uint32 kMaxLimbs = 40u
+```
+
+

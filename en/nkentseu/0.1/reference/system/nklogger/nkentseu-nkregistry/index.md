@@ -4,12 +4,8 @@
 
 `#include "NKLogger/NkRegistry.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### Instance
 

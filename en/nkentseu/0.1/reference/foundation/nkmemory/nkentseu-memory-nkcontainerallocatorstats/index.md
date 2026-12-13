@@ -4,12 +4,8 @@ Snapshot of the statistics of the container allocator
 
 `#include "NKMemory/NkContainerAllocator.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### PageCount
 
@@ -58,6 +54,8 @@ nk_size LargeAllocationBytes
 ```
 
 
+
+## Method descriptions
 
 ### NkContainerAllocatorStats
 

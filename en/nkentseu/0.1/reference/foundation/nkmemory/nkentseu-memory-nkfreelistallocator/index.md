@@ -4,12 +4,9 @@ General-purpose allocator with a free list and coalescing
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hierarchy
+- Inherits : NkAllocator
 
-- Base classes : NkAllocator
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkFreeListAllocator
 

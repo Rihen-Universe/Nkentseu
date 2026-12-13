@@ -4,12 +4,9 @@ Sink that writes to a file and starts a new file each day.
 
 `#include "NKLogger/Sinks/NkDailyFileSink.h"`
 
-## Hierarchy
+- Inherits : NkFileSink
 
-- Base classes : NkFileSink
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkDailyFileSink
 

@@ -4,10 +4,4 @@
 
 `#include "NKCore/NkTraits.h"`
 
-## Hierarchy
-
-- Base classes : NkBoolConstant<__is_standard_layout(T)>
-- Derived classes : none
-
-## Members
-
+- Inherits : NkBoolConstant<__is_standard_layout(T)>

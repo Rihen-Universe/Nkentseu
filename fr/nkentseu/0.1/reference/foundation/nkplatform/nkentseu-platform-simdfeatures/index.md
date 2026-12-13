@@ -4,12 +4,8 @@ Détection des extensions SIMD disponibles
 
 `#include "NKPlatform/NkCPUFeatures.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### hasMMX
 
@@ -154,6 +150,8 @@ bool hasSVE2
 ```
 
 Support de SVE2
+
+## Descriptions des méthodes
 
 ### SIMDFeatures
 

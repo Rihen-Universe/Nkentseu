@@ -4,20 +4,8 @@ HashMap optimisé pour clés/valeurs de type pointeur (void* → void*)
 
 `#include "NKMemory/NkHash.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### NkEntry
-
-```cpp
-struct NkEntry
-```
-
-Paire clé/valeur stockée dans la hash table
+## Descriptions des méthodes
 
 ### NkPointerHashMap
 
@@ -154,3 +142,13 @@ Supprime une entrée et optionnellement retourne sa valeur
 ```
 
 
+
+## Descriptions des types membres
+
+### NkEntry
+
+```cpp
+struct NkEntry
+```
+
+Paire clé/valeur stockée dans la hash table

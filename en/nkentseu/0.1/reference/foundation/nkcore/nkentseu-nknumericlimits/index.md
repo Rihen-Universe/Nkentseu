@@ -4,12 +4,8 @@ Generic template for numeric limits (not specialized by default)
 
 `#include "NKCore/NkLimits.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Constant descriptions
 
 ### is_specialized
 

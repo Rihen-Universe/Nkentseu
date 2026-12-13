@@ -1,23 +1,15 @@
 # nkentseu::math::NkMat3T
 
-
+A 3 x 3 matrix, stored column by column: a rotation or a scale in 3D, with no translation.
 
 `#include "NKMath/NkMat.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKMath: vectors, matrices and math
 
-### nkentseu::math::NkMat3T::
-
-```cpp
-union
-```
-
-
+## Method descriptions
 
 ### NkMat3T
 
@@ -247,6 +239,16 @@ void ToRowMajor(T output[9]) const noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Member type descriptions
+
+### nkentseu::math::NkMat3T::
+
+```cpp
+union
 ```
 
 

@@ -4,20 +4,8 @@
 
 `#include "NKTime/NkClock.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### NkTime
-
-```cpp
-struct NkTime
-```
-
-
+## Method descriptions
 
 ### NkClock
 
@@ -170,3 +158,13 @@ static void YieldThread() noexcept
 ```
 
 Gives CPU time back to the scheduler (yield).
+
+## Member type descriptions
+
+### NkTime
+
+```cpp
+struct NkTime
+```
+
+

@@ -4,12 +4,8 @@
 
 `#include "NKMath/NkEulerAngle.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### pitch
 
@@ -34,6 +30,8 @@ NkAngle roll
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkEulerAngle
 

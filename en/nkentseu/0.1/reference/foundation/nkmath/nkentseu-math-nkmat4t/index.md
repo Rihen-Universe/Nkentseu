@@ -4,20 +4,8 @@
 
 `#include "NKMath/NkMat.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### nkentseu::math::NkMat4T::
-
-```cpp
-union
-```
-
-
+## Method descriptions
 
 ### NkMat4T
 
@@ -479,6 +467,16 @@ NkMat4T AsRowMajor() const noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Member type descriptions
+
+### nkentseu::math::NkMat4T::
+
+```cpp
+union
 ```
 
 

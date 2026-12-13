@@ -4,12 +4,8 @@ Additional CPU features (security, memory, performance)
 
 `#include "NKPlatform/NkCPUFeatures.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### hasAES
 
@@ -130,6 +126,8 @@ bool hasSVM
 ```
 
 SVM support (AMD-V)
+
+## Method descriptions
 
 ### ExtendedFeatures
 

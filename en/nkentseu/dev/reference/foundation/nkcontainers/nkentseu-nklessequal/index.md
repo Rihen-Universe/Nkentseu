@@ -4,12 +4,8 @@ Non-strict increasing order comparator, equivalent to std::less_equal
 
 `#include "NKContainers/Functional/NkFuntionV1.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

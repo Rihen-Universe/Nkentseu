@@ -1,23 +1,15 @@
 # nkentseu::math::NkMat2T
 
-
+Une matrice 2 x 2, rangée colonne par colonne : une rotation, une échelle ou un cisaillement en 2D.
 
 `#include "NKMath/NkMat.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKMath : les vecteurs, les matrices et les calculs
 
-### nkentseu::math::NkMat2T::
-
-```cpp
-union
-```
-
-
+## Descriptions des méthodes
 
 ### NkMat2T
 
@@ -239,6 +231,16 @@ void ToRowMajor(T output[4]) const noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Descriptions des types membres
+
+### nkentseu::math::NkMat2T::
+
+```cpp
+union
 ```
 
 

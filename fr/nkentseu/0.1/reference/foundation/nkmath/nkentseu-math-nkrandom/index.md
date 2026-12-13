@@ -4,12 +4,8 @@
 
 `#include "NKMath/NkRandom.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### Instance
 

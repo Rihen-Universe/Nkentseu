@@ -4,108 +4,19 @@ Tableau dynamique : conteneur séquentiel principal du framework.
 
 `#include "NKContainers/Sequential/NkVector.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKContainers
+- Ton premier programme avec NKFileSystem
+- Noge : le rendu temps réel et ses réglages
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- NKRenderer : l'étalonnage des couleurs, après le rendu
+- NKFileSystem : chemins, fichiers et dossiers
+- Les exemples de NKContainers
+- Les exemples de NKFileSystem
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-Type des valeurs stockées dans le conteneur
-
-### AllocatorType
-
-```cpp
-using AllocatorType = Allocator
-```
-
-Type de l'allocateur utilisé pour la gestion mémoire
-
-### SizeType
-
-```cpp
-using SizeType = nk_size
-```
-
-Type utilisé pour représenter la taille et les index
-
-### DifferenceType
-
-```cpp
-using DifferenceType = nkentseu::ptrdiff
-```
-
-Type utilisé pour les différences entre itérateurs
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-Type de référence mutable aux éléments
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-Type de référence constante aux éléments
-
-### Pointer
-
-```cpp
-using Pointer = T *
-```
-
-Type de pointeur mutable vers les éléments
-
-### ConstPointer
-
-```cpp
-using ConstPointer = const T *
-```
-
-Type de pointeur constant vers les éléments
-
-### Iterator
-
-```cpp
-using Iterator = T *
-```
-
-Type d'itérateur mutable (pointeur brut pour performance)
-
-### ConstIterator
-
-```cpp
-using ConstIterator = const T *
-```
-
-Type d'itérateur constant (pointeur constant)
-
-### ReverseIterator
-
-```cpp
-using ReverseIterator = NkReverseIterator<Iterator>
-```
-
-Type d'itérateur inversé mutable
-
-### ConstReverseIterator
-
-```cpp
-using ConstReverseIterator = NkReverseIterator<ConstIterator>
-```
-
-Type d'itérateur inversé constant
+## Descriptions des méthodes
 
 ### NkVector
 
@@ -746,3 +657,101 @@ bool Contains(const T &value) const
 ```
 
 
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+Type des valeurs stockées dans le conteneur
+
+### AllocatorType
+
+```cpp
+using AllocatorType = Allocator
+```
+
+Type de l'allocateur utilisé pour la gestion mémoire
+
+### SizeType
+
+```cpp
+using SizeType = nk_size
+```
+
+Type utilisé pour représenter la taille et les index
+
+### DifferenceType
+
+```cpp
+using DifferenceType = nkentseu::ptrdiff
+```
+
+Type utilisé pour les différences entre itérateurs
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+Type de référence mutable aux éléments
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+Type de référence constante aux éléments
+
+### Pointer
+
+```cpp
+using Pointer = T *
+```
+
+Type de pointeur mutable vers les éléments
+
+### ConstPointer
+
+```cpp
+using ConstPointer = const T *
+```
+
+Type de pointeur constant vers les éléments
+
+### Iterator
+
+```cpp
+using Iterator = T *
+```
+
+Type d'itérateur mutable (pointeur brut pour performance)
+
+### ConstIterator
+
+```cpp
+using ConstIterator = const T *
+```
+
+Type d'itérateur constant (pointeur constant)
+
+### ReverseIterator
+
+```cpp
+using ReverseIterator = NkReverseIterator<Iterator>
+```
+
+Type d'itérateur inversé mutable
+
+### ConstReverseIterator
+
+```cpp
+using ConstReverseIterator = NkReverseIterator<ConstIterator>
+```
+
+Type d'itérateur inversé constant

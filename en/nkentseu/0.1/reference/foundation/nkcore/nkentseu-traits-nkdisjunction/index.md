@@ -4,10 +4,5 @@ Logical disjunction (OR)
 
 `#include "NKCore/NkTraits.h"`
 
-## Hierarchy
-
-- Base classes : NkFalseType
-- Derived classes : nkentseu::traits::NkIsAnyOf
-
-## Members
-
+- Inherits : NkFalseType
+- Inherited by : nkentseu::traits::NkIsAnyOf

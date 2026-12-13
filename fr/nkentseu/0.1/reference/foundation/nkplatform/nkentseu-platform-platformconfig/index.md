@@ -4,12 +4,8 @@ Structure de configuration de plateforme (compile-time)
 
 `#include "NKPlatform/NkPlatformConfig.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### platformName
 
@@ -122,6 +118,8 @@ int cacheLineSize
 ```
 
 Taille d'une ligne de cache CPU en octets
+
+## Descriptions des méthodes
 
 ### PlatformConfig
 

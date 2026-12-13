@@ -1,23 +1,17 @@
 # nkentseu::math::NkMat4T
 
-
+Une matrice 4 x 4, rangée colonne par colonne : la transformation complète d'un objet en 3D (déplacement, rotation,
+échelle), une vue de caméra ou une projection.
 
 `#include "NKMath/NkMat.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKMath
+- NKMath : les vecteurs, les matrices et les calculs
 
-### nkentseu::math::NkMat4T::
-
-```cpp
-union
-```
-
-
+## Descriptions des méthodes
 
 ### NkMat4T
 
@@ -479,6 +473,16 @@ NkMat4T AsRowMajor() const noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Descriptions des types membres
+
+### nkentseu::math::NkMat4T::
+
+```cpp
+union
 ```
 
 

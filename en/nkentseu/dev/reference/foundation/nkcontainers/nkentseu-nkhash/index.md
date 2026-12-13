@@ -4,12 +4,8 @@ Generic hash function for the keys in associative containers
 
 `#include "NKContainers/Functional/NkFuntionV1.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

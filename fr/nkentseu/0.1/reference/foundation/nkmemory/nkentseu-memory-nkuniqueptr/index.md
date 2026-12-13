@@ -4,36 +4,8 @@ Smart pointer à ownership unique avec allocateur personnalisé
 
 `#include "NKMemory/NkUniquePtr.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### element_type
-
-```cpp
-using element_type = T
-```
-
-
-
-### pointer
-
-```cpp
-using pointer = T *
-```
-
-
-
-### deleter_type
-
-```cpp
-using deleter_type = Deleter
-```
-
-
+## Descriptions des méthodes
 
 ### NkUniquePtr
 
@@ -178,3 +150,29 @@ void Swap(NkUniquePtr &other) noexcept
 ```
 
 Échange le contenu avec un autre NkUniquePtr
+
+## Descriptions des types membres
+
+### element_type
+
+```cpp
+using element_type = T
+```
+
+
+
+### pointer
+
+```cpp
+using pointer = T *
+```
+
+
+
+### deleter_type
+
+```cpp
+using deleter_type = Deleter
+```
+
+

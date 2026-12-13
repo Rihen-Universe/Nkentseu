@@ -4,10 +4,5 @@ Vérification de constructibilité par déplacement
 
 `#include "NKCore/NkTraits.h"`
 
-## Hiérarchie
-
-- Classes de base : NkIsCopyConstructible<T>
-- Classes dérivées : nkentseu::traits::NkIsTriviallyMoveConstructible
-
-## Membres
-
+- Hérite de : NkIsCopyConstructible<T>
+- Hérité par : nkentseu::traits::NkIsTriviallyMoveConstructible

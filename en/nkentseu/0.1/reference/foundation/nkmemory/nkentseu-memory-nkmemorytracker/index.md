@@ -4,12 +4,8 @@ O(1) memory leak tracker based on a hash table
 
 `#include "NKMemory/NkTracker.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkMemoryTracker
 
@@ -75,14 +71,6 @@ void DumpLeaks() const noexcept
 
 Formatted dump of all the allocations that were not freed (leaks)
 
-### Stats
-
-```cpp
-struct Stats
-```
-
-Snapshot of the tracker statistics
-
 ### GetStats
 
 ```cpp
@@ -98,3 +86,13 @@ void Clear() noexcept
 ```
 
 Fully resets the tracker (frees all the entries)
+
+## Member type descriptions
+
+### Stats
+
+```cpp
+struct Stats
+```
+
+Snapshot of the tracker statistics

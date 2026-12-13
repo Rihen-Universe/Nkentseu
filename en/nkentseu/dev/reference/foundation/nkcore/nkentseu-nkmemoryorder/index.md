@@ -4,10 +4,7 @@ Memory orders for atomic operations
 
 `#include "NKCore/NkAtomic.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
-
+- NKCore: the basic types and tools

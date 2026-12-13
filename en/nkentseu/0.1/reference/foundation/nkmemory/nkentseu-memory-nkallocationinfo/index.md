@@ -4,12 +4,8 @@ Metadata of an allocation, for tracking
 
 `#include "NKMemory/NkTracker.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### userPtr
 
@@ -106,6 +102,8 @@ nk_uint32 threadId
 ```
 
 ID of the thread that made the allocation
+
+## Method descriptions
 
 ### NkAllocationInfo
 

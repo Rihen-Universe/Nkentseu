@@ -4,12 +4,8 @@ Default hash functor for the keys of NkUnorderedMap
 
 `#include "NKContainers/Associative/NkUnorderedMap.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

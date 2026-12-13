@@ -4,76 +4,14 @@ String builder for efficient concatenations
 
 `#include "NKContainers/String/NkStringBuilder.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKContainers
+- NKContainers: containers, strings and printing
+- The NKContainers examples
 
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-Type used for sizes, indexes and capacities
-
-### ValueType
-
-```cpp
-using ValueType = char
-```
-
-Type of the stored elements (characters)
-
-### Iterator
-
-```cpp
-using Iterator = char *
-```
-
-Modifiable iterator on the internal buffer
-
-### ConstIterator
-
-```cpp
-using ConstIterator = const char *
-```
-
-Constant iterator on the internal buffer
-
-### ReverseIterator
-
-```cpp
-using ReverseIterator = char *
-```
-
-Modifiable reverse iterator
-
-### ConstReverseIterator
-
-```cpp
-using ConstReverseIterator = const char *
-```
-
-Constant reverse iterator
-
-### DEFAULT_CAPACITY
-
-```cpp
-static constexpr SizeType DEFAULT_CAPACITY = 256
-```
-
-Default initial capacity for new builders
-
-### MAX_CAPACITY
-
-```cpp
-static constexpr SizeType MAX_CAPACITY = (SizeType)-1 - 1
-```
-
-Theoretical maximum capacity (avoids overflow in calculations)
+## Method descriptions
 
 ### NkStringBuilder
 
@@ -1378,3 +1316,71 @@ template <typename Container> static NkStringBuilder Join(NkStringView separator
 ```
 
 Joins any container with a separator
+
+## Constant descriptions
+
+### DEFAULT_CAPACITY
+
+```cpp
+static constexpr SizeType DEFAULT_CAPACITY = 256
+```
+
+Default initial capacity for new builders
+
+### MAX_CAPACITY
+
+```cpp
+static constexpr SizeType MAX_CAPACITY = (SizeType)-1 - 1
+```
+
+Theoretical maximum capacity (avoids overflow in calculations)
+
+## Member type descriptions
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+Type used for sizes, indexes and capacities
+
+### ValueType
+
+```cpp
+using ValueType = char
+```
+
+Type of the stored elements (characters)
+
+### Iterator
+
+```cpp
+using Iterator = char *
+```
+
+Modifiable iterator on the internal buffer
+
+### ConstIterator
+
+```cpp
+using ConstIterator = const char *
+```
+
+Constant iterator on the internal buffer
+
+### ReverseIterator
+
+```cpp
+using ReverseIterator = char *
+```
+
+Modifiable reverse iterator
+
+### ConstReverseIterator
+
+```cpp
+using ConstReverseIterator = const char *
+```
+
+Constant reverse iterator

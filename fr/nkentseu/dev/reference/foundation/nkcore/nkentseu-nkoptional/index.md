@@ -4,12 +4,14 @@ Conteneur pour une valeur optionnelle de type T
 
 `#include "NKCore/NkOptional.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKCore
+- NKCore : les types et les outils de base
+- Les exemples de NKCore
+
+## Descriptions des méthodes
 
 ### NkOptional
 

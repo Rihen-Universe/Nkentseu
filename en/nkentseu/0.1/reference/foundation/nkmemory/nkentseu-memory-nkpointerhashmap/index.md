@@ -4,20 +4,8 @@ HashMap optimized for pointer keys and values (void* to void*)
 
 `#include "NKMemory/NkHash.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### NkEntry
-
-```cpp
-struct NkEntry
-```
-
-Key/value pair stored in the hash table
+## Method descriptions
 
 ### NkPointerHashMap
 
@@ -154,3 +142,13 @@ Removes an entry and optionally returns its value
 ```
 
 
+
+## Member type descriptions
+
+### NkEntry
+
+```cpp
+struct NkEntry
+```
+
+Key/value pair stored in the hash table

@@ -4,12 +4,9 @@ Allocateur LIFO avec deallocation du dernier bloc uniquement
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hiérarchie
+- Hérite de : NkAllocator
 
-- Classes de base : NkAllocator
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkStackAllocator
 

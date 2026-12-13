@@ -4,12 +4,8 @@ Removes the first array dimension
 
 `#include "NKCore/NkTraits.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Member type descriptions
 
 ### type
 

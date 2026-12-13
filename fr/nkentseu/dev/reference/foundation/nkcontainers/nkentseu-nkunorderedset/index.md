@@ -4,44 +4,8 @@ Classe template implémentant un ensemble non-ordonné via table de hachage
 
 `#include "NKContainers/Associative/NkUnorderedSet.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = const T &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-
+## Descriptions des méthodes
 
 ### NkUnorderedSet
 
@@ -186,3 +150,37 @@ bool Contains(const T &value) const
 ```
 
 Teste la présence d'un élément dans le UnorderedSet
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = const T &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+

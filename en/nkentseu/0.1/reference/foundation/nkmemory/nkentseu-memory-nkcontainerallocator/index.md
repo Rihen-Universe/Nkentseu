@@ -4,60 +4,9 @@ High-performance allocator for containers and small frequent allocations
 
 `#include "NKMemory/NkContainerAllocator.h"`
 
-## Hierarchy
+- Inherits : NkAllocator
 
-- Base classes : NkAllocator
-- Derived classes : none
-
-## Members
-
-### NK_CONTAINER_CLASS_COUNT
-
-```cpp
-static constexpr nk_uint32 NK_CONTAINER_CLASS_COUNT = 13u
-```
-
-Number of size classes for small allocations (16B to 2048B)
-
-### NK_CONTAINER_LARGE_CLASS
-
-```cpp
-static constexpr nk_uint32 NK_CONTAINER_LARGE_CLASS = 0xFFFFFFFFu
-```
-
-Sentinel value that marks a large allocation (>2KB)
-
-### NK_CONTAINER_SMALL_ALIGNMENT
-
-```cpp
-static constexpr nk_size NK_CONTAINER_SMALL_ALIGNMENT = 16u
-```
-
-Default alignment for small allocations (SIMD compatibility)
-
-### NK_CONTAINER_TLS_CACHE_LIMIT
-
-```cpp
-static constexpr nk_size NK_CONTAINER_TLS_CACHE_LIMIT = 32u
-```
-
-Upper limit of the TLS cache: maximum number of slots cached per thread
-
-### NK_CONTAINER_TLS_CACHE_RETAIN
-
-```cpp
-static constexpr nk_size NK_CONTAINER_TLS_CACHE_RETAIN = 8u
-```
-
-Number of slots kept in the TLS cache after a partial flush
-
-### NkStats
-
-```cpp
-using NkStats = NkContainerAllocatorStats
-```
-
-Alias of the statistics structure (compatibility with existing code)
+## Method descriptions
 
 ### NkContainerAllocator
 
@@ -146,3 +95,55 @@ Resets the allocator: frees all the pages and invalidates the TLS caches
 ```
 
 Gets a thread-safe snapshot of the global statistics
+
+## Constant descriptions
+
+### NK_CONTAINER_CLASS_COUNT
+
+```cpp
+static constexpr nk_uint32 NK_CONTAINER_CLASS_COUNT = 13u
+```
+
+Number of size classes for small allocations (16B to 2048B)
+
+### NK_CONTAINER_LARGE_CLASS
+
+```cpp
+static constexpr nk_uint32 NK_CONTAINER_LARGE_CLASS = 0xFFFFFFFFu
+```
+
+Sentinel value that marks a large allocation (>2KB)
+
+### NK_CONTAINER_SMALL_ALIGNMENT
+
+```cpp
+static constexpr nk_size NK_CONTAINER_SMALL_ALIGNMENT = 16u
+```
+
+Default alignment for small allocations (SIMD compatibility)
+
+### NK_CONTAINER_TLS_CACHE_LIMIT
+
+```cpp
+static constexpr nk_size NK_CONTAINER_TLS_CACHE_LIMIT = 32u
+```
+
+Upper limit of the TLS cache: maximum number of slots cached per thread
+
+### NK_CONTAINER_TLS_CACHE_RETAIN
+
+```cpp
+static constexpr nk_size NK_CONTAINER_TLS_CACHE_RETAIN = 8u
+```
+
+Number of slots kept in the TLS cache after a partial flush
+
+## Member type descriptions
+
+### NkStats
+
+```cpp
+using NkStats = NkContainerAllocatorStats
+```
+
+Alias of the statistics structure (compatibility with existing code)

@@ -4,156 +4,13 @@ Structure template représentant un tableau de taille fixe
 
 `#include "NKContainers/CacheFriendly/NkArray.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Les exemples de NKContainers
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-
-
-### Pointer
-
-```cpp
-using Pointer = T *
-```
-
-
-
-### ConstPointer
-
-```cpp
-using ConstPointer = const T *
-```
-
-
-
-### Iterator
-
-```cpp
-using Iterator = T *
-```
-
-
-
-### ConstIterator
-
-```cpp
-using ConstIterator = const T *
-```
-
-
-
-### ReverseIterator
-
-```cpp
-using ReverseIterator = NkReverseIterator<Iterator>
-```
-
-
-
-### ConstReverseIterator
-
-```cpp
-using ConstReverseIterator = NkReverseIterator<ConstIterator>
-```
-
-
-
-### value_type
-
-```cpp
-using value_type = T
-```
-
-
-
-### size_type
-
-```cpp
-using size_type = usize
-```
-
-
-
-### reference
-
-```cpp
-using reference = T &
-```
-
-
-
-### const_reference
-
-```cpp
-using const_reference = const T &
-```
-
-
-
-### pointer
-
-```cpp
-using pointer = T *
-```
-
-
-
-### const_pointer
-
-```cpp
-using const_pointer = const T *
-```
-
-
-
-### iterator
-
-```cpp
-using iterator = T *
-```
-
-
-
-### const_iterator
-
-```cpp
-using const_iterator = const T *
-```
-
-
+## Descriptions des propriétés
 
 ### mData
 
@@ -162,6 +19,8 @@ T mData[N > 0 ? N : 1]
 ```
 
 Tableau de données brut, exposé publiquement pour aggregate initialization
+
+## Descriptions des méthodes
 
 ### At
 
@@ -450,3 +309,149 @@ void swap(NkArray &other) NKENTSEU_NOEXCEPT
 ```
 
 Alias lowercase de Swap() pour compatibilité STL
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+
+
+### Pointer
+
+```cpp
+using Pointer = T *
+```
+
+
+
+### ConstPointer
+
+```cpp
+using ConstPointer = const T *
+```
+
+
+
+### Iterator
+
+```cpp
+using Iterator = T *
+```
+
+
+
+### ConstIterator
+
+```cpp
+using ConstIterator = const T *
+```
+
+
+
+### ReverseIterator
+
+```cpp
+using ReverseIterator = NkReverseIterator<Iterator>
+```
+
+
+
+### ConstReverseIterator
+
+```cpp
+using ConstReverseIterator = NkReverseIterator<ConstIterator>
+```
+
+
+
+### value_type
+
+```cpp
+using value_type = T
+```
+
+
+
+### size_type
+
+```cpp
+using size_type = usize
+```
+
+
+
+### reference
+
+```cpp
+using reference = T &
+```
+
+
+
+### const_reference
+
+```cpp
+using const_reference = const T &
+```
+
+
+
+### pointer
+
+```cpp
+using pointer = T *
+```
+
+
+
+### const_pointer
+
+```cpp
+using const_pointer = const T *
+```
+
+
+
+### iterator
+
+```cpp
+using iterator = T *
+```
+
+
+
+### const_iterator
+
+```cpp
+using const_iterator = const T *
+```
+
+

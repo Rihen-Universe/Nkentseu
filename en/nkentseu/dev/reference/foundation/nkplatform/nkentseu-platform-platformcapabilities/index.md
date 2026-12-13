@@ -4,12 +4,8 @@ Structure of the platform hardware capabilities (run time)
 
 `#include "NKPlatform/NkPlatformConfig.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### totalPhysicalMemory
 
@@ -114,6 +110,8 @@ bool hasNEON
 ```
 
 NEON support (ARM)
+
+## Method descriptions
 
 ### PlatformCapabilities
 

@@ -4,12 +4,13 @@ LIFO allocator that frees only the last block
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hierarchy
+- Inherits : NkAllocator
 
-- Base classes : NkAllocator
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKMemory: memory, its owners and its allocators
+
+## Method descriptions
 
 ### NkStackAllocator
 

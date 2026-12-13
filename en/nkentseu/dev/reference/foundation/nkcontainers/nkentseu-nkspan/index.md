@@ -4,84 +4,8 @@ Light non-owning view on a contiguous sequence of elements
 
 `#include "NKContainers/Views/NkSpan.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### ElementType
-
-```cpp
-using ElementType = T
-```
-
-Alias of the element type managed by this view
-
-### ValueType
-
-```cpp
-using ValueType = traits::NkRemoveCV<T>
-```
-
-Alias of the value type (without qualifiers)
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-Alias of the type used for sizes and indexes
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-Alias for a modifiable reference to an element
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-Alias for a constant reference to an element
-
-### Pointer
-
-```cpp
-using Pointer = T *
-```
-
-Alias for a modifiable pointer to an element
-
-### ConstPointer
-
-```cpp
-using ConstPointer = const T *
-```
-
-Alias for a constant pointer to an element
-
-### Iterator
-
-```cpp
-using Iterator = T *
-```
-
-Alias for a modifiable iterator (raw pointer)
-
-### ConstIterator
-
-```cpp
-using ConstIterator = const T *
-```
-
-Alias for a constant iterator (const raw pointer)
+## Method descriptions
 
 ### NkSpan
 
@@ -226,3 +150,77 @@ NkSpan Subspan(SizeType offset, SizeType count) const
 ```
 
 Creates a sub-view that starts at 'offset' with 'count' elements
+
+## Member type descriptions
+
+### ElementType
+
+```cpp
+using ElementType = T
+```
+
+Alias of the element type managed by this view
+
+### ValueType
+
+```cpp
+using ValueType = traits::NkRemoveCV<T>
+```
+
+Alias of the value type (without qualifiers)
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+Alias of the type used for sizes and indexes
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+Alias for a modifiable reference to an element
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+Alias for a constant reference to an element
+
+### Pointer
+
+```cpp
+using Pointer = T *
+```
+
+Alias for a modifiable pointer to an element
+
+### ConstPointer
+
+```cpp
+using ConstPointer = const T *
+```
+
+Alias for a constant pointer to an element
+
+### Iterator
+
+```cpp
+using Iterator = T *
+```
+
+Alias for a modifiable iterator (raw pointer)
+
+### ConstIterator
+
+```cpp
+using ConstIterator = const T *
+```
+
+Alias for a constant iterator (const raw pointer)

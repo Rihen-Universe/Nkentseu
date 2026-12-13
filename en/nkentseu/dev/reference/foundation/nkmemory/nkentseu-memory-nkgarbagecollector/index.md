@@ -4,12 +4,12 @@ Thread-safe mark-and-sweep garbage collector with a hash table index
 
 `#include "NKMemory/NkGc.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKMemory: memory, its owners and its allocators
+
+## Method descriptions
 
 ### NkGarbageCollector
 

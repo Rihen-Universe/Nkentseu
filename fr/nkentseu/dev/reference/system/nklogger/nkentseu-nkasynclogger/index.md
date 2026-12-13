@@ -4,12 +4,14 @@ Logger asynchrone avec file d'attente et thread worker dédié
 
 `#include "NKLogger/Sinks/NkAsyncSink.h"`
 
-## Hiérarchie
+- Hérite de : NkLogger
 
-- Classes de base : NkLogger
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKLogger : écrire le journal de ton programme
+- Les exemples de NKLogger
+
+## Descriptions des méthodes
 
 ### NkAsyncLogger
 

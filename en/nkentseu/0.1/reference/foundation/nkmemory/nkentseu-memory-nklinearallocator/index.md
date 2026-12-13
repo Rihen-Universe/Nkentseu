@@ -4,12 +4,9 @@ Linear allocator (bump pointer) for sequential allocations
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hierarchy
+- Inherits : NkAllocator
 
-- Base classes : NkAllocator
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkLinearAllocator
 

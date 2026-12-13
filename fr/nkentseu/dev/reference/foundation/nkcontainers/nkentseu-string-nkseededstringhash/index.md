@@ -4,12 +4,8 @@ Foncteur de hachage paramétrable avec graine.
 
 `#include "NKContainers/String/NkStringHash.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### seed
 
@@ -18,6 +14,8 @@ SeedType seed
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkSeededStringHash
 

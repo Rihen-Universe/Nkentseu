@@ -4,44 +4,8 @@ Type-safe wrapper of NkFixedPoolAllocator with automatic C++ handling
 
 `#include "NKMemory/NkPoolAllocatorTyped.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### PoolType
-
-```cpp
-using PoolType = NkFixedPoolAllocator<BlockSize, NumBlocks>
-```
-
-
-
-### ElementType
-
-```cpp
-using ElementType = T
-```
-
-
-
-### Pointer
-
-```cpp
-using Pointer = T *
-```
-
-
-
-### ConstPointer
-
-```cpp
-using ConstPointer = const T *
-```
-
-
+## Method descriptions
 
 ### NkTypedPool
 
@@ -130,3 +94,37 @@ Tests whether a pointer belongs to this typed pool
 ```
 
 Computes the usage ratio of the pool [0.0 - 1.0]
+
+## Member type descriptions
+
+### PoolType
+
+```cpp
+using PoolType = NkFixedPoolAllocator<BlockSize, NumBlocks>
+```
+
+
+
+### ElementType
+
+```cpp
+using ElementType = T
+```
+
+
+
+### Pointer
+
+```cpp
+using Pointer = T *
+```
+
+
+
+### ConstPointer
+
+```cpp
+using ConstPointer = const T *
+```
+
+

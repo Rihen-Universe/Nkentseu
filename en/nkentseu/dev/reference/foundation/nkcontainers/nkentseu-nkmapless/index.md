@@ -4,12 +4,8 @@ Default comparison functor for NkMap
 
 `#include "NKContainers/Associative/NkMap.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

@@ -4,12 +4,8 @@ Default hash functor for the elements of NkUnorderedSet
 
 `#include "NKContainers/Associative/NkUnorderedSet.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

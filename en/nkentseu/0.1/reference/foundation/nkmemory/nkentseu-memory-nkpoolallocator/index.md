@@ -4,12 +4,9 @@ Pool allocator with fixed-size blocks, all of the same size
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hierarchy
+- Inherits : NkAllocator
 
-- Base classes : NkAllocator
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkPoolAllocator
 

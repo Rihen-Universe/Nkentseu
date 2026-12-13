@@ -1,15 +1,15 @@
 # nkentseu::math::NkRangeT
 
-
+A range of values between a lower and an upper bound: a duration, a random range, a zone on an axis.
 
 `#include "NKMath/NkRange.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKMath: vectors, matrices and math
+
+## Method descriptions
 
 ### NkRangeT
 

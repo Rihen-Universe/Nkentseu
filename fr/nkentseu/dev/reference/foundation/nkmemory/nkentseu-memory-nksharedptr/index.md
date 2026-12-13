@@ -4,20 +4,14 @@
 
 `#include "NKMemory/NkSharedPtr.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKMemory
+- NKMemory : la mémoire, ses propriétaires et ses allocateurs
+- Les exemples de NKMemory
 
-### element_type
-
-```cpp
-using element_type = T
-```
-
-
+## Descriptions des méthodes
 
 ### NkSharedPtr
 
@@ -194,3 +188,13 @@ explicit operator nk_bool() const noexcept
 ```
 
 Conversion explicite en booléen pour tests conditionnels
+
+## Descriptions des types membres
+
+### element_type
+
+```cpp
+using element_type = T
+```
+
+

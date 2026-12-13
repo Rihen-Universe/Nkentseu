@@ -4,20 +4,8 @@ Un chemin UTF-8 en UTF-16 (repli : la page de code locale, comme l'API « A »).
 
 `#include "NKFileSystem/NkFsLarge.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### kMax
-
-```cpp
-static const int kMax = 4096
-```
-
-
+## Descriptions des propriétés
 
 ### w
 
@@ -35,10 +23,22 @@ bool ok = false
 
 
 
+## Descriptions des méthodes
+
 ### NkFsLarge
 
 ```cpp
 explicit NkFsLarge(const char *chemin) noexcept
+```
+
+
+
+## Descriptions des constantes
+
+### kMax
+
+```cpp
+static const int kMax = 4096
 ```
 
 

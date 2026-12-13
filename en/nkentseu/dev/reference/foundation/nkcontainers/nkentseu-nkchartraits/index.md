@@ -4,20 +4,8 @@ Generic traits for character operations
 
 `#include "NKContainers/String/NkBasicString.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### CharType
-
-```cpp
-using CharType = CharT
-```
-
-Alias of the managed character type
+## Method descriptions
 
 ### Null
 
@@ -74,3 +62,13 @@ static inline const CharT *Find(const CharT *str, usize count, CharT ch)
 ```
 
 Looks for the first occurrence of ch in str
+
+## Member type descriptions
+
+### CharType
+
+```cpp
+using CharType = CharT
+```
+
+Alias of the managed character type

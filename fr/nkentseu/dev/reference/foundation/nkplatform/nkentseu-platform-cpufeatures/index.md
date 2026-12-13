@@ -4,28 +4,13 @@ Structure complète des fonctionnalités CPU détectées
 
 `#include "NKPlatform/NkCPUFeatures.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKPlatform : savoir sur quoi tu tournes
+- Les exemples de NKPlatform
 
-### VENDOR_CAPACITY
-
-```cpp
-static constexpr size_t VENDOR_CAPACITY = 32u
-```
-
-Capacité maximale pour la chaîne vendor
-
-### BRAND_CAPACITY
-
-```cpp
-static constexpr size_t BRAND_CAPACITY = 128u
-```
-
-Capacité maximale pour la chaîne brand
+## Descriptions des propriétés
 
 ### vendor
 
@@ -115,6 +100,8 @@ int32_t maxFrequency
 
 Fréquence maximale en MHz (Turbo)
 
+## Descriptions des méthodes
+
 ### Get
 
 ```cpp
@@ -138,3 +125,21 @@ const char *ToString() const
 ```
 
 Obtenir une représentation chaîne pratique (buffer statique interne)
+
+## Descriptions des constantes
+
+### VENDOR_CAPACITY
+
+```cpp
+static constexpr size_t VENDOR_CAPACITY = 32u
+```
+
+Capacité maximale pour la chaîne vendor
+
+### BRAND_CAPACITY
+
+```cpp
+static constexpr size_t BRAND_CAPACITY = 128u
+```
+
+Capacité maximale pour la chaîne brand

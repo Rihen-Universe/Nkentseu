@@ -4,44 +4,21 @@ Dynamic string class with SSO optimization
 
 `#include "NKContainers/String/NkString.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKContainers
+- Your first program with NKTime
+- Your first program with NKFileSystem
+- NKContainers: containers, strings and printing
+- Unkeny: the game interface in detail (reference)
+- NKTime: measure time, say a duration, read the date
+- NKFileSystem: paths, files and directories
+- The NKContainers examples
+- The NKTime examples
+- The NKFileSystem examples
 
-### ValueType
-
-```cpp
-using ValueType = char
-```
-
-Type of the stored elements (characters)
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-Type used for sizes, indexes and capacities
-
-### npos
-
-```cpp
-static constexpr SizeType npos = static_cast<SizeType>(-1)
-```
-
-Special value meaning "not found" or an invalid position
-
-### SSO_SIZE
-
-```cpp
-static constexpr SizeType SSO_SIZE = NK_STRING_SSO_SIZE
-```
-
-Size of the SSO buffer: strings <= this value are stored inline
+## Method descriptions
 
 ### NkString
 
@@ -1010,3 +987,39 @@ uint64 Hash() const noexcept
 ```
 
 Computes a 64-bit hash of the string
+
+## Constant descriptions
+
+### npos
+
+```cpp
+static constexpr SizeType npos = static_cast<SizeType>(-1)
+```
+
+Special value meaning "not found" or an invalid position
+
+### SSO_SIZE
+
+```cpp
+static constexpr SizeType SSO_SIZE = NK_STRING_SSO_SIZE
+```
+
+Size of the SSO buffer: strings <= this value are stored inline
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = char
+```
+
+Type of the stored elements (characters)
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+Type used for sizes, indexes and capacities

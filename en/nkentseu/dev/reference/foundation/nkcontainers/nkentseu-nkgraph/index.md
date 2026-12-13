@@ -4,52 +4,12 @@ Template class implementing a generic graph with vertices and weighted edges
 
 `#include "NKContainers/Specialized/NkGraph.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKContainers: containers, strings and printing
 
-### Edge
-
-```cpp
-struct Edge
-```
-
-Structure representing a weighted edge of the graph
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### VertexList
-
-```cpp
-using VertexList = NkVector<VertexType, Allocator>
-```
-
-
-
-### EdgeList
-
-```cpp
-using EdgeList = NkVector<Edge, Allocator>
-```
-
-
-
-### AdjacencyList
-
-```cpp
-using AdjacencyList = NkHashMap<VertexType, VertexList, Allocator>
-```
-
-
+## Method descriptions
 
 ### NkGraph
 
@@ -178,3 +138,45 @@ template <typename Func> void BFS(const VertexType &start, Func visitor)
 ```
 
 Breadth-first traversal (BFS) with a visit functor
+
+## Member type descriptions
+
+### Edge
+
+```cpp
+struct Edge
+```
+
+Structure representing a weighted edge of the graph
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### VertexList
+
+```cpp
+using VertexList = NkVector<VertexType, Allocator>
+```
+
+
+
+### EdgeList
+
+```cpp
+using EdgeList = NkVector<Edge, Allocator>
+```
+
+
+
+### AdjacencyList
+
+```cpp
+using AdjacencyList = NkHashMap<VertexType, VertexList, Allocator>
+```
+
+

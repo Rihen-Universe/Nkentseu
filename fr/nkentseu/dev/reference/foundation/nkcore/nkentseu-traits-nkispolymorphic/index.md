@@ -4,10 +4,4 @@
 
 `#include "NKCore/NkTraits.h"`
 
-## Hiérarchie
-
-- Classes de base : NkBoolConstant<__is_polymorphic(T)>
-- Classes dérivées : aucune
-
-## Membres
-
+- Hérite de : NkBoolConstant<__is_polymorphic(T)>

@@ -4,12 +4,8 @@ Statistiques mémoire pour une catégorie donnée
 
 `#include "NKMemory/NkTag.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### totalAllocated
 
@@ -50,6 +46,8 @@ float32 fragmentation
 ```
 
 Ratio de fragmentation [0.0 - 1.0] : 0 = parfait, 1 = très fragmenté
+
+## Descriptions des méthodes
 
 ### NkMemoryTagStats
 

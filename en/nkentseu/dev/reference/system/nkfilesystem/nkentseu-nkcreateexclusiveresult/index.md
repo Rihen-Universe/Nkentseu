@@ -4,10 +4,8 @@ Result of NkFileCreateExclusive.
 
 `#include "NKFileSystem/NkFileExclusive.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
-
+- NKFileSystem: paths, files and directories
+- The NKFileSystem examples

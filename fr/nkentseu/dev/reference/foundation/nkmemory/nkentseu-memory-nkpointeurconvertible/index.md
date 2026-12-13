@@ -4,12 +4,8 @@ Vrai si un U* se convertit IMPLICITEMENT en T* (Derivee -> Base, T -> const T)
 
 `#include "NKMemory/NkSharedPtr.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des constantes
 
 ### value
 

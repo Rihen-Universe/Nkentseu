@@ -4,12 +4,8 @@
 
 `#include "NKThreading/NkThreadPool.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkThreadPool
 

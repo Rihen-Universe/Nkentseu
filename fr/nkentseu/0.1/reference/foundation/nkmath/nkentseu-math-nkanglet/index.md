@@ -4,44 +4,8 @@ Classe template pour la manipulation d'angles avec précision configurable
 
 `#include "NKMath/NkAngle.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### PrecisionType
-
-```cpp
-using PrecisionType = Precision
-```
-
-Type de précision utilisé par cette instance
-
-### kEpsilon
-
-```cpp
-static constexpr Precision kEpsilon = sizeof(Precision) == sizeof(float32) ? constants::kCompareAbsEpsilonF : constants::kCompareAbsEpsilonD
-```
-
-Epsilon de comparaison adapté à la précision
-
-### kDegToRad
-
-```cpp
-static constexpr Precision kDegToRad = sizeof(Precision) == sizeof(float32) ? static_cast<Precision>(constants::kPiF / 180.0f) : static_cast<Precision>(constants::kPi / 180.0)
-```
-
-Facteur de conversion degrés → radians pour cette précision
-
-### kRadToDeg
-
-```cpp
-static constexpr Precision kRadToDeg = sizeof(Precision) == sizeof(float32) ? static_cast<Precision>(180.0f / constants::kPiF) : static_cast<Precision>(180.0 / constants::kPi)
-```
-
-Facteur de conversion radians → degrés pour cette précision
+## Descriptions des méthodes
 
 ### NkAngleT
 
@@ -354,3 +318,39 @@ static constexpr usize SerializedSize() noexcept
 ```
 
 Retourne la taille requise pour la sérialisation binaire
+
+## Descriptions des constantes
+
+### kEpsilon
+
+```cpp
+static constexpr Precision kEpsilon = sizeof(Precision) == sizeof(float32) ? constants::kCompareAbsEpsilonF : constants::kCompareAbsEpsilonD
+```
+
+Epsilon de comparaison adapté à la précision
+
+### kDegToRad
+
+```cpp
+static constexpr Precision kDegToRad = sizeof(Precision) == sizeof(float32) ? static_cast<Precision>(constants::kPiF / 180.0f) : static_cast<Precision>(constants::kPi / 180.0)
+```
+
+Facteur de conversion degrés → radians pour cette précision
+
+### kRadToDeg
+
+```cpp
+static constexpr Precision kRadToDeg = sizeof(Precision) == sizeof(float32) ? static_cast<Precision>(180.0f / constants::kPiF) : static_cast<Precision>(180.0 / constants::kPi)
+```
+
+Facteur de conversion radians → degrés pour cette précision
+
+## Descriptions des types membres
+
+### PrecisionType
+
+```cpp
+using PrecisionType = Precision
+```
+
+Type de précision utilisé par cette instance

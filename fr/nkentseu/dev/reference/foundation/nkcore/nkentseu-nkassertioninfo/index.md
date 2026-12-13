@@ -4,12 +4,12 @@ Informations contextuelles capturées lors d'un échec d'assertion
 
 `#include "NKCore/Assert/NkAssertion.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKCore : les types et les outils de base
+
+## Descriptions des propriétés
 
 ### expression
 

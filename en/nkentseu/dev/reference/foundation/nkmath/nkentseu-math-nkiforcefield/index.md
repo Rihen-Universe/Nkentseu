@@ -4,12 +4,9 @@
 
 `#include "NKMath/NkIForceField.h"`
 
-## Hierarchy
+- Inherited by : nkentseu::math::NkUniformForceField
 
-- Base classes : none
-- Derived classes : nkentseu::math::NkUniformForceField
-
-## Members
+## Method descriptions
 
 ### ~NkIForceField
 

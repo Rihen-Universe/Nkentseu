@@ -4,12 +4,14 @@ Null sink that ignores all the log messages.
 
 `#include "NKLogger/Sinks/NkNullSink.h"`
 
-## Hierarchy
+- Inherits : NkISink
 
-- Base classes : NkISink
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKLogger: write the log of your program
+- The NKLogger examples
+
+## Method descriptions
 
 ### NkNullSink
 

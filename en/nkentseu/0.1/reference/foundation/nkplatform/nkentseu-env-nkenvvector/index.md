@@ -4,12 +4,8 @@ Generic dynamic vector container (without the STL)
 
 `#include "NKPlatform/NkEnv.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkEnvVector
 

@@ -4,12 +4,8 @@ Default comparison functor for NkPriorityQueue
 
 `#include "NKContainers/Associative/NkPriorityQueue.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

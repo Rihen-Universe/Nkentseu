@@ -4,20 +4,8 @@ Système de hooks pour profiling mémoire runtime thread-safe
 
 `#include "NKMemory/NkProfiler.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### GlobalStats
-
-```cpp
-struct GlobalStats
-```
-
-Snapshot des statistiques globales de mémoire
+## Descriptions des méthodes
 
 ### SetAllocCallback
 
@@ -82,3 +70,13 @@ static void DumpProfilerStats() noexcept
 ```
 
 Dump formaté des statistiques du profiler
+
+## Descriptions des types membres
+
+### GlobalStats
+
+```cpp
+struct GlobalStats
+```
+
+Snapshot des statistiques globales de mémoire

@@ -4,12 +4,8 @@ Snapshot des statistiques globales de l'allocateur multi-niveaux
 
 `#include "NKMemory/NkMultiLevelAllocator.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### tiny
 
@@ -50,6 +46,8 @@ nk_size largeBytes
 ```
 
 
+
+## Descriptions des méthodes
 
 ### GetFragmentation
 

@@ -4,108 +4,19 @@ Dynamic array: the main sequential container of the framework.
 
 `#include "NKContainers/Sequential/NkVector.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKContainers
+- Your first program with NKFileSystem
+- Noge: real-time rendering and its settings
+- NKContainers: containers, strings and printing
+- NKRenderer: colour grading, after the render
+- NKFileSystem: paths, files and directories
+- The NKContainers examples
+- The NKFileSystem examples
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-Type of the values stored in the container
-
-### AllocatorType
-
-```cpp
-using AllocatorType = Allocator
-```
-
-Type of the allocator used for memory management
-
-### SizeType
-
-```cpp
-using SizeType = nk_size
-```
-
-Type used to represent sizes and indexes
-
-### DifferenceType
-
-```cpp
-using DifferenceType = nkentseu::ptrdiff
-```
-
-Type used for the differences between iterators
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-Type of mutable reference to the elements
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-Type of constant reference to the elements
-
-### Pointer
-
-```cpp
-using Pointer = T *
-```
-
-Type of mutable pointer to the elements
-
-### ConstPointer
-
-```cpp
-using ConstPointer = const T *
-```
-
-Type of constant pointer to the elements
-
-### Iterator
-
-```cpp
-using Iterator = T *
-```
-
-Type of mutable iterator (raw pointer for performance)
-
-### ConstIterator
-
-```cpp
-using ConstIterator = const T *
-```
-
-Type of constant iterator (constant pointer)
-
-### ReverseIterator
-
-```cpp
-using ReverseIterator = NkReverseIterator<Iterator>
-```
-
-Type of mutable reverse iterator
-
-### ConstReverseIterator
-
-```cpp
-using ConstReverseIterator = NkReverseIterator<ConstIterator>
-```
-
-Type of constant reverse iterator
+## Method descriptions
 
 ### NkVector
 
@@ -746,3 +657,101 @@ bool Contains(const T &value) const
 ```
 
 
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+Type of the values stored in the container
+
+### AllocatorType
+
+```cpp
+using AllocatorType = Allocator
+```
+
+Type of the allocator used for memory management
+
+### SizeType
+
+```cpp
+using SizeType = nk_size
+```
+
+Type used to represent sizes and indexes
+
+### DifferenceType
+
+```cpp
+using DifferenceType = nkentseu::ptrdiff
+```
+
+Type used for the differences between iterators
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+Type of mutable reference to the elements
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+Type of constant reference to the elements
+
+### Pointer
+
+```cpp
+using Pointer = T *
+```
+
+Type of mutable pointer to the elements
+
+### ConstPointer
+
+```cpp
+using ConstPointer = const T *
+```
+
+Type of constant pointer to the elements
+
+### Iterator
+
+```cpp
+using Iterator = T *
+```
+
+Type of mutable iterator (raw pointer for performance)
+
+### ConstIterator
+
+```cpp
+using ConstIterator = const T *
+```
+
+Type of constant iterator (constant pointer)
+
+### ReverseIterator
+
+```cpp
+using ReverseIterator = NkReverseIterator<Iterator>
+```
+
+Type of mutable reverse iterator
+
+### ConstReverseIterator
+
+```cpp
+using ConstReverseIterator = NkReverseIterator<ConstIterator>
+```
+
+Type of constant reverse iterator

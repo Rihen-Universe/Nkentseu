@@ -1,15 +1,17 @@
 # nkentseu::math::NkEulerAngle
 
-
+Trois angles qui décrivent une orientation en 3D : le tangage (pitch), le lacet (yaw) et le roulis (roll).
 
 `#include "NKMath/NkEulerAngle.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKMath
+- NKMath : les vecteurs, les matrices et les calculs
+- Les exemples de NKMath
+
+## Descriptions des propriétés
 
 ### pitch
 
@@ -34,6 +36,8 @@ NkAngle roll
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkEulerAngle
 

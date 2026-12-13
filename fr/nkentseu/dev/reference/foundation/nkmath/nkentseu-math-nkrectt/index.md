@@ -1,23 +1,15 @@
 # nkentseu::math::NkRectT
 
-
+Un rectangle aligné sur les axes, en 2D : une zone d'écran, une case de grille, une boîte de collision simple.
 
 `#include "NKMath/NkRectangle.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKMath : les vecteurs, les matrices et les calculs
 
-### nkentseu::math::NkRectT::
-
-```cpp
-union
-```
-
-
+## Descriptions des méthodes
 
 ### NkRectT
 
@@ -119,6 +111,16 @@ template <typename U> bool Contains(const NkVec2T<U> &point) const
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Descriptions des types membres
+
+### nkentseu::math::NkRectT::
+
+```cpp
+union
 ```
 
 

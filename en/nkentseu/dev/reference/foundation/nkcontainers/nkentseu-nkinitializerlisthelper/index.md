@@ -4,12 +4,8 @@ Internal helper for construction from an argument list
 
 `#include "NKContainers/Iterators/NkInitializerList.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### storage
 
@@ -18,6 +14,8 @@ T storage[N]
 ```
 
 
+
+## Method descriptions
 
 ### NkInitializerListHelper
 

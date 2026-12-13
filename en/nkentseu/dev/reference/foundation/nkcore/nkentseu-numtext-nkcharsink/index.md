@@ -4,12 +4,8 @@
 
 `#include "NKCore/Text/NkNumberToText.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### buf
 
@@ -34,6 +30,8 @@ usize len
 ```
 
 
+
+## Method descriptions
 
 ### NkCharSink
 

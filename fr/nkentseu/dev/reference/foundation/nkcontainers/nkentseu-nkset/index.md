@@ -4,60 +4,17 @@ Classe template implémentant un ensemble ordonné via arbre Rouge-Noir
 
 `#include "NKContainers/Associative/NkSet.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKPlatform
+- Ton premier programme avec NKContainers
+- NKPlatform : savoir sur quoi tu tournes
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Les exemples de NKPlatform
+- Les exemples de NKContainers
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-
-
-### Iterator
-
-```cpp
-class Iterator
-```
-
-Itérateur bidirectionnel pour parcourir les éléments triés du Set
-
-### ConstIterator
-
-```cpp
-using ConstIterator = Iterator
-```
-
-Alias pour l'itérateur en lecture seule
+## Descriptions des méthodes
 
 ### NkSet
 
@@ -242,3 +199,53 @@ bool Erase(const T &value)
 ```
 
 Supprime un élément par valeur si présent dans le Set
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+
+
+### Iterator
+
+```cpp
+class Iterator
+```
+
+Itérateur bidirectionnel pour parcourir les éléments triés du Set
+
+### ConstIterator
+
+```cpp
+using ConstIterator = Iterator
+```
+
+Alias pour l'itérateur en lecture seule

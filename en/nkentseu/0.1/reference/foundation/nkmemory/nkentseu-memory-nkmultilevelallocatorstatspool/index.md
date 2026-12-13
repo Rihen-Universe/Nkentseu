@@ -4,12 +4,8 @@ Statistics for one pool tier
 
 `#include "NKMemory/NkMultiLevelAllocator.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### allocated
 
@@ -34,6 +30,8 @@ float32 usage
 ```
 
 
+
+## Method descriptions
 
 ### NkMultiLevelAllocatorStatsPool
 

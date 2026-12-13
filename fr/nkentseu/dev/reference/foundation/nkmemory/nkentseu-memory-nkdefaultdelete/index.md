@@ -4,12 +4,8 @@ Deleter par défaut pour objets uniques (non-tableaux)
 
 `#include "NKMemory/NkUniquePtr.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### allocator
 
@@ -18,6 +14,8 @@ NkAllocator *allocator
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkDefaultDelete
 

@@ -4,12 +4,13 @@
 
 `#include "NKThreading/Synchronization/NkReaderWriterLock.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKThreading : plusieurs fils d'exécution en sécurité
+- Les exemples de NKThreading
+
+## Descriptions des méthodes
 
 ### NkWriteLock
 

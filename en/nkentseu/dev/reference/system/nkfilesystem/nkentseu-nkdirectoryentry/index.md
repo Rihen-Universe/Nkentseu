@@ -4,12 +4,14 @@
 
 `#include "NKFileSystem/NkDirectory.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKFileSystem
+- NKFileSystem: paths, files and directories
+- The NKFileSystem examples
+
+## Property descriptions
 
 ### Name
 
@@ -66,6 +68,8 @@ nk_int64 ModificationTime
 ```
 
 
+
+## Method descriptions
 
 ### NkDirectoryEntry
 

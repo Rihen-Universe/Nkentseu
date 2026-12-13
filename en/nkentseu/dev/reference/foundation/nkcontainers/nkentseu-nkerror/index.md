@@ -4,12 +4,8 @@ Tag to build an error result
 
 `#include "NKContainers/Utilities/NkResult.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### error
 
@@ -18,6 +14,8 @@ E error
 ```
 
 
+
+## Method descriptions
 
 ### NkError
 

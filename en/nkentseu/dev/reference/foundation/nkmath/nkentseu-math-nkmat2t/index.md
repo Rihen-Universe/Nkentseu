@@ -1,23 +1,15 @@
 # nkentseu::math::NkMat2T
 
-
+A 2 x 2 matrix, stored column by column: a rotation, a scale or a shear in 2D.
 
 `#include "NKMath/NkMat.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKMath: vectors, matrices and math
 
-### nkentseu::math::NkMat2T::
-
-```cpp
-union
-```
-
-
+## Method descriptions
 
 ### NkMat2T
 
@@ -239,6 +231,16 @@ void ToRowMajor(T output[4]) const noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Member type descriptions
+
+### nkentseu::math::NkMat2T::
+
+```cpp
+union
 ```
 
 

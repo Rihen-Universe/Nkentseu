@@ -4,10 +4,4 @@ Checks whether a type T is a Nkentseu sequential container (Begin/End but no Key
 
 `#include "NKContainers/NkContainersApi.h"`
 
-## Hierarchy
-
-- Base classes : NkBoolConstant<NkHasBeginEnd_v<T> && !NkIsAssociativeContainer_v<T>>
-- Derived classes : none
-
-## Members
-
+- Inherits : NkBoolConstant<NkHasBeginEnd_v<T> && !NkIsAssociativeContainer_v<T>>

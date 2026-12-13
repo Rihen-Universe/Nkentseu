@@ -4,12 +4,8 @@ Semantic version information (Major.Minor.Patch)
 
 `#include "NKCore/NkPlatform.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### major
 

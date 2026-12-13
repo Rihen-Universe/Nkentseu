@@ -4,12 +4,14 @@ Structure légère pour la représentation de couleurs en flottants [0,1]
 
 `#include "NKMath/NkColor.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKMath
+- NKMath : les vecteurs, les matrices et les calculs
+- Les exemples de NKMath
+
+## Descriptions des propriétés
 
 ### r
 
@@ -43,21 +45,7 @@ float32 a
 
 
 
-### kOneOver255
-
-```cpp
-static constexpr float32 kOneOver255 = 1.0f / 255.0f
-```
-
-Constante pour conversion entier → flottant : 1/255
-
-### k255
-
-```cpp
-static constexpr float32 k255 = 255.0f
-```
-
-Constante pour conversion flottant → entier : 255
+## Descriptions des méthodes
 
 ### NkColorF
 
@@ -642,3 +630,21 @@ NkColorF SoftLight(const NkColorF &other) const noexcept
 ```
 
 
+
+## Descriptions des constantes
+
+### kOneOver255
+
+```cpp
+static constexpr float32 kOneOver255 = 1.0f / 255.0f
+```
+
+Constante pour conversion entier → flottant : 1/255
+
+### k255
+
+```cpp
+static constexpr float32 k255 = 255.0f
+```
+
+Constante pour conversion flottant → entier : 255

@@ -4,12 +4,9 @@ Main class of the logging system, with support for several sinks.
 
 `#include "NKLogger/NkLogger.h"`
 
-## Hierarchy
+- Inherited by : nkentseu::NkLog, nkentseu::NkAsyncLogger
 
-- Base classes : none
-- Derived classes : nkentseu::NkLog, nkentseu::NkAsyncLogger
-
-## Members
+## Method descriptions
 
 ### NkLogger
 

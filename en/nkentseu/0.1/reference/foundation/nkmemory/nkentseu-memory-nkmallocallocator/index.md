@@ -4,12 +4,9 @@ Allocator that uses malloc/free with platform alignment
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hierarchy
+- Inherits : NkAllocator
 
-- Base classes : NkAllocator
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkMallocAllocator
 

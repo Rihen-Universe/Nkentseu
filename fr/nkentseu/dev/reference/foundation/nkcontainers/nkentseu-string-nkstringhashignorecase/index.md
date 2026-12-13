@@ -4,12 +4,8 @@ Foncteur de hachage insensible à la casse pour NkUnorderedMap.
 
 `#include "NKContainers/String/NkStringHash.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### operator()
 

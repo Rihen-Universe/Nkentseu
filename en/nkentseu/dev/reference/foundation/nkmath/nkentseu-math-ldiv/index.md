@@ -4,12 +4,8 @@ Result structure for a 64-bit integer division with remainder
 
 `#include "NKMath/NkFunctions.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### quot
 

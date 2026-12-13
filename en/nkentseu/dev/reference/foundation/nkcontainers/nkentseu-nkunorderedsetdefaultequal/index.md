@@ -4,12 +4,8 @@ Default equality comparison functor for the elements
 
 `#include "NKContainers/Associative/NkUnorderedSet.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

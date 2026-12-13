@@ -4,12 +4,16 @@ Spinlock avec backoff exponentiel pour réduire la contention
 
 `#include "NKCore/NkAtomic.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKThreading
+- NKCore : les types et les outils de base
+- NKThreading : plusieurs fils d'exécution en sécurité
+- Les exemples de NKCore
+- Les exemples de NKThreading
+
+## Descriptions des méthodes
 
 ### NkSpinLock
 

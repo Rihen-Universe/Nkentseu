@@ -4,20 +4,8 @@
 
 `#include "NKTime/NkTimeZone.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### NkKind
-
-```cpp
-enum class NkKind : uint8
-```
-
-
+## Descriptions des méthodes
 
 ### GetLocal
 
@@ -130,3 +118,13 @@ NKTIME_NODISCARD bool operator!=(const NkTimeZone &o) const noexcept
 ```
 
 Inégalité : inverse de operator==
+
+## Descriptions des énumérations
+
+### NkKind
+
+```cpp
+enum class NkKind : uint8
+```
+
+

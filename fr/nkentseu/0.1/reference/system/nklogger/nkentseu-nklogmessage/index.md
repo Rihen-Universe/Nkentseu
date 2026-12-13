@@ -4,12 +4,8 @@ Représentation complète d'un message de log avec métadonnées
 
 `#include "NKLogger/NkLogMessage.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### timestamp
 
@@ -82,6 +78,8 @@ NkString functionName
 ```
 
 Nom de la fonction/méthode émettrice
+
+## Descriptions des méthodes
 
 ### NkLogMessage
 

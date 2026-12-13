@@ -4,12 +4,8 @@
 
 `#include "NKMath/NkWaterSurface.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### waves
 

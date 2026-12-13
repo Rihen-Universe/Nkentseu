@@ -4,60 +4,9 @@ Allocateur haute performance pour conteneurs et petites allocations fréquentes
 
 `#include "NKMemory/NkContainerAllocator.h"`
 
-## Hiérarchie
+- Hérite de : NkAllocator
 
-- Classes de base : NkAllocator
-- Classes dérivées : aucune
-
-## Membres
-
-### NK_CONTAINER_CLASS_COUNT
-
-```cpp
-static constexpr nk_uint32 NK_CONTAINER_CLASS_COUNT = 13u
-```
-
-Nombre de size classes pour petites allocations (16B à 2048B)
-
-### NK_CONTAINER_LARGE_CLASS
-
-```cpp
-static constexpr nk_uint32 NK_CONTAINER_LARGE_CLASS = 0xFFFFFFFFu
-```
-
-Valeur sentinel pour indiquer une allocation large (>2KB)
-
-### NK_CONTAINER_SMALL_ALIGNMENT
-
-```cpp
-static constexpr nk_size NK_CONTAINER_SMALL_ALIGNMENT = 16u
-```
-
-Alignement par défaut pour les petites allocations (compatibilité SIMD)
-
-### NK_CONTAINER_TLS_CACHE_LIMIT
-
-```cpp
-static constexpr nk_size NK_CONTAINER_TLS_CACHE_LIMIT = 32u
-```
-
-Limite supérieure du cache TLS : nombre max de slots mis en cache par thread
-
-### NK_CONTAINER_TLS_CACHE_RETAIN
-
-```cpp
-static constexpr nk_size NK_CONTAINER_TLS_CACHE_RETAIN = 8u
-```
-
-Nombre de slots conservés dans le cache TLS après flush partiel
-
-### NkStats
-
-```cpp
-using NkStats = NkContainerAllocatorStats
-```
-
-Alias pour la structure de stats (compatibilité avec code existant)
+## Descriptions des méthodes
 
 ### NkContainerAllocator
 
@@ -146,3 +95,55 @@ Réinitialise l'allocateur : libère toutes les pages et invalide les caches TLS
 ```
 
 Obtient un snapshot thread-safe des statistiques globales
+
+## Descriptions des constantes
+
+### NK_CONTAINER_CLASS_COUNT
+
+```cpp
+static constexpr nk_uint32 NK_CONTAINER_CLASS_COUNT = 13u
+```
+
+Nombre de size classes pour petites allocations (16B à 2048B)
+
+### NK_CONTAINER_LARGE_CLASS
+
+```cpp
+static constexpr nk_uint32 NK_CONTAINER_LARGE_CLASS = 0xFFFFFFFFu
+```
+
+Valeur sentinel pour indiquer une allocation large (>2KB)
+
+### NK_CONTAINER_SMALL_ALIGNMENT
+
+```cpp
+static constexpr nk_size NK_CONTAINER_SMALL_ALIGNMENT = 16u
+```
+
+Alignement par défaut pour les petites allocations (compatibilité SIMD)
+
+### NK_CONTAINER_TLS_CACHE_LIMIT
+
+```cpp
+static constexpr nk_size NK_CONTAINER_TLS_CACHE_LIMIT = 32u
+```
+
+Limite supérieure du cache TLS : nombre max de slots mis en cache par thread
+
+### NK_CONTAINER_TLS_CACHE_RETAIN
+
+```cpp
+static constexpr nk_size NK_CONTAINER_TLS_CACHE_RETAIN = 8u
+```
+
+Nombre de slots conservés dans le cache TLS après flush partiel
+
+## Descriptions des types membres
+
+### NkStats
+
+```cpp
+using NkStats = NkContainerAllocatorStats
+```
+
+Alias pour la structure de stats (compatibilité avec code existant)

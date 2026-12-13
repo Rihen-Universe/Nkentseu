@@ -4,44 +4,21 @@ Classe de chaîne dynamique avec optimisation SSO
 
 `#include "NKContainers/String/NkString.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKContainers
+- Ton premier programme avec NKTime
+- Ton premier programme avec NKFileSystem
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Unkeny : l'interface du jeu en détail (référence)
+- NKTime : mesurer le temps, dire une durée, lire la date
+- NKFileSystem : chemins, fichiers et dossiers
+- Les exemples de NKContainers
+- Les exemples de NKTime
+- Les exemples de NKFileSystem
 
-### ValueType
-
-```cpp
-using ValueType = char
-```
-
-Type des éléments stockés (caractères)
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-Type utilisé pour les tailles, indices et capacités
-
-### npos
-
-```cpp
-static constexpr SizeType npos = static_cast<SizeType>(-1)
-```
-
-Valeur spéciale représentant "non trouvé" ou position invalide
-
-### SSO_SIZE
-
-```cpp
-static constexpr SizeType SSO_SIZE = NK_STRING_SSO_SIZE
-```
-
-Taille du buffer SSO : chaînes <= cette valeur stockées inline
+## Descriptions des méthodes
 
 ### NkString
 
@@ -1010,3 +987,39 @@ uint64 Hash() const noexcept
 ```
 
 Calcule un hash 64 bits de la chaîne
+
+## Descriptions des constantes
+
+### npos
+
+```cpp
+static constexpr SizeType npos = static_cast<SizeType>(-1)
+```
+
+Valeur spéciale représentant "non trouvé" ou position invalide
+
+### SSO_SIZE
+
+```cpp
+static constexpr SizeType SSO_SIZE = NK_STRING_SSO_SIZE
+```
+
+Taille du buffer SSO : chaînes <= cette valeur stockées inline
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = char
+```
+
+Type des éléments stockés (caractères)
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+Type utilisé pour les tailles, indices et capacités

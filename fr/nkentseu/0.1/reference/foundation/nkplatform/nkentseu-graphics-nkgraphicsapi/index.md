@@ -4,10 +4,7 @@ Types d'API graphiques supportées
 
 `#include "NKPlatform/NkCGXDetect.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
-
+- NKRenderer : les variantes du TAA et le SSAO au centre du texel

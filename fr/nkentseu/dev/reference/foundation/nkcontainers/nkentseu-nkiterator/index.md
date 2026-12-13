@@ -4,52 +4,8 @@ Itérateur mutable pour conteneurs NKContainers
 
 `#include "NKContainers/Iterators/NkIterator.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### Pointer
-
-```cpp
-using Pointer = T *
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-
-
-### DifferenceType
-
-```cpp
-using DifferenceType = nkentseu::ptrdiff
-```
-
-
-
-### IteratorCategory
-
-```cpp
-using IteratorCategory = Category
-```
-
-
+## Descriptions des méthodes
 
 ### NkIterator
 
@@ -223,6 +179,48 @@ template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIt
 
 ```cpp
 template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *> [[nodiscard]] bool operator>=(const NkIterator &other) const NKENTSEU_NOEXCEPT
+```
+
+
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### Pointer
+
+```cpp
+using Pointer = T *
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+
+
+### DifferenceType
+
+```cpp
+using DifferenceType = nkentseu::ptrdiff
+```
+
+
+
+### IteratorCategory
+
+```cpp
+using IteratorCategory = Category
 ```
 
 

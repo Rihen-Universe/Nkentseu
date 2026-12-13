@@ -4,20 +4,14 @@
 
 `#include "NKThreading/NkFuture.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKThreading
+- NKThreading: several threads, safely
+- The NKThreading examples
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-Type of the value held by this future.
+## Method descriptions
 
 ### NkFuture
 
@@ -98,3 +92,13 @@ Waits until the result is ready (no time limit).
 ```
 
 Waits until the result is ready, with a time limit.
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+Type of the value held by this future.

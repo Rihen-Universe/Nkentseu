@@ -4,12 +4,8 @@
 
 `#include "NKFileSystem/NkFileWatcher.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### Type
 
@@ -42,6 +38,8 @@ nk_int64 Timestamp
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkFileChangeEvent
 

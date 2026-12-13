@@ -1,23 +1,15 @@
 # nkentseu::math::NkMat3T
 
-
+Une matrice 3 x 3, rangée colonne par colonne : une rotation ou une échelle en 3D, sans translation.
 
 `#include "NKMath/NkMat.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKMath : les vecteurs, les matrices et les calculs
 
-### nkentseu::math::NkMat3T::
-
-```cpp
-union
-```
-
-
+## Descriptions des méthodes
 
 ### NkMat3T
 
@@ -247,6 +239,16 @@ void ToRowMajor(T output[9]) const noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Descriptions des types membres
+
+### nkentseu::math::NkMat3T::
+
+```cpp
+union
 ```
 
 

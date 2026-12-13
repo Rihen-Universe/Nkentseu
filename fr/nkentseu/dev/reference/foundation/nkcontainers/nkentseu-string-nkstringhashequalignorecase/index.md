@@ -4,12 +4,8 @@ Comparateur d'égalité insensible à la casse.
 
 `#include "NKContainers/String/NkStringHash.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### operator()
 

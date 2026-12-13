@@ -4,12 +4,8 @@ Compile-time trait that tells whether F can be called with Args...
 
 `#include "NKCore/NkInvoke.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Constant descriptions
 
 ### value
 

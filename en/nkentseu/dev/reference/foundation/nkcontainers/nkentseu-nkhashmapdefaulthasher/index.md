@@ -4,12 +4,8 @@ Default hash functor for the keys of NkHashMap
 
 `#include "NKContainers/Associative/NkHashMap.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

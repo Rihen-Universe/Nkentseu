@@ -1,23 +1,15 @@
 # nkentseu::math::NkVec4T
 
-
+Un vecteur à quatre composantes : une couleur avec sa transparence, ou un point en coordonnées homogènes.
 
 `#include "NKMath/NkVec.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKMath : les vecteurs, les matrices et les calculs
 
-### nkentseu::math::NkVec4T::
-
-```cpp
-union
-```
-
-
+## Descriptions des méthodes
 
 ### NkVec4T
 
@@ -879,6 +871,16 @@ void wzy(const NkVec3T<T> &vector)
 
 ```cpp
 void wzy(float32 newW, float32 newZ, float32 newY)
+```
+
+
+
+## Descriptions des types membres
+
+### nkentseu::math::NkVec4T::
+
+```cpp
+union
 ```
 
 

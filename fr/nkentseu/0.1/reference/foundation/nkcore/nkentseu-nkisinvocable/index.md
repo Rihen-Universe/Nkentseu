@@ -4,12 +4,8 @@ Trait compile-time pour vérifier si F est invocable avec Args...
 
 `#include "NKCore/NkInvoke.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des constantes
 
 ### value
 

@@ -4,20 +4,15 @@ Allocateur arena avec support de markers pour libération partielle
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hiérarchie
+- Hérite de : NkAllocator
 
-- Classes de base : NkAllocator
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKMemory
+- NKMemory : la mémoire, ses propriétaires et ses allocateurs
+- Les exemples de NKMemory
 
-### Marker
-
-```cpp
-using Marker = SizeType
-```
-
-
+## Descriptions des méthodes
 
 ### NkArenaAllocator
 
@@ -98,3 +93,13 @@ void FreeToMarker(Marker marker) noexcept
 ```
 
 Libère toutes les allocations après le marker
+
+## Descriptions des types membres
+
+### Marker
+
+```cpp
+using Marker = SizeType
+```
+
+

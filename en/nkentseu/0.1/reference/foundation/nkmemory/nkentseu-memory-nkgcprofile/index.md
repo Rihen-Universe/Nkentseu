@@ -4,12 +4,8 @@ Profile of a garbage collector managed by the system
 
 `#include "NKMemory/NKMemory.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### Id
 
@@ -50,6 +46,8 @@ nk_bool IsDefault
 ```
 
 
+
+## Method descriptions
 
 ### NkGcProfile
 

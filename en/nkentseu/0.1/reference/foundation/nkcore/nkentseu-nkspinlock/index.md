@@ -4,12 +4,8 @@ Spin lock with exponential backoff to reduce contention
 
 `#include "NKCore/NkAtomic.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkSpinLock
 

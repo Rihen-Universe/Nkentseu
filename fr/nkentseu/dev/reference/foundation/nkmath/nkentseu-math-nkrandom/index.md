@@ -1,15 +1,17 @@
 # nkentseu::math::NkRandom
 
-
+Le générateur de nombres au hasard partagé par tout le programme : entiers, flottants, vecteurs, couleurs.
 
 `#include "NKMath/NkRandom.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKMath
+- NKMath : les vecteurs, les matrices et les calculs
+- Les exemples de NKMath
+
+## Descriptions des méthodes
 
 ### Instance
 

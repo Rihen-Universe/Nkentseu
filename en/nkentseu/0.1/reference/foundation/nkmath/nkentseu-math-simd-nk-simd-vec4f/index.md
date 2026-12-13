@@ -4,12 +4,8 @@ Fallback: struct of 4 floats when SIMD is not available
 
 `#include "NKMath/NkSIMD.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### data
 
@@ -18,6 +14,8 @@ nk_float32 data[4]
 ```
 
 
+
+## Method descriptions
 
 ### operator[]
 

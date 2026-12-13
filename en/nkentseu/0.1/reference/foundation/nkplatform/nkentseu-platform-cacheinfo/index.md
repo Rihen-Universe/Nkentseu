@@ -4,12 +4,8 @@ Information about the CPU cache hierarchy
 
 `#include "NKPlatform/NkCPUFeatures.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### lineSize
 
@@ -50,6 +46,8 @@ int32_t l3Size
 ```
 
 L3 cache size in KB
+
+## Method descriptions
 
 ### CacheInfo
 

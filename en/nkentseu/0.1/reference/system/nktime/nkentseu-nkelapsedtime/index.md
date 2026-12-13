@@ -4,12 +4,8 @@
 
 `#include "NKTime/NkElapsedTime.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### nanoseconds
 
@@ -42,6 +38,8 @@ float64 seconds
 ```
 
 
+
+## Method descriptions
 
 ### NkElapsedTime
 

@@ -4,84 +4,13 @@ Liste doublement chaînée : conteneur séquentiel à insertion/suppression O(1)
 
 `#include "NKContainers/Sequential/NkDoubleList.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Les exemples de NKContainers
 
-### Iterator
-
-```cpp
-class Iterator
-```
-
-Itérateur mutable pour parcours bidirectionnel de la liste
-
-### ConstIterator
-
-```cpp
-class ConstIterator
-```
-
-Itérateur constant pour parcours bidirectionnel en lecture seule
-
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-Type des valeurs stockées dans le conteneur
-
-### AllocatorType
-
-```cpp
-using AllocatorType = Allocator
-```
-
-Type de l'allocateur utilisé pour la gestion mémoire
-
-### SizeType
-
-```cpp
-using SizeType = nk_size
-```
-
-Type utilisé pour représenter la taille et les index
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-Type de référence mutable aux éléments
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-Type de référence constante aux éléments
-
-### ReverseIterator
-
-```cpp
-using ReverseIterator = NkReverseIterator<Iterator>
-```
-
-Type d'itérateur inversé mutable
-
-### ConstReverseIterator
-
-```cpp
-using ConstReverseIterator = NkReverseIterator<ConstIterator>
-```
-
-Type d'itérateur inversé constant
+## Descriptions des méthodes
 
 ### NkDoubleList
 
@@ -434,3 +363,77 @@ void Swap(NkDoubleList &other) NKENTSEU_NOEXCEPT
 ```
 
 Échange le contenu de cette liste avec une autre en O(1)
+
+## Descriptions des types membres
+
+### Iterator
+
+```cpp
+class Iterator
+```
+
+Itérateur mutable pour parcours bidirectionnel de la liste
+
+### ConstIterator
+
+```cpp
+class ConstIterator
+```
+
+Itérateur constant pour parcours bidirectionnel en lecture seule
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+Type des valeurs stockées dans le conteneur
+
+### AllocatorType
+
+```cpp
+using AllocatorType = Allocator
+```
+
+Type de l'allocateur utilisé pour la gestion mémoire
+
+### SizeType
+
+```cpp
+using SizeType = nk_size
+```
+
+Type utilisé pour représenter la taille et les index
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+Type de référence mutable aux éléments
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+Type de référence constante aux éléments
+
+### ReverseIterator
+
+```cpp
+using ReverseIterator = NkReverseIterator<Iterator>
+```
+
+Type d'itérateur inversé mutable
+
+### ConstReverseIterator
+
+```cpp
+using ConstReverseIterator = NkReverseIterator<ConstIterator>
+```
+
+Type d'itérateur inversé constant

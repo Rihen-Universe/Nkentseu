@@ -4,12 +4,12 @@ Classe template implémentant un arbre B (B-Tree) auto-équilibré
 
 `#include "NKContainers/Associative/NkBTree.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKContainers : les conteneurs, les chaînes et l'affichage
+
+## Descriptions des méthodes
 
 ### NkBTree
 

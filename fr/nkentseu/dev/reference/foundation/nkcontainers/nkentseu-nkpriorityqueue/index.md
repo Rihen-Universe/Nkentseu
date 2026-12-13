@@ -4,44 +4,14 @@ Classe template implémentant une file de priorité par tas binaire
 
 `#include "NKContainers/Associative/NkPriorityQueue.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKContainers
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Les exemples de NKContainers
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-
+## Descriptions des méthodes
 
 ### NkPriorityQueue
 
@@ -170,3 +140,37 @@ void Swap(NkPriorityQueue &other) NKENTSEU_NOEXCEPT
 ```
 
 Échange le contenu de cette file avec une autre en temps constant
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+

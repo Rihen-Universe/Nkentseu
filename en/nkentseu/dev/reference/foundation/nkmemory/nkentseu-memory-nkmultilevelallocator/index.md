@@ -4,52 +4,9 @@ Multi-level allocator with smart dispatch by size
 
 `#include "NKMemory/NkMultiLevelAllocator.h"`
 
-## Hierarchy
+- Inherits : NkAllocator
 
-- Base classes : NkAllocator
-- Derived classes : none
-
-## Members
-
-### TINY_SIZE
-
-```cpp
-static constexpr nk_size TINY_SIZE = 64
-```
-
-Maximum size of the TINY tier (1-64 bytes)
-
-### TINY_COUNT
-
-```cpp
-static constexpr nk_size TINY_COUNT = 4096
-```
-
-Number of blocks in the TINY pool
-
-### SMALL_SIZE
-
-```cpp
-static constexpr nk_size SMALL_SIZE = 1024
-```
-
-Maximum size of the SMALL tier (65-1024 bytes)
-
-### SMALL_COUNT
-
-```cpp
-static constexpr nk_size SMALL_COUNT = 1024
-```
-
-Number of blocks in the SMALL pool
-
-### MEDIUM_THRESHOLD
-
-```cpp
-static constexpr nk_size MEDIUM_THRESHOLD = 1 * 1024 * 1024
-```
-
-Upper threshold of the MEDIUM tier (1KB-1MB)
+## Method descriptions
 
 ### NkMultiLevelAllocator
 
@@ -131,6 +88,8 @@ void DumpStats() const noexcept
 
 Formatted dump of the statistics for debugging
 
+## Enumeration descriptions
+
 ### NkAllocTier
 
 ```cpp
@@ -138,3 +97,45 @@ enum class NkAllocTier : nk_uint8
 ```
 
 Identifier of the allocation tier used for dispatch
+
+## Constant descriptions
+
+### TINY_SIZE
+
+```cpp
+static constexpr nk_size TINY_SIZE = 64
+```
+
+Maximum size of the TINY tier (1-64 bytes)
+
+### TINY_COUNT
+
+```cpp
+static constexpr nk_size TINY_COUNT = 4096
+```
+
+Number of blocks in the TINY pool
+
+### SMALL_SIZE
+
+```cpp
+static constexpr nk_size SMALL_SIZE = 1024
+```
+
+Maximum size of the SMALL tier (65-1024 bytes)
+
+### SMALL_COUNT
+
+```cpp
+static constexpr nk_size SMALL_COUNT = 1024
+```
+
+Number of blocks in the SMALL pool
+
+### MEDIUM_THRESHOLD
+
+```cpp
+static constexpr nk_size MEDIUM_THRESHOLD = 1 * 1024 * 1024
+```
+
+Upper threshold of the MEDIUM tier (1KB-1MB)

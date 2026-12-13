@@ -4,12 +4,8 @@ Template générique pour limites numériques (non spécialisé par défaut)
 
 `#include "NKCore/NkLimits.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des constantes
 
 ### is_specialized
 

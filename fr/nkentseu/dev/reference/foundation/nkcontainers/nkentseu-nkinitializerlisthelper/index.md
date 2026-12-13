@@ -4,12 +4,8 @@ Helper interne pour construction depuis liste d'arguments
 
 `#include "NKContainers/Iterators/NkInitializerList.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### storage
 
@@ -18,6 +14,8 @@ T storage[N]
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkInitializerListHelper
 

@@ -4,12 +4,13 @@
 
 `#include "NKFileSystem/NkFileSystem.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKFileSystem : chemins, fichiers et dossiers
+- Les exemples de NKFileSystem
+
+## Descriptions des propriétés
 
 ### IsReadOnly
 
@@ -82,6 +83,8 @@ nk_int64 LastWriteTime
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkFileAttributes
 

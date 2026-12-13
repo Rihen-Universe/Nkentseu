@@ -4,20 +4,8 @@ Classe compacte pour la manipulation de couleurs RGBA sur 32 bits
 
 `#include "NKMath/NkColor.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### kOneOver255
-
-```cpp
-static constexpr float32 kOneOver255 = 1.0f / 255.0f
-```
-
-Constante pour conversion flottante → entier : 1/255
+## Descriptions des propriétés
 
 ### r
 
@@ -50,6 +38,8 @@ uint8 a
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkColor
 
@@ -418,6 +408,16 @@ static NkColor GrayValue(int32 v, int32 alpha = 255) noexcept
 ```
 
 Crée une couleur grise avec valeur et alpha personnalisés
+
+## Descriptions des constantes
+
+### kOneOver255
+
+```cpp
+static constexpr float32 kOneOver255 = 1.0f / 255.0f
+```
+
+Constante pour conversion flottante → entier : 1/255
 
 ### White
 

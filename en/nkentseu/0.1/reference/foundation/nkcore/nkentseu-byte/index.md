@@ -4,20 +4,8 @@ Type-safe wrapper for bitwise operations on bytes
 
 `#include "NKCore/NkTypes.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### Value
-
-```cpp
-enum Value : uint8
-```
-
-Predefined hexadecimal values for convenience
+## Property descriptions
 
 ### value
 
@@ -26,6 +14,8 @@ uint8 value
 ```
 
 Raw stored value
+
+## Method descriptions
 
 ### Byte
 
@@ -106,3 +96,13 @@ template <typename T> constexpr explicit operator T() const noexcept
 ```
 
 Explicit conversion operator to any type
+
+## Enumeration descriptions
+
+### Value
+
+```cpp
+enum Value : uint8
+```
+
+Predefined hexadecimal values for convenience

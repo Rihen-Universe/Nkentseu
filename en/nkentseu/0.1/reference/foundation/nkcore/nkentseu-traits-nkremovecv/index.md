@@ -4,12 +4,8 @@ Removes the const and volatile qualifiers
 
 `#include "NKCore/NkTraits.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Member type descriptions
 
 ### type
 

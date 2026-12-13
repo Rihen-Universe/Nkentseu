@@ -4,12 +4,8 @@
 
 `#include "NKTime/NkTimeSpan.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkTimeSpan
 

@@ -4,76 +4,14 @@ Builder de chaînes pour concaténations efficaces
 
 `#include "NKContainers/String/NkStringBuilder.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKContainers
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Les exemples de NKContainers
 
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-Type utilisé pour les tailles, indices et capacités
-
-### ValueType
-
-```cpp
-using ValueType = char
-```
-
-Type des éléments stockés (caractères)
-
-### Iterator
-
-```cpp
-using Iterator = char *
-```
-
-Itérateur modifiable sur le buffer interne
-
-### ConstIterator
-
-```cpp
-using ConstIterator = const char *
-```
-
-Itérateur constant sur le buffer interne
-
-### ReverseIterator
-
-```cpp
-using ReverseIterator = char *
-```
-
-Itérateur inverse modifiable
-
-### ConstReverseIterator
-
-```cpp
-using ConstReverseIterator = const char *
-```
-
-Itérateur inverse constant
-
-### DEFAULT_CAPACITY
-
-```cpp
-static constexpr SizeType DEFAULT_CAPACITY = 256
-```
-
-Capacité initiale par défaut pour les nouveaux builders
-
-### MAX_CAPACITY
-
-```cpp
-static constexpr SizeType MAX_CAPACITY = (SizeType)-1 - 1
-```
-
-Capacité maximale théorique (évite overflow lors des calculs)
+## Descriptions des méthodes
 
 ### NkStringBuilder
 
@@ -1378,3 +1316,71 @@ template <typename Container> static NkStringBuilder Join(NkStringView separator
 ```
 
 Joint un conteneur quelconque avec un séparateur
+
+## Descriptions des constantes
+
+### DEFAULT_CAPACITY
+
+```cpp
+static constexpr SizeType DEFAULT_CAPACITY = 256
+```
+
+Capacité initiale par défaut pour les nouveaux builders
+
+### MAX_CAPACITY
+
+```cpp
+static constexpr SizeType MAX_CAPACITY = (SizeType)-1 - 1
+```
+
+Capacité maximale théorique (évite overflow lors des calculs)
+
+## Descriptions des types membres
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+Type utilisé pour les tailles, indices et capacités
+
+### ValueType
+
+```cpp
+using ValueType = char
+```
+
+Type des éléments stockés (caractères)
+
+### Iterator
+
+```cpp
+using Iterator = char *
+```
+
+Itérateur modifiable sur le buffer interne
+
+### ConstIterator
+
+```cpp
+using ConstIterator = const char *
+```
+
+Itérateur constant sur le buffer interne
+
+### ReverseIterator
+
+```cpp
+using ReverseIterator = char *
+```
+
+Itérateur inverse modifiable
+
+### ConstReverseIterator
+
+```cpp
+using ConstReverseIterator = const char *
+```
+
+Itérateur inverse constant

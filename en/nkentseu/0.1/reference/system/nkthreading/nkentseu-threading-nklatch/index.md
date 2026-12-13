@@ -4,12 +4,8 @@
 
 `#include "NKThreading/Synchronization/NkLatch.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkLatch
 

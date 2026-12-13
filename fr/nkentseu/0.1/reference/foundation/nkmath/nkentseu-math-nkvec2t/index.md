@@ -4,20 +4,8 @@
 
 `#include "NKMath/NkVec.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### nkentseu::math::NkVec2T::
-
-```cpp
-union
-```
-
-
+## Descriptions des méthodes
 
 ### NkVec2T
 
@@ -447,6 +435,16 @@ static constexpr NkVec2T UnitY() noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Descriptions des types membres
+
+### nkentseu::math::NkVec2T::
+
+```cpp
+union
 ```
 
 

@@ -4,20 +4,8 @@
 
 `#include "NKMath/NkMat.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### nkentseu::math::NkMat4T::
-
-```cpp
-union
-```
-
-
+## Descriptions des méthodes
 
 ### NkMat4T
 
@@ -479,6 +467,16 @@ NkMat4T AsRowMajor() const noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Descriptions des types membres
+
+### nkentseu::math::NkMat4T::
+
+```cpp
+union
 ```
 
 

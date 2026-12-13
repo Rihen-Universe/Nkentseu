@@ -4,12 +4,8 @@ Instant du calendrier, décomposé. Champs déjà séparés parce que c'est sous
 
 `#include "NKTime/NkSystemClock.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### year
 

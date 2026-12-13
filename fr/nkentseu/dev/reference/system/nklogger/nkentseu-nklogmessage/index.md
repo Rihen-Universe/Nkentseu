@@ -4,12 +4,13 @@ Représentation complète d'un message de log avec métadonnées
 
 `#include "NKLogger/NkLogMessage.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKLogger : écrire le journal de ton programme
+- Les exemples de NKLogger
+
+## Descriptions des propriétés
 
 ### timestamp
 
@@ -82,6 +83,8 @@ NkString functionName
 ```
 
 Nom de la fonction/méthode émettrice
+
+## Descriptions des méthodes
 
 ### NkLogMessage
 

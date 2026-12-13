@@ -1,15 +1,16 @@
 # nkentseu::NkAtomic
 
-Class template for atomic operations on a type T
+A value that several threads read and change without conflict.
 
 `#include "NKCore/NkAtomic.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKCore: the basic types and tools
+- The NKCore examples
+
+## Method descriptions
 
 ### NkAtomic
 

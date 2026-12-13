@@ -1,15 +1,17 @@
 # nkentseu::math::NkRandom
 
-
+The random number generator shared by the whole program: integers, floats, vectors, colors.
 
 `#include "NKMath/NkRandom.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKMath
+- NKMath: vectors, matrices and math
+- The NKMath examples
+
+## Method descriptions
 
 ### Instance
 

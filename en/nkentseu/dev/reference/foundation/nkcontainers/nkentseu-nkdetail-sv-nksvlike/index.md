@@ -4,10 +4,4 @@
 
 `#include "NKContainers/String/NkStringView.h"`
 
-## Hierarchy
-
-- Base classes : ::nkentseu::traits::NkFalseType
-- Derived classes : none
-
-## Members
-
+- Inherits : ::nkentseu::traits::NkFalseType

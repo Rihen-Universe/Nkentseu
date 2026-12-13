@@ -4,12 +4,8 @@ Propriétés de formatage, issues du mini-langage de spécification.
 
 `#include "NKContainers/String/NkFormat.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### fill
 
@@ -90,6 +86,8 @@ NkStringView raw
 ```
 
 
+
+## Descriptions des méthodes
 
 ### HasWidth
 

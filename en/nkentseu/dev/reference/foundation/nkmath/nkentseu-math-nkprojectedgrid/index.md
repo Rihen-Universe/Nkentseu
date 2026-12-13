@@ -4,12 +4,8 @@
 
 `#include "NKMath/NkProjectedGrid.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### visible
 

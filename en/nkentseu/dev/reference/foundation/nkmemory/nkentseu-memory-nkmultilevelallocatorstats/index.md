@@ -4,12 +4,8 @@ Snapshot of the global statistics of the multi-level allocator
 
 `#include "NKMemory/NkMultiLevelAllocator.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### tiny
 
@@ -50,6 +46,8 @@ nk_size largeBytes
 ```
 
 
+
+## Method descriptions
 
 ### GetFragmentation
 

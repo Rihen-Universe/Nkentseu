@@ -4,52 +4,14 @@ Classe template implémentant un adaptateur de file FIFO (First In First Out)
 
 `#include "NKContainers/Adapters/NkQueue.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKContainers
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Les exemples de NKContainers
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-
-
-### ContainerType
-
-```cpp
-using ContainerType = Container
-```
-
-
+## Descriptions des méthodes
 
 ### NkQueue
 
@@ -194,3 +156,45 @@ void Swap(NkQueue &other) NKENTSEU_NOEXCEPT
 ```
 
 Échange le contenu de cette file avec une autre en temps constant
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+
+
+### ContainerType
+
+```cpp
+using ContainerType = Container
+```
+
+

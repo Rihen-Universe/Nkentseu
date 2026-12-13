@@ -4,60 +4,12 @@ Classe template implémentant une table de hachage non-ordonnée avec chaînage 
 
 `#include "NKContainers/Associative/NkUnorderedMap.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKContainers : les conteneurs, les chaînes et l'affichage
 
-### KeyType
-
-```cpp
-using KeyType = Key
-```
-
-
-
-### MappedType
-
-```cpp
-using MappedType = Value
-```
-
-
-
-### ValueType
-
-```cpp
-using ValueType = NkPair<const Key, Value>
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = ValueType &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const ValueType &
-```
-
-
+## Descriptions des méthodes
 
 ### NkUnorderedMap
 
@@ -378,3 +330,53 @@ ConstIterator cend() const
 ```
 
 Alias lowercase de CEnd() pour compatibilité STL
+
+## Descriptions des types membres
+
+### KeyType
+
+```cpp
+using KeyType = Key
+```
+
+
+
+### MappedType
+
+```cpp
+using MappedType = Value
+```
+
+
+
+### ValueType
+
+```cpp
+using ValueType = NkPair<const Key, Value>
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = ValueType &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const ValueType &
+```
+
+

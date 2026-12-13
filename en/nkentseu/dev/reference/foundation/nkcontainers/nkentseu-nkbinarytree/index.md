@@ -4,36 +4,12 @@ Template class representing a generic binary search tree
 
 `#include "NKContainers/Associative/NkBinaryTree.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKContainers: containers, strings and printing
 
-### Node
-
-```cpp
-struct Node
-```
-
-Internal structure representing a node of the tree
-
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
+## Method descriptions
 
 ### NkBinaryTree
 
@@ -186,3 +162,29 @@ bool IsBalanced() const
 ```
 
 Checks whether the tree respects the AVL balance criterion
+
+## Member type descriptions
+
+### Node
+
+```cpp
+struct Node
+```
+
+Internal structure representing a node of the tree
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+

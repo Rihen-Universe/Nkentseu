@@ -4,12 +4,9 @@ Implémentation concrète du bloc de contrôle pour un type T
 
 `#include "NKMemory/NkSharedPtr.h"`
 
-## Hiérarchie
+- Hérite de : NkSharedControlBlockBase
 
-- Classes de base : NkSharedControlBlockBase
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkSharedControlBlock
 

@@ -4,12 +4,8 @@ Snapshot des statistiques mémoire globales
 
 `#include "NKMemory/NKMemory.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### liveBytes
 
@@ -42,6 +38,8 @@ nk_size totalAllocations
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkMemoryStats
 

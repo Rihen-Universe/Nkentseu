@@ -4,12 +4,13 @@ Dynamically allocated character string (without the STL)
 
 `#include "NKPlatform/NkEnv.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKPlatform: know what you run on
+- NKPlatform examples
+
+## Method descriptions
 
 ### NkEnvString
 

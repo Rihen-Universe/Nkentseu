@@ -4,12 +4,10 @@ Sink pour l'écriture persistante des messages de log dans un fichier
 
 `#include "NKLogger/Sinks/NkFileSink.h"`
 
-## Hiérarchie
+- Hérite de : NkISink
+- Hérité par : nkentseu::NkDailyFileSink, nkentseu::NkRotatingFileSink
 
-- Classes de base : NkISink
-- Classes dérivées : nkentseu::NkDailyFileSink, nkentseu::NkRotatingFileSink
-
-## Membres
+## Descriptions des méthodes
 
 ### NkFileSink
 

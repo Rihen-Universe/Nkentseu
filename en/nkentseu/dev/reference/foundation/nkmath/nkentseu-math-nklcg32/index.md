@@ -4,12 +4,15 @@
 
 `#include "NKMath/NkRandom.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKMath
+- NKMath: vectors, matrices and math
+- Unkeny: game events in detail (reference)
+- The NKMath examples
+
+## Method descriptions
 
 ### NkLcg32
 

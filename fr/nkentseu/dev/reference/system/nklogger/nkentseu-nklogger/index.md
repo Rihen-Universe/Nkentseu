@@ -4,12 +4,15 @@ Classe principale du système de logging avec support multi-sink
 
 `#include "NKLogger/NkLogger.h"`
 
-## Hiérarchie
+- Hérité par : nkentseu::NkLog, nkentseu::NkAsyncLogger
 
-- Classes de base : aucune
-- Classes dérivées : nkentseu::NkLog, nkentseu::NkAsyncLogger
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKLogger
+- NKLogger : écrire le journal de ton programme
+- Les exemples de NKLogger
+
+## Descriptions des méthodes
 
 ### NkLogger
 

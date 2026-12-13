@@ -4,76 +4,14 @@ Template class implementing an ordered map using a Red-Black tree
 
 `#include "NKContainers/Associative/NkMap.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKContainers
+- NKContainers: containers, strings and printing
+- The NKContainers examples
 
-### KeyType
-
-```cpp
-using KeyType = Key
-```
-
-
-
-### MappedType
-
-```cpp
-using MappedType = Value
-```
-
-
-
-### ValueType
-
-```cpp
-using ValueType = NkPair<const Key, Value>
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = ValueType &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const ValueType &
-```
-
-
-
-### Iterator
-
-```cpp
-class Iterator
-```
-
-Bidirectional iterator to visit the sorted elements of the Map
-
-### ConstIterator
-
-```cpp
-using ConstIterator = Iterator
-```
-
-Alias for the read-only iterator
+## Method descriptions
 
 ### NkMap
 
@@ -362,3 +300,69 @@ Value &operator[](const Key &key)
 ```
 
 Access operator by key that inserts automatically if the key is missing
+
+## Member type descriptions
+
+### KeyType
+
+```cpp
+using KeyType = Key
+```
+
+
+
+### MappedType
+
+```cpp
+using MappedType = Value
+```
+
+
+
+### ValueType
+
+```cpp
+using ValueType = NkPair<const Key, Value>
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = ValueType &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const ValueType &
+```
+
+
+
+### Iterator
+
+```cpp
+class Iterator
+```
+
+Bidirectional iterator to visit the sorted elements of the Map
+
+### ConstIterator
+
+```cpp
+using ConstIterator = Iterator
+```
+
+Alias for the read-only iterator

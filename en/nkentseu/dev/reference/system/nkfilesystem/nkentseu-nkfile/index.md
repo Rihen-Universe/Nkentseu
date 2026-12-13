@@ -4,12 +4,14 @@
 
 `#include "NKFileSystem/NkFile.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKFileSystem
+- NKFileSystem: paths, files and directories
+- The NKFileSystem examples
+
+## Method descriptions
 
 ### NkFile
 

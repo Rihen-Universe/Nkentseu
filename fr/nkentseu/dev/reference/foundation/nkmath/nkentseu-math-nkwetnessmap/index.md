@@ -4,12 +4,8 @@
 
 `#include "NKMath/NkWetnessMap.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### material
 
@@ -18,6 +14,8 @@ NkWetMaterial material
 ```
 
 
+
+## Descriptions des méthodes
 
 ### Create
 

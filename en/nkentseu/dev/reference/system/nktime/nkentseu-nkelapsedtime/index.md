@@ -4,12 +4,14 @@
 
 `#include "NKTime/NkElapsedTime.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKTime
+- NKTime: measure time, say a duration, read the date
+- The NKTime examples
+
+## Property descriptions
 
 ### nanoseconds
 
@@ -42,6 +44,8 @@ float64 seconds
 ```
 
 
+
+## Method descriptions
 
 ### NkElapsedTime
 

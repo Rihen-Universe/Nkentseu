@@ -4,12 +4,8 @@ Foncteur de hachage par défaut pour les éléments de NkUnorderedSet
 
 `#include "NKContainers/Associative/NkUnorderedSet.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### operator()
 

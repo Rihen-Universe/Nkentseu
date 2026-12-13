@@ -4,28 +4,8 @@
 
 `#include "NKCore/NkVariant.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### kTypeCount
-
-```cpp
-static constexpr nk_size kTypeCount = sizeof...(Ts)
-```
-
-Number of types this variant supports
-
-### kNpos
-
-```cpp
-static constexpr nk_size kNpos = static_cast<nk_size>(-1)
-```
-
-Marker value for an invalid index (like std::variant::npos)
+## Method descriptions
 
 ### NkVariant
 
@@ -210,3 +190,21 @@ void Swap(NkVariant &other)
 ```
 
 Swaps the content of this variant with another one
+
+## Constant descriptions
+
+### kTypeCount
+
+```cpp
+static constexpr nk_size kTypeCount = sizeof...(Ts)
+```
+
+Number of types this variant supports
+
+### kNpos
+
+```cpp
+static constexpr nk_size kNpos = static_cast<nk_size>(-1)
+```
+
+Marker value for an invalid index (like std::variant::npos)

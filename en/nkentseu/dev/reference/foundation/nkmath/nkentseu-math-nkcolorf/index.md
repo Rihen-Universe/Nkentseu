@@ -4,12 +4,14 @@ Light structure for colors stored as floats in [0,1]
 
 `#include "NKMath/NkColor.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKMath
+- NKMath: vectors, matrices and math
+- The NKMath examples
+
+## Property descriptions
 
 ### r
 
@@ -43,21 +45,7 @@ float32 a
 
 
 
-### kOneOver255
-
-```cpp
-static constexpr float32 kOneOver255 = 1.0f / 255.0f
-```
-
-Constant to convert integer to float: 1/255
-
-### k255
-
-```cpp
-static constexpr float32 k255 = 255.0f
-```
-
-Constant to convert float to integer: 255
+## Method descriptions
 
 ### NkColorF
 
@@ -642,3 +630,21 @@ NkColorF SoftLight(const NkColorF &other) const noexcept
 ```
 
 
+
+## Constant descriptions
+
+### kOneOver255
+
+```cpp
+static constexpr float32 kOneOver255 = 1.0f / 255.0f
+```
+
+Constant to convert integer to float: 1/255
+
+### k255
+
+```cpp
+static constexpr float32 k255 = 255.0f
+```
+
+Constant to convert float to integer: 255

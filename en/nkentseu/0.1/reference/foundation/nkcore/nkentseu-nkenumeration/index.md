@@ -4,20 +4,8 @@ Type-safe wrapper for enumerations with optional operations
 
 `#include "NKCore/NkEnumeration.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### BASE_TYPE
-
-```cpp
-using BASE_TYPE = BaseType
-```
-
-Alias of the underlying integer type
+## Method descriptions
 
 ### NkEnumeration
 
@@ -106,3 +94,13 @@ bool operator!=(const EnumType &other) const noexcept
 ```
 
 Inequality with an enum value
+
+## Member type descriptions
+
+### BASE_TYPE
+
+```cpp
+using BASE_TYPE = BaseType
+```
+
+Alias of the underlying integer type

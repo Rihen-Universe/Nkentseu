@@ -4,12 +4,8 @@ Weak, non-owning reference to an object managed by a NkSharedPtr
 
 `#include "NKMemory/NkSharedPtr.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkWeakPtr
 

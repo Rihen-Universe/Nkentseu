@@ -4,60 +4,8 @@ Adapter to iterate in reverse order
 
 `#include "NKContainers/Iterators/NkIterator.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### Traits
-
-```cpp
-using Traits = NkIteratorTraits<Iterator>
-```
-
-
-
-### ValueType
-
-```cpp
-using ValueType = typename Traits::ValueType
-```
-
-
-
-### Pointer
-
-```cpp
-using Pointer = typename Traits::Pointer
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = typename Traits::Reference
-```
-
-
-
-### DifferenceType
-
-```cpp
-using DifferenceType = typename Traits::DifferenceType
-```
-
-
-
-### IteratorCategory
-
-```cpp
-using IteratorCategory = typename Traits::IteratorCategory
-```
-
-
+## Method descriptions
 
 ### NkReverseIterator
 
@@ -215,6 +163,56 @@ template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandom
 
 ```cpp
 template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *> [[nodiscard]] bool operator>=(const NkReverseIterator &other) const NKENTSEU_NOEXCEPT
+```
+
+
+
+## Member type descriptions
+
+### Traits
+
+```cpp
+using Traits = NkIteratorTraits<Iterator>
+```
+
+
+
+### ValueType
+
+```cpp
+using ValueType = typename Traits::ValueType
+```
+
+
+
+### Pointer
+
+```cpp
+using Pointer = typename Traits::Pointer
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = typename Traits::Reference
+```
+
+
+
+### DifferenceType
+
+```cpp
+using DifferenceType = typename Traits::DifferenceType
+```
+
+
+
+### IteratorCategory
+
+```cpp
+using IteratorCategory = typename Traits::IteratorCategory
 ```
 
 

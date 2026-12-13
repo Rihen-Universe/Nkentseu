@@ -1,23 +1,15 @@
 # nkentseu::math::NkVec2T
 
-
+Un vecteur à deux composantes : une position, une direction, une taille ou des coordonnées de texture en 2D.
 
 `#include "NKMath/NkVec.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKMath : les vecteurs, les matrices et les calculs
 
-### nkentseu::math::NkVec2T::
-
-```cpp
-union
-```
-
-
+## Descriptions des méthodes
 
 ### NkVec2T
 
@@ -447,6 +439,16 @@ static constexpr NkVec2T UnitY() noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Descriptions des types membres
+
+### nkentseu::math::NkVec2T::
+
+```cpp
+union
 ```
 
 

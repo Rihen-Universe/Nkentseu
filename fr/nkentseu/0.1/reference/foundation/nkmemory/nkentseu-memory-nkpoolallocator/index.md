@@ -4,12 +4,9 @@ Allocateur de pool à blocs fixes de taille identique
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hiérarchie
+- Hérite de : NkAllocator
 
-- Classes de base : NkAllocator
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkPoolAllocator
 

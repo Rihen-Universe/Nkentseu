@@ -4,12 +4,8 @@ Hash functor that can be set with a seed.
 
 `#include "NKContainers/String/NkStringHash.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### seed
 
@@ -18,6 +14,8 @@ SeedType seed
 ```
 
 
+
+## Method descriptions
 
 ### NkSeededStringHash
 

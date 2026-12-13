@@ -4,60 +4,13 @@ Template class implementing a fixed-capacity FIFO circular buffer
 
 `#include "NKContainers/CacheFriendly/NkRingBuffer.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKContainers: containers, strings and printing
+- The NKContainers examples
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-
-
-### Pointer
-
-```cpp
-using Pointer = T *
-```
-
-
-
-### ConstPointer
-
-```cpp
-using ConstPointer = const T *
-```
-
-
+## Method descriptions
 
 ### NkRingBuffer
 
@@ -282,3 +235,53 @@ void Swap(NkRingBuffer &other) NKENTSEU_NOEXCEPT
 ```
 
 Swaps the content of this buffer with another one in constant time
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+
+
+### Pointer
+
+```cpp
+using Pointer = T *
+```
+
+
+
+### ConstPointer
+
+```cpp
+using ConstPointer = const T *
+```
+
+

@@ -4,12 +4,8 @@ Fonction de hachage générique pour les clés dans les conteneurs associatifs
 
 `#include "NKContainers/Functional/NkFuntionV1.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### operator()
 

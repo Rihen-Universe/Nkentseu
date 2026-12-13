@@ -4,12 +4,8 @@ Class template for atomic operations on a type T
 
 `#include "NKCore/NkAtomic.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkAtomic
 

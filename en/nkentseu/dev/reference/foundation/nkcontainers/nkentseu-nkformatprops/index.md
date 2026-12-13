@@ -4,12 +4,8 @@ Formatting properties, coming from the specification mini-language.
 
 `#include "NKContainers/String/NkFormat.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### fill
 
@@ -90,6 +86,8 @@ NkStringView raw
 ```
 
 
+
+## Method descriptions
 
 ### HasWidth
 

@@ -4,12 +4,14 @@ A calendar instant, split into parts. The fields are already separate because th
 
 `#include "NKTime/NkSystemClock.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKTime
+- NKTime: measure time, say a duration, read the date
+- The NKTime examples
+
+## Property descriptions
 
 ### year
 

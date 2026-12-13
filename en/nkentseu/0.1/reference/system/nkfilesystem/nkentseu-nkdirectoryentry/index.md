@@ -4,12 +4,8 @@
 
 `#include "NKFileSystem/NkDirectory.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### Name
 
@@ -66,6 +62,8 @@ nk_int64 ModificationTime
 ```
 
 
+
+## Method descriptions
 
 ### NkDirectoryEntry
 

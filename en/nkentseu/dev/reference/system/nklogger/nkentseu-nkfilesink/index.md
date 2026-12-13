@@ -4,12 +4,16 @@ Sink that writes the log messages in a file.
 
 `#include "NKLogger/Sinks/NkFileSink.h"`
 
-## Hierarchy
+- Inherits : NkISink
+- Inherited by : nkentseu::NkDailyFileSink, nkentseu::NkRotatingFileSink
 
-- Base classes : NkISink
-- Derived classes : nkentseu::NkDailyFileSink, nkentseu::NkRotatingFileSink
+## Tutorials
 
-## Members
+- Your first program with NKLogger
+- NKLogger: write the log of your program
+- The NKLogger examples
+
+## Method descriptions
 
 ### NkFileSink
 

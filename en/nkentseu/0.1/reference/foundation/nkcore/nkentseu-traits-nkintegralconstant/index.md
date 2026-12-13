@@ -4,36 +4,9 @@ Compile-time representation of an integral constant
 
 `#include "NKCore/NkTraits.h"`
 
-## Hierarchy
+- Inherited by : nkentseu::traits::NkBitSize
 
-- Base classes : none
-- Derived classes : nkentseu::traits::NkBitSize
-
-## Members
-
-### value
-
-```cpp
-static constexpr T value = V
-```
-
-Stored constant value
-
-### value_type
-
-```cpp
-using value_type = T
-```
-
-Type of the value
-
-### type
-
-```cpp
-using type = NkIntegralConstant<T, V>
-```
-
-Type of this instantiation
+## Method descriptions
 
 ### operator type-parameter-0-0
 
@@ -50,3 +23,31 @@ constexpr value_type operator()() const noexcept
 ```
 
 Call operator that gets the value
+
+## Constant descriptions
+
+### value
+
+```cpp
+static constexpr T value = V
+```
+
+Stored constant value
+
+## Member type descriptions
+
+### value_type
+
+```cpp
+using value_type = T
+```
+
+Type of the value
+
+### type
+
+```cpp
+using type = NkIntegralConstant<T, V>
+```
+
+Type of this instantiation

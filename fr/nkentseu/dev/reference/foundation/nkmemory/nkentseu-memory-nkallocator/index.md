@@ -4,36 +4,16 @@ Interface publique pour tous les allocateurs mémoire
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hiérarchie
+- Hérite de : NkAllocatorBase
+- Hérité par : nkentseu::memory::NkNewAllocator, nkentseu::memory::NkMallocAllocator, nkentseu::memory::NkVirtualAllocator, nkentseu::memory::NkLinearAllocator, nkentseu::memory::NkArenaAllocator, nkentseu::memory::NkStackAllocator, nkentseu::memory::NkPoolAllocator, nkentseu::memory::NkFreeListAllocator, nkentseu::memory::NkBuddyAllocator, nkentseu::memory::NkContainerAllocator, nkentseu::memory::NkMultiLevelAllocator, nkentseu::memory::NkFixedPoolAllocator, nkentseu::memory::NkVariablePoolAllocator
 
-- Classes de base : NkAllocatorBase
-- Classes dérivées : nkentseu::memory::NkNewAllocator, nkentseu::memory::NkMallocAllocator, nkentseu::memory::NkVirtualAllocator, nkentseu::memory::NkLinearAllocator, nkentseu::memory::NkArenaAllocator, nkentseu::memory::NkStackAllocator, nkentseu::memory::NkPoolAllocator, nkentseu::memory::NkFreeListAllocator, nkentseu::memory::NkBuddyAllocator, nkentseu::memory::NkContainerAllocator, nkentseu::memory::NkMultiLevelAllocator, nkentseu::memory::NkFixedPoolAllocator, nkentseu::memory::NkVariablePoolAllocator
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKMemory
+- NKMemory : la mémoire, ses propriétaires et ses allocateurs
+- Les exemples de NKMemory
 
-### Pointer
-
-```cpp
-using Pointer = void *
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = nk_size
-```
-
-
-
-### AlignType
-
-```cpp
-using AlignType = nk_size
-```
-
-
+## Descriptions des méthodes
 
 ### NkAllocator
 
@@ -162,3 +142,29 @@ template <typename T> [[nodiscard]] T *As(Pointer ptr) const noexcept
 ```
 
 Cast type-safe d'un Pointer vers un type spécifique
+
+## Descriptions des types membres
+
+### Pointer
+
+```cpp
+using Pointer = void *
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = nk_size
+```
+
+
+
+### AlignType
+
+```cpp
+using AlignType = nk_size
+```
+
+

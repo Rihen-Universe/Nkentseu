@@ -4,20 +4,9 @@
 
 `#include "NKFileSystem/NkFileWatcher.h"`
 
-## Hiérarchie
+- Hérite de : NkFileWatcherCallback
 
-- Classes de base : NkFileWatcherCallback
-- Classes dérivées : aucune
-
-## Membres
-
-### CallbackFunc
-
-```cpp
-using CallbackFunc = void (*)(const NkFileChangeEvent &)
-```
-
-Type de fonction callback compatible C-style.
+## Descriptions des propriétés
 
 ### OnChanged
 
@@ -26,6 +15,8 @@ CallbackFunc OnChanged
 ```
 
 Pointeur vers la fonction callback utilisateur.
+
+## Descriptions des méthodes
 
 ### NkSimpleFileWatcher
 
@@ -66,3 +57,13 @@ bool IsWatching() const
 ```
 
 Vérifie l'état de surveillance (délègue à mWatcher.IsWatching()).
+
+## Descriptions des types membres
+
+### CallbackFunc
+
+```cpp
+using CallbackFunc = void (*)(const NkFileChangeEvent &)
+```
+
+Type de fonction callback compatible C-style.

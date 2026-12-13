@@ -4,68 +4,14 @@ Vue de chaîne non-possessive en lecture seule
 
 `#include "NKContainers/String/NkStringView.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKContainers
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Les exemples de NKContainers
 
-### ValueType
-
-```cpp
-using ValueType = char
-```
-
-Type des éléments stockés (caractères)
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-Type utilisé pour les tailles et indices
-
-### Iterator
-
-```cpp
-using Iterator = const char *
-```
-
-Itérateur en lecture seule sur les caractères
-
-### ConstIterator
-
-```cpp
-using ConstIterator = const char *
-```
-
-Alias pour itérateur constant (cohérence API)
-
-### ReverseIterator
-
-```cpp
-using ReverseIterator = const char *
-```
-
-Itérateur inverse en lecture seule
-
-### ConstReverseIterator
-
-```cpp
-using ConstReverseIterator = const char *
-```
-
-Alias pour itérateur inverse constant
-
-### npos
-
-```cpp
-static constexpr SizeType npos = static_cast<SizeType>(-1)
-```
-
-Valeur spéciale représentant "non trouvé" ou "infini"
+## Descriptions des méthodes
 
 ### NkStringView
 
@@ -1226,3 +1172,63 @@ template <typename T> bool operator>=(const T &other) const noexcept
 ```
 
 Opérateur de comparaison supérieure ou égale générique
+
+## Descriptions des constantes
+
+### npos
+
+```cpp
+static constexpr SizeType npos = static_cast<SizeType>(-1)
+```
+
+Valeur spéciale représentant "non trouvé" ou "infini"
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = char
+```
+
+Type des éléments stockés (caractères)
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+Type utilisé pour les tailles et indices
+
+### Iterator
+
+```cpp
+using Iterator = const char *
+```
+
+Itérateur en lecture seule sur les caractères
+
+### ConstIterator
+
+```cpp
+using ConstIterator = const char *
+```
+
+Alias pour itérateur constant (cohérence API)
+
+### ReverseIterator
+
+```cpp
+using ReverseIterator = const char *
+```
+
+Itérateur inverse en lecture seule
+
+### ConstReverseIterator
+
+```cpp
+using ConstReverseIterator = const char *
+```
+
+Alias pour itérateur inverse constant

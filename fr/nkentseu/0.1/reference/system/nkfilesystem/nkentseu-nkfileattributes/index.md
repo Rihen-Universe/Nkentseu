@@ -4,12 +4,8 @@
 
 `#include "NKFileSystem/NkFileSystem.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### IsReadOnly
 
@@ -82,6 +78,8 @@ nk_int64 LastWriteTime
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkFileAttributes
 

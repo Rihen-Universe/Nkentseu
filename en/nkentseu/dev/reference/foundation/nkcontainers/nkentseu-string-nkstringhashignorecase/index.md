@@ -4,12 +4,8 @@ Case-insensitive hash functor for NkUnorderedMap.
 
 `#include "NKContainers/String/NkStringHash.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

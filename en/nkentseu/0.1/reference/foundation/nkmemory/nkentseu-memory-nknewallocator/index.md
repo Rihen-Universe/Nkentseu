@@ -4,12 +4,9 @@ Allocator that uses operator new/delete with alignment
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hierarchy
+- Inherits : NkAllocator
 
-- Base classes : NkAllocator
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkNewAllocator
 

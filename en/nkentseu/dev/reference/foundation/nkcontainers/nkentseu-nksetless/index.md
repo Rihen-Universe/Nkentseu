@@ -4,12 +4,8 @@ Default comparison functor for NkSet
 
 `#include "NKContainers/Associative/NkSet.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

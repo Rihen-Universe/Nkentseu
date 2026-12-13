@@ -4,36 +4,12 @@ Classe template implémentant un Octree pour le partitionnement spatial 3D
 
 `#include "NKContainers/Specialized/NkOctree.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKContainers : les conteneurs, les chaînes et l'affichage
 
-### Bounds
-
-```cpp
-struct Bounds
-```
-
-Structure représentant un volume englobant axis-aligned (AABB) en 3D
-
-### Entry
-
-```cpp
-struct Entry
-```
-
-Structure encapsulant un objet indexé avec ses coordonnées spatiales
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
+## Descriptions des méthodes
 
 ### NkOctree
 
@@ -114,3 +90,29 @@ Allocator *GetAllocator() const NKENTSEU_NOEXCEPT
 ```
 
 Retourne le pointeur vers l'allocateur utilisé par l'Octree
+
+## Descriptions des types membres
+
+### Bounds
+
+```cpp
+struct Bounds
+```
+
+Structure représentant un volume englobant axis-aligned (AABB) en 3D
+
+### Entry
+
+```cpp
+struct Entry
+```
+
+Structure encapsulant un objet indexé avec ses coordonnées spatiales
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+

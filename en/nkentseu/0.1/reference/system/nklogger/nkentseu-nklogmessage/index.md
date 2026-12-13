@@ -4,12 +4,8 @@ Full description of a log message with its information.
 
 `#include "NKLogger/NkLogMessage.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### timestamp
 
@@ -82,6 +78,8 @@ NkString functionName
 ```
 
 Name of the function or method that sent the log.
+
+## Method descriptions
 
 ### NkLogMessage
 

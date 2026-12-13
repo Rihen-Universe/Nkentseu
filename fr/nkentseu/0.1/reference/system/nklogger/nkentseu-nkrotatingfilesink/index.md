@@ -4,12 +4,9 @@ Sink pour écriture persistante avec rotation automatique basée sur la taille
 
 `#include "NKLogger/Sinks/NkRotatingFileSink.h"`
 
-## Hiérarchie
+- Hérite de : NkFileSink
 
-- Classes de base : NkFileSink
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkRotatingFileSink
 

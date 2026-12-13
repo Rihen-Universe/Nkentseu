@@ -1,23 +1,15 @@
 # nkentseu::math::NkRectT
 
-
+An axis aligned rectangle in 2D: a screen area, a grid cell, a simple collision box.
 
 `#include "NKMath/NkRectangle.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKMath: vectors, matrices and math
 
-### nkentseu::math::NkRectT::
-
-```cpp
-union
-```
-
-
+## Method descriptions
 
 ### NkRectT
 
@@ -119,6 +111,16 @@ template <typename U> bool Contains(const NkVec2T<U> &point) const
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Member type descriptions
+
+### nkentseu::math::NkRectT::
+
+```cpp
+union
 ```
 
 

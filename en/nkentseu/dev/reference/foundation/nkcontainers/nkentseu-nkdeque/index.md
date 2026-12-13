@@ -4,92 +4,13 @@ Double-ended queue: a sequential container with O(1) random access.
 
 `#include "NKContainers/Sequential/NkDeque.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKContainers: containers, strings and printing
+- The NKContainers examples
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-Type of the values stored in the container
-
-### SizeType
-
-```cpp
-using SizeType = nk_size
-```
-
-Type used to represent sizes and indexes
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-Type of mutable reference to the elements
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-Type of constant reference to the elements
-
-### Pointer
-
-```cpp
-using Pointer = T *
-```
-
-Type of mutable pointer to the elements
-
-### ConstPointer
-
-```cpp
-using ConstPointer = const T *
-```
-
-Type of constant pointer to the elements
-
-### Iterator
-
-```cpp
-class Iterator
-```
-
-Mutable iterator for random-access traversal of the deque
-
-### ConstIterator
-
-```cpp
-class ConstIterator
-```
-
-Constant iterator for read-only random-access traversal
-
-### ReverseIterator
-
-```cpp
-using ReverseIterator = NkReverseIterator<Iterator>
-```
-
-Type of mutable reverse iterator
-
-### ConstReverseIterator
-
-```cpp
-using ConstReverseIterator = NkReverseIterator<ConstIterator>
-```
-
-Type of constant reverse iterator
+## Method descriptions
 
 ### NkDeque
 
@@ -370,3 +291,85 @@ void PopFront()
 ```
 
 Removes the first element of the deque
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+Type of the values stored in the container
+
+### SizeType
+
+```cpp
+using SizeType = nk_size
+```
+
+Type used to represent sizes and indexes
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+Type of mutable reference to the elements
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+Type of constant reference to the elements
+
+### Pointer
+
+```cpp
+using Pointer = T *
+```
+
+Type of mutable pointer to the elements
+
+### ConstPointer
+
+```cpp
+using ConstPointer = const T *
+```
+
+Type of constant pointer to the elements
+
+### Iterator
+
+```cpp
+class Iterator
+```
+
+Mutable iterator for random-access traversal of the deque
+
+### ConstIterator
+
+```cpp
+class ConstIterator
+```
+
+Constant iterator for read-only random-access traversal
+
+### ReverseIterator
+
+```cpp
+using ReverseIterator = NkReverseIterator<Iterator>
+```
+
+Type of mutable reverse iterator
+
+### ConstReverseIterator
+
+```cpp
+using ConstReverseIterator = NkReverseIterator<ConstIterator>
+```
+
+Type of constant reverse iterator

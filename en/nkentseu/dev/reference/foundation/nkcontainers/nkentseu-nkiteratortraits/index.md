@@ -4,12 +4,8 @@ Traits to inspect the types of iterators
 
 `#include "NKContainers/Iterators/NkIterator.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Member type descriptions
 
 ### ValueType
 

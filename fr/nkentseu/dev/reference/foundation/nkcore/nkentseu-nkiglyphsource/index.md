@@ -4,12 +4,8 @@
 
 `#include "NKCore/Text/NkIGlyphSource.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### ~NkIGlyphSource
 

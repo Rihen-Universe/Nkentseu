@@ -4,44 +4,8 @@ Template class implementing an unordered set using a hash table
 
 `#include "NKContainers/Associative/NkUnorderedSet.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = const T &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-
+## Method descriptions
 
 ### NkUnorderedSet
 
@@ -186,3 +150,37 @@ bool Contains(const T &value) const
 ```
 
 Tests the presence of an element in the UnorderedSet
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = const T &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+

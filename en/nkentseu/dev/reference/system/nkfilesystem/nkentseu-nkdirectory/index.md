@@ -4,12 +4,14 @@
 
 `#include "NKFileSystem/NkDirectory.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKFileSystem
+- NKFileSystem: paths, files and directories
+- The NKFileSystem examples
+
+## Method descriptions
 
 ### Create
 
@@ -235,14 +237,6 @@ static NkPath GetAppDataDirectory()
 
 Gets the application configuration directory.
 
-### NkUserFolder
-
-```cpp
-enum class NkUserFolder : nkentseu::uint8
-```
-
-
-
 ### GetUserFolder
 
 ```cpp
@@ -251,14 +245,6 @@ static NkPath GetUserFolder(NkUserFolder which)
 
 The path of a usual folder of the user, RESOLVED BY THE SYSTEM. Returns an EMPTY path when the system does not know it (the folder does not exist, or the platform has no such idea): the caller must test it, and an empty path is better than an invented one.
 
-### NkDirProbe
-
-```cpp
-enum class NkDirProbe : nkentseu::uint8
-```
-
-
-
 ### Probe
 
 ```cpp
@@ -266,3 +252,21 @@ static NkDirProbe Probe(const char *path, bool directoriesOnly, bool skipHidden 
 ```
 
 Does the folder hold AT LEAST ONE element? Stops at the first one found.
+
+## Enumeration descriptions
+
+### NkUserFolder
+
+```cpp
+enum class NkUserFolder : nkentseu::uint8
+```
+
+
+
+### NkDirProbe
+
+```cpp
+enum class NkDirProbe : nkentseu::uint8
+```
+
+

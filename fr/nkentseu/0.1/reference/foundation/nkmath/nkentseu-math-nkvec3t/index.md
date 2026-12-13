@@ -4,20 +4,8 @@
 
 `#include "NKMath/NkVec.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### nkentseu::math::NkVec3T::
-
-```cpp
-union
-```
-
-
+## Descriptions des méthodes
 
 ### NkVec3T
 
@@ -647,6 +635,16 @@ void zy(const NkVec2T<T> &vector)
 
 ```cpp
 void zy(float32 newZ, float32 newY)
+```
+
+
+
+## Descriptions des types membres
+
+### nkentseu::math::NkVec3T::
+
+```cpp
+union
 ```
 
 

@@ -4,68 +4,14 @@ Non-owning read-only string view
 
 `#include "NKContainers/String/NkStringView.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKContainers
+- NKContainers: containers, strings and printing
+- The NKContainers examples
 
-### ValueType
-
-```cpp
-using ValueType = char
-```
-
-Type of the stored elements (characters)
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-Type used for sizes and indexes
-
-### Iterator
-
-```cpp
-using Iterator = const char *
-```
-
-Read-only iterator over the characters
-
-### ConstIterator
-
-```cpp
-using ConstIterator = const char *
-```
-
-Alias for the constant iterator (API consistency)
-
-### ReverseIterator
-
-```cpp
-using ReverseIterator = const char *
-```
-
-Read-only reverse iterator
-
-### ConstReverseIterator
-
-```cpp
-using ConstReverseIterator = const char *
-```
-
-Alias for the constant reverse iterator
-
-### npos
-
-```cpp
-static constexpr SizeType npos = static_cast<SizeType>(-1)
-```
-
-Special value meaning "not found" or "infinite"
+## Method descriptions
 
 ### NkStringView
 
@@ -1226,3 +1172,63 @@ template <typename T> bool operator>=(const T &other) const noexcept
 ```
 
 Generic greater-than-or-equal comparison operator
+
+## Constant descriptions
+
+### npos
+
+```cpp
+static constexpr SizeType npos = static_cast<SizeType>(-1)
+```
+
+Special value meaning "not found" or "infinite"
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = char
+```
+
+Type of the stored elements (characters)
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+Type used for sizes and indexes
+
+### Iterator
+
+```cpp
+using Iterator = const char *
+```
+
+Read-only iterator over the characters
+
+### ConstIterator
+
+```cpp
+using ConstIterator = const char *
+```
+
+Alias for the constant iterator (API consistency)
+
+### ReverseIterator
+
+```cpp
+using ReverseIterator = const char *
+```
+
+Read-only reverse iterator
+
+### ConstReverseIterator
+
+```cpp
+using ConstReverseIterator = const char *
+```
+
+Alias for the constant reverse iterator

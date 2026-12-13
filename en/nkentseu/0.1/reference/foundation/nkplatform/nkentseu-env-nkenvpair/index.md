@@ -4,12 +4,8 @@ Generic key/value pair for associative containers
 
 `#include "NKPlatform/NkEnv.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### key
 
@@ -26,6 +22,8 @@ V value
 ```
 
 Value associated with the key
+
+## Method descriptions
 
 ### NkEnvPair
 

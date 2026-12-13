@@ -4,12 +4,8 @@ Type d'erreur simple avec message et code
 
 `#include "NKContainers/Utilities/NkResult.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### message
 
@@ -26,6 +22,8 @@ nk_int32 code
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkSimpleError
 

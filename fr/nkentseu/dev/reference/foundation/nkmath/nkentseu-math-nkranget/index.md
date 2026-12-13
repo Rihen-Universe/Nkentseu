@@ -1,15 +1,15 @@
 # nkentseu::math::NkRangeT
 
-
+Un intervalle de valeurs entre une borne basse et une borne haute : une durée, une plage de hasard, une zone sur un axe.
 
 `#include "NKMath/NkRange.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKMath : les vecteurs, les matrices et les calculs
+
+## Descriptions des méthodes
 
 ### NkRangeT
 

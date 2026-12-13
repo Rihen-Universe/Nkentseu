@@ -4,60 +4,17 @@ Template class implementing an ordered set using a Red-Black tree
 
 `#include "NKContainers/Associative/NkSet.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKPlatform
+- Your first program with NKContainers
+- NKPlatform: know what you run on
+- NKContainers: containers, strings and printing
+- NKPlatform examples
+- The NKContainers examples
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-
-
-### Iterator
-
-```cpp
-class Iterator
-```
-
-Bidirectional iterator to visit the sorted elements of the Set
-
-### ConstIterator
-
-```cpp
-using ConstIterator = Iterator
-```
-
-Alias for the read-only iterator
+## Method descriptions
 
 ### NkSet
 
@@ -242,3 +199,53 @@ bool Erase(const T &value)
 ```
 
 Removes an element by value if it is present in the Set
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+
+
+### Iterator
+
+```cpp
+class Iterator
+```
+
+Bidirectional iterator to visit the sorted elements of the Set
+
+### ConstIterator
+
+```cpp
+using ConstIterator = Iterator
+```
+
+Alias for the read-only iterator

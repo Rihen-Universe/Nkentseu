@@ -4,12 +4,8 @@ Atomic flag for light synchronization (a minimal spin lock)
 
 `#include "NKCore/NkAtomic.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkAtomicFlag
 

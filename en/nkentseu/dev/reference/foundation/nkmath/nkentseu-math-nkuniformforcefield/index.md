@@ -4,12 +4,9 @@
 
 `#include "NKMath/NkIForceField.h"`
 
-## Hierarchy
+- Inherits : NkIForceField
 
-- Base classes : NkIForceField
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### force
 
@@ -18,6 +15,8 @@ NkVec3f force =
 ```
 
 
+
+## Method descriptions
 
 ### NkUniformForceField
 

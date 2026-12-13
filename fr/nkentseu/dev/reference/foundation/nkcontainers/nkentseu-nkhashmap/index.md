@@ -4,76 +4,14 @@ Classe template implémentant une table de hachage avec chaînage séparé
 
 `#include "NKContainers/Associative/NkHashMap.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKContainers
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Les exemples de NKContainers
 
-### KeyType
-
-```cpp
-using KeyType = Key
-```
-
-
-
-### ValueType
-
-```cpp
-using ValueType = NkPair<const Key, Value>
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = ValueType &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const ValueType &
-```
-
-
-
-### MappedType
-
-```cpp
-using MappedType = Value
-```
-
-
-
-### Iterator
-
-```cpp
-class Iterator
-```
-
-Itérateur mutable pour parcourir les éléments de la HashMap
-
-### ConstIterator
-
-```cpp
-class ConstIterator
-```
-
-Itérateur en lecture seule pour parcourir les éléments de la HashMap
+## Descriptions des méthodes
 
 ### NkHashMap
 
@@ -450,3 +388,69 @@ Value &operator[](const Key &key)
 ```
 
 Opérateur d'accès par clé avec insertion automatique si absent
+
+## Descriptions des types membres
+
+### KeyType
+
+```cpp
+using KeyType = Key
+```
+
+
+
+### ValueType
+
+```cpp
+using ValueType = NkPair<const Key, Value>
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = ValueType &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const ValueType &
+```
+
+
+
+### MappedType
+
+```cpp
+using MappedType = Value
+```
+
+
+
+### Iterator
+
+```cpp
+class Iterator
+```
+
+Itérateur mutable pour parcourir les éléments de la HashMap
+
+### ConstIterator
+
+```cpp
+class ConstIterator
+```
+
+Itérateur en lecture seule pour parcourir les éléments de la HashMap

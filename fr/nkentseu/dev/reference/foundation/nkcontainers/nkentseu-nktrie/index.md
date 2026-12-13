@@ -4,12 +4,12 @@ Classe template implémentant un arbre de préfixes (Trie) pour chaînes de cara
 
 `#include "NKContainers/Associative/NkTrie.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKContainers : les conteneurs, les chaînes et l'affichage
+
+## Descriptions des méthodes
 
 ### NkTrie
 

@@ -4,12 +4,8 @@ Spinlock avec backoff exponentiel pour réduire la contention
 
 `#include "NKCore/NkAtomic.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkSpinLock
 

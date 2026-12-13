@@ -4,12 +4,8 @@
 
 `#include "NKContainers/NkContainersApi.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Member type descriptions
 
 ### type
 

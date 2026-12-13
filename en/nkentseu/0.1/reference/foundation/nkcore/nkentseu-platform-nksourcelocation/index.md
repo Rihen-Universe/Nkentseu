@@ -4,12 +4,8 @@ Location information in the source code
 
 `#include "NKCore/NkPlatform.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkSourceLocation
 

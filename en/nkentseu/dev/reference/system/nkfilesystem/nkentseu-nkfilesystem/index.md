@@ -4,12 +4,13 @@
 
 `#include "NKFileSystem/NkFileSystem.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKFileSystem: paths, files and directories
+- The NKFileSystem examples
+
+## Method descriptions
 
 ### GetDrives
 

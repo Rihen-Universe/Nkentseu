@@ -4,12 +4,9 @@ Allocateur pool pour allocations de tailles variées
 
 `#include "NKMemory/NkPoolAllocator.h"`
 
-## Hiérarchie
+- Hérite de : NkAllocator
 
-- Classes de base : NkAllocator
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkVariablePoolAllocator
 

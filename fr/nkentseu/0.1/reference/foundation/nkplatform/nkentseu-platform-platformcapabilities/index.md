@@ -4,12 +4,8 @@ Structure des capacités matérielles de la plateforme (runtime)
 
 `#include "NKPlatform/NkPlatformConfig.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### totalPhysicalMemory
 
@@ -114,6 +110,8 @@ bool hasNEON
 ```
 
 Support de NEON (ARM)
+
+## Descriptions des méthodes
 
 ### PlatformCapabilities
 

@@ -4,12 +4,8 @@ Wrapper for external references to managed objects (roots of the GC)
 
 `#include "NKMemory/NkGc.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkGcRoot
 

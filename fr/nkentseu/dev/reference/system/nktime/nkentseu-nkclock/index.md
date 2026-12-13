@@ -4,20 +4,14 @@
 
 `#include "NKTime/NkClock.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKTime
+- NKTime : mesurer le temps, dire une durée, lire la date
+- Les exemples de NKTime
 
-### NkTime
-
-```cpp
-struct NkTime
-```
-
-
+## Descriptions des méthodes
 
 ### NkClock
 
@@ -170,3 +164,13 @@ static void YieldThread() noexcept
 ```
 
 Cède le temps CPU au scheduler (yield).
+
+## Descriptions des types membres
+
+### NkTime
+
+```cpp
+struct NkTime
+```
+
+

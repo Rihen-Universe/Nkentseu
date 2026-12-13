@@ -4,10 +4,5 @@ Check for a floating-point type
 
 `#include "NKCore/NkTraits.h"`
 
-## Hierarchy
-
-- Base classes : NkFalseType
-- Derived classes : nkentseu::traits::NkIsFloatingPoint
-
-## Members
-
+- Inherits : NkFalseType
+- Inherited by : nkentseu::traits::NkIsFloatingPoint

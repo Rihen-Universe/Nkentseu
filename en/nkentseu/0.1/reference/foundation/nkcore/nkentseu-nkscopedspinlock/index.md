@@ -4,12 +4,8 @@ Scope guard that manages an NkSpinLock with RAII
 
 `#include "NKCore/NkAtomic.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkScopedSpinLock
 

@@ -4,84 +4,8 @@ Vue légère non-possessive sur une séquence contiguë d'éléments
 
 `#include "NKContainers/Views/NkSpan.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### ElementType
-
-```cpp
-using ElementType = T
-```
-
-Alias du type d'élément géré par cette vue
-
-### ValueType
-
-```cpp
-using ValueType = traits::NkRemoveCV<T>
-```
-
-Alias du type de valeur (sans qualifiers)
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-Alias du type utilisé pour les tailles et indices
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-Alias pour référence modifiable vers un élément
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-Alias pour référence constante vers un élément
-
-### Pointer
-
-```cpp
-using Pointer = T *
-```
-
-Alias pour pointeur modifiable vers un élément
-
-### ConstPointer
-
-```cpp
-using ConstPointer = const T *
-```
-
-Alias pour pointeur constant vers un élément
-
-### Iterator
-
-```cpp
-using Iterator = T *
-```
-
-Alias pour itérateur modifiable (pointeur brut)
-
-### ConstIterator
-
-```cpp
-using ConstIterator = const T *
-```
-
-Alias pour itérateur constant (pointeur brut const)
+## Descriptions des méthodes
 
 ### NkSpan
 
@@ -226,3 +150,77 @@ NkSpan Subspan(SizeType offset, SizeType count) const
 ```
 
 Crée une sous-vue commençant à 'offset' avec 'count' éléments
+
+## Descriptions des types membres
+
+### ElementType
+
+```cpp
+using ElementType = T
+```
+
+Alias du type d'élément géré par cette vue
+
+### ValueType
+
+```cpp
+using ValueType = traits::NkRemoveCV<T>
+```
+
+Alias du type de valeur (sans qualifiers)
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+Alias du type utilisé pour les tailles et indices
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+Alias pour référence modifiable vers un élément
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+Alias pour référence constante vers un élément
+
+### Pointer
+
+```cpp
+using Pointer = T *
+```
+
+Alias pour pointeur modifiable vers un élément
+
+### ConstPointer
+
+```cpp
+using ConstPointer = const T *
+```
+
+Alias pour pointeur constant vers un élément
+
+### Iterator
+
+```cpp
+using Iterator = T *
+```
+
+Alias pour itérateur modifiable (pointeur brut)
+
+### ConstIterator
+
+```cpp
+using ConstIterator = const T *
+```
+
+Alias pour itérateur constant (pointeur brut const)

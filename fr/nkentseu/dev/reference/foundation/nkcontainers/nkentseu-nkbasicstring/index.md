@@ -4,52 +4,8 @@ Chaîne de caractères générique avec Small String Optimization (SSO)
 
 `#include "NKContainers/String/NkBasicString.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### CharType
-
-```cpp
-using CharType = CharT
-```
-
-Alias du type de caractère géré par cette instance
-
-### TraitsType
-
-```cpp
-using TraitsType = Traits
-```
-
-Alias de la classe de traits associée
-
-### SizeType
-
-```cpp
-using SizeType = usize
-```
-
-Alias du type utilisé pour les tailles et indices
-
-### npos
-
-```cpp
-static constexpr SizeType npos = static_cast<SizeType>(-1)
-```
-
-Valeur spéciale indiquant "non trouvé" ou "fin"
-
-### SSO_CAPACITY
-
-```cpp
-static constexpr SizeType SSO_CAPACITY = (sizeof(CharT *) + sizeof(SizeType) * 2) / sizeof(CharT) - 1
-```
-
-Capacité maximale pour le stockage SSO (Small String Optimization)
+## Descriptions des méthodes
 
 ### NkBasicString
 
@@ -530,3 +486,47 @@ SizeType CodePointCount() const NKENTSEU_NOEXCEPT
 ```
 
 Retourne une estimation du nombre de codepoints Unicode
+
+## Descriptions des constantes
+
+### npos
+
+```cpp
+static constexpr SizeType npos = static_cast<SizeType>(-1)
+```
+
+Valeur spéciale indiquant "non trouvé" ou "fin"
+
+### SSO_CAPACITY
+
+```cpp
+static constexpr SizeType SSO_CAPACITY = (sizeof(CharT *) + sizeof(SizeType) * 2) / sizeof(CharT) - 1
+```
+
+Capacité maximale pour le stockage SSO (Small String Optimization)
+
+## Descriptions des types membres
+
+### CharType
+
+```cpp
+using CharType = CharT
+```
+
+Alias du type de caractère géré par cette instance
+
+### TraitsType
+
+```cpp
+using TraitsType = Traits
+```
+
+Alias de la classe de traits associée
+
+### SizeType
+
+```cpp
+using SizeType = usize
+```
+
+Alias du type utilisé pour les tailles et indices

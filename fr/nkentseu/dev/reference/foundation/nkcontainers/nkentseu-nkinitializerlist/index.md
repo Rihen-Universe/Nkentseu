@@ -4,92 +4,8 @@ Vue en lecture seule sur une séquence contiguë d'éléments
 
 `#include "NKContainers/Iterators/NkInitializerList.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### SizeType
-
-```cpp
-using SizeType = nkentseu::nk_size
-```
-
-
-
-### Reference
-
-```cpp
-using Reference = const T &
-```
-
-
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-
-
-### Pointer
-
-```cpp
-using Pointer = const T *
-```
-
-
-
-### ConstPointer
-
-```cpp
-using ConstPointer = const T *
-```
-
-
-
-### Iterator
-
-```cpp
-using Iterator = NkConstIterator<T>
-```
-
-
-
-### ConstIterator
-
-```cpp
-using ConstIterator = NkConstIterator<T>
-```
-
-
-
-### ReverseIterator
-
-```cpp
-using ReverseIterator = NkReverseIterator<ConstIterator>
-```
-
-
-
-### ConstReverseIterator
-
-```cpp
-using ConstReverseIterator = ReverseIterator
-```
-
-
+## Descriptions des méthodes
 
 ### NkInitializerList
 
@@ -282,3 +198,85 @@ constexpr NkInitializerList &operator=(const std::initializer_list<T> &init) noe
 ```
 
 Assignation depuis std::initializer_list (const ref)
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### SizeType
+
+```cpp
+using SizeType = nkentseu::nk_size
+```
+
+
+
+### Reference
+
+```cpp
+using Reference = const T &
+```
+
+
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+
+
+### Pointer
+
+```cpp
+using Pointer = const T *
+```
+
+
+
+### ConstPointer
+
+```cpp
+using ConstPointer = const T *
+```
+
+
+
+### Iterator
+
+```cpp
+using Iterator = NkConstIterator<T>
+```
+
+
+
+### ConstIterator
+
+```cpp
+using ConstIterator = NkConstIterator<T>
+```
+
+
+
+### ReverseIterator
+
+```cpp
+using ReverseIterator = NkReverseIterator<ConstIterator>
+```
+
+
+
+### ConstReverseIterator
+
+```cpp
+using ConstReverseIterator = ReverseIterator
+```
+
+

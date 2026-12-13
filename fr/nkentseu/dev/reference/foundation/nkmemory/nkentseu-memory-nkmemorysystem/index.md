@@ -4,20 +4,14 @@ Système mémoire centralisé : allocation, tracking, GC, profiling
 
 `#include "NKMemory/NKMemory.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKMemory
+- NKMemory : la mémoire, ses propriétaires et ses allocateurs
+- Les exemples de NKMemory
 
-### NkLogCallback
-
-```cpp
-using NkLogCallback = void (*)(const nk_char *)
-```
-
-Signature de callback pour logging personnalisé
+## Descriptions des méthodes
 
 ### Instance
 
@@ -170,3 +164,13 @@ Retourne le nombre de garbage collectors actuellement managés
 ```
 
 Retourne une référence vers le garbage collector par défaut
+
+## Descriptions des types membres
+
+### NkLogCallback
+
+```cpp
+using NkLogCallback = void (*)(const nk_char *)
+```
+
+Signature de callback pour logging personnalisé

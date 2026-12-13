@@ -4,10 +4,4 @@
 
 `#include "NKCore/NkTraits.h"`
 
-## Hiérarchie
-
-- Classes de base : NkBoolConstant<__is_assignable(T, U)>
-- Classes dérivées : aucune
-
-## Membres
-
+- Hérite de : NkBoolConstant<__is_assignable(T, U)>

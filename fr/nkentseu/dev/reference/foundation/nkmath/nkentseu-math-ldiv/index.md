@@ -4,12 +4,8 @@ Structure de résultat pour division entière 64-bit avec reste
 
 `#include "NKMath/NkFunctions.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### quot
 

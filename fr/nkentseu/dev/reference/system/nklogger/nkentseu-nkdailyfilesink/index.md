@@ -4,12 +4,13 @@ Sink pour écriture persistante avec rotation automatique quotidienne
 
 `#include "NKLogger/Sinks/NkDailyFileSink.h"`
 
-## Hiérarchie
+- Hérite de : NkFileSink
 
-- Classes de base : NkFileSink
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKLogger : écrire le journal de ton programme
+
+## Descriptions des méthodes
 
 ### NkDailyFileSink
 

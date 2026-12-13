@@ -4,12 +4,8 @@ Conteneur vectoriel dynamique générique (sans STL)
 
 `#include "NKPlatform/NkEnv.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkEnvVector
 

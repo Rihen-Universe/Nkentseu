@@ -4,12 +4,8 @@ Paire générique clé/valeur pour les conteneurs associatifs
 
 `#include "NKPlatform/NkEnv.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### key
 
@@ -26,6 +22,8 @@ V value
 ```
 
 Valeur associée à la clé
+
+## Descriptions des méthodes
 
 ### NkEnvPair
 

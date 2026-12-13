@@ -4,20 +4,8 @@ Classe de base pour tous les objets gérés par le garbage collector
 
 `#include "NKMemory/NkGc.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### NkGcDestroyFn
-
-```cpp
-using NkGcDestroyFn = void (*)(NkGcObject *object, NkAllocator *allocator) noexcept
-```
-
-Signature de fonction pour destruction personnalisée d'objet
+## Descriptions des méthodes
 
 ### NkGcObject
 
@@ -50,3 +38,13 @@ Déclare les références sortantes vers d'autres objets managés
 ```
 
 Teste si l'objet a été marqué pendant la dernière collecte
+
+## Descriptions des types membres
+
+### NkGcDestroyFn
+
+```cpp
+using NkGcDestroyFn = void (*)(NkGcObject *object, NkAllocator *allocator) noexcept
+```
+
+Signature de fonction pour destruction personnalisée d'objet

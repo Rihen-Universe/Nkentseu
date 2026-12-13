@@ -4,12 +4,14 @@
 
 `#include "NKTime/NkChrono.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKTime
+- NKTime: measure time, say a duration, read the date
+- The NKTime examples
+
+## Method descriptions
 
 ### NkChrono
 

@@ -4,12 +4,8 @@ Context information captured when an assertion fails
 
 `#include "NKCore/Assert/NkAssertion.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### expression
 

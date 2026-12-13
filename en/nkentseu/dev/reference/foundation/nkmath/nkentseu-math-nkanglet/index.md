@@ -4,44 +4,8 @@ Template class to handle angles with a configurable precision
 
 `#include "NKMath/NkAngle.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### PrecisionType
-
-```cpp
-using PrecisionType = Precision
-```
-
-Precision type used by this instance
-
-### kEpsilon
-
-```cpp
-static constexpr Precision kEpsilon = sizeof(Precision) == sizeof(float32) ? constants::kCompareAbsEpsilonF : constants::kCompareAbsEpsilonD
-```
-
-Comparison epsilon suited to the precision
-
-### kDegToRad
-
-```cpp
-static constexpr Precision kDegToRad = sizeof(Precision) == sizeof(float32) ? static_cast<Precision>(constants::kPiF / 180.0f) : static_cast<Precision>(constants::kPi / 180.0)
-```
-
-Conversion factor from degrees to radians for this precision
-
-### kRadToDeg
-
-```cpp
-static constexpr Precision kRadToDeg = sizeof(Precision) == sizeof(float32) ? static_cast<Precision>(180.0f / constants::kPiF) : static_cast<Precision>(180.0 / constants::kPi)
-```
-
-Conversion factor from radians to degrees for this precision
+## Method descriptions
 
 ### NkAngleT
 
@@ -362,3 +326,39 @@ static constexpr usize SerializedSize() noexcept
 ```
 
 Returns the size required for the binary serialization
+
+## Constant descriptions
+
+### kEpsilon
+
+```cpp
+static constexpr Precision kEpsilon = sizeof(Precision) == sizeof(float32) ? constants::kCompareAbsEpsilonF : constants::kCompareAbsEpsilonD
+```
+
+Comparison epsilon suited to the precision
+
+### kDegToRad
+
+```cpp
+static constexpr Precision kDegToRad = sizeof(Precision) == sizeof(float32) ? static_cast<Precision>(constants::kPiF / 180.0f) : static_cast<Precision>(constants::kPi / 180.0)
+```
+
+Conversion factor from degrees to radians for this precision
+
+### kRadToDeg
+
+```cpp
+static constexpr Precision kRadToDeg = sizeof(Precision) == sizeof(float32) ? static_cast<Precision>(180.0f / constants::kPiF) : static_cast<Precision>(180.0 / constants::kPi)
+```
+
+Conversion factor from radians to degrees for this precision
+
+## Member type descriptions
+
+### PrecisionType
+
+```cpp
+using PrecisionType = Precision
+```
+
+Precision type used by this instance

@@ -4,12 +4,8 @@
 
 `#include "NKThreading/Synchronization/NkBarrier.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### NkBarrier
 

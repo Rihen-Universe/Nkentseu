@@ -4,12 +4,9 @@ Sink nul qui ignore silencieusement tous les messages de log
 
 `#include "NKLogger/Sinks/NkNullSink.h"`
 
-## Hiérarchie
+- Hérite de : NkISink
 
-- Classes de base : NkISink
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkNullSink
 

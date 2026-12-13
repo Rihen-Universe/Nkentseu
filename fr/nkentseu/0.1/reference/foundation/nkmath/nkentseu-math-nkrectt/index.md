@@ -4,20 +4,8 @@
 
 `#include "NKMath/NkRectangle.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### nkentseu::math::NkRectT::
-
-```cpp
-union
-```
-
-
+## Descriptions des méthodes
 
 ### NkRectT
 
@@ -119,6 +107,16 @@ template <typename U> bool Contains(const NkVec2T<U> &point) const
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Descriptions des types membres
+
+### nkentseu::math::NkRectT::
+
+```cpp
+union
 ```
 
 

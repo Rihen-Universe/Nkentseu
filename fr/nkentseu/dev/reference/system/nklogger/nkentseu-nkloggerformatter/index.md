@@ -4,12 +4,13 @@ Formate les messages de log selon un pattern configurable
 
 `#include "NKLogger/NkLoggerFormatter.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKLogger : écrire le journal de ton programme
+- Les exemples de NKLogger
+
+## Descriptions des méthodes
 
 ### NkLoggerFormatter
 
@@ -66,6 +67,8 @@ NkString Format(const NkLogMessage &message, bool useColors)
 ```
 
 Formate un message de log avec option de couleurs
+
+## Descriptions des constantes
 
 ### NK_DEFAULT_PATTERN
 

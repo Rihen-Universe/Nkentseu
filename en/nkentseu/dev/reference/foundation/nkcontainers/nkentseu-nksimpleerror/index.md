@@ -4,12 +4,8 @@ Simple error type with a message and a code
 
 `#include "NKContainers/Utilities/NkResult.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### message
 
@@ -26,6 +22,8 @@ nk_int32 code
 ```
 
 
+
+## Method descriptions
 
 ### NkSimpleError
 

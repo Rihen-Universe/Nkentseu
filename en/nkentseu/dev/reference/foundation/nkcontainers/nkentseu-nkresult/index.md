@@ -4,36 +4,8 @@ Result type that represents a success (T) or an error (E)
 
 `#include "NKContainers/Utilities/NkResult.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-
-
-### ErrorType
-
-```cpp
-using ErrorType = E
-```
-
-
-
-### ThisType
-
-```cpp
-using ThisType = NkResult<T, E>
-```
-
-
+## Method descriptions
 
 ### NkResult
 
@@ -378,3 +350,29 @@ template <typename F> T UnwrapOrElse(F &&fallback) const &
 ```
 
 UnwrapOrElse: returns the value or the result of a callback (const lvalue)
+
+## Member type descriptions
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+
+
+### ErrorType
+
+```cpp
+using ErrorType = E
+```
+
+
+
+### ThisType
+
+```cpp
+using ThisType = NkResult<T, E>
+```
+
+

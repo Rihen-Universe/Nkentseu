@@ -4,60 +4,13 @@ Liste chaînée simple : conteneur séquentiel à insertion/suppression rapide.
 
 `#include "NKContainers/Sequential/NkList.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKContainers : les conteneurs, les chaînes et l'affichage
+- Les exemples de NKContainers
 
-### ValueType
-
-```cpp
-using ValueType = T
-```
-
-Type des valeurs stockées dans le conteneur
-
-### SizeType
-
-```cpp
-using SizeType = nk_size
-```
-
-Type utilisé pour représenter la taille et les index
-
-### Reference
-
-```cpp
-using Reference = T &
-```
-
-Type de référence mutable aux éléments
-
-### ConstReference
-
-```cpp
-using ConstReference = const T &
-```
-
-Type de référence constante aux éléments
-
-### Iterator
-
-```cpp
-class Iterator
-```
-
-Itérateur mutable pour parcours unidirectionnel de la liste
-
-### ConstIterator
-
-```cpp
-class ConstIterator
-```
-
-Itérateur constant pour parcours unidirectionnel en lecture seule
+## Descriptions des méthodes
 
 ### NkList
 
@@ -298,3 +251,53 @@ void Swap(NkList &other) NKENTSEU_NOEXCEPT
 ```
 
 Échange le contenu de cette liste avec une autre en O(1)
+
+## Descriptions des types membres
+
+### ValueType
+
+```cpp
+using ValueType = T
+```
+
+Type des valeurs stockées dans le conteneur
+
+### SizeType
+
+```cpp
+using SizeType = nk_size
+```
+
+Type utilisé pour représenter la taille et les index
+
+### Reference
+
+```cpp
+using Reference = T &
+```
+
+Type de référence mutable aux éléments
+
+### ConstReference
+
+```cpp
+using ConstReference = const T &
+```
+
+Type de référence constante aux éléments
+
+### Iterator
+
+```cpp
+class Iterator
+```
+
+Itérateur mutable pour parcours unidirectionnel de la liste
+
+### ConstIterator
+
+```cpp
+class ConstIterator
+```
+
+Itérateur constant pour parcours unidirectionnel en lecture seule

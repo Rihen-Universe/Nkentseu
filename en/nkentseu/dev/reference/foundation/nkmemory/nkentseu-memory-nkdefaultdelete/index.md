@@ -4,12 +4,8 @@ Default deleter for unique objects (not arrays)
 
 `#include "NKMemory/NkUniquePtr.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### allocator
 
@@ -18,6 +14,8 @@ NkAllocator *allocator
 ```
 
 
+
+## Method descriptions
 
 ### NkDefaultDelete
 

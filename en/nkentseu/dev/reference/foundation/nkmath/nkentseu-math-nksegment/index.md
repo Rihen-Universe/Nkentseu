@@ -1,23 +1,16 @@
 # nkentseu::math::NkSegment
 
-
+A 2D segment, between two points A and B.
 
 `#include "NKMath/NkSegment.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKMath: vectors, matrices and math
+- The NKMath examples
 
-### nkentseu::math::NkSegment::
-
-```cpp
-union
-```
-
-
+## Method descriptions
 
 ### NkSegment
 
@@ -95,6 +88,16 @@ bool Equivalent(const NkSegment &other)
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Member type descriptions
+
+### nkentseu::math::NkSegment::
+
+```cpp
+union
 ```
 
 

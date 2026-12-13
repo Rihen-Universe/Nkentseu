@@ -4,12 +4,8 @@ Utility class for advanced bit manipulation
 
 `#include "NKCore/NkBits.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### CountBits
 

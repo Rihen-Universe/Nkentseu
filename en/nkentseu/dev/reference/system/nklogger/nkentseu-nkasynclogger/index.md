@@ -4,12 +4,14 @@ Asynchronous logger with a queue and its own worker thread.
 
 `#include "NKLogger/Sinks/NkAsyncSink.h"`
 
-## Hierarchy
+- Inherits : NkLogger
 
-- Base classes : NkLogger
-- Derived classes : none
+## Tutorials
 
-## Members
+- NKLogger: write the log of your program
+- The NKLogger examples
+
+## Method descriptions
 
 ### NkAsyncLogger
 

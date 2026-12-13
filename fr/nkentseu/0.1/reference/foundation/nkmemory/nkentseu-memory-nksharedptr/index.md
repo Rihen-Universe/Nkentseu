@@ -4,20 +4,8 @@ Smart pointer à référence comptée thread-safe avec allocateur personnalisé
 
 `#include "NKMemory/NkSharedPtr.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
-
-### element_type
-
-```cpp
-using element_type = T
-```
-
-
+## Descriptions des méthodes
 
 ### NkSharedPtr
 
@@ -178,3 +166,13 @@ explicit operator nk_bool() const noexcept
 ```
 
 Conversion explicite en booléen pour tests conditionnels
+
+## Descriptions des types membres
+
+### element_type
+
+```cpp
+using element_type = T
+```
+
+

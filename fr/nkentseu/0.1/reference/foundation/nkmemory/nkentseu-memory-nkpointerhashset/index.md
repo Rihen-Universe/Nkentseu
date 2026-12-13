@@ -4,12 +4,8 @@ HashSet optimisé pour clés de type pointeur (const void*)
 
 `#include "NKMemory/NkHash.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkPointerHashSet
 

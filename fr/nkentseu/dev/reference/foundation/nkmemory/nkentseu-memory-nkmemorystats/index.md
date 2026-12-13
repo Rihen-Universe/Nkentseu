@@ -4,12 +4,14 @@ Snapshot des statistiques mémoire globales
 
 `#include "NKMemory/NKMemory.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKMemory
+- NKMemory : la mémoire, ses propriétaires et ses allocateurs
+- Les exemples de NKMemory
+
+## Descriptions des propriétés
 
 ### liveBytes
 
@@ -42,6 +44,8 @@ nk_size totalAllocations
 ```
 
 
+
+## Descriptions des méthodes
 
 ### NkMemoryStats
 

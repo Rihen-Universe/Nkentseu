@@ -4,12 +4,19 @@ Allocator for low-level memory mappings (mmap/VirtualAlloc)
 
 `#include "NKMemory/NkAllocator.h"`
 
-## Hierarchy
+- Inherits : NkAllocator
 
-- Base classes : NkAllocator
-- Derived classes : none
+## Property descriptions
 
-## Members
+### flags
+
+```cpp
+NkMemoryFlag flags
+```
+
+Flags active for the next virtual allocations
+
+## Method descriptions
 
 ### NkVirtualAllocator
 
@@ -74,11 +81,3 @@ void FreeVirtual(Pointer ptr) noexcept
 ```
 
 Frees a region allocated through AllocateVirtual
-
-### flags
-
-```cpp
-NkMemoryFlag flags
-```
-
-Flags active for the next virtual allocations

@@ -4,12 +4,16 @@ Scope guard that manages an NkSpinLock with RAII
 
 `#include "NKCore/NkAtomic.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
+## Tutorials
 
-## Members
+- Your first program with NKThreading
+- NKCore: the basic types and tools
+- NKThreading: several threads, safely
+- The NKCore examples
+- The NKThreading examples
+
+## Method descriptions
 
 ### NkScopedSpinLock
 

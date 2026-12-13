@@ -4,12 +4,8 @@ Fallback : struct de 4 flottants quand SIMD indisponible
 
 `#include "NKMath/NkSIMD.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des propriétés
 
 ### data
 
@@ -18,6 +14,8 @@ nk_float32 data[4]
 ```
 
 
+
+## Descriptions des méthodes
 
 ### operator[]
 

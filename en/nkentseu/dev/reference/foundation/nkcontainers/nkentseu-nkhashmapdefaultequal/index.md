@@ -4,12 +4,8 @@ Default equality comparison functor for the keys
 
 `#include "NKContainers/Associative/NkHashMap.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Method descriptions
 
 ### operator()
 

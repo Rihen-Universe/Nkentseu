@@ -4,20 +4,8 @@
 
 `#include "NKMath/NkMat.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
-
-### nkentseu::math::NkMat3T::
-
-```cpp
-union
-```
-
-
+## Method descriptions
 
 ### NkMat3T
 
@@ -247,6 +235,16 @@ void ToRowMajor(T output[9]) const noexcept
 
 ```cpp
 NkString ToString() const
+```
+
+
+
+## Member type descriptions
+
+### nkentseu::math::NkMat3T::
+
+```cpp
+union
 ```
 
 

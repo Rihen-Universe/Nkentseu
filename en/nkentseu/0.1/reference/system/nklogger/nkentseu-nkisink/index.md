@@ -4,12 +4,9 @@ Base interface of all the logging sinks (destinations).
 
 `#include "NKLogger/NkSink.h"`
 
-## Hierarchy
+- Inherited by : nkentseu::NkConsoleSink, nkentseu::NkDistributingSink, nkentseu::NkFileSink, nkentseu::NkNullSink
 
-- Base classes : none
-- Derived classes : nkentseu::NkConsoleSink, nkentseu::NkDistributingSink, nkentseu::NkFileSink, nkentseu::NkNullSink
-
-## Members
+## Method descriptions
 
 ### ~NkISink
 

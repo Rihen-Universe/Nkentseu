@@ -4,12 +4,8 @@ Tag to build a success result
 
 `#include "NKContainers/Utilities/NkResult.h"`
 
-## Hierarchy
 
-- Base classes : none
-- Derived classes : none
-
-## Members
+## Property descriptions
 
 ### value
 
@@ -18,6 +14,8 @@ T value
 ```
 
 
+
+## Method descriptions
 
 ### NkSuccess
 

@@ -1,15 +1,16 @@
 # nkentseu::NkAtomic
 
-Classe template pour opérations atomiques sur type T
+Une valeur que plusieurs fils d'exécution lisent et changent sans conflit.
 
 `#include "NKCore/NkAtomic.h"`
 
-## Hiérarchie
 
-- Classes de base : aucune
-- Classes dérivées : aucune
+## Tutoriels
 
-## Membres
+- NKCore : les types et les outils de base
+- Les exemples de NKCore
+
+## Descriptions des méthodes
 
 ### NkAtomic
 

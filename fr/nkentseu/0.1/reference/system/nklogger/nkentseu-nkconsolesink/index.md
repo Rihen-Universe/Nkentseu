@@ -4,12 +4,9 @@ Sink pour l'écriture des messages de log vers la console avec couleurs
 
 `#include "NKLogger/Sinks/NkConsoleSink.h"`
 
-## Hiérarchie
+- Hérite de : NkISink
 
-- Classes de base : NkISink
-- Classes dérivées : aucune
-
-## Membres
+## Descriptions des méthodes
 
 ### NkConsoleSink
 

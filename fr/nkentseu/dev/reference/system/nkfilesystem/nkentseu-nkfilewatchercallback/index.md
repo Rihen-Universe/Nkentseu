@@ -4,12 +4,15 @@
 
 `#include "NKFileSystem/NkFileWatcher.h"`
 
-## Hiérarchie
+- Hérité par : nkentseu::NkSimpleFileWatcher
 
-- Classes de base : aucune
-- Classes dérivées : nkentseu::NkSimpleFileWatcher
+## Tutoriels
 
-## Membres
+- Ton premier programme avec NKFileSystem
+- NKFileSystem : chemins, fichiers et dossiers
+- Les exemples de NKFileSystem
+
+## Descriptions des méthodes
 
 ### ~NkFileWatcherCallback
 
