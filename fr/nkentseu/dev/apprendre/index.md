@@ -9,3 +9,5 @@ Premiers pas et tutoriels pas à pas.
 - [Ton premier programme avec NKMath](nkmath-premiers-pas/index.md) : En six étapes, tu crées des vecteurs, tu mesures des distances, tu tournes un objet, tu le places avec une matrice, tu mélanges des couleurs et tu tires des nombres au hasard.
 - [Ton premier programme avec NKThreading](nkthreading-premiers-pas/index.md) : En cinq étapes, tu lances un fil, tu protèges un compteur partagé, tu attends plusieurs fils, tu répartis des tâches dans un pool et tu récupères un résultat.
 - [Ton premier programme avec NKLogger](nklogger-premiers-pas/index.md) : En cinq étapes, tu crées un logger, tu écris à plusieurs niveaux, tu choisis la forme des lignes, tu écris dans un fichier et tu utilises le logger global.
+- [Ton premier programme avec NKTime](nktime-premiers-pas/index.md) : En cinq étapes, tu mesures un temps, tu dis une durée, tu cadences une boucle de jeu, tu lis la date et tu changes de fuseau.
+- [Ton premier programme avec NKFileSystem](nkfilesystem-premiers-pas/index.md) : En cinq étapes, tu construis un chemin, tu écris et tu lis un fichier, tu parcours un dossier et tu es prévenu d'un changement.

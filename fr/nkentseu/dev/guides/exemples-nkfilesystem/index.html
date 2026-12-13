@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen. Page générée par Docs/outils/generer_site.py : ne pas modifier à la main. -->
+<html lang="fr" data-racine="../../" data-version="dev" data-rien="Rien pour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les exemples de NKFileSystem · Nkentseu dev</title>
+<link rel="stylesheet" href="../../../../../assets/site.css">
+<script src="../../../../../assets/site.js"></script>
+<script src="../../recherche.js" defer></script>
+<script src="../../arbre.js" defer></script>
+</head>
+<body>
+<input type="checkbox" id="nk-tiroir" class="tiroir-case" hidden>
+<header class="entete">
+  <label class="btn-tiroir" for="nk-tiroir" role="button" tabindex="0" title="Ouvrir l'arbre de la documentation" aria-label="Ouvrir l'arbre de la documentation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></label>
+  <a class="marque" href="../../index.html">
+    <img class="logo-sombre" src="../../../../../assets/brand/logo_horizontal_blanc.svg" alt="Rihen">
+    <img class="logo-clair" src="../../../../../assets/brand/logo_horizontal_couleur.svg" alt="Rihen">
+    <span class="sep"></span>
+    <span class="nom">Nkentseu<small>Documentation</small></span>
+  </a>
+  <nav class="espaces" aria-label="Espaces"><a href="../../apprendre/index.html">Apprendre</a><a href="../../manuel/index.html">Comprendre</a><a href="../index.html" class="actif" aria-current="page">Faire</a><a href="../../reference/index.html">Consulter</a></nav>
+  <div class="droite">
+    <button class="btn-recherche" data-recherche aria-label="Rechercher dans la doc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Rechercher dans la doc</span><span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+    <div class="choix version"><button aria-haspopup="true" aria-expanded="false"><span class="etiq">Version</span> dev (main) ▾</button><div class="menu" role="menu"><a href="../../../0.1/index.html">0.1.0-beta.11 <span class="mnote">dernière publiée</span></a><a class="courant" href="index.html">dev (main)</a></div></div>
+    <div class="langues" role="group" aria-label="Langue"><a data-l="fr" href="index.html" aria-current="true" lang="fr">FR</a><a data-l="en" href="../../../../../en/nkentseu/dev/guides/exemples-nkfilesystem/index.html" aria-current="false" lang="en">EN</a></div>
+    <button class="theme" title="Changer de thème" aria-label="Changer de thème"><svg class="ic-lune" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-soleil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="cadre"><nav class="arbre ar" aria-label="Arbre de la documentation" data-arbre-site data-ici="guides/exemples-nkfilesystem/index.html"><div class="titre-arbre">Nkentseu</div><a class="ar-accueil" href="../../index.html">Accueil</a><a class="ar-dossier ar-p1" href="../../apprendre/index.html">Apprendre</a><a class="ar-dossier ar-p1" href="../../manuel/index.html">Comprendre</a><details class="ar-n ar-p1" open><summary><a href="../index.html">Faire</a></summary><div class="ar-in"><a href="../exemples-nkplatform/index.html">Les exemples de NKPlatform</a><a href="../exemples-nkcore/index.html">Les exemples de NKCore</a><a href="../exemples-nkmemory/index.html">Les exemples de NKMemory</a><a href="../archviz-caler-sur-une-image/index.html">Archviz, caler une maquette sur une image</a><a href="../exemples-nkcontainers/index.html">Les exemples de NKContainers</a><a href="../exemples-nkmath/index.html">Les exemples de NKMath</a><a href="../exemples-nkthreading/index.html">Les exemples de NKThreading</a><a href="../exemples-nklogger/index.html">Les exemples de NKLogger</a><a href="../exemples-nktime/index.html">Les exemples de NKTime</a><a class="actif" href="index.html" aria-current="page">Les exemples de NKFile<wbr>System</a></div></details><a class="ar-dossier ar-p1" href="../../reference/index.html">Consulter</a></nav><label class="tiroir-voile" for="nk-tiroir" aria-hidden="true"></label><main class="contenu "><div class="large"><div class="note attention bandeau-dev"><span class="nt">Version de développement, non publiée.</span> Construite depuis main : elle montre ce qui vient (corrections, descriptions écrites depuis la dernière étiquette) et peut changer à chaque commit. <a href="../../../0.1/index.html">Aller à la version stable 0.1.0-beta.11</a></div><div class="ariane"><a href="../../index.html">Nkentseu</a><span class="s">/</span><a href="../index.html">Faire</a></div><h1>Les exemples de NKFileSystem</h1><p class="chapeau">Des programmes complets, compilés et exécutés à chaque construction de la documentation, avec ce qu&#x27;ils affichent.</p><p>Chaque exemple est un fichier de <code>Docs/exemples/System/NKFileSystem/</code>. Jenga le construit comme un programme console, puis <code>jenga docs exemples</code> le lance et compare sa sortie à ce qui est attendu. Un exemple qui ne compile plus, ou qui n&#x27;affiche plus la même chose, bloque la construction du site.</p>
+<h2 id="les-chemins">Les chemins</h2>
+<div class="code" data-exemple="System/NKFileSystem/chemins"><div class="barre"><span class="fichier">Docs/exemples/System/NKFileSystem/chemins.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKFileSystem) : lire et construire des chemins avec NkPath, sans toucher au disque.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à chemins.attendu.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkPath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkString.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="cm">// Un NkPath découpe un chemin en morceaux. Il n&#x27;a pas besoin que le fichier existe.</span>
+	<span class="ty">NkPath</span> <span class="fn">chemin</span>(<span class="st">&quot;D:/Jeux/MonJeu/assets/hero.texture.png&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;chemin : {}&quot;</span>, chemin.<span class="fn">CStr</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;dossier : {}&quot;</span>, chemin.<span class="fn">GetDirectory</span>().<span class="fn">CStr</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;nom : {}&quot;</span>, chemin.<span class="fn">GetFileName</span>().<span class="fn">CStr</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;nom sans extension : {}&quot;</span>, chemin.<span class="fn">GetFileNameWithoutExtension</span>().<span class="fn">CStr</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;extension : {}&quot;</span>, chemin.<span class="fn">GetExtension</span>().<span class="fn">CStr</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;racine : {}&quot;</span>, chemin.<span class="fn">GetRoot</span>().<span class="fn">CStr</span>());
+
+	<span class="cm">// Des questions simples sur la forme du chemin.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;absolu : {}&quot;</span>, chemin.<span class="fn">IsAbsolute</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;relatif : {}&quot;</span>, chemin.<span class="fn">IsRelative</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;a une extension : {}&quot;</span>, chemin.<span class="fn">HasExtension</span>());
+	<span class="ty">NkPath</span> <span class="fn">relatif</span>(<span class="st">&quot;assets/hero.png&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;assets/hero.png est relatif : {}&quot;</span>, relatif.<span class="fn">IsRelative</span>());
+
+	<span class="cm">// Le signe / ajoute un morceau. Tu n&#x27;as pas à te soucier du séparateur.</span>
+	<span class="ty">NkPath</span> <span class="fn">base</span>(<span class="st">&quot;D:/Jeux/MonJeu&quot;</span>);
+	<span class="ty">NkPath</span> config = base / <span class="st">&quot;config&quot;</span> / <span class="st">&quot;reglages.ini&quot;</span>;
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;assemblé : {}&quot;</span>, config.<span class="fn">CStr</span>());
+	<span class="cm">// Combine fait la même chose avec deux textes.</span>
+	<span class="ty">NkPath</span> combine = <span class="ty">NkPath</span>::<span class="fn">Combine</span>(<span class="st">&quot;D:/Jeux&quot;</span>, <span class="st">&quot;MonJeu/lisezmoi.txt&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;combiné : {}&quot;</span>, combine.<span class="fn">CStr</span>());
+
+	<span class="cm">// Append, ReplaceExtension, ReplaceFileName et RemoveFileName modifient le chemin lui-même.</span>
+	<span class="ty">NkPath</span> <span class="fn">image</span>(<span class="st">&quot;D:/Jeux/MonJeu/assets/hero.png&quot;</span>);
+	image.<span class="fn">ReplaceExtension</span>(<span class="st">&quot;.jpg&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;autre extension : {}&quot;</span>, image.<span class="fn">CStr</span>());
+	image.<span class="fn">ReplaceFileName</span>(<span class="st">&quot;villain.jpg&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;autre nom : {}&quot;</span>, image.<span class="fn">CStr</span>());
+	<span class="cm">// GetParent donne le chemin du dossier au-dessus.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;parent : {}&quot;</span>, image.<span class="fn">GetParent</span>().<span class="fn">CStr</span>());
+
+	<span class="cm">// Un chemin Windows avec des barres obliques inversées est normalisé avec des barres obliques.</span>
+	<span class="ty">NkPath</span> <span class="fn">windows</span>(<span class="st">&quot;D:\\Jeux\\MonJeu\\assets&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;normalisé : {}&quot;</span>, windows.<span class="fn">ToString</span>().<span class="fn">CStr</span>());
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>chemin : D:/Jeux/MonJeu/assets/hero.texture.png
+dossier : D:/Jeux/MonJeu/assets
+nom : hero.texture.png
+nom sans extension : hero.texture
+extension : .png
+racine : D:/
+absolu : true
+relatif : false
+a une extension : true
+assets/hero.png est relatif : true
+assemblé : D:/Jeux/MonJeu/config/reglages.ini
+combiné : D:/Jeux/MonJeu/lisezmoi.txt
+autre extension : D:/Jeux/MonJeu/assets/hero.jpg
+autre nom : D:/Jeux/MonJeu/assets/villain.jpg
+parent : D:/Jeux/MonJeu/assets
+normalisé : D:/Jeux/MonJeu/assets</pre></div></div>
+<h2 id="les-fichiers">Les fichiers</h2>
+<div class="code" data-exemple="System/NKFileSystem/fichiers"><div class="barre"><span class="fichier">Docs/exemples/System/NKFileSystem/fichiers.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKFileSystem) : lire et écrire des fichiers avec NkFile.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à fichiers.attendu.</span>
+<span class="cm">// L&#x27;exemple travaille dans un dossier temporaire à lui, qu&#x27;il efface à la fin.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkFile.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkDirectory.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkPath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkString.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Sequential/NkVector.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="ty">NkPath</span> dossier = <span class="ty">NkPath</span>::<span class="fn">GetTempDirectory</span>() / <span class="st">&quot;nk_doc_exemple_fichiers&quot;</span>;
+	<span class="ty">NkDirectory</span>::<span class="fn">Delete</span>(dossier, <span class="kw">true</span>);
+	<span class="ty">NkDirectory</span>::<span class="fn">CreateRecursive</span>(dossier);
+	<span class="ty">NkPath</span> fichier = dossier / <span class="st">&quot;notes.txt&quot;</span>;
+
+	<span class="cm">// Le plus simple : écrire tout un texte, le relire tout entier, demander la taille.</span>
+	<span class="cm">// Sous Windows, chaque \n est écrit \r\n dans un fichier texte : le fichier a 2 octets de plus que le texte.</span>
+	<span class="ty">NkFile</span>::<span class="fn">WriteAllText</span>(fichier, <span class="fn">NkString</span>(<span class="st">&quot;premiere ligne\nseconde ligne\n&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;existe : {}&quot;</span>, <span class="ty">NkFile</span>::<span class="fn">Exists</span>(fichier));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;taille : {} octets&quot;</span>, <span class="ty">NkFile</span>::<span class="fn">GetFileSize</span>(fichier));
+	<span class="ty">NkString</span> texte = <span class="ty">NkFile</span>::<span class="fn">ReadAllText</span>(fichier);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{} caractères lus&quot;</span>, texte.<span class="fn">Length</span>());
+	<span class="cm">// AppendAllText ajoute à la fin sans effacer.</span>
+	<span class="ty">NkFile</span>::<span class="fn">AppendAllText</span>(fichier, <span class="fn">NkString</span>(<span class="st">&quot;troisieme ligne\n&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;taille après ajout : {} octets&quot;</span>, <span class="ty">NkFile</span>::<span class="fn">GetFileSize</span>(fichier));
+
+	<span class="cm">// Pour lire ligne par ligne, ouvre le fichier. Le destructeur le ferme tout seul.</span>
+	<span class="ty">NkFile</span> <span class="fn">lecture</span>(fichier, <span class="ty">NkFileMode</span>::NK_READ);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;ouvert : {}&quot;</span>, lecture.<span class="fn">IsOpen</span>());
+	<span class="ty">NkVector</span>&lt;<span class="ty">NkString</span>&gt; lignes = lecture.<span class="fn">ReadLines</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{} lignes&quot;</span>, lignes.<span class="fn">Size</span>());
+	<span class="kw">for</span> (usize i = <span class="nu">0</span>; i &lt; lignes.<span class="fn">Size</span>(); ++i) {
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  {} : {}&quot;</span>, i + <span class="nu">1</span>, lignes[i].<span class="fn">CStr</span>());
+	}
+	lecture.<span class="fn">Close</span>();
+
+	<span class="cm">// Pour écrire par morceaux, ouvre en écriture. WriteLine ajoute la fin de ligne.</span>
+	<span class="ty">NkFile</span> <span class="fn">ecriture</span>(dossier / <span class="st">&quot;journal.txt&quot;</span>, <span class="ty">NkFileMode</span>::NK_WRITE);
+	ecriture.<span class="fn">WriteLine</span>(<span class="st">&quot;alpha&quot;</span>);
+	ecriture.<span class="fn">WriteLine</span>(<span class="st">&quot;beta&quot;</span>);
+	ecriture.<span class="fn">Flush</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;position : {}&quot;</span>, ecriture.<span class="fn">Tell</span>());
+	ecriture.<span class="fn">Close</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;contenu : {}&quot;</span>, <span class="ty">NkFile</span>::<span class="fn">ReadAllText</span>(dossier / <span class="st">&quot;journal.txt&quot;</span>).<span class="fn">CStr</span>());
+
+	<span class="cm">// Les fonctions « Bytes » lisent et écrivent des octets bruts.</span>
+	<span class="ty">NkVector</span>&lt;nk_uint8&gt; octets;
+	octets.<span class="fn">PushBack</span>(<span class="nu">10</span>);
+	octets.<span class="fn">PushBack</span>(<span class="nu">20</span>);
+	octets.<span class="fn">PushBack</span>(<span class="nu">30</span>);
+	<span class="ty">NkFile</span>::<span class="fn">WriteAllBytes</span>(dossier / <span class="st">&quot;donnees.bin&quot;</span>, octets);
+	<span class="ty">NkVector</span>&lt;nk_uint8&gt; relus = <span class="ty">NkFile</span>::<span class="fn">ReadAllBytes</span>(dossier / <span class="st">&quot;donnees.bin&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{} octets : {} {} {}&quot;</span>, relus.<span class="fn">Size</span>(), <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(relus[<span class="nu">0</span>]), <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(relus[<span class="nu">1</span>]), <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(relus[<span class="nu">2</span>]));
+
+	<span class="cm">// Seek déplace la position de lecture, Read lit des octets bruts. Ici : on saute 1 octet, puis on en lit 2.</span>
+	<span class="ty">NkFile</span> <span class="fn">binaire</span>(dossier / <span class="st">&quot;donnees.bin&quot;</span>, <span class="ty">NkFileMode</span>::NK_READ_BINARY);
+	binaire.<span class="fn">Seek</span>(<span class="nu">1</span>, <span class="ty">NkSeekOrigin</span>::NK_BEGIN);
+	nk_uint8 lus[<span class="nu">2</span>] = {<span class="nu">0</span>, <span class="nu">0</span>};
+	usize nombre = binaire.<span class="fn">Read</span>(lus, <span class="nu">2</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{} octets lus : {} {}&quot;</span>, nombre, <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(lus[<span class="nu">0</span>]), <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(lus[<span class="nu">1</span>]));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;position : {}, taille : {}&quot;</span>, binaire.<span class="fn">Tell</span>(), binaire.<span class="fn">GetSize</span>());
+	binaire.<span class="fn">SeekToEnd</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;à la fin : position = taille : {}&quot;</span>, binaire.<span class="fn">Tell</span>() == binaire.<span class="fn">GetSize</span>());
+	binaire.<span class="fn">Close</span>();
+
+	<span class="cm">// Copier, puis effacer. Copy refuse d&#x27;écraser un fichier qui existe, sauf si tu le demandes.</span>
+	<span class="ty">NkFile</span>::<span class="fn">Copy</span>(fichier, dossier / <span class="st">&quot;copie.txt&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;copie faite : {}&quot;</span>, <span class="ty">NkFile</span>::<span class="fn">Exists</span>(dossier / <span class="st">&quot;copie.txt&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;deuxième copie sans écraser : {}&quot;</span>, <span class="ty">NkFile</span>::<span class="fn">Copy</span>(fichier, dossier / <span class="st">&quot;copie.txt&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;deuxième copie en écrasant : {}&quot;</span>, <span class="ty">NkFile</span>::<span class="fn">Copy</span>(fichier, dossier / <span class="st">&quot;copie.txt&quot;</span>, <span class="kw">true</span>));
+	<span class="ty">NkFile</span>::<span class="fn">Delete</span>(dossier / <span class="st">&quot;copie.txt&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;copie existe encore : {}&quot;</span>, <span class="ty">NkFile</span>::<span class="fn">Exists</span>(dossier / <span class="st">&quot;copie.txt&quot;</span>));
+
+	<span class="ty">NkDirectory</span>::<span class="fn">Delete</span>(dossier, <span class="kw">true</span>);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>existe : true
+taille : 31 octets
+29 caractères lus
+taille après ajout : 48 octets
+ouvert : true
+3 lignes
+  1 : premiere ligne
+  2 : seconde ligne
+  3 : troisieme ligne
+position : 13
+contenu : alpha
+beta
+
+3 octets : 10 20 30
+2 octets lus : 20 30
+position : 3, taille : 3
+à la fin : position = taille : true
+copie faite : true
+deuxième copie sans écraser : false
+deuxième copie en écrasant : true
+copie existe encore : false</pre></div></div>
+<h2 id="les-dossiers">Les dossiers</h2>
+<div class="code" data-exemple="System/NKFileSystem/dossiers"><div class="barre"><span class="fichier">Docs/exemples/System/NKFileSystem/dossiers.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKFileSystem) : créer, parcourir, copier et effacer des dossiers avec NkDirectory.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à dossiers.attendu.</span>
+<span class="cm">// L&#x27;exemple travaille dans un dossier temporaire à lui, qu&#x27;il efface à la fin.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkDirectory.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkFile.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkPath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkString.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Sequential/NkVector.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="ty">NkPath</span> racine = <span class="ty">NkPath</span>::<span class="fn">GetTempDirectory</span>() / <span class="st">&quot;nk_doc_exemple_dossiers&quot;</span>;
+	<span class="ty">NkDirectory</span>::<span class="fn">Delete</span>(racine, <span class="kw">true</span>);
+
+	<span class="cm">// Create crée un seul niveau. CreateRecursive crée aussi les dossiers manquants au-dessus.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;créé : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">CreateRecursive</span>(racine / <span class="st">&quot;images&quot;</span> / <span class="st">&quot;petites&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;existe : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">Exists</span>(racine / <span class="st">&quot;images&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;vide : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">Empty</span>(racine / <span class="st">&quot;images&quot;</span> / <span class="st">&quot;petites&quot;</span>));
+
+	<span class="ty">NkFile</span>::<span class="fn">WriteAllText</span>(racine / <span class="st">&quot;lisezmoi.txt&quot;</span>, <span class="fn">NkString</span>(<span class="st">&quot;bonjour&quot;</span>));
+	<span class="ty">NkFile</span>::<span class="fn">WriteAllText</span>(racine / <span class="st">&quot;images&quot;</span> / <span class="st">&quot;a.png&quot;</span>, <span class="fn">NkString</span>(<span class="st">&quot;a&quot;</span>));
+	<span class="ty">NkFile</span>::<span class="fn">WriteAllText</span>(racine / <span class="st">&quot;images&quot;</span> / <span class="st">&quot;b.png&quot;</span>, <span class="fn">NkString</span>(<span class="st">&quot;bb&quot;</span>));
+	<span class="ty">NkFile</span>::<span class="fn">WriteAllText</span>(racine / <span class="st">&quot;images&quot;</span> / <span class="st">&quot;petites&quot;</span> / <span class="st">&quot;c.png&quot;</span>, <span class="fn">NkString</span>(<span class="st">&quot;ccc&quot;</span>));
+
+	<span class="cm">// GetFiles rend les noms de fichiers. Le motif * et ? filtre. Par défaut, on ne regarde que ce dossier.</span>
+	<span class="ty">NkVector</span>&lt;<span class="ty">NkString</span>&gt; fichiers = <span class="ty">NkDirectory</span>::<span class="fn">GetFiles</span>(racine / <span class="st">&quot;images&quot;</span>, <span class="st">&quot;*.png&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{} fichiers png dans images&quot;</span>, fichiers.<span class="fn">Size</span>());
+	<span class="cm">// Avec NK_ALL_DIRECTORIES, on descend dans les sous-dossiers.</span>
+	<span class="ty">NkVector</span>&lt;<span class="ty">NkString</span>&gt; tous = <span class="ty">NkDirectory</span>::<span class="fn">GetFiles</span>(racine, <span class="st">&quot;*&quot;</span>, <span class="ty">NkSearchOption</span>::NK_ALL_DIRECTORIES);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{} fichiers en tout&quot;</span>, tous.<span class="fn">Size</span>());
+	<span class="ty">NkVector</span>&lt;<span class="ty">NkString</span>&gt; dossiers = <span class="ty">NkDirectory</span>::<span class="fn">GetDirectories</span>(racine, <span class="st">&quot;*&quot;</span>, <span class="ty">NkSearchOption</span>::NK_ALL_DIRECTORIES);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;{} dossiers en tout&quot;</span>, dossiers.<span class="fn">Size</span>());
+
+	<span class="cm">// GetEntries rend plus : le nom, le chemin, si c&#x27;est un dossier, la taille.</span>
+	<span class="ty">NkVector</span>&lt;<span class="ty">NkDirectoryEntry</span>&gt; entrees = <span class="ty">NkDirectory</span>::<span class="fn">GetEntries</span>(racine / <span class="st">&quot;images&quot;</span>, <span class="st">&quot;*.png&quot;</span>);
+	nk_int64 total = <span class="nu">0</span>;
+	<span class="kw">for</span> (usize i = <span class="nu">0</span>; i &lt; entrees.<span class="fn">Size</span>(); ++i) {
+		total += entrees[i].Size;
+		<span class="fn">NkPrintln</span>(<span class="st">&quot;  {} : {} octets, fichier : {}&quot;</span>, entrees[i].Name.<span class="fn">CStr</span>(), entrees[i].Size, entrees[i].IsFile);
+	}
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;total : {} octets&quot;</span>, total);
+
+	<span class="cm">// Probe répond vite à « ce dossier contient-il quelque chose ? » sans tout lister.</span>
+	<span class="ty">NkDirectory</span>::<span class="ty">NkDirProbe</span> plein = <span class="ty">NkDirectory</span>::<span class="fn">Probe</span>(racine.<span class="fn">CStr</span>(), <span class="kw">false</span>);
+	<span class="ty">NkDirectory</span>::<span class="ty">NkDirProbe</span> vide = <span class="ty">NkDirectory</span>::<span class="fn">Probe</span>((racine / <span class="st">&quot;images&quot;</span> / <span class="st">&quot;petites&quot;</span>).<span class="fn">CStr</span>(), <span class="kw">true</span>);
+	<span class="ty">NkDirectory</span>::<span class="ty">NkDirProbe</span> absent = <span class="ty">NkDirectory</span>::<span class="fn">Probe</span>((racine / <span class="st">&quot;inconnu&quot;</span>).<span class="fn">CStr</span>(), <span class="kw">false</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;racine : plein = {}&quot;</span>, plein == <span class="ty">NkDirectory</span>::<span class="ty">NkDirProbe</span>::Plein);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;petites, sans sous-dossier : vide = {}&quot;</span>, vide == <span class="ty">NkDirectory</span>::<span class="ty">NkDirProbe</span>::Vide);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;inconnu : illisible = {}&quot;</span>, absent == <span class="ty">NkDirectory</span>::<span class="ty">NkDirProbe</span>::Illisible);
+
+	<span class="cm">// Copy copie un dossier et son contenu. Move déplace ou renomme.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;copie : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">Copy</span>(racine / <span class="st">&quot;images&quot;</span>, racine / <span class="st">&quot;sauvegarde&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le fichier est dans la copie : {}&quot;</span>, <span class="ty">NkFile</span>::<span class="fn">Exists</span>(racine / <span class="st">&quot;sauvegarde&quot;</span> / <span class="st">&quot;petites&quot;</span> / <span class="st">&quot;c.png&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;déplacement : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">Move</span>(racine / <span class="st">&quot;sauvegarde&quot;</span>, racine / <span class="st">&quot;archive&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;sauvegarde existe encore : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">Exists</span>(racine / <span class="st">&quot;sauvegarde&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;archive existe : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">Exists</span>(racine / <span class="st">&quot;archive&quot;</span>));
+
+	<span class="cm">// Delete efface un dossier. Avec true, il efface aussi son contenu. Sans, il refuse un dossier plein.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;effacer sans contenu : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">Delete</span>(racine / <span class="st">&quot;archive&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;effacer avec contenu : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">Delete</span>(racine / <span class="st">&quot;archive&quot;</span>, <span class="kw">true</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;archive existe encore : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">Exists</span>(racine / <span class="st">&quot;archive&quot;</span>));
+
+	<span class="cm">// Des dossiers que le système connaît.</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;temporaire non vide : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">GetTempDirectory</span>().<span class="fn">ToString</span>().<span class="fn">Length</span>() &gt; <span class="nu">0</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;dossier de l&#x27;utilisateur non vide : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">GetHomeDirectory</span>().<span class="fn">ToString</span>().<span class="fn">Length</span>() &gt; <span class="nu">0</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;dossier courant non vide : {}&quot;</span>, <span class="ty">NkDirectory</span>::<span class="fn">GetCurrentDirectory</span>().<span class="fn">ToString</span>().<span class="fn">Length</span>() &gt; <span class="nu">0</span>);
+
+	<span class="ty">NkDirectory</span>::<span class="fn">Delete</span>(racine, <span class="kw">true</span>);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>créé : true
+existe : true
+vide : true
+2 fichiers png dans images
+4 fichiers en tout
+2 dossiers en tout
+  a.png : 1 octets, fichier : true
+  b.png : 2 octets, fichier : true
+total : 3 octets
+racine : plein = true
+petites, sans sous-dossier : vide = true
+inconnu : illisible = true
+copie : true
+le fichier est dans la copie : true
+déplacement : true
+sauvegarde existe encore : false
+archive existe : true
+effacer sans contenu : false
+effacer avec contenu : true
+archive existe encore : false
+temporaire non vide : true
+dossier de l&#x27;utilisateur non vide : true
+dossier courant non vide : true</pre></div></div>
+<h2 id="le-systeme-et-la-creation-exclusive">Le système et la création exclusive</h2>
+<div class="code" data-exemple="System/NKFileSystem/systeme"><div class="barre"><span class="fichier">Docs/exemples/System/NKFileSystem/systeme.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKFileSystem) : les disques, les attributs, les noms valides et la création exclusive.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à systeme.attendu.</span>
+<span class="cm">// Les chiffres du disque changent d&#x27;une machine à l&#x27;autre : l&#x27;exemple n&#x27;affiche que des comparaisons.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkFileSystem.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkFileExclusive.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkFile.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkDirectory.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkPath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkString.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/Sequential/NkVector.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="ty">NkPath</span> dossier = <span class="ty">NkPath</span>::<span class="fn">GetTempDirectory</span>() / <span class="st">&quot;nk_doc_exemple_systeme&quot;</span>;
+	<span class="ty">NkDirectory</span>::<span class="fn">Delete</span>(dossier, <span class="kw">true</span>);
+	<span class="ty">NkDirectory</span>::<span class="fn">CreateRecursive</span>(dossier);
+	<span class="ty">NkPath</span> fichier = dossier / <span class="st">&quot;donnees.txt&quot;</span>;
+	<span class="ty">NkFile</span>::<span class="fn">WriteAllText</span>(fichier, <span class="fn">NkString</span>(<span class="st">&quot;12345&quot;</span>));
+
+	<span class="cm">// Les disques de la machine, et la place sur le disque d&#x27;un chemin.</span>
+	<span class="ty">NkVector</span>&lt;<span class="ty">NkDriveInfo</span>&gt; disques = <span class="ty">NkFileSystem</span>::<span class="fn">GetDrives</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;au moins un disque : {}&quot;</span>, disques.<span class="fn">Size</span>() &gt; <span class="nu">0</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;espace total positif : {}&quot;</span>, <span class="ty">NkFileSystem</span>::<span class="fn">GetTotalSpace</span>(dossier) &gt; <span class="nu">0</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;espace libre positif : {}&quot;</span>, <span class="ty">NkFileSystem</span>::<span class="fn">GetFreeSpace</span>(dossier) &gt; <span class="nu">0</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;libre au plus égal au total : {}&quot;</span>, <span class="ty">NkFileSystem</span>::<span class="fn">GetFreeSpace</span>(dossier) &lt;= <span class="ty">NkFileSystem</span>::<span class="fn">GetTotalSpace</span>(dossier));
+
+	<span class="cm">// Les attributs d&#x27;un fichier : lecture seule, caché, et les dates.</span>
+	<span class="ty">NkFileAttributes</span> attributs = <span class="ty">NkFileSystem</span>::<span class="fn">GetFileAttributes</span>(fichier);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;lecture seule : {}, caché : {}&quot;</span>, attributs.IsReadOnly, attributs.IsHidden);
+	<span class="ty">NkFileSystem</span>::<span class="fn">SetReadOnly</span>(fichier, <span class="kw">true</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après SetReadOnly : {}&quot;</span>, <span class="ty">NkFileSystem</span>::<span class="fn">GetFileAttributes</span>(fichier).IsReadOnly);
+	<span class="ty">NkFileSystem</span>::<span class="fn">SetReadOnly</span>(fichier, <span class="kw">false</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;après SetReadOnly(false) : {}&quot;</span>, <span class="ty">NkFileSystem</span>::<span class="fn">GetFileAttributes</span>(fichier).IsReadOnly);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;dernière écriture connue : {}&quot;</span>, <span class="ty">NkFileSystem</span>::<span class="fn">GetLastWriteTime</span>(fichier) &gt; <span class="nu">0</span>);
+
+	<span class="cm">// Un nom de fichier ou un chemin est-il valide pour le système ?</span>
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;rapport.txt : {}&quot;</span>, <span class="ty">NkFileSystem</span>::<span class="fn">IsValidFileName</span>(<span class="st">&quot;rapport.txt&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;rapport?.txt (un point d&#x27;interrogation) : {}&quot;</span>, <span class="ty">NkFileSystem</span>::<span class="fn">IsValidFileName</span>(<span class="st">&quot;rapport?.txt&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;nom vide : {}&quot;</span>, <span class="ty">NkFileSystem</span>::<span class="fn">IsValidFileName</span>(<span class="st">&quot;&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;chemin ordinaire : {}&quot;</span>, <span class="ty">NkFileSystem</span>::<span class="fn">IsValidPath</span>(<span class="st">&quot;D:/Jeux/MonJeu&quot;</span>));
+
+	<span class="cm">// GetAbsolutePath rend le chemin complet d&#x27;un chemin relatif.</span>
+	<span class="ty">NkString</span> absolu = <span class="ty">NkFileSystem</span>::<span class="fn">GetAbsolutePath</span>(<span class="st">&quot;donnees.txt&quot;</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;un chemin absolu commence par la racine : {}&quot;</span>, <span class="fn">NkPath</span>(absolu).<span class="fn">IsAbsolute</span>());
+
+	<span class="cm">// NkFileCreateExclusive crée un fichier SEULEMENT si le nom est libre. C&#x27;est sûr même si deux programmes essaient en même temps.</span>
+	<span class="kw">const</span> <span class="kw">char</span> contenu[] = <span class="st">&quot;premier&quot;</span>;
+	<span class="ty">NkCreateExclusiveResult</span> premier = <span class="fn">NkFileCreateExclusive</span>((dossier / <span class="st">&quot;verrou.txt&quot;</span>).<span class="fn">CStr</span>(), contenu, <span class="nu">7</span>);
+	<span class="ty">NkCreateExclusiveResult</span> second = <span class="fn">NkFileCreateExclusive</span>((dossier / <span class="st">&quot;verrou.txt&quot;</span>).<span class="fn">CStr</span>(), contenu, <span class="nu">7</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;premier appel : créé = {}&quot;</span>, premier == <span class="ty">NkCreateExclusiveResult</span>::NK_CREATED);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;second appel : existait déjà = {}&quot;</span>, second == <span class="ty">NkCreateExclusiveResult</span>::NK_ALREADY_EXISTS);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;le contenu n&#x27;a pas changé : {}&quot;</span>, <span class="ty">NkFile</span>::<span class="fn">ReadAllText</span>(dossier / <span class="st">&quot;verrou.txt&quot;</span>).<span class="fn">CStr</span>());
+
+	<span class="ty">NkDirectory</span>::<span class="fn">Delete</span>(dossier, <span class="kw">true</span>);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>au moins un disque : true
+espace total positif : true
+espace libre positif : true
+libre au plus égal au total : true
+lecture seule : false, caché : false
+après SetReadOnly : true
+après SetReadOnly(false) : false
+dernière écriture connue : true
+rapport.txt : true
+rapport?.txt (un point d&#x27;interrogation) : false
+nom vide : false
+chemin ordinaire : true
+un chemin absolu commence par la racine : true
+premier appel : créé = true
+second appel : existait déjà = true
+le contenu n&#x27;a pas changé : premier</pre></div></div>
+<h2 id="la-surveillance">La surveillance</h2>
+<div class="code" data-exemple="System/NKFileSystem/surveillance"><div class="barre"><span class="fichier">Docs/exemples/System/NKFileSystem/surveillance.cpp</span><span class="droite-b"><span class="badge compile">✓ compilé et exécuté</span><button data-copier>Copier</button></span></div><pre><span class="cm">// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen</span>
+<span class="cm">// Exemple de la documentation (NKFileSystem) : être prévenu quand un fichier change, avec NkFileWatcher.</span>
+<span class="cm">// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à surveillance.attendu.</span>
+<span class="cm">// Le système prévient dans un fil à lui : l&#x27;exemple attend un peu (NkEvent), puis affiche si l&#x27;événement est arrivé.</span>
+
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkFileWatcher.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkFile.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkDirectory.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKFileSystem/NkPath.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkString.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKThreading/Synchronization/NkEvent.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKCore/NkTypes.h&quot;</span>
+<span class="pp">#include</span> <span class="st">&quot;NKContainers/String/NkPrint.h&quot;</span>
+
+<span class="kw">using</span> <span class="kw">namespace</span> nkentseu;
+
+<span class="cm">// Pour recevoir les changements, tu écris une classe qui hérite de NkFileWatcherCallback.</span>
+<span class="cm">// OnFileChanged est appelée depuis un autre fil : ne touche pas à tes données sans précaution.</span>
+<span class="kw">class</span> MonEcouteur : <span class="kw">public</span> <span class="ty">NkFileWatcherCallback</span> {
+	<span class="kw">public</span>:
+		threading::<span class="ty">NkEvent</span> recu;   <span class="cm">// un drapeau qu&#x27;on peut attendre, sûr entre deux fils</span>
+		<span class="kw">void</span> <span class="fn">OnFileChanged</span>(<span class="kw">const</span> <span class="ty">NkFileChangeEvent</span> &amp;evenement) override {
+			(<span class="kw">void</span>)evenement;
+			recu.<span class="fn">Set</span>();
+		}
+};
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+	<span class="ty">NkPath</span> dossier = <span class="ty">NkPath</span>::<span class="fn">GetTempDirectory</span>() / <span class="st">&quot;nk_doc_exemple_surveillance&quot;</span>;
+	<span class="ty">NkDirectory</span>::<span class="fn">Delete</span>(dossier, <span class="kw">true</span>);
+	<span class="ty">NkDirectory</span>::<span class="fn">CreateRecursive</span>(dossier);
+
+	<span class="cm">// On donne le dossier, l&#x27;écouteur, et si on veut aussi les sous-dossiers. Start() lance la surveillance.</span>
+	MonEcouteur ecouteur;
+	<span class="ty">NkFileWatcher</span> <span class="fn">surveillant</span>(dossier, &amp;ecouteur, <span class="kw">false</span>);
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;surveillance démarrée : {}&quot;</span>, surveillant.<span class="fn">Start</span>());
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;en cours : {}&quot;</span>, surveillant.<span class="fn">IsWatching</span>());
+
+	<span class="cm">// Le fil de surveillance a besoin d&#x27;un instant pour se mettre en place : on attend 300 ms (le drapeau n&#x27;est pas signalé, l&#x27;attente dure tout le délai).</span>
+	(<span class="kw">void</span>)ecouteur.recu.<span class="fn">Wait</span>(<span class="nu">300</span>);
+
+	<span class="cm">// On crée un fichier dans le dossier surveillé, puis on attend l&#x27;événement (au plus deux secondes).</span>
+	<span class="ty">NkFile</span>::<span class="fn">WriteAllText</span>(dossier / <span class="st">&quot;nouveau.txt&quot;</span>, <span class="fn">NkString</span>(<span class="st">&quot;bonjour&quot;</span>));
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;événement reçu : {}&quot;</span>, ecouteur.recu.<span class="fn">Wait</span>(<span class="nu">2000</span>));
+
+	surveillant.<span class="fn">Stop</span>();
+	<span class="fn">NkPrintln</span>(<span class="st">&quot;en cours après Stop : {}&quot;</span>, surveillant.<span class="fn">IsWatching</span>());
+
+	<span class="ty">NkDirectory</span>::<span class="fn">Delete</span>(dossier, <span class="kw">true</span>);
+	<span class="kw">return</span> <span class="nu">0</span>;
+}
+</pre><div class="sortie"><div class="et">Sortie</div><pre>surveillance démarrée : true
+en cours : true
+événement reçu : true
+en cours après Stop : false</pre></div></div><footer class="pied-page"><span>© Rihen</span><span>Générée par jenga docs depuis l'étiquette <code>main</code></span><a href="index.md">Cette page en Markdown</a><a href="https://github.com/Rihen-Universe/Nkentseu/issues">Signaler un problème</a></footer></div></main><aside class="toc" aria-label="Sur cette page"><div class="t">Sur cette page</div><a href="#les-chemins">Les chemins</a><a href="#les-fichiers">Les fichiers</a><a href="#les-dossiers">Les dossiers</a><a href="#le-systeme-et-la-creation-exclusive">Le système et la création exclusive</a><a href="#la-surveillance">La surveillance</a></aside></div>
+<div class="voile" role="dialog" aria-label="Rechercher dans la doc">
+  <div class="dialogue">
+    <div class="champ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Rechercher dans la doc" aria-label="Rechercher dans la doc"><kbd>Échap</kbd></div>
+    <div class="filtres"><button data-k="" aria-pressed="true">Tout</button><button data-k="R" aria-pressed="false">Référence</button><button data-k="M" aria-pressed="false">Manuel</button><button data-k="G" aria-pressed="false">Guides</button><button data-k="T" aria-pressed="false">Tutoriels</button></div>
+    <div class="resultats"></div>
+    <div class="bas"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span><span>Hors ligne · dev</span></div>
+  </div>
+</div>
+</body>
+</html>

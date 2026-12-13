@@ -9,3 +9,5 @@ First steps and step-by-step tutorials.
 - [Your first program with NKMath](nkmath-premiers-pas/index.md) : In six steps, you create vectors, measure distances, turn an object, place it with a matrix, mix colors and draw random numbers.
 - [Your first program with NKThreading](nkthreading-premiers-pas/index.md) : In five steps, you start a thread, protect a shared counter, wait for several threads, spread tasks over a pool and get a result back.
 - [Your first program with NKLogger](nklogger-premiers-pas/index.md) : In five steps, you create a logger, write at several levels, choose the shape of the lines, write in a file and use the global logger.
+- [Your first program with NKTime](nktime-premiers-pas/index.md) : In five steps, you measure a time, you say a duration, you drive a game loop, you read the date and you change time zone.
+- [Your first program with NKFileSystem](nkfilesystem-premiers-pas/index.md) : In five steps, you build a path, you write and read a file, you walk through a directory and you are told about a change.

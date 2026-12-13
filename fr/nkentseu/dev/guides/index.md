@@ -10,3 +10,5 @@ Guides pratiques et exemples complets.
 - [Les exemples de NKMath](exemples-nkmath/index.md) : Des programmes complets, compilés et exécutés à chaque construction de la documentation, avec ce qu'ils affichent.
 - [Les exemples de NKThreading](exemples-nkthreading/index.md) : Des programmes complets, compilés et exécutés à chaque construction de la documentation, avec ce qu'ils affichent.
 - [Les exemples de NKLogger](exemples-nklogger/index.md) : Des programmes complets, compilés et exécutés à chaque construction de la documentation, avec ce qu'ils affichent.
+- [Les exemples de NKTime](exemples-nktime/index.md) : Des programmes complets, compilés et exécutés à chaque construction de la documentation, avec ce qu'ils affichent.
+- [Les exemples de NKFileSystem](exemples-nkfilesystem/index.md) : Des programmes complets, compilés et exécutés à chaque construction de la documentation, avec ce qu'ils affichent.

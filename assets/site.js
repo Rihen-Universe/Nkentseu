@@ -139,3 +139,109 @@
     }
   });
 })();
+
+// ARBRE-DEBUT (13/12/2026) L'arbre complet à gauche, à la manière de la barre de gauche de la doc de Godot :
+// projet > espace > section > page ; dans la Référence : couche > module > classe. Les données viennent de
+// <langue>/<projet>/<version>/arbre.js (window.NK_ARBRE_SITE, écrit par le générateur, une fois par version et par
+// langue). Accordéon : la branche de la page courante s'ouvre, la page est surlignée ; une branche fermée ne se
+// construit qu'à sa première ouverture. Sans ce script, la page garde sa branche courante, écrite en HTML.
+// Sur téléphone, l'arbre est un tiroir (case #nk-tiroir, basculée par le bouton du menu) : Échap le ferme.
+(function () {
+  "use strict";
+
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (txt !== undefined) { n.textContent = txt; }
+    return n;
+  }
+
+  // un nom long (NkStringHashEqualIgnoreCase) se coupe entre ses mots : <wbr> avant chaque majuscule qui suit une
+  // minuscule ou un chiffre (même règle que le repli écrit par le générateur)
+  function texte(a, s) {
+    s.replace(/([a-z0-9])([A-Z])/g, "$1\u0000$2").split("\u0000").forEach(function (m, i) {
+      if (i) { a.appendChild(document.createElement("wbr")); }
+      a.appendChild(document.createTextNode(m));
+    });
+  }
+
+  function chemin(noeuds, ici) {
+    for (var i = 0; i < noeuds.length; i++) {
+      var n = noeuds[i];
+      if (n.u === ici) { return [n]; }
+      if (n.c) { var s = chemin(n.c, ici); if (s.length) { return [n].concat(s); } }
+    }
+    return [];
+  }
+
+  function construire() {
+    var nav = document.querySelector("nav[data-arbre-site]");
+    var A = window.NK_ARBRE_SITE;
+    if (!nav || !A || !A.c) { return; }
+    var R = document.documentElement.getAttribute("data-racine") || "./";
+    var ici = nav.getAttribute("data-ici") || "";
+    var sur = chemin(A.c, ici);
+    var actif = null;
+
+    function lien(n, cls) {
+      var a = el("a", cls || null);
+      if (n.p) { a.appendChild(el("span", "puce " + n.p)); }
+      texte(a, n.n);
+      a.href = R + n.u;
+      if (n.u === ici) { a.classList.add("actif"); a.setAttribute("aria-current", "page"); actif = a; }
+      return a;
+    }
+
+    function noeud(n, prof) {
+      if (n.k === "r") { return el("div", "rubrique", n.n); }
+      if (n.k === "v") {
+        var s = el("span", "a-venir");
+        s.appendChild(el("span", "puce " + (n.p || "")));
+        s.appendChild(document.createTextNode(n.n));
+        return s;
+      }
+      if (!n.c) { return lien(n); }
+      var d = el("details", "ar-n ar-p" + prof);
+      var sm = el("summary");
+      sm.appendChild(lien(n));
+      d.appendChild(sm);
+      var dedans = el("div", "ar-in");
+      d.appendChild(dedans);
+      var fait = false;
+      function remplir() {
+        if (fait) { return; }
+        fait = true;
+        n.c.forEach(function (x) { dedans.appendChild(noeud(x, prof + 1)); });
+      }
+      if (sur.indexOf(n) >= 0) { d.open = true; remplir(); }
+      else { d.addEventListener("toggle", function () { if (d.open) { remplir(); } }); }
+      return d;
+    }
+
+    var frag = document.createDocumentFragment();
+    frag.appendChild(el("div", "titre-arbre", A.t));
+    frag.appendChild(lien({ n: A.a, u: "index.html" }, "ar-accueil"));
+    A.c.forEach(function (n) { frag.appendChild(noeud(n, 1)); });
+    nav.textContent = "";
+    nav.appendChild(frag);
+    nav.setAttribute("data-construit", "1");
+    if (actif) {
+      var haut = actif.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+      if (haut > nav.clientHeight * 0.6) { nav.scrollTop += haut - nav.clientHeight / 3; }
+    }
+  }
+
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", construire); }
+  else { construire(); }
+  document.addEventListener("keydown", function (ev) {
+    var c = document.getElementById("nk-tiroir");
+    if (!c) { return; }
+    if (ev.key === "Escape" && c.checked) { c.checked = false; }
+    // le bouton du menu est un <label> : au clavier, Entrée et Espace le basculent aussi
+    if ((ev.key === "Enter" || ev.key === " ") && document.activeElement && document.activeElement.classList.contains("btn-tiroir")) {
+      ev.preventDefault();
+      c.checked = !c.checked;
+    }
+  });
+})();
+// ARBRE-FIN

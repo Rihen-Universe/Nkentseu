@@ -1,5 +1,5 @@
 {
- "pages": 1848,
+ "pages": 2052,
  "exemples": {
   "Foundation/NKContainers/adaptateurs": "ok",
   "Foundation/NKContainers/chaines": "ok",
@@ -39,6 +39,11 @@
   "Runtime/NKRenderer/couronne_voxel": "ok",
   "Runtime/NKRenderer/etalonnage": "ok",
   "Runtime/NKRenderer/reglages_post": "ok",
+  "System/NKFileSystem/chemins": "ok",
+  "System/NKFileSystem/dossiers": "ok",
+  "System/NKFileSystem/fichiers": "ok",
+  "System/NKFileSystem/surveillance": "ok",
+  "System/NKFileSystem/systeme": "ok",
   "System/NKLogger/asynchrone": "ok",
   "System/NKLogger/fichiers": "ok",
   "System/NKLogger/global_et_registre": "ok",
@@ -49,9 +54,14 @@
   "System/NKThreading/futurs": "ok",
   "System/NKThreading/lecture_ecriture": "ok",
   "System/NKThreading/pool": "ok",
-  "System/NKThreading/verrous": "ok"
+  "System/NKThreading/verrous": "ok",
+  "System/NKTime/chronometre": "ok",
+  "System/NKTime/dates_et_heures": "ok",
+  "System/NKTime/durees": "ok",
+  "System/NKTime/fuseaux_et_horloge_murale": "ok",
+  "System/NKTime/horloge_de_jeu": "ok"
  },
  "anglais_manquant": {},
- "paragraphes_internes_ecartes": 6,
+ "paragraphes_internes_ecartes": 7,
  "erreurs": []
 }
