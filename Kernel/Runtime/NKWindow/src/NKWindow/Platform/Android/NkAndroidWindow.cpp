@@ -1923,6 +1923,11 @@ namespace nkentseu {
 		return sAndroidSoftKeyboardVisible;
 	}
 
+	// (14/12/2026, nkora-clavier-2) voir NkAndroidWindow.h
+	void NkAndroidNoterClavierReel(bool visible) {
+		sAndroidSoftKeyboardVisible = visible;
+	}
+
 	NkSafeAreaInsets NkWindow::GetSafeAreaInsets() const {
 		if (!mConfig.respectSafeArea) {
 			return {};

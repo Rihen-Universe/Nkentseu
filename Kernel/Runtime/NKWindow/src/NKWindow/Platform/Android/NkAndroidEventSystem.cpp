@@ -74,6 +74,12 @@ namespace nkentseu {
 		return ProprieteVaut("debug.nkwindow.mutation", "ime-muet", cache);
 	}
 
+	// (14/12/2026, nkora-clavier-2) la contre-epreuve du clavier virtuel : voir NkAndroidSuivreClavier.
+	static bool NkAndroidMutationClavierMuet() {
+		static int32 cache = -1;
+		return ProprieteVaut("debug.nkwindow.mutation", "clavier-muet", cache);
+	}
+
 	// Convertit un keycode Android + metaState en point de code Unicode via
 	// KeyCharacterMap (JNI). Renvoie 0 si la touche ne produit pas de caractère
 	// imprimable (accent mort, touche de contrôle...). Permet d'émettre
@@ -494,6 +500,61 @@ namespace nkentseu {
 	// gardee : sans effet quand la decoupe est posee, et sa trace « [NKWindow] contenu ... » sert au diagnostic.
 	static bool sNkTamponsPoses = false;
 
+	// =========================================================================
+	// (14/12/2026, nkora-clavier-2) LE CLAVIER VIRTUEL : SA HAUTEUR VA AU JEU
+	// =========================================================================
+	// Constat (NKORA, E04 « Choisis ton joueur », telephone de Rodolf et emulateur, ETAT_nkora-clavier.md) : le clavier
+	// couvre le champ du pseudo et la page ne bouge pas. Android le dit pourtant : l'activite est en adjustResize, la vue
+	// de contenu RETRECIT quand le clavier s'ouvre (mesure : contenu 1080x1242 pour une fenetre native 1080x2400 ; le bas
+	// du contenu, 1389, est le HAUT du clavier en pixels de la fenetre ; au repos 2272, la barre de navigation). La
+	// surface du jeu, elle, garde sa taille : le clavier se dessine PAR-DESSUS. NkAndroidSuivreContenu ne disait rien.
+	// Regle : le plus grand bas du contenu vu pour une taille de fenetre est son REPOS (sans clavier ; il se reapprend
+	// quand la fenetre change de taille : rotation, decoupe). Le clavier est VISIBLE quand le bas du contenu remonte de
+	// plus de 15 % de la hauteur de la fenetre sous ce repos (la barre de navigation, 5 %, n'est pas un clavier) ; sa
+	// HAUTEUR est alors la bande que le contenu laisse sous lui, en pixels de la surface : hauteur de la fenetre native
+	// - bas du contenu. A chaque changement : NkWindowVirtualKeyboardChangedEvent(visible, hauteur) (le meme evenement
+	// que HarmonyOS), une trace « [NKWindow] clavier virtuel » (balise NkSortie) et l'etat reel du clavier pour
+	// IsSoftKeyboardVisible (NkAndroidNoterClavierReel : un clavier ferme par le retour du systeme n'est plus « visible »).
+	// Contre-epreuve : `adb shell setprop debug.nkwindow.mutation clavier-muet` avant le lancement : aucun evenement, la
+	// page ne monte plus (banc emulateur B3 de nkora-clavier-2).
+	static int32 sNkContenuReposBas = 0;
+	static int32 sNkContenuReposL = 0;
+	static int32 sNkContenuReposH = 0;
+	static bool sNkClavierVisible = false;
+	static uint32 sNkClavierHauteur = 0;
+
+	static void NkAndroidSuivreClavier(android_app *app, NkWindowId id, int32 fl, int32 fh) {
+		const int32 bas = static_cast<int32>(app->contentRect.bottom);
+		if (fl <= 0 || fh <= 0 || bas <= 0) {
+			return;
+		}
+		if (fl != sNkContenuReposL || fh != sNkContenuReposH) {
+			sNkContenuReposL = fl;
+			sNkContenuReposH = fh;
+			sNkContenuReposBas = bas;
+		} else if (bas > sNkContenuReposBas) {
+			sNkContenuReposBas = bas;
+		}
+		const bool visible = (sNkContenuReposBas - bas) * 100 > fh * 15;
+		const uint32 hauteur = visible && fh > bas ? static_cast<uint32>(fh - bas) : 0u;
+		if (visible == sNkClavierVisible && hauteur == sNkClavierHauteur) {
+			return;
+		}
+		sNkClavierVisible = visible;
+		sNkClavierHauteur = hauteur;
+		const bool muet = NkAndroidMutationClavierMuet();
+		__android_log_print(ANDROID_LOG_INFO, "NkSortie",
+							"[NKWindow] clavier virtuel : visible=%d hauteur=%u (bas du contenu %d, repos %d, fenetre %dx%d)%s",
+							visible ? 1 : 0, hauteur, bas, sNkContenuReposBas, fl, fh,
+							muet ? " ; evenement retenu (mutation clavier-muet)" : "");
+		if (muet) {
+			return;
+		}
+		NkAndroidNoterClavierReel(visible);
+		NkWindowVirtualKeyboardChangedEvent event(visible, hauteur);
+		gAndroidEventSystem->Enqueue_Public(event, id);
+	}
+
 	static void NkAndroidSuivreContenu(NkWindow &window, android_app *app, NkWindowId id) {
 		if (!app || !window.mData.mNativeWindow || window.mData.mExternal) {
 			return;
@@ -530,6 +591,8 @@ namespace nkentseu {
 			gAndroidEventSystem->Enqueue_Public(event, id);
 			NkAndroidOnDisplayChanged(window);
 		}
+		// (14/12/2026, nkora-clavier-2) le clavier virtuel, d'apres le meme rectangle (voir NkAndroidSuivreClavier)
+		NkAndroidSuivreClavier(app, id, static_cast<int32>(taille.x), static_cast<int32>(taille.y));
 	}
 
 	static void OnAndroidAppCmd(android_app *app, int32_t cmd) {

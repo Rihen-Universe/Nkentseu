@@ -90,6 +90,10 @@ namespace nkentseu {
 	/// le lancement : le texte que l'IME remonte par NkNativeActivity est JETE, comme sous l'ancienne NativeActivity.
 	/// Un banc de saisie doit alors rougir. Lue une fois par processus ; absente sur un telephone ordinaire.
 	bool NkAndroidMutationImeMuet();
+	/// (14/12/2026, nkora-clavier-2) L'ETAT REEL du clavier virtuel, tel que le contenu de l'activite le montre
+	/// (NkAndroidEventSystem.cpp, NkAndroidSuivreClavier) : IsSoftKeyboardVisible le suit. Un clavier ferme par le retour
+	/// du systeme n'est plus « visible » (avant : vrai jusqu'au prochain HideSoftKeyboard du jeu).
+	void NkAndroidNoterClavierReel(bool visible);
 
 } // namespace nkentseu
 

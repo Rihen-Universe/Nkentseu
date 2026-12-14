@@ -104,8 +104,49 @@ public class NkInputConnection extends BaseInputConnection {
     // (nkora-12) super.sendKeyEvent les livre à la fenêtre, donc à la file native, qui les traite comme toute touche.
     // Avant : NkNativeActivity.nkKeyEvent(...) PUIS super.sendKeyEvent(event) : chaque touche arrivait deux fois (une
     // Entrée passait au champ suivant ET validait).
+    // (14/12/2026, nkora-clavier-2) CES TOUCHES N'ARRIVAIENT PAS. Mesure sur l'émulateur (ETAT_nkora-clavier.md) : clavier
+    // affiché, les touches que l'IME renvoie passent par la file native mais n'atteignent jamais le jeu (aucune ligne de
+    // la sonde) ; l'effacement d'un éditeur vide et l'Entrée de « OK » étaient perdus. Elles vont maintenant au moteur
+    // DIRECTEMENT (comme le texte), UNE fois, sans super.sendKeyEvent (donc jamais deux fois) :
+    //  - Effacer, éditeur NON vide : l'éditeur efface (le miroir remonte l'effacement) ; éditeur vide : la touche au jeu,
+    //    qui efface dans SON champ (le texte d'avant la saisie, « Amadou237 ») ;
+    //  - Entrée, Tab, flèches, Suppr : la touche au jeu (performEditorAction de « OK » passe par ici) ;
+    //  - une touche qui porte un caractère : validée dans l'éditeur, comme commitText (ACTION_MULTIPLE et getCharacters
+    //    sont dépréciés depuis l'API 29 : non lus, pour zéro avertissement de javac).
+    // Avant : « return super.sendKeyEvent(event); » (et, avant nkora-12, nkKeyEvent PUIS super : deux fois).
     @Override
     public boolean sendKeyEvent(KeyEvent event) {
+        final int code = event.getKeyCode();
+        final int action = event.getAction();
+        final Editable contenu = getEditable();
+        if (code == KeyEvent.KEYCODE_DEL && contenu != null && contenu.length() > 0) {
+            if (action == KeyEvent.ACTION_DOWN) {
+                deleteSurroundingTextInCodePoints(1, 0);
+            }
+            return true;
+        }
+        switch (code) {
+            case KeyEvent.KEYCODE_DEL:
+            case KeyEvent.KEYCODE_FORWARD_DEL:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+            case KeyEvent.KEYCODE_TAB:
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case KeyEvent.KEYCODE_DPAD_UP:
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                NkNativeActivity.nkKeyEvent(code, action, event.getMetaState());
+                return true;
+            default:
+                break;
+        }
+        final int car = event.getUnicodeChar();
+        if (car > 0 && (car & android.view.KeyCharacterMap.COMBINING_ACCENT) == 0) {
+            if (action == KeyEvent.ACTION_DOWN) {
+                commitText(new String(Character.toChars(car)), 1);
+            }
+            return true;
+        }
         return super.sendKeyEvent(event);
     }
 }
