@@ -25,6 +25,9 @@
 #include "NKEvent/NkKeycodeMap.h"
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKWindow/Core/NkWindow.h"
+#include "NKWindow/Platform/Cocoa/NkCocoaClavier.h" // (14/12/2026) Cmd fait ce que Ctrl fait ailleurs
+#include <cstdio>  // (14/12/2026) printf de la sonde NK_SONDE_CMD_MAC
+#include <cstdlib> // getenv (NK_MAC_CMD, NK_SONDE_CMD_MAC)
 
 namespace nkentseu {
 	using namespace math;
@@ -114,6 +117,146 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
+	// (14/12/2026, fenetres-natives-2) Cmd FAIT CE QUE Ctrl FAIT AILLEURS (NkCocoaClavier.h)
+	// -----------------------------------------------------------------------------
+	// Arbitrage de Rodolf : « sur macOS, Cmd fait ce que fait Ctrl pour les raccourcis (copier, coller, enregistrer,
+	// annuler...), comme toute application Mac. Ctrl reste lu aussi, sauf conflit. » Avant : CocoaNsMods mettait Cmd
+	// dans `super` seulement, et aucune application ne lit `super` (NkEditorShell, NkFamilleEntree, les jeux lisent
+	// `ctrl`) : sur Mac on copiait avec Ctrl, comme sous Windows. La traduction se fait ICI, une fois pour toutes.
+	// =============================================================================
+
+	// NK_MAC_CMD=brut : l'ancien comportement (contre-epreuve de la CI). Lu une fois.
+	static bool CocoaCmdCommeCtrl() {
+		static int sEtat = -1; // -1 pas encore lu, 0 brut, 1 traduit
+		if (sEtat < 0) {
+			const char *v = getenv("NK_MAC_CMD");
+			const bool brut = v && v[0] == 'b' && v[1] == 'r' && v[2] == 'u' && v[3] == 't' && v[4] == '\0';
+			sEtat = brut ? 0 : 1;
+		}
+		return sEtat == 1;
+	}
+
+	// Cmd sur le dernier evenement clavier pompe (NkCocoaCommandeEnfoncee : le terminal distingue Cmd+C de Ctrl+C).
+	static bool sCocoaCmdDerniereTouche = false;
+
+	// Un article de la barre des menus du systeme porte-t-il cette combinaison ? AppKit l'a alors DEJA executee dans
+	// sendEvent: (NkCocoaMain.mm : Cmd+Q quitte, Cmd+H masque, Cmd+M reduit) : l'application ne doit pas la recevoir
+	// AUSSI comme Ctrl+lettre (Cmd+H masquerait NKCode ET ouvrirait « Remplacer »). C'est le premier conflit.
+	static bool CocoaArticleDeMenu(NSMenu *menu, NSString *touche, NSEventModifierFlags drapeaux) {
+		if (menu == nil || touche == nil || [touche length] == 0)
+			return false;
+		const NSEventModifierFlags utiles = NSEventModifierFlagCommand | NSEventModifierFlagOption |
+											NSEventModifierFlagControl | NSEventModifierFlagShift;
+		for (NSMenuItem *article in [menu itemArray]) {
+			if ([article hasSubmenu] && CocoaArticleDeMenu([article submenu], touche, drapeaux))
+				return true;
+			NSString *eq = [article keyEquivalent];
+			if (eq == nil || [eq length] == 0)
+				continue;
+			NSEventModifierFlags m = [article keyEquivalentModifierMask];
+			NSString *eqMin = [eq lowercaseString];
+			if (![eqMin isEqualToString:eq])
+				m |= NSEventModifierFlagShift; // convention d'AppKit : une majuscule sous-entend Maj
+			if ((m & utiles) == (drapeaux & utiles) && [eqMin isEqualToString:touche])
+				return true;
+		}
+		return false;
+	}
+
+	// ⚠️ KeyDown / KeyUp SEULEMENT : charactersIgnoringModifiers leve une exception sur tout autre evenement
+	//    (FlagsChanged, souris).
+	static bool CocoaToucheDuMenu(NSEvent *ev) {
+		NSString *t = [ev charactersIgnoringModifiers];
+		return t != nil && CocoaArticleDeMenu([NSApp mainMenu], [t lowercaseString], [ev modifierFlags]);
+	}
+
+	// Les modificateurs d'un evenement, Cmd traduit en Ctrl. `super` reste vrai (l'information n'est pas perdue) ;
+	// Ctrl reste Ctrl. toucheCaractere : l'evenement est un KeyDown / KeyUp (seul cas ou le menu peut le reclamer).
+	static NkModifierState CocoaModsRaccourci(NSEvent *ev, bool toucheCaractere) {
+		NkModifierState m = CocoaNsMods([ev modifierFlags]);
+		if (m.super && CocoaCmdCommeCtrl() && !(toucheCaractere && CocoaToucheDuMenu(ev)))
+			m.ctrl = true;
+		return m;
+	}
+
+	bool NkCocoaCommandeEnfoncee() noexcept {
+		return sCocoaCmdDerniereTouche && CocoaCmdCommeCtrl();
+	}
+
+	// ── LA SONDE DE LA CI macOS (14/12/2026) ──
+	// NK_SONDE_CMD_MAC=1 : des qu'une fenetre de l'application existe, la pompe se POSTE Cmd+C, Ctrl+C et C (appui
+	// puis relachement ; evenements AppKit synthetiques : ni accessibilite, ni vrai clavier), puis DIT les
+	// modificateurs qu'elle en tire (« [sonde-cmd] Cmd+C appui : ctrl=1 super=1 »), et si Cmd+Q, Cmd+H, Cmd+M, Cmd+C
+	// sont des combinaisons du menu du systeme (evenements construits, JAMAIS postes : Cmd+Q quitterait).
+	// Lu par .github/scripts/banc-fenetre-mac.sh. Sans la variable : rien.
+	static int sSondeCmd = -1; // -1 pas encore lu, 0 eteinte, 1 a poster, 2 postee
+	static const unsigned short kSondeToucheC = 8; // kVK_ANSI_C
+
+	static void CocoaSondeCmdPoster() {
+		if (sSondeCmd < 0) {
+			const char *v = getenv("NK_SONDE_CMD_MAC");
+			sSondeCmd = (v && v[0] == '1') ? 1 : 0;
+		}
+		if (sSondeCmd != 1)
+			return;
+		NSWindow *cible = nil;
+		for (NSWindow *w in [NSApp windows]) {
+			if (FindWindowForNSWindow(w) != NK_INVALID_WINDOW_ID) {
+				cible = w;
+				break;
+			}
+		}
+		if (cible == nil)
+			return; // pas encore de fenetre : a la prochaine pompe
+		sSondeCmd = 2;
+		const char lettres[4] = {'q', 'h', 'm', 'c'};
+		for (int i = 0; i < 4; ++i) {
+			NSString *s = [NSString stringWithFormat:@"%c", lettres[i]];
+			NSEvent *k = [NSEvent keyEventWithType:NSEventTypeKeyDown
+										  location:NSZeroPoint
+									 modifierFlags:NSEventModifierFlagCommand
+										 timestamp:0
+									  windowNumber:[cible windowNumber]
+										   context:nil
+										characters:s
+					   charactersIgnoringModifiers:s
+										 isARepeat:NO
+										   keyCode:0];
+			printf("[sonde-cmd] menu Cmd+%c : %s\n", lettres[i] - 32,
+				   (k != nil && CocoaToucheDuMenu(k)) ? "SYSTEME" : "application");
+		}
+		const NSEventModifierFlags essais[3] = {NSEventModifierFlagCommand, NSEventModifierFlagControl, 0};
+		for (int i = 0; i < 3; ++i) {
+			for (int haut = 0; haut < 2; ++haut) {
+				NSEvent *k = [NSEvent keyEventWithType:(haut ? NSEventTypeKeyUp : NSEventTypeKeyDown)
+											  location:NSZeroPoint
+										 modifierFlags:essais[i]
+											 timestamp:[[NSProcessInfo processInfo] systemUptime]
+										  windowNumber:[cible windowNumber]
+											   context:nil
+											characters:@"c"
+						   charactersIgnoringModifiers:@"c"
+											 isARepeat:NO
+											   keyCode:kSondeToucheC];
+				if (k != nil)
+					[NSApp postEvent:k atStart:NO];
+			}
+		}
+		printf("[sonde-cmd] postes : Cmd+C, Ctrl+C, C (NK_MAC_CMD=%s)\n", CocoaCmdCommeCtrl() ? "traduit" : "brut");
+		fflush(stdout);
+	}
+
+	static void CocoaSondeCmdDire(NSEvent *ev, const NkModifierState &mods) {
+		if (sSondeCmd != 2 || [ev keyCode] != kSondeToucheC)
+			return;
+		const NSEventModifierFlags f = [ev modifierFlags];
+		const char *nom = (f & NSEventModifierFlagCommand) ? "Cmd+C" : ((f & NSEventModifierFlagControl) ? "Ctrl+C" : "C");
+		printf("[sonde-cmd] %s %s : ctrl=%d super=%d commande=%d\n", nom, [ev type] == NSEventTypeKeyUp ? "relache" : "appui",
+			   mods.ctrl ? 1 : 0, mods.super ? 1 : 0, NkCocoaCommandeEnfoncee() ? 1 : 0);
+		fflush(stdout);
+	}
+
+	// =============================================================================
 	// NkEventSystem — méthodes platform-spécifiques Cocoa
 	// =============================================================================
 
@@ -156,6 +299,7 @@ namespace nkentseu {
 		mPumping = true;
 
 		@autoreleasepool {
+			CocoaSondeCmdPoster(); // (14/12/2026) NK_SONDE_CMD_MAC (CI) ; sans la variable : rien
 			NSEvent *ev = nil;
 			while ((ev = [NSApp nextEventMatchingMask:NSEventMaskAny
 											untilDate:[NSDate distantPast]
@@ -179,8 +323,11 @@ namespace nkentseu {
 						if (key == NkKey::NK_UNKNOWN)
 							key = NkKeycodeMap::NkKeyFromMacKeyCode(macKC);
 
+						// (14/12/2026) Cmd fait Ctrl (CocoaModsRaccourci), sauf combinaison du menu du systeme.
+						sCocoaCmdDerniereTouche = ([ev modifierFlags] & NSEventModifierFlagCommand) != 0;
 						if (key != NkKey::NK_UNKNOWN) {
-							NkModifierState mods = CocoaNsMods([ev modifierFlags]);
+							NkModifierState mods = CocoaModsRaccourci(ev, true);
+							CocoaSondeCmdDire(ev, mods);
 							uint32 nativeKey = static_cast<uint32>(macKC);
 							if ([ev type] == NSEventTypeKeyUp) {
 								NkKeyReleaseEvent e(key, sc, mods, nativeKey);
@@ -231,7 +378,9 @@ namespace nkentseu {
 							key = NkKeycodeMap::NkKeyFromMacKeyCode(macKC);
 						if (key == NkKey::NK_UNKNOWN)
 							break;
-						const NkModifierState mods = CocoaNsMods([ev modifierFlags]);
+						// (14/12/2026) Cmd seul enfonce : `ctrl` aussi (survol « Ctrl enfonce » des applications).
+						sCocoaCmdDerniereTouche = ([ev modifierFlags] & NSEventModifierFlagCommand) != 0;
+						const NkModifierState mods = CocoaModsRaccourci(ev, false);
 						const uint32 nativeKey = static_cast<uint32>(macKC);
 						if (CocoaModificateurEnfonce(macKC, [ev modifierFlags])) {
 							NkKeyPressEvent e(key, sc, mods, nativeKey);
@@ -265,7 +414,7 @@ namespace nkentseu {
 							btns.Set(NkMouseButton::NK_MB_MIDDLE);
 						NkMouseMoveEvent e((int32)p.x, (int32)p.y, (int32)screen.x, (int32)screen.y,
 										   (int32)([ev deltaX] * echelle), (int32)([ev deltaY] * echelle), btns,
-										   CocoaNsMods([ev modifierFlags]));
+										   CocoaModsRaccourci(ev, false)); // (14/12/2026) Cmd fait Ctrl
 						Enqueue(e, winId);
 						break;
 					}
@@ -297,7 +446,9 @@ namespace nkentseu {
 						if (btn != NkMouseButton::NK_MB_UNKNOWN) {
 							const NSPoint p = CocoaClientPx(ev);
 							const NSPoint screen = CocoaScreenPx();
-							NkModifierState mods = CocoaNsMods([ev modifierFlags]);
+							// (14/12/2026) Cmd+clic fait Ctrl+clic (aller a la definition, ajouter a la selection) ;
+							// Ctrl+clic reste Ctrl+clic.
+							NkModifierState mods = CocoaModsRaccourci(ev, false);
 							uint32 clicks = (uint32)[ev clickCount];
 							bool isDown = (t == NSEventTypeLeftMouseDown || t == NSEventTypeRightMouseDown ||
 										   t == NSEventTypeOtherMouseDown);
@@ -319,7 +470,7 @@ namespace nkentseu {
 					// ----------------------------------------------------------------
 					case NSEventTypeScrollWheel: {
 						const NSPoint p = CocoaClientPx(ev);
-						NkModifierState mods = CocoaNsMods([ev modifierFlags]);
+						NkModifierState mods = CocoaModsRaccourci(ev, false); // (14/12/2026) Cmd+molette fait Ctrl+molette
 						bool precise = ([ev hasPreciseScrollingDeltas] == YES);
 						double dy = [ev scrollingDeltaY];
 						double dx = [ev scrollingDeltaX];

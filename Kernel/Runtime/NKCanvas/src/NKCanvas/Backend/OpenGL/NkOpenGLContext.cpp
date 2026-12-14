@@ -640,6 +640,14 @@ namespace nkentseu {
 #else
 		(void)sizeChanged;
 #endif
+#if defined(NKENTSEU_PLATFORM_MACOS)
+		// (14/12/2026, nkcode-mac) SOUS macOS, GL NE SUIT PAS LA SURFACE TOUT SEUL : le NSOpenGLContext attache a la
+		// vue doit recevoir `update` (NkOpenGLContextMacOS.mm, NkNsglMettreAJour). Declaree ici, pas dans l'en-tete :
+		// Windows et Linux n'en voient pas un caractere.
+		void NkNsglMettreAJour(void *contexte);
+		if (sizeChanged)
+			NkNsglMettreAJour(mData.context);
+#endif
 		// GL suit la surface automatiquement (le viewport est gÃ©rÃ© par l'utilisateur)
 		return true;
 	}

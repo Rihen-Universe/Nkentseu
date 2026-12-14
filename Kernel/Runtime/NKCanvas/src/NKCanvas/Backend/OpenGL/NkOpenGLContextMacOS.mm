@@ -149,6 +149,26 @@ namespace nkentseu {
 		}
 	}
 
+	// (14/12/2026, nkcode-mac) LE CONTEXTE SUIT LA VUE QUAND ELLE CHANGE DE TAILLE. AppKit le dit : un NSOpenGLContext
+	// attache a une NSView doit recevoir `update` a chaque changement de taille ou de position de la vue (NSOpenGLView
+	// le fait seule ; une NSView ordinaire, jamais). Il n'etait appele nulle part : apres un redimensionnement, un zoom,
+	// le plein ecran ou un passage Retina <-> ecran externe, le tampon gardait sa taille de creation, et l'image
+	// sortait etiree ou rognee. Invisible tant que la fenetre ne pouvait pas changer de taille (Borderless fixe).
+	// Appele par NkOpenGLContext::OnResize ; `update` appartient au fil principal (celui des vues).
+	void NkNsglMettreAJour(void *contexte); // le prototype (-Wmissing-prototypes) : l'appelant le redeclare chez lui
+	void NkNsglMettreAJour(void *contexte) {
+		if (!contexte)
+			return;
+		NSOpenGLContext *ctx = (__bridge NSOpenGLContext *)contexte;
+		if ([NSThread isMainThread]) {
+			[ctx update];
+		} else {
+			dispatch_async(dispatch_get_main_queue(), ^{
+			  [ctx update];
+			});
+		}
+	}
+
 	void NkOpenGLContext::SwapNSGL() {
 		if (mData.context) {
 			NSOpenGLContext *ctx = (__bridge NSOpenGLContext *)mData.context;

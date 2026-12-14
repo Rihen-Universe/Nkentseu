@@ -136,13 +136,41 @@ namespace nkentseu {
 			[menuBar addItem:appMenuItem];
 			NSMenu *appMenu = [[NSMenu alloc] init];
 			[appMenuItem setSubmenu:appMenu];
+			// (14/12/2026, nkcode-mac) LE MENU DU SYSTEME D'UNE APPLICATION MAC : masquer, quitter, et le menu Fenetre
+			// (reduire, agrandir, plein ecran). Il n'y avait que « Quit ». Les raccourcis Cmd ne croisent pas ceux des
+			// applications : le kit ne lit que Ctrl (NkEditorShell), et Cmd+lettre ne saisit aucun texte
+			// (NkCocoaEventSystem.mm). Le plein ecran n'a PAS de raccourci : Ctrl+Cmd+F arriverait aussi a
+			// l'application comme Ctrl+F (rechercher) ; Fn+F, le raccourci du systeme, reste disponible.
+			NSString *nomApp = [NSString stringWithUTF8String:sCocoaAppName.CStr()];
+			NSMenuItem *masquerItem = [[NSMenuItem alloc] initWithTitle:[@"Masquer " stringByAppendingString:nomApp]
+																 action:@selector(hide:)
+														  keyEquivalent:@"h"];
+			[appMenu addItem:masquerItem];
+			[appMenu addItem:[NSMenuItem separatorItem]];
 			NSString *quitTitle =
-				[@"Quit " stringByAppendingString:[NSString stringWithUTF8String:sCocoaAppName.CStr()]];
+				[@"Quitter " stringByAppendingString:nomApp];
 			NSMenuItem *quitItem = [[NSMenuItem alloc] initWithTitle:quitTitle
 															  action:@selector(terminate:)
 													   keyEquivalent:@"q"];
 			[appMenu addItem:quitItem];
+			// Le menu Fenetre : `performMiniaturize:` / `performZoom:` / `toggleFullScreen:` vont a la fenetre CLE par la
+			// chaine des repondeurs (cible nil) ; une fenetre qui ne sait pas les faire grise l'entree d'elle-meme.
+			NSMenuItem *fenetreMenuItem = [[NSMenuItem alloc] init];
+			[menuBar addItem:fenetreMenuItem];
+			NSMenu *fenetreMenu = [[NSMenu alloc] initWithTitle:@"Fenêtre"];
+			[fenetreMenuItem setSubmenu:fenetreMenu];
+			[fenetreMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Réduire"
+															action:@selector(performMiniaturize:)
+													 keyEquivalent:@"m"]];
+			[fenetreMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Agrandir"
+															action:@selector(performZoom:)
+													 keyEquivalent:@""]];
+			[fenetreMenu addItem:[NSMenuItem separatorItem]];
+			[fenetreMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Plein écran"
+															action:@selector(toggleFullScreen:)
+													 keyEquivalent:@""]];
 			[app setMainMenu:menuBar];
+			[app setWindowsMenu:fenetreMenu]; // AppKit y ajoute la liste des fenetres ouvertes
 
 			NkAppDelegate *delegate = [[NkAppDelegate alloc] init];
 			delegate.argsPtr = &args;
