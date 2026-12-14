@@ -2230,6 +2230,254 @@ namespace nkentseu {
 				return melange;
 			}
 
+			// =====================================================================
+			//  (14/12/2026, rendu-film-propre) LE LISSAGE TEMPOREL APRES LE DEBRUITEUR
+			// =====================================================================
+			// Le film de la maison (10/12) : graine par image, sans historique, 64 a 560 ech. Chaque image debruitee seule par
+			// l'OIDN porte SES taches basse frequence (l'aquarelle) et la suivante en porte d'autres : le mur bout (mesure du
+			// 14/12, plan P2 fige f00451 x 12 : les taches changent de 0,5 % d'une image a l'autre ; la meme graine partout
+			// donne 0). L'historique d'AVANT le debruiteur (Temporel, ci-dessus) supprime les taches mais l'interpolation
+			// bilineaire de sommes bruitees, refaite a chaque image, CORRELE le bruit entre pixels voisins : l'OIDN le prend
+			// pour un relief et le garde (un grain froisse qui fourmille, mesure du 14/12 : grain au pixel x 2). Ici on
+			// moyenne les images DEJA debruitees : le point vu par le pixel (profondeur, camera precedente) reprend la valeur
+			// lissee de l'image d'avant, au poids `poids` (moyenne glissante exponentielle) ; les taches de deux images
+			// independantes se moyennent, rien n'entre dans l'OIDN. Meme lieu que Temporel (memes tests de plan tangent et
+			// d'orientation, meme saut de camera) ; un ecart de luminance au-dela de `tol` (relatif) baisse le poids (une
+			// lampe qui change, un reflet qui glisse). NK_TRACEUR_TEMPOREL_APRES=<poids> (0 ou absent : sans, l'image d'avant
+			// au bit pres) ; NK_TRACEUR_TEMPOREL_APRES_TOL=<tol> (0,1 par defaut) ; NK_TRACEUR_TEMPOREL_APRES_MUTATION=1 : la
+			// contre-epreuve du banc (le meme pixel, sans reprojection : la camera qui bouge laisse une traine).
+			// un decimal simple d'une variable (0.8 ou 0,8) ; absent ou vide : `defaut`
+			float32 ReelSimple(const char *s, float32 defaut) {
+				if (!s || !s[0])
+					return defaut;
+				float32 v = 0.f, f = 0.f;
+				for (; *s; ++s) {
+					if (*s >= '0' && *s <= '9') {
+						if (f > 0.f) {
+							v += (float32)(*s - '0') * f;
+							f *= 0.1f;
+						} else
+							v = v * 10.f + (float32)(*s - '0');
+					} else if ((*s == '.' || *s == ',') && f == 0.f)
+						f = 0.1f;
+				}
+				return v;
+			}
+			// (14/12, la fenetre) NK_TRACEUR_TEMPOREL_APRES_FENETRE=<K> (2 a 16) : au lieu de la moyenne glissante, la moyenne
+			// des K dernieres images debruitees, CHACUNE reprojetee UNE fois depuis sa propre camera. La moyenne glissante
+			// reprojette sa propre sortie a chaque image : l'interpolation bilineaire s'y empile (un flou qui grandit,
+			// ~0,8 px a 0,8) ; ici chaque image ancienne n'est interpolee qu'une fois, le flou ne s'accumule pas.
+			constexpr int32 kFenetreMax = 16;
+			struct HistoriqueApres {
+					bool valide = false;
+					NkTcCamera cam;
+					NkVector<float32> rgb, z, nrm;
+					int32 images = 0;
+					// la fenetre : les images debruitees d'avant (pas les sorties), la plus recente en [0]
+					NkTcCamera camF[kFenetreMax];
+					NkVector<float32> rgbF[kFenetreMax], zF[kFenetreMax], nrmF[kFenetreMax];
+					int32 nF = 0;
+			};
+			HistoriqueApres &HistApres() {
+				static HistoriqueApres h;
+				return h;
+			}
+			// la valeur de l'image ancienne (hr, hz, hn ; camera p) au point X (normale nc) vu par le pixel (x, y) de la camera
+			// c, en bilineaire sur les quatre voisins qui voient le MEME point (memes tests que MelangerHistorique) ; faux si
+			// moins d'un quart du poids. `mutation` : le meme pixel, sans reprojection (la contre-epreuve).
+			bool EchantillonnerAncienne(const RepereCam &p, int32 x, int32 y, const V3 &X, const V3 &nc, const NkVector<float32> &hr,
+										const NkVector<float32> &hz, const NkVector<float32> &hn, bool mutation, V3 &hv) {
+				const int32 L = p.L, H = p.H;
+				const V3 v = X - p.oeil;
+				const float32 dist = Racine(Dot(v, v));
+				float32 xq = (float32)x, yq = (float32)y;
+				if (!mutation) {
+					const float32 zf = Dot(v, p.fw);
+					if (zf < 1e-3f)
+						return false;
+					xq = (Dot(v, p.rt) / (zf * p.th * p.asp) + 1.f) * 0.5f * (float32)L - 0.5f;
+					yq = (1.f - Dot(v, p.up) / (zf * p.th)) * 0.5f * (float32)H - 0.5f;
+				}
+				const int32 x0 = (int32)math::NkFloor(xq), y0 = (int32)math::NkFloor(yq);
+				const float32 fx = xq - (float32)x0, fy = yq - (float32)y0;
+				float32 acc[3] = {0.f, 0.f, 0.f};
+				float32 sw = 0.f;
+				for (int32 j = 0; j < 2; ++j)
+					for (int32 ii = 0; ii < 2; ++ii) {
+						const int32 tx = x0 + ii, ty = y0 + j;
+						if (tx < 0 || ty < 0 || tx >= L || ty >= H)
+							continue;
+						const float32 wb = (ii ? fx : 1.f - fx) * (j ? fy : 1.f - fy);
+						if (wb <= 1e-6f)
+							continue;
+						const usize q = (usize)ty * (usize)L + (usize)tx;
+						const float32 zq = hz[q];
+						if (!(zq > 0.f) || zq >= kZCiel)
+							continue;
+						const V3 Xq = p.oeil + RayonPixel(p, (float32)tx, (float32)ty) * zq;
+						if (Abs(Dot(Xq - X, nc)) > 0.01f * dist + 0.01f)
+							continue;
+						if (Dot(Mk(hn[q * 3], hn[q * 3 + 1], hn[q * 3 + 2]), nc) < 0.9f)
+							continue;
+						for (int32 k = 0; k < 3; ++k)
+							acc[k] += wb * hr[q * 3 + (usize)k];
+						sw += wb;
+					}
+				if (sw < 0.25f)
+					return false;
+				const float32 inv = 1.f / sw;
+				hv = Mk(acc[0] * inv, acc[1] * inv, acc[2] * inv);
+				return true;
+			}
+			// le poids d'une valeur ancienne `hv` contre la valeur de l'image `cv` : 1 dans la tolerance relative, puis tol/ecart
+			inline float32 PoidsTolerance(const V3 &cv, const V3 &hv, float32 tol) {
+				const float32 lc = Lum(cv), lh = Lum(hv);
+				const float32 ec = Abs(lh - lc), t = tol * Max(lc, lh) + 1e-4f;
+				return ec > t ? t / ec : 1.f;
+			}
+			// `rgb` (l'image debruitee, lineaire, camera `cam`, profondeur `z`, normales `nrm` de l'image) recoit l'historique ;
+			// rend la part des pixels (hors ciel) qui l'ont recu
+			float32 LisserApres(const NkTcCamera &cam, float32 poids, NkVector<float32> &rgb, const NkVector<float32> &z,
+								const NkVector<float32> &nrm, const NkVector<float32> *alb, bool journal) {
+				HistoriqueApres &h = HistApres();
+				const int32 L = cam.L, H = cam.H;
+				const usize n = (usize)L * (usize)H;
+				if (poids <= 0.f || rgb.Size() != n * 3 || z.Size() != n || nrm.Size() != n * 3) {
+					h.valide = false;
+					h.images = 0;
+					h.nF = 0;
+					return 0.f;
+				}
+				const float32 tol = ReelSimple(env::GetEnvVar("NK_TRACEUR_TEMPOREL_APRES_TOL"), 0.1f);
+				static const char *sMut = env::GetEnvVar("NK_TRACEUR_TEMPOREL_APRES_MUTATION");
+				const bool mutation = sMut && sMut[0] == '1';
+				const int32 K = (int32)ReelSimple(env::GetEnvVar("NK_TRACEUR_TEMPOREL_APRES_FENETRE"), 0.f);
+				const bool fenetre = K >= 2;
+				const int32 kMax = K < kFenetreMax ? K : kFenetreMax;
+				// (14/12/2026, rendu-film-propre-2) LA DEMODULATION PAR L'ALBEDO : NK_TRACEUR_TEMPOREL_APRES_DEMOD=1. Le
+				// plan P7 (couloir, camera rapide) : la moyenne reprojetee (bilineaire) floute les TEXTURES (bois D 0,84 ->
+				// 0,56, sol 1,03 -> 0,68, erreur +20 %). Or les taches qui bougent sont dans l'ECLAIREMENT, les textures dans
+				// l'albedo (l'auxiliaire du debruiteur, net a chaque image). Ici on moyenne l'eclairement seul (image /
+				// albedo, plancher 0,02 ; l'historique le garde ainsi), puis on remultiplie par l'albedo de CETTE image :
+				// la texture reste celle de l'image, nette. Sans la variable : rien ne change (l'image d'avant au bit pres).
+				constexpr float32 kAlbMin = 0.02f;
+				static const char *sDem = env::GetEnvVar("NK_TRACEUR_TEMPOREL_APRES_DEMOD");
+				const bool demod = sDem && sDem[0] == '1' && alb && alb->Size() == n * 3;
+				if (demod)
+					for (usize i = 0; i < n * 3; ++i)
+						rgb[i] /= Max((*alb)[i], kAlbMin);
+				// la coupe : l'image d'avant est trop loin -> tout l'historique tombe
+				const bool suite = h.valide && h.cam.L == L && h.cam.H == H && !SautCamera(h.cam, cam);
+				if (!suite)
+					h.nF = 0;
+				float32 part = 0.f;
+				const NkVector<float32> image = rgb; // l'image debruitee de cette vue (entre dans la fenetre)
+				if (suite && (fenetre ? h.nF > 0 : h.rgb.Size() == n * 3)) {
+					const RepereCam c = Repere(cam), p = Repere(h.cam);
+					RepereCam pF[kFenetreMax];
+					for (int32 k = 0; k < h.nF; ++k)
+						pF[k] = Repere(h.camF[k]);
+					const float32 a0 = Min(poids, 0.98f);
+					NkVector<float32> parLigne;
+					parLigne.Resize((usize)H * 2);
+					auto ligne = [&](nk_size yy) {
+						const int32 y = (int32)yy;
+						float32 vus = 0.f, avec = 0.f;
+						for (int32 x = 0; x < L; ++x) {
+							const usize i = (usize)y * (usize)L + (usize)x;
+							const float32 zc = z[i];
+							if (!(zc > 0.f) || zc >= kZCiel)
+								continue;
+							vus += 1.f;
+							const V3 X = c.oeil + RayonPixel(c, (float32)x, (float32)y) * zc;
+							const V3 nc = Mk(nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]);
+							const V3 cv = Mk(image[i * 3], image[i * 3 + 1], image[i * 3 + 2]);
+							V3 hv{0.f, 0.f, 0.f};
+							if (fenetre) {
+								// la moyenne de l'image et des anciennes qui voient le meme point, chacune a son poids de tolerance
+								V3 s = cv;
+								float32 sw = 1.f;
+								for (int32 k = 0; k < h.nF; ++k) {
+									if (!EchantillonnerAncienne(pF[k], x, y, X, nc, h.rgbF[k], h.zF[k], h.nrmF[k], mutation, hv))
+										continue;
+									const float32 a = PoidsTolerance(cv, hv, tol);
+									s = s + hv * a;
+									sw += a;
+								}
+								if (sw <= 1.f)
+									continue;
+								const float32 inv = 1.f / sw;
+								rgb[i * 3] = s.x * inv;
+								rgb[i * 3 + 1] = s.y * inv;
+								rgb[i * 3 + 2] = s.z * inv;
+							} else {
+								if (!EchantillonnerAncienne(p, x, y, X, nc, h.rgb, h.z, h.nrm, mutation, hv))
+									continue;
+								const float32 a = a0 * PoidsTolerance(cv, hv, tol);
+								rgb[i * 3] = (1.f - a) * cv.x + a * hv.x;
+								rgb[i * 3 + 1] = (1.f - a) * cv.y + a * hv.y;
+								rgb[i * 3 + 2] = (1.f - a) * cv.z + a * hv.z;
+							}
+							avec += 1.f;
+						}
+						parLigne[(usize)y * 2] = vus;
+						parLigne[(usize)y * 2 + 1] = avec;
+					};
+					threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
+					pool.ParallelFor((nk_size)H, ligne, (nk_size)4);
+					pool.Join();
+					float64 vus = 0.0, avec = 0.0;
+					for (int32 y = 0; y < H; ++y) {
+						vus += parLigne[(usize)y * 2];
+						avec += parLigne[(usize)y * 2 + 1];
+					}
+					part = vus > 0.0 ? (float32)(avec / vus) : 0.f;
+					++h.images;
+					if (journal) {
+						if (fenetre)
+							NkPrintfSortie("[traceur] TEMPOREL APRES : %.1f %% des pixels avec historique, fenetre de %d image(s) sur %d, tol %.2f%s\n",
+										   (double)(100.f * part), (int)(h.nF + 1), (int)kMax, (double)tol,
+										   mutation ? " (MUTATION : sans reprojection)" : "");
+						else
+							NkPrintfSortie("[traceur] TEMPOREL APRES : %.1f %% des pixels avec historique, poids %.2f, tol %.2f, %d image(s)%s\n",
+										   (double)(100.f * part), (double)a0, (double)tol, (int)h.images,
+										   mutation ? " (MUTATION : sans reprojection)" : "");
+					}
+				} else {
+					if (journal)
+						NkPrintfSortie("[traceur] TEMPOREL APRES : historique %s\n", h.valide ? "tombe (coupe, taille)" : "vide (premiere image)");
+					h.images = 0;
+				}
+				// la moyenne glissante garde sa SORTIE ; la fenetre garde l'IMAGE debruitee (la plus recente en tete)
+				h.rgb = rgb;
+				h.z = z;
+				h.nrm = nrm;
+				h.cam = cam;
+				h.valide = true;
+				if (fenetre) {
+					const int32 garde = kMax - 1; // les K - 1 anciennes + l'image = K
+					int32 m = h.nF < garde ? h.nF + 1 : garde;
+					for (int32 k = m - 1; k > 0; --k) {
+						h.camF[k] = h.camF[k - 1];
+						h.rgbF[k] = h.rgbF[k - 1];
+						h.zF[k] = h.zF[k - 1];
+						h.nrmF[k] = h.nrmF[k - 1];
+					}
+					if (m > 0) {
+						h.camF[0] = cam;
+						h.rgbF[0] = image;
+						h.zF[0] = z;
+						h.nrmF[0] = nrm;
+					}
+					h.nF = m;
+				}
+				// (14/12, rendu-film-propre-2) la demodulation : l'historique a garde l'eclairement ; l'image recoit l'albedo
+				if (demod)
+					for (usize i = 0; i < n * 3; ++i)
+						rgb[i] *= Max((*alb)[i], kAlbMin);
+				return part;
+			}
+
 			// (23/11/2026, temps-reel-realiste-17) LA BVH EN CACHE DISQUE (NK_TRACEUR_CACHE_BVH=<dossier>, opt-in). Construire est
 			// mono-fil : 39 a 55 s pour la maison (7,3 M triangles), 406 s la machine chargee (la course OpenGL du -16, tuee au
 			// delai). La BVH ne depend que des POSITIONS des triangles, dans l'ordre de la scene (et de l'algorithme : kBvhVersion,
@@ -3317,6 +3565,13 @@ namespace nkentseu {
 			const float64 msDeb = (NkChrono::Now() - t1).ToMilliseconds();
 			if (pfm)
 				EcrirePfm(png, "debruite", rgb, cam.L, cam.H);
+			// (14/12/2026, rendu-film-propre) LE LISSAGE TEMPOREL APRES LE DEBRUITEUR (LisserApres ; eteint par defaut :
+			// sans NK_TRACEUR_TEMPOREL_APRES, l'image d'avant au bit pres) ; les images ecrites seulement (pas la vue
+			// progressive en memoire)
+			if (png) {
+				static const float32 sPoidsApres = ReelSimple(env::GetEnvVar("NK_TRACEUR_TEMPOREL_APRES"), 0.f);
+				LisserApres(cam, sPoidsApres, rgb, z, nrm, &alb, true);
+			}
 			// (13/11) LA FINITION (NkFinitionImage) : sur l'image exposee, avant l'ACES ; l'image brute n'est pas
 			// touchee ; tout a zero (le defaut) : le chemin d'avant, au pixel
 			const NkElapsedTime tF4 = NkChrono::Now();
@@ -4930,6 +5185,8 @@ namespace nkentseu {
 			TerminerFinEnFond(); // (24/11/2026, film-final-maison) une liste neuve : la fin d'image en fond de l'ancienne est finie
 			Hist().valide = false;
 			Hist().images = 0;
+			HistApres().valide = false; // (14/12/2026, rendu-film-propre) l'historique d'apres le debruiteur aussi
+			HistApres().images = 0;
 		}
 
 		void NkTcAttendreEcritures() {
