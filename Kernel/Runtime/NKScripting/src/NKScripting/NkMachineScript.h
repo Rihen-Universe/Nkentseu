@@ -69,7 +69,11 @@ namespace nkentseu {
 				static constexpr uint32 kTailleErreur = 512u;
 				/// (06/12/2026, ukblob-langages-2) 96 -> 160 : la table d'Unkeny en compte 100 ; au-dela du plafond, une
 				/// native est ignoree EN SILENCE (Unkeny.DrawCircle valait nil).
-				static constexpr uint32 kMaxNatives = 160u;
+				/// (14/12/2026, nkora-vitesse-4) 160 -> 192 : la table d'Unkeny en compte 156 avec les mineures 31 et 32 de l'ABI
+				/// (données du joueur, préchargement), et la 33 arrive. Coût : 32 places de NkNative (24 octets) par machine Lua,
+				/// AngelScript, C# et Python, et 32 relais de plus dans la table de PocketPy (TableNativesPy).
+				// static constexpr uint32 kMaxNatives = 160u; (avant le 14/12/2026)
+				static constexpr uint32 kMaxNatives = 192u;
 
 				virtual ~NkMachineScript() noexcept = default;
 
