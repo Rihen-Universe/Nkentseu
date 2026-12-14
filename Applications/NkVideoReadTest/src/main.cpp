@@ -307,6 +307,33 @@ int main(int argc, char **argv) {
 		return echecs == 0 ? 0 : 1;
 	}
 
+	// =========================================================================
+	// (14/12/2026, unkeny-video, V1) Mode --couleurs <dossier> [mutation] : le banc des couleurs
+	// (NkVideoReader::SelfTestCouleurs) sur les deux mires versionnees de <dossier>
+	// (Kernel/Runtime/NKMedia/tests/medias : VP9 BT.709 pleine plage fabriquee par Edge, H.264 BT.709
+	// plage limitee fabriquee par ffmpeg Media Foundation ; leur origine est ecrite dans NkVideoReader.cpp).
+	// Contre-epreuves dans CE binaire : video-bt601 (la matrice du flux ignoree) et video-plage-ignoree
+	// (la plage du flux ignoree) ; chacune doit rendre le banc ROUGE (code 1).
+	// =========================================================================
+	if (argc >= 3 && strcmp(argv[1], "--couleurs") == 0) {
+		if (argc >= 4) {
+			if (strcmp(argv[3], "video-bt601") == 0)
+				NkVideoReader::sMutationCouleurs = 1;
+			else if (strcmp(argv[3], "video-plage-ignoree") == 0)
+				NkVideoReader::sMutationCouleurs = 2;
+			else {
+				printf("  [ERREUR] mutation inconnue : %s\n", argv[3]);
+				return 2;
+			}
+			printf("  CONTRE-EPREUVE : %s\n", argv[3]);
+		}
+		NkString rapport;
+		const int32 echecs = NkVideoReader::SelfTestCouleurs(argv[2], rapport);
+		printf("%s", rapport.CStr());
+		printf("=== couleurs : %d echec(s) ===\n", (int)echecs);
+		return echecs == 0 ? 0 : 1;
+	}
+
 	// (10/12/2026, unkeny-film-2) Mode --pixels <video> "<i1,i2,...>" "<fx:fy,...>" : decode TOUTES les images
 	// et ecrit, pour les indices demandes, la couleur aux points (fractions de largeur et hauteur, comme le
 	// temoin Chrome temoin.py, pour comparer point a point) ; puis l'EMPREINTE FNV-1a de tous les pixels
