@@ -296,6 +296,26 @@ jobs:
           name: ${{ inputs.target }}-${{ inputs.platform }}-${{ inputs.config }}
           path: ${{ inputs.target }}-${{ inputs.platform }}.tar.gz
 
+      # ── (14/12/2026, nkcode-mac) LA FENETRE S'OUVRE COMME SUR UN MAC ? ──────────────────
+      # Les applications du kit (NKCode, Nogee, NKScena, NKUIDesign, PV3DE, NkAnimaEditor) : boutons du systeme a
+      # gauche, zoom, plein ecran. Deux courses avec NK_SONDE_FENETRE_MAC=1 : le correctif, et sa contre-epreuve
+      # (NK_MAC_BARRE=sans-bordure). Banc : .github/scripts/banc-fenetre-mac.sh ; captures et verdict en artefact.
+      # Apres l'artefact du paquet : un banc rouge ne prive pas les testeurs du binaire.
+      - name: Fenetre comme le systeme (macOS)
+        if: inputs.platform == 'macos' || inputs.platform == 'macos-intel'
+        # Rouge = l'etape se marque en echec, mais le dmg et son banc d'installation se font quand meme.
+        continue-on-error: true
+        run: |
+          OUT=$(find Build/Bin -maxdepth 2 -type d -name "${{ inputs.target }}" | head -1)
+          bash .github/scripts/banc-fenetre-mac.sh "$OUT/${{ inputs.target }}" banc-fenetre
+
+      - name: Artefact (banc de fenetre)
+        if: always() && (inputs.platform == 'macos' || inputs.platform == 'macos-intel')
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.target }}-${{ inputs.platform }}-banc-fenetre
+          path: banc-fenetre
+
       # ── (11/12/2026) L'APPLICATION macOS QUI S'INSTALLE ─────────────────────────
       # Le tar.gz reste (la mise a jour integree le lit : NkUpdate.cpp cherche NKCode/NKCode). Le
       # paquet que l'utilisateur telecharge est le dmg : NKCode.app complet, signe ad hoc, un lien vers

@@ -538,6 +538,27 @@ namespace nkentseu {
 				delete startData;
 				mThreadId = 0;
 			}
+#elif defined(NKENTSEU_PLATFORM_MACOS)
+			// (14/12/2026, nkcode-mac) LA PILE D'UN FIL SECONDAIRE SOUS macOS : 512 Kio par defaut (Apple, « Thread
+			// Management » ; le fil principal en a 8 Mio). Windows en donne 1 Mio (en-tete de l'exe), Linux 8 Mio : un
+			// travail de fond qui tient sous Windows (analyse recursive, tampons de 64 Kio empiles) pouvait deborder
+			// sous macOS seulement -- un EXC_BAD_ACCESS « plante tout seul » dans un fil. 8 Mio, comme Linux et le fil
+			// principal ; la memoire n'est reservee que si elle sert. Si l'attribut est refuse, la creation se fait
+			// comme avant (attributs par defaut) : on ne perd jamais un fil pour une taille de pile.
+			pthread_attr_t attributs;
+			const bool initOk = pthread_attr_init(&attributs) == 0;
+			const bool attributsOk = initOk && pthread_attr_setstacksize(&attributs, 8u * 1024u * 1024u) == 0;
+			const int result = pthread_create(&mThread, attributsOk ? &attributs : nullptr, &NkThread::ThreadEntry,
+											  startData);
+			if (initOk)
+				pthread_attr_destroy(&attributs);
+
+			if (result != 0) {
+				delete startData;
+				mJoinable = false;
+			} else {
+				mJoinable = true;
+			}
 #else
 			const int result = pthread_create(&mThread,				  // Receives pthread_t handle
 											  nullptr,				  // Thread attributes (default)

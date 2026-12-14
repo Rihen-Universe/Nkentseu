@@ -12,6 +12,7 @@
 #if defined(NKENTSEU_PLATFORM_MACOS)
 
 #include "NKWindow/Platform/Cocoa/NkCocoaWindow.h"
+#include "NKWindow/Platform/Cocoa/NkCocoaBarreTitre.h" // (14/12/2026) la barre de titre integree (boutons du systeme)
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowAudit.h" // refus NOMME
 #include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
@@ -22,6 +23,8 @@
 
 #include <algorithm>
 #include <cstring>
+#include <cstdio>  // (14/12/2026) printf de la sonde NK_SONDE_FENETRE_MAC
+#include <cstdlib> // getenv
 
 // =============================================================================
 // NkCocoaContentView — la vue de contenu : premier répondeur, et SILENCIEUSE
@@ -68,6 +71,17 @@
 - (BOOL)acceptsFirstMouse:(NSEvent *)event {
 	(void)event;
 	return YES;
+}
+
+// (14/12/2026, nkcode-mac) LA BARRE DE TITRE INTEGREE : le contenu passe SOUS la barre transparente
+// (NSWindowStyleMaskFullSizeContentView). Une NSView non opaque repond OUI par defaut, et AppKit prendrait alors
+// tout clic de cette bande pour le debut d'un deplacement de fenetre : les menus, la recherche et les boutons que
+// l'application peint la ne recevraient plus leurs clics. NON : le deplacement et le double-clic restent decides par
+// l'application (ses zones libres, BeginDragMove, NkCocoaBarreTitreDoubleClic). Sans effet sur une fenetre sans
+// barre ou a barre opaque : AppKit ne consulte ce drapeau que dans la bande de titre (et pour
+// movableByWindowBackground, jamais pose ici).
+- (BOOL)mouseDownCanMoveWindow {
+	return NO;
 }
 
 - (void)keyDown:(NSEvent *)event {
@@ -161,6 +175,32 @@
 	if (!win)
 		return;
 	nkentseu::NkWindowRestoreEvent e;
+	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+}
+
+// (14/12/2026, nkcode-mac) LE PLEIN ECRAN DEMANDE PAR LE SYSTEME (bouton vert, menu Fenetre, Fn+F) : l'etat suivi
+// (`mFullscreen`, rendu par IsFullscreen) doit le savoir, sinon SetFullscreen(false) croyait la fenetre deja
+// fenetree et ne faisait rien. Un seul evenement : SetFullscreen pose l'etat AVANT de basculer, ces methodes ne
+// renvoient alors rien de plus.
+- (void)windowDidEnterFullScreen:(NSNotification *)notification {
+	(void)notification;
+	nkentseu::NkWindow *win = self.nkWindow;
+	if (!win || win->mData.mFullscreen)
+		return;
+	win->mData.mFullscreen = true;
+	win->ConfigData().fullscreen = true;
+	nkentseu::NkWindowFullscreenEvent e;
+	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+}
+
+- (void)windowDidExitFullScreen:(NSNotification *)notification {
+	(void)notification;
+	nkentseu::NkWindow *win = self.nkWindow;
+	if (!win || !win->mData.mFullscreen)
+		return;
+	win->mData.mFullscreen = false;
+	win->ConfigData().fullscreen = false;
+	nkentseu::NkWindowWindowedEvent e;
 	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
 }
 
@@ -258,6 +298,8 @@ namespace nkentseu {
 		return {static_cast<uint32>(math::NkMax(0.0f, static_cast<float>(contentRect.size.width)) * scale),
 				static_cast<uint32>(math::NkMax(0.0f, static_cast<float>(contentRect.size.height)) * scale)};
 	}
+
+	static void NkCocoaSonderFenetre(NSWindow *w, const char *moment); // (14/12/2026) la sonde de la CI, plus bas
 
 	static void ApplyCocoaWindowTransparency(NSWindow *window, bool transparent, bool hasShadow) {
 		if (!window) {
@@ -567,6 +609,9 @@ namespace nkentseu {
 			NkWESystem::Events().Enqueue_Public(shownEvent, mId);
 		}
 
+		// (14/12/2026) NK_SONDE_FENETRE_MAC : l'etat d'AVANT (une fenetre sans cadre naît Borderless). Sinon : rien.
+		if (!config.frame)
+			NkCocoaSonderFenetre(mData.mNSWindow, "creation (sans cadre)");
 		return true;
 	}
 
@@ -876,16 +921,29 @@ namespace nkentseu {
 		return mData.mNSWindow && [mData.mNSWindow isMiniaturized];
 	}
 
+	// (14/12/2026, nkcode-mac) MAXIMIZE ET RESTORE ONT LE CONTRAT DE WIN32, pas celui de `zoom:`.
+	// `zoom:` BASCULE : appele sur une fenetre deja agrandie, Maximize() la RAPETISSAIT -- or les appelants du kit
+	// (restauration de la geometrie, `if (!IsMaximized()) Maximize()`, et ceux qui ne gardent pas) attendent
+	// SW_MAXIMIZE, qui ne fait rien sur une fenetre deja maximisee. Et Restore() ne savait que sortir du Dock : le
+	// bouton « restaurer » et la restauration de la geometrie (`Restore(); SetSize(...)`) laissaient une fenetre
+	// agrandie telle quelle. Sans effet sur une fenetre Borderless non redimensionnable (zoom: n'y fait rien).
 	void NkWindow::Maximize() {
 		if (mData.mNSWindow) {
-			[mData.mNSWindow zoom:nil];
+			if (![mData.mNSWindow isZoomed])
+				[mData.mNSWindow zoom:nil];
 		}
 	}
 
 	void NkWindow::Restore() {
-		if (mData.mNSWindow) {
-			[mData.mNSWindow deminiaturize:nil];
+		NSWindow *w = mData.mNSWindow;
+		if (!w)
+			return;
+		if ([w isMiniaturized]) {
+			[w deminiaturize:nil];
+			return;
 		}
+		if ((w.styleMask & NSWindowStyleMaskFullScreen) == 0 && [w isZoomed])
+			[w zoom:nil]; // retour au cadre d'avant l'agrandissement (le « user state » d'AppKit)
 	}
 
 	void NkWindow::SetFullscreen(bool fullscreen) {
@@ -1126,6 +1184,165 @@ namespace nkentseu {
 		desc.metalLayer = mData.mMetalLayer;
 		desc.appliedHints = mData.mAppliedHints;
 		return desc;
+	}
+
+	// =========================================================================
+	// (14/12/2026, nkcode-mac) LA BARRE DE TITRE INTEGREE -- voir NkCocoaBarreTitre.h
+	// =========================================================================
+	// Une fenetre `frame = false` naissait Borderless SANS Resizable (Create, plus haut) : pas de bords, `zoom:` sans
+	// effet, pas de plein ecran, et les boutons peints a droite. Le kit (NkEditorShell, NkFamilleEditeur) appelle
+	// NkCocoaBarreTitreIntegrer apres la creation : la fenetre devient TITREE, barre transparente, contenu pleine
+	// taille. Create n'est pas touche : les autres fenetres sans cadre (bulles, sondes, flottantes) ne changent pas.
+
+	// (14/12/2026, nkcode-mac) LA SONDE DE LA CI macOS. NK_SONDE_FENETRE_MAC=1 fait DIRE a la fenetre ce qu'AppKit en
+	// pense, et ESSAIE le zoom et le plein ecran (puis les defait) : le banc .github/scripts/banc-fenetre-mac.sh lit
+	// ces lignes, sur la fenetre de creation (Borderless : l'etat d'avant) et apres l'integration (l'etat d'apres).
+	// Aucun Mac ici : c'est le seul temoin du correctif qui ne soit pas une lecture du code. Sans la variable : rien.
+	static void NkCocoaSonderFenetre(NSWindow *w, const char *moment) {
+		const char *sonde = getenv("NK_SONDE_FENETRE_MAC");
+		if (!w || !sonde || !sonde[0] || sonde[0] == '0')
+			return;
+		const NSWindowStyleMask s = w.styleMask;
+		printf("[fenetre-mac] %s : titree=%d pleine-taille=%d redimensionnable=%d reductible=%d barre-transparente=%d "
+			   "zoomable=%d plein-ecran-primaire=%d cle-possible=%d\n",
+			   moment, (s & NSWindowStyleMaskTitled) != 0, (s & NSWindowStyleMaskFullSizeContentView) != 0,
+			   (s & NSWindowStyleMaskResizable) != 0, (s & NSWindowStyleMaskMiniaturizable) != 0,
+			   w.titlebarAppearsTransparent ? 1 : 0, [w isZoomable] ? 1 : 0,
+			   (w.collectionBehavior & NSWindowCollectionBehaviorFullScreenPrimary) != 0, [w canBecomeKeyWindow] ? 1 : 0);
+		const NSWindowButton boutons[3] = {NSWindowCloseButton, NSWindowMiniaturizeButton, NSWindowZoomButton};
+		const char *const noms[3] = {"fermer", "reduire", "zoom"};
+		for (int i = 0; i < 3; ++i) {
+			NSButton *b = [w standardWindowButton:boutons[i]];
+			if (!b || b.hidden) {
+				printf("[fenetre-mac] %s : bouton %s absent\n", moment, noms[i]);
+				continue;
+			}
+			const NSRect r = [b convertRect:b.bounds toView:nil]; // repere de la fenetre, origine en bas a gauche
+			printf("[fenetre-mac] %s : bouton %s x=%.0f..%.0f pt, haut a %.0f pt du haut de la fenetre\n", moment,
+				   noms[i], NSMinX(r), NSMaxX(r), w.frame.size.height - NSMaxY(r));
+		}
+		const NSRect avant = w.frame;
+		[w zoom:nil];
+		const BOOL agrandie = [w isZoomed];
+		const NSRect pendant = w.frame;
+		if (agrandie)
+			[w zoom:nil];
+		printf("[fenetre-mac] %s : zoom -> %s (cadre %.0fx%.0f -> %.0fx%.0f)\n", moment, agrandie ? "AGRANDIE" : "SANS EFFET",
+			   avant.size.width, avant.size.height, pendant.size.width, pendant.size.height);
+		// Le plein ecran est ASYNCHRONE (une animation d'AppKit) : on laisse tourner la boucle, puis on lit.
+		if ([w isVisible]) {
+			[w toggleFullScreen:nil];
+			[[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:2.5]];
+			const bool plein = (w.styleMask & NSWindowStyleMaskFullScreen) != 0;
+			if (plein) {
+				[w toggleFullScreen:nil];
+				[[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:2.5]];
+			}
+			printf("[fenetre-mac] %s : plein ecran -> %s\n", moment, plein ? "ENTRE" : "REFUSE");
+		} else {
+			printf("[fenetre-mac] %s : plein ecran non essaye (fenetre cachee)\n", moment);
+		}
+		fflush(stdout);
+	}
+
+	static bool NkCocoaBarreEstIntegree(NSWindow *w) {
+		const NSWindowStyleMask s = w.styleMask;
+		return (s & NSWindowStyleMaskTitled) != 0 && (s & NSWindowStyleMaskFullSizeContentView) != 0 &&
+			   w.titlebarAppearsTransparent;
+	}
+
+	bool NkCocoaBarreTitreIntegrer(NkWindow &fenetre) {
+		NSWindow *w = fenetre.mData.mNSWindow;
+		if (!w || fenetre.mData.mExternal || fenetre.mData.mParentWindow)
+			return false;
+		if (NkCocoaBarreEstIntegree(w))
+			return true; // deja integree : idempotent
+		NkWindowConfig &cfg = fenetre.ConfigData();
+		// Une fenetre a cadre a deja la barre du systeme ; une transparente, utilitaire ou discrete (sonde) reste
+		// sans bordure -- ce n'est pas une fenetre principale.
+		if (cfg.frame || cfg.transparent || cfg.native.utilityWindow || cfg.noActivate)
+			return false;
+		@autoreleasepool {
+			// Le cadre ne bouge pas, et avec un contenu pleine taille le contenu EST le cadre : la taille rendue par
+			// GetSize() reste la meme, aucune image n'est perdue.
+			NSWindowStyleMask style =
+				NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskFullSizeContentView;
+			if (cfg.minimizable)
+				style |= NSWindowStyleMaskMiniaturizable;
+			if (cfg.resizable)
+				style |= NSWindowStyleMaskResizable; // bords d'AppKit, et `zoom:` qui agit enfin
+			[w setStyleMask:style];
+			w.titlebarAppearsTransparent = YES;
+			w.titleVisibility = NSWindowTitleHidden; // le titre reste connu de Mission Control et du menu Fenetre
+			w.movableByWindowBackground = NO;
+			if (cfg.resizable && cfg.canFullscreen)
+				w.collectionBehavior = w.collectionBehavior | NSWindowCollectionBehaviorFullScreenPrimary;
+			// La taille MINIMALE de l'application : Create ne la posait pas (une Borderless fixe n'en avait pas besoin).
+			// Redimensionnable, la fenetre descendrait sous le minimum et les barres se chevaucheraient. En POINTS,
+			// comme la taille donnee a initWithContentRect dans Create.
+			if (cfg.minWidth > 0 && cfg.minHeight > 0)
+				[w setContentMinSize:NSMakeSize(static_cast<CGFloat>(cfg.minWidth), static_cast<CGFloat>(cfg.minHeight))];
+			// Une Borderless ne devient jamais fenetre CLE (canBecomeKeyWindow = NON) ; titree, elle le peut : on la
+			// rend cle si elle est deja montree (une fenetre cachee -- NK_FENETRE_CACHEE -- le reste).
+			if ([w isVisible])
+				[w makeKeyAndOrderFront:nil];
+		}
+		NkCocoaSonderFenetre(w, "barre integree"); // NK_SONDE_FENETRE_MAC : l'etat d'APRES. Sinon : rien.
+		return NkCocoaBarreEstIntegree(w);
+	}
+
+	NkCocoaBarreTitreInfo NkCocoaBarreTitreLire(const NkWindow &fenetre) {
+		NkCocoaBarreTitreInfo info;
+		NSWindow *w = fenetre.mData.mNSWindow;
+		if (!w || !NkCocoaBarreEstIntegree(w))
+			return info;
+		info.integree = true;
+		if ((w.styleMask & NSWindowStyleMaskFullScreen) != 0) {
+			info.pleinEcran = true; // AppKit cache la barre en plein ecran : rien a reserver
+			return info;
+		}
+		NSView *contenu = [w contentView];
+		if (!contenu)
+			return info;
+		// Les boutons sont LUS, pas supposes (leur place change avec les versions de macOS et la taille de la barre).
+		const NSWindowButton boutons[3] = {NSWindowCloseButton, NSWindowMiniaturizeButton, NSWindowZoomButton};
+		CGFloat droite = 0.0, bas = 0.0;
+		for (int i = 0; i < 3; ++i) {
+			NSButton *b = [w standardWindowButton:boutons[i]];
+			if (!b || b.hidden)
+				continue;
+			// Repere du contenu (pleine taille = la fenetre), origine en bas a gauche sauf vue retournee.
+			const NSRect r = [contenu convertRect:b.bounds fromView:b];
+			const CGFloat depuisLeHaut = contenu.isFlipped ? NSMaxY(r) : (contenu.bounds.size.height - NSMinY(r));
+			if (NSMaxX(r) > droite)
+				droite = NSMaxX(r);
+			if (depuisLeHaut > bas)
+				bas = depuisLeHaut;
+		}
+		const CGFloat echelle = w.backingScaleFactor;
+		if (droite > 0.0)
+			info.margeGauche = static_cast<float32>((droite + 10.0) * echelle); // + 10 pt : l'air apres le bouton vert
+		info.hauteurBoutons = static_cast<float32>(bas * echelle);
+		return info;
+	}
+
+	void NkCocoaBarreTitreDoubleClic(NkWindow &fenetre) {
+		NSWindow *w = fenetre.mData.mNSWindow;
+		if (!w)
+			return;
+		// Le reglage du systeme (domaine global). Absent = « agrandir », le defaut de macOS ; « Fill » (macOS 15) remplit
+		// l'ecran, `zoom:` est ce qui s'en approche. L'ancienne cle booleenne vaut « placer dans le Dock ».
+		NSUserDefaults *preferences = [NSUserDefaults standardUserDefaults];
+		NSString *action = [preferences stringForKey:@"AppleActionOnDoubleClick"];
+		if (action == nil && [preferences boolForKey:@"AppleMiniaturizeOnDoubleClick"])
+			action = @"Minimize";
+		if (action != nil && [action isEqualToString:@"None"])
+			return;
+		if (action != nil && [action isEqualToString:@"Minimize"]) {
+			[w miniaturize:nil];
+			return;
+		}
+		[w zoom:nil];
 	}
 
 } // namespace nkentseu
