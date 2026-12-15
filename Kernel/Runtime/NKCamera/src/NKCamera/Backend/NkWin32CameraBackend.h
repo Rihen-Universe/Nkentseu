@@ -23,6 +23,8 @@
 #include "NKContainers/String/NkStringUtils.h"
 #include "NKCore/NkAtomic.h"
 #include "NKCore/NkTraits.h"
+#include "NKContainers/String/NkStringView.h"
+#include "NKPlatform/NkEnv.h"
 #include "NKLogger/NkLog.h"
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"
@@ -41,8 +43,70 @@ namespace nkentseu {
 				Shutdown();
 			}
 
+			/// (15/12/2026, unkeny-photo-4) MEDIA FOUNDATION SE CHARGE A L'EXECUTION. Les Windows « N » ne l'ont pas : importee en
+			/// statique, elle empechait toute application liee a NKCamera de DEMARRER, meme sans camera (mesure : code 127 ;
+			/// /DELAYLOAD n'y fait rien, lld ne differe pas les bibliotheques d'import de MinGW). Ces fonctions portent le nom
+			/// des vraies : les appels de cette classe passent par elles, sans changer. Absente : Init rend faux, et le dit.
+			/// NK_WS_MUTATION=camera-sans-sonde retire la sonde d'Init (contre-epreuve).
+			static bool MediaFoundationPresente() {
+#if defined(NKENTSEU_PLATFORM_UWP)
+				return true;
+#else
+				const char *mutation = env::GetEnvVar("NK_WS_MUTATION");
+				if (mutation != nullptr && NkStringView(mutation) == NkStringView("camera-sans-sonde"))
+					return true;
+				return Adresse(L"mfplat.dll", "MFStartup") != nullptr && Adresse(L"mf.dll", "MFEnumDeviceSources") != nullptr &&
+					   Adresse(L"mfreadwrite.dll", "MFCreateSourceReaderFromMediaSource") != nullptr;
+#endif
+			}
+
+#if !defined(NKENTSEU_PLATFORM_UWP)
+			static FARPROC Adresse(const wchar_t *dll, const char *nom) {
+				const HMODULE m = LoadLibraryW(dll); // gardee chargee jusqu'a la fin du processus
+				return m != nullptr ? GetProcAddress(m, nom) : nullptr;
+			}
+			/// L'adresse de `nom` sous le type de la vraie fonction (decltype ne l'importe pas).
+			template <typename F>
+			static F Fonction(const wchar_t *dll, const char *nom) {
+				return reinterpret_cast<F>(reinterpret_cast<void *>(Adresse(dll, nom)));
+			}
+			static HRESULT MFStartup(ULONG version, DWORD drapeaux = MFSTARTUP_FULL) {
+				static const auto f = Fonction<decltype(&::MFStartup)>(L"mfplat.dll", "MFStartup");
+				return f != nullptr ? f(version, drapeaux) : E_NOTIMPL;
+			}
+			static HRESULT MFShutdown() {
+				static const auto f = Fonction<decltype(&::MFShutdown)>(L"mfplat.dll", "MFShutdown");
+				return f != nullptr ? f() : E_NOTIMPL;
+			}
+			static HRESULT MFCreateAttributes(IMFAttributes **attributs, UINT32 nombre) {
+				static const auto f = Fonction<decltype(&::MFCreateAttributes)>(L"mfplat.dll", "MFCreateAttributes");
+				return f != nullptr ? f(attributs, nombre) : E_NOTIMPL;
+			}
+			static HRESULT MFCreateMediaType(IMFMediaType **type) {
+				static const auto f = Fonction<decltype(&::MFCreateMediaType)>(L"mfplat.dll", "MFCreateMediaType");
+				return f != nullptr ? f(type) : E_NOTIMPL;
+			}
+			static HRESULT MFEnumDeviceSources(IMFAttributes *attributs, IMFActivate ***sources, UINT32 *nombre) {
+				static const auto f = Fonction<decltype(&::MFEnumDeviceSources)>(L"mf.dll", "MFEnumDeviceSources");
+				return f != nullptr ? f(attributs, sources, nombre) : E_NOTIMPL;
+			}
+			static HRESULT MFCreateSourceReaderFromMediaSource(IMFMediaSource *source, IMFAttributes *attributs, IMFSourceReader **lecteur) {
+				static const auto f =
+					Fonction<decltype(&::MFCreateSourceReaderFromMediaSource)>(L"mfreadwrite.dll", "MFCreateSourceReaderFromMediaSource");
+				return f != nullptr ? f(source, attributs, lecteur) : E_NOTIMPL;
+			}
+			static HRESULT MFCreateSinkWriterFromURL(LPCWSTR chemin, IMFByteStream *flux, IMFAttributes *attributs, IMFSinkWriter **ecrivain) {
+				static const auto f = Fonction<decltype(&::MFCreateSinkWriterFromURL)>(L"mfreadwrite.dll", "MFCreateSinkWriterFromURL");
+				return f != nullptr ? f(chemin, flux, attributs, ecrivain) : E_NOTIMPL;
+			}
+#endif
+
 			// ------------------------------------------------------------------
 			bool Init() override {
+				if (!MediaFoundationPresente()) {
+					mLastError = "Media Foundation is missing on this Windows";
+					return false;
+				}
 				HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 				mCOMInited = SUCCEEDED(hr) || hr == RPC_E_CHANGED_MODE;
 				hr = MFStartup(MF_VERSION);
