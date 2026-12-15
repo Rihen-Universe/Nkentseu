@@ -1,0 +1,361 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// -----------------------------------------------------------------------------
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexCouche.cpp
+// @License Proprietary - All Rights Reserved (see LICENSE)
+// -----------------------------------------------------------------------------
+// LA COUCHE (15/12/2026) : « ajoute de la rouille », « couverte de mousse », « un mur de
+// briques ». Une phrase pour une personne, huit noeuds et douze liens dans le graphe : un
+// petit modele s'y perd, et une personne aussi. Le verbe « couche » ecrit ces noeuds EN
+// COMMANDES ORDINAIRES (NkTexDocument::Executer), groupes sous le nom de la couche : tout
+// reste modifiable, et « retirer rouille » rend le document d'avant.
+//
+// LA QUANTITE EST MESUREE : « quantite=0.3 » couvre 30 % de la tuile, quel que soit le
+// motif, parce que le seuil est le quantile du motif calcule ici (pas un reglage devine).
+
+#include "NKTexture/NkTexDocument.h"
+
+#include "NKCore/Text/NkSnprintf.h"
+#include "NKMath/NkFunctions.h"
+
+namespace nkentseu {
+	namespace textures {
+
+		namespace {
+			bool Est(const char *a, const char *b) {
+				while (*a && *a == *b) {
+					++a;
+					++b;
+				}
+				return *a == *b;
+			}
+
+			struct Motif {
+					const char *cle;
+					const char *autres;		///< « a|b|c » : ce qu'on ecrit a la place
+					bool structure;			///< un motif net (briques...) : il a son masque, pas de quantite
+					float32 echelle;		///< quand elle n'est pas dite
+			};
+			const Motif kMotifs[] = {
+				{"taches", "tache|bruit|nuage|nuages|plaques|plaque|salete|saletes|poussiere|spots", false, 5.f},
+				{"rayures", "rayure|griffures|griffure|scratches|eraflures", false, 90.f},
+				{"coulures", "coulure|coulees|coulee|trainees|veines|fibres", false, 26.f},
+				{"creux", "joints|joint|fissures|cavites|fentes|interstices", false, 10.f},
+				{"aretes", "arete|bords|bord|coins|edges|usure", false, 8.f},
+				{"grain", "grains|sable|bruit_fin", false, 120.f},
+				{"points", "point|gouttes|goutte|graviers|gravier|clous|pois|cailloux", false, 12.f},
+				{"briques", "brique|brick|bricks|mur", true, 4.f},
+				{"carreaux", "carreau|dalles|dalle|tuiles|grille", true, 4.f},
+				{"lames", "lame|planches|planche|lattes", true, 8.f},
+				{"damier", "echiquier|cases", true, 8.f},
+				{"bandes", "bande|lignes|rayures_droites|ondes", true, 8.f},
+				{"cellules", "cellule|ecailles|pierres|paves|galets", true, 6.f},
+				{"tissage", "tisse|trame|fils|toile", true, 64.f},
+			};
+
+			const Motif *Trouve(const char *mot) {
+				const NkString m = NkTexNormalise(mot);
+				if (m.Empty())
+					return nullptr;
+				for (const Motif &k : kMotifs) {
+					if (Est(k.cle, m.CStr()))
+						return &k;
+					NkString un;
+					for (const char *p = k.autres;; ++p) {
+						if (*p && *p != '|') {
+							un.Append(*p);
+							continue;
+						}
+						if (un == m)
+							return &k;
+						un = NkString();
+						if (!*p)
+							break;
+					}
+				}
+				return nullptr;
+			}
+
+			NkString Nombre3(float32 v) { // trois decimales suffisent, et se relisent dans un fichier
+				return NkTexEcrireNombre(math::NkFloor(v * 1000.f + 0.5f) / 1000.f);
+			}
+
+			/// Les lignes de commandes : « @ » est le nom de la couche.
+			struct Lignes {
+					NkString t, nom;
+					void Dit(const char *l, const char *a = "", const char *b = "", const char *c = "", const char *d = "") {
+						const char *const morceaux[] = {l, a, b, c, d};
+						for (const char *s : morceaux)
+							for (; *s; ++s)
+								if (*s == '@')
+									t.Append(nom);
+								else
+									t.Append(*s);
+						t.Append('\n');
+					}
+			};
+		} // namespace
+
+		const char *NkTexCoucheMotifs() {
+			return "taches|rayures|coulures|creux|aretes|grain|points|briques|carreaux|lames|damier|bandes|cellules|tissage";
+		}
+		const char *NkTexCoucheMotif(const char *mot) {
+			const Motif *m = Trouve(mot);
+			return m ? m->cle : nullptr;
+		}
+
+		bool NkTexCoucheTexte(const NkTexDocument &d, const NkTexCouche &c, NkString &lignes, NkString &rep) {
+			const Motif *mo = Trouve(c.motif.CStr());
+			if (!mo) {
+				rep.Append("motif inconnu « ");
+				rep.Append(c.motif);
+				rep.Append(" ». Permis : ");
+				rep.Append(NkTexCoucheMotifs());
+				return false;
+			}
+			if (!c.aCouleur && c.rugosite < 0.f && c.metal < 0.f && !c.aRelief) {
+				rep.Append("une couche change au moins une chose : couleur=#rrggbb, rugosite=0.9, metal=1 ou relief=0.3");
+				return false;
+			}
+			const graph::NkNodeGraph &g = d.Graphe();
+			const graph::NkNodeId so = d.Trouve("sortie");
+			const graph::NkNode *s = g.Find(so);
+
+			// Ce qui alimente une carte de la sortie : « noeud.prise », ou une constante.
+			auto Source = [&](const char *carte, const char *defaut, bool &reliee) {
+				const graph::NkLink *l = g.IncomingOf(so, s->FindSocket(carte, graph::NkSocketDir::Input));
+				reliee = l != nullptr;
+				if (l) {
+					const graph::NkNode *n = g.Find(l->fromNode);
+					NkString o = n->label;
+					o.Append(".");
+					o.Append(n->sockets[(usize)l->fromSocket].name);
+					return o;
+				}
+				const graph::NkGraphValue *v = g.SocketDefault(so, carte, graph::NkSocketDir::Input);
+				if (v && v->IsSet())
+					return v->numbers.Size() >= 3 ? NkTexEcrireCouleur(v->numbers.Data()) : NkTexEcrireNombre(v->numbers[0]);
+				return NkString(defaut);
+			};
+			bool coulR = false, rugR = false, metR = false, hautR = false;
+			const NkString coul = Source("couleur", "0.5", coulR), rug = Source("rugosite", "0.5", rugR), met = Source("metal", "0", metR), haut = Source("hauteur", "0.5", hautR);
+
+			Lignes L;
+			{ // un nom libre, pour le noeud comme pour ses voisins
+				const NkString voulu = c.nom.Empty() ? NkString(mo->cle) : c.nom;
+				L.nom = voulu;
+				auto Pris = [&](const NkString &n) {
+					NkString m = n;
+					m.Append("_motif");
+					return d.Trouve(n.CStr()) != graph::NK_NODE_INVALID || d.Trouve(m.CStr()) != graph::NK_NODE_INVALID;
+				};
+				for (uint32 i = 2; Pris(L.nom); ++i) {
+					char b[96];
+					NkSnprintf(b, sizeof(b), "%s%u", voulu.CStr(), i);
+					L.nom = NkString(b);
+				}
+			}
+			const int32 graine = c.graine >= 0 ? c.graine : 300 + 17 * (int32)g.NodeCount();
+			const NkString G = NkTexEcrireNombre((float32)graine), G1 = NkTexEcrireNombre((float32)graine + 1.f);
+			auto Entier = [](float32 v, float32 pas, float32 mini, float32 maxi) {
+				v = pas * math::NkFloor(v / pas + 0.5f);
+				return NkTexEcrireNombre(v < mini ? mini : (v > maxi ? maxi : v));
+			};
+			const float32 e = c.echelle > 0.f ? c.echelle : mo->echelle;
+			const NkString E = Entier(e, 1.f, 1.f, 256.f);
+
+			// ── 1. LE MOTIF, et le noeud qui en porte la valeur ──────────────────
+			NkString valeur("@_motif"), identite;
+			if (Est(mo->cle, "taches"))
+				L.Dit("ajouter bruit @_motif octaves=6 echelle_x=", E.CStr(), (NkString(" echelle_y=") + E).CStr(), " graine=", G.CStr());
+			else if (Est(mo->cle, "grain"))
+				L.Dit("ajouter bruit @_motif octaves=2 echelle_x=", E.CStr(), (NkString(" echelle_y=") + E).CStr(), " graine=", G.CStr());
+			else if (Est(mo->cle, "rayures"))
+				L.Dit("ajouter bruit @_motif octaves=3 echelle_x=2 echelle_y=", E.CStr(), " graine=", G.CStr());
+			else if (Est(mo->cle, "coulures"))
+				L.Dit("ajouter bruit @_motif octaves=4 echelle_y=2 echelle_x=", E.CStr(), " graine=", G.CStr());
+			else if (Est(mo->cle, "points")) {
+				L.Dit("ajouter forme @_point taille=0.9");
+				L.Dit("ajouter repartition @_motif taille=0.8 taille_alea=0.5 colonnes=", Entier(e, 1.f, 1.f, 64.f).CStr(), (NkString(" rangees=") + Entier(e, 1.f, 1.f, 64.f)).CStr(), " graine=", G.CStr());
+				L.Dit("relier @_point.profil -> @_motif.motif");
+			} else if (Est(mo->cle, "creux") || Est(mo->cle, "aretes")) {
+				if (!hautR) {
+					rep.Append("le motif ");
+					rep.Append(mo->cle);
+					rep.Append(" lit le relief, et rien n'est relie a sortie.hauteur : prendre motif=taches, ou relier une hauteur d'abord.");
+					return false;
+				}
+				const bool creux = Est(mo->cle, "creux");
+				L.Dit("ajouter bruit @_bruit octaves=6 echelle_x=", E.CStr(), (NkString(" echelle_y=") + E).CStr(), " graine=", G.CStr());
+				if (creux) {
+					L.Dit("ajouter flou @_flou rayon=0.004");
+					L.Dit("ajouter inverser @_relief_lu");
+					L.Dit("relier ", haut.CStr(), " -> @_flou.entree");
+					L.Dit("relier @_flou -> @_relief_lu.entree");
+				} else { // pres d'une arete, la hauteur s'ecarte de sa moyenne voisine
+					L.Dit("ajouter flou @_flou rayon=0.008");
+					L.Dit("ajouter math @_ecart operation=difference");
+					L.Dit("ajouter niveaux @_relief_lu blanc=0.3");
+					L.Dit("relier ", haut.CStr(), " -> @_flou.entree");
+					L.Dit("relier ", haut.CStr(), " -> @_ecart.a");
+					L.Dit("relier @_flou -> @_ecart.b");
+					L.Dit("relier @_ecart -> @_relief_lu.entree");
+				}
+				L.Dit("ajouter math @_motif operation=moyenne");
+				L.Dit("relier @_relief_lu -> @_motif.a");
+				L.Dit("relier @_bruit -> @_motif.b");
+			} else if (Est(mo->cle, "briques")) { // une brique est trois fois plus longue que haute
+				L.Dit("ajouter briques @_motif joint=0.012 adouci=0.004 colonnes=", Entier(e, 1.f, 1.f, 64.f).CStr(), (NkString(" rangees=") + Entier(3.f * e, 2.f, 2.f, 128.f)).CStr(), " graine=", G.CStr());
+				valeur = NkString("@_motif.masque");
+				identite = NkString("@_motif.identite");
+			} else if (Est(mo->cle, "carreaux")) {
+				L.Dit("ajouter briques @_motif decalage=0 joint=0.006 adouci=0.002 colonnes=", Entier(e, 1.f, 1.f, 128.f).CStr(), (NkString(" rangees=") + Entier(e, 1.f, 1.f, 128.f)).CStr(), " graine=", G.CStr());
+				valeur = NkString("@_motif.masque");
+				identite = NkString("@_motif.identite");
+			} else if (Est(mo->cle, "lames")) {
+				L.Dit("ajouter briques @_motif sens=vertical rangees=2 decalage=0.37 decalage_alea=0.2 joint=0.004 adouci=0.003 colonnes=", Entier(e, 1.f, 1.f, 128.f).CStr(), " graine=", G.CStr());
+				valeur = NkString("@_motif.masque");
+				identite = NkString("@_motif.identite");
+			} else if (Est(mo->cle, "damier"))
+				L.Dit("ajouter damier @_motif colonnes=", Entier(e, 2.f, 2.f, 256.f).CStr(), " rangees=", Entier(e, 2.f, 2.f, 256.f).CStr());
+			else if (Est(mo->cle, "bandes"))
+				L.Dit("ajouter onde @_motif profil=creneau repeter_x=", E.CStr());
+			else if (Est(mo->cle, "tissage")) {
+				L.Dit("ajouter tissage @_motif fils_x=", Entier(e, 4.f, 4.f, 256.f).CStr(), (NkString(" fils_y=") + Entier(e, 4.f, 4.f, 256.f)).CStr(), " graine=", G.CStr());
+				valeur = NkString("@_motif.hauteur");
+			} else { // cellules : le bord des cellules fait le joint
+				L.Dit("ajouter cellules @_motif echelle_x=", E.CStr(), (NkString(" echelle_y=") + E).CStr(), " graine=", G.CStr());
+				L.Dit("ajouter seuil @_masque bas=0.03 haut=0.1");
+				L.Dit("relier @_motif.bords -> @_masque.entree");
+				valeur = NkString("@_masque");
+				identite = NkString("@_motif.identite");
+			}
+
+			// ── 2. LA QUANTITE : le seuil est le quantile du motif, mesure ici ───
+			if (!mo->structure && c.quantite < 0.999f) {
+				NkTexDocument essai; // le motif d'une couche peut lire la hauteur du document
+				NkString r, t0;
+				d.Ecrire(t0);
+				essai.Lire(t0.CStr());
+				NkTexCartes ca;
+				const NkTexImage *im = nullptr;
+				NkString nm = L.nom;
+				nm.Append("_motif");
+				if (!essai.ExecuterTexte(L.t.CStr(), r) && essai.Calculer(256, ca, &r, true))
+					im = essai.calcul.ImageDe(essai.Trouve(nm.CStr()));
+				if (!im) {
+					rep.Append("couche impossible : ");
+					rep.Append(r);
+					return false;
+				}
+				constexpr int32 kCases = 2048;
+				NkVector<uint32> h;
+				h.Resize((usize)kCases, 0u);
+				const int32 n = im->w * im->h;
+				for (int32 y = 0; y < im->h; ++y)
+					for (int32 x = 0; x < im->w; ++x) {
+						const int32 k = (int32)(im->Gris(x, y) * (float32)kCases);
+						++h[(usize)(k < 0 ? 0 : (k >= kCases ? kCases - 1 : k))];
+					}
+				auto Quantile = [&](float32 q) {
+					const uint32 but = (uint32)(q * (float32)n);
+					uint32 s2 = 0;
+					for (int32 k = 0; k < kCases; ++k)
+						if ((s2 += h[(usize)k]) > but)
+							return ((float32)k + 0.5f) / (float32)kCases;
+					return 1.f;
+				};
+				const float32 t = Quantile(1.f - c.quantite);
+				float32 doux = 0.12f * (Quantile(0.9f) - Quantile(0.1f)); // un bord net, qui garde sa dentelle
+				doux = doux < 0.002f ? 0.002f : doux;
+				L.Dit("ajouter seuil @_masque bas=", Nombre3(t - doux).CStr(), " haut=", Nombre3(t + doux).CStr());
+				L.Dit("relier @_motif -> @_masque.entree");
+				valeur = NkString("@_masque");
+			}
+			const bool plein = !mo->structure && c.quantite >= 0.999f;
+			if (plein)
+				L.t = NkString(); // tout est couvert : le motif ne servirait a personne
+			auto Poser = [&](const char *noeud, const NkString &source, bool reliee, const char *carte) {
+				// l'ancienne source devient le fond de la couche
+				NkString f("relier ");
+				if (reliee)
+					f.Append(source);
+				else {
+					f = NkString("regler ");
+					f.Append(noeud);
+					f.Append(" fond=");
+					f.Append(source);
+					L.Dit(f.CStr());
+				}
+				if (reliee)
+					L.Dit(f.CStr(), " -> ", noeud, ".fond");
+				if (!plein)
+					L.Dit("relier ", valeur.CStr(), " -> ", noeud, ".masque");
+				L.Dit("relier ", noeud, " -> sortie.", carte);
+			};
+
+			// ── 3. LES CARTES ────────────────────────────────────────────────────
+			const bool relief = c.aRelief ? c.relief != 0.f : (mo->structure && !hautR);
+			NkString grains("@_nuance");
+			if (c.aCouleur || relief) { // la couche n'est pas un aplat : un bruit la fait vivre
+				const NkString F = Entier(mo->structure ? 8.f * e : 3.f * e, 1.f, 4.f, 64.f); // au-dela, la nuance devient une neige d'ecran
+				L.Dit("ajouter bruit ", identite.Empty() ? "@_nuance" : "@_grain", (NkString(" octaves=5 echelle_x=") + F).CStr(), (NkString(" echelle_y=") + F).CStr(), (NkString(" graine=") + G1).CStr());
+				if (!identite.Empty()) { // chaque brique a son ton
+					grains = NkString("@_grain");
+					L.Dit("ajouter math @_nuance operation=moyenne");
+					L.Dit("relier ", identite.CStr(), " -> @_nuance.a");
+					L.Dit("relier @_grain -> @_nuance.b");
+				}
+			}
+			if (c.aCouleur) {
+				float32 a[3], b[3];
+				for (int32 k = 0; k < 3; ++k) {
+					a[k] = c.couleur[k] * 0.58f;
+					b[k] = c.couleur[k] * 1.36f;
+				}
+				L.Dit("ajouter rampe @_teinte arrets=\"0.25 ", NkTexEcrireCouleur(a).CStr(), "; 0.75 ", NkTexEcrireCouleur(b).CStr(), "\"");
+				L.Dit("ajouter melange @", c.opacite < 1.f ? " opacite=" : "", c.opacite < 1.f ? Nombre3(c.opacite).CStr() : "");
+				L.Dit("relier @_nuance -> @_teinte.entree");
+				L.Dit("relier @_teinte -> @.dessus");
+				Poser("@", coul, coulR, "couleur");
+			}
+			if (c.rugosite >= 0.f) {
+				L.Dit("ajouter melange @_rugosite dessus=", Nombre3(c.rugosite).CStr());
+				Poser("@_rugosite", rug, rugR, "rugosite");
+			}
+			const bool metalDessous = metR || !Est(met.CStr(), "0");
+			if (c.metal >= 0.f || (metalDessous && c.aCouleur)) { // une rouille sur un metal n'est plus du metal
+				L.Dit("ajouter melange @_metal dessus=", Nombre3(c.metal >= 0.f ? c.metal : 0.f).CStr());
+				Poser("@_metal", met, metR, "metal");
+			}
+			if (relief) {
+				const float32 r = c.aRelief ? c.relief : 0.6f;
+				L.Dit("ajouter melange @_relief mode=", r < 0.f ? "soustraire" : "ajouter", " opacite=", Nombre3(r < 0.f ? -r : r).CStr());
+				L.Dit("relier ", grains.CStr(), " -> @_relief.dessus");
+				Poser("@_relief", haut, hautR, "hauteur");
+			}
+
+			// ── 4. LE GROUPE : la couche se lit, et se retire, d'un nom ──────────
+			NkTexDocument fini;
+			NkString r, t0;
+			d.Ecrire(t0);
+			fini.Lire(t0.CStr());
+			if (fini.ExecuterTexte(L.t.CStr(), r)) {
+				rep.Append("couche impossible : ");
+				rep.Append(r);
+				return false;
+			}
+			NkString groupe("grouper \"@\"");
+			for (uint32 i = 0; i < fini.Graphe().RawNodeCount(); ++i) {
+				const graph::NkNode *n = fini.Graphe().RawNodeAt(i);
+				if (n && n->alive && d.Trouve(n->label.CStr()) == graph::NK_NODE_INVALID) {
+					groupe.Append(" ");
+					groupe.Append(n->label);
+				}
+			}
+			L.Dit(groupe.CStr());
+			lignes.Append(L.t);
+			return true;
+		}
+
+	} // namespace textures
+} // namespace nkentseu

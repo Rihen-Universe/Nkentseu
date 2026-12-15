@@ -175,6 +175,13 @@ namespace nkentseu {
 		/// Environ 1 : sans couture ; au-dela de 2 : une couture se voit.
 		float32 NkTexRaccord(const NkTexImage &im);
 
+		// ── VOIR SANS CARTE GRAPHIQUE (NkTexApercu.cpp) ──────────────────────────
+		/// La matiere sur une boule eclairee, `repeter` tuiles sur un demi-tour : le brillant et le
+		/// relief ne se lisent pas sur une carte a plat. Couleur lineaire.
+		bool NkTexBoule(const NkTexCartes &c, int32 taille, float32 repeter, NkTexImage &out);
+		/// La tuile repetee `fois` x `fois` : une couture ou une tache qui revient s'y voit.
+		bool NkTexRepete(const NkTexImage &im, int32 taille, int32 fois, NkTexImage &out);
+
 		/// CONTRE-EPREUVE des bancs : vrai, les bruits ne se replient plus au bord.
 		void NkTexMutationNonPeriodique(bool actif);
 

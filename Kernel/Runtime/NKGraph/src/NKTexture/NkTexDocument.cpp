@@ -263,6 +263,25 @@ namespace nkentseu {
 			const NkNodeId n = Trouve(nom);
 			if (n != graph::NK_NODE_INVALID)
 				return n;
+			// « regler rampe ... » : le type a la place du nom. S'il n'y en a qu'un, c'est lui.
+			if (const NkTexNature *nat = NkTexTrouveNature(nom)) {
+				NkNodeId un = graph::NK_NODE_INVALID;
+				NkString liste;
+				uint32 combien = 0;
+				for (uint32 i = 0; i < mE.g.RawNodeCount(); ++i) {
+					const NkNode *q = mE.g.RawNodeAt(i);
+					if (!q || !q->alive || !Est(q->type.CStr(), nat->cle))
+						continue;
+					un = q->id;
+					Ajout(liste, combien++ ? ", " : "", q->label.CStr());
+				}
+				if (combien == 1)
+					return un;
+				if (combien > 1) {
+					Ajout(rep, "« ", nom, " » est un type, et plusieurs noeuds le portent : en nommer un parmi ", liste.CStr(), ".");
+					return graph::NK_NODE_INVALID;
+				}
+			}
 			Ajout(rep, "aucun noeud nomme « ", nom, " ».");
 			NkVector<const char *> noms;
 			for (uint32 i = 0; i < mE.g.RawNodeCount(); ++i)
@@ -345,9 +364,51 @@ namespace nkentseu {
 				return mE.g.SetProp(id, r.nom, graph::NkValueText(Type(mE.g, NK_TT_TEXTE), v.CStr()));
 			}
 
+			if (Est(nat->cle, "rampe") && (Est(nom.CStr(), "couleur") || Est(nom.CStr(), "color") || Est(nom.CStr(), "teinte"))) {
+				// « regler couleur_bois couleur=#b36c5c » : toute la rampe passe a cette couleur, ses
+				// clairs et ses sombres gardes.
+				float32 c[3];
+				NkVector<NkTexArret> a;
+				const NkGraphValue *v = mE.g.FindProp(id, "arrets");
+				if (!NkTexLireCouleur(valeur, c)) {
+					Ajout(rep, "la couleur de ", n->label.CStr(), " attend #rrggbb ou un nom de couleur (recu « ", valeur, " »).");
+					return false;
+				}
+				NkTexLireRampe(v ? v->text.CStr() : nat->reglages[0].texte, a);
+				auto Lum = [](const float32 *x) { return 0.2126f * x[0] + 0.7152f * x[1] + 0.0722f * x[2]; };
+				float32 moy = 0.f;
+				for (usize i = 0; i < a.Size(); ++i)
+					moy += Lum(a[i].c) / (float32)a.Size();
+				NkString t;
+				for (usize i = 0; i < a.Size(); ++i) {
+					for (float32 &x : c)
+						x = x < 0.001f ? 0.001f : x;
+					const float32 k = moy > 1e-4f ? Lum(a[i].c) / moy : 1.f;
+					const float32 q[3] = {c[0] * k, c[1] * k, c[2] * k};
+					Ajout(t, i ? "; " : "", NkTexEcrireNombre(a[i].t).CStr(), " ", NkTexEcrireCouleur(q).CStr());
+				}
+				return mE.g.SetProp(id, "arrets", graph::NkValueText(Type(mE.g, NK_TT_TEXTE), t.CStr()));
+			}
+
 			const int32 en = nat->TrouveEntree(nom.CStr());
 			if (en >= 0) { // la constante d'une entree libre
 				const int32 s = n->FindSocket(nom.CStr(), NkSocketDir::Input);
+				{ // « regler avec_joint masque=joint » : la valeur est un noeud, donc un fil
+					NkString tete;
+					float32 x = 0.f;
+					for (const char *p = valeur; *p && *p != '.'; ++p)
+						tete.Append(*p);
+					const NkNodeId de = NkTexLireNombre(valeur, x) ? graph::NK_NODE_INVALID : Trouve(tete.CStr());
+					if (de != graph::NK_NODE_INVALID && de != id) {
+						NkString vers = n->label;
+						Ajout(vers, ".", nom.CStr());
+						NkString fil;
+						const bool ok = Relier(valeur, vers.CStr(), fil);
+						if (!ok)
+							rep.Append(fil);
+						return ok;
+					}
+				}
 				if (mE.g.IncomingOf(id, s)) {
 					Ajout(rep, "l'entree ", nom.CStr(), " de ", n->label.CStr(), " est reliee : la delier d'abord (« delier ");
 					Ajout(rep, n->label.CStr(), ".", nom.CStr(), " »).");
@@ -443,13 +504,25 @@ namespace nkentseu {
 		namespace {
 			const char *const kVerbes[] = {"ajouter", "retirer", "relier", "delier", "regler", "remplacer", "dupliquer", "grouper", "degrouper", "renommer",
 										   "placer", "ranger", "titre", "taille", "tuile", "annuler", "retablir", "lire", "noeuds", "decrire", "erreurs",
-										   "mesurer", "apercu", "modeles", "modele", "nouveau", "variante", "palette", "exporter", "appliquer"};
+										   "mesurer", "apercu", "modeles", "modele", "nouveau", "variante", "palette", "couche", "exporter", "appliquer"};
 			constexpr uint32 kNbVerbes = (uint32)(sizeof(kVerbes) / sizeof(kVerbes[0]));
 			/// Ce qu'un modele (ou une habitude) ecrit a la place.
 			const char *const kAlias[][2] = {{"noeud", "ajouter"}, {"creer", "ajouter"}, {"add", "ajouter"}, {"supprimer", "retirer"}, {"effacer", "retirer"}, {"remove", "retirer"},
 											 {"lien", "relier"}, {"lier", "relier"}, {"connecter", "relier"}, {"connect", "relier"}, {"deconnecter", "delier"}, {"modifier", "regler"},
-											 {"changer", "regler"}, {"set", "regler"}, {"undo", "annuler"}, {"redo", "retablir"}, {"refaire", "retablir"}, {"copier", "dupliquer"}};
+											 {"changer", "regler"}, {"set", "regler"}, {"undo", "annuler"}, {"redo", "retablir"}, {"refaire", "retablir"}, {"copier", "dupliquer"}, {"calque", "couche"}, {"layer", "couche"}, {"enlever", "retirer"},
+											 {"oter", "retirer"}, {"delete", "retirer"}, {"ajuster", "variante"}, {"couleurs", "palette"}, {"template", "modele"}, {"replace", "remplacer"}};
 		} // namespace
+
+		const char *NkTexVerbe(const char *mot) {
+			const NkString v = NkTexNormalise(mot);
+			for (const char *k : kVerbes)
+				if (Est(v.CStr(), k))
+					return k;
+			for (auto &a : kAlias)
+				if (Est(v.CStr(), a[0]))
+					return a[1];
+			return nullptr;
+		}
 
 		bool NkTexDocument::Executer(const char *ligne, NkString &rep) {
 			rep = NkString();
@@ -466,9 +539,8 @@ namespace nkentseu {
 				return false;
 			}
 			NkString v = NkTexNormalise(m.nu[0].CStr());
-			for (auto &a : kAlias)
-				if (Est(v.CStr(), a[0]))
-					v = NkString(a[1]);
+			if (const char *k = NkTexVerbe(v.CStr()))
+				v = NkString(k);
 			NkVector<NkString> reste;
 			for (usize i = 1; i < m.nu.Size(); ++i)
 				reste.PushBack(m.nu[i]);
@@ -614,7 +686,7 @@ namespace nkentseu {
 				}
 				for (uint32 k = 0; k < nat->nEntrees; ++k) {
 					const NkGraphValue *v = mE.g.SocketDefault(n->id, nat->entrees[k].nom, NkSocketDir::Input);
-					if (v && v->IsSet())
+					if (v && v->IsSet() && !(v->numbers.Size() == 1 && v->numbers[0] == nat->entrees[k].defaut)) // le defaut du catalogue se tait
 						Ajout(o, " ", nat->entrees[k].nom, "=", v->numbers.Size() >= 3 ? NkTexEcrireCouleur(v->numbers.Data()).CStr() : NkTexEcrireNombre(v->numbers[0]).CStr());
 				}
 				o.Append("\n");
@@ -700,19 +772,46 @@ namespace nkentseu {
 				return change = true;
 			}
 			if (Est(v, "retirer")) {
-				if (!nb)
-					return Manque("retirer nom [nom...]");
+				// « net=oui » : les fils du noeud meurent avec lui (la touche Suppr d'un canevas).
+				const bool net = m.cle.Size() == 1 && Est(m.cle[0].CStr(), "net") && Est(m.valeur[0].CStr(), "oui");
+				if (!nb || (m.cle.Size() && !net))
+					return Manque("retirer nom [nom...] [net=oui]");
+				NkString fait;
 				for (uint32 i = 0; i < nb; ++i) {
-					const NkNodeId n = Exiger(m.Nu(i), rep);
-					if (n == graph::NK_NODE_INVALID)
-						return false;
-					if (Est(g.Find(n)->type.CStr(), "sortie")) {
-						rep = NkString("la sortie ne se retire pas : elle porte les cartes de la matiere.");
-						return false;
+					// Un nom de groupe retire tout le groupe : « retirer rouille » enleve la couche entiere,
+					// meme si un de ses noeuds porte aussi ce nom.
+					NkVector<NkNodeId> cibles;
+					const NkString voulu = NomPropre(m.Nu(i));
+					for (uint32 k = 0; k < g.RawNodeCount(); ++k) {
+						const NkNode *q = g.RawNodeAt(k);
+						const NkGraphValue *t = q && q->alive && !Est(q->type.CStr(), "sortie") ? g.FindProp(q->id, NK_TP_GROUPE) : nullptr;
+						if (t && NomPropre(t->text.CStr()) == voulu)
+							cibles.PushBack(q->id);
 					}
-					g.RemoveNode(n);
+					if (!cibles.Size()) {
+						const NkNodeId n = Exiger(m.Nu(i), rep);
+						if (n == graph::NK_NODE_INVALID)
+							return false;
+						cibles.PushBack(n);
+					}
+					for (usize k = 0; k < cibles.Size(); ++k) {
+						if (Est(g.Find(cibles[k])->type.CStr(), "sortie")) {
+							rep = NkString("la sortie ne se retire pas : elle porte les cartes de la matiere.");
+							return false;
+						}
+						NkString muet; // dans un groupe, les coutures entre noeuds condamnes n'apprennent rien
+						if (net)
+							g.RemoveNode(cibles[k]);
+						else
+							Recoudre(cibles[k], cibles.Size() > 1 ? muet : fait);
+					}
+					if (cibles.Size() > 1) {
+						char b[64];
+						NkSnprintf(b, sizeof(b), " le groupe (%u noeuds)", (uint32)cibles.Size());
+						fait.Append(b);
+					}
 				}
-				rep = NkString("retire");
+				Ajout(rep, "retire", fait.CStr());
 				return change = true;
 			}
 			if (Est(v, "relier")) {
@@ -753,7 +852,39 @@ namespace nkentseu {
 				}
 				if (!nb) // « regler bruit1.octaves=3 »
 					m.cle[0] = suite;
-				else if (pt && nb > 1) {
+				// Ce que le noeud ne connait pas mais que « variante » sait faire s'applique a LUI SEUL :
+				// « regler fils taille=2 », « regler couleur_lin saturation=1.2 ».
+				{
+					static const char *const kV[][2] = {{"taille", ""}, {"nombre", ""}, {"echelle", "echelle_x"}, {"saturation", ""}, {"lumiere", ""}, {"luminosite", ""}, {"teinte", ""}};
+					const NkTexNature *nat = NatureDe(g.Find(n));
+					Mots local;
+					for (usize i = 0; i < m.cle.Size();) {
+						const NkString k = NkTexNormalise(m.cle[i].CStr());
+						float32 x = 0.f;
+						bool relatif = false;
+						for (auto &q : kV)
+							relatif = relatif || (Est(k.CStr(), q[0]) && (!q[1][0] || nat->TrouveReglage(q[1]) < 0));
+						if (!relatif || nat->TrouveReglage(k.CStr()) >= 0 || nat->TrouveEntree(k.CStr()) >= 0 || !NkTexLireNombre(m.valeur[i].CStr(), x)) {
+							++i;
+							continue;
+						}
+						local.cle.PushBack(k);
+						local.valeur.PushBack(m.valeur[i]);
+						m.cle.Erase(m.cle.Begin() + i);
+						m.valeur.Erase(m.valeur.Begin() + i);
+					}
+					if (local.cle.Size()) {
+						if (!Variante(local, rep, n))
+							return false;
+						rep = NkString();
+						change = true;
+						if (!m.cle.Size() && nb < 2) {
+							Ajout(rep, "regle ", tete.CStr());
+							return true;
+						}
+					}
+				}
+				if (pt && nb > 1) {
 					if (!PoserReglage(n, suite.CStr(), m.Nu(1), rep))
 						return false;
 				} else if (nb == 3 && !m.cle.Size()) {
@@ -899,7 +1030,10 @@ namespace nkentseu {
 				return change = true;
 			}
 			if (Est(v, "ranger")) {
-				Ranger();
+				if (Est(m.Nu(0), "neufs")) // sans deplacer ce qui est deja place
+					RangerNeufs();
+				else
+					Ranger();
 				rep = NkString("range");
 				return change = true;
 			}
@@ -945,9 +1079,45 @@ namespace nkentseu {
 					return true;
 				}
 				const NkNode *s = g.Find(Trouve("sortie"));
-				for (usize k = 0; s && k < s->sockets.Size(); ++k)
-					if (k < 2 && !g.IncomingOf(s->id, (int32)k))
-						Ajout(rep, "sortie.", s->sockets[k].name.CStr(), " n'est reliee a rien : une valeur unie.\n");
+				bool sansCouleur = false;
+				for (usize k = 0; s && k < 2 && k < s->sockets.Size(); ++k) { // couleur, rugosite
+					const NkGraphValue *c0 = g.SocketDefault(s->id, s->sockets[k].name.CStr(), NkSocketDir::Input);
+					if (g.IncomingOf(s->id, (int32)k) || (c0 && c0->IsSet()))
+						continue; // une valeur POSEE est un choix, pas un oubli
+					sansCouleur = sansCouleur || k == 0;
+					Ajout(rep, "sortie.", s->sockets[k].name.CStr(), k ? " n'est reliee a rien : une valeur unie.\n" : " n'est reliee a rien : la matiere est grise.\n");
+				}
+				if (s) { // une hauteur existe, et la sortie ne la lit pas : le relief est perdu
+					const int32 h = s->FindSocket("hauteur", NkSocketDir::Input);
+					const NkGraphValue *c0 = g.SocketDefault(s->id, "hauteur", NkSocketDir::Input);
+					for (uint32 i = 0; i < g.RawNodeCount() && !g.IncomingOf(s->id, h) && !(c0 && c0->IsSet()); ++i) {
+						const NkNode *n = g.RawNodeAt(i);
+						if (!n || !n->alive || n->FindSocket("hauteur", NkSocketDir::Output) < 0)
+							continue;
+						Ajout(rep, "sortie.hauteur n'est reliee a rien : pas de relief. « relier ", n->label.CStr(), ".hauteur -> sortie.hauteur » ?\n");
+						break;
+					}
+				}
+				for (uint32 i = 0; i < g.RawNodeCount(); ++i) { // un bout de chaine que personne ne lit
+					const NkNode *n = g.RawNodeAt(i);
+					if (!n || !n->alive || Est(n->type.CStr(), "sortie"))
+						continue;
+					bool lu = false;
+					for (uint32 k = 0; k < g.LinkCount() && !lu; ++k)
+						lu = g.LinkAt(k) && g.LinkAt(k)->fromNode == n->id;
+					const NkTexNature *nat = NatureDe(n);
+					if (!lu) {
+						Ajout(rep, n->label.CStr(), " (", nat->cle, ") n'est lu par personne");
+						if (sansCouleur && nat->nSorties && nat->sorties[0].couleur)
+							Ajout(rep, " : « relier ", n->label.CStr(), " -> sortie.couleur » ?");
+						rep.Append(".\n");
+					}
+				}
+				NkVector<graph::NkGraphDiag> diags; // les controles generiques du graphe (prises inconnues, cycles...)
+				g.Validate(diags);
+				for (usize i = 0; i < diags.Size(); ++i)
+					if (diags[i].issue != graph::NkGraphIssue::DefaultTypeMismatch) // un gris sur une entree de couleur est permis ici
+						Ajout(rep, "graphe : ", graph::NkGraphIssueName(diags[i].issue), "\n");
 				if (rep.Empty())
 					rep = NkString("aucune erreur");
 				return true;
@@ -1008,6 +1178,8 @@ namespace nkentseu {
 				return change = Variante(m, rep);
 			if (Est(v, "palette"))
 				return change = Palette(m, rep);
+			if (Est(v, "couche"))
+				return change = Couche(m, rep);
 			if (Est(v, "exporter")) {
 				float32 t = (float32)mE.taille;
 				if (!nb || (nb > 1 && (!NkTexLireNombre(m.Nu(1), t) || t < 16.f || t > 4096.f)))
@@ -1050,27 +1222,208 @@ namespace nkentseu {
 			}
 		}
 
-		bool NkTexDocument::Variante(Mots &m, NkString &rep) {
-			float32 graine = 0.f, teinte = 0.f, ech = 1.f, sat = 1.f, lum = 1.f;
+		void NkTexDocument::RangerNeufs() {
+			// Les noeuds jamais places (en 0, 0) vont SOUS les autres, par colonne ; rien d'autre ne bouge.
+			NkVector<NkNodeId> o;
+			if (!mE.g.TopoSort(o))
+				return;
+			float32 bas = 0.f;
+			NkVector<NkNodeId> neufs;
+			for (usize i = 0; i < o.Size(); ++i) {
+				const NkNode *n = mE.g.Find(o[i]);
+				if (n->x == 0.f && n->y == 0.f && !Est(n->type.CStr(), "sortie"))
+					neufs.PushBack(o[i]);
+				else if (n->y > bas)
+					bas = n->y;
+			}
+			for (usize i = 0; i < neufs.Size(); ++i) { // le plus en amont a gauche, quatre par ligne
+				NkNode *n = mE.g.Find(neufs[i]);
+				n->x = -260.f * (float32)(4 - (int32)(i % 4));
+				n->y = bas + 190.f * (float32)(1 + i / 4);
+			}
+		}
+
+		void NkTexDocument::Recoudre(NkNodeId id, NkString &rep) {
+			const NkNode *n = mE.g.Find(id);
+			const NkTexNature *nat = NatureDe(n);
+			// L'entree PRINCIPALE : la premiere reliee qui porte une image (un masque, un champ la
+			// guident, ils ne la portent pas) ; sinon la premiere constante posee.
+			auto Guide = [&](uint32 k) {
+				const char *e = nat->entrees[k].nom;
+				return Est(e, "masque") || Est(e, "champ") || Est(e, "densite");
+			};
+			NkNodeId de = graph::NK_NODE_INVALID;
+			NkString sortieDe;
+			NkGraphValue constante;
+			for (uint32 k = 0; k < nat->nEntrees && de == graph::NK_NODE_INVALID; ++k)
+				if (!Guide(k))
+					if (const graph::NkLink *l = mE.g.IncomingOf(id, n->FindSocket(nat->entrees[k].nom, NkSocketDir::Input))) {
+						de = l->fromNode;
+						sortieDe = mE.g.Find(de)->sockets[(usize)l->fromSocket].name;
+					}
+			for (uint32 k = 0; k < nat->nEntrees && de == graph::NK_NODE_INVALID && !constante.IsSet(); ++k)
+				if (!Guide(k))
+					if (const NkGraphValue *v = mE.g.SocketDefault(id, nat->entrees[k].nom, NkSocketDir::Input))
+						constante = *v;
+			NkVector<NkNodeId> vers;
+			NkVector<NkString> entree;
+			for (uint32 i = 0; i < mE.g.RawNodeCount(); ++i) {
+				const NkNode *q = mE.g.RawNodeAt(i);
+				for (usize k = 0; q && q->alive && k < q->sockets.Size(); ++k) {
+					const graph::NkLink *l = mE.g.IncomingOf(q->id, (int32)k);
+					if (l && l->fromNode == id) {
+						vers.PushBack(q->id);
+						entree.PushBack(q->sockets[k].name);
+					}
+				}
+			}
+			mE.g.RemoveNode(id);
+			for (usize i = 0; i < vers.Size(); ++i) {
+				const NkNode *q = mE.g.Find(vers[i]);
+				if (de != graph::NK_NODE_INVALID) {
+					if (mE.g.Connect(de, sortieDe.CStr(), vers[i], entree[i].CStr()) == graph::NkLinkError::Ok)
+						Ajout(rep, " ; ", mE.g.Find(de)->label.CStr(), " relie a ", q->label.CStr(), (NkString(".") + entree[i]).CStr());
+				} else if (constante.IsSet()) {
+					// la valeur du catalogue ne s'ecrit pas : le document d'avant la couche revient au bit
+					const NkTexNature *nq = NatureDe(q);
+					const float32 defaut = nq->entrees[nq->TrouveEntree(entree[i].CStr())].defaut;
+					const bool meme = constante.numbers.Size() == 1 && constante.numbers[0] == defaut;
+					mE.g.SetSocketDefault(vers[i], entree[i].CStr(), NkSocketDir::Input, meme ? NkGraphValue() : constante);
+				}
+			}
+		}
+
+		bool NkTexDocument::Couche(Mots &m, NkString &rep) {
+			NkTexCouche c;
+			static const char *const kCles[] = {"motif", "couleur", "quantite", "echelle", "opacite", "rugosite", "metal", "relief", "graine"};
+			static const char *const kAutres[][2] = {{"color", "couleur"}, {"teinte", "couleur"}, {"densite", "quantite"}, {"presence", "quantite"}, {"quantity", "quantite"},
+													 {"scale", "echelle"}, {"echelle_x", "echelle"}, {"opacity", "opacite"}, {"roughness", "rugosite"}, {"hauteur", "relief"}, {"seed", "graine"}, {"type", "motif"}};
+			for (usize i = 0; i < m.nu.Size(); ++i) // « couche rouille taches », « couche rayures » : le motif sans sa cle
+				if (const char *k = NkTexCoucheMotif(m.nu[i].CStr())) {
+					c.motif = NkString(k);
+					if (m.nu.Size() > 1)
+						m.nu.Erase(m.nu.Begin() + i);
+					break;
+				}
+			c.nom = m.nu.Size() ? NomPropre(m.Nu(0)) : NkString();
+			for (usize i = 0; i < m.cle.Size(); ++i) {
+				NkString k = NkTexNormalise(m.cle[i].CStr());
+				for (auto &a : kAutres)
+					if (Est(k.CStr(), a[0]))
+						k = NkString(a[1]);
+				const char *v = m.valeur[i].CStr();
+				if (Est(k.CStr(), "motif")) {
+					c.motif = NkTexNormalise(v);
+					continue;
+				}
+				if (Est(k.CStr(), "couleur")) {
+					if (!NkTexLireCouleur(v, c.couleur)) {
+						Ajout(rep, "couche : couleur attend #rrggbb ou un nom de couleur (recu « ", v, " »).");
+						return false;
+					}
+					c.aCouleur = true;
+					continue;
+				}
+				float32 x = 0.f;
+				const bool nombre = NkTexLireNombre(v, x);
+				struct {
+						const char *nom;
+						float32 mini, maxi;
+						float32 *ou;
+				} T[] = {{"quantite", 0.01f, 1.f, &c.quantite}, {"echelle", 1.f, 256.f, &c.echelle}, {"opacite", 0.f, 1.f, &c.opacite}, {"rugosite", 0.f, 1.f, &c.rugosite}, {"metal", 0.f, 1.f, &c.metal}, {"relief", -1.f, 1.f, &c.relief}};
+				bool connu = false, bon = false;
+				for (auto &t : T)
+					if (Est(k.CStr(), t.nom)) {
+						connu = true;
+						bon = nombre && x >= t.mini && x <= t.maxi;
+						if (bon)
+							*t.ou = x;
+						else
+							Ajout(rep, "couche : ", t.nom, " attend un nombre de ", NkTexEcrireNombre(t.mini).CStr(), (NkString(" a ") + NkTexEcrireNombre(t.maxi)).CStr());
+					}
+				c.aRelief = c.aRelief || (bon && Est(k.CStr(), "relief"));
+				if (Est(k.CStr(), "graine")) {
+					connu = true;
+					bon = nombre && x >= 0.f && x <= 99999.f;
+					c.graine = (int32)x;
+					if (!bon)
+						rep.Append("couche : graine attend un entier de 0 a 99999");
+				}
+				if (!connu) {
+					Ajout(rep, "couche n'a pas de reglage « ", m.cle[i].CStr(), " ».");
+					Proposer(rep, k.CStr(), kCles, (uint32)(sizeof(kCles) / sizeof(kCles[0])));
+					return false;
+				}
+				if (!bon) {
+					Ajout(rep, " (recu « ", v, " »).");
+					return false;
+				}
+			}
+			NkString lignes, e;
+			// Redire une couche la REFAIT : « couche rouille quantite=0.6 ... » n'en empile pas une seconde.
+			bool refaite = false;
+			{
+				NkString mot = c.nom.Empty() ? c.motif : c.nom;
+				for (uint32 i = 0; i < mE.g.RawNodeCount() && !refaite; ++i) {
+					const NkNode *q = mE.g.RawNodeAt(i);
+					const NkGraphValue *t = q && q->alive ? mE.g.FindProp(q->id, NK_TP_GROUPE) : nullptr;
+					refaite = t && NomPropre(t->text.CStr()) == mot;
+				}
+				if (refaite) {
+					if (!NkTexCoucheTexte(*this, c, lignes, rep)) // fausse : l'ancienne reste
+						return false;
+					lignes = NkString("retirer ");
+					lignes.Append(mot);
+					++mLot;
+					ExecuterTexte(lignes.CStr(), e);
+					--mLot;
+					lignes = NkString();
+				}
+			}
+			if (!NkTexCoucheTexte(*this, c, lignes, rep))
+				return false;
+			++mLot; // un lot factice, comme « modele » : un seul cran, celui d'Executer
+			const uint32 refus = ExecuterTexte(lignes.CStr(), e);
+			--mLot;
+			if (refus) {
+				Ajout(rep, "couche impossible : ", e.CStr());
+				return false;
+			}
+			RangerNeufs();
+			Ajout(rep, "couche ", c.nom.Empty() ? c.motif.CStr() : c.nom.CStr(), refaite ? " refaite (motif " : " posee (motif ", c.motif.CStr(), ")");
+			return true;
+		}
+
+		bool NkTexDocument::Variante(Mots &m, NkString &rep, NkNodeId seul) {
+			float32 graine = 0.f, teinte = 0.f, ech = 1.f, sat = 1.f, lum = 1.f, rug = 0.f, relief = 1.f;
+			float32 mat = 0.f, brillant = 0.f;	// l'adjectif dit le sens : un petit modele se trompe de signe sur « rugosite »
+			float32 taille = 1.f, nombre = 1.f; // « taille=2 » : deux fois plus gros ; « nombre=2 » : deux fois plus d'elements
+			static const char *const kAutres[][2] = {{"luminosite", "lumiere"}, {"clarte", "lumiere"}, {"seed", "graine"}, {"scale", "echelle"}, {"couleur", "teinte"}, {"rugosity", "rugosite"}, {"grosseur", "taille"}, {"size", "taille"}, {"quantite", "nombre"}, {"brillance", "brillant"}, {"brillante", "brillant"}, {"mate", "mat"}};
 			struct {
 					const char *nom;
 					float32 *v;
 					float32 mini, maxi;
-			} T[] = {{"graine", &graine, 0.f, 999.f}, {"teinte", &teinte, -180.f, 180.f}, {"echelle", &ech, 0.1f, 8.f}, {"saturation", &sat, 0.f, 4.f}, {"lumiere", &lum, 0.f, 4.f}};
+			} T[] = {{"graine", &graine, 0.f, 999.f}, {"teinte", &teinte, -180.f, 180.f}, {"echelle", &ech, 0.1f, 8.f}, {"saturation", &sat, 0.f, 4.f}, {"lumiere", &lum, 0.f, 4.f}, {"rugosite", &rug, -1.f, 1.f}, {"relief", &relief, 0.f, 20.f}, {"taille", &taille, 0.125f, 10.f}, {"nombre", &nombre, 0.1f, 8.f}, {"mat", &mat, 0.f, 1.f}, {"brillant", &brillant, 0.f, 1.f}};
 			for (usize i = 0; i < m.cle.Size(); ++i) {
 				bool vu = false;
+				for (auto &a : kAutres)
+					if (Est(NkTexNormalise(m.cle[i].CStr()).CStr(), a[0]))
+						m.cle[i] = NkString(a[1]);
 				for (auto &t : T)
 					if (Est(t.nom, NkTexNormalise(m.cle[i].CStr()).CStr()))
 						vu = NkTexLireNombre(m.valeur[i].CStr(), *t.v) && *t.v >= t.mini && *t.v <= t.maxi;
 				if (!vu) {
-					Ajout(rep, "variante : « ", m.cle[i].CStr(), "=", m.valeur[i].CStr(), " » refuse. Permis : graine (0 a 999), teinte (-180 a 180), echelle (0.1 a 8), saturation et lumiere (0 a 4).");
+					Ajout(rep, "variante : « ", m.cle[i].CStr(), "=", m.valeur[i].CStr(), " » refuse. Permis : graine (0 a 999), teinte (-180 a 180), taille (0.125 a 10, 2 : plus gros), nombre (0.1 a 8, 2 : plus d'elements), saturation et lumiere (0 a 4), mat et brillant (0 a 1), rugosite (-1 brillant a 1 mat), relief (0 a 20, multiplie).");
 					return false;
 				}
 			}
 			if (!m.cle.Size()) {
-				rep = NkString("forme attendue : variante graine=3 teinte=20 echelle=2 saturation=1 lumiere=1");
+				rep = NkString("forme attendue : variante graine=3 teinte=20 echelle=2 saturation=1 lumiere=1 rugosite=0.2 relief=2");
 				return false;
 			}
+			ech *= nombre / taille;
+			rug += mat - brillant;
+			rug = rug < -1.f ? -1.f : (rug > 1.f ? 1.f : rug);
 			auto Virer = [&](float32 c[3]) {
 				float32 q[3] = {c[0], c[1], c[2]};
 				NkTexTeinter(q, teinte, sat, lum, c);
@@ -1079,7 +1432,7 @@ namespace nkentseu {
 			for (uint32 i = 0; i < mE.g.RawNodeCount(); ++i) {
 				const NkNode *n = mE.g.RawNodeAt(i);
 				const NkTexNature *nat = n && n->alive ? NatureDe(n) : nullptr;
-				if (!nat)
+				if (!nat || (seul != graph::NK_NODE_INVALID && n->id != seul))
 					continue;
 				for (uint32 k = 0; k < nat->nReglages; ++k) {
 					const NkTexReglage &r = nat->reglages[k];
@@ -1115,6 +1468,39 @@ namespace nkentseu {
 					}
 				}
 			}
+			const NkNodeId so = Trouve("sortie");
+			if (relief != 1.f) {
+				const NkGraphValue *pv = mE.g.FindProp(so, "relief");
+				const float32 r = (pv ? pv->numbers[0] : 2.f) * relief;
+				mE.g.SetProp(so, "relief", graph::NkValueReal(Type(mE.g, NK_TT_REEL), r > 100.f ? 100.f : r));
+			}
+			if (rug != 0.f) {
+				const int32 s = mE.g.Find(so)->FindSocket("rugosite", NkSocketDir::Input);
+				const graph::NkLink *l = mE.g.IncomingOf(so, s);
+				auto Borner = [](float32 x) { return x < 0.f ? 0.f : (x > 1.f ? 1.f : x); };
+				if (!l) {
+					const NkGraphValue *c = mE.g.SocketDefault(so, "rugosite", NkSocketDir::Input);
+					mE.g.SetSocketDefault(so, "rugosite", NkSocketDir::Input, graph::NkValueReal(Type(mE.g, NK_TT_GRIS), Borner((c && c->numbers.Size() ? c->numbers[0] : 0.5f) + rug)));
+				} else {
+					// Un noeud de calcul a nous, entre la source et la sortie ; une seconde variante le regle.
+					NkNodeId a = Trouve("ajuste_rugosite");
+					float32 d = rug;
+					if (a == graph::NK_NODE_INVALID) {
+						const NkNodeId de = l->fromNode;
+						const NkString sn = mE.g.Find(de)->sockets[(usize)l->fromSocket].name;
+						a = AjouterNoeud(*NkTexTrouveNature("math"), "ajuste_rugosite");
+						mE.g.Find(a)->x = mE.g.Find(so)->x - 130.f;
+						mE.g.Find(a)->y = mE.g.Find(so)->y + 95.f;
+						mE.g.Connect(de, sn.CStr(), a, "a");
+						mE.g.Connect(a, "valeur", so, "rugosite");
+					} else if (const NkGraphValue *b = mE.g.SocketDefault(a, "b", NkSocketDir::Input)) {
+						const NkGraphValue *op = mE.g.FindProp(a, "operation");
+						d += op && Est(op->text.CStr(), "soustraire") ? -b->numbers[0] : b->numbers[0];
+					}
+					mE.g.SetProp(a, "operation", graph::NkValueText(Type(mE.g, NK_TT_TEXTE), d < 0.f ? "soustraire" : "ajouter"));
+					mE.g.SetSocketDefault(a, "b", NkSocketDir::Input, graph::NkValueReal(Type(mE.g, NK_TT_GRIS), Borner(d < 0.f ? -d : d)));
+				}
+			}
 			rep = NkString("variante posee");
 			return true;
 		}
@@ -1126,7 +1512,10 @@ namespace nkentseu {
 			const char *photo = nullptr;
 			for (usize i = 0; i < m.nu.Size(); ++i) {
 				NkTexArret a;
-				if (NkTexLireCouleur(m.nu[i].CStr(), a.c))
+				const NkNode *q = mE.g.Find(Trouve(m.nu[i].CStr()));
+				if (q && Est(q->type.CStr(), "rampe")) // une rampe nommee « mousse » passe avant la couleur mousse
+					cible = q->id;
+				else if (NkTexLireCouleur(m.nu[i].CStr(), a.c))
 					c.PushBack(a);
 				else if (Trouve(m.nu[i].CStr()) != graph::NK_NODE_INVALID)
 					cible = Trouve(m.nu[i].CStr());

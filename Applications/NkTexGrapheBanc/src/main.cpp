@@ -7,11 +7,17 @@
 // graphique. Code de sortie : le nombre d'echecs.
 //   NkTexGrapheBanc                 tous les cas
 //   NkTexGrapheBanc --mutation      contre-epreuve : bruits non periodiques (doit rougir)
-//   NkTexGrapheBanc --planches <d>  ecrit la couleur de chaque modele en PNG dans <d>
+//   NkTexGrapheBanc --references <dossier>  les cartes de NkMatieresProcedurales, pour la planche
+//   NkTexGrapheBanc --mutation-ia   contre-epreuve : les refus ne reviennent plus au modele
+//   NkTexGrapheBanc --planches <d>  ecrit chaque modele en PNG dans <d> : cartes, tuile repetee
+//                                   3 x 3, boule eclairee
+//   NkTexGrapheBanc --ia <modele> <d> [dix|essais|neuves] [n]   un vrai modele local (ia.cpp)
 
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkSortie.h"
-#include "NKTexture/NkTexDocument.h"
+#include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
+#include "NKTexture/NkTexIA.h"
+#include "ia.h"
 
 using namespace nkentseu;
 using namespace nkentseu::textures;
@@ -77,15 +83,46 @@ static void Refus(const char *preparation, const char *ligne, const char *raison
 int main(int argc, char **argv) {
 	if (argc > 1 && NkString(argv[1]) == NkString("--mutation"))
 		NkTexMutationNonPeriodique(true);
+	if (argc > 1 && NkString(argv[1]) == NkString("--mutation-ia"))
+		NkTexMutationIASansRetour(true);
+	if (argc > 1 && NkString(argv[1]) == NkString("--ia"))
+		return BancIA(argc, argv);
+	if (argc > 2 && NkString(argv[1]) == NkString("--references")) { // les cartes du lanceur de rayons : ce que la bibliotheque doit valoir
+		for (int32 i = 0; i < renderer::kMatClasses; ++i) {
+			float32 m[3];
+			char chemin[400];
+			if (!renderer::NkMatiereDe(i).cartes)
+				continue;
+			sRouges += renderer::NkMatiereGenerer(i, argv[2], 1024, m) ? 0u : 1u;
+			renderer::NkMatiereChemin(i, argv[2], 0, chemin, 400);
+			Dire(chemin);
+		}
+		return (int)sRouges;
+	}
 	if (argc > 2 && NkString(argv[1]) == NkString("--planches")) {
 		for (uint32 i = 0; i < NkTexModeleCount(); ++i) {
 			NkTexDocument d;
 			NkString r, cmd("modele ");
+			bool voulu = argc < 4; // --planches <dossier> [cle...]
+			for (int32 k = 3; k < argc; ++k)
+				voulu = voulu || NkString(argv[k]) == NkString(NkTexModeleAt(i).cle);
+			if (!voulu)
+				continue;
 			cmd.Append(NkTexModeleAt(i).cle);
 			d.Executer(cmd.CStr(), r);
 			if (!d.Exporter(argv[2], 1024, r))
 				++sRouges;
 			Dire(r.CStr());
+			NkTexCartes c;
+			NkTexImage im;
+			d.Calculer(512, c, &r);
+			NkString base(argv[2]);
+			base.Append("/");
+			base.Append(NkTexModeleAt(i).cle);
+			if (NkTexRepete(c.couleur, 768, 3, im))
+				NkTexEcrirePNG(im, (base + NkString("_3x3.png")).CStr(), true);
+			if (NkTexBoule(c, 768, 2.f, im))
+				NkTexEcrirePNG(im, (base + NkString("_boule.png")).CStr(), true);
 		}
 		return (int)sRouges;
 	}
@@ -130,6 +167,58 @@ int main(int argc, char **argv) {
 	Valeur("repartition en grille", "ajouter repartition t colonnes=2 rangees=2 taille=1 taille_alea=0 rotation_alea=0 desordre=0 motif=0.6", 16, 4, 4, 0, 0.6f);
 	Valeur("repartition vide", "ajouter repartition t presence=0", 16, 4, 4, 0, 0.f);
 	Valeur("tissage : chaine dessus en (0,0)", "ajouter tissage t fils_x=4 fils_y=4 irregulier=0", 64, 8, 8, 0, 1.f, 2);
+	// Les attendus qui suivent viennent d'un calcul separe (Python, memes formules ecrites a neuf), pas du moteur.
+	Valeur("bruit, une octave", "ajouter bruit t echelle_x=4 echelle_y=4 octaves=1", 16, 5, 9, 0, 0.537726f);
+	Valeur("bruit, deux octaves", "ajouter bruit t echelle_x=4 echelle_y=4 octaves=2", 16, 5, 9, 0, 0.499574f);
+	Valeur("cellules, distance", "ajouter cellules t echelle_x=4 echelle_y=4", 16, 5, 9, 0, 0.454537f);
+	Valeur("cellules, bords", "ajouter cellules t echelle_x=4 echelle_y=4", 16, 5, 9, 0, 0.417187f, 1);
+	Valeur("cellules, identite", "ajouter cellules t echelle_x=4 echelle_y=4", 16, 5, 9, 0, 0.118516f, 2);
+	// une marche nette au milieu, sigma d'un pixel : noyau 1, e^-0.5, e^-2, e^-4.5
+	const char *kMarche = "ajouter degrade g forme=horizontal\najouter seuil s bas=0.499 haut=0.501\najouter flou t rayon=0.03125\nrelier g -> s\nrelier s -> t.entree";
+	Valeur("flou d'une marche, cote clair", kMarche, 32, 16, 4, 0, 0.699525f);
+	Valeur("flou d'une marche, cote sombre", kMarche, 32, 15, 4, 0, 0.300475f);
+	Valeur("flou : le bord gauche recoit le bord droit", kMarche, 32, 0, 4, 0, 0.300475f);
+	Valeur("mosaique : la moyenne de la case", "ajouter degrade g forme=horizontal\najouter mosaique t colonnes=2 rangees=2\nrelier g -> t.entree", 16, 3, 5, 0, 0.25f);
+	Valeur("transformer en livre, page gauche", "ajouter degrade g forme=horizontal\najouter transformer t repeter=2 miroir=livre\nrelier g -> t.entree", 16, 3, 0, 0, 0.4375f);
+	Valeur("transformer en livre, page droite", "ajouter degrade g forme=horizontal\najouter transformer t repeter=2 miroir=livre\nrelier g -> t.entree", 16, 11, 0, 0, 0.5625f);
+	Valeur("transformer, repeter_y", "ajouter degrade g forme=vertical\najouter transformer t repeter_y=2\nrelier g -> t.entree", 16, 0, 3, 0, 0.4375f);
+	Valeur("forme feuille, profil", "ajouter forme t genre=feuille taille=1", 16, 8, 8, 0, 0.941232f, 1);
+	Valeur("forme brin, profil", "ajouter forme t genre=brin taille=1", 16, 8, 8, 0, 0.582966f, 1);
+	// variante et palette, jugees sur les couleurs qu'elles posent
+	Valeur("variante : rouge + 120 degres, vert", "ajouter uniforme t couleur=#800000\nvariante teinte=120", 16, 0, 0, 1, 0.215861f);
+	Valeur("variante : rouge + 120 degres, plus de rouge", "ajouter uniforme t couleur=#800000\nvariante teinte=120", 16, 0, 0, 0, 0.f);
+	Valeur("variante : lumiere de moitie", "ajouter uniforme t couleur=#ff0000\nvariante lumiere=0.5", 16, 0, 0, 0, 0.5f, 0, 0.004f);
+	Valeur("palette : le sombre au pied", "ajouter rampe t entree=0\npalette t #ffeedd #102030", 16, 0, 0, 2, 0.029557f);
+	Valeur("palette : le clair au bout", "ajouter rampe t entree=1\npalette t #ffeedd #102030", 16, 0, 0, 0, 1.f);
+
+	{ // apercu ecrit l'image, le noeud image la relit, palette en tire ses couleurs, mesurer la decrit
+		NkTexDocument d;
+		NkString r, s;
+		// un quart rouge pur, trois quarts noirs, sur 256 pixels
+		d.ExecuterTexte("ajouter degrade g forme=horizontal\najouter rampe q arrets=\"0 #000000; 0.75 #ff0000\" lissage=palier\nrelier g -> q", r);
+		const bool a = d.Executer("apercu q Build/nktex_banc_quart.png", r) && d.Executer("apercu g Build/nktex_banc_degrade.png", r);
+		Verifie(a, "apercu ecrit un png", r.CStr());
+		// 4096 points en cinq groupes : trois noirs, un a 204 rouges sur 819 (#89), un rouge
+		d.ExecuterTexte("ajouter rampe p\nrelier g -> p", r);
+		const bool b = d.Executer("palette p Build/nktex_banc_quart.png", r);
+		const char *kAttendu = "0 #000000; 0.25 #000000; 0.5 #000000; 0.75 #890000; 1 #ff0000";
+		Verifie(b && Contient(r, kAttendu), "palette tiree d'une image", r.CStr());
+		s = NkString();
+		const bool m = d.Executer("mesurer g", s);
+		Verifie(m && Contient(s, "moyenne 0.500, de 0.002 a 0.998, ecart type 0.289, satures 0.0 %") && Contient(s, "COUTURE VISIBLE"), "mesurer un degrade", s.CStr());
+		Verifie(!d.Executer("apercu g Build/nulle_part/x.png", r) && Contient(r, "ecriture impossible"), "apercu dans un dossier absent", r.CStr());
+	}
+	// le degre 60,5/256 vaut 60 sur 255 dans le fichier, relu en lineaire
+	Valeur("image : une ligne lue dans un png", "ajouter image t fichier=Build/nktex_banc_degrade.png", 256, 60, 9, 1, 0.045186f);
+	Valeur("image : le rouge du quart droit", "ajouter image t fichier=Build/nktex_banc_quart.png", 256, 200, 9, 0, 1.f);
+	Valeur("image : pas de vert dans le rouge", "ajouter image t fichier=Build/nktex_banc_quart.png", 256, 200, 9, 1, 0.f);
+	{
+		NkTexDocument d;
+		NkString r;
+		NkTexCartes c;
+		d.ExecuterTexte("ajouter image t fichier=Build/absente.png\nrelier t -> sortie.couleur", r);
+		Verifie(!d.Calculer(16, c, &r) && Contient(r, "image illisible"), "image absente : un refus qui la nomme", r.CStr());
+	}
 
 	{ // chaque type du catalogue se calcule (sauf image : il lui faut un fichier), borne et raccorde
 		for (uint32 i = 0; i < NkTexNatureCount(); ++i) {
@@ -257,6 +346,13 @@ int main(int argc, char **argv) {
 		NkSnprintf(b, sizeof(b), "%s : couleur %.2f, hauteur %.2f %s", NkTexModeleAt(i).cle, (double)q, (double)h, r.CStr());
 		Verifie(ok && q < 2.f, "modele", b);
 		Dire(b);
+	}
+
+	// ── 6. L'IA, SANS MODELE : couche, lecture des reponses, session ─────────
+	{
+		unsigned n = 0;
+		sRouges += BancIASansModele(&n);
+		sCas += n;
 	}
 
 	char b[120];

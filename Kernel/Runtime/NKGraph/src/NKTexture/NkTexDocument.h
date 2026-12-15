@@ -37,6 +37,27 @@ namespace nkentseu {
 
 		class NkTexDocument;
 
+		/// UNE COUCHE : une matiere posee par-dessus (rouille, mousse, rayures, briques). Le
+		/// verbe « couche » s'ecrit en commandes ordinaires : le graphe reste modifiable.
+		struct NkTexCouche {
+				NkString nom, motif = NkString("taches");
+				float32 couleur[3] = {0.f, 0.f, 0.f};
+				bool aCouleur = false;
+				float32 quantite = 0.3f; ///< la part couverte, mesuree sur le motif (quantile)
+				float32 echelle = 0.f;	 ///< 0 : celle du motif
+				float32 opacite = 1.f;
+				float32 rugosite = -1.f, metal = -1.f; ///< negatif : la carte n'est pas touchee
+				float32 relief = 0.f;				   ///< -1..1, en part de la hauteur
+				bool aRelief = false;
+				int32 graine = -1; ///< -1 : tiree du nombre de noeuds
+		};
+		/// Les motifs d'une couche : « taches|rayures|... », pour les refus, l'interface et l'IA.
+		const char *NkTexCoucheMotifs();
+		/// Le motif que ce mot designe (« tache » -> « taches »), ou nullptr.
+		const char *NkTexCoucheMotif(const char *mot);
+		/// Les commandes qui posent la couche sur `d`. Faux : refus motive dans `rep`.
+		bool NkTexCoucheTexte(const NkTexDocument &d, const NkTexCouche &c, NkString &lignes, NkString &rep);
+
 		/// Ce que l'application prete au document (facultatif).
 		struct NkTexHote {
 				void *donnees = nullptr;
@@ -113,8 +134,13 @@ namespace nkentseu {
 				bool PoserReglage(graph::NkNodeId n, const char *nom, const char *valeur, NkString &rep);
 				bool Relier(const char *de, const char *vers, NkString &rep);
 				bool Verbe(const NkString &verbe, Mots &m, NkString &rep, bool &change);
-				bool Variante(Mots &m, NkString &rep);
+				/// `seul` : un noeud (« regler fils taille=2 ») ; sinon toute la matiere.
+				bool Variante(Mots &m, NkString &rep, graph::NkNodeId seul = graph::NK_NODE_INVALID);
 				bool Palette(Mots &m, NkString &rep);
+				bool Couche(Mots &m, NkString &rep);
+				/// Retire un noeud et RECOUD : ce qui l'alimentait alimente ceux qui le lisaient.
+				void Recoudre(graph::NkNodeId n, NkString &rep);
+				void RangerNeufs();
 				bool Mesurer(const char *quoi, NkString &rep);
 				void Ranger();
 				graph::NkNodeId Exiger(const char *nom, NkString &rep) const;
@@ -125,6 +151,10 @@ namespace nkentseu {
 				bool mLotChange = false;
 				uint32 mVersion = 1;
 		};
+
+		/// Le verbe qu'une personne ou un modele voulait dire (« supprimer » -> « retirer ») ;
+		/// nullptr : ce mot n'est pas un verbe.
+		const char *NkTexVerbe(const char *mot);
 
 		/// Le catalogue, pour une IA : une ligne par noeud (`court`), ou la fiche d'un type.
 		void NkTexCatalogueTexte(NkString &out);

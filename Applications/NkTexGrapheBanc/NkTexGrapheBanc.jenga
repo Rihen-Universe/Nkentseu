@@ -2,7 +2,8 @@
 """NkTexGrapheBanc : le banc des textures nodales (NkTexGraphe, NkTexDocument, NkTexModeles).
 
 Console, sans carte graphique ni fenetre : le calcul est fait par le processeur. Memes
-dependances minces que NkMatGraphCheck, plus NKImage (PNG) et NKFileSystem.
+dependances minces que NkMatGraphCheck, plus NKImage (PNG) et NKFileSystem. NKConverse et
+NKNetwork ne servent qu'a `--ia` : parler a un modele LOCAL (Ollama, 127.0.0.1).
 """
 from Jenga import *
 from jengaconfig import *
@@ -14,13 +15,18 @@ with project("NkTexGrapheBanc"):
     location(".")
     files([
         "src/main.cpp",
+        "src/ia.cpp",
+        "src/ia_cas.cpp",
         # Les sources du moteur de textures, compilees ICI : le banc ne lie pas NKRenderer.
         "%{wks.location}/Kernel/Runtime/NKGraph/src/NKTexture/NkTex*.cpp",
+        # Les matieres du lanceur de rayons, au processeur elles aussi : `--references`.
+        "%{wks.location}/Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresProcedurales.cpp",
     ])
 
     cxxflags(["-Werror=format", "-Werror=format-insufficient-args", "-Werror=format-extra-args"])
 
-    _DEPS = ["NKImage", "NKFileSystem", "NKStream", "NKThreading", "NKMath", "NKLogger",
+    _DEPS = ["NKConverse", "NKNetwork", "NKTime",
+             "NKImage", "NKFileSystem", "NKStream", "NKThreading", "NKMath", "NKLogger",
              "NKContainers", "NKMemory", "NKCore", "NKPlatform"]
     nkentseudependson(
         _DEPS,

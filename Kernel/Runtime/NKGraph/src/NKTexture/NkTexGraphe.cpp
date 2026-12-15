@@ -211,6 +211,21 @@ namespace nkentseu {
 						const float32 q = d - m;
 						return demi > 0.f ? 1.f - (q < 0.f ? -q : q) / demi : -1.f;
 					}
+					case 6: { // feuille : un fuseau pointu, sa nervure en creux (« creux » : la minceur)
+						const float32 w = (1.f - 0.9f * e.r[3]) * (1.f - ry * ry);
+						if (w <= 0.001f)
+							return -1.f;
+						const float32 f = 1.f - ax / w;
+						const float32 nerf = ax < 0.04f ? 0.35f * (1.f - ax / 0.04f) : 0.f;
+						return f > 0.f ? math::NkSqrt(f) * (1.f - nerf) : f;
+					}
+					case 7: { // brin : une lame d'herbe, large au pied (en bas), fine a la pointe, un peu courbe
+						const float32 haut = 0.5f * (1.f - ry), w = 0.45f * (1.f - 0.9f * e.r[3]) * (1.f - haut);
+						const float32 x2 = rx - 0.35f * haut * haut;
+						if (haut < 0.f || haut > 1.f || w <= 0.001f)
+							return -1.f;
+						return (1.f - (x2 < 0.f ? -x2 : x2) / w) * (0.35f + 0.65f * haut);
+					}
 					default: return 1.f - d;
 				}
 			}
@@ -353,7 +368,7 @@ namespace nkentseu {
 						const float32 ca = fa - (float32)ia, cb = fb - (float32)ib;
 						const float32 da = (ca < 1.f - ca ? ca : 1.f - ca) / (float32)C, db = (cb < 1.f - cb ? cb : 1.f - cb) / (float32)Rg;
 						const float32 bord = da < db ? da : db;
-						p[0] = Marche(0.5f * e.r[4], 0.5f * e.r[4] + e.r[5], bord);
+						p[0] = e.r[4] > 0.f ? Marche(0.5f * e.r[4], 0.5f * e.r[4] + e.r[5], bord) : 1.f; // joint=0 : plus de joint, plus de trait
 						o[1].px[(usize)(py * T + px)] = Alea(Mod(ia, C), Mod(ib, Rg), g);
 						o[2].px[(usize)(py * T + px)] = Borne(2.f * bord * (float32)(C > Rg ? C : Rg), 0.f, 1.f);
 					});
@@ -413,10 +428,11 @@ namespace nkentseu {
 					// la portee d'un motif, en cases : diagonale du plus grand, plus le desordre
 					const int32 Rp = (int32)(0.7072f * e.r[2] * (1.f + e.r[3]) + 0.5f * e.r[5] + 0.5f) + 1;
 					o[1].Creer(T, T, 1);
+					const bool hasard = (int32)e.r[8] == 1; // empiles : le motif du dessus cache les autres
 					ParPixel(o[0], T, 1, [&](int32 px, int32 py, float32 u, float32 v, float32 *p) {
 						const float32 x = u * (float32)X, y = v * (float32)Y;
 						const int32 cx = Plancher(x), cy = Plancher(y);
-						float32 haut = 0.f, id = 0.f;
+						float32 haut = 0.f, id = 0.f, rang = -1.f;
 						for (int32 j = -Rp; j <= Rp; ++j)
 							for (int32 i = -Rp; i <= Rp; ++i) {
 								const int32 wx = Mod(cx + i, X), wy = Mod(cy + j, Y);
@@ -434,7 +450,14 @@ namespace nkentseu {
 								if (lu < 0.f || lu > 1.f || lv < 0.f || lv > 1.f)
 									continue;
 								const float32 m = e.Lire(0, lu, lv, 0);
-								if (m > haut) {
+								if (hasard) {
+									const float32 r = Alea(wx, wy, g + 6u);
+									if (m > 0.01f && r > rang) {
+										rang = r;
+										haut = m;
+										id = Alea(wx, wy, g + 5u);
+									}
+								} else if (m > haut) {
 									haut = m;
 									id = Alea(wx, wy, g + 5u);
 								}
@@ -493,7 +516,12 @@ namespace nkentseu {
 							p[q] = e.Lire(0, u + du, v + dv, q);
 					});
 				} else if (Est(c, "transformer")) {
-					const int32 n = e.Canaux(0), rep = (int32)e.r[0], quart = (int32)e.r[3], mir = (int32)e.r[4], m = rep < 4 ? rep : 4;
+					const int32 n = e.Canaux(0), rep = (int32)e.r[0], quart = (int32)e.r[3], mir = (int32)e.r[4], repY = e.r[5] > 0.f ? (int32)e.r[5] : rep, plus = rep > repY ? rep : repY, m = plus < 4 ? plus : 4;
+					auto Livre = [&](float32 u) { // « livre » : une repetition sur deux est le miroir de sa voisine (un placage)
+						const float32 w = (u - e.r[1]) * (float32)rep;
+						const float32 f = math::NkFloor(w);
+						return mir == 3 && ((int32)f & 1) ? 2.f * f + 1.f - w : w;
+					};
 					ParPixel(o[0], T, n, [&](int32 x, int32 y, float32, float32, float32 *p) {
 						for (int32 q = 0; q < n; ++q)
 							p[q] = 0.f;
@@ -510,7 +538,17 @@ namespace nkentseu {
 								v = 1.f - w;
 							}
 							for (int32 q = 0; q < n; ++q)
-								p[q] += e.Lire(0, (u - e.r[1]) * (float32)rep, (v - e.r[2]) * (float32)rep, q) / (float32)(m * m);
+								p[q] += e.Lire(0, Livre(u), (v - e.r[2]) * (float32)repY, q) / (float32)(m * m);
+						}
+					});
+				} else if (Est(c, "mosaique")) { // la moyenne de 3 x 3 points de la case
+					const int32 n = e.Canaux(0);
+					ParPixel(o[0], T, n, [&](int32, int32, float32 u, float32 v, float32 *p) {
+						const float32 cx = math::NkFloor(u * e.r[0]), cy = math::NkFloor(v * e.r[1]);
+						for (int32 q = 0; q < n; ++q) {
+							p[q] = 0.f;
+							for (int32 k = 0; k < 9; ++k)
+								p[q] += e.Lire(0, (cx + ((float32)(k % 3) + 1.f) * 0.25f) / e.r[0], (cy + ((float32)(k / 3) + 1.f) * 0.25f) / e.r[1], q) / 9.f;
 						}
 					});
 				} else if (Est(c, "inverser")) {
@@ -642,8 +680,28 @@ namespace nkentseu {
 				return false;
 			while (*s == ' ' || *s == '"')
 				++s;
-			if (*s != '#')
+			if (*s != '#') { // un nom : « brun », « bleu_nuit » (une IA et une personne l'ecrivent)
+				static const struct {
+						const char *nom, *code;
+				} kNoms[] = {{"noir", "#141414"}, {"black", "#141414"}, {"blanc", "#f2f2f0"}, {"white", "#f2f2f0"}, {"gris", "#808080"}, {"gray", "#808080"}, {"grey", "#808080"},
+							 {"gris_clair", "#b4b4b2"}, {"gris_fonce", "#454547"}, {"anthracite", "#2f3236"}, {"argent", "#c4c6c8"}, {"silver", "#c4c6c8"},
+							 {"rouge", "#b02a22"}, {"red", "#b02a22"}, {"rouge_fonce", "#6e1a17"}, {"bordeaux", "#5c1a24"}, {"brique", "#9a4630"}, {"terre_cuite", "#b5603c"},
+							 {"rose", "#d98a94"}, {"pink", "#d98a94"}, {"orange", "#d2762a"}, {"rouille", "#8a4520"}, {"rust", "#8a4520"}, {"cuivre", "#b87248"}, {"bronze", "#7d5f35"},
+							 {"or", "#d0a24a"}, {"gold", "#d0a24a"}, {"dore", "#d0a24a"}, {"jaune", "#dcb83c"}, {"yellow", "#dcb83c"}, {"ocre", "#b98035"}, {"moutarde", "#b8912e"},
+							 {"beige", "#cdbb9a"}, {"creme", "#e9dfc6"}, {"ivoire", "#ece6d6"}, {"sable", "#cbb488"}, {"sand", "#cbb488"},
+							 {"brun", "#6b4428"}, {"brown", "#6b4428"}, {"marron", "#6b4428"}, {"brun_fonce", "#3b2517"}, {"brun_clair", "#a57a52"}, {"chocolat", "#42291c"}, {"terre", "#6a4e35"},
+							 {"vert", "#4a7a3a"}, {"green", "#4a7a3a"}, {"vert_fonce", "#274a26"}, {"vert_clair", "#8fb56e"}, {"mousse", "#4f6630"}, {"olive", "#6b6a32"}, {"kaki", "#7d7550"},
+							 {"turquoise", "#3f9c98"}, {"bleu", "#2f5c9c"}, {"blue", "#2f5c9c"}, {"bleu_clair", "#86aed2"}, {"bleu_ciel", "#86aed2"}, {"bleu_fonce", "#1c2f58"}, {"bleu_nuit", "#151f3d"},
+							 {"indigo", "#2b2d66"}, {"violet", "#6a3f86"}, {"purple", "#6a3f86"}, {"mauve", "#9c7fae"}};
+				NkString mot;
+				for (; *s && *s != ' ' && *s != ';' && *s != ',' && *s != '"'; ++s)
+					mot.Append(*s);
+				mot = NkTexNormalise(mot.CStr());
+				for (auto &k : kNoms)
+					if (mot == NkString(k.nom))
+						return NkTexLireCouleur(k.code, out);
 				return false;
+			}
 			++s;
 			int32 v[6] = {}, n = 0;
 			for (; n < 6; ++n) {
