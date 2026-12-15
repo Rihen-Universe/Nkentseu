@@ -18,6 +18,7 @@
 #include "NKMedia/Audio/Containers/NkWavWriter.h"
 #include "NKMedia/Codecs/Audio/AMR/NkAmrDecoder.h"
 #include "NKMath/NkFunctions.h"
+#include "NKImage/Core/NkImage.h" // --images : ecriture des images en QOI
 
 #include "NKMedia/Video/Containers/NkWebmWriter.h"
 #include "NKMedia/Video/NkVideoWriter.h" // [bloc ISOLÉ --avmux — à splicer]
@@ -388,6 +389,76 @@ int main(int argc, char **argv) {
 		}
 		printf("IMAGES_DECODEES %d EMPREINTE %016llx\n", (int)n, (unsigned long long)empreinte);
 		return n > 0 ? 0 : 1;
+	}
+
+	// (15/12/2026, Rodolf : « une video qui compare l'ancien et le nouveau [...] sans refaire le rendu ») Mode
+	// --images <video> "<a-b,c-d,...>" <dossier> : decode dans l'ordre et ecrit les images demandees (bornes
+	// comprises, la premiere est 0) en <dossier>/i_<numero sur 6 chiffres>.qoi (sans perte). Le dossier doit exister.
+	// Rend 0 si TOUTES les images demandees sont ecrites, 1 sinon (video trop courte, ecriture refusee), 2 si la
+	// video ne s'ouvre pas ou si les plages sont mal ecrites.
+	if (argc >= 5 && strcmp(argv[1], "--images") == 0) {
+		NkVector<int32> debuts, fins;
+		int32 derniere = -1, voulues = 0;
+		for (const char *p = argv[3]; *p;) {
+			char *suite = nullptr;
+			const long a = strtol(p, &suite, 10);
+			if (suite == p || a < 0) {
+				printf("[ERREUR] plage illisible : %s\n", p);
+				return 2;
+			}
+			long b = a;
+			p = suite;
+			if (*p == '-') {
+				b = strtol(p + 1, &suite, 10);
+				if (suite == p + 1 || b < a) {
+					printf("[ERREUR] plage illisible : %s\n", p);
+					return 2;
+				}
+				p = suite;
+			}
+			debuts.PushBack((int32)a);
+			fins.PushBack((int32)b);
+			if (b > derniere)
+				derniere = (int32)b;
+			if (*p == ',')
+				++p;
+			else if (*p) {
+				printf("[ERREUR] plage illisible : %s\n", p);
+				return 2;
+			}
+		}
+		// Le compte voulu se fait image par image : deux plages qui se recouvrent n'ecrivent qu'une fois.
+		for (int32 i = 0; i <= derniere; ++i)
+			for (uint64 k = 0; k < debuts.Size(); ++k)
+				if (i >= debuts[k] && i <= fins[k]) {
+					++voulues;
+					break;
+				}
+		NkVideoReader rd;
+		if (!rd.Open(argv[2])) {
+			printf("[ERREUR] ouverture de %s\n", argv[2]);
+			return 2;
+		}
+		printf("TAILLE %dx%d IMAGES %d IPS %.3f MATRICE %s\n", (int)rd.Info().width, (int)rd.Info().height,
+			   (int)rd.Info().frameCount, rd.Info().fps, rd.Info().matrice);
+		NkVideoFrame fr;
+		int32 ecrites = 0;
+		for (int32 n = 0; n <= derniere && rd.ReadFrame(fr); ++n) {
+			bool voulue = false;
+			for (uint64 k = 0; k < debuts.Size() && !voulue; ++k)
+				voulue = n >= debuts[k] && n <= fins[k];
+			if (!voulue || fr.width <= 0 || fr.height <= 0)
+				continue;
+			char chemin[1024];
+			snprintf(chemin, sizeof(chemin), "%s/i_%06d.qoi", argv[4], (int)n);
+			const NkImage im = NkImage::Wrap(&fr.rgba[0], fr.width, fr.height, NkImagePixelFormat::NK_RGBA32);
+			if (im.SaveQOI(chemin))
+				++ecrites;
+			else
+				printf("[ERREUR] ecriture de %s\n", chemin);
+		}
+		printf("IMAGES_ECRITES %d sur %d\n", (int)ecrites, (int)voulues);
+		return ecrites == voulues && voulues > 0 ? 0 : 1;
 	}
 
 	// =========================================================================
