@@ -1025,6 +1025,11 @@ with workspace("Nkentseu", location="."):
     with include("Applications/NkMatGraphDemo/NkMatGraphDemo.jenga"):
         pass
 
+    # NkTexGrapheBanc (15/12/2026) -- le banc des textures nodales de NKCraft : console,
+    # calcul au processeur, sans carte ni fenetre ; ne lie pas NKRenderer.
+    with include("Applications/NkTexGrapheBanc/NkTexGrapheBanc.jenga"):
+        pass
+
     # NkTerrainCheck -- une image de hauteurs devient un terrain dont chaque sommet
     # est a la hauteur que l image dit. Meme chaine de liaison que NkMatGraphDemo
     # (l autre banc hors-ecran qui tire NKRenderer) : enregistre juste apres lui.
