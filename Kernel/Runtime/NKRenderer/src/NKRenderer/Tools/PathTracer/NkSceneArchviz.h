@@ -34,6 +34,11 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// (15/12/2026, rendu-tr-socle-12) LE GAZON D'UNE DESCRIPTION QUI N'EN NOMME PAS (albedo lineaire) : le terrain du traceur
+		/// (NkScArchvizCharger) ET celui des sondes (NKCraft). Chacun avait le sien : les sondes prenaient la moyenne de la carte
+		/// d'herbe, et il manquait 10 % de rouge et 19 % de vert aux murs et au plafond d'une piece a baie.
+		constexpr float32 kScGazonDefaut[3] = {0.12f, 0.20f, 0.06f};
+
 		struct NkScMateriau {
 				char nom[48] = {0};
 				float32 couleur[3] = {0.8f, 0.8f, 0.8f}; ///< albedo lineaire

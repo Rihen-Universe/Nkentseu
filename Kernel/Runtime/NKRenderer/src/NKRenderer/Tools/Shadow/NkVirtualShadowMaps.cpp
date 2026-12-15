@@ -4,6 +4,7 @@
 #include "NKRenderer/Tools/Shadow/NkVirtualShadowMaps.h"
 #include "NKRenderer/Tools/Render3D/NkRender3D.h"
 #include "NKLogger/NkLog.h"
+#include "NKPlatform/NkEnv.h" // (15/12/2026) NK_OMBRE_BANDE_AVANT, la contre-epreuve de la bande de fondu
 #include <cmath>
 #include <algorithm>
 
@@ -824,7 +825,15 @@ namespace nkentseu {
 									  ? 1.f
 									  : 0.f;
 			b.globalCfg = NkVec4f{float32(mActiveSlotCount), float32(softMode), depthRemap, shadowYFlip};
-			b.biasParams = NkVec4f{mCfg.shadowBias, mCfg.normalBias, mCfg.softness, 0.f};
+			// (15/12/2026, rendu-tr-socle-12) LA BANDE DE FONDU SUIT LA MARGE (biasParams.w, NkShadowAtlas.glsli). L'ajustement
+			// serre borde la boite des porteurs de 5 % (radius x 1,05, ComputeDirectionalCascade) : un bord de porteur tombe a
+			// (1 - 1/1,05) / 2 = 2,4 % du bord de la cascade, et les 8 % de fondu du nuanceur mordaient dedans. Le sol au pied du
+			// mur de la baie recevait le soleil A TRAVERS le mur, sur 16 cm (piece d'essai, Y 0,97 contre 0,29 au traceur).
+			// 0 : les 8 % d'avant, au bit (toutes les applications sans ajustement serre). NK_OMBRE_BANDE_AVANT=1 : la contre-epreuve.
+			static const bool sBandeAvant = env::GetEnvVar("NK_OMBRE_BANDE_AVANT") != nullptr;
+			const float32 bande = (mCfg.autoFitSerre && !sBandeAvant) ? 0.5f * (1.f - 1.f / 1.05f) : 0.f;
+			// b.biasParams = NkVec4f{mCfg.shadowBias, mCfg.normalBias, mCfg.softness, 0.f};
+			b.biasParams = NkVec4f{mCfg.shadowBias, mCfg.normalBias, mCfg.softness, bande};
 
 			if (mCurFrameSlot < mUBOSlotsRing.Size() && mUBOSlotsRing[mCurFrameSlot].IsValid()) {
 				mDevice->WriteBuffer(mUBOSlotsRing[mCurFrameSlot], &b, sizeof(b));

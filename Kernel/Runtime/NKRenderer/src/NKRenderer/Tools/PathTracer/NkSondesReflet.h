@@ -41,6 +41,11 @@ namespace nkentseu {
 				float32 cielMax = 0.25f;  ///< au-dela de cette part de ciel, une place est DEHORS : pas de sonde de reflet
 				float32 degage = 0.35f;	  ///< metres libres autour d'une sonde
 				NkVector<float32> yeux;	  ///< trois flottants par oeil : les vues, les etapes d'une visite
+				/// (15/12/2026, rendu-tr-socle-12) L'ENERGIE DES PICS. L'indirect d'un mur arrive par de rares rayons tres clairs (la
+				/// tache de soleil, 2 % de la sphere) : borner chaque texel a six fois la moyenne de ses autres rayons en jetait les
+				/// deux tiers (boule d'or de la piece d'essai : 0,39 du traceur). Vrai : ce que la borne retire est rendu aux texels
+				/// voisins (un pave du seizieme de la carte), sans point brillant ni perte. Faux (le defaut) : comme avant, au bit.
+				bool energie = false;
 		};
 
 		struct NkSrStats {

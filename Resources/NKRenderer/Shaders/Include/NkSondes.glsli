@@ -105,8 +105,15 @@ vec4 NkSondesEclairement(vec3 sdPos, vec3 sdNor, vec3 sdVue, vec3 sdRefl, out ve
         sdCielR += max(sdIrrR.a, 0.0) * sdW;
         sdSw += sdW;
     }
-    sdReflet = sdSw > 0.0 ? vec4(sdSommeR / sdSw, sdCielR / sdSw) : vec4(0.0, 0.0, 0.0, 1.0);
-    float sdS = sdSw > 0.0 ? sdCiel / sdSw : 1.0;
+    // (15/12/2026, rendu-tr-socle-12) LES HUIT SONDES ETEINTES (a = -1, enfermees dans un solide) : le point est dans un creux,
+    // sous une boule posee au sol, pas « dehors ». Rendre 1 y mettait le ciel de l'IBL : une tache bleue sous la boule de la
+    // piece d'essai (pas de 0,25 m). Loi du 15/12 (mode + 0,125) : 0, l'ombre du contact ; sans elle, comme avant.
+    float sdFr = uCam.sondeMax.w - floor(uCam.sondeMax.w);
+    float sdVide = (sdFr > 0.1 && sdFr < 0.2) ? 0.0 : 1.0;
+    // sdReflet = sdSw > 0.0 ? vec4(sdSommeR / sdSw, sdCielR / sdSw) : vec4(0.0, 0.0, 0.0, 1.0);
+    // float sdS = sdSw > 0.0 ? sdCiel / sdSw : 1.0;
+    sdReflet = sdSw > 0.0 ? vec4(sdSommeR / sdSw, sdCielR / sdSw) : vec4(0.0, 0.0, 0.0, sdVide);
+    float sdS = sdSw > 0.0 ? sdCiel / sdSw : sdVide;
     return vec4(sdSw > 0.0 ? sdSomme / sdSw : vec3(0.0, 0.0, 0.0), max(sdS, sdHors));
 }
 

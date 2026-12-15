@@ -1110,6 +1110,16 @@ namespace nkentseu {
 		uint32 pitch = rp > 0 ? rp : NkFormatRowPitch(desc.format, w);
 		D3D11_BOX box{x, y, z, x + w, y + h, z + d2};
 		uint32 sub = D3D11CalcSubresource(mip, layer, desc.mipLevels ? desc.mipLevels : 1);
+		// (15/12/2026, rendu-tr-socle-12) LES DERNIERS NIVEAUX D'UNE TEXTURE PAR BLOCS RESTAIENT NOIRS. D3D11 refuse, sans
+		// erreur rendue, une zone dont les bords ne tombent pas sur un bloc : les niveaux 2x2 et 1x1 d'un actif cuit (BC1 a
+		// BC7) n'etaient jamais ecrits et valaient zero. Vu de loin, ou ces niveaux servent, le gazon devenait une bande
+		// noire a l'horizon (DirectX 11 seul). La zone va jusqu'au bord du bloc, comme la taille physique du niveau.
+		if (NkFormatIsBlockCompressed(desc.format)) {
+			uint32 bw = 1, bh = 1;
+			NkFormatBlockDim(desc.format, bw, bh);
+			box.right = (box.right + bw - 1) / bw * bw;
+			box.bottom = (box.bottom + bh - 1) / bh * bh;
+		}
 		mContext->UpdateSubresource(it->Resource(), sub, &box, p, pitch, pitch * h); // Resource() = 2D ou 3D
 		return true;
 	}

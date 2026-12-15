@@ -19,6 +19,17 @@
 namespace nkentseu {
 	namespace renderer {
 
+		// (15/12/2026, rendu-tr-socle-12) la disposition de NkVertex3D, la meme que NkPostProcessStack et NkRender3D
+		static void DispositionSommets3D(NkGraphicsPipelineDesc &pd) {
+			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
+				.AddAttribute(0, 0, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkGPUFormat::NK_RGB32_FLOAT, 12, "NORMAL", 0)
+				.AddAttribute(2, 0, NkGPUFormat::NK_RGB32_FLOAT, 24, "TANGENT", 0)
+				.AddAttribute(3, 0, NkGPUFormat::NK_RG32_FLOAT, 36, "TEXCOORD", 0)
+				.AddAttribute(4, 0, NkGPUFormat::NK_RG32_FLOAT, 44, "TEXCOORD", 1)
+				.AddAttribute(5, 0, NkGPUFormat::NK_RGBA8_UNORM, 52, "COLOR", 0);
+		}
+
 		// Pseudo-random fast [0,1]
 		static inline float32 NkRandF() {
 			static uint32 s = 12345;
@@ -144,6 +155,10 @@ namespace nkentseu {
 				pd.depthStencil.depthWriteEnable = false;
 				pd.blend = NkBlendDesc::Alpha();
 				pd.debugName = "TrailMesh";
+				// (15/12/2026, rendu-tr-socle-12) LA DISPOSITION DES SOMMETS : le nuanceur lit les six attributs de NkVertex3D (et
+				// RenderTrail ecrit des NkVertex3D) ; sans elle, DirectX 12 refusait le pipeline (CreateGraphicsPipelineState
+				// 0x80070057, numInputElems = 0). Les autres dorsaux l'acceptaient et n'auraient lu que des zeros.
+				DispositionSommets3D(pd);
 				// LE FIL QUI MANQUAIT, POSE LE 2026-09-26. Le defaut etait grave ici
 				// depuis le 2026-09-03 (« aucun des trois pipelines VFX n'a de shader »)
 				// et il criait a CHAQUE lancement de presque toute application.
@@ -178,6 +193,7 @@ namespace nkentseu {
 				pd.depthStencil.depthWriteEnable = false;
 				pd.blend = NkBlendDesc::Alpha();
 				pd.debugName = "Decal";
+				DispositionSommets3D(pd); // (15/12/2026) comme TrailMesh : le meme nuanceur d'entree, le meme refus sous DirectX 12
 				// Meme fil que « TrailMesh » ci-dessus : les nuanceurs existent dans
 				// `Shaders/Decal/` sur les six dorsaux, et rien ne les chargeait.
 				if (mShaderLib) {

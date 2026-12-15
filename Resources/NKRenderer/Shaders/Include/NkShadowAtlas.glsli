@@ -325,7 +325,11 @@ float NkSampleShadowTileFaded(int slotIdx, vec3 worldPos, float bias, vec3 dWdx,
     p.y = p.y * 0.5 + 0.5;
     p.y = mix(p.y, 1.0 - p.y, uShadows.globalCfg.w);
     float edge = min(min(p.x, 1.0 - p.x), min(p.y, 1.0 - p.y));
-    float ef = clamp(edge / 0.08, 0.0, 1.0);
+    // (15/12/2026, rendu-tr-socle-12) LA BANDE SUIT LA MARGE DE LA CASCADE (biasParams.w ; 0 : 8 %, comme avant, au bit).
+    // L'ajustement serre ne borde la boite des porteurs que de 5 % : 8 % de fondu mordaient DEDANS, et le sol au pied du
+    // mur de la baie recevait jusqu'a 17 % du soleil a travers le mur (un trait blanc de 16 cm, piece d'essai).
+    // float ef = clamp(edge / 0.08, 0.0, 1.0);
+    float ef = clamp(edge / (uShadows.biasParams.w > 0.0 ? uShadows.biasParams.w : 0.08), 0.0, 1.0);
     if (ef <= 0.0) return 1.0;
     float s = NkSampleShadowTile(slotIdx, worldPos, bias, dWdx, dWdy);
     return mix(1.0, s, ef);

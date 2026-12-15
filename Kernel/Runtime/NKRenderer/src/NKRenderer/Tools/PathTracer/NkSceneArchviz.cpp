@@ -1268,10 +1268,8 @@ namespace nkentseu {
 			// ── le terrain ─────────────────────────────────────────────────────
 			if (terrain > 0.f && triangles > 0) {
 				int32 mt = at.Index("gazon");
-				if (mt < 0) {
-					const float32 vert[3] = {0.12f, 0.20f, 0.06f};
-					mt = at.Repli(vert);
-				}
+				if (mt < 0) // (15/12/2026) kScGazonDefaut : la meme couleur que les sondes ; avant : {0.12f, 0.20f, 0.06f} ecrit ici
+					mt = at.Repli(kScGazonDefaut);
 				const float32 cx = 0.5f * (s.mn[0] + s.mx[0]), cz = 0.5f * (s.mn[2] + s.mx[2]), y = s.mn[1] - 0.02f;
 				// EN DALLES de 20 x 20 : deux triangles de 300 m avaient une boite qui contenait
 				// toute la maison -- le BVH ne separait plus rien (0,05 Mrayon/s par fil, mesure).

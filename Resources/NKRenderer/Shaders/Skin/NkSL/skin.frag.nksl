@@ -1,4 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// (cle du cache) Revision des inclusions du 15/12/2026 : NkShadowAtlas.glsli (bande de fondu, biasParams.w), NkSondes.glsli.
 // skin.frag.nksl — NKRenderer — Skin Fragment (VRAI dialecte NkSL)
 // PBR Cook-Torrance (metallic-roughness) + IBL + SSS optionnel.
 // SOURCE UNIQUE : transpilee VK / GL / HLSL(DX11,DX12) / MSL par le backend NkSL.

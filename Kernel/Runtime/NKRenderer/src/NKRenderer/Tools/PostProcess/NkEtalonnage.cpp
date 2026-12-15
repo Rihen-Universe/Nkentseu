@@ -1011,13 +1011,20 @@ namespace nkentseu {
 			// 256 x 256 pixels : moyenne -0,0054, ecart-type 0,4096 (deux uniformes : racine de 1/6 = 0,408).
 			{
 				const float32 px[4] = {0.f, 17.f, 640.f, 1279.f}, py[4] = {0.f, 5.f, 360.f, 719.f};
-				const float32 attendu[4] = {-0.66361f, 0.60140f, -0.11268f, -0.40969f};
+				// const float32 attendu[4] = {-0.66361f, 0.60140f, -0.11268f, -0.40969f};
+				// (15/12/2026, rendu-tr-socle-12) CE BANC NE POUVAIT PAS ETRE VERT : la loi finit par fract((a + b) x c), un produit
+				// de l'ordre de 10 000 ; en simple precision (le C++, le nuanceur) son quatrieme chiffre apres la virgule n'existe
+				// pas, et l'arrondi de px x 0,1031 (x 1 279) en deplace le premier. Les attendus ci-dessus sont ceux de la DOUBLE
+				// precision : jusqu'a 0,19 d'ecart, pour la meme loi. Recalcules hors du C++ (Python) avec un arrondi en simple
+				// precision apres chaque operation ; la tolerance (1e-2) couvre une multiplication-addition fusionnee du compilateur.
+				const float32 attendu[4] = {-0.66309f, 0.60986f, -0.01172f, -0.21680f};
 				float32 pire = 0.f;
 				for (uint32 i = 0; i < 4u; ++i) {
 					const float32 ec = Abs(NkGrainBruit(px[i], py[i]) - attendu[i]);
 					pire = ec > pire ? ec : pire;
 				}
-				verdict(pire <= 2e-3f, "grain : 4 valeurs connues (Python) a 2e-3 pres", (float64)pire, 0.0);
+				// verdict(pire <= 2e-3f, "grain : 4 valeurs connues (Python) a 2e-3 pres", (float64)pire, 0.0);
+				verdict(pire <= 1e-2f, "grain : 4 valeurs connues (Python, simple precision) a 1e-2 pres", (float64)pire, 0.0);
 				float64 s = 0.0, s2 = 0.0, mn = 1.0, mx = -1.0;
 				for (uint32 y = 0; y < 256u; ++y)
 					for (uint32 x = 0; x < 256u; ++x) {

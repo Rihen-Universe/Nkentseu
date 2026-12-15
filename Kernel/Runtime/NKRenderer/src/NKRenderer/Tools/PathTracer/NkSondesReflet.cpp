@@ -277,11 +277,19 @@ namespace nkentseu {
 			usize nSources = 0u;
 			const NkScSource *sources = NkTcSources(nSources);
 			const float32 ecretage = math::NkMax(sondes.traceur.ecretage, 1.f);
+			// (15/12/2026, rendu-tr-socle-12) NkSrReglages::energie : ce que la borne des pics retire, par pave (kPaves x kPaves)
+			const int32 kPaves = 16;
+			const int32 pave = math::NkMax(T / kPaves, 1);
+			NkVector<float32> exces;
+			if (r.energie)
+				exces.Resize((usize)(kPaves * kPaves) * 3u, 0.f);
 			for (int32 s = 0; s < ns; ++s) {
 				const float32 *C = pos.Data() + (usize)s * 3u;
 				SrNiveau &z = niv[0];
 				for (usize k = 0; k < z.c.Size(); ++k)
 					z.c[k] = 0.f;
+				for (usize k = 0; k < exces.Size(); ++k)
+					exces[k] = 0.f;
 				for (int32 tour = 0; tour < tours; ++tour)
 					for (usize debut = 0; debut < nt; debut += (usize)lot) {
 						const int32 m = (int32)math::NkMin((usize)lot, nt - debut);
@@ -333,10 +341,34 @@ namespace nkentseu {
 								const float32 e = (l > plafond ? plafond / l : 1.f) / (float32)(n * tours); // un pic seul ne fait pas un texel
 								for (usize q = 0; q < 3u; ++q)
 									o[q] += L[q] * e;
+								if (r.energie && l > plafond) { // la part retiree, jusqu'a l'ecretage du traceur (lui aussi la perd)
+									const float32 x = (math::NkMin(l, ecretage) - plafond) / l / (float32)(n * tours * pave * pave);
+									const int32 bx = math::NkMin((int32)(k % (usize)T) / pave, kPaves - 1),
+												by = math::NkMin((int32)(k / (usize)T) / pave, kPaves - 1);
+									if (x > 0.f)
+										for (usize q = 0; q < 3u; ++q)
+											exces[(usize)(by * kPaves + bx) * 3u + q] += L[q] * x;
+								}
 							}
 							if (tour == 0)
 								o[3] = 1.f / math::NkMax(dist[d], 1e-2f);
 						}
+					}
+				// (15/12/2026) l'exces rendu, en bilineaire entre les centres des paves
+				if (r.energie)
+					for (usize k = 0; k < nt; ++k) {
+						const float32 fx = ((float32)(k % (usize)T) + 0.5f) / (float32)pave - 0.5f,
+									  fy = ((float32)(k / (usize)T) + 0.5f) / (float32)pave - 0.5f;
+						const int32 x0 = (int32)math::NkFloor(fx), y0 = (int32)math::NkFloor(fy);
+						const float32 ax = fx - (float32)x0, ay = fy - (float32)y0;
+						for (int32 b = 0; b < 2; ++b)
+							for (int32 a = 0; a < 2; ++a) {
+								const int32 x = math::NkMax(0, math::NkMin(kPaves - 1, x0 + a)),
+											y = math::NkMax(0, math::NkMin(kPaves - 1, y0 + b));
+								const float32 e = (a ? ax : 1.f - ax) * (b ? ay : 1.f - ay);
+								for (usize q = 0; q < 3u; ++q)
+									z.c[k * 4u + q] += exces[(usize)(y * kPaves + x) * 3u + q] * e;
+							}
 					}
 				// LES LAMPES que la sonde voit : leur eclairement (intensite x cone / distance^2) sur les quatre texels voisins
 				for (usize i = 0; i < nSources; ++i) {

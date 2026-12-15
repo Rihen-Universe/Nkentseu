@@ -297,6 +297,9 @@ float SampleLight3DCubeCookie(int idx, vec3 dir) {
 // jets et refutee (le reflet d'un emetteur fin trop concentre) ; l'horloge d'avant reste active (NkRefletPlanLire).
 // Revision 22 (09/12/2026, hall-temps-reel-17) : le reflet plan ecarte ses prises sous l'horizon du plan (reflectionFlags.z :
 // toutes, le chemin d'avant) ; la sonde des termes (NK_PBR_TERME, giDrapeaux.w + 4 k).
+// Revision 23 (15/12/2026, rendu-tr-socle-12) : la loi des sondes du 15/12 (mode + 0,125 : sdNeuf, NkSondes.glsli) et la bande
+// de fondu des cascades lue dans biasParams.w (NkShadowAtlas.glsli). Un executable d'avant ne pose ni l'un ni l'autre : son
+// image ne change pas.
 #define NK_VOXEL_BORNES_UCAM 1
 // (cour-temps-reel-37) pas dans la passe des reflets (NK_SSR_PASSE : son bloc uCam peut etre celui de NkSsrPasse.glsli)
 #ifndef NK_SSR_PASSE
@@ -1374,7 +1377,13 @@ void main() {
         vec3 kDiSd = kDi;
         // if (clE.a > 0.5 && uCam.giDrapeaux.w < 1.5) {
         // (hall-temps-reel-17) .w porte aussi + 4 x k (NK_PBR_TERME) : le drapeau du diffus est son reste modulo 4
-        if (clE.a > 0.5 && mod(uCam.giDrapeaux.w, 4.0) < 1.5) {
+        // (15/12/2026, rendu-tr-socle-12) ... ET LES SONDES AUSSI : leur irradiance vient de toutes les directions, comme celle de
+        // la carte ; la piece d'essai sortait a 0,85 au plafond et 0,84 au sol (traceur : 1). sdNeuf : la loi des sondes du
+        // 15/12 (mode + 0,125, pose par NKCraft) ; un executable d'avant ne la pose pas et garde son image au bit.
+        // if (clE.a > 0.5 && mod(uCam.giDrapeaux.w, 4.0) < 1.5) {
+        float sdModeFr = uCam.sondeMax.w - floor(uCam.sondeMax.w);
+        bool sdNeuf = sdModeFr > 0.1 && sdModeFr < 0.2;
+        if ((clE.a > 0.5 || sdNeuf) && mod(uCam.giDrapeaux.w, 4.0) < 1.5) {
             float kdNv = 1.0 - max(dot(N, V), 0.0);
             float kdNv2 = kdNv * kdNv;
             kDiSd = (vec3(1.0) - (F0 + (vec3(1.0) - F0) * (0.028 * kdNv2 * kdNv2))) * (1.0 - met);
@@ -1388,7 +1397,12 @@ void main() {
         // LE FONDU (10/11) : dehors -- la part du ciel de la sphere des sondes, ou hors de la grille --
         // le terme d'avant (ciel + grille voxel) reprend la main : des sondes ne rendent jamais
         // l'exterieur pire que sans elles. Mode 4 : sans fondu (contre-epreuve).
-        float fondu = (uCam.sondeMax.w < 3.5 || uCam.sondeMax.w > 4.5) ? smoothstep(0.001, 0.01, sdE.a) : 0.0;
+        // (15/12/2026, rendu-tr-socle-12) LE SEUIL DU FONDU : dans une piece a baie, la part du ciel des sondes vaut 0,02 a
+        // 0,16 (une baie de 3 m2 a 3 m : 0,026) ; 0,001 a 0,01 rendait donc TOUTE la piece au terme d'avant (grille voxel et
+        // IBL) : rectangles au pas des voxels au plafond et sur les murs, rayures au sol. Dehors, pres d'un mur, elle vaut
+        // ~0,5 : le fondu prend entre 0,25 et 0,45. Ancien : smoothstep(0.001, 0.01, sdE.a) partout.
+        float fonduPart = sdNeuf ? smoothstep(0.25, 0.45, sdE.a) : smoothstep(0.001, 0.01, sdE.a);
+        float fondu = (uCam.sondeMax.w < 3.5 || uCam.sondeMax.w > 4.5) ? fonduPart : 0.0;
         // (18/11/2026, temps-reel-realiste-5) ... MAIS SEULEMENT LA OU LE TERME D'AVANT EST VALABLE. Dans le tableau d'une
         // baie, les sondes voisines voient le ciel (fondu a 1) et la grille voxel prend le point pour enfoui (voxAO ~ 0) :
         // le terme d'avant y est NOIR, d'ou le lisere noir festonne de l'embrasure du sejour (1 613 pixels de L* < 25,
@@ -1397,7 +1411,7 @@ void main() {
         // et le terme d'avant la rendait noire. Le fondu reste ce qu'il etait la ou il servait (des sondes plus sombres
         // que le terme d'avant dehors, archive du 10/11). Mode des sondes + 0,25 (NK_REALISTE_SANS=fondu_ao) : le fondu
         // d'avant, la contre-epreuve.
-        float sdModeFr = uCam.sondeMax.w - floor(uCam.sondeMax.w);
+        // float sdModeFr = uCam.sondeMax.w - floor(uCam.sondeMax.w); (15/12) lu plus haut, avec sdNeuf
         if (sdModeFr < 0.2 || sdModeFr > 0.3) {
             float sdLAvant = dot(amb, vec3(0.2126, 0.7152, 0.0722));
             float sdLSondes = max(dot(ambSd, vec3(0.2126, 0.7152, 0.0722)), 1e-6);

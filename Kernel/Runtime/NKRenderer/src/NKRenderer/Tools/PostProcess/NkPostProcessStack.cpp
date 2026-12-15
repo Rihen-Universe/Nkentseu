@@ -1509,11 +1509,12 @@ void main() {
 			if (mDevice && mDevice->IsSwapchainSrgb())
 				return 1.0f;
 			// (15/12/2026, A1-bis) x^(1/2,2) n'est pas le sRGB : a 0,01 de lumiere il ecrit 31 au lieu de 25 (sur 255), et le
-			// traceur, lui, ecrit la vraie courbe. ETEINTE PAR DEFAUT tant que les nouvelles references ne sont pas
-			// acceptees : NK_SORTIE_SRGB=1 l'allume ; pour en faire le defaut, passer kParDefaut a true (NK_SORTIE_SRGB=0
-			// rendra alors l'ancienne image). Un gamma choisi par l'application (autre que 2,2) reste une puissance.
+			// traceur, lui, ecrit la vraie courbe. ALLUMEE PAR DEFAUT depuis le 15/12/2026 au soir (rendu-tr-socle-12), apres un
+			// avant/apres regarde de PV3DE et de NkAnimaEditor : la piece d'essai passe de dE 1,57 a 1,15 contre le traceur.
+			// CONTRE-EPREUVE : NK_SORTIE_SRGB=0 rend l'ancienne image au pixel (a poser pour comparer a une reference d'avant).
+			// Un gamma choisi par l'application (autre que 2,2) reste une puissance.
 			static const bool sSrgb = [] {
-				const bool kParDefaut = false;
+				const bool kParDefaut = true;
 				const char *v = env::GetEnvVar("NK_SORTIE_SRGB");
 				return v && v[0] ? v[0] == '1' : kParDefaut;
 			}();
