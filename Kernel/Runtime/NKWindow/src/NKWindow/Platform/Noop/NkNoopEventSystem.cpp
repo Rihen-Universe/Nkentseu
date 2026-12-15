@@ -35,11 +35,14 @@ namespace nkentseu {
 		}
 		mPumping = false;
 		mReady = true;
-		mData.mInitialized = true;
+		// (15/12/2026, serveur-unkeny-2, lot S1.3) mData est un POINTEUR : « mData.mInitialized » ne compilait pas, ce dorsal
+		// n'avait jamais ete construit. Etait : mData.mInitialized = true;
+		mData->mInitialized = true;
 		return true;
 	}
 
-	bool NkEventSystem::Shutdown() {
+	// (15/12/2026, serveur-unkeny-2) la declaration de NKEvent rend void ; etait : bool NkEventSystem::Shutdown() {
+	void NkEventSystem::Shutdown() {
 		memory::NkGetDefaultAllocator().Delete(mData);
 		mData = nullptr;
 	}

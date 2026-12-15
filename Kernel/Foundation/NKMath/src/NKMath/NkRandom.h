@@ -317,7 +317,9 @@ namespace nkentseu {
 				// Constructeur privé : initialisation du seed aléatoire
 				// Utilise time(nullptr) pour un seed basé sur l'heure courante
 				NkRandom() noexcept {
-					uint32 seedValue = static_cast<uint32>(time(nullptr));
+					// (15/12/2026, serveur-unkeny-2) :: time, de <ctime> : nkentseu::time (NKTime) cachait time() des qu'il etait connu avant
+					// cet en-tete (« unexpected namespace name 'time' »). Etait : uint32 seedValue = static_cast<uint32>(time(nullptr));
+					uint32 seedValue = static_cast<uint32>(::time(nullptr));
 					srand(seedValue);
 				}
 

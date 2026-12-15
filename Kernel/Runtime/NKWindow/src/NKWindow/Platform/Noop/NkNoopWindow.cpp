@@ -16,6 +16,7 @@
 #include "NKWindow/Core/NkWindow.h"
 #include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
 #include "NKWindow/Core/NkWESystem.h"
+#include "NKWindow/Core/NkWindowAudit.h" // NkWindowProp, NkWindowRefuserUneFois (15/12/2026, serveur-unkeny-2 : manquait)
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkWindowEvent.h"
 #include "NKMath/NkFunctions.h"

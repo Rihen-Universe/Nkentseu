@@ -70,6 +70,11 @@
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 #include <emscripten/html5.h>
 #include <GLES3/gl3.h>
+// (15/12/2026, serveur-unkeny-2, lot S1.3) Linux SANS AFFICHAGE (NKENTSEU_FORCE_WINDOWING_NOOP_ONLY, NK_NO_GLAD2) : aucune
+// branche ci-dessus ne s'appliquait, GL_RENDERER etc. manquaient et NKCanvas ne se compilait pas. Seul l'en-tete de GL (sans glx,
+// sans lien) : le contexte reste inutilisable sans fenetre, et aucun objet n'en est tire par un serveur.
+#elif defined(NKENTSEU_PLATFORM_LINUX)
+#include <GL/gl.h>
 #elif defined(NKENTSEU_PLATFORM_MACOS)
 // Apple ne livre pas GL/gl.h : le cœur GL 3.2+ vit dans OpenGL/gl3.h.
 // Branche ABSENTE jusqu'à la première CI macOS (aucun header GL inclus →
