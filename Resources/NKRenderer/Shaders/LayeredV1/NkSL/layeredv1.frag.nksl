@@ -72,7 +72,9 @@ uniform LayeredV1UBO {
 // Carte de MASQUE des couches (22 aout). Un seul slot, quatre canaux : une
 // couche designe son CANAL via NK_LAYER_MASK_TEX_R..A, pas sa texture. Repli
 // cote C++ : blanc 1x1, donc masque plein — voir NkMaterialSystem.h.
-@binding(set=2, binding=9) uniform sampler2D tMask;
+// (15/12/2026, rendu-tr-socle-7) binding 25 et plus 9 : sous DX11, t9 est le prefiltre du set global (voir
+// NK_MATBIND_LAYER_MASK, NkMaterialBindings.h). Avant : @binding(set=2, binding=9).
+@binding(set=2, binding=25) uniform sampler2D tMask;
 
 @binding(set=0, binding=27) uniform sampler3D tVoxelOpacity;
 #include "Include/NkVoxelAO.glsli"

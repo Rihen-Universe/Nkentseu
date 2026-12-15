@@ -1,0 +1,5 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// skyboxmiroir.vert.nksl (14/12/2026, rendu-tr-socle, D4) : la variante SkyboxMiroir (voir skyboxmiroir.frag.nksl) : le
+// meme nuanceur de sommets que Skybox, NK_CIEL_PLAN defini par symetrie (il ne declare pas l'ObjectUBO).
+#define NK_CIEL_PLAN 1
+#include "Resources/NKRenderer/Shaders/Skybox/NkSL/skybox.vert.nksl"

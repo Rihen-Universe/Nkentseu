@@ -542,6 +542,7 @@ namespace nkentseu {
 
 	void NkDirectX11Device::Shutdown() {
 		WaitIdle();
+		ChronoLiberer(); // (15/12/2026, A3) les requetes du chrono GPU
 		DrainDX11InfoQueue(mInfoQueue);
 		NK_DX11_SAFE(mInfoQueue);
 		DestroySwapchain();
@@ -1775,13 +1776,139 @@ namespace nkentseu {
 	bool NkDirectX11Device::BeginFrame(NkFrameContext &frame) {
 		frame.frameIndex = mFrameIndex;
 		frame.frameNumber = mFrameNumber;
+		// (15/12/2026, A3) le chrono GPU : la tranche de cette image est recoltee (elle date de MAX_FRAMES images), puis
+		// rouverte sous une nouvelle requete disjointe ; les horodatages de l'image ne s'ecrivent que dans une tranche ouverte.
+		if (mChronoCree && mContext) {
+			ChronoRecolter(mFrameIndex);
+			mContext->Begin(mChronoDisjoint[mFrameIndex]);
+			mChronoEtat[mFrameIndex] = 1;
+		}
 		return true;
 	}
 
 	void NkDirectX11Device::EndFrame(NkFrameContext &) {
+		if (mChronoCree && mContext && mChronoEtat[mFrameIndex] == 1) { // (15/12/2026, A3) fin de la requete disjointe
+			mContext->End(mChronoDisjoint[mFrameIndex]);
+			mChronoEtat[mFrameIndex] = 2;
+		}
 		DrainDX11InfoQueue(mInfoQueue);
 		mFrameIndex = (mFrameIndex + 1) % MAX_FRAMES;
 		++mFrameNumber;
+	}
+
+	// =============================================================================
+	// (15/12/2026, rendu-tr-socle-3, A3) LE CHRONO GPU DX11 (modele : NkVulkanDevice::VkChronoEcrire / ChronoRecolter)
+	// =============================================================================
+	void NkDirectX11Device::ChronoLiberer() {
+		for (uint32 f = 0; f < MAX_FRAMES; ++f) {
+			NK_DX11_SAFE(mChronoDisjoint[f]);
+			for (uint32 i = 0; i < kNkDx11Chronos * 2u; ++i)
+				NK_DX11_SAFE(mChronoRequetes[f][i]);
+			mChronoEtat[f] = 0;
+			mChronoDebuts[f] = 0;
+			mChronoFins[f] = 0;
+		}
+		mChronoCree = false;
+	}
+
+	void NkDirectX11Device::Dx11ChronoEcrire(ID3D11DeviceContext *ctx, uint32 idx) {
+		const uint32 k = idx >> 1;
+		if (ctx == nullptr || k >= kNkDx11Chronos || mChronoRefuse || mDevice == nullptr)
+			return;
+		if (!mChronoCree) {
+			// la premiere demande cree les requetes ; la mesure commence a l'image suivante (BeginFrame ouvre la tranche)
+			D3D11_QUERY_DESC qd{};
+			qd.Query = D3D11_QUERY_TIMESTAMP;
+			D3D11_QUERY_DESC qdj{};
+			qdj.Query = D3D11_QUERY_TIMESTAMP_DISJOINT;
+			bool ok = true;
+			for (uint32 f = 0; f < MAX_FRAMES && ok; ++f) {
+				ok = SUCCEEDED(mDevice->CreateQuery(&qdj, &mChronoDisjoint[f]));
+				for (uint32 i = 0; i < kNkDx11Chronos * 2u && ok; ++i)
+					ok = SUCCEEDED(mDevice->CreateQuery(&qd, &mChronoRequetes[f][i]));
+			}
+			if (!ok) {
+				ChronoLiberer();
+				mChronoRefuse = true;
+				NK_DX11_LOG("chrono GPU absent : CreateQuery(TIMESTAMP) refuse\n");
+				return;
+			}
+			mChronoCree = true;
+			return;
+		}
+		const uint32 f = mFrameIndex;
+		if (mChronoEtat[f] != 1)
+			return;
+		const uint64 bit = 1ull << k;
+		const bool fin = (idx & 1u) != 0u;
+		if (fin ? ((mChronoFins[f] & bit) || !(mChronoDebuts[f] & bit)) : (mChronoDebuts[f] & bit))
+			return;
+		ctx->End(mChronoRequetes[f][idx]); // sur le contexte differe : la requete part avec la liste de commandes
+		if (fin)
+			mChronoFins[f] |= bit;
+		else
+			mChronoDebuts[f] |= bit;
+	}
+
+	void NkDirectX11Device::ChronoRecolter(uint32 tranche) {
+		if (tranche >= MAX_FRAMES || mChronoEtat[tranche] == 0 || mContext == nullptr)
+			return;
+		if (mChronoEtat[tranche] == 1) // une image ouverte sans EndFrame : fermee ici
+			mContext->End(mChronoDisjoint[tranche]);
+		mChronoEtat[tranche] = 0;
+		const uint64 complets = mChronoDebuts[tranche] & mChronoFins[tranche];
+		mChronoDebuts[tranche] = 0;
+		mChronoFins[tranche] = 0;
+		if (complets == 0)
+			return;
+		// La tranche date de MAX_FRAMES images : elle est presque toujours prete. Sinon, attente BORNEE (250 ms), comme
+		// Vulkan attend la barriere de cette image dans BeginFrame ; au-dela, la tranche est jetee et comptee perdue.
+		const ULONGLONG limite = GetTickCount64() + 250u;
+		D3D11_QUERY_DATA_TIMESTAMP_DISJOINT dj{};
+		HRESULT hr;
+		while ((hr = mContext->GetData(mChronoDisjoint[tranche], &dj, sizeof(dj), 0)) == S_FALSE && GetTickCount64() < limite)
+			SwitchToThread();
+		if (hr != S_OK || dj.Disjoint || dj.Frequency == 0) {
+			++mChronoPerdues; // horloge disjointe (frequence changee) ou resultat absent : rien de faux n'est rendu
+			return;
+		}
+		const float64 nsParTic = 1e9 / (float64)dj.Frequency;
+		for (uint32 k = 0; k < kNkDx11Chronos; ++k) {
+			if (!(complets & (1ull << k)))
+				continue;
+			UINT64 v[2] = {0, 0};
+			bool ok = true;
+			for (uint32 j = 0; j < 2u && ok; ++j) {
+				while ((hr = mContext->GetData(mChronoRequetes[tranche][2u * k + j], &v[j], sizeof(UINT64), 0)) == S_FALSE &&
+					   GetTickCount64() < limite)
+					SwitchToThread();
+				ok = (hr == S_OK);
+			}
+			if (!ok || v[1] < v[0]) {
+				++mChronoPerdues;
+				continue;
+			}
+			if (mChronoResN[k] == kNkDx11ChronoAnneau) { // plein : le plus ancien est perdu
+				mChronoResLu[k] = (mChronoResLu[k] + 1u) % kNkDx11ChronoAnneau;
+				--mChronoResN[k];
+			}
+			const uint32 s = (mChronoResLu[k] + mChronoResN[k]) % kNkDx11ChronoAnneau;
+			// t0 converti seul, la duree convertie a part : un grand compteur de tics ne mange pas la precision de l'ecart
+			mChronoRes[k][s][0] = (uint64)((float64)v[0] * nsParTic);
+			mChronoRes[k][s][1] = mChronoRes[k][s][0] + (uint64)((float64)(v[1] - v[0]) * nsParTic);
+			++mChronoResN[k];
+		}
+	}
+
+	bool NkDirectX11Device::GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) {
+		if (index >= kNkDx11Chronos || mChronoResN[index] == 0)
+			return false;
+		const uint32 s = mChronoResLu[index];
+		t0 = mChronoRes[index][s][0];
+		t1 = mChronoRes[index][s][1];
+		mChronoResLu[index] = (s + 1u) % kNkDx11ChronoAnneau;
+		--mChronoResN[index];
+		return true;
 	}
 
 	void NkDirectX11Device::OnResize(uint32 w, uint32 h) {

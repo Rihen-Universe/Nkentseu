@@ -144,7 +144,12 @@ void main() {
     // (09/12/2026, hall-temps-reel-6) LE REFLET PLAN DU PBR : le plan quelconque (N, d) du miroir, pose par
     // NkRender3D dans la colonne 3 de normalMatrix (inutilisee : nm = mat3) pour CE dessin et CE plan -- le parquet
     // et le plateau du comptoir dans la meme image ont chacun le leur. Colonne (0,0,0,1) : le plan y = 0 d'avant.
-    vec4 plMiroir = uObj.normalMatrix[3];
+    // (15/12/2026, rendu-tr-socle-8) LA COLONNE 3 PAR UN PRODUIT : M[3] est la colonne 3 en GLSL, mais la LIGNE 3 en HLSL
+    // (le generateur DX11 recopie l'indice, NkSLCodeGenHLSL.cpp, NK_EXPR_INDEX) : DX11 lisait la translation inverse au lieu
+    // du plan, et ses cibles miroir etaient fausses (hall : porte et marbre blancs, sol sans geometrie). M x (0,0,0,1) est la
+    // colonne 3 partout (mul en HLSL). Contre-epreuve : NK_MUTATION_PLAN_LIGNE=1 (NkShaderLibrary remet l'ancien texte). Ancien :
+    // vec4 plMiroir = uObj.normalMatrix[3];
+    vec4 plMiroir = uObj.normalMatrix * vec4(0.0, 0.0, 0.0, 1.0);
     if (uCam.reflectionFlags.x > 0.5 && dot(plMiroir.xyz, plMiroir.xyz) > 0.25) {
         worldPos_real.xyz -= 2.0 * (dot(plMiroir.xyz, worldPos_real.xyz) + plMiroir.w) * plMiroir.xyz;
         N_real            -= 2.0 * dot(plMiroir.xyz, N_real) * plMiroir.xyz;

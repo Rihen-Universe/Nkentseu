@@ -48,7 +48,13 @@ namespace nkentseu {
 		// (08/12/2026, cour-temps-reel-30) irradiance et prefiltre en demi-flottants (NK_IBL_DEMI_FLOTTANT=1, 8 octets par
 		// texel) : un en-tete distinct ET une cle distincte (IBLCleDemi). Les fichiers RGBA8 d'avant gardent leur nom et
 		// leur en-tete : ils restent valables, au bit. Un fichier demi n'est jamais lu comme des octets, ni l'inverse.
-		static constexpr uint32 kIBLVersionDemi = 0x80000002u;
+		// (14/12/2026, rendu-tr-socle, A1) la table (A, B) d'un fichier demi passe en RG16F (4 octets par texel au lieu de 2) :
+		// la version change, un fichier demi d'avant (table RG8) est refuse puis refait. Avant : 0x80000002u.
+		static constexpr uint32 kIBLVersionDemi = 0x80000003u;
+		// les octets d'un texel de la table (A, B) : RG16F avec les cubes en demi (8 octets par texel), RG8 sinon
+		static uint32 IBLOctetsLut(uint32 octetsTexel) {
+			return octetsTexel == 8u ? 4u : 2u;
+		}
 		static uint32 IBLCleDemi(uint32 h, bool demi) {
 			return demi ? (h ^ 0x44454D49u) * 0x01000193u : h; // 'DEMI'
 		}
@@ -168,7 +174,7 @@ namespace nkentseu {
 
 			// LUT
 			{
-				std::vector<uint8_t> buf(lutSz * lutSz * 2);
+				std::vector<uint8_t> buf(lutSz * lutSz * IBLOctetsLut(octetsTexel)); // (rendu-tr-socle, A1) etait * 2
 				if (fread(buf.data(), 1, buf.size(), f) != buf.size()) {
 					fclose(f);
 					return false;
@@ -216,7 +222,7 @@ namespace nkentseu {
 			}
 			uint32 hdr[7] = {kIBLMagic, IBLVersionPour(octetsTexel), hash, irrSz, prefSz, prefM, lutSz};
 			fwrite(hdr, 4, 7, f);
-			fwrite(lutData, 1, lutSz * lutSz * 2, f);
+			fwrite(lutData, 1, lutSz * lutSz * IBLOctetsLut(octetsTexel), f); // (rendu-tr-socle, A1) etait * 2
 			for (uint32 face = 0; face < 6; face++)
 				fwrite(irrData[face].data(), 1, irrData[face].size(), f);
 			for (uint32 mip = 0; mip < prefM; mip++)
@@ -1259,6 +1265,88 @@ namespace nkentseu {
 			return traceur ? (h ^ 0x54524143u) * 0x01000193u : h; // 'TRAC'
 		}
 
+		// (14/12/2026, rendu-tr-socle, D2 + A1) LA TABLE (A, B) EN RG16F, 1024 ECHANTILLONS, pour les deux modeles (G de Karis,
+		// k = rugosite^2 / 2 : la table par defaut ; G1 de Smith exact : la table du traceur). Mesure D2 (E:\Rihen_Rendus\
+		// rendu_tr_socle, outils\table_d2.py et table_d2b.py, mesures\d2_table.txt et d2b_demi.txt) : en octets, F0 A + B
+		// perdait jusqu'a 18,3 % (defaut : 32 echantillons, octets tronques) et gagnait 8,2 % (traceur : octets arrondis) pour
+		// n.v > 0,2 ; en demi-flottants a 1024 echantillons l'ecart tombe a 0,54 / 0,62 % (n.v 0,3 a 0,9), autant qu'une table
+		// en flottants 32 bits : ce reste est la lecture (bilineaire 256 x 256), plus le stockage. Le nombre d'echantillons
+		// suit le Cookbook (3D Graphics Rendering Cookbook, Packt 2021, data/shaders/chapter06/VK01_BRDF_LUT.comp, licence MIT ;
+		// le nombre seul, aucun code repris).
+		// LE CALCUL PAR LIGNE : a rugosite fixee, les demi-vecteurs H ne dependent pas de n.v ; ils se posent une fois par ligne
+		// (cosinus, sinus, racines) et la boucle de chaque texel ne fait plus que des produits (la table d'avant refaisait le
+		// repere et les fonctions transcendantes a chaque echantillon : 2 s pour 256 echantillons, journal hbNc). H est pose dans
+		// le repere canonique (Hx = sin t cos phi, Hz = cos t), comme la reference Python (table_d2.py) : le banc compare au texel.
+		static constexpr uint32 kLutEchantillonsDemi = 1024u;
+		static uint16 NkIBLFloatVersDemi(float32 f);
+		static bool NkIBLDemiPour(NkIDevice *device);
+		static void RemplirTableBrdfDemi(uint16 *donnees, uint32 taille, bool smithExact,
+										 ::nkentseu::threading::NkThreadPool &pool) {
+			pool.ParallelFor(
+				taille,
+				[&](nk_size yi) {
+					const uint32 y = (uint32)yi;
+					const float rug = (float(y) + 0.5f) / float(taille);
+					const float a = rug * rug;
+					const float a2 = a * a;
+					const float k = a / 2.f; // G de Karis : k = rugosite^2 / 2 (comme G_Smith_IBL)
+					float hx[kLutEchantillonsDemi];
+					float hz[kLutEchantillonsDemi];
+					for (uint32 i = 0; i < kLutEchantillonsDemi; i++) {
+						float xiX, xiY;
+						Hammersley(i, kLutEchantillonsDemi, xiX, xiY);
+						const float phi = 6.28318530718f * xiX;
+						const float ct = math::NkSqrt((1.f - xiY) / (1.f + (a2 - 1.f) * xiY));
+						const float st = math::NkSqrt(math::NkMax(0.f, 1.f - ct * ct));
+						hx[i] = st * math::NkCos(phi);
+						hz[i] = ct;
+					}
+					for (uint32 x = 0; x < taille; x++) {
+						const float NoV = (float(x) + 0.5f) / float(taille);
+						const float Vx = math::NkSqrt(math::NkMax(0.f, 1.f - NoV * NoV));
+						const float gV = smithExact ? G1SmithExact(NoV, a2) : G_Schlick(NoV, k);
+						float A = 0.f;
+						float B = 0.f;
+						for (uint32 i = 0; i < kLutEchantillonsDemi; i++) {
+							float VoH = Vx * hx[i] + NoV * hz[i];
+							const float NoL = 2.f * VoH * hz[i] - NoV;
+							if (NoL > 0.f) {
+								VoH = math::NkMax(VoH, 0.f);
+								const float gL = smithExact ? G1SmithExact(NoL, a2) : G_Schlick(NoL, k);
+								const float G_Vis = (gV * gL * VoH) / math::NkMax(hz[i] * NoV, 1e-6f);
+								const float u = 1.f - VoH;
+								const float u2 = u * u;
+								const float Fc = u2 * u2 * u;
+								A += (1.f - Fc) * G_Vis;
+								B += Fc * G_Vis;
+							}
+						}
+						const uint32 idx = (y * taille + x) * 2u;
+						donnees[idx + 0] = NkIBLFloatVersDemi(A / float(kLutEchantillonsDemi));
+						donnees[idx + 1] = NkIBLFloatVersDemi(B / float(kLutEchantillonsDemi));
+					}
+				},
+				/*grainSize=*/8);
+			pool.Join();
+		}
+		// les octets d'un texel de la table pour ce dispositif : 4 (RG16F) sous le contrat demi, 2 (RG8) sinon
+		static uint32 NkLutOctetsPour(NkIDevice *device) {
+			return NkIBLDemiPour(device) ? 4u : 2u;
+		}
+		// (rendu-tr-socle, D2) NK_LUT_VIDAGE=<chemin> : la table telle qu'elle part vers la carte (octets bruts, x = n.v,
+		// y = rugosite), pour le banc (outils\lut_banc.py : comparaison au texel avec la reference Python). Absente : rien.
+		static void VidangerLut(const uint8 *donnees, usize octets) {
+			static const char *const sChemin = env::GetEnvVar("NK_LUT_VIDAGE");
+			if (sChemin == nullptr || sChemin[0] == 0)
+				return;
+			NkVector<nk_uint8> copie;
+			copie.Resize(octets);
+			memory::NkMemCopy(copie.Data(), donnees, octets);
+			const bool ok = NkFile::WriteAllBytes(sChemin, copie);
+			NkPrintfSortie("[environnement] NK_LUT_VIDAGE : %u octets -> %s (%s)\n", (unsigned)octets, sChemin,
+						   ok ? "ecrit" : "ECHEC");
+		}
+
 		void NkEnvironmentSystem::SetTableBrdfTraceur(bool traceur) {
 			if (traceur == mTableBrdfTraceur)
 				return;
@@ -1266,17 +1354,27 @@ namespace nkentseu {
 			if (!mBrdfLUT.IsValid() || !mDevice)
 				return;
 			const uint32 lutSize = mCfg.brdfLUTSize > 0 ? mCfg.brdfLUTSize : 256;
+			// (rendu-tr-socle, A1) 4 octets par texel (RG16F) sous le contrat demi, 2 (RG8) sinon ; etait * 2u partout
+			const usize octetsLut = (usize)NkLutOctetsPour(mDevice);
 			if (!traceur) {
 				// retour a la table d'avant : celle qu'on garde si elle est la, sinon au prochain ciel
-				if (mLutFaite && !mLutGardeeTraceur && mLutGardee.Size() == (usize)lutSize * lutSize * 2u)
+				if (mLutFaite && !mLutGardeeTraceur && mLutGardee.Size() == (usize)lutSize * lutSize * octetsLut)
 					mDevice->WriteTexture(mBrdfLUT, mLutGardee.Data());
 				return;
 			}
 			NkVector<uint8> table;
-			table.Resize((usize)lutSize * lutSize * 2u);
-			RemplirTableBrdfTraceur(table.Data(), lutSize, ::nkentseu::threading::NkThreadPool::GetGlobal());
+			table.Resize((usize)lutSize * lutSize * octetsLut);
+			const NkElapsedTime tLut0 = NkChrono::Now();
+			if (octetsLut == 4u)
+				RemplirTableBrdfDemi(reinterpret_cast<uint16 *>(table.Data()), lutSize, true,
+									 ::nkentseu::threading::NkThreadPool::GetGlobal());
+			else
+				RemplirTableBrdfTraceur(table.Data(), lutSize, ::nkentseu::threading::NkThreadPool::GetGlobal());
+			VidangerLut(table.Data(), table.Size());
 			mDevice->WriteTexture(mBrdfLUT, table.Data());
-			NkPrintfSortie("[environnement] TABLE BRDF DU TRACEUR (Smith separable exact, 256 echantillons) ecrite\n");
+			NkPrintfSortie("[environnement] TABLE BRDF DU TRACEUR (Smith separable exact, %u echantillons, %s) ecrite en %.1f ms\n",
+						   octetsLut == 4u ? kLutEchantillonsDemi : 256u, octetsLut == 4u ? "RG16F" : "RG8",
+						   (NkChrono::Now() - tLut0).ToMilliseconds());
 		}
 
 		NkEnvironmentSystem::~NkEnvironmentSystem() {
@@ -1289,9 +1387,18 @@ namespace nkentseu {
 		// monte a ~8 x force, le temps reel l'ecretait a 9,72 (ETAT_cour-temps-reel-28, etape 2b). En RGBA16F : ni borne ni
 		// perte (precision relative 1/2048) ; l'echelle ech est gardee (Render3D la divise deja de la force de l'IBL). Le
 		// format est lu par DX11, DX12, Vulkan et OpenGL (leurs tables) ; tout autre dorsal reste en RGBA8 (repli annonce).
+		// (14/12/2026, rendu-tr-socle, A1 : UN SEUL CONTRAT DE COULEUR) LES DEMI-FLOTTANTS DEVIENNENT LE DEFAUT. Mesure M1
+		// (E:\Rihen_Rendus\rendu_tr_socle, ETAT_rendu-tr-socle) : sous un ciel HDR uniforme de 1, la sphere metal de rugosite
+		// 0,5 lisait 0,433 en octets (Reinhard x / (1 + x) jamais inverse) contre 0,876 en demi, pour 0,886-0,893 attendus
+		// (split-sum exact sous un ciel uniforme). Avec le contrat vient la table (A, B) en RG16F (NkLutDemiPour).
+		// NK_IBL_OCTETS=1 : le contrat d'avant (cubes RGBA8, table RG8), au bit : la contre-epreuve. NK_IBL_DEMI_FLOTTANT=1
+		// reste accepte (c'est le defaut).
+		// Avant :
+		// 	static const char *const sV = env::GetEnvVar("NK_IBL_DEMI_FLOTTANT");
+		// 	return sV != nullptr && sV[0] == '1';
 		static bool NkIBLDemiDemande() {
-			static const char *const sV = env::GetEnvVar("NK_IBL_DEMI_FLOTTANT");
-			return sV != nullptr && sV[0] == '1';
+			static const char *const sO = env::GetEnvVar("NK_IBL_OCTETS");
+			return !(sO != nullptr && sO[0] == '1');
 		}
 		// La variable d'abord : absente, le dispositif n'est meme pas interroge (rien ne change, pas meme un appel).
 		static bool NkIBLDemiPour(NkIDevice *device) {
@@ -1387,10 +1494,13 @@ namespace nkentseu {
 			// (cour-temps-reel-29) NK_IBL_DEMI_FLOTTANT=1 : irradiance et prefiltre en RGBA16F (voir NkIBLDemiPour)
 			const bool demi29 = NkIBLDemiPour(mDevice);
 			const NkGPUFormat fmtIBL = demi29 ? NkGPUFormat::NK_RGBA16_FLOAT : NkGPUFormat::NK_RGBA8_UNORM;
+			// (rendu-tr-socle, A1) le contrat se dit toujours (il est le defaut) ; NK_IBL_OCTETS=1 : celui d'avant
 			if (NkIBLDemiDemande())
-				NkPrintfSortie("[environnement] NK_IBL_DEMI_FLOTTANT : %s\n",
-							   demi29 ? "irradiance et prefiltre en demi-flottants (RGBA16F), sans borne"
-									  : "REPLI : dorsal hors DX11/DX12/Vulkan/OpenGL, cubes en RGBA8 bornes");
+				NkPrintfSortie("[environnement] CONTRAT DE COULEUR : %s\n",
+							   demi29 ? "irradiance et prefiltre en demi-flottants (RGBA16F), sans borne ; table (A, B) en RG16F"
+									  : "REPLI : dorsal hors DX11/DX12/Vulkan/OpenGL, cubes en RGBA8 bornes, table en RG8");
+			else
+				NkPrintfSortie("[environnement] CONTRAT DE COULEUR : NK_IBL_OCTETS=1, celui d'avant (cubes RGBA8, table RG8)\n");
 
 			{
 				auto td = NkTextureDesc::Cubemap(irrSize, fmtIBL, 1);
@@ -1403,7 +1513,9 @@ namespace nkentseu {
 				mPrefilter = mDevice->CreateTexture(td);
 			}
 			{
-				auto td = NkTextureDesc::Tex2D(lutSize, lutSize, NkGPUFormat::NK_RG8_UNORM, 1);
+				// (rendu-tr-socle, A1 + D2) RG16F sous le contrat demi (voir RemplirTableBrdfDemi) ; etait NK_RG8_UNORM
+				auto td = NkTextureDesc::Tex2D(lutSize, lutSize,
+											   demi29 ? NkGPUFormat::NK_RG16_FLOAT : NkGPUFormat::NK_RG8_UNORM, 1);
 				td.debugName = "BRDFLUT";
 				mBrdfLUT = mDevice->CreateTexture(td);
 			}
@@ -1819,7 +1931,9 @@ namespace nkentseu {
 
 			// ── BRDF LUT ────────────────────────────────────────────────────────
 			// 32 samples suffisent pour un gradient sky sans hautes frequences.
-			std::vector<uint8_t> lutData(lutSize * lutSize * 2);
+			// (rendu-tr-socle, A1) etait lutSize * lutSize * 2 : 4 octets par texel (RG16F) sous le contrat demi
+			const uint32 octetsLut = NkLutOctetsPour(mDevice);
+			std::vector<uint8_t> lutData(lutSize * lutSize * octetsLut);
 			// (18/11/2026, trr8) la LUT ne depend pas du ciel : deja ecrite a cette taille, elle n'est ni recalculee ni
 			// reecrite (ses octets sont gardes pour le cache disque) ; NK_IBL_SYNCHRONE=1 la recalcule (contre-epreuve)
 			static const bool sLutChaqueFois = getenv("NK_IBL_SYNCHRONE") != nullptr;
@@ -1831,13 +1945,27 @@ namespace nkentseu {
 				memory::NkMemCopy(lutData.data(), mLutGardee.Data(), mLutGardee.Size());
 			if (mBrdfLUT.IsValid() && !lutGardee && mTableBrdfTraceur) {
 				// (hall-temps-reel-10) la table du traceur (SetTableBrdfTraceur)
-				RemplirTableBrdfTraceur(lutData.data(), lutSize, pool);
+				if (octetsLut == 4u) // (rendu-tr-socle, A1) RG16F, 1024 echantillons
+					RemplirTableBrdfDemi(reinterpret_cast<uint16 *>(lutData.data()), lutSize, true, pool);
+				else
+					RemplirTableBrdfTraceur(lutData.data(), lutSize, pool);
+				VidangerLut(lutData.data(), lutData.size());
 				EcrireIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
 				mLutGardee.Resize(lutData.size());
 				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
 				mLutTaille = lutSize;
 				mLutFaite = true;
 				mLutGardeeTraceur = true;
+			} else if (mBrdfLUT.IsValid() && !lutGardee && octetsLut == 4u) {
+				// (rendu-tr-socle, A1 + D2) la table par defaut en RG16F, 1024 echantillons (RemplirTableBrdfDemi)
+				RemplirTableBrdfDemi(reinterpret_cast<uint16 *>(lutData.data()), lutSize, false, pool);
+				VidangerLut(lutData.data(), lutData.size());
+				EcrireIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
+				mLutGardee.Resize(lutData.size());
+				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
+				mLutTaille = lutSize;
+				mLutFaite = true;
+				mLutGardeeTraceur = false;
 			} else if (mBrdfLUT.IsValid() && !lutGardee) {
 				const uint32 N = 32;
 				pool.ParallelFor(
@@ -2127,6 +2255,16 @@ namespace nkentseu {
 					mDevice->WriteTextureRegion(mSkyEnvCube, skyData[f].data(), 0, 0, 0, prefSize, prefSize, 1, 0, f);
 			}
 
+			// (14/12/2026, rendu-tr-socle, A1 : deux encodages meles) UN HDR ECRIT SES CUBES SANS ECHELLE DE STOCKAGE, qu'ils
+			// viennent du calcul ou du cache disque. La remise a 1 ne se faisait qu'apres l'irradiance calculee : un HDR lu du
+			// cache gardait l'echelle du ciel de Hosek d'avant (0,0417 pour un soleil de force 6), et le temps reel multipliait
+			// son IBL par 24 (mesure M1, ETAT_rendu-tr-socle : spheres a plus de 7 sous un ciel de 1). La remise a 1 plus bas est
+			// gardee. NK_HDR_ECHELLE_AVANT=1 : le defaut d'avant (la contre-epreuve).
+			{
+				static const bool sEchelleAvant = env::GetEnvVar("NK_HDR_ECHELLE_AVANT") != nullptr;
+				if (!sEchelleAvant)
+					mEchelleStockage = 1.f;
+			}
 			if (mCfg.enableCache) {
 				auto cpath = IBLCachePath(mCfg.cacheDir, hash);
 				// (cour-temps-reel-30) 4 octets par texel : sous NK_IBL_DEMI_FLOTTANT=1 ce chemin refuse plus haut (repli de -29)
@@ -2139,8 +2277,27 @@ namespace nkentseu {
 			}
 
 			// ── BRDF LUT (identique a LoadProcedural — universel) ───────────
-			std::vector<uint8_t> lutData(lutSize * lutSize * 2);
-			if (mBrdfLUT.IsValid() && mTableBrdfTraceur) {
+			// (rendu-tr-socle, A1) etait lutSize * lutSize * 2 : 4 octets par texel (RG16F) sous le contrat demi
+			const uint32 octetsLut = NkLutOctetsPour(mDevice);
+			std::vector<uint8_t> lutData(lutSize * lutSize * octetsLut);
+			// (rendu-tr-socle, A1 + D2) sous le contrat demi : la table gardee si elle est la (elle ne depend pas du ciel), sinon
+			// RemplirTableBrdfDemi (1024 echantillons, RG16F), gardee a son tour. Le contrat d'avant (NK_IBL_OCTETS=1) la
+			// recalcule comme avant, au bit et au meme cout (les deux branches d'apres).
+			const bool lutGardeeHdr = octetsLut == 4u && mBrdfLUT.IsValid() && mLutFaite && mLutTaille == lutSize &&
+									  mLutGardee.Size() == lutData.size() && mLutGardeeTraceur == mTableBrdfTraceur;
+			if (lutGardeeHdr) {
+				memory::NkMemCopy(lutData.data(), mLutGardee.Data(), mLutGardee.Size());
+				mDevice->WriteTexture(mBrdfLUT, lutData.data());
+			} else if (mBrdfLUT.IsValid() && octetsLut == 4u) {
+				RemplirTableBrdfDemi(reinterpret_cast<uint16 *>(lutData.data()), lutSize, mTableBrdfTraceur, pool);
+				VidangerLut(lutData.data(), lutData.size());
+				mDevice->WriteTexture(mBrdfLUT, lutData.data());
+				mLutGardee.Resize(lutData.size());
+				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
+				mLutTaille = lutSize;
+				mLutFaite = true;
+				mLutGardeeTraceur = mTableBrdfTraceur;
+			} else if (mBrdfLUT.IsValid() && mTableBrdfTraceur) {
 				// (hall-temps-reel-10) la table du traceur (SetTableBrdfTraceur)
 				RemplirTableBrdfTraceur(lutData.data(), lutSize, pool);
 				mDevice->WriteTexture(mBrdfLUT, lutData.data());

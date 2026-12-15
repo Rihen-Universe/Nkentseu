@@ -1,0 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// skyboxmiroir.frag.nksl (14/12/2026, rendu-tr-socle, D4) : la variante SkyboxMiroir du ciel, pour la passe miroir d'un
+// plan PBR (NkPlanarReflectionSystem). Le meme texte que Skybox/NkSL/skybox.frag.nksl, NK_CIEL_PLAN defini : la direction
+// du ciel se retourne par le plan du dessin (ObjectUBO, colonne 3 de normalMatrix), et non plus par le seul Y (juste pour
+// un sol, faux pour un mur ou une porte). Seul un exe qui la charge (NkRender3D, pipeline a deux jeux) la lit ; les exes
+// figes lances depuis la meme racine continuent de lire Skybox, dont le texte apres preprocesseur ne change pas.
+#define NK_CIEL_PLAN 1
+#include "Resources/NKRenderer/Shaders/Skybox/NkSL/skybox.frag.nksl"

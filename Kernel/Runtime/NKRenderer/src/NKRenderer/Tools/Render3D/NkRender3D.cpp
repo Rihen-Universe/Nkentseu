@@ -42,6 +42,7 @@ namespace nkentseu {
 		// (20/11/2026, trr15) 1024 : les REFLETS DANS L'ECRAN (une mat4 et deux vec4 en fin de bloc ; NkSsr.glsli).
 		// static constexpr uint32 kPBRCamUBOSize = 1024; // (avant cour-temps-reel-37 : sans giDrapeaux)
 		static constexpr uint32 kPBRCamUBOSize = 1040; // (10/11/2026) + sondeMin, sondeMax ; (20/11) + ssr ; (08/12) + giDrapeaux
+		// static constexpr uint32 kPBRCamUBOSize = 1056; // (14/12/2026, rendu-tr-socle) + planMiroir : ESSAI RETIRE, voir PBRCamUBO
 
 		// (02/12/2026, trr19) les bindings 32 a 35 du jeu global (les reflets dans l'ecran) : sous Vulkan comme avant ;
 		// hors Vulkan, SEULEMENT a la demande (NK_SSR=1) et sur un dorsal qui les a (NkSsrDorsalPossible). Sans la
@@ -864,6 +865,11 @@ namespace nkentseu {
 				auto progSky = mShaderLib->LoadOrCompileVF("Skybox", "", "");
 				if (progSky.IsValid())
 					mSkyboxShader = mShaderLib->GetRHIHandle(progSky);
+				// (14/12/2026, rendu-tr-socle, D4) la variante du ciel de la passe miroir d'un plan PBR (voir DrawSkybox) ;
+				// si elle ne se compile pas, le ciel d'avant (retourne en Y) dans toutes les passes, comme avant.
+				auto progSkyMiroir = mShaderLib->LoadOrCompileVF("SkyboxMiroir", "", "");
+				if (progSkyMiroir.IsValid())
+					mSkyboxMiroirShader = mShaderLib->GetRHIHandle(progSkyMiroir);
 			}
 
 			// ── Grille infinie (InfiniteGrid) : shader compilé au Init, pipeline lazy ──
@@ -1196,6 +1202,26 @@ namespace nkentseu {
 		bool NkRender3D::EnsureSkyboxPipeline(NkRenderPassHandle currentRP) {
 			if (!mSkyboxShader.IsValid())
 				return false;
+			// (14/12/2026, rendu-tr-socle, D4) la variante de la passe miroir d'un plan PBR : les memes etats, plus le jeu
+			// objet (set 1, ObjectUBO : le plan du dessin). Creee dans la passe miroir (sa passe de rendu), une fois.
+			if (mPendingMirrorActive && mPendingMirrorPlan && mSkyboxMiroirShader.IsValid() && !mSkyboxMiroirPipeline.IsValid()) {
+				NkGraphicsPipelineDesc pm;
+				pm.shader = mSkyboxMiroirShader;
+				NkDepthStencilDesc dsm;
+				dsm.depthTestEnable = true;
+				dsm.depthWriteEnable = false;
+				dsm.depthCompareOp = ::nkentseu::NkCompareOp::NK_LESS_EQUAL;
+				pm.depthStencil = dsm;
+				pm.rasterizer = NkRasterizerDesc::NoCull();
+				pm.blend = NkBlendDesc::Opaque();
+				pm.debugName = "SkyboxMiroir";
+				pm.renderPass = currentRP;
+				pm.descriptorSetLayouts.PushBack(mGlobalLayout);
+				pm.descriptorSetLayouts.PushBack(mObjectLayout);
+				mSkyboxMiroirPipeline = mDevice->CreateGraphicsPipeline(pm);
+				logger.Info("[NkRender3D] SkyboxMiroir pipeline create: pipeline_valid={0} rp.id={1}\n",
+							mSkyboxMiroirPipeline.IsValid() ? 1 : 0, currentRP.id);
+			}
 			if (mSkyboxPipeline.IsValid())
 				return true;
 
@@ -1235,9 +1261,19 @@ namespace nkentseu {
 			if (!mSkyboxPipeline.IsValid())
 				return;
 
+			// (14/12/2026, rendu-tr-socle, D4) LE CIEL DE LA CIBLE MIROIR D'UN PLAN PBR. Le ciel retourne en Y n'est juste que
+			// pour un sol : la cible du marbre du hall (-x 4,31) montrait, derriere les fenetres, le sol du modele de ciel (haut
+			// du marbre 0,577 du traceur). La variante SkyboxMiroir retourne la direction par le plan de CE dessin, pose dans
+			// un ObjectUBO du pool (colonne 3 de normalMatrix, comme FlushOpaque) : le bloc camera miroir, un par image, ne peut
+			// pas porter un plan par cible. NK_MIROIR_CIEL_AVANT=1 : le pipeline d'avant (la contre-epreuve, au bit).
+			static const bool sCielAvant = env::GetEnvVar("NK_MIROIR_CIEL_AVANT") != nullptr;
+			const bool cielPlan = mPendingMirrorActive && mPendingMirrorPlan && !sCielAvant && mSkyboxMiroirPipeline.IsValid() &&
+								  mFrameSlot < mUBOObjectPool.Size() && mFrameSlot < mObjectSetPool.Size() &&
+								  mObjectDrawIdx < mObjectPoolCap;
 			// Bind pipeline + global set (CameraUBO + prefilter cubemap).
 			// Phase Planar Reflection fix : bind le ring mirror si en mirror pass.
-			cmd->BindGraphicsPipeline(mSkyboxPipeline);
+			// cmd->BindGraphicsPipeline(mSkyboxPipeline);
+			cmd->BindGraphicsPipeline(cielPlan ? mSkyboxMiroirPipeline : mSkyboxPipeline);
 			NkDescSetHandle gs;
 			if (mPendingMirrorActive) {
 				gs = (mFrameSlot < mGlobalSetMirrorRing.Size()) ? mGlobalSetMirrorRing[mFrameSlot] : NkDescSetHandle{};
@@ -1246,6 +1282,29 @@ namespace nkentseu {
 			}
 			if (gs.IsValid())
 				cmd->BindDescriptorSet(gs, 0);
+			if (cielPlan) {
+				// Le bloc objet COMPLET (240 o, comme les autres passes) ; seule la colonne 3 de normalMatrix est lue.
+				struct ObjBlockCiel {
+						NkMat4f model;
+						NkMat4f normalMatrix;
+						NkVec4f reste[7];
+				};
+				static_assert(sizeof(ObjBlockCiel) == 240, "ObjBlock std140 du ciel miroir");
+				ObjBlockCiel ob{};
+				ob.model = NkMat4f::Identity();
+				ob.normalMatrix = NkMat4f::Identity();
+				ob.normalMatrix[3][0] = mPendingClipPlane.x;
+				ob.normalMatrix[3][1] = mPendingClipPlane.y;
+				ob.normalMatrix[3][2] = mPendingClipPlane.z;
+				ob.normalMatrix[3][3] = mPendingClipPlane.w;
+				NkBufferHandle ubo = mUBOObjectPool[mFrameSlot][mObjectDrawIdx];
+				NkDescSetHandle os = mObjectSetPool[mFrameSlot][mObjectDrawIdx];
+				if (ubo.IsValid())
+					mDevice->WriteBuffer(ubo, &ob, sizeof(ob), 0);
+				if (os.IsValid())
+					cmd->BindDescriptorSet(os, 1);
+				mObjectDrawIdx++;
+			}
 
 			// 3 vertices, 1 instance (fullscreen triangle sans VBO)
 			cmd->Draw(3, 1, 0, 0);
@@ -1774,6 +1833,10 @@ namespace nkentseu {
 			if (mSkyboxPipeline.IsValid()) {
 				mDevice->DestroyPipeline(mSkyboxPipeline);
 				mSkyboxPipeline = {};
+			}
+			if (mSkyboxMiroirPipeline.IsValid()) { // (14/12/2026, rendu-tr-socle, D4)
+				mDevice->DestroyPipeline(mSkyboxMiroirPipeline);
+				mSkyboxMiroirPipeline = {};
 			}
 			if (mGridPipeline.IsValid()) {
 				mDevice->DestroyPipeline(mGridPipeline);
@@ -2894,7 +2957,7 @@ namespace nkentseu {
 			NkPipelineHandle *pipelines[] = {&mPBRPipeline,			  &mPBRBlendPipeline, &mPBRBlendBackPipeline,
 											 &mSsrGeoPipeline,		  &mSkinPipeline,	   &mInstancePipeline,
 											 &mSkyboxPipeline,		  &mGridPipeline,	   &mToonOutlinePipeline,
-											 &mDeferredGeomPipeline, &mDeferredLightPipeline};
+											 &mDeferredGeomPipeline, &mDeferredLightPipeline, &mSkyboxMiroirPipeline};
 			for (NkPipelineHandle *pl : pipelines) {
 				if (pl->IsValid())
 					mDevice->DestroyPipeline(*pl);
@@ -3586,6 +3649,14 @@ namespace nkentseu {
 					// elle ; .zw libres, a zero. Remplace la rustine de -36 (le
 					// drapeau dans la partie fractionnaire de voxelMax.w, l'echelle de la grille).
 					NkVec4f giDrapeaux;
+					// (14/12/2026, rendu-tr-socle, D4) LE PLAN DU MIROIR POUR LE CIEL (offset 1040) : xyz = normale, w = d, dans la
+					// passe miroir d'un plan PBR (NkPlanarReflectionSystem, cible PBR) ; 0 ailleurs. skybox.frag le lit pour
+					// retourner la direction par CE plan ; il ne retournait que Y (juste pour le sol y = 0, faux pour un mur ou une
+					// porte). Lu par skybox.frag seulement ; les autres nuanceurs declarent un bloc plus court.
+					// ESSAI RETIRE (mesure) : ce bloc est UN par image, partage par tous les plans et ecrit a l'enregistrement ;
+					// le dernier plan (le marbre) donnait sa direction au parquet et a la porte (parquet « pres » +44 %). Le plan
+					// vient desormais avec le dessin du ciel (ObjectUBO, variante SkyboxMiroir, DrawSkybox). Ligne d'alors :
+					// NkVec4f planMiroir;
 			};
 
 			// L'ALLOCATION ET L'ECRITURE DOIVENT S'ACCORDER. Sans cette
@@ -3806,7 +3877,11 @@ namespace nkentseu {
 				// (09/12/2026, hall-temps-reel-17) .w + 4 x k avec NK_PBR_TERME=k (1 a 9) : la SONDE DES TERMES du PBR, l'image
 				// montre un seul terme de l'eclairage (pbr.frag, la liste a la fin) ; sans la variable : 0, le chemin d'avant
 				const char *terme = env::GetEnvVar("NK_PBR_TERME");
-				const float32 kTerme = (terme && terme[0] >= '1' && terme[0] <= '9') ? (float32)(terme[0] - '0') : 0.f;
+				// const float32 kTerme = (terme && terme[0] >= '1' && terme[0] <= '9') ? (float32)(terme[0] - '0') : 0.f;
+				// (14/12/2026, rendu-tr-socle) deux chiffres : 10 = l'ALPHA de la cible miroir au pixel / 10 (pbr.frag, D4)
+				float32 kTerme = (terme && terme[0] >= '1' && terme[0] <= '9') ? (float32)(terme[0] - '0') : 0.f;
+				if (kTerme > 0.f && terme[1] >= '0' && terme[1] <= '9')
+					kTerme = kTerme * 10.f + (float32)(terme[1] - '0');
 				// cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mSondesCarte : 0.f, mSondesActives ? mSondesReflets : 0.f,
 				//						(brut && brut[0] == '1' ? 1.f : 0.f) + (kdAvant && kdAvant[0] == '1' ? 2.f : 0.f)};
 				cb.giDrapeaux = NkVec4f{qPlan, mSondesActives ? mSondesCarte : 0.f, mSondesActives ? mSondesReflets : 0.f,
@@ -3984,6 +4059,13 @@ namespace nkentseu {
 			const char *sousHorizon = env::GetEnvVar("NK_REFLET_PLAN_SOUS_HORIZON");
 			cb.reflectionFlags = {mPendingMirrorActive ? 1.f : 0.f, mPoidsRefletF0 ? 1.f : 0.f,
 								  (sousHorizon && sousHorizon[0] == '1') ? 1.f : 0.f, 0.f};
+			// (14/12/2026, rendu-tr-socle, D4) ESSAI RETIRE : le plan de la passe dans le bloc camera (partage par tous les plans
+			// d'une image, voir PBRCamUBO). Le plan vient avec le dessin du ciel : DrawSkybox. Texte d'alors :
+			// {
+			// 	static const bool sCielAvant = env::GetEnvVar("NK_MIROIR_CIEL_AVANT") != nullptr;
+			// 	cb.planMiroir = (mPendingMirrorActive && mPendingMirrorPlan && !sCielAvant) ? mPendingClipPlane
+			// 																			 : NkVec4f{0.f, 0.f, 0.f, 0.f};
+			// }
 			// Phase Planar Reflection fix : ecrire dans le bon UBO selon le mode.
 			// Sans cette redirection, Flush principal (qui suit FlushIntoRT)
 			// ecrasait le UBO main avec reflectionFlags=0 + view=real, perdant

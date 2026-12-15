@@ -220,10 +220,27 @@ namespace nkentseu {
 					return "webgl";
 				case NkGraphicsApi::NK_GFX_API_VULKAN:
 					return "spirv";
-				case NkGraphicsApi::NK_GFX_API_DX11:
-					return "hlsl11";
-				case NkGraphicsApi::NK_GFX_API_DX12:
-					return "hlsl12";
+				case NkGraphicsApi::NK_GFX_API_DX11: {
+					// (15/12/2026, rendu-tr-socle-9) PALIER DU HLSL DX11 SEUL : l'indice sur une matrice y lit la colonne
+					// (NkSLCodeGenHLSL.cpp, NK_EXPR_INDEX) ; sans lui, le cache sert l'ancienne traduction. Sous la
+					// contre-epreuve NK_MUTATION_INDICE_LIGNE=1, l'ancienne cle : ses .nksc sont ceux de l'ancienne traduction.
+					// Ancien : return "hlsl11";
+					static const bool sMutIndice = [] {
+						const char *m = getenv("NK_MUTATION_INDICE_LIGNE"); // meme regle que le generateur : « 1 »
+						return m != nullptr && m[0] == '1';
+					}();
+					return sMutIndice ? "hlsl11" : "hlsl11c";
+				}
+				case NkGraphicsApi::NK_GFX_API_DX12: {
+					// (15/12/2026, rendu-tr-socle-10) MEME PALIER POUR LE HLSL DX12 : son generateur lit aussi la colonne
+					// (NkSL_IndiceHLSL, partage avec DX11). Sous NK_MUTATION_INDICE_LIGNE=1, l'ancienne cle.
+					// Ancien : return "hlsl12";
+					static const bool sMutIndice12 = [] {
+						const char *m = getenv("NK_MUTATION_INDICE_LIGNE"); // meme regle que le generateur : « 1 »
+						return m != nullptr && m[0] == '1';
+					}();
+					return sMutIndice12 ? "hlsl12" : "hlsl12c";
+				}
 				case NkGraphicsApi::NK_GFX_API_METAL:
 					// "msl2" (2026-09-30) : le MSL suit desormais NkMslConventions.h ;
 					// un .nksc "msl" d'avant porte d'autres index de ressources.
@@ -763,6 +780,17 @@ namespace nkentseu {
 						NkString s = NkFile::ReadAllText(p.CStr());
 						if (s.Empty())
 							return NkString("");
+						// (15/12/2026, rendu-tr-socle-8) CONTRE-EPREUVE NK_MUTATION_PLAN_LIGNE=1 : remet l'ancienne lecture du plan
+						// du dessin (uObj.normalMatrix[3], une LIGNE en HLSL) a la place de la colonne 3 par un produit (pbr.vert,
+						// pbr.frag, emissive.vert, skybox.frag). La cle du cache suit la source : le mutant se compile a part.
+						// Inerte sans la variable.
+						static const bool sMutPlanLigne = getenv("NK_MUTATION_PLAN_LIGNE") != nullptr;
+						if (sMutPlanLigne) {
+							const char *kNeuf = "uObj.normalMatrix * vec4(0.0, 0.0, 0.0, 1.0)";
+							const NkString::SizeType nNeuf = (NkString::SizeType)strlen(kNeuf);
+							for (NkString::SizeType at = s.Find(kNeuf); at != NkString::npos; at = s.Find(kNeuf, at + 1))
+								s.Replace(at, nNeuf, "uObj.normalMatrix[3]");
+						}
 						// Résout les #include "Include/*.glsli" (BRDF/shadow/voxel partagés)
 						// SANS stripper les annotations @ : le compilateur NkSL en a besoin.
 						return NkShaderIncludeResolver::Resolve(s, p);

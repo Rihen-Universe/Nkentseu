@@ -61,20 +61,106 @@ namespace nkentseu {
 				return (int32)sChronoNb++;
 			}
 
+			// (15/12/2026, rendu-tr-socle-6, A3 (d)) L'INSTRUMENT SE JUGE LUI-MEME, sur l'horloge de la carte. Pour un releve ou
+			// CHAQUE passe a rendu exactement une mesure (une seule image), on garde les intervalles [t0, t1] et on en tire :
+			// la REUNION (le temps ou la carte travaille a au moins une passe), le CHEVAUCHEMENT (somme - reunion : 0 si les
+			// horodatages sont justes, car les passes d'un tampon s'executent l'une apres l'autre), l'ETENDUE (de la premiere
+			// passe a la fin de la derniere) et la PERIODE (debut de cette image - debut de l'image precedente jugee, ramenee
+			// a une image). Le critere (d) comparait la somme au temps de l'image MESURE SUR LE CPU : sous DX11 la somme le
+			// depassait (10,36 ms contre 9,02) ; la periode de la carte dit si c'est le CPU qui court devant la carte (file
+			// d'attente) ou les intervalles qui se recouvrent (instrument faux). Rien de plus sans NK_CHRONO_PASSES.
+			struct ChronoImage {
+					float64 reunionMs, chevauchementMs, etendueMs, periodeMs;
+					uint32 n, nPeriode;
+					uint64 debutPrec;
+					uint32 imagePrec;
+			};
+			ChronoImage sChronoImg = {0.0, 0.0, 0.0, 0.0, 0u, 0u, 0ull, 0u};
+
+			void ChronoJugerImage(const uint64 *t0, const uint64 *t1, uint32 nb, float64 ns) {
+				if (nb == 0)
+					return;
+				// tri par debut (insertion : 48 passes au plus)
+				uint64 a[kChronoMax], b[kChronoMax];
+				for (uint32 i = 0; i < nb; ++i) {
+					uint32 j = i;
+					while (j > 0 && a[j - 1] > t0[i]) {
+						a[j] = a[j - 1];
+						b[j] = b[j - 1];
+						--j;
+					}
+					a[j] = t0[i];
+					b[j] = t1[i];
+				}
+				uint64 somme = 0, reunion = 0, finMax = 0;
+				uint64 cd = a[0], cf = b[0];
+				for (uint32 i = 0; i < nb; ++i) {
+					somme += b[i] - a[i];
+					if (b[i] > finMax)
+						finMax = b[i];
+					if (i == 0)
+						continue;
+					if (a[i] > cf) {
+						reunion += cf - cd;
+						cd = a[i];
+						cf = b[i];
+					} else if (b[i] > cf) {
+						cf = b[i];
+					}
+				}
+				reunion += cf - cd;
+				sChronoImg.reunionMs += (float64)reunion * ns * 1e-6;
+				sChronoImg.chevauchementMs += (float64)(somme - reunion) * ns * 1e-6;
+				sChronoImg.etendueMs += (float64)(finMax - a[0]) * ns * 1e-6;
+				++sChronoImg.n;
+				// la periode : entre deux images jugees, divisee par le nombre d'images du graphe entre elles
+				if (sChronoImg.debutPrec != 0ull && a[0] > sChronoImg.debutPrec && sChronoImage > sChronoImg.imagePrec) {
+					sChronoImg.periodeMs += (float64)(a[0] - sChronoImg.debutPrec) * ns * 1e-6 /
+											(float64)(sChronoImage - sChronoImg.imagePrec);
+					++sChronoImg.nPeriode;
+				}
+				sChronoImg.debutPrec = a[0];
+				sChronoImg.imagePrec = sChronoImage;
+			}
+
 			// les resultats arrives (images precedentes), puis le rapport toutes les n images
 			void ChronoRecolter(NkIDevice *dev) {
 				const int32 periode = ChronoPeriode();
 				if (periode <= 0 || !dev)
 					return;
 				const float64 ns = (float64)dev->GetTimestampPeriodNs();
+				uint64 img0[kChronoMax], img1[kChronoMax]; // (rendu-tr-socle-6) le dernier intervalle de chaque passe
+				uint32 imgNb = 0;
+				bool imgUne = sChronoNb > 0;
 				for (uint32 i = 0; i < sChronoNb; ++i) {
 					uint64 t0 = 0, t1 = 0;
+					uint32 lus = 0;
 					while (dev->GetTimestampResult(kChronoBase + i, t0, t1))
 						if (t1 >= t0) {
 							sChronos[i].sommeMs += (float64)(t1 - t0) * ns * 1e-6;
 							++sChronos[i].n;
+							++lus;
+							img0[imgNb] = t0;
+							img1[imgNb] = t1;
 						}
+					if (lus == 1u)
+						++imgNb;
+					else
+						imgUne = false; // aucune mesure, ou plusieurs images dans ce releve : l'image n'est pas jugee
 				}
+				// NK_CHRONO_IMAGE_MUTATION=1 (la contre-epreuve de l'instrument) : la passe la plus longue est comptee DEUX fois,
+				// un recouvrement fabrique ; le chevauchement rapporte doit valoir sa duree, la reunion ne doit pas bouger.
+				static const bool sImgMutation = env::GetEnvVar("NK_CHRONO_IMAGE_MUTATION") != nullptr;
+				if (imgUne && imgNb == sChronoNb && sImgMutation && imgNb < kChronoMax) {
+					uint32 pire = 0;
+					for (uint32 i = 1; i < imgNb; ++i)
+						if (img1[i] - img0[i] > img1[pire] - img0[pire])
+							pire = i;
+					img0[imgNb] = img0[pire];
+					img1[imgNb] = img1[pire];
+					ChronoJugerImage(img0, img1, imgNb + 1u, ns);
+				} else if (imgUne && imgNb == sChronoNb)
+					ChronoJugerImage(img0, img1, imgNb, ns);
 				if (++sChronoImage % (uint32)periode != 0)
 					return;
 				float64 total = 0.0;
@@ -90,6 +176,19 @@ namespace nkentseu {
 				char ligne[96];
 				NkSnprintf(ligne, sizeof(ligne), "[CHRONO-GPU] image %u : TOTAL des passes %8.4f ms\n", sChronoImage, total);
 				logger.Info("{0}", ligne);
+				{ // (rendu-tr-socle-6) l'instrument juge par lui-meme (voir ChronoJugerImage)
+					const float64 k = sChronoImg.n > 0 ? 1.0 / (float64)sChronoImg.n : 0.0;
+					char l2[200];
+					NkSnprintf(l2, sizeof(l2),
+							   "[CHRONO-GPU] image %u : CARTE reunion %8.4f ms, chevauchement %8.4f ms, etendue %8.4f ms, "
+							   "periode %8.4f ms (%u images jugees, %u periodes)\n",
+							   sChronoImage, sChronoImg.reunionMs * k, sChronoImg.chevauchementMs * k, sChronoImg.etendueMs * k,
+							   sChronoImg.nPeriode > 0 ? sChronoImg.periodeMs / (float64)sChronoImg.nPeriode : 0.0, sChronoImg.n,
+							   sChronoImg.nPeriode);
+					logger.Info("{0}", l2);
+					sChronoImg.reunionMs = sChronoImg.chevauchementMs = sChronoImg.etendueMs = sChronoImg.periodeMs = 0.0;
+					sChronoImg.n = sChronoImg.nPeriode = 0u;
+				}
 				for (uint32 i = 0; i < sChronoNb; ++i) {
 					sChronos[i].sommeMs = 0.0;
 					sChronos[i].n = 0;

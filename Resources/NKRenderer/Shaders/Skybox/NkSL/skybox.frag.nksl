@@ -85,12 +85,31 @@ uniform CameraUBO {
     // coef[0].w = normalisation d'exposition, rad.w = fondu crepusculaire.
     vec4  skyHosekCoef[9];
     vec4  skyHosekRad;
+    // (14/12/2026, rendu-tr-socle, D4) ESSAI RETIRE : le plan du miroir lu ici (offset 1040, apres 12 vec4 de bourrage).
+    // Le bloc camera de la passe miroir est UN par image, partage par tous les plans : le dernier plan ecrit (le marbre)
+    // servait aussi au parquet et a la porte (parquet « pres » +44 %). Le ciel du plan se lit desormais dans pbr.frag.
+    // vec4  _apresCiel[12];
+    // vec4  planMiroir;
 } uCam;
 
 // Cubemap HDR brut (binding=26), RGBA32F. Sert au cas HDRI, ou l'image vient
 // d'un fichier et ne peut donc pas etre calculee.
 @binding(set=0, binding=26)
 uniform samplerCube tSkyEnvCube;
+
+#ifdef NK_CIEL_PLAN
+// (14/12/2026, rendu-tr-socle, D4) LA VARIANTE SkyboxMiroir (SkyboxMiroir/NkSL, ce texte avec NK_CIEL_PLAN defini) : le
+// ciel de la passe miroir d'un plan PBR (NkPlanarReflectionSystem). Le plan du miroir vient avec LE DESSIN, dans la colonne
+// 3 de normalMatrix, comme pbr.vert (hall-temps-reel-6) : le bloc camera miroir, un par image et ecrit a l'enregistrement,
+// ne peut pas porter un plan par cible. Seul un exe qui charge SkyboxMiroir (NkRender3D, pipeline a deux jeux) la lit ; les
+// exes figes lances depuis la meme racine lisent Skybox, dont le texte apres preprocesseur ne change pas.
+// Bloc plus court que celui de pbr.vert : le nuanceur de sommets du ciel ne le declare pas, on n'en lit que le debut.
+@binding(set=1, binding=1)
+uniform ObjectUBO {
+    mat4  model;
+    mat4  normalMatrix;  // colonne 3 = (N, d) du plan de CE dessin ; (0,0,0,1) : le retournement de Y d'avant
+} uObj;
+#endif
 
 const float NK_PI = 3.14159265;
 
@@ -667,6 +686,23 @@ void main() {
     vec3 dir = worldFromView * viewRay;
 
     // Mirror pass : dir_mirror = Y-flip pour un plan horizontal Y=0.
+    // (14/12/2026, rendu-tr-socle, D4) Ce retournement n'est juste que pour un plan HORIZONTAL : la cible miroir d'un mur
+    // (le marbre, -x 4,31) y recoit le ciel d'une mauvaise direction (le sol du modele). Le ciel de ces plans est corrige
+    // dans pbr.frag (NkRefletPlanLire, la ou cette passe a pose le ciel : alpha 1). ESSAI RETIRE ici : la direction par
+    // le plan lu dans le bloc camera (partage par tous les plans d'une image, voir plus haut) :
+    // bool cielPlan = uCam.reflectionFlags.x > 0.5 && dot(uCam.planMiroir.xyz, uCam.planMiroir.xyz) > 0.25;
+    // if (cielPlan) dir = dir - 2.0 * dot(dir, uCam.planMiroir.xyz) * uCam.planMiroir.xyz; else if (...) dir.y = -dir.y;
+    // La variante SkyboxMiroir retourne la direction par le plan de CE dessin (uObj, voir en tete) : le monde de la passe
+    // est le monde reflechi par ce plan, vu de la camera principale (pbr.vert) ; pour N = (0,1,0), c'est le Y d'avant.
+#ifdef NK_CIEL_PLAN
+    // (15/12/2026, rendu-tr-socle-8) la colonne 3 par un produit (M[3] = LIGNE 3 en HLSL, voir pbr.vert). Ancien :
+    // vec4 plCiel   = uObj.normalMatrix[3];
+    vec4 plCiel   = uObj.normalMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+    bool cielPlan = uCam.reflectionFlags.x > 0.5 && dot(plCiel.xyz, plCiel.xyz) > 0.25;
+    if (cielPlan)
+        dir = dir - 2.0 * dot(dir, plCiel.xyz) * plCiel.xyz;
+    else
+#endif
     if (uCam.reflectionFlags.x > 0.5)
         dir.y = -dir.y;
     dir = normalize(dir);
@@ -732,5 +768,19 @@ void main() {
     // LUMINOSITE DU CIEL AFFICHE — grandeur PROPRE, distincte de l'intensite
     // d'ambiance. On multipliait ici par uCam.iblStrength, qui vaut 0,05 : le
     // ciel sortait a 5 % et paraissait absent alors qu'il etait bien rendu.
+    // (14/12/2026, rendu-tr-socle, D4) ESSAI RETIRE : dans la cible miroir d'un plan PBR, alpha 1 + 10 000 (« le ciel est tres
+    // loin », flou du lobe comme a l'infini, pbr.frag NkRefletPlanLire). Le marbre passait (haut 0,903), mais le parquet du
+    // premier plan sortait 44 % plus clair et bleu (zone « pres » 0,154 -> 0,222, traceur 0,170) : au bas de l'ecran, sa
+    // cible miroir montre le CIEL la ou le plafond reflechi manque, et le flou maximal y ramassait les baies. Le ciel garde
+    // donc l'alpha 1 (distance 0, le chemin d'avant) ; seule sa DIRECTION change. Le flou du ciel ira avec D5 et A2.
+    // fragColor = vec4(col * uCam.viewOpts.y, cielPlan ? 10001.0 : 1.0);
+    // CORRECTION de la phrase ci-dessus : le second essai (alpha 1, meme plan partage) a rendu le MEME parquet « pres »
+    // (0,2216) : les +44 % venaient du plan partage, pas de l'alpha. La variante SkyboxMiroir reprend donc l'alpha 1 + 10 000
+    // (le ciel a l'infini : le lobe du recepteur s'y etale entier, pbr.frag NkRefletPlanLire). Sans la variante : alpha 1.
+    // L'alpha 1 est aussi la MARQUE « ciel » de la cible miroir (une piece ecrit 1 + sa distance au plan) : pbr.frag la lit.
+#ifdef NK_CIEL_PLAN
+    fragColor = vec4(col * uCam.viewOpts.y, cielPlan ? 10001.0 : 1.0);
+#else
     fragColor = vec4(col * uCam.viewOpts.y, 1.0);
+#endif
 }

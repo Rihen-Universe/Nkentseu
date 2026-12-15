@@ -2476,7 +2476,12 @@ static void CasMasqueCompileSurLesBackends() {
 	// pourrait eliminer le code mort et « compiler » sans jamais l'avoir traduit.
 	NkString shader;
 	shader.Append("@location(0) in vec2 vUV;\n@location(1) in vec4 vColor;\n@location(0) out vec4 fragColor;\n");
-	shader.Append("@binding(set=2, binding=9) uniform sampler2D tMask;\n\n");
+	// (15/12/2026, rendu-tr-socle-7) le binding vient de la constante (25 depuis le 15/12, 9 avant : la collision t9
+	// avec le prefiltre sous DX11, voir NkMaterialBindings.h). Avant : « binding=9 » ecrit en dur ici.
+	// shader.Append("@binding(set=2, binding=9) uniform sampler2D tMask;\n\n");
+	shader.Append(NkFormat("@binding(set=2, binding={0}) uniform sampler2D tMask;\n\n",
+						   (uint32)renderer::NK_MATBIND_LAYER_MASK)
+					  .CStr());
 	shader.Append(corps);
 	shader.Append("\n\n@stage(fragment)\n@entry\nvoid main() {\n");
 	shader.Append("    float m = PickMask(8, vColor, vUV, 0.5, 1.0);\n");

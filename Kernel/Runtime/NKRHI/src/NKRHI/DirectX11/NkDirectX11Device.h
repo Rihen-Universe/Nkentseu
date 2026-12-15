@@ -243,6 +243,18 @@ namespace nkentseu {
 				return mFrameNumber;
 			}
 
+			// (15/12/2026, rendu-tr-socle-3, A3) LE CHRONO GPU DX11, le contrat de NkVulkanDevice : le tampon de commandes
+			// ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus ancien resultat
+			// disponible du chrono k et le consomme. Requetes D3D11_QUERY_TIMESTAMP fermees sur le contexte DIFFERE (elles
+			// partent avec la liste de commandes), encadrees par une D3D11_QUERY_TIMESTAMP_DISJOINT par image sur le contexte
+			// IMMEDIAT (BeginFrame / EndFrame : la frequence, et l'image a jeter si l'horloge a saute). Rien n'est cree tant
+			// que personne ne mesure ; la mesure commence a l'image qui suit la premiere demande. Avant : aucun horodatage.
+			bool GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) override;
+			float32 GetTimestampPeriodNs() override {
+				return 1.f; // les resultats sont deja convertis en nanosecondes (frequence de la requete disjointe)
+			}
+			void Dx11ChronoEcrire(ID3D11DeviceContext *ctx, uint32 idx); ///< NkDirectX11CommandBuffer::WriteTimestamp
+
 			void OnResize(uint32 w, uint32 h) override;
 
 			void *GetNativeDevice() const override {
@@ -369,6 +381,21 @@ namespace nkentseu {
 			uint32 mFrameIndex = 0;
 			uint64 mFrameNumber = 0;
 			static constexpr uint32 MAX_FRAMES = 3;
+
+			// (15/12/2026, rendu-tr-socle-3, A3) le chrono GPU : une tranche de requetes par image en vol
+			static constexpr uint32 kNkDx11Chronos = 64;	 ///< chronos (2 requetes chacun) par tranche
+			static constexpr uint32 kNkDx11ChronoAnneau = 8; ///< resultats gardes par chrono entre deux lectures
+			ID3D11Query *mChronoRequetes[MAX_FRAMES][kNkDx11Chronos * 2] = {};
+			ID3D11Query *mChronoDisjoint[MAX_FRAMES] = {};
+			bool mChronoCree = false, mChronoRefuse = false;
+			uint8 mChronoEtat[MAX_FRAMES] = {}; ///< 0 : rien ; 1 : disjointe ouverte (ecriture permise) ; 2 : fermee, a recolter
+			uint64 mChronoDebuts[MAX_FRAMES] = {}, mChronoFins[MAX_FRAMES] = {}; ///< requetes ecrites, par tranche
+			uint64 mChronoRes[kNkDx11Chronos][kNkDx11ChronoAnneau][2] = {};
+			uint32 mChronoResN[kNkDx11Chronos] = {}, mChronoResLu[kNkDx11Chronos] = {};
+			uint64 mChronoPerdues = 0; ///< tranches jetees (horloge disjointe, ou resultat absent apres l'attente bornee)
+			void ChronoRecolter(uint32 tranche);
+			void ChronoLiberer();
+
 			HWND mHwnd = nullptr;
 			bool mVsync = true;
 			bool mAllowTearing = false;

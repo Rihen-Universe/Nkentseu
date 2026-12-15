@@ -39,6 +39,7 @@
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKLogger/NkLog.h"
+#include <cstdio> // (15/12/2026, rendu-tr-socle-10) printf : la ligne « dorsal cree » lue par les bancs
 
 namespace nkentseu {
 	namespace nkgui {
@@ -108,6 +109,20 @@ namespace nkentseu {
 					if (!mDev || !mDev->IsValid()) {
 						logger.Errorf("[NkEditorRHI] device echec\n");
 						return false;
+					}
+					// (15/12/2026, rendu-tr-socle-10) LE DORSAL REELLEMENT CREE, sur la sortie standard. Le repli de
+					// CreateWithFallback (ci-dessus) donnait un Vulkan quand DX12 refusait de demarrer (dxcompiler.dll
+					// absente de la copie des bancs) : les mesures « dx12 » etaient du Vulkan, sans que rien ne le dise.
+					// Le repli reste permis (production), mais il se DIT ; les bancs lisent cette ligne et rougissent
+					// si elle manque ou si le dorsal cree n'est pas celui demande (echouer ferme).
+					{
+						const NkGraphicsApi cree = mDev->GetApi();
+						printf("[NkEditorRHI] dorsal cree : %s (demande %s)%s\n", NkGraphicsApiName(cree),
+							   NkGraphicsApiName(di.api), cree != di.api ? " -- REPLI" : "");
+						fflush(stdout);
+						if (cree != di.api)
+							logger.Errorf("[NkEditorRHI] REPLI : %s demande, %s cree\n", NkGraphicsApiName(di.api),
+										  NkGraphicsApiName(cree));
 					}
 
 					mCmd = mDev->CreateCommandBuffer();

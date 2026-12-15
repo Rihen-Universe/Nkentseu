@@ -447,7 +447,30 @@ vec2 NkParallaxUV(vec2 uv, vec3 viewTS, float scale) {
 // gl_FragCoord en `input._Position`, qui n'existe que dans main ; lu ici, DX11 refusait le nuanceur PBR entier
 // (« error X3004: undeclared identifier 'input' » ; PV3DE : « NkRenderer refuse »). Ancien :
 // vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog) {   (et gl_FragCoord lu trois fois ci-dessous)
+// (14/12/2026, rendu-tr-socle, D4) ESSAI RETIRE : `nGeo` = la normale GEOMETRIQUE du recepteur, en sixieme parametre
+// (vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog, vec2 rpFrag, vec3 nGeo) {), pour le remplacement du ciel ci-dessous.
 vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog, vec2 rpFrag) {
+    // (14/12/2026, rendu-tr-socle, D4) ESSAI RETIRE, MESURE : marbre 0,542 / 0,584 du traceur (avant 0,578 / 0,908), plus
+    // sombre. Une prise « ciel » porte la VITRE devant le ciel (alpha ~0,94) : la remplacer par le cube nu jetait la vitre,
+    // et l'echelle du ciel affiche (viewOpts.y de skybox.frag, ou son modele analytique) n'est pas celle du cube d'IBL. Le
+    // ciel se corrige donc a la source : skybox.frag dans la variante SkyboxMiroir (le plan du dessin dans l'ObjectUBO,
+    // comme pbr.vert). Texte d'origine de l'essai :
+    // LE CIEL DANS LE REFLET D'UN PLAN NON HORIZONTAL. La passe miroir dessine le ciel en ne
+    // retournant que Y (skybox.frag) : juste pour un sol, faux pour un mur. La cible du marbre du hall (-x 4,31) montrait,
+    // derriere les fenetres, le sol du modele de ciel : haut du marbre 0,577 du traceur, sa cible 0,23 de celle du traceur
+    // (miroir parfait), alpha de ces pixels ~0,94 (le ciel, alpha 1, sous la vitre). Le plan d'une passe ne peut pas vivre
+    // dans le bloc camera (un par image, partage par tous les plans : essai retire, parquet +44 %) : le RECEPTEUR, qui
+    // connait sa normale, remplace donc les prises « ciel » (0,5 < alpha < 1,0005 ; une piece ecrit 1 + sa distance)
+    // par le ciel vu dans SA direction miroir, le cube du ciel comme la part miroir de l'IBL (prefMirror, main). Les plans
+    // horizontaux gardent le ciel de la passe (deja juste). uCam.reflectionFlags.w = 1 (NK_MIROIR_CIEL_AVANT=1,
+    // NkRender3D) : le chemin d'avant (la contre-epreuve).
+    // bool cielMur = abs(nGeo.y) < 0.99 && uCam.reflectionFlags.x < 0.5 && uCam.reflectionFlags.w < 0.5;
+    // vec3 cielR   = vec3(0.0);
+    // if (cielMur) {
+    //     cielR = textureLod(tSkyEnvCube, reflect(-V, nGeo), 0.0).rgb;
+    //     if (uCam.viewOpts.w > 0.0) cielR *= uCam.viewOpts.w;
+    //     cielR = mix(vec3(1.0), cielR, uCam.iblColor.w);
+    // }
     // le disque de Poisson a 16 points (kPoissonDisk, plus haut) ; celui a 12 des ombres laissait voir ses copies
     vec2  ecran = max(uCam.viewport, vec2(1.0));
     vec2  uv0   = rpFrag / ecran;
@@ -531,6 +554,7 @@ vec4 NkRefletPlanLire(vec3 P, vec3 N, vec3 V, float rog, vec2 rpFrag) {
         valides += 1.0;
         vec4  c   = textureLod(tEmissive, uv0 + o / ecran, 0.0);
         if (c.a > 0.5) somme += vec4(c.rgb, 1.0);
+        // if (c.a > 0.5) somme += vec4((cielMur && c.a < 1.0005) ? cielR : c.rgb, 1.0); // (D4) ESSAI RETIRE, voir plus haut
     }
     if (somme.a < 0.5) return vec4(0.0);
     // return vec4(somme.rgb / somme.a, somme.a / 16.0);
@@ -576,7 +600,9 @@ void main() {
         BnP *= invMax;
         vec3 camP = uCam.camPos.xyz;
         // (hall-temps-reel-6) le plan quelconque du dessin (pbr.vert), sinon y = 0 comme avant
-        vec4 plP = uObj.normalMatrix[3];
+        // (15/12/2026, rendu-tr-socle-8) la colonne 3 par un produit (M[3] = LIGNE 3 en HLSL, voir pbr.vert). Ancien :
+        // vec4 plP = uObj.normalMatrix[3];
+        vec4 plP = uObj.normalMatrix * vec4(0.0, 0.0, 0.0, 1.0);
         if (uCam.reflectionFlags.x > 0.5 && dot(plP.xyz, plP.xyz) > 0.25) camP -= 2.0 * (dot(plP.xyz, camP) + plP.w) * plP.xyz;
         else
         if (uCam.reflectionFlags.x > 0.5) camP.y = -camP.y;
@@ -669,7 +695,9 @@ void main() {
     vec3 camPosForV = uCam.camPos.xyz;
     // (09/12/2026, hall-temps-reel-6) LE PLAN QUELCONQUE DU MIROIR (pbr.vert) : la camera reflechie par le plan du dessin ;
     // ses fragments du mauvais cote du plan (un mur qui descend sous le plateau du comptoir) ne se reflechissent pas
-    vec4 plMiroir = uObj.normalMatrix[3];
+    // (15/12/2026, rendu-tr-socle-8) la colonne 3 par un produit (M[3] = LIGNE 3 en HLSL, voir pbr.vert). Ancien :
+    // vec4 plMiroir = uObj.normalMatrix[3];
+    vec4 plMiroir = uObj.normalMatrix * vec4(0.0, 0.0, 0.0, 1.0);
     bool miroirPlan = uCam.reflectionFlags.x > 0.5 && dot(plMiroir.xyz, plMiroir.xyz) > 0.25;
     // if (miroirPlan) {
     //     camPosForV -= 2.0 * (dot(plMiroir.xyz, camPosForV) + plMiroir.w) * plMiroir.xyz;
@@ -1204,6 +1232,7 @@ void main() {
     // vu au rasant, il n'ajoute que 1,5 % a la rugosite de la matiere, et le flou sans lui deplace le sol de 0,2 % : il reste.
     if (uMat.reflFloorFaceMode > 3.5 && uCam.reflectionFlags.x < 0.5)
         rpR = NkRefletPlanLire(vWorldPos, N, V, rog, gl_FragCoord.xy); // (11/12) gl_FragCoord passe ici (main), voir la fonction
+        // rpR = NkRefletPlanLire(vWorldPos, N, V, rog, gl_FragCoord.xy, geomN); // (14/12, D4) ESSAI RETIRE, voir la fonction
     // GI à un rebond + AO en UN SEUL balayage de cônes : la grille de voxels
     // porte rgb = radiance réémise et a = opacité (cf. Include/NkVoxelAO.glsli),
     // donc l'AO est un produit dérivé du GI et ne coûte rien de plus.
@@ -1552,7 +1581,13 @@ void main() {
         //                                           : vec3(0.0);
         // 9 (DIAGNOSTIC fait) : la radiance du reflet plan par les seules prises qui descendent a l'ecran (NkRefletPlanLire)
         // else color = rpR.rgb;
-        else color = uMat.reflFloorFaceMode > 3.5 ? textureLod(tEmissive, gl_FragCoord.xy / max(uCam.viewport, vec2(1.0)), 0.0).rgb
+        // else color = uMat.reflFloorFaceMode > 3.5 ? textureLod(tEmissive, gl_FragCoord.xy / max(uCam.viewport, vec2(1.0)), 0.0).rgb
+        //                                           : vec3(0.0);
+        else if (kTerme < 9.5) color = uMat.reflFloorFaceMode > 3.5 ? textureLod(tEmissive, gl_FragCoord.xy / max(uCam.viewport, vec2(1.0)), 0.0).rgb
+                                                                     : vec3(0.0);
+        // (14/12/2026, rendu-tr-socle, D4) 10 : l'ALPHA de la cible miroir au pixel, divise par 10 (0 : rien ; 0,1 : couvert
+        // a distance 0 ; 0,1 + d / 10 : couvert, point reflechi a d m du plan ; le ciel de la passe miroir : 1 000)
+        else color = uMat.reflFloorFaceMode > 3.5 ? vec3(0.1 * textureLod(tEmissive, gl_FragCoord.xy / max(uCam.viewport, vec2(1.0)), 0.0).a)
                                                   : vec3(0.0);
     }
     // ── GARDE-FOU NaN / Inf (dernier rempart) ────────────────────────────────

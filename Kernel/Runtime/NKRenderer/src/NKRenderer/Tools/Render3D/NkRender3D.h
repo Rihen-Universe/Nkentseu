@@ -1162,6 +1162,10 @@ namespace nkentseu {
 				::nkentseu::NkShaderHandle mSkyboxShader;
 				NkPipelineHandle mSkyboxPipeline;
 				NkRenderPassHandle mSkyboxPipelineRP{};
+				// (14/12/2026, rendu-tr-socle, D4) LE CIEL DE LA PASSE MIROIR D'UN PLAN PBR : la variante SkyboxMiroir
+				// (skybox.frag, NK_CIEL_PLAN) lit le plan du dessin dans l'ObjectUBO (set 1), d'ou un pipeline a deux jeux.
+				::nkentseu::NkShaderHandle mSkyboxMiroirShader;
+				NkPipelineHandle mSkyboxMiroirPipeline;
 				bool mDrawSkybox = false;
 				// Luminosite du ciel AFFICHE (cf. SetSkyIntensity). 1 = le ciel tel
 				// qu'il a ete genere. Transmise au shader par uCam.viewOpts.y.

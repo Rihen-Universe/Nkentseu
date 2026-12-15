@@ -31,7 +31,8 @@ layout(location=0) out vec4 fragColor;
 // NkPickMaskTex ci-dessous etend NkPickMask sans TOUCHER a NkLayerBlend.glsli :
 // ce fichier d'inclusion est partage avec Layered v0, et il ne peut pas declarer
 // un sampler sans imposer son binding a tous ses inclueurs.
-layout(set=2, binding=9) uniform sampler2D tMask;
+// (15/12/2026, rendu-tr-socle-7) binding 25 et plus 9 (NK_MATBIND_LAYER_MASK, NkMaterialBindings.h). Avant : binding=9.
+layout(set=2, binding=25) uniform sampler2D tMask;
 
 float NkPickMaskTex(int source, vec4 c, vec2 uv, float k, float layerAlbedoA) {
     if (source >= 8) {

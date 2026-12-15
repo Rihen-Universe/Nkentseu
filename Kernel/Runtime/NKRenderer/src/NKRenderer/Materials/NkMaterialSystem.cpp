@@ -15,6 +15,23 @@
 namespace nkentseu {
 	namespace renderer {
 
+		// (15/12/2026, rendu-tr-socle-7) LA CONTRE-EPREUVE du deplacement du masque des couches (binding 9 -> 25, voir
+		// NK_MATBIND_LAYER_MASK dans NkMaterialBindings.h). NK_MUTATION_MASQUE_T9=1 remet l'ancien binding 9 dans le
+		// layout du set materiau ET dans son ecriture : sous DX11 le masque 2D de chaque instance ecrase de nouveau le
+		// prefiltre (t9) du set global. Ne sert qu'au banc ; sans la variable, le binding est la constante, au bit.
+		// Sous la variable un LayeredV1 ne trouve plus son masque (son nuanceur dit 25) : c'est un mutant, pas un mode.
+		static uint32 LiaisonMasqueCouches() {
+			static int32 sLiaison = -1;
+			if (sLiaison < 0) {
+				const char *v = env::GetEnvVar("NK_MUTATION_MASQUE_T9");
+				sLiaison = (v && v[0] == '1') ? 9 : (int32)NK_MATBIND_LAYER_MASK;
+				if (sLiaison == 9)
+					logger.Warnf("[NkMaterialSystem] MUTANT NK_MUTATION_MASQUE_T9=1 : masque des couches sur le binding 9 "
+								 "(l'ancien, en collision avec le prefiltre t9 sous DX11)\n");
+			}
+			return (uint32)sLiaison;
+		}
+
 		NkMaterialSystem::~NkMaterialSystem() {
 			Shutdown();
 		}
@@ -60,7 +77,8 @@ namespace nkentseu {
 				// APRES ce changement, avec cinq signatures identiques.
 				//
 				// 8 est deja pris par l'UBO materiau ; on saute donc a 9.
-				.Add(NK_MATBIND_LAYER_MASK, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS)
+				// (15/12/2026, rendu-tr-socle-7) LiaisonMasqueCouches() = NK_MATBIND_LAYER_MASK (25), 9 sous le mutant
+				.Add(LiaisonMasqueCouches(), NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, RHIStage::NK_ALL_GRAPHICS)
 				// (09/11/2026) binding 31 : la carte de DETAIL (micro-relief tuile), OPT-IN :
 				// toute instance la recoit (la normale plate 1x1 par defaut), seul le PBR la
 				// lit, et seulement quand le dessin en demande (uObj.wetParams.w > 0).
@@ -773,7 +791,7 @@ namespace nkentseu {
 				fillTex(3, NK_MATBIND_ORM, ormTex);
 				fillTex(4, NK_MATBIND_EMISSIVE, emissiveTex);
 				fillTex(5, NK_MATBIND_HEIGHT, heightTex);
-				fillTex(6, NK_MATBIND_LAYER_MASK, maskTex);
+				fillTex(6, LiaisonMasqueCouches(), maskTex); // (15/12/2026) etait NK_MATBIND_LAYER_MASK : la meme, sauf mutant
 				fillTex(7, NK_MATBIND_DETAIL, detailTex);
 				mDevice->UpdateDescriptorSets(writes, 8);
 				inst->MarkClean();

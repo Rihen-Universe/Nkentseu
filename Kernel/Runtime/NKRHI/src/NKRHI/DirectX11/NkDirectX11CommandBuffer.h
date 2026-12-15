@@ -110,6 +110,7 @@ namespace nkentseu {
 			void BeginDebugGroup(const char *name, float, float, float) override;
 			void EndDebugGroup() override;
 			void InsertDebugLabel(const char *name) override;
+			void WriteTimestamp(uint32 idx) override; ///< (15/12/2026, A3) le chrono GPU (NkDirectX11Device::Dx11ChronoEcrire)
 
 		private:
 			NkDirectX11Device *mDev = nullptr;

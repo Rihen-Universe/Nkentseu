@@ -51,7 +51,16 @@ namespace nkentseu {
 			NK_MATBIND_UBO = 8,
 			// Carte de masque des couches (LayeredV1). Quatre canaux = quatre
 			// masques dans une seule texture.
-			NK_MATBIND_LAYER_MASK = 9,
+			// (15/12/2026, rendu-tr-socle-7) 25 et plus 9 : sous DX11 le registre d'une texture est son binding QUEL
+			// QUE SOIT LE SET (voir NK_MATBIND_DETAIL juste dessous). Le binding 9 du set GLOBAL porte le prefiltre de
+			// l'IBL (TextureCube t9, NkRender3D.cpp, BindTextureSampler(gs, 9, ...)) ; chaque instance ecrivait son
+			// masque 2D sur le binding 9 de SON set, lie APRES le set global : t9 devenait une Texture2D, et le
+			// SampleLevel du prefiltre (pbr.frag) rendait 0. Mesure : sous DX11 les metaux rugueux sortaient NOIRS
+			// (sph, rugosite 0,5 et 1), avant comme apres le contrat demi. 25 est libre en texture partout (le set
+			// global n'y met qu'un tampon uniforme, b25, autre espace) ; la contre-epreuve : NK_MUTATION_MASQUE_T9=1
+			// (NkMaterialSystem.cpp, LiaisonMasqueCouches) remet 9.
+			// NK_MATBIND_LAYER_MASK = 9, // (avant le 15/12/2026 : collision t9 sous DX11, voir ci-dessus)
+			NK_MATBIND_LAYER_MASK = 25,
 			// (09/11/2026) La carte de DETAIL (micro-relief tuile : pores, fines
 			// rides), OPT-IN par materiau. 31 et pas 10 : le registre HLSL d'une
 			// texture est son binding QUEL QUE SOIT LE SET (NkSLCodeGenHLSL), et le
@@ -105,7 +114,7 @@ namespace nkentseu {
 			NK_MATBIND_ORM,				 // 5
 			NK_MATBIND_EMISSIVE,		 // 6
 			NK_MATBIND_HEIGHT,			 // 7
-			NK_MATBIND_LAYER_MASK,		 // 9
+			NK_MATBIND_LAYER_MASK,		 // 25 (9 avant le 15/12/2026)
 		};
 
 		// LE PLAFOND. Une seule source : le compilateur le lit ici, le banc le

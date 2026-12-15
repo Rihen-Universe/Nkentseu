@@ -579,5 +579,12 @@ namespace nkentseu {
 		}
 	}
 
+	// (15/12/2026, rendu-tr-socle-3, A3) le chrono GPU : la requete d'horodatage est fermee sur le contexte differe (elle
+	// s'execute avec la liste de commandes) ; le peripherique tient les tranches, la requete disjointe et les resultats.
+	void NkDirectX11CommandBuffer::WriteTimestamp(uint32 idx) {
+		if (mDev != nullptr && mDeferred != nullptr)
+			mDev->Dx11ChronoEcrire(mDeferred, idx);
+	}
+
 } // namespace nkentseu
 #endif // NK_RHI_DX11_ENABLED
