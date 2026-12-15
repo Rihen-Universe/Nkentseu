@@ -62,12 +62,17 @@ namespace nkentseu {
 		ResetMergedBindings(); // état de binding propre en début d'enregistrement
 		mRecording = true;
 		mPasseRejetee = false; // (trr23)
+		mChronoMasque[0] = mChronoMasque[1] = 0; // (15/12/2026, A3)
 		return true;
 	}
 
 	void NkDirectX12CommandBuffer::End() {
 		if (!mCmdList || !mRecording)
 			return;
+		if ((mChronoMasque[0] | mChronoMasque[1]) != 0 && mDev) { // (15/12/2026, A3) les horodatages de ce tampon
+			mDev->Dx12ChronoResoudre(mCmdList.Get(), mChronoTranche, mChronoMasque);
+			mChronoMasque[0] = mChronoMasque[1] = 0;
+		}
 		mCmdList->Close();
 		mRecording = false;
 	}
@@ -893,6 +898,23 @@ namespace nkentseu {
 	void NkDirectX12CommandBuffer::InsertDebugLabel(const char *name) {
 		// PIXSetMarker(mCmdList.Get(), PIX_COLOR_DEFAULT, name);
 		(void)name;
+	}
+
+	// (15/12/2026, rendu-tr-socle-3, A3) le chrono GPU : EndQuery dans CE tampon, retenue dans son masque pour etre
+	// resolue a sa fermeture (End) ; une tranche par image en vol, tenue par le peripherique.
+	void NkDirectX12CommandBuffer::WriteTimestamp(uint32 idx) {
+		if (!mDev || !mCmdList || !mRecording || idx >= 128u)
+			return;
+		uint32 tranche = 0;
+		if (!mDev->Dx12ChronoEcrire(mCmdList.Get(), idx, &tranche))
+			return;
+		if ((mChronoMasque[0] | mChronoMasque[1]) != 0 && tranche != mChronoTranche) {
+			// une image a change pendant l'enregistrement de ce tampon : les requetes de l'ancienne tranche sont resolues
+			mDev->Dx12ChronoResoudre(mCmdList.Get(), mChronoTranche, mChronoMasque);
+			mChronoMasque[0] = mChronoMasque[1] = 0;
+		}
+		mChronoTranche = tranche;
+		mChronoMasque[idx >> 6] |= 1ull << (idx & 63u);
 	}
 
 } // namespace nkentseu

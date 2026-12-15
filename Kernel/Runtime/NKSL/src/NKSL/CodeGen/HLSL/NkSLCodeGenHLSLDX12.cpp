@@ -1553,6 +1553,22 @@ namespace nkentseu {
 			}
 			if (callee == "textureOffset" && argStrs.Size() >= 3)
 				return tex + ".Sample(" + smp + ", " + argStrs[1] + ", " + argStrs[2] + ")";
+			// (15/12/2026, rendu-tr-socle-11) texelFetch(sampler2DMS, coord, echantillon) : Texture2DMS::Load prend
+			// l'echantillon A PART, comme DX11 (NkSLCodeGenHLSL.cpp). Le int3 ci-dessous ne convient qu'a Texture2D, et dxc
+			// refusait pp_resolvems. NK_MUTATION_CHARGE_MS=1 : la contre-epreuve, l'ancienne traduction.
+			if (callee == "texelFetch" && argStrs.Size() >= 3) {
+				const char *mutMs = env::GetEnvVar("NK_MUTATION_CHARGE_MS");
+				NkString ms = argStrs[0]; // copie : ToLower change l'objet
+				ms.ToLower();
+				for (auto *v : mUniforms) {
+					if (!v || !v->type || v->type->baseType != NkSLBaseType::NK_SAMPLER2DMS)
+						continue;
+					NkString vn = v->name;
+					vn.ToLower();
+					if (vn == ms && !(mutMs && mutMs[0] == '1'))
+						return tex + ".Load(int2(" + argStrs[1] + "), " + argStrs[2] + ")";
+				}
+			}
 			if (callee == "texelFetch" && argStrs.Size() >= 3)
 				return tex + ".Load(int3(" + argStrs[1] + ", " + argStrs[2] + "))";
 			if (callee == "textureGather" && argStrs.Size() >= 2)

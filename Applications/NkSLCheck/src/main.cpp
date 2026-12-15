@@ -11,6 +11,8 @@
 // =============================================================================
 #include "NKSL/Compiler/NkSLCompiler.h"
 #include "NKSL/Core/NkSLTypes.h"
+#include "NKFileSystem/NkFile.h"
+#include "NKFileSystem/NkDirectory.h" // (15/12/2026, rendu-tr-socle-11) CasBlocsEntreEtages
 #include <cstdio>
 #include <cstring> // (15/12/2026) strstr, le cas de l'indice sur une matrice
 
@@ -234,6 +236,184 @@ static void CasAtan(NkSLCompiler &c, NkSLTarget cible, const char *nom) {
 		printf("  [OK] atan %s : atan(x) reste atan, atan(y, x) devient atan2\n", nom);
 }
 
+// (15/12/2026, rendu-tr-socle-11) L'ECHANTILLONNEUR DU DESCRIPTEUR SOUS DX11 : une texture 2D « wrap » au binding < 12 lit
+// s<binding> ; celle du binding 12, la « clamp » (tHdr) et le cube lisent le bassin ; une texture passee a une fonction
+// emporte son echantillonneur. Contre-epreuve : NK_MUTATION_BASSIN=1 (le bassin partout) rend ce cas ROUGE.
+static const char *kEchantillonneurFS = R"(
+@binding(set=2, binding=3)  uniform sampler2D tAlbedo;
+@binding(set=2, binding=12) uniform sampler2D tLoin;
+@binding(set=0, binding=2)  uniform sampler2D tHdr;
+@binding(set=0, binding=9)  uniform samplerCube tCube;
+@location(0) in vec2 vUV;
+@location(0) out vec4 fragColor;
+vec4 DeuxPrises(sampler2D nMap, vec2 uv) { return texture(nMap, uv) + textureLod(nMap, uv, 1.0); }
+@stage(fragment)
+@entry
+void main() {
+    fragColor = texture(tAlbedo, vUV) + textureLod(tAlbedo, vUV, 2.0) + texture(tLoin, vUV) + texture(tHdr, vUV)
+              + textureLod(tCube, vec3(vUV, 1.0), 0.0) + DeuxPrises(tAlbedo, vUV) + DeuxPrises(tLoin, vUV);
+}
+)";
+
+static void CasEchantillonneur(NkSLCompiler &c) {
+	printf("\n\n=== NkSL -> HLSL-DX11 : l'echantillonneur du descripteur ===\n");
+	NkSLCompileResult r = c.Compile(NkString(kEchantillonneurFS), NkSLStage::NK_FRAGMENT, NkSLTarget::NK_HLSL_DX11);
+	if (!Juge(r, "echantillonneur DX11"))
+		return;
+	const char *s = r.source.CStr();
+	struct {
+			const char *texte;
+			bool attendu;
+	} cas[] = {
+		{"SamplerState talbedo_smp : register(s3);", true},	  {"talbedo_tex.Sample(talbedo_smp", true},
+		{"talbedo_tex.SampleLevel(talbedo_smp", true},		  {"tloin_smp", false},
+		{"tloin_tex.Sample(nksl_smp_wrap", true},			  {"thdr_tex.Sample(nksl_smp_clamp", true},
+		{"tcube_tex.SampleLevel(nksl_smp_clamp", true},		  {"nmap, SamplerState nmap_smp", true},
+		{"nmap.Sample(nmap_smp", true},						  {"nmap.SampleLevel(nmap_smp", true},
+		{"DeuxPrises(talbedo_tex, talbedo_smp, ", true},	  {"DeuxPrises(tloin_tex, nksl_smp_wrap, ", true},
+	};
+	for (const auto &k : cas) {
+		const bool vu = strstr(s, k.texte) != nullptr;
+		++gTotal;
+		if (vu != k.attendu) {
+			++gFail;
+			printf("  [FAIL] echantillonneur DX11 : « %s » %s\n", k.texte, vu ? "PRESENT (non attendu)" : "ABSENT");
+		} else
+			printf("  [OK] « %s » %s\n", k.texte, vu ? "present" : "absent");
+	}
+}
+
+// (15/12/2026, rendu-tr-socle-11) texelFetch sur une texture MULTI-ECHANTILLONS : Texture2DMS::Load(int2, echantillon) ; sur une
+// texture simple : Load(int3(coord, niveau)). Contre-epreuve (DX12) : NK_MUTATION_CHARGE_MS=1 le rend ROUGE.
+static const char *kChargeMsFS = R"(
+@binding(set=0, binding=0) uniform sampler2DMS tMs;
+@binding(set=0, binding=1) uniform sampler2D tSimple;
+@location(0) out vec4 fragColor;
+@stage(fragment)
+@entry
+void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    fragColor = texelFetch(tMs, px, 2) + texelFetch(tSimple, px, 0);
+}
+)";
+
+static void CasChargeMs(NkSLCompiler &c, NkSLTarget cible, const char *nom) {
+	printf("\n\n=== NkSL -> HLSL-%s : texelFetch multi-echantillons ===\n", nom);
+	NkSLCompileResult r = c.Compile(NkString(kChargeMsFS), NkSLStage::NK_FRAGMENT, cible);
+	if (!Juge(r, nom))
+		return;
+	const char *s = r.source.CStr();
+	const bool ms = strstr(s, "tms_tex.Load(int2(px), 2)") != nullptr;
+	const bool simple = strstr(s, "tsimple_tex.Load(int3(px, 0))") != nullptr;
+	++gTotal;
+	if (!ms || !simple) {
+		++gFail;
+		printf("  [FAIL] texelFetch %s : multi-echantillons %s, simple %s\n", nom, ms ? "juste" : "FAUX", simple ? "juste" : "FAUX");
+	} else
+		printf("  [OK] texelFetch %s : Load(int2, echantillon) et Load(int3)\n", nom);
+}
+
+// (15/12/2026, rendu-tr-socle-11) UN BLOC, UNE SEULE FORME DANS LES DEUX ETAGES. OpenGL refuse de lier un programme dont un
+// bloc uniforme n'a pas les memes membres cote sommets et cote fragments ; Vulkan et DirectX ne disent rien. Le 09/12,
+// EauSurface (le reflet des vitres et de l'eau) a recu des membres de CameraUBO dans son seul fragment : sous GL, son
+// programme ne se liait plus et le reflet manquait, sans que personne le voie. Ce cas lit TOUS les couples du dossier
+// (jamais une liste ecrite a la main) et compare les blocs de meme nom dans le GLSL genere. Contre-epreuve :
+// NK_MUTATION_BLOC_ETAGE=1 retire le dernier membre du premier bloc commun de chaque couple, il doit etre ROUGE.
+static NkString CorpsDuBloc(const NkString &src, const char *nom) {
+	char cle[160];
+	snprintf(cle, sizeof(cle), "uniform %s\n{", nom);
+	const char *d = strstr(src.CStr(), cle);
+	if (!d)
+		return NkString("");
+	d += strlen(cle);
+	const char *f = strchr(d, '}');
+	NkString r;
+	for (const char *q = d; f && q < f; ++q)
+		r += *q;
+	return r;
+}
+
+static NkString LireNuanceur(NkSLCompiler &c, const NkString &chemin) {
+	NkString s = ReadAll(chemin.CStr());
+	// un alias (ou une variante : des #define puis l'inclusion) nomme un autre nuanceur par son chemin depuis la racine :
+	// son texte prend la place de la ligne, et ses propres « Include/... » se resolvent alors comme les siens
+	const char *kInc = "#include \"Resources/";
+	const NkString::SizeType at = s.Find(kInc);
+	if (at != NkString::npos) {
+		const NkString::SizeType d = at + 10; // apres #include "
+		const NkString::SizeType f = s.Find("\"", d);
+		if (f != NkString::npos) {
+			const NkString autre = s.SubStr(d, f - d);
+			s.Replace(at, f + 1 - at, ReadAll(autre.CStr()).CStr());
+		}
+	}
+	NkVector<NkSLCompileError> err;
+	return c.Preprocess(s, NkString("Resources/NKRenderer/Shaders"), &err);
+}
+
+static void CasBlocsEntreEtages(NkSLCompiler &c) {
+	printf("\n\n=== Les blocs uniformes, identiques entre sommets et fragments (liaison OpenGL) ===\n");
+	const char *mut = getenv("NK_MUTATION_BLOC_ETAGE");
+	const bool mutant = mut && mut[0] == '1';
+	int couples = 0, blocs = 0, faux = 0;
+	NkVector<NkString> dossiers = NkDirectory::GetDirectories("Resources/NKRenderer/Shaders");
+	for (const NkString &d0 : dossiers) {
+		NkString nom = d0;
+		for (NkString::SizeType at = nom.Find("\\"); at != NkString::npos; at = nom.Find("\\"))
+			nom.Replace(at, 1, "/");
+		const char *fin = strrchr(nom.CStr(), '/');
+		const NkString court(fin ? fin + 1 : nom.CStr());
+		NkString bas = court;
+		bas.ToLower();
+		const NkString base = NkString("Resources/NKRenderer/Shaders/") + court + "/NkSL/" + bas;
+		const NkString fv = base + ".vert.nksl", ff = base + ".frag.nksl";
+		if (!NkFile::Exists(fv.CStr()) || !NkFile::Exists(ff.CStr()))
+			continue;
+		const NkSLCompileResult v = c.Compile(LireNuanceur(c, fv), NkSLStage::NK_VERTEX, NkSLTarget::NK_GLSL);
+		const NkSLCompileResult f = c.Compile(LireNuanceur(c, ff), NkSLStage::NK_FRAGMENT, NkSLTarget::NK_GLSL);
+		if (!v.success || !f.success) {
+			++gTotal;
+			++gFail;
+			const NkVector<NkSLCompileError> &er = v.success ? f.errors : v.errors;
+			printf("  [FAIL] %s : l'etage %s ne se traduit pas en GLSL (%s)\n", court.CStr(),
+				   v.success ? "fragment" : "sommet", er.Empty() ? "sans message" : er[0].message.CStr());
+			continue;
+		}
+		++couples;
+		// chaque bloc « uniform Nom\n{ » du sommet
+		for (const char *q = strstr(v.source.CStr(), "uniform "); q; q = strstr(q + 1, "uniform ")) {
+			char nb[128];
+			int n = 0;
+			const char *r = q + 8;
+			while (n < 127 && *r && *r != '\n' && *r != ' ' && *r != ';')
+				nb[n++] = *r++;
+			nb[n] = 0;
+			if (r[0] != '\n' || r[1] != '{')
+				continue; // une texture, pas un bloc
+			NkString a = CorpsDuBloc(v.source, nb);
+			const NkString b = CorpsDuBloc(f.source, nb);
+			if (b.Empty())
+				continue; // le fragment ne declare pas ce bloc
+			if (mutant && a.Size() > 4)
+				a.Resize(a.Size() - 4);
+			++blocs;
+			++gTotal;
+			if (strcmp(a.CStr(), b.CStr()) != 0) {
+				++gFail;
+				++faux;
+				printf("  [FAIL] %s : le bloc %s differe entre les deux etages (%u et %u octets) : OpenGL ne lie pas\n",
+					   court.CStr(), nb, (unsigned)a.Size(), (unsigned)b.Size());
+			}
+		}
+	}
+	++gTotal;
+	if (couples < 20 || blocs < 20) { // le temoin du banc : un dossier introuvable ne doit pas rendre vert
+		++gFail;
+		printf("  [FAIL] seulement %d couples et %d blocs compares\n", couples, blocs);
+	} else
+		printf("  %s %d couples, %d blocs communs compares, %d differents\n", faux ? "[..]" : "[OK]", couples, blocs, faux);
+}
+
 int main() {
 	NkSLCompiler c;
 
@@ -289,6 +469,10 @@ int main() {
 	CasIndiceMatrice(c, NkSLTarget::NK_HLSL_DX12, "DX12"); // (15/12/2026, rendu-tr-socle-10)
 	CasAtan(c, NkSLTarget::NK_HLSL_DX11, "DX11"); // (15/12/2026, rendu-tr-socle-10)
 	CasAtan(c, NkSLTarget::NK_HLSL_DX12, "DX12");
+	CasEchantillonneur(c); // (15/12/2026, rendu-tr-socle-11)
+	CasChargeMs(c, NkSLTarget::NK_HLSL_DX11, "DX11");
+	CasChargeMs(c, NkSLTarget::NK_HLSL_DX12, "DX12");
+	CasBlocsEntreEtages(c);
 
 	// LE VERDICT. Avant le 22/08 cette ligne était « return 0; » : le banc
 	// affichait success=0 deux fois et rendait « tout va bien ».

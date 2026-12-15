@@ -313,6 +313,8 @@ namespace nkentseu {
 			// (trr25) l'encodage : 1 (lineaire, la chaine sRGB) n'appelle aucune puissance (la table d'avant, au bit)
 			const bool encodee = gammaCouleur > 1e-3f && Abs(gammaCouleur - 1.f) > 1e-6f;
 			const float32 g = encodee ? gammaCouleur : 1.f;
+			// (15/12/2026, A1-bis) la vraie courbe sRGB (pp_tonemap, gamma > 8,5) : Decoder et Encoder, pas une puissance
+			const bool srgb = gammaCouleur > 8.5f;
 			const float32 m = (float32)(taille - 1u);
 			for (uint32 b = 0; b < taille; ++b)
 				for (uint32 gv = 0; gv < taille; ++gv)
@@ -322,12 +324,12 @@ namespace nkentseu {
 							if (indexRacine && !EtalonnageMutation()) // (contre-epreuve : la racine oubliee a la cuisson)
 								c[k] = c[k] * c[k];
 							if (encodee && c[k] > 0.f)
-								c[k] = math::NkPow(c[k], g);
+								c[k] = srgb ? Decoder(c[k]) : math::NkPow(c[k], g);
 						}
 						NkEtalonnerCouleur(e, table, c);
 						if (encodee)
 							for (uint32 k = 0; k < 3u; ++k)
-								c[k] = c[k] > 0.f ? math::NkPow(c[k], 1.f / g) : 0.f;
+								c[k] = c[k] > 0.f ? (srgb ? Encoder(c[k]) : math::NkPow(c[k], 1.f / g)) : 0.f;
 						float32 *o = sortie + ((usize)(b * taille + gv) * taille + r) * 4u;
 						o[0] = c[0];
 						o[1] = c[1];
@@ -923,6 +925,31 @@ namespace nkentseu {
 				}
 				verdict(cuitG && pireG <= 0.01f, "encodage gamma 2,2 : table(encodee) = encode(etalonne) (<= 0,01)", (float64)pireG,
 						0.01);
+				// (15/12/2026, A1-bis) la meme loi sous la vraie courbe sRGB (kNkGammaSortieSrgb). TEMOIN : la table cuite en
+				// puissance 2,2 et lue par une couleur sRGB doit s'en ecarter davantage (sinon ce critere ne verrait rien).
+				const bool cuitS = NkEtalonnageCuire(w, nullptr, n, t.Data(), kNkGammaSortieSrgb, false);
+				NkVector<float32> tP;
+				tP.Resize((usize)n * n * n * 4u);
+				const bool cuitP = NkEtalonnageCuire(w, nullptr, n, tP.Data(), 2.2f, false);
+				float32 pireS = 0.f, pireP = 0.f;
+				for (uint32 i = 1; i < 60u; ++i) {
+					const float32 lin[3] = {(float32)i / 600.f, (float32)((i * 7u) % 60u) / 600.f, (float32)((i * 13u) % 60u) / 600.f};
+					float32 encS[3], encP[3], dir[3] = {lin[0], lin[1], lin[2]};
+					for (uint32 k = 0; k < 3u; ++k)
+						encS[k] = encP[k] = Encoder(lin[k]);
+					NkEtalonnageLireTable(t.Data(), n, encS, false);
+					NkEtalonnageLireTable(tP.Data(), n, encP, false);
+					NkEtalonnerCouleur(w, nullptr, dir);
+					for (uint32 k = 0; k < 3u; ++k) {
+						const float32 attendu = Encoder(dir[k]);
+						pireS = Abs(encS[k] - attendu) > pireS ? Abs(encS[k] - attendu) : pireS;
+						pireP = Abs(encP[k] - attendu) > pireP ? Abs(encP[k] - attendu) : pireP;
+					}
+				}
+				verdict(cuitS && pireS <= 0.01f, "encodage sRGB vrai, ombres (< 0,1) : table(encodee) = encode(etalonne) (<= 0,01)",
+						(float64)pireS, 0.01);
+				verdict(cuitP && pireP > pireS, "temoin : la table en puissance lue en sRGB s'ecarte davantage", (float64)pireP,
+						(float64)pireS);
 				// le traceur final : neutre -> aucune table ; un preregle -> 33^3 ; « forcer » -> l'identite ; neutre de
 				// nouveau -> retiree (le rechargement) ; une avalanche de poses : la derniere compte
 				NkVector<float32> tt;

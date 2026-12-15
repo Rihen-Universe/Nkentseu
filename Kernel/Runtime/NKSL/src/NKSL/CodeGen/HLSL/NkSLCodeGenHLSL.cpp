@@ -412,6 +412,64 @@ namespace nkentseu {
 		}
 	}
 
+	// =============================================================================
+	// (15/12/2026, rendu-tr-socle-11) L'ECHANTILLONNEUR DU MATERIAU SOUS DX11 (arbitrage du coordinateur). Toute texture
+	// « wrap » lisait le bassin (s12, lineaire, repetition) : l'echantillonneur que le moteur donne avec la texture (son
+	// anisotropie, son adressage, son biais de mip) n'etait lu par personne, alors que Vulkan, la reference, le lit. Le
+	// hall sous NK_ANISOTROPIE=16 n'avait que 63,5 % de ses pixels a 1/255 de Vulkan. Regle :
+	//  - une texture 2D de la classe « wrap », au binding < 12, hors calcul : son propre echantillonneur, registre
+	//    s<binding> (NkDirectX11CommandBuffer::BindDescriptorSet y lie celui du descripteur, ou celui du bassin s'il n'y
+	//    en a pas : l'image d'avant) ;
+	//  - les autres (cube, volume, comparaison, « clamp », binding >= 12, nuanceur de calcul) : le bassin, comme avant
+	//    (16 registres au plus).
+	//  - une texture passee a une fonction (sampler2D t) emporte son echantillonneur : deux parametres (t, t_smp), comme
+	//    le generateur DX12.
+	// NK_MUTATION_BASSIN=1 : la contre-epreuve, l'ancienne traduction (le bassin partout).
+	// =============================================================================
+	static bool NkSL_MutationBassin() {
+		static const bool sMut = [] {
+			const char *m = env::GetEnvVar("NK_MUTATION_BASSIN");
+			return m && m[0] == '1';
+		}();
+		return sMut;
+	}
+
+	bool NkSLCodeGenHLSL::EchantillonneurPropre(NkSLVarDeclNode *v) const {
+		if (!v || !v->type || mStage == NkSLStage::NK_COMPUTE || NkSL_MutationBassin())
+			return false;
+		return v->type->baseType == NkSLBaseType::NK_SAMPLER2D && v->binding.HasBinding() && v->binding.binding >= 0 &&
+			   v->binding.binding < kNkSLSamplerPoolBase && NkSL_SamplerPoolSlot(v) == 0;
+	}
+
+	NkString NkSLCodeGenHLSL::NomEchantillonneur(const NkString &texObj) const {
+		NkString nom = texObj; // copie : ToLower change l'objet
+		nom.ToLower();
+		for (const NkString &p : mTexParams)
+			if (p == nom)
+				return nom + "_smp";
+		const NkString base = NkSL_StripTexSuffix(nom);
+		for (auto *v : mUniforms) {
+			if (!v || !v->type || !NkSLTypeIsSampler(v->type->baseType))
+				continue;
+			NkString vn = v->name;
+			vn.ToLower();
+			if (vn == base)
+				return EchantillonneurPropre(v) ? base + "_smp" : NkSL_PoolSamplerName(mUniforms, texObj);
+		}
+		return NkSL_PoolSamplerName(mUniforms, texObj);
+	}
+
+	// Vrai si l'argument i de l'appel va a un parametre sampler2D d'une fonction du programme (qui en attend donc deux).
+	bool NkSLCodeGenHLSL::ParametreTexture(const NkString &fonction, uint32 nbArgs, uint32 i) const {
+		if (mStage == NkSLStage::NK_COMPUTE || NkSL_MutationBassin())
+			return false;
+		for (auto *f : mFonctions)
+			if (f && f->name == fonction && (uint32)f->params.Size() == nbArgs && i < nbArgs && f->params[i] &&
+				f->params[i]->type && f->params[i]->type->baseType == NkSLBaseType::NK_SAMPLER2D)
+				return true;
+		return false;
+	}
+
 	NkString NkSLCodeGenHLSL::BuiltinToHLSL(const NkString &name, NkSLStage stage) {
 		// 🔴 COMPARAISON INSENSIBLE A LA CASSE, et ce n'est pas une precaution de
 		// style : le lexer traite `gl_FragCoord` comme un MOT-CLE
@@ -563,6 +621,12 @@ namespace nkentseu {
 	void NkSLCodeGenHLSL::GenProgram(NkSLProgramNode *prog) {
 		// Reset du compteur de binding partage (b/t/s/u) pour ce programme.
 		mReg = 0;
+		// (15/12/2026, rendu-tr-socle-11) les fonctions, pour savoir ou un appel passe aussi l'echantillonneur
+		mTexParams.Clear();
+		mFonctions.Clear();
+		for (auto *child : prog->children)
+			if (child && child->kind == NkSLNodeKind::NK_DECL_FUNCTION)
+				mFonctions.PushBack(static_cast<NkSLFunctionDeclNode *>(child));
 		// Taille de workgroup compute (depuis l'AST), pour [numthreads(...)].
 		mLocalSizeX = prog->localSizeX;
 		mLocalSizeY = prog->localSizeY;
@@ -627,6 +691,11 @@ namespace nkentseu {
 						 texName.CStr(), b);
 				EmitLine(NkString(buf));
 				poolUsed[NkSL_SamplerPoolSlot(v)] = true;
+				// (15/12/2026, rendu-tr-socle-11) l'echantillonneur du descripteur (EchantillonneurPropre)
+				if (EchantillonneurPropre(v)) {
+					nkentseu::NkSnprintf(buf, sizeof(buf), "SamplerState %s_smp : register(s%d);", texName.CStr(), b);
+					EmitLine(NkString(buf));
+				}
 			} else if (NkSLTypeIsImage(v->type->baseType)) {
 				// Storage image (UAV) : RWTexture2D typé selon le format si fourni.
 				int u = v->binding.HasBinding() ? v->binding.binding : mReg++;
@@ -824,6 +893,7 @@ namespace nkentseu {
 		}
 
 		// Fonction régulière
+		mTexParams.Clear(); // (15/12/2026, rendu-tr-socle-11) les textures en parametre de CETTE fonction
 		NkString sig = TypeToHLSL(fn->returnType) + " " + fn->name + "(";
 		for (uint32 i = 0; i < (uint32)fn->params.Size(); i++) {
 			auto *p = fn->params[i];
@@ -845,6 +915,13 @@ namespace nkentseu {
 			sig += TypeToHLSL(p->type);
 			if (!p->name.Empty())
 				sig += " " + p->name.ToLower();
+			// (15/12/2026, rendu-tr-socle-11) une texture emporte son echantillonneur (NomEchantillonneur, GenCall)
+			if (ParametreTexture(fn->name, (uint32)fn->params.Size(), i) && !p->name.Empty()) {
+				NkString pn = p->name;
+				pn.ToLower();
+				sig += ", SamplerState " + pn + "_smp";
+				mTexParams.PushBack(pn);
+			}
 		}
 		sig += ")";
 
@@ -855,6 +932,7 @@ namespace nkentseu {
 		}
 		EmitLine(sig);
 		GenStmt(fn->body);
+		mTexParams.Clear(); // (15/12/2026, rendu-tr-socle-11)
 		EmitNewLine();
 	}
 
@@ -1107,7 +1185,11 @@ namespace nkentseu {
 		for (uint32 i = 0; i < (uint32)call->args.Size(); i++) {
 			if (i > 0)
 				args += ", ";
-			args += GenExpr(call->args[i]);
+			const NkString arg = GenExpr(call->args[i]);
+			args += arg;
+			// (15/12/2026, rendu-tr-socle-11) une texture passee a une fonction du programme emporte son echantillonneur
+			if (ParametreTexture(call->callee, (uint32)call->args.Size(), i))
+				args += ", " + NomEchantillonneur(arg);
 		}
 
 		// texture() / textureSize() — conversion GLSL→HLSL.
@@ -1128,7 +1210,7 @@ namespace nkentseu {
 					break;
 				}
 			}
-			NkString smp = NkSL_PoolSamplerName(mUniforms, texName);
+			NkString smp = NomEchantillonneur(texName);
 			if (isShadow) {
 				// GLSL: texture(sampler2DShadow, vec3(u,v,compareZ)) → float
 				// HLSL: tex.SampleCmpLevelZero(SamplerComparisonState, float2(u,v), compareZ)
@@ -1218,16 +1300,16 @@ namespace nkentseu {
 			}
 			if (isShadow) {
 				NkString coord = GenExpr(call->args[1]);
-				return t + ".SampleCmpLevelZero(" + NkSL_PoolSamplerName(mUniforms, t) + ", (" + coord + ").xy, (" +
+				return t + ".SampleCmpLevelZero(" + NomEchantillonneur(t) + ", (" + coord + ").xy, (" +
 					   coord + ").z)";
 			}
-			return t + ".SampleLevel(" + NkSL_PoolSamplerName(mUniforms, t) + ", " + GenExpr(call->args[1]) + ", " +
+			return t + ".SampleLevel(" + NomEchantillonneur(t) + ", " + GenExpr(call->args[1]) + ", " +
 				   GenExpr(call->args[2]) + ")";
 		}
 		// textureGrad(s, uv, dPdx, dPdy) → s.SampleGrad(poolSmp, uv, dPdx, dPdy)
 		if (name == "textureGrad" && call->args.Size() >= 4) {
 			NkString t = GenExpr(call->args[0]);
-			return t + ".SampleGrad(" + NkSL_PoolSamplerName(mUniforms, t) + ", " + GenExpr(call->args[1]) + ", " +
+			return t + ".SampleGrad(" + NomEchantillonneur(t) + ", " + GenExpr(call->args[1]) + ", " +
 				   GenExpr(call->args[2]) + ", " + GenExpr(call->args[3]) + ")";
 		}
 		// texelFetch(s, coord, lod) → s.Load(int3(coord, lod))  [2D]

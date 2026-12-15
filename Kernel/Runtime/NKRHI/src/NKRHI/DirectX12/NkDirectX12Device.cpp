@@ -3162,9 +3162,140 @@ namespace nkentseu {
 			return false;
 		mFrameData[mFrameIndex].WaitAndReset(mGraphicsQueue.Get());
 		ResetDescriptorRingForFrame(mFrameIndex); // ring de descripteurs : nouvelle frame
+		// (15/12/2026, A3) le chrono GPU : la barriere de cette image est passee, sa tranche est lue puis rouverte
+		if (mChronoTas) {
+			ChronoRecolter(mFrameIndex);
+			mChronoArme[mFrameIndex] = true;
+		}
 		frame.frameIndex = mFrameIndex;
 		frame.frameNumber = mFrameNumber;
 		mBackBufferIdx = mSwapchain->GetCurrentBackBufferIndex();
+		return true;
+	}
+
+	// =============================================================================
+	// (15/12/2026, rendu-tr-socle-3, A3) LE CHRONO GPU DX12 (modele : NkVulkanDevice::VkChronoEcrire / ChronoRecolter)
+	// =============================================================================
+	bool NkDirectX12Device::Dx12ChronoEcrire(ID3D12GraphicsCommandList *cl, uint32 idx, uint32 *tranche) {
+		const uint32 k = idx >> 1;
+		if (cl == nullptr || k >= kNkDx12Chronos || mChronoRefuse || !mDevice || !mGraphicsQueue)
+			return false;
+		if (!mChronoTas) {
+			// la premiere demande cree le tas et le tampon de relecture ; la mesure commence a l'image suivante
+			UINT64 freq = 0;
+			D3D12_QUERY_HEAP_DESC qh{};
+			qh.Type = D3D12_QUERY_HEAP_TYPE_TIMESTAMP;
+			qh.Count = MAX_FRAMES * kNkDx12Chronos * 2u;
+			D3D12_HEAP_PROPERTIES hp{};
+			hp.Type = D3D12_HEAP_TYPE_READBACK;
+			D3D12_RESOURCE_DESC rd{};
+			rd.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+			rd.Width = (UINT64)qh.Count * sizeof(UINT64);
+			rd.Height = 1;
+			rd.DepthOrArraySize = 1;
+			rd.MipLevels = 1;
+			rd.Format = DXGI_FORMAT_UNKNOWN;
+			rd.SampleDesc = {1, 0};
+			rd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+			if (FAILED(mGraphicsQueue->GetTimestampFrequency(&freq)) || freq == 0 ||
+				FAILED(mDevice->CreateQueryHeap(&qh, IID_PPV_ARGS(&mChronoTas))) ||
+				FAILED(mDevice->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
+														IID_PPV_ARGS(&mChronoRelecture)))) {
+				mChronoTas.Reset();
+				mChronoRelecture.Reset();
+				mChronoRefuse = true;
+				NK_DX12_LOG("chrono GPU absent : tas de requetes TIMESTAMP refuse (frequence %llu)\n", (unsigned long long)freq);
+				return false;
+			}
+			mChronoNsParTic = 1e9 / (float64)freq;
+			for (uint32 f = 0; f < MAX_FRAMES; ++f)
+				mChronoArme[f] = false;
+			return false;
+		}
+		const uint32 f = mFrameIndex;
+		if (!mChronoArme[f])
+			return false;
+		const uint64 bit = 1ull << k;
+		const bool fin = (idx & 1u) != 0u;
+		if (fin ? ((mChronoFins[f] & bit) || !(mChronoDebuts[f] & bit)) : (mChronoDebuts[f] & bit))
+			return false;
+		cl->EndQuery(mChronoTas.Get(), D3D12_QUERY_TYPE_TIMESTAMP, f * kNkDx12Chronos * 2u + idx);
+		if (fin)
+			mChronoFins[f] |= bit;
+		else
+			mChronoDebuts[f] |= bit;
+		if (tranche)
+			*tranche = f;
+		return true;
+	}
+
+	void NkDirectX12Device::Dx12ChronoResoudre(ID3D12GraphicsCommandList *cl, uint32 tranche, const uint64 masque[2]) {
+		if (cl == nullptr || !mChronoTas || !mChronoRelecture || tranche >= MAX_FRAMES)
+			return;
+		// des suites contigues de requetes ecrites par CE tampon : une resolution chacune (jamais une requete non ecrite)
+		const uint32 base = tranche * kNkDx12Chronos * 2u;
+		uint32 i = 0;
+		while (i < kNkDx12Chronos * 2u) {
+			if (!(masque[i >> 6] & (1ull << (i & 63u)))) {
+				++i;
+				continue;
+			}
+			uint32 j = i;
+			while (j < kNkDx12Chronos * 2u && (masque[j >> 6] & (1ull << (j & 63u))))
+				++j;
+			cl->ResolveQueryData(mChronoTas.Get(), D3D12_QUERY_TYPE_TIMESTAMP, base + i, j - i, mChronoRelecture.Get(),
+								 (UINT64)(base + i) * sizeof(UINT64));
+			for (uint32 q = i; q < j; ++q)
+				mChronoResolus[tranche][q >> 6] |= 1ull << (q & 63u);
+			i = j;
+		}
+	}
+
+	void NkDirectX12Device::ChronoRecolter(uint32 tranche) {
+		if (tranche >= MAX_FRAMES || !mChronoArme[tranche] || !mChronoRelecture)
+			return;
+		const uint64 complets = mChronoDebuts[tranche] & mChronoFins[tranche];
+		const uint32 base = tranche * kNkDx12Chronos * 2u;
+		if (complets != 0) {
+			D3D12_RANGE lu{(SIZE_T)base * sizeof(UINT64), (SIZE_T)(base + kNkDx12Chronos * 2u) * sizeof(UINT64)};
+			void *p = nullptr;
+			if (SUCCEEDED(mChronoRelecture->Map(0, &lu, &p)) && p) {
+				const UINT64 *v = (const UINT64 *)p + base;
+				for (uint32 k = 0; k < kNkDx12Chronos; ++k) {
+					const uint32 q0 = 2u * k, q1 = 2u * k + 1u;
+					const bool resolus = (mChronoResolus[tranche][q0 >> 6] & (1ull << (q0 & 63u))) &&
+										 (mChronoResolus[tranche][q1 >> 6] & (1ull << (q1 & 63u)));
+					if (!(complets & (1ull << k)) || !resolus || v[q1] < v[q0])
+						continue;
+					if (mChronoResN[k] == kNkDx12ChronoAnneau) { // plein : le plus ancien est perdu
+						mChronoResLu[k] = (mChronoResLu[k] + 1u) % kNkDx12ChronoAnneau;
+						--mChronoResN[k];
+					}
+					const uint32 s = (mChronoResLu[k] + mChronoResN[k]) % kNkDx12ChronoAnneau;
+					// t0 converti seul, la duree a part : un grand compteur de tics ne mange pas la precision de l'ecart
+					mChronoRes[k][s][0] = (uint64)((float64)v[q0] * mChronoNsParTic);
+					mChronoRes[k][s][1] = mChronoRes[k][s][0] + (uint64)((float64)(v[q1] - v[q0]) * mChronoNsParTic);
+					++mChronoResN[k];
+				}
+				D3D12_RANGE rien{0, 0};
+				mChronoRelecture->Unmap(0, &rien);
+			}
+		}
+		mChronoArme[tranche] = false;
+		mChronoDebuts[tranche] = 0;
+		mChronoFins[tranche] = 0;
+		mChronoResolus[tranche][0] = 0;
+		mChronoResolus[tranche][1] = 0;
+	}
+
+	bool NkDirectX12Device::GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) {
+		if (index >= kNkDx12Chronos || mChronoResN[index] == 0)
+			return false;
+		const uint32 s = mChronoResLu[index];
+		t0 = mChronoRes[index][s][0];
+		t1 = mChronoRes[index][s][1];
+		mChronoResLu[index] = (s + 1u) % kNkDx12ChronoAnneau;
+		--mChronoResN[index];
 		return true;
 	}
 

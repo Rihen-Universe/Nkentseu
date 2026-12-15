@@ -229,7 +229,16 @@ namespace nkentseu {
 						const char *m = getenv("NK_MUTATION_INDICE_LIGNE"); // meme regle que le generateur : « 1 »
 						return m != nullptr && m[0] == '1';
 					}();
-					return sMutIndice ? "hlsl11" : "hlsl11c";
+					// (15/12/2026, rendu-tr-socle-11) PALIER « d » : l'echantillonneur du descripteur pour les textures
+					// « wrap » au binding < 12 (NkSLCodeGenHLSL.cpp, EchantillonneurPropre). Une cle par contre-epreuve :
+					// NK_MUTATION_BASSIN=1 rend la traduction « c ». Ancien : return sMutIndice ? "hlsl11" : "hlsl11c";
+					static const bool sMutBassin = [] {
+						const char *m = getenv("NK_MUTATION_BASSIN"); // meme regle que le generateur : « 1 »
+						return m != nullptr && m[0] == '1';
+					}();
+					if (sMutBassin)
+						return sMutIndice ? "hlsl11" : "hlsl11c";
+					return sMutIndice ? "hlsl11di" : "hlsl11d";
 				}
 				case NkGraphicsApi::NK_GFX_API_DX12: {
 					// (15/12/2026, rendu-tr-socle-10) MEME PALIER POUR LE HLSL DX12 : son generateur lit aussi la colonne
@@ -239,7 +248,12 @@ namespace nkentseu {
 						const char *m = getenv("NK_MUTATION_INDICE_LIGNE"); // meme regle que le generateur : « 1 »
 						return m != nullptr && m[0] == '1';
 					}();
-					return sMutIndice12 ? "hlsl12" : "hlsl12c";
+					// (15/12/2026, rendu-tr-socle-11) PALIER « d » : atan(x) a un argument (NkSLCodeGenHLSLDX12.cpp) a ete corrige
+					// SANS monter le palier « c » : le cache servait encore le PBR ecrit avant (atan2 a un argument), que dxc
+					// refuse, et DX12 ne rendait rien. Ancien : return sMutIndice12 ? "hlsl12" : "hlsl12c";
+					// PALIER « e » (meme jour) : texelFetch sur une texture multi-echantillons (Load(int2, echantillon)).
+					// REGLE : tout changement d'un generateur monte le palier de sa cible, dans le MEME lot.
+					return sMutIndice12 ? "hlsl12ei" : "hlsl12e";
 				}
 				case NkGraphicsApi::NK_GFX_API_METAL:
 					// "msl2" (2026-09-30) : le MSL suit desormais NkMslConventions.h ;

@@ -293,6 +293,12 @@ namespace nkentseu {
 				/// NkPostConfig::gamma (la couleur y est encodee x^(1/gamma) avant la table).
 				float32 GammaCouleurLUT() const;
 
+				/// @brief (15/12/2026, A1-bis) LE SEUL ENDROIT qui decide de l'encodage de sortie (p0.y de pp_tonemap).
+				/// 1 : la chaine d'affichage est sRGB (la carte encode) ; kNkGammaSortieSrgb : la vraie courbe sRGB, la
+				/// meme que le traceur (NK_SORTIE_SRGB=1, et seulement si NkPostConfig::gamma vaut 2,2, son defaut) ;
+				/// sinon NkPostConfig::gamma, une puissance (le defaut : les images d'avant, au bit).
+				float32 GammaSortie() const;
+
 			private:
 				NkIDevice *mDevice = nullptr;
 				NkTextureLibrary *mTex = nullptr;

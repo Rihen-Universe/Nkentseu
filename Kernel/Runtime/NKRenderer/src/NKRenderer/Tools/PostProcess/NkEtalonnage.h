@@ -143,6 +143,9 @@ namespace nkentseu {
 
 		/// @brief La taille des tables que cuisent NKCraft et le traceur final (33^3 : celle des fichiers .cube courants).
 		static constexpr uint32 kNkEtalonnageTaille = 33u;
+		/// (15/12/2026, A1-bis) « gamma » = cette valeur : la VRAIE courbe sRGB par morceaux (celle du traceur), pas une
+		/// puissance. Positive et sous 10 : p0.y = gamma + 10 x code de courbe (NkPostProcessStack) la garde entiere.
+		static constexpr float32 kNkGammaSortieSrgb = 9.f;
 
 		/// @brief CUIT l'etalonnage dans une table 3D de `taille`^3 texels RGBA (reels) : la disposition qu'attendent
 		/// pp_tonemap (uColorLUT) et NkEtalonnageLireTable (le rouge varie le plus vite).

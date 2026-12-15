@@ -377,6 +377,15 @@ namespace nkentseu {
 			// (membres de cbuffer prefixes, membres de struct, locales en minuscules, uniformes globales) et des TABLEAUX
 			// de matrices (models[128] : models[i] est une matrice, models[i][j] une colonne). Voir NkSLCodeGenHLSL.cpp.
 			NkVector<NkString> mMatriceIndiceNoms, mMatriceTableauNoms;
+			// (15/12/2026, rendu-tr-socle-11) L'ECHANTILLONNEUR DU MATERIAU : une texture 2D de la classe « wrap » au binding
+			// < 12 lit l'echantillonneur de SON descripteur (<nom>_smp, registre s<binding>), comme Vulkan ; le reste lit le
+			// bassin s12..s15. Voir NkSLCodeGenHLSL.cpp. mTexParams : les parametres sampler2D de la fonction en cours ;
+			// mFonctions : les fonctions du programme (leurs parametres disent ou l'appel passe aussi l'echantillonneur).
+			bool EchantillonneurPropre(NkSLVarDeclNode *v) const;
+			NkString NomEchantillonneur(const NkString &texObj) const;
+			bool ParametreTexture(const NkString &fonction, uint32 nbArgs, uint32 i) const;
+			NkVector<NkString> mTexParams;
+			NkVector<NkSLFunctionDeclNode *> mFonctions;
 			bool mWritesDepth = false;
 			// Vrai pendant le corps de l'entry point quand main retourne une struct
 			// (PS_Output/VS_Output) : un `return;` nu doit devenir `return output;`.

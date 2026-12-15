@@ -23,6 +23,7 @@
 #include "NKRenderer/Tools/PostProcess/NkLireReel.h"	 // (02/12/2026, trr20) RunTAAUInPass sans atof ni atoi
 #include "NKRenderer/Tools/PostProcess/NkPostChoix.h"	 // (02/12/2026, trr21) D1 et D2 : configuration contre variable
 #include "NKMemory/NkUtils.h"							 // (02/12/2026, trr20) memory::NkMemCopy (RunTAAUInPass, sans memcpy)
+#include "NKRenderer/Tools/PostProcess/NkEtalonnage.h" // (15/12/2026, A1-bis) kNkGammaSortieSrgb
 #include "NKRenderer/Tools/PostProcess/NkFilmRendu.h" // (19/11/2026, trr12) l'exposition automatique du mode film
 #include "NKRenderer/Tools/PathTracer/NkSondesIrradiance.h" // (trr25) NkSdVersDemi : la table de l'etalonnage en RGBA16F
 #include "NKPlatform/NkEnv.h"
@@ -125,7 +126,10 @@ void main() {
         hdr += bloom * bloomStr;
     }
     vec3 mapped = ACESFilm(hdr);
-    if (gamma > 1.01) mapped = pow(mapped, vec3(1.0/gamma));
+    if (gamma > 8.5) { // (15/12/2026, A1-bis) la vraie courbe sRGB, comme pp_tonemap.frag.nksl
+        vec3 ton = clamp(mapped, 0.0, 1.0);
+        mapped = mix(ton * 12.92, 1.055 * pow(ton, vec3(1.0/2.4)) - 0.055, step(vec3(0.0031308), ton));
+    } else if (gamma > 1.01) mapped = pow(mapped, vec3(1.0/gamma));
     if (abs(saturation-1.0) > 0.01) {
         float lum = dot(mapped, vec3(0.2126,0.7152,0.0722));
         mapped = clamp(mix(vec3(lum), mapped, saturation), 0.0, 1.0);
@@ -967,7 +971,7 @@ void main() {
 
 			pc.exposure = mCfg.exposure;
 			// Gamma basé sur le format swapchain (sRGB→1.0, UNORM→manuel), cf. ExecuteRHI.
-			pc.gamma = (mDevice && mDevice->IsSwapchainSrgb()) ? 1.0f : mCfg.gamma;
+			pc.gamma = GammaSortie(); // (15/12/2026) avant : 1 si la chaine est sRGB, sinon mCfg.gamma
 			pc.vignetteIntens = mCfg.vignette ? mCfg.vignetteIntens : 0.0f;
 			pc.saturation = mCfg.colorGrading ? mCfg.saturation : 1.0f;
 			pc.bloomStr = mCfg.bloom ? mCfg.bloomStrength : 0.0f;
@@ -1042,7 +1046,7 @@ void main() {
 			// pc.gamma=1.0 ; sinon (UNORM) on applique le gamma manuel. Basé sur le FORMAT
 			// swapchain (réglage global NkSwapchainFormat), PAS sur le backend — sinon VK en
 			// UNORM resterait trop sombre (pas de gamma) vs GL.
-			const bool swapchainSrgb = mDevice && mDevice->IsSwapchainSrgb();
+			// const bool swapchainSrgb = mDevice && mDevice->IsSwapchainSrgb(); // (15/12/2026) dans GammaSortie()
 			// Garde-fou HDR (cf. NkPostConfig::hdrSafetyClamp). Override runtime via
 			// NK_HDR_CLAMP (valeur en float ; "0" ou negatif = desactive). Lu une fois.
 			float32 hdrClamp = mCfg.hdrSafetyClamp;
@@ -1087,7 +1091,7 @@ void main() {
 			// 4 : le Dessine, couleur brute) ; p0.w = saturation + 10 x round(100 x contraste) quand le Personnalise
 			// demande un contraste different de 1 (sinon la saturation seule). NK_RD2_MUTATION=courbe_ignoree (code
 			// toujours 0) et contraste_ignore : contre-epreuves du banc NkRenduDessineProbe.
-			const float32 gammaPc = swapchainSrgb ? 1.0f : mCfg.gamma;
+			const float32 gammaPc = GammaSortie(); // (15/12/2026) avant : swapchainSrgb ? 1.0f : mCfg.gamma
 			float32 codeStyle = 0.f;
 			float32 saturationPc = mCfg.colorGrading ? mCfg.saturation : 1.f;
 			{
@@ -1497,8 +1501,24 @@ void main() {
 
 		float32 NkPostProcessStack::GammaCouleurLUT() const {
 			// la regle de ExecuteRHI (p0.y) et de pp_tonemap (pow seulement si gamma > 1,01)
-			const float32 g = (mDevice && mDevice->IsSwapchainSrgb()) ? 1.0f : mCfg.gamma;
+			const float32 g = GammaSortie();
 			return g > 1.01f ? g : 1.f;
+		}
+
+		float32 NkPostProcessStack::GammaSortie() const {
+			if (mDevice && mDevice->IsSwapchainSrgb())
+				return 1.0f;
+			// (15/12/2026, A1-bis) x^(1/2,2) n'est pas le sRGB : a 0,01 de lumiere il ecrit 31 au lieu de 25 (sur 255), et le
+			// traceur, lui, ecrit la vraie courbe. ETEINTE PAR DEFAUT tant que les nouvelles references ne sont pas
+			// acceptees : NK_SORTIE_SRGB=1 l'allume ; pour en faire le defaut, passer kParDefaut a true (NK_SORTIE_SRGB=0
+			// rendra alors l'ancienne image). Un gamma choisi par l'application (autre que 2,2) reste une puissance.
+			static const bool sSrgb = [] {
+				const bool kParDefaut = false;
+				const char *v = env::GetEnvVar("NK_SORTIE_SRGB");
+				return v && v[0] ? v[0] == '1' : kParDefaut;
+			}();
+			const bool gammaCourant = mCfg.gamma > 2.19f && mCfg.gamma < 2.21f;
+			return sSrgb && gammaCourant ? kNkGammaSortieSrgb : mCfg.gamma;
 		}
 
 		NkTexHandle NkPostProcessStack::RunFXAA(NkICommandBuffer *cmd, NkTexHandle ldr) {

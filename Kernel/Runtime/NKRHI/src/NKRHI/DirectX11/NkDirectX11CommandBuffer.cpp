@@ -326,6 +326,20 @@ namespace nkentseu {
 		constexpr UINT kMaxSamplerSlot = 12; // < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT (16), réserve s12..s15
 		constexpr UINT kMaxSrvSlot = D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT;		 // 128
 		constexpr UINT kMaxCBufSlot = D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT; // 14 (b0..b13)
+		// (15/12/2026, rendu-tr-socle-11) L'ECHANTILLONNEUR DU DESCRIPTEUR en s<binding> (< 12), que les nuanceurs NkSL
+		// lisent pour leurs textures « wrap » (NkSLCodeGenHLSL.cpp, EchantillonneurPropre), comme Vulkan. Sans
+		// echantillonneur fourni : celui du bassin (wrap, s12), donc l'image d'avant. GetDescSet a deja retire ceux
+		// qui sont detruits (VerifierJeu) : aucun pointeur pendant.
+		ID3D11SamplerState *const *bassin = mDev->PoolSamplers();
+		auto lierEchantillonneur = [&](UINT slot, ID3D11SamplerState *ss) {
+			if (slot >= kMaxSamplerSlot)
+				return;
+			ID3D11SamplerState *e = ss ? ss : (bassin ? bassin[0] : nullptr);
+			if (!e)
+				return;
+			mDeferred->VSSetSamplers(slot, 1, &e);
+			mDeferred->PSSetSamplers(slot, 1, &e);
+		};
 		for (uint32 i = 0; i < ds->count; i++) {
 			auto &s = ds->slots[i];
 			UINT slot = s.slot;
@@ -377,6 +391,7 @@ namespace nkentseu {
 						mDeferred->CSSetShaderResources(slot, 1, &s.srv);
 						if (s.uav)
 							mDeferred->CSSetUnorderedAccessViews(slot, 1, &s.uav, nullptr);
+						lierEchantillonneur(slot, nullptr); // (rendu-tr-socle-11) aucun fourni : le bassin
 					}
 					break;
 				case NkDX11DescSet::Slot::Sampler:
@@ -390,8 +405,10 @@ namespace nkentseu {
 						mDeferred->VSSetShaderResources(slot, 1, &s.srv);
 						mDeferred->PSSetShaderResources(slot, 1, &s.srv);
 						mDeferred->CSSetShaderResources(slot, 1, &s.srv);
+						// (15/12/2026, rendu-tr-socle-11) l'echantillonneur du descripteur, lie (voir lierEchantillonneur).
+						// Ancien commentaire : « Sampler par-descripteur ignoré (pool partagé, cf. ci-dessus). »
+						lierEchantillonneur(slot, s.ss);
 					}
-					// Sampler par-descripteur ignoré (pool partagé, cf. ci-dessus).
 					break;
 				default:
 					break;

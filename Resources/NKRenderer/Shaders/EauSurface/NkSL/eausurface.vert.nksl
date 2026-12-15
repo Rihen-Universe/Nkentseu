@@ -18,6 +18,24 @@ uniform CameraUBO {
     float _p0, _p1, _p2;
     mat4  mirrorViewProj;
     vec4  reflectionFlags;
+    // (15/12/2026, rendu-tr-socle-11) LES MEMES MEMBRES QUE LE FRAGMENT (eausurface.frag.nksl), jusqu'a giDrapeaux. Le 09/12,
+    // le fragment seul les avait recus : OpenGL refuse de lier un programme dont un bloc a deux formes, et le reflet des
+    // vitres et de l'eau n'etait plus dessine sous GL (la porte vitree du hall). Vulkan et DirectX ne disaient rien. Garde :
+    // NkSLCheck, CasBlocsEntreEtages. Toute ligne ajoutee au bloc du fragment s'ajoute ici.
+    vec4  viewOpts;
+    vec4  iblColor;
+    vec4  fogColor;
+    vec4  fogParams;
+    vec4  _skyPad[24];
+    vec4  fogHeight;
+    vec4  voxelMin;
+    vec4  voxelMax;
+    vec4  sondeMin;
+    vec4  sondeMax;
+    mat4  ssrPadVue;
+    vec4  ssrPad1;
+    vec4  ssrPad2;
+    vec4  giDrapeaux;
 } uCam;
 
 @binding(set=1, binding=1)

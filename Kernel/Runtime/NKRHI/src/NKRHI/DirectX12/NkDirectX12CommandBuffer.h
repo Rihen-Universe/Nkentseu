@@ -99,8 +99,12 @@ namespace nkentseu {
 			void BeginDebugGroup(const char *name, float r, float g, float b) override;
 			void EndDebugGroup() override;
 			void InsertDebugLabel(const char *name) override;
+			void WriteTimestamp(uint32 idx) override; ///< (15/12/2026, A3) le chrono GPU (NkDirectX12Device::Dx12ChronoEcrire)
 
 		private:
+			// (15/12/2026, A3) les requetes d'horodatage ecrites par CE tampon, resolues a sa fermeture (End)
+			uint64 mChronoMasque[2] = {0, 0};
+			uint32 mChronoTranche = 0;
 			NkDirectX12Device *mDev = nullptr;
 			ComPtr<ID3D12GraphicsCommandList> mCmdList;
 			ComPtr<ID3D12CommandAllocator> mAllocator; // propre (non partagé avec frames)

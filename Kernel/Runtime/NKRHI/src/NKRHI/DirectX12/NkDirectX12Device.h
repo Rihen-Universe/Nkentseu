@@ -377,6 +377,21 @@ namespace nkentseu {
 				return mFrameNumber;
 			}
 
+			// (15/12/2026, rendu-tr-socle-3, A3) LE CHRONO GPU DX12, le contrat de NkVulkanDevice : le tampon de commandes
+			// ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus ancien resultat
+			// disponible du chrono k et le consomme. Un tas de requetes TIMESTAMP (une tranche par image en vol) ; chaque
+			// tampon de commandes RESOUT ses propres requetes a sa fermeture (ResolveQueryData vers un tampon de relecture) ;
+			// la tranche est lue dans BeginFrame, apres l'attente de la barriere de l'image (frequence de la file graphique).
+			// Rien n'est cree tant que personne ne mesure. Avant : aucun horodatage sous DX12.
+			bool GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) override;
+			float32 GetTimestampPeriodNs() override {
+				return 1.f; // les resultats sont deja convertis en nanosecondes (GetTimestampFrequency)
+			}
+			/// NkDirectX12CommandBuffer::WriteTimestamp : vrai si la requete est ecrite (sa tranche rendue dans *tranche)
+			bool Dx12ChronoEcrire(ID3D12GraphicsCommandList *cl, uint32 idx, uint32 *tranche);
+			/// NkDirectX12CommandBuffer::End : resout les requetes ecrites par ce tampon (masque de 128 bits, 2 mots)
+			void Dx12ChronoResoudre(ID3D12GraphicsCommandList *cl, uint32 tranche, const uint64 masque[2]);
+
 			void OnResize(uint32 w, uint32 h) override;
 
 			void *GetNativeDevice() const override {
@@ -614,6 +629,20 @@ namespace nkentseu {
 			uint32 mFrameIndex = 0;
 			uint64 mFrameNumber = 0;
 			UINT64 mFenceValue = 0;
+
+			// (15/12/2026, rendu-tr-socle-3, A3) le chrono GPU : une tranche de requetes par image en vol
+			static constexpr uint32 kNkDx12Chronos = 64;	 ///< chronos (2 requetes chacun) par tranche
+			static constexpr uint32 kNkDx12ChronoAnneau = 8; ///< resultats gardes par chrono entre deux lectures
+			ComPtr<ID3D12QueryHeap> mChronoTas;
+			ComPtr<ID3D12Resource> mChronoRelecture; ///< MAX_FRAMES x 128 x 8 octets, tas READBACK
+			bool mChronoRefuse = false;
+			float64 mChronoNsParTic = 1.0;
+			bool mChronoArme[MAX_FRAMES] = {};									  ///< tranche ouverte dans cette image
+			uint64 mChronoDebuts[MAX_FRAMES] = {}, mChronoFins[MAX_FRAMES] = {}; ///< requetes ecrites, par tranche
+			uint64 mChronoResolus[MAX_FRAMES][2] = {};							  ///< requetes resolues, par tranche
+			uint64 mChronoRes[kNkDx12Chronos][kNkDx12ChronoAnneau][2] = {};
+			uint32 mChronoResN[kNkDx12Chronos] = {}, mChronoResLu[kNkDx12Chronos] = {};
+			void ChronoRecolter(uint32 tranche);
 
 			// Resources
 			NkUnorderedMap<uint64, NkDX12Buffer> mBuffers;
