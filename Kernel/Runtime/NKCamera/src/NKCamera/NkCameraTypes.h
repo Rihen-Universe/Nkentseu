@@ -300,6 +300,57 @@ namespace nkentseu {
 	};
 
 	// ---------------------------------------------------------------------------
+	// NkCameraPermission / NkCameraErrorCode — (15/12/2026, unkeny-photo-1)
+	// ---------------------------------------------------------------------------
+	// `GetLastError()` rend une phrase : bonne pour un journal, inutilisable pour choisir le message à montrer au
+	// joueur. Chaque situation qui mérite SON message porte donc un code.
+	enum class NkCameraPermission : uint32 {
+		NK_CAMERA_PERMISSION_GRANTED = 0,	 ///< accordée, ou sans objet sur cette plateforme
+		NK_CAMERA_PERMISSION_NOT_ASKED,		 ///< jamais demandée
+		NK_CAMERA_PERMISSION_PENDING,		 ///< la question est à l'écran
+		NK_CAMERA_PERMISSION_DENIED,		 ///< refusée : on peut redemander
+		NK_CAMERA_PERMISSION_DENIED_FOREVER, ///< refusée pour de bon : seuls les réglages du téléphone la rendent
+	};
+
+	enum class NkCameraErrorCode : uint32 {
+		NK_CAMERA_ERROR_NONE = 0,
+		NK_CAMERA_ERROR_PERMISSION,	 ///< permission absente
+		NK_CAMERA_ERROR_NO_DEVICE,	 ///< aucune caméra
+		NK_CAMERA_ERROR_BUSY,		 ///< prise par une autre application
+		NK_CAMERA_ERROR_DISABLED,	 ///< coupée par le système (administrateur, interrupteur de vie privée)
+		NK_CAMERA_ERROR_INTERRUPTED, ///< reprise ou débranchée pendant l'usage
+		NK_CAMERA_ERROR_INTERNAL,	 ///< tout le reste ; le détail est dans GetLastError()
+	};
+
+	/// Le mode le plus proche de la taille demandée : l'exact ; sinon, à rapport d'image voisin, le plus petit qui la
+	/// couvre ; sinon le plus proche en surface. Rend -1 si la liste est vide. Prendre « le premier de la liste »,
+	/// comme avant, donnait sur un téléphone la taille maximale du capteur (12 millions de pixels par image).
+	inline int32 NkCameraChooseMode(const NkVector<NkCameraDevice::Mode> &modes, uint32 width, uint32 height) {
+		int32 meilleur = -1;
+		float64 meilleurCout = 0.0;
+		const float64 surface = float64(width) * float64(height);
+		for (usize i = 0; i < modes.Size(); ++i) {
+			const NkCameraDevice::Mode &m = modes[i];
+			if (m.width == 0 || m.height == 0)
+				continue;
+			if (m.width == width && m.height == height)
+				return int32(i);
+			const float64 s = float64(m.width) * float64(m.height);
+			// Écart de surface, plus cher quand le mode est trop petit (on agrandirait) que trop grand.
+			float64 cout = s >= surface ? (s - surface) / (surface + 1.0) : 4.0 * (surface - s) / (surface + 1.0);
+			const float64 croise = float64(m.width) * float64(height) - float64(m.height) * float64(width);
+			const float64 ecart = (croise < 0.0 ? -croise : croise) / (float64(m.height) * float64(height) + 1.0);
+			if (ecart > 0.02)
+				cout += 1.0 + ecart;
+			if (meilleur < 0 || cout < meilleurCout) {
+				meilleur = int32(i);
+				meilleurCout = cout;
+			}
+		}
+		return meilleur;
+	}
+
+	// ---------------------------------------------------------------------------
 	// Callbacks
 	// ---------------------------------------------------------------------------
 	using NkFrameCallback = NkFunction<void(const NkCameraFrame &)>;

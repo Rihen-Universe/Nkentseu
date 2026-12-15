@@ -39,13 +39,17 @@ with project("NKCamera"):
     location(".")
 
     nkentseudependson(
-        ["NKCore", "NKPlatform", "NKMath", "NKMemory", "NKContainers", "NKLogger", "NKThreading", "NKTime", "NKWindow", "NKCanvas", "NKImage", "NKStream"],
+        ["NKCore", "NKPlatform", "NKMath", "NKMemory", "NKContainers", "NKLogger", "NKThreading", "NKTime", "NKWindow", "NKCanvas", "NKImage", "NKStream", "NKFileSystem"],
         selfexport="NKCamera",
         extra_includes=["%{wks.location}/Externals"],
     )
 
     files([
         "src/NKCamera/NkCameraSystem.cpp",
+        # (15/12/2026, unkeny-photo-1) choisir une image et prendre une photo
+        "src/NKCamera/NkPhotoImport.cpp",
+        "src/NKCamera/NkPhotoPicker.cpp",
+        "src/NKCamera/NkPhotoCamera.cpp",
         "src/NKCamera/**.h",
     ])
 
@@ -190,6 +194,8 @@ with project("NKCamera"):
                 "NKImage",
                 "NKCanvas",
                 "NKWindow",
+                "NKStream",
+                "NKFileSystem",
                 "NKLogger",
                 "NKContainers",
                 "NKMemory",

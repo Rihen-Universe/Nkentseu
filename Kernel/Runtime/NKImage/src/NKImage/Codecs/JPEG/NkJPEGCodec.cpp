@@ -251,8 +251,10 @@ namespace nkentseu {
 			uint32 maxcode[18];			// maxcode[l] = code max pour longueur l, pré-shifté à 16 bits
 			int32 delta[17];			// delta[l] = firstsym[l] - firstcode[l]
 			int32 nSyms;				// nombre total de symboles
+			bool valide = false;		// vrai après un Build réussi ; une table absente du fichier ne se lit pas
 
 			bool Build(const uint8 *bits, const uint8 *vIn, int32 nv) noexcept {
+				valide = false;
 				nSyms = nv;
 				if (nv > 256)
 					return false;
@@ -292,6 +294,7 @@ namespace nkentseu {
 							fast[c2 + j] = uint8(i);
 					}
 				}
+				valide = true;
 				return true;
 			}
 	};
@@ -357,6 +360,10 @@ namespace nkentseu {
 
 			// stbi__jpeg_huff_decode — décode un symbole Huffman MSB-first
 			int32 DecodeHuff(const HuffDec &h) noexcept {
+				if (!h.valide) {
+					err = true;
+					return -1;
+				}
 				if (cnt < 16)
 					Grow();
 				if (err)
@@ -1209,10 +1216,14 @@ namespace nkentseu {
 					s.ReadBytes(hv, usize(total));
 
 					if (id < 4) {
-						if (tc == 0)
-							dec.htDC[id].Build(bits, hv, total);
-						else
-							dec.htAC[id].Build(bits, hv, total);
+						// (15/12/2026, unkeny-photo-1) La réponse de Build était jetée : une table invalide (image
+						// abîmée) restait à moitié construite et le décodage lisait hors des tableaux. Elle arrête
+						// maintenant la lecture.
+						HuffDec &table = (tc == 0) ? dec.htDC[id] : dec.htAC[id];
+						if (!table.Build(bits, hv, total)) {
+							jCleanup(dec);
+							return NkImage();
+						}
 					}
 				}
 			}

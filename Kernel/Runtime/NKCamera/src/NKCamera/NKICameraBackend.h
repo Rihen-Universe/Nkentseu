@@ -99,6 +99,31 @@ namespace nkentseu {
 			virtual NkString GetLastError() const = 0;
 
 			// -----------------------------------------------------------------------
+			// Permission, code d'erreur et rotation (15/12/2026, unkeny-photo-1) : facultatifs, les valeurs par
+			// défaut sont celles d'un ordinateur sans permission ni rotation d'écran.
+			// -----------------------------------------------------------------------
+			virtual NkCameraPermission GetPermission() {
+				return NkCameraPermission::NK_CAMERA_PERMISSION_GRANTED;
+			}
+
+			/// Pose la question au joueur, AU MOMENT de s'en servir. Rend tout de suite : la réponse se lit ensuite
+			/// par GetPermission().
+			virtual bool RequestPermission() {
+				return false;
+			}
+
+			virtual NkCameraErrorCode GetErrorCode() const {
+				return GetState() == NkCameraState::NK_CAM_STATE_ERROR ? NkCameraErrorCode::NK_CAMERA_ERROR_INTERNAL
+																	   : NkCameraErrorCode::NK_CAMERA_ERROR_NONE;
+			}
+
+			/// Rotation du DESSIN à l'écran par rapport à la position naturelle de l'appareil (0, 90, 180, 270), au
+			/// sens de Display.getRotation d'Android : l'opposé de la rotation physique.
+			virtual int32 GetDisplayRotation() {
+				return 0;
+			}
+
+			// -----------------------------------------------------------------------
 			// Orientation IMU (optionnel — mobile/XR uniquement)
 			// -----------------------------------------------------------------------
 			virtual bool GetOrientation(NkCameraOrientation &out) {
