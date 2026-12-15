@@ -176,6 +176,7 @@ namespace nkentseu {
 	void NkPhotoCamera::Close() {
 		if (mState != NkPhotoCameraState::NK_PHOTO_CAMERA_CLOSED)
 			Stop();
+		mAutoSuspended = false;
 		mState = NkPhotoCameraState::NK_PHOTO_CAMERA_CLOSED;
 		mError = NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_NONE;
 		mDevices.Clear();
@@ -184,6 +185,7 @@ namespace nkentseu {
 	}
 
 	void NkPhotoCamera::OnPause() {
+		mAutoSuspended = false;
 		// La question de permission met elle-même l'application en pause : elle ne doit pas s'annuler toute seule.
 		if (mState == NkPhotoCameraState::NK_PHOTO_CAMERA_OPENING || mState == NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE) {
 			Stop();
@@ -239,6 +241,19 @@ namespace nkentseu {
 	}
 
 	void NkPhotoCamera::Update() {
+		// Le filet : un jeu qui oublie OnPause ne garde pas la caméra ouverte derrière une autre application. Seule une
+		// pause posée ICI se lève ici ; celle que le jeu a demandée attend son OnResume.
+		const bool derriere = mBackend && mBackend->IsAppInBackground();
+		if (derriere && (mState == NkPhotoCameraState::NK_PHOTO_CAMERA_OPENING || mState == NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE)) {
+			OnPause();
+			mAutoSuspended = true;
+		}
+		else if (!derriere && mAutoSuspended) {
+			mAutoSuspended = false;
+			OnResume();
+		}
+		if (derriere)
+			return; // la question de permission met aussi l'application derrière : sa réponse se lit au retour
 		if (mState == NkPhotoCameraState::NK_PHOTO_CAMERA_ASKING) {
 			switch (mBackend->GetPermission()) {
 				case NkCameraPermission::NK_CAMERA_PERMISSION_GRANTED:

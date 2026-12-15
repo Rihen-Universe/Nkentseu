@@ -123,6 +123,12 @@ namespace nkentseu {
 				return 0;
 			}
 
+			/// Vrai quand le système a mis l'application derrière une autre. NkPhotoCamera ferme alors la caméra
+			/// d'elle-même, même si le jeu oublie OnPause().
+			virtual bool IsAppInBackground() {
+				return false;
+			}
+
 			// -----------------------------------------------------------------------
 			// Orientation IMU (optionnel — mobile/XR uniquement)
 			// -----------------------------------------------------------------------

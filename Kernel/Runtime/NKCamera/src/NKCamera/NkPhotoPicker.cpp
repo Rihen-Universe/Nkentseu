@@ -62,12 +62,126 @@ namespace nkentseu {
 			return NkFile::Move(provisoire.CStr(), final.CStr());
 		}
 
+		bool ParDefaut(const NkPhotoPickRequest &q) noexcept {
+			return q.applyOrientation && q.damaged == NkPhotoDamaged::NK_PHOTO_DAMAGED_REFUSE && q.stripMetadata &&
+				   !q.keepOriginal;
+		}
+
+		// Le système d'un téléphone lit une photo abîmée sans rien en dire (données écrasées, milieu brouillé) : notre
+		// lecture, elle, le sait. Rien n'est gardé de l'image.
+		bool EstAbimee(const NkString &chemin) noexcept {
+			NkPhotoImportOptions options;
+			options.applyOrientation = false;
+			options.maxSide = 64;
+			NkPhotoImportResult image;
+			NkPhotoImportFile(chemin, options, image);
+			return image.damaged;
+		}
+
+		// La demande gardée sur le disque, une ligne par choix. Absente : la demande par défaut. Elle s'écrit toujours,
+		// même par défaut : sans l'original recopié, personne ne pourrait dire au jeu que la photo est abîmée.
+		bool PoserDemande(const NkString &chemin, const NkPhotoPickRequest &q) noexcept {
+			if (NkFile::Exists(chemin.CStr()))
+				NkFile::Delete(chemin.CStr());
+			const NkString texte = NkFormat("{0}\ngrand_cote={1}\nredresser={2}\ngarder_abimee={3}\neffacer_exif={4}\norigine={5}\n",
+											kEntete, q.maxSide, q.applyOrientation ? 1 : 0,
+											q.damaged == NkPhotoDamaged::NK_PHOTO_DAMAGED_KEEP ? 1 : 0, q.stripMetadata ? 1 : 0,
+											q.keepOriginal ? 1 : 0);
+			return NkFile::WriteAllText(chemin.CStr(), texte.CStr());
+		}
+
+		NkPhotoPickRequest LireDemande(const NkString &chemin, const NkString &slot) noexcept {
+			NkPhotoPickRequest q;
+			q.slot = slot;
+			const NkString texte = NkFile::Exists(chemin.CStr()) ? NkFile::ReadAllText(chemin.CStr()) : NkString();
+			const auto valeur = [&texte](const char *nom, int32 defaut) {
+				const NkString cle = NkString("\n") + nom + "=";
+				const usize i = texte.Find(cle.CStr());
+				int32 v = defaut;
+				if (i == NkString::npos || i + cle.Size() >= texte.Size())
+					return defaut;
+				const usize d = i + cle.Size();
+				const usize f = texte.Find('\n', d);
+				const NkString mot = texte.SubStr(d, (f == NkString::npos ? texte.Size() : f) - d);
+				return mot.ToInt(v) ? v : defaut;
+			};
+			const int32 cote = valeur("grand_cote", int32(q.maxSide));
+			q.maxSide = cote >= 0 ? uint32(cote) : q.maxSide;
+			q.applyOrientation = valeur("redresser", 1) != 0;
+			q.damaged = valeur("garder_abimee", 0) != 0 ? NkPhotoDamaged::NK_PHOTO_DAMAGED_KEEP
+														  : NkPhotoDamaged::NK_PHOTO_DAMAGED_REFUSE;
+			q.stripMetadata = valeur("effacer_exif", 1) != 0;
+			q.keepOriginal = valeur("origine", 0) != 0;
+			return q;
+		}
+
+		// Les premiers octets d'un fichier : assez pour reconnaître son format sans le lire en entier.
+		NkVector<nk_uint8> LireDebut(const NkString &chemin) noexcept {
+			NkVector<nk_uint8> tete;
+			NkFile fichier;
+			if (!fichier.Open(chemin.CStr()))
+				return tete;
+			tete.Resize(64);
+			tete.Resize(fichier.Read(tete.Data(), 64));
+			return tete;
+		}
+
+		// Importe UN fichier selon la demande et l'ajoute à `out`. L'état « abîmée » y est noté même après un refus. Le
+		// fichier source n'est que lu.
+		NkPhotoError Importer(const NkString &folder, const NkPhotoPickRequest &request, const NkString &source,
+							  NkPhotoPickResult &out) noexcept {
+			NkPhotoImportOptions options;
+			options.maxSide = request.maxSide;
+			options.applyOrientation = request.applyOrientation;
+			options.damaged = request.damaged;
+			options.stripMetadata = request.stripMetadata;
+			options.keepOriginal = request.keepOriginal;
+			NkPhotoImportResult image;
+			const bool lue = NkPhotoImportFile(source, options, image);
+			if (image.damaged) {
+				out.damaged = true;
+				out.rowsRead = image.rowsRead;
+				out.rowsTotal = image.rowsTotal;
+			}
+			if (!lue)
+				return image.error;
+			if (!NomValide(request.slot) ||
+				(!NkDirectory::Exists(folder.CStr()) && !NkDirectory::CreateRecursive(folder.CStr())))
+				return NkPhotoError::NK_PHOTO_ERROR_WRITE_FAILED;
+			NkString base;
+			uint64 marque = uint64(NkChrono::Now().seconds * 1000.0);
+			do {
+				base = NkFormat("{0}/{1}@{2}", folder, request.slot, marque);
+				++marque;
+			} while (NkFile::Exists((base + ".png").CStr()) || NkFile::Exists((base + ".origine").CStr()) ||
+					 NkFile::Exists((base + ".brute").CStr()));
+			NkPhotoSaveOptions ecriture;
+			ecriture.exif = image.exif; // vide si la demande efface les métadonnées
+			const NkPhotoError ecrit = NkPhotoSave(image.image, base + ".png", ecriture);
+			if (ecrit != NkPhotoError::NK_PHOTO_ERROR_NONE)
+				return ecrit;
+			if (request.keepOriginal) {
+				if (!NkFile::WriteAllBytes((base + ".origine").CStr(), image.original)) {
+					NkFile::Delete((base + ".png").CStr());
+					return NkPhotoError::NK_PHOTO_ERROR_WRITE_FAILED;
+				}
+				out.originals.PushBack(base + ".origine");
+			}
+			out.files.PushBack(base + ".png");
+			return NkPhotoError::NK_PHOTO_ERROR_NONE;
+		}
+
 #if defined(NKENTSEU_PLATFORM_ANDROID)
 
 		// Appelle NkNativeActivity.nkChoisirImage(String dossier, String nom, int grandCote, int combien).
 		class NkSystemPickProvider : public NkIPhotoPickProvider {
 			public:
 				bool Launch(const NkPhotoPickRequest &request, const NkString &folder) override {
+					return Appeler(&request, &folder);
+				}
+
+				/// Sans demande : dit seulement si l'activité de l'application sait ouvrir le sélecteur.
+				static bool Appeler(const NkPhotoPickRequest *request, const NkString *folder) {
 					if (!nk_android_global_app || !nk_android_global_app->activity)
 						return false;
 					ANativeActivity *activite = nk_android_global_app->activity;
@@ -86,11 +200,14 @@ namespace nkentseu {
 						env->ExceptionClear();
 						methode = nullptr;
 					}
-					if (methode) {
-						jstring dossier = env->NewStringUTF(folder.CStr());
-						jstring nom = env->NewStringUTF(request.slot.CStr());
-						parti = env->CallBooleanMethod(activite->clazz, methode, dossier, nom, jint(request.maxSide),
-													   jint(request.maxCount)) == JNI_TRUE;
+					if (methode && !request) {
+						parti = true;
+					}
+					else if (methode) {
+						jstring dossier = env->NewStringUTF(folder->CStr());
+						jstring nom = env->NewStringUTF(request->slot.CStr());
+						parti = env->CallBooleanMethod(activite->clazz, methode, dossier, nom, jint(request->maxSide),
+													   jint(request->maxCount)) == JNI_TRUE;
 						if (env->ExceptionCheck()) {
 							env->ExceptionClear();
 							parti = false;
@@ -161,12 +278,16 @@ namespace nkentseu {
 	NkPhotoPicker::~NkPhotoPicker() = default;
 
 	bool NkPhotoPicker::IsAvailable() {
-		// (15/12/2026) Android et HarmonyOS attendent leur pont : NkNativeActivity.nkChoisirImage et NkHarmonyBridge.ts
-		// ne sont pas encore écrits. On répond non tant que c'est vrai, pour qu'un jeu ne montre pas un bouton mort.
-#if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_LINUX) || defined(NKENTSEU_PLATFORM_WINDOWS)
+		// On répond non là où le sélecteur manque, pour qu'un jeu ne montre pas un bouton mort. Android : oui si
+		// l'activité de l'application est NkNativeActivity (ou une fille), elle seule porte nkChoisirImage.
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+		return NkSystemPickProvider::Appeler(nullptr, nullptr);
+#elif defined(NKENTSEU_PLATFORM_HARMONYOS) // avant Linux, que HarmonyOS définit aussi
+		return NkHarmonyPhotoReady(); // non si l'application n'embarque pas NkHarmonyBridge.ts
+#elif defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_LINUX) || defined(NKENTSEU_PLATFORM_WINDOWS)
 		return true;
 #else
-		return false; // Android, HarmonyOS, iOS, Web
+		return false; // iOS, Web
 #endif
 	}
 
@@ -208,25 +329,22 @@ namespace nkentseu {
 	}
 
 	bool NkPhotoPicker::ImportInto(const NkString &folder, const NkPhotoPickRequest &request, const NkString &source) {
-		NkPhotoImportOptions options;
-		options.maxSide = request.maxSide;
-		NkPhotoImportResult image;
-		if (!NkPhotoImportFile(source, options, image))
-			return WriteRefused(folder, request.slot, image.error);
-		if (!NkDirectory::Exists(folder.CStr()) && !NkDirectory::CreateRecursive(folder.CStr()))
-			return false;
-		NkString cible;
-		uint64 marque = uint64(NkChrono::Now().seconds * 1000.0);
-		do {
-			cible = NkFormat("{0}/{1}@{2}.png", folder, request.slot, marque);
-			++marque;
-		} while (NkFile::Exists(cible.CStr()));
-		const NkPhotoError ecrit = NkPhotoSave(image.image, cible);
-		if (ecrit != NkPhotoError::NK_PHOTO_ERROR_NONE)
-			return WriteRefused(folder, request.slot, ecrit);
-		NkVector<NkString> fichiers;
-		fichiers.PushBack(cible);
-		return WriteChosen(folder, request.slot, fichiers);
+		NkPhotoPickResult une;
+		const NkPhotoError erreur = Importer(folder, request, source, une);
+		NkString corps = erreur == NkPhotoError::NK_PHOTO_ERROR_NONE
+							 ? NkString("etat=choisie\n")
+							 : NkString("etat=refusee\nraison=") + NkPhotoErrorToken(erreur) + "\n";
+		for (const NkString &f : une.files)
+			corps += NkString("image=") + f + "\n";
+		for (const NkString &f : une.originals)
+			corps += NkString("origine=") + f + "\n";
+		if (une.damaged)
+			corps += NkFormat("abimee={0}/{1}\n", une.rowsRead, une.rowsTotal);
+		return PoserResultat(folder, request.slot, corps);
+	}
+
+	NkString NkPhotoPicker::RequestPath(const NkString &folder, const NkString &slot) {
+		return folder + "/" + slot + ".demande";
 	}
 
 	bool NkPhotoPicker::Open(const NkPhotoPickRequest &request) {
@@ -237,6 +355,7 @@ namespace nkentseu {
 		const NkString dossier = GetFolder();
 		mResult = NkPhotoPickResult{};
 		mSlot = request.slot;
+		mWatchLate = false;
 		mError = NkPhotoError::NK_PHOTO_ERROR_NONE;
 		if (!NomValide(request.slot) || dossier.Empty() ||
 			(!NkDirectory::Exists(dossier.CStr()) && !NkDirectory::CreateRecursive(dossier.CStr()))) {
@@ -248,6 +367,11 @@ namespace nkentseu {
 		const NkString ancien = ResultPath(dossier, mSlot);
 		if (NkFile::Exists(ancien.CStr()))
 			NkFile::Delete(ancien.CStr());
+		if (!PoserDemande(RequestPath(dossier, mSlot), request)) {
+			mError = NkPhotoError::NK_PHOTO_ERROR_WRITE_FAILED;
+			mState = NkPhotoPickState::NK_PHOTO_PICK_REFUSED;
+			return false;
+		}
 		if (!mProvider) {
 			mOwned = memory::NkMakeUnique<NkSystemPickProvider>();
 			mProvider = mOwned.Get();
@@ -266,21 +390,21 @@ namespace nkentseu {
 		const NkString dossier = GetFolder();
 		if (mState != NkPhotoPickState::NK_PHOTO_PICK_IDLE || dossier.Empty() || !NomValide(slot))
 			return false;
-		if (!NkFile::Exists(ResultPath(dossier, slot).CStr()))
-			return false;
 		mSlot = slot;
-		mState = NkPhotoPickState::NK_PHOTO_PICK_WAITING;
-		return ReadResult();
+		mWatchLate = !ReadResult();
+		return !mWatchLate;
 	}
 
 	void NkPhotoPicker::Update() {
-		if (mState != NkPhotoPickState::NK_PHOTO_PICK_WAITING)
+		const bool attend = mState == NkPhotoPickState::NK_PHOTO_PICK_WAITING;
+		if (!attend && !(mWatchLate && mState == NkPhotoPickState::NK_PHOTO_PICK_IDLE))
 			return;
 		const float64 t = NkChrono::Now().seconds;
 		if (t < mNextPoll)
 			return;
-		mNextPoll = t + 0.1; // dix regards par seconde suffisent à un choix humain
-		ReadResult();
+		mNextPoll = t + (attend ? 0.1 : 0.5); // dix regards par seconde suffisent à un choix humain
+		if (ReadResult())
+			mWatchLate = false;
 	}
 
 	bool NkPhotoPicker::ReadResult() {
@@ -296,6 +420,7 @@ namespace nkentseu {
 		NkString raison;
 		bool entete = false;
 		bool dehors = false;
+		NkVector<NkString> brutes;
 		usize debut = 0;
 		while (debut < texte.Size()) {
 			usize fin = texte.Find('\n', debut);
@@ -311,15 +436,79 @@ namespace nkentseu {
 				etat = ligne.SubStr(5);
 			else if (ligne.StartsWith("raison="))
 				raison = ligne.SubStr(7);
-			else if (ligne.StartsWith("image=")) {
-				const NkString f = ligne.SubStr(6);
+			else if (ligne.StartsWith("image=") || ligne.StartsWith("origine=") || ligne.StartsWith("brute=")) {
+				const bool image = ligne.StartsWith("image=");
+				const bool origine = ligne.StartsWith("origine=");
+				const NkString f = ligne.SubStr(origine ? 8 : 6);
 				// Une image rendue vit dans le dossier privé, ou elle n'est pas rendue.
 				const NkString attendu = dossier + "/" + mSlot + "@";
 				if (!f.StartsWith(attendu.CStr()) || f.Find("..") != NkString::npos)
 					dehors = true;
-				else if (NkFile::Exists(f.CStr()))
+				else if (!NkFile::Exists(f.CStr()))
+					continue;
+				else if (image)
 					mResult.files.PushBack(f);
+				else if (origine)
+					mResult.originals.PushBack(f);
+				else
+					brutes.PushBack(f);
 			}
+			else if (ligne.StartsWith("abimee=")) {
+				const usize barre = ligne.Find('/');
+				int32 lues = 0;
+				int32 total = 0;
+				if (barre != NkString::npos && barre > 7) {
+					ligne.SubStr(7, barre - 7).ToInt(lues);
+					ligne.SubStr(barre + 1).ToInt(total);
+				}
+				mResult.damaged = true;
+				mResult.rowsRead = lues > 0 ? uint32(lues) : 0;
+				mResult.rowsTotal = total > 0 ? uint32(total) : 0;
+			}
+		}
+		// Le pont du téléphone a recopié l'original sans y toucher : c'est ici que la demande s'applique, par le même
+		// code que sur ordinateur. HEIC et AVIF, que seul le système sait lire, gardent l'image qu'il a rendue.
+		if (entete && !dehors && !brutes.Empty()) {
+			const NkPhotoPickRequest demande = LireDemande(RequestPath(dossier, mSlot), mSlot);
+			for (const NkString &brute : brutes) {
+				const NkVector<nk_uint8> tete = LireDebut(brute);
+				const NkPhotoFormat format = NkPhotoProbe(tete.Data(), tete.Size()).format;
+				// L'image que le système a tirée du MÊME choix porte le même nom, avec une autre extension.
+				const NkString base = brute.SubStr(0, brute.RFind('.') + 1);
+				bool rendue = false;
+				for (const NkString &f : mResult.files)
+					rendue = rendue || f.StartsWith(base.CStr());
+				bool celleDuSysteme =
+					format == NkPhotoFormat::NK_PHOTO_FORMAT_HEIF || format == NkPhotoFormat::NK_PHOTO_FORMAT_TIFF;
+				// Demande par défaut : son image est déjà la bonne, sauf si le JPEG est abîmé et qu'il ne l'a pas dit.
+				if (!celleDuSysteme && rendue && ParDefaut(demande))
+					celleDuSysteme = format != NkPhotoFormat::NK_PHOTO_FORMAT_JPEG || !EstAbimee(brute);
+				NkPhotoError erreur = NkPhotoError::NK_PHOTO_ERROR_NONE;
+				if (!celleDuSysteme) {
+					erreur = Importer(dossier, demande, brute, mResult);
+					// Trop grande pour notre lecture entière, mais le système a su la réduire en lisant : on garde la sienne.
+					celleDuSysteme = rendue && erreur == NkPhotoError::NK_PHOTO_ERROR_TOO_LARGE;
+				}
+				if (celleDuSysteme) {
+					if (demande.keepOriginal)
+						mResult.originals.PushBack(brute);
+					else
+						NkFile::Delete(brute.CStr());
+					continue;
+				}
+				NkVector<NkString> restent;
+				for (const NkString &f : mResult.files) {
+					if (f.StartsWith(base.CStr()))
+						NkFile::Delete(f.CStr());
+					else
+						restent.PushBack(f);
+				}
+				mResult.files = restent;
+				NkFile::Delete(brute.CStr());
+				if (erreur != NkPhotoError::NK_PHOTO_ERROR_NONE)
+					raison = NkPhotoErrorToken(erreur);
+			}
+			etat = mResult.files.Empty() ? "refusee" : "choisie";
 		}
 		if (entete && etat == "annulee") {
 			mState = NkPhotoPickState::NK_PHOTO_PICK_CANCELLED;
@@ -344,11 +533,14 @@ namespace nkentseu {
 		const NkString dossier = GetFolder();
 		for (const NkString &f : NkDirectory::GetFiles(dossier.CStr(), motif.CStr())) {
 			bool garde = false;
-			for (const NkString &g : mResult.files) {
-				// GetFiles rend des séparateurs de la plateforme : on compare le nom, après le dernier séparateur.
-				const usize a = f.RFind('@');
-				const usize b = g.RFind('@');
-				garde = garde || (a != NkString::npos && b != NkString::npos && f.SubStr(a) == g.SubStr(b));
+			const NkVector<NkString> *const listes[2] = {&mResult.files, &mResult.originals};
+			for (const NkVector<NkString> *liste : listes) {
+				for (const NkString &g : *liste) {
+					// GetFiles rend des séparateurs de la plateforme : on compare le nom, après le dernier séparateur.
+					const usize a = f.RFind('@');
+					const usize b = g.RFind('@');
+					garde = garde || (a != NkString::npos && b != NkString::npos && f.SubStr(a) == g.SubStr(b));
+				}
 			}
 			if (!garde)
 				NkFile::Delete(f.CStr());

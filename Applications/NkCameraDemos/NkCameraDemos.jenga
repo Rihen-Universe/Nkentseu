@@ -106,7 +106,9 @@ with project("NkCameraDemos"):
     with filter("system:HarmonyOS"):
         usetoolchain("ohos-ndk")
         # camera2ndk / mediandk retires (Android-only) ; log -> hilog_ndk.z.
-        links(["hilog_ndk.z", "EGL", "GLESv3"])
+        # (15/12/2026) les bibliotheques de la camera HarmonyOS : voir _HARMONY_CAMERA de NKCamera.jenga.
+        links(["hilog_ndk.z", "EGL", "GLESv3", "ohcamera", "ohimage", "image_receiver", "native_buffer",
+               "ace_napi.z"])
         harmonybundlename("com.nkentseu.nkcamerademos")
         harmonyminsdk(12)
         harmonytargetapi(12)

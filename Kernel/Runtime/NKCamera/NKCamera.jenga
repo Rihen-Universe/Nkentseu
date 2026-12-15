@@ -21,6 +21,7 @@ Ce module expose notamment :
 from Jenga import *
 from jengaconfig import *
 
+import os
 import shutil
 import subprocess
 
@@ -32,6 +33,10 @@ if PkgExists("libdecor-0"):
     _WAYLAND_LINKS.append("decor-0")
     _WAYLAND_TEST_LINKS.append("decor-0")
     _WAYLAND_DEFINES.append("NKENTSEU_WAYLAND_LIBDECOR")
+
+# Une bibliotheque statique ne lie rien : l'application HarmonyOS qui se sert de NKCamera repete cette liste.
+# Ni ability_access_control ni native_display_manager : l'emulateur (API 12) ne les a pas, l'application n'y partirait pas.
+_HARMONY_CAMERA = ["ohcamera", "ohimage", "image_receiver", "native_buffer", "ace_napi.z"]
 
 with project("NKCamera"):
     language("C++")
@@ -138,9 +143,10 @@ with project("NKCamera"):
         pchheader("")
         pchsource("")
         usetoolchain("ohos-ndk")
-        # Backend camera OHOS via #ifdef (pas de fichier dedie pour l'instant).
-        # camera2ndk / mediandk retires (specifiques Android).
-        links(["hilog_ndk.z"])
+        # (15/12/2026) La camera (ohcamera), le recepteur d'images et le pont ArkTS du selecteur de photos.
+        # Avant : « Backend camera OHOS via #ifdef (pas de fichier dedie pour l'instant) », links(["hilog_ndk.z"]).
+        files(["src/NKCamera/Backend/NkHarmonyPhotoBridge.cpp"])
+        links(["hilog_ndk.z"] + _HARMONY_CAMERA)
 
     # ===== iOS ====================================================================
     with filter("system:iOS"):
@@ -214,3 +220,64 @@ with project("NKCamera"):
             with filter("system:Linux && options:linux-backend=xlib || system:Linux && !options:linux-backend && !options:headless"):
                 defines(["NKENTSEU_FORCE_WINDOWING_XLIB_ONLY"])
                 links(["pthread", "X11"])
+
+
+# ── L'application d'essai (15/12/2026) ────────────────────────────────────────────────────────────────────────────────
+# Choisir une image et prendre une photo sur un VRAI système (émulateur ou téléphone), sans écran : elle obéit à un
+# fichier. Elle n'existe que si NK_PHOTO_ESSAI=1 : aucune construction ordinaire ne la voit.
+#   NK_PHOTO_ESSAI=1 jenga build --target NkPhotoEssai --platform android --no-cache
+if os.environ.get("NK_PHOTO_ESSAI") == "1":
+    with project("NkPhotoEssai"):
+        windowedapp()
+        language("C++")
+        cppdialect("C++17")
+        location(".")
+        files(["essai/**.cpp"])
+        nkentseudependson(
+            ["NKCamera", "NKEvent", "NKWindow", "NKCanvas", "NKImage", "NKStream", "NKFileSystem", "NKLogger", "NKThreading",
+             "NKTime", "NKMath", "NKContainers", "NKMemory", "NKCore", "NKPlatform"],
+            extra_includes=["%{wks.location}/Externals"],
+        )
+        objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+        targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+        apppublisher("Rihen Universe")
+        appversion("0.1.0")
+        with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+            usetoolchain(TC_WINDOWS)
+            defines(["WIN32_LEAN_AND_MEAN", "_UNICODE", "UNICODE"])
+            links(["winmm", "user32", "gdi32", "opengl32", "dwmapi", "shell32", "mf", "mfplat", "mfreadwrite", "mfuuid",
+                   "uuid", "ole32", "dinput8", "dxguid", "d3d11", "d3d12", "dxgi", "d3dcompiler"])
+        with filter("system:Linux && options:linux-backend=xlib || system:Linux && !options:linux-backend && !options:headless"):
+            usetoolchain("clang-native")
+            defines(["NKENTSEU_FORCE_WINDOWING_XLIB_ONLY"])
+            links(["pthread", "X11", "Xext", "Xrandr", "GL"])
+        with filter("system:Android"):
+            usetoolchain("android-ndk")
+            androidapplicationid("com.nkentseu.nkphotoessai")
+            androidminsdk(24)
+            androidtargetsdk(34)
+            androidcompilesdk(34)
+            androidabis(["x86_64"])
+            androidnativeactivity(True)
+            androidstl("c++_shared")
+            androidpermissions(["android.permission.CAMERA"])
+            androidjavafiles(["%{NKWindow.location}/src/NKWindow/Platform/Android/java/**.java"])
+            androidactivityclass("com.nkentseu.window.NkNativeActivity")
+            links(["android", "log", "EGL", "GLESv3", "camera2ndk", "mediandk", "dl"])
+        with filter("system:HarmonyOS"):
+            pchheader("")
+            pchsource("")
+            usetoolchain("ohos-ndk")
+            harmonybundlename("com.nkentseu.nkphotoessai")
+            harmonyminsdk(12)
+            harmonytargetapi(12)
+            harmonypermissions(["ohos.permission.CAMERA"])
+            links(["hilog_ndk.z", "EGL", "GLESv3"] + _HARMONY_CAMERA)
+        with filter("config:Debug"):
+            defines(["_DEBUG", "DEBUG"])
+            optimize("Off")
+            symbols(True)
+        with filter("config:Release"):
+            defines(["NDEBUG"])
+            optimize("Speed")
+            symbols(False)

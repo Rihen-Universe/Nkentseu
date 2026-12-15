@@ -273,6 +273,8 @@ namespace {
 // symbole, le pointeur est nul et rien ne change (aucune dependance ajoutee).
 // ─────────────────────────────────────────────────────────────────────────────
 extern "C" void NkHarmonyOnNapiInitExtra(napi_env env, napi_value exports) __attribute__((weak));
+// (15/12/2026) Le meme crochet, pour NKCamera (NkHarmonyPhotoBridge.cpp) : le precedent appartient a l'application.
+extern "C" void NkHarmonyOnNapiInitPhoto(napi_env env, napi_value exports) __attribute__((weak));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Pont ArkTS → natif : ce que NkHarmonyBridge.ts appelle
@@ -440,6 +442,8 @@ static napi_value NkHarmonyNapiInit(napi_env env, napi_value exports) {
 		NkHarmonyOnNapiInitExtra(env, exports);
 		NK_HARMONY_BOOTLOG("NkHarmonyNapiInit: exports applicatifs enregistres (hook)");
 	}
+	if (NkHarmonyOnNapiInitPhoto)
+		NkHarmonyOnNapiInitPhoto(env, exports);
 
 	// ── Récupérer l'OH_NativeXComponent depuis exports ───────────────────────
 	// Quand la .so est chargée par un XComponent ArkTS (libraryname), le

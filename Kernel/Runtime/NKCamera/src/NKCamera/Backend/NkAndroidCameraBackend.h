@@ -168,9 +168,11 @@ namespace nkentseu {
 
 				if (mState != NkCameraState::NK_CAM_STATE_CLOSED)
 					StopStreaming();
+				PoserErreur(NkCameraErrorCode::NK_CAMERA_ERROR_INTERNAL); // levée quand le flux part
 
 				if (!HasCameraPermission()) {
 					RequestCameraPermissionOnce();
+					PoserErreur(NkCameraErrorCode::NK_CAMERA_ERROR_PERMISSION);
 					mLastError = "android.permission.CAMERA is not granted. "
 								 "Grant camera permission in Android settings and relaunch stream.";
 					return false;
@@ -178,6 +180,7 @@ namespace nkentseu {
 
 				auto devices = EnumerateDevices();
 				if (devices.Empty()) {
+					PoserErreur(NkCameraErrorCode::NK_CAMERA_ERROR_NO_DEVICE);
 					mLastError = "No Camera2 YUV device exposed by platform. "
 								 "Some emulators (including MEmu variants) do not expose Camera2 for NDK.";
 					return false;
@@ -193,19 +196,12 @@ namespace nkentseu {
 				mHeight = config.height;
 				mFPS = config.fps;
 
-				if (!dev.modes.Empty()) {
-					bool exact = false;
-					for (const auto &mode : dev.modes) {
-						if (mode.width == mWidth && mode.height == mHeight) {
-							exact = true;
-							break;
-						}
-					}
-					if (!exact) {
-						const auto &first = dev.modes[0];
-						mWidth = first.width;
-						mHeight = first.height;
-					}
+				// (15/12/2026) Le premier mode de la liste est la taille maximale du capteur sur bien des téléphones :
+				// douze millions de pixels par image de la vue en direct. On prend le plus proche de la demande.
+				const int32 choix = NkCameraChooseMode(dev.modes, mWidth, mHeight);
+				if (choix >= 0) {
+					mWidth = dev.modes[usize(choix)].width;
+					mHeight = dev.modes[usize(choix)].height;
 				}
 
 				// Ouvrir la caméra
@@ -216,7 +212,9 @@ namespace nkentseu {
 				camera_status_t status =
 					ACameraManager_openCamera(mCameraManager, mCameraId.CStr(), &mDeviceCallbacks, &mCameraDevice);
 				if (status != ACAMERA_OK) {
+					PoserErreur(CodeDuStatut(status));
 					mLastError = NkString("ACameraManager_openCamera failed: ") + CameraStatusToString(status);
+					NKCAM_LOGE("%s", mLastError.CStr());
 					return false;
 				}
 
@@ -228,6 +226,7 @@ namespace nkentseu {
 					return false;
 				}
 
+				mStopping.Store(false);
 				AImageReader_ImageListener listener{};
 				listener.context = this;
 				listener.onImageAvailable = OnImageAvailable;
@@ -333,6 +332,14 @@ namespace nkentseu {
 					mHasFrame = false;
 				}
 
+				// Le pilote a pu refuser pendant l'ouverture (OnDeviceError, sur un autre thread) : ne pas l'effacer.
+				if (mState == NkCameraState::NK_CAM_STATE_ERROR) {
+					const NkCameraErrorCode raison = GetErrorCode();
+					StopStreaming();
+					PoserErreur(raison);
+					return false;
+				}
+				PoserErreur(NkCameraErrorCode::NK_CAMERA_ERROR_NONE);
 				mState = NkCameraState::NK_CAM_STATE_STREAMING;
 				NKCAM_LOGI("Streaming started: %ux%u @%u fps (autofocus %s)", mWidth, mHeight, mFPS,
 						   config.autoFocus ? "actif" : "coupe");
@@ -366,6 +373,11 @@ namespace nkentseu {
 					mCameraDevice = nullptr;
 				}
 				if (mImageReader) {
+					mStopping.Store(true); // voir LireImage : aucune image ne se lit plus, puis la lecture en cours finit
+					AImageReader_setImageListener(mImageReader, nullptr);
+					{
+						threading::NkScopedLock<threading::NkMutex> lecture(mReadMutex);
+					}
 					AImageReader_delete(mImageReader);
 					mImageReader = nullptr;
 				}
@@ -529,7 +541,134 @@ namespace nkentseu {
 				return mLastError;
 			}
 
+			// -----------------------------------------------------------------------
+			// Permission, code d'erreur, rotation d'écran (15/12/2026, unkeny-photo-2)
+			// -----------------------------------------------------------------------
+			/// L'état exact vient de NkNativeActivity (NkPermissionCamera.java). Une application qui garde
+			/// l'activité d'Android ne reçoit pas la réponse : on la lit alors au retour de la fenêtre devant.
+			NkCameraPermission GetPermission() override {
+				jint etat = 0;
+				if (AppelActivite("nkCameraEtat", "()I", false, etat))
+					return etat >= 0 && etat <= 4 ? NkCameraPermission(uint32(etat))
+												  : NkCameraPermission::NK_CAMERA_PERMISSION_DENIED;
+				if (HasCameraPermission())
+					return NkCameraPermission::NK_CAMERA_PERMISSION_GRANTED;
+				if (!mRequestedPermissionPrompt)
+					return NkCameraPermission::NK_CAMERA_PERMISSION_NOT_ASKED;
+				jint devant = 1;
+				AppelActivite("hasWindowFocus", "()Z", true, devant);
+				const bool attend = devant == 0 || NkChrono::Now().seconds - mAskedAt < 1.0;
+				return attend ? NkCameraPermission::NK_CAMERA_PERMISSION_PENDING
+							  : NkCameraPermission::NK_CAMERA_PERMISSION_DENIED;
+			}
+
+			bool RequestPermission() override {
+				jint posee = 0;
+				if (AppelActivite("nkCameraDemander", "()Z", true, posee))
+					return posee != 0;
+				mRequestedPermissionPrompt = false; // l'appelant redemande exprès : la garde « une seule fois » ne vaut pas
+				RequestCameraPermissionOnce();
+				mAskedAt = NkChrono::Now().seconds;
+				return true;
+			}
+
+			NkCameraErrorCode GetErrorCode() const override {
+				return NkCameraErrorCode(uint32(mErrorCode.Load()));
+			}
+
+			/// Display.getRotation : la rotation du dessin, qui redresse l'image du capteur avec son inclinaison.
+			int32 GetDisplayRotation() override {
+				JNIEnv *env = nullptr;
+				bool attache = false;
+				if (!GetJNIEnv(env, attache))
+					return 0;
+				jint quarts = 0;
+				jobject activite = nk_android_global_app->activity->clazz;
+				jobject gestion = AppelObjet(env, activite, "getWindowManager", "()Landroid/view/WindowManager;");
+				jobject ecran = gestion ? AppelObjet(env, gestion, "getDefaultDisplay", "()Landroid/view/Display;") : nullptr;
+				if (ecran) {
+					jclass classe = env->GetObjectClass(ecran);
+					jmethodID methode = env->GetMethodID(classe, "getRotation", "()I");
+					if (methode)
+						quarts = env->CallIntMethod(ecran, methode);
+					env->DeleteLocalRef(classe);
+				}
+				if (env->ExceptionCheck()) {
+					env->ExceptionClear();
+					quarts = 0;
+				}
+				if (ecran)
+					env->DeleteLocalRef(ecran);
+				if (gestion)
+					env->DeleteLocalRef(gestion);
+				if (attache)
+					nk_android_global_app->activity->vm->DetachCurrentThread();
+				return int32(quarts & 3) * 90;
+			}
+
+			/// La colle native (android_native_app_glue) tient l'état de l'activité, écrit par le thread du jeu.
+			bool IsAppInBackground() override {
+				if (!nk_android_global_app)
+					return false;
+				const int32 etat = nk_android_global_app->activityState;
+				return etat == APP_CMD_PAUSE || etat == APP_CMD_STOP;
+			}
+
 		private:
+			void PoserErreur(NkCameraErrorCode code) {
+				mErrorCode.Store(nk_int32(code));
+			}
+
+			static NkCameraErrorCode CodeDuStatut(camera_status_t status) {
+				switch (status) {
+					case ACAMERA_ERROR_CAMERA_IN_USE:
+					case ACAMERA_ERROR_MAX_CAMERA_IN_USE:
+						return NkCameraErrorCode::NK_CAMERA_ERROR_BUSY;
+					case ACAMERA_ERROR_CAMERA_DISABLED:
+						return NkCameraErrorCode::NK_CAMERA_ERROR_DISABLED;
+					case ACAMERA_ERROR_PERMISSION_DENIED:
+						return NkCameraErrorCode::NK_CAMERA_ERROR_PERMISSION;
+					case ACAMERA_ERROR_CAMERA_DISCONNECTED:
+						return NkCameraErrorCode::NK_CAMERA_ERROR_INTERRUPTED;
+					default:
+						return NkCameraErrorCode::NK_CAMERA_ERROR_INTERNAL;
+				}
+			}
+
+			static jobject AppelObjet(JNIEnv *env, jobject objet, const char *nom, const char *signature) {
+				jclass classe = env->GetObjectClass(objet);
+				jmethodID methode = env->GetMethodID(classe, nom, signature);
+				jobject rendu = methode ? env->CallObjectMethod(objet, methode) : nullptr;
+				env->DeleteLocalRef(classe);
+				if (env->ExceptionCheck()) {
+					env->ExceptionClear();
+					return nullptr;
+				}
+				return rendu;
+			}
+
+			/// Appelle une méthode sans argument de l'activité (int ou boolean). false si l'activité ne l'a pas.
+			static bool AppelActivite(const char *nom, const char *signature, bool booleen, jint &rendu) {
+				JNIEnv *env = nullptr;
+				bool attache = false;
+				if (!GetJNIEnv(env, attache))
+					return false;
+				jobject activite = nk_android_global_app->activity->clazz;
+				jclass classe = env->GetObjectClass(activite);
+				jmethodID methode = env->GetMethodID(classe, nom, signature);
+				if (methode)
+					rendu = booleen ? jint(env->CallBooleanMethod(activite, methode)) : env->CallIntMethod(activite, methode);
+				bool fait = methode != nullptr;
+				if (env->ExceptionCheck()) {
+					env->ExceptionClear();
+					fait = false;
+				}
+				env->DeleteLocalRef(classe);
+				if (attache)
+					nk_android_global_app->activity->vm->DetachCurrentThread();
+				return fait;
+			}
+
 			static const char *CameraStatusToString(camera_status_t status) {
 				switch (status) {
 					case ACAMERA_OK:
@@ -663,9 +802,25 @@ namespace nkentseu {
 			// -----------------------------------------------------------------------
 			static void OnImageAvailable(void *ctx, AImageReader *reader) {
 				auto *self = static_cast<NkAndroidCameraBackend *>(ctx);
+				NkCameraFrame frame;
+				if (!self->LireImage(reader, frame))
+					return;
+				if (self->mFrameCb)
+					self->mFrameCb(frame);
+			}
+
+			/// Copie l'image la plus récente. (15/12/2026) Tenue par mReadMutex : AImageReader_delete attend la fin de ce
+			/// thread en tenant son propre verrou, que AImage_delete demande aussi. Fermer la caméra pendant la lecture
+			/// d'une image figeait donc le jeu pour toujours (vu sur l'émulateur en quittant l'application, deux piles qui
+			/// s'attendent). StopStreaming lève mStopping, attend ce verrou, puis détruit : plus aucune image n'est lue.
+			bool LireImage(AImageReader *reader, NkCameraFrame &frame) {
+				threading::NkScopedLock<threading::NkMutex> lecture(mReadMutex);
+				if (mStopping.Load())
+					return false;
+				auto *self = this;
 				AImage *image = nullptr;
 				if (AImageReader_acquireLatestImage(reader, &image) != AMEDIA_OK || !image)
-					return;
+					return false;
 
 				int32_t w = 0, h = 0;
 				AImage_getWidth(image, &w);
@@ -685,7 +840,6 @@ namespace nkentseu {
 				int64_t ts = 0;
 				AImage_getTimestamp(image, &ts);
 
-				NkCameraFrame frame;
 				frame.width = static_cast<uint32>(w);
 				frame.height = static_cast<uint32>(h);
 				frame.format = NkPixelFormat::NK_PIXEL_YUV420;
@@ -763,12 +917,15 @@ namespace nkentseu {
 					self->mLastFrame = frame;
 					self->mHasFrame = true;
 				}
-				if (self->mFrameCb)
-					self->mFrameCb(frame);
+				return true;
 			}
 
 			static void OnDeviceError(void *ctx, ACameraDevice *dev, int error) {
 				auto *self = static_cast<NkAndroidCameraBackend *>(ctx);
+				self->PoserErreur(error == ERROR_CAMERA_IN_USE || error == ERROR_MAX_CAMERAS_IN_USE
+									  ? NkCameraErrorCode::NK_CAMERA_ERROR_BUSY
+								  : error == ERROR_CAMERA_DISABLED ? NkCameraErrorCode::NK_CAMERA_ERROR_DISABLED
+																   : NkCameraErrorCode::NK_CAMERA_ERROR_INTERNAL);
 				self->mLastError = "Camera device error: " + NkString::Fmtf("%d", error);
 				self->mState = NkCameraState::NK_CAM_STATE_ERROR;
 				NKCAM_LOGE("Device error: %d", error);
@@ -776,7 +933,10 @@ namespace nkentseu {
 
 			static void OnDeviceDisconnected(void *ctx, ACameraDevice *dev) {
 				auto *self = static_cast<NkAndroidCameraBackend *>(ctx);
-				self->mState = NkCameraState::NK_CAM_STATE_CLOSED;
+				// (15/12/2026) ERROR et non CLOSED : une autre application a pris la caméra. Le flux ne s'est pas fermé de
+				// lui-même, et l'appelant doit pouvoir le dire au joueur.
+				self->PoserErreur(NkCameraErrorCode::NK_CAMERA_ERROR_INTERRUPTED);
+				self->mState = NkCameraState::NK_CAM_STATE_ERROR;
 				NKCAM_LOGI("Device disconnected");
 			}
 
@@ -867,6 +1027,8 @@ namespace nkentseu {
 			uint32 mFrameIdx = 0;
 			NkString mLastError;
 
+			threading::NkMutex mReadMutex; // tenu pendant la lecture d'une image ; toujours pris AVANT mMutex
+			NkAtomicBool mStopping{false};
 			threading::NkMutex mMutex;
 			NkCameraFrame mLastFrame;
 			bool mHasFrame = false;
@@ -879,6 +1041,8 @@ namespace nkentseu {
 			NkString mVideoRecordPath;
 			NkElapsedTime mRecordStart;
 			bool mRequestedPermissionPrompt = false;
+			float64 mAskedAt = 0.0;		   // instant de la dernière demande (sans NkNativeActivity)
+			NkAtomicInt32 mErrorCode{0};   // NkCameraErrorCode ; écrit aussi par les threads du pilote
 
 			static JNIEnv *sEnv;
 			static jobject sActivity;

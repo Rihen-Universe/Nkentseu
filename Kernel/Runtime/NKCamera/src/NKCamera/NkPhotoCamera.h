@@ -113,6 +113,7 @@ namespace nkentseu {
 			memory::NkUniquePtr<NKICameraBackend> mOwned;
 			NKICameraBackend *mBackend = nullptr;
 			bool mBackendReady = false;
+			bool mAutoSuspended = false; // suspendue par Update(), sans que le jeu l'ait demandé
 
 			NkPhotoCameraConfig mConfig;
 			NkPhotoCameraState mState = NkPhotoCameraState::NK_PHOTO_CAMERA_CLOSED;

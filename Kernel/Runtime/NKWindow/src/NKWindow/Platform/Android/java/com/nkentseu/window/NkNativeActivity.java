@@ -19,6 +19,7 @@ package com.nkentseu.window;
 
 import android.app.NativeActivity;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
@@ -72,6 +73,38 @@ public class NkNativeActivity extends NativeActivity {
                 }
             }
         });
+    }
+
+    // -------------------------------------------------------------------------
+    // Choisir une image, permission de la caméra (15/12/2026) — appelées depuis le natif par NKCamera (NkPhotoPicker,
+    // NkAndroidCameraBackend). La logique est dans NkPhotoChoix et NkPermissionCamera ; ici, seulement le renvoi.
+    // -------------------------------------------------------------------------
+
+    /** Ouvre le sélecteur de photos ; le résultat paraît dans <dossier>/<nom>.choix. Aucune permission. */
+    public boolean nkChoisirImage(String dossier, String nom, int grandCote, int combien) {
+        return NkPhotoChoix.ouvrir(this, dossier, nom, grandCote, combien);
+    }
+
+    /** @return une valeur de NkCameraPermission (C++). */
+    public int nkCameraEtat() {
+        return NkPermissionCamera.etat(this);
+    }
+
+    /** Pose la question de la caméra. @return false si l'application ne déclare pas cette permission. */
+    public boolean nkCameraDemander() {
+        return NkPermissionCamera.demander(this);
+    }
+
+    @Override
+    protected void onActivityResult(int code, int etat, Intent donnees) {
+        if (!NkPhotoChoix.resultat(this, code, etat, donnees))
+            super.onActivityResult(code, etat, donnees);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] reponses) {
+        if (!NkPermissionCamera.resultat(this, code))
+            super.onRequestPermissionsResult(code, permissions, reponses);
     }
 
     // -------------------------------------------------------------------------

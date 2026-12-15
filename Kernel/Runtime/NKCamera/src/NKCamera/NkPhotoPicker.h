@@ -34,11 +34,21 @@ namespace nkentseu {
 			uint32 maxSide = 1024;
 			uint32 maxCount = 1; ///< ordinateur : toujours une à la fois
 			NkString title = "Choisir une image";
+			/// Les corrections, au choix du créateur : voir NkPhotoImportOptions. Par défaut : droite, réduite, sans
+			/// métadonnées, et une photo abîmée est refusée.
+			bool applyOrientation = true;
+			NkPhotoDamaged damaged = NkPhotoDamaged::NK_PHOTO_DAMAGED_REFUSE;
+			bool stripMetadata = true;
+			bool keepOriginal = false; ///< garde aussi une copie des octets d'origine (NkPhotoPickResult::originals)
 	};
 
 	struct NkPhotoPickResult {
 			NkString slot;
-			NkVector<NkString> files; ///< images neuves du dossier privé, droites, réduites, sans métadonnées
+			NkVector<NkString> files;	  ///< images neuves du dossier privé, corrigées selon la demande
+			NkVector<NkString> originals; ///< copies exactes des fichiers choisis, si la demande les voulait
+			bool damaged = false;		  ///< au moins une image est incomplète : rowsRead lignes lues sur rowsTotal
+			uint32 rowsRead = 0;
+			uint32 rowsTotal = 0;
 	};
 
 	/// Ce qui ouvre vraiment le sélecteur. Remplaçable : un banc fournit le sien et n'ouvre aucune fenêtre.
@@ -64,7 +74,10 @@ namespace nkentseu {
 
 			bool Open(const NkPhotoPickRequest &request);
 
-			/// Au démarrage du jeu : reprend un choix fait pendant que l'application était morte. Vrai s'il y en a un.
+			/// Au démarrage du jeu : reprend un choix fait pendant que l'application était morte. Vrai s'il est déjà là.
+			/// Sinon Update() le guette : le système rend la réponse APRÈS le démarrage, une fois l'image décodée, et
+			/// même plus tard si le sélecteur est encore devant. L'état passe alors de IDLE à CHOSEN (ou REFUSED,
+			/// CANCELLED) sans que le jeu ait rouvert le sélecteur ; le bouton du jeu reste utilisable entre-temps.
 			bool Recover(const NkString &slot);
 
 			void Update();
@@ -77,6 +90,12 @@ namespace nkentseu {
 				return mError;
 			}
 
+			/// Après un refus : l'image était-elle abîmée, et combien de lignes se lisaient (« 120 lignes sur 800 ») ?
+			/// Permet de prévenir le joueur, ou de lui proposer de la garder quand même.
+			const NkPhotoPickResult &GetRefusedInfo() const {
+				return mResult;
+			}
+
 			/// Rend le résultat UNE fois et repasse à IDLE ; efface aussi les images remplacées du même nom.
 			bool TakeResult(NkPhotoPickResult &out);
 
@@ -87,7 +106,13 @@ namespace nkentseu {
 			static bool IsAvailable();
 
 			// ── Le fichier de résultat, partagé avec Java et ArkTS ───────────────
+			/// Lignes d'une réponse : etat=choisie|annulee|refusee, raison=<jeton>, image=<chemin> (une par image),
+			/// abimee=<lues>/<total>, origine=<chemin>, et brute=<chemin> : un fichier d'origine que le système du
+			/// téléphone a seulement recopié ; Update() lui applique alors la demande (RequestPath).
 			static NkString ResultPath(const NkString &folder, const NkString &slot);
+			/// La demande, écrite à côté par Open() : le pont du téléphone y voit qu'il doit recopier l'original, et elle
+			/// survit à la mort de l'application pendant le choix.
+			static NkString RequestPath(const NkString &folder, const NkString &slot);
 			static bool WriteChosen(const NkString &folder, const NkString &slot, const NkVector<NkString> &files);
 			static bool WriteCancelled(const NkString &folder, const NkString &slot);
 			static bool WriteRefused(const NkString &folder, const NkString &slot, NkPhotoError error);
@@ -105,6 +130,7 @@ namespace nkentseu {
 			NkPhotoError mError = NkPhotoError::NK_PHOTO_ERROR_NONE;
 			NkPhotoPickResult mResult;
 			float64 mNextPoll = 0.0;
+			bool mWatchLate = false; // Recover() n'a rien trouvé : la réponse peut encore arriver
 	};
 
 } // namespace nkentseu

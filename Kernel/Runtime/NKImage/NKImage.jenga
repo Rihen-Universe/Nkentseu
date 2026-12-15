@@ -149,7 +149,7 @@ with project("NKImage"):
             # ci-dessous a son PROPRE main() : sans cette exclusion, la suite sans nom en
             # lierait DEUX. Mesure sur l arbre fusionne : tests/ porte exactement deux
             # main(), TestMain.cpp et test_texture_bake.cpp.
-            excludefiles(["tests/test_texture_bake.cpp", "tests/test_palette.cpp"])
+            excludefiles(["tests/test_texture_bake.cpp", "tests/test_palette.cpp", "tests/test_jpeg.cpp"])
             # ── FUSION DE feat/svg-codec DANS transit (2026-09-12) : la question de R7 est RESOLUE ──
             # transit gardait excludefiles(TestEXR) parce que TestEXR.cpp portait son propre main().
             # MESURE sur l'arbre fusionne : TestEXR.cpp n'a PLUS de main() -- le commit 86d16f49a
@@ -195,8 +195,10 @@ with project("NKImage"):
 
         # Banc de NK_AREA et de NkImagePalette (04/11/2026) : sous-suite a part, avec le
         # main() fourni par Unitest (la suite sans nom a le sien, dans TestMain.cpp).
+        # (15/12/2026) test_jpeg.cpp y loge aussi : lecture comparée à libjpeg, huit orientations EXIF, marques de reprise.
+        # Une suite à part demanderait une ligne de plus dans les listes dutc/dute de Nkentseu.jenga.
         with test("Palette"):
-            testfiles(["tests/test_palette.cpp"])
+            testfiles(["tests/test_palette.cpp", "tests/test_jpeg.cpp"])
             links([
                 "NKImage",
                 "NKMath",

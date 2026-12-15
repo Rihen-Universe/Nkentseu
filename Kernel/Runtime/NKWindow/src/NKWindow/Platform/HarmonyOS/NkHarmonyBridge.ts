@@ -35,6 +35,7 @@ import display from '@ohos.display';
 import deviceInfo from '@ohos.deviceInfo';
 import inputMethod from '@ohos.inputMethod';
 import { common } from '@kit.AbilityKit';
+import { NkHarmonyPhoto } from './NkHarmonyPhoto';
 
 // Module natif C++ : fourni par l'appelant a init(), jamais importe ici.
 // Le nom de la bibliotheque depend de l'application (librenderdemo.so,
@@ -59,6 +60,7 @@ export class NkHarmonyBridge {
     private static windowStage: window.WindowStage | null = null;
     private static inputController: inputMethod.InputMethodController | null = null;
     private static isPC: boolean = false;
+    private static contexte: common.UIAbilityContext | null = null;
 
     // ── Init ────────────────────────────────────────────────────────────────────
 
@@ -77,6 +79,10 @@ export class NkHarmonyBridge {
         // pont parle dans le vide.
         console.info('[NkBridge] module natif : ' +
             (nativeModule ? JSON.stringify(Object.keys(nativeModule)) : 'ABSENT'));
+
+        // (15/12/2026, unkeny-photo-2) le selecteur de photos et la permission de la camera, avant toute attente.
+        NkHarmonyBridge.contexte = context;
+        NkHarmonyPhoto.installer(context, nkNative);
 
         try {
             NkHarmonyBridge.mainWindow = await stage.getMainWindow();
@@ -130,6 +136,12 @@ export class NkHarmonyBridge {
                 nkNative.onWindowFocusChanged?.(true);
             } else if (evt === window.WindowEventType.WINDOW_INACTIVE) {
                 nkNative.onWindowFocusChanged?.(false);
+            } else if (evt === window.WindowEventType.WINDOW_HIDDEN || evt === window.WindowEventType.WINDOW_SHOWN) {
+                // L'application n'est plus a l'ecran : elle rend la camera (NKCamera, NkPhotoCamera).
+                nkNative.nkPhotoArrierePlan?.(evt === window.WindowEventType.WINDOW_HIDDEN);
+                if (evt === window.WindowEventType.WINDOW_SHOWN && NkHarmonyBridge.contexte) {
+                    NkHarmonyPhoto.relire(NkHarmonyBridge.contexte, nkNative);
+                }
             }
         });
 
@@ -181,11 +193,13 @@ export class NkHarmonyBridge {
             const d = display.getDefaultDisplaySync();
             // Rotation initiale
             nkNative.onOrientationChanged?.(d.rotation * 90);
+            nkNative.nkPhotoRotation?.(d.rotation);
 
             display.on('change', (displayId: number) => {
                 try {
                 const upd = display.getDefaultDisplaySync();
                 nkNative.onOrientationChanged?.(upd.rotation * 90);
+                nkNative.nkPhotoRotation?.(upd.rotation);
                 } catch (_) {}
             });
         } catch (e) {

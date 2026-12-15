@@ -31,6 +31,7 @@ namespace nkentseu {
 					uint32 answerDelay = 2;
 					NkCameraErrorCode openError = NkCameraErrorCode::NK_CAMERA_ERROR_NONE;
 					bool silent = false; ///< s'ouvre, mais ne livre jamais d'image
+					bool background = false; ///< l'application est passée derrière une autre
 			};
 
 			Settings settings;
@@ -187,6 +188,10 @@ namespace nkentseu {
 
 			int32 GetDisplayRotation() override {
 				return settings.displayRotation;
+			}
+
+			bool IsAppInBackground() override {
+				return settings.background;
 			}
 
 			/// Couleur de la scène. X vers la droite, Y vers le HAUT, pour qui regarde dans le même sens que la caméra.

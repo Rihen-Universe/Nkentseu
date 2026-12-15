@@ -30,6 +30,8 @@
 #include "NKCamera/Backend/NkUIKitCameraBackend.h"
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
 #include "NKCamera/Backend/NkAndroidCameraBackend.h"
+#elif defined(NKENTSEU_PLATFORM_HARMONYOS) // avant Linux : HarmonyOS définit AUSSI NKENTSEU_PLATFORM_LINUX
+#include "NKCamera/Backend/NkHarmonyCameraBackend.h"
 #elif defined(NKENTSEU_PLATFORM_LINUX)
 #include "NKCamera/Backend/NkLinuxCameraBackend.h"
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
@@ -53,6 +55,8 @@ namespace nkentseu {
 	using NkCameraBackend = NkUIKitCameraBackend;
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
 	using NkCameraBackend = NkAndroidCameraBackend;
+#elif defined(NKENTSEU_PLATFORM_HARMONYOS)
+	using NkCameraBackend = NkHarmonyCameraBackend;
 #elif defined(NKENTSEU_PLATFORM_LINUX)
 	using NkCameraBackend = NkLinuxCameraBackend;
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
