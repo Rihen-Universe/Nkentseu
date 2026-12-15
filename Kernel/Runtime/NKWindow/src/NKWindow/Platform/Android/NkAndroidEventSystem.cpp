@@ -665,7 +665,14 @@ namespace nkentseu {
 			}
 			case APP_CMD_CONTENT_RECT_CHANGED: {
 				// (10/12/2026, nkora-unkeny-14) la vue de contenu a change de taille : voir NkAndroidSuivreContenu.
-				ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) { NkAndroidSuivreContenu(window, app, id); });
+				// (15/12/2026, nkora-demarrage-3) ET la zone sure relue : les barres qui se cachent (plein écran immersif) changent
+				// le rectangle de contenu, pas la taille de la fenêtre (posée plein écran) ; sans cette relecture, une zone lue
+				// barres encore visibles le restait. NkAndroidOnDisplayChanged n'émet que ce qui change.
+				// Avant : ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) { NkAndroidSuivreContenu(window, app, id); });
+				ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) {
+					NkAndroidSuivreContenu(window, app, id);
+					NkAndroidOnDisplayChanged(window);
+				});
 				break;
 			}
 			case APP_CMD_CONFIG_CHANGED: {

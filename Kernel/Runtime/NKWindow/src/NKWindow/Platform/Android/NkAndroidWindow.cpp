@@ -20,6 +20,7 @@
 
 #include <android/configuration.h>
 #include <android/log.h>
+#include <sys/system_properties.h> // (15/12/2026, nkora-demarrage-3) debug.nkwindow.mutation (zone-sure-stable)
 #include <android/native_window.h>
 #include <android/native_activity.h>
 #include <android/window.h>
@@ -488,6 +489,102 @@ namespace nkentseu {
 		return ok;
 	}
 
+	/// (15/12/2026, nkora-demarrage-3) La contre-épreuve de la zone sure : `adb shell setprop debug.nkwindow.mutation
+	/// zone-sure-stable` AVANT le lancement rend les retraits STABLES (les barres comptées même cachées, le défaut vu sur le
+	/// téléphone de Rodolf). Lue une fois.
+	static bool NkAndroidMutationZoneSureStable() {
+		static int32 cache = -1;
+		if (cache < 0) {
+			char valeur[PROP_VALUE_MAX] = {0};
+			const int lu = __system_property_get("debug.nkwindow.mutation", valeur);
+			const char *attendu = "zone-sure-stable";
+			int32 egal = lu > 0 ? 1 : 0;
+			for (int32 i = 0; egal == 1 && (attendu[i] != '\0' || valeur[i] != '\0'); ++i) {
+				if (attendu[i] != valeur[i]) {
+					egal = 0;
+				}
+			}
+			cache = egal;
+		}
+		return cache == 1;
+	}
+
+	/// (15/12/2026, nkora-demarrage-3) API 30 et plus : les retraits des barres VISIBLES seulement,
+	/// WindowInsets.getInsets(WindowInsets.Type.systemBars()) (une barre cachée compte 0). Faux si l'appel échoue (l'appelant
+	/// reprend alors getSystemWindowInset*).
+	static bool NkAndroidBarresVisibles(JNIEnv *env, jobject insetsObj, jclass insetsClass, NkSafeAreaInsets &barres) {
+		jclass typeClass = env->FindClass("android/view/WindowInsets$Type");
+		if (!typeClass || env->ExceptionCheck()) {
+			env->ExceptionClear();
+			return false;
+		}
+		jmethodID systemBars = env->GetStaticMethodID(typeClass, "systemBars", "()I");
+		if (!systemBars || env->ExceptionCheck()) {
+			env->ExceptionClear();
+			env->DeleteLocalRef(typeClass);
+			return false;
+		}
+		const jint masque = env->CallStaticIntMethod(typeClass, systemBars);
+		env->DeleteLocalRef(typeClass);
+		if (env->ExceptionCheck()) {
+			env->ExceptionClear();
+			return false;
+		}
+		jmethodID getInsets = env->GetMethodID(insetsClass, "getInsets", "(I)Landroid/graphics/Insets;");
+		if (!getInsets || env->ExceptionCheck()) {
+			env->ExceptionClear();
+			return false;
+		}
+		jobject retraits = env->CallObjectMethod(insetsObj, getInsets, masque);
+		if (!retraits || env->ExceptionCheck()) {
+			env->ExceptionClear();
+			return false;
+		}
+		jclass retraitsClass = env->GetObjectClass(retraits);
+		bool ok = retraitsClass != nullptr;
+		if (ok) {
+			const jfieldID haut = env->GetFieldID(retraitsClass, "top", "I");
+			const jfieldID bas = env->GetFieldID(retraitsClass, "bottom", "I");
+			const jfieldID gauche = env->GetFieldID(retraitsClass, "left", "I");
+			const jfieldID droite = env->GetFieldID(retraitsClass, "right", "I");
+			ok = haut && bas && gauche && droite && !env->ExceptionCheck();
+			if (ok) {
+				barres.top = static_cast<float>(env->GetIntField(retraits, haut));
+				barres.bottom = static_cast<float>(env->GetIntField(retraits, bas));
+				barres.left = static_cast<float>(env->GetIntField(retraits, gauche));
+				barres.right = static_cast<float>(env->GetIntField(retraits, droite));
+			}
+			env->ExceptionClear();
+			env->DeleteLocalRef(retraitsClass);
+		}
+		env->DeleteLocalRef(retraits);
+		return ok;
+	}
+
+	/// (15/12/2026, nkora-demarrage-3) Avant l'API 30 : les drapeaux de l'interface système de la fenêtre
+	/// (View.getWindowSystemUiVisibility) ; 0 si l'appel échoue (rien n'est retiré des retraits lus).
+	static int32 NkAndroidVisibiliteSysteme(JNIEnv *env, jobject decorView) {
+		if (!decorView) {
+			return 0;
+		}
+		jclass viewClass = env->GetObjectClass(decorView);
+		if (!viewClass) {
+			return 0;
+		}
+		jmethodID lire = env->GetMethodID(viewClass, "getWindowSystemUiVisibility", "()I");
+		env->DeleteLocalRef(viewClass);
+		if (!lire || env->ExceptionCheck()) {
+			env->ExceptionClear();
+			return 0;
+		}
+		const jint vis = env->CallIntMethod(decorView, lire);
+		if (env->ExceptionCheck()) {
+			env->ExceptionClear();
+			return 0;
+		}
+		return static_cast<int32>(vis);
+	}
+
 	static void NkAndroidUpdateSafeArea(NkWindow &window) {
 		window.mData.mSafeArea = {};
 
@@ -513,6 +610,11 @@ namespace nkentseu {
 		jobject decorView = nullptr;
 		jobject insetsObj = nullptr;
 		jclass insetsClass = nullptr;
+		// (15/12/2026, nkora-demarrage-3) lus dans la boucle, tracés après elle (voir « LA TRACE DE LA ZONE SURE »)
+		const int32 api = app->activity->sdkVersion;
+		const bool stable = NkAndroidMutationZoneSureStable();
+		NkSafeAreaInsets barres{};
+		NkSafeAreaInsets decoupe{};
 
 		do {
 			jmethodID getWindow = env->GetMethodID(actClass, "getWindow", "()Landroid/view/Window;");
@@ -579,10 +681,47 @@ namespace nkentseu {
 				return static_cast<float>(value);
 			};
 
-			window.mData.mSafeArea.top = getInset("getSystemWindowInsetTop");
-			window.mData.mSafeArea.bottom = getInset("getSystemWindowInsetBottom");
-			window.mData.mSafeArea.left = getInset("getSystemWindowInsetLeft");
-			window.mData.mSafeArea.right = getInset("getSystemWindowInsetRight");
+			// (15/12/2026, nkora-demarrage-3) LES BARRES CACHÉES NE COMPTENT PLUS. Rodolf (APK NKORA du 15/12, son téléphone) :
+			// « en haut et en bas les banderoles sont mal faites, trop d'espace » ; sa capture : barres cachées (plein écran
+			// immersif, NkAndroidHideSystemUI), mais l'Accueil retiré d'environ 74 px en haut et 131 px en bas, soit la barre
+			// d'état et la barre de navigation à trois boutons. Cause : getSystemWindowInset* rend les retraits STABLES (les
+			// barres comme si elles étaient visibles) quand la fenêtre porte SYSTEM_UI_FLAG_LAYOUT_STABLE (256, posé par
+			// NkAndroidHideSystemUI) : la règle d'Android 10 et d'avant, gardée par certains constructeurs ; l'émulateur 34
+			// rendait 0 en bas, ce qui la cachait ici. Maintenant : API 30 et plus, getInsets(WindowInsets.Type.systemBars()),
+			// qui ne compte que les barres VISIBLES ; avant 30, getSystemWindowInset* moins les barres que la fenêtre a cachées
+			// (getWindowSystemUiVisibility : FULLSCREEN 4 pour le haut, HIDE_NAVIGATION 2 pour le bas et les côtés). La découpe
+			// (plus bas) reste comptée : l'encoche est réelle, l'interface l'évite. Contre-épreuve : `adb shell setprop
+			// debug.nkwindow.mutation zone-sure-stable` (les retraits stables, getStableInset* : le défaut du téléphone).
+			// Avant :
+			//   window.mData.mSafeArea.top = getInset("getSystemWindowInsetTop");   (de même bottom, left, right)
+			bool lues = false;
+			if (stable) {
+				barres.top = getInset("getStableInsetTop");
+				barres.bottom = getInset("getStableInsetBottom");
+				barres.left = getInset("getStableInsetLeft");
+				barres.right = getInset("getStableInsetRight");
+				lues = true;
+			} else if (api >= 30) {
+				lues = NkAndroidBarresVisibles(env, insetsObj, insetsClass, barres);
+			}
+			if (!lues) {
+				barres.top = getInset("getSystemWindowInsetTop");
+				barres.bottom = getInset("getSystemWindowInsetBottom");
+				barres.left = getInset("getSystemWindowInsetLeft");
+				barres.right = getInset("getSystemWindowInsetRight");
+				if (!stable) {
+					const int32 vis = NkAndroidVisibiliteSysteme(env, decorView);
+					if ((vis & 4) != 0) { // SYSTEM_UI_FLAG_FULLSCREEN : la barre d'état est cachée
+						barres.top = 0.0f;
+					}
+					if ((vis & 2) != 0) { // SYSTEM_UI_FLAG_HIDE_NAVIGATION : la barre de navigation est cachée
+						barres.bottom = 0.0f;
+						barres.left = 0.0f;
+						barres.right = 0.0f;
+					}
+				}
+			}
+			window.mData.mSafeArea = barres;
 
 			// (02/12/2026, unkeny-suite-11) L'image sous la decoupe (cutoutShortEdges) : la zone sure dit OU est la
 			// decoupe (DisplayCutout.getSafeInset*, API 28+), pour que l'interface l'evite. Le plus grand des deux
@@ -620,6 +759,10 @@ namespace nkentseu {
 					const float b = lireDecoupe("getSafeInsetBottom");
 					const float l = lireDecoupe("getSafeInsetLeft");
 					const float r = lireDecoupe("getSafeInsetRight");
+					decoupe.top = t; // (nkora-demarrage-3) pour la trace de la zone sure (plus bas)
+					decoupe.bottom = b;
+					decoupe.left = l;
+					decoupe.right = r;
 					window.mData.mSafeArea.top = t > window.mData.mSafeArea.top ? t : window.mData.mSafeArea.top;
 					window.mData.mSafeArea.bottom = b > window.mData.mSafeArea.bottom ? b : window.mData.mSafeArea.bottom;
 					window.mData.mSafeArea.left = l > window.mData.mSafeArea.left ? l : window.mData.mSafeArea.left;
@@ -629,6 +772,18 @@ namespace nkentseu {
 				env->DeleteLocalRef(cutout);
 			}
 		} while (false);
+		// (15/12/2026, nkora-demarrage-3) LA TRACE DE LA ZONE SURE (logcat, étiquette NkSortie : celle que lisent les bancs de
+		// l'émulateur ; le journal général se tait après le démarrage d'une APK d'expédition), à chaque changement seulement.
+		static NkSafeAreaInsets sDite{-1.0f, -1.0f, -1.0f, -1.0f};
+		const NkSafeAreaInsets &z = window.mData.mSafeArea;
+		if (z.top != sDite.top || z.bottom != sDite.bottom || z.left != sDite.left || z.right != sDite.right) {
+			sDite = z;
+			__android_log_print(ANDROID_LOG_INFO, "NkSortie",
+								"[NKWindow] zone sure lue : haut %d bas %d gauche %d droite %d (barres %d/%d, decoupe %d/%d, api %d, %s)",
+								static_cast<int>(z.top), static_cast<int>(z.bottom), static_cast<int>(z.left), static_cast<int>(z.right),
+								static_cast<int>(barres.top), static_cast<int>(barres.bottom), static_cast<int>(decoupe.top),
+								static_cast<int>(decoupe.bottom), static_cast<int>(api), stable ? "MUTATION zone-sure-stable" : "barres visibles");
+		}
 
 		if (insetsClass) {
 			env->DeleteLocalRef(insetsClass);
