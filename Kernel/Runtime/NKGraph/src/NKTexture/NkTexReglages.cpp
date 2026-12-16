@@ -6,6 +6,7 @@
 // Les reglages vus par quelqu'un (voir NkTexReglages.h) : des donnees et leur lecture.
 
 #include "NKTexture/NkTexReglages.h"
+#include "NKMath/NkFunctions.h"
 #include "NKTexture/NkTexDocument.h"
 
 namespace nkentseu {
@@ -129,6 +130,32 @@ namespace nkentseu {
 			for (uint32 k = 0; k < n.nReglages; ++k)
 				c += n.reglages[k].calque ? 0u : 1u;
 			return c;
+		}
+
+		float32 NkTexPas(const NkTexReglage &r) {
+			const float32 l = r.maxi - r.mini;
+			if (r.genre == NkTexGenre::NK_ENTIER)
+				return 1.f;
+			return l <= 0.3f ? 0.001f : l <= 4.f ? 0.01f : l <= 70.f ? 0.1f : 1.f;
+		}
+		float32 NkTexBorner(const NkTexReglage &r, float32 v, float32 pas) {
+			if (pas > 0.f)
+				v = math::NkFloor(v / pas + 0.5f) * pas;
+			return v < r.mini ? r.mini : v > r.maxi ? r.maxi : v;
+		}
+
+		float32 NkTexHauteurBloc(const NkTexNature &n, bool montres, bool tous) {
+			uint32 k[3];
+			const uint32 c = NkTexPrincipaux(n, k);
+			uint32 vus = 0; // un texte s'ecrit dans le panneau, pas sur le noeud
+			for (uint32 i = 0; i < n.nReglages; ++i)
+				vus += !n.reglages[i].calque && n.reglages[i].genre != NkTexGenre::NK_TEXTE ? 1u : 0u;
+			if (!montres || !c)
+				return NK_TEX_NOEUD_IMAGE;
+			return NK_TEX_NOEUD_IMAGE + NK_TEX_NOEUD_REGLAGE * (float32)(tous ? vus : c) + (vus > c ? NK_TEX_NOEUD_SUITE : 0.f) + 2.f;
+		}
+		float32 NkTexHauteurNoeud(const NkTexNature &n) {
+			return NK_TEX_NOEUD_ENTETE + 8.f + NK_TEX_NOEUD_RANGEE * (float32)(n.nEntrees + n.nSorties) + NkTexHauteurBloc(n, true, false) + 12.f;
 		}
 
 		void NkTexLirePrises(const graph::NkNodeGraph &g, NkNodeId n, NkVector<NkTexPriseImage> &out) {

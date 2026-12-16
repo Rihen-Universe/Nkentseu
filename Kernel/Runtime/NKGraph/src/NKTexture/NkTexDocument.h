@@ -191,6 +191,10 @@ namespace nkentseu {
 				/// Retire un noeud et RECOUD : ce qui l'alimentait alimente ceux qui le lisaient.
 				void Recoudre(graph::NkNodeId n, NkString &rep);
 				void RangerNeufs();
+			public:
+				/// Ecarte les rangees d'un fichier d'avant les reglages sur les noeuds. Vrai : des noeuds ont bouge.
+				bool Desserrer();
+			private:
 				bool Mesurer(const char *quoi, NkString &rep);
 				void Ranger();
 				graph::NkNodeId Exiger(const char *nom, NkString &rep) const;

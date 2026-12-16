@@ -188,6 +188,7 @@ namespace nkentseu {
 			ouvert = true;
 			chemin = NkString(fichier);
 			propositions.Clear();
+			(void)doc.Desserrer(); // un fichier d'avant les reglages sur les noeuds
 			mVersionFichier = doc.Version();
 			Suivre();
 			return Dire(true, NkString("Ouvert : ") + chemin);

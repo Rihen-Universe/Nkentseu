@@ -173,6 +173,61 @@ namespace {
 	}
 
 	/// Ce que l'ecran montre vient du catalogue : des principaux partout, un groupe, aucune cle qui en cache une autre.
+	/// Deux noeuds qui se touchent, chacun a la taille qu'il a avec ses reglages.
+	uint32 Touchent(const graph::NkNodeGraph &g) {
+		uint32 n = 0;
+		for (uint32 i = 0; i < g.RawNodeCount(); ++i)
+			for (uint32 j = i + 1; j < g.RawNodeCount(); ++j) {
+				const graph::NkNode *a = g.RawNodeAt(i), *b = g.RawNodeAt(j);
+				if (!a || !b || !a->alive || !b->alive)
+					continue;
+				const NkTexNature *const ta = NkTexTrouveNature(a->type.CStr()), *const tb = NkTexTrouveNature(b->type.CStr());
+				const float32 ha = ta ? NkTexHauteurNoeud(*ta) : 0.f, hb = tb ? NkTexHauteurNoeud(*tb) : 0.f;
+				const bool x = a->x < b->x + NK_TEX_NOEUD_LARGE && b->x < a->x + NK_TEX_NOEUD_LARGE;
+				n += x && a->y < b->y + hb && b->y < a->y + ha ? 1u : 0u;
+			}
+		return n;
+	}
+	/// Les noeuds portent leurs reglages, donc ils sont plus hauts : rangees, aucune matiere ne les superpose ; et un fichier
+	/// range a l'ancien pas (230 x 250) s'ecarte a l'ouverture sans changer d'ordre ni d'image.
+	void Places() {
+		uint32 serrees = 0;
+		for (uint32 m = 0; m < NkTexModeleCount(); ++m) {
+			const char *const cle = NkTexModeleAt(m).cle;
+			NkTexDocument d;
+			NkString rep;
+			if (!d.Executer((NkString("modele ") + NkString(cle)).CStr(), rep))
+				continue;
+			Verifie(Touchent(d.Graphe()) == 0u, "places : une matiere rangee ne superpose aucun noeud", cle);
+			// l'ancien rangement, rejoue par colonne
+			NkVector<float32> xs, ys;
+			const graph::NkNodeGraph &g = d.Graphe();
+			NkString vieux;
+			for (uint32 i = 0; i < g.RawNodeCount(); ++i) {
+				const graph::NkNode *const n = g.RawNodeAt(i);
+				if (!n || !n->alive)
+					continue;
+				uint32 rang = 0;
+				for (uint32 j = 0; j < g.RawNodeCount(); ++j) {
+					const graph::NkNode *const q = g.RawNodeAt(j);
+					rang += q && q->alive && q->x == n->x && q->y < n->y ? 1u : 0u;
+				}
+				const float32 col = math::NkFloor(n->x / (NK_TEX_NOEUD_LARGE + 70.f) + 0.5f);
+				vieux = vieux + NkString("placer ") + n->label + NkString(" ") + NkTexEcrireNombre(col * 230.f) + NkString(" ") + NkTexEcrireNombre((float32)rang * 250.f) + NkString("\n");
+			}
+			NkString e;
+			(void)d.ExecuterTexte(vieux.CStr(), e);
+			const uint32 avant = Touchent(g);
+			const uint64 image = d.Version();
+			const bool bouge = d.Desserrer();
+			serrees += avant ? 1u : 0u;
+			Verifie(Touchent(g) == 0u && d.Version() == image, "places : un fichier d'avant s'ecarte a l'ouverture", cle);
+			Verifie(!avant || bouge, "places : un fichier serre a bouge", cle);
+			Verifie(!d.Desserrer(), "places : une seconde ouverture ne bouge plus rien", cle);
+		}
+		Verifie(serrees > 5u, "places : l'ancien pas superposait bien des noeuds (sinon ce temoin ne dit rien)");
+	}
+
 	void Catalogue() {
 		for (uint32 i = 0; i < NkTexNatureCount(); ++i) {
 			const NkTexNature &n = NkTexNatureAt(i);
@@ -195,6 +250,7 @@ unsigned BancReglages(unsigned *cas) {
 	sCas = sRouges = 0;
 	Catalogue();
 	ImageUnie();
+	Places();
 	// en escalier : la reference est exacte ; en degrade : entre deux niveaux, un passage
 	ImageVariee("briques", "joint", 0.f, 0.2f, 4, 0.02f);
 	ImageVariee("briques", "colonnes", 1.f, 9.f, 0, 1e-5f);

@@ -1457,18 +1457,51 @@ namespace nkentseu {
 			return false;
 		}
 
-		/// Un noeud ouvert, sa vignette et six prises tiennent dans cette hauteur : deux voisins ne se touchent pas.
-		static constexpr float32 kPasRangee = 250.f;
-		static constexpr float32 kPasColonne = 230.f;
+		// (16/12/2026) un noeud porte ses reglages : il est plus haut, et pas le meme d'un type a l'autre. Chaque colonne
+		// s'empile donc a la hauteur de SES noeuds (avant : un pas unique de 250, et 230 d'une colonne a l'autre).
+		static constexpr float32 kEcartRangee = 36.f;
+		static constexpr float32 kPasColonne = NK_TEX_NOEUD_LARGE + 70.f;
+
+		static float32 HauteurDe(const NkNode &n) {
+			const NkTexNature *t = NatureDe(&n);
+			return t ? NkTexHauteurNoeud(*t) : 200.f;
+		}
+
+		/// Un fichier d'avant les reglages sur les noeuds : ses rangees sont trop serrees. Elles s'ecartent toutes du meme
+		/// rapport, donc l'ordre et les alignements de son auteur restent. Rien d'autre ne change ; rien a annuler.
+		bool NkTexDocument::Desserrer() {
+			float32 fois = 1.f, large = 1.f;
+			for (uint32 i = 0; i < mE.g.RawNodeCount(); ++i)
+				for (uint32 j = 0; j < mE.g.RawNodeCount(); ++j) {
+					const NkNode *a = mE.g.RawNodeAt(i), *b = mE.g.RawNodeAt(j);
+					if (i == j || !a || !b || !a->alive || !b->alive)
+						continue;
+					const float32 dx = b->x - a->x, dy = b->y - a->y, h = HauteurDe(*a) + 16.f;
+					if (dx > -120.f && dx < 120.f && dy >= 120.f && dy < h)
+						fois = math::NkMax(fois, h / dy);
+					if (dy > -60.f && dy < 60.f && dx >= 150.f && dx < NK_TEX_NOEUD_LARGE + 40.f) // deux voisins d'une rangee
+						large = math::NkMax(large, (NK_TEX_NOEUD_LARGE + 40.f) / dx);
+				}
+			if (fois <= 1.f && large <= 1.f)
+				return false;
+			for (uint32 i = 0; i < mE.g.RawNodeCount(); ++i)
+				if (const NkNode *a = mE.g.RawNodeAt(i))
+					if (NkNode *n = a->alive ? mE.g.Find(a->id) : nullptr) {
+						n->x *= large;
+						n->y *= fois;
+					}
+			return true;
+		}
 
 		void NkTexDocument::Ranger() {
 			// la colonne d'un noeud : le plus long chemin qui le mene a un puits
 			NkVector<NkNodeId> o;
 			if (!mE.g.TopoSort(o))
 				return;
-			NkVector<int32> col, rang;
+			NkVector<int32> col;
+			NkVector<float32> bas;
 			col.Resize(o.Size(), 0);
-			rang.Resize(o.Size() + 1, 0);
+			bas.Resize(o.Size() + 1, 0.f);
 			for (usize i = o.Size(); i-- > 0;)
 				for (uint32 l = 0; l < mE.g.LinkCount(); ++l) {
 					const graph::NkLink *k = mE.g.LinkAt(l);
@@ -1481,7 +1514,8 @@ namespace nkentseu {
 			for (usize i = 0; i < o.Size(); ++i) {
 				NkNode *n = mE.g.Find(o[i]);
 				n->x = -kPasColonne * (float32)col[i];
-				n->y = kPasRangee * (float32)rang[(usize)col[i]]++;
+				n->y = bas[(usize)col[i]];
+				bas[(usize)col[i]] += HauteurDe(*n) + kEcartRangee;
 			}
 		}
 
@@ -1496,13 +1530,19 @@ namespace nkentseu {
 				const NkNode *n = mE.g.Find(o[i]);
 				if (n->x == 0.f && n->y == 0.f && !Est(n->type.CStr(), "sortie"))
 					neufs.PushBack(o[i]);
-				else if (n->y > bas)
-					bas = n->y;
+				else
+					bas = math::NkMax(bas, n->y + HauteurDe(*n) + kEcartRangee);
 			}
+			float32 haute = 0.f; ///< le plus haut noeud de la ligne en cours
 			for (usize i = 0; i < neufs.Size(); ++i) { // le plus en amont a gauche, quatre par ligne
 				NkNode *n = mE.g.Find(neufs[i]);
+				if (i && !(i % 4)) {
+					bas += haute + kEcartRangee;
+					haute = 0.f;
+				}
 				n->x = -kPasColonne * (float32)(4 - (int32)(i % 4));
-				n->y = bas + kPasRangee * (float32)(1 + i / 4);
+				n->y = bas;
+				haute = math::NkMax(haute, HauteurDe(*n));
 			}
 		}
 

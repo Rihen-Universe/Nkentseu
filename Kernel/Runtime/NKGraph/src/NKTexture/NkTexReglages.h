@@ -35,6 +35,22 @@ namespace nkentseu {
 		/// Les reglages qu'une personne voit (ceux d'un calque appartiennent a la pile).
 		uint32 NkTexReglagesVus(const NkTexNature &n);
 
+		/// Le pas d'un nombre : ce qu'un cran du curseur change, et l'arrondi de ce qu'on tire.
+		float32 NkTexPas(const NkTexReglage &r);
+		/// `v` tenu dans les bornes du reglage, arrondi a `pas` (0 : sans arrondi).
+		float32 NkTexBorner(const NkTexReglage &r, float32 v, float32 pas = 0.f);
+
+		// ── LA PLACE D'UN NOEUD SUR LA TOILE (unites du graphe) : l'ecran le dessine, le moteur le range ──
+		constexpr float32 NK_TEX_NOEUD_LARGE = 190.f;	///< la largeur d'un noeud qui porte ses reglages
+		constexpr float32 NK_TEX_NOEUD_ENTETE = 28.f, NK_TEX_NOEUD_RANGEE = 22.f;
+		constexpr float32 NK_TEX_NOEUD_IMAGE = 104.f;	///< la vignette et ses marges
+		constexpr float32 NK_TEX_NOEUD_REGLAGE = 25.f;	///< un reglage sur le noeud
+		constexpr float32 NK_TEX_NOEUD_SUITE = 19.f;	///< « plus de reglages »
+		/// Le bloc d'un noeud : sa vignette, et ses reglages (`tous`, les principaux, ou aucun).
+		float32 NkTexHauteurBloc(const NkTexNature &n, bool montres, bool tous);
+		/// Tout le noeud, ses reglages principaux montres.
+		float32 NkTexHauteurNoeud(const NkTexNature &n);
+
 		struct NkTexPriseImage {
 				NkString reglage;
 				float32 noir = 0.f, blanc = 1.f;
