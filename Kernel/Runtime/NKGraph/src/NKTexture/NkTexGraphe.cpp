@@ -692,7 +692,11 @@ namespace nkentseu {
 							 {"brun", "#6b4428"}, {"brown", "#6b4428"}, {"marron", "#6b4428"}, {"brun_fonce", "#3b2517"}, {"brun_clair", "#a57a52"}, {"chocolat", "#42291c"}, {"terre", "#6a4e35"},
 							 {"vert", "#4a7a3a"}, {"green", "#4a7a3a"}, {"vert_fonce", "#274a26"}, {"vert_clair", "#8fb56e"}, {"mousse", "#4f6630"}, {"olive", "#6b6a32"}, {"kaki", "#7d7550"},
 							 {"turquoise", "#3f9c98"}, {"bleu", "#2f5c9c"}, {"blue", "#2f5c9c"}, {"bleu_clair", "#86aed2"}, {"bleu_ciel", "#86aed2"}, {"bleu_fonce", "#1c2f58"}, {"bleu_nuit", "#151f3d"},
-							 {"indigo", "#2b2d66"}, {"violet", "#6a3f86"}, {"purple", "#6a3f86"}, {"mauve", "#9c7fae"}};
+							 {"indigo", "#2b2d66"}, {"violet", "#6a3f86"}, {"purple", "#6a3f86"}, {"mauve", "#9c7fae"},
+							 {"marine", "#1c2b4b"}, {"navy", "#1c2b4b"}, {"bleu_marine", "#1c2b4b"}, {"bleu_roi", "#2a49a5"}, {"bleu_canard", "#1f6f78"}, {"teal", "#1f6f78"}, {"bleu_petrole", "#1d4f5c"},
+							 {"vert_bouteille", "#1f4030"}, {"vert_sauge", "#8a9a7b"}, {"menthe", "#8fcfa8"}, {"vert_menthe", "#8fcfa8"}, {"vert_amande", "#9bb58a"}, {"vert_sapin", "#1f3d2b"}, {"vert_emeraude", "#1f7a55"}, {"vert_pomme", "#7fae3a"}, {"emeraude", "#1f7a55"}, {"jaune_ocre", "#c08a35"}, {"caramel", "#a8692f"}, {"miel", "#c98f2f"},
+							 {"cognac", "#8f4f25"}, {"fauve", "#a8622f"}, {"taupe", "#7a6c60"}, {"ecru", "#d9cdb4"}, {"saumon", "#e39a80"}, {"corail", "#e0705a"}, {"lavande", "#a99ccb"},
+							 {"lilas", "#b79ac8"}, {"prune", "#5a2a4a"}, {"aubergine", "#3d2036"}};
 				NkString mot;
 				for (; *s && *s != ' ' && *s != ';' && *s != ',' && *s != '"'; ++s)
 					mot.Append(*s);

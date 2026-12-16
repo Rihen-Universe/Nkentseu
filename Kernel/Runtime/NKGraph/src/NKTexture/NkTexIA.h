@@ -45,6 +45,11 @@ namespace nkentseu {
 
 		/// Le modele de la bibliotheque dont les mots sont dans la phrase (nullptr : aucun).
 		const NkTexModele *NkTexModeleProche(const char *phrase);
+		/// Le modele dont un mot cle a plusieurs mots (« ciel_etoile ») se lit dans la phrase ; avec `mot`, un mot cle qui
+		/// le contient. Sert quand aucun mot seul ne suffit : « ciel » et « nuit » sont d'abord des bleus.
+		/// Le mot dit-il quelque chose a notre lexique (couleur, matiere, adjectif, geste) ou a personne ?
+		bool NkTexIAMotConnu(const char *mot, const char *phrase = nullptr);
+		const NkTexModele *NkTexIACompose(const char *phrase, const char *mot = nullptr);
 
 		/// La reponse d'un modele -> des commandes, une par ligne : puces, numeros, blocs de
 		/// code, commentaires et phrases retires ; un verbe oublie (« a -> b », « bruit t
@@ -60,7 +65,21 @@ namespace nkentseu {
 		void NkTexIADecrire(const NkTexDocument &doc, NkString &out, const char *demande = nullptr, bool compte = false);
 
 		/// Les PROPOSITIONS : pour chaque mot connu de la demande, une commande toute faite.
-		void NkTexIAConseils(const NkTexDocument &doc, const char *demande, NkVector<NkString> &out);
+		/// `creer` : la demande cree une matiere, et `doc` est le modele de depart. `approche` : une couleur n'est
+		/// connue qu'a moitie (« vert amande »), celle d'un modele de langage peut etre plus juste.
+		void NkTexIAConseils(const NkTexDocument &doc, const char *demande, NkVector<NkString> &out, bool creer = false, bool *approche = nullptr);
+
+		// ── LES MOTS (NkTexIAMots.cpp) ───────────────────────────────────────────
+		/// La phrase normalisee, fautes d'une lettre corrigees, anglais traduit : « une moquete » -> « une moquette ».
+		NkString NkTexIALirePhrase(const char *phrase);
+		/// Un mot qui ne dit rien de l'image (« fais », « une », « truc »).
+		bool NkTexIAMotVide(const char *mot);
+		/// Les mots de la demande que ni la bibliotheque, ni les couleurs, ni le lexique ne connaissent.
+		void NkTexIAInconnus(const char *phrase, NkVector<NkString> &out);
+		/// La demande veut une odeur, un son, un gout : `quoi` le dit en une phrase.
+		bool NkTexIAImpossible(const char *phrase, NkString &quoi);
+		/// Les commandes redites en francais, pour l'utilisateur : « assombrie, couche « rouille » posee ».
+		void NkTexIARaconter(const NkVector<NkString> &commandes, NkString &out);
 
 		/// La consigne : constante, donc gardee en memoire par le service d'un appel a l'autre.
 		void NkTexIAConsigne(NkString &out);
@@ -101,9 +120,30 @@ namespace nkentseu {
 				uint32 Reponses() const {
 					return mReponses;
 				}
+				/// Les propositions de la demande, telles qu'un modele pourrait les rendre (le modele de
+				/// la bibliotheque compris) : la REFERENCE « sans modele », et le recours quand il echoue.
+				void Propositions(NkString &out) const;
+				/// Ce qu'on dit a l'utilisateur, en francais : fait, pas fait, impossible, question.
+				const NkString &Message() const {
+					return mMessage;
+				}
+				/// Une part de la demande n'est pas une image (une odeur, un son...) : c'est dit dans Message.
+				bool Impossible() const {
+					return mImpossible;
+				}
+				/// L'IA demande une precision (dans Message).
+				bool Interroge() const {
+					return mInterroge;
+				}
 
 			private:
 				void Verifier(const NkVector<NkString> &noms, NkString &out);
+				/// Les paroles (« dire ... », « demander ... ») sortent de la reponse.
+				NkString Paroles(const char *reponse);
+				/// Les propositions oubliees sont jouees ; la matiere d'abord, les couches ensuite.
+				void Completer();
+				void Rejouer();
+				void Conclure();
 				void Dire(NkTexIARole role, const NkString &texte);
 
 				NkTexDocument mEssai;
@@ -112,14 +152,24 @@ namespace nkentseu {
 				NkVector<NkString> mFaites;
 				NkVector<NkString> mPropositions;
 				NkVector<NkString> mTenus; ///< les noeuds neufs qui SE VOIENT : une correction ne les defait pas
-				NkString mDemande, mDefauts, mProse;
+				NkString mDemande, mDefauts, mProse, mMessage;
+				const NkTexModele *mBase = nullptr; ///< creer : le modele de la bibliotheque le plus proche
+				bool mImpossible = false, mInterroge = false;
+				bool mApproche = false;	  ///< la couleur proposee n'est qu'approchee
+				bool mRecours = false;	  ///< le modele n'a rien donne d'utile : les propositions ont ete jouees
+				uint32 mAjoutees = 0;	  ///< propositions que le modele avait oubliees
+				NkTexDocument mDepart;	  ///< la copie d'avant, pour rejouer dans l'ordre
+				NkString mDit;			  ///< ce que l'IA dit d'elle-meme : impossible, ou sa question
+				NkString mPhrase;		  ///< la demande, lue par NkTexIALirePhrase
 				NkTexIAMode mMode = NkTexIAMode::NK_MODIFIER;
 				uint32 mReponses = 0;
 				bool mEfface = false; ///< creer par-dessus un document : le vider d'abord
 		};
 
-		/// CONTRE-EPREUVE des bancs : vrai, les refus ne reviennent plus au modele.
+		/// CONTRE-EPREUVE des bancs : vrai, les refus ne reviennent plus au modele, les propositions
+		/// oubliees ne sont plus jouees, et les fautes ne sont plus corrigees.
 		void NkTexMutationIASansRetour(bool actif);
+		bool NkTexMutationIA();
 
 	} // namespace textures
 } // namespace nkentseu

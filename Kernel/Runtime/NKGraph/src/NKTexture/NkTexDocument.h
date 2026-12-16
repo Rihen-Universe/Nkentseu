@@ -50,6 +50,7 @@ namespace nkentseu {
 				float32 relief = 0.f;				   ///< -1..1, en part de la hauteur
 				bool aRelief = false;
 				int32 graine = -1; ///< -1 : tiree du nombre de noeuds
+				NkString matiere;  ///< un modele de la bibliotheque : la couche est CETTE matiere (lierre : feuillage)
 		};
 		/// Les motifs d'une couche : « taches|rayures|... », pour les refus, l'interface et l'IA.
 		const char *NkTexCoucheMotifs();
@@ -112,6 +113,9 @@ namespace nkentseu {
 					return mVersion;
 				}
 				graph::NkNodeId Trouve(const char *nom) const; ///< NK_NODE_INVALID : absent
+				/// Le noeud qui donne sa couleur a la MATIERE, sous ses couches : une rampe, ou (si `rampe`
+				/// est faux) une couleur unie. NK_NODE_INVALID : aucun.
+				graph::NkNodeId NoeudCouleur(bool rampe = false) const;
 
 				/// Calcule les cartes (memoire par noeud gardee d'un appel a l'autre).
 				bool Calculer(int32 taille, NkTexCartes &out, NkString *erreur = nullptr, bool tout = false);

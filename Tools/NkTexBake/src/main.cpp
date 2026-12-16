@@ -90,7 +90,9 @@ namespace {
 	bool DevinerCouleur(const char *chemin, const char **raison) {
 		static const char *kDonnees[] = {"normal", "_nrm", "rough", "metal", "_orm", "occlusion",
 										 "_ao",	   "ao.",  "gloss", "spec",	 "height",	 "displac",
-										 "bump",   "mask", "data"};
+										 "bump",   "mask", "data",
+										 // (16/12) nos cartes portent des noms francais (NKTexture, espace « Textures »)
+										 "hauteur", "rugos", "masque"};
 		for (const char *m : kDonnees) {
 			if (Contient(chemin, m)) {
 				*raison = m;

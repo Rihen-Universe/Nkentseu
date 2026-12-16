@@ -129,6 +129,8 @@ namespace {
 			Mesures A, B;
 			NkString t0;			  ///< le texte attendu (demande « annuler »)
 			char note[400];
+			bool impossible = false, question = false; ///< ce que l'IA a DIT a l'utilisateur
+			NkString message;
 	};
 	float32 Relief(const NkTexDocument &d) {
 		const graph::NkGraphValue *v = d.Graphe().FindProp(d.Trouve("sortie"), "relief");
@@ -361,11 +363,36 @@ namespace {
 		{"modele lin", "Teins ce tissu en rouge bordeaux.", Bordeaux},
 		{"modele beton", "Fais couler des traces noires d'humidité sur le béton.", Humidite},
 	};
+#include "ia_jeux.inl"
+#include "ia_jeu3.inl"
 } // namespace
+
+/// La reponse de rang `rang` a la demande `numero` d'une course passee, lue dans son journal. Les
+/// CORRECTIONS se mesurent ainsi sur les vraies reponses d'un modele, sans le charger. Une limite : la
+/// deuxieme reponse avait ete ecrite pour les defauts d'alors.
+static bool Rejouer(const char *dossier, const char *jeu, uint32 numero, uint32 rang, NkString &rep) {
+	char f[512];
+	NkSnprintf(f, sizeof(f), "%s/%s%02u_journal.txt", dossier, jeu, numero);
+	const NkString t = NkFile::Exists(f) ? NkFile::ReadAllText(f) : NkString();
+	NkString::SizeType a = 0;
+	for (uint32 k = 0;; ++k) {
+		a = t.Find("── RÉPONSE (", a);
+		if (a == NkString::npos)
+			return false;
+		a = t.Find("\n", a);
+		if (k == rang)
+			break;
+	}
+	const NkString::SizeType b = t.Find("\n── RESTE", a);
+	if (b == NkString::npos)
+		return false;
+	rep = NkString(t.CStr() + a + 1, (usize)(b - a - 1));
+	return true;
+}
 
 int BancIA(int argc, char **argv) {
 	if (argc < 4) {
-		Dire("usage : NkTexGrapheBanc --ia <modele> <dossier> [dix|essais|neuves] [numero]");
+		Dire("usage : NkTexGrapheBanc --ia <modele> <dossier> [travail|examen|jeu3|dix|essais|neuves] [numero] ; <modele> : sans-modele, ou rejeu:<dossier d'une course passee>");
 		return 2;
 	}
 	const char *modele = argv[2], *dossier = argv[3];
@@ -381,8 +408,17 @@ int BancIA(int argc, char **argv) {
 	} else if (jeu == NkString("neuves")) {
 		T = kNeuves;
 		N = (uint32)(sizeof(kNeuves) / sizeof(kNeuves[0]));
+	} else if (jeu == NkString("travail")) {
+		T = kTravail;
+		N = (uint32)(sizeof(kTravail) / sizeof(kTravail[0]));
+	} else if (jeu == NkString("examen")) {
+		T = kExamen;
+		N = (uint32)(sizeof(kExamen) / sizeof(kExamen[0]));
+	} else if (jeu == NkString("jeu3")) {
+		T = kJeu3;
+		N = (uint32)(sizeof(kJeu3) / sizeof(kJeu3[0]));
 	} else if (!(jeu == NkString("dix"))) {
-		Dire("jeu inconnu : dix, essais ou neuves");
+		Dire("jeu inconnu : travail, examen, jeu3, dix, essais ou neuves");
 		return 2;
 	}
 	uint32 reussies = 0, jouees = 0;
@@ -415,7 +451,15 @@ int BancIA(int argc, char **argv) {
 		while (e == NkTexIAEtat::NK_ENCORE) {
 			NkString rep, jetons;
 			uint64 ms = 0;
-			if (!Demander(modele, s, rep, ms, jetons)) {
+			if (NkString(modele) == NkString("sans-modele")) { // la reference : nos propositions, seules
+				if (s.Reponses())
+					rep = NkString("rien");
+				else
+					s.Propositions(rep);
+			} else if (modele[0] == 'r' && modele[1] == 'e' && modele[2] == 'j' && modele[5] == ':') { // rejeu: -- aucun modele charge
+				if (!Rejouer(modele + 6, jeu.CStr(), i + 1, s.Reponses(), rep))
+					rep = NkString("rien");
+			} else if (!Demander(modele, s, rep, ms, jetons)) {
 				Dire("le modele ne repond pas");
 				return 3;
 			}
@@ -432,11 +476,13 @@ int BancIA(int argc, char **argv) {
 		s.Poser(d, rendu);
 		journal.Append("\n── POSÉ\n");
 		journal.Append(rendu);
+		journal.Append("\n── DIT À L'UTILISATEUR\n");
+		journal.Append(s.Message());
 
 		NkTexCartes a, b;
 		avant.Calculer(256, a, &r);
 		d.Calculer(256, b, &r);
-		Cas c{avant, d, a, b, Mesurer(a), Mesurer(b), attendu, {}};
+		Cas c{avant, d, a, b, Mesurer(a), Mesurer(b), attendu, {}, s.Impossible(), s.Interroge(), s.Message()};
 		const bool ok = T[i].critere && T[i].critere(c);
 		reussies += ok ? 1u : 0u;
 		char num[200], nom[32];

@@ -8,6 +8,8 @@
 //   NkTexGrapheBanc                 tous les cas
 //   NkTexGrapheBanc --mutation      contre-epreuve : bruits non periodiques (doit rougir)
 //   NkTexGrapheBanc --references <dossier>  les cartes de NkMatieresProcedurales, pour la planche
+//   NkTexGrapheBanc --mutation-atelier contre-epreuve : un curseur glisse n'est plus un seul cran
+//   NkTexGrapheBanc --mutation-ecart contre-epreuve : les fils coupes au canevas ne s'ecrivent plus
 //   NkTexGrapheBanc --mutation-ia   contre-epreuve : les refus ne reviennent plus au modele
 //   NkTexGrapheBanc --planches <d>  ecrit chaque modele en PNG dans <d> : cartes, tuile repetee
 //                                   3 x 3, boule eclairee
@@ -16,6 +18,8 @@
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkSortie.h"
 #include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
+#include "NKTexture/NkTexAtelier.h"
+#include "NKTexture/NkTexEcart.h"
 #include "NKTexture/NkTexIA.h"
 #include "ia.h"
 
@@ -83,6 +87,10 @@ static void Refus(const char *preparation, const char *ligne, const char *raison
 int main(int argc, char **argv) {
 	if (argc > 1 && NkString(argv[1]) == NkString("--mutation"))
 		NkTexMutationNonPeriodique(true);
+	if (argc > 1 && NkString(argv[1]) == NkString("--mutation-atelier"))
+		NkTexMutationAtelier(true);
+	if (argc > 1 && NkString(argv[1]) == NkString("--mutation-ecart"))
+		NkTexMutationEcart(true);
 	if (argc > 1 && NkString(argv[1]) == NkString("--mutation-ia"))
 		NkTexMutationIASansRetour(true);
 	if (argc > 1 && NkString(argv[1]) == NkString("--ia"))
@@ -352,6 +360,15 @@ int main(int argc, char **argv) {
 	{
 		unsigned n = 0;
 		sRouges += BancIASansModele(&n);
+		sCas += n;
+	}
+
+	// ── 7. LA COPIE DU CANEVAS : ce que la souris fait devient des commandes ──
+	{
+		unsigned n = 0;
+		sRouges += BancEcart(&n);
+		sCas += n;
+		sRouges += BancAtelier(&n);
 		sCas += n;
 	}
 

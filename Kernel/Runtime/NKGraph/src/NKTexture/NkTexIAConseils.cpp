@@ -10,6 +10,7 @@
 //
 // Le lexique est general (des adjectifs et des matieres courantes), jamais une phrase entiere.
 
+#include "NKMath/NkFunctions.h"
 #include "NKTexture/NkTexIA.h"
 
 namespace nkentseu {
@@ -56,11 +57,18 @@ namespace nkentseu {
 				{"mat!|mate!|mats!|mates!|sec!|seche!", "variante mat=0.3", "variante brillant=0.3", "variante mat=1", false},
 				{"vif!|vive!|vifs!|vives!|eclatant|intense", "variante saturation=1.5", "variante saturation=0.6", "variante saturation=2", false},
 				{"tern|delav|fane", "variante saturation=0.5", "variante saturation=1.4", "variante saturation=0.3", false},
+				{"chaud|chaleur|chaleureu|cosy!|cozy!", "variante chaleur=0.45", "variante chaleur=-0.35", "variante chaleur=0.8", false},
+				{"froid|glacial", "variante chaleur=-0.45", "variante chaleur=0.35", "variante chaleur=-0.8", false},
+				{"rugueu|rapeu|granuleu|epais|dense!", "variante relief=1.8", "variante relief=0.5", "variante relief=3", false},
+				{"lisse", "variante relief=0.4", "variante relief=2", "variante relief=0.15", false},
 				{"grossi|gros!|grosse!|grosses!|large", "variante taille=2", "variante taille=0.5", "variante taille=3", false},
 				{"fin!|fine!|fins!|fines!|petit", "variante taille=0.5", "variante taille=2", "variante taille=0.33", false},
 				{"relief|profond", "variante relief=2", "variante relief=0.5", "variante relief=3", false},
 				{"use!|usee!|uses!|usees!|usure|abim|erafl", "couche usure motif=aretes couleur=#9a8c78 quantite=0.15 rugosite=0.8", "", "", false},
-				{"sale!|sales!|salete|crass|poussier", "couche salete motif=taches couleur=#8c8064 quantite=0.2 rugosite=0.95", "", "", false},
+				{"vieux!|vieil!|vieille!|vieilles!|ancien|antique", "couche patine motif=taches couleur=#6b6254 quantite=0.2 rugosite=0.9 opacite=0.5", "", "", false},
+				{"fissur|fendu|fendill|craquel|lezard", "couche fissures motif=craquelures couleur=#2a241d quantite=0.05 rugosite=0.95 relief=-0.5", "", "", false},
+				{"veine!|veines!|veinure", "couche veines motif=veines couleur=#8d8f92 quantite=0.08", "", "", false},
+				{"sale!|sales!|sali!|salie!|salis!|salies!|salete|crass|crade|encrass|poussier|tache!|taches!|tachee", "couche salete motif=taches couleur=#6f6650 quantite=0.35 rugosite=0.95 opacite=0.5", "", "", false},
 				{"rouill", "couche rouille motif=taches couleur=#8a4520 quantite=0.25 rugosite=0.9", "", "", false},
 				{"mousse", "couche mousse motif=creux couleur=#4f6630 quantite=0.35 rugosite=0.95 relief=0.2", "", "", false},
 				{"lichen", "couche lichen motif=taches couleur=#a9a35c quantite=0.2 rugosite=0.95", "", "", false},
@@ -68,15 +76,28 @@ namespace nkentseu {
 				{"raye!|rayee!|rayes!|rayees!|rayure|griff", "couche rayures motif=rayures couleur=#d8d8d4 quantite=0.1 rugosite=0.6", "", "", false},
 				{"coulure|couler|ruissel|humid|suint", "couche coulures motif=coulures couleur=#2a2823 quantite=0.25 rugosite=0.5", "", "", false},
 				{"brique", "couche briques motif=briques couleur=#9a4630 quantite=0.85 echelle=4 rugosite=0.9 relief=0.5", "", "", false},
+				// « trop propre » demande le contraire ; « propre » tout seul retire les saletes posees (plus bas)
+				{"propre|impeccab|immacul", "", "couche salete motif=taches couleur=#6f6650 quantite=0.35 rugosite=0.95 opacite=0.5", "", false},
+				{"neuf!|neuve!|neufs!|neuves!", "", "couche usure motif=aretes couleur=#9a8c78 quantite=0.15 rugosite=0.8", "", false},
+				{"unifor|monoton|regulier", "", "couche patine motif=taches couleur=#6b6254 quantite=0.2 rugosite=0.9 opacite=0.5", "", false},
+				{"fade!|fades!|morne|triste", "variante saturation=1.5", "variante saturation=1.5", "variante saturation=2", false}, // « trop fade » : en veut plus
+				{"plat!|plate!|plats!|plates!", "variante relief=0.4", "variante relief=2", "variante relief=0.15", false},
 				{"annul|defais|defaire", "annuler", "", "", false},
 			};
-			const char *const kElements = "lame|carreau|pierre|fil!|fils!|brique|planche|cellule|perle|feuille|brin|maille|element|motif|galet";
+			const char *const kElements = "lame|carreau|pierre|fil!|fils!|brique|planche|cellule|perle|feuille|brin|maille|element|motif|galet|tuile|rang!|rangs!|caillou";
 			/// Des noms qui sont d'abord une matiere : une couleur seulement apres un nom de couleur.
 			const char *const kMatieres = "mousse!|rouille!|rust!|terre!|sable!|sand!|brique!|cuivre!|bronze!|or!|gold!|argent!|silver!|creme!|chocolat!";
 
 			/// Le nom de couleur que porte `m` au feminin ou au pluriel ; rend faux si ce n'en est pas un.
 			bool Couleur(const NkString &m, NkString &nom, float32 c[3]) {
 				NkString e = m;
+				static const char *const kDerivees[][2] = {{"rougeat", "rouge"}, {"rougeo", "rouge"}, {"bleut", "bleu_clair"}, {"verdat", "vert"}, {"jaunat", "jaune"}, {"jauni", "ivoire"}, {"noirat", "noir"},
+														   {"noirci", "noir"}, {"blanchat", "blanc"}, {"blanchi", "blanc"}, {"grisat", "gris"}, {"brunat", "brun"}, {"orange", "orange"}, {"rosat", "rose"}, {"dore", "or"}, {"argente", "argent"}};
+				for (auto &d : kDerivees) // « rougeoyant », « bleute », « doree »
+					if (Commence(m.CStr(), d[0])) {
+						nom = NkString(d[1]);
+						return NkTexLireCouleur(d[1], c);
+					}
 				for (int32 tour = 0; tour < 4 && e.Length() > 2; ++tour) {
 					if (tour == 1) {
 						const char f = e[e.Length() - 1];
@@ -98,12 +119,51 @@ namespace nkentseu {
 				}
 				return false;
 			}
+			/// Ce qu'on fait, jamais ce qu'on voit : « je les veux vert », « rends le bleu » n'est pas une couche « veux ».
+			const char *const kVerbes = "veux|veut|voud|aimer|souhait|prefer|fais!|fait!|faire!|rend|mets!|met!|mett|pass|pein|repein|teins!|teind|color|chang|soit!|sois!|soient!|tourn|devien";
+			/// Enlever. « ni » prolonge : « sans usure ni tache ».
+			const char *const kOter = "enlev|retir|supprim|efface|ote!|otes!|oter!|sans!|ni!|gomme|vire!|vires!|virer!|virez!|degag|elimin|nettoi|nettoy|debarrass|arrach";
+			const char *const kPoser = "ajout|rajout|mets!|met!|mett|pose!|poser!|fais!|rend!|rends!";
+			/// Le melange qui pose les carreaux (pierres, briques) sur leur joint : son `fond` EST le joint.
+			NkString JointDe(const NkTexDocument &d) {
+				const graph::NkNodeGraph &g = d.Graphe();
+				for (uint32 i = 0; i < g.RawNodeCount(); ++i) {
+					const graph::NkNode *n = g.RawNodeAt(i);
+					if (!n || !n->alive || !Est(n->type, "melange") || g.IncomingOf(n->id, n->FindSocket("fond", graph::NkSocketDir::Input)))
+						continue;
+					const graph::NkGraphValue *v = g.SocketDefault(n->id, "fond", graph::NkSocketDir::Input);
+					const graph::NkLink *l = g.IncomingOf(n->id, n->FindSocket("masque", graph::NkSocketDir::Input));
+					if (!v || v->numbers.Size() < 3)
+						continue;
+					for (int32 pas = 0; l && pas < 4; ++pas) { // directement, ou a travers un seuil
+						const graph::NkNode *q = g.Find(l->fromNode);
+						if (Est(q->type, "briques") || Est(q->type, "cellules"))
+							return n->label;
+						l = g.IncomingOf(q->id, 0);
+					}
+				}
+				return NkString();
+			}
+			/// Le premier noeud dont le nom commence par `mot` (sans son pluriel), ou vide.
+			bool ANoeud(const NkTexDocument &d, const NkString &mot) {
+				NkString m = mot;
+				if (m.Length() > 3 && (m[m.Length() - 1] == 's' || m[m.Length() - 1] == 'x'))
+					m = NkString(m.CStr(), m.Length() - 1);
+				for (uint32 i = 0; i < d.Graphe().RawNodeCount() && m.Length() > 2; ++i)
+					if (const graph::NkNode *n = d.Graphe().RawNodeAt(i))
+						if (n->alive && Commence(NkTexNormalise(n->label.CStr()).CStr(), m.CStr()))
+							return true;
+				return false;
+			}
 		} // namespace
 
-		void NkTexIAConseils(const NkTexDocument &doc, const char *demande, NkVector<NkString> &out) {
+		void NkTexIAConseils(const NkTexDocument &doc, const char *demande, NkVector<NkString> &out, bool creer, bool *approche) {
 			out.Clear();
 			const graph::NkNodeGraph &g = doc.Graphe();
-			const NkString p = NkTexNormalise(demande);
+			const NkString p = NkTexIALirePhrase(demande);
+			const NkTexModele *base = creer ? NkTexModeleProche(p.CStr()) : NkTexModeleProche(doc.Titre().CStr());
+			if (approche)
+				*approche = false;
 			NkVector<NkString> w;
 			NkVector<bool> coupe; // une virgule ou un point avant ce mot
 			{
@@ -144,6 +204,14 @@ namespace nkentseu {
 				return Repond(m, "matiere|texture|surface|tout!|toute!|le!|la!|les!|ce!|cette!") || NkTexModeleProche(m.CStr()) != nullptr;
 			};
 
+			// ── Revenir en arriere, et rien d'autre ─────────────────────────────────
+			for (usize i = 0; i < N && !creer; ++i)
+				if (Repond(w[i], "annul|defais|defaire|undo") || (Est(w[i], "avant") && i && Repond(w[i - 1], "comme|etait|etat|d!")) || (Repond(w[i], "revien|revenir|retour|reviens") && i + 1 < N && Repond(w[i + 1], "a!|en!|au!|arriere")) ||
+					(Repond(w[i], kOter) && i + 3 < N && Est(w[i + 1], "ce") && Est(w[i + 2], "que") && Repond(w[i + 3], "tu!|j!|on!|l!"))) { // « enleve ce que tu viens de faire »
+					out.PushBack(NkString("annuler"));
+					return;
+				}
+
 			// ── Une matiere cassee : les fils que « erreurs » propose ───────────────
 			for (usize i = 0; i < N; ++i)
 				if (Repond(w[i], "corrig|repar|gris!|grise!|defaut|problem|remet|perdu|disparu|casse|bizarre") ||
@@ -170,9 +238,9 @@ namespace nkentseu {
 			NkVector<bool> pris;
 			pris.Resize(N, false);
 			for (usize i = 0; i < N; ++i) {
-				if (!Repond(w[i], "enlev|retir|supprim|efface|ote!|otes!|oter!|sans!|gomme"))
+				if (!Repond(w[i], kOter))
 					continue;
-				for (usize j = i + 1; j < N && j < i + 5 && !coupe[j]; ++j) {
+				for (usize j = i + 1; j < N && j < i + 5 && !coupe[j] && !Repond(w[j], kPoser); ++j) {
 					NkString m = w[j];
 					if (m.Length() > 3 && m[m.Length() - 1] == 's')
 						m = NkString(m.CStr(), m.Length() - 1);
@@ -200,11 +268,51 @@ namespace nkentseu {
 					if (!l.Empty()) {
 						Proposer(l);
 						pris[j] = true;
+						continue;
 					}
+					// rien de ce nom : surtout ne pas l'AJOUTER. « sans brillance » : le contraire ; « sans tache » : rien
+					for (const Entree &e : kLexique)
+						if (!pris[j] && e.commande[0] && Repond(w[j], e.mots)) {
+							pris[j] = true;
+							if (e.inverse[0] && !Repond(w[i], "nettoi|nettoy"))
+								Proposer(NkString(e.inverse));
+						}
+				}
+			}
+			// ── « blanc comme neige », « lisse comme du verre » : une comparaison, pas une couche de neige ─
+			for (usize i = 1; i + 1 < N; ++i) {
+				float32 c[3];
+				NkString nom;
+				bool dit = Est(w[i], "comme") && Couleur(w[i - 1], nom, c);
+				for (const Entree &e : kLexique)
+					dit = dit || (Est(w[i], "comme") && Repond(w[i - 1], e.mots));
+				for (usize j = i + 1; dit && j < N && j < i + 4 && !coupe[j]; ++j) {
+					pris[j] = true;
+					if (!Repond(w[j], "le!|la!|l!|un!|une!|du!|de!|des!|d!"))
+						break;
+				}
+			}
+			// ── « des dalles de marbre » : la matiere, et les joints du dallage ────
+			for (usize i = 0; i + 2 < N && creer; ++i) {
+				const NkTexModele *m = Repond(w[i], "dalle|dallage|carreau|carrelage|pave") && Repond(w[i + 1], "de!|en!|d!") ? NkTexModeleProche(w[i + 2].CStr()) : nullptr;
+				if (m && m == base && !Repond(w[i], m->cle) && !Repond(NkString(m->cle), "carrelage|briques|tuiles|perles|indigo|vannerie|pierre|gravier"))
+					Proposer(NkString("couche joints motif=quadrillage couleur=#8f8a82 echelle=3 rugosite=0.9 relief=-0.2"));
+			}
+			// ── « propre », « comme neuf » : les saletes posees s'en vont ───────────
+			for (usize i = 0; i < N && !creer; ++i) {
+				if (!Repond(w[i], "propre|impeccab|immacul|neuf!|neuve!|nettoi|nettoy") || (i && Repond(w[i - 1], "trop!|pas!|moins!")))
+					continue;
+				for (uint32 k = 0; k < g.RawNodeCount(); ++k) {
+					const graph::NkNode *n = g.RawNodeAt(k);
+					const graph::NkGraphValue *v = n && n->alive ? g.FindProp(n->id, NK_TP_GROUPE) : nullptr;
+					const NkString gr = v ? NkTexNormalise(v->text.CStr()) : NkString();
+					if (!gr.Empty() && Repond(gr, "sale|salis|usure|patine|rouille|tache|poussiere|rayure|coulure|lichen|fissure|crasse|boue"))
+						Proposer(NkString("retirer ") + gr);
 				}
 			}
 
 			// ── Les couleurs nommees ────────────────────────────────────────────────
+			NkVector<NkTexArret> teintes; // celles qui vont a toute la matiere : « rouge et noir »
 			for (usize i = 0; i < N; ++i) {
 				float32 c[3], q[3];
 				NkString nom, suite;
@@ -230,19 +338,29 @@ namespace nkentseu {
 				usize a = i;
 				while (a > 0 && !coupe[a] && Repond(w[a - 1], "bien!|tres!|plus!|peu!|un!|tout!|toute!|assez!|bien!|vieux!|vieille!|couleur!|de!"))
 					--a;
-				const bool tout = a == 0 || coupe[a] || Est(w[a - 1], "en") || Est(w[a - 1], "et") || Matiere(w[a - 1]);
+				const NkString joint = a > 0 && Repond(w[a - 1], "joint") ? JointDe(doc) : NkString();
+				// un nom qu'on ne connait pas, dans une creation : c'est la matiere elle-meme (« une nappe rouge »)
+				const bool inconnu = creer && a > 0 && !Repond(w[a - 1], "joint") && !NkTexCoucheMotif(w[a - 1].CStr()) && !(a > 1 && Repond(w[a - 2], "avec|et!"))
+									 && !(a > 2 && Repond(w[a - 3], "avec|et!"));
+				bool lexique = false;
+				for (const Entree &e : kLexique)
+					lexique = lexique || (a > 0 && Commence(e.commande, "couche ") && Repond(w[a - 1], e.mots));
+				const bool tout = a == 0 || coupe[a] || Repond(w[a - 1], kVerbes) || Est(w[a - 1], "en") || Est(w[a - 1], "et") || Matiere(w[a - 1]) || (a > 0 && joint.Empty() && ANoeud(doc, w[a - 1])) || (inconnu && !lexique);
+				if (approche && fin + 1 < N && !coupe[fin + 1] && !NkTexIAMotVide(w[fin + 1].CStr()) && !Matiere(w[fin + 1]) && !Couleur(w[fin + 1], suite, q))
+					*approche = true; // « vert amande » : on ne connait que « vert », un modele saura peut-etre mieux
 				NkString l;
 				if (tout) {
-					float32 s[3], h[3];
-					NkTexTeinter(c, 0.f, 1.f, 0.55f, s);
-					NkTexTeinter(c, 0.f, 1.f, 1.5f, h);
-					for (float32 &x : h)
-						x = x > 1.f ? 1.f : x;
-					l = NkString("palette ") + NkTexEcrireCouleur(s) + NkString(" ") + NkTexEcrireCouleur(c) + NkString(" ") + NkTexEcrireCouleur(h);
-					Proposer(l);
+					NkTexArret t;
+					for (int32 k = 0; k < 3; ++k)
+						t.c[k] = c[k];
+					teintes.PushBack(t);
+				} else if (!joint.Empty()) {
+					Proposer(NkString("regler ") + joint + NkString(" fond=") + NkTexEcrireCouleur(c));
 				} else {
 					// la couleur va a la couche que le meme mot propose (« briques rouges ») ou s'annonce seule
-					l = NkString("couche ") + w[a - 1] + NkString(" motif=taches couleur=") + NkTexEcrireCouleur(c) + NkString(" quantite=0.25");
+					const char *motif = NkTexCoucheMotif(w[a - 1].CStr());
+					const bool fin2 = motif && (Commence(motif, "veines") || Commence(motif, "craquelures"));
+					l = NkString("couche ") + w[a - 1] + NkString(" motif=") + NkString(motif ? motif : "taches") + NkString(" couleur=") + NkTexEcrireCouleur(c) + NkString(fin2 ? " quantite=0.08" : " quantite=0.25");
 					for (const Entree &e : kLexique)
 						if (Commence(e.commande, "couche ") && Repond(w[a - 1], e.mots)) {
 							const char *s = e.commande;
@@ -262,6 +380,45 @@ namespace nkentseu {
 				}
 			}
 
+			if (teintes.Size() == 1) { // une couleur : elle-meme, son ombre et sa lumiere
+				const float32 *c = teintes[0].c;
+				float32 s[3], h[3];
+				NkTexTeinter(c, 0.f, 1.f, 0.55f, s);
+				NkTexTeinter(c, 0.f, 1.f, 1.5f, h);
+				for (float32 &x : h)
+					x = x > 1.f ? 1.f : x;
+				Proposer(NkString("palette ") + NkTexEcrireCouleur(s) + NkString(" ") + NkTexEcrireCouleur(c) + NkString(" ") + NkTexEcrireCouleur(h));
+			} else if (teintes.Size() >= 2) { // deux couleurs : l'une, leur milieu, l'autre
+				const float32 *c = teintes[0].c, *q = teintes[1].c;
+				const float32 m[3] = {0.5f * (c[0] + q[0]), 0.5f * (c[1] + q[1]), 0.5f * (c[2] + q[2])};
+				NkString l = NkString("palette ") + NkTexEcrireCouleur(c) + NkString(" ") + NkTexEcrireCouleur(m);
+				for (usize k = 1; k < teintes.Size() && k < 6; ++k)
+					l = l + NkString(" ") + NkTexEcrireCouleur(teintes[k].c);
+				Proposer(l);
+			}
+
+			// ── Une autre matiere, par-dessus (« avec du lierre », « ajoute du gravier ») ─
+			for (usize i = 1; i < N; ++i) {
+				const NkTexModele *m = pris[i] || coupe[i] ? nullptr : NkTexModeleProche(w[i].CStr());
+				if (!m || m == base || Repond(w[i], "verni|laqu|glacis")) // une finition : l'eclat, deja dit par le lexique
+					continue;
+				bool lexique = false, lien = false;
+				for (const Entree &e : kLexique)
+					lexique = lexique || (Commence(e.commande, "couche ") && Repond(w[i], e.mots));
+				for (usize j = i; j > 0 && j + 4 > i && !lexique; --j) {
+					lien = lien || Repond(w[j - 1], "avec|couvert|recouv|parsem|envahi|plein|ajout|rajout|mets!|met!|pose");
+					if (lien || coupe[j - 1] || (j < i && NkTexModeleProche(w[j - 1].CStr())))
+						break;
+				}
+				if (lexique || !lien)
+					continue;
+				const char *motif = "taches";
+				for (usize j = i + 1; j < N && j < i + 6; ++j)
+					motif = Repond(w[j], "creux|fente|joint|fissure|interstice") ? "creux" : (Repond(w[j], "bord!|bords!|coin|arete") ? "aretes" : motif);
+				Proposer(NkString("couche ") + w[i] + NkString(" matiere=") + NkString(m->cle) + NkString(" motif=") + NkString(motif) + NkString(" quantite=0.4"));
+				pris[i] = true;
+			}
+
 			// ── Plus ou moins d'elements ────────────────────────────────────────────
 			for (usize i = 0; i + 2 < N; ++i)
 				if ((Est(w[i], "plus") || Est(w[i], "moins") || Est(w[i], "trop")) && (Est(w[i + 1], "de") || Est(w[i + 1], "d")) && Repond(w[i + 2], kElements)) {
@@ -273,26 +430,84 @@ namespace nkentseu {
 			for (usize i = 0; i < N; ++i) {
 				if (pris[i])
 					continue;
+				if (i + 1 < N && Repond(w[i], "tache!|taches!|trace!|traces!") && Repond(w[i + 1], "de!|d!"))
+					continue; // « des taches de rouille » : la rouille est la matiere, les taches sont son dessin
 				for (const Entree &e : kLexique) {
 					if (!Repond(w[i], e.mots))
 						continue;
-					bool trop = false, fort = false;
-					usize a = i;
-					for (; a > 0 && !coupe[a] && Repond(w[a - 1], "plus!|trop!|tres!|un!|peu!|moins!|assez!|completement|totalement|entierement|bien!|et!|le!|la!|son!|sa!"); --a) {
-						trop = trop || Est(w[a - 1], "trop") || Est(w[a - 1], "moins");
-						fort = fort || Repond(w[a - 1], "completement|totalement|entierement|tres!");
+					if (Commence(e.commande, "couche ") && creer) { // « une terre craquelee » : la matiere l'est deja
+						NkString c2(w[i].CStr(), w[i].Length() > 6 ? 6 : w[i].Length());
+						if ((base && Commence(base->cle, c2.CStr())) || ANoeud(doc, c2))
+							break;
 					}
+					bool trop = false, fort = false, pas = false, assez = false, peu = false;
+					usize a = i;
+					for (; a > 0 && !coupe[a] && Repond(w[a - 1], "plus!|trop!|tres!|un!|peu!|moins!|assez!|pas!|tout!|toute!|tous!|toutes!|completement|totalement|entierement|bien!|et!|le!|la!|son!|sa!"); --a) {
+						trop = trop || Est(w[a - 1], "trop") || Est(w[a - 1], "moins");
+						fort = fort || Repond(w[a - 1], "completement|totalement|entierement|tres!|tout!|toute!|tous!|toutes!");
+						pas = pas || Est(w[a - 1], "pas");
+						assez = assez || Est(w[a - 1], "assez");
+						peu = peu || Est(w[a - 1], "peu");
+					}
+					trop = (trop || pas) && !(pas && assez); // « pas assez brillant » en veut plus
 					if (i + 1 < N && !coupe[i + 1] && (Est(w[i + 1], "trop") || Est(w[i + 1], "moins")))
 						trop = true;
 					if (e.matiere && a == i && !coupe[i] && !(i && Matiere(w[i - 1])))
 					{ // « des joints clairs » : la clarte est celle des joints, et un joint est le FOND
-						if (Repond(w[i - 1], "joint"))
-							Proposer(NkString("regler sortie couleur=") + NkString(Repond(w[i], "clair|pale") ? "#d8d2c4" : "#2b2825"));
+						if (Repond(w[i - 1], "joint")) {
+							const NkString j = JointDe(doc);
+							Proposer((j.Empty() ? NkString("regler sortie couleur=") : NkString("regler ") + j + NkString(" fond=")) + NkString(Repond(w[i], "clair|pale") ? "#d8d2c4" : "#2b2825"));
+						}
 						break;
 					}
-					Proposer(NkString(trop && e.inverse[0] ? e.inverse : (fort && e.fort[0] ? e.fort : e.commande)));
+					NkString l(trop && e.inverse[0] ? e.inverse : (fort && e.fort[0] ? e.fort : e.commande));
+					if (l.Empty())
+						break;
+					const NkString::SizeType ou = l.Find(" quantite=", 0);
+					if ((peu || (fort && !trop)) && ou != NkString::npos) { // « un peu sale » : moitie moins de taches ; « toute rouillee » : bien plus
+						float32 x = 0.f;
+						NkString v;
+						const char *s = l.CStr() + ou + 10;
+						for (; *s && *s != ' '; ++s)
+							v.Append(*s);
+						if (NkTexLireNombre(v.CStr(), x))
+							l = NkString(l.CStr(), (usize)ou + 10u) + NkTexEcrireNombre(peu ? (x * 0.6f > 0.04f ? math::NkFloor(x * 60.f + 0.5f) / 100.f : x) : (x < 0.1f ? 2.f * x : (x * 2.5f > 0.75f ? 0.75f : math::NkFloor(x * 250.f + 0.5f) / 100.f))) + NkString(s);
+					}
+					Proposer(l);
 					break;
 				}
+			}
+		}
+
+		bool NkTexIAMotConnu(const char *m, const char *phrase) {
+			const NkString mot(m), p(phrase ? phrase : "");
+			NkString nom, quoi;
+			float32 c[3];
+			bool su = NkTexIAMotVide(mot.CStr()) || Couleur(mot, nom, c) || NkTexModeleProche(mot.CStr()) || NkTexCoucheMotif(mot.CStr()) || NkTexIAImpossible(mot.CStr(), quoi) ||
+					  Repond(mot, kElements) || Repond(mot, kVerbes) || Repond(mot, kOter) || (p.Length() && NkTexIACompose(p.CStr(), mot.CStr())) || Repond(mot, "enlev|retir|supprim|efface|joint|corrig|repar|fonc|completement|totalement|entierement|creux|bord!|bords!|couvert|recouv");
+			for (const Entree &e : kLexique)
+				su = su || Repond(mot, e.mots);
+			return su;
+		}
+
+		void NkTexIAInconnus(const char *phrase, NkVector<NkString> &out) {
+			out.Clear();
+			const NkString p = NkTexIALirePhrase(phrase);
+			NkString mot;
+			bool usage = false; // « pour la chambre d'amis » : a quoi elle sert, pas ce qu'on voit
+			for (const char *s = p.CStr();; ++s) {
+				if ((*s >= 'a' && *s <= 'z') || (*s >= '0' && *s <= '9')) {
+					mot.Append(*s);
+					continue;
+				}
+				const bool su = NkTexIAMotConnu(mot.CStr(), p.CStr());
+				usage = usage || Est(mot, "pour");
+				if (!su && !usage)
+					out.PushBack(mot);
+				usage = usage && *s != ',' && *s != '.' && *s != ';';
+				mot = NkString();
+				if (!*s)
+					return;
 			}
 		}
 

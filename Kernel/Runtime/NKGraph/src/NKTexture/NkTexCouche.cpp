@@ -38,13 +38,16 @@ namespace nkentseu {
 			const Motif kMotifs[] = {
 				{"taches", "tache|bruit|nuage|nuages|plaques|plaque|salete|saletes|poussiere|spots", false, 5.f},
 				{"rayures", "rayure|griffures|griffure|scratches|eraflures", false, 90.f},
-				{"coulures", "coulure|coulees|coulee|trainees|veines|fibres", false, 26.f},
-				{"creux", "joints|joint|fissures|cavites|fentes|interstices", false, 10.f},
+				{"coulures", "coulure|coulees|coulee|trainees|fibres", false, 26.f},
+				{"veines", "veine|veinures|veinure|filets|nervures|marbrures", false, 4.f},
+				{"craquelures", "craquelure|fissures|fissure|cassures|crevasses|cracks|crack", false, 6.f},
+				{"creux", "joints|joint|cavites|fentes|interstices", false, 10.f},
 				{"aretes", "arete|bords|bord|coins|edges|usure", false, 8.f},
 				{"grain", "grains|sable|bruit_fin", false, 120.f},
 				{"points", "point|gouttes|goutte|graviers|gravier|clous|pois|cailloux", false, 12.f},
 				{"briques", "brique|brick|bricks|mur", true, 4.f},
-				{"carreaux", "carreau|dalles|dalle|tuiles|grille", true, 4.f},
+				{"carreaux", "carreau|dalles|dalle|tuiles", true, 4.f},
+				{"quadrillage", "grille|joints_de_dalles|calepinage", true, 4.f}, // les joints seuls : des dalles dans une matiere pleine
 				{"lames", "lame|planches|planche|lattes", true, 8.f},
 				{"damier", "echiquier|cases", true, 8.f},
 				{"bandes", "bande|lignes|rayures_droites|ondes", true, 8.f},
@@ -96,7 +99,7 @@ namespace nkentseu {
 		} // namespace
 
 		const char *NkTexCoucheMotifs() {
-			return "taches|rayures|coulures|creux|aretes|grain|points|briques|carreaux|lames|damier|bandes|cellules|tissage";
+			return "taches|rayures|coulures|veines|craquelures|creux|aretes|grain|points|briques|carreaux|quadrillage|lames|damier|bandes|cellules|tissage";
 		}
 		const char *NkTexCoucheMotif(const char *mot) {
 			const Motif *m = Trouve(mot);
@@ -112,8 +115,9 @@ namespace nkentseu {
 				rep.Append(NkTexCoucheMotifs());
 				return false;
 			}
-			if (!c.aCouleur && c.rugosite < 0.f && c.metal < 0.f && !c.aRelief) {
-				rep.Append("une couche change au moins une chose : couleur=#rrggbb, rugosite=0.9, metal=1 ou relief=0.3");
+			const NkTexModele *matiere = c.matiere.Empty() ? nullptr : NkTexTrouveModele(c.matiere.CStr());
+			if (!matiere && !c.aCouleur && c.rugosite < 0.f && c.metal < 0.f && !c.aRelief) {
+				rep.Append("une couche change au moins une chose : couleur=#rrggbb, rugosite=0.9, metal=1, relief=0.3, ou matiere=<un modele>");
 				return false;
 			}
 			const graph::NkNodeGraph &g = d.Graphe();
@@ -173,7 +177,21 @@ namespace nkentseu {
 				L.Dit("ajouter bruit @_motif octaves=3 echelle_x=2 echelle_y=", E.CStr(), " graine=", G.CStr());
 			else if (Est(mo->cle, "coulures"))
 				L.Dit("ajouter bruit @_motif octaves=4 echelle_y=2 echelle_x=", E.CStr(), " graine=", G.CStr());
-			else if (Est(mo->cle, "points")) {
+			else if (Est(mo->cle, "veines")) { // la ou un bruit passe par sa moyenne : de longs filets qui se croisent
+				L.Dit("ajouter bruit @_bruit octaves=6 echelle_x=", E.CStr(), (NkString(" echelle_y=") + E).CStr(), " graine=", G.CStr());
+				L.Dit("ajouter math @_ecart operation=difference b=0.5");
+				L.Dit("ajouter niveaux @_motif blanc=0.25 sortie_bas=1 sortie_haut=0");
+				L.Dit("relier @_bruit -> @_ecart.a");
+				L.Dit("relier @_ecart -> @_motif.entree");
+			} else if (Est(mo->cle, "craquelures")) { // le bord de cellules, tordu
+				L.Dit("ajouter cellules @_cellules desordre=1 echelle_x=", E.CStr(), (NkString(" echelle_y=") + E).CStr(), " graine=", G.CStr());
+				L.Dit("ajouter bruit @_bruit octaves=5 echelle_x=", Entier(2.f * e, 1.f, 1.f, 256.f).CStr(), (NkString(" echelle_y=") + Entier(2.f * e, 1.f, 1.f, 256.f)).CStr(), " graine=", G1.CStr());
+				L.Dit("ajouter deformation @_tordu force=0.03");
+				L.Dit("ajouter niveaux @_motif blanc=0.3 sortie_bas=1 sortie_haut=0");
+				L.Dit("relier @_cellules.bords -> @_tordu.entree");
+				L.Dit("relier @_bruit -> @_tordu.champ");
+				L.Dit("relier @_tordu -> @_motif.entree");
+			} else if (Est(mo->cle, "points")) {
 				L.Dit("ajouter forme @_point taille=0.9");
 				L.Dit("ajouter repartition @_motif taille=0.8 taille_alea=0.5 colonnes=", Entier(e, 1.f, 1.f, 64.f).CStr(), (NkString(" rangees=") + Entier(e, 1.f, 1.f, 64.f)).CStr(), " graine=", G.CStr());
 				L.Dit("relier @_point.profil -> @_motif.motif");
@@ -211,6 +229,11 @@ namespace nkentseu {
 				L.Dit("ajouter briques @_motif decalage=0 joint=0.006 adouci=0.002 colonnes=", Entier(e, 1.f, 1.f, 128.f).CStr(), (NkString(" rangees=") + Entier(e, 1.f, 1.f, 128.f)).CStr(), " graine=", G.CStr());
 				valeur = NkString("@_motif.masque");
 				identite = NkString("@_motif.identite");
+			} else if (Est(mo->cle, "quadrillage")) {
+				L.Dit("ajouter briques @_motif decalage=0 joint=0.006 adouci=0.002 colonnes=", Entier(e, 1.f, 1.f, 128.f).CStr(), (NkString(" rangees=") + Entier(e, 1.f, 1.f, 128.f)).CStr(), " graine=", G.CStr());
+				L.Dit("ajouter inverser @_masque");
+				L.Dit("relier @_motif.masque -> @_masque.entree");
+				valeur = NkString("@_masque");
 			} else if (Est(mo->cle, "lames")) {
 				L.Dit("ajouter briques @_motif sens=vertical rangees=2 decalage=0.37 decalage_alea=0.2 joint=0.004 adouci=0.003 colonnes=", Entier(e, 1.f, 1.f, 128.f).CStr(), " graine=", G.CStr());
 				valeur = NkString("@_motif.masque");
@@ -293,10 +316,95 @@ namespace nkentseu {
 				L.Dit("relier ", noeud, " -> sortie.", carte);
 			};
 
+			// ── 3 bis. UNE VRAIE MATIERE : le modele de la bibliotheque, entier, sous le masque ──
+			if (matiere) {
+				NkTexDocument md; // a part, pour recevoir d'abord sa couleur et son echelle
+				NkString r, t;
+				md.Executer((NkString("modele ") + c.matiere).CStr(), r);
+				if (c.aCouleur) {
+					float32 a[3], b[3];
+					for (int32 k = 0; k < 3; ++k) {
+						a[k] = c.couleur[k] * 0.55f;
+						b[k] = c.couleur[k] * 1.5f > 1.f ? 1.f : c.couleur[k] * 1.5f;
+					}
+					md.Executer((NkString("palette ") + NkTexEcrireCouleur(a) + NkString(" ") + NkTexEcrireCouleur(c.couleur) + NkString(" ") + NkTexEcrireCouleur(b)).CStr(), r);
+				}
+				md.Ecrire(t, false);
+				// ses noeuds changent de nom (« lierre_m_feuille ») ; ce qui allait a sa sortie est garde a part
+				NkString vers[4], fixes[4];
+				static const char *const kCartes[4] = {"couleur", "rugosite", "metal", "hauteur"};
+				const char *p = t.CStr();
+				while (*p) {
+					NkVector<NkString> w;
+					NkString mot;
+					bool dedans = false;
+					for (; *p && *p != '\n'; ++p) {
+						dedans = *p == '"' ? !dedans : dedans;
+						if (*p == ' ' && !dedans) {
+							w.PushBack(mot);
+							mot = NkString();
+						} else
+							mot.Append(*p);
+					}
+					w.PushBack(mot);
+					if (*p)
+						++p;
+					const bool ajoute = Est(w[0].CStr(), "ajouter"), regle = Est(w[0].CStr(), "regler"), relie = Est(w[0].CStr(), "relier");
+					if (w.Size() < 3 || (!ajoute && !regle && !relie))
+						continue;
+					if ((regle && Est(w[1].CStr(), "sortie")) || (ajoute && Est(w[1].CStr(), "sortie"))) {
+						for (usize k = 2; k < w.Size(); ++k)
+							for (int32 q = 0; q < 4; ++q) {
+								const NkString cle = NkString(kCartes[q]) + NkString("=");
+								if (w[k].StartsWith(cle.CStr()))
+									fixes[q] = NkString(w[k].CStr() + cle.Length());
+							}
+						continue;
+					}
+					const NkString pre = L.nom + NkString("_m_");
+					if (relie) {
+						if (w.Size() < 4)
+							continue;
+						bool sortie = false;
+						for (int32 q = 0; q < 4; ++q)
+							if (w[3] == NkString("sortie.") + NkString(kCartes[q])) {
+								vers[q] = pre + w[1];
+								sortie = true;
+							}
+						if (sortie || w[3].StartsWith("sortie"))
+							continue;
+						L.Dit("relier ", (pre + w[1]).CStr(), " -> ", (pre + w[3]).CStr());
+						continue;
+					}
+					NkString l = ajoute ? w[0] + NkString(" ") + w[1] + NkString(" ") + pre + w[2] : w[0] + NkString(" ") + pre + w[1];
+					for (usize k = ajoute ? 3 : 2; k < w.Size(); ++k)
+						l = l + NkString(" ") + w[k];
+					L.Dit(l.CStr());
+				}
+				if (c.rugosite >= 0.f) {
+					vers[1] = NkString();
+					fixes[1] = Nombre3(c.rugosite);
+				}
+				static const char *const kNoeuds[4] = {"@", "@_rugosite", "@_metal", "@_relief"};
+				const NkString *const sources[4] = {&coul, &rug, &met, &haut};
+				const bool reliees[4] = {coulR, rugR, metR, hautR};
+				for (int32 q = 0; q < 4; ++q) {
+					if (q == 2 && vers[q].Empty() && fixes[q].Empty() && !metR && Est(met.CStr(), "0"))
+						continue; // ni l'une ni l'autre n'est du metal
+					if (vers[q].Empty())
+						L.Dit("ajouter melange ", kNoeuds[q], " dessus=", fixes[q].Empty() ? (q == 2 ? "0" : "0.5") : fixes[q].CStr());
+					else {
+						L.Dit("ajouter melange ", kNoeuds[q]);
+						L.Dit("relier ", vers[q].CStr(), " -> ", kNoeuds[q], ".dessus");
+					}
+					Poser(kNoeuds[q], *sources[q], reliees[q], kCartes[q]);
+				}
+			}
+
 			// ── 3. LES CARTES ────────────────────────────────────────────────────
-			const bool relief = c.aRelief ? c.relief != 0.f : (mo->structure && !hautR);
+			const bool relief = matiere ? false : c.aRelief ? c.relief != 0.f : (mo->structure && !hautR);
 			NkString grains("@_nuance");
-			if (c.aCouleur || relief) { // la couche n'est pas un aplat : un bruit la fait vivre
+			if (!matiere && (c.aCouleur || relief)) { // la couche n'est pas un aplat : un bruit la fait vivre
 				const NkString F = Entier(mo->structure ? 8.f * e : 3.f * e, 1.f, 4.f, 64.f); // au-dela, la nuance devient une neige d'ecran
 				L.Dit("ajouter bruit ", identite.Empty() ? "@_nuance" : "@_grain", (NkString(" octaves=5 echelle_x=") + F).CStr(), (NkString(" echelle_y=") + F).CStr(), (NkString(" graine=") + G1).CStr());
 				if (!identite.Empty()) { // chaque brique a son ton
@@ -306,7 +414,7 @@ namespace nkentseu {
 					L.Dit("relier @_grain -> @_nuance.b");
 				}
 			}
-			if (c.aCouleur) {
+			if (!matiere && c.aCouleur) {
 				float32 a[3], b[3];
 				for (int32 k = 0; k < 3; ++k) {
 					a[k] = c.couleur[k] * 0.58f;
@@ -318,12 +426,12 @@ namespace nkentseu {
 				L.Dit("relier @_teinte -> @.dessus");
 				Poser("@", coul, coulR, "couleur");
 			}
-			if (c.rugosite >= 0.f) {
+			if (!matiere && c.rugosite >= 0.f) {
 				L.Dit("ajouter melange @_rugosite dessus=", Nombre3(c.rugosite).CStr());
 				Poser("@_rugosite", rug, rugR, "rugosite");
 			}
 			const bool metalDessous = metR || !Est(met.CStr(), "0");
-			if (c.metal >= 0.f || (metalDessous && c.aCouleur)) { // une rouille sur un metal n'est plus du metal
+			if (!matiere && (c.metal >= 0.f || (metalDessous && c.aCouleur))) { // une rouille sur un metal n'est plus du metal
 				L.Dit("ajouter melange @_metal dessus=", Nombre3(c.metal >= 0.f ? c.metal : 0.f).CStr());
 				Poser("@_metal", met, metR, "metal");
 			}

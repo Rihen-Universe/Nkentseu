@@ -10,3 +10,7 @@
 int BancIA(int argc, char **argv);
 /// Les cas de NkTexIA et de la couche sans aucun modele (ia_cas.cpp). Rend le nombre de rouges.
 unsigned BancIASansModele(unsigned *cas);
+/// La copie du canevas et le document (ecart_cas.cpp). Rend le nombre de rouges.
+unsigned BancEcart(unsigned *cas);
+/// L'atelier sans son ecran, et le fil de calcul (atelier_cas.cpp). Rend le nombre de rouges.
+unsigned BancAtelier(unsigned *cas);
