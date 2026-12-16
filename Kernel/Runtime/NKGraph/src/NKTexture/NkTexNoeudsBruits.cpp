@@ -24,8 +24,10 @@ namespace nkentseu {
 				const uint32 g = e.Graine(4);
 				ParPixelGris(e, o, [&](float32 u, float32 v, float32 *s) {
 					float32 somme = 0.f, tot = 0.f, amp = 0.5f, avant = 1.f;
+					// un bruit de pentes, un peu deplace par un autre ; chaque taille part d'un autre endroit de la tuile
+					const float32 d = 0.35f / (float32)n, du = d * Pentes(u, v, n, n, g + 71u), dv = d * Pentes(u, v, n, n, g + 83u);
 					for (int32 k = 0; k < oct; ++k) {
-						const float32 a = Absolu(2.f * Valeur(u, v, n << k, n << k, g + 101u * (uint32)k) - 1.f);
+						const float32 a = Borne(1.3f * Absolu(Pentes(u + du + Alea(k, 1, g), v + dv + Alea(k, 2, g), n << k, n << k, g + 101u * (uint32)k)), 0.f, 1.f);
 						const float32 q = math::NkPow(genre == 0 ? 1.f - a : a, genre == 2 ? 1.f : net);
 						somme += amp * q * (genre == 0 ? avant : 1.f); // une crete porte le detail, une vallee reste lisse
 						tot += amp;
@@ -247,9 +249,10 @@ namespace nkentseu {
 				const float32 presence = e.r[1], grosse = e.r[2], dechire = e.r[3];
 				const uint32 g = e.Graine(4);
 				ParPixelGris(e, o, [&](float32 u, float32 v, float32 *s) {
-					for (int32 l = 0; l < 3; ++l) { // de grosses taches, puis leurs gouttes
+					for (int32 l = 0; l < 3; ++l) { // de grosses gouttes, de moyennes, puis une pluie de petites
 						const int32 n = N << l;
 						const uint32 gl = g + 97u * (uint32)l;
+						const int32 jets = l < 2 && dechire > 0.f ? 9 - 3 * l : 0; // dechire nul : des ronds, rien d'autre
 						const float32 x = u * (float32)n, y = v * (float32)n;
 						const int32 i0 = Plancher(x), j0 = Plancher(y);
 						for (int32 j = j0 - 1; j <= j0 + 1; ++j)
@@ -258,18 +261,35 @@ namespace nkentseu {
 								if (Alea(a, b, gl + 1u) >= presence)
 									continue;
 								const float32 dx = (float32)i + 0.25f + 0.5f * Alea(a, b, gl + 2u) - x, dy = (float32)j + 0.25f + 0.5f * Alea(a, b, gl + 3u) - y;
-								const float32 q = Alea(a, b, gl + 4u), r0 = grosse * 0.72f * (0.12f + 0.88f * q * q), d = math::NkSqrt(dx * dx + dy * dy);
-								if (d >= r0)
+								const float32 q = Alea(a, b, gl + 4u), r = grosse * 0.38f * (0.25f + 0.75f * q * q), d = math::NkSqrt(dx * dx + dy * dy) / r;
+								const float32 loin = 1.2f / r < 3.2f ? 1.2f / r : 3.2f; // jamais plus loin que la case voisine
+								if (d >= loin)
 									continue;
-								const float32 t = math::NkAtan2(dy, dx), f = kTour * Alea(a, b, gl + 5u); // son bord : des langues inegales
-								const float32 langue = 0.5f + 0.2f * math::NkSin(3.f * t + f) + 0.18f * math::NkSin(7.f * t + 2.f * f) + 0.12f * math::NkSin(13.f * t + 5.f * f);
-								const float32 r = r0 * (1.f - dechire * 0.75f * langue), h = 1.f - d / r;
+								// la goutte principale : un rond bossele ; puis ses trainees, chacune finie par une goutte
+								const float32 t = math::NkAtan2(-dy, -dx), f = kTour * Alea(a, b, gl + 5u);
+								float32 h = 1.f - d + dechire * 0.06f * (math::NkSin(2.f * t + f) + math::NkSin(5.f * t + 3.f * f));
+								for (int32 k = 0; k < jets; ++k) {
+									const float32 z = Alea(a * 16 + k, b, gl + 6u), w = kTour * ((float32)k + 0.9f * Alea(a * 16 + k, b, gl + 7u)) / (float32)jets;
+									const float32 cx = math::NkCos(w), sx = math::NkSin(w), le = (-dx * cx - dy * sx) / r, tr = Absolu(dx * sx - dy * cx) / r;
+									const float32 L = 1.f + dechire * (0.15f + 1.35f * z * z), fin = 0.05f + 0.09f * Alea(a * 16 + k, b, gl + 8u);
+									if (le > 0.5f && le < L) { // la trainee, large au depart, mince au bout
+										const float32 e2 = (L - le) / (L - 0.5f), g2 = (0.03f + 0.2f * e2 * e2 * e2) * (dechire < 0.3f ? dechire / 0.3f : 1.f) - tr;
+										h = g2 > h ? g2 : h;
+									}
+									const float32 p1 = fin - math::NkSqrt((le - L) * (le - L) + tr * tr);
+									h = p1 > h ? p1 : h;
+									const float32 L2 = L + 0.2f + 0.5f * Alea(a * 16 + k, b, gl + 9u); // une goutte detachee, plus loin
+									if (L2 + fin < loin && z > 0.35f) {
+										const float32 p2 = 0.7f * fin - math::NkSqrt((le - L2) * (le - L2) + tr * tr);
+										h = p2 > h ? p2 : h;
+									}
+								}
 								if (h <= 0.f)
 									continue;
-								const float32 m = Marche(0.f, 0.08f, h);
+								const float32 m = Marche(0.f, 0.05f, h), epais = math::NkSqrt(Borne(1.f - (1.f - h) * (1.f - h), 0.f, 1.f)) * (0.5f + 0.5f * q);
 								s[0] = m > s[0] ? m : s[0];
-								if (h > s[2]) {
-									s[2] = h;
+								if (epais > s[2]) {
+									s[2] = epais;
 									s[1] = Alea(a, b, gl);
 								}
 							}

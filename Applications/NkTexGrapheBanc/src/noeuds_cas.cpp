@@ -12,6 +12,7 @@
 #include "NKTexture/NkTexAtelier.h"
 #include "NKTexture/NkTexDocument.h"
 #include "ia.h"
+#include <cstdio>
 
 using namespace nkentseu;
 using namespace nkentseu::textures;
@@ -47,6 +48,38 @@ namespace {
 		if (i)
 			im = *i;
 		return i != nullptr;
+	}
+	/// La meme, pour un noeud qui a BESOIN d'une entree : dans son exemple du catalogue.
+	bool ImageExemple(const NkTexNature &n, int32 taille, uint32 sortie, NkTexImage &im, NkString &r) {
+		NkTexDocument d;
+		NkTexCartes c;
+		graph::NkNodeId id = graph::NK_NODE_INVALID;
+		if (!NkTexNatureExemple(n, d, id) || !d.Calculer(taille, c, &r, true))
+			return false;
+		const NkTexImage *const i = d.calcul.ImageDe(id, sortie);
+		if (i)
+			im = *i;
+		return i != nullptr;
+	}
+	const char *const kRefaits[] = {"maille", "cannes", "ecailles", "grillage", "pagne", "cailloux"};
+	/// Des commandes, puis la hauteur du noeud « refait » (ou sa premiere sortie).
+	bool Rendu(const char *l, int32 taille, NkTexImage &im, NkString &r) {
+		NkTexDocument d;
+		NkTexCartes c;
+		if (!l || d.ExecuterTexte(l, r, true) != 0u || !d.Calculer(taille, c, &r, true))
+			return false;
+		const graph::NkNodeId id = d.Trouve("refait");
+		const graph::NkNode *const n = d.Graphe().Find(id);
+		const NkTexNature *const t = n ? NkTexTrouveNature(n->type.CStr()) : nullptr;
+		const int32 s = t ? t->TrouveSortie("hauteur") : -1;
+		const NkTexImage *const i = d.calcul.ImageDe(id, s < 0 ? 0u : (uint32)s);
+		if (i)
+			im = *i;
+		return i != nullptr;
+	}
+	/// Un motif pret refait avec les elements de base (NkTexCommentCestFait).
+	bool Refait(const char *cle, int32 taille, NkTexImage &im, NkString &r) {
+		return Rendu(NkTexCommentCestFait(cle), taille, im, r);
 	}
 	/// Le saut au bord, compare au plus grand saut d'une colonne (ou d'une rangee) a sa voisine : un motif fait de cases
 	/// saute aussi dedans, et c'est juste. Au-dela de 1 : le bord saute plus que tout le reste, une couture.
@@ -114,9 +147,13 @@ unsigned BancNoeuds(unsigned *cas) {
 		}
 		NkString l("ajouter ");
 		l = l + NkString(n.cle) + NkString(" t");
+		bool besoin = false; // une entree qui n'est pas facultative : seul, il ne rend qu'un aplat
+		for (uint32 k = 0; k < n.nEntrees; ++k)
+			besoin = besoin || !n.entrees[k].facultative;
+		auto Rendre = [&](int32 taille, uint32 s, NkTexImage &im) { return besoin ? ImageExemple(n, taille, s, im, r) : Image(l.CStr(), taille, s, im, r); };
 		for (uint32 s = 0; s < n.nSorties; ++s) {
 			NkTexImage petit, grand;
-			const bool ok = Image(l.CStr(), 256, s, grand, r) && Image(l.CStr(), 128, s, petit, r);
+			const bool ok = Rendre(256, s, grand) && Rendre(128, s, petit);
 			float32 bas = 1e9f, haut = -1e9f;
 			bool fini = true;
 			for (usize q = 0; q < grand.px.Size(); ++q) {
@@ -134,11 +171,45 @@ unsigned BancNoeuds(unsigned *cas) {
 			Verifie(ecart < 0.03f && ecart > -0.03f, "la meme matiere a 128 et a 256 points", b);
 			if (!s) { // la contre-epreuve, sur la premiere sortie
 				NkTexMutationNonPeriodique(true);
-				if (Image(l.CStr(), 256, 0, grand, r) && Couture(grand) >= 1.25f)
+				if (Rendre(256, 0, grand) && Couture(grand) >= 1.25f)
 					++coutures;
 				NkTexMutationNonPeriodique(false);
 			}
 		}
+	}
+	// 2 bis. « comment c'est fait » : chaque motif refait se calcule, montre quelque chose et se raccorde
+	for (const char *cle : kRefaits) {
+		const bool ok = Refait(cle, 256, im, r);
+		float32 bas = 1e9f, haut = -1e9f;
+		for (usize q = 0; ok && q < im.px.Size(); ++q) {
+			bas = im.px[q] < bas ? im.px[q] : bas;
+			haut = im.px[q] > haut ? im.px[q] : haut;
+		}
+		NkSnprintf(b, sizeof(b), "%s : de %.3f a %.3f, couture %.2f %s", cle, (double)bas, (double)haut, ok ? (double)Couture(im) : 99.0, r.CStr());
+		Verifie(ok && haut - bas > 0.4f && Couture(im) < 1.25f, "un motif refait avec les elements de base", b);
+	}
+	// 2 ter. un semeur dont la taille lit un gris uni vaut le meme semeur regle a la main, a l'octet
+	{
+		NkTexImage x, y;
+		const bool ok = Image("ajouter semeur t\najouter valeur g valeur=0.5\nprise t taille 0.2 1.2\nrelier g -> t.taille", 256, 0, x, r) && Image("ajouter semeur t taille=0.7", 256, 0, y, r);
+		float32 pire = ok ? 0.f : 9.f;
+		for (usize q = 0; ok && q < x.px.Size(); ++q) {
+			const float32 d = x.px[q] - y.px[q];
+			pire = d > pire ? d : -d > pire ? -d : pire;
+		}
+		Verifie(pire < 1e-4f, "une image unie sur un reglage vaut ce nombre", r.CStr());
+	}
+	// 2 quater. la commande « refaire » : deux fois de suite (des noms libres), un cran d'annulation chacune, puis un refus clair
+	{
+		NkTexDocument d;
+		NkString a, z;
+		bool ok = d.ExecuterTexte("ajouter maille tricot\nrelier tricot.hauteur -> sortie.hauteur", r, true) == 0u;
+		d.Ecrire(a, true);
+		ok = ok && d.Executer("refaire tricot", r) && d.Executer("refaire tricot", r) && d.Trouve("refait") != graph::NK_NODE_INVALID && d.Trouve("refait_2") != graph::NK_NODE_INVALID && d.Trouve("tricot") != graph::NK_NODE_INVALID;
+		ok = ok && d.Executer("annuler", z) && d.Trouve("refait_2") == graph::NK_NODE_INVALID && d.Executer("annuler", z);
+		d.Ecrire(z, true);
+		Verifie(ok && a == z, "refaire un motif a cote, puis annuler", r.CStr());
+		Verifie(!d.Executer("refaire sortie", r) && !r.Empty(), "un noeud sans recette est refuse avec sa raison", r.CStr());
 	}
 	// 3. un fichier plus recent que l'application : ce qu'elle ne connait pas se garde, et se recrit
 	{
@@ -159,6 +230,36 @@ unsigned BancNoeuds(unsigned *cas) {
 	if (cas)
 		*cas = sCas;
 	return sRouges;
+}
+
+/// --motifs <fichier> <dossier> : des graphes ecrits a la main, separes par des lignes « ## nom » ; pour chacun, l'image du
+/// noeud « refait » (sa hauteur s'il en a une). Pour les planches : on change un reglage et on regarde, sans reconstruire.
+int BancMotifs(const char *fichier, const char *dossier) {
+	FILE *const f = std::fopen(fichier, "rb");
+	if (!f)
+		return 1;
+	NkString tout;
+	for (int c = std::fgetc(f); c != EOF; c = std::fgetc(f))
+		if (c != '\r')
+			tout.Append((char)c);
+	std::fclose(f);
+	int rates = 0;
+	for (const char *p = tout.CStr(); *p;) {
+		NkString nom, lignes, r;
+		for (; *p == '#' || *p == ' '; ++p) {
+		}
+		for (; *p && *p != '\n'; ++p)
+			nom.Append(*p);
+		while (*p && !(p[0] == '\n' && p[1] == '#'))
+			lignes.Append(*p++);
+		if (*p)
+			++p;
+		NkTexImage im;
+		const bool ok = Rendu(lignes.CStr(), 384, im, r) && NkTexEcrirePNG(im, (NkString(dossier) + NkString("/") + nom + NkString(".png")).CStr(), im.canaux >= 3);
+		NkPrintfSortie("%s : %s couture %.2f\n", nom.CStr(), ok ? "ok" : r.CStr(), ok ? (double)Couture(im) : 99.0);
+		rates += ok ? 0 : 1;
+	}
+	return rates;
 }
 
 /// --noeuds <dossier> [cle...] : l'image de chaque noeud de famille (toutes ses sorties), pour les planches.
@@ -185,6 +286,14 @@ int BancNoeudsImages(int argc, char **argv) {
 				if (!NkTexEcrirePNG(*im, f.CStr(), im->canaux >= 3))
 					++rates;
 			}
+	}
+	for (const char *cle : kRefaits) { // « comment c'est fait »
+		NkTexImage im;
+		NkString r;
+		if (argc >= 4)
+			break;
+		if (!Refait(cle, 384, im, r) || !NkTexEcrirePNG(im, (NkString(argv[2]) + NkString("/") + NkString(cle) + NkString(".refait.png")).CStr(), false))
+			++rates;
 	}
 	NkPrintfSortie("%d images manquees\n", rates);
 	return rates;

@@ -239,5 +239,11 @@ namespace nkentseu {
 		const NkTexModele &NkTexModeleAt(uint32 i);
 		const NkTexModele *NkTexTrouveModele(const char *cle);
 
+		/// « COMMENT C'EST FAIT » (NkTexExemples.cpp) : les commandes qui refont un motif pret avec les seuls elements de
+		/// base. Le dernier noeud s'appelle « refait ». nullptr : pas encore ecrit pour ce motif.
+		const char *NkTexCommentCestFait(const char *cle);
+		/// Les memes commandes, avec des noms libres dans `d` (la commande « refaire nom »). `dernier` : le noeud a regarder.
+		NkString NkTexRefaireTexte(const NkTexDocument &d, const char *cle, NkString &dernier);
+
 	} // namespace textures
 } // namespace nkentseu

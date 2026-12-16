@@ -188,7 +188,8 @@ namespace nkentseu {
 					Table() {
 						n.Reserve(kCount + 96u);
 						Ranger(kTable, kCount);
-						static const NkTexNature *(*const kFamilles[])(uint32 &) = {NkTexNoeudsFormes, NkTexNoeudsBruits};
+						// Deformer, Relief, Couleur et Melange (39 noeuds ecrits, NkTexNoeuds*.cpp) entrent ici quand leur banc existe.
+						static const NkTexNature *(*const kFamilles[])(uint32 &) = {NkTexNoeudsFormes, NkTexNoeudsBruits, NkTexNoeudsBase};
 						for (const auto f : kFamilles) {
 							uint32 nb = 0;
 							const NkTexNature *const t = f(nb);

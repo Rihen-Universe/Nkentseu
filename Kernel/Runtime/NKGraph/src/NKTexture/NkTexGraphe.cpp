@@ -529,7 +529,9 @@ namespace nkentseu {
 			/// Un nombre entier ne se melange pas : chaque pixel prend le sien.
 			bool ExecuterPilote(const Vue &e, float32 tuileM, NkTexImage *o, NkString &err, NkVector<Pilote> &pil) {
 				const int32 T = e.taille;
-				const bool lourd = Est(e.nat->cle, "flou"); // une passe entiere par niveau
+				bool lourd = false; // une passe entiere par niveau
+				for (const char *c : {"flou", "distance", "biseau", "remplir", "passe_haut", "accorder"})
+					lourd = lourd || Est(e.nat->cle, c);
 				const usize n = pil.Size();
 				const int32 fin = lourd ? (n == 1u ? 10 : 4) : n == 1u ? 48 : n == 2u ? 12 : 6;
 				const float32 finEntier = n == 1u ? 255.f : n == 2u ? 31.f : 11.f;
@@ -936,6 +938,12 @@ namespace nkentseu {
 						q.noir = p.noir;
 						q.blanc = p.blanc;
 						q.entier = nat->reglages[k].genre == NkTexGenre::NK_ENTIER;
+						if (nat->parElement && !q.entier) { // un semeur la lit lui-meme, au centre de chaque element
+							e.pim[k] = q.im;
+							e.pnoir[k] = q.noir;
+							e.pblanc[k] = q.blanc;
+							continue;
+						}
 						pilotes.PushBack(q);
 					}
 					if (pilotes.Size() > 3u)

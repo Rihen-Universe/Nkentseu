@@ -56,8 +56,8 @@ namespace nkentseu {
 		static const char *const NK_TP_INCONNUS = "inconnus";
 
 		static constexpr uint32 NK_TEX_ENTREES_MAX = 6;
-		static constexpr uint32 NK_TEX_SORTIES_MAX = 3;
-		static constexpr uint32 NK_TEX_REGLAGES_MAX = 10;
+		static constexpr uint32 NK_TEX_SORTIES_MAX = 5;
+		static constexpr uint32 NK_TEX_REGLAGES_MAX = 24;
 
 		enum class NkTexGenre : uint8 { NK_REEL = 0, NK_ENTIER, NK_CHOIX, NK_COULEUR, NK_RAMPE, NK_TEXTE };
 
@@ -105,6 +105,9 @@ namespace nkentseu {
 				/// LE TEMPS (16/12/2026, PREVU, rien ne l'utilise) : vrai, son image depend de NkTexCalcul::instant (lave, eau).
 				/// Lui seul, et ce qui le lit, se recalcule alors d'un instant a l'autre.
 				bool temps = false;
+				/// UN SEMEUR : une image branchee sur un nombre (reel) se lit au CENTRE de chaque element, jamais point par
+				/// point ; un element garde donc une seule taille, un seul angle (texcalcul::Vue::Au).
+				bool parElement = false;
 
 				int32 TrouveEntree(const char *nom) const;
 				int32 TrouveSortie(const char *nom) const;

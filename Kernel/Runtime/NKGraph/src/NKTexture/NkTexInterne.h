@@ -24,6 +24,11 @@ namespace nkentseu {
 		/// Les familles de noeuds, dans l'ordre du catalogue (chacune dans son fichier).
 		const NkTexNature *NkTexNoeudsFormes(uint32 &n);
 		const NkTexNature *NkTexNoeudsBruits(uint32 &n);
+		const NkTexNature *NkTexNoeudsBase(uint32 &n);
+		const NkTexNature *NkTexNoeudsDeformer(uint32 &n);
+		const NkTexNature *NkTexNoeudsRelief(uint32 &n);
+		const NkTexNature *NkTexNoeudsCouleur(uint32 &n);
+		const NkTexNature *NkTexNoeudsMelange(uint32 &n);
 
 		namespace texcalcul {
 			constexpr float32 kPi = 3.14159265f;
@@ -86,6 +91,20 @@ namespace nkentseu {
 				return s / tot;
 			}
 
+			/// Un bruit de PENTES, de -1 a 1 : chaque coin de la grille tire une direction, pas une valeur. Ses bosses ne
+			/// s'alignent pas sur la grille (Valeur fait des carres des qu'on en suit les cretes).
+			inline float32 Pentes(float32 u, float32 v, int32 px, int32 py, uint32 g) {
+				const float32 x = u * (float32)px, y = v * (float32)py;
+				const int32 x0 = Plancher(x), y0 = Plancher(y);
+				const float32 fx = x - (float32)x0, fy = y - (float32)y0;
+				auto Coin = [&](int32 i, int32 j) {
+					const float32 t = 2.f * kPi * Alea(Mod(x0 + i, px), Mod(y0 + j, py), g);
+					return (fx - (float32)i) * math::NkCos(t) + (fy - (float32)j) * math::NkSin(t);
+				};
+				const float32 a = Lisse(fx), b = Lisse(fy);
+				return 1.41421356f * Melange(Melange(Coin(0, 0), Coin(1, 0), a), Melange(Coin(0, 1), Coin(1, 1), a), b);
+			}
+
 			/// Les lignes d'une image, partagees entre les coeurs. Chaque ligne n'ecrit que
 			/// chez elle : le resultat ne depend pas de l'ordre.
 			template <typename F> void Lignes(int32 h, const F &f) {
@@ -111,6 +130,21 @@ namespace nkentseu {
 					bool defCouleur[NK_TEX_ENTREES_MAX] = {};
 					float32 r[NK_TEX_REGLAGES_MAX] = {}; ///< nombre, ou rang du choix
 					const char *t[NK_TEX_REGLAGES_MAX] = {};
+					const NkTexImage *pim[NK_TEX_REGLAGES_MAX] = {}; ///< l'image branchee sur un reglage (semeurs seulement)
+					float32 pnoir[NK_TEX_REGLAGES_MAX] = {}, pblanc[NK_TEX_REGLAGES_MAX] = {};
+
+					/// Le reglage `k` a l'endroit (u, v) : son nombre, ou ce que dit l'image branchee dessus.
+					float32 Au(uint32 k, float32 u, float32 v) const {
+						if (!pim[k])
+							return r[k];
+						const NkTexImage &m = *pim[k];
+						const float32 g = Borne(m.Gris(ModVrai(Plancher(u * (float32)m.w), m.w), ModVrai(Plancher(v * (float32)m.h), m.h)), 0.f, 1.f);
+						return Borne(Melange(pnoir[k], pblanc[k], g), nat->reglages[k].mini, nat->reglages[k].maxi);
+					}
+					/// Le plus grand que ce reglage peut valoir.
+					float32 AuPlus(uint32 k) const {
+						return !pim[k] ? r[k] : Borne(pnoir[k] > pblanc[k] ? pnoir[k] : pblanc[k], nat->reglages[k].mini, nat->reglages[k].maxi);
+					}
 
 					float32 Gris(uint32 k, int32 x, int32 y) const {
 						return in[k] ? in[k]->Gris(x, y) : def[k][0];
@@ -196,6 +230,17 @@ namespace nkentseu {
 			}
 
 			bool Est(const char *a, const char *b);
+
+			/// Autant de canaux que l'entree 0 : une image deplacee reste en gris, ou en couleur. `f(x, y, u, v, p, n)`.
+			template <typename F> void ParPixelComme(const Vue &e, NkTexImage &o, const F &f) {
+				const int32 n = e.Canaux(0);
+				ParPixel(o, e.taille, n, [&](int32 x, int32 y, float32 u, float32 v, float32 *p) { f(x, y, u, v, p, n); });
+			}
+			/// La distance (en fraction de tuile, `portee` au plus) au plus proche point blanc de l'entree `k`
+			/// (au-dessus de `seuil`), ou au plus proche point noir si `dedans`. Repliee : la tuile suivante compte.
+			void Distances(const Vue &e, uint32 k, float32 seuil, bool dedans, float32 portee, NkTexImage &o);
+			/// Le gris de l'entree `k`, adouci (gaussien, `sigma` en fraction de tuile), tous ses pixels.
+			void FlouGris(const Vue &e, uint32 k, float32 sigma, NkTexImage &o);
 		} // namespace texcalcul
 
 	} // namespace textures

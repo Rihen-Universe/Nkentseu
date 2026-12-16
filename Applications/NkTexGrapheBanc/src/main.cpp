@@ -167,6 +167,8 @@ int main(int argc, char **argv) {
 		}
 		return (int)sRouges;
 	}
+	if (argc > 3 && NkString(argv[1]) == NkString("--motifs"))
+		return BancMotifs(argv[2], argv[3]);
 	if (argc > 2 && NkString(argv[1]) == NkString("--noeuds"))
 		return BancNoeudsImages(argc, argv);
 	if (argc > 2 && NkString(argv[1]) == NkString("--planches")) {

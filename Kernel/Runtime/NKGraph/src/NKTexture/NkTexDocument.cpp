@@ -586,7 +586,7 @@ namespace nkentseu {
 		namespace {
 			const char *const kVerbes[] = {"ajouter", "retirer", "relier", "delier", "regler", "remplacer", "dupliquer", "grouper", "degrouper", "renommer",
 										   "placer", "ranger", "titre", "taille", "tuile", "annuler", "retablir", "lire", "noeuds", "decrire", "erreurs",
-										   "mesurer", "apercu", "modeles", "modele", "nouveau", "variante", "palette", "couche", "exporter", "appliquer", "pile", "dessous", "prise", "exposer"};
+										   "mesurer", "apercu", "modeles", "modele", "nouveau", "variante", "palette", "couche", "exporter", "appliquer", "pile", "dessous", "prise", "exposer", "refaire"};
 			constexpr uint32 kNbVerbes = (uint32)(sizeof(kVerbes) / sizeof(kVerbes[0]));
 			/// Ce qu'un modele (ou une habitude) ecrit a la place.
 			const char *const kAlias[][2] = {{"noeud", "ajouter"}, {"creer", "ajouter"}, {"add", "ajouter"}, {"supprimer", "retirer"}, {"effacer", "retirer"}, {"remove", "retirer"},
@@ -1423,6 +1423,28 @@ namespace nkentseu {
 				}
 				Ranger();
 				Ajout(rep, "modele ", q->cle, " pose");
+				return change = true;
+			}
+			if (Est(v, "refaire")) { // « comment c'est fait » : le meme motif a cote, avec les seuls elements de base
+				const NkNodeId n = nb ? Exiger(m.Nu(0), rep) : graph::NK_NODE_INVALID;
+				if (n == graph::NK_NODE_INVALID)
+					return nb ? false : Manque("refaire nom");
+				const NkString type = g.Find(n)->type;
+				NkString dernier, e;
+				const NkString lignes = NkTexRefaireTexte(*this, type.CStr(), dernier);
+				if (lignes.Empty()) {
+					Ajout(rep, "« ", type.CStr(), " » n'a pas encore sa recette en elements de base.");
+					return false;
+				}
+				++mLot; // un seul cran, celui d'Executer
+				const uint32 refus = ExecuterTexte(lignes.CStr(), e);
+				--mLot;
+				if (refus) {
+					Ajout(rep, "recette defectueuse : ", e.CStr());
+					return false;
+				}
+				RangerNeufs();
+				Ajout(rep, "refait a cote ; regarde le noeud ", dernier.CStr());
 				return change = true;
 			}
 			if (Est(v, "variante"))
