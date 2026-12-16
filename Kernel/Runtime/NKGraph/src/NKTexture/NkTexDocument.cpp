@@ -22,6 +22,7 @@ namespace nkentseu {
 
 		namespace {
 			constexpr uint32 kHistoriqueMax = 100;
+			bool sChantierEparpille = false;
 
 			bool Est(const char *a, const char *b) {
 				while (*a && *a == *b) {
@@ -564,9 +565,10 @@ namespace nkentseu {
 					mLotChange = true;
 				else {
 					mPasse.PushBack(avant);
-					if (mPasse.Size() > kHistoriqueMax)
+					if (mPasse.Size() > kHistoriqueMax && !mChantier)
 						mPasse.Erase(mPasse.Begin());
 					mFutur.Clear();
+					Numeroter();
 				}
 			}
 			return true;
@@ -582,9 +584,69 @@ namespace nkentseu {
 			if (!mLot || --mLot || !mLotChange)
 				return;
 			mPasse.PushBack(mAvantLot);
-			if (mPasse.Size() > kHistoriqueMax)
+			if (mPasse.Size() > kHistoriqueMax && !mChantier)
 				mPasse.Erase(mPasse.Begin());
 			mFutur.Clear();
+			Numeroter();
+		}
+
+		// ── LE CHANTIER ──────────────────────────────────────────────────────────
+		void NkTexMutationChantier(bool actif) {
+			sChantierEparpille = actif;
+		}
+		void NkTexDocument::Numeroter() {
+			mE.numero = ++mNumero;
+			mE.chantier = mAgit ? mChantier : 0;
+		}
+		void NkTexDocument::OuvrirChantier() {
+			FermerChantier();
+			mDebut = mE;
+			mChantier = ++mChantiers;
+		}
+		void NkTexDocument::FermerChantier() {
+			if (!mChantier)
+				return;
+			const uint32 c = mChantier;
+			mChantier = 0;
+			mAgit = false;
+			if (mE.chantier == c && !sChantierEparpille) { // refait à l'envers, étape par étape : rien n'a changé, l'historique non plus
+				usize k = mPasse.Size();
+				while (k > 0 && mPasse[k - 1].chantier == c)
+					--k;
+				if (k > 0 && mPasse[k - 1].numero == mDebut.numero) {
+					NkString a, b;
+					Ecrire(b);
+					const Etat fin = mE;
+					mE = mDebut;
+					Ecrire(a);
+					if (!(a == b))
+						mE = fin;
+					else
+						while (mPasse.Size() >= k)
+							mPasse.PopBack();
+				}
+			}
+			NkVector<Etat> garde;
+			bool debut = mE.numero == mDebut.numero;
+			for (usize i = 0; i < mPasse.Size() && !sChantierEparpille; ++i) {
+				const uint32 apres = i + 1 < mPasse.Size() ? mPasse[i + 1].chantier : mE.chantier;
+				const bool sien = mPasse[i].numero == mDebut.numero;
+				if (mPasse[i].chantier == c && apres == c)
+					continue; // une étape au milieu
+				debut = debut || sien;
+				garde.PushBack(mPasse[i]);
+			}
+			if (!sChantierEparpille) {
+				if (!debut && mE.chantier == c) // il a défait plus loin que son début, puis a travaillé : le début reste un cran
+					garde.PushBack(mDebut);
+				mPasse = garde;
+				for (usize i = mFutur.Size(); i > 0; --i) // ce qu'il a essayé puis rejeté ne se « rétablit » pas
+					if (mFutur[i - 1].chantier == c)
+						mFutur.Erase(mFutur.Begin() + (i - 1));
+			}
+			while (mPasse.Size() > kHistoriqueMax)
+				mPasse.Erase(mPasse.Begin());
+			mDebut = Etat();
 		}
 		bool NkTexDocument::Annuler() {
 			if (mLot) { // pendant un lot, annuler defait le lot
@@ -1701,11 +1763,21 @@ namespace nkentseu {
 
 		bool NkTexDocument::Exporter(const char *dossier, int32 taille, NkString &rep) {
 			rep = NkString(); // Exporter s'appelle aussi sans passer par Executer
+			NkString base(dossier);
+			Ajout(base, "/", NomPropre(mE.titre.CStr()).CStr());
+			if (exporte.version == mVersion && exporte.taille == taille && exporte.base == base) {
+				bool la = true;
+				const char *const kF[] = {"_couleur.png", "_normale.png", "_orm.png", "_hauteur.png", ".nktexg"};
+				for (const char *f : kF)
+					la = la && NkFile::Exists((base + NkString(f)).CStr());
+				if (la) {
+					rep = exporte.reponse;
+					return true;
+				}
+			}
 			NkTexCartes c;
 			if (!Calculer(taille, c, &rep))
 				return false;
-			NkString base(dossier);
-			Ajout(base, "/", NomPropre(mE.titre.CStr()).CStr());
 			const struct {
 					const char *suffixe;
 					const NkTexImage *im;
@@ -1727,6 +1799,11 @@ namespace nkentseu {
 				return false;
 			}
 			Ajout(rep, "exporte ", base.CStr(), "_couleur, _normale, _orm, _hauteur (.png) et .nktexg");
+			exporte = Export();
+			exporte.version = mVersion;
+			exporte.taille = taille;
+			exporte.base = base;
+			exporte.reponse = rep;
 			return true;
 		}
 

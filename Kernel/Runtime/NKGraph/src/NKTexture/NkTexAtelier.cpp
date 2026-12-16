@@ -61,6 +61,7 @@ namespace nkentseu {
 			Lacher();
 			mAttend = false;
 			ouvert = false;
+			propositions.Clear(); // elles parlaient de la matiere qu'on quitte
 		}
 
 		// ── MODIFIER ─────────────────────────────────────────────────────────────
@@ -122,6 +123,18 @@ namespace nkentseu {
 			return Dire(ok, NkString(ok ? "Rétabli." : "Rien à rétablir."));
 		}
 
+		bool NkTexAtelier::Prendre(uint32 rang) {
+			Lacher();
+			if (rang >= (uint32)propositions.Size())
+				return Dire(false, NkString("cette variante n'existe pas."));
+			NkString e;
+			if (!doc.Lire(propositions[rang].document.CStr(), &e))
+				return Dire(false, NkString("Cette variante ne se relit pas : ") + e);
+			ouvert = true;
+			Suivre();
+			return Dire(true, NkString("Variante choisie : ") + propositions[rang].titre);
+		}
+
 		// ── LES COULEURS ─────────────────────────────────────────────────────────
 		uint32 NkTexAtelier::Couleurs(NkVector<NkTexArret> &out) const {
 			out.Clear();
@@ -174,6 +187,7 @@ namespace nkentseu {
 				return Dire(false, NkString("Ce fichier n'est pas une matière : ") + (e.Empty() ? NkString(fichier) : e));
 			ouvert = true;
 			chemin = NkString(fichier);
+			propositions.Clear();
 			mVersionFichier = doc.Version();
 			Suivre();
 			return Dire(true, NkString("Ouvert : ") + chemin);

@@ -31,6 +31,19 @@
 namespace nkentseu {
 	namespace textures {
 
+		/// Une image prete a montrer : RGBA, huit bits, sRGB.
+		struct NkTexPixels {
+				int32 w = 0, h = 0;
+				NkVector<uint8> px;
+				void De(const NkTexImage &im, bool srgb, int32 cote = 0); ///< `cote` : reduite a ce carre
+		};
+
+		/// Une variante a choisir (l'assistant les propose) : un document entier, et son image.
+		struct NkTexProposition {
+				NkString titre, commandes, document;
+				NkTexPixels image;
+		};
+
 		class NkTexAtelier {
 			public:
 				NkTexDocument doc;
@@ -59,6 +72,12 @@ namespace nkentseu {
 				bool Regler(graph::NkNodeId n, const char *reglage, const char *valeur);
 				bool Annuler();
 				bool Retablir();
+				/// La toile redevient celle du document (apres des commandes jouees sans passer par Jouer).
+				void Suivre();
+
+				// ── Les variantes proposees ──────────────────────────────────────
+				NkVector<NkTexProposition> propositions;
+				bool Prendre(uint32 rang); ///< la variante devient la matiere, en un cran
 
 				// ── Les couleurs de la matiere (sous ses couches) ────────────────
 				uint32 Couleurs(NkVector<NkTexArret> &out) const;
@@ -89,21 +108,15 @@ namespace nkentseu {
 					mAttend = false;
 				}
 
-			private:
-				void Suivre();
+				/// Ce qu'on dit a l'utilisateur, dans la barre.
 				bool Dire(bool ok, const NkString &texte);
+
+			private:
 
 				NkTexIASession mIA;
 				NkString mPhrase;
 				bool mAttend = false, mGeste = false;
 				uint32 mVersionFichier = 0;
-		};
-
-		/// Une image prete a montrer : RGBA, huit bits, sRGB.
-		struct NkTexPixels {
-				int32 w = 0, h = 0;
-				NkVector<uint8> px;
-				void De(const NkTexImage &im, bool srgb, int32 cote = 0); ///< `cote` : reduite a ce carre
 		};
 
 		struct NkTexVignette {

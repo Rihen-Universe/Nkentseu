@@ -18,6 +18,7 @@
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkSortie.h"
 #include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
+#include "NKTexture/NkTexAgent.h"
 #include "NKTexture/NkTexAtelier.h"
 #include "NKTexture/NkTexEcart.h"
 #include "NKTexture/NkTexIA.h"
@@ -85,14 +86,46 @@ static void Refus(const char *preparation, const char *ligne, const char *raison
 }
 
 int main(int argc, char **argv) {
-	if (argc > 1 && NkString(argv[1]) == NkString("--mutation"))
-		NkTexMutationNonPeriodique(true);
-	if (argc > 1 && NkString(argv[1]) == NkString("--mutation-atelier"))
-		NkTexMutationAtelier(true);
-	if (argc > 1 && NkString(argv[1]) == NkString("--mutation-ecart"))
-		NkTexMutationEcart(true);
-	if (argc > 1 && NkString(argv[1]) == NkString("--mutation-ia"))
-		NkTexMutationIASansRetour(true);
+	// Les options se combinent, dans n'importe quel ordre. Une mutation inconnue arrete le banc : un vert obtenu sans la
+	// mutation demandee ferait croire que la contre-epreuve ne voit rien.
+	bool seulAgent = false;
+	for (int i = 1; i < argc; ++i) {
+		const NkString o(argv[i]);
+		if (o == NkString("--mutation"))
+			NkTexMutationNonPeriodique(true);
+		else if (o == NkString("--mutation-atelier"))
+			NkTexMutationAtelier(true);
+		else if (o == NkString("--mutation-ecart"))
+			NkTexMutationEcart(true);
+		else if (o == NkString("--mutation-ia"))
+			NkTexMutationIASansRetour(true);
+		else if (o == NkString("--mutation-chantier"))
+			NkTexMutationChantier(true);
+		else if (o == NkString("--mutation-plafond"))
+			NkTexMutationSansPlafond(true);
+		else if (o == NkString("--mutation-refus"))
+			NkTexMutationRefusAvale(true);
+		else if (o == NkString("--seul-agent"))
+			seulAgent = true;
+		else if (o.StartsWith("--mutation")) {
+			Dire((NkString("mutation inconnue : ") + o).CStr());
+			return 2;
+		} else
+			continue;
+		Dire((NkString("option : ") + o).CStr());
+	}
+	if (seulAgent) { // en travaillant sur l'assistant : ses cas seulement
+		unsigned n = 0;
+		const unsigned r = BancAgent(&n);
+		char b[120];
+		NkSnprintf(b, sizeof(b), "BANC ASSISTANT : %u cas, %u rouges", n, r);
+		Dire(b);
+		return (int)r;
+	}
+	if (argc > 1 && NkString(argv[1]) == NkString("--agent"))
+		return BancAgentModele(argc, argv);
+	if (argc > 1 && NkString(argv[1]) == NkString("--faux"))
+		return BancFaux(argc, argv);
 	if (argc > 1 && NkString(argv[1]) == NkString("--ia"))
 		return BancIA(argc, argv);
 	if (argc > 2 && NkString(argv[1]) == NkString("--references")) { // les cartes du lanceur de rayons : ce que la bibliotheque doit valoir
@@ -369,6 +402,8 @@ int main(int argc, char **argv) {
 		sRouges += BancEcart(&n);
 		sCas += n;
 		sRouges += BancAtelier(&n);
+		sCas += n;
+		sRouges += BancAgent(&n);
 		sCas += n;
 	}
 

@@ -155,6 +155,9 @@ namespace nkentseu::converse {
 			nkentseu::int32 sortieMax = 4096;
 			NkModeOutils outils = NkModeOutils::NK_AUTO;
 			NkString compte; ///< NK_CLAUDE_CLI : le compte de NKCode (vide = celui du CLI)
+			/// (16/12/2026, nkcraft-textures-4) Ollama : combien de couches du modele vont sur la carte (options.num_gpu). < 0 :
+			/// non envoye, le service decide ; 0 : tout au processeur (la carte est prise par un rendu). Il ne s'enregistre pas.
+			nkentseu::int32 couchesCarte = -1;
 
 			/// L'invite quitte-t-elle CE PC ? Un Ollama sur un autre PC du reseau :
 			/// oui -- vers la maison, mais elle part. Le panneau le dit (orange).
@@ -607,6 +610,9 @@ namespace nkentseu::converse {
 			nkentseu::NkVector<NkAppelOutil> appels; ///< NK_ASSISTANT : les outils qu'il a appeles
 			NkString idAppel;	///< NK_OUTIL : l'appel auquel ce resultat repond
 			NkString nomOutil;	///< NK_OUTIL : son nom (Ollama le veut, le format texte aussi)
+			/// (16/12/2026, nkcraft-textures-4) LES IMAGES du message, des PNG en base64 (NK_UTILISATEUR seulement : OpenAI
+			/// n'en prend pas dans un resultat d'outil). Vide : le corps envoye est, octet pour octet, celui d'avant.
+			nkentseu::NkVector<NkString> images;
 	};
 
 	/// UN OUTIL que l'hote propose. `schema` est le schema JSON de ses
@@ -870,6 +876,15 @@ namespace nkentseu::converse {
 					}
 					j.Append(']');
 				}
+				if (m.images.Size() > 0) { // (16/12/2026) le champ d'Ollama : le base64 nu
+					j.Append(",\"images\":[");
+					for (nkentseu::usize k = 0; k < m.images.Size(); ++k) {
+						if (k)
+							j.Append(',');
+						NkJsonChaine(m.images[k], j);
+					}
+					j.Append(']');
+				}
 				if (m.role == NkRoleIA::NK_OUTIL) {
 					j.Append(",\"tool_name\":");
 					NkJsonChaine(m.nomOutil, j);
@@ -893,6 +908,11 @@ namespace nkentseu::converse {
 			}
 			if (r.sortieMax > 0) {
 				std::snprintf(b, sizeof(b), "%s\"num_predict\":%d", v ? "," : "", static_cast<int>(r.sortieMax));
+				j.Append(b);
+				v = true;
+			}
+			if (r.couchesCarte >= 0) {
+				std::snprintf(b, sizeof(b), "%s\"num_gpu\":%d", v ? "," : "", static_cast<int>(r.couchesCarte));
 				j.Append(b);
 			}
 			j.Append('}');
@@ -922,7 +942,18 @@ namespace nkentseu::converse {
 						 : m.role == NkRoleIA::NK_OUTIL		? "tool"
 															: "user");
 				j.Append("\",\"content\":");
-				NkJsonChaine(m.texte, j);
+				if (m.images.Size() > 0) { // (16/12/2026) OpenAI : des morceaux, chaque image en « data: »
+					j.Append("[{\"type\":\"text\",\"text\":");
+					NkJsonChaine(m.texte, j);
+					j.Append('}');
+					for (nkentseu::usize k = 0; k < m.images.Size(); ++k) {
+						j.Append(",{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,");
+						j.Append(m.images[k]);
+						j.Append("\"}}");
+					}
+					j.Append(']');
+				} else
+					NkJsonChaine(m.texte, j);
 				if (m.role == NkRoleIA::NK_ASSISTANT && q.outilsNatifs && m.appels.Size() > 0) {
 					j.Append(",\"tool_calls\":[");
 					for (nkentseu::usize k = 0; k < m.appels.Size(); ++k) {
@@ -1040,7 +1071,18 @@ namespace nkentseu::converse {
 					continue;
 				}
 				j.Append("{\"role\":\"user\",\"content\":");
-				NkJsonChaine(m.texte, j);
+				if (m.images.Size() > 0) { // (16/12/2026) Anthropic : des blocs, l'image d'abord
+					j.Append('[');
+					for (nkentseu::usize k = 0; k < m.images.Size(); ++k) {
+						j.Append("{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"");
+						j.Append(m.images[k]);
+						j.Append("\"}},");
+					}
+					j.Append("{\"type\":\"text\",\"text\":");
+					NkJsonChaine(m.texte, j);
+					j.Append("}]");
+				} else
+					NkJsonChaine(m.texte, j);
 				j.Append('}');
 			}
 			j.Append(']');

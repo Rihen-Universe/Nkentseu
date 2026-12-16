@@ -701,6 +701,16 @@ namespace nkentseu {
 				for (; *s && *s != ' ' && *s != ';' && *s != ',' && *s != '"'; ++s)
 					mot.Append(*s);
 				mot = NkTexNormalise(mot.CStr());
+				// (16/12/2026) « bleu nuit », « vert bouteille » : les deux mots d'abord, sinon on lisait un simple bleu
+				if (*s == ' ' && s[1] && s[1] != '#' && s[1] != '"') {
+					NkString deux = mot + NkString("_");
+					for (const char *p = s + 1; *p && *p != ' ' && *p != ';' && *p != ',' && *p != '"'; ++p)
+						deux.Append(*p);
+					deux = NkTexNormalise(deux.CStr());
+					for (auto &k : kNoms)
+						if (deux == NkString(k.nom))
+							return NkTexLireCouleur(k.code, out);
+				}
 				for (auto &k : kNoms)
 					if (mot == NkString(k.nom))
 						return NkTexLireCouleur(k.code, out);

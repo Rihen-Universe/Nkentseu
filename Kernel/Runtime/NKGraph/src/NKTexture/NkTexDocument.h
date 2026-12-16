@@ -81,6 +81,19 @@ namespace nkentseu {
 
 				void OuvrirLot();
 				void FermerLot();
+
+				/// UN CHANTIER (16/12/2026) : l'assistant travaille en plusieurs étapes, et chacune peut être
+				/// défaite seule (il se corrige). « ChantierAgit(true) » ouvre la main de l'assistant,
+				/// « ChantierAgit(false) » la ferme ; FermerChantier fond SES étapes en UN seul cran. Un geste de
+				/// l'utilisateur fait au milieu garde le sien.
+				void OuvrirChantier();
+				void ChantierAgit(bool oui) {
+					mAgit = oui && mChantier != 0;
+				}
+				void FermerChantier();
+				bool EnChantier() const {
+					return mChantier != 0;
+				}
 				bool Annuler();
 				bool Retablir();
 				uint32 NbAnnuler() const {
@@ -120,7 +133,15 @@ namespace nkentseu {
 				/// Calcule les cartes (memoire par noeud gardee d'un appel a l'autre).
 				bool Calculer(int32 taille, NkTexCartes &out, NkString *erreur = nullptr, bool tout = false);
 				/// Ecrit les quatre cartes en PNG et le document `.nktexg` dans `dossier`.
+				/// Rien n'a change depuis le dernier export au meme endroit : les fichiers sont la, il ne refait rien.
 				bool Exporter(const char *dossier, int32 taille, NkString &reponse);
+				struct Export {
+						uint32 version = 0;
+						int32 taille = 0;
+						NkString base, reponse;
+						bool cuit = false; ///< l'application a fait les siens a partir de ceux-la
+				};
+				Export exporte;
 
 				NkTexHote hote;
 				NkTexCalcul calcul;
@@ -131,7 +152,11 @@ namespace nkentseu {
 						NkString titre;
 						int32 taille = 1024;
 						float32 tuile = 1.f;
+						uint32 numero = 0;	 ///< l'identité de cet état dans l'historique
+						uint32 chantier = 0; ///< le chantier qui l'a produit (0 : la main de l'utilisateur)
 				};
+				/// Un état neuf : il reçoit son numéro, et le chantier en cours s'il est de lui.
+				void Numeroter();
 				struct Mots;
 
 				graph::NkNodeId AjouterNoeud(const NkTexNature &nat, const char *nom);
@@ -154,7 +179,13 @@ namespace nkentseu {
 				uint32 mLot = 0;
 				bool mLotChange = false;
 				uint32 mVersion = 1;
+				Etat mDebut; ///< l'état d'avant le chantier
+				uint32 mNumero = 0, mChantier = 0, mChantiers = 0;
+				bool mAgit = false;
 		};
+
+		/// CONTRE-EPREUVE des bancs : vrai, un chantier fermé garde toutes ses étapes (autant de Ctrl+Z).
+		void NkTexMutationChantier(bool actif);
 
 		/// Le verbe qu'une personne ou un modele voulait dire (« supprimer » -> « retirer ») ;
 		/// nullptr : ce mot n'est pas un verbe.

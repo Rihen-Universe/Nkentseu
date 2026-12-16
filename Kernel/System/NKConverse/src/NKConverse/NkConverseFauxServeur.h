@@ -50,6 +50,7 @@ namespace nkentseu::converse {
 			struct Modele {
 					NkString nom;
 					bool outils = true;
+					bool vision = false; ///< (16/12/2026) la capacite « vision » de /api/show
 			};
 			struct Tour {
 					nkentseu::NkVector<NkString> morceaux;
@@ -362,7 +363,10 @@ namespace nkentseu::converse {
 						Repondre(s, 404u, "application/json", NkString("{\"error\":\"model not found\"}"));
 						return;
 					}
-					const NkString cap(outils ? "{\"capabilities\":[\"completion\",\"tools\"]}" : "{\"capabilities\":[\"completion\"]}");
+					NkString cap(outils ? "{\"capabilities\":[\"completion\",\"tools\"]}" : "{\"capabilities\":[\"completion\"]}");
+				for (nkentseu::usize i = 0; i < modeles.Size(); ++i) // (16/12/2026) « vision » seulement si on la declare
+					if (modeles[i].vision && modeles[i].nom == d.TexteDe(d.Racine(), "model"))
+						cap = NkString(outils ? "{\"capabilities\":[\"completion\",\"vision\",\"tools\"]}" : "{\"capabilities\":[\"completion\",\"vision\"]}");
 					Repondre(s, 200u, "application/json", aere ? Aerer(cap) : cap);
 					return;
 				}
