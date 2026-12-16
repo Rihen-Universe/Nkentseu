@@ -43,7 +43,11 @@ namespace nkentseu {
 		// ── LA PLACE D'UN NOEUD SUR LA TOILE (unites du graphe) : l'ecran le dessine, le moteur le range ──
 		constexpr float32 NK_TEX_NOEUD_LARGE = 190.f;	///< la largeur d'un noeud qui porte ses reglages
 		constexpr float32 NK_TEX_NOEUD_ENTETE = 28.f, NK_TEX_NOEUD_RANGEE = 22.f;
-		constexpr float32 NK_TEX_NOEUD_IMAGE = 104.f;	///< la vignette et ses marges
+		/// La vignette et ses marges : moyenne (au depart), petite, grande. Rodolf (16/12/2026) : « les vignetes donnent de
+		/// bonne information mais trop petit pour etre bien vue ». L'ecran la dessine, le moteur ecarte les noeuds d'autant.
+		constexpr float32 NK_TEX_NOEUD_IMAGES[3] = {148.f, 104.f, NK_TEX_NOEUD_LARGE};
+		float32 NkTexImageNoeud();
+		void NkTexPoserImageNoeud(float32 cote);
 		constexpr float32 NK_TEX_NOEUD_REGLAGE = 25.f;	///< un reglage sur le noeud
 		constexpr float32 NK_TEX_NOEUD_SUITE = 19.f;	///< « plus de reglages »
 		/// Le bloc d'un noeud : sa vignette, et ses reglages (`tous`, les principaux, ou aucun).

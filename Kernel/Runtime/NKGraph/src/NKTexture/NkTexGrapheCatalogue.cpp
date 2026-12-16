@@ -8,6 +8,7 @@
 // est refuse par le banc (« chaque noeud du catalogue se calcule »).
 
 #include "NKTexture/NkTexGraphe.h"
+#include "NKTexture/NkTexInterne.h"
 
 namespace nkentseu {
 	namespace textures {
@@ -171,16 +172,27 @@ namespace nkentseu {
 			// Les comptes se DERIVENT des tableaux : tenus a la main, l'un d'eux
 			// mentirait un jour en silence (la lecon de kProtoCount).
 			struct Table {
-					NkTexNature n[kCount];
+					NkVector<NkTexNature> n;
+					void Ranger(const NkTexNature *t, uint32 nb) {
+						for (uint32 i = 0; i < nb; ++i) {
+							NkTexNature q = t[i];
+							while (q.nEntrees < NK_TEX_ENTREES_MAX && q.entrees[q.nEntrees].nom)
+								++q.nEntrees;
+							while (q.nSorties < NK_TEX_SORTIES_MAX && q.sorties[q.nSorties].nom)
+								++q.nSorties;
+							while (q.nReglages < NK_TEX_REGLAGES_MAX && q.reglages[q.nReglages].nom)
+								++q.nReglages;
+							n.PushBack(q);
+						}
+					}
 					Table() {
-						for (uint32 i = 0; i < kCount; ++i) {
-							n[i] = kTable[i];
-							while (n[i].nEntrees < NK_TEX_ENTREES_MAX && n[i].entrees[n[i].nEntrees].nom)
-								++n[i].nEntrees;
-							while (n[i].nSorties < NK_TEX_SORTIES_MAX && n[i].sorties[n[i].nSorties].nom)
-								++n[i].nSorties;
-							while (n[i].nReglages < NK_TEX_REGLAGES_MAX && n[i].reglages[n[i].nReglages].nom)
-								++n[i].nReglages;
+						n.Reserve(kCount + 96u);
+						Ranger(kTable, kCount);
+						static const NkTexNature *(*const kFamilles[])(uint32 &) = {NkTexNoeudsFormes, NkTexNoeudsBruits};
+						for (const auto f : kFamilles) {
+							uint32 nb = 0;
+							const NkTexNature *const t = f(nb);
+							Ranger(t, nb);
 						}
 					}
 			};
@@ -219,19 +231,20 @@ namespace nkentseu {
 		} // namespace
 
 		uint32 NkTexNatureCount() {
-			return kCount;
+			return (uint32)LaTable().n.Size();
 		}
 		const NkTexNature &NkTexNatureAt(uint32 i) {
-			return LaTable().n[i < kCount ? i : 0];
+			const Table &t = LaTable();
+			return t.n[i < t.n.Size() ? i : 0];
 		}
 
 		const NkTexNature *NkTexTrouveNature(const char *cle) {
 			const NkString c = NkTexNormalise(cle);
 			const Table &t = LaTable();
-			for (uint32 i = 0; i < kCount; ++i)
+			for (usize i = 0; i < t.n.Size(); ++i)
 				if (Egale(t.n[i].cle, c.CStr()))
 					return &t.n[i];
-			for (uint32 i = 0; i < kCount; ++i)
+			for (usize i = 0; i < t.n.Size(); ++i)
 				if (DansListe(t.n[i].synonymes, c.CStr()))
 					return &t.n[i];
 			return nullptr;

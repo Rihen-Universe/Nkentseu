@@ -123,6 +123,13 @@ int main(int argc, char **argv) {
 			NkSnprintf(b, sizeof(b), "BANC REGLAGES : %u cas, %u rouges", n, r);
 			Dire(b);
 			return (int)r;
+		} else if (o == NkString("--seul-noeuds")) { // les noeuds des familles seulement ; la mutation se donne AVANT
+			unsigned n = 0;
+			const unsigned r = BancNoeuds(&n);
+			char b[120];
+			NkSnprintf(b, sizeof(b), "BANC NOEUDS : %u cas, %u rouges", n, r);
+			Dire(b);
+			return (int)r;
 		} else if (o == NkString("--seul-agent"))
 			seulAgent = true;
 		else if (o == NkString("--seul-pile"))
@@ -160,6 +167,8 @@ int main(int argc, char **argv) {
 		}
 		return (int)sRouges;
 	}
+	if (argc > 2 && NkString(argv[1]) == NkString("--noeuds"))
+		return BancNoeudsImages(argc, argv);
 	if (argc > 2 && NkString(argv[1]) == NkString("--planches")) {
 		for (uint32 i = 0; i < NkTexModeleCount(); ++i) {
 			NkTexDocument d;
@@ -428,6 +437,8 @@ int main(int argc, char **argv) {
 		sRouges += BancPile(&n);
 		sCas += n;
 		sRouges += BancReglages(&n);
+		sCas += n;
+		sRouges += BancNoeuds(&n);
 		sCas += n;
 	}
 

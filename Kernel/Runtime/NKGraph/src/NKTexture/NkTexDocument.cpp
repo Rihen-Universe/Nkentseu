@@ -493,6 +493,13 @@ namespace nkentseu {
 				Ajout(rep, " (recu « ", valeur, " »).");
 				return false;
 			}
+			if (mRelit) { // un fichier ecrit par une version plus recente : on garde ce qu'on ne sait pas lire, et on le recrit tel quel
+				const NkGraphValue *const la = mE.g.FindProp(id, NK_TP_INCONNUS);
+				NkString t = la ? la->text : NkString();
+				Ajout(t, t.Empty() ? "" : " ", nom.CStr(), "=", Guillemets(valeur).CStr());
+				mE.g.SetProp(id, NK_TP_INCONNUS, graph::NkValueText(Type(mE.g, NK_TT_TEXTE), t.CStr()));
+				return true;
+			}
 			Ajout(rep, n->label.CStr(), " (", nat->cle, ") n'a pas de reglage « ", nomBrut);
 			rep.Append(" ».");
 			NkVector<const char *> noms;
@@ -787,7 +794,9 @@ namespace nkentseu {
 			Nouveau();
 			mLotChange = true;
 			NkString r;
+			mRelit = true;
 			const uint32 refus = ExecuterTexte(texte, r, false);
+			mRelit = false;
 			if (refus) {
 				mE = mAvantLot;
 				mLotChange = false;
@@ -825,6 +834,8 @@ namespace nkentseu {
 					if (v && v->IsSet() && !(v->numbers.Size() == 1 && v->numbers[0] == nat->entrees[k].defaut)) // le defaut du catalogue se tait
 						Ajout(o, " ", nat->entrees[k].nom, "=", v->numbers.Size() >= 3 ? NkTexEcrireCouleur(v->numbers.Data()).CStr() : NkTexEcrireNombre(v->numbers[0]).CStr());
 				}
+				if (const NkGraphValue *const garde = mE.g.FindProp(n->id, NK_TP_INCONNUS))
+					Ajout(o, " ", garde->text.CStr());
 				o.Append("\n");
 				if (positions && (n->x != 0.f || n->y != 0.f)) {
 					Ajout(o, "placer ", n->label.CStr(), " ", NkTexEcrireNombre(n->x).CStr(), " ");

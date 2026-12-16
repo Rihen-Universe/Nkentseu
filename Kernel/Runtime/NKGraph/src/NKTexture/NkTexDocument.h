@@ -203,6 +203,7 @@ namespace nkentseu {
 				NkVector<Etat> mPasse, mFutur;
 				uint32 mLot = 0;
 				bool mLotChange = false;
+				bool mRelit = false; ///< un fichier se relit : un reglage inconnu se garde (NK_TP_INCONNUS) au lieu d'etre refuse
 				uint32 mVersion = 1;
 				Etat mDebut; ///< l'état d'avant le chantier
 				uint32 mNumero = 0, mChantier = 0, mChantiers = 0;

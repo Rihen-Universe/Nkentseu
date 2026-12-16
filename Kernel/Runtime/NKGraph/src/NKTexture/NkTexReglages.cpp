@@ -75,7 +75,7 @@ namespace nkentseu {
 		}
 
 		NkTexFamille NkTexFamilleDe(const NkTexReglage &r) {
-			static const char *const kHasard[] = {"graine", "desordre", "irregulier", "presence", "hasard", "usure"};
+			static const char *const kHasard[] = {"graine", "desordre", "irregulier", "presence", "hasard", "usure", "inegal", "dechire"};
 			static const char *const kCouleur[] = {"saturation", "lumiere", "lissage", "opacite", "mode", "teinte", "contraste"};
 			if (r.genre == NkTexGenre::NK_COULEUR || r.genre == NkTexGenre::NK_RAMPE || Dans(r.nom, kCouleur))
 				return NkTexFamille::NK_COULEUR;
@@ -86,7 +86,7 @@ namespace nkentseu {
 		}
 
 		const char *NkTexUnite(const NkTexReglage &r) {
-			static const char *const kDegres[] = {"rotation", "angle", "rotation_alea", "teinte", "tourner"};
+			static const char *const kDegres[] = {"rotation", "angle", "rotation_alea", "teinte", "tourner", "direction", "eventail"};
 			static const char *const kTuile[] = {"joint", "adouci", "rayon", "force", "decaler_x", "decaler_y", "largeur", "epaisseur", "distance"};
 			if (!NkTexEstNombre(r))
 				return "";
@@ -108,7 +108,9 @@ namespace nkentseu {
 						{"presence", "présence"}, {"r", "rouge"}, {"v", "vert"}, {"rangees", "rangées"}, {"repeter", "répéter"},
 						{"repeter_x", "répéter en x"}, {"repeter_y", "répéter en y"}, {"rotation_alea", "rotation au hasard"},
 						{"rugosite", "rugosité"}, {"taille_alea", "taille au hasard"}, {"carre", "carré"}, {"creneau", "créneau"},
-						{"aretes", "arêtes"}, {"difference", "différence"}, {"ecran", "écran"}, {"etoile", "étoile"}, {"lineaire", "linéaire"}};
+						{"aretes", "arêtes"}, {"cretes", "crêtes"}, {"nettete", "netteté"}, {"eventail", "éventail"}, {"hauteur_alea", "hauteur au hasard"}, {"noeuds", "nœuds"}, {"regulier", "régulier"},
+					{"inegal", "inégal"}, {"lisere", "liseré"}, {"dome", "dôme"}, {"alterne", "alterné"}, {"tisse", "tissé"}, {"soude", "soudé"}, {"melange", "mélange"}, {"petales", "pétales"},
+					{"martele", "martelé"}, {"densite", "densité"}, {"dechire", "déchiré"}, {"croix", "croix"}, {"epaisseur", "épaisseur"}, {"position", "position"}, {"croisement", "croisement"}, {"difference", "différence"}, {"ecran", "écran"}, {"etoile", "étoile"}, {"lineaire", "linéaire"}};
 			for (const auto &q : kVus)
 				if (NkString(cle) == NkString(q.cle))
 					return NkString(q.vu);
@@ -144,6 +146,13 @@ namespace nkentseu {
 			return v < r.mini ? r.mini : v > r.maxi ? r.maxi : v;
 		}
 
+		static float32 sImageNoeud = NK_TEX_NOEUD_IMAGES[0];
+		float32 NkTexImageNoeud() {
+			return sImageNoeud;
+		}
+		void NkTexPoserImageNoeud(float32 cote) {
+			sImageNoeud = cote;
+		}
 		float32 NkTexHauteurBloc(const NkTexNature &n, bool montres, bool tous) {
 			uint32 k[3];
 			const uint32 c = NkTexPrincipaux(n, k);
@@ -151,8 +160,8 @@ namespace nkentseu {
 			for (uint32 i = 0; i < n.nReglages; ++i)
 				vus += !n.reglages[i].calque && n.reglages[i].genre != NkTexGenre::NK_TEXTE ? 1u : 0u;
 			if (!montres || !c)
-				return NK_TEX_NOEUD_IMAGE;
-			return NK_TEX_NOEUD_IMAGE + NK_TEX_NOEUD_REGLAGE * (float32)(tous ? vus : c) + (vus > c ? NK_TEX_NOEUD_SUITE : 0.f) + 2.f;
+				return sImageNoeud;
+			return sImageNoeud + NK_TEX_NOEUD_REGLAGE * (float32)(tous ? vus : c) + (vus > c ? NK_TEX_NOEUD_SUITE : 0.f) + 2.f;
 		}
 		float32 NkTexHauteurNoeud(const NkTexNature &n) {
 			return NK_TEX_NOEUD_ENTETE + 8.f + NK_TEX_NOEUD_RANGEE * (float32)(n.nEntrees + n.nSorties) + NkTexHauteurBloc(n, true, false) + 12.f;

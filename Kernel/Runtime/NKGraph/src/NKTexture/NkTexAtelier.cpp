@@ -302,6 +302,18 @@ namespace nkentseu {
 			mReveil.NotifyOne();
 		}
 
+		void NkTexFabrique::Vignettes(int32 cote) {
+			threading::NkScopedLockMutex l(mVerrou);
+			if (cote == tailleVignette)
+				return;
+			tailleVignette = cote;
+			if (mTour) { // une matiere est deja montree
+				++mTour;
+				mOccupe = true;
+				mReveil.NotifyOne();
+			}
+		}
+
 		bool NkTexFabrique::Recevoir(NkTexRendu &out) {
 			threading::NkScopedLockMutex l(mVerrou);
 			if (!mPrets.Size())
@@ -358,7 +370,7 @@ namespace nkentseu {
 				graph::NkNodeGraph g;
 				float32 tuile = 1.f;
 				uint32 version = 0, tour = 0;
-				int32 cote = 0, nature = 0;
+				int32 cote = 0, nature = 0, vignette = 0;
 				NkTexVoir voir;
 				{
 					threading::NkScopedLockMutex l(mVerrou);
@@ -374,6 +386,7 @@ namespace nkentseu {
 						version = mVoulue;
 						voir = mVoir;
 						tour = mPris = mTour;
+						vignette = tailleVignette;
 					} else if (mCoteNatures && mNature < NkTexNatureCount())
 						nature = mCoteNatures;
 					else
@@ -415,7 +428,7 @@ namespace nkentseu {
 					NkTexCartes c;
 					NkTexImage im;
 					NkTexCalcul &k = passe ? mGrand : mPetit;
-					const int32 n = passe ? tailleFine : tailleVignette;
+					const int32 n = passe ? tailleFine : vignette;
 					r.version = version;
 					r.esquisse = passe == 0;
 					r.voir = voir;

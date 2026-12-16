@@ -158,6 +158,8 @@ namespace nkentseu {
 				}
 				/// La matiere a montrer ; la derniere demandee l'emporte. Rien si sa version est deja faite.
 				void Demander(const NkTexDocument &doc, const NkTexVoir &voir = NkTexVoir());
+				/// Le cote des vignettes des noeuds, en pixels : la matiere montree se refait a cette taille.
+				void Vignettes(int32 cote);
 				/// Ce qui est pret depuis le dernier appel (faux : rien de neuf).
 				bool Recevoir(NkTexRendu &out);
 				/// Les vignettes de la bibliotheque, calculees quand rien d'autre n'attend.

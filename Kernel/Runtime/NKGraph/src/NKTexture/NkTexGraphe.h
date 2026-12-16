@@ -52,6 +52,8 @@ namespace nkentseu {
 		/// « entree=hauteur » : cette entree lit la carte TELLE QU'ELLE EST SOUS le calque du noeud. Quand la pile change
 		/// d'ordre, elle suit (un masque par les creux, un reglage pose sur ce qu'il y a dessous).
 		static const char *const NK_TP_DESSOUS = "dessous";
+		/// Les reglages qu'un fichier plus recent portait et que cette version ne connait pas : gardes, recrits tels quels.
+		static const char *const NK_TP_INCONNUS = "inconnus";
 
 		static constexpr uint32 NK_TEX_ENTREES_MAX = 6;
 		static constexpr uint32 NK_TEX_SORTIES_MAX = 3;
@@ -79,6 +81,13 @@ namespace nkentseu {
 				bool calque = false;
 		};
 
+		struct NkTexImage;
+		namespace texcalcul {
+			struct Vue;
+		}
+		/// Le calcul d'un noeud : une image par sortie. false : `err` dit pourquoi.
+		using NkTexCalculNoeud = bool (*)(const texcalcul::Vue &e, float32 tuileM, NkTexImage *o, NkString &err);
+
 		struct NkTexNature {
 				const char *cle = nullptr;		 ///< le type, tel qu'il s'ecrit (« bruit »)
 				const char *titre = nullptr;	 ///< le titre affiche
@@ -91,6 +100,11 @@ namespace nkentseu {
 				uint32 nSorties = 0;
 				NkTexReglage reglages[NK_TEX_REGLAGES_MAX];
 				uint32 nReglages = 0;
+				/// Son calcul (NkTexNoeuds*.cpp) ; nul : un noeud du premier catalogue, calcule dans NkTexGraphe.cpp.
+				NkTexCalculNoeud calcul = nullptr;
+				/// LE TEMPS (16/12/2026, PREVU, rien ne l'utilise) : vrai, son image depend de NkTexCalcul::instant (lave, eau).
+				/// Lui seul, et ce qui le lit, se recalcule alors d'un instant a l'autre.
+				bool temps = false;
 
 				int32 TrouveEntree(const char *nom) const;
 				int32 TrouveSortie(const char *nom) const;
@@ -148,6 +162,8 @@ namespace nkentseu {
 				/// La tuile en metres et le relief (reglage de la sortie, en millimetres)
 				/// donnent la pente vraie des normales.
 				float32 tuileM = 1.f;
+				/// L'instant, en secondes, des noeuds animes (NkTexNature::temps ; aucun a ce jour).
+				float32 instant = 0.f;
 
 				/// Calcule tout le graphe en `taille` x `taille` (16 a 4096). `tout` : aussi les
 				/// noeuds que la sortie ne lit pas (les vignettes du canevas).

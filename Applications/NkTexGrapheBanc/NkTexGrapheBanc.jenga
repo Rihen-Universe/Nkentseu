@@ -23,6 +23,7 @@ with project("NkTexGrapheBanc"):
         "src/agent_jeu.cpp",
         "src/pile_cas.cpp",
         "src/reglages_cas.cpp",
+        "src/noeuds_cas.cpp",
         # Les sources du moteur de textures, compilees ICI : le banc ne lie pas NKRenderer.
         "%{wks.location}/Kernel/Runtime/NKGraph/src/NKTexture/NkTex*.cpp",
         # Les matieres du lanceur de rayons, au processeur elles aussi : `--references`.
