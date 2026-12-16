@@ -81,6 +81,9 @@
 // ── Transport ─────────────────────────────────────────────────────────────────
 #include "Transport/NkSocket.h"
 #include "Transport/NkReliableUDP.h"
+// (16/12/2026) WebSocket a plusieurs clients : le serveur d'un jeu, et le client natif qui s'y connecte.
+#include "Transport/NkWebSocketHost.h"
+#include "Transport/NkWebSocketClient.h"
 
 // ── Protocole ─────────────────────────────────────────────────────────────────
 #include "Protocol/NkBitStream.h"

@@ -14,6 +14,7 @@
 //   - poignee de main HTTP « Upgrade » (Sec-WebSocket-Key -> Accept) ;
 //   - trames TEXTE, ping/pong, close ;
 //   - un seul client a la fois, en boucle non bloquante.
+// (16/12/2026) Plusieurs clients, des bornes et un client natif : NkWebSocketHost.h et NkWebSocketClient.h, a cote.
 // Pas de TLS, pas de compression, pas de multiplexage : sur une boucle locale,
 // ils n'apportent rien et chacun serait une source de bugs supplementaire.
 //

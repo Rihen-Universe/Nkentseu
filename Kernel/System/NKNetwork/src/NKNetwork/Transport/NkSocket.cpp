@@ -54,6 +54,8 @@ static bool NkIsWouldBlockError(int errorCode) noexcept {
 
 #elif defined(NKENTSEU_PLATFORM_POSIX)
 
+#include <poll.h> // ConnectionSettled
+
 // Headers POSIX déjà inclus via NkSocket.h
 // Fonctions utilitaires pour gestion d'erreur POSIX
 
@@ -82,6 +84,15 @@ static bool NkIsWouldBlockError(int) noexcept {
 // SECTION 2 : NAMESPACE PRINCIPAL
 // -------------------------------------------------------------------------
 // Implémentation des méthodes dans le namespace nkentseu::net.
+
+// (16/12/2026) Sous Linux et Android, écrire à un pair qui vient de fermer lève SIGPIPE, et SIGPIPE TUE le programme : un
+// seul client coupé arrêtait le serveur. MSG_NOSIGNAL le change en erreur ordinaire. Windows n'a pas ce signal ; Apple
+// n'a pas cette option et pose SO_NOSIGPIPE à la création (voir Create et Accept).
+#if defined(MSG_NOSIGNAL)
+static constexpr int kNkSendFlags = MSG_NOSIGNAL;
+#else
+static constexpr int kNkSendFlags = 0;
+#endif
 
 namespace nkentseu {
 
@@ -165,7 +176,16 @@ namespace nkentseu {
 				return;
 			}
 
-			// Cas 4 : IPv6 — TODO : implémentation future avec inet_pton
+			// Cas 4 : les deux adresses IPv6 utiles à une écoute (16/12/2026) : cette machine (« ::1 »), toutes (« :: »).
+			if (hostView == "::1" || hostView == "::") {
+				memory::NkZero(mIP.ipv6, 16);
+				mIP.ipv6[15] = hostView == "::1" ? 1 : 0;
+				mFamily = Family::NK_IP_V6;
+				mValid = true;
+				return;
+			}
+
+			// Les autres IPv6 — TODO : implémentation future avec inet_pton
 			// Pour l'instant, marquer comme invalide si non reconnu
 
 			// Échec de parsing — adresse invalide
@@ -939,9 +959,7 @@ namespace nkentseu {
 				return NkNetResult::NK_NET_INVALID_ARG;
 			}
 
-			const int sentBytes = ::send(mHandle, reinterpret_cast<const char *>(data), static_cast<int>(size),
-										 0 // Flags
-			);
+			const int sentBytes = ::send(mHandle, reinterpret_cast<const char *>(data), static_cast<int>(size), kNkSendFlags);
 
 			if (sentBytes == NK_NET_SOCKET_ERROR_CODE) {
 				const int errorCode = NkGetLastSocketError();
@@ -964,7 +982,7 @@ namespace nkentseu {
 				return NkNetResult::NK_NET_INVALID_ARG;
 			}
 
-			const int sentBytes = ::send(mHandle, reinterpret_cast<const char *>(data), static_cast<int>(size), 0);
+			const int sentBytes = ::send(mHandle, reinterpret_cast<const char *>(data), static_cast<int>(size), kNkSendFlags);
 
 			if (sentBytes == NK_NET_SOCKET_ERROR_CODE) {
 				const int errorCode = NkGetLastSocketError();
@@ -1013,6 +1031,150 @@ namespace nkentseu {
 			outSize = static_cast<uint32>(receivedBytes);
 			return NkNetResult::NK_NET_OK;
 		}
+
+		// (16/12/2026) L'écoute et la connexion d'un seul geste, pour NkWebSocketHost et NkWebSocketClient : voir NkSocket.h.
+#if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(NKENTSEU_PLATFORM_POSIX)
+
+		namespace {
+			/// Le code d'erreur du système, remis après un Close() qui l'efface : l'appelant le lit par GetLastError().
+			void RemettreErreur(int code) noexcept {
+#if defined(NKENTSEU_PLATFORM_WINDOWS)
+				::WSASetLastError(code);
+#else
+				errno = code;
+#endif
+			}
+
+			void PoserOption(NkNativeSocketHandle prise, int niveau, int option) noexcept {
+				const int oui = 1;
+				(void)::setsockopt(prise, niveau, option, reinterpret_cast<const char *>(&oui), sizeof(oui));
+			}
+		} // namespace
+
+		NkNetResult NkSocket::OpenListener(const NkAddress &localAddr, uint32 backlog) noexcept {
+			Close();
+			if (!localAddr.HasHost()) { // et non IsValid : le port 0 est admis ici
+				return NkNetResult::NK_NET_INVALID_ARG;
+			}
+			mHandle = ::socket(localAddr.IsIPv6() ? AF_INET6 : AF_INET, SOCK_STREAM, IPPROTO_TCP);
+			if (mHandle == kNkNativeInvalidSocket) {
+				return NkNetResult::NK_NET_SOCKET_ERROR;
+			}
+			mType = Type::NK_TCP;
+#if defined(NKENTSEU_PLATFORM_WINDOWS)
+			PoserOption(mHandle, SOL_SOCKET, SO_EXCLUSIVEADDRUSE);
+#else
+			PoserOption(mHandle, SOL_SOCKET, SO_REUSEADDR);
+#endif
+			if (localAddr.IsIPv6()) {
+				PoserOption(mHandle, IPPROTO_IPV6, IPV6_V6ONLY);
+			}
+			sockaddr_storage adresse = {};
+			socklen_t taille = 0;
+			localAddr.ToSockAddr(adresse, taille);
+			bool ouvert = ::bind(mHandle, reinterpret_cast<sockaddr *>(&adresse), taille) == 0;
+			ouvert = ouvert && ::listen(mHandle, static_cast<int>(backlog)) == 0;
+			ouvert = ouvert && SetNonBlocking(true) == NkNetResult::NK_NET_OK;
+			taille = sizeof(adresse);
+			ouvert = ouvert && ::getsockname(mHandle, reinterpret_cast<sockaddr *>(&adresse), &taille) == 0;
+			if (!ouvert) {
+				const int code = NkGetLastSocketError();
+				Close();
+				RemettreErreur(code);
+				return NkNetResult::NK_NET_SOCKET_ERROR;
+			}
+			mLocalAddr = localAddr.IsIPv6() ? NkAddress(reinterpret_cast<const sockaddr_in6 &>(adresse))
+											: NkAddress(reinterpret_cast<const sockaddr_in &>(adresse));
+			return NkNetResult::NK_NET_OK;
+		}
+
+		NkNetResult NkSocket::OpenConnection(const NkAddress &remote) noexcept {
+			Close();
+			if (!remote.IsValid()) {
+				return NkNetResult::NK_NET_INVALID_ARG;
+			}
+			mHandle = ::socket(remote.IsIPv6() ? AF_INET6 : AF_INET, SOCK_STREAM, IPPROTO_TCP);
+			if (mHandle == kNkNativeInvalidSocket) {
+				return NkNetResult::NK_NET_SOCKET_ERROR;
+			}
+			mType = Type::NK_TCP;
+#if defined(__APPLE__)
+			PoserOption(mHandle, SOL_SOCKET, SO_NOSIGPIPE);
+#endif
+			NkNetResult r = SetNonBlocking(true);
+			if (r == NkNetResult::NK_NET_OK) {
+				r = Connect(remote);
+			}
+			if (r != NkNetResult::NK_NET_OK) {
+				const int code = NkGetLastSocketError();
+				Close();
+				RemettreErreur(code);
+			}
+			return r;
+		}
+
+		bool NkSocket::ConnectionSettled(NkNetResult &outResult) noexcept {
+			outResult = NkNetResult::NK_NET_SOCKET_ERROR;
+			if (!IsValid()) {
+				return true;
+			}
+#if defined(NKENTSEU_PLATFORM_WINDOWS)
+			// select() dit un refus par la liste des erreurs, une réussite par celle des écritures.
+			fd_set ecritures;
+			fd_set erreurs;
+			FD_ZERO(&ecritures);
+			FD_ZERO(&erreurs);
+			FD_SET(mHandle, &ecritures);
+			FD_SET(mHandle, &erreurs);
+			const timeval aussitot = {};
+			const int prets = ::select(0, nullptr, &ecritures, &erreurs, &aussitot);
+#else
+			// poll() et non select() : FD_SET écrit hors de sa table dès qu'un descripteur passe 1024.
+			pollfd attente = {};
+			attente.fd = mHandle;
+			attente.events = POLLOUT;
+			const int prets = ::poll(&attente, 1, 0);
+#endif
+			if (prets == 0) {
+				return false;
+			}
+			if (prets < 0) {
+				return true;
+			}
+			int code = 0;
+			socklen_t taille = sizeof(code);
+			if (::getsockopt(mHandle, SOL_SOCKET, SO_ERROR, reinterpret_cast<char *>(&code), &taille) != 0) {
+				return true;
+			}
+#if defined(NKENTSEU_PLATFORM_WINDOWS)
+			const bool refusee = code == WSAECONNREFUSED;
+#else
+			const bool refusee = code == ECONNREFUSED;
+#endif
+			if (code == 0) {
+				outResult = NkNetResult::NK_NET_OK;
+			} else if (refusee) {
+				outResult = NkNetResult::NK_NET_CONNECTION_REFUSED;
+			}
+			return true;
+		}
+
+#else
+
+		NkNetResult NkSocket::OpenListener(const NkAddress &, uint32) noexcept {
+			return NkNetResult::NK_NET_PLATFORM_UNSUPPORTED;
+		}
+
+		NkNetResult NkSocket::OpenConnection(const NkAddress &) noexcept {
+			return NkNetResult::NK_NET_PLATFORM_UNSUPPORTED;
+		}
+
+		bool NkSocket::ConnectionSettled(NkNetResult &outResult) noexcept {
+			outResult = NkNetResult::NK_NET_PLATFORM_UNSUPPORTED;
+			return true;
+		}
+
+#endif
 
 		// =====================================================================
 		// IMPLÉMENTATION : NkSocket — Inspection

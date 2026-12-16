@@ -327,6 +327,15 @@ namespace nkentseu {
 				[[nodiscard]] bool IsValid() const noexcept;
 
 				/**
+				 * @brief (16/12/2026) L'adresse est juste, même sans port.
+				 * @note IsValid() refuse le port 0, qui ne désigne personne à JOINDRE ; pour ÉCOUTER, il veut dire
+				 *       « que le système en choisisse un ».
+				 */
+				[[nodiscard]] bool HasHost() const noexcept {
+					return mValid;
+				}
+
+				/**
 				 * @brief Teste si cette adresse pointe vers localhost/loopback.
 				 * @return true pour 127.0.0.1 (IPv4) ou ::1 (IPv6).
 				 */
@@ -395,9 +404,11 @@ namespace nkentseu {
 						uint8 ipv6[16];		///< Octets pour adresse IPv6 (128 bits)
 				} mIP;
 
-				uint16 mPort;	///< Numéro de port en host byte order
-				Family mFamily; ///< Famille d'adresse (IPv4 ou IPv6)
-				bool mValid;	///< Indicateur de validité après construction
+				// (16/12/2026) Les valeurs de départ : « NkAddress a; » laissait ces trois champs au hasard, et IsValid()
+				// rendait parfois vrai là où la documentation du constructeur promet faux.
+				uint16 mPort = 0;				   ///< Numéro de port en host byte order
+				Family mFamily = Family::NK_IP_V4; ///< Famille d'adresse (IPv4 ou IPv6)
+				bool mValid = false;			   ///< Indicateur de validité après construction
 		};
 
 		// =================================================================
@@ -717,6 +728,35 @@ namespace nkentseu {
 				 * @note Peut recevoir partiellement — gérer l'assemblage des fragments si nécessaire.
 				 */
 				[[nodiscard]] NkNetResult Recv(void *buf, uint32 bufSize, uint32 &outSize) noexcept;
+
+				/**
+				 * @brief Ouvre une ÉCOUTE TCP d'un seul geste : adresse prise, file d'attente, mode non bloquant (16/12/2026).
+				 * @param localAddr Adresse écoutée, IPv4 ou IPv6. Port 0 : le système en choisit un libre.
+				 * @param backlog Connexions que le système garde en attente avant Accept().
+				 * @return NK_NET_OK ; GetLocalAddr() rend alors l'adresse RÉELLE, port attribué compris.
+				 *         En cas d'échec, GetLastError() garde le code du système (port déjà pris...).
+				 * @note Pourquoi, à côté de Create() + Listen() : l'option d'adresse se pose AVANT bind, et elle
+				 *       dépend du système. Linux et macOS : SO_REUSEADDR, sinon un serveur relancé trouve son port
+				 *       pris une minute par ses anciennes connexions. Windows : SO_EXCLUSIVEADDRUSE, car
+				 *       SO_REUSEADDR y laisserait un AUTRE programme prendre le même port.
+				 * @note IPv6 : « :: » n'écoute que l'IPv6 (IPV6_V6ONLY), pas l'IPv4 en plus.
+				 */
+				[[nodiscard]] NkNetResult OpenListener(const NkAddress &localAddr, uint32 backlog = 64) noexcept;
+
+				/**
+				 * @brief Commence une connexion TCP sans attendre (16/12/2026). Suivre avec ConnectionSettled().
+				 * @param remote Adresse du serveur, IPv4 ou IPv6.
+				 * @return NK_NET_OK si la connexion est partie ou déjà faite. Le socket est non bloquant.
+				 */
+				[[nodiscard]] NkNetResult OpenConnection(const NkAddress &remote) noexcept;
+
+				/**
+				 * @brief La connexion commencée par OpenConnection() est-elle finie ?
+				 * @param outResult [OUT] Quand c'est fini : NK_NET_OK (connecté), NK_NET_CONNECTION_REFUSED, ou
+				 *        NK_NET_SOCKET_ERROR.
+				 * @return false tant que le système attend encore la réponse du serveur.
+				 */
+				[[nodiscard]] bool ConnectionSettled(NkNetResult &outResult) noexcept;
 
 				// -------------------------------------------------------------
 				// Inspection — état du socket
