@@ -24,6 +24,7 @@
 #include "NKTexture/NkTexAgent.h"
 #include "NKTexture/NkTexAtelier.h"
 #include "NKTexture/NkTexPile.h"
+#include "NKTexture/NkTexReglages.h"
 #include "NKTexture/NkTexEcart.h"
 #include "NKTexture/NkTexIA.h"
 #include "ia.h"
@@ -113,7 +114,16 @@ int main(int argc, char **argv) {
 			NkTexMutationPile(1);
 		else if (o == NkString("--mutation-dessous"))
 			NkTexMutationPile(2);
-		else if (o == NkString("--seul-agent"))
+		else if (o == NkString("--mutation-prises"))
+			NkTexMutationPrises(true);
+		else if (o == NkString("--seul-reglages")) { // les reglages seulement ; la mutation se donne AVANT
+			unsigned n = 0;
+			const unsigned r = BancReglages(&n);
+			char b[120];
+			NkSnprintf(b, sizeof(b), "BANC REGLAGES : %u cas, %u rouges", n, r);
+			Dire(b);
+			return (int)r;
+		} else if (o == NkString("--seul-agent"))
 			seulAgent = true;
 		else if (o == NkString("--seul-pile"))
 			seulPile = true;
@@ -416,6 +426,8 @@ int main(int argc, char **argv) {
 		sRouges += BancAgent(&n);
 		sCas += n;
 		sRouges += BancPile(&n);
+		sCas += n;
+		sRouges += BancReglages(&n);
 		sCas += n;
 	}
 

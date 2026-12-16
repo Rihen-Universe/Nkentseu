@@ -11,6 +11,7 @@
 #include "NKImage/Core/NkImage.h"
 #include "NKMath/NkFunctions.h"
 #include "NKTexture/NkTexPile.h"
+#include "NKTexture/NkTexReglages.h"
 
 namespace nkentseu {
 	namespace textures {
@@ -303,6 +304,61 @@ namespace nkentseu {
 			return id;
 		}
 
+		void NkTexDocument::PoserPrises(NkNodeId id, const char *prises) {
+			const NkTexNature *nat = NatureDe(mE.g.Find(id));
+			const usize base = (usize)(nat->nEntrees + nat->nSorties);
+			struct Fil {
+					NkNodeId de;
+					NkString sortie, entree;
+			};
+			NkVector<Fil> fils; // les fils tiennent au RANG d'une prise : on les pose a nouveau par leur nom
+			for (usize k = base; k < mE.g.Find(id)->sockets.Size(); ++k)
+				if (const graph::NkLink *l = mE.g.IncomingOf(id, (int32)k)) {
+					fils.PushBack(Fil{l->fromNode, mE.g.Find(l->fromNode)->sockets[(usize)l->fromSocket].name, mE.g.Find(id)->sockets[k].name});
+					mE.g.Disconnect(l->id);
+				}
+			NkNode *n = mE.g.Find(id);
+			while (n->sockets.Size() > base)
+				n->sockets.PopBack();
+			if (prises && *prises)
+				mE.g.SetProp(id, NK_TP_PRISES, graph::NkValueText(Type(mE.g, NK_TT_TEXTE), prises));
+			else
+				mE.g.RemoveProp(id, NK_TP_PRISES);
+			NkVector<NkTexPriseImage> p;
+			NkTexLirePrises(mE.g, id, p);
+			for (const NkTexPriseImage &q : p)
+				mE.g.AddSocket(id, q.reglage.CStr(), Type(mE.g, NK_TT_GRIS), NkSocketDir::Input);
+			for (const Fil &f : fils)
+				if (mE.g.Find(id)->FindSocket(f.entree.CStr(), NkSocketDir::Input) >= 0)
+					mE.g.Connect(f.de, f.sortie.CStr(), id, f.entree.CStr());
+		}
+		bool NkTexDocument::OuvrirPrise(NkNodeId id, const char *reglage, NkString &rep) {
+			const NkNode *n = mE.g.Find(id);
+			const NkTexNature *nat = NatureDe(n);
+			const int32 k = nat->TrouveReglage(reglage);
+			if (k < 0 || !NkTexEstNombre(nat->reglages[k]) || Est(nat->cle, "sortie")) {
+				Ajout(rep, "« ", reglage, " » de ", n->label.CStr(), " ne peut pas recevoir une image : seul un reglage qui est un nombre le peut.");
+				return false;
+			}
+			NkVector<NkTexPriseImage> p;
+			NkTexLirePrises(mE.g, id, p);
+			for (const NkTexPriseImage &q : p)
+				if (Est(q.reglage.CStr(), reglage))
+					return true;
+			if (p.Size() >= 3u) {
+				Ajout(rep, n->label.CStr(), " lit deja une image sur trois reglages : c'est le plus. En fermer un d'abord (« prise ", n->label.CStr());
+				Ajout(rep, " ", p[0].reglage.CStr(), " non »).");
+				return false;
+			}
+			NkTexPriseImage q;
+			q.reglage = NkString(reglage);
+			const NkGraphValue *v = mE.g.FindProp(id, reglage);
+			NkTexPlageImage(nat->reglages[k], v && v->numbers.Size() ? v->numbers[0] : nat->reglages[k].defaut, q.noir, q.blanc);
+			p.PushBack(q);
+			PoserPrises(id, NkTexEcrirePrises(p).CStr());
+			return true;
+		}
+
 		bool NkTexDocument::PoserReglage(NkNodeId id, const char *nomBrut, const char *valeur, NkString &rep) {
 			const NkNode *n = mE.g.Find(id);
 			const NkTexNature *nat = NatureDe(n);
@@ -326,6 +382,18 @@ namespace nkentseu {
 				};
 				if (r.genre == NkTexGenre::NK_REEL || r.genre == NkTexGenre::NK_ENTIER) {
 					float32 v = 0.f;
+					if (!NkTexLireNombre(valeur, v)) { // « regler mur joint=taches1 » : la valeur est un noeud, donc une image
+						NkString tete, fil;
+						for (const char *p = valeur; *p && *p != '.'; ++p)
+							tete.Append(*p);
+						const NkNodeId de = Trouve(tete.CStr());
+						if (de != graph::NK_NODE_INVALID && de != id) {
+							const bool ok = Relier(valeur, (n->label + NkString(".") + NkString(r.nom)).CStr(), fil);
+							if (!ok)
+								rep.Append(fil);
+							return ok;
+						}
+					}
 					if (!NkTexLireNombre(valeur, v) || v < r.mini || v > r.maxi || (r.genre == NkTexGenre::NK_ENTIER && v != math::NkFloor(v)))
 						return Refus();
 					return mE.g.SetProp(id, r.nom, graph::NkValueReal(Type(mE.g, NK_TT_REEL), v));
@@ -462,7 +530,11 @@ namespace nkentseu {
 				Ajout(rep, na.CStr(), " n'a pas de sortie : le lien va d'un motif VERS la sortie (« relier autre -> ", na.CStr(), ".couleur »).");
 				return false;
 			}
-			if (!B->nEntrees) {
+			// un fil vers un REGLAGE ouvre sa prise d'image
+			const int32 reg = eb.Empty() || B->TrouveEntree(eb.CStr()) >= 0 ? -1 : B->TrouveReglage(eb.CStr());
+			if (reg >= 0 && !OuvrirPrise(b, B->reglages[reg].nom, rep))
+				return false;
+			if (!B->nEntrees && reg < 0) {
 				Ajout(rep, nb.CStr(), " (", B->cle, ") n'a pas d'entree : il produit une image, il n'en lit pas.");
 				return false;
 			}
@@ -482,7 +554,7 @@ namespace nkentseu {
 					if (!mE.g.IncomingOf(b, mE.g.Find(b)->FindSocket(B->entrees[i].nom, NkSocketDir::Input)))
 						eb = NkString(B->entrees[i].nom);
 			}
-			if (B->TrouveEntree(eb.CStr()) < 0) {
+			if (B->TrouveEntree(eb.CStr()) < 0 && reg < 0) {
 				Ajout(rep, nb.CStr(), " n'a pas d'entree « ", eb.CStr(), " ».");
 				const char *noms[NK_TEX_ENTREES_MAX] = {};
 				for (uint32 i = 0; i < B->nEntrees; ++i)
@@ -507,7 +579,7 @@ namespace nkentseu {
 		namespace {
 			const char *const kVerbes[] = {"ajouter", "retirer", "relier", "delier", "regler", "remplacer", "dupliquer", "grouper", "degrouper", "renommer",
 										   "placer", "ranger", "titre", "taille", "tuile", "annuler", "retablir", "lire", "noeuds", "decrire", "erreurs",
-										   "mesurer", "apercu", "modeles", "modele", "nouveau", "variante", "palette", "couche", "exporter", "appliquer", "pile", "dessous"};
+										   "mesurer", "apercu", "modeles", "modele", "nouveau", "variante", "palette", "couche", "exporter", "appliquer", "pile", "dessous", "prise", "exposer"};
 			constexpr uint32 kNbVerbes = (uint32)(sizeof(kVerbes) / sizeof(kVerbes[0]));
 			/// Ce qu'un modele (ou une habitude) ecrit a la place.
 			const char *const kAlias[][2] = {{"noeud", "ajouter"}, {"creer", "ajouter"}, {"add", "ajouter"}, {"supprimer", "retirer"}, {"effacer", "retirer"}, {"remove", "retirer"},
@@ -758,6 +830,12 @@ namespace nkentseu {
 					Ajout(o, "placer ", n->label.CStr(), " ", NkTexEcrireNombre(n->x).CStr(), " ");
 					Ajout(o, NkTexEcrireNombre(n->y).CStr(), "\n");
 				}
+				NkVector<NkTexPriseImage> p;
+				NkTexLirePrises(mE.g, n->id, p);
+				for (const NkTexPriseImage &q : p) {
+					Ajout(o, "prise ", n->label.CStr(), " ", q.reglage.CStr(), " ");
+					Ajout(o, NkTexEcrireNombre(q.noir).CStr(), " ", NkTexEcrireNombre(q.blanc).CStr(), "\n");
+				}
 			}
 			for (uint32 i = 0; i < N; ++i) {
 				const NkNode *n = mE.g.RawNodeAt(i);
@@ -778,6 +856,10 @@ namespace nkentseu {
 				if (const NkGraphValue *q = n && n->alive ? mE.g.FindProp(n->id, NK_TP_DESSOUS) : nullptr)
 					Ajout(o, "dessous ", n->label.CStr(), " ", q->text.CStr(), "\n");
 			}
+			NkVector<NkTexExpose> ex;
+			NkTexLireExposes(mE.g, ex);
+			for (const NkTexExpose &q : ex)
+				Ajout(o, "exposer ", mE.g.Find(q.noeud)->label.CStr(), " ", (q.reglage + NkString(" ") + Guillemets(q.nom.CStr())).CStr(), "\n");
 		}
 
 		bool NkTexDocument::Verbe(const NkString &verbe, Mots &m, NkString &rep, bool &change) {
@@ -967,6 +1049,76 @@ namespace nkentseu {
 				Ajout(rep, "regle ", tete.CStr());
 				return change = true;
 			}
+			if (Est(v, "prise") || Est(v, "exposer")) {
+				const bool prise = v[0] == 'p', non = nb == 3 && Est(NkTexNormalise(m.Nu(2)).CStr(), "non");
+				if (nb < 2 || m.cle.Size() || (prise && nb > 2 && nb != 4 && !non) || (!prise && nb > 3))
+					return Manque(prise ? "prise nom reglage [noir blanc] ; « non » la ferme" : "exposer nom reglage [\"Nom affiche\"] ; « non » le retire");
+				const NkNodeId n = Exiger(m.Nu(0), rep);
+				if (n == graph::NK_NODE_INVALID)
+					return false;
+				const NkTexNature *nat = NatureDe(g.Find(n));
+				const NkString lu = NkTexNormalise(m.Nu(1));
+				const int32 k = nat->TrouveReglage(lu.CStr());
+				if (k < 0 || nat->reglages[k].calque) {
+					Ajout(rep, g.Find(n)->label.CStr(), " (", nat->cle, ") n'a pas de reglage « ", m.Nu(1));
+					rep.Append(" ».");
+					NkVector<const char *> noms;
+					for (uint32 i = 0; i < nat->nReglages; ++i)
+						if (!nat->reglages[i].calque)
+							noms.PushBack(nat->reglages[i].nom);
+					Proposer(rep, lu.CStr(), noms.Data(), (uint32)noms.Size());
+					return false;
+				}
+				const NkTexReglage &r = nat->reglages[k];
+				if (prise) {
+					NkVector<NkTexPriseImage> p;
+					if (!non && !OuvrirPrise(n, r.nom, rep))
+						return false;
+					NkTexLirePrises(g, n, p);
+					for (usize i = 0; i < p.Size(); ++i) {
+						if (!Est(p[i].reglage.CStr(), r.nom))
+							continue;
+						if (non)
+							p.Erase(p.Begin() + i);
+						else if (nb == 4) {
+							NkTexPriseImage &q = p[i];
+							if (!NkTexLireNombre(m.Nu(2), q.noir) || !NkTexLireNombre(m.Nu(3), q.blanc) || q.noir < r.mini || q.noir > r.maxi || q.blanc < r.mini || q.blanc > r.maxi) {
+								Ajout(rep, "les valeurs du noir et du blanc de ", r.nom, " vont de ", NkTexEcrireNombre(r.mini).CStr(), " a ");
+								Ajout(rep, NkTexEcrireNombre(r.maxi).CStr(), ".");
+								return false;
+							}
+						}
+						break;
+					}
+					PoserPrises(n, NkTexEcrirePrises(p).CStr());
+					Ajout(rep, non ? "prise fermee : " : "prise ouverte : ", g.Find(n)->label.CStr(), ".", r.nom);
+					return change = true;
+				}
+				NkVector<NkTexExpose> ex;
+				NkTexLireExposes(g, ex);
+				NkString t, nom = nb == 3 ? NkString(m.Nu(2)) : NkTexAffiche(r.nom);
+				NkString propre; // « ; » separe les reglages exposes
+				for (const char *c = nom.CStr(); *c; ++c)
+					if (*c != ';' && *c != '"')
+						propre.Append(*c);
+				bool la = false;
+				for (const NkTexExpose &q : ex) {
+					if (q.noeud != n)
+						continue;
+					const bool lui = Est(q.reglage.CStr(), r.nom);
+					la = la || lui;
+					if (!lui || !non)
+						Ajout(t, t.Empty() ? "" : "; ", q.reglage.CStr(), " ", lui ? propre.CStr() : q.nom.CStr());
+				}
+				if (!la && !non)
+					Ajout(t, t.Empty() ? "" : "; ", r.nom, " ", propre.CStr());
+				if (t.Empty())
+					g.RemoveProp(n, NK_TP_EXPOSES);
+				else
+					g.SetProp(n, NK_TP_EXPOSES, graph::NkValueText(Type(g, NK_TT_TEXTE), t.CStr()));
+				Ajout(rep, non ? "retire des reglages de la matiere : " : "dans les reglages de la matiere : ", propre.Empty() || non ? r.nom : propre.CStr());
+				return change = true;
+			}
 			if (Est(v, "remplacer")) {
 				const NkNodeId n = nb >= 2 ? Exiger(m.Nu(0), rep) : graph::NK_NODE_INVALID;
 				if (nb < 2)
@@ -989,6 +1141,19 @@ namespace nkentseu {
 					if (k >= 0)
 						PoserReglage(id, nat->reglages[k].nom, pv.numbers.Size() ? NkTexEcrireNombre(pv.numbers[0]).CStr() : pv.text.CStr(), ignore);
 				}
+				{ // ses prises d'image : celles dont le nouveau type a le reglage
+					NkVector<NkTexPriseImage> p, garde;
+					for (usize i = 0; i < vieux.props.Size(); ++i)
+						if (vieux.props[i].name == NkString(NK_TP_PRISES))
+							g.SetProp(id, NK_TP_PRISES, vieux.props[i].value);
+					NkTexLirePrises(g, id, p);
+					for (const NkTexPriseImage &q : p) {
+						const int32 k = nat->TrouveReglage(q.reglage.CStr());
+						if (k >= 0 && NkTexEstNombre(nat->reglages[k]))
+							garde.PushBack(q);
+					}
+					PoserPrises(id, NkTexEcrirePrises(garde).CStr());
+				}
 				// les liens : meme nom d'abord, sinon meme rang
 				struct Lien {
 						NkNodeId de, vers;
@@ -1003,7 +1168,10 @@ namespace nkentseu {
 					Lien L{l->fromNode == n ? id : l->fromNode, l->toNode == n ? id : l->toNode, a->sockets[(usize)l->fromSocket].name, b->sockets[(usize)l->toSocket].name};
 					if (l->fromNode == n && nat->TrouveSortie(L.a.CStr()) < 0)
 						L.a = NkString(nat->nSorties ? nat->sorties[0].nom : "");
-					if (l->toNode == n && nat->TrouveEntree(L.b.CStr()) < 0)
+					if (l->toNode == n && NatureDe(b)->TrouveEntree(L.b.CStr()) < 0) { // un reglage lu dans une image
+						if (g.Find(id)->FindSocket(L.b.CStr(), NkSocketDir::Input) < 0)
+							L.b = NkString();
+					} else if (l->toNode == n && nat->TrouveEntree(L.b.CStr()) < 0)
 						L.b = NkString(nat->nEntrees ? nat->entrees[0].nom : "");
 					aFaire.PushBack(L);
 				}
@@ -1046,6 +1214,8 @@ namespace nkentseu {
 				g.Find(id)->x = vieux.x + 40.f;
 				g.Find(id)->y = vieux.y + 40.f;
 				g.Find(id)->props = vieux.props;
+				if (const NkGraphValue *q = g.FindProp(id, NK_TP_PRISES))
+					PoserPrises(id, NkString(q->text).CStr());
 				for (usize k = 0; k < vieux.sockets.Size(); ++k) {
 					g.Find(id)->sockets[k].defaultValue = vieux.sockets[k].defaultValue;
 					if (const graph::NkLink *l = g.IncomingOf(n, (int32)k)) {
@@ -1379,6 +1549,8 @@ namespace nkentseu {
 				} else if (constante.IsSet()) {
 					// la valeur du catalogue ne s'ecrit pas : le document d'avant la couche revient au bit
 					const NkTexNature *nq = NatureDe(q);
+					if (nq->TrouveEntree(entree[i].CStr()) < 0)
+						continue; // un reglage : il garde son nombre
 					const float32 defaut = nq->entrees[nq->TrouveEntree(entree[i].CStr())].defaut;
 					const bool meme = constante.numbers.Size() == 1 && constante.numbers[0] == defaut;
 					mE.g.SetSocketDefault(vers[i], entree[i].CStr(), NkSocketDir::Input, meme ? NkGraphValue() : constante);

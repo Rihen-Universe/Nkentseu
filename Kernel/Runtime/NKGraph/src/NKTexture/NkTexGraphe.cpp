@@ -8,6 +8,7 @@
 // graphe retrouve la matiere d'origine. Aucune bibliotheque standard.
 
 #include "NKTexture/NkTexGraphe.h"
+#include "NKTexture/NkTexReglages.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKMath/NkFunctions.h"
 #include "NKThreading/NkThreadPool.h"
@@ -128,10 +129,33 @@ namespace nkentseu {
 					}
 			};
 
+			/// UNE PARTIE DES PIXELS (16/12/2026) : quand une image pilote un reglage, le noeud se calcule une fois par
+			/// niveau, et seulement la ou ce niveau sert (poids non nul). Nul le reste du temps : rien ne change.
+			thread_local const float32 *tPoids = nullptr;
+			/// Une passe interieure (un flou en deux temps) a besoin de TOUS ses pixels.
+			struct SansMasque {
+					const float32 *avant = tPoids;
+					SansMasque() {
+						tPoids = nullptr;
+					}
+					~SansMasque() {
+						tPoids = avant;
+					}
+			};
+
 			/// Un gris calcule au centre de chaque pixel.
 			template <typename F> void ParPixel(NkTexImage &o, int32 taille, int32 canaux, const F &f) {
 				o.Creer(taille, taille, canaux);
 				float32 *px = o.px.Data();
+				if (const float32 *poids = tPoids) {
+					Lignes(taille, [&](int32 y) {
+						const float32 v = ((float32)y + 0.5f) / (float32)taille;
+						for (int32 x = 0; x < taille; ++x)
+							if (poids[(usize)(y * taille + x)] > 0.f)
+								f(x, y, ((float32)x + 0.5f) / (float32)taille, v, px + (usize)(y * taille + x) * (usize)canaux);
+					});
+					return;
+				}
 				Lignes(taille, [&](int32 y) {
 					const float32 v = ((float32)y + 0.5f) / (float32)taille;
 					for (int32 x = 0; x < taille; ++x)
@@ -167,14 +191,17 @@ namespace nkentseu {
 					somme += (i ? 2.f : 1.f) * poids[(usize)i];
 				}
 				NkTexImage tmp;
-				ParPixel(tmp, t, c, [&](int32 x, int32 y, float32, float32, float32 *p) {
-					for (int32 k = 0; k < c; ++k) {
-						float32 s = poids[0] * e.Canal(0, x, y, k);
-						for (int32 i = 1; i <= R; ++i)
-							s += poids[(usize)i] * (e.Canal(0, (x + i) % t, y, k) + e.Canal(0, (x + t - i) % t, y, k));
-						p[k] = s / somme;
-					}
-				});
+				{
+					const SansMasque tout;
+					ParPixel(tmp, t, c, [&](int32 x, int32 y, float32, float32, float32 *p) {
+						for (int32 k = 0; k < c; ++k) {
+							float32 s = poids[0] * e.Canal(0, x, y, k);
+							for (int32 i = 1; i <= R; ++i)
+								s += poids[(usize)i] * (e.Canal(0, (x + i) % t, y, k) + e.Canal(0, (x + t - i) % t, y, k));
+							p[k] = s / somme;
+						}
+					});
+				}
 				ParPixel(o, t, c, [&](int32 x, int32 y, float32, float32, float32 *p) {
 					for (int32 k = 0; k < c; ++k) {
 						float32 s = poids[0] * tmp.Canal(x, y, k);
@@ -611,6 +638,100 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// UN REGLAGE LU DANS UNE IMAGE qui varie : ses valeurs, point par point.
+			struct Pilote {
+					const NkTexImage *im = nullptr;
+					uint32 k = 0;
+					float32 noir = 0.f, blanc = 1.f;
+					bool entier = false;
+					// les niveaux
+					float32 bas = 0.f, haut = 0.f;
+					int32 crans = 0; ///< crans + 1 niveaux
+					NkTexImage pos;	 ///< la position de chaque pixel entre les niveaux
+			};
+			/// Le calcul du noeud a chaque niveau utile, et entre deux niveaux le passage de l'un a l'autre : tous les
+			/// noeuds du catalogue savent donc lire une image sur chacun de leurs nombres, sans rien changer a leur calcul.
+			/// Un nombre entier ne se melange pas : chaque pixel prend le sien.
+			bool ExecuterPilote(const Vue &e, float32 tuileM, NkTexImage *o, NkString &err, NkVector<Pilote> &pil) {
+				const int32 T = e.taille;
+				const bool lourd = Est(e.nat->cle, "flou"); // une passe entiere par niveau
+				const usize n = pil.Size();
+				const int32 fin = lourd ? (n == 1u ? 10 : 4) : n == 1u ? 48 : n == 2u ? 12 : 6;
+				const float32 finEntier = n == 1u ? 255.f : n == 2u ? 31.f : 11.f;
+				for (Pilote &q : pil) {
+					const NkTexReglage &r = e.nat->reglages[q.k];
+					q.bas = 1e30f;
+					q.haut = -1e30f;
+					ParPixel(q.pos, T, 1, [&](int32 x, int32 y, float32, float32, float32 *p) {
+						const float32 v = Borne(Melange(q.noir, q.blanc, Borne(q.im->Gris(x, y), 0.f, 1.f)), r.mini, r.maxi);
+						p[0] = q.entier ? math::NkFloor(v + 0.5f) : v;
+					});
+					for (usize i = 0; i < q.pos.px.Size(); ++i) {
+						q.bas = q.pos.px[i] < q.bas ? q.pos.px[i] : q.bas;
+						q.haut = q.pos.px[i] > q.haut ? q.pos.px[i] : q.haut;
+					}
+					const float32 etendue = q.haut - q.bas;
+					q.crans = etendue <= 0.f ? 0 : q.entier ? (etendue < finEntier ? (int32)etendue : (int32)finEntier) : fin;
+					for (usize i = 0; i < q.pos.px.Size(); ++i) {
+						const float32 t = etendue > 0.f ? (q.pos.px[i] - q.bas) / etendue * (float32)q.crans : 0.f;
+						q.pos.px[i] = q.entier ? math::NkFloor(t + 0.5f) : t;
+					}
+				}
+				NkTexImage poids, tmp[NK_TEX_SORTIES_MAX];
+				Vue f = e;
+				NkVector<int32> rang;
+				rang.Resize(n, 0);
+				for (bool encore = true, premier = true; encore;) {
+					for (usize i = 0; i < n; ++i) {
+						const Pilote &q = pil[i];
+						const float32 v = q.crans ? q.bas + (q.haut - q.bas) * (float32)rang[i] / (float32)q.crans : q.bas;
+						f.r[q.k] = q.entier ? math::NkFloor(v + 0.5f) : v;
+					}
+					ParPixel(poids, T, 1, [&](int32 x, int32 y, float32, float32, float32 *p) {
+						float32 w = 1.f;
+						for (usize i = 0; i < n; ++i) {
+							const float32 d = pil[i].pos.px[(usize)(y * T + x)] - (float32)rang[i], a = d < 0.f ? -d : d;
+							w *= a < 1.f ? 1.f - a : 0.f;
+						}
+						p[0] = w;
+					});
+					bool sert = false;
+					for (usize i = 0; i < poids.px.Size() && !sert; ++i)
+						sert = poids.px[i] > 0.f;
+					if (sert) {
+						tPoids = poids.px.Data();
+						const bool ok = Executer(f, tuileM, tmp, err);
+						tPoids = nullptr;
+						if (!ok)
+							return false;
+						for (uint32 s = 0; s < e.nat->nSorties || s == 0u; ++s) {
+							if (!tmp[s].Valide())
+								continue;
+							const int32 c = tmp[s].canaux;
+							if (premier) {
+								o[s].Creer(T, T, c);
+								for (float32 &v : o[s].px)
+									v = 0.f;
+							}
+							Lignes(T, [&](int32 y) {
+								for (usize i = (usize)(y * T); i < (usize)((y + 1) * T); ++i)
+									if (poids.px[i] > 0.f)
+										for (int32 k = 0; k < c; ++k)
+											o[s].px[i * (usize)c + (usize)k] += poids.px[i] * tmp[s].px[i * (usize)c + (usize)k];
+							});
+						}
+						premier = false;
+					}
+					encore = false;
+					for (usize i = 0; i < n && !encore; ++i)
+						if (++rang[i] <= pil[i].crans)
+							encore = true;
+						else
+							rang[i] = 0;
+				}
+				return true;
+			}
+
 			inline uint64 Mele(uint64 h, uint64 x) {
 				return (h ^ x) * 1099511628211ull;
 			}
@@ -913,6 +1034,36 @@ namespace nkentseu {
 					}
 				}
 
+				// les reglages qui viennent d'une image (NkTexReglages.h)
+				NkVector<Pilote> pilotes;
+				if (g.FindProp(n->id, NK_TP_PRISES) && !NkTexPrisesSourdes()) {
+					NkVector<NkTexPriseImage> prises;
+					NkTexLirePrises(g, n->id, prises);
+					for (const NkTexPriseImage &p : prises) {
+						const int32 k = nat->TrouveReglage(p.reglage.CStr()), s = n->FindSocket(p.reglage.CStr(), graph::NkSocketDir::Input);
+						const graph::NkLink *l = k >= 0 && s >= 0 ? g.IncomingOf(n->id, s) : nullptr;
+						const NkNode *src = l ? g.Find(l->fromNode) : nullptr;
+						const NkTexNature *ns = src ? NkTexTrouveNature(src->type.CStr()) : nullptr;
+						const int32 so = ns ? ns->TrouveSortie(src->sockets[(usize)l->fromSocket].name.CStr()) : -1;
+						Pilote q;
+						for (usize i = 0; i < mCases.Size() && so >= 0; ++i)
+							if (mCases[i].id == l->fromNode) {
+								q.im = &mCases[i].img[so];
+								cle = Mele(Mele(Mele(cle, mCases[i].cle), (uint64)(so + 1)), 0xA0ull + (uint64)k);
+							}
+						if (!q.im)
+							continue; // une prise libre : le reglage garde son nombre
+						cle = HacheReel(HacheReel(cle, p.noir), p.blanc);
+						q.k = (uint32)k;
+						q.noir = p.noir;
+						q.blanc = p.blanc;
+						q.entier = nat->reglages[k].genre == NkTexGenre::NK_ENTIER;
+						pilotes.PushBack(q);
+					}
+					if (pilotes.Size() > 3u)
+						return Refus("trois reglages au plus lisent une image sur un meme noeud : ", n->label.CStr());
+				}
+
 				int32 place = -1;
 				for (usize i = 0; i < mCases.Size(); ++i)
 					if (mCases[i].id == n->id)
@@ -932,7 +1083,7 @@ namespace nkentseu {
 					c.cle = cle;
 					c.vu = true;
 					NkString err;
-					if (!Executer(e, tuileM, c.img, err)) {
+					if (!(pilotes.Size() ? ExecuterPilote(e, tuileM, c.img, err, pilotes) : Executer(e, tuileM, c.img, err))) {
 						c.cle = 0; // rien de bon dedans : a refaire au prochain calcul
 						NkString m = n->label;
 						m.Append(" : ");

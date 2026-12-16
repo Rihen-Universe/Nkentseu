@@ -19,6 +19,8 @@ unsigned BancAtelier(unsigned *cas);
 unsigned BancAgent(unsigned *cas);
 /// La pile de calques (pile_cas.cpp). Rend le nombre de rouges.
 unsigned BancPile(unsigned *cas);
+/// Les reglages : une image sur un nombre, les reglages de la matiere (reglages_cas.cpp). Rend le nombre de rouges.
+unsigned BancReglages(unsigned *cas);
 /// Le jeu 4 joue par un vrai modele, ou une conversation libre (agent_jeu.cpp).
 int BancAgentModele(int argc, char **argv);
 /// Un faux Ollama aux tours ecrits d'avance, pour regarder NKCraft sans charger de modele (agent_jeu.cpp).

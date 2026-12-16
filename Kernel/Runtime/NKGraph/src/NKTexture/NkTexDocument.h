@@ -176,6 +176,10 @@ namespace nkentseu {
 				graph::NkNodeId AjouterNoeud(const NkTexNature &nat, const char *nom);
 				bool PoserReglage(graph::NkNodeId n, const char *nom, const char *valeur, NkString &rep);
 				bool Relier(const char *de, const char *vers, NkString &rep);
+				/// Les prises d'image du noeud, telles que sa propriete les dit : les fils de celles qui restent sont gardes.
+				void PoserPrises(graph::NkNodeId n, const char *prises);
+				/// Ouvre la prise d'image d'un reglage (deja ouverte : rien ne change).
+				bool OuvrirPrise(graph::NkNodeId n, const char *reglage, NkString &rep);
 				bool Verbe(const NkString &verbe, Mots &m, NkString &rep, bool &change);
 				/// `seul` : un noeud (« regler fils taille=2 ») ; sinon toute la matiere.
 				bool Variante(Mots &m, NkString &rep, graph::NkNodeId seul = graph::NK_NODE_INVALID);
