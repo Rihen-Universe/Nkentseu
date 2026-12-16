@@ -164,7 +164,7 @@ namespace nkentseu {
 				{"sortie", "Sortie de la matière", "Sortie", "Les cartes de la matière. Une seule par graphe, nommée sortie.",
 				 "output|resultat|matiere",
 				 {{"couleur", true, 0.5f}, {"rugosite", false, 0.5f}, {"metal", false, 0.f}, {"hauteur", false, 0.5f},
-				  {"occlusion", false, 1.f}, {"normale", true, 0.5f, true}}, 0, {}, 0,
+				  {"occlusion", false, 1.f}, {"normale", true, 0.5f, true}, {"opacite", false, 1.f}}, 0, {}, 0,
 				 {{"relief", G::NK_REEL, 0.f, 100.f, 2.f, nullptr, "du plus bas au plus haut de la hauteur, en millimètres"}}, 0},
 			};
 			constexpr uint32 kCount = (uint32)(sizeof(kTable) / sizeof(kTable[0]));
@@ -188,8 +188,7 @@ namespace nkentseu {
 					Table() {
 						n.Reserve(kCount + 96u);
 						Ranger(kTable, kCount);
-						// Deformer, Relief, Couleur et Melange (39 noeuds ecrits, NkTexNoeuds*.cpp) entrent ici quand leur banc existe.
-						static const NkTexNature *(*const kFamilles[])(uint32 &) = {NkTexNoeudsFormes, NkTexNoeudsBruits, NkTexNoeudsBase};
+						static const NkTexNature *(*const kFamilles[])(uint32 &) = {NkTexNoeudsFormes, NkTexNoeudsBruits, NkTexNoeudsBase, NkTexNoeudsDeformer, NkTexNoeudsRelief, NkTexNoeudsCouleur, NkTexNoeudsMelange};
 						for (const auto f : kFamilles) {
 							uint32 nb = 0;
 							const NkTexNature *const t = f(nb);

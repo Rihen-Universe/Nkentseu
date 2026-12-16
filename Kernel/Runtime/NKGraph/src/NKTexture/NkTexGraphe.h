@@ -55,7 +55,7 @@ namespace nkentseu {
 		/// Les reglages qu'un fichier plus recent portait et que cette version ne connait pas : gardes, recrits tels quels.
 		static const char *const NK_TP_INCONNUS = "inconnus";
 
-		static constexpr uint32 NK_TEX_ENTREES_MAX = 6;
+		static constexpr uint32 NK_TEX_ENTREES_MAX = 7;
 		static constexpr uint32 NK_TEX_SORTIES_MAX = 5;
 		static constexpr uint32 NK_TEX_REGLAGES_MAX = 24;
 
@@ -141,6 +141,8 @@ namespace nkentseu {
 		/// (r occlusion, g rugosite, b metal), hauteur 0..1.
 		struct NkTexCartes {
 				NkTexImage couleur, normale, orm, hauteur;
+				/// Ce qui est plein (1) ou troue (0) : une feuille decoupee. VIDE quand la matiere ne dit rien de son opacite.
+				NkTexImage opacite;
 		};
 
 		/// Une couleur « #rrggbb » (ou « r g b » de 0 a 1, lineaire) vers le lineaire.
@@ -204,6 +206,8 @@ namespace nkentseu {
 		/// La matiere sur une boule eclairee, `repeter` tuiles sur un demi-tour : le brillant et le
 		/// relief ne se lisent pas sur une carte a plat. Couleur lineaire.
 		bool NkTexBoule(const NkTexCartes &c, int32 taille, float32 repeter, NkTexImage &out);
+		/// La matiere posee a plat, `fois` x `fois` tuiles, sous la meme lumiere que la boule ; trouee, elle laisse voir un fond clair.
+		bool NkTexPlat(const NkTexCartes &c, int32 taille, float32 fois, NkTexImage &out);
 		/// La tuile repetee `fois` x `fois` : une couture ou une tache qui revient s'y voit.
 		bool NkTexRepete(const NkTexImage &im, int32 taille, int32 fois, NkTexImage &out);
 

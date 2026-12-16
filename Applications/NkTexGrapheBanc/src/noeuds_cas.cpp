@@ -13,6 +13,8 @@
 #include "NKTexture/NkTexDocument.h"
 #include "ia.h"
 #include <cstdio>
+#include <cstdlib>
+#include <ctime>
 
 using namespace nkentseu;
 using namespace nkentseu::textures;
@@ -36,6 +38,7 @@ namespace {
 	};
 	const Attendu kAttendus[] = {
 #include "noeuds_attendus.inl"
+#include "noeuds_attendus2.inl"
 	};
 
 	/// L'image d'une sortie de `t`, calculee a `taille`.
@@ -61,7 +64,7 @@ namespace {
 			im = *i;
 		return i != nullptr;
 	}
-	const char *const kRefaits[] = {"maille", "cannes", "ecailles", "grillage", "pagne", "cailloux"};
+	const char *const kRefaits[] = {"maille", "cannes", "ecailles", "grillage", "pagne", "cailloux", "frise"};
 	/// Des commandes, puis la hauteur du noeud « refait » (ou sa premiere sortie).
 	bool Rendu(const char *l, int32 taille, NkTexImage &im, NkString &r) {
 		NkTexDocument d;
@@ -211,6 +214,26 @@ unsigned BancNoeuds(unsigned *cas) {
 		Verifie(ok && a == z, "refaire un motif a cote, puis annuler", r.CStr());
 		Verifie(!d.Executer("refaire sortie", r) && !r.Empty(), "un noeud sans recette est refuse avec sa raison", r.CStr());
 	}
+	// 2 quinquies. les matieres du 16/12 : sans couture ; une feuille est decoupee (du plein ET du vide), les autres ne disent rien
+	{
+		bool depuis = false;
+		for (uint32 i = 0; i < NkTexModeleCount(); ++i) {
+			const NkString cle(NkTexModeleAt(i).cle);
+			depuis = depuis || cle == NkString("pagne_tisse");
+			NkTexDocument d;
+			NkTexCartes c;
+			const bool ok = d.Lire(NkTexModeleAt(i).texte, &r) && d.Calculer(depuis ? 256 : 64, c, &r), feuille = cle.StartsWith("feuille_");
+			float32 bas = 1.f, haut = 0.f;
+			for (usize q = 0; q < c.opacite.px.Size(); ++q) {
+				bas = c.opacite.px[q] < bas ? c.opacite.px[q] : bas;
+				haut = c.opacite.px[q] > haut ? c.opacite.px[q] : haut;
+			}
+			NkSnprintf(b, sizeof(b), "%s : couleur %.2f, hauteur %.2f, opacite %d de %.2f a %.2f %s", cle.CStr(), ok ? (double)Couture(c.couleur) : 99.0, ok ? (double)Couture(c.hauteur) : 99.0, (int)c.opacite.Valide(), (double)bas, (double)haut, r.CStr());
+			if (depuis)
+				Verifie(ok && Couture(c.couleur) < 1.25f && Couture(c.hauteur) < 1.25f, "une matiere neuve, sans couture", b);
+			Verifie(ok && c.opacite.Valide() == feuille && (!feuille || (bas < 0.01f && haut > 0.99f)), "l'opacite : les feuilles seulement", b);
+		}
+	}
 	// 3. un fichier plus recent que l'application : ce qu'elle ne connait pas se garde, et se recrit
 	{
 		NkTexDocument d, e;
@@ -257,6 +280,59 @@ int BancMotifs(const char *fichier, const char *dossier) {
 		NkTexImage im;
 		const bool ok = Rendu(lignes.CStr(), 384, im, r) && NkTexEcrirePNG(im, (NkString(dossier) + NkString("/") + nom + NkString(".png")).CStr(), im.canaux >= 3);
 		NkPrintfSortie("%s : %s couture %.2f\n", nom.CStr(), ok ? "ok" : r.CStr(), ok ? (double)Couture(im) : 99.0);
+		rates += ok ? 0 : 1;
+	}
+	return rates;
+}
+
+/// --matieres <fichier | bibliotheque> <dossier> [nom...] : des matieres entieres, ecrites a la main (lignes « ## nom ») ou
+/// prises dans la bibliotheque ; pour chacune, la boule et la matiere posee a plat, eclairees.
+int BancMatieres(int argc, char **argv) {
+	NkString tout;
+	if (NkString(argv[2]) == NkString("bibliotheque")) {
+		for (uint32 i = 0; i < NkTexModeleCount(); ++i)
+			tout = tout + NkString("## ") + NkString(NkTexModeleAt(i).cle) + NkString("\n") + NkString(NkTexModeleAt(i).texte) + NkString("\n");
+	} else {
+		FILE *const f = std::fopen(argv[2], "rb");
+		if (!f)
+			return 1;
+		for (int c = std::fgetc(f); c != EOF; c = std::fgetc(f))
+			if (c != '\r')
+				tout.Append((char)c);
+		std::fclose(f);
+	}
+	int rates = 0;
+	for (const char *p = tout.CStr(); *p;) {
+		NkString nom, lignes, r;
+		while (*p == '#' || *p == ' ')
+			++p;
+		for (; *p && *p != '\n'; ++p)
+			nom.Append(*p);
+		while (*p && !(p[0] == '\n' && p[1] == '#'))
+			lignes.Append(*p++);
+		if (*p)
+			++p;
+		bool voulu = argc < 5;
+		for (int k = 4; k < argc; ++k)
+			voulu = voulu || NkString(argv[k]) == nom;
+		if (!voulu)
+			continue;
+		NkTexDocument d;
+		NkTexCartes c;
+		NkTexImage im;
+		const bool lu = d.Lire(lignes.CStr(), &r) && d.Calculer(1024, c, &r);
+		const NkString base = NkString(argv[3]) + NkString("/") + nom;
+		const bool ok = lu && NkTexBoule(c, 640, 2.f, im) && NkTexEcrirePNG(im, (base + NkString("_boule.png")).CStr(), true) && NkTexPlat(c, 1024, 1.f, im) &&
+						NkTexEcrirePNG(im, (base + NkString("_plat.png")).CStr(), true) && NkTexRepete(c.couleur, 640, 2, im) && NkTexEcrirePNG(im, (base + NkString("_2x2.png")).CStr(), true);
+		NkPrintfSortie("%s : %s couture couleur %.2f hauteur %.2f\n", nom.CStr(), ok ? "ok" : r.CStr(), lu ? (double)Couture(c.couleur) : 99.0, lu ? (double)Couture(c.hauteur) : 99.0);
+		if (lu && std::getenv("NK_TEX_TEMPS")) { // le temps d'un calcul entier, a froid (clock : le temps du mur, sous Windows)
+			for (const int32 taille : {512, 1024, 2048}) {
+				d.calcul.Oublier();
+				const std::clock_t t0 = std::clock();
+				d.Calculer(taille, c, &r);
+				NkPrintfSortie("  %s en %d : %.2f s\n", nom.CStr(), (int)taille, (double)(std::clock() - t0) / CLOCKS_PER_SEC);
+			}
+		}
 		rates += ok ? 0 : 1;
 	}
 	return rates;

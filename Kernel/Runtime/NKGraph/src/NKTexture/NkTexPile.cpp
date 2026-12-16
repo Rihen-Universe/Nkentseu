@@ -10,6 +10,7 @@
 // n'ont donc pas chacun leur façon de recoudre un graphe.
 
 #include "NKTexture/NkTexPile.h"
+#include "NKTexture/NkTexReglages.h"
 
 namespace nkentseu {
 	namespace textures {
@@ -962,6 +963,8 @@ namespace nkentseu {
 						for (usize k = 0; k < vieux.props.Size(); ++k)
 							if (!Est(vieux.props[k].name.CStr(), NK_TP_GROUPE))
 								g.SetProp(id, vieux.props[k].name.CStr(), vieux.props[k].value);
+						if (const NkGraphValue *p = g.FindProp(id, NK_TP_PRISES)) // les prises ouvertes sur ses reglages : sans elles, il en manque
+							d.PoserPrises(id, NkString(p->text).CStr());
 						for (usize k = 0; k < vieux.sockets.Size(); ++k)
 							g.Find(id)->sockets[k].defaultValue = vieux.sockets[k].defaultValue;
 						mDe.PushBack(vieux.id);

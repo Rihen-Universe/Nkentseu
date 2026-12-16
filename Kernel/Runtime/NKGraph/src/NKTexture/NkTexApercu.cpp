@@ -53,13 +53,63 @@ namespace nkentseu {
 				const float32 fy = Sat((0.40f - (d.y - 0.35f > 0.f ? d.y - 0.35f : -(d.y - 0.35f))) / flou + 0.5f);
 				return ciel + 2.6f * fx * fy * Sat(d.z * 2.f + 0.6f) / (1.f + 3.f * rug * rug);
 			}
+			/// Ajoute a `s` la lumiere d'un point de matiere : `n` sa normale, `t` sa tangente, `b` l'autre, vers le bas.
+			/// La ou la matiere est trouee (l'opacite), on voit `fond`.
+			void Eclairer(const NkTexCartes &c, float32 u, float32 v, V3 t, V3 b, V3 n, float32 fond, float32 *s, V3 oeil = {0.f, 0.f, 1.f}) {
+				const V3 lampe = N({-0.55f, 0.65f, 0.60f});
+				float32 a[3], nm[3], o[3], op[3] = {1.f, 1.f, 1.f};
+				Lire(c.couleur, u, v, a);
+				Lire(c.normale, u, v, nm);
+				Lire(c.orm, u, v, o);
+				if (c.opacite.Valide())
+					Lire(c.opacite, u, v, op);
+				// convention OpenGL : le vert monte, la tangente b descend
+				const V3 m = N(t * (nm[0] * 2.f - 1.f) + b * (nm[1] * 2.f - 1.f) * (b.y > 0.f ? 1.f : -1.f) + n * (nm[2] * 2.f - 1.f));
+				const float32 rug = o[1] < 0.045f ? 0.045f : Sat(o[1]), met = Sat(o[2]), occ = Sat(o[0]);
+				const float32 nl = Sat(P(m, lampe)), nv = Sat(P(m, oeil)) + 1e-4f;
+				const V3 h = N(lampe + oeil);
+				const float32 nh = Sat(P(m, h)), vh = Sat(P(oeil, h));
+				const float32 al = rug * rug, a2 = al * al, q = nh * nh * (a2 - 1.f) + 1.f;
+				const float32 D = a2 / (3.14159265f * q * q + 1e-7f), kg = al * 0.5f;
+				const float32 G = 1.f / ((nl * (1.f - kg) + kg) * (nv * (1.f - kg) + kg) * 4.f + 1e-5f);
+				auto Puis5 = [](float32 w) { return w * w * w * w * w; };
+				const V3 refl = m * (2.f * P(m, oeil)) + oeil * -1.f;
+				const float32 amb = Piece(m, 1.f), spe = Piece(refl, rug);
+				for (int32 k = 0; k < 3; ++k) {
+					const float32 f0 = 0.04f * (1.f - met) + a[k] * met;
+					const float32 F = f0 + (1.f - f0) * Puis5(1.f - vh), Fr = f0 + ((1.f - rug > f0 ? 1.f - rug : f0) - f0) * Puis5(1.f - nv);
+					const float32 dif = a[k] * (1.f - met);
+					const float32 w = dif * (nl * 1.15f + amb * occ) + D * G * F * nl * 2.6f + Fr * spe * occ * 1.4f;
+					s[k] += c.opacite.Valide() ? w * op[0] + fond * (1.f - op[0]) : w;
+				}
+			}
+			/// Une epaule douce : les reflets ne se cassent pas en blanc.
+			inline float32 Epaule(float32 w) {
+				return w < 0.6f ? w : 0.6f + 0.4f * (1.f - 1.f / (1.f + (w - 0.6f) / 0.4f));
+			}
 		} // namespace
+
+		bool NkTexPlat(const NkTexCartes &c, int32 taille, float32 fois, NkTexImage &out) {
+			if (!c.couleur.Valide() || !c.normale.Valide() || !c.orm.Valide() || taille < 16 || taille > 4096)
+				return false;
+			out.Creer(taille, taille, 3);
+			for (int32 y = 0; y < taille; ++y)
+				for (int32 x = 0; x < taille; ++x) {
+					float32 s[3] = {};
+					// on la regarde de pres : chaque bord se voit sous un autre angle, et la fenetre se reflete dans ce qui brille
+					const V3 oeil = N({1.3f * (0.5f - (float32)x / (float32)taille), 1.3f * ((float32)y / (float32)taille - 0.5f), 1.f});
+					for (int32 e = 0; e < 4; ++e)
+						Eclairer(c, ((float32)x + 0.25f + 0.5f * (float32)(e & 1)) / (float32)taille * fois, ((float32)y + 0.25f + 0.5f * (float32)(e >> 1)) / (float32)taille * fois, {1.f, 0.f, 0.f}, {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f}, 0.75f, s, oeil);
+					for (int32 k = 0; k < 3; ++k)
+						out.px[(usize)((y * taille + x) * 3 + k)] = Epaule(s[k] / 4.f);
+				}
+			return true;
+		}
 
 		bool NkTexBoule(const NkTexCartes &c, int32 taille, float32 repeter, NkTexImage &out) {
 			if (!c.couleur.Valide() || !c.normale.Valide() || !c.orm.Valide() || taille < 16 || taille > 4096)
 				return false;
 			out.Creer(taille, taille, 3);
-			const V3 lampe = N({-0.55f, 0.65f, 0.60f}), oeil = {0.f, 0.f, 1.f};
 			constexpr int32 kSous = 2; // 2 x 2 par pixel : le bord de la boule et les fils d'un tissu
 			for (int32 y = 0; y < taille; ++y)
 				for (int32 x = 0; x < taille; ++x) {
@@ -77,33 +127,10 @@ namespace nkentseu {
 						const float32 lat = math::NkAsin(n.y), lon = math::NkAtan2(n.x, n.z);
 						const float32 u = lon / 3.14159265f * repeter, v = (0.5f - lat / 3.14159265f) * repeter;
 						const V3 t = N({n.z, 0.f, -n.x}), b = {t.y * n.z - t.z * n.y, t.z * n.x - t.x * n.z, t.x * n.y - t.y * n.x}; // b : vers le bas
-						float32 a[3], nm[3], o[3];
-						Lire(c.couleur, u, v, a);
-						Lire(c.normale, u, v, nm);
-						Lire(c.orm, u, v, o);
-						// convention OpenGL : le vert monte, la tangente b descend
-						const V3 m = N(t * (nm[0] * 2.f - 1.f) + b * (nm[1] * 2.f - 1.f) * (b.y > 0.f ? 1.f : -1.f) + n * (nm[2] * 2.f - 1.f));
-						const float32 rug = o[1] < 0.045f ? 0.045f : Sat(o[1]), met = Sat(o[2]), occ = Sat(o[0]);
-						const float32 nl = Sat(P(m, lampe)), nv = Sat(P(m, oeil)) + 1e-4f;
-						const V3 h = N(lampe + oeil);
-						const float32 nh = Sat(P(m, h)), vh = Sat(P(oeil, h));
-						const float32 al = rug * rug, a2 = al * al, q = nh * nh * (a2 - 1.f) + 1.f;
-						const float32 D = a2 / (3.14159265f * q * q + 1e-7f), kg = al * 0.5f;
-						const float32 G = 1.f / ((nl * (1.f - kg) + kg) * (nv * (1.f - kg) + kg) * 4.f + 1e-5f);
-						auto Puis5 = [](float32 w) { return w * w * w * w * w; };
-						const V3 refl = m * (2.f * P(m, oeil)) + oeil * -1.f;
-						const float32 amb = Piece(m, 1.f), spe = Piece(refl, rug);
-						for (int32 k = 0; k < 3; ++k) {
-							const float32 f0 = 0.04f * (1.f - met) + a[k] * met;
-							const float32 F = f0 + (1.f - f0) * Puis5(1.f - vh), Fr = f0 + ((1.f - rug > f0 ? 1.f - rug : f0) - f0) * Puis5(1.f - nv);
-							const float32 dif = a[k] * (1.f - met);
-							s[k] += dif * (nl * 1.15f + amb * occ) + D * G * F * nl * 2.6f + Fr * spe * occ * 1.4f;
-						}
+						Eclairer(c, u, v, t, b, n, 0.16f + 0.05f * py, s);
 					}
-					for (int32 k = 0; k < 3; ++k) { // une epaule douce : les reflets ne se cassent pas en blanc
-						const float32 w = s[k] / (float32)(kSous * kSous);
-						out.px[(usize)((y * taille + x) * 3 + k)] = w < 0.6f ? w : 0.6f + 0.4f * (1.f - 1.f / (1.f + (w - 0.6f) / 0.4f));
-					}
+					for (int32 k = 0; k < 3; ++k)
+						out.px[(usize)((y * taille + x) * 3 + k)] = Epaule(s[k] / (float32)(kSous * kSous));
 				}
 			return true;
 		}

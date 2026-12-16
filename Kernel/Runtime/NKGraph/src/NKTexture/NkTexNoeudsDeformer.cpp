@@ -71,10 +71,11 @@ namespace nkentseu {
 				return true;
 			}
 
-			/// Combien de lectures pour `longueur` : une tous les deux points au plus, 64 au plus.
+			/// Combien de lectures pour `longueur` : une tous les deux points, 256 au plus (a 64, un export en 2048 faisait des
+			/// pointilles dans les coulures).
 			inline int32 Pas(float32 longueur, int32 T) {
 				const int32 n = (int32)(Absolu(longueur) * (float32)T * 0.5f) + 1;
-				return n < 8 ? 8 : n > 64 ? 64 : n;
+				return n < 8 ? 8 : n > 256 ? 256 : n;
 			}
 
 			bool FlouDirection(const Vue &e, float32, NkTexImage *o, NkString &) {
@@ -176,6 +177,7 @@ namespace nkentseu {
 				return true;
 			}
 
+#if 0 // garde, pas ouvert (16/12/2026) : « plier » genre=biais fait deja exactement cela
 			bool Incliner(const Vue &e, float32, NkTexImage *o, NkString &) {
 				const float32 a = e.r[0] + (gNonPeriodique ? 0.37f : 0.f), b = e.r[1];
 				ParPixelComme(e, o[0], [&](int32, int32, float32 u, float32 v, float32 *p, int32 n) {
@@ -185,6 +187,7 @@ namespace nkentseu {
 				return true;
 			}
 
+#endif
 			bool Symetrie(const Vue &e, float32, NkTexImage *o, NkString &) {
 				const int32 genre = e.Entier(0);
 				const float32 part = kPi / (2.f * (float32)e.Entier(1)), tourne = e.r[2] * kPi / 180.f;
@@ -230,8 +233,8 @@ namespace nkentseu {
 				ParPixelComme(e, o[0], [&](int32 px, int32 py, float32 u, float32 v, float32 *p, int32 n) {
 					const float32 x = u * (float32)C, y = v * (float32)R;
 					const int32 i = Plancher(x), j = Plancher(y), a = Mod(i, C), b = Mod(j, R);
-					float32 fx = x - (float32)i - 0.5f, fy = y - (float32)j - 0.5f;
-					if (tourner) { // un quart de tour ou un demi-tour : les carreaux d'un sol pose au hasard
+					float32 fx = (x - (float32)i - 0.5f) / (float32)C, fy = (y - (float32)j - 0.5f) / (float32)R;
+					if (tourner) { // un quart de tour ou un demi-tour, en longueurs vraies : rien ne s'etire dans une case allongee
 						const int32 q = (int32)(4.f * Alea(a, b, g + 1u)) & (tourner == 2 ? 2 : 3);
 						for (int32 k = 0; k < q; ++k) {
 							const float32 w = fx;
@@ -239,7 +242,7 @@ namespace nkentseu {
 							fy = -w;
 						}
 					}
-					Prendre(e, ((float32)i + 0.5f + fx) / (float32)C + decaler * Alea(a, b, g + 2u), ((float32)j + 0.5f + fy) / (float32)R + decaler * Alea(a, b, g + 3u), p, n);
+					Prendre(e, ((float32)i + 0.5f) / (float32)C + fx + decaler * Alea(a, b, g + 2u), ((float32)j + 0.5f) / (float32)R + fy + decaler * Alea(a, b, g + 3u), p, n);
 					const float32 id = Alea(a, b, g);
 					for (int32 q = 0; q < n; ++q)
 						p[q] = Borne(p[q] * (1.f + ecart * (id - 0.5f)), 0.f, 1.f);
@@ -262,13 +265,15 @@ namespace nkentseu {
 				  {"filets", G::NK_ENTIER, 2.f, 256.f, 40.f, nullptr, "filets sur la largeur : grand = fins"}, NK_GRAINE}, 0, Coulures},
 				{"deformation_xy", "Déformer par deux images", "Deformer", "Déplace l'image en largeur selon une image et en hauteur selon une autre.", "warp_xy|vector_warp|displace", {{"entree", true, 0.5f}, {"en_x", false, 0.5f}, {"en_y", false, 0.5f}}, 0, {{"sortie", true}}, 0,
 				 {{"force_x", G::NK_REEL, -1.f, 1.f, 0.1f, nullptr, "déplacement le plus grand en largeur"}, {"force_y", G::NK_REEL, -1.f, 1.f, 0.1f, nullptr, "déplacement le plus grand en hauteur"}}, 0, DeformationXY},
-				{"dilater", "Élargir ou amincir", "Deformer", "Fait gagner du terrain au blanc, ou au noir : grossir un trait, fermer un trou, amincir un joint.", "dilate|erode|epaissir|amincir|eroder|grossir", {{"entree", true, 0.5f}}, 0, {{"sortie", true}}, 0,
+				{"dilater", "Élargir ou amincir", "Base", "Fait gagner du terrain au blanc, ou au noir : grossir un trait, fermer un trou, amincir un joint.", "dilate|erode|epaissir|amincir|eroder|grossir", {{"entree", true, 0.5f}}, 0, {{"sortie", true}}, 0,
 				 {{"rayon", G::NK_REEL, 0.f, 0.1f, 0.015f, nullptr, "de combien, en fraction de la tuile"}, {"mode", G::NK_CHOIX, 0.f, 1.f, 0.f, "elargir|amincir", "le blanc gagne, ou le noir gagne"}}, 0, Dilater},
-				{"distance", "Distance à une forme", "Deformer", "Un dégradé qui part du bord d'une forme : halo, contour, usure près des bords.", "distance_field|sdf|halo|contour|bord", {{"entree", false, 0.f}}, 0, {{"halo"}, {"distance"}}, 0,
+				{"distance", "Distance au bord", "Base", "Un dégradé qui part du bord d'une forme : halo, contour, usure près des bords.", "distance_field|sdf|halo|contour|bord", {{"entree", false, 0.f}}, 0, {{"halo"}, {"distance"}}, 0,
 				 {{"portee", G::NK_REEL, 0.005f, 0.5f, 0.1f, nullptr, "jusqu'où va le dégradé, en fraction de la tuile"}, {"seuil", G::NK_REEL, 0.01f, 1.f, 0.5f, nullptr, "à partir de quel gris on est dans la forme"},
 				  {"cote", G::NK_CHOIX, 0.f, 1.f, 0.f, "dehors|dedans|les_deux", "de quel côté du bord"}}, 0, Distance},
+#if 0
 				{"incliner", "Incliner", "Deformer", "Penche l'image sans rompre le raccord : rayures en biais, tissu, hachures.", "shear|skew|pencher|biais|diagonale", {{"entree", true, 0.5f}}, 0, {{"sortie", true}}, 0,
 				 {{"en_x", G::NK_ENTIER, -16.f, 16.f, 1.f, nullptr, "tuiles parcourues en largeur quand on descend d'une tuile"}, {"en_y", G::NK_ENTIER, -16.f, 16.f, 0.f, nullptr, "tuiles parcourues en hauteur"}}, 0, Incliner},
+#endif
 				{"symetrie", "Symétrie", "Deformer", "Replie l'image sur elle-même : miroir, quatre coins, kaléidoscope.", "mirror|kaleidoscope|miroir|mandala|replier", {{"entree", true, 0.5f}}, 0, {{"sortie", true}}, 0,
 				 {{"genre", G::NK_CHOIX, 0.f, 1.f, 0.f, "gauche_droite|haut_bas|quatre|kaleidoscope", "comment elle se replie"}, {"branches", G::NK_ENTIER, 1.f, 24.f, 2.f, nullptr, "kaléidoscope : parts dans un quart de tour"},
 				  {"tourner", G::NK_REEL, -180.f, 180.f, 0.f, nullptr, "kaléidoscope : une autre part de l'image"}}, 0, Symetrie},

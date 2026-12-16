@@ -257,7 +257,7 @@ namespace nkentseu {
 				 {{"force", G::NK_REEL, 0.f, 20.f, 2.f, nullptr, "plus grand : une petite pente compte déjà"}}, 0, PenteN},
 				{"ombrage", "Éclairer le relief", "Relief", "Éclaire une hauteur de côté, en gris : donne du volume à un dessin plat.", "hillshade|light|eclairage|shading|relief_eclaire", NK_HAUTEUR, {{"lumiere"}}, 0,
 				 {{"angle", G::NK_REEL, -180.f, 180.f, 135.f, nullptr, "d'où vient la lumière : 0 à droite, 90 en haut"}, {"elevation", G::NK_REEL, 0.f, 90.f, 45.f, nullptr, "0 rasante, 90 d'en haut"}, {"relief", G::NK_REEL, 0.f, 1.f, 0.08f, nullptr, "hauteur du relief, en fraction de la tuile"}}, 0, Ombrage},
-				{"biseau", "Biseau", "Relief", "Donne de l'épaisseur à une forme plate : le bord monte, le milieu reste à plat.", "bevel|chanfrein|arrondi|embosser|emboss", {{"entree", false, 0.f}}, 0, {{"hauteur"}}, 0,
+				{"biseau", "Biseau", "Base", "Donne de l'épaisseur à une forme plate : le bord monte, le milieu reste à plat.", "bevel|chanfrein|arrondi|embosser|emboss", {{"entree", false, 0.f}}, 0, {{"hauteur"}}, 0,
 				 {{"largeur", G::NK_REEL, 0.002f, 0.5f, 0.05f, nullptr, "largeur du bord, en fraction de la tuile"}, {"seuil", G::NK_REEL, 0.01f, 1.f, 0.5f, nullptr, "à partir de quel gris on est dans la forme"}, {"profil", G::NK_CHOIX, 0.f, 1.f, 0.f, "droit|rond|creuse|doux", "la coupe du bord"}}, 0, Biseau},
 				{"normale_detail", "Ajouter un détail de relief", "Relief", "Pose un relief fin (tissu, grain) sur un grand relief, sans écraser ni l'un ni l'autre.", "normal_blend|combine_normals|detail_normal|normales", {{"normale", true, 0.5f}, {"detail", true, 0.5f}}, 0, {{"normale", true}}, 0,
 				 {{"force", G::NK_REEL, 0.f, 4.f, 1.f, nullptr, "force du détail"}}, 0, NormaleDetail},

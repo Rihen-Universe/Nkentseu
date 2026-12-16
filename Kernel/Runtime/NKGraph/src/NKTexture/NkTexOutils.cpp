@@ -23,8 +23,8 @@ namespace nkentseu {
 				{"voir_graphe", "Lire le graphe de la matière : ses nœuds, leurs réglages, ce qui les relie. Avec « noeud » : ce nœud ou cette couche en détail.",
 				 R"({"type":"object","properties":{"noeud":{"type":"string","description":"le nom d'un noeud ou d'une couche ; vide : tout"}}})",
 				 R"({"noeud":"briques"})", "lire|voir|lire_graphe|get_graph", true},
-				{"catalogue", "Les types de nœuds qu'on peut créer. Avec « type » : ses prises, ses réglages et leurs bornes.",
-				 R"({"type":"object","properties":{"type":{"type":"string","description":"un type de noeud, par exemple bruit ; vide : la liste"}}})",
+				{"catalogue", "Les types de nœuds qu'on peut créer. Avec « type » : ses prises, ses réglages et leurs bornes. Avec « famille » : à quoi sert chacun des siens.",
+				 R"({"type":"object","properties":{"type":{"type":"string","description":"un type de noeud, par exemple bruit ; vide : la liste"},"famille":{"type":"string","description":"par exemple Relief"}}})",
 				 R"({"type":"bruit"})", "noeuds|types|lister_noeuds|decrire", true},
 				{"bibliotheque", "Les matières toutes faites d'où partir (bois, briques, cuir, pierre...). « mots » : les plus proches d'abord.",
 				 R"({"type":"object","properties":{"mots":{"type":"string"}}})", R"({"mots":"mur ancien"})", "modeles|library|matieres", true},
@@ -714,9 +714,30 @@ namespace nkentseu {
 				e.ok = true;
 				if (t.Empty()) {
 					e.ligne = NkString("Lecture du catalogue des nœuds");
-					for (uint32 i = 0; i < NkTexNatureCount(); ++i)
-						Ajout(e.texte, NkTexNatureAt(i).cle, " : ", NkTexNatureAt(i).aide, "\n");
-					e.texte.Append("catalogue avec un type donne ses prises et ses réglages.");
+					// (16/12) une centaine de types : la phrase de chacun remplirait la mémoire d'un petit modèle. Les titres, par
+					// famille ; les phrases, pour la famille demandée.
+					const NkString f = NkTexNormalise(a.Texte("famille|categorie").CStr());
+					for (uint32 i = 0; i < NkTexNatureCount(); ++i) {
+						const NkTexNature &q = NkTexNatureAt(i);
+						bool premier = true; // la première de sa famille ouvre la ligne, et y met toutes les autres
+						for (uint32 j = 0; j < i; ++j)
+							premier = premier && !Est(NkTexNatureAt(j).categorie, q.categorie);
+						const bool voulue = !f.Empty() && NkTexNormalise(q.categorie) == f;
+						if (voulue)
+							Ajout(e.texte, q.cle, " : ", q.aide, "\n");
+						else if (f.Empty() && premier) {
+							Ajout(e.texte, q.categorie, " : ");
+							for (uint32 j = i; j < NkTexNatureCount(); ++j)
+								if (Est(NkTexNatureAt(j).categorie, q.categorie))
+									Ajout(e.texte, j == i ? "" : ", ", NkTexNatureAt(j).cle, " (", NkTexNatureAt(j).titre, ")");
+							e.texte.Append("\n");
+						}
+					}
+					if (e.texte.Empty()) {
+						e.ok = false;
+						return Refuser(e, o, NkString("pas de famille « ") + f + NkString(" » : Source, Base, Motif, Bruit, Filtre, Deformer, Relief, Couleur, Melange."));
+					}
+					e.texte.Append("catalogue avec un type donne ses prises et ses réglages ; avec une famille, à quoi sert chacun.");
 					return true;
 				}
 				NkString f;

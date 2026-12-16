@@ -345,7 +345,7 @@ namespace nkentseu {
 			const NkTexNature kMelange[] = {
 				{"melange_hauteur", "Mélange par la hauteur", "Melange", "Pose une matière sur une autre en commençant par les creux : sable entre les pavés, mousse, neige, boue.", "height_blend|height_lerp|melanger_matieres|material_blend", {{"fond", true, 0.3f}, {"dessus", true, 0.7f}, {"haut_fond", false, 0.5f}, {"haut_dessus", false, 0.5f}, {"masque", false, 0.5f}}, 0,
 				 {{"couleur", true}, {"hauteur"}, {"masque"}}, 0, {{"douceur", G::NK_REEL, 0.001f, 1.f, 0.08f, nullptr, "bord net ou fondu entre les deux"}, {"niveau", G::NK_REEL, -1.f, 1.f, 0.f, nullptr, "fait monter le dessus, comme l'eau dans un bassin"}}, 0, MelangeHauteur},
-				{"courbe", "Courbe", "Melange", "Redessine les gris en cinq points : du plus sombre au plus clair.", "curve|curves|courbes|profil_libre|tone", NK_ENTREE,
+				{"courbe", "Courbe de profil", "Base", "Redessine les gris en cinq points : du plus sombre au plus clair.", "curve|curves|courbes|profil_libre|tone", NK_ENTREE,
 				 {{"noir", G::NK_REEL, 0.f, 1.f, 0.f, nullptr, "ce que devient le noir"}, {"sombre", G::NK_REEL, 0.f, 1.f, 0.1f, nullptr, "ce que devient le gris sombre"}, {"moyen", G::NK_REEL, 0.f, 1.f, 0.5f, nullptr, "ce que devient le gris moyen"},
 				  {"clair", G::NK_REEL, 0.f, 1.f, 0.9f, nullptr, "ce que devient le gris clair"}, {"blanc", G::NK_REEL, 0.f, 1.f, 1.f, nullptr, "ce que devient le blanc"}}, 0, Courbe},
 				{"tranche", "Choisir une tranche de gris", "Melange", "Blanc pour les gris proches d'un gris choisi, noir ailleurs : une seule couche, une seule hauteur.", "histogram_select|isoler|plage_de_gris", NK_ENTREE,

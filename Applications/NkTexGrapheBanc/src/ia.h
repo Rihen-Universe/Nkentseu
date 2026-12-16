@@ -26,6 +26,7 @@ unsigned BancNoeuds(unsigned *cas);
 /// --noeuds <dossier> : leurs images, pour les planches.
 int BancNoeudsImages(int argc, char **argv);
 int BancMotifs(const char *fichier, const char *dossier);
+int BancMatieres(int argc, char **argv);
 /// Le jeu 4 joue par un vrai modele, ou une conversation libre (agent_jeu.cpp).
 int BancAgentModele(int argc, char **argv);
 /// Un faux Ollama aux tours ecrits d'avance, pour regarder NKCraft sans charger de modele (agent_jeu.cpp).

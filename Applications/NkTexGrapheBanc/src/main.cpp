@@ -171,6 +171,8 @@ int main(int argc, char **argv) {
 		return BancMotifs(argv[2], argv[3]);
 	if (argc > 2 && NkString(argv[1]) == NkString("--noeuds"))
 		return BancNoeudsImages(argc, argv);
+	if (argc > 3 && NkString(argv[1]) == NkString("--matieres"))
+		return BancMatieres(argc, argv);
 	if (argc > 2 && NkString(argv[1]) == NkString("--planches")) {
 		for (uint32 i = 0; i < NkTexModeleCount(); ++i) {
 			NkTexDocument d;

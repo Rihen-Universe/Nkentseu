@@ -2058,10 +2058,14 @@ namespace nkentseu {
 			for (auto &t : T) {
 				NkString f = base;
 				f.Append(t.suffixe);
-				if (!NkTexEcrirePNG(*t.im, f.CStr(), t.srgb)) {
+				if (!NkTexEcrirePNG(*t.im, f.CStr(), t.srgb, &t == &T[0] ? &c.opacite : nullptr)) {
 					Ajout(rep, "ecriture impossible : ", f.CStr(), " (le dossier existe-t-il ?)");
 					return false;
 				}
+			}
+			if (c.opacite.Valide() && !NkTexEcrirePNG(c.opacite, (base + NkString("_opacite.png")).CStr(), false)) {
+				Ajout(rep, "ecriture impossible : ", base.CStr(), "_opacite.png");
+				return false;
 			}
 			NkString doc, f = base;
 			Ecrire(doc);
@@ -2071,6 +2075,8 @@ namespace nkentseu {
 				return false;
 			}
 			Ajout(rep, "exporte ", base.CStr(), "_couleur, _normale, _orm, _hauteur (.png) et .nktexg");
+			if (c.opacite.Valide())
+				Ajout(rep, " ; la decoupe est dans la transparence de _couleur et dans _opacite.png");
 			exporte = Export();
 			exporte.version = mVersion;
 			exporte.taille = taille;
@@ -2079,7 +2085,8 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkTexEcrirePNG(const NkTexImage &im, const char *chemin, bool srgb) {
+		bool NkTexEcrirePNG(const NkTexImage &im, const char *chemin, bool srgb, const NkTexImage *opacite) {
+			const bool trouee = opacite && opacite->w == im.w && opacite->h == im.h && opacite->Valide();
 			NkImage o = NkImage::Create((uint32)im.w, (uint32)im.h, 4, 0u);
 			if (!o.IsValid())
 				return false;
@@ -2091,7 +2098,7 @@ namespace nkentseu {
 						v = srgb ? NkTexVersSRGB(v < 0.f ? 0.f : v) : v;
 						l[x * 4 + k] = (uint8)(int32)((v < 0.f ? 0.f : (v > 1.f ? 1.f : v)) * 255.f + 0.5f);
 					}
-					l[x * 4 + 3] = 255;
+					l[x * 4 + 3] = trouee ? (uint8)(int32)(opacite->Gris(x, y) * 255.f + 0.5f) : (uint8)255;
 				}
 			}
 			return o.SavePNG(chemin);

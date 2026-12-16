@@ -51,20 +51,21 @@ namespace nkentseu {
 				{"semeur_trait", "ajouter semeur_trait vue lignes=3 nombre=14 creux=0.09 taille=0.1 largeur=0.75 hauteur=0.55 forme=pave"},
 				{"plier", NK_DAMIER "ajouter plier vue\nrelier d -> vue.entree"},
 				// les familles du 16/12/2026 : un sujet qui montre ce que fait le noeud
-				{"tourbillon", NK_DAMIER "ajouter tourbillon vue\nrelier d -> vue.entree"},
+				{"tourbillon", NK_DAMIER "ajouter transformer b decaler_x=0.125 decaler_y=0.125\nrelier d -> b.entree\najouter tourbillon vue\nrelier b -> vue.entree"},
 				{"flou_direction", NK_FEUILLES "ajouter flou_direction vue angle=35\nrelier c -> vue.entree"},
 				{"flou_pente", NK_NUAGE NK_PIERRES "ajouter flou_pente vue force=0.5 mode=creuser\nrelier m -> vue.entree\nrelier n -> vue.champ"},
 				{"coulures", NK_TACHES "ajouter coulures vue\nrelier t.masque -> vue.entree"},
 				{"deformation_xy", NK_DAMIER NK_NUAGE "ajouter bruit m echelle=3 octaves=3 graine=9\najouter deformation_xy vue force_x=0.25 force_y=0.25\nrelier d -> vue.entree\nrelier n -> vue.en_x\nrelier m -> vue.en_y"},
 				{"dilater", "ajouter craquelures k echelle=3 graine=2\najouter dilater vue rayon=0.02\nrelier k.fissures -> vue.entree"},
 				{"distance", NK_TACHES "ajouter distance vue cote=les_deux portee=0.12\nrelier t.masque -> vue.entree"},
-				{"incliner", NK_DAMIER "ajouter incliner vue\nrelier d -> vue.entree"},
+				{"semeur_libre", "ajouter semeur_libre vue nombre=60 taille=0.34 petits=0.9 relief_alea=0.3"},
+				{"empiler", "ajouter semeur_libre a nombre=14 taille=0.4 graine=2\najouter semeur b colonnes=6 rangees=6 forme=pave rotation=45\najouter bruit c echelle=4 octaves=3\najouter onde k repeter_x=3 repeter_y=3\najouter empiler vue monter_2=-0.2 monter_4=-0.35\nrelier c -> vue.relief_1\nrelier b.hauteur -> vue.relief_2\nrelier a.hauteur -> vue.relief_3\nrelier k -> vue.relief_4"},
 				{"symetrie", NK_FEUILLES "ajouter symetrie vue genre=kaleidoscope\nrelier c -> vue.entree"},
 				{"tremble", NK_DAMIER "ajouter tremble vue force=0.05\nrelier d -> vue.entree"},
 				{"cases_alea", NK_FEUILLES "ajouter cases_alea vue tourner=quarts ecart=0.5\nrelier c -> vue.entree"},
 				{"courbure", NK_PIERRES "ajouter courbure vue\nrelier p.hauteur -> vue.hauteur"},
 				{"occlusion", NK_PIERRES "ajouter occlusion vue relief=0.2\nrelier p.hauteur -> vue.hauteur"},
-				{"usure_aretes", NK_PIERRES "ajouter usure_aretes vue\nrelier p.hauteur -> vue.hauteur"},
+				{"usure_aretes", "ajouter semeur s colonnes=2 rangees=3 decalage=0.5 espacement=0.03 forme=pave taille=1\najouter usure_aretes vue quantite=0.85\nrelier s.hauteur -> vue.hauteur"},
 				{"pente", NK_NUAGE "ajouter pente vue\nrelier n -> vue.hauteur"},
 				{"ombrage", NK_NUAGE "ajouter ombrage vue relief=0.2\nrelier n -> vue.hauteur"},
 				{"biseau", NK_TACHES "ajouter biseau vue profil=rond\nrelier t.masque -> vue.entree"},
@@ -72,6 +73,9 @@ namespace nkentseu {
 				{"terrasses", NK_NUAGE "ajouter etirer l\nrelier n -> l.entree\najouter terrasses vue\nrelier l -> vue.hauteur"},
 				{"remplir", NK_PIERRES "ajouter remplir vue\nrelier m -> vue.entree"},
 				{"passe_haut", NK_NUAGE "ajouter passe_haut vue force=3\nrelier n -> vue.entree"},
+				{"courbe", "ajouter semeur_libre s nombre=20 taille=0.5 petits=0.8\najouter courbe vue sombre=0.9 moyen=0.35 clair=0.8 blanc=0.4\nrelier s.hauteur -> vue.entree"},
+				{"balance", NK_FEUILLES "ajouter balance vue chaleur=1 rose=0.6 ombres=0.3\nrelier c -> vue.couleur"},
+				{"masque_couleur", NK_FEUILLES "ajouter masque_couleur vue cherchee=#c8bb48 tolerance=0.1\nrelier c -> vue.couleur"},
 				{"accorder", NK_FEUILLES NK_NUAGE "ajouter rampe q arrets=\"0.3 #3b1d12; 0.7 #f0a04a\"\nrelier n -> q.entree\najouter accorder vue\nrelier c -> vue.couleur\nrelier q -> vue.modele"},
 				{"couleurs_alea", NK_PIERRES "ajouter couleurs_alea vue\nrelier p.identite -> vue.identite"},
 				{"varier_couleur", NK_PIERRES "ajouter uniforme w couleur=#b5623c\najouter varier_couleur vue teinte=40 saturation=0.4 lumiere=0.5\nrelier w -> vue.couleur\nrelier p.identite -> vue.identite"},
@@ -128,6 +132,14 @@ namespace nkentseu {
 						  "ajouter forme_reglable losange genre=polygone cotes=4 largeur=0.8 hauteur=0.8 arrondi=0.1 bord=0.5\n"
 						  "ajouter semeur refait colonnes=4 rangees=4 taille=1 choix=damier\n"
 						  "relier fleur.hauteur -> refait.forme_1\nrelier losange.hauteur -> refait.forme_2\n"},
+				// la frise d'un pagne : des triangles tete-beche rangee par rangee, des losanges entre eux, un lisere entre les bandes
+				{"frise", "ajouter forme_reglable triangle genre=polygone cotes=3 largeur=1 hauteur=1 arrondi=0 bord=0\n"
+						  "ajouter forme_reglable losange genre=polygone cotes=4 largeur=1 hauteur=1 arrondi=0 bord=0.6\n"
+						  "ajouter semeur dessins colonnes=8 rangees=6 largeur=0.95 hauteur=0.72 taille=1 choix=rangees\n"
+						  "relier triangle.hauteur -> dessins.forme_1\nrelier losange.hauteur -> dessins.forme_2\n"
+						  "ajouter onde trait repeter_x=0 repeter_y=6 phase=0.25\n"
+						  "ajouter seuil lisere bas=0.93 haut=0.96\nrelier trait -> lisere.entree\n"
+						  "ajouter math refait operation=maximum\nrelier dessins.hauteur -> refait.a\nrelier lisere -> refait.b\n"},
 				// des bombes inegales, jetees en desordre, dont une image fait trembler le bord
 				{"cailloux", "ajouter forme_reglable galet genre=polygone cotes=5 largeur=0.95 hauteur=0.95 arrondi=0.35 bord=1 profil=rond\n"
 							 "ajouter forme_reglable eclat genre=polygone cotes=7 largeur=0.95 hauteur=0.8 arrondi=0.2 bord=0.8 profil=rond\n"

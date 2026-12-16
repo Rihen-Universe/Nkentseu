@@ -110,7 +110,7 @@ namespace nkentseu {
 				 "relier rugosite -> sortie.rugosite\n"
 				 "relier creux -> sortie.occlusion\n"
 				 "regler sortie relief=4\n"},
-				{"enduit", "Enduit mural", "crepi|platre|mur_peint|facade|plaster|stuc|chaux|platras",
+				{"enduit", "Enduit mural", "platre|mur_peint|facade|plaster|stuc|chaux|platras",
 				 "titre \"Enduit mural\"\n"
 				 "tuile 2\n"
 				 "ajouter bruit grain echelle_x=110 echelle_y=110 octaves=4 graine=23\n"
@@ -368,7 +368,7 @@ namespace nkentseu {
 				 "relier lustre -> sortie.hauteur\n"
 				 "relier creux -> sortie.occlusion\n"
 				 "regler sortie rugosite=0.95 relief=0.5\n"},
-				{"indigo", "Indigo des collines (motif Rihen)", "motif_indigo|reserve|teinture|batik|pagne|motif_africain|motif_camerounais",
+				{"indigo", "Indigo des collines (motif Rihen)", "motif_indigo|reserve|teinture|batik|motif_africain|motif_camerounais",
 				 "titre \"Indigo des collines (motif Rihen)\"\n"
 				 "tuile 0.6\n"
 				 "ajouter onde pente_x repeter_x=2 profil=triangle\n"
@@ -638,7 +638,7 @@ namespace nkentseu {
 				 "relier poil -> sortie.hauteur\n"
 				 "relier creux -> sortie.occlusion\n"
 				 "regler sortie rugosite=0.98 relief=1.2\n"},
-				{"moquette", "Moquette", "tapis|carpet|rug|paillasson",
+				{"moquette", "Moquette", "carpet|rug|paillasson",
 				 "titre \"Moquette\"\n"
 				 "tuile 0.5\n"
 				 "ajouter cellules boucles echelle_x=84 echelle_y=84 desordre=0.75 graine=401\n"
@@ -1157,6 +1157,7 @@ namespace nkentseu {
 				 "relier bosse -> sortie.hauteur\n"
 				 "relier rugosite -> sortie.rugosite\n"
 				 "regler sortie relief=0.25\n"},
+#include "NKTexture/NkTexModelesNeufs.inl"
 			};
 			constexpr uint32 kCount = (uint32)(sizeof(kModeles) / sizeof(kModeles[0]));
 		} // namespace

@@ -222,7 +222,8 @@ namespace nkentseu {
 		bool NkTexFiche(const char *type, NkString &out);
 
 		/// Ecrit une image du graphe en PNG (couleur : encodee en sRGB si `srgb`).
-		bool NkTexEcrirePNG(const NkTexImage &im, const char *chemin, bool srgb);
+		/// `opacite` (de la meme taille) devient la transparence de l'image ; nulle ou vide : tout est plein.
+		bool NkTexEcrirePNG(const NkTexImage &im, const char *chemin, bool srgb, const NkTexImage *opacite = nullptr);
 
 		/// Un nombre au plus court, relu a l'identique par NkTexLireNombre.
 		NkString NkTexEcrireNombre(float32 v);

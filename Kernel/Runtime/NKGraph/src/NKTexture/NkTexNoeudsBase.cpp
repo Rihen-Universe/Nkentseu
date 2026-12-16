@@ -222,6 +222,118 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// SANS GRILLE : on lance les elements un a un, du plus gros au plus petit, et on garde ceux qui ne touchent personne.
+			/// Tout se decide en fractions de tuile : le meme semis a toutes les tailles.
+			bool SemeurLibre(const Vue &e, float32, NkTexImage *o, NkString &) {
+				enum { NOM, TAI, PET, ESP, REC, LAR, HAU, ROT, ROT_A, PRE, REL_A, PEN, FOR, EMP, GRA };
+				const int32 N = e.Entier(NOM), forme = e.Entier(FOR), emp = e.Entier(EMP);
+				const uint32 g = e.Graine(GRA);
+				int32 rang[3] = {};
+				const int32 nb = Branchees(e, rang);
+				NkVector<Element> el;
+				NkVector<float32> ray; // le rayon qu'il defend
+				el.Reserve((usize)N);
+				ray.Reserve((usize)N);
+				int32 lance = 0;
+				for (int32 n = 0; n < N; ++n)
+					for (int32 essai = 0; essai < 30; ++essai) {
+						const int32 k = lance++;
+						Element m;
+						m.cx = Alea(k, 1, g);
+						m.cy = Alea(k, 2, g);
+						const float32 px = m.cx, py = m.cy;
+						if (Alea(k, 3, g) >= e.Au(PRE, px, py))
+							continue;
+						const float32 t = e.Au(TAI, px, py) * (1.f - 0.95f * e.Au(PET, px, py) * math::NkSqrt((float32)n / (float32)N));
+						m.w = t * e.Au(LAR, px, py);
+						m.h = t * e.Au(HAU, px, py);
+						const float32 grand = m.w > m.h ? m.w : m.h;
+						const bool coins = !nb && (forme == NK_CARRE || forme == NK_PAVE);
+						const float32 r = 0.5f * (coins ? math::NkSqrt(m.w * m.w + m.h * m.h) : grand), part = 1.f - e.Au(REC, px, py), jeu = e.Au(ESP, px, py);
+						bool libre = true;
+						for (usize q = 0; libre && q < el.Size(); ++q) { // la tuile suivante compte
+							const float32 dx = Absolu(m.cx - el[q].cx), dy = Absolu(m.cy - el[q].cy), x = dx > 0.5f ? 1.f - dx : dx, y = dy > 0.5f ? 1.f - dy : dy, d = (r + ray[q]) * part + jeu;
+							libre = x * x + y * y >= d * d;
+						}
+						if (!libre)
+							continue;
+						m.angle = kPi / 180.f * (e.Au(ROT, px, py) + e.Au(ROT_A, px, py) * (2.f * Alea(k, 4, g) - 1.f));
+						m.identite = Alea(k, 5, g);
+						m.haut = 1.f - e.Au(REL_A, px, py) * Alea(k, 6, g);
+						m.ordre = emp == NK_RANGEE ? -m.cy : Alea(k, 7, g);
+						if (nb)
+							m.entree = rang[(int32)(Alea(k, 8, g) * (float32)nb) % nb];
+						el.PushBack(m);
+						ray.PushBack(r);
+						break;
+					}
+				// par case, ceux qui peuvent la toucher
+				constexpr int32 K = 32;
+				auto Cases = [&](const Element &m, const auto &f) {
+					const float32 r = 0.5f * math::NkSqrt(m.w * m.w + m.h * m.h);
+					const int32 x0 = Plancher((m.cx - r) * (float32)K), y0 = Plancher((m.cy - r) * (float32)K);
+					int32 x1 = Plancher((m.cx + r) * (float32)K), y1 = Plancher((m.cy + r) * (float32)K);
+					x1 = x1 > x0 + K - 1 ? x0 + K - 1 : x1;
+					y1 = y1 > y0 + K - 1 ? y0 + K - 1 : y1;
+					for (int32 j = y0; j <= y1; ++j)
+						for (int32 i = x0; i <= x1; ++i)
+							f((usize)(ModVrai(j, K) * K + ModVrai(i, K)));
+				};
+				NkVector<int32> debut, liste;
+				debut.Resize((usize)(K * K + 1), 0);
+				for (usize q = 0; q < el.Size(); ++q)
+					Cases(el[q], [&](usize c) { ++debut[c + 1u]; });
+				for (usize c = 0; c < (usize)(K * K); ++c)
+					debut[c + 1u] += debut[c];
+				liste.Resize((usize)debut[(usize)(K * K)] + 1u, 0);
+				NkVector<int32> place;
+				place.Resize((usize)(K * K), 0);
+				for (usize q = 0; q < el.Size(); ++q)
+					Cases(el[q], [&](usize c) { liste[(usize)(debut[c] + place[c]++)] = (int32)q; });
+				ParPixelGris(e, o, [&](float32 u, float32 v, float32 *s) {
+					float32 ordre = -1e30f;
+					const usize c = (usize)(Plancher(v * (float32)K) * K + Plancher(u * (float32)K));
+					for (int32 q = debut[c]; q < debut[c + 1u]; ++q) {
+						Element m = el[(usize)liste[(usize)q]];
+						const float32 pen = e.Au(PEN, m.cx, m.cy);
+						if (!gNonPeriodique) { // sa copie la plus proche
+							m.cx += math::NkFloor(u - m.cx + 0.5f);
+							m.cy += math::NkFloor(v - m.cy + 0.5f);
+						}
+						Poser(e, m, u, v, forme, emp, pen, s, ordre);
+					}
+				});
+				return true;
+			}
+
+			/// Plusieurs reliefs poses les uns sur les autres : en chaque point, le plus haut se voit.
+			bool EmpilerReliefs(const Vue &e, float32, NkTexImage *o, NkString &) {
+				const float32 doux = e.r[0], contact = e.r[1];
+				const int32 T = e.taille;
+				for (uint32 k = 1; k < 5u; ++k)
+					o[k].Creer(T, T, 1);
+				ParPixel(o[0], T, 1, [&](int32 x, int32 y, float32, float32, float32 *p) {
+					const usize i = (usize)(y * T + x);
+					float32 h = e.in[0] ? e.Gris(0, x, y) : 0.f, m[3] = {0.f, 0.f, 0.f}, joint = 1.f;
+					for (uint32 k = 1; k < 4u; ++k) {
+						if (!e.in[k])
+							continue;
+						const float32 q = e.Gris(k, x, y) + e.r[1u + k], d = q - h, a = Marche(-doux, doux, d), c = Borne(Absolu(d) / contact, 0.f, 1.f);
+						h = Melange(h, q, a);
+						for (uint32 j = 0; j < k - 1u; ++j)
+							m[j] *= 1.f - a;
+						m[k - 1u] = a;
+						joint = Melange(joint, 1.f, a); // un joint recouvert disparait
+						joint = c < joint ? c : joint;
+					}
+					p[0] = Borne(h, 0.f, 1.f);
+					for (uint32 k = 0; k < 3u; ++k)
+						o[k + 1u].px[i] = m[k];
+					o[4].px[i] = joint;
+				});
+				return true;
+			}
+
 			// ── LES FORMES ET L'ESPACE ─────────────────────────────────────────────────
 			bool FormeReglable(const Vue &e, float32, NkTexImage *o, NkString &) {
 				enum { GEN, LAR, HAU, ARR, COT, EPA, OUV, ROT, BOR, PRO };
@@ -332,6 +444,16 @@ namespace nkentseu {
 				  {"creux", G::NK_REEL, 0.f, 0.5f, 0.06f, nullptr, "de combien il monte et descend"}, {"vagues", G::NK_ENTIER, 1.f, 64.f, 2.f, nullptr, "vagues ou zigzags sur la largeur"}, {"dephasage", G::NK_REEL, 0.f, 1.f, 0.f, nullptr, "décale chaque trait par rapport au précédent"},
 				  {"taille", G::NK_REEL, 0.f, 1.f, 0.05f, nullptr, "taille d'un élément"}, {"taille_alea", G::NK_REEL, 0.f, 1.f, 0.f, nullptr, "certains plus petits"}, {"largeur", G::NK_REEL, 0.02f, 4.f, 1.f, nullptr, "proportion le long du trait"}, {"hauteur", G::NK_REEL, 0.02f, 4.f, 1.f, nullptr, "proportion en travers"},
 				  {"rotation", G::NK_REEL, -180.f, 180.f, 0.f, nullptr, "en degrés"}, {"rotation_alea", G::NK_REEL, 0.f, 180.f, 0.f, nullptr, "de combien chacun tourne au hasard"}, {"suivre", G::NK_CHOIX, 0.f, 1.f, 0.f, "oui|non", "chacun suit le trait, ou tous restent droits"}, {"presence", G::NK_REEL, 0.f, 1.f, 1.f, nullptr, "part des places garnies"}, NK_SEULE, NK_EMPILER, NK_GRAINE}, 0, SemeurTrait, false, true},
+				{"semeur_libre", "Semeur libre", "Base", "Éparpille une forme sans grille et sans que rien ne se touche : galets, perles, rivets, gouttes. Une image sur « presence » dit où il y en a.", "poisson|scatter_free|eparpiller|galets|semer_au_hasard|blue_noise", NK_FORMES,
+				 {{"nombre", G::NK_ENTIER, 1.f, 1000.f, 120.f, nullptr, "combien on essaie d'en poser ; quand la place manque, il y en a moins"}, {"taille", G::NK_REEL, 0.005f, 0.5f, 0.14f, nullptr, "taille des plus gros, en fraction de la tuile"},
+				  {"petits", G::NK_REEL, 0.f, 1.f, 0.8f, nullptr, "0 tous pareils, 1 de plus en plus petits : ils bouchent les trous"}, {"espacement", G::NK_REEL, 0.f, 0.1f, 0.004f, nullptr, "le vide gardé entre deux éléments"},
+				  {"recouvrir", G::NK_REEL, 0.f, 1.f, 0.f, nullptr, "0 ils ne se touchent jamais, 1 ils se posent n'importe où"}, {"largeur", G::NK_REEL, 0.02f, 1.f, 1.f, nullptr, "proportion en largeur"}, {"hauteur", G::NK_REEL, 0.02f, 1.f, 1.f, nullptr, "proportion en hauteur"},
+				  {"rotation", G::NK_REEL, -180.f, 180.f, 0.f, nullptr, "en degrés"}, {"rotation_alea", G::NK_REEL, 0.f, 180.f, 180.f, nullptr, "de combien chacun tourne au hasard"}, {"presence", G::NK_REEL, 0.f, 1.f, 1.f, nullptr, "0 jamais, 1 partout ; une image branchée ici dit où il y en a"},
+				  {"relief_alea", G::NK_REEL, 0.f, 1.f, 0.f, nullptr, "certains plus bas"}, {"pencher", G::NK_REEL, -1.f, 1.f, 0.f, nullptr, "relève le bas (positif) ou le haut"}, NK_SEULE, NK_EMPILER, NK_GRAINE}, 0, SemeurLibre, false, true},
+				{"empiler", "Empiler des reliefs", "Base", "Pose jusqu'à quatre reliefs les uns sur les autres : le plus haut se voit, et un masque par couche sert à la colorer.", "stack|height_stack|couches|superposer_reliefs|layers", {{"relief_1", false, 0.f}, {"relief_2", false, 0.f}, {"relief_3", false, 0.f, true}, {"relief_4", false, 0.f, true}}, 0,
+				 {{"hauteur"}, {"masque_2"}, {"masque_3"}, {"masque_4"}, {"contact"}}, 0,
+				 {{"douceur", G::NK_REEL, 0.f, 1.f, 0.03f, nullptr, "bord net ou fondu entre deux couches"}, {"contact", G::NK_REEL, 0.001f, 1.f, 0.1f, nullptr, "largeur de l'ombre là où deux couches se touchent"}, {"monter_2", G::NK_REEL, -1.f, 1.f, 0.f, nullptr, "monte ou descend la deuxième couche"},
+				  {"monter_3", G::NK_REEL, -1.f, 1.f, 0.f, nullptr, "monte ou descend la troisième"}, {"monter_4", G::NK_REEL, -1.f, 1.f, 0.f, nullptr, "monte ou descend la quatrième"}}, 0, EmpilerReliefs},
 				{"forme_reglable", "Forme réglable", "Base", "Une seule forme qui va du carré au disque, du triangle au polygone, du trait à l'anneau, avec le bord de ton choix.", "shape_mapper|rectangle_arrondi|capsule|arc|trait|anneau_reglable", {}, 0, {{"hauteur"}, {"masque"}, {"distance"}}, 0,
 				 {{"genre", G::NK_CHOIX, 0.f, 1.f, 0.f, "rectangle|polygone|arc", "le point de départ"}, {"largeur", G::NK_REEL, 0.01f, 1.f, 0.8f, nullptr, "en fraction de la tuile"}, {"hauteur", G::NK_REEL, 0.01f, 1.f, 0.8f, nullptr, "en fraction de la tuile ; très petite : un trait"},
 				  {"arrondi", G::NK_REEL, 0.f, 1.f, 0.2f, nullptr, "0 des coins vifs, 1 tout rond"}, {"cotes", G::NK_ENTIER, 3.f, 24.f, 6.f, nullptr, "polygone : combien de côtés"}, {"epaisseur", G::NK_REEL, 0.01f, 1.f, 0.3f, nullptr, "arc : grosseur du trait"},
@@ -339,7 +461,7 @@ namespace nkentseu {
 				{"coordonnees", "Coordonnées", "Base", "Où se trouve chaque point : sa place en largeur, en hauteur, sa distance au centre, son angle. La matière première de tes calculs.", "uv|position|texture_coordinate|coordinates|xy|polaire", {}, 0, {{"x"}, {"y"}, {"rayon"}, {"angle"}}, 0,
 				 {{"repeter_x", G::NK_ENTIER, 1.f, 128.f, 1.f, nullptr, "combien de fois sur la largeur"}, {"repeter_y", G::NK_ENTIER, 1.f, 128.f, 1.f, nullptr, "combien de fois sur la hauteur"},
 				  {"aller_retour", G::NK_CHOIX, 0.f, 1.f, 0.f, "oui|non", "oui : monte puis redescend, sans couture ; non : monte, puis repart de zéro"}, {"tourner", G::NK_REEL, -360.f, 360.f, 0.f, nullptr, "l'angle de départ, en degrés"}}, 0, Coordonnees},
-				{"plier", "Plier l'espace", "Base", "Tord la feuille avant d'y dessiner : vague, zigzag, miroir, biais, enroulé autour d'un centre, torsion.", "bend|onduler|polar|cartesian_to_polar|enrouler_autour|tordre", {{"entree", true, 0.5f}}, 0, {{"sortie", true}}, 0,
+				{"plier", "Plier l'espace", "Base", "Tord la feuille avant d'y dessiner : vague, zigzag, miroir, biais, enroulé autour d'un centre, torsion.", "bend|onduler|polar|cartesian_to_polar|enrouler_autour|tordre|incliner|shear|skew|pencher|diagonale", {{"entree", true, 0.5f}}, 0, {{"sortie", true}}, 0,
 				 {{"genre", G::NK_CHOIX, 0.f, 1.f, 0.f, "vague|zigzag|miroir|biais|enrouler|torsion", "la façon de plier"}, {"fois", G::NK_ENTIER, 1.f, 64.f, 2.f, nullptr, "vagues, plis ou tours sur la tuile"}, {"force", G::NK_REEL, 0.f, 4.f, 0.4f, nullptr, "de combien"},
 				  {"sens", G::NK_CHOIX, 0.f, 1.f, 0.f, "couche|debout", "on déplace en largeur, ou en hauteur"}, {"phase", G::NK_REEL, 0.f, 1.f, 0.f, nullptr, "où commence le pli"}}, 0, Plier},
 			};

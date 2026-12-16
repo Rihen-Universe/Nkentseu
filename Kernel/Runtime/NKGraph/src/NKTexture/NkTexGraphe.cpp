@@ -994,6 +994,10 @@ namespace nkentseu {
 						});
 					else
 						Normale(e, 3, e.r[0], tuileM, out.normale);
+					if (e.in[6] || e.def[6][0] < 1.f)
+						ParPixel(out.opacite, taille, 1, [&](int32 x, int32 y, float32, float32, float32 *p) { p[0] = Borne(e.Gris(6, x, y), 0.f, 1.f); });
+					else
+						out.opacite = NkTexImage();
 				}
 			}
 			// les noeuds retires rendent leur memoire
