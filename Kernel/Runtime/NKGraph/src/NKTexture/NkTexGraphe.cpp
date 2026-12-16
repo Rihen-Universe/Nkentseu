@@ -265,6 +265,8 @@ namespace nkentseu {
 					case 5: return f < 0.5f ? 2.f * f * d : 1.f - 2.f * (1.f - f) * (1.f - d);
 					case 6: return f > d ? f : d;
 					case 7: return f < d ? f : d;
+					case 8: return f > d ? f - d : d - f;
+					case 9: return f + (2.f * d - 1.f) * (d < 0.5f ? f - f * f : math::NkSqrt(f < 0.f ? 0.f : f) - f); // lumiere douce
 					default: return d;
 				}
 			}
@@ -569,8 +571,10 @@ namespace nkentseu {
 					Normale(e, 0, e.r[0], tuileM, o[0]);
 				} else if (Est(c, "melange")) {
 					const int32 a = e.Canaux(0), b = e.Canaux(1), n = a > b ? a : b, mode = (int32)e.r[0];
+					// le calque : cache, coupe sur cette carte, attenue, et son dossier (1 partout hors d'une pile)
+					const float32 force = e.r[2] > 0.f || e.r[3] > 0.f || e.r[7] > 0.f ? 0.f : e.r[1] * e.r[4] * e.r[8];
 					ParPixel(o[0], T, n, [&](int32 x, int32 y, float32, float32, float32 *p) {
-						const float32 k = e.r[1] * Borne(e.Gris(2, x, y), 0.f, 1.f);
+						const float32 k = force * Borne(e.Gris(2, x, y), 0.f, 1.f);
 						for (int32 q = 0; q < n; ++q) {
 							const float32 f = e.Canal(0, x, y, q);
 							p[q] = Melange(f, Fondre(mode, f, e.Canal(1, x, y, q)), k);
@@ -865,7 +869,8 @@ namespace nkentseu {
 					e.t[k] = r.texte ? r.texte : "";
 					if (r.genre == NkTexGenre::NK_REEL || r.genre == NkTexGenre::NK_ENTIER) {
 						e.r[k] = Borne(v && v->numbers.Size() ? v->numbers[0] : r.defaut, r.mini, r.maxi);
-						cle = HacheReel(cle, e.r[k]);
+						if (!r.calque || r.genre == NkTexGenre::NK_REEL) // le rang d'un calque ne change pas son image
+							cle = HacheReel(cle, e.r[k]);
 					} else {
 						if (v && v->IsSet())
 							e.t[k] = v->text.CStr();
@@ -873,7 +878,8 @@ namespace nkentseu {
 							const int32 rang = (v && v->IsSet()) ? RangChoix(r.texte, e.t[k]) : 0;
 							e.r[k] = (float32)(rang < 0 ? 0 : rang);
 						}
-						cle = HacheTexte(cle, e.t[k]);
+						if (!r.calque || r.genre == NkTexGenre::NK_CHOIX) // ni le nom de son dossier
+							cle = HacheTexte(cle, e.t[k]);
 					}
 				}
 				for (uint32 k = 0; k < nat->nEntrees; ++k) {

@@ -10,6 +10,7 @@
 #include "NKFileSystem/NkFile.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKMath/NkFunctions.h"
+#include "NKTexture/NkTexPile.h"
 
 namespace nkentseu {
 	namespace textures {
@@ -428,7 +429,8 @@ namespace nkentseu {
 			rep.Append(" ».");
 			NkVector<const char *> noms;
 			for (uint32 i = 0; i < nat->nReglages; ++i)
-				noms.PushBack(nat->reglages[i].nom);
+				if (!nat->reglages[i].calque)
+					noms.PushBack(nat->reglages[i].nom);
 			for (uint32 i = 0; i < nat->nEntrees; ++i)
 				noms.PushBack(nat->entrees[i].nom);
 			Proposer(rep, nom.CStr(), noms.Data(), (uint32)noms.Size());
@@ -505,13 +507,13 @@ namespace nkentseu {
 		namespace {
 			const char *const kVerbes[] = {"ajouter", "retirer", "relier", "delier", "regler", "remplacer", "dupliquer", "grouper", "degrouper", "renommer",
 										   "placer", "ranger", "titre", "taille", "tuile", "annuler", "retablir", "lire", "noeuds", "decrire", "erreurs",
-										   "mesurer", "apercu", "modeles", "modele", "nouveau", "variante", "palette", "couche", "exporter", "appliquer"};
+										   "mesurer", "apercu", "modeles", "modele", "nouveau", "variante", "palette", "couche", "exporter", "appliquer", "pile", "dessous"};
 			constexpr uint32 kNbVerbes = (uint32)(sizeof(kVerbes) / sizeof(kVerbes[0]));
 			/// Ce qu'un modele (ou une habitude) ecrit a la place.
 			const char *const kAlias[][2] = {{"noeud", "ajouter"}, {"creer", "ajouter"}, {"add", "ajouter"}, {"supprimer", "retirer"}, {"effacer", "retirer"}, {"remove", "retirer"},
 											 {"lien", "relier"}, {"lier", "relier"}, {"connecter", "relier"}, {"connect", "relier"}, {"deconnecter", "delier"}, {"modifier", "regler"},
 											 {"changer", "regler"}, {"set", "regler"}, {"undo", "annuler"}, {"redo", "retablir"}, {"refaire", "retablir"}, {"copier", "dupliquer"}, {"calque", "couche"}, {"layer", "couche"}, {"enlever", "retirer"},
-											 {"oter", "retirer"}, {"delete", "retirer"}, {"ajuster", "variante"}, {"couleurs", "palette"}, {"template", "modele"}, {"replace", "remplacer"}};
+											 {"oter", "retirer"}, {"delete", "retirer"}, {"ajuster", "variante"}, {"couleurs", "palette"}, {"template", "modele"}, {"replace", "remplacer"}, {"calques", "pile"}, {"layers", "pile"}};
 		} // namespace
 
 		const char *NkTexVerbe(const char *mot) {
@@ -773,6 +775,8 @@ namespace nkentseu {
 				const NkGraphValue *v = n && n->alive ? mE.g.FindProp(n->id, NK_TP_GROUPE) : nullptr;
 				if (v)
 					Ajout(o, "grouper ", Guillemets(v->text.CStr()).CStr(), " ", n->label.CStr(), "\n");
+				if (const NkGraphValue *q = n && n->alive ? mE.g.FindProp(n->id, NK_TP_DESSOUS) : nullptr)
+					Ajout(o, "dessous ", n->label.CStr(), " ", q->text.CStr(), "\n");
 			}
 		}
 
@@ -1246,6 +1250,25 @@ namespace nkentseu {
 				return change = Palette(m, rep);
 			if (Est(v, "couche"))
 				return change = Couche(m, rep);
+			if (Est(v, "pile"))
+				return Empiler(m.nu, m.cle, m.valeur, rep, change);
+			if (Est(v, "dessous")) { // « dessous rouille_flou entree=hauteur » : le fichier garde ce que la pile a note
+				const NkNodeId n = nb ? Exiger(m.Nu(0), rep) : graph::NK_NODE_INVALID;
+				if (n == graph::NK_NODE_INVALID)
+					return nb ? false : Manque("dessous nom entree=carte");
+				NkString t;
+				for (usize i = 0; i < m.cle.Size(); ++i) {
+					if (NatureDe(g.Find(n))->TrouveEntree(m.cle[i].CStr()) < 0 || NatureDe(g.Find(Trouve("sortie")))->TrouveEntree(m.valeur[i].CStr()) < 0)
+						return Manque("dessous nom entree=couleur|rugosite|metal|hauteur|occlusion");
+					Ajout(t, i ? " " : "", m.cle[i].CStr(), "=", m.valeur[i].CStr());
+				}
+				if (t.Empty())
+					g.RemoveProp(n, NK_TP_DESSOUS);
+				else
+					g.SetProp(n, NK_TP_DESSOUS, graph::NkValueText(Type(g, NK_TT_TEXTE), t.CStr()));
+				rep = NkString("note");
+				return change = true;
+			}
 			if (Est(v, "exporter")) {
 				float32 t = (float32)mE.taille;
 				if (!nb || (nb > 1 && (!NkTexLireNombre(m.Nu(1), t) || t < 16.f || t > 4096.f)))
@@ -1603,13 +1626,17 @@ namespace nkentseu {
 			const NkNode *s = mE.g.Find(Trouve("sortie"));
 			if (const graph::NkLink *l = s ? mE.g.IncomingOf(s->id, 0) : nullptr)
 				file.PushBack(l->fromNode);
+			NkVector<NkTexCalque> pile;
+			NkTexLirePile(*this, pile);
 			for (usize i = 0; i < file.Size() && cible == graph::NK_NODE_INVALID; ++i) {
 				const NkNode *n = mE.g.Find(file[i]);
 				if (Est(n->type.CStr(), "rampe") || (!rampe && Est(n->type.CStr(), "uniforme")))
 					cible = n->id;
 				// Sous une couche (rouille, mousse), la matiere est au FOND : la rampe de la couche n'est pas la sienne.
 				const NkGraphValue *gr = mE.g.FindProp(n->id, NK_TP_GROUPE);
-				const bool couche = gr && Est(n->type.CStr(), "melange") && (Trouve((NomPropre(gr->text.CStr()) + NkString("_teinte")).CStr()) != graph::NK_NODE_INVALID || Trouve((NomPropre(gr->text.CStr()) + NkString("_motif")).CStr()) != graph::NK_NODE_INVALID);
+				bool couche = gr && Est(n->type.CStr(), "melange") && (Trouve((NomPropre(gr->text.CStr()) + NkString("_teinte")).CStr()) != graph::NK_NODE_INVALID || Trouve((NomPropre(gr->text.CStr()) + NkString("_motif")).CStr()) != graph::NK_NODE_INVALID);
+				for (usize k = 0; k < pile.Size(); ++k)
+					couche = couche || pile[k].canaux[0].noeud == n->id;
 				const int32 fond = couche ? n->FindSocket("fond", NkSocketDir::Input) : -1;
 				for (usize k = 0; k < n->sockets.Size() && file.Size() < 256; ++k)
 					if (const graph::NkLink *l = fond < 0 || (int32)k == fond ? mE.g.IncomingOf(n->id, (int32)k) : nullptr)
@@ -1834,6 +1861,8 @@ namespace nkentseu {
 				for (uint32 k = 0; k < n.nSorties; ++k)
 					Ajout(o, k ? ", " : (n.nEntrees ? ". Sorties : " : " Sorties : "), n.sorties[k].nom);
 				for (uint32 k = 0; k < n.nReglages; ++k) {
+					if (n.reglages[k].calque)
+						continue;
 					NkString d;
 					Defauts(n.reglages[k], d);
 					Ajout(o, k ? ", " : ". Reglages : ", n.reglages[k].nom, "=", d.CStr());
@@ -1853,6 +1882,8 @@ namespace nkentseu {
 			for (uint32 k = 0; k < n->nSorties; ++k)
 				Ajout(o, "sortie ", n->sorties[k].nom, n->sorties[k].couleur ? " (couleur)\n" : " (gris)\n");
 			for (uint32 k = 0; k < n->nReglages; ++k) {
+				if (n->reglages[k].calque)
+					continue;
 				Ajout(o, "reglage ", n->reglages[k].nom, " : ");
 				Attente(o, n->reglages[k]);
 				Ajout(o, " ; ", n->reglages[k].aide ? n->reglages[k].aide : "", "\n");

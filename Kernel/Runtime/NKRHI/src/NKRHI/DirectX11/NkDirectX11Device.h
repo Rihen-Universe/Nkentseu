@@ -194,9 +194,10 @@ namespace nkentseu {
 				return mSwapchainRP;
 			}
 
-			NkGPUFormat GetSwapchainFormat() const override {
-				return NkGPUFormat::NK_BGRA8_SRGB;
-			}
+			/// Le format REEL de la chaine d'echange (CreateSwapchain : B8G8R8A8_UNORM, vue de rendu sans description), comme
+			/// DirectX 12. (16/12/2026, nkcraft-textures-5) Il disait NK_BGRA8_SRGB : une cible creee « comme l'ecran » (la capture
+			/// de NkEditorRHIRenderer) encodait une seconde fois, et la photo sortait delavee. L'ecran, lui, n'a jamais lu ce mot.
+			NkGPUFormat GetSwapchainFormat() const override;
 
 			NkGPUFormat GetSwapchainDepthFormat() const override {
 				return NkGPUFormat::NK_D32_FLOAT;
@@ -320,6 +321,7 @@ namespace nkentseu {
 
 		private:
 			void CreateSwapchain(uint32 w, uint32 h);
+			void SonderFond(); ///< NK_DX11_FOND : l'image relue avant sa présentation
 			void DestroySwapchain();
 			void ResizeSwapchain(uint32 w, uint32 h);
 			void QueryCaps();

@@ -54,10 +54,18 @@ namespace nkentseu {
 		};
 		/// Les motifs d'une couche : « taches|rayures|... », pour les refus, l'interface et l'IA.
 		const char *NkTexCoucheMotifs();
+		/// Combien de motifs ont ete mesures pour leur quantite : une mesure retenue ne se refait pas.
+		uint32 NkTexCoucheMesures();
 		/// Le motif que ce mot designe (« tache » -> « taches »), ou nullptr.
 		const char *NkTexCoucheMotif(const char *mot);
 		/// Les commandes qui posent la couche sur `d`. Faux : refus motive dans `rep`.
 		bool NkTexCoucheTexte(const NkTexDocument &d, const NkTexCouche &c, NkString &lignes, NkString &rep);
+
+		/// Les commandes d'un MASQUE de calque sous le nom `nom` : un motif de couche, ou « relief » (les hauts),
+		/// « occlusion » (les creux larges). `hauteur`, `occlusion` : ce qu'il y a dessous (« noeud.prise », ou vide).
+		/// `valeur` : la prise qui porte le masque ; vide : tout est couvert.
+		bool NkTexMasqueTexte(const NkTexDocument &d, const char *nom, const char *motif, float32 quantite, float32 echelle, int32 graine,
+							  const char *hauteur, const char *occlusion, NkString &lignes, NkString &valeur, NkString &rep);
 
 		/// Ce que l'application prete au document (facultatif).
 		struct NkTexHote {
@@ -70,6 +78,12 @@ namespace nkentseu {
 			public:
 				NkTexDocument(); ///< un graphe neuf : une sortie, rien d'autre
 				void Nouveau();
+				/// L'etat d'un autre document, sans son historique : une copie de travail, pour un autre fil. Au bit pres : un
+				/// document ecrit puis relu peut bouger d'un dernier chiffre.
+				void Reprendre(const NkTexDocument &d) {
+					mE = d.mE;
+					++mVersion;
+				}
 
 				/// LA PORTE. `reponse` : le resultat, ou le refus motive. Une ligne vide ou un
 				/// commentaire (#) est acceptee et ne fait rien.
@@ -167,6 +181,9 @@ namespace nkentseu {
 				bool Variante(Mots &m, NkString &rep, graph::NkNodeId seul = graph::NK_NODE_INVALID);
 				bool Palette(Mots &m, NkString &rep);
 				bool Couche(Mots &m, NkString &rep);
+				/// Le verbe « pile » (NkTexPile.cpp) : les calques, lus et ecrits dans les noeuds.
+				bool Empiler(const NkVector<NkString> &nu, const NkVector<NkString> &cle, const NkVector<NkString> &valeur, NkString &rep, bool &change);
+				friend struct NkTexPileMain;
 				/// Retire un noeud et RECOUD : ce qui l'alimentait alimente ceux qui le lisaient.
 				void Recoudre(graph::NkNodeId n, NkString &rep);
 				void RangerNeufs();

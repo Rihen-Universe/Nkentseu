@@ -22,7 +22,9 @@ namespace nkentseu {
 				{"valeur", "Valeur", "Source", "Un gris partout, de 0 à 1.", "value|constante|gris", {}, 0, {{"valeur"}}, 0,
 				 {{"valeur", G::NK_REEL, 0.f, 1.f, 0.5f, nullptr, "le gris, 0 noir, 1 blanc"}}, 0},
 				{"image", "Image", "Source", "Lit une image du disque (PNG, JPG).", "fichier|photo|texture", {}, 0,
-				 {{"couleur", true}}, 0, {{"fichier", G::NK_TEXTE, 0.f, 1.f, 0.f, "", "le chemin du fichier"}}, 0},
+				 {{"couleur", true}}, 0, {{"fichier", G::NK_TEXTE, 0.f, 1.f, 0.f, "", "le chemin du fichier"},
+				  // un calque de PEINTURE : une image peinte par carte, et un masque peint (le pinceau viendra ; le format est la)
+				  {"role", G::NK_CHOIX, 0.f, 1.f, 0.f, "photo|peinture", "une image du disque, ou ce qu'un pinceau a peint", true}}, 0},
 
 				// ── MOTIFS ───────────────────────────────────────────────────────
 				{"bruit", "Bruit", "Motif", "Nuages et grains : somme d'octaves. Échelles différentes en x et y : des fibres.",
@@ -139,8 +141,17 @@ namespace nkentseu {
 				// ── MELANGES ─────────────────────────────────────────────────────
 				{"melange", "Mélange", "Melange", "Pose dessus sur fond, la ou le masque est blanc.", "mix|blend|mixer|melanger|fusion",
 				 {{"fond", true, 0.f}, {"dessus", true, 1.f}, {"masque", false, 1.f}}, 0, {{"sortie", true}}, 0,
-				 {{"mode", G::NK_CHOIX, 0.f, 1.f, 0.f, "normal|multiplier|ecran|ajouter|soustraire|superposer|eclaircir|assombrir", "comment dessus se mélange"},
-				  {"opacite", G::NK_REEL, 0.f, 1.f, 1.f, nullptr, "force du mélange"}}, 0},
+				 {{"mode", G::NK_CHOIX, 0.f, 1.f, 0.f, "normal|multiplier|ecran|ajouter|soustraire|superposer|eclaircir|assombrir|difference|lumiere_douce", "comment dessus se mélange"},
+				  {"opacite", G::NK_REEL, 0.f, 1.f, 1.f, nullptr, "force du mélange"},
+					  // la pile des calques (NkTexPile.cpp) ; muets a leur defaut, donc absents des matieres d'avant
+					  {"visible", G::NK_CHOIX, 0.f, 1.f, 0.f, "oui|non", "l'œil du calque", true},
+					  {"canal", G::NK_CHOIX, 0.f, 1.f, 0.f, "oui|non", "le calque touche cette carte", true},
+					  {"calque", G::NK_REEL, 0.f, 1.f, 1.f, nullptr, "l'opacité du calque entier", true},
+					  {"rang", G::NK_ENTIER, 0.f, 9999.f, 0.f, nullptr, "sa place dans la pile", true},
+					  {"dossier", G::NK_TEXTE, 0.f, 1.f, 0.f, "", "le dossier du calque", true},
+					  {"dossier_visible", G::NK_CHOIX, 0.f, 1.f, 0.f, "oui|non", "l'œil du dossier", true},
+					  {"dossier_opacite", G::NK_REEL, 0.f, 1.f, 1.f, nullptr, "l'opacité du dossier", true},
+				  {"masque_dit", G::NK_TEXTE, 0.f, 1.f, 0.f, "", "le masque tel qu'on l'a demandé : motif, quantité, échelle, tirage, inverse", true}}, 0},
 				{"math", "Calcul", "Melange", "Une opération entre deux gris, pixel par pixel.", "maths|calcul|operation",
 				 {{"a", false, 0.5f}, {"b", false, 0.5f}}, 0, {{"valeur"}}, 0,
 				 {{"operation", G::NK_CHOIX, 0.f, 1.f, 0.f, "multiplier|ajouter|soustraire|diviser|minimum|maximum|puissance|difference|moyenne", "l'operation"},

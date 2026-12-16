@@ -285,14 +285,16 @@ namespace nkentseu {
 			mLance = mFin = false;
 		}
 
-		void NkTexFabrique::Demander(const NkTexDocument &doc) {
-			if (doc.Version() == mVoulue)
+		void NkTexFabrique::Demander(const NkTexDocument &doc, const NkTexVoir &voir) {
+			if (doc.Version() == mVoulue && voir == mVoir)
 				return;
 			{
 				threading::NkScopedLockMutex l(mVerrou);
 				mGraphe = doc.Graphe();
 				mTuile = doc.Tuile();
 				mVoulue = doc.Version();
+				mVoir = voir;
+				++mTour;
 				mOccupe = true;
 			}
 			Demarrer();
@@ -329,26 +331,65 @@ namespace nkentseu {
 			return true;
 		}
 
+		void NkTexFabrique::Catalogue(int32 cote) {
+			if (mCoteNatures)
+				return;
+			{
+				threading::NkScopedLockMutex l(mVerrou);
+				mCoteNatures = cote;
+			}
+			Demarrer();
+			mReveil.NotifyOne();
+		}
+
+		bool NkTexFabrique::RecevoirNature(uint32 &indice, NkTexPixels &out) {
+			threading::NkScopedLockMutex l(mVerrou);
+			if (mNaturesRendues >= mNatures.Size())
+				return false;
+			indice = mNaturesRendues++;
+			out = mNatures[indice];
+			mNatures[indice].px = NkVector<uint8>();
+			return true;
+		}
+
 		void NkTexFabrique::Tourner() {
 			for (;;) {
 				graph::NkNodeGraph g;
 				float32 tuile = 1.f;
-				uint32 version = 0;
-				int32 cote = 0;
+				uint32 version = 0, tour = 0;
+				int32 cote = 0, nature = 0;
+				NkTexVoir voir;
 				{
 					threading::NkScopedLockMutex l(mVerrou);
-					while (!mFin && mVoulue == mPrise && !(mCoteModeles && mModele < NkTexModeleCount())) {
+					while (!mFin && mTour == mPris && !(mCoteModeles && mModele < NkTexModeleCount()) && !(mCoteNatures && mNature < NkTexNatureCount())) {
 						mOccupe = false;
 						mReveil.Wait(l);
 					}
 					if (mFin)
 						return;
-					if (mVoulue != mPrise) {
+					if (mTour != mPris) {
 						g = mGraphe;
 						tuile = mTuile;
-						version = mPrise = mVoulue;
-					} else
+						version = mVoulue;
+						voir = mVoir;
+						tour = mPris = mTour;
+					} else if (mCoteNatures && mNature < NkTexNatureCount())
+						nature = mCoteNatures;
+					else
 						cote = mCoteModeles;
+				}
+				if (nature) { // un type de noeud, montre par lui-meme : le catalogue de l'editeur passe avant la bibliotheque
+					NkTexDocument d;
+					NkTexCartes c;
+					NkTexPixels p;
+					graph::NkNodeId n = graph::NK_NODE_INVALID;
+					if (NkTexNatureExemple(NkTexNatureAt(mNature), d, n) && d.Calculer(nature, c, nullptr, true))
+						if (const NkTexImage *im = d.calcul.ImageDe(n))
+							p.De(*im, im->canaux >= 3 && !(NkString(NkTexNatureAt(mNature).cle) == NkString("normale")));
+					threading::NkScopedLockMutex l(mVerrou);
+					mNatures.PushBack(p);
+					++mNature;
+					continue;
 				}
 				if (cote) { // un modele de la bibliotheque, puis on regarde a nouveau si la matiere a change
 					NkTexDocument d;
@@ -365,7 +406,7 @@ namespace nkentseu {
 				}
 				auto Perimee = [&]() {
 					threading::NkScopedLockMutex l(mVerrou);
-					return mFin || mVoulue != version;
+					return mFin || mTour != tour;
 				};
 				for (int32 passe = 0; passe < 2 && !Perimee(); ++passe) {
 					NkChrono t;
@@ -376,11 +417,25 @@ namespace nkentseu {
 					const int32 n = passe ? tailleFine : tailleVignette;
 					r.version = version;
 					r.esquisse = passe == 0;
+					r.voir = voir;
 					k.tuileM = tuile;
-					if (k.Calculer(g, n, c, &r.erreur, passe == 0)) {
-						r.plat.De(c.couleur, true);
-						if (NkTexRepete(c.couleur, passe ? 510 : 192, 3, im))
-							r.repete.De(im, true);
+					if (k.Calculer(g, n, c, &r.erreur, passe == 0 || voir.noeud != graph::NK_NODE_INVALID)) {
+						NkTexImage cartes[NK_TEX_CANAUX];
+						for (uint32 q = 1; q < NK_TEX_CANAUX; ++q) { // l'ORM rendue a ses trois cartes
+							if (passe && (int32)q != voir.carte)
+								continue; // la fine ne refait que celle qu'on regarde
+							static const int32 kOu[NK_TEX_CANAUX] = {0, 1, 2, 0, 0}; // rugosite : vert ; metal : bleu ; occlusion : rouge
+							cartes[q].Creer(n, n, 1);
+							for (int32 i = 0; i < n * n; ++i)
+								cartes[q].px[(usize)i] = q == 3 ? c.hauteur.px[(usize)i] : c.orm.px[(usize)i * 3u + (usize)kOu[q]];
+						}
+						const NkTexImage *vu = voir.carte > 0 && voir.carte < (int32)NK_TEX_CANAUX ? &cartes[voir.carte] : voir.noeud != graph::NK_NODE_INVALID ? k.ImageDe(voir.noeud) : &c.couleur;
+						vu = vu && vu->Valide() ? vu : &c.couleur; // le noeud vu vient d'etre retire
+						r.plat.De(*vu, vu->canaux >= 3);
+						if (NkTexRepete(*vu, passe ? 510 : 192, 3, im))
+							r.repete.De(im, im.canaux >= 3);
+						for (uint32 q = 0; q < NK_TEX_CANAUX && passe == 0; ++q)
+							r.cartes[q].De(q ? cartes[q] : c.couleur, q == 0);
 						if (NkTexBoule(c, passe ? 400 : 160, 2.f, im))
 							r.objet.De(im, true);
 						for (uint32 i = 0; passe == 0 && i < g.RawNodeCount(); ++i) {

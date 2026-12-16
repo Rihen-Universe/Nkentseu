@@ -1730,6 +1730,7 @@ namespace nkentseu {
 			return;
 		const UINT syncInterval = mVsync ? 1u : 0u;
 		const UINT flags = (!mVsync && mAllowTearing) ? DXGI_PRESENT_ALLOW_TEARING : 0u;
+		SonderFond();
 		HRESULT phr = mSwapchain->Present(syncInterval, flags);
 		VerifierRetrait("Present", phr); // (trr23) lu, jamais ignore
 		// DIAG gated (NK_DX11_PRESENT_DIAG) : log si Present ne renvoie pas S_OK
@@ -1744,6 +1745,51 @@ namespace nkentseu {
 			NK_DX11_LOG("Present hr=0x%08X size=%ux%u sync=%u (OCCLUDED=0x087A0001)\n", (unsigned)phr, mWidth, mHeight,
 						syncInterval);
 		}
+	}
+
+	NkGPUFormat NkDirectX11Device::GetSwapchainFormat() const {
+		// NK_DX11_FORMAT_ANCIEN=1 : CONTRE-EPREUVE, le mot faux d'avant le 16/12/2026
+		static const bool sAncien = [] {
+			const char *v = getenv("NK_DX11_FORMAT_ANCIEN");
+			return v && v[0] == '1';
+		}();
+		return sAncien ? NkGPUFormat::NK_BGRA8_SRGB : NkGPUFormat::NK_BGRA8_UNORM;
+	}
+
+	// (16/12/2026, nkcraft-textures-5) NK_DX11_FOND=<fichier> et NK_DX11_FOND_IMAGE=<n> : l'image n telle qu'elle part a l'ecran,
+	// relue dans la chaine d'echange avant sa presentation (« largeur hauteur », puis les octets BGRA). Sans la variable : rien.
+	void NkDirectX11Device::SonderFond() {
+		static const char *const sFichier = getenv("NK_DX11_FOND");
+		if (!sFichier || !sFichier[0])
+			return;
+		static const char *const sQuand = getenv("NK_DX11_FOND_IMAGE");
+		static int sReste = sQuand ? atoi(sQuand) : 60;
+		if (sReste < 0 || sReste-- > 0)
+			return;
+		ID3D11Texture2D *bb = nullptr, *lu = nullptr;
+		if (FAILED(mSwapchain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void **)&bb)) || !bb)
+			return;
+		D3D11_TEXTURE2D_DESC d{};
+		bb->GetDesc(&d);
+		d.Usage = D3D11_USAGE_STAGING;
+		d.BindFlags = 0;
+		d.MiscFlags = 0;
+		d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+		D3D11_MAPPED_SUBRESOURCE m{};
+		if (SUCCEEDED(mDevice->CreateTexture2D(&d, nullptr, &lu)) && lu) {
+			mContext->CopyResource(lu, bb);
+			if (SUCCEEDED(mContext->Map(lu, 0, D3D11_MAP_READ, 0, &m))) {
+				if (FILE *f = fopen(sFichier, "wb")) {
+					fprintf(f, "%u %u\n", d.Width, d.Height);
+					for (UINT y = 0; y < d.Height; ++y)
+						fwrite((const char *)m.pData + (size_t)y * m.RowPitch, 4u, d.Width, f);
+					fclose(f);
+				}
+				mContext->Unmap(lu, 0);
+			}
+			lu->Release();
+		}
+		bb->Release();
 	}
 
 	// Fence (émulation CPU pour DX11)

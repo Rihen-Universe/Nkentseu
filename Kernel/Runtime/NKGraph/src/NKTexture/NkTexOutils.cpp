@@ -7,6 +7,7 @@
 // modele ecrit au lieu d'appeler est dans NkTexOutilsTexte.cpp.
 
 #include "NKTexture/NkTexOutils.h"
+#include "NKTexture/NkTexPile.h"
 
 #include "NKConverse/NkConverseJson.h" // un en-tete seul : ni reseau, ni bibliotheque
 #include "NKCore/Text/NkSnprintf.h"
@@ -46,6 +47,19 @@ namespace nkentseu {
 				{"poser_couche", "Ajouter une matière par-dessus (rouille, mousse, saleté, rayures, joints). « matiere » : une matière de la bibliothèque ; sinon « motif » et « couleur ». Redire une couche la refait.",
 				 R"({"type":"object","properties":{"nom":{"type":"string"},"matiere":{"type":"string"},"motif":{"type":"string"},"couleur":{"type":"string"},"quantite":{"type":"number","description":"part couverte, 0.01 a 1"},"echelle":{"type":"number","description":"1 a 256 ; grand : fin"},"opacite":{"type":"number"},"rugosite":{"type":"number"},"metal":{"type":"number"},"relief":{"type":"number","description":"-1 creuse, 1 en relief"}},"required":["nom"]})",
 				 R"({"nom":"rouille","motif":"taches","couleur":"#8a4520","quantite":0.3})", "couche|ajouter_couche|add_layer", true},
+				{"voir_calques", "Lire la pile de calques, du haut vers le bas : leur genre, leur opacité, leurs mélanges par carte, leur masque, leur dossier.",
+				 R"({"type":"object","properties":{}})", "{}", "calques|lire_calques|pile|layers|list_layers", false},
+				{"ajouter_calque", "Ajouter un calque tout en haut de la pile. « genre » : matiere (de la bibliothèque), couleur, image, motif, ou reglage (un filtre posé sur ce qu'il y a dessous). « copie_de » : dupliquer un calque.",
+				 R"({"type":"object","properties":{"genre":{"type":"string","enum":["matiere","couleur","image","motif","reglage"]},"nom":{"type":"string"},"matiere":{"type":"string"},"couleur":{"type":"string"},"fichier":{"type":"string"},"motif":{"type":"string"},"filtre":{"type":"string","description":"teinte, niveaux, flou, inverser, seuil, rampe, mosaique, transformer"},"reglages":{"type":"object","description":"ceux du filtre : saturation, noir, rayon..."},"opacite":{"type":"number"},"mode":{"type":"string","description":"normal, multiplier, ecran, ajouter, soustraire, superposer, eclaircir, assombrir, difference, lumiere_douce"},"canaux":{"type":"array","items":{"type":"string"},"description":"couleur, rugosite, metal, hauteur, occlusion"},"masque":{"type":"string","description":"aretes, creux, relief, occlusion, taches, rayures..."},"quantite":{"type":"number","description":"part couverte par le masque, 0.01 a 1"},"sur":{"type":"string","description":"juste au-dessus de ce calque"},"dossier":{"type":"string"},"copie_de":{"type":"string"}},"required":["nom"]})",
+				 R"({"genre":"matiere","nom":"Herbe","matiere":"herbe","masque":"creux","quantite":0.3})", "nouveau_calque|creer_calque|new_layer|create_layer", false},
+				{"regler_calque", "Changer un calque, ou un dossier : le cacher, son opacité, son mode de mélange (« modes » : par carte), ses cartes, sa couleur, son masque (« aucun » l'enlève), son nom.",
+				 R"({"type":"object","properties":{"nom":{"type":"string"},"visible":{"type":"boolean"},"opacite":{"type":"number"},"mode":{"type":"string"},"modes":{"type":"object","description":"carte -> mode"},"canaux":{"type":"array","items":{"type":"string"}},"couleur":{"type":"string"},"rugosite":{"type":"number"},"metal":{"type":"number"},"relief":{"type":"number"},"masque":{"type":"string"},"quantite":{"type":"number"},"echelle":{"type":"number"},"inverse":{"type":"boolean"},"nouveau_nom":{"type":"string"}},"required":["nom"]})",
+				 R"({"nom":"Mousse","opacite":0.6,"mode":"multiplier"})", "modifier_calque|masquer_calque|set_layer|edit_layer", false},
+				{"ranger_calque", "Déplacer un calque ou un dossier : « sur » ou « sous » un autre, « geste » monter ou descendre, ou « dossier » pour l'y mettre (« aucun » l'en sort).",
+				 R"({"type":"object","properties":{"nom":{"type":"string"},"sur":{"type":"string"},"sous":{"type":"string"},"geste":{"type":"string","enum":["monter","descendre"]},"dossier":{"type":"string"}},"required":["nom"]})",
+				 R"({"nom":"Mousse","dossier":"Usure"})", "deplacer_calque|monter_calque|descendre_calque|move_layer", false},
+				{"retirer_calque", "Enlever un calque, ou un dossier et tous ses calques.",
+				 R"({"type":"object","properties":{"nom":{"type":"string"}},"required":["nom"]})", R"({"nom":"Mousse"})", "supprimer_calque|enlever_calque|remove_layer|delete_layer", false},
 				{"changer_couleurs", "Donner une ou plusieurs couleurs à la matière, de la plus sombre à la plus claire. « noeud » : seulement ce nœud ou cette couche.",
 				 R"({"type":"object","properties":{"couleurs":{"type":"array","items":{"type":"string"}},"noeud":{"type":"string"}},"required":["couleurs"]})",
 				 R"({"couleurs":["#1c2b4b","#86aed2"]})", "palette|couleurs|recolorer|set_colors", true},
@@ -634,7 +648,7 @@ namespace nkentseu {
 					return true;
 				}
 				// un chemin de fichier : seulement s'il vient de l'utilisateur
-				if (Est(v, "ajouter") || Est(v, "regler") || Est(v, "palette")) {
+				if (Est(v, "ajouter") || Est(v, "regler") || Est(v, "palette") || Est(v, "pile")) {
 					NkString m;
 					bool cite = false;
 					for (const char *q = l.CStr();; ++q) {
@@ -958,6 +972,79 @@ namespace nkentseu {
 				Jouer(NkString("couche ") + q + cmd, NkString("Couche « ") + q + NkString(" » posée"), e);
 				if (!e.ok)
 					Ajout(e.texte, "\nLes motifs : ", NkTexCoucheMotifs(), ". Exemple juste : ", o->exemple);
+				return true;
+			}
+			if (Est(n, "voir_calques")) {
+				e.ok = true;
+				e.ligne = NkString("Lecture des calques");
+				NkTexPileTexte(mA.doc, e.texte);
+				return true;
+			}
+			if (Est(n, "ajouter_calque") || Est(n, "regler_calque") || Est(n, "ranger_calque") || Est(n, "retirer_calque")) {
+				const NkString brut = a.Texte("nom|name|calque|layer|titre"), nom = Cite(brut), copie = a.Texte("copie_de|dupliquer|duplicate");
+				if (brut.Empty())
+					return Manque("nom");
+				const bool ajoute = Est(n, "ajouter_calque"), range = Est(n, "ranger_calque");
+				NkString masque, dit, genre = Ref(a.Texte("genre|type|kind"));
+				if (Est(n, "retirer_calque"))
+					cmd = NkString("pile retirer ") + nom;
+				else if (ajoute && !copie.Empty())
+					cmd = NkString("pile dupliquer ") + Cite(copie) + NkString(" ") + nom;
+				for (uint32 k = 0; k < a.j.Taille(a.j.Racine()) && cmd.Empty(); ++k) {
+					const int32 el = a.j.Element(a.j.Racine(), k);
+					const NkString c = Ref(NkString(a.j.Cle(a.j.Racine(), k)));
+					if (Dans("nom|name|calque|layer|titre|genre|type|kind|copie_de", c) || a.j.GenreDe(el) == converse::NkJsonDoc::NUL)
+						continue;
+					NkString v = a.Valeur(el);
+					if (a.j.EstObjet(el)) { // « reglages » d'un filtre, « modes » par carte
+						const bool modes = Dans("modes|mode", c);
+						for (uint32 q = 0; q < a.j.Taille(el); ++q)
+							Ajout(dit, modes ? " mode." : " ", Ref(NkString(a.j.Cle(el, q))).CStr(), "=", Cite(a.Valeur(a.j.Element(el, q))).CStr());
+						continue;
+					}
+					if (v.Empty())
+						continue;
+					if (ajoute && Dans("matiere|material|modele", c) && !NkTexTrouveModele(v.CStr()))
+						if (const NkTexModele *p = NkTexModeleProche(v.CStr()))
+							v = NkString(p->cle);
+					if (range && Dans("sur|sous", c))
+						Ajout(cmd, "pile ", c.CStr(), " ", nom.CStr(), (NkString(" ") + Cite(v)).CStr());
+					else if (range && Dans("geste|sens|direction", c))
+						Ajout(cmd, "pile ", Ref(v).CStr(), " ", nom.CStr());
+					else if (range && Est(c.CStr(), "dossier"))
+						Ajout(cmd, "pile dossier ", nom.CStr(), " ", Cite(v).CStr());
+					else if (!ajoute && !range && Est(c.CStr(), "masque"))
+						masque = NkString("\npile masque ") + nom + NkString(" ") + Cite(v) + masque;
+					else if (!ajoute && !range && Dans("quantite|echelle|inverse|graine", c))
+						Ajout(masque, " ", c.CStr(), "=", Cite(v).CStr());
+					else if (!ajoute && !range && Dans("nouveau_nom|renommer", c))
+						vu = Cite(v);
+					else
+						Ajout(dit, " ", Est(c.CStr(), "material") || Est(c.CStr(), "modele") ? "matiere" : c.CStr(), "=", Cite(v).CStr());
+				}
+				if (cmd.Empty() && range)
+					return Manque("sur");
+				if (cmd.Empty() && ajoute) {
+					if (genre.Empty()) // ce qu'il donne dit ce qu'il veut
+						genre = NkString(a.Trouve("matiere|material|modele") >= 0 ? "matiere" : a.Trouve("fichier|file") >= 0 ? "image" : a.Trouve("filtre|filter") >= 0 ? "reglage" : a.Trouve("motif|pattern") >= 0 ? "motif" : "couleur");
+					cmd = NkString("pile ajouter ") + genre + NkString(" ") + nom + dit;
+					if (!seul)
+						mA.Vierge();
+				} else if (cmd.Empty()) {
+					if (!masque.Empty() && !masque.StartsWith("\n"))
+						return Refuser(e, o, NkString("« quantite », « echelle » et « inverse » vont avec « masque »."));
+					cmd = (dit.Empty() ? NkString() : NkString("pile regler ") + nom + dit) + masque + (vu.Empty() ? NkString() : NkString("\npile renommer ") + nom + NkString(" ") + vu);
+					if (cmd.Empty())
+						return Manque("opacite");
+				}
+				NkString r;
+				if (Interdit(cmd, r))
+					return Refuser(e, o, r);
+				Jouer(cmd, NkString("Calque « ") + brut + NkString(ajoute ? " » posé" : range ? " » rangé" : Est(n, "regler_calque") ? " » réglé" : " » retiré"), e);
+				if (e.ok) {
+					Ajout(e.texte, "\n");
+					NkTexPileTexte(mA.doc, e.texte); // la pile d'apres : il voit ce qu'il a fait
+				}
 				return true;
 			}
 			if (Est(n, "changer_couleurs")) {

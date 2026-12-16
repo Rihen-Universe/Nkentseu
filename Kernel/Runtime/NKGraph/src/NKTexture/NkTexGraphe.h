@@ -49,10 +49,13 @@ namespace nkentseu {
 
 		/// La propriete qui porte le titre du groupe d'un noeud (un cadre a l'ecran).
 		static const char *const NK_TP_GROUPE = "groupe";
+		/// « entree=hauteur » : cette entree lit la carte TELLE QU'ELLE EST SOUS le calque du noeud. Quand la pile change
+		/// d'ordre, elle suit (un masque par les creux, un reglage pose sur ce qu'il y a dessous).
+		static const char *const NK_TP_DESSOUS = "dessous";
 
 		static constexpr uint32 NK_TEX_ENTREES_MAX = 6;
 		static constexpr uint32 NK_TEX_SORTIES_MAX = 3;
-		static constexpr uint32 NK_TEX_REGLAGES_MAX = 9;
+		static constexpr uint32 NK_TEX_REGLAGES_MAX = 10;
 
 		enum class NkTexGenre : uint8 { NK_REEL = 0, NK_ENTIER, NK_CHOIX, NK_COULEUR, NK_RAMPE, NK_TEXTE };
 
@@ -71,6 +74,9 @@ namespace nkentseu {
 				/// valeur par defaut.
 				const char *texte = nullptr;
 				const char *aide = nullptr;
+				/// Un reglage de CALQUE (l'oeil, le dossier, le rang) : la pile le tient ; il ne se montre ni dans les
+				/// reglages du noeud ni dans la documentation donnee a une IA.
+				bool calque = false;
 		};
 
 		struct NkTexNature {

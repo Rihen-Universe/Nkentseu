@@ -17,6 +17,8 @@ unsigned BancAtelier(unsigned *cas);
 /// L'assistant libre : ses outils, sa boucle, et des conversations entieres jouees par un faux serveur de modele sur
 /// 127.0.0.1 (agent_cas.cpp). Rend le nombre de rouges.
 unsigned BancAgent(unsigned *cas);
+/// La pile de calques (pile_cas.cpp). Rend le nombre de rouges.
+unsigned BancPile(unsigned *cas);
 /// Le jeu 4 joue par un vrai modele, ou une conversation libre (agent_jeu.cpp).
 int BancAgentModele(int argc, char **argv);
 /// Un faux Ollama aux tours ecrits d'avance, pour regarder NKCraft sans charger de modele (agent_jeu.cpp).

@@ -16,6 +16,7 @@
 
 #include "NKTexture/NkTexEcart.h"
 #include "NKTexture/NkTexIA.h"
+#include "NKTexture/NkTexPile.h"
 
 #include "NKThreading/NkConditionVariable.h"
 #include "NKThreading/NkMutex.h"
@@ -124,11 +125,26 @@ namespace nkentseu {
 				NkTexPixels im;
 		};
 
+		/// Ce que l'apercu a plat montre : la matiere, une de ses cartes, ou l'image d'un noeud (l'oeil d'un element).
+		struct NkTexVoir {
+				int32 carte = -1; ///< un canal (NkTexCanal) ; -1 : la matiere
+				graph::NkNodeId noeud = graph::NK_NODE_INVALID;
+				bool operator==(const NkTexVoir &v) const {
+					return carte == v.carte && noeud == v.noeud;
+				}
+		};
+
+		/// UN TYPE DE NOEUD MONTRE PAR LUI-MEME (NkTexExemples.cpp) : le noeud, dans un petit graphe ou il fait ce qu'il sait
+		/// faire. Un type sans exemple ecrit en recoit un selon ses prises : un catalogue qui grandit n'a pas de case vide.
+		bool NkTexNatureExemple(const NkTexNature &n, NkTexDocument &d, graph::NkNodeId &noeud);
+
 		struct NkTexRendu {
 				uint32 version = 0;	 ///< celle du document
 				bool esquisse = true; ///< le premier jet, petit ; le rendu fin suit
+				NkTexVoir voir;		 ///< ce que `plat` et `repete` montrent
 				NkTexPixels plat, repete, objet;
 				NkVector<NkTexVignette> vignettes; ///< avec l'esquisse seulement
+				NkTexPixels cartes[NK_TEX_CANAUX]; ///< avec l'esquisse : couleur, rugosite, metal, hauteur, occlusion
 				NkString erreur;
 				float32 ms = 0.f;
 		};
@@ -141,12 +157,15 @@ namespace nkentseu {
 					Arreter();
 				}
 				/// La matiere a montrer ; la derniere demandee l'emporte. Rien si sa version est deja faite.
-				void Demander(const NkTexDocument &doc);
+				void Demander(const NkTexDocument &doc, const NkTexVoir &voir = NkTexVoir());
 				/// Ce qui est pret depuis le dernier appel (faux : rien de neuf).
 				bool Recevoir(NkTexRendu &out);
 				/// Les vignettes de la bibliotheque, calculees quand rien d'autre n'attend.
 				void Bibliotheque(int32 cote);
 				bool RecevoirModele(uint32 &indice, NkTexPixels &out);
+				/// Une vignette par type de noeud du catalogue, dans son ordre (vide : il ne peut pas se montrer seul).
+				void Catalogue(int32 cote);
+				bool RecevoirNature(uint32 &indice, NkTexPixels &out);
 				bool Occupee() const {
 					return mOccupe;
 				}
@@ -164,12 +183,17 @@ namespace nkentseu {
 
 				graph::NkNodeGraph mGraphe; ///< sous le verrou
 				float32 mTuile = 1.f;
-				uint32 mVoulue = 0, mPrise = 0;
+				uint32 mVoulue = 0;			 ///< la version demandee
+				NkTexVoir mVoir;
+				uint32 mTour = 0, mPris = 0; ///< une demande de plus, et la derniere commencee
 				NkVector<NkTexRendu> mPrets;
 				int32 mCoteModeles = 0;
 				uint32 mModele = 0;
 				NkVector<NkTexPixels> mModeles;
 				uint32 mModelesRendus = 0;
+				int32 mCoteNatures = 0;
+				uint32 mNature = 0, mNaturesRendues = 0;
+				NkVector<NkTexPixels> mNatures;
 
 				NkTexCalcul mPetit, mGrand; ///< au fil de calcul, la memoire par noeud de chaque taille
 		};

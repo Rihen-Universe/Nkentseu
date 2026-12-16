@@ -11,6 +11,9 @@
 //   NkTexGrapheBanc --mutation-atelier contre-epreuve : un curseur glisse n'est plus un seul cran
 //   NkTexGrapheBanc --mutation-ecart contre-epreuve : les fils coupes au canevas ne s'ecrivent plus
 //   NkTexGrapheBanc --mutation-ia   contre-epreuve : les refus ne reviennent plus au modele
+//   NkTexGrapheBanc --mutation-pile contre-epreuve : ranger un calque ne refait plus les fils
+//   NkTexGrapheBanc --mutation-dessous contre-epreuve : un masque ne suit plus ce qu'il a sous lui
+//   NkTexGrapheBanc --seul-pile     les calques seulement
 //   NkTexGrapheBanc --planches <d>  ecrit chaque modele en PNG dans <d> : cartes, tuile repetee
 //                                   3 x 3, boule eclairee
 //   NkTexGrapheBanc --ia <modele> <d> [dix|essais|neuves] [n]   un vrai modele local (ia.cpp)
@@ -20,6 +23,7 @@
 #include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
 #include "NKTexture/NkTexAgent.h"
 #include "NKTexture/NkTexAtelier.h"
+#include "NKTexture/NkTexPile.h"
 #include "NKTexture/NkTexEcart.h"
 #include "NKTexture/NkTexIA.h"
 #include "ia.h"
@@ -88,7 +92,7 @@ static void Refus(const char *preparation, const char *ligne, const char *raison
 int main(int argc, char **argv) {
 	// Les options se combinent, dans n'importe quel ordre. Une mutation inconnue arrete le banc : un vert obtenu sans la
 	// mutation demandee ferait croire que la contre-epreuve ne voit rien.
-	bool seulAgent = false;
+	bool seulAgent = false, seulPile = false;
 	for (int i = 1; i < argc; ++i) {
 		const NkString o(argv[i]);
 		if (o == NkString("--mutation"))
@@ -105,8 +109,14 @@ int main(int argc, char **argv) {
 			NkTexMutationSansPlafond(true);
 		else if (o == NkString("--mutation-refus"))
 			NkTexMutationRefusAvale(true);
+		else if (o == NkString("--mutation-pile"))
+			NkTexMutationPile(1);
+		else if (o == NkString("--mutation-dessous"))
+			NkTexMutationPile(2);
 		else if (o == NkString("--seul-agent"))
 			seulAgent = true;
+		else if (o == NkString("--seul-pile"))
+			seulPile = true;
 		else if (o.StartsWith("--mutation")) {
 			Dire((NkString("mutation inconnue : ") + o).CStr());
 			return 2;
@@ -114,11 +124,11 @@ int main(int argc, char **argv) {
 			continue;
 		Dire((NkString("option : ") + o).CStr());
 	}
-	if (seulAgent) { // en travaillant sur l'assistant : ses cas seulement
+	if (seulAgent || seulPile) { // en travaillant sur l'assistant, ou sur les calques : leurs cas seulement
 		unsigned n = 0;
-		const unsigned r = BancAgent(&n);
+		const unsigned r = seulPile ? BancPile(&n) : BancAgent(&n);
 		char b[120];
-		NkSnprintf(b, sizeof(b), "BANC ASSISTANT : %u cas, %u rouges", n, r);
+		NkSnprintf(b, sizeof(b), "BANC %s : %u cas, %u rouges", seulPile ? "CALQUES" : "ASSISTANT", n, r);
 		Dire(b);
 		return (int)r;
 	}
@@ -404,6 +414,8 @@ int main(int argc, char **argv) {
 		sRouges += BancAtelier(&n);
 		sCas += n;
 		sRouges += BancAgent(&n);
+		sCas += n;
+		sRouges += BancPile(&n);
 		sCas += n;
 	}
 
