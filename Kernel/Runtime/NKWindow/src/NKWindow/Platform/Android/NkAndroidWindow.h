@@ -94,6 +94,13 @@ namespace nkentseu {
 	/// (NkAndroidEventSystem.cpp, NkAndroidSuivreClavier) : IsSoftKeyboardVisible le suit. Un clavier ferme par le retour
 	/// du systeme n'est plus « visible » (avant : vrai jusqu'au prochain HideSoftKeyboard du jeu).
 	void NkAndroidNoterClavierReel(bool visible);
+	/// (16/12/2026, nkora-vitesse-10) Pose la taille des tampons d'une fenetre : l x h pixels de l'ecran (0, 0 : toute la fenetre), reduits par la
+	/// regle de NKWindow/Core/NkSurfaceReduite.h s'il y en a une. Retient la taille REELLE, que la fenetre native ne dit plus.
+	void NkAndroidPoserTampons(ANativeWindow *nw, int32 l, int32 h);
+	void NkAndroidTailleReelle(ANativeWindow *nw, int32 &l, int32 &h);
+	/// LA taille de la fenetre, pour tout le monde (rendu, mise en page, evenements) : celle des tampons. Sans reduction : getWidth, getHeight, comme
+	/// avant. Reduite : la taille posee, car getWidth redit celle de l'ecran (mesure sur Android 14 : 1080 pour un tampon de 720, page decalee).
+	void NkAndroidTailleFenetre(ANativeWindow *nw, int32 &l, int32 &h);
 
 } // namespace nkentseu
 

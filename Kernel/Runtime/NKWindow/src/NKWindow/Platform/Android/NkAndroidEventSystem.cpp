@@ -37,6 +37,8 @@
 #include <jni.h>
 #include <sys/system_properties.h>
 
+#include "NKWindow/Core/NkSurfaceReduite.h" // (16/12/2026, nkora-vitesse-10)
+
 #define NKLOGD(...) logger.Debugf(__VA_ARGS__)
 
 namespace nkentseu {
@@ -195,8 +197,10 @@ namespace nkentseu {
 			window.mData.mPrevWidth = window.mData.mWidth;
 			window.mData.mPrevHeight = window.mData.mHeight;
 			if (window.mData.mNativeWindow) {
-				window.mData.mWidth = static_cast<uint32>(ANativeWindow_getWidth(window.mData.mNativeWindow));
-				window.mData.mHeight = static_cast<uint32>(ANativeWindow_getHeight(window.mData.mNativeWindow));
+				int32 largeur = 0, hauteur = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
+				NkAndroidTailleFenetre(window.mData.mNativeWindow, largeur, hauteur);
+				window.mData.mWidth = static_cast<uint32>(largeur);
+				window.mData.mHeight = static_cast<uint32>(hauteur);
 			} else {
 				window.mData.mWidth = 0;
 				window.mData.mHeight = 0;
@@ -214,7 +218,8 @@ namespace nkentseu {
 			window.mData.mNativeWindow = nativeWindow;
 			if (window.mData.mNativeWindow) {
 				ANativeWindow_acquire(window.mData.mNativeWindow);
-				ANativeWindow_setBuffersGeometry(window.mData.mNativeWindow, 0, 0, WINDOW_FORMAT_RGBA_8888);
+				// ANativeWindow_setBuffersGeometry(window.mData.mNativeWindow, 0, 0, WINDOW_FORMAT_RGBA_8888); (avant la surface reduite)
+				NkAndroidPoserTampons(window.mData.mNativeWindow, 0, 0); // (16/12/2026, nkora-vitesse-10)
 			}
 		}
 
@@ -222,8 +227,10 @@ namespace nkentseu {
 		window.mData.mPrevHeight = window.mData.mHeight;
 
 		if (window.mData.mNativeWindow) {
-			window.mData.mWidth = static_cast<uint32>(ANativeWindow_getWidth(window.mData.mNativeWindow));
-			window.mData.mHeight = static_cast<uint32>(ANativeWindow_getHeight(window.mData.mNativeWindow));
+			int32 largeur = 0, hauteur = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
+			NkAndroidTailleFenetre(window.mData.mNativeWindow, largeur, hauteur);
+			window.mData.mWidth = static_cast<uint32>(largeur);
+			window.mData.mHeight = static_cast<uint32>(hauteur);
 		} else {
 			window.mData.mWidth = 0;
 			window.mData.mHeight = 0;
@@ -234,8 +241,9 @@ namespace nkentseu {
 		NkTouchPoint point;
 		point.id = static_cast<uint64>(AMotionEvent_getPointerId(ev, static_cast<size_t>(idx)));
 		point.phase = phase;
-		point.clientX = AMotionEvent_getX(ev, static_cast<size_t>(idx));
-		point.clientY = AMotionEvent_getY(ev, static_cast<size_t>(idx));
+		// (16/12/2026, nkora-vitesse-10) en pixels de la SURFACE (reduite ou non) ; avant : sans NkEchelleSurface()
+		point.clientX = AMotionEvent_getX(ev, static_cast<size_t>(idx)) * NkEchelleSurface();
+		point.clientY = AMotionEvent_getY(ev, static_cast<size_t>(idx)) * NkEchelleSurface();
 		point.screenX = AMotionEvent_getRawX(ev, static_cast<size_t>(idx));
 		point.screenY = AMotionEvent_getRawY(ev, static_cast<size_t>(idx));
 		return point;
@@ -447,8 +455,8 @@ namespace nkentseu {
 			}
 
 			if (isMouseSource) {
-				const float x = AMotionEvent_getX(ev, 0);
-				const float y = AMotionEvent_getY(ev, 0);
+				const float x = AMotionEvent_getX(ev, 0) * NkEchelleSurface(); // (16/12/2026, nkora-vitesse-10)
+				const float y = AMotionEvent_getY(ev, 0) * NkEchelleSurface();
 				switch (act) {
 					case AMOTION_EVENT_ACTION_MOVE: {
 						NkMouseMoveEvent event(static_cast<int32>(x), static_cast<int32>(y), static_cast<int32>(x),
@@ -536,7 +544,8 @@ namespace nkentseu {
 			sNkContenuReposBas = bas;
 		}
 		const bool visible = (sNkContenuReposBas - bas) * 100 > fh * 15;
-		const uint32 hauteur = visible && fh > bas ? static_cast<uint32>(fh - bas) : 0u;
+		const uint32 hauteur =
+			visible && fh > bas ? static_cast<uint32>(static_cast<float32>(fh - bas) * NkEchelleSurface()) : 0u; // (16/12/2026, nkora-vitesse-10)
 		if (visible == sNkClavierVisible && hauteur == sNkClavierHauteur) {
 			return;
 		}
@@ -565,17 +574,18 @@ namespace nkentseu {
 			return;
 		}
 		ANativeWindow *nw = window.mData.mNativeWindow;
-		const int32 fl = ANativeWindow_getWidth(nw);
-		const int32 fh = ANativeWindow_getHeight(nw);
+		// (16/12/2026, nkora-vitesse-10) la taille REELLE : celle des tampons, sauf pour une surface reduite. Avant : getWidth, getHeight.
+		int32 fl = 0, fh = 0;
+		NkAndroidTailleReelle(nw, fl, fh);
 		const bool unCote = (cl == fl && ch > fh) || (ch == fh && cl > fl);
 		const bool deuxCotes = cl != fl && ch != fh;
 		const char *quoi = "rien a poser";
 		if (unCote) {
-			ANativeWindow_setBuffersGeometry(nw, cl, ch, WINDOW_FORMAT_RGBA_8888);
+			NkAndroidPoserTampons(nw, cl, ch); // avant (16/12/2026, nkora-vitesse-10) : ANativeWindow_setBuffersGeometry(nw, cl, ch, ...)
 			sNkTamponsPoses = true;
 			quoi = "tampons poses a la taille du contenu (la decoupe)";
-		} else if (deuxCotes && sNkTamponsPoses) {
-			ANativeWindow_setBuffersGeometry(nw, 0, 0, WINDOW_FORMAT_RGBA_8888);
+		} else if (deuxCotes && (sNkTamponsPoses || (NkEchelleSurface() < 1.f && (cl > ch) != (fl > fh)))) {
+			NkAndroidPoserTampons(nw, 0, 0); // avant (16/12/2026, nkora-vitesse-10) : ANativeWindow_setBuffersGeometry(nw, 0, 0, ...)
 			sNkTamponsPoses = false;
 			quoi = "taille posee rendue au defaut (rotation)";
 		}
@@ -592,7 +602,9 @@ namespace nkentseu {
 			NkAndroidOnDisplayChanged(window);
 		}
 		// (14/12/2026, nkora-clavier-2) le clavier virtuel, d'apres le meme rectangle (voir NkAndroidSuivreClavier)
-		NkAndroidSuivreClavier(app, id, static_cast<int32>(taille.x), static_cast<int32>(taille.y));
+		// NkAndroidSuivreClavier(app, id, static_cast<int32>(taille.x), static_cast<int32>(taille.y)); (avant la surface reduite)
+		NkAndroidTailleReelle(nw, fl, fh);
+		NkAndroidSuivreClavier(app, id, fl, fh); // (16/12/2026, nkora-vitesse-10)
 	}
 
 	static void OnAndroidAppCmd(android_app *app, int32_t cmd) {

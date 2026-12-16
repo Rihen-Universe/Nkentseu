@@ -27,6 +27,8 @@
 #include <android_native_app_glue.h>
 #include <jni.h>
 
+#include "NKWindow/Core/NkSurfaceReduite.h" // (16/12/2026, nkora-vitesse-10)
+
 namespace nkentseu {
 	using namespace math;
 
@@ -772,6 +774,13 @@ namespace nkentseu {
 				env->DeleteLocalRef(cutout);
 			}
 		} while (false);
+		if (const float32 e = NkEchelleSurface(); e < 1.f) { // (16/12/2026, nkora-vitesse-10) en pixels de la surface
+			NkSafeAreaInsets &r = window.mData.mSafeArea;
+			r.top *= e;
+			r.bottom *= e;
+			r.left *= e;
+			r.right *= e;
+		}
 		// (15/12/2026, nkora-demarrage-3) LA TRACE DE LA ZONE SURE (logcat, étiquette NkSortie : celle que lisent les bancs de
 		// l'émulateur ; le journal général se tait après le démarrage d'une APK d'expédition), à chaque changement seulement.
 		static NkSafeAreaInsets sDite{-1.0f, -1.0f, -1.0f, -1.0f};
@@ -1368,10 +1377,13 @@ namespace nkentseu {
 		}
 
 		ANativeWindow_acquire(mData.mNativeWindow);
-		ANativeWindow_setBuffersGeometry(mData.mNativeWindow, 0, 0, WINDOW_FORMAT_RGBA_8888);
+		// ANativeWindow_setBuffersGeometry(mData.mNativeWindow, 0, 0, WINDOW_FORMAT_RGBA_8888); (avant la surface reduite)
+		NkAndroidPoserTampons(mData.mNativeWindow, 0, 0); // (16/12/2026, nkora-vitesse-10)
 
-		mData.mWidth = static_cast<uint32>(ANativeWindow_getWidth(mData.mNativeWindow));
-		mData.mHeight = static_cast<uint32>(ANativeWindow_getHeight(mData.mNativeWindow));
+		int32 largeur = 0, hauteur = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
+		NkAndroidTailleFenetre(mData.mNativeWindow, largeur, hauteur);
+		mData.mWidth = static_cast<uint32>(largeur);
+		mData.mHeight = static_cast<uint32>(hauteur);
 		mData.mPrevWidth = mData.mWidth;
 		mData.mPrevHeight = mData.mHeight;
 
@@ -1510,8 +1522,10 @@ namespace nkentseu {
 
 	NkVec2u NkWindow::GetSize() const {
 		if (mData.mNativeWindow) {
-			uint32 width = static_cast<uint32>(ANativeWindow_getWidth(mData.mNativeWindow));
-			uint32 height = static_cast<uint32>(ANativeWindow_getHeight(mData.mNativeWindow));
+			int32 largeur = 0, hauteur = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
+			NkAndroidTailleFenetre(mData.mNativeWindow, largeur, hauteur);
+			const uint32 width = static_cast<uint32>(largeur);
+			const uint32 height = static_cast<uint32>(hauteur);
 
 			// Synchroniser mData et mConfig
 			const_cast<NkWindow *>(this)->mData.mWidth = width;
@@ -1545,7 +1559,7 @@ namespace nkentseu {
 		if (density <= 0) {
 			return 1.0f;
 		}
-		return static_cast<float>(density) / 160.0f;
+		return static_cast<float>(density) / 160.0f * NkEchelleSurface(); // (16/12/2026, nkora-vitesse-10) en pixels de la surface
 	}
 
 	NkVec2u NkWindow::GetDisplaySize() const {
@@ -2079,6 +2093,60 @@ namespace nkentseu {
 	}
 
 	// (14/12/2026, nkora-clavier-2) voir NkAndroidWindow.h
+	// (16/12/2026, nkora-vitesse-10) LA SURFACE REDUITE (NkSurfaceReduite.h) : voir NkAndroidWindow.h.
+	static int32 sNkReelL = 0; // la taille reelle de la fenetre, en pixels de l'ecran
+	static int32 sNkReelH = 0;
+	static int32 sNkTamponL = 0; // la taille des tampons quand ils sont reduits
+	static int32 sNkTamponH = 0;
+	static int32 sNkDiteL = 0; // ce que getWidth et getHeight disaient juste apres : s'ils changent, la fenetre a change
+	static int32 sNkDiteH = 0;
+	void NkAndroidPoserTampons(ANativeWindow *nw, int32 l, int32 h) {
+		if (nw == nullptr) {
+			return;
+		}
+		NkSurfaceReduite &s = NkSurfaceReduiteEtat();
+		ANativeWindow_setBuffersGeometry(nw, l, h, WINDOW_FORMAT_RGBA_8888); // (0, 0) : getWidth redit la taille de la fenetre
+		sNkReelL = l > 0 ? l : ANativeWindow_getWidth(nw);
+		sNkReelH = h > 0 ? h : ANativeWindow_getHeight(nw);
+		s.echelle = 1.f;
+		if (s.regle == nullptr || sNkReelL <= 0 || sNkReelH <= 0) {
+			return;
+		}
+		const float32 e = s.regle(static_cast<uint32>(sNkReelL < sNkReelH ? sNkReelL : sNkReelH));
+		if (!(e >= 0.25f) || e >= 0.999f) {
+			return;
+		}
+		const int32 l2 = static_cast<int32>(static_cast<float32>(sNkReelL) * e + 0.5f);
+		const int32 h2 = static_cast<int32>(static_cast<float32>(sNkReelH) * e + 0.5f);
+		if (ANativeWindow_setBuffersGeometry(nw, l2, h2, WINDOW_FORMAT_RGBA_8888) == 0) {
+			s.echelle = e;
+			sNkTamponL = l2;
+			sNkTamponH = h2;
+			sNkDiteL = ANativeWindow_getWidth(nw);
+			sNkDiteH = ANativeWindow_getHeight(nw);
+			__android_log_print(ANDROID_LOG_INFO, "NkSortie", "[NKWindow] surface reduite : %dx%d pour un ecran de %dx%d", l2, h2, sNkReelL, sNkReelH);
+		}
+	}
+	void NkAndroidTailleReelle(ANativeWindow *nw, int32 &l, int32 &h) {
+		const bool reduite = NkEchelleSurface() < 1.f;
+		l = reduite ? sNkReelL : ANativeWindow_getWidth(nw);
+		h = reduite ? sNkReelH : ANativeWindow_getHeight(nw);
+	}
+	void NkAndroidTailleFenetre(ANativeWindow *nw, int32 &l, int32 &h) {
+		l = ANativeWindow_getWidth(nw);
+		h = ANativeWindow_getHeight(nw);
+		if (NkEchelleSurface() >= 1.f) {
+			return;
+		}
+		if (l != sNkDiteL || h != sNkDiteH) { // la fenetre a change (decoupe, ecran plie, rotation) : reduire la nouvelle taille
+			NkAndroidPoserTampons(nw, 0, 0);
+		}
+		if (NkEchelleSurface() < 1.f) {
+			l = sNkTamponL;
+			h = sNkTamponH;
+		}
+	}
+
 	void NkAndroidNoterClavierReel(bool visible) {
 		sAndroidSoftKeyboardVisible = visible;
 	}
