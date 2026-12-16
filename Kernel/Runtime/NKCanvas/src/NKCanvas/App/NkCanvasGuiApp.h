@@ -55,6 +55,7 @@
 #include "NKCanvas/App/NkRihenLogo.h"
 #include "NKImage/Codecs/SVG/NkSVGCodec.h"
 #include "NKGui/Core/NkGuiContext.h"
+#include "NKPlatform/NkEnv.h" // (16/12/2026, nkora-ios-2) les contre-epreuves des polices
 
 namespace nkentseu {
 	namespace renderer {
@@ -358,9 +359,25 @@ namespace nkentseu {
 				static float32 SuggestedBodyPx(const NkLayoutInfo &lay) noexcept {
 					// La police suit la plus PETITE dimension : c'est elle qui
 					// borne la lecture, en portrait comme en paysage.
+					//
+					// (16/12/2026, nkora-ios-2) LES BORNES SONT EN POINTS, donc multipliees par la densite de l'ecran.
+					// Avant : « px < 11.f ? 11.f : (px > 34.f ? 34.f : px) », en PIXELS. Sur un iPhone 17 Pro Max
+					// (1320 pixels de large, 3 par point) la police voulue, 47,5 pixels, etait coupee a 34, soit 11 points,
+					// pendant que les boutons suivaient l'ecran : les textes ne se lisaient plus (le premier essai sur
+					// iPhone). Meme defaut sur tout telephone Android de plus de 944 pixels de large. A densite 1 (un
+					// bureau a 100 %), rien ne change. Contre-epreuve : NK_CANVAS_MUTATION=police-bornes-pixels.
 					const float32 minSide = static_cast<float32>(lay.width < lay.height ? lay.width : lay.height);
 					const float32 px = minSide * 0.036f;
-					return px < 11.f ? 11.f : (px > 34.f ? 34.f : px);
+					const float32 d = lay.density > 0.f && !MutationPolice("police-bornes-pixels") ? lay.density : 1.f;
+					const float32 bas = 11.f * d;
+					const float32 haut = 34.f * d;
+					return px < bas ? bas : (px > haut ? haut : px);
+				}
+
+				/// (nkora-ios-2) Les contre-epreuves des polices de la coquille (la meme variable que NkCanvasApp.cpp).
+				static bool MutationPolice(const char *nom) noexcept {
+					const char *m = env::GetEnvVar("NK_CANVAS_MUTATION");
+					return m != nullptr && NkString(m) == nom;
 				}
 
 				/// Rasterise le symbole embarque et le televerse. Une seule fois.
@@ -454,6 +471,11 @@ namespace nkentseu {
 					mFontBody.calageVertical = mFontTitle.calageVertical = mFontSmall.calageVertical = mCalagePolices;
 					mFontBody.calageHampes = mFontTitle.calageHampes = mFontSmall.calageHampes = mCalagePolices;
 					mFontBody.contrasteCouverture = mFontTitle.contrasteCouverture = mFontSmall.contrasteCouverture = mContrastePolices;
+					// (16/12/2026, nkora-ios-2) LA HAUTEUR UTILE, plus un carre : des polices a la taille de l'ecran demandent un
+					// atlas plus grand, et le carre de 4096 du titre coutait deja 64 Mo de memoire graphique sur un telephone.
+					// Les glyphes ne changent ni de place ni de forme (NkFontAtlas::Build). Contre-epreuve : atlas-carre.
+					mFontBody.atlas.texHauteurAjustee = mFontTitle.atlas.texHauteurAjustee = mFontSmall.atlas.texHauteurAjustee =
+						!MutationPolice("atlas-carre");
 
 					// (blueprint-refonte-3) rasterisees a leur taille PHYSIQUE (x k), puis ramenees en points
 					const float32 k = mEchelleRendu;
@@ -475,6 +497,11 @@ namespace nkentseu {
 						logger.Warn("[nkcanvasgui] aucune police chargee — les textes seront absents");
 					}
 					mLoadedPx = bodyPx;
+					// (16/12/2026, nkora-ios-2) la taille vraie et l'ecran, au journal : ce que lisent le banc des textes
+					// (Tests/agents_14-10/banc_textes_ecran.sh) et l'essai sur iPhone (.github/scripts/essai-ios.sh).
+					logger.Info("[nkcanvasgui] polices : corps {0} px, ecran {1} x {2}, densite {3} (atlas {4}x{5}, {6}x{7}, {8}x{9})",
+								bodyPx * k, Layout().width, Layout().height, Layout().density, mFontBody.atlasW, mFontBody.atlasH,
+								mFontTitle.atlasW, mFontTitle.atlasH, mFontSmall.atlasW, mFontSmall.atlasH);
 
 					// Le logo suit les polices : meme backend, meme instant de
 					// disponibilite. Il ne depend PAS de la taille demandee, donc il

@@ -1,5 +1,5 @@
 # =============================================================================
-# essai-ios-simulateur.yml : VOIR nos applications s'ouvrir sur un iPhone (simulateur), (16/12/2026, nkora-ios-1)
+# essai-ios-simulateur.yml : VOIR nos applications s'ouvrir sur un iPhone (simulateur), (16/12/2026, nkora-ios-1 puis 2)
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #
 # À LA MAIN seulement : gh workflow run essai-ios-simulateur.yml --ref main -f jenga_ref=lot/ios-app
@@ -114,6 +114,8 @@ jobs:
       # verifie sur Windows le 16/12/2026 ; l'image 3 doit dire « Aux noirs de jouer ».
       - name: Ouvrir NkDames
         if: ${{ !cancelled() }}
+        env:
+          POLICE_PAR_ECRAN: "1"
         run: |
           test -d apps/NkDames.app || { echo "::error::pas de NkDames.app"; exit 1; }
           bash .github/scripts/essai-ios.sh apps/NkDames.app essai/images NkDames \
@@ -121,6 +123,8 @@ jobs:
 
       - name: Ouvrir NkLudo
         if: ${{ !cancelled() }}
+        env:
+          POLICE_PAR_ECRAN: "1"
         run: |
           test -d apps/NkLudo.app || { echo "::error::pas de NkLudo.app"; exit 1; }
           bash .github/scripts/essai-ios.sh apps/NkLudo.app essai/images NkLudo \

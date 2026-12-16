@@ -12,11 +12,17 @@
 #   4. revenir : le MÊME processus, et une image            -> 5-retour.png
 # Chaque étape continue après une étape rouge : une machine Mac s'attend longtemps, un essai doit tout apprendre.
 # Sortie : les images, les journaux de l'application, bilan.tsv (une ligne par vérification). Code 1 si une est rouge.
+# Réglages (variables) : ATTENTE_PAGE (secondes avant l'image 2, 8 par défaut), ATTENTE_PARTIE (entre 2 et 3, 11),
+# POLICE_PAR_ECRAN=1 (la police de la coquille doit valoir 3,6 % du petit côté : les jeux de plateau),
+# APPAREILS (« petit grand » par défaut ; un seul coûte deux fois moins de minutes),
+# MOTS_1 et MOTS_2 (ce que le journal de la première et de la seconde ouverture doit dire, séparé par « | » : un jeu
+# d'Unkeny y écrit ce que ses scripts ont fait, par exemple une sauvegarde relue).
 # Aucune commande d'Apple ne touche l'écran : le toucher est joué par l'application (NkCanvasApp, --toucher=).
 # =============================================================================
 set -u
 APP="${1:?App.app}"; SORTIE="${2:?dossier de sortie}"; NOM="${3:?nom}"; shift 3
 ICI=$(cd "$(dirname "$0")" && pwd)
+PLISTBUDDY="${PLISTBUDDY:-/usr/libexec/PlistBuddy}" # factice sans Mac : banc-essai-ios.sh
 mkdir -p "$SORTIE"; SORTIE=$(cd "$SORTIE" && pwd)
 BILAN="$SORTIE/bilan.tsv"
 [ -f "$BILAN" ] || printf 'application\tappareil\tverification\tverdict\tdetail\n' > "$BILAN"
@@ -31,30 +37,49 @@ borne() { # borne <secondes> <commande...> : macOS n'a pas « timeout »
 	perl -e 'alarm shift; exec @ARGV or exit 127' "$@"
 }
 
-ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist" 2>/dev/null)
-EXE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist" 2>/dev/null)
+ID=$("$PLISTBUDDY" -c 'Print CFBundleIdentifier' "$APP/Info.plist" 2>/dev/null)
+EXE=$("$PLISTBUDDY" -c 'Print CFBundleExecutable' "$APP/Info.plist" 2>/dev/null)
 [ -n "$ID" ] && [ -n "$EXE" ] || { dire - "Info.plist" ROUGE "illisible dans $APP"; exit 1; }
 for cle in UILaunchScreen MinimumOSVersion UISupportedInterfaceOrientations; do
-	if /usr/libexec/PlistBuddy -c "Print $cle" "$APP/Info.plist" > /dev/null 2>&1; then dire - "Info.plist $cle" VERT présente
+	if "$PLISTBUDDY" -c "Print $cle" "$APP/Info.plist" > /dev/null 2>&1; then dire - "Info.plist $cle" VERT présente
 	else dire - "Info.plist $cle" ROUGE absente; fi
 done
 file "$APP/$EXE" | sed 's/^/    /'
 
-# Le système le plus récent installé ici (identifiant, par exemple com.apple.CoreSimulator.SimRuntime.iOS-26-5).
-SYSTEME=$(xcrun simctl list runtimes -j | python3 -c '
-import json, sys
-r = [x for x in json.load(sys.stdin)["runtimes"] if x.get("isAvailable") and x["identifier"].split(".")[-1].startswith("iOS-")]
-r.sort(key=lambda x: [int(n) for n in x["version"].split(".")])
-print(r[-1]["identifier"] if r else "")')
-[ -n "$SYSTEME" ] || { dire - "simulateur iOS" ROUGE "aucun système iOS installé"; exit 1; }
+# Le téléphone et le système : choisir-iphone.py (16/12/2026, nkora-ios-2 ; avant : une liste fixe de modèles, dans le
+# dernier système de la liste, qui n'en acceptait aucun sur la machine xcode-27).
+LISTE="$SORTIE/simulateurs.json"
+xcrun simctl list -j > "$LISTE" 2>/dev/null
 
-creer() { # creer <nom> <types, du préféré au dernier recours...> : l'identifiant du simulateur
-	local nom="$1" t u; shift
-	for t in "$@"; do
-		u=$(xcrun simctl create "nk-$nom" "com.apple.CoreSimulator.SimDeviceType.$t" "$SYSTEME" 2>/dev/null) && [ -n "$u" ] && {
-			echo "$u $t"; return 0; }
-	done
+creer() { # creer <petit|grand> : « identifiant type système taille » du premier téléphone qui se crée ; sinon la cause
+	local t s e u cause=""
+	while IFS=$'\t' read -r t s e; do
+		u=$(xcrun simctl create "nk-$1" "$t" "$s" 2> "$SORTIE/creer-$1.err") && [ -n "$u" ] && {
+			echo "$u ${t##*.} ${s##*.} $e"; return 0; }
+		cause="$cause ${t##*.}"
+	done < <(python3 "$ICI/choisir-iphone.py" "$1" "$LISTE" 2> "$SORTIE/choisir-$1.err" | head -6)
+	echo "essayés :${cause:- aucun} ; $(cat "$SORTIE/choisir-$1.err" "$SORTIE/creer-$1.err" 2>/dev/null | tail -2 | tr '\n\t' '  ')"
 	return 1
+}
+# (16/12/2026, nkora-ios-2) LE JOURNAL DE L'APPLICATION. Le premier essai n'en avait aucun : une construction Release ne met à
+# la sortie que les erreurs, et « logs/app.log », chemin relatif, ne s'écrit nulle part dans un iPhone. NKLogger écrit
+# désormais, sur iOS, à la sortie (comme sur Android) ET dans <bac à sable>/Library/Caches/logs/app.log : on prend les deux.
+prendre_journal() { # prendre_journal <udid> <appareil> <partie 1|2> : copie le fichier du bac à sable
+	local d; d=$(borne 30 xcrun simctl get_app_container "$1" "$ID" data 2>/dev/null)
+	[ -n "$d" ] && cp "$d/Library/Caches/logs/app.log" "$SORTIE/$NOM-$2-$3-fichier.log" 2>/dev/null
+}
+octets() { if [ -f "$1" ]; then wc -c < "$1" | tr -d ' '; else echo 0; fi; }
+au_journal() { # au_journal <appareil> <mots> [partie, 2 par défaut] : les mots sont-ils à la sortie ou dans le fichier ?
+	local n="$SORTIE/$NOM-$1-${3:-2}"
+	grep -q -a -F -- "$2" "$n.log" "$n.err" "$n-fichier.log" 2>/dev/null
+}
+mots_attendus() { # mots_attendus <appareil> <partie> <mots séparés par |>
+	local mot; local -a liste=()
+	[ -n "$3" ] || return 0
+	IFS='|' read -r -a liste <<< "$3"
+	for mot in "${liste[@]}"; do
+		if au_journal "$1" "$mot" "$2"; then dire "$1" "ouverture $2 : $mot" VERT oui; else dire "$1" "ouverture $2 : $mot" ROUGE "absent du journal"; fi
+	done
 }
 photo() { # photo <udid> <appareil> <étape> <verification>
 	local f="$SORTIE/$NOM-$2-$3.png" r
@@ -66,11 +91,11 @@ vivant() { # vivant <udid> : le numéro du processus de l'application, vide s'il
 	xcrun simctl spawn "$1" launchctl list 2>/dev/null | awk -v id="$ID" 'index($3, id) && $1 != "-" { print $1; exit }'
 }
 
-un_appareil() { # un_appareil <petit|grand> <types...>
-	local a="$1" u t paire p1 p2; shift
-	paire=$(creer "$a" "$@") || { dire "$a" "créer le simulateur" ROUGE "aucun type : $*"; return; }
-	u=${paire%% *}; t=${paire##* }
-	dire "$a" "créer le simulateur" INFO "$t, $SYSTEME"
+un_appareil() { # un_appareil <petit|grand>
+	local a="$1" u t paire p1 p2 o f
+	paire=$(creer "$a") || { dire "$a" "créer le simulateur" ROUGE "$paire"; return; }
+	u=${paire%% *}; t=${paire#* }
+	dire "$a" "créer le simulateur" INFO "$t"
 	xcrun simctl boot "$u" 2>&1 | sed 's/^/    /'
 	if ! borne 420 xcrun simctl bootstatus "$u" -b > /dev/null 2>&1; then dire "$a" "allumer" ROUGE "pas prêt en 7 minutes"; fi
 	sleep 10
@@ -83,18 +108,17 @@ un_appareil() { # un_appareil <petit|grand> <types...>
 	photo "$u" "$a" 1-accueil "l'accueil"
 	p1=$(vivant "$u")
 	if [ -n "$p1" ]; then dire "$a" "vivant après 12 s" VERT "processus $p1"; else dire "$a" "vivant après 12 s" ROUGE "l'application s'est fermée"; fi
+	prendre_journal "$u" "$a" 1
 	xcrun simctl terminate "$u" "$ID" > /dev/null 2>&1
 
 	# 2. une page, un toucher joué (les options du script), puis la partie
 	borne 90 xcrun simctl launch --stdout="$SORTIE/$NOM-$a-2.log" --stderr="$SORTIE/$NOM-$a-2.err" "$u" "$ID" ${OPTIONS[@]+"${OPTIONS[@]}"} 2>&1 | sed 's/^/    /'
-	sleep 8 # l'ecran d'ouverture de Rihen passe d'abord ; les touchers viennent apres 12 s
+	sleep "${ATTENTE_PAGE:-8}" # l'ecran d'ouverture de Rihen passe d'abord ; les touchers viennent apres 12 s
 	photo "$u" "$a" 2-page "une page (avant le toucher)"
-	sleep 11
+	sleep "${ATTENTE_PARTIE:-11}"
 	photo "$u" "$a" 3-partie "une partie (après le toucher)"
 	if cmp -s "$SORTIE/$NOM-$a-2-page.png" "$SORTIE/$NOM-$a-3-partie.png"; then dire "$a" "le toucher change l'image" ROUGE "deux captures identiques"
 	else dire "$a" "le toucher change l'image" VERT "les deux captures diffèrent"; fi
-	if grep -q -- '--toucher : pose' "$SORTIE/$NOM-$a-2.log" "$SORTIE/$NOM-$a-2.err" 2>/dev/null; then dire "$a" "le toucher est parti" VERT "au journal"
-	else dire "$a" "le toucher est parti" INFO "pas au journal (les options sont-elles arrivées ?)"; fi
 
 	# 3. l'arrière-plan : les Réglages passent devant, puis on rappelle l'application (sans la tuer)
 	p1=$(vivant "$u")
@@ -107,10 +131,27 @@ un_appareil() { # un_appareil <petit|grand> <types...>
 	p2=$(vivant "$u")
 	if [ -n "$p1" ] && [ "$p1" = "$p2" ]; then dire "$a" "même processus au retour" VERT "$p1"
 	else dire "$a" "même processus au retour" ROUGE "avant ${p1:-mort}, après ${p2:-mort}"; fi
-	for mot in "arriere-plan : rendu suspendu" "retour au premier plan"; do
-		if grep -q "$mot" "$SORTIE/$NOM-$a-2.log" "$SORTIE/$NOM-$a-2.err" 2>/dev/null; then dire "$a" "journal : $mot" VERT oui
-		else dire "$a" "journal : $mot" ROUGE absent; fi
+	# 4. le journal : d'abord qu'il EXISTE (un journal vide rend rouge, il ne rend pas les lignes suivantes muettes)
+	prendre_journal "$u" "$a" 2
+	o=$(octets "$SORTIE/$NOM-$a-2.log"); f=$(octets "$SORTIE/$NOM-$a-2-fichier.log")
+	if [ "$o" -gt 0 ] && [ "$f" -gt 0 ]; then dire "$a" "le journal" VERT "sortie $o octets, fichier $f octets"
+	else dire "$a" "le journal" ROUGE "sortie $o octets, fichier $f octets (les deux sont attendus)"; fi
+	set -- "arriere-plan : rendu suspendu" "retour au premier plan"
+	case " ${OPTIONS[*]-} " in *" --toucher="*) set -- "--toucher : pose" "$@" ;; esac
+	for mot in "$@"; do
+		if au_journal "$a" "$mot"; then dire "$a" "journal : $mot" VERT oui; else dire "$a" "journal : $mot" ROUGE absent; fi
 	done
+	mots_attendus "$a" 1 "${MOTS_1:-}"
+	mots_attendus "$a" 2 "${MOTS_2:-}"
+	# 5. la taille des textes (le premier essai : 34 pixels au plus, deux fois trop petits sur un grand écran)
+	p1=$(cat "$SORTIE/$NOM-$a-2-fichier.log" "$SORTIE/$NOM-$a-2.log" 2>/dev/null | grep -a -o 'polices : corps .* densite [0-9.]*' | tail -1)
+	if [ "${POLICE_PAR_ECRAN:-0}" = 1 ]; then
+		p2=$(printf '%s\n' "$p1" | awk '{ c = $4 + 0; l = $7 + 0; h = $9 + 0; m = l < h ? l : h; if (m > 0) printf "%.2f", 100 * c / m }')
+		case "$p2" in 3.5[5-9]|3.6[0-5]) dire "$a" "la taille des textes" VERT "$p1 : $p2 % du petit côté" ;;
+			*) dire "$a" "la taille des textes" ROUGE "${p1:-pas au journal} : ${p2:-?} % du petit côté, 3.6 attendus" ;; esac
+	else
+		dire "$a" "la taille des textes" INFO "${p1:-pas au journal}"
+	fi
 
 	# Ce qu'iOS dit de l'application (cycle de vie par scènes, Metal, refus), borné.
 	xcrun simctl spawn "$u" log show --last 4m --style compact --predicate "process == \"$EXE\"" 2>/dev/null |
@@ -120,8 +161,8 @@ un_appareil() { # un_appareil <petit|grand> <types...>
 }
 
 OPTIONS=("$@")
-un_appareil petit iPhone-SE-3rd-generation iPhone-16e iPhone-17e
-un_appareil grand iPhone-17-Pro-Max iPhone-16-Pro-Max iPhone-17-Pro
+for appareil in ${APPAREILS:-petit grand}; do un_appareil "$appareil"; done
+rm -f "$LISTE" "$SORTIE"/creer-*.err "$SORTIE"/choisir-*.err
 
 # Les plantages : le rapport de macOS en clair (exception, pile), par l'outil qui sert deja au Mac.
 NB=$(find "$HOME/Library/Logs/DiagnosticReports" -name "$EXE*.ips" 2>/dev/null | wc -l | tr -d ' ')

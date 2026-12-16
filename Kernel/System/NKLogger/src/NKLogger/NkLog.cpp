@@ -76,7 +76,37 @@ namespace nkentseu {
 	namespace {
 
 		/// @brief Dossier des journaux, relatif au repertoire courant.
-		constexpr const char *kRunLogDirectory = "logs";
+		// (16/12/2026, nkora-ios-2) Sauf sur iOS : le repertoire courant d'une application y est « / », ou rien ne s'ecrit, et
+		// une construction Release n'ecrivait donc NULLE PART (le premier essai sur iPhone : ouverte, jouee, aucun journal).
+		// Le dossier devient <bac a sable>/Library/Caches/logs : le seul endroit ou une application peut ecrire ce qu'elle
+		// peut perdre. NK_LOG_DOSSIER le remplace partout (les bancs ; un jeu qui veut ses journaux ailleurs).
+		// Avant : constexpr const char *kRunLogDirectory = "logs";
+		constexpr const char *kRunLogDirectoryDefaut = "logs";
+
+		// ---------------------------------------------------------------------
+		// FONCTION : NkDossierDesJournaux
+		// DESCRIPTION : Le dossier des journaux, decide UNE fois par processus
+		// ---------------------------------------------------------------------
+		const char *NkDossierDesJournaux() {
+			static char dossier[1024] = {0};
+			if (dossier[0] != '\0') {
+				return dossier;
+			}
+			const char *voulu = ::getenv("NK_LOG_DOSSIER");
+			if (voulu != nullptr && voulu[0] != '\0' && ::strlen(voulu) < sizeof(dossier) - 64u) {
+				nkentseu::NkSnprintf(dossier, sizeof(dossier), "%s", voulu);
+				return dossier;
+			}
+#if defined(NKENTSEU_PLATFORM_IOS)
+			const char *bac = ::getenv("HOME");
+			if (bac != nullptr && bac[0] != '\0' && ::strlen(bac) < sizeof(dossier) - 64u) {
+				nkentseu::NkSnprintf(dossier, sizeof(dossier), "%s/Library/Caches/%s", bac, kRunLogDirectoryDefaut);
+				return dossier;
+			}
+#endif
+			nkentseu::NkSnprintf(dossier, sizeof(dossier), "%s", kRunLogDirectoryDefaut);
+			return dossier;
+		}
 
 		/// @brief Prefixe des journaux par lancement (distinct de "app.log").
 		constexpr const char *kRunLogPrefix = "app_";
@@ -84,8 +114,15 @@ namespace nkentseu {
 		/// @brief Extension des journaux.
 		constexpr const char *kRunLogSuffix = ".log";
 
-		/// @brief Journal de la course COURANTE : chemin historique, inchange.
-		constexpr const char *kCurrentRunLogPath = "logs/app.log";
+		/// @brief Journal de la course COURANTE : chemin historique, inchange (« logs/app.log », dans le dossier ci-dessus).
+		// Avant (16/12/2026, nkora-ios-2) : constexpr const char *kCurrentRunLogPath = "logs/app.log";
+		const char *NkCheminJournalCourant() {
+			static char chemin[1088] = {0};
+			if (chemin[0] == '\0') {
+				nkentseu::NkSnprintf(chemin, sizeof(chemin), "%s/app.log", NkDossierDesJournaux());
+			}
+			return chemin;
+		}
 
 		/// @brief Nombre de journaux par lancement conserves par defaut.
 		/// @note Un COMPTE, et non un age : un age ne borne rien (les six
@@ -152,9 +189,9 @@ namespace nkentseu {
 			::localtime_r(&now, &local);
 #endif
 
-			char buffer[kRunLogNameCapacity] = {0};
+			char buffer[1024 + kRunLogNameCapacity] = {0}; // (nkora-ios-2) le bac a sable d'iOS fait deja 200 signes ; avant : 256
 			nkentseu::NkSnprintf(buffer, sizeof(buffer), "%s/%s%04d-%02d-%02d_%02d%02d%02d_%lu%s",
-					   kRunLogDirectory, kRunLogPrefix, local.tm_year + 1900, local.tm_mon + 1,
+					   NkDossierDesJournaux(), kRunLogPrefix, local.tm_year + 1900, local.tm_mon + 1,
 					   local.tm_mday, local.tm_hour, local.tm_min, local.tm_sec,
 					   NkCurrentProcessId(), kRunLogSuffix);
 
@@ -207,8 +244,8 @@ namespace nkentseu {
 
 #if defined(_WIN32)
 			// Windows : parcours via FindFirstFile/FindNextFile
-			char pattern[kRunLogNameCapacity] = {0};
-			nkentseu::NkSnprintf(pattern, sizeof(pattern), "%s\\%s*%s", kRunLogDirectory, kRunLogPrefix,
+			char pattern[1024 + kRunLogNameCapacity] = {0}; // (nkora-ios-2) avant : 256
+			nkentseu::NkSnprintf(pattern, sizeof(pattern), "%s\\%s*%s", NkDossierDesJournaux(), kRunLogPrefix,
 					   kRunLogSuffix);
 
 			WIN32_FIND_DATAA findData{};
@@ -244,7 +281,7 @@ namespace nkentseu {
 			(void)::FindClose(handle);
 #else
 			// POSIX : parcours via opendir/readdir
-			DIR *dir = ::opendir(kRunLogDirectory);
+			DIR *dir = ::opendir(NkDossierDesJournaux());
 
 			// Dossier absent : rien a compter, rien a purger
 			if (dir == nullptr) {
@@ -306,8 +343,8 @@ namespace nkentseu {
 					break;
 				}
 
-				char fullPath[kRunLogNameCapacity * 2] = {0};
-				nkentseu::NkSnprintf(fullPath, sizeof(fullPath), "%s/%s", kRunLogDirectory, oldest);
+				char fullPath[1024 + kRunLogNameCapacity] = {0}; // (nkora-ios-2) avant : 512
+				nkentseu::NkSnprintf(fullPath, sizeof(fullPath), "%s/%s", NkDossierDesJournaux(), oldest);
 
 				// Echec (fichier verrouille par un autre processus, permissions)
 				// : on n'insiste pas. Un journal en trop ne casse rien ; une
@@ -535,7 +572,9 @@ namespace nkentseu {
 
 		// --- 2. Le puits console ---------------------------------------------
 		// Niveau par defaut du puits, selon la configuration de compilation.
-#if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
+		// (16/12/2026, nkora-ios-2) iOS comme Android, et pour la meme raison : sur un telephone il n'y a pas de console a
+		// polluer. La sortie standard y est celle de Xcode, ou le fichier de « simctl launch --stdout= » : vide jusqu'ici.
+#if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_IOS)
 		NkLogLevel niveauConsole = NkLogLevel::NK_DEBUG;
 #elif defined(NDEBUG)
 		NkLogLevel niveauConsole = NkLogLevel::NK_ERROR;
@@ -608,7 +647,7 @@ namespace nkentseu {
 		AddSink(runSink);
 
 		// (b) Journal courant : chemin historique, remis a zero a chaque lancement
-		memory::NkSharedPtr<NkISink> fileSink(new NkFileSink(kCurrentRunLogPath, /*truncate*/ true));
+		memory::NkSharedPtr<NkISink> fileSink(new NkFileSink(NkCheminJournalCourant(), /*truncate*/ true));
 		fileSink->SetLevel(niveauFichier);
 		fileSink->SetPattern(NkLoggerFormatter::NK_DEFAULT_PATTERN); // Pattern lisible
 		AddSink(fileSink);
@@ -628,7 +667,7 @@ namespace nkentseu {
 		const bool banniereForcee = NkEnvEstVrai("NK_LOG_BANNER");
 		if (!NkEnvEstVrai("NK_LOG_QUIET") && (banniereForcee || NkStderrEstUneConsole())) {
 			char chemin[1024] = {0};
-			NkCheminAbsolu(kCurrentRunLogPath, chemin, sizeof(chemin));
+			NkCheminAbsolu(NkCheminJournalCourant(), chemin, sizeof(chemin));
 
 			char ligne[2048] = {0};
 			nkentseu::NkSnprintf(

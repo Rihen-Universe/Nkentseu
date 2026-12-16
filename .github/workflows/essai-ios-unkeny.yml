@@ -1,0 +1,223 @@
+# =============================================================================
+# essai-ios-unkeny.yml : un PETIT JEU D'UNKENY sur un iPhone (simulateur), (16/12/2026, nkora-ios-2)
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+#
+# À LA MAIN seulement : gh workflow run essai-ios-unkeny.yml --ref main -f jenga_ref=lot/ios-app
+#
+# Le flux est public, Unkeny ne l'est pas. Il lit cinq dépôts privés par des clés de déploiement EN LECTURE SEULE, une par
+# dépôt, rangées dans les secrets de CE dépôt (Settings, Secrets and variables, Actions) :
+#   NKEDITORKIT_DEPLOY_KEY (existe déjà), NKBLUEPRINT_DEPLOY_KEY, UNKENY_DEPLOY_KEY, UNKENYEDITOR_DEPLOY_KEY,
+#   UNKENYPLAYER_DEPLOY_KEY.
+# CE QUI SORT : les images d'un petit jeu fait pour l'essai (une étoile à toucher), ce que ce jeu écrit à son journal, le
+# bilan, et pour une construction ratée les messages d'erreur sans les lignes de code (.github/scripts/journal-public.sh).
+# CE QUI NE SORT PAS : aucune ligne de code, aucun journal entier, aucune application (.app), rien de NKORA.
+# Ce fichier n'a ni « pull_request » ni « push » : les secrets ne servent qu'à un lancement fait par Rihen.
+#
+# Deux voies, pour tout apprendre d'un lancement :
+#   A. le chemin de NKORA : l'éditeur construit sur Mac, il fabrique le petit jeu et l'exporte pour iOS ;
+#   B. sans l'éditeur : le joueur d'Unkeny seul, avec les données du même jeu cuites à l'avance. Si A échoue parce que
+#      l'éditeur ne se construit pas sur Mac, B dit quand même si un jeu d'Unkeny vit sur un iPhone.
+# =============================================================================
+name: essai-ios-unkeny
+
+on:
+  workflow_dispatch:
+    inputs:
+      jenga_ref:
+        description: "Ref de Jenga à la place du tag v<JENGA_VERSION> (vide = .github/JENGA_REF, sinon le tag)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: essai-ios-unkeny-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  petit-jeu:
+    name: Petit jeu (${{ matrix.machine }})
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 150
+    continue-on-error: ${{ matrix.facultatif }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - machine: macos-latest
+            facultatif: false
+          - machine: xcode-27
+            facultatif: true
+    env:
+      NK_ENABLE_VULKAN: "0"
+      NK_FENETRE_CACHEE: "1"
+      NK_SANS_NAVIGATEUR: "1"
+      PYTHONPATH: ${{ github.workspace }}/jenga-src
+      JENGA_REF_FORCEE: ${{ inputs.jenga_ref }}
+      ESSAI: Applications/UnkenyEditor/tools/essai_iphone
+    steps:
+      - name: Depot Nkentseu (les sous-modules publics)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      # Chaque clé ouvre UN dépôt, en lecture ; elles sont effacées à la fin de l'étape, réussie ou non. On n'écrit que le
+      # début du numéro de commit : le titre d'un commit privé n'a rien à faire dans un journal public.
+      - name: Les depots prives d'Unkeny (cles de deploiement, lecture)
+        env:
+          CLE_NKEDITORKIT: ${{ secrets.NKEDITORKIT_DEPLOY_KEY }}
+          CLE_NKBLUEPRINT: ${{ secrets.NKBLUEPRINT_DEPLOY_KEY }}
+          CLE_UNKENY: ${{ secrets.UNKENY_DEPLOY_KEY }}
+          CLE_UNKENYEDITOR: ${{ secrets.UNKENYEDITOR_DEPLOY_KEY }}
+          CLE_UNKENYPLAYER: ${{ secrets.UNKENYPLAYER_DEPLOY_KEY }}
+        run: |
+          set -eu
+          manque=""
+          for c in NKEDITORKIT NKBLUEPRINT UNKENY UNKENYEDITOR UNKENYPLAYER; do
+            v="CLE_$c"; [ -n "${!v}" ] || manque="$manque ${c}_DEPLOY_KEY"
+          done
+          [ -z "$manque" ] || { echo "::error::secrets absents :$manque"; exit 1; }
+          CLES=$(mktemp -d); chmod 700 "$CLES"; trap 'rm -rf "$CLES"' EXIT
+          ssh-keyscan -t ed25519 github.com > "$CLES/connus" 2>/dev/null
+          # L'empreinte publiée par GitHub (docs.github.com, « GitHub's SSH key fingerprints ») : sinon, on s'arrête.
+          ssh-keygen -lf "$CLES/connus" | grep -q 'SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU' || { echo "::error::cle de github.com inattendue"; exit 1; }
+          ouvrir() { # ouvrir <chemin> <depot> <variable de la cle>
+            printf '%s\n' "${!3}" > "$CLES/cle"; chmod 600 "$CLES/cle"
+            git submodule init -- "$1" > /dev/null
+            git config "submodule.$1.url" "git@github.com:Rihen-Universe/$2.git"
+            GIT_SSH_COMMAND="ssh -i $CLES/cle -o IdentitiesOnly=yes -o UserKnownHostsFile=$CLES/connus" \
+              git submodule update --init --checkout -- "$1" > /dev/null 2>&1 || { echo "::error::$2 : illisible avec sa cle"; exit 1; }
+            rm -f "$CLES/cle"
+            echo "$2 : $(git -C "$1" rev-parse --short HEAD)"
+          }
+          ouvrir Engine/NKEditorKit NKEditorKit CLE_NKEDITORKIT
+          ouvrir Kernel/Blueprint NKBlueprint CLE_NKBLUEPRINT
+          ouvrir Engine/Unkeny Unkeny CLE_UNKENY
+          ouvrir Applications/UnkenyEditor UnkenyEditor CLE_UNKENYEDITOR
+          ouvrir Applications/UnkenyPlayer UnkenyPlayer CLE_UNKENYPLAYER
+
+      - name: Version de Jenga exigee
+        id: jenga-version
+        run: |
+          V=$(grep -v '^#' config/JENGA_VERSION | tr -d '[:space:]')
+          test -n "$V" || { echo "::error::JENGA_VERSION vide ou introuvable"; exit 1; }
+          bash .github/scripts/ref-jenga.sh "$V" "${JENGA_REF_FORCEE:-}"
+
+      - name: Depot Jenga (public)
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: ${{ steps.jenga-version.outputs.ref }}
+          path: jenga-src
+
+      - name: La machine
+        run: |
+          set +e
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          python3 --version
+          mkdir -p essai prives apps
+          printf 'voie\tetape\tcode\tsecondes\n' > essai/constructions.tsv
+
+      - name: B. Le joueur d'Unkeny seul, pour le simulateur
+        run: |
+          set +e
+          t0=$(date +%s)
+          python3 -m Jenga build --target UnkenyPlayer --config Release --platform iossimulator-arm64 --no-daemon > prives/joueur.log 2>&1
+          rc=$?; grep -q -E 'BUILD FAILED|\] Build failed\.' prives/joueur.log && rc=1
+          printf 'B\tjoueur\t%s\t%s\n' "$rc" "$(( $(date +%s) - t0 ))" >> essai/constructions.tsv
+          if [ "$rc" -ne 0 ]; then bash .github/scripts/journal-public.sh prives/joueur.log | tee essai/B-joueur.txt; exit 1; fi
+          APP=$(find Build/Bin -type d -name UnkenyPlayer.app | head -1)
+          [ -n "$APP" ] || { echo "::error::pas de UnkenyPlayer.app"; exit 1; }
+          cp -R "$APP" apps/PetitJeuB.app
+          # Les données du jeu à côté de l'exécutable, là où le joueur les cherche (l'éditeur fait de même).
+          rm -rf apps/PetitJeuB.app/assets && cp -R "$ESSAI/assets" apps/PetitJeuB.app/assets
+          codesign --force --sign - apps/PetitJeuB.app > /dev/null 2>&1
+
+      - name: A. L'editeur d'Unkeny (macOS)
+        id: editeur
+        if: ${{ !cancelled() }}
+        run: |
+          set +e
+          t0=$(date +%s)
+          python3 -m Jenga build --target UnkenyEditor --config Release --no-daemon > prives/editeur.log 2>&1
+          rc=$?; grep -q -E 'BUILD FAILED|\] Build failed\.' prives/editeur.log && rc=1
+          printf 'A\tediteur\t%s\t%s\n' "$rc" "$(( $(date +%s) - t0 ))" >> essai/constructions.tsv
+          [ "$rc" -eq 0 ] || { bash .github/scripts/journal-public.sh prives/editeur.log | tee essai/A-editeur.txt; exit 1; }
+
+      - name: A. Le petit jeu, fabrique puis exporte par l'editeur
+        if: ${{ !cancelled() && steps.editeur.outcome == 'success' }}
+        run: |
+          set +e
+          EDITEUR=$(find Build/Bin -type f -name UnkenyEditor -path "*Release*" | head -1)
+          [ -n "$EDITEUR" ] || { echo "::error::UnkenyEditor introuvable"; exit 1; }
+          t0=$(date +%s)
+          bash "$ESSAI/petit_jeu.sh" "$EDITEUR" "$RUNNER_TEMP/PetitJeu" > prives/fabriquer.log 2>&1; rc=$?
+          printf 'A\tfabriquer le jeu\t%s\t%s\n' "$rc" "$(( $(date +%s) - t0 ))" >> essai/constructions.tsv
+          # Les lignes du canal de commandes ne parlent que de ce petit jeu.
+          [ "$rc" -eq 0 ] || { grep -a '^\[commandes\]' prives/fabriquer.log | tail -8 | tee essai/A-fabriquer.txt; exit 1; }
+          t0=$(date +%s)
+          "$EDITEUR" --projet="$RUNNER_TEMP/PetitJeu" --construire=ios-simulateur --profil=expedition \
+            --sortie="$RUNNER_TEMP/export" > prives/exporter.log 2>&1; rc=$?
+          printf 'A\texporter\t%s\t%s\n' "$rc" "$(( $(date +%s) - t0 ))" >> essai/constructions.tsv
+          APP=$(find "$RUNNER_TEMP/export" -type d -name "*.app" | head -1)
+          if [ "$rc" -ne 0 ] || [ -z "$APP" ]; then
+            find "$RUNNER_TEMP/export" -name construire.log -exec cat {} + > prives/export-jenga.log 2>/dev/null
+            { grep -a -E 'IMPOSSIBLE|ILLISIBLE|ECHEC|chec' prives/exporter.log | cut -c1-200 | head -10
+              bash .github/scripts/journal-public.sh prives/export-jenga.log; } | tee essai/A-exporter.txt
+            exit 1
+          fi
+          cp -R "$APP" apps/PetitJeuA.app
+
+      # Les deux touchers sont sur l'étoile, au milieu de l'écran : la troisième image doit dire « Touches : 2 », et la
+      # seconde ouverture « Ouverture 2 » (la sauvegarde de la première, relue).
+      - name: Ouvrir le petit jeu, voie B
+        if: ${{ !cancelled() }}
+        env:
+          MOTS_1: "petit jeu : ouverture 1, sauvegarde ecrite"
+          MOTS_2: "petit jeu : ouverture 2, sauvegarde ecrite|petit jeu : touche 2"
+        run: |
+          test -d apps/PetitJeuB.app || { echo "::error::pas de voie B"; exit 1; }
+          bash .github/scripts/essai-ios.sh apps/PetitJeuB.app essai/images PetitJeuB --toucher=12,0.5,0.498 --toucher=14,0.5,0.498
+
+      - name: Ouvrir le petit jeu, voie A
+        if: ${{ !cancelled() }}
+        env:
+          MOTS_1: "petit jeu : ouverture 1, sauvegarde ecrite"
+          MOTS_2: "petit jeu : ouverture 2, sauvegarde ecrite|petit jeu : touche 2"
+        run: |
+          test -d apps/PetitJeuA.app || { echo "::error::pas de voie A"; exit 1; }
+          bash .github/scripts/essai-ios.sh apps/PetitJeuA.app essai/images PetitJeuA --toucher=12,0.5,0.498 --toucher=14,0.5,0.498
+
+      - name: Le bilan
+        if: ${{ always() }}
+        run: |
+          { echo "### Constructions"; echo '```'; cat essai/constructions.tsv 2>/dev/null; echo '```'
+            echo "### Essai"; echo '```'; cat essai/images/bilan.tsv 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # Chaque ligne du journal d'Unkeny porte « [Fichier.cpp:ligne in Fonction] » : on garde la phrase, pas l'endroit. Une
+      # pile de plantage nomme les fonctions : c'est la seule chose d'Unkeny qui peut sortir, et seulement s'il plante.
+      - name: Nettoyer les journaux du petit jeu
+        if: ${{ always() }}
+        run: |
+          set +e
+          find essai -type f \( -name '*.log' -o -name '*.err' \) -print0 | while IFS= read -r -d '' f; do
+            perl -i -pe 's/\s*\[[\w.]+\.(?:c|cpp|h|hpp|m|mm):\d+(?: in [^\]]*)?\]\s*(?:->)?//g' "$f"
+          done
+          grep -r -l -a -E '\.(cpp|mm|h):[0-9]+' essai --include='*.log' --include='*.err' | while IFS= read -r f; do
+            echo "retire de l'artefact : $f"; rm -f "$f"
+          done
+          exit 0
+
+      # « prives/ » (les journaux entiers) et « apps/ » (les applications) restent sur la machine.
+      - name: Artefact (images, journal du petit jeu, bilan)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: essai-ios-unkeny-${{ matrix.machine }}
+          path: essai/
+          if-no-files-found: warn
+          retention-days: 7
