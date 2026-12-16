@@ -71,6 +71,10 @@
 	path = Applications/NKCraft
 	url = https://github.com/Rihen-Universe/NKCraft.git
 	update = none
+[submodule "Applications/NKLettering"]
+	path = Applications/NKLettering
+	url = https://github.com/Rihen-Universe/NKLettering.git
+	update = none
 [submodule "Applications/NKScena"]
 	path = Applications/NKScena
 	url = https://github.com/Rihen-Universe/NKScena.git

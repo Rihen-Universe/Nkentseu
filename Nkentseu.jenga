@@ -1182,6 +1182,9 @@ with workspace("Nkentseu", location="."):
     # remplie. `--selftest` : le banc sans fenetre (Applications/NKScena/ROADMAP.md).
     with includeprive("Applications/NKScena/NKScena.jenga"):
         pass
+    # NKLettering (16/12/2026) : notre application de création de polices.
+    with includeprive("Applications/NKLettering/NKLettering.jenga"):
+        pass
 
     with include("Applications/ImGuiRef/ImGuiRef.jenga"):
         pass
