@@ -865,6 +865,10 @@ with workspace("Nkentseu", location="."):
     with includeprive("Kernel/AI/Applications/NKLLMInferTest/NKLLMInferTest.jenga"):
         pass
 
+    # (10/12/2026) NKInfer fait tourner gemma4 (Nemotron 3.5 Bolt E4B) : autotest et banc contre Ollama.
+    with includeprive("Kernel/AI/Applications/NKBoltAsk/NKBoltAsk.jenga"):
+        pass
+
     with includeprive("Kernel/AI/Applications/NKQwenTokenizerTest/NKQwenTokenizerTest.jenga"):
         pass
 
