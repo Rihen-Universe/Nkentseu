@@ -63,16 +63,27 @@ namespace nkentseu {
 
 		// Sur iOS, pumper la CFRunLoop en mode non-bloquant pour traiter
 		// les callbacks UIKit en attente (timers, sources réseau, etc.)
-		CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.0, TRUE);
-
-		// Vérifier les demandes de fermeture venant de l'AppDelegate
-		uint32 count = NkWESystem::Instance().GetWindowCount();
-		for (uint32 i = 0; i < count; ++i) {
-			NkWindow *w = NkWESystem::Instance().GetWindowAt(i);
-			if (!w)
-				continue;
-			// Pas de wantsClose sur iOS (le système gère le cycle de vie)
+		//
+		// (16/12/2026, nkora-ios-1) TANT QU'IL Y EN A, et non un seul par image : avec TRUE, CFRunLoopRunInMode revient
+		// après UNE source traitée ; un glissement du doigt (plusieurs touchers par image sur un écran à 120 Hz) prenait
+		// du retard. Bornée : une source bavarde ne doit pas retenir l'image. La seconde boucle est le mode où UIKit
+		// livre les touchers pendant un défilement système (clavier, centre de notifications). La réserve d'objets
+		// (@autoreleasepool) rend à chaque image ce que UIKit y dépose : la boucle du jeu ne revient jamais à celle du
+		// système, qui le ferait sinon. Avant : CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.0, TRUE);
+		@autoreleasepool {
+			const int32 kMaxSources = 64;
+			for (int32 i = 0; i < kMaxSources; ++i) {
+				if (CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.0, TRUE) != kCFRunLoopRunHandledSource) {
+					break;
+				}
+			}
+			for (int32 i = 0; i < kMaxSources; ++i) {
+				if (CFRunLoopRunInMode((CFStringRef)UITrackingRunLoopMode, 0.0, TRUE) != kCFRunLoopRunHandledSource) {
+					break;
+				}
+			}
 		}
+		// Pas de demande de fermeture à relever ici : sur iOS, c'est le système qui ferme (NkAppleMobileMain.mm).
 
 		mPumping = false;
 	}

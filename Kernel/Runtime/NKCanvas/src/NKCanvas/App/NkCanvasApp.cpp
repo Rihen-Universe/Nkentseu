@@ -21,6 +21,7 @@
 
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkKeyboardEvent.h"
+#include "NKEvent/NkTouchEvent.h"
 #include "NKEvent/NkWindowEvent.h"
 #include "NKLogger/NkLog.h"
 #include "NKPlatform/NkEnv.h"
@@ -62,6 +63,74 @@ namespace nkentseu {
 			return m != nullptr && NkString(m) == nom;
 		}
 
+		// (16/12/2026, nkora-ios-1) --toucher=S,X,Y : UN TOUCHER JOUE PAR L'APPLICATION ELLE-MEME, S secondes apres
+		// l'ouverture, en (X, Y) de 0 a 1 dans la fenetre, leve 0,12 s plus tard. Repetable (16 au plus). Il entre par la
+		// file d'evenements, comme un vrai doigt. Pour les bancs sans main ni outil exterieur : le simulateur d'iPhone de
+		// GitHub, ou aucune commande d'Apple ne touche l'ecran. Contre-epreuve : NK_CANVAS_MUTATION=toucher_ignore.
+		namespace {
+			struct NkToucherJoue {
+					float32 seconde = 0.f, x = 0.f, y = 0.f;
+					bool pose = false, leve = false;
+			};
+			constexpr uint32 kMaxTouchersJoues = 16u;
+			NkToucherJoue gTouchersJoues[kMaxTouchersJoues];
+			uint32 gNbTouchersJoues = 0u;
+
+			bool LireToucherJoue(const NkString &valeur) {
+				float32 v[3] = {0.f, 0.f, 0.f};
+				NkString reste = valeur;
+				uint32 k = 0u;
+				while (k < 3u && reste.Size() > 0) {
+					const int32 virgule = reste.Find(",");
+					v[k++] = (virgule >= 0 ? NkString(reste.SubStr(0, static_cast<uint32>(virgule))) : reste).ToFloat32();
+					reste = virgule >= 0 ? NkString(reste.SubStr(static_cast<uint32>(virgule) + 1u)) : NkString();
+				}
+				if (k != 3u || v[0] < 0.f || v[1] < 0.f || v[1] > 1.f || v[2] < 0.f || v[2] > 1.f ||
+					gNbTouchersJoues >= kMaxTouchersJoues) {
+					return false;
+				}
+				NkToucherJoue &t = gTouchersJoues[gNbTouchersJoues++];
+				t.seconde = v[0];
+				t.x = v[1];
+				t.y = v[2];
+				return true;
+			}
+
+			void JouerTouchers(NkWindow &fenetre, float32 temps) {
+				if (gNbTouchersJoues == 0u || NkCanvasMutation("toucher_ignore")) {
+					return;
+				}
+				const math::NkVec2u taille = fenetre.GetSize();
+				for (uint32 i = 0; i < gNbTouchersJoues; ++i) {
+					NkToucherJoue &t = gTouchersJoues[i];
+					const bool poser = !t.pose && temps >= t.seconde;
+					const bool lever = t.pose && !t.leve && temps >= t.seconde + 0.12f;
+					if (!poser && !lever) {
+						continue;
+					}
+					NkTouchPoint p;
+					p.id = 1000u + i; // jamais l'identifiant d'un vrai doigt du meme instant
+					p.normalX = t.x;
+					p.normalY = t.y;
+					p.clientX = p.screenX = t.x * static_cast<float32>(taille.x);
+					p.clientY = p.screenY = t.y * static_cast<float32>(taille.y);
+					p.pressure = 1.f;
+					if (poser) {
+						t.pose = true;
+						p.phase = NkTouchPhase::NK_TOUCH_PHASE_BEGAN;
+						NkTouchBeginEvent e(&p, 1u);
+						NkEvents().Enqueue_Public(e, fenetre.GetId());
+						logger.Info("[nkcanvasapp] --toucher : pose en ({0}, {1}) a {2} s", p.clientX, p.clientY, temps);
+					} else {
+						t.leve = true;
+						p.phase = NkTouchPhase::NK_TOUCH_PHASE_ENDED;
+						NkTouchEndEvent e(&p, 1u);
+						NkEvents().Enqueue_Public(e, fenetre.GetId());
+					}
+				}
+			}
+		} // namespace
+
 		// =====================================================================
 		// Execute — l'ordre des etapes est le livrable, pas un detail
 		// =====================================================================
@@ -89,6 +158,10 @@ namespace nkentseu {
 					mCapturePath = a.SubStr(10);
 				} else if (a.StartsWith("--capture-frame=")) {
 					mCaptureFrame = NkString(a.SubStr(16)).ToInt32();
+				} else if (a.StartsWith("--toucher=")) {
+					if (!LireToucherJoue(NkString(a.SubStr(10)))) {
+						logger.Warnf("[nkcanvasapp] %s ignoree : forme attendue SECONDES,X,Y (X et Y de 0 a 1 ; 16 au plus)\n", a.CStr());
+					}
 				} else if (a.StartsWith("--lissage=")) {
 					// (03/12/2026, antialiasing-1) --lissage=N : 0 coupe, 2/4/8 echantillons (Config().lissage)
 					mLissageLigne = NkString(a.SubStr(10)).ToInt32();
@@ -279,6 +352,7 @@ namespace nkentseu {
 				}
 
 				RefreshLayout(false);
+				JouerTouchers(mWindow, mTime); // (16/12/2026, nkora-ios-1) --toucher= ; rien sans l'option
 				PumpEvents();
 				if (!mRunning) {
 					break;
@@ -432,8 +506,12 @@ namespace nkentseu {
 			// cables et eprouves sur chaque plateforme.
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			const NkGraphicsApi defaut = NkGraphicsApi::NK_GFX_API_DX11;
+#elif defined(NKENTSEU_PLATFORM_IOS)
+			// (16/12/2026, nkora-ios-1) iOS = METAL, et lui seul : NKCanvas.jenga y exclut OpenGL et Vulkan. Le defaut
+			// etait OPENGLES, comme Android : un dorsal qui n'est pas dans le binaire, donc aucune fenetre.
+			const NkGraphicsApi defaut = NkGraphicsApi::NK_GFX_API_METAL;
 #elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_HARMONYOS) || \
-	defined(NKENTSEU_PLATFORM_IOS) || defined(NKENTSEU_ENABLE_EMSCRIPTEN)
+	defined(NKENTSEU_ENABLE_EMSCRIPTEN)
 			const NkGraphicsApi defaut = NkGraphicsApi::NK_GFX_API_OPENGLES;
 #elif defined(NKENTSEU_PLATFORM_MACOS)
 			// macOS (decision de Rihen, 2026-10-01) : Vulkan si disponible, puis

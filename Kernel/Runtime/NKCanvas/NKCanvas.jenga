@@ -226,6 +226,9 @@ with project("NKCanvas"):
     with filter("system:iOS"):
         defines([_VK_OFF] + _GLAD_DEF_OTHER)
         frameworks(["Metal", "QuartzCore"])
+        # (16/12/2026, nkora-ios-1) ARC, comme sur macOS : ces .mm sont ecrits pour lui (CFBridgingRetain /
+        # __bridge_transfer). Sans lui, un drawable etait perdu par image, et la CAMetalLayer n'en a que trois.
+        nkobjcarc()
         # Le backend Metal est en Objective-C++ (.mm) : le glob de base ne prend
         # que **.cpp, il faut donc ajouter explicitement les .mm.
         files([

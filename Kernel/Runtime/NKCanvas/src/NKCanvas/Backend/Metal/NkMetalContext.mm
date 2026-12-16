@@ -87,6 +87,10 @@ namespace nkentseu {
 #endif
 		}
 
+		// (16/12/2026, nkora-ios-1) LE PERIPHERIQUE DE LA COUCHE, quel que soit celui qui l'a creee. Celle que NKWindow
+		// prepare (surf.metalLayer) n'en a pas : sans lui, nextDrawable rend nil a chaque image, donc un ecran noir sans
+		// erreur de construction. Avant : pose seulement sur la couche creee ici.
+		layer.device = device;
 		layer.pixelFormat = m.srgb ? MTLPixelFormatBGRA8Unorm_sRGB : MTLPixelFormatBGRA8Unorm;
 		layer.framebufferOnly = YES;
 		layer.drawableSize = CGSizeMake((CGFloat)surf.width, (CGFloat)surf.height);
@@ -101,7 +105,7 @@ namespace nkentseu {
 			return false;
 
 		// Library par dÃ©faut (shaders .metal compilÃ©s dans le bundle)
-		NSError *err = nil;
+		// (16/12/2026, nkora-ios-1) « NSError *err = nil; » retire : jamais lu, un avertissement sur iOS et macOS.
 		id<MTLLibrary> lib = [device newDefaultLibrary];
 		if (lib) {
 			mData.library = (void *)CFBridgingRetain(lib);
@@ -209,6 +213,11 @@ namespace nkentseu {
 	bool NkMetalContext::BeginFrame() {
 		if (!mIsValid)
 			return false;
+		// (16/12/2026, nkora-ios-1) UNE RESERVE D'OBJETS PAR IMAGE (Apple, « Managing Autorelease Pools ») : le drawable,
+		// le tampon de commandes et le descripteur sont rendus « autorelease ». Sur iOS, la boucle du jeu ne revient
+		// jamais a celle du systeme : sans cette reserve ils ne seraient jamais rendus, et la couche n'a que trois
+		// drawables. Ce qui doit survivre a la fonction est retenu par CFBridgingRetain.
+		@autoreleasepool {
 		CAMetalLayer *layer = (__bridge CAMetalLayer *)mData.layer;
 
 		id<MTLTexture> cible = nil;
@@ -268,6 +277,7 @@ namespace nkentseu {
 			return false;
 		}
 		mData.currentEncoder = (void *)CFBridgingRetain(enc);
+		} // @autoreleasepool
 		return true;
 	}
 
@@ -283,6 +293,7 @@ namespace nkentseu {
 	void NkMetalContext::Present() {
 		if (!mIsValid)
 			return;
+		@autoreleasepool { // (16/12/2026, nkora-ios-1) voir BeginFrame
 		id<MTLCommandBuffer> cmdb = (__bridge_transfer id<MTLCommandBuffer>)mData.commandBuffer;
 		id<CAMetalDrawable> drw = (__bridge_transfer id<CAMetalDrawable>)mData.currentDrawable;
 		mData.commandBuffer = nullptr;
@@ -340,6 +351,7 @@ namespace nkentseu {
 			mLastW = w;
 			mLastH = h;
 		}
+		} // @autoreleasepool
 	}
 
 	void NkMetalContext::SetClearColor(float r, float g, float b, float a) {

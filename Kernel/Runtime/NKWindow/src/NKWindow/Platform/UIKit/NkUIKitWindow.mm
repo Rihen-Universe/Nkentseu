@@ -11,6 +11,7 @@
 #if defined(NKENTSEU_PLATFORM_IOS)
 
 #include "NKWindow/Platform/UIKit/NkUIKitWindow.h"
+#include "NKWindow/Platform/UIKit/NkUIKitScene.h" // (16/12/2026, nkora-ios-1) la fenetre vit dans la scene d'iOS
 #include "NKWindow/Core/NkWindow.h"
 // (15/10) refus NOMME (NkWindowProp, NkWindowRefuserUneFois), comme NkCocoaWindow.mm. Sans lui, la
 // construction iOS s'arretait sur « use of undeclared identifier 'NkWindowProp' » (ligne de
@@ -54,7 +55,65 @@ namespace nkentseu {
 - (void)nk_setKeyboardActive:(BOOL)active;
 @end
 
+// (16/12/2026, nkora-ios-1) LE CONTRÔLEUR DE LA FENÊTRE. C'est lui, et non la fenêtre, qu'iOS interroge pour savoir dans
+// quels sens l'écran peut tourner et si la barre d'état se montre. Avant, un UIViewController nu répondait « tous » :
+// l'orientation demandée par l'application (NkWindowConfig::screenOrientation, SetScreenOrientation) était rangée, jamais
+// appliquée. iOS croise cette réponse avec l'Info.plist (Jenga, iosorientations) : les deux doivent l'autoriser.
+@interface NkUIKitController : UIViewController {
+@public
+	UIInterfaceOrientationMask mOrientations;
+	BOOL mSansBarres; // NkWindowConfig::hideSystemUI ou fullscreen
+}
+@end
+
+@implementation NkUIKitController
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
+	return mOrientations;
+}
+
+- (BOOL)prefersStatusBarHidden {
+	return mSansBarres;
+}
+
+// Le trait du bas (retour à l'accueil) s'efface quand on ne touche plus l'écran.
+- (BOOL)prefersHomeIndicatorAutoHidden {
+	return mSansBarres;
+}
+
+@end
+
+static UIInterfaceOrientationMask NkUIKitMasqueOrientation(nkentseu::NkScreenOrientation o) {
+	switch (o) {
+		case nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT:
+			return UIInterfaceOrientationMaskPortrait;
+		case nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE:
+			return UIInterfaceOrientationMaskLandscape;
+		case nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO:
+		default:
+			// Tous sauf la tête en bas, la règle d'Apple pour un iPhone (l'iPad les prend tous).
+			return [UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad
+					   ? UIInterfaceOrientationMaskAll
+					   : UIInterfaceOrientationMaskAllButUpsideDown;
+	}
+}
+
 @implementation NkUIKitTouchView
+
+// (16/12/2026, nkora-ios-1) La couche Metal est une SOUS-COUCHE : iOS redimensionne la vue (rotation, partage d'écran de
+// l'iPad), jamais la couche. Sans ceci, l'image restait dans l'ancien rectangle après une rotation. La taille en pixels,
+// elle, est relue par l'application à chaque image (NkWindow::GetSize).
+- (void)layoutSubviews {
+	[super layoutSubviews];
+	[CATransaction begin];
+	[CATransaction setDisableActions:YES]; // sans l'animation implicite de Core Animation
+	for (CALayer *couche in self.layer.sublayers) {
+		if ([couche isKindOfClass:[CAMetalLayer class]]) {
+			couche.frame = self.bounds;
+		}
+	}
+	[CATransaction commit];
+}
 
 - (void)nk_dispatchTouches:(NSSet<UITouch *> *)touches phase:(nkentseu::NkTouchPhase)phase {
 	if (!mOwner || !mOwner->IsOpen() || touches.count == 0) {
@@ -402,18 +461,29 @@ namespace nkentseu {
 				window = parent.window;
 				mData.mOwnsView = true;
 			} else {
-				const CGRect frame = screen.bounds;
-				window = [[UIWindow alloc] initWithFrame:frame];
-				if (screen) {
-					window.screen = screen;
+				// (16/12/2026, nkora-ios-1) La fenetre nait DANS la scene d'iOS (voir NkUIKitScene.h) : une UIWindow sans
+				// scene ne s'affiche pas dans une application qui suit ce cycle de vie. Sans scene (une application hote
+				// qui ne le suit pas), l'ancien chemin. Avant : initWithFrame:screen.bounds, toujours.
+				UIWindowScene *scene = NkUIKitSceneCourante();
+				if (scene != nil && config.native.externalDisplayHandle == 0) {
+					window = [[UIWindow alloc] initWithWindowScene:scene];
+				} else {
+					window = [[UIWindow alloc] initWithFrame:screen.bounds];
+					if (screen) {
+						window.screen = screen;
+					}
 				}
+				const CGRect frame = window.bounds;
 
 				NkUIKitTouchView *touchView = [[NkUIKitTouchView alloc] initWithFrame:frame];
 				touchView->mOwner = this;
 				touchView.multipleTouchEnabled = YES;
 				touchView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
 
-				UIViewController *controller = [[UIViewController alloc] init];
+				// (16/12/2026, nkora-ios-1) Avant : un UIViewController nu, sans orientation ni barre d'etat a dire.
+				NkUIKitController *controller = [[NkUIKitController alloc] init];
+				controller->mOrientations = NkUIKitMasqueOrientation(config.screenOrientation);
+				controller->mSansBarres = (config.hideSystemUI || config.fullscreen) ? YES : NO;
 				controller.view = touchView;
 				window.rootViewController = controller;
 				view = touchView;
@@ -873,6 +943,33 @@ namespace nkentseu {
 
 	void NkWindow::SetScreenOrientation(NkScreenOrientation orientation) {
 		mConfig.screenOrientation = orientation;
+		// (16/12/2026, nkora-ios-1) Avant : la demande etait rangee, et rien ne tournait.
+		UIViewController *controleur = mData.mUIWindow ? mData.mUIWindow.rootViewController : nil;
+		if (![controleur isKindOfClass:[NkUIKitController class]]) {
+			return; // fenetre externe : l'orientation est celle de l'application hote
+		}
+		const UIInterfaceOrientationMask masque = NkUIKitMasqueOrientation(orientation);
+		static_cast<NkUIKitController *>(controleur)->mOrientations = masque;
+#if defined(__IPHONE_16_0)
+		if (@available(iOS 16.0, *)) {
+			[controleur setNeedsUpdateOfSupportedInterfaceOrientations];
+			UIWindowScene *scene = mData.mUIWindow.windowScene;
+			if (scene != nil) {
+				UIWindowSceneGeometryPreferencesIOS *geometrie =
+					[[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:masque];
+				[scene requestGeometryUpdateWithPreferences:geometrie
+											   errorHandler:^(NSError *erreur) {
+												 NkLog::Instance().Warnf("[NkWindow] iOS refuse l'orientation : %s",
+																		 [[erreur localizedDescription] UTF8String]);
+											   }];
+#if !__has_feature(objc_arc)
+				[geometrie release];
+#endif
+			}
+			return;
+		}
+#endif
+		[UIViewController attemptRotationToDeviceOrientation];
 	}
 
 	NkScreenOrientation NkWindow::GetScreenOrientation() const {

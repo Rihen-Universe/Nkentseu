@@ -1,0 +1,142 @@
+# =============================================================================
+# essai-ios-simulateur.yml : VOIR nos applications s'ouvrir sur un iPhone (simulateur), (16/12/2026, nkora-ios-1)
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+#
+# À LA MAIN seulement : gh workflow run essai-ios-simulateur.yml --ref main -f jenga_ref=lot/ios-app
+# AUCUN SECRET, AUCUNE PARTIE PRIVÉE : deux jeux PUBLICS de ce dépôt (NkDames, NkLudo), par la même coquille que nos
+# jeux (NkCanvasApp, NKWindow, Metal). Ce qui s'y règle (ouverture, écran, touchers, arrière-plan) vaut pour Unkeny et
+# NKORA, dont rien ne sort ici. Coût : un dépôt public ne paie pas ses minutes ; environ 25 minutes par machine.
+#
+# Chaque machine apprend tout ce qu'elle peut, même après une étape rouge :
+#   1. les deux jeux pour le simulateur (arm64), puis NkDames pour un vrai iPhone (il se lie ; il ne se lance pas) ;
+#   2. l'essai dans le simulateur (.github/scripts/essai-ios.sh) : petit iPhone et grand iPhone, cinq images chacun ;
+#   3. les images, les journaux et le bilan en artefact. Le jeu se juge sur l'IMAGE, pas sur « vert ».
+# Deux machines : celle de tous les jours (Xcode 26) et, sans bloquer, Xcode 27, où Apple refuse d'ouvrir une
+# application sans cycle de vie par scènes (TN3187).
+# =============================================================================
+name: essai-ios-simulateur
+
+on:
+  workflow_dispatch:
+    inputs:
+      jenga_ref:
+        description: "Ref de Jenga à la place du tag v<JENGA_VERSION> (vide = .github/JENGA_REF, sinon le tag)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: essai-ios-simulateur-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  simulateur:
+    name: Simulateur (${{ matrix.machine }})
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 90
+    continue-on-error: ${{ matrix.facultatif }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - machine: macos-latest
+            facultatif: false
+          - machine: xcode-27
+            facultatif: true
+    env:
+      NK_ENABLE_VULKAN: "0"
+      PYTHONPATH: ${{ github.workspace }}/jenga-src
+      JENGA_REF_FORCEE: ${{ inputs.jenga_ref }}
+    steps:
+      - name: Depot Nkentseu (les sous-modules publics)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Version de Jenga exigee
+        id: jenga-version
+        run: |
+          V=$(grep -v '^#' config/JENGA_VERSION | tr -d '[:space:]')
+          test -n "$V" || { echo "::error::JENGA_VERSION vide ou introuvable"; exit 1; }
+          bash .github/scripts/ref-jenga.sh "$V" "${JENGA_REF_FORCEE:-}"
+
+      - name: Depot Jenga (public)
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: ${{ steps.jenga-version.outputs.ref }}
+          path: jenga-src
+
+      - name: La machine (Xcode, systemes et telephones du simulateur)
+        run: |
+          set +e
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes | grep iPhone | tail -20
+          python3 --version
+
+      - name: Construire (simulateur arm64, puis un vrai iPhone), sans s'arreter au premier echec
+        run: |
+          set +e
+          mkdir -p essai/journaux
+          printf 'cible\tplateforme\tcode\tsecondes\n' > essai/constructions.tsv
+          batir() { # batir <cible> <plateforme jenga>
+            local t0 rc j="essai/journaux/$1-$2.log"
+            t0=$(date +%s)
+            python3 -m Jenga build --target "$1" --config Release --platform "$2" --no-daemon > "$j" 2>&1
+            rc=$?
+            grep -q -E 'BUILD FAILED|\] Build failed\.' "$j" && rc=1
+            printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$rc" "$(( $(date +%s) - t0 ))" >> essai/constructions.tsv
+            if [ "$rc" -ne 0 ]; then
+              echo "::group::$1 $2 : les erreurs"
+              grep -n -E 'error:|Undefined symbols|"_|ld: ' "$j" | head -60
+              echo "::endgroup::"
+            fi
+            grep -h -E 'warning: ' "$j" | sed -E 's/.*(warning: .*)/\1/' | sort | uniq -c | sort -rn | head -10
+          }
+          batir NkDames iossimulator-arm64
+          batir NkLudo iossimulator-arm64
+          for jeu in NkDames NkLudo; do
+            APP=$(find Build/Bin -type d -name "$jeu.app" | head -1)
+            [ -n "$APP" ] && mkdir -p apps && cp -R "$APP" apps/
+          done
+          # Le vrai iPhone ecrit au meme endroit : il vient APRES la copie des applications du simulateur.
+          batir NkDames ios-arm64
+          cat essai/constructions.tsv
+          ls -la apps 2>/dev/null
+          awk -F'\t' 'NR>1 && $3!=0 {n++} END {exit n>0}' essai/constructions.tsv
+
+      # Les deux touchers jouent un vrai coup (une piece blanche avance) : memes cases sur les deux tailles d'ecran,
+      # verifie sur Windows le 16/12/2026 ; l'image 3 doit dire « Aux noirs de jouer ».
+      - name: Ouvrir NkDames
+        if: ${{ !cancelled() }}
+        run: |
+          test -d apps/NkDames.app || { echo "::error::pas de NkDames.app"; exit 1; }
+          bash .github/scripts/essai-ios.sh apps/NkDames.app essai/images NkDames \
+            --mode=duo --toucher=12,0.547,0.594 --toucher=14,0.448,0.545
+
+      - name: Ouvrir NkLudo
+        if: ${{ !cancelled() }}
+        run: |
+          test -d apps/NkLudo.app || { echo "::error::pas de NkLudo.app"; exit 1; }
+          bash .github/scripts/essai-ios.sh apps/NkLudo.app essai/images NkLudo \
+            --toucher=12,0.5,0.5 --toucher=14,0.5,0.85
+
+      - name: Le bilan
+        if: ${{ always() }}
+        run: |
+          { echo "### Constructions"; echo '```'; cat essai/constructions.tsv 2>/dev/null; echo '```'
+            echo "### Essai"; echo '```'; cat essai/images/bilan.tsv 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Artefact (images, journaux, bilan)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: essai-ios-${{ matrix.machine }}
+          path: essai/
+          if-no-files-found: warn
+          retention-days: 7
