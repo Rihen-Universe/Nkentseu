@@ -26,6 +26,14 @@ on:
         required: false
         type: string
         default: "macos-latest"
+      # (17/12/2026, unkeny-releve-mac-1) « projet-lourd » : seulement le petit jeu au Contenu de 20 000 fichiers (le
+      # releve neuf, puis l'ancien par NK_WS_MUTATION=releve-ancien) et le banc du releve ; « tous » : les six cas d'avant
+      # en plus.
+      cas:
+        description: "Cas a mesurer : tous, ou projet-lourd (le releve des scripts, 17/12)"
+        required: false
+        type: string
+        default: "tous"
 
 permissions:
   contents: read
@@ -132,25 +140,65 @@ jobs:
           echo "petit jeu : code $?" | tee -a mesures/bilan.txt
           exit 0
 
-      - name: Mesurer (six cas, 45 s chacun, vraie fenetre)
+      - name: Mesurer (six cas, 45 s chacun, vraie fenetre ; puis le projet lourd)
+        env:
+          CAS_DEMANDES: ${{ inputs.cas || 'tous' }}
         run: |
           set +e
           EDITEUR=$(find Build/Bin -type f -name UnkenyEditor -path "*Release*" | head -1)
-          bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-defaut
-          # Le chemin « lancement fini avant nkmain » de NkCocoaMain.mm (pas le defaut : non prouve, run 50092522288).
-          NK_COCOA_LANCEMENT=fini bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-lancement-fini
-          bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-metal --backend=metal
-          bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-opengl --backend=opengl
-          bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-logiciel --backend=software
-          if [ -d "$RUNNER_TEMP/PetitJeu" ]; then
-            bash .github/scripts/mesure-mac.sh "$EDITEUR" projet-defaut "--projet=$RUNNER_TEMP/PetitJeu"
+          if [ "$CAS_DEMANDES" != "projet-lourd" ]; then
+            bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-defaut
+            # Le chemin « lancement fini avant nkmain » de NkCocoaMain.mm (pas le defaut : non prouve, run 50092522288).
+            NK_COCOA_LANCEMENT=fini bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-lancement-fini
+            bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-metal --backend=metal
+            bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-opengl --backend=opengl
+            bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-logiciel --backend=software
+            if [ -d "$RUNNER_TEMP/PetitJeu" ]; then
+              bash .github/scripts/mesure-mac.sh "$EDITEUR" projet-defaut "--projet=$RUNNER_TEMP/PetitJeu"
+            fi
           fi
+          # (17/12/2026, unkeny-releve-mac-1) LE PROJET LOURD : le petit jeu, son Contenu porte a 20 000 fichiers (le cas du
+          # testeur : 78,8 % du fil principal dans le releve des scripts). Deux copies identiques : le releve neuf, puis
+          # l'ANCIEN (NK_WS_MUTATION=releve-ancien) sur la meme machine et le meme binaire.
+          if [ -d "$RUNNER_TEMP/PetitJeu/Contenu" ]; then
+            for variante in neuf ancien; do
+              P="$RUNNER_TEMP/PetitJeuLourd-$variante"
+              rm -rf "$P"
+              cp -R "$RUNNER_TEMP/PetitJeu" "$P"
+              if [ "$variante" = ancien ]; then
+                NK_WS_MUTATION=releve-ancien NK_MESURE_LOURD="$P/Contenu" bash .github/scripts/mesure-mac.sh "$EDITEUR" projet-lourd-ancien "--projet=$P"
+              else
+                NK_MESURE_LOURD="$P/Contenu" bash .github/scripts/mesure-mac.sh "$EDITEUR" projet-lourd "--projet=$P"
+              fi
+            done
+          else
+            echo "projet-lourd : pas de petit jeu (Contenu absent), cas saute" | tee -a mesures/bilan.txt
+          fi
+          exit 0
+
+      # (17/12/2026, unkeny-releve-mac-1) LE BANC DU RELEVE sur macOS, sans fenetre : la trame des scripts sur un Contenu de
+      # 20 000 fichiers, image par image, puis la modification, la creation et la suppression d'un script (FSEvents). La
+      # contre-epreuve (releve-ancien) doit ROUGIR. Seules les lignes de verdict et de mesure sortent (aucun chemin).
+      - name: Banc du releve lourd (et sa contre-epreuve)
+        run: |
+          set +e
+          EDITEUR=$(find Build/Bin -type f -name UnkenyEditor -path "*Release*" | head -1)
+          for mutation in "" releve-ancien; do
+            nom="banc-releve-lourd${mutation:+-$mutation}"
+            NK_FENETRE_CACHEE=1 NK_COLLAB_BOUCLE_LOCALE=1 NK_BANC_RECHARGE=releve-lourd NK_WS_MUTATION="$mutation" \
+              perl -e 'alarm shift; exec @ARGV' 900 "$EDITEUR" --banc-recharge-longue > "prives/$nom.log" 2>&1
+            echo "$nom : code $?" | tee -a mesures/bilan.txt
+            grep -a -E '\[( OK |ECHEC)\]|BANC RELEVE|regime|ouverture|fabrique|\(d[0-9]\)|\(e\)' "prives/$nom.log" \
+              | grep -a -v -E '/(Users|private|var|tmp)/' | cut -c1-220 > "mesures/$nom.txt"
+          done
           exit 0
 
       - name: Le bilan
         if: ${{ always() }}
         run: |
           { echo "### Bilan"; echo '```'; cat mesures/bilan.txt 2>/dev/null; echo '```'
+            for f in mesures/banc-releve-lourd*.txt; do [ -f "$f" ] || continue
+              echo "### $(basename "$f" .txt)"; echo '```'; cat "$f"; echo '```'; done
             for f in mesures/*-dorsal.txt; do [ -f "$f" ] || continue
               echo "### $(basename "$f" -dorsal.txt)"; echo '```'; head -6 "$f"
               p="${f%-dorsal.txt}-pile.txt"; [ -f "$p" ] && sed -n '1,22p' "$p"; echo '```'; done

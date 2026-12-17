@@ -11,11 +11,36 @@
 # mesure-mac-pile.py) et une ligne dans mesures/bilan.txt. Le journal entier et la pile brute restent dans prives/,
 # qui ne sort pas de la machine.
 # =============================================================================
+#
+# (17/12/2026, unkeny-releve-mac-1) CAS « PROJET LOURD » : NK_MESURE_LOURD=<dossier Contenu du projet> fabrique avant le
+# lancement NK_MESURE_LOURD_FICHIERS fichiers (20 000 par defaut, 100 par dossier), comme
+# le Contenu du testeur dont le `sample` montrait 78,8 % du fil principal dans le releve des scripts (Contenu/Lourd/Dn/fm.png).
+# Rien de prive : des noms fabriques ici.
+# =============================================================================
 set +e
 EDITEUR=$1
 CAS=$2
 shift 2
 mkdir -p mesures prives
+LOURD=""
+if [ -n "$NK_MESURE_LOURD" ] && [ -d "$NK_MESURE_LOURD" ]; then
+  N=${NK_MESURE_LOURD_FICHIERS:-20000}
+  t0=$(date +%s)
+  i=0
+  d=0
+  while [ "$i" -lt "$N" ]; do
+    dossier="$NK_MESURE_LOURD/Lourd/D$d"
+    mkdir -p "$dossier"
+    f=0
+    while [ "$f" -lt 100 ] && [ "$i" -lt "$N" ]; do
+      printf x > "$dossier/f$f.png" # sans sous-processus : 20 000 fichiers en quelques secondes
+      f=$((f + 1))
+      i=$((i + 1))
+    done
+    d=$((d + 1))
+  done
+  LOURD="	contenu lourd : $i fichiers fabriques en $(( $(date +%s) - t0 )) s"
+fi
 # La vraie fenêtre, comme chez l'utilisateur : l'essai sur iPhone la cache, pas cette mesure.
 unset NK_FENETRE_CACHEE
 "$EDITEUR" "$@" > "prives/$CAS.log" 2>&1 &
@@ -66,5 +91,5 @@ fi
 
 MOY=$(awk -F'\t' 'NR>1 && $1>=5 {s+=$2; n++} END {if (n) printf "%.0f", s/n; else printf "-"}' "mesures/$CAS-cpu.tsv")
 MAX=$(awk -F'\t' 'NR>1 {if ($3>m) m=$3} END {printf "%.0f", m}' "mesures/$CAS-cpu.tsv")
-printf '%s\t%s\tprocesseur moyen %s %%\tmemoire max %s Mo\tlancement fini :%s\n' "$CAS" "$FIN" "$MOY" "$MAX" "$LANCE" >> mesures/bilan.txt
+printf '%s\t%s\tprocesseur moyen %s %%\tmemoire max %s Mo\tlancement fini :%s%s\n' "$CAS" "$FIN" "$MOY" "$MAX" "$LANCE" "$LOURD" >> mesures/bilan.txt
 exit 0
