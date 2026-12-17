@@ -25,8 +25,9 @@ FIN="vivant a 45 s"
 SP=""
 LANCE=""
 # (17/12/2026) Le TEMOIN du curseur qui tourne : macOS dit-il que l'application a FINI de se lancer ? Lu depuis un
-# AUTRE processus (NSRunningApplication.finishedLaunching), pas par l'application elle-meme. Attendu « oui » ; sous
-# NK_COCOA_MUTATION=lancement-sans-fin (l'ancien chemin de NkCocoaMain.mm), « non ».
+# AUTRE processus (NSRunningApplication.finishedLaunching), pas par l'application elle-meme. Run 50092522288 : « oui »
+# sur les DEUX chemins de NkCocoaMain.mm (defaut et NK_COCOA_LANCEMENT=fini) : ce temoin NE DEPARTAGE PAS ; garde
+# comme information, il ne juge rien.
 lance_fini() {
   osascript -l JavaScript -e "ObjC.import('AppKit'); var a = \$.NSRunningApplication.runningApplicationWithProcessIdentifier($1); (a.isNil() ? 'absent' : (a.finishedLaunching ? 'oui' : 'non'))" 2> /dev/null || echo "illisible"
 }

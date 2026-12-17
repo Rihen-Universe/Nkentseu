@@ -14,7 +14,7 @@
 #if defined(NKENTSEU_PLATFORM_MACOS)
 
 #import <Cocoa/Cocoa.h>
-#include <cstdlib>	// (17/12/2026) getenv : NK_COCOA_MUTATION
+#include <cstdlib>	// (17/12/2026) getenv : NK_COCOA_LANCEMENT
 #include <cstring>	// strcmp
 #include "NKWindow/Core/NkEntry.h"
 #include "NKWindow/Core/NkWESystem.h"
@@ -30,24 +30,31 @@ namespace nkentseu {
 	static NkString sCocoaAppName;
 	// Le code de retour de nkmain, rendu par main() — voir ArreterLaBoucle.
 	static int sCocoaExitCode = 0;
-	// (17/12/2026) nkmain a-t-il deja tourne DANS [NSApp run] (l'ancien chemin, garde sous NK_COCOA_MUTATION) ?
+	// (17/12/2026) nkmain a-t-il deja tourne DANS [NSApp run] (le chemin par defaut ; voir NK_COCOA_LANCEMENT) ?
 	static bool sNkMainFait = false;
 } // namespace nkentseu
 
 // ---------------------------------------------------------------------------
-// LE LANCEMENT DOIT FINIR (17/12/2026)
+// LE LANCEMENT DOIT-IL FINIR AVANT NKMAIN ? (17/12/2026, hypothese en essai)
 // ---------------------------------------------------------------------------
 // Rodolf, 17/12 : « unkeny est tres lent sur macos et en plus ca fais tourner le curseur tout le temps comme si ca
 // chargeais ». MESURE sur la CI macOS (mesure-mac-unkeny, run 50086998948, `sample` du fil principal) : toute
-// l'application tournait DANS applicationDidFinishLaunching:, lui-meme appele pendant le traitement de l'Apple Event
-// « ouvrir l'application » (_handleAEOpenEvent) : cet evenement n'etait jamais rendu, le lancement ne finissait
-// jamais pour macOS. Desormais (meme patron que GLFW) applicationDidFinishLaunching: arrete [NSApp run] tout de
-// suite ; nkmain tourne APRES, hors de toute notification, et sa boucle pompe les evenements (PumpOS).
-//   NK_COCOA_MUTATION=lancement-sans-fin : l'ancien chemin, pour la contre-epreuve du banc (mesure-mac.sh lit
-//   NSRunningApplication.finishedLaunching depuis un autre processus : « non » attendu sous la mutation).
-static bool MutationLancementSansFin() {
-	const char *m = getenv("NK_COCOA_MUTATION");
-	return m != nullptr && strcmp(m, "lancement-sans-fin") == 0;
+// l'application tourne DANS applicationDidFinishLaunching:, lui-meme appele pendant le traitement de l'Apple Event
+// « ouvrir l'application » (_handleAEOpenEvent), qui n'est jamais rendu. HYPOTHESE : c'est le curseur qui tourne.
+// Le chemin essaye (meme patron que GLFW) : applicationDidFinishLaunching: arrete [NSApp run] tout de suite ;
+// nkmain tourne APRES, hors de toute notification, et sa boucle pompe les evenements (PumpOS).
+//
+// ⚠️ NON PROUVE, DONC PAS PAR DEFAUT (17/12/2026, run 50092522288) : le temoin choisi
+//    (NSRunningApplication.finishedLaunching lu depuis un autre processus) repond « oui » sur les DEUX chemins : il
+//    ne departage rien, et rien ne montre que l'ancien chemin fait tourner le curseur. Promesse faite a Rodolf :
+//    sans difference mesuree, on revient. Le chemin par defaut est donc de nouveau l'ancien (nkmain dans
+//    applicationDidFinishLaunching:) ; le nouveau ne s'active que par
+//      NK_COCOA_LANCEMENT=fini
+//    pour un essai sur un vrai Mac (celui ou le curseur tourne) : si le curseur s'y arrete, ce chemin devient le
+//    defaut. Condition de retrait de la variable : cet essai fait, dans un sens ou dans l'autre.
+static bool LancementAvantNkMain() {
+	const char *m = getenv("NK_COCOA_LANCEMENT");
+	return m != nullptr && strcmp(m, "fini") == 0;
 }
 
 // Le corps commun aux deux chemins : initialiser, nkmain, liberer ; rend le code de nkmain (1 si l'init echoue).
@@ -101,13 +108,13 @@ static void ArreterLaBoucle(int code) {
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notif {
 	(void)notif;
-	if (MutationLancementSansFin()) {
-		// L'ANCIEN chemin (17/12/2026 : contre-epreuve seulement) : nkmain dans la notification de lancement.
+	if (!LancementAvantNkMain()) {
+		// Le chemin PAR DEFAUT (celui d'avant le 17/12/2026) : nkmain dans la notification de lancement.
 		nkentseu::sNkMainFait = true;
 		ArreterLaBoucle(LancerNkMain(*self.argsPtr));
 		return;
 	}
-	// Le lancement finit ICI : [NSApp run] rend la main a NkCocoaRunApp, qui lance nkmain (voir plus haut).
+	// NK_COCOA_LANCEMENT=fini : le lancement finit ICI ; [NSApp run] rend la main a NkCocoaRunApp, qui lance nkmain.
 	ArreterLaBoucle(0);
 }
 
@@ -207,8 +214,8 @@ namespace nkentseu {
 			[app setDelegate:delegate];
 
 			[app run];
-			// (17/12/2026) Le lancement est fini (applicationDidFinishLaunching: a arrete la boucle) : nkmain tourne
-			// maintenant, hors de toute notification. Sous la mutation, il a deja tourne dans [app run].
+			// (17/12/2026) Sous NK_COCOA_LANCEMENT=fini, applicationDidFinishLaunching: a seulement arrete la boucle :
+			// nkmain tourne maintenant, hors de toute notification. Par defaut, il a deja tourne dans [app run].
 			if (!sNkMainFait) {
 				sNkMainFait = true;
 				sCocoaExitCode = LancerNkMain(args);

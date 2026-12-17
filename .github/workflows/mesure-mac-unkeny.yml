@@ -137,8 +137,8 @@ jobs:
           set +e
           EDITEUR=$(find Build/Bin -type f -name UnkenyEditor -path "*Release*" | head -1)
           bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-defaut
-          # Contre-epreuve du correctif du lancement (NkCocoaMain.mm) : l'ancien chemin doit dire « non ».
-          NK_COCOA_MUTATION=lancement-sans-fin bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-mutation
+          # Le chemin « lancement fini avant nkmain » de NkCocoaMain.mm (pas le defaut : non prouve, run 50092522288).
+          NK_COCOA_LANCEMENT=fini bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-lancement-fini
           bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-metal --backend=metal
           bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-opengl --backend=opengl
           bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-logiciel --backend=software
