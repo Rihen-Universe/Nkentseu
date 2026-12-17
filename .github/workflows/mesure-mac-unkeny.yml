@@ -21,6 +21,11 @@ on:
         required: false
         type: string
         default: ""
+      machine:
+        description: "Machine macOS (17/12 : macos-latest saturee deux fois en 15 min ; xcode-27 prise tout de suite le matin)"
+        required: false
+        type: string
+        default: "macos-latest"
 
 permissions:
   contents: read
@@ -31,8 +36,8 @@ concurrency:
 
 jobs:
   mesure:
-    name: Mesure (macos-latest)
-    runs-on: macos-latest
+    name: Mesure (${{ inputs.machine || 'macos-latest' }})
+    runs-on: ${{ inputs.machine || 'macos-latest' }}
     timeout-minutes: 90
     env:
       NK_ENABLE_VULKAN: "0"
