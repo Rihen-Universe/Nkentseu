@@ -31,6 +31,16 @@
 # aucun, leurs temoins sont INCONNU (jamais VERT) et le banc sort 2 (echec d'instrument) s'il n'est pas rouge ailleurs.
 # Les lignes « creation (sans cadre) » sont le DIAGNOSTIC (l'etat d'avant) : imprimees, jamais bloquantes.
 #
+# (17/12/2026, fenetres-mac-2) TROIS ETATS, PAS DEUX. Run 50100576141 (xcode-27) : les CGEvent arrivent (43 recus), mais
+# l'ecran utile (1024x677) est plus petit que le minimum de NKCode (1280x720) : le cadre de reference etait le cadre
+# agrandi, et des temoins sortaient VERT sans pouvoir rougir, ou ROUGE sans defaut. La sonde ecrit desormais
+# « -> NON OBSERVABLE (raison) » a la place du verdict quand son temoin ne peut pas voir ; `temoin` l'ecrit INCONNU, avec
+# la raison : ni VERT, ni ROUGE comme un defaut. Sur un petit ecran, la sonde pose SA taille minimale le temps des gestes.
+#   course 4 « bande »    : CONTRE-EPREUVE, NK_MAC_BANDE=appkit : la souris remonte de la vue au cadre d'AppKit (l'etat
+#                           d'avant), qui deplace la fenetre par la bande de titre et l'agrandit au double-clic.
+#   course 5 « immobile » : EXPERIENCE, jamais bloquante, NK_MAC_BANDE=immobile (w.movable = NO) : ses lignes sont
+#                           imprimees pour decider la suite si la bande bouge encore dans la course 1.
+#
 # (14/12/2026, fenetres-natives-2) Cmd FAIT CE QUE Ctrl FAIT AILLEURS (arbitrage de Rodolf). NK_SONDE_CMD_MAC=1 : la
 # pompe Cocoa se poste Cmd+C, Ctrl+C et C (NkCocoaEventSystem.mm, CocoaSondeCmdPoster) et dit les modificateurs qu'elle
 # en tire ; elle dit aussi si Cmd+Q, Cmd+H, Cmd+M sont au menu du systeme.
@@ -101,6 +111,10 @@ course integree "gestes : fin" 1
 course sans-bordure "creation (sans cadre) : plein ecran" 0 NK_MAC_BARRE=sans-bordure NK_MAC_CMD=brut
 course mutations "gestes : fin" 1 NK_MAC_BARRE=boutons-systeme NK_MAC_GLISSER=sans-dezoom NK_MAC_REDIM=fige \
 	NK_MAC_PLACER=ecran NK_MAC_CURSEUR=refus
+# (17/12/2026, fenetres-mac-2) Une course a part : la remontee de la souris changerait aussi les glisser de la course 3
+# (un critere qui melangerait deux causes).
+course bande "gestes : fin" 1 NK_MAC_BANDE=appkit
+course immobile "gestes : fin" 1 NK_MAC_BANDE=immobile
 
 V="$OUT/verdict.txt"
 : >"$V"
@@ -122,7 +136,29 @@ refuse() { # refuse <fichier> <motif> <libelle>
 		echo "VERT  $3" >>"$V"
 	fi
 }
-# Les gestes REELS : sans aucun evenement souris recu par la sonde, le temoin n'a rien vu -> INCONNU, jamais VERT.
+# (17/12/2026, fenetres-mac-2) LE TEMOIN DE LA SONDE DES GESTES : la DERNIERE ligne qui porte <cle> (chaine fixe) decide.
+#   ligne absente                       -> ROUGE (la sonde n'a pas parle : plantage, ou ligne renommee)
+#   « NON OBSERVABLE (raison) » dedans  -> INCONNU, avec la raison (le runner ne permet pas de voir : pas un defaut)
+#   <motif> (expression de grep) dedans -> VERT ; sinon ROUGE, avec la ligne lue
+temoin() { # temoin <fichier> <cle> <motif> <libelle>
+	local ligne
+	ligne="$(grep -F -- "$2" "$OUT/$1.txt" 2>/dev/null | tail -1)"
+	if [ -z "$ligne" ]; then
+		echo "ROUGE $4 (ligne absente : $2)" >>"$V"
+		rouge=1
+	elif printf '%s\n' "$ligne" | grep -q "NON OBSERVABLE"; then
+		echo "INCONNU $4 ${ligne#*NON OBSERVABLE }" >>"$V"
+		inconnu=1
+	elif printf '%s\n' "$ligne" | grep -q -- "$3"; then
+		echo "VERT  $4" >>"$V"
+	else
+		echo "ROUGE $4 (motif absent : $3 ; lu : ${ligne#*gestes : })" >>"$V"
+		rouge=1
+	fi
+}
+# (17/12/2026, M1) Les gestes REELS : sans aucun evenement souris recu par la sonde, le temoin n'a rien vu -> INCONNU.
+# (fenetres-mac-2) N'est plus appelee : le compte global (43 recus le 17/12) ne disait pas si CE geste-ci avait pu voir ;
+# la sonde le dit desormais ligne par ligne (`temoin`). Gardee pour la lecture.
 exige_geste() { # exige_geste <fichier> <motif> <libelle>
 	local n
 	n="$(grep -o 'evenements souris recus=[0-9]*' "$OUT/$1.txt" 2>/dev/null | tail -1 | sed 's/.*=//')"
@@ -144,24 +180,28 @@ exige integree "barre integree : plein ecran -> ENTRE" "le plein ecran natif fon
 exige integree "barre integree : bouton fermer cache" "bouton fermer du systeme cache"
 exige integree "barre integree : bouton reduire cache" "bouton reduire du systeme cache"
 exige integree "barre integree : bouton zoom cache" "bouton zoom du systeme cache"
-exige integree "gestes : boutons du systeme caches=3/3" "les boutons du systeme restent caches quand l'application tourne"
-exige integree "notre agrandir -> AGRANDIE ; deux fois -> TOUJOURS AGRANDIE" "notre agrandir (Maximize) zoome, et deux fois ne bascule pas"
-exige integree "notre restaurer -> CADRE D'AVANT" "notre restaurer rend le cadre d'avant"
-exige integree "dezoom sous le pointeur -> TAILLE D'AVANT, SOUS LE POINTEUR" "une fenetre agrandie reprend sa taille sous le pointeur"
-exige integree "placer a gauche -> MOITIE GAUCHE" "placer a gauche = moitie gauche de l'ecran utile"
-exige integree "placer a droite -> MOITIE DROITE" "placer a droite = moitie droite de l'ecran utile"
-exige integree "restaurer apres placement -> CADRE D'AVANT" "restaurer apres un placement rend le cadre d'avant"
-exige integree "menu agrandir : .*-> MOITIE DROITE" "le menu de notre bouton agrandir place a droite"
-exige integree "menu Agrandir (performZoom:) -> AGRANDIE" "le menu Fenetre agrandit (boutons du systeme caches)"
-exige integree "menu Reduire (performMiniaturize:) -> REDUITE" "Cmd+M reduit (boutons du systeme caches)"
-exige integree "notre reduire -> REDUITE ; puis restauree -> OUI" "notre reduire (Minimize), puis Restore"
-exige integree "curseur ResizeWE -> NATIF ; TextInput -> NATIF ; Arrow -> NATIF" "SetCursor pose les curseurs natifs"
-exige integree "notre plein ecran -> ENTRE ; boutons du systeme en plein ecran caches=3/3 ; sortie -> OUI ; apres caches=3/3" "plein ecran par notre bouton, nos boutons restent les seuls"
-exige_geste integree "redimensionnement en direct (tentative [12]) : suivis=[1-9][0-9]* images=[1-9]" "images rendues pendant le redimensionnement en direct"
-exige_geste integree "bande de titre sans BeginDragMove : .*-> IMMOBILE" "la bande de titre reste a l'application (AppKit ne deplace pas seul)"
-exige_geste integree "double-clic dans la bande de titre : .*-> RIEN" "le double-clic de la bande reste a l'application (pas de double zoom)"
-exige_geste integree "glisser natif (appui) : .*-> SUIT LE POINTEUR" "le glisser natif lance sur l'appui deplace la fenetre"
-exige_geste integree "glisser natif (agrandie, premier glissement) : .*-> DEZOOMEE, SOUS LE POINTEUR" "tirer une fenetre agrandie la dezoome sous le pointeur"
+# (17/12/2026, fenetres-mac-2) Les lignes « gestes : » passent par `temoin` (NON OBSERVABLE -> INCONNU). Les anciens
+# appels, gardes pour la lecture :
+#   exige integree "gestes : boutons du systeme caches=3/3" ... ; exige integree "notre agrandir -> AGRANDIE ; ..." ...
+#   exige_geste integree "redimensionnement en direct (tentative [12]) : suivis=[1-9][0-9]* images=[1-9]" ...
+temoin integree "gestes : boutons du systeme caches=" "caches=3/3" "les boutons du systeme restent caches quand l'application tourne"
+temoin integree "gestes : notre agrandir ->" "-> AGRANDIE ; deux fois -> TOUJOURS AGRANDIE" "notre agrandir (Maximize) zoome, et deux fois ne bascule pas"
+temoin integree "gestes : notre restaurer ->" "-> CADRE D'AVANT" "notre restaurer rend le cadre d'avant"
+temoin integree "gestes : dezoom sous le pointeur ->" "-> TAILLE D'AVANT, SOUS LE POINTEUR" "une fenetre agrandie reprend sa taille sous le pointeur"
+temoin integree "gestes : placer a gauche ->" "-> MOITIE GAUCHE" "placer a gauche = moitie gauche de l'ecran utile"
+temoin integree "gestes : placer a droite ->" "-> MOITIE DROITE" "placer a droite = moitie droite de l'ecran utile"
+temoin integree "gestes : restaurer apres placement ->" "-> CADRE D'AVANT" "restaurer apres un placement rend le cadre d'avant"
+temoin integree "gestes : menu agrandir :" "-> MOITIE DROITE" "le menu de notre bouton agrandir place a droite"
+temoin integree "gestes : menu Agrandir (performZoom:) ->" "-> AGRANDIE" "le menu Fenetre agrandit (boutons du systeme caches)"
+temoin integree "gestes : menu Reduire (performMiniaturize:) ->" "(performMiniaturize:) -> REDUITE" "Cmd+M reduit (boutons du systeme caches)"
+temoin integree "gestes : menu Reduire (performMiniaturize:) ->" "notre reduire -> REDUITE ; puis restauree -> OUI" "notre reduire (Minimize), puis Restore"
+temoin integree "gestes : curseur ResizeWE ->" "curseur ResizeWE -> NATIF ; TextInput -> NATIF ; Arrow -> NATIF" "SetCursor pose les curseurs natifs"
+temoin integree "gestes : notre plein ecran ->" "notre plein ecran -> ENTRE ; boutons du systeme en plein ecran caches=3/3 ; sortie -> OUI ; apres caches=3/3" "plein ecran par notre bouton, nos boutons restent les seuls"
+temoin integree "gestes : redimensionnement en direct ->" "-> IMAGES" "images rendues pendant le redimensionnement en direct"
+temoin integree "gestes : bande de titre sans BeginDragMove" "-> IMMOBILE" "la bande de titre reste a l'application (AppKit ne deplace pas seul)"
+temoin integree "gestes : double-clic dans la bande de titre" "-> RIEN" "le double-clic de la bande reste a l'application (pas de double zoom)"
+temoin integree "gestes : glisser natif (appui)" "-> SUIT LE POINTEUR" "le glisser natif lance sur l'appui deplace la fenetre"
+temoin integree "gestes : glisser natif (agrandie, premier glissement)" "-> DEZOOMEE, SOUS LE POINTEUR" "tirer une fenetre agrandie la dezoome sous le pointeur"
 exige integree "Cmd+Q : terminate: est revenu (annule)" "Cmd+Q demande la fermeture aux fenetres puis annule (l'application decide)"
 # (14/12/2026) Cmd = Ctrl. Motifs sans « [ » : grep les lirait comme une classe de caracteres.
 exige integree "Cmd+C appui : ctrl=1 super=1" "Cmd+C arrive comme Ctrl+C (super garde)"
@@ -179,19 +219,27 @@ exige sans-bordure "Cmd+C appui : ctrl=0 super=1" "contre-epreuve NK_MAC_CMD=bru
 
 # ── course 3 : les contre-epreuves de M1 (chaque temoin doit montrer l'ancien defaut) ─────────────
 exige mutations "barre integree : bouton fermer x=[0-9]\{1,2\}\." "contre-epreuve boutons-systeme : bouton fermer du systeme visible, a gauche (x < 100 pt)"
-exige mutations "gestes : boutons du systeme caches=0/3" "contre-epreuve boutons-systeme : le temoin des boutons caches rougit"
-exige mutations "dezoom sous le pointeur -> AUTRE TAILLE" "contre-epreuve sans-dezoom : le temoin du dezoom rougit"
-exige mutations "placer a gauche -> AUTRE CADRE" "contre-epreuve ecran : le temoin de la moitie gauche rougit"
-exige mutations "curseur ResizeWE -> AUTRE" "contre-epreuve refus : le temoin du curseur natif rougit"
-exige_geste mutations "redimensionnement en direct (tentative [12]) : suivis=[1-9][0-9]* images=0 " "contre-epreuve fige : redimensionnement suivi mais aucune image"
-exige_geste mutations "glisser natif (agrandie, premier glissement) : .*-> TOUJOURS GRANDE" "contre-epreuve sans-dezoom : la fenetre agrandie tiree reste grande"
+temoin mutations "gestes : boutons du systeme caches=" "caches=0/3" "contre-epreuve boutons-systeme : le temoin des boutons caches rougit"
+temoin mutations "gestes : dezoom sous le pointeur ->" "-> AUTRE TAILLE" "contre-epreuve sans-dezoom : le temoin du dezoom rougit"
+temoin mutations "gestes : placer a gauche ->" "-> AUTRE CADRE" "contre-epreuve ecran : le temoin de la moitie gauche rougit"
+temoin mutations "gestes : curseur ResizeWE ->" "curseur ResizeWE -> AUTRE" "contre-epreuve refus : le temoin du curseur natif rougit"
+temoin mutations "gestes : redimensionnement en direct ->" "-> FIGE" "contre-epreuve fige : redimensionnement suivi mais aucune image"
+temoin mutations "gestes : glisser natif (agrandie, premier glissement)" "-> TOUJOURS GRANDE" "contre-epreuve sans-dezoom : la fenetre agrandie tiree reste grande"
+
+# ── course 4 : la contre-epreuve de la bande de titre (fenetres-mac-2) ─────────────────────────
+temoin bande "gestes : bande de titre sans BeginDragMove" "-> APPKIT DEPLACE" "contre-epreuve bande : la souris remontee a AppKit, il deplace la fenetre"
+temoin bande "gestes : double-clic dans la bande de titre" "-> APPKIT AGRANDIT" "contre-epreuve bande : la souris remontee a AppKit, il agrandit au double-clic"
 
 echo "--- gestes (course integree, informatif) ---" >>"$V"
 grep -h "gestes :\|Cmd+Q :" "$OUT/integree.txt" >>"$V" 2>/dev/null || true
+echo "--- gestes (course mutations, informatif) ---" >>"$V"
+grep -h "gestes :" "$OUT/mutations.txt" >>"$V" 2>/dev/null || true
+echo "--- experience NK_MAC_BANDE=immobile (w.movable = NO ; informatif, jamais bloquant) ---" >>"$V"
+grep -h "gestes : bande de titre\|gestes : double-clic\|gestes : glisser natif\|gestes : evenements" "$OUT/immobile.txt" >>"$V" 2>/dev/null || true
 echo "--- diagnostic (l'etat d'avant le correctif, informatif) ---" >>"$V"
 grep -h "creation (sans cadre)" "$OUT/integree.txt" >>"$V" 2>/dev/null || true
 echo "--- vie ---" >>"$V"
-for c in integree sans-bordure mutations; do
+for c in integree sans-bordure mutations bande immobile; do
 	echo "$c : $(cat "$OUT/$c.vie" 2>/dev/null)" >>"$V"
 done
 cat "$V"

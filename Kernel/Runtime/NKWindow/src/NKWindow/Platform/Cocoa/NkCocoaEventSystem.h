@@ -24,6 +24,7 @@ namespace nkentseu {
 	bool NkCocoaDansLaPompe();		  ///< vrai pendant un [NSApp sendEvent:] de la pompe
 	void NkCocoaRedimDirectNoter();	  ///< le delegue : un redimensionnement en direct a commence pendant cet envoi
 	unsigned long NkCocoaAppuisDuSysteme(); ///< appuis rendus au systeme (son redimensionnement) : sonde de la CI
+	unsigned long NkCocoaAppuisVusParLaPompe(); ///< (fenetres-mac-2) appuis gauches sortis de la file par la pompe : sonde de la CI
 
 } // namespace nkentseu
 

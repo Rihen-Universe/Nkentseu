@@ -59,6 +59,14 @@ namespace nkentseu {
 		return sCocoaAppuisDuSysteme;
 	}
 
+	// (17/12/2026, fenetres-mac-2) Sonde de la CI : combien d'appuis gauches la pompe a sortis de la file. Un geste dont
+	// l'appui n'est jamais arrive (coin hors de l'ecran, sous le Dock) n'a rien pu montrer : le banc le dit INCONNU.
+	static unsigned long sCocoaAppuisVus = 0;
+
+	unsigned long NkCocoaAppuisVusParLaPompe() {
+		return sCocoaAppuisVus;
+	}
+
 	// =============================================================================
 	// Helpers
 	// =============================================================================
@@ -338,6 +346,8 @@ namespace nkentseu {
 				// (17/12/2026, M1) Encadre : pendant cet envoi, un redimensionnement en direct (boucle de suivi d'AppKit)
 				// rend des images par le delegue de la fenetre (NkCocoaPompeEntrer, NkCocoaEventSystem.h).
 				sCocoaRedimPendantEnvoi = false;
+				if ([ev type] == NSEventTypeLeftMouseDown)
+					++sCocoaAppuisVus; // (fenetres-mac-2) sonde de la CI ; un simple compte, rien ne change
 				NkCocoaPompeEntrer();
 				[NSApp sendEvent:ev];
 				NkCocoaPompeSortir();
