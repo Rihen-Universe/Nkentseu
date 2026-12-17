@@ -1025,6 +1025,13 @@ namespace nkentseu {
 					POINT sp = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 					POINT pt = sp;
 					ScreenToClient(hwnd, &pt);
+					// (17/12/2026, fenetres-natives, W3) L'APPUI ARRIVE AVEC SA POSITION. Nos boutons agissent au RELACHE sur
+					// eux-memes (NkBarreFenetre) et l'interface lit la position courante : un WM_NCMOUSELEAVE passe entre deux
+					// (le panneau des dispositions de Windows 11 qui s'ouvre, ou un pointeur qui n'est pas sur la fenetre) l'avait
+					// mise a (-100, -100), et le relachement tombait hors du bouton.
+					NkMouseButtons rienBas;
+					NkMouseMoveEvent ici((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, rienBas, NkWin32_CurrentMods(), winId);
+					EnqueueForWindow(ici);
 					NkMouseButtonPressEvent evt(NkMouseButton::NK_MB_LEFT, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
@@ -1035,6 +1042,10 @@ namespace nkentseu {
 					POINT sp = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 					POINT pt = sp;
 					ScreenToClient(hwnd, &pt);
+					// (17/12/2026, W3) le relachement aussi arrive avec sa position (voir l'appui, plus haut)
+					NkMouseButtons rienHaut;
+					NkMouseMoveEvent ici((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, rienHaut, NkWin32_CurrentMods(), winId);
+					EnqueueForWindow(ici);
 					NkMouseButtonReleaseEvent evt(NkMouseButton::NK_MB_LEFT, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
