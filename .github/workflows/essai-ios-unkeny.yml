@@ -121,6 +121,13 @@ jobs:
           python3 --version
           mkdir -p essai prives apps
           printf 'voie\tetape\tcode\tsecondes\n' > essai/constructions.tsv
+          # (17/12/2026) L'export de l'éditeur cherche « jenga » dans le PATH (NkEditeurConstruire.cpp, « Jenga introuvable
+          # dans le PATH ») : ici Jenga n'est qu'un module Python (PYTHONPATH = jenga-src). Une commande « jenga » qui le lance.
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\nexec python3 -m Jenga "$@"\n' > "$RUNNER_TEMP/bin/jenga"
+          chmod +x "$RUNNER_TEMP/bin/jenga"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          PATH="$RUNNER_TEMP/bin:$PATH" jenga --version || echo "::warning::la commande jenga ne repond pas"
 
       - name: B. Le joueur d'Unkeny seul, pour le simulateur
         run: |
