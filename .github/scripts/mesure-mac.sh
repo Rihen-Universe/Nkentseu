@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# =============================================================================
+# mesure-mac.sh (17/12/2026) : ouvre UnkenyEditor sur macOS, AVEC sa vraie fenêtre, 45 s ; relève chaque seconde le
+# processeur et la mémoire, et à 20 s dix secondes de « sample » du processus (où le fil principal passe son temps).
+# Pourquoi : « unkeny est tres lent sur macos et en plus ca fais tourner le curseur tout le temps » (Rodolf, 17/12).
+#
+#   mesure-mac.sh <UnkenyEditor> <cas> [arguments de l'éditeur...]      depuis la racine Nkentseu
+#
+# Écrit mesures/<cas>-cpu.tsv, mesures/<cas>-dorsal.txt, mesures/<cas>-pile.txt (noms privés masqués par
+# mesure-mac-pile.py) et une ligne dans mesures/bilan.txt. Le journal entier et la pile brute restent dans prives/,
+# qui ne sort pas de la machine.
+# =============================================================================
+set +e
+EDITEUR=$1
+CAS=$2
+shift 2
+mkdir -p mesures prives
+# La vraie fenêtre, comme chez l'utilisateur : l'essai sur iPhone la cache, pas cette mesure.
+unset NK_FENETRE_CACHEE
+"$EDITEUR" "$@" > "prives/$CAS.log" 2>&1 &
+PID=$!
+printf 't\tcpu\trss_mo\n' > "mesures/$CAS-cpu.tsv"
+FIN="vivant a 45 s"
+SP=""
+for t in $(seq 1 45); do
+  sleep 1
+  if ! kill -0 "$PID" 2> /dev/null; then
+    FIN="arrete seul a $t s"
+    break
+  fi
+  ps -o %cpu=,rss= -p "$PID" | awk -v t="$t" '{printf "%d\t%s\t%.0f\n", t, $1, $2/1024}' >> "mesures/$CAS-cpu.tsv"
+  if [ "$t" -eq 20 ]; then
+    ( sample "$PID" 10 -mayDie -file "prives/$CAS.sample" > /dev/null 2>&1 \
+      || sudo -n sample "$PID" 10 -mayDie -file "prives/$CAS.sample" > /dev/null 2>&1 ) &
+    SP=$!
+  fi
+done
+[ -n "$SP" ] && wait "$SP"
+kill "$PID" 2> /dev/null
+sleep 2
+kill -9 "$PID" 2> /dev/null
+wait "$PID" 2> /dev/null
+
+# Le dorsal choisi : les lignes de NKCanvas (code public) qui le disent ; sans « [Fichier.cpp:ligne in Fonction] ».
+grep -a -E '\[nkcanvasapp\]|backend|Vulkan|MoltenVK|Metal|OpenGL|logiciel|software' "prives/$CAS.log" \
+  | perl -pe 's/\s*\[[\w.]+\.(?:c|cpp|h|hpp|m|mm):\d+(?: in [^\]]*)?\]\s*(?:->)?//g' \
+  | grep -a -v -E '\.(cpp|mm|h):[0-9]+' | cut -c1-200 | head -20 > "mesures/$CAS-dorsal.txt"
+
+if [ -s "prives/$CAS.sample" ]; then
+  python3 .github/scripts/mesure-mac-pile.py "prives/$CAS.sample" . "$(basename "$EDITEUR")" > "mesures/$CAS-pile.txt" 2>&1
+else
+  echo "pas de sample (processus arrete avant 20 s, ou sample refuse)" > "mesures/$CAS-pile.txt"
+fi
+
+MOY=$(awk -F'\t' 'NR>1 && $1>=5 {s+=$2; n++} END {if (n) printf "%.0f", s/n; else printf "-"}' "mesures/$CAS-cpu.tsv")
+MAX=$(awk -F'\t' 'NR>1 {if ($3>m) m=$3} END {printf "%.0f", m}' "mesures/$CAS-cpu.tsv")
+printf '%s\t%s\tprocesseur moyen %s %%\tmemoire max %s Mo\n' "$CAS" "$FIN" "$MOY" "$MAX" >> mesures/bilan.txt
+exit 0
