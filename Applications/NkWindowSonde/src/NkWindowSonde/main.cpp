@@ -66,6 +66,8 @@
 #include <cstdio>
 #include <cstring>
 #include <share.h> // _fsopen : lire un journal que le logger tient ouvert
+#include <cstdlib> // (17/12, essai K) getenv : NK_WIN32_MUTATION, dite dans la sortie
+#include "NKWindow/Platform/Win32/NkWin32Agrandi.h" // (17/12, essai K) le calcul du client agrandi, tel que le dorsal l'appelle
 
 using namespace nkentseu;
 
@@ -789,6 +791,368 @@ namespace {
 		Critere("refus de methode : compte par cle", b == 1, d2);
 	}
 
+	// =========================================================================
+	// Essai K — (17/12/2026, fenetres-natives-3, lot W1) AGRANDIR, RESTAURER, LA ZONE DE TRAVAIL, LE PLEIN ECRAN
+	//
+	// Rodolf, 17/12 : « corriger vraiment tout ce qui touche au redimensionnement maximisation et fermeture de la
+	// fenetre [...] adapter a chaque system ». Les fenetres de nos applications sont SANS CADRE (`frame = false`) :
+	// c'est le dorsal qui calcule leur zone client agrandie (WM_NCCALCSIZE) et leur plein ecran.
+	//
+	//   (k1) `Maximize()` AGRANDIT et n'a plus jamais restaure (meme contrat que X11, Wayland, macOS) ; `Restore()`
+	//        revient a la place d'avant.                       contre-epreuve NK_WIN32_MUTATION=bascule           -> rouge
+	//   (k2) agrandie, la zone client est EXACTEMENT la zone de travail de son ecran ; (k2b) aussi quand le cadre
+	//        propose par Windows n'est pas celui du processus (un ecran d'une autre echelle : 4 px de plus).
+	//                                                          contre-epreuve NK_WIN32_MUTATION=agrandi-metriques -> rouge
+	//   (k3) le plein ecran couvre l'ecran DE LA FENETRE et rend a la sortie le rectangle, le style et l'etat d'avant.
+	//                                                          contre-epreuve NK_WIN32_MUTATION=plein-ecran-ancien -> rouge
+	//   (k4) le calcul pur du client agrandi (NkWin32Agrandi.h), barres masquees comprises.
+	//                                                          contre-epreuve NK_WIN32_MUTATION=agrandi-sans-masquee -> rouge
+	//
+	// ⚠️ RIEN NE SE MONTRE, ET C'EST UNE GARDE, PAS UN ESPOIR. `Maximize()` et `Restore()` sont des `ShowWindow` : ils
+	//    AFFICHENT une fenetre cachee. La sonde sous-classe donc ses fenetres K : a WM_WINDOWPOSCHANGING elle retire
+	//    SWP_SHOWWINDOW et pose SWP_NOACTIVATE -- la fenetre change d'etat et de rectangle, et reste invisible. En plus :
+	//    pas de bouton dans la barre des taches (WS_EX_TOOLWINDOW), une place « normale » AU-DELA du bord droit de l'ecran
+	//    virtuel. Le temoin (k0) le verifie apres CHAQUE geste ; s'il voit une fenetre montree, il la cache aussitot et
+	//    l'essai s'arrete (ECHEC D'INSTRUMENT). Les messages vont a NOS fenetres, dans NOTRE processus : aucune entree
+	//    injectee, ni souris ni clavier.
+	//
+	// ⚠️ LA REFERENCE NE VIENT PAS DU CODE MESURE : la zone de travail est demandee a Windows (GetMonitorInfo) et la marge
+	//    d'une barre masquee est deduite par un AUTRE chemin (ABM_GETSTATE + ABM_GETTASKBARPOS, la barre principale) que
+	//    celui du dorsal (ABM_GETAUTOHIDEBAREX, bord par bord).
+	// =========================================================================
+	WNDPROC gProcDuDorsal = nullptr;
+	int gMontreesCoupees = 0; // combien de fois la garde a retire SWP_SHOWWINDOW
+	LRESULT CALLBACK ProcGardeCachee(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
+		if (msg == WM_WINDOWPOSCHANGING && lp != 0) {
+			WINDOWPOS *pos = reinterpret_cast<WINDOWPOS *>(lp);
+			if (pos->flags & SWP_SHOWWINDOW) {
+				pos->flags &= ~static_cast<UINT>(SWP_SHOWWINDOW);
+				++gMontreesCoupees;
+			}
+			pos->flags |= SWP_NOACTIVATE | SWP_NOZORDER;
+		}
+		return CallWindowProcW(gProcDuDorsal, h, msg, wp, lp);
+	}
+	bool gKInterrompu = false;
+	// (k0) le temoin de la garde : jamais montree, jamais au premier plan. Rend faux (et cache) sinon.
+	bool TemoinCachee(HWND h, const char *apres) {
+		const bool visible = IsWindowVisible(h) != 0;
+		const bool devant = GetForegroundWindow() == h;
+		if (!visible && !devant)
+			return true;
+		ShowWindow(h, SW_HIDE);
+		char d[200];
+		std::snprintf(d, sizeof(d), "apres %s : visible=%d premier-plan=%d -> cachee, essai K ARRETE", apres, visible ? 1 : 0,
+					  devant ? 1 : 0);
+		Critere("k0 fenetre jamais montree", false, d);
+		gKInterrompu = true;
+		return false;
+	}
+	bool OuvrirFenetreK(NkWindow &w, const char *nom, HWND &h) {
+		NkWindowConfig c = ConfigDeBase(nom);
+		c.name = "NkWindowSondeK";
+		c.frame = false; // la fenetre de nos applications : barre de titre dessinee, zone client = toute la fenetre
+		c.width = 800;
+		c.height = 600;
+		if (!w.Create(c)) {
+			std::printf("  [ECHEC ] la fenetre %s n'a pas pu etre creee\n", nom);
+			++gEssais;
+			++gEchecs;
+			return false;
+		}
+		h = w.GetSurfaceDesc().hwnd;
+		const LONG_PTR ex = GetWindowLongPtrW(h, GWL_EXSTYLE);
+		SetWindowLongPtrW(h, GWL_EXSTYLE, (ex | WS_EX_TOOLWINDOW) & ~static_cast<LONG_PTR>(WS_EX_APPWINDOW));
+		gProcDuDorsal = reinterpret_cast<WNDPROC>(
+			SetWindowLongPtrW(h, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&ProcGardeCachee)));
+		const int xHors = GetSystemMetrics(SM_XVIRTUALSCREEN) + GetSystemMetrics(SM_CXVIRTUALSCREEN) + 400;
+		SetWindowPos(h, nullptr, xHors, 120, 800, 600, SWP_NOZORDER | SWP_NOACTIVATE);
+		return true;
+	}
+	void FermerFenetreK(NkWindow &w, HWND h) {
+		SetWindowLongPtrW(h, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(gProcDuDorsal));
+		w.Close();
+	}
+	bool EcranDe(HWND h, MONITORINFO &mi) {
+		mi = MONITORINFO{};
+		mi.cbSize = sizeof(mi);
+		const HMONITOR m = MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST);
+		return m && GetMonitorInfoW(m, &mi);
+	}
+	// La zone de travail attendue : celle de Windows, moins 2 px le long de la barre des taches PRINCIPALE si elle se
+	// masque seule et touche cet ecran (le temoin independant ; le dorsal, lui, interroge chaque bord).
+	RECT TravailAttendu(const MONITORINFO &mi) {
+		RECT t = mi.rcWork;
+		APPBARDATA etat{};
+		etat.cbSize = sizeof(etat);
+		if ((static_cast<UINT>(SHAppBarMessage(ABM_GETSTATE, &etat)) & ABS_AUTOHIDE) == 0)
+			return t;
+		APPBARDATA barre{};
+		barre.cbSize = sizeof(barre);
+		RECT inter{};
+		if (!SHAppBarMessage(ABM_GETTASKBARPOS, &barre) || !IntersectRect(&inter, &barre.rc, &mi.rcMonitor))
+			return t;
+		if (barre.uEdge == ABE_LEFT && t.left == mi.rcMonitor.left)
+			t.left += 2;
+		else if (barre.uEdge == ABE_TOP && t.top == mi.rcMonitor.top)
+			t.top += 2;
+		else if (barre.uEdge == ABE_RIGHT && t.right == mi.rcMonitor.right)
+			t.right -= 2;
+		else if (barre.uEdge == ABE_BOTTOM && t.bottom == mi.rcMonitor.bottom)
+			t.bottom -= 2;
+		return t;
+	}
+	RECT ClientEcran(HWND h) {
+		RECT r{};
+		GetClientRect(h, &r);
+		MapWindowPoints(h, nullptr, reinterpret_cast<POINT *>(&r), 2);
+		return r;
+	}
+	RECT FenetreEcran(HWND h) {
+		RECT r{};
+		GetWindowRect(h, &r);
+		return r;
+	}
+	bool MemeRect(const RECT &a, const RECT &b) {
+		return a.left == b.left && a.top == b.top && a.right == b.right && a.bottom == b.bottom;
+	}
+	void DireRect(char *d, size_t n, const char *quoi, const RECT &a, const RECT &attendu) {
+		std::snprintf(d, n, "%s (%ld,%ld)-(%ld,%ld), attendu (%ld,%ld)-(%ld,%ld)", quoi, a.left, a.top, a.right, a.bottom,
+					  attendu.left, attendu.top, attendu.right, attendu.bottom);
+	}
+	// L'etat AGRANDI pose sans `ShowWindow` : le bit WS_MAXIMIZE (ce que lit IsZoomed, et le dorsal a WM_NCCALCSIZE) et
+	// le rectangle de fenetre que Windows aurait propose. SWP_FRAMECHANGED : le dorsal recalcule la zone client.
+	void PoserAgrandie(HWND h, const RECT &fenetre) {
+		SetWindowLongPtrW(h, GWL_STYLE, GetWindowLongPtrW(h, GWL_STYLE) | WS_MAXIMIZE);
+		SetWindowPos(h, nullptr, fenetre.left, fenetre.top, fenetre.right - fenetre.left, fenetre.bottom - fenetre.top,
+					 SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+	}
+	RECT Elargi(const RECT &r, int dx, int dy) {
+		return RECT{r.left - dx, r.top - dy, r.right + dx, r.bottom + dy};
+	}
+	void EssaiAgrandi() {
+		char d[260];
+		gKInterrompu = false;
+		gMontreesCoupees = 0;
+		const int cadreX = GetSystemMetrics(SM_CXFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
+		const int cadreY = GetSystemMetrics(SM_CYFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
+		const char *mutation = std::getenv("NK_WIN32_MUTATION");
+		std::printf("  (info) ecrans : %d ; cadre du processus %d x %d px ; NK_WIN32_MUTATION=%s\n",
+					GetSystemMetrics(SM_CMONITORS), cadreX, cadreY, mutation ? mutation : "(aucune)");
+
+		// ── k1 : Maximize agrandit, ne restaure jamais ; Restore rend la place d'avant ─────────────────────────
+		{
+			NkWindow w;
+			HWND h = nullptr;
+			if (!OuvrirFenetreK(w, "K1-agrandir", h))
+				return;
+			const RECT avant = FenetreEcran(h);
+			w.Maximize();
+			if (!TemoinCachee(h, "Maximize")) {
+				FermerFenetreK(w, h);
+				return;
+			}
+			const bool zoome1 = IsZoomed(h) != 0;
+			std::snprintf(d, sizeof(d), "IsZoomed = %s", zoome1 ? "vrai" : "FAUX");
+			Critere("k1a Maximize -> agrandie", zoome1, d);
+			// (k2c) le VRAI chemin du systeme : le client agrandi est la zone de travail de l'ecran
+			MONITORINFO mi;
+			if (zoome1 && EcranDe(h, mi)) {
+				const RECT attendu = TravailAttendu(mi);
+				DireRect(d, sizeof(d), "client", ClientEcran(h), attendu);
+				Critere("k2c ShowWindow agrandi -> zone de travail", MemeRect(ClientEcran(h), attendu), d);
+			}
+			w.Maximize();
+			if (!TemoinCachee(h, "Maximize (2e)")) {
+				FermerFenetreK(w, h);
+				return;
+			}
+			const bool zoome2 = IsZoomed(h) != 0;
+			std::snprintf(d, sizeof(d), "IsZoomed apres un 2e Maximize = %s", zoome2 ? "vrai" : "FAUX (a restaure)");
+			Critere("k1b Maximize sur agrandie -> reste", zoome2, d);
+			if (zoome2) { // la restauration n'a de sens que depuis l'agrandi
+				w.Restore();
+				if (!TemoinCachee(h, "Restore")) {
+					FermerFenetreK(w, h);
+					return;
+				}
+			}
+			const bool zoome3 = IsZoomed(h) != 0;
+			std::snprintf(d, sizeof(d), "IsZoomed apres Restore = %s", zoome3 ? "VRAI" : "faux");
+			Critere("k1c Restore -> normale", !zoome3, d);
+			DireRect(d, sizeof(d), "fenetre", FenetreEcran(h), avant);
+			Critere("k1d Restore -> la place d'avant", MemeRect(FenetreEcran(h), avant), d);
+			FermerFenetreK(w, h);
+		}
+
+		// ── k2 : agrandie, le client est la zone de travail, quel que soit le cadre propose ────────────────────
+		{
+			NkWindow w;
+			HWND h = nullptr;
+			if (!OuvrirFenetreK(w, "K2-zone-de-travail", h))
+				return;
+			MONITORINFO mi;
+			if (!EcranDe(h, mi)) {
+				Critere("k2 ecran de la fenetre lisible", false, "GetMonitorInfo a echoue (instrument)");
+				FermerFenetreK(w, h);
+				return;
+			}
+			const RECT attendu = TravailAttendu(mi);
+			PoserAgrandie(h, Elargi(mi.rcWork, cadreX, cadreY));
+			if (!TemoinCachee(h, "agrandie (cadre du processus)")) {
+				FermerFenetreK(w, h);
+				return;
+			}
+			if (IsZoomed(h) == 0) {
+				Critere("k2 instrument : WS_MAXIMIZE pose", false, "IsZoomed reste faux : l'essai ne mesure rien");
+				FermerFenetreK(w, h);
+				return;
+			}
+			DireRect(d, sizeof(d), "client", ClientEcran(h), attendu);
+			Critere("k2a cadre du processus -> travail", MemeRect(ClientEcran(h), attendu), d);
+			PoserAgrandie(h, Elargi(mi.rcWork, cadreX + 4, cadreY + 4));
+			if (!TemoinCachee(h, "agrandie (cadre d'un autre ecran)")) {
+				FermerFenetreK(w, h);
+				return;
+			}
+			DireRect(d, sizeof(d), "client", ClientEcran(h), attendu);
+			Critere("k2b cadre d'une autre echelle -> travail", MemeRect(ClientEcran(h), attendu), d);
+			std::printf("  (info) bords masques vus par le dorsal sur cet ecran : 0x%x\n",
+						NkWin32BordsMasques(mi.rcMonitor, mi.rcWork));
+			SetWindowLongPtrW(h, GWL_STYLE, GetWindowLongPtrW(h, GWL_STYLE) & ~static_cast<LONG_PTR>(WS_MAXIMIZE));
+			FermerFenetreK(w, h);
+		}
+
+		// ── k3 : le plein ecran sur l'ecran de la fenetre, et le retour exact ─────────────────────────────────
+		{
+			NkWindow w;
+			HWND h = nullptr;
+			if (!OuvrirFenetreK(w, "K3-plein-ecran", h))
+				return;
+			MONITORINFO mi;
+			if (!EcranDe(h, mi)) {
+				Critere("k3 ecran de la fenetre lisible", false, "GetMonitorInfo a echoue (instrument)");
+				FermerFenetreK(w, h);
+				return;
+			}
+			const RECT avant = FenetreEcran(h);
+			const LONG_PTR styleAvant = GetWindowLongPtrW(h, GWL_STYLE);
+			w.SetFullscreen(true);
+			if (!TemoinCachee(h, "SetFullscreen(true)")) {
+				FermerFenetreK(w, h);
+				return;
+			}
+			DireRect(d, sizeof(d), "fenetre", FenetreEcran(h), mi.rcMonitor);
+			Critere("k3a plein ecran -> l'ecran de la fenetre", MemeRect(FenetreEcran(h), mi.rcMonitor), d);
+			w.SetFullscreen(false);
+			if (!TemoinCachee(h, "SetFullscreen(false)")) {
+				FermerFenetreK(w, h);
+				return;
+			}
+			DireRect(d, sizeof(d), "fenetre", FenetreEcran(h), avant);
+			Critere("k3b sortie -> le rectangle d'avant", MemeRect(FenetreEcran(h), avant), d);
+			const LONG_PTR styleApres = GetWindowLongPtrW(h, GWL_STYLE);
+			std::snprintf(d, sizeof(d), "style 0x%08lx, attendu 0x%08lx", static_cast<unsigned long>(styleApres),
+						  static_cast<unsigned long>(styleAvant));
+			Critere("k3c sortie -> le style d'avant", styleApres == styleAvant, d);
+			// Depuis l'AGRANDI : la sortie doit rendre une fenetre agrandie.
+			const RECT agrandie = Elargi(mi.rcWork, cadreX, cadreY);
+			PoserAgrandie(h, agrandie);
+			w.SetFullscreen(true);
+			w.SetFullscreen(false);
+			if (!TemoinCachee(h, "plein ecran depuis l'agrandi")) {
+				FermerFenetreK(w, h);
+				return;
+			}
+			const bool zoome = IsZoomed(h) != 0;
+			std::snprintf(d, sizeof(d), "IsZoomed apres la sortie = %s", zoome ? "vrai" : "FAUX");
+			Critere("k3d agrandie -> plein ecran -> agrandie", zoome, d);
+			SetWindowLongPtrW(h, GWL_STYLE, GetWindowLongPtrW(h, GWL_STYLE) & ~static_cast<LONG_PTR>(WS_MAXIMIZE));
+			FermerFenetreK(w, h);
+		}
+
+		// ── k4 : le calcul pur du client agrandi (NkWin32Agrandi.h), tel que le dorsal l'appelle ──────────────
+		{
+			const RECT travail = {0, 0, 1920, 1040};
+			const RECT propose = Elargi(travail, 8, 8);
+			const RECT r0 = NkWin32RectAgrandi(propose, travail, 0u, 8, 8);
+			DireRect(d, sizeof(d), "client", r0, travail);
+			Critere("k4a sans barre masquee -> travail", MemeRect(r0, travail), d);
+			const RECT attenduBas = {0, 0, 1920, 1038};
+			const RECT r1 = NkWin32RectAgrandi(propose, travail, NK_WIN32_BORD_BAS, 8, 8);
+			DireRect(d, sizeof(d), "client", r1, attenduBas);
+			Critere("k4b barre masquee en bas -> 2 px", MemeRect(r1, attenduBas), d);
+			const RECT attenduGH = {2, 2, 1920, 1040};
+			const RECT r2 = NkWin32RectAgrandi(propose, travail, NK_WIN32_BORD_GAUCHE | NK_WIN32_BORD_HAUT, 8, 8);
+			DireRect(d, sizeof(d), "client", r2, attenduGH);
+			Critere("k4c barres masquees gauche+haut", MemeRect(r2, attenduGH), d);
+			const RECT borne = {100, 100, 900, 700}; // une taille maximale de l'application : le repli d'avant
+			const RECT attenduRepli = {108, 108, 892, 692};
+			const RECT r3 = NkWin32RectAgrandi(borne, travail, NK_WIN32_BORD_BAS, 8, 8);
+			DireRect(d, sizeof(d), "client", r3, attenduRepli);
+			Critere("k4d agrandi borne -> repli sur le cadre", MemeRect(r3, attenduRepli), d);
+		}
+		std::printf("  (info) la garde a retenu %d affichage(s) demande(s) par ShowWindow ; aucune fenetre montree\n",
+					gMontreesCoupees);
+	}
+	// ⚠️ (17/12, W1) LE BUREAU ISOLE, PREMIERE COUCHE DE LA GARDE. Le premier passage de K a montre que la garde du
+	//    WndProc ne suffit pas : `ShowWindow(SW_MAXIMIZE)` ACTIVE la fenetre en dehors de WM_WINDOWPOSCHANGING (elle est
+	//    restee invisible, mais elle est devenue la fenetre de PREMIER PLAN, et k0 a arrete l'essai). Un processus lance
+	//    depuis le processus de premier plan herite du droit de prendre le premier plan : le geste mesure pouvait donc
+	//    voler le clavier de Rodolf. L'essai K tourne desormais sur un FIL dont le bureau est un bureau Windows a part
+	//    (CreateDesktop, jamais SwitchDesktop) : rien de ce qui s'y passe n'est affiche, et aucune de ses fenetres ne peut
+	//    devenir le premier plan du bureau de Rodolf. La garde du WndProc et le temoin k0 restent, en seconde couche.
+	//    S'il ne peut pas s'isoler, l'essai ne tourne PAS (echec d'instrument), il ne se replie jamais sur le vrai bureau.
+	//    Le temoin k0b verifie le nom du bureau du fil, et qu'il n'est pas le bureau d'entree.
+	DWORD WINAPI FilEssaiK(LPVOID bureau) {
+		if (!SetThreadDesktop(static_cast<HDESK>(bureau))) {
+			std::printf("  [ECHEC ] k0b bureau isole : SetThreadDesktop a echoue (erreur %lu), essai K NON LANCE\n",
+						GetLastError());
+			++gEssais;
+			++gEchecs;
+			return 1;
+		}
+		wchar_t nomFil[64] = {};
+		wchar_t nomEntree[64] = {};
+		DWORD lu = 0;
+		GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()), UOI_NAME, nomFil, sizeof(nomFil) - 2, &lu);
+		HDESK entree = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
+		if (entree) {
+			GetUserObjectInformationW(entree, UOI_NAME, nomEntree, sizeof(nomEntree) - 2, &lu);
+			CloseDesktop(entree);
+		}
+		const bool isole = lstrcmpW(nomFil, L"NkWindowSondeK") == 0 && lstrcmpW(nomFil, nomEntree) != 0;
+		char d[200];
+		std::snprintf(d, sizeof(d), "bureau du fil \"%ls\", bureau d'entree \"%ls\"", nomFil, nomEntree[0] ? nomEntree : L"?");
+		Critere("k0b bureau isole (jamais affiche)", isole, d);
+		if (!isole)
+			return 1;
+		EssaiAgrandi();
+		return 0;
+	}
+	void EssaiAgrandiIsole() {
+		const ACCESS_MASK acces = DESKTOP_CREATEWINDOW | DESKTOP_CREATEMENU | DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS |
+								  DESKTOP_ENUMERATE | DESKTOP_HOOKCONTROL;
+		HDESK bureau = CreateDesktopW(L"NkWindowSondeK", nullptr, nullptr, 0, acces, nullptr);
+		if (!bureau) {
+			std::printf("  [ECHEC ] k0b bureau isole : CreateDesktop a echoue (erreur %lu), essai K NON LANCE\n",
+						GetLastError());
+			++gEssais;
+			++gEchecs;
+			return;
+		}
+		HANDLE fil = CreateThread(nullptr, 0, &FilEssaiK, bureau, 0, nullptr);
+		if (!fil) {
+			std::printf("  [ECHEC ] k0b bureau isole : CreateThread a echoue (erreur %lu), essai K NON LANCE\n",
+						GetLastError());
+			++gEssais;
+			++gEchecs;
+		} else {
+			WaitForSingleObject(fil, INFINITE);
+			CloseHandle(fil);
+		}
+		CloseDesktop(bureau);
+	}
 	int Mesurer(bool negatif) {
 		gAttenduRouge = negatif;
 		std::printf("\n=== NkWindowSonde — %s ===\n",
@@ -818,6 +1182,10 @@ namespace {
 			std::printf("--- J. le MECANISME du refus de methode\n");
 			EssaiRefusMethode();
 		}
+		if (!negatif) { // (17/12, W1) ses contre-epreuves sont des mutations du DORSAL (NK_WIN32_MUTATION), pas --ancien-style
+			std::printf("--- K. agrandir, restaurer, la zone de travail, le plein ecran (fenetre sans cadre)\n");
+			EssaiAgrandiIsole(); // ANCIEN : EssaiAgrandi(); (sur le vrai bureau, voir FilEssaiK)
+		}
 		std::printf("--- D. temoin de NON-REGRESSION (config par defaut)\n");
 		EssaiDefauts();
 		return gEchecs;
@@ -829,13 +1197,23 @@ namespace {
 
 int nkmain(const NkEntryState &state) {
 	bool negatif = false;
+	bool seulK = false; // (17/12, W1) `--seul-k` : l'essai K seul (les contre-epreuves du lot W1)
 	for (uint32 i = 0; i < state.args.Size(); ++i) {
 		if (std::strcmp(state.args[i].CStr(), "--ancien-style") == 0)
 			negatif = true;
+		if (std::strcmp(state.args[i].CStr(), "--seul-k") == 0)
+			seulK = true;
 	}
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
-	const int echecs = Mesurer(negatif);
+	int echecs = 0;
+	if (seulK) {
+		std::printf("\n=== NkWindowSonde — essai K seul ===\n--- K. agrandir, restaurer, la zone de travail, le plein ecran (fenetre sans cadre)\n");
+		EssaiAgrandiIsole(); // ANCIEN : EssaiAgrandi();
+		echecs = gEchecs;
+	} else {
+		echecs = Mesurer(negatif);
+	}
 	std::printf("\nStatus: %s  (%d essais, %d echecs)%s\n", echecs == 0 ? "VERT" : "ROUGE", gEssais, echecs,
 				negatif ? "  [mode negatif : VERT = le banc A BIEN ROUGI sur l'ancien style]" : "");
 	std::fflush(stdout);
@@ -844,6 +1222,7 @@ int nkmain(const NkEntryState &state) {
 	// Un banc qui pretendrait mesurer un dorsal qu'il ne sait pas interroger
 	// mentirait. Il le dit et il sort.
 	(void)negatif;
+	(void)seulK;
 	std::printf("Status: SANS OBJET — cette sonde n'interroge que Win32 "
 				"(GetWindowLong / GetMenuState / GetLayeredWindowAttributes).\n");
 	std::fflush(stdout);

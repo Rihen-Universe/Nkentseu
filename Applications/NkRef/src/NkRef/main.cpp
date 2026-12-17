@@ -1275,7 +1275,7 @@ int nkmain(const NkEntryState &state) {
 					if (bh == 4)
 						demandeFermeture = true;
 					else if (bh == 3)
-						window.Maximize(); // bascule agrandir/restaurer (Win32)
+						(window.IsMaximized() ? window.Restore() : window.Maximize()); // (17/12, W1) explicite : Maximize() ne bascule plus (ANCIEN : window.Maximize(); // bascule agrandir/restaurer (Win32))
 					else if (bh == 2)
 						window.Minimize();
 					else
@@ -1344,7 +1344,7 @@ int nkmain(const NkEntryState &state) {
 				// Double-clic dans la zone de drag de l'en-tête = agrandir/restaurer,
 				// le geste universel des barres de titre.
 				if (dc->IsLeft() && barHit((float32)dc->GetX(), (float32)dc->GetY(), vp) == 1)
-					window.Maximize();
+					(window.IsMaximized() ? window.Restore() : window.Maximize()); // (17/12, W1) ANCIEN : window.Maximize(); (bascule Win32)
 			}
 
 			if (auto *mr = ev->As<NkMouseButtonReleaseEvent>()) {

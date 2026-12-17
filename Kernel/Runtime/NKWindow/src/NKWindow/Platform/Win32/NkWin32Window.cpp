@@ -16,6 +16,7 @@
 
 #include "NkWin32Window.h"
 #include "NKWindow/Platform/Win32/NkWin32DropTarget.h"
+#include "NKWindow/Platform/Win32/NkWin32Agrandi.h" // (17/12/2026, W1) Maximize idempotent, plein ecran sur SON ecran
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowAudit.h" // ce que Win32 ne tient pas, il le DIT
 #include "NKWindow/Core/NkWindowIdentite.h" // (19/11) l'AUMID : une identite par executable
@@ -1141,8 +1142,15 @@ namespace nkentseu {
 		mConfig.visible = IsWindowVisible(mData.mHwnd) != 0;
 	}
 
+	// (17/12/2026, fenetres-natives-3, W1) UN SEUL CONTRAT SUR LES TROIS SYSTEMES : `Maximize()` AGRANDIT, il ne restaure
+	// jamais. Il BASCULAIT ici (`IsZoomed ? SW_RESTORE : SW_MAXIMIZE`) alors qu'il AJOUTE l'etat agrandi sous X11 et Wayland
+	// et qu'il est idempotent sous macOS depuis le 14/12 : un appelant qui comptait sur la bascule (le double-clic de la
+	// barre du kit) restaurait sous Windows et jamais sous Linux. Les appelants disent maintenant ce qu'ils veulent
+	// (`IsMaximized() ? Restore() : Maximize()`). Contre-epreuve : NK_WIN32_MUTATION=bascule (essai K, k1).
+	// ANCIEN : ShowWindow(mData.mHwnd, IsZoomed(mData.mHwnd) ? SW_RESTORE : SW_MAXIMIZE);
 	void NkWindow::Maximize() {
-		ShowWindow(mData.mHwnd, IsZoomed(mData.mHwnd) ? SW_RESTORE : SW_MAXIMIZE);
+		const bool bascule = NkWin32Mutation("bascule") && IsZoomed(mData.mHwnd);
+		ShowWindow(mData.mHwnd, bascule ? SW_RESTORE : SW_MAXIMIZE);
 		// Mettre à jour la taille après maximisation
 		RECT rc;
 		GetClientRect(mData.mHwnd, &rc);
@@ -1813,22 +1821,92 @@ namespace nkentseu {
 	//    l'UTILISATEUR peut faire de la fenetre, pas ce que le programme
 	//    s'interdit. Un appel explicite est un ordre, il est obei.
 	//    Le raccourci systeme, lui, est refuse dans NkWin32EventSystem.cpp.
+	// ── (17/12/2026, fenetres-natives-3, W1) LE PLEIN ECRAN SUR L'ECRAN DE LA FENETRE, ET LE RETOUR A LA PLACE D'AVANT ──
+	// Trois defauts d'avant, mesures par l'essai K de NkWindowSonde (k3) :
+	//   1. l'ecran PRINCIPAL (`SM_CXSCREEN` en 0,0) quel que soit l'ecran de la fenetre ;
+	//   2. le retour a `mConfig.x/y/width/height` -- que l'entree venait d'ECRASER avec la taille de l'ecran : la fenetre
+	//      restait grande comme l'ecran, et une fenetre agrandie revenait « normale » ;
+	//   3. `WS_VISIBLE` pose a l'entree et PERDU a la sortie (`mDwStyle` ne le porte pas) : le plein ecran montrait une
+	//      fenetre cachee, et la sortie cachait une fenetre montree.
+	// Ce qu'il faut rendre est garde sur la fenetre (propriete Win32), pas dans NkWindowData : son en-tete est lu par tout
+	// le depot (NkWin32Agrandi.h). Contre-epreuve : NK_WIN32_MUTATION=plein-ecran-ancien (la geometrie d'avant, la
+	// visibilite gardee -- une sonde ne doit jamais montrer de fenetre).
+	struct NkWin32AvantPleinEcran {
+			WINDOWPLACEMENT place; // dont le rectangle « normal » d'une fenetre agrandie
+			RECT rect;			   // le rectangle de fenetre d'avant
+			LONG_PTR style;		   // le style d'avant (WS_MAXIMIZE compris)
+	};
+	static const wchar_t *const kNkProprieteAvantPleinEcran = L"NkAvantPleinEcran";
+
+	void NkWin32OublierAvantPleinEcran(HWND hwnd) {
+		if (!hwnd)
+			return;
+		HANDLE avant = RemovePropW(hwnd, kNkProprieteAvantPleinEcran);
+		if (avant)
+			LocalFree(avant);
+	}
+
 	void NkWindow::SetFullscreen(bool fs) {
 		mConfig.fullscreen = fs;
-
+		HWND h = mData.mHwnd;
+		if (!h)
+			return;
+		const bool ancien = NkWin32Mutation("plein-ecran-ancien");
+		const LONG_PTR visible = GetWindowLongPtrW(h, GWL_STYLE) & WS_VISIBLE; // le plein ecran ne montre ni ne cache
 		if (fs) {
-			SetWindowLongW(mData.mHwnd, GWL_STYLE, WS_POPUP | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN);
-			SetWindowPos(mData.mHwnd, HWND_TOP, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN),
+			if (!GetPropW(h, kNkProprieteAvantPleinEcran)) { // deja plein ecran : on garde la place d'avant la PREMIERE entree
+				auto *avant = static_cast<NkWin32AvantPleinEcran *>(LocalAlloc(LPTR, sizeof(NkWin32AvantPleinEcran)));
+				if (avant) {
+					avant->place.length = sizeof(WINDOWPLACEMENT);
+					GetWindowPlacement(h, &avant->place);
+					GetWindowRect(h, &avant->rect);
+					avant->style = GetWindowLongPtrW(h, GWL_STYLE);
+					if (!SetPropW(h, kNkProprieteAvantPleinEcran, avant))
+						LocalFree(avant);
+				}
+			}
+			RECT ecran = {0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)}; // l'ancien : le principal
+			if (!ancien) {
+				const HMONITOR m = MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST);
+				MONITORINFO info{};
+				info.cbSize = sizeof(info);
+				if (m && GetMonitorInfoW(m, &info))
+					ecran = info.rcMonitor;
+			}
+			SetWindowLongPtrW(h, GWL_STYLE, WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | visible);
+			SetWindowPos(h, HWND_TOP, ecran.left, ecran.top, ecran.right - ecran.left, ecran.bottom - ecran.top,
 						 SWP_FRAMECHANGED);
-
-			// Mettre à jour la taille
-			mConfig.width = GetSystemMetrics(SM_CXSCREEN);
-			mConfig.height = GetSystemMetrics(SM_CYSCREEN);
+			mConfig.width = static_cast<uint32>(ecran.right - ecran.left);
+			mConfig.height = static_cast<uint32>(ecran.bottom - ecran.top);
 		} else {
-			SetWindowLongW(mData.mHwnd, GWL_STYLE, (LONG)mData.mDwStyle);
-			SetWindowPos(mData.mHwnd, nullptr, mConfig.x, mConfig.y, (int)mConfig.width, (int)mConfig.height,
-						 SWP_FRAMECHANGED | SWP_NOZORDER);
+			auto *avant = static_cast<NkWin32AvantPleinEcran *>(GetPropW(h, kNkProprieteAvantPleinEcran));
+			if (avant && !ancien) {
+				SetWindowLongPtrW(h, GWL_STYLE, (avant->style & ~static_cast<LONG_PTR>(WS_VISIBLE)) | visible);
+				WINDOWPLACEMENT place = avant->place;
+				if (!visible)
+					place.showCmd = SW_HIDE; // une fenetre cachee le reste
+				SetWindowPlacement(h, &place);
+				SetWindowPos(h, nullptr, avant->rect.left, avant->rect.top, avant->rect.right - avant->rect.left,
+							 avant->rect.bottom - avant->rect.top, SWP_FRAMECHANGED | SWP_NOZORDER | SWP_NOACTIVATE);
+				RECT rc;
+				GetClientRect(h, &rc);
+				mConfig.width = static_cast<uint32>(rc.right - rc.left);
+				mConfig.height = static_cast<uint32>(rc.bottom - rc.top);
+			} else {
+				// Le retour d'avant le 17/12 (contre-epreuve, ou rien de garde) : le style de la creation, la place de la
+				// configuration. ANCIEN : SetWindowLongW(mData.mHwnd, GWL_STYLE, (LONG)mData.mDwStyle); (perdait WS_VISIBLE)
+				SetWindowLongPtrW(h, GWL_STYLE, static_cast<LONG_PTR>(mData.mDwStyle) | visible);
+				SetWindowPos(h, nullptr, mConfig.x, mConfig.y, (int)mConfig.width, (int)mConfig.height,
+							 SWP_FRAMECHANGED | SWP_NOZORDER);
+			}
+			NkWin32OublierAvantPleinEcran(h);
 		}
+		// ANCIEN (jusqu'au 17/12), garde pour memoire :
+		//   if (fs) { SetWindowLongW(h, GWL_STYLE, WS_POPUP | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN);
+		//             SetWindowPos(h, HWND_TOP, 0, 0, SM_CXSCREEN, SM_CYSCREEN, SWP_FRAMECHANGED);
+		//             mConfig.width = SM_CXSCREEN; mConfig.height = SM_CYSCREEN; }
+		//   else    { SetWindowLongW(h, GWL_STYLE, (LONG)mData.mDwStyle);
+		//             SetWindowPos(h, nullptr, mConfig.x, mConfig.y, mConfig.width, mConfig.height, SWP_FRAMECHANGED | SWP_NOZORDER); }
 	}
 
 	// =============================================================================

@@ -24,6 +24,7 @@
 #include "NKWindow/Core/NkSession.h" // (08/11) WM_QUERYENDSESSION / WM_ENDSESSION
 #include "NKWindow/Core/NkEvent.h"
 #include "NKWindow/Platform/Win32/NkWin32Window.h"
+#include "NKWindow/Platform/Win32/NkWin32Agrandi.h" // (17/12/2026, W1) la fenetre agrandie sur SON ecran, le plein ecran
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -157,6 +158,7 @@ namespace nkentseu {
 			NkWin32UnregisterWindow(hwnd);
 			SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
 			NkWin32ImeOublier(hwnd); // les proprietes posees par SetTextInputArea
+			NkWin32OublierAvantPleinEcran(hwnd); // (17/12/2026, W1) ce que le plein ecran devait rendre
 			return DefWindowProcW(hwnd, msg, wp, lp);
 		}
 
@@ -169,13 +171,28 @@ namespace nkentseu {
 		// resize). On etend la zone client a toute la fenetre.
 		if (msg == WM_NCCALCSIZE && wp == TRUE && owner && owner->mData.mBorderless) {
 			NCCALCSIZE_PARAMS *p = reinterpret_cast<NCCALCSIZE_PARAMS *>(lp);
-			if (IsZoomed(hwnd)) { // maximise : insere le cadre pour ne pas couvrir la barre des taches
+			if (IsZoomed(hwnd)) { // maximise : le client est la zone de travail de SON ecran (NkWin32Agrandi.h)
+				// (17/12/2026, fenetres-natives-3, W1) Rodolf : « corriger vraiment tout ce qui touche au redimensionnement
+				// maximisation et fermeture ». Le cadre retire etait celui du PROCESSUS (GetSystemMetrics), pas celui de
+				// l'ecran ou la fenetre s'agrandit : quelques pixels debordaient sur l'ecran voisin d'une autre echelle. Et
+				// une barre des taches masquee ne pouvait plus revenir sous une fenetre agrandie. L'ecran est celui du
+				// rectangle PROPOSE (la fenetre n'y est peut-etre pas encore). Essai K de NkWindowSonde (k2, k4).
+				// ANCIEN (jusqu'au 17/12), garde pour memoire -- c'est le repli de NkWin32RectAgrandi :
+				//   p->rgrc[0].left += fx; p->rgrc[0].top += fy; p->rgrc[0].right -= fx; p->rgrc[0].bottom -= fy;
 				const int fx = GetSystemMetrics(SM_CXFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
 				const int fy = GetSystemMetrics(SM_CYFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
-				p->rgrc[0].left += fx;
-				p->rgrc[0].top += fy;
-				p->rgrc[0].right -= fx;
-				p->rgrc[0].bottom -= fy;
+				RECT &client = p->rgrc[0];
+				const HMONITOR ecran = MonitorFromRect(&client, MONITOR_DEFAULTTONEAREST);
+				MONITORINFO info{};
+				info.cbSize = sizeof(info);
+				if (ecran && GetMonitorInfoW(ecran, &info)) {
+					client = NkWin32RectAgrandi(client, info.rcWork, NkWin32BordsMasques(info.rcMonitor, info.rcWork), fx, fy);
+				} else { // aucun ecran lisible : le calcul d'avant
+					client.left += fx;
+					client.top += fy;
+					client.right -= fx;
+					client.bottom -= fy;
+				}
 			}
 			return 0; // client = toute la fenetre (aucune bordure dessinee par l'OS)
 		}
@@ -397,7 +414,7 @@ namespace nkentseu {
 				if (r) {
 					RedrawWindow(hwnd, NULL, NULL, RDW_INVALIDATE | RDW_NOERASE | RDW_INTERNALPAINT | RDW_UPDATENOW);
 
-					NkWindowResizeEvent::ResizeState state;
+					NkWindowResizeEvent::ResizeState state = NkWindowResizeEvent::ResizeState::NK_NOT_CHANGE; // (17/12, W1) surface egale : plus de valeur indeterminee
 
 					float32 newarea = owner->GetConfig().width * owner->GetConfig().height;
 					float32 area = (uint32)(r->right - r->left) * (float32)(r->bottom - r->top);
@@ -426,7 +443,7 @@ namespace nkentseu {
 					RedrawWindow(hwnd, NULL, NULL,
 								 RDW_INVALIDATE | RDW_NOERASE | RDW_INTERNALPAINT | RDW_UPDATENOW);
 
-				NkWindowResizeEvent::ResizeState state;
+				NkWindowResizeEvent::ResizeState state = NkWindowResizeEvent::ResizeState::NK_NOT_CHANGE; // (17/12, W1) surface egale : plus de valeur indeterminee
 
 				float32 newarea = owner->GetConfig().width * owner->GetConfig().height;
 				float32 area = nw * (float32)nh;
