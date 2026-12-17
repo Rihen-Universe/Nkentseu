@@ -464,6 +464,13 @@ namespace nkentseu {
 					return mRaisonPause;
 				}
 
+				/// (17/12/2026, fenetres-natives, W5) UNE IMAGE HORS DE LA BOUCLE : la mise en page relue (la taille de la
+				/// fenetre a pu changer), puis effacer, OnRender, presenter -- sans depiler les evenements ni appeler
+				/// OnUpdate. Pour le rappel de la boucle MODALE de Windows (deplacer, redimensionner :
+				/// NkEventSystem::SetSizeMoveFrameCallback), pendant laquelle la boucle de Run() est bloquee : sans image,
+				/// la fenetre reste figee ou etiree tant que le bord est tenu. Rend vrai si une image a ete presentee.
+				/// Personne ne l'appelle par defaut : une application s'y abonne elle-meme (UnkenyEditor, NkEditeurApp.cpp).
+				bool UneImageHorsBoucle();
 
 			private:
 				int Execute(const NkEntryState &state);

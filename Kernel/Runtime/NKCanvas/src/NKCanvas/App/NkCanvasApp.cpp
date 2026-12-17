@@ -924,6 +924,27 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
+		// (17/12/2026, fenetres-natives, W5) UneImageHorsBoucle — voir l'en-tete
+		// Le corps de rendu de Run() (RefreshLayout, Clear, OnRender, Display), sans PumpEvents (on est DANS la boucle
+		// modale du systeme, appele depuis la file de messages) ni OnUpdate (la logique de l'application n'avance pas
+		// pendant qu'on tire un bord : seule l'image suit la taille). La perte du peripherique reste a Run(), qui la
+		// voit a sa prochaine trame (le contexte est marque invalide) : ici, on ne presente plus rien.
+		// =====================================================================
+		bool NkCanvasApp::UneImageHorsBoucle() {
+			if (!mRunning || !mSurfaceAlive || mTarget == nullptr || !mWindow.IsOpen()) {
+				return false;
+			}
+			if (mTarget->GetContext() != nullptr && !mTarget->GetContext()->IsValid()) {
+				return false;
+			}
+			RefreshLayout(false);
+			mTarget->Clear(mConfig.clearColor);
+			OnRender(*mTarget);
+			mTarget->Display();
+			return true;
+		}
+
+		// =====================================================================
 		// PumpEvents — UN chemin, deux sorties
 		// =====================================================================
 		void NkCanvasApp::PumpEvents() {

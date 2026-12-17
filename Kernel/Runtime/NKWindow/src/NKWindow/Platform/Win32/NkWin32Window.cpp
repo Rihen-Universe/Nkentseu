@@ -409,6 +409,10 @@ namespace nkentseu {
 	// Fonctions de synchronisation mData ↔ mConfig
 	// =============================================================================
 
+	// (17/12/2026, fenetres-natives, W4) La place d'avant le plein ecran, gardee sur la fenetre par SetFullscreen(true) le
+	// temps du plein ecran (voir NkWin32AvantPleinEcran, plus bas) : definie ICI pour que SyncConfigFromWindow la lise.
+	static const wchar_t *const kNkProprieteAvantPleinEcran = L"NkAvantPleinEcran";
+
 	static void SyncConfigFromWindow(HWND hwnd, NkWindowConfig &config, const NkWindowData &data) {
 		if (!hwnd)
 			return;
@@ -426,7 +430,19 @@ namespace nkentseu {
 		config.height = clientRect.bottom - clientRect.top;
 
 		// État fenêtré / plein écran
-		config.fullscreen = (GetWindowLongW(hwnd, GWL_STYLE) & WS_POPUP) != 0;
+		// (17/12/2026, fenetres-natives, W4) LE STYLE WS_POPUP NE DIT PAS LE PLEIN ECRAN : une fenetre SANS CADRE (frame =
+		// false) est WS_POPUP aussi, et GetConfig().fullscreen etait VRAI pour toute la famille sans cadre (NKCode, Nogee,
+		// NKLettering...) : sa barre de titre se serait crue en plein ecran (le banc de la famille l'a montre). Une fenetre
+		// sans cadre est en plein ecran quand SetFullscreen(true) a garde sa place d'avant ; une fenetre AVEC cadre garde la
+		// regle du style (elle n'est WS_POPUP qu'en plein ecran). Contre-epreuve NK_WIN32_MUTATION=plein-ecran-style : l'ancien
+		// calcul, ci-dessous.
+		//     config.fullscreen = (GetWindowLongW(hwnd, GWL_STYLE) & WS_POPUP) != 0;
+		const bool styleSeul = (GetWindowLongW(hwnd, GWL_STYLE) & WS_POPUP) != 0;
+		if (NkWin32Mutation("plein-ecran-style")) {
+			config.fullscreen = styleSeul;
+		} else {
+			config.fullscreen = GetPropW(hwnd, kNkProprieteAvantPleinEcran) != nullptr || (!data.mBorderless && styleSeul);
+		}
 
 		// Visibilité
 		config.visible = IsWindowVisible(hwnd) != 0;
@@ -1836,7 +1852,8 @@ namespace nkentseu {
 			RECT rect;			   // le rectangle de fenetre d'avant
 			LONG_PTR style;		   // le style d'avant (WS_MAXIMIZE compris)
 	};
-	static const wchar_t *const kNkProprieteAvantPleinEcran = L"NkAvantPleinEcran";
+	// (17/12/2026, W4) kNkProprieteAvantPleinEcran est maintenant definie plus haut (SyncConfigFromWindow la lit). Ici avant :
+	//     static const wchar_t *const kNkProprieteAvantPleinEcran = L"NkAvantPleinEcran";
 
 	void NkWin32OublierAvantPleinEcran(HWND hwnd) {
 		if (!hwnd)
