@@ -186,18 +186,24 @@ jobs:
         env:
           MOTS_1: "petit jeu : ouverture 1, sauvegarde ecrite"
           MOTS_2: "petit jeu : ouverture 2, sauvegarde ecrite|petit jeu : touche 2"
+          # (17/12) les touchers a 20 et 22 s : la capture « avant » (8 s, jusqu'a 3 essais de 3 s) passait parfois APRES
+          # ceux de 12 et 14 s (deux captures « Touches : 2 », faux rouge). La capture « apres » vient donc plus tard.
+          ATTENTE_PARTIE: "19"
         run: |
           test -d apps/PetitJeuB.app || { echo "::error::pas de voie B"; exit 1; }
-          bash .github/scripts/essai-ios.sh apps/PetitJeuB.app essai/images PetitJeuB --toucher=12,0.5,0.498 --toucher=14,0.5,0.498
+          bash .github/scripts/essai-ios.sh apps/PetitJeuB.app essai/images PetitJeuB --toucher=20,0.5,0.498 --toucher=22,0.5,0.498
 
       - name: Ouvrir le petit jeu, voie A
         if: ${{ !cancelled() }}
         env:
           MOTS_1: "petit jeu : ouverture 1, sauvegarde ecrite"
           MOTS_2: "petit jeu : ouverture 2, sauvegarde ecrite|petit jeu : touche 2"
+          # (17/12) les touchers a 20 et 22 s : la capture « avant » (8 s, jusqu'a 3 essais de 3 s) passait parfois APRES
+          # ceux de 12 et 14 s (deux captures « Touches : 2 », faux rouge). La capture « apres » vient donc plus tard.
+          ATTENTE_PARTIE: "19"
         run: |
           test -d apps/PetitJeuA.app || { echo "::error::pas de voie A"; exit 1; }
-          bash .github/scripts/essai-ios.sh apps/PetitJeuA.app essai/images PetitJeuA --toucher=12,0.5,0.498 --toucher=14,0.5,0.498
+          bash .github/scripts/essai-ios.sh apps/PetitJeuA.app essai/images PetitJeuA --toucher=20,0.5,0.498 --toucher=22,0.5,0.498
 
       - name: Le bilan
         if: ${{ always() }}
