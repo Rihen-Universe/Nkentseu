@@ -254,7 +254,11 @@ namespace nkentseu {
 			Text,	   ///< I-beam (champ texte)
 			Hand,	   ///< main (cliquable)
 			ResizeEW,  ///< redimensionnement horizontal ↔ (DragFloat/splitter)
-			ResizeNS   ///< redimensionnement vertical ↕
+			ResizeNS,  ///< redimensionnement vertical ↕
+			// (17/12/2026, W2) les COINS d'une fenetre : sans elles, les coins montraient la fleche horizontale.
+			// AJOUTEES A LA FIN : les valeurs d'avant ne bougent pas.
+			ResizeNWSE, ///< diagonale ↘↖ (coins haut-gauche et bas-droit)
+			ResizeNESW	///< diagonale ↗↙ (coins haut-droit et bas-gauche)
 		};
 
 		// ── Direction de glissement d'un DragFloat/DragInt (au choix de l'app) ────

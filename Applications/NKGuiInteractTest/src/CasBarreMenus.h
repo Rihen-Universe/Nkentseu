@@ -84,8 +84,15 @@ static void NkcbmMesurerBande(const NkGuiContext &ctx, float32 &bordMax, uint32 
 	for (int32 i = 0; i < n; ++i) {
 		if (notes[i].nature != NkGuiNature::Menu || notes[i].niveau != -1)
 			continue;
-		const bool estPuits = (notes[i].libelle[0] == '\xE2' && notes[i].libelle[1] == '\x80'
-							   && notes[i].libelle[2] == '\xA6');
+		// (17/12/2026, W2) Le puits SANS AUCUN TITRE DEVANT LUI se dit « ☰ » (E2 98 B0) : c'est le menu unique de la
+		// maquette validee. C'est le cas de (m6) (reserve absurde : aucun titre ne tient) ; le puits y existe toujours
+		// et reste atteignable, c'est ce que (m6) mesure -- son nom seul a change.
+		// ANCIEN : estPuits = libelle == « … » seulement.
+		const bool estPoints = (notes[i].libelle[0] == '\xE2' && notes[i].libelle[1] == '\x80'
+								&& notes[i].libelle[2] == '\xA6');
+		const bool estMenuUnique = (notes[i].libelle[0] == '\xE2' && notes[i].libelle[1] == '\x98'
+									&& notes[i].libelle[2] == '\xB0');
+		const bool estPuits = estPoints || estMenuUnique;
 		if (estPuits) {
 			puitsPresent = true;
 			rectPuits = notes[i].rect;

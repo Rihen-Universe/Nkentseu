@@ -662,8 +662,11 @@ namespace nkentseu {
 		///                  avalait en silence les limites légitimement
 		///                  négatives : *une sentinelle n'est pas une position*.)
 		/// `maxTitres`    : nombre de titres tolérés dans la bande (-1 = pas de
-		///                  plafond ; 0 est ramené à 1 — une bande réduite à un
-		///                  seul « … » ne dirait plus rien de l'application).
+		///                  plafond ; 0 = AUCUN titre : un menu unique « ☰ » les
+		///                  porte tous -- la maquette validée, 17/12/2026 ; il
+		///                  était ramené à 1 avant).
+		/// Après `EndMenuBar`, `ctx.menuBarLargeurs[0..menuBarNbTitres)` donne la
+		/// largeur de chaque titre déclaré (texte + 20), versés compris.
 		///
 		/// 🔴 DEUX RÈGLES, PAS UNE, ET LA SECONDE N'EST PAS UN DOUBLON : sur un
 		///    grand écran quinze menus TIENNENT en largeur et restent illisibles.

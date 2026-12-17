@@ -682,6 +682,14 @@ namespace nkentseu {
 				bool menuBarDeborde = false;			   ///< un menu au moins est tombé dedans
 				bool menuBarDebordOuvert = false;		   ///< le puits « … » est déroulé cette image
 				int32 menuBarDebordCompte = 0;			   ///< combien de menus y sont tombés
+				/// (17/12/2026, W2) LES LARGEURS DES TITRES DE LA BANDE, telles que `BeginMenu` les pose (texte + 20),
+				/// TOUS les titres declares, ceux verses dans le « … » compris. Remises a zero par `BeginMenuBar`, donc
+				/// lisibles de `EndMenuBar` au `BeginMenuBar` suivant : l'hote les recopie, et les donne a sa barre
+				/// (NkBarreFenetre) a l'image SUIVANTE. C'est ainsi qu'il decide AVANT le premier titre s'il en tient
+				/// moins de deux (le menu unique « ☰ ») sans que la bande saute d'une image a l'autre.
+				static constexpr int32 kMenuBarLargeursMax = 32;
+				float32 menuBarLargeurs[kMenuBarLargeursMax] = {};
+				int32 menuBarNbTitres = 0; ///< titres declares cette image (au plus kMenuBarLargeursMax notes)
 				/// (02/10) Le style de menu de l'hote (NKCode : le menu ≡ de la Synthese).
 				/// Inactif par defaut : rien ne change ailleurs.
 				NkGuiMenuStyle menuStyle;

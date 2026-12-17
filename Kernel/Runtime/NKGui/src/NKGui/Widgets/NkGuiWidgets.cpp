@@ -5803,6 +5803,7 @@ namespace nkentseu {
 									   // barre d'une autre fenêtre, sans que rien ne
 									   // le dise.
 			ctx.menuBarTitresPoses = 0;
+			ctx.menuBarNbTitres = 0; // (17/12, W2) les largeurs de cette image se notent a neuf
 			ctx.menuBarOuverte = true;
 			ctx.menuBarDeborde = false;
 			ctx.menuBarDebordOuvert = false;
@@ -5830,10 +5831,15 @@ namespace nkentseu {
 			const float32 plancher = ctx.menuBarRect.x + 4.f + kMenuBarDebordW;
 			if (ctx.menuBarLimite < plancher)
 				ctx.menuBarLimite = plancher;
-			// ⚠️ UN PLAFOND DE ZÉRO VIDERAIT LA BANDE : on garde au moins un titre
-			//    visible, sinon la barre n'est plus qu'un « … » et l'utilisateur
-			//    n'a plus aucun repère de ce que l'application sait faire.
-			ctx.menuBarMaxTitres = (maxTitres == 0) ? 1 : maxTitres;
+			// (17/12/2026, W2) UN PLAFOND DE ZÉRO EST DÉSORMAIS VOULU : la maquette validée par Rodolf dit que s'il
+			//    tient moins de deux menus, UN menu unique « ☰ » les porte tous. La raison d'avant (« la barre ne
+			//    serait plus qu'un « … » muet ») tombe : le puits sans titre devant lui se dessine « ☰ », le signe
+			//    connu du menu de l'application. C'est la barre de fenêtre (NkBarreFenetre) qui décide du zéro.
+			// ANCIEN : ctx.menuBarMaxTitres = (maxTitres == 0) ? 1 : maxTitres;
+			//    Contre-épreuve : NK_BARRE_MUTATION=plafond-un rend cette ligne.
+			const char *mut = nkentseu::env::GetEnvVar("NK_BARRE_MUTATION");
+			const bool plafondUn = mut && std::strcmp(mut, "plafond-un") == 0;
+			ctx.menuBarMaxTitres = (maxTitres == 0 && plafondUn) ? 1 : maxTitres;
 		}
 
 		bool BeginMenuBar(NkGuiContext &ctx, const NkRect &rect, float32 limiteTitres) noexcept {
@@ -5899,12 +5905,26 @@ namespace nkentseu {
 				ctx.OpenPopupLevel(id, 0);
 			const bool open = (ctx.popupDepth > 0 && ctx.popupStack[0] == id);
 
-			NkGuiNoter(ctx, NkGuiNature::Menu, id, "\xE2\x80\xA6", titleR,
+			// (17/12/2026, W2) SANS AUCUN TITRE DEVANT LUI, le puits est le MENU UNIQUE de la maquette : il se dit et se
+			// dessine « ☰ » (trois traits peints, pas un glyphe : la police de l'hote peut ne pas l'avoir). Avec des
+			// titres devant lui, il reste « … ».
+			const bool menuUnique = ctx.menuBarTitresPoses == 0;
+			const char *signe = menuUnique ? "\xE2\x98\xB0" : "\xE2\x80\xA6";
+			NkGuiNoter(ctx, NkGuiNature::Menu, id, signe, titleR,
 					   static_cast<uint16>((open ? NK_GUI_ETAT_OUVERT : NK_GUI_ETAT_REPLIE) |
 										   (hov ? NK_GUI_ETAT_SURVOLE : 0)));
 			if (hov || open)
 				ctx.DL().AddRectFilled(titleR, ctx.theme.buttonHover, 0.f);
-			DrawCenteredLabel(ctx, titleR, "\xE2\x80\xA6", ctx.theme.text);
+			if (menuUnique) {
+				const float32 lw = 12.f, cx = titleR.x + titleR.w * 0.5f, cy = titleR.y + titleR.h * 0.5f;
+				for (int32 t = -1; t <= 1; ++t)
+					ctx.DL().AddRectFilled({cx - lw * 0.5f, cy + static_cast<float32>(t) * 4.f - 0.5f, lw, 1.5f},
+										   ctx.theme.text, 0.f);
+			} else {
+				DrawCenteredLabel(ctx, titleR, "\xE2\x80\xA6", ctx.theme.text);
+			}
+			// ANCIEN (avant le menu unique) : NkGuiNoter(..., "\xE2\x80\xA6", ...) et DrawCenteredLabel(..., "…", ...)
+			//    toujours, meme sans titre devant.
 			if (!open)
 				return false;
 
@@ -5941,12 +5961,28 @@ namespace nkentseu {
 			//  NOMBRE (`maxMenus`, déclaré par le document ou par l'API). La
 			//  seconde n'est pas un doublon de la première : sur un grand écran,
 			//  quinze menus TIENNENT et restent illisibles.
+			// (17/12/2026, W2) LA LARGEUR DE CHAQUE TITRE DE LA BANDE, verse ou non : l'hote la lit apres EndMenuBar.
+			//    Un titre se note UNE fois : dans la bande, ou -- quand le puits est DEROULE -- dans le puits (niveau 0),
+			//    ou il arrive sans `inBar` (les titres qui suivent celui qui l'a ouvert, et le second tour de celui-ci).
+			//    Le premier passage d'un titre qui va faire ce second tour ne se note donc pas.
+			const bool titreDansPuitsOuvert = !inBar && ctx.menuBarOuverte && ctx.menuBarDebordOuvert
+											  && ctx.curPopupLevel == 0;
+			if (titreDansPuitsOuvert) {
+				if (ctx.menuBarNbTitres < NkGuiContext::kMenuBarLargeursMax)
+					ctx.menuBarLargeurs[ctx.menuBarNbTitres] = tw + 20.f;
+				++ctx.menuBarNbTitres;
+			}
 			if (inBar) {
 				const bool tropLarge = ctx.menuBarX + tw + 20.f > ctx.menuBarLimite;
 				const bool tropNombreux = ctx.menuBarMaxTitres >= 0
 										  && ctx.menuBarTitresPoses >= ctx.menuBarMaxTitres;
 				if (!ctx.menuBarDeborde && (tropLarge || tropNombreux))
 					MenuBarOuvrirPuits(ctx);
+				if (!(ctx.menuBarDeborde && ctx.menuBarDebordOuvert)) {
+					if (ctx.menuBarNbTitres < NkGuiContext::kMenuBarLargeursMax)
+						ctx.menuBarLargeurs[ctx.menuBarNbTitres] = tw + 20.f;
+					++ctx.menuBarNbTitres;
+				}
 				if (ctx.menuBarDeborde) {
 					++ctx.menuBarDebordCompte;
 					if (!ctx.menuBarDebordOuvert)
