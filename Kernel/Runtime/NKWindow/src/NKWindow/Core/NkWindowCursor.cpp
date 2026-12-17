@@ -52,6 +52,10 @@ namespace nkentseu {
 			::SetCursor(hc);		  // applique immédiatement si dans le client
 	}
 
+#elif defined(NKENTSEU_PLATFORM_MACOS)
+	// (17/12/2026, M1, fenetres-mac-1) macOS EST CABLE : NkWindow::SetCursor vit dans
+	// Platform/Cocoa/NkCocoaWindow.mm (NSCursor ne s'ecrit qu'en Objective-C). La branche
+	// suivante garde sa mention de macOS pour la lecture ; elle ne le voit plus.
 #elif defined(NKENTSEU_PLATFORM_LINUX) || defined(NKENTSEU_PLATFORM_MACOS)
 
 	// ── CE BRANCHEMENT EXISTE PARCE QUE LE `#else` MENTAIT ──────────────────

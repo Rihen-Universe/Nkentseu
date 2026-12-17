@@ -17,6 +17,8 @@
 // masque, contenu en pleine taille (`NSWindowStyleMaskFullSizeContentView`) : les boutons sont ceux du systeme, a
 // gauche, le zoom, le plein ecran et les bords sont ceux d'AppKit, et l'application continue de peindre toute la
 // surface -- il lui suffit de laisser libre la place des boutons (`NkCocoaBarreTitreLire`).
+// (17/12/2026, M1) DEPUIS M1, LES BOUTONS DU SYSTEME SONT CACHES et ce sont les NOTRES (voir NkCocoaBarreTitreInfo) ;
+// la fenetre garde tout le reste d'AppKit (bords, zoom, plein ecran, glisser natif et rangement par le systeme).
 //
 // ⚠️ macOS SEULEMENT. Tout le contenu est sous garde : sous Windows et Linux, inclure cet en-tete ne produit RIEN, et
 //    les appelants (le kit) n'appellent ces fonctions que sous `NKENTSEU_PLATFORM_MACOS`. Windows ne change donc pas
@@ -34,11 +36,35 @@ namespace nkentseu {
 
 	/// Ce que le systeme reserve dans une barre de titre integree, en PIXELS de la zone client (le repere des
 	/// evenements souris et du dessin : points x backingScaleFactor).
+	///
+	/// (17/12/2026, M1, fenetres-mac-1) LES BOUTONS SONT LES NOTRES. Rodolf : « biensur ca doit etre sur nos system
+	/// personaliser pas ceux natif ». La fenetre integree reste titree (bords, zoom, plein ecran et rangement d'AppKit)
+	/// mais les trois boutons du systeme sont CACHES ; l'application peint les siens et appelle Close, Minimize,
+	/// Maximize/Restore, NkCocoaBarreTitreMenuAgrandir. `integree` GARDE SON SENS d'avant (« les boutons du systeme sont
+	/// la ») : il est donc FAUX par defaut depuis M1, et le kit d'avant M2 peint alors ses boutons au lieu d'une place
+	/// vide. Le kit de M2 lit `titree` et `boutonsSysteme`. NK_MAC_BARRE=boutons-systeme (contre-epreuve des bancs) rend
+	/// l'etat du 14/12 : boutons du systeme visibles, `integree` vrai.
 	struct NkCocoaBarreTitreInfo {
-			bool integree = false;		///< la fenetre a les boutons du systeme (barre transparente, contenu pleine taille)
+			bool integree = false;		///< les boutons du SYSTEME sont visibles (titree + boutonsSysteme) : le sens du 14/12
 			bool pleinEcran = false;	///< plein ecran natif : AppKit cache la barre, rien a reserver
 			float32 margeGauche = 0.f;	///< largeur a laisser libre a gauche (les trois boutons + une marge)
 			float32 hauteurBoutons = 0.f; ///< hauteur de la bande occupee par les boutons (depuis le haut)
+			// (17/12/2026, M1) ce que le kit de M2 lit
+			bool titree = false;		 ///< titree, barre transparente, contenu pleine taille : bords et zoom d'AppKit
+			bool boutonsSysteme = false; ///< les boutons du systeme sont visibles (contre-epreuve seulement)
+			bool zoomee = false;		 ///< agrandie (zoom du Mac) : notre bouton montre « restaurer »
+			bool placee = false;		 ///< placee a gauche ou a droite par NkCocoaBarreTitrePlacer (pas agrandie)
+			bool menusVisibles = true;	 ///< la barre des menus du systeme est montree (en plein ecran : souris en haut)
+			float32 hauteurMenus = 0.f;	 ///< hauteur de la barre des menus (encoche comprise) : en plein ecran, notre barre
+										 ///< se pose dessous quand `menusVisibles`
+	};
+
+	/// (17/12/2026, M1) Ou placer la fenetre sur SON ecran (la partie utile : sans la barre des menus ni le Dock).
+	enum class NkCocoaPlacement : uint32 {
+		NK_COCOA_PLACEMENT_GAUCHE = 0, ///< moitie gauche de l'ecran
+		NK_COCOA_PLACEMENT_DROITE,	   ///< moitie droite de l'ecran
+		NK_COCOA_PLACEMENT_REMPLIR,	   ///< tout l'ecran utile (le zoom du Mac : Maximize)
+		NK_COCOA_PLACEMENT_CENTRER	   ///< meme taille, au centre
 	};
 
 	/// Passe une fenetre SANS CADRE (`frame = false`) en barre de titre integree. Idempotent. Rend faux si la fenetre
@@ -52,6 +78,17 @@ namespace nkentseu {
 	/// Le double-clic sur la barre de titre, selon le reglage du systeme (Reglages > Bureau et Dock, « Double-cliquer
 	/// sur la barre de titre d'une fenetre pour ») : agrandir/remplir (zoom), placer dans le Dock, ou rien.
 	void NkCocoaBarreTitreDoubleClic(NkWindow &fenetre);
+
+	/// (17/12/2026, M1) Place la fenetre sur la moitie gauche ou droite de son ecran, le remplit ou la centre, comme
+	/// le menu du bouton vert. Le cadre d'avant est garde : Restore() y revient, et tirer la barre (BeginDragMove) la
+	/// rend a cette taille sous le pointeur. Rend faux en plein ecran ou sans fenetre.
+	bool NkCocoaBarreTitrePlacer(NkWindow &fenetre, NkCocoaPlacement placement);
+
+	/// (17/12/2026, M1) Le menu de NOTRE bouton agrandir, natif (NSMenu) : Plein ecran, Placer a gauche de l'ecran,
+	/// Placer a droite de l'ecran, Remplir l'ecran (ou Restaurer), Centrer. Ouvert sous le point (x, y) en PIXELS de la
+	/// zone client (origine en haut a gauche) ; rend la main quand le menu se ferme ; vrai si une entree a ete choisie.
+	/// L'application l'ouvre au survol prolonge de son bouton agrandir (0,6 s, comme le bouton vert) ou au clic droit.
+	bool NkCocoaBarreTitreMenuAgrandir(NkWindow &fenetre, float32 xPx, float32 yPx);
 
 } // namespace nkentseu
 

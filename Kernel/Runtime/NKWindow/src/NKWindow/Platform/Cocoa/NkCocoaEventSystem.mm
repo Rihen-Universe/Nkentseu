@@ -32,6 +32,33 @@
 namespace nkentseu {
 	using namespace math;
 
+	// (17/12/2026, M1, fenetres-mac-1) La pompe est-elle en train d'envoyer un evenement ? (NkCocoaEventSystem.h)
+	static int sCocoaPompeProfondeur = 0;
+	static bool sCocoaRedimPendantEnvoi = false;
+	static unsigned long sCocoaAppuisDuSysteme = 0; // appuis rendus au systeme (sonde NK_SONDE_FENETRE_MAC)
+
+	void NkCocoaPompeEntrer() {
+		++sCocoaPompeProfondeur;
+	}
+
+	void NkCocoaPompeSortir() {
+		if (sCocoaPompeProfondeur > 0)
+			--sCocoaPompeProfondeur;
+	}
+
+	bool NkCocoaDansLaPompe() {
+		return sCocoaPompeProfondeur > 0;
+	}
+
+	void NkCocoaRedimDirectNoter() {
+		sCocoaRedimPendantEnvoi = true;
+	}
+
+	// Sonde de la CI (NkCocoaWindow.mm, NK_SONDE_FENETRE_MAC) : combien d'appuis la pompe a rendus au systeme.
+	unsigned long NkCocoaAppuisDuSysteme() {
+		return sCocoaAppuisDuSysteme;
+	}
+
 	// =============================================================================
 	// Helpers
 	// =============================================================================
@@ -308,7 +335,20 @@ namespace nkentseu {
 											   inMode:NSDefaultRunLoopMode
 											  dequeue:YES]) != nil) {
 				// Laisser NSApp traiter ses propres événements internes
+				// (17/12/2026, M1) Encadre : pendant cet envoi, un redimensionnement en direct (boucle de suivi d'AppKit)
+				// rend des images par le delegue de la fenetre (NkCocoaPompeEntrer, NkCocoaEventSystem.h).
+				sCocoaRedimPendantEnvoi = false;
+				NkCocoaPompeEntrer();
 				[NSApp sendEvent:ev];
+				NkCocoaPompeSortir();
+				// (17/12/2026, M1) L'APPUI QUI A OUVERT UN REDIMENSIONNEMENT DU SYSTEME APPARTENAIT AU SYSTEME : sa boucle
+				// de suivi a deja mange les glissements et le relachement. Le transmettre laisserait a l'application un
+				// bouton enfonce sans relachement (et un clic sur ce qui se trouve sous le bord).
+				if (sCocoaRedimPendantEnvoi && [ev type] == NSEventTypeLeftMouseDown) {
+					sCocoaRedimPendantEnvoi = false;
+					++sCocoaAppuisDuSysteme;
+					continue;
+				}
 
 				NSWindow *srcWin = [ev window];
 				NkWindowId winId = FindWindowForNSWindow(srcWin);
