@@ -44,6 +44,21 @@ def ecran(type_):
         return None
 
 
+def ecran_estime(type_):
+    """(17/12/2026, nkora-ios-3) REPLI quand le profil du type n'est pas lisible : une taille déduite du NOM du modèle.
+    Le poste « xcode-27 » du 16/12 listait bien ses systèmes iOS 27 (simctl list runtimes) et pourtant l'essai disait
+    « aucun iPhone simulable » : seule la lecture du profil pouvait tout écarter. Mieux vaut un téléphone de taille
+    estimée (le bilan des textes lit la VRAIE taille dans le journal de l'application) qu'aucun téléphone."""
+    nom = type_.get("identifier", "").split(".")[-1].lower()
+    if "ipad" in nom or "iphone" not in nom:
+        return None
+    if "-se" in nom or "mini" in nom or "iphone-8" in nom or "iphone-7" in nom:
+        return (750, 1334, 2.0)
+    if "max" in nom or "plus" in nom:
+        return (1320, 2868, 3.0)
+    return (1179, 2556, 3.0)
+
+
 def iphones(systeme, types):
     """Les iPhone que ce système accepte, avec leur écran. Sans la liste du système : par versions minimale et maximale."""
     permis = systeme.get("supportedDeviceTypes")
@@ -56,7 +71,7 @@ def iphones(systeme, types):
     for t in permis:
         t = {**types.get(t.get("identifier", ""), {}), **t}
         if t.get("productFamily", "") == "iPhone" or ".iPhone-" in t.get("identifier", ""):
-            taille = ecran(t)
+            taille = ecran(t) or ecran_estime(t)
             if taille:
                 rendu.append((taille, modele(t.get("modelIdentifier")), t["identifier"]))
     return rendu
@@ -134,6 +149,13 @@ def essai():
                  {**max_, "minRuntimeVersionString": "26.0.0", "maxRuntimeVersionString": ""}]
         r = {"identifier": "com.apple.CoreSimulator.SimRuntime.iOS-26-5", "version": "26.5", "isAvailable": True}
         juger("sans liste du système", premier({"devicetypes": vieux, "runtimes": [r]}, "petit")[0], "iPhone-SE-3rd-generation")
+        # (nkora-ios-3) des types dont AUCUN profil n'est lisible : avant, aucun candidat ; maintenant, par le nom.
+        aveugle = [{k: v for k, v in t.items() if k != "bundlePath"} | {"bundlePath": d + "/absent"} for t in (se3, max_)]
+        r2 = {"identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-2", "version": "27.2", "isAvailable": True,
+              "supportedDeviceTypes": aveugle}
+        l2 = {"devicetypes": aveugle, "runtimes": [r2]}
+        juger("profils illisibles, petit (repli par le nom)", premier(l2, "petit"), ("iPhone-SE-3rd-generation", "iOS-27-2", "750x1334@2"))
+        juger("profils illisibles, grand (repli par le nom)", premier(l2, "grand"), ("iPhone-17-Pro-Max", "iOS-27-2", "1320x2868@3"))
     return 1 if rouge else 0
 
 
@@ -152,7 +174,12 @@ def principal():
     for c in candidats:
         print("\t".join(c))
     if not candidats:
-        print("aucun iPhone simulable : pas de système iOS installé, ou aucun profil d'écran lisible", file=sys.stderr)
+        # (nkora-ios-3) la raison CHIFFRÉE : le 16/12 la phrase seule ne permettait pas de savoir laquelle des trois.
+        ios = [s for s in liste.get("runtimes", []) if s.get("identifier", "").split(".")[-1].startswith("iOS-")]
+        dispo = [s for s in ios if s.get("isAvailable")]
+        print("aucun iPhone simulable : %d systèmes iOS, %d disponibles (%s), %d types ; pas de système iOS installé, "
+              "ou aucun iPhone accepté" % (len(ios), len(dispo), ",".join(s.get("version", "?") for s in dispo),
+                                           len(liste.get("devicetypes", []))), file=sys.stderr)
         return 1
     return 0
 

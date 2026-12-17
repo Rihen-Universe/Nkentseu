@@ -40,8 +40,14 @@ case "$verbe" in
 	list) cat "$T/liste.json" ;;
 	create) echo "$2" > "$T/type"; echo 0 > "$T/ouvertures"; echo UDID-1 ;;
 	io) n=$(cat "$T/photos" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "$T/photos"
+		# sans-capture : le fichier de la partie n'est jamais écrit (le raté de NkLudo petit, 16/12/2026)
+		if [ "$CAS" = sans-capture ]; then case "$3" in *3-partie.png) exit 1 ;; esac; fi
 		python3 "$T/image.py" "$3" "$n" ;;
-	spawn) [ "$2" = launchctl ] && printf '4242\t0\tUIKitApplication:com.essai.jeu[1]\n' ;;
+	spawn) if [ "$2" = launchctl ]; then
+			# mort-1 : l'application se ferme à son premier lancement seulement (NkDames, 16/12/2026)
+			[ "$CAS" = mort-1 ] && [ "$(cat "$T/ouvertures")" = 1 ] && exit 0
+			printf '4242\t0\tUIKitApplication:com.essai.jeu[1]\n'
+		fi ;;
 	get_app_container) echo "$T/bac" ;;
 	launch)
 		sortie=/dev/null; jeu=0
@@ -105,6 +111,8 @@ cas sans-retour 'journal : retour au premier plan'
 cas textes-34 'grand / la taille des textes'
 cas sans-sauvegarde 'ouverture 2 : petit jeu : ouverture 2'
 cas aucun-iphone 'créer le simulateur'
+cas sans-capture 'une partie \(après le toucher\)|le toucher change l.image'
+cas mort-1 'vivant après 12 s|ouverture [12] : '
 APPAREILS=grand cas sain - 19 # un seul appareil : moitié moins de lignes
 echo "== $RATES cas rates"
 exit $((RATES > 0))

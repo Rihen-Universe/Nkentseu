@@ -58,6 +58,9 @@ creer() { # creer <petit|grand> : « identifiant type système taille » du prem
 			echo "$u ${t##*.} ${s##*.} $e"; return 0; }
 		cause="$cause ${t##*.}"
 	done < <(python3 "$ICI/choisir-iphone.py" "$1" "$LISTE" 2> "$SORTIE/choisir-$1.err" | head -6)
+	# (17/12/2026, nkora-ios-3) la liste de la machine reste dans les artefacts quand aucun iPhone ne se crée : le 16/12 le poste
+	# « xcode-27 » listait ses systèmes iOS 27 et disait pourtant « aucun iPhone simulable », sans que rien ne permette de savoir pourquoi.
+	cp "$LISTE" "$SORTIE/simulateurs-echec.json" 2>/dev/null
 	echo "essayés :${cause:- aucun} ; $(cat "$SORTIE/choisir-$1.err" "$SORTIE/creer-$1.err" 2>/dev/null | tail -2 | tr '\n\t' '  ')"
 	return 1
 }
@@ -81,10 +84,24 @@ mots_attendus() { # mots_attendus <appareil> <partie> <mots séparés par |>
 		if au_journal "$1" "$mot" "$2"; then dire "$1" "ouverture $2 : $mot" VERT oui; else dire "$1" "ouverture $2 : $mot" ROUGE "absent du journal"; fi
 	done
 }
+# (17/12/2026, nkora-ios-3) LA CAPTURE : « simctl io screenshot » peut échouer ou dépasser ses 60 s quand le simulateur est occupé
+# (le 16/12, NkLudo petit : le fichier de l'étape 3 n'a JAMAIS été écrit, la sortie d'erreur partait à /dev/null, et « le toucher
+# change l'image » restait VERT sur un fichier absent). Maintenant : trois essais, une pause entre eux, la sortie d'erreur gardée
+# dans <nom>-<appareil>-capture.err, et la variable CAPTURE_OK dit si le fichier existe vraiment (non vide).
+CAPTURE_OK=0
 photo() { # photo <udid> <appareil> <étape> <verification>
-	local f="$SORTIE/$NOM-$2-$3.png" r
-	borne 60 xcrun simctl io "$1" screenshot "$f" > /dev/null 2>&1
-	r=$(python3 "$ICI/juger-capture-ios.py" "$f" 2>&1); local c=$?
+	local f="$SORTIE/$NOM-$2-$3.png" r c essai
+	CAPTURE_OK=0
+	rm -f "$f"
+	for essai in 1 2 3; do
+		borne 60 xcrun simctl io "$1" screenshot "$f" > /dev/null 2>> "$SORTIE/$NOM-$2-capture.err"
+		[ -s "$f" ] && break
+		echo "$3 : essai $essai sans fichier" >> "$SORTIE/$NOM-$2-capture.err"
+		rm -f "$f"; sleep 3
+	done
+	if [ ! -s "$f" ]; then dire "$2" "$4" ROUGE "capture absente après 3 essais (voir $NOM-$2-capture.err)"; return; fi
+	CAPTURE_OK=1
+	r=$(python3 "$ICI/juger-capture-ios.py" "$f" 2>&1); c=$?
 	if [ $c -eq 0 ]; then dire "$2" "$4" VERT "$r"; else dire "$2" "$4" ROUGE "$r"; fi
 }
 vivant() { # vivant <udid> : le numéro du processus de l'application, vide s'il est mort
@@ -92,7 +109,7 @@ vivant() { # vivant <udid> : le numéro du processus de l'application, vide s'il
 }
 
 un_appareil() { # un_appareil <petit|grand>
-	local a="$1" u t paire p1 p2 o f
+	local a="$1" u t paire p1 p2 o f ok2 ok3 i t0 chrono mort
 	paire=$(creer "$a") || { dire "$a" "créer le simulateur" ROUGE "$paire"; return; }
 	u=${paire%% *}; t=${paire#* }
 	dire "$a" "créer le simulateur" INFO "$t"
@@ -103,21 +120,47 @@ un_appareil() { # un_appareil <petit|grand>
 	else dire "$a" "installer" ROUGE "$(tail -2 "$SORTIE/$NOM-$a-installer.log" | tr '\n\t' '  ')"; xcrun simctl delete "$u"; return; fi
 
 	# 1. l'ouverture, comme un joueur
+	# (17/12/2026, nkora-ios-3) NkDames s'est fermé à ce premier lancement (sans argument, donc sur son MENU : jamais vu sur iOS, la
+	# seconde ouverture saute le menu par --mode=) sur les deux iPhone, sans trace : le journal système n'était pris qu'APRÈS
+	# 4 minutes (--last 4m, puis tail -80) et le premier lancement en sortait. Ici on garde la preuve : le processus est regardé
+	# toutes les 2 s (quand meurt-il ?), l'état de sortie de launchctl est noté, le journal système est pris TOUT DE SUITE, et les
+	# rapports de plantage sont copiés. Si l'application est morte, un SECOND lancement identique dit « raté du premier
+	# démarrage » (il vit) ou « défaut reproductible » (il meurt aussi).
+	t0=$(date +%s); mort=""
 	borne 90 xcrun simctl launch --stdout="$SORTIE/$NOM-$a-1.log" --stderr="$SORTIE/$NOM-$a-1.err" "$u" "$ID" 2>&1 | sed 's/^/    /'
-	sleep 12
+	: > "$SORTIE/$NOM-$a-1-chrono.log"
+	for i in 1 2 3 4 5 6; do
+		sleep 2
+		p1=$(vivant "$u"); chrono=$(( $(date +%s) - t0 ))
+		echo "t+${chrono}s : ${p1:-mort}" >> "$SORTIE/$NOM-$a-1-chrono.log"
+		[ -z "$p1" ] && [ -z "$mort" ] && mort="$chrono"
+	done
 	photo "$u" "$a" 1-accueil "l'accueil"
 	p1=$(vivant "$u")
-	if [ -n "$p1" ]; then dire "$a" "vivant après 12 s" VERT "processus $p1"; else dire "$a" "vivant après 12 s" ROUGE "l'application s'est fermée"; fi
+	xcrun simctl spawn "$u" launchctl list 2>/dev/null | grep -a -F -- "$ID" >> "$SORTIE/$NOM-$a-1-chrono.log"
+	xcrun simctl spawn "$u" log show --last 3m --style compact 2>/dev/null |
+		grep -a -i -F -e "$EXE" -e "$ID" | grep -a -i -E "exit|terminat|crash|signal|jetsam|kill|abort|assert|fault|scene|launch" | tail -200 > "$SORTIE/$NOM-$a-1-systeme.log"
+	if [ -n "$p1" ]; then dire "$a" "vivant après 12 s" VERT "processus $p1"
+	else dire "$a" "vivant après 12 s" ROUGE "l'application s'est fermée (vue morte à t+${mort:-?} s, voir $NOM-$a-1-chrono.log et -1-systeme.log)"; fi
 	prendre_journal "$u" "$a" 1
 	xcrun simctl terminate "$u" "$ID" > /dev/null 2>&1
+	if [ -z "$p1" ]; then
+		borne 90 xcrun simctl launch --stdout="$SORTIE/$NOM-$a-1b.log" --stderr="$SORTIE/$NOM-$a-1b.err" "$u" "$ID" 2>&1 | sed 's/^/    /'
+		sleep 12; p2=$(vivant "$u")
+		if [ -n "$p2" ]; then dire "$a" "second lancement identique" INFO "vivant (processus $p2) : raté du premier démarrage"
+		else dire "$a" "second lancement identique" INFO "mort aussi : défaut reproductible au lancement sans argument"; fi
+		xcrun simctl terminate "$u" "$ID" > /dev/null 2>&1
+	fi
 
 	# 2. une page, un toucher joué (les options du script), puis la partie
 	borne 90 xcrun simctl launch --stdout="$SORTIE/$NOM-$a-2.log" --stderr="$SORTIE/$NOM-$a-2.err" "$u" "$ID" ${OPTIONS[@]+"${OPTIONS[@]}"} 2>&1 | sed 's/^/    /'
 	sleep "${ATTENTE_PAGE:-8}" # l'ecran d'ouverture de Rihen passe d'abord ; les touchers viennent apres 12 s
-	photo "$u" "$a" 2-page "une page (avant le toucher)"
+	photo "$u" "$a" 2-page "une page (avant le toucher)"; ok2=$CAPTURE_OK
 	sleep "${ATTENTE_PARTIE:-11}"
-	photo "$u" "$a" 3-partie "une partie (après le toucher)"
-	if cmp -s "$SORTIE/$NOM-$a-2-page.png" "$SORTIE/$NOM-$a-3-partie.png"; then dire "$a" "le toucher change l'image" ROUGE "deux captures identiques"
+	photo "$u" "$a" 3-partie "une partie (après le toucher)"; ok3=$CAPTURE_OK
+	# (nkora-ios-3) « cmp » sur un fichier absent rend 2 : ce n'était pas « identiques », donc le critère passait au vert. Il faut les DEUX images.
+	if [ "$ok2" != 1 ] || [ "$ok3" != 1 ]; then dire "$a" "le toucher change l'image" ROUGE "capture manquante (page : $ok2, partie : $ok3), rien à comparer"
+	elif cmp -s "$SORTIE/$NOM-$a-2-page.png" "$SORTIE/$NOM-$a-3-partie.png"; then dire "$a" "le toucher change l'image" ROUGE "deux captures identiques"
 	else dire "$a" "le toucher change l'image" VERT "les deux captures diffèrent"; fi
 
 	# 3. l'arrière-plan : les Réglages passent devant, puis on rappelle l'application (sans la tuer)
