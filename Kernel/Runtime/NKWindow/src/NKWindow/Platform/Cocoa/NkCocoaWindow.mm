@@ -40,6 +40,8 @@
 //   NK_MAC_CURSEUR=refus          SetCursor refuse, comme avant (aucun curseur natif)
 //   NK_MAC_BANDE=appkit           (fenetres-mac-2) la souris remonte de la vue au cadre d'AppKit, qui glisse la fenetre
 //                                 et l'agrandit au double-clic dans la bande de titre (l'etat du 14/12)
+//   NK_MAC_RESTAURER=appkit       (fenetres-mac-3) Restore() d'une fenetre agrandie rend la main a `zoom:` d'AppKit
+//                                 (l'etat du 14/12), au lieu de NOTRE cadre d'avant l'agrandissement
 // Sans ces variables : rien ne change.
 // =============================================================================
 static bool NkCocoaMutation(const char *variable, const char *valeur) {
@@ -231,6 +233,11 @@ static bool NkCocoaMutation(const char *variable, const char *valeur) {
 @property(nonatomic, assign) double derniereImageRedim;	 ///< instant de la derniere image rendue pendant le suivi
 @property(nonatomic, assign) long imagesRedim;			 ///< sonde de la CI : images rendues pendant le suivi
 @property(nonatomic, assign) long redimsVus;			 ///< sonde de la CI : redimensionnements en direct commences
+// (17/12/2026, fenetres-mac-3) Sonde de la CI : ce qu'AppKit demande a windowShouldZoom:toFrame: (appels, dernier cadre
+// demande, et si la fenetre etait deja agrandie a cet appel). Lus par la sonde des gestes, jamais pour decider.
+@property(nonatomic, assign) long zoomsVus;
+@property(nonatomic, assign) NSRect dernierZoomDemande;
+@property(nonatomic, assign) BOOL dernierZoomDepuisAgrandi;
 - (void)nkRendreImageRedim:(BOOL)parMinuterie;
 @end
 
@@ -252,8 +259,12 @@ namespace nkentseu {
 
 // (17/12/2026, M1) LE CADRE D'AVANT L'AGRANDISSEMENT. AppKit le garde pour lui (le « user state » que `zoom:` rend) ;
 // on le retient aussi : tirer la barre d'une fenetre agrandie la rend a CETTE taille, sous le pointeur.
+// (17/12/2026, fenetres-mac-3) Et Restore() rend CE cadre : celui d'AppKit ne revenait pas (voir NkWindow::Restore).
 - (BOOL)windowShouldZoom:(NSWindow *)window toFrame:(NSRect)newFrame {
-	(void)newFrame;
+	(void)newFrame; // (fenetres-mac-3) lu desormais par la sonde ci-dessous ; garde : sans effet
+	self.zoomsVus = self.zoomsVus + 1;
+	self.dernierZoomDemande = newFrame;
+	self.dernierZoomDepuisAgrandi = [window isZoomed];
 	if (![window isZoomed]) {
 		self.cadreAvantAgrandi = window.frame;
 		self.aCadreAvantAgrandi = YES;
@@ -1189,6 +1200,22 @@ namespace nkentseu {
 			return;
 		}
 		if ((w.styleMask & NSWindowStyleMaskFullScreen) == 0 && [w isZoomed]) {
+			// (17/12/2026, fenetres-mac-3) LE CADRE D'AVANT EST LE NOTRE, PAS LE « USER STATE » D'APPKIT. Run 50110766896
+			// (xcode-27) : apres notre Maximize (205,195 614x406 -> 0,60 1024x677), `zoom:` laissait la fenetre au cadre
+			// agrandi, dans les deux courses ; dans la meme course, la memoire du delegue (cadreAvantAgrandi, prise par
+			// windowShouldZoom:toFrame: AVANT chaque agrandissement, quel qu'en soit l'auteur : notre bouton, performZoom:,
+			// le double-clic d'AppKit) valait bien 614x406 (le dezoom sous le pointeur, qui la lit, etait VERT). Comme
+			// SW_RESTORE sous Win32, qui rend le placement que le systeme a retenu. La memoire sert une fois ; sans elle
+			// (fenetre nee a la taille de l'ecran, jamais agrandie par zoom:), l'ancienne voie. NK_MAC_RESTAURER=appkit :
+			// l'ancienne voie toujours (contre-epreuve du banc).
+			NkCocoaWindowDelegate *delegue = (NkCocoaWindowDelegate *)mData.mDelegate;
+			if (delegue != nil && delegue.aCadreAvantAgrandi && !NkCocoaMutation("NK_MAC_RESTAURER", "appkit") &&
+				delegue.cadreAvantAgrandi.size.width >= 64.0 && delegue.cadreAvantAgrandi.size.height >= 64.0) {
+				const NSRect avant = delegue.cadreAvantAgrandi;
+				delegue.aCadreAvantAgrandi = NO;
+				[w setFrame:avant display:YES animate:YES];
+				return;
+			}
 			[w zoom:nil]; // retour au cadre d'avant l'agrandissement (le « user state » d'AppKit)
 			return;
 		}
@@ -2253,6 +2280,11 @@ namespace nkentseu {
 				   utile.size.width, utile.size.height);
 		else
 			printf("[fenetre-mac] gestes : notre agrandir -> NON OBSERVABLE (%s)\n", kNkCocoaSondeIndistinct);
+		// (17/12/2026, fenetres-mac-3) Avant Restore() : la memoire du delegue et le compte des appels de
+		// windowShouldZoom:toFrame:, pour dire APRES ce qu'AppKit a demande (ligne informative, jamais un temoin).
+		const bool memoireAvant = d != nil && d.aCadreAvantAgrandi;
+		const NSRect cadreMemoire = d != nil ? d.cadreAvantAgrandi : NSZeroRect;
+		const long zoomsAvantRestaurer = d != nil ? d.zoomsVus : 0;
 		f->Restore();
 		NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
 		if (sSonde.distinct) {
@@ -2263,6 +2295,25 @@ namespace nkentseu {
 			printf(")\n");
 		} else {
 			printf("[fenetre-mac] gestes : notre restaurer -> NON OBSERVABLE (%s)\n", kNkCocoaSondeIndistinct);
+		}
+		// (17/12/2026, fenetres-mac-3) LA CAUSE COTE APPKIT, informative. Sous NK_MAC_RESTAURER=appkit (course mutations),
+		// Restore() appelle `zoom:` : on dit si AppKit a consulte le delegue, quel cadre il demandait, et si la fenetre
+		// etait deja agrandie a cet appel. Aucun appel : AppKit n'avait pas de cadre d'avant ; le cadre agrandi demande
+		// alors que la fenetre l'etait deja : AppKit se croyait dans l'etat de l'utilisateur, ou en avait retenu un faux.
+		{
+			const long zoomsPendant = d != nil ? d.zoomsVus - zoomsAvantRestaurer : 0;
+			printf("[fenetre-mac] gestes : restaurer (informatif) : NK_MAC_RESTAURER=appkit %s ; memoire du delegue",
+				   NkCocoaMutation("NK_MAC_RESTAURER", "appkit") ? "OUI" : "NON");
+			if (memoireAvant)
+				NkCocoaSondeDireCadre("", cadreMemoire);
+			else
+				printf(" aucune");
+			printf(" ; windowShouldZoom:toFrame: appele %ld fois pendant Restore()", zoomsPendant);
+			if (zoomsPendant > 0) {
+				NkCocoaSondeDireCadre(" ; AppKit demandait", d.dernierZoomDemande);
+				printf(" (deja agrandie a l'appel : %s)", d.dernierZoomDepuisAgrandi ? "OUI" : "NON");
+			}
+			printf("\n");
 		}
 		// 3. Le dezoom sous le pointeur (le pointeur est impose : 70 % de la largeur, 60 pt sous le haut)
 		[w setFrame:f0 display:YES];

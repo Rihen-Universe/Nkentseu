@@ -24,7 +24,8 @@
 #                               NK_MAC_CMD=brut : aucune fenetre titree, Cmd non traduit.
 #   course 3 « mutations »    : CONTRE-EPREUVES de M1, dans le MEME binaire, chacune sur SON temoin :
 #                               NK_MAC_BARRE=boutons-systeme (l'etat du 14/12 : boutons du systeme visibles, a gauche),
-#                               NK_MAC_GLISSER=sans-dezoom, NK_MAC_REDIM=fige, NK_MAC_PLACER=ecran, NK_MAC_CURSEUR=refus.
+#                               NK_MAC_GLISSER=sans-dezoom, NK_MAC_REDIM=fige, NK_MAC_PLACER=ecran, NK_MAC_CURSEUR=refus,
+#                               NK_MAC_RESTAURER=appkit (fenetres-mac-3 : Restore() rend la main a `zoom:` d'AppKit).
 #                               Chaque temoin doit y montrer l'ancien defaut ; s'il ne le montre pas, le banc ne sait
 #                               pas distinguer le correctif de son absence : il est ROUGE.
 # Les gestes REELS (CGEventPost) exigent que le runner laisse poster des evenements souris : si la sonde n'en a recu
@@ -110,7 +111,7 @@ course() {
 course integree "gestes : fin" 1
 course sans-bordure "creation (sans cadre) : plein ecran" 0 NK_MAC_BARRE=sans-bordure NK_MAC_CMD=brut
 course mutations "gestes : fin" 1 NK_MAC_BARRE=boutons-systeme NK_MAC_GLISSER=sans-dezoom NK_MAC_REDIM=fige \
-	NK_MAC_PLACER=ecran NK_MAC_CURSEUR=refus
+	NK_MAC_PLACER=ecran NK_MAC_CURSEUR=refus NK_MAC_RESTAURER=appkit
 # (17/12/2026, fenetres-mac-2) Une course a part : la remontee de la souris changerait aussi les glisser de la course 3
 # (un critere qui melangerait deux causes).
 course bande "gestes : fin" 1 NK_MAC_BANDE=appkit
@@ -221,6 +222,9 @@ exige sans-bordure "Cmd+C appui : ctrl=0 super=1" "contre-epreuve NK_MAC_CMD=bru
 exige mutations "barre integree : bouton fermer x=[0-9]\{1,2\}\." "contre-epreuve boutons-systeme : bouton fermer du systeme visible, a gauche (x < 100 pt)"
 temoin mutations "gestes : boutons du systeme caches=" "caches=0/3" "contre-epreuve boutons-systeme : le temoin des boutons caches rougit"
 temoin mutations "gestes : dezoom sous le pointeur ->" "-> AUTRE TAILLE" "contre-epreuve sans-dezoom : le temoin du dezoom rougit"
+# (17/12/2026, fenetres-mac-3) Run 50110766896 : `zoom:` ne rendait pas le cadre d'avant notre agrandir. Le negatif dans le
+# meme binaire : la voie d'AppKit rendue, le temoin de la course 1 doit montrer ici l'ancien defaut (AUTRE CADRE).
+temoin mutations "gestes : notre restaurer ->" "-> AUTRE CADRE" "contre-epreuve restaurer=appkit : le temoin du restaurer rougit"
 temoin mutations "gestes : placer a gauche ->" "-> AUTRE CADRE" "contre-epreuve ecran : le temoin de la moitie gauche rougit"
 temoin mutations "gestes : curseur ResizeWE ->" "curseur ResizeWE -> AUTRE" "contre-epreuve refus : le temoin du curseur natif rougit"
 temoin mutations "gestes : redimensionnement en direct ->" "-> FIGE" "contre-epreuve fige : redimensionnement suivi mais aucune image"
