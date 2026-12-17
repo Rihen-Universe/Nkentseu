@@ -114,15 +114,22 @@ def propres(noeuds):
             pile.pop()
         if pile:
             enfants[pile[-1]] += n
-        ancetres_de.append([noeuds[k][2] for k in pile])
+        ancetres_de.append([(noeuds[k][2], noeuds[k][3]) for k in pile])
         pile.append(i)
     return [(prof, n, max(0, n - enfants[i]), sym, binaire, ancetres_de[i])
             for i, (prof, n, sym, binaire) in enumerate(noeuds)]
 
 
 def categorie(sym, binaire, ancetres, nous):
-    chemin = ' '.join(ancetres + [sym])
-    if 'nextEventMatchingMask' in chemin and ATTENTE.search(sym):
+    # (17/12, run 50086998948) Toute l'application tournait SOUS un nextEventMatchingMask (celui de [NSApp run]) :
+    # « attendre les evenements » n'est vrai que si AUCUN cadre de notre code ne se trouve sous le DERNIER d'entre eux.
+    noms = [a[0] for a in ancetres]
+    chemin = ' '.join(noms + [sym])
+    dernier_evt = max([i for i, a in enumerate(noms) if 'nextEventMatchingMask' in a] or [-1])
+    dernier_nous = max([i for i, a in enumerate(ancetres) if a[1] == nous] or [-1])
+    if 'NkChrono::Sleep' in chemin:
+        return 'dormir entre deux images (cadence plafonnee)'
+    if dernier_evt > dernier_nous and ATTENTE.search(sym):
         return 'attendre les evenements (normal, l\'application est libre)'
     if GPU.search(chemin) or GPU.search(binaire):
         return 'carte graphique, presentation de l\'image'
@@ -155,6 +162,12 @@ def main():
             s = nettoyer(sym, binaire, nous, publics)
             nos[s] = nos.get(s, 0) + propre
     print('fil principal : %d echantillons' % total)
+    # (17/12) Le dorsal VU dans la pile (les journaux de la version Release n'en disent rien) : noms publics de NKRenderer.
+    vus = {}
+    for l in lire(fichier):
+        for d in re.findall(r'Nk(Metal|OpenGL|Vulkan|Software)[A-Za-z0-9]*Renderer', l):
+            vus[d] = vus.get(d, 0) + 1
+    print('dorsal vu dans la pile : %s' % (', '.join('%s (%d lignes)' % kv for kv in sorted(vus.items())) or 'aucun'))
     print('== ou passe le temps (temps propre) ==')
     for k, v in sorted(cats.items(), key=lambda x: -x[1]):
         print('%6.1f %%  %s' % (100.0 * v / max(1, total), k))

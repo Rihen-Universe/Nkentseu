@@ -23,6 +23,13 @@ PID=$!
 printf 't\tcpu\trss_mo\n' > "mesures/$CAS-cpu.tsv"
 FIN="vivant a 45 s"
 SP=""
+LANCE=""
+# (17/12/2026) Le TEMOIN du curseur qui tourne : macOS dit-il que l'application a FINI de se lancer ? Lu depuis un
+# AUTRE processus (NSRunningApplication.finishedLaunching), pas par l'application elle-meme. Attendu « oui » ; sous
+# NK_COCOA_MUTATION=lancement-sans-fin (l'ancien chemin de NkCocoaMain.mm), « non ».
+lance_fini() {
+  osascript -l JavaScript -e "ObjC.import('AppKit'); var a = \$.NSRunningApplication.runningApplicationWithProcessIdentifier($1); (a.isNil() ? 'absent' : (a.finishedLaunching ? 'oui' : 'non'))" 2> /dev/null || echo "illisible"
+}
 for t in $(seq 1 45); do
   sleep 1
   if ! kill -0 "$PID" 2> /dev/null; then
@@ -30,6 +37,9 @@ for t in $(seq 1 45); do
     break
   fi
   ps -o %cpu=,rss= -p "$PID" | awk -v t="$t" '{printf "%d\t%s\t%.0f\n", t, $1, $2/1024}' >> "mesures/$CAS-cpu.tsv"
+  if [ "$t" -eq 10 ] || [ "$t" -eq 40 ]; then
+    LANCE="$LANCE ${t}s=$(lance_fini "$PID")"
+  fi
   if [ "$t" -eq 20 ]; then
     ( sample "$PID" 10 -mayDie -file "prives/$CAS.sample" > /dev/null 2>&1 \
       || sudo -n sample "$PID" 10 -mayDie -file "prives/$CAS.sample" > /dev/null 2>&1 ) &
@@ -55,5 +65,5 @@ fi
 
 MOY=$(awk -F'\t' 'NR>1 && $1>=5 {s+=$2; n++} END {if (n) printf "%.0f", s/n; else printf "-"}' "mesures/$CAS-cpu.tsv")
 MAX=$(awk -F'\t' 'NR>1 {if ($3>m) m=$3} END {printf "%.0f", m}' "mesures/$CAS-cpu.tsv")
-printf '%s\t%s\tprocesseur moyen %s %%\tmemoire max %s Mo\n' "$CAS" "$FIN" "$MOY" "$MAX" >> mesures/bilan.txt
+printf '%s\t%s\tprocesseur moyen %s %%\tmemoire max %s Mo\tlancement fini :%s\n' "$CAS" "$FIN" "$MOY" "$MAX" "$LANCE" >> mesures/bilan.txt
 exit 0

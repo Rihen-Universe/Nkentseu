@@ -118,6 +118,10 @@ jobs:
           python3 -m Jenga build --target UnkenyEditor --config Release --no-daemon > prives/editeur.log 2>&1
           rc=$?; grep -q -E 'BUILD FAILED|\] Build failed\.' prives/editeur.log && rc=1
           echo "construction : code $rc en $(( $(date +%s) - t0 )) s" | tee -a mesures/bilan.txt
+          # (17/12) Les avertissements des deux fichiers PUBLICS touches par le correctif du lancement (zero attendu).
+          n=$(grep -c -E 'NkCocoa(Main|EventSystem)\.mm:[0-9]+:[0-9]+: warning' prives/editeur.log)
+          echo "avertissements NkCocoaMain.mm / NkCocoaEventSystem.mm : $n" | tee -a mesures/bilan.txt
+          grep -E 'NkCocoa(Main|EventSystem)\.mm:[0-9]+:[0-9]+: warning' prives/editeur.log | sed 's#^.*/Kernel/#Kernel/#' | head -5 | tee -a mesures/bilan.txt
           [ "$rc" -eq 0 ] || { bash .github/scripts/journal-public.sh prives/editeur.log | tee mesures/editeur.txt; exit 1; }
 
       - name: Le petit jeu (un projet a ouvrir)
@@ -128,11 +132,13 @@ jobs:
           echo "petit jeu : code $?" | tee -a mesures/bilan.txt
           exit 0
 
-      - name: Mesurer (cinq cas, 45 s chacun, vraie fenetre)
+      - name: Mesurer (six cas, 45 s chacun, vraie fenetre)
         run: |
           set +e
           EDITEUR=$(find Build/Bin -type f -name UnkenyEditor -path "*Release*" | head -1)
           bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-defaut
+          # Contre-epreuve du correctif du lancement (NkCocoaMain.mm) : l'ancien chemin doit dire « non ».
+          NK_COCOA_MUTATION=lancement-sans-fin bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-mutation
           bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-metal --backend=metal
           bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-opengl --backend=opengl
           bash .github/scripts/mesure-mac.sh "$EDITEUR" lanceur-logiciel --backend=software

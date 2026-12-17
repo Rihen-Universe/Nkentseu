@@ -279,7 +279,9 @@ namespace nkentseu {
 		if (![NSApplication sharedApplication]) {
 			[NSApplication sharedApplication];
 		}
-		if (![NSApp isRunning]) {
+		// (17/12/2026) nkmain tourne desormais APRES [NSApp run] (NkCocoaMain.mm, « LE LANCEMENT DOIT FINIR ») :
+		// isRunning y vaut NO alors que le lancement est deja fini. Ne pas le refaire : seulement s'il n'est pas fini.
+		if (![NSApp isRunning] && ![[NSRunningApplication currentApplication] isFinishedLaunching]) {
 			[NSApp finishLaunching];
 		}
 
