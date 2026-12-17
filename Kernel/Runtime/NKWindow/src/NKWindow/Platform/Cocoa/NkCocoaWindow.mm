@@ -21,10 +21,33 @@
 #include "NKEvent/NkWindowEvent.h"
 #include "NKMath/NkFunctions.h"
 
+#include "NKWindow/Platform/Cocoa/NkCocoaEventSystem.h" // (17/12/2026, M1) rendu pendant le redimensionnement en direct
+
 #include <algorithm>
 #include <cstring>
 #include <cstdio>  // (14/12/2026) printf de la sonde NK_SONDE_FENETRE_MAC
 #include <cstdlib> // getenv
+#include <math.h>  // (17/12/2026, M1) floor, fabs : les cadres de placement et de la sonde
+#include <unistd.h> // (17/12/2026, M1) usleep : les gestes postes par la sonde de la CI
+
+// =============================================================================
+// (17/12/2026, M1, fenetres-mac-1) LES CONTRE-EPREUVES DES BANCS, dans le meme binaire. Chaque variable rend UN
+// comportement d'avant M1, et le banc de CI (.github/scripts/banc-fenetre-mac.sh) doit alors rougir sur SON temoin :
+//   NK_MAC_BARRE=boutons-systeme  les boutons du systeme restent visibles (l'etat du 14/12)
+//   NK_MAC_GLISSER=sans-dezoom    tirer une fenetre agrandie ne la rend pas a sa taille sous le pointeur
+//   NK_MAC_REDIM=fige             aucune image pendant le redimensionnement en direct
+//   NK_MAC_PLACER=ecran           placer a gauche/droite prend l'ecran ENTIER (sous la barre des menus et le Dock)
+//   NK_MAC_CURSEUR=refus          SetCursor refuse, comme avant (aucun curseur natif)
+//   NK_MAC_BANDE=appkit           (fenetres-mac-2) la souris remonte de la vue au cadre d'AppKit, qui glisse la fenetre
+//                                 et l'agrandit au double-clic dans la bande de titre (l'etat du 14/12)
+//   NK_MAC_RESTAURER=appkit       (fenetres-mac-3) Restore() d'une fenetre agrandie rend la main a `zoom:` d'AppKit
+//                                 (l'etat du 14/12), au lieu de NOTRE cadre d'avant l'agrandissement
+// Sans ces variables : rien ne change.
+// =============================================================================
+static bool NkCocoaMutation(const char *variable, const char *valeur) {
+	const char *v = getenv(variable);
+	return v != nullptr && strcmp(v, valeur) == 0;
+}
 
 // =============================================================================
 // NkCocoaContentView — la vue de contenu : premier répondeur, et SILENCIEUSE
@@ -39,17 +62,29 @@
 // NSEventTypeMouseEntered / MouseExited : les NkMouseEnter/LeaveEvent du
 // dorsal étaient écrits, mais rien ne pouvait les déclencher.
 @interface NkCocoaContentView : NSView
+// (17/12/2026, M1) le curseur demande par l'application (NkWindow::SetCursor) ; rend OUI s'il a change
+- (BOOL)nkPoserCurseur:(NSCursor *)curseur type:(int)type;
 @end
 
-@implementation NkCocoaContentView
+@implementation NkCocoaContentView {
+	// (17/12/2026, M1) LE CURSEUR DE L'APPLICATION. AppKit remet la fleche a chaque entree dans la fenetre et montre
+	// SES curseurs sur les bords (redimensionnement) : le notre est rendu par cursorUpdate: et les zones de curseur
+	// (resetCursorRects), et pose tout de suite seulement quand il CHANGE -- le reposer a chaque image (l'application
+	// rappelle SetCursor a chaque image) ecraserait les curseurs de bord d'AppKit.
+	NSCursor *mCurseur;
+	int mCurseurType;
+}
 
 - (instancetype)initWithFrame:(NSRect)frame {
 	self = [super initWithFrame:frame];
 	if (self) {
+		mCurseur = nil;
+		mCurseurType = -1;
 		// InVisibleRect : AppKit fait suivre la zone à la partie visible de la
 		// vue, redimensionnement compris — une seule zone, créée une fois.
-		const NSTrackingAreaOptions options =
-			NSTrackingMouseEnteredAndExited | NSTrackingActiveAlways | NSTrackingInVisibleRect;
+		// (17/12/2026, M1) + CursorUpdate : AppKit nous demande le curseur quand la souris entre (cursorUpdate:).
+		const NSTrackingAreaOptions options = NSTrackingMouseEnteredAndExited | NSTrackingActiveAlways |
+											  NSTrackingInVisibleRect | NSTrackingCursorUpdate;
 		NSTrackingArea *zone = [[NSTrackingArea alloc] initWithRect:NSZeroRect
 															options:options
 															  owner:self
@@ -84,6 +119,59 @@
 	return NO;
 }
 
+// (17/12/2026, M1, fenetres-mac-2) LA SOURIS S'ARRETE ICI, comme le clavier plus bas. mouseDownCanMoveWindow ne suffisait
+// pas : une NSView qui n'implemente pas mouseDown: le fait REMONTER a sa vue parente, le cadre du theme d'AppKit
+// (NSThemeFrame), qui le traite comme un clic de SA barre de titre -- glisser la fenetre, double-clic = agrandir -- et
+// avale les glissements dans sa boucle de suivi. Vu par la CI le 17/12 (run 50100576141) : bande de titre glissee ->
+// AppKit deplace la fenetre (« Window move completed without beginning ») ; double-clic -> un appui sur deux recu ;
+// glisser natif -> glissements avales, fenetre immobile. La pompe (NkEventSystem::PumpOS) LIT deja chaque evenement
+// souris dans la file et le traduit pour l'application : ici on n'en fait rien. Le redimensionnement par les bords se
+// decide AVANT la vue (dans la fenetre) : il reste au systeme. NK_MAC_BANDE=appkit : l'ancienne remontee (contre-epreuve).
+- (void)mouseDown:(NSEvent *)event {
+	if (NkCocoaMutation("NK_MAC_BANDE", "appkit"))
+		[super mouseDown:event];
+}
+
+- (void)mouseDragged:(NSEvent *)event {
+	if (NkCocoaMutation("NK_MAC_BANDE", "appkit"))
+		[super mouseDragged:event];
+}
+
+- (void)mouseUp:(NSEvent *)event {
+	if (NkCocoaMutation("NK_MAC_BANDE", "appkit"))
+		[super mouseUp:event];
+}
+
+- (void)rightMouseDown:(NSEvent *)event {
+	if (NkCocoaMutation("NK_MAC_BANDE", "appkit"))
+		[super rightMouseDown:event];
+}
+
+- (void)rightMouseDragged:(NSEvent *)event {
+	if (NkCocoaMutation("NK_MAC_BANDE", "appkit"))
+		[super rightMouseDragged:event];
+}
+
+- (void)rightMouseUp:(NSEvent *)event {
+	if (NkCocoaMutation("NK_MAC_BANDE", "appkit"))
+		[super rightMouseUp:event];
+}
+
+- (void)otherMouseDown:(NSEvent *)event {
+	if (NkCocoaMutation("NK_MAC_BANDE", "appkit"))
+		[super otherMouseDown:event];
+}
+
+- (void)otherMouseDragged:(NSEvent *)event {
+	if (NkCocoaMutation("NK_MAC_BANDE", "appkit"))
+		[super otherMouseDragged:event];
+}
+
+- (void)otherMouseUp:(NSEvent *)event {
+	if (NkCocoaMutation("NK_MAC_BANDE", "appkit"))
+		[super otherMouseUp:event];
+}
+
 - (void)keyDown:(NSEvent *)event {
 	(void)event;
 }
@@ -96,6 +184,36 @@
 	(void)event;
 }
 
+// (17/12/2026, M1) LE CURSEUR DE L'APPLICATION (voir les variables d'instance)
+- (BOOL)nkPoserCurseur:(NSCursor *)curseur type:(int)type {
+	if (type == mCurseurType && curseur == mCurseur)
+		return NO;
+#if !__has_feature(objc_arc)
+	[curseur retain]; // Jenga compile les .mm sans ARC : le curseur vit tant que la vue le montre
+	[mCurseur release];
+#endif
+	mCurseur = curseur;
+	mCurseurType = type;
+	[[self window] invalidateCursorRectsForView:self];
+	return YES;
+}
+
+- (void)cursorUpdate:(NSEvent *)event {
+	(void)event;
+	[(mCurseur != nil ? mCurseur : [NSCursor arrowCursor]) set];
+}
+
+- (void)resetCursorRects {
+	[self addCursorRect:[self visibleRect] cursor:(mCurseur != nil ? mCurseur : [NSCursor arrowCursor])];
+}
+
+#if !__has_feature(objc_arc)
+- (void)dealloc {
+	[mCurseur release];
+	[super dealloc];
+}
+#endif
+
 @end
 
 // =============================================================================
@@ -104,9 +222,78 @@
 // =============================================================================
 @interface NkCocoaWindowDelegate : NSObject <NSWindowDelegate>
 @property(nonatomic, assign) nkentseu::NkWindow *nkWindow;
+// (17/12/2026, M1, fenetres-mac-1) Ce que la fenetre retient entre deux gestes, sans toucher a NkWindowData (en-tete lu
+// par des unites ARC et non ARC) : le delegue n'existe que dans ce fichier.
+@property(nonatomic, assign) NSRect cadreAvantAgrandi;	 ///< le cadre d'avant le zoom (windowShouldZoom:toFrame:)
+@property(nonatomic, assign) BOOL aCadreAvantAgrandi;
+@property(nonatomic, assign) NSRect cadrePlace;			 ///< le cadre pose par NkCocoaBarreTitrePlacer
+@property(nonatomic, assign) NSRect cadreAvantPlacement; ///< et celui d'avant, que Restore() et le glisser rendent
+@property(nonatomic, assign) BOOL place;
+@property(nonatomic, assign) NSTimer *minuterieRedim;	 ///< non retenue ici : la boucle d'execution la retient
+@property(nonatomic, assign) double derniereImageRedim;	 ///< instant de la derniere image rendue pendant le suivi
+@property(nonatomic, assign) long imagesRedim;			 ///< sonde de la CI : images rendues pendant le suivi
+@property(nonatomic, assign) long redimsVus;			 ///< sonde de la CI : redimensionnements en direct commences
+// (17/12/2026, fenetres-mac-3) Sonde de la CI : ce qu'AppKit demande a windowShouldZoom:toFrame: (appels, dernier cadre
+// demande, et si la fenetre etait deja agrandie a cet appel). Lus par la sonde des gestes, jamais pour decider.
+@property(nonatomic, assign) long zoomsVus;
+@property(nonatomic, assign) NSRect dernierZoomDemande;
+@property(nonatomic, assign) BOOL dernierZoomDepuisAgrandi;
+- (void)nkRendreImageRedim:(BOOL)parMinuterie;
 @end
 
+// (17/12/2026, M1) Deux cadres egaux a 2 points pres (AppKit arrondit au point, l'ecran peut etre fractionnaire).
+static bool NkCocoaCadresProches(NSRect a, NSRect b) {
+	return fabs(a.origin.x - b.origin.x) <= 2.0 && fabs(a.origin.y - b.origin.y) <= 2.0 &&
+		   fabs(a.size.width - b.size.width) <= 2.0 && fabs(a.size.height - b.size.height) <= 2.0;
+}
+
+namespace nkentseu {
+	// (17/12/2026, M1) Definies plus bas, avec la barre integree ; le delegue et NkWindow s'en servent.
+	static bool NkCocoaBarreEstIntegree(NSWindow *w);
+	static void NkCocoaCacherBoutonsSysteme(NSWindow *w);
+	static bool NkCocoaDezoomerSousLePointeur(NSWindow *w, NkCocoaWindowDelegate *d, NSPoint pointeur);
+	static void NkCocoaSondeGestesPlanifier(NkWindow *fenetre);
+} // namespace nkentseu
+
 @implementation NkCocoaWindowDelegate
+
+// (17/12/2026, M1) LE CADRE D'AVANT L'AGRANDISSEMENT. AppKit le garde pour lui (le « user state » que `zoom:` rend) ;
+// on le retient aussi : tirer la barre d'une fenetre agrandie la rend a CETTE taille, sous le pointeur.
+// (17/12/2026, fenetres-mac-3) Et Restore() rend CE cadre : celui d'AppKit ne revenait pas (voir NkWindow::Restore).
+- (BOOL)windowShouldZoom:(NSWindow *)window toFrame:(NSRect)newFrame {
+	(void)newFrame; // (fenetres-mac-3) lu desormais par la sonde ci-dessous ; garde : sans effet
+	self.zoomsVus = self.zoomsVus + 1;
+	self.dernierZoomDemande = newFrame;
+	self.dernierZoomDepuisAgrandi = [window isZoomed];
+	if (![window isZoomed]) {
+		self.cadreAvantAgrandi = window.frame;
+		self.aCadreAvantAgrandi = YES;
+	}
+	return YES;
+}
+
+// (17/12/2026, M1) UNE IMAGE PENDANT LE REDIMENSIONNEMENT EN DIRECT : AppKit tient la boucle de l'application dans sa
+// boucle de suivi (dans [NSApp sendEvent:]) ; sans ce rappel, le contenu reste fige ou etire jusqu'au relachement. Comme
+// la minuterie de WM_ENTERSIZEMOVE sous Win32 : NkEventSystem::InvokeSizeMoveFrame. Seulement pendant un envoi de la
+// pompe (NkCocoaDansLaPompe) : jamais dans l'image de l'application elle-meme. NK_MAC_REDIM=fige : l'ancien silence.
+- (void)nkRendreImageRedim:(BOOL)parMinuterie {
+	nkentseu::NkWindow *win = self.nkWindow;
+	if (!win || !win->mData.mNSWindow || ![win->mData.mNSWindow inLiveResize])
+		return;
+	if (NkCocoaMutation("NK_MAC_REDIM", "fige") || !nkentseu::NkCocoaDansLaPompe())
+		return;
+	const double maintenant = [[NSProcessInfo processInfo] systemUptime];
+	if (parMinuterie && maintenant - self.derniereImageRedim < 1.0 / 120.0)
+		return; // windowDidResize vient d'en rendre une
+	self.derniereImageRedim = maintenant;
+	self.imagesRedim = self.imagesRedim + 1;
+	nkentseu::NkWESystem::Events().InvokeSizeMoveFrame();
+}
+
+- (void)nkMinuterieRedim:(NSTimer *)minuterie {
+	(void)minuterie;
+	[self nkRendreImageRedim:YES];
+}
 
 // La croix rouge DEMANDE, l'application DECIDE — exactement WM_CLOSE sous
 // Win32 (NkWin32EventSystem.cpp : NkWindowCloseEvent, DefWindowProc supprimé).
@@ -128,6 +315,7 @@
 	nkentseu::NkWindow *win = self.nkWindow;
 	if (!win)
 		return;
+	nkentseu::NkCocoaCacherBoutonsSysteme(win->mData.mNSWindow); // (17/12/2026, M1) AppKit peut les remontrer
 	nkentseu::NkWindowFocusGainedEvent e;
 	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
 }
@@ -185,6 +373,10 @@
 - (void)windowDidEnterFullScreen:(NSNotification *)notification {
 	(void)notification;
 	nkentseu::NkWindow *win = self.nkWindow;
+	// (17/12/2026, M1) Le plein ecran deplace la barre dans une fenetre a part, et sa sortie la recree : nos boutons
+	// restent les seuls, avant comme apres (meme quand SetFullscreen a deja pose l'etat).
+	if (win)
+		nkentseu::NkCocoaCacherBoutonsSysteme(win->mData.mNSWindow);
 	if (!win || win->mData.mFullscreen)
 		return;
 	win->mData.mFullscreen = true;
@@ -196,6 +388,8 @@
 - (void)windowDidExitFullScreen:(NSNotification *)notification {
 	(void)notification;
 	nkentseu::NkWindow *win = self.nkWindow;
+	if (win)
+		nkentseu::NkCocoaCacherBoutonsSysteme(win->mData.mNSWindow); // (17/12/2026, M1) voir windowDidEnterFullScreen
 	if (!win || !win->mData.mFullscreen)
 		return;
 	win->mData.mFullscreen = false;
@@ -211,6 +405,19 @@
 		return;
 	nkentseu::NkWindowResizeBeginEvent e;
 	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	// (17/12/2026, M1) L'appui en cours appartient au systeme (la pompe ne le transmet pas) ; une minuterie DANS le
+	// mode de suivi rend une image meme quand la souris s'arrete (windowDidResize ne vient qu'au mouvement).
+	self.redimsVus = self.redimsVus + 1;
+	nkentseu::NkCocoaRedimDirectNoter();
+	if (!NkCocoaMutation("NK_MAC_REDIM", "fige") && self.minuterieRedim == nil) {
+		NSTimer *minuterie = [NSTimer timerWithTimeInterval:(1.0 / 60.0)
+													 target:self
+												   selector:@selector(nkMinuterieRedim:)
+												   userInfo:nil
+													repeats:YES];
+		[[NSRunLoop currentRunLoop] addTimer:minuterie forMode:NSEventTrackingRunLoopMode];
+		self.minuterieRedim = minuterie;
+	}
 }
 
 - (void)windowDidResize:(NSNotification *)notification {
@@ -242,6 +449,7 @@
 
 	nkentseu::NkWindowResizeEvent e(newW, newH, prevW, prevH);
 	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	[self nkRendreImageRedim:NO]; // (17/12/2026, M1) pendant le suivi seulement (inLiveResize) ; sinon rien
 }
 
 - (void)windowDidEndLiveResize:(NSNotification *)notification {
@@ -251,6 +459,10 @@
 		return;
 	nkentseu::NkWindowResizeEndEvent e;
 	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
+	if (self.minuterieRedim != nil) { // (17/12/2026, M1) fin du suivi : plus d'image par minuterie
+		[self.minuterieRedim invalidate];
+		self.minuterieRedim = nil;
+	}
 }
 
 - (void)windowWillMove:(NSNotification *)notification {
@@ -284,6 +496,51 @@
 	nkentseu::NkWESystem::Events().Enqueue_Public(e, win->GetId());
 }
 
+@end
+
+// =============================================================================
+// (17/12/2026, M1, fenetres-mac-1) LA CIBLE DU MENU DE NOTRE BOUTON AGRANDIR (NkCocoaBarreTitreMenuAgrandir) : le menu
+// du bouton vert du Mac, mais sous NOTRE bouton. Une entree = une etiquette (tag) :
+//   1 plein ecran (ou le quitter), 2 placer a gauche, 3 placer a droite, 4 remplir (ou restaurer), 5 centrer.
+// =============================================================================
+@interface NkCocoaMenuAgrandirCible : NSObject
+@property(nonatomic, assign) nkentseu::NkWindow *nkWindow;
+@property(nonatomic, assign) long choix; ///< la derniere etiquette choisie (0 : aucune)
+- (void)nkChoisir:(id)entree;
+@end
+
+@implementation NkCocoaMenuAgrandirCible
+- (void)nkChoisir:(id)entree {
+	nkentseu::NkWindow *f = self.nkWindow;
+	if (!f || !f->mData.mNSWindow || ![entree isKindOfClass:[NSMenuItem class]])
+		return;
+	NSWindow *w = f->mData.mNSWindow;
+	const long etiquette = static_cast<long>([(NSMenuItem *)entree tag]);
+	self.choix = etiquette;
+	const bool plein = (w.styleMask & NSWindowStyleMaskFullScreen) != 0;
+	switch (etiquette) {
+		case 1:
+			f->SetFullscreen(!plein);
+			break;
+		case 2:
+			(void)nkentseu::NkCocoaBarreTitrePlacer(*f, nkentseu::NkCocoaPlacement::NK_COCOA_PLACEMENT_GAUCHE);
+			break;
+		case 3:
+			(void)nkentseu::NkCocoaBarreTitrePlacer(*f, nkentseu::NkCocoaPlacement::NK_COCOA_PLACEMENT_DROITE);
+			break;
+		case 4:
+			if ([w isZoomed])
+				f->Restore();
+			else
+				f->Maximize();
+			break;
+		case 5:
+			(void)nkentseu::NkCocoaBarreTitrePlacer(*f, nkentseu::NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTRER);
+			break;
+		default:
+			break;
+	}
+}
 @end
 
 namespace nkentseu {
@@ -942,8 +1199,34 @@ namespace nkentseu {
 			[w deminiaturize:nil];
 			return;
 		}
-		if ((w.styleMask & NSWindowStyleMaskFullScreen) == 0 && [w isZoomed])
+		if ((w.styleMask & NSWindowStyleMaskFullScreen) == 0 && [w isZoomed]) {
+			// (17/12/2026, fenetres-mac-3) LE CADRE D'AVANT EST LE NOTRE, PAS LE « USER STATE » D'APPKIT. Run 50110766896
+			// (xcode-27) : apres notre Maximize (205,195 614x406 -> 0,60 1024x677), `zoom:` laissait la fenetre au cadre
+			// agrandi, dans les deux courses ; dans la meme course, la memoire du delegue (cadreAvantAgrandi, prise par
+			// windowShouldZoom:toFrame: AVANT chaque agrandissement, quel qu'en soit l'auteur : notre bouton, performZoom:,
+			// le double-clic d'AppKit) valait bien 614x406 (le dezoom sous le pointeur, qui la lit, etait VERT). Comme
+			// SW_RESTORE sous Win32, qui rend le placement que le systeme a retenu. La memoire sert une fois ; sans elle
+			// (fenetre nee a la taille de l'ecran, jamais agrandie par zoom:), l'ancienne voie. NK_MAC_RESTAURER=appkit :
+			// l'ancienne voie toujours (contre-epreuve du banc).
+			NkCocoaWindowDelegate *delegue = (NkCocoaWindowDelegate *)mData.mDelegate;
+			if (delegue != nil && delegue.aCadreAvantAgrandi && !NkCocoaMutation("NK_MAC_RESTAURER", "appkit") &&
+				delegue.cadreAvantAgrandi.size.width >= 64.0 && delegue.cadreAvantAgrandi.size.height >= 64.0) {
+				const NSRect avant = delegue.cadreAvantAgrandi;
+				delegue.aCadreAvantAgrandi = NO;
+				[w setFrame:avant display:YES animate:YES];
+				return;
+			}
 			[w zoom:nil]; // retour au cadre d'avant l'agrandissement (le « user state » d'AppKit)
+			return;
+		}
+		// (17/12/2026, M1) PLACEE A GAUCHE OU A DROITE (NkCocoaBarreTitrePlacer) : retour au cadre d'avant, comme une
+		// fenetre rangee par le systeme. Seulement si elle n'a pas bouge depuis (sinon ce cadre est le sien).
+		NkCocoaWindowDelegate *d = (NkCocoaWindowDelegate *)mData.mDelegate;
+		if (d && d.place && (w.styleMask & NSWindowStyleMaskFullScreen) == 0) {
+			d.place = NO;
+			if (NkCocoaCadresProches(w.frame, d.cadrePlace))
+				[w setFrame:d.cadreAvantPlacement display:YES animate:YES];
+		}
 	}
 
 	void NkWindow::SetFullscreen(bool fullscreen) {
@@ -1069,13 +1352,49 @@ namespace nkentseu {
 		return mData.mNSWindow && [mData.mNSWindow isZoomed];
 	}
 
+	// (17/12/2026, M1, fenetres-mac-1) LE GLISSER NATIF, ET LA FENETRE AGRANDIE QUI SE DEZOOME SOUS LE POINTEUR.
+	// `performWindowDragWithEvent:` rend le deplacement au SYSTEME : c'est lui qui range alors la fenetre (bords de
+	// l'ecran, Mission Control, autre bureau), comme une barre de titre du Mac. Avant, l'evenement passe etait
+	// `[NSApp currentEvent]` tel quel : quand le kit lance le glisser APRES son image (armement a 5 px), ce peut etre un
+	// mouvement sans bouton, ou un evenement d'une autre fenetre. On garde l'appui ou le glissement du bouton gauche de
+	// CETTE fenetre ; sinon, bouton encore enfonce, un appui refait au point courant ; bouton relache : plus rien a tirer.
+	// Une fenetre agrandie (ou placee a gauche/droite) reprend d'abord sa taille d'avant SOUS LE POINTEUR (meme fraction
+	// de la largeur, meme distance au haut), en coordonnees ECRAN d'AppKit ; NK_MAC_GLISSER=sans-dezoom : l'ancien
+	// glisser d'une fenetre agrandie, qui la deplacait grande.
+	//   L'ancien corps, garde pour la lecture :
+	//     NSEvent *ev = [NSApp currentEvent];
+	//     if (ev) [mData.mNSWindow performWindowDragWithEvent:ev];
+	// (17/12/2026, fenetres-mac-2) La voie prise par le dernier appel, LUE par la sonde de la CI (NK_SONDE_FENETRE_MAC) :
+	// 0 jamais appele, 1 plein ecran, 2 bouton deja relache, 3 appui refait, 4 appui courant, 5 glissement courant.
+	static int sNkCocoaVoieGlisser = 0;
+
 	void NkWindow::BeginDragMove() {
-		// Hand-off natif : AppKit prend la main sur le déplacement.
-		if (mData.mNSWindow) {
-			NSEvent *ev = [NSApp currentEvent];
-			if (ev)
-				[mData.mNSWindow performWindowDragWithEvent:ev];
+		NSWindow *w = mData.mNSWindow;
+		sNkCocoaVoieGlisser = 1;
+		if (!w || (w.styleMask & NSWindowStyleMaskFullScreen) != 0)
+			return; // plein ecran : rien a deplacer
+		NSEvent *ev = [NSApp currentEvent];
+		const bool utilisable = ev != nil && [ev window] == w &&
+								([ev type] == NSEventTypeLeftMouseDown || [ev type] == NSEventTypeLeftMouseDragged);
+		sNkCocoaVoieGlisser = utilisable ? ([ev type] == NSEventTypeLeftMouseDown ? 4 : 5) : 2;
+		if (!utilisable) {
+			if (([NSEvent pressedMouseButtons] & 1u) == 0)
+				return;
+			sNkCocoaVoieGlisser = 3;
+			ev = [NSEvent mouseEventWithType:NSEventTypeLeftMouseDown
+									location:[w mouseLocationOutsideOfEventStream]
+							   modifierFlags:0
+								   timestamp:[[NSProcessInfo processInfo] systemUptime]
+								windowNumber:w.windowNumber
+									 context:nil
+								 eventNumber:0
+								  clickCount:1
+									pressure:1.0f];
+			if (ev == nil)
+				return;
 		}
+		NkCocoaDezoomerSousLePointeur(w, (NkCocoaWindowDelegate *)mData.mDelegate, [NSEvent mouseLocation]);
+		[w performWindowDragWithEvent:ev];
 	}
 
 	void NkWindow::BeginResize(NkResizeEdge /*edge*/) {
@@ -1123,6 +1442,64 @@ namespace nkentseu {
 			[NSCursor unhide];
 		} else {
 			[NSCursor hide];
+		}
+	}
+
+	// (17/12/2026, M1, fenetres-mac-1) LES CURSEURS DU MAC. NkWindowCursor.cpp refusait macOS (« non cables ») : ils le
+	// sont ici, l'Objective-C ne vivant que dans un .mm. Les diagonales n'ont pas de nom public avant macOS 15 : celles
+	// des bords de fenetre du systeme (`_windowResize...`, lues si elles existent), sinon la croix. Le curseur est rendu
+	// par la vue (cursorUpdate:, zones de curseur) et pose tout de suite seulement s'il CHANGE et que la souris est sur
+	// le contenu : l'application le rappelle a chaque image, AppKit garde ainsi ses curseurs de bord.
+	// NK_MAC_CURSEUR=refus : l'ancien refus nomme (contre-epreuve).
+	static NSCursor *NkCocoaCurseurDiagonal(bool nordOuestSudEst) {
+		SEL nom = NSSelectorFromString(nordOuestSudEst ? @"_windowResizeNorthWestSouthEastCursor"
+													  : @"_windowResizeNorthEastSouthWestCursor");
+		if ([NSCursor respondsToSelector:nom]) {
+			id curseur = [(id)[NSCursor class] performSelector:nom];
+			if ([curseur isKindOfClass:[NSCursor class]])
+				return (NSCursor *)curseur;
+		}
+		return [NSCursor crosshairCursor];
+	}
+
+	static NSCursor *NkCocoaCurseur(NkWindow::NkCursorType type) {
+		switch (type) {
+			case NkWindow::NkCursorType::TextInput:
+				return [NSCursor IBeamCursor];
+			case NkWindow::NkCursorType::Hand:
+				return [NSCursor pointingHandCursor];
+			case NkWindow::NkCursorType::ResizeNS:
+				return [NSCursor resizeUpDownCursor];
+			case NkWindow::NkCursorType::ResizeWE:
+				return [NSCursor resizeLeftRightCursor];
+			case NkWindow::NkCursorType::ResizeNWSE:
+				return NkCocoaCurseurDiagonal(true);
+			case NkWindow::NkCursorType::ResizeNESW:
+				return NkCocoaCurseurDiagonal(false);
+			case NkWindow::NkCursorType::Arrow:
+			default:
+				return [NSCursor arrowCursor];
+		}
+	}
+
+	void NkWindow::SetCursor(NkCursorType cursor) {
+		if (NkCocoaMutation("NK_MAC_CURSEUR", "refus")) {
+			NkWindowRefuserMethode("SetCursor", "Cocoa",
+								   "La forme du curseur n'est implementee que sur Win32 ; "
+								   "les curseurs natifs de ce dorsal ne sont pas encore cables.");
+			return;
+		}
+		NSWindow *w = mData.mNSWindow;
+		NSView *vue = mData.mNSView;
+		if (!w || !vue || ![vue isKindOfClass:[NkCocoaContentView class]])
+			return; // fenetre externe : sa vue n'est pas la notre, son curseur appartient a son hote
+		@autoreleasepool {
+			NSCursor *curseur = NkCocoaCurseur(cursor);
+			if (![(NkCocoaContentView *)vue nkPoserCurseur:curseur type:static_cast<int>(cursor)])
+				return; // inchange : la vue le rend deja (et AppKit garde ses curseurs de bord)
+			const NSPoint p = [vue convertPoint:[w mouseLocationOutsideOfEventStream] fromView:nil];
+			if (NSPointInRect(p, [vue bounds]) && ![w inLiveResize])
+				[curseur set];
 		}
 	}
 
@@ -1213,8 +1590,12 @@ namespace nkentseu {
 		const char *const noms[3] = {"fermer", "reduire", "zoom"};
 		for (int i = 0; i < 3; ++i) {
 			NSButton *b = [w standardWindowButton:boutons[i]];
-			if (!b || b.hidden) {
+			if (!b) {
 				printf("[fenetre-mac] %s : bouton %s absent\n", moment, noms[i]);
+				continue;
+			}
+			if (b.hidden) { // (17/12/2026, M1) present mais CACHE : ce sont nos boutons qui le remplacent
+				printf("[fenetre-mac] %s : bouton %s cache\n", moment, noms[i]);
 				continue;
 			}
 			const NSRect r = [b convertRect:b.bounds toView:nil]; // repere de la fenetre, origine en bas a gauche
@@ -1251,6 +1632,70 @@ namespace nkentseu {
 			   w.titlebarAppearsTransparent;
 	}
 
+	// (17/12/2026, M1, fenetres-mac-1) NOS BOUTONS, PAS CEUX DU SYSTEME. Rodolf (17/12) : « biensur ca doit etre sur nos
+	// system personaliser pas ceux natif ». Les trois boutons d'une fenetre a barre integree sont CACHES (pas retires :
+	// AppKit les garde, le menu Fenetre -- performZoom:, performMiniaturize: -- et le plein ecran continuent d'agir).
+	// AppKit les remontre parfois (sortie du plein ecran, fenetre redevenue cle) : appele a chacun de ces moments et a
+	// chaque lecture de la barre. Seulement les fenetres integrees : une fenetre a cadre garde les boutons du systeme.
+	// NK_MAC_BARRE=boutons-systeme : l'etat du 14/12 (boutons du systeme visibles), contre-epreuve des bancs.
+	static bool NkCocoaBoutonsSystemeVoulus() {
+		return NkCocoaMutation("NK_MAC_BARRE", "boutons-systeme");
+	}
+
+	static void NkCocoaCacherBoutonsSysteme(NSWindow *w) {
+		if (!w || NkCocoaBoutonsSystemeVoulus() || !NkCocoaBarreEstIntegree(w))
+			return;
+		const NSWindowButton boutons[3] = {NSWindowCloseButton, NSWindowMiniaturizeButton, NSWindowZoomButton};
+		for (int i = 0; i < 3; ++i) {
+			NSButton *b = [w standardWindowButton:boutons[i]];
+			if (b && !b.hidden)
+				b.hidden = YES;
+		}
+	}
+
+	// (17/12/2026, M1) UNE FENETRE AGRANDIE (zoom) OU PLACEE (moitie d'ecran) QU'ON TIRE REPREND SA TAILLE D'AVANT, SOUS
+	// LE POINTEUR : meme fraction de la largeur, meme distance au haut (bornee a la nouvelle hauteur). Tout en points
+	// ECRAN d'AppKit (origine en bas a gauche de l'ecran principal) : le pointeur vient de [NSEvent mouseLocation], le
+	// cadre de [w frame] -- aucune coordonnee cliente prise pour une coordonnee ecran. Rend vrai si le cadre a change.
+	static bool NkCocoaDezoomerSousLePointeur(NSWindow *w, NkCocoaWindowDelegate *d, NSPoint pointeur) {
+		if (!w || NkCocoaMutation("NK_MAC_GLISSER", "sans-dezoom") || (w.styleMask & NSWindowStyleMaskFullScreen) != 0)
+			return false;
+		const NSRect f = w.frame;
+		const bool placee = d != nil && d.place && NkCocoaCadresProches(f, d.cadrePlace);
+		const bool zoomee = [w isZoomed] != NO;
+		if (!zoomee && !placee)
+			return false;
+		NSSize taille = NSZeroSize;
+		if (placee)
+			taille = d.cadreAvantPlacement.size;
+		else if (d != nil && d.aCadreAvantAgrandi)
+			taille = d.cadreAvantAgrandi.size;
+		if (taille.width < 64.0 || taille.height < 64.0) // aucun cadre d'avant connu : les deux tiers
+			taille = NSMakeSize(floor(f.size.width * 2.0 / 3.0), floor(f.size.height * 2.0 / 3.0));
+		if (taille.width > f.size.width)
+			taille.width = f.size.width;
+		if (taille.height > f.size.height)
+			taille.height = f.size.height;
+		CGFloat fraction = f.size.width > 0.0 ? (pointeur.x - f.origin.x) / f.size.width : 0.5;
+		if (fraction < 0.0)
+			fraction = 0.0;
+		if (fraction > 1.0)
+			fraction = 1.0;
+		CGFloat depuisLeHaut = NSMaxY(f) - pointeur.y;
+		if (depuisLeHaut < 0.0)
+			depuisLeHaut = 0.0;
+		if (depuisLeHaut > taille.height - 1.0)
+			depuisLeHaut = taille.height - 1.0;
+		NSRect n;
+		n.size = taille;
+		n.origin.x = floor(pointeur.x - fraction * taille.width + 0.5);
+		n.origin.y = floor(pointeur.y + depuisLeHaut - taille.height + 0.5);
+		if (d != nil)
+			d.place = NO;
+		[w setFrame:n display:YES animate:NO];
+		return true;
+	}
+
 	bool NkCocoaBarreTitreIntegrer(NkWindow &fenetre) {
 		NSWindow *w = fenetre.mData.mNSWindow;
 		if (!w || fenetre.mData.mExternal || fenetre.mData.mParentWindow)
@@ -1275,6 +1720,11 @@ namespace nkentseu {
 			w.titlebarAppearsTransparent = YES;
 			w.titleVisibility = NSWindowTitleHidden; // le titre reste connu de Mission Control et du menu Fenetre
 			w.movableByWindowBackground = NO;
+			// (17/12/2026, fenetres-mac-2) EXPERIENCE DE LA CI, jamais pour l'utilisateur (la variable n'existe que dans le
+			// banc) : une fenetre que le systeme ne deplace plus par sa barre. La course « immobile » dit si la bande de
+			// titre reste alors immobile ET si performWindowDragWithEvent: (BeginDragMove) la deplace encore.
+			if (NkCocoaMutation("NK_MAC_BANDE", "immobile"))
+				w.movable = NO;
 			if (cfg.resizable && cfg.canFullscreen)
 				w.collectionBehavior = w.collectionBehavior | NSWindowCollectionBehaviorFullScreenPrimary;
 			// La taille MINIMALE de l'application : Create ne la posait pas (une Borderless fixe n'en avait pas besoin).
@@ -1287,7 +1737,9 @@ namespace nkentseu {
 			if ([w isVisible])
 				[w makeKeyAndOrderFront:nil];
 		}
+		NkCocoaCacherBoutonsSysteme(w); // (17/12/2026, M1) nos boutons, pas ceux du systeme (sauf contre-epreuve)
 		NkCocoaSonderFenetre(w, "barre integree"); // NK_SONDE_FENETRE_MAC : l'etat d'APRES. Sinon : rien.
+		NkCocoaSondeGestesPlanifier(&fenetre);	   // (17/12/2026, M1) NK_SONDE_FENETRE_MAC : les gestes. Sinon : rien.
 		return NkCocoaBarreEstIntegree(w);
 	}
 
@@ -1296,11 +1748,39 @@ namespace nkentseu {
 		NSWindow *w = fenetre.mData.mNSWindow;
 		if (!w || !NkCocoaBarreEstIntegree(w))
 			return info;
-		info.integree = true;
+		// (17/12/2026, M1) NOS boutons : ceux du systeme sont caches (et recaches s'AppKit les a remontres) ; `integree`
+		// ne dit vrai que s'ils sont visibles (contre-epreuve NK_MAC_BARRE=boutons-systeme), comme le 14/12.
+		NkCocoaCacherBoutonsSysteme(w);
+		info.titree = true;
+		{
+			NSButton *fermer = [w standardWindowButton:NSWindowCloseButton];
+			info.boutonsSysteme = fermer != nil && !fermer.hidden;
+		}
+		info.integree = info.boutonsSysteme;
+		info.zoomee = [w isZoomed] != NO;
+		{
+			NkCocoaWindowDelegate *d = (NkCocoaWindowDelegate *)fenetre.mData.mDelegate;
+			info.placee = d != nil && d.place && NkCocoaCadresProches(w.frame, d.cadrePlace);
+		}
+		// La barre des menus : en plein ecran, elle ne descend que quand la souris touche le haut ; notre barre se pose
+		// alors dessous (encoche comprise : safeAreaInsets).
+		{
+			const CGFloat echelleMenus = w.backingScaleFactor;
+			CGFloat hauteur = [[NSApp mainMenu] menuBarHeight];
+			if (@available(macOS 12.0, *)) {
+				NSScreen *ecran = w.screen;
+				if (ecran != nil && ecran.safeAreaInsets.top > hauteur)
+					hauteur = ecran.safeAreaInsets.top;
+			}
+			info.menusVisibles = [NSMenu menuBarVisible] != NO;
+			info.hauteurMenus = static_cast<float32>(hauteur * echelleMenus);
+		}
 		if ((w.styleMask & NSWindowStyleMaskFullScreen) != 0) {
 			info.pleinEcran = true; // AppKit cache la barre en plein ecran : rien a reserver
 			return info;
 		}
+		if (!info.boutonsSysteme)
+			return info; // (17/12/2026, M1) nos boutons : rien a reserver pour ceux du systeme
 		NSView *contenu = [w contentView];
 		if (!contenu)
 			return info;
@@ -1343,6 +1823,869 @@ namespace nkentseu {
 			return;
 		}
 		[w zoom:nil];
+	}
+
+	// =========================================================================
+	// (17/12/2026, M1, fenetres-mac-1) PLACER A GAUCHE / A DROITE, et le menu de notre bouton agrandir
+	// =========================================================================
+	// Rodolf (17/12) : « pas d'agrandissement ni de basculade a droite pour agrandire la fenetre comme les applications
+	// autre ». Le systeme range une fenetre qu'on TIRE contre un bord (glisser natif, BeginDragMove) ; ces fonctions
+	// donnent les memes places a notre bouton : la moitie de la partie UTILE de l'ecran de la fenetre (visibleFrame : sans
+	// la barre des menus ni le Dock), sans descendre sous la taille minimale de l'application. NK_MAC_PLACER=ecran : l'ecran
+	// ENTIER (sous la barre des menus et le Dock), le defaut classique, pour la contre-epreuve.
+
+	static id NkCocoaAutoLiberer(id objet) {
+#if !__has_feature(objc_arc)
+		return [objet autorelease];
+#else
+		return objet;
+#endif
+	}
+
+	bool NkCocoaBarreTitrePlacer(NkWindow &fenetre, NkCocoaPlacement placement) {
+		NSWindow *w = fenetre.mData.mNSWindow;
+		if (!w || (w.styleMask & NSWindowStyleMaskFullScreen) != 0)
+			return false;
+		if (placement == NkCocoaPlacement::NK_COCOA_PLACEMENT_REMPLIR) {
+			fenetre.Maximize(); // le zoom du Mac : AppKit garde le cadre d'avant, Restore() y revient
+			return [w isZoomed] != NO;
+		}
+		NSScreen *ecran = w.screen != nil ? w.screen : [NSScreen mainScreen];
+		if (ecran == nil)
+			return false;
+		const NSRect utile = NkCocoaMutation("NK_MAC_PLACER", "ecran") ? ecran.frame : ecran.visibleFrame;
+		const NSRect f = w.frame;
+		const NSSize mini = [w contentMinSize]; // contenu pleine taille : le contenu EST le cadre
+		const CGFloat moitie = floor(utile.size.width / 2.0);
+		NSRect n = utile;
+		switch (placement) {
+			case NkCocoaPlacement::NK_COCOA_PLACEMENT_GAUCHE:
+				n.size.width = moitie;
+				break;
+			case NkCocoaPlacement::NK_COCOA_PLACEMENT_DROITE:
+				n.size.width = utile.size.width - moitie;
+				break;
+			case NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTRER:
+			default:
+				n.size.width = f.size.width < utile.size.width ? f.size.width : utile.size.width;
+				n.size.height = f.size.height < utile.size.height ? f.size.height : utile.size.height;
+				break;
+		}
+		if (n.size.width < mini.width)
+			n.size.width = mini.width;
+		if (n.size.height < mini.height)
+			n.size.height = mini.height;
+		switch (placement) {
+			case NkCocoaPlacement::NK_COCOA_PLACEMENT_GAUCHE:
+				n.origin.x = utile.origin.x;
+				n.origin.y = NSMaxY(utile) - n.size.height; // collee en haut
+				break;
+			case NkCocoaPlacement::NK_COCOA_PLACEMENT_DROITE:
+				n.origin.x = NSMaxX(utile) - n.size.width;
+				n.origin.y = NSMaxY(utile) - n.size.height;
+				break;
+			case NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTRER:
+			default:
+				n.origin.x = floor(utile.origin.x + (utile.size.width - n.size.width) / 2.0);
+				n.origin.y = floor(utile.origin.y + (utile.size.height - n.size.height) / 2.0);
+				break;
+		}
+		NkCocoaWindowDelegate *d = (NkCocoaWindowDelegate *)fenetre.mData.mDelegate;
+		if (d != nil) {
+			const bool dejaPlacee = d.place && NkCocoaCadresProches(f, d.cadrePlace);
+			if (!dejaPlacee) // de gauche a droite : le cadre d'avant reste celui d'avant la PREMIERE place
+				d.cadreAvantPlacement = ([w isZoomed] && d.aCadreAvantAgrandi) ? d.cadreAvantAgrandi : f;
+			d.place = (placement != NkCocoaPlacement::NK_COCOA_PLACEMENT_CENTRER) ? YES : NO;
+			d.cadrePlace = n;
+		}
+		[w setFrame:n display:YES animate:YES];
+		// (17/12/2026, fenetres-mac-2) Le cadre que la fenetre A, pas celui demande : AppKit peut le contraindre (barre de
+		// titre sous la barre des menus, hauteur ramenee a l'ecran utile), et Restore() comme le glisser ne
+		// reconnaitraient plus une fenetre placee. Si le cadre n'a pas encore bouge (animation pas finie), le demande.
+		if (d != nil) {
+			const NSRect obtenu = w.frame;
+			if (!NkCocoaCadresProches(obtenu, f))
+				d.cadrePlace = obtenu;
+		}
+		return true;
+	}
+
+	static void NkCocoaMenuAjouter(NSMenu *menu, NkCocoaMenuAgrandirCible *cible, NSString *titre, long etiquette,
+								   bool active) {
+		NSMenuItem *entree = NkCocoaAutoLiberer([[NSMenuItem alloc] initWithTitle:titre
+																		   action:@selector(nkChoisir:)
+																	keyEquivalent:@""]);
+		entree.target = cible;
+		entree.tag = etiquette;
+		entree.enabled = active ? YES : NO;
+		[menu addItem:entree];
+	}
+
+	// Le menu, construit sans etre ouvert : la sonde de la CI joue ses entrees (performActionForItemAtIndex:).
+	static NSMenu *NkCocoaMenuAgrandirConstruire(NkWindow &fenetre, NkCocoaMenuAgrandirCible *cible) {
+		NSWindow *w = fenetre.mData.mNSWindow;
+		const bool plein = w != nil && (w.styleMask & NSWindowStyleMaskFullScreen) != 0;
+		const bool zoomee = w != nil && [w isZoomed];
+		NSMenu *menu = NkCocoaAutoLiberer([[NSMenu alloc] initWithTitle:@"Agrandir"]);
+		[menu setAutoenablesItems:NO];
+		NkCocoaMenuAjouter(menu, cible, plein ? @"Quitter le plein écran" : @"Plein écran", 1, true);
+		[menu addItem:[NSMenuItem separatorItem]];
+		NkCocoaMenuAjouter(menu, cible, @"Placer à gauche de l'écran", 2, !plein);
+		NkCocoaMenuAjouter(menu, cible, @"Placer à droite de l'écran", 3, !plein);
+		[menu addItem:[NSMenuItem separatorItem]];
+		NkCocoaMenuAjouter(menu, cible, zoomee ? @"Restaurer" : @"Remplir l'écran", 4, !plein);
+		NkCocoaMenuAjouter(menu, cible, @"Centrer", 5, !plein);
+		return menu;
+	}
+
+	bool NkCocoaBarreTitreMenuAgrandir(NkWindow &fenetre, float32 xPx, float32 yPx) {
+		NSWindow *w = fenetre.mData.mNSWindow;
+		NSView *vue = fenetre.mData.mNSView;
+		if (!w || !vue)
+			return false;
+		NkCocoaMenuAgrandirCible *cible = [[NkCocoaMenuAgrandirCible alloc] init];
+		cible.nkWindow = &fenetre;
+		NSMenu *menu = NkCocoaMenuAgrandirConstruire(fenetre, cible);
+		const CGFloat echelle = w.backingScaleFactor > 0.0 ? w.backingScaleFactor : 1.0;
+		NSPoint p = NSMakePoint(static_cast<CGFloat>(xPx) / echelle, static_cast<CGFloat>(yPx) / echelle);
+		if (![vue isFlipped])
+			p.y = vue.bounds.size.height - p.y; // pixels clients (haut a gauche) -> points de la vue (bas a gauche)
+		// Synchrone : le suivi du menu rend la main apres l'envoi de l'action choisie.
+		const BOOL choisi = [menu popUpMenuPositioningItem:nil atLocation:p inView:vue];
+#if !__has_feature(objc_arc)
+		[cible release];
+#endif
+		return choisi != NO;
+	}
+
+	// =========================================================================
+	// (17/12/2026, M1, fenetres-mac-1) LA SONDE DES GESTES DE LA CI (NK_SONDE_FENETRE_MAC), lue par
+	// .github/scripts/banc-fenetre-mac.sh. Chaque ligne est LUE SUR APPKIT (cadres, etats, boutons, curseur), jamais sur
+	// notre propre etat. Aucun Mac chez Rihen : c'est le seul temoin de M1 qui ne soit pas une lecture du code.
+	//   T0 (4 s apres l'integration, dans la boucle de l'application) : boutons caches, notre agrandir, restaurer, dezoom
+	//      sous le pointeur, placer a gauche/droite, menu de notre bouton, menu Fenetre, reduire, curseur, plein ecran ;
+	//      puis un VRAI geste (CGEventPost, fil a part) au coin bas droit : la pompe de l'application le recoit.
+	//   T1 (3,5 s plus tard) : le bilan du redimensionnement en direct (images rendues), puis les glisser natifs et la
+	//      bande de titre, joues par une petite boucle a nous (l'application ne voit pas ces gestes).
+	//   T2 (6 s plus tard) : Cmd+Q (terminate:) -> la demande va aux fenetres, et terminate: revient (annule).
+	// Les gestes reels exigent que le runner laisse poster des evenements : sinon la sonde le DIT (recus=0) et le banc
+	// marque ces temoins INCONNU, jamais VERT. Sans la variable : rien de tout cela n'existe.
+	// (17/12/2026, fenetres-mac-2) UN TEMOIN QUI NE PEUT PAS VOIR LE DIT : sa ligne porte « -> NON OBSERVABLE (raison) » a
+	// la place du verdict, et le banc l'ecrit INCONNU (ni VERT, ni ROUGE comme un defaut). Raisons : le cadre de reference
+	// est deja le cadre agrandi (ecran plus petit que l'application) ; l'appui du geste n'est pas arrive ou le pointeur
+	// n'a pas atteint son point d'arrivee ; aucun redimensionnement du systeme n'a commence ; la contre-epreuve donne ici
+	// le meme cadre que le correctif. Le runner xcode-27 a un ecran de 1024x768 : la sonde y pose SA taille minimale
+	// (30 % de l'ecran utile) le temps des gestes, et rend celle de l'application a la fin.
+	// =========================================================================
+	static bool NkCocoaSondeActive() {
+		const char *sonde = getenv("NK_SONDE_FENETRE_MAC");
+		return sonde && sonde[0] && sonde[0] != '0';
+	}
+
+	static void NkCocoaSondeAttendre(double secondes) {
+		[[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:secondes]];
+	}
+
+	static NkWindow *NkCocoaSondeVivante(NkWindow *f) {
+		NkWESystem &systeme = NkWESystem::Instance();
+		const uint32 n = systeme.GetWindowCount();
+		for (uint32 i = 0; i < n; ++i) {
+			if (systeme.GetWindowAt(i) == f)
+				return (f->mData.mNSWindow != nil) ? f : nullptr;
+		}
+		return nullptr;
+	}
+
+	// Point ecran d'AppKit (origine en bas a gauche de l'ecran principal) -> point Quartz (origine en haut a gauche).
+	static CGPoint NkCocoaVersQuartz(NSPoint p) {
+		NSArray *ecrans = [NSScreen screens];
+		const CGFloat h = ecrans.count > 0 ? [(NSScreen *)[ecrans objectAtIndex:0] frame].size.height : 0.0;
+		return CGPointMake(p.x, h - p.y);
+	}
+
+	static void NkCocoaSondePoster(CGEventType type, CGPoint p, int64_t clics) {
+		CGEventRef e = CGEventCreateMouseEvent(nullptr, type, p, kCGMouseButtonLeft);
+		if (e == nullptr)
+			return;
+		CGEventSetIntegerValueField(e, kCGMouseEventClickState, clics);
+		CGEventPost(kCGHIDEventTap, e);
+		CFRelease(e);
+	}
+
+	// Un appui, un glisser en 12 pas, un relachement, sur un fil a part (la boucle principale doit tourner pour les
+	// recevoir). Les points sont convertis AVANT, sur le fil principal (NSScreen n'est pas lisible ailleurs).
+	static void NkCocoaSondeGeste(NSPoint depart, NSPoint arrivee, double delai) {
+		const CGPoint a = NkCocoaVersQuartz(depart);
+		const CGPoint b = NkCocoaVersQuartz(arrivee);
+		dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+			usleep(static_cast<useconds_t>(delai * 1000000.0));
+			NkCocoaSondePoster(kCGEventMouseMoved, a, 0);
+			usleep(150000);
+			NkCocoaSondePoster(kCGEventLeftMouseDown, a, 1);
+			usleep(200000);
+			for (int i = 1; i <= 12; ++i) {
+				const CGFloat t = static_cast<CGFloat>(i) / 12.0;
+				NkCocoaSondePoster(kCGEventLeftMouseDragged, CGPointMake(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), 1);
+				usleep(40000);
+			}
+			usleep(200000);
+			NkCocoaSondePoster(kCGEventLeftMouseUp, b, 1);
+		});
+	}
+
+	static void NkCocoaSondeDoubleClic(NSPoint p, double delai) {
+		const CGPoint a = NkCocoaVersQuartz(p);
+		dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+			usleep(static_cast<useconds_t>(delai * 1000000.0));
+			NkCocoaSondePoster(kCGEventMouseMoved, a, 0);
+			usleep(150000);
+			NkCocoaSondePoster(kCGEventLeftMouseDown, a, 1);
+			usleep(60000);
+			NkCocoaSondePoster(kCGEventLeftMouseUp, a, 1);
+			usleep(90000);
+			NkCocoaSondePoster(kCGEventLeftMouseDown, a, 2);
+			usleep(60000);
+			NkCocoaSondePoster(kCGEventLeftMouseUp, a, 2);
+		});
+	}
+
+	struct NkCocoaSondeBilan {
+			int appuis = 0;
+			int glisses = 0;
+			int relaches = 0;
+			bool lance = false;
+	};
+
+	// Notre petite boucle : elle envoie les evenements a AppKit (comme la pompe) SANS les traduire pour l'application,
+	// et appelle BeginDragMove comme le kit : `quand` 1 sur l'appui, 2 sur le premier glissement (le kit arme a 5 px), 0
+	// jamais. Elle rend la main au relachement, ou au bout de `duree`.
+	// (17/12/2026, fenetres-mac-2) ... au relachement du `relaches`-ieme appui. Avant : au premier relachement suivi de
+	// 50 ms sans evenement -- un double-clic (90 ms entre les deux clics) s'y arretait apres le premier, et le second
+	// clic, puis le geste suivant, tombaient dans la boucle d'apres (run 50100576141 : « appui=2 glisse=21 »).
+	static NkCocoaSondeBilan NkCocoaSondeBoucle(NkWindow *f, double duree, int quand, int relaches) {
+		NkCocoaSondeBilan bilan;
+		NSDate *fin = [NSDate dateWithTimeIntervalSinceNow:duree];
+		bool fini = false;
+		while (!fini && [fin timeIntervalSinceNow] > 0.0) {
+			@autoreleasepool {
+				NSEvent *ev = [NSApp nextEventMatchingMask:NSEventMaskAny
+												 untilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]
+													inMode:NSDefaultRunLoopMode
+												   dequeue:YES];
+				if (ev == nil) {
+					fini = bilan.relaches >= relaches && bilan.appuis == bilan.relaches;
+				} else {
+					const NSEventType t = [ev type];
+					if (t == NSEventTypeLeftMouseDown)
+						++bilan.appuis;
+					else if (t == NSEventTypeLeftMouseDragged)
+						++bilan.glisses;
+					else if (t == NSEventTypeLeftMouseUp)
+						++bilan.relaches;
+					NkCocoaPompeEntrer();
+					[NSApp sendEvent:ev];
+					NkCocoaPompeSortir();
+					const bool declencheur = (quand == 1 && t == NSEventTypeLeftMouseDown) ||
+											 (quand == 2 && t == NSEventTypeLeftMouseDragged);
+					if (!bilan.lance && declencheur) {
+						bilan.lance = true;
+						f->BeginDragMove();
+					}
+				}
+			}
+		}
+		return bilan;
+	}
+
+	// (17/12/2026, fenetres-mac-2) LES RESTES DU GESTE D'AVANT (un relachement tardif, des evenements rendus par AppKit)
+	// partent a AppKit comme dans la pompe, AVANT le geste suivant : ils ne sont pas comptes pour lui.
+	static void NkCocoaSondeVider() {
+		bool vide = false;
+		for (int i = 0; i < 256 && !vide; ++i) {
+			@autoreleasepool {
+				NSEvent *ev = [NSApp nextEventMatchingMask:NSEventMaskAny
+												 untilDate:[NSDate distantPast]
+													inMode:NSDefaultRunLoopMode
+												   dequeue:YES];
+				if (ev == nil) {
+					vide = true;
+				} else {
+					NkCocoaPompeEntrer();
+					[NSApp sendEvent:ev];
+					NkCocoaPompeSortir();
+				}
+			}
+		}
+	}
+
+	// (17/12/2026, fenetres-mac-2) LE POINTEUR EST-IL ARRIVE AU BOUT DU GESTE ? Lu sur AppKit apres coup. Un geste dont le
+	// pointeur n'a pas atteint son point d'arrivee (point hors de l'ecran ramene au bord, runner qui refuse de poster) n'a
+	// rien montre : son temoin est NON OBSERVABLE.
+	static bool NkCocoaSondePointeurArrive(NSPoint attendu) {
+		const NSPoint p = [NSEvent mouseLocation];
+		return fabs(p.x - attendu.x) <= 3.0 && fabs(p.y - attendu.y) <= 3.0;
+	}
+
+	// La voie prise par BeginDragMove (sNkCocoaVoieGlisser), en mots pour la ligne de la sonde.
+	static const char *NkCocoaSondeNomVoie(int voie) {
+		switch (voie) {
+			case 1:
+				return "plein ecran ou sans fenetre";
+			case 2:
+				return "bouton deja relache";
+			case 3:
+				return "appui refait";
+			case 4:
+				return "appui courant";
+			case 5:
+				return "glissement courant";
+			default:
+				return "jamais appele";
+		}
+	}
+
+	static int NkCocoaSondeBoutonsCaches(NSWindow *w) {
+		const NSWindowButton boutons[3] = {NSWindowCloseButton, NSWindowMiniaturizeButton, NSWindowZoomButton};
+		int caches = 0;
+		for (int i = 0; i < 3; ++i) {
+			NSButton *b = [w standardWindowButton:boutons[i]];
+			if (b != nil && b.hidden)
+				++caches;
+		}
+		return caches;
+	}
+
+	// La moitie attendue, calculee ICI depuis AppKit (visibleFrame, taille minimale), sans le code qui place.
+	static NSRect NkCocoaSondeMoitie(NSRect utile, NSSize mini, bool gauche) {
+		const CGFloat moitie = floor(utile.size.width / 2.0);
+		NSRect n = utile;
+		n.size.width = gauche ? moitie : utile.size.width - moitie;
+		if (n.size.width < mini.width)
+			n.size.width = mini.width;
+		if (n.size.height < mini.height)
+			n.size.height = mini.height;
+		n.origin.x = gauche ? utile.origin.x : NSMaxX(utile) - n.size.width;
+		n.origin.y = NSMaxY(utile) - n.size.height;
+		return n;
+	}
+
+	static void NkCocoaSondeDireCadre(const char *quoi, NSRect r) {
+		printf("%s %.0f,%.0f %.0fx%.0f", quoi, r.origin.x, r.origin.y, r.size.width, r.size.height);
+	}
+
+	struct NkCocoaSondeEtat {
+			NkWindow *fenetre = nullptr;
+			NSRect cadre = NSZeroRect; ///< le cadre de reference des gestes (F0)
+			bool distinct = false;	   ///< F0 n'est ni agrandi ni de la taille de l'ecran utile : agrandir et restaurer se voient
+			NSSize miniApp = NSZeroSize; ///< la taille minimale de l'application, rendue a la fin des gestes
+			bool miniPose = false;		 ///< la sonde a pose la sienne (ecran plus petit que l'application)
+			long images = 0;
+			long suivis = 0;
+			unsigned long appuisRendus = 0;
+			unsigned long appuisVus = 0; ///< appuis gauches sortis de la file par la pompe, avant le geste
+			NSRect avantRedim = NSZeroRect;
+			NSPoint finRedim = NSZeroPoint; ///< ou le geste du redimensionnement doit laisser le pointeur
+			int tentative = 0;
+			int recus = 0; ///< evenements souris recus par nos boucles (0 : le runner ne laisse pas poster)
+	};
+	static NkCocoaSondeEtat sSonde;
+
+	// La raison commune des temoins d'agrandissement quand le cadre de reference ne peut pas etre plus petit que l'ecran.
+	static const char *const kNkCocoaSondeIndistinct =
+		"le cadre de reference est deja le cadre agrandi : l'ecran utile est plus petit que la taille minimale";
+	static const char *const kNkCocoaSondeGesteAbsent =
+		"le geste n'est pas arrive : aucun appui recu, ou le pointeur n'a pas atteint son point d'arrivee";
+
+	static void NkCocoaSondeT1();
+	static void NkCocoaSondeT2();
+
+	static void NkCocoaSondeLancerRedim(NSWindow *w, NkCocoaWindowDelegate *d) {
+		[w setFrame:sSonde.cadre display:YES];
+		[w makeKeyAndOrderFront:nil];
+		NkCocoaSondeAttendre(0.4);
+		sSonde.images = d != nil ? d.imagesRedim : 0;
+		sSonde.suivis = d != nil ? d.redimsVus : 0;
+		sSonde.appuisRendus = NkCocoaAppuisDuSysteme();
+		sSonde.appuisVus = NkCocoaAppuisVusParLaPompe();
+		sSonde.avantRedim = w.frame;
+		const NSRect r = w.frame;
+		// Le coin bas droit, a 1 pt DANS la fenetre (1re tentative), puis a 3 pt DEHORS (la zone de bord d'AppKit
+		// deborde du cadre) si AppKit n'a pas ouvert de redimensionnement. (fenetres-mac-2) L'arrivee reste dans l'ecran
+		// (60 pt a droite, 40 pt plus bas) : un point hors de l'ecran est ramene au bord par le systeme.
+		const CGFloat ecart = sSonde.tentative == 0 ? -1.0 : 3.0;
+		const NSPoint coin = NSMakePoint(NSMaxX(r) + ecart, NSMinY(r) - ecart);
+		sSonde.finRedim = NSMakePoint(coin.x + 60.0, coin.y - 40.0);
+		NkCocoaSondeGeste(coin, sSonde.finRedim, 0.3);
+		printf("[fenetre-mac] gestes : redimensionnement en direct lance (tentative %d, coin %.0f,%.0f ; arrivee %.0f,%.0f)\n",
+			   sSonde.tentative + 1, coin.x, coin.y, sSonde.finRedim.x, sSonde.finRedim.y);
+		fflush(stdout);
+		[NSTimer scheduledTimerWithTimeInterval:3.5
+										repeats:NO
+										  block:^(NSTimer *minuterie) {
+											(void)minuterie;
+											NkCocoaSondeT1();
+										  }];
+	}
+
+	static void NkCocoaSondeT0() {
+		NkWindow *f = NkCocoaSondeVivante(sSonde.fenetre);
+		if (f == nullptr) {
+			printf("[fenetre-mac] gestes : fenetre disparue avant la sonde\n");
+			fflush(stdout);
+			return;
+		}
+		NSWindow *w = f->mData.mNSWindow;
+		NkCocoaWindowDelegate *d = (NkCocoaWindowDelegate *)f->mData.mDelegate;
+		printf("[fenetre-mac] gestes : debut\n");
+		// 1. Les boutons du systeme
+		printf("[fenetre-mac] gestes : boutons du systeme caches=%d/3\n", NkCocoaSondeBoutonsCaches(w));
+		// Le cadre de reference : 60 % de la partie utile de l'ecran. (17/12/2026, fenetres-mac-2) Il doit etre PLUS PETIT
+		// que l'ecran utile, sinon agrandir, restaurer, dezoomer et placer ne changent rien de visible et leurs temoins ne
+		// peuvent pas rougir (run 50100576141 : ecran utile 1024x677, minimum de NKCode 1280x720 : F0 etait le cadre
+		// agrandi). Quand le minimum de l'application l'empeche, la SONDE pose le sien (30 % de l'ecran utile) le temps des
+		// gestes, et rend celui de l'application a la fin. Sous NK_SONDE_FENETRE_MAC seulement : jamais pour l'utilisateur.
+		NSScreen *ecran = w.screen != nil ? w.screen : [NSScreen mainScreen];
+		const NSRect utile = ecran.visibleFrame;
+		sSonde.miniApp = [w contentMinSize];
+		NSRect f0 = NSMakeRect(0.0, 0.0, floor(utile.size.width * 0.6), floor(utile.size.height * 0.6));
+		if (sSonde.miniApp.width > f0.size.width || sSonde.miniApp.height > f0.size.height) {
+			[w setContentMinSize:NSMakeSize(floor(utile.size.width * 0.3), floor(utile.size.height * 0.3))];
+			sSonde.miniPose = true;
+		}
+		const NSSize mini = [w contentMinSize];
+		f0.origin.x = floor(utile.origin.x + (utile.size.width - f0.size.width) / 2.0);
+		f0.origin.y = floor(utile.origin.y + (utile.size.height - f0.size.height) / 2.0);
+		[w setFrame:f0 display:YES];
+		NkCocoaSondeAttendre(0.3);
+		f0 = w.frame;
+		sSonde.cadre = f0;
+		sSonde.distinct = [w isZoomed] == NO && (fabs(f0.size.width - utile.size.width) > 2.0 ||
+												  fabs(f0.size.height - utile.size.height) > 2.0);
+		NkCocoaSondeDireCadre("[fenetre-mac] gestes : cadre de reference", f0);
+		NkCocoaSondeDireCadre(" ; ecran utile", utile);
+		printf(" ; minimum de l'application %.0fx%.0f ; minimum des gestes %.0fx%.0f%s ; distinct du cadre agrandi : %s\n",
+			   sSonde.miniApp.width, sSonde.miniApp.height, mini.width, mini.height,
+			   sSonde.miniPose ? " (pose par la sonde)" : "", sSonde.distinct ? "OUI" : "NON");
+		// 2. Notre bouton agrandir (Maximize), deux fois, puis restaurer
+		f->Maximize();
+		NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+		const bool z1 = [w isZoomed] != NO;
+		const NSRect fz = w.frame;
+		f->Maximize();
+		NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+		const bool z2 = [w isZoomed] != NO;
+		if (sSonde.distinct)
+			printf("[fenetre-mac] gestes : notre agrandir -> %s ; deux fois -> %s (cadre %.0fx%.0f, ecran utile %.0fx%.0f)\n",
+				   z1 ? "AGRANDIE" : "SANS EFFET", z2 ? "TOUJOURS AGRANDIE" : "BASCULE", fz.size.width, fz.size.height,
+				   utile.size.width, utile.size.height);
+		else
+			printf("[fenetre-mac] gestes : notre agrandir -> NON OBSERVABLE (%s)\n", kNkCocoaSondeIndistinct);
+		// (17/12/2026, fenetres-mac-3) Avant Restore() : la memoire du delegue et le compte des appels de
+		// windowShouldZoom:toFrame:, pour dire APRES ce qu'AppKit a demande (ligne informative, jamais un temoin).
+		const bool memoireAvant = d != nil && d.aCadreAvantAgrandi;
+		const NSRect cadreMemoire = d != nil ? d.cadreAvantAgrandi : NSZeroRect;
+		const long zoomsAvantRestaurer = d != nil ? d.zoomsVus : 0;
+		f->Restore();
+		NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+		if (sSonde.distinct) {
+			const NSRect r = w.frame;
+			printf("[fenetre-mac] gestes : notre restaurer -> %s (", NkCocoaCadresProches(r, f0) ? "CADRE D'AVANT" : "AUTRE CADRE");
+			NkCocoaSondeDireCadre("cadre", r);
+			NkCocoaSondeDireCadre(" ; attendu", f0);
+			printf(")\n");
+		} else {
+			printf("[fenetre-mac] gestes : notre restaurer -> NON OBSERVABLE (%s)\n", kNkCocoaSondeIndistinct);
+		}
+		// (17/12/2026, fenetres-mac-3) LA CAUSE COTE APPKIT, informative. Sous NK_MAC_RESTAURER=appkit (course mutations),
+		// Restore() appelle `zoom:` : on dit si AppKit a consulte le delegue, quel cadre il demandait, et si la fenetre
+		// etait deja agrandie a cet appel. Aucun appel : AppKit n'avait pas de cadre d'avant ; le cadre agrandi demande
+		// alors que la fenetre l'etait deja : AppKit se croyait dans l'etat de l'utilisateur, ou en avait retenu un faux.
+		{
+			const long zoomsPendant = d != nil ? d.zoomsVus - zoomsAvantRestaurer : 0;
+			printf("[fenetre-mac] gestes : restaurer (informatif) : NK_MAC_RESTAURER=appkit %s ; memoire du delegue",
+				   NkCocoaMutation("NK_MAC_RESTAURER", "appkit") ? "OUI" : "NON");
+			if (memoireAvant)
+				NkCocoaSondeDireCadre("", cadreMemoire);
+			else
+				printf(" aucune");
+			printf(" ; windowShouldZoom:toFrame: appele %ld fois pendant Restore()", zoomsPendant);
+			if (zoomsPendant > 0) {
+				NkCocoaSondeDireCadre(" ; AppKit demandait", d.dernierZoomDemande);
+				printf(" (deja agrandie a l'appel : %s)", d.dernierZoomDepuisAgrandi ? "OUI" : "NON");
+			}
+			printf("\n");
+		}
+		// 3. Le dezoom sous le pointeur (le pointeur est impose : 70 % de la largeur, 60 pt sous le haut)
+		[w setFrame:f0 display:YES];
+		f->Maximize();
+		NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+		{
+			const NSRect z = w.frame;
+			const NSPoint p = NSMakePoint(z.origin.x + z.size.width * 0.7, NSMaxY(z) - 60.0);
+			(void)NkCocoaDezoomerSousLePointeur(w, d, p);
+			const NSRect r = w.frame;
+			const CGFloat fraction = r.size.width > 0.0 ? (p.x - r.origin.x) / r.size.width : -1.0;
+			const CGFloat haut = NSMaxY(r) - p.y;
+			const bool taille = fabs(r.size.width - f0.size.width) <= 2.0 && fabs(r.size.height - f0.size.height) <= 2.0;
+			const bool sous = fabs(fraction - 0.7) <= 0.02 && fabs(haut - 60.0) <= 2.0;
+			if (sSonde.distinct)
+				printf("[fenetre-mac] gestes : dezoom sous le pointeur -> %s%s (cadre %.0fx%.0f, avant %.0fx%.0f ; pointeur a "
+					   "%.2f de la largeur, %.0f pt du haut)\n",
+					   taille ? "TAILLE D'AVANT" : "AUTRE TAILLE", sous ? ", SOUS LE POINTEUR" : ", AILLEURS", r.size.width,
+					   r.size.height, f0.size.width, f0.size.height, fraction, haut);
+			else
+				printf("[fenetre-mac] gestes : dezoom sous le pointeur -> NON OBSERVABLE (%s)\n", kNkCocoaSondeIndistinct);
+		}
+		if ([w isZoomed])
+			f->Restore();
+		NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+		[w setFrame:f0 display:YES];
+		// 4. Placer a gauche, a droite, puis restaurer
+		{
+			const NSRect attG = NkCocoaSondeMoitie(utile, mini, true);
+			const NSRect attD = NkCocoaSondeMoitie(utile, mini, false);
+			// (17/12/2026, fenetres-mac-2) LA CONTRE-EPREUVE NK_MAC_PLACER=ecran SE VOIT-ELLE ICI ? La moitie de l'ecran ENTIER
+			// est donnee a AppKit, comme la mutation la donne, puis relue : AppKit garde la barre de titre sous la barre des
+			// menus et ramene la hauteur a l'ecran utile (run 50100576141 : 0,0 1280x768 -> 0,17 1280x720). Si elle revient
+			// egale a la moitie de l'ecran utile, rien ne separe ici le correctif de son absence : NON OBSERVABLE.
+			[w setFrame:NkCocoaSondeMoitie(ecran.frame, mini, true) display:YES animate:YES];
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+			const NSRect ecranG = w.frame;
+			[w setFrame:NkCocoaSondeMoitie(ecran.frame, mini, false) display:YES animate:YES];
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+			const NSRect ecranD = w.frame;
+			const bool discerneG = !NkCocoaCadresProches(ecranG, attG);
+			const bool discerneD = !NkCocoaCadresProches(ecranD, attD);
+			const bool mutationEcran = NkCocoaMutation("NK_MAC_PLACER", "ecran");
+			[w setFrame:f0 display:YES];
+			NkCocoaSondeAttendre(0.3);
+			(void)NkCocoaBarreTitrePlacer(*f, NkCocoaPlacement::NK_COCOA_PLACEMENT_GAUCHE);
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+			const NSRect g = w.frame;
+			if (mutationEcran && !discerneG)
+				printf("[fenetre-mac] gestes : placer a gauche -> NON OBSERVABLE (l'ecran entier revient ici au cadre de "
+					   "l'ecran utile : ");
+			else
+				printf("[fenetre-mac] gestes : placer a gauche -> %s (",
+					   NkCocoaCadresProches(g, attG) ? "MOITIE GAUCHE" : "AUTRE CADRE");
+			NkCocoaSondeDireCadre("cadre", g);
+			NkCocoaSondeDireCadre(" ; attendu", attG);
+			NkCocoaSondeDireCadre(" ; ecran entier", ecranG);
+			printf(" ; contre-epreuve ecran : %s)\n", discerneG ? "DISCERNABLE" : "INDISCERNABLE ici");
+			(void)NkCocoaBarreTitrePlacer(*f, NkCocoaPlacement::NK_COCOA_PLACEMENT_DROITE);
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+			const NSRect dr = w.frame;
+			if (mutationEcran && !discerneD)
+				printf("[fenetre-mac] gestes : placer a droite -> NON OBSERVABLE (l'ecran entier revient ici au cadre de "
+					   "l'ecran utile : ");
+			else
+				printf("[fenetre-mac] gestes : placer a droite -> %s (",
+					   NkCocoaCadresProches(dr, attD) ? "MOITIE DROITE" : "AUTRE CADRE");
+			NkCocoaSondeDireCadre("cadre", dr);
+			NkCocoaSondeDireCadre(" ; attendu", attD);
+			NkCocoaSondeDireCadre(" ; ecran entier", ecranD);
+			printf(" ; contre-epreuve ecran : %s)\n", discerneD ? "DISCERNABLE" : "INDISCERNABLE ici");
+			f->Restore();
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+			{
+				// Observable seulement si le cadre d'avant n'est ni agrandi ni l'une des deux moities.
+				const NSRect r = w.frame;
+				if (sSonde.distinct && !NkCocoaCadresProches(f0, attG) && !NkCocoaCadresProches(f0, attD)) {
+					printf("[fenetre-mac] gestes : restaurer apres placement -> %s (",
+						   NkCocoaCadresProches(r, f0) ? "CADRE D'AVANT" : "AUTRE CADRE");
+					NkCocoaSondeDireCadre("cadre", r);
+					NkCocoaSondeDireCadre(" ; attendu", f0);
+					printf(")\n");
+				} else {
+					printf("[fenetre-mac] gestes : restaurer apres placement -> NON OBSERVABLE (%s)\n", kNkCocoaSondeIndistinct);
+				}
+			}
+			// 5. Le menu de notre bouton agrandir, construit sans etre ouvert ; « Placer a droite » joue
+			[w setFrame:f0 display:YES];
+			NkCocoaSondeAttendre(0.3);
+			NkCocoaMenuAgrandirCible *cible = [[NkCocoaMenuAgrandirCible alloc] init];
+			cible.nkWindow = f;
+			NSMenu *menu = NkCocoaMenuAgrandirConstruire(*f, cible);
+			printf("[fenetre-mac] gestes : menu agrandir :");
+			for (NSInteger i = 0; i < [menu numberOfItems]; ++i) {
+				NSMenuItem *entree = [menu itemAtIndex:i];
+				if (![entree isSeparatorItem])
+					printf(" [%s]", [[entree title] UTF8String]);
+			}
+			const NSInteger droite = [menu indexOfItemWithTag:3];
+			if (droite >= 0)
+				[menu performActionForItemAtIndex:droite];
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+			printf(" ; « Placer a droite » -> %s\n", NkCocoaCadresProches(w.frame, attD) ? "MOITIE DROITE" : "AUTRE CADRE");
+#if !__has_feature(objc_arc)
+			[cible release];
+#endif
+			f->Restore();
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+			[w setFrame:f0 display:YES];
+		}
+		// 6. Le menu Fenetre du systeme (Cmd+M, Agrandir) et notre reduire, boutons du systeme caches
+		{
+			NkCocoaSondeAttendre(0.3);
+			const bool dejaAgrandie = [w isZoomed] != NO;
+			[w performZoom:nil];
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+			const bool pz = [w isZoomed] != NO;
+			if (pz)
+				f->Restore();
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+			if (sSonde.distinct && !dejaAgrandie)
+				printf("[fenetre-mac] gestes : menu Agrandir (performZoom:) -> %s\n", pz ? "AGRANDIE" : "SANS EFFET");
+			else
+				printf("[fenetre-mac] gestes : menu Agrandir (performZoom:) -> NON OBSERVABLE (%s)\n", kNkCocoaSondeIndistinct);
+			[w performMiniaturize:nil];
+			NkCocoaSondeAttendre(1.5);
+			const bool pm = [w isMiniaturized] != NO;
+			if (pm) {
+				[w deminiaturize:nil];
+				NkCocoaSondeAttendre(1.5);
+			}
+			f->Minimize();
+			NkCocoaSondeAttendre(1.5);
+			const bool nm = [w isMiniaturized] != NO;
+			if (nm) {
+				f->Restore();
+				NkCocoaSondeAttendre(1.5);
+			}
+			printf("[fenetre-mac] gestes : menu Reduire (performMiniaturize:) -> %s ; notre reduire -> %s ; puis restauree -> "
+				   "%s\n",
+				   pm ? "REDUITE" : "SANS EFFET", nm ? "REDUITE" : "SANS EFFET", [w isMiniaturized] ? "NON" : "OUI");
+			[w makeKeyAndOrderFront:nil];
+			[w setFrame:f0 display:YES];
+		}
+		// 7. Le curseur : la souris du RUNNER est posee au centre de la fenetre, puis SetCursor, lu par NSCursor
+		{
+			const NSRect r = w.frame;
+			CGWarpMouseCursorPosition(NkCocoaVersQuartz(NSMakePoint(NSMidX(r), NSMidY(r))));
+			NkCocoaSondeAttendre(0.2);
+			f->SetCursor(NkWindow::NkCursorType::ResizeWE);
+			const bool c1 = [NSCursor currentCursor] == [NSCursor resizeLeftRightCursor];
+			f->SetCursor(NkWindow::NkCursorType::TextInput);
+			const bool c2 = [NSCursor currentCursor] == [NSCursor IBeamCursor];
+			f->SetCursor(NkWindow::NkCursorType::Arrow);
+			const bool c3 = [NSCursor currentCursor] == [NSCursor arrowCursor];
+			printf("[fenetre-mac] gestes : curseur ResizeWE -> %s ; TextInput -> %s ; Arrow -> %s\n", c1 ? "NATIF" : "AUTRE",
+				   c2 ? "NATIF" : "AUTRE", c3 ? "NATIF" : "AUTRE");
+		}
+		// 8. Le plein ecran par notre bouton (SetFullscreen) : nos boutons restent les seuls, avant comme apres
+		{
+			f->SetFullscreen(true);
+			NkCocoaSondeAttendre(3.0);
+			const bool plein = (w.styleMask & NSWindowStyleMaskFullScreen) != 0;
+			const int cachesPlein = NkCocoaSondeBoutonsCaches(w);
+			const bool menus = [NSMenu menuBarVisible] != NO;
+			f->SetFullscreen(false);
+			NkCocoaSondeAttendre(3.0);
+			const bool sorti = (w.styleMask & NSWindowStyleMaskFullScreen) == 0;
+			printf("[fenetre-mac] gestes : notre plein ecran -> %s ; boutons du systeme en plein ecran caches=%d/3 ; "
+				   "sortie -> %s ; apres caches=%d/3 ; barre des menus en plein ecran : %s\n",
+				   plein ? "ENTRE" : "REFUSE", cachesPlein, sorti ? "OUI" : "NON", NkCocoaSondeBoutonsCaches(w),
+				   menus ? "visible" : "cachee");
+		}
+		fflush(stdout);
+		// 9. Un VRAI redimensionnement en direct, recu par la pompe de l'application (bilan en T1)
+		NkCocoaSondeLancerRedim(w, d);
+	}
+
+	static void NkCocoaSondeT1() {
+		NkWindow *f = NkCocoaSondeVivante(sSonde.fenetre);
+		if (f == nullptr)
+			return;
+		NSWindow *w = f->mData.mNSWindow;
+		NkCocoaWindowDelegate *d = (NkCocoaWindowDelegate *)f->mData.mDelegate;
+		const long suivis = (d != nil ? d.redimsVus : 0) - sSonde.suivis;
+		const long images = (d != nil ? d.imagesRedim : 0) - sSonde.images;
+		const unsigned long appuis = NkCocoaAppuisDuSysteme() - sSonde.appuisRendus;
+		const unsigned long vus = NkCocoaAppuisVusParLaPompe() - sSonde.appuisVus;
+		const NSPoint pointeur = [NSEvent mouseLocation];
+		const bool arriveRedim = NkCocoaSondePointeurArrive(sSonde.finRedim);
+		const NSRect apres = w.frame;
+		printf("[fenetre-mac] gestes : redimensionnement en direct (tentative %d) : suivis=%ld images=%ld "
+			   "appuis-rendus-au-systeme=%lu appuis-vus-par-la-pompe=%lu pointeur %.0f,%.0f (arrive : %s) cadre %.0fx%.0f -> "
+			   "%.0fx%.0f\n",
+			   sSonde.tentative + 1, suivis, images, appuis, vus, pointeur.x, pointeur.y, arriveRedim ? "oui" : "non",
+			   sSonde.avantRedim.size.width, sSonde.avantRedim.size.height, apres.size.width, apres.size.height);
+		fflush(stdout);
+		if (suivis == 0 && sSonde.tentative == 0) {
+			++sSonde.tentative;
+			NkCocoaSondeLancerRedim(w, d);
+			return;
+		}
+		// (17/12/2026, fenetres-mac-2) LE VERDICT DU REDIMENSIONNEMENT. Sans aucun suivi du systeme, rien n'a ete vu : le
+		// geste n'a pas touche de bord (ce n'est pas un defaut de M1, qui ne decide pas l'ouverture du suivi).
+		if (suivis > 0)
+			printf("[fenetre-mac] gestes : redimensionnement en direct -> %s (suivis=%ld images=%ld)\n",
+				   images > 0 ? "IMAGES" : "FIGE", suivis, images);
+		else
+			printf("[fenetre-mac] gestes : redimensionnement en direct -> NON OBSERVABLE (aucun redimensionnement du systeme "
+				   "n'a commence : appuis vus par la pompe=%lu, pointeur arrive : %s)\n",
+				   vus, arriveRedim ? "oui" : "non");
+		printf("[fenetre-mac] gestes : application active=%d ; fenetre cle=%d\n", [NSApp isActive] ? 1 : 0,
+			   [w isKeyWindow] ? 1 : 0);
+		const NSRect f0 = sSonde.cadre;
+		// (e) Un glisser dans la bande de titre SANS BeginDragMove : AppKit ne doit pas deplacer la fenetre lui-meme (sinon
+		//     le contenu -- nos menus -- ne recevrait pas ses clics dans cette bande). (fenetres-mac-2) La vue qu'AppKit
+		//     touche a ce point est dite (diagnostic) : la vue de contenu attendue.
+		{
+			[w setFrame:f0 display:YES];
+			[w makeKeyAndOrderFront:nil];
+			NkCocoaSondeAttendre(0.3);
+			NkCocoaSondeVider();
+			const NSRect a = w.frame;
+			const NSPoint p = NSMakePoint(a.origin.x + a.size.width * 0.5, NSMaxY(a) - 12.0);
+			const NSPoint q = NSMakePoint(p.x + 80.0, p.y - 40.0);
+			NSView *cadreTheme = [[w contentView] superview];
+			NSView *touchee = cadreTheme != nil ? [cadreTheme hitTest:[w convertPointFromScreen:p]] : nil;
+			NkCocoaSondeGeste(p, q, 0.2);
+			const NkCocoaSondeBilan b = NkCocoaSondeBoucle(f, 3.0, 0, 1);
+			sSonde.recus += b.appuis + b.glisses + b.relaches;
+			NkCocoaSondeAttendre(0.3);
+			const bool arrive = b.appuis > 0 && NkCocoaSondePointeurArrive(q);
+			const bool bouge = fabs(w.frame.origin.x - a.origin.x) > 2.0 || fabs(w.frame.origin.y - a.origin.y) > 2.0;
+			const char *verdict = !arrive ? "NON OBSERVABLE" : (bouge ? "APPKIT DEPLACE" : "IMMOBILE (l'application decide)");
+			printf("[fenetre-mac] gestes : bande de titre sans BeginDragMove : recus appui=%d glisse=%d relache=%d ; vue touchee "
+				   "%s -> %s%s%s%s\n",
+				   b.appuis, b.glisses, b.relaches,
+				   touchee != nil ? [NSStringFromClass([touchee class]) UTF8String] : "aucune", verdict,
+				   arrive ? "" : " (", arrive ? "" : kNkCocoaSondeGesteAbsent, arrive ? "" : ")");
+		}
+		// (d) Un double-clic dans la bande de titre : AppKit ne doit pas agrandir de lui-meme (l'application le fait,
+		//     selon le reglage du systeme : NkCocoaBarreTitreDoubleClic ; deux agrandissements s'annuleraient).
+		{
+			[w setFrame:f0 display:YES];
+			NkCocoaSondeAttendre(0.3);
+			NkCocoaSondeVider();
+			const NSRect a = w.frame;
+			const bool dejaAgrandie = [w isZoomed] != NO;
+			const NSPoint p = NSMakePoint(a.origin.x + a.size.width * 0.5, NSMaxY(a) - 12.0);
+			NkCocoaSondeDoubleClic(p, 0.2);
+			const NkCocoaSondeBilan b = NkCocoaSondeBoucle(f, 2.0, 0, 2);
+			sSonde.recus += b.appuis + b.glisses + b.relaches;
+			NkCocoaSondeAttendre(0.5);
+			const bool arrive = b.appuis > 0 && NkCocoaSondePointeurArrive(p);
+			const bool zoomee = [w isZoomed] != NO || !NkCocoaCadresProches(w.frame, a);
+			if (dejaAgrandie)
+				printf("[fenetre-mac] gestes : double-clic dans la bande de titre : recus appui=%d relache=%d -> NON OBSERVABLE "
+					   "(%s)\n",
+					   b.appuis, b.relaches, kNkCocoaSondeIndistinct);
+			else if (!arrive)
+				printf("[fenetre-mac] gestes : double-clic dans la bande de titre : recus appui=%d relache=%d -> NON OBSERVABLE "
+					   "(%s)\n",
+					   b.appuis, b.relaches, kNkCocoaSondeGesteAbsent);
+			else
+				printf("[fenetre-mac] gestes : double-clic dans la bande de titre : recus appui=%d relache=%d -> %s\n", b.appuis,
+					   b.relaches, zoomee ? "APPKIT AGRANDIT" : "RIEN (l'application decide)");
+			if ([w isZoomed])
+				f->Restore();
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+		}
+		// (c) Le glisser natif lance sur l'appui (fenetre normale, milieu du contenu) : la fenetre suit le pointeur
+		{
+			[w setFrame:f0 display:YES];
+			NkCocoaSondeAttendre(0.3);
+			NkCocoaSondeVider();
+			const NSRect a = w.frame;
+			const NSPoint p = NSMakePoint(NSMidX(a), NSMidY(a));
+			const NSPoint q = NSMakePoint(p.x + 100.0, p.y - 60.0);
+			sNkCocoaVoieGlisser = 0;
+			NkCocoaSondeGeste(p, q, 0.2);
+			const NkCocoaSondeBilan b = NkCocoaSondeBoucle(f, 3.0, 1, 1);
+			sSonde.recus += b.appuis + b.glisses + b.relaches;
+			NkCocoaSondeAttendre(0.6);
+			const bool arrive = b.appuis > 0 && NkCocoaSondePointeurArrive(q);
+			const CGFloat dx = w.frame.origin.x - a.origin.x;
+			const CGFloat dy = w.frame.origin.y - a.origin.y;
+			const bool suit = fabs(dx - 100.0) <= 4.0 && fabs(dy + 60.0) <= 4.0;
+			printf("[fenetre-mac] gestes : glisser natif (appui) : recus appui=%d glisse=%d relache=%d ; BeginDragMove : %s ; "
+				   "deplacee de %.0f,%.0f (attendu 100,-60) -> %s%s%s%s\n",
+				   b.appuis, b.glisses, b.relaches, NkCocoaSondeNomVoie(sNkCocoaVoieGlisser), dx, dy,
+				   !arrive ? "NON OBSERVABLE" : (suit ? "SUIT LE POINTEUR" : "NE SUIT PAS"), arrive ? "" : " (",
+				   arrive ? "" : kNkCocoaSondeGesteAbsent, arrive ? "" : ")");
+		}
+		// (b) Le glisser natif d'une fenetre AGRANDIE, lance au premier glissement comme le kit : elle reprend sa taille
+		//     d'avant SOUS LE POINTEUR, puis le suit.
+		{
+			[w setFrame:f0 display:YES];
+			f->Maximize();
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+			NkCocoaSondeVider();
+			const NSRect z = w.frame;
+			const NSPoint p = NSMakePoint(z.origin.x + z.size.width * 0.5, NSMaxY(z) - 60.0);
+			const NSPoint q = NSMakePoint(p.x + 100.0, p.y - 60.0);
+			sNkCocoaVoieGlisser = 0;
+			NkCocoaSondeGeste(p, q, 0.2);
+			const NkCocoaSondeBilan b = NkCocoaSondeBoucle(f, 3.0, 2, 1);
+			sSonde.recus += b.appuis + b.glisses + b.relaches;
+			NkCocoaSondeAttendre(0.6);
+			const bool arrive = b.appuis > 0 && NkCocoaSondePointeurArrive(q);
+			const NSRect r = w.frame;
+			const bool taille = fabs(r.size.width - f0.size.width) <= 2.0 && fabs(r.size.height - f0.size.height) <= 2.0;
+			const CGFloat fraction = r.size.width > 0.0 ? (q.x - r.origin.x) / r.size.width : -1.0;
+			const CGFloat haut = NSMaxY(r) - q.y;
+			const bool sous = fabs(fraction - 0.5) <= 0.03 && fabs(haut - 60.0) <= 12.0;
+			printf("[fenetre-mac] gestes : glisser natif (agrandie, premier glissement) : recus appui=%d glisse=%d "
+				   "relache=%d ; BeginDragMove : %s ; cadre %.0fx%.0f (avant %.0fx%.0f) ; pointeur a %.2f de la largeur, %.0f pt "
+				   "du haut -> ",
+				   b.appuis, b.glisses, b.relaches, NkCocoaSondeNomVoie(sNkCocoaVoieGlisser), r.size.width, r.size.height,
+				   f0.size.width, f0.size.height, fraction, haut);
+			if (!sSonde.distinct)
+				printf("NON OBSERVABLE (%s)\n", kNkCocoaSondeIndistinct);
+			else if (!arrive)
+				printf("NON OBSERVABLE (%s)\n", kNkCocoaSondeGesteAbsent);
+			else
+				printf("%s%s\n", taille ? "DEZOOMEE" : "TOUJOURS GRANDE", sous ? ", SOUS LE POINTEUR" : ", AILLEURS");
+			if ([w isZoomed])
+				f->Restore();
+			NkCocoaSondeAttendre(0.6); // l'animation d'AppKit finit avant la lecture
+		}
+		[w setFrame:f0 display:YES];
+		// (17/12/2026, fenetres-mac-2) La taille minimale de l'application lui est rendue.
+		if (sSonde.miniPose) {
+			[w setContentMinSize:sSonde.miniApp];
+			printf("[fenetre-mac] gestes : minimum de l'application rendu (%.0fx%.0f)\n", sSonde.miniApp.width,
+				   sSonde.miniApp.height);
+		}
+		printf("[fenetre-mac] gestes : evenements souris recus=%d\n", sSonde.recus);
+		printf("[fenetre-mac] gestes : fin\n");
+		fflush(stdout);
+		[NSTimer scheduledTimerWithTimeInterval:6.0
+										repeats:NO
+										  block:^(NSTimer *minuterie) {
+											(void)minuterie;
+											NkCocoaSondeT2();
+										  }];
+	}
+
+	// Cmd+Q : terminate: passe par applicationShouldTerminate (NkCocoaMain.mm), qui DEMANDE la fermeture a chaque
+	// fenetre et ANNULE ; terminate: revient donc ici. L'application decide ensuite (NKCode sans document : elle ferme).
+	static void NkCocoaSondeT2() {
+		const uint32 fenetres = NkWESystem::Instance().GetWindowCount();
+		printf("[fenetre-mac] Cmd+Q : terminate: envoye (%u fenetre(s))\n", static_cast<unsigned>(fenetres));
+		fflush(stdout);
+		[NSApp terminate:nil];
+		printf("[fenetre-mac] Cmd+Q : terminate: est revenu (annule) ; la demande est allee aux fenetres\n");
+		fflush(stdout);
+	}
+
+	static void NkCocoaSondeGestesPlanifier(NkWindow *fenetre) {
+		static bool sPlanifiee = false;
+		if (sPlanifiee || fenetre == nullptr || !NkCocoaSondeActive())
+			return;
+		sPlanifiee = true;
+		sSonde.fenetre = fenetre;
+		// La minuterie part dans le mode par defaut : elle se declenche dans la pompe de l'application (PumpOS, son
+		// nextEventMatchingMask), quand l'application tourne deja et s'est abonnee au rappel d'image.
+		[NSTimer scheduledTimerWithTimeInterval:4.0
+										repeats:NO
+										  block:^(NSTimer *minuterie) {
+											(void)minuterie;
+											NkCocoaSondeT0();
+										  }];
 	}
 
 } // namespace nkentseu

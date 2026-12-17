@@ -43,6 +43,12 @@ on:
         description: "Ref de Jenga a la place du tag v<JENGA_VERSION> (vide = le tag)"
         required: false
         default: ""
+      # (17/12/2026, fenetres-mac-1) La machine de la plateforme « macos » (Apple Silicon) : macos-latest saturee
+      # deux fois en 15 min le 17/12, xcode-27 prise tout de suite. Vide = macos-latest, comme avant.
+      machine:
+        description: "Machine pour platform=macos (vide = macos-latest ; ex. xcode-27)"
+        required: false
+        default: ""
 
 env:
   # Derogation TEMPORAIRE au tag de Jenga (voir .github/scripts/ref-jenga.sh).
@@ -53,7 +59,7 @@ jobs:
     # ubuntu-22.04 et PAS ubuntu-latest (24.04) : la glibc du runner devient le
     # MINIMUM requis chez les testeurs (le paquet 24.04 exigeait GLIBC_2.38 et
     # refusait de se charger sur Ubuntu 22.04/Debian 12 — vu au test WSL2).
-    runs-on: ${{ inputs.platform == 'linux' && 'ubuntu-22.04' || (inputs.platform == 'macos-intel' && 'macos-15-intel' || 'macos-latest') }}
+    runs-on: ${{ inputs.platform == 'linux' && 'ubuntu-22.04' || (inputs.platform == 'macos-intel' && 'macos-15-intel' || (inputs.machine || 'macos-latest')) }}
     timeout-minutes: 60
     env:
       # (22/10/2026) Meme raison que ubuntu-22.04 : sans version minimale, clang prend celle du
@@ -290,7 +296,11 @@ jobs:
           tar -czf "${{ inputs.target }}-${{ inputs.platform }}.tar.gz" -C paquet .
           ls -l "${{ inputs.target }}-${{ inputs.platform }}.tar.gz"
 
+      # (17/12/2026, coordinateur) Le depot est public : le paquet ne part en artefact que pour NKCode (l'application
+      # publiee). Une autre cible publique s'ajoute ici EXPRES ; une cible privee (Nogee, Unkeny...) n'en publie aucun.
+      # ANCIEN : pas de condition (le paquet de toute cible devenait un artefact public).
       - name: Artefact
+        if: inputs.target == 'NKCode'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.target }}-${{ inputs.platform }}-${{ inputs.config }}
@@ -300,21 +310,29 @@ jobs:
       # Les applications du kit (NKCode, Nogee, NKScena, NKUIDesign, PV3DE, NkAnimaEditor) : boutons du systeme a
       # gauche, zoom, plein ecran. Deux courses avec NK_SONDE_FENETRE_MAC=1 : le correctif, et sa contre-epreuve
       # (NK_MAC_BARRE=sans-bordure). Banc : .github/scripts/banc-fenetre-mac.sh ; captures et verdict en artefact.
+      # (17/12/2026, M1) NOS boutons (ceux du systeme caches), placer a gauche/droite, dezoom sous le pointeur, images
+      # pendant le redimensionnement, curseurs, Cmd+Q ; trois courses, dont celle des contre-epreuves de M1.
       # Apres l'artefact du paquet : un banc rouge ne prive pas les testeurs du binaire.
       - name: Fenetre comme le systeme (macOS)
         if: inputs.platform == 'macos' || inputs.platform == 'macos-intel'
         # Rouge = l'etape se marque en echec, mais le dmg et son banc d'installation se font quand meme.
         continue-on-error: true
+        # (17/12/2026, M2) Le depot est public : seules les captures de NKCode (l'application publiee) vont a l'artefact.
+        env:
+          NK_BANC_CAPTURES_PUBLIQUES: ${{ inputs.target == 'NKCode' && '1' || '0' }}
         run: |
           OUT=$(find Build/Bin -maxdepth 2 -type d -name "${{ inputs.target }}" | head -1)
           bash .github/scripts/banc-fenetre-mac.sh "$OUT/${{ inputs.target }}" banc-fenetre
 
+      # (17/12/2026, M2) L'ARTEFACT NE PORTE QUE banc-fenetre/public : verdict.txt (verdicts et mesures, aucun chemin) et,
+      # pour NKCode seulement, les captures. ANCIEN : path: banc-fenetre (les journaux complets des courses) et le nom de
+      # la cible dans le nom de l'artefact (ANCIEN : name: ${{ inputs.target }}-${{ inputs.platform }}-banc-fenetre).
       - name: Artefact (banc de fenetre)
         if: always() && (inputs.platform == 'macos' || inputs.platform == 'macos-intel')
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.target }}-${{ inputs.platform }}-banc-fenetre
-          path: banc-fenetre
+          name: ${{ inputs.target == 'NKCode' && 'NKCode' || 'kit' }}-${{ inputs.platform }}-banc-fenetre
+          path: banc-fenetre/public
 
       # ── (11/12/2026) L'APPLICATION macOS QUI S'INSTALLE ─────────────────────────
       # Le tar.gz reste (la mise a jour integree le lit : NkUpdate.cpp cherche NKCode/NKCode). Le
