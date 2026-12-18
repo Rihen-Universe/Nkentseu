@@ -98,6 +98,11 @@ namespace nkentseu {
 				int32 adaptMin = 32;
 				float32 adaptPlancherRel = 0.25f;
 				float32 adaptPlancher = 0.f; ///< pose par le rendu (luminance absolue), pas par l'appelant
+				/// (18/12/2026, nkcraft-adaptatif-1) LE GRAIN PAR PAQUETS (NkZonesReglage.h) : > 0, les echantillons d'un pixel se
+				/// tirent par paquets de cette taille, le grain s'estime par les moyennes des paquets, et le masque des pixels
+				/// actifs (etendu a leurs 8 voisins) se pose entre deux paquets ; 0 : l'estimateur par echantillon du 13/11
+				/// (l'image d'avant). Traceur du processeur ; la carte garde l'estimateur par echantillon (phase 2).
+				int32 adaptPaquet = 0;
 				/// (13/11/2026) LE DEBRUITEUR : 2 = le nouveau (direct et indirect a part, variance prefiltree, a-trous
 				/// de type SVGF) ; 1 = l'ancien (la contre-epreuve du banc) ; (24/11/2026, oidn) 3 = Intel OIDN par
 				/// NkDenoiserSystem::DebruiterImage (absent : l'image reste non debruitee et le journal le dit)
@@ -137,6 +142,10 @@ namespace nkentseu {
 		struct NkTcStats {
 				float64 msPreparation = 0.0, msRendu = 0.0, msDebruitage = 0.0;
 				int32 sppFaits = 0;
+				/// (18/12/2026, nkcraft-adaptatif-1) les echantillons MOYENS par pixel (sppFaits sans adaptatif) et les pixels
+				/// arrives au plafond (tous, sans adaptatif)
+				float32 sppMoyen = 0.f;
+				int32 pixelsPlafond = 0;
 				int32 fils = 0;
 				uint64 rayons = 0;
 		};

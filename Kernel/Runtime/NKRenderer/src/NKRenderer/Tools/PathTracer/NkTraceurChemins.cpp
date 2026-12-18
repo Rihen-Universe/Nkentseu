@@ -6,6 +6,7 @@
 // Le traceur de chemins (voir l'en-tete). Aucune bibliotheque standard.
 
 #include "NKRenderer/Tools/PathTracer/NkTraceurChemins.h"
+#include "NKRenderer/Tools/PathTracer/NkZonesReglage.h" // (18/12/2026, nkcraft-adaptatif-1) le grain par paquets
 #include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
 #include "NKRenderer/Materials/NkPeintureCarrosserie.h"
 #include "NKImage/Core/NkImage.h"
@@ -1759,6 +1760,10 @@ namespace nkentseu {
 					// (13/11) la part DIRECTE (somme), le carre de la luminance INDIRECTE (somme) et le nombre
 					// d'echantillons DE CHAQUE PIXEL (l'echantillonnage adaptatif en donne moins aux pixels convergés)
 					NkVector<float32> dir, li2, nb;
+					// (18/12/2026, nkcraft-adaptatif-1) LE GRAIN PAR PAQUETS (NkTcReglages.adaptPaquet) : l'etat de chaque
+					// pixel et le masque des pixels actifs ; vides sans lui (le chemin d'avant)
+					NkVector<NkAdPixel> paquets;
+					NkVector<uint8> actif;
 			};
 			// (13/11) UN PIXEL CONVERGE : au moins `adaptMin` echantillons, et l'erreur type de sa moyenne (luminance)
 			// sous `adaptSeuil` fois sa luminance -- un plancher `adaptPlancher` (une fraction de la luminance moyenne
@@ -1803,13 +1808,18 @@ namespace nkentseu {
 					c.nonFinis = 0;
 					tNoeuds = 0;
 					tTris = 0;
+					const bool paquets = tb.actif.Size() == (usize)L * (usize)H; // (18/12) le grain par paquets
 					for (int32 x = 0; x < L; ++x) {
 						const usize p = (usize)y * (usize)L + (usize)x;
 						// (13/11) L'ECHANTILLONNAGE ADAPTATIF : un pixel CONVERGE ne recoit plus d'echantillons (le
 						// meme critere que le nuanceur : PixelConverge)
-						if (r.adaptSeuil > 0.f && PixelConverge(tb.somme.Data() + p * 3, tb.lum2[p], tb.nb[p], r))
+						// (18/12/2026, nkcraft-adaptatif-1) PAR PAQUETS : le masque pose ENTRE deux paquets (NkAdMasque,
+						// NkZonesReglage.h) decide ; sans lui, le critere par echantillon d'avant
+						if (paquets ? tb.actif[p] == 0
+									: (r.adaptSeuil > 0.f && PixelConverge(tb.somme.Data() + p * 3, tb.lum2[p], tb.nb[p], r)))
 							continue;
 						Rng rng{Melange(((uint64)p << 20) ^ ((uint64)graine * 0x9E3779B97F4A7C15ULL) ^ 0x1234567ULL)};
+						float32 lumPaquet = 0.f; // (18/12) la somme des luminances du paquet (lue en mode paquets seulement)
 						for (int32 sm = 0; sm < sppPasse; ++sm) {
 							const float32 px = ((float32)x + rng.F()) / (float32)L * 2.f - 1.f;
 							const float32 py = 1.f - ((float32)y + rng.F()) / (float32)H * 2.f;
@@ -1873,7 +1883,10 @@ namespace nkentseu {
 							tb.z[p] += zz;
 							const float32 l = Lum(Lc);
 							tb.lum2[p] += l * l;
+							lumPaquet += l;
 						}
+						if (paquets)
+							NkAdAjouterPaquet(tb.paquets[p], lumPaquet, sppPasse);
 					}
 					rl[(usize)y] = c.rayons;
 					rn[(usize)y] = c.nonFinis;
@@ -3335,8 +3348,21 @@ namespace nkentseu {
 			NkTcReglages ra = r;
 			ra.adaptPlancher = 0.f;
 			const usize npx = (usize)cam.L * (usize)cam.H;
+			// (18/12/2026, nkcraft-adaptatif-1) LE GRAIN PAR PAQUETS (NkZonesReglage.h) : des paquets de `adaptPaquet`
+			// echantillons, l'etat de chaque pixel, et le masque des pixels actifs pose entre deux paquets ; sinon le
+			// chemin d'avant (paquets de 4, critere par echantillon)
+			const bool parPaquets = r.adaptSeuil > 0.f && r.adaptPaquet > 0;
+			const int32 taillePaquet = parPaquets ? (r.adaptPaquet < 64 ? r.adaptPaquet : 64) : 4;
+			if (parPaquets) {
+				tb.paquets.Resize(npx);
+				tb.actif.Resize(npx);
+				for (usize i = 0; i < npx; ++i) {
+					tb.paquets[i] = NkAdPixel{};
+					tb.actif[i] = 1u;
+				}
+			}
 			while (tb.spp < r.spp) {
-				const int32 n = (r.spp - tb.spp) < 4 ? (r.spp - tb.spp) : 4;
+				const int32 n = (r.spp - tb.spp) < taillePaquet ? (r.spp - tb.spp) : taillePaquet;
 				// (17/11) la graine de l'image dans la suite (0 : celle d'avant) -- comme le nuanceur (NkTraceurGPU)
 				Passe(g, cam, ra, tb, n, passe + ra.graineImage * 1031, rayons);
 				++passe;
@@ -3350,9 +3376,17 @@ namespace nkentseu {
 						ra.adaptPlancher = Max(1e-6f, r.adaptPlancherRel * (float32)(s / (float64)npx));
 					}
 					usize actifs = 0;
-					for (usize i = 0; i < npx; ++i)
-						if (!PixelConverge(tb.somme.Data() + i * 3, tb.lum2[i], tb.nb[i], ra))
-							++actifs;
+					if (parPaquets) {
+						NkAdCritere cr;
+						cr.seuil = r.adaptSeuil;
+						cr.minimum = r.adaptMin;
+						cr.plafond = r.spp;
+						cr.plancher = ra.adaptPlancher;
+						actifs = (usize)NkAdMasque(tb.paquets.Data(), cam.L, cam.H, cr, tb.actif.Data());
+					} else
+						for (usize i = 0; i < npx; ++i)
+							if (!PixelConverge(tb.somme.Data() + i * 3, tb.lum2[i], tb.nb[i], ra))
+								++actifs;
 					if ((float64)actifs < 0.002 * (float64)npx)
 						break;
 				}
@@ -3601,6 +3635,23 @@ namespace nkentseu {
 				stats->msRendu = msRendu;
 				stats->msDebruitage = msDeb;
 				stats->sppFaits = tb.spp;
+				// (18/12/2026, nkcraft-adaptatif-1) les echantillons MOYENS par pixel et les pixels arrives au plafond
+				{
+					const usize npx = (usize)cam.L * (usize)cam.H;
+					float64 s = 0.0;
+					int32 auPlafond = 0;
+					if (npx > 0 && tb.nb.Size() == npx) {
+						for (usize i = 0; i < npx; ++i) {
+							s += (float64)tb.nb[i];
+							auPlafond += tb.nb[i] >= (float32)tb.spp ? 1 : 0;
+						}
+						stats->sppMoyen = (float32)(s / (float64)npx);
+					} else {
+						stats->sppMoyen = (float32)tb.spp;
+						auPlafond = (int32)npx;
+					}
+					stats->pixelsPlafond = auPlafond;
+				}
 				stats->rayons = rayons;
 				stats->fils = (int32)threading::NkThreadPool::GetGlobal().GetNumWorkers();
 			}
