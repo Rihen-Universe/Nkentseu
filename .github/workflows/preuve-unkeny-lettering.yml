@@ -154,6 +154,13 @@ jobs:
           rc=$?; grep -q -E 'BUILD FAILED|\] Build failed\.' prives/editeur.log && rc=1
           n=$(grep -a -c ' warning: ' prives/editeur.log)
           echo "UnkenyEditor construction : code $rc en $(( $(date +%s) - t0 )) s, avertissements $n" | tee -a mesures/bilan.txt
+          # (18/12, unkeny-ci-1) Les avertissements GROUPES par cause : drapeau [-W...], et les lignes de l'editeur de liens.
+          # Seul le nom du drapeau sort (aucun fichier, aucun identifiant des depots prives).
+          { grep -a -o '\[-W[a-z0-9-]*\]' prives/editeur.log | sort | uniq -c | sort -rn
+            grep -a -c -E '^(ld|clang): warning' prives/editeur.log | sed 's/^/ld : /'
+            grep -a ' warning: ' prives/editeur.log | grep -a -v -E '\[-W' | sed -E 's#[^ ]*/##g' | cut -c1-90 | sort | uniq -c | sort -rn | head -8
+          } > mesures/avertissements.txt
+          cat mesures/avertissements.txt
           [ "$rc" -eq 0 ] || { bash .github/scripts/journal-public.sh prives/editeur.log | tee mesures/editeur.txt; exit 1; }
 
       - name: Bancs d'UnkenyEditor (sans fenetre)
@@ -172,6 +179,9 @@ jobs:
             # Seules les lignes d'echec sortent, sans chemin de machine ni nom de personne.
             grep -a '\[ECHEC\]' "prives/$nom.log" | grep -a -v -E '/(Users|home|private|var|tmp|runner)/' | cut -c1-200 | head -40 > "mesures/$nom-echecs.txt"
             cat "mesures/$nom-echecs.txt"
+            # (18/12, unkeny-ci-1) Les lignes de DETAIL (6 espaces puis « (id) ») des seuls bancs rouges : les valeurs lues,
+            # pour donner la cause d'un rouge sans le deviner. Aucun chemin de machine, 60 lignes au plus.
+            [ "$ec" -eq 0 ] || grep -a -E '^      \([a-z0-9]+\) ' "prives/$nom.log" | grep -a -v -E '/(Users|home|private|var|tmp|runner)/' | cut -c1-260 | head -60 > "mesures/$nom-details.txt"
           }
           banc selftest 900 "X=1" -- --selftest
           banc scenes 900 "X=1" -- --banc-scenes
@@ -210,7 +220,7 @@ jobs:
         if: ${{ always() }}
         run: |
           { echo "### Bilan ${{ matrix.systeme }}"; echo '```'; cat mesures/bilan.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          for f in mesures/*-echecs.txt mesures/lettering-selftest.txt mesures/editeur.txt mesures/lettering.txt; do
+          for f in mesures/avertissements.txt mesures/*-echecs.txt mesures/*-details.txt mesures/lettering-selftest.txt mesures/editeur.txt mesures/lettering.txt; do
             [ -s "$f" ] || continue
             { echo "#### $(basename "$f" .txt)"; echo '```'; head -40 "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           done
