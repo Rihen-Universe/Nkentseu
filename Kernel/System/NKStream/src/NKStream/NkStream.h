@@ -16,6 +16,10 @@
 
 namespace nkentseu {
 
+	/// (18/12/2026, unkeny-ci-3) Le nom et la version du module (NkStream.cpp) : son seul symbole global, sans lequel
+	/// la bibliothèque statique n'a pas de table des matières (le ranlib du Mac l'annonce).
+	NKSTREAM_API const char *NkStreamVersion();
+
 	enum class Encoding {
 		NK_SYSTEM_DEFAULT = 0,
 		NK_UTF8,

@@ -170,6 +170,22 @@ jobs:
           cat mesures/avertissements.txt
           [ "$rc" -eq 0 ] || { bash .github/scripts/journal-public.sh prives/editeur.log | tee mesures/editeur.txt; exit 1; }
 
+      # (18/12/2026, unkeny-ci-3) LE VRAI JOUEUR, pour les bancs qui le lancent a cote de l'editeur (au4, au4n :
+      # « ../UnkenyPlayer/UnkenyPlayer », jamais construit au run 50337035261). Ses avertissements sont comptes A PART
+      # (le zero exige ici est celui de l'editeur) ; son echec ne fait pas tomber les bancs de l'editeur, il est dit.
+      - name: Le joueur d'Unkeny (Release), pour les bancs qui le lancent
+        run: |
+          set +e
+          t0=$(date +%s)
+          python3 -m Jenga build --target UnkenyPlayer --config Release --no-daemon > prives/joueur.log 2>&1
+          rc=$?; grep -q -E 'BUILD FAILED|\] Build failed\.' prives/joueur.log && rc=1
+          n=$(grep -a -c ' warning: ' prives/joueur.log)
+          echo "UnkenyPlayer construction : code $rc en $(( $(date +%s) - t0 )) s, avertissements $n" | tee -a mesures/bilan.txt
+          grep -a ' warning: ' prives/joueur.log | sed -E 's#[^ ]*/##g' | cut -c1-200 | sort -u | head -10
+          echo "joueur : $(find Build/Bin -type f -name UnkenyPlayer -path '*Release*' | sed -E 's#^.*Build/Bin/##' | head -1)"
+          [ "$rc" -eq 0 ] || bash .github/scripts/journal-public.sh prives/joueur.log | tail -30
+          exit 0
+
       - name: Bancs d'UnkenyEditor (sans fenetre)
         run: |
           set +e
@@ -198,9 +214,14 @@ jobs:
             # (18/12, unkeny-ci-2) Les details des SEULS temoins rouges (avant : les 60 premieres lignes « (id) » du banc,
             # vertes pour la plupart) ; retrait de 2 a 8 espaces ; un chemin de machine est REMPLACE par <chemin> (avant :
             # la ligne entiere tombait, et avec elle la cause de ws4). 80 lignes au plus.
-            ids=$(grep -a '\[ECHEC\]' "prives/$nom.log" | grep -a -o -E '\] \([a-z0-9]+\)' | grep -a -o -E '[a-z0-9]+' | sort -u | paste -sd'|' -)
-            [ "$ec" -eq 0 ] || [ -z "$ids" ] || grep -a -E "^ {2,8}\((${ids})\) " "prives/$nom.log" \
-              | sed -E 's#/(Users|home|private|var|tmp|runner)/[^ "»)]*#<chemin>#g' | cut -c1-260 | head -80 > "mesures/$nom-details.txt"
+            # (18/12, unkeny-ci-3) Les ids SANS parentheses aussi (« [ECHEC] fa0 projet fait », d2, d7) : leurs details
+            # s'ecrivent « (fa0) ... ». Les details du C# (Mono absent hors Windows, environ 80 lignes) passent APRES les
+            # autres : au run 50337035261, ils prenaient les 80 lignes et cachaient pl7, ra6, au4, pa, fa0. 160 au plus.
+            ids=$(grep -a '\[ECHEC\]' "prives/$nom.log" | grep -a -o -E '\] (\([a-z][a-z0-9]*\)|[a-z]+[0-9]+[a-z0-9]*) ' | grep -a -o -E '[a-z][a-z0-9]*' | sort -u | paste -sd'|' -)
+            if [ "$ec" -ne 0 ] && [ -n "$ids" ]; then
+              grep -a -E "^ {2,8}\((${ids})\) " "prives/$nom.log" | sed -E 's#/(Users|home|private|var|tmp|runner)/[^ "»)]*#<chemin>#g' | cut -c1-260 > prives/details.txt
+              { grep -a -v -i -E 'C# |mono|« cs »' prives/details.txt; grep -a -i -E 'C# |mono|« cs »' prives/details.txt; } | head -160 > "mesures/$nom-details.txt"
+            fi
             # (18/12) Le resume d'etape n'est lisible par aucune API : on l'imprime AUSSI dans le journal de l'etape.
             [ ! -s "mesures/$nom-details.txt" ] || { echo "--- details $nom"; cat "mesures/$nom-details.txt"; }
           }
@@ -221,6 +242,11 @@ jobs:
           banc clavier-position 300 "NK_CLAVIER_MUTATION=position" -- --banc-clavier
           banc clavier-minuscules 300 "NK_CLAVIER_MUTATION=minuscules" -- --banc-clavier
           banc entrees-projet-position 900 "NK_CLAVIER_MUTATION=position NK_WS_MUTATION=eb_disposition_ignoree" -- --banc-entrees-projet
+          # (18/12/2026, unkeny-ci-3) La plateforme traversable seule : (pl7) compare deux courses du MEME binaire (passe
+          # active, passe coupee), et non plus l'empreinte figee de Windows. Sa CONTRE-EPREUVE, ROUGE attendu : la seconde
+          # course modifiee (un saut un pas plus tard) ; elle prouve, sur chaque systeme, que la comparaison voit un ecart.
+          banc plateforme 300 "X=1" -- --banc-plateforme
+          banc plateforme-course-modifiee 300 "NK_WS_MUTATION=pl7-course-modifiee" -- --banc-plateforme
           exit 0
 
       # ---------------------------------------------------------------- 2. NKLettering

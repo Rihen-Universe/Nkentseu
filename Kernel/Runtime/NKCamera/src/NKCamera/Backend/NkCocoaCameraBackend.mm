@@ -28,6 +28,45 @@
 
 @end
 
+// ---------------------------------------------------------------------------
+// (18/12/2026, unkeny-ci-3) Les caméras vidéo de la machine, UNE liste pour l'énumération ET pour l'ouverture (l'index
+// de l'une est celui de l'autre). Avant : « [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo] », dépréciée depuis
+// macOS 10.15 (deux avertissements, run de CI 50337035261). Sa remplaçante : AVCaptureDeviceDiscoverySession, qui
+// demande les GENRES de caméra. Pour garder ce que rendait l'ancienne (toutes les caméras vidéo) : la caméra intégrée,
+// les externes (USB, virtuelles), et selon le système la caméra de continuité (iPhone, macOS 14) et la vue du bureau
+// (macOS 13). Le genre « externe » a changé de nom en macOS 14 (ExternalUnknown, déprécié, devient External) : chaque
+// nom n'est employé que là où il n'est pas déprécié, selon la cible minimale et le SDK.
+// ---------------------------------------------------------------------------
+static NSArray<AVCaptureDevice *> *NkCamerasVideoMac() {
+	NSMutableArray<AVCaptureDeviceType> *genres = [NSMutableArray arrayWithObject:AVCaptureDeviceTypeBuiltInWideAngleCamera];
+#if defined(__MAC_14_0) && __MAC_OS_X_VERSION_MIN_REQUIRED >= __MAC_14_0
+	// Cible minimale macOS 14 ou plus : les noms neufs existent toujours.
+	[genres addObject:AVCaptureDeviceTypeExternal];
+	[genres addObject:AVCaptureDeviceTypeContinuityCamera];
+#elif defined(__MAC_14_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_14_0
+	// SDK 14 ou plus, cible plus ancienne (12.0 en CI) : le nom neuf là où le système le connaît, l'ancien ailleurs.
+	if (@available(macOS 14.0, *)) {
+		[genres addObject:AVCaptureDeviceTypeExternal];
+		[genres addObject:AVCaptureDeviceTypeContinuityCamera];
+	} else {
+		[genres addObject:AVCaptureDeviceTypeExternalUnknown];
+	}
+#else
+	// SDK antérieur à 14 : seul l'ancien nom existe (déprécié en 14 seulement).
+	[genres addObject:AVCaptureDeviceTypeExternalUnknown];
+#endif
+#if defined(__MAC_13_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_13_0
+	if (@available(macOS 13.0, *)) {
+		[genres addObject:AVCaptureDeviceTypeDeskViewCamera];
+	}
+#endif
+	AVCaptureDeviceDiscoverySession *recherche =
+		[AVCaptureDeviceDiscoverySession discoverySessionWithDeviceTypes:genres
+															   mediaType:AVMediaTypeVideo
+																position:AVCaptureDevicePositionUnspecified];
+	return recherche.devices;
+}
+
 namespace nkentseu {
 
 	NkCocoaCameraBackend::NkCocoaCameraBackend() = default;
@@ -48,7 +87,8 @@ namespace nkentseu {
 
 	NkVector<NkCameraDevice> NkCocoaCameraBackend::EnumerateDevices() {
 		NkVector<NkCameraDevice> result;
-		NSArray<AVCaptureDevice *> *devs = [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo];
+		// (18/12/2026, unkeny-ci-3) Avant : [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo] (dépréciée).
+		NSArray<AVCaptureDevice *> *devs = NkCamerasVideoMac();
 		uint32 idx = 0;
 		for (AVCaptureDevice *d in devs) {
 			NkCameraDevice dev;
@@ -81,8 +121,9 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 
 	bool NkCocoaCameraBackend::StartStreaming(const NkCameraConfig &config) {
-		// Sélectionner le device
-		NSArray<AVCaptureDevice *> *devs = [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo];
+		// Sélectionner le device (la même liste qu'EnumerateDevices : l'index se correspond)
+		// (18/12/2026, unkeny-ci-3) Avant : [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo] (dépréciée).
+		NSArray<AVCaptureDevice *> *devs = NkCamerasVideoMac();
 		if (config.deviceIndex >= (uint32)devs.count) {
 			mLastError = "Device index out of range";
 			return false;
