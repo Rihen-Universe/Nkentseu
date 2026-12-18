@@ -79,6 +79,14 @@
 // Apple ne livre pas GL/gl.h : le cœur GL 3.2+ vit dans OpenGL/gl3.h.
 // Branche ABSENTE jusqu'à la première CI macOS (aucun header GL inclus →
 // GL_RENDERER inconnu).
+// (18/12/2026, unkeny-ci-2) Apple declare tout OpenGL obsolete depuis macOS 10.14 : 10 avertissements
+// -Wdeprecated-declarations dans CE fichier (run 50311404068 : glGetString l. 347-349, glGetIntegerv 566, glDisable 583,
+// glEnable 589, glPixelStorei 613, glReadPixels 614 lus ; les 2 restants non imprimes, sans doute glReadPixels 1764 et
+// 1798). Le dorsal OpenGL du Mac est VOULU (--backend=opengl, Metal reste le defaut) : GL_SILENCE_DEPRECATION, le
+// moyen qu'Apple donne, tait les seuls avertissements d'OpenGL (comme NKRHI/Opengl/NkOpenglContexteApple.mm).
+#ifndef GL_SILENCE_DEPRECATION
+#define GL_SILENCE_DEPRECATION 1
+#endif
 #include <OpenGL/gl3.h>
 #endif
 #define GLAD_WGL_EXT_swap_control 0

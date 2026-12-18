@@ -159,6 +159,13 @@ jobs:
           { grep -a -o '\[-W[a-z0-9-]*\]' prives/editeur.log | sort | uniq -c | sort -rn
             grep -a -c -E '^(ld|clang): warning' prives/editeur.log | sed 's/^/ld : /'
             grep -a ' warning: ' prives/editeur.log | grep -a -v -E '\[-W' | sed -E 's#[^ ]*/##g' | cut -c1-90 | sort | uniq -c | sort -rn | head -8
+            # (18/12, unkeny-ci-2) Tous les avertissements (20 au plus, 200 colonnes ; avant : 8 a 90 colonnes, 2 des 10 du
+            # Mac manquaient) ; et un « warning: » sans texte (le 11e du Mac Intel) avec ses 3 lignes suivantes, ou Jenga
+            # renvoie le message. Les chemins tombent (sed), le nom du fichier reste.
+            echo "--- avertissements en entier"
+            grep -a ' warning: ' prives/editeur.log | sed -E 's#[^ ]*/##g' | cut -c1-200 | sort -u | head -20
+            echo "--- avertissement sans texte, et la suite"
+            grep -a -A3 -E 'warning: *[║|]? *$' prives/editeur.log | sed -E 's#[^ ]*/##g' | cut -c1-200 | head -16
           } > mesures/avertissements.txt
           cat mesures/avertissements.txt
           [ "$rc" -eq 0 ] || { bash .github/scripts/journal-public.sh prives/editeur.log | tee mesures/editeur.txt; exit 1; }
@@ -169,6 +176,11 @@ jobs:
           EDITEUR=$(find Build/Bin -type f -name UnkenyEditor -path "*Release*" | head -1)
           echo "exe : $(basename "$EDITEUR") ($(wc -c < "$EDITEUR") octets)" | tee -a mesures/bilan.txt
           if [ "${{ matrix.systeme }}" = linux ]; then PREF="xvfb-run -a"; else PREF=""; fi
+          # (18/12, unkeny-ci-2) Le dossier utilisateur DES BANCS (jamais le vrai profil), comme les scripts de banc locaux :
+          # six bancs d'interface d'Unkeny la lisent (nkgui, polices, textes, reglages, video, HUD anime). Mesure locale : sans
+          # lui, (n5) « ecrit 0 » ROUGE ; avec lui, selftest 2 229/0.
+          export NK_UNKENY_DOSSIER_UTILISATEUR="$RUNNER_TEMP/profil-unkeny"
+          mkdir -p "$NK_UNKENY_DOSSIER_UTILISATEUR"
           # banc <nom> <delai s> <variables NK_...> -- <arguments>
           banc() {
             nom="$1"; delai="$2"; vars="$3"; shift 4
@@ -177,11 +189,18 @@ jobs:
             ok=$(grep -a -c '\[ OK \]' "prives/$nom.log"); ec=$(grep -a -c '\[ECHEC\]' "prives/$nom.log")
             echo "BANC $nom : code $code, OK $ok, ECHEC $ec" | tee -a mesures/bilan.txt
             # Seules les lignes d'echec sortent, sans chemin de machine ni nom de personne.
-            grep -a '\[ECHEC\]' "prives/$nom.log" | grep -a -v -E '/(Users|home|private|var|tmp|runner)/' | cut -c1-200 | head -40 > "mesures/$nom-echecs.txt"
+            # (18/12, unkeny-ci-2) TOUS les rouges dans le journal (150 au plus ; avant : 40, le selftest en a 77) ; le
+            # resume d'etape en garde 40 (plus bas).
+            grep -a '\[ECHEC\]' "prives/$nom.log" | grep -a -v -E '/(Users|home|private|var|tmp|runner)/' | cut -c1-200 | head -150 > "mesures/$nom-echecs.txt"
             cat "mesures/$nom-echecs.txt"
-            # (18/12, unkeny-ci-1) Les lignes de DETAIL (6 espaces puis « (id) ») des seuls bancs rouges : les valeurs lues,
-            # pour donner la cause d'un rouge sans le deviner. Aucun chemin de machine, 60 lignes au plus.
-            [ "$ec" -eq 0 ] || grep -a -E '^      \([a-z0-9]+\) ' "prives/$nom.log" | grep -a -v -E '/(Users|home|private|var|tmp|runner)/' | cut -c1-260 | head -60 > "mesures/$nom-details.txt"
+            # (18/12, unkeny-ci-1) Les lignes de DETAIL (« (id) » en retrait) des seuls bancs rouges : les valeurs lues,
+            # pour donner la cause d'un rouge sans le deviner.
+            # (18/12, unkeny-ci-2) Les details des SEULS temoins rouges (avant : les 60 premieres lignes « (id) » du banc,
+            # vertes pour la plupart) ; retrait de 2 a 8 espaces ; un chemin de machine est REMPLACE par <chemin> (avant :
+            # la ligne entiere tombait, et avec elle la cause de ws4). 80 lignes au plus.
+            ids=$(grep -a '\[ECHEC\]' "prives/$nom.log" | grep -a -o -E '\] \([a-z0-9]+\)' | grep -a -o -E '[a-z0-9]+' | sort -u | paste -sd'|' -)
+            [ "$ec" -eq 0 ] || [ -z "$ids" ] || grep -a -E "^ {2,8}\((${ids})\) " "prives/$nom.log" \
+              | sed -E 's#/(Users|home|private|var|tmp|runner)/[^ "»)]*#<chemin>#g' | cut -c1-260 | head -80 > "mesures/$nom-details.txt"
             # (18/12) Le resume d'etape n'est lisible par aucune API : on l'imprime AUSSI dans le journal de l'etape.
             [ ! -s "mesures/$nom-details.txt" ] || { echo "--- details $nom"; cat "mesures/$nom-details.txt"; }
           }
@@ -195,6 +214,13 @@ jobs:
           banc recharge-scripts 900 "NK_BANC_RECHARGE=scripts" -- --banc-recharge-longue
           banc releve-lourd 900 "NK_BANC_RECHARGE=releve-lourd" -- --banc-recharge-longue
           banc releve-lourd-ancien 900 "NK_BANC_RECHARGE=releve-lourd NK_WS_MUTATION=releve-ancien" -- --banc-recharge-longue
+          # (18/12, unkeny-ci-2) La disposition du clavier (AZERTY) lue hors Windows : le banc clavier (sautait hors
+          # Windows) et ses CONTRE-EPREUVES, ROUGES attendus : la position a la place de la lettre (c1 c2 rouges ; dans
+          # entrees-projet, eb2 eb6a tt3 tt5...), les minuscules ignorees (c5 rouge).
+          banc clavier 300 "X=1" -- --banc-clavier
+          banc clavier-position 300 "NK_CLAVIER_MUTATION=position" -- --banc-clavier
+          banc clavier-minuscules 300 "NK_CLAVIER_MUTATION=minuscules" -- --banc-clavier
+          banc entrees-projet-position 900 "NK_CLAVIER_MUTATION=position NK_WS_MUTATION=eb_disposition_ignoree" -- --banc-entrees-projet
           exit 0
 
       # ---------------------------------------------------------------- 2. NKLettering

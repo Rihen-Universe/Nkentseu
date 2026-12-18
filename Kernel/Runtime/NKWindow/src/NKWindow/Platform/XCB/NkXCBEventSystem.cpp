@@ -251,7 +251,14 @@ namespace nkentseu {
 					}
 
 					NkModifierState mods = XCBMods(ke->state);
-					uint32 nativeKey = static_cast<uint32>(ke->detail);
+					// (18/12/2026, unkeny-ci-2) Le code natif est le KEYSYM de la disposition (XKB), comme sous Wayland
+					// et XLib : NkToucheDisposition y lit la lettre d'un AZERTY. Sans etat XKB : 0 (aucune disposition
+					// connue, la position sert ; un code materiel y serait lu a tort comme une lettre ou un chiffre).
+					// Avant : `uint32 nativeKey = static_cast<uint32>(ke->detail);` (le code materiel).
+					uint32 nativeKey = 0u;
+					if (mData->mXkbState)
+						nativeKey = static_cast<uint32>(
+							xkb_state_key_get_one_sym(mData->mXkbState, static_cast<xkb_keycode_t>(ke->detail)));
 
 					if (key != NkKey::NK_UNKNOWN) {
 						if (evType == XCB_KEY_PRESS) {

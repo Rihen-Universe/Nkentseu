@@ -380,7 +380,16 @@ namespace nkentseu {
 						if (key != NkKey::NK_UNKNOWN) {
 							NkModifierState mods = CocoaModsRaccourci(ev, true);
 							CocoaSondeCmdDire(ev, mods);
-							uint32 nativeKey = static_cast<uint32>(macKC);
+							// (18/12/2026, unkeny-ci-2) Le code natif est le CARACTERE que la disposition donne a la
+							// touche sans modificateur (le premier de charactersIgnoringModifiers ; Maj seule y compte,
+							// Cmd et Ctrl non) : NkToucheDisposition (NKEvent/NkToucheDisposition.h) y lit la lettre
+							// d'un AZERTY (la touche a la place du Q rend 'a'). La position reste dans `sc` et `key`.
+							// Avant : `uint32 nativeKey = static_cast<uint32>(macKC);` (le code de position, deja dans
+							// `sc`, et qu'aucun lecteur n'employait hors du journal de mise au point).
+							NSString *sansModificateur = [ev charactersIgnoringModifiers];
+							const uint32 nativeKey = (sansModificateur != nil && [sansModificateur length] > 0)
+														 ? static_cast<uint32>([sansModificateur characterAtIndex:0])
+														 : 0u;
 							if ([ev type] == NSEventTypeKeyUp) {
 								NkKeyReleaseEvent e(key, sc, mods, nativeKey);
 								Enqueue(e, winId);
@@ -433,7 +442,11 @@ namespace nkentseu {
 						// (14/12/2026) Cmd seul enfonce : `ctrl` aussi (survol « Ctrl enfonce » des applications).
 						sCocoaCmdDerniereTouche = ([ev modifierFlags] & NSEventModifierFlagCommand) != 0;
 						const NkModifierState mods = CocoaModsRaccourci(ev, false);
-						const uint32 nativeKey = static_cast<uint32>(macKC);
+						// (18/12/2026, unkeny-ci-2) Un modificateur n'a pas de lettre : code natif 0. Son code de
+						// position (0x36 a 0x3C) se lirait sinon comme les chiffres '6' a '9' par NkToucheDisposition
+						// (le code natif du Mac est le caractere, voir NSEventTypeKeyDown plus haut).
+						// Avant : `const uint32 nativeKey = static_cast<uint32>(macKC);`
+						const uint32 nativeKey = 0u;
 						if (CocoaModificateurEnfonce(macKC, [ev modifierFlags])) {
 							NkKeyPressEvent e(key, sc, mods, nativeKey);
 							Enqueue(e, winId);

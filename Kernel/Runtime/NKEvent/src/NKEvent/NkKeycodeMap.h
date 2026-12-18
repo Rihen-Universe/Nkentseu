@@ -655,12 +655,17 @@ namespace nkentseu {
 	inline NkKey NkKeycodeMap::NkKeyFromX11KeySym(uint32 ks) {
 		// -------------------------------------------------------------
 		// Traitement optimisé des lettres (a-z, A-Z) → même NkKey
+		// (18/12/2026, unkeny-ci-2) FAUX AVANT : `NK_A + (ks - 0x61)` (et `- 0x41`) supposait les lettres de NkKey
+		// dans l'ordre de l'alphabet ; elles suivent les rangees QWERTY (NK_Q, NK_W, NK_E... puis NK_A, NK_S...) :
+		// une lettre rendait une autre touche. Mesure : le banc clavier de l'editeur d'Unkeny, (c5), ROUGE par ce
+		// chemin (lettres 0, 18/12 17 h 10). Desormais : la table des VK de Windows, dont les lettres valent
+		// l'ASCII majuscule, comme le keysym XK_A..XK_Z (une minuscule est d'abord mise en majuscule).
 		// -------------------------------------------------------------
 		if (ks >= 0x61 && ks <= 0x7A) {
-			return static_cast<NkKey>(static_cast<uint32>(NkKey::NK_A) + (ks - 0x61));
+			return NkKeyFromWin32VK(ks - 0x20u, false);
 		}
 		if (ks >= 0x41 && ks <= 0x5A) {
-			return static_cast<NkKey>(static_cast<uint32>(NkKey::NK_A) + (ks - 0x41));
+			return NkKeyFromWin32VK(ks, false);
 		}
 
 		// -------------------------------------------------------------

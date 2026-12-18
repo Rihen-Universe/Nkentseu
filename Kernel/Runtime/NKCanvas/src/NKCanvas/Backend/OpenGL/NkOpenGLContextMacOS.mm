@@ -18,11 +18,14 @@
 #import <AppKit/AppKit.h>
 #import <OpenGL/OpenGL.h>
 
-// (18/12/2026, unkeny-ci-1) NSOpenGL* est declare obsolete depuis macOS 10.14 (40 avertissements -Wdeprecated-declarations
-// comptes par la CI, run 50305139958 ; 8 lus dans le journal, tous dans ce fichier : NSOpenGLPixelFormat, NSOpenGLPFA*,
-// NSOpenGLContext ; les autres sont supposes ici, la CI suivante le prouve par 0 avertissement). Le dorsal OpenGL du Mac est
-// VOULU (option --backend=opengl, Metal reste le defaut) et l'API fonctionne : on ne la remplace pas, on dit ici qu'on la
-// connait. Seul ce fichier est concerne ; le jour ou le dorsal OpenGL quitte le Mac, ce bloc part avec lui.
+// (18/12/2026, unkeny-ci-1) NSOpenGL* est declare obsolete depuis macOS 10.14. Le dorsal OpenGL du Mac est VOULU (option
+// --backend=opengl, Metal reste le defaut) et l'API fonctionne : on ne la remplace pas, on dit ici qu'on la connait. Le jour
+// ou le dorsal OpenGL quitte le Mac, ce bloc part avec lui.
+// (18/12/2026, unkeny-ci-2) CE QUE LA CI A PROUVE : 30 des 40 avertissements -Wdeprecated-declarations du run 50305139958
+// etaient dans ce fichier (NSOpenGLPixelFormat, NSOpenGLPFA*, NSOpenGLContext) et cette pragma les tait (run 50311404068 :
+// 40 -> 10 sur arm, 41 -> 11 sur Intel). Les 10 autres n'etaient PAS ici, contrairement a ce que ce commentaire supposait
+// (« tous dans ce fichier ») : ils sont dans NkOpenGLContext.cpp (glGetString, glReadPixels...), tus la-bas par
+// GL_SILENCE_DEPRECATION. La pragma ne vaut que pour ce fichier.
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 
 #define NK_GL_LOG(...) logger.Infof("[NkOpenGL/NSGL] " __VA_ARGS__)
