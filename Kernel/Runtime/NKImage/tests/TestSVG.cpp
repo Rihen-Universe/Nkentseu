@@ -1288,6 +1288,26 @@ static void TestMask() {
 				  AlphaDe(d, 75, 25), AlphaDe(d, 25, 75), AlphaDe(d, 75, 75));
 	Verifier("M4. un mask ET un clip-path sur le meme element se CUMULENT (ils se multiplient, comme deux clips)",
 			 cumul, det);
+
+	// (e) (18/12/2026, unkeny-paquet-1) LE TRAIT D'UNE FORME DE MASQUE EST PEINT. La norme peint le contenu d'un
+	//     <mask> comme tout dessin : remplissage PUIS trait. Le codec ne peignait que le remplissage : un anneau
+	//     trace au trait (fill="none" stroke="#fff") disparaissait du masque, et l'embleme d'Unkeny (anneau
+	//     exterieur, sourire) arrivait ampute dans l'editeur. Ici un anneau de rayon 40, trait de 10 (de 35 a 45) :
+	//     sur l'anneau, le rouge passe ; au centre et dans les coins, rien.
+	static const char *kTrait =
+		"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\">"
+		"<defs><mask id=\"m\">"
+		"<circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"10\"/></mask></defs>"
+		"<rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"#ff0000\" mask=\"url(#m)\"/></svg>";
+	NkImage e = Decoder(kTrait);
+	const int32 eHaut = AlphaDe(e, 50, 10), eGauche = AlphaDe(e, 10, 50), eBas = AlphaDe(e, 50, 90);
+	const int32 eCentre = AlphaDe(e, 50, 50), eCoin = AlphaDe(e, 3, 3);
+	const bool trait = e.IsValid() && eHaut > 200 && eGauche > 200 && eBas > 200 && eCentre < 20 && eCoin < 20;
+	const NkString detTrait = NkString::Format("alpha sur l'anneau (haut, gauche, bas) : %d / %d / %d ; au centre : %d ; "
+											   "au coin : %d",
+											   eHaut, eGauche, eBas, eCentre, eCoin);
+	Verifier("M5. le TRAIT d'une forme de <mask> est peint (un anneau au trait laisse passer le dessin)", trait,
+			 detTrait.CStr());
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

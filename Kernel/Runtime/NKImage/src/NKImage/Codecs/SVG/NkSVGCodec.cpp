@@ -5569,6 +5569,53 @@ namespace nkentseu {
 		};
 		NkVector<MasqueCache> masques;
 
+		// ── LE TRAIT D'UNE FORME (18/12/2026, unkeny-paquet-1) ───────────────────
+		//    Le bloc vivait dans `peindre` (plus bas) ; il est DEPLACE ici, mot pour mot
+		//    (seul mView devient `vers`), pour servir aussi au contenu d'un <mask>, qui
+		//    ne peignait que les remplissages : voir masqueDe.
+		auto peindreTrait = [&](NkImage &cible, const Shape &src, const Shape &local, const NkSVGTransform &vers,
+								const uint8 *masque) {
+			// ── Rasterise le stroke si present ─────────────────────────────────
+			// On construit une nouvelle Shape "ruban" autour des contours et on
+			// la rasterise comme un fill avec la couleur stroke. strokeWidth est
+			// en unites SVG (avant view->out scale) : on le convertit en pixels
+			// via la moyenne des facteurs du mView (mView est diagonal en pratique).
+			const bool hasStroke = (!src.style.stroke.none || src.strokeRef[0]) && src.style.strokeWidth > 0.f;
+			if (hasStroke) {
+				const float32 sx = std::sqrt(vers.a * vers.a + vers.b * vers.b);
+				const float32 sy = std::sqrt(vers.c * vers.c + vers.d * vers.d);
+				const float32 swPx = src.style.strokeWidth * ((sx + sy) * 0.5f);
+				if (swPx >= 0.1f) {
+					Shape strokeShape;
+					strokeShape.style = src.style;
+					// RasterizeShape regarde "fill" -> on copie stroke dedans.
+					strokeShape.style.fill = src.style.stroke;
+					strokeShape.style.fillOpacity = src.style.strokeOpacity;
+					strokeShape.style.fillEvenOdd = false;
+					// LES TIRETS D'ABORD : on coupe le chemin, puis on epaissit chaque
+					// morceau -- l'inverse (effacer des bouts du ruban) ne saurait pas
+					// donner ses terminaisons a chaque tiret.
+					Shape tirets;
+					const Shape *aEpaissir = &local;
+					if (src.style.nDashes > 0) {
+						const float32 echDash = (sx + sy) * 0.5f;
+						DecouperEnTirets(local, src.style, echDash, tirets);
+						aEpaissir = &tirets;
+					}
+					BuildStrokeShape(*aEpaissir, swPx * 0.5f, src.style.strokeLineCap, src.style.strokeLineJoin,
+									 src.style.strokeMiterLimit, strokeShape);
+					GradPaint strokeGP;
+					bool hasStrokeGP = false;
+					if (src.strokeRef[0])
+						hasStrokeGP = BuildGradPaint(impl, src.strokeRef, strokeShape, src.ctm, vers, strokeGP);
+					const bool strokeRefUnresolved = (src.strokeRef[0] && !hasStrokeGP);
+					if (strokeShape.contourStart.Size() > 0 && !strokeRefUnresolved) {
+						RasterizeShape(cible, strokeShape, hasStrokeGP ? &strokeGP : nullptr, masque);
+					}
+				}
+			}
+		};
+
 		auto masqueDe = [&](const char *ref, const Shape &pour) -> const uint8 * {
 			if (!ref || !ref[0])
 				return nullptr;
@@ -5642,6 +5689,13 @@ namespace nkentseu {
 				if (cp->masque && src.fillRef[0] && !aGrad)
 					continue; // reference morte : ne rien peindre plutot que du noir
 				RasterizeShape(tampon, loc, aGrad ? &gp : nullptr, nullptr);
+				// (18/12/2026, unkeny-paquet-1) LE TRAIT D'UNE FORME DE <mask>. La norme peint le contenu d'un masque comme
+				// tout dessin : le remplissage PUIS le trait. Seul le remplissage etait peint, en silence : un anneau trace
+				// au trait (fill="none" stroke="#fff") disparaissait du masque, et l'embleme d'Unkeny perdait son anneau
+				// exterieur et son sourire. Un <clipPath>, lui, ne garde que la geometrie : son trait reste ignore.
+				// Banc : NKImage_Tests, palier <mask>, M5 (sans cette ligne : alpha 0 sur l'anneau, M5 ROUGE).
+				if (cp->masque)
+					peindreTrait(tampon, src, loc, versDest, nullptr);
 			}
 			MasqueCache mc;
 			std::strncpy(mc.id, ref, sizeof(mc.id) - 1);
@@ -5870,45 +5924,8 @@ namespace nkentseu {
 				RasterizeShape(cible, local, hasFillGP ? &fillGP : nullptr, masque,
 							   hasFillMP ? &fillMP : nullptr);
 
-			// ── Rasterise le stroke si present ─────────────────────────────────
-			// On construit une nouvelle Shape "ruban" autour des contours et on
-			// la rasterise comme un fill avec la couleur stroke. strokeWidth est
-			// en unites SVG (avant view->out scale) : on le convertit en pixels
-			// via la moyenne des facteurs du mView (mView est diagonal en pratique).
-			const bool hasStroke = (!src.style.stroke.none || src.strokeRef[0]) && src.style.strokeWidth > 0.f;
-			if (hasStroke) {
-				const float32 sx = std::sqrt(mView.a * mView.a + mView.b * mView.b);
-				const float32 sy = std::sqrt(mView.c * mView.c + mView.d * mView.d);
-				const float32 swPx = src.style.strokeWidth * ((sx + sy) * 0.5f);
-				if (swPx >= 0.1f) {
-					Shape strokeShape;
-					strokeShape.style = src.style;
-					// RasterizeShape regarde "fill" -> on copie stroke dedans.
-					strokeShape.style.fill = src.style.stroke;
-					strokeShape.style.fillOpacity = src.style.strokeOpacity;
-					strokeShape.style.fillEvenOdd = false;
-					// LES TIRETS D'ABORD : on coupe le chemin, puis on epaissit chaque
-					// morceau -- l'inverse (effacer des bouts du ruban) ne saurait pas
-					// donner ses terminaisons a chaque tiret.
-					Shape tirets;
-					const Shape *aEpaissir = &local;
-					if (src.style.nDashes > 0) {
-						const float32 echDash = (sx + sy) * 0.5f;
-						DecouperEnTirets(local, src.style, echDash, tirets);
-						aEpaissir = &tirets;
-					}
-					BuildStrokeShape(*aEpaissir, swPx * 0.5f, src.style.strokeLineCap, src.style.strokeLineJoin,
-									 src.style.strokeMiterLimit, strokeShape);
-					GradPaint strokeGP;
-					bool hasStrokeGP = false;
-					if (src.strokeRef[0])
-						hasStrokeGP = BuildGradPaint(impl, src.strokeRef, strokeShape, src.ctm, mView, strokeGP);
-					const bool strokeRefUnresolved = (src.strokeRef[0] && !hasStrokeGP);
-					if (strokeShape.contourStart.Size() > 0 && !strokeRefUnresolved) {
-						RasterizeShape(cible, strokeShape, hasStrokeGP ? &strokeGP : nullptr, masque);
-					}
-				}
-			}
+			// ── Le stroke : le bloc est DEPLACE dans peindreTrait (plus haut, 18/12/2026), qui sert aussi au <mask>.
+			peindreTrait(cible, src, local, mView, masque);
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────
