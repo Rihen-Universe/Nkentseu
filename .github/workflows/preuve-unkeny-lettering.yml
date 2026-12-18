@@ -1,0 +1,212 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# =============================================================================
+# preuve-unkeny-lettering (18/12/2026, unkeny-ci-1) : l'éditeur d'Unkeny et NKLettering PROUVÉS par la CI sur Linux,
+# Mac arm et Mac Intel (décision de Rodolf, 18/12 04:07 : « oui » à « je fais prouver par la CI l'éditeur d'Unkeny sur
+# Linux et Mac arm, et rejouer les 192 essais de NKLettering depuis les barres de titre »).
+#
+# Une machine par système : construit UnkenyEditor (Release, avertissements comptés), puis joue les bancs SANS fenêtre
+# que la machine peut jouer (--selftest, scènes, métas, entrées-projet, blueprint, éditeur de scripts, recharge longue,
+# recharge « scripts », relevé lourd et sa contre-épreuve releve-ancien), puis construit NKLettering et rejoue son
+# --selftest. Chaque banc écrit UNE ligne : son code, ses [ OK ], ses [ECHEC]. Les journaux entiers restent sur la
+# machine (dépôts privés : journal-public.sh pour une erreur de construction, rien d'autre ne sort) ; AUCUN artefact.
+# Lancement à la main seulement (workflow_dispatch). Aucun chemin de la machine de Rihen n'apparaît ici.
+# =============================================================================
+name: preuve-unkeny-lettering
+
+on:
+  workflow_dispatch:
+    inputs:
+      jenga_ref:
+        description: "Ref de Jenga a la place du tag v<JENGA_VERSION> (vide = .github/JENGA_REF, sinon le tag)"
+        required: false
+        type: string
+        default: ""
+      systeme:
+        description: "linux, macos (arm), macos-intel, ou tous"
+        required: false
+        type: string
+        default: "tous"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preuve-unkeny-lettering-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  choix:
+    name: Choix des systemes
+    runs-on: ubuntu-22.04
+    outputs:
+      matrice: ${{ steps.m.outputs.matrice }}
+    steps:
+      - id: m
+        run: |
+          S="${{ inputs.systeme }}"; [ -n "$S" ] || S=tous
+          T='[{"systeme":"linux","machine":"ubuntu-22.04"},{"systeme":"macos","machine":"macos-latest"},{"systeme":"macos-intel","machine":"macos-15-intel"}]'
+          if [ "$S" = tous ]; then M="$T"; else M=$(printf '%s' "$T" | python3 -c "import json,sys;print(json.dumps([e for e in json.load(sys.stdin) if e['systeme']=='$S']))"); fi
+          [ "$M" != "[]" ] || { echo "::error::systeme inconnu : $S"; exit 1; }
+          echo "matrice=$M" >> "$GITHUB_OUTPUT"
+
+  preuve:
+    name: Preuve (${{ matrix.systeme }})
+    needs: choix
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.choix.outputs.matrice) }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 150
+    env:
+      NK_ENABLE_VULKAN: "0"
+      NK_SANS_NAVIGATEUR: "1"
+      NK_FENETRE_CACHEE: "1"
+      NK_COLLAB_BOUCLE_LOCALE: "1"
+      PYTHONPATH: ${{ github.workspace }}/jenga-src
+      JENGA_REF_FORCEE: ${{ inputs.jenga_ref }}
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+    steps:
+      - name: Depot Nkentseu (les sous-modules publics)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      # Même ouverture que mesure-mac-unkeny.yml : chaque clé ouvre UN dépôt, en lecture, et s'efface aussitôt.
+      - name: Les depots prives d'Unkeny (cles de deploiement, lecture)
+        env:
+          CLE_NKEDITORKIT: ${{ secrets.NKEDITORKIT_DEPLOY_KEY }}
+          CLE_NKBLUEPRINT: ${{ secrets.NKBLUEPRINT_DEPLOY_KEY }}
+          CLE_UNKENY: ${{ secrets.UNKENY_DEPLOY_KEY }}
+          CLE_UNKENYEDITOR: ${{ secrets.UNKENYEDITOR_DEPLOY_KEY }}
+          CLE_UNKENYPLAYER: ${{ secrets.UNKENYPLAYER_DEPLOY_KEY }}
+        run: |
+          set -eu
+          manque=""
+          for c in NKEDITORKIT NKBLUEPRINT UNKENY UNKENYEDITOR UNKENYPLAYER; do
+            v="CLE_$c"; [ -n "${!v}" ] || manque="$manque ${c}_DEPLOY_KEY"
+          done
+          [ -z "$manque" ] || { echo "::error::secrets absents :$manque"; exit 1; }
+          CLES=$(mktemp -d); chmod 700 "$CLES"; trap 'rm -rf "$CLES"' EXIT
+          ssh-keyscan -t ed25519 github.com > "$CLES/connus" 2>/dev/null
+          ssh-keygen -lf "$CLES/connus" | grep -q 'SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU' || { echo "::error::cle de github.com inattendue"; exit 1; }
+          ouvrir() { # ouvrir <chemin> <depot> <variable de la cle>
+            printf '%s\n' "${!3}" > "$CLES/cle"; chmod 600 "$CLES/cle"
+            git submodule init -- "$1" > /dev/null
+            git config "submodule.$1.url" "git@github.com:Rihen-Universe/$2.git"
+            GIT_SSH_COMMAND="ssh -i $CLES/cle -o IdentitiesOnly=yes -o UserKnownHostsFile=$CLES/connus" \
+              git submodule update --init --checkout -- "$1" > /dev/null 2>&1 || { echo "::error::$2 : illisible avec sa cle"; exit 1; }
+            rm -f "$CLES/cle"
+            echo "$2 : $(git -C "$1" rev-parse --short HEAD)"
+          }
+          ouvrir Engine/NKEditorKit NKEditorKit CLE_NKEDITORKIT
+          ouvrir Kernel/Blueprint NKBlueprint CLE_NKBLUEPRINT
+          ouvrir Engine/Unkeny Unkeny CLE_UNKENY
+          ouvrir Applications/UnkenyEditor UnkenyEditor CLE_UNKENYEDITOR
+          ouvrir Applications/UnkenyPlayer UnkenyPlayer CLE_UNKENYPLAYER
+
+      # NKLettering est PUBLIC mais porte `update = none` : on l'ouvre ici, sans cle.
+      - name: NKLettering (depot public, ouvert a la main)
+        run: |
+          set -eu
+          git submodule init -- Applications/NKLettering > /dev/null
+          git submodule update --init --checkout -- Applications/NKLettering > /dev/null 2>&1 || { echo "::error::NKLettering illisible"; exit 1; }
+          echo "NKLettering : $(git -C Applications/NKLettering rev-parse --short HEAD)"
+
+      - name: Version de Jenga exigee
+        id: jenga-version
+        run: |
+          V=$(grep -v '^#' config/JENGA_VERSION | tr -d '[:space:]')
+          test -n "$V" || { echo "::error::JENGA_VERSION vide ou introuvable"; exit 1; }
+          bash .github/scripts/ref-jenga.sh "$V" "${JENGA_REF_FORCEE:-}"
+
+      - name: Depot Jenga (public)
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: ${{ steps.jenga-version.outputs.ref }}
+          path: jenga-src
+
+      - name: Dependances systeme (Linux)
+        if: matrix.systeme == 'linux'
+        run: |
+          sudo apt-get update > /dev/null
+          sudo apt-get install -y clang libx11-dev libxrandr-dev libxext-dev libgl1-mesa-dev libasound2-dev xvfb > /dev/null
+
+      - name: La machine
+        run: |
+          set +e
+          mkdir -p mesures prives
+          { echo "systeme : ${{ matrix.systeme }} (${{ matrix.machine }})"
+            if [ "$(uname -s)" = Darwin ]; then sw_vers -productVersion; sysctl -n machdep.cpu.brand_string hw.memsize
+            else . /etc/os-release; echo "$PRETTY_NAME"; nproc; free -m | sed -n 2p; fi
+            python3 --version; } | tee -a mesures/bilan.txt
+
+      # ---------------------------------------------------------------- 1. L'éditeur d'Unkeny
+      - name: L'editeur d'Unkeny (Release)
+        run: |
+          set +e
+          t0=$(date +%s)
+          python3 -m Jenga build --target UnkenyEditor --config Release --no-daemon > prives/editeur.log 2>&1
+          rc=$?; grep -q -E 'BUILD FAILED|\] Build failed\.' prives/editeur.log && rc=1
+          n=$(grep -a -c ' warning: ' prives/editeur.log)
+          echo "UnkenyEditor construction : code $rc en $(( $(date +%s) - t0 )) s, avertissements $n" | tee -a mesures/bilan.txt
+          [ "$rc" -eq 0 ] || { bash .github/scripts/journal-public.sh prives/editeur.log | tee mesures/editeur.txt; exit 1; }
+
+      - name: Bancs d'UnkenyEditor (sans fenetre)
+        run: |
+          set +e
+          EDITEUR=$(find Build/Bin -type f -name UnkenyEditor -path "*Release*" | head -1)
+          echo "exe : $(basename "$EDITEUR") ($(wc -c < "$EDITEUR") octets)" | tee -a mesures/bilan.txt
+          if [ "${{ matrix.systeme }}" = linux ]; then PREF="xvfb-run -a"; else PREF=""; fi
+          # banc <nom> <delai s> <variables NK_...> -- <arguments>
+          banc() {
+            nom="$1"; delai="$2"; vars="$3"; shift 4
+            env $vars $PREF perl -e 'alarm shift; exec @ARGV' "$delai" "$EDITEUR" "$@" > "prives/$nom.log" 2>&1
+            code=$?
+            ok=$(grep -a -c '\[ OK \]' "prives/$nom.log"); ec=$(grep -a -c '\[ECHEC\]' "prives/$nom.log")
+            echo "BANC $nom : code $code, OK $ok, ECHEC $ec" | tee -a mesures/bilan.txt
+            # Seules les lignes d'echec sortent, sans chemin de machine ni nom de personne.
+            grep -a '\[ECHEC\]' "prives/$nom.log" | grep -a -v -E '/(Users|home|private|var|tmp|runner)/' | cut -c1-200 | head -40 > "mesures/$nom-echecs.txt"
+            cat "mesures/$nom-echecs.txt"
+          }
+          banc selftest 900 "X=1" -- --selftest
+          banc scenes 900 "X=1" -- --banc-scenes
+          banc metas 600 "X=1" -- --banc-metas
+          banc entrees-projet 900 "X=1" -- --banc-entrees-projet
+          banc blueprint 600 "X=1" -- --banc-blueprint
+          banc editeur-scripts 900 "X=1" -- --banc-editeur-scripts
+          banc recharge-longue 900 "X=1" -- --banc-recharge-longue
+          banc recharge-scripts 900 "NK_BANC_RECHARGE=scripts" -- --banc-recharge-longue
+          banc releve-lourd 900 "NK_BANC_RECHARGE=releve-lourd" -- --banc-recharge-longue
+          banc releve-lourd-ancien 900 "NK_BANC_RECHARGE=releve-lourd NK_WS_MUTATION=releve-ancien" -- --banc-recharge-longue
+          exit 0
+
+      # ---------------------------------------------------------------- 2. NKLettering
+      - name: NKLettering (Release) et son selftest
+        run: |
+          set +e
+          t0=$(date +%s)
+          python3 -m Jenga build --target NKLettering --config Release --no-daemon > prives/lettering.log 2>&1
+          rc=$?; grep -q -E 'BUILD FAILED|\] Build failed\.' prives/lettering.log && rc=1
+          n=$(grep -a -c ' warning: ' prives/lettering.log)
+          echo "NKLettering construction : code $rc en $(( $(date +%s) - t0 )) s, avertissements $n" | tee -a mesures/bilan.txt
+          [ "$rc" -eq 0 ] || { bash .github/scripts/journal-public.sh prives/lettering.log | tee mesures/lettering.txt; exit 1; }
+          X=$(find Build/Bin -type f -name NKLettering -path "*Release*" | head -1)
+          mkdir -p "$RUNNER_TEMP/lettering-sortie"
+          if [ "${{ matrix.systeme }}" = linux ]; then PREF="xvfb-run -a"; else PREF=""; fi
+          $PREF perl -e 'alarm shift; exec @ARGV' 1200 "$X" --selftest "--sortie=$RUNNER_TEMP/lettering-sortie" > prives/lettering-selftest.log 2>&1
+          code=$?
+          echo "NKLettering --selftest : code $code" | tee -a mesures/bilan.txt
+          grep -a -E 'ROUGE|verts|ECHEC' prives/lettering-selftest.log | grep -a -v -E '/(Users|home|private|var|tmp|runner)/' | cut -c1-200 | tail -40 | tee mesures/lettering-selftest.txt
+          exit 0
+
+      - name: Le bilan
+        if: ${{ always() }}
+        run: |
+          { echo "### Bilan ${{ matrix.systeme }}"; echo '```'; cat mesures/bilan.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          for f in mesures/*-echecs.txt mesures/lettering-selftest.txt mesures/editeur.txt mesures/lettering.txt; do
+            [ -s "$f" ] || continue
+            { echo "#### $(basename "$f" .txt)"; echo '```'; head -40 "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
