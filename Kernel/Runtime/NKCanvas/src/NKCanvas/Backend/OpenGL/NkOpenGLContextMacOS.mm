@@ -18,6 +18,13 @@
 #import <AppKit/AppKit.h>
 #import <OpenGL/OpenGL.h>
 
+// (18/12/2026, unkeny-ci-1) NSOpenGL* est declare obsolete depuis macOS 10.14 (40 avertissements -Wdeprecated-declarations
+// comptes par la CI, run 50305139958 ; 8 lus dans le journal, tous dans ce fichier : NSOpenGLPixelFormat, NSOpenGLPFA*,
+// NSOpenGLContext ; les autres sont supposes ici, la CI suivante le prouve par 0 avertissement). Le dorsal OpenGL du Mac est
+// VOULU (option --backend=opengl, Metal reste le defaut) et l'API fonctionne : on ne la remplace pas, on dit ici qu'on la
+// connait. Seul ce fichier est concerne ; le jour ou le dorsal OpenGL quitte le Mac, ce bloc part avec lui.
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
 #define NK_GL_LOG(...) logger.Infof("[NkOpenGL/NSGL] " __VA_ARGS__)
 #define NK_GL_ERR(...) logger.Errorf("[NkOpenGL/NSGL] " __VA_ARGS__)
 

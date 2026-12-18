@@ -182,6 +182,8 @@ jobs:
             # (18/12, unkeny-ci-1) Les lignes de DETAIL (6 espaces puis « (id) ») des seuls bancs rouges : les valeurs lues,
             # pour donner la cause d'un rouge sans le deviner. Aucun chemin de machine, 60 lignes au plus.
             [ "$ec" -eq 0 ] || grep -a -E '^      \([a-z0-9]+\) ' "prives/$nom.log" | grep -a -v -E '/(Users|home|private|var|tmp|runner)/' | cut -c1-260 | head -60 > "mesures/$nom-details.txt"
+            # (18/12) Le resume d'etape n'est lisible par aucune API : on l'imprime AUSSI dans le journal de l'etape.
+            [ ! -s "mesures/$nom-details.txt" ] || { echo "--- details $nom"; cat "mesures/$nom-details.txt"; }
           }
           banc selftest 900 "X=1" -- --selftest
           banc scenes 900 "X=1" -- --banc-scenes
