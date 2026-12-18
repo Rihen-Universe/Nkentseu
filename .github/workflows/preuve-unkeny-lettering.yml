@@ -198,7 +198,7 @@ jobs:
           export NK_UNKENY_DOSSIER_UTILISATEUR="$RUNNER_TEMP/profil-unkeny"
           mkdir -p "$NK_UNKENY_DOSSIER_UTILISATEUR"
           # (18/12/2026, unkeny-ci-4) Les bancs lances sous une mutation : leurs rouges sont la preuve attendue.
-          CONTRE_EPREUVES="releve-lourd-ancien clavier-position clavier-minuscules entrees-projet-position plateforme-course-modifiee processus-etat-brut processus-env-reste film-sans-preparation"
+          CONTRE_EPREUVES="releve-lourd-ancien clavier-position clavier-minuscules entrees-projet-position plateforme-course-modifiee processus-etat-brut processus-env-reste film-sans-preparation film-ia-flottante terminal-avant-invite"
           # banc <nom> <delai s> <variables NK_...> -- <arguments>
           banc() {
             nom="$1"; delai="$2"; vars="$3"; shift 4
@@ -267,6 +267,18 @@ jobs:
           banc processus 300 "NK_BANC_PROCESSUS=1" -- --banc-livraison
           banc processus-etat-brut 300 "NK_BANC_PROCESSUS=1 NK_WS_MUTATION=processus-etat-brut" -- --banc-livraison
           banc processus-env-reste 300 "NK_BANC_PROCESSUS=1 NK_WS_MUTATION=processus-env-reste" -- --banc-livraison
+          # (18/12/2026, unkeny-ci-5) Le film : l'enfant a son dossier IA et la place de l'IA imposee (--ia=onglet). Sa
+          # CONTRE-EPREUVE, ROUGE attendu : la fenetre IA flottante, le defaut d'un poste neuf, posee sur la vue (fa2 fa4 fc1
+          # fc2, les rouges du run 50367260610 ; rouge aussi sous Windows, en DX11 comme en OpenGL).
+          banc film-ia-flottante 900 "NK_WS_MUTATION=film-ia-flottante" -- --banc-film
+          # Le terminal seul (d2 : la ligne est tapee APRES l'invite du shell). Sa CONTRE-EPREUVE, Linux seulement : taper
+          # avant l'invite, d2 ROUGE sous dash (l'echo vient du noyau, avant l'invite), l'ecran « $ nkentseu ¦ $ » du run
+          # 50367260610. Sous Mac, /bin/sh est bash et sa ligne d'edition renvoie la commande apres l'invite : d2 y etait
+          # vert sans attendre, la contre-epreuve n'y refuterait rien.
+          banc terminal 300 "X=1" -- --banc-terminal
+          if [ "${{ matrix.systeme }}" = linux ]; then
+            banc terminal-avant-invite 300 "NK_TERMINAL_MUTATION=taper-avant-invite" -- --banc-terminal
+          fi
           exit 0
 
       # ---------------------------------------------------------------- 2. NKLettering
