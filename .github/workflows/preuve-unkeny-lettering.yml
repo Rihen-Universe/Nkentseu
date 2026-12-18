@@ -197,13 +197,25 @@ jobs:
           # lui, (n5) « ecrit 0 » ROUGE ; avec lui, selftest 2 229/0.
           export NK_UNKENY_DOSSIER_UTILISATEUR="$RUNNER_TEMP/profil-unkeny"
           mkdir -p "$NK_UNKENY_DOSSIER_UTILISATEUR"
+          # (18/12/2026, unkeny-ci-4) Les bancs lances sous une mutation : leurs rouges sont la preuve attendue.
+          CONTRE_EPREUVES="releve-lourd-ancien clavier-position clavier-minuscules entrees-projet-position plateforme-course-modifiee processus-etat-brut processus-env-reste film-sans-preparation"
           # banc <nom> <delai s> <variables NK_...> -- <arguments>
           banc() {
             nom="$1"; delai="$2"; vars="$3"; shift 4
             env $vars $PREF perl -e 'alarm shift; exec @ARGV' "$delai" "$EDITEUR" "$@" > "prives/$nom.log" 2>&1
             code=$?
             ok=$(grep -a -c '\[ OK \]' "prives/$nom.log"); ec=$(grep -a -c '\[ECHEC\]' "prives/$nom.log")
-            echo "BANC $nom : code $code, OK $ok, ECHEC $ec" | tee -a mesures/bilan.txt
+            # (18/12/2026, unkeny-ci-4) Les essais qui ne PEUVENT pas se juger sur ce runner (« [ ?? ] ... INDETERMINE
+            # (raison) », ws4 sans NKCode par exemple) sont comptes A PART et listes, jamais comptes verts. Et une
+            # CONTRE-EPREUVE le dit sur sa ligne : ses rouges sont attendus (au run 50354922713, les rouges attendus de
+            # entrees-projet-position, tt3 eb2..., et de plateforme-course-modifiee, pl7, ont ete lus comme des defauts).
+            ap=$(grep -a -c '\[ ?? \]' "prives/$nom.log")
+            case " $CONTRE_EPREUVES " in
+              *" $nom "*) role=" (CONTRE-EPREUVE : ses rouges sont attendus ; tout vert serait le defaut)" ;;
+              *) role="" ;;
+            esac
+            echo "BANC $nom : code $code, OK $ok, ECHEC $ec, A PART $ap$role" | tee -a mesures/bilan.txt
+            grep -a '\[ ?? \]' "prives/$nom.log" | grep -a -v -E '/(Users|home|private|var|tmp|runner)/' | cut -c1-200 | head -20
             # Seules les lignes d'echec sortent, sans chemin de machine ni nom de personne.
             # (18/12, unkeny-ci-2) TOUS les rouges dans le journal (150 au plus ; avant : 40, le selftest en a 77) ; le
             # resume d'etape en garde 40 (plus bas).
@@ -247,6 +259,14 @@ jobs:
           # course modifiee (un saut un pas plus tard) ; elle prouve, sur chaque systeme, que la comparaison voit un ecart.
           banc plateforme 300 "X=1" -- --banc-plateforme
           banc plateforme-course-modifiee 300 "NK_WS_MUTATION=pl7-course-modifiee" -- --banc-plateforme
+          # (18/12/2026, unkeny-ci-4) Le lanceur de programme de l'editeur : (lp1) « exit 3 » rend 3 (pclose rendait l'etat
+          # de wait : le « code 256 » du film), (lp2) les variables de l'enfant ne restent pas dans l'editeur. Ses deux
+          # CONTRE-EPREUVES, ROUGES attendus : l'ancien code de sortie (lp1 rouge), l'ancien environnement (lp2 rouge).
+          # Le film en OpenGL (Linux, Mac) : sa CONTRE-EPREUVE, ROUGE attendu, rien n'est demande au dorsal (fa0 a fc2).
+          banc film-sans-preparation 900 "NK_WS_MUTATION=film-sans-preparation" -- --banc-film
+          banc processus 300 "NK_BANC_PROCESSUS=1" -- --banc-livraison
+          banc processus-etat-brut 300 "NK_BANC_PROCESSUS=1 NK_WS_MUTATION=processus-etat-brut" -- --banc-livraison
+          banc processus-env-reste 300 "NK_BANC_PROCESSUS=1 NK_WS_MUTATION=processus-env-reste" -- --banc-livraison
           exit 0
 
       # ---------------------------------------------------------------- 2. NKLettering
