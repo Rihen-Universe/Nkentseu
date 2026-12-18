@@ -106,13 +106,15 @@ jobs:
           ouvrir Applications/UnkenyEditor UnkenyEditor CLE_UNKENYEDITOR
           ouvrir Applications/UnkenyPlayer UnkenyPlayer CLE_UNKENYPLAYER
 
-      # NKLettering est PUBLIC mais porte `update = none` : on l'ouvre ici, sans cle.
-      - name: NKLettering (depot public, ouvert a la main)
-        run: |
-          set -eu
-          git submodule init -- Applications/NKLettering > /dev/null
-          git submodule update --init --checkout -- Applications/NKLettering > /dev/null 2>&1 || { echo "::error::NKLettering illisible"; exit 1; }
-          echo "NKLettering : $(git -C Applications/NKLettering rev-parse --short HEAD)"
+      # 18/12/2026, coordinateur : étape RETIRÉE (gardée en commentaire). NKLettering est PRIVÉ, et ce dépôt n'a pas
+      # de clé pour l'ouvrir (run 50293940302 : « NKLettering illisible » sur les trois systèmes). Ses 192 essais se
+      # rejouent par son propre workflow, `paquets` du dépôt NKLettering (192/192 le 16/12 sur les trois systèmes).
+      # - name: NKLettering (depot public, ouvert a la main)
+      #   run: |
+      #     set -eu
+      #     git submodule init -- Applications/NKLettering > /dev/null
+      #     git submodule update --init --checkout -- Applications/NKLettering > /dev/null 2>&1 || { echo "::error::NKLettering illisible"; exit 1; }
+      #     echo "NKLettering : $(git -C Applications/NKLettering rev-parse --short HEAD)"
 
       - name: Version de Jenga exigee
         id: jenga-version
@@ -184,7 +186,9 @@ jobs:
           exit 0
 
       # ---------------------------------------------------------------- 2. NKLettering
+      # Étape gardée mais SAUTÉE (même raison que plus haut : NKLettering n'est pas ouvert ici).
       - name: NKLettering (Release) et son selftest
+        if: ${{ false }}
         run: |
           set +e
           t0=$(date +%s)
