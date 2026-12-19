@@ -371,6 +371,46 @@ TEST_CASE(NKConverseService, DefautsDesApplications) {
 	Finir(r);
 }
 
+// ── 9. (19/12/2026, ilyana-partout-3) Le défaut local que le panneau IA du kit reçoit (NkAiConnexionServices) ──────
+TEST_CASE(NKConverseService, DefautLocalDuKit) {
+	const NkString r = Preparer("defaut_kit");
+	NkString m, a, p;
+	// a. Magasin vide : rien, l'application garde son modèle.
+	ASSERT_FALSE(NkIaDefautLocal(m, a, p));
+	ASSERT_TRUE(m.Empty() && a.Empty() && p.Empty());
+	// b. Un défaut servi par Ollama : son nom, sans adresse (celle d'Ollama reste à l'application).
+	const char *hex = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+	const NkString o = J(r, "ollama");
+	Ecrire(J(J(o, "blobs"), (NkString("sha256-") + hex).CStr()), "abc");
+	Ecrire(J(J(J(J(J(o, "manifests"), "registry.ollama.ai"), "library"), "qwen-faux"), "7b"),
+		   (NkString("{\"layers\":[{\"mediaType\":\"application/vnd.ollama.image.model\",\"digest\":\"sha256:") + hex +
+			"\",\"size\":3}]}")
+			   .CStr());
+	ASSERT_TRUE(NkIaEcrireDefaut(NkString("qwen-faux:7b")));
+	ASSERT_TRUE(NkIaDefautLocal(m, a, p));
+	ASSERT_TRUE(Egal(m, "qwen-faux:7b") && Egal(p, "ollama") && a.Empty());
+	// c. Ilyana (notre moteur), NKIa introuvable : rien (le kit garde le modèle d'avant).
+	ASSERT_TRUE(Declarer(r, "ilyana", 100));
+	ASSERT_TRUE(NkIaEcrireDefaut(NkString("ilyana")));
+	env::SetEnvVar("NK_IA_COMMANDE", J(r, "absent.exe").CStr());
+	ASSERT_FALSE(NkIaDefautLocal(m, a, p));
+	// d. NKIa trouvé, service arrêté : « a-lancer », au port de notre service.
+	const NkString faux = J(r, "NKIa_faux.exe");
+	Ecrire(faux, "seule sa présence compte ici");
+	env::SetEnvVar("NK_IA_COMMANDE", faux.CStr());
+	ASSERT_TRUE(NkIaDefautLocal(m, a, p));
+	ASSERT_TRUE(Egal(m, "ilyana:latest") && Egal(p, "a-lancer") && Egal(a, "http://127.0.0.1:11488"));
+	// e. Le service tourne : son adresse ; une adresse hors de 127.0.0.1 n'est jamais crue.
+	env::SetEnvVar("NK_IA_SERVICE", "http://127.0.0.1:11999");
+	ASSERT_TRUE(NkIaDefautLocal(m, a, p));
+	ASSERT_TRUE(Egal(p, "service") && Egal(a, "http://127.0.0.1:11999"));
+	env::SetEnvVar("NK_IA_SERVICE", "http://192.168.1.20:11488");
+	ASSERT_TRUE(NkIaDefautLocal(m, a, p));
+	ASSERT_TRUE(Egal(p, "a-lancer"));
+	env::SetEnvVar("NK_IA_SERVICE", "");
+	Finir(r);
+}
+
 // ── 7. L'isolement des bancs : un dossier de réglages à part, sans NK_IA_MODELES => un magasin JETABLE ──────
 TEST_CASE(NKConverseService, IsolementDesBancs) {
 	const NkString r = Preparer("isolement");

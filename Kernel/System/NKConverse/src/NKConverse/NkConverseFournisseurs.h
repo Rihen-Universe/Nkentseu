@@ -609,6 +609,45 @@ namespace nkentseu::converse {
 		return g;
 	}
 
+	/// (19/12/2026, ilyana-partout-3) LE DÉFAUT LOCAL POUR LE PANNEAU IA DU KIT. Le kit ne dépend pas de NKConverse :
+	/// l'application pose `&converse::NkIaDefautLocal` dans NkAiConnexionServices::defautLocal (signature EXACTE ;
+	/// NkAiConnexionBrancherConverse le fait). Vrai si le magasin a un défaut que l'application peut joindre :
+	///   - « ollama »   : servi par Ollama ; `adresse` VIDE (l'application garde son adresse d'Ollama) ;
+	///   - « service »  : notre moteur (Ilyana), le service tourne ; `adresse` = la sienne (protocole d'Ollama) ;
+	///   - « a-lancer » : notre moteur, service arrêté mais NKIa trouvé ; `adresse` = le port de notre service, que
+	///                    l'application lance au premier envoi (NkIaLancerService, NkAiConnexionServices::lancerService).
+	/// Faux sinon (pas de défaut, ou notre moteur sans NKIa) : l'application garde son modèle d'avant.
+	/// Contre-épreuve : NK_IA_MAGASIN_MUTATION=sans-defaut-local (le défaut n'est jamais vu).
+	inline bool NkIaDefautLocal(NkString &modele, NkString &adresse, NkString &protocole) {
+		modele = NkString();
+		adresse = NkString();
+		protocole = NkString();
+		NkIaIsolerMagasin(NkIaDossier()); // un banc (NK_IA_DOSSIER jetable) ne voit jamais le magasin réel
+		nkentseu::NkVector<NkIaModele> ms;
+		NkIaChercherModeles(ms);
+		const NkString d = magasindetail::Mutation("sans-defaut-local") ? NkString() : NkIaModeleParDefaut(ms);
+		if (d.Empty())
+			return false;
+		if (ms[static_cast<usize>(NkIaTrouverModele(ms, d.CStr()))].moteur == "ollama") {
+			modele = d;
+			protocole = NkString("ollama");
+			return true;
+		}
+		const NkString service = NkIaServiceAdresse();
+		if (!service.Empty()) {
+			modele = d;
+			adresse = service;
+			protocole = NkString("service");
+			return true;
+		}
+		if (NkIaCommandeNKIa().Empty())
+			return false;
+		modele = d;
+		adresse = NkString("http://127.0.0.1:11488");
+		protocole = NkString("a-lancer");
+		return true;
+	}
+
 	/// Pose le modele par defaut du MAGASIN dans les fournisseurs lus (Rodolf, 19/12 : Ilyana « par defaut dans tout
 	/// nos applications »). Rien ne casse :
 	///   - pas de defaut dans le magasin : rien ne change (l'application garde son modele) ;
