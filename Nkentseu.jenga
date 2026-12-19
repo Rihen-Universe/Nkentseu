@@ -679,6 +679,10 @@ with workspace("Nkentseu", location="."):
     # NKMission (11/12/2026) : registre des missions de l'atelier d'agents, commande nkmission et ses bancs.
     with includeprive("Kernel/AI/NKMission/NKMission.jenga"):
         pass
+    # NKAgency (19/12/2026) : l'atelier d'agents, lot 1 (le tableau des missions, relu dans le registre de NKMission).
+    # Dossier local prive ; absent, includeprive() ne fait rien. Sans NKEditorKit ni NKMission, il est retire en cascade.
+    with includeprive("Applications/NKAgency/NKAgency.jenga"):
+        pass
 
     with includeprive("Kernel/AI/Applications/NKTensorDemo/NKTensorDemo.jenga"):
         pass
