@@ -103,3 +103,7 @@
 	path = Kernel/AnimaAtelier
 	url = https://github.com/Rihen-Universe/NKAnimaAtelier.git
 	update = none
+[submodule "Applications/NKAgency"]
+	path = Applications/NKAgency
+	url = https://github.com/Rihen-Universe/NKAgencyApp.git
+	update = none
