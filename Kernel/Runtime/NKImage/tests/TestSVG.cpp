@@ -1964,6 +1964,120 @@ static void TestGraisse() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// (19/12/2026, unkeny-alpha3-2) LES POINTS CARDINAUX D'UN CERCLE SONT COUVERTS COMME LE RESTE DU BORD
+// -----------------------------------------------------------------------------
+// L'embleme d'Unkeny (un anneau au trait) restait a 80-95 % d'opacite aux points cardinaux, a 45 px, alors que son
+// bord y tombe sur la limite des pixels. Ici chaque cercle est pose pour que ses bords croisent les axes SUR une limite
+// de pixels : le pixel qui touche l'axe y est donc entierement dedans (ou dehors), et le sur-echantillonnage du codec
+// (2 sous-lignes) y est exact. La reference est la GEOMETRIE seule : 16 x 16 echantillons par pixel, rien du codec.
+// Le juge : le plus grand ecart, aux quatre points cardinaux, entre le codec et cette couverture exacte.
+// ─────────────────────────────────────────────────────────────────────────────
+namespace {
+
+	/// La couverture EXACTE (0..255) du pixel (px,py) par la couronne de centre (cx,cy), rayons ri (0 : un disque) a re,
+	/// en pixels : 16 x 16 echantillons.
+	int32 CouvertureCouronne(int32 px, int32 py, float32 cx, float32 cy, float32 ri, float32 re) {
+		int32 dedans = 0;
+		for (int32 j = 0; j < 16; ++j) {
+			for (int32 i = 0; i < 16; ++i) {
+				const float32 x = (float32)px + ((float32)i + 0.5f) / 16.f - cx;
+				const float32 y = (float32)py + ((float32)j + 0.5f) / 16.f - cy;
+				const float32 d2 = x * x + y * y;
+				if (d2 <= re * re && d2 >= ri * ri)
+					++dedans;
+			}
+		}
+		return (dedans * 255 + 128) / 256;
+	}
+
+	struct EcartCardinal {
+			int32 pire = -1; ///< le plus grand |codec - exact| (0..255) ; -1 : aucun pixel juge
+			int32 x = 0, y = 0, codec = 0, exact = 0;
+			int32 pixels = 0; ///< pixels juges
+	};
+
+	int32 Plancher(float32 v) {
+		const int32 i = (int32)v;
+		return ((float32)i > v) ? i - 1 : i;
+	}
+
+	/// Aux QUATRE points cardinaux : les pixels de la bande du bord (de re vers l'interieur, 3 pixels au plus) sur les
+	/// colonnes (ou rangees) qui encadrent l'axe ; le plus grand ecart au codec.
+	EcartCardinal EcartAuxCardinaux(const NkImage &im, float32 cx, float32 cy, float32 ri, float32 re) {
+		EcartCardinal e;
+		const float32 bande = (re - ri) < 3.f ? (re - ri) : 3.f;
+		auto juger = [&](int32 x, int32 y) {
+			const int32 a = AlphaDe(im, x, y);
+			const int32 r = CouvertureCouronne(x, y, cx, cy, ri, re);
+			const int32 d = a > r ? a - r : r - a;
+			++e.pixels;
+			if (d > e.pire) {
+				e.pire = d;
+				e.x = x;
+				e.y = y;
+				e.codec = a;
+				e.exact = r;
+			}
+		};
+		const int32 a0 = Plancher(cx - 1.f), a1 = Plancher(cx + 1.f - 1e-3f);	 // colonnes de part et d'autre de l'axe vertical
+		const int32 b0 = Plancher(cy - 1.f), b1 = Plancher(cy + 1.f - 1e-3f);	 // rangees de part et d'autre de l'axe horizontal
+		for (int32 t = Plancher(cy - re); t <= Plancher(cy - re + bande - 1e-3f); ++t) // en haut
+			for (int32 x = a0; x <= a1; ++x)
+				juger(x, t);
+		for (int32 t = Plancher(cy + re - bande); t <= Plancher(cy + re - 1e-3f); ++t) // en bas
+			for (int32 x = a0; x <= a1; ++x)
+				juger(x, t);
+		for (int32 t = Plancher(cx - re); t <= Plancher(cx - re + bande - 1e-3f); ++t) // a gauche
+			for (int32 y = b0; y <= b1; ++y)
+				juger(t, y);
+		for (int32 t = Plancher(cx + re - bande); t <= Plancher(cx + re - 1e-3f); ++t) // a droite
+			for (int32 y = b0; y <= b1; ++y)
+				juger(t, y);
+		return e;
+	}
+
+	void JugerCardinaux(const char *nom, const char *svg, int32 cote, float32 cx, float32 cy, float32 ri, float32 re) {
+		NkImage im = Decoder(svg, cote, cote);
+		const EcartCardinal e = im.IsValid() ? EcartAuxCardinaux(im, cx, cy, ri, re) : EcartCardinal{};
+		const NkString det = NkString::Format("%d pixels juges ; pire ecart %d (sur 255) au pixel (%d,%d) : codec %d, exact %d",
+											  e.pixels, e.pire, e.x, e.y, e.codec, e.exact);
+		Verifier(nom, im.IsValid() && e.pixels > 0 && e.pire >= 0 && e.pire <= 8, det.CStr());
+	}
+
+} // namespace
+
+static void TestCerclesCardinaux() {
+	std::printf("\n== LES POINTS CARDINAUX D'UN CERCLE (unkeny-alpha3-2) ==\n");
+	// (a) un anneau au trait, a l'echelle 1 : couronne de 18 a 22 px autour de (32,32).
+	JugerCardinaux("K1. un anneau au trait (r 20, trait 4, echelle 1) couvre ses points cardinaux comme la geometrie",
+				   "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\">"
+				   "<circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"4\"/></svg>",
+				   64, 32.f, 32.f, 18.f, 22.f);
+	// (b) le meme anneau a l'echelle de l'embleme (viewBox 100, rendu a 45 px) : centre au MILIEU d'un pixel (22,5),
+	//     couronne de 18,5 a 20,5 px ; en unites du dessin : r = 19,5 / 0,45, trait 2 / 0,45.
+	JugerCardinaux("K2. le meme anneau a l'echelle de l'embleme (viewBox 100 rendu a 45 px)",
+				   "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"45\" height=\"45\" viewBox=\"0 0 100 100\">"
+				   "<circle cx=\"50\" cy=\"50\" r=\"43.333333\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"4.444444\"/></svg>",
+				   45, 22.5f, 22.5f, 18.5f, 20.5f);
+	// (c) un disque plein.
+	JugerCardinaux("K3. un disque plein (r 20) couvre ses points cardinaux comme la geometrie",
+				   "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\">"
+				   "<circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#ffffff\"/></svg>",
+				   64, 32.f, 32.f, 0.f, 20.f);
+	// (d) le meme disque fait de deux ARCS (la commande A d'un chemin).
+	JugerCardinaux("K4. un disque fait de deux arcs (commande A) couvre ses points cardinaux",
+				   "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\">"
+				   "<path d=\"M12,32 A20,20 0 0 1 52,32 A20,20 0 0 1 12,32 Z\" fill=\"#ffffff\"/></svg>",
+				   64, 32.f, 32.f, 0.f, 20.f);
+	// (e) un anneau fait de deux arcs, au trait.
+	JugerCardinaux("K5. un anneau fait de deux arcs, au trait, couvre ses points cardinaux",
+				   "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\">"
+				   "<path d=\"M12,32 A20,20 0 0 1 52,32 A20,20 0 0 1 12,32 Z\" fill=\"none\" stroke=\"#ffffff\" "
+				   "stroke-width=\"4\"/></svg>",
+				   64, 32.f, 32.f, 18.f, 22.f);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // CE QUE LE CODEC SAUTE : il doit le DIRE, une fois par nom
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestNonGere() {
@@ -2056,6 +2170,7 @@ int TestSVG_Run() {
 	TestAlignements();
 	TestGraisse();
 	TestNonGere();
+	TestCerclesCardinaux(); // (19/12/2026, unkeny-alpha3-2)
 	TestTemoinCroise();
 	std::printf("\n===== SVG : %d / %d =====\n", gPass, gTotal);
 	return (gPass == gTotal) ? 0 : 1;

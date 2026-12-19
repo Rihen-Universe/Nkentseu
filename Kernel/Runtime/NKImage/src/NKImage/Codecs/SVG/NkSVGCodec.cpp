@@ -926,8 +926,13 @@ namespace nkentseu {
 
 		/// Flatten cubique Bezier par subdivision adaptative (De Casteljau).
 		/// Tolerance flatness = 0.5 px max d'erreur.
+		/// (19/12/2026, unkeny-alpha3-2) `profondeurMin` : la courbe est coupee AU MOINS 2^profondeurMin fois, meme si elle
+		/// parait deja plate (0, le defaut : la regle d'avant, inchangee). Les cercles, les ellipses et les arcs s'en servent
+		/// (kProfondeurQuartDeTour) : la tolerance est en unites du DESSIN, avant la mise a l'echelle de la sortie ; un cercle
+		/// de rayon 20 sortait en segments de 11 degres, et pres d'un point cardinal la corde rentrait jusqu'a 0,07 px dans le
+		/// pixel qui touche l'axe (couvert a 94 % au lieu de 100 %, temoin K3 de TestSVG.cpp).
 		void FlattenCubic(PathBuilder &pb, float32 x0, float32 y0, float32 x1, float32 y1, float32 x2, float32 y2,
-						  float32 x3, float32 y3, int32 depth = 0) noexcept {
+						  float32 x3, float32 y3, int32 depth = 0, int32 profondeurMin = 0) noexcept {
 			constexpr float32 kTol2 = 0.25f; // (0.5 px)^2
 			constexpr int32 kMaxDepth = 12;
 			if (depth >= kMaxDepth) {
@@ -939,7 +944,7 @@ namespace nkentseu {
 			const float32 d1 = std::fabs((x1 - x3) * dy - (y1 - y3) * dx);
 			const float32 d2 = std::fabs((x2 - x3) * dy - (y2 - y3) * dx);
 			const float32 len2 = dx * dx + dy * dy;
-			if ((d1 + d2) * (d1 + d2) <= kTol2 * len2) {
+			if (depth >= profondeurMin && (d1 + d2) * (d1 + d2) <= kTol2 * len2) {
 				pb.LineTo(x3, y3);
 				return;
 			}
@@ -950,9 +955,16 @@ namespace nkentseu {
 			const float32 x012 = (x01 + x12) * 0.5f, y012 = (y01 + y12) * 0.5f;
 			const float32 x123 = (x12 + x23) * 0.5f, y123 = (y12 + y23) * 0.5f;
 			const float32 xC = (x012 + x123) * 0.5f, yC = (y012 + y123) * 0.5f;
-			FlattenCubic(pb, x0, y0, x01, y01, x012, y012, xC, yC, depth + 1);
-			FlattenCubic(pb, xC, yC, x123, y123, x23, y23, x3, y3, depth + 1);
+			FlattenCubic(pb, x0, y0, x01, y01, x012, y012, xC, yC, depth + 1, profondeurMin);
+			FlattenCubic(pb, xC, yC, x123, y123, x23, y23, x3, y3, depth + 1, profondeurMin);
 		}
+
+		/// (19/12/2026, unkeny-alpha3-2) La profondeur minimale d'un QUART DE TOUR de cercle ou d'ellipse : 2^5 = 32 segments
+		/// de 2,8 degres (128 par cercle). A 0,75 px d'un point cardinal, la corde ne s'ecarte plus du cercle que de 0,005 px, et
+		/// la fleche reste sous 0,1 px jusqu'a 300 px de rayon ; au-dela, la regle de tolerance d'avant prend le relais.
+		constexpr int32 kProfondeurQuartDeTour = 5;
+		/// Le pas d'angle d'un arc (la commande A) : pi / 64, comme un quart de tour coupe a kProfondeurQuartDeTour.
+		constexpr float32 kPasArc = 0.04908738521234052f;
 
 		/// Flatten quadratique Bezier (eleve en cubique : c1 = p0+2/3(p1-p0), c2 = p2+2/3(p1-p2)).
 		void FlattenQuad(PathBuilder &pb, float32 x0, float32 y0, float32 x1, float32 y1, float32 x2,
@@ -1024,6 +1036,16 @@ namespace nkentseu {
 				return;
 			const float32 dt = dtheta / (float32)nSegs;
 			const float32 t = (4.f / 3.f) * std::tan(dt * 0.25f);
+			// (19/12/2026, unkeny-alpha3-2) chaque morceau d'arc coupe au moins en pas de kPasArc (pi / 64), comme les cercles
+			// (voir kProfondeurQuartDeTour) : un quart de tour donne 32 segments, un arc plus court d'autant moins.
+			int32 profondeurArc = 0;
+			{
+				float32 pas = dt < 0.f ? -dt : dt;
+				while (pas > kPasArc * 1.001f && profondeurArc < kProfondeurQuartDeTour) { // 1,001 : l'arrondi d'un quart exact
+					pas *= 0.5f;
+					++profondeurArc;
+				}
+			}
 			float32 cxLast = x1, cyLast = y1;
 			for (int32 i = 0; i < nSegs; ++i) {
 				const float32 a0 = theta1 + dt * (float32)i;
@@ -1036,7 +1058,7 @@ namespace nkentseu {
 				const float32 c1y = sinA * (rx * (ca0 - t * sa0)) + cosA * (ry * (sa0 + t * ca0)) + cy;
 				const float32 c2x = cosA * (rx * (ca1 + t * sa1)) - sinA * (ry * (sa1 - t * ca1)) + cx;
 				const float32 c2y = sinA * (rx * (ca1 + t * sa1)) + cosA * (ry * (sa1 - t * ca1)) + cy;
-				FlattenCubic(pb, cxLast, cyLast, c1x, c1y, c2x, c2y, ex, ey);
+				FlattenCubic(pb, cxLast, cyLast, c1x, c1y, c2x, c2y, ex, ey, 0, profondeurArc);
 				cxLast = ex;
 				cyLast = ey;
 			}
@@ -1857,11 +1879,13 @@ namespace nkentseu {
 			s2.style = st.style;
 			PathBuilder pb(s2);
 			const float32 k = 0.5522847498307933f;
+			// (19/12/2026, unkeny-alpha3-2) chaque quart coupe au moins a kProfondeurQuartDeTour (32 segments).
+			constexpr int32 p = kProfondeurQuartDeTour;
 			pb.StartContour(cx - r, cy);
-			FlattenCubic(pb, cx - r, cy, cx - r, cy - r * k, cx - r * k, cy - r, cx, cy - r);
-			FlattenCubic(pb, cx, cy - r, cx + r * k, cy - r, cx + r, cy - r * k, cx + r, cy);
-			FlattenCubic(pb, cx + r, cy, cx + r, cy + r * k, cx + r * k, cy + r, cx, cy + r);
-			FlattenCubic(pb, cx, cy + r, cx - r * k, cy + r, cx - r, cy + r * k, cx - r, cy);
+			FlattenCubic(pb, cx - r, cy, cx - r, cy - r * k, cx - r * k, cy - r, cx, cy - r, 0, p);
+			FlattenCubic(pb, cx, cy - r, cx + r * k, cy - r, cx + r, cy - r * k, cx + r, cy, 0, p);
+			FlattenCubic(pb, cx + r, cy, cx + r, cy + r * k, cx + r * k, cy + r, cx, cy + r, 0, p);
+			FlattenCubic(pb, cx, cy + r, cx - r * k, cy + r, cx - r, cy + r * k, cx - r, cy, 0, p);
 			pb.Close();
 			ApplyTransform(s2, st.xform);
 			shapes.PushBack(std::move(s2));
@@ -1881,11 +1905,13 @@ namespace nkentseu {
 			s2.style = st.style;
 			PathBuilder pb(s2);
 			const float32 k = 0.5522847498307933f;
+			// (19/12/2026, unkeny-alpha3-2) chaque quart coupe au moins a kProfondeurQuartDeTour (32 segments).
+			constexpr int32 p = kProfondeurQuartDeTour;
 			pb.StartContour(cx - rx, cy);
-			FlattenCubic(pb, cx - rx, cy, cx - rx, cy - ry * k, cx - rx * k, cy - ry, cx, cy - ry);
-			FlattenCubic(pb, cx, cy - ry, cx + rx * k, cy - ry, cx + rx, cy - ry * k, cx + rx, cy);
-			FlattenCubic(pb, cx + rx, cy, cx + rx, cy + ry * k, cx + rx * k, cy + ry, cx, cy + ry);
-			FlattenCubic(pb, cx, cy + ry, cx - rx * k, cy + ry, cx - rx, cy + ry * k, cx - rx, cy);
+			FlattenCubic(pb, cx - rx, cy, cx - rx, cy - ry * k, cx - rx * k, cy - ry, cx, cy - ry, 0, p);
+			FlattenCubic(pb, cx, cy - ry, cx + rx * k, cy - ry, cx + rx, cy - ry * k, cx + rx, cy, 0, p);
+			FlattenCubic(pb, cx + rx, cy, cx + rx, cy + ry * k, cx + rx * k, cy + ry, cx, cy + ry, 0, p);
+			FlattenCubic(pb, cx, cy + ry, cx - rx * k, cy + ry, cx - rx, cy + ry * k, cx - rx, cy, 0, p);
 			pb.Close();
 			ApplyTransform(s2, st.xform);
 			shapes.PushBack(std::move(s2));
@@ -4583,13 +4609,21 @@ namespace nkentseu {
 					}
 
 					if (doMiter) {
-						// Triangles de miter des deux cotes (l'interieur est couvert par les quads).
-						const float32 tpX[3] = {vx + niX * hwPx, apX, vx + noX * hwPx};
-						const float32 tpY[3] = {vy + niY * hwPx, apY, vy + noY * hwPx};
-						PushPolyCCW(dst, tpX, tpY, 3);
-						const float32 tmX[3] = {vx - niX * hwPx, amX, vx - noX * hwPx};
-						const float32 tmY[3] = {vy - niY * hwPx, amY, vy - noY * hwPx};
-						PushPolyCCW(dst, tmX, tmY, 3);
+						// (19/12/2026, unkeny-alpha3-2) LA POINTE INCLUT LE SOMMET. Avant : deux triangles {coin, pointe,
+						// coin}, « l'interieur est couvert par les quads ». Faux du cote EXTERIEUR du virage : les deux
+						// quads s'arretent chacun sur une arete perpendiculaire a SON segment, et ces aretes se croisent AU
+						// SOMMET ; entre elles, du sommet jusqu'au bord, une fente en coin que rien ne couvrait (a 90 degres :
+						// un triangle de hw x hw / 2). Sur un cercle (un sommet tous les 11 degres), la fente traversait
+						// l'anneau a chaque sommet : 216 sur 255 au point cardinal d'un anneau au lieu de 255 (temoins K1, K2,
+						// K5 de TestSVG.cpp), et l'embleme d'Unkeny restait gris a ses points cardinaux. Ici un cerf-volant
+						// {sommet, coin, pointe, coin}, convexe, de chaque cote ; du cote interieur il tombe dans le
+						// recouvrement des quads (sans effet). Le biseau (plus bas) incluait deja le sommet.
+						const float32 tpX[4] = {vx, vx + niX * hwPx, apX, vx + noX * hwPx};
+						const float32 tpY[4] = {vy, vy + niY * hwPx, apY, vy + noY * hwPx};
+						PushPolyCCW(dst, tpX, tpY, 4);
+						const float32 tmX[4] = {vx, vx - niX * hwPx, amX, vx - noX * hwPx};
+						const float32 tmY[4] = {vy, vy - niY * hwPx, amY, vy - noY * hwPx};
+						PushPolyCCW(dst, tmX, tmY, 4);
 					} else {
 						// Bevel : comble le coin par un triangle de chaque cote vers le vertex.
 						const float32 tpX[3] = {vx + niX * hwPx, vx + noX * hwPx, vx};
