@@ -40,6 +40,15 @@
 #include "NKFileSystem/NkFile.h"
 #include "NKFileSystem/NkPath.h"
 #include "NKPlatform/NkEnv.h"
+// (19/12/2026, ilyana-partout-2) Le pid du service (service.txt) : windows.h passe par NkConverse.h, qui tient l'ordre
+// winsock2.h puis windows.h une seule fois pour tout le module.
+#include "NKConverse/NkConverse.h"
+#if !defined(_WIN32)
+	#include <errno.h>
+	#include <signal.h>
+	#include <sys/types.h>
+	#include <unistd.h>
+#endif
 
 namespace nkentseu::converse {
 
@@ -605,20 +614,32 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LE DÉFAUT
 	// ═══════════════════════════════════════════════════════════════════════
-	/// Le `defaut = ` de `<magasin utilisateur>/reglages.txt`, vide s'il n'y en a pas.
-	inline NkString NkIaDefautReglage() {
+	/// (19/12/2026, ilyana-partout-2) La valeur de `<cle> = ` dans `<fichier>` (texte maison `cle = valeur`, `#` en tête
+	/// de ligne = commentaire), vide si le fichier ou la clé manque. La PREMIÈRE occurrence gagne.
+	inline NkString NkIaLireValeur(const NkString &fichier, const char *cle) {
 		using namespace magasindetail;
-		const NkString f = Joindre(NkIaMagasinUtilisateur(), "reglages.txt");
-		if (!NkFile::Exists(f.CStr()))
+		if (!NkFile::Exists(fichier.CStr()))
 			return NkString();
 		NkVector<NkString> lignes;
-		Lignes(NkFile::ReadAllText(f.CStr()), lignes);
+		Lignes(NkFile::ReadAllText(fichier.CStr()), lignes);
 		for (usize i = 0; i < lignes.Size(); ++i) {
 			const NkString::SizeType eg = lignes[i].Find('=');
-			if (eg != NkString::npos && Rogner(lignes[i].SubStr(0, eg)) == "defaut")
+			if (eg != NkString::npos && Rogner(lignes[i].SubStr(0, eg)) == cle)
 				return Rogner(lignes[i].SubStr(eg + 1));
 		}
 		return NkString();
+	}
+
+	/// (19/12/2026, ilyana-partout-2) Un réglage du magasin : `<cle> = ` de `<magasin utilisateur>/reglages.txt`
+	/// (« defaut », « moteur.nkinfer », « moteur.nkinfer.format »...).
+	inline NkString NkIaReglageMagasin(const char *cle) {
+		return NkIaLireValeur(magasindetail::Joindre(NkIaMagasinUtilisateur(), "reglages.txt"), cle);
+	}
+
+	/// Le `defaut = ` de `<magasin utilisateur>/reglages.txt`, vide s'il n'y en a pas.
+	/// (19/12/2026, ilyana-partout-2) Par NkIaReglageMagasin : la même lecture, partagée (rien ne change pour « defaut »).
+	inline NkString NkIaDefautReglage() {
+		return NkIaReglageMagasin("defaut");
 	}
 
 	/// Le modèle par défaut (`nom:etiquette`), ou VIDE : l'application garde alors le sien. `pourquoi` dit d'où il vient.
@@ -764,6 +785,58 @@ namespace nkentseu::converse {
 		}
 		t = t + "defaut = " + nom + "\n";
 		return NkFile::WriteAllText(f.CStr(), t.CStr());
+	}
+
+	// ═══════════════════════════════════════════════════════════════════════
+	//  (19/12/2026, ilyana-partout-2) LE FICHIER DU SERVICE : service.txt
+	// ═══════════════════════════════════════════════════════════════════════
+	/// Le numéro du processus courant (NKIa servir l'écrit dans service.txt).
+	inline uint32 NkIaPidCourant() {
+#if defined(_WIN32)
+		return static_cast<uint32>(GetCurrentProcessId());
+#else
+		return static_cast<uint32>(getpid());
+#endif
+	}
+
+	/// Vrai si le processus `pid` tourne encore. Un service.txt laissé par un service TUÉ (qui n'a pas pu l'effacer)
+	/// porte un pid mort : les applications l'ignorent, au lieu d'activer « nos-modeles » sur un service absent.
+	/// Contre-épreuve : NK_IA_MAGASIN_MUTATION=pid-ignore (tout pid passe pour vivant).
+	inline bool NkIaProcessusVivant(uint32 pid) {
+		if (magasindetail::Mutation("pid-ignore"))
+			return true;
+		if (pid == 0u)
+			return false;
+#if defined(_WIN32)
+		HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, static_cast<DWORD>(pid));
+		if (!h)
+			return GetLastError() == ERROR_ACCESS_DENIED; // il existe, mais appartient à un autre compte
+		DWORD code = 0;
+		const BOOL lu = GetExitCodeProcess(h, &code);
+		CloseHandle(h);
+		return lu && code == STILL_ACTIVE;
+#else
+		return kill(static_cast<pid_t>(pid), 0) == 0 || errno == EPERM;
+#endif
+	}
+
+	/// Le chemin de `<magasin utilisateur>/service.txt`.
+	inline NkString NkIaFichierService() {
+		return magasindetail::Joindre(NkIaMagasinUtilisateur(), "service.txt");
+	}
+
+	/// Lit service.txt : `adresse = http://127.0.0.1:<port>` et `pid = <n>` (0 si la ligne manque). Faux sans fichier.
+	inline bool NkIaLireFichierService(NkString &adresse, uint32 &pid) {
+		const NkString f = NkIaFichierService();
+		adresse = NkString();
+		pid = 0u;
+		if (!NkFile::Exists(f.CStr()))
+			return false;
+		adresse = NkIaLireValeur(f, "adresse");
+		int64 p = 0;
+		if (magasindetail::LireEntier(NkIaLireValeur(f, "pid"), p) && p > 0)
+			pid = static_cast<uint32>(p);
+		return true;
 	}
 
 } // namespace nkentseu::converse

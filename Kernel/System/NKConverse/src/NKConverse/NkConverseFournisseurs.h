@@ -181,15 +181,51 @@ namespace nkentseu::converse {
 	/// `<AppData>/Nkentseu/IA` (Windows : %APPDATA%). `NK_IA_DOSSIER` le
 	/// deplace -- les bancs y posent un dossier temporaire et n'ecrivent RIEN
 	/// chez l'utilisateur.
-	inline NkString NkIaDossier() {
-		if (const char *d = std::getenv("NK_IA_DOSSIER"))
-			if (*d)
-				return NkString(d);
+	/// (19/12/2026, ilyana-partout-2) Le dossier de l'UTILISATEUR, sans NK_IA_DOSSIER : `<AppData>/Nkentseu/IA`.
+	inline NkString NkIaDossierUtilisateur() {
 		const nkentseu::NkPath base = nkentseu::NkDirectory::GetAppDataDirectory();
 		NkString b = base.ToString();
 		if (b.Empty())
 			b = nkentseu::NkDirectory::GetHomeDirectory().ToString();
 		return (nkentseu::NkPath(b.CStr()) / "Nkentseu" / "IA").ToString();
+	}
+	inline NkString NkIaDossier() {
+		if (const char *d = std::getenv("NK_IA_DOSSIER"))
+			if (*d)
+				return NkString(d);
+		return NkIaDossierUtilisateur();
+	}
+
+	/// (19/12/2026, ilyana-partout-2) L'ISOLEMENT DES BANCS. Un banc lit ses réglages dans un dossier à lui
+	/// (NK_IA_DOSSIER, ou le dossier qu'il passe à NkIaLireReglages) ; sans cette règle il aurait vu le magasin
+	/// RÉEL de la machine (Ilyana, son service), et un banc qui compte ses fournisseurs aurait rougi le jour où
+	/// Ilyana y entre. Règle : un dossier de réglages qui n'est pas celui de l'utilisateur, et pas de NK_IA_MODELES
+	/// => le magasin de l'utilisateur devient `<dossier>/modeles`, JETABLE, pour tout le processus (NK_IA_MODELES
+	/// est posé), et NK_IA_MODELES_PLUS, NK_IA_MODELE, NK_IA_SERVICE sont vidés. Un NK_IA_MODELES déjà posé (un banc
+	/// qui prépare son magasin) est respecté. Nos applications, elles, lisent le dossier de l'utilisateur : rien ne
+	/// change pour elles. Contre-épreuve : NK_IA_MAGASIN_MUTATION=sans-isolement.
+	inline void NkIaIsolerMagasin(const NkString &dossierReglages) {
+		if (magasindetail::Mutation("sans-isolement") || !magasindetail::Env("NK_IA_MODELES").Empty())
+			return;
+		auto Forme = [](const NkString &s) {
+			NkString o;
+			for (NkString::SizeType i = 0; i < s.Length(); ++i) {
+				char c = s[i] == '\\' ? '/' : s[i];
+				if (c >= 'A' && c <= 'Z')
+					c = static_cast<char>(c - 'A' + 'a');
+				o.Append(c);
+			}
+			while (o.Length() > 1 && o[o.Length() - 1] == '/')
+				o = o.SubStr(0, o.Length() - 1);
+			return o;
+		};
+		if (dossierReglages.Empty() || Forme(dossierReglages) == Forme(NkIaDossierUtilisateur()))
+			return;
+		const NkString m = (nkentseu::NkPath(dossierReglages.CStr()) / "modeles").ToString();
+		nkentseu::env::SetEnvVar("NK_IA_MODELES", m.CStr());
+		nkentseu::env::SetEnvVar("NK_IA_MODELES_PLUS", "");
+		nkentseu::env::SetEnvVar("NK_IA_MODELE", "");
+		nkentseu::env::SetEnvVar("NK_IA_SERVICE", "");
 	}
 
 	/// Un identifiant ne garde que [a-z0-9-] : il devient un nom de fichier.
@@ -496,21 +532,81 @@ namespace nkentseu::converse {
 	/// L'adresse de notre service de modeles (il parle le protocole d'Ollama), ou VIDE s'il ne tourne pas :
 	/// `NK_IA_SERVICE`, sinon la ligne `adresse = ` de `<magasin utilisateur>/service.txt`, que le service ecrit en
 	/// demarrant (NKIa servir). Toujours sur 127.0.0.1 : une autre adresse est ignoree.
+	/// (19/12/2026, ilyana-partout-2) La ligne `pid = ` de service.txt est VÉRIFIÉE : un service tué sans avoir pu
+	/// effacer son fichier ne passe plus pour vivant (NkIaProcessusVivant). Un fichier sans pid (écrit à la main) est
+	/// cru, comme avant.
 	inline NkString NkIaServiceAdresse() {
 		NkString a = magasindetail::Env("NK_IA_SERVICE");
 		if (a.Empty()) {
-			const NkString f = magasindetail::Joindre(NkIaMagasinUtilisateur(), "service.txt");
-			if (nkentseu::NkFile::Exists(f.CStr())) {
-				nkentseu::NkVector<NkString> lignes;
-				magasindetail::Lignes(nkentseu::NkFile::ReadAllText(f.CStr()), lignes);
-				for (usize i = 0; i < lignes.Size(); ++i) {
-					const NkString::SizeType eg = lignes[i].Find('=');
-					if (eg != NkString::npos && magasindetail::Rogner(lignes[i].SubStr(0, eg)) == "adresse")
-						a = magasindetail::Rogner(lignes[i].SubStr(eg + 1));
-				}
-			}
+			uint32 pid = 0u;
+			if (NkIaLireFichierService(a, pid) && pid != 0u && !NkIaProcessusVivant(pid))
+				a = NkString();
 		}
 		return a.StartsWith("http://127.0.0.1:") ? a : NkString();
+	}
+
+	/// (19/12/2026, ilyana-partout-2) LA COMMANDE NKIa, pour le repli sans service (le contrat NK_PROCESSUS :
+	/// `"<NKIa>" --invite F --sortie F --modele=X`) : `NK_IA_COMMANDE`, sinon NKIa à côté de l'exécutable de
+	/// l'application, sinon `<dossier de l'exécutable>/../NKIa/NKIa` (la disposition de Build/Bin/<config>/<projet>/).
+	/// VIDE si elle est introuvable : l'application garde alors son modèle d'avant.
+	inline NkString NkIaCommandeNKIa() {
+		const NkString e = magasindetail::Env("NK_IA_COMMANDE");
+		if (!e.Empty())
+			return nkentseu::NkFile::Exists(e.CStr()) ? e : NkString();
+#if defined(_WIN32)
+		const char *nomExe = "NKIa.exe";
+#else
+		const char *nomExe = "NKIa";
+#endif
+		const nkentseu::NkPath ici = nkentseu::NkPath::GetExecutableDirectory();
+		const NkString candidats[2] = {(ici / nomExe).ToString(), (ici.GetParent() / "NKIa" / nomExe).ToString()};
+		for (int32 k = 0; k < 2; ++k)
+			if (nkentseu::NkFile::Exists(candidats[k].CStr()))
+				return candidats[k];
+		return NkString();
+	}
+
+	/// (19/12/2026, ilyana-partout-2) LE MODÈLE LOCAL PAR DÉFAUT d'une application qui écrivait une constante
+	/// (« qwen2.5:7b-instruct »...) : le défaut du magasin, sinon `avant`. Rodolf (19/12 02:48) : Ilyana « par defaut
+	/// dans tout nos applications ». Un choix de l'utilisateur se lit AVANT cet appel et n'est jamais remplacé.
+	/// `pourOllama` vrai (la constante part chez Ollama) : un défaut de NOTRE moteur (Ilyana), qu'Ollama ne connaît
+	/// pas, rend `avant` (l'application y vient par « nos-modeles » ou par NkIaGabaritDuMagasin) ; faux : le nom à
+	/// afficher, quel que soit son moteur.
+	inline NkString NkIaModeleLocalParDefaut(const char *avant, bool pourOllama = true) {
+		nkentseu::NkVector<NkIaModele> ms;
+		NkIaChercherModeles(ms);
+		const NkString d = magasindetail::Mutation("sans-defaut-local") ? NkString() : NkIaModeleParDefaut(ms);
+		if (d.Empty() || (pourOllama && ms[static_cast<usize>(NkIaTrouverModele(ms, d.CStr()))].moteur != "ollama"))
+			return NkString(avant ? avant : "");
+		return d;
+	}
+
+	/// (19/12/2026, ilyana-partout-2) LE GABARIT DU MAGASIN pour une application qui lance un processus « invite ->
+	/// sortie » (NKCraft : `Tools/Genia/ia_verbe.py`, qui ne parle qu'à Ollama) quand l'utilisateur n'a rien choisi :
+	///   - le défaut du magasin est de NOTRE moteur (Ilyana) et la commande NKIa est trouvée :
+	///     `"<NKIa>" --invite "{invite}" --sortie "{sortie}" [--tokens=N]`, SANS --modele : NKIa lit NK_IA_MODELE (la
+	///     puce de l'application le pose), puis le défaut du magasin ; il passe par le service s'il tourne, sinon il
+	///     lit le magasin lui-même (le repli). Un modèle d'Ollama choisi à la puce lui est relayé ;
+	///   - sinon VIDE : l'application garde son gabarit (un défaut servi par Ollama passe par NkIaModeleLocalParDefaut).
+	/// `modele` reçoit le défaut du magasin (vide s'il n'y en a pas).
+	inline NkString NkIaGabaritDuMagasin(int32 tokens, NkString *modele = nullptr) {
+		nkentseu::NkVector<NkIaModele> ms;
+		NkIaChercherModeles(ms);
+		const NkString d = magasindetail::Mutation("sans-defaut-local") ? NkString() : NkIaModeleParDefaut(ms);
+		if (modele)
+			*modele = d;
+		if (d.Empty() || ms[static_cast<usize>(NkIaTrouverModele(ms, d.CStr()))].moteur == "ollama")
+			return NkString();
+		const NkString nkia = NkIaCommandeNKIa();
+		if (nkia.Empty())
+			return NkString();
+		NkString g = NkString("\"") + nkia + "\" --invite \"{invite}\" --sortie \"{sortie}\"";
+		if (tokens > 0) {
+			char b[32];
+			std::snprintf(b, sizeof(b), " --tokens=%d", static_cast<int>(tokens));
+			g.Append(b);
+		}
+		return g;
 	}
 
 	/// Pose le modele par defaut du MAGASIN dans les fournisseurs lus (Rodolf, 19/12 : Ilyana « par defaut dans tout
@@ -519,7 +615,9 @@ namespace nkentseu::converse {
 	///   - un defaut servi par Ollama (moteur = ollama) : il devient le modele d'un fournisseur Ollama LOCAL qui n'en
 	///     avait pas choisi ; un modele choisi par l'utilisateur n'est jamais remplace ;
 	///   - un defaut de NOTRE moteur (Ilyana) : le fournisseur « nos-modeles » (protocole d'Ollama, adresse du service)
-	///     est ajoute ou mis a jour ; il devient ACTIF seulement si le service tourne ET que l'actif etait local (ou
+	///     est ajoute ou mis a jour ; (19/12, ilyana-partout-2) service arrete MAIS commande NKIa trouvee
+	///     (NkIaCommandeNKIa) : le meme fournisseur passe par NKIa en processus (le repli, NK_PROCESSUS) ;
+	///     il devient ACTIF seulement si le service tourne (ou le repli existe) ET que l'actif etait local (ou
 	///     vide) : un choix distant (Claude, cle) n'est jamais remplace. Service arrete : un actif « nos-modeles »
 	///     revient a « ollama-local ».
 	/// Contre-epreuve du banc : NK_IA_MAGASIN_MUTATION=magasin-ignore.
@@ -553,13 +651,23 @@ namespace nkentseu::converse {
 		NkReglagesFournisseur &n = out[k];
 		n.nom = NkString("Nos modèles (") + d + ")";
 		n.modele = d;
+		n.genre = NkGenreFournisseur::NK_OLLAMA;
 		n.adresse = service.Empty() ? NkString("http://127.0.0.1:11488") : service;
 		if (m.contexte > 0)
 			n.contexte = m.contexte;
 		if (service.Empty()) {
-			if (actif == "nos-modeles")
-				actif = NkString("ollama-local");
-			return;
+			// (19/12/2026, ilyana-partout-2) LE REPLI SANS SERVICE : la commande NKIa lit le magasin elle-même et
+			// calcule (contrat NK_PROCESSUS, `NKIa --invite F --sortie F --modele=X`). Introuvable (ou contre-épreuve
+			// NK_IA_MAGASIN_MUTATION=sans-repli) : comme avant, « nos-modeles » est listé, pas actif.
+			const NkString nkia = magasindetail::Mutation("sans-repli") ? NkString() : NkIaCommandeNKIa();
+			if (nkia.Empty()) {
+				if (actif == "nos-modeles")
+					actif = NkString("ollama-local");
+				return;
+			}
+			n.genre = NkGenreFournisseur::NK_PROCESSUS;
+			n.adresse = nkia;
+			n.nom = NkString("Nos modèles (") + d + ", sans service)";
 		}
 		bool actifLocal = actif.Empty();
 		for (usize i = 0; i < out.Size(); ++i)
@@ -577,6 +685,7 @@ namespace nkentseu::converse {
 								 NkString &actif) {
 		out.Clear();
 		actif = NkString();
+		NkIaIsolerMagasin(dossier); // (19/12/2026, ilyana-partout-2) un banc ne voit jamais le magasin réel
 		const NkString f = (nkentseu::NkPath(dossier.CStr()) / "fournisseurs.txt").ToString();
 		if (!nkentseu::NkFile::Exists(f.CStr())) {
 			NkIaFournisseursParDefaut(out);
