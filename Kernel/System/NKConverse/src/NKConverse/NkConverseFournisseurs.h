@@ -48,6 +48,7 @@
 // -----------------------------------------------------------------------------
 
 #include "NKConverse/NkConverseJson.h"
+#include "NKConverse/NkConverseMagasin.h" // (19/12/2026, ilyana-partout-1) le magasin de modeles et son defaut
 #include "NKConverse/NkConverseModeles.h"
 #include "NKConverse/NkConverseTransport.h"
 #include "NKFileSystem/NkDirectory.h"
@@ -489,9 +490,89 @@ namespace nkentseu::converse {
 		out.PushBack(c);
 	}
 
+	// ═══════════════════════════════════════════════════════════════════════
+	//  (19/12/2026, ilyana-partout-1) LE MAGASIN DE MODELES DANS TOUTES NOS APPLICATIONS
+	// ═══════════════════════════════════════════════════════════════════════
+	/// L'adresse de notre service de modeles (il parle le protocole d'Ollama), ou VIDE s'il ne tourne pas :
+	/// `NK_IA_SERVICE`, sinon la ligne `adresse = ` de `<magasin utilisateur>/service.txt`, que le service ecrit en
+	/// demarrant (NKIa servir). Toujours sur 127.0.0.1 : une autre adresse est ignoree.
+	inline NkString NkIaServiceAdresse() {
+		NkString a = magasindetail::Env("NK_IA_SERVICE");
+		if (a.Empty()) {
+			const NkString f = magasindetail::Joindre(NkIaMagasinUtilisateur(), "service.txt");
+			if (nkentseu::NkFile::Exists(f.CStr())) {
+				nkentseu::NkVector<NkString> lignes;
+				magasindetail::Lignes(nkentseu::NkFile::ReadAllText(f.CStr()), lignes);
+				for (usize i = 0; i < lignes.Size(); ++i) {
+					const NkString::SizeType eg = lignes[i].Find('=');
+					if (eg != NkString::npos && magasindetail::Rogner(lignes[i].SubStr(0, eg)) == "adresse")
+						a = magasindetail::Rogner(lignes[i].SubStr(eg + 1));
+				}
+			}
+		}
+		return a.StartsWith("http://127.0.0.1:") ? a : NkString();
+	}
+
+	/// Pose le modele par defaut du MAGASIN dans les fournisseurs lus (Rodolf, 19/12 : Ilyana « par defaut dans tout
+	/// nos applications »). Rien ne casse :
+	///   - pas de defaut dans le magasin : rien ne change (l'application garde son modele) ;
+	///   - un defaut servi par Ollama (moteur = ollama) : il devient le modele d'un fournisseur Ollama LOCAL qui n'en
+	///     avait pas choisi ; un modele choisi par l'utilisateur n'est jamais remplace ;
+	///   - un defaut de NOTRE moteur (Ilyana) : le fournisseur « nos-modeles » (protocole d'Ollama, adresse du service)
+	///     est ajoute ou mis a jour ; il devient ACTIF seulement si le service tourne ET que l'actif etait local (ou
+	///     vide) : un choix distant (Claude, cle) n'est jamais remplace. Service arrete : un actif « nos-modeles »
+	///     revient a « ollama-local ».
+	/// Contre-epreuve du banc : NK_IA_MAGASIN_MUTATION=magasin-ignore.
+	inline void NkIaAppliquerMagasin(nkentseu::NkVector<NkReglagesFournisseur> &out, NkString &actif) {
+		if (magasindetail::Mutation("magasin-ignore"))
+			return;
+		nkentseu::NkVector<NkIaModele> ms;
+		NkIaChercherModeles(ms);
+		const NkString d = NkIaModeleParDefaut(ms);
+		if (d.Empty())
+			return;
+		const NkIaModele &m = ms[static_cast<usize>(NkIaTrouverModele(ms, d.CStr()))];
+		if (m.moteur == "ollama") {
+			for (usize i = 0; i < out.Size(); ++i)
+				if (out[i].genre == NkGenreFournisseur::NK_OLLAMA && !out[i].Distant() && out[i].modele.Empty() &&
+					out[i].id != "nos-modeles")
+					out[i].modele = d;
+			return;
+		}
+		const NkString service = NkIaServiceAdresse();
+		usize k = out.Size();
+		for (usize i = 0; i < out.Size(); ++i)
+			if (out[i].id == "nos-modeles")
+				k = i;
+		if (k == out.Size()) {
+			NkReglagesFournisseur n;
+			n.id = NkString("nos-modeles");
+			n.genre = NkGenreFournisseur::NK_OLLAMA;
+			out.PushBack(n);
+		}
+		NkReglagesFournisseur &n = out[k];
+		n.nom = NkString("Nos modèles (") + d + ")";
+		n.modele = d;
+		n.adresse = service.Empty() ? NkString("http://127.0.0.1:11488") : service;
+		if (m.contexte > 0)
+			n.contexte = m.contexte;
+		if (service.Empty()) {
+			if (actif == "nos-modeles")
+				actif = NkString("ollama-local");
+			return;
+		}
+		bool actifLocal = actif.Empty();
+		for (usize i = 0; i < out.Size(); ++i)
+			if (out[i].id == actif && !out[i].Distant() && out[i].genre != NkGenreFournisseur::NK_CLAUDE_CLI)
+				actifLocal = true;
+		if (actifLocal)
+			actif = NkString("nos-modeles");
+	}
+
 	/// Lit `<dossier>/fournisseurs.txt`. Absent -> les fournisseurs par defaut
 	/// (et `actif` = 0). Le format est celui de la maison : une ligne d'en-tete,
 	/// des `cle = valeur`, une section par fournisseur.
+	/// (19/12/2026, ilyana-partout-1) Puis le magasin de modeles y pose son defaut (NkIaAppliquerMagasin).
 	inline void NkIaLireReglages(const NkString &dossier, nkentseu::NkVector<NkReglagesFournisseur> &out,
 								 NkString &actif) {
 		out.Clear();
@@ -499,6 +580,7 @@ namespace nkentseu::converse {
 		const NkString f = (nkentseu::NkPath(dossier.CStr()) / "fournisseurs.txt").ToString();
 		if (!nkentseu::NkFile::Exists(f.CStr())) {
 			NkIaFournisseursParDefaut(out);
+			NkIaAppliquerMagasin(out, actif); // (19/12/2026, ilyana-partout-1)
 			return;
 		}
 		const NkString t = nkentseu::NkFile::ReadAllText(f.CStr());
@@ -551,6 +633,7 @@ namespace nkentseu::converse {
 		}
 		if (out.Empty())
 			NkIaFournisseursParDefaut(out);
+		NkIaAppliquerMagasin(out, actif); // (19/12/2026, ilyana-partout-1)
 	}
 
 	/// Ecrit `<dossier>/fournisseurs.txt`. ⚠️ AUCUNE CLE n'y entre : elles ont

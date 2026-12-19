@@ -421,6 +421,10 @@ with workspace("Nkentseu", location="."):
     # ecrit trois fois (PV3DE, NKUIDesign, NKCode).
     with include("Kernel/System/NKConverse/NKConverse.jenga"):
         pass
+    # NKIa (19/12/2026, ilyana-partout-1) : la commande de nos modeles, comme `ollama` (liste, ou, declarer, defaut,
+    # verifier). Le magasin lui-meme est dans NKConverse (NkConverseMagasin.h), partage par toutes nos applications.
+    with include("Kernel/System/NKConverse/Applications/NKIa/NKIa.jenga"):
+        pass
     with include("Kernel/System/NKStream/NKStream.jenga"):
         pass
 
