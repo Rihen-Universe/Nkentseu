@@ -90,6 +90,13 @@ namespace nkentseu {
 				// Writes (outputs non-render-target : compute storage)
 				NkVector<NkGraphResId> storageWrites;
 
+				// (19/12/2026, rendu-tr-socle-13) A2 : LES ECRITURES FAITES PAR LE RAPPEL LUI-MEME (WritesExterne). Le
+				// sous-systeme garde sa propre passe de rendu et ses barrieres (ex : l'atlas d'ombres, son FBO interne) ;
+				// le graphe n'ajoute AUCUNE barriere avant, mais il sait qui ecrit : l'arete vers les lecteurs (tri), la
+				// passe gardee en vie (elimination) et l'etat ou le rappel laisse la ressource (externalFinal, meme indice).
+				NkVector<NkGraphResId> externalWrites;
+				NkVector<NkResourceState> externalFinal;
+
 				// Color attachments (jusqu'a 8 slots — MRT)
 				NkVector<NkPassColorAttachment> colors;
 
@@ -157,6 +164,14 @@ namespace nkentseu {
 				// ── Storage write (compute) ───────────────────────────────────────
 				NkPassBuilder &WritesStorage(NkGraphResId r) {
 					storageWrites.PushBack(r);
+					return *this;
+				}
+
+				// (19/12/2026, rendu-tr-socle-13) A2 : la ressource est ecrite par le rappel, qui la laisse dans
+				// `etatFinal` (voir externalWrites). Aucune barriere n'est posee par le graphe pour cette ecriture.
+				NkPassBuilder &WritesExterne(NkGraphResId r, NkResourceState etatFinal) {
+					externalWrites.PushBack(r);
+					externalFinal.PushBack(etatFinal);
 					return *this;
 				}
 

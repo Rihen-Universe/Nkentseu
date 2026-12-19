@@ -2973,6 +2973,10 @@ namespace nkentseu {
 		mCaps.maxComputeWorkGroupCountZ = props.limits.maxComputeWorkGroupCount[2];
 		mCaps.maxComputeSharedMemory = props.limits.maxComputeSharedMemorySize;
 		mCaps.maxSamplerAnisotropy = (uint32)props.limits.maxSamplerAnisotropy;
+		// (19/12/2026, rendu-tr-socle-13) sans la fonction samplerAnisotropy (activee plus haut seulement si la carte l'a),
+		// un echantillonneur anisotrope est INVALIDE (VUID-VkSamplerCreateInfo-anisotropyEnable-01070) : la capacite dit 1.
+		if (!feats.samplerAnisotropy)
+			mCaps.maxSamplerAnisotropy = 1;
 		mCaps.minUniformBufferAlign = (uint32)props.limits.minUniformBufferOffsetAlignment;
 		mCaps.minStorageBufferAlign = (uint32)props.limits.minStorageBufferOffsetAlignment;
 

@@ -30,6 +30,30 @@ namespace nkentseu {
 			ChronoPasse sChronos[kChronoMax];
 			uint32 sChronoNb = 0, sChronoImage = 0;
 
+			// (19/12/2026, rendu-tr-socle-13) A2, LE VIDAGE DU GRAPHE (NK_GRAPHE_VIDAGE=1) : les aretes a la compilation, les
+			// passes triees et les barrieres posees PAR LE GRAPHE pendant les 3 premieres images (lignes « [GRAPHE-VIDAGE] »).
+			// Sert a prouver qu'une declaration neuve n'ajoute que ses aretes. Sans la variable : rien n'est ecrit.
+			bool VidageGraphe() {
+				static int32 v = -1;
+				if (v < 0)
+					v = env::GetEnvVar("NK_GRAPHE_VIDAGE") != nullptr ? 1 : 0;
+				return v == 1;
+			}
+			// vrai pendant les images ou le vidage ecrit les barrieres (posee par Execute)
+			bool sVidageImage = false;
+
+			const char *NomEtat(NkResourceState s) {
+				switch (s) {
+					case NkResourceState::NK_UNDEFINED: return "UNDEFINED";
+					case NkResourceState::NK_SHADER_READ: return "SHADER_READ";
+					case NkResourceState::NK_RENDER_TARGET: return "RENDER_TARGET";
+					case NkResourceState::NK_DEPTH_WRITE: return "DEPTH_WRITE";
+					case NkResourceState::NK_UNORDERED_ACCESS: return "UNORDERED_ACCESS";
+					case NkResourceState::NK_PRESENT: return "PRESENT";
+					default: return "AUTRE";
+				}
+			}
+
 			int32 ChronoPeriode() {
 				static int32 p = -1;
 				if (p < 0) {
@@ -401,6 +425,10 @@ namespace nkentseu {
 						return; // self-loop : on ignore
 					adj[(uint32)wri].PushBack(pi);
 					inDegree[pi]++;
+					// (19/12/2026, rendu-tr-socle-13) le vidage du graphe (NK_GRAPHE_VIDAGE) : chaque arete, a la compilation
+					if (VidageGraphe())
+						logger.Info("[GRAPHE-VIDAGE] arete {0} -> {1} ({2})\n", mPasses[(uint32)wri].name, p.name,
+									mResources[(uint32)ri].name);
 				};
 
 				for (auto rid : p.reads)
@@ -421,6 +449,10 @@ namespace nkentseu {
 					if (resIdx(p.depth.resId) >= 0)
 						lastWriter[resIdx(p.depth.resId)] = (int32)pi;
 				for (auto rid : p.storageWrites)
+					if (resIdx(rid) >= 0)
+						lastWriter[resIdx(rid)] = (int32)pi;
+				// (19/12/2026, rendu-tr-socle-13) A2 : l'ecriture faite par le rappel (WritesExterne) fait aussi un ecrivain
+				for (auto rid : p.externalWrites)
 					if (resIdx(rid) >= 0)
 						lastWriter[resIdx(rid)] = (int32)pi;
 			}
@@ -506,6 +538,15 @@ namespace nkentseu {
 					}
 					if (!writesAlive)
 						for (auto rid : p.storageWrites) {
+							int32 i = resIdx(rid);
+							if (i >= 0 && aliveRes[i]) {
+								writesAlive = true;
+								break;
+							}
+						}
+					// (19/12/2026, rendu-tr-socle-13) A2 : une ecriture faite par le rappel garde aussi la passe en vie
+					if (!writesAlive)
+						for (auto rid : p.externalWrites) {
 							int32 i = resIdx(rid);
 							if (i >= 0 && aliveRes[i]) {
 								writesAlive = true;
@@ -601,6 +642,10 @@ namespace nkentseu {
 		void NkRenderGraph::TransitionResource(NkICommandBuffer *cmd, GraphResource &res, NkResourceState newState) {
 			if (res.currentState == newState)
 				return;
+			// (19/12/2026, rendu-tr-socle-13) le vidage : chaque barriere posee par le graphe, aux 3 premieres images
+			if (sVidageImage)
+				logger.Info("[GRAPHE-VIDAGE]   barriere {0} : {1} -> {2}\n", res.name, NomEtat(res.currentState),
+							NomEtat(newState));
 			if (res.isBuffer) {
 				if (res.buffer.IsValid()) {
 					NkBufferBarrier b{res.buffer, res.currentState, newState, NkPipelineStage::NK_ALL_COMMANDS,
@@ -699,6 +744,11 @@ namespace nkentseu {
 				if (logFrame)
 					logger.Info("[NkRenderGraph]   pass '{0}' enabled={1} hasExecute={2} colors={3} hasDepth={4}\n",
 								pass.name, pass.enabled, (bool)pass.execute, (uint32)pass.colors.Size(), pass.hasDepth);
+				// (19/12/2026, rendu-tr-socle-13) le vidage : la passe dans l'ordre trie, ses barrieres suivent
+				sVidageImage = logFrame && VidageGraphe();
+				if (sVidageImage)
+					logger.Info("[GRAPHE-VIDAGE] image {0} passe {1}{2}\n", (uint32)sFrameCounter, pass.name,
+								(!pass.enabled || !pass.execute) ? " (eteinte)" : "");
 				if (!pass.enabled || !pass.execute)
 					continue;
 
@@ -965,6 +1015,16 @@ namespace nkentseu {
 				if (needsRP) {
 					cmd->EndRenderPass();
 				}
+				// (19/12/2026, rendu-tr-socle-13) A2 : le rappel a ecrit ces ressources lui-meme et les laisse dans l'etat
+				// declare ; le graphe le RETIENT (aucune barriere : c'est le rappel qui l'a posee).
+				for (uint32 k = 0; k < (uint32)pass.externalWrites.Size(); ++k) {
+					if (auto *r = FindRes(pass.externalWrites[k])) {
+						if (sVidageImage && r->currentState != pass.externalFinal[k])
+							logger.Info("[GRAPHE-VIDAGE]   etat laisse par le rappel {0} : {1} -> {2}\n", r->name,
+										NomEtat(r->currentState), NomEtat(pass.externalFinal[k]));
+						r->currentState = pass.externalFinal[k];
+					}
+				}
 				if (chrono >= 0) // (18/11/2026) le chrono GPU de la passe : sa fin
 					cmd->WriteTimestamp(2u * (kChronoBase + (uint32)chrono) + 1u);
 			}
@@ -1039,6 +1099,11 @@ namespace nkentseu {
 				for (auto rid : p.storageWrites) {
 					if (auto *r = FindRes(rid))
 						out += "  \"" + p.name + "\" -> \"" + r->name + "\" [color=green,label=storage];\n";
+				}
+				// (19/12/2026, rendu-tr-socle-13) A2 : l'ecriture faite par le rappel
+				for (auto rid : p.externalWrites) {
+					if (auto *r = FindRes(rid))
+						out += "  \"" + p.name + "\" -> \"" + r->name + "\" [color=gray,label=rappel];\n";
 				}
 			}
 

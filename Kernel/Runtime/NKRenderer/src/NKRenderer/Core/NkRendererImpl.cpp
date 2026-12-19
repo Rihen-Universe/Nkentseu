@@ -1177,10 +1177,30 @@ namespace nkentseu {
 			// gere son BeginRenderPass / EndRenderPass en interne. Cette passe
 			// est juste un point d'ordonnancement — le RenderGraph ne touche pas
 			// au RenderPass automatique (pas de SetColor/SetDepth declares).
+			// (19/12/2026, rendu-tr-socle-13) A2 (PLAN outils-rendu-tr § 2.a), L'ATLAS D'OMBRES DANS LE GRAPHE : importe
+			// (« ShadowAtlas », SHADER_READ, l'etat ou RenderAllShadows le laisse toujours : sa propre barriere apres sa passe,
+			// ou rien quand tout est en cache), declare ECRIT par le rappel de « Shadows » (WritesExterne, aucune barriere
+			// ajoutee) et LU par les passes qui eclairent (Geometry, DeferredLight, ForwardRest). Le graphe voit l'arete et
+			// garde la passe en vie par l'ecriture : « toujours executee » ne sert plus sur ce chemin.
+			// NK_GRAPHE_OMBRES_HORS=1 : le chemin d'avant, a l'identique (atlas hors du graphe, toujours executee).
+			// NK_GRAPHE_OMBRES_MUTATION=1 : la contre-epreuve (atlas importe et lu, ni ecriture declaree ni « toujours ») :
+			// le graphe elimine « Shadows », l'atlas n'est plus ecrit, les ombres portees disparaissent.
+			NkGraphResId atlasOmbres = NK_INVALID_RES_ID;
 			if (hasShadow) {
-				g.AddPass("Shadows", NkPassType::NK_SHADOW)
-					.SetAlwaysExecute(true) // outputs hors-graph (FBO interne au ShadowSystem)
-					.Execute([this](NkICommandBuffer *cmd) { mShadow->RenderAllShadows(cmd); });
+				static const bool kOmbresHors = env::GetEnvVar("NK_GRAPHE_OMBRES_HORS") != nullptr;
+				static const bool kOmbresMutation = env::GetEnvVar("NK_GRAPHE_OMBRES_MUTATION") != nullptr;
+				const NkTextureHandle atlas = mShadow->GetAtlasTexture();
+				if (kOmbresHors || !atlas.IsValid()) {
+					g.AddPass("Shadows", NkPassType::NK_SHADOW)
+						.SetAlwaysExecute(true) // outputs hors-graph (FBO interne au ShadowSystem)
+						.Execute([this](NkICommandBuffer *cmd) { mShadow->RenderAllShadows(cmd); });
+				} else {
+					atlasOmbres = g.ImportTexture("ShadowAtlas", atlas, NkResourceState::NK_SHADER_READ);
+					auto &sp = g.AddPass("Shadows", NkPassType::NK_SHADOW);
+					if (!kOmbresMutation)
+						sp.WritesExterne(atlasOmbres, NkResourceState::NK_SHADER_READ);
+					sp.Execute([this](NkICommandBuffer *cmd) { mShadow->RenderAllShadows(cmd); });
+				}
 			}
 
 			// ── Geometry pass (3D opaque) ─────────────────────────────────────
@@ -1215,6 +1235,8 @@ namespace nkentseu {
 				lit.Reads(gbufN);
 				lit.Reads(gbufE);
 				lit.Reads(mainDepth);
+				if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026, rendu-tr-socle-13) A2 : l'eclairage lit l'atlas
+					lit.Reads(atlasOmbres);
 				// LA COULEUR DE FOND DEMANDEE, pas une valeur ecrite en dur.
 				// C'est cette passe qui efface la cible en rendu DIFFERE :
 				// figee, elle rendait SetBackgroundColor sans effet des que le
@@ -1237,6 +1259,8 @@ namespace nkentseu {
 				auto &fwd = g.AddPass("ForwardRest", NkPassType::NK_GEOMETRY);
 				fwd.SetColor(0, mainColor, NkLoadOp::NK_LOAD)
 					.SetDepth(mainDepth, NkLoadOp::NK_LOAD);
+				if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026, rendu-tr-socle-13) A2 : les transparents lisent l'atlas
+					fwd.Reads(atlasOmbres);
 				fwd.Execute([this](NkICommandBuffer *cmd) { mRender3D->FlushForwardRest(cmd); });
 			} else if (has3D) {
 				// (12/11/2026) LE MSAA (msaaSamples, NK_MSAA=<n> pour un banc) : la passe Geometry dessine dans une
@@ -1257,6 +1281,8 @@ namespace nkentseu {
 					const NkGraphResId depthMS = g.CreateTransient("MainDepth_MS", dd);
 					auto &geom = g.AddPass("Geometry", NkPassType::NK_GEOMETRY);
 					geom.SetColor(0, hdrMS, NkLoadOp::NK_CLEAR, mClearColor).SetDepth(depthMS, NkLoadOp::NK_CLEAR, 1.f);
+					if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026, rendu-tr-socle-13) A2 : la scene lit l'atlas
+						geom.Reads(atlasOmbres);
 					geom.Execute([this](NkICommandBuffer *cmd) { mRender3D->Flush(cmd); });
 					auto &rs = g.AddPass("MSAA_Resolve", NkPassType::NK_POST_PROCESS);
 					rs.Reads(hdrMS);
@@ -1299,6 +1325,10 @@ namespace nkentseu {
 					auto &geom = g.AddPass("Geometry", NkPassType::NK_GEOMETRY);
 					geom.SetColor(0, mainColor, NkLoadOp::NK_CLEAR, mClearColor)
 						.SetDepth(mainDepth, NkLoadOp::NK_CLEAR, 1.f);
+					if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026, rendu-tr-socle-13) A2 : la scene lit l'atlas
+						geom.Reads(atlasOmbres);
+					// (19/12/2026, rendu-tr-socle-13) PERIME depuis A2 : l'atlas est de nouveau dans le graphe (« ShadowAtlas »,
+					// lu ci-dessus) ; le texte d'avant reste vrai pour NK_GRAPHE_OMBRES_HORS=1 :
 					// shadowId n'est plus dans le graph (NkShadowSystem gere son atlas
 					// hors-graph). Le sequencing Shadows->Geometry est garanti par
 					// l'ordre d'AddPass et le bind du shadow atlas se fait via le

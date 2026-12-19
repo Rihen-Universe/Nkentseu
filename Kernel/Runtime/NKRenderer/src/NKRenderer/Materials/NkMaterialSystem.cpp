@@ -89,14 +89,29 @@ namespace nkentseu {
 
 			// (09/12/2026) NK_ANISOTROPIE=<2 a 16> : le filtrage anisotrope des cartes de matiere. En trilineaire, un sol vu au
 			// ras prend le niveau de mip de son axe le plus ecrase : les veines d'un parquet s'effacent a trois metres.
-			// Sans la variable : le filtrage d'avant, au bit.
+			// Sans la variable : le filtrage d'avant, au bit. (PERIME depuis le 19/12 : voir ci-dessous, 16 par defaut.)
+			// (19/12/2026, rendu-tr-socle-13) L'ANISOTROPIE 16 PAR DEFAUT (ordre de Rodolf du 16/12, « anisotropie 16 » dans le
+			// socle) : sans la variable, k = 16 ; NK_ANISOTROPIE=<k> la regle encore (1 : le filtrage d'avant, au bit) ;
+			// k est borne par la capacite de la carte (Vulkan sans samplerAnisotropy, OpenGL ES ou WebGL sans l'extension : 1).
+			// NK_ANISOTROPIE_AVANT=1 : la regle d'avant (sans la variable, pas d'anisotropie), la contre-epreuve.
+			// Le code d'avant, garde pour memoire :
+			//   if (const char *va = env::GetEnvVar("NK_ANISOTROPIE")) { k = chiffres de va ; if (k >= 2u)
+			//       sdMat.maxAnisotropy = (float32)(k > 16u ? 16u : k); }
 			NkSamplerDesc sdMat = NkSamplerDesc::Linear();
-			if (const char *va = env::GetEnvVar("NK_ANISOTROPIE")) {
-				uint32 k = 0u;
-				for (const char *c = va; *c >= '0' && *c <= '9'; ++c)
-					k = k * 10u + (uint32)(*c - '0');
+			{
+				uint32 k = env::GetEnvVar("NK_ANISOTROPIE_AVANT") != nullptr ? 1u : 16u;
+				if (const char *va = env::GetEnvVar("NK_ANISOTROPIE")) {
+					k = 0u;
+					for (const char *c = va; *c >= '0' && *c <= '9'; ++c)
+						k = k * 10u + (uint32)(*c - '0');
+				}
+				if (k > 16u)
+					k = 16u;
+				const uint32 kCarte = mDevice->GetCaps().maxSamplerAnisotropy;
+				if (k > kCarte)
+					k = kCarte;
 				if (k >= 2u)
-					sdMat.maxAnisotropy = (float32)(k > 16u ? 16u : k);
+					sdMat.maxAnisotropy = (float32)k;
 			}
 			mLinearSampler = mDevice->CreateSampler(sdMat);
 
