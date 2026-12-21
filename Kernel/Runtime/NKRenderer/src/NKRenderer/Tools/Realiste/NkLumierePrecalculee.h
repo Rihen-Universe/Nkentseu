@@ -78,6 +78,7 @@ namespace nkentseu {
 				float32 lisse = 5.f;
 				float32 lisseParDistance = 0.3f;
 				bool murs = false;
+				bool aretes = false; ///< (21/12/2026) le lissage le long des joints (NkClReglages::aretes) : normale et haute
 				int32 reflets = 0; ///< 0 : pas de sondes de reflet
 				int32 refletsRayons = 64;
 				bool refletsEnergie = false;

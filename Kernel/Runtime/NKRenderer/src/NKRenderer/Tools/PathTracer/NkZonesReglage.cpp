@@ -33,8 +33,10 @@ namespace nkentseu {
 					m = 0;
 					const char *v = env::GetEnvVar("NK_ADAPTATIF_MUTATION");
 					if (v) {
-						const char *mots[3] = {"seuil", "zone", "format"};
-						for (int32 k = 0; k < 3; ++k) {
+						// (18/12/2026, nkcraft-adaptatif-2) + « coins » : les coins du volume dans la vue sans la rotation
+						// const char *mots[3] = {"seuil", "zone", "format"};
+						const char *mots[4] = {"seuil", "zone", "format", "coins"};
+						for (int32 k = 0; k < 4; ++k) {
 							int32 i = 0;
 							while (mots[k][i] && v[i] == mots[k][i])
 								++i;
@@ -53,6 +55,9 @@ namespace nkentseu {
 			}
 			bool MutFormat() {
 				return Mutation() == 3;
+			}
+			bool MutCoins() {
+				return Mutation() == 4;
 			}
 
 			bool Egal(const char *a, const char *b) {
@@ -284,6 +289,23 @@ namespace nkentseu {
 			}
 			const float32 dehors = math::NkSqrt(dehors2) + (mx < 0.f ? mx : 0.f);
 			return -dehors;
+		}
+
+		void NkZrCoins(const NkZrZone &z, float32 coins[24]) {
+			// (18/12/2026, nkcraft-adaptatif-2) le coin k (bit 0 : x, bit 1 : y, bit 2 : z ; bit pose : +demi) = R c + centre,
+			// la MEME rotation que NkZrDistanceInterieure (un coin dessine est donc sur le bord que le rendu lit)
+			float32 R[9];
+			NkScRotationEuler(z.rotation, R);
+			if (MutCoins()) { // contre-epreuve : la boite dessinee sans sa rotation
+				for (int32 k = 0; k < 9; ++k)
+					R[k] = (k % 4 == 0) ? 1.f : 0.f;
+			}
+			for (int32 k = 0; k < 8; ++k) {
+				const float32 c[3] = {(k & 1) ? z.demi[0] : -z.demi[0], (k & 2) ? z.demi[1] : -z.demi[1],
+									  (k & 4) ? z.demi[2] : -z.demi[2]};
+				for (int32 a = 0; a < 3; ++a)
+					coins[k * 3 + a] = z.centre[a] + R[a * 3] * c[0] + R[a * 3 + 1] * c[1] + R[a * 3 + 2] * c[2];
+			}
 		}
 
 		float32 NkZrPoids(const NkZrZone &z, const float32 p[3]) {
@@ -861,6 +883,28 @@ namespace nkentseu {
 				const float32 d = NkZrDistanceInterieure(z, p);
 				verdict(wIn == 1.f && wOut == 0.f && wDroite == 0.f && d > 0.099f && d < 0.101f,
 						"2a. boite tournee : dedans 1, dehors 0, distance au bord 0,1 m", (float64)d, 0.1);
+				// 2f. (18/12/2026, nkcraft-adaptatif-2) LES COINS DU VOLUME DANS LA VUE (NkZrCoins), boite tournee sur les trois
+				// axes : chaque coin est SUR le bord que le rendu lit (distance 0 a 1e-4 pres), la diagonale vaut deux fois la
+				// demi-diagonale, et le milieu des coins est le centre (NK_ADAPTATIF_MUTATION=coins : sans rotation, ROUGE)
+				NkZrZone zc = z;
+				zc.rotation[0] = 10.f;
+				zc.rotation[2] = -20.f;
+				float32 co[24];
+				NkZrCoins(zc, co);
+				float32 pire = 0.f, mil[3] = {0.f, 0.f, 0.f};
+				for (int32 k = 0; k < 8; ++k) {
+					const float32 dk = NkZrDistanceInterieure(zc, &co[k * 3]);
+					pire = (dk < 0.f ? -dk : dk) > pire ? (dk < 0.f ? -dk : dk) : pire;
+					for (int32 a = 0; a < 3; ++a)
+						mil[a] += co[k * 3 + a] * 0.125f;
+				}
+				const float32 dx = co[21] - co[0], dy = co[22] - co[1], dz = co[23] - co[2];
+				const float32 diag = math::NkSqrt(dx * dx + dy * dy + dz * dz);
+				const float32 diagAttendue = 2.f * math::NkSqrt(zc.demi[0] * zc.demi[0] + zc.demi[1] * zc.demi[1] + zc.demi[2] * zc.demi[2]);
+				const float32 ecMil = (mil[0] - zc.centre[0]) * (mil[0] - zc.centre[0]) + (mil[1] - zc.centre[1]) * (mil[1] - zc.centre[1]) +
+									  (mil[2] - zc.centre[2]) * (mil[2] - zc.centre[2]);
+				verdict(pire < 1e-4f && diag > diagAttendue - 1e-4f && diag < diagAttendue + 1e-4f && ecMil < 1e-8f,
+						"2f. coins du volume (boite tournee sur trois axes) : sur le bord, diagonale, milieu", (float64)pire, 0.0);
 			}
 			// 2b. LE FONDU (1 m) : poids 0,5 sur la face, 0 a 0,5 m dehors, 1 a 0,5 m dedans, 0,84375 a 0,25 m dedans
 			{

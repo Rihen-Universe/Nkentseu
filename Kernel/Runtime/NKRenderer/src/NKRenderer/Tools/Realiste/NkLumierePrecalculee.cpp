@@ -293,6 +293,7 @@ namespace nkentseu {
 					r.lisse = 12.f;
 					r.lisseParDistance = 0.3f;
 					r.murs = true; // `carte_lumiere_lisse` le pose : un lissage plus large qu'un mur s'arrete aux murs
+					r.aretes = true; // (21/12/2026, rendu-tr-socle-15) les joints sans festons (NkClReglages::aretes)
 					r.reflets = 16;
 					r.refletsRayons = 64;
 					r.refletsEnergie = true;
@@ -304,6 +305,7 @@ namespace nkentseu {
 					r.rayons = 192;
 					r.lisse = 8.f;
 					r.murs = true;
+					r.aretes = true; // (21/12/2026) comme la haute
 					r.reflets = 8;
 					r.refletsRayons = 32;
 					r.refletsEnergie = true;
@@ -328,6 +330,7 @@ namespace nkentseu {
 			carte.lisse = p.lisse;
 			carte.lisseParDistance = p.lisseParDistance;
 			carte.murs = p.murs;
+			carte.aretes = p.aretes;
 			if (p.reflets > 0) {
 				reflets.nombre = p.reflets;
 				reflets.rayons = p.refletsRayons;
@@ -395,15 +398,15 @@ namespace nkentseu {
 				NkRrReglagesPrecalcul r;
 				NkRrReglagesDeLaQualite(b, r);
 				const bool hall = r.pasSondes == 0.5f && r.texel == 0.03f && r.rayons == 512 && r.tranchesMax == 96 && r.lisse == 12.f &&
-								  r.lisseParDistance == 0.3f && r.murs && r.reflets == 16 && r.refletsRayons == 64 && r.refletsEnergie &&
+								  r.lisseParDistance == 0.3f && r.murs && r.aretes && r.reflets == 16 && r.refletsRayons == 64 && r.refletsEnergie &&
 								  r.rebonds == 12;
 				verdict(b.present && b.actif && !b.refaire && b.inconnus == 0 && hall,
-						"actif, qualite haute : sondes 0.5, carte 0.03 512 96, lisse 12 0.3, reflets 16 64 1, rebonds 12");
+						"actif, qualite haute : sondes 0.5, carte 0.03 512 96, lisse 12 0.3, aretes, reflets 16 64 1, rebonds 12");
 				NkClReglages cl;
 				NkSrReglages sr;
 				const NkClReglages clAvant;
 				NkRrPoserPrecalcul(r, cl, sr);
-				verdict(cl.texel == 0.03f && cl.rayons == 512 && cl.murs && sr.nombre == 16 && sr.rayons == 64 && sr.energie &&
+				verdict(cl.texel == 0.03f && cl.rayons == 512 && cl.murs && cl.aretes && sr.nombre == 16 && sr.rayons == 64 && sr.energie &&
 							cl.pic == clAvant.pic && cl.seuil == clAvant.seuil && cl.lampes == clAvant.lampes,
 						"poses dans la carte et les reflets ; les autres reglages ne bougent pas");
 			}
@@ -418,7 +421,7 @@ namespace nkentseu {
 				NkRrReglagesDeLaQualite(b, r);
 				verdict(b.present && b.actif && b.refaire && b.qualite == kNkLpBrouillon && b.inconnus == 0 && Egal(b.fichier, "E:/x/circuit.nkcl"),
 						"JSON (Noge) : actif, brouillon, refaire, fichier E:/x/... lus");
-				verdict(r.texel == 0.06f && r.rayons == 96 && r.rebonds == 5 && r.pasSondes == 0.75f && r.reflets == 0 && r.lisse == 5.f && !r.murs,
+				verdict(r.texel == 0.06f && r.rayons == 96 && r.rebonds == 5 && r.pasSondes == 0.75f && r.reflets == 0 && r.lisse == 5.f && !r.murs && !r.aretes,
 						"JSON : les surcharges l'emportent sur la qualite (reflets 0 : aucun)");
 			}
 			// 5) une ligne de texte ; mots inconnus et valeurs fausses comptes, jamais une erreur ; le bloc s'arrete a `fin`

@@ -13,6 +13,7 @@
 #include "NKMath/NkFunctions.h"
 #include "NKTime/NkChrono.h"
 #include "NKCore/Text/NkSortie.h" // (09/12/2026, hall-temps-reel-13) le diagnostic de la cuisson en des points
+#include "NKPlatform/NkEnv.h" // (21/12/2026) NK_CARTE_ARETES_MUTATION
 
 namespace nkentseu {
 	namespace renderer {
@@ -221,8 +222,23 @@ namespace nkentseu {
 			// LE LISSAGE DE L'INDIRECT (le bruit des tirages) entre POINTS voisins dans le monde, d'une surface a l'autre : un
 			// rectangle de deux texels (une surface courbe, une lame) n'avait rien a lisser chez lui. Poids : la distance, la
 			// normale, l'ecart au plan. Un point enferme (ok = 0) ne donne rien et reprend ses voisins ; ok passe a 1.
+			// (21/12/2026, rendu-tr-socle-15) LE LONG DES ARETES (NkClReglages::aretes). `pente` : par point, la moyenne des directions
+			// des rayons pesees par 1 / distance, ramenee au plan : pres d'une arete, elle pointe vers elle (0,59 sur l'arete d'un
+			// mur, vers 0 au milieu d'un pan). Le lissage devient une ellipse : la portee d'avant vers l'arete, celle de `lisse` le
+			// long d'elle ; au-dela de la portee d'avant, seuls comptent les points de la meme arete, a la meme distance.
+			// NK_CARTE_ARETES_MUTATION=1 (contre-epreuve) : l'ellipse tournee d'un quart de tour, le bruit reste le long du joint.
+			constexpr float32 kClPenteMin = 0.25f;
+			// La portee du lissage d'un point valide (m), d'apres la distance moyenne de ce qu'il voit
+			inline float32 ClPortee(const NkClReglages &r, float32 tx, float32 proche) {
+				return math::NkMin(r.lisse * tx, math::NkMax(1.5f * tx, r.lisseParDistance * proche));
+			}
 			void ClLisser(threading::NkThreadPool &pool, const NkClAtlas &a, const NkClReglages &r, const NkVector<float32> &proche,
-						  NkVector<float32> &dir, NkVector<float32> &ind, NkVector<uint8> &ok) {
+						  const NkVector<float32> &pente, NkVector<float32> &dir, NkVector<float32> &ind, NkVector<uint8> &ok) {
+				static const bool mutation = [] {
+					const char *v = env::GetEnvVar("NK_CARTE_ARETES_MUTATION");
+					return v && v[0] == '1';
+				}();
+				const bool aretes = r.aretes && pente.Size() == a.pos.Size();
 				const usize N = a.tx.Size();
 				const float32 *pos = a.pos.Data(), *nor = a.nor.Data();
 				float32 txMax = 0.f;
@@ -251,12 +267,27 @@ namespace nkentseu {
 				ClParalleler(pool, (nk_size)N, [&](nk_size kk) {
 					const usize k = (usize)kk;
 					// un point enferme cherche ses voisins valides plus loin ; un point valide se lisse selon ce qu'il voit
-					const float32 ray = O[k] ? math::NkMin(r.lisse * a.tx[k], math::NkMax(1.5f * a.tx[k], r.lisseParDistance * proche[k]))
-											 : (r.murs ? 1.6f : 3.f) * a.tx[k]; // `murs` : son cote du mur, pas l'autre
+					const float32 ray = O[k] ? ClPortee(r, a.tx[k], proche[k]) : (r.murs ? 1.6f : 3.f) * a.tx[k]; // `murs` : son cote du mur
 					const float32 rr = math::NkMin(ray, 4.f * cote);
 					const float32 lk = ClLum(I.Data() + k * 3u);
-					const int32 c = (int32)math::NkCeil(rr / cote);
 					const float32 *p = pos + k * 3u, *n = nor + k * 3u;
+					// (21/12/2026) l'ellipse pres d'une arete : `gk` vers elle, `bk` le long, `rl` la portee le long
+					const float32 *pk = aretes ? pente.Data() + k * 3u : nullptr;
+					float32 gk[3] = {0.f, 0.f, 0.f}, bk[3] = {0.f, 0.f, 0.f}, lgk = 0.f;
+					const float32 rl = math::NkMin(r.lisse * a.tx[k], 4.f * cote);
+					bool ellipse = false;
+					if (aretes && O[k] && rl > 1.05f * rr) {
+						lgk = math::NkSqrt(ClPoint(pk, pk));
+						ellipse = lgk > kClPenteMin;
+						for (int32 q = 0; q < 3 && ellipse; ++q)
+							gk[q] = pk[q] / lgk;
+						const float32 cr[3] = {n[1] * gk[2] - n[2] * gk[1], n[2] * gk[0] - n[0] * gk[2], n[0] * gk[1] - n[1] * gk[0]};
+						for (int32 q = 0; q < 3; ++q) {
+							bk[q] = mutation ? gk[q] : cr[q];
+							gk[q] = mutation ? cr[q] : gk[q];
+						}
+					}
+					const int32 c = (int32)math::NkCeil((ellipse ? rl : rr) / cote);
 					const float32 s2 = 1.f / math::NkMax(rr * rr * 0.25f, 1e-12f); // ecart type : la moitie du rayon
 					float32 si[3] = {0.f, 0.f, 0.f}, sd[3] = {0.f, 0.f, 0.f}, w = 0.f;
 					for (int32 dz = -c; dz <= c; ++dz)
@@ -274,11 +305,27 @@ namespace nkentseu {
 									const float32 *pj = pos + (usize)j * 3u, *nj = nor + (usize)j * 3u;
 									const float32 e[3] = {pj[0] - p[0], pj[1] - p[1], pj[2] - p[2]};
 									const float32 d2 = ClPoint(e, e), cn = ClPoint(n, nj);
-									if (d2 > rr * rr || cn < 0.8f)
+									float32 ex = d2 * s2; // l'ecart au carre, en ecarts types de la gaussienne
+									if (ellipse) {
+										if (cn < 0.8f)
+											continue;
+										const float32 eg = ClPoint(e, gk), eb = ClPoint(e, bk);
+										const float32 m2 = (d2 - eb * eb) / (rr * rr) + eb * eb / (rl * rl);
+										if (m2 > 1.f || math::NkFabs(eg) > rr)
+											continue;
+										if (d2 > rr * rr) { // plus loin que la portee d'avant : la meme arete, a la meme distance
+											const float32 *pj2 = pente.Data() + (usize)j * 3u;
+											const float32 lj2 = math::NkSqrt(ClPoint(pj2, pj2));
+											const float32 rp = proche[(usize)j] / math::NkMax(proche[k], 1e-6f);
+											if (lj2 < kClPenteMin || ClPoint(pj2, pk) < 0.9f * lj2 * lgk || rp > 1.6f || rp < 0.625f)
+												continue;
+										}
+										ex = 4.f * m2;
+									} else if (d2 > rr * rr || cn < 0.8f)
 										continue;
 									const float32 h = ClPoint(e, n);
 									const float32 pl = 1.f - math::NkMin(1.f, math::NkFabs(h) / (0.25f * rr));
-									float32 q = math::NkExp(-0.5f * d2 * s2) * (cn - 0.8f) * 5.f * pl * a.tx[(usize)j] * a.tx[(usize)j];
+									float32 q = math::NkExp(-0.5f * ex) * (cn - 0.8f) * 5.f * pl * a.tx[(usize)j] * a.tx[(usize)j];
 									if (r.murs && q > 0.f && (usize)j != k) {
 										const float32 lj = ClLum(I.Data() + (usize)j * 3u);
 										if (!O[k]) { // enferme : les voisins des deux cotes d'un mur, le cote sombre l'emporte
@@ -725,7 +772,7 @@ namespace nkentseu {
 
 			// LE RAPPORT, apres les texels ecrits
 			void ClDiagRapport(const NkClAtlas &a, const NkClReglages &r, const NkSdReglages &sondes, const NkTcReglages &tc, int32 n,
-							   int32 tours, ClRayonsLot fn, const ClDiag &d, const NkSdVolume &v) {
+							   const NkVector<int32> &toursFaits, ClRayonsLot fn, const ClDiag &d, const NkSdVolume &v) {
 				const usize parTranche = (usize)a.W * (usize)a.H * 4u;
 				// les texels ecrits : la luminance de D + I relue du volume, par point du diagnostic ; a part, ceux des points
 				// OUVERTS (non enfermes a la cuisson : les surfaces que l'oeil voit ; un point enferme est souvent un mur cache
@@ -793,7 +840,7 @@ namespace nkentseu {
 					for (int32 i = d0; i < d1 && faits < 48; ++i) {
 						if (d.enferme[(usize)i] || (rang++ % pas) != 0)
 							continue;
-						const float32 e = ClDiagPoint(a, r, sondes, tc, n, tours, fn, (usize)d.pts[(usize)i], cls, clp);
+						const float32 e = ClDiagPoint(a, r, sondes, tc, n, toursFaits[(usize)d.pts[(usize)i]], fn, (usize)d.pts[(usize)i], cls, clp);
 						if (e < 0.f) {
 							++refus;
 							continue;
@@ -852,6 +899,12 @@ namespace nkentseu {
 			// un meuble) n'en a pas d'autre
 			const NkElapsedTime t1 = NkChrono::Now();
 			const int32 tours = math::NkMax(1, (r.rayons + n - 1) / n);
+			// (21/12/2026, rendu-tr-socle-15) `aretes` : jusqu'a quatre fois plus de tours la ou le lissage doit rester court (au
+			// plus 64 : au-dela, les graines de deux points voisins se croisent). Sans `aretes` : les tours d'avant.
+			const int32 toursMax = r.aretes && r.lisse > 0.f ? math::NkMax(tours, math::NkMin(64, tours * 4)) : tours;
+			NkVector<float32> pente; // la somme des directions / distance, puis la pente du plan (ClLisser) ; vide sans `aretes`
+			if (r.aretes)
+				pente.Resize(N * 3u, 0.f);
 			NkVector<float32> proche; // la somme des 1 / distance, puis la distance moyenne harmonique des surfaces vues
 			NkVector<int32> faits;
 			proche.Resize(N, 0.f);
@@ -874,11 +927,21 @@ namespace nkentseu {
 			if (r.lampes > 0)
 				tc.risCandidats = math::NkMin(r.lampes, 32);
 			float64 lumTout = 0.0, lumPics = 0.0;
-			for (int32 tour = 0; tour < tours; ++tour) {
+			for (int32 tour = 0; tour < toursMax; ++tour) {
 				quels.Clear();
-				for (usize k = 0; k < N; ++k)
-					if (tour == 0 || (float32)dosN[k] <= sondes.seuilDos * (float32)(n * faits[k]))
-						quels.PushBack((int32)k);
+				for (usize k = 0; k < N; ++k) {
+					if (tour != 0 && !((float32)dosN[k] <= sondes.seuilDos * (float32)(n * faits[k])))
+						continue;
+					if (tour >= tours) { // les tours de plus : ou la portee du lissage est sous la moitie de `lisse`
+						const float32 dm = (float32)(n * math::NkMax(faits[k], 1)) / math::NkMax(proche[k], 1e-6f);
+						const float32 besoin = 0.5f * r.lisse * a.tx[k] / math::NkMax(ClPortee(r, a.tx[k], dm), 1e-6f);
+						if ((float32)tour >= (float32)tours * math::NkMin(besoin, 4.f))
+							continue;
+					}
+					quels.PushBack((int32)k);
+				}
+				if (quels.Empty())
+					break;
 				for (usize debut = 0; debut < quels.Size(); debut += (usize)lot) {
 					const int32 mm = (int32)math::NkMin((usize)lot, quels.Size() - debut);
 					const int32 *qq = quels.Data() + debut;
@@ -949,7 +1012,11 @@ namespace nkentseu {
 								for (int32 q = 0; q < 3; ++q)
 									s[q] += L[q];
 							dosN[k] += dos[d + (usize)i] == 1u ? 1 : 0;
-							proche[k] += 1.f / math::NkMax(dist[d + (usize)i], 1e-3f);
+							const float32 inv = 1.f / math::NkMax(dist[d + (usize)i], 1e-3f);
+							proche[k] += inv;
+							if (r.aretes)
+								for (int32 q = 0; q < 3; ++q)
+									pente[k * 3u + (usize)q] += dirs[(d + (usize)i) * 3u + (usize)q] * inv;
 						}
 						++faits[k];
 						for (int32 q = 0; q < 3; ++q)
@@ -962,6 +1029,12 @@ namespace nkentseu {
 				const float32 nb = (float32)(n * math::NkMax(faits[k], 1));
 				for (usize q = 0; q < 3u; ++q)
 					ind[k * 3u + q] *= 3.14159265f / nb;
+				if (r.aretes) { // la pente du plan : sans sa part le long de la normale
+					float32 *pk = pente.Data() + k * 3u;
+					const float32 pn = ClPoint(pk, nor + k * 3u), f = 1.f / math::NkMax(proche[k], 1e-6f);
+					for (int32 q = 0; q < 3; ++q)
+						pk[q] = (pk[q] - pn * nor[k * 3u + (usize)q]) * f;
+				}
 				proche[k] = nb / math::NkMax(proche[k], 1e-6f);
 				ok[k] = (float32)dosN[k] <= sondes.seuilDos * nb ? 1u : 0u;
 				caches += ok[k] ? 0u : 1u;
@@ -980,7 +1053,7 @@ namespace nkentseu {
 				diag.enferme[i] = ferme[k];
 			}
 			if (r.lisse > 0.f)
-				ClLisser(pool, a, r, proche, dir, ind, ok);
+				ClLisser(pool, a, r, proche, pente, dir, ind, ok);
 			for (usize i = 0; i < diag.pts.Size(); ++i) { // (hall-temps-reel-13) le diagnostic : apres le lissage
 				const usize k = (usize)diag.pts[i];
 				diag.lisseD[i] = ClLum(dir.Data() + k * 3u);
@@ -1082,7 +1155,7 @@ namespace nkentseu {
 			}, (nk_size)16);
 			v.D = a.base + a.tranches;
 			if (!diag.pts.Empty() || (r.diag && r.nDiag > 0)) // (hall-temps-reel-13) le diagnostic : texels ecrits, rayons relances
-				ClDiagRapport(a, r, sondes, tc, n, tours, carte ? rayonsLot : nullptr, diag, v);
+				ClDiagRapport(a, r, sondes, tc, n, faits, carte ? rayonsLot : nullptr, diag, v);
 			if (st) {
 				const NkElapsedTime t3 = NkChrono::Now();
 				st->msDirect = (t1 - t0).ToMilliseconds();
@@ -1141,6 +1214,8 @@ namespace nkentseu {
 			}
 			if (r.murs) // NkClReglages::murs : sans lui, la cle d'avant
 				h = ClMelanger(h ^ 0x31u);
+			if (r.aretes) // (21/12/2026) NkClReglages::aretes : sans lui, la cle d'avant
+				h = ClMelanger(h ^ 0x32u);
 			h = ClHacherTableau(h, s.P);
 			h = ClHacherTableau(h, s.N);
 			h = ClHacherTableau(h, s.UV);

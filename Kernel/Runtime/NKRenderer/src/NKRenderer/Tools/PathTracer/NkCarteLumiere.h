@@ -64,6 +64,13 @@ namespace nkentseu {
 				/// un sol coupe un rectangle, le texel partage prend le cote SOMBRE (une fuite est claire, jamais sombre). Il en faut
 				/// un des que `lisse` depasse l'epaisseur d'un mur. Faux : la cuisson d'avant, et sa cle.
 				bool murs = false;
+				/// (21/12/2026, rendu-tr-socle-15) LES FESTONS DES JOINTS. Pres d'une arete (mur et plafond, mur et mur), la distance
+				/// des surfaces vues tombe et le lissage avec elle, a un texel et demi : le bruit du tirage restait sur les deux
+				/// lignes de texels du bord (3,3 % contre 0,05 % ailleurs, mesure sur la piece d'essai) et dessinait des bosses. Vrai :
+				/// un point pres d'une arete se lisse LE LONG d'elle, sur toute la portee de `lisse` (en travers, comme avant), entre
+				/// points a la meme distance de la meme arete ; et ces points ont jusqu'a quatre fois plus de rayons. Faux (le
+				/// defaut) : la cuisson d'avant, au bit, et sa cle.
+				bool aretes = false;
 				/// (09/12/2026, hall-temps-reel-13) LE DIAGNOSTIC DE LA CUISSON EN DES POINTS, sans effet sur la carte ni sur la cle :
 				/// `diag` = nDiag x 6 flottants (un point du monde, sa normale). Pour les points de la carte a moins de
 				/// `diagRayon` metres de chacun (normale a moins de 45 degres), NkClCuire dit au journal l'eclairement a chaque

@@ -3666,6 +3666,24 @@ namespace nkentseu {
 						   r.expoAuto ? "auto" : "EV de la scene", (unsigned long long)gNonFinis,
 						   rayons ? (float64)gNoeuds / (float64)rayons : 0.0, rayons ? (float64)gTris / (float64)rayons : 0.0,
 						   (unsigned long long)rayons);
+			// (18/12/2026, nkcraft-adaptatif-2) LA MESURE de la phase 2 : avec l'echantillonnage adaptatif, les echantillons
+			// MOYENS par pixel (le nombre de la ligne d'au-dessus est celui du pixel le plus servi) et les pixels arrives au
+			// plafond ; une ligne a part (la ligne RENDU finit par les rayons, que le banc du compteur relit). Sans
+			// l'adaptatif : rien, la sortie d'avant.
+			if (r.adaptSeuil > 0.f) {
+				const usize npx = (usize)cam.L * (usize)cam.H;
+				float64 sNb = 0.0;
+				int32 auPlafond = 0;
+				if (npx > 0 && tb.nb.Size() == npx)
+					for (usize i = 0; i < npx; ++i) {
+						sNb += (float64)tb.nb[i];
+						auPlafond += tb.nb[i] >= (float32)r.spp ? 1 : 0;
+					}
+				NkPrintfSortie("[traceur] ADAPTATIF (%s) : %.2f ech./pixel en moyenne, plafond %d, %d pixel(s) au plafond sur %d ; "
+							   "seuil %.4f, minimum %d, paquet %d\n",
+							   materiel, npx > 0 ? sNb / (float64)npx : 0.0, (int)r.spp, (int)auPlafond, (int)npx,
+							   (double)r.adaptSeuil, (int)r.adaptMin, (int)r.adaptPaquet);
+			}
 			NkFflush(NkFlux::Sortie);
 			return ok;
 		}

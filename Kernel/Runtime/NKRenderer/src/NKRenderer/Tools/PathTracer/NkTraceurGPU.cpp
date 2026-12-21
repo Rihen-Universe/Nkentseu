@@ -32,6 +32,53 @@ namespace nkentseu {
 			// la racine Nkentseu ou demarrent les applications.
 			const char *kCheminNuanceur = "Resources/NKRenderer/Shaders/PathTracer/NkSL/traceur_chemins.comp.nksl";
 
+			// (21/12/2026, rendu-tr-socle-15) LA CARTE PARTAGEE (Rodolf : « le rendu et ilyana se partage la carte graphique »).
+			// Un entrainement tourne sur la meme carte ; des envois qui se suivent sans repos font attendre les siens, et sa garde
+			// (1,5 s par lot) jette son pas : 1 630 ms le 21/12 a 10:54:25 pendant une image de 5 s. NK_CARTE_PARTAGE=<p> (1 a 16) :
+			// des envois courts (vises entre 5 et 15 ms, 32 768 rayons pour les sondes), et apres chacun un repos de p fois sa
+			// duree. L'image et la cuisson sont LES MEMES AU BIT (la graine tient au pixel et au rayon, jamais au decoupage) ; elles
+			// durent plus longtemps. Sans la variable : rien ne change. Le repos total est ecrit au journal.
+			// CE QUE LE PARTAGE NE GARANTIT PAS (mesure le 21/12/2026, lu dans le journal de l'entrainement) : trois pas jetes pendant
+			// trois cuissons partagees de deux minutes. Il raccourcit nos envois (66 ms au plus), il ne protege pas ceux de l'autre.
+			// Une cuisson ou une course au traceur PREND la carte ; cette variable reste un reglage d'essai.
+			struct CartePartagee {
+					int32 part = 0;
+					float64 repos = 0.0;
+			};
+			CartePartagee &Partage() {
+				static CartePartagee p = [] {
+					CartePartagee q;
+					const char *v = env::GetEnvVar("NK_CARTE_PARTAGE");
+					for (; v && *v >= '0' && *v <= '9'; ++v)
+						q.part = math::NkMin(q.part * 10 + (int32)(*v - '0'), 16);
+					return q;
+				}();
+				return p;
+			}
+			void Reposer(float64 msEnvoi) {
+				CartePartagee &p = Partage();
+				if (p.part <= 0)
+					return;
+				const int64 ms = (int64)math::NkCeil((float32)(msEnvoi * (float64)p.part));
+				const NkElapsedTime t = NkChrono::Now();
+				NkChrono::SleepMilliseconds(ms > 1 ? (ms < 400 ? ms : 400) : 1);
+				p.repos += (NkChrono::Now() - t).ToMilliseconds();
+			}
+			// la bande suivante d'apres la duree de la derniere : sans partage, les bornes d'avant (150 et 40 ms, `plafond`) ; avec
+			// partage, 15 et 5 ms
+			int32 BandeSuivante(int32 bande, float64 ms, int32 plancher, int32 plafond) {
+				const bool partage = Partage().part > 0;
+				if (ms > (partage ? 15.0 : 150.0) && bande > plancher)
+					return bande / 2 > plancher ? bande / 2 : plancher;
+				if (ms < (partage ? 5.0 : 40.0) && bande < plafond)
+					return bande * 2 < plafond ? bande * 2 : plafond;
+				return bande;
+			}
+			// les rayons d'un envoi de sondes : un multiple de 2 048 (256 par ligne, groupes de 8 lignes)
+			uint32 RayonsParEnvoi() {
+				return Partage().part > 0 ? 32768u : 262144u;
+			}
+
 			struct Params {
 					float32 oeil[4], fw[4], rt[4], up[4];
 					float32 p0[4], p1[4];
@@ -647,10 +694,9 @@ namespace nkentseu {
 						++envois;
 						const float64 dt = (NkChrono::Now() - te).ToMilliseconds();
 						envoiMax = dt > envoiMax ? dt : envoiMax;
-						if (dt > 150.0 && bande > 8)
-							bande = bande / 2;
-						else if (dt < 40.0 && bande < 8192)
-							bande = bande * 2;
+						// if (dt > 150.0 && bande > 8) bande = bande / 2; else if (dt < 40.0 && bande < 8192) bande = bande * 2;
+						bande = BandeSuivante(bande, dt, 8, 8192); // (21/12/2026) les memes bornes, ou celles du partage
+						Reposer(dt);
 					}
 					if (!device->ReadBuffer(bScene, v.Data(), (uint64)nv * 4u, (uint64)pq.guideOffCumuls * 16u)) {
 						NkPrintfSortie("[traceur-gpu] GUIDE : relecture refusee\n");
@@ -1203,10 +1249,10 @@ namespace nkentseu {
 						envoiPremier = dt;
 					else
 						envoiMax = dt > envoiMax ? dt : envoiMax;
-					if (dt > 150.0 && bande > 8)
-						bande = bande / 2 > 8 ? bande / 2 : 8;
-					else if (dt < 40.0 && bande < 200)
-						bande = bande * 2 < 200 ? bande * 2 : 200;
+					// (avant le 21/12) if (dt > 150.0 && bande > 8) bande = bande / 2 > 8 ? bande / 2 : 8;
+					// else if (dt < 40.0 && bande < 200) bande = bande * 2 < 200 ? bande * 2 : 200;
+					bande = BandeSuivante(bande, dt, 8, 200);
+					Reposer(dt);
 					bandeMin = bande < bandeMin ? bande : bandeMin;
 					bandeMax = bande > bandeMax ? bande : bandeMax;
 				}
@@ -1276,6 +1322,12 @@ namespace nkentseu {
 							   "500 ms, le pilote coupe vers 2 s)%s\n",
 							   envoiMax, envoiPremier, (int)bandeMin, (int)bandeMax,
 							   (envoiMax > 500.0 || envoiPremier > 500.0) ? " -- AU-DELA DE 500 ms" : "");
+			if (Partage().part > 0) { // (21/12/2026, rendu-tr-socle-15)
+				if (bavard)
+					NkPrintfSortie("[traceur-gpu] CARTE PARTAGEE (NK_CARTE_PARTAGE=%d) : repos %.0f ms compris dans le rendu\n",
+								   (int)Partage().part, Partage().repos);
+				Partage().repos = 0.0;
+			}
 			bool ok = true;
 			if (sommes) {
 				// (17/11/2026) les sommes brutes a l'appelant (la vue progressive les ajoute et finit elle-meme)
@@ -1443,6 +1495,7 @@ namespace nkentseu {
 					usize tailleScene = 0u;
 					int32 lots = 0; // (trr9) le chrono d'une cuisson, ecrit par NkTcSondesGPUFinir
 					float64 msEmballage = 0.0, msEnvoi = 0.0, msCalcul = 0.0, msRelecture = 0.0;
+					float64 envoiMax = 0.0; // (21/12/2026, rendu-tr-socle-15) le plus long envoi de la cuisson (ms)
 			};
 			SondesGPU &SG() {
 				static SondesGPU s;
@@ -1777,7 +1830,7 @@ namespace nkentseu {
 			}
 			// les envois : 262 144 rayons au plus chacun (un lot de 256 sondes x 768 = 196 608 : UN envoi ; serie z11 : 6 envois
 			// de 32 768 et une attente apres chacun, 44 ms par lot), 256 rayons par ligne
-			const uint32 kLigne = 256u, kEnvoi = 262144u;
+			const uint32 kLigne = 256u, kEnvoi = RayonsParEnvoi(); // (21/12/2026) 262144u, moins quand la carte est partagee
 			for (usize premier = 0; premier < total; premier += kEnvoi) {
 				const uint32 nb = (uint32)(total - premier < (usize)kEnvoi ? total - premier : (usize)kEnvoi);
 				Pose(pr.p0, 1.f, 0.f, (float32)r.rebonds, r.ecretage);
@@ -1792,9 +1845,13 @@ namespace nkentseu {
 				cmd->Dispatch(kLigne / 8u, ((nb + kLigne - 1u) / kLigne + 7u) / 8u, 1);
 				cmd->UAVBarrier(g.bSortie);
 				cmd->End();
+				const NkElapsedTime te = NkChrono::Now();
 				g.d->Submit(&cmd, 1);
 				g.d->WaitIdle();
 				g.d->DestroyCommandBuffer(cmd);
+				const float64 dt = (NkChrono::Now() - te).ToMilliseconds();
+				g.envoiMax = dt > g.envoiMax ? dt : g.envoiMax;
+				Reposer(dt); // (21/12/2026) NK_CARTE_PARTAGE : la carte aux autres
 			}
 			const NkElapsedTime t3 = NkChrono::Now();
 			if (!g.d->ReadBuffer(g.bSortie, io.Data(), (uint64)total * 32u, 0))
@@ -1891,12 +1948,16 @@ namespace nkentseu {
 				cmd->Dispatch(gx, gy, 1);
 				cmd->UAVBarrier(g.bSortie);
 				cmd->End();
+				const NkElapsedTime te = NkChrono::Now();
 				g.d->Submit(&cmd, 1);
 				g.d->WaitIdle();
 				g.d->DestroyCommandBuffer(cmd);
+				const float64 dt = (NkChrono::Now() - te).ToMilliseconds();
+				g.envoiMax = dt > g.envoiMax ? dt : g.envoiMax;
+				Reposer(dt); // (21/12/2026) NK_CARTE_PARTAGE : la carte aux autres
 			};
 			// mode 1 : les rayons, 262 144 au plus par envoi, 256 par ligne
-			const uint32 kLigne = 256u, kEnvoi = 262144u;
+			const uint32 kLigne = 256u, kEnvoi = RayonsParEnvoi(); // (21/12/2026) 262144u, moins quand la carte est partagee
 			for (usize premier = 0; premier < R; premier += kEnvoi) {
 				const uint32 nb = (uint32)(R - premier < (usize)kEnvoi ? R - premier : (usize)kEnvoi);
 				Pose(pr.oeil, (float32)n, (float32)bS, (float32)bT, 1.f);
@@ -1929,6 +1990,12 @@ namespace nkentseu {
 			if (g.lots > 0)
 				NkPrintfSortie("[sondes-gpu] %d lot(s) : emballage %.0f ms, envoi %.0f ms, calcul %.0f ms, relecture %.0f ms\n",
 							   (int)g.lots, g.msEmballage, g.msEnvoi, g.msCalcul, g.msRelecture);
+			if (Partage().part > 0) { // (21/12/2026, rendu-tr-socle-15)
+				NkPrintfSortie("[sondes-gpu] CARTE PARTAGEE (NK_CARTE_PARTAGE=%d) : envoi le plus long %.1f ms, repos %.0f ms compris dans le calcul\n",
+							   (int)Partage().part, g.envoiMax, Partage().repos);
+				Partage().repos = 0.0;
+			}
+			g.envoiMax = 0.0;
 			g.lots = 0;
 			g.msEmballage = g.msEnvoi = g.msCalcul = g.msRelecture = 0.0;
 			g.lumieresAReprendre = g.scene; // la scene reste ; la prochaine cuisson reprend ses lumieres

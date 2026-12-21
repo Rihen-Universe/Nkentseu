@@ -89,6 +89,9 @@ namespace nkentseu {
 		bool NkZrEgales(const NkZrZone &a, const NkZrZone &b);
 		/// La distance signee du point `p` a la boite, POSITIVE DEDANS (m).
 		float32 NkZrDistanceInterieure(const NkZrZone &z, const float32 p[3]);
+		/// (18/12/2026, nkcraft-adaptatif-2) Les 8 coins de la boite en repere MONDE (x, y, z a la suite), pour son volume
+		/// dans la vue : le coin k a +demi sur l'axe a si le bit a de k est pose (la meme rotation que le rendu).
+		void NkZrCoins(const NkZrZone &z, float32 coins[24]);
 		/// Le poids de la zone au point `p` : 1 dedans, 0 dehors ; avec un fondu, lisse de -fondu/2 a +fondu/2.
 		float32 NkZrPoids(const NkZrZone &z, const float32 p[3]);
 
