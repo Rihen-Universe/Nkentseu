@@ -521,7 +521,12 @@ namespace nkentseu {
 
 		mWglSwapIntervalExt = reinterpret_cast<BOOL(WINAPI *)(int)>(NkOpenGLGetProcAddressCompat("wglSwapIntervalEXT"));
 		if (mWglSwapIntervalExt) {
-			mWglSwapIntervalExt(static_cast<int>(init.context.opengl.swapInterval));
+			// (21/12/2026, rendu-tr-socle-20) NK_GL_SYNCHRO=0 : sans attendre l'ecran, POUR MESURER le temps d'une image. Avec
+			// l'attente, une image qui depasse 16,7 ms en compte 33,3 (deux balayages), quelle que soit sa duree. Absente :
+			// l'intervalle demande, comme avant.
+			const char *synchro = ::getenv("NK_GL_SYNCHRO");
+			const bool sansAttente = synchro != nullptr && synchro[0] == '0';
+			mWglSwapIntervalExt(sansAttente ? 0 : static_cast<int>(init.context.opengl.swapInterval));
 		}
 
 #elif defined(NKENTSEU_WINDOWING_XLIB)

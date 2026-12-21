@@ -1,0 +1,161 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+#pragma once
+// -----------------------------------------------------------------------------
+// @File    Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkLumiereAppliquee.h
+// @License Proprietary - All Rights Reserved (see LICENSE)
+// -----------------------------------------------------------------------------
+// (21/12/2026, rendu-tr-socle-17) L'APPLICATION DE LA LUMIERE PRECALCULEE, POUR TOUTES LES APPLICATIONS. Rodolf, 21/12 :
+// « le rendu temps reel quon cree aujourdhui et lutilise dans nkcraft est exactement le meme qui sera utiliser dans noge ».
+//
+// Avant, NKCraft seul (Render/NkRenduRealiste.cpp) placait la carte de lumiere sur les surfaces, la relisait ou la cuisait
+// et choisissait le mode des sondes. Ce code est ICI, deplace ; NKCraft et Noge l'appellent :
+//   1. NkRrPlacerGrilleSondes  la grille des sondes sur la boite du batiment (la marge) ;
+//   2. NkRrPlacerCarteLumiere  les surfaces coupees, exclues ou rangees dans l'atlas, uv2 ecrit dans leurs sommets ;
+//   3. NkRrCuireCarteLumiere, NkRrCuireSondesReflet  le fichier a cle s'il existe, sinon la cuisson ;
+//   4. NkRrModeDesSondes       le mode que lit le nuanceur (pbr.frag, NkSondes.glsli) ;
+//   5. NkRrAppliquerPrecalcul, NkRrRetirerPrecalcul  la texture 3D et sa liaison (NkRrMonterSondes, NkRender3D::SetSondes).
+//
+// LE FICHIER DE LA LUMIERE ENTIERE (.nklp). Le .nkcl ne porte que la carte : NKCraft recuit les sondes d'irradiance au traceur
+// a chaque lancement, ce qu'un jeu ne peut pas faire. Le .nklp porte TOUT le volume (grille, sondes, carte, reflets, mode) et
+// l'empreinte des surfaces : NKCraft l'ecrit apres sa cuisson, Noge le relit SANS traceur (NkRrChargerLumierePrecalculee). Des
+// surfaces d'une autre scene : le fichier est refuse, et l'application le dit (jamais une lumiere posee de travers).
+//
+// LA CONTRE-EPREUVE : NK_LUMIERE_APPLIQUEE_MUTATION=marge|coupe|mode|empreinte casse une etape ; NkRrBancLumiereAppliquee
+// (Nogee --banc-lumiere-appliquee) doit etre ROUGE.
+// -----------------------------------------------------------------------------
+
+#include "NKCore/NkTypes.h"
+#include "NKContainers/Sequential/NkVector.h"
+#include "NKRenderer/Core/NkRendererTypes.h"
+#include "NKRenderer/Tools/PathTracer/NkCarteLumiere.h"
+#include "NKRenderer/Tools/PathTracer/NkSondesReflet.h"
+#include "NKRenderer/Tools/Realiste/NkLumierePrecalculee.h"
+#include "NKRenderer/Tools/Realiste/NkRenduRealisteMoteur.h"
+
+namespace nkentseu {
+	namespace threading {
+		class NkThreadPool;
+	}
+	namespace renderer {
+		class NkRenderer;
+
+		/// le plus grand nombre de sondes d'une scene (au-dela, le pas de la grille s'elargit)
+		constexpr int32 kNkLaBudgetSondes = 24000;
+
+		/// LES CHOIX DU NUANCEUR DES SONDES ; tous vrais : le rendu. Un faux : la contre-epreuve du meme nom.
+		struct NkRrChoixSondes {
+				bool visibilite = true; ///< la visibilite des sondes (sans elle, la lumiere traverse les murs)
+				bool fondu = true;		///< le fondu vers le ciel, dehors
+				bool reflets = true;	///< la reflexion par les sondes
+				bool fonduAo = true;	///< (18/11/2026) la garde de la grille voxel dans le fondu ; faux : le fondu d'avant
+				bool loi = true;		///< (15/12/2026) la loi des sondes du 15/12 ; faux : celle d'avant, au bit
+		};
+		/// Le mode lu par pbr.frag et NkSondes.glsli (partie entiere : 2 a 5 ; fraction : 0,125 la loi du 15/12, 0,25 le fondu
+		/// d'avant). ATTENTION : NkSondes.glsli lit de 2,5 a 3,5 « sans visibilite » ; une fraction ne vaut jamais 0,5.
+		float32 NkRrModeDesSondes(const NkRrChoixSondes &c = NkRrChoixSondes{});
+
+		/// La grille des sondes sur la boite [bmn, bmx] (le batiment, ou la scene) plus la marge : la facade et le sol voisin ont
+		/// leurs sondes. La carte et les sondes doivent placer la MEME grille : une seule ecriture.
+		bool NkRrPlacerGrilleSondes(const float32 *bmn, const float32 *bmx, float32 pas, int32 budget, NkSdGrille &g);
+
+		/// UNE SURFACE DE LA SCENE (un maillage du monde a une matiere). `sommets` et `indices` sont ceux que l'application
+		/// donnera a la carte graphique APRES le placement : les grandes faces y sont coupees, uv2 y est ecrit. Les sommets ne
+		/// doivent pas etre partages entre triangles (NkRrSeparerSommets).
+		struct NkRrSurface {
+				NkVector<NkVertex3D> *sommets = nullptr;
+				NkVector<uint32> *indices = nullptr;
+				float32 mn[3] = {0.f, 0.f, 0.f}, mx[3] = {0.f, 0.f, 0.f}; ///< sa boite (la distance aux yeux)
+				bool exclu = false; ///< verre, emissif, feuillage, terrain : garde les sondes. Le placement peut le poser.
+		};
+		/// Un sommet par coin de triangle, dans l'ordre des indices (la carte de lumiere l'exige).
+		void NkRrSeparerSommets(NkVector<NkVertex3D> &sommets, NkVector<uint32> &indices);
+
+		struct NkRrBilanPlacement {
+				bool place = false;
+				usize ajoutes = 0; ///< triangles ajoutes par la coupe des grandes faces
+				int32 exclus = 0;
+				float64 ms = 0.0;
+		};
+		/// Range les surfaces dans l'atlas (uv2). `r.yeux` : les vues, si `r.parMetre` fait suivre le texel a la distance.
+		bool NkRrPlacerCarteLumiere(NkRrSurface *s, usize n, const NkSdGrille &g, const NkClReglages &r, NkClAtlas &a,
+									NkRrBilanPlacement &b);
+
+		/// Le fichier d'une cuisson, sous sa cle : dossier/carte.nkcl -> dossier/carte.<16 chiffres>.nkcl<suffixe>. Faux (et
+		/// `sortie` vide) si le nom manque, si la cle est nulle ou si le chemin ne tient pas.
+		bool NkRrCheminCle(const char *nom, uint64 cle, const char *suffixe, char *sortie, usize taille);
+
+		enum class NkRrOrigine : uint8 {
+			Rien = 0,		 ///< rien a faire (pas d'atlas)
+			Relue = 1,		 ///< relue du fichier qui porte la cle
+			RelueAncien = 2, ///< relue du nom donne, sans cle dans le nom (l'usage d'avant le 09/12)
+			Cuite = 3,
+			Refusee = 4
+		};
+		struct NkRrBilanCuisson {
+				NkRrOrigine origine = NkRrOrigine::Rien;
+				bool gardee = false;	 ///< ecrite dans `fichier`
+				char fichier[576] = {0}; ///< le fichier relu, ou celui ou elle est gardee (vide : aucun)
+				NkClStats carte;		 ///< NkRrCuireCarteLumiere
+				NkSrStats reflets;		 ///< NkRrCuireSondesReflet
+		};
+		/// La carte ajoutee au volume des sondes : le fichier `nom` sous la cle, puis `nom` tel quel, sinon la cuisson (sur la
+		/// carte graphique si `carteGraphique`), gardee sous la cle. `refaire` : jamais relue.
+		bool NkRrCuireCarteLumiere(const NkClAtlas &a, const NkClReglages &r, const NkSdReglages &rg, bool carteGraphique,
+								   const char *nom, uint64 cle, bool refaire, NkSdVolume &v, threading::NkThreadPool *groupe,
+								   NkRrBilanCuisson &b);
+		/// Idem pour les sondes de reflet, APRES la carte (`nom` + « .reflets », la meme cle).
+		bool NkRrCuireSondesReflet(const NkSrReglages &r, const NkSdReglages &rg, bool carteGraphique, const char *nom, uint64 cle,
+								   bool refaire, NkSdVolume &v, threading::NkThreadPool *groupe, NkRrBilanCuisson &b);
+
+		/// LA LUMIERE PRECALCULEE D'UNE SCENE, prete a s'appliquer
+		struct NkRrPrecalculApplique {
+				NkSdVolume volume; ///< sondes, puis carte, puis reflets ; `volume.grille` est la grille
+				float32 mode = 0.f; ///< NkRrModeDesSondes ; 0 : celui par defaut a l'application
+				NkRrSondesGPU gpu; ///< la texture 3D (NkRrAppliquerPrecalcul)
+				bool appliquee = false;
+		};
+		/// Monte la texture et la lie au rendu 3D. A rappeler quand le volume change (jamais a chaque image).
+		bool NkRrAppliquerPrecalcul(NkRenderer *r, NkRrPrecalculApplique &p);
+		/// Le temps reel pur : plus aucune sonde liee. La texture reste a `p` (reutilisee a la prochaine application).
+		void NkRrRetirerPrecalcul(NkRenderer *r, NkRrPrecalculApplique *p = nullptr);
+
+		/// CE QUI IDENTIFIE LES SURFACES D'UN ATLAS : la disposition des rectangles (au bit) et le milieu de ses points (au
+		/// millimetre : deux applications ne passent pas par les memes multiplications).
+		struct NkRrEmpreinte {
+				uint64 disposition = 0; ///< 0 : pas de carte (les sondes seules)
+				float32 milieu[3] = {0.f, 0.f, 0.f};
+		};
+		NkRrEmpreinte NkRrEmpreinteAtlas(const NkClAtlas &a);
+
+		enum class NkRrLecture : uint8 {
+			Lue = 0,
+			Absente = 1,	 ///< pas de fichier
+			Etrangere = 2,	 ///< pas un .nklp, ou une autre version
+			Tronquee = 3,	 ///< la taille ne tombe pas juste
+			AutreScene = 4	 ///< l'empreinte ou la grille n'est pas celle des surfaces placees
+		};
+		const char *NkRrNomLecture(NkRrLecture l);
+		/// Le .nklp d'un .nkcl (ou de la scene) : la meme base, une autre extension.
+		void NkRrCheminLumiereEntiere(const char *cheminCarte, char *dst, usize cap);
+		bool NkRrEcrireLumiere(const char *chemin, const NkClAtlas &a, const NkSdVolume &v, float32 mode);
+		/// Relit la lumiere entiere pour les surfaces de `a` (vide : les sondes seules) et la grille `g`.
+		NkRrLecture NkRrRelireLumiere(const char *chemin, const NkClAtlas &a, const NkSdGrille &g, NkRrPrecalculApplique &p);
+
+		/// LE CHARGEMENT D'UNE SCENE, pour un jeu (Noge, Unkeny) : le bloc `lumiere_precalculee` lu, la grille et la carte placees
+		/// sur `s` (AVANT la creation des maillages : uv2), le .nklp relu. Rien n'est cuit. Rendu : ce qui s'est passe.
+		struct NkRrBilanChargement {
+				bool bloc = false, actif = false, place = false;
+				NkRrLecture lecture = NkRrLecture::Absente;
+				char fichier[576] = {0};
+				NkRrBilanPlacement placement;
+		};
+		/// `cheminScene` : le .nkscene. `bmn`, `bmx` : la boite du batiment. Vrai : `p` est pret pour NkRrAppliquerPrecalcul ;
+		/// faux : le temps reel pur (bloc absent ou eteint, fichier absent ou d'une autre scene : `b` le dit).
+		bool NkRrChargerLumierePrecalculee(const char *cheminScene, NkRrSurface *s, usize n, const float32 *bmn, const float32 *bmx,
+										   NkRrPrecalculApplique &p, NkRrBilanChargement &b);
+
+		/// LE BANC (sans fenetre, sans carte graphique, sans traceur) : rend le nombre d'echecs.
+		int32 NkRrBancLumiereAppliquee();
+
+	} // namespace renderer
+} // namespace nkentseu
