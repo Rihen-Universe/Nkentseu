@@ -1,6 +1,7 @@
 # Kit NKXR {VERSION} : la réalité virtuelle et augmentée de Nkentseu
 
-Pour Windows x86_64, compilé par clang 18 et libc++ (le compilateur de NKCode, llvm-mingw), en Debug et en Release.
+Pour Windows x86_64 (clang 18 et libc++, le compilateur de NKCode, llvm-mingw) et pour macOS (le compilateur
+d'Apple, libc++ ; Mac à puce Apple et Mac Intel, voir « Sur Mac »), en Debug et en Release.
 NKXR ouvre une session XR, donne la pose de la tête et de chaque œil, et soumet les images au casque. Sans casque,
 il démarre en mode **simulateur** (une tête virtuelle) : tout se construit et se lance sur un ordinateur ordinaire.
 
@@ -59,4 +60,23 @@ N'écrivez pas `dependson(["NKCore"])` : les modules sont les bibliothèques du 
 
 ## Ce que le kit demande
 
-Le compilateur de NKCode (clang 18, libc++) ou llvm-mingw 18, et Jenga 2.12.0 ou plus : celui de NKCode 1.7.2.
+Sous Windows : le compilateur de NKCode (clang 18, libc++) ou llvm-mingw 18, et Jenga 2.12.0 ou plus : celui de
+NKCode 1.7.2. Sur Mac : macOS 12 ou plus, les outils de Xcode et Jenga 2.12.1 ou plus (voir « Sur Mac »).
+
+## Sur Mac (macOS 12 ou plus)
+
+**Limite : ce kit macOS a été essayé sur les machines macOS de GitHub (puce Apple et Intel), pas encore sur un vrai
+Mac. Sur Mac, la VR tourne en simulateur, sans casque** : `NK_XR_BACKEND=openxr` y est refusé avec le message
+« Backend OpenXR non porté sur cette plateforme » (le programme le dit, il ne plante pas).
+
+- L'archive de votre Mac (menu Pomme, « À propos de ce Mac ») : puce Apple, `...-macos-arm64-...zip` ; processeur
+  Intel, `...-macos-x86_64-...zip`.
+- Les outils de Xcode (`xcode-select --install`) et Jenga 2.12.1 ou plus : la commande `jenga` du terminal de NKCode
+  pour Mac, ou `python3 -m Jenga` avec le dépôt https://github.com/Rihen-Universe/Jenga dans `PYTHONPATH`.
+- Le dossier `NKXR` dans `MonProjet/Kits/`, ou une fois pour tous vos projets dans `~/.jenga/kits/`. Le
+  `MonProjet.jenga` ci-dessus ne change pas. Puis `jenga build` et `jenga run`.
+- Le simulateur tourne même sans fenêtre : la pose et le champ de vision de chaque œil arrivent par
+  `LocateViews`, comme avec un casque.
+
+Essayé sur les machines de GitHub avec ce kit seul et le Jenga publié : un projet VR écrit depuis zéro (construit,
+lancé, l'image des deux yeux vérifiée : l'écart entre les yeux se voit).

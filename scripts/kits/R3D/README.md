@@ -2,7 +2,8 @@
 
 (French version: `LISEZMOI.md`.)
 
-For Windows x86_64, built with clang 18 and libc++ (the NKCode compiler, llvm-mingw), in Debug and Release.
+For Windows x86_64 (clang 18 and libc++, the NKCode compiler, llvm-mingw) and for macOS (Apple's compiler,
+libc++; Apple silicon and Intel Macs, see section 8), in Debug and Release.
 The kit holds the headers (`include/`), the libraries (`lib/`), the runtime resources (`Resources/NKRenderer/`:
 shaders and LTC tables), the `user3d()` usage function (`R3D.jenga`) and two examples (`Exemples/`). No file from
 the Nkentseu repository is needed.
@@ -119,7 +120,34 @@ teacher, with the kit number ({VERSION}).
 
 ## 7. What the kit needs
 
-- The NKCode compiler (clang 18, libc++) or llvm-mingw 18. Another compiler (MSVC, MSYS2 gcc) does not link these
-  libraries.
+- On Windows: the NKCode compiler (clang 18, libc++) or llvm-mingw 18. Another compiler (MSVC, MSYS2 gcc) does not
+  link these libraries.
+- On a Mac: macOS 12 or newer, Xcode's tools and Jenga 2.12.1 or later (section 8).
 - Jenga 2.12.0 or later: the one in NKCode 1.7.2 (tested with this kit).
 - The "Prague" physical sky is not in the kit (19 MB): the default sky works without it.
+
+## 8. On a Mac (macOS 12 or newer)
+
+**The limit first: this macOS kit was tested on GitHub's macOS machines (Apple silicon and Intel), not yet on a
+real Mac. On a Mac, VR runs in the simulator, without a headset.** If something fails on your Mac, send the log to
+your trainer with the kit number ({VERSION}).
+
+1. **Take your Mac's archive** (Apple menu, "About This Mac"): "Chip Apple M1, M2...":
+   `R3D-{VERSION}-macos-arm64-appleclang-libcxx-statique.zip`; "Processor Intel":
+   `R3D-{VERSION}-macos-x86_64-appleclang-libcxx-statique.zip`.
+2. **The tools**: Xcode's, once (in Terminal: `xcode-select --install`), and Jenga 2.12.1 or later. In NKCode for
+   Mac, the built-in terminal already has the `jenga` command. Without NKCode: Python 3, then
+   `git clone https://github.com/Rihen-Universe/Jenga` and, in each Terminal, `export PYTHONPATH=<the cloned Jenga
+   folder>`; the command is then `python3 -m Jenga` instead of `jenga`.
+3. **The kit folder**: as on Windows (sections 1 and 2), the `R3D` folder in `MyProject/Kits/`, or once for all
+   your projects in `~/.jenga/kits/`. The `.jenga` file of section 2 does not change.
+4. **Build and run**: `jenga build`, then `jenga run`.
+5. **The graphics API**: Metal first, then OpenGL, then software rendering; Vulkan is not in this kit. To try
+   another one, before `jenga run`: `export NK_GFX_BACKEND=opengl` (or `metal`, `software`).
+6. **VR** (`MonProjetVR` example): the NKXR simulator, the virtual head, no headset. `NK_XR_BACKEND=openxr` (a real
+   headset) is refused on a Mac with the message "Backend OpenXR non porté sur cette plateforme": the program says
+   so and stops cleanly.
+
+Tested on GitHub's machines, with this kit alone and the published Jenga, in a folder with spaces and accents: a 3D
+project written from scratch (built, run, its image checked), a VR project written from scratch (the simulator,
+both eyes checked), both examples, and R3D loaded with the NKXR kit of the same release.

@@ -1,6 +1,7 @@
 # Kit R3D {VERSION} : NKRenderer, NKAudio et NKXR
 
-Pour Windows x86_64, compilé par clang 18 et libc++ (le compilateur de NKCode, llvm-mingw), en Debug et en Release.
+Pour Windows x86_64 (clang 18 et libc++, le compilateur de NKCode, llvm-mingw) et pour macOS (le compilateur
+d'Apple, libc++ ; Mac à puce Apple et Mac Intel, voir la section 8), en Debug et en Release.
 Le kit contient les en-têtes (`include/`), les bibliothèques (`lib/`), les ressources lues à l'exécution
 (`Resources/NKRenderer/` : nuanceurs et tables LTC), la fonction d'usage `user3d()` (`R3D.jenga`) et deux exemples
 (`Exemples/`). Aucun fichier du dépôt Nkentseu n'est nécessaire.
@@ -9,6 +10,7 @@ Le kit contient les en-têtes (`include/`), les bibliothèques (`lib/`), les res
 
 Version {VERSION}, à la place du kit R3D des cours du 22 octobre 2026 (sans numéro, compté 1.0.0) :
 
+- **Nouveau : le kit pour macOS** (section 8), Mac à puce Apple (arm64) et Mac Intel (x86_64).
 - **NKXR est dans le kit.** La réalité virtuelle se construit avec le seul kit R3D (exemple `MonProjetVR`). Un kit
   NKXR d'une AUTRE livraison chargé en plus est refusé avec un message clair : deux constructions différentes des
   mêmes modules ne se mélangent plus en silence.
@@ -119,7 +121,42 @@ envoyez ce journal à votre formateur, avec le numéro du kit ({VERSION}).
 
 ## 7. Ce que le kit demande
 
-- Le compilateur de NKCode (clang 18, libc++) ou llvm-mingw 18. Un autre compilateur (MSVC, gcc de MSYS2) ne lie
-  pas ces bibliothèques.
+- Sous Windows : le compilateur de NKCode (clang 18, libc++) ou llvm-mingw 18. Un autre compilateur (MSVC, gcc de
+  MSYS2) ne lie pas ces bibliothèques.
+- Sur Mac : macOS 12 ou plus, les outils de Xcode et Jenga 2.12.1 ou plus (section 8).
 - Jenga 2.12.0 ou plus : celui de NKCode 1.7.2 (éprouvé avec ce kit).
 - Le ciel physique « Prague » n'est pas dans le kit (19 Mo) : le ciel par défaut fonctionne sans lui.
+
+## 8. Sur Mac (macOS 12 ou plus)
+
+**Limite, dite d'abord : ce kit macOS a été essayé sur les machines macOS de GitHub (puce Apple et Intel), pas
+encore sur un vrai Mac. Sur Mac, la VR tourne en simulateur, sans casque.** Si quelque chose ne marche pas chez
+vous, envoyez le journal à votre formateur avec le numéro du kit ({VERSION}).
+
+1. **Prenez l'archive de votre Mac** (menu Pomme, « À propos de ce Mac ») : « Puce Apple M1, M2... » :
+   `R3D-{VERSION}-macos-arm64-appleclang-libcxx-statique.zip` ; « Processeur Intel » :
+   `R3D-{VERSION}-macos-x86_64-appleclang-libcxx-statique.zip`.
+2. **Les outils** : ceux de Xcode, une fois (dans le Terminal : `xcode-select --install`), et Jenga 2.12.1 ou plus.
+   Dans NKCode pour Mac, le terminal intégré a déjà la commande `jenga`. Sans NKCode : Python 3, puis
+   `git clone https://github.com/Rihen-Universe/Jenga` et, dans chaque Terminal,
+   `export PYTHONPATH=<le dossier Jenga cloné>` ; la commande devient `python3 -m Jenga` au lieu de `jenga`.
+3. **Le dossier du kit** : comme sous Windows (sections 1 et 2), le dossier `R3D` dans `MonProjet/Kits/`, ou une
+   fois pour tous vos projets dans `~/.jenga/kits/` (votre dossier personnel, puis `.jenga/kits`). Le
+   `MonProjet.jenga` de la section 2 ne change pas.
+4. **Construire et lancer** (le projet de la section 4, ou les exemples de la section 3) :
+
+```text
+jenga build
+jenga run
+```
+
+5. **L'API graphique** : Metal d'abord, puis OpenGL, puis le rendu logiciel ; Vulkan n'est pas dans ce kit. Pour en
+   essayer une autre, avant `jenga run` : `export NK_GFX_BACKEND=opengl` (ou `metal`, `software`).
+6. **La VR** (exemple `MonProjetVR`) : le simulateur de NKXR, la tête virtuelle, sans casque. `NK_XR_BACKEND=openxr`
+   (un vrai casque) est refusé sur Mac avec le message « Backend OpenXR non porté sur cette plateforme » : le
+   programme le dit et s'arrête proprement.
+
+Ce qui a été essayé sur les machines de GitHub, avec ce kit seul et le Jenga publié, dans un dossier
+`Élève Test/Documents/Cours Mac` (espaces et accents) : un projet 3D écrit depuis zéro (construit, lancé, son image
+vérifiée), un projet VR écrit depuis zéro (le simulateur, les deux yeux vérifiés), les deux exemples, et R3D chargé
+avec le kit NKXR de la même livraison.
