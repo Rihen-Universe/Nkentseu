@@ -1131,10 +1131,21 @@ namespace nkentseu {
 		const uint32 oldW = mData.mWidth;
 		const uint32 oldH = mData.mHeight;
 
-		NSRect frame = [mData.mNSWindow frame];
-		frame.size.width = static_cast<CGFloat>(width);
-		frame.size.height = static_cast<CGFloat>(height);
-		[mData.mNSWindow setFrame:frame display:YES];
+		// (21/12/2026, coordinateur) LE CONTRAT COMMUN DES PLATEFORMES : la taille donnee est celle du CONTENU, en
+		// PIXELS, celle que GetSize() rend (QueryContentSizePx), comme sous Win32. Avant, elle devenait la taille
+		// du CADRE en POINTS : SetSize(GetSize()) n'etait pas l'identite, et la place retenue (NkWindowPlace)
+		// faisait rapetisser la fenetre de la hauteur de la barre de titre a chaque lancement (CI des kits Mac,
+		// run 50754714945 : 640x400 puis 368 puis 336 sur arm64, -28 px sur Intel), et l'aurait doublee sur un
+		// ecran Retina (pixels pris pour des points). Le coin HAUT-GAUCHE reste en place (Cocoa compte depuis le bas).
+		const NSRect frame = [mData.mNSWindow frame];
+		const CGFloat scale = mData.mNSWindow.backingScaleFactor > 0.0 ? mData.mNSWindow.backingScaleFactor : 1.0;
+		NSRect contenu = [mData.mNSWindow contentRectForFrameRect:frame];
+		contenu.size.width = static_cast<CGFloat>(width) / scale;
+		contenu.size.height = static_cast<CGFloat>(height) / scale;
+		NSRect cadre = [mData.mNSWindow frameRectForContentRect:contenu];
+		cadre.origin.x = frame.origin.x;
+		cadre.origin.y = frame.origin.y + frame.size.height - cadre.size.height;
+		[mData.mNSWindow setFrame:cadre display:YES];
 
 		const NkVec2u sizePx = QueryContentSizePx(mData.mNSWindow);
 		mData.mWidth = sizePx.x;

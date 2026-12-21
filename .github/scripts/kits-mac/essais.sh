@@ -198,6 +198,65 @@ EssaiKitAmpute() { # <nom> <dossier du projet> <Kit> <archive retirée, ex. NKRe
 	fi
 }
 
+TaillePng() { # <image.png> : « LxH », lu dans l'en-tête IHDR ; « absente » ou « illisible » sinon
+	[ -s "$1" ] || { echo "absente"; return; }
+	python3 -c 'import struct,sys
+d = open(sys.argv[1], "rb").read(24)
+print("%dx%d" % struct.unpack(">II", d[16:24]) if d[:8] == b"\x89PNG\r\n\x1a\n" else "illisible")' "$1"
+}
+
+# LA PLACE RETENUE DE LA FENÊTRE (21/12/2026). Sur Mac, la fenêtre rapetissait à chaque lancement : 640x400, puis
+# 368, puis 336 (arm64 ; -28 px sur Intel ; runs 50754714945 et 50757922584) : la place retenue rendait la taille
+# du CADRE comme taille du CONTENU. Le même programme lancé 3 fois de suite, place ACTIVE dans un dossier du banc
+# (NK_PLACE_DOSSIER : jamais celui de l'utilisateur), doit garder la même taille, lue dans sa capture (sa cible a la
+# taille du contenu de la fenêtre). La contre-épreuve rejoue l'ancien défaut DANS LE FICHIER de la place (la hauteur
+# retenue perd 32 px après le 1er lancement) : le critère DOIT manquer ; s'il tient, la place n'est pas rendue.
+EssaiPlace() { # <nom> <dossier du projet> <exécutable> <arguments de capture : modèle avec @PNG@>
+	local NOM="$1" P="$2" EXE="$3" MODELE="$4" X CAS PLACE TAILLES i PNG ARGS F LIGNE
+	X="$(Executable "$P" Release "$EXE")"
+	if [ -z "$X" ]; then Noter ROUGE "$NOM : place retenue" "exécutable Release introuvable"; return; fi
+	for CAS in essai contre-epreuve; do
+		PLACE="$J/place-$NOM-$CAS"
+		rm -rf "$PLACE"
+		mkdir -p "$PLACE"
+		TAILLES=""
+		LIGNE=""
+		for i in 1 2 3; do
+			PNG="$CAPTURES/${NOM}-place-$CAS-$i.png"
+			rm -f "$PNG"
+			ARGS="${MODELE//@PNG@/$PNG}"
+			# shellcheck disable=SC2086
+			(cd "$P" && NK_PLACE_DOSSIER="$PLACE" bash "$ICI/lancer.sh" 300 "$J/${NOM}_place_${CAS}_$i.log" "$X" $ARGS)
+			TAILLES="$TAILLES $(TaillePng "$PNG")"
+			F="$(find "$PLACE" -name '*.place' | head -1)"
+			[ -n "$F" ] && LIGNE="$(grep -a "^fenetre=" "$F" | head -1)"
+			if [ "$CAS" = "contre-epreuve" ] && [ "$i" = "1" ] && [ -n "$F" ]; then
+				awk -F'[=|]' '/^fenetre=/ { printf "fenetre=%s|%s|%s|%d\n", $2, $3, $4, $5 - 32; next } { print }' "$F" > "$F.tmp" \
+					&& mv "$F.tmp" "$F"
+			fi
+		done
+		# shellcheck disable=SC2086
+		set -- $TAILLES
+		local egales=1
+		{ [ "$1" = "$2" ] && [ "$2" = "$3" ] && case "$1" in *x*) true ;; *) false ;; esac; } || egales=0
+		if [ "$CAS" = "essai" ]; then
+			if [ -z "$F" ]; then
+				Noter ROUGE "$NOM : place retenue" "aucun fichier .place écrit dans le dossier du banc : la place n'est pas active ; relevé :$TAILLES"
+			elif [ $egales -eq 1 ]; then
+				Noter VERT "$NOM : place retenue" "3 lancements, même taille ; relevé :$TAILLES ; $LIGNE"
+			else
+				Noter ROUGE "$NOM : place retenue" "la taille change d'un lancement à l'autre ; relevé :$TAILLES ; $LIGNE"
+			fi
+		else
+			if [ $egales -eq 0 ]; then
+				Noter VERT "$NOM : place retenue, contre-épreuve" "hauteur retenue -32 px : le critère MANQUE comme attendu ; relevé :$TAILLES"
+			else
+				Noter ROUGE "$NOM : place retenue, contre-épreuve" "hauteur retenue -32 px et la taille ne change pas : la place n'est pas rendue ; relevé :$TAILLES"
+			fi
+		fi
+	done
+}
+
 # Le projet VR depuis zéro : simulateur de NKXR, sans fenêtre ; Debug par `jenga run`, Release par l'exécutable ;
 # critère stereo ; contre-épreuve NK_XR_SIM_IPD=0 (les deux yeux confondus : le critère DOIT manquer).
 EssaiVR() { # <nom> <dossier> <Kit chargé>
@@ -271,6 +330,7 @@ if [ "$GROUPE" = "r3d-nkxr" ]; then
 		NouveauProjet "$DOC/3D/MonProjet" R3D "$ZERO/3D/main.cpp" R3D
 		EssaiDessin "3D-depuis-zero" "$DOC/3D/MonProjet" R3D rouge CUBE_ROUGE "--images 120 --capture @PNG@"
 		EssaiKitAmpute "3D-depuis-zero" "$DOC/3D/MonProjet" R3D NKRenderer.a
+		EssaiPlace "3D-depuis-zero" "$DOC/3D/MonProjet" MonProjet "--images 30 --capture @PNG@"
 
 		NouveauProjet "$DOC/VR kit R3D/MonProjet" R3D "$ZERO/VR/main.cpp" R3D
 		EssaiVR "VR-depuis-zero-kit-R3D" "$DOC/VR kit R3D/MonProjet" R3D
@@ -330,6 +390,7 @@ elif [ "$GROUPE" = "canvasreseau" ]; then
 		EssaiDessin "2D-depuis-zero" "$DOC/2D/MonProjet" NKCanvasReseau magenta RECTANGLE_MAGENTA \
 			"--backend=metal --capture=@PNG@ --capture-frame=30"
 		EssaiKitAmpute "2D-depuis-zero" "$DOC/2D/MonProjet" NKCanvasReseau NKGui.a
+		EssaiPlace "2D-depuis-zero" "$DOC/2D/MonProjet" MonProjet "--backend=metal --capture=@PNG@ --capture-frame=10"
 
 		P="$DOC/Exemples/MonProjetCanvas"
 		CopierExemple NKCanvasReseau MonProjetCanvas "$P"
