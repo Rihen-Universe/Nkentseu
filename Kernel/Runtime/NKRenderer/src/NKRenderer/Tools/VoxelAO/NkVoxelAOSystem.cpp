@@ -2,6 +2,7 @@
 // NkVoxelAOSystem.cpp — NKRenderer v5.0
 // =============================================================================
 #include "NkVoxelAOSystem.h"
+#include "NKRenderer/Core/NkLoiLumiere.h" // (21/12/2026) une seule loi pour l'image directe et le rebond
 #include "NKLogger/NkLog.h"
 #include "NKMath/NkFunctions.h" // NkSqrt / NkCos (pas de <math.h> : regle projet)
 #include "NKTime/NkChrono.h"	// mesure du cout de la re-voxelisation / injection
@@ -438,7 +439,7 @@ namespace nkentseu {
 		// ComputeVoxelRadiance, DEPLACE tel quel, pour que NkVoxelSondes l'appelle aussi (une seule loi). Faux : elle
 		// n'eclaire pas ce point.
 		bool NkVoxelAOSystem::VersLumiere(const NkLightDesc &L, const math::NkVec3f &c, math::NkVec3f &toLight, float32 &atten,
-										  float32 &dist) {
+										  float32 &dist, float32 dMin) {
 			toLight = math::NkVec3f{0.f, 0.f, 0.f};
 			atten = 1.f;
 			dist = 1e9f;
@@ -455,11 +456,25 @@ namespace nkentseu {
 				if (dist < 1e-4f)
 					return false;
 				toLight = math::NkVec3f{d.x / dist, d.y / dist, d.z / dist};
-				// Meme attenuation que le shader PBR : inverse carre borne par
-				// la portee, pour que l'indirect suive le direct.
-				const float32 range = L.range > 1e-3f ? L.range : 1e-3f;
-				const float32 t = NkClamp(1.f - (dist / range), 0.f, 1.f);
-				atten = (t * t) / (1.f + dist * dist);
+				// (21/12/2026, rendu-tr-socle-25) LA LOI DE LA LAMPE (NkLoiLumiere.h), celle de l'image directe. Avant, ici, une
+				// troisieme : (1-d/portee)^2/(1+d^2) quelle que soit la loi, et des watts jamais convertis. `atten` porte aussi la
+				// conversion : l'appelant multiplie par L.intensity. NK_LAMPE_REBOND=avant : la contre-epreuve.
+				static const bool sAvant = env::GetEnvVar("NK_LAMPE_REBOND") != nullptr;
+				NkLightDesc avant;
+				if (sAvant) {
+					avant = L;
+					avant.attenuationMode = kNkLoiLuminaire;
+				}
+				const NkLightDesc &loi = sAvant ? avant : L;
+				atten = NkLumiereAttenuation(loi, dist, dMin);
+				if (loi.attenuationMode == kNkLoiPhysique && L.intensity > 0.f)
+					atten *= NkLumiereIntensite(loi) / L.intensity;
+				if (L.type == NkLightType::NK_AREA && !sAvant) {
+					const float32 dl = math::NkSqrt(L.direction.x * L.direction.x + L.direction.y * L.direction.y +
+													L.direction.z * L.direction.z);
+					const float32 c1 = -(toLight.x * L.direction.x + toLight.y * L.direction.y + toLight.z * L.direction.z);
+					atten *= NkLumierePanneau(L, dl > 1e-5f ? c1 / dl : 0.f);
+				}
 				if (L.type == NkLightType::NK_SPOT) {
 					const float32 dl = math::NkSqrt(L.direction.x * L.direction.x +
 													L.direction.y * L.direction.y +
@@ -490,7 +505,7 @@ namespace nkentseu {
 				math::NkVec3f toLight{0.f, 0.f, 0.f};
 				float32 atten = 1.f;
 				float32 dist = 1e9f;
-				if (!VersLumiere(L, c, toLight, atten, dist))
+				if (!VersLumiere(L, c, toLight, atten, dist, 0.4f * (mCfg.maxBounds.x - mCfg.minBounds.x) / (float32)(mCfg.resX > 0u ? mCfg.resX : 1u)))
 					continue;
 				if (atten <= 1e-5f)
 					continue;
@@ -680,7 +695,7 @@ namespace nkentseu {
 				const float32 d = u - v;
 				return (d < 0.f ? -d : d) < 1e-4f;
 			};
-			return a.type == b.type && near3(a.position, b.position) && near3(a.direction, b.direction) && near3(a.color, b.color) &&
+			return a.type == b.type && a.attenuationMode == b.attenuationMode && near3(a.position, b.position) && near3(a.direction, b.direction) && near3(a.color, b.color) &&
 				   near1(a.intensity, b.intensity) && near1(a.range, b.range) && near1(a.innerAngle, b.innerAngle) &&
 				   near1(a.outerAngle, b.outerAngle);
 		}

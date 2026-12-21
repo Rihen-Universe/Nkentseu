@@ -3,6 +3,7 @@
 // @File    NkLumiereVive.cpp — (21/12/2026, rendu-tr-socle-23) voir NkLumiereVive.h
 // -----------------------------------------------------------------------------
 #include "NKRenderer/Tools/Realiste/NkLumiereVive.h"
+#include "NKRenderer/Core/NkLoiLumiere.h"
 
 #include "NKContainers/String/NkString.h"
 #include "NKCore/Text/NkSortie.h"
@@ -53,8 +54,7 @@ namespace nkentseu {
 			if (!NkRrPlacerGrilleSondes(bmn, bmx, math::NkMax(0.40f, 2.f * vs), kNkLaBudgetSondes, d.place))
 				return false;
 			d.grille = lumieres;
-			for (usize k = 0; k < g.luminaires.Size(); ++k)
-				d.grille.PushBack(g.luminaires[k]);
+			NkLumieresAjouterLuminaires(g.luminaires, d.grille);
 			d.sondes = d.grille;
 			for (usize k = 0; k < d.sondes.Size(); ++k)
 				d.sondes[k].intensity *= g.intensite;
@@ -117,7 +117,47 @@ namespace nkentseu {
 		}
 
 		uint32 NkRrLumiereVive::FilsDeCuisson(uint32 coeurs) {
+			const char *n = env::GetEnvVar("NK_CUISSON_FILS"); // l'instrument de l'a-coup : le nombre de fils, impose
+			if (n && n[0] >= '1' && n[0] <= '9')
+				return math::NkMin((uint32)(n[0] - '0'), coeurs > 0u ? coeurs : 1u);
 			return coeurs > 3u ? math::NkMin(coeurs / 2u, coeurs - 2u) : 1u;
+		}
+		usize NkRrLumiereVive::MomentA(float64 ms) const {
+			usize k = 0;
+			for (usize i = 0; i < (usize)Moment::Nombre; ++i)
+				k = mBilan.moments[i] > 0.0 && ms >= mBilan.moments[i] ? i : k;
+			return k;
+		}
+		void NkRrLumiereVive::DireACoups(const char *nom, const NkVector<float32> &durees, const NkVector<float64> &fins, float32 repos) const {
+			static const char *const kNoms[(usize)Moment::Nombre] = {"attente", "lancer", "injection", "ciel",	 "faces",
+																	 "rebonds", "sondes", "finie",	   "montee", "montree"};
+			constexpr usize kN = (usize)Moment::Nombre;
+			uint32 images[kN] = {0u}, lentes[kN] = {0u};
+			float32 pire[kN] = {0.f};
+			for (usize i = 0; i < durees.Size() && i < fins.Size(); ++i) {
+				// le Moment ou l'image a passe le plus de temps : celui de son milieu
+				const float64 debut = fins[i] - (float64)durees[i];
+				const usize k = MomentA(0.5 * (debut + fins[i]));
+				++images[k];
+				pire[k] = math::NkMax(pire[k], durees[i]);
+				if (durees[i] <= repos + 5.f)
+					continue;
+				++lentes[k];
+				NkPrintfSortie("[a-coup] %s : image %u, %.2f ms, %.1f ms apres le changement ; %s -> %s\n", nom, (unsigned)i, (double)durees[i],
+							   debut - (fins[0] - (float64)durees[0]), kNoms[MomentA(debut)], kNoms[MomentA(fins[i])]);
+			}
+			const char *basse = env::GetEnvVar("NK_CUISSON_PRIORITE");
+			const bool sous = basse && NkString(basse) == "basse";
+			for (usize k = 0; k < kN; ++k)
+				if (images[k] > 0u) {
+					float64 fin = 0.0; // le debut du Moment suivant
+					for (usize s = k + 1u; s < kN && fin <= 0.0; ++s)
+						fin = mBilan.moments[s];
+					NkPrintfSortie("[a-coup] %s : %s, %.0f ms, %u image(s) dont %u lente(s), pire %.2f ms ; %u fil(s), priorite %s\n", nom, kNoms[k],
+								   fin > 0.0 ? fin - mBilan.moments[k] : 0.0, (unsigned)images[k], (unsigned)lentes[k], (double)pire[k],
+								   mGroupe ? (unsigned)mGroupe->GetNumWorkers() : 0u, sous ? "basse" : "normale");
+				}
+			NkFflush(NkFlux::Sortie);
 		}
 		bool NkRrLumiereVive::DoitLancer(bool juste, bool repos, float64 depuisS) {
 			return !juste && repos && depuisS >= kEntreCuissons;
@@ -154,6 +194,9 @@ namespace nkentseu {
 			mTard = choix && NkString(choix) == "tard";
 			if (!mGroupe)
 				mGroupe = new threading::NkThreadPool(FilsDeCuisson(threading::NkThreadPool::GetGlobal().GetNumWorkers()));
+			// l'instrument de l'a-coup : NK_CUISSON_PRIORITE=basse, les fils du groupe sous celui de l'image (normale sans elle)
+			const char *basse = env::GetEnvVar("NK_CUISSON_PRIORITE");
+			mGroupe->SetWorkerPriority(basse && NkString(basse) == "basse" ? -2 : 0);
 			if (!mTard && NkRrSondesDemander(r, mGrille, mMn, mMx, lumieres, mDemande)) {
 				NkSdVolume v;
 				NkSdDimensions(mDemande.place, v);
@@ -241,7 +284,7 @@ namespace nkentseu {
 			}
 			const bool origine = mPrecalcul && MemeFond(mOrigine) && Vaut(mOrigine.lumieres, lumieres);
 			if (!Juste(origine, lumieres) && mJuste)
-				mVuA = t0; // le changement vient d'etre vu
+				Marquer(Moment::Vu, mVuA = t0); // le changement vient d'etre vu
 			float64 t = t0;
 			Compter(Cout::Comparer, t);
 			if (mEtape == Etape::Cuisson && mFini.Load() != 0) {
@@ -253,6 +296,7 @@ namespace nkentseu {
 					mEtape = Etape::Montee;
 					mTrancheGrille = mTrancheSondes = 0u;
 					mBilan.imagesMontee = 0u;
+					Marquer(Moment::Montee, Secondes());
 				}
 				// sinon la lumiere est revenue pendant le calcul : ce resultat ne se monte pas (une lampe qui clignote finissait allumee)
 				Compter(Cout::Joindre, t);
@@ -278,6 +322,7 @@ namespace nkentseu {
 			if (mJuste && !mAJour && mBilan.posees + mBilan.retours != mAnnonce) { // une fois par lumiere montree
 				mAnnonce = mBilan.posees + mBilan.retours;
 				mBilan.delaiS = (float32)(Secondes() - mVuA);
+				Marquer(Moment::Montree, Secondes());
 				NkPrintfSortie("[lumiere-vive] LA LUMIERE EST JUSTE : %.2f s apres le changement (cuisson %.2f s, montee %u image(s)) ; "
 							   "pire cout sur le fil de l'image %.2f ms (comparer %.2f, joindre %.2f, grille %.2f, ouvrir %.2f, sondes %.2f, "
 							   "lier %.2f, lancer %.2f) ; %s\n",
@@ -292,6 +337,9 @@ namespace nkentseu {
 		void NkRrLumiereVive::Lancer(const NkVector<NkLightDesc> &lumieres, bool seuleGrille) {
 			mSeuleGrille = seuleGrille;
 			mLanceeA = Secondes();
+			for (usize i = (usize)Moment::Lancer; i < (usize)Moment::Nombre; ++i)
+				mBilan.moments[i] = 0.0;
+			Marquer(Moment::Lancer, mLanceeA);
 			Relever(mEnCours, lumieres);
 			if (!NkRrSondesDemander(mRendu, mGrille, mMn, mMx, lumieres, mDemande)) {
 				mRefusee = mEnCours;
@@ -306,14 +354,25 @@ namespace nkentseu {
 
 		void NkRrLumiereVive::Cuire() {
 			const float64 t0 = Secondes();
+			Marquer(Moment::Injection, t0);
 			NkVoxelAOSystem *v = mRendu->GetVoxelAO();
 			mDemande.reglages.groupe = mGroupe;
 			v->SetGroupe(mGroupe);
 			mGrilleOk = v->InjecterCalcul(mDemande.grille);
 			v->SetGroupe(nullptr);
 			mBilanVx = NkVxBilan{};
+			Marquer(Moment::Ciel, Secondes());
 			mSondesOk = mSeuleGrille || NkRrSondesCuire(*v, mDemande, mVolume, mBilanVx);
-			mBilan.cuissonS = (float32)(Secondes() - t0);
+			const float64 t1 = Secondes();
+			mBilan.cuissonS = (float32)(t1 - t0);
+			// les durees du calcul, a rebours depuis sa fin
+			const float64 sondes = t1 - (float64)mBilanVx.msSondes * 1e-3, rebonds = sondes - (float64)mBilanVx.msRebonds * 1e-3;
+			if (!mSeuleGrille) {
+				Marquer(Moment::Faces, rebonds - (float64)mBilanVx.msFaces * 1e-3);
+				Marquer(Moment::Rebonds, rebonds);
+				Marquer(Moment::Sondes, sondes);
+			}
+			Marquer(Moment::Finie, t1);
 			mFini.Store(1);
 		}
 

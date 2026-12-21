@@ -4,6 +4,7 @@
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "NKRenderer/Tools/Realiste/NkSceneRealiste.h"
+#include "NKRenderer/Core/NkLoiLumiere.h"
 #include "NKRenderer/Tools/Realiste/NkLumiereAppliquee.h"
 #include "NKRenderer/Tools/Realiste/NkLumiereVive.h"
 #include "NKRenderer/Materials/NkMaterial.h"
@@ -316,8 +317,7 @@ namespace nkentseu {
 			v->SetRebonds(g.rebonds);
 			v->Build();
 			NkVector<NkLightDesc> li = lumieres;
-			for (usize k = 0; k < g.luminaires.Size(); ++k)
-				li.PushBack(g.luminaires[k]);
+			NkLumieresAjouterLuminaires(g.luminaires, li);
 			v->SetGIIntensity(g.intensite);
 			const bool ciel = g.ciel[0] > 0.f || g.ciel[1] > 0.f || g.ciel[2] > 0.f;
 			v->SetCielInjecte(math::NkVec3f{g.ciel[0], g.ciel[1], g.ciel[2]}, ciel ? 16u : 0u);

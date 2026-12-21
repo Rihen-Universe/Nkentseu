@@ -402,7 +402,7 @@ namespace nkentseu {
 					const NkLightDesc &L = lumieres[li];
 					math::NkVec3f vers{0.f, 0.f, 0.f};
 					float32 attenuation = 1.f, dist = 1e9f;
-					if (!NkVoxelAOSystem::VersLumiere(L, centre, vers, attenuation, dist))
+					if (!NkVoxelAOSystem::VersLumiere(L, centre, vers, attenuation, dist, 0.4f * mVs[0]))
 						continue;
 					const float32 d[3] = {vers.x, vers.y, vers.z}, c = Point(f.n, d);
 					if (c <= 0.f || attenuation <= 1e-5f)

@@ -10,6 +10,7 @@
 #include "NKRenderer/Shader/NkShaderLibrary.h"
 #include "NKRenderer/Core/NkResources.h"
 #include "NKRenderer/Core/NkRendererConfig.h" // NkUnits() pour triplanar
+#include "NKRenderer/Core/NkLoiLumiere.h"	   // ce qu'une lampe envoie : la meme loi que le rebond
 #include "NKRenderer/Materials/NkMaterialCollection.h"
 #include "NKRenderer/Materials/NkMatcapLibrary.h"
 #include "NKFileSystem/NkFile.h" // tables LTC (Resources/NKRenderer/LUT)
@@ -4137,24 +4138,8 @@ namespace nkentseu {
 				//   surfacique : I = P / π    (emetteur lambertien, approximation
 				//                ponctuelle en attendant LTC)
 				// La directionnelle n'attenue pas : la loi ne la concerne pas.
-				float32 inten = l.intensity;
-				if (l.attenuationMode == 1) {
-					const float32 kPi = 3.14159265f;
-					if (l.type == NkLightType::NK_POINT) {
-						inten = l.intensity / (4.f * kPi);
-					} else if (l.type == NkLightType::NK_SPOT) {
-						const float32 cosO = std::cos(l.outerAngle * kPi / 180.f);
-						inten = l.intensity / (2.f * kPi * (1.f - cosO) + 1e-4f);
-					} else if (l.type == NkLightType::NK_AREA) {
-						// V2 : le shader integre le RECTANGLE (facteur de forme) —
-						// l'energie envoyee est donc la RADIANCE du panneau,
-						// L = P / (π·aire) pour un emetteur lambertien un cote.
-						// Meme puissance, panneau plus grand => surface moins
-						// eclatante mais meme lumiere totale, comme Blender.
-						const float32 area = l.areaWidth * l.areaHeight;
-						inten = l.intensity / (kPi * (area > 1e-4f ? area : 1e-4f));
-					}
-				}
+				// (21/12/2026, rendu-tr-socle-25) la conversion vit dans NkLoiLumiere.h : le rebond la lit aussi
+				const float32 inten = NkLumiereIntensite(l);
 				lb.color[i] = {l.color.x, l.color.y, l.color.z, inten};
 				lb.dir[i] = {l.direction.x, l.direction.y, l.direction.z, l.range};
 				// angles : .x = cos(inner), .y = cos(outer) (precompute pour le shader),

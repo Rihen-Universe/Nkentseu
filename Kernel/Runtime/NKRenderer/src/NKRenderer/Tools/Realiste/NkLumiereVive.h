@@ -60,6 +60,21 @@ namespace nkentseu {
 					Lancer = 6,
 					Nombre = 7
 				};
+				/// Les moments de la derniere cuisson, dans l'ordre : l'heure ou chacun COMMENCE. L'instrument de l'a-coup : le banc date
+				/// chaque image lente contre eux (EtapeA).
+				enum class Moment : uint8 {
+					Vu = 0,		   ///< le changement vu, l'attente entre deux cuissons
+					Lancer = 1,	   ///< la demande, sur le fil de l'image
+					Injection = 2, ///< la grille des cones, en fond
+					Ciel = 3,
+					Faces = 4,
+					Rebonds = 5,
+					Sondes = 6,
+					Finie = 7, ///< le calcul attend l'image suivante
+					Montee = 8,
+					Montree = 9,
+					Nombre = 10
+				};
 				struct Bilan {
 						uint32 cuissons = 0;		///< lancées depuis Armer
 						uint32 posees = 0;			///< montées jusqu'au bout
@@ -69,6 +84,7 @@ namespace nkentseu {
 						float32 pireMs = 0.f;		///< le plus long ParImage depuis Armer (le coût sur le fil de l'image)
 						uint32 imagesMontee = 0;	///< les images de la dernière montée
 						float32 pireEtape[(usize)Cout::Nombre] = {0.f}; ///< le pire de chaque étape, en ms (Cout)
+						float64 moments[(usize)Moment::Nombre] = {0.0}; ///< l'heure de chaque Moment, en ms (NkChrono)
 				};
 
 				NkRrLumiereVive() = default;
@@ -107,6 +123,9 @@ namespace nkentseu {
 				const Bilan &GetBilan() const noexcept {
 					return mBilan;
 				}
+				/// L'INSTRUMENT DE L'A-COUP, le meme dans tous les bancs, une fois la lumiere juste : `durees` (ms) et `fins` (l'heure, ms,
+				/// NkChrono) des images depuis le changement ; chaque image a plus de 5 ms de `repos` est datee contre le Moment en cours.
+				void DireACoups(const char *nom, const NkVector<float32> &durees, const NkVector<float64> &fins, float32 repos) const;
 
 			private:
 				enum class Etape : uint8 {
@@ -131,7 +150,11 @@ namespace nkentseu {
 				void Lancer(const NkVector<NkLightDesc> &lumieres, bool seuleGrille);
 				void Cuire(); ///< sur le fil de fond
 				bool Monter();
+				usize MomentA(float64 ms) const; ///< le Moment de la derniere cuisson a cette heure
 				void Compter(Cout c, float64 &t); ///< l'étape finie : son temps depuis `t`, qui repart
+				void Marquer(Moment m, float64 s) noexcept {
+					mBilan.moments[(usize)m] = s * 1e3;
+				}
 				void Attendre();
 				static void AttendreDepuisLaGrille(void *moi);
 

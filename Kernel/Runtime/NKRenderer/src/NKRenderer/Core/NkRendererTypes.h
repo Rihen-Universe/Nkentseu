@@ -366,6 +366,7 @@ namespace nkentseu {
                 // Au choix PAR LUMIERE, comme Unreal. DEFAUT = PHYSIQUE depuis le
                 // 10 aout (decision de Rihen) : c'est la loi correcte, l'heritee
                 // ne reste que pour relire les scenes reglees a l'oeil avant elle.
+                //   2 = LUMINAIRE : un emissif dans la grille seulement. Les trois : NkLoiLumiere.h, lu par l'image et le rebond.
                 int32 attenuationMode = 1;
                 // ── TAILLE DE LA SOURCE (14/10/2026, etude RENDU T31) ─────────
                 // Le reflet d'une lampe sur une surface lisse a la largeur de la

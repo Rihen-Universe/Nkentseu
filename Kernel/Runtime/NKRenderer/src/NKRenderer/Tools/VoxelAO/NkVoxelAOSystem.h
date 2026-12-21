@@ -381,8 +381,11 @@ namespace nkentseu {
 				}
 
 				/// (21/12/2026, rendu-tr-socle-22) Le sens, l'attenuation et la distance d'une lumiere vue de `c` ; faux : elle ne
-				/// l'eclaire pas. La loi de l'injection, partagee avec NkVoxelSondes.
-				static bool VersLumiere(const NkLightDesc &L, const math::NkVec3f &c, math::NkVec3f &toLight, float32 &atten, float32 &dist);
+				/// l'eclaire pas. La loi de l'injection, partagee avec NkVoxelSondes : CELLE DE L'IMAGE DIRECTE (NkLoiLumiere.h).
+				/// `dMin` : la distance sous laquelle 1/d^2 ne monte plus. Une face de cote s : 0,4 s (I x l'angle solide au plus
+				/// 2 pi, reparti sur s^2 : une face ne recoit jamais plus que la moitie de ce que la lampe emet).
+				static bool VersLumiere(const NkLightDesc &L, const math::NkVec3f &c, math::NkVec3f &toLight, float32 &atten, float32 &dist,
+										float32 dMin = 0.01f);
 
 			private:
 				friend class NkVoxelRayons; // (21/12/2026) NkVoxelSondes : les triangles et l'opacite de la grille
