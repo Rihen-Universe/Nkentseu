@@ -1269,7 +1269,7 @@ namespace nkentseu {
 			static const bool sCielAvant = env::GetEnvVar("NK_MIROIR_CIEL_AVANT") != nullptr;
 			const bool cielPlan = mPendingMirrorActive && mPendingMirrorPlan && !sCielAvant && mSkyboxMiroirPipeline.IsValid() &&
 								  mFrameSlot < mUBOObjectPool.Size() && mFrameSlot < mObjectSetPool.Size() &&
-								  mObjectDrawIdx < mObjectPoolCap;
+								  ObjetsDisponibles(1u);
 			// Bind pipeline + global set (CameraUBO + prefilter cubemap).
 			// Phase Planar Reflection fix : bind le ring mirror si en mirror pass.
 			// cmd->BindGraphicsPipeline(mSkyboxPipeline);
@@ -1668,7 +1668,7 @@ namespace nkentseu {
 				NkMaterialInstance *mi = dc.material.IsValid() ? mMat->GetInstance(dc.material) : nullptr;
 				if (!mi || mMat->InstanceEncrePx(mi) <= 0.f || !mi->GetDescSet().IsValid())
 					continue;
-				if (mObjectDrawIdx >= mObjectPoolCap)
+				if (!ObjetsDisponibles(1u))
 					break;
 				// Le bloc objet COMPLET (240 o, comme les autres passes) : seuls model et
 				// normalMatrix sont lus, le reste est ecrit a zero plutot que laisse a
@@ -2122,6 +2122,28 @@ namespace nkentseu {
 			mObjectPoolCap = newCap;
 		}
 
+		// (21/12/2026, rendu-tr-socle-22) AGRANDIR AVANT DE MANQUER : la garde de chaque dessin passe par ici. Avant, le pool ne
+		// grandissait qu'entre deux images (ResetFrame), d'un facteur deux : une ville de 8 100 cubes perdait des dessins
+		// pendant 4 images de suite, des objets clignotaient. Creer un tampon et un jeu de descripteurs est une operation de
+		// l'hote : elle est permise pendant une passe, sur tous les dorsaux ; les jeux deja lies ne bougent pas (le pool ne
+		// contient que leurs poignees). NK_POOL_OBJETS_AVANT=1 : la croissance d'avant (la contre-epreuve).
+		bool NkRender3D::ObjetsDisponibles(uint32 combien) {
+			const uint32 besoin = mObjectDrawIdx + combien;
+			if (besoin <= mObjectPoolCap)
+				return true;
+			static const bool sAvant = env::GetEnvVar("NK_POOL_OBJETS_AVANT") != nullptr;
+			if (!sAvant && !mObjectPoolBloque && besoin <= kObjectPoolHardMax) {
+				uint32 cap = mObjectPoolCap;
+				while (cap < besoin)
+					cap *= 2u;
+				GrowObjectPool(cap);
+				if (besoin <= mObjectPoolCap)
+					return true;
+			}
+			++mObjetsRefuses;
+			return false;
+		}
+
 		void NkRender3D::ResetFrame() {
 			// Appelee une seule fois par frame depuis NkRendererImpl::BeginFrame.
 			// Reset l'index du pool d'UBO objets pour la nouvelle frame.
@@ -2509,7 +2531,7 @@ namespace nkentseu {
 				// PAS de re-cull ici : mOpaque est DEJA culle au Submit. Un double
 				// cull avec l'etat camera du moment faisait DISPARAITRE des objets
 				// valides selon l'angle de vue (bug panneau, constate DX11).
-				if (mObjectDrawIdx >= mObjectPoolCap) {
+				if (!ObjetsDisponibles(1u)) {
 					logger.Errorf("[NkRender3D] ObjectUBO pool overflow (deferred)\n");
 					break;
 				}
@@ -4295,7 +4317,7 @@ namespace nkentseu {
 			// les suivantes les relient. NK_OMBRE_SLOT_PAR_DESSIN=1 : un bloc par dessin, le chemin d'avant (contre-epreuve).
 			const uint32 nCast = (uint32)mShadowCasters.Size();
 			if (!NkOmbreSlotParDessin() && mOmbreSlots[0] == kOmbreSansSlots && nCast > 0u &&
-				mObjectDrawIdx + nCast <= mObjectPoolCap) {
+				ObjetsDisponibles(nCast)) {
 				mOmbreSlots[0] = mObjectDrawIdx;
 				for (uint32 k = 0; k < nCast; ++k) {
 					const NkDrawCall3D &dk = mShadowCasters[k].dc;
@@ -4349,7 +4371,7 @@ namespace nkentseu {
 						mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
 					continue;
 				}
-				if (mObjectDrawIdx >= mObjectPoolCap) {
+				if (!ObjetsDisponibles(1u)) {
 					logger.Errorf("[NkRender3D] ObjectUBO pool overflow (shadow): "
 								  "drawIdx=%u >= max=%u, skipping draw\n",
 								  mObjectDrawIdx, mObjectPoolCap);
@@ -4418,7 +4440,7 @@ namespace nkentseu {
 					if (total == 0)
 						continue;
 					for (uint32 b = 0; b < total; b += kMaxInstancesUBO) {
-						if (mObjectDrawIdx >= mObjectPoolCap)
+						if (!ObjetsDisponibles(1u))
 							break;
 						if (mShadowInstIdx >= kShadowInstPoolCap)
 							break;
@@ -4476,7 +4498,7 @@ namespace nkentseu {
 					const uint32 k = drawSkinne++;
 					if (!SkinnedCastsShadow(dc))
 						continue;
-					if (mObjectDrawIdx >= mObjectPoolCap) {
+					if (!ObjetsDisponibles(1u)) {
 						logger.Errorf("[NkRender3D] ObjectUBO pool overflow (shadow skinned): "
 									  "drawIdx=%u >= max=%u, skipping draw\n",
 									  mObjectDrawIdx, mObjectPoolCap);
@@ -4617,7 +4639,7 @@ namespace nkentseu {
 			// (trr16) un bloc d'objet par projeteur et par image, partage par toutes les faces (voir RenderShadowPass)
 			const uint32 nCastL = (uint32)mShadowCasters.Size();
 			if (!NkOmbreSlotParDessin() && mOmbreSlots[1] == kOmbreSansSlots && nCastL > 0u &&
-				mObjectDrawIdx + nCastL <= mObjectPoolCap) {
+				ObjetsDisponibles(nCastL)) {
 				mOmbreSlots[1] = mObjectDrawIdx;
 				for (uint32 k = 0; k < nCastL; ++k) {
 					const NkDrawCall3D &dk = mShadowCasters[k].dc;
@@ -4662,7 +4684,7 @@ namespace nkentseu {
 						mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
 					continue;
 				}
-				if (mObjectDrawIdx >= mObjectPoolCap) {
+				if (!ObjetsDisponibles(1u)) {
 					logger.Errorf("[NkRender3D] ObjectUBO pool overflow (shadow lin): "
 								  "drawIdx=%u >= max=%u, skipping draw\n",
 								  mObjectDrawIdx, mObjectPoolCap);
@@ -4765,7 +4787,7 @@ namespace nkentseu {
 
 			for (auto &sdc : mOpaque) {
 				auto &dc = sdc.dc;
-				if (mObjectDrawIdx >= mObjectPoolCap) {
+				if (!ObjetsDisponibles(1u)) {
 					logger.Errorf("[NkRender3D] ObjectUBO pool overflow (opaque): "
 								  "drawIdx=%u >= max=%u, skipping draw\n",
 								  mObjectDrawIdx, mObjectPoolCap);
@@ -4989,7 +5011,7 @@ namespace nkentseu {
 			cmd->BindGraphicsPipeline(mPBRBlendPipeline);
 			for (auto &sdc : mTransparent) {
 				auto &dc = sdc.dc;
-				if (mObjectDrawIdx >= mObjectPoolCap) {
+				if (!ObjetsDisponibles(1u)) {
 					logger.Errorf("[NkRender3D] ObjectUBO pool overflow (transparent)\n");
 					break;
 				}
@@ -5208,7 +5230,7 @@ namespace nkentseu {
 				const float32 w = mMat->InstanceOutlineWidth(mi);
 				if (w <= 0.f)
 					continue;
-				if (mObjectDrawIdx >= mObjectPoolCap)
+				if (!ObjetsDisponibles(1u))
 					break;
 				// Le contour reutilise l'ObjectUBO (model + normalMatrix) : meme
 				// bloc que les autres passes, un slot de plus par objet contoure.
@@ -5365,7 +5387,7 @@ namespace nkentseu {
 					}
 
 					for (uint32 b = 0; b < total; b += kMaxInstancesUBO) {
-						if (mObjectDrawIdx >= mObjectPoolCap)
+						if (!ObjetsDisponibles(1u))
 							break;
 						const uint32 n = (total - b < kMaxInstancesUBO) ? (total - b) : kMaxInstancesUBO;
 						for (uint32 i = 0; i < n; i++) {
@@ -5475,7 +5497,7 @@ namespace nkentseu {
 
 				// Une instance = un slot d'ObjectUBO + un draw (mesh deja lie).
 				for (uint32 i = 0; i < n; ++i) {
-					if (mObjectDrawIdx >= mObjectPoolCap) {
+					if (!ObjetsDisponibles(1u)) {
 						logger.Errorf("[NkRender3D] ObjectUBO pool overflow (instanced): "
 									  "drawIdx=%u >= max=%u\n",
 									  mObjectDrawIdx, mObjectPoolCap);
@@ -5657,7 +5679,7 @@ namespace nkentseu {
 			for (auto &dc : mSkinned) {
 				if (dc.boneMatrices.Empty())
 					continue;
-				if (mObjectDrawIdx >= mObjectPoolCap) {
+				if (!ObjetsDisponibles(1u)) {
 					logger.Errorf("[NkRender3D] ObjectUBO pool overflow (skinned): "
 								  "drawIdx={0} >= max={1}, skipping draw\n",
 								  mObjectDrawIdx, mObjectPoolCap);
@@ -5743,7 +5765,7 @@ namespace nkentseu {
 					}
 					const NkMat4f dnm = dc.transform.Inverse().Transpose();
 					for (uint32 si = 0; si < nSubs; ++si) {
-						if (mObjectDrawIdx >= mObjectPoolCap)
+						if (!ObjetsDisponibles(1u))
 							break;
 						NkMaterialInstance *sInst = matInst; // fallback global
 						if (si < dc.materialSlots.Size() && dc.materialSlots[si].IsValid()) {

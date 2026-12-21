@@ -27,6 +27,7 @@ namespace nkentseu {
 		class NkMaterial;
 		class NkVoxelAOSystem;
 		struct NkRrSurface;
+		struct NkRrPrecalculApplique; // NkLumiereAppliquee.h
 
 		/// LA MATIERE D'UN MORCEAU. Les textures par leur chemin : couleur, normale, ORM, emissif, hauteur ("" : aucune).
 		struct NkRrMatiere {
@@ -93,6 +94,12 @@ namespace nkentseu {
 		void NkRrGrilleInjecter(NkRenderer *r, const NkRrGrille &g, const NkVector<NkLightDesc> &lumieres);
 		/// Les trois a la suite, pour les morceaux d'une scene (APRES le placement : les triangles coupes).
 		bool NkRrGrilleRemplir(NkRenderer *r, const NkRrGrille &g, const NkRrMorceau *m, usize n, const NkVector<NkLightDesc> &lumieres);
+		/// (21/12/2026, rendu-tr-socle-22) SANS LUMIERE PRECALCULEE : les sondes d'irradiance de la boite [bmn, bmx], remplies par
+		/// les rayons de la grille (NkVoxelSondes.h) et liees au rendu ; un mur y arrete la lumiere. A appeler APRES
+		/// NkRrGrilleInjecter, avec les memes lumieres. Faux : rien n'est lie, les cones de la grille seuls (l'avant).
+		/// NK_SONDES_GRILLE=0 : jamais ; =unique : une seule radiance par case (les deux contre-epreuves).
+		bool NkRrSondesDeGrille(NkRenderer *r, const NkRrGrille &g, const float32 *bmn, const float32 *bmx,
+								const NkVector<NkLightDesc> &lumieres, NkRrPrecalculApplique &p);
 
 		/// LA SCENE PREPAREE
 		struct NkRrScenePreparee {

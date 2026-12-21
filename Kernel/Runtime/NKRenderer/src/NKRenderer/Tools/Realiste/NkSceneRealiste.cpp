@@ -9,6 +9,7 @@
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKRenderer/Tools/Render3D/NkRender3D.h"
 #include "NKRenderer/Tools/VoxelAO/NkVoxelAOSystem.h"
+#include "NKRenderer/Tools/VoxelAO/NkVoxelSondes.h"
 #include "NKRenderer/NkRenderer.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -330,6 +331,57 @@ namespace nkentseu {
 									   m[i].sommets[m[i].indices[k + 2]], m[i].moyenne, m[i].opacite, m[i].feuillage, m[i].pergola);
 			NkRrGrilleInjecter(r, g, lumieres);
 			return true;
+		}
+		bool NkRrSondesDeGrille(NkRenderer *r, const NkRrGrille &g, const float32 *bmn, const float32 *bmx,
+								const NkVector<NkLightDesc> &lumieres, NkRrPrecalculApplique &p) {
+			const char *choix = env::GetEnvVar("NK_SONDES_GRILLE");
+			const NkVoxelAOSystem *v = r ? r->GetVoxelAO() : nullptr;
+			if (!v || !g.active || (choix && choix[0] == '0'))
+				return false;
+			const float32 vs = (g.mx[0] - g.mn[0]) / (float32)(g.res[0] > 0u ? g.res[0] : 1u);
+			// une sonde pour deux cases au plus serre : en deca, deux sondes voisines liraient les memes faces
+			NkSdGrille sondes;
+			if (!NkRrPlacerGrilleSondes(bmn, bmx, math::NkMax(0.40f, 2.f * vs), kNkLaBudgetSondes, sondes))
+				return false;
+			NkVector<NkLightDesc> li = lumieres;
+			for (usize k = 0; k < g.luminaires.Size(); ++k)
+				li.PushBack(g.luminaires[k]);
+			for (usize k = 0; k < li.Size(); ++k)
+				li[k].intensity *= g.intensite;
+			NkVxReglages reg;
+			reg.radianceUnique = choix && NkString(choix) == "unique";
+			// LE CIEL : celui de l'image, par direction, dans les unites ou le nuanceur l'emploie (cube x force x teinte de l'IBL).
+			// `g.ciel` est la constante des cones, environ le tiers du vrai ciel : elle ne sert que faute de mieux.
+			NkVxCiel ciel;
+			ciel.constante = {g.ciel[0] * g.intensite, g.ciel[1] * g.intensite, g.ciel[2] * g.intensite};
+			const NkRender3D *r3 = r->GetRender3D();
+			if (r3 && r3->GetIBLUseEnv() && r3->GetIBLStrength() > 0.f && r3->GetSkyParams().model == NkSkyModel::NK_SKY_HOSEK) {
+				const NkSkyParams &sp = r3->GetSkyParams();
+				const math::NkVec3f teinte = r3->GetIBLColor();
+				ciel.l = 128;
+				ciel.h = 64;
+				NkHosekCielTable(sp, 1.f, ciel.l, ciel.h, ciel.table);
+				for (int32 j = 0; j < ciel.h; ++j)
+					for (int32 i = 0; i < ciel.l; ++i) {
+						const float32 th = 3.14159265f * ((float32)j + 0.5f) / (float32)ciel.h, ph = 6.28318531f * ((float32)i + 0.5f) / (float32)ciel.l;
+						float32 *t = ciel.table.Data() + ((usize)j * (usize)ciel.l + (usize)i) * 3u;
+						const math::NkVec3f c = NkSkyNuages({t[0], t[1], t[2]}, math::NkSin(th) * math::NkCos(ph), math::NkCos(th),
+															math::NkSin(th) * math::NkSin(ph), sp);
+						t[0] = c.x * teinte.x * r3->GetIBLStrength() * g.intensite;
+						t[1] = c.y * teinte.y * r3->GetIBLStrength() * g.intensite;
+						t[2] = c.z * teinte.z * r3->GetIBLStrength() * g.intensite;
+					}
+			}
+			NkVxBilan b;
+			const bool cuite = NkVxSondesCuire(*v, li, ciel, sondes, reg, p.volume, &b);
+			p.mode = 0.f; // celui par defaut
+			const bool posee = cuite && NkRrAppliquerPrecalcul(r, p);
+			NkPrintfSortie("[rendu-realiste] SONDES DE LA GRILLE : %s%s ; %dx%dx%d au pas de %.2f m (%d eteinte(s)), %u face(s), sol dehors "
+						   "%.3f ; ciel %s ; faces %.0f ms, rebonds %.0f ms, sondes %.0f ms\n",
+						   posee ? "liees" : "REFUSEES", reg.radianceUnique ? " (MUTATION : une radiance par case)" : "", (int)sondes.nx,
+						   (int)sondes.ny, (int)sondes.nz, (double)sondes.pas, (int)b.sondes.eteintes, (unsigned)b.faces, (double)b.solDehors[1],
+						   ciel.l > 0 ? "de l'image" : "constant", b.msFaces, b.msRebonds, b.msSondes);
+			return posee;
 		}
 
 		// ── LES FICHIERS ──

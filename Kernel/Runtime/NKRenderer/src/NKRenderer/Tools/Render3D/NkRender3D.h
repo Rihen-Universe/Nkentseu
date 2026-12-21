@@ -320,6 +320,12 @@ namespace nkentseu {
 					return mShadowStamp;
 				}
 
+				/// (21/12/2026) Combien de fois, depuis le depart, une passe s'est arretee faute de bloc d'objet (0 attendu :
+				/// voir ObjetsDisponibles). Chaque fois, un dessin au moins manque a l'image.
+				uint32 GetObjetsRefuses() const {
+					return mObjetsRefuses;
+				}
+
 				// Nombre d'objets que la passe d'ombre va reellement dessiner.
 				// Zero ici avec des slots alloues = l'atlas se remplit de vide.
 				// (08/10/2026) Les maillages a squelette qui projettent en font partie.
@@ -682,7 +688,10 @@ namespace nkentseu {
 				static constexpr uint32 kObjectPoolInitial = 1024;
 				// Plafond = 4096 : à 2 frames, 2 UBO/set → 16384 descripteurs UBO,
 				// exactement ce que le pool descriptor VK bumpé (20480) autorise.
-				static constexpr uint32 kObjectPoolHardMax = 4096;
+				// (21/12/2026, rendu-tr-socle-21) 16384, avant 4096 (dont 3 775 seulement sous Vulkan : son pool de descripteurs ne
+				// donnait que 12 288 jeux ; il en ouvre maintenant un autre, NkVulkanDevice::OuvrirDescPool). Une image compte un
+				// dessin par objet visible, plus un par porteur d'ombre. Le pool ne grandit que si une image l'a rempli.
+				static constexpr uint32 kObjectPoolHardMax = 16384;
 				// (16/10/2026) 224 avant : perime (ObjectUBO fait 240 octets depuis
 				// wetParams), et le bloc du nuanceur Skin en fait 304 (couches de la
 				// peau, zones de l'atlas). Les DEUX allocations du pool la prennent ;
@@ -1223,10 +1232,15 @@ namespace nkentseu {
 				bool EnsurePBRPipeline(NkRenderPassHandle currentRP);
 
 				// Agrandit le pool object-UBO (buffers + descriptor sets) à `newCap`
-				// pour CHAQUE frame-in-flight. Appelé HORS render pass (depuis
-				// ResetFrame) — Vulkan interdit l'alloc dans une passe active. Idempotent
-				// si newCap <= capacité courante ; borné par kObjectPoolHardMax.
+				// pour CHAQUE frame-in-flight. Appelé depuis ResetFrame et, (21/12/2026) au
+				// besoin, depuis ObjetsDisponibles pendant une passe (rien n'y passe par un
+				// tampon de commandes). Idempotent si newCap <= capacité courante ; borné par
+				// kObjectPoolHardMax.
 				void GrowObjectPool(uint32 newCap);
+				/// (21/12/2026) `combien` blocs d'objet de plus tiennent-ils dans cette image ? Agrandit le pool s'il le faut ;
+				/// faux seulement au plafond ou si le dorsal refuse : le dessin est alors ecarte, et compte.
+				bool ObjetsDisponibles(uint32 combien);
+				uint32 mObjetsRefuses = 0;
 
 				// Cree (lazy) le pipeline de skinning GPU, compatible avec le RP
 				// courant. Vertex layout NkVertexSkinned + shader "Skin". Le SSBO

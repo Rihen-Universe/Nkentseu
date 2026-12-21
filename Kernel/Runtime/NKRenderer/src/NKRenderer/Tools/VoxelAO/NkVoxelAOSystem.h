@@ -355,7 +355,12 @@ namespace nkentseu {
 					return mCfg;
 				}
 
+				/// (21/12/2026, rendu-tr-socle-22) Le sens, l'attenuation et la distance d'une lumiere vue de `c` ; faux : elle ne
+				/// l'eclaire pas. La loi de l'injection, partagee avec NkVoxelSondes.
+				static bool VersLumiere(const NkLightDesc &L, const math::NkVec3f &c, math::NkVec3f &toLight, float32 &atten, float32 &dist);
+
 			private:
+				friend class NkVoxelRayons; // (21/12/2026) NkVoxelSondes : les triangles et l'opacite de la grille
 				NkIDevice *mDevice = nullptr;
 				NkVoxelAOConfig mCfg;
 

@@ -493,30 +493,10 @@ namespace nkentseu {
 		// kMaxObjectsPerFrame * mFramesInFlight = 1024 * 3 = 3072 ObjectSets
 		// (un par draw call pour ring multi-frame), plus les autres rings
 		// (mGlobalSetRing, mGlobalSetMirrorRing, etc).
-		VkDescriptorPoolSize poolSizes[] = {
-			// 20480 : supporte la croissance dynamique du pool object-UBO de NkRender3D
-			// (cap max 4096 × 2 frames × 2 UBO/set = 16384) + globals/lights/mirror.
-			{VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 20480},		   {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 256},
-			{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1000},		   {VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC, 256},
-			{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 4096}, {VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, 1000},
-			{VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 256},		   {VK_DESCRIPTOR_TYPE_SAMPLER, 256},
-			{VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, 64},
-			// (13/11/2026, plan RTX etape 1) les TLAS lues par rayQuery : cette derniere entree n'est COMPTEE que si
-			// les structures d'acceleration sont actives (le type n'existe pas sans l'extension)
-			{VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR, 64},
-		};
-		VkDescriptorPoolCreateInfo dpci{VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO};
-		// UPDATE_AFTER_BIND_BIT : permet de updater un descriptor set tant qu'il
-		// est bindé à un cmd buffer (sans ce flag, vkUpdateDescriptorSets sur
-		// un set bindé invalide le cmd buffer entier — VUID-...commandBuffer-
-		// recording). Pattern Vulkan 1.2+ standard pour les renderers qui
-		// re-bindent textures/samplers entre draws (cas Render2D atlas, etc).
-		dpci.flags =
-			VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT | VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT;
-		dpci.maxSets = 12288; // cap 4096 × 2 frames = 8192 sets objet + globals/mirror/matériaux
-		dpci.poolSizeCount = (uint32)(sizeof(poolSizes) / sizeof(poolSizes[0])) - (mRtActif ? 0u : 1u);
-		dpci.pPoolSizes = poolSizes;
-		NK_VK_CHECKRET(vkCreateDescriptorPool(mDevice, &dpci, nullptr, &mDescPool), "vkCreateDescriptorPool");
+		// (21/12/2026, rendu-tr-socle-21) les tailles et la creation sont DEPLACEES dans OuvrirDescPool, sans changement : un pool
+		// plein en ouvre un autre (AllocateDescriptorSet)
+		if (!OuvrirDescPool())
+			return false;
 
 		// ── Command pool one-shot ────────────────────────────────────────────────
 		VkCommandPoolCreateInfo cpci{VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
@@ -776,7 +756,10 @@ namespace nkentseu {
 			vkDestroySemaphore(mDevice, mFrames[i].renderFinished, nullptr);
 			vkDestroyCommandPool(mDevice, mFrames[i].cmdPool, nullptr);
 		}
-		vkDestroyDescriptorPool(mDevice, mDescPool, nullptr);
+		for (usize i = 0; i < mDescPools.Size(); ++i) // (21/12/2026, rendu-tr-socle-21) tous
+			vkDestroyDescriptorPool(mDevice, mDescPools[i], nullptr);
+		mDescPools.Clear();
+		mDescPool = VK_NULL_HANDLE;
 		vkDestroyCommandPool(mDevice, mOneShotPool, nullptr);
 		if (mChronoPool != VK_NULL_HANDLE) // (18/11/2026) le chrono GPU
 			vkDestroyQueryPool(mDevice, mChronoPool, nullptr);
@@ -2514,6 +2497,38 @@ namespace nkentseu {
 		h.id = 0;
 	}
 
+	// (21/12/2026, rendu-tr-socle-21) UN POOL DE DESCRIPTEURS DE PLUS ; il devient celui qui donne. Faux : la carte refuse.
+	bool NkVulkanDevice::OuvrirDescPool() {
+		VkDescriptorPool neuf = VK_NULL_HANDLE;
+		VkDescriptorPoolSize poolSizes[] = {
+			// 20480 : supporte la croissance dynamique du pool object-UBO de NkRender3D
+			// (cap max 4096 × 2 frames × 2 UBO/set = 16384) + globals/lights/mirror.
+			{VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 20480},		   {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 256},
+			{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1000},		   {VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC, 256},
+			{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 4096}, {VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, 1000},
+			{VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 256},		   {VK_DESCRIPTOR_TYPE_SAMPLER, 256},
+			{VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, 64},
+			// (13/11/2026, plan RTX etape 1) les TLAS lues par rayQuery : cette derniere entree n'est COMPTEE que si
+			// les structures d'acceleration sont actives (le type n'existe pas sans l'extension)
+			{VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR, 64},
+		};
+		VkDescriptorPoolCreateInfo dpci{VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO};
+		// UPDATE_AFTER_BIND_BIT : permet de updater un descriptor set tant qu'il
+		// est bindé à un cmd buffer (sans ce flag, vkUpdateDescriptorSets sur
+		// un set bindé invalide le cmd buffer entier — VUID-...commandBuffer-
+		// recording). Pattern Vulkan 1.2+ standard pour les renderers qui
+		// re-bindent textures/samplers entre draws (cas Render2D atlas, etc).
+		dpci.flags =
+			VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT | VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT;
+		dpci.maxSets = 12288; // cap 4096 × 2 frames = 8192 sets objet + globals/mirror/matériaux
+		dpci.poolSizeCount = (uint32)(sizeof(poolSizes) / sizeof(poolSizes[0])) - (mRtActif ? 0u : 1u);
+		dpci.pPoolSizes = poolSizes;
+		NK_VK_CHECKRET(vkCreateDescriptorPool(mDevice, &dpci, nullptr, &neuf), "vkCreateDescriptorPool");
+		mDescPool = neuf;
+		mDescPools.PushBack(neuf);
+		return true;
+	}
+
 	NkDescSetHandle NkVulkanDevice::AllocateDescriptorSet(NkDescSetHandle layoutHandle) {
 		threading::NkScopedLockMutex lock(mMutex);
 		auto lit = mDescLayouts.Find(layoutHandle.id);
@@ -2528,13 +2543,44 @@ namespace nkentseu {
 		// VK_ERROR_OUT_OF_POOL_MEMORY, -1000069000) etait journalise puis un jeu NUL etait enregistre sous une poignee
 		// VALIDE ; l'appelant, qui teste IsValid(), l'ecrivait et le liait : le pilote plantait plus loin (NKCraft des
 		// 4 lampes allumees : la croissance du pool d'objets de NkRender3D jusqu'a 4096 x 3 images en vol).
-		const VkResult r = vkAllocateDescriptorSets(mDevice, &ai, &set);
+		VkResult r = vkAllocateDescriptorSets(mDevice, &ai, &set);
+		// (21/12/2026, rendu-tr-socle-21) LE POOL PLEIN EN OUVRE UN AUTRE. Avant, le pool d'objets de NkRender3D plafonnait a 3 775
+		// dessins par image (12 288 jeux pour trois images en vol) : une grande scene perdait les dessins suivants. La place rendue
+		// dans les autres pools sert d'abord ; un jeu que meme un pool neuf refuse ne le garde pas ouvert.
+		if (r == VK_ERROR_OUT_OF_POOL_MEMORY || r == VK_ERROR_FRAGMENTED_POOL) {
+			static const char *sUnique = getenv("NK_VK_POOL_UNIQUE"); // 1 : le refus d'avant (la contre-epreuve)
+			if (!(sUnique && sUnique[0] == '1')) {
+				const VkDescriptorPool plein = mDescPool;
+				for (usize i = 0; i < mDescPools.Size() && r != VK_SUCCESS; ++i) {
+					if (mDescPools[i] == plein)
+						continue;
+					ai.descriptorPool = mDescPools[i];
+					set = VK_NULL_HANDLE;
+					r = vkAllocateDescriptorSets(mDevice, &ai, &set);
+					if (r == VK_SUCCESS)
+						mDescPool = mDescPools[i];
+				}
+				if (r != VK_SUCCESS && OuvrirDescPool()) {
+					ai.descriptorPool = mDescPool;
+					set = VK_NULL_HANDLE;
+					r = vkAllocateDescriptorSets(mDevice, &ai, &set);
+					if (r == VK_SUCCESS) {
+						NK_VK_LOG("pool de descripteurs plein : le numero %u s'ouvre\n", (unsigned)mDescPools.Size());
+					} else {
+						vkDestroyDescriptorPool(mDevice, mDescPool, nullptr);
+						mDescPools.PopBack();
+						mDescPool = plein;
+					}
+				}
+			}
+		}
 		if (r != VK_SUCCESS || set == VK_NULL_HANDLE) {
 			NK_VK_ERR("vkAllocateDescriptorSets refuse : VkResult=%d (poignee invalide rendue)\n", (int)r);
 			return {};
 		}
 		uint64 hid = NextId();
 		mDescSets[hid] = {set, layoutHandle.id};
+		mDescSets[hid].pool = mDescPool;
 		NkDescSetHandle h;
 		h.id = hid;
 		return h;
@@ -2545,7 +2591,7 @@ namespace nkentseu {
 		auto it = mDescSets.Find(h.id);
 		if (!it)
 			return;
-		vkFreeDescriptorSets(mDevice, mDescPool, 1, &it->set);
+		vkFreeDescriptorSets(mDevice, it->pool, 1, &it->set);
 		mDescSets.Erase(h.id);
 		h.id = 0;
 	}

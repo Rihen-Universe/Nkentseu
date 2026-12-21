@@ -123,6 +123,7 @@ namespace nkentseu {
 	struct NkVkDescSet {
 			VkDescriptorSet set = VK_NULL_HANDLE;
 			uint64 layoutId = 0;
+			VkDescriptorPool pool = VK_NULL_HANDLE; // (21/12/2026, rendu-tr-socle-21) le pool qui l'a donne : c'est a lui qu'on le rend
 			// (02/12/2026, trr23) ce que le jeu lie, par identifiant (cle = liaison | element << 16) : quand une texture,
 			// un tampon ou un echantillonneur est detruit, la generation du dispositif monte, et le jeu est reverifie a sa
 			// prochaine liaison ; ORPHELIN, il est refuse (NkLiaisonsOrphelines.h). Au-dela de kMaxLiens elements (un
@@ -489,7 +490,11 @@ namespace nkentseu {
 			NkVector<NkFramebufferHandle> mSwapchainFBs;
 			bool mCreatingSwapchainRenderPass = false;
 
-			VkDescriptorPool mDescPool = VK_NULL_HANDLE;
+			VkDescriptorPool mDescPool = VK_NULL_HANDLE; // celui qui donne : le dernier ouvert
+			// (21/12/2026, rendu-tr-socle-21) TOUS les pools de descripteurs. Un pool plein ne refuse plus : un autre s'ouvre, de la
+			// meme taille (un pool par 12 288 jeux ; NK_VK_POOL_UNIQUE=1 : un seul, le refus d'avant, la contre-epreuve).
+			NkVector<VkDescriptorPool> mDescPools;
+			bool OuvrirDescPool();
 			VkCommandPool mOneShotPool = VK_NULL_HANDLE;
 
 			static constexpr uint32 MAX_FRAMES = 3;

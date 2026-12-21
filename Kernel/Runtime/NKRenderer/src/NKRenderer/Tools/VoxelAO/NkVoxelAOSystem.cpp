@@ -432,6 +432,53 @@ namespace nkentseu {
 			return 1.f - NkClamp(blocked, 0.f, 1.f);
 		}
 
+		// (21/12/2026, rendu-tr-socle-22) le sens, l'attenuation et la distance d'une lumiere vue de `c` : le texte de
+		// ComputeVoxelRadiance, DEPLACE tel quel, pour que NkVoxelSondes l'appelle aussi (une seule loi). Faux : elle
+		// n'eclaire pas ce point.
+		bool NkVoxelAOSystem::VersLumiere(const NkLightDesc &L, const math::NkVec3f &c, math::NkVec3f &toLight, float32 &atten,
+										  float32 &dist) {
+			toLight = math::NkVec3f{0.f, 0.f, 0.f};
+			atten = 1.f;
+			dist = 1e9f;
+			if (L.type == NkLightType::NK_DIRECTIONAL) {
+				const float32 dl =
+					math::NkSqrt(L.direction.x * L.direction.x + L.direction.y * L.direction.y +
+								 L.direction.z * L.direction.z);
+				if (dl < 1e-5f)
+					return false;
+				toLight = math::NkVec3f{-L.direction.x / dl, -L.direction.y / dl, -L.direction.z / dl};
+			} else {
+				math::NkVec3f d{L.position.x - c.x, L.position.y - c.y, L.position.z - c.z};
+				dist = math::NkSqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+				if (dist < 1e-4f)
+					return false;
+				toLight = math::NkVec3f{d.x / dist, d.y / dist, d.z / dist};
+				// Meme attenuation que le shader PBR : inverse carre borne par
+				// la portee, pour que l'indirect suive le direct.
+				const float32 range = L.range > 1e-3f ? L.range : 1e-3f;
+				const float32 t = NkClamp(1.f - (dist / range), 0.f, 1.f);
+				atten = (t * t) / (1.f + dist * dist);
+				if (L.type == NkLightType::NK_SPOT) {
+					const float32 dl = math::NkSqrt(L.direction.x * L.direction.x +
+													L.direction.y * L.direction.y +
+													L.direction.z * L.direction.z);
+					if (dl < 1e-5f)
+						return false;
+					// cos entre l'axe du spot et la direction voxel->lumiere
+					// inversee : hors du cone exterieur, aucune contribution.
+					const float32 cosA = -(toLight.x * (L.direction.x / dl) + toLight.y * (L.direction.y / dl) +
+										   toLight.z * (L.direction.z / dl));
+					const float32 cosOuter = math::NkCos(L.outerAngle * 3.14159265f / 180.f);
+					const float32 cosInner = math::NkCos(L.innerAngle * 3.14159265f / 180.f);
+					if (cosA <= cosOuter)
+						return false;
+					const float32 denom = (cosInner - cosOuter) > 1e-4f ? (cosInner - cosOuter) : 1e-4f;
+					atten *= NkClamp((cosA - cosOuter) / denom, 0.f, 1.f);
+				}
+			}
+			return true;
+		}
+
 		math::NkVec3f NkVoxelAOSystem::ComputeVoxelRadiance(const math::NkVec3f &c, const math::NkVec3f &n,
 														   const math::NkVec3f &albedo,
 														   const NkVector<NkLightDesc> &lights) const {
@@ -441,43 +488,8 @@ namespace nkentseu {
 				math::NkVec3f toLight{0.f, 0.f, 0.f};
 				float32 atten = 1.f;
 				float32 dist = 1e9f;
-
-				if (L.type == NkLightType::NK_DIRECTIONAL) {
-					const float32 dl =
-						math::NkSqrt(L.direction.x * L.direction.x + L.direction.y * L.direction.y +
-									 L.direction.z * L.direction.z);
-					if (dl < 1e-5f)
-						continue;
-					toLight = math::NkVec3f{-L.direction.x / dl, -L.direction.y / dl, -L.direction.z / dl};
-				} else {
-					math::NkVec3f d{L.position.x - c.x, L.position.y - c.y, L.position.z - c.z};
-					dist = math::NkSqrt(d.x * d.x + d.y * d.y + d.z * d.z);
-					if (dist < 1e-4f)
-						continue;
-					toLight = math::NkVec3f{d.x / dist, d.y / dist, d.z / dist};
-					// Meme attenuation que le shader PBR : inverse carre borne par
-					// la portee, pour que l'indirect suive le direct.
-					const float32 range = L.range > 1e-3f ? L.range : 1e-3f;
-					const float32 t = NkClamp(1.f - (dist / range), 0.f, 1.f);
-					atten = (t * t) / (1.f + dist * dist);
-					if (L.type == NkLightType::NK_SPOT) {
-						const float32 dl = math::NkSqrt(L.direction.x * L.direction.x +
-														L.direction.y * L.direction.y +
-														L.direction.z * L.direction.z);
-						if (dl < 1e-5f)
-							continue;
-						// cos entre l'axe du spot et la direction voxel->lumiere
-						// inversee : hors du cone exterieur, aucune contribution.
-						const float32 cosA = -(toLight.x * (L.direction.x / dl) + toLight.y * (L.direction.y / dl) +
-											   toLight.z * (L.direction.z / dl));
-						const float32 cosOuter = math::NkCos(L.outerAngle * 3.14159265f / 180.f);
-						const float32 cosInner = math::NkCos(L.innerAngle * 3.14159265f / 180.f);
-						if (cosA <= cosOuter)
-							continue;
-						const float32 denom = (cosInner - cosOuter) > 1e-4f ? (cosInner - cosOuter) : 1e-4f;
-						atten *= NkClamp((cosA - cosOuter) / denom, 0.f, 1.f);
-					}
-				}
+				if (!VersLumiere(L, c, toLight, atten, dist))
+					continue;
 				if (atten <= 1e-5f)
 					continue;
 
