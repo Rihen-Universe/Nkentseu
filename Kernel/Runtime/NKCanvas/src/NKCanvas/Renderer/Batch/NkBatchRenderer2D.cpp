@@ -200,6 +200,7 @@ namespace nkentseu {
 				if (iSub > kMaxIndices)
 					iSub = kMaxIndices - (kMaxIndices % 3);
 				SubmitBatches(mGroups.Data(), validCount, mVertices.Data(), vSub, mIndices.Data(), iSub);
+				++mStats.vidages;
 				mStats.drawCalls += validCount;
 				mStats.vertexCount += mVertices.Size();
 				mStats.indexCount += mIndices.Size();
@@ -844,11 +845,15 @@ namespace nkentseu {
 				Flush();
 			EnsureGroup(tex, mBlendMode);
 
+			// (21/12/2026) en bloc : l'ajout un par un coutait 4 ms par image a 320 000 sommets.
 			const uint32 base = mVertices.Size();
-			for (uint32 i = 0; i < vCount; ++i)
-				mVertices.PushBack(verts[i]);
+			mVertices.Resize(base + vCount);
+			memcpy(mVertices.Data() + base, verts, static_cast<usize>(vCount) * sizeof(NkVertex2D));
+			const uint32 debut = mIndices.Size();
+			mIndices.Resize(debut + iCount);
+			uint32 *dst = mIndices.Data() + debut;
 			for (uint32 i = 0; i < iCount; ++i)
-				mIndices.PushBack(idx[i] + base);
+				dst[i] = idx[i] + base;
 		}
 
 		// =============================================================================

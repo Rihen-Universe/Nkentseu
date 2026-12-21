@@ -20,6 +20,9 @@
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 #include "NKCanvas/Backend/DirectX/NkDXContext.h" // (03/12/2026, antialiasing-4) la capture en DX12
 #endif
+#if NKENTSEU_ENABLE_VULKAN_BACKEND
+#include "NKCanvas/Backend/Vulkan/NkVulkanContext.h" // (21/12/2026, nkagency-22) la capture en Vulkan
+#endif
 #include <cstring>
 
 namespace nkentseu {
@@ -187,20 +190,41 @@ namespace nkentseu {
 		}
 #endif
 
-		void NkRenderWindow::PrepareCapture() {
+#if NKENTSEU_ENABLE_VULKAN_BACKEND
+		// (21/12/2026, nkagency-22) Readback Vulkan : l'image copiee par EndFrame AVANT sa presentation
+		// (NkVulkanContext::KeepLastFrame, pose par PrepareCapture) ; sans PrepareCapture, false.
+		static bool NkReadbackVulkan(NkIGraphicsContext *ctx, NkImage &out) noexcept {
+			NkVector<uint8> px;
+			uint32 w = 0, h = 0;
+			if (!static_cast<NkVulkanContext *>(ctx)->LireDerniereImage(px, w, h) || w == 0 || h == 0)
+				return false;
+			if (!out.Create(w, h, math::NkColor(0, 0, 0, 255), 4))
+				return false;
+			const usize rangee = static_cast<usize>(w) * 4u;
+			for (uint32 y = 0; y < h; ++y)
+				memcpy(out.RowPtr(static_cast<int32>(y)), px.Data() + static_cast<usize>(y) * rangee, rangee);
+			return true;
+		}
+#endif
+
+		void NkRenderWindow::PrepareCapture(bool garder) {
 			if (!mContext)
 				return;
 #if !defined(NKENTSEU_PLATFORM_IOS)
 			if (NkEstOpenGL(mContext->GetApi()))
-				static_cast<NkOpenGLContext *>(mContext)->KeepLastFrame(true);
+				static_cast<NkOpenGLContext *>(mContext)->KeepLastFrame(garder);
 #endif
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 			if (mContext->GetApi() == NkGraphicsApi::NK_GFX_API_METAL)
-				static_cast<NkMetalContext *>(mContext)->KeepLastFrame(true);
+				static_cast<NkMetalContext *>(mContext)->KeepLastFrame(garder);
 #endif
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			if (mContext->GetApi() == NkGraphicsApi::NK_GFX_API_DX12)
-				static_cast<NkDX12Context *>(mContext)->KeepLastFrame(true); // (03/12/2026, antialiasing-4)
+				static_cast<NkDX12Context *>(mContext)->KeepLastFrame(garder); // (03/12/2026, antialiasing-4)
+#endif
+#if NKENTSEU_ENABLE_VULKAN_BACKEND
+			if (mContext->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN)
+				static_cast<NkVulkanContext *>(mContext)->KeepLastFrame(garder); // (21/12/2026, nkagency-22)
 #endif
 		}
 
@@ -233,8 +257,12 @@ namespace nkentseu {
 				case NkGraphicsApi::NK_GFX_API_WEBGL:
 					return NkReadbackOpenGL(mContext, out);
 #endif
+#if NKENTSEU_ENABLE_VULKAN_BACKEND
+				case NkGraphicsApi::NK_GFX_API_VULKAN:
+					return NkReadbackVulkan(mContext, out); // (21/12/2026, nkagency-22)
+#endif
 				default:
-					return false; // Vulkan : a venir (DX12 : antialiasing-4, 03/12/2026)
+					return false;
 			}
 		}
 

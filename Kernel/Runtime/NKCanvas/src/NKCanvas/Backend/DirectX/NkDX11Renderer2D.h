@@ -88,6 +88,10 @@ namespace nkentseu {
 				ComPtr<ID3D11Buffer> mVB;	  // vertex buffer (dynamic)
 				ComPtr<ID3D11Buffer> mIB;	  // index buffer (dynamic)
 				ComPtr<ID3D11Buffer> mCBProj; // constant buffer: projection
+				// (21/12/2026) ou en est l'ecriture dans les deux tampons (en elements). Pleins au depart : le premier envoi
+				// demande un tampon neuf.
+				uint32 mPosVB = kMaxVertices;
+				uint32 mPosIB = kMaxIndices;
 
 				ComPtr<ID3D11BlendState> mBlendAlpha;
 				ComPtr<ID3D11BlendState> mBlendAdd;

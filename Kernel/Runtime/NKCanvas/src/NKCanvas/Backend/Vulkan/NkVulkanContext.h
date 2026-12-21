@@ -36,6 +36,12 @@ namespace nkentseu {
 			void RemoveCleanUpCallback(NkSwapchainCallbackHandle h) override;
 			void RemoveRecreateCallback(NkSwapchainCallbackHandle h) override;
 
+			/// (21/12/2026, nkagency-22) LA CAPTURE EN VULKAN, comme en DirectX 12 (NkDX12Context) : l'image d'une chaine
+			/// n'appartient plus a l'application une fois presentee. `KeepLastFrame(true)` : EndFrame copie l'image
+			/// AVANT sa presentation ; `LireDerniereImage` la rend en RGBA (w x h x 4, rangee du haut d'abord).
+			void KeepLastFrame(bool garder);
+			bool LireDerniereImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h);
+
 #if NKENTSEU_HAS_VULKAN_HEADERS
 			// Direct typed access to avoid void* casts.
 			VkDevice GetDevice() const {
@@ -102,7 +108,18 @@ namespace nkentseu {
 																void *user);
 
 			NkVulkanContextData mData;
+
+			void CopierPourCapture(VkCommandBuffer cmd);
+			void LibererRelecture();
+			VkBuffer mRelecture = VK_NULL_HANDLE; ///< le tampon lisible ou EndFrame copie l'image
+			VkDeviceMemory mRelectureMemoire = VK_NULL_HANDLE;
+			VkDeviceSize mRelectureTaille = 0;
+			VkExtent2D mRelectureEtendue = {0, 0};
+			VkExtent2D mChaineEtendue = {0, 0}; ///< la taille REELLE des images (swapExtent suit la fenetre avant elles)
+			bool mChaineLisible = false; ///< la surface permet de lire ses images (TRANSFER_SRC)
 #endif
+			bool mGarderImage = false;
+			bool mImageGardee = false;
 			NkContextDesc mDesc;
 			float mClearColor[4] = {0.1f, 0.1f, 0.1f, 1.0f}; // utilise par BeginFrame (render pass)
 			bool mIsValid = false;

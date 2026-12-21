@@ -128,7 +128,8 @@ namespace nkentseu {
 				/// dorsaux qui ne gardent pas l'image presentee s'y preparent (Metal :
 				/// copie CPU de chaque image presentee a partir de la). Sans effet
 				/// ailleurs. NkCanvasApp --capture et NK_CAPTURE_IMAGE l'appellent.
-				void PrepareCapture();
+				/// (21/12/2026) `garder` faux : on cesse de garder les images (la copie coute a chaque image).
+				void PrepareCapture(bool garder = true);
 
 				/// Capture le backbuffer présenté DANS `out` (RGBA32, en mémoire) au lieu d'un fichier —
 				/// pour enregistrer une vidéo du rendu (cf. NKMedia NkVideoRecorder). DX11 pour l'instant.

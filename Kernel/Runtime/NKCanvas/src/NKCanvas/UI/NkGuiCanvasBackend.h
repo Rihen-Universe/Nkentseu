@@ -588,12 +588,18 @@ namespace nkentseu {
 						tex = alloc.New<renderer::NkTexture>();
 						if (!tex)
 							return false;
-						if (!tex->Create(*mRenderer, static_cast<uint32>(w), static_cast<uint32>(h))) {
+						// (21/12/2026) nee AVEC ses pixels, un seul envoi (meme regle que la police, gels-11) : avant, Create
+						// la remplissait de vide et l'envoyait, puis Update l'envoyait une seconde fois (NK_ENVOI_AVANT & 4).
+						const bool enDeuxFois = (EnvoiAvant() & 4) != 0;
+						if (!(enDeuxFois ? tex->Create(*mRenderer, static_cast<uint32>(w), static_cast<uint32>(h))
+										 : tex->LoadFromRGBA(*mRenderer, rgba, static_cast<uint32>(w), static_cast<uint32>(h)))) {
 							alloc.Delete(tex);
 							return false;
 						}
 						tex->SetFilter(renderer::NkTextureFilter::NK_LINEAR);
 						mImages.PushBack(ImgTex{texId, tex});
+						if (!enDeuxFois)
+							return true;
 					}
 					return tex->Update(rgba, static_cast<uint32>(w), static_cast<uint32>(h), 0, 0);
 				}
@@ -662,7 +668,7 @@ namespace nkentseu {
 						//       tombera donc pas forcement autant que les rognages -- on
 						//       le lit pour ce qu'il est.
 						nkentseu::int64 setclips = 0, popclips = 0;
-						nkentseu::uint32 drawCallsDepart = 0;
+						nkentseu::uint32 drawCallsDepart = 0, vidagesDepart = 0, neufsDepart = 0;
 						// ── LES TRANSITIONS ENTRE COMMANDES CONSECUTIVES ──────────────
 						// Le lot de dessin compte les GROUPES qu'il ouvre ; ici on compte
 						// ce que ce fichier DEMANDE, sans une ligne de code commune. Les
@@ -687,6 +693,18 @@ namespace nkentseu {
 					return r;
 				}
 
+				/// NK_ENVOI_AVANT : le chemin d'avant, garde pour COMPARER dans le meme binaire (1 : une decoupe par
+				/// commande ; 2 : un tampon neuf par envoi, dans le dorsal DirectX 11 ; 4 : une image neuve envoyee deux fois ;
+				/// 7 : tout). 8, la CONTRE-EPREUVE des bancs : la premiere decoupe posee n'est plus changee, l'image est
+				/// donc fausse, et une comparaison d'images doit le voir. Rien d'autre ne le lit.
+				static nkentseu::int32 EnvoiAvant() {
+					static const nkentseu::int32 v = [] {
+						const char *e = getenv("NK_ENVOI_AVANT");
+						return e ? static_cast<nkentseu::int32>(e[0] - '0') : 0;
+					}();
+					return v;
+				}
+
 				void Submit(const nkentseu::nkgui::NkGuiDrawList &dl, nkentseu::uint32 fbW, nkentseu::uint32 fbH) {
 					using namespace nkentseu;
 					if (!mRenderer || dl.vtx.Size() == 0 || dl.idx.Size() == 0)
@@ -709,35 +727,34 @@ namespace nkentseu {
 						++rel.appels;
 						// L'amorce AVANT les vidages de ce premier appel : le delta
 						// couvre alors exactement les appels comptes.
-						if (rel.appels == 1)
-							rel.drawCallsDepart = mRenderer->GetStats().drawCalls;
+						if (rel.appels == 1) {
+							const renderer::NkRenderStats2D depart = mRenderer->GetStats();
+							rel.drawCallsDepart = depart.drawCalls;
+							rel.vidagesDepart = depart.vidages;
+							rel.neufsDepart = depart.tamponsNeufs;
+						}
 					}
 
-					if (rel.actif) {
-						const uint32 capAvant = mScratch.Capacity();
-						mScratch.Resize(dl.vtx.Size());
-						if (mScratch.Capacity() != capAvant) {
-							++rel.reallocVtx;
-							rel.derniereRealloc = rel.appels;
-						}
-					} else
-						mScratch.Resize(dl.vtx.Size());
-					for (uint32 i = 0; i < dl.vtx.Size(); ++i) {
-						const nkgui::NkGuiVertex &s = dl.vtx[i];
-						renderer::NkVertex2D &d = mScratch[i];
-						d.x = s.pos.x;
-						d.y = s.pos.y;
-						d.u = s.uv.x;
-						d.v = s.uv.y;
-						d.r = static_cast<uint8>(s.col & 0xFFu);
-						d.g = static_cast<uint8>((s.col >> 8) & 0xFFu);
-						d.b = static_cast<uint8>((s.col >> 16) & 0xFFu);
-						d.a = static_cast<uint8>((s.col >> 24) & 0xFFu);
-					}
+					// (21/12/2026) Les deux sommets ont la MEME forme (x, y, u, v, puis rouge, vert, bleu, alpha octet par
+					// octet : le petit bout d'abord, comme sur toutes nos machines). Sans echelle, ceux de la liste partent
+					// donc TELS QUELS ; mScratch ne sert qu'a l'echelle, et il ne retrecit plus (le regrossir ecrit des zeros).
+					static_assert(sizeof(nkgui::NkGuiVertex) == 20u && sizeof(renderer::NkVertex2D) == 20u,
+								  "les deux sommets n'ont plus la meme forme : refaire la copie champ par champ");
+					const renderer::NkVertex2D *sommets = reinterpret_cast<const renderer::NkVertex2D *>(dl.vtx.Data());
 					// (28/11/2026, blueprint-refonte-3) l'echelle de rendu : les points deviennent des pixels.
 					const bool echelle = !(mEchelle > 0.999f && mEchelle < 1.001f);
 					if (echelle) {
-						for (uint32 i = 0; i < mScratch.Size(); ++i) {
+						if (mScratch.Size() < dl.vtx.Size()) {
+							const uint32 capAvant = mScratch.Capacity();
+							mScratch.Resize(dl.vtx.Size());
+							if (rel.actif && mScratch.Capacity() != capAvant) {
+								++rel.reallocVtx;
+								rel.derniereRealloc = rel.appels;
+							}
+						}
+						memory::NkMemCopy(mScratch.Data(), sommets, static_cast<usize>(dl.vtx.Size()) * sizeof(renderer::NkVertex2D));
+						sommets = mScratch.Data();
+						for (uint32 i = 0; i < dl.vtx.Size(); ++i) {
 							mScratch[i].x *= mEchelle;
 							mScratch[i].y *= mEchelle;
 						}
@@ -748,6 +765,14 @@ namespace nkentseu {
 						hPoste = NkChrono();
 					}
 					NkChrono hBoucle;
+
+					// (21/12/2026) LA DECOUPE RESTE POSEE tant que la commande suivante garde la meme. Avant, chaque commande
+					// posait puis retirait la sienne, et chaque retrait VIDE le lot : la salle de NKAgency a 40 postes faisait
+					// 519 envois par image pour 33 vrais changements. L'ordre des triangles, leur texture et leur decoupe
+					// sont les memes (tests/test_envoi_gui.cpp les compare un par un).
+					bool poseClip = false;
+					int32 poseX = 0, poseY = 0, poseW = 0, poseH = 0;
+					const bool uneParCommande = (EnvoiAvant() & 1) != 0, decoupeFigee = (EnvoiAvant() & 8) != 0;
 
 					for (uint32 ci = 0; ci < dl.cmds.Size(); ++ci) {
 						const nkgui::NkGuiDrawCmd &dc = dl.cmds[ci];
@@ -782,11 +807,26 @@ namespace nkentseu {
 							rcY = static_cast<int32>(y0);
 							rcW = static_cast<int32>(x1 - x0);
 							rcH = static_cast<int32>(y1 - y0);
+						}
+						if (poseClip && !decoupeFigee && (!hasClip || rcX != poseX || rcY != poseY || rcW != poseW || rcH != poseH)) {
+							if (rel.actif)
+								++rel.popclips;
+							mRenderer->PopClip();
+							poseClip = false;
+							if (rel.fin) {
+								rel.popclip += hPoste.Elapsed().ToSeconds() * 1000.0;
+								hPoste = NkChrono();
+							}
+						}
+						if (hasClip && !poseClip) {
 							if (rel.actif)
 								++rel.setclips;
-							mRenderer->SetClip(math::NkRect2i{static_cast<int32>(x0), static_cast<int32>(y0),
-															  static_cast<int32>(x1 - x0),
-															  static_cast<int32>(y1 - y0)});
+							mRenderer->SetClip(math::NkRect2i{rcX, rcY, rcW, rcH});
+							poseClip = true;
+							poseX = rcX;
+							poseY = rcY;
+							poseW = rcW;
+							poseH = rcH;
 							if (rel.fin) {
 								rel.pilote += hPoste.Elapsed().ToSeconds() * 1000.0;
 								hPoste = NkChrono();
@@ -849,12 +889,13 @@ namespace nkentseu {
 							hPoste = NkChrono();
 						}
 						uint32 lo = 0xFFFFFFFFu, hi = 0u;
-						for (uint32 k = 0; k < dc.idxCount; ++k) {
-							const uint32 v = dl.idx[dc.idxOffset + k];
-							if (v < lo)
-								lo = v;
-							if (v > hi)
-								hi = v;
+						{
+							const uint32 *src = dl.idx.Data() + dc.idxOffset;
+							for (uint32 k = 0; k < dc.idxCount; ++k) {
+								const uint32 v = src[k];
+								lo = v < lo ? v : lo;
+								hi = v > hi ? v : hi;
+							}
 						}
 						if (rel.fin) {
 							rel.balayage += hPoste.Elapsed().ToSeconds() * 1000.0;
@@ -868,14 +909,18 @@ namespace nkentseu {
 							// ajoute, et on recrase ces zeros trois lignes plus bas.
 							if (dc.idxCount > tailleAvant)
 								rel.zerosPerdus += (int64)(dc.idxCount - tailleAvant);
-							mIdxTmp.Resize(dc.idxCount);
+							if (tailleAvant < dc.idxCount)
+								mIdxTmp.Resize(dc.idxCount);
 							if (mIdxTmp.Capacity() != capAvant) {
 								++rel.reallocIdx;
 								rel.derniereRealloc = rel.appels;
 							}
 							rel.indicesTraites += (int64)dc.idxCount * 2; // balayage + recopie
-						} else
+						} else if (mIdxTmp.Size() < dc.idxCount)
 							mIdxTmp.Resize(dc.idxCount);
+						// (21/12/2026) LA PASSE PERDUE EST CORRIGEE (mIdxTmp ne retrecit plus). Le correctif abandonne ci-dessous
+						// ne gagnait rien TANT QUE PopClip prenait 94 % du temps ; la decoupe gardee posee, il compte. La note
+						// d'avant reste, pour qui relira ces chiffres :
 						// ⚠️ UNE PASSE PERDUE EXISTE ICI, ET ELLE N'EST PAS CORRIGEE.
 						//    Ce bloc de commentaire garde la mesure parce qu'elle vaut
 						//    plus que le correctif qu'elle a fait abandonner.
@@ -913,8 +958,12 @@ namespace nkentseu {
 						//
 						// ⚠️ ET LE VRAI COUT EST AILLEURS : `PopClip`, 1 827 ms sur
 						//    1 940 -- 94 %. Voir le releve.
-						for (uint32 k = 0; k < dc.idxCount; ++k)
-							mIdxTmp[k] = dl.idx[dc.idxOffset + k] - lo;
+						{
+							const uint32 *src = dl.idx.Data() + dc.idxOffset;
+							uint32 *dst = mIdxTmp.Data();
+							for (uint32 k = 0; k < dc.idxCount; ++k)
+								dst[k] = src[k] - lo;
+						}
 						if (rel.fin) {
 							rel.recopie += hPoste.Elapsed().ToSeconds() * 1000.0;
 							hPoste = NkChrono();
@@ -951,7 +1000,7 @@ namespace nkentseu {
 							if (!tex)
 								++rel.cmdsSansTexture;
 						}
-						mRenderer->DrawVertices(mScratch.Data() + lo, hi - lo + 1u, mIdxTmp.Data(), dc.idxCount, tex);
+						mRenderer->DrawVertices(sommets + lo, hi - lo + 1u, mIdxTmp.Data(), dc.idxCount, tex);
 						if (rel.fin) {
 							rel.pilote += hPoste.Elapsed().ToSeconds() * 1000.0;
 							hPoste = NkChrono();
@@ -961,14 +1010,24 @@ namespace nkentseu {
 						//    seau du COUP D'APRES. C'est un appel au DORSAL, au meme
 						//    titre que `SetClip` -- le compter avec le rebasage etait une
 						//    erreur d'etiquette, pas de chronometre.
-						if (hasClip) {
+						if (hasClip && uneParCommande) {
 							if (rel.actif)
 								++rel.popclips;
 							mRenderer->PopClip();
+							poseClip = false;
 							if (rel.fin) {
 								rel.popclip += hPoste.Elapsed().ToSeconds() * 1000.0;
 								hPoste = NkChrono();
 							}
+						}
+					}
+					if (poseClip) { // la derniere : rien ne reste pose, ni en attente, apres cet appel
+						if (rel.actif)
+							++rel.popclips;
+						mRenderer->PopClip();
+						if (rel.fin) {
+							rel.popclip += hPoste.Elapsed().ToSeconds() * 1000.0;
+							hPoste = NkChrono();
 						}
 					}
 					mRenderer->SetBlendMode(renderer::NkBlendMode::NK_ALPHA); // ce qui suit repart en alpha
@@ -1001,6 +1060,10 @@ namespace nkentseu {
 								   rel.total > 0.0 ? 100.0 * (rel.total - somme) / rel.total : 0.0);
 							{
 								const nkentseu::uint32 dcNow = mRenderer->GetStats().drawCalls;
+								// (21/12/2026) ce que le banc de NKAgency lit (manche salle_envois)
+								printf("[submit]   ENVOIS par image : vidages %.1f | tampons neufs %.1f\n",
+									   (nkentseu::float64)(mRenderer->GetStats().vidages - rel.vidagesDepart) / ((nkentseu::float64)rel.appels / 2.0),
+									   (nkentseu::float64)(mRenderer->GetStats().tamponsNeufs - rel.neufsDepart) / ((nkentseu::float64)rel.appels / 2.0));
 								const nkentseu::float64 images = (nkentseu::float64)rel.appels / 2.0;
 								printf("[submit]   ROGNAGES demandes au dorsal : SetClip %lld | PopClip %lld "
 									   "(= %.0f + %.0f par image)\n"

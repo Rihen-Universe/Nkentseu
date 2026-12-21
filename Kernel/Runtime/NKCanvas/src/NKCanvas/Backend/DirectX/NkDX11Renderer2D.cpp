@@ -624,21 +624,42 @@ namespace nkentseu {
 			if (!mIsValid || !vCount || !iCount)
 				return;
 
+			// (21/12/2026) LES ENVOIS SE SUIVENT DANS LE MEME TAMPON (WRITE_NO_OVERWRITE) ; un tampon neuf (DISCARD)
+			// seulement quand il est plein. Avant, CHAQUE envoi, fut-il de six sommets, demandait au pilote un tampon
+			// neuf de 5,2 Mo et un autre de 1,6 Mo : a 519 envois par image, 25 ms de la salle de NKAgency.
+			// NK_ENVOI_AVANT & 2 : l'ancien chemin, pour comparer dans le meme binaire.
+			static const bool neufChaqueFois = [] {
+				const char *e = getenv("NK_ENVOI_AVANT");
+				return e && ((e[0] - '0') & 2) != 0;
+			}();
+			if (neufChaqueFois || mPosVB + vCount > kMaxVertices || mPosIB + iCount > kMaxIndices) {
+				mPosVB = 0;
+				mPosIB = 0;
+				++mStats.tamponsNeufs;
+			}
+			const uint32 premierSommet = mPosVB, premierIndice = mPosIB;
+
 			// Upload vertices
 			{
 				D3D11_MAPPED_SUBRESOURCE m{};
-				mDevCtx->Map(mVB.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &m);
-				memcpy(m.pData, verts, vCount * sizeof(NkVertex2D));
+				if (FAILED(mDevCtx->Map(mVB.Get(), 0, premierSommet == 0 ? D3D11_MAP_WRITE_DISCARD : D3D11_MAP_WRITE_NO_OVERWRITE,
+										0, &m)))
+					return;
+				memcpy(static_cast<NkVertex2D *>(m.pData) + premierSommet, verts, vCount * sizeof(NkVertex2D));
 				mDevCtx->Unmap(mVB.Get(), 0);
 			}
 
 			// Upload indices
 			{
 				D3D11_MAPPED_SUBRESOURCE m{};
-				mDevCtx->Map(mIB.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &m);
-				memcpy(m.pData, idx, iCount * sizeof(uint32));
+				if (FAILED(mDevCtx->Map(mIB.Get(), 0, premierIndice == 0 ? D3D11_MAP_WRITE_DISCARD : D3D11_MAP_WRITE_NO_OVERWRITE,
+										0, &m)))
+					return;
+				memcpy(static_cast<uint32 *>(m.pData) + premierIndice, idx, iCount * sizeof(uint32));
 				mDevCtx->Unmap(mIB.Get(), 0);
 			}
+			mPosVB += vCount;
+			mPosIB += iCount;
 
 			UINT stride = (UINT)sizeof(NkVertex2D), off = 0;
 			ID3D11Buffer *vbs[] = {mVB.Get()};
@@ -694,7 +715,7 @@ namespace nkentseu {
 				}
 				mDevCtx->PSSetShaderResources(0, 1, &srv);
 				mDevCtx->PSSetSamplers(0, 1, &sampler);
-				mDevCtx->DrawIndexed((UINT)group.indexCount, group.indexStart, 0);
+				mDevCtx->DrawIndexed((UINT)group.indexCount, premierIndice + group.indexStart, (INT)premierSommet);
 			}
 		}
 
