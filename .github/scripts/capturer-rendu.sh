@@ -90,6 +90,12 @@ case "$API" in
     opengl) ATTENDU="OpenGL" ;;
     *) ATTENDU="" ;;
 esac
+# (12/12/2026, kits-correctifs-2) En Release, le moteur ne journalise plus l'API retenue : l'appelant le dit par
+# NK_CAPTURE_API_NON_JOURNALISEE=1 (la preuve de l'API vient alors de la construction Debug du meme essai).
+if [ -n "$ATTENDU" ] && [ "${NK_CAPTURE_API_NON_JOURNALISEE:-0}" = "1" ] && [ -z "$CHOISIE" ]; then
+    echo "::warning title=$NOM capture $API::API non journalisee (Release) : prouvee par le Debug"
+    ATTENDU=""
+fi
 if [ -n "$ATTENDU" ] && ! printf '%s' "$CHOISIE $LIGNE_CAPTURE" | grep -qi "$ATTENDU"; then
     printf '::error title=%s capture %s::%s\n' "$NOM" "$API" \
         "$( { echo "PNG ecrit, mais PAS par $ATTENDU : $CHOISIE"; echo "$LIGNE_CAPTURE"; } | Echapper)"

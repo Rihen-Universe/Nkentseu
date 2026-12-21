@@ -2,7 +2,8 @@
 
 (French version: `LISEZMOI.md`.)
 
-For Windows x86_64, built with clang 18 and libc++ (the NKCode compiler, llvm-mingw), in Debug and Release.
+For Windows x86_64 (clang 18 and libc++, the NKCode compiler, llvm-mingw) and for macOS (Apple's compiler, libc++;
+Apple silicon and Intel Macs, see "On a Mac"), in Debug and Release.
 NKXR opens an XR session, gives the pose of the head and of each eye, and submits the images to the headset. Without
 a headset, it starts in **simulator** mode (a virtual head): everything builds and runs on an ordinary computer.
 
@@ -62,4 +63,23 @@ Do not write `dependson(["NKCore"])`: the modules are the libraries of the kit, 
 
 ## What the kit needs
 
-The NKCode compiler (clang 18, libc++) or llvm-mingw 18, and Jenga 2.12.0 or later: the one in NKCode 1.7.2.
+On Windows: the NKCode compiler (clang 18, libc++) or llvm-mingw 18, and Jenga 2.12.0 or later: the one in NKCode
+1.7.2. On a Mac: macOS 12 or newer, Xcode's tools and Jenga 2.12.1 or later (see "On a Mac").
+
+## On a Mac (macOS 12 or newer)
+
+**Limit: this macOS kit was tested on GitHub's macOS machines (Apple silicon and Intel), not yet on a real Mac. On a
+Mac, VR runs in the simulator, without a headset**: `NK_XR_BACKEND=openxr` is refused there with the message
+"Backend OpenXR non porté sur cette plateforme" (the program says so, it does not crash).
+
+- Your Mac's archive (Apple menu, "About This Mac"): Apple chip, `...-macos-arm64-...zip`; Intel processor,
+  `...-macos-x86_64-...zip`.
+- Xcode's tools (`xcode-select --install`) and Jenga 2.12.1 or later: the `jenga` command of NKCode for Mac's
+  terminal, or `python3 -m Jenga` with https://github.com/Rihen-Universe/Jenga in `PYTHONPATH`.
+- The `NKXR` folder in `MyProject/Kits/`, or once for all your projects in `~/.jenga/kits/`. The `.jenga` file above
+  does not change. Then `jenga build` and `jenga run`.
+- The simulator runs even without a window: each eye's pose and field of view come from `LocateViews`, as with a
+  headset.
+
+Tested on GitHub's machines with this kit alone and the published Jenga: a VR project written from scratch (built,
+run, the image of both eyes checked: the gap between the eyes shows).

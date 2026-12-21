@@ -1,0 +1,294 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# =============================================================================
+# build-kits-mac.yml : LES KITS POUR macOS (1.2.0, moteur du 21/12/2026) (arm64 et Intel) : R3D, NKXR et NKCanvasReseau.
+#
+# POURQUOI : un étudiant sur Mac ne trouve pas R3D (21/12/2026) : les kits 1.1.0 (r3d-v1.1.0, nkxr-v1.1.0,
+# nkcanvasreseau-v1.1.0 sur Rihen-Universe/Nkentseu-Kits) n'existent que pour Windows x86_64. Rodolf, 21/12 :
+# « oui » au kit R3D pour Mac par la CI, testé avec un projet créé depuis zéro ; « non seulement r3d mais aussi pour
+# la vr » ; « tout ce qui est possible pour mac ». La règle des kits (11/12/2026) : « tout doit être testé et
+# validé et après utilisé dans un projet depuis zéro en générant ce kit comme un utilisateur lambda ».
+#
+# CE QUE ÇA FAIT, par Mac (macos-latest = arm64, macos-15-intel = x86_64) :
+#   - construit les modules (Debug et Release, macOS 12 au minimum, SANS Vulkan : Metal, OpenGL, logiciel) ;
+#   - fabrique les kits par scripts/MakeKit.py (R3D et NKXR dans le MÊME job : la garde « un module, une
+#     origine » compare les archives ; deux constructions seraient refusées chez l'apprenant) ;
+#   - un APPRENANT ORDINAIRE s'en sert (.github/scripts/kits-mac/essais.sh) : archive décompressée dans
+#     « Élève Test/Téléchargements », projets neufs DEPUIS ZÉRO (.jenga recopié du LISEZMOI du kit), construits
+#     avec le Jenga publié, lancés (Debug par `jenga run`), chaque capture jugée par un critère qui peut échouer,
+#     et sa contre-épreuve qui DOIT échouer ; les exemples du kit ; la VR sur le simulateur de NKXR (pas de casque
+#     sur Mac : un casque demandé est refusé en le disant, jamais un plantage) ;
+#   - dépose en ARTEFACT, pour chaque kit et chaque Mac : le zip, son SHA256, son manifeste (modèle 1.1.0).
+# RIEN N'EST PUBLIÉ ICI : la publication est faite par le coordinateur, sur l'accord de Rodolf.
+#
+# LANCEMENT : à la main (le fichier doit être sur la branche par défaut pour `gh workflow run`) :
+#   gh workflow run build-kits-mac.yml --ref <branche> [-f kits=tous|r3d-nkxr|canvasreseau] [-f version=1.2.0]
+#     [-f jenga_ref=<ref de Jenga qui FABRIQUE les kits>]
+# ou en poussant la branche kits-mac-2112 (un workflow_dispatch absent de main peut être refusé au lancement).
+#
+# LIMITE : essayé sur les machines macOS de GitHub, pas encore sur un vrai Mac.
+# =============================================================================
+name: build-kits-mac
+
+on:
+  workflow_dispatch:
+    inputs:
+      kits:
+        description: "Kits a fabriquer : tous, r3d-nkxr (R3D et NKXR), canvasreseau (NKCanvasReseau)"
+        required: false
+        type: choice
+        options: [tous, r3d-nkxr, canvasreseau]
+        default: tous
+      version:
+        description: "Version des kits (dans le kit, son LISEZMOI et le nom de l'archive)"
+        required: false
+        type: string
+        default: "1.2.0"
+      jenga_ref:
+        description: "Ref de Jenga qui FABRIQUE les kits (vide = f924ed8, celle des kits 1.1.0 ; elle connait --kit-version)"
+        required: false
+        type: string
+        default: ""
+  push:
+    branches: [kits-mac-2112]
+    paths:
+      - ".github/workflows/build-kits-mac.yml"
+      - ".github/scripts/kits-mac/**"
+      - "scripts/MakeKit.py"
+      - "scripts/kits/**"
+
+permissions:
+  contents: read
+
+env:
+  # Jenga qui fabrique : f924ed8 (11/12/2026), la ref des kits Mac de NKCanvasReseau 1.1.0 (run 48897872387) ; le
+  # tag v2.12.1 ne connait pas `jenga kit --kit-version`. L'apprenant, lui, a le tag v<config/JENGA_VERSION>.
+  JENGA_REF_FORCEE: ${{ inputs.jenga_ref || 'f924ed841b61cc5d6e3c799fe67cbbd51bb349ee' }}
+  VERSION_KITS: ${{ inputs.version || '1.2.0' }}
+  KITS_DEMANDES: ${{ inputs.kits || 'tous' }}
+
+jobs:
+  # ===========================================================================
+  # R3D (NKRenderer, NKAudio, NKXR) et NKXR seul, construits ensemble.
+  # ===========================================================================
+  r3d-nkxr:
+    if: ${{ (inputs.kits || 'tous') != 'canvasreseau' }}
+    name: R3D et NKXR - macOS ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, runner: macos-latest, plateforme: macOS-arm64 }
+          - { arch: x86_64, runner: macos-15-intel, plateforme: macOS-x86_64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      NK_ENABLE_VULKAN: "0"
+      ZERO_AR_DATE: "1"
+    steps:
+      - name: Depot Nkentseu (+ sous-modules Externals)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Version de Jenga exigee
+        id: jenga-version
+        run: |
+          V=$(grep -v '^#' config/JENGA_VERSION | tr -d '[:space:]')
+          test -n "$V" || { echo "::error::JENGA_VERSION vide ou introuvable"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/ref-jenga.sh "$V" "${JENGA_REF_FORCEE:-}"
+
+      - name: Jenga qui FABRIQUE les kits
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: ${{ steps.jenga-version.outputs.ref }}
+          path: jenga-src
+
+      - name: Jenga de l'APPRENANT (tag v<JENGA_VERSION>)
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: v${{ steps.jenga-version.outputs.version }}
+          path: jenga-eleve
+
+      - name: La machine (on la DIT, on ne la suppose pas)
+        run: |
+          sw_vers; uname -m; sysctl -n hw.ncpu; xcodebuild -version
+          system_profiler SPDisplaysDataType 2> /dev/null | grep -E "Chipset|Metal|Resolution" | head -5 || true
+
+      - name: Construire NKRenderer, NKAudio, NKXR (Debug et Release) - ${{ matrix.arch }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-src
+        run: |
+          set -u
+          mkdir -p journaux
+          for CFG in Debug Release; do
+            for B in NKRenderer NKAudio NKXR; do
+              L="journaux/build_${B}_${CFG}.log"
+              python3 -m Jenga build --target "$B" --config "$CFG" --platform "${{ matrix.plateforme }}" --no-daemon \
+                > "$L" 2>&1 || { echo "::error::$B $CFG ne se construit pas"; tail -60 "$L"; exit 1; }
+              W=$(grep -a -c "warning:" "$L" || true)
+              echo "$B $CFG : construit ($W avertissement(s))"
+              [ "$W" = "0" ] || echo "::warning title=$B $CFG::$W avertissement(s) (journaux/$(basename "$L"))"
+            done
+          done
+
+      - name: Fabriquer les kits R3D et NKXR ${{ env.VERSION_KITS }} - ${{ matrix.arch }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-src
+        run: |
+          set -eu
+          mkdir -p sortie kits
+          for KIT in R3D NKXR; do
+            python3 scripts/MakeKit.py "$KIT" --platform "${{ matrix.plateforme }}" --config Debug --config Release \
+              --version "$VERSION_KITS" --sortie sortie > "journaux/makekit_$KIT.log" 2>&1 \
+              || { echo "::error::MakeKit $KIT"; tail -60 "journaux/makekit_$KIT.log"; exit 1; }
+            grep -a "frameworks de macOS\|kit autonome\|archive :" "journaux/makekit_$KIT.log" || true
+            Z=$(ls sortie/"$KIT"-"$VERSION_KITS"-*.zip | head -1)
+            A="$KIT-$VERSION_KITS-macos-${{ matrix.arch }}-appleclang-libcxx-statique.zip"
+            cp "$Z" "kits/$A"
+            python3 .github/scripts/kits-mac/manifeste_kit.py "kits/$A" "$KIT" "$VERSION_KITS" "${{ matrix.arch }}" \
+              "$GITHUB_SHA" "kits/$KIT-$VERSION_KITS-macos-${{ matrix.arch }}.manifeste.json"
+          done
+          (cd kits && shasum -a 256 *.zip | tee "SHA256SUMS-r3d-nkxr-macos-${{ matrix.arch }}.txt")
+          # La meme livraison : chaque archive commune a R3D et NKXR doit etre IDENTIQUE (la garde du kit le
+          # verifie chez l'apprenant ; ici on le prouve avant).
+          n=0; d=0
+          for F in sortie/Kits/NKXR/lib/*/*.a; do
+            G="sortie/Kits/R3D/lib/$(basename "$(dirname "$F")")/$(basename "$F")"
+            n=$((n + 1))
+            if ! cmp -s "$F" "$G"; then d=$((d + 1)); echo "DIFFERENTE : $F / $G"; fi
+          done
+          echo "Archives communes R3D / NKXR : $n comparees, $d differente(s)"
+          test "$n" -gt 0 && test "$d" -eq 0 || { echo "::error::R3D et NKXR ne sont pas de la meme construction"; exit 1; }
+          echo "### Kits R3D et NKXR $VERSION_KITS, macOS ${{ matrix.arch }}" >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/    /' "kits/SHA256SUMS-r3d-nkxr-macos-${{ matrix.arch }}.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: L'apprenant, depuis zero (Jenga v${{ steps.jenga-version.outputs.version }}) - ${{ matrix.arch }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-eleve
+        run: bash .github/scripts/kits-mac/essais.sh r3d-nkxr "${{ matrix.arch }}" "$VERSION_KITS" kits journaux/essais
+
+      - name: Artefact - kits R3D et NKXR macOS ${{ matrix.arch }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kits-r3d-nkxr-macos-${{ matrix.arch }}
+          path: kits/
+          if-no-files-found: ignore
+
+      - name: Artefact - journaux et captures ${{ matrix.arch }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-r3d-nkxr-macos-${{ matrix.arch }}
+          path: journaux/
+          if-no-files-found: ignore
+
+  # ===========================================================================
+  # NKCanvasReseau (NKCanvas, NKGui, NKAudio, NKNetwork) : le job vert du 12/12 (build-kits-canvas.yml, branche
+  # kits-canvas-macos), avec en plus le projet depuis zero, sa contre-epreuve et le manifeste.
+  # ===========================================================================
+  canvas-reseau:
+    if: ${{ (inputs.kits || 'tous') != 'r3d-nkxr' }}
+    name: NKCanvasReseau - macOS ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, runner: macos-latest, plateforme: macOS-arm64 }
+          - { arch: x86_64, runner: macos-15-intel, plateforme: macOS-x86_64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      NK_ENABLE_VULKAN: "0"
+      ZERO_AR_DATE: "1"
+    steps:
+      - name: Depot Nkentseu (+ sous-modules Externals)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Version de Jenga exigee
+        id: jenga-version
+        run: |
+          V=$(grep -v '^#' config/JENGA_VERSION | tr -d '[:space:]')
+          test -n "$V" || { echo "::error::JENGA_VERSION vide ou introuvable"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/ref-jenga.sh "$V" "${JENGA_REF_FORCEE:-}"
+
+      - name: Jenga qui FABRIQUE le kit
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: ${{ steps.jenga-version.outputs.ref }}
+          path: jenga-src
+
+      - name: Jenga de l'APPRENANT (tag v<JENGA_VERSION>)
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: v${{ steps.jenga-version.outputs.version }}
+          path: jenga-eleve
+
+      - name: La machine
+        run: sw_vers; uname -m; xcodebuild -version
+
+      - name: Construire NKCanvas, NKGui, NKAudio, NKNetwork (Debug et Release) - ${{ matrix.arch }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-src
+        run: |
+          set -u
+          mkdir -p journaux
+          for CFG in Debug Release; do
+            for B in NKCanvas NKGui NKAudio NKNetwork; do
+              L="journaux/build_${B}_${CFG}.log"
+              python3 -m Jenga build --target "$B" --config "$CFG" --platform "${{ matrix.plateforme }}" --no-daemon \
+                > "$L" 2>&1 || { echo "::error::$B $CFG ne se construit pas"; tail -60 "$L"; exit 1; }
+              W=$(grep -a -c "warning:" "$L" || true)
+              echo "$B $CFG : construit ($W avertissement(s))"
+              [ "$W" = "0" ] || echo "::warning title=$B $CFG::$W avertissement(s) (journaux/$(basename "$L"))"
+            done
+          done
+
+      - name: Fabriquer le kit NKCanvasReseau ${{ env.VERSION_KITS }} - ${{ matrix.arch }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-src
+        run: |
+          set -eu
+          mkdir -p sortie kits
+          python3 scripts/MakeKit.py NKCanvasReseau --platform "${{ matrix.plateforme }}" --config Debug --config Release \
+            --version "$VERSION_KITS" --sortie sortie > journaux/makekit_NKCanvasReseau.log 2>&1 \
+            || { echo "::error::MakeKit NKCanvasReseau"; tail -60 journaux/makekit_NKCanvasReseau.log; exit 1; }
+          Z=$(ls sortie/NKCanvasReseau-"$VERSION_KITS"-*.zip | head -1)
+          A="NKCanvasReseau-$VERSION_KITS-macos-${{ matrix.arch }}-appleclang-libcxx-statique.zip"
+          cp "$Z" "kits/$A"
+          python3 .github/scripts/kits-mac/manifeste_kit.py "kits/$A" NKCanvasReseau "$VERSION_KITS" "${{ matrix.arch }}" \
+            "$GITHUB_SHA" "kits/NKCanvasReseau-$VERSION_KITS-macos-${{ matrix.arch }}.manifeste.json"
+          (cd kits && shasum -a 256 *.zip | tee "SHA256SUMS-nkcanvasreseau-macos-${{ matrix.arch }}.txt")
+          echo "### Kit NKCanvasReseau $VERSION_KITS, macOS ${{ matrix.arch }}" >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/    /' "kits/SHA256SUMS-nkcanvasreseau-macos-${{ matrix.arch }}.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: L'apprenant, depuis zero (Jenga v${{ steps.jenga-version.outputs.version }}) - ${{ matrix.arch }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-eleve
+        run: bash .github/scripts/kits-mac/essais.sh canvasreseau "${{ matrix.arch }}" "$VERSION_KITS" kits journaux/essais
+
+      - name: Artefact - kit NKCanvasReseau macOS ${{ matrix.arch }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kit-nkcanvasreseau-macos-${{ matrix.arch }}
+          path: kits/
+          if-no-files-found: ignore
+
+      - name: Artefact - journaux et captures ${{ matrix.arch }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-nkcanvasreseau-macos-${{ matrix.arch }}
+          path: journaux/
+          if-no-files-found: ignore
