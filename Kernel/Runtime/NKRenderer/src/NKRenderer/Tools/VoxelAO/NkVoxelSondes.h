@@ -34,6 +34,7 @@ namespace nkentseu {
 				int32 rayonsFace = 128;
 				uint32 passes = 8u;			///< le ciel et les rebonds
 				bool radianceUnique = false; ///< LA MUTATION : une seule radiance par case, comme avant (la lumière traverse le mur)
+				threading::NkThreadPool *groupe = nullptr; ///< les fils des boucles ; nul : le groupe global
 		};
 		struct NkVxBilan {
 				uint32 faces = 0;

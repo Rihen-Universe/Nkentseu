@@ -234,15 +234,18 @@ namespace nkentseu {
 		}
 
 		// ── la cuisson ─────────────────────────────────────────────────────────────────
+		void NkSdDimensions(const NkSdGrille &g, NkSdVolume &v) {
+			v.W = g.nx * kSdTuile;
+			v.H = g.nz * kSdTuile;
+			v.D = g.ny * 2;
+		}
 		bool NkSdCuire(const NkSdGrille &g, const NkSdReglages &r, NkSdVolume &v, NkSdStats *st,
 					   threading::NkThreadPool *groupe) {
 			const NkElapsedTime t0 = NkChrono::Now();
 			if (g.nx < 2 || g.ny < 2 || g.nz < 2 || r.rayons < 16)
 				return false;
 			v.grille = g;
-			v.W = g.nx * kSdTuile;
-			v.H = g.nz * kSdTuile;
-			v.D = g.ny * 2;
+			NkSdDimensions(g, v);
 			v.reflets = 0; // (09/12/2026) une cuisson neuve repart sans sondes de reflet (NkSrCuire les ajoute)
 			v.texels.Resize((usize)v.W * (usize)v.H * (usize)v.D * 4u);
 			// (18/11/2026, trr7) la cuisson progressive part du volume d'avant : une sonde pas encore recuite le garde

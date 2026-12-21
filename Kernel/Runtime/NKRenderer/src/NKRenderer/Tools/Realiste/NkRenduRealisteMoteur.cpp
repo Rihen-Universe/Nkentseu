@@ -345,7 +345,8 @@ namespace nkentseu {
 				s.cielIntensite = 0.f;
 		}
 
-		bool NkRrMonterSondes(NkRenderer *r, const NkSdGrille &g, const NkSdVolume &v, float32 mode, NkRrSondesGPU &gpu) {
+		// (21/12/2026, rendu-tr-socle-23) la montee en trois temps : NkLumiereVive.h ecrit par tranches, puis lie
+		bool NkRrOuvrirSondes(NkRenderer *r, const NkSdVolume &v, NkRrSondesGPU &gpu) {
 			NkIDevice *dev = r ? r->GetDevice() : nullptr;
 			if (!dev || !r->GetRender3D())
 				return false;
@@ -361,18 +362,25 @@ namespace nkentseu {
 			}
 			if (!gpu.samp.IsValid())
 				gpu.samp = dev->CreateSampler(NkSamplerDesc::Clamp());
+			return gpu.tex.IsValid() && gpu.samp.IsValid();
+		}
+		bool NkRrMonterSondes(NkRenderer *r, const NkSdGrille &g, const NkSdVolume &v, float32 mode, NkRrSondesGPU &gpu) {
+			if (!NkRrOuvrirSondes(r, v, gpu))
+				return false;
 			// (19/11/2026, trr9) le volume (~32 Mo) SANS attendre la carte : chaque publication de la recuisson progressive
 			// l'ecrit ; WriteTexture attendait toutes les images en vol (critere S). Les images soumises apres le voient.
-			if (!gpu.tex.IsValid() || !gpu.samp.IsValid() ||
-				!dev->WriteTextureRegionAsync(gpu.tex, v.texels.Data(), 0, 0, 0, (uint32)v.W, (uint32)v.H, (uint32)v.D, 0, 0, 0))
+			if (!r->GetDevice()->WriteTextureRegionAsync(gpu.tex, v.texels.Data(), 0, 0, 0, (uint32)v.W, (uint32)v.H, (uint32)v.D, 0, 0, 0))
 				return false;
+			NkRrLierSondes(r, g, v, mode, gpu);
+			return true;
+		}
+		void NkRrLierSondes(NkRenderer *r, const NkSdGrille &g, const NkSdVolume &v, float32 mode, const NkRrSondesGPU &gpu) {
 			r->GetRender3D()->SetSondes(
 				gpu.tex, gpu.samp, math::NkVec4f{g.origine[0], g.origine[1], g.origine[2], g.pas},
 				math::NkVec4f{g.origine[0] + g.pas * (float32)(g.nx - 1), g.origine[1] + g.pas * (float32)(g.ny - 1),
 							  g.origine[2] + g.pas * (float32)(g.nz - 1), mode},
 				// (09/12/2026) les tranches de la carte de lumiere (NkClCuire), puis les sondes de reflet (NkSrCuire) ; 0 sans elles
 				(float32)(v.D - 2 * g.ny - 2 * v.reflets), (float32)v.reflets);
-			return true;
 		}
 
 	} // namespace renderer

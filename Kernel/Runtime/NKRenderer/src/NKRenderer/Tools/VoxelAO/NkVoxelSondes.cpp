@@ -386,7 +386,7 @@ namespace nkentseu {
 			}
 			const NkElapsedTime t1 = NkChrono::Now();
 
-			threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
+			threading::NkThreadPool &pool = r.groupe ? *r.groupe : threading::NkThreadPool::GetGlobal();
 			auto pourChaque = [&](const auto &f) {
 				pool.ParallelFor((nk_size)mFaces.Size(), [&](nk_size i) { f((usize)i); }, (nk_size)64);
 				pool.Join();
@@ -490,12 +490,13 @@ namespace nkentseu {
 		// ── LES SONDES ── NkSdCuire tire ses directions et réduit ses texels ; les rayons sont ceux de la grille
 		namespace {
 			const NkVoxelRayons *gRayons = nullptr; // le crochet de NkSdReglages est une fonction nue ; une cuisson à la fois
+			threading::NkThreadPool *gGroupe = nullptr;
 			bool RayonsLot(const float32 *orig3, int32 m, const float32 *dirs, int32 n, const uint64 *, float32 dmax, const NkTcReglages &,
 						   float32 *rad3, float32 *dist, uint8 *dos, uint64 *rayons) {
 				const NkVoxelRayons *g = gRayons;
 				if (!g)
 					return false;
-				threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
+				threading::NkThreadPool &pool = gGroupe ? *gGroupe : threading::NkThreadPool::GetGlobal();
 				pool.ParallelFor(
 					(nk_size)m,
 					[&](nk_size j) {
@@ -529,8 +530,9 @@ namespace nkentseu {
 			rg.rayons = parSonde > 8.0 * (float64)r.rayons ? 8 * r.rayons : (parSonde > (float64)r.rayons ? (int32)parSonde : r.rayons);
 			rg.rayonsLot = &RayonsLot;
 			NkSdStats st;
+			gGroupe = r.groupe;
 			gRayons = &rayons;
-			const bool ok = NkSdCuire(g, rg, volume, &st);
+			const bool ok = NkSdCuire(g, rg, volume, &st, r.groupe);
 			gRayons = nullptr;
 			if (b) {
 				b->sondes = st;

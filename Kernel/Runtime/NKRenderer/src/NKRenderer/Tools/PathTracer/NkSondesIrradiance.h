@@ -94,6 +94,9 @@ namespace nkentseu {
 		/// jusqu'a tenir dans `budget` sondes et dans les bornes d'une texture 3D (2048).
 		bool NkSdPlacer(const float32 mn[3], const float32 mx[3], float32 pasMin, int32 budget, NkSdGrille &g);
 
+		/// Les dimensions du volume de cette grille (W, H, D), celles que NkSdCuire remplit.
+		void NkSdDimensions(const NkSdGrille &g, NkSdVolume &v);
+
 		/// Cuit le volume sur la scene PREPAREE du traceur (NkTcPreparer), en parallele sur `groupe`
 		/// (nullptr : le groupe global ; un groupe a part pour une cuisson en tache de fond).
 		bool NkSdCuire(const NkSdGrille &g, const NkSdReglages &r, NkSdVolume &v, NkSdStats *st,

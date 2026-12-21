@@ -50,6 +50,12 @@
 #include "NKMath/NkVec.h"
 
 namespace nkentseu {
+	namespace threading {
+		class NkThreadPool;
+	}
+} // namespace nkentseu
+
+namespace nkentseu {
 	namespace renderer {
 
 		// AABB occluder en world space. Opacity 0..1 (1 = totalement opaque).
@@ -156,6 +162,7 @@ namespace nkentseu {
 												 uint8 *albedoRGB) noexcept;
 
 				void Clear() {
+					Attendre();
 					mOccluders.Clear();
 					mTris.Clear(); // (09/11/2026) les triangles aussi
 					mDirty = true;
@@ -315,6 +322,24 @@ namespace nkentseu {
 				// géométrie a été re-bakée). Retourne true si un calcul a eu lieu.
 				bool InjectLightingIfDirty(const NkVector<NkLightDesc> &lights);
 
+				// (21/12/2026, rendu-tr-socle-23) L'INJECTION EN FOND (NkLumiereVive.h) : le calcul seul, sur un autre fil que celui
+				// de l'image, puis la montee par tranches. Entre-temps Clear, Build, Reconfigure, ResetBounds, InjectLighting et
+				// Shutdown appellent d'abord la fonction de PoserAttente : elle attend la fin du calcul.
+				bool InjecterCalcul(const NkVector<NkLightDesc> &lights);
+				bool TeleverserTranches(uint32 z0, uint32 nb);
+				usize OctetsTranche() const noexcept;
+				/// Le groupe de fils des boucles ; nul : le groupe global.
+				void SetGroupe(threading::NkThreadPool *g) noexcept {
+					mGroupe = g;
+				}
+				void PoserAttente(void (*f)(void *), void *ctx) noexcept {
+					mAttente = f;
+					mAttenteCtx = ctx;
+				}
+				/// Vrai : les memes lumieres pour l'injection (ombres et cookies a part).
+				static bool MemeLumiere(const NkLightDesc &a, const NkLightDesc &b);
+				static bool MemesLumieres(const NkVector<NkLightDesc> &avant, const NkVector<NkLightDesc> &lights);
+
 				// Intensité de l'indirect appliquée par les shaders (0 = GI éteint,
 				// le rendu retombe sur l'ambiant uniforme + AO seul). Sert de
 				// contrôle artistique et de A/B de validation.
@@ -362,6 +387,17 @@ namespace nkentseu {
 			private:
 				friend class NkVoxelRayons; // (21/12/2026) NkVoxelSondes : les triangles et l'opacite de la grille
 				NkIDevice *mDevice = nullptr;
+				threading::NkThreadPool *mGroupe = nullptr;
+				void (*mAttente)(void *) = nullptr;
+				void *mAttenteCtx = nullptr;
+				threading::NkThreadPool &Groupe() const;
+				void Attendre() const {
+					if (mAttente)
+						mAttente(mAttenteCtx);
+				}
+				const NkVector<uint8> &TexelsCalcules() const noexcept {
+					return mCfg.niveaux > 0u ? mAtlas : mUpload;
+				}
 				NkVoxelAOConfig mCfg;
 
 				NkVector<NkVoxelOccluder> mOccluders;

@@ -60,6 +60,7 @@ namespace nkentseu {
 		}
 
 		void NkVoxelAOSystem::Shutdown() {
+			Attendre();
 			if (mVoxelSampler.IsValid()) {
 				mDevice->DestroySampler(mVoxelSampler);
 				mVoxelSampler = {};
@@ -230,6 +231,7 @@ namespace nkentseu {
 		}
 
 		bool NkVoxelAOSystem::Build() {
+			Attendre();
 			if (!mDevice || !mVoxelTex.IsValid())
 				return false;
 			// L'opacite et l'albedo sont conserves en RAM : l'injection GI doit
@@ -517,8 +519,28 @@ namespace nkentseu {
 		}
 
 		bool NkVoxelAOSystem::InjectLighting(const NkVector<NkLightDesc> &lights) {
-			if (!mDevice || !mVoxelTex.IsValid())
+			Attendre(); // (21/12/2026, rendu-tr-socle-23) un calcul en fond (NkLumiereVive) tient ces tampons
+			if (!mDevice || !mVoxelTex.IsValid() || !InjecterCalcul(lights))
 				return false;
+			mDevice->WriteTexture(mVoxelTex, TexelsCalcules().Data());
+			return true;
+		}
+
+		threading::NkThreadPool &NkVoxelAOSystem::Groupe() const {
+			return mGroupe ? *mGroupe : threading::NkThreadPool::GetGlobal();
+		}
+		usize NkVoxelAOSystem::OctetsTranche() const noexcept {
+			return (usize)(mCfg.niveaux > 0u ? 2u : 1u) * mCfg.resX * mCfg.resY * 4u;
+		}
+		bool NkVoxelAOSystem::TeleverserTranches(uint32 z0, uint32 nb) {
+			const NkVector<uint8> &t = TexelsCalcules();
+			if (!mDevice || !mVoxelTex.IsValid() || z0 >= mCfg.resZ || t.Size() != OctetsTranche() * mCfg.resZ)
+				return false;
+			const uint32 n = z0 + nb > mCfg.resZ ? mCfg.resZ - z0 : nb;
+			return mDevice->WriteTextureRegionAsync(mVoxelTex, t.Data() + OctetsTranche() * z0, 0, 0, z0, mCfg.niveaux > 0u ? 2u * mCfg.resX : mCfg.resX, mCfg.resY, n, 0, 0, 0);
+		}
+
+		bool NkVoxelAOSystem::InjecterCalcul(const NkVector<NkLightDesc> &lights) {
 			const uint32 totalVoxels = mCfg.resX * mCfg.resY * mCfg.resZ;
 			if (mOpacity.Size() != totalVoxels) {
 				logger.Warnf("[NkVoxelAOSystem] InjectLighting sans Build() prealable\n");
@@ -597,7 +619,7 @@ namespace nkentseu {
 				for (uint32 z = 0; z < mCfg.resZ; z++)
 					tranche((nk_size)z);
 			} else {
-				threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
+				threading::NkThreadPool &pool = Groupe();
 				pool.ParallelFor((nk_size)mCfg.resZ, tranche, (nk_size)1);
 				pool.Join();
 			}
@@ -630,7 +652,9 @@ namespace nkentseu {
 			mLastInjectMs = (float32)(NkChrono::Now() - tInj0).ToMilliseconds();
 			// (06/12/2026, cour-temps-reel-7) le rebond multiple (SetRebonds) ; 0 (le defaut) : rien, au bit
 			Rebondir();
-			Televerser(mUpload); // (cour-temps-reel-5) la grille, ou l'atlas de ses niveaux
+			// (21/12/2026, rendu-tr-socle-23) avant : Televerser(mUpload) ici ; l'atlas des niveaux se construit, l'appelant televerse
+			if (mCfg.niveaux > 0u && !ConstruireAtlas(mUpload, true))
+				return false;
 			mHasGI = true;
 			mLastLights = lights;
 
@@ -644,32 +668,33 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkVoxelAOSystem::InjectLightingIfDirty(const NkVector<NkLightDesc> &lights) {
+		bool NkVoxelAOSystem::MemeLumiere(const NkLightDesc &a, const NkLightDesc &b) {
 			// Comparaison sur ce qui influe REELLEMENT sur l'injection : type,
 			// transform, couleur, intensite, portee, cone. Le reste (ombres, cookie)
 			// ne change pas la radiance calculee ici.
-			bool same = mHasGI && (mLastLights.Size() == lights.Size());
-			if (same) {
-				for (uint32 i = 0; i < lights.Size(); i++) {
-					const NkLightDesc &a = mLastLights[i];
-					const NkLightDesc &b = lights[i];
-					auto near3 = [](const math::NkVec3f &u, const math::NkVec3f &v) -> bool {
-						const float32 e = 1e-4f;
-						return (u.x - v.x) * (u.x - v.x) + (u.y - v.y) * (u.y - v.y) + (u.z - v.z) * (u.z - v.z) <
-							   e * e;
-					};
-					auto near1 = [](float32 u, float32 v) -> bool {
-						const float32 d = u - v;
-						return (d < 0.f ? -d : d) < 1e-4f;
-					};
-					if (a.type != b.type || !near3(a.position, b.position) || !near3(a.direction, b.direction) ||
-						!near3(a.color, b.color) || !near1(a.intensity, b.intensity) || !near1(a.range, b.range) ||
-						!near1(a.innerAngle, b.innerAngle) || !near1(a.outerAngle, b.outerAngle)) {
-						same = false;
-						break;
-					}
-				}
-			}
+			auto near3 = [](const math::NkVec3f &u, const math::NkVec3f &v) -> bool {
+				const float32 e = 1e-4f;
+				return (u.x - v.x) * (u.x - v.x) + (u.y - v.y) * (u.y - v.y) + (u.z - v.z) * (u.z - v.z) < e * e;
+			};
+			auto near1 = [](float32 u, float32 v) -> bool {
+				const float32 d = u - v;
+				return (d < 0.f ? -d : d) < 1e-4f;
+			};
+			return a.type == b.type && near3(a.position, b.position) && near3(a.direction, b.direction) && near3(a.color, b.color) &&
+				   near1(a.intensity, b.intensity) && near1(a.range, b.range) && near1(a.innerAngle, b.innerAngle) &&
+				   near1(a.outerAngle, b.outerAngle);
+		}
+		bool NkVoxelAOSystem::MemesLumieres(const NkVector<NkLightDesc> &avant, const NkVector<NkLightDesc> &lights) {
+			if (avant.Size() != lights.Size())
+				return false;
+			for (usize i = 0; i < lights.Size(); ++i)
+				if (!MemeLumiere(avant[i], lights[i]))
+					return false;
+			return true;
+		}
+
+		bool NkVoxelAOSystem::InjectLightingIfDirty(const NkVector<NkLightDesc> &lights) {
+			const bool same = mHasGI && MemesLumieres(mLastLights, lights);
 			if (same)
 				return false;
 			return InjectLighting(lights);
@@ -720,6 +745,7 @@ namespace nkentseu {
 
 		bool NkVoxelAOSystem::Reconfigure(const math::NkVec3f &mn, const math::NkVec3f &mx, uint32 resX, uint32 resY,
 										  uint32 resZ, uint32 giShadowSteps) {
+			Attendre();
 			if (mx.x - mn.x <= 1e-3f || mx.y - mn.y <= 1e-3f || mx.z - mn.z <= 1e-3f)
 				return false;
 			NkVoxelAOConfig c = mCfg;
@@ -773,7 +799,7 @@ namespace nkentseu {
 			mAtlas.Resize((usize)W * ry * rz * 4u);
 			// (06/12/2026, cour-temps-reel-9) enFils : chaque tranche z (la mise a zero de sa rangee, la copie du niveau 0,
 			// puis chaque niveau) dans un fil ; un niveau attend le precedent (Join). Le calcul de chaque texel est le meme.
-			threading::NkThreadPool *pool = enFils ? &threading::NkThreadPool::GetGlobal() : nullptr;
+			threading::NkThreadPool *pool = enFils ? &Groupe() : nullptr;
 			auto parTranches = [&](uint32 n, const auto &f) {
 				if (pool) {
 					pool->ParallelFor((nk_size)n, [&](nk_size zz) { f((uint32)zz); }, (nk_size)1);
@@ -1124,7 +1150,7 @@ namespace nkentseu {
 					const usize nt = (usize)W * ry * rz;
 					mPlanAlpha.Resize(nt);
 					mPlanVide.Resize(nt);
-					threading::NkThreadPool &poolP = threading::NkThreadPool::GetGlobal();
+					threading::NkThreadPool &poolP = Groupe();
 					poolP.ParallelFor((nk_size)rz, [&](nk_size zz) {
 						const usize z0 = (usize)zz;
 						for (usize i = z0 * ry * W; i < (z0 + 1) * ry * W; ++i)
@@ -1221,7 +1247,7 @@ namespace nkentseu {
 					for (uint32 z = 0; z < rz; z++)
 						tranche((nk_size)z);
 				} else {
-					threading::NkThreadPool &pool = threading::NkThreadPool::GetGlobal();
+					threading::NkThreadPool &pool = Groupe();
 					pool.ParallelFor((nk_size)rz, tranche, (nk_size)1);
 					pool.Join();
 				}
@@ -1353,6 +1379,7 @@ namespace nkentseu {
 		}
 
 		bool NkVoxelAOSystem::ResetBounds() {
+			Attendre();
 			if (!mBoundsCustom)
 				return true;
 			if (!ApplyConfig(mCfgInit))

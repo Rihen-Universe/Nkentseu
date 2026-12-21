@@ -1,0 +1,170 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+#pragma once
+// =============================================================================
+// NkLumiereVive.h — (21/12/2026, rendu-tr-socle-23) LA LUMIÈRE INDIRECTE SUIT LES LAMPES ET LE SOLEIL
+//
+// Le défaut (Rodolf, 21/12 : « noge coter lumiere eteint n'est pas sombre ») : les sondes et la grille de voxels étaient
+// remplies au chargement, et plus jamais. Une lampe éteinte ensuite, un soleil bougé : la pièce gardait sa lumière d'avant.
+//
+// Ici, à chaque image (NkRrLumiereVive::ParImage), les lumières et le ciel sont comparés à ceux de la dernière cuisson :
+//   rien n'a changé   : rien n'est refait (une comparaison) ;
+//   un changement     : un fil de basse priorité refait la grille et ses sondes, avec ses propres fils (la moitié des cœurs) ;
+//                       les images continuent avec la lumière d'avant ;
+//   la cuisson finie  : le résultat monte par tranches (quelques centaines de Ko par image), puis les sondes changent d'un
+//                       coup (deux textures) ; si la lumière a encore bougé, une nouvelle cuisson part.
+// Avec une LUMIÈRE PRÉCALCULÉE : elle ne vaut que pour les lumières de sa cuisson. Un changement lui fait céder la place aux
+// sondes de la grille ; elle revient, sans calcul, dès que les lumières reprennent leur état d'origine.
+//
+// NK_LUMIERE_VIVE=0 : la cuisson figée au chargement (l'avant, la contre-épreuve).
+// =============================================================================
+
+#include "NKCore/NkAtomic.h"
+#include "NKContainers/Sequential/NkVector.h"
+#include "NKThreading/NkThread.h"
+#include "NKThreading/NkThreadPool.h"
+#include "NKRenderer/Tools/Environment/NkEnvironmentSystem.h"
+#include "NKRenderer/Tools/Realiste/NkLumiereAppliquee.h"
+#include "NKRenderer/Tools/Realiste/NkSceneRealiste.h"
+#include "NKRenderer/Tools/VoxelAO/NkVoxelSondes.h"
+
+namespace nkentseu {
+	namespace renderer {
+
+		/// Tout ce que lit une cuisson, copié sur le fil de l'image ; la suite ne touche plus au rendu.
+		struct NkRrSondesDemande {
+				NkVector<NkLightDesc> grille; ///< les lumières de la scène et les luminaires : l'injection des cônes
+				NkVector<NkLightDesc> sondes; ///< les mêmes, à l'intensité de la grille
+				NkSdGrille place;
+				NkVxReglages reglages;
+				NkVxCiel ciel;
+				bool cielImage = false; ///< le ciel de l'image, par direction ; sinon la constante
+				NkSkyParams image;
+				math::NkVec3f teinte = {1.f, 1.f, 1.f}; ///< la teinte x la force de l'IBL x l'intensité de la grille
+		};
+		/// Faux : pas de grille, ou NK_SONDES_GRILLE=0. Sur le fil de l'image.
+		bool NkRrSondesDemander(NkRenderer *r, const NkRrGrille &g, const float32 *bmn, const float32 *bmx,
+								const NkVector<NkLightDesc> &lumieres, NkRrSondesDemande &d);
+		/// Sur n'importe quel fil : la table du ciel, puis les sondes.
+		bool NkRrSondesCuire(const NkVoxelAOSystem &v, NkRrSondesDemande &d, NkSdVolume &volume, NkVxBilan &b);
+
+		class NkRrLumiereVive {
+			public:
+				/// Les etapes d'un ParImage, sur le fil de l'image : chacune a son pire cout (l'instrument de la saccade).
+				enum class Cout : uint8 {
+					Comparer = 0,
+					Joindre = 1,
+					Grille = 2,
+					Ouvrir = 3,
+					Sondes = 4,
+					Lier = 5,
+					Lancer = 6,
+					Nombre = 7
+				};
+				struct Bilan {
+						uint32 cuissons = 0;		///< lancées depuis Armer
+						uint32 posees = 0;			///< montées jusqu'au bout
+						uint32 retours = 0;			///< retours à la lumière précalculée
+						float32 delaiS = 0.f;		///< du changement vu à l'image juste, la dernière fois
+						float32 cuissonS = 0.f;		///< dont le calcul en fond
+						float32 pireMs = 0.f;		///< le plus long ParImage depuis Armer (le coût sur le fil de l'image)
+						uint32 imagesMontee = 0;	///< les images de la dernière montée
+						float32 pireEtape[(usize)Cout::Nombre] = {0.f}; ///< le pire de chaque étape, en ms (Cout)
+				};
+
+				NkRrLumiereVive() = default;
+				~NkRrLumiereVive();
+				NkRrLumiereVive(const NkRrLumiereVive &) = delete;
+				NkRrLumiereVive &operator=(const NkRrLumiereVive &) = delete;
+
+				/// Après le chargement : la grille est remplie (NkRrGrilleRemplir) avec `lumieres`. `precalcul` : la lumière
+				/// précalculée montée au rendu (nul : aucune) ; elle reste à l'application et doit vivre jusqu'à Desarmer.
+				/// `origine` : les lumières de SA CUISSON, luminaires à part ; si elles ne sont pas toutes dans `lumieres`
+				/// (Vaut), l'application a lié les sondes de la grille (NkRrSondesDeGrille) et le suivi part de là.
+				bool Armer(NkRenderer *r, const NkRrGrille &g, const float32 *bmn, const float32 *bmx, const NkVector<NkLightDesc> &lumieres,
+						   NkRrPrecalculApplique *precalcul = nullptr, const NkVector<NkLightDesc> &origine = NkVector<NkLightDesc>());
+				/// Une lumière précalculée vaut tant que TOUTES les lumières de sa cuisson sont là, inchangées. Une lampe que le
+				/// jeu ajoute ne la retire pas : son rebond manque, la lumière cuite reste juste pour les siennes.
+				static bool Vaut(const NkVector<NkLightDesc> &origine, const NkVector<NkLightDesc> &lumieres);
+				/// Le luminaire `k` de la grille (NkRrGrille::luminaires) : 1 allumé comme à la cuisson, 0 éteint.
+				void PoserLuminaire(usize k, float32 facteur);
+				/// Attend la cuisson en cours et oublie la scène. À appeler AVANT de toucher à la grille ou de décharger la scène.
+				void Desarmer();
+				/// À chaque image, sur le fil de l'image, avant le rendu : `lumieres`, celles de l'image.
+				void ParImage(const NkVector<NkLightDesc> &lumieres);
+
+				/// LES DEUX REGLES D'UNE CUISSON, lisibles par un banc : les fils qu'elle prend sur `coeurs` (la moitie, et toujours
+				/// deux de libres, ceux de l'image), et le moment ou elle part (`depuisS` : depuis la derniere lancee).
+				static uint32 FilsDeCuisson(uint32 coeurs);
+				static bool DoitLancer(bool juste, bool repos, float64 depuisS);
+
+				bool Armee() const noexcept {
+					return mArmee;
+				}
+				/// Vrai : la lumière montrée est celle des lumières de la dernière image.
+				bool AJour() const noexcept {
+					return mAJour;
+				}
+				const Bilan &GetBilan() const noexcept {
+					return mBilan;
+				}
+
+			private:
+				enum class Etape : uint8 {
+					Repos = 0,
+					Cuisson = 1,
+					Montee = 2
+				};
+				/// L'état d'une lumière : ce qui change une cuisson.
+				struct Etat {
+						NkVector<NkLightDesc> lumieres;
+						NkVector<NkLightDesc> luminaires;
+						NkSkyParams ciel;
+						math::NkVec3f teinte = {0.f, 0.f, 0.f};
+						float32 force = 0.f;
+						bool connu = false;
+				};
+				bool MemeFond(const Etat &e) const; ///< les luminaires et le ciel
+				bool Memes(const Etat &e, const NkVector<NkLightDesc> &lumieres) const;
+				void Relever(Etat &e, const NkVector<NkLightDesc> &lumieres) const;
+				/// La lumiere montree est celle de `lumieres` : les sondes (ou la lumiere precalculee, `origine`) et la grille des cones.
+				bool Juste(bool origine, const NkVector<NkLightDesc> &lumieres) const;
+				void Lancer(const NkVector<NkLightDesc> &lumieres, bool seuleGrille);
+				void Cuire(); ///< sur le fil de fond
+				bool Monter();
+				void Compter(Cout c, float64 &t); ///< l'étape finie : son temps depuis `t`, qui repart
+				void Attendre();
+				static void AttendreDepuisLaGrille(void *moi);
+
+				NkRenderer *mRendu = nullptr;
+				NkRrGrille mGrille;					///< ses luminaires portent leur facteur (PoserLuminaire)
+				NkVector<NkLightDesc> mLuminaires;	///< ceux de la cuisson, intacts
+				float32 mMn[3] = {0.f, 0.f, 0.f}, mMx[3] = {0.f, 0.f, 0.f};
+				NkRrPrecalculApplique *mApplique = nullptr;
+				bool mCielOrigine = false;			///< le ciel de l'origine est relevé (la première image à ses lumières)
+				bool mArmee = false, mPrecalcul = false, mPrecalculMontre = false, mAJour = true, mJuste = false;
+				bool mTard = false; ///< NK_LUMIERE_VIVE=tard : les textures a la premiere cuisson
+				Etape mEtape = Etape::Repos;
+				Etat mMontree;	///< la lumière montrée par les sondes de la grille
+				Etat mOrigine;	///< celle de la lumière précalculée
+				Etat mRefusee;	///< une cuisson refusee : pas redemandee tant que rien ne change
+				bool mSeuleGrille = false; ///< la cuisson en cours : la grille des cones seule (la lumiere precalculee est montree)
+				uint32 mAnnonce = 0;
+				Etat mEnCours;	///< celle de la cuisson en cours
+
+				NkRrSondesDemande mDemande;
+				NkSdVolume mVolume;
+				NkVxBilan mBilanVx;
+				bool mGrilleOk = false, mSondesOk = false;
+				threading::NkThreadPool *mGroupe = nullptr;
+				threading::NkThread mFil;
+				NkAtomic<int32> mFini;
+
+				NkRrSondesGPU mGpu[2]; ///< l'une montrée, l'autre remplie
+				int32 mMontre = 0;
+				uint32 mTrancheGrille = 0, mTrancheSondes = 0;
+				float64 mVuA = 0.0;		///< l'heure du changement
+				float64 mLanceeA = -1e9; ///< celle de la dernière cuisson : une au plus toutes les demi-secondes
+				Bilan mBilan;
+		};
+	} // namespace renderer
+} // namespace nkentseu

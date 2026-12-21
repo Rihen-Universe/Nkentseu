@@ -135,6 +135,10 @@ namespace nkentseu {
 				NkSamplerHandle samp;
 				int32 W = 0, H = 0, D = 0;
 		};
+		/// (21/12/2026, rendu-tr-socle-23) la texture et l'echantillonneur a la taille du volume, sans rien ecrire ; puis la
+		/// liaison seule d'une texture deja ecrite (NkRrMonterSondes fait les deux et ecrit entre les deux)
+		bool NkRrOuvrirSondes(NkRenderer *r, const NkSdVolume &v, NkRrSondesGPU &gpu);
+		void NkRrLierSondes(NkRenderer *r, const NkSdGrille &g, const NkSdVolume &v, float32 mode, const NkRrSondesGPU &gpu);
 		/// la montee du volume dans sa texture et sa liaison au rendu 3D (NkRender3D::SetSondes) ; `mode` : 2 visibilite
 		/// + fondu dehors, 3 sans visibilite, 4 sans fondu, 5 sans la reflexion par les sondes (contre-epreuves)
 		bool NkRrMonterSondes(NkRenderer *r, const NkSdGrille &g, const NkSdVolume &v, float32 mode, NkRrSondesGPU &gpu);
