@@ -15,6 +15,7 @@
 #include "NKWindow/Platform/Cocoa/NkCocoaBarreTitre.h" // (14/12/2026) la barre de titre integree (boutons du systeme)
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowAudit.h" // refus NOMME
+#include "NKWindow/Core/NkWindowPlace.h" // (21/12/2026, fenetres-place-1) la place retenue, voie generique
 #include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
@@ -869,6 +870,9 @@ namespace nkentseu {
 		// (14/12/2026) NK_SONDE_FENETRE_MAC : l'etat d'AVANT (une fenetre sans cadre naît Borderless). Sinon : rien.
 		if (!config.frame)
 			NkCocoaSonderFenetre(mData.mNSWindow, "creation (sans cadre)");
+		// (21/12/2026, fenetres-place-1) la place retenue (Core/NkWindowPlace.h, voie generique, eprouvee sous Windows
+		// par l'essai L de NkWindowSonde). NON PROUVEE sur un Mac.
+		NkPlaceRendreGenerique(*this, config);
 		return true;
 	}
 
@@ -876,6 +880,7 @@ namespace nkentseu {
 		if (!mIsOpen) {
 			return;
 		}
+		NkPlaceRetenirGenerique(*this, mConfig); // (21/12/2026, fenetres-place-1) avant toute destruction
 
 		const NkWindowId closingId = mId;
 
