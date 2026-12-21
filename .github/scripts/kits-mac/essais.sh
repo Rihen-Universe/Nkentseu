@@ -256,7 +256,11 @@ EssaiVR() { # <nom> <dossier> <Kit chargé>
 # Un exemple du kit, copié comme le dit le LISEZMOI (section 3), construit, lancé par son exécutable.
 CopierExemple() { # <Kit> <Exemple> <dossier>
 	rm -rf "$3"
+	# (run 50754714945) sans son dossier parent, `cp -R` échouait en silence pour le PREMIER exemple : le projet
+	# n'avait que Kits/, et Jenga disait « No .jenga workspace file found ».
+	mkdir -p "$(dirname "$3")"
 	cp -R "$TEL/$1/Exemples/$2" "$3"
+	if [ ! -f "$3/$2.jenga" ]; then Noter ROUGE "Exemple $2" "copie de l'exemple ratée : pas de $2.jenga"; fi
 	mkdir -p "$3/Kits"
 	cp -R "$TEL/$1" "$3/Kits/"
 }

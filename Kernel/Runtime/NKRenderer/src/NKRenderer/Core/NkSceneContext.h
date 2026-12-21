@@ -20,6 +20,15 @@ namespace nkentseu {
 		// =====================================================================
 		// NkSceneContext
 		// =====================================================================
+		// (21/12/2026, kit-r3d-mac-1) Le clang d'Apple signale aussi les champs [[deprecated]] ci-dessous
+		// quand il ENGENDRE la copie implicite du contexte (`mCtx = ctx` de NkRender3D::BeginScene : 6
+		// avertissements a la construction du kit R3D pour Mac), et il les place ICI, sur la structure.
+		// Ces signalements sont tus sur la structure seulement : un apprenant qui ECRIT l'un de ces champs
+		// dans son code est toujours averti a sa ligne, ce qui est le but de [[deprecated]].
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#endif
 		struct NkSceneContext {
 				// ── Camera (par valeur — copie a chaque frame, pas de lifetime issue)
 				NkCamera3D camera;
@@ -103,6 +112,9 @@ namespace nkentseu {
 				// ── Debug view mode
 				NkViewMode viewMode = NkViewMode::NK_SOLID;
 		};
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
 
 	} // namespace renderer
 } // namespace nkentseu

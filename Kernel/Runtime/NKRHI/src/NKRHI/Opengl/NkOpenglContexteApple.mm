@@ -72,8 +72,15 @@ namespace nkentseu {
 		if (v) {
 			// ⚠️ RETINA : sans ce drapeau le tampon est en POINTS alors que la
 			//    fenetre donne des PIXELS (cf. NkOpenGLContextMacOS.mm de NKCanvas).
+			// (21/12/2026, kit-r3d-mac-1) GL_SILENCE_DEPRECATION ne couvre que les appels OpenGL : ces deux
+			// appels d'AppKit (depreces depuis macOS 10.14, toujours servis) donnaient les 2 avertissements de
+			// la construction du kit R3D pour Mac. L'OpenGL est ici le repli VOULU apres Metal : on les tait
+			// ici seulement.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 			v.wantsBestResolutionOpenGLSurface = YES;
 			[ctx setView:v];
+#pragma clang diagnostic pop
 		} else {
 			logger_src.Infof("[NkRHI_GL][NSGL] aucune vue : contexte sans surface (rendu hors ecran)\n");
 		}
