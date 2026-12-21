@@ -19,6 +19,13 @@
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 #define NK_NET_CARTES_WIN32 1
+#elif defined(NKENTSEU_PLATFORM_ANDROID)
+#define NK_NET_CARTES_ANDROID 1
+#include <net/if.h>
+#include <netinet/in.h>
+#include <sys/ioctl.h>
+#include <sys/socket.h>
+#include <unistd.h>
 #elif defined(NKENTSEU_PLATFORM_POSIX) && !defined(NKENTSEU_PLATFORM_EMSCRIPTEN) && !defined(__EMSCRIPTEN__)
 #define NK_NET_CARTES_POSIX 1
 #include <ifaddrs.h>
@@ -142,6 +149,55 @@ namespace nkentseu {
 				une.rank = parDefaut ? 0 : 1;
 				Ranger(out, une);
 			}
+			return !out.Empty();
+		}
+
+#elif defined(NK_NET_CARTES_ANDROID)
+
+		// (21/12/2026, nkora-enligne-7) La bibliothèque C d'Android n'a getifaddrs qu'à partir du niveau 24, et nos APK se compilent pour le 21 :
+		// plus aucun APK ne se construisait. Les demandes SIOCGIF* existent partout et sont permises à toute application ; SIOCGIFCONF ne rend
+		// que les cartes qui ont une adresse IPv4.
+		bool NkNetLocalInterfaces(NkVector<NkNetInterface> &out) noexcept {
+			out.Clear();
+			const int s = ::socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+			if (s < 0) {
+				return false;
+			}
+			ifreq cartes[32] = {};
+			ifconf liste = {};
+			liste.ifc_len = static_cast<int>(sizeof(cartes));
+			liste.ifc_req = cartes;
+			if (::ioctl(s, SIOCGIFCONF, &liste) != 0) {
+				(void)::close(s);
+				return false;
+			}
+			const uint32 n = static_cast<uint32>(liste.ifc_len) / static_cast<uint32>(sizeof(ifreq));
+			for (uint32 i = 0u; i < n && i < 32u; ++i) {
+				const ifreq &c = cartes[i];
+				if (c.ifr_addr.sa_family != AF_INET) {
+					continue;
+				}
+				ifreq drapeaux = c;
+				if (::ioctl(s, SIOCGIFFLAGS, &drapeaux) != 0 || (drapeaux.ifr_flags & IFF_UP) == 0 || (drapeaux.ifr_flags & IFF_LOOPBACK) != 0) {
+					continue;
+				}
+				NkNetInterface une;
+				une.name = c.ifr_name;
+				une.rank = NkNetInterfaceRank(c.ifr_name);
+				if (une.rank < 0) {
+					continue;
+				}
+				const uint8 *adresse = reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&c.ifr_addr)->sin_addr);
+				for (uint32 k = 0u; k < 4u; ++k) {
+					une.address[k] = adresse[k];
+				}
+				ifreq masque = c;
+				if (::ioctl(s, SIOCGIFNETMASK, &masque) == 0) {
+					Diffusion(une, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&masque.ifr_netmask)->sin_addr));
+				}
+				Ranger(out, une);
+			}
+			(void)::close(s);
 			return !out.Empty();
 		}
 
