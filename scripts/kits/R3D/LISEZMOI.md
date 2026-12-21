@@ -20,14 +20,14 @@ Version {VERSION}, à la place du kit R3D des cours du 22 octobre 2026 (sans num
   de projection que si le programme appelait `Begin(cmd, largeur, hauteur)`, ce que rien ne disait : tout le 2D
   disparaissait et la fenêtre ne montrait que sa couleur de fond, sur toutes les API (la capture hors écran, elle,
   était juste). Le moteur pose maintenant la projection de la fenêtre à chaque image ; un `Begin()` explicite garde
-  la main (caméra 2D). Votre code ne change pas.
+  la main (caméra 2D). Ton code ne change pas.
 - **Choisir la carte graphique** : la variable `NK_GPU` (section 6). Le journal Vulkan dit la carte retenue.
 - **Le numéro du kit se voit** : Jenga écrit `[kit R3D {VERSION}] charge depuis <dossier>` au chargement.
 - **Deux exemples prêts à construire** : `Exemples/MonProjetR3D` (3D) et `Exemples/MonProjetVR` (NKXR avec NKRenderer).
 
 ## 1. Où décompresser
 
-Décompressez l'archive : elle contient un dossier `R3D`. Posez ce dossier dans le dossier `Kits` de votre projet :
+Décompresse l'archive : elle contient un dossier `R3D`. Pose ce dossier dans le dossier `Kits` de ton projet :
 
 ```text
 MonProjet/
@@ -39,8 +39,8 @@ MonProjet/
 
 Un chemin avec des espaces ou des accents convient (`C:\Users\Prénom Nom\Documents\Cours\MonProjet`).
 
-Autre possibilité, pour tous vos projets à la fois : copiez le dossier `R3D` une seule fois dans
-`%LOCALAPPDATA%\Jenga\kits\` (tapez ce chemin dans la barre d'adresse de l'explorateur).
+Autre possibilité, pour tous tes projets à la fois : copie le dossier `R3D` une seule fois dans
+`%LOCALAPPDATA%\Jenga\kits\` (tape ce chemin dans la barre d'adresse de l'explorateur).
 
 ## 2. Comment le projet trouve le kit
 
@@ -64,14 +64,14 @@ with workspace("MonProjet", location="."):
 `loadkit("R3D")` cherche, dans l'ordre : à côté du `.jenga`, dans les dossiers donnés par `kitpaths(...)`, dans
 la variable `JENGA_KITS`, dans `%LOCALAPPDATA%\Jenga\kits`, à la racine de l'espace, puis dans `Kits/` et `kits/`.
 
-N'écrivez **pas** `dependson(["NKCore"])` ni `include(".../NKCore.jenga")` : les modules (NKCore, NKRenderer...)
-ne sont pas des projets de votre espace, ce sont les bibliothèques du kit, et `user3d()` les lie toutes. Il n'y a
+N'écris **pas** `dependson(["NKCore"])` ni `include(".../NKCore.jenga")` : les modules (NKCore, NKRenderer...)
+ne sont pas des projets de ton espace, ce sont les bibliothèques du kit, et `user3d()` les lie toutes. Il n'y a
 pas de `nkentseu.jenga` dans le kit : c'est normal, ce fichier sert à construire le moteur, pas à l'utiliser.
 
 ## 3. Essayer les exemples
 
-1. Copiez `R3D/Exemples/MonProjetR3D` où vous voulez (par exemple dans `Documents\Cours\`).
-2. Copiez le dossier `R3D` (le kit entier) dans `MonProjetR3D/Kits/`.
+1. Copie `R3D/Exemples/MonProjetR3D` où tu veux (par exemple dans `Documents\Cours\`).
+2. Copie le dossier `R3D` (le kit entier) dans `MonProjetR3D/Kits/`.
 3. Dans un terminal ouvert dans `MonProjetR3D` :
 
 ```text
@@ -79,29 +79,29 @@ jenga build
 jenga run
 ```
 
-Sous NKCode : menu Fichier, « Ouvrir un workspace (.jenga)... », choisissez `MonProjetR3D.jenga`, puis construisez
-et lancez comme d'habitude (NKCode appelle le même `jenga build`). Les deux commandes ci-dessus sont la voie éprouvée.
+Sous NKCode : menu Fichier, « Ouvrir un workspace (.jenga)... », choisis `MonProjetR3D.jenga`, puis construis
+et lance comme d'habitude (NKCode appelle le même `jenga build`). Les deux commandes ci-dessus sont la voie éprouvée.
 
 La fenêtre montre un sol clair, un cube jaune et une sphère bleue. `MonProjetVR` se prépare de la même façon : la
 fenêtre montre ce que voit chaque œil d'un casque simulé (aucun casque n'est nécessaire).
 
 ## 4. Un projet à partir de zéro
 
-1. Créez un dossier `MonProjet`, avec un dossier `src` et un dossier `Kits`.
-2. Posez le dossier `R3D` dans `Kits`.
-3. Écrivez `MonProjet.jenga` comme à la section 2, et votre `src/main.cpp` (partez de celui de `MonProjetR3D`).
+1. Crée un dossier `MonProjet`, avec un dossier `src` et un dossier `Kits`.
+2. Pose le dossier `R3D` dans `Kits`.
+3. Écris `MonProjet.jenga` comme à la section 2, et ton `src/main.cpp` (pars de celui de `MonProjetR3D`).
 4. `jenga build`, puis `jenga run`.
 
 ## 5. « Introuvable » : que faire
 
 - **`loadkit: kit 'R3D' introuvable. Endroits fouilles, dans l'ordre : ...`** : Jenga écrit chaque dossier où il a
-  cherché. Vérifiez que l'un d'eux contient `R3D/R3D.jenga` (et pas `R3D/R3D/R3D.jenga` : une décompression a pu
-  ajouter un dossier de trop). Ou donnez le chemin : `loadkit("C:/Cours/Kits/R3D")` (des `/`, pas des `\`).
+  cherché. Vérifie que l'un d'eux contient `R3D/R3D.jenga` (et pas `R3D/R3D/R3D.jenga` : une décompression a pu
+  ajouter un dossier de trop). Ou donne le chemin : `loadkit("C:/Cours/Kits/R3D")` (des `/`, pas des `\`).
 - **`name 'user3d' is not defined`** : la ligne `loadkit("R3D")` manque, ou elle est après le projet.
 - **`'NKCore/...h' file not found`** : `user3d()` manque dans le projet.
-- **`depends on unknown project 'NKCore'`** : retirez `dependson(["NKCore"])` (voir la section 2).
-- **`Le module NKCore vient de deux constructions differentes`** : vous chargez deux kits de livraisons
-  différentes. Prenez des kits de la même livraison, ou le seul kit R3D (il contient NKXR).
+- **`depends on unknown project 'NKCore'`** : retire `dependson(["NKCore"])` (voir la section 2).
+- **`Le module NKCore vient de deux constructions differentes`** : tu charges deux kits de livraisons
+  différentes. Prends des kits de la même livraison, ou le seul kit R3D (il contient NKXR).
 
 ## 6. Fenêtre noire, choisir l'API ou la carte
 
@@ -117,7 +117,7 @@ jenga run
 
 `NK_GFX_BACKEND` choisit l'API essayée en premier ; `NK_GPU` choisit la carte (utile sur un portable à deux
 cartes, Intel et NVIDIA). Le journal du programme dit l'API et la carte retenues. Si la fenêtre reste noire,
-envoyez ce journal à votre formateur, avec le numéro du kit ({VERSION}).
+envoie ce journal à ton formateur, avec le numéro du kit ({VERSION}).
 
 ## 7. Ce que le kit demande
 
@@ -131,9 +131,9 @@ envoyez ce journal à votre formateur, avec le numéro du kit ({VERSION}).
 
 **Limite, dite d'abord : ce kit macOS a été essayé sur les machines macOS de GitHub (puce Apple et Intel), pas
 encore sur un vrai Mac. Sur Mac, la VR tourne en simulateur, sans casque.** Si quelque chose ne marche pas chez
-vous, envoyez le journal à votre formateur avec le numéro du kit ({VERSION}).
+toi, envoie le journal à ton formateur avec le numéro du kit ({VERSION}).
 
-1. **Prenez l'archive de votre Mac** (menu Pomme, « À propos de ce Mac ») : « Puce Apple M1, M2... » :
+1. **Prends l'archive de ton Mac** (menu Pomme, « À propos de ce Mac ») : « Puce Apple M1, M2... » :
    `R3D-{VERSION}-macos-arm64-appleclang-libcxx-statique.zip` ; « Processeur Intel » :
    `R3D-{VERSION}-macos-x86_64-appleclang-libcxx-statique.zip`.
 2. **Les outils** : ceux de Xcode, une fois (dans le Terminal : `xcode-select --install`), et Jenga 2.12.1 ou plus.
@@ -141,7 +141,7 @@ vous, envoyez le journal à votre formateur avec le numéro du kit ({VERSION}).
    `git clone https://github.com/Rihen-Universe/Jenga` et, dans chaque Terminal,
    `export PYTHONPATH=<le dossier Jenga cloné>` ; la commande devient `python3 -m Jenga` au lieu de `jenga`.
 3. **Le dossier du kit** : comme sous Windows (sections 1 et 2), le dossier `R3D` dans `MonProjet/Kits/`, ou une
-   fois pour tous vos projets dans `~/.jenga/kits/` (votre dossier personnel, puis `.jenga/kits`). Le
+   fois pour tous tes projets dans `~/.jenga/kits/` (ton dossier personnel, puis `.jenga/kits`). Le
    `MonProjet.jenga` de la section 2 ne change pas.
 4. **Construire et lancer** (le projet de la section 4, ou les exemples de la section 3) :
 

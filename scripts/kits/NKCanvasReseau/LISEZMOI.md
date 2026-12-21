@@ -1,7 +1,7 @@
 # Kit NKCanvasReseau {VERSION} : NKCanvas, NKGui, NKAudio et NKNetwork
 
 Pour Windows x86_64 (clang 18 et libc++, le compilateur de NKCode, llvm-mingw) et pour macOS (AppleClang de Xcode,
-libc++), en Debug et en Release. Prenez l'archive de votre système : `...-windows-x86_64-...zip`,
+libc++), en Debug et en Release. Prends l'archive de ton système : `...-windows-x86_64-...zip`,
 `...-macos-arm64-...zip` (Mac à puce Apple) ou `...-macos-x86_64-...zip` (Mac à processeur Intel).
 Le kit des jeux et outils 2D : une fenêtre et son dessin (NKCanvas), des widgets (NKGui), le son (NKAudio) et le
 réseau (NKNetwork, deux joueurs en réseau local). Il contient les en-têtes (`include/`), les bibliothèques
@@ -21,8 +21,8 @@ Version {VERSION}, à la place de NKCanvasReseau 1.0.1 (24 novembre 2026) :
 
 ## 1. Où décompresser
 
-Décompressez l'archive : elle contient un dossier `NKCanvasReseau`. Posez ce dossier dans le dossier `Kits` de
-votre projet :
+Décompresse l'archive : elle contient un dossier `NKCanvasReseau`. Pose ce dossier dans le dossier `Kits` de
+ton projet :
 
 ```text
 MonProjet/
@@ -32,7 +32,7 @@ MonProjet/
         NKCanvasReseau/     <- le dossier du kit (il contient NKCanvasReseau.jenga)
 ```
 
-Un chemin avec des espaces ou des accents convient. Autre possibilité, pour tous vos projets : copiez le dossier
+Un chemin avec des espaces ou des accents convient. Autre possibilité, pour tous tes projets : copie le dossier
 une seule fois dans `%LOCALAPPDATA%\Jenga\kits\`.
 
 ## 2. Comment le projet trouve le kit
@@ -53,14 +53,14 @@ with workspace("MonProjet", location="."):
 ```
 
 `loadkit` cherche, dans l'ordre : à côté du `.jenga`, dans `kitpaths(...)`, dans la variable `JENGA_KITS`, dans
-`%LOCALAPPDATA%\Jenga\kits`, à la racine de l'espace, puis dans `Kits/` et `kits/`. N'écrivez pas
+`%LOCALAPPDATA%\Jenga\kits`, à la racine de l'espace, puis dans `Kits/` et `kits/`. N'écris pas
 `dependson(["NKCanvas"])` : les modules sont les bibliothèques du kit, `usenkcanvasreseau()` les lie. Il n'y a pas
 de `nkentseu.jenga` dans le kit : c'est normal, ce fichier sert à construire le moteur, pas à l'utiliser.
 
 ## 3. Essayer l'exemple
 
-1. Copiez `NKCanvasReseau/Exemples/MonProjetCanvas` où vous voulez.
-2. Copiez le dossier `NKCanvasReseau` (le kit entier) dans `MonProjetCanvas/Kits/`.
+1. Copie `NKCanvasReseau/Exemples/MonProjetCanvas` où tu veux.
+2. Copie le dossier `NKCanvasReseau` (le kit entier) dans `MonProjetCanvas/Kits/`.
 3. Dans un terminal ouvert dans `MonProjetCanvas` :
 
 ```text
@@ -70,8 +70,8 @@ jenga run
 
 ## 4. « Introuvable » : que faire
 
-- **`loadkit: kit 'NKCanvasReseau' introuvable. Endroits fouilles ...`** : vérifiez que l'un des dossiers cités
-  contient `NKCanvasReseau/NKCanvasReseau.jenga` (et pas un dossier de trop), ou donnez le chemin :
+- **`loadkit: kit 'NKCanvasReseau' introuvable. Endroits fouilles ...`** : vérifie que l'un des dossiers cités
+  contient `NKCanvasReseau/NKCanvasReseau.jenga` (et pas un dossier de trop), ou donne le chemin :
   `loadkit("C:/Cours/Kits/NKCanvasReseau")` (des `/`, pas des `\`).
 - **`name 'usenkcanvasreseau' is not defined`** : la ligne `loadkit(...)` manque, ou elle est après le projet.
 - **`'NKCanvas/...h' file not found`** : `usenkcanvasreseau()` manque dans le projet.
