@@ -69,6 +69,8 @@ namespace nkentseu {
 		// dominant : deux points voisins ne sautent jamais une case, un rayon (qui avance de face en face) ne passe donc pas
 		// entre eux. Un triangle plus petit que la trame donne son centre, avec toute son aire. Un triangle d'aplomb (un mur, un
 		// sol) dit aussi quels quarts de la case il touche, même d'un bord : le rayon passe ailleurs, une fenêtre garde sa taille.
+		// (22/12/2026, rendu-tr-socle-28) ... au HUITIÈME de case (Face::couverture, 64 bits) : au quart, le bord d'un mur couvrait
+		// tout un quart et la baie de la pièce d'essai perdait 13 % de son ciel (la part du ciel des sondes : 0,871 du traceur).
 		template <typename F> void NkVoxelRayons::Echantillonner(const NkVoxelAOSystem &v, F &&f) const {
 			for (usize ti = 0; ti < v.mTris.Size(); ++ti) {
 				const NkVoxelAOSystem::NkVoxelTri &T = v.mTris[ti];
@@ -87,7 +89,8 @@ namespace nkentseu {
 					a = 2;
 				const int32 iu = (a + 1) % 3, iv = (a + 2) % 3;
 				const float32 du = 0.5f * mVs[iu], dv = 0.5f * mVs[iv];
-				auto poser = [&](const float32 *p, float32 aire, uint8 quarts) {
+				// auto poser = [&](const float32 *p, float32 aire, uint8 quarts) {
+				auto poser = [&](const float32 *p, float32 aire, uint64 quarts) { // (rendu-tr-socle-28) au huitième de case
 					// un cheveu vers la matière : une face posée sur le bord de deux cases va toujours du côté du solide
 					int32 c[3];
 					for (int32 q = 0; q < 3; ++q) {
@@ -122,6 +125,25 @@ namespace nkentseu {
 				const float32 k = 0.499f / Absolu(det), bs = k * (du * Absolu(e1[iv]) + dv * Absolu(e1[iu])), bt = k * (dv * Absolu(e0[iu]) + du * Absolu(e0[iv])),
 							  bst = k * (du * Absolu(e1[iv] - e0[iv]) + dv * Absolu(e1[iu] - e0[iu]));
 				uint32 poses = 0;
+				// (22/12/2026, rendu-tr-socle-28) LA COUVERTURE AU HUITIÈME DE CASE : le quart (i, j) de la trame donne ses 4 x 4
+				// huitièmes que le triangle touche, même d'un bord (la même marge, au quart de sa taille), à leur place parmi les
+				// 64 bits de la case (x + 8 y). Les quarts d'avant comptaient tout le quart : une baie y perdait jusqu'à un quart de
+				// case par bord. NkVxReglages::couvertureQuarts : le quart entier, l'image d'avant au bit (la contre-épreuve).
+				auto masque = [&](int32 i, int32 j, float32 pu, float32 pv) -> uint64 {
+					const int32 ox = 4 * (i & 1), oy = 4 * (j & 1);
+					if (mCouvertureQuarts)
+						return (uint64)0x0F0F0F0Fu << (ox + 8 * oy);
+					uint64 m = 0u;
+					const float32 hs = 0.25f * bs, ht = 0.25f * bt, hst = 0.25f * bst;
+					for (int32 sy = 0; sy < 4; ++sy)
+						for (int32 sx = 0; sx < 4; ++sx) {
+							const float32 x = pu + ((float32)sx - 1.5f) * 0.25f * du - A[iu], y = pv + ((float32)sy - 1.5f) * 0.25f * dv - A[iv];
+							const float32 s = (x * e1[iv] - y * e1[iu]) / det, t = (y * e0[iu] - x * e0[iv]) / det;
+							if (s >= -hs - 1e-5f && t >= -ht - 1e-5f && s + t <= 1.f + hst + 1e-5f)
+								m |= (uint64)1u << (ox + sx + 8 * (oy + sy));
+						}
+					return m;
+				};
 				auto trame = [&](bool bords) {
 					for (int32 j = v0; j <= v1; ++j)
 						for (int32 i = u0; i <= u1; ++i) {
@@ -132,7 +154,8 @@ namespace nkentseu {
 							if (dedans == bords || (bords && (s < -bs || t < -bt || s + t > 1.f + bst)))
 								continue;
 							const float32 p[3] = {A[0] + e0[0] * s + e1[0] * t, A[1] + e0[1] * s + e1[1] * t, A[2] + e0[2] * s + e1[2] * t};
-							poser(p, bords ? 1e-3f * aire : aire, aplomb ? (uint8)(1u << ((i & 1) + 2 * (j & 1))) : (uint8)15u);
+							// poser(p, bords ? 1e-3f * aire : aire, aplomb ? (uint8)(1u << ((i & 1) + 2 * (j & 1))) : (uint8)15u);
+							poser(p, bords ? 1e-3f * aire : aire, aplomb ? masque(i, j, pu, pv) : ~(uint64)0u);
 							++poses;
 						}
 				};
@@ -141,7 +164,8 @@ namespace nkentseu {
 					trame(true);
 				if (poses == 0u) {
 					const float32 p[3] = {(A[0] + B[0] + C[0]) / 3.f, (A[1] + B[1] + C[1]) / 3.f, (A[2] + B[2] + C[2]) / 3.f};
-					poser(p, 0.5f * l, 15u);
+					// poser(p, 0.5f * l, 15u);
+					poser(p, 0.5f * l, ~(uint64)0u);
 				}
 			}
 		}
@@ -196,11 +220,17 @@ namespace nkentseu {
 
 		// le point où le rayon franchit le plan est-il sur un quart couvert de la case ?
 		bool NkVoxelRayons::Couvre(const Face &f, int32 sens, const int32 *c, const float32 *o, const float32 *d, float32 t) const {
-			if (f.quarts == 15u)
+			// if (f.quarts == 15u)
+			if (f.couverture == ~(uint64)0u)
 				return true;
 			const int32 a = sens / 2, iu = (a + 1) % 3, iv = (a + 2) % 3;
 			const float32 x = (o[iu] + d[iu] * t - mMn[iu]) / mVs[iu] - (float32)c[iu], y = (o[iv] + d[iv] * t - mMn[iv]) / mVs[iv] - (float32)c[iv];
-			return ((f.quarts >> ((x >= 0.5f ? 1 : 0) + (y >= 0.5f ? 2 : 0))) & 1u) != 0u;
+			// return ((f.quarts >> ((x >= 0.5f ? 1 : 0) + (y >= 0.5f ? 2 : 0))) & 1u) != 0u;
+			// (22/12/2026, rendu-tr-socle-28) le huitième de case (Face::couverture) ; x >= 0,5 <=> 8 x >= 4 : les quarts au bit
+			int32 sx = (int32)math::NkFloor(x * 8.f), sy = (int32)math::NkFloor(y * 8.f);
+			sx = sx < 0 ? 0 : (sx > 7 ? 7 : sx);
+			sy = sy < 0 ? 0 : (sy > 7 ? 7 : sy);
+			return ((f.couverture >> (sx + 8 * sy)) & 1u) != 0u;
 		}
 
 		void NkVoxelRayons::Tirer(const float32 *o, const float32 *d, float32 loin, Touche &t) const {
@@ -350,7 +380,9 @@ namespace nkentseu {
 			mSens.Resize(total);
 			memory::NkSet(mSens.Data(), 0, total);
 			using Tri = NkVoxelAOSystem::NkVoxelTri;
-			Echantillonner(v, [&](usize idx, int32 sens, const float32 *, const float32 *, float32, uint8, const Tri &) { mSens[idx] = (uint8)(mSens[idx] | (1u << sens)); });
+			mCouvertureQuarts = r.couvertureQuarts; // (22/12/2026, rendu-tr-socle-28) la contre-épreuve : les quarts d'avant
+			// Echantillonner(v, [&](usize idx, int32 sens, const float32 *, const float32 *, float32, uint8, const Tri &) { mSens[idx] = (uint8)(mSens[idx] | (1u << sens)); });
+			Echantillonner(v, [&](usize idx, int32 sens, const float32 *, const float32 *, float32, uint64, const Tri &) { mSens[idx] = (uint8)(mSens[idx] | (1u << sens)); });
 			mPremiere.Resize(total);
 			uint32 nb = 0;
 			for (usize i = 0; i < total; ++i) {
@@ -364,11 +396,13 @@ namespace nkentseu {
 			mFaces.Resize(nb);
 			for (usize i = 0; i < mFaces.Size(); ++i)
 				mFaces[i] = Face{};
-			Echantillonner(v, [&](usize idx, int32 sens, const float32 *p, const float32 *n, float32 aire, uint8 quarts, const Tri &T) {
+			// Echantillonner(v, [&](usize idx, int32 sens, const float32 *p, const float32 *n, float32 aire, uint8 quarts, const Tri &T) {
+			Echantillonner(v, [&](usize idx, int32 sens, const float32 *p, const float32 *n, float32 aire, uint64 quarts, const Tri &T) {
 				Face &f = mFaces[mPremiere[idx] + Rang(mSens[idx], sens)];
 				const float32 a[3] = {T.albedo.x, T.albedo.y, T.albedo.z};
 				f.aire += aire;
-				f.quarts = (uint8)(f.quarts | quarts);
+				// f.quarts = (uint8)(f.quarts | quarts);
+				f.couverture |= quarts; // (rendu-tr-socle-28) au huitième de case
 				for (int32 q = 0; q < 3; ++q) {
 					f.n[q] += aire * n[q];
 					f.p[q] += aire * p[q];

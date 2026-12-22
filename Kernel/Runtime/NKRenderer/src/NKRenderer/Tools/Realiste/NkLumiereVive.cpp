@@ -77,6 +77,10 @@ namespace nkentseu {
 			}
 			const char *flou = env::GetEnvVar("NK_SONDES_REFLET_FLOU"); // « plein » : le flou entier (la preuve du flou par seaux)
 			d.reglages.refletsFlouSeaux = !(flou && NkString(flou) == "plein");
+			// (22/12/2026, rendu-tr-socle-28) NK_SONDES_COUVERTURE=quarts : la couverture des faces au quart de case d'avant (la
+			// contre-epreuve, au bit) ; sans : au huitieme (NkVoxelSondes.h, Face::couverture)
+			const char *couverture = env::GetEnvVar("NK_SONDES_COUVERTURE");
+			d.reglages.couvertureQuarts = couverture && NkString(couverture) == "quarts";
 			// LE CIEL : celui de l'image, par direction, dans les unites ou le nuanceur l'emploie (cube x force x teinte de l'IBL).
 			// `g.ciel` est la constante des cones, environ le tiers du vrai ciel : elle ne sert que faute de mieux.
 			d.ciel = NkVxCiel{};

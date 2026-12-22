@@ -47,6 +47,9 @@ namespace nkentseu {
 				/// La place reservee (NkSrReglages::completer) : les sondes vides la remplissent ; la texture de la lumiere vive en depend
 				/// (NkRrLumiereVive::Armer). NK_SONDES_REFLET_VIVES=n:m : n sondes placees, m reservees (la preuve que les vides ne se voient pas).
 				int32 refletsReserve = 16;
+				/// (22/12/2026, rendu-tr-socle-28) LA MUTATION de la couverture au huitième de case (Face::couverture) : vrai, les
+				/// quarts d'avant, au bit (NK_SONDES_COUVERTURE=quarts, la contre-épreuve).
+				bool couvertureQuarts = false;
 		};
 		struct NkVxBilan {
 				uint32 faces = 0;
@@ -94,7 +97,12 @@ namespace nkentseu {
 						float32 direct[3] = {0.f, 0.f, 0.f}; ///< l'éclairement des lumières
 						float32 n[3] = {0.f, 0.f, 0.f}, p[3] = {0.f, 0.f, 0.f}, albedo[3] = {0.f, 0.f, 0.f};
 						float32 plan = 0.f, aire = 0.f;
-						uint8 quarts = 0; ///< les quarts de la case que la face couvre : le bord d'une fenêtre à la demi-case près
+						// uint8 quarts = 0; ///< les quarts de la case que la face couvre : le bord d'une fenêtre à la demi-case près
+						// (22/12/2026, rendu-tr-socle-28) au HUITIÈME de case (8 x 8, bit x + 8 y dans le plan de la face) : les quarts
+						// comptaient couvert tout quart qu'un mur touche d'un bord ; une baie y perdait 13 % de son ciel, la tache de
+						// soleil 14 % de son aire, et la pièce vive sortait à 0,76 du traceur. Le bord reste prudent (aucune fuite),
+						// à 1/16 de case au lieu de 1/4.
+						uint64 couverture = 0;
 				};
 				template <typename F> void Echantillonner(const NkVoxelAOSystem &v, F &&f) const;
 				template <typename F> void Parcourir(const float32 *o, const float32 *d, float32 loin, F &&f) const;
@@ -110,6 +118,7 @@ namespace nkentseu {
 				NkVxCiel mCiel;
 				bool mCielAllume = true; ///< pendant les rebonds : la première passe seule reçoit le ciel
 				float32 mSol[3] = {0.f, 0.f, 0.f};
+				bool mCouvertureQuarts = false; ///< (22/12/2026, rendu-tr-socle-28) NkVxReglages::couvertureQuarts
 		};
 
 		/// Remplit `volume` (la grille `g`) par les rayons de la grille de voxels.
