@@ -82,6 +82,11 @@ namespace nkentseu {
 				// Phase H.5b : blur cross-bilateral / gaussian apres GTAO pour
 				// denoise le noise du random rotation per-pixel.
 				void DrawSSAOBlurPass(NkICommandBuffer *cmd, NkTextureHandle aoSrc, uint32 ssaoW, uint32 ssaoH);
+				// (22/12/2026, rendu-tr-socle-32) le meme flou, avec la profondeur (binding 1) : sous l'ombre de contact
+				// (NkPostConfig::contact), un voisin ne compte que s'il est sur la meme surface que le centre
+				// (pp_ssaoblur.frag.nksl). depthSrc invalide, ou sans ombre de contact : le flou d'avant, au bit.
+				void DrawSSAOBlurPass(NkICommandBuffer *cmd, NkTextureHandle aoSrc, NkTextureHandle depthSrc, uint32 ssaoW,
+									  uint32 ssaoH);
 
 				// ── Phase L : AUTO-EXPOSURE V1 (2026-07-30) ────────────────────────
 				// Mesure la luminance moyenne logarithmique de hdrIn (256 echantillons
@@ -477,6 +482,11 @@ namespace nkentseu {
 				static constexpr int kTAADescSets = 6;
 				NkDescSetHandle mTAASets[kTAADescSets];
 				int mTAASetCursor = 0;
+				// (22/12/2026, rendu-tr-socle-32) le flou de la SSAO : 2 samplers (l'occlusion + la profondeur)
+				NkDescSetHandle mSSAOBlurLayout;
+				static constexpr int kSSAOBlurDescSets = 6;
+				NkDescSetHandle mSSAOBlurSets[kSSAOBlurDescSets];
+				int mSSAOBlurSetCursor = 0;
 				NkPipelineHandle mPipeAutoExp;
 				::nkentseu::NkShaderHandle mShaderAutoExp;
 				// Layout 2 samplers (uHDR + uPrevLuma) — distinct de mInputTexLayout.

@@ -63,6 +63,121 @@ vec2 NkCentreTexel(vec2 uv, vec2 taille, float actif) {
     return (actif > 0.5) ? c : uv;
 }
 
+// (22/12/2026, rendu-tr-socle-32) L'OMBRE DE CONTACT PAR RAYONS. Pourquoi : la somme des occludeurs VUS (s31c) ne voit que
+// la face AVANT d'une boule ; son dessous, cache, n'est pas dans la profondeur. Le creux tombait donc sous la partie la plus
+// basse qu'on VOIT (y 460 sur la planche v31), pas au contact (y 452 au traceur). Ici, on monte depuis le point le long de
+// quelques rayons (la verticale du monde, et des rayons inclines autour d'elle), on projette chaque pas a l'ecran et on lit
+// la profondeur : si le pas est DERRIERE la surface vue (d'au moins « eps », d'au plus « epais »), un objet le couvre. Le
+// dessous cache de la boule est ainsi trouve, a la bonne hauteur : le creux vient au contact.
+// Le poids d'un rayon touche : (1 - t / L)^2 (plus l'occludeur est bas, plus il pese) x « face » (la normale de la surface
+// touchee regarde le point : un mur perpendiculaire, les plis de la piece, ne comptent pas, comme en s31b).
+// Rend l'occlusion moyenne, dans [0, 1].
+// LA PROJECTION monde -> ecran SANS inverse() : le HLSL de NkSL n'a d'inverse que 3x3 (nksl_inverse) ; DX11 et DX12
+// refusaient le nuanceur ENTIER, SSAO classique comprise (passage 7 de rendu-tr-socle-32). On prend la base de l'ecran :
+// O, X, Y = les points NDC (0,0), (1,0), (0,1) a mi-profondeur, par invViewProj. Perspective : l'oeil E est l'image de
+// (0,0,1,0) (le point ou w de clip s'annule, gigue du TAA comprise) et W - E = l (O - E) + l a X + l b Y : a, b par Cramer.
+// Ortho : W - O = a X + b Y + c Z. Verifiee a 1e-12 contre la vraie projection (gigue comprise).
+vec3 NkMondeNdc(vec3 n) {
+    vec4 w = pc.invViewProj * vec4(n, 1.0);
+    return w.xyz / w.w;
+}
+
+// « epais » : l'epaisseur supposee d'un objet derriere sa surface vue. Trop grande, le sol DERRIERE un objet, au ras de sa
+// silhouette, se croit couvert (un halo sur les cotes de la boule, x 124 au passage 1 ; le traceur n'y a rien).
+float NkContactRayons(vec3 P, vec3 N, float ign, float longueur, float eps0, float inclin, float epais, float ySign,
+                      vec2 tailleP, float centreOn, vec2 stepU, vec2 stepV) {
+    // mat4 vpRay = inverse(pc.invViewProj); // (s32a-s32d : pas d'inverse 4x4 en HLSL, voir plus haut)
+    vec3 camR = pc.camPos.xyz;
+    vec3 fwdR = pc.camFwd.xyz;
+    float orthoR = pc.p1.w;
+    vec4 oeilH = pc.invViewProj * vec4(0.0, 0.0, 1.0, 0.0);
+    vec3 oeil = (orthoR > 0.5 || abs(oeilH.w) < 1e-12) ? camR : oeilH.xyz / oeilH.w;
+    vec3 baseO = NkMondeNdc(vec3(0.0, 0.0, 0.5));
+    vec3 baseX = NkMondeNdc(vec3(1.0, 0.0, 0.5)) - baseO;
+    vec3 baseY = NkMondeNdc(vec3(0.0, 1.0, 0.5)) - baseO;
+    vec3 baseZ = NkMondeNdc(vec3(0.0, 0.0, 0.75)) - baseO;
+    vec3 baseD = baseO - oeil;
+    vec3 baseXY = cross(baseX, baseY);
+    vec3 baseYZ = cross(baseY, baseZ);
+    float detD = dot(baseD, baseXY);
+    float detXYZ = dot(baseX, baseYZ);
+    float occR = 0.0;
+    float poidsR = 0.0;
+    for (int r = 0; r < 5; r++) {
+        float fr = float(r);
+        // le rayon 0 est la verticale ; les 4 autres, inclines de « inclin », tournent avec le bruit du pixel
+        float phi = ign * 6.2831853 + fr * 1.5707963;
+        float inc = (r == 0) ? 0.0 : inclin;
+        vec3 dirR = vec3(cos(phi) * sin(inc), cos(inc), sin(phi) * sin(inc));
+        float cw = cos(inc);
+        poidsR += cw;
+        if (dot(dirR, N) > 0.05) {
+            float touche = 0.0;
+            float tTouche = 0.0;
+            vec2 uvTouche = vec2(0.0);
+            float jit = fract(ign * 7.0 + fr * 0.618034);
+            for (int k = 0; k < 6; k++) {
+                float s = (float(k) + 0.2 + 0.8 * jit) / 6.0;
+                float t = longueur * s * s;
+                vec3 W = P + dirR * t;
+                // vec4 clipW = vpRay * vec4(W, 1.0); // (s32a-s32d)
+                // if (touche < 0.5 && clipW.w > 1e-6) {
+                //     vec2 ndcW = clipW.xy / clipW.w;
+                vec3 Wc = W - oeil;
+                float denW = dot(Wc, baseXY);
+                denW = (abs(denW) < 1e-12) ? 1e-12 : denW;
+                vec3 Wo = W - baseO;
+                vec2 ndcP = vec2(dot(baseD, cross(Wc, baseY)), dot(baseD, cross(baseX, Wc))) / denW;
+                vec2 ndcO = vec2(dot(Wo, baseYZ), dot(baseX, cross(Wo, baseZ))) / ((abs(detXYZ) < 1e-12) ? 1e-12 : detXYZ);
+                vec2 ndcW = (orthoR > 0.5) ? ndcO : ndcP;
+                float devant = (orthoR > 0.5) ? 1.0 : ((denW / ((abs(detD) < 1e-12) ? 1e-12 : detD) > 1e-6) ? 1.0 : 0.0);
+                if (touche < 0.5 && devant > 0.5) {
+                    vec2 uvW = vec2(ndcW.x * 0.5 + 0.5, ySign * ndcW.y * 0.5 + 0.5);
+                    if (uvW.x > 0.0 && uvW.x < 1.0 && uvW.y > 0.0 && uvW.y < 1.0) {
+                        vec2 uvWc = NkCentreTexel(uvW, tailleP, centreOn);
+                        // (s32f) textureLod et non texture : la lecture est dans une branche qui DIVERGE d'un pixel a
+                        // l'autre (touche, devant, dirR.N) : la derivee implicite y est indefinie. Vulkan s'en accommodait,
+                        // DX12 et DX11 non (passages 8 et 9 : l'ombre de contact absente du sol, la boule assombrie ; la
+                        // projection, elle, est juste sous DX12, sonde 1 du passage 9). La profondeur n'a qu'un niveau.
+                        // float dW = texture(uDepth, uvWc).r; // (s32a-s32e)
+                        float dW = textureLod(uDepth, uvWc, 0.0).r;
+                        if (dW < 0.9999) {
+                            vec3 S = NkWorldPos(uvWc, dW, ySign);
+                            float zW = dot(W - camR, fwdR);
+                            float derriere = zW - dot(S - camR, fwdR);
+                            float eps = eps0 + 0.002 * zW;
+                            if (derriere > eps && derriere < epais) {
+                                touche = 1.0;
+                                tTouche = t;
+                                uvTouche = uvWc;
+                            }
+                        }
+                    }
+                }
+            }
+            if (touche > 0.5) {
+                // la normale de la surface touchee (voisins de droite et du haut), tournee vers l'observateur
+                // float dT = texture(uDepth, uvTouche).r; // (s32a-s32e ; s32f : textureLod, voir plus haut)
+                float dT = textureLod(uDepth, uvTouche, 0.0).r;
+                vec3 S0 = NkWorldPos(uvTouche, dT, ySign);
+                vec2 uvTR = NkCentreTexel(uvTouche + stepU, tailleP, centreOn);
+                vec2 uvTU = NkCentreTexel(uvTouche + stepV, tailleP, centreOn);
+                // vec3 cT = cross(NkWorldPos(uvTR, texture(uDepth, uvTR).r, ySign) - S0,
+                //                 NkWorldPos(uvTU, texture(uDepth, uvTU).r, ySign) - S0); // (s32a-s32e)
+                vec3 cT = cross(NkWorldPos(uvTR, textureLod(uDepth, uvTR, 0.0).r, ySign) - S0,
+                                NkWorldPos(uvTU, textureLod(uDepth, uvTU, 0.0).r, ySign) - S0);
+                float lT = length(cT);
+                vec3 NT = (lT > 1e-12) ? cT / lT : N;
+                if (dot(NT, mix(camR - S0, -fwdR, orthoR)) < 0.0) NT = -NT;
+                float faceT = (lT > 1e-12) ? clamp(-dot(NT, N), 0.0, 1.0) : 0.0;
+                float a = 1.0 - tTouche / longueur;
+                occR += cw * faceT * a * a;
+            }
+        }
+    }
+    return occR / max(poidsR, 1e-4);
+}
+
 @stage(fragment)
 @entry
 void main() {
@@ -78,6 +193,13 @@ void main() {
     // p1.z >= 0 : la SSAO d'avant (poids 1, l'expression d'avant dans sa propre branche).
     float contactOn = (pc.p1.z < -0.5) ? 1.0 : 0.0;
     float biasW     = (contactOn > 0.5) ? (-pc.p1.z - 1.0) : pc.p1.z;
+    // (rendu-tr-socle-32, la MESURE des passages 1 a 3, retiree : le choix est fait, plus bas) la variante de l'ombre de
+    // contact, lue dans les dizaines du biais (NK_OMBRE_CONTACT_BIAIS) : 0 = la somme des occludeurs vus (s31c) ; 1 a 4 = les rayons.
+    // float varianteC = (contactOn > 0.5) ? floor((biasW + 5.0) / 10.0) : 0.0;
+    // biasW -= 10.0 * varianteC;
+    // (rendu-tr-socle-32, SONDE DX, SERVIE, en commentaire) passage 9 : la projection des rayons est juste sous DX12 comme sous Vulkan (aller-retour de P a 0,1 px pres). Biais >= 5 : la sonde (1 = l'aller-retour de la projection de P, voir plus bas)
+    // float sondeC = (contactOn > 0.5) ? floor((biasW + 5.0) / 10.0) : 0.0;
+    // biasW -= 10.0 * sondeC;
     float orthoOn   = pc.p1.w;
     // (trr21, D2) le centre du texel de profondeur, voir NkCentreTexel
     float centreOn  = (abs(pc.p1.x) > 1.5) ? 1.0 : 0.0;
@@ -141,6 +263,31 @@ void main() {
     // Angle d'or : chaque tap couvre un secteur différent, quel que soit le
     // nombre de taps. Le rayon en sqrt répartit les taps uniformément en
     // AIRE, pas en couronne.
+    // (22/12/2026, rendu-tr-socle-32) L'OMBRE DE CONTACT PASSE PAR LES RAYONS (NkContactRayons), plus par cette spirale :
+    // inclines de 55 degres, epaisseur 0,3 L (mesure des passages 1 a 3 : le creux au contact, y 452 comme le traceur ;
+    // epaisseur L : un halo sur les cotes de la boule ; 35 degres : trop sombre). La spirale ne sert plus qu'a la SSAO.
+    // (rendu-tr-socle-32, SONDE DX, SERVIE, en commentaire) sonde 1 : P reprojete par la projection des rayons doit retomber sur uvP ;
+    // l'ecart en pixels pleins assombrit (1 px = noir). Une image egale a NK_OMBRE_CONTACT=0 : la projection est juste.
+    // if (contactOn > 0.5 && sondeC > 0.5) {
+    //     vec4 oeilSH = pc.invViewProj * vec4(0.0, 0.0, 1.0, 0.0);
+    //     vec3 oeilS = (orthoOn > 0.5) ? pc.camPos.xyz : oeilSH.xyz / oeilSH.w;
+    //     vec3 bO = NkMondeNdc(vec3(0.0, 0.0, 0.5));
+    //     vec3 bX = NkMondeNdc(vec3(1.0, 0.0, 0.5)) - bO;
+    //     vec3 bY = NkMondeNdc(vec3(0.0, 1.0, 0.5)) - bO;
+    //     vec3 bD = bO - oeilS;
+    //     vec3 pE = P - oeilS;
+    //     vec2 ndcS = vec2(dot(bD, cross(pE, bY)), dot(bD, cross(bX, pE))) / dot(pE, cross(bX, bY));
+    //     vec2 uvS = vec2(ndcS.x * 0.5 + 0.5, ySign * ndcS.y * 0.5 + 0.5);
+    //     float ecartS = length((uvS - uvP) * tailleP);
+    //     oColor = vec4(1.0 - clamp(ecartS, 0.0, 1.0), 0.0, 0.0, 1.0);
+    //     return;
+    // }
+    if (contactOn > 0.5) {
+        float aoC = clamp(1.0 - intensity * NkContactRayons(P, N, ign, radiusW, biasW, 0.9599311, 0.3 * radiusW, ySign,
+                                                              tailleP, centreOn, stepU, stepV), 0.0, 1.0);
+        oColor = vec4(aoC, 0.0, 0.0, 1.0);
+        return;
+    }
     float occ = 0.0;
     for (int i = 0; i < 12; i++) {
         float fi  = float(i);
@@ -166,6 +313,8 @@ void main() {
                 // vaut 1 au contact, donc l'échelle d'Alchemy reste celle-ci.
                 float fen = max(1.0 - vv / (radiusW * radiusW), 0.0);
                 if (contactOn > 0.5) {
+                    // (rendu-tr-socle-32) PLUS ATTEINTE : l'ombre de contact rend plus haut (les rayons). Gardee : la somme
+                    // des occludeurs VUS (s31c) ne voit pas le dessous cache d'une boule, son creux tombait 8 px trop bas.
                     // (rendu-tr-socle-31) la normale de l'occludeur, par ses voisins de droite et du haut (tournee vers
                     // l'observateur, comme N) ; degeneree : il ne compte pas
                     vec2 uvQR = NkCentreTexel(uvS + stepU, tailleP, centreOn);
@@ -192,5 +341,12 @@ void main() {
     // Normalisation d'Alchemy : le facteur 2*rayon rend la somme (en 1/m)
     // sans dimension -- l'intensité garde le même sens à toute échelle.
     float ao = clamp(1.0 - occ * (2.0 * radiusW * intensity / 12.0), 0.0, 1.0);
+    // (rendu-tr-socle-32, la MESURE des passages 1 a 3, retiree) les variantes des rayons :
+    // 1 : 35 degres, epaisseur L ; 2 : 55 degres, L ; 3 : 55 degres, 0,3 L (le choix, plus haut) ; 4 : 55 degres, 0,5 L
+    // if (varianteC > 0.5) {
+    //     float inclinC = (varianteC > 1.5) ? 0.9599311 : 0.6108652; // 55 ou 35 degres
+    //     float epaisC = (varianteC > 3.5) ? 0.5 * radiusW : ((varianteC > 2.5) ? 0.3 * radiusW : radiusW);
+    //     ao = clamp(1.0 - intensity * NkContactRayons(P, N, ign, radiusW, biasW, inclinC, epaisC, ySign, tailleP, centreOn, stepU, stepV), 0.0, 1.0);
+    // }
     oColor = vec4(ao, 0.0, 0.0, 1.0);
 }

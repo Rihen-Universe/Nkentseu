@@ -1707,12 +1707,17 @@ namespace nkentseu {
 					g.CreateTransient("SSAO_Blurred", NkTextureDesc::RenderTarget(sw, sh, NkGPUFormat::NK_R8_UNORM));
 				auto &bp = g.AddPass("SSAO_Blur", NkPassType::NK_POST_PROCESS);
 				bp.Reads(ssaoTex);
+				// (22/12/2026, rendu-tr-socle-32) la profondeur aussi : sous l'ombre de contact, le flou ne mele plus
+				// deux surfaces (pp_ssaoblur.frag.nksl)
+				bp.Reads(mainDepth);
 				bp.SetColor(0, ssaoBlurredTex, NkLoadOp::NK_CLEAR, {1.f, 1.f, 1.f, 1.f});
 				NkGraphResId aoId = ssaoTex;
-				bp.Execute([this, aoId, sw, sh](NkICommandBuffer *cmd) {
+				NkGraphResId depthFlouId = mainDepth;
+				bp.Execute([this, aoId, depthFlouId, sw, sh](NkICommandBuffer *cmd) {
 					NkTextureHandle aoTex = mRenderGraph->GetResourceTexture(aoId);
 					if (mPostProcess && aoTex.IsValid()) {
-						mPostProcess->DrawSSAOBlurPass(cmd, aoTex, sw, sh);
+						// mPostProcess->DrawSSAOBlurPass(cmd, aoTex, sw, sh); // (avant rendu-tr-socle-32)
+						mPostProcess->DrawSSAOBlurPass(cmd, aoTex, mRenderGraph->GetResourceTexture(depthFlouId), sw, sh);
 					}
 				});
 			}

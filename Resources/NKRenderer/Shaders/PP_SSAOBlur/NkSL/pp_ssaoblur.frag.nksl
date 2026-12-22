@@ -1,14 +1,30 @@
 // pp_ssaoblur.frag.nksl — NKRenderer — Gaussian blur SSAO 5x5 (VRAI dialecte NkSL).
+//
+// (22/12/2026, rendu-tr-socle-32) LE FLOU QUI RESPECTE LA PROFONDEUR, pour l'ombre de contact seulement (pc._pad > 0,5,
+// pose par le C++ quand NkPostConfig::contact est en service). Pourquoi : le flou gaussien melait au sol, au ras d'une
+// boule, l'occlusion de la boule elle-meme (1, rien ne la couvre). Le bord du sol, le plus sombre au traceur, s'eclaircissait
+// et le creux de l'ombre tombait 3 px plus bas (y 455 au lieu de 452, passage 1 de rendu-tr-socle-32).
+// Ici, un voisin ne compte que s'il est sur la MEME surface que le centre. Sur un plan, la profondeur NDC est affine a
+// l'ecran (c'est ce qui permet de l'interpoler) : on predit la profondeur du voisin par la pente du centre (le cote le plus
+// proche, comme la normale de la SSAO), et l'ecart a la prediction, rapporte a (1 - d) (~ 1/z), pese le voisin.
+// pc._pad = 0 : le flou d'avant, au bit (sa propre branche, l'expression d'avant).
 @location(0) in  vec2 vUV;
 @location(0) out vec4 oColor;
 
 @binding(set=0, binding=0) uniform sampler2D uAO;
+// (rendu-tr-socle-32) la profondeur pleine resolution : lue seulement par le flou de l'ombre de contact
+@binding(set=0, binding=1) uniform sampler2D uDepth;
 
 layout(push_constant) uniform PC {
     vec2  invResolution;
     float yFlipUV;
-    float _pad;
+    float _pad;   // (rendu-tr-socle-32) > 0,5 : le flou de l'ombre de contact (voir l'en-tete)
 } pc;
+
+// le centre d'un texel de profondeur, sans ambiguite (le meme choix que NkCentreTexel de pp_ssao.frag.nksl)
+float NkProfFlou(vec2 uv, vec2 taille) {
+    return texture(uDepth, (floor(uv * taille + 0.25) + 0.5) / taille).r;
+}
 
 @stage(fragment)
 @entry
@@ -19,6 +35,34 @@ void main() {
     const int kRadius = 2;
     const float sigma = 1.5;
     const float twoSigSq = 2.0 * sigma * sigma;
+
+    if (pc._pad > 0.5) {
+        vec2 tailleP = vec2(textureSize(uDepth, 0));
+        vec2 pasU = vec2(pc.invResolution.x, 0.0);
+        vec2 pasV = vec2(0.0, pc.invResolution.y);
+        float dC = NkProfFlou(vUV, tailleP);
+        float dXp = NkProfFlou(vUV + pasU, tailleP) - dC;
+        float dXm = dC - NkProfFlou(vUV - pasU, tailleP);
+        float dYp = NkProfFlou(vUV + pasV, tailleP) - dC;
+        float dYm = dC - NkProfFlou(vUV - pasV, tailleP);
+        float gX = (abs(dXp) < abs(dXm)) ? dXp : dXm;
+        float gY = (abs(dYp) < abs(dYm)) ? dYp : dYm;
+        // 0,4 % de la distance : la boule au-dessus du sol en est a quelques %, le sol voisin a moins de 0,1 %
+        float echelle = 0.004 * max(1.0 - dC, 1e-6);
+        for (int y = -kRadius; y <= kRadius; y++) {
+            for (int x = -kRadius; x <= kRadius; x++) {
+                vec2 offset = vec2(float(x), float(y)) * pc.invResolution;
+                float dS = NkProfFlou(vUV + offset, tailleP);
+                float ecartP = (dS - (dC + gX * float(x) + gY * float(y))) / echelle;
+                float w = exp(-(float(x*x + y*y)) / twoSigSq) * exp(-ecartP * ecartP);
+                float sampleAO = texture(uAO, vUV + offset).r;
+                aoSum += sampleAO * w;
+                wSum  += w;
+            }
+        }
+        oColor = vec4(aoSum / max(wSum, 1e-6), 0.0, 0.0, 1.0);
+        return;
+    }
 
     for (int y = -kRadius; y <= kRadius; y++) {
         for (int x = -kRadius; x <= kRadius; x++) {

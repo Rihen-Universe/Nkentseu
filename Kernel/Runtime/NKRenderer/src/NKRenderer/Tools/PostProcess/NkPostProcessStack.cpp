@@ -337,6 +337,17 @@ void main() {
 			for (int i = 0; i < kTAADescSets; i++)
 				mTAASets[i] = mDevice->AllocateDescriptorSet(mTAALayout);
 			mTAASetCursor = 0;
+			// ── (22/12/2026, rendu-tr-socle-32) le flou de la SSAO : l'occlusion (0) + la profondeur (1) ──
+			// Le nuanceur declare toujours les deux ; la profondeur n'est lue que sous l'ombre de contact.
+			{
+				NkDescriptorSetLayoutDesc flay;
+				flay.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				flay.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS);
+				mSSAOBlurLayout = mDevice->CreateDescriptorSetLayout(flay);
+				for (int i = 0; i < kSSAOBlurDescSets; i++)
+					mSSAOBlurSets[i] = mDevice->AllocateDescriptorSet(mSSAOBlurLayout);
+				mSSAOBlurSetCursor = 0;
+			}
 			// ── (12/11/2026) LA RESOLUTION DU MSAA : couleur et profondeur multi-echantillonnees ──
 			{
 				NkDescriptorSetLayoutDesc rlay;
@@ -532,8 +543,11 @@ void main() {
 				pd.renderPass = mSSAORT.GetRenderPass(); // meme format R8_UNORM
 				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0,
 								   16); // (invResW, invResH, yFlipUV, _pad)
-				if (mInputTexLayout.IsValid())
-					pd.descriptorSetLayouts.PushBack(mInputTexLayout);
+				// if (mInputTexLayout.IsValid()) // (avant rendu-tr-socle-32 : l'occlusion seule)
+				// 	pd.descriptorSetLayouts.PushBack(mInputTexLayout);
+				// (rendu-tr-socle-32) l'occlusion et la profondeur, comme le nuanceur les declare
+				if (mSSAOBlurLayout.IsValid())
+					pd.descriptorSetLayouts.PushBack(mSSAOBlurLayout);
 				mPipeSSAOBlur = mDevice->CreateGraphicsPipeline(pd);
 			}
 
@@ -741,6 +755,15 @@ void main() {
 			if (mTAALayout.IsValid())
 				mDevice->DestroyDescriptorSetLayout(mTAALayout);
 			mTAALayout = {};
+			// (rendu-tr-socle-32) le flou de la SSAO
+			for (int i = 0; i < kSSAOBlurDescSets; i++) {
+				if (mSSAOBlurSets[i].IsValid())
+					mDevice->FreeDescriptorSet(mSSAOBlurSets[i]);
+				mSSAOBlurSets[i] = {};
+			}
+			if (mSSAOBlurLayout.IsValid())
+				mDevice->DestroyDescriptorSetLayout(mSSAOBlurLayout);
+			mSSAOBlurLayout = {};
 			// Auto-exposure V1
 			if (mPipeAutoExp.IsValid())
 				mDevice->DestroyPipeline(mPipeAutoExp);
@@ -1767,19 +1790,32 @@ void main() {
 		// ── Phase H.5b : SSAO Blur sub-pass (denoise) ───────────────────────────
 		void NkPostProcessStack::DrawSSAOBlurPass(NkICommandBuffer *cmd, NkTextureHandle aoSrc, uint32 ssaoW,
 												  uint32 ssaoH) {
+			DrawSSAOBlurPass(cmd, aoSrc, NkTextureHandle{}, ssaoW, ssaoH);
+		}
+
+		// (22/12/2026, rendu-tr-socle-32) avec la profondeur : voir l'en-tete et pp_ssaoblur.frag.nksl
+		void NkPostProcessStack::DrawSSAOBlurPass(NkICommandBuffer *cmd, NkTextureHandle aoSrc, NkTextureHandle depthSrc,
+												  uint32 ssaoW, uint32 ssaoH) {
 			if (!cmd || !mPipeSSAOBlur.IsValid() || !aoSrc.IsValid())
 				return;
 
 			NkSamplerHandle samp = mResources ? mResources->GetSamplerLinearClamp() : NkSamplerHandle{};
 			if (!samp.IsValid())
 				return;
+			NkSamplerHandle sampP = mResources ? mResources->GetSamplerNearestClamp() : NkSamplerHandle{};
+			if (!sampP.IsValid())
+				return;
 
-			NkDescSetHandle set = mBloomSets[mBloomSetCursor % kBloomDescSets];
-			mBloomSetCursor++;
+			// NkDescSetHandle set = mBloomSets[mBloomSetCursor % kBloomDescSets]; // (avant rendu-tr-socle-32)
+			// mBloomSetCursor++;
+			NkDescSetHandle set = mSSAOBlurSets[mSSAOBlurSetCursor % kSSAOBlurDescSets];
+			mSSAOBlurSetCursor++;
 			if (!set.IsValid())
 				return;
 
 			mDevice->BindTextureSampler(set, 0, aoSrc, samp);
+			// le binding 1 est toujours lie : la profondeur, ou l'occlusion elle-meme (jamais lue alors : pc._pad = 0)
+			mDevice->BindTextureSampler(set, 1, depthSrc.IsValid() ? depthSrc : aoSrc, sampP);
 			cmd->BindGraphicsPipeline(mPipeSSAOBlur);
 			cmd->BindDescriptorSet(set, 0);
 
@@ -1808,6 +1844,13 @@ void main() {
 					pc.yFlipUV = sMut;
 			}
 			pc._pad = 0.f;
+			// (rendu-tr-socle-32) le flou qui respecte la profondeur, sous l'ombre de contact seulement ;
+			// NK_OMBRE_CONTACT_FLOU=0 : le flou d'avant sous l'ombre de contact (levier de mesure)
+			if (depthSrc.IsValid() && NkOmbreContact(env::GetEnvVar("NK_OMBRE_CONTACT"), mCfg.ssao, mCfg.contact)) {
+				const char *flou = env::GetEnvVar("NK_OMBRE_CONTACT_FLOU");
+				if (!(flou && flou[0] == '0' && flou[1] == '\0'))
+					pc._pad = 1.f;
+			}
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
 
 			cmd->Draw(3, 1, 0, 0);

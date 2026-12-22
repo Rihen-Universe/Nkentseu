@@ -242,9 +242,16 @@ namespace nkentseu {
 				/// Mesure (passage 4 de rendu-tr-socle-31, piece_a4 contre le traceur) : rayon 0,5 m et force 3 comblent 0,79
 				/// de l'ecart du sol sous la boule, l'image entiere bouge de +0,04/255, le bas de la boule ne bouge pas ;
 				/// force 4 : 1,00 mais l'image +0,07 ; rayon 0,8 ou 1 : trop sombre (1,67 ; 1,80) ; 0,15 m : rien (0,08).
-				float32 contactRayon = 0.5f;  // en METRES, comme ssaoRadius (0,15 en s31a)
+				/// (22/12/2026, rendu-tr-socle-32) L'OMBRE DE CONTACT PAR RAYONS (NkContactRayons, pp_ssao.frag.nksl) : le rayon
+				/// est la LONGUEUR des rayons montants (l'epaisseur supposee d'un objet : 0,3 fois), la force multiplie
+				/// l'occlusion moyenne des rayons (dans [0, 1]), le biais est l'ecart minimal derriere la surface vue. Mesure
+				/// (passage 3 de rendu-tr-socle-32) : 0,35 m et 2 mettent le creux au contact (y 452, comme le traceur),
+				/// comblent 1,02 du sol et 0,85 du bord, l'image entiere 7,27 -> 7,25 ; 0,5 m : le sol plus loin trop sombre.
+				// float32 contactRayon = 0.5f;  // (rendu-tr-socle-31, la somme des occludeurs vus)
+				// float32 contactForce = 3.f;   // (rendu-tr-socle-31)
+				float32 contactRayon = 0.35f; // en METRES : la longueur des rayons
 				float32 contactBiais = 0.01f; // en METRES, comme ssaoBias
-				float32 contactForce = 3.f;   // comme ssaoIntensity (1,5 en s31a)
+				float32 contactForce = 2.f;   // l'occlusion moyenne des rayons, multipliee
 				bool hbao = false; // upgrade vers HBAO (qualite > SSAO)
 				// DOF
 				bool dof = false;
