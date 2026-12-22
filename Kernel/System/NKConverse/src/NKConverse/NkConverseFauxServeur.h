@@ -157,6 +157,22 @@ namespace nkentseu::converse {
 				threading::NkLockGuard g(mVerrou);
 				return static_cast<nkentseu::uint32>(mChemins.Size());
 			}
+			/// (22/12/2026, nkagency-26) Tous les chemins demandes, un par ligne (« DELETE /api/delete »...).
+			NkString Chemins() {
+				threading::NkLockGuard g(mVerrou);
+				NkString t;
+				for (nkentseu::usize i = 0; i < mChemins.Size(); ++i)
+					t += mChemins[i] + "\n";
+				return t;
+			}
+			/// (22/12/2026, nkagency-26) Les noms des modeles encore servis (apres un DELETE /api/delete), separes par « , ».
+			NkString NomsModeles() {
+				threading::NkLockGuard g(mVerrou);
+				NkString t;
+				for (nkentseu::usize i = 0; i < modeles.Size(); ++i)
+					t += (i ? "," : "") + modeles[i].nom;
+				return t;
+			}
 
 		private:
 			nkentseu::net::NkSocket mEcoute;
@@ -368,6 +384,34 @@ namespace nkentseu::converse {
 					if (modeles[i].vision && modeles[i].nom == d.TexteDe(d.Racine(), "model"))
 						cap = NkString(outils ? "{\"capabilities\":[\"completion\",\"vision\",\"tools\"]}" : "{\"capabilities\":[\"completion\",\"vision\"]}");
 					Repondre(s, 200u, "application/json", aere ? Aerer(cap) : cap);
+					return;
+				}
+				// (22/12/2026, nkagency-26) « Supprimer du disque » : DELETE /api/delete {"model":...} retire le modele de la
+				// liste du faux service (200), un nom inconnu rend 404 comme Ollama. Rien d'autre n'est efface : c'est un faux.
+				if (methode == "DELETE" && chemin == "/api/delete") {
+					NkJsonDoc d;
+					NkString nom;
+					if (d.Lire(corps)) {
+						nom = d.TexteDe(d.Racine(), "model");
+						if (nom.Empty())
+							nom = d.TexteDe(d.Racine(), "name");
+					}
+					bool trouve = false;
+					{
+						threading::NkLockGuard g(mVerrou);
+						nkentseu::NkVector<Modele> restent;
+						for (nkentseu::usize i = 0; i < modeles.Size(); ++i) {
+							if (!nom.Empty() && modeles[i].nom == nom)
+								trouve = true;
+							else
+								restent.PushBack(modeles[i]);
+						}
+						modeles = restent;
+					}
+					if (trouve)
+						Repondre(s, 200u, "application/json", NkString("{}"));
+					else
+						Repondre(s, 404u, "application/json", NkString("{\"error\":\"model not found\"}"));
 					return;
 				}
 				if (methode == "GET" && chemin == "/v1/models") {
