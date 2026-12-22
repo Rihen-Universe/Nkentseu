@@ -60,6 +60,23 @@ namespace nkentseu {
 				d.sondes[k].intensity *= g.intensite;
 			d.reglages = NkVxReglages{};
 			d.reglages.radianceUnique = choix && NkString(choix) == "unique";
+			// (22/12/2026, rendu-tr-socle-27) NK_SONDES_REFLET_VIVES=0 : pas de sondes de reflet (le chemin d'avant, la contre-epreuve)
+			const char *reflets = env::GetEnvVar("NK_SONDES_REFLET_VIVES");
+			// if (reflets && reflets[0] == '0')
+			//	d.reglages.reflets = 0;
+			// « n » ou « n:m » : n sondes placees (0 : aucune), m reservees (les vides au-dela ; la preuve qu'elles ne se voient pas)
+			if (reflets && reflets[0] >= '0' && reflets[0] <= '9') {
+				int32 n = 0, m = 0, k = 0;
+				for (; reflets[k] >= '0' && reflets[k] <= '9'; ++k)
+					n = n * 10 + (reflets[k] - '0');
+				if (reflets[k] == ':')
+					for (++k; reflets[k] >= '0' && reflets[k] <= '9'; ++k)
+						m = m * 10 + (reflets[k] - '0');
+				d.reglages.reflets = n;
+				d.reglages.refletsReserve = m;
+			}
+			const char *flou = env::GetEnvVar("NK_SONDES_REFLET_FLOU"); // « plein » : le flou entier (la preuve du flou par seaux)
+			d.reglages.refletsFlouSeaux = !(flou && NkString(flou) == "plein");
 			// LE CIEL : celui de l'image, par direction, dans les unites ou le nuanceur l'emploie (cube x force x teinte de l'IBL).
 			// `g.ciel` est la constante des cones, environ le tiers du vrai ciel : elle ne sert que faute de mieux.
 			d.ciel = NkVxCiel{};
@@ -200,6 +217,10 @@ namespace nkentseu {
 			if (!mTard && NkRrSondesDemander(r, mGrille, mMn, mMx, lumieres, mDemande)) {
 				NkSdVolume v;
 				NkSdDimensions(mDemande.place, v);
+				// (22/12/2026, rendu-tr-socle-27) et les sondes de reflet, toujours au complet (NkSrReglages::completer) : sans elles dans
+				// la taille, la premiere cuisson recreait la texture sur le fil de l'image (5,9 ms)
+				if (mDemande.reglages.reflets > 0)
+					v.D += 2 * math::NkMin(math::NkMax(mDemande.reglages.reflets, mDemande.reglages.refletsReserve), kSrMax);
 				(void)(NkRrOuvrirSondes(r, v, mGpu[0]) && NkRrOuvrirSondes(r, v, mGpu[1]));
 			}
 			r->GetVoxelAO()->PoserAttente(&NkRrLumiereVive::AttendreDepuisLaGrille, this);
@@ -366,7 +387,9 @@ namespace nkentseu {
 			const float64 t1 = Secondes();
 			mBilan.cuissonS = (float32)(t1 - t0);
 			// les durees du calcul, a rebours depuis sa fin
-			const float64 sondes = t1 - (float64)mBilanVx.msSondes * 1e-3, rebonds = sondes - (float64)mBilanVx.msRebonds * 1e-3;
+			// const float64 sondes = t1 - (float64)mBilanVx.msSondes * 1e-3, rebonds = sondes - (float64)mBilanVx.msRebonds * 1e-3;
+			// (22/12/2026, rendu-tr-socle-27) l'etape « sondes » porte aussi les sondes de reflet, cuites a sa suite
+			const float64 sondes = t1 - (mBilanVx.msSondes + mBilanVx.msReflets) * 1e-3, rebonds = sondes - (float64)mBilanVx.msRebonds * 1e-3;
 			if (!mSeuleGrille) {
 				Marquer(Moment::Faces, rebonds - (float64)mBilanVx.msFaces * 1e-3);
 				Marquer(Moment::Rebonds, rebonds);

@@ -105,6 +105,71 @@ namespace nkentseu {
 						o.c[(usize)kk * 4u + q] = w > 0.0 ? (float32)(a[q] / w) : 0.f;
 				}, (nk_size)16);
 			}
+			// (22/12/2026, rendu-tr-socle-27) LE FLOU PAR SEAUX (NkSrReglages::flouSeaux) : les memes poids et la meme coupe que
+			// SrFlouter, mais chaque texel ne lit que les texels de la source ranges dans les 27 cases voisines de sa direction (une
+			// grille sur le cube [-1, 1]^3, de cases au moins aussi larges que la corde de la coupe) : aucun texel retenu par la coupe
+			// n'est oublie. SrFlouter lisait toute la source pour chaque texel (niveau 1 d'un cote 192 : 9 025 x 36 100 produits par
+			// sonde) : 2,2 s pour 16 sondes de la lumiere vive. Seul l'ordre des sommes change (au dernier bit des flottants).
+			struct SrSeaux {
+					int32 n = 1;
+					float32 h = 2.f;
+					NkVector<uint32> debut; // n^3 + 1 : ou commence chaque case dans `index`
+					NkVector<uint32> index; // les texels de la source, case par case
+			};
+			int32 SrCaseAxe(const SrSeaux &g, float32 x) {
+				const int32 k = (int32)math::NkFloor((x + 1.f) / g.h);
+				return k < 0 ? 0 : (k >= g.n ? g.n - 1 : k);
+			}
+			usize SrCase(const SrSeaux &g, const float32 *d) {
+				return ((usize)SrCaseAxe(g, d[2]) * (usize)g.n + (usize)SrCaseAxe(g, d[1])) * (usize)g.n + (usize)SrCaseAxe(g, d[0]);
+			}
+			void SrRanger(const SrNiveau &s, float32 sigma, SrSeaux &g) {
+				const float32 coupe = math::NkCos(math::NkMin(3.f * sigma, 3.1f));
+				const float32 corde = math::NkSqrt(math::NkMax(0.f, 2.f - 2.f * coupe)) * 1.01f + 1e-4f;
+				g.n = math::NkMax(1, math::NkMin(64, (int32)(2.f / corde)));
+				g.h = 2.f / (float32)g.n;
+				const usize ns = s.omega.Size(), nc = (usize)g.n * (usize)g.n * (usize)g.n;
+				g.debut.Resize(nc + 1u);
+				for (usize k = 0; k <= nc; ++k)
+					g.debut[k] = 0u;
+				for (usize i = 0; i < ns; ++i)
+					++g.debut[SrCase(g, s.d.Data() + i * 3u) + 1u];
+				for (usize k = 0; k < nc; ++k)
+					g.debut[k + 1u] += g.debut[k];
+				NkVector<uint32> pos;
+				pos.Resize(nc);
+				for (usize k = 0; k < nc; ++k)
+					pos[k] = g.debut[k];
+				g.index.Resize(ns);
+				for (usize i = 0; i < ns; ++i)
+					g.index[pos[SrCase(g, s.d.Data() + i * 3u)]++] = (uint32)i;
+			}
+			void SrFlouterSeaux(threading::NkThreadPool &pool, const SrNiveau &s, float32 sigma, const SrSeaux &g, SrNiveau &o) {
+				const float32 coupe = math::NkCos(math::NkMin(3.f * sigma, 3.1f)), k2 = 1.f / (sigma * sigma);
+				SrParalleler(pool, (nk_size)o.omega.Size(), [&](nk_size kk) {
+					const float32 *d = o.d.Data() + (usize)kk * 3u;
+					float64 a[4] = {0.0, 0.0, 0.0, 0.0}, w = 0.0;
+					const int32 cx = SrCaseAxe(g, d[0]), cy = SrCaseAxe(g, d[1]), cz = SrCaseAxe(g, d[2]);
+					for (int32 z = math::NkMax(cz - 1, 0); z <= math::NkMin(cz + 1, g.n - 1); ++z)
+						for (int32 y = math::NkMax(cy - 1, 0); y <= math::NkMin(cy + 1, g.n - 1); ++y)
+							for (int32 x = math::NkMax(cx - 1, 0); x <= math::NkMin(cx + 1, g.n - 1); ++x) {
+								const usize c = ((usize)z * (usize)g.n + (usize)y) * (usize)g.n + (usize)x;
+								for (uint32 j = g.debut[c]; j < g.debut[c + 1u]; ++j) {
+									const usize i = (usize)g.index[j];
+									const float32 *e = s.d.Data() + i * 3u;
+									const float32 cs = d[0] * e[0] + d[1] * e[1] + d[2] * e[2];
+									if (cs < coupe)
+										continue;
+									const float32 p = math::NkExp((cs - 1.f) * k2) * s.omega[i];
+									w += (float64)p;
+									for (usize q = 0; q < 4u; ++q)
+										a[q] += (float64)(p * s.c[i * 4u + q]);
+								}
+							}
+					for (usize q = 0; q < 4u; ++q)
+						o.c[(usize)kk * 4u + q] = w > 0.0 ? (float32)(a[q] / w) : 0.f;
+				}, (nk_size)16);
+			}
 			// la tuile d'un niveau dans sa tranche (T + 2 texels de cote, le bord replie comme celui des sondes d'irradiance)
 			void SrEcrireTuile(NkSdVolume &v, int32 z, int32 x0, int32 y0, const SrNiveau &n) {
 				const int32 T = n.T;
@@ -248,12 +313,25 @@ namespace nkentseu {
 			NkVector<float32> pos;
 			int32 cand = 0;
 			const int32 ns = NkSrPlacer(v, r, pos, &cand);
-			if (ns == 0 || v.D + 2 * ns > 2048)
+			// if (ns == 0 || v.D + 2 * ns > 2048)
+			// (22/12/2026, rendu-tr-socle-27) NkSrReglages::completer : nv sondes en tout, celles de trop loin et vides
+			const int32 nv = r.completer > 0 ? math::NkMax(ns, math::NkMin(r.completer, kSrMax)) : ns;
+			if (ns == 0 || v.D + 2 * nv > 2048)
 				return false;
 			const int32 base = v.D, T = N - 2, n = math::NkMin(64, r.rayons), tours = (r.rayons + n - 1) / n;
 			SrNiveau niv[kSrNiveaux];
 			for (int32 k = 0; k < kSrNiveaux; ++k)
 				SrPreparer(niv[k], (N >> k) - 2);
+			// (22/12/2026, rendu-tr-socle-27) les cases du flou par seaux : les directions ne changent pas d'une sonde a l'autre
+			SrSeaux seaux[kSrNiveaux];
+			if (r.flouSeaux) {
+				const float32 tau0 = math::NkSqrt(4.f * kSrPi) / (float32)(N - 2);
+				for (int32 k = 1; k < kSrNiveaux; ++k) {
+					const int32 de = k < 3 ? 0 : k - 2;
+					const float32 vise = kSrSigma * tau0 * (float32)(1 << k), deja = de == 0 ? 0.f : kSrSigma * tau0 * (float32)(1 << de);
+					SrRanger(niv[de], math::NkSqrt(vise * vise - deja * deja), seaux[k]);
+				}
+			}
 			const usize nt = (usize)T * (usize)T;
 			const int32 lot = math::NkMax(1, 196608 / n);
 			NkVector<float32> orig, dirs, rad, dist;
@@ -269,13 +347,16 @@ namespace nkentseu {
 			NkSdVolume w; // les tranches neuves : posees dans le volume a la fin seulement (un refus ne laisse rien)
 			w.W = v.W;
 			w.H = v.H;
-			w.D = 2 * ns;
+			// w.D = 2 * ns;
+			w.D = 2 * nv; // (rendu-tr-socle-27) les sondes vides comprises (nv = ns sans NkSrReglages::completer)
 			w.texels.Resize(parTranche * (usize)w.D, (uint16)0u);
 			bool carte = rayonsLot != nullptr;
 			uint64 ry = 0;
 			int32 lampes = 0;
 			usize nSources = 0u;
-			const NkScSource *sources = NkTcSources(nSources);
+			// const NkScSource *sources = NkTcSources(nSources);
+			// (22/12/2026, rendu-tr-socle-27) sans lampes (NkSrReglages::lampes) : la scene du traceur n'est pas lue
+			const NkScSource *sources = r.lampes ? NkTcSources(nSources) : nullptr;
 			const float32 ecretage = math::NkMax(sondes.traceur.ecretage, 1.f);
 			// (15/12/2026, rendu-tr-socle-12) NkSrReglages::energie : ce que la borne des pics retire, par pave (kPaves x kPaves)
 			const int32 kPaves = 16;
@@ -405,7 +486,12 @@ namespace nkentseu {
 				for (int32 k = 1; k < kSrNiveaux; ++k) {
 					const int32 de = k < 3 ? 0 : k - 2;
 					const float32 vise = kSrSigma * tau * (float32)(1 << k), deja = de == 0 ? 0.f : kSrSigma * tau * (float32)(1 << de);
-					SrFlouter(pool, niv[de], math::NkSqrt(vise * vise - deja * deja), niv[k]);
+					// SrFlouter(pool, niv[de], math::NkSqrt(vise * vise - deja * deja), niv[k]);
+					// (22/12/2026, rendu-tr-socle-27) par seaux si demande (les cases sont rangees une fois, avant les sondes)
+					if (r.flouSeaux)
+						SrFlouterSeaux(pool, niv[de], math::NkSqrt(vise * vise - deja * deja), seaux[k], niv[k]);
+					else
+						SrFlouter(pool, niv[de], math::NkSqrt(vise * vise - deja * deja), niv[k]);
 				}
 				SrEcrireTuile(w, 2 * s, 0, 0, niv[0]);
 				SrEcrireTuile(w, 2 * s + 1, 0, 0, niv[1]);
@@ -421,10 +507,34 @@ namespace nkentseu {
 						o[3] = NkSdVersDemi(1.f);
 					}
 			}
-			v.texels.Resize(parTranche * (usize)(base + 2 * ns), (uint16)0u);
-			memory::NkCopy(v.texels.Data() + parTranche * (usize)base, w.texels.Data(), parTranche * (usize)(2 * ns) * sizeof(uint16));
-			v.D = base + 2 * ns;
-			v.reflets = ns;
+			// (22/12/2026, rendu-tr-socle-27) LES SONDES VIDES (NkSrReglages::completer) : loin (6e4 m, sous la borne des demi-flottants)
+			// et aveugles (1 / distance = 1e4 partout : le nuanceur juge qu'elles ne voient pas le point, srCa = 1 ; leur distance les
+			// tient hors des trois plus proches). Leur nombre ne change pas d'une cuisson a l'autre : la texture des sondes non plus
+			// (la lumiere vive la cree au chargement, NkRrLumiereVive::Armer ; la recreer en jeu arretait l'image 5,9 ms).
+			for (int32 s = ns; s < nv; ++s) {
+				uint16 *t = w.texels.Data() + (usize)(2 * s) * parTranche;
+				const uint16 aveugle = NkSdVersDemi(1e4f);
+				for (usize k = 0; k < 2u * parTranche; k += 4u) {
+					t[k] = t[k + 1u] = t[k + 2u] = (uint16)0u;
+					t[k + 3u] = aveugle;
+				}
+				for (int32 y = 0; y < 4; ++y)
+					for (int32 x = 0; x < 4; ++x) {
+						uint16 *o = w.texels.Data() +
+									(((usize)(2 * s + 1) * (usize)w.H + (usize)y) * (usize)w.W + (usize)(N / 2 + N / 4 + 4 + x)) * 4u;
+						for (usize q = 0; q < 3u; ++q)
+							o[q] = NkSdVersDemi(6e4f);
+						o[3] = NkSdVersDemi(1.f);
+					}
+			}
+			// v.texels.Resize(parTranche * (usize)(base + 2 * ns), (uint16)0u);
+			// memory::NkCopy(v.texels.Data() + parTranche * (usize)base, w.texels.Data(), parTranche * (usize)(2 * ns) * sizeof(uint16));
+			// v.D = base + 2 * ns;
+			// v.reflets = ns;
+			v.texels.Resize(parTranche * (usize)(base + 2 * nv), (uint16)0u);
+			memory::NkCopy(v.texels.Data() + parTranche * (usize)base, w.texels.Data(), parTranche * (usize)(2 * nv) * sizeof(uint16));
+			v.D = base + 2 * nv;
+			v.reflets = nv;
 			if (st) {
 				st->ms = (NkChrono::Now() - t0).ToMilliseconds();
 				st->rayons = (uint64)ns * (uint64)nt * (uint64)(n * tours);

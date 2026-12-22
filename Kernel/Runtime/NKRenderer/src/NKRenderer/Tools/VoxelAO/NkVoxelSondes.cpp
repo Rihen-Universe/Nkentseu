@@ -4,6 +4,7 @@
 // =============================================================================
 #include "NkVoxelSondes.h"
 #include "NkVoxelAOSystem.h"
+#include "NKRenderer/Tools/PathTracer/NkSondesReflet.h" // (22/12/2026, rendu-tr-socle-27) les sondes de reflet de la lumiere vive
 #include "NKMath/NkFunctions.h"
 #include "NKMemory/NkFunction.h"
 #include "NKThreading/NkThreadPool.h"
@@ -533,11 +534,32 @@ namespace nkentseu {
 			gGroupe = r.groupe;
 			gRayons = &rayons;
 			const bool ok = NkSdCuire(g, rg, volume, &st, r.groupe);
-			gRayons = nullptr;
+			// gRayons = nullptr; (22/12/2026, rendu-tr-socle-27) apres les sondes de reflet, qui tirent les memes rayons
 			if (b) {
 				b->sondes = st;
 				b->msSondes = (NkChrono::Now() - t0).ToMilliseconds();
 			}
+			// (22/12/2026, rendu-tr-socle-27) LES SONDES DE REFLET (NkVxReglages::reflets) : le meme volume, les rayons de la grille,
+			// sans lampes. Un refus laisse les sondes d'irradiance seules, comme avant (NkSrCuire ne touche au volume qu'a la fin).
+			if (ok && r.reflets > 0) {
+				const NkElapsedTime t1 = NkChrono::Now();
+				NkSrReglages sr;
+				sr.nombre = r.reflets;
+				sr.rayons = r.refletsRayons > 0 ? r.refletsRayons : 1;
+				sr.lampes = false;
+				sr.flouSeaux = r.refletsFlouSeaux;
+				// la taille du volume ne depend que de la grille (NkRrLumiereVive::Armer cree ses textures a cette taille)
+				sr.completer = math::NkMax(r.reflets, r.refletsReserve);
+				NkSrStats ss;
+				if (NkSrCuire(sr, rg, &RayonsLot, volume, &ss, r.groupe) && b) {
+					b->reflets = ss.sondes;
+					b->refletsCote = ss.cote;
+					b->rayonsReflets = ss.rayons;
+				}
+				if (b)
+					b->msReflets = (NkChrono::Now() - t1).ToMilliseconds();
+			}
+			gRayons = nullptr;
 			return ok;
 		}
 

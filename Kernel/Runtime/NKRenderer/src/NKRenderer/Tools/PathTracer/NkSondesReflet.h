@@ -46,6 +46,17 @@ namespace nkentseu {
 				/// deux tiers (boule d'or de la piece d'essai : 0,39 du traceur). Vrai : ce que la borne retire est rendu aux texels
 				/// voisins (un pave du seizieme de la carte), sans point brillant ni perte. Faux (le defaut) : comme avant, au bit.
 				bool energie = false;
+				/// (22/12/2026, rendu-tr-socle-27) LES LAMPES POSEES DANS L'IMAGE (NkTcSources, la scene du traceur). Vrai (le defaut) :
+				/// comme avant, au bit. Faux : aucune, et la scene du traceur n'est pas lue -- les sondes de la lumiere vive
+				/// (NkVxSondesCuire) : leurs lampes sont celles de l'image, dont le reflet net vient deja de la lumiere directe.
+				bool lampes = true;
+				/// (22/12/2026, rendu-tr-socle-27) LE FLOU DES NIVEAUX PAR SEAUX : les memes poids, la meme coupe, sans lire toute la
+				/// source pour chaque texel (2,2 s -> quelques dixiemes pour 16 sondes de cote 192). Faux (le defaut) : comme avant, au bit.
+				bool flouSeaux = false;
+				/// (22/12/2026, rendu-tr-socle-27) TOUJOURS min(completer, kSrMax) sondes au moins : celles que la piece n'a pas placees
+				/// sont vides, loin et aveugles (le nuanceur ne les prend jamais) ; la taille du volume ne depend alors que de la grille,
+				/// et la lumiere vive cree sa texture au chargement. 0 (le defaut) : les seules placees, comme avant, au bit.
+				int32 completer = 0;
 		};
 
 		struct NkSrStats {

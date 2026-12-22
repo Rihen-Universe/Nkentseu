@@ -343,11 +343,14 @@ namespace nkentseu {
 			const bool cuite = NkRrSondesCuire(*r->GetVoxelAO(), d, p.volume, b);
 			p.mode = 0.f; // celui par defaut
 			const bool posee = cuite && NkRrAppliquerPrecalcul(r, p);
+			// (22/12/2026, rendu-tr-socle-27) ... et les sondes de reflet (NkVxReglages::reflets) : nombre, cote, rayons, duree
 			NkPrintfSortie("[rendu-realiste] SONDES DE LA GRILLE : %s%s ; %dx%dx%d au pas de %.2f m (%d eteinte(s)), %u face(s), sol dehors "
-						   "%.3f ; ciel %s ; faces %.0f ms, rebonds %.0f ms, sondes %.0f ms\n",
+						   "%.3f ; ciel %s ; faces %.0f ms, rebonds %.0f ms, sondes %.0f ms ; sondes de reflet %d (demandees %d), %dx%d texels, "
+						   "%.1f M rayons, %.0f ms\n",
 						   posee ? "liees" : "REFUSEES", d.reglages.radianceUnique ? " (MUTATION : une radiance par case)" : "", (int)d.place.nx,
 						   (int)d.place.ny, (int)d.place.nz, (double)d.place.pas, (int)b.sondes.eteintes, (unsigned)b.faces, (double)b.solDehors[1],
-						   d.cielImage ? "de l'image" : "constant", b.msFaces, b.msRebonds, b.msSondes);
+						   d.cielImage ? "de l'image" : "constant", b.msFaces, b.msRebonds, b.msSondes, (int)b.reflets, (int)d.reglages.reflets,
+						   (int)b.refletsCote, (int)b.refletsCote, (double)b.rayonsReflets * 1e-6, b.msReflets);
 			return posee;
 		}
 

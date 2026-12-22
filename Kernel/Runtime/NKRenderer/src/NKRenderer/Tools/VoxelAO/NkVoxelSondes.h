@@ -35,12 +35,28 @@ namespace nkentseu {
 				uint32 passes = 8u;			///< le ciel et les rebonds
 				bool radianceUnique = false; ///< LA MUTATION : une seule radiance par case, comme avant (la lumière traverse le mur)
 				threading::NkThreadPool *groupe = nullptr; ///< les fils des boucles ; nul : le groupe global
+				/// (22/12/2026, rendu-tr-socle-27) LES SONDES DE REFLET de la lumière vive (Rodolf, 21/12 : « pourquoi l'espec
+				/// métallique de la sphère est perdu en temps réel ? »). Sans elles, une surface polie ne reflète que la MOYENNE des
+				/// sondes d'irradiance (un lobe en cosinus, la largeur de la pièce) : la boule d'or n'y montrait ni la baie, ni le cube,
+				/// ni le sol, seulement la tache de la lampe. Ici, les sondes de reflet du traceur (NkSondesReflet.h, le même nuanceur
+				/// NkSondesReflet.glsli), mais remplies par les rayons de la grille, après les sondes d'irradiance, sans lampes (leur
+				/// reflet net vient de la lumière directe). 0 : aucune, le chemin d'avant (NK_SONDES_REFLET_VIVES=0, la contre-épreuve).
+				int32 reflets = 16;
+				int32 refletsRayons = 8; ///< par texel du niveau 0 : la grille ne fait pas de bruit, ils ne lissent que le bord des cases
+				bool refletsFlouSeaux = true; ///< NkSrReglages::flouSeaux ; faux (NK_SONDES_REFLET_FLOU=plein) : le flou entier, la preuve
+				/// La place reservee (NkSrReglages::completer) : les sondes vides la remplissent ; la texture de la lumiere vive en depend
+				/// (NkRrLumiereVive::Armer). NK_SONDES_REFLET_VIVES=n:m : n sondes placees, m reservees (la preuve que les vides ne se voient pas).
+				int32 refletsReserve = 16;
 		};
 		struct NkVxBilan {
 				uint32 faces = 0;
 				float64 msFaces = 0.0, msRebonds = 0.0, msSondes = 0.0;
 				float32 solDehors[3] = {0.f, 0.f, 0.f}; ///< la radiance du sol au-delà de la grille
 				NkSdStats sondes;
+				/// (22/12/2026, rendu-tr-socle-27) les sondes de reflet (NkVxReglages::reflets) : posées, côté du niveau 0, durée
+				int32 reflets = 0, refletsCote = 0;
+				float64 msReflets = 0.0;
+				uint64 rayonsReflets = 0;
 		};
 
 		/// Le ciel que voit un rayon sorti de la grille par le haut, en radiance de la scène.
