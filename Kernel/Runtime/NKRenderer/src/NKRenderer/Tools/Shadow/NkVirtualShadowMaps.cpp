@@ -5,6 +5,7 @@
 #include "NKRenderer/Tools/Render3D/NkRender3D.h"
 #include "NKLogger/NkLog.h"
 #include "NKPlatform/NkEnv.h" // (15/12/2026) NK_OMBRE_BANDE_AVANT, la contre-epreuve de la bande de fondu
+#include "NKRenderer/Core/NkLoiLumiere.h" // (rendu-tr-socle-30) NkLumiereValeurPourVue : l'ordre du partage de l'atlas plein
 #include <cmath>
 #include <algorithm>
 
@@ -414,7 +415,9 @@ namespace nkentseu {
 					tilePx = 64;
 				NkShadowTileRect rect;
 				if (!mPacker.Allocate(tilePx, tilePx, rect)) {
-					logger.Warn("[NkVSM] Atlas plein, skip cascade {0} pour light {1}\n", c, lightIdx);
+					mPlein = true; // (rendu-tr-socle-30) AllocSlotsParPriorite
+					if (!mPleinTait)
+						logger.Warn("[NkVSM] Atlas plein, skip cascade {0} pour light {1}\n", c, lightIdx);
 					break;
 				}
 
@@ -491,7 +494,9 @@ namespace nkentseu {
 			uint32 tilePx = mCfg.spotTile > 0 ? mCfg.spotTile : 512;
 			NkShadowTileRect rect;
 			if (!mPacker.Allocate(tilePx, tilePx, rect)) {
-				logger.Warn("[NkVSM] Atlas plein, skip spot light {0}\n", lightIdx);
+				mPlein = true; // (rendu-tr-socle-30) AllocSlotsParPriorite
+				if (!mPleinTait)
+					logger.Warn("[NkVSM] Atlas plein, skip spot light {0}\n", lightIdx);
 				return;
 			}
 
@@ -521,7 +526,11 @@ namespace nkentseu {
 			// « la limite coupe et tue la partie de l'ombre qui sort »). La
 			// portee, elle, reste dans lightPosOrDir.w : attenuation et biais
 			// gardent leur echelle.
-			NkMat4f lightProj = NkMat4f::Perspective(NkAngle(fovDeg), 1.f, 0.1f, farP * 2.f);
+			// (22/12/2026, rendu-tr-socle-30) LE PLAN PROCHE AU-DELA DE LA SOURCE : 10 cm, ou 1,1 fois son rayon s'il est plus grand.
+			// Un luminaire (NkLumiereDeLuminaire) a sa lampe au milieu de son emetteur (le cube du banc de Noge, 20 cm) : a 10 cm, ses
+			// faces tombaient sur le plan proche et sa carte l'aurait mis dans le noir. Rien ne bouge sous 9 cm de rayon (0,05 par defaut).
+			const float32 procheP = light.sourceRadius * 1.1f > 0.1f ? light.sourceRadius * 1.1f : 0.1f;
+			NkMat4f lightProj = NkMat4f::Perspective(NkAngle(fovDeg), 1.f, procheP, farP * 2.f);
 
 			s.renderMatrix = lightProj * lightView;
 			ApplyDepthClipCorrection(s.renderMatrix); // [-1,1]->[0,1] sur VK/DX
@@ -589,14 +598,20 @@ namespace nkentseu {
 			// ombre se tranchait net a la limite (Rihen). La portee reste dans
 			// lightPosOrDir.w -- attenuation, biais et fondu gardent leur
 			// echelle.
-			NkMat4f lightProj = NkMat4f::Perspective(NkAngle(fovDeg), 1.f, 0.1f, farP * 2.f);
+			// (22/12/2026, rendu-tr-socle-30) LE PLAN PROCHE AU-DELA DE LA SOURCE : 10 cm, ou 1,1 fois son rayon s'il est plus grand.
+			// Un luminaire (NkLumiereDeLuminaire) a sa lampe au milieu de son emetteur (le cube du banc de Noge, 20 cm) : a 10 cm, ses
+			// faces tombaient sur le plan proche et sa carte l'aurait mis dans le noir. Rien ne bouge sous 9 cm de rayon (0,05 par defaut).
+			const float32 procheP = light.sourceRadius * 1.1f > 0.1f ? light.sourceRadius * 1.1f : 0.1f;
+			NkMat4f lightProj = NkMat4f::Perspective(NkAngle(fovDeg), 1.f, procheP, farP * 2.f);
 
 			for (uint32 f = 0; f < 6; f++) {
 				if (mActiveSlotCount >= kMaxShadowSlots)
 					break;
 				NkShadowTileRect rect;
 				if (!mPacker.Allocate(tilePx, tilePx, rect)) {
-					logger.Warn("[NkVSM] Atlas plein, skip point face {0} light {1}\n", f, lightIdx);
+					mPlein = true; // (rendu-tr-socle-30) AllocSlotsParPriorite
+					if (!mPleinTait)
+						logger.Warn("[NkVSM] Atlas plein, skip point face {0} light {1}\n", f, lightIdx);
 					break;
 				}
 
@@ -646,10 +661,19 @@ namespace nkentseu {
 			uint32 numLights = lights.Size();
 			if (numLights > kMaxLightsShadow)
 				numLights = kMaxLightsShadow;
-			for (uint32 i = 0; i < numLights; i++) {
-				if (!lights[i].castShadow)
-					continue;
+			// (22/12/2026, rendu-tr-socle-30) le corps de cette boucle est devenu AllocSlotsUne ; l'atlas plein, on recommence par priorite
+			mPlein = false;
+			for (uint32 i = 0; i < numLights; i++)
+				if (lights[i].castShadow)
+					AllocSlotsUne(mainCam, lights, i);
+			if (mPlein)
+				AllocSlotsParPriorite(mainCam, lights, numLights);
+			for (uint32 s = 0; s < mActiveSlotCount; s++)
+				mSlotsPrev[s] = mSlots[s];
+		}
 
+		void NkVirtualShadowMaps::AllocSlotsUne(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 i) {
+			{
 				uint32 slotStart = mActiveSlotCount;
 
 				switch (lights[i].type) {
@@ -770,10 +794,77 @@ namespace nkentseu {
 					cache.renderedOnce = true;
 				}
 			}
-			// INSTANTANE pour la frame suivante : l'etat des emplacements tel
-			// qu'il part au rendu -- c'est LUI que le mode statique restaurera.
-			for (uint32 s = 0; s < mActiveSlotCount; s++)
-				mSlotsPrev[s] = mSlots[s];
+			// INSTANTANE pour la frame suivante : (rendu-tr-socle-30) il est pris dans AllocSlotsForLights, apres toutes les lumieres
+		}
+
+		// (22/12/2026, rendu-tr-socle-30) L'ATLAS PLEIN SE PARTAGE PAR PRIORITE. Constate sur le banc de NKCraft a deux lampes : une
+		// ponctuelle prend six tuiles ; les deux lampes, premieres de la liste, avaient pris l'atlas et le SOLEIL, dernier, n'avait plus
+		// de cascade (« Atlas plein, skip cascade 0 pour light 2 ») : sans ombre, il traversait les murs et le sol devenait blanc.
+		// Desormais, si une lumiere n'a pas eu toute sa place, on recommence : les directionnelles d'abord, puis les autres par ce
+		// qu'elles comptent pour la vue (NkLumiereValeurPourVue, celle du budget d'ombres) ; chacune ENTIERE (toutes ses tuiles) ou pas
+		// du tout, a sa taille, sinon a la moitie, sinon au quart. Tant que tout tient, rien ne change (le premier essai, au bit).
+		void NkVirtualShadowMaps::AllocSlotsParPriorite(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 numLights) {
+			for (uint32 i = 0; i < kMaxLightsShadow; i++) {
+				mFirstSlotPerLight[i] = -1;
+				mSlotCountPerLight[i] = 0;
+			}
+			mPacker.Reset(mCfg.atlasSize, mCfg.atlasSize);
+			mActiveSlotCount = 0;
+			// l'ordre : les directionnelles, puis les autres par valeur decroissante (a valeur egale, l'ordre de la liste)
+			uint32 ordre[kMaxLightsShadow];
+			uint32 n = 0;
+			for (uint32 i = 0; i < numLights; i++)
+				if (lights[i].castShadow && lights[i].type == NkLightType::NK_DIRECTIONAL)
+					ordre[n++] = i;
+			const uint32 premiereLampe = n;
+			const NkVec3f oeil = mainCam.GetData().position;
+			for (uint32 i = 0; i < numLights; i++)
+				if (lights[i].castShadow && lights[i].type != NkLightType::NK_DIRECTIONAL) {
+					uint32 k = n++;
+					const float32 v = NkLumiereValeurPourVue(lights[i], oeil);
+					while (k > premiereLampe && NkLumiereValeurPourVue(lights[ordre[k - 1u]], oeil) < v) {
+						ordre[k] = ordre[k - 1u];
+						--k;
+					}
+					ordre[k] = i;
+				}
+			const uint32 tuilePoint = mCfg.pointFaceTile, tuileSpot = mCfg.spotTile, tuileCascade = mCfg.cascadeBaseTile;
+			uint32 privees = 0, reduites = 0;
+			mPleinTait = true;
+			for (uint32 k = 0; k < n; k++) {
+				const uint32 i = ordre[k];
+				bool placee = false;
+				for (uint32 r = 0; r < 3u && !placee; r++) {
+					const NkShadowAtlasPacker packerAvant = mPacker;
+					const uint32 slotsAvant = mActiveSlotCount;
+					const NkLightShadowCache cacheAvant = mLightCache[i];
+					mCfg.pointFaceTile = (tuilePoint >> r) > 64u ? (tuilePoint >> r) : 64u;
+					mCfg.spotTile = (tuileSpot >> r) > 64u ? (tuileSpot >> r) : 64u;
+					mCfg.cascadeBaseTile = (tuileCascade >> r) > 64u ? (tuileCascade >> r) : 64u;
+					mPlein = false;
+					AllocSlotsUne(mainCam, lights, i);
+					placee = !mPlein;
+					if (!placee) { // pas entiere : on la retire, et on essaie plus petit
+						mPacker = packerAvant;
+						mActiveSlotCount = slotsAvant;
+						mLightCache[i] = cacheAvant;
+						mFirstSlotPerLight[i] = -1;
+						mSlotCountPerLight[i] = 0;
+					} else if (r > 0u)
+						++reduites;
+				}
+				privees += placee ? 0u : 1u;
+			}
+			mCfg.pointFaceTile = tuilePoint;
+			mCfg.spotTile = tuileSpot;
+			mCfg.cascadeBaseTile = tuileCascade;
+			mPleinTait = false;
+			mPlein = true; // le bilan de l'image : l'atlas etait plein
+			if (privees != mPrioritePrivees || reduites != mPrioriteReduites) { // au journal quand le partage change
+				mPrioritePrivees = privees;
+				mPrioriteReduites = reduites;
+				logger.Info("[NkVSM] atlas plein : partage par priorite, {0} lumiere(s) reduite(s), {1} sans carte\n", reduites, privees);
+			}
 		}
 
 		// ---------------------------------------------------------------------

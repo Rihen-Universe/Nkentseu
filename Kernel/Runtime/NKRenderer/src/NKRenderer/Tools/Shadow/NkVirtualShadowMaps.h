@@ -318,6 +318,9 @@ namespace nkentseu {
 				void AllocSlotsDirectional(const NkCamera3D &mainCam, const NkLightDesc &light, uint32 lightIdx);
 				void AllocSlotsSpot(const NkLightDesc &light, uint32 lightIdx);
 				void AllocSlotsPoint(const NkLightDesc &light, uint32 lightIdx);
+				// (22/12/2026, rendu-tr-socle-30) une lumiere (le corps de l'ancienne boucle), et le partage de l'atlas plein par priorite
+				void AllocSlotsUne(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 i);
+				void AllocSlotsParPriorite(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 numLights);
 
 				// Helper : calcule splits CSM log+uniform blend.
 				void ComputeCascadeSplits(float32 nearP, float32 farP, float32 lambda, uint32 numCascades,
@@ -373,6 +376,10 @@ namespace nkentseu {
 				// Au moins une ombre figee ne correspond plus a la scene
 				// (recalcule par AllocSlotsForLights a chaque frame).
 				bool mPendingRecalc = false;
+				// (22/12/2026, rendu-tr-socle-30) une lumiere n'a pas eu toute sa place (AllocSlotsParPriorite) ; le partage en cours (les
+				// echecs y sont attendus : pas d'avertissement) ; le dernier partage dit au journal
+				bool mPlein = false, mPleinTait = false;
+				uint32 mPrioritePrivees = 0xFFFFFFFFu, mPrioriteReduites = 0xFFFFFFFFu;
 				uint32 mActiveSlotCount = 0;
 				int32 mFirstSlotPerLight[kMaxLightsShadow]; // -1 si pas de shadow
 				int32 mSlotCountPerLight[kMaxLightsShadow];

@@ -131,6 +131,24 @@ namespace nkentseu {
 			if (k < mGrille.luminaires.Size() && k < mLuminaires.Size())
 				mGrille.luminaires[k].intensity = mLuminaires[k].intensity * facteur;
 		}
+		// (22/12/2026, rendu-tr-socle-30) les luminaires allumes, en vraie lumiere (NkLoiLumiere.h, NkLumiereDeLuminaire) : le meme
+		// appel dans NKCraft (NkRealisteSuivreLumiere) et dans Noge (NkRenduNogeSuivreLumiere), juste apres ParImage
+		uint32 NkRrLumiereVive::AjouterLuminairesDirects(NkVector<NkLightDesc> &lumieres) const {
+			static int32 sCoupe = -1;
+			if (sCoupe < 0) {
+				const char *v = env::GetEnvVar("NK_LUMINAIRES_DIRECTS");
+				sCoupe = (v && v[0] == '0') ? 1 : 0;
+			}
+			if (!mArmee || sCoupe == 1)
+				return 0u;
+			uint32 n = 0;
+			for (usize k = 0; k < mGrille.luminaires.Size() && lumieres.Size() < 32u; ++k)
+				if (mGrille.luminaires[k].intensity > 0.f) {
+					lumieres.PushBack(NkLumiereDeLuminaire(mGrille.luminaires[k]));
+					++n;
+				}
+			return n;
+		}
 
 		NkRrLumiereVive::~NkRrLumiereVive() {
 			Attendre(); // rien de plus : a la fin du programme, le rendu n'est plus la (les textures partent avec lui)

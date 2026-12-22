@@ -68,5 +68,76 @@ namespace nkentseu {
 			}
 		}
 
+		// (22/12/2026, rendu-tr-socle-30) UN LUMINAIRE ALLUMÉ ÉCLAIRE AUSSI EN DIRECT ET PORTE SON OMBRE (Rodolf, 22/12 : « le cube a
+		// l'ombre meme si il devrai en avoir plusieurs en fonction de si il ya des lumieres ou pas dans la piece » ; arbitrage du
+		// coordinateur : son émissif reste pour l'aspect, il reçoit EN PLUS une vraie lumière). Avant, il n'allait que dans la grille
+		// et les sondes (kNkLoiLuminaire) : son rebond seul, ni direct ni ombre ; le traceur, lui, en reçoit les deux.
+		/// Au-delà de ce rayon (m), la source est trop grande pour une ombre nette (un ruban, un plafond lumineux) : pas de carte.
+		constexpr float32 kNkLuminaireRayonOmbreMax = 0.5f;
+		/// La vraie lumière d'un luminaire, de SA forme (ponctuelle, projecteur, panneau : le type que son créateur a posé) : la loi
+		/// physique, d'une puissance dont l'intensité (NkLumiereIntensite) vaut celle du luminaire, celle que la grille reçoit déjà (au
+		/// loin, (1-d/portée)²/(1+d²) et 1/d² se rejoignent : le direct et le rebond parlent de la même lampe). Elle porte son ombre ;
+		/// son rayon (`sourceRadius`, la taille de l'émetteur) écarte l'émetteur de sa propre carte (le plan proche, NkVirtualShadowMaps).
+		inline NkLightDesc NkLumiereDeLuminaire(const NkLightDesc &luminaire) {
+			NkLightDesc l = luminaire;
+			const float32 pi = 3.14159265f;
+			float32 k = 1.f;
+			if (l.type == NkLightType::NK_POINT)
+				k = 4.f * pi;
+			else if (l.type == NkLightType::NK_SPOT)
+				k = 2.f * pi * (1.f - math::NkCos(l.outerAngle * pi / 180.f)) + 1e-4f;
+			else if (l.type == NkLightType::NK_AREA) {
+				const float32 aire = l.areaWidth * l.areaHeight;
+				k = pi * (aire > 1e-4f ? aire : 1e-4f);
+			}
+			l.attenuationMode = kNkLoiPhysique;
+			l.intensity = luminaire.intensity * k;
+			l.castShadow = l.sourceRadius <= kNkLuminaireRayonOmbreMax;
+			return l;
+		}
+
+		/// LE BUDGET D'OMBRES (22/12/2026, rendu-tr-socle-30) : seules les `n` lumières qui comptent le plus pour la vue gardent leur
+		/// carte ; les autres éclairent sans ombre. Le soleil (une directionnelle) passe toujours d'abord ; une lampe vaut son intensité
+		/// (NkLumiereIntensite) par la luminance de sa couleur, sur le carré de sa distance à l'œil (borné à 0,5 m). Rien ne change tant
+		/// qu'il y a `n` ombres au plus. Rend le nombre de lumières privées de carte.
+		/// Ce qu'une lumière compte pour la vue (le budget d'ombres, et l'ordre du partage de l'atlas plein, NkVirtualShadowMaps).
+		inline float32 NkLumiereValeurPourVue(const NkLightDesc &l, const NkVec3f &oeil) {
+			if (l.type == NkLightType::NK_DIRECTIONAL)
+				return 3.0e38f;
+			const float32 dx = l.position.x - oeil.x, dy = l.position.y - oeil.y, dz = l.position.z - oeil.z;
+			const float32 d2 = dx * dx + dy * dy + dz * dz;
+			const float32 lum = 0.2126f * l.color.x + 0.7152f * l.color.y + 0.0722f * l.color.z;
+			return NkLumiereIntensite(l) * lum / (d2 > 0.25f ? d2 : 0.25f);
+		}
+		inline uint32 NkLumieresBudgetOmbres(NkVector<NkLightDesc> &lumieres, const NkVec3f &oeil, uint32 n) {
+			uint32 portees = 0;
+			for (usize i = 0; i < lumieres.Size(); ++i)
+				portees += lumieres[i].castShadow ? 1u : 0u;
+			if (portees <= n)
+				return 0u;
+			auto valeur = [&](const NkLightDesc &l) -> float32 { return NkLumiereValeurPourVue(l, oeil); };
+			// les `n` meilleures, une à une (quelques lumières : 32 au plus) ; à valeur égale, la première
+			bool garde[32] = {false};
+			for (uint32 k = 0; k < n; ++k) {
+				int32 meilleure = -1;
+				float32 vm = -1.f;
+				for (usize i = 0; i < lumieres.Size() && i < 32u; ++i)
+					if (lumieres[i].castShadow && !garde[i] && valeur(lumieres[i]) > vm) {
+						vm = valeur(lumieres[i]);
+						meilleure = (int32)i;
+					}
+				if (meilleure < 0)
+					break;
+				garde[meilleure] = true;
+			}
+			uint32 privees = 0;
+			for (usize i = 0; i < lumieres.Size(); ++i)
+				if (lumieres[i].castShadow && !(i < 32u && garde[i])) {
+					lumieres[i].castShadow = false;
+					++privees;
+				}
+			return privees;
+		}
+
 	} // namespace renderer
 } // namespace nkentseu

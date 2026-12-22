@@ -107,6 +107,10 @@ namespace nkentseu {
 				void Desarmer();
 				/// À chaque image, sur le fil de l'image, avant le rendu : `lumieres`, celles de l'image.
 				void ParImage(const NkVector<NkLightDesc> &lumieres);
+				/// (22/12/2026, rendu-tr-socle-30) APRÈS ParImage (la cuisson ne doit pas les voir deux fois) : chaque luminaire ALLUMÉ de la
+				/// grille armée rejoint `lumieres` en vraie lumière qui porte son ombre (NkLumiereDeLuminaire) ; un éteint, rien. 32 lumières au
+				/// plus (le tampon du rendu). Rend le nombre ajouté. NK_LUMINAIRES_DIRECTS=0 : aucun (l'avant, au bit : la contre-épreuve).
+				uint32 AjouterLuminairesDirects(NkVector<NkLightDesc> &lumieres) const;
 
 				/// LES DEUX REGLES D'UNE CUISSON, lisibles par un banc : les fils qu'elle prend sur `coeurs` (la moitie, et toujours
 				/// deux de libres, ceux de l'image), et le moment ou elle part (`depuisS` : depuis la derniere lancee).

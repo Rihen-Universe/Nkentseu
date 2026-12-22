@@ -2179,6 +2179,27 @@ namespace nkentseu {
 
 		void NkRender3D::BeginScene(const NkSceneContext &ctx) {
 			mCtx = ctx;
+			// (22/12/2026, rendu-tr-socle-30) LE BUDGET D'OMBRES (NkLoiLumiere.h, NkLumieresBudgetOmbres) : les N lumières qui
+			// comptent le plus pour la vue gardent leur carte, ici, avant que l'atlas et le tampon des lumières ne la lisent.
+			// NK_OMBRES_BUDGET=<n> (defaut 4 : le soleil et trois lampes) ; 32 : sans budget (l'avant).
+			{
+				static int32 sBudget = -1;
+				static uint32 sPriveesDites = 0xFFFFFFFFu;
+				if (sBudget < 0) {
+					const char *v = env::GetEnvVar("NK_OMBRES_BUDGET");
+					sBudget = 4;
+					if (v && v[0] >= '0' && v[0] <= '9') {
+						sBudget = 0;
+						for (const char *c = v; *c >= '0' && *c <= '9' && sBudget < 1000; ++c)
+							sBudget = sBudget * 10 + (*c - '0');
+					}
+				}
+				const uint32 privees = NkLumieresBudgetOmbres(mCtx.lights, mCtx.camera.GetData().position, (uint32)sBudget);
+				if (privees != sPriveesDites) { // au journal quand le nombre change, pas a chaque image
+					sPriveesDites = privees;
+					logger.Info("[ombres] budget {0} : {1} lumiere(s) sans carte sur {2}\n", sBudget, privees, (uint32)mCtx.lights.Size());
+				}
+			}
 			mInScene = true;
 			// TAA : une phase de jitter par FRAME (ici, pas dans UploadUBOs qui peut
 			// etre appele plusieurs fois — passe miroir — et jitterait alors chaque
