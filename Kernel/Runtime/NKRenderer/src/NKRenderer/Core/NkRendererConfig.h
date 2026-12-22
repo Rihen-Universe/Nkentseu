@@ -230,6 +230,21 @@ namespace nkentseu {
 				/// defaut : le calcul d'avant, au bit (PV3DE, NKCraft). NK_SSAO_CENTRE_TEXEL=1 ou 0, outil de mesure,
 				/// l'emporte (NkPostChoix.h).
 				bool ssaoCentreTexel = false;
+				/// @brief (22/12/2026, rendu-tr-socle-31) L'OMBRE DE CONTACT : la passe SSAO en mode « contact » (seuls
+				/// comptent les occludeurs qui font face au point ET sont au-dessus de lui, pp_ssao.frag.nksl), quand la SSAO
+				/// (ssao) est eteinte. Le trait sombre sous une boule posee, au traceur : la lumiere du ciel et des rebonds
+				/// qui ne passe plus pres du contact, que la grille de sondes, trop grossiere, ne porte pas. Faux ici (rien ne
+				/// change pour PV3DE, NogeDemo, l'ancien rendu) ; vrai dans la configuration commune (NkRrImageConfig : la vue
+				/// de NKCraft, Noge sous l'image commune) et dans la description de la scene (occlusion.contact). Quand ssao
+				/// est vraie, la SSAO l'emporte, au bit. NK_OMBRE_CONTACT=0 : l'avant, au bit (aucune passe ; NkPostChoix.h).
+				/// Les valeurs : mesurees contre le traceur (Tests\agents_14-10\ETAT_rendu-tr-socle-31.md).
+				bool contact = false;
+				/// Mesure (passage 4 de rendu-tr-socle-31, piece_a4 contre le traceur) : rayon 0,5 m et force 3 comblent 0,79
+				/// de l'ecart du sol sous la boule, l'image entiere bouge de +0,04/255, le bas de la boule ne bouge pas ;
+				/// force 4 : 1,00 mais l'image +0,07 ; rayon 0,8 ou 1 : trop sombre (1,67 ; 1,80) ; 0,15 m : rien (0,08).
+				float32 contactRayon = 0.5f;  // en METRES, comme ssaoRadius (0,15 en s31a)
+				float32 contactBiais = 0.01f; // en METRES, comme ssaoBias
+				float32 contactForce = 3.f;   // comme ssaoIntensity (1,5 en s31a)
 				bool hbao = false; // upgrade vers HBAO (qualite > SSAO)
 				// DOF
 				bool dof = false;

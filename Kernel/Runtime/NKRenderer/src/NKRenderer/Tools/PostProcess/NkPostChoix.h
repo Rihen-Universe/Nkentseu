@@ -96,5 +96,28 @@ namespace nkentseu {
 			return champConfig;
 		}
 
+		/**
+		 * @brief (22/12/2026, rendu-tr-socle-31) L'ombre de contact tourne-t-elle (NkPostConfig::contact) ? Jamais quand la
+		 * SSAO tourne : elle l'emporte, au bit.
+		 * @param texteVariable Le texte de NK_OMBRE_CONTACT (nullptr : absente) : « 0 » l'eteint (l'avant, au bit), « 1 »
+		 * l'allume ; tout autre texte est sans effet.
+		 * @param ssao NkPostConfig::ssao.
+		 * @param champConfig NkPostConfig::contact.
+		 */
+		inline bool NkOmbreContact(const char *texteVariable, bool ssao, bool champConfig) noexcept {
+			return !ssao && NkSsaoCentreTexel(texteVariable, champConfig);
+		}
+
+		/**
+		 * @brief (22/12/2026, rendu-tr-socle-31) Un reglage de l'ombre de contact : la variable de mesure (NK_OMBRE_CONTACT_RAYON,
+		 * _BIAIS, _FORCE : un reel positif ou nul) l'emporte sur le champ de la configuration.
+		 */
+		inline float32 NkOmbreContactReglage(const char *texteVariable, float32 champConfig) noexcept {
+			float32 v = 0.f;
+			if (texteVariable && texteVariable[0] && NkLireReelSigne(texteVariable, v) && v >= 0.f)
+				return v;
+			return champConfig;
+		}
+
 	} // namespace renderer
 } // namespace nkentseu

@@ -70,7 +70,14 @@ void main() {
     float radiusW   = pc.p0.z;
     float intensity = pc.p0.w;
     float ySign     = pc.p1.y;
-    float biasW     = pc.p1.z;
+    // float biasW     = pc.p1.z; // (avant rendu-tr-socle-31)
+    // (22/12/2026, rendu-tr-socle-31) L'OMBRE DE CONTACT (NkPostConfig::contact) : p1.z <= -1 la demande, biais = -p1.z - 1.
+    // Seuls comptent alors les occludeurs qui FONT FACE au point (le dessous d'une boule au-dessus du sol, une table) :
+    // poids clamp(-Nq.N) ; un mur perpendiculaire (les plis de la piece, le pied d'un cube) ne compte plus. Au traceur,
+    // une piece claire n'assombrit pas ses plis (les murs eclaires renvoient la lumiere) ; le dessous d'un objet, oui.
+    // p1.z >= 0 : la SSAO d'avant (poids 1, l'expression d'avant dans sa propre branche).
+    float contactOn = (pc.p1.z < -0.5) ? 1.0 : 0.0;
+    float biasW     = (contactOn > 0.5) ? (-pc.p1.z - 1.0) : pc.p1.z;
     float orthoOn   = pc.p1.w;
     // (trr21, D2) le centre du texel de profondeur, voir NkCentreTexel
     float centreOn  = (abs(pc.p1.x) > 1.5) ? 1.0 : 0.0;
@@ -158,7 +165,26 @@ void main() {
                 // du rayon monde, l'occludeur ne compte plus ; (1 - vv/r²)³
                 // vaut 1 au contact, donc l'échelle d'Alchemy reste celle-ci.
                 float fen = max(1.0 - vv / (radiusW * radiusW), 0.0);
-                occ += fen * fen * fen * max(vn, 0.0) / (vv + 1e-4);
+                if (contactOn > 0.5) {
+                    // (rendu-tr-socle-31) la normale de l'occludeur, par ses voisins de droite et du haut (tournee vers
+                    // l'observateur, comme N) ; degeneree : il ne compte pas
+                    vec2 uvQR = NkCentreTexel(uvS + stepU, tailleP, centreOn);
+                    vec2 uvQU = NkCentreTexel(uvS + stepV, tailleP, centreOn);
+                    vec3 cq = cross(NkWorldPos(uvQR, texture(uDepth, uvQR).r, ySign) - Q,
+                                    NkWorldPos(uvQU, texture(uDepth, uvQU).r, ySign) - Q);
+                    float lq = length(cq);
+                    vec3 toEyeQ = mix(pc.camPos.xyz - Q, -pc.camFwd.xyz, orthoOn);
+                    vec3 Nq = (lq > 1e-12) ? cq / lq : N;
+                    if (dot(Nq, toEyeQ) < 0.0) Nq = -Nq;
+                    float face = (lq > 1e-12) ? clamp(-dot(Nq, N), 0.0, 1.0) : 0.0;
+                    // (s31c) et seulement s'il est AU-DESSUS du point (monde Y en haut, rampe de 2 cm) : il cache le
+                    // ciel et les lampes. Le sol sous une boule ne l'assombrit pas : au traceur, il l'eclaire (rebond).
+                    // occ += face * fen * fen * fen * max(vn, 0.0) / (vv + 1e-4); // (s31b)
+                    float dessus = clamp((Q.y - P.y) * 50.0, 0.0, 1.0);
+                    occ += face * dessus * fen * fen * fen * max(vn, 0.0) / (vv + 1e-4);
+                } else {
+                    occ += fen * fen * fen * max(vn, 0.0) / (vv + 1e-4);
+                }
             }
         }
     }

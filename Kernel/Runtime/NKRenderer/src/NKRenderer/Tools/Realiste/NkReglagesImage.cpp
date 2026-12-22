@@ -55,7 +55,8 @@ namespace nkentseu {
 
 			// ── TOUS LES CHAMPS, UNE SEULE LISTE : l'ecriture, la lecture, la comparaison et le banc la parcourent.
 			// Un champ ajoute a l'une des structures du moteur : l'ajouter ici (les deux tailles ci-dessous le rappellent).
-			static_assert(sizeof(NkPostConfig) == 164u, "NkPostConfig a change : ajouter le champ a ChampsImage, puis cette taille");
+			// static_assert(sizeof(NkPostConfig) == 164u, ...) avant rendu-tr-socle-31 (+ contact et ses trois reels : 180)
+			static_assert(sizeof(NkPostConfig) == 180u, "NkPostConfig a change : ajouter le champ a ChampsImage, puis cette taille");
 			static_assert(sizeof(NkSkyParams) == 224u, "NkSkyParams a change : ajouter le champ a ChampsImage, puis cette taille");
 			template <typename F, typename E> void Enumere(F &f, const char *nom, E &e) {
 				int32 v = (int32)e;
@@ -149,6 +150,11 @@ namespace nkentseu {
 				Entier32(f, "occlusion.echantillons", p.ssaoSamples);
 				f.Oui("occlusion.centre_texel", p.ssaoCentreTexel);
 				f.Oui("occlusion.hbao", p.hbao);
+				// (22/12/2026, rendu-tr-socle-31) l'ombre de contact (NkPostConfig::contact) ; absente du fichier : le defaut commun
+				f.Oui("occlusion.contact", p.contact);
+				f.Reels("occlusion.contact_rayon", &p.contactRayon, 1);
+				f.Reels("occlusion.contact_biais", &p.contactBiais, 1);
+				f.Reels("occlusion.contact_force", &p.contactForce, 1);
 				f.Oui("champ.actif", p.dof);
 				f.Reels("champ.distance", &p.dofFocusDist, 1);
 				f.Reels("champ.ouverture", &p.dofAperture, 1);
@@ -364,6 +370,9 @@ namespace nkentseu {
 			cfg.Enable(NK_SS_OFFSCREEN);
 			cfg.postProcess.ssao = false;
 			cfg.postProcess.ssaoCentreTexel = true;
+			// (22/12/2026, rendu-tr-socle-31) l'ombre de contact sous les objets poses (NkPostConfig::contact) : la SSAO a petit
+			// rayon, la SSAO restant eteinte ; NK_OMBRE_CONTACT=0 : l'avant, au bit
+			cfg.postProcess.contact = true;
 			cfg.postProcess.bloom = false;
 			cfg.postProcess.taa = true;
 			cfg.postProcess.ssrBasculable = true;
@@ -387,6 +396,9 @@ namespace nkentseu {
 			// sous 5 cm, le disque d'ecran de l'occlusion tombe sous le texel : du bruit
 			p.ssaoRadius = Borne(p.ssaoRadius, 0.05f, 10.f);
 			p.ssaoIntensity = Borne(p.ssaoIntensity, 0.f, 4.f);
+			p.contactRayon = Borne(p.contactRayon, 0.05f, 1.f); // (rendu-tr-socle-31) une ombre de CONTACT : un metre au plus
+			p.contactBiais = Borne(p.contactBiais, 0.f, 0.2f);
+			p.contactForce = Borne(p.contactForce, 0.f, 8.f);
 			p.vignetteIntens = Borne(p.vignetteIntens, 0.f, 1.f);
 			p.autoExposureStrength = Borne(p.autoExposureStrength, 0.f, 1.f);
 			p.autoExposureKey = Borne(p.autoExposureKey, 0.01f, 1.f);
@@ -560,6 +572,7 @@ namespace nkentseu {
 			if (n != NkRrNiveauImage::Telephone)
 				return;
 			d.post.bloom = false;
+			d.post.contact = false; // (rendu-tr-socle-31) la passe de l'ombre de contact coute celle de la SSAO
 			d.post.taa = false;
 			d.post.fxaa = true;
 			d.ombres.qualite = d.ombres.qualite > 2 ? 2 : d.ombres.qualite;

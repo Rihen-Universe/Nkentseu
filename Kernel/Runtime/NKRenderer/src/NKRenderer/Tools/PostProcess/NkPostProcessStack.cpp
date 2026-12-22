@@ -1743,6 +1743,22 @@ void main() {
 			pc.p1[1] = isDX ? +1.f : -1.f;
 			pc.p1[2] = mCfg.ssaoBias > 0.f ? mCfg.ssaoBias : 0.025f;
 			pc.p1[3] = frame.ortho ? 1.f : 0.f;
+			// (22/12/2026, rendu-tr-socle-31) L'OMBRE DE CONTACT (NkPostConfig::contact) : la meme passe, a ses propres rayon,
+			// biais et force, quand la SSAO est eteinte (la passe ne tourne alors que pour elle : NkRendererImpl, hasSSAO).
+			// La SSAO allumee garde ses valeurs, au bit. NK_OMBRE_CONTACT_RAYON, _BIAIS, _FORCE : les leviers de la mesure.
+			if (NkOmbreContact(env::GetEnvVar("NK_OMBRE_CONTACT"), mCfg.ssao, mCfg.contact)) {
+				const float32 r = NkOmbreContactReglage(env::GetEnvVar("NK_OMBRE_CONTACT_RAYON"), mCfg.contactRayon);
+				pc.p0[2] = r > 0.01f ? r : 0.01f;
+				pc.p0[3] = NkOmbreContactReglage(env::GetEnvVar("NK_OMBRE_CONTACT_FORCE"), mCfg.contactForce);
+				// pc.p1[2] = NkOmbreContactReglage(env::GetEnvVar("NK_OMBRE_CONTACT_BIAIS"), mCfg.contactBiais); // (s31a)
+				// (s31b) p1.z <= -1 : le mode « contact » du shader (pp_ssao.frag.nksl : seuls les occludeurs qui font face
+				// comptent ; la SSAO generique assombrissait tous les plis de la piece, que le traceur n'assombrit pas)
+				pc.p1[2] = -1.f - NkOmbreContactReglage(env::GetEnvVar("NK_OMBRE_CONTACT_BIAIS"), mCfg.contactBiais);
+				// NK_OMBRE_CONTACT_FACE=0 : le poids 1 (la SSAO a petit rayon de s31a), outil de mesure
+				const char *face = env::GetEnvVar("NK_OMBRE_CONTACT_FACE");
+				if (face && face[0] == '0' && face[1] == '\0')
+					pc.p1[2] = -pc.p1[2] - 1.f;
+			}
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
 
 			cmd->Draw(3, 1, 0, 0);

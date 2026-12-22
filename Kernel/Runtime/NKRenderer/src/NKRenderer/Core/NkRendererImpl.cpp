@@ -15,6 +15,7 @@
 #include "NKPlatform/NkEnv.h" // (12/11) NK_MSAA
 #include "NKRenderer/Tools/PostProcess/NkTAAVersion.h" // (17/11) historique du TAA : RGBA16F (v2) / RGBA8 (v1)
 #include "NKRenderer/Tools/PostProcess/NkLireReel.h"	 // (02/12/2026, trr20) les reglages des reflets, sans atof
+#include "NKRenderer/Tools/PostProcess/NkPostChoix.h" // (22/12/2026, rendu-tr-socle-31) l'ombre de contact : NkOmbreContact
 #include "NKRenderer/Tools/PostProcess/NkSsrDecision.h" // (02/12/2026, trr20) la decision des reflets (Vulkan, DX11)
 #include "NKRenderer/Tools/PostProcess/NkFilmRendu.h" // (19/11, trr10) le mode film : la moyenne des sous-images en HDR
 #include <cstdlib>			 // getenv (NK_FPS_CAP)
@@ -1660,8 +1661,14 @@ namespace nkentseu {
 			// Le tonemap multiplie HDR par le SSAO factor avant ACES.
 			NkGraphResId ssaoTex = NK_INVALID_RES_ID;
 			NkGraphResId ssaoBlurredTex = NK_INVALID_RES_ID;
-			const bool hasSSAO =
-				has3D && hasPP && mPostProcess && mCfg.postProcess.ssao && mainDepth != NK_INVALID_RES_ID;
+			// const bool hasSSAO =
+			// 	has3D && hasPP && mPostProcess && mCfg.postProcess.ssao && mainDepth != NK_INVALID_RES_ID; // (avant rendu-tr-socle-31)
+			// (22/12/2026, rendu-tr-socle-31) L'OMBRE DE CONTACT fait tourner la meme passe, a petit rayon, quand la SSAO est
+			// eteinte (NkPostConfig::contact, NkPostChoix.h) ; NK_OMBRE_CONTACT=0 : pas de passe, le graphe d'avant, au bit.
+			const bool ombreContact =
+				NkOmbreContact(env::GetEnvVar("NK_OMBRE_CONTACT"), mCfg.postProcess.ssao, mCfg.postProcess.contact);
+			const bool hasSSAO = has3D && hasPP && mPostProcess && (mCfg.postProcess.ssao || ombreContact) &&
+								 mainDepth != NK_INVALID_RES_ID;
 			if (hasSSAO) {
 				uint32 sw = RenduW() / 2 ? RenduW() / 2 : 1;
 				uint32 sh = RenduH() / 2 ? RenduH() / 2 : 1;
@@ -2805,7 +2812,8 @@ namespace nkentseu {
 			// On compare l'ACTIVATION, pas la valeur : passer la force de 0,5 a
 			// 0,6 ne change aucune passe.
 			const bool autoChanged = old.AutoExposureRequested() != pp.AutoExposureRequested();
-			if (old.ssao != pp.ssao || old.bloom != pp.bloom || old.fxaa != pp.fxaa ||
+			// (22/12/2026, rendu-tr-socle-31) old.contact : l'ombre de contact ajoute la passe SSAO, comme la SSAO
+			if (old.ssao != pp.ssao || old.contact != pp.contact || old.bloom != pp.bloom || old.fxaa != pp.fxaa ||
 				old.toneMapping != pp.toneMapping || old.aces != pp.aces || old.taa != pp.taa ||
 				autoChanged) {
 				mPostGraphDirty = true;
