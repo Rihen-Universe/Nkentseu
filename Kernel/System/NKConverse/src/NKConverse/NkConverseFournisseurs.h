@@ -159,6 +159,10 @@ namespace nkentseu::converse {
 			/// (16/12/2026, nkcraft-textures-4) Ollama : combien de couches du modele vont sur la carte (options.num_gpu). < 0 :
 			/// non envoye, le service decide ; 0 : tout au processeur (la carte est prise par un rendu). Il ne s'enregistre pas.
 			nkentseu::int32 couchesCarte = -1;
+			/// (22/12/2026, nkagency-27) NK_ANTHROPIC : le secret est un JETON de la console (rendu par l'outil officiel « ant »,
+			/// NkConverseAnt.h) et part en « Authorization: Bearer <jeton> », jamais en « x-api-key ». Faux (le défaut) : une clé
+			/// d'API, en « x-api-key », comme avant. Il ne s'enregistre pas (rien ne change pour les autres applications).
+			bool jetonBearer = false;
 
 			/// L'invite quitte-t-elle CE PC ? Un Ollama sur un autre PC du reseau :
 			/// oui -- vers la maison, mais elle part. Le panneau le dit (orange).
@@ -1630,8 +1634,11 @@ namespace nkentseu::converse {
 		inline void EntetesCle(const NkReglagesFournisseur &r, const NkString &cle, NkRequeteHttpIA &rq) {
 			if (r.genre == NkGenreFournisseur::NK_ANTHROPIC) {
 				NkEnteteIA k;
-				k.cle = NkString("x-api-key");
-				k.valeur = cle;
+				// (22/12/2026, nkagency-27) un jeton de la console (« ant ») part en Bearer ; une clé d'API, en x-api-key. Avant :
+				// k.cle = NkString("x-api-key");
+				// k.valeur = cle;
+				k.cle = NkString(r.jetonBearer ? "Authorization" : "x-api-key");
+				k.valeur = r.jetonBearer ? NkString("Bearer ") + cle : cle;
 				rq.entetes.PushBack(k);
 				NkEnteteIA v;
 				v.cle = NkString("anthropic-version");

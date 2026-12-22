@@ -51,10 +51,17 @@ namespace nkentseu::converse {
 					NkString nom;
 					bool outils = true;
 					bool vision = false; ///< (16/12/2026) la capacite « vision » de /api/show
+					/// (22/12/2026, nkagency-27) la taille et la quantification que /api/tags dit de CE modele. Avant : « 7.6B » et
+					/// « Q4_K_M » pour tous (d'ou « 7.6B · Q4_K_M » sur chaque ligne des vues) ; le defaut reste celui d'avant.
+					NkString parametres = NkString("7.6B");
+					NkString quantif = NkString("Q4_K_M");
 			};
 			struct Tour {
 					nkentseu::NkVector<NkString> morceaux;
 					nkentseu::NkVector<NkAppelOutil> appels;
+					/// (22/12/2026, nkagency-27) Anthropic : le tour finit par « stop_reason: refusal » (un refus des garde-fous du
+					/// modele, HTTP 200), apres les morceaux eventuels
+					bool refus = false;
 			};
 
 			nkentseu::NkVector<Modele> modeles;
@@ -165,6 +172,18 @@ namespace nkentseu::converse {
 					t += mChemins[i] + "\n";
 				return t;
 			}
+			/// (22/12/2026, nkagency-27) Les en-tetes de chaque requete recue, dans l'ordre : « METHODE /chemin », puis une ligne
+			/// par en-tete (« \r\nnom: valeur »), les requetes separees par « \n==== ». Le banc y lit ce qui est REELLEMENT parti
+			/// (« Authorization: Bearer », aucun « x-api-key »).
+			NkString Entetes() {
+				threading::NkLockGuard g(mVerrou);
+				NkString t;
+				for (nkentseu::usize i = 0; i < mEntetes.Size(); ++i)
+					t += mEntetes[i] + "\n====\n";
+				return t;
+			}
+			/// (22/12/2026, nkagency-27) Vrai : /v1/messages exige l'en-tete « anthropic-version » (400 sinon), comme le vrai.
+			bool exigerVersion = false;
 			/// (22/12/2026, nkagency-26) Les noms des modeles encore servis (apres un DELETE /api/delete), separes par « , ».
 			NkString NomsModeles() {
 				threading::NkLockGuard g(mVerrou);
@@ -183,6 +202,7 @@ namespace nkentseu::converse {
 			nkentseu::NkVector<Tour> mTours;
 			nkentseu::NkVector<NkString> mCorps;
 			nkentseu::NkVector<NkString> mChemins;
+			nkentseu::NkVector<NkString> mEntetes; ///< (22/12/2026, nkagency-27) « METHODE /chemin » puis les en-tetes recus
 			nkentseu::uint32 mNumeroAppel = 0u;
 
 			void Boucle() {
@@ -335,6 +355,13 @@ namespace nkentseu::converse {
 				{
 					threading::NkLockGuard g(mVerrou);
 					mChemins.PushBack(methode + " " + chemin);
+					mEntetes.PushBack(methode + " " + chemin + entetes); // (22/12/2026, nkagency-27) les en-tetes recus
+				}
+				// (22/12/2026, nkagency-27) Comme le vrai service : /v1/messages sans « anthropic-version » est refuse (400).
+				if (exigerVersion && chemin.StartsWith("/v1/messages") && Entete(entetes, "anthropic-version").Empty()) {
+					Repondre(s, 400u, "application/json",
+							 NkString("{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"}}"));
+					return;
 				}
 
 				// ── LES CLES ──
@@ -365,8 +392,14 @@ namespace nkentseu::converse {
 						NkJsonChaine(modeles[i].nom, j);
 						j.Append(",\"model\":");
 						NkJsonChaine(modeles[i].nom, j);
-						j.Append(",\"size\":4683087332,\"details\":{\"family\":\"qwen2\",\"parameter_size\":\"7.6B\","
-								 "\"quantization_level\":\"Q4_K_M\"}}");
+						// (22/12/2026, nkagency-27) la taille et la quantification de CE modele. Avant, pour tous :
+						// j.Append(",\"size\":4683087332,\"details\":{\"family\":\"qwen2\",\"parameter_size\":\"7.6B\","
+						// 		 "\"quantization_level\":\"Q4_K_M\"}}");
+						j.Append(",\"size\":4683087332,\"details\":{\"family\":\"qwen2\",\"parameter_size\":");
+						NkJsonChaine(modeles[i].parametres, j);
+						j.Append(",\"quantization_level\":");
+						NkJsonChaine(modeles[i].quantif, j);
+						j.Append("}}");
 					}
 					j.Append("]}");
 					Repondre(s, 200u, "application/json", aere ? Aerer(j) : j);
@@ -582,8 +615,10 @@ namespace nkentseu::converse {
 					}
 				}
 				NkString md("event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"");
-				md.Append(t.appels.Empty() ? "end_turn" : "tool_use");
-				md.Append("\"},\"usage\":{\"output_tokens\":24}}\n\n");
+				// (22/12/2026, nkagency-27) un refus des garde-fous : HTTP 200, « stop_reason: refusal » et ses details
+				md.Append(t.refus ? "refusal\",\"stop_details\":{\"type\":\"refusal\",\"category\":\"cyber\",\"explanation\":\"banc\"}"
+								  : (t.appels.Empty() ? "end_turn\"" : "tool_use\""));
+				md.Append("},\"usage\":{\"output_tokens\":24}}\n\n");
 				Morceau(s, md);
 				Morceau(s, NkString("event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"));
 				FinFlux(s);
