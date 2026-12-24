@@ -97,6 +97,35 @@ def _is_template_specialization(cursor):
             and "<" in (cursor.displayname or ""))
 
 
+def _file_lines(path):
+    """
+    @brief Lignes d'un fichier source, lues une fois et gardées.
+    @param path Chemin du fichier.
+    @return Liste des lignes (vide si le fichier est illisible).
+    """
+    if path not in _FILE_LINES:
+        try:
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                _FILE_LINES[path] = handle.read().splitlines()
+        except OSError:
+            _FILE_LINES[path] = []
+    return _FILE_LINES[path]
+
+
+def _starts_with_friend(cursor):
+    """
+    @brief Vrai si la ligne de la déclaration porte le mot `friend` avant son nom.
+    @param cursor Curseur d'une classe ou d'une structure.
+    @return Booléen.
+    """
+    lines = _file_lines(cursor.location.file.name)
+    index = cursor.location.line - 1
+    if not 0 <= index < len(lines):
+        return False
+    before_name = lines[index][:max(cursor.location.column - 1, 0)]
+    return re.search(r"\bfriend\b", before_name) is not None
+
+
 def _documented_across_directives(cursor):
     """
     @brief Vrai si un commentaire de documentation suit la déclaration sur sa dernière ligne
@@ -110,14 +139,7 @@ def _documented_across_directives(cursor):
     @param cursor Curseur de la déclaration.
     @return Booléen.
     """
-    path = cursor.location.file.name
-    if path not in _FILE_LINES:
-        try:
-            with open(path, encoding="utf-8", errors="replace") as handle:
-                _FILE_LINES[path] = handle.read().splitlines()
-        except OSError:
-            _FILE_LINES[path] = []
-    lines = _FILE_LINES[path]
+    lines = _file_lines(cursor.location.file.name)
 
     # Commentaire de fin de ligne (`using u8 = nk_uint8; ///< ...`) : Doxygen l'attache à la
     # déclaration qu'il suit ; libclang seulement pour les champs et les énumérateurs.
@@ -177,6 +199,22 @@ def is_public_api(cursor, kind):
     # Une spécialisation de modèle (`template <> struct NkIsPointer<T *>`) et ses membres
     # suivent la documentation du modèle principal : on ne les compte pas à part.
     if _is_template_specialization(cursor) or _is_template_specialization(cursor.semantic_parent):
+        return False
+
+    # Une redéfinition (`override` ou `final`) hérite de la documentation de la méthode de base,
+    # comme le fait Doxygen : seule la méthode de base doit être documentée.
+    if cursor.kind in (cindex.CursorKind.CXX_METHOD, cindex.CursorKind.DESTRUCTOR) and any(
+            child.kind in (cindex.CursorKind.CXX_OVERRIDE_ATTR, cindex.CursorKind.CXX_FINAL_ATTR)
+            for child in cursor.get_children()):
+        return False
+
+    # Une méthode supprimée (`= delete`) ne s'appelle pas : ce n'est pas de l'interface
+    # (le commentaire ordinaire qui la précède dit déjà pourquoi elle est interdite).
+    if cursor.kind in (cindex.CursorKind.CXX_METHOD, cindex.CursorKind.CONSTRUCTOR) and cursor.is_deleted_method():
+        return False
+
+    # Une déclaration d'amitié (`friend class NkWeakPtr<T>;`) n'est pas un type de plus.
+    if kind in ("class", "struct") and _starts_with_friend(cursor):
         return False
 
     parent = cursor.semantic_parent
