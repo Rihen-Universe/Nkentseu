@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_chemins_accentues.cpp — NKFileSystem sur un chemin ACCENTUE (22/10).
+// test_accented_paths.cpp — NKFileSystem sur un chemin ACCENTUE (22/10).
 //
 // Le contrat du moteur : un chemin `const char*` est en UTF-8. Sous Windows, les API « A » (GetFileAttributesA,
 // CreateDirectoryA, FindFirstFileA...) le lisaient dans la page de code locale : un dossier « Été 2026 » etait

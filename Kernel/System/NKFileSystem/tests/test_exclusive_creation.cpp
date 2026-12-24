@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_creation_exclusive.cpp — NkFileCreateExclusive (11/12/2026).
+// test_exclusive_creation.cpp — NkFileCreateExclusive (11/12/2026).
 //
 // Ce que le banc éprouve :
 //   1. un nom libre est créé, son contenu écrit à l'octet près (une fin de ligne LF reste LF, même sous Windows) ;

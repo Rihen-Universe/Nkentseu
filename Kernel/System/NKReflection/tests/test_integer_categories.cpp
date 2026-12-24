@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// Kernel/System/NKReflection/tests/test_categories_entieres.cpp
+// Kernel/System/NKReflection/tests/test_integer_categories.cpp
 // =============================================================================
 // (26/11/2026, ecs-std-3) `char`, `long` et `unsigned long` tombaient en NK_CLASS
 // (DetermineCategory ne connaissait que les alias nk_int*, et nk_int8 est

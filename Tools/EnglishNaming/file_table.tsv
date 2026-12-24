@@ -11,3 +11,8 @@ NKLogger	Kernel/System/NKLogger/tests/test_exemples_documentation.cpp	Kernel/Sys
 NKThreading	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	Kernel/System/NKThreading/tests/test_umbrella_header.cpp		Kernel/System/NKThreading	un homonyme existe dans NKSerialization : formes courtes limitées au module
 NKThreading	Kernel/System/NKThreading/tests/test_future_fils.cpp	Kernel/System/NKThreading/tests/test_future_threads.cpp			suite NKThreadingFutureThreads
 NKThreading	Kernel/System/NKThreading/tests/test_future_seul.cpp	Kernel/System/NKThreading/tests/test_future_standalone.cpp			suite NKThreadingFutureStandalone
+NKReflection	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	Kernel/System/NKReflection/tests/test_integer_categories.cpp			
+NKReflection	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	Kernel/System/NKReflection/tests/test_class_method.cpp			
+NKReflection	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	Kernel/System/NKReflection/tests/test_generated_reflection.cpp			
+NKFileSystem	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	Kernel/System/NKFileSystem/tests/test_accented_paths.cpp			
+NKFileSystem	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	Kernel/System/NKFileSystem/tests/test_exclusive_creation.cpp			
