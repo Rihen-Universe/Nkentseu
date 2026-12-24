@@ -3,6 +3,7 @@
 
 /**
  * @file NkGuiEvenements.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les événements : quand un `behavior` se déclenche.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-evenements.md
  * @ingroup NKGui
@@ -16,6 +17,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @enum NkGuiEvent
 		 * @brief Événement qui déclenche un comportement d'un document .nkgui (`Aucun` : le comportement passe à
 		 * chaque image).
 		 */
@@ -157,6 +159,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiEventHasSources
 		 * @brief Vrai si l'événement a une source aujourd'hui. Les autres sont reconnus,
 		 * comptés, et ne se déclenchent pas — ce n'est pas la même chose qu'un
 		 * mot inconnu, et les deux compteurs sont séparés pour cette raison.
@@ -200,6 +203,7 @@ namespace nkentseu {
 		} // namespace detail
 
 		/**
+		 * @fn NkGuiEventFromName
 		 * @brief Lit un nom d'événement écrit dans un document.
 		 * @param n Le nom ; vide : NkGuiEvent::NK_GuiEvent_None.
 		 * @return L'événement reconnu.
@@ -266,6 +270,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiEventName
 		 * @brief Le nom d'un événement, pour les traces et les relevés.
 		 * @param e L'événement.
 		 * @return Son nom, une chaîne statique (« (chaque image) » pour `Aucun`).
@@ -338,6 +343,7 @@ namespace nkentseu {
 		//  CE QUI S'EST PRODUIT PENDANT UNE IMAGE
 		// =====================================================================
 		/**
+		 * @class NkGuiEventLog
 		 * @brief ⚠️ IL SE VIDE À CHAQUE IMAGE, ET C'EST LE POINT. Un événement est un
 		 *    FAIT DATÉ : le garder d'une image sur l'autre rejouerait le
 		 *    comportement indéfiniment — c'est-à-dire exactement le défaut que
@@ -346,6 +352,7 @@ namespace nkentseu {
 		class NkGuiEventLog {
 			public:
 				/**
+				 * @struct Done
 				 * @brief Un fait de l'image : quel événement, et sur quel widget.
 				 */
 				struct Done {
@@ -354,6 +361,7 @@ namespace nkentseu {
 				};
 
 				/**
+				 * @fn Clear
 				 * @brief Oublie les faits de l'image (à chaque image).
 				 */
 				void Clear() noexcept {
@@ -361,6 +369,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Note
 				 * @brief Note qu'un événement s'est produit sur un widget à cette image.
 				 * @param what L'événement ; `Aucun` est ignoré.
 				 * @param who L'identifiant du widget ; vide : ignoré.
@@ -375,6 +384,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn HasTriggered
 				 * @brief Indique si un événement s'est produit sur un widget à cette image.
 				 * @param what L'événement.
 				 * @param who L'identifiant du widget.
@@ -389,6 +399,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Count
 				 * @brief Nombre de faits notés à cette image.
 				 * @return Le nombre de faits.
 				 */
@@ -404,6 +415,7 @@ namespace nkentseu {
 		//  LA MÉMOIRE DES VALEURS — `Changed` n'a pas d'autre source
 		// =====================================================================
 		/**
+		 * @class NkGuiValueMemory
 		 * @brief NKGui ne dit pas « cette valeur vient de changer » : elle dit ce
 		 * qu'elle vaut. `Changed` se DÉDUIT donc d'une comparaison avec l'image
 		 * précédente, et il faut bien la garder quelque part.
@@ -417,6 +429,7 @@ namespace nkentseu {
 		class NkGuiValueMemory {
 			public:
 				/**
+				 * @struct Value
 				 * @brief La dernière valeur vue d'un widget, par sa clé : booléen, nombre et texte.
 				 */
 				struct Value {
@@ -428,6 +441,7 @@ namespace nkentseu {
 				};
 
 				/**
+				 * @fn Compare
 				 * @brief Compare et met à jour. Rend vrai si la valeur a CHANGÉ (donc
 				 * jamais au premier passage).
 				 * @param key La clé du widget.
@@ -456,6 +470,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Forget
 				 * @brief Oublie toutes les valeurs retenues.
 				 */
 				void Forget() noexcept {
@@ -489,6 +504,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiEventsReport
 		 * @brief Ce que la couche d'événements a fait pendant une image.
 		 */
 		struct NkGuiEventsReport {

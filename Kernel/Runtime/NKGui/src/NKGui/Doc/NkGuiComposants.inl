@@ -4,6 +4,7 @@
 
 /**
  * @file NkGuiComposants.inl
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le développement des composants, et les trois refus qu'il sait dire.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
  * @ingroup NKGui

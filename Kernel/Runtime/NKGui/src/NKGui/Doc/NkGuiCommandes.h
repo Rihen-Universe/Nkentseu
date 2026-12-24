@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiCommandes.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les commandes : le document est la source du libellé et du raccourci de chaque commande.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-catalogue-commandes.md
  * @ingroup NKGui
@@ -19,6 +20,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @struct NkGuiNamedCommand
 		 * @brief Une commande telle que le DOCUMENT la décrit, prête à être enregistrée.
 		 */
 		struct NkGuiNamedCommand {
@@ -30,6 +32,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiShortcutCanFire
 		 * @brief Ce que le comparateur de la coquille sait reconnaître : `Ctrl+X` ou
 		 * `Ctrl+Shift+X`, X d'UN caractère. Tout le reste s'affiche et ne part pas.
 		 *
@@ -65,6 +68,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiNormalizedShortcut
 		 * @brief « Maj » → « Shift », en un seul site. Rend la chaîne telle quelle si elle
 		 * n'en contient pas.
 		 * @param s Le raccourci tel qu'écrit dans le document.
@@ -89,6 +93,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @struct NkGuiCommandsReport
 		 * @brief Ce que l'énumération a vu — pour qu'un banc puisse juger, et pour qu'un
 		 * rejet ne soit jamais silencieux.
 		 */
@@ -183,6 +188,7 @@ namespace nkentseu {
 		} // namespace detail
 
 		/**
+		 * @fn NkGuiEnumerateCommands
 		 * @brief Énumère les commandes que le DOCUMENT décrit : une par entrée de menu
 		 * active dont l'identifiant est servi par la table d'actions.
 		 *

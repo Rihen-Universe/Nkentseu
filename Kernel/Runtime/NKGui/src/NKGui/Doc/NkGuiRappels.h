@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiRappels.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La table des rappels : un nom donne un appelable, par-dessus le point d'entrée des `Callback`.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-rappels.md
  * @ingroup NKGui
@@ -22,6 +23,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @class NkGuiCallbacks
 		 * @brief La table `nom -> appelable` que l'hôte pose devant l'évaluateur.
 		 *
 		 * ⚠️ ELLE APPARTIENT À L'HÔTE, ET L'ÉVALUATEUR N'EN GARDE QU'UN POINTEUR
@@ -40,6 +42,7 @@ namespace nkentseu {
 		class NkGuiCallbacks {
 			public:
 				/**
+				 * @typedef Callback
 				 * @brief La signature d'un rappel. L'appel porte son nom, le comportement
 				 * d'où il part et jusqu'à quatre arguments déjà évalués.
 				 */
@@ -62,6 +65,7 @@ namespace nkentseu {
 				NkString lastWithoutRecipient;
 
 				/**
+				 * @fn Clear
 				 * @brief Débranche tous les rappels.
 				 */
 				void Clear() noexcept {
@@ -73,6 +77,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Count
 				 * @brief Nombre de noms branchés.
 				 * @return Le nombre de branchements.
 				 */
@@ -81,6 +86,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ResetCallCounters
 				 * @brief Remet à zéro les compteurs d'APPEL, sans toucher aux
 				 * branchements. À appeler par image, comme
 				 * `NkGuiExecution::ReinitialiserCompteurs`.
@@ -97,6 +103,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Connect
 				 * @brief Branche `f` sur le nom `nom`. Rend faux si la table est pleine —
 				 * et le compte, plutôt que d'écraser un voisin en silence.
 				 * @param name Le nom du rappel ; un nom déjà branché est remplacé.
@@ -122,6 +129,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Disconnect
 				 * @brief Retire le branchement de `nom`. Rend faux s'il n'y en avait pas —
 				 * « rien à retirer » et « retiré » sont deux réponses distinctes.
 				 * @param name Le nom du rappel.
@@ -144,6 +152,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsConnected
 				 * @brief Indique si un nom est branché.
 				 * @param name Le nom du rappel.
 				 * @return Vrai s'il est dans la table.
@@ -153,6 +162,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Serve
 				 * @brief Sert un appel. Rend faux quand personne n'a pris la charge — et
 				 * l'a déjà COMPTÉ et NOMMÉ avant de rendre.
 				 * @param a L'appel, avec le nom du rappel visé.
@@ -172,6 +182,7 @@ namespace nkentseu {
 
 				// ── LE PONT VERS LE MÉCANISME NU ────────────────────────────────
 				/**
+				 * @fn Bridge
 				 * @brief ⚠️ C'EST ELLE QUI FAIT QU'IL N'Y A QU'UN SEUL MÉCANISME. La table
 				 *    n'est pas un second chemin vers l'application : elle est un
 				 *    `NkGuiCallbackFn` ordinaire, qui se reçoit lui-même dans le
@@ -186,6 +197,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ConnectTo
 				 * @brief Pose le pont et la table sur un évaluateur. Une ligne au lieu des
 				 * deux que le banc écrivait six fois.
 				 * @param eval L'évaluateur qui reçoit le pont et la table.
@@ -196,6 +208,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn NameA
 				 * @brief Le nom branché à l'indice `i` — pour un relevé, une sonde, un
 				 * panneau qui liste les actions disponibles.
 				 * @param i L'indice, de 0 à Nombre() - 1 (non vérifié).

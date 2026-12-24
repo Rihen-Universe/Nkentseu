@@ -5,6 +5,7 @@
 
 /**
  * @file NkGuiGraphe.inl
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La compilation d'un graphe nodal vers le script.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-graphe-images.md
  * @ingroup NKGui

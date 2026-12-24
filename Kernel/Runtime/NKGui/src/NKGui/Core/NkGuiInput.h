@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiInput.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'état des entrées d'une image (souris, clavier, texte, molette), rempli par le dorsal d'événements.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
  * @ingroup NKGui
@@ -22,6 +23,7 @@ namespace nkentseu {
 		// entre les durées d'appui t0 (frame précédente) et t1 (actuelle), pour un
 		// délai initial `delay` puis une cadence `rate`. (Façon ImGui.)
 		/**
+		 * @fn NkGuiCalcTypematic
 		 * @brief Compte les déclenchements en rafale (répétition au maintien) franchis pendant cette image.
 		 * @param t0 Durée d'appui à l'image précédente, en secondes.
 		 * @param t1 Durée d'appui à l'image actuelle, en secondes ; 0 à l'image de l'appui.
@@ -43,6 +45,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @struct NkGuiInput
 		 * @brief L'état d'entrée d'une image (souris, molette, touches, texte, composition), posé par l'application
 		 * puis lu par les widgets.
 		 * @note L'application écrit l'état brut avant NkGuiContext::BeginFrame, qui appelle NkGuiInput::NewFrame.
@@ -84,6 +87,7 @@ namespace nkentseu {
 				//    propre boucle, les bancs, la coquille qui consomme un geste en cours d'image) :
 				//    la file ne change rien pour qui ne s'en sert pas.
 				/**
+				 * @struct NkGuiButtonEv
 				 * @brief Une transition de bouton de souris en attente dans la file, avec la position où elle a eu
 				 * lieu.
 				 */
@@ -102,6 +106,7 @@ namespace nkentseu {
 				uint32 compressedClicks = 0;	 ///< transitions qui ont du attendre l'image suivante (journal de session)
 
 				/**
+				 * @fn AddMouseButtonEvent
 				 * @brief Un bouton de souris vient de changer (0 gauche, 1 droit, 2 milieu), a la position
 				 * courante. A appeler par l'hote pendant le pompage, A LA PLACE de `mouseDown[i] = ...`.
 				 * @param button Le bouton : 0 gauche, 1 droit, 2 milieu ; toute autre valeur est ignorée.
@@ -126,12 +131,14 @@ namespace nkentseu {
 					e.pos = mousePos;
 				}
 				/**
+				 * @fn ClearMouseButtonEvents
 				 * @brief Vide la file (la porte d'inertie des sondes : une entree qui ne doit pas agir).
 				 */
 				void ClearMouseButtonEvents() noexcept {
 					fileButtonsN = 0;
 				}
 				/**
+				 * @fn ReleaseButtons
 				 * @brief (12/12) LE RELACHEMENT QUI NE VIENDRA PAS. La fenetre perd le clavier, ou le systeme
 				 * prend la souris (deplacement, redimensionnement natifs) : c'est lui qui recoit le
 				 * relachement, pas nous. Sans ceci `mouseDown` restait vrai jusqu'au clic suivant, et
@@ -178,6 +185,7 @@ namespace nkentseu {
 				float32 wheelReserve = 0.f;
 				float32 wheelHReserve = 0.f;
 				/**
+				 * @fn ReserveWheel
 				 * @brief Déclare, pour cette image, que le menu ou le popup ouvert possède la molette : les autres
 				 * lecteurs de `wheel` voient zéro.
 				 * @note À re-armer à chaque image tant que le menu est ouvert ; une image de retard à l'ouverture. Le
@@ -204,6 +212,7 @@ namespace nkentseu {
 				bool inputReserved = false;	 ///< declaree CETTE image (a re-armer tant qu'on est ouvert)
 				bool inputReservedPrev = false; ///< ce que l'image precedente a declare -- ce que l'hote lit
 				/**
+				 * @fn ReserveInput
 				 * @brief Déclare, pour cette image, qu'une modale ouverte possède la saisie : l'hôte neutralise
 				 * souris, molette, caractères et touches pour ses panneaux.
 				 * @note À re-armer à chaque image tant que la modale est ouverte ; l'hôte lit `inputReservedPrev`
@@ -236,6 +245,7 @@ namespace nkentseu {
 				bool wantSelectAll = false;
 
 				/**
+				 * @fn PushChar
 				 * @brief Ajoute un caractère tapé à la file de l'image.
 				 * @param cp Le point de code Unicode ; ignoré au-delà de 32 caractères par image.
 				 */
@@ -245,6 +255,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetKey
 				 * @brief Pose l'état d'une touche.
 				 * @param k La touche.
 				 * @param down Vrai si elle est enfoncée.
@@ -258,6 +269,7 @@ namespace nkentseu {
 				// avec la détection interne (certaines plateformes n'envoient pas un
 				// 2e mouseDown — d'où l'injection explicite).
 				/**
+				 * @fn SetDoubleClick
 				 * @brief Signale un double-clic venu de la plateforme, en plus de la détection interne.
 				 * @param button Le bouton : 0 gauche, 1 droit, 2 milieu ; toute autre valeur est ignorée.
 				 */
@@ -273,6 +285,7 @@ namespace nkentseu {
 				// au NewFrame suivant. (Mesuré 2026-08-17 : sonde --dragdrop-test,
 				// défilement jamais appliqué depuis l'overlay.)
 				/**
+				 * @fn AddWheelDeferred
 				 * @brief Ajoute un défilement de molette appliqué à la prochaine image (NkGuiInput::NewFrame).
 				 * @param delta Le défilement vertical, dans l'unité de `wheel`, ajouté tel quel.
 				 */
@@ -291,6 +304,7 @@ namespace nkentseu {
 				int32 compositionCursor = 0; ///< en CODE POINTS depuis le debut de la composition
 
 				/**
+				 * @fn SetComposition
 				 * @brief Pose le texte de composition de l'IME en cours ; le champ focalisé le dessine souligné.
 				 * @param utf8 Le texte UTF-8, tronqué à CompositionCapacity - 1 octets ; nul vaut une composition
 				 *        vide.
@@ -309,6 +323,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ClearComposition
 				 * @brief Efface la composition de l'IME (à sa fin).
 				 */
 				void ClearComposition() noexcept {
@@ -317,6 +332,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn HasComposition
 				 * @brief Indique si une composition de l'IME est en cours.
 				 * @return Vrai si la composition n'est pas vide.
 				 */
@@ -326,6 +342,7 @@ namespace nkentseu {
 
 				// Vrai à l'appui PUIS en répétition au maintien (flèches, backspace…).
 				/**
+				 * @fn KeyPressedRepeat
 				 * @brief Vrai à l'appui d'une touche, puis en répétition tant qu'elle est maintenue (flèches, retour
 				 * arrière).
 				 * @param k La touche.
@@ -344,6 +361,7 @@ namespace nkentseu {
 
 				// Vrai uniquement à l'appui (one-shot).
 				/**
+				 * @fn KeyPressed
 				 * @brief Vrai seulement à l'image de l'appui d'une touche.
 				 * @param k La touche.
 				 * @return Vrai si la touche vient d'être enfoncée.
@@ -355,6 +373,7 @@ namespace nkentseu {
 				// Transitions souris + durées d'appui (souris + touches). Appelé par
 				// NkGuiContext::BeginFrame APRÈS que l'app ait posé l'état brut.
 				/**
+				 * @fn NewFrame
 				 * @brief Calcule les transitions de la souris et les durées d'appui ; applique la molette différée et
 				 * les réservations.
 				 * @note Appelé par NkGuiContext::BeginFrame, APRÈS que l'application a posé l'état brut.
@@ -501,6 +520,7 @@ namespace nkentseu {
 
 				// Texte consommé chaque frame (les touches restent en état down/up).
 				/**
+				 * @fn ClearPerFrameText
 				 * @brief Vide le texte de l'image (caractères tapés et demandes copier, couper, coller, tout
 				 * sélectionner) ; les touches gardent leur état.
 				 */

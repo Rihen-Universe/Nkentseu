@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiDispositions.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La section `layout` : les dispositions d'amarrage, écrites dans le document.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-coquille.md
  * @ingroup NKGui
@@ -22,6 +23,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @enum NkGuiSide
 		 * @brief Les cinq côtés d'un amarrage. `Centre` n'en est pas un : c'est la
 		 * zone qui reste quand les quatre autres ont pris leur part.
 		 */
@@ -34,6 +36,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiDocking
 		 * @brief Un panneau et la place qu'il demande.
 		 */
 		struct NkGuiDocking {
@@ -47,6 +50,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiLayoutRule
 		 * @brief Une disposition nommée — un espace de travail.
 		 */
 		struct NkGuiLayoutRule {
@@ -69,6 +73,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiLayoutsReport
 		 * @brief Ce qu'une lecture a trouvé, et ce qu'elle a REFUSÉ.
 		 *
 		 * ⚠️ TROIS REFUS DISTINCTS, PARCE QU'ILS N'ONT PAS LA MÊME CAUSE. Un
@@ -85,6 +90,7 @@ namespace nkentseu {
 				NkVector<NkString> rejected;
 
 				/**
+				 * @fn Own
 				 * @brief Indique si la lecture des dispositions n'a rien refusé.
 				 * @return Vrai sans côté inconnu, fraction hors de [0,1] ni centre multiple.
 				 */
@@ -95,6 +101,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiReadLayouts
 		 * @brief Lit toutes les sections `layout` d'un document.
 		 *
 		 * ⚠️ ELLE N'EFFACE PAS `out`. Un espace de travail peut se composer de
@@ -109,6 +116,7 @@ namespace nkentseu {
 								   NkGuiLayoutsReport &rap) noexcept;
 
 		/**
+		 * @fn NkGuiSideName
 		 * @brief Le nom d'un côté, pour les traces et les messages. Jamais l'inverse :
 		 * la lecture se fait par comparaison, pas par cette table.
 		 * @param c Le côté.

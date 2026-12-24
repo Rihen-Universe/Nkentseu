@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiCatalogue.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le catalogue des composants `.nkgui` : famille, catégorie, héritage, propriétés reconnues.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-catalogue-commandes.md
  * @ingroup NKGui
@@ -19,6 +20,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @enum NkGuiFamily
 		 * @brief La FAMILLE d'un composant — le premier niveau demandé par Rodolf.
 		 *
 		 * ⚠️ `Greffon` EXISTE POUR CE QUI ARRIVE DU DEHORS SANS SE RANGER. Un
@@ -38,6 +40,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiFamilyName
 		 * @brief Le nom affiché d'une famille de composants (« Fenêtres »...).
 		 * @param f La famille.
 		 * @return Son nom, une chaîne statique.
@@ -60,6 +63,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @struct NkGuiRoleInfo
 		 * @brief Une entrée du catalogue.
 		 *
 		 * ⚠️ `extrait` EST DU `.nkgui` VALIDE, PAS UNE ILLUSTRATION. Il part tel
@@ -79,6 +83,7 @@ namespace nkentseu {
 				bool builtin = true; ///< true = rôle du format ; false = apporté
 
 				/**
+				 * @fn Family
 				 * @brief Le nom de famille À AFFICHER, quelle que soit la provenance.
 				 * @return Le nom propre au greffon s'il en a un, sinon le nom de la famille.
 				 */
@@ -93,12 +98,14 @@ namespace nkentseu {
 		//  LE REGISTRE
 		// =====================================================================
 		/**
+		 * @class NkGuiCatalogRegistry
 		 * @brief Le catalogue des composants (rôles du format et apports des greffons) : nom, famille, extrait,
 		 * héritage, provenance.
 		 */
 		class NkGuiCatalogRegistry {
 			public:
 				/**
+				 * @fn Size
 				 * @brief Nombre d'entrées du catalogue.
 				 * @return Le nombre d'entrées.
 				 */
@@ -107,6 +114,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn At
 				 * @brief Une entrée par indice.
 				 * @param i L'indice, de 0 à Taille() - 1.
 				 * @return L'entrée, ou nul hors des bornes.
@@ -116,6 +124,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Find
 				 * @brief Une entrée par nom.
 				 * @param name Le nom du composant ; nul ou vide : nul.
 				 * @return L'entrée, ou nul si le nom est inconnu.
@@ -130,6 +139,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Add
 				 * @brief Ajoute une entrée. Rend faux — et n'ajoute RIEN — si :
 				 *   · le nom est vide ou déjà pris (un doublon rendrait le clic
 				 *     ambigu et l'extrait imprévisible) ;
@@ -154,6 +164,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn RemoveOrigin
 				 * @brief Retire tout ce qu'un greffon a apporté — à appeler quand il se
 				 * décharge. ⚠️ SANS ÇA, UN GREFFON DÉCHARGÉ RESTE AU CATALOGUE :
 				 *    on cliquerait un composant que plus rien ne sait monter.
@@ -177,6 +188,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Clear
 				 * @brief Retire toutes les entrées.
 				 */
 				void Clear() noexcept {
@@ -329,6 +341,7 @@ namespace nkentseu {
 		} // namespace detail
 
 		/**
+		 * @fn NkGuiGlobalCatalog
 		 * @brief LE registre du programme. Rempli des rôles du format au premier appel ;
 		 * les greffons s'y ajoutent ensuite.
 		 *
@@ -347,6 +360,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiCatalogAddPlugin
 		 * @brief Enregistre un composant apporté par un greffon.
 		 * `herite` peut être nul ; s'il est donné, le parent DOIT exister.
 		 * @param name Le nom du composant.
@@ -393,6 +407,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @struct NkGuiCatalogReport
 		 * @brief Ce qu'une vérification du catalogue a trouvé.
 		 */
 		struct NkGuiCatalogReport {
@@ -407,6 +422,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiCatalogCheck
 		 * @brief 🔴 DANS LES DEUX SENS, ET LE SECOND EST CELUI QU'ON OUBLIE.
 		 * @param rap Le rapport, complété des comptes et des premiers noms en défaut.
 		 * @return Vrai sans nom inconnu du monteur, sans rôle du format absent du catalogue ni héritage orphelin.

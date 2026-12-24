@@ -3,6 +3,7 @@
 
 /**
  * @file NkGuiComposants.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les composants : un nom, un sous-arbre, son design et son comportement, instanciables plusieurs fois.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
  * @ingroup NKGui
@@ -17,6 +18,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @struct NkGuiComponentsReport
 		 * @brief Ce que le développement a fait, et ce qu'il a REFUSÉ de faire.
 		 * ⚠️ Tout refus se compte. Un composant qu'on ne sait pas développer ne
 		 *    doit pas disparaître en silence : le document deviendrait plus
@@ -60,6 +62,7 @@ namespace nkentseu {
 				NkVector<NkString> rejected;		///< les noms refusés, avec leur raison
 
 				/**
+				 * @fn Own
 				 * @brief Indique si le développement des composants n'a rien perdu ni refusé.
 				 * @return Vrai sans racine multiple, récursion ni enfant écrit sans emplacement (`childrenWithoutSlot`
 				 *         rend le rapport sale).
@@ -309,6 +312,7 @@ namespace nkentseu {
 		//     seuls aurait donné un catalogue qu'on ne peut pas instancier —
 		//     le genre de demi-mesure qui ne se découvre qu'à l'usage.
 		/**
+		 * @struct NkGuiPatrons
 		 * @brief Le catalogue des patrons de composants d'un document : leurs noms et leurs blocs `component`
 		 * complets.
 		 */
@@ -317,6 +321,7 @@ namespace nkentseu {
 				NkVector<NkArchive> body; ///< le bloc `component` complet
 
 				/**
+				 * @fn Size
 				 * @brief Nombre de patrons du catalogue.
 				 * @return Le nombre de patrons.
 				 */
@@ -325,6 +330,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Find
 				 * @brief Le corps d'un patron, ou `nullptr`. C'est le SEUL endroit où un
 				 * nom de patron se résout — même règle que `Find` pour les icônes.
 				 * @param name Le nom du patron ; nul ou vide : nul.
@@ -341,6 +347,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiExpandComponents
 		 * @brief `patronsOut` (facultatif) reçoit les définitions AVANT leur retrait du
 		 * document. Ne rien passer = le comportement d'avant le 28/09, au bit près.
 		 * @param doc Le document, développé sur place.

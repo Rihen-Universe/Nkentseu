@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiGraphe.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le graphe nodal d'un document : `behavior "x" graph { node … wire … }`.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-graphe-images.md
  * @ingroup NKGui
@@ -20,6 +21,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @struct NkGuiGraphReport
 		 * @brief Ce qu'une compilation de graphe a produit, et ce qu'elle a refusé.
 		 */
 		struct NkGuiGraphReport {
@@ -34,6 +36,7 @@ namespace nkentseu {
 				NkVector<NkString> causes;
 
 				/**
+				 * @fn Own
 				 * @brief Indique si aucun graphe n'a été refusé.
 				 * @return Vrai si `refuses` vaut 0.
 				 */
@@ -43,6 +46,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiCompileGraph
 		 * @brief Compile une section `behavior "nom" graph { … }` en TEXTE DE SCRIPT.
 		 *
 		 * `slice` est la tranche verbatim entière, `behavior` compris. Rend faux

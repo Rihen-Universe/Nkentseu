@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiMonteur.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le monteur : monter un document `.nkgui` lu en widgets immédiats, image après image.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-monteur.md
  * @ingroup NKGui
@@ -34,6 +35,7 @@ namespace nkentseu {
 		//  LES ROLES -- le vocabulaire du document 7, celui que le corpus emploie
 		// =====================================================================
 		/**
+		 * @enum NkGuiRole
 		 * @brief Les rôles de widget du format .nkgui (Window, Panel, VBox, Button...), le vocabulaire que le monteur
 		 * sait monter.
 		 */
@@ -220,6 +222,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiFormatCurveKey
 		 * @brief La cle d'interaction d'un point de courbe : `<base>#<i>`.
 		 *
 		 * ⚠️ ELLE EST ECRITE A LA MAIN, SANS `snprintf`. Ce noyau est zero-libc — il a
@@ -254,6 +257,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGWordEqual
 		 * @brief Comparaison de noms sans <cstring> (le depot est zero-STL).
 		 * @param v Le nom lu.
 		 * @param reads Le littéral attendu, terminé par zéro.
@@ -269,6 +273,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiRoleFromName
 		 * @brief Lit un nom de rôle écrit dans un document.
 		 * @param n Le nom.
 		 * @return Le rôle reconnu, ou NkGuiRole::NK_GuiRole_Unknown.
@@ -370,6 +375,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGIsAppearance
 		 * @brief Vrai pour les blocs du vocabulaire d'APPARENCE (document 9 §3), qui ne
 		 * sont pas des widgets : les compter comme tels fausserait tout releve.
 		 * @param n Le nom du bloc.
@@ -385,6 +391,7 @@ namespace nkentseu {
 		//  CE QUE LE MONTAGE A PRODUIT -- de quoi mesurer sans regarder l'ecran
 		// =====================================================================
 		/**
+		 * @struct NkGuiMountItem
 		 * @brief Un widget monte, avec le rectangle qu'il a REELLEMENT pris.
 		 */
 		struct NkGuiMountItem {
@@ -417,6 +424,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiMountReport
 		 * @brief Le releve d'un montage. Tout y est compte et nomme : un banc qui n'a
 		 * monte aucun widget doit annoncer autre chose qu'un banc qui les a tous
 		 * montes.
@@ -483,6 +491,7 @@ namespace nkentseu {
 				///    veuille jamais dire « oubliee ».
 				uint32 translucentColors = 0;
 				/**
+				 * @fn NoteRequestedColor
 				 * @brief Enregistre une couleur reclamee par un `fill`. Idempotent par couleur :
 				 * c'est le COMPTE d'occurrences qui monte, pas la liste.
 				 * @param r Composante rouge.
@@ -741,6 +750,7 @@ namespace nkentseu {
 		//  L'ETAT -- il vit HORS du document, parce que le document DECRIT
 		// =====================================================================
 		/**
+		 * @class NkGuiMountState
 		 * @brief Les valeurs que les widgets editent (case cochee, valeur de
 		 *        curseur, tampon de saisie), rangees par cle stable.
 		 *
@@ -755,6 +765,7 @@ namespace nkentseu {
 		class NkGuiMountState {
 			public:
 				/**
+				 * @struct Entry
 				 * @brief L'état persistant d'un widget monté, par sa clé : booléen, nombre, texte et indices.
 				 */
 				struct Entry {
@@ -832,6 +843,7 @@ namespace nkentseu {
 				NkGuiLayoutsReport layoutReport;
 
 				/**
+				 * @fn ActiveLayout
 				 * @brief La disposition a appliquer : celle que le document nomme `defaut`, ou
 				 * la premiere s'il n'y en a pas. Rend nul quand le document n'en a aucune
 				 * — et alors `DockSpace` garde son partage par fractions, inchange.
@@ -873,6 +885,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Docking
 				 * @brief Le cote demande pour un panneau, dans la disposition active. Rend faux
 				 * quand ce panneau n'y figure pas : « pas d'amarrage ecrit » et « amarre
 				 * au centre » sont deux choses, et les confondre ferait disparaitre les
@@ -902,6 +915,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Declare
 				 * @brief Recense une cle (phase 1). Sans effet si elle existe deja.
 				 * @param key La clé d'état.
 				 */
@@ -914,6 +928,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Get
 				 * @brief Rend l'entree (phase 2). Jamais nulle APRES Declarer ; nulle sinon,
 				 * et l'appelant doit le traiter plutot que de le supposer.
 				 * @param key La clé d'état.
@@ -925,6 +940,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn A
 				 * @brief L'entree de rang `i`, ou nullptr hors bornes.
 				 * ⚠️ AJOUTE LE 26/09 POUR `Changed`. NKGui ne dit jamais « cette
 				 *    valeur vient de changer » : elle dit ce qu'elle vaut.
@@ -939,6 +955,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Size
 				 * @brief Nombre de clés d'état recensées.
 				 * @return Le nombre d'entrées.
 				 */
@@ -961,6 +978,7 @@ namespace nkentseu {
 		//  LIRE LES VALEURS -- le lecteur type ce qui tient en un jeton, pas plus
 		// =====================================================================
 		/**
+		 * @fn NkGMountBody
 		 * @brief Le `$body` d'un bloc, ou nullptr. (Meme forme que `NkGCorps` de la
 		 * validation : la structure de l'archive est la, elle ne se redecouvre pas.)
 		 * @param block Le bloc, une archive.
@@ -972,6 +990,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGCount
 		 * @brief Lit un nombre d'une propriété.
 		 * @param b Le bloc.
 		 * @param key Le nom de la propriété.
@@ -986,6 +1005,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGBoolean
 		 * @brief Lit un booléen d'une propriété.
 		 * @param b Le bloc.
 		 * @param key Le nom de la propriété.
@@ -1000,6 +1020,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGLabel
 		 * @brief Le texte d'une propriete. Une CHAINE rend son contenu ; un JETON NU rend
 		 * son lexeme (`Start`, `ui.filtre`) -- c'est ce que le consommateur veut
 		 * dans les deux cas.
@@ -1033,6 +1054,7 @@ namespace nkentseu {
 		inline NkString NkGLabel(const NkArchive &w, const NkString &id) noexcept;
 
 		/**
+		 * @fn NkGStableText
 		 * @brief LA FORME STABLE d'un texte du document : sa cle s'il est traduit, sa valeur
 		 * brute sinon. A employer PARTOUT ou un texte sert d'identite.
 		 *
@@ -1054,6 +1076,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGText
 		 * @brief Un texte du document, TRADUIT quand il se donne comme une cle.
 		 *
 		 * 🔴 `@t:` EST EXPLICITE, ET C'EST TOUT L'INTERET. Deux facons plus courtes
@@ -1096,6 +1119,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGA
 		 * @brief Indique si un bloc porte une propriété.
 		 * @param b Le bloc.
 		 * @param key Le nom de la propriété.
@@ -1106,6 +1130,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGNumbersInLexeme
 		 * @brief Les nombres presents dans un lexeme, dans l'ordre d'ecriture. Les
 		 * delimiteurs ne l'interessent pas : `[1, 2, 3]` et `(120, 80)` se lisent
 		 * par la meme porte. Rend le nombre d'elements ECRITS (qui peut depasser
@@ -1154,6 +1179,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGNumberList
 		 * @brief Les nombres d'une liste ecrite en JETON NU (`values = [1, 2, 3, 5, 8]`).
 		 * Le lecteur ne construit pas de tableau -- il le dit -- donc le
 		 * consommateur analyse le lexeme.
@@ -1172,6 +1198,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGListCount
 		 * @brief Le nombre d'elements d'une liste en jeton nu (`items = ["un","deux"]`).
 		 * Compte les VIRGULES DE PREMIER NIVEAU plus une, crochets vides exceptes.
 		 * @param b Le bloc.
@@ -1225,6 +1252,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGCut
 		 * @brief Retire les espaces de bord d'un element de liste (`[ Scene , Rendu ]`).
 		 * @param s L'élément.
 		 * @return Une copie sans espaces ni tabulations de bord.
@@ -1242,6 +1270,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGStringList
 		 * @brief LES LIBELLES d'une liste en jeton nu : `tabs = [Scene, "Materiaux", Rendu]`.
 		 *
 		 * ⚠️ DU COTE DU CONSOMMATEUR, ET C'EST LA REGLE DE CE FICHIER. Le lecteur le dit
@@ -1343,6 +1372,7 @@ namespace nkentseu {
 		//     de l'ecran, et `03_virgule_vecteur_couleur` ne bouge pas d'un pixel.
 		
 		/**
+		 * @fn NkGuiIsAbsolute
 		 * @brief Vrai si ce bloc declare `placement = absolute`. Le defaut est le FLUX.
 		 * @param b Le bloc.
 		 * @return Vrai si le bloc déclare `placement = absolute`.
@@ -1359,6 +1389,7 @@ namespace nkentseu {
 		}
 		
 		/**
+		 * @struct NkGuiPlacement
 		 * @brief Le placement ECRIT par un widget, exprime dans la region `reg` qui le
 		 * contient. Rend faux quand il n'y a pas de `pos` -- c'est-a-dire dans
 		 * l'immense majorite des cas, et c'est le defaut.
@@ -1392,6 +1423,7 @@ namespace nkentseu {
 		//  Une composante <= 0 veut dire « cet axe n'est pas contraint » : on peut
 		//  ne dire que la largeur, `sizeRel = (0.16, 0)`.
 		/**
+		 * @struct NkGuiRelSize
 		 * @brief Taille d'un bloc tirée de `sizeRel`, déjà convertie en pixels ; `aW` ou `aH` faux veut dire
 		 * que cet axe n'est pas contraint.
 		 */
@@ -1401,6 +1433,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiFlowSizeIgnored
 		 * @brief MUTATION DE BANC, `NK_TAILLE_MUTATION=flux` : `size` redevient illisible
 		 * pour un conteneur EN FLUX, c'est-a-dire le defaut du 27/09 remis a la
 		 * demande. Elle existe pour qu'un temoin puisse ROUGIR -- un critere qui ne
@@ -1420,6 +1453,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiReadRelativeSize
 		 * @brief Lit la taille relative (`sizeRel`) d'un bloc dans une région.
 		 * @param b Le bloc.
 		 * @param region La région du parent, en pixels.
@@ -1471,6 +1505,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiReadPlacement
 		 * @brief Lit le placement absolu (`pos`, `size`) d'un bloc dans une région.
 		 * @param w Le bloc du widget.
 		 * @param reg La région du parent, en pixels ; `pos` s'y ajoute.
@@ -1502,6 +1537,7 @@ namespace nkentseu {
 		}
 		
 		/**
+		 * @fn PutTwoDigits
 		 * @brief Deux chiffres, zero devant, sans passer par la bibliotheque C.
 		 *
 		 * ⚠️ ELLE EXISTE PARCE QU'UN FORMATAGE PEUT DEPENDRE DE LA CULTURE. Ce
@@ -1521,6 +1557,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiFlag
 		 * @brief Vrai si le lexeme de `flags` contient CE drapeau. On travaille sur le
 		 * TEXTE : `flags = NoTitleBar | NoMove` est un JETON NU, le lecteur ne
 		 * construit aucune liste (il le dit lui-meme), donc c'est au CONSOMMATEUR
@@ -1576,6 +1613,7 @@ namespace nkentseu {
 		//     surface ordinaire. C'est aussi pour ca qu'aucun contenu
 		//     d'application ne doit lui ressembler.
 		/**
+		 * @fn NkGuiHatch
 		 * @brief Hachure une zone : le motif qui dit « rien n'est monté ici » ou « pas encore à vous ».
 		 * @param dl La liste de dessin.
 		 * @param zone La zone, en pixels ; vide : rien.
@@ -1641,6 +1679,7 @@ namespace nkentseu {
 		}
 		
 		/**
+		 * @struct NkGuiRestAppearance
 		 * @brief ── L'APPARENCE AU REPOS, LUE UNE FOIS ────────────────────────────────────
 		 * Ce que le document ecrit dans `appearance { ... }` SANS parenthese d'etat.
 		 *
@@ -1666,6 +1705,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiStateIsRest
 		 * @brief Le lexeme d'etat d'un bloc dit-il LE REPOS ? `$state` porte la parenthese
 		 * entiere telle qu'ecrite : `(Normal)`, `(  Normal  )`, `(Hover)`.
 		 * @param lexeme Le lexème d'état, parenthèse comprise.
@@ -1689,6 +1729,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiReadRestAppearance
 		 * @brief Lit l'apparence au repos d'un widget (fond, encre, rayon), la seule que ce monteur peint.
 		 * @param w Le bloc du widget.
 		 * @return L'apparence ; rien de déclaré sans corps.
@@ -1793,6 +1834,7 @@ namespace nkentseu {
 		 *    passe par un objet de pile (`Garde`), pas par de la discipline.
 		 */
 		/**
+		 * @struct NkGuiView
 		 * @brief LE CADRAGE D'UNE TOILE : ou elle regarde, et de combien elle grossit.
 		 *
 		 * ⚠️ `zoom` EST UN FACTEUR, PAS UN POURCENTAGE, et il ne vaut JAMAIS ZERO.
@@ -1805,6 +1847,7 @@ namespace nkentseu {
 				float32 zoom = 1.f;		 ///< pixels par unite de monde
 
 				/**
+				 * @fn ToScreen
 				 * @brief Monde -> ecran, dans la zone `r`.
 				 * @param world Le point, en coordonnées du monde.
 				 * @param r La zone de la vue, en pixels.
@@ -1815,6 +1858,7 @@ namespace nkentseu {
 								  r.y + r.h * 0.5f + (world.y - center.y) * zoom);
 				}
 				/**
+				 * @fn ToWorld
 				 * @brief Ecran -> monde. L'inverse EXACT de `ToScreen` : les deux vivent
 				 * cote a cote pour que personne n'en reecrive une seule des deux.
 				 * @param screen Le point, en pixels d'écran.
@@ -1829,6 +1873,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiMountHooks
 		 * @brief Les crochets de l'hôte pendant le montage : avant et après chaque widget, zones hôtes, toiles,
 		 * ancrages, menus, courbes.
 		 * @note Chaque crochet a un défaut qui ne fait rien : l'hôte ne redéfinit que ce qu'il sert.
@@ -1836,6 +1881,7 @@ namespace nkentseu {
 		struct NkGuiMountHooks {
 				virtual ~NkGuiMountHooks() = default;
 				/**
+				 * @fn Before
 				 * @brief Avant que le widget ne dessine. `e` peut etre nul (role sans etat).
 				 * @param ctx Le contexte NKGui.
 				 * @param w Le bloc du widget.
@@ -1850,6 +1896,7 @@ namespace nkentseu {
 					(void)e;
 				}
 				/**
+				 * @fn After
 				 * @brief Apres, quelle que soit la porte de sortie.
 				 * @param ctx Le contexte NKGui.
 				 * @param w Le bloc du widget.
@@ -1865,6 +1912,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn FillHost
 				 * @brief LA ZONE HOTE : l'hote peint `zone`, et rend VRAI s'il l'a fait.
 				 *
 				 * ⚠️ LE DEFAUT EST `false`, ET C'EST VOULU. Un hote qui ne connait pas ce
@@ -1885,6 +1933,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn FillCanvas
 				 * @brief LA TOILE : comme `FillHost`, mais la VUE vient avec.
 				 *
 				 * Le format tient le cadrage (deplacement et echelle), la grille et les
@@ -1922,6 +1971,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn AnchoredZone
 				 * @brief L'ANCRAGE : l'hote fournit-il un panneau portant CE NOM ?
 				 *
 				 * ⚠️ LE NOM EST L'IDENTIFIANT DU PANNEAU, jamais son libelle affiche. Et le
@@ -1939,6 +1989,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ContextMenuOpen
 				 * @brief L'OUVERTURE D'UN MENU CONTEXTUEL : l'hote doit-il ouvrir le menu
 				 * nomme `nom` a cette image, et OU ? Rend vrai et remplit `posOut`.
 				 *
@@ -1970,6 +2021,7 @@ namespace nkentseu {
 				static const uint32 kCurvePointsMax = 64u;
 
 				/**
+				 * @fn BoundCurve
 				 * @brief LA COURBE LIEE : l'hote rend ses points dans `points` (x dans [0,1],
 				 * y dans les bornes que le document declare) et le compte dans `nOut`.
 				 * Rend faux = « je ne connais pas ce `bind` ».
@@ -1995,6 +2047,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ModifiedCurve
 				 * @brief L'utilisateur a deplace un point : l'hote recoit la courbe ENTIERE.
 				 *
 				 * ⚠️ LA COURBE ENTIERE, PAS « LE POINT i A CHANGE ». Un indice n'est pas
@@ -2017,12 +2070,14 @@ namespace nkentseu {
 		//  LE MONTEUR
 		// =====================================================================
 		/**
+		 * @class NkGuiBuilder
 		 * @brief Le monteur : monte un document .nkgui dans un contexte NKGui, en deux phases (recenser, puis
 		 * monter).
 		 */
 		class NkGuiBuilder {
 			public:
 				/**
+				 * @fn Prepare
 				 * @brief Phase 1 : recenser les cles d'etat de tout le document. A appeler
 				 * AVANT `Monter` -- voir l'avertissement de `NkGuiMountState`.
 				 * @param doc Le document .nkgui lu.
@@ -2050,6 +2105,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Mount
 				 * @brief Phase 2 : monter le document dans `ctx`, au curseur courant.
 				 * L'appelant a deja fait `ctx.BeginLayout(region)`.
 				 * @param ctx Le contexte NKGui.
@@ -2129,6 +2185,7 @@ namespace nkentseu {
 				//  MONTER UNE RACINE NOMMEE — un document, plusieurs regions
 				// =====================================================================
 				/**
+				 * @fn Mount
 				 * @brief Monte UNIQUEMENT la partie du document que `racine` nomme, au curseur
 				 * courant. Rend vrai si la racine a ete trouvee.
 				 *
@@ -2247,6 +2304,7 @@ namespace nkentseu {
 				//     chose -- une zone hote, un menu deja ouvert : il suit le flux
 				//     de son hote, sinon il se poserait a l'origine de l'ecran.
 				/**
+				 * @fn MountBlock
 				 * @brief Monte un seul bloc qui ne vient d'aucune section `widgets` (porte de NkGuiMountPattern).
 				 * @param ctx Le contexte NKGui.
 				 * @param block Le bloc.

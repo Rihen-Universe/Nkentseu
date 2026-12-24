@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiCoquille.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La coquille : monter un document `.nkgui` dans une application (bandes, zones de l'hôte, actions nommées).
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-coquille.md
  * @ingroup NKGui
@@ -26,11 +27,13 @@ namespace nkentseu {
 		//  CE QUE L'APPLICATION FOURNIT : des actions et des zones, par NOM
 		// =========================================================================
 		/**
+		 * @typedef NkActionFn
 		 * @brief Action de l'application, appelée avec sa donnée quand le bouton du même nom est activé.
 		 */
 		using NkActionFn = void (*)(void *);
 
 		/**
+		 * @struct NkNamedAction
 		 * @brief Une action de l'application et le nom de bouton (identifiant du document) qui la déclenche.
 		 */
 		struct NkNamedAction {
@@ -40,11 +43,13 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @typedef NkZoneFn
 		 * @brief Ce que l'hôte sait peindre dans une zone `Host "nom"`.
 		 */
 		using NkZoneFn = bool (*)(NkGuiContext &, const NkRect &, void *);
 
 		/**
+		 * @struct NkNamedZone
 		 * @brief Une zone `Host "nom"` du document et la fonction de l'hôte qui la peint.
 		 */
 		struct NkNamedZone {
@@ -85,6 +90,7 @@ namespace nkentseu {
 		//     donc l'entrée sans rien savoir du patron.
 
 		/**
+		 * @struct NkGuiPatternValue
 		 * @brief Une valeur posée sur l'instance. `texte` = la valeur est une CHAÎNE
 		 * (l'archive la cite elle-même) ; sinon `lexeme` est écrit tel quel
 		 * (`true`, `12`, `#ff0000`).
@@ -100,6 +106,7 @@ namespace nkentseu {
 				const char *lexeme = nullptr; ///< sinon : jeton brut
 
 				/**
+				 * @fn Text
 				 * @brief Valeur chaîne : l'archive la cite elle-même.
 				 * @param c La clé de la propriété.
 				 * @param v Le texte.
@@ -112,6 +119,7 @@ namespace nkentseu {
 					return p;
 				}
 				/**
+				 * @fn Raw
 				 * @brief Valeur brute : le lexème est écrit tel quel (`true`, `12`, `#ff0000`).
 				 * @param c La clé de la propriété.
 				 * @param lex Le lexème.
@@ -124,6 +132,7 @@ namespace nkentseu {
 					return p;
 				}
 				/**
+				 * @fn Boolean
 				 * @brief Valeur booléenne, écrite `true` ou `false`.
 				 * @param c La clé de la propriété.
 				 * @param v La valeur.
@@ -135,6 +144,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiMountPattern
 		 * @brief Monte UNE instance d'un patron, au curseur courant.
 		 * Rend faux si le patron est inconnu, sans racine unique, ou sans nom
 		 * d'instance — et ne dessine alors RIEN plutôt qu'un widget à moitié
@@ -233,6 +243,7 @@ namespace nkentseu {
 		//  UNE BANDE : un fichier, son archive, son état, son exécution
 		// =========================================================================
 		/**
+		 * @class NkDocumentBand
 		 * @brief ⚠️ UNE EXÉCUTION PAR BANDE, ET CE N'EST PAS DU CONFORT. `NkGuiInfosDoc`
 		 *    est indexée par identifiant de widget, et `NkGuiMountState` par clé de
 		 *    `bind`. Deux documents partageant une exécution partageraient leurs
@@ -294,6 +305,7 @@ namespace nkentseu {
 				//  LA FAÇADE PREND UN ARBRE, JAMAIS UN CHEMIN
 				// ═════════════════════════════════════════════════════════════
 				/**
+				 * @fn Adopt
 				 * @brief Adopte un document déjà lu (arbre) : inclusions, composants, puis prêt à monter.
 				 *
 				 * Décision de conception de Rodolf, 25/09 : *« je ne veux rien perdre. »*
@@ -372,6 +384,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn LoadFromFile
 				 * @brief UN appelant de `Adopter` : celui qui lit le texte sur le disque.
 				 * Rend faux AVEC un refus nommé — jamais une bande vide.
 				 *
@@ -407,6 +420,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Mount
 				 * @brief Monte la bande dans la région que la coquille vient de poser.
 				 * @param ctx Le contexte NKGui.
 				 */
@@ -415,6 +429,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Mount
 				 * @brief Monte UNE racine nommée du document, et rien d'autre.
 				 *
 				 * ⚠️ ELLE EXISTE PARCE QU'UNE COQUILLE POSE SES BANDES A DES INSTANTS
@@ -563,6 +578,7 @@ namespace nkentseu {
 				//     comportements au premier tour — c'est-à-dire le comportement
 				//     d'avant, en pire, puisqu'on croirait avoir un événement.
 				/**
+				 * @fn NoteChanges
 				 * @brief Confronte l'état monté à celui de l'image précédente et note les événements `Changed`
 				 * (jamais à la première image).
 				 */
@@ -596,6 +612,7 @@ namespace nkentseu {
 				//     créé deux façons de nommer la même chose, et elles auraient
 				//     divergé.
 				/**
+				 * @fn RunFilteredBehaviors
 				 * @brief Exécute les `behavior` du document selon leur événement : sans parenthèse à chaque image,
 				 * sinon seulement quand l'événement s'est produit.
 				 * @param d Le document.
@@ -671,6 +688,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Trigger
 				 * @brief Le nom de l'action est l'identifiant du bouton.
 				 * @param name Le nom de l'action, identifiant du bouton ; une action inconnue est comptée.
 				 */

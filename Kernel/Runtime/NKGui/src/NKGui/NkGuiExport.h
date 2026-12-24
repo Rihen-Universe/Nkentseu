@@ -1,7 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 
 /**
  * @file NkGuiExport.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un alias de NkGuiApi.h (export et import de NKGui).
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
  * @ingroup NKGui

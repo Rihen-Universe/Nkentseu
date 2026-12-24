@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiDrawListRaster.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le rendu logiciel d'une liste de dessin vers des pixels RGBA8, sans GPU (bancs et captures).
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-rendu-logiciel.md
  * @ingroup NKGui
@@ -19,6 +20,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @struct NkGuiRasterTexture
 		 * @brief Une texture connue du rasteriseur : RGBA8 (4 canaux) ou alpha8 (1 canal).
 		 */
 		struct NkGuiRasterTexture {
@@ -29,6 +31,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkGuiDrawListRaster
 		 * @brief Rastériseur LOGICIEL d'une NkGuiDrawList vers une cible RGBA8 : le même flux de commandes que le
 		 * GPU, sans fenêtre ni GPU.
 		 * @note Les textures sont référencées, pas copiées : l'appelant les garde vivantes jusqu'à
@@ -37,6 +40,7 @@ namespace nkentseu {
 		class NkGuiDrawListRaster {
 			public:
 				/**
+				 * @fn Init
 				 * @brief Alloue la cible (transparente). Faux si la taille est nulle ou
 				 * deraisonnable (plus de 16384 de cote).
 				 * @param w Largeur de la cible, en pixels (1 à 16384).
@@ -55,6 +59,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Erase
 				 * @brief Remplit toute la cible d'une couleur 0xRRGGBBAA.
 				 * @param rgba La couleur, au format 0xRRGGBBAA.
 				 */
@@ -72,6 +77,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetTexture
 				 * @brief Declare (ou remplace) une texture par son identifiant. Referencee.
 				 * @param id L'identifiant de texture que portent les commandes ; 0 est refusé.
 				 * @param px Les pixels de la texture, gardés vivants par l'appelant jusqu'au rendu.
@@ -100,6 +106,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Rasterize
 				 * @brief Rend toute la liste, commande par commande, dans l'ordre.
 				 * Rend le nombre de commandes TEXTUREES dont la texture etait inconnue
 				 * (elles sont peintes sans texture : couleur du sommet seule) -- un
@@ -145,21 +152,25 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Width
 				 * @brief Largeur de la cible, en pixels.
 				 * @return La largeur posée par NkGuiDrawListRaster::Init, 0 avant.
 				 */
 				int32 Width() const noexcept { return mW; }
 				/**
+				 * @fn Height
 				 * @brief Hauteur de la cible, en pixels.
 				 * @return La hauteur posée par NkGuiDrawListRaster::Init, 0 avant.
 				 */
 				int32 Height() const noexcept { return mH; }
 				/**
+				 * @fn Pixels
 				 * @brief Les pixels de la cible, RGBA8, rangée par rangée, possédés par le rastériseur.
 				 * @return Un pointeur valable jusqu'au prochain NkGuiDrawListRaster::Init ; nul avant le premier.
 				 */
 				const uint8 *Pixels() const noexcept { return mPx.Data(); }
 				/**
+				 * @fn Pixel
 				 * @brief Un pixel, 0xRRGGBBAA ; 0 hors cible.
 				 * @param x Colonne, en pixels depuis la gauche.
 				 * @param y Rangée, en pixels depuis le haut.

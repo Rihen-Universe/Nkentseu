@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiDrawList.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La liste de commandes de dessin (sommets, indices, découpes), indépendante du dorsal graphique.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
  * @ingroup NKGui
@@ -24,6 +25,7 @@ namespace nkentseu {
 
 		// Sommet minimal pour le GPU. col = RGBA empaqueté (a<<24|b<<16|g<<8|r).
 		/**
+		 * @struct NkGuiVertex
 		 * @brief Sommet envoyé au GPU : position en pixels de vue, uv de texture ((0,0) : couleur unie), couleur RGBA
 		 * empaquetée (a<<24|b<<16|g<<8|r).
 		 */
@@ -34,6 +36,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkGuiDrawCmdType
 		 * @brief Nature d'une commande de dessin : triangles unis ou triangles texturés (texte, atlas, image).
 		 */
 		enum class NkGuiDrawCmdType : uint8 {
@@ -42,6 +45,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkGuiBlend
 		 * @brief ── AJOUT ADDITIF DU 2026-09-04 : LE MODE DE MELANGE PAR COMMANDE ──────
 		 * Ce que l'etat de melange du GPU donne EXACTEMENT (sans lire la destination) :
 		 * Alpha (le defaut, celui de toujours), Multiply, Screen, Darken, Lighten,
@@ -58,6 +62,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiDrawCmd
 		 * @brief Une commande de dessin : une plage d'indices, sa texture, son rectangle de découpe et son mode de
 		 * mélange.
 		 */
@@ -72,6 +77,7 @@ namespace nkentseu {
 
 		// Empaquetage couleur (cohérent avec le dépaquetage côté backend).
 		/**
+		 * @fn NkGuiPackColor
 		 * @brief Empaquette une couleur dans le format des sommets (a<<24|b<<16|g<<8|r), celui que le dorsal
 		 * dépaquette.
 		 * @param c La couleur.
@@ -83,6 +89,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @struct NkGuiDrawList
 		 * @brief Liste de dessin d'une image : sommets, indices et commandes, avec une pile de découpe et une pile de
 		 * mélange.
 		 * @note Indépendante du dorsal : le GPU, ou le rastériseur logiciel NkGuiDrawListRaster, la rendent telle
@@ -101,6 +108,7 @@ namespace nkentseu {
 
 				// ── Cycle de frame ────────────────────────────────────────────────
 				/**
+				 * @fn Reset
 				 * @brief Vide la liste (sommets, indices, commandes) et ses piles de découpe et de mélange, au début
 				 * de l'image.
 				 */
@@ -108,17 +116,20 @@ namespace nkentseu {
 				// Concatène `other` à la fin (décale les indices) — fusion des draw-lists
 				// de fenêtres triées par z-order à EndFrame.
 				/**
+				 * @fn Append
 				 * @brief Concatène une autre liste à la fin de celle-ci, indices décalés (fusion des listes des
 				 * fenêtres triées à EndFrame).
 				 * @param other La liste ajoutée, lue seulement.
 				 */
 				void Append(const NkGuiDrawList &other) noexcept;
 				/**
+				 * @fn CurrentClip
 				 * @brief Le rectangle de découpe en vigueur.
 				 * @return Le sommet de la pile de découpe, ou un rectangle immense (1e9 de côté) si la pile est vide.
 				 */
 				NkRect CurrentClip() const noexcept;
 				/**
+				 * @fn PushClipRect
 				 * @brief Empile un rectangle de découpe ; les primitives suivantes sont coupées à ce rectangle.
 				 * @param r Le rectangle, en pixels.
 				 * @param intersect Vrai : coupé au rectangle en vigueur ; faux : le remplace tel quel.
@@ -126,11 +137,13 @@ namespace nkentseu {
 				 */
 				void PushClipRect(const NkRect &r, bool intersect = true) noexcept;
 				/**
+				 * @fn PopClipRect
 				 * @brief Dépile le dernier rectangle de découpe.
 				 */
 				void PopClipRect() noexcept;
 				// ── 2026-09-04 : le mode de melange en vigueur (additif) ──────────
 				/**
+				 * @fn CurrentBlend
 				 * @brief Le mode de mélange en vigueur.
 				 * @return Le sommet de la pile de mélange, ou NkGuiBlend::NK_GuiBlend_Alpha si elle est vide.
 				 */
@@ -138,6 +151,7 @@ namespace nkentseu {
 					return blendDepth > 0 ? blendStack[blendDepth - 1] : NkGuiBlend::NK_GuiBlend_Alpha;
 				}
 				/**
+				 * @fn PushBlend
 				 * @brief Empile un mode de mélange pour les primitives suivantes.
 				 * @param b Le mode de mélange.
 				 * @note Au-delà de 16 niveaux, l'appel est compté mais le mode n'est pas appliqué.
@@ -148,6 +162,7 @@ namespace nkentseu {
 					++blendDepth; // au-dela : on compte, on n'applique pas
 				}
 				/**
+				 * @fn PopBlend
 				 * @brief Dépile le dernier mode de mélange.
 				 */
 				void PopBlend() noexcept {
@@ -157,6 +172,7 @@ namespace nkentseu {
 
 				// ── Primitives ────────────────────────────────────────────────────
 				/**
+				 * @fn AddRectFilled
 				 * @brief Rectangle plein, droit ou arrondi.
 				 * @param r Le rectangle, en pixels.
 				 * @param col La couleur.
@@ -171,6 +187,7 @@ namespace nkentseu {
 				// que son contour ne le pouvait pas : 29 des 41 AddRect de NKGui meme
 				// bordent un fond arrondi d'un cadre carre.
 				/**
+				 * @fn AddRect
 				 * @brief Contour de rectangle, droit ou arrondi, tracé strictement à l'intérieur de `r`.
 				 * @param r Le rectangle, en pixels.
 				 * @param col La couleur.
@@ -181,6 +198,7 @@ namespace nkentseu {
 							 float32 rounding = 0.f) noexcept;
 				// Rectangle à DÉGRADÉ (4 couleurs de coin) — carré SV / barres du color picker.
 				/**
+				 * @fn AddRectFilledMultiColor
 				 * @brief Rectangle plein à dégradé, une couleur par coin (carré saturation-valeur, barres du
 				 * sélecteur de couleur).
 				 * @param r Le rectangle, en pixels.
@@ -194,6 +212,7 @@ namespace nkentseu {
 				// Quad TEXTURÉ (image/icône) : `texId` = texture backend, `uv0/uv1` = coins
 				// UV, `tint` multiplie l'échantillon (blanc = telle quelle).
 				/**
+				 * @fn AddImage
 				 * @brief Quad texturé (image, icône).
 				 * @param texId La texture, résolue par le dorsal.
 				 * @param r Le rectangle de destination, en pixels.
@@ -208,6 +227,7 @@ namespace nkentseu {
 				// NkUIDesign). Éventail depuis pts[0], `texId` résolu par le backend comme
 				// AddImage ; `tint` multiplie l'échantillon (l'alpha porte l'opacité).
 				/**
+				 * @fn AddImagePolygon
 				 * @brief Polygone convexe texturé, un uv par sommet (remplissage qui suit un contour arrondi, image
 				 * tournée).
 				 * @param texId La texture, résolue par le dorsal comme pour AddImage.
@@ -225,6 +245,7 @@ namespace nkentseu {
 				// sommet) ; `uvs` nul = (0,0) ; `cols` nul = blanc. Un triangle dont un
 				// indice sort des sommets est saute. AJOUT : rien d'autre ne change.
 				/**
+				 * @fn AddMesh
 				 * @brief Maillage indexé : un uv et une couleur par sommet, trois indices par triangle.
 				 * @param texId La texture ; 0 : triangles unis (dégradé des couleurs de sommet).
 				 * @param pts Les sommets, en pixels.
@@ -238,6 +259,7 @@ namespace nkentseu {
 				void AddMesh(uint32 texId, const NkVec2 *pts, const NkVec2 *uvs, const NkColor *cols, int32 nVtx,
 							 const uint32 *indices, int32 nIdx) noexcept;
 				/**
+				 * @fn AddLine
 				 * @brief Segment de droite d'épaisseur donnée.
 				 * @param a Premier point, en pixels.
 				 * @param b Second point, en pixels.
@@ -251,6 +273,7 @@ namespace nkentseu {
 				// ce qui s'amincit. Meme geometrie que AddLine (normale au segment, demi-
 				// largeur de part et d'autre) ; AddLine(a, b, c, e) == AddTaperedLine(a, b, c, e, e).
 				/**
+				 * @fn AddTaperedLine
 				 * @brief Trait effilé : un quadrilatère de `a` à `b` dont la largeur passe linéairement de
 				 * `thicknessA` à `thicknessB`.
 				 * @param a Premier point, en pixels.
@@ -262,6 +285,7 @@ namespace nkentseu {
 				void AddTaperedLine(const NkVec2 &a, const NkVec2 &b, const NkColor &col, float32 thicknessA,
 									float32 thicknessB) noexcept;
 				/**
+				 * @fn AddTriangleFilled
 				 * @brief Triangle plein, net (sans frange).
 				 * @param a Premier sommet, en pixels.
 				 * @param b Deuxième sommet, en pixels.
@@ -271,6 +295,7 @@ namespace nkentseu {
 				void AddTriangleFilled(const NkVec2 &a, const NkVec2 &b, const NkVec2 &c, const NkColor &col) noexcept;
 				// Triangle à DÉGRADÉ (3 couleurs de sommet) — roue de teinte + triangle SV.
 				/**
+				 * @fn AddTriangleMultiColor
 				 * @brief Triangle à dégradé, une couleur par sommet (roue de teinte, triangle saturation-valeur).
 				 * @param a Premier sommet, en pixels.
 				 * @param b Deuxième sommet, en pixels.
@@ -282,6 +307,7 @@ namespace nkentseu {
 				void AddTriangleMultiColor(const NkVec2 &a, const NkVec2 &b, const NkVec2 &c, const NkColor &ca,
 										   const NkColor &cb, const NkColor &cc) noexcept;
 				/**
+				 * @fn AddCircleFilled
 				 * @brief Disque plein, en éventail.
 				 * @param center Le centre, en pixels.
 				 * @param r Le rayon, en pixels.
@@ -293,6 +319,7 @@ namespace nkentseu {
 				// Ajoutée le 2026-08-30 : l'outil Formes de NkUIDesign trace des
 				// ellipses (Lunacy §7.2) et le cercle seul l'aurait fait mentir.
 				/**
+				 * @fn AddEllipseFilled
 				 * @brief Ellipse pleine, même éventail que AddCircleFilled avec deux rayons.
 				 * @param center Le centre, en pixels.
 				 * @param rx Rayon horizontal, en pixels.
@@ -308,6 +335,7 @@ namespace nkentseu {
 				// donc leur migration est un simple renommage. `segs` <= 0 : meme regle
 				// automatique que AddCircleFilled.
 				/**
+				 * @fn AddCircle
 				 * @brief Contour de cercle (anneau) ; `r` est le rayon de la ligne médiane du trait.
 				 * @param center Le centre, en pixels.
 				 * @param r Rayon de la ligne médiane, en pixels : le trait occupe [r - thickness/2, r + thickness/2].
@@ -320,6 +348,7 @@ namespace nkentseu {
 				// Polygone CONVEXE plein (eventail depuis le 1er sommet). Non convexe :
 				// le resultat est faux, ce n'est pas verifie (cout).
 				/**
+				 * @fn AddConvexPolyFilled
 				 * @brief Polygone convexe plein, en éventail depuis le premier sommet ; un polygone non convexe donne
 				 * un résultat faux, sans contrôle.
 				 * @param pts Les sommets, en pixels.
@@ -330,6 +359,7 @@ namespace nkentseu {
 				// Ligne brisee. `closed` relie le dernier point au premier. Le trait est
 				// centre sur le chemin (contrairement a AddRect, qui rentre a l'interieur).
 				/**
+				 * @fn AddPolyline
 				 * @brief Ligne brisée, trait centré sur le chemin.
 				 * @param pts Les points, en pixels.
 				 * @param n Nombre de points.
@@ -354,6 +384,7 @@ namespace nkentseu {
 				// `false` : le chemin d'avant partout (contre-epreuve des bancs).
 				bool smoothLines = true;
 				/**
+				 * @fn AddPolylineSmooth
 				 * @brief Ligne brisee LISSEE : raccords en onglet borne, frange de 1 px ;
 				 * `endsRonds` arrondit les deux extremites (demi-disques). Epaisseur
 				 * en px (x thickScale) ; sous 1 px, l'alpha porte l'epaisseur.
@@ -367,6 +398,7 @@ namespace nkentseu {
 				void AddPolylineSmooth(const NkVec2 *pts, int32 n, const NkColor &col, float32 thickness = 1.f,
 									  bool closed = false, bool endsRonds = false) noexcept;
 				/**
+				 * @fn AddBezierCubic
 				 * @brief Courbe de BEZIER cubique (p0, c0, c1, p1), lissee. `segs` <= 0 : le
 				 * nombre de segments SUIT la longueur a l'ecran (`SegmentsBezier`) --
 				 * aucune courbe anguleuse, quel que soit le zoom.
@@ -383,6 +415,7 @@ namespace nkentseu {
 									const NkColor &col, float32 thickness = 1.f, int32 segs = 0,
 									bool endsRonds = true) noexcept;
 				/**
+				 * @fn SegmentsBezier
 				 * @brief Le nombre de segments adaptatif d'une cubique : un tous les ~4 px de
 				 * son polygone de controle (majorant de sa longueur), borne a [8, 256].
 				 * @param p0 Point de départ.
@@ -394,6 +427,7 @@ namespace nkentseu {
 				static int32 SegmentsBezier(const NkVec2 &p0, const NkVec2 &c0, const NkVec2 &c1,
 											const NkVec2 &p1) noexcept;
 				/**
+				 * @fn AddConvexPolySmooth
 				 * @brief Polygone CONVEXE plein LISSE (frange d'un demi-pixel de part et
 				 * d'autre du bord). A DEMANDER : `AddConvexPolyFilled` et
 				 * `AddTriangleFilled` restent nets, parce que des appelants pavent une
@@ -405,6 +439,7 @@ namespace nkentseu {
 				 */
 				void AddConvexPolySmooth(const NkVec2 *pts, int32 n, const NkColor &col) noexcept;
 				/**
+				 * @fn PointBezier
 				 * @brief Le point de parametre `t` (0..1) de la cubique.
 				 * @param p0 Point de départ.
 				 * @param c0 Premier point de contrôle.
@@ -425,6 +460,7 @@ namespace nkentseu {
 				// convention `##id` des libelles (cf. LabelEnd, NkGuiWidgets.h) :
 				// nullptr = jusqu'au NUL, comportement historique inchange.
 				/**
+				 * @fn AddText
 				 * @brief Texte UTF-8 en quads texturés tirés de l'atlas de la face.
 				 * @param face La face NKFont.
 				 * @param texId La texture de l'atlas de la face.
@@ -441,6 +477,7 @@ namespace nkentseu {
 							 const NkColor &col, float32 maxWidth = -1.f, float32 skew = 0.f,
 							 const char *textEnd = nullptr) noexcept;
 				/**
+				 * @fn AddTextRotated
 				 * @brief Texte TOURNE de `angleDeg` (degres, sens horaire ecran) autour de
 				 * `pivot`. C'est LA boucle de glyphes ; `AddText` n'en est qu'une porte
 				 * a angle nul. Chaque glyphe reste un quad : ses quatre sommets
@@ -463,6 +500,7 @@ namespace nkentseu {
 								   const NkVec2 &pivot, float32 maxWidth = -1.f, float32 skew = 0.f,
 								   const char *textEnd = nullptr) noexcept;
 				/**
+				 * @fn AddTextTransformed
 				 * @brief Texte sous une TRANSFORMEE AFFINE 2x3 (colonnes (x,y,1) ; |a c e| |b d f|).
 				 * C'est LA boucle de glyphes ; `AddText` (identite) et `AddTextRotated`
 				 * (rotation autour d'un pivot) n'en sont que des portes. Rotation,
@@ -493,6 +531,7 @@ namespace nkentseu {
 				// d'atlas le plus proche + échelle résiduelle, jamais un atlas par
 				// cran de zoom. À ~1, retombe sur AddText (pixel-snap).
 				/**
+				 * @fn AddTextScaled
 				 * @brief Texte à l'échelle (document zoomé) : palier d'atlas le plus proche et échelle résiduelle ;
 				 * vers 1, retombe sur AddText.
 				 * @param face La face NKFont.
@@ -512,6 +551,7 @@ namespace nkentseu {
 				// Dessine la sous-chaîne [begin, end) (sans troncature) — brique du
 				// retour à la ligne (TextWrapped) qui passe des plages de ligne.
 				/**
+				 * @fn AddTextRange
 				 * @brief Dessine la sous-chaîne [begin, end) sans troncature (brique du retour à la ligne de
 				 * TextWrapped).
 				 * @param face La face NKFont.

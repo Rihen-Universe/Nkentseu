@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiLangues.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le multilingue de la famille : une clé donne un texte, dans la langue courante, avec repli.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-jetons-langues.md
  * @ingroup NKGui
@@ -32,29 +33,34 @@ namespace nkentseu {
 		static const int32 kNkGuiLanguages = 8;
 
 		/**
+		 * @fn NkGuiLanguageCode
 		 * @brief Le code d'une langue (« fr », « en »...).
 		 * @param lang L'indice de la langue, de 0 à kNkGuiLanguages - 1.
 		 * @return Son code, une chaîne statique ; « en » hors des bornes.
 		 */
 		const char *NkGuiLanguageCode(int32 lang) noexcept;
 		/**
+		 * @fn NkGuiLanguageNames
 		 * @brief Les noms des langues, chacun écrit dans sa propre langue, dans l'ordre des colonnes.
 		 * @return Un tableau statique de kNkGuiLanguages chaînes.
 		 */
 		const char *const *NkGuiLanguageNames() noexcept;
 
 		/**
+		 * @fn NkGuiLanguage
 		 * @brief La langue courante (indice). Bascule A CHAUD : rien a redemarrer.
 		 * @return L'indice de la langue courante.
 		 */
 		int32 NkGuiLanguage() noexcept;
 		/**
+		 * @fn NkGuiSetLanguage
 		 * @brief Change la langue courante, à chaud.
 		 * @param lang L'indice de la langue ; hors des bornes : 0 (français).
 		 */
 		void NkGuiSetLanguage(int32 lang) noexcept;
 
 		/**
+		 * @struct NkGuiTranslation
 		 * @brief Une ligne de table : une cle, et ses traductions dans l'ordre des
 		 * colonnes.
 		 */
@@ -64,6 +70,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiSetLanguageTable
 		 * @brief Pose une table. Plusieurs peuvent coexister ; la premiere posee qui
 		 * repond gagne (voir l'en-tete).
 		 *
@@ -78,11 +85,13 @@ namespace nkentseu {
 		 */
 		bool NkGuiSetLanguageTable(const NkGuiTranslation *table, int32 nb) noexcept;
 		/**
+		 * @fn NkGuiForgetLanguageTables
 		 * @brief Retire toutes les tables posées.
 		 */
 		void NkGuiForgetLanguageTables() noexcept;
 
 		/**
+		 * @fn NkGuiOverride
 		 * @brief Une surcharge POUSSEE par l'hote. Remplace une entree de table pour une
 		 * langue donnee.
 		 * @param key La clé du texte ; nulle ou vide : refusé.
@@ -92,11 +101,13 @@ namespace nkentseu {
 		 */
 		bool NkGuiOverride(const char *key, int32 lang, const char *text) noexcept;
 		/**
+		 * @fn NkGuiForgetOverrides
 		 * @brief Retire toutes les surcharges posées par l'hôte.
 		 */
 		void NkGuiForgetOverrides() noexcept;
 
 		/**
+		 * @fn NkGuiLoadOverrides
 		 * @brief Analyse un tampon `cle=valeur`, une paire par ligne, et pose chaque
 		 * paire comme surcharge de `lang`. Rend le nombre de paires retenues.
 		 *
@@ -122,6 +133,7 @@ namespace nkentseu {
 		uint32 NkGuiLoadOverrides(const char *text, uint32 size, int32 lang) noexcept;
 
 		/**
+		 * @fn NkGuiLanguageText
 		 * @brief 🔴 LE TEXTE D'UNE CLE, DANS LA LANGUE COURANTE.
 		 *
 		 * Priorite : surcharge > table posee > anglais > **la cle elle-meme**.
@@ -137,6 +149,7 @@ namespace nkentseu {
 		const char *NkGuiLanguageText(const char *key) noexcept;
 
 		/**
+		 * @fn NkGuiStableShape
 		 * @brief 🔴 LA FORME STABLE D'UN TEXTE : sa CLE s'il est traduit, lui-meme sinon.
 		 *
 		 * C'est la parade que Rodolf a vue en demandant que le mecanisme vive ici :
@@ -164,6 +177,7 @@ namespace nkentseu {
 		NkString NkGuiStableShape(const NkString &text) noexcept;
 
 		/**
+		 * @struct NkGuiLanguagesReport
 		 * @brief Le releve, pour qu'une sonde puisse juger sans deviner.
 		 */
 		struct NkGuiLanguagesReport {
@@ -182,11 +196,13 @@ namespace nkentseu {
 				NkString lastWithoutTranslation;
 		};
 		/**
+		 * @fn NkGuiLanguagesSnapshot
 		 * @brief Le relevé des langues : tables, entrées et surcharges posées, textes demandés et leur source.
 		 * @return Le relevé courant, statique.
 		 */
 		const NkGuiLanguagesReport &NkGuiLanguagesSnapshot() noexcept;
 		/**
+		 * @fn NkGuiLanguagesResetToZero
 		 * @brief Remet le relevé des langues à zéro.
 		 */
 		void NkGuiLanguagesResetToZero() noexcept;

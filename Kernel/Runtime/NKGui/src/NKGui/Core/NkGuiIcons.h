@@ -31,6 +31,7 @@ namespace nkentseu {
 		// au mauvais jeu est REJETEE au lieu de dessiner silencieusement le
 		// mauvais glyphe (le defaut le plus penible a diagnostiquer).
 		/**
+		 * @struct NkGuiIconHandle
 		 * @brief Poignée opaque d'un glyphe d'icône, valable seulement dans le jeu qui l'a rendue.
 		 * @note Elle embarque l'identifiant du jeu : présentée à un autre jeu, elle est rejetée au lieu de dessiner
 		 *       le mauvais glyphe.
@@ -39,6 +40,7 @@ namespace nkentseu {
 				uint32 v = 0; ///< 0 = invalide
 
 				/**
+				 * @fn Valid
 				 * @brief Indique si la poignée désigne un glyphe.
 				 * @return Faux pour la poignée nulle (valeur 0).
 				 */
@@ -48,6 +50,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn operator==
 		 * @brief Compare deux poignées.
 		 * @param a Première poignée.
 		 * @param b Seconde poignée.
@@ -57,6 +60,7 @@ namespace nkentseu {
 			return a.v == b.v;
 		}
 		/**
+		 * @fn operator!=
 		 * @brief Compare deux poignées.
 		 * @param a Première poignée.
 		 * @param b Seconde poignée.
@@ -67,6 +71,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @enum NkGuiIconDraw
 		 * @brief Ce qu'un appel de dessin a REELLEMENT fait. Rendu explicite parce
 		 * qu'un glyphe manquant doit se CONSTATER, pas se deviner : un carre
 		 * muet a la place d'une icone est exactement le defaut qu'on corrige.
@@ -78,6 +83,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkGuiIconKind
 		 * @brief Source d'un glyphe d'icône : découpe d'un atlas (`Bitmap`) ou contours vectoriels (`Path`).
 		 */
 		enum class NkGuiIconKind : uint8 {
@@ -86,6 +92,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiIconContour
 		 * @brief Un contour d'un glyphe vectoriel. Les points vivent dans le tampon du
 		 * jeu ; ceux-ci sont exprimes dans la **boite unite [0,1]^2**, y vers le
 		 * bas — donc independants de la taille finale et du DPI.
@@ -100,6 +107,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiIconGlyph
 		 * @brief Un glyphe. `name` n'est lu que par `Find` ; passe ce point, tout est
 		 * poignee.
 		 */
@@ -117,6 +125,7 @@ namespace nkentseu {
 		// L'application le remplit au demarrage, resout ses poignees UNE fois,
 		// puis ne manipule plus que des poignees.
 		/**
+		 * @class NkGuiIconSet
 		 * @brief Jeu d'icônes de l'application : des glyphes nommés (découpes d'atlas ou contours vectoriels),
 		 * résolus en poignées.
 		 * @note L'application le remplit au démarrage, résout ses poignées une fois, puis ne manipule plus que des
@@ -125,6 +134,7 @@ namespace nkentseu {
 		class NKENTSEU_NKGUI_CLASS_EXPORT NkGuiIconSet {
 			public:
 				/**
+				 * @fn Reset
 				 * @brief Vide le jeu et lui attribue un identifiant NEUF : les poignees
 				 * rendues avant deviennent etrangeres, donc rejetees — jamais
 				 * reinterpretees. `texId`/`atlasW`/`atlasH` ne servent qu'aux
@@ -137,6 +147,7 @@ namespace nkentseu {
 
 				// ── Source 1 : atlas rasterise (ce qui existe deja) ──────────
 				/**
+				 * @fn AddBitmap
 				 * @brief Ajoute une decoupe et rend sa poignee. Poignee invalide si le nom
 				 * est vide, la region degeneree, ou hors de l'atlas.
 				 * `texId` = 0 : la region utilise la texture du jeu. Une texture
@@ -158,6 +169,7 @@ namespace nkentseu {
 
 				// ── Source 2 : contours vectoriels (la source a terme) ───────
 				/**
+				 * @fn AddPath
 				 * @brief Ouvre un glyphe vectoriel VIDE et rend sa poignee. Les contours
 				 * s'ajoutent ensuite par `AddContour`, qui n'agit que sur le
 				 * DERNIER glyphe vectoriel ouvert (les contours d'un glyphe sont
@@ -168,6 +180,7 @@ namespace nkentseu {
 				 */
 				NkGuiIconHandle AddPath(const char *name) noexcept;
 				/**
+				 * @fn AddContour
 				 * @brief Ajoute un contour au glyphe vectoriel ouvert. Points dans la
 				 * BOITE UNITE [0,1]^2. `filled` : rempli (le contour doit etre
 				 * convexe) ou trait d'epaisseur `thickness` (unites de boite).
@@ -184,6 +197,7 @@ namespace nkentseu {
 								float32 thickness = 0.08f, bool closed = true) noexcept;
 
 				/**
+				 * @fn Find
 				 * @brief Resout un nom. Poignee invalide si inconnu. C'est le SEUL
 				 * endroit ou un nom de glyphe circule.
 				 * @param name Le nom du glyphe.
@@ -192,6 +206,7 @@ namespace nkentseu {
 				NkGuiIconHandle Find(const char *name) const noexcept;
 
 				/**
+				 * @fn SetFallback
 				 * @brief Glyphe de secours, choisi par l'APPLICATION (elle seule sait
 				 * lequel de ses dessins veut dire « manquant »). Non defini : une
 				 * demande qui echoue ne dessine RIEN.
@@ -199,6 +214,7 @@ namespace nkentseu {
 				 */
 				void SetFallback(NkGuiIconHandle h) noexcept;
 				/**
+				 * @fn Fallback
 				 * @brief Le glyphe de secours choisi par l'application.
 				 * @return Sa poignée ; invalide s'il n'est pas défini.
 				 */
@@ -207,6 +223,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Count
 				 * @brief Nombre de glyphes du jeu.
 				 * @return Le nombre de glyphes, bitmaps et vectoriels.
 				 */
@@ -214,6 +231,7 @@ namespace nkentseu {
 					return static_cast<int32>(mGlyphs.Size());
 				}
 				/**
+				 * @fn TexId
 				 * @brief Texture de l'atlas du jeu.
 				 * @return L'identifiant posé par NkGuiIconSet::Reset.
 				 */
@@ -221,6 +239,7 @@ namespace nkentseu {
 					return mTexId;
 				}
 				/**
+				 * @fn AtlasW
 				 * @brief Dimensions de l'atlas, en pixels — necessaires pour normaliser
 				 * les UV d'un glyphe `Bitmap`. 0 pour un jeu purement vectoriel.
 				 * @return La largeur posée par NkGuiIconSet::Reset.
@@ -229,6 +248,7 @@ namespace nkentseu {
 					return mAtlasW;
 				}
 				/**
+				 * @fn AtlasH
 				 * @brief Hauteur de l'atlas, en pixels.
 				 * @return La hauteur posée par NkGuiIconSet::Reset.
 				 */
@@ -236,6 +256,7 @@ namespace nkentseu {
 					return mAtlasH;
 				}
 				/**
+				 * @fn Glyph
 				 * @brief Glyphe derriere une poignee, ou nullptr si la poignee est
 				 * invalide ou ETRANGERE a ce jeu.
 				 * @param h La poignée.
@@ -243,6 +264,7 @@ namespace nkentseu {
 				 */
 				const NkGuiIconGlyph *Glyph(NkGuiIconHandle h) const noexcept;
 				/**
+				 * @fn GlyphAt
 				 * @brief Enumeration par indice — pour un inspecteur, un serialiseur ou
 				 * le futur NkUIDesign, qui doit pouvoir LISTER et EDITER ce que
 				 * l'application a declare.
@@ -251,12 +273,14 @@ namespace nkentseu {
 				 */
 				const NkGuiIconGlyph *GlyphAt(int32 index) const noexcept;
 				/**
+				 * @fn ContourAt
 				 * @brief Énumération des contours vectoriels par indice (inspecteur, sérialiseur).
 				 * @param index Indice du contour.
 				 * @return Le contour, ou nul hors des bornes.
 				 */
 				const NkGuiIconContour *ContourAt(int32 index) const noexcept;
 				/**
+				 * @fn Points
 				 * @brief Les points de tous les contours, contigus, dans la boîte unité.
 				 * @return Le premier point, ou nul si le jeu n'en a aucun.
 				 */
@@ -264,6 +288,7 @@ namespace nkentseu {
 					return mPoints.Size() ? &mPoints[0] : nullptr;
 				}
 				/**
+				 * @fn PointCount
 				 * @brief Nombre total de points des contours.
 				 * @return Le nombre de points.
 				 */
@@ -295,6 +320,7 @@ namespace nkentseu {
 		// Le retour dit ce qui s'est passe. Ne pas l'ignorer : c'est lui qui
 		// transforme « mon icone n'apparait pas » en fait constatable.
 		/**
+		 * @fn AddIcon
 		 * @brief Dessine une icône dans une liste de dessin : découpe texturée (`Bitmap`) ou géométrie des contours
 		 * (`Path`).
 		 * @param dl La liste de dessin qui reçoit l'icône.

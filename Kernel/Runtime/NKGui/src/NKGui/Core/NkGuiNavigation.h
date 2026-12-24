@@ -1,9 +1,10 @@
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 #pragma once
 
 /**
  * @file NkGuiNavigation.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La navigation au focus : passer d'un contrôle à l'autre à la manette, à la télécommande ou aux flèches, et
  * l'activer.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-navigation.md
@@ -22,6 +23,7 @@ namespace nkentseu {
 		struct NkGuiContext;
 
 		/**
+		 * @enum NkGuiNavDirection
 		 * @brief Direction demandée à la navigation au focus pour une image.
 		 * @ingroup NKGuiCore
 		 * @note `Aucune` : le focus reste où il est.
@@ -29,6 +31,7 @@ namespace nkentseu {
 		enum class NkGuiNavDirection : uint8 { NK_GuiNavDirection_None = 0, NK_GuiNavDirection_Up, NK_GuiNavDirection_Down, NK_GuiNavDirection_Left, NK_GuiNavDirection_Right };
 
 		/**
+		 * @struct NkGuiNavigation
 		 * @brief État de la navigation au focus (manette, flèches, télécommande), tenu par l'application.
 		 * @ingroup NKGuiCore
 		 * @note Éteinte par défaut (`actif` faux) : aucune application ne change de conduite sans l'allumer.
@@ -49,6 +52,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiNavAdvance
 		 * @brief Avance la navigation d'une image : déplace le focus, puis active ou annule.
 		 * @param ctx Le contexte NKGui ; la navigation agit par son `input` (pointeur virtuel, clic, Échap).
 		 * @param nav L'état de navigation de l'application, mis à jour.
@@ -62,6 +66,7 @@ namespace nkentseu {
 												bool enable, bool cancel) noexcept;
 
 		/**
+		 * @fn NkGuiNavDraw
 		 * @brief Dessine le cadre du focus dans la surimpression.
 		 * @param ctx Le contexte NKGui, entre `BeginFrame` et `EndFrame`.
 		 * @param nav L'état de navigation, lu seulement.
@@ -70,6 +75,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void NkGuiNavDraw(NkGuiContext &ctx, const NkGuiNavigation &nav) noexcept;
 
 		/**
+		 * @fn NkGuiNavMouseMoved
 		 * @brief Rend la main à la souris : le pointeur virtuel s'efface et une activation en cours s'arrête.
 		 * @param nav L'état de navigation, mis à jour (`pilote` faux, `phase` à 0 ; le focus est gardé).
 		 * @note À appeler quand la vraie souris a bougé.

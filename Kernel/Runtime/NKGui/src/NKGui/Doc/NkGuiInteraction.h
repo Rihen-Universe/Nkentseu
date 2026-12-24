@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiInteraction.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ce qui s'exécute dans un document `.nkgui` : l'état d'apparence, les comportements et leurs actions.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-interaction.md
  * @ingroup NKGui
@@ -29,6 +30,7 @@ namespace nkentseu {
 		//  LES CINQ ETATS (six graphies) -- la liste fermee du 2026-08-27
 		// =====================================================================
 		/**
+		 * @enum NkGuiAppState
 		 * @brief État d'apparence d'un widget du document : Normal, Hover, Pressed, Focus, FocusVisible, Disabled.
 		 */
 		enum class NkGuiAppState : uint8 {
@@ -43,6 +45,7 @@ namespace nkentseu {
 		static constexpr uint32 kNkGuiStateCount = (uint32)NkGuiAppState::NK_GuiAppState_Count;
 
 		/**
+		 * @fn NkGuiStateName
 		 * @brief Le nom d'un état, pour les traces et les relevés.
 		 * @param e L'état.
 		 * @return Son nom, une chaîne statique.
@@ -60,6 +63,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiStateFromLexeme
 		 * @brief L'etat nomme dans `$state`, qui porte la PARENTHESE telle qu'ecrite :
 		 * `(Hover)`, `(  Normal  )`. Une absence de `$state` vaut `Normal` --
 		 * `appearance { }` et `appearance(Normal) { }` sont le meme etat, le
@@ -100,6 +104,7 @@ namespace nkentseu {
 		//  UNE COULEUR DU DOCUMENT
 		// =====================================================================
 		/**
+		 * @fn NkGuiColorFromLexeme
 		 * @brief `#RRGGBB` ou `#RRGGBBAA`, et rien d'autre (`NkGuiValueKind::Color`).
 		 * Le `#` est retire puis la conversion passe par `NkParseHex`, celui de
 		 * NKContainers -- je n'en ecris pas un second.
@@ -125,6 +130,7 @@ namespace nkentseu {
 		//  CE QU'UN ETAT DEMANDE DE PEINDRE
 		// =====================================================================
 		/**
+		 * @struct NkGuiPaint
 		 * @brief Ce qu'un état demande de peindre (fond, bordure, texte, arrondi...), propriété par propriété, avec
 		 * ce qui est déclaré.
 		 */
@@ -160,6 +166,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiInfoWidget
 		 * @brief Ce que le document dit d'UN widget : son identite, sa cle d'etat, son
 		 * role, s'il est actif, et ses six apparences.
 		 */
@@ -175,12 +182,14 @@ namespace nkentseu {
 		//  LIRE LES APPARENCES -- une passe, sur la meme structure que le monteur
 		// =====================================================================
 		/**
+		 * @class NkGuiInfosDoc
 		 * @brief Les apparences de chaque widget d'un document, lues en une passe sur la même structure que le
 		 * monteur.
 		 */
 		class NkGuiInfosDoc {
 			public:
 				/**
+				 * @fn Read
 				 * @brief Lit les apparences de tous les widgets du document ; la lecture précédente est oubliée.
 				 * @param doc Le document .nkgui lu.
 				 */
@@ -199,6 +208,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Find
 				 * @brief Les informations d'un widget, par son identifiant.
 				 * @param id L'identifiant du widget.
 				 * @return Les informations, possédées par l'objet, ou nul si l'identifiant est inconnu.
@@ -211,6 +221,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn FindMod
 				 * @brief Les informations modifiables d'un widget, par son identifiant.
 				 * @param id L'identifiant du widget.
 				 * @return Les informations, possédées par l'objet, ou nul si l'identifiant est inconnu.
@@ -223,6 +234,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Size
 				 * @brief Nombre de widgets lus.
 				 * @return Le nombre de widgets.
 				 */
@@ -230,6 +242,7 @@ namespace nkentseu {
 					return (uint32)mW.Size();
 				}
 				/**
+				 * @fn operator[]
 				 * @brief Les informations d'un widget par indice.
 				 * @param i L'indice, de 0 à Taille() - 1 (non vérifié).
 				 * @return Les informations.
@@ -239,6 +252,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn NonRestStates
 				 * @brief Combien d'apparences hors repos le document declare. Ce nombre doit
 				 * recouper `NkGuiMountReport::etatsNonAppliques` -- deux chemins
 				 * independants vers le meme fait, ce qui rend un ecart lisible.
@@ -351,6 +365,7 @@ namespace nkentseu {
 		//  LA RESOLUTION D'ETAT -- l'ordre du document 10, et rien d'autre
 		// =====================================================================
 		/**
+		 * @struct NkGuiCondition
 		 * @brief Les conditions d'un widget à cette image (survolé, enfoncé, focalisé, désactivé), entrée de
 		 * NkGuiResolveState.
 		 */
@@ -363,6 +378,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiEffectivePaint
 		 * @brief L'apparence EFFECTIVE d'un etat : le repos comme socle, l'etat
 		 *        par-dessus, propriete par propriete.
 		 *
@@ -435,6 +451,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiResolveState
 		 * @brief Choisit l'état à peindre : le premier état déclaré dont la condition tient, dans l'ordre Disabled,
 		 * Pressed, Hover, FocusVisible, Focus.
 		 *
@@ -463,6 +480,7 @@ namespace nkentseu {
 		//  UNE VALEUR DU LANGAGE DE COMPORTEMENT
 		// =====================================================================
 		/**
+		 * @struct NkGuiValue
 		 * @brief ⚠️ TROIS TYPES, ET LE TROISIEME N'EST PAS UN REPLI. `Enum.Haut` n'est ni
 		 *    un nombre ni un booleen : c'est un JETON, et le critere demande de
 		 *    verifier l'argument RECU, pas seulement l'appel. Le reduire a 0.0
@@ -470,6 +488,7 @@ namespace nkentseu {
 		 */
 		struct NkGuiValue {
 				/**
+				 * @enum Type
 				 * @brief Type d'une valeur de l'évaluateur : nombre, booléen ou jeton (texte).
 				 */
 				enum class Type : uint8 { NK_GuiValue_Number = 0, NK_GuiValue_Boolean, NK_GuiValue_Token };
@@ -479,6 +498,7 @@ namespace nkentseu {
 				NkString token;
 
 				/**
+				 * @fn FromNumber
 				 * @brief Fabrique une valeur numérique.
 				 * @param v Le nombre.
 				 * @return La valeur.
@@ -490,6 +510,7 @@ namespace nkentseu {
 					return r;
 				}
 				/**
+				 * @fn FromBool
 				 * @brief Fabrique une valeur booléenne.
 				 * @param v Le booléen.
 				 * @return La valeur.
@@ -502,6 +523,7 @@ namespace nkentseu {
 					return r;
 				}
 				/**
+				 * @fn FromToken
 				 * @brief Fabrique une valeur texte.
 				 * @param s Le texte, copié.
 				 * @return La valeur.
@@ -513,6 +535,7 @@ namespace nkentseu {
 					return r;
 				}
 				/**
+				 * @fn AsNumber
 				 * @brief La valeur en nombre.
 				 * @return Le nombre ; 1 ou 0 pour un booléen ; le champ `nombre` pour un jeton.
 				 */
@@ -520,6 +543,7 @@ namespace nkentseu {
 					return type == Type::NK_GuiValue_Boolean ? (boolean ? 1.f : 0.f) : number;
 				}
 				/**
+				 * @fn AsBool
 				 * @brief La valeur en booléen.
 				 * @return Le booléen ; pour un jeton, vrai s'il n'est pas vide ; pour un nombre, vrai s'il n'est pas
 				 *         nul.
@@ -534,6 +558,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiCallCallback
 		 * @brief Un appel de `Callback` qui a REELLEMENT atteint l'application.
 		 */
 		struct NkGuiCallCallback {
@@ -545,6 +570,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @typedef NkGuiCallbackFn
 		 * @brief Rappel de l'application pour un `Callback` du document : reçoit l'appel et la donnée de
 		 * l'application.
 		 */
@@ -554,6 +580,7 @@ namespace nkentseu {
 		//  LE MODELE -- la donnee VIVANTE derriere `bind = modele.valeur`
 		// =====================================================================
 		/**
+		 * @class NkGuiTemplate
 		 * @brief Les chemins de donnees que le document lie, et leur valeur.
 		 *
 		 * ⚠️ IL EST DEHORS, ET C'EST LE POINT. Le monteur garde deja la valeur
@@ -565,6 +592,7 @@ namespace nkentseu {
 		class NkGuiTemplate {
 			public:
 				/**
+				 * @fn Set
 				 * @brief Écrit la valeur d'un chemin de données (le widget lié bouge) ; un chemin inconnu est ajouté.
 				 * @param path Le chemin, tel qu'écrit dans `bind`.
 				 * @param v La valeur.
@@ -584,6 +612,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Read
 				 * @brief Lit la valeur d'un chemin de données.
 				 * @param path Le chemin.
 				 * @param out Reçoit la valeur.
@@ -598,6 +627,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Exists
 				 * @brief Indique si un chemin de données est connu.
 				 * @param path Le chemin.
 				 * @return Vrai s'il est dans le modèle.
@@ -607,6 +637,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Writes
 				 * @brief Combien de fois ce chemin a ete ECRIT. Le compteur du critere (b4) :
 				 * « bouger le widget -> la donnee change » se mesure sur une ecriture
 				 * de plus, pas sur une valeur qui se trouve egale.
@@ -619,6 +650,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Size
 				 * @brief Nombre de chemins du modèle.
 				 * @return Le nombre de chemins.
 				 */
@@ -645,6 +677,7 @@ namespace nkentseu {
 		//  L'EVALUATEUR -- la grammaire du document 2 §4, et elle seule
 		// =====================================================================
 		/**
+		 * @struct NkGuiEvalReport
 		 * @brief Ce qu'une passe d'evaluation a fait. Un evaluateur qui n'a rien lu doit
 		 * annoncer autre chose qu'un evaluateur dont tout a echoue.
 		 */
@@ -691,6 +724,7 @@ namespace nkentseu {
 		//     services : il RECONNAIT l'instruction, evalue ses arguments, et la
 		//     remet a l'hote. La meme separation que `resolveur` pour la lecture.
 		/**
+		 * @enum NkGuiInstruction
 		 * @brief Instruction d'interface reconnue par l'évaluateur et remise à l'hôte (`show`, `hide`, `toggle`,
 		 * `set`...).
 		 */
@@ -714,6 +748,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiRequest
 		 * @brief Ce qu'une instruction demande. Les champs inutiles a l'instruction
 		 * restent vides — leur presence ne se devine pas, elle se lit.
 		 */
@@ -733,17 +768,20 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @typedef NkGuiActFn
 		 * @brief L'hote sert l'instruction. Faux = « je ne sais pas faire ceci » — et
 		 * l'evaluateur le COMPTE au lieu de croire que c'est fait.
 		 */
 		using NkGuiActFn = bool (*)(const NkGuiRequest &d, void *user);
 
 		/**
+		 * @typedef NkGuiResolverFn
 		 * @brief Resolution d'un chemin pointe vers une valeur. Rendue par l'hote.
 		 */
 		using NkGuiResolverFn = bool (*)(NkStringView path, NkGuiValue &out, void *user);
 
 		/**
+		 * @class NkGuiEvaluator
 		 * @brief L'évaluateur des `behavior` d'un document : il calcule, appelle l'application et remet les
 		 * instructions d'interface à l'hôte, sans rien toucher lui-même.
 		 */
@@ -763,6 +801,7 @@ namespace nkentseu {
 				NkGuiEvalReport report;
 
 				/**
+				 * @fn Reset
 				 * @brief Vide les appels, les variables et le rapport avant une exécution.
 				 */
 				void Reset() noexcept {
@@ -772,6 +811,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn RunDocument
 				 * @brief Toutes les sections `behavior` du document, dans l'ordre du fichier.
 				 * @param doc Le document .nkgui lu ; sans corps : rien.
 				 */
@@ -815,6 +855,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn RunSection
 				 * @brief Une section `behavior "nom" { ... }`.
 				 * @param sec La section, une archive.
 				 */
@@ -848,6 +889,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn RunSlice
 				 * @brief Une tranche de source verbatim : `set r = ...`, ou le `if` ENTIER
 				 * (corps compris -- `SpanEnd` court jusqu'a l'equilibre des accolades).
 				 * @param src Le source, copié.
@@ -861,6 +903,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Variable
 				 * @brief Valeur d'une variable locale posee par `set` (pour la mesurer).
 				 * @param name Le nom de la variable.
 				 * @param out Reçoit sa valeur.
@@ -1794,6 +1837,7 @@ namespace nkentseu {
 		//  L'EXECUTION -- ce qui relie tout, et le seul objet que l'hote voit
 		// =====================================================================
 		/**
+		 * @class NkGuiExecution
 		 * @brief Le document monte, PUIS execute : etats peints, comportement
 		 *        evalue, callbacks appeles, liaisons vivantes.
 		 *
@@ -1823,6 +1867,7 @@ namespace nkentseu {
 
 				// ── ce que l'evenement appelle, et rien d'autre ──────────────
 				/**
+				 * @fn SetPointer
 				 * @brief Pose la position du pointeur dans l'entrée du contexte.
 				 * @param ctx Le contexte NKGui.
 				 * @param x Abscisse, en pixels.
@@ -1833,6 +1878,7 @@ namespace nkentseu {
 					ctx.input.mousePos.y = y;
 				}
 				/**
+				 * @fn SetButton
 				 * @brief Pose l'état d'un bouton de souris dans l'entrée du contexte.
 				 * @param ctx Le contexte NKGui.
 				 * @param button Le bouton : 0 gauche, 1 droit, 2 milieu ; autre : ignoré.
@@ -1844,6 +1890,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DonnerFocus
 				 * @brief Le focus. NKGui n'en a pas pour un bouton (`inputId` ne vaut que
 				 * pour un champ de saisie) : il vit donc ici, et il porte SON ORIGINE.
 				 * ⚠️ L'ORIGINE N'EST PAS UN DETAIL. `10_etats_apparence.nkgui` :
@@ -1858,6 +1905,7 @@ namespace nkentseu {
 					mKeyboardFocus = parKeyboard;
 				}
 				/**
+				 * @fn RemoveFocus
 				 * @brief Retire le focus.
 				 */
 				void RemoveFocus() noexcept {
@@ -1865,6 +1913,7 @@ namespace nkentseu {
 					mKeyboardFocus = false;
 				}
 				/**
+				 * @fn Focus
 				 * @brief Le widget qui a le focus.
 				 * @return Son identifiant, vide sans focus ; vue sur une chaîne de l'objet.
 				 */
@@ -1873,6 +1922,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Connect
 				 * @brief A appeler une fois, apres `infos.Lire(doc)` : branche le crochet de
 				 * style et les resolveurs de l'evaluateur.
 				 * @param ctx Le contexte NKGui, dont `styleFn` et `styleUser` sont posés.
@@ -1887,6 +1937,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @struct HostServices
 				 * @brief Ce que l'hôte sert des instructions d'interface (P25).
 				 *
 				 * ⚠️ IL NE SERT QUE CE QUI TOUCHE AUX WIDGETS, et c'est une limite
@@ -1901,6 +1952,7 @@ namespace nkentseu {
 				struct HostServices {
 						virtual ~HostServices() = default;
 						/**
+						 * @fn Serve
 						 * @brief Sert une instruction d'interface que l'exécution ne traite pas elle-même ; à
 						 * redéfinir par l'hôte.
 						 *
@@ -1915,6 +1967,7 @@ namespace nkentseu {
 				HostServices *services = nullptr;
 
 				/**
+				 * @fn Act
 				 * @brief Pont de l'évaluateur vers l'exécution : traite `set` sur un widget, sinon passe la demande
 				 * aux services de l'hôte.
 				 * @param d La demande.
@@ -2002,6 +2055,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn CopyText
 				 * @brief La valeur d'un `set`, recopiee dans un tampon de taille fixe et
 				 * TOUJOURS terminee.
 				 *
@@ -2026,6 +2080,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetWidgetProperty
 				 * @brief `set x.prop = expr` — les propriétés qu'un état peut porter.
 				 * @param e L'entrée d'état du widget.
 				 * @param d La demande `set`.
@@ -2084,6 +2139,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Disconnect
 				 * @brief Retire le crochet de style du contexte, s'il est encore le sien.
 				 * @param ctx Le contexte NKGui.
 				 */
@@ -2095,6 +2151,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ResetCounters
 				 * @brief Remet à zéro les compteurs de peinture (peints, laissés au thème, par état).
 				 */
 				void ResetCounters() noexcept {
@@ -2105,6 +2162,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn RunBehaviors
 				 * @brief Les comportements, APRES le montage -- voir la limite (5).
 				 * @param doc Le document .nkgui lu.
 				 */

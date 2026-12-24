@@ -6,6 +6,7 @@
 
 /**
  * @file NkGuiCibles.inl
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La cible courante : le défaut compilé, et la surcharge d'aperçu.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-cibles.md
  * @ingroup NKGui
@@ -18,6 +19,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @fn NkGMutableTarget
 		 * @brief ⚠️ UNE VARIABLE DE FONCTION, PAS UNE GLOBALE DE FICHIER. Un en-tête inclus
 		 *    par plusieurs unités de compilation doit donner UNE SEULE cible : une
 		 *    globale par unité aurait rendu l'aperçu vrai dans l'une et faux dans

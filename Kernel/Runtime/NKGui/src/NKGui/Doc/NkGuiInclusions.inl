@@ -4,6 +4,7 @@
 
 /**
  * @file NkGuiInclusions.inl
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La résolution des inclusions, et les quatre refus qu'elle sait dire.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
  * @ingroup NKGui

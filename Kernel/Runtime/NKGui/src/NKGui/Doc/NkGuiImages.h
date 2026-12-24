@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiImages.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le registre d'images du monteur : un nom de fichier donne un `texId`.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-graphe-images.md
  * @ingroup NKGui
@@ -27,6 +28,7 @@ namespace nkentseu {
 		constexpr uint32 kNkGuiImageTexId0 = 8192u;
 
 		/**
+		 * @typedef NkGuiImageLoader
 		 * @brief Ce que le chargeur doit faire : lire le fichier `nom`, le decoder, et
 		 * faire en sorte que le dorsal serve ses pixels sous `texId`. Il rend la
 		 * taille en pixels -- c'est elle qui donne les proportions, et sans elle une
@@ -41,6 +43,7 @@ namespace nkentseu {
 											void *user);
 
 		/**
+		 * @fn NkGuiSetImageLoader
 		 * @brief Installe le chargeur d'images de l'application (écrit une fois dans
 		 * Integrations/NKGui/NkGuiImageLoader.h).
 		 * @param fn Le chargeur.
@@ -50,12 +53,14 @@ namespace nkentseu {
 		 */
 		void NkGuiSetImageLoader(NkGuiImageLoader fn, void *user) noexcept;
 		/**
+		 * @fn NkGuiImageLoaderSet
 		 * @brief Indique si un chargeur d'images est installé.
 		 * @return Vrai si NkGuiSetImageLoader a posé un chargeur non nul.
 		 */
 		bool NkGuiImageLoaderSet() noexcept;
 
 		/**
+		 * @struct NkGuiImagesReport
 		 * @brief Ce que le registre a fait, pour que rien ne se perde en silence.
 		 */
 		struct NkGuiImagesReport {
@@ -70,6 +75,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiResolveImage
 		 * @brief Resout un nom en numero de texture, en televersant au premier appel.
 		 *
 		 * Le nom est un chemin, relatif a la racine d'execution comme tout le reste
@@ -88,17 +94,20 @@ namespace nkentseu {
 		bool NkGuiResolveImage(const char *name, uint32 &texIdOut, NkVec2 &sizeOut) noexcept;
 
 		/**
+		 * @fn NkGuiImagesSnapshot
 		 * @brief Le relevé courant, et sa remise a zero (une par image de rendu, comme les
 		 * autres compteurs du monteur).
 		 * @return Le relevé courant, statique.
 		 */
 		const NkGuiImagesReport &NkGuiImagesSnapshot() noexcept;
 		/**
+		 * @fn NkGuiImagesResetToZero
 		 * @brief Remet le relevé à zéro (une fois par image de rendu).
 		 */
 		void NkGuiImagesResetToZero() noexcept;
 
 		/**
+		 * @fn NkGuiImagesForget
 		 * @brief Vide le cache ET libere les numeros. A appeler quand le dorsal est
 		 * recree : les `texId` d'avant ne designent plus rien.
 		 *

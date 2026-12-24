@@ -26,6 +26,7 @@ namespace nkentseu {
 		// de reconstituer l'arbre d'appel. Une nature de plus se paie en
 		// instrumentation dans NkGuiWidgets.cpp — on n'en ajoute que sur besoin.
 		/**
+		 * @enum NkGuiNature
 		 * @brief Nature d'un contrôle noté par l'introspection (fenêtre, panneau, bouton, case...).
 		 * @note `Count` sert aussi de « toute nature » dans NkGuiIntrospectFind.
 		 */
@@ -68,6 +69,7 @@ namespace nkentseu {
 		// poses : l'absence de NK_GUI_ETAT_GRISE veut dire « actif », et il n'y a
 		// donc qu'une source de verite par etat.
 		/**
+		 * @enum (anonyme)
 		 * @brief Drapeaux d'état d'une note (NK_GUI_ETAT_*), combinés par OU ; l'absence d'un drapeau vaut l'état
 		 * contraire.
 		 */
@@ -105,6 +107,7 @@ namespace nkentseu {
 		//    ne provoque aucune allocation apres la premiere trame. NKGui est
 		//    zero-STL et le reste.
 		/**
+		 * @struct NkGuiNote
 		 * @brief Une note : un contrôle soumis pendant l'image, avec sa nature, son id, son rectangle, ses états et
 		 * ses textes.
 		 * @note Tailles fixes, sans NkString : une note se copie et se compare sans allocation après la première
@@ -136,6 +139,7 @@ namespace nkentseu {
 
 		// Le releve d'UNE trame. Vit dans NkGuiContext.
 		/**
+		 * @struct NkGuiIntrospect
 		 * @brief Le relevé d'une image : les notes de tous les contrôles soumis ; il vit dans NkGuiContext.
 		 * @note Plafond dur : `perdues` compte les notes qui n'ont pas tenu, et l'en-tête du relevé l'annonce.
 		 */
@@ -153,12 +157,14 @@ namespace nkentseu {
 
 		// ── Activation ────────────────────────────────────────────────────────
 		/**
+		 * @fn NkGuiIntrospectEnable
 		 * @brief Allume ou éteint l'introspection du contexte.
 		 * @param ctx Le contexte NKGui.
 		 * @param active Vrai pour noter les contrôles des images suivantes.
 		 */
 		NKENTSEU_NKGUI_API void NkGuiIntrospectEnable(NkGuiContext &ctx, bool active) noexcept;
 		/**
+		 * @fn NkGuiIntrospectActive
 		 * @brief Indique si l'introspection du contexte est allumée.
 		 * @param ctx Le contexte NKGui.
 		 * @return Vrai si elle est allumée.
@@ -170,6 +176,7 @@ namespace nkentseu {
 		// `rect` est pris TEL QUEL — degenere ou hors-vue, il est note et
 		// marque, jamais filtre (critere C2).
 		/**
+		 * @fn NkGuiRecord
 		 * @brief Dépose la note d'un contrôle soumis (appelé par les widgets).
 		 * @param ctx Le contexte NKGui.
 		 * @param nature La nature du contrôle.
@@ -185,6 +192,7 @@ namespace nkentseu {
 										   const NkRect &rect, uint16 states, const char *annex = nullptr) noexcept;
 
 		/**
+		 * @fn NkGuiRecordMeasure
 		 * @brief Publie QUATRE NOMBRES qui ne sont pas une geometrie (nature `Mesure`).
 		 * Aucun jugement geometrique n'est porte sur eux : ni « vide », ni
 		 * « hors-vue ». Sert a ce qu'une application expose un etat interne
@@ -201,6 +209,7 @@ namespace nkentseu {
 												 float32 c, float32 d) noexcept;
 
 		/**
+		 * @fn NkGuiIntrospectCler
 		 * @brief Donne une CLE STABLE a la DERNIERE note enregistree.
 		 * ⚠️ A APPELER JUSTE APRES LE WIDGET, et le contrat est exactement
 		 *    celui que `ctx.lastItemRect` impose deja : c'est la derniere note
@@ -216,6 +225,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void NkGuiIntrospectCler(NkGuiContext &ctx, const char *key) noexcept;
 
 		/**
+		 * @fn NkGuiIntrospectFindKey
 		 * @brief Premiere note portant cette CLE stable (≠ `NkGuiIntrospectFind`,
 		 * qui cherche par libelle affiche).
 		 * @param ctx Le contexte NKGui, après EndFrame.
@@ -227,6 +237,7 @@ namespace nkentseu {
 
 		// ── Lecture (apres EndFrame) ──────────────────────────────────────────
 		/**
+		 * @fn NkGuiIntrospectNotes
 		 * @brief Les notes de la dernière image, à lire après EndFrame.
 		 * @param ctx Le contexte NKGui.
 		 * @param count Reçoit le nombre de notes.
@@ -235,6 +246,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API const NkGuiNote *NkGuiIntrospectNotes(const NkGuiContext &ctx, int32 &count) noexcept;
 
 		/**
+		 * @fn NkGuiIntrospectFind
 		 * @brief Premiere note dont le libelle est exactement `libelle` (et, si
 		 * `nature != Count`, de cette nature). nullptr si absente.
 		 * ⚠️ RENDRE nullptr N'EST PAS « le controle est cache » : c'est « aucun
@@ -250,6 +262,7 @@ namespace nkentseu {
 
 		// ── Rendu texte ───────────────────────────────────────────────────────
 		/**
+		 * @fn NkGuiNatureName
 		 * @brief Le nom texte d'une nature, pour le relevé.
 		 * @param nature La nature.
 		 * @return Une chaîne statique ; « inconnu » hors des natures connues.
@@ -257,6 +270,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API const char *NkGuiNatureName(NkGuiNature nature) noexcept;
 
 		/**
+		 * @fn NkGuiStatesText
 		 * @brief Ecrit les etats poses sous forme « coche,grise » dans `buf`.
 		 * Aucun etat pose -> « normal ». Rend le nombre d'octets ecrits.
 		 * @param states Les drapeaux NK_GUI_ETAT_* posés.
@@ -267,6 +281,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API int32 NkGuiStatesText(uint16 states, char *buf, int32 capacity) noexcept;
 
 		/**
+		 * @fn NkGuiIntrospectWrite
 		 * @brief Ecrit le releve dans un fichier, une ligne par controle, precede d'un
 		 * en-tete qui COMPTE. Rend false si l'introspection est eteinte ou si
 		 * l'ecriture echoue.

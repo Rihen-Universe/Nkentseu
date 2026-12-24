@@ -8,6 +8,7 @@
 
 /**
  * @file NkGuiContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le contexte NKGui : l'état d'une instance (identifiants, thème, entrées, listes de dessin, disposition,
  * fenêtres, popups, docks).
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
@@ -28,6 +29,7 @@ namespace nkentseu {
 
 		// Version du framework (séparée de la version moteur).
 		/**
+		 * @struct NkGuiVersion
 		 * @brief Version de NKGui, distincte de celle du moteur.
 		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiVersion {
@@ -35,6 +37,7 @@ namespace nkentseu {
 				static constexpr int32 Minor = 1;
 				static constexpr int32 Patch = 0;
 				/**
+				 * @fn String
 				 * @brief La version en texte, « majeur.mineur.correctif ».
 				 * @return Une chaîne statique.
 				 */
@@ -43,6 +46,7 @@ namespace nkentseu {
 
 		// Thème minimal (Phase 2). Étendu en Phase 8.
 		/**
+		 * @struct NkGuiTheme
 		 * @brief Le thème de NKGui : couleurs et grandeurs (arrondis, marges) lues par tous les widgets.
 		 * @note Chaque champ est aussi un jeton nommé, lisible et modifiable par NkGuiThemeColor et NkGuiThemeScalar.
 		 */
@@ -107,6 +111,7 @@ namespace nkentseu {
 		// serialiseur, ou un selecteur de theme) parcourt la table sans connaitre
 		// un seul nom de champ a la compilation.
 		/**
+		 * @enum NkGuiTokenType
 		 * @brief Type d'un jeton du thème : couleur (NkColor) ou grandeur (float32).
 		 */
 		enum class NkGuiTokenType : uint8 {
@@ -115,6 +120,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiTokenDesc
 		 * @brief Description d'un jeton du thème : nom stable, groupe, type et place dans NkGuiTheme.
 		 */
 		struct NkGuiTokenDesc {
@@ -125,6 +131,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiThemeTokens
 		 * @brief Table complete des jetons. `count` recoit le nombre d'entrees.
 		 * La table est statique et vit aussi longtemps que le programme.
 		 * @param count Reçoit le nombre d'entrées ; nul accepté.
@@ -132,6 +139,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API const NkGuiTokenDesc *NkGuiThemeTokens(int32 *count) noexcept;
 		/**
+		 * @fn NkGuiThemeColor
 		 * @brief Acces par NOM. Renvoie nullptr si le nom est inconnu ou du mauvais type.
 		 * @param theme Le thème.
 		 * @param name Le nom du jeton (« accent »...).
@@ -139,6 +147,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API NkColor *NkGuiThemeColor(NkGuiTheme &theme, const char *name) noexcept;
 		/**
+		 * @fn NkGuiThemeScalar
 		 * @brief Accès à une grandeur du thème par son nom.
 		 * @param theme Le thème.
 		 * @param name Le nom du jeton (« rounding »...).
@@ -149,6 +158,7 @@ namespace nkentseu {
 		// Theme de COLORATION SYNTAXIQUE (langages) — partage avec l'editeur de code.
 		// Defauts type VS Code Dark+. Modifiable via Preferences > Langages.
 		/**
+		 * @struct NkGuiSyntax
 		 * @brief Couleurs de la coloration syntaxique, partagées avec l'éditeur de code.
 		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiSyntax {
@@ -170,6 +180,7 @@ namespace nkentseu {
 		// rect via NextItemRect, qui avance le curseur (nouvelle ligne par défaut ;
 		// SameLine() replace à droite de l'item précédent).
 		/**
+		 * @struct NkGuiLayout
 		 * @brief Mise en page immédiate : la région de contenu et le curseur qui place chaque widget
 		 * (NkGuiContext::NextItemRect).
 		 */
@@ -202,6 +213,7 @@ namespace nkentseu {
 		// État de défilement persistant d'une zone (par id) : offset {x,y} + présence
 		// des barres la frame précédente (pour réserver les gouttières sans osciller).
 		/**
+		 * @struct NkGuiScrollState
 		 * @brief État de défilement persistant d'une zone, par id : décalage, bornes et barres de l'image précédente.
 		 */
 		struct NkGuiScrollState {
@@ -213,6 +225,7 @@ namespace nkentseu {
 		// Frame de zone défilable empilée (BeginChild/BeginPanel). Permet l'imbrication
 		// (panneau scrollable contenant une ListBox, etc.).
 		/**
+		 * @struct NkGuiChildFrame
 		 * @brief Une zone défilable empilée (BeginChild, BeginPanel), pour l'imbrication.
 		 */
 		struct NkGuiChildFrame {
@@ -253,6 +266,7 @@ namespace nkentseu {
 		static constexpr int32 NkGuiTableMaxCols = 16;
 
 		/**
+		 * @struct NkGuiTableW
 		 * @brief Largeurs de colonnes d'une table redimensionnées par l'utilisateur, et son tri, persistants par
 		 * table.
 		 */
@@ -264,6 +278,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiMenuStyle
 		 * @brief (02/10) LE STYLE DE MENU QU'UN HOTE PEUT DECLARER — NKCode, menu ≡ de la
 		 * Synthese (maquette D, variante 2) : entrees de 30 px, colonne d'icones,
 		 * survol doux, et les SOUS-MENUS poses DANS une colonne du panneau au lieu de
@@ -312,8 +327,11 @@ namespace nkentseu {
 				NkColor shadow{0, 0, 0, 0};	 ///< alpha 0 = pas d'ombre
 		};
 
-		/** @brief Contexte principal. Explicite (multi-instance) ; un « contexte courant »
-		 *         permet l'API immédiate terse (nkgui::Button(...) sans passer ctx). */
+		/**
+		 * @struct NkGuiContext
+		 * @brief Contexte principal. Explicite (multi-instance) ; un « contexte courant »
+		 *         permet l'API immédiate terse (nkgui::Button(...) sans passer ctx).
+		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiContext {
 				int32 viewW = 0;
 				int32 viewH = 0;
@@ -333,6 +351,7 @@ namespace nkentseu {
 				NkGuiInput inputModal;
 				bool inputModalValid = false;
 				/**
+				 * @fn InputModal
 				 * @brief L'entree que doit lire une MODALE : la reelle si l'hote l'a deposee.
 				 * @return L'entrée réelle (`inputModal`) quand l'hôte l'a mise de côté pour la modale, sinon
 				 *         `input`.
@@ -422,6 +441,7 @@ namespace nkentseu {
 
 				// Déclare une surface flottante pour CETTE frame (lue à la suivante).
 				/**
+				 * @fn PushOcclusion
 				 * @brief Déclare une surface flottante pour cette image ; elle masque les couches inférieures à
 				 * l'image suivante.
 				 * @param r Le rectangle de la surface, en pixels.
@@ -439,6 +459,7 @@ namespace nkentseu {
 				// Le point est-il ATTEIGNABLE par la surface de couche `curInputLayer` ?
 				// (refusé si un rect d'une couche STRICTEMENT supérieure le recouvre)
 				/**
+				 * @fn PointReachable
 				 * @brief Indique si un point est atteignable par la surface de la couche d'entrée courante
 				 * (`curInputLayer`).
 				 * @param p Le point, en pixels.
@@ -454,6 +475,7 @@ namespace nkentseu {
 				// Hit-test UNIFIÉ : souris dans `r` ET non recouverte par une couche
 				// supérieure. À utiliser PARTOUT à la place de NkGuiRectContains(mousePos).
 				/**
+				 * @fn InputHits
 				 * @brief Test de survol unifié : la souris est dans `r` et n'est pas recouverte par une couche
 				 * supérieure.
 				 * @param r Le rectangle, en pixels.
@@ -466,6 +488,7 @@ namespace nkentseu {
 
 				// Clic gauche UNIFIÉ dans `r` (occlusion respectée).
 				/**
+				 * @fn ClickIn
 				 * @brief Clic gauche unifié dans `r`, occlusion respectée.
 				 * @param r Le rectangle, en pixels.
 				 * @return Vrai si le bouton gauche vient d'être cliqué et que la souris atteint `r`.
@@ -476,6 +499,7 @@ namespace nkentseu {
 
 				// RAII : fixe la couche d'input pendant le dessin d'une surface flottante.
 				/**
+				 * @struct NkInputLayerScope
 				 * @brief Fixe la couche d'entrée pendant le dessin d'une surface flottante, et la rétablit à la
 				 * sortie de portée.
 				 */
@@ -546,6 +570,7 @@ namespace nkentseu {
 				int32 typedCountNew = 0;
 
 				/**
+				 * @fn PanelStart
 				 * @brief Ouvre la declaration d'un panneau pour CETTE image (a refermer par
 				 * `PanelEnd`). `r` : la zone ou un clic lui donne le focus.
 				 * @param id L'id du panneau.
@@ -553,10 +578,12 @@ namespace nkentseu {
 				 */
 				void PanelStart(NkGuiId id, const NkRect &r) noexcept;
 				/**
+				 * @fn PanelEnd
 				 * @brief Referme la déclaration du panneau ouvert par NkGuiContext::PanelStart.
 				 */
 				void PanelEnd() noexcept;
 				/**
+				 * @fn CurrentPanel
 				 * @brief Le panneau en cours de dessin (NONE hors de tout panneau).
 				 * @return L'id du panneau en cours de dessin, ou NKGUI_ID_NONE.
 				 */
@@ -565,6 +592,7 @@ namespace nkentseu {
 					return n > 0 ? panelStack[n - 1] : NKGUI_ID_NONE;
 				}
 				/**
+				 * @fn FocusedPanel
 				 * @brief Le panneau `id` a-t-il le focus (sans juger la frappe ni les menus) ?
 				 * @param id L'id du panneau.
 				 * @return Vrai si `id` n'est pas NKGUI_ID_NONE et a le focus.
@@ -573,18 +601,21 @@ namespace nkentseu {
 					return id != NKGUI_ID_NONE && panelFocus == id;
 				}
 				/**
+				 * @fn NoteTyped
 				 * @brief Un champ texte declare qu'il est EN FRAPPE a cette image, dans le
 				 * panneau en cours de dessin. Pour un champ dont le focus ne passe pas
 				 * par `inputId` (ceux de NKGui n'ont rien a faire).
 				 */
 				void NoteTyped() noexcept;
 				/**
+				 * @fn TypedTextOutside
 				 * @brief Un texte est-il en frappe AILLEURS que dans le panneau `id` ?
 				 * @param id L'id du panneau.
 				 * @return Vrai si un champ texte est en frappe dans un autre panneau.
 				 */
 				bool TypedTextOutside(NkGuiId id) const noexcept;
 				/**
+				 * @fn KeyboardPanel
 				 * @brief LA QUESTION : le panneau `id` a-t-il le clavier ? Oui s'il a le focus,
 				 * qu'aucun menu de NKGui n'est ouvert, qu'aucune modale n'a reserve la
 				 * saisie, et qu'aucun champ texte n'est en frappe ailleurs que chez lui.
@@ -596,6 +627,7 @@ namespace nkentseu {
 				bool KeyboardPanel(NkGuiId id) const noexcept;
 
 				/**
+				 * @struct NkPanelScope
 				 * @brief RAII : `PanelStart` a la construction, `PanelEnd` a la destruction.
 				 */
 				struct NkPanelScope {
@@ -693,6 +725,7 @@ namespace nkentseu {
 				/// d'image, ou plateforme qui ne sait pas la lire (`motif` le dit).
 				bool (*clipboardImageFn)(void *, NkVector<uint8> &rgba, int32 &w, int32 &h, NkString &pattern) = nullptr;
 				/**
+				 * @fn GetClipboardImage
 				 * @brief Lit l'image du presse-papiers par le rappel de l'hôte : RGBA 8 bits, rangée par rangée, du
 				 * haut vers le bas.
 				 * @param rgba Reçoit les pixels.
@@ -715,6 +748,7 @@ namespace nkentseu {
 				bool (*clipboardFilesSetFn)(void *, const NkVector<NkString> &paths, bool cut) = nullptr;
 				bool (*fileDragFn)(void *, const NkVector<NkString> &paths, bool allowMove, int32 &effect) = nullptr;
 				/**
+				 * @fn GetClipboardFiles
 				 * @brief Lit les fichiers du presse-papiers par le rappel de l'hôte.
 				 * @param paths Reçoit les chemins (vidé d'abord).
 				 * @param cut Reçoit vrai si les fichiers ont été coupés, faux s'ils ont été copiés.
@@ -726,6 +760,7 @@ namespace nkentseu {
 					return clipboardFilesGetFn ? clipboardFilesGetFn(clipboardUser, paths, cut) : false;
 				}
 				/**
+				 * @fn SetClipboardFiles
 				 * @brief Pose des fichiers dans le presse-papiers par le rappel de l'hôte ; ils remplacent le texte.
 				 * @param paths Les chemins.
 				 * @param cut Vrai pour couper, faux pour copier.
@@ -735,6 +770,7 @@ namespace nkentseu {
 					return clipboardFilesSetFn ? clipboardFilesSetFn(clipboardUser, paths, cut) : false;
 				}
 				/**
+				 * @fn BeginFileDrag
 				 * @brief Commence un glisser de fichiers vers l'extérieur de l'application, par le rappel de l'hôte.
 				 * @param paths Les chemins glissés.
 				 * @param allowMove Vrai pour permettre un déplacement, pas seulement une copie.
@@ -746,6 +782,7 @@ namespace nkentseu {
 					return fileDragFn ? fileDragFn(clipboardUser, paths, allowMove, effect) : false;
 				}
 				/**
+				 * @fn GetClipboard
 				 * @brief Le TEXTE du presse-papiers ; s'il n'y a que des FICHIERS (copies dans l'Explorateur), leurs chemins, un par
 				 * ligne -- comme les autres applications les collent. `enLine` : sur UNE ligne, separes par des espaces, entre
 				 * guillemets si besoin (un terminal ne doit pas executer une commande par fichier).
@@ -776,6 +813,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetClipboard
 				 * @brief Pose un texte dans le presse-papiers par le rappel de l'hôte ; sans rappel, rien ne se
 				 * passe.
 				 * @param t Le texte UTF-8.
@@ -792,6 +830,7 @@ namespace nkentseu {
 				NkVec2 dockOverflowPos = {0.f, 0.f};
 
 				/**
+				 * @fn DL
 				 * @brief La liste de dessin où peint le widget courant : la surimpression pour un popup ou une couche
 				 * forcée, sinon celle de la fenêtre courante, sinon la liste principale.
 				 * @return Une référence vers la liste, possédée par le contexte.
@@ -1009,6 +1048,7 @@ namespace nkentseu {
 				// Hook de style (override de dessin par widget). Si `styleFn` est défini et
 				// renvoie true pour un élément, l'app l'a dessiné → NKGui saute le défaut.
 				/**
+				 * @typedef NkGuiStyleFn
 				 * @brief Crochet de style : reçoit le contexte, l'élément et la donnée de l'application ; vrai s'il a
 				 * dessiné l'élément lui-même.
 				 */
@@ -1031,6 +1071,7 @@ namespace nkentseu {
 
 				// ── Cycle de vie ──────────────────────────────────────────────────
 				/**
+				 * @fn Init
 				 * @brief Prépare le contexte pour une vue de la taille donnée ; NK_GUI_INTROSPECT allume
 				 * l'introspection (« 0 » l'éteint).
 				 * @param width Largeur de la vue, en pixels.
@@ -1039,6 +1080,7 @@ namespace nkentseu {
 				 */
 				bool Init(int32 width, int32 height) noexcept;
 				/**
+				 * @fn Shutdown
 				 * @brief Vide la liste de dessin principale et retire ce contexte de l'API immédiate s'il y était le
 				 * courant.
 				 */
@@ -1048,12 +1090,14 @@ namespace nkentseu {
 				// BeginFrame : APRÈS que l'app ait posé l'input brut (events). Calcule
 				// les transitions, réinitialise hotId + la draw list.
 				/**
+				 * @fn BeginFrame
 				 * @brief Ouvre l'image : transitions d'entrée, survol remis à zéro, listes de dessin vidées.
 				 * @param dt Durée de l'image précédente, en secondes.
 				 * @note À appeler APRÈS que l'application a posé l'entrée brute de ses événements.
 				 */
 				void BeginFrame(float32 dt) noexcept;
 				/**
+				 * @fn EndFrame
 				 * @brief Ferme l'image : popups au premier plan, infobulle, puis fusion des listes de dessin des
 				 * fenêtres dans l'ordre d'empilement.
 				 */
@@ -1061,20 +1105,24 @@ namespace nkentseu {
 
 				// ── Pile d'ID ─────────────────────────────────────────────────────
 				/**
+				 * @fn PushId
 				 * @brief Empile une portée d'id dérivée d'une chaîne.
 				 * @param s La chaîne, hachée avec la graine du sommet de la pile.
 				 */
 				void PushId(const char *s) noexcept;
 				/**
+				 * @fn PushId
 				 * @brief Empile une portée d'id dérivée d'un pointeur.
 				 * @param p Le pointeur ; seule son adresse compte.
 				 */
 				void PushId(const void *p) noexcept;
 				/**
+				 * @fn PopId
 				 * @brief Dépile la dernière portée d'id.
 				 */
 				void PopId() noexcept;
 				/**
+				 * @fn GetId
 				 * @brief Calcule l'id d'un widget dans la portée courante.
 				 * @param s Le nom du widget.
 				 * @return Le hachage de `s` avec la graine du sommet de la pile.
@@ -1083,6 +1131,7 @@ namespace nkentseu {
 
 				// ── Layout (curseur immédiat) ─────────────────────────────────────
 				/**
+				 * @fn BeginLayout
 				 * @brief Pose la région de contenu et place le curseur à son coin haut gauche, marge de mise en page
 				 * comprise.
 				 * @param region La région, en pixels.
@@ -1100,6 +1149,7 @@ namespace nkentseu {
 				// conteneurs defilables se dimensionnent juste et que SameLine
 				// reste coherent.
 				/**
+				 * @fn SetNextItemRect
 				 * @brief Pose le rectangle du prochain widget placé automatiquement, pour un seul appel ; le curseur
 				 * ne bouge pas.
 				 * @param r Le rectangle, en pixels.
@@ -1108,6 +1158,7 @@ namespace nkentseu {
 				 */
 				void SetNextItemRect(const NkRect &r) noexcept;
 				/**
+				 * @fn NextItemRect
 				 * @brief Rend le rectangle du prochain widget et avance le curseur (à la ligne, sauf après SameLine).
 				 * @param w Largeur voulue, en pixels ; 0 ou moins : toute la largeur restante.
 				 * @param h Hauteur voulue, en pixels.
@@ -1115,26 +1166,31 @@ namespace nkentseu {
 				 */
 				NkRect NextItemRect(float32 w, float32 h) noexcept; ///< w<=0 = remplir la largeur
 				/**
+				 * @fn SameLine
 				 * @brief Place le widget suivant à droite du précédent, sur la même ligne.
 				 * @param spacingX Écart horizontal, en pixels ; négatif : l'écart du thème.
 				 */
 				void SameLine(float32 spacingX = -1.f) noexcept;	///< item suivant à droite du précédent
 				/**
+				 * @fn Spacing
 				 * @brief Ajoute un saut vertical au curseur.
 				 * @param px Hauteur du saut, en pixels ; négatif : l'écart vertical du thème.
 				 */
 				void Spacing(float32 px = -1.f) noexcept;			///< saut vertical
 				/**
+				 * @fn ContentWidth
 				 * @brief Largeur restante à droite du curseur.
 				 * @return La largeur, en pixels.
 				 */
 				float32 ContentWidth() const noexcept;				///< largeur restante au curseur
 				/**
+				 * @fn AvailHeight
 				 * @brief Hauteur restante sous le curseur, dans la région.
 				 * @return La hauteur, en pixels, au moins 1.
 				 */
 				float32 AvailHeight() const noexcept;				///< hauteur restante sous le curseur (région)
 				/**
+				 * @fn ItemHeight
 				 * @brief Hauteur standard d'un widget : l'interligne de la police plus deux marges verticales du
 				 * thème.
 				 * @return La hauteur, en pixels (16 + marges sans police).
@@ -1168,6 +1224,7 @@ namespace nkentseu {
 				//  chaque cote. Une souris qui sort VRAIMENT de la fenetre reste valide --
 				//  le geste la suit jusqu'au bord, ce qu'un utilisateur attend.
 				/**
+				 * @fn MouseSentinel
 				 * @brief Indique si une position est une sentinelle (« nulle part ») et non une vraie position de
 				 * souris.
 				 * @param p La position, en pixels.
@@ -1181,6 +1238,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn PositionGesture
 				 * @brief La position a employer PENDANT un geste. Rend la derniere position
 				 * valide quand la courante est une sentinelle.
 				 * @return La position courante, ou la dernière position valide si la courante est une sentinelle.
@@ -1197,6 +1255,7 @@ namespace nkentseu {
 					return mouseValid;
 				}
 				/**
+				 * @fn S
 				 * @brief Convertit des pixels logiques en pixels d'écran (échelle DPI).
 				 * @param px La grandeur, en pixels logiques.
 				 * @return La grandeur multipliée par `scale`.
@@ -1206,6 +1265,7 @@ namespace nkentseu {
 				} ///< px logiques → px écran (DPI)
 
 				/**
+				 * @fn Indent
 				 * @brief Décale le début de ligne du curseur (arbres).
 				 * @param w Le décalage, en pixels ; négatif pour revenir.
 				 */
@@ -1213,24 +1273,28 @@ namespace nkentseu {
 
 				// ── Stockage (arbres / onglets) ───────────────────────────────────
 				/**
+				 * @fn IsNodeOpen
 				 * @brief Indique si un nœud d'arbre est ouvert.
 				 * @param id L'id du nœud.
 				 * @return Vrai s'il a été ouvert par NkGuiContext::SetNodeOpen.
 				 */
 				bool IsNodeOpen(NkGuiId id) const noexcept;
 				/**
+				 * @fn SetNodeOpen
 				 * @brief Ouvre ou ferme un nœud d'arbre, de façon persistante.
 				 * @param id L'id du nœud.
 				 * @param open Vrai pour l'ouvrir.
 				 */
 				void SetNodeOpen(NkGuiId id, bool open) noexcept;
 				/**
+				 * @fn GetTabIndex
 				 * @brief L'onglet choisi d'une barre d'onglets.
 				 * @param bar L'id de la barre.
 				 * @return L'indice de l'onglet, ou -1 s'il n'a jamais été défini.
 				 */
 				int32 GetTabIndex(NkGuiId bar) const noexcept; ///< -1 si jamais défini
 				/**
+				 * @fn SetTabIndex
 				 * @brief Choisit l'onglet d'une barre d'onglets, de façon persistante.
 				 * @param bar L'id de la barre.
 				 * @param idx L'indice de l'onglet.
@@ -1241,6 +1305,7 @@ namespace nkentseu {
 				// `mask`/`count` = sélection appartenant à l'app. Gère la navigation
 				// clavier (Haut/Bas, Entrée) si la liste a le focus.
 				/**
+				 * @fn BeginSelectList
 				 * @brief Ouvre une liste sélectionnable dont la sélection appartient à l'application ; gère Haut, Bas
 				 * et Entrée si la liste a le focus.
 				 * @param id Le nom de la liste.
@@ -1250,27 +1315,32 @@ namespace nkentseu {
 				 */
 				void BeginSelectList(const char *id, bool *mask, int32 count, NkGuiSelectFlags flags) noexcept;
 				/**
+				 * @fn ApplySelectClick
 				 * @brief Applique le clic d'un élément à la sélection (simple, Ctrl, Maj).
 				 * @param idx L'indice de l'élément cliqué.
 				 */
 				void ApplySelectClick(int32 idx) noexcept; ///< appliqué au clic d'un item (single/ctrl/shift)
 				/**
+				 * @fn EndSelectList
 				 * @brief Ferme la liste ouverte par NkGuiContext::BeginSelectList.
 				 */
 				void EndSelectList() noexcept;
 
 				// ── Désactivation contextuelle (empilable) ────────────────────────
 				/**
+				 * @fn BeginDisabled
 				 * @brief Ouvre une portée désactivée (empilable) : les widgets y sont grisés et ne réagissent pas.
 				 * @param disabled Vrai pour désactiver ; faux : la portée garde l'état de la portée englobante.
 				 */
 				void BeginDisabled(bool disabled = true) noexcept;
 				/**
+				 * @fn EndDisabled
 				 * @brief Ferme la portée ouverte par NkGuiContext::BeginDisabled.
 				 */
 				void EndDisabled() noexcept;
 
 				/**
+				 * @fn IsDisabled
 				 * @brief Indique si la portée courante est désactivée.
 				 * @return Vrai si le sommet de la pile de désactivation l'est.
 				 */
@@ -1282,6 +1352,7 @@ namespace nkentseu {
 				// Ouvre un popup de PREMIER niveau (combo, menu, menu contextuel) :
 				// réinitialise la chaîne. `OpenPopupAt` mémorise en plus une ancre.
 				/**
+				 * @fn OpenPopup
 				 * @brief Ouvre un popup de premier niveau (combo, menu, menu contextuel) et ferme les autres.
 				 * @param id L'id du popup.
 				 */
@@ -1291,6 +1362,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn OpenPopupAt
 				 * @brief Ouvre un popup de premier niveau ancré à une position.
 				 * @param id L'id du popup.
 				 * @param pos L'ancre, en pixels.
@@ -1301,6 +1373,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ClosePopup
 				 * @brief Ferme tous les popups.
 				 */
 				void ClosePopup() noexcept {
@@ -1310,6 +1383,7 @@ namespace nkentseu {
 				// Ouvre/retient un popup au niveau `level` (sous-menu) en coupant les
 				// niveaux plus profonds (un seul sous-menu ouvert par niveau).
 				/**
+				 * @fn OpenPopupLevel
 				 * @brief Ouvre ou garde un popup au niveau donné (sous-menu) et ferme les niveaux plus profonds.
 				 * @param id L'id du popup.
 				 * @param level Le niveau, de 0 à PopupMax - 1 ; hors bornes : ignoré.
@@ -1322,6 +1396,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsPopupOpen
 				 * @brief Indique si un popup est ouvert, à un niveau quelconque.
 				 * @param id L'id du popup.
 				 * @return Vrai s'il est dans la pile des popups.
@@ -1335,6 +1410,7 @@ namespace nkentseu {
 
 				// ── Requêtes d'interaction ────────────────────────────────────────
 				/**
+				 * @fn IsHovered
 				 * @brief Indique si la souris survole un rectangle.
 				 * @param r Le rectangle, en pixels.
 				 * @return Vrai si la souris est dedans et qu'aucun widget n'est actif (un widget actif capture le
@@ -1344,6 +1420,7 @@ namespace nkentseu {
 
 				// Le dernier widget interactif soumis est-il survolé ? (pour SetTooltip).
 				/**
+				 * @fn IsItemHovered
 				 * @brief Indique si le dernier widget interactif soumis est survolé (pour SetTooltip).
 				 * @return Vrai s'il l'est.
 				 */
@@ -1357,6 +1434,7 @@ namespace nkentseu {
 				// hotIdPrev) → un widget masqué par un autre au-dessus ne capture pas.
 				// À appeler par CHAQUE widget interactif avant de réagir.
 				/**
+				 * @fn ItemHoverable
 				 * @brief Survol qui respecte l'empilement : seul le widget du dessus sous le pointeur répond.
 				 * @param r Le rectangle du widget, en pixels.
 				 * @param id L'id du widget.
@@ -1370,6 +1448,7 @@ namespace nkentseu {
 				// rect (sémantique « clic »). Avec Repeat : true à l'appui PUIS en rafale
 				// tant que maintenu (délai/cadence = override >=0, sinon défauts du ctx).
 				/**
+				 * @fn ButtonBehavior
 				 * @brief Comportement de bouton générique : met à jour le survol, l'activation et le mode
 				 * d'interaction.
 				 * @param id L'id du bouton.
@@ -1391,11 +1470,13 @@ namespace nkentseu {
 
 		// ── Contexte courant (pour l'API immédiate) ───────────────────────────
 		/**
+		 * @fn SetCurrentContext
 		 * @brief Choisit le contexte de l'API immédiate (fonctions libres des widgets).
 		 * @param ctx Le contexte ; nul accepté.
 		 */
 		NKENTSEU_NKGUI_API void SetCurrentContext(NkGuiContext *ctx) noexcept;
 		/**
+		 * @fn GetCurrentContext
 		 * @brief Le contexte de l'API immédiate.
 		 * @return Le contexte posé par SetCurrentContext, ou nul.
 		 */

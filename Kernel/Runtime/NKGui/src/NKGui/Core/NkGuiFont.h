@@ -20,6 +20,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @struct NkGuiFont
 		 * @brief Police de NKGui : une face NKFont et son atlas alpha8, à téléverser par le dorsal sous un
 		 * identifiant stable.
 		 * @note Ni copiable ni affectable : l'atlas possède la face et les pixels.
@@ -78,6 +79,7 @@ namespace nkentseu {
 				// milliers de glyphes) — pour les polices MONOSPACE (code) : atlas minuscule =>
 				// reconstruction RAPIDE au zoom (l'interface, elle, garde les replis complets).
 				/**
+				 * @fn LoadEmbedded
 				 * @brief Charge une police embarquée à la taille donnée et construit l'atlas.
 				 * @param id La police embarquée à charger.
 				 * @param sizePx Taille de la police, en pixels.
@@ -91,6 +93,7 @@ namespace nkentseu {
 				// Charge une police depuis un fichier TTF/OTF (ex. police système Windows).
 				// Rechargeable : réinitialise l'atlas avant. Conserve `texId` (ré-upload).
 				/**
+				 * @fn LoadFromFile
 				 * @brief Charge une police depuis un fichier TTF ou OTF et construit l'atlas.
 				 * @param path Chemin du fichier ; nul ou vide : échec.
 				 * @param sizePx Taille de la police, en pixels ; 16 si elle n'est pas positive.
@@ -102,6 +105,7 @@ namespace nkentseu {
 				bool LoadFromFile(const char *path, float32 sizePx, bool extFallback = true) noexcept;
 
 				/**
+				 * @fn Face
 				 * @brief La face NKFont chargée, possédée par l'atlas.
 				 * @return La face, ou nul si aucune police n'est chargée.
 				 */
@@ -110,6 +114,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn TexId
 				 * @brief L'identifiant de texture de l'atlas, stable d'un chargement à l'autre.
 				 * @return L'identifiant que le dorsal associe à la texture téléversée.
 				 */
@@ -118,6 +123,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Valid
 				 * @brief Indique si une face est chargée.
 				 * @return Vrai si `Face()` n'est pas nul.
 				 */
@@ -126,6 +132,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Ascent
 				 * @brief Hauteur au-dessus de la ligne de base, en pixels.
 				 * @return L'ascendante de la face, ou 0 sans police.
 				 */
@@ -134,6 +141,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Descent
 				 * @brief Descendante de la face, en pixels : la valeur `NkFont::descent` telle quelle.
 				 * @return La descendante de la face, ou 0 sans police.
 				 */
@@ -142,6 +150,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn LineHeight
 				 * @brief Avance d'une ligne à la suivante, en pixels.
 				 * @return L'interligne de la face, ou 0 sans police.
 				 */
@@ -150,6 +159,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn MeasureWidth
 				 * @brief Mesure la largeur d'un texte UTF-8 terminé par zéro.
 				 * @param s Le texte ; nul rend 0.
 				 * @return La largeur en pixels, ou 0 sans police.
@@ -159,6 +169,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn MeasureWidth
 				 * @brief Mesure la sous-chaine [s, end) — meme moteur, `CalcTextSizeX`
 				 * accepte deja une borne. Sert a la convention `##id` des
 				 * libelles : on mesure la partie AFFICHEE, jamais l'identifiant.
@@ -179,6 +190,7 @@ namespace nkentseu {
 		// A poser par l'APPLICATION (ex. NKCode, depuis son dossier data/fonts) AVANT
 		// de charger les polices. Un chemin nullptr/vide = role desactive.
 		/**
+		 * @fn NkSetFallbackFontPaths
 		 * @brief Pose les polices de repli externes, cherchées pour tout glyphe absent des polices principales.
 		 * @param broad Fichier de large couverture (latin étendu, grec, cyrillique, hébreu, arabe, symboles) ; nul ou
 		 *        vide : rôle désactivé.
@@ -197,6 +209,7 @@ namespace nkentseu {
 		// l'image suivante. Le texte latin est rendu a l'identique (memes glyphes, meme rasterisation).
 		// `NK_POLICE_CJK=immediat` : l'ancien chemin (les ideogrammes des le chargement).
 		/**
+		 * @fn NkSetCjkOnDemand
 		 * @brief Choisit si les idéogrammes se chargent à la demande (premier texte affiché qui en porte) ou dès le
 		 * chargement.
 		 * @param aTheRequest Vrai : à la demande ; faux : dès le chargement (l'ancien chemin).
@@ -204,11 +217,13 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API void NkSetCjkOnDemand(bool aTheRequest) noexcept;
 		/**
+		 * @fn NkCjkOnDemand
 		 * @brief Indique si les idéogrammes se chargent à la demande.
 		 * @return Vrai à la demande ; lu dans NK_POLICE_CJK au premier appel si NkSetCjkOnDemand n'a rien posé.
 		 */
 		NKENTSEU_NKGUI_API bool NkCjkOnDemand() noexcept;
 		/**
+		 * @fn NkGuiFontsReportText
 		 * @brief Un texte va etre affiche avec `face` : s'il porte un ideogramme absent de la face, la police qui la possede
 		 * le demande. Cout : un passage sur les octets du texte, rien sans octet >= 0xE2.
 		 * @param face La face qui va afficher le texte.
@@ -217,11 +232,13 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API void NkGuiFontsReportText(const NkFont *face, const char *start, const char *end) noexcept;
 		/**
+		 * @typedef NkGuiUploadFont
 		 * @brief Refait les polices qui ont demande les ideogrammes ; `televerser` renvoie chaque atlas refait au GPU (meme
 		 * texId). Rend le nombre de polices refaites. A appeler hors d'une image (aucune face n'est en usage).
 		 */
 		using NkGuiUploadFont = bool (*)(uint32 texId, const uint8 *pixels, int32 w, int32 h, void *user);
 		/**
+		 * @fn NkGuiFontsApplyRequests
 		 * @brief Refait, avec les idéogrammes, l'atlas des polices qui les ont demandés.
 		 * @param upload Rappel qui renvoie chaque atlas refait au GPU sous le même `texId` ; nul : aucun envoi.
 		 * @param user Donnée passée telle quelle au rappel.

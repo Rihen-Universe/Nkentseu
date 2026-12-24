@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiEcouteurs.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La table des écouteurs : un widget qui reçoit un événement l'expose au document.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-evenements.md
  * @ingroup NKGui
@@ -25,6 +26,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @struct NkGuiEvtDetail
 		 * @brief La charge d'un evenement remis a un ecouteur.
 		 *
 		 * ⚠️ DEUX POSITIONS, ET CE N'EST PAS UNE COMMODITE. `ecran` est en pixels de
@@ -64,6 +66,7 @@ namespace nkentseu {
 				// ═══════════════════════════════════════════════════════════
 
 				/**
+				 * @enum Device
 				 * @brief De quel appareil vient le pointeur.
 				 *
 				 * 🔴 C'EST CE CHAMP QUI EVITE DE TRIPLER LE VOCABULAIRE. Souris,
@@ -114,6 +117,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @typedef NkGuiListenerFn
 		 * @brief Ce qu'un ecouteur rend : vrai = « je l'ai traite, ne le passe pas plus loin ».
 		 *
 		 * ⚠️ LA VALEUR DE RETOUR N'EST PAS DECORATIVE. Sans elle, une toile qui prend
@@ -125,6 +129,7 @@ namespace nkentseu {
 		using NkGuiListenerFn = bool (*)(const NkGuiEvtDetail &, void *);
 
 		/**
+		 * @class NkGuiListeners
 		 * @brief La table `identifiant -> ecouteur`.
 		 */
 		class NkGuiListeners {
@@ -132,6 +137,7 @@ namespace nkentseu {
 				static constexpr uint32 kMax = 64;
 
 				/**
+				 * @fn Connect
 				 * @brief Branche un ecouteur. Remplace s'il y en avait un ; REFUSE au-dela du
 				 * plafond -- et le refus se COMPTE, il ne se tait pas : une table pleine
 				 * qui laisse tomber en silence fait chercher le defaut dans le document,
@@ -169,6 +175,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Serve
 				 * @brief Remet l'evenement a son destinataire. Rend ce que l'ecouteur a rendu,
 				 * et FAUX quand il n'y en a pas -- en retenant le nom demande.
 				 * @param e L'événement, avec la zone qui le reçoit.
@@ -195,6 +202,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn HasListeners
 				 * @brief Indique si au moins un écouteur est branché.
 				 * @return Vrai si la table n'est pas vide.
 				 */
@@ -203,6 +211,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn WasHovered
 				 * @brief La zone etait-elle survolee a l'image PRECEDENTE ?
 				 *
 				 * 🔴 POURQUOI CET ETAT VIT ICI, ET PAS DANS LA SOURIS. Premiere version :
@@ -238,6 +247,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetHover
 				 * @brief Retient l'état de survol d'une zone pour l'image suivante (événements Entre et Sorti).
 				 * @param name Le nom de la zone ; une zone inconnue est ignorée.
 				 * @param inside Vrai si la souris est dans la zone à cette image.
@@ -252,6 +262,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Clear
 				 * @brief Débranche tous les écouteurs.
 				 */
 				void Clear() noexcept {
@@ -262,6 +273,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ResetCounters
 				 * @brief Remet à zéro les comptes servis, traités et sans destinataire, et oublie le dernier nom sans
 				 * destinataire.
 				 */
@@ -296,6 +308,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiListenersSet
 		 * @brief La table POSEE par l'hote -- comme les actions, les zones, les jetons et les
 		 * icones. Nulle tant que personne n'en pose, et alors le monteur compte ses
 		 * evenements au lieu de les perdre.
@@ -303,6 +316,7 @@ namespace nkentseu {
 		 */
 		NkGuiListeners *NkGuiListenersSet() noexcept;
 		/**
+		 * @fn NkGuiSetListeners
 		 * @brief Pose la table d'écouteurs de l'hôte, lue par le monteur.
 		 * @param table La table, possédée par l'hôte ; nul : aucune.
 		 */

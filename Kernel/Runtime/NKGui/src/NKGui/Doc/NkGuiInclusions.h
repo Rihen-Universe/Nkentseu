@@ -3,6 +3,7 @@
 
 /**
  * @file NkGuiInclusions.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les inclusions : `include`, un document en appelle un autre.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
  * @ingroup NKGui
@@ -18,6 +19,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @struct NkGuiIncludesReport
 		 * @brief Ce que la résolution a fait, et ce qu'elle a REFUSÉ de faire.
 		 */
 		struct NkGuiIncludesReport {
@@ -30,6 +32,7 @@ namespace nkentseu {
 				NkVector<NkString> rejected;	  ///< chaque refus, nommé
 
 				/**
+				 * @fn Own
 				 * @brief Indique si les inclusions se sont toutes résolues.
 				 * @return Vrai sans fichier introuvable, illisible, cycle ni `include` non résolu.
 				 */
@@ -98,6 +101,7 @@ namespace nkentseu {
 		} // namespace detail
 
 		/**
+		 * @fn NkGuiResolveIncludes
 		 * @brief Remplace chaque `include "..."` par le contenu du document visé.
 		 *
 		 * @param doc          l'archive, MODIFIÉE EN PLACE.

@@ -5,6 +5,7 @@
 
 /**
  * @file NkGuiJetons.inl
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La lecture d'un thème et le registre des jetons.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-jetons-langues.md
  * @ingroup NKGui

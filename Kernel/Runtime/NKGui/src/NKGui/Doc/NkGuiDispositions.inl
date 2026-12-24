@@ -5,6 +5,7 @@
 
 /**
  * @file NkGuiDispositions.inl
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La lecture de la section `layout`.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-coquille.md
  * @ingroup NKGui

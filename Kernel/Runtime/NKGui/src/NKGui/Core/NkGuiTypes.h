@@ -21,24 +21,29 @@ namespace nkentseu {
 
 		// ── Alias géométriques (NKMath) ───────────────────────────────────────
 		/**
+		 * @typedef NkVec2
 		 * @brief Vecteur 2D de NKMath (positions et tailles en pixels).
 		 */
 		using NkVec2 = math::NkVec2;
 		/**
+		 * @typedef NkVec4
 		 * @brief Vecteur 4D de NKMath.
 		 */
 		using NkVec4 = math::NkVec4;
 		/**
+		 * @typedef NkColor
 		 * @brief Couleur RGBA de NKMath, 8 bits par canal.
 		 */
 		using NkColor = math::NkColor;
 		/**
+		 * @typedef NkRect
 		 * @brief Rectangle flottant de NKMath : x, y (coin haut gauche), w, h, en pixels.
 		 */
 		using NkRect = math::NkFloatRect;
 
 		// ── Identifiant de widget (hash FNV-1a 32 bits) ───────────────────────
 		/**
+		 * @typedef NkGuiId
 		 * @brief Identifiant de widget : hachage FNV-1a 32 bits de son nom et de la pile d'id ; NKGUI_ID_NONE (0) =
 		 * aucun.
 		 */
@@ -46,6 +51,7 @@ namespace nkentseu {
 		static constexpr NkGuiId NKGUI_ID_NONE = 0;
 
 		/**
+		 * @fn NkGuiHashStr
 		 * @brief Hache une chaîne en FNV-1a 32 bits.
 		 * @param s La chaîne, terminée par zéro ; nulle : la graine est rendue telle quelle.
 		 * @param seed La graine (défaut : la base FNV-1a), pour enchaîner sur la pile d'id.
@@ -61,6 +67,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiHashPtr
 		 * @brief Hache l'adresse d'un pointeur en FNV-1a 32 bits (ses 8 octets).
 		 * @param p Le pointeur ; seule son adresse compte.
 		 * @param seed La graine (défaut : la base FNV-1a).
@@ -81,6 +88,7 @@ namespace nkentseu {
 		// disjointes et priorisées (resize > move > contenu), chacune avec son
 		// curseur et son affordance. Voir ARCHITECTURE.md §4.
 		/**
+		 * @enum NkGuiInteract
 		 * @brief Le mode d'interaction actif de l'image : un seul à la fois (survol, édition, déplacement,
 		 * redimensionnement...).
 		 * @note Les zones de préhension sont disjointes et priorisées : redimensionner, puis déplacer, puis le
@@ -99,11 +107,13 @@ namespace nkentseu {
 
 		// Bord/coin concerné lors d'un ResizeWindow (bitmask).
 		/**
+		 * @enum NkGuiEdge
 		 * @brief Bords et coins concernés par un redimensionnement de fenêtre, en masque de bits.
 		 */
 		enum class NkGuiEdge : uint8 { NK_GuiEdge_None = 0, NK_GuiEdge_Left = 1 << 0, NK_GuiEdge_Right = 1 << 1, NK_GuiEdge_Top = 1 << 2, NK_GuiEdge_Bottom = 1 << 3 };
 
 		/**
+		 * @fn operator|
 		 * @brief Réunit deux masques de bords.
 		 * @param a Premier masque.
 		 * @param b Second masque.
@@ -114,6 +124,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiHasEdge
 		 * @brief Indique si un masque contient un bord.
 		 * @param set Le masque.
 		 * @param e Le bord cherché.
@@ -125,6 +136,7 @@ namespace nkentseu {
 
 		// ── Touches d'édition suivies par NKGui (pour la répétition au maintien) ─
 		/**
+		 * @enum NkGuiKey
 		 * @brief Les touches d'édition suivies par NKGui (pour la répétition au maintien et les raccourcis).
 		 */
 		enum class NkGuiKey : uint8 {
@@ -266,6 +278,7 @@ namespace nkentseu {
 
 		// ── Flags de Table ────────────────────────────────────────────────────
 		/**
+		 * @enum NkGuiTableFlags
 		 * @brief Options d'une table (bordures, zébrures, tri...), en masque de bits.
 		 */
 		enum class NkGuiTableFlags : uint32 {
@@ -279,6 +292,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn operator|
 		 * @brief Réunit deux masques d'options de table.
 		 * @param a Premier masque.
 		 * @param b Second masque.
@@ -289,6 +303,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiHasTableFlag
 		 * @brief Indique si un masque d'options de table contient une option.
 		 * @param s Le masque.
 		 * @param f L'option cherchée.
@@ -300,6 +315,7 @@ namespace nkentseu {
 
 		// ── Flags d'édition de couleur (ColorEdit/ColorPicker/ColorButton) ────
 		/**
+		 * @enum NkGuiColorFlags
 		 * @brief Options d'édition de couleur (ColorEdit, ColorPicker, ColorButton), en masque de bits.
 		 */
 		enum class NkGuiColorFlags : uint32 {
@@ -313,6 +329,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn operator|
 		 * @brief Réunit deux masques d'options de couleur.
 		 * @param a Premier masque.
 		 * @param b Second masque.
@@ -323,6 +340,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiHasColorFlag
 		 * @brief Indique si un masque d'options de couleur contient une option.
 		 * @param s Le masque.
 		 * @param f L'option cherchée.
@@ -335,6 +353,7 @@ namespace nkentseu {
 		// ── Curseur souhaité par un widget (l'app le mappe vers NkWindow::SetCursor,
 		//    donc render-agnostique et OPTIONNEL : l'app applique si elle veut). ───
 		/**
+		 * @enum NkGuiCursor
 		 * @brief Curseur souhaité par un widget ; l'application le traduit vers sa fenêtre si elle le veut.
 		 */
 		enum class NkGuiCursor : uint8 {
@@ -351,6 +370,7 @@ namespace nkentseu {
 
 		// ── Direction de glissement d'un DragFloat/DragInt (au choix de l'app) ────
 		/**
+		 * @enum NkGuiDragDir
 		 * @brief Direction de glissement d'un DragFloat ou d'un DragInt.
 		 */
 		enum class NkGuiDragDir : uint8 {
@@ -361,6 +381,7 @@ namespace nkentseu {
 
 		// ── Modificateur clavier (combinaison configurable, ex. scroll horizontal) ─
 		/**
+		 * @enum NkGuiKeyMod
 		 * @brief Modificateur clavier exigé par un geste configurable (ex. défilement horizontal).
 		 */
 		enum class NkGuiKeyMod : uint8 {
@@ -372,6 +393,7 @@ namespace nkentseu {
 
 		// ── État d'une case à cocher (tri-état) ───────────────────────────────
 		/**
+		 * @enum NkGuiCheck
 		 * @brief État d'une case à cocher à trois états : décochée, cochée, indéterminée.
 		 */
 		enum class NkGuiCheck : uint8 {
@@ -382,6 +404,7 @@ namespace nkentseu {
 
 		// ── Flags de liste sélectionnable ─────────────────────────────────────
 		/**
+		 * @enum NkGuiSelectFlags
 		 * @brief Options d'une liste sélectionnable, en masque de bits.
 		 */
 		enum class NkGuiSelectFlags : uint32 {
@@ -390,6 +413,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiHasSelectFlag
 		 * @brief Indique si un masque d'options de sélection contient une option.
 		 * @param s Le masque.
 		 * @param f L'option cherchée.
@@ -401,6 +425,7 @@ namespace nkentseu {
 
 		// ── Flags de champ de saisie (InputText) ──────────────────────────────
 		/**
+		 * @enum NkGuiInputFlags
 		 * @brief Options d'un champ de saisie (InputText), en masque de bits.
 		 */
 		enum class NkGuiInputFlags : uint32 {
@@ -414,6 +439,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn operator|
 		 * @brief Réunit deux masques d'options de saisie.
 		 * @param a Premier masque.
 		 * @param b Second masque.
@@ -424,6 +450,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiHasInputFlag
 		 * @brief Indique si un masque d'options de saisie contient une option.
 		 * @param s Le masque.
 		 * @param f L'option cherchée.
@@ -435,6 +462,7 @@ namespace nkentseu {
 
 		// ── Flags de bouton ───────────────────────────────────────────────────
 		/**
+		 * @enum NkGuiButtonFlags
 		 * @brief Options d'un bouton, en masque de bits.
 		 */
 		enum class NkGuiButtonFlags : uint32 {
@@ -443,6 +471,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn operator|
 		 * @brief Réunit deux masques d'options de bouton.
 		 * @param a Premier masque.
 		 * @param b Second masque.
@@ -453,6 +482,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiHasFlag
 		 * @brief Indique si un masque d'options de bouton contient une option.
 		 * @param set Le masque.
 		 * @param f L'option cherchée.
@@ -464,6 +494,7 @@ namespace nkentseu {
 
 		// ── Fenêtres flottantes (Begin/End) — multi-fenêtres dans la fenêtre OS ─
 		/**
+		 * @enum NkGuiWindowFlags
 		 * @brief Options d'une fenêtre flottante (Begin/End), en masque de bits.
 		 */
 		enum class NkGuiWindowFlags : uint32 {
@@ -477,6 +508,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn operator|
 		 * @brief Réunit deux masques d'options de fenêtre.
 		 * @param a Premier masque.
 		 * @param b Second masque.
@@ -487,6 +519,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiHasWinFlag
 		 * @brief Indique si un masque d'options de fenêtre contient une option.
 		 * @param s Le masque.
 		 * @param f L'option cherchée.
@@ -498,6 +531,7 @@ namespace nkentseu {
 
 		// État PERSISTANT d'une fenêtre (position/taille/repli/z-order), gardé par id.
 		/**
+		 * @struct NkGuiWindowMeta
 		 * @brief État persistant d'une fenêtre flottante (position, taille, repli, ordre, ancrage), gardé par son id.
 		 */
 		struct NkGuiWindowMeta {
@@ -529,6 +563,7 @@ namespace nkentseu {
 		// Nœud de l'arbre de DOCK : SPLIT (2 enfants, axe + ratio + splitter) ou
 		// FEUILLE (fenêtres ancrées en onglets). Rects recalculés chaque frame.
 		/**
+		 * @struct NkGuiDockNode
 		 * @brief Nœud de l'arbre d'ancrage : séparation en deux enfants (axe, proportion) ou feuille (fenêtres en
 		 * onglets).
 		 * @note Les rectangles sont recalculés à chaque image.
@@ -551,6 +586,7 @@ namespace nkentseu {
 		// AVANT le rendu par défaut. Si le callback retourne true, il a dessiné lui-même
 		// (le défaut est sauté) → re-skin TOTAL sans toucher la logique du widget.
 		/**
+		 * @enum NkGuiStyleKind
 		 * @brief L'élément visuel proposé au crochet de style (`ctx.styleFn`) avant son rendu par défaut.
 		 */
 		enum class NkGuiStyleKind : uint8 {
@@ -564,6 +600,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiStyleItem
 		 * @brief Ce que le crochet de style reçoit pour un élément : sa nature, son rectangle, son id, son libellé et
 		 * ses états.
 		 * @note Si le crochet rend vrai, il a dessiné lui-même et le rendu par défaut est sauté.
@@ -582,6 +619,7 @@ namespace nkentseu {
 
 		// ── Helpers géométriques de base ──────────────────────────────────────
 		/**
+		 * @fn NkGuiRectContains
 		 * @brief Indique si un point est dans un rectangle (bords gauche et haut inclus, droit et bas exclus).
 		 * @param r Le rectangle.
 		 * @param p Le point.

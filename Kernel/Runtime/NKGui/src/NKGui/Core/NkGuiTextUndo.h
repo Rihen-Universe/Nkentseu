@@ -3,6 +3,7 @@
 
 /**
  * @file NkGuiTextUndo.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Annuler et refaire dans un champ de saisie (Ctrl+Z, Ctrl+Maj+Z, Ctrl+Y).
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-navigation.md
  * @ingroup NKGui
@@ -16,13 +17,17 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @struct NkGuiTextUndo
 		 * @brief Historique d'annulation (Ctrl+Z) et de rétablissement (Ctrl+Maj+Z, Ctrl+Y) d'un champ de texte.
 		 * @ingroup NKGuiCore
 		 * @note Un seul champ est édité à la fois : l'historique repart à vide quand un autre champ prend la main.
 		 *       Les lettres tapées à moins d'une seconde d'écart se regroupent en un seul pas.
 		 */
 		struct NkGuiTextUndo {
-				/** @brief Un pas de l'historique : le texte entier et la position du curseur. */
+				/**
+				 * @struct State
+				 * @brief Un pas de l'historique : le texte entier et la position du curseur.
+				 */
 				struct State {
 						/** @brief Le texte du champ à ce pas. */
 						NkString text;
@@ -48,6 +53,7 @@ namespace nkentseu {
 				int32 caretEndStep = -1;
 
 				/**
+				 * @fn Start
 				 * @brief Photographie le texte « avant » les éditions de l'image.
 				 * @param buf Le texte actuel du champ (nul vaut une chaîne vide).
 				 * @param field L'identité du champ édité ; s'il change, l'historique repart à vide.
@@ -68,6 +74,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn End
 				 * @brief Après les éditions : si le texte a changé, « avant » devient un pas annulable.
 				 * @param buf Le texte du champ après les éditions (nul vaut une chaîne vide).
 				 * @param caret Position du curseur après les éditions, en octets.
@@ -93,6 +100,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Muted
 				 * @brief Contre-épreuve des bancs : vrai quand NK_NKCODE_MUTATION vaut exactement « saisie-sans-annuler ».
 				 * @return Vrai si l'annulation et le rétablissement doivent ne rien faire.
 				 */
@@ -107,6 +115,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Cancel
 				 * @brief Ctrl+Z : rend le texte d'avant et empile l'actuel dans `refaire`.
 				 * @param current Le texte actuel du champ (nul vaut une chaîne vide).
 				 * @param caretCurrent Position actuelle du curseur, en octets.
@@ -131,6 +140,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Redo
 				 * @brief Ctrl+Maj+Z ou Ctrl+Y : rend ce qu'on venait d'annuler et empile l'actuel dans `pile`.
 				 * @param current Le texte actuel du champ (nul vaut une chaîne vide).
 				 * @param caretCurrent Position actuelle du curseur, en octets.
@@ -159,6 +169,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiTextUndoOf
 		 * @brief L'historique unique du champ en cours d'édition (un seul champ est édité à la fois).
 		 * @return Une référence vers l'historique statique, partagé par tout le processus.
 		 * @ingroup NKGuiCore

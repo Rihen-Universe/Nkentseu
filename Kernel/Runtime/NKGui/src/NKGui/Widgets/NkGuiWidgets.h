@@ -26,6 +26,7 @@ namespace nkentseu {
 		// fin de la partie AFFICHEE : premier `##`, ou fin de chaine. Un libelle
 		// entierement `##...` a une partie affichee VIDE (widget sans texte).
 		/**
+		 * @fn LabelEnd
 		 * @brief Fin de la partie affichée d'un libellé : ce qui suit `##` sert à l'identité, jamais à l'affichage.
 		 * @param label Le libellé (peut être nul).
 		 * @return Le premier `##` du libellé, ou sa fin s'il n'en a pas ; nullptr si `label` est nul.
@@ -42,6 +43,7 @@ namespace nkentseu {
 		// True tant qu'un glisser DEPUIS le dernier widget soumis est en cours
 		// (demarre apres ~4 px de mouvement souris maintenue sur ce widget).
 		/**
+		 * @fn BeginDragSource
 		 * @brief Ouvre la source d'un glisser sur le dernier widget soumis (`lastItemId`).
 		 * @param ctx Le contexte NKGui.
 		 * @return Vrai tant qu'un glisser parti de ce widget est en cours ; le glisser démarre quand la souris,
@@ -53,6 +55,7 @@ namespace nkentseu {
 		// `ghostLabel` = texte du fantome que la bibliotheque dessine sous la
 		// souris (couche overlay). A appeler chaque frame du glisser.
 		/**
+		 * @fn SetDragPayload
 		 * @brief Pose la charge typée du glisser en cours, copiée par la bibliothèque, et dessine son fantôme sous la
 		 * souris.
 		 * @param ctx Le contexte NKGui ; sans glisser actif, l'appel ne fait rien.
@@ -65,6 +68,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void SetDragPayload(NkGuiContext &ctx, const char *type, const void *data, int32 size,
 											   const char *ghostLabel) noexcept;
 		/**
+		 * @fn EndDragSource
 		 * @brief Ferme le bloc de la source ; ne fait rien aujourd'hui (symétrie de l'API).
 		 * @param ctx Le contexte NKGui (inutilisé).
 		 */
@@ -72,6 +76,7 @@ namespace nkentseu {
 		// True si un glisser survole le dernier widget soumis (la bibliotheque
 		// surligne le rect en accent). Le TYPE se verifie a l'acceptation.
 		/**
+		 * @fn BeginDropTarget
 		 * @brief Ouvre la cible d'un dépôt sur le dernier widget soumis, et le surligne en accent quand un glisser le
 		 * survole.
 		 * @param ctx Le contexte NKGui.
@@ -88,6 +93,7 @@ namespace nkentseu {
 		// (lastItemId/lastItemRect) puis suit le meme chemin que BeginDropTarget.
 		// Une source reste un widget (BeginDragSource a besoin d'activeId).
 		/**
+		 * @fn BeginDropTarget
 		 * @brief Ouvre la cible d'un dépôt sur une zone qui n'est pas un widget (un panneau, un fond de liste), sans
 		 * rien capturer.
 		 * @param ctx Le contexte NKGui ; `lastItemId` et `lastItemRect` reçoivent `id` et `rect`, `activeId` et
@@ -106,6 +112,7 @@ namespace nkentseu {
 		// True tant qu'un glisser DEPUIS cette zone est en cours ; appeler
 		// SetDragPayload + EndDragSource dans le bloc, comme pour la forme widget.
 		/**
+		 * @fn BeginDragSource
 		 * @brief Ouvre la source d'un glisser sur une zone qui n'est pas un widget (une ligne d'arbre peinte par un
 		 * composant).
 		 * @param ctx Le contexte NKGui ; `activeId` et `hotId` ne bougent pas, les widgets contenus gardent survol et
@@ -119,6 +126,7 @@ namespace nkentseu {
 		// Livraison : non-nul UNE frame — au relachement sur la cible, si le
 		// type correspond. Un lacher HORS de toute cible ne livre rien.
 		/**
+		 * @fn AcceptDragPayload
 		 * @brief Prend livraison de la charge du glisser en cours, si son type est celui demandé.
 		 * @param ctx Le contexte NKGui.
 		 * @param type Le type attendu, comparé caractère par caractère au type posé par la source.
@@ -129,6 +137,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API const void *AcceptDragPayload(NkGuiContext &ctx, const char *type,
 														 int32 *outSize = nullptr) noexcept;
 		/**
+		 * @fn EndDropTarget
 		 * @brief Ferme le bloc de la cible ; ne fait rien aujourd'hui (symétrie de l'API).
 		 * @param ctx Le contexte NKGui (inutilisé).
 		 */
@@ -136,6 +145,7 @@ namespace nkentseu {
 
 		// Fond de panneau (rectangle thème + bord).
 		/**
+		 * @fn PanelBackground
 		 * @brief Peint un fond de panneau : rectangle plein `theme.panel` et bord `theme.border`, aux coins
 		 * `theme.rounding`.
 		 * @param ctx Le contexte NKGui.
@@ -146,6 +156,7 @@ namespace nkentseu {
 		// Texte à une position (coin haut-gauche). Utilise ctx.font. col par défaut
 		// = thème. Renvoie la largeur dessinée.
 		/**
+		 * @fn TextAt
 		 * @brief Écrit un texte à une position, dans la couleur `theme.text`.
 		 * @param ctx Le contexte NKGui ; sa police `ctx.font` doit être valide.
 		 * @param topLeft Le coin haut-gauche du texte, en pixels.
@@ -154,6 +165,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API float32 TextAt(NkGuiContext &ctx, const NkVec2 &topLeft, const char *s) noexcept;
 		/**
+		 * @fn TextAt
 		 * @brief Écrit un texte à une position, dans une couleur donnée.
 		 * @param ctx Le contexte NKGui ; sa police `ctx.font` doit être valide.
 		 * @param topLeft Le coin haut-gauche du texte, en pixels ; la ligne de base est à `topLeft.y` plus
@@ -168,6 +180,7 @@ namespace nkentseu {
 		// Bouton standard : true au clic (relâche dans le rect). `label` = identité
 		// (texte rendu en Phase 3).
 		/**
+		 * @fn Button
 		 * @brief Bouton à un rectangle donné, libellé centré.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé ; il donne aussi l'identité du bouton (convention `##id`).
@@ -180,6 +193,7 @@ namespace nkentseu {
 		// Bouton étendu : flags (ex. Repeat) + délai/cadence de rafale PAR BOUTON
 		// (-1 = défauts du contexte ctx.repeatDelay / ctx.repeatRate).
 		/**
+		 * @fn ButtonEx
 		 * @brief Bouton étendu : drapeaux (par exemple la rafale) et délai et cadence de rafale propres à ce bouton.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé, centré ; il donne aussi l'identité du bouton.
@@ -196,6 +210,7 @@ namespace nkentseu {
 
 		// Raccourci : bouton à rafale (Repeat) avec délai/cadence optionnels.
 		/**
+		 * @fn RepeatButton
 		 * @brief Bouton à rafale : `ButtonEx` avec le drapeau `Repeat`.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé ; il donne aussi l'identité du bouton.
@@ -210,6 +225,7 @@ namespace nkentseu {
 		// ── Widgets AUTO-LAYOUT (positionnés via ctx.layout / NextItemRect) ──────
 		// À utiliser entre BeginPanel/EndPanel (ou après ctx.BeginLayout).
 		/**
+		 * @fn Text
 		 * @brief Ligne de texte placée par la disposition courante (`NextItemRect`), grisée dans un bloc désactivé.
 		 * @param ctx Le contexte NKGui.
 		 * @param s Le texte ; il donne aussi l'identité notée pour l'introspection.
@@ -219,6 +235,7 @@ namespace nkentseu {
 		// '\n'. `wrapWidth <= 0` → largeur de contenu restante. Avance le curseur de
 		// N lignes. Base des libellés longs, tooltips multi-lignes, multi-ligne InputText.
 		/**
+		 * @fn TextWrapped
 		 * @brief Texte avec retour à la ligne : coupe aux mots (repli au caractère), respecte les `\n` et avance le
 		 * curseur d'autant de lignes.
 		 * @param ctx Le contexte NKGui ; sans police valide, rien n'est écrit.
@@ -228,6 +245,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API void TextWrapped(NkGuiContext &ctx, const char *text, float32 wrapWidth = -1.f) noexcept;
 		/**
+		 * @fn Button
 		 * @brief Bouton placé par la disposition courante, à la largeur de son libellé plus les marges du thème.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé ; il donne aussi l'identité du bouton.
@@ -235,6 +253,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool Button(NkGuiContext &ctx, const char *label) noexcept; // rect auto
 		/**
+		 * @fn Checkbox
 		 * @brief Case à cocher avec libellé, placée par la disposition courante.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé ; il donne aussi l'identité de la case.
@@ -245,6 +264,7 @@ namespace nkentseu {
 		// Case à cocher TRI-ÉTAT. Clic : Off→On, On→Off, Mixed→On (sémantique
 		// standard ; l'état Mixed est en général posé par l'app, ex. select-all).
 		/**
+		 * @fn CheckboxTristate
 		 * @brief Case à cocher à trois états avec libellé : un clic fait Off vers On, On vers Off, Mixed vers On.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé ; il donne aussi l'identité de la case.
@@ -257,6 +277,7 @@ namespace nkentseu {
 		// Off↔On (Mixed→Off) et retourne true au clic ; l'app applique alors la
 		// cascade via NkGuiTreeCascade si elle le souhaite.
 		/**
+		 * @fn CheckBox3
 		 * @brief Case à trois états compacte, sans libellé, à composer dans une ligne d'arbre.
 		 * @param ctx Le contexte NKGui.
 		 * @param idStr La chaîne d'identité de la case.
@@ -273,6 +294,7 @@ namespace nkentseu {
 		// utilitaires agissent sur ces tableaux quand l'app le décide (ex. Alt+clic).
 		// Cascade RÉCURSIVE : met `node` + toute sa sous-arborescence à `value`.
 		/**
+		 * @fn NkGuiTreeCascade
 		 * @brief Cascade : met un nœud et toute sa sous-arborescence à une même valeur.
 		 * @param states Les états, un par nœud, tenus par l'application.
 		 * @param parent L'indice du parent de chaque nœud (-1 = racine).
@@ -285,6 +307,7 @@ namespace nkentseu {
 		// Agrège l'état tri-état des nœuds internes (On/Off/Mixed) depuis leurs
 		// enfants, bottom-up. Les feuilles ne sont pas modifiées.
 		/**
+		 * @fn NkGuiTreeRecomputeMixed
 		 * @brief Recalcule l'état des nœuds internes d'un arbre d'après leurs enfants : tous On = On, tous Off = Off,
 		 * sinon Mixed.
 		 * @param states Les états, un par nœud ; les feuilles ne sont pas modifiées.
@@ -294,6 +317,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API void NkGuiTreeRecomputeMixed(NkGuiCheck *states, const int32 *parent, int32 count) noexcept;
 		/**
+		 * @fn SliderFloat
 		 * @brief Curseur horizontal sur toute la largeur : piste (55 % de la ligne), valeur à deux décimales, puis
 		 * libellé.
 		 * @param ctx Le contexte NKGui.
@@ -310,6 +334,7 @@ namespace nkentseu {
 		// Barre de progression. `fraction` ∈ [0,1] ; `overlay` = texte centré (nullptr
 		// → pourcentage auto). Hauteur = ItemHeight, pleine largeur du contenu.
 		/**
+		 * @fn ProgressBar
 		 * @brief Barre de progression sur toute la largeur du contenu, à la hauteur d'un élément.
 		 * @param ctx Le contexte NKGui.
 		 * @param fraction L'avancement, ramené dans [0, 1].
@@ -321,6 +346,7 @@ namespace nkentseu {
 		// `minV>=maxV` → échelle AUTO (min/max des données). `height<=0` → 60px.
 		// AMÉLIORATION vs ImGui : la valeur sous le curseur s'affiche en direct (survol).
 		/**
+		 * @fn PlotLines
 		 * @brief Courbe d'un tableau de valeurs, sur toute la largeur ; la valeur sous la souris s'affiche au survol.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé, écrit en haut à gauche du cadre (nul ou vide = aucun).
@@ -333,6 +359,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void PlotLines(NkGuiContext &ctx, const char *label, const float32 *values, int32 count,
 										  float32 minV = 0.f, float32 maxV = 0.f, float32 height = 0.f) noexcept;
 		/**
+		 * @fn PlotHistogram
 		 * @brief Histogramme d'un tableau de valeurs, sur toute la largeur ; la valeur sous la souris s'affiche au
 		 * survol.
 		 * @param ctx Le contexte NKGui.
@@ -350,6 +377,7 @@ namespace nkentseu {
 		// `col` = RGBA float ∈ [0,1] (4 composantes ; NoAlpha → 3 lues/écrites).
 		// Pastille de couleur cliquable. `w/h <= 0` → tailles par défaut.
 		/**
+		 * @fn ColorButton
 		 * @brief Pastille de couleur cliquable, peinte opaque.
 		 * @param ctx Le contexte NKGui.
 		 * @param idStr La chaîne d'identité de la pastille.
@@ -365,6 +393,7 @@ namespace nkentseu {
 		// Glisser dans chaque zone modifie la couleur. La TEINTE est préservée même au
 		// noir/blanc (HSV mémorisé par id). Retourne true si la couleur a changé.
 		/**
+		 * @fn ColorPicker4
 		 * @brief Sélecteur de couleur complet : carré saturation et valeur (ou roue), barre de teinte, barre d'alpha.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé ; il donne aussi l'identité, sous laquelle la teinte est retenue (elle survit au
@@ -379,6 +408,7 @@ namespace nkentseu {
 		// Pastille + code hexadécimal sur une ligne ; clic sur la pastille → ouvre le
 		// ColorPicker en popup (overlay). Retourne true si la couleur a changé.
 		/**
+		 * @fn ColorEdit4
 		 * @brief Pastille et code hexadécimal sur une ligne ; un clic sur la pastille ouvre `ColorPicker4` en
 		 * surimpression.
 		 * @param ctx Le contexte NKGui.
@@ -394,6 +424,7 @@ namespace nkentseu {
 		// Dessine la texture `texId` (id backend) à la taille w×h. `tint` multiplie
 		// (blanc = telle quelle) ; `uv0/uv1` = sous-région (atlas/sprite). Auto-layout.
 		/**
+		 * @fn Image
 		 * @brief Peint une texture à la taille demandée, placée par la disposition courante, avec un bord du thème.
 		 * @param ctx Le contexte NKGui.
 		 * @param texId L'identifiant de texture du dorsal.
@@ -408,6 +439,7 @@ namespace nkentseu {
 									  NkVec2 uv1 = NkVec2{1.f, 1.f}) noexcept;
 		// Bouton-image (icône cliquable) : fond + image centrée + survol. Retourne true au clic.
 		/**
+		 * @fn ImageButton
 		 * @brief Bouton-image : fond de bouton, image centrée avec une marge de 4 px, bord accent au survol.
 		 * @param ctx Le contexte NKGui.
 		 * @param idStr La chaîne d'identité du bouton.
@@ -429,6 +461,7 @@ namespace nkentseu {
 		// le widget pose `ctx.wantCursor` (↔ ou ↕) que l'app peut appliquer. Bornés
 		// [vmin, vmax]. Retourne true si la valeur a changé.
 		/**
+		 * @fn DragFloat
 		 * @brief Champ flottant qu'on change en glissant dessus ; un double-clic ouvre la saisie au clavier.
 		 * @param ctx Le contexte NKGui ; pendant le survol et le glisser, `ctx.wantCursor` dit le curseur à montrer.
 		 * @param label Le libellé, à droite du champ ; il donne aussi l'identité.
@@ -443,6 +476,7 @@ namespace nkentseu {
 										  float32 vmin = -1.0e30f, float32 vmax = 1.0e30f,
 										  NkGuiDragDir dir = NkGuiDragDir::NK_GuiDragDir_Horizontal) noexcept;
 		/**
+		 * @fn DragInt
 		 * @brief Champ entier qu'on change en glissant dessus ; un double-clic ouvre la saisie au clavier.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé, à droite du champ ; il donne aussi l'identité.
@@ -457,6 +491,7 @@ namespace nkentseu {
 										int32 vmin = -2147483640, int32 vmax = 2147483640,
 										NkGuiDragDir dir = NkGuiDragDir::NK_GuiDragDir_Horizontal) noexcept;
 		/**
+		 * @fn InputFloat
 		 * @brief Champ flottant avec boutons - et + ; il se glisse aussi (vitesse = quart du pas) et se saisit au
 		 * double-clic.
 		 * @param ctx Le contexte NKGui.
@@ -472,6 +507,7 @@ namespace nkentseu {
 										   float32 vmin = -1.0e30f, float32 vmax = 1.0e30f,
 										   NkGuiDragDir dir = NkGuiDragDir::NK_GuiDragDir_Horizontal) noexcept;
 		/**
+		 * @fn InputInt
 		 * @brief Champ entier avec boutons - et + ; il se glisse aussi (vitesse = quart du pas) et se saisit au
 		 * double-clic.
 		 * @param ctx Le contexte NKGui.
@@ -489,6 +525,7 @@ namespace nkentseu {
 		// Champ de saisie mono-ligne (focus, caret UTF-8, défilement, blink).
 		// `buf`/`bufSize` = tampon C éditable. Retourne true à la pression d'Entrée.
 		/**
+		 * @fn InputText
 		 * @brief Champ de saisie d'une ligne (focus, curseur UTF-8, défilement, clignotement) sur toute la largeur.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé, à droite du champ ; il donne aussi l'identité.
@@ -501,6 +538,7 @@ namespace nkentseu {
 		// lecture seule) + limite de CARACTÈRES (`maxChars`, -1 = pas de limite, en
 		// codepoints — distinct de bufSize qui borne les octets).
 		/**
+		 * @fn InputTextEx
 		 * @brief Champ de saisie d'une ligne avec drapeaux (mot de passe, décimal, hexadécimal, majuscules, sans
 		 * espace, lecture seule) et limite de caractères.
 		 * @param ctx Le contexte NKGui.
@@ -524,6 +562,7 @@ namespace nkentseu {
 		// chaque ligne (toujours au moins une entrée) ; un '\n' force une ligne ; coupe au dernier espace, sinon au
 		// caractère ; sans face ou wrapW <= 1 : une entrée par ligne LOGIQUE.
 		/**
+		 * @fn MlWrapStarts
 		 * @brief Découpe un texte en lignes visuelles, avec la même règle que le champ multiligne : un `\n` force une
 		 * ligne, la coupe tombe au dernier espace, sinon au caractère.
 		 * @param face La police de mesure ; nulle = une ligne par ligne logique.
@@ -540,6 +579,7 @@ namespace nkentseu {
 		// `wrap` : retour à la ligne AUTOMATIQUE (word-wrap) à la largeur du champ (sinon les
 		// longues lignes débordent horizontalement). Défaut off (compatibilité).
 		/**
+		 * @fn InputTextMultiline
 		 * @brief Champ de saisie multiligne dans un rectangle : Entrée coupe la ligne, flèches entre lignes, clic à
 		 * deux dimensions, défilement vers le curseur, molette et barre.
 		 * @param ctx Le contexte NKGui.
@@ -557,6 +597,7 @@ namespace nkentseu {
 												   const NkRect &rect, NkGuiInputFlags flags = NkGuiInputFlags::NK_GuiInputFlags_None,
 												   int32 maxChars = -1, bool wrap = false) noexcept;
 		/**
+		 * @fn Separator
 		 * @brief Trait de séparation : horizontal sur toute la largeur, vertical dans une ligne horizontale (flux 1).
 		 * @param ctx Le contexte NKGui ; dans un menu stylé (`menuStyle`), le trait prend la hauteur et la couleur du
 		 *        style, et compte dans la hauteur mesurée du menu.
@@ -568,6 +609,7 @@ namespace nkentseu {
 		// bloc consommé. Composables (HBox dans une cellule de Grid, VBox dans un HBox…).
 		// `gap < 0` (défaut) = garder l'espacement courant ; sinon impose l'espacement.
 		/**
+		 * @fn BeginVBox
 		 * @brief Ouvre un empilement vertical au curseur courant.
 		 * @param ctx Le contexte NKGui.
 		 * @param gap L'espacement entre éléments en pixels ; négatif (défaut) = garder l'espacement courant.
@@ -576,22 +618,26 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API void BeginVBox(NkGuiContext &ctx, float32 gap = -1.f) noexcept; ///< empilement vertical
 		/**
+		 * @fn EndVBox
 		 * @brief Ferme l'empilement vertical : le flux parent est rétabli et avancé du bloc consommé.
 		 * @param ctx Le contexte NKGui.
 		 */
 		NKENTSEU_NKGUI_API void EndVBox(NkGuiContext &ctx) noexcept;
 		/**
+		 * @fn BeginHBox
 		 * @brief Ouvre un alignement horizontal au curseur courant.
 		 * @param ctx Le contexte NKGui.
 		 * @param gap L'espacement entre éléments en pixels ; négatif (défaut) = garder l'espacement courant.
 		 */
 		NKENTSEU_NKGUI_API void BeginHBox(NkGuiContext &ctx, float32 gap = -1.f) noexcept; ///< alignement horizontal
 		/**
+		 * @fn EndHBox
 		 * @brief Ferme l'alignement horizontal : le flux parent est rétabli et avancé du bloc consommé.
 		 * @param ctx Le contexte NKGui.
 		 */
 		NKENTSEU_NKGUI_API void EndHBox(NkGuiContext &ctx) noexcept;
 		/**
+		 * @fn BeginGrid
 		 * @brief Ouvre une grille à N colonnes au curseur courant.
 		 * @param ctx Le contexte NKGui.
 		 * @param columns Le nombre de colonnes (0 ou moins = 1) ; la largeur restante est partagée entre elles.
@@ -600,21 +646,25 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void BeginGrid(NkGuiContext &ctx, int32 columns,
 										  float32 gap = -1.f) noexcept; ///< grille N colonnes
 		/**
+		 * @fn EndGrid
 		 * @brief Ferme la grille : le flux parent est rétabli et avancé du bloc consommé.
 		 * @param ctx Le contexte NKGui.
 		 */
 		NKENTSEU_NKGUI_API void EndGrid(NkGuiContext &ctx) noexcept;
 		/**
+		 * @fn BeginGroup
 		 * @brief Ouvre un groupe : un empilement vertical, à l'espacement courant, qui compte comme un seul bloc.
 		 * @param ctx Le contexte NKGui.
 		 */
 		NKENTSEU_NKGUI_API void BeginGroup(NkGuiContext &ctx) noexcept; ///< groupe (traite N widgets comme 1 bloc)
 		/**
+		 * @fn EndGroup
 		 * @brief Ferme le groupe : le flux parent est rétabli et avancé du bloc consommé.
 		 * @param ctx Le contexte NKGui.
 		 */
 		NKENTSEU_NKGUI_API void EndGroup(NkGuiContext &ctx) noexcept;
 		/**
+		 * @fn BeginFlow
 		 * @brief Ouvre un flux horizontal qui passe à la ligne tout seul quand l'élément suivant déborde (étiquettes,
 		 * barres d'outils).
 		 * @param ctx Le contexte NKGui.
@@ -625,6 +675,7 @@ namespace nkentseu {
 		BeginFlow(NkGuiContext &ctx,
 				  float32 gap = -1.f) noexcept; ///< horizontal avec retour ligne auto (tags, toolbars)
 		/**
+		 * @fn EndFlow
 		 * @brief Ferme le flux : le flux parent est rétabli et avancé du bloc consommé.
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -634,6 +685,7 @@ namespace nkentseu {
 		// BeginRow : rangée horizontale, hauteur `height` (<=0 = ItemHeight), les widgets remplissent
 		//            chaque cellule (largeur = cellule, hauteur étirée).
 		/**
+		 * @fn BeginRow
 		 * @brief Ouvre une rangée à cases pondérées : chaque élément remplit sa case, en largeur et en hauteur.
 		 * @param ctx Le contexte NKGui.
 		 * @param height La hauteur de la rangée en pixels, mise à l'échelle ; 0 ou moins = la hauteur d'un élément.
@@ -645,6 +697,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void BeginRow(NkGuiContext &ctx, float32 height, const float32 *sizes, int32 count,
 										 float32 gap = -1.f) noexcept;
 		/**
+		 * @fn EndRow
 		 * @brief Ferme la rangée : le flux parent est rétabli et avancé du bloc consommé.
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -652,6 +705,7 @@ namespace nkentseu {
 		// BeginColumn : colonne verticale sur `totalHeight` (<=0 = hauteur restante de la région →
 		//               « prend tout ce qui reste »), largeur `width` (<=0 = pleine largeur).
 		/**
+		 * @fn BeginColumn
 		 * @brief Ouvre une colonne à cases pondérées, la jumelle verticale de `BeginRow`.
 		 * @param ctx Le contexte NKGui.
 		 * @param width La largeur de la colonne en pixels, mise à l'échelle ; 0 ou moins = toute la largeur de
@@ -666,6 +720,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void BeginColumn(NkGuiContext &ctx, float32 width, const float32 *sizes, int32 count,
 											float32 totalHeight = -1.f, float32 gap = -1.f) noexcept;
 		/**
+		 * @fn EndColumn
 		 * @brief Ferme la colonne : le flux parent est rétabli et avancé du bloc consommé.
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -673,6 +728,7 @@ namespace nkentseu {
 		// ÉCHELLE UI (DPI/HiDPI) : SetUiScale multiplie padding/rounding/espacement ; l'app recharge
 		// la police à tailleBase*scale. Scaled(px) = px * ctx.scale (pour tailles explicites).
 		/**
+		 * @fn SetUiScale
 		 * @brief Pose l'échelle de l'interface (écrans à haute densité) : arrondis, marges, espacements et épaisseurs
 		 * de trait suivent.
 		 * @param ctx Le contexte NKGui.
@@ -682,6 +738,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API void SetUiScale(NkGuiContext &ctx, float32 s) noexcept;
 		/**
+		 * @fn Scaled
 		 * @brief Met une taille explicite à l'échelle de l'interface.
 		 * @param ctx Le contexte NKGui.
 		 * @param px La taille en pixels à l'échelle 1.
@@ -689,6 +746,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API float32 Scaled(NkGuiContext &ctx, float32 px) noexcept;
 		/**
+		 * @fn SpringRight
 		 * @brief Ressort horizontal : pousse les éléments suivants contre le bord droit de la région, en leur
 		 * réservant une largeur.
 		 * @param ctx Le contexte NKGui.
@@ -706,6 +764,7 @@ namespace nkentseu {
 		// zone elargie, on attrape la barre d'onglets voisine par erreur — et un
 		// clic manque devient un desancrage au lieu d'un redimensionnement.
 		/**
+		 * @fn Splitter
 		 * @brief Poignée de redimensionnement qui fait glisser une position en pixels entre deux bornes.
 		 * @param ctx Le contexte NKGui ; au survol et au glisser, `ctx.wantCursor` reçoit le curseur de
 		 *        redimensionnement.
@@ -728,6 +787,7 @@ namespace nkentseu {
 		// etre verifiable sans GPU — les deux formes de Splitter l'utilisent.
 		// `grabPx` <= `thickness` : la prehension vaut le visuel.
 		/**
+		 * @fn SplitterRects
 		 * @brief Géométrie pure d'un séparateur : depuis la zone entière et un ratio, le rectangle visible et le
 		 * rectangle de préhension.
 		 * @param area La zone entière que le séparateur coupe.
@@ -746,6 +806,7 @@ namespace nkentseu {
 		// un ratio survit au redimensionnement de la fenetre, une position en px
 		// non. `area` est la zone ENTIERE que le separateur coupe.
 		/**
+		 * @fn SplitterRatio
 		 * @brief Séparateur piloté par un ratio de la zone, qui survit au redimensionnement de la fenêtre (une
 		 * position en pixels, non).
 		 * @param ctx Le contexte NKGui ; au survol et au glisser, `ctx.wantCursor` reçoit le curseur de
@@ -765,6 +826,7 @@ namespace nkentseu {
 											  float32 thickness = 4.f, float32 grabPx = 12.f) noexcept;
 		// Stack : enfants superposés dans une boîte width×height ; ancrer le prochain via StackAnchor.
 		/**
+		 * @fn BeginStack
 		 * @brief Ouvre une pile : les enfants se superposent dans une boîte, chacun à l'ancre choisie par
 		 * `StackAnchor`.
 		 * @param ctx Le contexte NKGui ; l'ancre repart du coin haut-gauche.
@@ -773,6 +835,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API void BeginStack(NkGuiContext &ctx, float32 width, float32 height) noexcept;
 		/**
+		 * @fn StackAnchor
 		 * @brief Choisit l'ancre du prochain enfant de la pile.
 		 * @param ctx Le contexte NKGui.
 		 * @param anchor 0 = haut-gauche, 1 = haut-centre, 2 = haut-droite, 3 = centre-gauche, 4 = centre, 5 =
@@ -781,11 +844,13 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void StackAnchor(NkGuiContext &ctx,
 											int32 anchor) noexcept; ///< 0=HG 1=HC 2=HD 3=CG 4=C 5=CD 6=BG 7=BC 8=BD
 		/**
+		 * @fn EndStack
 		 * @brief Ferme la pile : le flux parent est rétabli et avancé du bloc consommé.
 		 * @param ctx Le contexte NKGui.
 		 */
 		NKENTSEU_NKGUI_API void EndStack(NkGuiContext &ctx) noexcept;
 		/**
+		 * @fn Spacer
 		 * @brief Espace invisible, pris dans le flux courant pour pousser ou aérer.
 		 * @param ctx Le contexte NKGui.
 		 * @param w La largeur en pixels.
@@ -794,18 +859,21 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void Spacer(NkGuiContext &ctx, float32 w, float32 h) noexcept; ///< espace invisible
 		// Couche overlay : dessin AU-DESSUS du contenu courant entre Push/Pop (badges, surbrillances).
 		/**
+		 * @fn PushOverlay
 		 * @brief Fait passer le dessin qui suit au-dessus du contenu courant (badges, surbrillances), jusqu'à
 		 * `PopOverlay`.
 		 * @param ctx Le contexte NKGui ; les appels s'imbriquent (`overlayDepth`).
 		 */
 		NKENTSEU_NKGUI_API void PushOverlay(NkGuiContext &ctx) noexcept;
 		/**
+		 * @fn PopOverlay
 		 * @brief Referme un `PushOverlay` ; sans ouverture en cours, ne fait rien.
 		 * @param ctx Le contexte NKGui.
 		 */
 		NKENTSEU_NKGUI_API void PopOverlay(NkGuiContext &ctx) noexcept;
 		// En-tête repliable (accordéon) : true si ouvert → l'app dessine le contenu de la section.
 		/**
+		 * @fn CollapsingHeader
 		 * @brief En-tête repliable (accordéon) sur toute la largeur ; son identité vient du libellé.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé, qui donne aussi l'identité (préférer `CollapsingHeaderEx` si le texte peut
@@ -814,6 +882,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool CollapsingHeader(NkGuiContext &ctx, const char *label) noexcept;
 		/**
+		 * @fn CollapsingHeaderEx
 		 * @brief Un en-tete repliable dont l'IDENTITE et le TEXTE sont distincts.
 		 * Meme raison que `TreeNodeEx` : un libelle traduit change a chaud, et
 		 * l'identite ne doit pas changer avec lui.
@@ -827,6 +896,7 @@ namespace nkentseu {
 
 		// Arbre repliable : true si ouvert (dessiner les enfants puis TreePop).
 		/**
+		 * @fn TreeNode
 		 * @brief Nœud d'arbre repliable ; son identité vient du libellé.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé, qui donne aussi l'identité (préférer `TreeNodeEx` si le texte peut changer).
@@ -834,6 +904,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool TreeNode(NkGuiContext &ctx, const char *label) noexcept;
 		/**
+		 * @fn TreeNodeEx
 		 * @brief Un noeud d'arbre dont l'IDENTITE et le TEXTE sont distincts.
 		 *
 		 * 🔴 A EMPLOYER DES QU'UN LIBELLE PEUT CHANGER -- et depuis le multilingue
@@ -849,6 +920,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool TreeNodeEx(NkGuiContext &ctx, const char *idStr,
 										   const char *label) noexcept;
 		/**
+		 * @fn TreePop
 		 * @brief Referme un nœud ouvert : retire le retrait de 18 px posé par le nœud.
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -858,6 +930,7 @@ namespace nkentseu {
 		// édite le libellé inline dans `label` (tampon mutable). `idStr` = id STABLE.
 		// Entrée valide, Échap annule. À refermer par TreePop si ouvert.
 		/**
+		 * @fn TreeNodeEditable
 		 * @brief Nœud d'arbre renommable : un clic ouvre ou ferme, un double-clic (ou Maj+Entrée au survol) édite le
 		 * libellé sur place.
 		 * @param ctx Le contexte NKGui.
@@ -875,6 +948,7 @@ namespace nkentseu {
 		// survol mis en évidence. Retourne true au clic. Respecte BeginDisabled
 		// (non cliquable + grisé) → permet de décider du sélectionnable par contexte.
 		/**
+		 * @fn Selectable
 		 * @brief Ligne sélectionnable sur toute la largeur, surlignée si sélectionnée, mise en évidence au survol.
 		 * @param ctx Le contexte NKGui ; dans un bloc désactivé, elle est grisée et ne se clique pas.
 		 * @param label Le libellé ; il donne aussi l'identité.
@@ -889,6 +963,7 @@ namespace nkentseu {
 		// `allowRename=false` refuse le renommage de CET élément (décision dynamique
 		// par appelant) tout en gardant la sélection.
 		/**
+		 * @fn SelectableEditable
 		 * @brief Ligne sélectionnable renommable : un double-clic (ou Maj+Entrée au survol) édite le libellé sur
 		 * place.
 		 * @param ctx Le contexte NKGui.
@@ -906,6 +981,7 @@ namespace nkentseu {
 		// Item d'une liste sélectionnable (entre ctx.BeginSelectList / EndSelectList).
 		// Distingue survol / sélection (fond bleu) / FOCUS clavier (liseré accent).
 		/**
+		 * @fn SelectItem
 		 * @brief Élément d'une liste de sélection (entre `BeginSelectList` et `EndSelectList`) : survol, sélection et
 		 * focus clavier se distinguent.
 		 * @param ctx Le contexte NKGui ; la liste tient la sélection (`selMask`) et le focus.
@@ -919,6 +995,7 @@ namespace nkentseu {
 		// identifiant STABLE (indépendant du libellé édité). Entrée valide, Échap
 		// annule. Retourne true au clic de sélection.
 		/**
+		 * @fn SelectItemEditable
 		 * @brief Élément de liste de sélection renommable : un double-clic au survol (ou Maj+Entrée sur l'élément au
 		 * focus) édite le libellé sur place.
 		 * @param ctx Le contexte NKGui.
@@ -936,6 +1013,7 @@ namespace nkentseu {
 		// Barre d'onglets : dessine les onglets, gère la sélection (persistante par
 		// `id`), retourne l'index sélectionné. Le contenu se dessine APRÈS l'appel.
 		/**
+		 * @fn TabBar
 		 * @brief Barre d'onglets horizontale ; la sélection est retenue par identité de barre. Le contenu se dessine
 		 * après l'appel.
 		 * @param ctx Le contexte NKGui.
@@ -949,6 +1027,7 @@ namespace nkentseu {
 		// Variante : `enabled[i] == false` => onglet grisé et NON sélectionnable
 		// (enabled peut être nullptr = tous actifs).
 		/**
+		 * @fn TabBarEx
 		 * @brief Barre d'onglets dont certains peuvent être grisés et non sélectionnables.
 		 * @param ctx Le contexte NKGui.
 		 * @param id La chaîne d'identité de la barre.
@@ -960,6 +1039,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API int32 TabBarEx(NkGuiContext &ctx, const char *id, const char *const *labels, int32 count,
 										  const bool *enabled) noexcept;
 		/**
+		 * @fn TabBarOriented
 		 * @brief La MÊME barre, en colonne quand `vertical` est vrai.
 		 *
 		 * 🔴 UNE OPTION, PAS UNE SECONDE FONCTION. Rodolf, 28/09 : « on a déjà
@@ -986,6 +1066,7 @@ namespace nkentseu {
 											   const bool *enabled, bool vertical) noexcept;
 
 		/**
+		 * @struct NkGuiTabBarOptions
 		 * @brief Ce qu'une barre d'onglets doit savoir en plus pour être AUSSI le rail
 		 * de pastilles d'une coquille d'éditeur.
 		 *
@@ -1028,6 +1109,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn TabBarOpt
 		 * @brief La barre d'onglets COMPLÈTE — celle dont `TabBar`, `TabBarEx` et
 		 * `TabBarOriented` ne sont que des portes. Rend l'index sélectionné, ou
 		 * −1 si `refermable` et que l'onglet actif vient d'être refermé.
@@ -1050,6 +1132,7 @@ namespace nkentseu {
 		// et `allowRename` (nullptr = défauts) permettent de griser / refuser le
 		// renommage onglet par onglet, dynamiquement.
 		/**
+		 * @fn TabBarEditable
 		 * @brief Barre d'onglets renommables : un double-clic sur un onglet édite son libellé sur place.
 		 * @param ctx Le contexte NKGui.
 		 * @param id La chaîne d'identité de la barre ; la sélection est retenue sous elle.
@@ -1067,6 +1150,7 @@ namespace nkentseu {
 		// Conteneur : fond + barre de titre + ouvre la région de layout (clip).
 		// (Niveau unique pour l'instant ; l'imbrication viendra avec une pile.)
 		/**
+		 * @fn BeginPanel
 		 * @brief Ouvre un panneau : fond, barre de titre, puis une zone de contenu qui défile si les widgets
 		 * débordent.
 		 * @param ctx Le contexte NKGui.
@@ -1078,6 +1162,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool BeginPanel(NkGuiContext &ctx, const char *title, const NkRect &r) noexcept;
 		/**
+		 * @fn EndPanel
 		 * @brief Ferme le panneau : la découpe et la disposition d'avant sont rétablies.
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -1095,6 +1180,7 @@ namespace nkentseu {
 		// l'utilisateur peut ensuite la bouger/redimensionner. Idéal pour le layout par
 		// défaut des panneaux d'un éditeur.
 		/**
+		 * @fn SetNextWindowPos
 		 * @brief Position de la prochaine fenêtre, appliquée à sa création seulement ; l'utilisateur peut ensuite la
 		 * déplacer.
 		 * @param ctx Le contexte NKGui.
@@ -1103,6 +1189,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API void SetNextWindowPos(NkGuiContext &ctx, float32 x, float32 y) noexcept;
 		/**
+		 * @fn SetNextWindowSize
 		 * @brief Taille de la prochaine fenêtre, appliquée à sa création seulement ; l'utilisateur peut ensuite la
 		 * redimensionner.
 		 * @param ctx Le contexte NKGui.
@@ -1111,6 +1198,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API void SetNextWindowSize(NkGuiContext &ctx, float32 w, float32 h) noexcept;
 		/**
+		 * @fn Begin
 		 * @brief Ouvre une fenêtre flottante : déplaçable, redimensionnable, repliable, fermable, au-dessus des
 		 * autres au clic ; position, taille et repli retenus par titre.
 		 * @param ctx Le contexte NKGui.
@@ -1124,6 +1212,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool Begin(NkGuiContext &ctx, const char *title, bool *open = nullptr,
 									  NkGuiWindowFlags flags = NkGuiWindowFlags::NK_GuiWindowFlags_None) noexcept;
 		/**
+		 * @fn EndWindow
 		 * @brief Ferme la fenêtre ouverte par `Begin` (seulement si `Begin` a rendu vrai).
 		 * @param ctx Le contexte NKGui ; sans fenêtre courante, l'appel ne fait rien.
 		 */
@@ -1136,6 +1225,7 @@ namespace nkentseu {
 		// Glisser un onglet vers le bas/dehors = désancre (redevient flottante).
 		// Splitters draggables entre régions ancrées. (Mode v1.)
 		/**
+		 * @fn DockSpace
 		 * @brief Région où ancrer des fenêtres ; une fenêtre glissée dessus par son titre montre une boussole (centre
 		 * = onglet, bords = scission).
 		 * @param ctx Le contexte NKGui.
@@ -1147,6 +1237,7 @@ namespace nkentseu {
 		// Ancre une fenêtre dans le DockSpace PAR PROGRAMME (layout par défaut au boot).
 		// `zone` : 0 = onglet, 1 = gauche, 2 = droite, 3 = haut, 4 = bas (sur la 1re feuille).
 		/**
+		 * @fn DockBuilderDock
 		 * @brief Ancre une fenêtre par programme (disposition par défaut au démarrage) ; une fenêtre déjà ancrée ne
 		 * bouge pas.
 		 * @param ctx Le contexte NKGui ; la racine des docks est créée au besoin.
@@ -1157,6 +1248,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void DockBuilderDock(NkGuiContext &ctx, const char *windowTitle, int32 zone) noexcept;
 		// Ancre `windowTitle` en ONGLET dans le nœud de `targetTitle` (même barre).
 		/**
+		 * @fn DockBuilderDockTab
 		 * @brief Ancre une fenêtre en onglet dans la feuille d'une autre ; une fenêtre déjà ancrée ne bouge pas.
 		 * @param ctx Le contexte NKGui.
 		 * @param windowTitle Le titre de la fenêtre à ancrer.
@@ -1166,6 +1258,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void DockBuilderDockTab(NkGuiContext &ctx, const char *windowTitle,
 												   const char *targetTitle) noexcept;
 		/**
+		 * @fn DockBuilderDockSplit
 		 * @brief Ancre `windowTitle` en **SCINDANT** le nœud de `targetTitle`, au lieu d'y
 		 * poser un onglet. `zone` : 1 = gauche, 2 = droite, 3 = haut, 4 = bas.
 		 *
@@ -1189,6 +1282,7 @@ namespace nkentseu {
 		// Sélectionne l'ONGLET d'une fenêtre ancrée (révéler un panneau par raccourci) :
 		// la feuille qui la contient bascule son `activeTab` dessus. false si non ancrée.
 		/**
+		 * @fn DockFocusWindow
 		 * @brief Rend actif l'onglet d'une fenêtre ancrée (révéler un panneau par raccourci).
 		 * @param ctx Le contexte NKGui.
 		 * @param windowTitle Le titre de la fenêtre.
@@ -1198,6 +1292,7 @@ namespace nkentseu {
 		// Vrai si la fenêtre est ANCRÉE dans une feuille de dock (la meta survit à la
 		// fermeture -> une fenêtre fermée puis rouverte retrouve sa place).
 		/**
+		 * @fn DockIsWindowDocked
 		 * @brief Dit si une fenêtre est ancrée dans une feuille de dock (l'ancrage survit à la fermeture de la
 		 * fenêtre).
 		 * @param ctx Le contexte NKGui.
@@ -1207,6 +1302,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool DockIsWindowDocked(NkGuiContext &ctx, const char *windowTitle) noexcept;
 		// Feuille de dock où la fenêtre est ancrée (-1 = flottante / non ancrée).
 		/**
+		 * @fn DockWindowNode
 		 * @brief Indice de la feuille de dock où une fenêtre est ancrée.
 		 * @param ctx Le contexte NKGui.
 		 * @param windowTitle Le titre de la fenêtre.
@@ -1216,6 +1312,7 @@ namespace nkentseu {
 		// Retire la fenêtre de sa feuille SANS drag (meta dockNode = -1) ; une feuille
 		// vidée collapse -> la zone disparaît (fermeture de sidebar façon VSCode).
 		/**
+		 * @fn DockDetachWindow
 		 * @brief Retire une fenêtre de sa feuille sans glisser ; une feuille vidée se replie et sa zone disparaît.
 		 * @param ctx Le contexte NKGui.
 		 * @param windowTitle Le titre de la fenêtre.
@@ -1239,6 +1336,7 @@ namespace nkentseu {
 		//    de cette fonction, et il se paie en fenetres perdues : le negatif du banc
 		//    l'eprouve explicitement.
 		/**
+		 * @fn DockPruneEmpty
 		 * @brief Élague les feuilles vides de l'arbre des docks (une disposition relue peut en contenir) ; ne touche
 		 * jamais une feuille qui porte une fenêtre.
 		 * @param ctx Le contexte NKGui.
@@ -1249,6 +1347,7 @@ namespace nkentseu {
 		// feuille » (crée la meta au besoin). Réservé au panneau central (éditeur) :
 		// les autres (Terminal, Sortie, sidebars) gardent TOUJOURS leurs onglets.
 		/**
+		 * @fn DockWindowHideSingleTab
 		 * @brief Masque la barre d'onglets d'une fenêtre quand elle est seule dans sa feuille (réservé au panneau
 		 * central).
 		 * @param ctx Le contexte NKGui ; la fiche de la fenêtre est créée au besoin.
@@ -1262,6 +1361,7 @@ namespace nkentseu {
 		// `ctx.dockTabCloseWin` (l'app ferme, puis remet NONE). La place de la croix est toujours reservee : rien ne bouge
 		// au survol.
 		/**
+		 * @fn DockWindowClosableTab
 		 * @brief Donne une croix à l'onglet d'une fenêtre ancrée ; un clic sur la croix la rend dans
 		 * `ctx.dockTabCloseWin`.
 		 * @param ctx Le contexte NKGui ; la fiche de la fenêtre est créée au besoin.
@@ -1273,6 +1373,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void DockWindowClosableTab(NkGuiContext &ctx, const char *windowTitle, bool closable) noexcept;
 		// La croix de l'onglet a-t-elle ete dessinee depuis la derniere lecture ? `out` : son rectangle (bancs).
 		/**
+		 * @fn DockWindowTabCloseRect
 		 * @brief Dit si la croix de l'onglet d'une fenêtre a été dessinée depuis la dernière lecture, et où (pour les
 		 * bancs).
 		 * @param ctx Le contexte NKGui.
@@ -1284,6 +1385,7 @@ namespace nkentseu {
 		// La fenetre est-elle ancree dans une feuille dont la barre d'onglets est DESSINEE (plus d'une fenetre, ou une
 		// fenetre seule qui ne masque pas sa barre) ?
 		/**
+		 * @fn DockWindowTabBarShown
 		 * @brief Dit si la feuille d'une fenêtre ancrée dessine sa barre d'onglets.
 		 * @param ctx Le contexte NKGui.
 		 * @param windowTitle Le titre de la fenêtre.
@@ -1295,6 +1397,7 @@ namespace nkentseu {
 		// fenêtre OS → le dock + les fenêtres ancrées s'agrandissent avec elle).
 		// `topMargin` = hauteur réservée en haut (ex. barre de menus).
 		/**
+		 * @fn DockSpaceOverViewport
 		 * @brief Région d'ancrage qui remplit tout le viewport et suit sa taille.
 		 * @param ctx Le contexte NKGui.
 		 * @param topMargin La hauteur réservée en haut (une barre de menus), en pixels.
@@ -1306,6 +1409,7 @@ namespace nkentseu {
 		// #3 : fusionne `winTitle` dans `hostTitle` PAR PROGRAMME → `hostTitle` devient
 		// un hôte de dock flottant à onglets (layout par défaut au boot).
 		/**
+		 * @fn DockWindowIntoWindow
 		 * @brief Fusionne une fenêtre dans une autre par programme : l'hôte devient une fenêtre flottante à onglets.
 		 * @param ctx Le contexte NKGui ; les fiches des deux fenêtres sont créées au besoin.
 		 * @param hostTitle Le titre de la fenêtre hôte.
@@ -1314,6 +1418,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void DockWindowIntoWindow(NkGuiContext &ctx, const char *hostTitle,
 													 const char *winTitle) noexcept;
 		/**
+		 * @fn DockTabAddRequest
 		 * @brief Feuille où le bouton « + » d'onglet a été cliqué (bouton activé par `ctx.dockTabAddButton = true`).
 		 * @param ctx Le contexte NKGui.
 		 * @return L'indice de la feuille, à lire après `DockSpace` ; -1 = aucun clic. L'application crée alors une
@@ -1321,6 +1426,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API int32 DockTabAddRequest(NkGuiContext &ctx) noexcept;
 		/**
+		 * @fn DockAddTab
 		 * @brief Ancre une fenêtre en onglet dans une feuille donnée (après un clic « + », voir `DockTabAddRequest`).
 		 * @param ctx Le contexte NKGui ; la fiche de la fenêtre est créée au besoin.
 		 * @param windowTitle Le titre de la fenêtre ; déjà ancrée, elle ne bouge pas.
@@ -1336,6 +1442,7 @@ namespace nkentseu {
 		// `horizontal=true` active aussi le défilement HORIZONTAL (scrollbar basse +
 		// Maj/molette horizontale), pour du contenu à largeur fixe plus large que la vue.
 		/**
+		 * @fn BeginChild
 		 * @brief Ouvre une zone défilable : contenu découpé au rectangle, molette au survol, barre glissable à
 		 * droite, défilement retenu par identité.
 		 * @param ctx Le contexte NKGui.
@@ -1349,6 +1456,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool BeginChild(NkGuiContext &ctx, const char *idStr, const NkRect &rect, bool border = true,
 										   bool horizontal = false) noexcept;
 		/**
+		 * @fn EndChild
 		 * @brief Ferme la zone défilable : la découpe et la disposition d'avant sont rétablies.
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -1364,6 +1472,7 @@ namespace nkentseu {
 		//    attrape 10 px, on en voit 4) : c'est délibéré, et c'est la même
 		//    marge des deux côtés.
 		/**
+		 * @fn NkGuiSplitterWidth
 		 * @brief Largeur visible d'un séparateur redimensionnable, la même pour tout bord redimensionnable de
 		 * l'écosystème.
 		 * @return 4 pixels.
@@ -1382,6 +1491,7 @@ namespace nkentseu {
 		//
 		// Rend `false` s'il n'y a aucun cadre, ou si la bande mange toute la zone.
 		/**
+		 * @fn NkGuiFixedBandStart
 		 * @brief Réserve en haut de la zone défilable courante une bande qui ne défile pas ; le contenu commence
 		 * dessous.
 		 * @param ctx Le contexte NKGui ; à appeler juste après `Begin` ou `BeginChild`.
@@ -1393,6 +1503,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool NkGuiFixedBandStart(NkGuiContext &ctx, float32 height,
 													   NkRect &bandOut) noexcept;
 		/**
+		 * @fn NkGuiFixedBandEnd
 		 * @brief Termine la bande fixe : la découpe du contenu remplace celle de la bande.
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -1407,6 +1518,7 @@ namespace nkentseu {
 		// visible, et un chiffre inventé rendrait le montage indétectable.
 		// Mesuré par le banc b21 (CasDefilementFondMouvant).
 		/**
+		 * @fn NkGuiBottomVisible
 		 * @brief Ordonnée du bas visible de la zone défilable courante, en coordonnées de contenu (pour qu'une liste
 		 * « prenne tout ce qui reste »).
 		 * @param ctx Le contexte NKGui.
@@ -1416,6 +1528,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool NkGuiBottomVisible(NkGuiContext &ctx, float32 &bottomOut) noexcept;
 		// ListBox = cadre défilable ; l'app dessine ses Selectable()/SelectItem() dedans.
 		/**
+		 * @fn BeginListBox
 		 * @brief Ouvre une liste : une zone défilable encadrée où l'application dessine ses `Selectable` ou
 		 * `SelectItem`.
 		 * @param ctx Le contexte NKGui.
@@ -1425,6 +1538,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool BeginListBox(NkGuiContext &ctx, const char *idStr, const NkRect &rect) noexcept;
 		/**
+		 * @fn EndListBox
 		 * @brief Ferme la liste.
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -1438,6 +1552,7 @@ namespace nkentseu {
 		// LAYOUT courant (donc scrolle naturellement si placée dans un panneau/child).
 		// La table occupe toute la largeur du contenu au curseur. Tri = à venir.
 		/**
+		 * @fn BeginTable
 		 * @brief Ouvre une table sur toute la largeur du contenu : colonnes redimensionnables (largeurs et tri
 		 * retenus par identité), zébrures, en-tête.
 		 * @param ctx Le contexte NKGui.
@@ -1453,6 +1568,7 @@ namespace nkentseu {
 		// Définit une colonne (libellé + largeur souhaitée px ; <=0 = étirable). À
 		// appeler `columns` fois juste après BeginTable, avant TableHeadersRow.
 		/**
+		 * @fn TableSetupColumn
 		 * @brief Déclare une colonne : libellé et largeur souhaitée ; à appeler `columns` fois juste après
 		 * `BeginTable`.
 		 * @param ctx Le contexte NKGui ; hors table, ou au-delà de `columns` appels, rien.
@@ -1462,6 +1578,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void TableSetupColumn(NkGuiContext &ctx, const char *label, float32 width = 0.f) noexcept;
 		// Dessine la ligne d'en-tête (libellés) + gère le redimensionnement des colonnes.
 		/**
+		 * @fn TableHeadersRow
 		 * @brief Dessine la ligne d'en-tête et gère le redimensionnement des colonnes (et le tri, avec le drapeau
 		 * triable).
 		 * @param ctx Le contexte NKGui.
@@ -1469,6 +1586,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void TableHeadersRow(NkGuiContext &ctx) noexcept;
 		// Démarre une nouvelle ligne (fond alterné si RowBg).
 		/**
+		 * @fn TableNextRow
 		 * @brief Commence une nouvelle ligne de la table, au fond alterné avec le drapeau de zébrures.
 		 * @param ctx Le contexte NKGui ; hors table, rien.
 		 * @param minHeight La hauteur minimale en pixels ; la ligne fait au moins la hauteur d'un élément.
@@ -1478,6 +1596,7 @@ namespace nkentseu {
 		// si on était au bout). Ouvre la région de layout sur la cellule : les widgets
 		// dessinés ensuite remplissent la cellule. Retourne true (cellule visible).
 		/**
+		 * @fn TableNextColumn
 		 * @brief Passe à la cellule suivante (à la première de la ligne suivante en bout de ligne) et y ouvre la
 		 * disposition.
 		 * @param ctx Le contexte NKGui.
@@ -1486,6 +1605,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool TableNextColumn(NkGuiContext &ctx) noexcept;
 		// Positionne explicitement sur la colonne `n` de la ligne courante.
 		/**
+		 * @fn TableSetColumnIndex
 		 * @brief Se place sur la colonne `n` de la ligne courante et y ouvre la disposition.
 		 * @param ctx Le contexte NKGui.
 		 * @param n L'indice de la colonne.
@@ -1493,6 +1613,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool TableSetColumnIndex(NkGuiContext &ctx, int32 n) noexcept;
 		/**
+		 * @fn EndTable
 		 * @brief Ferme la table : la disposition d'avant est rétablie et avancée de la hauteur de la table.
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -1501,6 +1622,7 @@ namespace nkentseu {
 		// et true si un tri est actif (sinon col=-1). À appeler APRÈS TableHeadersRow ; l'app
 		// trie ses données puis dessine les lignes dans l'ordre. La sélection est persistée.
 		/**
+		 * @fn TableGetSortColumn
 		 * @brief Lit le tri de la table (drapeau triable), à appeler après `TableHeadersRow` ; l'application trie
 		 * puis dessine ses lignes.
 		 * @param ctx Le contexte NKGui.
@@ -1515,6 +1637,7 @@ namespace nkentseu {
 		// survol surligné + double-clic = éditeur inline (TextEditField, Entrée valide,
 		// Échap annule). Retourne true quand l'édition est validée (valeur modifiée).
 		/**
+		 * @fn TableCellText
 		 * @brief Texte d'une cellule, éditable sur place au double-clic si demandé ; à appeler dans une cellule
 		 * ouverte.
 		 * @param ctx Le contexte NKGui.
@@ -1535,6 +1658,7 @@ namespace nkentseu {
 		// puis appelle EndCombo. Le popup est rendu DANS LA COUCHE OVERLAY (au-dessus).
 		// heightOverride > 0 : hauteur du champ imposee (sinon ItemHeight standard).
 		/**
+		 * @fn BeginCombo
 		 * @brief Liste déroulante : un champ qui montre `preview`, et un clic ouvre la liste en surimpression.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé ; il donne aussi l'identité.
@@ -1547,6 +1671,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool BeginCombo(NkGuiContext &ctx, const char *label, const char *preview,
 										   int32 itemCount, float32 heightOverride = 0.f) noexcept;
 		/**
+		 * @fn EndCombo
 		 * @brief Ferme la liste déroulante (seulement si `BeginCombo` a rendu vrai).
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -1557,6 +1682,7 @@ namespace nkentseu {
 		// qui l'a ouvert (un clic dedans ne le referme pas). Retourne true tant
 		// qu'il est ouvert : l'app dessine SES widgets dedans, puis EndPopup.
 		/**
+		 * @fn BeginPopup
 		 * @brief Popup générique en surimpression, ouvert par `ctx.OpenPopup(ctx.GetId(idStr))` et fermé par un clic
 		 * dehors ou Échap.
 		 * @param ctx Le contexte NKGui.
@@ -1571,6 +1697,7 @@ namespace nkentseu {
 		// et celui qui DESSINE ne sont pas dans la meme pile d'identites (un
 		// panneau ouvre, le crochet d'overlay dessine).
 		/**
+		 * @fn BeginPopupId
 		 * @brief Le même popup, désigné par un identifiant déjà calculé (quand celui qui ouvre et celui qui dessine
 		 * n'ont pas la même pile d'identités).
 		 * @param ctx Le contexte NKGui.
@@ -1582,6 +1709,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool BeginPopupId(NkGuiContext &ctx, NkGuiId id, const NkRect &rect,
 											 const NkRect &anchor) noexcept;
 		/**
+		 * @fn EndPopup
 		 * @brief Ferme le popup courant : la molette ne passe pas à ce qui suit, la disposition du parent est
 		 * rétablie.
 		 * @param ctx Le contexte NKGui ; sans popup courant, rien.
@@ -1591,6 +1719,7 @@ namespace nkentseu {
 		// ── Menus (barre + sous-menus imbriqués + contextuel) ─────────────────
 		// Barre de menus horizontale (titres via BeginMenu). À fermer par EndMenuBar.
 		/**
+		 * @fn BeginMenuBar
 		 * @brief Barre de menus horizontale ; ses titres viennent de `BeginMenu`. À fermer par `EndMenuBar`.
 		 * @param ctx Le contexte NKGui ; la politique de dépassement repart à « pas de plafond ».
 		 * @param rect Le rectangle de la barre, en pixels.
@@ -1598,6 +1727,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool BeginMenuBar(NkGuiContext &ctx, const NkRect &rect) noexcept;
 		/**
+		 * @fn BeginMenuBar
 		 * @brief Même bande, mais les TITRES s'arrêtent à `limitTitles` (x absolu) : ce
 		 * qui ne tient plus descend sous un bouton « … » déroulant, sous-menus
 		 * compris.
@@ -1620,6 +1750,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool BeginMenuBar(NkGuiContext &ctx, const NkRect &rect,
 											 float32 limitTitles) noexcept;
 		/**
+		 * @fn NkGuiMenuBarPolicy
 		 * @brief La politique de dépassement, à poser JUSTE APRÈS `BeginMenuBar`.
 		 *
 		 * `limitTitles` : x absolu, TOUJOURS une position — il n'y a pas de
@@ -1652,6 +1783,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void NkGuiMenuBarPolicy(NkGuiContext &ctx, float32 limitTitles,
 													  int32 maxTitles) noexcept;
 		/**
+		 * @fn EndMenuBar
 		 * @brief Ferme la barre de menus, et le menu « … » de dépassement s'il était ouvert.
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -1661,6 +1793,7 @@ namespace nkentseu {
 		// ouvert, retourne true : l'app dessine MenuItem()/BeginMenu()/Separator()
 		// ou TOUT widget (graphismes custom) à l'intérieur, puis appelle EndMenu.
 		/**
+		 * @fn BeginMenu
 		 * @brief Menu déroulant : titre dans une barre de menus, ou sous-menu qui s'ouvre à droite dans un autre
 		 * menu, à toute profondeur.
 		 * @param ctx Le contexte NKGui.
@@ -1670,6 +1803,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool BeginMenu(NkGuiContext &ctx, const char *label) noexcept;
 		/**
+		 * @fn EndMenu
 		 * @brief Ferme le menu (seulement si `BeginMenu` a rendu vrai) et retient sa taille mesurée pour l'image
 		 * suivante.
 		 * @param ctx Le contexte NKGui.
@@ -1684,6 +1818,7 @@ namespace nkentseu {
 		// deux. Ajouté en DERNIER avec une valeur par défaut : aucun appelant
 		// existant ne bouge, et le dessin est inchangé tant que `checked` est faux.
 		/**
+		 * @fn MenuItem
 		 * @brief Entrée de menu cliquable, avec un raccourci affiché à droite et une coche facultatifs.
 		 * @param ctx Le contexte NKGui.
 		 * @param label Le libellé ; il donne aussi l'identité.
@@ -1699,6 +1834,7 @@ namespace nkentseu {
 		// ctx.OpenPopupAt(ctx.GetId(idStr), mousePos) au clic droit, puis dessine
 		// le contenu entre BeginPopupMenu/EndPopupMenu (mêmes MenuItem/BeginMenu).
 		/**
+		 * @fn BeginPopupMenu
 		 * @brief Menu contextuel : ouvert par `ctx.OpenPopupAt(ctx.GetId(idStr), position)` au clic droit, gardé dans
 		 * la vue.
 		 * @param ctx Le contexte NKGui.
@@ -1707,6 +1843,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool BeginPopupMenu(NkGuiContext &ctx, const char *idStr) noexcept;
 		/**
+		 * @fn EndPopupMenu
 		 * @brief Ferme le menu contextuel (comme `EndMenu`).
 		 * @param ctx Le contexte NKGui.
 		 */
@@ -1715,6 +1852,7 @@ namespace nkentseu {
 		// Infobulle au survol (couche overlay, au-dessus de tout). À appeler quand le
 		// dernier widget est survolé : `if (ctx.IsItemHovered()) SetTooltip(ctx, "…");`.
 		/**
+		 * @fn SetTooltip
 		 * @brief Infobulle en surimpression, au-dessus de tout ; à appeler quand le dernier widget est survolé
 		 * (`ctx.IsItemHovered()`).
 		 * @param ctx Le contexte NKGui ; sans police valide, rien.

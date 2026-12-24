@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiCibles.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La cible : un même document porte le design de plusieurs plateformes, et la cible courante choisit.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-cibles.md
  * @ingroup NKGui
@@ -23,6 +24,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @enum NkGuiTarget
 		 * @brief Les familles de plateformes que le FORMAT nomme. Elles sont le miroir des
 		 * prédicats de `NkPlatform.h`, jamais une seconde liste.
 		 */
@@ -36,6 +38,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiTargetName
 		 * @brief Le nom d'une cible, pour les traces et les relevés.
 		 *
 		 * ⚠️ JAMAIS POUR LA LECTURE. La lecture se fait par comparaison explicite
@@ -57,6 +60,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiTargetFromName
 		 * @brief Lit un nom de cible. Rend faux sur un lexème inconnu — et l'appelant le
 		 * COMPTE au lieu d'écarter le widget.
 		 *
@@ -100,6 +104,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiCompiledTarget
 		 * @brief La cible que la COMPILATION donne. C'est le défaut, et il est juste sans
 		 * que personne n'ait rien à déclarer.
 		 * @return La cible de la plateforme de compilation (Web, Mobile ou Bureau).
@@ -123,6 +128,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkGuiCurrentTarget
 		 * @brief La cible COURANTE, et sa surcharge par l'hôte (l'aperçu).
 		 *
 		 * ⚠️ MÊME FORME QUE LE REGISTRE DES JETONS, ET POUR LA MÊME RAISON : la cible
@@ -134,6 +140,7 @@ namespace nkentseu {
 		NkGuiTarget NkGuiCurrentTarget() noexcept;
 
 		/**
+		 * @fn NkGuiSetTarget
 		 * @brief Remplace la cible courante — c'est l'aperçu de NKUIDesign. `Toutes` remet
 		 * le défaut compilé.
 		 * @param c La cible ; NkGuiTarget::NK_GuiTarget_All remet le défaut compilé.

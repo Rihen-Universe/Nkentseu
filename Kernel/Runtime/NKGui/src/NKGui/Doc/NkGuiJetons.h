@@ -7,6 +7,7 @@
 
 /**
  * @file NkGuiJetons.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les jetons de couleur `@nom`, et le thème qui les résout.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-jetons-langues.md
  * @ingroup NKGui
@@ -22,6 +23,7 @@ namespace nkentseu {
 	namespace nkgui {
 
 		/**
+		 * @enum NkGuiThemeVariant
 		 * @brief Les deux variantes qu'un thème porte. La spécification les nomme
 		 * « Sombre (défaut) » et « Clair » (doc 09 §2).
 		 */
@@ -31,6 +33,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiToken
 		 * @brief Un jeton : son nom AVEC son `@`, ses deux valeurs, et son sens.
 		 *
 		 * ⚠️ LE SENS EST OBLIGATOIRE, ET CE N'EST PAS DE LA DOCUMENTATION. La
@@ -49,6 +52,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkGuiThemeReport
 		 * @brief Ce qu'une lecture de thème a trouvé, et ce qu'elle a REFUSÉ.
 		 *
 		 * ⚠️ UN JETON REFUSÉ SE NOMME. Un thème qui laisserait tomber une entrée
@@ -64,6 +68,7 @@ namespace nkentseu {
 				NkVector<NkString> rejected;	  ///< chacune, nommée
 
 				/**
+				 * @fn Own
 				 * @brief Indique si la lecture du thème n'a rien refusé.
 				 * @return Vrai sans jeton sans sens, sans valeur ni débordement de la table.
 				 */
@@ -73,6 +78,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkGuiTokenTable
 		 * @brief La table posée par l'hôte. Capacité fixe : ce noyau est zero-STL, et
 		 * un thème de famille compte quelques dizaines de jetons.
 		 *
@@ -87,6 +93,7 @@ namespace nkentseu {
 				static const uint32 kMax = 128u;
 
 				/**
+				 * @fn Clear
 				 * @brief Vide la table des jetons.
 				 */
 				void Clear() noexcept {
@@ -94,6 +101,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Count
 				 * @brief Nombre de jetons de la table.
 				 * @return Le nombre de jetons.
 				 */
@@ -102,6 +110,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn A
 				 * @brief Un jeton par indice.
 				 * @param i L'indice, de 0 à Nombre() - 1 (non vérifié).
 				 * @return Le jeton.
@@ -111,6 +120,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Variant
 				 * @brief La variante de thème courante (sombre ou claire).
 				 * @return La variante.
 				 */
@@ -119,6 +129,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetVariant
 				 * @brief Changer de variante ne relit RIEN : c'est ce qui rend le
 				 * basculement Sombre / Clair immédiat.
 				 * @param v La variante.
@@ -128,6 +139,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Add
 				 * @brief Ajoute un jeton à la table.
 				 * @param j Le jeton, copié.
 				 * @return Faux si la table est pleine.
@@ -140,6 +152,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Resolve
 				 * @brief Rend la couleur du jeton `nom` (avec son `@`) dans la variante
 				 * courante. Faux = jeton inconnu, ou sans valeur pour CETTE
 				 * variante — deux causes distinctes, jamais confondues avec
@@ -183,6 +196,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkGuiTokensSet
 		 * @brief Le registre : l'hôte pose SA table, le lecteur de couleur la consulte.
 		 *
 		 * ⚠️ POURQUOI UN REGISTRE ET PAS UN PARAMÈTRE. La couleur se lit dans six
@@ -195,6 +209,7 @@ namespace nkentseu {
 		 */
 		NkGuiTokenTable *NkGuiTokensSet() noexcept;
 		/**
+		 * @fn NkGuiSetTokens
 		 * @brief Pose la table de jetons de l'hôte, lue par le lecteur de couleurs.
 		 * @param table La table, possédée par l'hôte ; nul : aucune.
 		 */
@@ -216,17 +231,20 @@ namespace nkentseu {
 		//     COMPTER une icône manquante au lieu de peindre un carré muet.
 		class NkGuiIconSet;
 		/**
+		 * @fn NkGuiIconsSet
 		 * @brief Le jeu d'icônes posé par l'hôte, lu par le monteur.
 		 * @return Le jeu, ou nul.
 		 */
 		const NkGuiIconSet *NkGuiIconsSet() noexcept;
 		/**
+		 * @fn NkGuiSetIcons
 		 * @brief Pose le jeu d'icônes de l'hôte.
 		 * @param set Le jeu, possédé par l'hôte ; nul : aucun.
 		 */
 		void NkGuiSetIcons(const NkGuiIconSet *set) noexcept;
 
 		/**
+		 * @fn NkGuiColor
 		 * @brief ⚠️ DÉCLARÉE ICI, DÉFINIE DANS `NkGuiMonteur.h` — et c'est voulu. Lire
 		 *    un thème, c'est lire des couleurs : si ce fichier en analysait une
 		 *    lui-même, il y aurait **trois** analyseurs de la même syntaxe là où
@@ -239,6 +257,7 @@ namespace nkentseu {
 		inline bool NkGuiColor(NkStringView lex, NkColor &out) noexcept;
 
 		/**
+		 * @fn NkGuiReadTheme
 		 * @brief Lit la section `theme "nom" { jeton "@x" { sombre = #..., clair = #...,
 		 * sens = "..." } }` d'un document et remplit la table.
 		 *
