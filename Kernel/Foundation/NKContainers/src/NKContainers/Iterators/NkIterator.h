@@ -16,6 +16,12 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkIterator.h
+ * @brief Itérateurs génériques sans la bibliothèque standard : catégories, NkIterator, NkConstIterator,
+ *        NkReverseIterator, et les fonctions d'aide (NkDistance, NkAdvance, NkForEach…).
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_CONTAINERS_NKITERATOR_H_INCLUDED
@@ -177,12 +183,18 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			// Accès aux éléments
 			// -----------------------------------------------------------------
-			/** @brief Accès à l'élément pointé */
+			/**
+			 * @brief Accès à l'élément pointé
+			 * @return L'élément pointé.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE Reference operator*() const NKENTSEU_NOEXCEPT {
 				return *mPtr;
 			}
 
-			/** @brief Accès aux membres de l'élément pointé */
+			/**
+			 * @brief Accès aux membres de l'élément pointé
+			 * @return L'adresse de l'élément pointé.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE Pointer operator->() const NKENTSEU_NOEXCEPT {
 				return mPtr;
 			}
@@ -190,14 +202,20 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			// Incrémentation/Décrémentation (toutes catégories)
 			// -----------------------------------------------------------------
-			/** @brief Pré-incrémentation : avance d'un élément ; rend l'itérateur déplacé */
+			/**
+			 * @brief Pré-incrémentation : avance d'un élément ; rend l'itérateur déplacé
+			 * @return *this, avancé d'un élément.
+			 */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			NkIterator &operator++() NKENTSEU_NOEXCEPT {
 				++mPtr;
 				return *this;
 			}
 
-			/** @brief Post-incrémentation : avance d'un élément ; rend la position d'avant */
+			/**
+			 * @brief Post-incrémentation : avance d'un élément ; rend la position d'avant
+			 * @return Une copie de l'itérateur d'avant l'avance.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkIterator operator++(int) NKENTSEU_NOEXCEPT {
 				NkIterator tmp = *this;
 				++mPtr;
@@ -205,14 +223,20 @@ namespace nkentseu {
 			}
 
 			// Décrémentation : uniquement pour Bidirectional+
-			/** @brief Pré-décrémentation : recule d'un élément ; rend l'itérateur déplacé */
+			/**
+			 * @brief Pré-décrémentation : recule d'un élément ; rend l'itérateur déplacé
+			 * @return *this, reculé d'un élément.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkBidirectionalIteratorTag, C)) *>
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE NkIterator &operator--() NKENTSEU_NOEXCEPT {
 				--mPtr;
 				return *this;
 			}
 
-			/** @brief Post-décrémentation : recule d'un élément ; rend la position d'avant */
+			/**
+			 * @brief Post-décrémentation : recule d'un élément ; rend la position d'avant
+			 * @return Une copie de l'itérateur d'avant le recul.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkBidirectionalIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkIterator operator--(int) NKENTSEU_NOEXCEPT {
 				NkIterator tmp = *this;
@@ -223,35 +247,55 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			// Arithmétique : uniquement pour RandomAccess
 			// -----------------------------------------------------------------
-			/** @brief Itérateur décalé de @p offset éléments @param offset Décalage en éléments */
+			/**
+			 * @brief Itérateur décalé de @p offset éléments
+			 * @param offset Décalage en éléments
+			 * @return Un nouvel itérateur avancé de offset éléments.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkIterator
 			operator+(DifferenceType offset) const NKENTSEU_NOEXCEPT {
 				return NkIterator(mPtr + offset);
 			}
 
-			/** @brief Itérateur reculé de @p offset éléments @param offset Décalage en éléments */
+			/**
+			 * @brief Itérateur reculé de @p offset éléments
+			 * @param offset Décalage en éléments
+			 * @return Un nouvel itérateur reculé de offset éléments.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkIterator
 			operator-(DifferenceType offset) const NKENTSEU_NOEXCEPT {
 				return NkIterator(mPtr - offset);
 			}
 
-			/** @brief Avance de @p offset éléments, en place @param offset Décalage en éléments */
+			/**
+			 * @brief Avance de @p offset éléments, en place
+			 * @param offset Décalage en éléments
+			 * @return *this, avancé de offset éléments.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE NkIterator &operator+=(DifferenceType offset) NKENTSEU_NOEXCEPT {
 				mPtr += offset;
 				return *this;
 			}
 
-			/** @brief Recule de @p offset éléments, en place @param offset Décalage en éléments */
+			/**
+			 * @brief Recule de @p offset éléments, en place
+			 * @param offset Décalage en éléments
+			 * @return *this, reculé de offset éléments.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE NkIterator &operator-=(DifferenceType offset) NKENTSEU_NOEXCEPT {
 				mPtr -= offset;
 				return *this;
 			}
 
-			/** @brief Accès à l'élément situé à @p offset positions @param offset Décalage en éléments */
+			/**
+			 * @brief Accès à l'élément situé à @p offset positions
+			 * @param offset Décalage en éléments
+			 * @return L'élément situé offset positions plus loin (non vérifié).
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE Reference
 			operator[](DifferenceType offset) const NKENTSEU_NOEXCEPT {
@@ -259,7 +303,11 @@ namespace nkentseu {
 			}
 
 			// Distance entre itérateurs
-			/** @brief Distance en éléments depuis @p other @param other Itérateur de départ @return Nombre d'éléments entre les deux positions */
+			/**
+			 * @brief Distance en éléments depuis @p other
+			 * @param other Itérateur de départ
+			 * @return Nombre d'éléments entre les deux positions
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE DifferenceType
 			operator-(const NkIterator &other) const NKENTSEU_NOEXCEPT {
@@ -269,52 +317,82 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			// Comparaisons
 			// -----------------------------------------------------------------
-			/** @brief Vrai si les deux itérateurs désignent la même position @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si les deux itérateurs désignent la même position
+			 * @param other Itérateur comparé
+			 * @return Vrai si les deux itérateurs désignent la même position.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator==(const NkIterator &other) const NKENTSEU_NOEXCEPT {
 				return mPtr == other.mPtr;
 			}
 
-			/** @brief Vrai si les deux itérateurs désignent des positions différentes @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si les deux itérateurs désignent des positions différentes
+			 * @param other Itérateur comparé
+			 * @return Vrai si les deux itérateurs désignent des positions différentes.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator!=(const NkIterator &other) const NKENTSEU_NOEXCEPT {
 				return mPtr != other.mPtr;
 			}
 
 			// Comparaisons avec nullptr
-			/** @brief Vrai si l'itérateur est nul */
+			/**
+			 * @brief Vrai si l'itérateur est nul
+			 * @return Vrai si l'itérateur est nul.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool operator==(std::nullptr_t) const NKENTSEU_NOEXCEPT {
 				return mPtr == nullptr;
 			}
 
-			/** @brief Vrai si l'itérateur n'est pas nul */
+			/**
+			 * @brief Vrai si l'itérateur n'est pas nul
+			 * @return Vrai si l'itérateur n'est pas nul.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool operator!=(std::nullptr_t) const NKENTSEU_NOEXCEPT {
 				return mPtr != nullptr;
 			}
 
 			// Comparaisons ordonnées : RandomAccess uniquement
-			/** @brief Vrai si cette position précède celle de @p other @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position précède celle de @p other
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient avant other.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator<(const NkIterator &other) const NKENTSEU_NOEXCEPT {
 				return mPtr < other.mPtr;
 			}
 
-			/** @brief Vrai si cette position précède ou égale celle de @p other @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position précède ou égale celle de @p other
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient avant other ou à la même position.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator<=(const NkIterator &other) const NKENTSEU_NOEXCEPT {
 				return mPtr <= other.mPtr;
 			}
 
-			/** @brief Vrai si cette position suit celle de @p other @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position suit celle de @p other
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient après other.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator>(const NkIterator &other) const NKENTSEU_NOEXCEPT {
 				return mPtr > other.mPtr;
 			}
 
-			/** @brief Vrai si cette position suit ou égale celle de @p other @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position suit ou égale celle de @p other
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient après other ou à la même position.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator>=(const NkIterator &other) const NKENTSEU_NOEXCEPT {
@@ -365,25 +443,37 @@ namespace nkentseu {
 			}
 
 			// Accès
-			/** @brief Accès à l'élément pointé */
+			/**
+			 * @brief Accès à l'élément pointé
+			 * @return L'élément pointé.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE Reference operator*() const NKENTSEU_NOEXCEPT {
 				return *mPtr;
 			}
 
-			/** @brief Accès aux membres de l'élément pointé */
+			/**
+			 * @brief Accès aux membres de l'élément pointé
+			 * @return L'adresse de l'élément pointé.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE Pointer operator->() const NKENTSEU_NOEXCEPT {
 				return mPtr;
 			}
 
 			// Incrémentation
-			/** @brief Pré-incrémentation : avance d'un élément ; rend l'itérateur déplacé */
+			/**
+			 * @brief Pré-incrémentation : avance d'un élément ; rend l'itérateur déplacé
+			 * @return *this, avancé d'un élément.
+			 */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			NkConstIterator &operator++() NKENTSEU_NOEXCEPT {
 				++mPtr;
 				return *this;
 			}
 
-			/** @brief Post-incrémentation : avance d'un élément ; rend la position d'avant */
+			/**
+			 * @brief Post-incrémentation : avance d'un élément ; rend la position d'avant
+			 * @return Une copie de l'itérateur d'avant l'avance.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkConstIterator operator++(int) NKENTSEU_NOEXCEPT {
 				NkConstIterator tmp = *this;
 				++mPtr;
@@ -391,14 +481,20 @@ namespace nkentseu {
 			}
 
 			// Décrémentation : Bidirectional+
-			/** @brief Pré-décrémentation : recule d'un élément ; rend l'itérateur déplacé */
+			/**
+			 * @brief Pré-décrémentation : recule d'un élément ; rend l'itérateur déplacé
+			 * @return *this, reculé d'un élément.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkBidirectionalIteratorTag, C)) *>
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE NkConstIterator &operator--() NKENTSEU_NOEXCEPT {
 				--mPtr;
 				return *this;
 			}
 
-			/** @brief Post-décrémentation : recule d'un élément ; rend la position d'avant */
+			/**
+			 * @brief Post-décrémentation : recule d'un élément ; rend la position d'avant
+			 * @return Une copie de l'itérateur d'avant le recul.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkBidirectionalIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkConstIterator operator--(int) NKENTSEU_NOEXCEPT {
 				NkConstIterator tmp = *this;
@@ -407,42 +503,66 @@ namespace nkentseu {
 			}
 
 			// Arithmétique : RandomAccess
-			/** @brief Itérateur décalé de @p offset éléments @param offset Décalage en éléments */
+			/**
+			 * @brief Itérateur décalé de @p offset éléments
+			 * @param offset Décalage en éléments
+			 * @return Un nouvel itérateur avancé de offset éléments.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkConstIterator
 			operator+(DifferenceType offset) const NKENTSEU_NOEXCEPT {
 				return NkConstIterator(mPtr + offset);
 			}
 
-			/** @brief Itérateur reculé de @p offset éléments @param offset Décalage en éléments */
+			/**
+			 * @brief Itérateur reculé de @p offset éléments
+			 * @param offset Décalage en éléments
+			 * @return Un nouvel itérateur reculé de offset éléments.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkConstIterator
 			operator-(DifferenceType offset) const NKENTSEU_NOEXCEPT {
 				return NkConstIterator(mPtr - offset);
 			}
 
-			/** @brief Avance de @p offset éléments, en place @param offset Décalage en éléments */
+			/**
+			 * @brief Avance de @p offset éléments, en place
+			 * @param offset Décalage en éléments
+			 * @return *this, avancé de offset éléments.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE NkConstIterator &operator+=(DifferenceType offset) NKENTSEU_NOEXCEPT {
 				mPtr += offset;
 				return *this;
 			}
 
-			/** @brief Recule de @p offset éléments, en place @param offset Décalage en éléments */
+			/**
+			 * @brief Recule de @p offset éléments, en place
+			 * @param offset Décalage en éléments
+			 * @return *this, reculé de offset éléments.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE NkConstIterator &operator-=(DifferenceType offset) NKENTSEU_NOEXCEPT {
 				mPtr -= offset;
 				return *this;
 			}
 
-			/** @brief Accès à l'élément situé à @p offset positions @param offset Décalage en éléments */
+			/**
+			 * @brief Accès à l'élément situé à @p offset positions
+			 * @param offset Décalage en éléments
+			 * @return L'élément situé offset positions plus loin (non vérifié).
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE Reference
 			operator[](DifferenceType offset) const NKENTSEU_NOEXCEPT {
 				return *(mPtr + offset);
 			}
 
-			/** @brief Distance en éléments depuis @p other @param other Itérateur de départ @return Nombre d'éléments entre les deux positions */
+			/**
+			 * @brief Distance en éléments depuis @p other
+			 * @param other Itérateur de départ
+			 * @return Nombre d'éléments entre les deux positions
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE DifferenceType
 			operator-(const NkConstIterator &other) const NKENTSEU_NOEXCEPT {
@@ -450,51 +570,81 @@ namespace nkentseu {
 			}
 
 			// Comparaisons
-			/** @brief Vrai si les deux itérateurs désignent la même position @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si les deux itérateurs désignent la même position
+			 * @param other Itérateur comparé
+			 * @return Vrai si les deux itérateurs désignent la même position.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator==(const NkConstIterator &other) const NKENTSEU_NOEXCEPT {
 				return mPtr == other.mPtr;
 			}
 
-			/** @brief Vrai si les deux itérateurs désignent des positions différentes @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si les deux itérateurs désignent des positions différentes
+			 * @param other Itérateur comparé
+			 * @return Vrai si les deux itérateurs désignent des positions différentes.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator!=(const NkConstIterator &other) const NKENTSEU_NOEXCEPT {
 				return mPtr != other.mPtr;
 			}
 
-			/** @brief Vrai si l'itérateur est nul */
+			/**
+			 * @brief Vrai si l'itérateur est nul
+			 * @return Vrai si l'itérateur est nul.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool operator==(std::nullptr_t) const NKENTSEU_NOEXCEPT {
 				return mPtr == nullptr;
 			}
 
-			/** @brief Vrai si l'itérateur n'est pas nul */
+			/**
+			 * @brief Vrai si l'itérateur n'est pas nul
+			 * @return Vrai si l'itérateur n'est pas nul.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool operator!=(std::nullptr_t) const NKENTSEU_NOEXCEPT {
 				return mPtr != nullptr;
 			}
 
 			// Comparaisons ordonnées
-			/** @brief Vrai si cette position précède celle de @p other @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position précède celle de @p other
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient avant other.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator<(const NkConstIterator &other) const NKENTSEU_NOEXCEPT {
 				return mPtr < other.mPtr;
 			}
 
-			/** @brief Vrai si cette position précède ou égale celle de @p other @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position précède ou égale celle de @p other
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient avant other ou à la même position.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator<=(const NkConstIterator &other) const NKENTSEU_NOEXCEPT {
 				return mPtr <= other.mPtr;
 			}
 
-			/** @brief Vrai si cette position suit celle de @p other @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position suit celle de @p other
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient après other.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator>(const NkConstIterator &other) const NKENTSEU_NOEXCEPT {
 				return mPtr > other.mPtr;
 			}
 
-			/** @brief Vrai si cette position suit ou égale celle de @p other @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position suit ou égale celle de @p other
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient après other ou à la même position.
+			 */
 			template <typename C = Category, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator>=(const NkConstIterator &other) const NKENTSEU_NOEXCEPT {
@@ -502,13 +652,21 @@ namespace nkentseu {
 			}
 
 			// Comparaison hétérogène avec NkIterator mutable
-			/** @brief Vrai si les deux itérateurs désignent la même position (comparaison avec un NkIterator mutable) @param other Itérateur mutable comparé */
+			/**
+			 * @brief Vrai si les deux itérateurs désignent la même position (comparaison avec un NkIterator mutable)
+			 * @param other Itérateur mutable comparé
+			 * @return Vrai si les deux itérateurs désignent la même position.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator==(const NkIterator<T, Category> &other) const NKENTSEU_NOEXCEPT {
 				return mPtr == other.operator->();
 			}
 
-			/** @brief Vrai si les deux itérateurs désignent des positions différentes (comparaison avec un NkIterator mutable) @param other Itérateur mutable comparé */
+			/**
+			 * @brief Vrai si les deux itérateurs désignent des positions différentes (comparaison avec un NkIterator mutable)
+			 * @param other Itérateur mutable comparé
+			 * @return Vrai si les deux itérateurs désignent des positions différentes.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator!=(const NkIterator<T, Category> &other) const NKENTSEU_NOEXCEPT {
 				return mPtr != other.operator->();
@@ -574,27 +732,39 @@ namespace nkentseu {
 			}
 
 			// Accès : déréférence l'élément PRÉCÉDENT dans l'ordre normal
-			/** @brief Accès à l'élément pointé (celui qui précède la position sous-jacente) */
+			/**
+			 * @brief Accès à l'élément pointé (celui qui précède la position sous-jacente)
+			 * @return L'élément juste avant la position de l'itérateur sous-jacent.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE Reference operator*() const NKENTSEU_NOEXCEPT {
 				auto tmp = mIt;
 				return *--tmp;
 			}
 
-			/** @brief Accès aux membres de l'élément pointé (celui qui précède la position sous-jacente) */
+			/**
+			 * @brief Accès aux membres de l'élément pointé (celui qui précède la position sous-jacente)
+			 * @return L'adresse de l'élément juste avant la position de l'itérateur sous-jacent.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE Pointer operator->() const NKENTSEU_NOEXCEPT {
 				auto tmp = mIt;
 				return (--tmp).operator->();
 			}
 
 			// Incrémentation = décrémenter l'itérateur sous-jacent
-			/** @brief Pré-incrémentation : recule l'itérateur sous-jacent ; rend l'itérateur déplacé */
+			/**
+			 * @brief Pré-incrémentation : recule l'itérateur sous-jacent ; rend l'itérateur déplacé
+			 * @return *this, avancé d'un élément dans le sens inverse (l'itérateur sous-jacent recule).
+			 */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			NkReverseIterator &operator++() NKENTSEU_NOEXCEPT {
 				--mIt;
 				return *this;
 			}
 
-			/** @brief Post-incrémentation : recule l'itérateur sous-jacent ; rend la position d'avant */
+			/**
+			 * @brief Post-incrémentation : recule l'itérateur sous-jacent ; rend la position d'avant
+			 * @return Une copie de l'itérateur d'avant l'avance.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkReverseIterator operator++(int) NKENTSEU_NOEXCEPT {
 				NkReverseIterator tmp = *this;
 				--mIt;
@@ -602,14 +772,20 @@ namespace nkentseu {
 			}
 
 			// Décrémentation = incrémenter l'itérateur sous-jacent (Bidirectional+)
-			/** @brief Pré-décrémentation : avance l'itérateur sous-jacent ; rend l'itérateur déplacé */
+			/**
+			 * @brief Pré-décrémentation : avance l'itérateur sous-jacent ; rend l'itérateur déplacé
+			 * @return *this, reculé d'un élément dans le sens inverse (l'itérateur sous-jacent avance).
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkBidirectionalIteratorTag, C)) *>
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE NkReverseIterator &operator--() NKENTSEU_NOEXCEPT {
 				++mIt;
 				return *this;
 			}
 
-			/** @brief Post-décrémentation : avance l'itérateur sous-jacent ; rend la position d'avant */
+			/**
+			 * @brief Post-décrémentation : avance l'itérateur sous-jacent ; rend la position d'avant
+			 * @return Une copie de l'itérateur d'avant le recul.
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkBidirectionalIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkReverseIterator operator--(int) NKENTSEU_NOEXCEPT {
 				NkReverseIterator tmp = *this;
@@ -618,21 +794,33 @@ namespace nkentseu {
 			}
 
 			// Arithmétique inversée (RandomAccess)
-			/** @brief Itérateur décalé de @p offset éléments (dans le sens inverse) @param offset Décalage en éléments */
+			/**
+			 * @brief Itérateur décalé de @p offset éléments (dans le sens inverse)
+			 * @param offset Décalage en éléments
+			 * @return Un nouvel itérateur avancé de offset éléments dans le sens inverse.
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkReverseIterator
 			operator+(DifferenceType offset) const NKENTSEU_NOEXCEPT {
 				return NkReverseIterator(mIt - offset);
 			}
 
-			/** @brief Itérateur reculé de @p offset éléments (dans le sens inverse) @param offset Décalage en éléments */
+			/**
+			 * @brief Itérateur reculé de @p offset éléments (dans le sens inverse)
+			 * @param offset Décalage en éléments
+			 * @return Un nouvel itérateur reculé de offset éléments dans le sens inverse.
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE NkReverseIterator
 			operator-(DifferenceType offset) const NKENTSEU_NOEXCEPT {
 				return NkReverseIterator(mIt + offset);
 			}
 
-			/** @brief Avance de @p offset éléments (dans le sens inverse), en place @param offset Décalage en éléments */
+			/**
+			 * @brief Avance de @p offset éléments (dans le sens inverse), en place
+			 * @param offset Décalage en éléments
+			 * @return *this, avancé de offset éléments dans le sens inverse.
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE NkReverseIterator &
 			operator+=(DifferenceType offset) NKENTSEU_NOEXCEPT {
@@ -640,7 +828,11 @@ namespace nkentseu {
 				return *this;
 			}
 
-			/** @brief Recule de @p offset éléments (dans le sens inverse), en place @param offset Décalage en éléments */
+			/**
+			 * @brief Recule de @p offset éléments (dans le sens inverse), en place
+			 * @param offset Décalage en éléments
+			 * @return *this, reculé de offset éléments dans le sens inverse.
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE NkReverseIterator &
 			operator-=(DifferenceType offset) NKENTSEU_NOEXCEPT {
@@ -648,7 +840,11 @@ namespace nkentseu {
 				return *this;
 			}
 
-			/** @brief Accès à l'élément situé à @p offset positions (dans le sens inverse) @param offset Décalage en éléments */
+			/**
+			 * @brief Accès à l'élément situé à @p offset positions (dans le sens inverse)
+			 * @param offset Décalage en éléments
+			 * @return L'élément situé offset positions plus loin dans le sens inverse (non vérifié).
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE Reference
 			operator[](DifferenceType offset) const NKENTSEU_NOEXCEPT {
@@ -656,7 +852,11 @@ namespace nkentseu {
 			}
 
 			// Distance inversée
-			/** @brief Distance en éléments depuis @p other (dans le sens inverse) @param other Itérateur de départ @return Nombre d'éléments entre les deux positions */
+			/**
+			 * @brief Distance en éléments depuis @p other (dans le sens inverse)
+			 * @param other Itérateur de départ
+			 * @return Nombre d'éléments entre les deux positions
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE DifferenceType
 			operator-(const NkReverseIterator &other) const NKENTSEU_NOEXCEPT {
@@ -664,40 +864,64 @@ namespace nkentseu {
 			}
 
 			// Comparaisons (note: l'ordre est inversé)
-			/** @brief Vrai si les deux itérateurs désignent la même position @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si les deux itérateurs désignent la même position
+			 * @param other Itérateur comparé
+			 * @return Vrai si les deux itérateurs désignent la même position.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator==(const NkReverseIterator &other) const NKENTSEU_NOEXCEPT {
 				return mIt == other.mIt;
 			}
 
-			/** @brief Vrai si les deux itérateurs désignent des positions différentes @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si les deux itérateurs désignent des positions différentes
+			 * @param other Itérateur comparé
+			 * @return Vrai si les deux itérateurs désignent des positions différentes.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator!=(const NkReverseIterator &other) const NKENTSEU_NOEXCEPT {
 				return mIt != other.mIt;
 			}
 
-			/** @brief Vrai si cette position précède celle de @p other (dans le sens inverse) @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position précède celle de @p other (dans le sens inverse)
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient avant other dans le sens inverse.
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator<(const NkReverseIterator &other) const NKENTSEU_NOEXCEPT {
 				return mIt > other.mIt; // Ordre inversé !
 			}
 
-			/** @brief Vrai si cette position précède ou égale celle de @p other (dans le sens inverse) @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position précède ou égale celle de @p other (dans le sens inverse)
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient avant other ou à la même position (sens inverse).
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator<=(const NkReverseIterator &other) const NKENTSEU_NOEXCEPT {
 				return mIt >= other.mIt;
 			}
 
-			/** @brief Vrai si cette position suit celle de @p other (dans le sens inverse) @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position suit celle de @p other (dans le sens inverse)
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient après other dans le sens inverse.
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator>(const NkReverseIterator &other) const NKENTSEU_NOEXCEPT {
 				return mIt < other.mIt;
 			}
 
-			/** @brief Vrai si cette position suit ou égale celle de @p other (dans le sens inverse) @param other Itérateur comparé */
+			/**
+			 * @brief Vrai si cette position suit ou égale celle de @p other (dans le sens inverse)
+			 * @param other Itérateur comparé
+			 * @return Vrai si cet itérateur vient après other ou à la même position (sens inverse).
+			 */
 			template <typename C = IteratorCategory, NK_ENABLE_IF_T(NK_IS_BASE_OF_V(NkRandomAccessIteratorTag, C)) *>
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
 			operator>=(const NkReverseIterator &other) const NKENTSEU_NOEXCEPT {
@@ -772,6 +996,8 @@ namespace nkentseu {
 	/**
 	 * @brief Version const de GetBegin
 	 * @ingroup IteratorUtilities
+	 * @param container Le conteneur (constant) dont on veut le début.
+	 * @return Ce que rend container.Begin().
 	 */
 	template <typename Container>
 	NKENTSEU_CONTAINERS_API_FORCE_INLINE auto GetBegin(const Container &container) NKENTSEU_NOEXCEPT
@@ -782,6 +1008,8 @@ namespace nkentseu {
 	/**
 	 * @brief Version const de GetEnd
 	 * @ingroup IteratorUtilities
+	 * @param container Le conteneur (constant) dont on veut la fin.
+	 * @return Ce que rend container.End().
 	 */
 	template <typename Container>
 	NKENTSEU_CONTAINERS_API_FORCE_INLINE auto GetEnd(const Container &container) NKENTSEU_NOEXCEPT
@@ -949,6 +1177,9 @@ namespace nkentseu {
 	/**
 	 * @brief Version conteneur de NkWhileach
 	 * @ingroup IteratorAlgorithms
+	 * @param container Le conteneur à parcourir du début à la fin.
+	 * @param cond Le prédicat : le parcours s'arrête au premier élément pour lequel il rend faux.
+	 * @param op L'opération appliquée à chaque élément tant que cond reste vraie.
 	 */
 	template <typename Container, typename Condition, typename Operation>
 	NKENTSEU_CONTAINERS_API_FORCE_INLINE void NkWhileach(const Container &container, Condition cond,

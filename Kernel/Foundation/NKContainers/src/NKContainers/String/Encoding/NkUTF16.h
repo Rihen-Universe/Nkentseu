@@ -6,6 +6,12 @@
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkUTF16.h
+ * @brief Encodage et décodage UTF-16, paires de substitution comprises.
+ * @note Le bandeau porte encore l'ancien chemin Core\NKCore\… : le fichier vit dans NKContainers.
+ */
+
 #pragma once
 
 #ifndef NK_CORE_NKCORE_SRC_NKCORE_STRING_ENCODING_NKUTF16_H_INCLUDED

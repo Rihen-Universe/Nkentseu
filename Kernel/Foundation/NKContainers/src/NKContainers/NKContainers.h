@@ -1,3 +1,9 @@
+/**
+ * @file NKContainers.h
+ * @brief En-tête d'ensemble du module : inclut les conteneurs les plus employés (paire, itérateurs,
+ *        vecteur, tables associatives…).
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_CONTAINERS_NKCONTAINERS_H_INCLUDED

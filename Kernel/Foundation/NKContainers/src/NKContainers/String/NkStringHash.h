@@ -9,6 +9,11 @@
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkStringHash.h
+ * @brief Fonctions de hachage des chaînes de caractères.
+ */
+
 #pragma once
 
 #include <cstdio>

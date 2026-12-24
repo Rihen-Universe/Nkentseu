@@ -24,6 +24,11 @@
 //     - Reverse() pour inversion in-place de la liste
 // =============================================================================
 
+/**
+ * @file NkDoubleList.h
+ * @brief NkDoubleList : liste doublement chaînée, parcourable dans les deux sens.
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_CONTAINERS_SEQUENTIAL_NKDOUBLELIST_H_INCLUDED

@@ -14,6 +14,11 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkCompat.h
+ * @brief Couche de compatibilité et macros utilitaires du module NKContainers.
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_CONTAINERS_NKCOMPAT_H_INCLUDED

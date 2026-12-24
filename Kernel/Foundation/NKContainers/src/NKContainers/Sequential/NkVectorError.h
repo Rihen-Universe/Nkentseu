@@ -15,6 +15,12 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkVectorError.h
+ * @brief Erreurs des conteneurs séquentiels : les codes NkVectorError et les classes d'exception
+ *        (hors limites, allocation, longueur).
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_CONTAINERS_ERRORS_NKVECTORERROR_H_INCLUDED
