@@ -1,4 +1,5 @@
-﻿#pragma once
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+#pragma once
 // =============================================================================
 // NkEmscripten.h â€” Point d'entrÃ©e WebAssembly (Emscripten)
 // =============================================================================

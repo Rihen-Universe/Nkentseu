@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkUWPEventSystem.cpp
 // UWP/Xbox implementation of platform-specific NkEventSystem methods.
