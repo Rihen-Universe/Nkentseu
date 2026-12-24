@@ -39,6 +39,9 @@ namespace nkentseu {
 				 * @param gop Intervalle entre images I, les autres étant des P ; 1 (ou moins) : que des I.
 				 * @return Faux si une dimension ou fpsNum ou fpsDen n'est pas strictement positif, si la mémoire manque,
 				 *         ou si le fichier ne s'ouvre pas ; vrai sinon.
+				 * @note Vérifié au 24/12/2026 : si le fichier ne s'ouvre pas après les allocations, les plans ne sont
+				 *       pas libérés, et un second Open sans Close n'est pas refusé (fuite). Constat non corrigé, relevé
+				 *       dans refonte_defauts_trouves.md.
 				 */
 				bool Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen, int32 qscale = 8,
 						  int32 gop = 12);
