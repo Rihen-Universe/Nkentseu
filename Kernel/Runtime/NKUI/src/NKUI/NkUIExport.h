@@ -51,6 +51,7 @@ namespace nkentseu {
 		 *       (NKUI_ID_NONE) pour « aucun ».
 		 */
 		using NkUIID = uint32;
+		/** @brief L'identifiant nul : aucun widget. */
 		static constexpr NkUIID NKUI_ID_NONE = 0;
 
 		// ── Alias vers les types NKMath ───────────────────────────────────────────────
@@ -90,6 +91,7 @@ namespace nkentseu {
 		}
 
 		// ── Constante PI ─────────────────────────────────────────────────────────────
+		/** @brief La constante pi en float32. */
 		static constexpr float32 NKUI_PI = 3.14159265358979323846f;
 	} // namespace nkui
 } // namespace nkentseu

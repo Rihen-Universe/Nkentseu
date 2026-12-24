@@ -115,9 +115,12 @@ namespace nkentseu {
 		 * avec n'importe quel système de font (FreeType, NKFont, etc.)
 		 */
 		struct NKUI_API NkUIFontAtlas {
+				/** @brief Largeur de l'atlas en pixels. */
 				static constexpr int32 ATLAS_W =
 					1024; ///< Largeur de l'atlas (512->1024 : marge pour grandes tailles + accents ; atlas par police)
+				/** @brief Hauteur de l'atlas en pixels. */
 				static constexpr int32 ATLAS_H = 1024;	  ///< Hauteur de l'atlas
+				/** @brief Nombre maximal de glyphes dans un atlas. */
 				static constexpr int32 MAX_GLYPHS = 1024; ///< Nombre max de glyphes par atlas
 
 				uint8 pixels[ATLAS_W * ATLAS_H] = {}; ///< Données de texture (Gray8)
@@ -299,7 +302,9 @@ namespace nkentseu {
 		 * et atlas si vous préférez. Il fournit juste un conteneur pratique.
 		 */
 		struct NKUI_API NkUIFontManager {
+				/** @brief Nombre maximal de polices du gestionnaire. */
 				static constexpr int32 MAX_FONTS = 16; ///< Nombre max de polices
+				/** @brief Nombre maximal d'atlas du gestionnaire. */
 				static constexpr int32 MAX_ATLAS = 4;  ///< Nombre max d'atlas
 
 				NkUIFont fonts[MAX_FONTS] = {};		   ///< Tableau des polices
@@ -373,6 +378,7 @@ namespace nkentseu {
 
 				// Tableau des bridges (géré en interne, un par police TTF chargée)
 				// On utilise un stockage opaque pour ne pas exposer NkUIFontBridge dans ce header.
+				/** @brief Nombre de places pour les ponts de polices, une par police. */
 				static constexpr int32 MAX_BRIDGES = MAX_FONTS;
 				/// Taille du stockage opaque d'un NkUIFontBridge (verifiee par static_assert
 				/// dans le .cpp). (06/10) 256 -> 384 : NkFontFaceInfo a pris les champs du

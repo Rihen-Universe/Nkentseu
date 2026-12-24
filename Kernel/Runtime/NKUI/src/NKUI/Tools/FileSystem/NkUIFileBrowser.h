@@ -10,7 +10,8 @@
 /**
  * @file    NkUIFileBrowser.h
  * @brief   Navigateur de fichiers (NkUIFileBrowser) et explorateur de contenu d'éditeur (NkUIContentBrowser) en mode
- *          immédiat ; le disque n'est lu qu'au travers d'un NkUIFSProvider fourni par l'application.
+ *          immédiat ; le disque n'est lu qu'au travers d'un NkUIFSProvider (NkUIFSProvider::NativeProvider pour le
+ *          disque local, ou un fournisseur de l'application).
  * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @ingroup NKUI
  */
@@ -107,8 +108,9 @@ namespace nkentseu {
 		using NkUIFSStatFn = bool (*)(const char *, NkUIFileEntry *, void *);
 
 		/**
-		 * @brief L'accès au système de fichiers du navigateur, par fonctions : NKUI ne touche jamais le disque
-		 *        directement. Un membre nul désactive l'action correspondante.
+		 * @brief L'accès au système de fichiers du navigateur, par fonctions : les navigateurs ne lisent le disque
+		 *        qu'au travers d'elles (NativeProvider en donne pour le disque local). Un membre nul désactive
+		 *        l'action correspondante.
 		 */
 		struct NKUI_API NkUIFSProvider {
 				NkUIFSListFn list = nullptr;
@@ -166,6 +168,7 @@ namespace nkentseu {
 				NkUIFileBrowserEvent event = NkUIFileBrowserEvent::NK_FB_NONE;
 				char path[512] = {};
 				char target[512] = {};
+				/** @brief Nombre maximal de chemins d'une sélection multiple. */
 				static constexpr int32 MAX_SELECTED = 64;
 				char paths[MAX_SELECTED][512] = {};
 				int32 numPaths = 0;
@@ -223,6 +226,7 @@ namespace nkentseu {
 				float32 iconGridSize = 80.f;  ///< taille des icônes en mode grille large
 				float32 iconSmallSize = 48.f; ///< mode grille petite
 
+				/** @brief Nombre maximal de favoris. */
 				static constexpr int32 MAX_BOOKMARKS = 20;
 				NkUIFBBookmark bookmarks[MAX_BOOKMARKS] = {};
 				int32 numBookmarks = 0;
@@ -240,8 +244,11 @@ namespace nkentseu {
 		 *        créations en cours. Il appartient à l'appelant ; il pèse environ 1,7 Mo : ne pas le poser sur la pile.
 		 */
 		struct NKUI_API NkUIFileBrowserState {
+				/** @brief Nombre maximal d'entrées d'un dossier. */
 				static constexpr int32 MAX_ENTRIES = 2048;
+				/** @brief Nombre maximal d'entrées choisies. */
 				static constexpr int32 MAX_SELECTED = 64;
+				/** @brief Nombre de dossiers gardés dans l'historique (précédent, suivant). */
 				static constexpr int32 MAX_HIST_DEPTH = 64;
 
 				char currentPath[512] = {};
@@ -522,8 +529,11 @@ namespace nkentseu {
 		 *        glisser-déposer. Il appartient à l'appelant.
 		 */
 		struct NKUI_API NkUIContentBrowserState {
+				/** @brief Nombre maximal de ressources d'un dossier. */
 				static constexpr int32 MAX_ASSETS = 2048;
+				/** @brief Nombre maximal de ressources choisies. */
 				static constexpr int32 MAX_SEL = 64;
+				/** @brief Nombre maximal de nœuds de l'arbre des dossiers. */
 				static constexpr int32 MAX_TREE_NODES = 256;
 
 				char currentPath[512] = {};
@@ -583,11 +593,16 @@ namespace nkentseu {
 				NkUIContentBrowserEvent event = NkUIContentBrowserEvent::NK_CB_NONE;
 				char path[512] = {};
 				char target[512] = {};
+				/** @brief Nombre maximal de chemins rendus pour une sélection multiple. */
 				static constexpr int32 MAX_PATHS = 64;
 				char paths[MAX_PATHS][512] = {};
 				int32 numPaths = 0;
 		};
 
+		/**
+		 * @brief L'explorateur de contenu d'éditeur en mode immédiat : arbre des dossiers, tuiles des ressources et
+		 *        barre d'outils.
+		 */
 		struct NKUI_API NkUIContentBrowser {
 				/**
 				 * @brief Point d'entrée principal — dessine le Content Browser complet.

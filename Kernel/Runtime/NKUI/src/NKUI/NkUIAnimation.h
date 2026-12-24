@@ -268,6 +268,7 @@ namespace nkentseu {
 		 *        à l'emploi. L'application en tient un et appelle Update une fois par image.
 		 */
 		struct NKUI_API NkUIAnimator {
+				/** @brief Nombre maximal d'animations (tweens) actives en même temps. */
 				static constexpr int32 MAX_TWEENS = 256; // Nombre maximum de tweens simultanés
 				NkUITween tweens[MAX_TWEENS] = {};
 				int32 numTweens = 0; // Nombre de tweens actuellement dans le pool

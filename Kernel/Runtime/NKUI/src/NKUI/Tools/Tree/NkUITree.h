@@ -25,6 +25,7 @@ namespace nkentseu {
 		 *        (NKUI_TREE_NODE_NONE) pour « aucun ».
 		 */
 		using NkUITreeNodeID = uint64;
+		/** @brief L'identifiant nul d'un nœud d'arbre : aucun nœud. */
 		static constexpr NkUITreeNodeID NKUI_TREE_NODE_NONE = 0;
 
 		// =========================================================================
@@ -155,7 +156,9 @@ namespace nkentseu {
 		 *        appartient à l'appelant.
 		 */
 		struct NKUI_API NkUITreeState {
+				/** @brief Nombre maximal de nœuds ouverts. */
 				static constexpr int32 MAX_OPEN = 256;
+				/** @brief Nombre maximal de nœuds choisis. */
 				static constexpr int32 MAX_SELECTED = 64;
 
 				// Noeuds ouverts (expand)

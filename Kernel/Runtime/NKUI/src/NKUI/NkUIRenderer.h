@@ -43,6 +43,7 @@ namespace nkentseu {
 		 */
 		class NKUI_API NkUIRenderer {
 			public:
+				/** @brief Destructeur virtuel : détruire un moteur par un pointeur de la base est sûr. */
 				virtual ~NkUIRenderer() noexcept = default;
 
 				/**
@@ -105,7 +106,9 @@ namespace nkentseu {
 		 */
 		class NKUI_API NkUICPURenderer final : public NkUIRenderer {
 			public:
+				/** @brief Construit un moteur vide ; Init alloue le tampon. */
 				NkUICPURenderer() noexcept = default;
+				/** @brief Appelle Destroy. */
 				~NkUICPURenderer() noexcept override;
 
 				/**
@@ -121,8 +124,11 @@ namespace nkentseu {
 				 */
 				void Destroy() noexcept;
 
+				/** @brief Réalloue le tampon si la taille change, puis le remet à zéro (noir transparent). */
 				void BeginFrame(int32 w, int32 h) noexcept override;
+				/** @brief Rastérise les quatre couches du contexte, du fond vers le dessus. */
 				void Submit(const NkUIContext &ctx) noexcept override;
+				/** @brief Sans effet pour le rendu sur le processeur. */
 				void EndFrame() noexcept override;
 
 				/**

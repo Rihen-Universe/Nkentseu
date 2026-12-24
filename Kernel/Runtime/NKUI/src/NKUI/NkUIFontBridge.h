@@ -79,6 +79,10 @@ namespace nkentseu {
 		// Descripteur complet d'un loader custom
 		// ─────────────────────────────────────────────────────────────────────────────
 
+		/**
+		 * @brief Les cinq fonctions d'un chargeur de polices fourni par l'application, et le userData qui leur est
+		 *        rendu.
+		 */
 		struct NkUIFontLoaderDesc {
 				NkUIFontLoadFn LoadFont = nullptr;		   ///< Charge la police
 				NkUIFontGetGlyphFn GetGlyph = nullptr;	   ///< Rastérise un glyphe dans l'atlas

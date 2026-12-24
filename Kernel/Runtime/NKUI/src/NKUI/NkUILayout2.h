@@ -233,7 +233,9 @@ namespace nkentseu {
 				 */
 
 				// ── Shaders GLSL (inlined) ────────────────────────────────────────────────
+				/** @brief Source GLSL du nuanceur de sommets, définie dans NkUILayout2.cpp. */
 				static const char *kVertSrc;
+				/** @brief Source GLSL du nuanceur de fragments, définie dans NkUILayout2.cpp. */
 				static const char *kFragSrc;
 
 				// ── État OpenGL ───────────────────────────────────────────────────────────

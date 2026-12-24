@@ -189,6 +189,10 @@ namespace nkentseu {
 						float32 f;
 						NkColor col;
 
+						/**
+						 * @brief Met la valeur au nombre 0 ; écrit à la main, car certains compilateurs suppriment
+						 *        celui d'une union qui contient une NkColor.
+						 */
 						NkStyleVarValue() : f(0.f) {
 						}
 				} prev; // Valeur précédente
@@ -244,10 +248,15 @@ namespace nkentseu {
 				float32 globalAlpha = 1.f; // Alpha global (multiplicatif)
 
 				// ── DrawLists ────────────────────────────────────────────────────────
+				/** @brief Couche du fond, dessinée en premier. */
 				static constexpr int32 LAYER_BG = 0;
+				/** @brief Couche des fenêtres. */
 				static constexpr int32 LAYER_WINDOWS = 1;
+				/** @brief Couche des surgissants (listes déroulantes, menus). */
 				static constexpr int32 LAYER_POPUPS = 2;
+				/** @brief Couche du dessus (infobulles), dessinée en dernier. */
 				static constexpr int32 LAYER_OVERLAY = 3;
+				/** @brief Nombre de couches de dessin du contexte. */
 				static constexpr int32 LAYER_COUNT = 4;
 				NkUIDrawList layers[LAYER_COUNT]; // Une liste par couche
 				NkUIDrawList *dl = nullptr;		  // Liste courante (pointe vers layers[x])

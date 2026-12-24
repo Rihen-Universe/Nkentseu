@@ -65,12 +65,19 @@ namespace nkentseu {
 
 		// Codes d'axe actif — séparés des masques pour éviter les ambiguïtés
 		// (jamais comparés avec >= dans le code de production)
+		/** @brief Code de l'axe actif : X seul. */
 		static constexpr uint8 NKGIZMO_AX_X = 1u;
+		/** @brief Code de l'axe actif : Y seul. */
 		static constexpr uint8 NKGIZMO_AX_Y = 2u;
+		/** @brief Code de l'axe actif : Z seul. */
 		static constexpr uint8 NKGIZMO_AX_Z = 4u;
+		/** @brief Code de l'axe actif : le plan XY. */
 		static constexpr uint8 NKGIZMO_AX_XY = 3u;	  // plan XY
+		/** @brief Code de l'axe actif : le plan XZ. */
 		static constexpr uint8 NKGIZMO_AX_XZ = 5u;	  // plan XZ
+		/** @brief Code de l'axe actif : le plan YZ. */
 		static constexpr uint8 NKGIZMO_AX_YZ = 6u;	  // plan YZ
+		/** @brief Code de l'axe actif : toutes les directions (échelle uniforme ou déplacement libre). */
 		static constexpr uint8 NKGIZMO_AX_UNI = 255u; // scale uniforme / translate libre
 
 		// =====================================================================

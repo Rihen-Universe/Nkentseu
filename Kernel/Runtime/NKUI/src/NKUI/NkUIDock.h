@@ -34,6 +34,7 @@ namespace nkentseu {
 		 *        parente pour un arrimage enfant.
 		 */
 		struct NKUI_API NkUIDockNode {
+				/** @brief Nombre maximal de fenêtres (onglets) dans un nœud. */
 				static constexpr int32 MAX_WINDOWS = 16;
 				NkUIDockNodeType type = NkUIDockNodeType::NK_LEAF;
 				NkRect rect = {};
@@ -79,6 +80,7 @@ namespace nkentseu {
 		 *        d'onglets.
 		 */
 		struct NKUI_API NkUIDockManager {
+				/** @brief Nombre maximal de nœuds de l'arbre d'ancrage. */
 				static constexpr int32 MAX_NODES = 128;
 				NkUIDockNode nodes[MAX_NODES] = {};
 				int32 numNodes = 0;
@@ -285,6 +287,7 @@ namespace nkentseu {
 				};
 
 				// ── Docking ─────────────────────────────────────────────────────────────
+				/** @brief Nombre maximal de décorations d'onglet enregistrées. */
 				static constexpr int32 MAX_TAB_DECOS = 8;
 				NkTabDecoration tabDecos[MAX_TAB_DECOS] = {};
 				int32 numTabDecos = 0;

@@ -165,6 +165,7 @@ namespace nkentseu {
 		 *        l'appelant.
 		 */
 		struct NkVP3DState {
+				/** @brief Nombre maximal d'objets de la scène. */
 				static constexpr int32 MAX_OBJECTS = 64;
 
 				// Objets de la scène

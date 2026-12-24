@@ -152,7 +152,12 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  NkUILayoutStack — pile des layouts actifs
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief La pile des nœuds de mise en page ouverts (MAX_DEPTH au plus) ; Push rend nullptr quand elle est
+		 *        pleine.
+		 */
 		struct NKUI_API NkUILayoutStack {
+				/** @brief Profondeur maximale de la pile de mise en page. */
 				static constexpr int32 MAX_DEPTH = 32;
 				NkUILayoutNode nodes[MAX_DEPTH];
 				int32 depth = 0;

@@ -108,7 +108,12 @@ namespace nkentseu {
 		// Gestionnaire des fenêtres
 		// ============================================================
 
+		/**
+		 * @brief Le gestionnaire des fenêtres : leurs états (MAX_WINDOWS au plus), l'ordre d'empilement, le survol, le
+		 *        déplacement et le redimensionnement.
+		 */
 		struct NKUI_API NkUIWindowManager {
+				/** @brief Nombre maximal de fenêtres. */
 				static constexpr int32 MAX_WINDOWS = 64; // Nombre maximum de fenêtres
 
 				NkUIWindowState windows[MAX_WINDOWS] = {}; // Tableau des états
