@@ -325,7 +325,7 @@ def collect(options):
 
 # Dossiers rangés exprès hors construction (voir le LISEZMOI du module) : aucun réglage de
 # compilation ne les analyse, et ils ne font pas partie de l'interface publique.
-_OUT_OF_BUILD_DIRS = ("/hors_service/",)
+_OUT_OF_BUILD_DIRS = ("/hors_service/", "/third_party/", "/thirdparty/", "/third-party/", "/3rdparty/", "/vendor/")
 
 
 def out_of_build(path):
@@ -334,7 +334,7 @@ def out_of_build(path):
     @param path Chemin du fichier.
     @return true si le chemin passe par un dossier de _OUT_OF_BUILD_DIRS.
     """
-    normalized = path.replace("\\", "/")
+    normalized = path.replace("\\", "/").lower()
     return any(part in normalized for part in _OUT_OF_BUILD_DIRS) or generated_third_party(path)
 
 
