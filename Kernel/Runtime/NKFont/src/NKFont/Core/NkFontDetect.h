@@ -42,18 +42,18 @@ namespace nkentseu {
 	 */
 	enum class NkFontKind : nkft_uint8 {
 		/** @brief Inconnu (non analysé). */
-		Unknown = 0,
+		NK_FontKind_Unknown = 0,
 		/** @brief Police bitmap (ex: ProggyClean, Terminus, Fixedsys) : moins de 10 % des glyphes testés ont une courbe. */
-		Bitmap = 1,
+		NK_FontKind_Bitmap = 1,
 		/** @brief Police vectorielle TrueType avec courbes (ex: Roboto). */
-		Vector = 2,
+		NK_FontKind_Vector = 2,
 		/**
 		 * @brief Police vectorielle OTF/CFF Type 2.
 		 * @note L'ancienne limite (callsubr et callgsubr non exécutés) n'est plus vraie depuis le 06/10/2026 :
 		 *       NkFontCff.h lit les subroutines locales et globales. Texte d'origine : voir
 		 *       Docs/reference/fr/NKFont/NkFontDetector.md.
 		 */
-		VectorCFF = 3,
+		NK_FontKind_Vector_Cff = 3,
 	};
 
 	// ============================================================
@@ -67,8 +67,8 @@ namespace nkentseu {
 	 * @ingroup NKFont
 	 */
 	struct NkFontProfile {
-			/** @brief Le type reconnu ; Unknown si l'analyse n'a pas pu se faire. */
-			NkFontKind kind = NkFontKind::Unknown;
+			/** @brief Le type reconnu ; NK_FontKind_Unknown si l'analyse n'a pas pu se faire. */
+			NkFontKind kind = NkFontKind::NK_FontKind_Unknown;
 
 			// ── Réglages recommandés ──────────────────────────────────────────────
 			/** @brief Texels par pixel en largeur : 1 pour bitmap, 2 pour vectoriel. */
@@ -127,10 +127,10 @@ namespace nkentseu {
 			 * @param info    Face de fonte déjà initialisée via InitFontFace().
 			 * @param testCps Codepoints à tester (nullptr = jeu par défaut ASCII).
 			 * @param testCount Nombre de codepoints à tester.
-			 * @return Le profil ; un profil par défaut (Unknown) si info est nul. Une police CFF est rendue VectorCFF
+			 * @return Le profil ; un profil par défaut (NK_FontKind_Unknown) si info est nul. Une police CFF est rendue NK_FontKind_Vector_Cff
 			 *         sans examen des glyphes.
 			 * @note Si aucun caractère testé n'est dans la police, le rapport de courbes vaut 0 et la police est
-			 *       classée Bitmap.
+			 *       classée NK_FontKind_Bitmap.
 			 */
 			static NkFontProfile Analyze(const nkfont::NkFontFaceInfo *info, const NkFontCodepoint *testCps = nullptr,
 										 nkft_int32 testCount = 0);
@@ -140,7 +140,7 @@ namespace nkentseu {
 			 * @param data Les octets de la police ; l'appelant les garde.
 			 * @param size Taille de data en octets.
 			 * @param faceIndex Indice de la face dans une collection (TTC), 0 sinon.
-			 * @return Le profil, ou un profil par défaut (Unknown) si la police ne s'ouvre pas.
+			 * @return Le profil, ou un profil par défaut (NK_FontKind_Unknown) si la police ne s'ouvre pas.
 			 */
 			static NkFontProfile AnalyzeBuffer(const nkft_uint8 *data, nkft_size size, nkft_int32 faceIndex = 0);
 
@@ -148,7 +148,7 @@ namespace nkentseu {
 			 * @brief Analyse directement depuis un fichier.
 			 * @param path Chemin du fichier sur le disque (lu par fopen : pas les assets d'un APK).
 			 * @param faceIndex Indice de la face dans une collection (TTC), 0 sinon.
-			 * @return Le profil, ou un profil par défaut (Unknown) si le fichier ne se lit pas.
+			 * @return Le profil, ou un profil par défaut (NK_FontKind_Unknown) si le fichier ne se lit pas.
 			 */
 			static NkFontProfile AnalyzeFile(const char *path, nkft_int32 faceIndex = 0);
 

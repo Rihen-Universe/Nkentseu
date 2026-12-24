@@ -28,7 +28,7 @@ namespace nkentseu {
 				// (26/10) LES IDEOGRAMMES A LA DEMANDE : ce que la police a charge (pour se refaire a l'identique,
 				// ideogrammes compris), et l'etat de son repli CJK
 				bool depuisFichier = false;
-				NkEmbeddedFontId idCharge = NkEmbeddedFontId::Inter;
+				NkEmbeddedFontId idCharge = NkEmbeddedFontId::NK_EmbeddedFontId_Inter;
 				char cheminCharge[600] = {};
 				float32 tailleChargee = 0.f;
 				bool replisExternes = false;

@@ -85,7 +85,7 @@ namespace {
 		f.sousPixel = sousPixel;
 		f.contourPx = contour;
 		f.plages = PLAGES;
-		return f.LoadEmbedded(NkEmbeddedFontId::Inter, px, false);
+		return f.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Inter, px, false);
 	}
 
 	NkSWSommet Sommet(const NkGuiVertex &p) {

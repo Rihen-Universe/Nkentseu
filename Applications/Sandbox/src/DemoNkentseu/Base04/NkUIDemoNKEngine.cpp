@@ -221,7 +221,7 @@ static void LoadFonts(NkUIFontManager &mgr) {
 	}
 
 	if (loaded == 0) {
-		int32 fontIdx = mgr.LoadEmbedded(NkEmbeddedFontId::ProggyClean, 18.0f, "ProggyCleanEmbedded");
+		int32 fontIdx = mgr.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, 18.0f, "ProggyCleanEmbedded");
 		++loaded;
 	}
 

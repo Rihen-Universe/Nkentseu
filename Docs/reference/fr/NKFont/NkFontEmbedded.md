@@ -30,12 +30,12 @@ Exemple de l'en-tête pour NkFontEmbedded :
 
 ```cpp
 // Charge une police embarquée dans l'atlas
-NkFont* font = NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::ProggyClean, 13.f);
+NkFont* font = NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, 13.f);
 atlas.Build();
 
 // Vérifie la disponibilité
-if (NkFontEmbedded::IsAvailable(NkEmbeddedFontId::DroidSans)) {
-    NkFont* sans = NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::DroidSans, 18.f);
+if (NkFontEmbedded::IsAvailable(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans)) {
+    NkFont* sans = NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 18.f);
 }
 ```
 

@@ -321,9 +321,9 @@ int nkmain(const NkEntryState &state) {
 	ui.Init(target.GetRenderer());
 	gBackend = &ui;
 
-	int32 uiFontId = ctx.fontManager.LoadEmbedded(NkEmbeddedFontId::DroidSans, 18.f);
+	int32 uiFontId = ctx.fontManager.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 18.f);
 	if (uiFontId < 0)
-		uiFontId = ctx.fontManager.LoadEmbedded(NkEmbeddedFontId::ProggyClean, 16.f);
+		uiFontId = ctx.fontManager.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, 16.f);
 	if (uiFontId < 0)
 		uiFontId = ctx.fontManager.LoadFromFile("C:/Windows/Fonts/segoeui.ttf", 18.f);
 	if (uiFontId < 0) {

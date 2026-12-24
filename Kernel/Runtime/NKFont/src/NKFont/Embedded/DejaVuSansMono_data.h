@@ -6,7 +6,7 @@
 // Intégration dans NkFontEmbedded.cpp :
 //   #include "DejaVuSansMono_data.h"
 //   { "DejaVuSansMono", sDejaVuSansMonoCompressedData, sDejaVuSansMonoCompressedSize,
-//     sDejaVuSansMonoOriginalSize, NkFontKind::Vector, 0.f, "License" },
+//     sDejaVuSansMonoOriginalSize, NkFontKind::NK_FontKind_Vector, 0.f, "License" },
 
 /**
  * @file DejaVuSansMono_data.h

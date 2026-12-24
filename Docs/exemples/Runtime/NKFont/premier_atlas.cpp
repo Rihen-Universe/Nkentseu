@@ -18,7 +18,7 @@ int main() {
 	// Un atlas, une police : Inter, embarquée dans le binaire, à 18 pixels de l'ascendant au descendant. AddToAtlas
 	// décompresse la police, choisit son réglage (NkFontDetector) et l'ajoute ; Build rasterise ses glyphes.
 	NkFontAtlas atlas;
-	NkFont *inter = NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::Inter, 18.f);
+	NkFont *inter = NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_Inter, 18.f);
 	NkPrintln("police ajoutée : {}", inter != nullptr ? "oui" : "non");
 	NkPrintln("atlas prêt avant Build : {}", atlas.IsBuilt() ? "oui" : "non");
 	const bool construit = atlas.Build();

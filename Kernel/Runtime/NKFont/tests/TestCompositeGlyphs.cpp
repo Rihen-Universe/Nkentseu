@@ -68,7 +68,7 @@ namespace {
 
 /// Les temoins ; `temoin` est celui de la suite (TestAtlasWithoutConfig.cpp).
 void NkTestsCompositeGlyphs(void (*check)(bool, const char *)) {
-	const NkEmbeddedFontData *font = NkFontEmbedded::GetData(NkEmbeddedFontId::Inter);
+	const NkEmbeddedFontData *font = NkFontEmbedded::GetData(NkEmbeddedFontId::NK_EmbeddedFontId_Inter);
 	nkft_uint32 size = 0;
 	nkft_uint8 *bytes = font ? NkFontEmbedded::DecompressData(*font, &size) : nullptr;
 	check(bytes != nullptr && size > 0, "glyphes composes : Inter se decompresse");

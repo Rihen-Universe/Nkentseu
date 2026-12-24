@@ -29,7 +29,7 @@
  * @note À jour le 24/12/2026 : les dix polices de NkEmbeddedFontId ont leurs données (les huit premières dans
  *       NkFontEmbedded.cpp, DejaVuSansMono et Inter dans leurs fichiers _data.h) ; la fonction qui charge est
  *       NkFontEmbedded::AddToAtlas (pas NkFontAtlas::AddFontEmbedded) ; le registre s'appelle sRegistry ; le script
- *       Tools/EmbedFont.py n'est pas dans le dépôt.
+ *       s'appelle EmbedFont.py et vit à la racine du dépôt (son usage et les _data.h disent encore Tools/).
  * @note Exemple compilé : Docs/exemples/Runtime/NKFont/premier_atlas.cpp
  * @ingroup NKFont
  */
@@ -61,40 +61,40 @@ namespace nkentseu {
 	enum class NkEmbeddedFontId : nkft_uint32 {
 		// ── Polices bitmap ────────────────────────────────────────────────────
 		/** @brief Bitmap monospace 13px — idéal pour debug/console. */
-		ProggyClean = 0,
+		NK_EmbeddedFontId_Proggy_Clean = 0,
 		/** @brief Bitmap monospace 10px — très petite. */
-		ProggyTiny = 1,
+		NK_EmbeddedFontId_Proggy_Tiny = 1,
 
 		// ── Polices vectorielles sans-serif ───────────────────────────────────
 		/** @brief Sans-serif généraliste (Android UI). */
-		DroidSans = 2,
+		NK_EmbeddedFontId_Droid_Sans = 2,
 		/** @brief Sans-serif compact, excellente lisibilité. */
-		Karla = 3,
+		NK_EmbeddedFontId_Karla = 3,
 		/** @brief Google Material Design. */
-		Roboto = 4,
+		NK_EmbeddedFontId_Roboto = 4,
 
 		// ── Polices vectorielles monospace ────────────────────────────────────
 		/** @brief Monospace vectorielle (Code/Console). */
-		Cousine = 5,
+		NK_EmbeddedFontId_Cousine = 5,
 		/** @brief Adobe Source Code Pro. */
-		SourceCodePro = 6,
+		NK_EmbeddedFontId_Source_Code_Pro = 6,
 
 		// ── Polices vectorielles avec serif ───────────────────────────────────
 		/** @brief Serif classique. */
-		DroidSerif = 7,
+		NK_EmbeddedFontId_Droid_Serif = 7,
 
 		// ── Monospace large couverture Unicode ────────────────────────────────
 		/** @brief Monospace + box-drawing + grec/cyrillique (Bitstream Vera). */
-		DejaVuSansMono = 8,
+		NK_EmbeddedFontId_Deja_Vu_Sans_Mono = 8,
 
 		// ── Interface (proportionnelle, moderne) ──────────────────────────────
 		/** @brief Sans-serif d'interface (OFL) — proche de Segoe UI. */
-		Inter = 9,
+		NK_EmbeddedFontId_Inter = 9,
 
 		/** @brief Nombre de polices (pas une police). */
-		Count = 10,
+		NK_EmbeddedFontId_Count = 10,
 		/** @brief Police par défaut du système (ProggyClean). */
-		Default = ProggyClean,
+		NK_EmbeddedFontId_Default = NK_EmbeddedFontId_Proggy_Clean,
 	};
 
 	// ============================================================
@@ -166,7 +166,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Ajoute la police par défaut (ProggyClean 13px) à l'atlas.
-			 * Équivalent de AddToAtlas(atlas, NkEmbeddedFontId::Default, 13.f).
+			 * Équivalent de AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_Default, 13.f).
 			 * @param atlas L'atlas cible.
 			 * @param cfg Configuration de départ, ou nullptr.
 			 * @return La police ajoutée, ou nullptr en cas d'échec.
@@ -182,7 +182,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Retourne la liste de toutes les polices disponibles.
-			 * @param outCount  Reçoit le nombre d'entrées (NkEmbeddedFontId::Count) ; facultatif.
+			 * @param outCount  Reçoit le nombre d'entrées (NkEmbeddedFontId::NK_EmbeddedFontId_Count) ; facultatif.
 			 * @return Le registre complet, dans l'ordre de NkEmbeddedFontId (une entrée sans données n'est pas sautée).
 			 */
 			static const NkEmbeddedFontData *GetAll(nkft_int32 *outCount);

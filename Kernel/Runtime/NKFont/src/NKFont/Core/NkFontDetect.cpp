@@ -104,7 +104,7 @@ namespace nkentseu {
 
 		// ── Détection CFF ─────────────────────────────────────────────────────
 		if (info->isCFF) {
-			profile.kind = NkFontKind::VectorCFF;
+			profile.kind = NkFontKind::NK_FontKind_Vector_Cff;
 			profile.oversampleH = 2;
 			profile.oversampleV = 1;
 			profile.useNearestFilter = false;
@@ -142,7 +142,7 @@ namespace nkentseu {
 		const bool isBitmap = (profile.curveRatio < 0.10f);
 
 		if (isBitmap) {
-			profile.kind = NkFontKind::Bitmap;
+			profile.kind = NkFontKind::NK_FontKind_Bitmap;
 			profile.oversampleH = 1; // oversample inutile sur bitmap
 			profile.oversampleV = 1;
 			profile.pixelSnapH = true;
@@ -151,7 +151,7 @@ namespace nkentseu {
 			profile.recommendedMinSizePx = profile.nativeSizePx > 0.f ? profile.nativeSizePx : 8.f;
 			profile.recommendedMaxSizePx = profile.nativeSizePx * 4.f; // multiples entiers
 		} else {
-			profile.kind = NkFontKind::Vector;
+			profile.kind = NkFontKind::NK_FontKind_Vector;
 			profile.oversampleH = 2; // bon compromis qualité/atlas size
 			profile.oversampleV = 1;
 			profile.pixelSnapH = false;
@@ -230,7 +230,7 @@ namespace nkentseu {
 	// ============================================================
 
 	nkft_float32 NkFontDetector::SnapSize(const NkFontProfile &profile, nkft_float32 sizePx) {
-		if (profile.kind != NkFontKind::Bitmap || profile.nativeSizePx <= 0.f) {
+		if (profile.kind != NkFontKind::NK_FontKind_Bitmap || profile.nativeSizePx <= 0.f) {
 			return sizePx; // vectoriel : taille libre
 		}
 

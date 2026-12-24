@@ -222,8 +222,8 @@ int nkmain(const NkEntryState &state) {
 		return -1;
 
 	auto fontPtr = memory::NkMakeUnique<NkGuiFont>();
-	if (!fontPtr->LoadEmbedded(NkEmbeddedFontId::DroidSans, 18.f))
-		fontPtr->LoadEmbedded(NkEmbeddedFontId::ProggyClean, 16.f);
+	if (!fontPtr->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 18.f))
+		fontPtr->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, 16.f);
 	ctx.font = fontPtr.Get();
 	if (fontPtr->Valid())
 		backend.UploadFontGray8(fontPtr->TexId(), fontPtr->pixels, fontPtr->atlasW, fontPtr->atlasH);

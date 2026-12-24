@@ -46,7 +46,7 @@ using namespace nkentseu;
 int main() {
 	// Un atlas, une police : Inter, embarquée dans le binaire, à 18 pixels de l'ascendant au descendant.
 	NkFontAtlas atlas;
-	NkFont *inter = NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::Inter, 18.f);
+	NkFont *inter = NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_Inter, 18.f);
 	if (inter == nullptr || !atlas.Build()) {
 		return 1;
 	}

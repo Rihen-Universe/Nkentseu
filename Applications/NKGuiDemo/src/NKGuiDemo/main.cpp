@@ -279,8 +279,8 @@ int nkmain(const NkEntryState &state) {
 	// DPI/HiDPI : pour un ecran a 150%, faire SetUiScale(ctx, 1.5f) + charger la police a
 	// 18.f * 1.5f (atlas net). Ici echelle 1.0 par defaut.
 	auto fontPtr = memory::NkMakeUnique<NkGuiFont>();
-	if (!fontPtr->LoadEmbedded(NkEmbeddedFontId::DroidSans, 18.f)) {
-		fontPtr->LoadEmbedded(NkEmbeddedFontId::ProggyClean, 16.f);
+	if (!fontPtr->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 18.f)) {
+		fontPtr->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, 16.f);
 	}
 	ctx.font = fontPtr.Get();
 	if (fontPtr->Valid()) {
@@ -460,7 +460,7 @@ int nkmain(const NkEntryState &state) {
 
 		if (pendingScale > 0.f) { // F9 : appliquer la nouvelle echelle DPI
 			SetUiScale(ctx, pendingScale);
-			if (fontPtr->LoadEmbedded(NkEmbeddedFontId::DroidSans, 18.f * pendingScale))
+			if (fontPtr->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 18.f * pendingScale))
 				backend.UploadFontGray8(fontPtr->TexId(), fontPtr->pixels, fontPtr->atlasW, fontPtr->atlasH);
 			pendingScale = 0.f;
 		}

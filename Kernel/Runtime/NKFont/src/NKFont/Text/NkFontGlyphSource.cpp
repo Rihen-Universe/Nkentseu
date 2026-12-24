@@ -120,7 +120,7 @@ namespace nkentseu {
 		// le repli : cette fonction rend seulement un indice.
 		int32 nbEmb = 0;
 		const NkEmbeddedFontData *all = NkFontEmbedded::GetAll(&nbEmb);
-		NkEmbeddedFontId chosen = NkEmbeddedFontId::Inter;
+		NkEmbeddedFontId chosen = NkEmbeddedFontId::NK_EmbeddedFontId_Inter;
 		for (int32 i = 0; i < nbEmb && all; ++i) {
 			if (all[i].name && CmpCaseInsensitive(all[i].name, family) == 0) {
 				chosen = (NkEmbeddedFontId)i;

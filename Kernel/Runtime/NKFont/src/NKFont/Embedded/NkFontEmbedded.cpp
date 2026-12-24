@@ -20262,14 +20262,14 @@ namespace nkentseu {
 #include "NKFont/Embedded/DejaVuSansMono_data.h"   // donnees DejaVu Sans Mono (monospace + Unicode large)
 #include "NKFont/Embedded/Inter_data.h"             // donnees Inter (interface proportionnelle, OFL)
 
-    static const NkEmbeddedFontData sRegistry[(nkft_uint32)NkEmbeddedFontId::Count] = {
+    static const NkEmbeddedFontData sRegistry[(nkft_uint32)NkEmbeddedFontId::NK_EmbeddedFontId_Count] = {
         // ProggyClean — bitmap 13px
         {
             "ProggyClean",
             sProggyCleanCompressedData,
             sProggyCleanCompressedSize,
             sProggyCleanOriginalSize,
-            NkFontKind::Bitmap,
+            NkFontKind::NK_FontKind_Bitmap,
             13.f,
             "MIT License"
         },
@@ -20280,7 +20280,7 @@ namespace nkentseu {
             sProggyTinyCompressedData,
             sProggyTinyCompressedSize,
             sProggyTinyOriginalSize,
-            NkFontKind::Bitmap,
+            NkFontKind::NK_FontKind_Bitmap,
             10.f,
             "MIT License"
         },
@@ -20291,7 +20291,7 @@ namespace nkentseu {
             sDroidSansCompressedData,
             sDroidSansCompressedSize,
             sDroidSansOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "Apache 2.0"
         },
@@ -20302,7 +20302,7 @@ namespace nkentseu {
             sKarlaRegularCompressedData,
             sKarlaRegularCompressedSize,
             sKarlaRegularOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "OFL 1.1"
         },
@@ -20313,7 +20313,7 @@ namespace nkentseu {
             sRobotoRegularCompressedData,
             sRobotoRegularCompressedSize,
             sRobotoRegularOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "Apache 2.0"
         },
@@ -20324,7 +20324,7 @@ namespace nkentseu {
             sCousineRegularCompressedData,
             sCousineRegularCompressedSize,
             sCousineRegularOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "Apache 2.0"
         },
@@ -20335,7 +20335,7 @@ namespace nkentseu {
             sSourceCodeProRegularCompressedData,
             sSourceCodeProRegularCompressedSize,
             sSourceCodeProRegularOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "OFL 1.1"
         },
@@ -20346,7 +20346,7 @@ namespace nkentseu {
             sDroidSerifCompressedData,
             sDroidSerifCompressedSize,
             sDroidSerifOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "Apache 2.0"
         },
@@ -20357,7 +20357,7 @@ namespace nkentseu {
             sDejaVuSansMonoCompressedData,
             sDejaVuSansMonoCompressedSize,
             sDejaVuSansMonoOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             0.f,
             "Bitstream Vera / Public Domain"
         },
@@ -20367,7 +20367,7 @@ namespace nkentseu {
             sInterCompressedData,
             sInterCompressedSize,
             sInterOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             0.f,
             "SIL Open Font License 1.1"
         },
@@ -20378,7 +20378,7 @@ namespace nkentseu {
     // ============================================================
 
     bool NkFontEmbedded::IsAvailable(NkEmbeddedFontId id) {
-        if (id >= NkEmbeddedFontId::Count) return false;
+        if (id >= NkEmbeddedFontId::NK_EmbeddedFontId_Count) return false;
         const auto& entry = sRegistry[(nkft_uint32)id];
         return entry.compressedData != nullptr
             && entry.compressedSize > 0
@@ -20386,19 +20386,19 @@ namespace nkentseu {
     }
 
     const NkEmbeddedFontData* NkFontEmbedded::GetData(NkEmbeddedFontId id) {
-        if (id >= NkEmbeddedFontId::Count) return nullptr;
+        if (id >= NkEmbeddedFontId::NK_EmbeddedFontId_Count) return nullptr;
         const auto& entry = sRegistry[(nkft_uint32)id];
         if (!entry.compressedData || entry.compressedSize == 0) return nullptr;
         return &entry;
     }
 
     const char* NkFontEmbedded::GetName(NkEmbeddedFontId id) {
-        if (id >= NkEmbeddedFontId::Count) return "Unknown";
+        if (id >= NkEmbeddedFontId::NK_EmbeddedFontId_Count) return "Unknown";
         return sRegistry[(nkft_uint32)id].name;
     }
 
     const NkEmbeddedFontData* NkFontEmbedded::GetAll(nkft_int32* outCount) {
-        if (outCount) *outCount = (nkft_int32)NkEmbeddedFontId::Count;
+        if (outCount) *outCount = (nkft_int32)NkEmbeddedFontId::NK_EmbeddedFontId_Count;
         return sRegistry;
     }
 
@@ -20481,7 +20481,7 @@ namespace nkentseu {
     }
 
     NkFont* NkFontEmbedded::AddDefaultFont(NkFontAtlas& atlas, const NkFontConfig* cfg) {
-        return AddToAtlas(atlas, NkEmbeddedFontId::Default, 13.f, cfg);
+        return AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_Default, 13.f, cfg);
     }
 
     // ============================================================

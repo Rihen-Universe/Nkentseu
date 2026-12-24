@@ -165,7 +165,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Retourne le profil détecté de la fonte.
-			 * @return Le profil lu par Init (un profil Unknown si le fichier ne s'est pas lu).
+			 * @return Le profil lu par Init (un profil NK_FontKind_Unknown si le fichier ne s'est pas lu).
 			 */
 			const NkFontProfile &GetProfile() const {
 				return mProfile;

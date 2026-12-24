@@ -479,10 +479,10 @@ namespace nkentseu {
 
 					// (blueprint-refonte-3) rasterisees a leur taille PHYSIQUE (x k), puis ramenees en points
 					const float32 k = mEchelleRendu;
-					const bool ok = mFontBody.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * k) ||
-									mFontBody.LoadEmbedded(NkEmbeddedFontId::ProggyClean, bodyPx * k);
-					mFontTitle.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 1.85f * k);
-					mFontSmall.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 0.78f * k);
+					const bool ok = mFontBody.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * k) ||
+									mFontBody.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, bodyPx * k);
+					mFontTitle.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * 1.85f * k);
+					mFontSmall.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * 0.78f * k);
 
 					nkgui::NkGuiFont *fonts[3] = {&mFontBody, &mFontTitle, &mFontSmall};
 					PoserTexteCoupeAuDorsal(); // (03/12/2026, antialiasing-2) avant les televersements
