@@ -669,26 +669,50 @@ namespace nkentseu {
 		 * @endcode
 		 */
 #if defined(_WIN32)
+		/**
+		 * @brief Détails internes de GetEnvVar / SetEnvVar sous Windows (conversions UTF-8 et UTF-16, cache par
+		 *        fil, interrupteurs des contre-épreuves). Ne pas appeler hors de ce fichier.
+		 */
 		namespace env_detail {
-			/// (23/11/2026) Contre-epreuve des bancs : NK_NKCODE_MUTATION=env-ansi rend la lecture d'avant (page ANSI).
+
+			/**
+			 * @brief Vrai si la contre-épreuve « lecture ANSI » est demandée (NK_NKCODE_MUTATION=env-ansi).
+			 *
+			 * (23/11/2026) Les bancs rejouent alors la lecture d'avant, en page ANSI, pour prouver qu'ils savent
+			 * la voir échouer. La variable est lue une seule fois par processus.
+			 *
+			 * @return true si NK_NKCODE_MUTATION vaut exactement "env-ansi".
+			 */
 			NKENTSEU_FORCE_INLINE bool IsAnsiReadMutation() noexcept {
 				static const bool s = [] {
 					const char *m = std::getenv("NK_NKCODE_MUTATION");
 					const char *k = "env-ansi";
-					if (!m)
+					if (!m) {
 						return false;
+					}
+
+					// Comparaison exacte des deux chaînes, sans la bibliothèque C.
 					for (; *m && *k && *m == *k; ++m, ++k) {
 					}
 					return *m == 0 && *k == 0;
 				}();
 				return s;
 			}
-			/// La valeur LARGE de `name` encodee en UTF-8 dans une case du fil appelant (une par nom, huit noms au
-			/// plus, la plus ancienne reprise). Le pointeur rendu vaut comme celui de getenv : jusqu'a la prochaine
-			/// lecture d'une valeur NON ASCII de ce meme nom, dans ce fil.
+
+			/**
+			 * @brief Convertit une valeur LARGE (UTF-16) en UTF-8, dans une case réservée au fil appelant.
+			 *
+			 * Huit cases par fil, une par nom de variable ; quand les huit sont prises, la plus ancienne est
+			 * reprise. (23/11 soir) La case GRANDIT à la taille de la valeur : un PATH dépasse vite 2 Ko
+			 * (32 767 caractères au plus sous Windows) ; une case fixe le tronquait.
+			 *
+			 * @param name Nom de la variable (ASCII, 63 caractères utiles au plus) : choisit la case.
+			 * @param w    Valeur en UTF-16, terminée par un zéro.
+			 * @return Pointeur vers la valeur en UTF-8, qui reste valide (comme celui de getenv) jusqu'à la
+			 *         prochaine lecture d'une valeur NON ASCII de ce même nom, dans ce fil ; nullptr si la
+			 *         mémoire manque. La mémoire appartient au cache : l'appelant ne la libère pas.
+			 */
 			NKENTSEU_FORCE_INLINE const char *Utf8(const char *name, const wchar_t *w) noexcept {
-				// (23/11 soir) la case GRANDIT a la taille de la valeur : un PATH depasse vite 2 Ko (32 767 caracteres au plus
-				// sous Windows) ; une case fixe le tronquait.
 				struct Slot {
 						char name[64];
 						char *value;
@@ -696,34 +720,49 @@ namespace nkentseu {
 				};
 				static thread_local Slot slots[8] = {};
 				static thread_local int nextSlot = 0;
+
+				// 1. La case de ce nom, si le fil l'a déjà lu.
 				int i = 0;
 				for (; i < 8; ++i) {
 					int k = 0;
-					while (k < 63 && name[k] && slots[i].name[k] == name[k])
+					while (k < 63 && name[k] && slots[i].name[k] == name[k]) {
 						++k;
-					if (name[k] == 0 && slots[i].name[k] == 0 && k > 0)
+					}
+					if (name[k] == 0 && slots[i].name[k] == 0 && k > 0) {
 						break;
+					}
 				}
+
+				// 2. Sinon, la plus ancienne case est reprise pour ce nom.
 				if (i == 8) {
 					i = nextSlot;
 					nextSlot = (nextSlot + 1) % 8;
 					int k = 0;
-					for (; k < 63 && name[k]; ++k)
+					for (; k < 63 && name[k]; ++k) {
 						slots[i].name[k] = name[k];
+					}
 					slots[i].name[k] = 0;
 				}
+
+				// 3. La case grandit si la valeur ne tient pas : au plus 3 octets UTF-8 par unité UTF-16
+				//    (4 pour une paire), plus le zéro final.
 				int lw = 0;
-				while (w[lw])
+				while (w[lw]) {
 					++lw;
-				const int requiredBytes = lw * 3 + 4; // au plus 3 octets UTF-8 par unite UTF-16 (4 pour une paire), + le zero
+				}
+				const int requiredBytes = lw * 3 + 4;
 				if (slots[i].capacity < requiredBytes) {
-					char *grownBuffer = static_cast<char *>(::malloc(static_cast<size_t>(requiredBytes))); // le noyau : pas d'exception ici
-					if (!grownBuffer)
+					// Le noyau ne lance pas d'exception : malloc, et nullptr si la mémoire manque.
+					char *grownBuffer = static_cast<char *>(::malloc(static_cast<size_t>(requiredBytes)));
+					if (!grownBuffer) {
 						return nullptr;
+					}
 					::free(slots[i].value);
 					slots[i].value = grownBuffer;
 					slots[i].capacity = requiredBytes;
 				}
+
+				// 4. L'encodage UTF-8, paires de substitution comprises.
 				char *o = slots[i].value;
 				int n = 0;
 				for (const wchar_t *p = w; *p && n < requiredBytes - 5; ++p) {
@@ -732,9 +771,9 @@ namespace nkentseu {
 						c = 0x10000 + ((c - 0xD800) << 10) + ((unsigned int)p[1] - 0xDC00);
 						++p;
 					}
-					if (c < 0x80)
+					if (c < 0x80) {
 						o[n++] = (char)c;
-					else if (c < 0x800) {
+					} else if (c < 0x800) {
 						o[n++] = (char)(0xC0 | (c >> 6));
 						o[n++] = (char)(0x80 | (c & 0x3F));
 					} else if (c < 0x10000) {
@@ -751,33 +790,58 @@ namespace nkentseu {
 				o[n] = 0;
 				return o;
 			}
-			/// (23/11/2026 soir) Contre-epreuve : NK_NKCODE_MUTATION=env-ecriture-ansi rend l'ECRITURE d'avant
-			/// (_putenv_s, page ANSI) et garde la lecture UTF-8 : le desaccord que SetEnvVar corrige.
+
+			/**
+			 * @brief Vrai si la contre-épreuve « écriture ANSI » est demandée
+			 *        (NK_NKCODE_MUTATION=env-ecriture-ansi).
+			 *
+			 * (23/11/2026 soir) SetEnvVar rejoue alors l'ÉCRITURE d'avant (_putenv_s, page ANSI) tout en gardant
+			 * la lecture UTF-8 : c'est le désaccord que SetEnvVar corrige, et que les bancs doivent voir.
+			 *
+			 * @return true si NK_NKCODE_MUTATION vaut exactement "env-ecriture-ansi".
+			 */
 			NKENTSEU_FORCE_INLINE bool IsAnsiWriteMutation() noexcept {
 				static const bool s = [] {
 					const char *m = std::getenv("NK_NKCODE_MUTATION");
 					const char *k = "env-ecriture-ansi";
-					if (!m)
+					if (!m) {
 						return false;
+					}
+
+					// Comparaison exacte des deux chaînes, sans la bibliothèque C.
 					for (; *m && *k && *m == *k; ++m, ++k) {
 					}
 					return *m == 0 && *k == 0;
 				}();
 				return s;
 			}
-			/// `s` (UTF-8) en UTF-16, dans un tampon alloue que l'appelant libere (free). nullptr si `s` n'est pas de
-			/// l'UTF-8 valide : un appelant qui passe encore la page ANSI garde l'ecriture d'avant.
+
+			/**
+			 * @brief Convertit une chaîne UTF-8 en UTF-16, dans un tampon neuf.
+			 *
+			 * Refuse l'UTF-8 invalide (séquence coupée, forme trop longue, substitut isolé, point de code
+			 * au-delà de U+10FFFF) : un appelant qui passe encore la page ANSI garde ainsi l'écriture d'avant.
+			 *
+			 * @param s Chaîne UTF-8 terminée par un zéro.
+			 * @return Tampon alloué par malloc, que l'APPELANT libère par free ; nullptr si `s` n'est pas de
+			 *         l'UTF-8 valide ou si la mémoire manque.
+			 */
 			NKENTSEU_FORCE_INLINE wchar_t *Utf16(const char *s) noexcept {
 				int n = 0;
-				while (s[n])
+				while (s[n]) {
 					++n;
-				// au plus une unite UTF-16 par octet (une sequence de 4 octets donne une paire de 2 unites)
+				}
+
+				// Au plus une unité UTF-16 par octet (une séquence de 4 octets donne une paire de 2 unités).
 				wchar_t *w = static_cast<wchar_t *>(::malloc(static_cast<size_t>(n + 1) * sizeof(wchar_t)));
-				if (!w)
+				if (!w) {
 					return nullptr;
+				}
+
 				int o = 0;
 				const unsigned char *p = reinterpret_cast<const unsigned char *>(s);
 				while (*p) {
+					// 1. L'octet de tête dit combien d'octets de suite le caractère compte.
 					unsigned int c = *p++;
 					int continuationCount = 0;
 					if (c >= 0x80) {
@@ -795,60 +859,87 @@ namespace nkentseu {
 							return nullptr;
 						}
 					}
+					// 2. Les octets de suite (le zéro final aussi est refusé : une séquence coupée).
 					for (int k = 0; k < continuationCount; ++k, ++p) {
-						if ((*p & 0xC0) != 0x80) { // le zero final aussi : une sequence coupee
+						if ((*p & 0xC0) != 0x80) {
 							::free(w);
 							return nullptr;
 						}
 						c = (c << 6) | (*p & 0x3Fu);
 					}
-					const bool isOverlong = (continuationCount == 1 && c < 0x80) || (continuationCount == 2 && c < 0x800) || (continuationCount == 3 && c < 0x10000);
+
+					// 3. Les formes interdites : trop longues, au-delà d'Unicode, substituts isolés.
+					const bool isOverlong = (continuationCount == 1 && c < 0x80) ||
+					                        (continuationCount == 2 && c < 0x800) ||
+					                        (continuationCount == 3 && c < 0x10000);
 					if (isOverlong || c > 0x10FFFF || (c >= 0xD800 && c <= 0xDFFF)) {
 						::free(w);
 						return nullptr;
 					}
+					// 4. L'écriture en UTF-16 : une paire de substitution au-delà de U+FFFF.
 					if (c >= 0x10000) {
 						c -= 0x10000;
 						w[o++] = static_cast<wchar_t>(0xD800 + (c >> 10));
 						w[o++] = static_cast<wchar_t>(0xDC00 + (c & 0x3FF));
-					} else
+					} else {
 						w[o++] = static_cast<wchar_t>(c);
+					}
 				}
+
 				w[o] = 0;
 				return w;
 			}
+
 		} // namespace env_detail
 #endif
 
-		// (23/11/2026, NKCode « machine vierge ») EN UTF-8 SOUS WINDOWS. std::getenv rend la page ANSI (1252) ; les
-		// chaines Nkentseu (NkString, NkPath, NkFile) sont de l'UTF-8. Un profil « C:\Users\Jean Éric » rendait donc
-		// « Jean \xC9ric » : un octet que l'UTF-8 refuse, et ~/.nkcode, ~/Projects, le dossier des exemples d'un
-		// utilisateur au nom accentue devenaient introuvables (un nom cyrillique ou chinois devenait « ???? »). Une
-		// valeur ASCII est rendue telle quelle, comme avant (le pointeur du CRT) ; une valeur NON ASCII est relue en
-		// UTF-16 (_wgetenv) et rendue en UTF-8. Banc : Applications/NKCode/tools/banc_machine_vierge.ps1.
-		// Contre-epreuve : NK_NKCODE_MUTATION=env-ansi.
-		/** @brief Lit une variable d'environnement : un pointeur vers sa valeur (en UTF-8), ou nullptr si elle n'existe pas. */
+		/**
+		 * @brief Lit une variable d'environnement.
+		 *
+		 * (23/11/2026, NKCode « machine vierge ») EN UTF-8 SOUS WINDOWS. std::getenv rend la page ANSI (1252) ;
+		 * les chaînes Nkentseu (NkString, NkPath, NkFile) sont de l'UTF-8. Un profil « C:\Users\Jean Éric »
+		 * rendait donc « Jean \xC9ric » : un octet que l'UTF-8 refuse, et ~/.nkcode, ~/Projects, le dossier des
+		 * exemples d'un utilisateur au nom accentué devenaient introuvables (un nom cyrillique ou chinois devenait
+		 * « ???? »). Une valeur ASCII est rendue telle quelle, comme avant (le pointeur du CRT) ; une valeur NON
+		 * ASCII est relue en UTF-16 (_wgetenv) et rendue en UTF-8.
+		 * Banc : Applications/NKCode/tools/banc_machine_vierge.ps1. Contre-épreuve : NK_NKCODE_MUTATION=env-ansi.
+		 *
+		 * @param name Nom de la variable (ASCII). nullptr est accepté et rend nullptr.
+		 * @return Pointeur vers la valeur en UTF-8, ou nullptr si la variable n'existe pas. La mémoire appartient
+		 *         au runtime C (valeur ASCII) ou au cache du fil (valeur non ASCII) : l'appelant ne la libère pas,
+		 *         et la copie s'il doit la garder.
+		 */
 		NKENTSEU_FORCE_INLINE const char *GetEnvVar(const char *name) noexcept {
-			if (!name)
+			if (!name) {
 				return nullptr;
+			}
 			const char *a = std::getenv(name);
 #if defined(_WIN32)
-			if (!a || env_detail::IsAnsiReadMutation())
+			if (!a || env_detail::IsAnsiReadMutation()) {
 				return a;
+			}
+
+			// Le nom en UTF-16 (il est ASCII : une simple extension d'octet suffit).
 			wchar_t wn[64];
 			int k = 0;
-			for (; k < 63 && name[k]; ++k)
+			for (; k < 63 && name[k]; ++k) {
 				wn[k] = (wchar_t)(unsigned char)name[k];
+			}
 			wn[k] = 0;
+
 			const wchar_t *w = _wgetenv(wn);
-			if (!w)
+			if (!w) {
 				return a;
+			}
+
+			// Une valeur ASCII garde le pointeur du CRT ; une autre passe par le cache UTF-8 du fil.
 			bool ascii = true;
-			for (const wchar_t *p = w; *p; ++p)
+			for (const wchar_t *p = w; *p; ++p) {
 				if ((unsigned int)*p >= 0x80) {
 					ascii = false;
 					break;
 				}
+			}
 			return ascii ? a : env_detail::Utf8(name, w);
 #else
 			return a;
@@ -858,8 +949,18 @@ namespace nkentseu {
 		/**
 		 * @brief Écrit une variable d'environnement du processus courant, là où GetEnvVar la lit (l'environnement
 		 *        du runtime C).
+		 *
+		 * (23/11/2026 soir, NKCode « machine vierge ») EN UTF-8, COMME GetEnvVar. Écrire ces octets par _putenv_s
+		 * (page ANSI) posait « Jean Ã‰ric » : NKCode relisait le PATH, y ajoutait son dossier tools\ et le
+		 * reposait, et chaque sous-processus disait « 'jenga' is not recognized ». Une valeur non ASCII et UTF-8
+		 * valide passe par _wputenv_s (UTF-16) ; une valeur ASCII, ou encore en page ANSI (UTF-8 invalide), garde
+		 * _putenv_s. Banc : Applications/NKCode/tools/banc_machine_vierge.ps1 (c2).
+		 * Contre-épreuve : NK_NKCODE_MUTATION=env-ecriture-ansi.
+		 *
 		 * @note Appelle-la au lieu de _putenv ou setenv : jamais les fonctions C nues hors du noyau.
-		 * @return true si la variable est posée.
+		 * @param name  Nom de la variable, non vide.
+		 * @param value Valeur en UTF-8 (copiée par le runtime C : l'appelant garde la sienne).
+		 * @return true si la variable est posée ; false si un argument est nul ou vide, ou si le système refuse.
 		 * @ingroup EnvAPI
 		 */
 		NKENTSEU_FORCE_INLINE bool SetEnvVar(const char *name, const char *value) noexcept {
@@ -867,18 +968,15 @@ namespace nkentseu {
 				return false;
 			}
 #if defined(_WIN32)
-			// (23/11/2026 soir, NKCode « machine vierge ») EN UTF-8, COMME GetEnvVar. GetEnvVar rend l'UTF-8 ; ecrire
-			// ces octets par _putenv_s (page ANSI) posait « Jean Ã‰ric » : NKCode relisait le PATH, y ajoutait son
-			// dossier tools\ et le reposait, et chaque sous-processus (le repli de compile-flags, de la
-			// construction) disait « 'jenga' is not recognized ». Une valeur non ASCII et UTF-8 valide passe par
-			// _wputenv_s (UTF-16) ; une valeur ASCII, ou encore en page ANSI (UTF-8 invalide), garde _putenv_s.
-			// Banc : Applications/NKCode/tools/banc_machine_vierge.ps1 (c2). Contre-epreuve :
-			// NK_NKCODE_MUTATION=env-ecriture-ansi.
 			bool ascii = true;
-			for (const char *p = name; *p && ascii; ++p)
+			for (const char *p = name; *p && ascii; ++p) {
 				ascii = static_cast<unsigned char>(*p) < 0x80;
-			for (const char *p = value; *p && ascii; ++p)
+			}
+			for (const char *p = value; *p && ascii; ++p) {
 				ascii = static_cast<unsigned char>(*p) < 0x80;
+			}
+
+			// Non ASCII et UTF-8 valide : l'écriture large. Si la conversion échoue, l'écriture ANSI d'avant.
 			if (!ascii && !env_detail::IsAnsiReadMutation() && !env_detail::IsAnsiWriteMutation()) {
 				wchar_t *wn = env_detail::Utf16(name);
 				wchar_t *wv = wn ? env_detail::Utf16(value) : nullptr;
@@ -886,8 +984,9 @@ namespace nkentseu {
 				const bool attempted = wn && wv;
 				::free(wn);
 				::free(wv);
-				if (attempted)
+				if (attempted) {
 					return ok;
+				}
 			}
 			return _putenv_s(name, value) == 0;
 #else
