@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkPPMCodec.cpp
  * @Brief   Codec PPM/PGM/PBM (P1-P6) production-ready.

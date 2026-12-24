@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkJPEGCodec.cpp
  * @Brief   Codec JPEG baseline DCT — portage production-ready de stb_image v2.16.

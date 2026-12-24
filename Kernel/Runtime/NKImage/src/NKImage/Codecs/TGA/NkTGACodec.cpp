@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkTGACodec.cpp
  * @Brief   Codec TGA (Truevision TARGA) — algorithme adapté de stb_image (public domain).

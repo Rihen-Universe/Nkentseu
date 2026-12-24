@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkPNGCodec.cpp
  * @Brief   Codec PNG — adaptation exacte de stb_image v2.16 (public domain, Sean Barrett).
