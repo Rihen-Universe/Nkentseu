@@ -47,9 +47,17 @@ with project("NKVFX"):
     # vers 23:27 : il entre dans NKVFX maintenant. La dependance est HONOREE par src/NKVFX/NkVfxLumieresEmises.cpp (des
     # braises 3D deviennent quelques lumieres, par vfx::NkVfxRegrouperEmissions) ; son en-tete n'inclut rien de
     # NKVFXCore, les consommateurs qui listent leurs chemins a la main (Noge.jenga) n'ont rien a changer.
+    # (24/12/2026, export-plateformes-1) NKGlad, comme NKRenderer (rendererDeps) : NkVfxEffet.h inclut NkParticleStore.h,
+    # qui inclut NKRHI/Core/NkDeviceInitInfo.h, et celui-ci inclut <glad/egl.h> sur Android et Wayland. Sans ce chemin,
+    # NKVFX ne compilait pas pour Android (« 'glad/egl.h' file not found », APK de ConquerrorMonde, 24/12 04:18) ;
+    # Windows n'en lit rien. AVANT :
+    #     ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKTime", "NKRenderer", "NKVFXCore"]
+    _vfxDeps = ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKTime",
+                "NKRenderer", "NKVFXCore"]
+    if USE_NKGLAD:
+        _vfxDeps.append("NKGlad")
     nkentseudependson(
-        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKTime",
-         "NKRenderer", "NKVFXCore"],
+        _vfxDeps,
         selfexport="NKVFX",
         extra_includes=["src"],
     )

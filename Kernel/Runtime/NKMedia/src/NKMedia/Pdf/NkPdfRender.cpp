@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfRender.cpp — interpretation du flux de contenu (voir NkPdfRender.h).
 //
@@ -71,7 +72,7 @@ namespace nkentseu {
 
 			namespace {
 				struct Tok {
-						enum Kind { Num, Str, Name, ArrBeg, ArrEnd, Op, End } kind = End;
+						enum Kind { NK_Tok_Num, NK_Tok_Str, NK_Tok_Name, NK_Tok_Arr_Beg, NK_Tok_Arr_End, NK_Tok_Op, NK_Tok_End } kind = NK_Tok_End;
 						double num = 0.0;
 						const uint8 *ptr = nullptr; // Str/Name/Op : debut
 						int32 len = 0;
@@ -87,30 +88,30 @@ namespace nkentseu {
 						// l'interessait). Il en releve desormais le /MCID au passage :
 						// c'est le seul endroit ou le contenu du dictionnaire est encore
 						// sous la main, et cela evite d'ecrire un second analyseur.
-						int32 DernierMcid() const { return mDernierMcid; }
+						int32 LastMcid() const { return mLastMcid; }
 
 						Tok Next() {
 							Tok t;
 							SkipWs();
 							if (mP >= mB.Size()) {
-								t.kind = Tok::End;
+								t.kind = Tok::NK_Tok_End;
 								return t;
 							}
 							const uint8 c = mB[mP];
 
 							if (c == '[') {
 								++mP;
-								t.kind = Tok::ArrBeg;
+								t.kind = Tok::NK_Tok_Arr_Beg;
 								return t;
 							}
 							if (c == ']') {
 								++mP;
-								t.kind = Tok::ArrEnd;
+								t.kind = Tok::NK_Tok_Arr_End;
 								return t;
 							}
 							if (c == '/') {
 								++mP;
-								t.kind = Tok::Name;
+								t.kind = Tok::NK_Tok_Name;
 								t.ptr = mB.Data() + mP;
 								while (mP < mB.Size() && !IsWsC(mB[mP]) && !IsDelimC(mB[mP]))
 									++mP;
@@ -119,7 +120,7 @@ namespace nkentseu {
 							}
 							if (c == '(') { // chaine litterale : on renvoie sa PLAGE brute
 								++mP;
-								t.kind = Tok::Str;
+								t.kind = Tok::NK_Tok_Str;
 								t.ptr = mB.Data() + mP;
 								int32 nest = 1;
 								while (mP < mB.Size()) {
@@ -141,7 +142,7 @@ namespace nkentseu {
 							}
 							if (c == '<' && mP + 1 < mB.Size() && mB[mP + 1] != '<') {
 								++mP; // chaine hexadecimale
-								t.kind = Tok::Str;
+								t.kind = Tok::NK_Tok_Str;
 								t.ptr = mB.Data() + mP;
 								while (mP < mB.Size() && mB[mP] != '>')
 									++mP;
@@ -156,7 +157,7 @@ namespace nkentseu {
 								// son operateur nous interesse a ce stade — MAIS on releve
 								// au vol son /MCID, qui rattache le texte qui suit a un
 								// noeud de l'arbre de structure.
-								const usize debutDict = mP;
+								const usize dictStart = mP;
 								int32 depth = 0;
 								while (mP + 1 < mB.Size()) {
 									if (mB[mP] == '<' && mB[mP + 1] == '<') {
@@ -173,7 +174,7 @@ namespace nkentseu {
 									}
 									++mP;
 								}
-								mDernierMcid = LireMcid(debutDict, mP);
+								mLastMcid = ReadMcid(dictStart, mP);
 								return Next();
 							}
 							if (c == '+' || c == '-' || c == '.' || (c >= '0' && c <= '9')) {
@@ -199,12 +200,12 @@ namespace nkentseu {
 										f *= 0.1;
 									}
 								}
-								t.kind = Tok::Num;
+								t.kind = Tok::NK_Tok_Num;
 								t.num = val * sign;
 								return t;
 							}
 							// Operateur : suite de caracteres reguliers.
-							t.kind = Tok::Op;
+							t.kind = Tok::NK_Tok_Op;
 							t.ptr = mB.Data() + mP;
 							while (mP < mB.Size() && !IsWsC(mB[mP]) && !IsDelimC(mB[mP]))
 								++mP;
@@ -236,24 +237,24 @@ namespace nkentseu {
 						// litterale plutot qu'analyse complete du dictionnaire : on ne
 						// veut qu'un entier, et ecrire un second analyseur pour cela
 						// couterait plus cher que le gain.
-						int32 LireMcid(usize deb, usize fin) const {
-							static const char kCle[] = "/MCID";
+						int32 ReadMcid(usize deb, usize end) const {
+							static const char kKey[] = "/MCID";
 							const usize n = 5;
-							if (fin > mB.Size())
-								fin = mB.Size();
-							for (usize i = deb; i + n < fin; ++i) {
+							if (end > mB.Size())
+								end = mB.Size();
+							for (usize i = deb; i + n < end; ++i) {
 								usize k = 0;
-								while (k < n && mB[i + k] == static_cast<uint8>(kCle[k]))
+								while (k < n && mB[i + k] == static_cast<uint8>(kKey[k]))
 									++k;
 								if (k != n)
 									continue;
 								usize j = i + n;
-								while (j < fin && IsWsC(mB[j]))
+								while (j < end && IsWsC(mB[j]))
 									++j;
-								if (j >= fin || mB[j] < '0' || mB[j] > '9')
+								if (j >= end || mB[j] < '0' || mB[j] > '9')
 									return -1; // « /MCID » sans entier : on ne devine pas
 								int32 v = 0;
-								while (j < fin && mB[j] >= '0' && mB[j] <= '9') {
+								while (j < end && mB[j] >= '0' && mB[j] <= '9') {
 									// Garde-fou : un entier demesure d'un fichier forge
 									// ne doit pas deborder silencieusement.
 									if (v > 1000000)
@@ -268,7 +269,7 @@ namespace nkentseu {
 
 						const NkVector<uint8> &mB;
 						usize mP = 0;
-						int32 mDernierMcid = -1;
+						int32 mLastMcid = -1;
 				};
 
 				// Decode une chaine litterale PDF (echappements) ou hexadecimale.
@@ -455,9 +456,9 @@ namespace nkentseu {
 				// operateur peut etre a cheval sur deux d'entre eux.
 				NkVector<uint8> content;
 				const NkPdfVal cs = doc.DictGet(page, "Contents");
-				if (cs.kind == NK_PDF_STREAM) {
+				if (cs.kind == NK_PdfKind_Stream) {
 					doc.DecodeStream(cs, content);
-				} else if (cs.kind == NK_PDF_ARRAY) {
+				} else if (cs.kind == NK_PdfKind_Array) {
 					for (int32 i = 0; i < cs.b; ++i) {
 						NkVector<uint8> part;
 						if (doc.DecodeStream(doc.ArrayAt(cs, i), part)) {
@@ -503,14 +504,14 @@ namespace nkentseu {
 				double num[32];
 				int32 nNum = 0;
 				Tok lastName;
-				lastName.kind = Tok::End;
+				lastName.kind = Tok::NK_Tok_End;
 				NkVector<uint8> strBuf;
 
 				// Pile des blocs de contenu marque (BDC/BMC ... EMC). LOCALE a ce
 				// flux : un bloc laisse ouvert par un fichier malforme ne peut donc
 				// pas fuiter sur le contenu de la page suivante, ni sur celui qui
 				// appelle ce formulaire.
-				NkVector<int32> mcidPile;
+				NkVector<int32> mcidStack;
 
 				// Tableau en cours (operateur TJ).
 				bool inArr = false;
@@ -524,18 +525,18 @@ namespace nkentseu {
 				};
 				auto clear = [&]() {
 					nNum = 0;
-					lastName.kind = Tok::End;
+					lastName.kind = Tok::NK_Tok_End;
 				};
 
 				for (;;) {
 					Tok t = lex.Next();
-					if (t.kind == Tok::End)
+					if (t.kind == Tok::NK_Tok_End)
 						break;
 
-					if (t.kind == Tok::Op)
+					if (t.kind == Tok::NK_Tok_Op)
 						++mStats.ops;
 
-					if (t.kind == Tok::Num) {
+					if (t.kind == Tok::NK_Tok_Num) {
 						if (inArr) {
 							arrNums.PushBack(t.num);
 							arrIsStr.PushBack(0);
@@ -544,22 +545,22 @@ namespace nkentseu {
 							pushNum(t.num);
 						continue;
 					}
-					if (t.kind == Tok::Name) {
+					if (t.kind == Tok::NK_Tok_Name) {
 						lastName = t;
 						continue;
 					}
-					if (t.kind == Tok::ArrBeg) {
+					if (t.kind == Tok::NK_Tok_Arr_Beg) {
 						inArr = true;
 						arrNums.Clear();
 						arrIsStr.Clear();
 						arrStrs.Clear();
 						continue;
 					}
-					if (t.kind == Tok::ArrEnd) {
+					if (t.kind == Tok::NK_Tok_Arr_End) {
 						inArr = false;
 						continue;
 					}
-					if (t.kind == Tok::Str) {
+					if (t.kind == Tok::NK_Tok_Str) {
 						NkVector<uint8> s;
 						DecodeStr(t.ptr, t.len, t.num > 0.5, s);
 						if (inArr) {
@@ -606,7 +607,7 @@ namespace nkentseu {
 					}
 					if (OpIs(t, "gs")) {
 						// /ExtGState : on ne lit que l'opacite, la plus visible.
-						if (lastName.kind == Tok::Name) {
+						if (lastName.kind == Tok::NK_Tok_Name) {
 							NkString nm;
 							for (int32 i = 0; i < lastName.len; ++i)
 								nm += static_cast<char>(lastName.ptr[i]);
@@ -773,7 +774,7 @@ namespace nkentseu {
 							c[0] = (1.0 - num[0]) * (1.0 - num[3]);
 							c[1] = (1.0 - num[1]) * (1.0 - num[3]);
 							c[2] = (1.0 - num[2]) * (1.0 - num[3]);
-						} else if (lastName.kind == Tok::Name) {
+						} else if (lastName.kind == Tok::NK_Tok_Name) {
 							NkString pn;
 							for (int32 k = 0; k < lastName.len; ++k)
 								pn += static_cast<char>(lastName.ptr[k]);
@@ -802,7 +803,7 @@ namespace nkentseu {
 						// `sh` peint le degrade sur TOUTE la region decoupee courante,
 						// sans trace : on fabrique donc un trace couvrant la page, que
 						// le decoupage borne.
-						if (lastName.kind == Tok::Name) {
+						if (lastName.kind == Tok::NK_Tok_Name) {
 							NkString nm;
 							for (int32 k = 0; k < lastName.len; ++k)
 								nm += static_cast<char>(lastName.ptr[k]);
@@ -829,14 +830,14 @@ namespace nkentseu {
 					//     la pile est locale a Run() et disparait avec lui.
 					// Profondeur bornee : un flux forge pourrait empiler sans fin.
 					if (OpIs(t, "BDC") || OpIs(t, "BMC")) {
-						if (mcidPile.Size() < 256u)
-							mcidPile.PushBack(OpIs(t, "BDC") ? lex.DernierMcid() : -1);
+						if (mcidStack.Size() < 256u)
+							mcidStack.PushBack(OpIs(t, "BDC") ? lex.LastMcid() : -1);
 						clear();
 						continue;
 					}
 					if (OpIs(t, "EMC")) {
-						if (!mcidPile.Empty())
-							mcidPile.PopBack();
+						if (!mcidStack.Empty())
+							mcidStack.PopBack();
 						else
 							Note("EMC sans BDC (fichier malforme)");
 						clear();
@@ -856,7 +857,7 @@ namespace nkentseu {
 					}
 					if (OpIs(t, "Tf") && nNum >= 1) {
 						mGs.fontSize = num[0];
-						if (lastName.kind == Tok::Name)
+						if (lastName.kind == Tok::NK_Tok_Name)
 							mGs.font = mFonts.Get(doc, resources, reinterpret_cast<const char *>(lastName.ptr),
 												  lastName.len);
 						if (mGs.font) {
@@ -866,8 +867,8 @@ namespace nkentseu {
 							// nous ne savons pas lire » (notre defaut, reparable).
 							// Sans ce comptage, les deux se presentent a l'identique :
 							// du texte vide.
-							if (mGs.font->AvaitToUnicode()) {
-								++mStats.tuDeclaree;
+							if (mGs.font->HadToUnicode()) {
+								++mStats.tuDeclared;
 								if (mGs.font->HasToUnicode())
 									++mStats.tuLue;
 							}
@@ -1008,7 +1009,7 @@ namespace nkentseu {
 										// Bloc marque courant : le sommet de la pile. -1
 										// hors de tout bloc, ce qui est le cas de la
 										// grande majorite des documents non balises.
-										it.mcid = mcidPile.Empty() ? -1 : mcidPile[mcidPile.Size() - 1];
+										it.mcid = mcidStack.Empty() ? -1 : mcidStack[mcidStack.Size() - 1];
 										// Sonde non biaisee : le couple (code demande, table)
 										// est releve ICI, sur la police effectivement
 										// interrogee, au moment ou elle echoue. Les codes
@@ -1017,16 +1018,16 @@ namespace nkentseu {
 										// firstCodes/LastFont, qui comparait deux polices
 										// potentiellement differentes.
 										if (it.text.Size() == 0 && f->HasToUnicode() &&
-											mStats.nSondeCodes < 6 &&
-											(mStats.sondeFont == nullptr || mStats.sondeFont == f)) {
-											mStats.sondeFont = f;
-											mStats.sondeCodes[mStats.nSondeCodes++] = code;
-											if (mStats.nSondeTable == 0) {
-												mStats.sondeEntrees = static_cast<int32>(f->NbEntreesUni());
-												for (nk_size k = 0; k < 6 && k < f->NbEntreesUni(); ++k)
-													mStats.sondeTable[mStats.nSondeTable++] = f->CodeUniAt(k);
-												mStats.sondeTwoByte = f->IsTwoByte();
-												mStats.sondeFontName = f->BaseFont();
+											mStats.nProbeCodes < 6 &&
+											(mStats.probeFont == nullptr || mStats.probeFont == f)) {
+											mStats.probeFont = f;
+											mStats.probeCodes[mStats.nProbeCodes++] = code;
+											if (mStats.nProbeTable == 0) {
+												mStats.probeEntries = static_cast<int32>(f->UniEntryCount());
+												for (nk_size k = 0; k < 6 && k < f->UniEntryCount(); ++k)
+													mStats.probeTable[mStats.nProbeTable++] = f->CodeUniAt(k);
+												mStats.probeTwoByte = f->IsTwoByte();
+												mStats.probeFontName = f->BaseFont();
 											}
 										}
 										if (it.w > 0.f && it.h > 0.f && mText.Size() < 200000u)
@@ -1064,7 +1065,7 @@ namespace nkentseu {
 
 					// Objets externes : images et formulaires
 					if (OpIs(t, "Do")) {
-						if (lastName.kind == Tok::Name)
+						if (lastName.kind == Tok::NK_Tok_Name)
 							DoXObject(reinterpret_cast<const char *>(lastName.ptr), lastName.len, resources,
 									  depth);
 						clear();
@@ -1153,7 +1154,7 @@ namespace nkentseu {
 				// classique : utiliser mGs.ctm ferait deriver le motif avec le contenu.
 				NkPdfMat pm = mBaseCtm;
 				const NkPdfVal mtx = doc.DictGet(pat, "Matrix");
-				if (mtx.kind == NK_PDF_ARRAY && mtx.b >= 6) {
+				if (mtx.kind == NK_PdfKind_Array && mtx.b >= 6) {
 					NkPdfMat m;
 					m.a = doc.Num(doc.ArrayAt(mtx, 0), 1);
 					m.b = doc.Num(doc.ArrayAt(mtx, 1), 0);
@@ -1175,7 +1176,7 @@ namespace nkentseu {
 
 				// ── Motif PAVE : on execute le contenu de la cellule, repete ──
 				NkVector<uint8> cell;
-				if (pat.kind != NK_PDF_STREAM || !doc.DecodeStream(pat, cell) || cell.Empty()) {
+				if (pat.kind != NK_PdfKind_Stream || !doc.DecodeStream(pat, cell) || cell.Empty()) {
 					Note("motif pave illisible");
 					return;
 				}
@@ -1242,7 +1243,7 @@ namespace nkentseu {
 				// visible immediatement, sous forme de blocs qui se chevauchent.
 				double bb[4] = {0, 0, xs, ys};
 				const NkPdfVal bbv = doc.DictGet(pat, "BBox");
-				if (bbv.kind == NK_PDF_ARRAY && bbv.b >= 4)
+				if (bbv.kind == NK_PdfKind_Array && bbv.b >= 4)
 					for (int32 i = 0; i < 4; ++i)
 						bb[i] = doc.Num(doc.ArrayAt(bbv, i), bb[i]);
 
@@ -1292,7 +1293,7 @@ namespace nkentseu {
 				for (int32 i = 0; i < nameLen; ++i)
 					nm += name[i];
 				const NkPdfVal xo = doc.DictGet(doc.DictGet(resources, "XObject"), nm.CStr());
-				if (xo.kind != NK_PDF_STREAM)
+				if (xo.kind != NK_PdfKind_Stream)
 					return;
 				const NkPdfVal sub = doc.DictGet(xo, "Subtype");
 
@@ -1312,7 +1313,7 @@ namespace nkentseu {
 					NkPdfPath savedPath = mPath;
 					mPath.Clear();
 					const NkPdfVal mtx = doc.DictGet(xo, "Matrix");
-					if (mtx.kind == NK_PDF_ARRAY && mtx.b >= 6) {
+					if (mtx.kind == NK_PdfKind_Array && mtx.b >= 6) {
 						NkPdfMat m;
 						m.a = doc.Num(doc.ArrayAt(mtx, 0), 1);
 						m.b = doc.Num(doc.ArrayAt(mtx, 1), 0);
@@ -1329,7 +1330,7 @@ namespace nkentseu {
 					// APRES application de sa /Matrix.
 					mCv->PushClipState();
 					const NkPdfVal bb = doc.DictGet(xo, "BBox");
-					if (bb.kind == NK_PDF_ARRAY && bb.b >= 4) {
+					if (bb.kind == NK_PdfKind_Array && bb.b >= 4) {
 						double v[4];
 						for (int32 i = 0; i < 4; ++i)
 							v[i] = doc.Num(doc.ArrayAt(bb, i), 0.0);
@@ -1378,10 +1379,10 @@ namespace nkentseu {
 				// suppose une image en memoire — signale plutot que rendu faux.
 				const NkPdfVal filt = doc.DictGet(img, "Filter");
 				bool raw = filt.IsNull();
-				if (filt.kind == NK_PDF_NAME)
+				if (filt.kind == NK_PdfKind_Name)
 					raw = !(doc.NameIs(filt, "DCTDecode") || doc.NameIs(filt, "JPXDecode") ||
 							doc.NameIs(filt, "CCITTFaxDecode") || doc.NameIs(filt, "JBIG2Decode"));
-				else if (filt.kind == NK_PDF_ARRAY) {
+				else if (filt.kind == NK_PdfKind_Array) {
 					raw = true;
 					for (int32 i = 0; i < filt.b; ++i) {
 						const NkPdfVal f = doc.ArrayAt(filt, i);
@@ -1398,8 +1399,8 @@ namespace nkentseu {
 				bool viaCodec = false;
 				if (!raw) {
 					const bool isJpeg =
-						(filt.kind == NK_PDF_NAME && doc.NameIs(filt, "DCTDecode")) ||
-						(filt.kind == NK_PDF_ARRAY && [&] {
+						(filt.kind == NK_PdfKind_Name && doc.NameIs(filt, "DCTDecode")) ||
+						(filt.kind == NK_PdfKind_Array && [&] {
 							for (int32 i = 0; i < filt.b; ++i)
 								if (doc.NameIs(doc.ArrayAt(filt, i), "DCTDecode"))
 									return true;
@@ -1431,7 +1432,7 @@ namespace nkentseu {
 				// luminosites.
 				NkVector<uint8> palette; // RVB, 3 octets par entree
 				bool indexed = false;
-				if (csv.kind == NK_PDF_ARRAY && csv.b >= 4 &&
+				if (csv.kind == NK_PdfKind_Array && csv.b >= 4 &&
 					(doc.NameIs(doc.ArrayAt(csv, 0), "Indexed") || doc.NameIs(doc.ArrayAt(csv, 0), "I"))) {
 					const NkPdfVal base = doc.ArrayAt(csv, 1);
 					int32 baseComps = 3;
@@ -1441,9 +1442,9 @@ namespace nkentseu {
 						baseComps = 4;
 					const NkPdfVal look = doc.ArrayAt(csv, 3);
 					NkVector<uint8> raw;
-					if (look.kind == NK_PDF_STREAM) {
+					if (look.kind == NK_PdfKind_Stream) {
 						doc.DecodeStream(look, raw);
-					} else if (look.kind == NK_PDF_STRING) {
+					} else if (look.kind == NK_PdfKind_String) {
 						int32 ln = 0;
 						const char *sp = doc.Text(look, &ln);
 						for (int32 i = 0; i < ln; ++i)
@@ -1475,7 +1476,7 @@ namespace nkentseu {
 						comps = 1; // un seul echantillon : l'index
 					}
 				}
-				if (csv.kind == NK_PDF_ARRAY && !indexed) {
+				if (csv.kind == NK_PdfKind_Array && !indexed) {
 					// Autres espaces a tableau (ICCBased, Separation, DeviceN...) : on
 					// se fie au /N declare quand il existe, sinon on suppose du RVB.
 					const NkPdfVal alt = doc.ArrayAt(csv, 1);
@@ -1490,7 +1491,7 @@ namespace nkentseu {
 				int32 smW = 0, smH = 0;
 				{
 					const NkPdfVal sm = doc.DictGet(img, "SMask");
-					if (sm.kind == NK_PDF_STREAM) {
+					if (sm.kind == NK_PdfKind_Stream) {
 						smW = static_cast<int32>(doc.Num(doc.DictGet(sm, "Width"), 0));
 						smH = static_cast<int32>(doc.Num(doc.DictGet(sm, "Height"), 0));
 						const int32 sbpc = static_cast<int32>(doc.Num(doc.DictGet(sm, "BitsPerComponent"), 8));

@@ -8,6 +8,7 @@
 
 /**
  * @file NkNavTypes.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Types de base de NKNavigation : obstacle au sol, triangle du NavMesh, statut d'une recherche de chemin.
  * @ingroup NKNavigation
  */

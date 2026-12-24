@@ -1,24 +1,21 @@
 // =============================================================================
-// NKMedia/Codecs/Video/Theora/NkTheoraDecoder.h
-// -----------------------------------------------------------------------------
-// Décodeur vidéo Theora (Xiph.org, basé VP3) — FROM SCRATCH, zero-STL,
-// namespace nkentseu::media. Écrit intégralement à la main depuis la
-// spécification Theora I (Xiph.Org Foundation, 3 juin 2017). AUCUN code de
-// libtheora / ffmpeg n'a été copié : ces outils servent uniquement d'ORACLE
-// pour générer des flux de test et comparer les pixels décodés.
-//
-// Couverture : conteneur Ogg (pages/paquets/lacing, paquets multi-pages),
-// en-tête d'identification (0x80), en-tête commentaire (0x81, ignoré),
-// en-tête setup (0x82 : limites de filtre de boucle, paramètres de
-// quantification + matrices de base, arbres de Huffman des tokens DCT),
-// décodage d'une trame (en-tête, drapeaux de blocs codés, modes de macrobloc,
-// vecteurs de mouvement, qi par bloc, tokens DCT DC/AC, dé-prédiction DC,
-// déquantification, iDCT 8x8 VP3 entière bit-exacte, prédiction intra +
-// compensation de mouvement pleine/demi-pel, filtre de boucle VP3). Pixels
-// YUV 4:2:0 / 4:2:2 / 4:4:4.
-//
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine
 // =============================================================================
+
+/**
+ * @file NkTheoraDecoder.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Décodeur vidéo Theora (Xiph.org, dérivé de VP3) écrit de zéro, conteneur Ogg compris.
+ * @ingroup MediaModule
+ * @note Écrit à la main depuis la spécification Theora I (Xiph.Org Foundation, 3 juin 2017) ; aucun code de libtheora
+ *       ni de ffmpeg n'a été copié, ils servent seulement d'oracle (flux de test, pixels comparés). Couverture : Ogg
+ *       (pages, paquets, laçage, paquets sur plusieurs pages), en-têtes d'identification (0x80), de commentaire (0x81,
+ *       ignoré) et setup (0x82 : filtre de boucle, quantification, arbres de Huffman), et toute la trame : blocs codés,
+ *       modes de macrobloc, vecteurs de mouvement, qi par bloc, jetons DCT, dé-prédiction DC, IDCT 8x8 VP3 entière
+ *       exacte au bit près, compensation de mouvement au plein et demi-pixel, filtre de boucle. Pixels YUV 4:2:0,
+ *       4:2:2 et 4:4:4.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -28,9 +25,11 @@
 namespace nkentseu {
 	namespace media {
 
-		// Une trame décodée, ROGNÉE à la région d'affichage (picture region) et
-		// orientée TOP-DOWN (ligne 0 = haut), comme la sortie `yuv420p` de ffmpeg.
-		// Les plans chroma sont sous-échantillonnés selon le format de pixel.
+		/**
+		 * @brief Une trame décodée, rognée à la région d'affichage et rangée de haut en bas (comme le yuv420p de
+		 *        ffmpeg) ; les plans chroma suivent le format de pixel.
+		 * @ingroup MediaModule
+		 */
 		struct NkTheoraFrame {
 				NkVector<uint8> y, cb, cr;
 				int32 width = 0, height = 0;			 // dims luma affichées (picture region)
@@ -39,32 +38,75 @@ namespace nkentseu {
 				int64 frameIndex = -1; // index d'affichage (0-based)
 		};
 
-		// Décodeur Theora complet. Cycle : Open(buffer) → boucle DecodeNextFrame.
-		// L'état (trames de référence golden/previous, contexte) est persistant.
+		/**
+		 * @brief Le décodeur Theora : Open sur un flux Ogg, puis DecodeNextFrame en boucle ; les trames de référence
+		 *        (golden, précédente) restent d'une trame à l'autre.
+		 * @ingroup MediaModule
+		 */
 		struct NkTheoraDecoder {
 			public:
 				NkTheoraDecoder();
 				~NkTheoraDecoder();
 
-				// Détection : le buffer est un flux Ogg dont un flux logique est Theora.
+				/**
+				 * @brief Dit si un tampon est un flux Ogg dont un flux logique est du Theora (paquet 0x80 « theora » en
+				 *        début de flux).
+				 * @param data Les octets.
+				 * @param size Leur nombre.
+				 * @return Faux si data est nul, fait moins de 35 octets, ou ne contient pas de flux Theora ; vrai sinon.
+				 */
 				static bool Probe(const uint8 *data, usize size);
 
-				// Parse le conteneur Ogg + les 3 en-têtes Theora. `data` doit rester
-				// valide pendant toute la durée de vie (les paquets sont copiés en
-				// interne, donc en réalité on peut libérer `data` après Open).
+				/**
+				 * @brief Lit le conteneur Ogg et les trois en-têtes Theora du premier flux logique Theora.
+				 * @param data Les octets du fichier ; les paquets sont copiés, data peut être libéré après Open.
+				 * @param size Leur nombre.
+				 * @param outError Si non nul, reçoit la raison d'un échec.
+				 * @return Faux si data est vide, si aucun flux Theora n'est trouvé, s'il y a moins de 3 paquets
+				 *         d'en-tête, si l'en-tête d'identification ou setup manque ou est invalide, ou si la géométrie
+				 *         est invalide ; vrai sinon.
+				 */
 				bool Open(const uint8 *data, usize size, NkString *outError = nullptr);
 
-				// Décode la prochaine trame (dans l'ordre d'affichage = ordre de
-				// décodage, Theora n'a pas de réordonnancement). Renvoie false quand
-				// il n'y a plus de paquet de données (fin de flux) ou sur erreur.
+				/**
+				 * @brief Décode la trame suivante ; Theora n'a pas de réordonnancement, l'ordre de décodage est celui
+				 *        d'affichage.
+				 * @param out Reçoit la trame.
+				 * @param outError Si non nul, reçoit la raison d'une erreur.
+				 * @return Faux à la fin du flux ou sur erreur ; vrai sinon.
+				 */
 				bool DecodeNextFrame(NkTheoraFrame &out, NkString *outError = nullptr);
 
+				/**
+				 * @brief Dit s'il reste des paquets de données à décoder.
+				 * @return Vrai si DecodeNextFrame a encore un paquet.
+				 */
 				bool HasMoreFrames() const;
 
+				/**
+				 * @brief La largeur de l'image codée, en macroblocs.
+				 * @return Le nombre de macroblocs ; 0 avant Open.
+				 */
 				int32 FrameWidthMBs() const { return mFmbw; }
+				/**
+				 * @brief La hauteur de l'image codée, en macroblocs.
+				 * @return Le nombre de macroblocs ; 0 avant Open.
+				 */
 				int32 FrameHeightMBs() const { return mFmbh; }
+				/**
+				 * @brief La largeur de la région d'affichage.
+				 * @return La largeur en pixels luma ; 0 avant Open.
+				 */
 				int32 PictureWidth() const { return mPicW; }
+				/**
+				 * @brief La hauteur de la région d'affichage.
+				 * @return La hauteur en pixels luma ; 0 avant Open.
+				 */
 				int32 PictureHeight() const { return mPicH; }
+				/**
+				 * @brief Le format de pixel du flux.
+				 * @return 0 pour 4:2:0, 2 pour 4:2:2, 3 pour 4:4:4.
+				 */
 				int32 PixelFormat() const { return mPf; } // 0=4:2:0, 2=4:2:2, 3=4:4:4
 
 			private:

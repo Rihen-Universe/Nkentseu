@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Audio/Containers/NkWavWriter.cpp — muxer WAV/RIFF from-scratch.
 // =============================================================================

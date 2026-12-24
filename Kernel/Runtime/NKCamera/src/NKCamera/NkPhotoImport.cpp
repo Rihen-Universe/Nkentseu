@@ -412,8 +412,8 @@ namespace nkentseu {
 			out.error = NkPhotoError::NK_PHOTO_ERROR_CORRUPT;
 			return false;
 		}
-		if (image.Format() != NkImagePixelFormat::NK_RGBA32) {
-			NkImage converti = image.Convert(NkImagePixelFormat::NK_RGBA32);
+		if (image.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
+			NkImage converti = image.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!converti.IsValid()) {
 				out.error = NkPhotoError::NK_PHOTO_ERROR_CORRUPT;
 				return false;
@@ -429,7 +429,7 @@ namespace nkentseu {
 			uint32 h = uint32((uint64(out.sourceHeight) * options.maxSide + grand / 2) / grand);
 			w = w > 0 ? w : 1;
 			h = h > 0 ? h : 1;
-			NkImage reduite = image.Resize(int32(w), int32(h), NkResizeFilter::NK_AREA);
+			NkImage reduite = image.Resize(int32(w), int32(h), NkResizeFilter::NK_ResizeFilter_Area);
 			if (!reduite.IsValid()) {
 				out.error = NkPhotoError::NK_PHOTO_ERROR_CORRUPT;
 				return false;
@@ -502,7 +502,7 @@ namespace nkentseu {
 			const int32 h = courante.Height() * 4 / 5;
 			if (w < 16 || h < 16)
 				return NkPhotoError::NK_PHOTO_ERROR_TOO_LARGE;
-			NkImage reduite = courante.Resize(w, h, NkResizeFilter::NK_AREA);
+			NkImage reduite = courante.Resize(w, h, NkResizeFilter::NK_ResizeFilter_Area);
 			if (!reduite.IsValid())
 				return NkPhotoError::NK_PHOTO_ERROR_WRITE_FAILED;
 			courante = traits::NkMove(reduite);
@@ -512,7 +512,7 @@ namespace nkentseu {
 
 	// Tourne dans le sens horaire, puis retourne en miroir si demandé.
 	NkImage NkPhotoOrient(const NkImage &source, int32 clockwise, bool mirror) noexcept {
-		if (!source.IsValid() || source.Format() != NkImagePixelFormat::NK_RGBA32)
+		if (!source.IsValid() || source.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
 			return NkImage();
 		const int32 angle = ((clockwise % 360) + 360) % 360;
 		const int32 w = source.Width();
@@ -520,7 +520,7 @@ namespace nkentseu {
 		const bool couche = angle == 90 || angle == 270;
 		const int32 ow = couche ? h : w;
 		const int32 oh = couche ? w : h;
-		NkImage sortie = NkImage::Alloc(ow, oh, NkImagePixelFormat::NK_RGBA32);
+		NkImage sortie = NkImage::Alloc(ow, oh, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (!sortie.IsValid())
 			return sortie;
 		for (int32 y = 0; y < oh; ++y) {
@@ -555,7 +555,7 @@ namespace nkentseu {
 
 	// Borne le rectangle, recadre, ramène à la taille voulue, puis découpe le disque si demandé.
 	NkImage NkPhotoCrop(const NkImage &source, const NkPhotoCropRect &rect, uint32 outW, uint32 outH, bool round) noexcept {
-		if (!source.IsValid() || source.Format() != NkImagePixelFormat::NK_RGBA32 || outW == 0 || outH == 0)
+		if (!source.IsValid() || source.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 || outW == 0 || outH == 0)
 			return NkImage();
 		const int32 w = source.Width();
 		const int32 h = source.Height();
@@ -573,7 +573,7 @@ namespace nkentseu {
 			return coupe;
 		if (coupe.Width() != int32(outW) || coupe.Height() != int32(outH)) {
 			const bool reduit = uint32(coupe.Width()) > outW;
-			NkImage taillee = coupe.Resize(int32(outW), int32(outH), reduit ? NkResizeFilter::NK_AREA : NkResizeFilter::NK_BILINEAR);
+			NkImage taillee = coupe.Resize(int32(outW), int32(outH), reduit ? NkResizeFilter::NK_ResizeFilter_Area : NkResizeFilter::NK_ResizeFilter_Bilinear);
 			if (!taillee.IsValid())
 				return taillee;
 			coupe = traits::NkMove(taillee);

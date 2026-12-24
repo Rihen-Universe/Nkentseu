@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkLpc.cpp
 // Port fidèle de libopus (bwexpander_32.c, LPC_fit.c, LPC_inv_pred_gain.c,

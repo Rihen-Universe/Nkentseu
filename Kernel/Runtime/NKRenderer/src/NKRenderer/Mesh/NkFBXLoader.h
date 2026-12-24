@@ -37,7 +37,7 @@
 // UpAxis lu depuis GlobalSettings (Z-up -> Y-up auto). Les
 // exports 3ds Max ont parfois une geometrie Z-up mal etiquetee Y-up : variable
 // d'env NK_FBX_ZUP pour forcer la conversion. Sortie : NkGLTFMeshData.
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"

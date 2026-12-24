@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkEmscriptenWindow.cpp - NkWindow implementation for WASM/Emscripten
 // =============================================================================

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkMatGraphDemo — le graphe de materiaux REND VRAIMENT, et on le prouve par des
 //                  valeurs calculables, pas par une image.
@@ -354,8 +355,8 @@ static NkNodeId AjouteEmission(NkNodeGraph &g, const NkMatTypes &t, uint32 canal
 	const NkNodeId n = NkMatAddNode(gReg, g, NK_MN_EMISSION);
 	float32 c[3] = {0.f, 0.f, 0.f};
 	c[canal] = kE;
-	g.SetSocketDefault(n, "color", NkSocketDir::Input, NkValueVec(t.color, c, 3));
-	g.SetSocketDefault(n, "strength", NkSocketDir::Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(n, "color", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, c, 3));
+	g.SetSocketDefault(n, "strength", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
 	return n;
 }
 
@@ -382,7 +383,7 @@ static bool GrapheMelange(float32 fac, NkString &out) {
 	g.Connect(rouge, "emission", mix, "shader1");
 	g.Connect(vert, "emission", mix, "shader2");
 	g.Connect(mix, "shader", sortie, "surface");
-	g.SetSocketDefault(mix, "fac", NkSocketDir::Input, NkValueReal(t.real, fac));
+	g.SetSocketDefault(mix, "fac", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, fac));
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	out = r.source;
 	return r.ok;
@@ -411,8 +412,8 @@ static bool GrapheMelangeCouleur(const char *operation, float32 fac, NkString &o
 	g.SetProp(rouge, NK_MPROP_COLOR, NkValueVec(t.color, cr, 3));
 	g.SetProp(vert, NK_MPROP_COLOR, NkValueVec(t.color, cv, 3));
 	g.SetProp(mix, NK_MPROP_OPERATION, NkValueText(t.real, operation));
-	g.SetSocketDefault(mix, "fac", NkSocketDir::Input, NkValueReal(t.real, fac));
-	g.SetSocketDefault(emis, "strength", NkSocketDir::Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(mix, "fac", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, fac));
+	g.SetSocketDefault(emis, "strength", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	out = r.source;
 	return r.ok;
@@ -436,7 +437,7 @@ static bool GrapheRampe(const float32 *arrets, uint32 nbReels, float32 fac, NkSt
 	g.SetProp(ramp, NK_MPROP_STOPS, NkValueVec(t.ramp, arrets, nbReels));
 	g.SetProp(ramp, NK_MPROP_INTERP, NkValueText(t.ramp, "lineaire"));
 	g.SetProp(val, NK_MPROP_VALUE, NkValueReal(t.real, fac));
-	g.SetSocketDefault(emis, "strength", NkSocketDir::Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(emis, "strength", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	out = r.source;
 	return r.ok;
@@ -464,12 +465,12 @@ static bool GrapheCourbe(const float32 *pts, uint32 nbReels, float32 x, NkString
 	g.Connect(comb, "vector", emis, "color");
 	g.Connect(courbe, "value", comb, "y");
 	g.Connect(val, "value", courbe, "value");
-	g.SetSocketDefault(comb, "x", NkSocketDir::Input, NkValueReal(t.real, 0.f));
-	g.SetSocketDefault(comb, "z", NkSocketDir::Input, NkValueReal(t.real, 0.f));
+	g.SetSocketDefault(comb, "x", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.f));
+	g.SetSocketDefault(comb, "z", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.f));
 	g.SetProp(courbe, NK_MPROP_POINTS, NkValueVec(t.curve, pts, nbReels));
 	g.SetProp(courbe, NK_MPROP_INTERP, NkValueText(t.curve, "lineaire"));
 	g.SetProp(val, NK_MPROP_VALUE, NkValueReal(t.real, x));
-	g.SetSocketDefault(emis, "strength", NkSocketDir::Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(emis, "strength", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	out = r.source;
 	return r.ok;
@@ -490,9 +491,9 @@ static bool GrapheNormaleImposee(float32 nx, float32 ny, float32 nz, NkString &o
 	const float32 n[3] = {nx, ny, nz};
 	g.SetProp(rgb, NK_MPROP_COLOR, NkValueVec(t.color, n, 3));
 	const float32 gris[3] = {0.5f, 0.5f, 0.5f};
-	g.SetSocketDefault(bsdf, "base_color", NkSocketDir::Input, NkValueVec(t.color, gris, 3));
-	g.SetSocketDefault(bsdf, "metallic", NkSocketDir::Input, NkValueReal(t.real, 0.f));
-	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(bsdf, "base_color", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, gris, 3));
+	g.SetSocketDefault(bsdf, "metallic", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.f));
+	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	out = r.source;
 	return r.ok;
@@ -513,12 +514,12 @@ static bool GrapheRelief(float32 force, NkString &out) {
 	g.Connect(bump, "normal", bsdf, "normal");
 	g.Connect(sep, "x", bump, "height");
 	g.Connect(coord, "uv", sep, "vector");
-	g.SetSocketDefault(bump, "strength", NkSocketDir::Input, NkValueReal(t.real, force));
-	g.SetSocketDefault(bump, "distance", NkSocketDir::Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(bump, "strength", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, force));
+	g.SetSocketDefault(bump, "distance", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
 	const float32 gris[3] = {0.5f, 0.5f, 0.5f};
-	g.SetSocketDefault(bsdf, "base_color", NkSocketDir::Input, NkValueVec(t.color, gris, 3));
-	g.SetSocketDefault(bsdf, "metallic", NkSocketDir::Input, NkValueReal(t.real, 0.f));
-	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(bsdf, "base_color", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, gris, 3));
+	g.SetSocketDefault(bsdf, "metallic", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.f));
+	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	out = r.source;
 	return r.ok;
@@ -539,9 +540,9 @@ static bool GrapheCarteNormales(float32 tr, float32 tv, float32 tb, NkString &ou
 	const float32 texel[3] = {tr, tv, tb};
 	g.SetProp(rgb, NK_MPROP_COLOR, NkValueVec(t.color, texel, 3));
 	const float32 gris[3] = {0.5f, 0.5f, 0.5f};
-	g.SetSocketDefault(bsdf, "base_color", NkSocketDir::Input, NkValueVec(t.color, gris, 3));
-	g.SetSocketDefault(bsdf, "metallic", NkSocketDir::Input, NkValueReal(t.real, 0.f));
-	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(bsdf, "base_color", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, gris, 3));
+	g.SetSocketDefault(bsdf, "metallic", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.f));
+	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	out = r.source;
 	return r.ok;
@@ -570,13 +571,13 @@ static bool GrapheDamier(float32 decalage, NkString &out) {
 	g.Connect(map, "vector_out", dam, "vector");
 	g.Connect(coord, "uv", map, "vector");
 	const float32 loc[3] = {decalage, 0.f, 0.f};
-	g.SetSocketDefault(map, "location", NkSocketDir::Input, NkValueVec(t.vector, loc, 3));
+	g.SetSocketDefault(map, "location", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.vector, loc, 3));
 	const float32 rouge[3] = {kE, 0.f, 0.f};
 	const float32 vert[3] = {0.f, kE, 0.f};
-	g.SetSocketDefault(dam, "color1", NkSocketDir::Input, NkValueVec(t.color, rouge, 3));
-	g.SetSocketDefault(dam, "color2", NkSocketDir::Input, NkValueVec(t.color, vert, 3));
-	g.SetSocketDefault(dam, "scale", NkSocketDir::Input, NkValueReal(t.real, 5.f));
-	g.SetSocketDefault(emis, "strength", NkSocketDir::Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(dam, "color1", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, rouge, 3));
+	g.SetSocketDefault(dam, "color2", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, vert, 3));
+	g.SetSocketDefault(dam, "scale", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 5.f));
+	g.SetSocketDefault(emis, "strength", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	out = r.source;
 	return r.ok;
@@ -943,9 +944,9 @@ static bool GrapheEmissionExposee(NkMatCompileResult &r, bool avecLeReelDevant) 
 	// Et l'ordre compte : en std140 un reel puis un vecteur donnent 0 puis 16.
 	// Sans le reel devant, le vecteur serait au decalage ZERO et un banc qui
 	// ecrirait a l'offset 0 par paresse passerait quand meme.
-	g.SetSocketDefault(b, "roughness", NkSocketDir::Input, NkValueReal(t.real, 0.5f));
+	g.SetSocketDefault(b, "roughness", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.5f));
 	const float32 noir[3] = {0.f, 0.f, 0.f};
-	g.SetSocketDefault(b, "emission", NkSocketDir::Input, NkValueVec(t.color, noir, 3));
+	g.SetSocketDefault(b, "emission", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, noir, 3));
 	if (avecLeReelDevant) {
 		NkString c1(NK_MPROP_EXPOSE_PREFIX);
 		c1.Append("roughness");

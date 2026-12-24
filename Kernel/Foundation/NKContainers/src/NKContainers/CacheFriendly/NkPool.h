@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers\Containers\CacheFriendly\NkPool.h
 // DESCRIPTION: Pool d'objets - Allocation rapide de taille fixe
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-09
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------

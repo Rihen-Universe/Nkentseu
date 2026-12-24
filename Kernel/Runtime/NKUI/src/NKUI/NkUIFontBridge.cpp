@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NkUIFontBridge.cpp
 // DESCRIPTION: Implémentation du pont NKUIFont ↔ NKFont.

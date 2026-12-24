@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers\Containers\Associative\NkHashMap.h
 // DESCRIPTION: Table de hachage - Conteneur associatif non-ordonné
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-09
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
@@ -75,6 +75,8 @@ namespace nkentseu {
 			 * l'utilisateur doit definir `template<> struct NkHash<MyType>`,
 			 * sinon le static_assert du fallback NkHash<T> generique se
 			 * declenchera (erreur de compilation claire).
+			 * @param key La clé à hacher.
+			 * @return Le hash de la clé, calculé par NkHash<Key>.
 			 */
 			usize operator()(const Key &key) const {
 				return NkHash<Key>{}(key);
@@ -1264,7 +1266,11 @@ namespace nkentseu {
 				return false;
 			}
 
-			/** @brief Retire l'entrée de clé @p key @param key Clé cherchée @return true si elle était présente */
+			/**
+			 * @brief Retire l'entrée de clé @p key
+			 * @param key Clé cherchée
+			 * @return true si elle était présente
+			 */
 			bool Remove(const Key &key) {
 				usize hash = HashKey(key);
 				SizeType idx = GetBucketIndex(hash);

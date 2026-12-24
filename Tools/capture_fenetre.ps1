@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # =============================================================================
 #  capture_fenetre.ps1 -- lance une application, LEVE sa fenetre, la photographie
 # =============================================================================

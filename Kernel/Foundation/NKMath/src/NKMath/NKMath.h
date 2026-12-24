@@ -20,7 +20,7 @@
 // Usage recommandé :
 //   #include "NKMath/NKMath.h"  // Inclure ce fichier uniquement
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 

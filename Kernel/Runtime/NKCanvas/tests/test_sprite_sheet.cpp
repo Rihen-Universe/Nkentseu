@@ -90,7 +90,7 @@ TEST_CASE(NKCanvasSpriteSheet, S3_Noms) {
 }
 
 TEST_CASE(NKCanvasSpriteSheet, S4_DetectionSynthetique) {
-	NkImage im = NkImage::Create(100, 60, NkImagePixelFormat::NK_RGBA32, 0u);
+	NkImage im = NkImage::Create(100, 60, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, 0u);
 	for (int32 y = 0; y < 60; ++y) {
 		for (int32 x = 0; x < 100; ++x) {
 			uint8 *p = im.RowPtr(y) + x * 4;
@@ -183,7 +183,7 @@ TEST_CASE(NKCanvasSpriteSheet, S5_PlanchesReelles) {
 }
 
 TEST_CASE(NKCanvasSpriteSheet, S6_Extract) {
-	NkImage im = NkImage::Create(40, 40, NkImagePixelFormat::NK_RGBA32, 0u);
+	NkImage im = NkImage::Create(40, 40, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, 0u);
 	for (int32 y = 0; y < 40; ++y) {
 		for (int32 x = 0; x < 40; ++x) {
 			uint8 *p = im.RowPtr(y) + x * 4;

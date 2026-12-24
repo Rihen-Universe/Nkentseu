@@ -5,7 +5,7 @@
 //   La chaîne de vision complète, écrite de zéro : Otsu → contours de Moore →
 //   quadrilatères → homographie → lecture du code → pose plane.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

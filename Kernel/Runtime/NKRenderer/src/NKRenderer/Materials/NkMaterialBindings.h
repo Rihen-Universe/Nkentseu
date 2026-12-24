@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkMaterialBindings.h
 // @Brief   Les numeros de binding du SET MATERIAU (set 2), en un seul endroit.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI CE FICHIER EXISTE — un defaut MESURE le 2026-08-22

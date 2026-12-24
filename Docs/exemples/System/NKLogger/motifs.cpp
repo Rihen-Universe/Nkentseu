@@ -13,7 +13,7 @@ using namespace nkentseu;
 int main() {
 	// [extrait:motif]
 	// Un NkLogMessage porte un niveau, un texte, et si tu veux le fichier, la ligne, la fonction et le nom du logger.
-	NkLogMessage message(NkLogLevel::NK_WARN, "disque presque plein", "src/stockage.cpp", 42, "VerifierEspace", "stockage");
+	NkLogMessage message(NkLogLevel::NK_LogLevel_Warn, "disque presque plein", "src/stockage.cpp", 42, "VerifierEspace", "stockage");
 
 	// Un motif décrit la forme de la ligne. Chaque lettre après % remplace une information.
 	NkLoggerFormatter court("[%L] %v");
@@ -33,8 +33,8 @@ int main() {
 
 	// [extrait:niveaux]
 	// Les sept niveaux, du plus bavard au plus grave, et leurs noms.
-	const NkLogLevel niveaux[7] = {NkLogLevel::NK_TRACE, NkLogLevel::NK_DEBUG, NkLogLevel::NK_INFO, NkLogLevel::NK_WARN,
-								   NkLogLevel::NK_ERROR, NkLogLevel::NK_CRITICAL, NkLogLevel::NK_FATAL};
+	const NkLogLevel niveaux[7] = {NkLogLevel::NK_LogLevel_Trace, NkLogLevel::NK_LogLevel_Debug, NkLogLevel::NK_LogLevel_Info, NkLogLevel::NK_LogLevel_Warn,
+								   NkLogLevel::NK_LogLevel_Error, NkLogLevel::NK_LogLevel_Critical, NkLogLevel::NK_LogLevel_Fatal};
 	for (nk_int32 i = 0; i < 7; ++i) {
 		NkPrintln("  {} : court {}, long {}", i, NkLogLevelToShortString(niveaux[i]), NkLogLevelToString(niveaux[i]));
 	}

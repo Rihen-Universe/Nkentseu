@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCanvasTexte.h — ecrire du texte AILLEURS QU'A LA LIGNE DE BASE
 //

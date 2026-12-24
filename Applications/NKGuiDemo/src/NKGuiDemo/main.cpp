@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKGuiDemo — validation Phase 2 du Cœur NKGui.
 // Prouve le pipeline complet : input (NKEvent) -> NkGuiContext -> NkGuiDrawList
@@ -37,7 +38,7 @@ using namespace nkentseu::renderer;
 enum class EntityKind : int32 { Player = 0, Enemy = 1, Npc = 2, Boss = 3 };
 NKENTSEU_REFLECT_ENUM(EntityKind, Player, Enemy, Npc, Boss)
 
-// Sous-objet reflechi (NK_CLASS imbrique) -> l'inspecteur le rend en section repliable recursive.
+// Sous-objet reflechi (NK_TypeCategory_Class imbrique) -> l'inspecteur le rend en section repliable recursive.
 struct DemoStats {
 		NKENTSEU_REFLECT_CLASS(DemoStats)
 	public:
@@ -91,7 +92,7 @@ static void DrawInspector(NkGuiContext &ctx, void *obj, const reflection::NkClas
 		if (p.hidden)
 			continue;
 		const char *lbl = p.displayName ? p.displayName : p.name;
-		if (p.category == NkTypeCategory::NK_CLASS) { // sous-objet -> section repliable RECURSIVE
+		if (p.category == NkTypeCategory::NK_TypeCategory_Class) { // sous-objet -> section repliable RECURSIVE
 			const NkProperty *prop = cls->GetProperty(p.name);
 			void *sub = prop ? prop->GetValuePtr(obj) : nullptr;
 			const NkClass *subCls = p.type->GetClass();
@@ -105,14 +106,14 @@ static void DrawInspector(NkGuiContext &ctx, void *obj, const reflection::NkClas
 		BeginRow(ctx, 0.f, cols, 2);
 		Text(ctx, lbl);		  // colonne 1 : libellé
 		switch (p.category) { // colonne 2 : champ ("" = pas de label affiché)
-			case NkTypeCategory::NK_BOOL: {
+			case NkTypeCategory::NK_TypeCategory_Bool: {
 				bool v = p.value.ToBool();
 				if (Checkbox(ctx, "", v))
 					SetPropertyByName(cls, obj, p.name, NkReflectVariant::From<bool>(v));
 				break;
 			}
-			case NkTypeCategory::NK_FLOAT32:
-			case NkTypeCategory::NK_FLOAT64: {
+			case NkTypeCategory::NK_TypeCategory_Float_32:
+			case NkTypeCategory::NK_TypeCategory_Float_64: {
 				float32 v = static_cast<float32>(p.value.ToFloat64());
 				const bool ch =
 					p.hasRange ? SliderFloat(ctx, "", v, p.rangeMin, p.rangeMax) : DragFloat(ctx, "", v, 0.05f);
@@ -120,14 +121,14 @@ static void DrawInspector(NkGuiContext &ctx, void *obj, const reflection::NkClas
 					SetPropertyByName(cls, obj, p.name, NkReflectVariant::From<float32>(v));
 				break;
 			}
-			case NkTypeCategory::NK_INT8:
-			case NkTypeCategory::NK_INT16:
-			case NkTypeCategory::NK_INT32:
-			case NkTypeCategory::NK_INT64:
-			case NkTypeCategory::NK_UINT8:
-			case NkTypeCategory::NK_UINT16:
-			case NkTypeCategory::NK_UINT32:
-			case NkTypeCategory::NK_UINT64: {
+			case NkTypeCategory::NK_TypeCategory_Int_8:
+			case NkTypeCategory::NK_TypeCategory_Int_16:
+			case NkTypeCategory::NK_TypeCategory_Int_32:
+			case NkTypeCategory::NK_TypeCategory_Int_64:
+			case NkTypeCategory::NK_TypeCategory_Uint_8:
+			case NkTypeCategory::NK_TypeCategory_Uint_16:
+			case NkTypeCategory::NK_TypeCategory_Uint_32:
+			case NkTypeCategory::NK_TypeCategory_Uint_64: {
 				int32 v = static_cast<int32>(p.value.ToInt64());
 				const bool ch = p.hasRange ? DragInt(ctx, "", v, 0.25f, static_cast<int32>(p.rangeMin),
 													 static_cast<int32>(p.rangeMax))
@@ -136,7 +137,7 @@ static void DrawInspector(NkGuiContext &ctx, void *obj, const reflection::NkClas
 					SetPropertyByName(cls, obj, p.name, NkReflectVariant::From<int32>(v));
 				break;
 			}
-			case NkTypeCategory::NK_STRING: {
+			case NkTypeCategory::NK_TypeCategory_String: {
 				char buf[256] = {};
 				NkString s;
 				p.value.Get<NkString>(s);
@@ -151,7 +152,7 @@ static void DrawInspector(NkGuiContext &ctx, void *obj, const reflection::NkClas
 					SetPropertyByName(cls, obj, p.name, NkReflectVariant::From<NkString>(NkString(buf)));
 				break;
 			}
-			case NkTypeCategory::NK_ENUM: {
+			case NkTypeCategory::NK_TypeCategory_Enum: {
 				const NkEnumDescriptor *ed = NkRegistry::Get().FindEnum(p.type->GetName());
 				const int64 cur = p.value.ToInt64();
 				const char *curName = ed ? ed->ToName(cur) : nullptr;
@@ -279,8 +280,8 @@ int nkmain(const NkEntryState &state) {
 	// DPI/HiDPI : pour un ecran a 150%, faire SetUiScale(ctx, 1.5f) + charger la police a
 	// 18.f * 1.5f (atlas net). Ici echelle 1.0 par defaut.
 	auto fontPtr = memory::NkMakeUnique<NkGuiFont>();
-	if (!fontPtr->LoadEmbedded(NkEmbeddedFontId::DroidSans, 18.f)) {
-		fontPtr->LoadEmbedded(NkEmbeddedFontId::ProggyClean, 16.f);
+	if (!fontPtr->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 18.f)) {
+		fontPtr->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, 16.f);
 	}
 	ctx.font = fontPtr.Get();
 	if (fontPtr->Valid()) {
@@ -460,7 +461,7 @@ int nkmain(const NkEntryState &state) {
 
 		if (pendingScale > 0.f) { // F9 : appliquer la nouvelle echelle DPI
 			SetUiScale(ctx, pendingScale);
-			if (fontPtr->LoadEmbedded(NkEmbeddedFontId::DroidSans, 18.f * pendingScale))
+			if (fontPtr->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 18.f * pendingScale))
 				backend.UploadFontGray8(fontPtr->TexId(), fontPtr->pixels, fontPtr->atlasW, fontPtr->atlasH);
 			pendingScale = 0.f;
 		}

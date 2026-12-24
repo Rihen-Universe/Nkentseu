@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers\Containers\Specialized\NkGraph.h
 // DESCRIPTION: Structure de données Graphe - Gestion des sommets et arêtes
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-09
 // VERSION: 1.0.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
@@ -24,6 +24,12 @@
 //   - NKContainers/NkUnorderedSet.h : Ensemble pour le marquage DFS/BFS
 //
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGraph.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkGraph : graphe de sommets et d'arêtes, avec ses parcours.
+ */
 
 #pragma once
 

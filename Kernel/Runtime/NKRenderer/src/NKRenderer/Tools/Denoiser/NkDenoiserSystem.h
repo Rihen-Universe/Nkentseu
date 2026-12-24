@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkDenoiserSystem.h  — NKRenderer v4.0  (Tools/Denoiser/)

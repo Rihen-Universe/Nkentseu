@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkNoopCameraBackend.h : le dorsal vide, pour les serveurs, les bancs et les plateformes sans caméra.
 
 /**

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkOpenGLComputeContext.h — Compute via OpenGL Compute Shaders (GL 4.3+)

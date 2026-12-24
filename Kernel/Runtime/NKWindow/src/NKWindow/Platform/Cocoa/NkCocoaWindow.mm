@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCocoaWindow.mm
 // Cocoa implementation of NkWindow without PIMPL.

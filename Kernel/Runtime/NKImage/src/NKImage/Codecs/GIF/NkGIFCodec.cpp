@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkGIFCodec.cpp
  * @Brief   Codec GIF production-ready — GIF87a/GIF89a complet.
@@ -350,7 +351,7 @@ namespace nkentseu {
 			return NkImage();
 
 		// Canvas RGBA32
-		NkImage canvas = NkImage::Alloc(lsWidth, lsHeight, NkImagePixelFormat::NK_RGBA32);
+		NkImage canvas = NkImage::Alloc(lsWidth, lsHeight, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (!canvas.IsValid())
 			return NkImage();
 
@@ -445,7 +446,7 @@ namespace nkentseu {
 	static NkImage CloneCanvas(const NkImage &src) {
 		if (!src.IsValid())
 			return NkImage();
-		NkImage dst = NkImage::Alloc(src.Width(), src.Height(), NkImagePixelFormat::NK_RGBA32);
+		NkImage dst = NkImage::Alloc(src.Width(), src.Height(), NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (!dst.IsValid())
 			return NkImage();
 		// Copie ligne par ligne (NkImage peut avoir un stride > w*4 si padding).
@@ -485,7 +486,7 @@ namespace nkentseu {
 			s.ReadBytes(gct, gctSize * 3);
 
 		// Canvas global RGBA32 + canvas de backup pour disposal=3 (restore previous)
-		NkImage canvas = NkImage::Alloc(lsWidth, lsHeight, NkImagePixelFormat::NK_RGBA32);
+		NkImage canvas = NkImage::Alloc(lsWidth, lsHeight, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (!canvas.IsValid())
 			return nullptr;
 		// Init fond : couleur de fond GCT ou transparent
@@ -1011,13 +1012,13 @@ namespace nkentseu {
 
 		// Convertit en RGB si nécessaire (on gère la transparence séparément)
 		const bool hasAlpha =
-			(img.Format() == NkImagePixelFormat::NK_RGBA32 || img.Format() == NkImagePixelFormat::NK_GRAY_A16);
+			(img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 || img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16);
 		// `conv` possede l'image convertie (si conversion il y a) et vit jusqu'a la
 		// fin de la fonction ; `src` n'est qu'un pointeur d'observation.
 		const NkImage *src = &img;
 		NkImage conv;
 		if (img.Channels() != 3 && img.Channels() != 4) {
-			conv = img.Convert(NkImagePixelFormat::NK_RGB24);
+			conv = img.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 			if (!conv.IsValid())
 				return false;
 			src = &conv;

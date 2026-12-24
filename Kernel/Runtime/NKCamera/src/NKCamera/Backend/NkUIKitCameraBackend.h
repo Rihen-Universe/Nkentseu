@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkUIKitCameraBackend.h : le dorsal iOS de la capture caméra (AVFoundation, et CMMotionManager pour l'orientation).
 
 /**

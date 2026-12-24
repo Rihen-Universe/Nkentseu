@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkOpusCodec.cpp
  * @Brief   Decodeur Opus (.opus / Ogg-Opus) pour NKAudio — voir NkOpusCodec.h.
@@ -13,8 +14,8 @@
 namespace nkentseu {
 	namespace audio {
 
-		AudioSample NkOpusCodec::Decode(const uint8 *data, usize size, memory::NkAllocator *allocator) noexcept {
-			AudioSample result{};
+		NkAudioSample NkOpusCodec::Decode(const uint8 *data, usize size, memory::NkAllocator *allocator) noexcept {
+			NkAudioSample result{};
 			if (data == nullptr || size == 0)
 				return result;
 
@@ -36,7 +37,7 @@ namespace nkentseu {
 			result.frameCount = sampleCount / (usize)channels;
 			result.sampleRate = sampleRate;
 			result.channels = channels;
-			result.format = AudioFormat::OPUS;
+			result.format = NkAudioFormat::NK_AudioFormat_Opus;
 			result.mAllocator = allocator;
 			return result;
 		}

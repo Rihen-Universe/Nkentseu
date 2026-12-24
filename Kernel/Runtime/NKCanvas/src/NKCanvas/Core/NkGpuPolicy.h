@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // NkGpuPolicy.h - Cross-platform GPU selection policy utilities
 #include "NkContextDesc.h"

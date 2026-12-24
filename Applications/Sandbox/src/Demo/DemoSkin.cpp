@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // DemoSkin.cpp  — Demo skinning GPU : charge un glTF skinne et l'anime.
 //

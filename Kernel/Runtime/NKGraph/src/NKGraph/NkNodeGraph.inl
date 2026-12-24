@@ -3,7 +3,7 @@
 // @File    NkNodeGraph.inl
 // @Brief   Implantation du coeur de graphe. Incluse par NkNodeGraph.h — le module
 //          reste EN-TETE PUR tant qu'aucun consommateur ne le lie.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -26,28 +26,28 @@ namespace nkentseu {
 		} // namespace detail
 
 		inline const char *NkSocketFamilyName(NkSocketFamily f) {
-			return f == NkSocketFamily::Exec ? "execution" : "donnee";
+			return f == NkSocketFamily::NK_SocketFamily_Exec ? "execution" : "donnee";
 		}
 
 		inline const char *NkLinkErrorName(NkLinkError e) {
 			switch (e) {
-				case NkLinkError::Ok:
+				case NkLinkError::NK_LinkError_OK:
 					return "ok";
-				case NkLinkError::UnknownNode:
+				case NkLinkError::NK_LinkError_Unknown_Node:
 					return "noeud-inconnu";
-				case NkLinkError::UnknownSocket:
+				case NkLinkError::NK_LinkError_Unknown_Socket:
 					return "socket-inconnu";
-				case NkLinkError::SameNode:
+				case NkLinkError::NK_LinkError_Same_Node:
 					return "meme-noeud";
-				case NkLinkError::DirectionMismatch:
+				case NkLinkError::NK_LinkError_Direction_Mismatch:
 					return "sens-invalide";
-				case NkLinkError::TypeMismatch:
+				case NkLinkError::NK_LinkError_Type_Mismatch:
 					return "type-incompatible";
-				case NkLinkError::FamilyMismatch:
+				case NkLinkError::NK_LinkError_Family_Mismatch:
 					return "familles-incompatibles";
-				case NkLinkError::ExecOutputAlreadyBound:
+				case NkLinkError::NK_LinkError_Exec_Output_Already_Bound:
 					return "sortie-execution-deja-reliee";
-				case NkLinkError::WouldCycle:
+				case NkLinkError::NK_LinkError_Would_Cycle:
 					return "cycle";
 			}
 			return "?";
@@ -82,7 +82,7 @@ namespace nkentseu {
 			// APRES ce fichier. S'en servir ici compilerait ou non selon l'ordre
 			// des inclusions chez l'appelant, ce qui est la pire forme de
 			// dependance : elle marche jusqu'au jour ou quelqu'un reordonne.
-			inline void NombreDansTexte(NkString &s, uint32 v) {
+			inline void NumberInText(NkString &s, uint32 v) {
 				char b[16];
 				uint32 n = 0;
 				if (v == 0)
@@ -95,7 +95,7 @@ namespace nkentseu {
 					s.Append(b[n - 1 - i]);
 			}
 
-			inline void EmpreinteAvale(uint64 &h, const char *s) {
+			inline void FingerprintSwallowed(uint64 &h, const char *s) {
 				if (!s)
 					return;
 				for (const char *p = s; *p; ++p) {
@@ -114,16 +114,16 @@ namespace nkentseu {
 			//
 			// Les separateurs ne sont pas decoratifs : sans eux, {"ab","c"} et
 			// {"a","bc"} auraient la meme empreinte.
-			inline uint64 EmpreinteDeStructure(NkTypeKind kind, const NkTypeMember *m, uint32 n) {
+			inline uint64 FingerprintOfStructure(NkTypeKind kind, const NkTypeMember *m, uint32 n) {
 				uint64 h = 14695981039346656037ULL; // FNV-1a 64, decalage initial
 				char g[2] = {(char)('0' + (int)kind), 0};
-				EmpreinteAvale(h, g);
-				EmpreinteAvale(h, "|");
+				FingerprintSwallowed(h, g);
+				FingerprintSwallowed(h, "|");
 				for (uint32 i = 0; i < n; ++i) {
-					EmpreinteAvale(h, m[i].name.CStr());
-					EmpreinteAvale(h, ":");
-					EmpreinteAvale(h, m[i].type.CStr());
-					EmpreinteAvale(h, ";");
+					FingerprintSwallowed(h, m[i].name.CStr());
+					FingerprintSwallowed(h, ":");
+					FingerprintSwallowed(h, m[i].type.CStr());
+					FingerprintSwallowed(h, ";");
 				}
 				return h;
 			}
@@ -137,8 +137,8 @@ namespace nkentseu {
 			// On s'arrete au PREMIER ecart plutot que de tout lister : au-dela,
 			// les differences suivantes sont souvent des consequences du
 			// decalage, et une liste de vingt lignes se lit moins bien qu'une.
-			inline NkString DecrisDivergence(const NkVector<NkTypeMember> &a, NkTypeKind ka,
-											 const NkTypeMember *b, uint32 nb, NkTypeKind kb) {
+			inline NkString DescribeDivergence(const NkVector<NkTypeMember> &a, NkTypeKind ka,
+											 const NkTypeMember *b, uint32 count, NkTypeKind kb) {
 				NkString q;
 				if (ka != kb) {
 					q.Append("le genre differe : ");
@@ -149,11 +149,11 @@ namespace nkentseu {
 					return q;
 				}
 				const uint32 na = (uint32)a.Size();
-				const uint32 n = na < nb ? na : nb;
+				const uint32 n = na < count ? na : count;
 				for (uint32 i = 0; i < n; ++i) {
 					if (!(a[i].name == b[i].name)) {
 						q.Append("le membre ");
-						NombreDansTexte(q, i);
+						NumberInText(q, i);
 						q.Append(" s'appelle « ");
 						q.Append(a[i].name);
 						q.Append(" » ici et « ");
@@ -172,16 +172,16 @@ namespace nkentseu {
 						return q;
 					}
 				}
-				if (na != nb) {
+				if (na != count) {
 					// Le cas `Rihen::Difficulte` : meme debut, un membre en plus.
-					q.Append(na < nb ? "il manque " : "il y a en trop ");
-					NombreDansTexte(q, na < nb ? (nb - na) : (na - nb));
+					q.Append(na < count ? "il manque " : "il y a en trop ");
+					NumberInText(q, na < count ? (count - na) : (na - count));
 					q.Append(" membre(s) -- ");
-					NombreDansTexte(q, na);
+					NumberInText(q, na);
 					q.Append(" ici, ");
-					NombreDansTexte(q, nb);
+					NumberInText(q, count);
 					q.Append(" la");
-					const NkTypeMember *sup = (na < nb) ? &b[na] : &a[na < nb ? 0 : nb];
+					const NkTypeMember *sup = (na < count) ? &b[na] : &a[na < count ? 0 : count];
 					q.Append(" ; le premier en plus est « ");
 					q.Append(sup->name);
 					q.Append(" »");
@@ -197,27 +197,27 @@ namespace nkentseu {
 
 		inline const char *NkTypeKindName(NkTypeKind k) {
 			switch (k) {
-				case NkTypeKind::Leaf:
+				case NkTypeKind::NK_TypeKind_Leaf:
 					return "feuille";
-				case NkTypeKind::Enum:
+				case NkTypeKind::NK_TypeKind_Enum:
 					return "enumeration";
-				case NkTypeKind::Struct:
+				case NkTypeKind::NK_TypeKind_Struct:
 					return "structure";
-				case NkTypeKind::Union:
+				case NkTypeKind::NK_TypeKind_Union:
 					return "union";
 			}
 			return "?";
 		}
 
-		inline bool NkNodeGraph::NomQualifieValide(const char *n) {
+		inline bool NkNodeGraph::IsValidQualifiedName(const char *n) {
 			if (!n || !*n)
 				return false;
 			// Un segment : lettre ou souligne, puis lettres/chiffres/souligne.
 			// Les segments se separent par `::`. Ni segment vide, ni `::` final.
 			const char *p = n;
 			for (;;) {
-				const bool debutOk = (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_';
-				if (!debutOk)
+				const bool startOk = (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_';
+				if (!startOk)
 					return false;
 				++p;
 				while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '_')
@@ -230,26 +230,26 @@ namespace nkentseu {
 			}
 		}
 
-		inline void NkNodeGraph::SepareNomQualifie(const char *n, NkString *outEspace, NkString *outSimple) {
-			if (outEspace)
-				*outEspace = NkString("");
+		inline void NkNodeGraph::SplitQualifiedName(const char *n, NkString *outSpace, NkString *outSimple) {
+			if (outSpace)
+				*outSpace = NkString("");
 			if (outSimple)
 				*outSimple = NkString(n ? n : "");
 			if (!n)
 				return;
-			int32 dernier = -1;
+			int32 last = -1;
 			for (int32 i = 0; n[i]; ++i)
 				if (n[i] == ':' && n[i + 1] == ':')
-					dernier = i;
-			if (dernier < 0)
+					last = i;
+			if (last < 0)
 				return;
 			NkString esp, simple;
-			for (int32 i = 0; i < dernier; ++i)
+			for (int32 i = 0; i < last; ++i)
 				esp.Append(n[i]);
-			for (const char *p = n + dernier + 2; *p; ++p)
+			for (const char *p = n + last + 2; *p; ++p)
 				simple.Append(*p);
-			if (outEspace)
-				*outEspace = esp;
+			if (outSpace)
+				*outSpace = esp;
 			if (outSimple)
 				*outSimple = simple;
 		}
@@ -269,35 +269,35 @@ namespace nkentseu {
 
 		inline NkTypeId NkNodeGraph::RegisterCompositeType(const char *name, NkTypeKind kind,
 														   const NkTypeMember *members, uint32 count,
-														   NkString *outErreur) {
-			if (outErreur)
-				*outErreur = NkString("");
-			auto refuse = [&](const NkString &q) {
-				if (outErreur)
-					*outErreur = q;
+														   NkString *outError) {
+			if (outError)
+				*outError = NkString("");
+			auto rejected = [&](const NkString &q) {
+				if (outError)
+					*outError = q;
 				return NK_TYPE_INVALID;
 			};
 			if (!name || !*name)
-				return refuse(NkString("type composite sans nom"));
-			if (kind == NkTypeKind::Leaf)
-				return refuse(NkString("un type composite ne peut pas etre declare « feuille » : une feuille "
+				return rejected(NkString("type composite sans nom"));
+			if (kind == NkTypeKind::NK_TypeKind_Leaf)
+				return rejected(NkString("un type composite ne peut pas etre declare « feuille » : une feuille "
 									   "n'a pas de membres, et son nom EST sa definition"));
 
-			const uint64 emp = detail::EmpreinteDeStructure(kind, members, count);
-			const NkTypeId existant = FindType(name);
-			if (existant != NK_TYPE_INVALID) {
+			const uint64 emp = detail::FingerprintOfStructure(kind, members, count);
+			const NkTypeId existing = FindType(name);
+			if (existing != NK_TYPE_INVALID) {
 				// ⚠️ IDEMPOTENT SI IDENTIQUE, REFUS NOMME SINON. Ecraser ferait
 				// dependre le sens du graphe de l'ORDRE d'enregistrement -- deux
 				// consommateurs, deux definitions, et le dernier gagne en
 				// silence. C'est le cas `Rihen::Difficulte` de la decision.
-				const TypeDef &d = mTypeDefs[existant];
-				if (d.aEmpreinte && d.empreinte == emp)
-					return existant;
+				const TypeDef &d = mTypeDefs[existing];
+				if (d.aFingerprint && d.fingerprint == emp)
+					return existing;
 				NkString q("le type « ");
 				q.Append(name);
 				q.Append(" » est deja declare avec une AUTRE definition -- ");
-				q.Append(detail::DecrisDivergence(d.members, d.kind, members, count, kind));
-				return refuse(q);
+				q.Append(detail::DescribeDivergence(d.members, d.kind, members, count, kind));
+				return rejected(q);
 			}
 
 			if (mTypeNames.Empty())
@@ -309,21 +309,21 @@ namespace nkentseu {
 			d.kind = kind;
 			for (uint32 i = 0; i < count; ++i)
 				d.members.PushBack(members[i]);
-			d.empreinte = emp;
-			d.aEmpreinte = true;
+			d.fingerprint = emp;
+			d.aFingerprint = true;
 			mTypeDefs.PushBack(d);
 			return (NkTypeId)(mTypeNames.Size() - 1);
 		}
 
 		inline NkTypeKind NkNodeGraph::TypeKind(NkTypeId t) const {
-			return t < (NkTypeId)mTypeDefs.Size() ? mTypeDefs[t].kind : NkTypeKind::Leaf;
+			return t < (NkTypeId)mTypeDefs.Size() ? mTypeDefs[t].kind : NkTypeKind::NK_TypeKind_Leaf;
 		}
 
 		inline bool NkNodeGraph::TypeFingerprint(NkTypeId t, uint64 *out) const {
-			if (t >= (NkTypeId)mTypeDefs.Size() || !mTypeDefs[t].aEmpreinte)
+			if (t >= (NkTypeId)mTypeDefs.Size() || !mTypeDefs[t].aFingerprint)
 				return false; // FEUILLE : pas d'empreinte. Pas une empreinte nulle.
 			if (out)
-				*out = mTypeDefs[t].empreinte;
+				*out = mTypeDefs[t].fingerprint;
 			return true;
 		}
 
@@ -465,7 +465,7 @@ namespace nkentseu {
 		//
 		// ⚠️ CE FICHIER A PORTE LE CONTRAIRE PENDANT UNE JOURNEE, et la trace
 		// reste ici parce qu'elle explique le code qu'on lit. Le 23/08 au matin,
-		// ce parcours et `TopoSort` ne suivaient QUE la famille `Data`, pour
+		// ce parcours et `TopoSort` ne suivaient QUE la famille `NK_SocketFamily_Data`, pour
 		// qu'un rebouclage d'execution devienne exprimable. ❌ RETIRE le 23/08
 		// au soir par Rodolf : « l'acyclicite reste UNIVERSELLE ».
 		//
@@ -499,7 +499,7 @@ namespace nkentseu {
 			// retiree entre-temps.
 			const NkNode *n = Find(l.fromNode);
 			if (!n || l.fromSocket < 0 || l.fromSocket >= (int32)n->sockets.Size())
-				return NkSocketFamily::Data;
+				return NkSocketFamily::NK_SocketFamily_Data;
 			return n->sockets[(uint32)l.fromSocket].family;
 		}
 
@@ -542,52 +542,52 @@ namespace nkentseu {
 			NkNode *a = Find(from);
 			NkNode *b = Find(to);
 			if (!a || !b)
-				return NkLinkError::UnknownNode;
+				return NkLinkError::NK_LinkError_Unknown_Node;
 			if (from == to)
-				return NkLinkError::SameNode;
-			const int32 si = a->FindSocket(fromSocket, NkSocketDir::Output);
-			const int32 di = b->FindSocket(toSocket, NkSocketDir::Input);
+				return NkLinkError::NK_LinkError_Same_Node;
+			const int32 cond = a->FindSocket(fromSocket, NkSocketDir::NK_SocketDir_Output);
+			const int32 di = b->FindSocket(toSocket, NkSocketDir::NK_SocketDir_Input);
 			// Un socket cherche dans la MAUVAISE direction est introuvable ; on
 			// distingue tout de meme les deux cas, parce que « ce socket n'existe
 			// pas » et « vous branchez une entree sur une entree » ne se corrigent
 			// pas de la meme facon.
-			if (si < 0 || di < 0) {
-				const bool aHasIn = a->FindSocket(fromSocket, NkSocketDir::Input) >= 0;
-				const bool bHasOut = b->FindSocket(toSocket, NkSocketDir::Output) >= 0;
+			if (cond < 0 || di < 0) {
+				const bool aHasIn = a->FindSocket(fromSocket, NkSocketDir::NK_SocketDir_Input) >= 0;
+				const bool bHasOut = b->FindSocket(toSocket, NkSocketDir::NK_SocketDir_Output) >= 0;
 				if (aHasIn || bHasOut)
-					return NkLinkError::DirectionMismatch;
-				return NkLinkError::UnknownSocket;
+					return NkLinkError::NK_LinkError_Direction_Mismatch;
+				return NkLinkError::NK_LinkError_Unknown_Socket;
 			}
 			// ── LA FAMILLE SE COMPARE **AVANT** LE TYPE ──────────────────────
 			// ⚠️ L'ORDRE EST LA MOITIE DE LA REGLE. Deux prises de familles
 			// differentes portent tres souvent le MEME type -- dans le banc,
 			// « apres » (exec) et « valeur » (donnee) sont toutes deux `reel`.
-			// Comparer les types d'abord rendrait `Ok` sur un croisement, ou,
-			// si les types differaient, rendrait `TypeMismatch` : l'auteur
+			// Comparer les types d'abord rendrait `NK_LinkError_OK` sur un croisement, ou,
+			// si les types differaient, rendrait `NK_LinkError_Type_Mismatch` : l'auteur
 			// chercherait une conversion, et il n'y en a pas a trouver.
-			const NkSocketFamily fa = a->sockets[(uint32)si].family;
+			const NkSocketFamily fa = a->sockets[(uint32)cond].family;
 			const NkSocketFamily fb = b->sockets[(uint32)di].family;
 			if (fa != fb)
-				return NkLinkError::FamilyMismatch;
+				return NkLinkError::NK_LinkError_Family_Mismatch;
 
 			// ⚠️ UN FIL D'EXECUTION NE TRANSPORTE RIEN, donc son type ne veut rien
 			// dire et on ne le compare pas. Le comparer imposerait aux auteurs de
 			// donner le meme type bidon a toutes les prises d'execution du
 			// catalogue -- une contrainte inventee, que rien ne justifierait.
-			if (fa == NkSocketFamily::Data &&
-				!Accepts(b->sockets[(uint32)di].type, a->sockets[(uint32)si].type))
-				return NkLinkError::TypeMismatch;
+			if (fa == NkSocketFamily::NK_SocketFamily_Data &&
+				!Accepts(b->sockets[(uint32)di].type, a->sockets[(uint32)cond].type))
+				return NkLinkError::NK_LinkError_Type_Mismatch;
 
 			// ── ACYCLICITE : UNIVERSELLE, SANS EXCEPTION ──────────────────
 			// 🔴 AUCUNE CONDITION DE FAMILLE ICI. Cette ligne a porte
-			// `fa == NkSocketFamily::Data &&` pendant une journee ; le voir
+			// `fa == NkSocketFamily::NK_SocketFamily_Data &&` pendant une journee ; le voir
 			// revenir, c'est voir revenir l'exception. Pourquoi elle est partie :
 			// voir le pave devant `LinkFamily`, plus haut dans ce fichier.
 			//
 			// 📌 ET LA DEFENSE REDONDANTE A DISPARU AVEC L'EXCEPTION -- c'est
 			// le gain qu'on n'attendait pas, et il vaut d'etre ecrit.
 			//
-			// L'exemption s'ecrivait a DEUX endroits : ce `fa == Data &&`, et le
+			// L'exemption s'ecrivait a DEUX endroits : ce `fa == NK_SocketFamily_Data &&`, et le
 			// filtre de famille dans le parcours de `WouldCreateCycle`. DEUX
 			// encodages de la MEME regle, donc chacun invisible a une mutation a
 			// un seul defaut : M36 retirait le premier et SURVIVAIT, parce que le
@@ -599,7 +599,7 @@ namespace nkentseu {
 			// desormais SEULES. Une regle sans exception se mesure aussi plus
 			// simplement que la meme regle avec une exception ecrite deux fois.
 			if (WouldCreateCycle(from, to))
-				return NkLinkError::WouldCycle;
+				return NkLinkError::NK_LinkError_Would_Cycle;
 
 			// ── ARITE DE SORTIE ──────────────────────────────────────────────
 			// DONNEE : autant de liens qu'on veut, une valeur se lit partout.
@@ -607,16 +607,16 @@ namespace nkentseu {
 			// suites seraient un branchement, et un branchement est un NOEUD, pas
 			// un cablage ; l'accepter en silence rendrait l'ordre d'execution
 			// dependant de l'ordre d'insertion des liens.
-			if (fa == NkSocketFamily::Exec)
+			if (fa == NkSocketFamily::NK_SocketFamily_Exec)
 				for (uint32 i = 0; i < (uint32)mLinks.Size(); ++i)
-					if (mLinks[i].alive && mLinks[i].fromNode == from && mLinks[i].fromSocket == si)
-						return NkLinkError::ExecOutputAlreadyBound;
+					if (mLinks[i].alive && mLinks[i].fromNode == from && mLinks[i].fromSocket == cond)
+						return NkLinkError::NK_LinkError_Exec_Output_Already_Bound;
 
 			// ── ARITE D'ENTREE ───────────────────────────────────────────────
 			// DONNEE : une seule source, l'ancienne est remplacee -- inchange.
 			// EXECUTION : PLUSIEURS sources tiennent. Dix chemins peuvent mener
 			// au meme noeud, et remplacer serait perdre neuf branches sans un mot.
-			if (fb == NkSocketFamily::Data)
+			if (fb == NkSocketFamily::NK_SocketFamily_Data)
 				for (uint32 i = 0; i < (uint32)mLinks.Size(); ++i)
 					if (mLinks[i].alive && mLinks[i].toNode == to && mLinks[i].toSocket == di)
 						mLinks[i].alive = false;
@@ -624,14 +624,14 @@ namespace nkentseu {
 			NkLink l;
 			l.id = mNextLink++;
 			l.fromNode = from;
-			l.fromSocket = si;
+			l.fromSocket = cond;
 			l.toNode = to;
 			l.toSocket = di;
 			l.alive = true;
 			mLinks.PushBack(l);
 			if (outId)
 				*outId = l.id;
-			return NkLinkError::Ok;
+			return NkLinkError::NK_LinkError_OK;
 		}
 
 		// ── QUALIFIER UN LIEN ───────────────────────────────────────────────────
@@ -641,14 +641,14 @@ namespace nkentseu {
 		// il existait deja, et servait les proprietes de noeud et les defauts de
 		// prise depuis le debut. Un second mecanisme aurait diverge du premier au
 		// premier changement de format.
-		inline NkLink *NkNodeGraph::TrouveLien(NkLinkId id) {
+		inline NkLink *NkNodeGraph::FindLink(NkLinkId id) {
 			for (uint32 i = 0; i < (uint32)mLinks.Size(); ++i)
 				if (mLinks[i].alive && mLinks[i].id == id)
 					return &mLinks[i];
 			return nullptr;
 		}
 
-		inline const NkLink *NkNodeGraph::TrouveLien(NkLinkId id) const {
+		inline const NkLink *NkNodeGraph::FindLink(NkLinkId id) const {
 			for (uint32 i = 0; i < (uint32)mLinks.Size(); ++i)
 				if (mLinks[i].alive && mLinks[i].id == id)
 					return &mLinks[i];
@@ -656,7 +656,7 @@ namespace nkentseu {
 		}
 
 		inline bool NkNodeGraph::SetLinkProp(NkLinkId id, const char *name, const NkGraphValue &v) {
-			NkLink *l = TrouveLien(id);
+			NkLink *l = FindLink(id);
 			if (!l || !name || !*name)
 				return false;
 			for (uint32 i = 0; i < (uint32)l->props.Size(); ++i)
@@ -672,7 +672,7 @@ namespace nkentseu {
 		}
 
 		inline const NkGraphValue *NkNodeGraph::FindLinkProp(NkLinkId id, const char *name) const {
-			const NkLink *l = TrouveLien(id);
+			const NkLink *l = FindLink(id);
 			if (!l || !name)
 				return nullptr;
 			for (uint32 i = 0; i < (uint32)l->props.Size(); ++i)
@@ -682,7 +682,7 @@ namespace nkentseu {
 		}
 
 		inline bool NkNodeGraph::RemoveLinkProp(NkLinkId id, const char *name) {
-			NkLink *l = TrouveLien(id);
+			NkLink *l = FindLink(id);
 			if (!l || !name)
 				return false;
 			for (uint32 i = 0; i < (uint32)l->props.Size(); ++i)
@@ -696,20 +696,20 @@ namespace nkentseu {
 		}
 
 		inline uint32 NkNodeGraph::LinkPropCount(NkLinkId id) const {
-			const NkLink *l = TrouveLien(id);
+			const NkLink *l = FindLink(id);
 			return l ? (uint32)l->props.Size() : 0;
 		}
 
-		inline bool NkNodeGraph::SetLinkSubgraph(NkLinkId id, const char *nomGraphe) {
-			NkLink *l = TrouveLien(id);
+		inline bool NkNodeGraph::SetLinkSubgraph(NkLinkId id, const char *nameGraph) {
+			NkLink *l = FindLink(id);
 			if (!l)
 				return false;
-			l->subgraph = NkString(nomGraphe ? nomGraphe : "");
+			l->subgraph = NkString(nameGraph ? nameGraph : "");
 			return true;
 		}
 
 		inline const NkString *NkNodeGraph::LinkSubgraph(NkLinkId id) const {
-			const NkLink *l = TrouveLien(id);
+			const NkLink *l = FindLink(id);
 			// ⚠️ `nullptr` = LE LIEN N'EXISTE PAS ; chaine vide = il existe et n'a
 			// pas de condition. Deux etats, deux reponses -- regle 3.
 			return l ? &l->subgraph : nullptr;
@@ -905,29 +905,29 @@ namespace nkentseu {
 		// ── VALIDATION ──────────────────────────────────────────────────────────
 		inline const char *NkGraphIssueName(NkGraphIssue i) {
 			switch (i) {
-				case NkGraphIssue::Ok:
+				case NkGraphIssue::NK_GraphIssue_OK:
 					return "ok";
-				case NkGraphIssue::LinkUnknownNode:
+				case NkGraphIssue::NK_GraphIssue_Link_Unknown_Node:
 					return "lien-noeud-inconnu";
-				case NkGraphIssue::LinkSocketOutOfRange:
+				case NkGraphIssue::NK_GraphIssue_Link_Socket_Out_Of_Range:
 					return "lien-socket-hors-bornes";
-				case NkGraphIssue::LinkDirection:
+				case NkGraphIssue::NK_GraphIssue_Link_Direction:
 					return "lien-sens-invalide";
-				case NkGraphIssue::LinkTypeMismatch:
+				case NkGraphIssue::NK_GraphIssue_Link_Type_Mismatch:
 					return "lien-type-incompatible";
-				case NkGraphIssue::LinkDuplicateTarget:
+				case NkGraphIssue::NK_GraphIssue_Link_Duplicate_Target:
 					return "lien-entree-doublee";
-				case NkGraphIssue::Cycle:
+				case NkGraphIssue::NK_GraphIssue_Cycle:
 					return "cycle";
-				case NkGraphIssue::SocketUnknownType:
+				case NkGraphIssue::NK_GraphIssue_Socket_Unknown_Type:
 					return "socket-type-inconnu";
-				case NkGraphIssue::DefaultTypeMismatch:
+				case NkGraphIssue::NK_GraphIssue_Default_Type_Mismatch:
 					return "defaut-type-different";
-				case NkGraphIssue::PropUnknownType:
+				case NkGraphIssue::NK_GraphIssue_Prop_Unknown_Type:
 					return "propriete-type-inconnu";
-				case NkGraphIssue::LinkFamilyMismatch:
+				case NkGraphIssue::NK_GraphIssue_Link_Family_Mismatch:
 					return "lien-famille-incompatible";
-				case NkGraphIssue::ExecOutputDuplicate:
+				case NkGraphIssue::NK_GraphIssue_Exec_Output_Duplicate:
 					return "lien-sortie-exec-doublee";
 			}
 			return "?";
@@ -958,18 +958,18 @@ namespace nkentseu {
 				for (uint32 k = 0; k < (uint32)n.sockets.Size(); ++k) {
 					const NkSocket &sk = n.sockets[k];
 					if (!typeKnown(sk.type))
-						add(NkGraphIssue::SocketUnknownType, n.id, 0, sk.name);
+						add(NkGraphIssue::NK_GraphIssue_Socket_Unknown_Type, n.id, 0, sk.name);
 					// ⚠️ Le defaut porte SON type, et il doit etre celui de la
 					// prise. Sans ce controle, un fichier peut poser un defaut de
 					// type « shader » sur une prise « couleur » : le compilateur
 					// lirait une valeur du mauvais genre et rendrait quelque chose
 					// de plausible, ce qui est pire qu'une erreur.
 					if (sk.defaultValue.IsSet() && sk.defaultValue.type != sk.type)
-						add(NkGraphIssue::DefaultTypeMismatch, n.id, 0, sk.name);
+						add(NkGraphIssue::NK_GraphIssue_Default_Type_Mismatch, n.id, 0, sk.name);
 				}
 				for (uint32 k = 0; k < (uint32)n.props.Size(); ++k)
 					if (n.props[k].value.IsSet() && !typeKnown(n.props[k].value.type))
-						add(NkGraphIssue::PropUnknownType, n.id, 0, n.props[k].name);
+						add(NkGraphIssue::NK_GraphIssue_Prop_Unknown_Type, n.id, 0, n.props[k].name);
 			}
 
 			// ── les liens ───────────────────────────────────────────────────
@@ -980,18 +980,18 @@ namespace nkentseu {
 				const NkNode *a = Find(l.fromNode);
 				const NkNode *b = Find(l.toNode);
 				if (!a || !b) {
-					add(NkGraphIssue::LinkUnknownNode, !a ? l.fromNode : l.toNode, l.id, NkString(""));
+					add(NkGraphIssue::NK_GraphIssue_Link_Unknown_Node, !a ? l.fromNode : l.toNode, l.id, NkString(""));
 					continue;
 				}
 				if (l.fromSocket < 0 || (uint32)l.fromSocket >= (uint32)a->sockets.Size() || l.toSocket < 0 ||
 					(uint32)l.toSocket >= (uint32)b->sockets.Size()) {
-					add(NkGraphIssue::LinkSocketOutOfRange, l.toNode, l.id, NkString(""));
+					add(NkGraphIssue::NK_GraphIssue_Link_Socket_Out_Of_Range, l.toNode, l.id, NkString(""));
 					continue;
 				}
 				const NkSocket &sa = a->sockets[(uint32)l.fromSocket];
 				const NkSocket &sb = b->sockets[(uint32)l.toSocket];
-				if (sa.dir != NkSocketDir::Output || sb.dir != NkSocketDir::Input) {
-					add(NkGraphIssue::LinkDirection, l.toNode, l.id, NkString(""));
+				if (sa.dir != NkSocketDir::NK_SocketDir_Output || sb.dir != NkSocketDir::NK_SocketDir_Input) {
+					add(NkGraphIssue::NK_GraphIssue_Link_Direction, l.toNode, l.id, NkString(""));
 					continue;
 				}
 				// ⚠️ G1 (2026-10-01, document 01 d'UnkenyEditor) : VALIDATE CONNAIT LA
@@ -1002,32 +1002,32 @@ namespace nkentseu {
 				// avec de faux diagnostics. Les arites sont INVERSEES : une entree de
 				// donnees n'a qu'une source ; une SORTIE d'execution n'a qu'une suite.
 				if (sa.family != sb.family) {
-					add(NkGraphIssue::LinkFamilyMismatch, l.toNode, l.id, sb.name);
+					add(NkGraphIssue::NK_GraphIssue_Link_Family_Mismatch, l.toNode, l.id, sb.name);
 					continue;
 				}
-				if (sa.family == NkSocketFamily::Exec) {
+				if (sa.family == NkSocketFamily::NK_SocketFamily_Exec) {
 					for (uint32 k = i + 1; k < (uint32)mLinks.Size(); ++k)
 						if (mLinks[k].alive && mLinks[k].fromNode == l.fromNode && mLinks[k].fromSocket == l.fromSocket) {
-							add(NkGraphIssue::ExecOutputDuplicate, l.fromNode, mLinks[k].id, sa.name);
+							add(NkGraphIssue::NK_GraphIssue_Exec_Output_Duplicate, l.fromNode, mLinks[k].id, sa.name);
 							break;
 						}
 					continue;
 				}
 				if (!Accepts(sb.type, sa.type))
-					add(NkGraphIssue::LinkTypeMismatch, l.toNode, l.id, sb.name);
+					add(NkGraphIssue::NK_GraphIssue_Link_Type_Mismatch, l.toNode, l.id, sb.name);
 
 				// Une entree n'accepte qu'UNE source. `Connect` le garantit ; un
 				// fichier, non. Sans ce controle le graphe s'evaluerait avec celle
 				// des deux que l'ordre d'iteration a rencontree en premier.
 				for (uint32 k = i + 1; k < (uint32)mLinks.Size(); ++k)
 					if (mLinks[k].alive && mLinks[k].toNode == l.toNode && mLinks[k].toSocket == l.toSocket) {
-						add(NkGraphIssue::LinkDuplicateTarget, l.toNode, mLinks[k].id, sb.name);
+						add(NkGraphIssue::NK_GraphIssue_Link_Duplicate_Target, l.toNode, mLinks[k].id, sb.name);
 						break;
 					}
 			}
 
 			if (HasCycle())
-				add(NkGraphIssue::Cycle, NK_NODE_INVALID, 0, NkString(""));
+				add(NkGraphIssue::NK_GraphIssue_Cycle, NK_NODE_INVALID, 0, NkString(""));
 
 			return (uint32)out.Size();
 		}

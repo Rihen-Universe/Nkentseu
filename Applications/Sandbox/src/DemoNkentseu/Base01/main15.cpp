@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // ============================================================================
 // Sandbox/src/main15.cpp
 // Software-only context + software colorization.

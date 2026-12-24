@@ -1,27 +1,21 @@
 // =============================================================================
-// NKMedia/Codecs/Video/AV1/NkAv1Decoder.h
-// -----------------------------------------------------------------------------
-// Décodeur AV1 FROM SCRATCH (spec "AV1 Bitstream & Decoding Process Specification",
-// AOMedia). Écrit à la main depuis la spécification — ZÉRO code dav1d/libaom/ffmpeg
-// importé (ces outils = oracle de test uniquement). AV1 descend directement de VP9
-// (arbre de partition récursif, DPB/refs, transformées) mais remplace le bool coder
-// par un décodeur ARITHMÉTIQUE MULTI-SYMBOLE à CDF adaptatif (§8.2).
-//
-// MEGA-CHANTIER, construit brique par brique (comme VP8/VP9/HEVC de ce module) :
-//   Briques 1-2 : OBU parsing (§5.2-5.6) + SYMBOL DECODER CDF (§8.2).
-//   Briques 3-4 : Sequence/Frame headers + partition tree + modes intra +
-//     coefficients + transformées inverses + déblocage — BIT-EXACT (keyframes).
-//   Briques INTER (2026-07-28) : frame header inter (§5.9), pile de MV (§7.10),
-//     champ de MV temporel (§7.9), modes inter single/compound (§5.11),
-//     compensation de mouvement 8-tap + compound average/distance/wedge/diffwtd +
-//     inter-intra + OBMC + warp local/global (§7.11.3), var-tx inter, CDEF (§7.15),
-//     DPB 8 slots + CDF persistantes -> NkAv1StreamDecoder, BIT-EXACT (voir rapport).
-//   Restes (refus propre) : palette, intrabc, loop restoration, superres,
-//     film grain, 10/12-bit, 4:4:4/4:2:2, monochrome.
-// Zero-STL strict (NkVector / NKMemory / NkMath). Namespace nkentseu::media.
-//
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt.
 // =============================================================================
+
+/**
+ * @file NkAv1Decoder.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le décodeur AV1 écrit d'après la spécification AOMedia : OBU, en-têtes de séquence et de trame, groupes de
+ *        tuiles, trames clés (NkAv1Decoder) et flux complet avec trames inter (NkAv1StreamDecoder).
+ * @ingroup MediaModule
+ * @note Aucun code dav1d, libaom ni ffmpeg importé ; ces outils servent d'oracle de test. AV1 reprend la structure de
+ *       VP9 mais remplace le codeur booléen par un décodeur arithmétique multi-symbole (§8.2). Fait : OBU, décodeur de
+ *       symboles, en-têtes, partitions, modes intra, coefficients, transformées, déblocage (trames clés au bit près),
+ *       puis les trames inter (pile et champ de vecteurs, modes simples et composés, compensation 8 taps, OBMC,
+ *       déformations, CDEF, DPB de 8 emplacements). Refusés proprement : palette, intrabc, restauration de boucle,
+ *       superres, film grain, 10 et 12 bits, 4:4:4, 4:2:2, monochrome.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -31,30 +25,42 @@ namespace nkentseu {
 	namespace media {
 
 		// --- Types d'OBU (§6.2.2, Table "obu_type"). ---
+		/**
+		 * @brief Le type d'un OBU (§6.2.2).
+		 * @ingroup MediaModule
+		 */
 		enum NkAv1ObuType : nk_int32 {
-			kAv1ObuReserved0 = 0,
-			kAv1ObuSequenceHeader = 1,
-			kAv1ObuTemporalDelimiter = 2,
-			kAv1ObuFrameHeader = 3,
-			kAv1ObuTileGroup = 4,
-			kAv1ObuMetadata = 5,
-			kAv1ObuFrame = 6, // frame_header + tile_group combinés
-			kAv1ObuRedundantFrameHeader = 7,
-			kAv1ObuTileList = 8,
-			kAv1ObuPadding = 15
+			NK_Av1ObuType_Reserved_0 = 0,
+			NK_Av1ObuType_Sequence_Header = 1,
+			NK_Av1ObuType_Temporal_Delimiter = 2,
+			NK_Av1ObuType_Frame_Header = 3,
+			NK_Av1ObuType_Tile_Group = 4,
+			NK_Av1ObuType_Metadata = 5,
+			NK_Av1ObuType_Frame = 6, // frame_header + tile_group combinés
+			NK_Av1ObuType_Redundant_Frame_Header = 7,
+			NK_Av1ObuType_Tile_List = 8,
+			NK_Av1ObuType_Padding = 15
 		};
 
 		// --- Types de trame (frame_type, §6.8.2). ---
+		/**
+		 * @brief Le type d'une trame (frame_type, §6.8.2).
+		 * @ingroup MediaModule
+		 */
 		enum NkAv1FrameType : nk_int32 {
-			kAv1KeyFrame = 0,
-			kAv1InterFrame = 1,
-			kAv1IntraOnlyFrame = 2,
-			kAv1SwitchFrame = 3
+			NK_Av1FrameType_Key_Frame = 0,
+			NK_Av1FrameType_Inter_Frame = 1,
+			NK_Av1FrameType_Intra_Only_Frame = 2,
+			NK_Av1FrameType_Switch_Frame = 3
 		};
 
 		// En-tête d'un OBU (§5.3.2 obu_header + §5.3.1 taille LEB128).
+		/**
+		 * @brief L'en-tête d'un OBU (§5.3) et la position de sa charge utile.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1ObuHeader {
-				NkAv1ObuType type = kAv1ObuReserved0;
+				NkAv1ObuType type = NK_Av1ObuType_Reserved_0;
 				bool hasSizeField = false;
 				bool hasExtension = false;
 				int32 temporalId = 0;
@@ -65,6 +71,10 @@ namespace nkentseu {
 		};
 
 		// --- Sequence Header OBU (§5.5). Champs nécessaires au décodage. ---
+		/**
+		 * @brief Les champs de l'en-tête de séquence (§5.5) utiles au décodage.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1SequenceHeader {
 				int32 seqProfile = 0;               // 0..2
 				bool stillPicture = false;
@@ -125,6 +135,10 @@ namespace nkentseu {
 		};
 
 		// --- Loop filter / quantization / segmentation / CDEF / LR / tiles (frame hdr). ---
+		/**
+		 * @brief Le découpage en tuiles d'une trame (tile_info) : colonnes et rangées, en unités MI de 4 pixels.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1TileInfo {
 				int32 tileColsLog2 = 0;
 				int32 tileRowsLog2 = 0;
@@ -137,6 +151,10 @@ namespace nkentseu {
 				bool uniformTileSpacing = true;
 		};
 
+		/**
+		 * @brief Les paramètres de quantification d'une trame.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1QuantParams {
 				int32 baseQIdx = 0;
 				int32 deltaQYDc = 0;
@@ -148,6 +166,10 @@ namespace nkentseu {
 				int32 qmY = 0, qmU = 0, qmV = 0;
 		};
 
+		/**
+		 * @brief Les paramètres de segmentation d'une trame (8 segments, 8 caractéristiques).
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1SegmentationParams {
 				bool enabled = false;
 				bool updateMap = false;
@@ -159,6 +181,10 @@ namespace nkentseu {
 				bool preSkipSegidPresent = false;
 		};
 
+		/**
+		 * @brief Les paramètres du filtre de déblocage : niveaux, netteté, deltas par référence et par mode.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1LoopFilterParams {
 				int32 level[4] = {0, 0, 0, 0}; // [0]=Y vert, [1]=Y horz, [2]=U, [3]=V
 				int32 sharpness = 0;
@@ -167,6 +193,10 @@ namespace nkentseu {
 				int32 modeDeltas[2] = {0, 0};
 		};
 
+		/**
+		 * @brief Les paramètres du filtre CDEF : amortissement et forces primaires et secondaires.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1CdefParams {
 				int32 dampingMinus3 = 0;
 				int32 bits = 0; // cdef_bits
@@ -176,6 +206,10 @@ namespace nkentseu {
 				int32 uvSecStrength[8] = {0};
 		};
 
+		/**
+		 * @brief Les paramètres de restauration de boucle, lus mais refusés au décodage s'ils sont actifs.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1LrParams {
 				int32 frameRestorationType[3] = {0, 0, 0}; // RESTORE_NONE=0
 				int32 loopRestorationSize[3] = {0, 0, 0};
@@ -183,12 +217,17 @@ namespace nkentseu {
 		};
 
 		// --- Frame header (§5.9) — keyframes intra + trames INTER (§5.9 complet). ---
+		/**
+		 * @brief L'en-tête de trame (§5.9), avec ses paramètres de quantification, de segmentation, de filtres et de
+		 *        tuiles.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1FrameHeader {
 				bool showExistingFrame = false;
 				int32 frameToShow = 0;
 				bool frameIsIntra = true;
 
-				int32 frameType = kAv1KeyFrame;
+				int32 frameType = NK_Av1FrameType_Key_Frame;
 				bool showFrame = true;
 				bool showableFrame = false;
 				bool errorResilientMode = false;
@@ -259,6 +298,10 @@ namespace nkentseu {
 		};
 
 		// Image décodée (I420 8-bit ; strides = largeurs de plan).
+		/**
+		 * @brief Une image décodée en I420 8 bits ; les pas valent les largeurs des plans.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1Image {
 				NkVector<nk_uint8> y, u, v;
 				int32 width = 0, height = 0;
@@ -268,6 +311,11 @@ namespace nkentseu {
 		};
 
 		// Statistiques de parse (diagnostic — briques structurelles).
+		/**
+		 * @brief Les statistiques de lecture, pour le diagnostic : OBU par type, tuiles, superblocs, feuilles de
+		 *        partition, octets consommés, dépassement.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1ParseStats {
 				int32 obuCount = 0;
 				int32 tdCount = 0;
@@ -286,6 +334,11 @@ namespace nkentseu {
 
 		// Emplacement (offset + taille) de la donnée compressée d'une tile dans la
 		// charge du tile group (entrée du décodeur de symboles).
+		/**
+		 * @brief La position et la taille de la donnée d'une tuile dans la charge de son groupe, avec son numéro, sa
+		 *        rangée et sa colonne.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1TileEntry {
 				usize offset = 0; // offset (octets) dans la charge du tile group
 				usize size = 0;   // taille (octets) de la donnée de tile
@@ -294,27 +347,68 @@ namespace nkentseu {
 				int32 tileCol = 0;
 		};
 
+		/**
+		 * @brief Les fonctions statiques de lecture d'AV1 et le décodage d'une trame clé isolée ; pour un flux avec
+		 *        trames inter, voir NkAv1StreamDecoder.
+		 * @ingroup MediaModule
+		 */
 		struct NkAv1Decoder {
 			public:
 				// Parse un en-tête OBU (§5.3). `data`/`size` pointent sur le début d'un OBU.
 				// Renvoie false si le buffer est trop court / réservé invalide. `out.payloadOffset`
 				// et `out.payloadSize` délimitent la charge utile ; le prochain OBU commence à
 				// `out.payloadOffset + out.payloadSize` (si hasSizeField ; sinon jusqu'à la fin).
+				/**
+				 * @brief Lit l'en-tête d'un OBU (§5.3) ; l'OBU suivant commence à payloadOffset + payloadSize.
+				 * @param data Le début de l'OBU.
+				 * @param size Les octets disponibles.
+				 * @param out L'en-tête ; sans champ de taille, la charge va jusqu'à la fin du tampon.
+				 * @return false si le tampon est vide ou trop court pour l'extension, si le bit interdit vaut 1, si la
+				 *         taille leb128 est illisible ou si la charge déborde du tampon.
+				 */
 				static bool ParseObuHeader(const uint8 *data, usize size, NkAv1ObuHeader &out);
 
 				// Parcourt TOUS les OBU d'une "temporal unit" (une trame IVF), remplit les
 				// statistiques et parse structurellement seq/frame headers. `seqOut` reçoit le
 				// dernier sequence header vu (persistant pour le flux). Renvoie false si un OBU
 				// déborde. Ne reconstruit AUCUN pixel (brique structurelle).
+				/**
+				 * @brief Parcourt tous les OBU d'une unité temporelle (une trame IVF), compte-les et lit les en-têtes,
+				 *        sans reconstruire de pixels.
+				 * @param data L'unité temporelle.
+				 * @param size Sa taille en octets.
+				 * @param seqOut Le dernier en-tête de séquence vu ; à garder d'une unité à l'autre.
+				 * @param frameOut Le dernier en-tête de trame lu.
+				 * @param stats Les statistiques, cumulées.
+				 * @return false si un OBU est illisible ou déborde (stats.overran passe alors à vrai).
+				 */
 				static bool ParseTemporalUnit(const uint8 *data, usize size, NkAv1SequenceHeader &seqOut,
 											  NkAv1FrameHeader &frameOut, NkAv1ParseStats &stats);
 
 				// Parse un Sequence Header OBU (§5.5). `data`/`size` = charge utile de l'OBU.
+				/**
+				 * @brief Lit un en-tête de séquence (§5.5).
+				 * @param data La charge utile de l'OBU.
+				 * @param size Sa taille en octets.
+				 * @param out L'en-tête lu.
+				 * @return false si la lecture dépasse la charge.
+				 */
 				static bool ParseSequenceHeader(const uint8 *data, usize size, NkAv1SequenceHeader &out);
 
 				// Parse le frame header (§5.9) contenu dans un OBU_FRAME ou OBU_FRAME_HEADER.
 				// `seq` = sequence header courant. Remplit `out` (dont headerEndByte = offset,
 				// en octets alignés, où débute la donnée de tiles pour un OBU_FRAME).
+				/**
+				 * @brief Lit l'en-tête d'une trame intra (clé ou intra-only), ou d'un « show existing », dans un
+				 *        OBU_FRAME ou OBU_FRAME_HEADER.
+				 * @param data La charge utile de l'OBU.
+				 * @param size Sa taille en octets.
+				 * @param seq L'en-tête de séquence courant.
+				 * @param out L'en-tête lu ; headerEndByte donne où commencent les tuiles dans un OBU_FRAME.
+				 * @return false si seq n'est pas valide, si la trame est inter, ou si la lecture déborde.
+				 * @note Cette fonction statique s'arrête sur les trames inter ; NkAv1StreamDecoder lit leur en-tête
+				 *       complet.
+				 */
 				static bool ParseFrameHeader(const uint8 *data, usize size, const NkAv1SequenceHeader &seq,
 											 NkAv1FrameHeader &out);
 
@@ -325,15 +419,43 @@ namespace nkentseu {
 				// restante). Renvoie false si les tailles ne partitionnent pas EXACTEMENT la
 				// charge. C'est la porte d'entrée du décodeur de symboles (une init_symbol
 				// par tile). Vérifiable structurellement.
+				/**
+				 * @brief Lit un groupe de tuiles (§5.11.1) : tg_start, tg_end et la position de chaque tuile dans la
+				 *        charge, une init_symbol par tuile.
+				 * @param data La charge du groupe (pour un OBU_FRAME : la charge à partir de headerEndByte).
+				 * @param size Sa taille en octets.
+				 * @param fh L'en-tête de la trame.
+				 * @param tilesOut Les tuiles trouvées.
+				 * @param tgStart La première tuile du groupe.
+				 * @param tgEnd La dernière tuile du groupe.
+				 * @return false si la trame n'a aucune tuile, si la lecture déborde, ou si les tailles ne partitionnent
+				 *         pas exactement la charge.
+				 */
 				static bool ParseTileGroup(const uint8 *data, usize size, const NkAv1FrameHeader &fh,
 										   NkVector<NkAv1TileEntry> &tilesOut, int32 &tgStart, int32 &tgEnd);
 
 				// Décode une trame CLÉ intra en pixels (foundations — voir .cpp pour l'état réel
 				// de bit-exactitude). `data`/`size` = OBU_FRAME (ou séquence complète d'OBU d'une
 				// TU). Renvoie false si non supporté / erreur. Brique en cours.
+				/**
+				 * @brief Décode en pixels une trame clé isolée, donnée par ses OBU (en-tête de séquence et OBU_FRAME).
+				 * @param data Les OBU de l'unité temporelle.
+				 * @param size Leur taille en octets.
+				 * @param out L'image décodée.
+				 * @param statsOut Si non nul, reçoit les statistiques de lecture.
+				 * @return false s'il manque un en-tête de séquence ou un OBU_FRAME lisible, si la trame n'est pas une
+				 *         trame clé, ou si le décodage échoue ou rencontre un outil refusé.
+				 * @note « Brique en cours » (commentaire ci-dessus) est périmé au 24/12/2026 : les trames clés sont
+				 *       décodées au bit près.
+				 */
 				static bool DecodeKeyFrame(const uint8 *data, usize size, NkAv1Image &out,
 										   NkAv1ParseStats *statsOut = nullptr);
 
+				/**
+				 * @brief Vérifie leb128, FloorLog2, uvlc, su, ns, les invariants du décodeur de symboles et
+				 *        l'adaptation des CDF, et les bornes de ReadLiteral.
+				 * @return true si tout concorde.
+				 */
 				static bool SelfTest();
 		};
 
@@ -344,6 +466,13 @@ namespace nkentseu {
 		// Les images sorties sont en ORDRE D'AFFICHAGE (show_frame /
 		// show_existing_frame gérés). From-scratch depuis la spec, comme le reste.
 		// =====================================================================
+		/**
+		 * @brief Le décodeur d'un flux AV1 avec son état persistant (DPB de 8 emplacements, CDF sauvegardées, champ de
+		 *        vecteurs, order hints), nécessaire aux trames inter.
+		 * @ingroup MediaModule
+		 * @note Une instance par flux ; lui passer les unités temporelles dans l'ordre. Les images sortent dans
+		 *       l'ordre d'affichage (show_frame et show_existing_frame gérés). Non copiable.
+		 */
 		class NkAv1StreamDecoder {
 			public:
 				NkAv1StreamDecoder();
@@ -354,9 +483,22 @@ namespace nkentseu {
 				// Décode une temporal unit. Ajoute 0..n images (ordre d'affichage) à
 				// outFrames. Renvoie false sur erreur ou feature non supportée (la
 				// raison est disponible via LastError()).
+				/**
+				 * @brief Décode une unité temporelle et ajoute à outFrames les images à afficher (de 0 à n).
+				 * @param data L'unité temporelle (une trame IVF).
+				 * @param size Sa taille en octets.
+				 * @param outFrames Les images, ajoutées en ordre d'affichage.
+				 * @return false sur un OBU invalide, une trame avant l'en-tête de séquence, un en-tête invalide, un
+				 *         « show existing » sur un emplacement vide, un en-tête de trame suivi de groupes de tuiles
+				 *         séparés, ou un outil refusé ; LastError() en donne la raison.
+				 */
 				bool DecodeTemporalUnit(const uint8 *data, usize size, NkVector<NkAv1Image> &outFrames);
 
 				// Message court (statique) décrivant la dernière erreur / le refus.
+				/**
+				 * @brief La raison du dernier échec, en texte court.
+				 * @return Une chaîne statique ; vide s'il n'y a pas eu d'échec.
+				 */
 				const char *LastError() const;
 
 			private:

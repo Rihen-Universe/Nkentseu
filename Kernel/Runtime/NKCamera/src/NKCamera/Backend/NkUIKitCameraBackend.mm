@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkUIKitCameraBackend.mm : le corps du dorsal iOS de la capture caméra (AVFoundation, CMMotionManager pour l'orientation).
 #import <AVFoundation/AVFoundation.h>
 #import <UIKit/UIKit.h>

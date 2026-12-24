@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkOpenGLComputeContext.cpp
 // Compute via OpenGL compute shaders (GL 4.3+).

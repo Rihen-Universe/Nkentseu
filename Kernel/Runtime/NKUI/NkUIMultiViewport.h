@@ -1,7 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 
 /**
  * @File    NkUIMultiViewport.h
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   Système multi-viewport pour NkUI — fenêtres OS natives ou overlays flottants.
  *
  * COMPORTEMENT :

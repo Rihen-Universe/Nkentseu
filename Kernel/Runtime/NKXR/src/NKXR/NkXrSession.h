@@ -14,7 +14,7 @@
 //   - Possède les swapchains (création/destruction par NKMemory) ; le
 //     backend, lui, ne possède que le tracking et le matériel.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

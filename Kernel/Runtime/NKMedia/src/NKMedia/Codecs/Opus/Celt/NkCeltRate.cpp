@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltRate.cpp — bits<->pulses (cœur allocation CELT).
 // Coût = log2(V(N,K)) en 1/8 de bit, calculé en VIRGULE FIXE BIT-EXACT (algorithme

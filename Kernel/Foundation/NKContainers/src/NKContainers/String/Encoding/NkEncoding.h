@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkEncoding.h
 // DESCRIPTION: Définition des types de base pour l'encoding et détection d'encodage
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
@@ -42,28 +42,28 @@ namespace nkentseu {
 		enum class NkEncodingType {
 
 			/// Encodage inconnu ou non détecté
-			NK_UNKNOWN,
+			NK_EncodingType_Unknown,
 
 			/// ASCII standard (7 bits, 0-127)
-			NK_ASCII,
+			NK_EncodingType_ASCII,
 
 			/// UTF-8 : encodage variable (1-4 bytes), rétro-compatible ASCII
-			NK_UTF8,
+			NK_EncodingType_UTF8,
 
 			/// UTF-16 Little Endian (2 ou 4 bytes par codepoint)
-			NK_UTF16LE,
+			NK_EncodingType_UTF16_LE,
 
 			/// UTF-16 Big Endian (2 ou 4 bytes par codepoint)
-			NK_UTF16BE,
+			NK_EncodingType_UTF16_BE,
 
 			/// UTF-32 Little Endian (4 bytes fixes par codepoint)
-			NK_UTF32LE,
+			NK_EncodingType_UTF32_LE,
 
 			/// UTF-32 Big Endian (4 bytes fixes par codepoint)
-			NK_UTF32BE,
+			NK_EncodingType_UTF32_BE,
 
 			/// Latin-1 / ISO-8859-1 (8 bits, 256 caractères)
-			NK_LATIN1,
+			NK_EncodingType_Latin_1,
 		};
 
 		/**
@@ -75,16 +75,16 @@ namespace nkentseu {
 		enum class NkConversionResult {
 
 			/// Conversion réussie sans erreur
-			NK_SUCCESS,
+			NK_ConversionResult_Success,
 
 			/// Source incomplète : données tronquées en fin de buffer
-			NK_SOURCE_EXHAUSTED,
+			NK_ConversionResult_Source_Exhausted,
 
 			/// Buffer destination trop petit pour contenir le résultat
-			NK_TARGET_EXHAUSTED,
+			NK_ConversionResult_Target_Exhausted,
 
 			/// Séquence de bytes invalide dans l'encodage source
-			NK_SOURCE_ILLEGAL,
+			NK_ConversionResult_Source_Illegal,
 		};
 
 		// =====================================================================
@@ -96,7 +96,7 @@ namespace nkentseu {
 		 *
 		 * @param data Pointeur vers les données brutes à analyser
 		 * @param size Taille des données en bytes
-		 * @return NkEncodingType identifié, ou NK_UNKNOWN si non détecté
+		 * @return NkEncodingType identifié, ou NK_EncodingType_Unknown si non détecté
 		 *
 		 * @note Le BOM est une signature optionnelle en début de fichier/texte
 		 *       qui indique l'encodage utilisé. Cette fonction ne détecte
@@ -162,7 +162,7 @@ namespace nkentseu {
 		nkentseu::encoding::NkEncodingType detected =
 			nkentseu::encoding::NkDetectBOM(dataWithBOM, sizeof(dataWithBOM));
 
-		if (detected == nkentseu::encoding::NkEncodingType::NK_UTF8) {
+		if (detected == nkentseu::encoding::NkEncodingType::NK_EncodingType_UTF8) {
 			// Traiter comme UTF-8...
 		}
 	}
@@ -203,19 +203,19 @@ namespace nkentseu {
 			);
 
 		switch (result) {
-			case nkentseu::encoding::NkConversionResult::NK_SUCCESS:
+			case nkentseu::encoding::NkConversionResult::NK_ConversionResult_Success:
 				// Conversion complète réussie
 				break;
 
-			case nkentseu::encoding::NkConversionResult::NK_TARGET_EXHAUSTED:
+			case nkentseu::encoding::NkConversionResult::NK_ConversionResult_Target_Exhausted:
 				// Buffer destination trop petit : allouer plus et réessayer
 				break;
 
-			case nkentseu::encoding::NkConversionResult::NK_SOURCE_ILLEGAL:
+			case nkentseu::encoding::NkConversionResult::NK_ConversionResult_Source_Illegal:
 				// Données source corrompues : rejeter ou nettoyer
 				break;
 
-			case nkentseu::encoding::NkConversionResult::NK_SOURCE_EXHAUSTED:
+			case nkentseu::encoding::NkConversionResult::NK_ConversionResult_Source_Exhausted:
 				// Données source tronquées : attendre plus de données
 				break;
 		}

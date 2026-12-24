@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NkNavCoreDemo — preuve d'exécution CPU-only du CŒUR de NKNavigation
 (NavMesh + A*, Kernel/Runtime/NKNavigation/NkNavMesh.h/.cpp), DÉCOUPLÉE de
 Noge/ECS (zéro dépendance à `Noge`) -- voir le commentaire de tête de

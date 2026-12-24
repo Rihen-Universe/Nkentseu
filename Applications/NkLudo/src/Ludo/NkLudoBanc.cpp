@@ -12,7 +12,7 @@
 // orthogonal partout et rougissait sur quatre transitions. La geometrie etait
 // bonne — c est le CRITERE qui ne l etait pas. Voir le commentaire sur place.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "Ludo/NkLudoBanc.h"

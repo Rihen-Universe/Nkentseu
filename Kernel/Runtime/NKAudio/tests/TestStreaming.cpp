@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File   TestStreaming.cpp
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief  Test streaming : ouvre un fichier FLAC, joue 3 secondes via le player.
  */
 #include "NKAudio/NkAudio.h"
@@ -17,7 +19,7 @@ int main() {
 	const char *path = "Resources/Audio/Fleetwood Mac - The Chain (2001 Remaster).flac";
 	std::printf("[TestStreaming] Ouverture %s ...\n", path);
 
-	IAudioStream *stream = OpenAudioStream(path);
+	NkIAudioStream *stream = OpenAudioStream(path);
 	if (!stream) {
 		std::printf("[TestStreaming] FAIL : OpenAudioStream\n");
 		return 1;
@@ -25,7 +27,7 @@ int main() {
 	std::printf("[TestStreaming] Stream ouvert : %lld frames, %d Hz, %d ch\n", (long long)stream->GetFrameCount(),
 				stream->GetSampleRate(), stream->GetChannels());
 
-	AudioStreamPlayer player;
+	NkAudioStreamPlayer player;
 	if (!player.Init(stream->GetSampleRate(), stream->GetChannels(), 88200)) {
 		std::printf("[TestStreaming] FAIL : player.Init\n");
 		delete stream;
@@ -89,14 +91,14 @@ int main() {
 				float(sum / double(readSoFar * channels)), nNonZero, readSoFar * channels);
 
 	// Sauve les 3 secondes en WAV pour verification
-	AudioSample s;
+	NkAudioSample s;
 	s.data = outBuf;
 	s.frameCount = usize(readSoFar);
 	s.sampleRate = sampleRate;
 	s.channels = channels;
-	s.format = AudioFormat::WAV;
+	s.format = NkAudioFormat::NK_AudioFormat_WAV;
 	s.mAllocator = nullptr;
-	AudioLoader::SaveWAV("Build/test_streaming_output.wav", s);
+	NkAudioLoader::SaveWAV("Build/test_streaming_output.wav", s);
 	std::printf("[TestStreaming] Sauve Build/test_streaming_output.wav\n");
 
 	std::free(outBuf);

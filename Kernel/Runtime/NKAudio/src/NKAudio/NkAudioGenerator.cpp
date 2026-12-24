@@ -2,7 +2,7 @@
 // FICHIER: NKAudio/src/NKAudio/NkAudioGenerator.cpp
 // DESCRIPTION: Synthèse audio procédurale (oscillateurs, drums, enveloppes)
 //              Moteur de synthèse pour DAW, beatmakers, SFX temps réel
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // VERSION: 2.0.0
 // NOTES: Zéro STL. Implémentation AAA-grade des générateurs de sons.
@@ -91,7 +91,7 @@ namespace nkentseu {
 		// ÉVALUATION D'OSCILLATEUR
 		// ──────────────────────────────────────────────────────────────────────
 
-		float32 AudioGenerator::EvaluateWaveform(WaveformType waveform, float32 phase, float32 pulseWidth) {
+		float32 NkAudioGenerator::EvaluateWaveform(NkWaveformType waveform, float32 phase, float32 pulseWidth) {
 			// Phase normalisée [0, 2π]
 			float32 normPhase = NkFmod(phase, TWO_PI);
 			if (normPhase < 0.0f)
@@ -99,16 +99,16 @@ namespace nkentseu {
 			float32 t = normPhase / TWO_PI; // [0, 1)
 
 			switch (waveform) {
-				case WaveformType::SINE:
+				case NkWaveformType::NK_WaveformType_Sine:
 					return NkSin(phase);
 
-				case WaveformType::SQUARE:
+				case NkWaveformType::NK_WaveformType_Square:
 					return (t < 0.5f) ? 1.0f : -1.0f;
 
-				case WaveformType::PULSE:
+				case NkWaveformType::NK_WaveformType_Pulse:
 					return (t < pulseWidth) ? 1.0f : -1.0f;
 
-				case WaveformType::TRIANGLE:
+				case NkWaveformType::NK_WaveformType_Triangle:
 					if (t < 0.25f)
 						return 4.0f * t;
 					else if (t < 0.75f)
@@ -116,11 +116,11 @@ namespace nkentseu {
 					else
 						return -4.0f + 4.0f * t;
 
-				case WaveformType::SAWTOOTH:
+				case NkWaveformType::NK_WaveformType_Sawtooth:
 					return 2.0f * t - 1.0f;
 
-				case WaveformType::NOISE_WHITE:
-				case WaveformType::NOISE_PINK:
+				case NkWaveformType::NK_WaveformType_Noise_White:
+				case NkWaveformType::NK_WaveformType_Noise_Pink:
 					// Bruit géré séparément (nécessite état)
 					return 0.0f;
 
@@ -133,7 +133,7 @@ namespace nkentseu {
 		// BRUIT ROSE (Voss-McCartney, 7 niveaux)
 		// ──────────────────────────────────────────────────────────────────────
 
-		float32 AudioGenerator::GeneratePinkNoiseSample(PinkNoiseState &state) {
+		float32 NkAudioGenerator::GeneratePinkNoiseSample(PinkNoiseState &state) {
 			// LCG simple pour bruit blanc rapide
 			static uint32 rng = 12345u;
 			auto whiteNoise = [&]() -> float32 {
@@ -161,9 +161,9 @@ namespace nkentseu {
 		// GENERATE TONE
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioGenerator::GenerateTone(float32 frequency, float32 duration, WaveformType waveform,
+		NkAudioSample NkAudioGenerator::GenerateTone(float32 frequency, float32 duration, NkWaveformType waveform,
 												 int32 sampleRate, float32 amplitude, memory::NkAllocator *allocator) {
-			AudioSample result{};
+			NkAudioSample result{};
 			if (frequency <= 0.0f || duration <= 0.0f || sampleRate <= 0)
 				return result;
 
@@ -176,14 +176,14 @@ namespace nkentseu {
 			float32 phaseInc = TWO_PI * frequency / (float32)sampleRate;
 			float32 phase = 0.0f;
 
-			if (waveform == WaveformType::NOISE_WHITE) {
+			if (waveform == NkWaveformType::NK_WaveformType_Noise_White) {
 				uint32 rng = 54321u;
 				for (usize i = 0; i < totalSamples; ++i) {
 					rng = rng * 1664525u + 1013904223u;
 					data[i] = ((float32)((int32)rng) / (float32)0x7FFFFFFF) * amplitude;
 					(void)phase;
 				}
-			} else if (waveform == WaveformType::NOISE_PINK) {
+			} else if (waveform == NkWaveformType::NK_WaveformType_Noise_Pink) {
 				PinkNoiseState pns{};
 				for (usize i = 0; i < totalSamples; ++i) {
 					data[i] = GeneratePinkNoiseSample(pns) * amplitude;
@@ -199,7 +199,7 @@ namespace nkentseu {
 			result.frameCount = frameCount;
 			result.sampleRate = sampleRate;
 			result.channels = 1;
-			result.format = AudioFormat::RAW;
+			result.format = NkAudioFormat::NK_AudioFormat_Raw;
 			result.mAllocator = allocator;
 			return result;
 		}
@@ -208,7 +208,7 @@ namespace nkentseu {
 		// GENERATE NOISE
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioGenerator::GenerateNoise(float32 duration, WaveformType type, int32 sampleRate,
+		NkAudioSample NkAudioGenerator::GenerateNoise(float32 duration, NkWaveformType type, int32 sampleRate,
 												  float32 amplitude, memory::NkAllocator *allocator) {
 			return GenerateTone(440.0f, duration, type, sampleRate, amplitude, allocator);
 		}
@@ -217,9 +217,9 @@ namespace nkentseu {
 		// GENERATE CHIRP
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioGenerator::GenerateChirp(float32 startFreq, float32 endFreq, float32 duration,
+		NkAudioSample NkAudioGenerator::GenerateChirp(float32 startFreq, float32 endFreq, float32 duration,
 												  int32 sampleRate, memory::NkAllocator *allocator) {
-			AudioSample result{};
+			NkAudioSample result{};
 			if (duration <= 0.0f || sampleRate <= 0)
 				return result;
 
@@ -246,7 +246,7 @@ namespace nkentseu {
 			result.frameCount = frameCount;
 			result.sampleRate = sampleRate;
 			result.channels = 1;
-			result.format = AudioFormat::RAW;
+			result.format = NkAudioFormat::NK_AudioFormat_Raw;
 			result.mAllocator = allocator;
 			return result;
 		}
@@ -255,10 +255,10 @@ namespace nkentseu {
 		// GENERATE CHORD (SYNTHÈSE ADDITIVE)
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioGenerator::GenerateChord(const float32 *frequencies, int32 count, float32 duration,
+		NkAudioSample NkAudioGenerator::GenerateChord(const float32 *frequencies, int32 count, float32 duration,
 												  const float32 *amplitudes, int32 sampleRate,
 												  memory::NkAllocator *allocator) {
-			AudioSample result{};
+			NkAudioSample result{};
 			if (!frequencies || count <= 0 || duration <= 0.0f || sampleRate <= 0)
 				return result;
 
@@ -302,7 +302,7 @@ namespace nkentseu {
 			result.frameCount = frameCount;
 			result.sampleRate = sampleRate;
 			result.channels = 1;
-			result.format = AudioFormat::RAW;
+			result.format = NkAudioFormat::NK_AudioFormat_Raw;
 			result.mAllocator = allocator;
 			return result;
 		}
@@ -311,7 +311,7 @@ namespace nkentseu {
 		// APPLY ADSR ENVELOPE
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioGenerator::ApplyEnvelope(AudioSample &sample, const AdsrEnvelope &env) {
+		void NkAudioGenerator::ApplyEnvelope(NkAudioSample &sample, const NkAdsrEnvelope &env) {
 			if (!sample.IsValid())
 				return;
 
@@ -371,7 +371,7 @@ namespace nkentseu {
 		// APPLY LFO
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioGenerator::ApplyLfo(AudioSample &sample, float32 rate, float32 depth, WaveformType waveform) {
+		void NkAudioGenerator::ApplyLfo(NkAudioSample &sample, float32 rate, float32 depth, NkWaveformType waveform) {
 			if (!sample.IsValid() || rate <= 0.0f)
 				return;
 
@@ -401,10 +401,10 @@ namespace nkentseu {
 		// GENERATE KICK DRUM (synthèse FM descendante)
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioGenerator::GenerateKick(float32 duration, float32 startFreq, float32 endFreq,
+		NkAudioSample NkAudioGenerator::GenerateKick(float32 duration, float32 startFreq, float32 endFreq,
 												 float32 clickAttack, int32 sampleRate,
 												 memory::NkAllocator *allocator) {
-			AudioSample result{};
+			NkAudioSample result{};
 			if (duration <= 0.0f || sampleRate <= 0)
 				return result;
 
@@ -452,7 +452,7 @@ namespace nkentseu {
 			result.frameCount = frameCount;
 			result.sampleRate = sampleRate;
 			result.channels = 1;
-			result.format = AudioFormat::RAW;
+			result.format = NkAudioFormat::NK_AudioFormat_Raw;
 			result.mAllocator = allocator;
 			return result;
 		}
@@ -461,9 +461,9 @@ namespace nkentseu {
 		// GENERATE SNARE DRUM
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioGenerator::GenerateSnare(float32 duration, float32 toneFreq, float32 noiseMix,
+		NkAudioSample NkAudioGenerator::GenerateSnare(float32 duration, float32 toneFreq, float32 noiseMix,
 												  int32 sampleRate, memory::NkAllocator *allocator) {
-			AudioSample result{};
+			NkAudioSample result{};
 			if (duration <= 0.0f || sampleRate <= 0)
 				return result;
 
@@ -498,7 +498,7 @@ namespace nkentseu {
 			result.frameCount = frameCount;
 			result.sampleRate = sampleRate;
 			result.channels = 1;
-			result.format = AudioFormat::RAW;
+			result.format = NkAudioFormat::NK_AudioFormat_Raw;
 			result.mAllocator = allocator;
 			return result;
 		}
@@ -507,9 +507,9 @@ namespace nkentseu {
 		// GENERATE HIHAT
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioGenerator::GenerateHihat(float32 duration, bool closed, int32 sampleRate,
+		NkAudioSample NkAudioGenerator::GenerateHihat(float32 duration, bool closed, int32 sampleRate,
 												  memory::NkAllocator *allocator) {
-			AudioSample result{};
+			NkAudioSample result{};
 			if (duration <= 0.0f || sampleRate <= 0)
 				return result;
 
@@ -546,7 +546,7 @@ namespace nkentseu {
 			result.frameCount = frameCount;
 			result.sampleRate = sampleRate;
 			result.channels = 1;
-			result.format = AudioFormat::RAW;
+			result.format = NkAudioFormat::NK_AudioFormat_Raw;
 			result.mAllocator = allocator;
 			return result;
 		}

@@ -9,7 +9,7 @@
 //  - Header de dispatch unifié pour tracking et deallocation correcte
 //  - Rétro-compatibilité avec anciennes allocations LARGE via legacy header
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

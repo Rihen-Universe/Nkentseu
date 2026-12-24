@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # =============================================================================
 # FICHIER: Tools/EmbedFont.py
 # DESCRIPTION: Génère un fichier C header contenant les données compressées
@@ -102,7 +103,7 @@ def generate_header(ttf_path: str, font_name: str, output_path: str):
         f"// Intégration dans NkFontEmbedded.cpp :",
         f"//   #include \"{font_name}_data.h\"",
         f"//   {{ \"{font_name}\", s{font_name}CompressedData, s{font_name}CompressedSize,",
-        f"//     s{font_name}OriginalSize, NkFontKind::Vector, 0.f, \"License\" }},",
+        f"//     s{font_name}OriginalSize, NkFontKind::NK_FontKind_Vector, 0.f, \"License\" }},",
         f"",
         f"#pragma once",
         f"#ifndef {guard}",

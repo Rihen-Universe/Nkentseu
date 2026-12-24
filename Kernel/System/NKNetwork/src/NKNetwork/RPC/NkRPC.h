@@ -49,7 +49,7 @@
 //   • Valider systématiquement les paramètres des ServerRPC côté serveur
 //   • Privilégier ReliableOrd pour les RPC critiques, Unreliable pour les effets
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -89,9 +89,9 @@ namespace nkentseu {
 		 * @brief Identifie la direction et la cible d'exécution d'un appel RPC.
 		 *
 		 * Cette énumération contrôle le routage des appels de fonctions à distance :
-		 *   • NK_SERVER_RPC     : Client → Serveur (autorité serveur)
-		 *   • NK_CLIENT_RPC     : Serveur → Client unique (feedback personnalisé)
-		 *   • NK_MULTI_CAST_RPC : Serveur → Tous les pairs (broadcast global)
+		 *   • NK_RPCType_Server_Rpc     : Client → Serveur (autorité serveur)
+		 *   • NK_RPCType_Client_Rpc     : Serveur → Client unique (feedback personnalisé)
+		 *   • NK_RPCType_Multi_Cast_Rpc : Serveur → Tous les pairs (broadcast global)
 		 *
 		 * @note Le type détermine également les permissions : seul le serveur
 		 *       peut initier des ClientRPC et MulticastRPC.
@@ -100,15 +100,15 @@ namespace nkentseu {
 		enum class NkRPCType : uint8 {
 			/// RPC serveur : exécuté sur le serveur après appel depuis un client.
 			/// Usage : validation d'actions, mise à jour d'état autorisé.
-			NK_SERVER_RPC = 0,
+			NK_RPCType_Server_Rpc = 0,
 
 			/// RPC client : exécuté sur un client spécifique après appel serveur.
 			/// Usage : effets visuels/sonores personnalisés, UI locale.
-			NK_CLIENT_RPC,
+			NK_RPCType_Client_Rpc,
 
 			/// RPC multicast : exécuté sur tous les pairs connectés.
 			/// Usage : événements globaux, synchronisation d'état partagé.
-			NK_MULTI_CAST_RPC
+			NK_RPCType_Multi_Cast_Rpc
 		};
 
 		// =================================================================
@@ -119,26 +119,26 @@ namespace nkentseu {
 		 * @brief Niveau de garantie de livraison pour un appel RPC.
 		 *
 		 * Compromis entre fiabilité et latence selon le type de donnée :
-		 *   • NK_RELIABLE     : Livraison garantie, ordre non préservé
-		 *   • NK_RELIABLE_ORD : Livraison garantie + ordre d'arrivée préservé
-		 *   • NK_UNRELIABLE   : Meilleur effort, perte possible (latence minimale)
+		 *   • NK_RPCReliability_Reliable     : Livraison garantie, ordre non préservé
+		 *   • NK_RPCReliability_Reliable_Ord : Livraison garantie + ordre d'arrivée préservé
+		 *   • NK_RPCReliability_Unreliable   : Meilleur effort, perte possible (latence minimale)
 		 *
-		 * @note NK_RELIABLE_ORD utilise le canal ReliableOrdered de NkNetChannel
-		 * @note NK_UNRELIABLE est adapté aux effets non-critiques (sons, particules)
+		 * @note NK_RPCReliability_Reliable_Ord utilise le canal ReliableOrdered de NkNetChannel
+		 * @note NK_RPCReliability_Unreliable est adapté aux effets non-critiques (sons, particules)
 		 * @see NkNetChannel Pour l'implémentation sous-jacente des garanties
 		 */
 		enum class NkRPCReliability : uint8 {
 			/// Livraison garantie via ACK, réordonnancement possible.
 			/// Usage : données importantes où l'ordre n'est pas critique.
-			NK_RELIABLE = 0,
+			NK_RPCReliability_Reliable = 0,
 
 			/// Livraison garantie + ordre strict d'exécution préservé.
 			/// Usage : commandes de jeu, séquences d'événements dépendantes.
-			NK_RELIABLE_ORD,
+			NK_RPCReliability_Reliable_Ord,
 
 			/// Envoi UDP pur sans ACK — perte possible mais latence minimale.
 			/// Usage : effets visuels/sonores non-critiques, interpolation.
-			NK_UNRELIABLE
+			NK_RPCReliability_Unreliable
 		};
 
 		// =================================================================
@@ -165,8 +165,8 @@ namespace nkentseu {
 		 * NkRPCDescriptor desc;
 		 * std::strcpy(desc.name, "Player::Jump");
 		 * desc.id = NkRPCRouter::HashRPCName("Player::Jump");
-		 * desc.type = NkRPCType::NK_SERVER_RPC;
-		 * desc.reliability = NkRPCReliability::NK_RELIABLE_ORD;
+		 * desc.type = NkRPCType::NK_RPCType_Server_Rpc;
+		 * desc.reliability = NkRPCReliability::NK_RPCReliability_Reliable_Ord;
 		 * desc.handler = [](NkPeerId caller, NkBitReader& args) {
 		 *     float32 force;
 		 *     args.ReadF32(force);
@@ -196,10 +196,10 @@ namespace nkentseu {
 				uint32 id = 0;
 
 				/// Direction d'exécution du RPC (Server/Client/Multicast).
-				NkRPCType type = NkRPCType::NK_SERVER_RPC;
+				NkRPCType type = NkRPCType::NK_RPCType_Server_Rpc;
 
 				/// Niveau de garantie de livraison pour le transport réseau.
-				NkRPCReliability reliability = NkRPCReliability::NK_UNRELIABLE;
+				NkRPCReliability reliability = NkRPCReliability::NK_RPCReliability_Unreliable;
 
 				// -------------------------------------------------------------
 				// Handler fonctionnel — point d'entrée d'exécution
@@ -240,11 +240,11 @@ namespace nkentseu {
 		 * router.SetConnectionManager(&connectionManager);
 		 *
 		 * // 2. Enregistrement des RPC (côté serveur ET clients concernés)
-		 * router.Register("Player::Jump", NkRPCType::NK_SERVER_RPC,
+		 * router.Register("Player::Jump", NkRPCType::NK_RPCType_Server_Rpc,
 		 *     [](NkPeerId caller, NkBitReader& args) {
 		 *         float32 force; args.ReadF32(force);
 		 *         GetPlayer(caller).Jump(force);
-		 *     }, NkRPCReliability::NK_RELIABLE_ORD);
+		 *     }, NkRPCReliability::NK_RPCReliability_Reliable_Ord);
 		 *
 		 * // 3. Appel depuis un client → exécution serveur
 		 * router.CallServer("Player::Jump", 10.f);
@@ -293,7 +293,7 @@ namespace nkentseu {
 				 * @warning Le nom doit être identique côté émetteur et récepteur.
 				 */
 				[[nodiscard]] uint32 Register(const char *name, NkRPCType type, NkRPCDescriptor::HandlerFn handler,
-											  NkRPCReliability rel = NkRPCReliability::NK_RELIABLE_ORD) noexcept;
+											  NkRPCReliability rel = NkRPCReliability::NK_RPCReliability_Reliable_Ord) noexcept;
 
 				// -------------------------------------------------------------
 				// Interface d'appel — templates variadiques pour sérialisation
@@ -513,7 +513,7 @@ namespace nkentseu {
  * // Enregistrement au démarrage
  * router.Register(
  *     PlayerController::kJump_RPCName,
- *     NkRPCType::NK_SERVER_RPC,
+ *     NkRPCType::NK_RPCType_Server_Rpc,
  *     [](NkPeerId caller, NkBitReader& args) {
  *         float32 force; args.ReadF32(force);
  *         player.Jump_ServerImpl(caller, force);
@@ -603,7 +603,7 @@ namespace nkentseu {
 
 		router.Register(
 			DoorController::kOpen_RPCName,  // "DoorController::Open"
-			NkRPCType::NK_SERVER_RPC,
+			NkRPCType::NK_RPCType_Server_Rpc,
 			[](NkPeerId caller, NkBitReader& args) {
 				uint32 doorId = 0;
 				float32 force = 0.f;
@@ -616,7 +616,7 @@ namespace nkentseu {
 				DoorController controller;
 				controller.Open_ServerImpl(caller, doorId, force);
 			},
-			NkRPCReliability::NK_RELIABLE_ORD  // Ordre important pour les portes
+			NkRPCReliability::NK_RPCReliability_Reliable_Ord  // Ordre important pour les portes
 		);
 	}
 
@@ -755,7 +755,7 @@ namespace nkentseu {
 	// Usage dans l'enregistrement d'un RPC
 	router.Register(
 		"Player::Attack",
-		nkentseu::net::NkRPCType::NK_SERVER_RPC,
+		nkentseu::net::NkRPCType::NK_RPCType_Server_Rpc,
 		[](nkentseu::net::NkPeerId caller, nkentseu::net::NkBitReader& args) {
 			SafeServerRPCHandler(caller, args, "Player::Attack", [&]() {
 				uint32 targetId = 0;
@@ -788,8 +788,8 @@ namespace nkentseu {
 
 		// Choix dynamique de la fiabilité selon l'importance
 		const NkRPCReliability reliability = isCritical
-			? NkRPCReliability::NK_RELIABLE_ORD  // Critique : garanti + ordonné
-			: NkRPCReliability::NK_UNRELIABLE;   // Non-critique : latence minimale
+			? NkRPCReliability::NK_RPCReliability_Reliable_Ord  // Critique : garanti + ordonné
+			: NkRPCReliability::NK_RPCReliability_Unreliable;   // Non-critique : latence minimale
 
 		// Note : la fiabilité est définie à l'enregistrement, pas à l'appel
 		// Cet exemple illustre la conception : enregistrer deux versions si besoin
@@ -800,10 +800,10 @@ namespace nkentseu {
 	// Meilleure pratique : enregistrer des RPC séparés pour cas critiques/non-critiques
 	/\*
 		// Version critique (garantie)
-		router.Register("Player::UpdatePosition_Critical", ..., NK_RELIABLE_ORD);
+		router.Register("Player::UpdatePosition_Critical", ..., NK_RPCReliability_Reliable_Ord);
 
 		// Version non-critique (optimisée)
-		router.Register("Player::UpdatePosition_Interp", ..., NK_UNRELIABLE);
+		router.Register("Player::UpdatePosition_Interp", ..., NK_RPCReliability_Unreliable);
 
 		// Appel selon le contexte
 		if (isSnapping) {
@@ -844,7 +844,7 @@ namespace nkentseu {
 
 	Performance :
 	------------
-	- Préférer NK_UNRELIABLE pour les RPC fréquents non-critiques (positions, animations)
+	- Préférer NK_RPCReliability_Unreliable pour les RPC fréquents non-critiques (positions, animations)
 	- Regrouper les petits RPC en un seul si possible (batching)
 	- Éviter les chaînes longues dans les RPC fréquents — utiliser des IDs numériques
 

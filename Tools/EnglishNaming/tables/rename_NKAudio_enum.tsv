@@ -1,0 +1,114 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKAudio : valeurs d'énumération au format NK_<Type sans Nk>_<Mots> (24/12/2026), produite par nk_enum_values.py --out, 11 noms revus à la main (colonne note).
+NKAudio	enumerator	nkentseu::audio::FLACMetaBlockType::kFLACMetaStreamInfo	NK_FLACMetaBlockType_Stream_Info	kernel/runtime/nkaudio/src/nkaudio/codecs/flac/nkflaccodec.cpp	revu à la main : FLAC_Meta répétait le type
+NKAudio	enumerator	nkentseu::audio::FLACMetaBlockType::kFLACMetaPadding	NK_FLACMetaBlockType_Padding	kernel/runtime/nkaudio/src/nkaudio/codecs/flac/nkflaccodec.cpp	revu à la main : FLAC_Meta répétait le type
+NKAudio	enumerator	nkentseu::audio::FLACMetaBlockType::kFLACMetaApplication	NK_FLACMetaBlockType_Application	kernel/runtime/nkaudio/src/nkaudio/codecs/flac/nkflaccodec.cpp	revu à la main : FLAC_Meta répétait le type
+NKAudio	enumerator	nkentseu::audio::FLACMetaBlockType::kFLACMetaSeekTable	NK_FLACMetaBlockType_Seek_Table	kernel/runtime/nkaudio/src/nkaudio/codecs/flac/nkflaccodec.cpp	revu à la main : FLAC_Meta répétait le type
+NKAudio	enumerator	nkentseu::audio::FLACMetaBlockType::kFLACMetaVorbisComment	NK_FLACMetaBlockType_Vorbis_Comment	kernel/runtime/nkaudio/src/nkaudio/codecs/flac/nkflaccodec.cpp	revu à la main : FLAC_Meta répétait le type
+NKAudio	enumerator	nkentseu::audio::FLACMetaBlockType::kFLACMetaCueSheet	NK_FLACMetaBlockType_Cue_Sheet	kernel/runtime/nkaudio/src/nkaudio/codecs/flac/nkflaccodec.cpp	revu à la main : FLAC_Meta répétait le type
+NKAudio	enumerator	nkentseu::audio::FLACMetaBlockType::kFLACMetaPicture	NK_FLACMetaBlockType_Picture	kernel/runtime/nkaudio/src/nkaudio/codecs/flac/nkflaccodec.cpp	revu à la main : FLAC_Meta répétait le type
+NKAudio	enumerator	nkentseu::audio::FLACMetaBlockType::kFLACMetaInvalid	NK_FLACMetaBlockType_Invalid	kernel/runtime/nkaudio/src/nkaudio/codecs/flac/nkflaccodec.cpp	revu à la main : FLAC_Meta répétait le type
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS__NO_ERROR	NK_VorbisError_No_Error	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_NEED_MORE_DATA	NK_VorbisError_Need_More_Data	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_INVALID_API_MIXING	NK_VorbisError_Invalid_API_Mixing	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_OUTOFMEM	NK_VorbisError_Out_Of_Memory	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis ; revu à la main
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_FEATURE_NOT_SUPPORTED	NK_VorbisError_Feature_Not_Supported	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_TOO_MANY_CHANNELS	NK_VorbisError_Too_Many_Channels	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_FILE_OPEN_FAILURE	NK_VorbisError_File_Open_Failure	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_SEEK_WITHOUT_LENGTH	NK_VorbisError_Seek_Without_Length	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_UNEXPECTED_EOF	NK_VorbisError_Unexpected_EOF	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_SEEK_INVALID	NK_VorbisError_Seek_Invalid	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_INVALID_SETUP	NK_VorbisError_Invalid_Setup	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_INVALID_STREAM	NK_VorbisError_Invalid_Stream	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_MISSING_NKCAPTUREPATTERN	NK_VorbisError_Missing_Capture_Pattern	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis ; revu à la main
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_INVALID_STREAM_STRUCTURE_VERSION	NK_VorbisError_Invalid_Stream_Structure_Version	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_CONTINUED_PACKET_FLAG_INVALID	NK_VorbisError_Continued_Packet_Flag_Invalid	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_INCORRECT_STREAM_SERIAL_NUMBER	NK_VorbisError_Incorrect_Stream_Serial_Number	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_INVALID_FIRST_PAGE	NK_VorbisError_Invalid_First_Page	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_BAD_PACKET_TYPE	NK_VorbisError_Bad_Packet_Type	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_CANT_FIND_LAST_PAGE	NK_VorbisError_Cant_Find_Last_Page	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_SEEK_FAILED	NK_VorbisError_Seek_Failed	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::vorbis::NkVorbisError::NK_VORBIS_OGG_SKELETON_NOT_SUPPORTED	NK_VorbisError_OGG_Skeleton_Not_Supported	kernel/runtime/nkaudio/src/nkaudio/codecs/ogg/nkoggvorbiscodec.cpp	préfixe commun retiré : Vorbis
+NKAudio	enumerator	nkentseu::audio::NkAttenuationModel::NONE	NK_AttenuationModel_None		
+NKAudio	enumerator	nkentseu::audio::NkAttenuationModel::INVERSE	NK_AttenuationModel_Inverse		
+NKAudio	enumerator	nkentseu::audio::NkAttenuationModel::LINEAR	NK_AttenuationModel_Linear		
+NKAudio	enumerator	nkentseu::audio::NkAttenuationModel::EXPONENTIAL	NK_AttenuationModel_Exponential		
+NKAudio	enumerator	nkentseu::audio::NkAudioBackendType::AUTO	NK_AudioBackendType_Auto		
+NKAudio	enumerator	nkentseu::audio::NkAudioBackendType::DIRECTSOUND	NK_AudioBackendType_Direct_Sound		revu à la main
+NKAudio	enumerator	nkentseu::audio::NkAudioBackendType::WASAPI	NK_AudioBackendType_Wasapi		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKAudio	enumerator	nkentseu::audio::NkAudioBackendType::CORE_AUDIO	NK_AudioBackendType_Core_Audio		
+NKAudio	enumerator	nkentseu::audio::NkAudioBackendType::ALSA	NK_AudioBackendType_Alsa		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKAudio	enumerator	nkentseu::audio::NkAudioBackendType::PULSE_AUDIO	NK_AudioBackendType_Pulse_Audio		
+NKAudio	enumerator	nkentseu::audio::NkAudioBackendType::OPEN_SL_ES	NK_AudioBackendType_Open_Sl_ES		
+NKAudio	enumerator	nkentseu::audio::NkAudioBackendType::AAUDIO	NK_AudioBackendType_Aaudio		
+NKAudio	enumerator	nkentseu::audio::NkAudioBackendType::WEB_AUDIO	NK_AudioBackendType_Web_Audio		
+NKAudio	enumerator	nkentseu::audio::NkAudioBackendType::CUSTOM	NK_AudioBackendType_Custom		
+NKAudio	enumerator	nkentseu::audio::NkAudioBackendType::NULL_OUTPUT	NK_AudioBackendType_Null_Output		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::NONE	NK_AudioEffectType_None		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::REVERB	NK_AudioEffectType_Reverb		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::ECHO	NK_AudioEffectType_Echo		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::DELAY	NK_AudioEffectType_Delay		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::CHORUS	NK_AudioEffectType_Chorus		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::FLANGER	NK_AudioEffectType_Flanger		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::PHASER	NK_AudioEffectType_Phaser		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::DISTORTION	NK_AudioEffectType_Distortion		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::COMPRESSOR	NK_AudioEffectType_Compressor		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::LIMITER	NK_AudioEffectType_Limiter		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::GATE	NK_AudioEffectType_Gate		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::EQ_3BAND	NK_AudioEffectType_Eq_3_Band		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::EQ_PARAMETRIC	NK_AudioEffectType_Eq_Parametric		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::LOW_PASS	NK_AudioEffectType_Low_Pass		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::HIGH_PASS	NK_AudioEffectType_High_Pass		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::BAND_PASS	NK_AudioEffectType_Band_Pass		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::NOTCH	NK_AudioEffectType_Notch		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::PITCH_SHIFT	NK_AudioEffectType_Pitch_Shift		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::TIME_STRETCH	NK_AudioEffectType_Time_Stretch		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::AUTOPAN	NK_AudioEffectType_Autopan		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::TREMOLO	NK_AudioEffectType_Tremolo		
+NKAudio	enumerator	nkentseu::audio::NkAudioEffectType::VIBRATO	NK_AudioEffectType_Vibrato		
+NKAudio	enumerator	nkentseu::audio::NkAudioFormat::UNKNOWN	NK_AudioFormat_Unknown		
+NKAudio	enumerator	nkentseu::audio::NkAudioFormat::WAV	NK_AudioFormat_WAV		
+NKAudio	enumerator	nkentseu::audio::NkAudioFormat::MP3	NK_AudioFormat_MP3		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKAudio	enumerator	nkentseu::audio::NkAudioFormat::OGG	NK_AudioFormat_OGG		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKAudio	enumerator	nkentseu::audio::NkAudioFormat::FLAC	NK_AudioFormat_FLAC		
+NKAudio	enumerator	nkentseu::audio::NkAudioFormat::OPUS	NK_AudioFormat_Opus		
+NKAudio	enumerator	nkentseu::audio::NkAudioFormat::AIFF	NK_AudioFormat_Aiff		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKAudio	enumerator	nkentseu::audio::NkAudioFormat::RAW	NK_AudioFormat_Raw		
+NKAudio	enumerator	nkentseu::audio::NkResamplingQuality::LINEAR	NK_ResamplingQuality_Linear		
+NKAudio	enumerator	nkentseu::audio::NkResamplingQuality::SINC_4	NK_ResamplingQuality_Sinc_4		
+NKAudio	enumerator	nkentseu::audio::NkResamplingQuality::SINC_8	NK_ResamplingQuality_Sinc_8		
+NKAudio	enumerator	nkentseu::audio::NkSampleFormat::UNKNOWN	NK_SampleFormat_Unknown		
+NKAudio	enumerator	nkentseu::audio::NkSampleFormat::INT_8	NK_SampleFormat_Int_8		
+NKAudio	enumerator	nkentseu::audio::NkSampleFormat::INT_16	NK_SampleFormat_Int_16		
+NKAudio	enumerator	nkentseu::audio::NkSampleFormat::INT_24	NK_SampleFormat_Int_24		
+NKAudio	enumerator	nkentseu::audio::NkSampleFormat::INT_32	NK_SampleFormat_Int_32		
+NKAudio	enumerator	nkentseu::audio::NkSampleFormat::FLOAT_32	NK_SampleFormat_Float_32		
+NKAudio	enumerator	nkentseu::audio::NkSampleFormat::FLOAT_64	NK_SampleFormat_Float_64		
+NKAudio	enumerator	nkentseu::audio::NkVoiceState::FREE	NK_VoiceState_Free		
+NKAudio	enumerator	nkentseu::audio::NkVoiceState::PLAYING	NK_VoiceState_Playing		
+NKAudio	enumerator	nkentseu::audio::NkVoiceState::PAUSED	NK_VoiceState_Paused		
+NKAudio	enumerator	nkentseu::audio::NkVoiceState::STOPPING	NK_VoiceState_Stopping		
+NKAudio	enumerator	nkentseu::audio::NkVoiceState::FINISHED	NK_VoiceState_Finished		
+NKAudio	enumerator	nkentseu::audio::NkWaveformType::SINE	NK_WaveformType_Sine		
+NKAudio	enumerator	nkentseu::audio::NkWaveformType::SQUARE	NK_WaveformType_Square		
+NKAudio	enumerator	nkentseu::audio::NkWaveformType::TRIANGLE	NK_WaveformType_Triangle		
+NKAudio	enumerator	nkentseu::audio::NkWaveformType::SAWTOOTH	NK_WaveformType_Sawtooth		
+NKAudio	enumerator	nkentseu::audio::NkWaveformType::NOISE_WHITE	NK_WaveformType_Noise_White		
+NKAudio	enumerator	nkentseu::audio::NkWaveformType::NOISE_PINK	NK_WaveformType_Noise_Pink		
+NKAudio	enumerator	nkentseu::audio::NkWaveformType::PULSE	NK_WaveformType_Pulse		
+NKAudio	enumerator	nkentseu::audio::NkBiquadFilter::FilterType::LOW_PASS	NK_FilterType_Low_Pass		
+NKAudio	enumerator	nkentseu::audio::NkBiquadFilter::FilterType::HIGH_PASS	NK_FilterType_High_Pass		
+NKAudio	enumerator	nkentseu::audio::NkBiquadFilter::FilterType::BAND_PASS	NK_FilterType_Band_Pass		
+NKAudio	enumerator	nkentseu::audio::NkBiquadFilter::FilterType::NOTCH	NK_FilterType_Notch		
+NKAudio	enumerator	nkentseu::audio::NkBiquadFilter::FilterType::PEAK_EQ	NK_FilterType_Peak_Eq		
+NKAudio	enumerator	nkentseu::audio::NkBiquadFilter::FilterType::LOW_SHELF	NK_FilterType_Low_Shelf		
+NKAudio	enumerator	nkentseu::audio::NkBiquadFilter::FilterType::HIGH_SHELF	NK_FilterType_High_Shelf		
+NKAudio	enumerator	nkentseu::audio::NkBiquadFilter::FilterType::ALL_PASS	NK_FilterType_All_Pass		
+NKAudio	enumerator	nkentseu::audio::NkDistortionEffect::DistortionType::SOFT	NK_DistortionType_Soft		
+NKAudio	enumerator	nkentseu::audio::NkDistortionEffect::DistortionType::HARD	NK_DistortionType_Hard		
+NKAudio	enumerator	nkentseu::audio::NkDistortionEffect::DistortionType::FUZZ	NK_DistortionType_Fuzz		
+NKAudio	enumerator	nkentseu::audio::NkDistortionEffect::DistortionType::OVERDRIVE	NK_DistortionType_Overdrive		
+NKAudio	enumerator	nkentseu::audio::NkContainerAudioStream::Codec::AAC	NK_Codec_Aac		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKAudio	enumerator	nkentseu::audio::NkContainerAudioStream::Codec::PCM	NK_Codec_PCM		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKAudio	enumerator	nkentseu::audio::NkContainerAudioStream::Codec::OPUS	NK_Codec_Opus		

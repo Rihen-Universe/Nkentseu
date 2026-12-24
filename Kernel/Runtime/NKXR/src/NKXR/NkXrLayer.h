@@ -15,7 +15,7 @@
 //   - Pointeurs non possédants : les couches décrivent, la session consomme
 //     pendant EndFrame, rien ne survit à l'appel.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

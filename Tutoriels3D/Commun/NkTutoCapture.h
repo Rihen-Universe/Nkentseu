@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // Tutoriels3D / Commun — CAPTURE HORS ECRAN D'UNE IMAGE (2026-09-30)

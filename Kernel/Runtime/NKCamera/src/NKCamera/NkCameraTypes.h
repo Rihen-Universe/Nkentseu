@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkCameraTypes.h : les types communs de la capture caméra (appareils, réglages, images, états, erreurs).
 
 /**

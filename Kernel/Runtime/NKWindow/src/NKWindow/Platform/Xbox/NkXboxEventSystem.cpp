@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkXboxEventSystem.cpp
 // Xbox implementation of platform-specific NkEventSystem methods.

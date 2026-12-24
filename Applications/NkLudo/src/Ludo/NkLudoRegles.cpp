@@ -16,7 +16,7 @@
 //   Si un jour quelqu'un modifie la piste sans toucher aux maisons, le banc
 //   rougit au lieu de laisser les pions sauter par-dessus le vide.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "Ludo/NkLudoRegles.h"

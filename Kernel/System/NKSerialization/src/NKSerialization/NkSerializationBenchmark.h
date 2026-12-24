@@ -1,7 +1,7 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKSerialization/include/NKSerialization/NkSerializationBenchmark.h
 // MODULE   : NKSerialization
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-07
 // VERSION  : 1.1.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt

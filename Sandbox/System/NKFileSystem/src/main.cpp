@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // FICHIER  : Sandbox/System/NKFileSystem/src/main.cpp
 // PROJET   : SandboxNKFileSystem

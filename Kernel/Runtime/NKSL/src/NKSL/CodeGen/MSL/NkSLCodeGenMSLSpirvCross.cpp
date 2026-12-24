@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSLCodeGenMSL_SpirvCross.cpp  — v3.0
 //

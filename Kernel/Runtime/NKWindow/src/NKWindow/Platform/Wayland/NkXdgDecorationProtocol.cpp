@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkXdgDecorationProtocol.cpp
 // Thin C++ wrapper that compiles the wayland-scanner-generated

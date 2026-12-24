@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 u"""Controle des PLANCHES -- le troisieme document, que rien ne surveillait.
 
 POURQUOI IL EXISTE

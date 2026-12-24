@@ -12,7 +12,7 @@
 //              deux sons pris au hasard sur cette gamme ne peuvent pas sonner
 //              faux ensemble, et un match-3 en superpose beaucoup.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-27
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -26,10 +26,10 @@ namespace nkentseu {
 	namespace game {
 		namespace ui {
 
-			using audio::AudioEngine;
-			using audio::AudioLoader;
-			using audio::AudioSample;
-			using audio::VoiceParams;
+			using audio::NkAudioEngine;
+			using audio::NkAudioLoader;
+			using audio::NkAudioSample;
+			using audio::NkVoiceParams;
 
 			namespace {
 
@@ -63,9 +63,9 @@ namespace nkentseu {
 
 				/// Alloue les données PCM d'un échantillon mono.
 				/// ⚠️ La libération passe par NkGemAudio::FreeSample, JAMAIS par
-				/// AudioLoader::Free : ce n'est pas le même allocateur, et mélanger
+				/// NkAudioLoader::Free : ce n'est pas le même allocateur, et mélanger
 				/// les deux corrompt le tas (défaut connu du dépôt).
-				bool AllocateMono(AudioSample &sample, usize frameCount) {
+				bool AllocateMono(NkAudioSample &sample, usize frameCount) {
 					const usize bytes = frameCount * sizeof(float32);
 					void *raw = memory::NkAlloc(bytes);
 					if (raw == nullptr) {
@@ -109,7 +109,7 @@ namespace nkentseu {
 				if (mReady) {
 					return true;
 				}
-				if (!AudioEngine::Instance().Initialize()) {
+				if (!NkAudioEngine::Instance().Initialize()) {
 					// Le jeu CONTINUE sans son. Refuser de démarrer parce qu'une
 					// carte son manque transformerait un confort en dépendance.
 					logger.Warn("[gemcrush/audio] moteur audio indisponible — le jeu tourne sans son");
@@ -135,16 +135,16 @@ namespace nkentseu {
 					FreeSample(mSfxSamples[i], false);
 				}
 				FreeSample(mMusicSample, mMusicFromFile);
-				AudioEngine::Instance().Shutdown();
+				NkAudioEngine::Instance().Shutdown();
 				mReady = false;
 			}
 
-			void NkGemAudio::FreeSample(AudioSample &sample, bool fromLoader) {
+			void NkGemAudio::FreeSample(NkAudioSample &sample, bool fromLoader) {
 				if (sample.data == nullptr) {
 					return;
 				}
 				if (fromLoader) {
-					AudioLoader::Free(sample);
+					NkAudioLoader::Free(sample);
 				} else {
 					memory::NkFree(sample.data);
 					sample.data = nullptr;
@@ -156,7 +156,7 @@ namespace nkentseu {
 			// BuildSample — la recette de chaque bruitage
 			// =========================================================
 			void NkGemAudio::BuildSample(NkGemSfx sfx) {
-				AudioSample &sample = mSfxSamples[static_cast<usize>(sfx)];
+				NkAudioSample &sample = mSfxSamples[static_cast<usize>(sfx)];
 				Noise noise;
 
 				switch (sfx) {
@@ -380,11 +380,11 @@ namespace nkentseu {
 				if (index >= static_cast<usize>(NkGemSfx::Count) || !mSfxSamples[index].IsValid()) {
 					return;
 				}
-				VoiceParams params;
+				NkVoiceParams params;
 				params.volume = mSfxVolume;
 				params.pitch = math::NkClamp(pitch, 0.25f, 4.f);
 				params.bus = "SFX";
-				AudioEngine::Instance().Play(mSfxSamples[index], params);
+				NkAudioEngine::Instance().Play(mSfxSamples[index], params);
 			}
 
 			void NkGemAudio::PlayMatch(int32 cascadeRank) {
@@ -403,12 +403,12 @@ namespace nkentseu {
 				if (!mReady || mMusicPlaying || !mMusicSample.IsValid()) {
 					return;
 				}
-				VoiceParams params;
+				NkVoiceParams params;
 				params.volume = mMuted ? 0.f : mMusicVolume;
 				params.looping = true;
 				params.fadeInTime = 1.2f; // entrée en douceur : une musique qui démarre net surprend
 				params.bus = "Music";
-				mMusicHandle = AudioEngine::Instance().Play(mMusicSample, params);
+				mMusicHandle = NkAudioEngine::Instance().Play(mMusicSample, params);
 				mMusicPlaying = true;
 			}
 
@@ -416,7 +416,7 @@ namespace nkentseu {
 				if (!mReady || !mMusicPlaying) {
 					return;
 				}
-				AudioEngine::Instance().Stop(mMusicHandle);
+				NkAudioEngine::Instance().Stop(mMusicHandle);
 				mMusicPlaying = false;
 			}
 
@@ -424,7 +424,7 @@ namespace nkentseu {
 				if (!mReady || path == nullptr) {
 					return false;
 				}
-				AudioSample loaded = AudioLoader::Load(path);
+				NkAudioSample loaded = NkAudioLoader::Load(path);
 				if (!loaded.IsValid()) {
 					// Le repli CHANGE le verdict : on rend false et on garde la
 					// boucle générée. Un `true` ici ferait croire qu'un morceau
@@ -449,7 +449,7 @@ namespace nkentseu {
 			void NkGemAudio::SetMusicVolume(float32 volume01) {
 				mMusicVolume = math::NkClamp(volume01, 0.f, 1.f);
 				if (mReady && mMusicPlaying) {
-					AudioEngine::Instance().SetVolume(mMusicHandle, mMuted ? 0.f : mMusicVolume);
+					NkAudioEngine::Instance().SetVolume(mMusicHandle, mMuted ? 0.f : mMusicVolume);
 				}
 			}
 
@@ -460,7 +460,7 @@ namespace nkentseu {
 			void NkGemAudio::SetMuted(bool muted) {
 				mMuted = muted;
 				if (mReady && mMusicPlaying) {
-					AudioEngine::Instance().SetVolume(mMusicHandle, mMuted ? 0.f : mMusicVolume);
+					NkAudioEngine::Instance().SetVolume(mMusicHandle, mMuted ? 0.f : mMusicVolume);
 				}
 			}
 

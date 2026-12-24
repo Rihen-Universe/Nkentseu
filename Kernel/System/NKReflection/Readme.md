@@ -20,50 +20,29 @@ L'inspecteur (`NkInspector`) et la réflexion des types mathématiques (`NkMathR
 `NKReflection.jenga`). `NkMathReflect.h` demande en plus `NKMath` (non déclaré dans le module : à n'inclure que dans
 un projet qui l'a). Construction par Jenga depuis la racine.
 
-**Exemple** (compilé avec les drapeaux du module, lié aux bibliothèques et exécuté : code 0 ; la contre-épreuve qui
-attend 41 au lieu de 40 rend 1) :
+**Exemple compilé** : `Docs/exemples/System/NKReflection/classe_reflechie.cpp`, avec sa sortie attendue
+`classe_reflechie.attendu`. Une classe `Monster` déclare ses propriétés par macros et s'enregistre avant `main()` ; le
+programme la retrouve par son nom, parcourt ses propriétés (nom, catégorie, taille), puis lit et écrit `health` par un
+`NkReflectVariant`, sans connaître le type `Monster` :
 
 ```cpp
-#include <new>                        // placement new, fourni d'ordinaire par pch/pch.h
-#include "NKReflection/NkRegistry.h"
-#include "NKReflection/NkReflectVariant.h"
-
-using namespace nkentseu;
-using namespace nkentseu::reflection;
-
-// Une classe reflechie : la macro ajoute GetStaticClass(), chaque propriete est declaree apres son champ.
-NKENTSEU_DISABLE_WARNING_PUSH
-NKENTSEU_DISABLE_WARNING_CLANG("-Winvalid-offsetof")
-class Monster {
-		NKENTSEU_REFLECT_CLASS(Monster)
-	public:
-		nk_int32 health;
-		NKENTSEU_REFLECT_PROPERTY(health)
-	public:
-		nk_float32 speed;
-		NKENTSEU_REFLECT_PROPERTY(speed)
-};
-NKENTSEU_DISABLE_WARNING_POP
-
-// Enregistrement dans le registre global, avant main().
-NKENTSEU_REGISTER_CLASS(Monster)
-
-int main() {
-    Monster m;
-    m.health = 100;
-    m.speed = 3.5f;
-
-    // Retrouver la classe par son nom, puis lire et ecrire un champ sans connaitre le type Monster.
-    const NkClass *cls = NkRegistry::Get().FindClass("Monster");
-    const NkProperty *health = cls ? cls->GetProperty("health") : nullptr;
-    if (!health) return 1;
-
-    NkReflectVariant before = health->GetValueGeneric(&m);              // lecture type-erased
-    health->SetValueGeneric(&m, NkReflectVariant::From<nk_int32>(40));  // ecriture type-erased
-
-    return (cls->GetPropertyCount() == 2 && before.ToInt64() == 100 && m.health == 40) ? 0 : 1;
-}
+const NkClass *cls = NkRegistry::Get().FindClass("Monster");
+const NkProperty *health = cls->GetProperty("health");
+const NkReflectVariant before = health->GetValueGeneric(&m);              // lecture sans le type
+health->SetValueGeneric(&m, NkReflectVariant::From<nk_int32>(40));        // écriture sans le type
 ```
+
+Vérifié le 24/12/2026 : construit avec les options du module (les sources de NKReflection de l'arbre, le pch du module
+forcé comme dans sa construction), lié aux bibliothèques du Kernel, exécuté depuis la racine : code 0, sortie
+identique à l'attendu ; contre-épreuve dans la sortie (une valeur écrite différente change la sortie).
+
+**Valeurs d'énumération** (24/12/2026, règle `NK_<Type>_<Mots>`) : les 73 valeurs des quatre énumérations ont changé
+de nom, appelants compris (NKSerialization, NKECS, NKGuiDemo, Sandbox) ; table
+`Tools/EnglishNaming/tables/rename_NKReflection_enum.tsv`. Par exemple `NkTypeCategory::NK_INT32` devient
+`NkTypeCategory::NK_TypeCategory_Int_32`, `NK_REFLECT_TRANSIENT` devient `NK_ReflectMeta_Transient`,
+`NkMethodFlags::NK_MCONST` devient `NkMethodFlags::NK_MethodFlags_Const` (le M ne servait qu'à éviter une collision
+du temps où les valeurs n'avaient pas le nom de leur type). Aucun de ces noms n'est écrit dans un fichier : les formats
+de sérialisation ne changent pas.
 
 **Noms en anglais.** Les noms des sources du module étaient déjà en anglais ; seuls les bancs (`tests/`) avaient des
 noms français, renommés (`HealthBench`, `Heal`, `Offset`, `expectedChar`, noms des cas de `TEST_CASE`...). La table est
@@ -726,11 +705,11 @@ nk_bool SerializeToJSON(const nk_char* className, void* instance, nk_char* outBu
       
         // Dispatch sur le type pour le formatage
         const auto& type = prop->GetType();
-        if (type.GetCategory() == NkTypeCategory::NK_INT32) {
+        if (type.GetCategory() == NkTypeCategory::NK_TypeCategory_Int_32) {
             APPEND("%d", prop->GetValue<nk_int32>(instance));
-        } else if (type.GetCategory() == NkTypeCategory::NK_FLOAT32) {
+        } else if (type.GetCategory() == NkTypeCategory::NK_TypeCategory_Float_32) {
             APPEND("%.2f", prop->GetValue<nk_float32>(instance));
-        } else if (type.GetCategory() == NkTypeCategory::NK_BOOL) {
+        } else if (type.GetCategory() == NkTypeCategory::NK_TypeCategory_Bool) {
             APPEND("%s", prop->GetValue<nk_bool>(instance) ? "true" : "false");
         } else {
             APPEND("null");  // Types non supportés
@@ -785,11 +764,11 @@ public:
 private:
     void PrintPropertyValue(const nkentseu::reflection::NkProperty* prop, void* instance) {
         const auto& type = prop->GetType();
-        if (type.GetCategory() == nkentseu::reflection::NkTypeCategory::NK_INT32) {
+        if (type.GetCategory() == nkentseu::reflection::NkTypeCategory::NK_TypeCategory_Int_32) {
             printf("%d", prop->GetValue<nk_int32>(instance));
-        } else if (type.GetCategory() == nkentseu::reflection::NkTypeCategory::NK_FLOAT32) {
+        } else if (type.GetCategory() == nkentseu::reflection::NkTypeCategory::NK_TypeCategory_Float_32) {
             printf("%.2f", prop->GetValue<nk_float32>(instance));
-        } else if (type.GetCategory() == nkentseu::reflection::NkTypeCategory::NK_BOOL) {
+        } else if (type.GetCategory() == nkentseu::reflection::NkTypeCategory::NK_TypeCategory_Bool) {
             printf("%s", prop->GetValue<nk_bool>(instance) ? "true" : "false");
         } else {
             printf("<unsupported type>");

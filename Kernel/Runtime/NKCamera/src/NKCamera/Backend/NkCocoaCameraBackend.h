@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkCocoaCameraBackend.h : le dorsal macOS de la capture caméra (AVFoundation).
 
 /**

@@ -120,7 +120,7 @@ TEST_CASE(NKReflectionClassMethod, NullInstanceDoesNothing) {
 	ASSERT_FALSE(missing.InvokeVariant(nullptr, nullptr, 0).IsValid());
 }
 
-// Le drapeau NK_MCLASSBOUND et les noms des paramètres.
+// Le drapeau NK_MethodFlags_Class_Bound et les noms des paramètres.
 TEST_CASE(NKReflectionClassMethod, FlagAndParameterNames) {
 	HealthBench a;
 	NkMethod classBound = NkMethod::MakeFromClassMember(&HealthBench::Heal, "Soigner", NkTypeOf<void>());

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkDeferredPass.h  — NKRenderer v4.0  (Passes/Deferred/)

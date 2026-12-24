@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkAndroidCameraBackend.h : le dorsal Android de la capture caméra (Camera2 du NDK).
 
 /**

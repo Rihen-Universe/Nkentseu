@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """Controle de coherence entre ELEMENTS_A_DESSINER.md et SPECIFICATION_VISUELLE.md.
 
 POURQUOI IL EXISTE

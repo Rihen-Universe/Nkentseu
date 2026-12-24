@@ -12,7 +12,7 @@
 //  - Une instruction par ligne pour lisibilité et maintenance
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Propriétaire - All Rights Reserved (see LICENSE)
 //
@@ -23,6 +23,12 @@
 //     - Méthodes Insert/Erase à position arbitraire en O(1)
 //     - Reverse() pour inversion in-place de la liste
 // =============================================================================
+
+/**
+ * @file NkDoubleList.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkDoubleList : liste doublement chaînée, parcourable dans les deux sens.
+ */
 
 #pragma once
 

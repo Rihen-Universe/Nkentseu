@@ -12,7 +12,7 @@
 //  - Une instruction par ligne pour lisibilité et maintenance
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Propriétaire - All Rights Reserved (see LICENSE)
 //
@@ -23,6 +23,12 @@
 //     - Itérateurs RandomAccess complets avec arithmétique complète
 //     - Gestion mémoire chunk-based avec allocation dynamique du tableau de chunks
 // =============================================================================
+
+/**
+ * @file NkDeque.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkDeque : file à double extrémité, rangée par blocs (insertion et retrait aux deux bouts).
+ */
 
 #pragma once
 

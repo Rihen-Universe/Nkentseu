@@ -12,7 +12,7 @@
 //   Toutes les méthodes sont implémentées avec NkScopedLockMutex pour garantir
 //   la sécurité exceptionnelle et la clarté du code RAII.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

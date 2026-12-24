@@ -25,10 +25,10 @@ using namespace nkentseu;
 using namespace nkentseu::audio;
 
 // Mode streaming : OpenAudioStream + pull jusqu'a EOF, sauve en WAV.
-// Active par "--stream" dans argv. Valide IAudioStream + AudioStreamPlayer.
+// Active par "--stream" dans argv. Valide NkIAudioStream + NkAudioStreamPlayer.
 static int RunStreamingTest(const char *path) {
 	logger.Info("[NkAudioDemo] Mode streaming : {0}", path);
-	IAudioStream *stream = OpenAudioStream(path);
+	NkIAudioStream *stream = OpenAudioStream(path);
 	if (!stream) {
 		logger.Error("[NkAudioDemo] OpenAudioStream echec");
 		return 1;
@@ -39,7 +39,7 @@ static int RunStreamingTest(const char *path) {
 	logger.Info("[NkAudioDemo] Stream ouvert : {0} frames, {1} ch, {2} Hz", (long long)totalFrames, channels,
 				sampleRate);
 
-	AudioStreamPlayer player;
+	NkAudioStreamPlayer player;
 	if (!player.Init(sampleRate, channels, 88200)) {
 		logger.Error("[NkAudioDemo] player.Init echec");
 		memory::NkGetDefaultAllocator().Delete(stream); // voir note c0000374 dans RunDirectPullTest
@@ -107,14 +107,14 @@ static int RunStreamingTest(const char *path) {
 	logger.Info("[NkAudioDemo] Stats : min={0:.4} max={1:.4} nonZero={2}/{3}", mn, mx, nNonZero, (int)nStat);
 
 	// Sauve en WAV
-	AudioSample s{};
+	NkAudioSample s{};
 	s.data = outBuf;
 	s.frameCount = usize(readSoFar);
 	s.sampleRate = sampleRate;
 	s.channels = channels;
-	s.format = AudioFormat::WAV;
+	s.format = NkAudioFormat::NK_AudioFormat_WAV;
 	s.mAllocator = nullptr;
-	if (AudioLoader::SaveWAV("Build/test_streaming.wav", s)) {
+	if (NkAudioLoader::SaveWAV("Build/test_streaming.wav", s)) {
 		logger.Info("[NkAudioDemo] Sauve Build/test_streaming.wav");
 	}
 	memory::NkFree(outBuf, nullptr);
@@ -122,12 +122,12 @@ static int RunStreamingTest(const char *path) {
 	return 0;
 }
 
-// Mode diagnostic : pull DIRECT sur IAudioStream (sans AudioStreamPlayer/thread/
+// Mode diagnostic : pull DIRECT sur NkIAudioStream (sans NkAudioStreamPlayer/thread/
 // ring buffer), boucle serree jusqu'a EOF. Isole un bug eventuel du STREAM lui-meme
 // de celui, eventuel, du pipeline threade (ring buffer SPSC + decoder thread).
 static int RunDirectPullTest(const char *path) {
 	logger.Info("[NkAudioDemo] Mode pull direct : {0}", path);
-	IAudioStream *stream = OpenAudioStream(path);
+	NkIAudioStream *stream = OpenAudioStream(path);
 	if (!stream) {
 		logger.Error("[NkAudioDemo] OpenAudioStream echec");
 		return 1;
@@ -162,14 +162,14 @@ static int RunDirectPullTest(const char *path) {
 	logger.Info("[NkAudioDemo] Pull direct termine : {0} frames lues (attendu ~{1}), {2} iterations, IsEOF={3}",
 				totalRead, (long long)totalFrames, iterations, stream->IsEOF() ? 1 : 0);
 
-	AudioSample s{};
+	NkAudioSample s{};
 	s.data = pcm.Data();
 	s.frameCount = usize(totalRead);
 	s.sampleRate = sampleRate;
 	s.channels = channels;
-	s.format = AudioFormat::WAV;
+	s.format = NkAudioFormat::NK_AudioFormat_WAV;
 	s.mAllocator = nullptr;
-	if (AudioLoader::SaveWAV("Build/test_direct_pull.wav", s))
+	if (NkAudioLoader::SaveWAV("Build/test_direct_pull.wav", s))
 		logger.Info("[NkAudioDemo] Sauve Build/test_direct_pull.wav");
 	// ⚠️ `stream` est alloué par OpenAudioStream() via memory::NkGetDefaultAllocator().New<T>() —
 	// PAS `new` du CRT. Un `delete` brut mélange l'allocateur custom et le heap CRT (corruption,
@@ -182,7 +182,7 @@ static int RunDirectPullTest(const char *path) {
 // avec HRTF synthetique active. Sauve le resultat en stereo pour ecoute casque.
 static int RunHrtfTest(const char *path) {
 	logger.Info("[NkAudioDemo] Mode HRTF test : {0}", path);
-	AudioSample srcSample = AudioLoader::Load(path);
+	NkAudioSample srcSample = NkAudioLoader::Load(path);
 	if (!srcSample.IsValid()) {
 		logger.Error("[NkAudioDemo] HRTF test : load echec : {0}", path);
 		return 1;
@@ -191,18 +191,18 @@ static int RunHrtfTest(const char *path) {
 				srcSample.sampleRate, srcSample.channels);
 
 	// Init engine (sample rate matche la source pour eviter resampling)
-	AudioEngineConfig cfg;
+	NkAudioEngineConfig cfg;
 	cfg.sampleRate = srcSample.sampleRate;
 	cfg.channels = 2;
 	cfg.bufferSize = 1024;
-	cfg.backend = AudioBackendType::NULL_OUTPUT; // pas de lecture, juste capture
+	cfg.backend = NkAudioBackendType::NK_AudioBackendType_Null_Output; // pas de lecture, juste capture
 	cfg.enableMasterLimiter = true;
-	if (!AudioEngine::Instance().Initialize(cfg)) {
+	if (!NkAudioEngine::Instance().Initialize(cfg)) {
 		logger.Error("[NkAudioDemo] HRTF test : Initialize echec");
-		AudioLoader::Free(srcSample);
+		NkAudioLoader::Free(srcSample);
 		return 2;
 	}
-	auto &engine = AudioEngine::Instance();
+	auto &engine = NkAudioEngine::Instance();
 
 	// Generer dataset HRTF synthetique (modele spherique)
 	if (!engine.GenerateSyntheticHrtf(/*irLength=*/128,
@@ -210,13 +210,13 @@ static int RunHrtfTest(const char *path) {
 									  /*nElevations=*/9)) {
 		logger.Error("[NkAudioDemo] HRTF test : generation dataset echec");
 		engine.Shutdown();
-		AudioLoader::Free(srcSample);
+		NkAudioLoader::Free(srcSample);
 		return 3;
 	}
 	logger.Info("[NkAudioDemo] HRTF synthetique genere (36 az x 9 el x 128 samples).");
 
 	// Joue la source en boucle, positionnelle, HRTF active
-	VoiceParams vp;
+	NkVoiceParams vp;
 	vp.volume = 0.8f;
 	vp.looping = true;
 	vp.source3d.positional = true;
@@ -227,11 +227,11 @@ static int RunHrtfTest(const char *path) {
 	vp.source3d.position[0] = 5.0f;
 	vp.source3d.position[1] = 0.0f;
 	vp.source3d.position[2] = 0.0f;
-	AudioHandle h = engine.Play(srcSample, vp);
+	NkAudioHandle h = engine.Play(srcSample, vp);
 	if (!h.IsValid()) {
 		logger.Error("[NkAudioDemo] HRTF test : Play echec");
 		engine.Shutdown();
-		AudioLoader::Free(srcSample);
+		NkAudioLoader::Free(srcSample);
 		return 4;
 	}
 
@@ -249,15 +249,15 @@ static int RunHrtfTest(const char *path) {
 	float32 *outBuf = static_cast<float32 *>(memory::NkAlloc(bufSize * sizeof(float32), nullptr, sizeof(float32)));
 	if (!outBuf) {
 		engine.Shutdown();
-		AudioLoader::Free(srcSample);
+		NkAudioLoader::Free(srcSample);
 		return 5;
 	}
 	::memset(outBuf, 0, bufSize * sizeof(float32));
 
 	// Boucle de capture : on demande au backend NULL d'avancer le mix
-	// (interne via AudioEngine::Tick() ou similaire). Pour simplicite, on appelle
+	// (interne via NkAudioEngine::Tick() ou similaire). Pour simplicite, on appelle
 	// directement le mix interne via Play + le backend NULL qui appelle Render.
-	// Comme NULL_OUTPUT n'a pas de pull naturel, on simule en demandant au backend
+	// Comme NK_AudioBackendType_Null_Output n'a pas de pull naturel, on simule en demandant au backend
 	// de produire des frames.
 	int32 written = 0;
 	int32 stepIdx = 0;
@@ -294,21 +294,21 @@ static int RunHrtfTest(const char *path) {
 	logger.Info("[NkAudioDemo] Stats HRTF : min={0:.4} max={1:.4} nonZero={2}/{3}", mn, mx, nNonZero, (int)nStat);
 
 	// Sauve en WAV stereo
-	AudioSample out{};
+	NkAudioSample out{};
 	out.data = outBuf;
 	out.frameCount = usize(written);
 	out.sampleRate = sampleRate;
 	out.channels = 2;
-	out.format = AudioFormat::WAV;
+	out.format = NkAudioFormat::NK_AudioFormat_WAV;
 	out.mAllocator = nullptr;
-	if (AudioLoader::SaveWAV("Build/test_hrtf_orbit.wav", out)) {
+	if (NkAudioLoader::SaveWAV("Build/test_hrtf_orbit.wav", out)) {
 		logger.Info("[NkAudioDemo] WAV HRTF sauve : Build/test_hrtf_orbit.wav (ecoute au casque !)");
 	}
 
 	memory::NkFree(outBuf, nullptr);
 	engine.Stop(h);
 	engine.Shutdown();
-	AudioLoader::Free(srcSample);
+	NkAudioLoader::Free(srcSample);
 	return 0;
 }
 
@@ -340,8 +340,8 @@ int main(int argc, char **argv) {
 	if (streamMode)
 		return RunStreamingTest(path);
 
-	// 1. Charge le WAV en AudioSample (Float32 interleaved).
-	AudioSample sample = AudioLoader::Load(path);
+	// 1. Charge le WAV en NkAudioSample (Float32 interleaved).
+	NkAudioSample sample = NkAudioLoader::Load(path);
 	if (!sample.IsValid()) {
 		logger.Error("[NkAudioDemo] Echec chargement WAV : {0}", path);
 		logger.Error("[NkAudioDemo] Astuce : lance depuis la racine du projet Nkentseu");
@@ -389,7 +389,7 @@ int main(int argc, char **argv) {
 		if (baseLen > 200)
 			baseLen = 200;
 		std::snprintf(outWav, sizeof(outWav), "Build/decoded_%.*s.wav", (int)baseLen, slash);
-		if (AudioLoader::SaveWAV(outWav, sample)) {
+		if (NkAudioLoader::SaveWAV(outWav, sample)) {
 			logger.Info("[NkAudioDemo] Audio decode sauve dans : {0}", outWav);
 		}
 	}
@@ -399,35 +399,35 @@ int main(int argc, char **argv) {
 	//    L'utilisateur peut ecouter le WAV sauve a son rythme.
 	//    Pour reactiver la lecture, definir NKAUDIODEMO_AUTOPLAY a 1.
 #if defined(NKAUDIODEMO_AUTOPLAY) && NKAUDIODEMO_AUTOPLAY
-	AudioEngineConfig cfg;
+	NkAudioEngineConfig cfg;
 	cfg.sampleRate = sample.sampleRate;
 	cfg.channels = 2;
 	cfg.bufferSize = 512;
-	cfg.backend = AudioBackendType::WASAPI;
+	cfg.backend = NkAudioBackendType::NK_AudioBackendType_Wasapi;
 	cfg.masterVolume = 0.8f;
-	if (!AudioEngine::Instance().Initialize(cfg)) {
+	if (!NkAudioEngine::Instance().Initialize(cfg)) {
 		logger.Error("[NkAudioDemo] AudioEngine::Initialize a echoue");
-		AudioLoader::Free(sample);
+		NkAudioLoader::Free(sample);
 		return 2;
 	}
-	VoiceParams vp;
+	NkVoiceParams vp;
 	vp.volume = 1.0f;
 	vp.pitch = 1.0f;
-	AudioHandle h = AudioEngine::Instance().Play(sample, vp);
+	NkAudioHandle h = NkAudioEngine::Instance().Play(sample, vp);
 	if (!h.IsValid()) {
-		AudioEngine::Instance().Shutdown();
-		AudioLoader::Free(sample);
+		NkAudioEngine::Instance().Shutdown();
+		NkAudioLoader::Free(sample);
 		return 3;
 	}
 	const float waitSec = sample.GetDuration() + 0.5f;
 	std::this_thread::sleep_for(std::chrono::milliseconds((int)(waitSec * 1000.0f)));
-	AudioEngine::Instance().Stop(h);
-	AudioEngine::Instance().Shutdown();
+	NkAudioEngine::Instance().Stop(h);
+	NkAudioEngine::Instance().Shutdown();
 #else
 	logger.Info("[NkAudioDemo] Lecture auto desactivee. Ecoute le WAV pour valider.");
 #endif
 
-	AudioLoader::Free(sample);
+	NkAudioLoader::Free(sample);
 	logger.Info("[NkAudioDemo] Termine sans crash.");
 	return 0;
 }

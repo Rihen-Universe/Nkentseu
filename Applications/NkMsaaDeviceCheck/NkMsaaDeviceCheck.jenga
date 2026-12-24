@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NkMsaaDeviceCheck -- le contrat d'echantillonnage MSAA confronte a une VRAIE carte.
 
 Banc en mode COMPLET : il demande un peripherique headless (DX11, puis DX12,

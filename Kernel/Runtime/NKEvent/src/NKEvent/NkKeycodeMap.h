@@ -35,7 +35,7 @@
 //   - Une maintenance isolée des mappings plateforme-spécifiques
 //   - Une extensibilité facile pour ajouter de nouveaux backends
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

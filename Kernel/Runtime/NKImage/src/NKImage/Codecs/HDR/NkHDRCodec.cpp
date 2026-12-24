@@ -291,7 +291,7 @@ namespace nkentseu {
 		const int32 scanW = primaryIsX ? h : w;
 		const int32 scanH = primaryIsX ? w : h;
 
-		NkImage img = NkImage::Alloc(w, h, NkImagePixelFormat::NK_RGB96F);
+		NkImage img = NkImage::Alloc(w, h, NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
 		if (!img.IsValid())
 			return NkImage();
 
@@ -505,12 +505,12 @@ namespace nkentseu {
 	}
 
 	NkImage NkHDRCodec::ConvertToTexture(const NkImage &hdrImage, float32 exposure, float32 gamma) noexcept {
-		if (!hdrImage.IsValid() || hdrImage.Format() != NkImagePixelFormat::NK_RGB96F)
+		if (!hdrImage.IsValid() || hdrImage.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F)
 			return NkImage();
 
 		const int32 w = hdrImage.Width();
 		const int32 h = hdrImage.Height();
-		NkImage rgbaImage = NkImage::Alloc(w, h, NkImagePixelFormat::NK_RGBA32);
+		NkImage rgbaImage = NkImage::Alloc(w, h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (!rgbaImage.IsValid())
 			return NkImage();
 

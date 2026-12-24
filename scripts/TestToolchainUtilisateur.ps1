@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # Verifie qu'un utilisateur peut enregistrer SA PROPRE toolchain, sans Python
 # systeme, et avec un chemin CONTENANT UNE ESPACE (cas le plus courant sur
 # Windows : « C:\Program Files\... », ou un nom d'utilisateur compose, le

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkWindowCursor.cpp — implémentation de NkWindow::SetCursor.
 // Mappe NkCursorType sur les curseurs natifs. Win32 : IDC_* + ::SetCursor, le

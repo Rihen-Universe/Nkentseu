@@ -1,0 +1,11 @@
+pose de l'instance : ok
+Image -> instance : ok
+instance -> Ecran : ok
+plan : ok, 3 etapes
+  0 : Image (graphe principal, profondeur 0, chemin principal)
+  1 : Eclaircir (graphe eclaircir, profondeur 1, chemin principal/eclaircir)
+      entree 0 <- etape 0
+  2 : Ecran (graphe principal, profondeur 0, chemin principal)
+      entree 0 <- etape 1
+boucle : recursion-refusee, noeuds du groupe avant 3 apres 3
+relu : oui, graphes : 2, racine : principal

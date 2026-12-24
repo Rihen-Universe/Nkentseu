@@ -9,7 +9,7 @@
 //  - Idéal pour les objets qui DOIVENT être référencés (Entity, Component, Resource)
 //  - API compatible avec les patterns de référence counting classiques
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

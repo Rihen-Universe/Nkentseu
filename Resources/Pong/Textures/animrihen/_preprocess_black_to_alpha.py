@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """
 Pre-traitement des frames Rihen : applique UNIQUEMENT un soft-key noir->alpha.
 

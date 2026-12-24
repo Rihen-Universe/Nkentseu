@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #
 # tester-mac.sh — LE KIT DE TEST MAC DE NKENTSEU (2026-09-30)
 # =============================================================================

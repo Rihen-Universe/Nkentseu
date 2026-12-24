@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NKXR.h — Include unique du runtime VR/AR/XR de Nkentseu (ZÉRO STL).

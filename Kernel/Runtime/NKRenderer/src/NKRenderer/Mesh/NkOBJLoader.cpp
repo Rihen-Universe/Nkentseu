@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkOBJLoader.cpp — NKRenderer (Mesh/)  — Wavefront OBJ + MTL, zero-STL.
 // Voir NkOBJLoader.h pour le perimetre.

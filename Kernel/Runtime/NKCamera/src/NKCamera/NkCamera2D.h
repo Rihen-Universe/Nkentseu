@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkCamera2D.h : la caméra 2D minimale que NkCameraSystem pilote par l'orientation de l'appareil.
 
 /**

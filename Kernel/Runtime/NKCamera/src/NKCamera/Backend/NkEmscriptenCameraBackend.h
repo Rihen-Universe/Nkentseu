@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkEmscriptenCameraBackend.h : le dorsal Web de la capture caméra (getUserMedia).
 
 /**

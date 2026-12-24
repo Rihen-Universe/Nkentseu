@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkCocoaCameraBackend.mm : le corps du dorsal macOS de la capture caméra (AVFoundation).
 
 #import <AVFoundation/AVFoundation.h>

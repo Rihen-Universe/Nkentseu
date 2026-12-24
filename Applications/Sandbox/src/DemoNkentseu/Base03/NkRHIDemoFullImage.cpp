@@ -1,4 +1,5 @@
-﻿// =============================================================================
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
 // NkRHIDemoFull.cpp
 // DÃ©mo RHI complÃ¨te utilisant la couche NkIDevice (NKRenderer)
 //
@@ -752,7 +753,7 @@ static bool SaveSoftwareScene(NkSoftwareDevice *swDev, const std::filesystem::pa
 		return false;
 
 	// Vue NON-OWNING sur le backbuffer : `wrapped` ne libere jamais `pixels`.
-	NkImage wrapped = NkImage::Wrap(const_cast<uint8 *>(pixels), (int32)w, (int32)h, NkImagePixelFormat::NK_RGBA32);
+	NkImage wrapped = NkImage::Wrap(const_cast<uint8 *>(pixels), (int32)w, (int32)h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 	if (!wrapped.IsValid()) {
 		return false;
 	}
@@ -1154,7 +1155,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	// loadedTexturePath = "Resources/Textures/gamepad_front.bmp";
 	if (!loadedTexturePath.empty()) {
 		logger.Info("[RHIFullDemoImage] Texture candidate: {0}\n", loadedTexturePath.c_str());
-		loadedTextureImage = NkImage::Alloc(1, 1, NkImagePixelFormat::NK_RGBA32);
+		loadedTextureImage = NkImage::Alloc(1, 1, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (loadedTextureImage.IsValid() && !loadedTextureImage.Load(loadedTexturePath.c_str(), 4)) {
 			loadedTextureImage.Unload();
 		}
@@ -1177,7 +1178,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	if (!loadedTextureImage.IsValid()) {
 		const int CKN = 256;
 		// Reaffectation : le move-assign libere l'eventuel buffer precedent.
-		loadedTextureImage = NkImage::Alloc(CKN, CKN, NkImagePixelFormat::NK_RGBA32);
+		loadedTextureImage = NkImage::Alloc(CKN, CKN, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (loadedTextureImage.IsValid()) {
 			// DIAG : 4 quadrants colores (TL=rouge, TR=vert, BL=bleu, BR=jaune) +
 			// damier en luminance. Revele sans ambiguite flip / shear / interpolation

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkECSDefines.h
 // Types fondamentaux, macros, constantes partagées dans tout le module NkECS.

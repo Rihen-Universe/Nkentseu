@@ -10,7 +10,7 @@
 //  - API compatible std::shared_ptr avec extensions NKMemory
 //  - Thread-safe : opérations atomiques sur les compteurs de référence
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -19,6 +19,7 @@
 
 /**
  * @file NkSharedPtr.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Pointeur partagé à compteur de références atomique (NkSharedPtr) et pointeur faible (NkWeakPtr), avec
  *        allocateur.
  */

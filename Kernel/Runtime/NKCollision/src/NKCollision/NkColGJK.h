@@ -29,6 +29,7 @@
 
 /**
  * @file NkColGJK.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Test fin générique de deux convexes (GJK et EPA, modèle cœur et marge), en 2D et en 3D.
  * @ingroup CollisionModule
  */

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Chapitre 9 du livre ANI-1071 : le journal de Nkentseu a la place de printf.
 #include <NKLogger/NkLog.h>
 

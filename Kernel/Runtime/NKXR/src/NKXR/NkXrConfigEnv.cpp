@@ -13,7 +13,7 @@
 //     plus « aller chercher » un réglage en douce derrière le dos de l'app.
 //   - Une variable ABSENTE ne touche à rien : la valeur venue du code survit.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

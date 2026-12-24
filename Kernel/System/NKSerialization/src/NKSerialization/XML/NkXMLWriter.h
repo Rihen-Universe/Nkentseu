@@ -17,7 +17,7 @@
 //  - Éléments <array key="..." count="N"> pour les tableaux
 //  - Attribut type : null, bool, int64, uint64, float64, string
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

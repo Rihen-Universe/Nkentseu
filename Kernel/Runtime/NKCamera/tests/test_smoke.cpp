@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // test_smoke.cpp : le banc de fumée de NKCamera (NkCamera2D, NkCameraConfig::Resolve, NkCameraFrame::DefaultStride).
 
 #include <Unitest/Unitest.h>

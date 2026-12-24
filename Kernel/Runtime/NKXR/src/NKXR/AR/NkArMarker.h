@@ -24,7 +24,7 @@
 //   - Homographie par DLT sur 4 correspondances (résolution 8×8 par Gauss)
 //   - Pose plane depuis l'homographie (décomposition de Zhang, réorthonormée)
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

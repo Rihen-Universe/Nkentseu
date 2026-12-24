@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkShape.cpp — Implementation du Draw partage : fan-triangulation + outline.
 //

@@ -1,5 +1,6 @@
 /**
  * @file NkNumberToText.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le cœur nombre vers texte sans la bibliothèque C : entiers en bases 2, 8, 10 et 16, et flottants
  *        exacts (f, e, g, a), avec la sémantique de printf.
  * @ingroup CoreModule

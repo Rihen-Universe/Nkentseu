@@ -1,4 +1,5 @@
-﻿// =============================================================================
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
 // NkGraphicsDemos.cpp — Démos NkEngine Graphics
 // Version avec gestion complète des événements de focus
 // =============================================================================

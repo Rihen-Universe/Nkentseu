@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NKICameraBackend.h : le contrat qu'un dorsal de plateforme remplit pour la capture caméra.
 
 /**

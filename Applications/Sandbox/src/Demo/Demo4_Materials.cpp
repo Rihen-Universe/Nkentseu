@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Demo4_Materials.cpp  — Demo 4 : systeme de materiaux + Planar Reflection
 //

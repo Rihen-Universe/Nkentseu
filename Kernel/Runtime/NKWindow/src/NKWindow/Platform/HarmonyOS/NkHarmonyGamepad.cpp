@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkHarmonyGamepad.cpp — backend gamepad HarmonyOS (STUB)
 //

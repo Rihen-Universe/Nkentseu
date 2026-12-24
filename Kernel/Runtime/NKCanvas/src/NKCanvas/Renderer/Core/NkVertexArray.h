@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkVertexArray.h — Conteneur de NkVertex + NkPrimitiveType (style SFML)

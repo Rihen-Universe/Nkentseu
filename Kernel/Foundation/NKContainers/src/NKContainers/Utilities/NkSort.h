@@ -1,3 +1,9 @@
+/**
+ * @file NkSort.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Tri d'une plage d'éléments, sans la bibliothèque standard.
+ */
+
 #pragma once
 // =============================================================================
 // NkSort.h — Trier une plage, sans STL.
@@ -25,7 +31,7 @@
 // employé là où l'on attendait la stabilité produit un défaut qui ne se voit
 // qu'avec des doublons — donc tard, et rarement.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -128,7 +134,11 @@ namespace nkentseu {
 			detail::NkInsertionSort(begin, end, precedes);
 	}
 
-	/// Surcharge par défaut : ordre croissant via `operator<`.
+	/**
+	 * @brief Surcharge par défaut : ordre croissant via `operator<`.
+	 * @param begin Pointeur sur le premier élément de la plage à trier.
+	 * @param end Pointeur juste après le dernier élément de la plage.
+	 */
 	template <typename T> inline void NkSort(T *begin, T *end) {
 		NkSort(begin, end, [](const T &a, const T &b) { return a < b; });
 	}
@@ -227,7 +237,11 @@ namespace nkentseu {
 		alloc.Deallocate(buffer);
 	}
 
-	/// Surcharge par défaut : ordre croissant via `operator<`.
+	/**
+	 * @brief Surcharge par défaut : ordre croissant via `operator<`.
+	 * @param begin Pointeur sur le premier élément de la plage à trier.
+	 * @param end Pointeur juste après le dernier élément de la plage.
+	 */
 	template <typename T> inline void NkStableSort(T *begin, T *end) {
 		NkStableSort(begin, end, [](const T &a, const T &b) { return a < b; });
 	}

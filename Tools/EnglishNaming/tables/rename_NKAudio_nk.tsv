@@ -1,0 +1,53 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKAudio : le préfixe Nk sur les types publics (CONVENTIONS_CODE.md § 5), 24/12/2026, appliquée par nk_rename.py --table.
+# Types de premier niveau des en-têtes publics seulement ; les types imbriqués (Params, Impl, FilterType...) et ceux
+# propres à un .cpp (FLACBitReader, mp3::, vorbis::...) gardent leur nom, comme dans les modules déjà fusionnés.
+# Appelants hors de l'arbre public (sous-modules non extraits ici) : Engine/Unkeny, Noge, NKCode, Labo, NKAI :
+# rejouer cette table sur leur arbre.
+NKAudio	class	nkentseu::audio::AudioEngine	NkAudioEngine		moteur temps réel
+NKAudio	struct	nkentseu::audio::AudioEngineConfig	NkAudioEngineConfig
+NKAudio	struct	nkentseu::audio::AudioSample	NkAudioSample
+NKAudio	struct	nkentseu::audio::AudioHandle	NkAudioHandle
+NKAudio	struct	nkentseu::audio::AudioSource3D	NkAudioSource3D
+NKAudio	struct	nkentseu::audio::AudioListener3D	NkAudioListener3D
+NKAudio	struct	nkentseu::audio::AdsrEnvelope	NkAdsrEnvelope
+NKAudio	struct	nkentseu::audio::VoiceParams	NkVoiceParams
+NKAudio	struct	nkentseu::audio::FftResult	NkFftResult
+NKAudio	enum	nkentseu::audio::AttenuationModel	NkAttenuationModel
+NKAudio	enum	nkentseu::audio::AudioBackendType	NkAudioBackendType
+NKAudio	enum	nkentseu::audio::AudioEffectType	NkAudioEffectType
+NKAudio	enum	nkentseu::audio::AudioFormat	NkAudioFormat
+NKAudio	enum	nkentseu::audio::ResamplingQuality	NkResamplingQuality
+NKAudio	enum	nkentseu::audio::SampleFormat	NkSampleFormat
+NKAudio	enum	nkentseu::audio::VoiceState	NkVoiceState
+NKAudio	enum	nkentseu::audio::WaveformType	NkWaveformType
+NKAudio	class	nkentseu::audio::AudioAnalyzer	NkAudioAnalyzer
+NKAudio	class	nkentseu::audio::AudioBackendFactory	NkAudioBackendFactory
+NKAudio	class	nkentseu::audio::AudioGenerator	NkAudioGenerator
+NKAudio	class	nkentseu::audio::AudioLoader	NkAudioLoader
+NKAudio	class	nkentseu::audio::AudioMixer	NkAudioMixer
+NKAudio	class	nkentseu::audio::IAudioBackend	NkIAudioBackend		interface
+NKAudio	class	nkentseu::audio::IAudioEffect	NkIAudioEffect		interface
+NKAudio	class	nkentseu::audio::IAudioStream	NkIAudioStream		interface
+NKAudio	class	nkentseu::audio::WavStream	NkWavStream
+NKAudio	class	nkentseu::audio::AiffStream	NkAiffStream
+NKAudio	class	nkentseu::audio::MemoryStream	NkMemoryStream		aucune collision : NKStream n'a pas de NkMemoryStream
+NKAudio	class	nkentseu::audio::AudioStreamPlayer	NkAudioStreamPlayer
+NKAudio	class	nkentseu::audio::ContainerAudioStream	NkContainerAudioStream
+NKAudio	class	nkentseu::audio::DelayEffect	NkDelayEffect
+NKAudio	class	nkentseu::audio::ReverbEffect	NkReverbEffect
+NKAudio	class	nkentseu::audio::CompressorEffect	NkCompressorEffect
+NKAudio	class	nkentseu::audio::LimiterEffect	NkLimiterEffect
+NKAudio	class	nkentseu::audio::BiquadFilter	NkBiquadFilter
+NKAudio	class	nkentseu::audio::Eq3BandEffect	NkEq3BandEffect
+NKAudio	class	nkentseu::audio::DistortionEffect	NkDistortionEffect
+NKAudio	class	nkentseu::audio::ChorusEffect	NkChorusEffect
+NKAudio	class	nkentseu::audio::NullAudioBackend	NkNullAudioBackend
+NKAudio	class	nkentseu::audio::WasapiAudioBackend	NkWasapiAudioBackend
+NKAudio	class	nkentseu::audio::DirectSoundAudioBackend	NkDirectSoundAudioBackend
+NKAudio	class	nkentseu::audio::CoreAudioBackend	NkCoreAudioBackend		hors Windows : remplacé comme texte (nom distinctif)
+NKAudio	class	nkentseu::audio::AlsaAudioBackend	NkAlsaAudioBackend		hors Windows : remplacé comme texte (nom distinctif)
+NKAudio	class	nkentseu::audio::OHAudioBackend	NkOHAudioBackend		hors Windows : remplacé comme texte (nom distinctif)
+NKAudio	class	nkentseu::audio::OpenSLESAudioBackend	NkOpenSLESAudioBackend		hors Windows : remplacé comme texte (nom distinctif)
+NKAudio	class	nkentseu::audio::WebAudioBackend	NkWebAudioBackend		hors Windows : remplacé comme texte (nom distinctif)

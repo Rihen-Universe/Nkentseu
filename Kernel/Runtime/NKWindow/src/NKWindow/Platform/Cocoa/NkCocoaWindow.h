@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkCocoaWindow.h - Cocoa (macOS) platform data for NkWindow (data only)

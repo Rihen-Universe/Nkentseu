@@ -8,7 +8,7 @@
 //   NkMicRecord.exe [secondes] [sortie.wav]
 //   ex : NkMicRecord.exe 5 ma_voix.wav
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NKAudio/NkAudioCapture.h"
 #include "NKAudio/NkDenoiser.h"
@@ -76,19 +76,19 @@ namespace {
 
 int main(int argc, char **argv) {
 	// Mode décodage : NkMicRecord --decode <in.(wav|mp3|ogg|flac|opus)> <out.wav>
-	// Charge via AudioLoader (auto-détection du format, dont Ogg-Opus) et
+	// Charge via NkAudioLoader (auto-détection du format, dont Ogg-Opus) et
 	// réécrit en WAV 16-bit — test end-to-end des codecs NKAudio.
 	if (argc >= 4 && NkString(argv[1]) == NkString("--decode")) {
-		audio::AudioSample smp = audio::AudioLoader::Load(argv[2]);
+		audio::NkAudioSample smp = audio::NkAudioLoader::Load(argv[2]);
 		if (!smp.IsValid()) {
 			printf("[DECODE] ERREUR : chargement impossible : %s\n", argv[2]);
 			return 1;
 		}
-		const bool ok = audio::AudioLoader::SaveWAV(argv[3], smp);
+		const bool ok = audio::NkAudioLoader::SaveWAV(argv[3], smp);
 		printf("[DECODE] %s -> %llu frames @ %d Hz (%d canal/aux) -> %s (%s)\n", argv[2],
 			   static_cast<unsigned long long>(smp.frameCount), smp.sampleRate, smp.channels, argv[3],
 			   ok ? "OK" : "ECHEC ecriture");
-		audio::AudioLoader::Free(smp);
+		audio::NkAudioLoader::Free(smp);
 		return ok ? 0 : 1;
 	}
 

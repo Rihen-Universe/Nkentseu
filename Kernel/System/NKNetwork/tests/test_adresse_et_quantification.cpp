@@ -68,13 +68,13 @@ namespace {
 		return x < 0.f ? -x : x;
 	}
 
-	struct Plage {
+	struct Range {
 			float32 minV;
 			float32 maxV;
 			float32 prec;
 	};
 
-	const Plage kPlages[] = {
+	const Range kRanges[] = {
 		{-500.f, 500.f, 0.01f},
 		{0.f, 360.f, 0.1f},
 		{0.f, 360.f, 0.5f},
@@ -84,11 +84,11 @@ namespace {
 	};
 
 	// Meme calcul que l'ecriture : le nombre de marches, arrondi.
-	uint32 Marches(const Plage &p) {
+	uint32 Walks(const Range &p) {
 		return static_cast<uint32>(((p.maxV - p.minV) / p.prec) + 0.5f);
 	}
 
-	float32 AllerRetour(float32 v, const Plage &p) {
+	float32 AllerRetour(float32 v, const Range &p) {
 		uint8 buffer[16] = {};
 		NkBitWriter w(buffer, sizeof(buffer));
 		w.WriteF32Q(v, p.minV, p.maxV, p.prec);
@@ -107,7 +107,7 @@ TEST_CASE(NKNetworkReturns, N1_AddressIPv4AsText) {
 }
 
 TEST_CASE(NKNetworkReturns, Q1_ExactMinimumAndMaximum) {
-	for (const Plage &p : kPlages) {
+	for (const Range &p : kRanges) {
 		const float32 lmin = AllerRetour(p.minV, p);
 		const float32 lmax = AllerRetour(p.maxV, p);
 		ASSERT_TRUE_MSG(lmin == p.minV, NkFormat("min {} relu {}", p.minV, lmin).CStr());
@@ -116,8 +116,8 @@ TEST_CASE(NKNetworkReturns, Q1_ExactMinimumAndMaximum) {
 }
 
 TEST_CASE(NKNetworkReturns, Q2_ErrorAtMostHalfStep) {
-	for (const Plage &p : kPlages) {
-		const uint32 steps = Marches(p);
+	for (const Range &p : kRanges) {
+		const uint32 steps = Walks(p);
 		const float32 range = p.maxV - p.minV;
 		const float32 step = range / static_cast<float32>(steps);
 		const float32 tol = 0.5f * step + 1e-6f * (Abs(p.minV) + Abs(p.maxV));
@@ -149,8 +149,8 @@ TEST_CASE(NKNetworkReturns, Q2_ErrorAtMostHalfStep) {
 }
 
 TEST_CASE(NKNetworkReturns, Q3_WireFormatUnchanged) {
-	const Plage p = {-500.f, 500.f, 0.01f};
-	const uint32 steps = Marches(p);
+	const Range p = {-500.f, 500.f, 0.01f};
+	const uint32 steps = Walks(p);
 	ASSERT_EQUAL(100000u, steps);
 
 	// 17 bits : BitsRequired(100 000).
@@ -174,7 +174,7 @@ TEST_CASE(NKNetworkReturns, Q3_WireFormatUnchanged) {
 }
 
 TEST_CASE(NKNetworkReturns, Q4_OutOfRangeClamped) {
-	const Plage p = {-500.f, 500.f, 0.01f};
+	const Range p = {-500.f, 500.f, 0.01f};
 	ASSERT_TRUE(AllerRetour(600.f, p) == 500.f);
 	ASSERT_TRUE(AllerRetour(-600.f, p) == -500.f);
 }
@@ -203,76 +203,76 @@ TEST_CASE(NKNetworkReturns, Q6_InvalidParametersStayAligned) {
 }
 
 // (s1) SendSome (21/10/2026) : sur un socket NON BLOQUANT dont le pair ne lit pas, les envois finissent par
-// rendre NK_NET_BUFFER_FULL sans bloquer ; chaque NK_NET_OK dit combien d'octets sont partis ; le pair, quand
+// rendre NK_NetResult_Buffer_Full sans bloquer ; chaque NK_NetResult_OK dit combien d'octets sont partis ; le pair, quand
 // il lit, recoit EXACTEMENT ces octets, dans l'ordre (aucun perdu, aucun en trop). Tout sur 127.0.0.1.
 TEST_CASE(NKNetworkReturns, S1_SendSomeReportsWhatWasSent) {
 	(void)NkSocket::PlatformInit();
 	const uint16 port = 47911;
-	NkSocket ecoute, client, serveur;
-	ASSERT_TRUE(ecoute.Create(NkAddress(127, 0, 0, 1, port), NkSocket::Type::NK_TCP) == NkNetResult::NK_NET_OK);
-	ASSERT_TRUE(ecoute.Listen(1) == NkNetResult::NK_NET_OK);
-	ASSERT_TRUE(client.Create(NkAddress::Any(0), NkSocket::Type::NK_TCP) == NkNetResult::NK_NET_OK);
-	ASSERT_TRUE(client.Connect(NkAddress(127, 0, 0, 1, port)) == NkNetResult::NK_NET_OK);
+	NkSocket listen, client, serveur;
+	ASSERT_TRUE(listen.Create(NkAddress(127, 0, 0, 1, port), NkSocket::Type::NK_Socket_TCP) == NkNetResult::NK_NetResult_OK);
+	ASSERT_TRUE(listen.Listen(1) == NkNetResult::NK_NetResult_OK);
+	ASSERT_TRUE(client.Create(NkAddress::Any(0), NkSocket::Type::NK_Socket_TCP) == NkNetResult::NK_NetResult_OK);
+	ASSERT_TRUE(client.Connect(NkAddress(127, 0, 0, 1, port)) == NkNetResult::NK_NetResult_OK);
 	NkAddress de;
-	ASSERT_TRUE(ecoute.Accept(serveur, de) == NkNetResult::NK_NET_OK);
-	ASSERT_TRUE(client.SetNonBlocking(true) == NkNetResult::NK_NET_OK);
+	ASSERT_TRUE(listen.Accept(serveur, de) == NkNetResult::NK_NetResult_OK);
+	ASSERT_TRUE(client.SetNonBlocking(true) == NkNetResult::NK_NetResult_OK);
 
 	// Remplir : des blocs de 64 Ko numerotes octet par octet (octet k = k % 251), jusqu'au refus.
 	static uint8 block[65536];
-	uint64 envoyes = 0;
-	uint32 partiels = 0, pleins = 0;
-	for (uint32 probe = 0; probe < 4096u && pleins < 3u; ++probe) {
+	uint64 sent = 0;
+	uint32 partial = 0, full = 0;
+	for (uint32 probe = 0; probe < 4096u && full < 3u; ++probe) {
 		for (uint32 i = 0; i < sizeof(block); ++i)
-			block[i] = static_cast<uint8>((envoyes + i) % 251u);
-		uint32 parti = 0;
-		const NkNetResult r = client.SendSome(block, sizeof(block), parti);
-		if (r == NkNetResult::NK_NET_BUFFER_FULL) {
-			ASSERT_EQUAL(0u, parti);
-			++pleins;
+			block[i] = static_cast<uint8>((sent + i) % 251u);
+		uint32 gone = 0;
+		const NkNetResult r = client.SendSome(block, sizeof(block), gone);
+		if (r == NkNetResult::NK_NetResult_Buffer_Full) {
+			ASSERT_EQUAL(0u, gone);
+			++full;
 			continue;
 		}
-		ASSERT_TRUE(r == NkNetResult::NK_NET_OK);
-		ASSERT_TRUE(parti > 0u && parti <= sizeof(block));
-		if (parti < sizeof(block))
-			++partiels;
-		envoyes += parti;
+		ASSERT_TRUE(r == NkNetResult::NK_NetResult_OK);
+		ASSERT_TRUE(gone > 0u && gone <= sizeof(block));
+		if (gone < sizeof(block))
+			++partial;
+		sent += gone;
 	}
-	ASSERT_TRUE_MSG(pleins >= 1u, "le tampon ne s'est jamais rempli : SendSome a-t-il bloque ?");
-	ASSERT_TRUE(envoyes > 0u);
+	ASSERT_TRUE_MSG(full >= 1u, "le tampon ne s'est jamais rempli : SendSome a-t-il bloque ?");
+	ASSERT_TRUE(sent > 0u);
 
 	// Lire tout ce qui est parti, et verifier la suite des octets. Lecture non bloquante : si l'envoi a
 	// annonce plus qu'il n'a envoye, la lecture s'arrete (500 ms sans rien) au lieu d'attendre toujours.
-	ASSERT_TRUE(serveur.SetNonBlocking(true) == NkNetResult::NK_NET_OK);
-	static uint8 lu[65536];
-	uint64 recus = 0;
+	ASSERT_TRUE(serveur.SetNonBlocking(true) == NkNetResult::NK_NetResult_OK);
+	static uint8 read[65536];
+	uint64 received = 0;
 	bool validSuite = true;
-	for (uint32 turn = 0; turn < 1000000u && recus < envoyes; ++turn) {
+	for (uint32 turn = 0; turn < 1000000u && received < sent; ++turn) {
 		uint32 n = 0;
-		if (serveur.Recv(lu, sizeof(lu), n) != NkNetResult::NK_NET_OK)
+		if (serveur.Recv(read, sizeof(read), n) != NkNetResult::NK_NetResult_OK)
 			break;
 		if (n == 0u) {
 			NkSocket *tab[1] = {&serveur};
-			NkVector<uint32> prets;
-			if (NkSocket::Select(NkSpan<NkSocket *>(tab, 1), 500u, prets) != NkNetResult::NK_NET_OK || prets.Empty())
+			NkVector<uint32> ready;
+			if (NkSocket::Select(NkSpan<NkSocket *>(tab, 1), 500u, ready) != NkNetResult::NK_NetResult_OK || ready.Empty())
 				break; // plus rien ne vient
 			continue;
 		}
 		for (uint32 i = 0; i < n; ++i)
-			validSuite = validSuite && lu[i] == static_cast<uint8>((recus + i) % 251u);
-		recus += n;
+			validSuite = validSuite && read[i] == static_cast<uint8>((received + i) % 251u);
+		received += n;
 	}
-	ASSERT_TRUE_MSG(recus == envoyes, NkFormat("envoyes {} octets, recus {}", envoyes, recus).CStr());
+	ASSERT_TRUE_MSG(received == sent, NkFormat("envoyes {} octets, recus {}", sent, received).CStr());
 	ASSERT_TRUE(validSuite);
 	// Un envoi partiel n'est pas exige : MESURE du 21/10, Windows n'en rend jamais sur 127.0.0.1 (tout ou
 	// rien, quel que soit SO_SNDBUF) ; Linux et macOS en rendent. Le compte reste juste dans les deux cas.
-	(void)partiels;
+	(void)partial;
 	client.Close();
 	serveur.Close();
-	ecoute.Close();
+	listen.Close();
 }
 
 TEST_CASE(NKNetworkReturns, Q7_RangeSmallerThanHalfStep) {
-	const Plage p = {0.f, 0.1f, 1.f}; // (0,1 / 1) arrondi = 0 marche
+	const Range p = {0.f, 0.1f, 1.f}; // (0,1 / 1) arrondi = 0 marche
 	const float32 lmin = AllerRetour(0.f, p);
 	const float32 lmax = AllerRetour(0.1f, p);
 	ASSERT_TRUE_MSG(lmin == 0.f, NkFormat("min relu {}", lmin).CStr());

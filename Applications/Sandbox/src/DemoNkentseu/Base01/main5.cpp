@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // ex04_pattern_c_callbacks.cpp
 // Pattern C - Callbacks permanents (AddEventCallback<T>)

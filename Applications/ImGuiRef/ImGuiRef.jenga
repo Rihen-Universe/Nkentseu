@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """ImGuiRef — Référence vivante Dear ImGui (docking + tous widgets) sur Nkentseu.
 
 PHASE 0 de la refonte UI (cf. Kernel/Runtime/NKUI/ROADMAP_UI_REWRITE.private.md) :

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // NKReflection/pch/pch.h — Precompiled header
 // C/NK headers only (no STL).

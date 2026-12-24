@@ -10,7 +10,7 @@
 //  - Type-safe et noexcept où approprié : garanties de sécurité et performance
 //  - Exemples inclus pour les conteneurs les plus courants
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

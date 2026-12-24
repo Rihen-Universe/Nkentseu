@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkRenderer2DVkSpv.inl - SPIR-V shaders for NkVulkanRenderer2D

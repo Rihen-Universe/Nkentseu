@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NKMediaTest — self-test du probe NKMedia + demux d'en-tete d'un fichier reel."""
 from Jenga import *
 from jengaconfig import *

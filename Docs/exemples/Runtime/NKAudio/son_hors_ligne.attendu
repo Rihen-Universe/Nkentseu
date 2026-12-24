@@ -1,0 +1,9 @@
+ton : 48000 trames, 1 canal, 48000 Hz, duree 1000 ms
+crete 500 ; RMS 354 (milliemes)
+FFT 4096 : case la plus forte 38 (445 Hz)
+accord : crete 800 a la creation
+accord : crete 950 apres Normalize
+accord : derniere trame 0 apres FadeOut
+bout a bout : 96000 trames (2000 ms)
+octets RIFF..WAVE : WAV ; fLaC : FLAC ; text : inconnu
+chemin musique.OGG : OGG

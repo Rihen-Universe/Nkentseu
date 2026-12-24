@@ -20,6 +20,7 @@
 
 /**
  * @file NkColSAT.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Boîtes 2D orientées par les axes séparateurs : boîte contre boîte, boîte contre cercle.
  * @ingroup CollisionModule
  */

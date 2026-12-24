@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkLinuxCameraBackend.h : le dorsal Linux de la capture caméra (V4L2).
 
 /**

@@ -17,13 +17,14 @@
 //  - Utilise NKCore/NkCGXDetect.h pour configuration graphique
 //  - Utilise NKCore/NkMacros.h pour utilitaires de préprocesseur
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 /**
  * @file NkConfig.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La configuration globale de NKCore : options activées ou non, valeurs par défaut, mode de construction.
  * @ingroup CoreModule
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkConfig.md

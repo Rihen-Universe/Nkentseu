@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkAppleMobileMain.mm — le point d'entrée iOS/tvOS/visionOS, côté ObjC++.
 //

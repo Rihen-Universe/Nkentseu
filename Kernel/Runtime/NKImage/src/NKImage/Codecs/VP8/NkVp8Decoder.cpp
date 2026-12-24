@@ -12,7 +12,7 @@
 // nombre de partitions §9.5 est lu APRÈS les deltas de filtre de boucle et AVANT la
 // quantification, ce qui n'est pas évident à la simple lecture du RFC).
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NKImage/Codecs/VP8/NkVp8Decoder.h"
 #include "NKImage/Codecs/VP8/NkVp8Tables.inc"
@@ -922,7 +922,7 @@ namespace nkentseu {
 			// Quantification et niveau de filtre de chaque segment (§9.3) ; sans segmentation,
 			// tous les macroblocs portent le segment 0 et prennent les valeurs de l'image.
 			NkVp8Dequant dqs[4];
-			int32 niveaux[4];
+			int32 levels[4];
 			for (int32 s = 0; s < 4; ++s) {
 				int32 q = hdr.baseQIndex, f = hdr.filterLevel;
 				if (hdr.segmentationEnabled) {
@@ -930,7 +930,7 @@ namespace nkentseu {
 					f = seg->featureData[1][s] + (seg->absDelta ? 0 : f);
 				}
 				NkVp8ComputeDequant(hdr, q, dqs[s]);
-				niveaux[s] = f < 0 ? 0 : (f > 63 ? 63 : f);
+				levels[s] = f < 0 ? 0 : (f > 63 ? 63 : f);
 			}
 
 			NkVector<NkVp8EntropyContext> aboveCtx;
@@ -1088,7 +1088,7 @@ namespace nkentseu {
 						// Niveau par MB (image clé) : niveau de base du segment +
 						// ajustements par référence/mode si activés — B_PRED a son propre
 						// delta de mode, les autres modes intra n'en ont pas.
-						int32 lvl = niveaux[mi.segmentId & 3];
+						int32 lvl = levels[mi.segmentId & 3];
 						if (hdr.lfDeltaEnabled) {
 							int32 lvlRef = lvl + lfDeltas.refLfDeltas[0]; // [0] = INTRA
 							if (isBPred)
@@ -2102,24 +2102,24 @@ namespace nkentseu {
 			// §9.5 : les tailles des partitions (3 octets chacune), sauf celle de la dernière,
 			// qui va jusqu'au bout des données.
 			const int32 nb = 1 << hdr.log2NbrOfDctPartitions;
-			const uint8 *tailles = data + tag.headerSize + tag.firstPartSize;
-			usize reste = size - tag.headerSize - (usize)tag.firstPartSize;
-			const usize enTetes = (usize)(3 * (nb - 1));
-			if (reste <= enTetes)
+			const uint8 *sizes = data + tag.headerSize + tag.firstPartSize;
+			usize remaining = size - tag.headerSize - (usize)tag.firstPartSize;
+			const usize inHeads = (usize)(3 * (nb - 1));
+			if (remaining <= inHeads)
 				return false;
-			const uint8 *p = tailles + enTetes;
-			reste -= enTetes;
+			const uint8 *p = sizes + inHeads;
+			remaining -= inHeads;
 			NkVp8BoolDecoder tokenBds[8];
 			for (int32 i = 0; i < nb; ++i) {
-				usize n = reste;
+				usize n = remaining;
 				if (i + 1 < nb) {
-					n = (usize)tailles[3 * i] | ((usize)tailles[3 * i + 1] << 8) | ((usize)tailles[3 * i + 2] << 16);
-					if (n > reste)
+					n = (usize)sizes[3 * i] | ((usize)sizes[3 * i + 1] << 8) | ((usize)sizes[3 * i + 2] << 16);
+					if (n > remaining)
 						return false;
 				}
 				tokenBds[i].Init(p, n);
 				p += n;
-				reste -= n;
+				remaining -= n;
 			}
 			if (!NkVp8ReconstructKeyFrame(tokenBds, nb, fc, hdr, &seg, lfDeltas, mbInfo, tag.width, tag.height, out))
 				return false;

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkWin32CameraBackend.h : le dorsal Windows de la capture caméra (Media Foundation, chargée à l'exécution).
 
 /**

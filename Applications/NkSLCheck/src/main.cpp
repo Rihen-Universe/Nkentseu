@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSLCheck — valide que les shaders instanciés NkSL se convertissent vers chaque
 // backend. Compile VS + FS via le VRAI NkSLCompiler vers GL / Vulkan-GLSL /

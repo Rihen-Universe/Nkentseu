@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkGuiIcons.cpp — jeu d'icones : le mecanisme, jamais le vocabulaire.
 // Voir l'en-tete pour le POURQUOI (193 glyphes definis deux fois) et pour la

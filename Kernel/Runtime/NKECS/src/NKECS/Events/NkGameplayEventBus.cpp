@@ -1,8 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Events/NkGameplayEventBus.cpp — Implémentations non-template
 // =============================================================================
 /**
  * @file NkGameplayEventBus.cpp
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Implémentation des méthodes non-template de NkGameplayEventBus.
  *
  * Ce fichier contient :

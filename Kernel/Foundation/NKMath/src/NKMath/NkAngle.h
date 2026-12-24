@@ -2,7 +2,7 @@
 // FICHIER: NKMath\NkAngle.h
 // DESCRIPTION: Classe NkAngle - Représentation d'un angle avec wrapping automatique
 //              Support float32/float64, sérialisation, fonctions avancées
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-04-26
 // VERSION: 2.0.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)

@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers\Containers\Specialized\NkQuadTree.h
 // DESCRIPTION: QuadTree pour le partitionnement spatial 2D
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-09
 // VERSION: 1.0.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
@@ -24,6 +24,12 @@
 //   - NKCore/Assert/NkAssert.h  : Macros d'assertion pour le débogage sécurisé
 //
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkQuadTree.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkQuadTree : partition du plan 2D en quadrants, pour les requêtes spatiales.
+ */
 
 #pragma once
 
@@ -155,6 +161,8 @@ namespace nkentseu {
 					 * @return Tableau [cx, cy] des coordonnées du centre
 					 * @note Utile pour les calculs de distance et de subdivision
 					 * @note Complexité O(1) : 2 additions et 2 divisions par 2
+					 * @param outX Reçoit la coordonnée x du centre (X + Width / 2).
+					 * @param outY Reçoit la coordonnée y du centre (Y + Height / 2).
 					 */
 					void GetCenter(float &outX, float &outY) const {
 						outX = X + Width * 0.5f;

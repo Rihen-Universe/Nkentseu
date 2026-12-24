@@ -2,14 +2,14 @@
 // =============================================================================
 // Kernel/System/NKReflection/tests/test_integer_categories.cpp
 // =============================================================================
-// (26/11/2026, ecs-std-3) `char`, `long` et `unsigned long` tombaient en NK_CLASS
+// (26/11/2026, ecs-std-3) `char`, `long` et `unsigned long` tombaient en NK_TypeCategory_Class
 // (DetermineCategory ne connaissait que les alias nk_int*, et nk_int8 est
 // `signed char`, nk_int32 `int`, nk_int64 `long long`) : un champ de ces types
 // n'était ni lu ni écrit par NkProperty::GetValueGeneric / SetValueGeneric.
 // Écrits et mesurés rouges AVANT :
 //   (ce1) les catégories : char -> l'entier 8 bits de son signe, long et
 //         unsigned long -> l'entier de leur taille ; les alias inchangés ; une
-//         structure reste NK_CLASS ;
+//         structure reste NK_TypeCategory_Class ;
 //   (ce2) un champ de chaque type écrit puis relu par la voie générique.
 // =============================================================================
 #include <Unitest/Unitest.h>
@@ -43,9 +43,9 @@ namespace {
 
 // (ce1) Les catégories.
 TEST_CASE(NKReflectionIntegerCategories, ce1_Categories) {
-	const NkTypeCategory expectedChar = traits::NkIsSigned<char>::value ? NkTypeCategory::NK_INT8 : NkTypeCategory::NK_UINT8;
-	const NkTypeCategory expectedLong = sizeof(long) == 8u ? NkTypeCategory::NK_INT64 : NkTypeCategory::NK_INT32;
-	const NkTypeCategory expectedULong = sizeof(long) == 8u ? NkTypeCategory::NK_UINT64 : NkTypeCategory::NK_UINT32;
+	const NkTypeCategory expectedChar = traits::NkIsSigned<char>::value ? NkTypeCategory::NK_TypeCategory_Int_8 : NkTypeCategory::NK_TypeCategory_Uint_8;
+	const NkTypeCategory expectedLong = sizeof(long) == 8u ? NkTypeCategory::NK_TypeCategory_Int_64 : NkTypeCategory::NK_TypeCategory_Int_32;
+	const NkTypeCategory expectedULong = sizeof(long) == 8u ? NkTypeCategory::NK_TypeCategory_Uint_64 : NkTypeCategory::NK_TypeCategory_Uint_32;
 	const NkTypeCategory c = NkTypeOf<char>().GetCategory();
 	const NkTypeCategory l = NkTypeOf<long>().GetCategory();
 	const NkTypeCategory ul = NkTypeOf<unsigned long>().GetCategory();
@@ -57,12 +57,12 @@ TEST_CASE(NKReflectionIntegerCategories, ce1_Categories) {
 	ASSERT_EQUAL(Categorie(expectedLong), Categorie(l));
 	ASSERT_EQUAL(Categorie(expectedULong), Categorie(ul));
 	// Les alias, inchangés.
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_INT8), Categorie(NkTypeOf<nk_int8>().GetCategory()));
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_UINT8), Categorie(NkTypeOf<nk_uint8>().GetCategory()));
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_INT32), Categorie(NkTypeOf<nk_int32>().GetCategory()));
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_INT64), Categorie(NkTypeOf<nk_int64>().GetCategory()));
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_UINT64), Categorie(NkTypeOf<nk_uint64>().GetCategory()));
-	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_CLASS), Categorie(NkTypeOf<NkIntegerProbe>().GetCategory()));
+	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Int_8), Categorie(NkTypeOf<nk_int8>().GetCategory()));
+	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Uint_8), Categorie(NkTypeOf<nk_uint8>().GetCategory()));
+	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Int_32), Categorie(NkTypeOf<nk_int32>().GetCategory()));
+	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Int_64), Categorie(NkTypeOf<nk_int64>().GetCategory()));
+	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Uint_64), Categorie(NkTypeOf<nk_uint64>().GetCategory()));
+	ASSERT_EQUAL(Categorie(NkTypeCategory::NK_TypeCategory_Class), Categorie(NkTypeOf<NkIntegerProbe>().GetCategory()));
 }
 
 // (ce2) Écrits puis relus par la voie générique.

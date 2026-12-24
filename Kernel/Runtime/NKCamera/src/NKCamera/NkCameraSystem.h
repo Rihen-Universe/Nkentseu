@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkCameraSystem.h : la façade de la capture caméra (une caméra à la fois) et NkMultiCamera (plusieurs à la fois).
 
 /**

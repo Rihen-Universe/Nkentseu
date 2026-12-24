@@ -25,7 +25,7 @@ int main() {
 	// [/extrait]
 
 	// [extrait:ecrire]
-	journal.SetLevel(NkLogLevel::NK_TRACE); // tout laisser passer
+	journal.SetLevel(NkLogLevel::NK_LogLevel_Trace); // tout laisser passer
 	journal.Trace("détail très fin");
 	journal.Debug("pour le développeur");
 	journal.Info("le programme démarre");
@@ -42,11 +42,11 @@ int main() {
 
 	// [extrait:seuil]
 	// Avec un seuil, les messages moins graves sont ignorés.
-	journal.SetLevel(NkLogLevel::NK_WARN);
+	journal.SetLevel(NkLogLevel::NK_LogLevel_Warn);
 	journal.Info("ce message est ignoré");
 	journal.Warn("ce message passe");
-	NkPrintln("Info passe : {}", journal.ShouldLog(NkLogLevel::NK_INFO) ? "oui" : "non");
-	NkPrintln("Error passe : {}", journal.ShouldLog(NkLogLevel::NK_ERROR) ? "oui" : "non");
+	NkPrintln("Info passe : {}", journal.ShouldLog(NkLogLevel::NK_LogLevel_Info) ? "oui" : "non");
+	NkPrintln("Error passe : {}", journal.ShouldLog(NkLogLevel::NK_LogLevel_Error) ? "oui" : "non");
 	// [/extrait]
 	return 0;
 }

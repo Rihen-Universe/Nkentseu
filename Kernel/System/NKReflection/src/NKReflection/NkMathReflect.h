@@ -1,10 +1,20 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkMathReflect.h
 // MODULE   : NKReflection
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-06-25
 // VERSION  : 1.1.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+// =============================================================================
+
+/**
+ * @file NkMathReflect.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Réflexion optionnelle des types de NKMath (vecteurs, quaternions, couleurs...) : un consommateur qui a
+ *        NKMath inclut cet en-tête et appelle NkRegisterMathReflection ; NKReflection ne dépend pas de NKMath.
+ * @ingroup ReflectionModule
+ */
+
 // =============================================================================
 // DESCRIPTION :
 //   Reflexion des types mathematiques NKMath pour la Phase 5. Header-only et

@@ -11,7 +11,7 @@
 //  Rodolf (15/12) : « nos models d'ia devrons pouvoir la piloter, ajouter, retirer,
 //  modifier, corriger, bref la totale. »
 //
-//  UNE SEULE PORTE : `Executer(ligne)`. Un geste de l'interface, une ligne tapee et
+//  UNE SEULE PORTE : `Execute(line)`. Un geste de l'interface, une ligne tapee et
 //  une reponse d'IA passent par elle ; rien d'autre ne modifie le graphe. Une
 //  commande refusee ne change RIEN et dit pourquoi, et ce qui est permis.
 //
@@ -30,221 +30,456 @@
 //  Un LOT (une demande a l'IA) compte pour un seul cran.
 // =============================================================================
 
-#include "NKTexture/NkTexGraphe.h"
+#include "NKTexture/NkTexGraph.h"
 
 namespace nkentseu {
 	namespace textures {
 
 		class NkTexDocument;
 
-		/// UNE COUCHE : une matiere posee par-dessus (rouille, mousse, rayures, briques). Le
-		/// verbe « couche » s'ecrit en commandes ordinaires : le graphe reste modifiable.
-		struct NkTexCouche {
-				NkString nom, motif = NkString("taches");
-				float32 couleur[3] = {0.f, 0.f, 0.f};
-				bool aCouleur = false;
-				float32 quantite = 0.3f; ///< la part couverte, mesuree sur le motif (quantile)
-				float32 echelle = 0.f;	 ///< 0 : celle du motif
-				float32 opacite = 1.f;
-				float32 rugosite = -1.f, metal = -1.f; ///< negatif : la carte n'est pas touchee
+		/**
+		 * @brief UNE COUCHE : une matiere posee par-dessus (rouille, mousse, rayures, briques). Le
+		 * verbe « couche » s'ecrit en commandes ordinaires : le graphe reste modifiable.
+		 * @ingroup NKTexture
+		 */
+		struct NkTexOverlay {
+				NkString name, pattern = NkString("taches");
+				float32 color[3] = {0.f, 0.f, 0.f};
+				bool aColor = false;
+				float32 quantity = 0.3f; ///< la part couverte, mesuree sur le motif (quantile)
+				float32 scale = 0.f;	 ///< 0 : celle du motif
+				float32 opacity = 1.f;
+				float32 roughness = -1.f, metal = -1.f; ///< negatif : la carte n'est pas touchee
 				float32 relief = 0.f;				   ///< -1..1, en part de la hauteur
 				bool aRelief = false;
-				int32 graine = -1; ///< -1 : tiree du nombre de noeuds
-				NkString matiere;  ///< un modele de la bibliotheque : la couche est CETTE matiere (lierre : feuillage)
+				int32 seed = -1; ///< -1 : tiree du nombre de noeuds
+				NkString material;  ///< un modele de la bibliotheque : la couche est CETTE matiere (lierre : feuillage)
 		};
-		/// Les motifs d'une couche : « taches|rayures|... », pour les refus, l'interface et l'IA.
-		const char *NkTexCoucheMotifs();
-		/// Combien de motifs ont ete mesures pour leur quantite : une mesure retenue ne se refait pas.
-		uint32 NkTexCoucheMesures();
-		/// Le motif que ce mot designe (« tache » -> « taches »), ou nullptr.
-		const char *NkTexCoucheMotif(const char *mot);
-		/// Les commandes qui posent la couche sur `d`. Faux : refus motive dans `rep`.
-		bool NkTexCoucheTexte(const NkTexDocument &d, const NkTexCouche &c, NkString &lignes, NkString &rep);
+		/**
+		 * @brief Les motifs d'une couche : « taches|rayures|... », pour les refus, l'interface et l'IA.
+		 * @return La liste des motifs, separes par « | ».
+		 */
+		const char *NkTexOverlayPatterns();
+		/**
+		 * @brief Combien de motifs ont ete mesures pour leur quantite : une mesure retenue ne se refait pas.
+		 * @return Le nombre de mesures retenues jusqu'ici.
+		 */
+		uint32 NkTexOverlayMeasures();
+		/**
+		 * @brief Le motif que ce mot designe (« tache » -> « taches »), ou nullptr.
+		 * @param word Le mot a lire.
+		 * @return La cle du motif, ou nullptr si le mot n'en designe aucun.
+		 */
+		const char *NkTexOverlayPattern(const char *word);
+		/**
+		 * @brief Les commandes qui posent la couche sur `d`. Faux : refus motive dans `rep`.
+		 * @param d Le document sur lequel la couche se pose (il n'est pas modifie).
+		 * @param c La couche ; elle doit changer au moins une chose (couleur, rugosite, metal, relief ou matiere).
+		 * @param lines Recoit les commandes, ajoutees a la suite.
+		 * @param rep Recoit le refus, ajoute a la suite.
+		 * @return false si le motif est inconnu ou si la couche ne change rien ; true sinon.
+		 */
+		bool NkTexOverlayText(const NkTexDocument &d, const NkTexOverlay &c, NkString &lines, NkString &rep);
 
-		/// Les commandes d'un MASQUE de calque sous le nom `nom` : un motif de couche, ou « relief » (les hauts),
-		/// « occlusion » (les creux larges). `hauteur`, `occlusion` : ce qu'il y a dessous (« noeud.prise », ou vide).
-		/// `valeur` : la prise qui porte le masque ; vide : tout est couvert.
-		bool NkTexMasqueTexte(const NkTexDocument &d, const char *nom, const char *motif, float32 quantite, float32 echelle, int32 graine,
-							  const char *hauteur, const char *occlusion, NkString &lignes, NkString &valeur, NkString &rep);
+		/**
+		 * @brief Les commandes d'un MASQUE de calque sous le nom `name` : un motif de couche, ou « relief » (les hauts),
+		 * « occlusion » (les creux larges). `height`, `occlusion` : ce qu'il y a dessous (« noeud.prise », ou vide).
+		 * `value` : la prise qui porte le masque ; vide : tout est couvert.
+		 * @param d Le document (il n'est pas modifie).
+		 * @param name Le nom du masque ; ses noeuds en portent le prefixe.
+		 * @param pattern Un motif de couche, « relief » ou « occlusion ».
+		 * @param quantity La part couverte, de 0 a 1.
+		 * @param scale L'echelle du motif ; 0 ou moins : celle du motif.
+		 * @param seed La graine des bruits.
+		 * @param height Le relief du dessous (« noeud.prise »), ou une chaine vide.
+		 * @param occlusion L'occlusion du dessous (« noeud.prise »), ou une chaine vide.
+		 * @param lines Recoit les commandes, ajoutees a la suite.
+		 * @param value Recoit la prise qui porte le masque ; vide : tout est couvert.
+		 * @param rep Recoit le refus, ajoute a la suite.
+		 * @return false si le motif est inconnu, ou si « relief » (ou « occlusion » sans occlusion dessous)
+		 *         n'a aucun relief a lire ; true sinon.
+		 */
+		bool NkTexMaskText(const NkTexDocument &d, const char *name, const char *pattern, float32 quantity, float32 scale, int32 seed,
+							  const char *height, const char *occlusion, NkString &lines, NkString &value, NkString &rep);
 
-		/// Ce que l'application prete au document (facultatif).
-		struct NkTexHote {
-				void *donnees = nullptr;
-				/// Pose la matiere sur l'objet nomme (vide : l'objet choisi). `reponse` dit quoi, ou pourquoi non.
-				bool (*Appliquer)(void *d, NkTexDocument &doc, const char *objet, NkString &reponse) = nullptr;
+		/**
+		 * @brief Ce que l'application prete au document (facultatif).
+		 * @ingroup NKTexture
+		 */
+		struct NkTexHost {
+				void *data = nullptr;
+				/**
+				 * @brief Pose la matiere sur l'objet nomme (vide : l'objet choisi). `answer` dit quoi, ou pourquoi non.
+				 */
+				bool (*Apply)(void *d, NkTexDocument &doc, const char *object, NkString &answer) = nullptr;
 		};
 
+		/**
+		 * @brief Le document d'une texture nodale : son graphe, son titre, sa tuile, et l'historique
+		 * d'annulation. Execute est la seule porte qui le modifie.
+		 * @note Le langage des commandes et le format .nktexg sont decrits en tete de ce fichier.
+		 * @ingroup NKTexture
+		 */
 		class NkTexDocument {
 			public:
-				NkTexDocument(); ///< un graphe neuf : une sortie, rien d'autre
-				void Nouveau();
-				/// L'etat d'un autre document, sans son historique : une copie de travail, pour un autre fil. Au bit pres : un
-				/// document ecrit puis relu peut bouger d'un dernier chiffre.
-				void Reprendre(const NkTexDocument &d) {
+				/**
+				 * @brief Un document neuf : une sortie, rien d'autre, et un historique vide.
+				 */
+				NkTexDocument();
+				/**
+				 * @brief Remet un graphe neuf : titre « Texture », une seule sortie. L'historique n'est pas touche.
+				 */
+				void New();
+				/**
+				 * @brief L'etat d'un autre document, sans son historique : une copie de travail, pour un autre fil. Au bit pres : un
+				 * document ecrit puis relu peut bouger d'un dernier chiffre.
+				 * @param d Le document dont l'etat est copie.
+				 */
+				void TakeState(const NkTexDocument &d) {
 					mE = d.mE;
 					++mVersion;
 				}
 
-				/// LA PORTE. `reponse` : le resultat, ou le refus motive. Une ligne vide ou un
-				/// commentaire (#) est acceptee et ne fait rien.
-				bool Executer(const char *ligne, NkString &reponse);
+				/**
+				 * @brief LA PORTE. `answer` : le resultat, ou le refus motive. Une ligne vide ou un
+				 * commentaire (#) est acceptee et ne fait rien.
+				 * @param line Une commande, du verbe a ses arguments.
+				 * @param answer Recoit (apres avoir ete videe) le resultat, ou le refus et ce qui est permis.
+				 * @return true si la commande est acceptee ; false si elle est refusee, et l'etat d'avant revient en entier.
+				 */
+				bool Execute(const char *line, NkString &answer);
 
-				/// Un texte de plusieurs lignes, en UN lot. Rend le nombre de refus ; chaque refus
-				/// est situe (« ligne 3 : ... »). `toutOuRien` : au premier refus, l'etat d'avant revient.
-				uint32 ExecuterTexte(const char *texte, NkString &reponse, bool toutOuRien = false, uint32 *outFaites = nullptr);
+				/**
+				 * @brief Un texte de plusieurs lignes, en UN lot. Rend le nombre de refus ; chaque refus
+				 * est situe (« ligne 3 : ... »). `allOrNothing` : au premier refus, l'etat d'avant revient.
+				 * @param text Les commandes, une par ligne.
+				 * @param answer Recoit (apres avoir ete videe) les refus, un par ligne.
+				 * @param allOrNothing Vrai : au premier refus, l'etat d'avant le lot revient et la lecture s'arrete.
+				 * @param outDone Si non nul, recoit le nombre de lignes acceptees qui ont repondu quelque chose.
+				 * @return Le nombre de refus ; 0 : tout est passe.
+				 */
+				uint32 ExecuteText(const char *text, NkString &answer, bool allOrNothing = false, uint32 *outDone = nullptr);
 
-				void OuvrirLot();
-				void FermerLot();
+				/**
+				 * @brief Ouvre un lot : les commandes jusqu'a CloseBatch comptent pour un seul cran d'annulation.
+				 * Les lots s'emboitent ; seul le plus exterieur compte.
+				 */
+				void OpenBatch();
+				/**
+				 * @brief Ferme le lot ouvert par OpenBatch ; si le plus exterieur a change le document, il devient un cran.
+				 */
+				void CloseBatch();
 
-				/// UN CHANTIER (16/12/2026) : l'assistant travaille en plusieurs étapes, et chacune peut être
-				/// défaite seule (il se corrige). « ChantierAgit(true) » ouvre la main de l'assistant,
-				/// « ChantierAgit(false) » la ferme ; FermerChantier fond SES étapes en UN seul cran. Un geste de
-				/// l'utilisateur fait au milieu garde le sien.
-				void OuvrirChantier();
-				void ChantierAgit(bool oui) {
-					mAgit = oui && mChantier != 0;
+				/**
+				 * @brief UN CHANTIER (16/12/2026) : l'assistant travaille en plusieurs étapes, et chacune peut être
+				 * défaite seule (il se corrige). « SetJobActing(true) » ouvre la main de l'assistant,
+				 * « SetJobActing(false) » la ferme ; CloseJob fond SES étapes en UN seul cran. Un geste de
+				 * l'utilisateur fait au milieu garde le sien.
+				 */
+				void OpenJob();
+				/**
+				 * @brief Dit si les commandes qui suivent sont celles de l'assistant (elles appartiennent au chantier)
+				 * ou celles de l'utilisateur. Sans chantier ouvert, rien.
+				 * @param yes true : la main est a l'assistant ; false : a l'utilisateur.
+				 */
+				void SetJobActing(bool yes) {
+					mActs = yes && mJob != 0;
 				}
-				void FermerChantier();
-				bool EnChantier() const {
-					return mChantier != 0;
+				/**
+				 * @brief Ferme le chantier : ses etapes se fondent en un seul cran, et ce qu'il a essaye puis rejete
+				 * ne se retablit pas. Sans chantier ouvert, rien.
+				 */
+				void CloseJob();
+				/**
+				 * @brief Un chantier est-il ouvert ?
+				 * @return true entre OpenJob et CloseJob.
+				 */
+				bool InJob() const {
+					return mJob != 0;
 				}
-				bool Annuler();
-				bool Retablir();
-				uint32 NbAnnuler() const {
-					return (uint32)mPasse.Size();
+				/**
+				 * @brief Revient au cran d'avant ; pendant un lot, defait le lot en cours.
+				 * @return true si quelque chose a ete defait ; false sinon.
+				 */
+				bool Undo();
+				/**
+				 * @brief Refait le dernier cran annule.
+				 * @return false pendant un lot ou s'il n'y a rien a retablir ; true sinon.
+				 */
+				bool Redo();
+				/**
+				 * @brief Le nombre de crans que l'on peut annuler.
+				 * @return Ce nombre.
+				 */
+				uint32 UndoCount() const {
+					return (uint32)mPass.Size();
 				}
-				uint32 NbRetablir() const {
-					return (uint32)mFutur.Size();
+				/**
+				 * @brief Le nombre de crans que l'on peut retablir.
+				 * @return Ce nombre.
+				 */
+				uint32 RedoCount() const {
+					return (uint32)mFuture.Size();
 				}
 
-				/// Le texte du document. `positions` : avec les « placer » (le fichier) ; sans, la
-				/// version courte qu'on donne a une IA.
-				void Ecrire(NkString &out, bool positions = true) const;
-				/// Remplace le document (annulable). Au premier refus, rien ne change.
-				bool Lire(const char *texte, NkString *erreur = nullptr);
+				/**
+				 * @brief Le texte du document. `positions` : avec les « placer » (le fichier) ; sans, la
+				 * version courte qu'on donne a une IA.
+				 * @param out Recoit le texte (apres avoir ete vide).
+				 * @param positions Vrai : la version fichier, avec son en-tete et les « placer » ; faux : la version courte.
+				 */
+				void Write(NkString &out, bool positions = true) const;
+				/**
+				 * @brief Remplace le document (annulable). Au premier refus, rien ne change.
+				 * @param text Le document, en commandes (le format .nktexg).
+				 * @param error Si non nul, recoit les refus quand la lecture echoue.
+				 * @return true si tout le texte est passe ; false sinon, et le document n'a pas change.
+				 */
+				bool Read(const char *text, NkString *error = nullptr);
 
-				const graph::NkNodeGraph &Graphe() const {
+				/**
+				 * @brief Le graphe de la matiere, en lecture : seul Execute le modifie.
+				 * @return Le graphe courant.
+				 */
+				const graph::NkNodeGraph &Graph() const {
 					return mE.g;
 				}
-				const NkString &Titre() const {
-					return mE.titre;
+				/**
+				 * @brief Le titre de la matiere.
+				 * @return Le titre (« Texture » pour un document neuf).
+				 */
+				const NkString &Title() const {
+					return mE.title;
 				}
-				int32 Taille() const {
-					return mE.taille;
+				/**
+				 * @brief La taille de calcul voulue par le document, en pixels.
+				 * @return Le cote des cartes (1024 par defaut).
+				 */
+				int32 Size() const {
+					return mE.size;
 				}
-				float32 Tuile() const {
-					return mE.tuile;
+				/**
+				 * @brief La taille d'une tuile de la matiere, en metres.
+				 * @return La tuile (1 par defaut).
+				 */
+				float32 Tile() const {
+					return mE.tile;
 				}
-				/// Monte a chaque changement (l'apercu se recalcule quand il bouge).
+				/**
+				 * @brief Monte a chaque changement (l'apercu se recalcule quand il bouge).
+				 * @return Le numero de version courant.
+				 */
 				uint32 Version() const {
 					return mVersion;
 				}
-				graph::NkNodeId Trouve(const char *nom) const; ///< NK_NODE_INVALID : absent
-				/// Le noeud qui donne sa couleur a la MATIERE, sous ses couches : une rampe, ou (si `rampe`
-				/// est faux) une couleur unie. NK_NODE_INVALID : aucun.
-				graph::NkNodeId NoeudCouleur(bool rampe = false) const;
+				/**
+				 * @brief Le noeud vivant qui porte ce nom.
+				 * @param name Le nom du noeud.
+				 * @return Son identifiant, ou NK_NODE_INVALID s'il est absent.
+				 */
+				graph::NkNodeId FindNode(const char *name) const;
+				/**
+				 * @brief Le noeud qui donne sa couleur a la MATIERE, sous ses couches : une rampe, ou (si `ramp`
+				 * est faux) une couleur unie. NK_NODE_INVALID : aucun.
+				 * @param ramp Vrai : seule une rampe convient ; faux : une rampe ou un noeud uniforme.
+				 * @return Le noeud trouve en remontant de la sortie, ou NK_NODE_INVALID.
+				 */
+				graph::NkNodeId ColorNode(bool ramp = false) const;
 
-				/// Calcule les cartes (memoire par noeud gardee d'un appel a l'autre).
-				bool Calculer(int32 taille, NkTexCartes &out, NkString *erreur = nullptr, bool tout = false);
-				/// Ecrit les quatre cartes en PNG et le document `.nktexg` dans `dossier`.
-				/// Rien n'a change depuis le dernier export au meme endroit : les fichiers sont la, il ne refait rien.
-				bool Exporter(const char *dossier, int32 taille, NkString &reponse);
+				/**
+				 * @brief Calcule les cartes (memoire par noeud gardee d'un appel a l'autre).
+				 * @param size Le cote des cartes, en pixels (16 a 4096).
+				 * @param out Recoit les cartes.
+				 * @param error Si non nul, recoit la raison d'un refus.
+				 * @param all Vrai : calcule aussi les noeuds que la sortie ne lit pas.
+				 * @return Le resultat de NkTexEvaluator::Compute.
+				 */
+				bool Compute(int32 size, NkTexMaps &out, NkString *error = nullptr, bool all = false);
+				/**
+				 * @brief Ecrit les quatre cartes en PNG et le document `.nktexg` dans `folder`.
+				 * Rien n'a change depuis le dernier export au meme endroit : les fichiers sont la, il ne refait rien.
+				 * @param folder Le dossier ; les fichiers y portent le nom du titre (« titre_couleur.png », « titre.nktexg »).
+				 * @param size Le cote des cartes, en pixels.
+				 * @param answer Recoit (apres avoir ete videe) ce qui a ete ecrit, ou l'erreur.
+				 * @return false si le calcul ou une ecriture echoue ; true sinon.
+				 */
+				bool ExportToFolder(const char *folder, int32 size, NkString &answer);
+				/**
+				 * @brief Le dernier export : sa version, sa taille, son chemin de base et sa reponse, pour ne pas le refaire.
+				 */
 				struct Export {
 						uint32 version = 0;
-						int32 taille = 0;
-						NkString base, reponse;
-						bool cuit = false; ///< l'application a fait les siens a partir de ceux-la
+						int32 size = 0;
+						NkString base, answer;
+						bool baked = false; ///< l'application a fait les siens a partir de ceux-la
 				};
-				Export exporte;
+				Export exported;
 
-				NkTexHote hote;
-				NkTexCalcul calcul;
+				NkTexHost host;
+				NkTexEvaluator evaluator;
 
 			private:
-				struct Etat {
+				struct State {
 						graph::NkNodeGraph g;
-						NkString titre;
-						int32 taille = 1024;
-						float32 tuile = 1.f;
-						uint32 numero = 0;	 ///< l'identité de cet état dans l'historique
-						uint32 chantier = 0; ///< le chantier qui l'a produit (0 : la main de l'utilisateur)
+						NkString title;
+						int32 size = 1024;
+						float32 tile = 1.f;
+						uint32 number = 0;	 ///< l'identité de cet état dans l'historique
+						uint32 job = 0; ///< le chantier qui l'a produit (0 : la main de l'utilisateur)
 				};
-				/// Un état neuf : il reçoit son numéro, et le chantier en cours s'il est de lui.
-				void Numeroter();
-				struct Mots;
+				/**
+				 * @brief Un état neuf : il reçoit son numéro, et le chantier en cours s'il est de lui.
+				 */
+				void Number();
+				struct Words;
 
-				graph::NkNodeId AjouterNoeud(const NkTexNature &nat, const char *nom);
-				bool PoserReglage(graph::NkNodeId n, const char *nom, const char *valeur, NkString &rep);
-				bool Relier(const char *de, const char *vers, NkString &rep);
-				/// Les prises d'image du noeud, telles que sa propriete les dit : les fils de celles qui restent sont gardes.
-				void PoserPrises(graph::NkNodeId n, const char *prises);
-				/// Ouvre la prise d'image d'un reglage (deja ouverte : rien ne change).
-				bool OuvrirPrise(graph::NkNodeId n, const char *reglage, NkString &rep);
-				bool Verbe(const NkString &verbe, Mots &m, NkString &rep, bool &change);
-				/// `seul` : un noeud (« regler fils taille=2 ») ; sinon toute la matiere.
-				bool Variante(Mots &m, NkString &rep, graph::NkNodeId seul = graph::NK_NODE_INVALID);
-				bool Palette(Mots &m, NkString &rep);
-				bool Couche(Mots &m, NkString &rep);
-				/// Le verbe « pile » (NkTexPile.cpp) : les calques, lus et ecrits dans les noeuds.
-				bool Empiler(const NkVector<NkString> &nu, const NkVector<NkString> &cle, const NkVector<NkString> &valeur, NkString &rep, bool &change);
-				friend struct NkTexPileMain;
-				/// Retire un noeud et RECOUD : ce qui l'alimentait alimente ceux qui le lisaient.
-				void Recoudre(graph::NkNodeId n, NkString &rep);
-				void RangerNeufs();
+				graph::NkNodeId AddNode(const NkTexKind &nat, const char *name);
+				bool SetSetting(graph::NkNodeId n, const char *name, const char *value, NkString &rep);
+				bool Link(const char *of, const char *to, NkString &rep);
+				/**
+				 * @brief Les prises d'image du noeud, telles que sa propriete les dit : les fils de celles qui restent sont gardes.
+				 */
+				void SetSockets(graph::NkNodeId n, const char *sockets);
+				/**
+				 * @brief Ouvre la prise d'image d'un reglage (deja ouverte : rien ne change).
+				 */
+				bool OpenSocket(graph::NkNodeId n, const char *setting, NkString &rep);
+				bool Verb(const NkString &verb, Words &m, NkString &rep, bool &change);
+				/**
+				 * @brief `single` : un noeud (« regler fils taille=2 ») ; sinon toute la matiere.
+				 */
+				bool Variant(Words &m, NkString &rep, graph::NkNodeId single = graph::NK_NODE_INVALID);
+				bool Palette(Words &m, NkString &rep);
+				bool Overlay(Words &m, NkString &rep);
+				/**
+				 * @brief Le verbe « pile » (NkTexStack.cpp) : les calques, lus et ecrits dans les noeuds.
+				 */
+				bool Push(const NkVector<NkString> &bare, const NkVector<NkString> &key, const NkVector<NkString> &value, NkString &rep, bool &change);
+				friend struct NkTexStackEditor;
+				/**
+				 * @brief Retire un noeud et RECOUD : ce qui l'alimentait alimente ceux qui le lisaient.
+				 */
+				void Restitch(graph::NkNodeId n, NkString &rep);
+				void ArrangeNew();
 			public:
-				/// Ecarte les rangees d'un fichier d'avant les reglages sur les noeuds. Vrai : des noeuds ont bouge.
-				bool Desserrer();
+				/**
+				 * @brief Ecarte les rangees d'un fichier d'avant les reglages sur les noeuds. Vrai : des noeuds ont bouge.
+				 * @return true si des noeuds ont bouge.
+				 */
+				bool SpreadOut();
 			private:
-				bool Mesurer(const char *quoi, NkString &rep);
-				void Ranger();
-				graph::NkNodeId Exiger(const char *nom, NkString &rep) const;
+				bool Measure(const char *what, NkString &rep);
+				void Arrange();
+				graph::NkNodeId Require(const char *name, NkString &rep) const;
 
-				Etat mE, mAvantLot;
-				NkVector<Etat> mPasse, mFutur;
-				uint32 mLot = 0;
-				bool mLotChange = false;
-				bool mRelit = false; ///< un fichier se relit : un reglage inconnu se garde (NK_TP_INCONNUS) au lieu d'etre refuse
+				State mE, mBeforeBatch;
+				NkVector<State> mPass, mFuture;
+				uint32 mBatch = 0;
+				bool mBatchChange = false;
+				bool mReload = false; ///< un fichier se relit : un reglage inconnu se garde (NK_TP_UNKNOWN) au lieu d'etre refuse
 				uint32 mVersion = 1;
-				Etat mDebut; ///< l'état d'avant le chantier
-				uint32 mNumero = 0, mChantier = 0, mChantiers = 0;
-				bool mAgit = false;
+				State mStart; ///< l'état d'avant le chantier
+				uint32 mNumber = 0, mJob = 0, mJobs = 0;
+				bool mActs = false;
 		};
 
-		/// CONTRE-EPREUVE des bancs : vrai, un chantier fermé garde toutes ses étapes (autant de Ctrl+Z).
-		void NkTexMutationChantier(bool actif);
+		/**
+		 * @brief CONTRE-EPREUVE des bancs : vrai, un chantier fermé garde toutes ses étapes (autant de Ctrl+Z).
+		 * @param active true pour garder les etapes, false pour revenir au fonctionnement normal.
+		 */
+		void NkTexMutationJob(bool active);
 
-		/// Le verbe qu'une personne ou un modele voulait dire (« supprimer » -> « retirer ») ;
-		/// nullptr : ce mot n'est pas un verbe.
-		const char *NkTexVerbe(const char *mot);
+		/**
+		 * @brief Le verbe qu'une personne ou un modele voulait dire (« supprimer » -> « retirer ») ;
+		 * nullptr : ce mot n'est pas un verbe.
+		 * @param word Le mot a lire ; il est normalise.
+		 * @return Le verbe du langage des commandes, ou nullptr.
+		 */
+		const char *NkTexVerb(const char *word);
 
-		/// Le catalogue, pour une IA : une ligne par noeud (`court`), ou la fiche d'un type.
-		void NkTexCatalogueTexte(NkString &out);
-		bool NkTexFiche(const char *type, NkString &out);
+		/**
+		 * @brief Le catalogue, pour une IA : une ligne par type de noeud (son aide, ses entrees, ses sorties,
+		 * ses reglages et leurs defauts). La fiche d'un seul type est NkTexKindSheet.
+		 * @param out Recoit le catalogue, ajoute a la suite.
+		 */
+		void NkTexCatalogText(NkString &out);
+		/**
+		 * @brief La fiche d'un type de noeud : son aide, ses entrees, ses sorties et ce qu'attend chaque reglage.
+		 * @param type La cle ou un synonyme du type.
+		 * @param out Recoit la fiche, ou le refus, ajoute a la suite.
+		 * @return false si le type est inconnu ; true sinon.
+		 */
+		bool NkTexKindSheet(const char *type, NkString &out);
 
-		/// Ecrit une image du graphe en PNG (couleur : encodee en sRGB si `srgb`).
-		/// `opacite` (de la meme taille) devient la transparence de l'image ; nulle ou vide : tout est plein.
-		bool NkTexEcrirePNG(const NkTexImage &im, const char *chemin, bool srgb, const NkTexImage *opacite = nullptr);
+		/**
+		 * @brief Ecrit une image du graphe en PNG (couleur : encodee en sRGB si `srgb`).
+		 * `opacity` (de la meme taille) devient la transparence de l'image ; nulle ou vide : tout est plein.
+		 * @param im L'image a ecrire.
+		 * @param path Le chemin du fichier PNG.
+		 * @param srgb Vrai : les canaux sont encodes en sRGB.
+		 * @param opacity Une image grise de la meme taille, ou nullptr.
+		 * @return false si l'image ne se cree pas ou si l'ecriture echoue ; true sinon.
+		 */
+		bool NkTexWritePNG(const NkTexImage &im, const char *path, bool srgb, const NkTexImage *opacity = nullptr);
 
-		/// Un nombre au plus court, relu a l'identique par NkTexLireNombre.
-		NkString NkTexEcrireNombre(float32 v);
-		bool NkTexLireNombre(const char *s, float32 &out);
+		/**
+		 * @brief Un nombre au plus court, relu a l'identique par NkTexReadNumber.
+		 * @param v Le nombre.
+		 * @return Le texte le plus court (de 0 a 9 decimales) qui se relit a l'identique ; « -0 » s'ecrit « 0 ».
+		 */
+		NkString NkTexWriteNumber(float32 v);
+		/**
+		 * @brief Lit un nombre : un signe, des chiffres, un point ou une virgule, et un « % » final qui divise par 100.
+		 * @param s Le texte ; les espaces de tete sont sautees, rien ne doit suivre le nombre.
+		 * @param out Recoit le nombre ; intact en cas d'echec.
+		 * @return true si tout le texte est un nombre ; false sinon.
+		 */
+		bool NkTexReadNumber(const char *s, float32 &out);
 
-		// ── LA BIBLIOTHEQUE DE DEPART (NkTexModeles.cpp) ─────────────────────────
-		struct NkTexModele {
-				const char *cle;	  ///< « bois »
-				const char *titre;
-				const char *motsCles; ///< « parquet|planche|chene » : pour choisir d'apres une phrase
-				const char *texte;	  ///< le document
+		// ── LA BIBLIOTHEQUE DE DEPART (NkTexPresets.cpp) ─────────────────────────
+		/**
+		 * @brief Un modele de la bibliotheque de depart : sa cle, son titre, ses mots cles et son document.
+		 * @ingroup NKTexture
+		 */
+		struct NkTexPreset {
+				const char *key;	  ///< « bois »
+				const char *title;
+				const char *wordsKeys; ///< « parquet|planche|chene » : pour choisir d'apres une phrase
+				const char *text;	  ///< le document
 		};
-		uint32 NkTexModeleCount();
-		const NkTexModele &NkTexModeleAt(uint32 i);
-		const NkTexModele *NkTexTrouveModele(const char *cle);
+		/**
+		 * @brief Le nombre de modeles de la bibliotheque.
+		 * @return Ce nombre.
+		 */
+		uint32 NkTexPresetCount();
+		/**
+		 * @brief Un modele de la bibliotheque, par son rang.
+		 * @param i Son rang ; hors bornes, le premier modele est rendu.
+		 * @return Le modele.
+		 */
+		const NkTexPreset &NkTexPresetAt(uint32 i);
+		/**
+		 * @brief Un modele par sa cle, ou par un de ses mots cles (« parquet » mene au bois).
+		 * @param key La cle ou le mot ; il est normalise.
+		 * @return Le modele, ou nullptr.
+		 */
+		const NkTexPreset *NkTexFindPreset(const char *key);
 
-		/// « COMMENT C'EST FAIT » (NkTexExemples.cpp) : les commandes qui refont un motif pret avec les seuls elements de
-		/// base. Le dernier noeud s'appelle « refait ». nullptr : pas encore ecrit pour ce motif.
-		const char *NkTexCommentCestFait(const char *cle);
-		/// Les memes commandes, avec des noms libres dans `d` (la commande « refaire nom »). `dernier` : le noeud a regarder.
-		NkString NkTexRefaireTexte(const NkTexDocument &d, const char *cle, NkString &dernier);
+		/**
+		 * @brief « COMMENT C'EST FAIT » (NkTexExamples.cpp) : les commandes qui refont un motif pret avec les seuls elements de
+		 * base. Le dernier noeud s'appelle « refait ». nullptr : pas encore ecrit pour ce motif.
+		 * @param key La cle du motif.
+		 * @return Les commandes, ou nullptr.
+		 */
+		const char *NkTexHowItIsMade(const char *key);
+		/**
+		 * @brief Les memes commandes, avec des noms libres dans `d` (la commande « refaire nom »). `last` : le noeud a regarder.
+		 * @param d Le document ou les commandes seront jouees (pour choisir des noms libres).
+		 * @param key La cle du motif.
+		 * @param last Recoit le nom du dernier noeud (« refait » suivi du suffixe).
+		 * @return Les commandes renommees ; vide si le motif n'a pas de recette.
+		 */
+		NkString NkTexRemakeText(const NkTexDocument &d, const char *key, NkString &last);
 
 	} // namespace textures
 } // namespace nkentseu

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/NkOpusDecoder.cpp
 // Dispatcher Opus : route TOC → CELT-only / SILK-only (+resample) / hybride.
@@ -43,7 +44,7 @@ namespace nkentseu {
 				// avant le décodage CELT si mode != prev_mode). Évite que l'overlap/énergie d'un mode
 				// précédent pollue les trames CELT/hybride suivantes sur un flux mixte.
 				const int32 curMode = (int32)op.mode;
-				if (op.mode != NkOpusMode::NK_SILK_ONLY && mPrevMode >= 0 && curMode != mPrevMode)
+				if (op.mode != NkOpusMode::NK_OpusMode_Silk_Only && mPrevMode >= 0 && curMode != mPrevMode)
 					mCelt.Init(mChannels);
 				mPrevMode = curMode;
 
@@ -51,12 +52,12 @@ namespace nkentseu {
 				// flux stéréo est sauté proprement — notre NkCeltDecoder a un nombre de canaux
 				// figé (cas rarissime : libopus garde le TOC stéréo sur un flux stéréo).
 				// Le SILK-only mono-dans-stéréo est géré (canaux internes par paquet + duplication).
-				if (mChannels == 2 && !op.stereo && op.mode != NkOpusMode::NK_SILK_ONLY)
+				if (mChannels == 2 && !op.stereo && op.mode != NkOpusMode::NK_OpusMode_Silk_Only)
 					continue;
 
-				if (op.mode == NkOpusMode::NK_SILK_ONLY) {
-					const int32 fs = (op.bandwidth == NkOpusBandwidth::NK_NB) ? 8
-									 : (op.bandwidth == NkOpusBandwidth::NK_MB) ? 12
+				if (op.mode == NkOpusMode::NK_OpusMode_Silk_Only) {
+					const int32 fs = (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Nb) ? 8
+									 : (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Mb) ? 12
 																			   : 16;
 					const int32 nb = (op.frameSizeMs <= 10.5f) ? 2 : 4;
 					const int32 nFramesPerPkt = (op.frameSizeMs <= 20.5f) ? 1 : (int32)(op.frameSizeMs / 20.0f + 0.5f);
@@ -118,7 +119,7 @@ namespace nkentseu {
 							}
 						}
 					}
-				} else if (op.mode == NkOpusMode::NK_CELT_ONLY) {
+				} else if (op.mode == NkOpusMode::NK_OpusMode_Celt_Only) {
 					// LM depuis la durée de trame : 2.5→0, 5→1, 10→2, 20→3 ms.
 					const int32 LM = (op.frameSizeMs <= 3.0f)	? 0
 									 : (op.frameSizeMs <= 6.0f)	? 1
@@ -126,10 +127,10 @@ namespace nkentseu {
 																 : 3;
 					// Dernière bande codée selon la bande passante du TOC (opus_decoder.c) :
 					// NB→13, WB→17, SWB→19, FB→21. (MB n'existe pas en CELT-only.)
-					const int32 celtEnd = (op.bandwidth == NkOpusBandwidth::NK_NB)	 ? 13
-										  : (op.bandwidth == NkOpusBandwidth::NK_MB ||
-											 op.bandwidth == NkOpusBandwidth::NK_WB) ? 17
-										  : (op.bandwidth == NkOpusBandwidth::NK_SWB) ? 19
+					const int32 celtEnd = (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Nb)	 ? 13
+										  : (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Mb ||
+											 op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Wb) ? 17
+										  : (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Swb) ? 19
 																					  : 21;
 					float32 pcmF[960 * 2];
 					NkCeltDecoder::NkFrameFlags flags;
@@ -145,7 +146,7 @@ namespace nkentseu {
 					// Stéréo : SILK stéréo (MS→LR) + CELT stéréo, tampon entrelacé.
 					const int32 LM = (op.frameSizeMs <= 11.0f) ? 2 : 3;
 					const int32 nb = (op.frameSizeMs <= 11.0f) ? 2 : 4;
-					const int32 endband = (op.bandwidth == NkOpusBandwidth::NK_SWB) ? 19 : 21;
+					const int32 endband = (op.bandwidth == NkOpusBandwidth::NK_OpusBandwidth_Swb) ? 19 : 21;
 					const int32 N48 = 120 << LM; // échantillons 48 kHz de la trame
 					const int32 internalCh = (mChannels == 2 && op.stereo) ? 2 : 1;
 					if (mSilkFsKHz != 16 || mSilkNbSubfr != nb || mSilkInternalCh != internalCh) {

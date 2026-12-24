@@ -22,6 +22,12 @@
 //     - Compatibilité Erase(ConstIterator) avec Begin()+i via conversion implicite
 // =============================================================================
 
+/**
+ * @file NkVector.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkVector : tableau dynamique contigu, le conteneur séquentiel principal.
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_CONTAINERS_SEQUENTIAL_NKVECTOR_H_INCLUDED
@@ -2289,18 +2295,31 @@ namespace nkentseu {
 				return Begin() + firstIndex;
 			}
 
-			/** @brief Retire l'élément d'index @p pos (comme Erase) @param pos Index @return Itérateur sur l'élément qui suivait */
+			/**
+			 * @brief Retire l'élément d'index @p pos (comme Erase)
+			 * @param pos Index
+			 * @return Itérateur sur l'élément qui suivait
+			 */
 			Iterator RemoveAt(SizeType pos) {
 				return Erase(Begin() + pos);
 			}
 
-			/** @brief Retire @p count éléments à partir de @p pos @param pos Premier index @param count Nombre d'éléments @return Itérateur sur l'élément qui suivait */
+			/**
+			 * @brief Retire @p count éléments à partir de @p pos
+			 * @param pos Premier index
+			 * @param count Nombre d'éléments
+			 * @return Itérateur sur l'élément qui suivait
+			 */
 			Iterator RemoveAt(SizeType pos, SizeType count) {
 				return Erase(Begin() + pos, Begin() + pos + count);
 			}
 
 			// ── Recherche lineaire (style STL : Iterator + End() si absent) ──
-			/** @brief Première occurrence de @p value (recherche linéaire) @return Itérateur dessus, ou End() si absente */
+			/**
+			 * @brief Première occurrence de @p value (recherche linéaire)
+			 * @return Itérateur dessus, ou End() si absente
+			 * @param value La valeur cherchée (comparée par ==).
+			 */
 			Iterator Find(const T &value) {
 				for (SizeType i = 0; i < mSize; ++i)
 					if (mData[i] == value)
@@ -2308,7 +2327,11 @@ namespace nkentseu {
 				return End();
 			}
 
-			/** @brief Première occurrence de @p value, version const @return Itérateur dessus, ou End() si absente */
+			/**
+			 * @brief Première occurrence de @p value, version const
+			 * @return Itérateur dessus, ou End() si absente
+			 * @param value La valeur cherchée (comparée par ==).
+			 */
 			ConstIterator Find(const T &value) const {
 				for (SizeType i = 0; i < mSize; ++i)
 					if (mData[i] == value)
@@ -2317,7 +2340,11 @@ namespace nkentseu {
 			}
 
 			// Index de la 1ere occurrence, ou SizeType(-1) si absent.
-			/** @brief Index de la première occurrence de @p value @return L'index, ou SizeType(-1) si absente */
+			/**
+			 * @brief Index de la première occurrence de @p value
+			 * @return L'index, ou SizeType(-1) si absente
+			 * @param value La valeur cherchée (comparée par ==).
+			 */
 			SizeType IndexOf(const T &value) const {
 				for (SizeType i = 0; i < mSize; ++i)
 					if (mData[i] == value)
@@ -2325,7 +2352,11 @@ namespace nkentseu {
 				return static_cast<SizeType>(-1);
 			}
 
-			/** @brief Vrai si @p value est présente (recherche linéaire) */
+			/**
+			 * @brief Vrai si @p value est présente (recherche linéaire)
+			 * @param value La valeur cherchée (comparée par ==).
+			 * @return Vrai si value est présente dans le vecteur.
+			 */
 			bool Contains(const T &value) const {
 				return IndexOf(value) != static_cast<SizeType>(-1);
 			}

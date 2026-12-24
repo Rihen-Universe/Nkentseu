@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkDamesRegles.h — regles du jeu de dames INTERNATIONAL (10x10)
 //
