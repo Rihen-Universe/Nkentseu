@@ -65,17 +65,32 @@ namespace nkentseu {
 
 		// Opérateurs bitwise pour combiner les flags
 
-		/// @brief Union de deux ensembles de drapeaux (READ | WRITE).
+		/**
+		 * @brief Union de deux ensembles de drapeaux (READ | WRITE).
+		 * @param a Le premier ensemble de drapeaux.
+		 * @param b Le second ensemble de drapeaux.
+		 * @return Les drapeaux présents dans a ou dans b.
+		 */
 		constexpr NkMemoryFlag operator|(NkMemoryFlag a, NkMemoryFlag b) noexcept {
 			return static_cast<NkMemoryFlag>(static_cast<nk_uint32>(a) | static_cast<nk_uint32>(b));
 		}
 
-		/// @brief Intersection de deux ensembles de drapeaux (pour tester un drapeau : (f & READ) != NONE).
+		/**
+		 * @brief Intersection de deux ensembles de drapeaux (pour tester un drapeau : (f & READ) != NONE).
+		 * @param a Le premier ensemble de drapeaux.
+		 * @param b Le second ensemble de drapeaux.
+		 * @return Les drapeaux présents à la fois dans a et dans b.
+		 */
 		constexpr NkMemoryFlag operator&(NkMemoryFlag a, NkMemoryFlag b) noexcept {
 			return static_cast<NkMemoryFlag>(static_cast<nk_uint32>(a) & static_cast<nk_uint32>(b));
 		}
 
-		/// @brief Ajoute les drapeaux de `b` à `a` ; rend `a`.
+		/**
+		 * @brief Ajoute les drapeaux de `b` à `a` ; rend `a`.
+		 * @param a L'ensemble modifié.
+		 * @param b Les drapeaux à ajouter.
+		 * @return Une référence vers a, après l'ajout.
+		 */
 		constexpr NkMemoryFlag &operator|=(NkMemoryFlag &a, NkMemoryFlag b) noexcept {
 			return a = a | b;
 		}
@@ -231,7 +246,10 @@ namespace nkentseu {
 				 */
 				virtual void Reset() noexcept;
 
-				/** @brief Alias vers GetName() pour cohérence d'API */
+				/**
+				 * @brief Alias vers GetName() pour cohérence d'API
+				 * @return Le nom de l'allocateur, comme GetName() (chaîne statique, non possédée).
+				 */
 				[[nodiscard]] virtual const nk_char *Name() const noexcept;
 
 				// =================================================================
@@ -371,7 +389,10 @@ namespace nkentseu {
 				 */
 				[[nodiscard]] Pointer AllocateVirtual(SizeType size, const nk_char *tag = "VirtualAllocation") noexcept;
 
-				/** @brief Libère une région allouée via AllocateVirtual */
+				/**
+				 * @brief Libère une région allouée via AllocateVirtual
+				 * @param ptr La région rendue par AllocateVirtual ; nullptr est ignoré.
+				 */
 				void FreeVirtual(Pointer ptr) noexcept;
 
 				/** @brief Flags actifs pour les prochaines allocations virtuelles */
@@ -428,17 +449,26 @@ namespace nkentseu {
 				const nk_char *Name() const noexcept override;
 				void Reset() noexcept override;
 
-				/** @brief Capacité totale du buffer en octets */
+				/**
+				 * @brief Capacité totale du buffer en octets
+				 * @return La capacité du tampon, en octets.
+				 */
 				[[nodiscard]] SizeType Capacity() const noexcept {
 					return mCapacity;
 				}
 
-				/** @brief Octets actuellement utilisés */
+				/**
+				 * @brief Octets actuellement utilisés
+				 * @return Le nombre d'octets déjà utilisés.
+				 */
 				[[nodiscard]] SizeType Used() const noexcept {
 					return mOffset;
 				}
 
-				/** @brief Octets restants disponibles */
+				/**
+				 * @brief Octets restants disponibles
+				 * @return Le nombre d'octets encore libres (Capacity() - Used()).
+				 */
 				[[nodiscard]] SizeType Available() const noexcept {
 					return mCapacity - mOffset;
 				}
@@ -474,10 +504,16 @@ namespace nkentseu {
 				const nk_char *Name() const noexcept override;
 				void Reset() noexcept override;
 
-				/** @brief Capture l'état courant pour libération future */
+				/**
+				 * @brief Capture l'état courant pour libération future
+				 * @return Un marqueur : la position courante dans le tampon, à rendre à FreeToMarker().
+				 */
 				[[nodiscard]] Marker CreateMarker() const noexcept;
 
-				/** @brief Libère toutes les allocations après le marker */
+				/**
+				 * @brief Libère toutes les allocations après le marker
+				 * @param marker Un marqueur rendu par CreateMarker() ; un marqueur plus loin que la position courante est ignoré.
+				 */
 				void FreeToMarker(Marker marker) noexcept;
 
 			private:
@@ -509,12 +545,18 @@ namespace nkentseu {
 				const nk_char *Name() const noexcept override;
 				void Reset() noexcept override;
 
-				/// @brief Capacité totale de la pile, en octets.
+				/**
+				 * @brief Capacité totale de la pile, en octets.
+				 * @return La capacité de la pile, en octets.
+				 */
 				[[nodiscard]] SizeType Capacity() const noexcept {
 					return mCapacity;
 				}
 
-				/// @brief Octets occupés depuis le bas de la pile (position du sommet).
+				/**
+				 * @brief Octets occupés depuis le bas de la pile (position du sommet).
+				 * @return Le nombre d'octets occupés (la position du sommet).
+				 */
 				[[nodiscard]] SizeType Used() const noexcept {
 					return mOffset;
 				}
@@ -561,12 +603,18 @@ namespace nkentseu {
 				const nk_char *Name() const noexcept override;
 				void Reset() noexcept override;
 
-				/// @brief Taille d'un bloc du pool, en octets (tous les blocs ont la même).
+				/**
+				 * @brief Taille d'un bloc du pool, en octets (tous les blocs ont la même).
+				 * @return La taille d'un bloc, en octets.
+				 */
 				[[nodiscard]] SizeType BlockSize() const noexcept {
 					return mBlockSize;
 				}
 
-				/// @brief Nombre de blocs du pool (libres et occupés).
+				/**
+				 * @brief Nombre de blocs du pool (libres et occupés).
+				 * @return Le nombre total de blocs, libres et occupés.
+				 */
 				[[nodiscard]] SizeType BlockCount() const noexcept {
 					return mBlockCount;
 				}
@@ -607,7 +655,10 @@ namespace nkentseu {
 				const nk_char *Name() const noexcept override;
 				void Reset() noexcept override;
 
-				/// @brief Capacité totale du tampon géré, en octets (en-têtes de blocs compris).
+				/**
+				 * @brief Capacité totale du tampon géré, en octets (en-têtes de blocs compris).
+				 * @return La capacité du tampon, en octets, en-têtes de blocs compris.
+				 */
 				[[nodiscard]] SizeType Capacity() const noexcept {
 					return mCapacity;
 				}
@@ -692,13 +743,22 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MEMORY_API NkAllocator &NkGetDefaultAllocator() noexcept;
 
-		/** @brief Retourne l'instance globale de NkMallocAllocator */
+		/**
+		 * @brief Retourne l'instance globale de NkMallocAllocator
+		 * @return Une référence vers l'allocateur global fondé sur malloc.
+		 */
 		NKENTSEU_MEMORY_API NkAllocator &NkGetMallocAllocator() noexcept;
 
-		/** @brief Retourne l'instance globale de NkNewAllocator */
+		/**
+		 * @brief Retourne l'instance globale de NkNewAllocator
+		 * @return Une référence vers l'allocateur global fondé sur new.
+		 */
 		NKENTSEU_MEMORY_API NkAllocator &NkGetNewAllocator() noexcept;
 
-		/** @brief Retourne l'instance globale de NkVirtualAllocator */
+		/**
+		 * @brief Retourne l'instance globale de NkVirtualAllocator
+		 * @return Une référence vers l'allocateur global de mémoire virtuelle.
+		 */
 		NKENTSEU_MEMORY_API NkAllocator &NkGetVirtualAllocator() noexcept;
 
 		/**
@@ -746,10 +806,19 @@ namespace nkentseu {
 											NkAllocator *allocator = nullptr,
 											nk_size alignment = NK_MEMORY_DEFAULT_ALIGNMENT);
 
-		/** @brief Libère un bloc via l'allocateur spécifié ou par défaut */
+		/**
+		 * @brief Libère un bloc via l'allocateur spécifié ou par défaut
+		 * @param ptr Le bloc à libérer ; nullptr est ignoré.
+		 * @param allocator L'allocateur qui l'a donné ; nullptr pour l'allocateur par défaut (NkGetDefaultAllocator()).
+		 */
 		NKENTSEU_MEMORY_API void NkFree(void *ptr, NkAllocator *allocator = nullptr);
 
-		/** @brief Libère un bloc avec taille connue (pour sized deallocation) */
+		/**
+		 * @brief Libère un bloc avec taille connue (pour sized deallocation)
+		 * @param ptr Le bloc à libérer ; nullptr est ignoré.
+		 * @param size Sa taille en octets, transmise à Deallocate(ptr, size).
+		 * @param allocator L'allocateur qui l'a donné ; nullptr pour l'allocateur par défaut (NkGetDefaultAllocator()).
+		 */
 		NKENTSEU_MEMORY_API void NkFree(void *ptr, nk_size size, NkAllocator *allocator = nullptr);
 
 	} // namespace memory

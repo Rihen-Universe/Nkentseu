@@ -214,17 +214,26 @@ namespace nkentseu {
 					mPool.Reset();
 				}
 
-				/** @brief Retourne le nombre de blocs actuellement libres (délègue au pool) */
+				/**
+				 * @brief Retourne le nombre de blocs actuellement libres (délègue au pool)
+				 * @return Le nombre de blocs libres du pool sous-jacent.
+				 */
 				[[nodiscard]] nk_size GetNumFreeBlocks() const noexcept {
 					return mPool.GetNumFreeBlocks();
 				}
 
-				/** @brief Retourne le nombre total de blocs (constante de template) */
+				/**
+				 * @brief Retourne le nombre total de blocs (constante de template)
+				 * @return NumBlocks, le nombre de blocs fixé par le modèle.
+				 */
 				[[nodiscard]] static constexpr nk_size GetNumBlocks() noexcept {
 					return NumBlocks;
 				}
 
-				/** @brief Retourne la taille de chaque bloc (constante de template) */
+				/**
+				 * @brief Retourne la taille de chaque bloc (constante de template)
+				 * @return BlockSize, la taille d'un bloc en octets fixée par le modèle.
+				 */
 				[[nodiscard]] static constexpr nk_size GetBlockSize() noexcept {
 					return BlockSize;
 				}
