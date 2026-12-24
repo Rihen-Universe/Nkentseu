@@ -474,9 +474,9 @@ namespace nkentseu {
 		for (auto &sink : m_Sinks) {
 			if (sink) {
 				// Propagation du pattern du logger vers le sink si nécessaire
-				NkLoggerFormatter *siNkLoggerFormatter = sink->GetFormatter();
-				if (siNkLoggerFormatter && m_Formatter) {
-					siNkLoggerFormatter->SetPattern(m_Formatter->GetPattern());
+				NkLoggerFormatter *sinkFormatter = sink->GetFormatter();
+				if (sinkFormatter && m_Formatter) {
+					sinkFormatter->SetPattern(m_Formatter->GetPattern());
 				}
 
 				// Appel de Log() sur le sink : filtrage et formatage appliqués côté sink

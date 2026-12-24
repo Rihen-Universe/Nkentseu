@@ -81,31 +81,31 @@ namespace nkentseu {
 		// Le dossier devient <bac a sable>/Library/Caches/logs : le seul endroit ou une application peut ecrire ce qu'elle
 		// peut perdre. NK_LOG_DOSSIER le remplace partout (les bancs ; un jeu qui veut ses journaux ailleurs).
 		// Avant : constexpr const char *kRunLogDirectory = "logs";
-		constexpr const char *kRunLogDirectoryDefaut = "logs";
+		constexpr const char *kRunLogDirectoryDefault = "logs";
 
 		// ---------------------------------------------------------------------
-		// FONCTION : NkDossierDesJournaux
+		// FONCTION : NkLogsDirectory
 		// DESCRIPTION : Le dossier des journaux, decide UNE fois par processus
 		// ---------------------------------------------------------------------
-		const char *NkDossierDesJournaux() {
-			static char dossier[1024] = {0};
-			if (dossier[0] != '\0') {
-				return dossier;
+		const char *NkLogsDirectory() {
+			static char directory[1024] = {0};
+			if (directory[0] != '\0') {
+				return directory;
 			}
-			const char *voulu = ::getenv("NK_LOG_DOSSIER");
-			if (voulu != nullptr && voulu[0] != '\0' && ::strlen(voulu) < sizeof(dossier) - 64u) {
-				nkentseu::NkSnprintf(dossier, sizeof(dossier), "%s", voulu);
-				return dossier;
+			const char *requested = ::getenv("NK_LOG_DOSSIER");
+			if (requested != nullptr && requested[0] != '\0' && ::strlen(requested) < sizeof(directory) - 64u) {
+				nkentseu::NkSnprintf(directory, sizeof(directory), "%s", requested);
+				return directory;
 			}
 #if defined(NKENTSEU_PLATFORM_IOS)
 			const char *bac = ::getenv("HOME");
-			if (bac != nullptr && bac[0] != '\0' && ::strlen(bac) < sizeof(dossier) - 64u) {
-				nkentseu::NkSnprintf(dossier, sizeof(dossier), "%s/Library/Caches/%s", bac, kRunLogDirectoryDefaut);
-				return dossier;
+			if (bac != nullptr && bac[0] != '\0' && ::strlen(bac) < sizeof(directory) - 64u) {
+				nkentseu::NkSnprintf(directory, sizeof(directory), "%s/Library/Caches/%s", bac, kRunLogDirectoryDefault);
+				return directory;
 			}
 #endif
-			nkentseu::NkSnprintf(dossier, sizeof(dossier), "%s", kRunLogDirectoryDefaut);
-			return dossier;
+			nkentseu::NkSnprintf(directory, sizeof(directory), "%s", kRunLogDirectoryDefault);
+			return directory;
 		}
 
 		/// @brief Prefixe des journaux par lancement (distinct de "app.log").
@@ -116,12 +116,12 @@ namespace nkentseu {
 
 		/// @brief Journal de la course COURANTE : chemin historique, inchange (« logs/app.log », dans le dossier ci-dessus).
 		// Avant (16/12/2026, nkora-ios-2) : constexpr const char *kCurrentRunLogPath = "logs/app.log";
-		const char *NkCheminJournalCourant() {
-			static char chemin[1088] = {0};
-			if (chemin[0] == '\0') {
-				nkentseu::NkSnprintf(chemin, sizeof(chemin), "%s/app.log", NkDossierDesJournaux());
+		const char *NkCurrentLogPath() {
+			static char path[1088] = {0};
+			if (path[0] == '\0') {
+				nkentseu::NkSnprintf(path, sizeof(path), "%s/app.log", NkLogsDirectory());
 			}
-			return chemin;
+			return path;
 		}
 
 		/// @brief Nombre de journaux par lancement conserves par defaut.
@@ -191,7 +191,7 @@ namespace nkentseu {
 
 			char buffer[1024 + kRunLogNameCapacity] = {0}; // (nkora-ios-2) le bac a sable d'iOS fait deja 200 signes ; avant : 256
 			nkentseu::NkSnprintf(buffer, sizeof(buffer), "%s/%s%04d-%02d-%02d_%02d%02d%02d_%lu%s",
-					   NkDossierDesJournaux(), kRunLogPrefix, local.tm_year + 1900, local.tm_mon + 1,
+					   NkLogsDirectory(), kRunLogPrefix, local.tm_year + 1900, local.tm_mon + 1,
 					   local.tm_mday, local.tm_hour, local.tm_min, local.tm_sec,
 					   NkCurrentProcessId(), kRunLogSuffix);
 
@@ -245,7 +245,7 @@ namespace nkentseu {
 #if defined(_WIN32)
 			// Windows : parcours via FindFirstFile/FindNextFile
 			char pattern[1024 + kRunLogNameCapacity] = {0}; // (nkora-ios-2) avant : 256
-			nkentseu::NkSnprintf(pattern, sizeof(pattern), "%s\\%s*%s", NkDossierDesJournaux(), kRunLogPrefix,
+			nkentseu::NkSnprintf(pattern, sizeof(pattern), "%s\\%s*%s", NkLogsDirectory(), kRunLogPrefix,
 					   kRunLogSuffix);
 
 			WIN32_FIND_DATAA findData{};
@@ -281,7 +281,7 @@ namespace nkentseu {
 			(void)::FindClose(handle);
 #else
 			// POSIX : parcours via opendir/readdir
-			DIR *dir = ::opendir(NkDossierDesJournaux());
+			DIR *dir = ::opendir(NkLogsDirectory());
 
 			// Dossier absent : rien a compter, rien a purger
 			if (dir == nullptr) {
@@ -344,7 +344,7 @@ namespace nkentseu {
 				}
 
 				char fullPath[1024 + kRunLogNameCapacity] = {0}; // (nkora-ios-2) avant : 512
-				nkentseu::NkSnprintf(fullPath, sizeof(fullPath), "%s/%s", NkDossierDesJournaux(), oldest);
+				nkentseu::NkSnprintf(fullPath, sizeof(fullPath), "%s/%s", NkLogsDirectory(), oldest);
 
 				// Echec (fichier verrouille par un autre processus, permissions)
 				// : on n'insiste pas. Un journal en trop ne casse rien ; une
@@ -396,7 +396,7 @@ namespace nkentseu {
 		///       NkLogLevel.cpp : elle n'est visible d'aucune autre unite de
 		///       compilation. On ne la deplace pas (cela toucherait l'entete
 		///       public de tout le depot) ; on en garde une ici, locale.
-		bool NkMemeTexteSansCasse(const char *a, const char *b) {
+		bool NkTextEqualsIgnoreCase(const char *a, const char *b) {
 			if (a == nullptr || b == nullptr) {
 				return a == b;
 			}
@@ -413,25 +413,25 @@ namespace nkentseu {
 		}
 
 		/// @brief Vrai si la variable vaut 1/on/yes/true/oui (casse ignoree).
-		bool NkEnvEstVrai(const char *nom) {
-			const char *v = ::getenv(nom);
+		bool NkEnvIsTrue(const char *name) {
+			const char *v = ::getenv(name);
 			if (v == nullptr || v[0] == '\0') {
 				return false;
 			}
-			return NkMemeTexteSansCasse(v, "1") || NkMemeTexteSansCasse(v, "on") ||
-				   NkMemeTexteSansCasse(v, "yes") || NkMemeTexteSansCasse(v, "true") ||
-				   NkMemeTexteSansCasse(v, "oui");
+			return NkTextEqualsIgnoreCase(v, "1") || NkTextEqualsIgnoreCase(v, "on") ||
+				   NkTextEqualsIgnoreCase(v, "yes") || NkTextEqualsIgnoreCase(v, "true") ||
+				   NkTextEqualsIgnoreCase(v, "oui");
 		}
 
 		/// @brief Vrai si la variable vaut 0/off/no/false/non (casse ignoree).
-		bool NkEnvEstFaux(const char *nom) {
-			const char *v = ::getenv(nom);
+		bool NkEnvIsFalse(const char *name) {
+			const char *v = ::getenv(name);
 			if (v == nullptr || v[0] == '\0') {
 				return false;
 			}
-			return NkMemeTexteSansCasse(v, "0") || NkMemeTexteSansCasse(v, "off") ||
-				   NkMemeTexteSansCasse(v, "no") || NkMemeTexteSansCasse(v, "false") ||
-				   NkMemeTexteSansCasse(v, "non");
+			return NkTextEqualsIgnoreCase(v, "0") || NkTextEqualsIgnoreCase(v, "off") ||
+				   NkTextEqualsIgnoreCase(v, "no") || NkTextEqualsIgnoreCase(v, "false") ||
+				   NkTextEqualsIgnoreCase(v, "non");
 		}
 
 		/// @brief Lit un NIVEAU et DIT s'il a ete reconnu.
@@ -439,25 +439,25 @@ namespace nkentseu {
 		///       une faute de frappe y deviendrait silencieusement le defaut.
 		///       Ici on repond deux choses -- la valeur ET si elle vient du
 		///       texte -- pour pouvoir NOMMER la faute au lieu de l'effacer.
-		bool NkNiveauDepuisTexte(const char *texte, NkLogLevel &sortie) {
-			if (texte == nullptr || texte[0] == '\0') {
+		bool NkLevelFromText(const char *text, NkLogLevel &out) {
+			if (text == nullptr || text[0] == '\0') {
 				return false;
 			}
-			static const char *kNoms[] = {"trace", "debug", "info",	   "warn",
+			static const char *kNames[] = {"trace", "debug", "info",	   "warn",
 										  "error", "critical", "fatal", "off"};
-			static const NkLogLevel kNiveaux[] = {
+			static const NkLogLevel kLevels[] = {
 				NkLogLevel::NK_TRACE, NkLogLevel::NK_DEBUG,	   NkLogLevel::NK_INFO,
 				NkLogLevel::NK_WARN,  NkLogLevel::NK_ERROR,	   NkLogLevel::NK_CRITICAL,
 				NkLogLevel::NK_FATAL, NkLogLevel::NK_OFF};
 			for (int i = 0; i < 8; ++i) {
-				if (NkMemeTexteSansCasse(texte, kNoms[i])) {
-					sortie = kNiveaux[i];
+				if (NkTextEqualsIgnoreCase(text, kNames[i])) {
+					out = kLevels[i];
 					return true;
 				}
 			}
 			// Alias tolere par NkStringToLogLevel
-			if (NkMemeTexteSansCasse(texte, "warning")) {
-				sortie = NkLogLevel::NK_WARN;
+			if (NkTextEqualsIgnoreCase(text, "warning")) {
+				out = NkLogLevel::NK_WARN;
 				return true;
 			}
 			return false;
@@ -469,22 +469,22 @@ namespace nkentseu {
 		///       REPERTOIRE DE TRAVAIL. Deux lancements du meme binaire depuis
 		///       deux dossiers ecrivent dans deux fichiers differents. On
 		///       imprime donc le chemin resolu, jamais « logs/app.log ».
-		void NkCheminAbsolu(const char *relatif, char *sortie, size_t capacite) {
-			if (sortie == nullptr || capacite == 0) {
+		void NkAbsolutePath(const char *relative, char *out, size_t capacity) {
+			if (out == nullptr || capacity == 0) {
 				return;
 			}
-			sortie[0] = '\0';
+			out[0] = '\0';
 #if defined(_WIN32)
-			const DWORD n = ::GetFullPathNameA(relatif, (DWORD)capacite, sortie, nullptr);
-			if (n == 0 || n >= capacite) {
-				nkentseu::NkSnprintf(sortie, capacite, "%s", relatif);
+			const DWORD n = ::GetFullPathNameA(relative, (DWORD)capacity, out, nullptr);
+			if (n == 0 || n >= capacity) {
+				nkentseu::NkSnprintf(out, capacity, "%s", relative);
 			}
 #else
 			char courant[512] = {0};
 			if (::getcwd(courant, sizeof(courant)) != nullptr) {
-				nkentseu::NkSnprintf(sortie, capacite, "%s/%s", courant, relatif);
+				nkentseu::NkSnprintf(out, capacity, "%s/%s", courant, relative);
 			} else {
-				nkentseu::NkSnprintf(sortie, capacite, "%s", relatif);
+				nkentseu::NkSnprintf(out, capacity, "%s", relative);
 			}
 #endif
 		}
@@ -493,7 +493,7 @@ namespace nkentseu {
 		/// @note La ligne de demarrage n'est destinee qu'a un humain. La
 		///       conditionner a la console est ce qui garantit qu'AUCUN banc
 		///       ne devient bavard : un banc redirige, donc il ne la voit pas.
-		bool NkStderrEstUneConsole() {
+		bool NkStderrIsConsole() {
 #if defined(_WIN32)
 			HANDLE h = ::GetStdHandle(STD_ERROR_HANDLE);
 			if (h == nullptr || h == INVALID_HANDLE_VALUE) {
@@ -554,19 +554,19 @@ namespace nkentseu {
 		// trace, et des heures passées à chercher sans instrument.
 
 		// --- 1. Le niveau du journal -----------------------------------------
-		NkLogLevel niveauJournal = NkLogLevel::NK_INFO;
-		const char *texteNiveau = ::getenv("NK_LOG_LEVEL");
-		bool niveauVientDeLEnv = false;
-		bool niveauEnvIllisible = false;
-		if (texteNiveau != nullptr && texteNiveau[0] != '\0') {
-			NkLogLevel lu = NkLogLevel::NK_INFO;
-			if (NkNiveauDepuisTexte(texteNiveau, lu)) {
-				niveauJournal = lu;
-				niveauVientDeLEnv = true;
+		NkLogLevel logLevel = NkLogLevel::NK_INFO;
+		const char *levelText = ::getenv("NK_LOG_LEVEL");
+		bool levelFromEnv = false;
+		bool levelEnvUnreadable = false;
+		if (levelText != nullptr && levelText[0] != '\0') {
+			NkLogLevel readLevel = NkLogLevel::NK_INFO;
+			if (NkLevelFromText(levelText, readLevel)) {
+				logLevel = readLevel;
+				levelFromEnv = true;
 			} else {
 				// On NE retombe PAS silencieusement sur `info` : la ligne de
 				// demarrage nommera la valeur refusee.
-				niveauEnvIllisible = true;
+				levelEnvUnreadable = true;
 			}
 		}
 
@@ -575,11 +575,11 @@ namespace nkentseu {
 		// (16/12/2026, nkora-ios-2) iOS comme Android, et pour la meme raison : sur un telephone il n'y a pas de console a
 		// polluer. La sortie standard y est celle de Xcode, ou le fichier de « simctl launch --stdout= » : vide jusqu'ici.
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_IOS)
-		NkLogLevel niveauConsole = NkLogLevel::NK_DEBUG;
+		NkLogLevel consoleLevel = NkLogLevel::NK_DEBUG;
 #elif defined(NDEBUG)
-		NkLogLevel niveauConsole = NkLogLevel::NK_ERROR;
+		NkLogLevel consoleLevel = NkLogLevel::NK_ERROR;
 #else
-		NkLogLevel niveauConsole = NkLogLevel::NK_DEBUG;
+		NkLogLevel consoleLevel = NkLogLevel::NK_DEBUG;
 #endif
 		// ⚠️ UNE SEULE VARIABLE DOIT SUFFIRE. Premiere version mesuree le
 		//    2026-09-25 : avec `NK_LOG_LEVEL=debug` seul, en Release, le journal
@@ -590,29 +590,29 @@ namespace nkentseu {
 		//    n'est pas regler un compteur : c'est dire « je veux VOIR ce
 		//    niveau ». Le puits console suit donc, sauf si `NK_LOG_CONSOLE` dit
 		//    autre chose -- l'explicite l'emporte toujours sur le deduit.
-		if (niveauVientDeLEnv) {
-			niveauConsole = niveauJournal;
+		if (levelFromEnv) {
+			consoleLevel = logLevel;
 		}
-		bool consoleBranchee = true;
-		if (NkEnvEstFaux("NK_LOG_CONSOLE")) {
-			consoleBranchee = false;
-		} else if (NkEnvEstVrai("NK_LOG_CONSOLE")) {
+		bool consoleEnabled = true;
+		if (NkEnvIsFalse("NK_LOG_CONSOLE")) {
+			consoleEnabled = false;
+		} else if (NkEnvIsTrue("NK_LOG_CONSOLE")) {
 			// « 1 » = le puits n'ajoute AUCUN filtre propre : seul le niveau du
 			// journal decide. C'est ce que veut quelqu'un qui cherche pourquoi
 			// il ne voit rien.
-			niveauConsole = NkLogLevel::NK_TRACE;
+			consoleLevel = NkLogLevel::NK_TRACE;
 		} else {
-			NkLogLevel lu = NkLogLevel::NK_INFO;
-			if (NkNiveauDepuisTexte(::getenv("NK_LOG_CONSOLE"), lu)) {
-				niveauConsole = lu;
+			NkLogLevel readLevel = NkLogLevel::NK_INFO;
+			if (NkLevelFromText(::getenv("NK_LOG_CONSOLE"), readLevel)) {
+				consoleLevel = readLevel;
 			}
 		}
 
-		if (consoleBranchee) {
+		if (consoleEnabled) {
 			// Sur Android : NkConsoleSink route automatiquement vers logcat
 			NkConsoleSink *consoleSinkRaw = new NkConsoleSink();
 			consoleSinkRaw->SetColorEnabled(true); // Activer les couleurs ANSI si supporté
-			consoleSinkRaw->SetLevel(niveauConsole);
+			consoleSinkRaw->SetLevel(consoleLevel);
 			memory::NkSharedPtr<NkISink> consoleSink(consoleSinkRaw);
 			AddSink(consoleSink);
 		}
@@ -634,26 +634,26 @@ namespace nkentseu {
 		//    Il etait fige a `info` : `NK_LOG_LEVEL=debug` aurait donc fait
 		//    apparaitre les lignes a l'ecran mais PAS dans le fichier, et le
 		//    fichier est justement ce qu'on envoie quand on demande de l'aide.
-		const NkLogLevel niveauFichier =
-			(niveauJournal < NkLogLevel::NK_INFO) ? niveauJournal : NkLogLevel::NK_INFO;
+		const NkLogLevel fileLevel =
+			(logLevel < NkLogLevel::NK_INFO) ? logLevel : NkLogLevel::NK_INFO;
 
 		// Purge AVANT creation : ne conserver que les N derniers journaux
 		NkPurgeRunLogs(NkRunLogsToKeep());
 
 		// (a) Journal de CETTE course : jamais ecrase par un lancement suivant
 		memory::NkSharedPtr<NkISink> runSink(new NkFileSink(NkMakeRunLogPath(), /*truncate*/ true));
-		runSink->SetLevel(niveauFichier);
+		runSink->SetLevel(fileLevel);
 		runSink->SetPattern(NkLoggerFormatter::NK_DEFAULT_PATTERN); // Pattern lisible
 		AddSink(runSink);
 
 		// (b) Journal courant : chemin historique, remis a zero a chaque lancement
-		memory::NkSharedPtr<NkISink> fileSink(new NkFileSink(NkCheminJournalCourant(), /*truncate*/ true));
-		fileSink->SetLevel(niveauFichier);
+		memory::NkSharedPtr<NkISink> fileSink(new NkFileSink(NkCurrentLogPath(), /*truncate*/ true));
+		fileSink->SetLevel(fileLevel);
 		fileSink->SetPattern(NkLoggerFormatter::NK_DEFAULT_PATTERN); // Pattern lisible
 		AddSink(fileSink);
 
 		// --- 4. Configuration globale du logger -------------------------------
-		SetLevel(niveauJournal);
+		SetLevel(logLevel);
 		SetPattern(NkLoggerFormatter::NK_NKENTSEU_PATTERN); // Pattern avec support couleurs
 
 		// --- 5. LA LIGNE QUI DIT OU EST LE JOURNAL ----------------------------
@@ -664,22 +664,22 @@ namespace nkentseu {
 		//     a garantir qu'aucun banc ne change de sortie.
 		// Elle nomme le piege le plus couteux : `debug` et `trace` sont filtres.
 #if !defined(NKENTSEU_PLATFORM_ANDROID) && !defined(__ANDROID__) && !defined(NKENTSEU_PLATFORM_HARMONYOS)
-		const bool banniereForcee = NkEnvEstVrai("NK_LOG_BANNER");
-		if (!NkEnvEstVrai("NK_LOG_QUIET") && (banniereForcee || NkStderrEstUneConsole())) {
-			char chemin[1024] = {0};
-			NkCheminAbsolu(NkCheminJournalCourant(), chemin, sizeof(chemin));
+		const bool bannerForced = NkEnvIsTrue("NK_LOG_BANNER");
+		if (!NkEnvIsTrue("NK_LOG_QUIET") && (bannerForced || NkStderrIsConsole())) {
+			char path[1024] = {0};
+			NkAbsolutePath(NkCurrentLogPath(), path, sizeof(path));
 
-			char ligne[2048] = {0};
+			char line[2048] = {0};
 			nkentseu::NkSnprintf(
-				ligne, sizeof(ligne),
+				line, sizeof(line),
 				"[NKLogger] niveau=%s%s | console=%s | journal=%s%s\n"
 				"[NKLogger] trace/debug sont SOUS le niveau : NK_LOG_LEVEL=debug pour les voir ; "
 				"NK_LOG_CONSOLE=1 pour tout mettre a l'ecran ; NK_LOG_QUIET=1 pour taire ces deux lignes.\n",
-				NkLogLevelToString(niveauJournal), niveauVientDeLEnv ? " (NK_LOG_LEVEL)" : "",
-				consoleBranchee ? NkLogLevelToString(niveauConsole) : "aucune", chemin,
-				niveauEnvIllisible ? " | ATTENTION : NK_LOG_LEVEL illisible, ignoree" : "");
+				NkLogLevelToString(logLevel), levelFromEnv ? " (NK_LOG_LEVEL)" : "",
+				consoleEnabled ? NkLogLevelToString(consoleLevel) : "aucune", path,
+				levelEnvUnreadable ? " | ATTENTION : NK_LOG_LEVEL illisible, ignoree" : "");
 
-			(void)::fputs(ligne, stderr);
+			(void)::fputs(line, stderr);
 			(void)::fflush(stderr);
 		}
 #endif

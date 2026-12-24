@@ -85,18 +85,18 @@ namespace {
 	// -------------------------------------------------------------------------
 	nkentseu::usize NkGetPathFileSize(const nkentseu::NkString &path) {
 #if defined(_WIN32)
-		WIN32_FILE_ATTRIBUTE_DATA infos{};
+		WIN32_FILE_ATTRIBUTE_DATA info{};
 
-		if (::GetFileAttributesExA(path.CStr(), GetFileExInfoStandard, &infos) == 0) {
+		if (::GetFileAttributesExA(path.CStr(), GetFileExInfoStandard, &info) == 0) {
 			return 0;
 		}
 
 		// La taille Win32 arrive en deux moities de 32 bits.
-		const unsigned long long taille =
-			(static_cast<unsigned long long>(infos.nFileSizeHigh) << 32) |
-			static_cast<unsigned long long>(infos.nFileSizeLow);
+		const unsigned long long size =
+			(static_cast<unsigned long long>(info.nFileSizeHigh) << 32) |
+			static_cast<unsigned long long>(info.nFileSizeLow);
 
-		return static_cast<nkentseu::usize>(taille);
+		return static_cast<nkentseu::usize>(size);
 #else
 		struct stat fileInfo{};
 
@@ -496,8 +496,8 @@ namespace nkentseu {
 		// l'application (le serveur adb) gardait logs/app.log ouvert. Mesure chez Rodolf (Restart Manager) : adb.exe
 		// tenait le journal de NKCode et bloquait sa mise a jour. Contre-epreuve : NK_JOURNAL_HERITABLE=1 (l'ancien geste).
 		{
-			const char *ancien = ::nkentseu::env::GetEnvVar("NK_JOURNAL_HERITABLE");
-			if (!(ancien && ancien[0] == '1')) {
+			const char *previous = ::nkentseu::env::GetEnvVar("NK_JOURNAL_HERITABLE");
+			if (!(previous && previous[0] == '1')) {
 				const intptr_t os = ::_get_osfhandle(::_fileno(m_FileStream));
 				if (os != -1)
 					::SetHandleInformation(reinterpret_cast<HANDLE>(os), HANDLE_FLAG_INHERIT, 0);

@@ -322,3 +322,41 @@ NKContainers	token	LaBrancheOuverteEstPrise	OpenBranchIsTaken	Kernel/Foundation/
 NKContainers	token	LitterauxVisiblesSansQualification	LiteralsVisibleWithoutQualification	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	nom du cas de TEST_CASE (argument de macro)
 NKContainers	token	PairMoveCtorEtAssign	PairMoveCtorAndAssign	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	nom du cas de TEST_CASE (argument de macro)
 NKContainers	token	QueueEtStackMovePushEmplace	QueueAndStackMovePushEmplace	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	nom du cas de TEST_CASE (argument de macro)
+NKLogger	variable	nkentseu::(anonymous)::kRunLogDirectoryDefaut	kRunLogDirectoryDefault	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	function	nkentseu::(anonymous)::NkDossierDesJournaux	NkLogsDirectory	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	le dossier des journaux, décidé une fois par processus
+NKLogger	local	nkentseu::(anonymous)::NkDossierDesJournaux()::dossier	directory	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::(anonymous)::NkDossierDesJournaux()::voulu	requested	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	valeur de NK_LOG_DOSSIER (le nom de la variable d'environnement ne change pas)
+NKLogger	function	nkentseu::(anonymous)::NkCheminJournalCourant	NkCurrentLogPath	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::(anonymous)::NkCheminJournalCourant()::chemin	path	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	function	nkentseu::(anonymous)::NkMemeTexteSansCasse	NkTextEqualsIgnoreCase	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	distinct de NkEqualsIgnoreCase (NkLogLevel.cpp)
+NKLogger	function	nkentseu::(anonymous)::NkEnvEstVrai	NkEnvIsTrue	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	parameter	nkentseu::(anonymous)::NkEnvEstVrai()::nom	name	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	function	nkentseu::(anonymous)::NkEnvEstFaux	NkEnvIsFalse	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	parameter	nkentseu::(anonymous)::NkEnvEstFaux()::nom	name	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	function	nkentseu::(anonymous)::NkNiveauDepuisTexte	NkLevelFromText	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	parameter	nkentseu::(anonymous)::NkNiveauDepuisTexte()::texte	text	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	parameter	nkentseu::(anonymous)::NkNiveauDepuisTexte()::sortie	out	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::(anonymous)::NkNiveauDepuisTexte()::kNoms	kNames	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::(anonymous)::NkNiveauDepuisTexte()::kNiveaux	kLevels	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	function	nkentseu::(anonymous)::NkCheminAbsolu	NkAbsolutePath	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	parameter	nkentseu::(anonymous)::NkCheminAbsolu()::relatif	relative	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	parameter	nkentseu::(anonymous)::NkCheminAbsolu()::sortie	out	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	parameter	nkentseu::(anonymous)::NkCheminAbsolu()::capacite	capacity	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	function	nkentseu::(anonymous)::NkStderrEstUneConsole	NkStderrIsConsole	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::NkLog::NkLog()::niveauJournal	logLevel	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::NkLog::NkLog()::texteNiveau	levelText	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::NkLog::NkLog()::niveauVientDeLEnv	levelFromEnv	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::NkLog::NkLog()::niveauEnvIllisible	levelEnvUnreadable	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::NkLog::NkLog()::lu	readLevel	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	deux variables de ce nom, dans deux blocs
+NKLogger	local	nkentseu::NkLog::NkLog()::niveauConsole	consoleLevel	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	trois déclarations selon la plateforme (#if)
+NKLogger	local	nkentseu::NkLog::NkLog()::consoleBranchee	consoleEnabled	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::NkLog::NkLog()::niveauFichier	fileLevel	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::NkLog::NkLog()::banniereForcee	bannerForced	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::NkLog::NkLog()::chemin	path	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	nkentseu::NkLog::NkLog()::ligne	line	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	local	(anonymous)::NkGetPathFileSize()::taille	size	Kernel/System/NKLogger/src/NKLogger/Sinks/NkFileSink.cpp	
+NKLogger	local	(anonymous)::NkGetPathFileSize()::infos	info	Kernel/System/NKLogger/src/NKLogger/Sinks/NkFileSink.cpp	
+NKLogger	local	nkentseu::NkFileSink::OpenFile()::ancien	previous	Kernel/System/NKLogger/src/NKLogger/Sinks/NkFileSink.cpp	
+NKLogger	token	mDernierIntervalMs	mLastIntervalMs	Kernel/System/NKLogger/src/NKLogger/NkLogHeartbeat.h	champ lu par GetLastIntervalMs ; jeton car l'en-tête exige NKTime, absent des réglages de NKLogger
+NKLogger	token	ecoule	elapsed	Kernel/System/NKLogger/src/NKLogger/NkLogHeartbeat.h	variable locale de ShouldBeat ; jeton pour la même raison
+NKLogger	local	nkentseu::NkLogger::LogInternal()::siNkLoggerFormatter	sinkFormatter	Kernel/System/NKLogger/src/NKLogger/NkLogger.cpp	
