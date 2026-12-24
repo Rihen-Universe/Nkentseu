@@ -5,8 +5,9 @@
 # R3D et NKXR Linux x86_64 que build-kits-linux vient de fabriquer, et s'en sert DEPUIS ZÉRO, comme le dit le
 # LISEZMOI du kit (Rodolf, 11/12/2026 : « tout doit être testé et validé et après utilisé dans un projet depuis
 # zéro en générant ce kit comme un utilisateur lambda »). Modèle : .github/scripts/kits-mac/essais.sh (kits macOS
-# 1.2.0, verts le 21/12/2026) ; les programmes depuis zéro, le critère des images, le lanceur à délai et la lecture
-# du .jenga dans le LISEZMOI sont LES MÊMES fichiers (dossier kits-mac) : un seul source pour les deux systèmes.
+# 1.2.0, verts le 21/12/2026) ; les programmes depuis zéro, le critère des images et la lecture du .jenga dans le
+# LISEZMOI sont LES MÊMES fichiers (dossier kits-mac) : un seul source pour les deux systèmes. Le lanceur à délai est
+# celui de ce dossier (journal écrit ligne à ligne, pile des fils au délai dépassé).
 #
 # L'apprenant n'a QUE les archives et le Jenga publié (PYTHONPATH = le tag de Jenga, posé par le workflow) : ni le
 # dépôt Nkentseu, ni les variables de la fabrication. Il installe les paquets que dit le LISEZMOI (la ligne
@@ -30,6 +31,10 @@ COMMUN="$(cd "$ICI/../kits-mac" && pwd)"
 ZERO="$COMMUN/depuis-zero"
 CAPTURES="$J/captures"
 mkdir -p "$CAPTURES"
+# Le délai d'un programme qui ouvre une fenêtre et dessine en 3D : 300 s (celui du Mac), sauf si la sonde (plus
+# bas) mesure que cette machine en demande davantage. ANCIEN : 300 en dur dans chaque appel.
+DELAI_FENETRE=300
+DELAI_SONDE=900
 
 # Ce que l'apprenant n'a pas : les variables de la fabrication du kit.
 unset NK_ENABLE_VULKAN ZERO_AR_DATE
@@ -173,12 +178,12 @@ EssaiDessin() {
 		ARGS="${MODELE//@PNG@/$PNG}"
 		if [ "$C" = "Debug" ]; then
 			# shellcheck disable=SC2086
-			(cd "$P" && bash "$COMMUN/lancer.sh" 300 "$J/${NOM}_run_$C.log" python3 -m Jenga run --no-daemon --args $ARGS)
+			(cd "$P" && bash "$ICI/lancer.sh" "$DELAI_FENETRE" "$J/${NOM}_run_$C.log" python3 -m Jenga run --no-daemon --args $ARGS)
 		else
 			X="$(Executable "$P" "$C" MonProjet)"
 			if [ -z "$X" ]; then Noter ROUGE "$NOM : $C" "exécutable introuvable sous Build/Bin"; continue; fi
 			# shellcheck disable=SC2086
-			(cd "$P" && bash "$COMMUN/lancer.sh" 300 "$J/${NOM}_run_$C.log" "$X" $ARGS)
+			(cd "$P" && bash "$ICI/lancer.sh" "$DELAI_FENETRE" "$J/${NOM}_run_$C.log" "$X" $ARGS)
 		fi
 		code=$?
 		if [ ! -s "$PNG" ]; then
@@ -210,7 +215,7 @@ EssaiDessin() {
 	fi
 	X="$(Executable "$PC" Release MonProjet)"
 	# shellcheck disable=SC2086
-	(cd "$PC" && bash "$COMMUN/lancer.sh" 300 "$J/${NOM}-contre-epreuve_run.log" "$X" $ARGS)
+	(cd "$PC" && bash "$ICI/lancer.sh" "$DELAI_FENETRE" "$J/${NOM}-contre-epreuve_run.log" "$X" $ARGS)
 	if [ ! -s "$PNG" ]; then
 		Noter ROUGE "$NOM : contre-épreuve" "aucune capture : la contre-épreuve ne juge rien"
 		return
@@ -242,7 +247,7 @@ EssaiGcc() { # <nom> <dossier> <dossier du même projet compilé par clang (Essa
 	X="$(Executable "$P" Release MonProjet)"
 	PNG="$CAPTURES/${NOM}-$MACHINE-Release.png"
 	rm -f "$PNG"
-	(cd "$P" && bash "$COMMUN/lancer.sh" 300 "$J/${NOM}_run_Release.log" "$X" --images 120 --capture "$PNG")
+	(cd "$P" && bash "$ICI/lancer.sh" "$DELAI_FENETRE" "$J/${NOM}_run_Release.log" "$X" --images 120 --capture "$PNG")
 	code=$?
 	if [ -s "$PNG" ] && VERDICT="$(Juger rouge "$PNG" "$NOM Release")"; then
 		Noter VERT "$NOM : Release" "code $code ; $VERDICT"
@@ -296,7 +301,7 @@ EssaiPlace() { # <nom> <dossier du projet> <exécutable> <arguments de capture :
 			rm -f "$PNG"
 			ARGS="${MODELE//@PNG@/$PNG}"
 			# shellcheck disable=SC2086
-			(cd "$P" && NK_PLACE_DOSSIER="$PLACE" bash "$COMMUN/lancer.sh" 300 "$J/${NOM}_place_${CAS}_$i.log" "$X" $ARGS)
+			(cd "$P" && NK_PLACE_DOSSIER="$PLACE" bash "$ICI/lancer.sh" "$DELAI_FENETRE" "$J/${NOM}_place_${CAS}_$i.log" "$X" $ARGS)
 			TAILLES="$TAILLES $(TaillePng "$PNG")"
 			F="$(find "$PLACE" -name '*.place' | head -1)"
 			[ -n "$F" ] && LIGNE="$(grep -a "^fenetre=" "$F" | head -1)"
@@ -345,10 +350,10 @@ EssaiVR() { # <nom> <dossier> <Kit chargé>
 		IMG="$CAPTURES/${NOM}-$MACHINE-$C.bmp"
 		rm -f "$IMG"
 		if [ "$C" = "Debug" ]; then
-			(cd "$P" && bash "$COMMUN/lancer.sh" 120 "$J/${NOM}_run_$C.log" python3 -m Jenga run --no-daemon --args --images 30 --capture "$IMG")
+			(cd "$P" && bash "$ICI/lancer.sh" 120 "$J/${NOM}_run_$C.log" python3 -m Jenga run --no-daemon --args --images 30 --capture "$IMG")
 		else
 			X="$(Executable "$P" "$C" MonProjet)"
-			(cd "$P" && bash "$COMMUN/lancer.sh" 120 "$J/${NOM}_run_$C.log" "$X" --images 30 --capture "$IMG")
+			(cd "$P" && bash "$ICI/lancer.sh" 120 "$J/${NOM}_run_$C.log" "$X" --images 30 --capture "$IMG")
 		fi
 		code=$?
 		if [ ! -s "$IMG" ]; then Noter ROUGE "$NOM : $C" "aucune image (code $code)"; continue; fi
@@ -365,7 +370,7 @@ EssaiVR() { # <nom> <dossier> <Kit chargé>
 	X="$(Executable "$P" Release MonProjet)"
 	IMG="$CAPTURES/${NOM}-$MACHINE-ipd0.bmp"
 	rm -f "$IMG"
-	(cd "$P" && NK_XR_SIM_IPD=0 bash "$COMMUN/lancer.sh" 120 "$J/${NOM}_run_ipd0.log" "$X" --images 30 --capture "$IMG")
+	(cd "$P" && NK_XR_SIM_IPD=0 bash "$ICI/lancer.sh" 120 "$J/${NOM}_run_ipd0.log" "$X" --images 30 --capture "$IMG")
 	VERDICT="$(Juger stereo "$IMG" "$NOM IPD 0")"
 	if [ $? -eq 1 ]; then
 		Noter VERT "$NOM : contre-épreuve" "NK_XR_SIM_IPD=0 : le critère MANQUE comme attendu ; $VERDICT"
@@ -373,7 +378,7 @@ EssaiVR() { # <nom> <dossier> <Kit chargé>
 		Noter ROUGE "$NOM : contre-épreuve" "NK_XR_SIM_IPD=0 : le critère ne manque pas ; $VERDICT"
 	fi
 	X="$(Executable "$P" Debug MonProjet)"
-	(cd "$P" && NK_XR_BACKEND=openxr bash "$COMMUN/lancer.sh" 120 "$J/${NOM}_run_openxr.log" "$X" --images 5 --capture "$CAPTURES/${NOM}-openxr.bmp")
+	(cd "$P" && NK_XR_BACKEND=openxr bash "$ICI/lancer.sh" 120 "$J/${NOM}_run_openxr.log" "$X" --images 5 --capture "$CAPTURES/${NOM}-openxr.bmp")
 	code=$?
 	if [ "$code" = "2" ] && grep -a -q "non port" "$J/${NOM}_run_openxr.log"; then
 		Noter VERT "$NOM : casque OpenXR demandé" "refus nommé (« Backend OpenXR non porté sur cette plateforme »), code 2, aucun plantage"
@@ -392,6 +397,56 @@ CopierExemple() { # <Kit> <Exemple> <dossier>
 	cp -R "$TEL/$1" "$3/Kits/"
 }
 
+# LA SONDE DE DURÉE (run 51655931555 : sur ubuntu-22.04, Mesa 23.2 et LLVM 15, le projet 3D tué à 300 s sans
+# capture, dans tous ses lancements ; sur ubuntu-24.04, LLVM 20, 120 images en 12 s). Le projet 3D en Debug (son
+# journal dit l'image atteinte), lancé UNE fois avec un délai long : s'il finit, sa durée est écrite et le délai des
+# programmes à fenêtre est porté à 3 fois cette durée (900 s au plus) ; s'il ne finit pas, la pile de ses fils est
+# résumée (le lanceur l'écrit au délai) : on sait s'il calcule ou s'il attend. Le critère des images ne change pas.
+Sonde3D() { # <dossier du projet 3D>
+	local P="$1" X PNG code D IMG PILE C0 C1 GL
+	if ! Construire "$P" "3D-sonde" Debug; then Noter ROUGE "3D sonde : durée" "le projet ne se construit pas"; return; fi
+	X="$(Executable "$P" Debug MonProjet)"
+	PNG="$CAPTURES/3D-sonde-$MACHINE.png"
+	rm -f "$PNG"
+	C0=$(du -sk "$HOME/.cache/mesa_shader_cache" 2> /dev/null | cut -f1)
+	(cd "$P" && bash "$ICI/lancer.sh" "$DELAI_SONDE" "$J/3D-sonde_run.log" "$X" --images 120 --capture "$PNG")
+	code=$?
+	C1=$(du -sk "$HOME/.cache/mesa_shader_cache" 2> /dev/null | cut -f1)
+	D=$(grep -a -o "^duree [0-9]*" "$J/3D-sonde_run.log" | tail -1 | grep -o "[0-9]*")
+	IMG=$(grep -a -o "Execute frame=[0-9]*\|(image [0-9]*)" "$J/3D-sonde_run.log" | tail -1)
+	GL=$(grep -a -o "Initialized (GL [^)]*)[^)]*)" "$J/3D-sonde_run.log" | head -1)
+	if [ "$code" = "0" ] && [ -s "$PNG" ]; then
+		Noter VERT "3D sonde : durée" "120 images et la capture en ${D:-?} s (délai $DELAI_SONDE s) ; $GL ; cache de Mesa ${C0:-0} -> ${C1:-0} Ko"
+		if [ -n "$D" ] && [ "$D" -gt 100 ]; then
+			DELAI_FENETRE=$((D * 3))
+			[ "$DELAI_FENETRE" -gt 900 ] && DELAI_FENETRE=900
+			echo "::warning title=3D sonde::$MACHINE : $D s pour 120 images ; délai des programmes à fenêtre : $DELAI_FENETRE s"
+		fi
+	else
+		PILE="$(grep -a -o -E ' in [A-Za-z_][A-Za-z0-9_:~]* \(' "$J/3D-sonde_run.log.pile.txt" 2> /dev/null | sed 's/^ in //; s/ ($//' \
+			| sort | uniq -c | sort -rn | head -6 | awk '{ printf "%s x%s ; ", $2, $1 }')"
+		Noter ROUGE "3D sonde : durée" "code $code en ${D:-?} s ; dernière image dite : ${IMG:-aucune} ; $GL ; cache de Mesa ${C0:-0} -> ${C1:-0} Ko ; pile : ${PILE:-aucune}"
+	fi
+}
+
+# LE RENDU LOGICIEL DE NKRHI, que le LISEZMOI conseille sans carte graphique (NK_GFX_BACKEND=software) : le projet 3D
+# en Debug (son journal dit l'API retenue), le cube rouge doit se voir et l'API doit être « Software ».
+EssaiLogiciel() { # <nom> <dossier du projet 3D>
+	local NOM="$1" P="$2" X PNG code VERDICT API
+	X="$(Executable "$P" Debug MonProjet)"
+	if [ -z "$X" ]; then Noter ROUGE "$NOM" "exécutable Debug introuvable"; return; fi
+	PNG="$CAPTURES/${NOM}-$MACHINE-Debug.png"
+	rm -f "$PNG"
+	(cd "$P" && NK_GFX_BACKEND=software bash "$ICI/lancer.sh" "$DELAI_FENETRE" "$J/${NOM}_run_Debug.log" "$X" --images 120 --capture "$PNG")
+	code=$?
+	API="$(grep -a -h -o "API graphique : [A-Za-z0-9 ]*" "$J/${NOM}_run_Debug.log" | head -1)"
+	if [ -s "$PNG" ] && VERDICT="$(Juger rouge "$PNG" "$NOM Debug")" && [ "$API" = "API graphique : Software" ]; then
+		Noter VERT "$NOM" "NK_GFX_BACKEND=software : code $code ; $VERDICT ; $API ; $(grep -a -o "^duree [0-9]* s" "$J/${NOM}_run_Debug.log" | tail -1)"
+	else
+		Noter ROUGE "$NOM" "NK_GFX_BACKEND=software : code $code ; ${VERDICT:-aucune capture} ; ${API:-API non dite} ; $(grep -a -o "^duree [0-9]* s" "$J/${NOM}_run_Debug.log" | tail -1)"
+	fi
+}
+
 if [ "$GROUPE" != "r3d-nkxr" ]; then
 	echo "groupe inconnu : $GROUPE"
 	exit 1
@@ -402,7 +457,9 @@ echo "Compilateurs : $(clang++ --version 2> /dev/null | head -1) ; $(g++ --versi
 Deballer R3D && Deballer NKXR && PaquetsDuLisezmoi R3D && PaquetsDuLisezmoi NKXR
 if [ $ROUGES -eq 0 ]; then
 	NouveauProjet "$DOC/3D/MonProjet" R3D "$ZERO/3D/main.cpp" R3D
+	Sonde3D "$DOC/3D/MonProjet"
 	EssaiDessin "3D-depuis-zero" "$DOC/3D/MonProjet" R3D rouge CUBE_ROUGE "--images 120 --capture @PNG@"
+	EssaiLogiciel "3D-depuis-zero-logiciel" "$DOC/3D/MonProjet"
 	EssaiKitAmpute "3D-depuis-zero" "$DOC/3D/MonProjet" R3D NKRenderer
 	# Ce que l'exécutable demande au système (NEEDED), et que chacune se trouve sur cette machine (ldd).
 	X="$(Executable "$DOC/3D/MonProjet" Release MonProjet)"
@@ -444,7 +501,7 @@ if [ $ROUGES -eq 0 ]; then
 		X="$(Executable "$P" Release MonProjetR3D)"
 		PNG="$CAPTURES/MonProjetR3D-$MACHINE-Release.png"
 		VERDICT=""
-		(cd "$P" && bash "$COMMUN/lancer.sh" 300 "$J/Exemple-MonProjetR3D_run.log" "$X" --images 60 --capture "$PNG")
+		(cd "$P" && bash "$ICI/lancer.sh" "$DELAI_FENETRE" "$J/Exemple-MonProjetR3D_run.log" "$X" --images 60 --capture "$PNG")
 		code=$?
 		if [ -s "$PNG" ] && VERDICT="$(Juger scene "$PNG" "MonProjetR3D Release")"; then
 			Noter VERT "Exemple MonProjetR3D" "code $code ; $VERDICT"
@@ -458,7 +515,7 @@ if [ $ROUGES -eq 0 ]; then
 	CopierExemple R3D MonProjetVR "$P"
 	if Construire "$P" "Exemple-MonProjetVR"; then
 		X="$(Executable "$P" Debug MonProjetVR)"
-		(cd "$P" && bash "$COMMUN/lancer.sh" 300 "$J/Exemple-MonProjetVR_run.log" "$X" --images 60)
+		(cd "$P" && bash "$ICI/lancer.sh" "$DELAI_FENETRE" "$J/Exemple-MonProjetVR_run.log" "$X" --images 60)
 		code=$?
 		V="$(grep -a -h -o "vues localisees : [0-9]*" "$J/Exemple-MonProjetVR_run.log" | tail -1)"
 		if [ "$code" = "0" ] && [ "$V" = "vues localisees : 60" ]; then

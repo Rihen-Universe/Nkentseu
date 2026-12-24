@@ -198,7 +198,7 @@ jobs:
       matrix:
         machine: [ubuntu-22.04, ubuntu-24.04]
     runs-on: ${{ matrix.machine }}
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - name: Les scripts d'essai seulement (pas le moteur)
         uses: actions/checkout@v4
@@ -234,10 +234,12 @@ jobs:
       - name: Empreintes des archives
         run: cd kits && sha256sum -c SHA256SUMS-r3d-nkxr-linux-x86_64.txt
 
-      - name: L'ecran du banc (Xvfb, 24 bits) - pas un paquet de l'apprenant
+      # gdb : la pile d'un programme qui ne finit pas (kits-linux/lancer.sh), un outil du banc.
+      - name: L'ecran du banc (Xvfb, 24 bits) et gdb - pas des paquets de l'apprenant
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri gdb > /dev/null
+          echo "Mesa : $(dpkg-query -W -f '${Version}' libgl1-mesa-dri) ; $(nproc) coeurs ; $(free -m | awk '/^Mem/ { print $2 " Mo" }')"
           Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp > "$RUNNER_TEMP/xvfb.log" 2>&1 &
           sleep 3
           pgrep -x Xvfb > /dev/null || { echo "::error::Xvfb ne demarre pas"; cat "$RUNNER_TEMP/xvfb.log"; exit 1; }
