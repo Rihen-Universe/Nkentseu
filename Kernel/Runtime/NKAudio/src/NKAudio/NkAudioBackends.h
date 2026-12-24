@@ -20,6 +20,7 @@ namespace nkentseu {
 	namespace audio {
 
 		/**
+		 * @fn EnsureBackendsRegistered
 		 * @brief Enregistre les backends natifs dans NkAudioBackendFactory.
 		 * Appele EXPLICITEMENT par NkAudioEngine::Initialize() pour garantir
 		 * que les backends sont disponibles meme quand NKAudio est en lib
@@ -33,6 +34,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		/**
+		 * @class NkNullAudioBackend
 		 * @brief Backend silencieux pour tests et serveurs sans sortie audio
 		 *
 		 * Génère des "ticks" périodiques simulant le timing hardware
@@ -100,6 +102,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 
 		/**
+		 * @class NkWasapiAudioBackend
 		 * @brief Backend WASAPI (Windows Audio Session API)
 		 *
 		 * Mode exclusif ou partagé. Mode exclusif = latence minimale (~5ms).
@@ -154,6 +157,7 @@ namespace nkentseu {
 				struct WasapiImpl;
 
 				/**
+				 * @fn GetImpl
 				 * @brief Donne l'état natif WASAPI (client, rendu, événement, fil) au fil audio du .cpp.
 				 * @return Le pointeur interne, alloué par le constructeur et libéré par le destructeur : ne pas le libérer.
 				 */
@@ -162,6 +166,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetCallback
 				 * @brief Donne le rappel qui remplit chaque tampon, tel que SetCallback() l'a reçu.
 				 * @return Le rappel en lecture seule ; vide tant que SetCallback() n'a pas été appelé.
 				 */
@@ -170,6 +175,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsPaused
 				 * @brief Dit si le dorsal est en pause (Pause() appelé, Resume() pas encore).
 				 * @return true en pause : le fil audio attend sans remplir de tampon.
 				 */
@@ -191,6 +197,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkDirectSoundAudioBackend
 		 * @brief Backend DirectSound (Windows XP/7 legacy)
 		 *
 		 * Latence plus élevée que WASAPI (~40-80ms) mais compatible

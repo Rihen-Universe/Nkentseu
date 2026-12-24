@@ -49,6 +49,7 @@ namespace nkentseu {
 	namespace audio {
 
 		/**
+		 * @class NkContainerAudioStream
 		 * @brief Flux audio lu dans un conteneur vidéo (MP4, MOV, WebM) : la piste audio est décodée paquet par paquet,
 		 *        à la demande, sans jamais tenir tout le son décodé en mémoire.
 		 * @ingroup AudioStreaming
@@ -61,6 +62,7 @@ namespace nkentseu {
 				~NkContainerAudioStream() override = default;
 
 				/**
+				 * @fn Open
 				 * @brief Ouvre `path` (MP4/MOV/WebM...), demuxe la piste audio et prepare le
 				 * decodeur. Renvoie false si conteneur non supporte, pas de piste audio,
 				 * ou codec non gere (AAC/PCM/Opus seulement ; echec propre : le caller

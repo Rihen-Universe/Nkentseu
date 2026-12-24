@@ -23,6 +23,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		/**
+		 * @class NkDelayEffect
 		 * @brief Délai stéréo avec feedback et wet/dry mix
 		 *
 		 * Implémente un délai à lecture circulaire, stéréo.
@@ -58,12 +59,14 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetDelayTime
 				 * @brief Change le temps de délai ; la ligne de délai est réallouée à la nouvelle taille.
 				 * @param delaySeconds Nouveau délai, en secondes.
 				 * @note Alloue : à appeler hors du fil audio.
 				 */
 				void SetDelayTime(float32 delaySeconds);
 				/**
+				 * @fn SetFeedback
 				 * @brief Change la part du signal retardé réinjectée dans la ligne de délai.
 				 * @param feedback Réinjection, ramenée entre 0 et 0,99.
 				 */
@@ -86,6 +89,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		/**
+		 * @class NkReverbEffect
 		 * @brief Réverbération basée sur Feedback Delay Network (FDN)
 		 *
 		 * Simule l'acoustique d'une salle en parallélisant plusieurs
@@ -96,6 +100,7 @@ namespace nkentseu {
 		class NKENTSEU_AUDIO_API NkReverbEffect : public NkIAudioEffect {
 			public:
 				/**
+				 * @struct Params
 				 * @brief Réglages de la réverbération : taille de salle, amortissement des aigus, mélange, pré-délai,
 				 *        diffusion.
 				 */
@@ -123,6 +128,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetParams
 				 * @brief Remplace les réglages et reconstruit les lignes de délai internes.
 				 * @param params Nouveaux réglages ; diffusion n'est pas relue (le champ reste sans effet).
 				 * @note Alloue : à appeler hors du fil audio.
@@ -173,6 +179,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		/**
+		 * @class NkCompressorEffect
 		 * @brief Compresseur dynamique (RMS detection + gain computation)
 		 *
 		 * Réduit la plage dynamique pour un son plus "punchy" et constant.
@@ -182,6 +189,7 @@ namespace nkentseu {
 		class NKENTSEU_AUDIO_API NkCompressorEffect : public NkIAudioEffect {
 			public:
 				/**
+				 * @struct Params
 				 * @brief Réglages du compresseur : seuil, rapport, attaque, relâche, gain de compensation, genou doux.
 				 */
 				struct Params {
@@ -207,12 +215,14 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetParams
 				 * @brief Remplace les réglages et recalcule les coefficients d'attaque et de relâche.
 				 * @param params Nouveaux réglages.
 				 */
 				void SetParams(const Params &params);
 
 				/**
+				 * @fn GetCurrentGainReduction
 				 * @brief Réduction de gain appliquée au dernier échantillon traité (pour un vumètre).
 				 * @return La réduction en dB, positive ou nulle (0 sous le seuil).
 				 */
@@ -239,6 +249,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		/**
+		 * @class NkLimiterEffect
 		 * @brief Limiter brick-wall : clamp les pics au-dessus du threshold.
 		 *
 		 * Empêche le clipping en attenuant rapidement les peaks qui depassent
@@ -262,6 +273,7 @@ namespace nkentseu {
 		class NKENTSEU_AUDIO_API NkLimiterEffect : public NkIAudioEffect {
 			public:
 				/**
+				 * @struct Params
 				 * @brief Réglages du limiteur : plafond, attaque, relâche.
 				 */
 				struct Params {
@@ -284,12 +296,14 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetParams
 				 * @brief Remplace les réglages et recalcule le plafond linéaire et les coefficients.
 				 * @param params Nouveaux réglages.
 				 */
 				void SetParams(const Params &params) noexcept;
 
 				/**
+				 * @fn GetParams
 				 * @brief Réglages courants du limiteur.
 				 * @return Une référence en lecture seule, valable tant que le limiteur existe.
 				 */
@@ -298,6 +312,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetCurrentGainReductionDb
 				 * @brief Reduction de gain courante en dB (info debug / VU meter).
 				 * @return La réduction en dB, NÉGATIVE ou nulle (20·log10 du gain appliqué ; 0 sous le plafond),
 				 *         à l'inverse du signe de NkCompressorEffect::GetCurrentGainReduction().
@@ -323,6 +338,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		/**
+		 * @class NkBiquadFilter
 		 * @brief Filtre biquad polyvalent (transposed direct form II)
 		 *
 		 * Implémente tous les filtres standard avec une seule structure.
@@ -334,6 +350,7 @@ namespace nkentseu {
 		class NKENTSEU_AUDIO_API NkBiquadFilter : public NkIAudioEffect {
 			public:
 				/**
+				 * @enum FilterType
 				 * @brief Forme du filtre biquad : passe-bas, passe-haut, passe-bande, coupe-bande, cloche, étagères basse et
 				 *        haute, passe-tout.
 				 */
@@ -364,22 +381,26 @@ namespace nkentseu {
 				NkAudioEffectType GetType() const override;
 
 				/**
+				 * @fn SetCutoff
 				 * @brief Change la fréquence de coupure (ou centrale) et recalcule les coefficients.
 				 * @param cutoffHz Fréquence en Hz.
 				 */
 				void SetCutoff(float32 cutoffHz);
 				/**
+				 * @fn SetQ
 				 * @brief Change le facteur de qualité (largeur de bande) et recalcule les coefficients.
 				 * @param q Facteur de qualité, sans unité (0,707 : réponse la plus plate).
 				 */
 				void SetQ(float32 q);
 				/**
+				 * @fn SetGain
 				 * @brief Change le gain et recalcule les coefficients ; seuls NK_FilterType_Peak_Eq, NK_FilterType_Low_Shelf et NK_FilterType_High_Shelf s'en
 				 *        servent.
 				 * @param gainDb Gain en dB (positif : accentuer, négatif : atténuer).
 				 */
 				void SetGain(float32 gainDb);
 				/**
+				 * @fn SetType
 				 * @brief Change la forme du filtre et recalcule les coefficients.
 				 * @param type Nouvelle forme.
 				 */
@@ -407,6 +428,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		/**
+		 * @class NkEq3BandEffect
 		 * @brief Égaliseur 3 bandes classic (shelves + peak)
 		 *
 		 * Simule un EQ hardware analogique 3 bandes.
@@ -416,6 +438,7 @@ namespace nkentseu {
 		class NKENTSEU_AUDIO_API NkEq3BandEffect : public NkIAudioEffect {
 			public:
 				/**
+				 * @struct Params
 				 * @brief Réglages de l'égaliseur : gain et fréquence de chaque bande, largeur de la bande médium.
 				 */
 				struct Params {
@@ -442,6 +465,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetParams
 				 * @brief Reporte les réglages sur les trois filtres internes (étagère basse, cloche médium, étagère haute).
 				 * @param params Nouveaux réglages.
 				 */
@@ -458,6 +482,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		/**
+		 * @class NkDistortionEffect
 		 * @brief Distortion avec algorithme de clipping (soft/hard)
 		 *
 		 * Implémente plusieurs courbes de clipping :
@@ -469,6 +494,7 @@ namespace nkentseu {
 		class NKENTSEU_AUDIO_API NkDistortionEffect : public NkIAudioEffect {
 			public:
 				/**
+				 * @enum DistortionType
 				 * @brief Courbe de saturation : douce (tanh), dure (écrêtage), fuzz (asymétrique), overdrive (cubique).
 				 */
 				enum class DistortionType { NK_DistortionType_Soft, NK_DistortionType_Hard, NK_DistortionType_Fuzz, NK_DistortionType_Overdrive };
@@ -489,11 +515,13 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetDrive
 				 * @brief Change le gain d'entrée appliqué avant la courbe de saturation.
 				 * @param drive Gain linéaire d'entrée (plus il est grand, plus le son sature).
 				 */
 				void SetDrive(float32 drive);
 				/**
+				 * @fn SetOutput
 				 * @brief Change le gain de sortie appliqué après la courbe de saturation.
 				 * @param output Gain linéaire de sortie.
 				 */
@@ -512,6 +540,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		/**
+		 * @class NkChorusEffect
 		 * @brief Chorus : délai modulé par un LFO
 		 *
 		 * Crée l'illusion de plusieurs instruments légèrement désaccordés.

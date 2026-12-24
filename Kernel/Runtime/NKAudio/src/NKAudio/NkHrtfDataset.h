@@ -40,6 +40,7 @@ namespace nkentseu {
 	namespace audio {
 
 		/**
+		 * @struct NkHrirPair
 		 * @brief Une paire de HRIR (gauche + droite) pour une direction donnee.
 		 *
 		 * Pointeurs vers les samples dans le buffer global du dataset.
@@ -52,6 +53,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkHrtfDataset
 		 * @brief Dataset HRTF (collection de HRIR pre-mesures).
 		 *
 		 * Charge depuis un fichier .nkhrtf (format compact Nkentseu).
@@ -72,6 +74,7 @@ namespace nkentseu {
 				NkHrtfDataset &operator=(const NkHrtfDataset &) = delete;
 
 				/**
+				 * @fn LoadFromFile
 				 * @brief Charge un dataset HRTF depuis un fichier .nkhrtf binaire.
 				 *
 				 * Format :
@@ -90,11 +93,13 @@ namespace nkentseu {
 				bool LoadFromFile(const char *path, memory::NkAllocator *allocator = nullptr) noexcept;
 
 				/**
+				 * @fn Unload
 				 * @brief Libere les buffers internes.
 				 */
 				void Unload() noexcept;
 
 				/**
+				 * @fn CreateSynthetic
 				 * @brief Genere un dataset HRTF synthetique base sur un modele
 				 *        spherique (head sphere). Pas de fichier requis.
 				 *
@@ -120,6 +125,7 @@ namespace nkentseu {
 									 memory::NkAllocator *allocator = nullptr) noexcept;
 
 				/**
+				 * @fn GetHRIR
 				 * @brief Cherche la paire HRIR la plus proche pour (azimut, elevation).
 				 *
 				 * Plus proche voisin (nearest-neighbor) pour MVP. Interpolation
@@ -134,6 +140,7 @@ namespace nkentseu {
 				// ── Acces lecture ────────────────────────────────────────────
 
 				/**
+				 * @fn IsLoaded
 				 * @brief Dit si des réponses impulsionnelles sont en mémoire (chargées ou synthétisées).
 				 * @return true après un LoadFromFile() ou un CreateSynthetic() réussi, false après Unload().
 				 */
@@ -142,6 +149,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetSampleRate
 				 * @brief Taux d'échantillonnage des réponses impulsionnelles.
 				 * @return Le taux en Hz ; 0 si rien n'est chargé.
 				 */
@@ -150,6 +158,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetIrLength
 				 * @brief Longueur de chaque réponse impulsionnelle (une oreille).
 				 * @return Le nombre d'échantillons ; 0 si rien n'est chargé.
 				 */
@@ -158,6 +167,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetAzimuthCount
 				 * @brief Nombre de directions mesurées sur le tour horizontal.
 				 * @return Le nombre d'azimuts (au plus MAX_AZIMUTHS) ; 0 si rien n'est chargé.
 				 */
@@ -166,6 +176,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetElevationCount
 				 * @brief Nombre de hauteurs mesurées, réparties de -40° à 90°.
 				 * @return Le nombre d'élévations (au plus MAX_ELEVATIONS) ; 0 si rien n'est chargé.
 				 */

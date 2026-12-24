@@ -41,6 +41,7 @@
 // Cree ou reutilise l'AudioContext global (Chrome en limite le nombre) + le ScriptProcessor, et cable le callback C.
 // unlock : 1 en production ; 0 seulement pour la contre-epreuve du banc.
 /**
+ * @fn NkWebAudio_JSInit
  * @brief Crée ou réutilise l'AudioContext de la page, branche un ScriptProcessor qui appelle
  *        _NkWebAudioFillBuffer à chaque bloc, et attend le premier geste si le navigateur bloque le son.
  * @param sampleRate Taux demandé au contexte, en Hz (pris seulement à sa création).
@@ -117,6 +118,7 @@ EM_JS(int, NkWebAudio_JSInit, (int sampleRate, int channels, int bufferSize, int
 });
 
 /**
+ * @fn NkWebAudio_JSShutdown
  * @brief Débranche le ScriptProcessor et libère le tampon alloué côté C ; le contexte reste, pour être réutilisé.
  * @return Rien.
  */
@@ -133,6 +135,7 @@ EM_JS(void, NkWebAudio_JSShutdown, (), {
 });
 
 /**
+ * @fn NkWebAudio_JSResume
  * @brief Relance le contexte s'il est suspendu (sans effet s'il tourne déjà ou n'existe pas).
  * @return Rien.
  */
@@ -143,6 +146,7 @@ EM_JS(void, NkWebAudio_JSResume, (), {
 });
 
 /**
+ * @fn NkWebAudio_JSSuspend
  * @brief Suspend le contexte s'il tourne (sans effet sinon).
  * @return Rien.
  */
