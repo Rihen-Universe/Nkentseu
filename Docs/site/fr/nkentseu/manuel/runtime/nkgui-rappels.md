@@ -12,7 +12,7 @@ cles: nkgui rappel callback brancher lambda methode nkfunction table nom pont tr
 Rodolf, le 27/09/2026 : « est-ce que le système pour brancher une fonction ou méthode ou lambda sur les événements
 callback et autres de `.nkgui` est déjà en place ? » La réponse mesurée : le **fil** existait, le **branchement** non.
 
-```cpp
+```cpp fragment
 using NkGuiCallbackFn = void (*)(const NkGuiAppelCallback &, void *);
 ```
 
@@ -28,7 +28,7 @@ C'est un pointeur de fonction nu, et il n'y en a **qu'un** pour tout le document
 
 Tu branches un nom sur un appelable :
 
-```cpp
+```cpp fragment
 rappels.Brancher("sauver", [&](const NkGuiAppelCallback &) { Sauver(); });
 ```
 

@@ -32,6 +32,7 @@ namespace nkentseu {
 						dst[i] = src[i];
 					}
 				}
+
 				dst[i] = '\0';
 			}
 
@@ -131,6 +132,7 @@ namespace nkentseu {
 				if (std::strcmp(no.cle, cle) == 0)
 					return &no;
 			}
+
 			return nullptr;
 		}
 
@@ -151,6 +153,7 @@ namespace nkentseu {
 				if (std::strcmp(no.libelle, libelle) == 0)
 					return &no;
 			}
+
 			return nullptr;
 		}
 
@@ -174,6 +177,7 @@ namespace nkentseu {
 				for (int32 k = 0; nom[k] && n < capacite - 1; ++k)
 					buf[n++] = nom[k];
 			}
+
 			if (n == 0) {
 				// ⚠️ « normal » PLUTOT QU'UNE COLONNE VIDE. Une colonne vide se
 				//    lit comme une donnee manquante ; ici c'est une donnee
@@ -182,6 +186,7 @@ namespace nkentseu {
 				for (int32 k = 0; nom[k] && n < capacite - 1; ++k)
 					buf[n++] = nom[k];
 			}
+
 			buf[n] = '\0';
 			return n;
 		}
@@ -199,6 +204,7 @@ namespace nkentseu {
 
 			const int32 n = static_cast<int32>(ctx.introspect.notes.Size());
 			int32 nHorsVue = 0, nVides = 0;
+
 			for (int32 i = 0; i < n; ++i) {
 				const uint16 e = ctx.introspect.notes[static_cast<uint32>(i)].etats;
 				if (e & NK_GUI_ETAT_HORS_VUE)
@@ -233,11 +239,13 @@ namespace nkentseu {
 					sortie.Append(no.annexe);
 					sortie.Append("]");
 				}
+
 				if (no.cle[0]) {
 					sortie.Append(" {");
 					sortie.Append(no.cle);
 					sortie.Append("}");
 				}
+
 				sortie.Append("\n");
 			}
 

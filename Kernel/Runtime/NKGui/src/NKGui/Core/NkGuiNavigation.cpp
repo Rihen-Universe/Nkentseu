@@ -25,6 +25,7 @@ namespace nkentseu {
 				if ((n.etats & (NK_GUI_ETAT_GRISE | NK_GUI_ETAT_VIDE | NK_GUI_ETAT_HORS_VUE)) != 0) {
 					return false;
 				}
+
 				switch (n.nature) {
 					case NkGuiNature::Bouton:
 					case NkGuiNature::Case:
@@ -57,11 +58,13 @@ namespace nkentseu {
 			if (!nav.actif) {
 				return;
 			}
+
 			// Le releve est la carte de l'ecran : sans lui, rien a viser. Il se
 			// remplit a partir de l'image SUIVANTE.
 			if (!NkGuiIntrospectActif(ctx)) {
 				NkGuiIntrospectActiver(ctx, true);
 			}
+
 			int32 nombre = 0;
 			const NkGuiNote *notes = NkGuiIntrospectNotes(ctx, nombre);
 
@@ -82,6 +85,7 @@ namespace nkentseu {
 					break;
 				}
 			}
+
 			const bool demande = direction != NkGuiNavDirection::Aucune || activer;
 			if (actuel == nullptr && demande) {
 				// Premier geste : on montre OU l'on est, sans encore bouger. Le
@@ -90,11 +94,13 @@ namespace nkentseu {
 					if (!Focalisable(notes[i]) || notes[i].niveau != niveauHaut) {
 						continue;
 					}
+
 					if (actuel == nullptr || notes[i].rect.y < actuel->rect.y ||
 						(notes[i].rect.y == actuel->rect.y && notes[i].rect.x < actuel->rect.x)) {
 						actuel = &notes[i];
 					}
 				}
+
 				direction = NkGuiNavDirection::Aucune;
 				activer = false;
 			} else if (actuel != nullptr && direction != NkGuiNavDirection::Aucune) {
@@ -104,16 +110,19 @@ namespace nkentseu {
 				const NkVec2 c0 = Centre(actuel->rect);
 				const NkGuiNote *meilleur = nullptr;
 				float32 meilleurScore = 1.0e30f;
+
 				for (int32 i = 0; i < nombre; ++i) {
 					const NkGuiNote &n = notes[i];
 					if (!Focalisable(n) || n.niveau != niveauHaut || n.id == actuel->id) {
 						continue;
 					}
+
 					const NkVec2 c = Centre(n.rect);
 					const float32 dx = c.x - c0.x;
 					const float32 dy = c.y - c0.y;
 					float32 axe = 0.f;
 					float32 travers = 0.f;
+
 					switch (direction) {
 						case NkGuiNavDirection::Bas:    axe = dy;  travers = dx; break;
 						case NkGuiNavDirection::Haut:   axe = -dy; travers = dx; break;
@@ -121,15 +130,18 @@ namespace nkentseu {
 						case NkGuiNavDirection::Gauche: axe = -dx; travers = dy; break;
 						default:                        break;
 					}
+
 					if (axe <= 1.f) {
 						continue; // pas dans la direction demandee
 					}
+
 					const float32 score = axe + 2.f * (travers < 0.f ? -travers : travers);
 					if (score < meilleurScore) {
 						meilleurScore = score;
 						meilleur = &n;
 					}
 				}
+
 				if (meilleur != nullptr) {
 					actuel = meilleur;
 				}
@@ -139,9 +151,11 @@ namespace nkentseu {
 				nav.focus = actuel->id;
 				nav.focusRect = actuel->rect;
 			}
+
 			if (demande) {
 				nav.pilote = true;
 			}
+
 			if (!nav.pilote || nav.focus == NKGUI_ID_NONE) {
 				return;
 			}
@@ -153,6 +167,7 @@ namespace nkentseu {
 			if (activer && nav.phase == 0) {
 				nav.phase = 1;
 			}
+
 			switch (nav.phase) {
 				case 1:
 					ctx.input.mouseDown[0] = false;
@@ -184,6 +199,7 @@ namespace nkentseu {
 			if (!nav.actif || !nav.pilote || nav.focus == NKGUI_ID_NONE) {
 				return;
 			}
+
 			const NkRect r{nav.focusRect.x - 2.f, nav.focusRect.y - 2.f, nav.focusRect.w + 4.f, nav.focusRect.h + 4.f};
 			ctx.dlOverlay.AddRect(r, ctx.theme.accent, 2.f, ctx.theme.rounding);
 		}

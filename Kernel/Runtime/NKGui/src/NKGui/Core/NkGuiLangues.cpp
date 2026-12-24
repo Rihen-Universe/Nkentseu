@@ -58,6 +58,7 @@ namespace nkentseu {
 					++a;
 					++b;
 				}
+
 				return *a == '\0' && *b == '\0';
 			}
 
@@ -118,6 +119,7 @@ namespace nkentseu {
 					return true;
 				}
 			}
+
 			Surcharge s;
 			s.cle = NkString(cle);
 			s.lang = lang;
@@ -161,6 +163,7 @@ namespace nkentseu {
 						++e.rap.serviesParTable;
 						return s;
 					}
+
 					// 3. L'ANGLAIS, quand la colonne demandee est vide. Une colonne
 					//    vide veut dire « pas encore traduit », pas « rien a
 					//    afficher » : rendre l'anglais laisse l'interface UTILISABLE
@@ -186,6 +189,7 @@ namespace nkentseu {
 				return 0u;
 			uint32 retenues = 0u;
 			uint32 i = 0u;
+
 			while (i < taille) {
 				// La ligne : de `i` au prochain saut. On accepte LF et CRLF sans le
 				// dire -- un fichier de traduction voyage entre machines, et le faire
@@ -224,6 +228,7 @@ namespace nkentseu {
 				if (NkGuiSurcharger(cle.CStr(), lang, val.CStr()))
 					++retenues;
 			}
+
 			return retenues;
 		}
 

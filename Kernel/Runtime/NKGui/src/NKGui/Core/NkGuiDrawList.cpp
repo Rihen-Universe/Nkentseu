@@ -49,6 +49,7 @@ namespace nkentseu {
 				const float32 y2 = ((c.y + c.h) < (p.y + p.h)) ? (c.y + c.h) : (p.y + p.h);
 				c = {x1, y1, x2 > x1 ? x2 - x1 : 0.f, y2 > y1 ? y2 - y1 : 0.f};
 			}
+
 			if (clipDepth < 32)
 				clipStack[clipDepth++] = c;
 		}
@@ -67,6 +68,7 @@ namespace nkentseu {
 				need = (b.texId != texId) || b.clipRect.x != clip.x || b.clipRect.y != clip.y ||
 					   b.clipRect.w != clip.w || b.clipRect.h != clip.h || b.blend != blend;
 			}
+
 			if (need) {
 				NkGuiDrawCmd c;
 				c.texId = texId;
@@ -77,6 +79,7 @@ namespace nkentseu {
 				c.type = texId ? NkGuiDrawCmdType::TexturedTriangles : NkGuiDrawCmdType::Triangles;
 				cmds.PushBack(c);
 			}
+
 			return cmds.Back();
 		}
 
@@ -161,6 +164,7 @@ namespace nkentseu {
 				{x1 - rad, y1 - rad}, // bas-droite
 				{x0 + rad, y1 - rad}, // bas-gauche
 			};
+
 			const float32 PI = 3.14159265358979f;
 			const float32 a0[4] = {PI, 1.5f * PI, 0.f, 0.5f * PI}; // sens horaire (y vers le bas)
 			// La finesse SUIT LE RAYON -- voir NkGuiCercleSegs pour le pourquoi.
@@ -168,6 +172,7 @@ namespace nkentseu {
 			const uint32 ic = Vtx({(x0 + x1) * 0.5f, (y0 + y1) * 0.5f}, uv, c);
 			uint32 prev = 0, first = 0;
 			bool has = false;
+
 			for (int32 k = 0; k < 4; ++k) {
 				for (int32 s = 0; s <= seg; ++s) {
 					const float32 a = a0[k] + (0.5f * PI) * (static_cast<float32>(s) / static_cast<float32>(seg));
@@ -180,6 +185,7 @@ namespace nkentseu {
 					has = true;
 				}
 			}
+
 			if (has)
 				Tri(ic, prev, first, 0u); // ferme l'anneau
 		}
@@ -223,6 +229,7 @@ namespace nkentseu {
 			const uint32 c = NkGuiPackColor(tint);
 			const uint32 i0 = Vtx(pts[0], uvs[0], c);
 			uint32 prev = Vtx(pts[1], uvs[1], c);
+
 			for (int32 i = 2; i < n; ++i) {
 				const uint32 cur = Vtx(pts[i], uvs[i], c);
 				Tri(i0, prev, cur, texId);
@@ -241,9 +248,11 @@ namespace nkentseu {
 			const uint32 base = static_cast<uint32>(vtx.Size());
 			const NkVec2 zero{0.f, 0.f};
 			const uint32 blanc = NkGuiPackColor(NkColor{255, 255, 255, 255});
+
 			for (int32 i = 0; i < nVtx; ++i) {
 				Vtx(pts[i], uvs ? uvs[i] : zero, cols ? NkGuiPackColor(cols[i]) : blanc);
 			}
+
 			for (int32 k = 0; k + 2 < nIdx; k += 3) {
 				const uint32 a = indices[k], b = indices[k + 1], c = indices[k + 2];
 				if (a >= static_cast<uint32>(nVtx) || b >= static_cast<uint32>(nVtx) || c >= static_cast<uint32>(nVtx))
@@ -274,6 +283,7 @@ namespace nkentseu {
 				AddPolylineLisse(deux, 2, col, thickness, false, false);
 				return;
 			}
+
 			thickness *= thickScale; // épaisseur en px écran (DPI)
 			float32 dx = b.x - a.x, dy = b.y - a.y;
 			const float32 len = std::sqrt(dx * dx + dy * dy);
@@ -352,6 +362,7 @@ namespace nkentseu {
 				AddRectFilled(r, col, ro);
 				return;
 			}
+
 			float32 ri = ro - t;
 			if (ri < 0.f)
 				ri = 0.f;
@@ -373,12 +384,14 @@ namespace nkentseu {
 			const NkVec2 uv{0.f, 0.f};
 			uint32 pO = 0, pI = 0, fO = 0, fI = 0;
 			bool has = false;
+
 			for (int32 k = 0; k < 4; ++k) {
 				for (int32 i = 0; i <= n; ++i) {
 					const float32 a = a0[k] + (0.5f * PI) * (static_cast<float32>(i) / static_cast<float32>(n));
 					const float32 cs = std::cos(a), sn = std::sin(a);
 					const uint32 vO = Vtx({co[k].x + cs * ro, co[k].y + sn * ro}, uv, c);
 					const uint32 vI = Vtx({ci[k].x + cs * ri, ci[k].y + sn * ri}, uv, c);
+
 					if (has) {
 						Tri(pO, vO, vI, 0u);
 						Tri(pO, vI, pI, 0u);
@@ -386,11 +399,13 @@ namespace nkentseu {
 						fO = vO;
 						fI = vI;
 					}
+
 					pO = vO;
 					pI = vI;
 					has = true;
 				}
 			}
+
 			if (has) { // ferme l'anneau
 				Tri(pO, fO, fI, 0u);
 				Tri(pO, fI, pI, 0u);
@@ -415,6 +430,7 @@ namespace nkentseu {
 			uint32 pO = Vtx({center.x + ro, center.y}, uv, c);
 			uint32 pI = Vtx({center.x + ri, center.y}, uv, c);
 			const uint32 fO = pO, fI = pI;
+
 			for (int32 s = 1; s < segs; ++s) {
 				const float32 a = kTau * static_cast<float32>(s) / static_cast<float32>(segs);
 				const float32 cs = std::cos(a), sn = std::sin(a);
@@ -425,6 +441,7 @@ namespace nkentseu {
 				pO = vO;
 				pI = vI;
 			}
+
 			Tri(pO, fO, fI, 0u); // ferme l'anneau
 			Tri(pO, fI, pI, 0u);
 		}
@@ -436,6 +453,7 @@ namespace nkentseu {
 			const NkVec2 uv{0.f, 0.f};
 			const uint32 i0 = Vtx(pts[0], uv, c);
 			uint32 prev = Vtx(pts[1], uv, c);
+
 			for (int32 i = 2; i < n; ++i) {
 				const uint32 cur = Vtx(pts[i], uv, c);
 				Tri(i0, prev, cur, 0u);
@@ -463,6 +481,7 @@ namespace nkentseu {
 					}
 				}
 			}
+
 			for (int32 i = 0; i < last; ++i)
 				AddLine(pts[i], pts[(i + 1) % n], col, thickness);
 		}
@@ -483,15 +502,18 @@ namespace nkentseu {
 					AddLine(pts[i], pts[(i + 1) % n], col, thickness);
 				return;
 			}
+
 			const float32 t = thickness * thickScale;
 			if (t <= 0.f)
 				return;
 			NkColor plein = col;
 			float32 coeur = t * 0.5f - 0.5f;
+
 			if (t < 1.f) { // plus fin qu'un pixel : coeur nul, l'alpha porte l'epaisseur
 				plein.a = static_cast<uint8>(static_cast<float32>(col.a) * t + 0.5f);
 				coeur = 0.f;
 			}
+
 			const float32 bord = coeur + 1.f;
 			NkColor vide = col;
 			vide.a = 0;
@@ -501,20 +523,24 @@ namespace nkentseu {
 			// Les points distincts (un doublon n'a pas de direction).
 			NkVector<NkVec2> p;
 			p.Reserve(static_cast<usize>(n));
+
 			for (int32 i = 0; i < n; ++i) {
 				if (p.Empty()) {
 					p.PushBack(pts[i]);
 					continue;
 				}
+
 				const NkVec2 &d = p.Back();
 				if ((pts[i].x - d.x) * (pts[i].x - d.x) + (pts[i].y - d.y) * (pts[i].y - d.y) > 1.0e-8f)
 					p.PushBack(pts[i]);
 			}
+
 			if (closed && p.Size() > 2u) {
 				const NkVec2 &f = p[0], &d = p.Back();
 				if ((f.x - d.x) * (f.x - d.x) + (f.y - d.y) * (f.y - d.y) <= 1.0e-8f)
 					p.PopBack();
 			}
+
 			const int32 m = static_cast<int32>(p.Size());
 			if (m < 2)
 				return;
@@ -524,22 +550,27 @@ namespace nkentseu {
 			// Les normales des segments, puis celles des sommets (onglet borne a 2x).
 			NkVector<NkVec2> ns;
 			ns.Resize(static_cast<usize>(nbSeg));
+
 			for (int32 i = 0; i < nbSeg; ++i) {
 				const NkVec2 &a = p[static_cast<uint32>(i)], &b = p[static_cast<uint32>((i + 1) % m)];
 				const float32 dx = b.x - a.x, dy = b.y - a.y;
 				const float32 l = std::sqrt(dx * dx + dy * dy);
 				ns[static_cast<uint32>(i)] = NkVec2{-dy / l, dx / l};
 			}
+
 			NkVector<NkVec2> nv;
 			nv.Resize(static_cast<usize>(m));
+
 			for (int32 i = 0; i < m; ++i) {
 				if (!closed && (i == 0 || i == m - 1)) {
 					nv[static_cast<uint32>(i)] = ns[static_cast<uint32>(i == 0 ? 0 : nbSeg - 1)];
 					continue;
 				}
+
 				const NkVec2 &na = ns[static_cast<uint32>((i - 1 + nbSeg) % nbSeg)], &nb = ns[static_cast<uint32>(i % nbSeg)];
 				NkVec2 dm{(na.x + nb.x) * 0.5f, (na.y + nb.y) * 0.5f};
 				const float32 d2 = dm.x * dm.x + dm.y * dm.y;
+
 				if (d2 > 1.0e-6f) {
 					float32 k = 1.f / d2;
 					if (k > 4.f)
@@ -549,8 +580,10 @@ namespace nkentseu {
 				} else {
 					dm = nb; // demi-tour : la normale du segment suivant
 				}
+
 				nv[static_cast<uint32>(i)] = dm;
 			}
+
 			// Les quatre sommets de chaque point.
 			const uint32 base = static_cast<uint32>(vtx.Size());
 			for (int32 i = 0; i < m; ++i) {
@@ -560,6 +593,7 @@ namespace nkentseu {
 				Vtx({q.x - nn.x * coeur, q.y - nn.y * coeur}, uv, cp);
 				Vtx({q.x - nn.x * bord, q.y - nn.y * bord}, uv, cv);
 			}
+
 			for (int32 i = 0; i < nbSeg; ++i) {
 				const uint32 a = base + static_cast<uint32>(i) * 4u, b = base + static_cast<uint32>((i + 1) % m) * 4u;
 				Tri(a + 0u, a + 1u, b + 1u, 0u); // frange +
@@ -569,12 +603,14 @@ namespace nkentseu {
 				Tri(a + 2u, a + 3u, b + 3u, 0u); // frange -
 				Tri(a + 2u, b + 3u, b + 2u, 0u);
 			}
+
 			// Les BOUTS RONDS : un demi-disque (coeur plein + anneau de frange)
 			// d'un cote a l'autre de la normale, en passant par la direction SORTANTE.
 			if (boutsRonds && !closed) {
 				const float32 PI = 3.14159265358979f;
 				int32 k = static_cast<int32>(bord * 2.f) + 4;
 				k = k > 16 ? 16 : k;
+
 				for (int32 bout = 0; bout < 2; ++bout) {
 					const int32 i = bout == 0 ? 0 : m - 1;
 					const NkVec2 q = p[static_cast<uint32>(i)];
@@ -585,17 +621,20 @@ namespace nkentseu {
 					const NkVec2 sort{nn.y * sg, -nn.x * sg};
 					const uint32 centre = Vtx(q, uv, cp);
 					uint32 pc = 0, po = 0;
+
 					for (int32 j = 0; j <= k; ++j) {
 						const float32 an = PI * static_cast<float32>(j) / static_cast<float32>(k);
 						const float32 cs = std::cos(an), sn = std::sin(an);
 						const NkVec2 v{nn.x * cs + sort.x * sn, nn.y * cs + sort.y * sn};
 						const uint32 vc = Vtx({q.x + v.x * coeur, q.y + v.y * coeur}, uv, cp);
 						const uint32 vo = Vtx({q.x + v.x * bord, q.y + v.y * bord}, uv, cv);
+
 						if (j > 0) {
 							Tri(centre, pc, vc, 0u);
 							Tri(pc, po, vo, 0u);
 							Tri(pc, vo, vc, 0u);
 						}
+
 						pc = vc;
 						po = vo;
 					}
@@ -615,6 +654,7 @@ namespace nkentseu {
 			auto d = [](const NkVec2 &a, const NkVec2 &b) {
 				return std::sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
 			};
+
 			const float32 l = d(p0, c0) + d(c0, c1) + d(c1, p1);
 			const int32 s = static_cast<int32>(l / 4.f) + 1;
 			return s < 8 ? 8 : (s > 256 ? 256 : s);
@@ -642,12 +682,14 @@ namespace nkentseu {
 				AddConvexPolyFilled(pts, n, col); // le chemin d'avant (contre-epreuve)
 				return;
 			}
+
 			// L'orientation : la normale SORTANTE de (a -> b) est sg * (dy, -dx).
 			float32 aire = 0.f;
 			for (int32 i = 0; i < n; ++i) {
 				const NkVec2 &p = pts[i], &q = pts[(i + 1) % n];
 				aire += p.x * q.y - q.x * p.y;
 			}
+
 			if (std::fabs(aire) < 1.0e-6f)
 				return;
 			const float32 sg = aire > 0.f ? 1.f : -1.f;
@@ -661,16 +703,19 @@ namespace nkentseu {
 				const float32 l = std::sqrt(dx * dx + dy * dy);
 				return l > 1.0e-6f ? NkVec2{sg * dy / l, -sg * dx / l} : NkVec2{0.f, 0.f};
 			};
+
 			NkColor vide = col;
 			vide.a = 0;
 			const uint32 cp = NkGuiPackColor(col), cv = NkGuiPackColor(vide);
 			const NkVec2 uv{0.f, 0.f};
 			const uint32 base = static_cast<uint32>(vtx.Size());
 			NkVec2 na = normale(n - 1);
+
 			for (int32 i = 0; i < n; ++i) {
 				const NkVec2 nb = normale(i);
 				NkVec2 dm{(na.x + nb.x) * 0.5f, (na.y + nb.y) * 0.5f};
 				const float32 d2 = dm.x * dm.x + dm.y * dm.y;
+
 				if (d2 > 1.0e-6f) {
 					float32 k = 1.f / d2;
 					if (k > 4.f)
@@ -678,10 +723,12 @@ namespace nkentseu {
 					dm.x *= k;
 					dm.y *= k;
 				}
+
 				na = nb;
 				Vtx({pts[i].x - dm.x * 0.5f, pts[i].y - dm.y * 0.5f}, uv, cp); // dedans
 				Vtx({pts[i].x + dm.x * 0.5f, pts[i].y + dm.y * 0.5f}, uv, cv); // dehors
 			}
+
 			for (int32 i = 2; i < n; ++i)
 				Tri(base, base + static_cast<uint32>(i - 1) * 2u, base + static_cast<uint32>(i) * 2u, 0u);
 			for (int32 i = 0; i < n; ++i) {
@@ -738,6 +785,7 @@ namespace nkentseu {
 								  maxWidth, skew, textEnd);
 				return;
 			}
+
 			const float32 rad = angleDeg * 0.017453292519943295f;
 			const float32 sn = std::sin(rad), cs = std::cos(rad);
 			// p' = P + R (p - P)  ->  e = Px - (a Px + c Py), f = Py - (b Px + d Py)
@@ -764,6 +812,7 @@ namespace nkentseu {
 				while (*end)
 					++end; // fin de chaîne (UTF-8)
 			}
+
 			if (p >= end)
 				return; // partie affichee vide (libelle entierement ##id)
 			NkGuiPolicesSignalerTexte(face, p, end); // (26/10) un ideogramme demande l'atlas CJK (NkGuiFont.h)
@@ -817,6 +866,7 @@ namespace nkentseu {
 					Tri(i0, i1, i2, texId);
 					Tri(i0, i2, i3, texId);
 				}
+
 				x += g->advanceX;
 			}
 		}
@@ -840,6 +890,7 @@ namespace nkentseu {
 				AddText(face, texId, baseline, text, col, maxWidth);
 				return;
 			}
+
 			NkGuiPolicesSignalerTexte(face, text, nullptr); // (26/10) un ideogramme demande l'atlas CJK
 			if (!face || !text || !*text || texId == 0u)
 				return;
@@ -851,6 +902,7 @@ namespace nkentseu {
 			const float32 xEnd = (maxWidth >= 0.f) ? baseline.x + maxWidth : 1.0e30f;
 			float32 x = baseline.x;
 			const float32 y = baseline.y;
+
 			while (p < end) {
 				const NkFontCodepoint cp = NkFontDecodeUTF8(&p, end);
 				if (cp == 0u)
@@ -874,12 +926,14 @@ namespace nkentseu {
 							x0 = cx - 0.5f;
 							x1 = cx + 0.5f;
 						}
+
 						if (y1 - y0 < 1.f) {
 							const float32 cy = (y0 + y1) * 0.5f;
 							y0 = cy - 0.5f;
 							y1 = cy + 0.5f;
 						}
 					}
+
 					if (x1 > xEnd)
 						break; // troncature simple, comme AddText
 					const uint32 i0 = Vtx({x0, y0}, {g->u0, g->v0}, c);
@@ -889,6 +943,7 @@ namespace nkentseu {
 					Tri(i0, i1, i2, texId);
 					Tri(i0, i2, i3, texId);
 				}
+
 				// L'avance se scale AUSSI pour les glyphes invisibles (espaces).
 				x += g->advanceX * scale;
 			}
@@ -903,6 +958,7 @@ namespace nkentseu {
 			const char *p = begin;
 			float32 x = baseline.x;
 			const float32 y = baseline.y;
+
 			while (p < end) {
 				const NkFontCodepoint cp = NkFontDecodeUTF8(&p, end);
 				if (cp == 0u)
@@ -923,6 +979,7 @@ namespace nkentseu {
 					Tri(i0, i1, i2, texId);
 					Tri(i0, i2, i3, texId);
 				}
+
 				x += g->advanceX;
 			}
 		}
@@ -938,6 +995,7 @@ namespace nkentseu {
 			const uint32 ic = Vtx(center, uv, cc);
 			const float32 kTau = 6.28318530718f;
 			uint32 prev = Vtx({center.x + rx, center.y}, uv, cc);
+
 			for (int32 s = 1; s <= segs; ++s) {
 				const float32 ang = kTau * static_cast<float32>(s) / static_cast<float32>(segs);
 				const uint32 cur =
@@ -957,6 +1015,7 @@ namespace nkentseu {
 			const uint32 ic = Vtx(center, uv, cc);
 			const float32 kTau = 6.28318530718f;
 			uint32 prev = Vtx({center.x + r, center.y}, uv, cc);
+
 			for (int32 s = 1; s <= segs; ++s) {
 				const float32 ang = kTau * static_cast<float32>(s) / static_cast<float32>(segs);
 				const uint32 cur = Vtx({center.x + std::cos(ang) * r, center.y + std::sin(ang) * r}, uv, cc);

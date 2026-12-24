@@ -11,7 +11,7 @@ cles: nkgui interface ui widgets immediat contexte drawlist police entree nkgui 
 
 NKGui est l'interface de la famille Nkentseu, réécrite de zéro avec des noms neufs. Tu l'inclus d'un seul coup :
 
-```cpp
+```cpp fragment
 #include "NKGui/NKGui.h"
 using namespace nkentseu::nkgui;
 ```
@@ -49,11 +49,24 @@ ne sont pas décorés. `NkGuiExport.h` n'est qu'un alias de `NkGuiApi.h`.
 
 ## Le piège de X11 sous Linux
 
-Sous Linux, NKWindow tire `<X11/Xlib.h>`, dont le `#define None 0L` transforme `None = 0` (un membre de plusieurs
-énumérations de NKGui) en `0L = 0`. Le compilateur dit alors « expected identifier » sur des lignes justes, très loin
-de la vraie cause. `NKGui.h` retire donc les macros de X11 (`None`, `Bool`, `Status`…) avant toute déclaration de
-NKGui. Ce point d'insertion est voulu : tout ce qui inclut NKGui reçoit des macros propres, et le code de fenêtrage X11,
-qui n'inclut pas NKGui, garde les constantes dont il a besoin.
+Sous Linux, `<X11/X.h>` fait `#define None 0L`, alors que NKGui déclare `None` dans plusieurs énumérations
+(`NkGuiButtonFlags::None`, `NkGuiInteract::None`, `NkGuiEdge::None`…). NKWindow tire X11, et le compilateur dit alors
+« expected identifier » sur des lignes justes, loin de la vraie cause : avant le 1er septembre 2026 (mesure sous WSL2),
+NKGui n'avait jamais compilé sous Linux.
+
+Le remède vit dans `NkGuiExport.h`, que les en-têtes de `Core/` incluent : c'est la porte de NKGui. Il inclut d'abord
+`<X11/X.h>` (s'il existe), puis efface `None`. La garde d'inclusion de X.h rend inerte toute inclusion suivante :
+l'ordre de tes `#include` ne compte plus. Deux essais ont échoué avant lui :
+
+- un `push_macro`/`pop_macro` autour de `NkGuiTypes.h` : `NkGuiContext.h` emploie `None` APRÈS la restitution. Le
+  problème est de portée, pas d'un seul fichier ;
+- un `#undef` seul : il ne tient que si X11 vient avant NKGui. Le 24 septembre, `NkEditorShell.cpp` incluait NKGui
+  puis NKEvent, qui tire X11 : `None` revenait, et NKCode ne compilait plus sous Linux ni macOS.
+
+`NKGui.h` inclut aussi `NKPlatform/NkX11Clean.h`, qui efface `None` de la même façon.
+
+Ce que cela coûte : une unité qui inclut NKGui perd le `None` de X11. Le dorsal XLib l'emploie, mais aucun de ses
+fichiers n'inclut NKGui ; si l'un d'eux le faisait un jour, il écrirait `0L` à la place de `None`.
 
 ## Pour aller plus loin
 

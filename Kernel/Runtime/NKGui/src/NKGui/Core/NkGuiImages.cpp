@@ -49,6 +49,7 @@ namespace nkentseu {
 						return &r.entrees[i];
 					}
 				}
+
 				return nullptr;
 			}
 
@@ -66,6 +67,7 @@ namespace nkentseu {
 				r.entrees.Clear();
 				r.prochainId = kNkGuiImageTexId0;
 			}
+
 			r.fn = fn;
 			r.user = user;
 		}
@@ -77,21 +79,25 @@ namespace nkentseu {
 		bool NkGuiResoudreImage(const char *nom, uint32 &texIdOut, NkVec2 &tailleOut) noexcept {
 			Registre &r = R();
 			++r.rap.demandees;
+
 			if (!nom || !*nom) {
 				++r.rap.introuvables;
 				return false;
 			}
+
 			if (Entree *e = Trouver(r, nom)) {
 				if (e->echouee) {
 					++r.rap.introuvables;
 					return false;
 				}
+
 				texIdOut = e->texId;
 				tailleOut = e->taille;
 				++r.rap.servies;
 				++r.rap.duCache;
 				return true;
 			}
+
 			// ⚠️ SANS CHARGEUR, ON NE MEMORISE RIEN. C'est le seul echec qui n'est PAS
 			//    celui de l'image : l'hote n'a pas encore installe sa fonction (il
 			//    l'installe apres la creation du dorsal). Marquer l'entree « echouee »
@@ -105,6 +111,7 @@ namespace nkentseu {
 
 			const uint32 id = r.prochainId;
 			NkVec2 taille{0.f, 0.f};
+
 			if (!r.fn(nom, id, taille, r.user) || taille.x <= 0.f || taille.y <= 0.f) {
 				Entree e;
 				e.nom = NkString(nom);
@@ -116,12 +123,14 @@ namespace nkentseu {
 				if (r.rap.premiereIntrouvable.Empty()) {
 					r.rap.premiereIntrouvable = NkString(nom);
 				}
+
 				// ⚠️ LE NUMERO N'EST PAS CONSOMME. Le reprendre au prochain appel evite
 				//    qu'une suite d'images manquantes ne creuse un trou dans la
 				//    numerotation -- et un trou finirait par faire croire a une
 				//    collision qui n'existe pas.
 				return false;
 			}
+
 			++r.prochainId;
 
 			Entree e;

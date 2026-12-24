@@ -25,6 +25,7 @@ namespace nkentseu {
 					bool Vide() const noexcept {
 						return x1 < x0;
 					}
+
 					void Unir(const NkBoite &o) noexcept {
 						if (o.Vide())
 							return;
@@ -87,10 +88,12 @@ namespace nkentseu {
 					++s;
 				int32 v = 0;
 				lu = false;
+
 				for (; *s >= '0' && *s <= '9'; ++s) {
 					v = v * 10 + (*s - '0');
 					lu = true;
 				}
+
 				return neg ? -v : v;
 			}
 
@@ -118,6 +121,7 @@ namespace nkentseu {
 						++s;
 					}
 				}
+
 				return true;
 			}
 
@@ -132,6 +136,7 @@ namespace nkentseu {
 				int32 i = 0;
 				for (; a[i] && a[i] == b[i]; ++i) {
 				}
+
 				return a[i] == b[i];
 			}
 
@@ -145,15 +150,18 @@ namespace nkentseu {
 						if (f && n)
 							fwrite(s, 1, (size_t)n, f);
 					}
+
 					void Car(char c) noexcept {
 						if (f)
 							fputc(c, f);
 					}
+
 					void Ent(int32 v) noexcept {
 						char b[16];
 						int32 n = 0;
 						const bool neg = v < 0;
 						uint32 u = neg ? (uint32)(-(v + 1)) + 1u : (uint32)v;
+
 						do {
 							b[n++] = (char)('0' + (u % 10u));
 							u /= 10u;
@@ -168,6 +176,7 @@ namespace nkentseu {
 			void NumeroTexte(int32 v, char *b) noexcept { // v >= 0, b de 12 octets au moins
 				char t[12];
 				int32 n = 0;
+
 				do {
 					t[n++] = (char)('0' + v % 10);
 					v /= 10;
@@ -218,12 +227,14 @@ namespace nkentseu {
 				const usize na = a.Size(), nb = b.Size();
 				constexpr usize kSuite = 6, kFenetre = 256;
 				usize i = 0, j = 0;
+
 				while (i < na || j < nb) {
 					if (i < na && j < nb && SommetEgal(a[i], b[j])) {
 						++i;
 						++j;
 						continue;
 					}
+
 					usize da = na - i, db = nb - j; // sans resynchronisation : tout le reste
 					bool trouve = false;
 					for (usize d = 1; d <= kFenetre && !trouve; ++d) {
@@ -242,6 +253,7 @@ namespace nkentseu {
 							}
 						}
 					}
+
 					NkBoite m;
 					for (usize k = i; k < i + da; ++k)
 						Etendre(a[k].pos, m.x0, m.y0, m.x1, m.y1);
@@ -251,6 +263,7 @@ namespace nkentseu {
 						const bool contient = px >= m.x0 - 2.f && px <= m.x1 + 2.f && py >= m.y0 - 2.f && py <= m.y1 + 2.f;
 						(contient ? element : ailleurs).Unir(m);
 					}
+
 					i += da;
 					j += db;
 				}
@@ -290,6 +303,7 @@ namespace nkentseu {
 					el.ok = s[0] == 'A';
 					e.elements.PushBack(el);
 				}
+
 				fclose(f);
 			}
 
@@ -305,6 +319,7 @@ namespace nkentseu {
 					e.phase = NkPhase::Fin;
 					return;
 				}
+
 				const char *r = env::GetEnvVar("NK_SONDE_BULLES");
 				if (!r || !*r)
 					return;
@@ -322,6 +337,7 @@ namespace nkentseu {
 					e.zw = q[2];
 					e.zh = q[3];
 				}
+
 				e.phase = NkPhase::Attente;
 			}
 
@@ -337,6 +353,7 @@ namespace nkentseu {
 				auto PleinEcran = [&](const NkElementSonde &el) {
 					return e.viewW > 0 && e.viewH > 0 && el.w * 10 >= e.viewW * 9 && el.h * 10 >= e.viewH * 9;
 				};
+
 				for (usize i = 0; i < e.elements.Size(); ++i) {
 					NkElementSonde &el = e.elements[i];
 					el.ok = el.avecBulle * 2 >= el.points;
@@ -347,12 +364,15 @@ namespace nkentseu {
 					else
 						++sans;
 				}
+
 				NkEcrivain w;
 				w.f = fopen(e.releve, "wb");
+
 				if (!w.f) {
 					printf("[sonde-bulles] releve NON ECRIT : %s\n", e.releve);
 					return;
 				}
+
 				w.Txt("# Sonde des bulles (NK_SONDE_BULLES) : un element = une boite que le survol change.\nfenetre ");
 				w.Ent(e.viewW);
 				w.Txt("x");
@@ -379,6 +399,7 @@ namespace nkentseu {
 				w.Ent(e.references);
 				w.Txt(" ; bruit ");
 				w.Ent(e.bruit);
+
 				if (!e.zoneBruit.Vide()) {
 					const int32 bx = Arrondi(e.zoneBruit.x0), by = Arrondi(e.zoneBruit.y0);
 					w.Txt(" (zone ");
@@ -391,6 +412,7 @@ namespace nkentseu {
 					w.Ent(Arrondi(e.zoneBruit.y1) - by);
 					w.Car(')');
 				}
+
 				w.Txt("\nelements ");
 				w.Ent((int32)e.elements.Size() - pleinEcran);
 				w.Txt(" ; avec bulle ");
@@ -403,6 +425,7 @@ namespace nkentseu {
 				w.Ent(e.bullesSeules);
 				w.Txt("\n# n x y w h points points_avec_bulle verdict bulle (n = numero sur la photo, 0 si avec bulle)\n");
 				int32 n = 0;
+
 				for (usize i = 0; i < e.elements.Size(); ++i) {
 					const NkElementSonde &el = e.elements[i];
 					const bool bruit = PleinEcran(el);
@@ -425,8 +448,10 @@ namespace nkentseu {
 						const char c = el.bulle[k];
 						w.Car((c == '\n' || c == '\t' || c == '\r') ? '|' : c);
 					}
+
 					w.Car('\n');
 				}
+
 				w.Txt("FIN\n");
 				fclose(w.f);
 			}
@@ -444,6 +469,7 @@ namespace nkentseu {
 						if (!el.bulle[0])
 							Copier(el.bulle, (int32)sizeof(el.bulle), e.bulleTexte);
 					}
+
 					if (sansSurvol) { // la boite d'un element sans survol = l'union de ses points
 						const int32 ax = el.x < x ? el.x : x, ay = el.y < y ? el.y : y;
 						const int32 bx = (el.x + el.w) > (x + w) ? el.x + el.w : x + w;
@@ -453,8 +479,10 @@ namespace nkentseu {
 						el.w = bx - ax;
 						el.h = by - ay;
 					}
+
 					return;
 				}
+
 				NkElementSonde el;
 				el.x = x;
 				el.y = y;
@@ -478,6 +506,7 @@ namespace nkentseu {
 				for (usize i = 0; i < e.elements.Size();) {
 					const NkElementSonde &el = e.elements[i];
 					bool centre = false;
+
 					if (el.points == 1 && !el.sansSurvol) {
 						const float32 cx = (float32)el.x + (float32)el.w * 0.5f - (float32)e.x0 - 0.5f;
 						const float32 cy = (float32)el.y + (float32)el.h * 0.5f - (float32)e.y0 - 0.5f;
@@ -486,6 +515,7 @@ namespace nkentseu {
 						const float32 ry = (fy - (float32)Arrondi(fy)) * (float32)e.pas;
 						centre = rx <= 1.5f && rx >= -1.5f && ry <= 1.5f && ry >= -1.5f;
 					}
+
 					if (centre) {
 						++e.suitSouris;
 						e.elements.RemoveAt(i);
@@ -534,8 +564,10 @@ namespace nkentseu {
 					e.bulleVue = true;
 					Copier(e.bulleTexte, (int32)sizeof(e.bulleTexte), ctx.tooltipTexte);
 				}
+
 				ctx.tooltipPose = false; // jamais peinte : elle changerait l'image comparee
 			}
+
 			if (e.phase != NkPhase::Fin || !ctx.font || !ctx.font->Valid())
 				return;
 			int32 n = 0;
@@ -559,6 +591,7 @@ namespace nkentseu {
 				return;
 			e.viewW = ctx.viewW;
 			e.viewH = ctx.viewH;
+
 			switch (e.phase) {
 				case NkPhase::Attente:
 					if (e.image == 0)
@@ -576,6 +609,7 @@ namespace nkentseu {
 						NkBoite el, b;
 						Morceaux(e.refDl, ctx.dl, -1e8f, -1e8f, el, b);
 						Morceaux(e.refOv, ctx.dlOverlay, -1e8f, -1e8f, el, b);
+
 						if (!b.Vide()) {
 							++e.bruit;
 							e.zoneBruit.Unir(b);
@@ -590,12 +624,14 @@ namespace nkentseu {
 						e.ny = h > 0 ? (h + e.pas - 1) / e.pas : 0;
 						printf("[sonde-bulles] fenetre %dx%d ; grille %dx%d\n", ctx.viewW, ctx.viewH, e.nx, e.ny);
 					}
+
 					CopierListe(e.refDl, ctx.dl);
 					CopierListe(e.refOv, ctx.dlOverlay);
 					e.refPrise = true;
 					++e.references;
 					e.image = 0;
 					e.bulleVue = false;
+
 					if (e.iy < e.ny) {
 						e.phase = NkPhase::Point;
 					} else {
@@ -617,6 +653,7 @@ namespace nkentseu {
 					NkBoite el, ailleurs;
 					Morceaux(e.refDl, ctx.dl, px, py, el, ailleurs);
 					Morceaux(e.refOv, ctx.dlOverlay, px, py, el, ailleurs);
+
 					if (!el.Vide()) {
 						++e.reactifs;
 						const int32 x = Arrondi(el.x0), y = Arrondi(el.y0);
@@ -627,6 +664,7 @@ namespace nkentseu {
 						++e.bullesSeules;
 						Retenir(e, (int32)px - e.pas / 2, (int32)py - e.pas / 2, e.pas, e.pas, true, true);
 					}
+
 					e.bulleVue = false;
 					// Point suivant ; une nouvelle reference a chaque rangee (le bruit se mesure).
 					if (++e.ix >= e.nx) {

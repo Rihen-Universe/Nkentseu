@@ -21,6 +21,7 @@ namespace nkentseu {
 					++a;
 					++b;
 				}
+
 				return *a == *b;
 			}
 
@@ -112,6 +113,7 @@ namespace nkentseu {
 					return NkGuiIconHandle{PackHandle(mSetId, static_cast<int32>(i))};
 				}
 			}
+
 			mGlyphs.PushBack(g);
 			mOpenPath = -1; // un bitmap ferme le glyphe vectoriel en cours
 			return NkGuiIconHandle{PackHandle(mSetId, static_cast<int32>(mGlyphs.Size()) - 1)};
@@ -134,6 +136,7 @@ namespace nkentseu {
 					return NkGuiIconHandle{PackHandle(mSetId, mOpenPath)};
 				}
 			}
+
 			mGlyphs.PushBack(g);
 			mOpenPath = static_cast<int32>(mGlyphs.Size()) - 1;
 			return NkGuiIconHandle{PackHandle(mSetId, mOpenPath)};
@@ -217,6 +220,7 @@ namespace nkentseu {
 				// donne pas un trait deux fois plus epais dans un sens.
 				const float32 unit = (r.w < r.h ? r.w : r.h);
 				NkVec2 buf[64];
+
 				for (int32 k = 0; k < g.contourCount; ++k) {
 					const NkGuiIconContour *c = set.ContourAt(g.firstContour + k);
 					if (!c || c->count < 2)
@@ -229,6 +233,7 @@ namespace nkentseu {
 						const NkVec2 &p = src[c->first + i];
 						buf[i] = {r.x + p.x * r.w, r.y + p.y * r.h};
 					}
+
 					if (c->filled)
 						dl.AddConvexPolyFilled(buf, n, tint);
 					else
@@ -244,6 +249,7 @@ namespace nkentseu {
 
 			const NkGuiIconGlyph *g = set.Glyph(h);
 			NkGuiIconDraw result = NkGuiIconDraw::Glyph;
+
 			if (!g) {
 				// Poignee invalide OU etrangere au jeu. On ne devine pas : soit
 				// l'application a declare un secours, soit on ne dessine RIEN.

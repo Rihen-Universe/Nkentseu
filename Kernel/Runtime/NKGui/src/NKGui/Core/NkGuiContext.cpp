@@ -35,21 +35,25 @@ namespace nkentseu {
 			void NkGuiPopupsEnDernier(NkGuiDrawList &L, const uint32 *debut, const uint32 *fin, int32 n) noexcept {
 				const uint32 N = static_cast<uint32>(L.idx.Size());
 				uint32 prec = 0;
+
 				for (int32 i = 0; i < n; ++i) {
 					if (debut[i] < prec || fin[i] < debut[i] || fin[i] > N)
 						return;
 					prec = fin[i];
 				}
+
 				// Les morceaux dans le NOUVEL ordre : ce qui n'est pas un popup, puis les popups.
 				uint32 de[2 * NkGuiContext::PopupPlanMax + 1], a[2 * NkGuiContext::PopupPlanMax + 1];
 				int32 m = 0;
 				uint32 c = 0;
+
 				for (int32 i = 0; i < n; ++i) {
 					de[m] = c;
 					a[m] = debut[i];
 					++m;
 					c = fin[i];
 				}
+
 				de[m] = c;
 				a[m] = N;
 				++m;
@@ -63,11 +67,13 @@ namespace nkentseu {
 					a[m] = fin[i];
 					++m;
 				}
+
 				NkVector<uint32> idx;
 				idx.Reserve(N);
 				NkVector<NkGuiDrawCmd> cmds;
 				cmds.Reserve(L.cmds.Size() + static_cast<usize>(2 * m));
 				uint32 base = 0;
+
 				for (int32 k = 0; k < m; ++k) {
 					if (a[k] <= de[k])
 						continue;
@@ -84,8 +90,10 @@ namespace nkentseu {
 						p.idxCount = hi - lo;
 						cmds.PushBack(p);
 					}
+
 					base += a[k] - de[k];
 				}
+
 				L.idx = traits::NkMove(idx);
 				L.cmds = traits::NkMove(cmds);
 			}
@@ -113,6 +121,7 @@ namespace nkentseu {
 					++v;
 					++regle;
 				}
+
 				return *v == 0 && *regle == 0;
 			}
 		} // namespace
@@ -169,6 +178,7 @@ namespace nkentseu {
 				dragPayloadSize = 0;
 				dragGhost[0] = '\0';
 			}
+
 			if (dragActive && !input.mouseDown[0])
 				dragEndPending = true;
 			if (!input.mouseDown[0] && !dragActive)
@@ -191,6 +201,7 @@ namespace nkentseu {
 				occlRects[i] = occlRectsNew[i];
 				occlLayers[i] = occlLayersNew[i];
 			}
+
 			occlCountNew = 0;
 			curInputLayer = 0;
 			// ── LE FOCUS DE PANNEAU (10/10) : le clic de CETTE image, et s'il tombe sur
@@ -205,6 +216,7 @@ namespace nkentseu {
 			frappeCountNew = 0;
 			panneauClic = input.mouseClicked[0] || input.mouseClicked[1] || input.mouseClicked[2];
 			panneauClicNeutre = false;
+
 			if (panneauClic) {
 				const NkVec2 p = input.mousePos;
 				bool neutre = modalePrec || input.saisieReserveePrec;
@@ -220,6 +232,7 @@ namespace nkentseu {
 					neutre = occlLayers[i] > 0 && NkGuiRectContains(occlRects[i], p);
 				panneauClicNeutre = neutre && !FocusMutation("surcouche");
 			}
+
 			winCount = 0;		// pool de fenêtres ré-attribué cette frame
 			curWindow = -1;
 			curWindowId = NKGUI_ID_NONE;
@@ -231,6 +244,7 @@ namespace nkentseu {
 				windowMeta[i].frameDL = -1;
 				windowMeta[i].dockDL = -2;
 			} // #3 (dockDL=-2 : sentinelle « feuille non rendue »)
+
 			dl.Reset();
 			dlOverlay.Reset();
 			dlDessusPanneaux.Reset();						  // (09/11) les decorations de panneaux
@@ -245,6 +259,7 @@ namespace nkentseu {
 				introspect.notes.Clear();
 				introspect.perdues = 0;
 			}
+
 			// (03/12) la souris VIRTUELLE de la sonde des bulles (l'hote a pose la sienne avant).
 			NkGuiSondeBullesSouris(*this);
 		}
@@ -296,6 +311,7 @@ namespace nkentseu {
 						if (largeurTexte > 2.f * (rw + 18.f))
 							largeurTexte -= rw + 18.f;
 					}
+
 					if (kUneLigne) {
 						n = 1;
 						debuts[0] = tooltipTexte;
@@ -303,11 +319,13 @@ namespace nkentseu {
 					} else {
 						NkGuiBulleDecouper(font, tooltipTexte, tooltipTexte + tab, largeurTexte, debuts, fins, 24, n, lw);
 					}
+
 					const float32 lh = font->LineHeight();
 					for (int32 i = 0; i < n && i < 24; ++i)
 						dlOverlay.AddText(font->Face(), font->TexId(), {tooltipRect.x + tooltipPadX, tooltipBase + lh * static_cast<float32>(i)},
 										  debuts[i], theme.text, -1.f, 0.f, fins[i]);
 				}
+
 				if (tooltipTexte[tab] == '\t' && tooltipTexte[tab + 1]) {
 					const char *rac = tooltipTexte + tab + 1;
 					const float32 rw = font->MeasureWidth(rac);
@@ -315,8 +333,10 @@ namespace nkentseu {
 									  {tooltipRect.x + tooltipRect.w - tooltipPadX - rw, tooltipBase}, rac,
 									  theme.textMuted);
 				}
+
 				dlOverlay.PopClipRect();
 			}
+
 			// ── Fenêtres : fusionner leurs draw-lists dans `dl` TRIÉES par z-order
 			//    (recouvrement correct) + déterminer la fenêtre survolée (frame suivante).
 			if (winCount > 0) {
@@ -326,12 +346,15 @@ namespace nkentseu {
 				for (int32 i = 1; i < winCount; ++i) { // tri insertion par z croissant
 					const int32 k = order[i];
 					int32 j = i - 1;
+
 					while (j >= 0 && winZ[order[j]] > winZ[k]) {
 						order[j + 1] = order[j];
 						--j;
 					}
+
 					order[j + 1] = k;
 				}
+
 				for (int32 i = 0; i < winCount; ++i)
 					dl.Append(winDL[order[i]]);
 				// (09/11) les decorations des panneaux : sur les fenetres, sous l'overlay (voir `dlDessusPanneaux`)
@@ -340,9 +363,11 @@ namespace nkentseu {
 				const float32 th = ItemHeight();
 				hoveredWindowId = NKGUI_ID_NONE;
 				int32 bestZ = -2147483647;
+
 				for (int32 i = 0; i < winCount; ++i) {
 					const NkGuiWindowMeta &m = windowMeta[winMeta[i]];
 					const NkRect hit = m.collapsed ? NkRect{m.rect.x, m.rect.y, m.rect.w, th} : m.rect;
+
 					if (NkGuiRectContains(hit, input.mousePos) && m.zOrder > bestZ) {
 						bestZ = m.zOrder;
 						hoveredWindowId = m.id;
@@ -375,6 +400,7 @@ namespace nkentseu {
 						popupDepth = 0;
 				}
 			}
+
 			// ANTI-GEL : aucun glissement légitime ne conserve activeId bouton RELÂCHÉ.
 			// Si le widget détenant activeId a disparu (hôte redevenu flottant, onglet
 			// caché, fenêtre fermée…) il ne libère jamais activeId et l'occlusion bloque
@@ -392,6 +418,7 @@ namespace nkentseu {
 				activeId = NKGUI_ID_NONE;
 				movingWindowId = NKGUI_ID_NONE;
 			}
+
 			// Fin du drag d'ancrage non abouti (relâché hors DockSpace) : on libère.
 			if (input.mouseReleased[0])
 				movingWindowId = NKGUI_ID_NONE;
@@ -477,6 +504,7 @@ namespace nkentseu {
 					layout.maxY = rect.y + rect.h;
 				return rect;
 			}
+
 			// ── HBox : flux horizontal (le curseur avance en X, pas de retour ligne) ──
 			if (layout.flow == 1) {
 				if (w <= 0.f)
@@ -492,6 +520,7 @@ namespace nkentseu {
 					layout.maxY = rect.y + h;
 				return rect;
 			}
+
 			// ── Grid : colonnes régulières, retour ligne automatique tous les gridCols ──
 			if (layout.flow == 2) {
 				const float32 cw = layout.gridColW > 0.f ? layout.gridColW : ContentWidth();
@@ -512,10 +541,12 @@ namespace nkentseu {
 				} else {
 					layout.cursor.x += layout.gridColW + layout.itemSpacingX;
 				}
+
 				if (rect.y + h > layout.maxY)
 					layout.maxY = rect.y + h;
 				return rect;
 			}
+
 			// ── Row : rangée flex horizontale (largeur = cellule pré-calculée, hauteur étirée) ──
 			if (layout.flow == 5) {
 				const float32 cw =
@@ -531,6 +562,7 @@ namespace nkentseu {
 				++layout.flexIdx;
 				return rect;
 			}
+
 			// ── Column : colonne flex verticale (hauteur = cellule pré-calculée, largeur étirée) ──
 			if (layout.flow == 6) {
 				const float32 ch = (layout.flexIdx < layout.flexCount) ? layout.flexSlots[layout.flexIdx]
@@ -546,6 +578,7 @@ namespace nkentseu {
 				++layout.flexIdx;
 				return rect;
 			}
+
 			// ── Flow : comme HBox mais passe à la ligne quand ça déborde la région ──
 			if (layout.flow == 4) {
 				if (w <= 0.f)
@@ -556,6 +589,7 @@ namespace nkentseu {
 					layout.cursor.y += layout.curLineH + layout.itemSpacingY;
 					layout.curLineH = 0.f;
 				}
+
 				const NkRect rect = {layout.cursor.x, layout.cursor.y, w, h};
 				layout.prevItem = rect;
 				layout.cursor.x += w + layout.itemSpacingX;
@@ -567,6 +601,7 @@ namespace nkentseu {
 					layout.maxY = rect.y + h;
 				return rect;
 			}
+
 			// ── Stack : tous les enfants superposés, ancrés dans la boîte stackW×stackH ──
 			if (layout.flow == 3) {
 				if (w <= 0.f)
@@ -585,6 +620,7 @@ namespace nkentseu {
 					layout.maxY = b;
 				return rect; // curseur inchangé → superposition
 			}
+
 			// ── Vertical (défaut) : un item par ligne, le curseur descend ──
 			if (w <= 0.f)
 				w = ContentWidth();
@@ -632,9 +668,11 @@ namespace nkentseu {
 						openNodes[i] = openNodes[openNodes.Size() - 1];
 						openNodes.PopBack();
 					}
+
 					return;
 				}
 			}
+
 			if (open)
 				openNodes.PushBack(id);
 		}
@@ -706,6 +744,7 @@ namespace nkentseu {
 						selAnchor = selFocus;
 					}
 				}
+
 				if (input.KeyPressed(NkGuiKey::Enter) && selFocus >= 0) {
 					if (selMulti)
 						mask[selFocus] = !mask[selFocus];
@@ -714,6 +753,7 @@ namespace nkentseu {
 							mask[i] = false;
 						mask[selFocus] = true;
 					}
+
 					selAnchor = selFocus;
 				}
 			}
@@ -724,6 +764,7 @@ namespace nkentseu {
 				return;
 			activeSelList = curSelList;
 			selFocus = idx;
+
 			if (!selMulti) {
 				for (int32 i = 0; i < selCount; ++i)
 					selMask[i] = false;
@@ -757,6 +798,7 @@ namespace nkentseu {
 				selFocusStore.PushBack(selFocus);
 				selAnchorStore.PushBack(selAnchor);
 			}
+
 			curSelList = NKGUI_ID_NONE;
 			selMask = nullptr;
 			selCount = 0;
@@ -820,6 +862,7 @@ namespace nkentseu {
 				panneauPile[panneauProfondeur] = id;
 				panneauChampDebut[panneauProfondeur] = inputId;
 			}
+
 			++panneauProfondeur; // au-dela de la pile : compte, pour que PanneauFin reste apparie
 			if (id == NKGUI_ID_NONE)
 				return;
@@ -919,6 +962,7 @@ namespace nkentseu {
 					if (NkGuiCalcTypematic(t1 - input.dt, t1, rd, rr) > 0)
 						pressed = true;
 				}
+
 				if (input.mouseReleased[0]) {
 					// Sans Repeat : clic validé au relâchement DANS le rect.
 					if (!repeat && NkGuiRectContains(r, input.mousePos))
@@ -1007,6 +1051,7 @@ namespace nkentseu {
 					++a;
 					++b;
 				}
+
 				return *a == *b;
 			}
 

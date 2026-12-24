@@ -26,7 +26,7 @@ manette ou à la télécommande d'une télévision.
 
 Une fois par image, après les événements et **avant** `ctx.BeginFrame` :
 
-```cpp
+```cpp fragment
 nav.actif = true;                                       // une fois
 NkGuiNavAvancer(ctx, nav, direction, activer, annuler);
 ctx.BeginFrame(dt);
@@ -52,7 +52,7 @@ ne savait annuler : Ctrl+Z n'y faisait rien. `NkGuiTextUndo.h` comble ce manque.
 
 Dans le champ, quand il a le focus et avant d'éditer :
 
-```cpp
+```cpp fragment
 NkGuiTextUndo &u = NkGuiTextUndoDe();
 u.Debut(buf, buf_proprietaire, caret, temps); // photographie « avant »
 // ... les éditions ...

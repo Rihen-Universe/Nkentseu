@@ -57,6 +57,7 @@ namespace nkentseu {
 				0x3400, 0x4DBF, 0x4E00, 0x9FFF,					  // ext-A + unified (ideogrammes)
 				0xAC00, 0xD7A3, 0xF900, 0xFAFF, 0xFF00, 0xFFEF, 0 // hangul, compat, pleine chasse
 			};
+
 			return r;
 		}
 
@@ -65,6 +66,7 @@ namespace nkentseu {
 				0x2600,	 0x27BF,  0x2B00, 0x2BFF, // symboles divers, dingbats
 				0x1F000, 0x1FAFF, 0				  // emoji (mahjong, pictogrammes, emoticones...)
 			};
+
 			return r;
 		}
 
@@ -95,6 +97,7 @@ namespace nkentseu {
 				std::fclose(f);
 				return true;
 			}
+
 			return false;
 		}
 
@@ -115,6 +118,7 @@ namespace nkentseu {
 					immediat = v[k] == imm[k];
 				gCjkALaDemande = immediat ? 0 : 1;
 			}
+
 			return gCjkALaDemande == 1;
 		}
 
@@ -156,6 +160,7 @@ namespace nkentseu {
 				return; // la face n'attend aucun ideogramme : rien a lire
 			const char *p = debut;
 			const char *e = fin;
+
 			if (!e) {
 				e = debut;
 				while (*e)
@@ -166,6 +171,7 @@ namespace nkentseu {
 					++p;
 					continue;
 				}
+
 				const NkFontCodepoint c = NkFontDecodeUTF8(&p, e);
 				if (c == 0u)
 					break;
@@ -190,6 +196,7 @@ namespace nkentseu {
 				if (sans)
 					return 0u;
 			}
+
 			uint32 n = 0u;
 			for (NkGuiFont *f : gPolicesDifferees) {
 				if (!f || !f->cjkDemande || f->cjkCharge)
@@ -205,6 +212,7 @@ namespace nkentseu {
 								ok ? "ok" : "ECHEC");
 				++n;
 			}
+
 			return n;
 		}
 
@@ -230,6 +238,7 @@ namespace nkentseu {
 					c.contrasteCouverture = modele->contrasteCouverture;
 				}
 			};
+
 			// (21/10) LES CADRES ET LES BLOCS (U+2500-U+259F) : « ╔═╗ », « █ ». Rodolf : « l'affichage dans
 			// l'assistant n'est pas correct » -- la banniere de `jenga build --verbose`, collee dans
 			// l'Assistant IA de NKCode, s'y dessinait en « ? » : ni la police d'interface (Karla, Inter)
@@ -255,6 +264,7 @@ namespace nkentseu {
 													 &cadres);
 				}
 			}
+
 			auto add = [&](const char *path, const uint32 *ranges) {
 				const bool present = path && path[0] && NkFileExists(path);
 				if (!present) {
@@ -262,6 +272,7 @@ namespace nkentseu {
 						std::printf("[police] repli ABSENT du disque : %s\n", path);
 					return;
 				}
+
 				NkFontConfig fb;
 				fb.glyphRanges = ranges;
 				fb.mergeMode = true;
@@ -270,6 +281,7 @@ namespace nkentseu {
 				if (std::getenv("NK_TRACE_POLICE"))
 					std::printf("[police] repli %s : %s\n", ok ? "FUSIONNE" : "REFUSE PAR L'ATLAS", path);
 			};
+
 			add(gFbBroad, NkBroadRanges());
 			if (avecCjk)
 				add(gFbCjk, NkCjkRanges());
@@ -286,6 +298,7 @@ namespace nkentseu {
 				cfg.oversampleH = 1; // (27/11/2026, scripts-22) un texel par pixel
 				cfg.nette = true;	 // (le detecteur de NkFontEmbedded ne le remplace pas)
 			}
+
 			cfg.contourPx = f.contourPx > 0.f ? f.contourPx : 0.f;
 			cfg.gammaCouverture = f.gammaCouverture > 0.f ? f.gammaCouverture : 1.f;
 			cfg.calageVertical = f.calageVertical; // (27/11/2026, scripts-23)
@@ -341,6 +354,7 @@ namespace nkentseu {
 					cheminCharge[i] = path[i];
 				cheminCharge[i] = 0;
 			}
+
 			depuisFichier = true;
 			tailleChargee = sizePx;
 			replisExternes = extFallback;
