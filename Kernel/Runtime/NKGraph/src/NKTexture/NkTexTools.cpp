@@ -1,13 +1,13 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexOutils.cpp
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexTools.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// Les outils d'un modele de langage sur une matiere (voir NkTexOutils.h). La lecture de ce qu'un
-// modele ecrit au lieu d'appeler est dans NkTexOutilsTexte.cpp.
+// Les outils d'un modele de langage sur une matiere (voir NkTexTools.h). La lecture de ce qu'un
+// modele ecrit au lieu d'appeler est dans NkTexTextTools.cpp.
 
-#include "NKTexture/NkTexOutils.h"
-#include "NKTexture/NkTexPile.h"
+#include "NKTexture/NkTexTools.h"
+#include "NKTexture/NkTexStack.h"
 
 #include "NKConverse/NkConverseJson.h" // un en-tete seul : ni reseau, ni bibliotheque
 #include "NKCore/Text/NkSnprintf.h"

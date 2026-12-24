@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexModeles.cpp
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexPresets.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // LA BIBLIOTHEQUE DE DEPART des textures nodales : des documents, dans la langue des
@@ -1157,7 +1157,7 @@ namespace nkentseu {
 				 "relier bosse -> sortie.hauteur\n"
 				 "relier rugosite -> sortie.rugosite\n"
 				 "regler sortie relief=0.25\n"},
-#include "NKTexture/NkTexModelesNeufs.inl"
+#include "NKTexture/NkTexNewPresets.inl"
 			};
 			constexpr uint32 kCount = (uint32)(sizeof(kModels) / sizeof(kModels[0]));
 		} // namespace

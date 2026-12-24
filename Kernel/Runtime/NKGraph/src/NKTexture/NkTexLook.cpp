@@ -1,11 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexRegard.cpp
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexLook.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// Regarder une matiere : ses mesures, ses mots, son image (voir NkTexRegard.h).
+// Regarder une matiere : ses mesures, ses mots, son image (voir NkTexLook.h).
 
-#include "NKTexture/NkTexRegard.h"
+#include "NKTexture/NkTexLook.h"
 
 #include "NKContainers/String/Encoding/NkBase64.h"
 #include "NKCore/Text/NkSnprintf.h"

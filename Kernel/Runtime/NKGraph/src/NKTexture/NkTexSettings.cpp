@@ -1,11 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexReglages.cpp
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexSettings.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// Les reglages vus par quelqu'un (voir NkTexReglages.h) : des donnees et leur lecture.
+// Les reglages vus par quelqu'un (voir NkTexSettings.h) : des donnees et leur lecture.
 
-#include "NKTexture/NkTexReglages.h"
+#include "NKTexture/NkTexSettings.h"
 #include "NKMath/NkFunctions.h"
 #include "NKTexture/NkTexDocument.h"
 

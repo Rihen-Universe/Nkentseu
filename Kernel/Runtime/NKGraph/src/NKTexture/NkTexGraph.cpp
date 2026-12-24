@@ -1,15 +1,15 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraphe.cpp
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// LE CALCUL du graphe de texture (voir NkTexGraphe.h). Les bruits sont ceux de
+// LE CALCUL du graphe de texture (voir NkTexGraph.h). Les bruits sont ceux de
 // NkMatieresProcedurales.cpp (meme hachage, memes formules) : une matiere refaite en
 // graphe retrouve la matiere d'origine. Aucune bibliotheque standard.
 
-#include "NKTexture/NkTexGraphe.h"
+#include "NKTexture/NkTexGraph.h"
 #include "NKTexture/NkTexInterne.h"
-#include "NKTexture/NkTexReglages.h"
+#include "NKTexture/NkTexSettings.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKMath/NkFunctions.h"
 #include "NKThreading/NkThreadPool.h"
@@ -914,7 +914,7 @@ namespace nkentseu {
 					}
 				}
 
-				// les reglages qui viennent d'une image (NkTexReglages.h)
+				// les reglages qui viennent d'une image (NkTexSettings.h)
 				NkVector<Driver> drivers;
 				if (g.FindProp(n->id, NK_TP_SOCKETS) && !NkTexDeafSockets()) {
 					NkVector<NkTexSocketImage> sockets;

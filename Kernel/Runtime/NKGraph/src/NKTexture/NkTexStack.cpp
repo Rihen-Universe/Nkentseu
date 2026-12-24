@@ -1,16 +1,16 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexPile.cpp
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// La pile de calques : la lire dans le graphe, l'y écrire (voir NkTexPile.h).
+// La pile de calques : la lire dans le graphe, l'y écrire (voir NkTexStack.h).
 //
 // ÉCRIRE, C'EST REFAIRE LES FILS. Toute commande lit la pile, change la LISTE, puis Ecrire() reprend chaque carte
 // depuis la base : fond du premier calque, fond du second..., sortie. Ajouter, ranger, sortir d'un dossier et retirer
 // n'ont donc pas chacun leur façon de recoudre un graphe.
 
-#include "NKTexture/NkTexPile.h"
-#include "NKTexture/NkTexReglages.h"
+#include "NKTexture/NkTexStack.h"
+#include "NKTexture/NkTexSettings.h"
 
 namespace nkentseu {
 	namespace textures {

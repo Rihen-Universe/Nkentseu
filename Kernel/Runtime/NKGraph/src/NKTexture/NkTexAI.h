@@ -1,7 +1,7 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexIA.h
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAI.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 //
@@ -126,7 +126,7 @@ namespace nkentseu {
 		 */
 		void NkTexAISuggestions(const NkTexDocument &doc, const char *request, NkVector<NkString> &out, bool create = false, bool *approach = nullptr);
 
-		// ── LES MOTS (NkTexIAMots.cpp) ───────────────────────────────────────────
+		// ── LES MOTS (NkTexAIWords.cpp) ───────────────────────────────────────────
 		/**
 		 * @brief La phrase normalisee, fautes d'une lettre corrigees, anglais traduit : « une moquete » -> « une moquette ».
 		 * @param sentence La phrase brute de l'utilisateur.

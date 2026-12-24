@@ -1,7 +1,7 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexRegard.h
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexLook.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // REGARDER UNE MATIERE (16/12/2026). Un modele qui lit les images recoit l'apercu ; un modele qui ne
@@ -10,7 +10,7 @@
 //
 // Des mesures sur les quatre cartes, au processeur : ni reseau, ni fenetre, ni carte graphique.
 
-#include "NKTexture/NkTexGraphe.h"
+#include "NKTexture/NkTexGraph.h"
 
 namespace nkentseu {
 	namespace textures {

@@ -5,7 +5,7 @@
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // CE QUE LES CALCULS DES NOEUDS PARTAGENT (16/12/2026) : le hasard, les bruits, les lignes reparties entre les coeurs,
-// et ce qu'un noeud voit de ses entrees et de ses reglages. Deplace de NkTexGraphe.cpp, sans y changer un calcul.
+// et ce qu'un noeud voit de ses entrees et de ses reglages. Deplace de NkTexGraph.cpp, sans y changer un calcul.
 //
 // AJOUTER UN NOEUD : une ligne de catalogue ET son calcul, dans le fichier de sa famille (NkTexNoeuds*.cpp). Le champ
 // `calcul` de sa nature suffit : l'ecran, les commandes, l'assistant et le banc lisent le meme catalogue.
@@ -15,7 +15,7 @@
 //     interieure, qui a besoin de toute son image, s'ouvre sous `const WithoutMask tout;`.
 
 #include "NKMath/NkFunctions.h"
-#include "NKTexture/NkTexGraphe.h"
+#include "NKTexture/NkTexGraph.h"
 #include "NKThreading/NkThreadPool.h"
 
 namespace nkentseu {

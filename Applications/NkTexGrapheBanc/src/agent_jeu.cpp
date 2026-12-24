@@ -21,7 +21,7 @@
 #include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKTexture/NkTexAgentConverse.h"
-#include "NKTexture/NkTexRegard.h"
+#include "NKTexture/NkTexLook.h"
 #include "NKTime/NkChrono.h"
 
 using namespace nkentseu;

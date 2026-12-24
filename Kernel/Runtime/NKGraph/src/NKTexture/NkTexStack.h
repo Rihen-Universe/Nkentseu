@@ -1,7 +1,7 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexPile.h
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // LA PILE DE CALQUES (16/12/2026). Rodolf : « ajouter si possible les calques aux textures procédurales et pareil

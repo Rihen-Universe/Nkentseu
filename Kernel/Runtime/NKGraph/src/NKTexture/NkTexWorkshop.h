@@ -14,9 +14,9 @@
 //
 // Aucun dessin, aucune fenetre, aucun reseau : le banc (NkTexGrapheBanc) les joue tels quels.
 
-#include "NKTexture/NkTexEcart.h"
-#include "NKTexture/NkTexIA.h"
-#include "NKTexture/NkTexPile.h"
+#include "NKTexture/NkTexDiff.h"
+#include "NKTexture/NkTexAI.h"
+#include "NKTexture/NkTexStack.h"
 
 #include "NKThreading/NkConditionVariable.h"
 #include "NKThreading/NkMutex.h"
@@ -277,7 +277,7 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief UN TYPE DE NOEUD MONTRE PAR LUI-MEME (NkTexExemples.cpp) : le noeud, dans un petit graphe ou il fait ce qu'il sait
+		 * @brief UN TYPE DE NOEUD MONTRE PAR LUI-MEME (NkTexExamples.cpp) : le noeud, dans un petit graphe ou il fait ce qu'il sait
 		 * faire. Un type sans exemple ecrit en recoit un selon ses prises : un catalogue qui grandit n'a pas de case vide.
 		 * @param n Le type de noeud a montrer.
 		 * @param d Le document ou l'exemple est construit ; il est vide d'abord.

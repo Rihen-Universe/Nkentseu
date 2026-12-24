@@ -10,8 +10,8 @@
 #include "NKFileSystem/NkFile.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKMath/NkFunctions.h"
-#include "NKTexture/NkTexPile.h"
-#include "NKTexture/NkTexReglages.h"
+#include "NKTexture/NkTexStack.h"
+#include "NKTexture/NkTexSettings.h"
 
 namespace nkentseu {
 	namespace textures {

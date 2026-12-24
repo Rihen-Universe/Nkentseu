@@ -11,7 +11,7 @@
 
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
-#include "NKTexture/NkTexEcart.h"
+#include "NKTexture/NkTexDiff.h"
 
 using namespace nkentseu;
 using namespace nkentseu::textures;

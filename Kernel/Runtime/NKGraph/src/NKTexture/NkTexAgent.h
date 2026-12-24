@@ -25,7 +25,7 @@
 //  ne gele pas. UN Ctrl+Z defait toute la demande (NkTexDocument::OpenJob).
 // =============================================================================
 
-#include "NKTexture/NkTexOutils.h"
+#include "NKTexture/NkTexTools.h"
 
 #include "NKCore/NkAtomic.h"
 

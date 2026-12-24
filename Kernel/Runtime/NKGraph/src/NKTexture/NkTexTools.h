@@ -1,7 +1,7 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexOutils.h
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexTools.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 //
@@ -27,8 +27,8 @@
 //  quel fil, Conclure rend le resultat sur le fil de l'application. `Tout` fait les trois.
 // =============================================================================
 
-#include "NKTexture/NkTexAtelier.h"
-#include "NKTexture/NkTexRegard.h"
+#include "NKTexture/NkTexWorkshop.h"
+#include "NKTexture/NkTexLook.h"
 
 namespace nkentseu {
 	namespace textures {

@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexApercu.cpp
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexPreview.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // LA MATIERE SUR UNE BOULE ECLAIREE, par le processeur (15/12/2026). Une carte a plat ne dit
@@ -8,7 +8,7 @@
 // sert la ou il n'y a pas de carte graphique (banc, vignette, telephone) ; dans NKCraft, la
 // vue 3D garde le vrai moteur de rendu. Une lampe, un ciel en degrade, GGX et Fresnel.
 
-#include "NKTexture/NkTexGraphe.h"
+#include "NKTexture/NkTexGraph.h"
 
 #include "NKMath/NkFunctions.h"
 

@@ -19,7 +19,7 @@
 #include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKNetwork/HTTP/NkHTTPClient.h"
-#include "NKTexture/NkTexIA.h"
+#include "NKTexture/NkTexAI.h"
 
 using namespace nkentseu;
 using namespace nkentseu::textures;

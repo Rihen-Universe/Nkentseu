@@ -12,7 +12,7 @@
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
-#include "NKTexture/NkTexIA.h"
+#include "NKTexture/NkTexAI.h"
 
 using namespace nkentseu;
 using namespace nkentseu::textures;

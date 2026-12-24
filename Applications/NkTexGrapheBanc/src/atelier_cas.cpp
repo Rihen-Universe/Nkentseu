@@ -10,7 +10,7 @@
 
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
-#include "NKTexture/NkTexAtelier.h"
+#include "NKTexture/NkTexWorkshop.h"
 #include "NKTime/NkChrono.h"
 
 using namespace nkentseu;

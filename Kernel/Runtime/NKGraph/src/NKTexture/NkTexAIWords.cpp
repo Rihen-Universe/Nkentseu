@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexIAMots.cpp
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAIWords.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // LES MOTS D'UN UTILISATEUR, AVANT TOUTE IA (15/12/2026). « une moquete », « an old rusty metal
@@ -8,7 +8,7 @@
 // vers un mot connu, ses mots anglais traduits (et remis dans l'ordre francais). Puis l'inverse :
 // les commandes acceptees redites en francais, pour l'utilisateur.
 
-#include "NKTexture/NkTexIA.h"
+#include "NKTexture/NkTexAI.h"
 
 namespace nkentseu {
 	namespace textures {

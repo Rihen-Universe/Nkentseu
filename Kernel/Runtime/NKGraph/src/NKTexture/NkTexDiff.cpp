@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------------
 // L'ecart entre le document et la copie d'un canevas, en commandes (voir NkTexDiff.h).
 
-#include "NKTexture/NkTexEcart.h"
+#include "NKTexture/NkTexDiff.h"
 
 namespace nkentseu {
 	namespace textures {

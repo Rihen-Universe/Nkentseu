@@ -22,11 +22,11 @@
 #include "NKCore/Text/NkOutput.h"
 #include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
 #include "NKTexture/NkTexAgent.h"
-#include "NKTexture/NkTexAtelier.h"
-#include "NKTexture/NkTexPile.h"
-#include "NKTexture/NkTexReglages.h"
-#include "NKTexture/NkTexEcart.h"
-#include "NKTexture/NkTexIA.h"
+#include "NKTexture/NkTexWorkshop.h"
+#include "NKTexture/NkTexStack.h"
+#include "NKTexture/NkTexSettings.h"
+#include "NKTexture/NkTexDiff.h"
+#include "NKTexture/NkTexAI.h"
 #include "ia.h"
 
 using namespace nkentseu;

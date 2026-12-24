@@ -1,13 +1,13 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexGrapheCatalogue.cpp
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraphCatalog.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// LE CATALOGUE des noeuds de texture (voir NkTexGraphe.h) : des donnees. Le calcul
-// de chaque noeud est dans NkTexGraphe.cpp ; un noeud ajoute ici sans calcul la-bas
+// LE CATALOGUE des noeuds de texture (voir NkTexGraph.h) : des donnees. Le calcul
+// de chaque noeud est dans NkTexGraph.cpp ; un noeud ajoute ici sans calcul la-bas
 // est refuse par le banc (« chaque noeud du catalogue se calcule »).
 
-#include "NKTexture/NkTexGraphe.h"
+#include "NKTexture/NkTexGraph.h"
 #include "NKTexture/NkTexInterne.h"
 
 namespace nkentseu {
@@ -144,7 +144,7 @@ namespace nkentseu {
 				 {{"fond", true, 0.f}, {"dessus", true, 1.f}, {"masque", false, 1.f}}, 0, {{"sortie", true}}, 0,
 				 {{"mode", G::NK_TexCategory_Choice, 0.f, 1.f, 0.f, "normal|multiplier|ecran|ajouter|soustraire|superposer|eclaircir|assombrir|difference|lumiere_douce", "comment dessus se mélange"},
 				  {"opacite", G::NK_TexCategory_Real, 0.f, 1.f, 1.f, nullptr, "force du mélange"},
-					  // la pile des calques (NkTexPile.cpp) ; muets a leur defaut, donc absents des matieres d'avant
+					  // la pile des calques (NkTexStack.cpp) ; muets a leur defaut, donc absents des matieres d'avant
 					  {"visible", G::NK_TexCategory_Choice, 0.f, 1.f, 0.f, "oui|non", "l'œil du calque", true},
 					  {"canal", G::NK_TexCategory_Choice, 0.f, 1.f, 0.f, "oui|non", "le calque touche cette carte", true},
 					  {"calque", G::NK_TexCategory_Real, 0.f, 1.f, 1.f, nullptr, "l'opacité du calque entier", true},

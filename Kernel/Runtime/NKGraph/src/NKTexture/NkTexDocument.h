@@ -30,7 +30,7 @@
 //  Un LOT (une demande a l'IA) compte pour un seul cran.
 // =============================================================================
 
-#include "NKTexture/NkTexGraphe.h"
+#include "NKTexture/NkTexGraph.h"
 
 namespace nkentseu {
 	namespace textures {
@@ -352,7 +352,7 @@ namespace nkentseu {
 				bool Palette(Words &m, NkString &rep);
 				bool Overlay(Words &m, NkString &rep);
 				/**
-				 * @brief Le verbe « pile » (NkTexPile.cpp) : les calques, lus et ecrits dans les noeuds.
+				 * @brief Le verbe « pile » (NkTexStack.cpp) : les calques, lus et ecrits dans les noeuds.
 				 */
 				bool Push(const NkVector<NkString> &bare, const NkVector<NkString> &key, const NkVector<NkString> &value, NkString &rep, bool &change);
 				friend struct NkTexStackEditor;
@@ -436,7 +436,7 @@ namespace nkentseu {
 		 */
 		bool NkTexReadNumber(const char *s, float32 &out);
 
-		// ── LA BIBLIOTHEQUE DE DEPART (NkTexModeles.cpp) ─────────────────────────
+		// ── LA BIBLIOTHEQUE DE DEPART (NkTexPresets.cpp) ─────────────────────────
 		/**
 		 * @brief Un modele de la bibliotheque de depart : sa cle, son titre, ses mots cles et son document.
 		 * @ingroup NKTexture
@@ -466,7 +466,7 @@ namespace nkentseu {
 		const NkTexPreset *NkTexFindPreset(const char *key);
 
 		/**
-		 * @brief « COMMENT C'EST FAIT » (NkTexExemples.cpp) : les commandes qui refont un motif pret avec les seuls elements de
+		 * @brief « COMMENT C'EST FAIT » (NkTexExamples.cpp) : les commandes qui refont un motif pret avec les seuls elements de
 		 * base. Le dernier noeud s'appelle « refait ». nullptr : pas encore ecrit pour ce motif.
 		 * @param key La cle du motif.
 		 * @return Les commandes, ou nullptr.

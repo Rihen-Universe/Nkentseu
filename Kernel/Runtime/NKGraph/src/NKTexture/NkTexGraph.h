@@ -1,7 +1,7 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraphe.h
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 //
@@ -130,7 +130,7 @@ namespace nkentseu {
 				NkTexSetting settings[NK_TEX_SETTINGS_MAX];
 				uint32 nSettings = 0;
 				/**
-				 * @brief Son calcul (NkTexNoeuds*.cpp) ; nul : un noeud du premier catalogue, calcule dans NkTexGraphe.cpp.
+				 * @brief Son calcul (NkTexNoeuds*.cpp) ; nul : un noeud du premier catalogue, calcule dans NkTexGraph.cpp.
 				 */
 				NkTexNodeComputeFn calc = nullptr;
 				/**
@@ -373,7 +373,7 @@ namespace nkentseu {
 		 */
 		float32 NkTexSeam(const NkTexImage &im);
 
-		// ── VOIR SANS CARTE GRAPHIQUE (NkTexApercu.cpp) ──────────────────────────
+		// ── VOIR SANS CARTE GRAPHIQUE (NkTexPreview.cpp) ──────────────────────────
 		/**
 		 * @brief La matiere sur une boule eclairee, `repeat` tuiles sur un demi-tour : le brillant et le
 		 * relief ne se lisent pas sur une carte a plat. Couleur lineaire.

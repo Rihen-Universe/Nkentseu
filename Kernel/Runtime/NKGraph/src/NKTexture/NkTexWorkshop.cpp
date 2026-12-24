@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------------
 // L'atelier de textures sans son ecran (voir NkTexWorkshop.h).
 
-#include "NKTexture/NkTexAtelier.h"
+#include "NKTexture/NkTexWorkshop.h"
 
 #include "NKFileSystem/NkFile.h"
 #include "NKMath/NkFunctions.h"

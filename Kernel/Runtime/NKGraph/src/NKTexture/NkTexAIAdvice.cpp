@@ -11,7 +11,7 @@
 // Le lexique est general (des adjectifs et des matieres courantes), jamais une phrase entiere.
 
 #include "NKMath/NkFunctions.h"
-#include "NKTexture/NkTexIA.h"
+#include "NKTexture/NkTexAI.h"
 
 namespace nkentseu {
 	namespace textures {

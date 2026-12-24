@@ -1,13 +1,13 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexIA.cpp
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAI.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// La consigne, la lecture d'une reponse, et la session (voir NkTexIA.h). Les mots de la
+// La consigne, la lecture d'une reponse, et la session (voir NkTexAI.h). Les mots de la
 // consigne sont REGLES SUR LE MODELE LE PLUS FAIBLE (llama3.2:3b) : des verbes qui font une
 // chose entiere, des exemples plutot que des explications.
 
-#include "NKTexture/NkTexIA.h"
+#include "NKTexture/NkTexAI.h"
 
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKMath/NkFunctions.h"

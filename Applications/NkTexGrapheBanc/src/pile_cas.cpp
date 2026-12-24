@@ -11,8 +11,8 @@
 
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
-#include "NKTexture/NkTexOutils.h"
-#include "NKTexture/NkTexPile.h"
+#include "NKTexture/NkTexTools.h"
+#include "NKTexture/NkTexStack.h"
 #include "NKTime/NkChrono.h"
 
 using namespace nkentseu;

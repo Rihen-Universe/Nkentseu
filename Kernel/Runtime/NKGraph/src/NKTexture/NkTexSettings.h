@@ -1,7 +1,7 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexReglages.h
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexSettings.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // LES REGLAGES D'UN NOEUD, VUS PAR QUELQU'UN (16/12/2026). Rodolf : « sur les noeud actuelle je ne vois pas
@@ -11,7 +11,7 @@
 //     L'entree s'ajoute au noeud APRES ses sorties : le rang des anciennes prises ne bouge pas ;
 //   - LE REGLAGE DE LA MATIERE : un reglage choisi pour se regler sans ouvrir son noeud.
 
-#include "NKTexture/NkTexGraphe.h"
+#include "NKTexture/NkTexGraph.h"
 
 namespace nkentseu {
 	namespace textures {

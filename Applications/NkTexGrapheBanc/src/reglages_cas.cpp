@@ -3,7 +3,7 @@
 // @File    Applications/NkTexGrapheBanc/src/reglages_cas.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// LES REGLAGES (NkTexReglages.h) : une image sur un nombre, les reglages de la matiere, et ce que le fichier en garde.
+// LES REGLAGES (NkTexSettings.h) : une image sur un nombre, les reglages de la matiere, et ce que le fichier en garde.
 // Le juge d'une image qui varie est ecrit a part : le noeud calcule avec un nombre ORDINAIRE pour chaque valeur que
 // l'image prend, et chaque pixel compare a celui de SA valeur.
 
@@ -13,7 +13,7 @@
 #include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 #include "NKTexture/NkTexDocument.h"
-#include "NKTexture/NkTexReglages.h"
+#include "NKTexture/NkTexSettings.h"
 
 using namespace nkentseu;
 using namespace nkentseu::textures;

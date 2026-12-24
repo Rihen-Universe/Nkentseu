@@ -1,13 +1,13 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexOutilsTexte.cpp
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexTextTools.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// LES APPELS ECRITS DANS LE TEXTE (voir NkTexOutils.h). Un modele local sans appels d'outils ecrit ce
+// LES APPELS ECRITS DANS LE TEXTE (voir NkTexTools.h). Un modele local sans appels d'outils ecrit ce
 // qu'il a appris : un bloc <outil>, un <tool_call>, un objet JSON, « outil({...}) », ou des lignes de
 // commande. Tout se lit ; ce qui ne ressemble a rien de cela reste une phrase.
 
-#include "NKTexture/NkTexOutils.h"
+#include "NKTexture/NkTexTools.h"
 
 #include "NKConverse/NkConverseJson.h"
 #include "NKCore/Text/NkSnprintf.h"
