@@ -81,7 +81,7 @@ namespace nkentseu {
 			return (mOpen && !mUseMjpeg) ? mEnc.AddSubtitleTrack(lang3) : -1;
 		}
 
-		bool NkVideoRecorder::PushVideo(const uint8 *pixels, NkVideoInputFormat fmt, bool flipVertical, bool imageCle) {
+		bool NkVideoRecorder::PushVideo(const uint8 *pixels, NkVideoInputFormat fmt, bool flipVertical, bool keyFrame) {
 			if (!mOpen || !pixels)
 				return false;
 
@@ -101,7 +101,7 @@ namespace nkentseu {
 			Item it;
 			it.type = 0;
 			it.fmt = fmt;
-			it.imageCle = imageCle;
+			it.keyFrame = keyFrame;
 			it.data.Resize(total);
 			uint8 *dst = it.data.Data();
 			if (!flipVertical) {
@@ -179,8 +179,8 @@ namespace nkentseu {
 					if (mUseMjpeg)
 						mMjpegWriter.WriteFrame(item.data.Data(), item.fmt);
 					else {
-						if (item.imageCle)
-							mEnc.ForcerImageCle();
+						if (item.keyFrame)
+							mEnc.ForceKeyFrame();
 						mEnc.WriteFrame(item.data.Data(), item.fmt);
 					}
 					const int64 nowNs = NkChrono::Now().ToNanoseconds();

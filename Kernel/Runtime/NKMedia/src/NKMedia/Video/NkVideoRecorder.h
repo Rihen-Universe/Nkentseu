@@ -160,7 +160,7 @@ namespace nkentseu {
 						NkVideoInputFormat fmt = NkVideoInputFormat::RGB24;
 						int32 track = 0;
 						uint32 frames = 0, startMs = 0, durMs = 0;
-						bool imageCle = false; ///< (23/10) cette trame doit etre une image IDR (H.264)
+						bool keyFrame = false; ///< (23/10) cette trame doit etre une image IDR (H.264)
 				};
 				void WorkerLoop();
 

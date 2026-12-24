@@ -179,7 +179,7 @@ namespace nkentseu {
 					/**
 					 * @brief Les compteurs de diagnostic du dernier rendu : ils disent où la chaîne se rompt (contenu vide,
 					 *        opérateurs non exécutés, glyphes sans contour, peinture hors cadre), et la sonde /ToUnicode.
-					 * @note tuDeclaree > 0 avec tuLue == 0 désigne un défaut de notre lecture, pas une limite du document.
+					 * @note tuDeclared > 0 avec tuLue == 0 désigne un défaut de notre lecture, pas une limite du document.
 					 */
 					struct Stats {
 							int32 contentBytes = 0;
@@ -189,9 +189,9 @@ namespace nkentseu {
 							// Emplois de police, comptes a chaque « Tf » (donc une police
 							// utilisee dix fois compte dix fois — c'est le RAPPORT entre
 							// les deux qui renseigne, pas leur valeur absolue).
-							// tuDeclaree > 0 et tuLue == 0 designe sans ambiguite un
+							// tuDeclared > 0 et tuLue == 0 designe sans ambiguite un
 							// defaut de NOTRE lecture, et non une limite du document.
-							int32 tuDeclaree = 0, tuLue = 0;
+							int32 tuDeclared = 0, tuLue = 0;
 							int32 images = 0, forms = 0;
 							int32 strBytes = 0;   // octets de chaine passes au rendu de texte
 							uint32 firstCodes[8] = {0, 0, 0, 0, 0, 0, 0, 0};
@@ -205,14 +205,14 @@ namespace nkentseu {
 							// rend vide alors que la table existe : les codes demandes a
 							// cette police, les premiers codes que SA table indexe, et sa
 							// nature (un ou deux octets).
-							const NkPdfFont *sondeFont = nullptr;
-							uint32 sondeCodes[6] = {0, 0, 0, 0, 0, 0};
-							int32 nSondeCodes = 0;
-							uint32 sondeTable[6] = {0, 0, 0, 0, 0, 0};
-							int32 nSondeTable = 0;
-							int32 sondeEntrees = 0;
-							bool sondeTwoByte = false;
-							NkString sondeFontName;
+							const NkPdfFont *probeFont = nullptr;
+							uint32 probeCodes[6] = {0, 0, 0, 0, 0, 0};
+							int32 nProbeCodes = 0;
+							uint32 probeTable[6] = {0, 0, 0, 0, 0, 0};
+							int32 nProbeTable = 0;
+							int32 probeEntries = 0;
+							bool probeTwoByte = false;
+							NkString probeFontName;
 					};
 					/**
 					 * @brief Les compteurs de diagnostic du dernier rendu.

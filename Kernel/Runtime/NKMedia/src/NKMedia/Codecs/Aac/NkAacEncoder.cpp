@@ -30,10 +30,10 @@ namespace nkentseu {
 			uint32 gCbCw[17][17];
 			uint8 gSfLen = 0;
 			uint32 gSfCw = 0;
-			bool gPret = false;
+			bool gReady = false;
 
-			void Preparer() {
-				if (gPret)
+			void Prepare() {
+				if (gReady)
 					return;
 				NkAacTables::BuildWindow(gFen, kN, false); // sinus : celle du decodeur
 				for (int32 n = 0; n < kH; ++n) {
@@ -57,15 +57,15 @@ namespace nkentseu {
 					gRev[i] = r;
 				}
 				// 2^(-1/4) par multiplications : aucun pow
-				const float64 quart = 1.0 / math::NkSqrt(math::NkSqrt(2.0));
+				const float64 quarter = 1.0 / math::NkSqrt(math::NkSqrt(2.0));
 				float64 p = 1.0;
 				for (int32 sf = 100; sf < 256; ++sf) {
 					gPas[sf] = (float32)p;
-					p *= quart;
+					p *= quarter;
 				}
 				p = 1.0;
 				for (int32 sf = 99; sf >= 0; --sf) {
-					p /= quart;
+					p /= quarter;
 					gPas[sf] = (float32)p;
 				}
 				// le livre 11 et le code du facteur d'echelle « delta 0 » (indice 60), lus dans les tables du decodeur
@@ -86,7 +86,7 @@ namespace nkentseu {
 						gSfLen = sf.entries[i].len;
 						gSfCw = sf.entries[i].cw;
 					}
-				gPret = true;
+				gReady = true;
 			}
 
 			void Fft512(float32 *re, float32 *im) {
@@ -97,11 +97,11 @@ namespace nkentseu {
 						re[gRev[i]] = tr, im[gRev[i]] = ti;
 					}
 				for (int32 len = 2; len <= kH; len <<= 1) {
-					const int32 pas = kH / len;
-					for (int32 debut = 0; debut < kH; debut += len)
+					const int32 step = kH / len;
+					for (int32 start = 0; start < kH; start += len)
 						for (int32 j = 0; j < len / 2; ++j) {
-							const float32 wr = gTwRe[j * pas], wi = gTwIm[j * pas];
-							const int32 a = debut + j, b = a + len / 2;
+							const float32 wr = gTwRe[j * step], wi = gTwIm[j * step];
+							const int32 a = start + j, b = a + len / 2;
 							const float32 xr = re[b] * wr - im[b] * wi, xi = re[b] * wi + im[b] * wr;
 							re[b] = re[a] - xr, im[b] = im[a] - xi;
 							re[a] += xr, im[a] += xi;
@@ -131,7 +131,7 @@ namespace nkentseu {
 				}
 			}
 
-			void Quantifier(const float32 *c, int32 n, int32 sf, int32 *q) {
+			void Quantize(const float32 *c, int32 n, int32 sf, int32 *q) {
 				const float32 g = gPas[sf];
 				for (int32 i = 0; i < n; ++i) {
 					const float32 a = (c[i] < 0.f ? -c[i] : c[i]) * g;
@@ -142,7 +142,7 @@ namespace nkentseu {
 				}
 			}
 
-			int32 Spectre(NkBitWriter *w, const int32 *q, int32 n) {
+			int32 Spectrum(NkBitWriter *w, const int32 *q, int32 n) {
 				int32 total = 0;
 				for (int32 i = 0; i + 1 < n; i += 2) {
 					const int32 y = q[i], z = q[i + 1];
@@ -178,23 +178,23 @@ namespace nkentseu {
 			}
 
 			/// Un individual_channel_stream (common_window : sans ics_info) ; rend le nombre de bits.
-			int32 Canal(NkBitWriter *w, const int32 *q, int32 sf, int32 maxSfb, const uint16 *swb) {
+			int32 EncodeChannel(NkBitWriter *w, const int32 *q, int32 sf, int32 maxSfb, const uint16 *swb) {
 				int32 total = 8;
 				if (w)
 					w->PutBits((uint32)sf, 8); // global_gain
-				uint8 livre[64];
+				uint8 book[64];
 				for (int32 b = 0; b < maxSfb; ++b) {
-					livre[b] = 0;
+					book[b] = 0;
 					for (int32 i = swb[b]; i < swb[b + 1]; ++i)
 						if (q[i] != 0) {
-							livre[b] = 11;
+							book[b] = 11;
 							break;
 						}
 				}
 				for (int32 b = 0; b < maxSfb;) { // section_data
-					const uint8 cb = livre[b];
+					const uint8 cb = book[b];
 					int32 n = 1;
-					while (b + n < maxSfb && livre[b + n] == cb)
+					while (b + n < maxSfb && book[b + n] == cb)
 						++n;
 					total += 4;
 					if (w)
@@ -212,7 +212,7 @@ namespace nkentseu {
 					b += n;
 				}
 				for (int32 b = 0; b < maxSfb; ++b) // scale_factor_data : delta 0 (le facteur = global_gain)
-					if (livre[b]) {
+					if (book[b]) {
 						total += gSfLen;
 						if (w)
 							w->PutBits(gSfCw, gSfLen);
@@ -224,8 +224,8 @@ namespace nkentseu {
 					w->PutBits(0, 1);
 				}
 				for (int32 b = 0; b < maxSfb; ++b)
-					if (livre[b])
-						total += Spectre(w, q + swb[b], swb[b + 1] - swb[b]);
+					if (book[b])
+						total += Spectrum(w, q + swb[b], swb[b + 1] - swb[b]);
 				return total;
 			}
 		} // namespace
@@ -241,10 +241,10 @@ namespace nkentseu {
 			return 2;
 		}
 
-		bool NkAacEncoder::Open(int32 sampleRate, int32 debit) {
-			Preparer();
+		bool NkAacEncoder::Open(int32 sampleRate, int32 bitrate) {
+			Prepare();
 			mSfIndex = NkAacTables::SampleRateIndex(sampleRate);
-			if (sampleRate != 44100 || mSfIndex < 0 || debit <= 0 || !gSfLen)
+			if (sampleRate != 44100 || mSfIndex < 0 || bitrate <= 0 || !gSfLen)
 				return false;
 			mSwb = NkAacTables::SwbOffsetLong(mSfIndex);
 			const int32 nb = NkAacTables::NumSwbLong(mSfIndex);
@@ -252,51 +252,51 @@ namespace nkentseu {
 			mMaxSfb = 0;
 			while (mMaxSfb < nb && mSwb[mMaxSfb + 1] <= 744)
 				++mMaxSfb;
-			mBudget = (int32)((int64)debit * 1024 / sampleRate);
-			mOuvert = true;
+			mBudget = (int32)((int64)bitrate * 1024 / sampleRate);
+			mOpen = true;
 			return true;
 		}
 
-		bool NkAacEncoder::EncodeFrame(const float32 *gauche, const float32 *droite, NkVector<uint8> &trame) {
-			trame.Clear();
-			if (!mOuvert || !gauche || !droite)
+		bool NkAacEncoder::EncodeFrame(const float32 *left, const float32 *right, NkVector<uint8> &frame) {
+			frame.Clear();
+			if (!mOpen || !left || !right)
 				return false;
-			float32 mid[kN], cote[kN];
+			float32 mid[kN], side[kN];
 			for (int32 i = 0; i < kN; ++i) {
-				mid[i] = (gauche[i] + droite[i]) * 0.5f;
-				cote[i] = (gauche[i] - droite[i]) * 0.5f;
+				mid[i] = (left[i] + right[i]) * 0.5f;
+				side[i] = (left[i] - right[i]) * 0.5f;
 			}
-			const float32 f = mutationSansFacteurDeux ? 1.f : 2.f;
+			const float32 f = mutationWithoutFactorTwo ? 1.f : 2.f;
 			Mdct(mid, mM, f);
-			Mdct(cote, mS, f);
-			const int32 haut = mSwb[mMaxSfb];
-			for (int32 k = haut; k < kM; ++k)
+			Mdct(side, mS, f);
+			const int32 upper = mSwb[mMaxSfb];
+			for (int32 k = upper; k < kM; ++k)
 				mM[k] = mS[k] = 0.f;
 			float32 pic = 1e-9f;
-			for (int32 k = 0; k < haut; ++k) {
+			for (int32 k = 0; k < upper; ++k) {
 				const float32 a = mM[k] < 0.f ? -mM[k] : mM[k], b = mS[k] < 0.f ? -mS[k] : mS[k];
 				pic = a > pic ? a : pic;
 				pic = b > pic ? b : pic;
 			}
 			// le plus petit facteur qui garde chaque valeur sous 8191, puis le plus fin qui tient dans le budget
-			int32 bas = 0;
-			while (bas < 255 && pic * gPas[bas] > kQMax)
-				++bas;
-			const int32 entete = 3 + 4 + 1 + (1 + 2 + 1 + 6 + 1) + 2 + 3;
-			int32 hautSf = 255;
-			while (bas < hautSf) {
-				const int32 sf = (bas + hautSf) / 2;
-				Quantifier(mM, haut, sf, mQ);
-				int32 n = entete + Canal(nullptr, mQ, sf, mMaxSfb, mSwb);
-				Quantifier(mS, haut, sf, mQ);
-				n += Canal(nullptr, mQ, sf, mMaxSfb, mSwb);
+			int32 low = 0;
+			while (low < 255 && pic * gPas[low] > kQMax)
+				++low;
+			const int32 header = 3 + 4 + 1 + (1 + 2 + 1 + 6 + 1) + 2 + 3;
+			int32 upperSf = 255;
+			while (low < upperSf) {
+				const int32 sf = (low + upperSf) / 2;
+				Quantize(mM, upper, sf, mQ);
+				int32 n = header + EncodeChannel(nullptr, mQ, sf, mMaxSfb, mSwb);
+				Quantize(mS, upper, sf, mQ);
+				n += EncodeChannel(nullptr, mQ, sf, mMaxSfb, mSwb);
 				if (n <= mBudget)
-					hautSf = sf;
+					upperSf = sf;
 				else
-					bas = sf + 1;
+					low = sf + 1;
 			}
-			const int32 sf = bas;
-			mDernierFacteur = sf;
+			const int32 sf = low;
+			mLastFactor = sf;
 			NkBitWriter w;
 			w.PutBits(1, 3); // ID_CPE
 			w.PutBits(0, 4); // element_instance_tag
@@ -307,30 +307,30 @@ namespace nkentseu {
 			w.PutBits((uint32)mMaxSfb, 6);
 			w.PutBits(0, 1); // predictor_data_present
 			w.PutBits(2, 2); // ms_mask_present = 2 : M/S sur toutes les bandes
-			Quantifier(mM, haut, sf, mQ);
-			for (int32 k = haut; k < kM; ++k)
+			Quantize(mM, upper, sf, mQ);
+			for (int32 k = upper; k < kM; ++k)
 				mQ[k] = 0;
-			Canal(&w, mQ, sf, mMaxSfb, mSwb);
-			Quantifier(mS, haut, sf, mQ);
-			Canal(&w, mQ, sf, mMaxSfb, mSwb);
+			EncodeChannel(&w, mQ, sf, mMaxSfb, mSwb);
+			Quantize(mS, upper, sf, mQ);
+			EncodeChannel(&w, mQ, sf, mMaxSfb, mSwb);
 			w.PutBits(7, 3); // ID_END
 			w.AlignByteZero();
-			trame.Resize(w.Size());
+			frame.Resize(w.Size());
 			for (usize i = 0; i < w.Size(); ++i)
-				trame[i] = w.Data()[i];
+				frame[i] = w.Data()[i];
 			return true;
 		}
 
 		float64 NkAacEncoder::SelfTestMdct() {
-			Preparer();
+			Prepare();
 			float32 x[kN], X[kM];
-			uint32 graine = 12345u;
+			uint32 seed = 12345u;
 			for (int32 n = 0; n < kN; ++n) {
-				graine = graine * 1103515245u + 12345u;
-				x[n] = (float32)((int32)((graine >> 16) & 0x7FFF) - 16384);
+				seed = seed * 1103515245u + 12345u;
+				x[n] = (float32)((int32)((seed >> 16) & 0x7FFF) - 16384);
 			}
 			Mdct(x, X, 2.f);
-			float64 ecart = 0.0, ref = 1e-9;
+			float64 deviation = 0.0, ref = 1e-9;
 			for (int32 k = 0; k < kM; k += 37) { // un echantillon des sorties : la formule directe coute N par sortie
 				float64 s = 0.0;
 				for (int32 n = 0; n < kN; ++n)
@@ -338,10 +338,10 @@ namespace nkentseu {
 						 math::NkCos(kPi / (float64)kM * ((float64)n + 0.5 + (float64)kM / 2.0) * ((float64)k + 0.5));
 				s *= 2.0;
 				const float64 d = s - (float64)X[k];
-				ecart = (d < 0 ? -d : d) > ecart ? (d < 0 ? -d : d) : ecart;
+				deviation = (d < 0 ? -d : d) > deviation ? (d < 0 ? -d : d) : deviation;
 				ref = (s < 0 ? -s : s) > ref ? (s < 0 ? -s : s) : ref;
 			}
-			return ecart / ref;
+			return deviation / ref;
 		}
 	} // namespace media
 } // namespace nkentseu

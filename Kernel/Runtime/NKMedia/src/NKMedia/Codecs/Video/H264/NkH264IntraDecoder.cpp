@@ -467,7 +467,7 @@ namespace nkentseu {
 					// (chemin CABAC, qui ne décode encore que la première tranche).
 					int32 *mbSlice = nullptr;
 					int32 curSlice = 0;
-					bool MbDispo(int32 mx, int32 my) const {
+					bool MbAvailable(int32 mx, int32 my) const {
 						if (mx < 0 || my < 0 || mx >= mbW || my >= mbH)
 							return false;
 						return !mbSlice || mbSlice[my * mbW + mx] == curSlice;
@@ -478,8 +478,8 @@ namespace nkentseu {
 			// un voisin hors de l'image OU d'une autre tranche est absent (-1). Un seul site pour I4x4,
 			// I16x16 (DC et AC) et l'inter P, qui le calculaient chacun avec « bx > 0 ».
 			inline int32 NcLuma(const DecCtx &c, int32 mbX, int32 mbY, int32 bx, int32 by) {
-				const bool dA = (bx > mbX * 4) || c.MbDispo(mbX - 1, mbY);
-				const bool dB = (by > mbY * 4) || c.MbDispo(mbX, mbY - 1);
+				const bool dA = (bx > mbX * 4) || c.MbAvailable(mbX - 1, mbY);
+				const bool dB = (by > mbY * 4) || c.MbAvailable(mbX, mbY - 1);
 				return PredictNc(dA ? c.lumaNz[by * c.nzW + (bx - 1)] : -1, dB ? c.lumaNz[(by - 1) * c.nzW + bx] : -1);
 			}
 
@@ -681,9 +681,9 @@ namespace nkentseu {
 			// Voisin 4x4 pour la prédiction de MV : dispo + ref (-1 = intra/hors) + MV.
 			void GetMv4(const DecCtx &c, const RefList &L, int32 x4, int32 y4, bool &avail, int32 &ref, int32 &mx, int32 &my) {
 				const int32 w4 = c.mbW * 4, h4 = c.mbH * 4;
-				// (10/12/2026) ... ou d'une AUTRE tranche (MbDispo) : sa MV ne prédit rien (§6.4.11.7).
+				// (10/12/2026) ... ou d'une AUTRE tranche (MbAvailable) : sa MV ne prédit rien (§6.4.11.7).
 				if (x4 < 0 || y4 < 0 || x4 >= w4 || y4 >= h4 || L.ref4[y4 * c.nzW + x4] == -2 ||
-					!c.MbDispo(x4 >> 2, y4 >> 2)) {
+					!c.MbAvailable(x4 >> 2, y4 >> 2)) {
 					avail = false;
 					ref = -1;
 					mx = my = 0;
@@ -849,8 +849,8 @@ namespace nkentseu {
 						if (cbpChroma & 2) {
 							// (10/12/2026) Voisin dans le MB (blk impair / du bas) : toujours là ; sinon le MB
 							// voisin doit être dans l'image ET la tranche (avant : « bx > 0 »).
-							const bool dA = (blk & 1) || c.MbDispo(mbX - 1, mbY);
-							const bool dB = (blk >> 1) || c.MbDispo(mbX, mbY - 1);
+							const bool dA = (blk & 1) || c.MbAvailable(mbX - 1, mbY);
+							const bool dB = (blk >> 1) || c.MbAvailable(mbX, mbY - 1);
 							const int32 nA = dA ? cnz[by * c.cnzW + (bx - 1)] : -1;
 							const int32 nB = dB ? cnz[(by - 1) * c.cnzW + bx] : -1;
 							const int32 nC = PredictNc(nA, nB);
@@ -884,7 +884,7 @@ namespace nkentseu {
 				const int32 cpx = mbX * 8, cpy = mbY * 8;
 				// (10/12/2026) Dans l'image ET dans la tranche (avant : mbY > 0, mbX > 0 ; identique tant
 				// que mbSlice est nul, ce qui est le cas du CABAC).
-				const bool avt = c.MbDispo(mbX, mbY - 1), avl = c.MbDispo(mbX - 1, mbY);
+				const bool avt = c.MbAvailable(mbX, mbY - 1), avl = c.MbAvailable(mbX - 1, mbY);
 				uint8 cPred[2][64];
 				for (int32 comp = 0; comp < 2; ++comp) {
 					const uint8 *rec = (comp == 0) ? c.Cb : c.Cr;
@@ -908,9 +908,9 @@ namespace nkentseu {
 			bool DecodeMbI4x4(DecCtx &c, NkH264BitReader &br, int32 mbX, int32 mbY) {
 				const int32 px = mbX * 16, py = mbY * 16;
 				// (10/12/2026) Voisins dans l'image ET dans la tranche (avant : mbY > 0, mbX > 0...).
-				const bool availTop = c.MbDispo(mbX, mbY - 1), availLeft = c.MbDispo(mbX - 1, mbY);
-				const bool availTrMb = c.MbDispo(mbX + 1, mbY - 1);
-				const bool availTlMb = c.MbDispo(mbX - 1, mbY - 1);
+				const bool availTop = c.MbAvailable(mbX, mbY - 1), availLeft = c.MbAvailable(mbX - 1, mbY);
+				const bool availTrMb = c.MbAvailable(mbX + 1, mbY - 1);
+				const bool availTlMb = c.MbAvailable(mbX - 1, mbY - 1);
 
 				// mb_pred : 16 modes intra4x4.
 				int32 mode4[16];
@@ -1008,7 +1008,7 @@ namespace nkentseu {
 				const int32 cbpChroma = ((mbType - 1) / 4) % 3;
 				const int32 cbpLuma = ((mbType - 1) >= 12) ? 15 : 0;
 				// (10/12/2026) Dans l'image ET dans la tranche (avant : mbY > 0, mbX > 0).
-				const bool availTop = c.MbDispo(mbX, mbY - 1), availLeft = c.MbDispo(mbX - 1, mbY);
+				const bool availTop = c.MbAvailable(mbX, mbY - 1), availLeft = c.MbAvailable(mbX - 1, mbY);
 
 				// Prédiction 16x16.
 				int32 top[16], left[16], tl = 128;
@@ -1016,7 +1016,7 @@ namespace nkentseu {
 					top[i] = availTop ? c.Y[(usize)(py - 1) * c.lumaW + px + i] : 0;
 					left[i] = availLeft ? c.Y[(usize)(py + i) * c.lumaW + px - 1] : 0;
 				}
-				if (availTop && availLeft && c.MbDispo(mbX - 1, mbY - 1)) // le coin : MB en haut à gauche
+				if (availTop && availLeft && c.MbAvailable(mbX - 1, mbY - 1)) // le coin : MB en haut à gauche
 					tl = c.Y[(usize)(py - 1) * c.lumaW + px - 1];
 				uint8 pred[256];
 				Predict16x16(predMode, top, left, tl, availTop, availLeft, pred);
@@ -1390,7 +1390,7 @@ namespace nkentseu {
 						// réglages de SA tranche (§8.7 : disable_deblocking_filter_idc et décalages sont par
 						// tranche) ; idc 1 = MB non filtré ; idc 2 = pas de filtre sur un bord de MB qui touche
 						// une autre tranche. Sans table (CABAC, tranche unique) : réglages passés en paramètre.
-						bool bordGauche = mbX > 0, bordHaut = mbY > 0;
+						bool leftEdge = mbX > 0, topEdge = mbY > 0;
 						if (mbSlice && sliceDb && mbSlice[cur] >= 0) {
 							const int32 s = mbSlice[cur];
 							if (sliceDb[3 * s] == 1)
@@ -1398,8 +1398,8 @@ namespace nkentseu {
 							alphaOff = sliceDb[3 * s + 1];
 							betaOff = sliceDb[3 * s + 2];
 							if (sliceDb[3 * s] == 2) {
-								bordGauche = bordGauche && mbSlice[cur - 1] == s;
-								bordHaut = bordHaut && mbSlice[cur - mbW] == s;
+								leftEdge = leftEdge && mbSlice[cur - 1] == s;
+								topEdge = topEdge && mbSlice[cur - mbW] == s;
 							}
 						}
 						const int32 qpQ = mbQp[cur];
@@ -1408,7 +1408,7 @@ namespace nkentseu {
 						const bool c8x8 = c.transform8x8Mb && c.transform8x8Mb[cur];
 						// Luma bords verticaux (par segment de 4 lignes).
 						for (int32 e = 0; e < 4; ++e) {
-							if (e == 0 && !bordGauche)
+							if (e == 0 && !leftEdge)
 								continue;
 							if (c8x8 && (e & 1))
 								continue;
@@ -1427,7 +1427,7 @@ namespace nkentseu {
 						}
 						// Luma bords horizontaux.
 						for (int32 e = 0; e < 4; ++e) {
-							if (e == 0 && !bordHaut)
+							if (e == 0 && !topEdge)
 								continue;
 							if (c8x8 && (e & 1))
 								continue;
@@ -1452,7 +1452,7 @@ namespace nkentseu {
 						const int32 qpcQ = chromaQpOf(qpQ);
 						// Bords verticaux chroma.
 						for (int32 ec = 0; ec < 2; ++ec) {
-							if (ec == 0 && !bordGauche)
+							if (ec == 0 && !leftEdge)
 								continue;
 							const int32 e = ec * 2, cx = mbX * 8 + ec * 4;
 							const int32 qPavC = (ec == 0) ? ((chromaQpOf(mbQp[cur - 1]) + qpcQ + 1) >> 1) : qpcQ;
@@ -1472,7 +1472,7 @@ namespace nkentseu {
 						}
 						// Bords horizontaux chroma.
 						for (int32 ec = 0; ec < 2; ++ec) {
-							if (ec == 0 && !bordHaut)
+							if (ec == 0 && !topEdge)
 								continue;
 							const int32 e = ec * 2, cy = mbY * 8 + ec * 4;
 							const int32 qPavC = (ec == 0) ? ((chromaQpOf(mbQp[cur - mbW]) + qpcQ + 1) >> 1) : qpcQ;
@@ -2249,7 +2249,7 @@ namespace nkentseu {
 				const int32 cpx = mbX * 8, cpy = mbY * 8;
 				// (10/12/2026) Dans l'image ET dans la tranche (avant : mbY > 0, mbX > 0 ; identique tant
 				// que mbSlice est nul, ce qui est le cas du CABAC).
-				const bool avt = c.MbDispo(mbX, mbY - 1), avl = c.MbDispo(mbX - 1, mbY);
+				const bool avt = c.MbAvailable(mbX, mbY - 1), avl = c.MbAvailable(mbX - 1, mbY);
 				uint8 cPred[2][64];
 				for (int32 comp = 0; comp < 2; ++comp) {
 					const uint8 *rec = (comp == 0) ? c.Cb : c.Cr;
@@ -3384,7 +3384,7 @@ namespace nkentseu {
 			// (10/12/2026, unkeny-film-2) TOUTES les tranches de l'image, dans l'ordre du flux. Avant, seule
 			// la première était lue : nos mp4 (une tranche par coeur) ne montraient que la bande du haut,
 			// le reste prolongeait le fond (l'objet rouge du film disparaissait au relu).
-			NkVector<uint64> tranchesNal;
+			NkVector<uint64> sliceNals;
 			for (uint64 i = 0; i < nals.Size(); ++i) {
 				const NkH264Nal &n = nals[i];
 				if (n.type == 7 && !spsN) {
@@ -3398,7 +3398,7 @@ namespace nkentseu {
 						idrN = annexB + n.offset;
 						idrS = n.size;
 					}
-					tranchesNal.PushBack(i);
+					sliceNals.PushBack(i);
 				}
 			}
 			if (!spsN || !ppsN || !idrN)
@@ -3414,7 +3414,7 @@ namespace nkentseu {
 				return false;
 
 			// De-emulation + lecteur sur le slice IDR ; on lit l'en-tête inline puis les MB.
-			// (10/12/2026, unkeny-film-2) L'en-tête de tranche est lu par UNE fonction (lireEntete), appelée
+			// (10/12/2026, unkeny-film-2) L'en-tête de tranche est lu par UNE fonction (readHeader), appelée
 			// pour la première tranche puis pour chacune des suivantes : le code de lecture est celui d'avant,
 			// déplacé tel quel ; seules ses déclarations sont sorties ici pour survivre d'une tranche à l'autre.
 			struct ListMod {
@@ -3434,7 +3434,7 @@ namespace nkentseu {
 			int32 wpLumaW[2][16], wpLumaO[2][16], wpChromaW[2][16][2], wpChromaO[2][16][2];
 			bool useWeighted = false, useImplicit = false;
 			int32 cabacInitIdc = 0, qp = 0, disableDeblock = 0, alphaOff = 0, betaOff = 0;
-			auto lireEntete = [&](const uint8 *nalP, usize nalS) -> bool {
+			auto readHeader = [&](const uint8 *nalP, usize nalS) -> bool {
 			Deemul(nalP + 1, nalS - 1, rbsp);
 			br = NkH264BitReader(rbsp.Data(), (usize)rbsp.Size());
 			nalRefIdc = (nalP[0] >> 5) & 3;
@@ -3512,7 +3512,7 @@ namespace nkentseu {
 			// ref_pic_list_modification (§7.3.3.1) : operations de reordonnancement de RefPicList0.
 			// x264 s'en sert en profil Main avec weightp=2 (le DEFAUT) pour placer une copie ponderee
 			// d'une reference dans la liste -> sans l'appliquer on compenserait la MAUVAISE image.
-			// (struct ListMod : déclarée plus haut, avant lireEntete.)
+			// (struct ListMod : déclarée plus haut, avant readHeader.)
 			listMods.Clear();
 			hasLongTerm = false;
 			// direct_spatial_mv_pred_flag (B uniquement) : 1 = Direct SPATIAL (le defaut x264), 0 = temporel.
@@ -3562,7 +3562,7 @@ namespace nkentseu {
 			// -> indispensable des qu'on sort du baseline, sinon tout le reste de l'en-tete est decale.
 			wpLumaDenom = 0;
 			wpChromaDenom = 0;
-			// (tables wpLumaW... : déclarées plus haut, avant lireEntete ; [0] = liste L0, [1] = liste L1.)
+			// (tables wpLumaW... : déclarées plus haut, avant readHeader ; [0] = liste L0, [1] = liste L1.)
 			useWeighted = (isP && pps.weightedPred != 0) || (isB && pps.weightedBipredIdc == 1);
 			useImplicit = (isB && pps.weightedBipredIdc == 2); // defaut x264 (weightb=1)
 			for (int32 l = 0; l < 2; ++l)
@@ -3643,8 +3643,8 @@ namespace nkentseu {
 				}
 			}
 			return true;
-			}; // fin de lireEntete
-			if (!lireEntete(idrN, idrS))
+			}; // fin de readHeader
+			if (!readHeader(idrN, idrS))
 				return false;
 			if (firstMb != 0) // la première tranche ouvre l'image (ordre des tranches arbitraire : non géré)
 				return false;
@@ -3767,9 +3767,9 @@ namespace nkentseu {
 			c.L[1].mvdy4 = mvdy4G1.Data();
 			c.direct4 = direct4G.Data();
 			// (10/12/2026, unkeny-film-2) Ce qui dépend de l'EN-TÊTE DE TRANCHE (QP, pondération, listes de
-			// références) est posé par preparerTranche, rappelée pour chaque tranche suivante : le code est
+			// références) est posé par prepareSlice, rappelée pour chaque tranche suivante : le code est
 			// celui d'avant, enveloppé tel quel.
-			auto preparerTranche = [&]() -> bool {
+			auto prepareSlice = [&]() -> bool {
 			c.qp = qp;
 			c.weightedPred = useWeighted ? 1 : 0;
 			c.lumaLog2Denom = wpLumaDenom;
@@ -4011,8 +4011,8 @@ namespace nkentseu {
 				}
 			}
 			return true;
-			}; // fin de preparerTranche
-			if (!preparerTranche())
+			}; // fin de prepareSlice
+			if (!prepareSlice())
 				return false;
 
 			NkVector<int32> mbQp;
@@ -4146,17 +4146,17 @@ namespace nkentseu {
 					mbQp[i] = qp;
 				c.mbSlice = mbSlice.Data();
 				const int32 frameNum0 = frameNum;
-				for (uint64 t = 0; t < tranchesNal.Size(); ++t) {
-					if (t > 0 && sMutationBanc == 1) // contre-épreuve h264-premiere-tranche : l'ancien défaut
+				for (uint64 t = 0; t < sliceNals.Size(); ++t) {
+					if (t > 0 && sBenchMutation == 1) // contre-épreuve h264-premiere-tranche : l'ancien défaut
 						break;
 					if (t > 0) {
-						const NkH264Nal &nt = nals[tranchesNal[t]];
-						if (!lireEntete(annexB + nt.offset, nt.size))
+						const NkH264Nal &nt = nals[sliceNals[t]];
+						if (!readHeader(annexB + nt.offset, nt.size))
 							return false;
 						// Une tranche d'une AUTRE image, ou qui recouvre une tranche déjà lue : flux non géré.
 						if (frameNum != frameNum0 || firstMb <= 0 || firstMb >= numMb || mbSlice[(uint64)firstMb] != -1)
 							return false;
-						if (!preparerTranche())
+						if (!prepareSlice())
 							return false;
 						sliceDb.PushBack(disableDeblock);
 						sliceDb.PushBack(alphaOff);
@@ -4231,11 +4231,11 @@ namespace nkentseu {
 			// (10/12/2026) Avant : « if (disableDeblock != 1) » sur la seule première tranche. Désormais on
 			// filtre si UNE tranche le demande ; Deblock applique les réglages de chacune (CAVLC) ou les
 			// réglages uniques (CABAC : mbSlice nul, sliceDb n'a qu'une tranche).
-			bool filtrer = false;
+			bool doFilter = false;
 			for (uint64 s = 0; s < sliceDb.Size(); s += 3)
 				if (sliceDb[s] != 1)
-					filtrer = true;
-			if (filtrer)
+					doFilter = true;
+			if (doFilter)
 				Deblock(c, mbQp.Data(), alphaOff, betaOff, isB, c.mbSlice ? mbSlice.Data() : nullptr,
 						c.mbSlice ? sliceDb.Data() : nullptr);
 			out.fullRange = sps.fullRange; // (10/12/2026) la conversion en RGB du lecteur en dépend

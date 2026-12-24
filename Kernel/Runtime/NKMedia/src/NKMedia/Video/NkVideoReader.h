@@ -50,8 +50,8 @@ namespace nkentseu {
 				// (14/12/2026, unkeny-video, V1) LA COULEUR QUE DIT LE FLUX, et que suit la conversion en RGBA (H.264 :
 				// VUI matrix_coefficients et video_full_range_flag ; VP9 : color_space et color_range ; les autres
 				// codecs : BT.601 plage limitée, comme avant). Connue dès Open pour H.264 (avcC) et VP9.
-				const char *matrice = "bt601"; ///< "bt601" (aussi un flux qui ne dit rien), "bt709", "bt2020", "smpte240"
-				bool pleinePlage = false;		///< vrai : Y de 0 à 255 (JPEG, navigateur) ; faux : de 16 à 235 (télévision)
+				const char *matrix = "bt601"; ///< "bt601" (aussi un flux qui ne dit rien), "bt709", "bt2020", "smpte240"
+				bool fullRange = false;		///< vrai : Y de 0 à 255 (JPEG, navigateur) ; faux : de 16 à 235 (télévision)
 		};
 
 		/**
@@ -155,12 +155,12 @@ namespace nkentseu {
 				 * @param rapport Reçoit une ligne par critère, marquée [ OK ] ou [ECHEC].
 				 * @return Le nombre de critères en échec ; 0 si tout est vert.
 				 */
-				static int32 SelfTestCouleurs(const char *dossier, NkString &rapport);
+				static int32 SelfTestColors(const char *dossier, NkString &rapport);
 
 				// (14/12/2026, unkeny-video, V1) Contre-épreuves du banc des couleurs : 0 aucune ; 1 « video-bt601 »
 				// (la matrice du flux est ignorée : BT.601) ; 2 « video-plage-ignoree » (la plage du flux est
 				// ignorée : limitée). Posée par le banc seulement.
-				static int32 sMutationCouleurs;
+				static int32 sColorsMutation;
 
 			private:
 				struct Impl;

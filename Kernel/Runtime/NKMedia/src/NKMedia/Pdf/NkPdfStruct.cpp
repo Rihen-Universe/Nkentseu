@@ -13,75 +13,75 @@ namespace nkentseu {
 					return -1;
 				// L'identite d'un objet est (kind, a) : `a` indexe sa premiere entree
 				// dans l'arene et ne change pas.
-				for (nk_size i = 0; i < mPageObjets.Size(); ++i)
-					if (mPageObjets[i] == pg.a)
+				for (nk_size i = 0; i < mPageObjects.Size(); ++i)
+					if (mPageObjects[i] == pg.a)
 						return static_cast<int32>(i);
 				(void)doc;
 				return -1;
 			}
 
-			void NkPdfStructIndex::Parcourir(const NkPdfDoc &doc, const NkPdfVal &noeud,
-											 const NkString &typeHerite, int32 pageHeritee,
-											 int32 niveau, NkVector<int32> &vus, int32 &rang) {
+			void NkPdfStructIndex::Walk(const NkPdfDoc &doc, const NkPdfVal &node,
+											 const NkString &inheritedType, int32 inheritedPage,
+											 int32 level, NkVector<int32> &vus, int32 &rank) {
 				// Deux gardes, comme partout dans ce module : profondeur bornee ET
 				// liste d'objets visites. La profondeur seule laisserait boucler un
 				// arbre dont deux noeuds se pointent l'un l'autre en largeur.
-				if (niveau > 64 || vus.Size() > 200000u)
+				if (level > 64 || vus.Size() > 200000u)
 					return;
 
 				// ── Feuille : un ENTIER NU est un MCID du flux de la page ──
-				if (noeud.kind == NK_PDF_INT) {
-					Entree e;
-					e.page = pageHeritee;
-					e.mcid = static_cast<int32>(noeud.num);
-					e.rang = rang++;
-					e.niveau = niveau;
-					e.type = typeHerite;
-					mEntrees.PushBack(e);
+				if (node.kind == NK_PDF_INT) {
+					Entry e;
+					e.page = inheritedPage;
+					e.mcid = static_cast<int32>(node.num);
+					e.rank = rank++;
+					e.level = level;
+					e.type = inheritedType;
+					mEntries.PushBack(e);
 					return;
 				}
 
 				// ── Tableau : chaque element est un enfant, dans l'ordre ──
-				if (noeud.kind == NK_PDF_ARRAY) {
-					const int32 n = doc.ArraySize(noeud);
+				if (node.kind == NK_PDF_ARRAY) {
+					const int32 n = doc.ArraySize(node);
 					for (int32 i = 0; i < n; ++i)
-						Parcourir(doc, doc.ArrayAt(noeud, i), typeHerite, pageHeritee, niveau, vus, rang);
+						Walk(doc, doc.ArrayAt(node, i), inheritedType, inheritedPage, level, vus, rank);
 					return;
 				}
 
-				if (!noeud.IsDictLike())
+				if (!node.IsDictLike())
 					return;
 
 				for (nk_size i = 0; i < vus.Size(); ++i)
-					if (vus[i] == noeud.a)
+					if (vus[i] == node.a)
 						return; // deja visite : un arbre malforme peut boucler
-				vus.PushBack(noeud.a);
+				vus.PushBack(node.a);
 
 				// ── Reference de contenu marque : /MCR { /Pg, /MCID } ──
 				// (/OBJR designe un objet entier, pas du texte : on l'ignore.)
-				if (doc.NameIs(doc.DictGet(noeud, "Type"), "MCR")) {
-					const NkPdfVal pg = doc.DictGet(noeud, "Pg");
-					const int32 p = pg.IsDictLike() ? IndexDePage(doc, pg) : pageHeritee;
-					const NkPdfVal mc = doc.DictGet(noeud, "MCID");
+				if (doc.NameIs(doc.DictGet(node, "Type"), "MCR")) {
+					const NkPdfVal pg = doc.DictGet(node, "Pg");
+					const int32 p = pg.IsDictLike() ? IndexDePage(doc, pg) : inheritedPage;
+					const NkPdfVal mc = doc.DictGet(node, "MCID");
 					if (mc.IsNum()) {
-						Entree e;
+						Entry e;
 						e.page = p;
 						e.mcid = static_cast<int32>(mc.num);
-						e.rang = rang++;
-						e.niveau = niveau;
-						e.type = typeHerite;
-						mEntrees.PushBack(e);
+						e.rank = rank++;
+						e.level = level;
+						e.type = inheritedType;
+						mEntries.PushBack(e);
 					}
 					return;
 				}
-				if (doc.NameIs(doc.DictGet(noeud, "Type"), "OBJR"))
+				if (doc.NameIs(doc.DictGet(node, "Type"), "OBJR"))
 					return;
 
 				// ── Element de structure ──
 				// /S porte son type (P, H1, TD...), /Pg la page par defaut de ses
 				// descendants, /K ses enfants.
-				NkString type = typeHerite;
-				const NkPdfVal s = doc.DictGet(noeud, "S");
+				NkString type = inheritedType;
+				const NkPdfVal s = doc.DictGet(node, "S");
 				if (s.kind == NK_PDF_NAME) {
 					int32 len = 0;
 					const char *p = doc.Text(s, &len);
@@ -90,88 +90,88 @@ namespace nkentseu {
 						type += p[i];
 				}
 
-				int32 page = pageHeritee;
-				const NkPdfVal pg = doc.DictGet(noeud, "Pg");
+				int32 page = inheritedPage;
+				const NkPdfVal pg = doc.DictGet(node, "Pg");
 				if (pg.IsDictLike()) {
 					const int32 p = IndexDePage(doc, pg);
 					if (p >= 0)
 						page = p;
 				}
 
-				const NkPdfVal k = doc.DictGet(noeud, "K");
+				const NkPdfVal k = doc.DictGet(node, "K");
 				if (!k.IsNull())
-					Parcourir(doc, k, type, page, niveau + 1, vus, rang);
+					Walk(doc, k, type, page, level + 1, vus, rank);
 			}
 
-			bool NkPdfStructIndex::Construire(const NkPdfDoc &doc) {
-				mEntrees.Clear();
-				mPageObjets.Clear();
+			bool NkPdfStructIndex::Build(const NkPdfDoc &doc) {
+				mEntries.Clear();
+				mPageObjects.Clear();
 
-				const NkPdfVal racine = doc.DictGet(doc.Catalog(), "StructTreeRoot");
-				if (!racine.IsDictLike())
+				const NkPdfVal root = doc.DictGet(doc.Catalog(), "StructTreeRoot");
+				if (!root.IsDictLike())
 					return false;
 
 				// Table inverse « objet de page -> index », construite UNE fois :
 				// l'arbre designe ses pages par reference, jamais par numero.
 				const int32 nb = doc.PageCount();
-				mPageObjets.Reserve(static_cast<nk_size>(nb));
+				mPageObjects.Reserve(static_cast<nk_size>(nb));
 				for (int32 i = 0; i < nb; ++i)
-					mPageObjets.PushBack(doc.Page(i).a);
+					mPageObjects.PushBack(doc.Page(i).a);
 
-				const NkPdfVal k = doc.DictGet(racine, "K");
+				const NkPdfVal k = doc.DictGet(root, "K");
 				if (k.IsNull())
 					return false;
 
 				NkVector<int32> vus;
-				int32 rang = 0;
-				Parcourir(doc, k, NkString(), -1, 0, vus, rang);
-				return mEntrees.Size() > 0;
+				int32 rank = 0;
+				Walk(doc, k, NkString(), -1, 0, vus, rank);
+				return mEntries.Size() > 0;
 			}
 
-			int32 NkPdfStructIndex::Rang(int32 page, int32 mcid) const {
+			int32 NkPdfStructIndex::Rank(int32 page, int32 mcid) const {
 				if (mcid < 0)
 					return -1;
-				for (nk_size i = 0; i < mEntrees.Size(); ++i)
-					if (mEntrees[i].mcid == mcid && (mEntrees[i].page == page || mEntrees[i].page < 0))
-						return mEntrees[i].rang;
+				for (nk_size i = 0; i < mEntries.Size(); ++i)
+					if (mEntries[i].mcid == mcid && (mEntries[i].page == page || mEntries[i].page < 0))
+						return mEntries[i].rank;
 				return -1;
 			}
 
 			NkString NkPdfStructIndex::Type(int32 page, int32 mcid) const {
 				if (mcid < 0)
 					return NkString();
-				for (nk_size i = 0; i < mEntrees.Size(); ++i)
-					if (mEntrees[i].mcid == mcid && (mEntrees[i].page == page || mEntrees[i].page < 0))
-						return mEntrees[i].type;
+				for (nk_size i = 0; i < mEntries.Size(); ++i)
+					if (mEntries[i].mcid == mcid && (mEntries[i].page == page || mEntries[i].page < 0))
+						return mEntries[i].type;
 				return NkString();
 			}
 
-			double NkPdfPartHorsStructure(NkPdfDoc &doc, const NkPdfStructIndex &index) {
-				if (!index.Valide())
+			double NkPdfPartOutsideStructure(NkPdfDoc &doc, const NkPdfStructIndex &index) {
+				if (!index.IsValid())
 					return -1.0;
-				int64 total = 0, hors = 0;
+				int64 total = 0, outside = 0;
 				for (int32 p = 0; p < doc.PageCount(); ++p) {
-					NkPdfRenderer rendu;
-					NkPdfCanvas canevas;
-					if (!rendu.RenderPage(doc, p, 72.0, canevas))
+					NkPdfRenderer renderer;
+					NkPdfCanvas canvas;
+					if (!renderer.RenderPage(doc, p, 72.0, canvas))
 						continue;
-					const NkVector<NkPdfRenderer::TextItem> &items = rendu.TextItems();
+					const NkVector<NkPdfRenderer::TextItem> &items = renderer.TextItems();
 					for (nk_size k = 0; k < items.Size(); ++k) {
 						if (items[k].text.Size() == 0)
 							continue; // caractere illisible : autre probleme, autre mesure
 						++total;
-						if (index.Rang(p, items[k].mcid) < 0)
-							++hors;
+						if (index.Rank(p, items[k].mcid) < 0)
+							++outside;
 					}
 				}
 				if (total == 0)
 					return -1.0;
-				return (double)hors / (double)total;
+				return (double)outside / (double)total;
 			}
 
 			void NkPdfAssemblerParStructure(const NkPdfStructIndex &index, int32 page,
 											const NkVector<NkPdfRenderer::TextItem> &items,
-											NkVector<NkPdfBloc> &out) {
+											NkVector<NkPdfBlock> &out) {
 				if (items.Size() == 0)
 					return;
 
@@ -180,9 +180,9 @@ namespace nkentseu {
 				// les y indexer par decalage serait fragile : le vecteur grandit
 				// pendant la boucle, et le moindre changement d'ordre casserait le
 				// calcul d'indice en silence.
-				NkVector<NkPdfBloc> blocs;
+				NkVector<NkPdfBlock> blocks;
 				NkVector<int32> mcids;
-				NkVector<int32> rangs;
+				NkVector<int32> ranks;
 
 				for (nk_size i = 0; i < items.Size(); ++i) {
 					const int32 mcid = items[i].mcid;
@@ -200,35 +200,35 @@ namespace nkentseu {
 						// Le texte hors structure (en-tetes, folios) recoit un rang
 						// tres grand : il est REPOUSSE a la fin, jamais jete. Perdre
 						// du texte serait pire que le desordre qu'on corrige.
-						const int32 r = index.Rang(page, mcid);
-						rangs.PushBack(r >= 0 ? r : 1000000000);
-						NkPdfBloc b;
+						const int32 r = index.Rank(page, mcid);
+						ranks.PushBack(r >= 0 ? r : 1000000000);
+						NkPdfBlock b;
 						b.page = page;
 						b.type = index.Type(page, mcid);
-						blocs.PushBack(b);
+						blocks.PushBack(b);
 					}
-					blocs[pos].texte.Append(items[i].text);
+					blocks[pos].text.Append(items[i].text);
 				}
 
 				// Tri par insertion : quelques dizaines de blocs par page, et il est
 				// STABLE — deux blocs de meme rang gardent leur ordre d'apparition,
 				// ce qui laisse le texte hors structure dans son ordre visuel.
-				for (nk_size i = 1; i < blocs.Size(); ++i) {
-					const int32 rCle = rangs[i];
-					NkPdfBloc cle = blocs[i];
+				for (nk_size i = 1; i < blocks.Size(); ++i) {
+					const int32 rKey = ranks[i];
+					NkPdfBlock key = blocks[i];
 					nk_size j = i;
-					while (j > 0 && rangs[j - 1] > rCle) {
-						rangs[j] = rangs[j - 1];
-						blocs[j] = blocs[j - 1];
+					while (j > 0 && ranks[j - 1] > rKey) {
+						ranks[j] = ranks[j - 1];
+						blocks[j] = blocks[j - 1];
 						--j;
 					}
-					rangs[j] = rCle;
-					blocs[j] = cle;
+					ranks[j] = rKey;
+					blocks[j] = key;
 				}
 
-				for (nk_size i = 0; i < blocs.Size(); ++i)
-					if (!blocs[i].texte.Empty())
-						out.PushBack(blocs[i]);
+				for (nk_size i = 0; i < blocks.Size(); ++i)
+					if (!blocks[i].text.Empty())
+						out.PushBack(blocks[i]);
 			}
 
 		} // namespace pdf

@@ -23,14 +23,14 @@ namespace nkentseu {
 			 *        profondeur dans l'arbre, page (-1 si indéterminée) et texte UTF-8.
 			 * @ingroup MediaModule
 			 */
-			struct NkPdfBloc {
+			struct NkPdfBlock {
 					// Type de structure : « P », « H1 ».. « H6 », « TD », « LI »,
 					// « Figure », « Caption »... tel qu'ecrit dans /S. Chaine vide si
 					// le noeud n'en declare pas.
 					NkString type;
-					int32 niveau = 0; // profondeur dans l'arbre (0 = racine)
+					int32 level = 0; // profondeur dans l'arbre (0 = racine)
 					int32 page = -1;  // index de page, ou -1 si indetermine
-					NkString texte;	  // UTF-8, assemble dans l'ordre de l'arbre
+					NkString text;	  // UTF-8, assemble dans l'ordre de l'arbre
 			};
 
 			// Table (page, MCID) -> rang de lecture, construite UNE fois par
@@ -55,13 +55,13 @@ namespace nkentseu {
 					 * @return Faux si le catalogue n'a pas de /StructTreeRoot, si la racine n'a pas de /K, ou si aucun
 					 *         contenu marqué n'est trouvé : l'appelant garde alors l'ordre visuel. Vrai sinon.
 					 */
-					bool Construire(const NkPdfDoc &doc);
+					bool Build(const NkPdfDoc &doc);
 
 					/**
 					 * @brief Dit si l'index contient au moins une entrée.
 					 * @return Vrai après un Construire réussi.
 					 */
-					bool Valide() const { return mEntrees.Size() > 0; }
+					bool IsValid() const { return mEntries.Size() > 0; }
 
 					/**
 					 * @brief Le rang de lecture d'un contenu marqué.
@@ -70,7 +70,7 @@ namespace nkentseu {
 					 * @return Le rang ; -1 si mcid est négatif ou inconnu de l'arbre. Ce n'est pas une erreur : le texte hors
 					 *         structure (en-têtes, folios) existe et doit être replacé sans être perdu.
 					 */
-					int32 Rang(int32 page, int32 mcid) const;
+					int32 Rank(int32 page, int32 mcid) const;
 
 					/**
 					 * @brief Le type de structure (/S) d'un contenu marqué.
@@ -84,25 +84,25 @@ namespace nkentseu {
 					 * @brief Le nombre d'entrées de l'index.
 					 * @return Le nombre de contenus marqués relevés dans l'arbre.
 					 */
-					nk_size Taille() const { return mEntrees.Size(); }
+					nk_size Size() const { return mEntries.Size(); }
 
 				private:
-					struct Entree {
+					struct Entry {
 							int32 page = -1;
 							int32 mcid = -1;
-							int32 rang = 0;
-							int32 niveau = 0;
+							int32 rank = 0;
+							int32 level = 0;
 							NkString type;
 					};
-					NkVector<Entree> mEntrees;
+					NkVector<Entry> mEntries;
 
 					// Table « numero d'objet de page -> index de page », construite
 					// une fois : l'arbre designe ses pages par reference (/Pg), pas
 					// par numero d'ordre.
-					NkVector<int32> mPageObjets;
+					NkVector<int32> mPageObjects;
 
 					int32 IndexDePage(const NkPdfDoc &doc, const NkPdfVal &pg) const;
-					void Parcourir(const NkPdfDoc &doc, const NkPdfVal &noeud, const NkString &typeHerite,
+					void Walk(const NkPdfDoc &doc, const NkPdfVal &noeud, const NkString &typeHerite,
 								   int32 pageHeritee, int32 niveau, NkVector<int32> &vus, int32 &rang);
 			};
 
@@ -132,11 +132,11 @@ namespace nkentseu {
 			 * @param doc Le document ; non constant parce que rendre une page charge des objets à la demande.
 			 * @param index L'index construit pour ce document.
 			 * @return Une part entre 0 et 1 ; -1 si l'index est vide ou si le document n'a pas de texte lisible.
-			 * @note Mesure obligatoire : au-delà de kNkPdfSeuilHorsStructure, l'ordre logique disloquerait le
+			 * @note Mesure obligatoire : au-delà de kNkPdfOutsideStructureThreshold, l'ordre logique disloquerait le
 			 *       document au lieu de le redresser, et aucun invariant de conservation ne le verrait (rien n'est
 			 *       perdu, tout est déplacé).
 			 */
-			double NkPdfPartHorsStructure(NkPdfDoc &doc, const NkPdfStructIndex &index);
+			double NkPdfPartOutsideStructure(NkPdfDoc &doc, const NkPdfStructIndex &index);
 
 			// Seuil au-dela duquel on GARDE l'ordre visuel. 10 % : sous ce seuil,
 			// le texte non rattache est fait d'en-tetes et de folios (quelques mots
@@ -149,7 +149,7 @@ namespace nkentseu {
 			// ⚠️ NE PAS CONFONDRE LES DEUX POPULATIONS DE 118 : celle-ci est celle
 			// des documents BALISES EXPLOITABLES ; l'autre, de meme taille par
 			// coincidence, est celle des documents SANS /StructTreeRoot.
-			static const double kNkPdfSeuilHorsStructure = 0.10;
+			static const double kNkPdfOutsideStructureThreshold = 0.10;
 
 			// Assemble les items d'UNE page dans l'ordre de la structure.
 			//
@@ -167,7 +167,7 @@ namespace nkentseu {
 			 */
 			void NkPdfAssemblerParStructure(const NkPdfStructIndex &index, int32 page,
 											const NkVector<NkPdfRenderer::TextItem> &items,
-											NkVector<NkPdfBloc> &out);
+											NkVector<NkPdfBlock> &out);
 
 		} // namespace pdf
 	} // namespace media

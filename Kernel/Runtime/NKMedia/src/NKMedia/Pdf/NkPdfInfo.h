@@ -20,18 +20,18 @@ namespace nkentseu {
 			 * @brief Une date PDF décomposée ; valide dit si l'année au moins a été lue.
 			 * @ingroup MediaModule
 			 * @note Les champs absents gardent leur valeur par défaut plutôt que d'invalider le tout : « D:2019 » seul
-			 *       est une information, pas une erreur. aFuseau distingue « UTC+0 déclaré » de « rien de déclaré » ;
-			 *       fuseauMin est négatif à l'ouest. brut garde la date telle qu'écrite.
+			 *       est une information, pas une erreur. hasTimeZone distingue « UTC+0 déclaré » de « rien de déclaré » ;
+			 *       timeZoneMinutes est négatif à l'ouest. brut garde la date telle qu'écrite.
 			 */
 			struct NkPdfDate {
-					bool valide = false;
-					int32 annee = 0, mois = 1, jour = 1;
-					int32 heure = 0, minute = 0, seconde = 0;
+					bool valid = false;
+					int32 year = 0, month = 1, day = 1;
+					int32 hour = 0, minute = 0, second = 0;
 					// Decalage par rapport a UTC, en minutes (negatif a l'ouest).
-					// `aFuseau` distingue « UTC+0 declare » de « rien de declare ».
-					bool aFuseau = false;
-					int32 fuseauMin = 0;
-					NkString brut; // tel qu'ecrit dans le document
+					// `hasTimeZone` distingue « UTC+0 declare » de « rien de declare ».
+					bool hasTimeZone = false;
+					int32 timeZoneMinutes = 0;
+					NkString raw; // tel qu'ecrit dans le document
 			};
 
 			/**
@@ -43,19 +43,19 @@ namespace nkentseu {
 			struct NkPdfDocInfo {
 					bool aInfo = false; // le trailer portait un /Info exploitable
 
-					NkString titre;		 // /Title
-					NkString auteur;	 // /Author
-					NkString sujet;		 // /Subject
-					NkString motsCles;	 // /Keywords
-					NkString createur;	 // /Creator   (l'application d'origine)
-					NkString producteur; // /Producer  (le convertisseur PDF)
+					NkString title;		 // /Title
+					NkString author;	 // /Author
+					NkString subject;		 // /Subject
+					NkString keywords;	 // /Keywords
+					NkString creator;	 // /Creator   (l'application d'origine)
+					NkString producer; // /Producer  (le convertisseur PDF)
 
 					NkPdfDate creation;		// /CreationDate
 					NkPdfDate modification; // /ModDate
 
 					// /Lang du CATALOGUE (pas de /Info) : « fr », « en-US »...
 					// Utile pour classer un fonds multilingue sans deviner.
-					NkString langue;
+					NkString language;
 			};
 
 			// ── Conversion des chaines PDF vers UTF-8 ──
@@ -80,7 +80,7 @@ namespace nkentseu {
 			 *       typographiques. Publique parce que signets, destinations nommées et champs de formulaire portent des
 			 *       chaînes de même nature.
 			 */
-			NkString NkPdfChaineVersUtf8(const NkPdfDoc &doc, const NkPdfVal &v);
+			NkString NkPdfStringToUtf8(const NkPdfDoc &doc, const NkPdfVal &v);
 
 			/**
 			 * @brief Analyse une date « D:YYYYMMDDHHmmSSOHH'mm' » (§ 7.9.4), le préfixe « D: » étant facultatif.
@@ -88,7 +88,7 @@ namespace nkentseu {
 			 * @return La date ; valide est faux si les 4 chiffres de l'année manquent. Tout ce qui suit l'année est
 			 *         facultatif : la lecture s'arrête au premier champ absent sans rejeter la date.
 			 */
-			NkPdfDate NkPdfAnalyserDate(const NkString &s);
+			NkPdfDate NkPdfParseDate(const NkString &s);
 
 			/**
 			 * @brief Lit les métadonnées du trailer (/Info) et la langue du catalogue (/Lang, nom ou chaîne).
@@ -97,7 +97,7 @@ namespace nkentseu {
 			 * @return Faux seulement si le document n'est pas chargé (aucune page et aucun trailer) ; un document sans
 			 *         /Info reste un succès, avec aInfo à faux.
 			 */
-			bool NkPdfLireInfo(const NkPdfDoc &doc, NkPdfDocInfo &out);
+			bool NkPdfReadInfo(const NkPdfDoc &doc, NkPdfDocInfo &out);
 
 		} // namespace pdf
 	} // namespace media

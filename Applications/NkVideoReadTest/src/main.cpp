@@ -292,9 +292,9 @@ int main(int argc, char **argv) {
 	if (argc >= 3 && strcmp(argv[1], "--h264-aller-retour") == 0) {
 		if (argc >= 4) {
 			if (strcmp(argv[3], "h264-premiere-tranche") == 0)
-				NkH264Decoder::sMutationBanc = 1;
+				NkH264Decoder::sBenchMutation = 1;
 			else if (strcmp(argv[3], "h264-plage-limitee") == 0)
-				NkH264Decoder::sMutationBanc = 2;
+				NkH264Decoder::sBenchMutation = 2;
 			else {
 				printf("  [ERREUR] mutation inconnue : %s\n", argv[3]);
 				return 2;
@@ -310,7 +310,7 @@ int main(int argc, char **argv) {
 
 	// =========================================================================
 	// (14/12/2026, unkeny-video, V1) Mode --couleurs <dossier> [mutation] : le banc des couleurs
-	// (NkVideoReader::SelfTestCouleurs) sur les deux mires versionnees de <dossier>
+	// (NkVideoReader::SelfTestColors) sur les deux mires versionnees de <dossier>
 	// (Kernel/Runtime/NKMedia/tests/medias : VP9 BT.709 pleine plage fabriquee par Edge, H.264 BT.709
 	// plage limitee fabriquee par ffmpeg Media Foundation ; leur origine est ecrite dans NkVideoReader.cpp).
 	// Contre-epreuves dans CE binaire : video-bt601 (la matrice du flux ignoree) et video-plage-ignoree
@@ -319,9 +319,9 @@ int main(int argc, char **argv) {
 	if (argc >= 3 && strcmp(argv[1], "--couleurs") == 0) {
 		if (argc >= 4) {
 			if (strcmp(argv[3], "video-bt601") == 0)
-				NkVideoReader::sMutationCouleurs = 1;
+				NkVideoReader::sColorsMutation = 1;
 			else if (strcmp(argv[3], "video-plage-ignoree") == 0)
-				NkVideoReader::sMutationCouleurs = 2;
+				NkVideoReader::sColorsMutation = 2;
 			else {
 				printf("  [ERREUR] mutation inconnue : %s\n", argv[3]);
 				return 2;
@@ -329,7 +329,7 @@ int main(int argc, char **argv) {
 			printf("  CONTRE-EPREUVE : %s\n", argv[3]);
 		}
 		NkString rapport;
-		const int32 echecs = NkVideoReader::SelfTestCouleurs(argv[2], rapport);
+		const int32 echecs = NkVideoReader::SelfTestColors(argv[2], rapport);
 		printf("%s", rapport.CStr());
 		printf("=== couleurs : %d echec(s) ===\n", (int)echecs);
 		return echecs == 0 ? 0 : 1;
@@ -440,7 +440,7 @@ int main(int argc, char **argv) {
 			return 2;
 		}
 		printf("TAILLE %dx%d IMAGES %d IPS %.3f MATRICE %s\n", (int)rd.Info().width, (int)rd.Info().height,
-			   (int)rd.Info().frameCount, rd.Info().fps, rd.Info().matrice);
+			   (int)rd.Info().frameCount, rd.Info().fps, rd.Info().matrix);
 		NkVideoFrame fr;
 		int32 ecrites = 0;
 		for (int32 n = 0; n <= derniere && rd.ReadFrame(fr); ++n) {

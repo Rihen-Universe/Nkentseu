@@ -127,7 +127,7 @@ namespace nkentseu {
 					 * @return Vrai si la table était déclarée, qu'elle ait été lue ou non ; avec HasToUnicode, sépare « le
 					 *         document ne déclare rien » de « nous ne savons pas lire sa table ».
 					 */
-					bool AvaitToUnicode() const { return mAvaitToUnicode; }
+					bool HadToUnicode() const { return mHadToUnicode; }
 
 					// Codes INDEXES par la table, pour les confronter a ceux que le
 					// flux de texte demande reellement. Une table lue sans faute mais
@@ -138,7 +138,7 @@ namespace nkentseu {
 					 * @brief Le nombre de codes indexés par la table /ToUnicode lue.
 					 * @return Le nombre d'entrées.
 					 */
-					nk_size NbEntreesUni() const { return mUniCodes.Size(); }
+					nk_size UniEntryCount() const { return mUniCodes.Size(); }
 					/**
 					 * @brief Le code de la i-ème entrée de la table /ToUnicode, pour le confronter aux codes du flux.
 					 * @param i L'indice d'entrée.
@@ -183,7 +183,7 @@ namespace nkentseu {
 					// glyphe, comme pour le Type 1 -- /Differences, encodage de base,
 					// puis encodage interne du programme. 0 = aucun glyphe.
 					int32 mCffCodeGid[256] = {};
-					bool mCffIndexe = false;
+					bool mCffIndexed = false;
 					// (06/10) /CIDToGIDMap en FLUX (CIDFontType2) : 2 octets par CID.
 					NkVector<uint16> mCidToGid;
 
@@ -224,7 +224,7 @@ namespace nkentseu {
 					// Table /ToUnicode : code -> texte UTF-8. Deux tableaux paralleles
 					// plutot qu'une table de hachage : quelques centaines d'entrees au
 					// plus, et la recherche n'a lieu qu'a la selection, pas au rendu.
-					bool mAvaitToUnicode = false; // le dictionnaire declarait la table
+					bool mHadToUnicode = false; // le dictionnaire declarait la table
 					NkVector<uint32> mUniCodes;
 					NkVector<NkString> mUniText;
 

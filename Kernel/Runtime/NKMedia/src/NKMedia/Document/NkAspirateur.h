@@ -16,8 +16,8 @@
  *       dit).
  */
 
-#ifndef NK_MEDIA_ASPIRATEUR_H
-#define NK_MEDIA_ASPIRATEUR_H
+#ifndef NK_MEDIA_CRAWLER_H
+#define NK_MEDIA_CRAWLER_H
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -32,22 +32,22 @@ namespace nkentseu {
 		 *        suivis depuis la page de départ, longueur minimale d'un bloc de texte gardé.
 		 * @ingroup MediaModule
 		 */
-		struct ReglesAspiration {
+		struct CrawlRules {
 			int64 maxPages = 200;	// plafond dur
-			int64 delaiMs = 1000;	// pause entre deux requetes
-			int32 profondeurMax = 3; // liens suivis depuis la page de depart
-			nk_size longueurMini = 180;
+			int64 delayMs = 1000;	// pause entre deux requetes
+			int32 maxDepth = 3; // liens suivis depuis la page de depart
+			nk_size minLength = 180;
 		};
 
 		/**
 		 * @brief Une page collectée : son adresse, son texte, et le nombre de blocs gardés et jetés à l'extraction.
 		 * @ingroup MediaModule
 		 */
-		struct PageAspiree {
+		struct CrawledPage {
 			NkString url;
-			NkString texte;
-			int64 blocsGardes = 0;
-			int64 blocsJetes = 0;
+			NkString text;
+			int64 keptBlocks = 0;
+			int64 droppedBlocks = 0;
 		};
 
 		// ── Adresses ─────────────────────────────────────────────────────────
@@ -58,14 +58,14 @@ namespace nkentseu {
 		 * @param url L'adresse.
 		 * @return L'hôte, port compris s'il est écrit ; vide si l'adresse commence par l'un de ces séparateurs.
 		 */
-		inline NkString HoteDe(const NkString &url) {
+		inline NkString HostOf(const NkString &url) {
 			nk_size deb = url.Find("://");
 			deb = (deb == NkString::npos) ? 0 : deb + 3;
-			nk_size fin = deb;
-			while (fin < url.Size() && url.Data()[fin] != '/' && url.Data()[fin] != '?' &&
-				   url.Data()[fin] != '#')
-				++fin;
-			return url.SubStr(deb, fin - deb);
+			nk_size end = deb;
+			while (end < url.Size() && url.Data()[end] != '/' && url.Data()[end] != '?' &&
+				   url.Data()[end] != '#')
+				++end;
+			return url.SubStr(deb, end - deb);
 		}
 
 		/**
@@ -73,11 +73,11 @@ namespace nkentseu {
 		 * @param url L'adresse.
 		 * @return Le schéma de l'adresse, « https:// » si elle n'en a pas, suivi de son hôte.
 		 */
-		inline NkString RacineDe(const NkString &url) {
+		inline NkString RootOf(const NkString &url) {
 			const nk_size deb = url.Find("://");
 			const NkString schema = (deb == NkString::npos) ? NkString("https://") : url.SubStr(0, deb + 3);
 			NkString r = schema;
-			r.Append(HoteDe(url));
+			r.Append(HostOf(url));
 			return r;
 		}
 
@@ -85,21 +85,21 @@ namespace nkentseu {
 		 * @brief Rend l'adresse absolue d'un lien, éventuellement relatif, lu dans la page base ; l'ancre (#...) est
 		 *        retirée.
 		 * @param base L'adresse de la page qui porte le lien.
-		 * @param lien Le lien tel qu'écrit dans href : absolu (http, https), depuis la racine (/...), ou relatif au
+		 * @param link Le lien tel qu'écrit dans href : absolu (http, https), depuis la racine (/...), ou relatif au
 		 *        dossier de la page.
 		 * @return L'adresse absolue ; vide pour ce qu'on ne suit pas : lien vide, ancre seule, mailto, javascript, tel,
 		 *         data, et fichiers qui ne sont pas des pages (images, zip, mp4, mp3, css, js, ico, woff, pdf ; casse
 		 *         ignorée).
 		 * @note Le PDF est écarté parce que la collecte vise le texte des pages ; un PDF se dépose à la main.
 		 */
-		inline NkString ResoudreLien(const NkString &base, const NkString &lien) {
-			if (lien.Size() == 0)
+		inline NkString ResolveLink(const NkString &base, const NkString &link) {
+			if (link.Size() == 0)
 				return NkString();
-			if (lien.Data()[0] == '#')
+			if (link.Data()[0] == '#')
 				return NkString();
-			const char *rejets[] = {"mailto:", "javascript:", "tel:", "data:"};
+			const char *rejected[] = {"mailto:", "javascript:", "tel:", "data:"};
 			for (nk_size i = 0; i < 4; ++i)
-				if (lien.Size() > 4 && lien.Find(rejets[i]) == 0)
+				if (link.Size() > 4 && link.Find(rejected[i]) == 0)
 					return NkString();
 			// Extensions qui ne sont pas des pages. Le PDF est exclu ici parce que
 			// la collecte vise le texte des pages ; un PDF se depose a la main,
@@ -108,8 +108,8 @@ namespace nkentseu {
 								 ".mp4", ".mp3",  ".css", ".js",   ".ico", ".woff", ".pdf"};
 			for (nk_size i = 0; i < 14; ++i) {
 				const nk_size l = NkString(bin[i]).Size();
-				if (lien.Size() > l) {
-					NkString ext = lien.SubStr(lien.Size() - l);
+				if (link.Size() > l) {
+					NkString ext = link.SubStr(link.Size() - l);
 					for (nk_size k = 0; k < ext.Size(); ++k) {
 						char *d = (char *)ext.Data();
 						if (d[k] >= 'A' && d[k] <= 'Z')
@@ -121,10 +121,10 @@ namespace nkentseu {
 			}
 
 			NkString abs;
-			if (lien.Find("http://") == 0 || lien.Find("https://") == 0)
-				abs = lien;
-			else if (lien.Size() > 1 && lien.Data()[0] == '/')
-				abs = RacineDe(base) + lien;
+			if (link.Find("http://") == 0 || link.Find("https://") == 0)
+				abs = link;
+			else if (link.Size() > 1 && link.Data()[0] == '/')
+				abs = RootOf(base) + link;
 			else {
 				// Relatif au dossier de la page courante.
 				NkString b = base;
@@ -137,24 +137,24 @@ namespace nkentseu {
 					b = b.SubStr(0, slash + 1);
 				else
 					b.Append('/');
-				abs = b + lien;
+				abs = b + link;
 			}
 			// L'ancre ne designe pas une autre page : deux adresses qui n'en
 			// different que par elle seraient telechargees deux fois.
-			const nk_size diese = abs.Find("#");
-			if (diese != NkString::npos)
-				abs = abs.SubStr(0, diese);
+			const nk_size hash = abs.Find("#");
+			if (hash != NkString::npos)
+				abs = abs.SubStr(0, hash);
 			return abs;
 		}
 
 		/**
-		 * @brief Relève les liens href entre guillemets d'une page et les résout par ResoudreLien.
+		 * @brief Relève les liens href entre guillemets d'une page et les résout par ResolveLink.
 		 * @param html Le code HTML de la page.
 		 * @param base L'adresse de la page, pour résoudre les liens relatifs.
 		 * @param out Vidé, puis reçoit les adresses absolues retenues, dans l'ordre, doublons compris.
 		 * @note Volontairement littéral : on ne cherche pas à comprendre le HTML, seulement à trouver les liens.
 		 */
-		inline void ReleverLiens(const NkString &html, const NkString &base, NkVector<NkString> &out) {
+		inline void CollectLinks(const NkString &html, const NkString &base, NkVector<NkString> &out) {
 			out.Clear();
 			nk_size i = 0;
 			while (i < html.Size()) {
@@ -167,21 +167,21 @@ namespace nkentseu {
 				if (p >= html.Size()) {
 					break;
 				}
-				const char guillemet = html.Data()[p];
-				if (guillemet != '"' && guillemet != '\'') {
+				const char quote = html.Data()[p];
+				if (quote != '"' && quote != '\'') {
 					i = h + 4;
 					continue;
 				}
 				const nk_size deb = p + 1;
-				nk_size fin = deb;
-				while (fin < html.Size() && html.Data()[fin] != guillemet)
-					++fin;
-				if (fin >= html.Size())
+				nk_size end = deb;
+				while (end < html.Size() && html.Data()[end] != quote)
+					++end;
+				if (end >= html.Size())
 					break;
-				const NkString lien = ResoudreLien(base, html.SubStr(deb, fin - deb));
-				if (lien.Size() > 0)
-					out.PushBack(lien);
-				i = fin + 1;
+				const NkString link = ResolveLink(base, html.SubStr(deb, end - deb));
+				if (link.Size() > 0)
+					out.PushBack(link);
+				i = end + 1;
 			}
 		}
 
@@ -193,38 +193,38 @@ namespace nkentseu {
 		/**
 		 * @brief Relève les chemins interdits à tous (« Disallow: » sous « User-agent: * ») d'un robots.txt.
 		 * @param robots Le contenu du fichier robots.txt.
-		 * @param interdits Vidé, puis reçoit les préfixes de chemin interdits ; un Disallow vide n'interdit rien.
+		 * @param disallowed Vidé, puis reçoit les préfixes de chemin interdits ; un Disallow vide n'interdit rien.
 		 * @note Les groupes d'un autre agent et les lignes Allow sont ignorés ; les lignes commentées (#) aussi.
 		 */
-		inline void LireRobots(const NkString &robots, NkVector<NkString> &interdits) {
-			interdits.Clear();
-			bool pourTous = false;
+		inline void ReadRobots(const NkString &robots, NkVector<NkString> &disallowed) {
+			disallowed.Clear();
+			bool forAll = false;
 			nk_size i = 0;
 			while (i < robots.Size()) {
-				nk_size fin = robots.Find("\n", i);
-				if (fin == NkString::npos)
-					fin = robots.Size();
-				NkString ligne = robots.SubStr(i, fin - i);
-				i = fin + 1;
-				while (ligne.Size() > 0 && (ligne.Data()[ligne.Size() - 1] == '\r' ||
-											ligne.Data()[ligne.Size() - 1] == ' '))
-					ligne = ligne.SubStr(0, ligne.Size() - 1);
-				if (ligne.Size() == 0 || ligne.Data()[0] == '#')
+				nk_size end = robots.Find("\n", i);
+				if (end == NkString::npos)
+					end = robots.Size();
+				NkString line = robots.SubStr(i, end - i);
+				i = end + 1;
+				while (line.Size() > 0 && (line.Data()[line.Size() - 1] == '\r' ||
+											line.Data()[line.Size() - 1] == ' '))
+					line = line.SubStr(0, line.Size() - 1);
+				if (line.Size() == 0 || line.Data()[0] == '#')
 					continue;
 
-				if (ligne.Find("User-agent:") == 0 || ligne.Find("User-Agent:") == 0) {
-					NkString v = ligne.SubStr(11);
+				if (line.Find("User-agent:") == 0 || line.Find("User-Agent:") == 0) {
+					NkString v = line.SubStr(11);
 					while (v.Size() > 0 && v.Data()[0] == ' ')
 						v = v.SubStr(1);
-					pourTous = (v == NkString("*"));
+					forAll = (v == NkString("*"));
 					continue;
 				}
-				if (pourTous && ligne.Find("Disallow:") == 0) {
-					NkString v = ligne.SubStr(9);
+				if (forAll && line.Find("Disallow:") == 0) {
+					NkString v = line.SubStr(9);
 					while (v.Size() > 0 && v.Data()[0] == ' ')
 						v = v.SubStr(1);
 					if (v.Size() > 0)
-						interdits.PushBack(v);
+						disallowed.PushBack(v);
 				}
 			}
 		}
@@ -233,19 +233,19 @@ namespace nkentseu {
 		 * @brief Dit si le chemin d'une adresse commence par l'un des préfixes interdits.
 		 * @param url L'adresse ; son chemin va du premier « / » après l'hôte à la fin (requête comprise), « / » si
 		 *        elle n'en a pas.
-		 * @param interdits Les préfixes rendus par LireRobots.
+		 * @param disallowed Les préfixes rendus par ReadRobots.
 		 * @return Vrai si un préfixe correspond ; faux sinon.
 		 */
-		inline bool CheminInterdit(const NkString &url, const NkVector<NkString> &interdits) {
+		inline bool IsPathDisallowed(const NkString &url, const NkVector<NkString> &disallowed) {
 			// On compare sur le chemin, pas sur l'adresse entiere.
 			nk_size deb = url.Find("://");
 			deb = (deb == NkString::npos) ? 0 : deb + 3;
 			nk_size slash = deb;
 			while (slash < url.Size() && url.Data()[slash] != '/')
 				++slash;
-			const NkString chemin = (slash < url.Size()) ? url.SubStr(slash) : NkString("/");
-			for (nk_size i = 0; i < interdits.Size(); ++i)
-				if (chemin.Find(interdits[i].CStr()) == 0)
+			const NkString path = (slash < url.Size()) ? url.SubStr(slash) : NkString("/");
+			for (nk_size i = 0; i < disallowed.Size(); ++i)
+				if (path.Find(disallowed[i].CStr()) == 0)
 					return true;
 			return false;
 		}
@@ -253,4 +253,4 @@ namespace nkentseu {
 	} // namespace media
 } // namespace nkentseu
 
-#endif // NK_MEDIA_ASPIRATEUR_H
+#endif // NK_MEDIA_CRAWLER_H

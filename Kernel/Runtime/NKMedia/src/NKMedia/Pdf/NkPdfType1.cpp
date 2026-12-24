@@ -11,17 +11,17 @@ namespace nkentseu {
 			namespace {
 
 				/// Contre-epreuve du banc (NK_PDF_MUTATION=<nom>) ; sans la variable, toujours faux.
-				bool T1MutationProg(const char *nom) {
+				bool T1MutationProg(const char *name) {
 					const char *v = std::getenv("NK_PDF_MUTATION");
-					if (!v || !nom)
+					if (!v || !name)
 						return false;
 					int32 i = 0;
-					while (v[i] && nom[i] && v[i] == nom[i])
+					while (v[i] && name[i] && v[i] == name[i])
 						++i;
-					return v[i] == 0 && nom[i] == 0;
+					return v[i] == 0 && name[i] == 0;
 				}
 
-				inline bool T1Blanc(uint8 c) {
+				inline bool T1Whitespace(uint8 c) {
 					return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == 0;
 				}
 				inline bool T1Delim(uint8 c) {
@@ -36,9 +36,9 @@ namespace nkentseu {
 
 				/// Le jeton suivant a partir de `i` (blancs et commentaires sautes). Rend la
 				/// position du jeton et sa longueur ; un nom garde sa barre (« /Subrs »).
-				bool T1Jeton(const uint8 *p, usize n, usize &i, usize &debut, usize &lon) {
+				bool T1Token(const uint8 *p, usize n, usize &i, usize &start, usize &lon) {
 					while (i < n) {
-						if (T1Blanc(p[i]))
+						if (T1Whitespace(p[i]))
 							++i;
 						else if (p[i] == '%') {
 							while (i < n && p[i] != '\n' && p[i] != '\r')
@@ -48,38 +48,38 @@ namespace nkentseu {
 					}
 					if (i >= n)
 						return false;
-					debut = i;
+					start = i;
 					if (p[i] == '/') {
 						++i;
-						while (i < n && !T1Blanc(p[i]) && !T1Delim(p[i]))
+						while (i < n && !T1Whitespace(p[i]) && !T1Delim(p[i]))
 							++i;
 					} else if (T1Delim(p[i]))
 						++i;
 					else
-						while (i < n && !T1Blanc(p[i]) && !T1Delim(p[i]))
+						while (i < n && !T1Whitespace(p[i]) && !T1Delim(p[i]))
 							++i;
-					lon = i - debut;
+					lon = i - start;
 					return true;
 				}
-				inline bool T1Egal(const uint8 *p, usize debut, usize lon, const char *s) {
+				inline bool T1Equal(const uint8 *p, usize start, usize lon, const char *s) {
 					usize k = 0;
 					for (; s[k]; ++k)
-						if (k >= lon || p[debut + k] != (uint8)s[k])
+						if (k >= lon || p[start + k] != (uint8)s[k])
 							return false;
 					return k == lon;
 				}
 				/// Un nombre PostScript (entier ou reel) ; `ok` faux si ce n'en est pas un.
-				double T1Nombre(const uint8 *p, usize debut, usize lon, bool &ok) {
+				double T1Number(const uint8 *p, usize start, usize lon, bool &ok) {
 					ok = false;
-					usize i = debut, fin = debut + lon;
+					usize i = start, end = start + lon;
 					bool neg = false;
-					if (i < fin && (p[i] == '-' || p[i] == '+')) {
+					if (i < end && (p[i] == '-' || p[i] == '+')) {
 						neg = p[i] == '-';
 						++i;
 					}
 					double v = 0.0, f = 0.1;
-					bool chiffre = false, point = false;
-					for (; i < fin; ++i) {
+					bool encrypted = false, point = false;
+					for (; i < end; ++i) {
 						const uint8 c = p[i];
 						if (c >= '0' && c <= '9') {
 							if (point) {
@@ -87,18 +87,18 @@ namespace nkentseu {
 								f *= 0.1;
 							} else
 								v = v * 10.0 + (c - '0');
-							chiffre = true;
+							encrypted = true;
 						} else if (c == '.' && !point)
 							point = true;
-						else if ((c == 'e' || c == 'E') && chiffre) {
+						else if ((c == 'e' || c == 'E') && encrypted) {
 							++i;
 							bool en = false;
-							if (i < fin && (p[i] == '-' || p[i] == '+')) {
+							if (i < end && (p[i] == '-' || p[i] == '+')) {
 								en = p[i] == '-';
 								++i;
 							}
 							int32 e = 0;
-							for (; i < fin && p[i] >= '0' && p[i] <= '9'; ++i)
+							for (; i < end && p[i] >= '0' && p[i] <= '9'; ++i)
 								e = e * 10 + (p[i] - '0');
 							double m = 1.0;
 							for (int32 k = 0; k < e && k < 300; ++k)
@@ -108,42 +108,42 @@ namespace nkentseu {
 						} else
 							return 0.0;
 					}
-					ok = chiffre;
+					ok = encrypted;
 					return neg ? -v : v;
 				}
 				/// Cherche le motif `s` (un nom ou un mot) dans [de, n) ; rend sa position ou n.
-				usize T1Chercher(const uint8 *p, usize n, usize de, const char *s) {
+				usize T1Find(const uint8 *p, usize n, usize from, const char *s) {
 					usize l = 0;
 					while (s[l])
 						++l;
-					for (usize i = de; i + l <= n; ++i) {
+					for (usize i = from; i + l <= n; ++i) {
 						usize k = 0;
 						while (k < l && p[i + k] == (uint8)s[k])
 							++k;
-						if (k == l && (i + l == n || T1Blanc(p[i + l]) || T1Delim(p[i + l])))
+						if (k == l && (i + l == n || T1Whitespace(p[i + l]) || T1Delim(p[i + l])))
 							return i;
 					}
 					return n;
 				}
 
 				/// Dechiffrement Type 1 (eexec : r = 55665 ; charstrings : r = 4330).
-				void T1Dechiffrer(const uint8 *in, usize n, uint16 r, NkVector<uint8> &out, usize sauter) {
+				void T1Decrypt(const uint8 *in, usize n, uint16 r, NkVector<uint8> &out, usize skip) {
 					out.Clear();
-					if (n > sauter)
-						out.Reserve(n - sauter);
+					if (n > skip)
+						out.Reserve(n - skip);
 					for (usize i = 0; i < n; ++i) {
 						const uint8 c = in[i];
-						const uint8 clair = (uint8)(c ^ (r >> 8));
+						const uint8 plain = (uint8)(c ^ (r >> 8));
 						r = (uint16)((c + r) * 52845u + 22719u);
-						if (i >= sauter)
-							out.PushBack(clair);
+						if (i >= skip)
+							out.PushBack(plain);
 					}
 				}
 
 				// StandardEncoding (ISO 32000-1, annexe D) : code -> nom de glyphe.
 				struct T1Std {
 						uint8 code;
-						const char *nom;
+						const char *name;
 				};
 				static const T1Std kStandard[] = {
 					{32, "space"}, {33, "exclam"}, {34, "quotedbl"}, {35, "numbersign"}, {36, "dollar"}, {37, "percent"}, {38, "ampersand"},
@@ -170,8 +170,8 @@ namespace nkentseu {
 				};
 
 				/// L'etat de l'interpreteur de charstrings.
-				struct T1Etat {
-						double pile[32];
+				struct T1State {
+						double stack[32];
 						int32 sp = 0;
 						double ps[32];
 						int32 psp = 0;
@@ -181,21 +181,21 @@ namespace nkentseu {
 						bool flex = false;
 						double fx[8], fy[8];
 						int32 nf = 0;
-						bool fin = false;
-						double largeur = 0.0;
+						bool end = false;
+						double width = 0.0;
 						bool seac = false;
 						double asb = 0.0, adx = 0.0, ady = 0.0;
 						int32 bchar = 0, achar = 0;
 						NkVector<NkPdfT1Op> *ops = nullptr;
 
-						void Pousser(double v) {
+						void Push(double v) {
 							if (sp < 32)
-								pile[sp++] = v;
+								stack[sp++] = v;
 						}
-						double Tirer() {
-							return sp > 0 ? pile[--sp] : 0.0;
+						double Pop() {
+							return sp > 0 ? stack[--sp] : 0.0;
 						}
-						void Fermer() {
+						void Close() {
 							if (segments > 0) {
 								NkPdfT1Op o;
 								o.type = 3;
@@ -203,7 +203,7 @@ namespace nkentseu {
 							}
 							segments = 0;
 						}
-						void Deplacer(double nx, double ny) {
+						void MoveTo(double nx, double ny) {
 							x = nx;
 							y = ny;
 							if (flex) { // le flex : on retient le point, rien n'est trace
@@ -214,14 +214,14 @@ namespace nkentseu {
 								}
 								return;
 							}
-							Fermer();
+							Close();
 							NkPdfT1Op o;
 							o.type = 0;
 							o.x2 = x + dx;
 							o.y2 = y + dy;
 							ops->PushBack(o);
 						}
-						void Ligne(double nx, double ny) {
+						void LineTo(double nx, double ny) {
 							x = nx;
 							y = ny;
 							NkPdfT1Op o;
@@ -231,7 +231,7 @@ namespace nkentseu {
 							ops->PushBack(o);
 							++segments;
 						}
-						void Courbe(double ax, double ay, double bx, double by, double cx, double cy) {
+						void CurveTo(double ax, double ay, double bx, double by, double cx, double cy) {
 							NkPdfT1Op o;
 							o.type = 2;
 							o.x0 = ax + dx;
@@ -252,34 +252,34 @@ namespace nkentseu {
 			const char *NkPdfType1::StandardName(uint32 code) {
 				for (const T1Std &e : kStandard)
 					if (e.code == code)
-						return e.nom;
+						return e.name;
 				return nullptr;
 			}
 
-			bool NkPdfType1::Load(const uint8 *p, usize n, usize longueur1) {
-				mValide = false;
-				mPrive.Clear();
-				mGlyphes.Clear();
-				mSubrDebut.Clear();
-				mSubrLongueur.Clear();
-				mEncodageStandard = false;
+			bool NkPdfType1::Load(const uint8 *p, usize n, usize length1) {
+				mValid = false;
+				mPrivate.Clear();
+				mGlyphs.Clear();
+				mSubrStart.Clear();
+				mSubrLength.Clear();
+				mStandardEncoding = false;
 				for (int32 i = 0; i < 256; ++i)
-					mEncodage[i].Clear();
+					mEncoding[i].Clear();
 				if (!p || n < 16)
 					return false;
 				// ── 1. la partie en CLAIR ──
-				const usize eexec = T1Chercher(p, n, 0, "eexec");
+				const usize eexec = T1Find(p, n, 0, "eexec");
 				if (eexec >= n)
 					return false;
 				{ // /FontMatrix [a b c d e f]
-					const usize fm = T1Chercher(p, eexec, 0, "/FontMatrix");
+					const usize fm = T1Find(p, eexec, 0, "/FontMatrix");
 					if (fm < eexec) {
 						usize i = fm + 11, d = 0, l = 0;
 						double v[6];
 						int32 k = 0;
-						while (k < 6 && T1Jeton(p, eexec, i, d, l)) {
+						while (k < 6 && T1Token(p, eexec, i, d, l)) {
 							bool ok = false;
-							const double x = T1Nombre(p, d, l, ok);
+							const double x = T1Number(p, d, l, ok);
 							if (ok)
 								v[k++] = x;
 							else if (!(l == 1 && (p[d] == '[' || p[d] == '{')))
@@ -287,82 +287,82 @@ namespace nkentseu {
 						}
 						if (k == 6 && v[0] != 0.0)
 							for (int32 j = 0; j < 6; ++j)
-								mMatrice[j] = v[j];
+								mMatrix[j] = v[j];
 					}
 				}
 				{ // /Encoding StandardEncoding, ou « dup N /nom put »
-					const usize en = T1Chercher(p, eexec, 0, "/Encoding");
+					const usize en = T1Find(p, eexec, 0, "/Encoding");
 					if (en < eexec) {
 						usize i = en + 9, d = 0, l = 0;
-						if (T1Jeton(p, eexec, i, d, l) && T1Egal(p, d, l, "StandardEncoding"))
-							mEncodageStandard = true;
+						if (T1Token(p, eexec, i, d, l) && T1Equal(p, d, l, "StandardEncoding"))
+							mStandardEncoding = true;
 						else {
 							i = en + 9;
-							while (T1Jeton(p, eexec, i, d, l)) {
-								if (T1Egal(p, d, l, "readonly") || T1Egal(p, d, l, "def"))
+							while (T1Token(p, eexec, i, d, l)) {
+								if (T1Equal(p, d, l, "readonly") || T1Equal(p, d, l, "def"))
 									break;
-								if (!T1Egal(p, d, l, "dup"))
+								if (!T1Equal(p, d, l, "dup"))
 									continue;
 								usize d2 = 0, l2 = 0, d3 = 0, l3 = 0, d4 = 0, l4 = 0;
-								const usize sauve = i;
-								if (!T1Jeton(p, eexec, i, d2, l2) || !T1Jeton(p, eexec, i, d3, l3) || !T1Jeton(p, eexec, i, d4, l4)) {
-									i = sauve;
+								const usize saved = i;
+								if (!T1Token(p, eexec, i, d2, l2) || !T1Token(p, eexec, i, d3, l3) || !T1Token(p, eexec, i, d4, l4)) {
+									i = saved;
 									continue;
 								}
 								bool ok = false;
-								const double c = T1Nombre(p, d2, l2, ok);
-								if (ok && c >= 0.0 && c < 256.0 && l3 > 1 && p[d3] == '/' && T1Egal(p, d4, l4, "put"))
-									mEncodage[(int32)c] = NkString((const char *)p + d3 + 1, (NkString::SizeType)(l3 - 1));
+								const double c = T1Number(p, d2, l2, ok);
+								if (ok && c >= 0.0 && c < 256.0 && l3 > 1 && p[d3] == '/' && T1Equal(p, d4, l4, "put"))
+									mEncoding[(int32)c] = NkString((const char *)p + d3 + 1, (NkString::SizeType)(l3 - 1));
 								else
-									i = sauve;
+									i = saved;
 							}
 						}
 					}
 				}
 				// ── 2. la partie chiffree (eexec), binaire ou hexadecimale ──
-				usize debut = eexec + 5;
-				while (debut < n && (p[debut] == ' ' || p[debut] == '\t' || p[debut] == '\r' || p[debut] == '\n'))
-					++debut;
-				if (longueur1 > eexec && longueur1 < n)
-					debut = longueur1; // /Length1 fait foi quand il est coherent
-				if (debut + 4 > n)
+				usize start = eexec + 5;
+				while (start < n && (p[start] == ' ' || p[start] == '\t' || p[start] == '\r' || p[start] == '\n'))
+					++start;
+				if (length1 > eexec && length1 < n)
+					start = length1; // /Length1 fait foi quand il est coherent
+				if (start + 4 > n)
 					return false;
-				NkVector<uint8> chiffre;
-				const uint16 cle = T1MutationProg("type1-eexec-faux") ? 55666u : 55665u; // contre-epreuve : la cle faussee
-				const bool hexa = T1Hex(p[debut]) && T1Hex(p[debut + 1]) && T1Hex(p[debut + 2]) && T1Hex(p[debut + 3]);
+				NkVector<uint8> encrypted;
+				const uint16 key = T1MutationProg("type1-eexec-faux") ? 55666u : 55665u; // contre-epreuve : la cle faussee
+				const bool hexa = T1Hex(p[start]) && T1Hex(p[start + 1]) && T1Hex(p[start + 2]) && T1Hex(p[start + 3]);
 				if (hexa) {
-					int32 moitie = -1;
-					for (usize i = debut; i < n; ++i) {
-						if (T1Blanc(p[i]))
+					int32 half = -1;
+					for (usize i = start; i < n; ++i) {
+						if (T1Whitespace(p[i]))
 							continue;
 						if (!T1Hex(p[i]))
 							break;
-						if (moitie < 0)
-							moitie = T1HexVal(p[i]);
+						if (half < 0)
+							half = T1HexVal(p[i]);
 						else {
-							chiffre.PushBack((uint8)((moitie << 4) | T1HexVal(p[i])));
-							moitie = -1;
+							encrypted.PushBack((uint8)((half << 4) | T1HexVal(p[i])));
+							half = -1;
 						}
 					}
-					T1Dechiffrer(chiffre.Data(), chiffre.Size(), cle, mPrive, 4);
+					T1Decrypt(encrypted.Data(), encrypted.Size(), key, mPrivate, 4);
 				} else
-					T1Dechiffrer(p + debut, n - debut, cle, mPrive, 4);
-				const uint8 *q = mPrive.Data();
-				const usize m = mPrive.Size();
+					T1Decrypt(p + start, n - start, key, mPrivate, 4);
+				const uint8 *q = mPrivate.Data();
+				const usize m = mPrivate.Size();
 				if (m < 16)
 					return false;
 				// ── 3. le dictionnaire prive ──
-				const usize posSubrs = T1Chercher(q, m, 0, "/Subrs");
-				const usize posCs = T1Chercher(q, m, 0, "/CharStrings");
+				const usize posSubrs = T1Find(q, m, 0, "/Subrs");
+				const usize posCs = T1Find(q, m, 0, "/CharStrings");
 				{
 					// cherche AVANT les Subrs (rien de binaire encore) ; « absent » rend la borne
-					const usize borne = posSubrs < posCs ? posSubrs : posCs;
-					const usize li = T1Chercher(q, borne, 0, "/lenIV");
-					if (li < borne) {
+					const usize bound = posSubrs < posCs ? posSubrs : posCs;
+					const usize li = T1Find(q, bound, 0, "/lenIV");
+					if (li < bound) {
 						usize i = li + 6, d = 0, l = 0;
 						bool ok = false;
-						if (T1Jeton(q, m, i, d, l)) {
-							const double v = T1Nombre(q, d, l, ok);
+						if (T1Token(q, m, i, d, l)) {
+							const double v = T1Number(q, d, l, ok);
 							if (ok)
 								mLenIV = (int32)v;
 						}
@@ -371,33 +371,33 @@ namespace nkentseu {
 				if (posSubrs < m) {
 					usize i = posSubrs + 6, d = 0, l = 0;
 					bool ok = false;
-					if (T1Jeton(q, m, i, d, l)) {
-						const double nb = T1Nombre(q, d, l, ok);
+					if (T1Token(q, m, i, d, l)) {
+						const double nb = T1Number(q, d, l, ok);
 						const int32 total = ok && nb > 0.0 && nb < 65536.0 ? (int32)nb : 0;
-						mSubrDebut.Resize((usize)total);
-						mSubrLongueur.Resize((usize)total);
+						mSubrStart.Resize((usize)total);
+						mSubrLength.Resize((usize)total);
 						for (int32 k = 0; k < total; ++k)
-							mSubrDebut[(usize)k] = mSubrLongueur[(usize)k] = 0;
+							mSubrStart[(usize)k] = mSubrLength[(usize)k] = 0;
 						int32 lus = 0;
-						while (lus < total && T1Jeton(q, m, i, d, l)) {
-							if (!T1Egal(q, d, l, "dup")) {
-								if (T1Egal(q, d, l, "/CharStrings") || T1Egal(q, d, l, "end"))
+						while (lus < total && T1Token(q, m, i, d, l)) {
+							if (!T1Equal(q, d, l, "dup")) {
+								if (T1Equal(q, d, l, "/CharStrings") || T1Equal(q, d, l, "end"))
 									break;
 								continue;
 							}
 							usize d2 = 0, l2 = 0, d3 = 0, l3 = 0, d4 = 0, l4 = 0;
-							if (!T1Jeton(q, m, i, d2, l2) || !T1Jeton(q, m, i, d3, l3) || !T1Jeton(q, m, i, d4, l4))
+							if (!T1Token(q, m, i, d2, l2) || !T1Token(q, m, i, d3, l3) || !T1Token(q, m, i, d4, l4))
 								break;
 							bool o1 = false, o2 = false;
-							const double idx = T1Nombre(q, d2, l2, o1), lon = T1Nombre(q, d3, l3, o2);
+							const double idx = T1Number(q, d2, l2, o1), lon = T1Number(q, d3, l3, o2);
 							if (!o1 || !o2 || lon < 0.0)
 								continue;
 							const usize b = i + 1; // RD (ou -|), puis UN espace, puis les octets
 							if (b + (usize)lon > m)
 								break;
 							if (idx >= 0.0 && (int32)idx < total) {
-								mSubrDebut[(usize)idx] = b;
-								mSubrLongueur[(usize)idx] = (usize)lon;
+								mSubrStart[(usize)idx] = b;
+								mSubrLength[(usize)idx] = (usize)lon;
 							}
 							i = b + (usize)lon;
 							++lus;
@@ -409,56 +409,56 @@ namespace nkentseu {
 				{
 					usize i = posCs + 12, d = 0, l = 0;
 					bool ok = false;
-					if (!T1Jeton(q, m, i, d, l))
+					if (!T1Token(q, m, i, d, l))
 						return false;
-					const double nb = T1Nombre(q, d, l, ok);
+					const double nb = T1Number(q, d, l, ok);
 					const int32 total = ok && nb > 0.0 ? (int32)nb : 1 << 30;
-					while ((int32)mGlyphes.Size() < total && T1Jeton(q, m, i, d, l)) {
-						if (T1Egal(q, d, l, "end"))
+					while ((int32)mGlyphs.Size() < total && T1Token(q, m, i, d, l)) {
+						if (T1Equal(q, d, l, "end"))
 							break;
 						if (l < 2 || q[d] != '/')
 							continue; // « dict », « dup », « begin », « ND », « |- »...
 						usize d2 = 0, l2 = 0, d3 = 0, l3 = 0;
-						if (!T1Jeton(q, m, i, d2, l2) || !T1Jeton(q, m, i, d3, l3))
+						if (!T1Token(q, m, i, d2, l2) || !T1Token(q, m, i, d3, l3))
 							break;
 						bool o = false;
-						const double lon = T1Nombre(q, d2, l2, o);
+						const double lon = T1Number(q, d2, l2, o);
 						if (!o || lon < 0.0)
 							continue;
 						const usize b = i + 1;
 						if (b + (usize)lon > m)
 							break;
-						Glyphe g;
-						g.nom = NkString((const char *)q + d + 1, (NkString::SizeType)(l - 1));
-						g.debut = b;
-						g.longueur = (usize)lon;
-						mGlyphes.PushBack(g);
+						Glyph g;
+						g.name = NkString((const char *)q + d + 1, (NkString::SizeType)(l - 1));
+						g.start = b;
+						g.length = (usize)lon;
+						mGlyphs.PushBack(g);
 						i = b + (usize)lon;
 					}
 				}
-				mValide = !mGlyphes.Empty();
-				return mValide;
+				mValid = !mGlyphs.Empty();
+				return mValid;
 			}
 
 			const char *NkPdfType1::BuiltinName(uint32 code) const {
 				if (code >= 256u)
 					return nullptr;
-				if (!mEncodage[code].Empty())
-					return mEncodage[code].CStr();
-				if (mEncodageStandard)
+				if (!mEncoding[code].Empty())
+					return mEncoding[code].CStr();
+				if (mStandardEncoding)
 					return StandardName(code);
 				return nullptr;
 			}
 
-			int32 NkPdfType1::GlyphIndex(const char *nom, int32 len) const {
-				if (!nom || len <= 0)
+			int32 NkPdfType1::GlyphIndex(const char *name, int32 len) const {
+				if (!name || len <= 0)
 					return -1;
-				for (usize i = 0; i < mGlyphes.Size(); ++i) {
-					const NkString &g = mGlyphes[i].nom;
+				for (usize i = 0; i < mGlyphs.Size(); ++i) {
+					const NkString &g = mGlyphs[i].name;
 					if ((int32)g.Length() != len)
 						continue;
 					int32 k = 0;
-					while (k < len && g.CStr()[k] == nom[k])
+					while (k < len && g.CStr()[k] == name[k])
 						++k;
 					if (k == len)
 						return (int32)i;
@@ -468,30 +468,30 @@ namespace nkentseu {
 
 			namespace {
 				/// Execute un charstring (deja dechiffre). `prof` : profondeur des callsubr.
-				bool T1Executer(const uint8 *cs, usize n, T1Etat &E, const NkVector<uint8> &prive, const NkVector<usize> &subrDebut,
+				bool T1Execute(const uint8 *cs, usize n, T1State &E, const NkVector<uint8> &privateData, const NkVector<usize> &subrStart,
 								const NkVector<usize> &subrLon, int32 lenIV, int32 prof) {
 					if (prof > 12)
 						return false;
 					usize i = 0;
-					while (i < n && !E.fin) {
+					while (i < n && !E.end) {
 						const uint8 v = cs[i++];
 						if (v >= 32) { // un nombre
 							if (v <= 246)
-								E.Pousser((double)((int32)v - 139));
+								E.Push((double)((int32)v - 139));
 							else if (v <= 250) {
 								if (i >= n)
 									return false;
-								E.Pousser((double)(((int32)v - 247) * 256 + (int32)cs[i++] + 108));
+								E.Push((double)(((int32)v - 247) * 256 + (int32)cs[i++] + 108));
 							} else if (v <= 254) {
 								if (i >= n)
 									return false;
-								E.Pousser((double)(-((int32)v - 251) * 256 - (int32)cs[i++] - 108));
+								E.Push((double)(-((int32)v - 251) * 256 - (int32)cs[i++] - 108));
 							} else {
 								if (i + 4 > n)
 									return false;
 								const int32 w = (int32)(((uint32)cs[i] << 24) | ((uint32)cs[i + 1] << 16) | ((uint32)cs[i + 2] << 8) | (uint32)cs[i + 3]);
 								i += 4;
-								E.Pousser((double)w);
+								E.Push((double)w);
 							}
 							continue;
 						}
@@ -501,98 +501,98 @@ namespace nkentseu {
 								E.sp = 0;
 								break;
 							case 4: { // vmoveto
-								const double dy = E.Tirer();
+								const double dy = E.Pop();
 								E.sp = 0;
-								E.Deplacer(E.x, E.y + dy);
+								E.MoveTo(E.x, E.y + dy);
 								break;
 							}
 							case 5: { // rlineto
-								const double dy = E.Tirer(), dx = E.Tirer();
+								const double dy = E.Pop(), dx = E.Pop();
 								E.sp = 0;
-								E.Ligne(E.x + dx, E.y + dy);
+								E.LineTo(E.x + dx, E.y + dy);
 								break;
 							}
 							case 6: { // hlineto
-								const double dx = E.Tirer();
+								const double dx = E.Pop();
 								E.sp = 0;
-								E.Ligne(E.x + dx, E.y);
+								E.LineTo(E.x + dx, E.y);
 								break;
 							}
 							case 7: { // vlineto
-								const double dy = E.Tirer();
+								const double dy = E.Pop();
 								E.sp = 0;
-								E.Ligne(E.x, E.y + dy);
+								E.LineTo(E.x, E.y + dy);
 								break;
 							}
 							case 8: { // rrcurveto
 								if (E.sp < 6)
 									return false;
-								const double *a = &E.pile[E.sp - 6];
+								const double *a = &E.stack[E.sp - 6];
 								const double x1 = E.x + a[0], y1 = E.y + a[1], x2 = x1 + a[2], y2 = y1 + a[3], x3 = x2 + a[4], y3 = y2 + a[5];
 								E.sp = 0;
-								E.Courbe(x1, y1, x2, y2, x3, y3);
+								E.CurveTo(x1, y1, x2, y2, x3, y3);
 								break;
 							}
 							case 9: // closepath
 								E.sp = 0;
-								E.Fermer();
+								E.Close();
 								break;
 							case 10: { // callsubr
-								const int32 k = (int32)E.Tirer();
-								if (k < 0 || (usize)k >= subrDebut.Size() || subrLon[(usize)k] == 0)
+								const int32 k = (int32)E.Pop();
+								if (k < 0 || (usize)k >= subrStart.Size() || subrLon[(usize)k] == 0)
 									return false;
 								NkVector<uint8> s;
 								if (lenIV >= 0)
-									T1Dechiffrer(prive.Data() + subrDebut[(usize)k], subrLon[(usize)k], 4330u, s, (usize)lenIV);
+									T1Decrypt(privateData.Data() + subrStart[(usize)k], subrLon[(usize)k], 4330u, s, (usize)lenIV);
 								else
 									for (usize j = 0; j < subrLon[(usize)k]; ++j)
-										s.PushBack(prive[subrDebut[(usize)k] + j]);
-								if (!T1Executer(s.Data(), s.Size(), E, prive, subrDebut, subrLon, lenIV, prof + 1))
+										s.PushBack(privateData[subrStart[(usize)k] + j]);
+								if (!T1Execute(s.Data(), s.Size(), E, privateData, subrStart, subrLon, lenIV, prof + 1))
 									return false;
 								break;
 							}
 							case 11: // return
 								return true;
 							case 13: { // hsbw sbx wx
-								const double wx = E.Tirer(), sbx = E.Tirer();
+								const double wx = E.Pop(), sbx = E.Pop();
 								E.sp = 0;
-								E.largeur = wx;
+								E.width = wx;
 								E.x = sbx;
 								E.y = 0.0;
 								break;
 							}
 							case 14: // endchar
-								E.Fermer();
-								E.fin = true;
+								E.Close();
+								E.end = true;
 								return true;
 							case 21: { // rmoveto
-								const double dy = E.Tirer(), dx = E.Tirer();
+								const double dy = E.Pop(), dx = E.Pop();
 								E.sp = 0;
-								E.Deplacer(E.x + dx, E.y + dy);
+								E.MoveTo(E.x + dx, E.y + dy);
 								break;
 							}
 							case 22: { // hmoveto
-								const double dx = E.Tirer();
+								const double dx = E.Pop();
 								E.sp = 0;
-								E.Deplacer(E.x + dx, E.y);
+								E.MoveTo(E.x + dx, E.y);
 								break;
 							}
 							case 30: { // vhcurveto dy1 dx2 dy2 dx3
 								if (E.sp < 4)
 									return false;
-								const double *a = &E.pile[E.sp - 4];
+								const double *a = &E.stack[E.sp - 4];
 								const double x1 = E.x, y1 = E.y + a[0], x2 = x1 + a[1], y2 = y1 + a[2], x3 = x2 + a[3], y3 = y2;
 								E.sp = 0;
-								E.Courbe(x1, y1, x2, y2, x3, y3);
+								E.CurveTo(x1, y1, x2, y2, x3, y3);
 								break;
 							}
 							case 31: { // hvcurveto dx1 dx2 dy2 dy3
 								if (E.sp < 4)
 									return false;
-								const double *a = &E.pile[E.sp - 4];
+								const double *a = &E.stack[E.sp - 4];
 								const double x1 = E.x + a[0], y1 = E.y, x2 = x1 + a[1], y2 = y1 + a[2], x3 = x2, y3 = y2 + a[3];
 								E.sp = 0;
-								E.Courbe(x1, y1, x2, y2, x3, y3);
+								E.CurveTo(x1, y1, x2, y2, x3, y3);
 								break;
 							}
 							case 12: { // escape
@@ -608,7 +608,7 @@ namespace nkentseu {
 									case 6: { // seac asb adx ady bchar achar
 										if (E.sp < 5)
 											return false;
-										const double *a = &E.pile[E.sp - 5];
+										const double *a = &E.stack[E.sp - 5];
 										E.asb = a[0];
 										E.adx = a[1];
 										E.ady = a[2];
@@ -616,51 +616,51 @@ namespace nkentseu {
 										E.achar = (int32)a[4];
 										E.seac = true;
 										E.sp = 0;
-										E.fin = true;
+										E.end = true;
 										return true;
 									}
 									case 7: { // sbw sbx sby wx wy
 										if (E.sp < 4)
 											return false;
-										const double *a = &E.pile[E.sp - 4];
+										const double *a = &E.stack[E.sp - 4];
 										E.x = a[0];
 										E.y = a[1];
-										E.largeur = a[2];
+										E.width = a[2];
 										E.sp = 0;
 										break;
 									}
 									case 12: { // div
-										const double b = E.Tirer(), a = E.Tirer();
-										E.Pousser(b != 0.0 ? a / b : 0.0);
+										const double b = E.Pop(), a = E.Pop();
+										E.Push(b != 0.0 ? a / b : 0.0);
 										break;
 									}
 									case 16: { // callothersubr
-										const int32 autre = (int32)E.Tirer();
-										int32 nArgs = (int32)E.Tirer();
+										const int32 other = (int32)E.Pop();
+										int32 nArgs = (int32)E.Pop();
 										if (nArgs < 0 || nArgs > E.sp)
 											nArgs = E.sp;
 										double args[16];
 										const int32 na = nArgs < 16 ? nArgs : 16;
 										for (int32 k = 0; k < na; ++k)
-											args[k] = E.pile[E.sp - nArgs + k];
+											args[k] = E.stack[E.sp - nArgs + k];
 										E.sp -= nArgs;
-										if (autre == 1) { // le debut d'un flex
+										if (other == 1) { // le debut d'un flex
 											E.flex = true;
 											E.nf = 0;
-										} else if (autre == 2) { // un point du flex : retenu par rmoveto
-										} else if (autre == 0 && E.flex) { // la fin du flex : deux courbes
+										} else if (other == 2) { // un point du flex : retenu par rmoveto
+										} else if (other == 0 && E.flex) { // la fin du flex : deux courbes
 											E.flex = false;
 											// 7 points retenus : [0] la reference (ignoree), [1..3] et [4..6]
 											// les deux courbes ; la premiere part du point courant d'AVANT le flex
 											if (E.nf >= 7) {
-												E.Courbe(E.fx[1], E.fy[1], E.fx[2], E.fy[2], E.fx[3], E.fy[3]);
-												E.Courbe(E.fx[4], E.fy[4], E.fx[5], E.fy[5], E.fx[6], E.fy[6]);
+												E.CurveTo(E.fx[1], E.fy[1], E.fx[2], E.fy[2], E.fx[3], E.fy[3]);
+												E.CurveTo(E.fx[4], E.fy[4], E.fx[5], E.fy[5], E.fx[6], E.fy[6]);
 											}
 											if (na >= 3 && E.psp + 2 <= 32) { // pop pop setcurrentpoint : x puis y
 												E.ps[E.psp++] = args[2];
 												E.ps[E.psp++] = args[1];
 											}
-										} else if (autre == 3) { // remplacement d'indices : le subr 3
+										} else if (other == 3) { // remplacement d'indices : le subr 3
 											if (E.psp < 32)
 												E.ps[E.psp++] = 3.0;
 										} else { // inconnu : ses arguments reviennent par pop, dans l'ordre
@@ -671,10 +671,10 @@ namespace nkentseu {
 										break;
 									}
 									case 17: // pop
-										E.Pousser(E.psp > 0 ? E.ps[--E.psp] : 0.0);
+										E.Push(E.psp > 0 ? E.ps[--E.psp] : 0.0);
 										break;
 									case 33: { // setcurrentpoint x y
-										const double y = E.Tirer(), x = E.Tirer();
+										const double y = E.Pop(), x = E.Pop();
 										E.sp = 0;
 										E.x = x;
 										E.y = y;
@@ -695,23 +695,23 @@ namespace nkentseu {
 				}
 			} // namespace
 
-			bool NkPdfType1::Executer(int32 index, NkVector<NkPdfT1Op> &ops, double dx, double dy, double *largeur, int32 profondeurSeac) const {
-				if (!mValide || index < 0 || (usize)index >= mGlyphes.Size() || profondeurSeac > 2)
+			bool NkPdfType1::Execute(int32 index, NkVector<NkPdfT1Op> &ops, double dx, double dy, double *width, int32 seacDepth) const {
+				if (!mValid || index < 0 || (usize)index >= mGlyphs.Size() || seacDepth > 2)
 					return false;
-				const Glyphe &g = mGlyphes[(usize)index];
+				const Glyph &g = mGlyphs[(usize)index];
 				NkVector<uint8> cs;
 				if (mLenIV >= 0)
-					T1Dechiffrer(mPrive.Data() + g.debut, g.longueur, 4330u, cs, (usize)mLenIV);
+					T1Decrypt(mPrivate.Data() + g.start, g.length, 4330u, cs, (usize)mLenIV);
 				else
-					for (usize j = 0; j < g.longueur; ++j)
-						cs.PushBack(mPrive[g.debut + j]);
-				T1Etat E;
+					for (usize j = 0; j < g.length; ++j)
+						cs.PushBack(mPrivate[g.start + j]);
+				T1State E;
 				E.ops = &ops;
 				E.dx = dx;
 				E.dy = dy;
-				const bool ok = T1Executer(cs.Data(), cs.Size(), E, mPrive, mSubrDebut, mSubrLongueur, mLenIV, 0);
-				if (largeur)
-					*largeur = E.largeur;
+				const bool ok = T1Execute(cs.Data(), cs.Size(), E, mPrivate, mSubrStart, mSubrLength, mLenIV, 0);
+				if (width)
+					*width = E.width;
 				if (!ok)
 					return false;
 				if (E.seac && !T1MutationProg("type1-seac-ignore")) { // un caractere ACCENTUE : la base, puis l'accent decale de (adx - asb, ady)
@@ -723,15 +723,15 @@ namespace nkentseu {
 						++la;
 					const int32 ib = GlyphIndex(nb, lb), ia = GlyphIndex(na, la);
 					if (ib >= 0)
-						(void)Executer(ib, ops, dx, dy, nullptr, profondeurSeac + 1);
+						(void)Execute(ib, ops, dx, dy, nullptr, seacDepth + 1);
 					if (ia >= 0)
-						(void)Executer(ia, ops, dx + E.adx - E.asb, dy + E.ady, nullptr, profondeurSeac + 1);
+						(void)Execute(ia, ops, dx + E.adx - E.asb, dy + E.ady, nullptr, seacDepth + 1);
 				}
 				return true;
 			}
 
-			bool NkPdfType1::Outline(int32 index, NkVector<NkPdfT1Op> &ops, double *largeur) const {
-				return Executer(index, ops, 0.0, 0.0, largeur, 0);
+			bool NkPdfType1::Outline(int32 index, NkVector<NkPdfT1Op> &ops, double *width) const {
+				return Execute(index, ops, 0.0, 0.0, width, 0);
 			}
 
 		} // namespace pdf

@@ -28,83 +28,83 @@ namespace nkentseu {
 		/**
 		 * @brief Dit si un bloc de texte a l'allure d'un paragraphe d'article.
 		 * @param b Le bloc, espaces déjà resserrés.
-		 * @param longueurMini Longueur minimale, en octets.
-		 * @return Vrai si le bloc atteint longueurMini, contient au moins un « . », « ! » ou « ? », et compte moins
+		 * @param minLength Longueur minimale, en octets.
+		 * @return Vrai si le bloc atteint minLength, contient au moins un « . », « ! » ou « ? », et compte moins
 		 *         d'un « | » pour 40 octets (signe d'une barre de navigation) ; faux sinon.
 		 */
-		inline bool BlocDArticle(const NkString &b, nk_size longueurMini) {
-			if (b.Size() < longueurMini)
+		inline bool ArticleBlock(const NkString &b, nk_size minLength) {
+			if (b.Size() < minLength)
 				return false;
 			// Une phrase se termine. Un lien de menu, non.
-			bool ponctue = false;
+			bool punctuated = false;
 			for (nk_size i = 0; i < b.Size(); ++i) {
 				const char c = b.Data()[i];
 				if (c == '.' || c == '!' || c == '?') {
-					ponctue = true;
+					punctuated = true;
 					break;
 				}
 			}
-			if (!ponctue)
+			if (!punctuated)
 				return false;
 			// Une accumulation de « | » ou de « · » trahit une barre de navigation
 			// qui aurait échappé au filtrage des balises.
-			nk_size separateurs = 0;
+			nk_size separators = 0;
 			for (nk_size i = 0; i < b.Size(); ++i)
 				if (b.Data()[i] == '|')
-					++separateurs;
-			return separateurs * 40 < b.Size();
+					++separators;
+			return separators * 40 < b.Size();
 		}
 
 		/**
 		 * @brief Rend le texte de l'article d'une page HTML, un paragraphe par bloc, séparés par une ligne vide.
-		 * @param html Le code HTML de la page ; il passe d'abord par XhtmlVersTexte.
-		 * @param gardes Reçoit le nombre de blocs gardés (remis à 0 à l'entrée).
-		 * @param jetes Reçoit le nombre de blocs jetés, blocs vides compris (remis à 0 à l'entrée) : un tri qui ne dit
+		 * @param html Le code HTML de la page ; il passe d'abord par XhtmlToText.
+		 * @param kept Reçoit le nombre de blocs gardés (remis à 0 à l'entrée).
+		 * @param dropped Reçoit le nombre de blocs jetés, blocs vides compris (remis à 0 à l'entrée) : un tri qui ne dit
 		 *        pas ce qu'il a jeté ne se vérifie pas.
-		 * @param longueurMini Longueur minimale d'un bloc gardé, en octets (voir BlocDArticle).
+		 * @param minLength Longueur minimale d'un bloc gardé, en octets (voir ArticleBlock).
 		 * @return Le texte gardé ; vide si aucun bloc ne passe le tri.
 		 */
-		inline NkString PageWebVersTexte(const NkString &html, int64 &gardes, int64 &jetes,
-										 nk_size longueurMini = 180) {
-			gardes = 0;
-			jetes = 0;
-			const NkString brut = XhtmlVersTexte(html);
+		inline NkString WebPageToText(const NkString &html, int64 &kept, int64 &dropped,
+										 nk_size minLength = 180) {
+			kept = 0;
+			dropped = 0;
+			const NkString raw = XhtmlToText(html);
 
 			NkString out;
-			out.Reserve(brut.Size() / 2);
+			out.Reserve(raw.Size() / 2);
 			nk_size i = 0;
-			while (i < brut.Size()) {
-				nk_size fin = brut.Find("\n\n", i);
-				if (fin == NkString::npos)
-					fin = brut.Size();
-				NkString bloc = brut.SubStr(i, fin - i);
-				i = (fin >= brut.Size()) ? brut.Size() : fin + 2;
+			while (i < raw.Size()) {
+				nk_size end = raw.Find("\n\n", i);
+				if (end == NkString::npos)
+					end = raw.Size();
+				NkString block = raw.SubStr(i, end - i);
+				i = (end >= raw.Size()) ? raw.Size() : end + 2;
 
 				// Espaces en trop : le HTML en sème partout.
 				NkString net;
-				net.Reserve(bloc.Size());
-				bool blanc = true;
-				for (nk_size k = 0; k < bloc.Size(); ++k) {
-					const char c = (bloc.Data()[k] == '\n' || bloc.Data()[k] == '\t') ? ' ' : bloc.Data()[k];
+				net.Reserve(block.Size());
+				bool blank = true;
+				for (nk_size k = 0; k < block.Size(); ++k) {
+					const char c = (block.Data()[k] == '\n' || block.Data()[k] == '\t') ? ' ' : block.Data()[k];
 					if (c == ' ') {
-						if (!blanc)
+						if (!blank)
 							net.Append(' ');
-						blanc = true;
+						blank = true;
 					} else {
 						net.Append(c);
-						blanc = false;
+						blank = false;
 					}
 				}
 				while (net.Size() > 0 && net.Data()[net.Size() - 1] == ' ')
 					net = net.SubStr(0, net.Size() - 1);
 
-				if (!BlocDArticle(net, longueurMini)) {
-					++jetes;
+				if (!ArticleBlock(net, minLength)) {
+					++dropped;
 					continue;
 				}
 				out.Append(net);
 				out.Append("\n\n", 2);
-				++gardes;
+				++kept;
 			}
 			return out;
 		}

@@ -253,7 +253,7 @@ NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::pireCase	worst
 NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::pireDetail	worstDetail	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
 NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::pireImage	worstImage	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
 NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::tailleFausse	wrongSize	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
-NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::(lambda)::operator()()::pres	near	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::(lambda)::operator()()::pres	isNear	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
 NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::(lambda)::operator()()::rouge	red	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
 NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::chemin	path	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
 NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::critere	criterion	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	

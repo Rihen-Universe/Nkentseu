@@ -51,13 +51,13 @@ namespace nkentseu {
 					 * @brief Dit si la police est chargée.
 					 * @return Vrai après un Load réussi.
 					 */
-					bool Valid() const { return mValide; }
+					bool Valid() const { return mValid; }
 
 					/**
 					 * @brief La /FontMatrix [a b c d e f] du programme.
 					 * @return Six nombres ; 0,001 0 0 0,001 0 0 si le programme n'en déclare pas.
 					 */
-					const double *Matrix() const { return mMatrice; }
+					const double *Matrix() const { return mMatrix; }
 
 					/**
 					 * @brief Le nom du glyphe d'un code dans l'encodage interne du programme, ou dans StandardEncoding si
@@ -78,13 +78,13 @@ namespace nkentseu {
 					 * @brief Le nombre de glyphes du programme (/CharStrings).
 					 * @return Le nombre ; 0 si rien n'est chargé.
 					 */
-					int32 GlyphCount() const { return static_cast<int32>(mGlyphes.Size()); }
+					int32 GlyphCount() const { return static_cast<int32>(mGlyphs.Size()); }
 					/**
 					 * @brief Le nom d'un glyphe.
 					 * @param i L'indice, de 0 à GlyphCount() - 1 ; il n'est pas vérifié.
 					 * @return Le nom.
 					 */
-					const NkString &GlyphName(int32 i) const { return mGlyphes[static_cast<usize>(i)].nom; }
+					const NkString &GlyphName(int32 i) const { return mGlyphs[static_cast<usize>(i)].name; }
 
 					/**
 					 * @brief Dessine le contour d'un glyphe, en unités du programme.
@@ -103,20 +103,20 @@ namespace nkentseu {
 					static const char *StandardName(uint32 code);
 
 				private:
-					struct Glyphe {
-							NkString nom;
-							usize debut = 0, longueur = 0; ///< dans mPrive (charstring encore chiffre)
+					struct Glyph {
+							NkString name;
+							usize start = 0, length = 0; ///< dans mPrivate (charstring encore chiffre)
 					};
-					bool mValide = false;
-					double mMatrice[6] = {0.001, 0.0, 0.0, 0.001, 0.0, 0.0};
-					bool mEncodageStandard = false;
-					NkString mEncodage[256];
-					NkVector<uint8> mPrive; ///< la partie eexec, dechiffree
-					NkVector<Glyphe> mGlyphes;
-					NkVector<usize> mSubrDebut, mSubrLongueur;
+					bool mValid = false;
+					double mMatrix[6] = {0.001, 0.0, 0.0, 0.001, 0.0, 0.0};
+					bool mStandardEncoding = false;
+					NkString mEncoding[256];
+					NkVector<uint8> mPrivate; ///< la partie eexec, dechiffree
+					NkVector<Glyph> mGlyphs;
+					NkVector<usize> mSubrStart, mSubrLength;
 					int32 mLenIV = 4;
 
-					bool Executer(int32 index, NkVector<NkPdfT1Op> &ops, double dx, double dy, double *largeur, int32 profondeurSeac) const;
+					bool Execute(int32 index, NkVector<NkPdfT1Op> &ops, double dx, double dy, double *largeur, int32 profondeurSeac) const;
 			};
 
 		} // namespace pdf

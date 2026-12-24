@@ -23,34 +23,34 @@ namespace nkentseu {
 			// Contre-epreuves (NK_PDF_MUTATION) : type1-eexec-faux, type1-seac-ignore
 			// (NkPdfType1.cpp), type1-encodage-interne-seul, pdf-noms-tex-coupes (ici).
 			namespace {
-				struct T1Lien {
+				struct T1Link {
 						const NkPdfFont *police = nullptr;
 						NkPdfType1 *t1 = nullptr;
 						int32 index[256];
 				};
-				threading::NkMutex &T1Verrou() {
+				threading::NkMutex &T1Lock() {
 					static threading::NkMutex m;
 					return m;
 				}
-				NkVector<T1Lien> &T1Liens() {
-					static NkVector<T1Lien> v;
+				NkVector<T1Link> &T1Links() {
+					static NkVector<T1Link> v;
 					return v;
 				}
-				bool T1Mutation(const char *nom) {
+				bool T1Mutation(const char *name) {
 					const char *v = std::getenv("NK_PDF_MUTATION");
-					if (!v || !nom)
+					if (!v || !name)
 						return false;
 					int32 i = 0;
-					while (v[i] && nom[i] && v[i] == nom[i])
+					while (v[i] && name[i] && v[i] == name[i])
 						++i;
-					return v[i] == 0 && nom[i] == 0;
+					return v[i] == 0 && name[i] == 0;
 				}
 				/// Le glyphe Type 1 du code `code` (le programme, et l'index du glyphe).
-				const NkPdfType1 *T1Glyphe(const NkPdfFont *f, uint32 code, int32 &index) {
+				const NkPdfType1 *T1Glyph(const NkPdfFont *f, uint32 code, int32 &index) {
 					index = -1;
-					T1Verrou().Lock();
+					T1Lock().Lock();
 					const NkPdfType1 *r = nullptr;
-					NkVector<T1Lien> &v = T1Liens();
+					NkVector<T1Link> &v = T1Links();
 					for (usize i = 0; i < v.Size(); ++i)
 						if (v[i].police == f) {
 							if (code < 256u)
@@ -58,12 +58,12 @@ namespace nkentseu {
 							r = v[i].t1;
 							break;
 						}
-					T1Verrou().Unlock();
+					T1Lock().Unlock();
 					return r;
 				}
-				void T1Detacher(const NkPdfFont *f) {
-					T1Verrou().Lock();
-					NkVector<T1Lien> &v = T1Liens();
+				void T1Detach(const NkPdfFont *f) {
+					T1Lock().Lock();
+					NkVector<T1Link> &v = T1Links();
 					for (usize i = 0; i < v.Size(); ++i)
 						if (v[i].police == f) {
 							delete v[i].t1;
@@ -71,14 +71,14 @@ namespace nkentseu {
 							v.PopBack();
 							break;
 						}
-					T1Verrou().Unlock();
+					T1Lock().Unlock();
 				}
 				/// code -> glyphe d'un programme Type 1 (defini apres les tables d'encodage).
-				void T1Indexer(const NkPdfType1 *p, const NkVector<uint32> &codes, const NkVector<NkString> &noms, usize nDiff,
+				void T1Indexer(const NkPdfType1 *p, const NkVector<uint32> &codes, const NkVector<NkString> &names, usize nDiff,
 							   int32 baseEnc, int32 *index);
 				/// (06/10) Le meme, pour un programme CFF (Type1C) lu par NKFont.
 				void CffIndexer(const nkfont::NkFontFaceInfo &f, const NkVector<uint32> &codes,
-								const NkVector<NkString> &noms, usize nDiff, int32 baseEnc, int32 *index);
+								const NkVector<NkString> &names, usize nDiff, int32 baseEnc, int32 *index);
 				/// Le texte UTF-8 d'un point de code (BMP).
 				NkString T1Utf8(uint32 u) {
 					NkString t;
@@ -101,7 +101,7 @@ namespace nkentseu {
 			// ============================================================
 
 			void NkPdfFont::Unload() {
-				T1Detacher(this);
+				T1Detach(this);
 				if (mHasFace) {
 					nkfont::NkFreeFontFace(&mFace);
 					mHasFace = false;
@@ -115,7 +115,7 @@ namespace nkentseu {
 				mNameCodes.Clear();
 				mNames.Clear();
 				mCidToGid.Clear();
-				mCffIndexe = false;
+				mCffIndexed = false;
 			}
 
 			bool NkPdfFont::Load(const NkPdfDoc &doc, const NkPdfVal &fontDict) {
@@ -246,9 +246,9 @@ namespace nkentseu {
 				if (!mTwoByte && mUniCodes.Empty() && mNames.Empty()) {
 					const NkPdfVal t1 = doc.DictGet(fd, "FontFile");
 					if (t1.kind == NK_PDF_STREAM) {
-						NkVector<uint8> clair;
-						if (doc.DecodeStream(t1, clair) && !clair.Empty())
-							ParseType1Encoding(clair);
+						NkVector<uint8> plain;
+						if (doc.DecodeStream(t1, plain) && !plain.Empty())
+							ParseType1Encoding(plain);
 					}
 				}
 
@@ -282,19 +282,19 @@ namespace nkentseu {
 					// (05/10) Le Type 1 brut : son programme lu, ses glyphes dessines.
 					const NkPdfVal t1 = doc.DictGet(fd, "FontFile");
 					if (!mTwoByte && t1.kind == NK_PDF_STREAM) {
-						NkVector<uint8> brut;
-						if (doc.DecodeStream(t1, brut) && !brut.Empty()) {
+						NkVector<uint8> raw;
+						if (doc.DecodeStream(t1, raw) && !raw.Empty()) {
 							NkPdfType1 *p = new NkPdfType1();
 							const double l1 = doc.Num(doc.DictGet(t1, "Length1"), 0.0);
-							if (p->Load(brut.Data(), brut.Size(), l1 > 0.0 ? static_cast<usize>(l1) : 0u)) {
-								T1Lien lien;
-								lien.police = this;
-								lien.t1 = p;
+							if (p->Load(raw.Data(), raw.Size(), l1 > 0.0 ? static_cast<usize>(l1) : 0u)) {
+								T1Link link;
+								link.police = this;
+								link.t1 = p;
 								const int32 be = mBaseEnc == NK_ENC_WINANSI ? 1 : mBaseEnc == NK_ENC_MACROMAN ? 2 : mBaseEnc == NK_ENC_STANDARD ? 3 : 0;
-								T1Indexer(p, mNameCodes, mNames, nDiff, be, lien.index);
-								T1Verrou().Lock();
-								T1Liens().PushBack(lien);
-								T1Verrou().Unlock();
+								T1Indexer(p, mNameCodes, mNames, nDiff, be, link.index);
+								T1Lock().Lock();
+								T1Links().PushBack(link);
+								T1Lock().Unlock();
 							} else
 								delete p;
 						}
@@ -307,14 +307,14 @@ namespace nkentseu {
 				if (mFace.isCFF && !mTwoByte) { // Type1C : par nom, comme le Type 1
 					const int32 be = mBaseEnc == NK_ENC_WINANSI ? 1 : mBaseEnc == NK_ENC_MACROMAN ? 2 : mBaseEnc == NK_ENC_STANDARD ? 3 : 0;
 					CffIndexer(mFace, mNameCodes, mNames, nDiff, be, mCffCodeGid);
-					mCffIndexe = true;
+					mCffIndexed = true;
 				}
 				if (!mFace.isCFF && mTwoByte) { // CIDFontType2 : /CIDToGIDMap en flux
 					const NkPdfVal c2g = doc.DictGet(descFont, "CIDToGIDMap");
-					NkVector<uint8> brut;
-					if (c2g.kind == NK_PDF_STREAM && doc.DecodeStream(c2g, brut))
-						for (usize i = 0; i + 1 < brut.Size(); i += 2)
-							mCidToGid.PushBack(static_cast<uint16>((brut[i] << 8) | brut[i + 1]));
+					NkVector<uint8> raw;
+					if (c2g.kind == NK_PDF_STREAM && doc.DecodeStream(c2g, raw))
+						for (usize i = 0; i + 1 < raw.Size(); i += 2)
+							mCidToGid.PushBack(static_cast<uint16>((raw[i] << 8) | raw[i + 1]));
 				}
 
 				// Echelle du programme : nkfont::NkScaleForEmToPixels(1) donne le facteur
@@ -381,7 +381,7 @@ namespace nkentseu {
 					return static_cast<NkGlyphId>(code);
 				}
 				if (mFace.isCFF) // (06/10) Type1C : la table indexee au chargement
-					return (mCffIndexe && code < 256u) ? static_cast<NkGlyphId>(mCffCodeGid[code]) : 0;
+					return (mCffIndexed && code < 256u) ? static_cast<NkGlyphId>(mCffCodeGid[code]) : 0;
 				// Police simple : on tente la table de caracteres avec le code tel
 				// quel, puis (06/10) les cmaps SYMBOLIQUES (3,0) et (1,0) d'un sous-
 				// ensemble sans Unicode. Si rien ne repond, le code COMME identifiant
@@ -401,7 +401,7 @@ namespace nkentseu {
 					// (05/10) Type 1 : le contour de son interpreteur, mis a l'echelle par la
 					// /FontMatrix (unites du programme -> em), puis comme les autres.
 					int32 idx = -1;
-					const NkPdfType1 *t1 = T1Glyphe(this, code, idx);
+					const NkPdfType1 *t1 = T1Glyph(this, code, idx);
 					if (!t1 || idx < 0)
 						return false;
 					NkVector<NkPdfT1Op> ops;
@@ -535,7 +535,7 @@ namespace nkentseu {
 				// La table est DECLAREE. Ce qui suit peut encore echouer — et le
 				// noter ici est ce qui permettra de distinguer « le document ne dit
 				// rien » de « nous ne savons pas le lire ».
-				mAvaitToUnicode = true;
+				mHadToUnicode = true;
 				NkVector<uint8> d;
 				if (!doc.DecodeStream(tu, d) || d.Empty())
 					return;
@@ -741,32 +741,32 @@ namespace nkentseu {
 			// BASE declare (WinAnsi / MacRoman : par le TEXTE de chaque glyphe ; Standard :
 			// par son nom), puis l'encodage interne du programme (ISO 32000-1, 9.6.6.2).
 			namespace {
-				void T1Indexer(const NkPdfType1 *p, const NkVector<uint32> &codes, const NkVector<NkString> &noms, usize nDiff,
+				void T1Indexer(const NkPdfType1 *p, const NkVector<uint32> &codes, const NkVector<NkString> &names, usize nDiff,
 							   int32 baseEnc, int32 *index) {
-					const bool interneSeul = T1Mutation("type1-encodage-interne-seul");
-					NkVector<NkString> texteGlyphe;
-					if (!interneSeul && (baseEnc == 1 || baseEnc == 2))
+					const bool internalOnly = T1Mutation("type1-encodage-interne-seul");
+					NkVector<NkString> glyphText;
+					if (!internalOnly && (baseEnc == 1 || baseEnc == 2))
 						for (int32 g = 0; g < p->GlyphCount(); ++g)
-							texteGlyphe.PushBack(NkPdfGlyphNameToText(p->GlyphName(g).CStr(), static_cast<int32>(p->GlyphName(g).Size())));
+							glyphText.PushBack(NkPdfGlyphNameToText(p->GlyphName(g).CStr(), static_cast<int32>(p->GlyphName(g).Size())));
 					for (uint32 code = 0; code < 256u; ++code) {
 						int32 idx = -1;
-						if (!interneSeul)
+						if (!internalOnly)
 							for (usize i = 0; i < nDiff && i < codes.Size(); ++i)
 								if (codes[i] == code)
-									idx = p->GlyphIndex(noms[i].CStr(), static_cast<int32>(noms[i].Size()));
-						if (idx < 0 && !interneSeul && baseEnc == 3) {
+									idx = p->GlyphIndex(names[i].CStr(), static_cast<int32>(names[i].Size()));
+						if (idx < 0 && !internalOnly && baseEnc == 3) {
 							const char *nm = NkPdfType1::StandardName(code);
 							int32 l = 0;
 							while (nm && nm[l])
 								++l;
 							idx = p->GlyphIndex(nm, l);
 						}
-						if (idx < 0 && !texteGlyphe.Empty()) {
+						if (idx < 0 && !glyphText.Empty()) {
 							const uint32 u = baseEnc == 1 ? kWinAnsiToUni[code] : kMacRomanToUni[code];
 							if (u) {
 								const NkString t = T1Utf8(u);
-								for (usize g = 0; g < texteGlyphe.Size() && idx < 0; ++g)
-									if (texteGlyphe[g] == t)
+								for (usize g = 0; g < glyphText.Size() && idx < 0; ++g)
+									if (glyphText[g] == t)
 										idx = static_cast<int32>(g);
 							}
 						}
@@ -785,21 +785,21 @@ namespace nkentseu {
 				// de BASE (Standard par nom, WinAnsi/MacRoman par le texte du glyphe), puis
 				// encodage INTERNE du programme. 0 = aucun glyphe.
 				void CffIndexer(const nkfont::NkFontFaceInfo &f, const NkVector<uint32> &codes,
-								const NkVector<NkString> &noms, usize nDiff, int32 baseEnc, int32 *index) {
-					NkVector<NkString> texteGlyphe;
+								const NkVector<NkString> &names, usize nDiff, int32 baseEnc, int32 *index) {
+					NkVector<NkString> glyphText;
 					if (baseEnc == 1 || baseEnc == 2) {
-						char nom[128];
+						char name[128];
 						const int32 ng = nkfont::NkCffGlyphCount(&f);
 						for (int32 g = 0; g < ng; ++g) {
-							const int32 l = nkfont::NkCffGlyphName(&f, static_cast<NkGlyphId>(g), nom, static_cast<int32>(sizeof(nom)));
-							texteGlyphe.PushBack(l > 0 ? NkPdfGlyphNameToText(nom, l) : NkString());
+							const int32 l = nkfont::NkCffGlyphName(&f, static_cast<NkGlyphId>(g), name, static_cast<int32>(sizeof(name)));
+							glyphText.PushBack(l > 0 ? NkPdfGlyphNameToText(name, l) : NkString());
 						}
 					}
 					for (uint32 code = 0; code < 256u; ++code) {
 						NkGlyphId g = 0;
 						for (usize i = 0; i < nDiff && i < codes.Size() && !g; ++i)
 							if (codes[i] == code)
-								g = nkfont::NkCffGlyphFromName(&f, noms[i].CStr(), static_cast<int32>(noms[i].Size()));
+								g = nkfont::NkCffGlyphFromName(&f, names[i].CStr(), static_cast<int32>(names[i].Size()));
 						if (!g && baseEnc == 3) {
 							const char *nm = NkPdfType1::StandardName(code);
 							int32 l = 0;
@@ -807,12 +807,12 @@ namespace nkentseu {
 								++l;
 							g = nkfont::NkCffGlyphFromName(&f, nm, l);
 						}
-						if (!g && !texteGlyphe.Empty()) {
+						if (!g && !glyphText.Empty()) {
 							const uint32 u = baseEnc == 1 ? kWinAnsiToUni[code] : kMacRomanToUni[code];
 							if (u) {
 								const NkString t = T1Utf8(u);
-								for (usize k = 1; k < texteGlyphe.Size() && !g; ++k)
-									if (texteGlyphe[k] == t)
+								for (usize k = 1; k < glyphText.Size() && !g; ++k)
+									if (glyphText[k] == t)
 										g = static_cast<NkGlyphId>(k);
 							}
 						}
@@ -836,11 +836,11 @@ namespace nkentseu {
 						n = i; // tout ce qui suit est chiffre : hors de portee, et inutile
 						break;
 					}
-				auto estBlanc = [](uint8 c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
+				auto isBlank = [](uint8 c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
 				for (usize i = 0; i + 4 <= n;) {
-					if (p[i] == 'd' && p[i + 1] == 'u' && p[i + 2] == 'p' && estBlanc(p[i + 3])) {
+					if (p[i] == 'd' && p[i + 1] == 'u' && p[i + 2] == 'p' && isBlank(p[i + 3])) {
 						usize j = i + 4;
-						while (j < n && estBlanc(p[j]))
+						while (j < n && isBlank(p[j]))
 							++j;
 						uint32 code = 0;
 						bool num = false;
@@ -849,25 +849,25 @@ namespace nkentseu {
 							++j;
 							num = true;
 						}
-						while (j < n && estBlanc(p[j]))
+						while (j < n && isBlank(p[j]))
 							++j;
 						if (num && j < n && p[j] == '/') {
 							++j;
-							NkString nom;
+							NkString name;
 							while (j < n && p[j] > ' ' && p[j] != '/' && p[j] != '(' && p[j] != ')' &&
 								   p[j] != '[' && p[j] != ']' && p[j] != '{' && p[j] != '}') {
-								nom += static_cast<char>(p[j]);
+								name += static_cast<char>(p[j]);
 								++j;
 							}
 							usize k = j;
-							while (k < n && estBlanc(p[k]))
+							while (k < n && isBlank(p[k]))
 								++k;
 							// Seul le « put » scelle l'assignation ; sans lui, ce
 							// « dup » appartenait a une autre construction.
 							if (k + 3 <= n && p[k] == 'p' && p[k + 1] == 'u' && p[k + 2] == 't' &&
-								nom.Size() > 0 && code < 256u && !(nom == ".notdef")) {
+								name.Size() > 0 && code < 256u && !(name == ".notdef")) {
 								mNameCodes.PushBack(code);
-								mNames.PushBack(nom);
+								mNames.PushBack(name);
 								i = k + 3;
 								continue;
 							}
@@ -908,10 +908,10 @@ namespace nkentseu {
 								const int32 ln = static_cast<int32>(n.Size());
 								if (ln <= ls)
 									continue;
-								bool fin = true;
-								for (int32 k = 0; k < ls && fin; ++k)
-									fin = n.CStr()[ln - ls + k] == suf[k];
-								if (!fin)
+								bool end = true;
+								for (int32 k = 0; k < ls && end; ++k)
+									end = n.CStr()[ln - ls + k] == suf[k];
+								if (!end)
 									continue;
 								t = NkPdfGlyphNameToText(n.CStr(), ln - ls);
 								if (t.Size() > 0)

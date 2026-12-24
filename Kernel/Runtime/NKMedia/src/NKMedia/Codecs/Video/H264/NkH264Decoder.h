@@ -174,7 +174,7 @@ namespace nkentseu {
 				// (NkVideoReader::SelfTestH264), dans le MÊME binaire : 1 = « h264-premiere-tranche » (seule la
 				// 1re tranche est décodée, le défaut d'avant) ; 2 = « h264-plage-limitee » (le lecteur ignore la
 				// pleine plage signalée). 0 en service ; seul un banc le change.
-				static int32 sMutationBanc;
+				static int32 sBenchMutation;
 
 				// Découpe un flux Annex-B (start codes 00 00 01 / 00 00 00 01) en unités NAL.
 				/**

@@ -101,7 +101,7 @@ namespace nkentseu {
 			// EXACTEMENT les entiers d'avant (298, 409, 100, 208, 516 et 359, 88, 183, 454) : un
 			// flux BT.601 sort au bit près comme avant.
 			// =================================================================
-			enum class MatriceYuv : int32 { BT601 = 0, BT709, BT2020, SMPTE240, NK_COUNT };
+			enum class YuvMatrix : int32 { BT601 = 0, BT709, BT2020, SMPTE240, NK_COUNT };
 
 			struct CoefsYuv {
 					int32 kY;	///< gain de Y (8.8)
@@ -109,75 +109,75 @@ namespace nkentseu {
 					int32 kRV, kGU, kGV, kBU;
 			};
 
-			const CoefsYuv &CoefsDe(MatriceYuv m, bool pleinePlage) {
-				static const CoefsYuv kTable[static_cast<int32>(MatriceYuv::NK_COUNT)][2] = {
+			const CoefsYuv &CoefsDe(YuvMatrix m, bool fullRange) {
+				static const CoefsYuv kTable[static_cast<int32>(YuvMatrix::NK_COUNT)][2] = {
 					{{298, 16, 409, 100, 208, 516}, {256, 0, 359, 88, 183, 454}}, // BT.601 (Kr 0,299 ; Kb 0,114)
 					{{298, 16, 459, 55, 136, 541}, {256, 0, 403, 48, 120, 475}},  // BT.709 (Kr 0,2126 ; Kb 0,0722)
 					{{298, 16, 430, 48, 167, 548}, {256, 0, 377, 42, 146, 482}},  // BT.2020 non constant (Kr 0,2627 ; Kb 0,0593)
 					{{298, 16, 459, 66, 139, 532}, {256, 0, 403, 58, 122, 467}},  // SMPTE 240M (Kr 0,212 ; Kb 0,087)
 				};
 				int32 i = static_cast<int32>(m);
-				if (i < 0 || i >= static_cast<int32>(MatriceYuv::NK_COUNT))
+				if (i < 0 || i >= static_cast<int32>(YuvMatrix::NK_COUNT))
 					i = 0;
-				return kTable[i][pleinePlage ? 1 : 0];
+				return kTable[i][fullRange ? 1 : 0];
 			}
 
 			/// H.264 / HEVC (ISO 23091-2, matrix_coefficients) : 1 BT.709 ; 7 SMPTE 240M ; 9 et 10 BT.2020
 			/// (10, la luminance constante, approchée par la non constante) ; 5, 6, 2 (non précisé) et le
 			/// reste : BT.601.
-			MatriceYuv MatriceDepuisH264(int32 matrixCoeffs) {
+			YuvMatrix MatrixFromH264(int32 matrixCoeffs) {
 				switch (matrixCoeffs) {
 					case 1:
-						return MatriceYuv::BT709;
+						return YuvMatrix::BT709;
 					case 7:
-						return MatriceYuv::SMPTE240;
+						return YuvMatrix::SMPTE240;
 					case 9:
 					case 10:
-						return MatriceYuv::BT2020;
+						return YuvMatrix::BT2020;
 					default:
-						return MatriceYuv::BT601;
+						return YuvMatrix::BT601;
 				}
 			}
 
 			/// VP9 (spec 7.2, color_space) : 2 CS_BT_709 ; 4 CS_SMPTE_240 ; 5 CS_BT_2020 ; 0 (inconnu),
 			/// 1 CS_BT_601, 3 CS_SMPTE_170 et le reste : BT.601. (7, CS_RGB, n'existe qu'en 4:4:4, profils
 			/// 1 et 3, que ce lecteur ne sort pas.)
-			MatriceYuv MatriceDepuisVp9(int32 colorSpace) {
+			YuvMatrix MatrixFromVp9(int32 colorSpace) {
 				switch (colorSpace) {
 					case 2:
-						return MatriceYuv::BT709;
+						return YuvMatrix::BT709;
 					case 4:
-						return MatriceYuv::SMPTE240;
+						return YuvMatrix::SMPTE240;
 					case 5:
-						return MatriceYuv::BT2020;
+						return YuvMatrix::BT2020;
 					default:
-						return MatriceYuv::BT601;
+						return YuvMatrix::BT601;
 				}
 			}
 
-			const char *NomMatrice(MatriceYuv m) {
+			const char *MatrixName(YuvMatrix m) {
 				switch (m) {
-					case MatriceYuv::BT709:
+					case YuvMatrix::BT709:
 						return "bt709";
-					case MatriceYuv::BT2020:
+					case YuvMatrix::BT2020:
 						return "bt2020";
-					case MatriceYuv::SMPTE240:
+					case YuvMatrix::SMPTE240:
 						return "smpte240";
 					default:
 						return "bt601";
 				}
 			}
 
-			inline uint8 BornerOctet(int32 v) {
+			inline uint8 ClampByte(int32 v) {
 				return static_cast<uint8>(v < 0 ? 0 : (v > 255 ? 255 : v));
 			}
 
 			/// Un pixel YUV (8 bits) en RGBA opaque, dans `o` (4 octets).
-			inline void YuvVersRgba(const CoefsYuv &k, int32 Y, int32 U, int32 V, uint8 *o) {
+			inline void YuvToRgba(const CoefsYuv &k, int32 Y, int32 U, int32 V, uint8 *o) {
 				const int32 C = (Y - k.decY) * k.kY, D = U - 128, E = V - 128;
-				o[0] = BornerOctet((C + k.kRV * E + 128) >> 8);
-				o[1] = BornerOctet((C - k.kGU * D - k.kGV * E + 128) >> 8);
-				o[2] = BornerOctet((C + k.kBU * D + 128) >> 8);
+				o[0] = ClampByte((C + k.kRV * E + 128) >> 8);
+				o[1] = ClampByte((C - k.kGU * D - k.kGV * E + 128) >> 8);
+				o[2] = ClampByte((C + k.kBU * D + 128) >> 8);
 				o[3] = 255;
 			}
 
@@ -1069,8 +1069,8 @@ namespace nkentseu {
 				bool Vp9ScanUnits() {
 					vp9Units.Clear();
 					vp9DisplayUnits.Clear();
-					int32 couleurCourante = 0;		 // (V1) color_space de la dernière clé ou intra-only
-					bool pleinePlageCourante = false; // (V1) color_range de la même
+					int32 currentColor = 0;		 // (V1) color_space de la dernière clé ou intra-only
+					bool currentFullRange = false; // (V1) color_range de la même
 					for (uint64 i = 0; i < frames.Size(); ++i) {
 						const uint8 *blockData = bytes.Data() + frames[i].offset;
 						const usize blockSize = frames[i].size;
@@ -1099,11 +1099,11 @@ namespace nkentseu {
 							u.width = hdr.width;
 							u.height = hdr.height;
 							if (u.isKeyOrIntraOnly) {
-								couleurCourante = hdr.colorSpace;
-								pleinePlageCourante = hdr.colorRangeFull;
+								currentColor = hdr.colorSpace;
+								currentFullRange = hdr.colorRangeFull;
 							}
-							u.colorSpace = couleurCourante;
-							u.colorRangeFull = pleinePlageCourante;
+							u.colorSpace = currentColor;
+							u.colorRangeFull = currentFullRange;
 							vp9Units.PushBack(u);
 							if (hdr.showFrame || hdr.showExistingFrame)
 								vp9DisplayUnits.PushBack((int32)(vp9Units.Size() - 1));
@@ -1111,9 +1111,9 @@ namespace nkentseu {
 					}
 					if (vp9DisplayUnits.Size() > 0) {
 						// (14/12/2026, unkeny-video, V1) la couleur que dit le flux, connue dès l'ouverture
-						const Vp9Unit &premiere = vp9Units[(uint64)vp9DisplayUnits[0]];
-						info.matrice = NomMatrice(MatriceDepuisVp9(premiere.colorSpace));
-						info.pleinePlage = premiere.colorRangeFull;
+						const Vp9Unit &first = vp9Units[(uint64)vp9DisplayUnits[0]];
+						info.matrix = MatrixName(MatrixFromVp9(first.colorSpace));
+						info.fullRange = first.colorRangeFull;
 					}
 					return vp9DisplayUnits.Size() > 0;
 				}
@@ -1160,8 +1160,8 @@ namespace nkentseu {
 						int32 rm = sps.numRefFrames;
 						h264ReorderMax = rm < 1 ? 1 : (rm > 16 ? 16 : rm);
 						// (14/12/2026, unkeny-video, V1) la couleur que dit le flux, connue dès l'ouverture
-						info.matrice = NomMatrice(MatriceDepuisH264(sps.matrixCoeffs));
-						info.pleinePlage = sps.fullRange != 0;
+						info.matrix = MatrixName(MatrixFromH264(sps.matrixCoeffs));
+						info.fullRange = sps.fullRange != 0;
 					}
 				}
 
@@ -2465,19 +2465,19 @@ namespace nkentseu {
 							// 0,714 / 1,772 ; sinon plage limitée comme avant. Lire nos mp4 en plage limitée
 							// assombrissait tout (fond 20,23,31 relu 3,9,16). La matrice reste BT.601 (la BT.709
 							// signalée par certains flux n'est pas encore suivie : ff.matrixCoeffs la porte).
-							// (Contre-épreuve h264-plage-limitee : sMutationBanc == 2 fait ignorer la VUI.)
+							// (Contre-épreuve h264-plage-limitee : sBenchMutation == 2 fait ignorer la VUI.)
 							// (14/12/2026, unkeny-video, V1) LA MATRICE AUSSI vient du flux (VUI matrix_coefficients :
-							// BT.709 pour la vidéo de Rihen) : CoefsDe / YuvVersRgba, en tête de fichier. Les coefficients
+							// BT.709 pour la vidéo de Rihen) : CoefsDe / YuvToRgba, en tête de fichier. Les coefficients
 							// BT.601 de la table sont ceux d'ici : nos mp4 (BT.601 pleine plage, matrix_coefficients 6)
-							// sortent au bit près comme avant. Contre-épreuves : NkVideoReader::sMutationCouleurs == 1
+							// sortent au bit près comme avant. Contre-épreuves : NkVideoReader::sColorsMutation == 1
 							// force le BT.601, == 2 la plage limitée.
-							const bool pleinePlage = ff.fullRange != 0 && NkH264Decoder::sMutationBanc != 2 &&
-													 NkVideoReader::sMutationCouleurs != 2;
-							const MatriceYuv matrice =
-								NkVideoReader::sMutationCouleurs == 1 ? MatriceYuv::BT601 : MatriceDepuisH264(ff.matrixCoeffs);
-							const CoefsYuv &coefs = CoefsDe(matrice, pleinePlage);
-							info.matrice = NomMatrice(MatriceDepuisH264(ff.matrixCoeffs));
-							info.pleinePlage = ff.fullRange != 0;
+							const bool fullRange = ff.fullRange != 0 && NkH264Decoder::sBenchMutation != 2 &&
+													 NkVideoReader::sColorsMutation != 2;
+							const YuvMatrix matrix =
+								NkVideoReader::sColorsMutation == 1 ? YuvMatrix::BT601 : MatrixFromH264(ff.matrixCoeffs);
+							const CoefsYuv &coefs = CoefsDe(matrix, fullRange);
+							info.matrix = MatrixName(MatrixFromH264(ff.matrixCoeffs));
+							info.fullRange = ff.fullRange != 0;
 							ReaderParallelRun(nBands, convThreads, [&](int32 b) {
 								const int32 y0 = b * bandRows;
 								const int32 y1 = (y0 + bandRows < h) ? y0 + bandRows : h;
@@ -2486,7 +2486,7 @@ namespace nkentseu {
 										const int32 Y = ff.y[(usize)y * ff.lumaW + x];
 										const int32 U = ff.cb[(usize)(y / 2) * ff.chromaW + (x / 2)];
 										const int32 V = ff.cr[(usize)(y / 2) * ff.chromaW + (x / 2)];
-										YuvVersRgba(coefs, Y, U, V, o + ((usize)y * (usize)w + (usize)x) * 4);
+										YuvToRgba(coefs, Y, U, V, o + ((usize)y * (usize)w + (usize)x) * 4);
 										// Avant le 14/12 (V1), BT.601 en dur ; gardé pour mémoire (la table rend les mêmes
 										// entiers pour BT.601) : C = Y - 16, D = U - 128, E = V - 128 ;
 										// pleine plage : R = (256 Y + 359 E + 128) >> 8, G = (256 Y - 88 D - 183 E + 128) >> 8,
@@ -2668,19 +2668,19 @@ namespace nkentseu {
 						// Avant : BT.601 plage limitée en dur, sur un seul fil ; les VP9 du navigateur (BT.709 pleine
 						// plage) sortaient le rouge 200,40,40 en 195,10,29 et le gris 24 en 9. Maintenant par BANDES
 						// de lignes comme H.264 (lignes de sortie disjointes : bit-exact, déterministe).
-						// Contre-épreuves : sMutationCouleurs == 1 force le BT.601, == 2 la plage limitée.
+						// Contre-épreuves : sColorsMutation == 1 force le BT.601, == 2 la plage limitée.
 						out.width = w;
 						out.height = h;
 						out.rgba.Resize((uint64)w * (uint64)h * 4u);
 						uint8 *o = out.rgba.Data();
 						{
 							const Vp9Unit &uc = vp9Units[(uint64)targetUnit];
-							const bool pleinePlage = uc.colorRangeFull && NkVideoReader::sMutationCouleurs != 2;
-							const MatriceYuv matrice =
-								NkVideoReader::sMutationCouleurs == 1 ? MatriceYuv::BT601 : MatriceDepuisVp9(uc.colorSpace);
-							const CoefsYuv &coefs = CoefsDe(matrice, pleinePlage);
-							info.matrice = NomMatrice(MatriceDepuisVp9(uc.colorSpace));
-							info.pleinePlage = uc.colorRangeFull;
+							const bool fullRange = uc.colorRangeFull && NkVideoReader::sColorsMutation != 2;
+							const YuvMatrix matrix =
+								NkVideoReader::sColorsMutation == 1 ? YuvMatrix::BT601 : MatrixFromVp9(uc.colorSpace);
+							const CoefsYuv &coefs = CoefsDe(matrix, fullRange);
+							info.matrix = MatrixName(MatrixFromVp9(uc.colorSpace));
+							info.fullRange = uc.colorRangeFull;
 							const int32 convThreads = NkHevcDecoder::GetThreadCount();
 							const int32 bandRows = 64;
 							const int32 nBands = (h + bandRows - 1) / bandRows;
@@ -2694,7 +2694,7 @@ namespace nkentseu {
 									const nk_uint8 *lv = im.v.Data() + (usize)(y >> 1) * (usize)im.uvStride;
 									uint8 *lo = o + (usize)y * (usize)w * 4u;
 									for (int32 x = 0; x < w; ++x)
-										YuvVersRgba(coefs, ly[x], lu[x >> 1], lv[x >> 1], lo + (usize)x * 4u);
+										YuvToRgba(coefs, ly[x], lu[x >> 1], lv[x >> 1], lo + (usize)x * 4u);
 								}
 							});
 						}
@@ -3370,33 +3370,33 @@ namespace nkentseu {
 		//    du carré R > 200, G < 60, B < 60 ; fond en (32,32), (32,300), (300,208) à 6 près par canal ;
 		//  - carré qui bouge de 8 px par image (gop 30, 12 images : 1 IDR + 11 P) : centre du carré à SA
 		//    position de chaque image R > 200, G < 60, B < 60 (les P sont bien appliquées).
-		int32 NkVideoReader::SelfTestH264(const char *dossier, NkString &rapport) {
+		int32 NkVideoReader::SelfTestH264(const char *folder, NkString &report) {
 			const int32 W = 320, H = 320;
-			const uint8 fondR = 20, fondG = 23, fondB = 31;
-			int32 echecs = 0;
-			auto critere = [&](bool ok, const NkString &texte) {
-				rapport += ok ? "  [ OK ] " : "  [ECHEC] ";
-				rapport += texte.CStr();
-				rapport += "\n";
+			const uint8 backgroundR = 20, backgroundG = 23, backgroundB = 31;
+			int32 failures = 0;
+			auto criterion = [&](bool ok, const NkString &text) {
+				report += ok ? "  [ OK ] " : "  [ECHEC] ";
+				report += text.CStr();
+				report += "\n";
 				if (!ok)
-					++echecs;
+					++failures;
 			};
 			// Une image source : fond (ou aplat rouge), carré rouge en (cx, 176) si cx >= 0.
-			auto source = [&](NkVector<nk_uint8> &rgb, bool aplat, int32 cx) {
+			auto source = [&](NkVector<nk_uint8> &rgb, bool flat, int32 cx) {
 				rgb.Resize((uint64)W * H * 3);
 				for (int32 y = 0; y < H; ++y)
 					for (int32 x = 0; x < W; ++x) {
-						const bool rouge = aplat || (cx >= 0 && x >= cx && x < cx + 64 && y >= 176 && y < 240);
+						const bool red = flat || (cx >= 0 && x >= cx && x < cx + 64 && y >= 176 && y < 240);
 						nk_uint8 *p = &rgb[((uint64)y * W + x) * 3];
-						p[0] = rouge ? 255 : fondR;
-						p[1] = rouge ? 0 : fondG;
-						p[2] = rouge ? 0 : fondB;
+						p[0] = red ? 255 : backgroundR;
+						p[1] = red ? 0 : backgroundG;
+						p[2] = red ? 0 : backgroundB;
 					}
 			};
 			struct Scenario {
-					const char *nom;
-					bool aplat;
-					int32 gop, images, pas; // pas : déplacement du carré par image (0 = fixe)
+					const char *name;
+					bool flat;
+					int32 gop, images, step; // pas : déplacement du carré par image (0 = fixe)
 			};
 			const Scenario sc[] = {
 				{"aplat_gop1", true, 1, 4, 0},
@@ -3405,88 +3405,88 @@ namespace nkentseu {
 				{"bouge_gop30", false, 30, 12, 8},
 			};
 			for (const Scenario &s : sc) {
-				const NkString chemin = NkString::Format("%s%snkvideoreader_h264_%s.mp4", dossier ? dossier : "",
-														 dossier ? "/" : "", s.nom);
-				auto xCarre = [&](int32 f) { return s.aplat ? -1 : (s.pas ? 16 + s.pas * f : 128); };
+				const NkString path = NkString::Format("%s%snkvideoreader_h264_%s.mp4", folder ? folder : "",
+														 folder ? "/" : "", s.name);
+				auto xSquare = [&](int32 f) { return s.flat ? -1 : (s.step ? 16 + s.step * f : 128); };
 				{
 					NkH264Encoder enc;
-					enc.tranches = 4; // plusieurs tranches par image : c'est ce que le lecteur ratait
-					if (!enc.Open(chemin.CStr(), W, H, 30, 1, 18, s.gop)) {
-						critere(false, NkString::Format("%s : ouverture de l'encodeur", s.nom));
+					enc.slices = 4; // plusieurs tranches par image : c'est ce que le lecteur ratait
+					if (!enc.Open(path.CStr(), W, H, 30, 1, 18, s.gop)) {
+						criterion(false, NkString::Format("%s : ouverture de l'encodeur", s.name));
 						continue;
 					}
 					NkVector<nk_uint8> rgb;
 					for (int32 f = 0; f < s.images; ++f) {
-						source(rgb, s.aplat, xCarre(f));
+						source(rgb, s.flat, xSquare(f));
 						enc.WriteFrame(rgb.Data(), NkVideoInputFormat::RGB24);
 					}
 					enc.Close();
 				}
 				NkVideoReader rd;
-				if (!rd.Open(chemin.CStr())) {
-					critere(false, NkString::Format("%s : %s ne s'ouvre pas", s.nom, chemin.CStr()));
+				if (!rd.Open(path.CStr())) {
+					criterion(false, NkString::Format("%s : %s ne s'ouvre pas", s.name, path.CStr()));
 					continue;
 				}
 				NkVideoFrame fr;
 				NkVector<nk_uint8> rgb;
-				int32 lues = 0, tailleFausse = 0, ecartTrop = 0, rougeManque = 0, fondFaux = 0;
-				double pireEcart = 0.0;
+				int32 framesRead = 0, wrongSize = 0, deviationTooLarge = 0, redMissing = 0, backgroundWrong = 0;
+				double worstDeviation = 0.0;
 				NkString detail;
 				while (rd.ReadFrame(fr)) {
-					const int32 f = lues++;
+					const int32 f = framesRead++;
 					if (fr.width != W || fr.height != H || fr.rgba.Size() != (uint64)W * H * 4) {
-						++tailleFausse;
+						++wrongSize;
 						continue;
 					}
-					source(rgb, s.aplat, xCarre(f));
-					double somme = 0.0;
+					source(rgb, s.flat, xSquare(f));
+					double sum = 0.0;
 					for (int32 i = 0; i < W * H; ++i)
 						for (int32 k = 0; k < 3; ++k) {
 							const int32 d = (int32)fr.rgba[(uint64)i * 4 + k] - (int32)rgb[(uint64)i * 3 + k];
-							somme += (double)(d < 0 ? -d : d);
+							sum += (double)(d < 0 ? -d : d);
 						}
-					const double ecart = somme / (double)(W * H * 3);
-					if (ecart > pireEcart)
-						pireEcart = ecart;
-					if (ecart > 3.0)
-						++ecartTrop;
+					const double deviation = sum / (double)(W * H * 3);
+					if (deviation > worstDeviation)
+						worstDeviation = deviation;
+					if (deviation > 3.0)
+						++deviationTooLarge;
 					auto px = [&](int32 x, int32 y, int32 k) -> int32 { return fr.rgba[((uint64)y * W + x) * 4 + k]; };
-					auto estRouge = [&](int32 x, int32 y) {
-						return s.aplat ? (px(x, y, 0) >= 235 && px(x, y, 1) <= 20 && px(x, y, 2) <= 20)
+					auto isRed = [&](int32 x, int32 y) {
+						return s.flat ? (px(x, y, 0) >= 235 && px(x, y, 1) <= 20 && px(x, y, 2) <= 20)
 									   : (px(x, y, 0) > 200 && px(x, y, 1) < 60 && px(x, y, 2) < 60);
 					};
-					auto estFond = [&](int32 x, int32 y) {
-						auto pres = [](int32 a, int32 b) { return (a - b <= 6) && (b - a <= 6); };
-						return pres(px(x, y, 0), fondR) && pres(px(x, y, 1), fondG) && pres(px(x, y, 2), fondB);
+					auto isBackground = [&](int32 x, int32 y) {
+						auto isNear = [](int32 a, int32 b) { return (a - b <= 6) && (b - a <= 6); };
+						return isNear(px(x, y, 0), backgroundR) && isNear(px(x, y, 1), backgroundG) && isNear(px(x, y, 2), backgroundB);
 					};
-					const int32 cx = xCarre(f);
-					const int32 rx = s.aplat ? W / 2 : cx + 32, ry = s.aplat ? H / 2 : 208;
-					bool rougeOk = estRouge(rx, ry);
-					if (s.aplat)
-						rougeOk = rougeOk && estRouge(4, 4) && estRouge(W - 5, H - 5) && estRouge(4, H - 5);
-					if (!rougeOk) {
-						++rougeManque;
+					const int32 cx = xSquare(f);
+					const int32 rx = s.flat ? W / 2 : cx + 32, ry = s.flat ? H / 2 : 208;
+					bool redOk = isRed(rx, ry);
+					if (s.flat)
+						redOk = redOk && isRed(4, 4) && isRed(W - 5, H - 5) && isRed(4, H - 5);
+					if (!redOk) {
+						++redMissing;
 						if (detail.Empty())
 							detail = NkString::Format(" ; image %d, (%d,%d) = %d,%d,%d", (int)f, (int)rx, (int)ry,
 													  (int)px(rx, ry, 0), (int)px(rx, ry, 1), (int)px(rx, ry, 2));
 					}
-					if (!s.aplat && !s.pas && !(estFond(32, 32) && estFond(32, 300) && estFond(300, 208))) {
-						++fondFaux;
+					if (!s.flat && !s.step && !(isBackground(32, 32) && isBackground(32, 300) && isBackground(300, 208))) {
+						++backgroundWrong;
 						if (detail.Empty())
 							detail = NkString::Format(" ; image %d, fond (32,300) = %d,%d,%d", (int)f, (int)px(32, 300, 0),
 													  (int)px(32, 300, 1), (int)px(32, 300, 2));
 					}
 				}
-				critere(lues == s.images && tailleFausse == 0,
-						NkString::Format("%s : %d image(s) relue(s) sur %d, %d de taille fausse", s.nom, (int)lues,
-										 (int)s.images, (int)tailleFausse));
-				critere(lues > 0 && ecartTrop == 0, NkString::Format("%s : écart moyen <= 3,0 (pire %.2f, %d image(s) au-delà)",
-																	 s.nom, pireEcart, (int)ecartTrop));
-				critere(lues > 0 && rougeManque == 0 && fondFaux == 0,
-						NkString::Format("%s : rouge là où il doit (%d manque(s)), fond juste (%d faux)%s", s.nom,
-										 (int)rougeManque, (int)fondFaux, detail.CStr()));
+				criterion(framesRead == s.images && wrongSize == 0,
+						NkString::Format("%s : %d image(s) relue(s) sur %d, %d de taille fausse", s.name, (int)framesRead,
+										 (int)s.images, (int)wrongSize));
+				criterion(framesRead > 0 && deviationTooLarge == 0, NkString::Format("%s : écart moyen <= 3,0 (pire %.2f, %d image(s) au-delà)",
+																	 s.name, worstDeviation, (int)deviationTooLarge));
+				criterion(framesRead > 0 && redMissing == 0 && backgroundWrong == 0,
+						NkString::Format("%s : rouge là où il doit (%d manque(s)), fond juste (%d faux)%s", s.name,
+										 (int)redMissing, (int)backgroundWrong, detail.CStr()));
 			}
-			return echecs;
+			return failures;
 		}
 
 		// =============================================================================
@@ -3504,33 +3504,33 @@ namespace nkentseu {
 		// 6 niveaux près au plus ; l'ancien lecteur (BT.601 en dur) s'en écartait de 24 (H.264) et 30 (VP9).
 		// Critères par vidéo : elle s'ouvre ; la matrice et la plage lues sont celles du flux ; toutes ses images
 		// sont lues ; aux centres des 8 cases, la première et la dernière image sont à kTolerance près de la mire.
-		// Contre-épreuves : sMutationCouleurs = 1 (« video-bt601 ») et 2 (« video-plage-ignoree ») doivent
+		// Contre-épreuves : sColorsMutation = 1 (« video-bt601 ») et 2 (« video-plage-ignoree ») doivent
 		// faire rougir les critères de couleur.
 		// =============================================================================
-		int32 NkVideoReader::sMutationCouleurs = 0;
+		int32 NkVideoReader::sColorsMutation = 0;
 
-		int32 NkVideoReader::SelfTestCouleurs(const char *dossier, NkString &rapport) {
-			static const nk_uint8 kMire[8][3] = {{200, 40, 40},	 {40, 180, 60}, {40, 60, 200}, {220, 200, 40},
+		int32 NkVideoReader::SelfTestColors(const char *folder, NkString &report) {
+			static const nk_uint8 kTestPattern[8][3] = {{200, 40, 40},	 {40, 180, 60}, {40, 60, 200}, {220, 200, 40},
 												 {40, 190, 200}, {200, 50, 190}, {24, 24, 24},  {230, 230, 230}};
-			const int32 kCase = 48, kLargeur = 192, kHauteur = 96;
+			const int32 kCase = 48, kWidth = 192, kHeight = 96;
 			const int32 kTolerance = 8;
 			struct Media {
-					const char *fichier;
-					const char *matrice;
-					bool pleinePlage;
+					const char *file;
+					const char *matrix;
+					bool fullRange;
 					int32 images;
 			};
 			static const Media kMedias[2] = {{"couleurs_bt709_vp9.webm", "bt709", true, 40},
 											 {"couleurs_bt709_h264.mp4", "bt709", false, 30}};
-			int32 echecs = 0;
-			auto critere = [&](bool ok, const NkString &texte) {
-				rapport += ok ? "  [ OK ] " : "  [ECHEC] ";
-				rapport += texte.CStr();
-				rapport += "\n";
+			int32 failures = 0;
+			auto criterion = [&](bool ok, const NkString &text) {
+				report += ok ? "  [ OK ] " : "  [ECHEC] ";
+				report += text.CStr();
+				report += "\n";
 				if (!ok)
-					++echecs;
+					++failures;
 			};
-			auto memes = [](const char *a, const char *b) {
+			auto same = [](const char *a, const char *b) {
 				if (a == nullptr || b == nullptr)
 					return false;
 				while (*a != '\0' && *a == *b) {
@@ -3540,55 +3540,55 @@ namespace nkentseu {
 				return *a == *b;
 			};
 			for (const Media &m : kMedias) {
-				const NkString chemin =
-					NkString::Format("%s%s%s", dossier ? dossier : "", dossier ? "/" : "", m.fichier);
+				const NkString path =
+					NkString::Format("%s%s%s", folder ? folder : "", folder ? "/" : "", m.file);
 				NkVideoReader rd;
-				if (!rd.Open(chemin.CStr())) {
-					critere(false, NkString::Format("%s : ne s'ouvre pas (%s)", m.fichier, chemin.CStr()));
+				if (!rd.Open(path.CStr())) {
+					criterion(false, NkString::Format("%s : ne s'ouvre pas (%s)", m.file, path.CStr()));
 					continue;
 				}
 				const NkVideoReaderInfo &in = rd.Info();
-				critere(memes(in.matrice, m.matrice) && in.pleinePlage == m.pleinePlage,
-						NkString::Format("%s : couleur du flux lue %s, %s plage (attendu %s, %s plage)", m.fichier,
-										 in.matrice ? in.matrice : "?", in.pleinePlage ? "pleine" : "limitée", m.matrice,
-										 m.pleinePlage ? "pleine" : "limitée"));
+				criterion(same(in.matrix, m.matrix) && in.fullRange == m.fullRange,
+						NkString::Format("%s : couleur du flux lue %s, %s plage (attendu %s, %s plage)", m.file,
+										 in.matrix ? in.matrix : "?", in.fullRange ? "pleine" : "limitée", m.matrix,
+										 m.fullRange ? "pleine" : "limitée"));
 				NkVideoFrame fr;
-				int32 lues = 0, tailleFausse = 0, pire = 0, pireCase = -1, pireImage = -1;
-				NkString pireDetail;
+				int32 framesRead = 0, wrongSize = 0, worst = 0, worstCase = -1, worstImage = -1;
+				NkString worstDetail;
 				while (rd.ReadFrame(fr)) {
-					const int32 f = lues++;
-					if (fr.width != kLargeur || fr.height != kHauteur) {
-						++tailleFausse;
+					const int32 f = framesRead++;
+					if (fr.width != kWidth || fr.height != kHeight) {
+						++wrongSize;
 						continue;
 					}
 					if (f != 0 && f != m.images - 1)
 						continue;
 					for (int32 c = 0; c < 8; ++c) {
 						const int32 x = (c % 4) * kCase + kCase / 2, y = (c / 4) * kCase + kCase / 2;
-						const nk_uint8 *px = &fr.rgba[((uint64)y * (uint64)kLargeur + (uint64)x) * 4u];
+						const nk_uint8 *px = &fr.rgba[((uint64)y * (uint64)kWidth + (uint64)x) * 4u];
 						for (int32 k = 0; k < 3; ++k) {
-							const int32 d = (int32)px[k] - (int32)kMire[c][k];
+							const int32 d = (int32)px[k] - (int32)kTestPattern[c][k];
 							const int32 a = d < 0 ? -d : d;
-							if (a > pire) {
-								pire = a;
-								pireCase = c;
-								pireImage = f;
-								pireDetail = NkString::Format("lu %d,%d,%d pour %d,%d,%d", (int)px[0], (int)px[1],
-															  (int)px[2], (int)kMire[c][0], (int)kMire[c][1],
-															  (int)kMire[c][2]);
+							if (a > worst) {
+								worst = a;
+								worstCase = c;
+								worstImage = f;
+								worstDetail = NkString::Format("lu %d,%d,%d pour %d,%d,%d", (int)px[0], (int)px[1],
+															  (int)px[2], (int)kTestPattern[c][0], (int)kTestPattern[c][1],
+															  (int)kTestPattern[c][2]);
 							}
 						}
 					}
 				}
-				critere(lues == m.images && tailleFausse == 0,
-						NkString::Format("%s : %d images lues sur %d, %d de taille fausse", m.fichier, (int)lues,
-										 (int)m.images, (int)tailleFausse));
-				critere(lues == m.images && pire <= kTolerance,
+				criterion(framesRead == m.images && wrongSize == 0,
+						NkString::Format("%s : %d images lues sur %d, %d de taille fausse", m.file, (int)framesRead,
+										 (int)m.images, (int)wrongSize));
+				criterion(framesRead == m.images && worst <= kTolerance,
 						NkString::Format("%s : centres des 8 cases à %d niveaux près (pire écart %d, case %d, image %d : %s)",
-										 m.fichier, (int)kTolerance, (int)pire, (int)pireCase, (int)pireImage,
-										 pireDetail.CStr()));
+										 m.file, (int)kTolerance, (int)worst, (int)worstCase, (int)worstImage,
+										 worstDetail.CStr()));
 			}
-			return echecs;
+			return failures;
 		}
 
 	} // namespace media

@@ -115,7 +115,7 @@ namespace nkentseu {
 	struct NkMesureResultat {
 			float64 moyI = 0, moyP = 0, maxP = 0, moyTout = 0, p95 = 0;
 			int64 octets = 0;
-			media::NkH264Encoder::Profil profil;
+			media::NkH264Encoder::Profile profil;
 			bool ok = false;
 	};
 
@@ -126,11 +126,11 @@ namespace nkentseu {
 		media::NkH264Encoder enc;
 		if (!enc.Open(chemin, NkMesureScene::W, NkMesureScene::H, 15, 1, qp, 30))
 			return R;
-		enc.rechercheExhaustive = exhaustive;
-		enc.mutationRechercheZero = rechercheZero;
-		enc.mutationPlansArrondi = plansArrondi;
-		enc.tranches = tranches;
-		enc.ActiverProfil(true);
+		enc.exhaustiveSearch = exhaustive;
+		enc.mutationZeroSearch = rechercheZero;
+		enc.mutationRoundedPlanes = plansArrondi;
+		enc.slices = tranches;
+		enc.EnableProfile(true);
 		if (recon)
 			(void)enc.EnableReconDump(recon);
 		NkVector<uint8> rgba;
@@ -146,7 +146,7 @@ namespace nkentseu {
 				return R;
 			ms.PushBack(NkChrono::Now().milliseconds - t0);
 		}
-		R.profil = enc.LireProfil();
+		R.profil = enc.ReadProfile();
 		enc.Close();
 		float64 sI = 0, sP = 0, s = 0;
 		int32 nI = 0, nP = 0;
@@ -180,7 +180,7 @@ namespace nkentseu {
 	}
 
 	inline void NkMesureDire(const char *nom, const NkMesureResultat &R, int32 images) {
-		const media::NkH264Encoder::Profil &p = R.profil;
+		const media::NkH264Encoder::Profile &p = R.profil;
 		const float64 nP = p.imagesP > 0 ? (float64)p.imagesP : 1.0;
 		NkPrintfOutput(
 			"[mesure-h264] %s : par image I %.1f ms, P %.1f ms (max %.1f), toutes %.1f ms, 95e centile %.1f ms\n", nom,
@@ -188,14 +188,14 @@ namespace nkentseu {
 		NkPrintfOutput(
 			"[mesure-h264] %s : par image P -> conversion %.1f, plans %.1f, essais P_Skip %.1f, mouvement %.1f, "
 			"residu %.1f, deblocage %.1f ms\n",
-			nom, p.conversionMs / (float64)images, p.plansMs / nP, p.sautMs / nP, p.mouvementMs / nP, p.residuMs / nP,
-			p.deblocageMs / (float64)images);
-		const int64 mb = p.mbCodes + p.mbSautes;
+			nom, p.conversionMs / (float64)images, p.plansMs / nP, p.skipMs / nP, p.motionMs / nP, p.residualMs / nP,
+			p.deblockingMs / (float64)images);
+		const int64 mb = p.mbCodes + p.mbSkipped;
 		NkPrintfOutput(
 			"[mesure-h264] %s : macroblocs P codes %lld / %lld, positions entieres par macrobloc code %.0f ; "
 			"%lld octets = %.0f kbit/s a 15 i/s\n",
 			nom, (long long)p.mbCodes, (long long)mb,
-			p.mbCodes ? (float64)p.positionsEntieres / (float64)p.mbCodes : 0.0, (long long)R.octets,
+			p.mbCodes ? (float64)p.integerPositions / (float64)p.mbCodes : 0.0, (long long)R.octets,
 			(float64)R.octets * 8.0 * 15.0 / (float64)images / 1000.0);
 	}
 

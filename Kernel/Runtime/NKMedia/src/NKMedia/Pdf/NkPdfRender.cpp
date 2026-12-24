@@ -87,7 +87,7 @@ namespace nkentseu {
 						// l'interessait). Il en releve desormais le /MCID au passage :
 						// c'est le seul endroit ou le contenu du dictionnaire est encore
 						// sous la main, et cela evite d'ecrire un second analyseur.
-						int32 DernierMcid() const { return mDernierMcid; }
+						int32 LastMcid() const { return mLastMcid; }
 
 						Tok Next() {
 							Tok t;
@@ -156,7 +156,7 @@ namespace nkentseu {
 								// son operateur nous interesse a ce stade — MAIS on releve
 								// au vol son /MCID, qui rattache le texte qui suit a un
 								// noeud de l'arbre de structure.
-								const usize debutDict = mP;
+								const usize dictStart = mP;
 								int32 depth = 0;
 								while (mP + 1 < mB.Size()) {
 									if (mB[mP] == '<' && mB[mP + 1] == '<') {
@@ -173,7 +173,7 @@ namespace nkentseu {
 									}
 									++mP;
 								}
-								mDernierMcid = LireMcid(debutDict, mP);
+								mLastMcid = ReadMcid(dictStart, mP);
 								return Next();
 							}
 							if (c == '+' || c == '-' || c == '.' || (c >= '0' && c <= '9')) {
@@ -236,24 +236,24 @@ namespace nkentseu {
 						// litterale plutot qu'analyse complete du dictionnaire : on ne
 						// veut qu'un entier, et ecrire un second analyseur pour cela
 						// couterait plus cher que le gain.
-						int32 LireMcid(usize deb, usize fin) const {
-							static const char kCle[] = "/MCID";
+						int32 ReadMcid(usize deb, usize end) const {
+							static const char kKey[] = "/MCID";
 							const usize n = 5;
-							if (fin > mB.Size())
-								fin = mB.Size();
-							for (usize i = deb; i + n < fin; ++i) {
+							if (end > mB.Size())
+								end = mB.Size();
+							for (usize i = deb; i + n < end; ++i) {
 								usize k = 0;
-								while (k < n && mB[i + k] == static_cast<uint8>(kCle[k]))
+								while (k < n && mB[i + k] == static_cast<uint8>(kKey[k]))
 									++k;
 								if (k != n)
 									continue;
 								usize j = i + n;
-								while (j < fin && IsWsC(mB[j]))
+								while (j < end && IsWsC(mB[j]))
 									++j;
-								if (j >= fin || mB[j] < '0' || mB[j] > '9')
+								if (j >= end || mB[j] < '0' || mB[j] > '9')
 									return -1; // « /MCID » sans entier : on ne devine pas
 								int32 v = 0;
-								while (j < fin && mB[j] >= '0' && mB[j] <= '9') {
+								while (j < end && mB[j] >= '0' && mB[j] <= '9') {
 									// Garde-fou : un entier demesure d'un fichier forge
 									// ne doit pas deborder silencieusement.
 									if (v > 1000000)
@@ -268,7 +268,7 @@ namespace nkentseu {
 
 						const NkVector<uint8> &mB;
 						usize mP = 0;
-						int32 mDernierMcid = -1;
+						int32 mLastMcid = -1;
 				};
 
 				// Decode une chaine litterale PDF (echappements) ou hexadecimale.
@@ -510,7 +510,7 @@ namespace nkentseu {
 				// flux : un bloc laisse ouvert par un fichier malforme ne peut donc
 				// pas fuiter sur le contenu de la page suivante, ni sur celui qui
 				// appelle ce formulaire.
-				NkVector<int32> mcidPile;
+				NkVector<int32> mcidStack;
 
 				// Tableau en cours (operateur TJ).
 				bool inArr = false;
@@ -829,14 +829,14 @@ namespace nkentseu {
 					//     la pile est locale a Run() et disparait avec lui.
 					// Profondeur bornee : un flux forge pourrait empiler sans fin.
 					if (OpIs(t, "BDC") || OpIs(t, "BMC")) {
-						if (mcidPile.Size() < 256u)
-							mcidPile.PushBack(OpIs(t, "BDC") ? lex.DernierMcid() : -1);
+						if (mcidStack.Size() < 256u)
+							mcidStack.PushBack(OpIs(t, "BDC") ? lex.LastMcid() : -1);
 						clear();
 						continue;
 					}
 					if (OpIs(t, "EMC")) {
-						if (!mcidPile.Empty())
-							mcidPile.PopBack();
+						if (!mcidStack.Empty())
+							mcidStack.PopBack();
 						else
 							Note("EMC sans BDC (fichier malforme)");
 						clear();
@@ -866,8 +866,8 @@ namespace nkentseu {
 							// nous ne savons pas lire » (notre defaut, reparable).
 							// Sans ce comptage, les deux se presentent a l'identique :
 							// du texte vide.
-							if (mGs.font->AvaitToUnicode()) {
-								++mStats.tuDeclaree;
+							if (mGs.font->HadToUnicode()) {
+								++mStats.tuDeclared;
 								if (mGs.font->HasToUnicode())
 									++mStats.tuLue;
 							}
@@ -1008,7 +1008,7 @@ namespace nkentseu {
 										// Bloc marque courant : le sommet de la pile. -1
 										// hors de tout bloc, ce qui est le cas de la
 										// grande majorite des documents non balises.
-										it.mcid = mcidPile.Empty() ? -1 : mcidPile[mcidPile.Size() - 1];
+										it.mcid = mcidStack.Empty() ? -1 : mcidStack[mcidStack.Size() - 1];
 										// Sonde non biaisee : le couple (code demande, table)
 										// est releve ICI, sur la police effectivement
 										// interrogee, au moment ou elle echoue. Les codes
@@ -1017,16 +1017,16 @@ namespace nkentseu {
 										// firstCodes/LastFont, qui comparait deux polices
 										// potentiellement differentes.
 										if (it.text.Size() == 0 && f->HasToUnicode() &&
-											mStats.nSondeCodes < 6 &&
-											(mStats.sondeFont == nullptr || mStats.sondeFont == f)) {
-											mStats.sondeFont = f;
-											mStats.sondeCodes[mStats.nSondeCodes++] = code;
-											if (mStats.nSondeTable == 0) {
-												mStats.sondeEntrees = static_cast<int32>(f->NbEntreesUni());
-												for (nk_size k = 0; k < 6 && k < f->NbEntreesUni(); ++k)
-													mStats.sondeTable[mStats.nSondeTable++] = f->CodeUniAt(k);
-												mStats.sondeTwoByte = f->IsTwoByte();
-												mStats.sondeFontName = f->BaseFont();
+											mStats.nProbeCodes < 6 &&
+											(mStats.probeFont == nullptr || mStats.probeFont == f)) {
+											mStats.probeFont = f;
+											mStats.probeCodes[mStats.nProbeCodes++] = code;
+											if (mStats.nProbeTable == 0) {
+												mStats.probeEntries = static_cast<int32>(f->UniEntryCount());
+												for (nk_size k = 0; k < 6 && k < f->UniEntryCount(); ++k)
+													mStats.probeTable[mStats.nProbeTable++] = f->CodeUniAt(k);
+												mStats.probeTwoByte = f->IsTwoByte();
+												mStats.probeFontName = f->BaseFont();
 											}
 										}
 										if (it.w > 0.f && it.h > 0.f && mText.Size() < 200000u)

@@ -25,12 +25,12 @@ namespace nkentseu {
 			 *        pixels du canevas (pour séparer ensuite le texte en colonnes).
 			 * @ingroup MediaModule
 			 */
-			struct NkPdfPageColonnes {
-					bool multiColonnes = false;
+			struct NkPdfPageColumns {
+					bool multiColumn = false;
 					// Abscisse du milieu de la gouttiere, en pixels du canevas.
 					// Sert ensuite a SEPARER le texte en colonnes.
-					float32 gouttiereX = 0.f;
-					float32 gouttiereLargeur = 0.f;
+					float32 gutterX = 0.f;
+					float32 gutterWidth = 0.f;
 			};
 
 			/**
@@ -38,11 +38,11 @@ namespace nkentseu {
 			 *        caractère médiane.
 			 * @ingroup MediaModule
 			 */
-			struct NkPdfDocColonnes {
-					int32 pagesAnalysees = 0;	// pages portant assez de texte pour juger
-					int32 pagesMultiColonnes = 0;
-					bool multiColonnes = false; // verdict global (voir le seuil)
-					float32 hauteurMediane = 0.f; // hauteur de caractere mediane, unite de reference
+			struct NkPdfDocColumns {
+					int32 pagesAnalyzed = 0;	// pages portant assez de texte pour juger
+					int32 multiColumnPages = 0;
+					bool multiColumn = false; // verdict global (voir le seuil)
+					float32 medianHeight = 0.f; // hauteur de caractere mediane, unite de reference
 			};
 
 			// Analyse UNE page. `items` vient de `NkPdfRenderer::TextItems()`.
@@ -62,7 +62,7 @@ namespace nkentseu {
 			 * @note Les seuils sont en hauteurs de caractère médianes, jamais en points : un A4 à 72 ppp et à 300 ppp
 			 *       doivent donner le même verdict.
 			 */
-			NkPdfPageColonnes NkPdfAnalyserColonnesPage(const NkVector<NkPdfRenderer::TextItem> &items);
+			NkPdfPageColumns NkPdfAnalyzePageColumns(const NkVector<NkPdfRenderer::TextItem> &items);
 
 			// Part des pages multi-colonnes au-dela de laquelle le DOCUMENT est
 			// declare multi-colonnes. 30 % : un article scientifique a deux
@@ -70,15 +70,15 @@ namespace nkentseu {
 			// a une colonne peut porter une ou deux pages d'index ou de tableau
 			// qui ressemblent a des colonnes. Le seuil separe les deux sans
 			// exiger l'unanimite, qu'une seule page de garde suffirait a briser.
-			static const double kNkPdfSeuilPagesColonnes = 0.30;
+			static const double kNkPdfColumnPagesThreshold = 0.30;
 
 			/**
-			 * @brief Analyse un document entier : rend chaque page à 72 ppp et la juge par NkPdfAnalyserColonnesPage.
+			 * @brief Analyse un document entier : rend chaque page à 72 ppp et la juge par NkPdfAnalyzePageColumns.
 			 * @param doc Le document, déjà ouvert.
 			 * @return Le verdict ; une page qui ne se rend pas ou porte moins de 100 morceaux de texte ne compte pas.
-			 *         Le document est à colonnes si au moins kNkPdfSeuilPagesColonnes (30 %) des pages jugées le sont.
+			 *         Le document est à colonnes si au moins kNkPdfColumnPagesThreshold (30 %) des pages jugées le sont.
 			 */
-			NkPdfDocColonnes NkPdfDetecterColonnes(NkPdfDoc &doc);
+			NkPdfDocColumns NkPdfDetectColumns(NkPdfDoc &doc);
 
 		} // namespace pdf
 	} // namespace media

@@ -58,19 +58,19 @@ namespace nkentseu {
 				 * @brief Le facteur d'échelle retenu pour la dernière trame codée.
 				 * @return Ce facteur.
 				 */
-				int32 DernierFacteur() const {
-					return mDernierFacteur;
+				int32 LastFactor() const {
+					return mLastFactor;
 				}
 				// (bancs) contre-epreuve : la MDCT sans le facteur 2 de la norme (le son sort a moitie).
-				bool mutationSansFacteurDeux = false;
+				bool mutationWithoutFactorTwo = false;
 
 			private:
-				bool mOuvert = false;
+				bool mOpen = false;
 				int32 mSfIndex = 4;
 				int32 mBudget = 0; ///< bits par trame
 				int32 mMaxSfb = 0;
 				const uint16 *mSwb = nullptr;
-				int32 mDernierFacteur = 0;
+				int32 mLastFactor = 0;
 				float32 mM[1024], mS[1024];
 				int32 mQ[1024];
 		};
