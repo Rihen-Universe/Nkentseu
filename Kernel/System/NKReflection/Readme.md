@@ -8,6 +8,71 @@
 
 ---
 
+## En bref (24/12/2026)
+
+**Rôle.** La réflexion de Nkentseu : décrire à l'exécution les types (`NkType`), les classes (`NkClass`), leurs
+propriétés (`NkProperty`) et leurs méthodes (`NkMethod`), les retrouver par leur nom dans le registre global
+(`NkRegistry`), et lire ou écrire une valeur sans connaître son type (`NkReflectVariant`). Les énumérations ont leur
+descripteur (`NkEnumDescriptor`) et les conteneurs `NkVector<T>` leur vue sans type (`NkContainerDescriptor`).
+L'inspecteur (`NkInspector`) et la réflexion des types mathématiques (`NkMathReflect.h`) s'appuient dessus.
+
+**Dépendances.** `NKCore`, `NKPlatform`, `NKMemory`, `NKContainers`, `NKThreading`, `NKLogger` (déclarées dans
+`NKReflection.jenga`). `NkMathReflect.h` demande en plus `NKMath` (non déclaré dans le module : à n'inclure que dans
+un projet qui l'a). Construction par Jenga depuis la racine.
+
+**Exemple** (compilé avec les drapeaux du module, lié aux bibliothèques et exécuté : code 0 ; la contre-épreuve qui
+attend 41 au lieu de 40 rend 1) :
+
+```cpp
+#include <new>                        // placement new, fourni d'ordinaire par pch/pch.h
+#include "NKReflection/NkRegistry.h"
+#include "NKReflection/NkReflectVariant.h"
+
+using namespace nkentseu;
+using namespace nkentseu::reflection;
+
+// Une classe reflechie : la macro ajoute GetStaticClass(), chaque propriete est declaree apres son champ.
+NKENTSEU_DISABLE_WARNING_PUSH
+NKENTSEU_DISABLE_WARNING_CLANG("-Winvalid-offsetof")
+class Monster {
+		NKENTSEU_REFLECT_CLASS(Monster)
+	public:
+		nk_int32 health;
+		NKENTSEU_REFLECT_PROPERTY(health)
+	public:
+		nk_float32 speed;
+		NKENTSEU_REFLECT_PROPERTY(speed)
+};
+NKENTSEU_DISABLE_WARNING_POP
+
+// Enregistrement dans le registre global, avant main().
+NKENTSEU_REGISTER_CLASS(Monster)
+
+int main() {
+    Monster m;
+    m.health = 100;
+    m.speed = 3.5f;
+
+    // Retrouver la classe par son nom, puis lire et ecrire un champ sans connaitre le type Monster.
+    const NkClass *cls = NkRegistry::Get().FindClass("Monster");
+    const NkProperty *health = cls ? cls->GetProperty("health") : nullptr;
+    if (!health) return 1;
+
+    NkReflectVariant before = health->GetValueGeneric(&m);              // lecture type-erased
+    health->SetValueGeneric(&m, NkReflectVariant::From<nk_int32>(40));  // ecriture type-erased
+
+    return (cls->GetPropertyCount() == 2 && before.ToInt64() == 100 && m.health == 40) ? 0 : 1;
+}
+```
+
+**Noms en anglais.** Les noms des sources du module étaient déjà en anglais ; seuls les bancs (`tests/`) avaient des
+noms français, renommés (`HealthBench`, `Heal`, `Offset`, `expectedChar`, noms des cas de `TEST_CASE`...). La table est
+`Tools/EnglishNaming/rename_table.tsv`. Les fichiers de `tests/genere/` sont écrits par le générateur de réflexion :
+ils gardent leurs noms (`Vie`, `Soigner`). Les noms de fichiers des bancs (`test_methode_de_classe.cpp`...) restent,
+en attendant la table des fichiers.
+
+---
+
 ## 🎯 Table des Matières
 
 1. [Présentation](#-présentation)
