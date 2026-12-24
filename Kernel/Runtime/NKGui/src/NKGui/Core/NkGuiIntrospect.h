@@ -69,6 +69,10 @@ namespace nkentseu {
 		// permettre de dire « j'attendais un menu, j'ai trouve un bouton », pas
 		// de reconstituer l'arbre d'appel. Une nature de plus se paie en
 		// instrumentation dans NkGuiWidgets.cpp — on n'en ajoute que sur besoin.
+		/**
+		 * @brief Nature d'un contrôle noté par l'introspection (fenêtre, panneau, bouton, case...).
+		 * @note `Count` sert aussi de « toute nature » dans NkGuiIntrospectTrouver.
+		 */
 		enum class NkGuiNature : uint8 {
 			Inconnu = 0,
 			Fenetre,	///< Begin/End (fenetre flottante ou ancree)
@@ -107,6 +111,10 @@ namespace nkentseu {
 		// cochee — c'est meme le cas interessant). Seuls des FAITS POSITIFS sont
 		// poses : l'absence de NK_GUI_ETAT_GRISE veut dire « actif », et il n'y a
 		// donc qu'une source de verite par etat.
+		/**
+		 * @brief Drapeaux d'état d'une note (NK_GUI_ETAT_*), combinés par OU ; l'absence d'un drapeau vaut l'état
+		 * contraire.
+		 */
 		enum : uint16 {
 			NK_GUI_ETAT_AUCUN = 0,
 			NK_GUI_ETAT_GRISE = 1u << 0,	  ///< non interactif (exige par le critere C3)
@@ -140,6 +148,12 @@ namespace nkentseu {
 		// ⚠️ TAILLES FIXES, PAS DE NkString : une note se copie, se compare et
 		//    ne provoque aucune allocation apres la premiere trame. NKGui est
 		//    zero-STL et le reste.
+		/**
+		 * @brief Une note : un contrôle soumis pendant l'image, avec sa nature, son id, son rectangle, ses états et
+		 * ses textes.
+		 * @note Tailles fixes, sans NkString : une note se copie et se compare sans allocation après la première
+		 *       image.
+		 */
 		struct NkGuiNote {
 				static constexpr int32 LibelleMax = 64;
 				static constexpr int32 AnnexeMax = 32;
@@ -165,6 +179,10 @@ namespace nkentseu {
 		};
 
 		// Le releve d'UNE trame. Vit dans NkGuiContext.
+		/**
+		 * @brief Le relevé d'une image : les notes de tous les contrôles soumis ; il vit dans NkGuiContext.
+		 * @note Plafond dur : `perdues` compte les notes qui n'ont pas tenu, et l'en-tête du relevé l'annonce.
+		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiIntrospect {
 				/// Plafond dur. ⚠️ IL SE DIT : `perdues` compte ce qui n'a pas
 				/// tenu, et l'en-tete du releve l'annonce. Un releve tronque en
@@ -178,73 +196,142 @@ namespace nkentseu {
 		};
 
 		// ── Activation ────────────────────────────────────────────────────────
+		/**
+		 * @brief Allume ou éteint l'introspection du contexte.
+		 * @param ctx Le contexte NKGui.
+		 * @param actif Vrai pour noter les contrôles des images suivantes.
+		 */
 		NKENTSEU_NKGUI_API void NkGuiIntrospectActiver(NkGuiContext &ctx, bool actif) noexcept;
+		/**
+		 * @brief Indique si l'introspection du contexte est allumée.
+		 * @param ctx Le contexte NKGui.
+		 * @return Vrai si elle est allumée.
+		 */
 		NKENTSEU_NKGUI_API bool NkGuiIntrospectActif(const NkGuiContext &ctx) noexcept;
 
 		// ── Depot d'une note (appele par les widgets) ─────────────────────────
 		// Sans frais quand l'introspection est eteinte : un test de booleen.
 		// `rect` est pris TEL QUEL — degenere ou hors-vue, il est note et
 		// marque, jamais filtre (critere C2).
+		/**
+		 * @brief Dépose la note d'un contrôle soumis (appelé par les widgets).
+		 * @param ctx Le contexte NKGui.
+		 * @param nature La nature du contrôle.
+		 * @param id L'id du contrôle.
+		 * @param libelle Le libellé affiché, copié et tronqué à NkGuiNote::LibelleMax - 1 octets.
+		 * @param rect Le rectangle du contrôle, pris tel quel : dégénéré ou hors vue, il est noté et marqué, jamais
+		 *        filtré.
+		 * @param etats Les drapeaux NK_GUI_ETAT_* posés.
+		 * @param annexe Texte annexe (raccourci, valeur affichée) ; nul : aucun.
+		 * @note Sans frais quand l'introspection est éteinte : un test de booléen.
+		 */
 		NKENTSEU_NKGUI_API void NkGuiNoter(NkGuiContext &ctx, NkGuiNature nature, NkGuiId id, const char *libelle,
 										   const NkRect &rect, uint16 etats, const char *annexe = nullptr) noexcept;
 
-		/// Publie QUATRE NOMBRES qui ne sont pas une geometrie (nature `Mesure`).
-		/// Aucun jugement geometrique n'est porte sur eux : ni « vide », ni
-		/// « hors-vue ». Sert a ce qu'une application expose un etat interne
-		/// qu'aucun banc ne peut atteindre autrement — le zoom et le deplacement
-		/// d'une toile, par exemple, qui vivent dans `OnUI`.
+		/**
+		 * @brief Publie QUATRE NOMBRES qui ne sont pas une geometrie (nature `Mesure`).
+		 * Aucun jugement geometrique n'est porte sur eux : ni « vide », ni
+		 * « hors-vue ». Sert a ce qu'une application expose un etat interne
+		 * qu'aucun banc ne peut atteindre autrement — le zoom et le deplacement
+		 * d'une toile, par exemple, qui vivent dans `OnUI`.
+		 * @param ctx Le contexte NKGui.
+		 * @param cle La clé stable de la mesure.
+		 * @param a Premier nombre.
+		 * @param b Deuxième nombre.
+		 * @param c Troisième nombre.
+		 * @param d Quatrième nombre.
+		 */
 		NKENTSEU_NKGUI_API void NkGuiNoterMesure(NkGuiContext &ctx, const char *cle, float32 a, float32 b,
 												 float32 c, float32 d) noexcept;
 
-		/// Donne une CLE STABLE a la DERNIERE note enregistree.
-		/// ⚠️ A APPELER JUSTE APRES LE WIDGET, et le contrat est exactement
-		///    celui que `ctx.lastItemRect` impose deja : c'est la derniere note
-		///    posee qui est nommee. Un widget composite qui en pose plusieurs
-		///    verrait sa DERNIERE nommee, pas la premiere.
-		/// ⚠️ ELLE NE CREE PAS DE NOTE. C'est tout l'interet : l'ancien
-		///    `UiRects::Note` ajoutait une entree a lui, en parallele de celle du
-		///    widget — deux lignes pour un seul bouton, qui divergent des que
-		///    l'une des deux se corrige. Ici il n'y a qu'une note, avec deux noms.
+		/**
+		 * @brief Donne une CLE STABLE a la DERNIERE note enregistree.
+		 * ⚠️ A APPELER JUSTE APRES LE WIDGET, et le contrat est exactement
+		 *    celui que `ctx.lastItemRect` impose deja : c'est la derniere note
+		 *    posee qui est nommee. Un widget composite qui en pose plusieurs
+		 *    verrait sa DERNIERE nommee, pas la premiere.
+		 * ⚠️ ELLE NE CREE PAS DE NOTE. C'est tout l'interet : l'ancien
+		 *    `UiRects::Note` ajoutait une entree a lui, en parallele de celle du
+		 *    widget — deux lignes pour un seul bouton, qui divergent des que
+		 *    l'une des deux se corrige. Ici il n'y a qu'une note, avec deux noms.
+		 * @param ctx Le contexte NKGui.
+		 * @param cle La clé stable, copiée et tronquée à NkGuiNote::CleMax - 1 octets.
+		 */
 		NKENTSEU_NKGUI_API void NkGuiIntrospectCler(NkGuiContext &ctx, const char *cle) noexcept;
 
-		/// Premiere note portant cette CLE stable (≠ `NkGuiIntrospectTrouver`,
-		/// qui cherche par libelle affiche).
+		/**
+		 * @brief Premiere note portant cette CLE stable (≠ `NkGuiIntrospectTrouver`,
+		 * qui cherche par libelle affiche).
+		 * @param ctx Le contexte NKGui, après EndFrame.
+		 * @param cle La clé cherchée, comparée exactement.
+		 * @return La note, ou nul si aucune ne porte cette clé.
+		 */
 		NKENTSEU_NKGUI_API const NkGuiNote *NkGuiIntrospectTrouverCle(const NkGuiContext &ctx,
 																	  const char *cle) noexcept;
 
 		// ── Lecture (apres EndFrame) ──────────────────────────────────────────
+		/**
+		 * @brief Les notes de la dernière image, à lire après EndFrame.
+		 * @param ctx Le contexte NKGui.
+		 * @param nombre Reçoit le nombre de notes.
+		 * @return Le tableau des notes, possédé par le contexte et valable jusqu'à l'image suivante.
+		 */
 		NKENTSEU_NKGUI_API const NkGuiNote *NkGuiIntrospectNotes(const NkGuiContext &ctx, int32 &nombre) noexcept;
 
-		/// Premiere note dont le libelle est exactement `libelle` (et, si
-		/// `nature != Count`, de cette nature). nullptr si absente.
-		/// ⚠️ RENDRE nullptr N'EST PAS « le controle est cache » : c'est « aucun
-		///    controle de ce nom ne s'est soumis ». Un controle invisible, lui,
-		///    EST dans le releve avec NK_GUI_ETAT_VIDE ou NK_GUI_ETAT_HORS_VUE.
+		/**
+		 * @brief Premiere note dont le libelle est exactement `libelle` (et, si
+		 * `nature != Count`, de cette nature). nullptr si absente.
+		 * ⚠️ RENDRE nullptr N'EST PAS « le controle est cache » : c'est « aucun
+		 *    controle de ce nom ne s'est soumis ». Un controle invisible, lui,
+		 *    EST dans le releve avec NK_GUI_ETAT_VIDE ou NK_GUI_ETAT_HORS_VUE.
+		 * @param ctx Le contexte NKGui, après EndFrame.
+		 * @param libelle Le libellé cherché, comparé exactement.
+		 * @param nature La nature exigée ; NkGuiNature::Count : toute nature.
+		 * @return La première note trouvée, ou nul si aucun contrôle de ce nom ne s'est soumis.
+		 */
 		NKENTSEU_NKGUI_API const NkGuiNote *NkGuiIntrospectTrouver(const NkGuiContext &ctx, const char *libelle,
 																   NkGuiNature nature = NkGuiNature::Count) noexcept;
 
 		// ── Rendu texte ───────────────────────────────────────────────────────
+		/**
+		 * @brief Le nom texte d'une nature, pour le relevé.
+		 * @param nature La nature.
+		 * @return Une chaîne statique ; « inconnu » hors des natures connues.
+		 */
 		NKENTSEU_NKGUI_API const char *NkGuiNatureNom(NkGuiNature nature) noexcept;
 
-		/// Ecrit les etats poses sous forme « coche,grise » dans `buf`.
-		/// Aucun etat pose -> « normal ». Rend le nombre d'octets ecrits.
+		/**
+		 * @brief Ecrit les etats poses sous forme « coche,grise » dans `buf`.
+		 * Aucun etat pose -> « normal ». Rend le nombre d'octets ecrits.
+		 * @param etats Les drapeaux NK_GUI_ETAT_* posés.
+		 * @param buf Le tampon qui reçoit le texte, terminé par zéro.
+		 * @param capacite Taille du tampon, en octets ; 0 ou moins : rien n'est écrit.
+		 * @return Le nombre d'octets écrits, sans le zéro final.
+		 */
 		NKENTSEU_NKGUI_API int32 NkGuiEtatsTexte(uint16 etats, char *buf, int32 capacite) noexcept;
 
-		/// Ecrit le releve dans un fichier, une ligne par controle, precede d'un
-		/// en-tete qui COMPTE. Rend false si l'introspection est eteinte ou si
-		/// l'ecriture echoue.
-		///
-		/// ⚠️ ECRIT PAR fwrite, JAMAIS PAR UN FORMATEUR A MARQUEURS. Un libelle
-		///    contenant une accolade — un extrait de code, une regle CSS, un
-		///    JSON dans un champ — verrait son corps disparaitre en silence si
-		///    ce releve passait par NkFormat. La porte du depot le dit, et un
-		///    instrument de mesure est precisement le dernier endroit ou l'on
-		///    peut se permettre de perdre du texte.
-		///
-		/// ⚠️ N'ECRIT QUE SI LE CONTENU A CHANGE depuis le dernier appel : une
-		///    ecriture par trame saturerait le disque, et un fichier reecrit en
-		///    permanence est illisible par le script qui le lit au meme moment.
-		///    Passer `toujours = true` force l'ecriture (releve unique de banc).
+		/**
+		 * @brief Ecrit le releve dans un fichier, une ligne par controle, precede d'un
+		 * en-tete qui COMPTE. Rend false si l'introspection est eteinte ou si
+		 * l'ecriture echoue.
+		 *
+		 * ⚠️ ECRIT PAR fwrite, JAMAIS PAR UN FORMATEUR A MARQUEURS. Un libelle
+		 *    contenant une accolade — un extrait de code, une regle CSS, un
+		 *    JSON dans un champ — verrait son corps disparaitre en silence si
+		 *    ce releve passait par NkFormat. La porte du depot le dit, et un
+		 *    instrument de mesure est precisement le dernier endroit ou l'on
+		 *    peut se permettre de perdre du texte.
+		 *
+		 * ⚠️ N'ECRIT QUE SI LE CONTENU A CHANGE depuis le dernier appel : une
+		 *    ecriture par trame saturerait le disque, et un fichier reecrit en
+		 *    permanence est illisible par le script qui le lit au meme moment.
+		 *    Passer `toujours = true` force l'ecriture (releve unique de banc).
+		 * @param ctx Le contexte NKGui, après EndFrame.
+		 * @param chemin Le fichier à écrire.
+		 * @param toujours Vrai pour écrire même si le contenu n'a pas changé (relevé unique de banc).
+		 * @return Faux si l'introspection est éteinte ou si l'écriture échoue ; vrai sinon, y compris quand rien n'a
+		 *         changé.
+		 */
 		NKENTSEU_NKGUI_API bool NkGuiIntrospectEcrire(const NkGuiContext &ctx, const char *chemin,
 													  bool toujours = false) noexcept;
 

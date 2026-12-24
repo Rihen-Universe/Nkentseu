@@ -16,6 +16,11 @@
 namespace nkentseu {
 	namespace nkgui {
 
+		/**
+		 * @brief Police de NKGui : une face NKFont et son atlas alpha8, à téléverser par le dorsal sous un
+		 * identifiant stable.
+		 * @note Ni copiable ni affectable : l'atlas possède la face et les pixels.
+		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiFont {
 				NkFontAtlas atlas;			///< possède la texture + les glyphes
 				NkFont *face = nullptr;		///< face produite (détenue par l'atlas)
@@ -69,43 +74,95 @@ namespace nkentseu {
 				// extFallback=false : n'incorpore AUCUN repli externe (broad/CJK/emoji = plusieurs
 				// milliers de glyphes) — pour les polices MONOSPACE (code) : atlas minuscule =>
 				// reconstruction RAPIDE au zoom (l'interface, elle, garde les replis complets).
+				/**
+				 * @brief Charge une police embarquée à la taille donnée et construit l'atlas.
+				 * @param id La police embarquée à charger.
+				 * @param sizePx Taille de la police, en pixels.
+				 * @param extFallback Vrai : fusionne les polices de repli externes (NkSetFallbackFontPaths) ; faux :
+				 *        aucune, pour un atlas minuscule et vite reconstruit (polices à chasse fixe du code).
+				 * @return Vrai si l'atlas est construit et porte des pixels (`dirty` passe alors à vrai).
+				 * @note Rechargeable : l'atlas est vidé avant ; `texId` ne change pas.
+				 */
 				bool LoadEmbedded(NkEmbeddedFontId id, float32 sizePx, bool extFallback = true) noexcept;
 
 				// Charge une police depuis un fichier TTF/OTF (ex. police système Windows).
 				// Rechargeable : réinitialise l'atlas avant. Conserve `texId` (ré-upload).
+				/**
+				 * @brief Charge une police depuis un fichier TTF ou OTF et construit l'atlas.
+				 * @param path Chemin du fichier ; nul ou vide : échec.
+				 * @param sizePx Taille de la police, en pixels ; 16 si elle n'est pas positive.
+				 * @param extFallback Vrai : fusionne les polices de repli externes ; faux : aucune.
+				 * @return Vrai si l'atlas est construit et porte des pixels (`dirty` passe alors à vrai).
+				 * @note Rechargeable : l'atlas est vidé avant ; `texId` ne change pas, le dorsal téléverse de
+				 *       nouveau.
+				 */
 				bool LoadFromFile(const char *path, float32 sizePx, bool extFallback = true) noexcept;
 
+				/**
+				 * @brief La face NKFont chargée, possédée par l'atlas.
+				 * @return La face, ou nul si aucune police n'est chargée.
+				 */
 				const NkFont *Face() const noexcept {
 					return face;
 				}
 
+				/**
+				 * @brief L'identifiant de texture de l'atlas, stable d'un chargement à l'autre.
+				 * @return L'identifiant que le dorsal associe à la texture téléversée.
+				 */
 				uint32 TexId() const noexcept {
 					return texId;
 				}
 
+				/**
+				 * @brief Indique si une face est chargée.
+				 * @return Vrai si `Face()` n'est pas nul.
+				 */
 				bool Valid() const noexcept {
 					return face != nullptr;
 				}
 
+				/**
+				 * @brief Hauteur au-dessus de la ligne de base, en pixels.
+				 * @return L'ascendante de la face, ou 0 sans police.
+				 */
 				float32 Ascent() const noexcept {
 					return face ? face->ascent : 0.f;
 				}
 
+				/**
+				 * @brief Descendante de la face, en pixels : la valeur `NkFont::descent` telle quelle.
+				 * @return La descendante de la face, ou 0 sans police.
+				 */
 				float32 Descent() const noexcept {
 					return face ? face->descent : 0.f;
 				}
 
+				/**
+				 * @brief Avance d'une ligne à la suivante, en pixels.
+				 * @return L'interligne de la face, ou 0 sans police.
+				 */
 				float32 LineHeight() const noexcept {
 					return face ? face->lineAdvance : 0.f;
 				}
 
+				/**
+				 * @brief Mesure la largeur d'un texte UTF-8 terminé par zéro.
+				 * @param s Le texte ; nul rend 0.
+				 * @return La largeur en pixels, ou 0 sans police.
+				 */
 				float32 MeasureWidth(const char *s) const noexcept {
 					return (face && s) ? face->CalcTextSizeX(s) : 0.f;
 				}
 
-				/// Mesure la sous-chaine [s, end) — meme moteur, `CalcTextSizeX`
-				/// accepte deja une borne. Sert a la convention `##id` des
-				/// libelles : on mesure la partie AFFICHEE, jamais l'identifiant.
+				/**
+				 * @brief Mesure la sous-chaine [s, end) — meme moteur, `CalcTextSizeX`
+				 * accepte deja une borne. Sert a la convention `##id` des
+				 * libelles : on mesure la partie AFFICHEE, jamais l'identifiant.
+				 * @param s Début du texte UTF-8 ; nul rend 0.
+				 * @param end Fin exclue du texte.
+				 * @return La largeur en pixels de [s, end), ou 0 sans police.
+				 */
 				float32 MeasureWidth(const char *s, const char *end) const noexcept {
 					return (face && s) ? face->CalcTextSizeX(s, end) : 0.f;
 				}
@@ -118,6 +175,14 @@ namespace nkentseu {
 		//   emoji : emoji monochrome
 		// A poser par l'APPLICATION (ex. NKCode, depuis son dossier data/fonts) AVANT
 		// de charger les polices. Un chemin nullptr/vide = role desactive.
+		/**
+		 * @brief Pose les polices de repli externes, cherchées pour tout glyphe absent des polices principales.
+		 * @param broad Fichier de large couverture (latin étendu, grec, cyrillique, hébreu, arabe, symboles) ; nul ou
+		 *        vide : rôle désactivé.
+		 * @param cjk Fichier des idéogrammes chinois, japonais et coréens ; nul ou vide : rôle désactivé.
+		 * @param emoji Fichier des emoji monochromes ; nul ou vide : rôle désactivé.
+		 * @note À appeler par l'application AVANT de charger les polices.
+		 */
 		NKENTSEU_NKGUI_API void NkSetFallbackFontPaths(const char *broad, const char *cjk, const char *emoji) noexcept;
 
 		// ── (26/10) LES IDEOGRAMMES (CJK) A LA DEMANDE ─────────────────────────────
@@ -128,14 +193,38 @@ namespace nkentseu {
 		// (NkGuiPolicesAppliquerDemandes, appele en debut d'image par le rendu) : le texte s'affiche juste des
 		// l'image suivante. Le texte latin est rendu a l'identique (memes glyphes, meme rasterisation).
 		// `NK_POLICE_CJK=immediat` : l'ancien chemin (les ideogrammes des le chargement).
+		/**
+		 * @brief Choisit si les idéogrammes se chargent à la demande (premier texte affiché qui en porte) ou dès le
+		 * chargement.
+		 * @param aLaDemande Vrai : à la demande ; faux : dès le chargement (l'ancien chemin).
+		 * @note Sans cet appel, la variable NK_POLICE_CJK décide au premier usage (« immediat » : dès le chargement).
+		 */
 		NKENTSEU_NKGUI_API void NkSetCjkALaDemande(bool aLaDemande) noexcept;
+		/**
+		 * @brief Indique si les idéogrammes se chargent à la demande.
+		 * @return Vrai à la demande ; lu dans NK_POLICE_CJK au premier appel si NkSetCjkALaDemande n'a rien posé.
+		 */
 		NKENTSEU_NKGUI_API bool NkCjkALaDemande() noexcept;
-		/// Un texte va etre affiche avec `face` : s'il porte un ideogramme absent de la face, la police qui la possede
-		/// le demande. Cout : un passage sur les octets du texte, rien sans octet >= 0xE2.
+		/**
+		 * @brief Un texte va etre affiche avec `face` : s'il porte un ideogramme absent de la face, la police qui la possede
+		 * le demande. Cout : un passage sur les octets du texte, rien sans octet >= 0xE2.
+		 * @param face La face qui va afficher le texte.
+		 * @param debut Début du texte UTF-8.
+		 * @param fin Fin exclue du texte.
+		 */
 		NKENTSEU_NKGUI_API void NkGuiPolicesSignalerTexte(const NkFont *face, const char *debut, const char *fin) noexcept;
-		/// Refait les polices qui ont demande les ideogrammes ; `televerser` renvoie chaque atlas refait au GPU (meme
-		/// texId). Rend le nombre de polices refaites. A appeler hors d'une image (aucune face n'est en usage).
+		/**
+		 * @brief Refait les polices qui ont demande les ideogrammes ; `televerser` renvoie chaque atlas refait au GPU (meme
+		 * texId). Rend le nombre de polices refaites. A appeler hors d'une image (aucune face n'est en usage).
+		 */
 		using NkGuiTeleverserPolice = bool (*)(uint32 texId, const uint8 *pixels, int32 w, int32 h, void *user);
+		/**
+		 * @brief Refait, avec les idéogrammes, l'atlas des polices qui les ont demandés.
+		 * @param televerser Rappel qui renvoie chaque atlas refait au GPU sous le même `texId` ; nul : aucun envoi.
+		 * @param user Donnée passée telle quelle au rappel.
+		 * @return Le nombre de polices refaites, réussies ou non ; 0 sous la contre-épreuve NK_POLICE_CJK=sans-repli.
+		 * @note À appeler hors d'une image, quand aucune face n'est en usage.
+		 */
 		NKENTSEU_NKGUI_API uint32 NkGuiPolicesAppliquerDemandes(NkGuiTeleverserPolice televerser, void *user) noexcept;
 
 	} // namespace nkgui

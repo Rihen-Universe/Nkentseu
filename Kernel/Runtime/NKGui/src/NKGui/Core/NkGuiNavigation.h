@@ -48,33 +48,59 @@ namespace nkentseu {
 
 		struct NkGuiContext;
 
+		/**
+		 * @brief Direction demandée à la navigation au focus pour une image.
+		 * @ingroup NKGuiCore
+		 * @note `Aucune` : le focus reste où il est.
+		 */
 		enum class NkGuiNavDirection : uint8 { Aucune = 0, Haut, Bas, Gauche, Droite };
 
+		/**
+		 * @brief État de la navigation au focus (manette, flèches, télécommande), tenu par l'application.
+		 * @ingroup NKGuiCore
+		 * @note Éteinte par défaut (`actif` faux) : aucune application ne change de conduite sans l'allumer.
+		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiNavigation {
-				/// ⚠️ FAUX PAR DEFAUT : rien ne se passe tant qu'on ne l'allume pas.
+				/** @brief Navigation allumée. ⚠️ Faux par défaut : rien ne se passe tant qu'on ne l'allume pas. */
 				bool actif = false;
-				/// Le controle focalise (id de sa note), et son rectangle a
-				/// l'image d'avant. NKGUI_ID_NONE = aucun encore.
+				/** @brief Le contrôle focalisé (id de sa note dans l'introspection) ; NKGUI_ID_NONE = aucun encore. */
 				NkGuiId focus = NKGUI_ID_NONE;
+				/** @brief Rectangle du contrôle focalisé, relevé à l'image d'avant, en pixels de la vue. */
 				NkRect focusRect = {0.f, 0.f, 0.f, 0.f};
-				/// Le pointeur virtuel est-il pose ? Faux des que la souris bouge.
+				/** @brief Le pointeur virtuel est posé ; repasse à faux dès que la souris bouge. */
 				bool pilote = false;
-				/// Activation en cours : 0 rien, 1 viser, 2 appuyer, 3 relacher.
+				/** @brief Activation en cours : 0 rien, 1 viser, 2 appuyer, 3 relâcher (une étape par image). */
 				int32 phase = 0;
-				/// Annulation en cours : Echap pose une image, relache la suivante.
+				/** @brief Annulation en cours : Échap posé une image, relâché la suivante. */
 				bool echapPose = false;
 		};
 
-		/// Avance la navigation d'une image. A appeler AVANT BeginFrame.
-		/// Sans effet si `nav.actif` est faux.
+		/**
+		 * @brief Avance la navigation d'une image : déplace le focus, puis active ou annule.
+		 * @param ctx Le contexte NKGui ; la navigation agit par son `input` (pointeur virtuel, clic, Échap).
+		 * @param nav L'état de navigation de l'application, mis à jour.
+		 * @param direction La direction demandée (croix, stick ou flèches, avec la répétition voulue par l'application).
+		 * @param activer Vrai pour activer le contrôle focalisé (bouton Sud) : un clic complet sur trois images.
+		 * @param annuler Vrai pour annuler (bouton Est) : un Échap posé puis relâché.
+		 * @note À appeler une fois par image, AVANT `BeginFrame` et après les événements. Sans effet si `nav.actif` est
+		 *       faux.
+		 */
 		NKENTSEU_NKGUI_API void NkGuiNavAvancer(NkGuiContext &ctx, NkGuiNavigation &nav, NkGuiNavDirection direction,
 												bool activer, bool annuler) noexcept;
 
-		/// Le cadre du focus, dans la surimpression. A appeler entre BeginFrame
-		/// et EndFrame. Sans effet si la navigation n'est pas pilotee.
+		/**
+		 * @brief Dessine le cadre du focus dans la surimpression.
+		 * @param ctx Le contexte NKGui, entre `BeginFrame` et `EndFrame`.
+		 * @param nav L'état de navigation, lu seulement.
+		 * @note Sans effet si la navigation est éteinte, non pilotée ou sans focus.
+		 */
 		NKENTSEU_NKGUI_API void NkGuiNavDessiner(NkGuiContext &ctx, const NkGuiNavigation &nav) noexcept;
 
-		/// La souris a bouge : elle reprend la main (le pointeur virtuel s'efface).
+		/**
+		 * @brief Rend la main à la souris : le pointeur virtuel s'efface et une activation en cours s'arrête.
+		 * @param nav L'état de navigation, mis à jour (`pilote` faux, `phase` à 0 ; le focus est gardé).
+		 * @note À appeler quand la vraie souris a bougé.
+		 */
 		NKENTSEU_NKGUI_API void NkGuiNavSourisBougee(NkGuiNavigation &nav) noexcept;
 
 	} // namespace nkgui

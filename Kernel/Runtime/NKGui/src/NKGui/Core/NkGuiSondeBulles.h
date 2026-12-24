@@ -58,13 +58,43 @@ namespace nkentseu {
 
 		struct NkGuiContext;
 
-		/// 0 = eteinte ; 1 = en cours ; 2 = releve ecrit (les boites sont dessinees).
+		/**
+		 * @brief État de la sonde des bulles, lu dans les variables d'environnement au premier appel.
+		 * @return 0 éteinte ; 1 en cours ; 2 relevé écrit (les boîtes sont dessinées).
+		 * @ingroup NKGuiCore
+		 * @note Le mode « dessiner un relevé » (NK_SONDE_BULLES_DESSINER) rend 2 dès le départ : il n'a rien à sonder.
+		 */
 		NKENTSEU_NKGUI_API int32 NkGuiSondeBullesEtat() noexcept;
 
 		// Les quatre points d'appel, tenus par NkGuiContext (BeginFrame, EndFrame).
+
+		/**
+		 * @brief Point d'appel du début d'image : aucun bouton enfoncé, et un pas de temps qui mûrit les bulles.
+		 * @param ctx Le contexte NKGui ; ses trois boutons de souris sont relâchés (la sonde ne clique jamais).
+		 * @param dt Le pas de temps de l'image, en secondes ; forcé à 0,5 pendant la sonde.
+		 * @note Appelé par NkGuiContext::BeginFrame ; sans effet quand la sonde est éteinte.
+		 */
 		void NkGuiSondeBullesDebutImage(NkGuiContext &ctx, float32 &dt) noexcept;
+
+		/**
+		 * @brief Point d'appel de la souris : pose le pointeur virtuel sur le point sondé, ou hors de la fenêtre.
+		 * @param ctx Le contexte NKGui ; son `input.mousePos` est écrit (jamais la vraie souris).
+		 * @note Appelé par NkGuiContext::BeginFrame ; sans effet quand la sonde est éteinte.
+		 */
 		void NkGuiSondeBullesSouris(NkGuiContext &ctx) noexcept;
+
+		/**
+		 * @brief Point d'appel avant la fin d'image : lit la bulle posée puis la retire, sans la peindre.
+		 * @param ctx Le contexte NKGui ; `tooltipPose` repasse à faux pendant la sonde.
+		 * @note À la fin du relevé, dessine aussi les boîtes (rouge sans bulle, vert avec).
+		 */
 		void NkGuiSondeBullesAvantFin(NkGuiContext &ctx) noexcept;
+
+		/**
+		 * @brief Point d'appel après la fin d'image : compare la liste de dessin et avance la sonde d'un pas.
+		 * @param ctx Le contexte NKGui, lu (taille de la vue, liste de dessin finale).
+		 * @note Appelé par NkGuiContext::EndFrame ; sans effet quand la sonde est éteinte.
+		 */
 		void NkGuiSondeBullesApresFin(NkGuiContext &ctx) noexcept;
 
 	} // namespace nkgui
