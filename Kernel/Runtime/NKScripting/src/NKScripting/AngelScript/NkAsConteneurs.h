@@ -18,7 +18,7 @@ class asIScriptEngine;
 namespace nkentseu {
 	namespace scripting {
 		/// Enregistre array<T> (et T[]) et les méthodes de texte. `string` (NkString) doit DÉJÀ être enregistré
-		/// (NkAsEnregistrerSocle). Faux : un enregistrement refusé (la configuration du moteur est alors invalide).
-		bool NkAsEnregistrerConteneurs(asIScriptEngine *moteur) noexcept;
+		/// (NkAsRegisterCore). Faux : un enregistrement refusé (la configuration du moteur est alors invalide).
+		bool NkAsRegisterContainers(asIScriptEngine *engine) noexcept;
 	} // namespace scripting
 } // namespace nkentseu

@@ -22,44 +22,44 @@ namespace nkentseu {
 	namespace scripting {
 		namespace {
 
-			void Lever(const char *message) noexcept {
+			void Raise(const char *message) noexcept {
 				asIScriptContext *ctx = asGetActiveContext();
 				if (ctx != nullptr) {
 					(void)ctx->SetException(message);
 				}
 			}
 
-			const char *const kHorsBornes = "Index out of range";
+			const char *const kOutOfBounds = "Index out of range";
 
 			// ── Le tableau ────────────────────────────────────────────────────────────────────────────────────────
-			class TableauAs final {
+			class AsArray final {
 				public:
-					explicit TableauAs(asITypeInfo *type) noexcept : mType(type), mIdSousType(type->GetSubTypeId()) {
+					explicit AsArray(asITypeInfo *type) noexcept : mType(type), mSubTypeId(type->GetSubTypeId()) {
 						mType->AddRef();
 						asIScriptEngine *m = mType->GetEngine();
-						const bool objet = (mIdSousType & asTYPEID_MASK_OBJECT) != 0;
-						mSousType = objet ? m->GetTypeInfoById(mIdSousType) : nullptr;
-						mTaille = objet ? static_cast<asUINT>(sizeof(void *)) : static_cast<asUINT>(m->GetSizeOfPrimitiveType(mIdSousType));
+						const bool object = (mSubTypeId & asTYPEID_MASK_OBJECT) != 0;
+						mSubType = object ? m->GetTypeInfoById(mSubTypeId) : nullptr;
+						mSize = object ? static_cast<asUINT>(sizeof(void *)) : static_cast<asUINT>(m->GetSizeOfPrimitiveType(mSubTypeId));
 						if ((mType->GetFlags() & asOBJ_GC) != 0u) {
 							m->NotifyGarbageCollectorOfNewObject(this, mType);
 						}
 					}
 
-					~TableauAs() noexcept {
-						Redimensionner(0u);
+					~AsArray() noexcept {
+						Resize(0u);
 						mType->Release();
 					}
 
-					TableauAs(const TableauAs &) = delete;
-					TableauAs &operator=(const TableauAs &) = delete;
+					AsArray(const AsArray &) = delete;
+					AsArray &operator=(const AsArray &) = delete;
 
-					static TableauAs *Creer(asITypeInfo *type, asUINT n) noexcept {
-						TableauAs *t = memory::NkGetDefaultAllocator().New<TableauAs>(type);
+					static AsArray *Create(asITypeInfo *type, asUINT n) noexcept {
+						AsArray *t = memory::NkGetDefaultAllocator().New<AsArray>(type);
 						if (t == nullptr) {
-							Lever("plus de memoire pour un tableau");
+							Raise("plus de memoire pour un tableau");
 							return nullptr;
 						}
-						t->Redimensionner(n);
+						t->Resize(n);
 						return t;
 					}
 
@@ -76,118 +76,118 @@ namespace nkentseu {
 					int RefCount() const noexcept {
 						return mRef;
 					}
-					void PoserGc() noexcept {
+					void SetGc() noexcept {
 						mGc = true;
 					}
-					bool LireGc() const noexcept {
+					bool ReadGc() const noexcept {
 						return mGc;
 					}
 
-					asUINT Longueur() const noexcept {
-						return mTaille == 0u ? 0u : static_cast<asUINT>(mDonnees.Size() / mTaille);
+					asUINT Length() const noexcept {
+						return mSize == 0u ? 0u : static_cast<asUINT>(mData.Size() / mSize);
 					}
 
 					/// L'adresse d'un élément telle qu'AngelScript l'attend (T &) : l'objet lui-même pour un objet, la
 					/// case pour un primitif ou un handle. Nul (et l'exception levée) hors du tableau.
 					void *Element(asUINT i) noexcept {
-						if (i >= Longueur()) {
-							Lever(kHorsBornes);
+						if (i >= Length()) {
+							Raise(kOutOfBounds);
 							return nullptr;
 						}
-						return EstObjet() ? *reinterpret_cast<void **>(Case(i)) : static_cast<void *>(Case(i));
+						return IsObject() ? *reinterpret_cast<void **>(Slot(i)) : static_cast<void *>(Slot(i));
 					}
 
-					void Redimensionner(asUINT n) noexcept {
-						const asUINT avant = Longueur();
-						if (n < avant) {
-							for (asUINT i = n; i < avant; ++i) {
-								Vider(i);
+					void Resize(asUINT n) noexcept {
+						const asUINT before = Length();
+						if (n < before) {
+							for (asUINT i = n; i < before; ++i) {
+								Clear(i);
 							}
-							mDonnees.Resize(static_cast<usize>(n) * mTaille);
+							mData.Resize(static_cast<usize>(n) * mSize);
 							return;
 						}
-						if (n == avant) {
+						if (n == before) {
 							return;
 						}
-						mDonnees.Resize(static_cast<usize>(n) * mTaille);
-						(void)memory::NkMemSet(Case(avant), 0, static_cast<usize>(n - avant) * mTaille);
-						if (EstObjet()) {
+						mData.Resize(static_cast<usize>(n) * mSize);
+						(void)memory::NkMemSet(Slot(before), 0, static_cast<usize>(n - before) * mSize);
+						if (IsObject()) {
 							asIScriptEngine *m = mType->GetEngine();
-							for (asUINT i = avant; i < n; ++i) {
-								*reinterpret_cast<void **>(Case(i)) = m->CreateScriptObject(mSousType);
+							for (asUINT i = before; i < n; ++i) {
+								*reinterpret_cast<void **>(Slot(i)) = m->CreateScriptObject(mSubType);
 							}
 						}
 					}
 
 					/// Copie la valeur rangée à `valeur` (l'adresse d'un `const T &in`) dans l'élément `i` (qui existe).
-					void Poser(asUINT i, const void *valeur) noexcept {
+					void Set(asUINT i, const void *value) noexcept {
 						asIScriptEngine *m = mType->GetEngine();
-						if (EstHandle()) {
-							void **p = reinterpret_cast<void **>(Case(i));
-							void *neuf = valeur != nullptr ? *static_cast<void *const *>(valeur) : nullptr;
-							if (neuf != nullptr) {
-								m->AddRefScriptObject(neuf, mSousType);
+						if (IsHandle()) {
+							void **p = reinterpret_cast<void **>(Slot(i));
+							void *fresh = value != nullptr ? *static_cast<void *const *>(value) : nullptr;
+							if (fresh != nullptr) {
+								m->AddRefScriptObject(fresh, mSubType);
 							}
 							if (*p != nullptr) {
-								m->ReleaseScriptObject(*p, mSousType);
+								m->ReleaseScriptObject(*p, mSubType);
 							}
-							*p = neuf;
-						} else if (EstObjet()) {
-							void *o = *reinterpret_cast<void **>(Case(i));
-							if (o != nullptr && valeur != nullptr) {
-								(void)m->AssignScriptObject(o, const_cast<void *>(valeur), mSousType);
+							*p = fresh;
+						} else if (IsObject()) {
+							void *o = *reinterpret_cast<void **>(Slot(i));
+							if (o != nullptr && value != nullptr) {
+								(void)m->AssignScriptObject(o, const_cast<void *>(value), mSubType);
 							}
-						} else if (valeur != nullptr) {
-							(void)memory::NkMemCopy(Case(i), valeur, mTaille);
+						} else if (value != nullptr) {
+							(void)memory::NkMemCopy(Slot(i), value, mSize);
 						}
 					}
 
-					void Inserer(asUINT i, const void *valeur) noexcept {
-						const asUINT n = Longueur();
+					void Insert(asUINT i, const void *value) noexcept {
+						const asUINT n = Length();
 						if (i > n) {
-							Lever(kHorsBornes);
+							Raise(kOutOfBounds);
 							return;
 						}
 						// La valeur peut vivre DANS ce tableau (t.insertLast(t[0])) : un primitif ou un handle est copié
 						// avant que le tampon bouge (un objet, lui, ne bouge pas : seul son pointeur se déplace).
-						uint8 copie[8] = {};
-						const void *source = valeur;
-						if (!EstObjet() && valeur != nullptr) {
-							(void)memory::NkMemCopy(copie, valeur, mTaille);
-							source = copie;
+						uint8 copy[8] = {};
+						const void *source = value;
+						if (!IsObject() && value != nullptr) {
+							(void)memory::NkMemCopy(copy, value, mSize);
+							source = copy;
 						}
-						mDonnees.Resize(static_cast<usize>(n + 1u) * mTaille);
+						mData.Resize(static_cast<usize>(n + 1u) * mSize);
 						if (i < n) {
-							(void)memory::NkMemMove(Case(i + 1u), Case(i), static_cast<usize>(n - i) * mTaille);
+							(void)memory::NkMemMove(Slot(i + 1u), Slot(i), static_cast<usize>(n - i) * mSize);
 						}
-						(void)memory::NkMemSet(Case(i), 0, mTaille);
-						if (EstObjet()) {
-							*reinterpret_cast<void **>(Case(i)) = mType->GetEngine()->CreateScriptObject(mSousType);
+						(void)memory::NkMemSet(Slot(i), 0, mSize);
+						if (IsObject()) {
+							*reinterpret_cast<void **>(Slot(i)) = mType->GetEngine()->CreateScriptObject(mSubType);
 						}
-						Poser(i, source);
+						Set(i, source);
 					}
 
-					void Retirer(asUINT i) noexcept {
-						const asUINT n = Longueur();
+					void Remove(asUINT i) noexcept {
+						const asUINT n = Length();
 						if (i >= n) {
-							Lever(kHorsBornes);
+							Raise(kOutOfBounds);
 							return;
 						}
-						Vider(i);
+						Clear(i);
 						if (i + 1u < n) {
-							(void)memory::NkMemMove(Case(i), Case(i + 1u), static_cast<usize>(n - i - 1u) * mTaille);
+							(void)memory::NkMemMove(Slot(i), Slot(i + 1u), static_cast<usize>(n - i - 1u) * mSize);
 						}
-						mDonnees.Resize(static_cast<usize>(n - 1u) * mTaille);
+						mData.Resize(static_cast<usize>(n - 1u) * mSize);
 					}
 
-					void Copier(TableauAs &autre) noexcept {
-						if (&autre == this) {
+					void Copy(AsArray &other) noexcept {
+						if (&other == this) {
 							return;
 						}
-						const asUINT n = autre.Longueur();
-						Redimensionner(n);
+						const asUINT n = other.Length();
+						Resize(n);
 						for (asUINT i = 0u; i < n; ++i) {
-							Poser(i, autre.Element(i));
+							Set(i, other.Element(i));
 						}
 					}
 
@@ -195,93 +195,93 @@ namespace nkentseu {
 					/// éléments, serrés (comme le module d'extension l'y lit). Handles et objets par référence : les
 					/// pointeurs sont REPRIS et le tampon remis à zéro (le moteur n'a plus rien à rendre) ; objets valeur
 					/// (string) : rangés dans le tampon, copiés par affectation.
-					void Remplir(void *tampon) noexcept {
-						if (tampon == nullptr) {
+					void Fill(void *buffer) noexcept {
+						if (buffer == nullptr) {
 							return;
 						}
 						asUINT n = 0u;
-						(void)memory::NkMemCopy(&n, tampon, sizeof(asUINT));
-						uint8 *elements = static_cast<uint8 *>(tampon) + sizeof(asUINT);
-						const bool parPointeur = EstHandle() || (EstObjet() && (mSousType->GetFlags() & asOBJ_REF) != 0u);
-						if (!EstObjet() || parPointeur) {
-							mDonnees.Resize(static_cast<usize>(n) * mTaille);
-							(void)memory::NkMemCopy(mDonnees.Data(), elements, static_cast<usize>(n) * mTaille);
-							if (parPointeur) {
-								(void)memory::NkMemSet(elements, 0, static_cast<usize>(n) * mTaille);
+						(void)memory::NkMemCopy(&n, buffer, sizeof(asUINT));
+						uint8 *elements = static_cast<uint8 *>(buffer) + sizeof(asUINT);
+						const bool byPointer = IsHandle() || (IsObject() && (mSubType->GetFlags() & asOBJ_REF) != 0u);
+						if (!IsObject() || byPointer) {
+							mData.Resize(static_cast<usize>(n) * mSize);
+							(void)memory::NkMemCopy(mData.Data(), elements, static_cast<usize>(n) * mSize);
+							if (byPointer) {
+								(void)memory::NkMemSet(elements, 0, static_cast<usize>(n) * mSize);
 							}
 							return;
 						}
-						Redimensionner(n);
-						const asUINT taille = static_cast<asUINT>(mSousType->GetSize());
+						Resize(n);
+						const asUINT size = static_cast<asUINT>(mSubType->GetSize());
 						for (asUINT i = 0u; i < n; ++i) {
-							Poser(i, elements + static_cast<usize>(i) * taille);
+							Set(i, elements + static_cast<usize>(i) * size);
 						}
 					}
 
-					void EnumererReferences(asIScriptEngine *m) noexcept {
-						if (!EstObjet() && !EstHandle()) {
+					void EnumerateReferences(asIScriptEngine *m) noexcept {
+						if (!IsObject() && !IsHandle()) {
 							return;
 						}
-						const asQWORD drapeaux = mSousType != nullptr ? mSousType->GetFlags() : 0u;
-						const asUINT n = Longueur();
+						const asQWORD flags = mSubType != nullptr ? mSubType->GetFlags() : 0u;
+						const asUINT n = Length();
 						for (asUINT i = 0u; i < n; ++i) {
-							void *o = *reinterpret_cast<void **>(Case(i));
+							void *o = *reinterpret_cast<void **>(Slot(i));
 							if (o == nullptr) {
 								continue;
 							}
-							if ((drapeaux & asOBJ_REF) != 0u) {
+							if ((flags & asOBJ_REF) != 0u) {
 								m->GCEnumCallback(o);
-							} else if ((drapeaux & asOBJ_VALUE) != 0u && (drapeaux & asOBJ_GC) != 0u) {
-								m->ForwardGCEnumReferences(o, mSousType);
+							} else if ((flags & asOBJ_VALUE) != 0u && (flags & asOBJ_GC) != 0u) {
+								m->ForwardGCEnumReferences(o, mSubType);
 							}
 						}
 					}
 
-					void RendreTout() noexcept {
-						Redimensionner(0u);
+					void ReleaseAll() noexcept {
+						Resize(0u);
 					}
 
 				private:
-					bool EstHandle() const noexcept {
-						return (mIdSousType & asTYPEID_OBJHANDLE) != 0;
+					bool IsHandle() const noexcept {
+						return (mSubTypeId & asTYPEID_OBJHANDLE) != 0;
 					}
-					bool EstObjet() const noexcept {
-						return (mIdSousType & asTYPEID_MASK_OBJECT) != 0 && (mIdSousType & asTYPEID_OBJHANDLE) == 0;
+					bool IsObject() const noexcept {
+						return (mSubTypeId & asTYPEID_MASK_OBJECT) != 0 && (mSubTypeId & asTYPEID_OBJHANDLE) == 0;
 					}
-					uint8 *Case(asUINT i) noexcept {
-						return mDonnees.Data() + static_cast<usize>(i) * mTaille;
+					uint8 *Slot(asUINT i) noexcept {
+						return mData.Data() + static_cast<usize>(i) * mSize;
 					}
-					void Vider(asUINT i) noexcept {
-						if ((mIdSousType & asTYPEID_MASK_OBJECT) == 0) {
+					void Clear(asUINT i) noexcept {
+						if ((mSubTypeId & asTYPEID_MASK_OBJECT) == 0) {
 							return;
 						}
-						void **p = reinterpret_cast<void **>(Case(i));
+						void **p = reinterpret_cast<void **>(Slot(i));
 						if (*p != nullptr) {
 							void *o = *p;
 							*p = nullptr;
-							mType->GetEngine()->ReleaseScriptObject(o, mSousType);
+							mType->GetEngine()->ReleaseScriptObject(o, mSubType);
 						}
 					}
 
 					asITypeInfo *mType = nullptr;
-					asITypeInfo *mSousType = nullptr;
-					int mIdSousType = 0;
-					asUINT mTaille = 0u;
-					NkVector<uint8> mDonnees;
+					asITypeInfo *mSubType = nullptr;
+					int mSubTypeId = 0;
+					asUINT mSize = 0u;
+					NkVector<uint8> mData;
 					int mRef = 1;
 					bool mGc = false;
 			};
 
-			TableauAs *SoiT(asIScriptGeneric *g) noexcept {
-				return static_cast<TableauAs *>(g->GetObject());
+			AsArray *SelfT(asIScriptGeneric *g) noexcept {
+				return static_cast<AsArray *>(g->GetObject());
 			}
-			asITypeInfo *TypeDuGabarit(asIScriptGeneric *g) noexcept {
+			asITypeInfo *TemplateType(asIScriptGeneric *g) noexcept {
 				return *static_cast<asITypeInfo **>(g->GetAddressOfArg(0));
 			}
 
 			/// Le rappel du gabarit (la règle du module d'extension) : un sous-type objet doit se construire sans
 			/// argument ; un tableau de primitifs, ou d'objets qui ne se ramassent pas, ne va pas au ramasse-miettes.
-			bool GabaritAccepte(asITypeInfo *ti, bool &sansGc) noexcept {
+			bool TemplateAccepted(asITypeInfo *ti, bool &withoutGc) noexcept {
 				const int id = ti->GetSubTypeId();
 				if (id == asTYPEID_VOID) {
 					return false;
@@ -289,143 +289,143 @@ namespace nkentseu {
 				asIScriptEngine *m = ti->GetEngine();
 				if ((id & asTYPEID_MASK_OBJECT) != 0 && (id & asTYPEID_OBJHANDLE) == 0) {
 					asITypeInfo *st = m->GetTypeInfoById(id);
-					const asQWORD drapeaux = st->GetFlags();
-					bool trouve = false;
-					if ((drapeaux & asOBJ_VALUE) != 0u && (drapeaux & asOBJ_POD) == 0u) {
-						for (asUINT k = 0u; k < st->GetBehaviourCount() && !trouve; ++k) {
-							asEBehaviours genre = asBEHAVE_CONSTRUCT;
-							asIScriptFunction *f = st->GetBehaviourByIndex(k, &genre);
-							trouve = genre == asBEHAVE_CONSTRUCT && f != nullptr && f->GetParamCount() == 0u;
+					const asQWORD flags = st->GetFlags();
+					bool found = false;
+					if ((flags & asOBJ_VALUE) != 0u && (flags & asOBJ_POD) == 0u) {
+						for (asUINT k = 0u; k < st->GetBehaviourCount() && !found; ++k) {
+							asEBehaviours kind = asBEHAVE_CONSTRUCT;
+							asIScriptFunction *f = st->GetBehaviourByIndex(k, &kind);
+							found = kind == asBEHAVE_CONSTRUCT && f != nullptr && f->GetParamCount() == 0u;
 						}
-						if (!trouve) {
+						if (!found) {
 							m->WriteMessage("array", 0, 0, asMSGTYPE_ERROR, "array<T> : le type T n'a pas de constructeur sans argument");
 							return false;
 						}
-					} else if ((drapeaux & asOBJ_REF) != 0u) {
-						for (asUINT k = 0u; k < st->GetFactoryCount() && !trouve; ++k) {
+					} else if ((flags & asOBJ_REF) != 0u) {
+						for (asUINT k = 0u; k < st->GetFactoryCount() && !found; ++k) {
 							asIScriptFunction *f = st->GetFactoryByIndex(k);
-							trouve = f != nullptr && f->GetParamCount() == 0u;
+							found = f != nullptr && f->GetParamCount() == 0u;
 						}
-						if (!trouve) {
+						if (!found) {
 							m->WriteMessage("array", 0, 0, asMSGTYPE_ERROR, "array<T> : le type T n'a pas de fabrique sans argument");
 							return false;
 						}
 					}
-					if ((drapeaux & asOBJ_GC) == 0u) {
-						sansGc = true;
+					if ((flags & asOBJ_GC) == 0u) {
+						withoutGc = true;
 					}
 				} else if ((id & asTYPEID_OBJHANDLE) == 0) {
-					sansGc = true; // des primitifs ne forment pas de cycle
+					withoutGc = true; // des primitifs ne forment pas de cycle
 				} else {
 					asITypeInfo *st = m->GetTypeInfoById(id);
-					const asQWORD drapeaux = st->GetFlags();
+					const asQWORD flags = st->GetFlags();
 					// Un handle vers une classe de script non finale peut tenir un héritier ramassé : ramassé.
-					if ((drapeaux & asOBJ_GC) == 0u &&
-						((drapeaux & asOBJ_SCRIPT_OBJECT) == 0u || (drapeaux & asOBJ_NOINHERIT) != 0u)) {
-						sansGc = true;
+					if ((flags & asOBJ_GC) == 0u &&
+						((flags & asOBJ_SCRIPT_OBJECT) == 0u || (flags & asOBJ_NOINHERIT) != 0u)) {
+						withoutGc = true;
 					}
 				}
 				return true;
 			}
 
-			void GabaritRappel(asIScriptGeneric *g) {
-				asITypeInfo *ti = TypeDuGabarit(g);
-				bool *sansGc = *static_cast<bool **>(g->GetAddressOfArg(1));
-				*static_cast<bool *>(g->GetAddressOfReturnLocation()) = GabaritAccepte(ti, *sansGc);
+			void TemplateCallback(asIScriptGeneric *g) {
+				asITypeInfo *ti = TemplateType(g);
+				bool *withoutGc = *static_cast<bool **>(g->GetAddressOfArg(1));
+				*static_cast<bool *>(g->GetAddressOfReturnLocation()) = TemplateAccepted(ti, *withoutGc);
 			}
-			void TableauFabrique(asIScriptGeneric *g) {
-				*static_cast<TableauAs **>(g->GetAddressOfReturnLocation()) = TableauAs::Creer(TypeDuGabarit(g), 0u);
+			void ArrayFactory(asIScriptGeneric *g) {
+				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) = AsArray::Create(TemplateType(g), 0u);
 			}
-			void TableauFabriqueN(asIScriptGeneric *g) {
-				*static_cast<TableauAs **>(g->GetAddressOfReturnLocation()) =
-					TableauAs::Creer(TypeDuGabarit(g), static_cast<asUINT>(g->GetArgDWord(1)));
+			void ArrayFactoryN(asIScriptGeneric *g) {
+				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) =
+					AsArray::Create(TemplateType(g), static_cast<asUINT>(g->GetArgDWord(1)));
 			}
-			void TableauFabriqueNValeur(asIScriptGeneric *g) {
+			void ArrayFactoryNValue(asIScriptGeneric *g) {
 				const asUINT n = static_cast<asUINT>(g->GetArgDWord(1));
-				TableauAs *t = TableauAs::Creer(TypeDuGabarit(g), n);
-				const void *valeur = g->GetArgAddress(2);
+				AsArray *t = AsArray::Create(TemplateType(g), n);
+				const void *value = g->GetArgAddress(2);
 				for (asUINT i = 0u; t != nullptr && i < n; ++i) {
-					t->Poser(i, valeur);
+					t->Set(i, value);
 				}
-				*static_cast<TableauAs **>(g->GetAddressOfReturnLocation()) = t;
+				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) = t;
 			}
-			void TableauFabriqueListe(asIScriptGeneric *g) {
-				TableauAs *t = TableauAs::Creer(TypeDuGabarit(g), 0u);
+			void ArrayFactoryList(asIScriptGeneric *g) {
+				AsArray *t = AsArray::Create(TemplateType(g), 0u);
 				if (t != nullptr) {
-					t->Remplir(g->GetArgAddress(1));
+					t->Fill(g->GetArgAddress(1));
 				}
-				*static_cast<TableauAs **>(g->GetAddressOfReturnLocation()) = t;
+				*static_cast<AsArray **>(g->GetAddressOfReturnLocation()) = t;
 			}
-			void TableauAddRef(asIScriptGeneric *g) {
-				SoiT(g)->AddRef();
+			void ArrayAddRef(asIScriptGeneric *g) {
+				SelfT(g)->AddRef();
 			}
-			void TableauRelease(asIScriptGeneric *g) {
-				SoiT(g)->Release();
+			void ArrayRelease(asIScriptGeneric *g) {
+				SelfT(g)->Release();
 			}
-			void TableauRefCount(asIScriptGeneric *g) {
-				g->SetReturnDWord(static_cast<asDWORD>(SoiT(g)->RefCount()));
+			void ArrayRefCount(asIScriptGeneric *g) {
+				g->SetReturnDWord(static_cast<asDWORD>(SelfT(g)->RefCount()));
 			}
-			void TableauPoserGc(asIScriptGeneric *g) {
-				SoiT(g)->PoserGc();
+			void ArraySetGc(asIScriptGeneric *g) {
+				SelfT(g)->SetGc();
 			}
-			void TableauLireGc(asIScriptGeneric *g) {
-				g->SetReturnByte(SoiT(g)->LireGc() ? 1u : 0u);
+			void ArrayReadGc(asIScriptGeneric *g) {
+				g->SetReturnByte(SelfT(g)->ReadGc() ? 1u : 0u);
 			}
-			void TableauEnumerer(asIScriptGeneric *g) {
-				SoiT(g)->EnumererReferences(*static_cast<asIScriptEngine **>(g->GetAddressOfArg(0)));
+			void ArrayEnumerate(asIScriptGeneric *g) {
+				SelfT(g)->EnumerateReferences(*static_cast<asIScriptEngine **>(g->GetAddressOfArg(0)));
 			}
-			void TableauRendreTout(asIScriptGeneric *g) {
-				SoiT(g)->RendreTout();
+			void ArrayReleaseAll(asIScriptGeneric *g) {
+				SelfT(g)->ReleaseAll();
 			}
-			void TableauIndice(asIScriptGeneric *g) {
-				g->SetReturnAddress(SoiT(g)->Element(static_cast<asUINT>(g->GetArgDWord(0))));
+			void ArrayIndex(asIScriptGeneric *g) {
+				g->SetReturnAddress(SelfT(g)->Element(static_cast<asUINT>(g->GetArgDWord(0))));
 			}
-			void TableauAffecter(asIScriptGeneric *g) {
-				TableauAs *t = SoiT(g);
-				TableauAs *autre = static_cast<TableauAs *>(g->GetArgObject(0));
-				if (autre != nullptr) {
-					t->Copier(*autre);
+			void ArrayAssign(asIScriptGeneric *g) {
+				AsArray *t = SelfT(g);
+				AsArray *other = static_cast<AsArray *>(g->GetArgObject(0));
+				if (other != nullptr) {
+					t->Copy(*other);
 				}
 				g->SetReturnAddress(t);
 			}
-			void TableauLongueur(asIScriptGeneric *g) {
-				g->SetReturnDWord(static_cast<asDWORD>(SoiT(g)->Longueur()));
+			void ArrayLength(asIScriptGeneric *g) {
+				g->SetReturnDWord(static_cast<asDWORD>(SelfT(g)->Length()));
 			}
-			void TableauVide(asIScriptGeneric *g) {
-				g->SetReturnByte(SoiT(g)->Longueur() == 0u ? 1u : 0u);
+			void ArrayEmpty(asIScriptGeneric *g) {
+				g->SetReturnByte(SelfT(g)->Length() == 0u ? 1u : 0u);
 			}
-			void TableauRedimensionner(asIScriptGeneric *g) {
-				SoiT(g)->Redimensionner(static_cast<asUINT>(g->GetArgDWord(0)));
+			void ArrayResize(asIScriptGeneric *g) {
+				SelfT(g)->Resize(static_cast<asUINT>(g->GetArgDWord(0)));
 			}
-			void TableauInsererFin(asIScriptGeneric *g) {
-				TableauAs *t = SoiT(g);
-				t->Inserer(t->Longueur(), g->GetArgAddress(0));
+			void ArrayInsertEnd(asIScriptGeneric *g) {
+				AsArray *t = SelfT(g);
+				t->Insert(t->Length(), g->GetArgAddress(0));
 			}
-			void TableauInsererA(asIScriptGeneric *g) {
-				SoiT(g)->Inserer(static_cast<asUINT>(g->GetArgDWord(0)), g->GetArgAddress(1));
+			void ArrayInsertA(asIScriptGeneric *g) {
+				SelfT(g)->Insert(static_cast<asUINT>(g->GetArgDWord(0)), g->GetArgAddress(1));
 			}
-			void TableauRetirerFin(asIScriptGeneric *g) {
-				TableauAs *t = SoiT(g);
-				if (t->Longueur() == 0u) {
-					Lever(kHorsBornes);
+			void ArrayRemoveEnd(asIScriptGeneric *g) {
+				AsArray *t = SelfT(g);
+				if (t->Length() == 0u) {
+					Raise(kOutOfBounds);
 					return;
 				}
-				t->Retirer(t->Longueur() - 1u);
+				t->Remove(t->Length() - 1u);
 			}
-			void TableauRetirerA(asIScriptGeneric *g) {
-				SoiT(g)->Retirer(static_cast<asUINT>(g->GetArgDWord(0)));
+			void ArrayRemoveA(asIScriptGeneric *g) {
+				SelfT(g)->Remove(static_cast<asUINT>(g->GetArgDWord(0)));
 			}
 
 			// ── Les méthodes de texte (string = NkString) ─────────────────────────────────────────────────────────
-			NkString &SoiS(asIScriptGeneric *g) noexcept {
+			NkString &SelfS(asIScriptGeneric *g) noexcept {
 				return *static_cast<NkString *>(g->GetObject());
 			}
 
-			void ChaineIndice(asIScriptGeneric *g) {
-				NkString &s = SoiS(g);
+			void StringIndex(asIScriptGeneric *g) {
+				NkString &s = SelfS(g);
 				const asUINT i = static_cast<asUINT>(g->GetArgDWord(0));
 				if (static_cast<usize>(i) >= s.Length()) {
-					Lever(kHorsBornes);
+					Raise(kOutOfBounds);
 					g->SetReturnAddress(nullptr);
 					return;
 				}
@@ -433,49 +433,49 @@ namespace nkentseu {
 			}
 
 			/// substr(début, nombre) : nombre < 0, jusqu'à la fin ; un début au-delà de la fin rend un texte vide.
-			void ChaineSousTexte(asIScriptGeneric *g) {
-				const NkString &s = SoiS(g);
-				const usize debut = static_cast<usize>(g->GetArgDWord(0));
-				const int nombre = static_cast<int>(g->GetArgDWord(1));
+			void StringSubstring(asIScriptGeneric *g) {
+				const NkString &s = SelfS(g);
+				const usize start = static_cast<usize>(g->GetArgDWord(0));
+				const int count = static_cast<int>(g->GetArgDWord(1));
 				NkString r;
-				if (debut < s.Length()) {
-					const usize reste = s.Length() - debut;
-					const usize n = (nombre < 0 || static_cast<usize>(nombre) > reste) ? reste : static_cast<usize>(nombre);
-					r = s.SubStr(static_cast<NkString::SizeType>(debut), static_cast<NkString::SizeType>(n));
+				if (start < s.Length()) {
+					const usize rest = s.Length() - start;
+					const usize n = (count < 0 || static_cast<usize>(count) > rest) ? rest : static_cast<usize>(count);
+					r = s.SubStr(static_cast<NkString::SizeType>(start), static_cast<NkString::SizeType>(n));
 				}
 				g->SetReturnObject(&r);
 			}
 
 			/// find / findFirst(texte, début) : la première position à partir de `début`, -1 si absent.
-			void ChaineChercher(asIScriptGeneric *g) {
-				const NkString &s = SoiS(g);
-				const NkString &quoi = *static_cast<const NkString *>(g->GetArgAddress(0));
-				const usize debut = static_cast<usize>(g->GetArgDWord(1));
+			void StringFind(asIScriptGeneric *g) {
+				const NkString &s = SelfS(g);
+				const NkString &what = *static_cast<const NkString *>(g->GetArgAddress(0));
+				const usize start = static_cast<usize>(g->GetArgDWord(1));
 				int r = -1;
-				if (debut <= s.Length()) {
-					const NkString::SizeType p = s.Find(quoi.CStr(), static_cast<NkString::SizeType>(debut));
+				if (start <= s.Length()) {
+					const NkString::SizeType p = s.Find(what.CStr(), static_cast<NkString::SizeType>(start));
 					r = p == NkString::npos ? -1 : static_cast<int>(p);
 				}
 				g->SetReturnDWord(static_cast<asDWORD>(r));
 			}
 
 			/// findLast(texte, début = -1) : la dernière position qui commence au plus à `début` (-1 : la fin), -1 si absent.
-			void ChaineChercherDernier(asIScriptGeneric *g) {
-				const NkString &s = SoiS(g);
-				const NkString &quoi = *static_cast<const NkString *>(g->GetArgAddress(0));
-				const int debut = static_cast<int>(g->GetArgDWord(1));
-				const NkString::SizeType pos = debut < 0 ? NkString::npos : static_cast<NkString::SizeType>(debut);
-				const NkString::SizeType p = s.RFind(quoi.CStr(), pos);
+			void StringFindLast(asIScriptGeneric *g) {
+				const NkString &s = SelfS(g);
+				const NkString &what = *static_cast<const NkString *>(g->GetArgAddress(0));
+				const int start = static_cast<int>(g->GetArgDWord(1));
+				const NkString::SizeType pos = start < 0 ? NkString::npos : static_cast<NkString::SizeType>(start);
+				const NkString::SizeType p = s.RFind(what.CStr(), pos);
 				g->SetReturnDWord(static_cast<asDWORD>(p == NkString::npos ? -1 : static_cast<int>(p)));
 			}
 
-			void ChaineEstVide(asIScriptGeneric *g) {
-				g->SetReturnByte(SoiS(g).Length() == 0u ? 1u : 0u);
+			void StringIsEmpty(asIScriptGeneric *g) {
+				g->SetReturnByte(SelfS(g).Length() == 0u ? 1u : 0u);
 			}
 
 			/// opCmp : l'ordre des octets (comme strcmp), puis le plus court d'abord.
-			void ChaineComparer(asIScriptGeneric *g) {
-				const NkString &a = SoiS(g);
+			void StringCompare(asIScriptGeneric *g) {
+				const NkString &a = SelfS(g);
 				const NkString &b = *static_cast<const NkString *>(g->GetArgAddress(0));
 				const usize n = a.Length() < b.Length() ? a.Length() : b.Length();
 				int r = 0;
@@ -492,7 +492,7 @@ namespace nkentseu {
 
 		} // namespace
 
-		bool NkAsEnregistrerConteneurs(asIScriptEngine *m) noexcept {
+		bool NkAsRegisterContainers(asIScriptEngine *m) noexcept {
 			if (m == nullptr) {
 				return false;
 			}
@@ -505,51 +505,51 @@ namespace nkentseu {
 			// Le tableau
 			r(m->RegisterObjectType("array<class T>", 0, asOBJ_REF | asOBJ_GC | asOBJ_TEMPLATE));
 			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_TEMPLATE_CALLBACK, "bool f(int&in, bool&out)",
-										 asFUNCTION(GabaritRappel), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_FACTORY, "array<T>@ f(int&in)", asFUNCTION(TableauFabrique),
+										 asFUNCTION(TemplateCallback), asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_FACTORY, "array<T>@ f(int&in)", asFUNCTION(ArrayFactory),
 										 asCALL_GENERIC));
 			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_FACTORY, "array<T>@ f(int&in, uint length) explicit",
-										 asFUNCTION(TableauFabriqueN), asCALL_GENERIC));
+										 asFUNCTION(ArrayFactoryN), asCALL_GENERIC));
 			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_FACTORY, "array<T>@ f(int&in, uint length, const T &in value)",
-										 asFUNCTION(TableauFabriqueNValeur), asCALL_GENERIC));
+										 asFUNCTION(ArrayFactoryNValue), asCALL_GENERIC));
 			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_LIST_FACTORY, "array<T>@ f(int&in, int&in) {repeat T}",
-										 asFUNCTION(TableauFabriqueListe), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_ADDREF, "void f()", asFUNCTION(TableauAddRef), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_RELEASE, "void f()", asFUNCTION(TableauRelease), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_GETREFCOUNT, "int f()", asFUNCTION(TableauRefCount), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_SETGCFLAG, "void f()", asFUNCTION(TableauPoserGc), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_GETGCFLAG, "bool f()", asFUNCTION(TableauLireGc), asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_ENUMREFS, "void f(int&in)", asFUNCTION(TableauEnumerer),
+										 asFUNCTION(ArrayFactoryList), asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_ADDREF, "void f()", asFUNCTION(ArrayAddRef), asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_RELEASE, "void f()", asFUNCTION(ArrayRelease), asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_GETREFCOUNT, "int f()", asFUNCTION(ArrayRefCount), asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_SETGCFLAG, "void f()", asFUNCTION(ArraySetGc), asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_GETGCFLAG, "bool f()", asFUNCTION(ArrayReadGc), asCALL_GENERIC));
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_ENUMREFS, "void f(int&in)", asFUNCTION(ArrayEnumerate),
 										 asCALL_GENERIC));
-			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_RELEASEREFS, "void f(int&in)", asFUNCTION(TableauRendreTout),
+			r(m->RegisterObjectBehaviour("array<T>", asBEHAVE_RELEASEREFS, "void f(int&in)", asFUNCTION(ArrayReleaseAll),
 										 asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "T &opIndex(uint index)", asFUNCTION(TableauIndice), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "const T &opIndex(uint index) const", asFUNCTION(TableauIndice), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "array<T> &opAssign(const array<T>&in)", asFUNCTION(TableauAffecter),
+			r(m->RegisterObjectMethod("array<T>", "T &opIndex(uint index)", asFUNCTION(ArrayIndex), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("array<T>", "const T &opIndex(uint index) const", asFUNCTION(ArrayIndex), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("array<T>", "array<T> &opAssign(const array<T>&in)", asFUNCTION(ArrayAssign),
 									  asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "uint length() const", asFUNCTION(TableauLongueur), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "bool isEmpty() const", asFUNCTION(TableauVide), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "void resize(uint length)", asFUNCTION(TableauRedimensionner), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "void insertLast(const T &in value)", asFUNCTION(TableauInsererFin),
+			r(m->RegisterObjectMethod("array<T>", "uint length() const", asFUNCTION(ArrayLength), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("array<T>", "bool isEmpty() const", asFUNCTION(ArrayEmpty), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("array<T>", "void resize(uint length)", asFUNCTION(ArrayResize), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("array<T>", "void insertLast(const T &in value)", asFUNCTION(ArrayInsertEnd),
 									  asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "void insertAt(uint index, const T &in value)", asFUNCTION(TableauInsererA),
+			r(m->RegisterObjectMethod("array<T>", "void insertAt(uint index, const T &in value)", asFUNCTION(ArrayInsertA),
 									  asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "void removeLast()", asFUNCTION(TableauRetirerFin), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("array<T>", "void removeAt(uint index)", asFUNCTION(TableauRetirerA), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("array<T>", "void removeLast()", asFUNCTION(ArrayRemoveEnd), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("array<T>", "void removeAt(uint index)", asFUNCTION(ArrayRemoveA), asCALL_GENERIC));
 			r(m->RegisterDefaultArrayType("array<T>"));
 			// Les méthodes de texte
-			r(m->RegisterObjectMethod("string", "uint8 &opIndex(uint index)", asFUNCTION(ChaineIndice), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("string", "const uint8 &opIndex(uint index) const", asFUNCTION(ChaineIndice), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("string", "string substr(uint start = 0, int count = -1) const", asFUNCTION(ChaineSousTexte),
+			r(m->RegisterObjectMethod("string", "uint8 &opIndex(uint index)", asFUNCTION(StringIndex), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("string", "const uint8 &opIndex(uint index) const", asFUNCTION(StringIndex), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("string", "string substr(uint start = 0, int count = -1) const", asFUNCTION(StringSubstring),
 									  asCALL_GENERIC));
-			r(m->RegisterObjectMethod("string", "int find(const string &in, uint start = 0) const", asFUNCTION(ChaineChercher),
+			r(m->RegisterObjectMethod("string", "int find(const string &in, uint start = 0) const", asFUNCTION(StringFind),
 									  asCALL_GENERIC));
 			r(m->RegisterObjectMethod("string", "int findFirst(const string &in, uint start = 0) const",
-									  asFUNCTION(ChaineChercher), asCALL_GENERIC));
+									  asFUNCTION(StringFind), asCALL_GENERIC));
 			r(m->RegisterObjectMethod("string", "int findLast(const string &in, int start = -1) const",
-									  asFUNCTION(ChaineChercherDernier), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("string", "bool isEmpty() const", asFUNCTION(ChaineEstVide), asCALL_GENERIC));
-			r(m->RegisterObjectMethod("string", "int opCmp(const string &in) const", asFUNCTION(ChaineComparer), asCALL_GENERIC));
+									  asFUNCTION(StringFindLast), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("string", "bool isEmpty() const", asFUNCTION(StringIsEmpty), asCALL_GENERIC));
+			r(m->RegisterObjectMethod("string", "int opCmp(const string &in) const", asFUNCTION(StringCompare), asCALL_GENERIC));
 			return ok;
 		}
 
