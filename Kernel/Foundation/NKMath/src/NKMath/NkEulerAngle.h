@@ -13,7 +13,7 @@
 // Chaque composante angulaire utilise le type NkAngle qui gère automatiquement
 // le wrapping dans l'intervalle (-180°, 180°].
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 

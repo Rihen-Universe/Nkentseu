@@ -16,7 +16,7 @@
 //   - Méthodes inline pour performances optimales
 //   - Split() utilise des out-parameters pour éviter std::vector
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 
