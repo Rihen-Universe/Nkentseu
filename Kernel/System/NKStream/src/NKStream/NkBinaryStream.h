@@ -73,7 +73,10 @@ namespace nkentseu {
 				}
 			}
 
-			/** @brief Sans effet : un flux mémoire est toujours ouvert. @return true. */
+			/**
+			 * @brief Sans effet : un flux mémoire est toujours ouvert.
+			 * @return true.
+			 */
 			bool Open(const char *, uint32) override {
 				return true;
 			}

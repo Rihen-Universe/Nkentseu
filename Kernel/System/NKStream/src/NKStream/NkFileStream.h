@@ -101,18 +101,27 @@ namespace nkentseu {
 			}
 
 			// ── Lecture / ecriture raw octet ─────────────────────────────────
-			/** @brief Lit des octets à la position courante. @return Nombre d'octets lus (0 en fin de fichier). */
+			/**
+			 * @brief Lit des octets à la position courante.
+			 * @return Nombre d'octets lus (0 en fin de fichier).
+			 */
 			usize ReadRaw(void *buffer, usize byteCount) override {
 				return mFile.Read(buffer, byteCount);
 			}
 
-			/** @brief Écrit des octets à la position courante. @return Nombre d'octets écrits. */
+			/**
+			 * @brief Écrit des octets à la position courante.
+			 * @return Nombre d'octets écrits.
+			 */
 			usize WriteRaw(const void *data, usize byteCount) override {
 				return mFile.Write(data, byteCount);
 			}
 
 			// ── Positionnement ───────────────────────────────────────────────
-			/** @brief Place la position courante, en octets depuis le début du fichier. @return true si réussi. */
+			/**
+			 * @brief Place la position courante, en octets depuis le début du fichier.
+			 * @return true si réussi.
+			 */
 			bool Seek(usize position) override {
 				return mFile.Seek(static_cast<nk_int64>(position), NkSeekOrigin::NK_BEGIN);
 			}

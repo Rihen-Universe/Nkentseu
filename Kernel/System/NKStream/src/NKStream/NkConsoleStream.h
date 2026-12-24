@@ -79,7 +79,10 @@ namespace nkentseu {
 #endif
 			}
 
-			/** @brief Sans effet : la console est toujours ouverte. @return true. */
+			/**
+			 * @brief Sans effet : la console est toujours ouverte.
+			 * @return true.
+			 */
 			bool Open(const char *, uint32) override {
 				return true;
 			}
@@ -153,17 +156,26 @@ namespace nkentseu {
 				return WriteRaw(data, count * sizeof(CharT)) / sizeof(CharT);
 			}
 
-			/** @brief Non pris en charge par la console. @return false. */
+			/**
+			 * @brief Non pris en charge par la console.
+			 * @return false.
+			 */
 			bool Seek(usize) override {
 				return false;
 			}
 
-			/** @brief Pas de position sur la console. @return 0. */
+			/**
+			 * @brief Pas de position sur la console.
+			 * @return 0.
+			 */
 			usize Tell() const override {
 				return 0;
 			}
 
-			/** @brief Pas de taille sur la console. @return 0. */
+			/**
+			 * @brief Pas de taille sur la console.
+			 * @return 0.
+			 */
 			usize Size() const override {
 				return 0;
 			}

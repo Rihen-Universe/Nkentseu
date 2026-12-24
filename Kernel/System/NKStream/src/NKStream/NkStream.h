@@ -93,6 +93,7 @@ namespace nkentseu {
 				NK_TEXT_MODE = 0x10,   ///< Texte.
 			};
 
+			/** @brief Destructeur virtuel : un flux se détruit par un pointeur sur NkStream. */
 			virtual ~NkStream() = default;
 
 			/**

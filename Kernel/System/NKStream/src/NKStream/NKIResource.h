@@ -51,6 +51,7 @@ namespace nkentseu {
 	 */
 	class NKIResource {
 		public:
+			/** @brief Destructeur virtuel : une ressource se détruit par un pointeur sur NKIResource. */
 			virtual ~NKIResource() = default;
 
 			// ── Chargement (obligatoire) ─────────────────────────────────────
