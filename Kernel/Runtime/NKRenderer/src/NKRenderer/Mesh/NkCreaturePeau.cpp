@@ -447,6 +447,62 @@ namespace nkentseu {
 				return (uint32)(e[0] - '0');
 			}
 
+			// (lot 11) LE LISSAGE C1 : NK_G2A_LISSE_C1=<passes> (0 ou absent : eteint ; NK_G2A_MUTE=9
+			// l'eteint). Voir le bloc 5c-bis. MESURE (lot 11) : 200 passes : garrot 52,1 -> 43,3, lezard
+			// 49,6 -> 46,3, muscle 77,4 -> 74,4, MAIS hanches 38,8 -> 58,8 et nuque 63,9 -> 83,6, volume
+			// x 0,94 (la boule du cube est aplatie), 7 rouges ; 1000 passes : idem. Levier ETEINT.
+			uint32 PassesLisseC1(uint32 mute) {
+				if (mute == 9u) {
+					return 0u;
+				}
+				const float32 p = DecimalEnv("NK_G2A_LISSE_C1", 0.f);
+				return p > 0.f ? (uint32)p : 0u;
+			}
+
+			// (lot 11) LE RACCORD COMPENSE EN VOLUME : NK_G2A_RACCORD_VOLUME=1 (avec NK_G2A_RACCORD) :
+			// le poids w de la projection ; =2 : les seuls sommets de poids 1 (cube et ponts) ; =3 :
+			// le poids w². 0 : eteint ; NK_G2A_MUTE=9 l'eteint. Voir le bloc 5d.
+			// MESURE (lot 11, 24/12 ; garrot / lezard / muscle / nuque, buts 35,3 / 27,6 / 52,6 / 35,3,
+			// defaut 52,1 / 49,6 / 77,4 / 63,9) : raccord seul f = 1,5 : 33,8 / 27,5 / 47,8 / 50,9 mais
+			// volume x 1,13 a 1,25 et 11 rouges. Avec =1 : volume x 1,000, f = 1,25 : 43,5 / 27,6 / 69,8 /
+			// 46,5 ; f = 1,5 : 40,6 / 27,5 / 70,7 / 42,6 (hanches 31,7, les 4 gardes vertes) ; f = 1,75 :
+			// 39,5 / 27,5 / 70,0 / 43,4 ; f = 2 : 41,2 / 27,4 / 68,3 / 44,4 (+ regularite des oreilles).
+			// Chaque fois UN rouge de survie R32 (ventre ou cou : l'anneau le plus pousse saute pres de la
+			// jonction, la peau de base n'y etant plus un tube regulier). =2 : 4 gardes rouges (une marche
+			// entre le cube resserre et le tube) ; =3 : 38,5 / 31,7 / 62,5 / 45,2, survie du cou rouge.
+			// Planches : E:\Rihen_Rendus\creature-1\planche_l11_raccord_*.png (bulles des jonctions
+			// reduites, encoche du poitrail adoucie). Pas tout vert : le levier reste ETEINT.
+			uint32 RaccordVolume(uint32 mute) {
+				if (mute == 9u) {
+					return 0u;
+				}
+				const char *e = env::GetEnvVar("NK_G2A_RACCORD_VOLUME");
+				if (!e || e[0] < '1' || e[0] > '3') {
+					return 0u;
+				}
+				return (uint32)(e[0] - '0');
+			}
+
+			// Le volume signe d'un maillage de polygones (eventail depuis le premier sommet).
+			float64 VolumePolygones(const NkVector<NkVec3f> &p, const NkVector<uint32> &boucles,
+									const NkVector<uint32> &debut) {
+				float64 v = 0.0;
+				for (uint32 f = 0u; f + 1u < (uint32)debut.Size(); ++f) {
+					const uint32 d0 = debut[f];
+					const uint32 n = debut[f + 1u] - d0;
+					const NkVec3f &a = p[boucles[d0]];
+					for (uint32 k = 1u; k + 1u < n; ++k) {
+						const NkVec3f &b = p[boucles[d0 + k]];
+						const NkVec3f &c = p[boucles[d0 + k + 1u]];
+						v += ((float64)a.x * ((float64)b.y * c.z - (float64)b.z * c.y) +
+							  (float64)a.y * ((float64)b.z * c.x - (float64)b.x * c.z) +
+							  (float64)a.z * ((float64)b.x * c.y - (float64)b.y * c.x)) /
+							 6.0;
+					}
+				}
+				return v;
+			}
+
 			// Une LAME : une section plus de deux fois plus large que haute quelque part sur l'os.
 			bool EstLame(const NkR32Os &o) {
 				for (uint32 i = 0u; i <= 4u; ++i) {
@@ -2137,6 +2193,85 @@ namespace nkentseu {
 				}
 			}
 
+			// ── 5c-bis. LE LISSAGE C1 (lot 11, levier NK_G2A_LISSE_C1=<passes>, ETEINT) ──
+			// Le Taubin de 5c est une membrane : la tangente au bord (l'anneau 0, fixe) est
+			// libre, d'ou le pli SUR l'anneau 0 (lots 3 et 9). Ici le lissage BI-LAPLACIEN de
+			// Kobbelt : U(x) = moyenne des voisins - x, et l'on annule U(U(x)) aux sommets
+			// mobiles (cube et ponts, ceux du Taubin). U a l'anneau 0 fait intervenir l'anneau 1 :
+			// le pont part dans la tangente du tube. Jacobi amorti (0,5), mise a jour
+			// x -= 0,5 U²(x) / nu, nu = 1 + (1/n) somme 1/n_j : l'ordre ne compte pas, la
+			// symetrie est gardee. Contre-epreuve : levier eteint, ou NK_G2A_MUTE=9.
+			const uint32 passesC1 = PassesLisseC1(mute);
+			if (premierSommetCube < (uint32)sommets.Size() && passesC1 > 0u) {
+				const uint32 nTous = (uint32)sommets.Size();
+				const uint32 VMAX = 8u;
+				NkVector<uint32> voisins;
+				NkVector<uint32> nVoisins;
+				voisins.Resize(nTous * VMAX);
+				nVoisins.Resize(nTous);
+				for (uint32 i = 0u; i < nTous; ++i) {
+					nVoisins[i] = 0u;
+				}
+				const uint32 nPoly = (uint32)debut.Size() - 1u;
+				for (uint32 f = 0u; f < nPoly; ++f) {
+					const uint32 d0 = debut[f];
+					const uint32 n = debut[f + 1u] - d0;
+					for (uint32 k = 0u; k < n; ++k) {
+						const uint32 a = boucles[d0 + k];
+						const uint32 b = boucles[d0 + (k + 1u) % n];
+						for (uint32 sens = 0u; sens < 2u; ++sens) {
+							const uint32 x = sens == 0u ? a : b;
+							const uint32 y = sens == 0u ? b : a;
+							bool deja = false;
+							for (uint32 t = 0u; t < nVoisins[x]; ++t) {
+								deja = deja || voisins[x * VMAX + t] == y;
+							}
+							if (!deja && nVoisins[x] < VMAX) {
+								voisins[x * VMAX + nVoisins[x]] = y;
+								++nVoisins[x];
+							}
+						}
+					}
+				}
+				NkVector<NkVec3f> u;
+				NkVector<NkVec3f> nouveau;
+				u.Resize(nTous);
+				nouveau.Resize(nTous);
+				for (uint32 it = 0u; it < passesC1; ++it) {
+					for (uint32 i = 0u; i < nTous; ++i) {
+						u[i] = V3(0.f, 0.f, 0.f);
+						if (nVoisins[i] == 0u) {
+							continue;
+						}
+						NkVec3f moy = V3(0.f, 0.f, 0.f);
+						for (uint32 t = 0u; t < nVoisins[i]; ++t) {
+							moy = Plus(moy, sommets[voisins[i * VMAX + t]].pos);
+						}
+						u[i] = Moins(Fois(moy, 1.f / (float32)nVoisins[i]), sommets[i].pos);
+					}
+					for (uint32 i = 0u; i < nTous; ++i) {
+						nouveau[i] = sommets[i].pos;
+						if (i < premierSommetCube || nVoisins[i] == 0u) {
+							continue;
+						}
+						NkVec3f moyU = V3(0.f, 0.f, 0.f);
+						float32 sInv = 0.f;
+						for (uint32 t = 0u; t < nVoisins[i]; ++t) {
+							const uint32 j = voisins[i * VMAX + t];
+							moyU = Plus(moyU, u[j]);
+							sInv += nVoisins[j] > 0u ? 1.f / (float32)nVoisins[j] : 0.f;
+						}
+						const float32 inv = 1.f / (float32)nVoisins[i];
+						const NkVec3f u2 = Moins(Fois(moyU, inv), u[i]);
+						const float32 nu = 1.f + inv * sInv;
+						nouveau[i] = Moins(sommets[i].pos, Fois(u2, 0.5f / nu));
+					}
+					for (uint32 i = 0u; i < nTous; ++i) {
+						sommets[i].pos = nouveau[i];
+					}
+				}
+			}
+
 			// ── 5d. LE RACCORD FONDU (lot 6, 23/12), levier NK_G2A_RACCORD=<f>, ETEINT ──
 			// Criteres ecrits AVANT la mesure : levier allume, `jonction-sans-facettes`
 			// VERT pour les 4 creatures (donc chaque jonction sous sa cible), la regularite
@@ -2167,6 +2302,10 @@ namespace nkentseu {
 				const uint32 nTous = (uint32)sommets.Size();
 				NkVector<NkVec3f> cible;
 				cible.Resize(nTous);
+				// (lot 11) le poids de la projection de chaque sommet (0 : non projete), pour le
+				// raccord compense en volume (NK_G2A_RACCORD_VOLUME).
+				NkVector<float32> poidsR;
+				poidsR.Resize(nTous);
 				for (uint32 p = 0u; p < nOs; ++p) {
 					if (nEnfants[p] < 2u) {
 						continue;
@@ -2202,6 +2341,7 @@ namespace nkentseu {
 					for (uint32 v = 0u; v < nTous; ++v) {
 						const NkVec3f p0f = sommets[v].pos;
 						cible[v] = p0f;
+						poidsR[v] = 0.f;
 						bool dans = false;
 						for (uint32 i = 0u; i < j.n; ++i) {
 							dans = dans || (uint32)adrSommets[v].os == j.os[i];
@@ -2246,6 +2386,7 @@ namespace nkentseu {
 							q = DMoins(q, DFois(g, F / g2));
 						}
 						const float64 w = duCube ? 1.0 : h * h * (3.0 - 2.0 * h);
+						poidsR[v] = (float32)w;
 						cible[v] = V3((float32)(p0.x + (q.x - p0.x) * w), (float32)(p0.y + (q.y - p0.y) * w),
 									  (float32)(p0.z + (q.z - p0.z) * w));
 					}
@@ -2279,6 +2420,48 @@ namespace nkentseu {
 					}
 					for (uint32 i = 0u; i < nL; ++i) {
 						cible[liste[i]] = sym[i];
+					}
+					// (lot 11) LE RACCORD COMPENSE EN VOLUME (NK_G2A_RACCORD_VOLUME=1, ETEINT) : les
+					// sommets projetes sont ramenes vers le centre de la jonction, p = c + (1 + (s - 1) w)
+					// (p - c), w le poids de la projection, s cherche par dichotomie (30 pas, 0,5 a 1,5)
+					// pour que le volume du maillage revienne a sa valeur d'avant la projection.
+					// Une homothetie garde les angles la ou w = 1 ; le cout est a la frontiere du poids.
+					const uint32 modeVolume = RaccordVolume(mute);
+					if (modeVolume > 0u) {
+						for (uint32 v = 0u; v < nTous; ++v) {
+							if (modeVolume == 2u) {
+								poidsR[v] = poidsR[v] >= 1.f ? 1.f : 0.f;
+							} else if (modeVolume == 3u) {
+								poidsR[v] = poidsR[v] * poidsR[v];
+							}
+						}
+						NkVector<NkVec3f> essai;
+						essai.Resize(nTous);
+						for (uint32 v = 0u; v < nTous; ++v) {
+							essai[v] = sommets[v].pos;
+						}
+						float64 v0 = VolumePolygones(essai, boucles, debut);
+						v0 = v0 < 0.0 ? -v0 : v0;
+						const NkVec3f c = V3((float32)j.centre.x, (float32)j.centre.y, (float32)j.centre.z);
+						float32 sBas = 0.5f;
+						float32 sHaut = 1.5f;
+						for (uint32 it = 0u; it < 30u; ++it) {
+							const float32 s = 0.5f * (sBas + sHaut);
+							for (uint32 v = 0u; v < nTous; ++v) {
+								essai[v] = Plus(c, Fois(Moins(cible[v], c), 1.f + (s - 1.f) * poidsR[v]));
+							}
+							float64 v1 = VolumePolygones(essai, boucles, debut);
+							v1 = v1 < 0.0 ? -v1 : v1;
+							if (v1 > v0) {
+								sHaut = s;
+							} else {
+								sBas = s;
+							}
+						}
+						const float32 s = 0.5f * (sBas + sHaut);
+						for (uint32 v = 0u; v < nTous; ++v) {
+							cible[v] = Plus(c, Fois(Moins(cible[v], c), 1.f + (s - 1.f) * poidsR[v]));
+						}
 					}
 					for (uint32 v = 0u; v < nTous; ++v) {
 						sommets[v].pos = cible[v];
