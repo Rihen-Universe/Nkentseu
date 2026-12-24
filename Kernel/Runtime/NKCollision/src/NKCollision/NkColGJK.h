@@ -27,10 +27,10 @@ namespace nkentseu {
 		// ── Marges (rayon des formes arrondies) ──────────────────────────────
 		NK_FORCE_INLINE float32 NkShapeMargin(const NkShape &s) noexcept {
 			switch (s.type) {
-				case NkShapeType::NK_SPHERE:
-				case NkShapeType::NK_CAPSULE3D:
-				case NkShapeType::NK_CIRCLE2D:
-				case NkShapeType::NK_CAPSULE2D:
+				case NkShapeType::NK_ShapeType_Sphere:
+				case NkShapeType::NK_ShapeType_Capsule_3D:
+				case NkShapeType::NK_ShapeType_Circle_2D:
+				case NkShapeType::NK_ShapeType_Capsule_2D:
 					return s.radius;
 				default:
 					return 0.f;
@@ -40,18 +40,18 @@ namespace nkentseu {
 		// ── Fonctions de support — CŒUR 3D (sans marge), monde ───────────────
 		inline NkVec3f NkSupportCore3D(const NkShape &s, const NkVec3f &d) noexcept {
 			switch (s.type) {
-				case NkShapeType::NK_SPHERE:
+				case NkShapeType::NK_ShapeType_Sphere:
 					return s.p0;
-				case NkShapeType::NK_CAPSULE3D:
+				case NkShapeType::NK_ShapeType_Capsule_3D:
 					return (d.Dot(s.p0) >= d.Dot(s.p1)) ? s.p0 : s.p1;
-				case NkShapeType::NK_BOX3D: {
+				case NkShapeType::NK_ShapeType_Box_3D: {
 					// OBB : direction -> repère local, support local, -> monde (identité = AABB).
 					NkVec3f ld = s.orientation.Conjugate() * d;
 					NkVec3f ls{ld.x < 0.f ? -s.p1.x : s.p1.x, ld.y < 0.f ? -s.p1.y : s.p1.y,
 							   ld.z < 0.f ? -s.p1.z : s.p1.z};
 					return s.p0 + s.orientation * ls;
 				}
-				case NkShapeType::NK_CYLINDER3D: {
+				case NkShapeType::NK_ShapeType_Cylinder_3D: {
 					const NkVec3f &a = s.p1;
 					const float32 t = d.Dot(a);
 					NkVec3f cap = s.p0 + a * (t >= 0.f ? s.height : -s.height);
@@ -61,7 +61,7 @@ namespace nkentseu {
 						cap = cap + radial * (s.radius / math::NkSqrt(rl2));
 					return cap;
 				}
-				case NkShapeType::NK_CONE3D: {
+				case NkShapeType::NK_ShapeType_Cone_3D: {
 					const NkVec3f &a = s.p1;
 					NkVec3f apex = s.p0 + a * s.height;
 					NkVec3f radial = d - a * d.Dot(a);
@@ -71,8 +71,8 @@ namespace nkentseu {
 						rim = s.p0 + radial * (s.radius / math::NkSqrt(rl2));
 					return (d.Dot(apex) > d.Dot(rim)) ? apex : rim;
 				}
-				case NkShapeType::NK_TRIANGLE3D:
-				case NkShapeType::NK_CONVEX3D: {
+				case NkShapeType::NK_ShapeType_Triangle_3D:
+				case NkShapeType::NK_ShapeType_Convex_3D: {
 					if (!s.verts || !s.vertCount)
 						return s.p0;
 					uint32 best = 0;
@@ -107,21 +107,21 @@ namespace nkentseu {
 		inline NkVec2f NkSupportCore2D(const NkShape &s, const NkVec2f &d) noexcept {
 			const NkVec2f c{s.p0.x, s.p0.y};
 			switch (s.type) {
-				case NkShapeType::NK_POINT2D:
-				case NkShapeType::NK_CIRCLE2D:
+				case NkShapeType::NK_ShapeType_Point_2D:
+				case NkShapeType::NK_ShapeType_Circle_2D:
 					return c;
-				case NkShapeType::NK_SEGMENT2D:
-				case NkShapeType::NK_CAPSULE2D: {
+				case NkShapeType::NK_ShapeType_Segment_2D:
+				case NkShapeType::NK_ShapeType_Capsule_2D: {
 					const NkVec2f a{s.p0.x, s.p0.y}, b{s.p1.x, s.p1.y};
 					return (d.Dot(a) >= d.Dot(b)) ? a : b;
 				}
-				case NkShapeType::NK_BOX2D: {
+				case NkShapeType::NK_ShapeType_Box_2D: {
 					const float32 co = math::NkCos(s.rotation), si = math::NkSin(s.rotation);
 					const NkVec2f ux{co, si}, uy{-si, co};
 					return c + ux * (d.Dot(ux) < 0.f ? -s.p1.x : s.p1.x) + uy * (d.Dot(uy) < 0.f ? -s.p1.y : s.p1.y);
 				}
-				case NkShapeType::NK_TRIANGLE2D:
-				case NkShapeType::NK_POLYGON2D: {
+				case NkShapeType::NK_ShapeType_Triangle_2D:
+				case NkShapeType::NK_ShapeType_Polygon_2D: {
 					if (!s.verts || !s.vertCount)
 						return c;
 					uint32 best = 0;
@@ -144,11 +144,11 @@ namespace nkentseu {
 
 		// ── Centre représentatif (oriente la normale A->B, comme le reste du module) ──
 		inline NkVec3f NkShapeCenter3D(const NkShape &s) noexcept {
-			if (s.type == NkShapeType::NK_CAPSULE3D)
+			if (s.type == NkShapeType::NK_ShapeType_Capsule_3D)
 				return (s.p0 + s.p1) * 0.5f;
-			if (s.type == NkShapeType::NK_CONE3D)
+			if (s.type == NkShapeType::NK_ShapeType_Cone_3D)
 				return s.p0 + s.p1 * (s.height * 0.5f);
-			if ((s.type == NkShapeType::NK_TRIANGLE3D || s.type == NkShapeType::NK_CONVEX3D) && s.verts &&
+			if ((s.type == NkShapeType::NK_ShapeType_Triangle_3D || s.type == NkShapeType::NK_ShapeType_Convex_3D) && s.verts &&
 				s.vertCount) {
 				NkVec3f sum{};
 				for (uint32 i = 0; i < s.vertCount; ++i)
@@ -159,9 +159,9 @@ namespace nkentseu {
 		}
 
 		inline NkVec2f NkShapeCenter2D(const NkShape &s) noexcept {
-			if (s.type == NkShapeType::NK_SEGMENT2D || s.type == NkShapeType::NK_CAPSULE2D)
+			if (s.type == NkShapeType::NK_ShapeType_Segment_2D || s.type == NkShapeType::NK_ShapeType_Capsule_2D)
 				return {(s.p0.x + s.p1.x) * 0.5f, (s.p0.y + s.p1.y) * 0.5f};
-			if ((s.type == NkShapeType::NK_TRIANGLE2D || s.type == NkShapeType::NK_POLYGON2D) && s.verts &&
+			if ((s.type == NkShapeType::NK_ShapeType_Triangle_2D || s.type == NkShapeType::NK_ShapeType_Polygon_2D) && s.verts &&
 				s.vertCount) {
 				NkVec2f sum{};
 				for (uint32 i = 0; i < s.vertCount; ++i)

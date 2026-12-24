@@ -113,7 +113,7 @@ namespace nkentseu {
 							continue;
 						const NkDbvhNode &nd = mNodes[(uint32)i];
 						NkRayHit3D h;
-						if (!NkRayAABBSlab(ray, nd.aabb, h))
+						if (!RayAABBSlab(ray, nd.aabb, h))
 							continue;
 						if (nd.IsLeaf())
 							out.PushBack(nd.userId);
@@ -154,7 +154,7 @@ namespace nkentseu {
 				}
 
 				// Ray-AABB (slab) local au DBVH (sans dépendre de NkColTests).
-				static bool NkRayAABBSlab(const NkRay3D &ray, const NkAABB3D &bx, NkRayHit3D &hit) noexcept {
+				static bool RayAABBSlab(const NkRay3D &ray, const NkAABB3D &bx, NkRayHit3D &hit) noexcept {
 					float32 tmin = 0.f, tmax = ray.maxT;
 					for (int32 a = 0; a < 3; ++a) {
 						const float32 o = ray.origin[(size_t)a], dv = ray.dir[(size_t)a];
@@ -259,17 +259,17 @@ namespace nkentseu {
 						return;
 					}
 					const int32 parent = mNodes[(uint32)leaf].parent;
-					const int32 grand = mNodes[(uint32)parent].parent;
+					const int32 grandParent = mNodes[(uint32)parent].parent;
 					const int32 sibling = (mNodes[(uint32)parent].child1 == leaf) ? mNodes[(uint32)parent].child2
 																				  : mNodes[(uint32)parent].child1;
-					if (grand != kNull) {
-						if (mNodes[(uint32)grand].child1 == parent)
-							mNodes[(uint32)grand].child1 = sibling;
+					if (grandParent != kNull) {
+						if (mNodes[(uint32)grandParent].child1 == parent)
+							mNodes[(uint32)grandParent].child1 = sibling;
 						else
-							mNodes[(uint32)grand].child2 = sibling;
-						mNodes[(uint32)sibling].parent = grand;
+							mNodes[(uint32)grandParent].child2 = sibling;
+						mNodes[(uint32)sibling].parent = grandParent;
 						FreeNode(parent);
-						RefitFrom(grand);
+						RefitFrom(grandParent);
 					} else {
 						mRoot = sibling;
 						mNodes[(uint32)sibling].parent = kNull;

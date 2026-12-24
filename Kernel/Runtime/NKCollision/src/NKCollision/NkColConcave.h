@@ -87,8 +87,8 @@ namespace nkentseu {
 							NkVec3f nt = e1.Cross(e2);
 							if (nt.y < 0.f)
 								nt = nt * -1.f;
-							const NkVec3f bas = NkSupport3D(convex, nt * -1.f);
-							if (nt.Dot(bas - tris[t][0]) > 0.f)
+							const NkVec3f lowest = NkSupport3D(convex, nt * -1.f);
+							if (nt.Dot(lowest - tris[t][0]) > 0.f)
 								continue;
 						}
 						NkShape tri = NkShape::Triangle3D(tris[t]);
@@ -139,13 +139,13 @@ namespace nkentseu {
 			const float32 W = (float32)nc * dx, D = (float32)nr * dz;
 			const float32 ox = ray.origin.x - hf.p0.x, oy = ray.origin.y - hf.p0.y, oz = ray.origin.z - hf.p0.z;
 			const float32 vx = ray.dir.x, vy = ray.dir.y, vz = ray.dir.z;
-			constexpr float32 kPetit = 1e-12f, kInf = 1e30f;
+			constexpr float32 kTiny = 1e-12f, kInf = 1e30f;
 
 			// 1) découpe du rayon par le rectangle du champ, en XZ
 			float32 t0 = 0.f, t1 = ray.maxT;
 			const float32 o2[2] = {ox, oz}, v2[2] = {vx, vz}, hi2[2] = {W, D};
 			for (int32 a = 0; a < 2; ++a) {
-				if (math::NkAbs(v2[a]) < kPetit) {
+				if (math::NkAbs(v2[a]) < kTiny) {
 					if (o2[a] < 0.f || o2[a] > hi2[a])
 						return false;
 					continue;
@@ -165,11 +165,11 @@ namespace nkentseu {
 			}
 
 			// 2) cellule de départ, pas en x et en z
-			auto bornei = [](int32 v, int32 lo, int32 hi) { return v < lo ? lo : (v > hi ? hi : v); };
-			int32 c = bornei((int32)math::NkFloor((ox + vx * t0) / dx), 0, nc - 1);
-			int32 r = bornei((int32)math::NkFloor((oz + vz * t0) / dz), 0, nr - 1);
-			const int32 sx = vx > kPetit ? 1 : (vx < -kPetit ? -1 : 0);
-			const int32 sz = vz > kPetit ? 1 : (vz < -kPetit ? -1 : 0);
+			auto clampIndex = [](int32 v, int32 lo, int32 hi) { return v < lo ? lo : (v > hi ? hi : v); };
+			int32 c = clampIndex((int32)math::NkFloor((ox + vx * t0) / dx), 0, nc - 1);
+			int32 r = clampIndex((int32)math::NkFloor((oz + vz * t0) / dz), 0, nr - 1);
+			const int32 sx = vx > kTiny ? 1 : (vx < -kTiny ? -1 : 0);
+			const int32 sz = vz > kTiny ? 1 : (vz < -kTiny ? -1 : 0);
 			const float32 ivx = sx != 0 ? 1.f / vx : 0.f, ivz = sz != 0 ? 1.f / vz : 0.f;
 			const float32 idx = 1.f / dx, idz = 1.f / dz;
 
@@ -197,14 +197,14 @@ namespace nkentseu {
 					// les deux morceaux : coupure à la diagonale fx = fz
 					const float32 ga = (cx0 + vx * ta) * idx - (cz0 + vz * ta) * idz;
 					const float32 gb = (cx0 + vx * tb) * idx - (cz0 + vz * tb) * idz;
-					float32 bornes[3] = {ta, tb, tb};
-					int32 nb = 1;
+					float32 pieceBounds[3] = {ta, tb, tb};
+					int32 pieceCount = 1;
 					if ((ga > 0.f && gb < 0.f) || (ga < 0.f && gb > 0.f)) {
-						bornes[1] = ta + (tb - ta) * (ga / (ga - gb));
-						nb = 2;
+						pieceBounds[1] = ta + (tb - ta) * (ga / (ga - gb));
+						pieceCount = 2;
 					}
-					for (int32 k = 0; k < nb; ++k) {
-						const float32 s0 = bornes[k], s1 = bornes[k + 1];
+					for (int32 k = 0; k < pieceCount; ++k) {
+						const float32 s0 = pieceBounds[k], s1 = pieceBounds[k + 1];
 						const float32 sm = 0.5f * (s0 + s1);
 						// le signe de fx − fz au milieu du morceau choisit le triangle (sur la
 						// diagonale elle-même, les deux triangles donnent la même hauteur)

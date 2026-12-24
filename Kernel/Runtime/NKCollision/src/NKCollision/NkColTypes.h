@@ -25,54 +25,54 @@ namespace nkentseu {
 		// L'ordre groupe 2D puis 3D ; NkShapeIs2D/IsConvex/IsConcave classent.
 		enum class NkShapeType : uint8 {
 			// ── 2D convexes ──────────────────────────────────────────────────
-			NK_POINT2D = 0, // point (degenere, utile pour requetes)
-			NK_SEGMENT2D,	// segment a-b (epaisseur nulle)
-			NK_CIRCLE2D,	// centre + rayon
-			NK_CAPSULE2D,	// segment a-b + rayon
-			NK_TRIANGLE2D,	// 3 sommets (verts)
-			NK_BOX2D,		// OBB : centre + demi-extents + rotation (radians)
-			NK_POLYGON2D,	// convexe, sommets CCW (verts)
+			NK_ShapeType_Point_2D = 0, // point (degenere, utile pour requetes)
+			NK_ShapeType_Segment_2D,	// segment a-b (epaisseur nulle)
+			NK_ShapeType_Circle_2D,	// centre + rayon
+			NK_ShapeType_Capsule_2D,	// segment a-b + rayon
+			NK_ShapeType_Triangle_2D,	// 3 sommets (verts)
+			NK_ShapeType_Box_2D,		// OBB : centre + demi-extents + rotation (radians)
+			NK_ShapeType_Polygon_2D,	// convexe, sommets CCW (verts)
 			// ── 2D concave / statique ────────────────────────────────────────
-			NK_CHAIN2D, // polyligne concave (sol/terrain 2D, statique)
+			NK_ShapeType_Chain_2D, // polyligne concave (sol/terrain 2D, statique)
 			// ── 3D convexes ──────────────────────────────────────────────────
-			NK_SPHERE,	   // centre + rayon
-			NK_CAPSULE3D,  // segment a-b + rayon
-			NK_TRIANGLE3D, // 3 sommets (verts)
-			NK_BOX3D,	   // boite alignee : centre + demi-extents
-			NK_CYLINDER3D, // centre + axe (p1, unite) + demi-hauteur + rayon
-			NK_CONE3D,	   // base (p0) + axe (p1, unite) + hauteur + rayon base
-			NK_CONVEX3D,   // enveloppe convexe (verts)
+			NK_ShapeType_Sphere,	   // centre + rayon
+			NK_ShapeType_Capsule_3D,  // segment a-b + rayon
+			NK_ShapeType_Triangle_3D, // 3 sommets (verts)
+			NK_ShapeType_Box_3D,	   // boite alignee : centre + demi-extents
+			NK_ShapeType_Cylinder_3D, // centre + axe (p1, unite) + demi-hauteur + rayon
+			NK_ShapeType_Cone_3D,	   // base (p0) + axe (p1, unite) + hauteur + rayon base
+			NK_ShapeType_Convex_3D,   // enveloppe convexe (verts)
 			// ── 3D analytique special ────────────────────────────────────────
-			NK_PLANE3D, // half-space infini : point (p0) + normale (p1)
+			NK_ShapeType_Plane_3D, // half-space infini : point (p0) + normale (p1)
 			// ── 3D concave / composite (statique) ────────────────────────────
-			NK_HEIGHTFIELD3D, // terrain regulier
-			NK_TRIMESH3D,	  // soupe de triangles (BVH), statique
-			NK_COMPOUND,	  // plusieurs sous-formes + transform local (2D ou 3D)
-			NK_COUNT
+			NK_ShapeType_Heightfield_3D, // terrain regulier
+			NK_ShapeType_Trimesh_3D,	  // soupe de triangles (BVH), statique
+			NK_ShapeType_Compound,	  // plusieurs sous-formes + transform local (2D ou 3D)
+			NK_ShapeType_Count
 		};
 
-		// 2D = tout ce qui precede NK_SPHERE.
+		// 2D = tout ce qui precede NK_ShapeType_Sphere.
 		NK_FORCE_INLINE bool NkShapeIs2D(NkShapeType t) noexcept {
-			return (uint8)t <= (uint8)NkShapeType::NK_CHAIN2D;
+			return (uint8)t <= (uint8)NkShapeType::NK_ShapeType_Chain_2D;
 		}
 
 		// Famille convexe -> support function -> GJK/EPA.
 		NK_FORCE_INLINE bool NkShapeIsConvex(NkShapeType t) noexcept {
 			switch (t) {
-				case NkShapeType::NK_POINT2D:
-				case NkShapeType::NK_SEGMENT2D:
-				case NkShapeType::NK_CIRCLE2D:
-				case NkShapeType::NK_CAPSULE2D:
-				case NkShapeType::NK_TRIANGLE2D:
-				case NkShapeType::NK_BOX2D:
-				case NkShapeType::NK_POLYGON2D:
-				case NkShapeType::NK_SPHERE:
-				case NkShapeType::NK_CAPSULE3D:
-				case NkShapeType::NK_TRIANGLE3D:
-				case NkShapeType::NK_BOX3D:
-				case NkShapeType::NK_CYLINDER3D:
-				case NkShapeType::NK_CONE3D:
-				case NkShapeType::NK_CONVEX3D:
+				case NkShapeType::NK_ShapeType_Point_2D:
+				case NkShapeType::NK_ShapeType_Segment_2D:
+				case NkShapeType::NK_ShapeType_Circle_2D:
+				case NkShapeType::NK_ShapeType_Capsule_2D:
+				case NkShapeType::NK_ShapeType_Triangle_2D:
+				case NkShapeType::NK_ShapeType_Box_2D:
+				case NkShapeType::NK_ShapeType_Polygon_2D:
+				case NkShapeType::NK_ShapeType_Sphere:
+				case NkShapeType::NK_ShapeType_Capsule_3D:
+				case NkShapeType::NK_ShapeType_Triangle_3D:
+				case NkShapeType::NK_ShapeType_Box_3D:
+				case NkShapeType::NK_ShapeType_Cylinder_3D:
+				case NkShapeType::NK_ShapeType_Cone_3D:
+				case NkShapeType::NK_ShapeType_Convex_3D:
 					return true;
 				default:
 					return false;
@@ -81,8 +81,8 @@ namespace nkentseu {
 
 		// Concave/composite -> decomposition (CHAIN2D, HEIGHTFIELD3D, TRIMESH3D, COMPOUND).
 		NK_FORCE_INLINE bool NkShapeIsConcave(NkShapeType t) noexcept {
-			return t == NkShapeType::NK_CHAIN2D || t == NkShapeType::NK_HEIGHTFIELD3D ||
-				   t == NkShapeType::NK_TRIMESH3D || t == NkShapeType::NK_COMPOUND;
+			return t == NkShapeType::NK_ShapeType_Chain_2D || t == NkShapeType::NK_ShapeType_Heightfield_3D ||
+				   t == NkShapeType::NK_ShapeType_Trimesh_3D || t == NkShapeType::NK_ShapeType_Compound;
 		}
 
 		// ── Boîtes englobantes alignées (broadphase) ─────────────────────────
@@ -274,9 +274,9 @@ namespace nkentseu {
 				// Indice du triangle touche, quand l'appelant parcourt un
 				// maillage. NkRayTriangle3D ne le connait pas — il ne recoit
 				// que trois sommets — donc c'est la boucle appelante qui le
-				// pose. kAucunTriangle tant que personne ne l'a rempli.
-				static const uint32 kAucunTriangle = 0xFFFFFFFFu;
-				uint32 triangleIndex = kAucunTriangle;
+				// pose. kNoTriangle tant que personne ne l'a rempli.
+				static const uint32 kNoTriangle = 0xFFFFFFFFu;
+				uint32 triangleIndex = kNoTriangle;
 		};
 
 	} // namespace collision

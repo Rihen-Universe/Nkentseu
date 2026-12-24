@@ -21,13 +21,13 @@ namespace nkentseu {
 		};
 
 		NK_FORCE_INLINE bool NkShapeIsPoly2(NkShapeType t) noexcept {
-			return t == NkShapeType::NK_BOX2D || t == NkShapeType::NK_POLYGON2D || t == NkShapeType::NK_TRIANGLE2D;
+			return t == NkShapeType::NK_ShapeType_Box_2D || t == NkShapeType::NK_ShapeType_Polygon_2D || t == NkShapeType::NK_ShapeType_Triangle_2D;
 		}
 
 		// Construit un NkPoly2 (CCW) depuis une forme polygonale 2D.
 		inline NkPoly2 NkBuildPoly2(const NkShape &s) noexcept {
 			NkPoly2 p;
-			if (s.type == NkShapeType::NK_BOX2D) {
+			if (s.type == NkShapeType::NK_ShapeType_Box_2D) {
 				const float32 co = math::NkCos(s.rotation), si = math::NkSin(s.rotation);
 				const NkVec2f c{s.p0.x, s.p0.y}, hx{co * s.p1.x, si * s.p1.x}, hy{-si * s.p1.y, co * s.p1.y};
 				p.v[0] = c - hx - hy;
