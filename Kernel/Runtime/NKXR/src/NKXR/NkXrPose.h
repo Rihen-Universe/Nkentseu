@@ -19,7 +19,7 @@
 //   - Vitesse angulaire depuis deux quaternions horodatés (log du delta,
 //     via axe-angle) et intégration inverse (exp) pour extrapoler.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

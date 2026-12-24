@@ -14,7 +14,7 @@
 //     la fabrique (NkXrBackendFactory) qui remet le pointeur à nullptr —
 //     même geste que NkDeviceFactory de NKRHI.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
