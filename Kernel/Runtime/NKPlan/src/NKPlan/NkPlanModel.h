@@ -1,17 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlan/NkPlanModel.h — la maquette 3D d'un plan : les murs déduits extrudés (les murs EXTÉRIEURS sur toute la
-// hauteur d'étage, au travers de la tranche des dalles : la façade est d'un seul plan ; les cloisons sous la dalle),
-// les portes et les fenêtres percées, une dalle de sol sous chaque pièce (moins les murs extérieurs du dessous), un
-// TOIT sur chaque pièce fermée qui n'a rien au-dessus (23/12 ; première version : murs tous sous la dalle, plafond au
-// dernier niveau seulement). Tout est fait de boîtes alignées sur les axes, DISJOINTES : le volume du maillage est la
-// somme des boîtes, et chaque boîte est un maillage fermé (12 triangles tournés vers l'extérieur). Les matières
-// (murs, murets, sols par usage, toits) sont décrites dans un .mtl à côté du .obj (NkPlanModelMtl).
-//
-// Unités : la DEMI-unité (0,05 mm), comme les coordonnées doublées des murs déduits. x, y : ceux du plan ; z : la
-// verticale absolue. L'export OBJ (lu par NKCraft : NkRenduRealiste::LireObj, --masses-obj) écrit des mètres, Y vers
-// le haut : X = x, Y = z, Z = -y (une rotation : l'orientation des faces est gardée).
-// =============================================================================
+/**
+ * @file NkPlanModel.h
+ * @brief La maquette 3D d'un plan : murs déduits extrudés, ouvertures percées, dalles, toits, escaliers et formes,
+ * faits de boîtes disjointes et de solides convexes fermés ; export OBJ et MTL, vues axonométriques.
+ * @note Les unités (la demi-unité, 0,05 mm), le repère de l'OBJ et les choix de construction :
+ *       Docs/reference/fr/NKPlan/NkPlanModel.md
+ */
 #pragma once
 
 #include "NKPlan/NkPlanDocument.h"
@@ -23,11 +17,22 @@ namespace nkentseu {
 		static constexpr nk_int64 NK_PLAN_DOOR_HEIGHT = 21000; ///< hauteur des portes : 2,10 m (le format ne la dit pas)
 		static constexpr nk_int64 NK_PLAN_LOW_WALL_HEIGHT = 10000; ///< hauteur d'un muret : 1,00 m
 
-		/// (23/12) NK_PlanBoxKind_Joinery : le cadre d'une fenêtre ou d'une porte, le vantail plein d'une porte extérieure ;
-		/// NK_PlanBoxKind_Glazing : le verre d'une fenêtre ou d'une porte vitrée (baie, coulissante), au milieu de l'épaisseur du mur.
-		/// (23/12, soir, version 3) NK_PlanBoxKind_Step : une marche d'escalier (droit ou tournant) ; NK_PlanBoxKind_Roofing : un toit en pente ou
-		/// une coupole ; NK_COLONNE : une colonne ou le noyau d'un escalier tournant.
-		enum class NkPlanBoxKind { NK_PlanBoxKind_Wall, NK_PlanBoxKind_Low_Wall, NK_PlanBoxKind_Around_Opening, NK_PlanBoxKind_Floor, NK_PlanBoxKind_Ceiling, NK_PlanBoxKind_Joinery, NK_PlanBoxKind_Glazing, NK_PlanBoxKind_Step, NK_PlanBoxKind_Roofing, NK_PlanBoxKind_Column };
+		/**
+		 * @brief La nature d'une boîte ou d'un solide de la maquette : elle choisit sa matière et sa couleur dans les
+		 * vues.
+		 */
+		enum class NkPlanBoxKind {
+			NK_PlanBoxKind_Wall,			///< un mur (extérieur ou cloison)
+			NK_PlanBoxKind_Low_Wall,		///< un muret
+			NK_PlanBoxKind_Around_Opening,	///< l'allège ou le linteau autour d'une ouverture percée
+			NK_PlanBoxKind_Floor,			///< une dalle de sol
+			NK_PlanBoxKind_Ceiling,			///< un toit plat ou un plafond
+			NK_PlanBoxKind_Joinery,			///< le cadre d'une fenêtre ou d'une porte, le vantail plein d'une porte extérieure
+			NK_PlanBoxKind_Glazing,			///< le verre d'une fenêtre ou d'une porte vitrée, au milieu de l'épaisseur du mur
+			NK_PlanBoxKind_Step,			///< une marche d'escalier (droit ou tournant)
+			NK_PlanBoxKind_Roofing,			///< un toit en pente ou une coupole
+			NK_PlanBoxKind_Column			///< une colonne, ou le noyau d'un escalier tournant
+		};
 
 		static constexpr nk_int64 NK_PLAN_FRAME = 500;		///< la largeur d'un montant de cadre : 0,05 m
 		static constexpr nk_int64 NK_PLAN_FRAME_DEPTH = 700; ///< sa profondeur : 0,07 m
@@ -39,51 +44,89 @@ namespace nkentseu {
 		static constexpr nk_int64 NK_PLAN_RAILING_DROP = 10000;	 ///< posé quand le sol est à 1 m au moins au-dessus du terrain
 		static constexpr nk_int64 NK_PLAN_PARAPET_HEIGHT = 5000;		 ///< un acrotère : 0,50 m au-dessus du haut des murs
 
+		/**
+		 * @brief Une boîte de la maquette, alignée sur les axes : un maillage fermé de 12 triangles tournés vers
+		 * l'extérieur. Deux boîtes ne se chevauchent jamais.
+		 */
 		struct NkPlanBox {
-			nk_int64 x0 = 0, y0 = 0, z0 = 0, x1 = 0, y1 = 0, z1 = 0; ///< en demi-unités (0,05 mm)
-			NkPlanBoxKind kind = NkPlanBoxKind::NK_PlanBoxKind_Wall;
+			nk_int64 x0 = 0, y0 = 0, z0 = 0, x1 = 0, y1 = 0, z1 = 0; ///< les coins, en demi-unités (0,05 mm) ; z absolu
+			NkPlanBoxKind kind = NkPlanBoxKind::NK_PlanBoxKind_Wall; ///< sa nature (matière, couleur)
 			nk_int32 object = 0;	 ///< l'objet OBJ auquel elle appartient
 			nk_int32 level = 0; ///< le rang du niveau dans tout le document (bâtiment après bâtiment)
 		};
 
-		/// (version 3) Un sommet de solide, en demi-unités.
+		/**
+		 * @brief Un sommet de solide, en demi-unités (0,05 mm).
+		 */
 		struct NkPlanVertex3 {
-			nk_int64 x = 0, y = 0, z = 0;
+			nk_int64 x = 0, y = 0, z = 0; ///< x, y : ceux du plan ; z : la verticale absolue
 		};
 
-		/// (version 3) Un SOLIDE CONVEXE : ses sommets et ses faces planes, rangées à la suite dans « faces » (le nombre
-		/// de sommets de la face, puis leurs indices, dans le sens trigonométrique vu du dehors). Les formes courbes en
-		/// sont faites : un segment de mur courbe, une marche, une cellule de coupole, un toit. Chacun est fermé ; deux
-		/// solides d'une même forme ne se chevauchent pas (le volume d'une forme est la somme des leurs).
+		/**
+		 * @brief Un solide convexe fermé : un segment de mur courbe, une marche tournante, une cellule de coupole, un
+		 * pan de toit. Deux solides d'une même forme ne se chevauchent pas : le volume d'une forme est la somme des
+		 * leurs.
+		 */
 		struct NkPlanSolid {
+
+			// Ses sommets.
 			NkVector<NkPlanVertex3> vertices;
+
+			// Ses faces planes, à la suite : le nombre de sommets de la face, puis leurs indices dans « vertices », dans
+			// le sens trigonométrique vu du dehors.
 			NkVector<nk_int32> faces;
-			NkPlanBoxKind kind = NkPlanBoxKind::NK_PlanBoxKind_Wall;
-			nk_int32 object = 0;
-			nk_int32 level = 0;
+
+			NkPlanBoxKind kind = NkPlanBoxKind::NK_PlanBoxKind_Wall; ///< sa nature (matière, couleur)
+			nk_int32 object = 0; ///< l'objet OBJ auquel il appartient
+			nk_int32 level = 0;  ///< le rang du niveau dans tout le document (bâtiment après bâtiment)
 		};
 
+		/**
+		 * @brief La maquette 3D d'un document, remplie par NkPlanBuildModel : ses objets OBJ, ses boîtes, ses solides et
+		 * le compte des ouvertures percées.
+		 */
 		struct NkPlanModel {
 			NkVector<NkString> objects;	 ///< le nom de chaque objet (« <bâtiment>_<niveau>_murs », « ..._sol_<pièce> »...)
 			NkVector<NkString> materials; ///< sa matière (usemtl) : enduit, sol, dalle
-			NkVector<NkPlanBox> boxes;
+			NkVector<NkPlanBox> boxes;			///< les boîtes, disjointes
 			nk_int32 openings = 0;			///< les portes et fenêtres effectivement percées dans un mur
 			nk_int32 glazings = 0;				///< celles qui ont reçu un verre (fenêtres, baies, coulissantes)
 			NkVector<NkString> unplacedOpenings;			///< celles qui ne tombent sur aucun mur (rien à percer), « niveau/nom »
-			NkVector<NkPlanSolid> solids;		///< (version 3) les formes et les marches tournantes
-			nk_int32 curvedOpenings = 0;		///< (version 3) les ouvertures percées dans un mur courbe
+			NkVector<NkPlanSolid> solids;		///< les formes et les marches tournantes
+			nk_int32 curvedOpenings = 0;		///< les ouvertures percées dans un mur courbe
 		};
 
-		/// Construit la maquette de tout le document.
+		/**
+		 * @brief Construit la maquette de tout le document : chaque niveau de chaque bâtiment, posé à sa hauteur.
+		 * @param doc Le plan lu.
+		 * @param m   Remplacée entièrement par la maquette (son contenu d'avant est perdu).
+		 * @note Fonction pure : elle ne lit que le document et la mutation de banc (NK_PLAN_MUTATION).
+		 */
 		void NkPlanBuildModel(const NkPlanDocument &doc, NkPlanModel &m);
 
-		/// Le texte OBJ de la maquette (mètres, Y vers le haut) ; « mtllib » : le nom du .mtl à citer (nul : aucun).
+		/**
+		 * @brief Le texte OBJ de la maquette, en mètres, Y vers le haut (X = x, Y = z, Z = -y : l'orientation des faces
+		 * est gardée).
+		 * @param doc    Le plan (son titre va dans l'en-tête du fichier).
+		 * @param m      La maquette, construite par NkPlanBuildModel sur ce plan.
+		 * @param mtllib Le nom du .mtl à citer par « mtllib » ; nul ou vide : aucun.
+		 * @return Le texte complet du fichier .obj.
+		 */
 		NkString NkPlanModelObj(const NkPlanDocument &doc, const NkPlanModel &m, const char *mtllib = nullptr);
 
-		/// Le .mtl des matières que la maquette emploie (Kd, Pr), à écrire à côté du .obj sous le même nom.
+		/**
+		 * @brief Le .mtl des matières que la maquette emploie (Kd, Pr), à écrire à côté du .obj sous le même nom.
+		 * @param m La maquette.
+		 * @return Le texte complet du fichier .mtl.
+		 */
 		NkString NkPlanModelMtl(const NkPlanModel &m);
 
-		/// Une page HTML : une vue axonométrique ombrée et filaire par niveau (sans les plafonds), pour la regarder.
+		/**
+		 * @brief Une page HTML à regarder : une vue axonométrique ombrée et filaire par niveau, sans les plafonds.
+		 * @param doc Le plan (son titre est celui de la page).
+		 * @param m   La maquette, construite par NkPlanBuildModel sur ce plan.
+		 * @return La page HTML complète, SVG en ligne, sans ressource externe.
+		 */
 		NkString NkPlanModelViews(const NkPlanDocument &doc, const NkPlanModel &m);
 
 	} // namespace plan

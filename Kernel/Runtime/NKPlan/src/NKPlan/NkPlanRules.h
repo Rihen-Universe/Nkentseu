@@ -1,16 +1,10 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlan/NkPlanRules.h — LES RÈGLES VÉRIFIÉES COMME UN BANC (premières règles, reprises du vérificateur Python).
-//
-// Un plan qui viole une règle est ROUGE, avec la raison et l'endroit. Première règle reprise du prototype
-// (verif.py, contrôle « pieces », 22/12/2026), avec les valeurs écrites dans le plan (« regle ... ») :
-//   - deux rectangles du même niveau ne se recouvrent pas ;
-//   - pas de trou entre les pièces (la boîte englobante des pièces, loggias exceptées, est remplie) ;
-//   - une chambre fait au moins « chambre_min » m² nets ;
-//   - une pièce d'eau fait au moins « douche_min » m² nets (« wc_min » pour un WC seul) ;
-//   - une circulation a au moins « couloir » m de large, murs déduits.
-// Une règle dont la valeur n'est pas écrite dans le plan n'est pas vérifiée, et le résumé le dit.
-// =============================================================================
+/**
+ * @file NkPlanRules.h
+ * @brief Les règles d'un plan vérifiées comme un banc : un plan qui viole une règle est rouge, avec la raison et
+ * l'endroit (recouvrements, trous, surfaces minimales, largeur des circulations).
+ * @note Les règles une à une, et leur origine : Docs/reference/fr/NKPlan/NkPlanRules.md
+ */
 #pragma once
 
 #include "NKPlan/NkPlanDocument.h"
@@ -18,14 +12,30 @@
 namespace nkentseu {
 	namespace plan {
 
-		/// Un écart à une règle : le nom de la règle et la phrase (où, quoi, combien).
+		/**
+		 * @brief Un écart à une règle : le nom de la règle et la phrase qui dit où, quoi et combien.
+		 */
 		struct NkPlanDeviation {
+
+			// Le nom de la règle (« pieces » pour toutes celles de NkPlanCheckRooms).
 			NkString rule;
+
+			// La phrase lisible, en français : le niveau, la pièce, la valeur trouvée et le minimum.
 			NkString sentence;
 		};
 
-		/// Le contrôle « pieces » sur tous les niveaux. Rend le nombre de pièces vues ; les écarts s'ajoutent à
-		/// « ecarts » ; « resume » dit ce qui a été vérifié (et ce qui ne l'a pas été, faute de valeur).
+		/**
+		 * @brief Le contrôle « pieces » sur tous les niveaux de tous les bâtiments : aucun recouvrement, aucun trou,
+		 * chambres et pièces d'eau à leur surface minimale, circulations à leur largeur minimale.
+		 * @param doc        Le plan lu. Une règle dont la valeur n'y est pas écrite (« regle chambre_min 10 ») n'est
+		 *                   pas vérifiée.
+		 * @param deviations Les écarts trouvés y sont AJOUTÉS (le vecteur n'est pas vidé).
+		 * @param summary    Remplacé par une phrase qui dit ce qui a été vérifié, et ce qui ne l'a pas été faute de
+		 *                   valeur.
+		 * @return Le nombre de pièces vues.
+		 * @note Fonction pure : elle ne lit que le document et la mutation de banc (NK_PLAN_MUTATION). Les règles en
+		 *       détail : Docs/reference/fr/NKPlan/NkPlanRules.md
+		 */
 		nk_int32 NkPlanCheckRooms(const NkPlanDocument &doc, NkVector<NkPlanDeviation> &deviations, NkString &summary);
 
 	} // namespace plan

@@ -560,7 +560,7 @@ namespace nkentseu {
 						 nk_int64 e, nk_int32 objectWall, nk_int32 rank) {
 				struct PolyOpening {
 					CurvedOpening o; // t0, t1 : les bornes sur l'axe du côté, en demi-unités depuis son premier sommet
-					nk_int32 dimension = 0;
+					nk_int32 side = 0;
 				};
 				NkVector<PolyOpening> O;
 				nk_int32 rankOpening = 0;
@@ -570,7 +570,7 @@ namespace nkentseu {
 						if (!(q.shape == f.id) || q.side <= 0)
 							continue;
 						PolyOpening p;
-						p.dimension = q.side;
+						p.side = q.side;
 						p.o.t0 = 2.0 * static_cast<double>(q.center) - static_cast<double>(q.width);
 						p.o.t1 = 2.0 * static_cast<double>(q.center) + static_cast<double>(q.width);
 						if (q.door) {
@@ -610,7 +610,7 @@ namespace nkentseu {
 					// les coupes, sur l'axe : les bords des ouvertures du côté et de leurs montants
 					NkVector<double> S;
 					for (nk_size i = 0; i < O.Size(); ++i) {
-						if (O[i].dimension != k)
+						if (O[i].side != k)
 							continue;
 						S.PushBack(O[i].o.t0);
 						S.PushBack(O[i].o.t1);
@@ -649,7 +649,7 @@ namespace nkentseu {
 						const double sa = a == 0 ? c.sMin : S[a - 1], sb = b == end ? c.sMax : S[b - 1], mi = (sa + sb) / 2.0;
 						nk_size io = O.Size();
 						for (nk_size i = 0; i < O.Size(); ++i)
-							if (O[i].dimension == k && O[i].o.t0 < mi && mi < O[i].o.t1)
+							if (O[i].side == k && O[i].o.t0 < mi && mi < O[i].o.t1)
 								io = i;
 						if (io == O.Size()) {
 							piece(a, b, -ed, ed, zb, zb + height, NkPlanBoxKind::NK_PlanBoxKind_Wall, objectWall);
@@ -859,10 +859,10 @@ namespace nkentseu {
 				};
 				for (nk_size k = 0; k < q.rects.Size(); ++k) {
 					const NkPlanRect R{2 * q.rects[k].x0, 2 * q.rects[k].y0, 2 * q.rects[k].x1, 2 * q.rects[k].y1};
-					for (int dimension = 0; dimension < 4; ++dimension) { // 0 sud, 1 nord, 2 ouest, 3 est
-						const bool alongX = dimension < 2;
-						const nk_int64 line = dimension == 0 ? R.y0 : (dimension == 1 ? R.y1 : (dimension == 2 ? R.x0 : R.x1));
-						const nk_int64 step = dimension == 0 || dimension == 2 ? -1 : 1; // vers le dehors
+					for (int side = 0; side < 4; ++side) { // 0 sud, 1 nord, 2 ouest, 3 est
+						const bool alongX = side < 2;
+						const nk_int64 line = side == 0 ? R.y0 : (side == 1 ? R.y1 : (side == 2 ? R.x0 : R.x1));
+						const nk_int64 step = side == 0 || side == 2 ? -1 : 1; // vers le dehors
 						const nk_int64 a0 = alongX ? R.x0 : R.y0, a1 = alongX ? R.x1 : R.y1;
 						NkVector<nk_int64> C;
 						C.PushBack(a0);
@@ -1329,16 +1329,16 @@ namespace nkentseu {
 								const nk_int64 dz = NkPlanRound(static_cast<double>(2 * (f.thickness > 0 ? f.thickness : NK_PLAN_SLAB)) / NkPlanCos(NkPlanRadians(f.pitch)));
 								const nk_int64 ym = (Y0 + Y1) / 2, xm = (X0 + X1) / 2;
 								// le dessous d'un pan au point q : 0 sud (monte avec y), 1 nord, 2 est, 3 ouest (monte avec x)
-								auto below = [&](const NkPlanPoint &q, int dimension) {
-									const nk_int64 d = dimension == 0 ? q.y - Yb0 : dimension == 1 ? Yb1 - q.y : dimension == 2 ? Xb1 - q.x : q.x - Xb0;
+								auto below = [&](const NkPlanPoint &q, int side) {
+									const nk_int64 d = side == 0 ? q.y - Yb0 : side == 1 ? Yb1 - q.y : side == 2 ? Xb1 - q.x : q.x - Xb0;
 									return z0 + NkPlanRound(static_cast<double>(d) * tgE);
 								};
-								auto slope = [&](NkPlanPoint a, NkPlanPoint b, NkPlanPoint c, NkPlanPoint d, bool fourVertices, int dimension) {
+								auto slope = [&](NkPlanPoint a, NkPlanPoint b, NkPlanPoint c, NkPlanPoint d, bool fourVertices, int side) {
 									NkPlanSolid p;
 									const NkPlanPoint q[4] = {a, b, c, d};
 									NkVector<nk_int32> bottom, top;
 									for (int i = 0; i < (fourVertices ? 4 : 3); ++i) {
-										const nk_int64 z = below(q[i], dimension);
+										const nk_int64 z = below(q[i], side);
 										bottom.PushBack(Vertex(p, q[i].x, q[i].y, z));
 										top.PushBack(Vertex(p, q[i].x, q[i].y, z + dz));
 									}

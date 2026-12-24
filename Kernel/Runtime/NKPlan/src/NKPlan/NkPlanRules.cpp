@@ -61,7 +61,7 @@ namespace nkentseu {
 			nk_int64 bedroomMin = 0, showerMin = 0, wcMin = 0, corridor = 0;
 			const bool hasBedroom = NkPlanRule(doc, "chambre_min", bedroomMin);
 			const bool hasShower = NkPlanRule(doc, "douche_min", showerMin);
-			const bool aWc = NkPlanRule(doc, "wc_min", wcMin);
+			const bool hasWc = NkPlanRule(doc, "wc_min", wcMin);
 			const bool hasCorridor = NkPlanRule(doc, "couloir", corridor);
 			nk_int32 views = 0;
 			NkVector<NkPlanDerivedWall> M;
@@ -120,7 +120,7 @@ namespace nkentseu {
 							Gap(deviations, "pieces", place + q.id + " : " + NkPlanQuartersFr(s) + " m² < " +
 														NkPlanQuartersFr(bedroomMin * perUnit) + " m² (chambre_min)");
 						if (q.type == "eau") {
-							const bool a = q.wc ? aWc : hasShower;
+							const bool a = q.wc ? hasWc : hasShower;
 							const nk_int64 mini = q.wc ? wcMin : showerMin;
 							if (a && s < mini * perUnit)
 								Gap(deviations, "pieces", place + q.id + " : " + NkPlanQuartersFr(s) + " m² < " +
@@ -141,9 +141,9 @@ namespace nkentseu {
 				}
 			summary = NkString("pieces : ") + NkPlanNumberText(static_cast<nk_int64>(views) * NK_PLAN_UNITS_PER_METER) +
 					 " pièces sans recouvrement ni trou ; chambres, pièces d'eau et circulations à leurs minimums";
-			if (!hasBedroom || !hasShower || !aWc || !hasCorridor)
+			if (!hasBedroom || !hasShower || !hasWc || !hasCorridor)
 				summary += NkString(" (valeurs absentes, non vérifiées :") + (hasBedroom ? "" : " chambre_min") +
-						  (hasShower ? "" : " douche_min") + (aWc ? "" : " wc_min") + (hasCorridor ? "" : " couloir") + ")";
+						  (hasShower ? "" : " douche_min") + (hasWc ? "" : " wc_min") + (hasCorridor ? "" : " couloir") + ")";
 			return views;
 		}
 

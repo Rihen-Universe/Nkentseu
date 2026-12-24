@@ -213,7 +213,7 @@ namespace nkentseu {
 			const char *SideName(const NkPlanDocument &doc, int face) {
 				static const char *const kNames[4] = {"nord", "ouest", "sud", "est"}; // en tournant à gauche depuis +y
 				static const int kRank[4] = {2, 0, 3, 1};						   // -y, +y, +x, -x dans ce tour
-				nk_int64 q = doc.aTerrain ? DivRound(doc.terrain.north, 900000) : 0;	   // dix-millièmes de degré
+				nk_int64 q = doc.hasTerrain ? DivRound(doc.terrain.north, 900000) : 0;	   // dix-millièmes de degré
 				q = ((q % 4) + 4) % 4;
 				return kNames[static_cast<nk_size>((kRank[face] - static_cast<int>(q) + 4) % 4)];
 			}
@@ -348,7 +348,7 @@ namespace nkentseu {
 
 			/// Le côté d'un mur où se tient une pièce : -1 (du côté des petites coordonnées), +1, 0 (elle n'y touche
 			/// pas au droit de « centre »).
-			int RoomDimension(const NkPlanLevel &n, const NkString &id, NkPlanOrientation s, nk_int64 pos, nk_int64 center) {
+			int RoomSide(const NkPlanLevel &n, const NkString &id, NkPlanOrientation s, nk_int64 pos, nk_int64 center) {
 				const nk_int32 i = NkPlanRoomIndex(n, id);
 				if (i < 0)
 					return 0;
@@ -394,12 +394,12 @@ namespace nkentseu {
 					const nk_int64 zb = 2 * LevelZ(b, in), underSlab = 2 * (n.h - NK_PLAN_SLAB);
 					auto place = [&](const NkString &name, const NkString &closed, NkPlanOrientation s, nk_int64 pos, nk_int64 center,
 									 nk_int64 width, nk_int64 bottom, nk_int64 top) {
-						const int dimension = RoomDimension(n, closed, s, pos, center);
-						if (dimension == 0 || top <= bottom)
+						const int side = RoomSide(n, closed, s, pos, center);
+						if (side == 0 || top <= bottom)
 							return;
 						ViewOpening o;
 						o.id = n.id + "/" + name;
-						o.face = s == NkPlanOrientation::NK_PlanOrientation_H ? (dimension < 0 ? 1 : 0) : (dimension < 0 ? 2 : 3);
+						o.face = s == NkPlanOrientation::NK_PlanOrientation_H ? (side < 0 ? 1 : 0) : (side < 0 ? 2 : 3);
 						if (s == NkPlanOrientation::NK_PlanOrientation_H)
 							o.x0 = 2 * center - width, o.x1 = 2 * center + width, o.y0 = o.y1 = 2 * pos;
 						else

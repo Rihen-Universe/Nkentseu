@@ -195,8 +195,8 @@ namespace nkentseu {
 								for (int c = 0; c < 4; ++c) {
 									NkVector<NkPlanPoint> h;
 									h.PushBack(p[static_cast<nk_size>(c)]);
-									const bool smallDimension = alongX ? (c == 0 || c == 3) : (c == 0 || c == 1);
-									h.PushBack(smallDimension ? a : b);
+									const bool smallSide = alongX ? (c == 0 || c == 3) : (c == 0 || c == 1);
+									h.PushBack(smallSide ? a : b);
 									PolylineD(f, h, "#8A5A44", "0.2", NkString(" data-arretier=\"1\""));
 								}
 							break;
@@ -331,17 +331,17 @@ namespace nkentseu {
 					f.Rect(hole, "#FFFFFF");
 				}
 				// le côté où s'ouvre le battant : la pièce « vers », sondée à 0,20 m de part et d'autre du mur
-				nk_int64 dimension = 0;
+				nk_int64 swingSide = 0;
 				if (!d.toward.Empty())
 					for (nk_int64 s = 1; s >= -1; s -= 2) {
 						nk_int64 px = 0, py = 0;
 						Point(d.orientation, d.pos + s * 2000, d.center, px, py);
 						if (In(n, px, py) == d.toward) {
-							dimension = s;
+							swingSide = s;
 							break;
 						}
 					}
-				const bool swing = dimension != 0 && !(d.type == "coulissante") && !(d.type == "baie");
+				const bool swing = swingSide != 0 && !(d.type == "coulissante") && !(d.type == "baie");
 				if (swing) {
 					const bool dbl = d.type == "double";
 					const int sheets = dbl ? 2 : 1;
@@ -353,7 +353,7 @@ namespace nkentseu {
 						const nk_int64 end = hingeMax ? hinge - r : hinge + r; // le bout fermé de la feuille
 						nk_int64 gx = 0, gy = 0, bx = 0, by = 0, fx = 0, fy = 0;
 						Point(d.orientation, d.pos, hinge, gx, gy);
-						Point(d.orientation, d.pos + dimension * r, hinge, bx, by); // le bout de la feuille ouverte (à 90°)
+						Point(d.orientation, d.pos + swingSide * r, hinge, bx, by); // le bout de la feuille ouverte (à 90°)
 						Point(d.orientation, d.pos, end, fx, fy);
 						const nk_int64 GX = f.X(gx), GY = f.Y(gy), BX = f.X(bx), BY = f.Y(by), FX = f.X(fx), FY = f.Y(fy);
 						f.LineF(GX, GY, BX, BY, "#1E1E1E", "0.35");
@@ -659,7 +659,7 @@ namespace nkentseu {
 			// LA FEUILLE : 5,5 mm au moins (L(55 × ech) = 550 centièmes de mm), et jamais sous 0,35 m.
 			const nk_int64 mini = (55 * f.scale > 3500 && NkPlanActiveMutation() != NkPlanMutation::NK_PlanMutation_Drawing_Tight_Dimensions) ? 55 * f.scale : 3500;
 			// chaque cote de la chaîne dit sa longueur SUR LA FEUILLE (centièmes de mm) : le banc la relit
-			auto dimensionAuto = [&f, &o](nk_int64 a, nk_int64 b, nk_int64 pos, bool horizontal, const NkString &t) {
+			auto autoDimension = [&f, &o](nk_int64 a, nk_int64 b, nk_int64 pos, bool horizontal, const NkString &t) {
 				o += NkString("<g data-cote-feuille=\"") + IntText(b > a ? b - a : a - b) + "\">\n";
 				f.DimensionF(a, b, pos, horizontal, t);
 				o += "</g>\n";
@@ -668,17 +668,17 @@ namespace nkentseu {
 			nk_int64 pre = Xs.Empty() ? 0 : Xs[0];
 			for (nk_size i = 1; i < Xs.Size(); ++i)
 				if (Xs[i] - pre >= mini) {
-					dimensionAuto(f.X(pre), f.X(Xs[i]), f.Y(bb.y0) + 700, true, Meters(Xs[i] - pre));
+					autoDimension(f.X(pre), f.X(Xs[i]), f.Y(bb.y0) + 700, true, Meters(Xs[i] - pre));
 					pre = Xs[i];
 				}
-			dimensionAuto(f.X(bb.x0), f.X(bb.x1), f.Y(bb.y0) + 1300, true, Meters(bb.x1 - bb.x0));
+			autoDimension(f.X(bb.x0), f.X(bb.x1), f.Y(bb.y0) + 1300, true, Meters(bb.x1 - bb.x0));
 			pre = Ys.Empty() ? 0 : Ys[0];
 			for (nk_size i = 1; i < Ys.Size(); ++i)
 				if (Ys[i] - pre >= mini) {
-					dimensionAuto(f.Y(pre), f.Y(Ys[i]), f.X(bb.x0) - 700, false, Meters(Ys[i] - pre));
+					autoDimension(f.Y(pre), f.Y(Ys[i]), f.X(bb.x0) - 700, false, Meters(Ys[i] - pre));
 					pre = Ys[i];
 				}
-			dimensionAuto(f.Y(bb.y0), f.Y(bb.y1), f.X(bb.x0) - 1300, false, Meters(bb.y1 - bb.y0));
+			autoDimension(f.Y(bb.y0), f.Y(bb.y1), f.X(bb.x0) - 1300, false, Meters(bb.y1 - bb.y0));
 			o += "</g>\n<g data-cotes=\"plan\">\n";
 			for (nk_size i = 0; i < n.dimensions.Size(); ++i) {
 				const NkPlanDimension &k = n.dimensions[i];
@@ -867,13 +867,13 @@ namespace nkentseu {
 			// (le point de départ sur le contour, demi-unités). Contre-épreuves « forme_rue_cote_ignore »,
 			// « forme_recul_englobant » (le premier essai : l'englobant à l'axe des murs).
 			const NkPlanTerrain &t = doc.terrain;
-			const NkString dimension = t.streetSide.Empty() || NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Shape_Street_Side_Ignored ? NkString("sud") : t.streetSide;
-			const bool streetX = dimension == "sud" || dimension == "nord"; // la rue longe une limite parallèle à x
+			const NkString side = t.streetSide.Empty() || NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Shape_Street_Side_Ignored ? NkString("sud") : t.streetSide;
+			const bool streetX = side == "sud" || side == "nord"; // la rue longe une limite parallèle à x
 			const nk_int64 rOf = t.hasStreetSegment && NkPlanActiveMutation() != NkPlanMutation::NK_PlanMutation_Shape_Street_Side_Ignored ? t.streetFrom : 0;
 			const nk_int64 rA = t.hasStreetSegment && NkPlanActiveMutation() != NkPlanMutation::NK_PlanMutation_Shape_Street_Side_Ignored ? t.streetTo : (streetX ? t.width : t.depth);
 			// l'étendue dessinée (unités) : le terrain et sa rue
-			const nk_int64 ex0 = dimension == "ouest" ? -t.street : 0, ex1 = dimension == "est" ? t.width + t.street : t.width;
-			const nk_int64 ey0 = dimension == "sud" ? -t.street : 0, ey1 = dimension == "nord" ? t.depth + t.street : t.depth;
+			const nk_int64 ex0 = side == "ouest" ? -t.street : 0, ex1 = side == "est" ? t.width + t.street : t.width;
+			const nk_int64 ey0 = side == "sud" ? -t.street : 0, ey1 = side == "nord" ? t.depth + t.street : t.depth;
 			Sheet f;
 			f.scale = kScales[sizeof(kScales) / sizeof(kScales[0]) - 1];
 			for (nk_int64 e : kScales)
@@ -900,11 +900,11 @@ namespace nkentseu {
 			// la rue, puis le terrain
 			if (t.street > 0) {
 				// (FORMES-2 : NkPlanRect{0, -t.rue, t.largeur, 0}, data-rue="1", le texte au milieu)
-				const NkPlanRect R = dimension == "sud"	 ? NkPlanRect{rOf, -t.street, rA, 0}
-									 : dimension == "nord" ? NkPlanRect{rOf, t.depth, rA, t.depth + t.street}
-									 : dimension == "ouest" ? NkPlanRect{-t.street, rOf, 0, rA}
+				const NkPlanRect R = side == "sud"	 ? NkPlanRect{rOf, -t.street, rA, 0}
+									 : side == "nord" ? NkPlanRect{rOf, t.depth, rA, t.depth + t.street}
+									 : side == "ouest" ? NkPlanRect{-t.street, rOf, 0, rA}
 													   : NkPlanRect{t.width, rOf, t.width + t.street, rA};
-				f.PolyHalfUnits(rectHalf(R), "#D9D9D6", (NkString(" data-rue=\"") + dimension + "\"").CStr());
+				f.PolyHalfUnits(rectHalf(R), "#D9D9D6", (NkString(" data-rue=\"") + side + "\"").CStr());
 				if (streetX)
 					f.TextF(f.X((R.x0 + R.x1) / 2), f.Y((R.y0 + R.y1) / 2) + 120, NkString("Rue (") + Meters(t.street) + " m)", "3", "#555", "middle");
 				else
@@ -915,7 +915,7 @@ namespace nkentseu {
 					   " stroke=\"#1E1E1E\" stroke-width=\"0.5\" stroke-dasharray=\"3,1\" data-mesure=\"terrain\"");
 			// chaque bâtiment : son emprise, son nom, ses reculs
 			nk_int64 footprints = 0; // en quarts (demi-unités²)
-			NkString dimensionsSetback;   // les cotes des reculs de tous les bâtiments, posées par-dessus
+			NkString setbackDimensions;   // les cotes des reculs de tous les bâtiments, posées par-dessus
 			for (nk_size ib = 0; ib < doc.buildings.Size(); ++ib) {
 				const NkPlanBuilding &b = doc.buildings[ib];
 				if (b.levels.Size() == 0)
@@ -1109,10 +1109,10 @@ namespace nkentseu {
 						f.DimensionF(YD(startY[k]), f.Y(t.depth), XD(startX[k]), false, Meters(values[k]));
 					o += "</g>\n";
 				}
-				dimensionsSetback += o;
+				setbackDimensions += o;
 				o = before;
 			}
-			o += dimensionsSetback;
+			o += setbackDimensions;
 			// le coefficient d'emprise au sol
 			const nk_int64 terrain = 4 * t.width * t.depth; // quarts
 			const nk_int64 ces = terrain > 0 ? DivRound(footprints * 10000, terrain) : 0;
@@ -1130,7 +1130,7 @@ namespace nkentseu {
 		NkString NkPlanHtmlDrawingSet(const NkPlanDocument &doc) {
 			// (23/12) après les niveaux, pour chaque bâtiment : la feuille des façades et celle des coupes (lot 5)
 			// (FORMES-2) en tête, le plan de masse (si le plan a un terrain) ; les niveaux portent les traits des coupes
-			const bool mass = doc.aTerrain && NkPlanActiveMutation() != NkPlanMutation::NK_PlanMutation_Shape_Site_Plan_Missing;
+			const bool mass = doc.hasTerrain && NkPlanActiveMutation() != NkPlanMutation::NK_PlanMutation_Shape_Site_Plan_Missing;
 			nk_int32 total = mass ? 1 : 0;
 			for (nk_size ib = 0; ib < doc.buildings.Size(); ++ib)
 				total += static_cast<nk_int32>(doc.buildings[ib].levels.Size()) + 2;

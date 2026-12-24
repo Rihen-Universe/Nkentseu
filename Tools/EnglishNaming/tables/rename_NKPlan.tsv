@@ -49,7 +49,7 @@ NKPlan	local	(anonymous)::BancDessin()::sortieM	outputM	Kernel/Runtime/NKPlan/ba
 NKPlan	local	(anonymous)::BancDessin()::tous	all	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	function	(anonymous)::BancFormes	BenchShapes	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::BancFormes()::(lambda)::operator()()::attendu	expected	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancFormes()::(lambda)::operator()()::cote	dimension	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancFormes()::(lambda)::operator()()::cote	side	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::BancFormes()::(lambda)::operator()()::dos	back	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::(lambda)::operator()()::loin	isFar	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	parameter	(anonymous)::BancFormes()::(lambda)::operator()()::mesure	measure	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -63,6 +63,7 @@ NKPlan	enumerator	(anonymous)::BancFormes()::(unnamed enum)::ESC_TOURNANT	STAIR_
 NKPlan	enumerator	(anonymous)::BancFormes()::(unnamed enum)::SALLE_POLY	HALL_POLY	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	enumerator	(anonymous)::BancFormes()::(unnamed enum)::SALLE_RONDE	HALL_ROUND	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	enumerator	(anonymous)::BancFormes()::(unnamed enum)::TOIT	ROOF	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancFormes()::aSaPlace	inPlace	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::acro	parapet	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::acros	parapets	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::aire	area	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -82,7 +83,7 @@ NKPlan	local	(anonymous)::BancFormes()::cesA	theseA	Kernel/Runtime/NKPlan/banc/m
 NKPlan	local	(anonymous)::BancFormes()::cle	key	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::corde	chord	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::cordes	chords	Kernel/Runtime/NKPlan/banc/main.cpp	
-NKPlan	local	(anonymous)::BancFormes()::cote	dimension	Kernel/Runtime/NKPlan/banc/main.cpp	
+NKPlan	local	(anonymous)::BancFormes()::cote	side	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::coupesDome	sectionsDome	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::couverte	covered	Kernel/Runtime/NKPlan/banc/main.cpp	
 NKPlan	local	(anonymous)::BancFormes()::dans	isInside	Kernel/Runtime/NKPlan/banc/main.cpp	
@@ -507,7 +508,7 @@ NKPlan	field	nkentseu::plan::(anonymous)::BordLibre::piece	room	Kernel/Runtime/N
 NKPlan	field	nkentseu::plan::(anonymous)::BordLibre::selonX	alongX	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::BordsLibres	FreeEdges	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::ajouter	add	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::cote	dimension	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::courant	current	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::BordsLibres()::couvert	covered	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::BordsLibres()::couverts	coveredRects	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
@@ -538,7 +539,7 @@ NKPlan	local	nkentseu::plan::(anonymous)::Convexe()::signe	sign	Kernel/Runtime/N
 NKPlan	function	nkentseu::plan::(anonymous)::CordeSalle	HallChord	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::CordeSalle()::coupeA	sectionA	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::CordeSalle()::vu	seen	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	function	nkentseu::plan::(anonymous)::CoteDeLaPiece	RoomDimension	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	function	nkentseu::plan::(anonymous)::CoteDeLaPiece	RoomSide	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::CoteDeLaPiece()::centre	center	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::CotesDeNiveau	LevelDimensions	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::CotesDeNiveau()::hauteurs	heights	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
@@ -588,7 +589,7 @@ NKPlan	parameter	nkentseu::plan::(anonymous)::Decouper()::sortie	output	Kernel/R
 NKPlan	function	nkentseu::plan::(anonymous)::DemiMur2	HalfWall2	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::DessinerFormes	DrawShapes	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::DessinerFormes()::balayage	sweep	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::DessinerFormes()::cotePetit	smallDimension	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::DessinerFormes()::cotePetit	smallSide	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::DessinerFormes()::depart	start	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::DessinerFormes()::noir	black	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::DessinerFormes()::prolonge	extends	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
@@ -644,7 +645,7 @@ NKPlan	local	nkentseu::plan::(anonymous)::Facade()::zbas	zBottom	Kernel/Runtime/
 NKPlan	function	nkentseu::plan::(anonymous)::FenetresEgales	EqualWindows	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDocument.cpp	
 NKPlan	function	nkentseu::plan::(anonymous)::Formes	Shapes	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Formes()::(lambda)::operator()()::bas	bottom	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	parameter	nkentseu::plan::(anonymous)::Formes()::(lambda)::operator()()::cote	dimension	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	parameter	nkentseu::plan::(anonymous)::Formes()::(lambda)::operator()()::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Formes()::(lambda)::operator()()::haut	top	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::Formes()::(lambda)::operator()()::quatreSommets	fourVertices	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::Formes()::aplat	fill	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
@@ -717,7 +718,7 @@ NKPlan	function	nkentseu::plan::(anonymous)::MurPoly	PolyWall	Kernel/Runtime/NKP
 NKPlan	local	nkentseu::plan::(anonymous)::MurPoly()::(lambda)::operator()()::bout	end	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::MurPoly()::(lambda)::operator()()::plein	solid	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	struct	nkentseu::plan::(anonymous)::MurPoly()::OuverturePoly	PolyOpening	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
-NKPlan	field	nkentseu::plan::(anonymous)::MurPoly()::OuverturePoly::cote	dimension	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
+NKPlan	field	nkentseu::plan::(anonymous)::MurPoly()::OuverturePoly::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::MurPoly()::fin	end	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::MurPoly()::hauteur	height	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
 NKPlan	local	nkentseu::plan::(anonymous)::MurPoly()::interieure	interior	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	
@@ -778,7 +779,7 @@ NKPlan	local	nkentseu::plan::(anonymous)::OuverturesCourbes()::rangO	rankO	Kerne
 NKPlan	function	nkentseu::plan::(anonymous)::OuverturesDeFacade	FacadeOpenings	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::bas	bottom	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::centre	center	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
-NKPlan	local	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::cote	dimension	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
+NKPlan	local	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::fermee	closed	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::haut	top	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
 NKPlan	parameter	nkentseu::plan::(anonymous)::OuverturesDeFacade()::(lambda)::operator()()::largeur	width	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanElevations.cpp	
@@ -894,7 +895,7 @@ NKPlan	local	nkentseu::plan::NkPlanAireMoins()::dedans	inside	Kernel/Runtime/NKP
 NKPlan	function	nkentseu::plan::NkPlanAireUnionDemi	NkPlanUnionAreaHalfUnits	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	struct	nkentseu::plan::NkPlanAireUnionDemi()::Cote	Edge	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::aire	area	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::cotes	dimensions	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::cotes	edges	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::deb	starts	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::debut	firstSide	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanAireUnionDemi()::fin	end	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
@@ -919,6 +920,7 @@ NKPlan	field	nkentseu::plan::NkPlanCotePoly::coins	corners
 NKPlan	field	nkentseu::plan::NkPlanCotePoly::longueur	length		
 NKPlan	field	nkentseu::plan::NkPlanDocument::aAcrotere	hasParapet		
 NKPlan	field	nkentseu::plan::NkPlanDocument::aOuverts	hasOpenTypes		
+NKPlan	field	nkentseu::plan::NkPlanDocument::aTerrain	hasTerrain		
 NKPlan	field	nkentseu::plan::NkPlanDocument::acrotere	parapetHeight		
 NKPlan	field	nkentseu::plan::NkPlanDocument::batiments	buildings		
 NKPlan	field	nkentseu::plan::NkPlanDocument::besoins	needs		
@@ -1248,7 +1250,7 @@ NKPlan	field	nkentseu::plan::NkPlanPlein::ligne	line
 NKPlan	field	nkentseu::plan::NkPlanPlein::piece	room		
 NKPlan	field	nkentseu::plan::NkPlanPlein::sens	orientation		
 NKPlan	function	nkentseu::plan::NkPlanPolyCote	NkPlanPolySideAt	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
-NKPlan	parameter	nkentseu::plan::NkPlanPolyCote()::cote	dimension	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
+NKPlan	parameter	nkentseu::plan::NkPlanPolyCote()::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanPolyCote()::dedans	inside	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	local	nkentseu::plan::NkPlanPolyCote()::dehors	outside	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	
 NKPlan	struct	nkentseu::plan::NkPlanPorte	NkPlanDoor		
@@ -1296,8 +1298,8 @@ NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::aireGrand	largeArea	Kernel/Runtim
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::auNu	atWallFace	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::avant	before	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::bas	bottom	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::cote	dimension	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::cotesRecul	dimensionsSetback	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::cote	side	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::cotesRecul	setbackDimensions	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::departX	startX	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::departY	startY	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgMasse()::emprises	footprints	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
@@ -1328,8 +1330,8 @@ NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::battant	swing	Kernel/Runti
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::boiteAttr	boxAttr	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::brute	raw	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::coin	corner	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::cote	dimension	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
-NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::coteAuto	dimensionAuto	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::cote	swingSide	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
+NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::coteAuto	autoDimension	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::coupe	section	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::coupeA	sectionA	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
 NKPlan	local	nkentseu::plan::NkPlanSvgNiveauCoupes()::deja	already	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	
@@ -1385,12 +1387,13 @@ NKPlan	field	nkentseu::plan::NkPlanTerrain::rueA	streetTo
 NKPlan	field	nkentseu::plan::NkPlanTerrain::rueDe	streetFrom		
 NKPlan	function	nkentseu::plan::NkPlanTypeOuvert	NkPlanIsOpenType	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSurfaces.cpp	
 NKPlan	struct	nkentseu::plan::NkPlanValeur	NkPlanValue		
-NKPlan	field	nkentseu::plan::NkPlanValeur::cle	locked		
+NKPlan	field	nkentseu::plan::NkPlanValeur::cle	key		
 NKPlan	field	nkentseu::plan::NkPlanValeur::nombres	numbers		
 NKPlan	function	nkentseu::plan::NkPlanVerifierPieces	NkPlanCheckRooms	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::aChambre	hasBedroom	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::aCouloir	hasCorridor	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::aDouche	hasShower	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
+NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::aWc	hasWc	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::aucun	none	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::chambreMin	bedroomMin	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
 NKPlan	local	nkentseu::plan::NkPlanVerifierPieces()::couloir	corridor	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	
@@ -1414,9 +1417,9 @@ NKPlan	parameter	nkentseu::plan::NkPlanVoleeDroite()::versPlus	towardPlus	Kernel
 NKPlan	function	nkentseu::plan::feuille::Boite	Box		
 NKPlan	local	nkentseu::plan::feuille::Boite()::premier	first	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
 NKPlan	function	nkentseu::plan::feuille::CadreEtCartouche	FrameAndTitleBlock		
-NKPlan	parameter	nkentseu::plan::feuille::CadreEtCartouche()::nomBatiment	nameBuilding	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
+NKPlan	parameter	nkentseu::plan::feuille::CadreEtCartouche()::nomBatiment	buildingName	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
 NKPlan	parameter	nkentseu::plan::feuille::CadreEtCartouche()::numero	number	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
-NKPlan	parameter	nkentseu::plan::feuille::CadreEtCartouche()::sousTitre	underTitle	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
+NKPlan	parameter	nkentseu::plan::feuille::CadreEtCartouche()::sousTitre	subtitle	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
 NKPlan	function	nkentseu::plan::feuille::Dans	In		
 NKPlan	function	nkentseu::plan::feuille::DivArr	DivRound		
 NKPlan	function	nkentseu::plan::feuille::Ent	IntText		
@@ -1436,7 +1439,7 @@ NKPlan	parameter	nkentseu::plan::feuille::Feuille::TexteF()::ancre	anchor	Kernel
 NKPlan	parameter	nkentseu::plan::feuille::Feuille::TexteF()::gras	bold	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
 NKPlan	field	nkentseu::plan::feuille::Feuille::ech	scale		
 NKPlan	function	nkentseu::plan::feuille::Lignes	Lines		
-NKPlan	local	nkentseu::plan::feuille::Lignes()::cour	courtyard	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
+NKPlan	local	nkentseu::plan::feuille::Lignes()::cour	current	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
 NKPlan	function	nkentseu::plan::feuille::M2Attribut	M2Attribute		
 NKPlan	parameter	nkentseu::plan::feuille::M2Attribut()::quarts	quarters	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	
 NKPlan	function	nkentseu::plan::feuille::Metres	Meters		

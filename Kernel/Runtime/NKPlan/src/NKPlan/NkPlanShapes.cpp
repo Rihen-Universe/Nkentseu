@@ -88,25 +88,25 @@ namespace nkentseu {
 			struct Edge {
 				double ax, ay, bx, by;
 			};
-			NkVector<Edge> dimensions;
+			NkVector<Edge> edges;
 			NkVector<nk_size> firstSide; // le premier côté de chaque polygone ; debut[i + 1] : la fin du polygone i
 			NkVector<double> xs;	 // les bornes des tranches
 			for (nk_size i = 0; i < polys.Size(); ++i) {
-				firstSide.PushBack(dimensions.Size());
+				firstSide.PushBack(edges.Size());
 				const NkVector<NkPlanPoint> &p = polys[i];
 				if (p.Size() < 3)
 					continue;
 				for (nk_size k = 0; k < p.Size(); ++k) {
 					const NkPlanPoint &a = p[k], &b = p[(k + 1) % p.Size()];
-					dimensions.PushBack(Edge{static_cast<double>(a.x), static_cast<double>(a.y), static_cast<double>(b.x), static_cast<double>(b.y)});
+					edges.PushBack(Edge{static_cast<double>(a.x), static_cast<double>(a.y), static_cast<double>(b.x), static_cast<double>(b.y)});
 					xs.PushBack(static_cast<double>(a.x));
 				}
 			}
-			firstSide.PushBack(dimensions.Size());
+			firstSide.PushBack(edges.Size());
 			// les croisements de deux côtés, strictement à l'intérieur des deux (aux bouts : déjà des sommets)
-			for (nk_size i = 0; i < dimensions.Size(); ++i)
-				for (nk_size j = i + 1; j < dimensions.Size(); ++j) {
-					const Edge &u = dimensions[i], &v = dimensions[j];
+			for (nk_size i = 0; i < edges.Size(); ++i)
+				for (nk_size j = i + 1; j < edges.Size(); ++j) {
+					const Edge &u = edges[i], &v = edges[j];
 					const double rx = u.bx - u.ax, ry = u.by - u.ay, sx = v.bx - v.ax, sy = v.by - v.ay;
 					const double den = rx * sy - ry * sx;
 					if (den > -0.5 && den < 0.5) // parallèles (entiers : le déterminant est entier)
@@ -141,7 +141,7 @@ namespace nkentseu {
 				for (nk_size i = 0; i + 1 < firstSide.Size(); ++i) {
 					ys.Clear();
 					for (nk_size c = firstSide[i]; c < firstSide[i + 1]; ++c) {
-						const Edge &s = dimensions[c];
+						const Edge &s = edges[c];
 						if ((s.ax < xm) != (s.bx < xm))
 							ys.PushBack(s.ay + (xm - s.ax) * (s.by - s.ay) / (s.bx - s.ax));
 					}
@@ -261,11 +261,11 @@ namespace nkentseu {
 			t1 = tc + half;
 		}
 
-		bool NkPlanPolySideAt(const NkPlanShape &f, nk_int32 dimension, nk_int64 e, NkPlanPolySide &c) {
+		bool NkPlanPolySideAt(const NkPlanShape &f, nk_int32 side, nk_int64 e, NkPlanPolySide &c) {
 			const nk_size n = f.points.Size();
-			if (f.kind != NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall || dimension < 1 || static_cast<nk_size>(dimension) > n || n < 3)
+			if (f.kind != NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall || side < 1 || static_cast<nk_size>(side) > n || n < 3)
 				return false;
-			const nk_size ia = static_cast<nk_size>(dimension - 1), ib = static_cast<nk_size>(dimension) % n;
+			const nk_size ia = static_cast<nk_size>(side - 1), ib = static_cast<nk_size>(side) % n;
 			c.ax = static_cast<double>(2 * f.points[ia].x), c.ay = static_cast<double>(2 * f.points[ia].y);
 			c.bx = static_cast<double>(2 * f.points[ib].x), c.by = static_cast<double>(2 * f.points[ib].y);
 			c.length = NkPlanSqrt((c.bx - c.ax) * (c.bx - c.ax) + (c.by - c.ay) * (c.by - c.ay));

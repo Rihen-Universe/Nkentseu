@@ -805,7 +805,7 @@ namespace nkentseu {
 
 		bool NkPlanRule(const NkPlanDocument &doc, const char *key, nk_int64 &output) {
 			for (nk_size i = 0; i < doc.rules.Size(); ++i)
-				if (doc.rules[i].locked == key && doc.rules[i].numbers.Size() > 0) {
+				if (doc.rules[i].key == key && doc.rules[i].numbers.Size() > 0) {
 					output = doc.rules[i].numbers[0];
 					return true;
 				}
@@ -901,7 +901,7 @@ namespace nkentseu {
 					}
 					if (!c.End())
 						return false;
-					doc.aTerrain = true;
+					doc.hasTerrain = true;
 				} else if (word == "murs") {
 					if (!c.Word("ext") || !c.Number(doc.exteriorWall, "l'épaisseur des murs") || !c.Word("int") ||
 						!c.Number(doc.interiorWall, "l'épaisseur des cloisons") || !c.End())
@@ -936,20 +936,20 @@ namespace nkentseu {
 					doc.hasOpenTypes = true;
 				} else if (word == "besoin" || word == "regle") {
 					NkPlanValue v;
-					if (!c.Ident(v.locked, word == "besoin" ? "le besoin" : "la règle"))
+					if (!c.Ident(v.key, word == "besoin" ? "le besoin" : "la règle"))
 						return false;
 					while (!c.Finished()) {
 						nk_int64 x = 0;
-						if (!c.Number(x, v.locked.CStr()))
+						if (!c.Number(x, v.key.CStr()))
 							return false;
 						v.numbers.PushBack(x);
 					}
 					if (v.numbers.Empty())
-						return c.Failure(NkString("« ") + v.locked + " » n'a pas de valeur");
+						return c.Failure(NkString("« ") + v.key + " » n'a pas de valeur");
 					NkVector<NkPlanValue> &list = word == "besoin" ? doc.needs : doc.rules;
 					for (nk_size i = 0; i < list.Size(); ++i)
-						if (list[i].locked == v.locked)
-							return c.Failure(NkString("« ") + v.locked + " » est écrit deux fois");
+						if (list[i].key == v.key)
+							return c.Failure(NkString("« ") + v.key + " » est écrit deux fois");
 					list.PushBack(v);
 				} else if (word == "batiment") {
 					if (level >= 0 && !CheckLevel(doc.buildings[static_cast<nk_size>(bldg)].levels[static_cast<nk_size>(level)], doc.exteriorWall, err))
@@ -1192,7 +1192,7 @@ namespace nkentseu {
 				Escape(o, doc.date);
 				o.Append('\n');
 			}
-			if (doc.aTerrain) {
+			if (doc.hasTerrain) {
 				const NkPlanTerrain &t = doc.terrain;
 				o += NkString("terrain largeur ") + N(t.width) + " profondeur " + N(t.depth) + " rue " + N(t.street) +
 					 " nord " + N(t.north);
@@ -1215,7 +1215,7 @@ namespace nkentseu {
 			for (int list = 0; list < 2; ++list) {
 				const NkVector<NkPlanValue> &L = list == 0 ? doc.needs : doc.rules;
 				for (nk_size i = 0; i < L.Size(); ++i) {
-					o += NkString(list == 0 ? "besoin " : "regle ") + L[i].locked;
+					o += NkString(list == 0 ? "besoin " : "regle ") + L[i].key;
 					for (nk_size k = 0; k < L[i].numbers.Size(); ++k)
 						o += NkString(" ") + N(L[i].numbers[k]);
 					o.Append('\n');
@@ -1421,7 +1421,7 @@ namespace nkentseu {
 				if (a.Size() != b.Size())
 					return false;
 				for (nk_size i = 0; i < a.Size(); ++i) {
-					if (!(a[i].locked == b[i].locked) || a[i].numbers.Size() != b[i].numbers.Size())
+					if (!(a[i].key == b[i].key) || a[i].numbers.Size() != b[i].numbers.Size())
 						return false;
 					for (nk_size k = 0; k < a[i].numbers.Size(); ++k)
 						if (a[i].numbers[k] != b[i].numbers[k])
@@ -1459,7 +1459,7 @@ namespace nkentseu {
 				where = "titre, état ou date";
 				return false;
 			}
-			if (a.aTerrain != b.aTerrain || a.terrain.width != b.terrain.width ||
+			if (a.hasTerrain != b.hasTerrain || a.terrain.width != b.terrain.width ||
 				a.terrain.depth != b.terrain.depth || a.terrain.street != b.terrain.street || a.terrain.north != b.terrain.north ||
 				!(a.terrain.streetSide == b.terrain.streetSide) || a.terrain.hasStreetSegment != b.terrain.hasStreetSegment || a.terrain.streetFrom != b.terrain.streetFrom ||
 				a.terrain.streetTo != b.terrain.streetTo) {

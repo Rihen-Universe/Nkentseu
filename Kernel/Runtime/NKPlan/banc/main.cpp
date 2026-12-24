@@ -378,7 +378,7 @@ namespace {
 	// ---------------------------------------------------------------------------------------------------------------
 	void ChangeRule(NkPlanDocument &d, const char *key, nk_int64 v) {
 		for (nk_size i = 0; i < d.rules.Size(); ++i)
-			if (d.rules[i].locked == key)
+			if (d.rules[i].key == key)
 				d.rules[i].numbers[0] = v;
 	}
 	NkPlanRoom *Room(NkPlanDocument &d, const char *level, const char *id) {
@@ -2606,21 +2606,21 @@ namespace {
 						// const bool aSaPlace = mm.present && TopCenter(o, nomM, mm.zMax, mx, my) && InDirection(mx - Metre(f.cx), my - Metre(f.cy), RadB(q.angle), 1.0);
 						// (FORMES-2) sur une sphère, la menuiserie n'a pas de dessus horizontal : le centre de gravité de son volume,
 						// dont la direction depuis le centre suffit (l'ouverture est symétrique autour de son angle)
-						bool aSaPlace = mm.present && (f.sphere ? true : TopCenter(o, nameM, mm.zMax, mx, my));
+						bool inPlace = mm.present && (f.sphere ? true : TopCenter(o, nameM, mm.zMax, mx, my));
 						if (f.sphere) { // (le centre de gravité du volume : la moyenne des sommets penchait de plus d'un degré)
 							mx = mm.gx;
 							my = mm.gy;
 						}
-						if (aSaPlace && q.side > 0) {
+						if (inPlace && q.side > 0) {
 							const NkPlanPoint &A = f.points[static_cast<nk_size>(q.side - 1)], &B = f.points[static_cast<nk_size>(q.side) % f.points.Size()];
 							const double lx = Meter(B.x - A.x), ly = Meter(B.y - A.y), lc = SqrtB(lx * lx + ly * ly);
 							const double ex = Meter(A.x) + lx / lc * Meter(q.center), ey = Meter(A.y) + ly / lc * Meter(q.center);
-							aSaPlace = (mx - ex) * (mx - ex) + (my - ey) * (my - ey) < 0.01 * 0.01;
-						} else if (aSaPlace)
-							aSaPlace = InDirection(mx - Meter(f.cx), my - Meter(f.cy), RadB(q.angle), 1.0);
-						required(q.side > 0 ? HALL_POLY : ARC_OPENINGS, exactZ && aSaPlace,
+							inPlace = (mx - ex) * (mx - ex) + (my - ey) * (my - ey) < 0.01 * 0.01;
+						} else if (inPlace)
+							inPlace = InDirection(mx - Meter(f.cx), my - Meter(f.cy), RadB(q.angle), 1.0);
+						required(q.side > 0 ? HALL_POLY : ARC_OPENINGS, exactZ && inPlace,
 							  qui + " : « " + nameM + " » " + (!mm.present ? NkString("absent") : NkString("de ") + Dec(static_cast<double>(mm.zMin) / 20000.0, 3) + " à " +
-																			  Dec(static_cast<double>(mm.zMax) / 20000.0, 3) + " m, " + (aSaPlace ? "à sa place" : "HORS de son angle")));
+																			  Dec(static_cast<double>(mm.zMax) / 20000.0, 3) + " m, " + (inPlace ? "à sa place" : "HORS de son angle")));
 					}
 					switch (f.kind) {
 						case NkPlanShapeKind::NK_PlanShapeKind_Round_Hall: {
@@ -3128,11 +3128,11 @@ namespace {
 						double free = 0.0; // mètres
 						const double step = 500.0, ep = static_cast<double>(d.exteriorWall);
 						for (nk_size r = 0; r < q.rects.Size(); ++r)
-							for (int dimension = 0; dimension < 4; ++dimension) { // sud, nord, ouest, est
+							for (int side = 0; side < 4; ++side) { // sud, nord, ouest, est
 								const NkPlanRect &R = q.rects[r];
-								const bool alongX = dimension < 2;
-								const double line = static_cast<double>(dimension == 0 ? R.y0 : (dimension == 1 ? R.y1 : (dimension == 2 ? R.x0 : R.x1)));
-								const double dir = dimension == 0 || dimension == 2 ? -1.0 : 1.0;
+								const bool alongX = side < 2;
+								const double line = static_cast<double>(side == 0 ? R.y0 : (side == 1 ? R.y1 : (side == 2 ? R.x0 : R.x1)));
+								const double dir = side == 0 || side == 2 ? -1.0 : 1.0;
 								const double a0 = static_cast<double>(alongX ? R.x0 : R.y0), a1 = static_cast<double>(alongX ? R.x1 : R.y1);
 								for (double t = a0; t < a1; t += step) {
 									const double u = t + step < a1 ? step : a1 - t, mi = t + u / 2.0;
@@ -3281,7 +3281,7 @@ namespace {
 			double sum = 0.0, ces = -1.0;
 			nk_size p0, p1;
 			double scale;
-			if (!d.aTerrain || !Page(folder, "data-masse=\"1\"", p0, p1, scale))
+			if (!d.hasTerrain || !Page(folder, "data-masse=\"1\"", p0, p1, scale))
 				falseM = " pas de plan de masse ;";
 			else {
 				const double k2 = (scale / 1000.0) * (scale / 1000.0);
@@ -3523,16 +3523,16 @@ namespace {
 					return;
 				}
 				const NkPlanTerrain &t = doc.terrain;
-				const NkString dimension = t.streetSide.Empty() ? NkString("sud") : t.streetSide;
-				const bool alongX = dimension == "sud" || dimension == "nord";
+				const NkString side = t.streetSide.Empty() ? NkString("sud") : t.streetSide;
+				const bool alongX = side == "sud" || side == "nord";
 				const double a = t.hasStreetSegment ? Meter(t.streetFrom) : 0.0, z = t.hasStreetSegment ? Meter(t.streetTo) : Meter(alongX ? t.width : t.depth);
 				const double w = Meter(t.street), L = Meter(t.width), P = Meter(t.depth);
-				const double ax = dimension == "sud" || dimension == "nord" ? a : (dimension == "ouest" ? -w : L), bx = dimension == "sud" || dimension == "nord" ? z : (dimension == "ouest" ? 0.0 : L + w);
-				const double ay = alongX ? (dimension == "sud" ? -w : P) : a, by = alongX ? (dimension == "sud" ? 0.0 : P + w) : z;
+				const double ax = side == "sud" || side == "nord" ? a : (side == "ouest" ? -w : L), bx = side == "sud" || side == "nord" ? z : (side == "ouest" ? 0.0 : L + w);
+				const double ay = alongX ? (side == "sud" ? -w : P) : a, by = alongX ? (side == "sud" ? 0.0 : P + w) : z;
 				NkVector<double> txy, rxy;
-				const nk_size jt = Find(back, "data-mesure=\"terrain\"", q0), jr = Find(back, (NkString("data-rue=\"") + dimension + "\"").CStr(), q0);
+				const nk_size jt = Find(back, "data-mesure=\"terrain\"", q0), jr = Find(back, (NkString("data-rue=\"") + side + "\"").CStr(), q0);
 				if (jt >= q1 || jr >= q1 || !PointsOf(AttributeOf(back, jt, "points"), txy) || !PointsOf(AttributeOf(back, jr, "points"), rxy)) {
-					falseR += NkString(" ") + quoi + " : pas de rue « " + dimension + " » sur le plan de masse ;";
+					falseR += NkString(" ") + quoi + " : pas de rue « " + side + " » sur le plan de masse ;";
 					return;
 				}
 				++streets;
