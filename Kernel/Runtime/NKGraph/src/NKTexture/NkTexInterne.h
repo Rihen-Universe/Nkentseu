@@ -7,7 +7,7 @@
 // CE QUE LES CALCULS DES NOEUDS PARTAGENT (16/12/2026) : le hasard, les bruits, les lignes reparties entre les coeurs,
 // et ce qu'un noeud voit de ses entrees et de ses reglages. Deplace de NkTexGraph.cpp, sans y changer un calcul.
 //
-// AJOUTER UN NOEUD : une ligne de catalogue ET son calcul, dans le fichier de sa famille (NkTexNoeuds*.cpp). Le champ
+// AJOUTER UN NOEUD : une ligne de catalogue ET son calcul, dans le fichier de sa famille (NkTex*Nodes.cpp). Le champ
 // `calcul` de sa nature suffit : l'ecran, les commandes, l'assistant et le banc lisent le meme catalogue.
 //   - tout se replie sur le carre unite : une coordonnee passe par Frac, une case par Mod ;
 //   - les longueurs sont des fractions de tuile, jamais des pixels ;

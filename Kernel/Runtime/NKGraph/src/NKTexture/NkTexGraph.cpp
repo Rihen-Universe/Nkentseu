@@ -183,7 +183,7 @@ namespace nkentseu {
 			bool Execute(const View &e, float32 tileM, NkTexImage *o, NkString &err) {
 				const int32 T = e.size;
 				const char *c = e.nat->key;
-				if (e.nat->calc) // les familles (NkTexNoeuds*.cpp) : le noeud porte son calcul
+				if (e.nat->calc) // les familles (NkTex*Nodes.cpp) : le noeud porte son calcul
 					return e.nat->calc(e, tileM, o, err);
 				if (Equals(c, "uniforme")) {
 					float32 q[3] = {0.f, 0.f, 0.f};

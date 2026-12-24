@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    NKTexture/NkTexAISuggestions.cpp
+// @File    NKTexture/NkTexAIAdvice.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // LES PROPOSITIONS : des mots de la demande vers des commandes toutes faites. Un petit modele

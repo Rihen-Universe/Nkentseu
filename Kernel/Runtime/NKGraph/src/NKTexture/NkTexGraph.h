@@ -130,7 +130,7 @@ namespace nkentseu {
 				NkTexSetting settings[NK_TEX_SETTINGS_MAX];
 				uint32 nSettings = 0;
 				/**
-				 * @brief Son calcul (NkTexNoeuds*.cpp) ; nul : un noeud du premier catalogue, calcule dans NkTexGraph.cpp.
+				 * @brief Son calcul (NkTex*Nodes.cpp) ; nul : un noeud du premier catalogue, calcule dans NkTexGraph.cpp.
 				 */
 				NkTexNodeComputeFn calc = nullptr;
 				/**
@@ -140,7 +140,7 @@ namespace nkentseu {
 				bool time = false;
 				/**
 				 * @brief UN SEMEUR : une image branchee sur un nombre (reel) se lit au CENTRE de chaque element, jamais point par
-				 * point ; un element garde donc une seule taille, un seul angle (texcalcul::Vue::Au).
+				 * point ; un element garde donc une seule taille, un seul angle (texcalcul::View::At).
 				 */
 				bool byElement = false;
 
