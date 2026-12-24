@@ -43,7 +43,7 @@ namespace nkentseu {
 	 * @param path Chemin UTF-8 du fichier à créer ; son dossier doit exister
 	 * @param data Octets à écrire (peut être nul si size vaut 0)
 	 * @param size Nombre d'octets
-	 * @return NK_CREATED, NK_ALREADY_EXISTS (rien n'est touché) ou NK_FAILED (rien ne reste)
+	 * @return NK_CREATED, NK_ALREADY_EXISTS (rien n'est touché) ou NK_FAILED (rien ne reste ; aussi rendu si `path` est nul ou vide, ou si `data` est nul avec `size` > 0)
 	 * @note Si l'écriture échoue après la création, le fichier que CET appel vient de créer est retiré (il n'a jamais
 	 *       contenu que des octets partiels de cet appel) et le résultat est NK_FAILED.
 	 */

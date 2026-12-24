@@ -213,7 +213,7 @@ namespace nkentseu {
 			 * @fn GetDirectory
 			 * @brief Obtient le répertoire parent du chemin.
 			 * @return NkString contenant le chemin du répertoire, ou chaîne vide si aucun parent
-			 * @note Retourne "" pour un chemin sans séparateur (fichier seul)
+			 * @note Retourne "" pour un chemin sans séparateur (fichier seul), et le répertoire de « /fichier » est aussi vide : le dernier séparateur n'est pas rendu
 			 */
 			NkString GetDirectory() const;
 
@@ -236,6 +236,7 @@ namespace nkentseu {
 			 * @fn GetExtension
 			 * @brief Obtient l'extension du fichier (incluant le point).
 			 * @return NkString contenant l'extension (ex: ".txt"), ou chaîne vide si aucune
+			 * @note Seule la dernière extension compte (« archive.tar.gz » donne ".gz") ; un nom qui commence par un point (« .gitignore ») n'a PAS d'extension
 			 */
 			NkString GetExtension() const;
 
@@ -295,7 +296,7 @@ namespace nkentseu {
 
 			/**
 			 * @fn ReplaceFileName
-			 * @brief Remplace le nom du fichier (garde le répertoire et change l'extension si incluse).
+			 * @brief Remplace le nom du fichier, extension comprise ; le répertoire est conservé.
 			 * @param newName Nouveau nom de fichier
 			 * @return Référence vers cet objet pour chaînage
 			 */
@@ -459,7 +460,7 @@ namespace nkentseu {
 			 * @fn GetTempDirectory
 			 * @brief Obtient le répertoire temporaire du système.
 			 * @return NkPath contenant le chemin du répertoire temp
-			 * @note Windows : GetTempPathA ou fallback "C:/Temp"
+			 * @note Windows : GetTempPathW (API large, un nom accentué reste juste) ou repli "C:/Temp"
 			 * @note Unix : variable $TMPDIR ou fallback "/tmp"
 			 */
 			static NkPath GetTempDirectory();
@@ -478,7 +479,7 @@ namespace nkentseu {
 			 * @brief Valide qu'un chemin ne contient pas de caractères interdits.
 			 * @param path Chemin à valider en format C-string
 			 * @return true si le chemin est valide, false sinon
-			 * @note Rejette : < > " | ? * et caractères de contrôle (< 32)
+			 * @note Rejette : < > " | ? *, les caractères de contrôle (< 32) et le chemin vide ; « : » reste permis (lettre de lecteur)
 			 */
 			static bool IsValidPath(const char *path);
 
@@ -617,7 +618,7 @@ namespace nkentseu {
 
 		NKENTSEU_ASSERT(withExt.HasExtension() == true);   // ".gz"
 		NKENTSEU_ASSERT(noExt.HasExtension() == false);
-		NKENTSEU_ASSERT(dotfile.HasExtension() == true);   // ".gitignore" est considéré comme extension
+		NKENTSEU_ASSERT(dotfile.HasExtension() == false);  // ".gitignore" : un nom qui commence par un point n'a pas d'extension
 
 		// Validation de chemins (rejet des caractères interdits)
 		NKENTSEU_ASSERT(NkPath::IsValidPath("/valid/path.txt") == true);

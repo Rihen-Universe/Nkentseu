@@ -62,7 +62,7 @@ namespace nkentseu {
 		NK_DELETED,			 ///< Fichier ou répertoire supprimé.
 		NK_MODIFIED,		 ///< Contenu du fichier modifié.
 		NK_RENAMED,			 ///< Fichier ou répertoire renommé ou déplacé.
-		NK_ATTRIBUTE_CHANGED ///< Métadonnées modifiées (permissions, date, etc.).
+		NK_ATTRIBUTE_CHANGED ///< Métadonnées modifiées (permissions, date, etc.) ; rendu par Linux seulement, Windows rend NK_MODIFIED.
 	};
 
 	// =====================================================================
@@ -78,7 +78,7 @@ namespace nkentseu {
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileChangeEvent {
 			NkFileChangeType Type; ///< Type de l'événement survenu.
 			NkString Path;		   ///< Chemin complet de l'élément concerné.
-			NkString OldPath;	   ///< Ancien chemin (uniquement pour NK_RENAMED).
+			NkString OldPath;	   ///< Ancien chemin : jamais renseigné pour l'instant (un renommage arrive en deux événements NK_RENAMED, l'ancien nom puis le nouveau).
 			nk_int64 Timestamp;	   ///< Horodatage de l'événement (epoch Unix).
 
 			// -------------------------------------------------------------
@@ -141,7 +141,8 @@ namespace nkentseu {
 	 * @brief Surveillance asynchrone des changements dans un répertoire (récursive ou non).
 	 *        Un fil dédié, démarré par Start() et arrêté par Stop() (et par le destructeur),
 	 *        attend les notifications du système (ReadDirectoryChangesW sous Windows,
-	 *        inotify sous Linux) et appelle le callback utilisateur depuis ce fil.
+	 *        inotify sous Linux, kqueue sous macOS ; rien sous Emscripten) et appelle le callback
+	 *        utilisateur depuis ce fil. Seul Windows suit les sous-répertoires en mode récursif.
 	 *        Le watcher ne possède pas le callback ; le chemin surveillé est copié.
 	 */
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileWatcher {
@@ -256,7 +257,9 @@ namespace nkentseu {
 			 * @fn Start
 			 * @brief Démarre la surveillance asynchrone en arrière-plan.
 			 * @return true si le démarrage a réussi, false en cas d'erreur (chemin invalide, callback null, etc.).
-			 * @pre Un chemin valide et un callback non-null doivent être configurés.
+			 * @pre Un chemin non vide et un callback non-null doivent être configurés (sinon Start rend false).
+			 * @note Rend true sans rien faire si la surveillance est déjà active ; sous Emscripten, rend true mais ne surveille rien.
+			 * @note Si le système refuse d'ouvrir le dossier, le fil se termine en silence : Start a déjà rendu true et IsWatching reste true.
 			 */
 			bool Start();
 
