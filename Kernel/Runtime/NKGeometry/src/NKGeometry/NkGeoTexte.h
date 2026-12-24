@@ -20,6 +20,7 @@ namespace nkentseu {
 			static constexpr uint32 kTokens = 8u;
 			static constexpr uint32 kTokenSize = 260u;
 
+			/// Egalite de deux chaines terminees par 0 ; false si l'une est nulle.
 			inline bool Equal(const char *a, const char *b) {
 				if (!a || !b)
 					return false;
@@ -30,6 +31,7 @@ namespace nkentseu {
 				return *a == *b;
 			}
 
+			/// Copie au plus `n` caracteres de `src` dans `dst` (capacite `cap`, 0 final toujours ecrit) ; tronque sans erreur.
 			inline void Copy(char *dst, usize cap, const char *src, usize n = (usize)-1) {
 				usize i = 0;
 				while (src && src[i] && i < n && i + 1u < cap) {
@@ -39,6 +41,7 @@ namespace nkentseu {
 				dst[i] = 0;
 			}
 
+			/// Lit `s` comme un reel dans `out` ; false si `s` est vide ou illisible.
 			inline bool Real(const char *s, float64 &out) {
 				usize n = 0;
 				while (s[n])

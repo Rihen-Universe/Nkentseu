@@ -32,11 +32,14 @@
 namespace nkentseu {
 	namespace geometry {
 
+		/// Une valeur de parametre d'un personnage : l'identifiant du parametre (texte, 47 caracteres au plus) et sa valeur (reel 32 bits).
 		struct NkGeoValue {
 				char id[48] = {0};
 				float32 v = 0.f;
 		};
 
+		/// Le contenu d'un .nkchar : version, source (A, B ou C), chemins des definitions, de la base et des zones, style, niveaux de subdivision, valeurs, et lignes non comprises gardees telles quelles.
+		/// Les chemins sont des tableaux de 260 caracteres : le type est copiable, sans memoire a liberer.
 		struct NkGeoCharacter {
 				uint32 version = 1u;
 				char source = 'B';
