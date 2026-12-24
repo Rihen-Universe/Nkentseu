@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkAngelScriptMachine.h
+ * @brief La machine AngelScript commune, son socle (string, min, max) et la profondeur de son contexte.
+ * @ingroup NKScripting
+ */
 // =============================================================================
 // NkAngelScriptMachine : la machine AngelScript (2.39.0) commune (02/12/2026, scripts-communs-7).
 //
@@ -46,21 +51,31 @@ class asIScriptEngine;
 namespace nkentseu {
 	namespace scripting {
 
-		/// @brief (02/12/2026, scripts-communs-7) La machine AngelScript (NkCreateMachine(« as »)).
-		/// @return une machine neuve, jamais nulle ; Prete() est faux si AngelScript n'a pas pu naître.
+		/**
+		 * @brief (02/12/2026, scripts-communs-7) La machine AngelScript (NkCreateMachine(« as »)).
+		 * @return Une machine neuve, jamais nulle, à rendre par NkDestroyMachine ; IsReady() est faux si AngelScript
+		 *         n'a pas pu naître.
+		 * @ingroup NKScripting
+		 */
 		NkScriptMachine *NkCreateAngelScriptMachine() noexcept;
 
-		/// @brief Le SOCLE commun d'un moteur AngelScript : le type valeur `string` (NkString), sa fabrique de
-		/// constantes, `float min(float, float)` et `float max(float, float)`, dans l'espace global.
-		/// @param moteur le moteur à équiper (avant toute compilation).
-		/// @return faux si AngelScript refuse une seule déclaration.
+		/**
+		 * @brief Le SOCLE commun d'un moteur AngelScript : le type valeur `string` (NkString), sa fabrique de
+		 * constantes, `float min(float, float)` et `float max(float, float)`, dans l'espace global.
+		 * @param engine Le moteur à équiper (avant toute compilation).
+		 * @return Faux si AngelScript refuse une seule déclaration.
+		 * @ingroup NKScripting
+		 */
 		bool NkAsRegisterCore(asIScriptEngine *engine) noexcept;
 
-		/// @brief La profondeur du contexte de `machine` au repos : les états empilés par les appels imbriqués,
-		/// plus un si une exécution est en cours. Au repos, après n'importe quel appel (même en erreur), elle vaut 0 :
-		/// un banc la lit après une avalanche et après une réentrance.
-		/// @param machine une machine de NkCreateMachine(« as »).
-		/// @return la profondeur ; -1 si `machine` est nulle, d'un autre langage, ou pas prête.
+		/**
+		 * @brief La profondeur du contexte de `machine` au repos : les états empilés par les appels imbriqués,
+		 * plus un si une exécution est en cours. Au repos, après n'importe quel appel (même en erreur), elle vaut 0 :
+		 * un banc la lit après une avalanche et après une réentrance.
+		 * @param machine Une machine de NkCreateMachine(« as »).
+		 * @return La profondeur ; -1 si `machine` est nulle, d'un autre langage, ou pas prête.
+		 * @ingroup NKScripting
+		 */
 		int64 NkAsDepth(NkScriptMachine *machine) noexcept;
 
 	} // namespace scripting

@@ -24,6 +24,12 @@
 // indice), qui retrouve sa machine par la place courante.
 // Notre code : aucun std::, zéro avertissement.
 // =============================================================================
+/**
+ * @file NkPocketPyMachine.h
+ * @brief La machine Python (PocketPy) commune, et les places de PocketPy partagées avec les hôtes de Noge.
+ * @ingroup NKScripting
+ */
+
 #pragma once
 
 #include "NKScripting/NkScriptMachine.h"
@@ -36,21 +42,43 @@ namespace nkentseu {
 		constexpr uint32 kPyMachineKind = 2u;
 		constexpr int kPySlots = 16;
 
-		/// Une place libre (1 à 15) pour `proprietaire` ; initialise PocketPy au premier appel. 0 : plus de place.
+		/**
+		 * @brief Prend une place libre de PocketPy pour `owner` ; initialise PocketPy au premier appel.
+		 * @param owner Le propriétaire de la place (un hôte de Noge ou une machine).
+		 * @param kind Son genre : kPyNogeKind ou kPyMachineKind.
+		 * @return La place, de 1 à 15 ; 0 : plus de place.
+		 * @ingroup NKScripting
+		 */
 		int NkPyTakeSlot(void *owner, uint32 kind) noexcept;
-		/// Rend la place (l'appelant a remis sa machine à zéro : py_resetvm).
+		/**
+		 * @brief Rend la place (l'appelant a remis sa machine à zéro : py_resetvm).
+		 * @param slot La place rendue par NkPyTakeSlot.
+		 * @ingroup NKScripting
+		 */
 		void NkPyReleaseSlot(int slot) noexcept;
-		/// Le propriétaire de la place s'il est de ce genre ; nul sinon.
+		/**
+		 * @brief Le propriétaire de la place, s'il est de ce genre.
+		 * @param slot La place.
+		 * @param kind Le genre attendu : kPyNogeKind ou kPyMachineKind.
+		 * @return Le propriétaire ; nul si la place est libre ou d'un autre genre.
+		 * @ingroup NKScripting
+		 */
 		void *NkPyOwner(int slot, uint32 kind) noexcept;
 
-		/// La machine (NkCreateMachine(« py »)).
+		/**
+		 * @brief Crée la machine Python (celle que rend NkCreateMachine(« py »)).
+		 * @return La machine, à rendre par NkDestroyMachine.
+		 * @ingroup NKScripting
+		 */
 		NkScriptMachine *NkCreatePocketPyMachine() noexcept;
 
-		/// @brief (02/12/2026, scripts-communs-6) La hauteur de la pile de PocketPy de `machine`, comptée depuis sa
-		/// naissance (en valeurs). Après chaque Charger, Creer, Appeler, même en erreur, elle revient à 0 : un banc
-		/// la lit avant et après une avalanche d'appels.
-		/// @param machine une machine de NkCreateMachine(« py »).
-		/// @return la hauteur ; -1 si `machine` est nulle, d'un autre langage, ou pas prête.
+		/**
+		 * @brief (02/12/2026, scripts-communs-6) La hauteur de la pile de PocketPy de `machine`, comptée depuis sa
+		 * naissance (en valeurs). Après chaque Charger, Creer, Appeler, même en erreur, elle revient à 0 : un banc
+		 * la lit avant et après une avalanche d'appels.
+		 * @param machine une machine de NkCreateMachine(« py »).
+		 * @return la hauteur ; -1 si `machine` est nulle, d'un autre langage, ou pas prête.
+		 */
 		int64 NkPyStackHeight(NkScriptMachine *machine) noexcept;
 
 	} // namespace scripting

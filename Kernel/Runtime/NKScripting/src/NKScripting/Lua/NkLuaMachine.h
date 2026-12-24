@@ -12,6 +12,12 @@
 //     entité un entier.
 // Lua calcule en double : un banc compare avec une tolérance.
 // =============================================================================
+/**
+ * @file NkLuaMachine.h
+ * @brief La machine Lua commune, et les fonctions de bas niveau dont les hôtes de Noge se servent.
+ * @ingroup NKScripting
+ */
+
 #pragma once
 
 #include "NKScripting/NkScriptMachine.h"
@@ -21,13 +27,30 @@ struct lua_State;
 namespace nkentseu {
 	namespace scripting {
 
-		/// Un état Lua neuf avec les bibliothèques sûres (base, coroutine, math, string, table, utf8). nul : échec.
+		/**
+		 * @brief Ouvre un état Lua neuf avec les bibliothèques sûres (base, coroutine, math, string, table, utf8).
+		 * @return L'état, à fermer par lua_close ; nul : échec.
+		 * @ingroup NKScripting
+		 */
 		lua_State *NkLuaOpen() noexcept;
-		/// lua_pcall de `argCount` arguments, `countResults` résultats ; en échec, le message est copié dans `erreur`
-		/// (tronqué à `taille`) et retiré de la pile.
+		/**
+		 * @brief lua_pcall de `argCount` arguments, `countResults` résultats ; en échec, le message est copié dans `error`
+		 * (tronqué à `size`) et retiré de la pile.
+		 * @param L L'état Lua, la fonction et ses arguments déjà sur la pile.
+		 * @param argCount Le nombre d'arguments empilés.
+		 * @param countResults Le nombre de résultats attendus (LUA_MULTRET : tous).
+		 * @param error Reçoit le message d'erreur (terminé par un zéro).
+		 * @param size La place de `error`, en octets.
+		 * @return Vrai : l'appel a réussi ; faux : une erreur, dont le message est dans `error`.
+		 * @ingroup NKScripting
+		 */
 		bool NkLuaProtectedCall(lua_State *L, int argCount, int countResults, char *error, uint32 size) noexcept;
 
-		/// La machine (NkCreateMachine(« lua »)).
+		/**
+		 * @brief Crée la machine Lua (celle que rend NkCreateMachine(« lua »)).
+		 * @return La machine, à rendre par NkDestroyMachine.
+		 * @ingroup NKScripting
+		 */
 		NkScriptMachine *NkCreateLuaMachine() noexcept;
 
 	} // namespace scripting
