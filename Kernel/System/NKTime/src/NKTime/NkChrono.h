@@ -123,29 +123,37 @@ namespace nkentseu {
 			// Méthodes statiques pour endormir le thread courant.
 			// Toutes délèguent à l'implémentation plateforme appropriée.
 
-			/// Endort le thread courant pour la durée spécifiée.
-			/// @param duration Durée à attendre (NkDuration)
-			/// @note Précision dépendante de la plateforme et du scheduler OS
-			/// @note Peut retourner avant le délai si un signal interrompt le sleep
+			/**
+			 * @brief Endort le thread courant pour la durée spécifiée.
+			 * @param duration Durée à attendre (NkDuration)
+			 * @note Précision dépendante de la plateforme et du scheduler OS
+			 * @note Peut retourner avant le délai si un signal interrompt le sleep
+			 */
 			static void Sleep(const NkDuration &duration) noexcept;
 
-			/// Endort le thread courant pour un nombre de millisecondes (entier).
-			/// @param milliseconds Durée en millisecondes
-			/// @note Commodité : évite de construire un NkDuration manuellement
+			/**
+			 * @brief Endort le thread courant pour un nombre de millisecondes (entier).
+			 * @param milliseconds Durée en millisecondes
+			 * @note Commodité : évite de construire un NkDuration manuellement
+			 */
 			static void Sleep(int64 milliseconds) noexcept;
 
-			/// Endort le thread courant pour un nombre de millisecondes (flottant).
-			/// @param milliseconds Durée en millisecondes (permet les sous-ms)
-			/// @note Utile pour des délais précis comme 16.67ms (60 FPS)
+			/**
+			 * @brief Endort le thread courant pour un nombre de millisecondes (flottant).
+			 * @param milliseconds Durée en millisecondes (permet les sous-ms)
+			 * @note Utile pour des délais précis comme 16.67ms (60 FPS)
+			 */
 			static void Sleep(float64 milliseconds) noexcept;
 
-			/// Endort le thread courant pour un nombre de millisecondes (nom explicite).
-			/// @param ms Durée en millisecondes
-			///
-			/// ⚠️ **Sans `BeginPreciseTiming()`, ce sommeil dure ~15,5 ms quoi
-			/// qu'on lui demande** entre 1 et 12, et ~29,8 ms pour 16. Une boucle
-			/// cadencée par `Sleep(16 − travail)` n'est alors pas cadencée : elle
-			/// est quantifiée. Voir la section ci-dessous.
+			/**
+			 * @brief Endort le thread courant pour un nombre de millisecondes (nom explicite).
+			 * @param ms Durée en millisecondes
+			 *
+			 * ⚠️ **Sans `BeginPreciseTiming()`, ce sommeil dure ~15,5 ms quoi
+			 * qu'on lui demande** entre 1 et 12, et ~29,8 ms pour 16. Une boucle
+			 * cadencée par `Sleep(16 − travail)` n'est alors pas cadencée : elle
+			 * est quantifiée. Voir la section ci-dessous.
+			 */
 			static void SleepMilliseconds(int64 ms) noexcept;
 
 			// ── Résolution de minuterie ──────────────────────────────────────
@@ -197,27 +205,37 @@ namespace nkentseu {
 			static void BeginPreciseTiming() noexcept;
 			/** @brief Rend la minuterie fine demandée par BeginPreciseTiming ; hors Windows, ne fait rien */
 			static void EndPreciseTiming() noexcept;
-			/// La minuterie fine est-elle demandée par CE processus ?
+			/**
+			 * @brief La minuterie fine est-elle demandée par CE processus ?
+			 * @return true entre BeginPreciseTiming et EndPreciseTiming ; hors Windows aussi, où la précision
+			 *         vient de `clock_nanosleep` sans réglage global.
+			 */
 			static bool IsPreciseTimingActive() noexcept;
 
-			/// Endort le thread courant pour un nombre de microsecondes.
-			/// @param us Durée en microsecondes
-			/// @note Précision réelle dépend de la résolution du timer système
+			/**
+			 * @brief Endort le thread courant pour un nombre de microsecondes.
+			 * @param us Durée en microsecondes
+			 * @note Précision réelle dépend de la résolution du timer système
+			 */
 			static void SleepMicroseconds(int64 us) noexcept;
 
-			/// Endort le thread courant pour un nombre de nanosecondes.
-			/// @param ns Durée en nanosecondes
-			/// @note Sur Windows, les durées < 1ms sont arrondies à 1ms minimum
+			/**
+			 * @brief Endort le thread courant pour un nombre de nanosecondes.
+			 * @param ns Durée en nanosecondes
+			 * @note Sur Windows, les durées < 1ms sont arrondies à 1ms minimum
+			 */
 			static void SleepNanoseconds(int64 ns) noexcept;
 
 			// -------------------------------------------------------------
 			// SOUS-SECTION 3.5 : Scheduling (Yield)
 			// -------------------------------------------------------------
 
-			/// Cède le quantum restant du thread au scheduler OS.
-			/// @note Utile dans les boucles d'attente active pour réduire la charge CPU
-			/// @note Ne garantit pas l'ordre d'exécution des threads
-			/// @note Retourne immédiatement : pas de blocage
+			/**
+			 * @brief Cède le quantum restant du thread au scheduler OS.
+			 * @note Utile dans les boucles d'attente active pour réduire la charge CPU
+			 * @note Ne garantit pas l'ordre d'exécution des threads
+			 * @note Retourne immédiatement : pas de blocage
+			 */
 			static void YieldThread() noexcept;
 
 		private:

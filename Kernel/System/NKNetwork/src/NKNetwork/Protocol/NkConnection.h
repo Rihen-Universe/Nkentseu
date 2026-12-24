@@ -642,6 +642,9 @@ namespace nkentseu {
 				bool mIsServer = false;
 		};
 
+		/**
+		 * @brief Compteurs de trafic d'une connexion : octets, paquets, pertes, delai aller-retour.
+		 */
 		struct NkNetworkMetrics {
 				/// Connexions actives / maximales
 				uint32 activeConnections = 0;

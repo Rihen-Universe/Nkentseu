@@ -75,13 +75,17 @@ namespace nkentseu {
 			// Méthodes de construction nommées pour une API expressive.
 			// Toutes sont noexcept pour sécurité et performance.
 
-			/// Obtient le fuseau système local.
-			/// @return Instance NkTimeZone configurée pour le fuseau local
-			/// @note Le DST est géré automatiquement par l'OS via localtime_r/s
+			/**
+			 * @brief Obtient le fuseau système local.
+			 * @return Instance NkTimeZone configurée pour le fuseau local
+			 * @note Le DST est géré automatiquement par l'OS via localtime_r/s
+			 */
 			NKTIME_NODISCARD static NkTimeZone GetLocal() noexcept;
 
-			/// Obtient le fuseau UTC fixe.
-			/// @return Instance NkTimeZone avec offset = 0 et pas de DST
+			/**
+			 * @brief Obtient le fuseau UTC fixe.
+			 * @return Instance NkTimeZone avec offset = 0 et pas de DST
+			 */
 			NKTIME_NODISCARD static NkTimeZone GetUtc() noexcept;
 
 			/**
@@ -125,16 +129,20 @@ namespace nkentseu {
 			// Méthodes de conversion entre UTC et local pour les dates.
 			// Ne gèrent pas l'heure, uniquement le changement de jour potentiel.
 
-			/// Convertit une date UTC en date locale.
-			/// @param utcDate Date d'entrée en UTC
-			/// @return NkDate représentant la date locale équivalente
-			/// @note Peut changer de jour si l'offset traverse minuit
+			/**
+			 * @brief Convertit une date UTC en date locale.
+			 * @param utcDate Date d'entrée en UTC
+			 * @return NkDate représentant la date locale équivalente
+			 * @note Peut changer de jour si l'offset traverse minuit
+			 */
 			NKTIME_NODISCARD NkDate ToLocal(const NkDate &utcDate) const noexcept;
 
-			/// Convertit une date locale en UTC.
-			/// @param localDate Date d'entrée en heure locale
-			/// @return NkDate représentant la date UTC équivalente
-			/// @note Peut changer de jour si l'offset traverse minuit
+			/**
+			 * @brief Convertit une date locale en UTC.
+			 * @param localDate Date d'entrée en heure locale
+			 * @return NkDate représentant la date UTC équivalente
+			 * @note Peut changer de jour si l'offset traverse minuit
+			 */
 			NKTIME_NODISCARD NkDate ToUtc(const NkDate &localDate) const noexcept;
 
 			// -------------------------------------------------------------
@@ -142,18 +150,24 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes d'inspection des propriétés du fuseau horaire.
 
-			/// Obtient le nom descriptif du fuseau.
-			/// @return Référence constante vers le nom interne (pas de copie)
-			/// @note Retourne "Local", "UTC", ou le nom IANA fourni
+			/**
+			 * @brief Obtient le nom descriptif du fuseau.
+			 * @return Référence constante vers le nom interne (pas de copie)
+			 * @note Retourne "Local", "UTC", ou le nom IANA fourni
+			 */
 			NKTIME_NODISCARD const NkString &GetName() const noexcept;
 
-			/// Obtient le type de fuseau.
-			/// @return Valeur de l'enum NkKind (NK_LOCAL, NK_UTC, NK_FIXED_OFFSET)
+			/**
+			 * @brief Obtient le type de fuseau.
+			 * @return Valeur de l'enum NkKind (NK_LOCAL, NK_UTC, NK_FIXED_OFFSET)
+			 */
 			NKTIME_NODISCARD NkKind GetKind() const noexcept;
 
-			/// Obtient l'offset fixe en secondes (pour le mode NK_FIXED_OFFSET).
-			/// @return Offset en secondes (peut être négatif pour UTC-Ouest)
-			/// @note Retourne 0 pour les modes NK_LOCAL et NK_UTC
+			/**
+			 * @brief Obtient l'offset fixe en secondes (pour le mode NK_FIXED_OFFSET).
+			 * @return Offset en secondes (peut être négatif pour UTC-Ouest)
+			 * @note Retourne 0 pour les modes NK_LOCAL et NK_UTC
+			 */
 			NKTIME_NODISCARD int32 GetFixedOffsetSeconds() const noexcept;
 
 			/**
@@ -180,14 +194,18 @@ namespace nkentseu {
 			// Comparaisons d'égalité entre instances de NkTimeZone.
 			// Deux fuseaux sont égaux s'ils ont même type, nom et offset.
 
-			/// Égalité : vrai si tous les membres sont identiques.
-			/// @param o Autre fuseau à comparer
-			/// @return true si égaux, false sinon
+			/**
+			 * @brief Égalité : vrai si tous les membres sont identiques.
+			 * @param o Autre fuseau à comparer
+			 * @return true si égaux, false sinon
+			 */
 			NKTIME_NODISCARD bool operator==(const NkTimeZone &o) const noexcept;
 
-			/// Inégalité : inverse de operator==
-			/// @param o Autre fuseau à comparer
-			/// @return true si différents, false sinon
+			/**
+			 * @brief Inégalité : inverse de operator==
+			 * @param o Autre fuseau à comparer
+			 * @return true si différents, false sinon
+			 */
 			NKTIME_NODISCARD bool operator!=(const NkTimeZone &o) const noexcept;
 
 		private:
