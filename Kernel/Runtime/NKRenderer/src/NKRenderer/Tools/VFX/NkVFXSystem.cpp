@@ -264,9 +264,26 @@ namespace nkentseu {
 			e->enabled = true;
 			e->spawnAccum = 0.f;
 			e->resolved = NkResolveSimTarget(mDevice, desc.simTarget, e->id.id);
+			// (24/12/2026, nogee-materiaux-1) le stockage FOURNI (NkEmitterDesc::store) passe d'abord ; la copie de la
+			// description ne le garde pas (il appartient désormais à l'émetteur).
+			e->desc.store = nullptr;
+			if (desc.store) {
+				if (desc.store->Init(mDevice, desc)) {
+					e->store = desc.store;
+					e->resolved = desc.store->IsGPU() ? NkSimTarget::GPU : NkSimTarget::CPU;
+					std::fprintf(stderr, "[NkVFX] emetteur %llu : stockage fourni par l'appelant (%u emplacements)\n",
+								 (unsigned long long)e->id.id, desc.maxParticles);
+				} else {
+					std::fprintf(stderr, "[NkVFX] emetteur %llu : le stockage fourni a refuse -> stockage de simTarget\n",
+								 (unsigned long long)e->id.id);
+					desc.store->Shutdown(mDevice);
+					memory::NkGetDefaultAllocator().Delete(desc.store);
+				}
+			}
 			// Le stockage : GPU (trois tampons + noyau NkSL) si la cible resolue est GPU et qu'aucun
 			// solveur n'est branche ; sinon CPU SoA -- chaque repli est DIT.
-			if (e->resolved == NkSimTarget::GPU && desc.solver) {
+			// if (e->resolved == NkSimTarget::GPU && desc.solver) { // (24/12) avant le stockage fourni
+			if (!e->store && e->resolved == NkSimTarget::GPU && desc.solver) {
 				// Le solveur fournit SON stockage GPU (le SPH, 05/09) ; refus -> CPU dit, sans stockage -> CPU dit.
 				NkIParticleStore *gs = desc.solver->CreateGPUStore(mDevice, desc);
 				if (gs && gs->Init(mDevice, desc)) {
