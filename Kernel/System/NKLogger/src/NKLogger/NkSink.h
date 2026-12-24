@@ -187,7 +187,7 @@ namespace nkentseu {
 			 *
 			 * @par Cas d'usage typiques :
 			 *  - Avant un shutdown propre de l'application
-			 *  - Après un message de niveau NK_CRITICAL ou NK_FATAL
+			 *  - Après un message de niveau NK_LogLevel_Critical ou NK_LogLevel_Fatal
 			 *  - Périodiquement via un timer pour éviter la perte de logs en buffer
 			 *
 			 * @example
@@ -265,7 +265,7 @@ namespace nkentseu {
 			 * if (auto* fmt = sink->GetFormatter()) {
 			 *     // Utilisation temporaire du formatter
 			 *     NkString preview = fmt->Format(sampleMessage);
-			 *     Logger::Log(NkLogLevel::NK_DEBUG, "Preview: %s", preview.CStr());
+			 *     Logger::Log(NkLogLevel::NK_LogLevel_Debug, "Preview: %s", preview.CStr());
 			 * }
 			 * @endcode
 			 */
@@ -306,20 +306,20 @@ namespace nkentseu {
 			 * @param level Niveau minimum : seuls les messages >= level seront loggés
 			 * @ingroup SinkOptionalMethods
 			 *
-			 * @note Niveau par défaut : NkLogLevel::NK_TRACE (le plus verbeux)
+			 * @note Niveau par défaut : NkLogLevel::NK_LogLevel_Trace (le plus verbeux)
 			 * @note Filtrage appliqué dans ShouldLog() : level >= m_Level
 			 * @note Thread-safety : synchronisation requise si appelé pendant Log()
 			 *
 			 * @example
 			 * @code
 			 * // Sink console : uniquement warnings et plus graves
-			 * consoleSink->SetLevel(NkLogLevel::NK_WARN);
+			 * consoleSink->SetLevel(NkLogLevel::NK_LogLevel_Warn);
 			 *
 			 * // Sink fichier debug : tous les niveaux pour investigation
-			 * debugFileSink->SetLevel(NkLogLevel::NK_TRACE);
+			 * debugFileSink->SetLevel(NkLogLevel::NK_LogLevel_Trace);
 			 *
 			 * // Sink production : uniquement erreurs critiques
-			 * prodSink->SetLevel(NkLogLevel::NK_ERROR);
+			 * prodSink->SetLevel(NkLogLevel::NK_LogLevel_Error);
 			 * @endcode
 			 */
 			virtual void SetLevel(NkLogLevel level);
@@ -329,7 +329,7 @@ namespace nkentseu {
 			 * @return NkLogLevel représentant le seuil de filtrage actuel
 			 * @ingroup SinkOptionalMethods
 			 *
-			 * @note Retourne la valeur de m_Level : NK_TRACE par défaut
+			 * @note Retourne la valeur de m_Level : NK_LogLevel_Trace par défaut
 			 * @note Utile pour affichage de configuration ou validation de setup
 			 * @note Thread-safety : lecture safe si pas de modification concurrente
 			 *
@@ -337,8 +337,8 @@ namespace nkentseu {
 			 * @code
 			 * // Vérification de configuration au startup
 			 * auto level = sink->GetLevel();
-			 * if (level > NkLogLevel::NK_INFO) {
-			 *     Logger::Log(NkLogLevel::NK_WARN,
+			 * if (level > NkLogLevel::NK_LogLevel_Info) {
+			 *     Logger::Log(NkLogLevel::NK_LogLevel_Warn,
 			 *         "Sink '%s' configured with high threshold: %s",
 			 *         sink->GetName().CStr(),
 			 *         NkLogLevelToString(level));
@@ -393,7 +393,7 @@ namespace nkentseu {
 			 * // Activer temporairement pour investigation d'un bug
 			 * void EnableDebugLogging() {
 			 *     debugSink->SetEnabled(true);
-			 *     Logger::Log(NkLogLevel::NK_INFO, "Debug logging enabled for troubleshooting");
+			 *     Logger::Log(NkLogLevel::NK_LogLevel_Info, "Debug logging enabled for troubleshooting");
 			 * }
 			 * @endcode
 			 */
@@ -434,7 +434,7 @@ namespace nkentseu {
 			 * @code
 			 * // Logging d'erreur avec identification du sink fautif
 			 * if (!sink->Log(message)) {
-			 *     Logger::Log(NkLogLevel::NK_ERROR,
+			 *     Logger::Log(NkLogLevel::NK_LogLevel_Error,
 			 *         "Failed to write to sink '%s'",
 			 *         sink->GetName().CStr());
 			 * }
@@ -458,7 +458,7 @@ namespace nkentseu {
 			 * syslogSink->SetName("syslog");
 			 *
 			 * // Utilisation dans les messages de diagnostic
-			 * Logger::Log(NkLogLevel::NK_INFO,
+			 * Logger::Log(NkLogLevel::NK_LogLevel_Info,
 			 *     "Initialized %zu sinks: console, file, syslog",
 			 *     Logger::GetSinkCount());
 			 * @endcode
@@ -488,10 +488,10 @@ namespace nkentseu {
 			/**
 			 * @brief Niveau minimum de log pour filtrage des messages
 			 * @ingroup SinkProtectedMembers
-			 * @note Défaut : NK_TRACE (accepte tous les niveaux)
+			 * @note Défaut : NK_LogLevel_Trace (accepte tous les niveaux)
 			 * @note Comparaison : message.level >= m_Level pour autoriser le log
 			 */
-			NkLogLevel m_Level = NkLogLevel::NK_TRACE;
+			NkLogLevel m_Level = NkLogLevel::NK_LogLevel_Trace;
 
 			/**
 			 * @brief Indicateur d'activation/désactivation du sink
@@ -590,7 +590,7 @@ namespace nkentseu {
 	public:
 		ConsoleSink() {
 			SetName("console");
-			SetLevel(nkentseu::NkLogLevel::NK_INFO);  // Défaut : info et plus grave
+			SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);  // Défaut : info et plus grave
 		}
 
 		void Log(const nkentseu::NkLogMessage& message) override {
@@ -658,7 +658,7 @@ namespace nkentseu {
 			: mFile(nullptr) {
 
 			SetName(filepath);  // Utiliser le chemin comme nom identifiant
-			SetLevel(nkentseu::NkLogLevel::NK_TRACE);  // Tout logger par défaut
+			SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Trace);  // Tout logger par défaut
 
 			// Ouverture du fichier en mode append
 			mFile = fopen(filepath.CStr(), "a");
@@ -762,12 +762,12 @@ namespace nkentseu {
 	//     auto sink = nkentseu::memory::NkMakeShared<MemorySink>();
 	//     logger.AddSink(sink);
 	//
-	//     Logger::Log(nkentseu::NkLogLevel::NK_INFO, "Test message");
+	//     Logger::Log(nkentseu::NkLogLevel::NK_LogLevel_Info, "Test message");
 	//
 	//     const auto& messages = sink->GetMessages();
 	//     ASSERT_EQ(messages.Size(), 1);
 	//     EXPECT_EQ(messages[0].message, "Test message");
-	//     EXPECT_EQ(messages[0].level, nkentseu::NkLogLevel::NK_INFO);
+	//     EXPECT_EQ(messages[0].level, nkentseu::NkLogLevel::NK_LogLevel_Info);
 	// }
 */
 

@@ -32,7 +32,7 @@ int main() {
     logger.Info("Démarrage, version {0}", 3);           // format à la NkFormat
     logger.Infof("%d fichiers chargés", 12);             // format à la printf
 
-    nkentseu::NkLog::Instance().SetLevel(nkentseu::NkLogLevel::NK_WARN);
+    nkentseu::NkLog::Instance().SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Warn);
     logger.Info("message ignoré : sous le niveau WARN");
     logger.Warn("disque presque plein ({0} %)", 93);
     return 0;
@@ -158,7 +158,7 @@ auto asyncLogger = memory::NkMakeShared<NkAsyncLogger>(
     "HighFreqApp", 8192, 1000);
 
 // Gestion de débordement : drop oldest pour privilégier les logs récents
-asyncLogger->SetOverflowPolicy(NkAsyncOverflowPolicy::NK_DROP_OLDEST);
+asyncLogger->SetOverflowPolicy(NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Oldest);
 
 // Démarrage du thread worker
 asyncLogger->Start();
@@ -173,7 +173,7 @@ for (int i = 0; i < 10000; ++i) {
 
 ```cpp
 // Modification à runtime sans redémarrage
-logger.SetLevel(NkLogLevel::NK_DEBUG);  // Augmenter la verbosité
+logger.SetLevel(NkLogLevel::NK_LogLevel_Debug);  // Augmenter la verbosité
 logger.SetPattern("[%Y-%m-%d %H:%M:%S.%e] [%L] %v");  // Changer le format
 
 // Gestion dynamique des sinks
@@ -393,7 +393,7 @@ logger.Source(__FILE__, __LINE__, __func__)
       .Debug("Detailed debug info: {0}", debugData);
 
 // Via méthodes typées avec formatage positionnel
-logger.Log(NkLogLevel::NK_WARN, 
+logger.Log(NkLogLevel::NK_LogLevel_Warn, 
            "Deprecated API used: {0}, use {1} instead",
            oldApiName, newApiName);
 ```
@@ -406,13 +406,13 @@ logger.Log(NkLogLevel::NK_WARN,
 
 ```cpp
 enum class NkLogLevel : uint8 {
-    NK_TRACE,    // 0: Debugging très détaillé
-    NK_DEBUG,    // 1: Informations de débogage
-    NK_INFO,     // 2: Messages informatifs (défaut)
-    NK_WARN,     // 3: Avertissements non bloquants
-    NK_ERROR,    // 4: Erreurs récupérables
-    NK_CRITICAL, // 5: Erreurs critiques
-    NK_FATAL     // 6: Erreurs fatales (arrêt imminent)
+    NK_LogLevel_Trace,    // 0: Debugging très détaillé
+    NK_LogLevel_Debug,    // 1: Informations de débogage
+    NK_LogLevel_Info,     // 2: Messages informatifs (défaut)
+    NK_LogLevel_Warn,     // 3: Avertissements non bloquants
+    NK_LogLevel_Error,    // 4: Erreurs récupérables
+    NK_LogLevel_Critical, // 5: Erreurs critiques
+    NK_LogLevel_Fatal     // 6: Erreurs fatales (arrêt imminent)
 };
 ```
 
@@ -477,9 +477,9 @@ void SetOverflowPolicy(NkAsyncOverflowPolicy policy);
 NkAsyncOverflowPolicy GetOverflowPolicy() const;
 
 enum class NkAsyncOverflowPolicy {
-    NK_DROP_OLDEST,   // Supprimer le plus ancien si file pleine
-    NK_DROP_NEWEST,   // Supprimer le nouveau si file pleine
-    NK_BLOCK          // Bloquer l'appelant jusqu'à place disponible
+    NK_AsyncOverflowPolicy_Drop_Oldest,   // Supprimer le plus ancien si file pleine
+    NK_AsyncOverflowPolicy_Drop_Newest,   // Supprimer le nouveau si file pleine
+    NK_AsyncOverflowPolicy_Block          // Bloquer l'appelant jusqu'à place disponible
 };
 ```
 
@@ -664,7 +664,7 @@ auto logger = nkentseu::memory::NkMakeShared<nkentseu::NkAsyncLogger>(
     "ProductionApp", 32768, 5000);
 
 // Niveaux et formatage
-logger->SetLevel(nkentseu::NkLogLevel::NK_INFO);
+logger->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 logger->SetPattern("[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] [%n] %v");
 
 // Sinks multiples
@@ -746,7 +746,7 @@ logger->Start();
 
 ```cpp
 // 1. Filtrage précoce pour éviter le formatage coûteux
-if (logger.ShouldLog(NkLogLevel::NK_DEBUG)) {
+if (logger.ShouldLog(NkLogLevel::NK_LogLevel_Debug)) {
     auto debugData = ExpensiveComputation();
     logger.Debug("Debug: {0}", debugData);
 }
@@ -823,7 +823,7 @@ for (int i = 0; i < 10; ++i) {
 configThread = std::thread([&logger]() {
     while (running) {
         if (ShouldIncreaseVerbosity()) {
-            logger.SetLevel(NkLogLevel::NK_DEBUG);  // Thread-safe
+            logger.SetLevel(NkLogLevel::NK_LogLevel_Debug);  // Thread-safe
         }
         std::this_thread::sleep_for(std::chrono::seconds(30));
     }
@@ -893,7 +893,7 @@ bool supportsAnsi = []() {
 // Fallback vers Win32 API si ANSI non supporté
 if (!supportsAnsi) {
     // Utilisation de SetConsoleTextAttribute pour les couleurs
-    consoleSink->SetWindowsColor(NkLogLevel::NK_ERROR);  // Rouge
+    consoleSink->SetWindowsColor(NkLogLevel::NK_LogLevel_Error);  // Rouge
 }
 ```
 
@@ -965,7 +965,7 @@ TEST(NkAsyncLoggerTest, OverflowPolicyDropOldest) {
     using namespace nkentseu;
   
     auto logger = memory::NkMakeShared<NkAsyncLogger>("Test", 5, 0);  // File de 5
-    logger->SetOverflowPolicy(NkAsyncOverflowPolicy::NK_DROP_OLDEST);
+    logger->SetOverflowPolicy(NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Oldest);
   
     auto memorySink = memory::NkMakeShared<NkMemorySink>();
     logger->AddSink(memorySink);

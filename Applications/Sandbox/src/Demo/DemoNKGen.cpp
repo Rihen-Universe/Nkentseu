@@ -104,7 +104,7 @@ namespace nkentseu {
 			if (!sSinkAdded) {
 				memory::NkSharedPtr<NkISink> fileSink(
 					new NkFileSink(NkString("Build/nkgen_demo.log"), /*truncate*/ true));
-				fileSink->SetLevel(NkLogLevel::NK_TRACE); // tout capturer
+				fileSink->SetLevel(NkLogLevel::NK_LogLevel_Trace); // tout capturer
 				logger.AddSink(fileSink);
 				sSinkAdded = true;
 			}

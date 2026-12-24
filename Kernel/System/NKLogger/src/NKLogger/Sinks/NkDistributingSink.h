@@ -109,7 +109,7 @@ namespace nkentseu {
 	 *
 	 * // Configuration globale propagée à tous les sous-sinks
 	 * distributor->SetPattern("[%Y-%m-%d %H:%M:%S] [%L] %v");
-	 * distributor->SetLevel(nkentseu::NkLogLevel::NK_INFO);
+	 * distributor->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 	 *
 	 * // Ajout au logger global
 	 * nkentseu::NkLog::Instance().AddSink(distributor);
@@ -119,7 +119,7 @@ namespace nkentseu {
 	 * @code
 	 * // Ajout d'un sink de debug temporairement
 	 * auto debugSink = nkentseu::memory::NkMakeShared<nkentseu::NkFileSink>("debug.log");
-	 * debugSink->SetLevel(nkentseu::NkLogLevel::NK_TRACE);
+	 * debugSink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Trace);
 	 * distributor->AddSink(debugSink);
 	 *
 	 * // ... période de debugging ...
@@ -216,7 +216,7 @@ namespace nkentseu {
 			 * @example
 			 * @code
 			 * nkentseu::NkLogMessage msg(
-			 *     nkentseu::NkLogLevel::NK_ERROR,
+			 *     nkentseu::NkLogLevel::NK_LogLevel_Error,
 			 *     "Connection failed to database"
 			 * );
 			 * distributor.Log(msg);  // Diffusé à console + fichier + réseau simultanément
@@ -357,7 +357,7 @@ namespace nkentseu {
 			 * @code
 			 * // Ajout dynamique d'un sink de debug pour investigation temporaire
 			 * auto debugSink = nkentseu::memory::NkMakeShared<nkentseu::NkFileSink>("debug.log");
-			 * debugSink->SetLevel(nkentseu::NkLogLevel::NK_TRACE);
+			 * debugSink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Trace);
 			 * distributor.AddSink(debugSink);
 			 *
 			 * // Les logs suivants seront également écrits dans debug.log
@@ -533,13 +533,13 @@ namespace nkentseu {
 
 		// Destination 1 : Console pour visibilité immédiate en dev/ops
 		auto consoleSink = memory::NkMakeShared<NkConsoleSink>();
-		consoleSink->SetLevel(NkLogLevel::NK_WARN);  // Seulement warnings+ en console
+		consoleSink->SetLevel(NkLogLevel::NK_LogLevel_Warn);  // Seulement warnings+ en console
 		consoleSink->SetColorEnabled(true);
 		distributor->AddSink(consoleSink);
 
 		// Destination 2 : Fichier courant pour persistance
 		auto fileSink = memory::NkMakeShared<NkFileSink>("logs/app.log");
-		fileSink->SetLevel(NkLogLevel::NK_INFO);  // Info+ en fichier
+		fileSink->SetLevel(NkLogLevel::NK_LogLevel_Info);  // Info+ en fichier
 		fileSink->SetPattern("[%Y-%m-%d %H:%M:%S] [%L] %v");
 		distributor->AddSink(fileSink);
 
@@ -549,11 +549,11 @@ namespace nkentseu {
 			100 * 1024 * 1024,  // 100 MB max par fichier
 			10                   // Conserver 10 backups
 		);
-		archiveSink->SetLevel(NkLogLevel::NK_DEBUG);  // Debug+ pour archive
+		archiveSink->SetLevel(NkLogLevel::NK_LogLevel_Debug);  // Debug+ pour archive
 		distributor->AddSink(archiveSink);
 
 		// Configuration globale propagée à tous les sinks
-		distributor->SetLevel(NkLogLevel::NK_DEBUG);  // Niveau global
+		distributor->SetLevel(NkLogLevel::NK_LogLevel_Debug);  // Niveau global
 		distributor->SetPattern("[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] [%n] %v");
 
 		// Ajout au logger global
@@ -578,7 +578,7 @@ namespace nkentseu {
 
 			// Création d'un sink de debug dédié
 			auto debugSink = memory::NkMakeShared<NkFileSink>(debugFile, true);  // truncate
-			debugSink->SetLevel(NkLogLevel::NK_TRACE);  // Verbose maximal
+			debugSink->SetLevel(NkLogLevel::NK_LogLevel_Trace);  // Verbose maximal
 			debugSink->SetPattern("[%H:%M:%S.%e] [%f:%#] %v");  // Pattern compact avec source
 
 			// Ajout temporaire au distributeur
@@ -708,7 +708,7 @@ namespace nkentseu {
 		distributor.AddSink(sink3);
 
 		// Execution : un seul message loggé
-		NkLogMessage msg(NkLogLevel::NK_INFO, "Test broadcast");
+		NkLogMessage msg(NkLogLevel::NK_LogLevel_Info, "Test broadcast");
 		distributor.Log(msg);
 
 		// Verification : chaque sink a reçu exactement un appel

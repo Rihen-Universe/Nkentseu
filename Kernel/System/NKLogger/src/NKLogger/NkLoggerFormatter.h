@@ -100,67 +100,67 @@ namespace nkentseu {
 			 */
 			enum class Type : uint8 {
 				/** @brief Texte littéral : copié tel quel dans la sortie */
-				NK_LITERAL = 0,
+				NK_PatternToken_Literal = 0,
 
 				/** @brief Année sur 4 chiffres : %Y → 2024 */
-				NK_YEAR = 1,
+				NK_PatternToken_Year = 1,
 
 				/** @brief Mois sur 2 chiffres : %m → 01..12 */
-				NK_MONTH = 2,
+				NK_PatternToken_Month = 2,
 
 				/** @brief Jour du mois sur 2 chiffres : %d → 01..31 */
-				NK_DAY = 3,
+				NK_PatternToken_Day = 3,
 
 				/** @brief Heure (24h) sur 2 chiffres : %H → 00..23 */
-				NK_HOUR = 4,
+				NK_PatternToken_Hour = 4,
 
 				/** @brief Minute sur 2 chiffres : %M → 00..59 */
-				NK_MINUTE = 5,
+				NK_PatternToken_Minute = 5,
 
 				/** @brief Seconde sur 2 chiffres : %S → 00..59 */
-				NK_SECOND = 6,
+				NK_PatternToken_Second = 6,
 
 				/** @brief Millisecondes sur 3 chiffres : %e → 000..999 */
-				NK_MILLIS = 7,
+				NK_PatternToken_Millis = 7,
 
 				/** @brief Microsecondes sur 6 chiffres : %f → 000000..999999 */
-				NK_MICROS = 8,
+				NK_PatternToken_Micros = 8,
 
 				/** @brief Niveau de log en texte complet : %l → "info", "error" */
-				NK_LEVEL = 9,
+				NK_PatternToken_Level = 9,
 
 				/** @brief Niveau de log en code court : %L → "INF", "ERR" */
-				NK_LEVEL_SHORT = 10,
+				NK_PatternToken_Level_Short = 10,
 
 				/** @brief ID numérique du thread : %t → 12345 */
-				NK_THREAD_ID = 11,
+				NK_PatternToken_Thread_ID = 11,
 
 				/** @brief Nom lisible du thread : %T → "MainThread" */
-				NK_THREAD_NAME = 12,
+				NK_PatternToken_Thread_Name = 12,
 
 				/** @brief Chemin du fichier source : %s → "src/main.cpp" */
-				NK_SOURCE_FILE = 13,
+				NK_PatternToken_Source_File = 13,
 
 				/** @brief Numéro de ligne source : %# → 42 */
-				NK_SOURCE_LINE = 14,
+				NK_PatternToken_Source_Line = 14,
 
 				/** @brief Nom de la fonction émettrice : %F → "ProcessInput" (%f est pris par les microsecondes) */
-				NK_FUNCTION = 15,
+				NK_PatternToken_Function = 15,
 
 				/** @brief Contenu du message de log : %v → "Connection established" */
-				NK_MESSAGE = 16,
+				NK_PatternToken_Message = 16,
 
 				/** @brief Nom hiérarchique du logger : %n → "nkentseu.network" */
-				NK_LOGGER_NAME = 17,
+				NK_PatternToken_Logger_Name = 17,
 
 				/** @brief Caractère % littéral : %% → % */
-				NK_PERCENT = 18,
+				NK_PatternToken_Percent = 18,
 
 				/** @brief Début de zone colorée : %^ → code ANSI vert */
-				NK_COLOR_START = 19,
+				NK_PatternToken_Color_Start = 19,
 
 				/** @brief Fin de zone colorée : %$ → code ANSI reset */
-				NK_COLOR_END = 20
+				NK_PatternToken_Color_End = 20
 			};
 
 			// -----------------------------------------------------------------
@@ -171,7 +171,7 @@ namespace nkentseu {
 			Type type;
 
 			/**
-			 * @brief Valeur associée : utilisée uniquement pour NK_LITERAL
+			 * @brief Valeur associée : utilisée uniquement pour NK_PatternToken_Literal
 			 * @note Pour les autres types, la valeur est extraite du NkLogMessage
 			 */
 			NkString value;
@@ -204,7 +204,7 @@ namespace nkentseu {
 	 * // Pattern style spdlog avec couleurs
 	 * NkLoggerFormatter fmt("[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] %v");
 	 *
-	 * NkLogMessage msg(NkLogLevel::NK_INFO, "Server started");
+	 * NkLogMessage msg(NkLogLevel::NK_LogLevel_Info, "Server started");
 	 * NkString output = fmt.Format(msg, true);  // avec couleurs
 	 * // Résultat : [2024-01-15 14:30:45.123] [INF] Server started
 	 * @endcode
@@ -291,7 +291,7 @@ namespace nkentseu {
 			 * @example
 			 * @code
 			 * const NkString& current = fmt.GetPattern();
-			 * Logger::Log(NkLogLevel::NK_DEBUG, "Current pattern: %s", current.CStr());
+			 * Logger::Log(NkLogLevel::NK_LogLevel_Debug, "Current pattern: %s", current.CStr());
 			 * @endcode
 			 */
 			const NkString &GetPattern() const;
@@ -314,7 +314,7 @@ namespace nkentseu {
 			 *
 			 * @example
 			 * @code
-			 * NkLogMessage msg(NkLogLevel::NK_INFO, "Connection established");
+			 * NkLogMessage msg(NkLogLevel::NK_LogLevel_Info, "Connection established");
 			 * NkString output = fmt.Format(msg);
 			 * // "[2024-01-15 14:30:45.123] [INF] [default] [12345] -> Connection established"
 			 * @endcode
@@ -432,7 +432,7 @@ namespace nkentseu {
 			 * @brief Formate un token individuel vers la chaîne de résultat
 			 * @ingroup FormatterProtected
 			 *
-			 * @param token Token à formater (ex: NK_YEAR, NK_MESSAGE)
+			 * @param token Token à formater (ex: NK_PatternToken_Year, NK_PatternToken_Message)
 			 * @param message Message source contenant les données
 			 * @param useColors true pour appliquer les codes couleur si token coloré
 			 * @param result Chaîne en construction à laquelle appendre la sortie
@@ -442,7 +442,7 @@ namespace nkentseu {
 			 * @code
 			 * // Dans une classe dérivée pour formatage personnalisé
 			 * void MyFormatter::FormatToken(const NkPatternToken& token, ...) {
-			 *     if (token.type == NkPatternToken::NK_MESSAGE) {
+			 *     if (token.type == NkPatternToken::NK_PatternToken_Message) {
 			 *         // Ajouter un préfixe personnalisé aux messages
 			 *         result += "[MYAPP] ";
 			 *         result += message.message;
@@ -479,10 +479,10 @@ namespace nkentseu {
 			 * @example Pattern : "Hello %v from %n"
 			 * @code
 			 * Tokens générés :
-			 *  1. NK_LITERAL "Hello "
-			 *  2. NK_MESSAGE  → remplacé par message.message
-			 *  3. NK_LITERAL " from "
-			 *  4. NK_LOGGER_NAME → remplacé par message.loggerName
+			 *  1. NK_PatternToken_Literal "Hello "
+			 *  2. NK_PatternToken_Message  → remplacé par message.message
+			 *  3. NK_PatternToken_Literal " from "
+			 *  4. NK_PatternToken_Logger_Name → remplacé par message.loggerName
 			 * @endcode
 			 */
 			void ParsePattern(const NkString &pattern);
@@ -516,8 +516,8 @@ namespace nkentseu {
 			 *
 			 * @example
 			 * @code
-			 * GetANSIColor(NkLogLevel::NK_ERROR) → "\033[31m"  // Rouge
-			 * GetANSIColor(NkLogLevel::NK_INFO)  → "\033[32m"  // Vert
+			 * GetANSIColor(NkLogLevel::NK_LogLevel_Error) → "\033[31m"  // Rouge
+			 * GetANSIColor(NkLogLevel::NK_LogLevel_Info)  → "\033[32m"  // Vert
 			 * @endcode
 			 */
 			NkString GetANSIColor(NkLogLevel level) const;
@@ -659,7 +659,7 @@ namespace nkentseu {
 		nkentseu::NkLoggerFormatter fmt;  // Pattern : "[%Y-%m-%d %H:%M:%S.%e] [%L] [%n] [%t] -> %v"
 
 		// Message simple
-		nkentseu::NkLogMessage msg(nkentseu::NkLogLevel::NK_INFO, "Application v2.1.0 started");
+		nkentseu::NkLogMessage msg(nkentseu::NkLogLevel::NK_LogLevel_Info, "Application v2.1.0 started");
 		nkentseu::NkString output = fmt.Format(msg);
 
 		// Résultat : [2024-01-15 14:30:45.123] [INF] [default] [12345] -> Application v2.1.0 started
@@ -678,8 +678,8 @@ namespace nkentseu {
 		// %^ = début couleur, %$ = fin couleur, %L = niveau court
 		nkentseu::NkLoggerFormatter coloredFmt("[%^%L%$] %v");
 
-		nkentseu::NkLogMessage info(nkentseu::NkLogLevel::NK_INFO, "Server listening on port 8080");
-		nkentseu::NkLogMessage error(nkentseu::NkLogLevel::NK_ERROR, "Database connection failed");
+		nkentseu::NkLogMessage info(nkentseu::NkLogLevel::NK_LogLevel_Info, "Server listening on port 8080");
+		nkentseu::NkLogMessage error(nkentseu::NkLogLevel::NK_LogLevel_Error, "Database connection failed");
 
 		// Formatage avec couleurs ANSI (pour terminaux compatibles)
 		nkentseu::NkString infoOut = coloredFmt.Format(info, true);
@@ -743,7 +743,7 @@ namespace nkentseu {
 			errorCode
 		);
 
-		nkentseu::NkLogMessage msg(nkentseu::NkLogLevel::NK_WARN, dynamicMsg, "HttpHandler");
+		nkentseu::NkLogMessage msg(nkentseu::NkLogLevel::NK_LogLevel_Warn, dynamicMsg, "HttpHandler");
 		nkentseu::NkLoggerFormatter fmt("[%L] %v");
 
 		nkentseu::NkString output = fmt.Format(msg);
@@ -817,7 +817,7 @@ namespace nkentseu {
 				bool useColors,
 				nkentseu::NkString& result
 			) override {
-				if (token.type == nkentseu::NkPatternToken::Type::NK_MESSAGE) {
+				if (token.type == nkentseu::NkPatternToken::Type::NK_PatternToken_Message) {
 					// Ajout du préfixe d'application avant le message
 					result += "[";
 					result += m_appPrefix;
@@ -859,7 +859,7 @@ namespace nkentseu {
 		// Boucle de logging haute fréquence
 		for (int i = 0; i < 10000; ++i) {
 			nkentseu::NkLogMessage msg(
-				nkentseu::NkLogLevel::NK_DEBUG,
+				nkentseu::NkLogLevel::NK_LogLevel_Debug,
 				nkentseu::NkString::Format("Iteration %d", i)
 			);
 

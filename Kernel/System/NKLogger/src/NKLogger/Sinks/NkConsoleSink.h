@@ -75,18 +75,18 @@ namespace nkentseu {
 	 * @example
 	 * @code
 	 * // Sortie normale vers stdout
-	 * nkentseu::NkConsoleSink infoSink(nkentseu::NkConsoleStream::NK_STD_OUT);
+	 * nkentseu::NkConsoleSink infoSink(nkentseu::NkConsoleStream::NK_ConsoleStream_Out);
 	 *
 	 * // Sortie d'erreur vers stderr (visible même si stdout redirigé)
-	 * nkentseu::NkConsoleSink errorSink(nkentseu::NkConsoleStream::NK_STD_ERR);
+	 * nkentseu::NkConsoleSink errorSink(nkentseu::NkConsoleStream::NK_ConsoleStream_Err);
 	 * @endcode
 	 */
 	enum class NkConsoleStream : uint8 {
 		/** @brief Sortie standard (stdout) : pour logs informatifs normaux */
-		NK_STD_OUT = 0,
+		NK_ConsoleStream_Out = 0,
 
 		/** @brief Erreur standard (stderr) : pour logs d'erreur et diagnostics */
-		NK_STD_ERR = 1
+		NK_ConsoleStream_Err = 1
 	};
 
 	// ---------------------------------------------------------------------
@@ -143,7 +143,7 @@ namespace nkentseu {
 	 * @code
 	 * // Séparer flux normaux et erreurs pour scripting/shell
 	 * auto consoleSink = nkentseu::memory::NkMakeShared<nkentseu::NkConsoleSink>(
-	 *     nkentseu::NkConsoleStream::NK_STD_OUT,  // Flux principal : stdout
+	 *     nkentseu::NkConsoleStream::NK_ConsoleStream_Out,  // Flux principal : stdout
 	 *     true                                     // Couleurs activées
 	 * );
 	 * consoleSink->SetUseStderrForErrors(true);   // Erreurs vers stderr
@@ -170,7 +170,7 @@ namespace nkentseu {
 			 * @brief Constructeur par défaut : stdout avec couleurs activées
 			 * @ingroup ConsoleSinkCtors
 			 *
-			 * @post m_Stream = NK_STD_OUT, m_UseColors = true, m_UseStderrForErrors = true
+			 * @post m_Stream = NK_ConsoleStream_Out, m_UseColors = true, m_UseStderrForErrors = true
 			 * @post Formatter configuré avec NK_COLOR_PATTERN (support marqueurs %^/%$)
 			 * @note Thread-safe : construction sans verrouillage requis (premier accès)
 			 *
@@ -187,7 +187,7 @@ namespace nkentseu {
 			 * @brief Constructeur avec flux et option de couleurs personnalisés
 			 * @ingroup ConsoleSinkCtors
 			 *
-			 * @param stream Flux de sortie à utiliser (NK_STD_OUT ou NK_STD_ERR)
+			 * @param stream Flux de sortie à utiliser (NK_ConsoleStream_Out ou NK_ConsoleStream_Err)
 			 * @param useColors true pour activer les couleurs si supporté, false pour désactiver
 			 * @post m_Stream, m_UseColors configurés selon paramètres
 			 * @post m_UseStderrForErrors = true par défaut (modifiable via SetUseStderrForErrors)
@@ -198,7 +198,7 @@ namespace nkentseu {
 			 * @code
 			 * // Sink vers stderr sans couleurs (pour logs parsables)
 			 * auto errorSink = nkentseu::memory::NkMakeShared<nkentseu::NkConsoleSink>(
-			 *     nkentseu::NkConsoleStream::NK_STD_ERR,
+			 *     nkentseu::NkConsoleStream::NK_ConsoleStream_Err,
 			 *     false  // Pas de couleurs pour parsing facile
 			 * );
 			 * @endcode
@@ -232,7 +232,7 @@ namespace nkentseu {
 			 * @note Formatage via m_Formatter->Format() avec couleurs si supporté
 			 * @note Routage Android : redirection vers __android_log_print via logcat
 			 * @note Routage Unix/Windows : fwrite vers stdout/stderr selon niveau et config
-			 * @note Flush automatique pour niveaux >= NK_ERROR pour visibilité immédiate
+			 * @note Flush automatique pour niveaux >= NK_LogLevel_Error pour visibilité immédiate
 			 * @note Thread-safe : acquisition du mutex pour écriture exclusive
 			 *
 			 * @par Comportement par plateforme :
@@ -243,7 +243,7 @@ namespace nkentseu {
 			 * @example
 			 * @code
 			 * nkentseu::NkLogMessage msg(
-			 *     nkentseu::NkLogLevel::NK_INFO,
+			 *     nkentseu::NkLogLevel::NK_LogLevel_Info,
 			 *     "Console output with optional colors"
 			 * );
 			 * consoleSink.Log(msg);  // Écriture thread-safe avec formatage
@@ -392,7 +392,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Définit le flux de console principal pour ce sink
-			 * @param stream Nouveau flux à utiliser (NK_STD_OUT ou NK_STD_ERR)
+			 * @param stream Nouveau flux à utiliser (NK_ConsoleStream_Out ou NK_ConsoleStream_Err)
 			 * @ingroup ConsoleSinkConfig
 			 *
 			 * @note Thread-safe : synchronisé via m_Mutex
@@ -402,14 +402,14 @@ namespace nkentseu {
 			 * @example
 			 * @code
 			 * // Router tous les logs vers stderr pour capture d'erreur shell
-			 * consoleSink.SetStream(nkentseu::NkConsoleStream::NK_STD_ERR);
+			 * consoleSink.SetStream(nkentseu::NkConsoleStream::NK_ConsoleStream_Err);
 			 * @endcode
 			 */
 			void SetStream(NkConsoleStream stream);
 
 			/**
 			 * @brief Obtient le flux de console configuré pour ce sink
-			 * @return NkConsoleStream courant (NK_STD_OUT ou NK_STD_ERR)
+			 * @return NkConsoleStream courant (NK_ConsoleStream_Out ou NK_ConsoleStream_Err)
 			 * @ingroup ConsoleSinkConfig
 			 *
 			 * @note Thread-safe : lecture protégée via m_Mutex
@@ -417,7 +417,7 @@ namespace nkentseu {
 			 *
 			 * @example
 			 * @code
-			 * if (consoleSink.GetStream() == nkentseu::NkConsoleStream::NK_STD_ERR) {
+			 * if (consoleSink.GetStream() == nkentseu::NkConsoleStream::NK_ConsoleStream_Err) {
 			 *     logger.Debug("Console sink configured for stderr output");
 			 * }
 			 * @endcode
@@ -431,7 +431,7 @@ namespace nkentseu {
 			 *
 			 * @note Thread-safe : synchronisé via m_Mutex
 			 * @note Utile pour séparation des flux dans les scripts shell
-			 * @note Affecte uniquement les niveaux NK_ERROR, NK_CRITICAL, NK_FATAL
+			 * @note Affecte uniquement les niveaux NK_LogLevel_Error, NK_LogLevel_Critical, NK_LogLevel_Fatal
 			 *
 			 * @example
 			 * @code
@@ -480,7 +480,7 @@ namespace nkentseu {
 			 * @ingroup ConsoleSinkPrivate
 			 *
 			 * @note Logique de sélection :
-			 *   - Si m_UseStderrForErrors && level >= NK_ERROR → stderr
+			 *   - Si m_UseStderrForErrors && level >= NK_LogLevel_Error → stderr
 			 *   - Sinon → m_Stream (stdout ou stderr selon configuration)
 			 * @note Thread-safe : lecture des membres protégée par mutex appelant
 			 * @note Retourne nullptr en cas d'erreur (rare, pour robustesse)
@@ -488,8 +488,8 @@ namespace nkentseu {
 			 * @example
 			 * @code
 			 * // Avec m_UseStderrForErrors = true :
-			 * GetStreamForLevel(NK_INFO)   → stdout
-			 * GetStreamForLevel(NK_ERROR)  → stderr
+			 * GetStreamForLevel(NK_LogLevel_Info)   → stdout
+			 * GetStreamForLevel(NK_LogLevel_Error)  → stderr
 			 * @endcode
 			 */
 			FILE *GetStreamForLevel(NkLogLevel level);
@@ -530,8 +530,8 @@ namespace nkentseu {
 			 * @example
 			 * @code
 			 * // Codes retournés :
-			 * GetColorCode(NK_INFO)     → "\033[32m"  // Vert
-			 * GetColorCode(NK_ERROR)    → "\033[31m"  // Rouge
+			 * GetColorCode(NK_LogLevel_Info)     → "\033[32m"  // Vert
+			 * GetColorCode(NK_LogLevel_Error)    → "\033[31m"  // Rouge
 			 * GetColorCode(NK_UNKNOWN)  → ""          // Vide
 			 * @endcode
 			 */
@@ -550,7 +550,7 @@ namespace nkentseu {
 			 * @code
 			 * // Usage typique dans un message coloré :
 			 * printf("%s[INFO]%s Message text\n",
-			 *     GetColorCode(NK_INFO).CStr(),
+			 *     GetColorCode(NK_LogLevel_Info).CStr(),
 			 *     GetResetCode().CStr());
 			 * @endcode
 			 */
@@ -570,7 +570,7 @@ namespace nkentseu {
 			 * @code
 			 * // Avant écriture d'un message d'erreur sur Windows :
 			 * #ifdef _WIN32
-			 *     SetWindowsColor(NkLogLevel::NK_ERROR);  // Rouge clair
+			 *     SetWindowsColor(NkLogLevel::NK_LogLevel_Error);  // Rouge clair
 			 * #endif
 			 * fprintf(stderr, "Error message\n");
 			 * ResetWindowsColor();  // Reset après écriture
@@ -689,7 +689,7 @@ namespace nkentseu {
 
 		// Sink principal vers stdout avec couleurs
 		auto consoleSink = memory::NkMakeShared<NkConsoleSink>(
-			NkConsoleStream::NK_STD_OUT,  // Flux principal : stdout
+			NkConsoleStream::NK_ConsoleStream_Out,  // Flux principal : stdout
 			true                           // Couleurs activées
 		);
 
@@ -718,7 +718,7 @@ namespace nkentseu {
 
 		// Sink sans couleurs pour output machine-parsable
 		auto consoleSink = memory::NkMakeShared<NkConsoleSink>(
-			NkConsoleStream::NK_STD_OUT,
+			NkConsoleStream::NK_ConsoleStream_Out,
 			false  // Désactiver les couleurs pour parsing facile
 		);
 
@@ -746,8 +746,8 @@ namespace nkentseu {
 		bool enableColors = core::Config::GetBool("logging.console.colors", true);
 		bool stderrForErrors = core::Config::GetBool("logging.console.stderrErrors", true);
 		NkConsoleStream stream = core::Config::GetString("logging.console.stream", "stdout") == "stderr"
-			? NkConsoleStream::NK_STD_ERR
-			: NkConsoleStream::NK_STD_OUT;
+			? NkConsoleStream::NK_ConsoleStream_Err
+			: NkConsoleStream::NK_ConsoleStream_Out;
 
 		// Création avec configuration lue
 		auto consoleSink = memory::NkMakeShared<NkConsoleSink>(stream, enableColors);
@@ -774,13 +774,13 @@ namespace nkentseu {
 
 		// Test de configuration par défaut
 		NkConsoleSink defaultSink;
-		EXPECT_EQ(defaultSink.GetStream(), NkConsoleStream::NK_STD_OUT);
+		EXPECT_EQ(defaultSink.GetStream(), NkConsoleStream::NK_ConsoleStream_Out);
 		EXPECT_TRUE(defaultSink.IsColorEnabled());
 		EXPECT_TRUE(defaultSink.IsUsingStderrForErrors());
 
 		// Test de configuration personnalisée
-		NkConsoleSink customSink(NkConsoleStream::NK_STD_ERR, false);
-		EXPECT_EQ(customSink.GetStream(), NkConsoleStream::NK_STD_ERR);
+		NkConsoleSink customSink(NkConsoleStream::NK_ConsoleStream_Err, false);
+		EXPECT_EQ(customSink.GetStream(), NkConsoleStream::NK_ConsoleStream_Err);
 		EXPECT_FALSE(customSink.IsColorEnabled());
 		EXPECT_TRUE(customSink.IsUsingStderrForErrors());
 
@@ -841,7 +841,7 @@ namespace nkentseu {
 	   - Pour garantie stricte : envisager mutex global console si écritures depuis multiples sinks
 
 	5. PERFORMANCE ET BUFFERING :
-	   - Flush automatique pour niveaux >= NK_ERROR pour visibilité immédiate
+	   - Flush automatique pour niveaux >= NK_LogLevel_Error pour visibilité immédiate
 	   - Pour haute fréquence : désactiver flush auto et appeler Flush() périodiquement
 	   - stdout est line-buffered par défaut, stderr est unbuffered : impact sur performance
 

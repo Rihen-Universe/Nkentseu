@@ -96,7 +96,7 @@ namespace nkentseu {
 	 * nkentseu::NkFileSink fileSink("logs/app.log");
 	 *
 	 * // Configuration optionnelle
-	 * fileSink.SetLevel(nkentseu::NkLogLevel::NK_INFO);
+	 * fileSink.SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 	 * fileSink.SetPattern("[%Y-%m-%d %H:%M:%S] [%L] %v");
 	 *
 	 * // Ajout à un logger
@@ -198,7 +198,7 @@ namespace nkentseu {
 			 * @example
 			 * @code
 			 * nkentseu::NkLogMessage msg(
-			 *     nkentseu::NkLogLevel::NK_INFO,
+			 *     nkentseu::NkLogLevel::NK_LogLevel_Info,
 			 *     "User login successful",
 			 *     "auth.cpp", 42, "HandleLogin"
 			 * );
@@ -677,7 +677,7 @@ namespace nkentseu {
 		auto fileSink = nkentseu::memory::NkMakeShared<nkentseu::NkFileSink>("logs/app.log");
 
 		// Configuration optionnelle
-		fileSink->SetLevel(nkentseu::NkLogLevel::NK_INFO);  // Filtrage par niveau
+		fileSink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);  // Filtrage par niveau
 		fileSink->SetPattern("[%Y-%m-%d %H:%M:%S] [%L] %v");  // Pattern lisible
 
 		// Ajout au logger global
@@ -870,7 +870,7 @@ namespace nkentseu {
 
 			// Message de test
 			nkentseu::NkLogMessage msg(
-				nkentseu::NkLogLevel::NK_INFO,
+				nkentseu::NkLogLevel::NK_LogLevel_Info,
 				"Test message",
 				"test.cpp", 42, "TestFunction"
 			);

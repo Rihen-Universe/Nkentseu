@@ -91,7 +91,7 @@
 		 * #include <NKLogger/NkLog.h>
 		 *
 		 * // Initialisation optionnelle au startup
-		 * nkentseu::NkLog::Initialize("MyApp", "[%L] %v", nkentseu::NkLogLevel::NK_DEBUG);
+		 * nkentseu::NkLog::Initialize("MyApp", "[%L] %v", nkentseu::NkLogLevel::NK_LogLevel_Debug);
 		 *
 		 * // Logging simplifié avec métadonnées de source automatiques
 		 * logger.Info("Application started");
@@ -106,7 +106,7 @@
 		 * @code
 		 * // Configuration temporaire pour un bloc de logs
 		 * logger.Named("NetworkModule")
-		 *       .Level(nkentseu::NkLogLevel::NK_TRACE)
+		 *       .Level(nkentseu::NkLogLevel::NK_LogLevel_Trace)
 		 *       .Info("Packet received: {0} bytes from {1}", size, sourceIp);
 		 *
 		 * // Retour à la configuration globale pour le log suivant
@@ -154,7 +154,7 @@
 			 * @brief Initialise le logger par défaut avec configuration personnalisée
 			 * @param name Nom identifiant le logger (défaut: "default")
 			 * @param pattern Pattern de formatage style spdlog (défaut: NK_DETAILED_PATTERN)
-			 * @param level Niveau minimum de log (défaut: NK_INFO)
+			 * @param level Niveau minimum de log (défaut: NK_LogLevel_Info)
 			 * @ingroup LogSingleton
 			 *
 			 * @note Méthode optionnelle : des defaults raisonnables sont appliqués si non appelée
@@ -167,14 +167,14 @@
 			 * nkentseu::NkLog::Initialize(
 			 *     "MyApp",  // Nom du logger
 			 *     "[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] %v",  // Pattern avec couleurs
-			 *     nkentseu::NkLogLevel::NK_DEBUG  // Niveau verbose pour dev
+			 *     nkentseu::NkLogLevel::NK_LogLevel_Debug  // Niveau verbose pour dev
 			 * );
 			 * @endcode
 			 */
 			static void Initialize(
 				const NkString& name = "default",
 				const NkString& pattern = NkLoggerFormatter::NK_DETAILED_PATTERN,
-				NkLogLevel level = NkLogLevel::NK_INFO
+				NkLogLevel level = NkLogLevel::NK_LogLevel_Info
 			);
 
 			/**
@@ -251,7 +251,7 @@
 			 * @example
 			 * @code
 			 * // Augmenter temporairement la verbosité pour investigation
-			 * logger.Level(nkentseu::NkLogLevel::NK_TRACE)
+			 * logger.Level(nkentseu::NkLogLevel::NK_LogLevel_Trace)
 			 *       .Debug("Verbose debug info: {0}", detailedState);
 			 *
 			 * // Retour au niveau global pour le log suivant
@@ -367,7 +367,7 @@
 			 *
 			 * @param name Nom initial du logger (défaut: "default")
 			 * @post Sinks console et fichier ajoutés par défaut
-			 * @post Niveau NK_INFO, pattern NK_NKENTSEU_PATTERN configurés
+			 * @post Niveau NK_LogLevel_Info, pattern NK_NKENTSEU_PATTERN configurés
 			 * @note Appelable uniquement par Instance() via static local
 			 */
 			explicit NkLog(const NkString& name = "default");
@@ -496,7 +496,7 @@
 		nkentseu::NkLog::Initialize(
 			"MyApp",
 			"[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] %v",  // Pattern avec couleurs
-			nkentseu::NkLogLevel::NK_DEBUG  // Verbose pour développement
+			nkentseu::NkLogLevel::NK_LogLevel_Debug  // Verbose pour développement
 		);
 
 		// Logging simplifié via macro avec métadonnées de source automatiques
@@ -520,7 +520,7 @@
 	void ProcessNetworkRequest(const nkentseu::NkString& endpoint, int statusCode) {
 		// Configuration temporaire pour ce bloc de logs
 		logger.Named("Network")
-		      .Level(nkentseu::NkLogLevel::NK_TRACE)
+		      .Level(nkentseu::NkLogLevel::NK_LogLevel_Trace)
 		      .Pattern("[%L] %v")  // Pattern compact pour logs fréquents
 		      .Trace("Request to {0} started", endpoint);
 
@@ -528,7 +528,7 @@
 
 		if (statusCode >= 400) {
 			logger.Named("Network")  // Nom persistant depuis le chaînage précédent
-			      .Level(nkentseu::NkLogLevel::NK_ERROR)
+			      .Level(nkentseu::NkLogLevel::NK_LogLevel_Error)
 			      .Error("Request failed: {0} returned {1}", endpoint, statusCode);
 		}
 
@@ -586,7 +586,7 @@
 
 	void ExpensiveDebugOperation() {
 		// Filtrage précoce manuel pour éviter un calcul coûteux
-		if (logger.ShouldLog(nkentseu::NkLogLevel::NK_TRACE)) {
+		if (logger.ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Trace)) {
 			auto debugData = ComputeExpensiveDebugSnapshot();
 			logger.Trace("Debug snapshot: {0}", debugData);
 		}
@@ -609,7 +609,7 @@
 
 	void UserAction(const nkentseu::NkString& userId, const nkentseu::NkString& action) {
 		// Logging avec contexte utilisateur injecté automatiquement
-		LOG_WITH_USER(logger, userId, nkentseu::NkLogLevel::NK_INFO,
+		LOG_WITH_USER(logger, userId, nkentseu::NkLogLevel::NK_LogLevel_Info,
 			"Performed action: {0}", action);
 
 		// Équivalent explicite sans macro
@@ -658,7 +658,7 @@
 		auto memorySink = nkentseu::memory::NkMakeShared<nkentseu::NkMemorySink>();
 		auto& globalLogger = nkentseu::NkLog::Instance();
 		globalLogger.AddSink(memorySink);
-		globalLogger.SetLevel(nkentseu::NkLogLevel::NK_INFO);
+		globalLogger.SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 
 		// Execution : logging via macro
 		logger.Info("Test message with {0}", 42);
@@ -667,7 +667,7 @@
 		const auto& captured = memorySink->GetMessages();
 		ASSERT_EQ(captured.Size(), 1);
 		EXPECT_EQ(captured[0].message, "Test message with 42");
-		EXPECT_EQ(captured[0].level, nkentseu::NkLogLevel::NK_INFO);
+		EXPECT_EQ(captured[0].level, nkentseu::NkLogLevel::NK_LogLevel_Info);
 
 		// Cleanup : retirer le sink de test
 		globalLogger.ClearSinks();

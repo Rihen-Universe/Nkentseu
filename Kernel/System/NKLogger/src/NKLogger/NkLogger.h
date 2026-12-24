@@ -113,7 +113,7 @@
 		 * @code
 		 * nkentseu::NkLogger appLogger("MyApp");
 		 * appLogger.AddSink(nkentseu::memory::NkMakeShared<nkentseu::NkConsoleSink>());
-		 * appLogger.SetLevel(nkentseu::NkLogLevel::NK_INFO);
+		 * appLogger.SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 		 *
 		 * appLogger.Info("Application started");
 		 * appLogger.Debug("Config loaded: {0} modules", moduleCount);
@@ -142,7 +142,7 @@
 			 * @ingroup LoggerCtors
 			 *
 			 * @param name Nom lisible pour identification dans les logs
-			 * @post Niveau par défaut : NK_INFO, formatter par défaut configuré
+			 * @post Niveau par défaut : NK_LogLevel_Info, formatter par défaut configuré
 			 * @post Logger activé (m_Enabled = true), liste de sinks vide
 			 * @note Le nom est utilisé dans le champ loggerName des NkLogMessage
 			 *
@@ -187,12 +187,12 @@
 			 * @code
 			 * // Ajout d'un sink console pour développement
 			 * auto consoleSink = nkentseu::memory::NkMakeShared<nkentseu::NkConsoleSink>();
-			 * consoleSink->SetLevel(nkentseu::NkLogLevel::NK_DEBUG);
+			 * consoleSink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Debug);
 			 * logger.AddSink(consoleSink);
 			 *
 			 * // Ajout d'un sink fichier pour production
 			 * auto fileSink = nkentseu::memory::NkMakeShared<nkentseu::NkFileSink>("app.log");
-			 * fileSink->SetLevel(nkentseu::NkLogLevel::NK_INFO);
+			 * fileSink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 			 * logger.AddSink(fileSink);
 			 * @endcode
 			 */
@@ -301,15 +301,15 @@
 			 * @param level Niveau minimum : seuls les messages >= level seront traités
 			 * @post m_Level mis à jour, filtrage appliqué dans ShouldLog()
 			 * @note Thread-safe : synchronisé via m_Mutex
-			 * @note Niveau par défaut : NK_INFO (équilibre production/debugging)
+			 * @note Niveau par défaut : NK_LogLevel_Info (équilibre production/debugging)
 			 *
 			 * @example
 			 * @code
 			 * // Développement : tous les niveaux pour investigation
 			 * #ifdef NKENTSEU_DEBUG
-			 *     logger.SetLevel(nkentseu::NkLogLevel::NK_TRACE);
+			 *     logger.SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Trace);
 			 * #else
-			 *     logger.SetLevel(nkentseu::NkLogLevel::NK_WARN);
+			 *     logger.SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Warn);
 			 * #endif
 			 * @endcode
 			 */
@@ -344,7 +344,7 @@
 			 * @example
 			 * @code
 			 * // Filtrage manuel avant construction de message coûteux
-			 * if (logger.ShouldLog(nkentseu::NkLogLevel::NK_DEBUG)) {
+			 * if (logger.ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Debug)) {
 			 *     auto debugInfo = ExpensiveDebugComputation();
 			 *     logger.Debug("Debug info: {0}", debugInfo);
 			 * }
@@ -389,7 +389,7 @@
 			 * @example
 			 * @code
 			 * // Logging basique avec arguments
-			 * logger.Info(nkentseu::NkLogLevel::NK_INFO, "User {0} logged in", username);
+			 * logger.Info(nkentseu::NkLogLevel::NK_LogLevel_Info, "User {0} logged in", username);
 			 *
 			 * // Formatage avancé avec propriétés
 			 * logger.Debug("Address: 0x{0:hex8}, Count: {1:w=5}", ptr, count);
@@ -408,7 +408,7 @@
 			 * @param args Arguments à formater
 			 * @ingroup LoggerLogPositional
 			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_TRACE, format, args...)
+			 * @note Équivalent à Log(NkLogLevel::NK_LogLevel_Trace, format, args...)
 			 * @note Niveau le plus verbeux : pour debugging très détaillé
 			 *
 			 * @example
@@ -427,7 +427,7 @@
 			 * @param args Arguments à formater
 			 * @ingroup LoggerLogPositional
 			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_DEBUG, format, args...)
+			 * @note Équivalent à Log(NkLogLevel::NK_LogLevel_Debug, format, args...)
 			 * @note Pour informations de débogage technique
 			 *
 			 * @example
@@ -446,7 +446,7 @@
 			 * @param args Arguments à formater
 			 * @ingroup LoggerLogPositional
 			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_INFO, format, args...)
+			 * @note Équivalent à Log(NkLogLevel::NK_LogLevel_Info, format, args...)
 			 * @note Pour messages informatifs normaux (niveau par défaut)
 			 *
 			 * @example
@@ -465,7 +465,7 @@
 			 * @param args Arguments à formater
 			 * @ingroup LoggerLogPositional
 			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_WARN, format, args...)
+			 * @note Équivalent à Log(NkLogLevel::NK_LogLevel_Warn, format, args...)
 			 * @note Pour avertissements non bloquants nécessitant attention
 			 *
 			 * @example
@@ -484,7 +484,7 @@
 			 * @param args Arguments à formater
 			 * @ingroup LoggerLogPositional
 			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_ERROR, format, args...)
+			 * @note Équivalent à Log(NkLogLevel::NK_LogLevel_Error, format, args...)
 			 * @note Pour erreurs récupérables nécessitant intervention
 			 *
 			 * @example
@@ -503,7 +503,7 @@
 			 * @param args Arguments à formater
 			 * @ingroup LoggerLogPositional
 			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_CRITICAL, format, args...)
+			 * @note Équivalent à Log(NkLogLevel::NK_LogLevel_Critical, format, args...)
 			 * @note Pour erreurs critiques impactant une fonctionnalité majeure
 			 *
 			 * @example
@@ -522,7 +522,7 @@
 			 * @param args Arguments à formater
 			 * @ingroup LoggerLogPositional
 			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_FATAL, format, args...)
+			 * @note Équivalent à Log(NkLogLevel::NK_LogLevel_Fatal, format, args...)
 			 * @note Pour erreurs fatales entraînant l'arrêt de l'application
 			 * @note Appelera Flush() sur tous les sinks avant terminaison
 			 *
@@ -565,8 +565,8 @@
 			 *
 			 * @example
 			 * @code
-			 * logger.Logf(nkentseu::NkLogLevel::NK_INFO, "User %s logged in", username.CStr());
-			 * logger.Logf(nkentseu::NkLogLevel::NK_DEBUG, "Address: 0x%08X, Count: %5d", ptr, count);
+			 * logger.Logf(nkentseu::NkLogLevel::NK_LogLevel_Info, "User %s logged in", username.CStr());
+			 * logger.Logf(nkentseu::NkLogLevel::NK_LogLevel_Debug, "Address: 0x%08X, Count: %5d", ptr, count);
 			 * @endcode
 			 */
 			template<typename... Args>
@@ -631,9 +631,9 @@
 			 */
 			template<typename... Args>
 			void Tracef(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_TRACE)) return;
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Trace)) return;
 				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_TRACE, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Trace, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
 			/**
@@ -643,9 +643,9 @@
 			 */
 			template<typename... Args>
 			void Debugf(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_DEBUG)) return;
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Debug)) return;
 				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_DEBUG, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Debug, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
 			/**
@@ -655,9 +655,9 @@
 			 */
 			template<typename... Args>
 			void Infof(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_INFO)) return;
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Info)) return;
 				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_INFO, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Info, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
 			/**
@@ -667,9 +667,9 @@
 			 */
 			template<typename... Args>
 			void Warnf(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_WARN)) return;
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Warn)) return;
 				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_WARN, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Warn, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
 			/**
@@ -679,9 +679,9 @@
 			 */
 			template<typename... Args>
 			void Errorf(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_ERROR)) return;
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Error)) return;
 				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_ERROR, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Error, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
 			/**
@@ -691,9 +691,9 @@
 			 */
 			template<typename... Args>
 			void Criticalf(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_CRITICAL)) return;
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Critical)) return;
 				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_CRITICAL, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Critical, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
 			/**
@@ -703,9 +703,9 @@
 			 */
 			template<typename... Args>
 			void Fatalf(const char* format, Args&&... args) {
-				if (!ShouldLog(NkLogLevel::NK_FATAL)) return;
+				if (!ShouldLog(NkLogLevel::NK_LogLevel_Fatal)) return;
 				NkString message = NkPrintf(NkStringView(format), std::forward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_FATAL, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Fatal, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
 			// -----------------------------------------------------------------
@@ -1120,7 +1120,7 @@
 			/**
 			 * @brief Niveau minimum de log pour filtrage des messages
 			 * @ingroup LoggerMembers
-			 * @note Défaut : NK_INFO, modifiable via SetLevel()
+			 * @note Défaut : NK_LogLevel_Info, modifiable via SetLevel()
 			 */
 			NkLogLevel m_Level;
 
@@ -1186,7 +1186,7 @@
         // -------------------------------------------------------------------------
         template<typename... Args>
         inline void NkLogger::Trace(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_TRACE, format, traits::NkForward<Args>(args)...);
+            Log(NkLogLevel::NK_LogLevel_Trace, format, traits::NkForward<Args>(args)...);
         }
 
         // -------------------------------------------------------------------------
@@ -1194,7 +1194,7 @@
         // -------------------------------------------------------------------------
         template<typename... Args>
         inline void NkLogger::Debug(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_DEBUG, format, traits::NkForward<Args>(args)...);
+            Log(NkLogLevel::NK_LogLevel_Debug, format, traits::NkForward<Args>(args)...);
         }
 
         // -------------------------------------------------------------------------
@@ -1202,7 +1202,7 @@
         // -------------------------------------------------------------------------
         template<typename... Args>
         inline void NkLogger::Info(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_INFO, format, traits::NkForward<Args>(args)...);
+            Log(NkLogLevel::NK_LogLevel_Info, format, traits::NkForward<Args>(args)...);
         }
 
         // -------------------------------------------------------------------------
@@ -1210,7 +1210,7 @@
         // -------------------------------------------------------------------------
         template<typename... Args>
         inline void NkLogger::Warn(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_WARN, format, traits::NkForward<Args>(args)...);
+            Log(NkLogLevel::NK_LogLevel_Warn, format, traits::NkForward<Args>(args)...);
         }
 
         // -------------------------------------------------------------------------
@@ -1218,7 +1218,7 @@
         // -------------------------------------------------------------------------
         template<typename... Args>
         inline void NkLogger::Error(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_ERROR, format, traits::NkForward<Args>(args)...);
+            Log(NkLogLevel::NK_LogLevel_Error, format, traits::NkForward<Args>(args)...);
         }
 
         // -------------------------------------------------------------------------
@@ -1226,7 +1226,7 @@
         // -------------------------------------------------------------------------
         template<typename... Args>
         inline void NkLogger::Critical(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_CRITICAL, format, traits::NkForward<Args>(args)...);
+            Log(NkLogLevel::NK_LogLevel_Critical, format, traits::NkForward<Args>(args)...);
         }
 
         // -------------------------------------------------------------------------
@@ -1234,7 +1234,7 @@
         // -------------------------------------------------------------------------
         template<typename... Args>
         inline void NkLogger::Fatal(NkStringView format, Args&&... args) {
-            Log(NkLogLevel::NK_FATAL, format, traits::NkForward<Args>(args)...);
+            Log(NkLogLevel::NK_LogLevel_Fatal, format, traits::NkForward<Args>(args)...);
         }
 
 		// ---------------------------------------------------------------------
@@ -1270,13 +1270,13 @@
 		 * @code
 		 * NK_LOG_TRACE(&logger, "Function entry with param={0}", paramValue);
 		 * // Équivalent à :
-		 * if (logger.ShouldLog(nkentseu::NkLogLevel::NK_TRACE))
-		 *     logger.Logf(nkentseu::NkLogLevel::NK_TRACE, __FILE__, __LINE__, __func__, "Function entry with param={0}", paramValue);
+		 * if (logger.ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Trace))
+		 *     logger.Logf(nkentseu::NkLogLevel::NK_LogLevel_Trace, __FILE__, __LINE__, __func__, "Function entry with param={0}", paramValue);
 		 * @endcode
 		 */
 		#define NK_LOG_TRACE(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_TRACE)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_TRACE, __FILE__, __LINE__, __func__, __VA_ARGS__)
+			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Trace)) \
+				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Trace, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
 		/**
 		 * @brief Macro pour log debug avec métadonnées de source automatiques
@@ -1288,8 +1288,8 @@
 		 * @note Capture automatique des métadonnées de source
 		 */
 		#define NK_LOG_DEBUG(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_DEBUG)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_DEBUG, __FILE__, __LINE__, __func__, __VA_ARGS__)
+			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Debug)) \
+				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Debug, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
 		/**
 		 * @brief Macro pour log info avec métadonnées de source automatiques
@@ -1298,8 +1298,8 @@
 		 * @ingroup LoggerMacros
 		 */
 		#define NK_LOG_INFO(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_INFO)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_INFO, __FILE__, __LINE__, __func__, __VA_ARGS__)
+			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Info)) \
+				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Info, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
 		/**
 		 * @brief Macro pour log warning avec métadonnées de source automatiques
@@ -1308,8 +1308,8 @@
 		 * @ingroup LoggerMacros
 		 */
 		#define NK_LOG_WARN(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_WARN)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_WARN, __FILE__, __LINE__, __func__, __VA_ARGS__)
+			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Warn)) \
+				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Warn, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
 		/**
 		 * @brief Macro pour log error avec métadonnées de source automatiques
@@ -1318,8 +1318,8 @@
 		 * @ingroup LoggerMacros
 		 */
 		#define NK_LOG_ERROR(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_ERROR)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_ERROR, __FILE__, __LINE__, __func__, __VA_ARGS__)
+			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Error)) \
+				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Error, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
 		/**
 		 * @brief Macro pour log critical avec métadonnées de source automatiques
@@ -1328,8 +1328,8 @@
 		 * @ingroup LoggerMacros
 		 */
 		#define NK_LOG_CRITICAL(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_CRITICAL)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_CRITICAL, __FILE__, __LINE__, __func__, __VA_ARGS__)
+			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Critical)) \
+				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Critical, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
 		/**
 		 * @brief Macro pour log fatal avec métadonnées de source automatiques
@@ -1338,8 +1338,8 @@
 		 * @ingroup LoggerMacros
 		 */
 		#define NK_LOG_FATAL(logger, ...) \
-			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_FATAL)) \
-				(logger)->Logf(nkentseu::NkLogLevel::NK_FATAL, __FILE__, __LINE__, __func__, __VA_ARGS__)
+			if ((logger)->ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Fatal)) \
+				(logger)->Logf(nkentseu::NkLogLevel::NK_LogLevel_Fatal, __FILE__, __LINE__, __func__, __VA_ARGS__)
 
 		/**
 		 * @brief Macro pour flush explicite des buffers de log
@@ -1378,18 +1378,18 @@
 
 		// Ajout d'un sink console pour développement (debug et plus)
 		auto consoleSink = nkentseu::memory::NkMakeShared<nkentseu::NkConsoleSink>();
-		consoleSink->SetLevel(nkentseu::NkLogLevel::NK_DEBUG);
+		consoleSink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Debug);
 		consoleSink->SetPattern("[%^%L%$] %v");  // Avec couleurs
 		appLogger.AddSink(consoleSink);
 
 		// Ajout d'un sink fichier pour production (info et plus)
 		auto fileSink = nkentseu::memory::NkMakeShared<nkentseu::NkFileSink>("app.log");
-		fileSink->SetLevel(nkentseu::NkLogLevel::NK_INFO);
+		fileSink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 		fileSink->SetPattern("[%Y-%m-%d %H:%M:%S.%e] [%L] [%n] %v");
 		appLogger.AddSink(fileSink);
 
 		// Niveau global du logger : contrôle ce qui atteint les sinks
-		appLogger.SetLevel(nkentseu::NkLogLevel::NK_DEBUG);
+		appLogger.SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Debug);
 
 		// Usage : les messages sont envoyés aux deux sinks si niveau suffisant
 		appLogger.Info("Application started v{0}.{1}", MAJOR_VERSION, MINOR_VERSION);
@@ -1418,7 +1418,7 @@
 		logger.Debug("Payload: {{\"id\": {0}, \"action\": \"{1}\"}}", requestId, action);
 
 		// Filtrage précoce pour éviter un calcul coûteux
-		if (logger.ShouldLog(nkentseu::NkLogLevel::NK_TRACE)) {
+		if (logger.ShouldLog(nkentseu::NkLogLevel::NK_LogLevel_Trace)) {
 			auto debugInfo = ExpensiveDebugComputation();
 			logger.Trace("Debug dump: {0}", debugInfo);
 		}
@@ -1436,12 +1436,12 @@
 		static nkentseu::NkLogger logger("LegacyAdapter");
 
 		// Style printf pour interop avec du code C existant
-		logger.Logf(nkentseu::NkLogLevel::NK_INFO,
+		logger.Logf(nkentseu::NkLogLevel::NK_LogLevel_Info,
 			"Received %zu bytes from legacy system: %.100s",
 			length, legacyBuffer);
 
 		// Avec métadonnées de source manuelles (via macro ou appel direct)
-		logger.Logf(nkentseu::NkLogLevel::NK_WARN,
+		logger.Logf(nkentseu::NkLogLevel::NK_LogLevel_Warn,
 			__FILE__, __LINE__, __func__,
 			"Deprecated API called with buffer=%p, length=%zu",
 			legacyBuffer, length);
@@ -1484,7 +1484,7 @@
 		static nkentseu::NkLogger logger("ContextualModule");
 
 		// Usage de la macro pour capturer automatiquement la source
-		LOG_WITH_CONTEXT(logger, nkentseu::NkLogLevel::NK_INFO,
+		LOG_WITH_CONTEXT(logger, nkentseu::NkLogLevel::NK_LogLevel_Info,
 			"Operation {0} completed in {1:.3}ms",
 			operationName, elapsedMs);
 
@@ -1563,7 +1563,7 @@
 			if (!initialized) {
 				// Configuration initiale du logger global
 				auto consoleSink = memory::NkMakeShared<NkConsoleSink>();
-				consoleSink->SetLevel(NkLogLevel::NK_INFO);
+				consoleSink->SetLevel(NkLogLevel::NK_LogLevel_Info);
 				instance.AddSink(consoleSink);
 
 				initialized = true;

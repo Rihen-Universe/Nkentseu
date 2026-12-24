@@ -82,21 +82,21 @@ namespace nkentseu {
 	 * @example
 	 * @code
 	 * // Pour monitoring haute fréquence : privilégier les logs récents
-	 * asyncLogger.SetOverflowPolicy(nkentseu::NkAsyncOverflowPolicy::NK_DROP_OLDEST);
+	 * asyncLogger.SetOverflowPolicy(nkentseu::NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Oldest);
 	 *
 	 * // Pour audit critique : bloquer plutôt que perdre des logs
-	 * asyncLogger.SetOverflowPolicy(nkentseu::NkAsyncOverflowPolicy::NK_BLOCK);
+	 * asyncLogger.SetOverflowPolicy(nkentseu::NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Block);
 	 * @endcode
 	 */
 	enum class NkAsyncOverflowPolicy : uint8 {
 		/** @brief Supprimer le message le plus ancien de la file pour faire de la place */
-		NK_DROP_OLDEST = 0,
+		NK_AsyncOverflowPolicy_Drop_Oldest = 0,
 
 		/** @brief Supprimer le nouveau message (celui en cours d'ajout) et continuer */
-		NK_DROP_NEWEST = 1,
+		NK_AsyncOverflowPolicy_Drop_Newest = 1,
 
 		/** @brief Bloquer l'appelant jusqu'à ce qu'une place se libère dans la file */
-		NK_BLOCK = 2
+		NK_AsyncOverflowPolicy_Block = 2
 	};
 
 	// ---------------------------------------------------------------------
@@ -158,7 +158,7 @@ namespace nkentseu {
 	 * @example Gestion de débordement pour monitoring haute fréquence
 	 * @code
 	 * // Pour un système de métriques où les logs récents sont plus importants
-	 * asyncLogger->SetOverflowPolicy(nkentseu::NkAsyncOverflowPolicy::NK_DROP_OLDEST);
+	 * asyncLogger->SetOverflowPolicy(nkentseu::NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Oldest);
 	 * asyncLogger->SetMaxQueueSize(16384);  // File plus grande pour absorber les pics
 	 *
 	 * // En cas de pic de trafic : les anciens logs sont supprimés, les récents préservés
@@ -425,7 +425,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Définit la politique de gestion de débordement de la file
-			 * @param policy Nouvelle politique à appliquer (NK_DROP_OLDEST, NK_DROP_NEWEST, NK_BLOCK)
+			 * @param policy Nouvelle politique à appliquer (NK_AsyncOverflowPolicy_Drop_Oldest, NK_AsyncOverflowPolicy_Drop_Newest, NK_AsyncOverflowPolicy_Block)
 			 * @ingroup AsyncLoggerQueueConfig
 			 *
 			 * @note Thread-safe : synchronisé via m_QueueMutex
@@ -435,10 +435,10 @@ namespace nkentseu {
 			 * @example
 			 * @code
 			 * // Pour système de métriques : privilégier les logs récents
-			 * asyncLogger->SetOverflowPolicy(nkentseu::NkAsyncOverflowPolicy::NK_DROP_OLDEST);
+			 * asyncLogger->SetOverflowPolicy(nkentseu::NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Oldest);
 			 *
 			 * // Pour audit financier : bloquer plutôt que perdre des logs
-			 * asyncLogger->SetOverflowPolicy(nkentseu::NkAsyncOverflowPolicy::NK_BLOCK);
+			 * asyncLogger->SetOverflowPolicy(nkentseu::NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Block);
 			 * @endcode
 			 */
 			void SetOverflowPolicy(NkAsyncOverflowPolicy policy);
@@ -455,7 +455,7 @@ namespace nkentseu {
 			 * @code
 			 * // Vérification que la politique correspond aux exigences métier
 			 * auto policy = asyncLogger->GetOverflowPolicy();
-			 * if (policy == nkentseu::NkAsyncOverflowPolicy::NK_BLOCK && IsLatencySensitive()) {
+			 * if (policy == nkentseu::NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Block && IsLatencySensitive()) {
 			 *     logger.Warn("Blocking overflow policy may impact latency in sensitive paths");
 			 * }
 			 * @endcode
@@ -522,22 +522,22 @@ namespace nkentseu {
 			/**
 			 * @brief Ajoute un message à la file d'attente avec gestion de débordement
 			 * @param message Message de log à enqueue
-			 * @return true si message ajouté avec succès, false si échec (file pleine + policy NK_DROP_NEWEST)
+			 * @return true si message ajouté avec succès, false si échec (file pleine + policy NK_AsyncOverflowPolicy_Drop_Newest)
 			 * @ingroup AsyncLoggerPrivate
 			 *
 			 * @note Thread-safe : synchronisé via m_QueueMutex pour accès concurrent à la file
 			 * @note Gestion de débordement selon m_OverflowPolicy :
-			 *   - NK_DROP_OLDEST : pop_front() avant push_back() si file pleine
-			 *   - NK_DROP_NEWEST : retour false sans modification si file pleine
-			 *   - NK_BLOCK : wait() jusqu'à ce qu'une place se libère (peut bloquer indéfiniment)
+			 *   - NK_AsyncOverflowPolicy_Drop_Oldest : pop_front() avant push_back() si file pleine
+			 *   - NK_AsyncOverflowPolicy_Drop_Newest : retour false sans modification si file pleine
+			 *   - NK_AsyncOverflowPolicy_Block : wait() jusqu'à ce qu'une place se libère (peut bloquer indéfiniment)
 			 * @note Notification du worker via m_Condition.NotifyOne() après ajout réussi
 			 *
 			 * @par Performance :
 			 *  - Cas normal (file non pleine) : O(1) avec mutex uniquement
-			 *  - Cas NK_BLOCK : potentiellement bloquant si worker lent ou file saturée
+			 *  - Cas NK_AsyncOverflowPolicy_Block : potentiellement bloquant si worker lent ou file saturée
 			 *  - Cas NK_DROP_* : O(1) avec décision immédiate
 			 *
-			 * @warning En situation de pic prolongé avec NK_DROP_OLDEST : perte potentielle de logs anciens
+			 * @warning En situation de pic prolongé avec NK_AsyncOverflowPolicy_Drop_Oldest : perte potentielle de logs anciens
 			 */
 			bool Enqueue(const NkLogMessage &message);
 
@@ -613,7 +613,7 @@ namespace nkentseu {
 			/**
 			 * @brief Politique de gestion de débordement de la file
 			 * @ingroup AsyncLoggerMembers
-			 * @note Défaut : NK_DROP_OLDEST, modifiable via SetOverflowPolicy()
+			 * @note Défaut : NK_AsyncOverflowPolicy_Drop_Oldest, modifiable via SetOverflowPolicy()
 			 * @note Impacte le comportement quand m_MessageQueue.Size() >= m_MaxQueueSize
 			 */
 			NkAsyncOverflowPolicy m_OverflowPolicy;
@@ -694,7 +694,7 @@ namespace nkentseu {
 		asyncLogger->AddSink(memory::NkMakeShared<NkFileSink>("logs/app.log"));
 
 		// Configuration optionnelle
-		asyncLogger->SetLevel(NkLogLevel::NK_DEBUG);
+		asyncLogger->SetLevel(NkLogLevel::NK_LogLevel_Debug);
 		asyncLogger->SetPattern("[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] %v");
 
 		// Démarrage du worker thread
@@ -722,7 +722,7 @@ namespace nkentseu {
 		);
 
 		// Politique : privilégier les métriques récentes en cas de saturation
-		metricsLogger->SetOverflowPolicy(NkAsyncOverflowPolicy::NK_DROP_OLDEST);
+		metricsLogger->SetOverflowPolicy(NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Oldest);
 
 		// Sink vers système de métriques externe (ex: Prometheus, StatsD)
 		metricsLogger->AddSink(memory::NkMakeShared<NkMetricsSink>("udp://metrics-server:8125"));
@@ -789,9 +789,9 @@ namespace nkentseu {
 				usagePercent, queueSize, maxSize);
 
 			// Optionnel : ajustement dynamique de la politique de débordement
-			if (usagePercent > 95.0 && logger.GetOverflowPolicy() != NkAsyncOverflowPolicy::NK_DROP_OLDEST) {
+			if (usagePercent > 95.0 && logger.GetOverflowPolicy() != NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Oldest) {
 				logger.Warn("Switching to DROP_OLDEST policy to prevent blocking");
-				logger.SetOverflowPolicy(NkAsyncOverflowPolicy::NK_DROP_OLDEST);
+				logger.SetOverflowPolicy(NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Oldest);
 			}
 		}
 	}
@@ -847,9 +847,9 @@ namespace nkentseu {
 		NkString overflowStr = core::Config::GetString(section + ".overflowPolicy", "drop_oldest");
 
 		// Mapping de la politique de débordement
-		NkAsyncOverflowPolicy overflowPolicy = NkAsyncOverflowPolicy::NK_DROP_OLDEST;
-		if (overflowStr == "drop_newest") overflowPolicy = NkAsyncOverflowPolicy::NK_DROP_NEWEST;
-		else if (overflowStr == "block") overflowPolicy = NkAsyncOverflowPolicy::NK_BLOCK;
+		NkAsyncOverflowPolicy overflowPolicy = NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Oldest;
+		if (overflowStr == "drop_newest") overflowPolicy = NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Drop_Newest;
+		else if (overflowStr == "block") overflowPolicy = NkAsyncOverflowPolicy::NK_AsyncOverflowPolicy_Block;
 
 		// Création du logger asynchrone
 		auto logger = memory::NkMakeShared<NkAsyncLogger>(name, queueSize, flushInterval);
@@ -878,9 +878,9 @@ namespace nkentseu {
 	   - Trade-off : latence ajoutée entre Log() et écriture réelle (flushInterval + temps de traitement)
 
 	2. GESTION DE DÉBORDEMENT :
-	   - NK_DROP_OLDEST : perte de logs anciens, garantie de traitement des récents → idéal pour monitoring
-	   - NK_DROP_NEWEST : perte de logs récents, préservation du contexte historique → idéal pour debugging
-	   - NK_BLOCK : garantie de traitement complet, mais risque de blocage de l'appelant → idéal pour audit critique
+	   - NK_AsyncOverflowPolicy_Drop_Oldest : perte de logs anciens, garantie de traitement des récents → idéal pour monitoring
+	   - NK_AsyncOverflowPolicy_Drop_Newest : perte de logs récents, préservation du contexte historique → idéal pour debugging
+	   - NK_AsyncOverflowPolicy_Block : garantie de traitement complet, mais risque de blocage de l'appelant → idéal pour audit critique
 	   - Choisir selon les exigences métier : fiabilité vs performance vs latence
 
 	3. THREAD-SAFETY ET SYNCHRONISATION :

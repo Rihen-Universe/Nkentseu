@@ -14,7 +14,7 @@ int main() {
 	NkLog::Initialize(
 		"sandbox-logger",
 		NkLoggerFormatter::NK_DETAILED_PATTERN,
-		NkLogLevel::NK_DEBUG
+		NkLogLevel::NK_LogLevel_Debug
 	);
 
 	logger.Info("SandboxNKLogger start");
@@ -26,7 +26,7 @@ int main() {
 		core->Info("Core logger ready");
 	}
 
-	const char* lvlText = NkLogLevelToString(NkLogLevel::NK_INFO);
+	const char* lvlText = NkLogLevelToString(NkLogLevel::NK_LogLevel_Info);
 	logger.Info("[SandboxNKLogger] level={0}", lvlText);
 
 	NkLog::Shutdown();

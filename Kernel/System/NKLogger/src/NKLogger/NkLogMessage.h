@@ -74,11 +74,11 @@ namespace nkentseu {
 	 * @example
 	 * @code
 	 * // Construction minimale
-	 * NkLogMessage msg(NkLogLevel::NK_INFO, "Application started");
+	 * NkLogMessage msg(NkLogLevel::NK_LogLevel_Info, "Application started");
 	 *
 	 * // Construction avec métadonnées de debug
 	 * NkLogMessage debugMsg(
-	 *     NkLogLevel::NK_DEBUG,
+	 *     NkLogLevel::NK_LogLevel_Debug,
 	 *     "Buffer allocated",
 	 *     __FILE__, __LINE__, __FUNCTION__,
 	 *     "MemoryManager"
@@ -193,7 +193,7 @@ namespace nkentseu {
 			 * @brief Constructeur par défaut - initialise avec valeurs neutres
 			 * @ingroup LogMessageCtors
 			 *
-			 * @post timestamp = now, threadId = current, level = NK_INFO
+			 * @post timestamp = now, threadId = current, level = NK_LogLevel_Info
 			 * @post Tous les NkString sont vides, sourceLine = 0
 			 *
 			 * @note Appel NkGetNowNs() : coût ~20-50 cycles selon plateforme
@@ -213,8 +213,8 @@ namespace nkentseu {
 			 *
 			 * @example
 			 * @code
-			 * NkLogMessage info(NkLogLevel::NK_INFO, "Server listening on port 8080");
-			 * NkLogMessage custom(NkLogLevel::NK_WARN, "High memory usage", "Monitor");
+			 * NkLogMessage info(NkLogLevel::NK_LogLevel_Info, "Server listening on port 8080");
+			 * NkLogMessage custom(NkLogLevel::NK_LogLevel_Warn, "High memory usage", "Monitor");
 			 * @endcode
 			 */
 			NkLogMessage(NkLogLevel lvl, const NkString &msg, const NkString &logger = "");
@@ -237,7 +237,7 @@ namespace nkentseu {
 			 * @code
 			 * // Usage manuel
 			 * NkLogMessage dbg(
-			 *     NkLogLevel::NK_DEBUG,
+			 *     NkLogLevel::NK_LogLevel_Debug,
 			 *     "Pointer value",
 			 *     "debug.cpp",
 			 *     142,
@@ -246,7 +246,7 @@ namespace nkentseu {
 			 * );
 			 *
 			 * // Usage via macro (recommandé)
-			 * #define LOG_DEBUG(msg) NkLogMessage(NkLogLevel::NK_DEBUG, msg, __FILE__, __LINE__, __FUNCTION__)
+			 * #define LOG_DEBUG(msg) NkLogMessage(NkLogLevel::NK_LogLevel_Debug, msg, __FILE__, __LINE__, __FUNCTION__)
 			 * @endcode
 			 */
 			NkLogMessage(NkLogLevel lvl, const NkString &msg, const NkString &file, uint32 line, const NkString &func,
@@ -282,7 +282,7 @@ namespace nkentseu {
 			 * NkLogMessage msg;
 			 * for (int i = 0; i < 1000; ++i) {
 			 *     msg.Reset();  // Réutilise la même instance
-			 *     msg.level = NkLogLevel::NK_INFO;
+			 *     msg.level = NkLogLevel::NK_LogLevel_Info;
 			 *     msg.message = Format("Iteration %d", i);
 			 *     Logger::Push(msg);
 			 * }
@@ -422,7 +422,7 @@ namespace nkentseu {
 		using namespace nkentseu::logger;
 
 		// Construction minimale : niveau + message
-		NkLogMessage startupMsg(NkLogLevel::NK_INFO, "Application v2.1.0 started");
+		NkLogMessage startupMsg(NkLogLevel::NK_LogLevel_Info, "Application v2.1.0 started");
 
 		// Vérification de validité avant traitement
 		if (startupMsg.IsValid()) {
@@ -456,7 +456,7 @@ namespace nkentseu {
 
 		// Log de debug avec localisation source automatique
 		NkLogMessage dbgMsg = NK_LOG_MSG(
-			NkLogLevel::NK_DEBUG,
+			NkLogLevel::NK_LogLevel_Debug,
 			nkentseu::core::NkString::Format("Packet received: %zu bytes", size)
 		);
 
@@ -596,7 +596,7 @@ namespace nkentseu {
 		}
 
 	private:
-		nkentseu::logger::NkLogLevel m_minLevel = nkentseu::logger::NkLogLevel::NK_INFO;
+		nkentseu::logger::NkLogLevel m_minLevel = nkentseu::logger::NkLogLevel::NK_LogLevel_Info;
 		nkentseu::core::NkString m_loggerFilter;
 	};
 

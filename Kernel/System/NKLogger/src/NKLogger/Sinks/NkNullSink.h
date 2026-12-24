@@ -182,7 +182,7 @@ namespace nkentseu {
 			 * @example
 			 * @code
 			 * nkentseu::NkNullSink nullSink;
-			 * nkentseu::NkLogMessage msg(nkentseu::NkLogLevel::NK_ERROR, "Ignored");
+			 * nkentseu::NkLogMessage msg(nkentseu::NkLogLevel::NK_LogLevel_Error, "Ignored");
 			 * nullSink.Log(msg);  // Aucun effet, retour immédiat
 			 * @endcode
 			 */
@@ -455,7 +455,7 @@ namespace nkentseu {
 		using namespace nkentseu;
 
 		NkNullSink nullSink;
-		NkLogMessage msg(NkLogLevel::NK_INFO, "Test message");
+		NkLogMessage msg(NkLogLevel::NK_LogLevel_Info, "Test message");
 
 		// Mesurer le temps de 1 million d'appels Log() sur NkNullSink
 		auto start = std::chrono::high_resolution_clock::now();

@@ -61,40 +61,40 @@ namespace nkentseu {
 	 *
 	 * Compatibilité : Inspiré de spdlog/log4j pour familiarité développeur.
 	 *
-	 * @note NK_OFF (7) est une valeur sentinelle pour désactiver tout logging.
+	 * @note NK_LogLevel_Off (7) est une valeur sentinelle pour désactiver tout logging.
 	 *
 	 * @example
 	 * @code
 	 * // Filtrage par niveau : afficher uniquement warnings et plus graves
-	 * if (currentLevel >= NkLogLevel::NK_WARN) {
-	 *     Logger::Log(NkLogLevel::NK_WARN, "Attention requise");
+	 * if (currentLevel >= NkLogLevel::NK_LogLevel_Warn) {
+	 *     Logger::Log(NkLogLevel::NK_LogLevel_Warn, "Attention requise");
 	 * }
 	 * @endcode
 	 */
 	enum class NkLogLevel : uint8 {
 		/** @brief Niveau trace - messages de trace très détaillés (développement) */
-		NK_TRACE = 0,
+		NK_LogLevel_Trace = 0,
 
 		/** @brief Niveau debug - messages de débogage technique */
-		NK_DEBUG = 1,
+		NK_LogLevel_Debug = 1,
 
 		/** @brief Niveau info - messages informatifs normaux (production) */
-		NK_INFO = 2,
+		NK_LogLevel_Info = 2,
 
 		/** @brief Niveau warn - messages d'avertissement non bloquants */
-		NK_WARN = 3,
+		NK_LogLevel_Warn = 3,
 
 		/** @brief Niveau error - erreurs récupérables nécessitant attention */
-		NK_ERROR = 4,
+		NK_LogLevel_Error = 4,
 
 		/** @brief Niveau critical - erreurs critiques impactant une fonctionnalité */
-		NK_CRITICAL = 5,
+		NK_LogLevel_Critical = 5,
 
 		/** @brief Niveau fatal - erreurs fatales entraînant l'arrêt de l'application */
-		NK_FATAL = 6,
+		NK_LogLevel_Fatal = 6,
 
 		/** @brief Désactivation complète du système de logging */
-		NK_OFF = 7
+		NK_LogLevel_Off = 7
 	};
 
 	// ---------------------------------------------------------------------
@@ -120,7 +120,7 @@ namespace nkentseu {
 	 *
 	 * @example
 	 * @code
-	 * auto level = NkLogLevel::NK_WARN;
+	 * auto level = NkLogLevel::NK_LogLevel_Warn;
 	 * const char* text = NkLogLevelToString(level);  // "warning"
 	 * @endcode
 	 */
@@ -146,18 +146,18 @@ namespace nkentseu {
 	/**
 	 * @brief Convertit une chaîne de caractères en NkLogLevel (case-insensitive)
 	 * @param str Chaîne à convertir (ex: "info", "WARNING", "Err")
-	 * @return NkLogLevel correspondant, ou NkLogLevel::NK_INFO par défaut
+	 * @return NkLogLevel correspondant, ou NkLogLevel::NK_LogLevel_Info par défaut
 	 * @ingroup LogLevelUtils
 	 *
 	 * @note La comparaison est insensible à la casse : "INFO" == "info" == "Info"
-	 * @note Accepte les alias : "warn" et "warning" → NK_WARN
-	 * @note Retourne NK_INFO pour toute chaîne non reconnue (fail-safe)
+	 * @note Accepte les alias : "warn" et "warning" → NK_LogLevel_Warn
+	 * @note Retourne NK_LogLevel_Info pour toute chaîne non reconnue (fail-safe)
 	 *
 	 * @example
 	 * @code
 	 * // Parsing depuis configuration utilisateur
 	 * const char* configLevel = GetUserConfig("log_level");  // "error"
-	 * auto level = NkStringToLogLevel(configLevel);  // NkLogLevel::NK_ERROR
+	 * auto level = NkStringToLogLevel(configLevel);  // NkLogLevel::NK_LogLevel_Error
 	 * @endcode
 	 */
 	NKENTSEU_LOGGER_API NkLogLevel NkStringToLogLevel(const char *str);
@@ -165,18 +165,18 @@ namespace nkentseu {
 	/**
 	 * @brief Convertit une chaîne courte (3 lettres) en NkLogLevel
 	 * @param str Chaîne courte à convertir (ex: "INF", "ERR", "WRN")
-	 * @return NkLogLevel correspondant, ou NkLogLevel::NK_INFO par défaut
+	 * @return NkLogLevel correspondant, ou NkLogLevel::NK_LogLevel_Info par défaut
 	 * @ingroup LogLevelUtils
 	 *
 	 * @note La comparaison est sensible à la casse : utiliser majuscules uniquement
 	 * @note Plus rapide que NkStringToLogLevel pour les formats compacts
-	 * @note Retourne NK_INFO pour toute chaîne non reconnue (fail-safe)
+	 * @note Retourne NK_LogLevel_Info pour toute chaîne non reconnue (fail-safe)
 	 *
 	 * @example
 	 * @code
 	 * // Parsing depuis format binaire ou protocole réseau
 	 * char shortCode[4] = "CRT";
-	 * auto level = NkShortStringToLogLevel(shortCode);  // NkLogLevel::NK_CRITICAL
+	 * auto level = NkShortStringToLogLevel(shortCode);  // NkLogLevel::NK_LogLevel_Critical
 	 * @endcode
 	 */
 	NKENTSEU_LOGGER_API NkLogLevel NkShortStringToLogLevel(const char *str);
@@ -194,7 +194,7 @@ namespace nkentseu {
 	 * @example
 	 * @code
 	 * // Affichage coloré en console Linux/macOS
-	 * const char* color = NkLogLevelToANSIColor(NkLogLevel::NK_ERROR);
+	 * const char* color = NkLogLevelToANSIColor(NkLogLevel::NK_LogLevel_Error);
 	 * printf("%s[ERROR] %s\033[0m\n", color, errorMessage);
 	 * @endcode
 	 */
@@ -215,7 +215,7 @@ namespace nkentseu {
 	 * // Affichage coloré en console Windows
 	 * #ifdef NKENTSEU_PLATFORM_WINDOWS
 	 *     HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-	 *     WORD color = NkLogLevelToWindowsColor(NkLogLevel::NK_WARN);
+	 *     WORD color = NkLogLevelToWindowsColor(NkLogLevel::NK_LogLevel_Warn);
 	 *     SetConsoleTextAttribute(hConsole, color);
 	 *     printf("[WARNING] %s\n", message);
 	 *     SetConsoleTextAttribute(hConsole, 0x07);  // Reset
@@ -227,7 +227,7 @@ namespace nkentseu {
 	/**
 	 * @brief Vérifie si un niveau de log est activé pour un seuil donné
 	 * @param level Niveau de log à tester
-	 * @param threshold Seuil d'activation minimal (ex: NK_INFO)
+	 * @param threshold Seuil d'activation minimal (ex: NK_LogLevel_Info)
 	 * @return true si level >= threshold, false sinon
 	 * @ingroup LogLevelUtils
 	 *
@@ -237,8 +237,8 @@ namespace nkentseu {
 	 * @example
 	 * @code
 	 * // Éviter un calcul coûteux si le niveau debug n'est pas activé
-	 * if (NkLogLevelIsEnabled(NkLogLevel::NK_DEBUG, currentThreshold)) {
-	 *     Logger::Log(NkLogLevel::NK_DEBUG, ComputeExpensiveDebugInfo());
+	 * if (NkLogLevelIsEnabled(NkLogLevel::NK_LogLevel_Debug, currentThreshold)) {
+	 *     Logger::Log(NkLogLevel::NK_LogLevel_Debug, ComputeExpensiveDebugInfo());
 	 * }
 	 * @endcode
 	 */
@@ -278,11 +278,11 @@ namespace nkentseu {
 		using namespace nkentseu::logger;
 
 		// Logging à différents niveaux selon la sévérité
-		NkLogLevelToString(NkLogLevel::NK_DEBUG);    // "debug"
-		NkLogLevelToShortString(NkLogLevel::NK_INFO); // "INF"
+		NkLogLevelToString(NkLogLevel::NK_LogLevel_Debug);    // "debug"
+		NkLogLevelToShortString(NkLogLevel::NK_LogLevel_Info); // "INF"
 
 		// Vérification rapide avant logging coûteux
-		if (NkLogLevelIsEnabled(NkLogLevel::NK_TRACE, GetCurrentLogLevel())) {
+		if (NkLogLevelIsEnabled(NkLogLevel::NK_LogLevel_Trace, GetCurrentLogLevel())) {
 			LogTrace("Entry point with params: %p", this);
 		}
 	}
@@ -302,12 +302,12 @@ namespace nkentseu {
 		const char* levelStr = ConfigGetString(configPath, "logging.level", "info");
 
 		// Conversion robuste avec fallback sécurisé
-		NkLogLevel level = NkStringToLogLevel(levelStr);  // "warn" → NK_WARN
+		NkLogLevel level = NkStringToLogLevel(levelStr);  // "warn" → NK_LogLevel_Warn
 
 		// Validation et application
-		if (level != NkLogLevel::NK_INFO) {  // Vérification valeur par défaut
+		if (level != NkLogLevel::NK_LogLevel_Info) {  // Vérification valeur par défaut
 			Logger::SetGlobalLevel(level);
-			Logger::Log(NkLogLevel::NK_INFO, "Log level set to: %s",
+			Logger::Log(NkLogLevel::NK_LogLevel_Info, "Log level set to: %s",
 					   NkLogLevelToString(level));
 		}
 
@@ -398,31 +398,31 @@ namespace nkentseu {
 		using namespace nkentseu::logger;
 
 		// Test round-trip : enum → string → enum
-		assert(NkStringToLogLevel(NkLogLevelToString(NkLogLevel::NK_ERROR))
-			   == NkLogLevel::NK_ERROR);
+		assert(NkStringToLogLevel(NkLogLevelToString(NkLogLevel::NK_LogLevel_Error))
+			   == NkLogLevel::NK_LogLevel_Error);
 
 		// Test insensibilité à la casse
-		assert(NkStringToLogLevel("WARNING") == NkLogLevel::NK_WARN);
-		assert(NkStringToLogLevel("warning") == NkLogLevel::NK_WARN);
-		assert(NkStringToLogLevel("WaRnInG") == NkLogLevel::NK_WARN);
+		assert(NkStringToLogLevel("WARNING") == NkLogLevel::NK_LogLevel_Warn);
+		assert(NkStringToLogLevel("warning") == NkLogLevel::NK_LogLevel_Warn);
+		assert(NkStringToLogLevel("WaRnInG") == NkLogLevel::NK_LogLevel_Warn);
 
 		// Test des alias
-		assert(NkStringToLogLevel("warn") == NkLogLevel::NK_WARN);
-		assert(NkStringToLogLevel("warning") == NkLogLevel::NK_WARN);
+		assert(NkStringToLogLevel("warn") == NkLogLevel::NK_LogLevel_Warn);
+		assert(NkStringToLogLevel("warning") == NkLogLevel::NK_LogLevel_Warn);
 
 		// Test format court
-		assert(std::strcmp(NkLogLevelToShortString(NkLogLevel::NK_CRITICAL), "CRT") == 0);
-		assert(NkShortStringToLogLevel("FTL") == NkLogLevel::NK_FATAL);
+		assert(std::strcmp(NkLogLevelToShortString(NkLogLevel::NK_LogLevel_Critical), "CRT") == 0);
+		assert(NkShortStringToLogLevel("FTL") == NkLogLevel::NK_LogLevel_Fatal);
 
 		// Test valeur par défaut (fail-safe)
-		assert(NkStringToLogLevel(nullptr) == NkLogLevel::NK_INFO);
-		assert(NkStringToLogLevel("invalid_level") == NkLogLevel::NK_INFO);
-		assert(NkShortStringToLogLevel("XYZ") == NkLogLevel::NK_INFO);
+		assert(NkStringToLogLevel(nullptr) == NkLogLevel::NK_LogLevel_Info);
+		assert(NkStringToLogLevel("invalid_level") == NkLogLevel::NK_LogLevel_Info);
+		assert(NkShortStringToLogLevel("XYZ") == NkLogLevel::NK_LogLevel_Info);
 
 		// Test fonction inline de filtrage
-		assert(NkLogLevelIsEnabled(NkLogLevel::NK_ERROR, NkLogLevel::NK_WARN) == true);
-		assert(NkLogLevelIsEnabled(NkLogLevel::NK_DEBUG, NkLogLevel::NK_INFO) == false);
-		assert(NkLogLevelIsEnabled(NkLogLevel::NK_INFO, NkLogLevel::NK_INFO) == true);
+		assert(NkLogLevelIsEnabled(NkLogLevel::NK_LogLevel_Error, NkLogLevel::NK_LogLevel_Warn) == true);
+		assert(NkLogLevelIsEnabled(NkLogLevel::NK_LogLevel_Debug, NkLogLevel::NK_LogLevel_Info) == false);
+		assert(NkLogLevelIsEnabled(NkLogLevel::NK_LogLevel_Info, NkLogLevel::NK_LogLevel_Info) == true);
 	}
 */
 
@@ -467,7 +467,7 @@ namespace nkentseu {
 			}
 
 			// 5. Valeur par défaut du système
-			return NkLogLevel::NK_INFO;
+			return NkLogLevel::NK_LogLevel_Info;
 		}
 	};
 */

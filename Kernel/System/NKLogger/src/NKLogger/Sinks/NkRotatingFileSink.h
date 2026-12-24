@@ -92,7 +92,7 @@ namespace nkentseu {
 	 *     5                    // Conserver app.log.0 à app.log.4
 	 * );
 	 *
-	 * rotatingSink->SetLevel(nkentseu::NkLogLevel::NK_INFO);
+	 * rotatingSink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 	 * rotatingSink->SetPattern("[%Y-%m-%d %H:%M:%S] [%L] %v");
 	 *
 	 * logger.AddSink(rotatingSink);
@@ -186,7 +186,7 @@ namespace nkentseu {
 			 * @example
 			 * @code
 			 * nkentseu::NkLogMessage msg(
-			 *     nkentseu::NkLogLevel::NK_INFO,
+			 *     nkentseu::NkLogLevel::NK_LogLevel_Info,
 			 *     "High volume log entry"
 			 * );
 			 * rotatingSink.Log(msg);  // Écriture + vérification rotation automatique
@@ -416,7 +416,7 @@ namespace nkentseu {
 		);
 
 		// Configuration optionnelle
-		rotatingSink->SetLevel(nkentseu::NkLogLevel::NK_INFO);
+		rotatingSink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 		rotatingSink->SetPattern("[%Y-%m-%d %H:%M:%S] [%L] %v");
 
 		// Ajout au logger global
@@ -527,7 +527,7 @@ namespace nkentseu {
 			ASSERT_TRUE(sink.IsOpen());
 
 			// Générer des logs jusqu'à déclenchement de rotation
-			nkentseu::NkLogMessage msg(nkentseu::NkLogLevel::NK_INFO, nkentseu::NkString(200, 'X'));
+			nkentseu::NkLogMessage msg(nkentseu::NkLogLevel::NK_LogLevel_Info, nkentseu::NkString(200, 'X'));
 			for (int i = 0; i < 10; ++i) {
 				sink.Log(msg);
 			}

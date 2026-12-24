@@ -97,7 +97,7 @@ namespace nkentseu {
 	 *     7                 // Conserver 7 jours de backups
 	 * );
 	 *
-	 * dailySink->SetLevel(nkentseu::NkLogLevel::NK_INFO);
+	 * dailySink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 	 * dailySink->SetPattern("[%Y-%m-%d %H:%M:%S] [%L] %v");
 	 *
 	 * logger.AddSink(dailySink);
@@ -195,7 +195,7 @@ namespace nkentseu {
 			 * @example
 			 * @code
 			 * nkentseu::NkLogMessage msg(
-			 *     nkentseu::NkLogLevel::NK_INFO,
+			 *     nkentseu::NkLogLevel::NK_LogLevel_Info,
 			 *     "Daily log entry"
 			 * );
 			 * dailySink.Log(msg);  // Écriture + vérification rotation automatique
@@ -519,7 +519,7 @@ namespace nkentseu {
 		);
 
 		// Configuration optionnelle
-		dailySink->SetLevel(nkentseu::NkLogLevel::NK_INFO);
+		dailySink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 		dailySink->SetPattern("[%Y-%m-%d %H:%M:%S] [%L] %v");
 
 		// Ajout au logger global
@@ -630,7 +630,7 @@ namespace nkentseu {
 			ASSERT_TRUE(sink.IsOpen()) << "Failed to open test log file";
 
 			// Message de test
-			nkentseu::NkLogMessage msg(nkentseu::NkLogLevel::NK_INFO, "Test daily entry");
+			nkentseu::NkLogMessage msg(nkentseu::NkLogLevel::NK_LogLevel_Info, "Test daily entry");
 			sink.Log(msg);
 			sink.Flush();
 
