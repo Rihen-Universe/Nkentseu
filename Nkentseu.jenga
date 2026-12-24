@@ -589,6 +589,9 @@ with workspace("Nkentseu", location="."):
 
     with includeprive("Labo/ConquerorProto/ConquerorProto.jenga"):
         pass
+    # (23/12/2026, conquerror-regles-1) Conquerror : le coeur des regles (plateau en graphe), sans rendu, et son banc.
+    with includeprive("Labo/Conquerror/Conquerror.jenga"):
+        pass
 
     with include("Applications/NkAudioDemo/NkAudioDemo.jenga"):
         pass
