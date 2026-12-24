@@ -151,3 +151,31 @@ NKCore	function	nkentseu::NkPoserRappelSignalInterface	NkSetInterfaceWakeCallbac
 NKCore	parameter	nkentseu::NkPoserRappelSignalInterface()::rappel	callback	Kernel/Foundation/NKCore/src/NKCore/NkSignalInterface.h	
 NKCore	parameter	nkentseu::NkPoserRappelSignalInterface()::donnee	userData	Kernel/Foundation/NKCore/src/NKCore/NkSignalInterface.h	
 NKCore	macro	NK_A_INTRINSEQUE	NK_HAS_INTRINSIC		vrai si le compilateur offre la primitive (__has_builtin)
+# ---------------------------------------------------------------------------------------------------------------
+# NKMemory (Kernel/Foundation/NKMemory) : seuls deux bancs avaient des noms français (24/12, doc-code-2)
+# ---------------------------------------------------------------------------------------------------------------
+NKMemory	variable	(anonymous)::gDetruitsV	gDestroyedV	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	
+NKMemory	variable	(anonymous)::gDetruitsNV	gDestroyedNV	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	
+NKMemory	field	(anonymous)::BaseV::valeur	value	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	
+NKMemory	struct	(anonymous)::DeriveeV	DerivedV	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	
+NKMemory	struct	(anonymous)::DeriveeNV	DerivedNV	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	
+NKMemory	struct	(anonymous)::DeriveeDeA	DerivedFromA	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	
+NKMemory	function	(anonymous)::Choisir	Pick	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	deux surcharges : la résolution choisit A ou B
+NKMemory	token	C1_CopieVersLaBase	C1_CopyToBase	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	nom du cas de TEST_CASE (argument de macro)
+NKMemory	token	C2_DeplacementVersLaBase	C2_MoveToBase	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	nom du cas de TEST_CASE (argument de macro)
+NKMemory	token	C3_DestructionParLeTypeReel	C3_DestroyedThroughRealType	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	nom du cas de TEST_CASE (argument de macro)
+NKMemory	token	C4_ConstEtNul	C4_ConstAndNull	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	nom du cas de TEST_CASE (argument de macro)
+NKMemory	token	C5_ConversionContrainte	C5_ConstrainedConversion	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	nom du cas de TEST_CASE (argument de macro)
+NKMemory	local	NKMemorySharedPtrConversionC2_DeplacementVersLaBaseTestCase::Run()::brut	raw	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	
+NKMemory	local	NKMemorySharedPtrConversionC4_ConstEtNulTestCase::Run()::nul	empty	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	
+NKMemory	local	NKMemorySharedPtrConversionC4_ConstEtNulTestCase::Run()::bnul	emptyBase	Kernel/Foundation/NKMemory/tests/test_sharedptr_conversion.cpp	
+NKMemory	variable	(anonymous)::gDetruits	gDestroyed	Kernel/Foundation/NKMemory/tests/test_uniqueptr_conversion.cpp	
+NKMemory	field	(anonymous)::Base::valeur	value	Kernel/Foundation/NKMemory/tests/test_uniqueptr_conversion.cpp	
+NKMemory	struct	(anonymous)::Derivee	Derived	Kernel/Foundation/NKMemory/tests/test_uniqueptr_conversion.cpp	
+NKMemory	struct	(anonymous)::Etrangere	Unrelated	Kernel/Foundation/NKMemory/tests/test_uniqueptr_conversion.cpp	type sans lien d'héritage
+NKMemory	method	(anonymous)::Convertible::Essai	Probe	Kernel/Foundation/NKMemory/tests/test_uniqueptr_conversion.cpp	deux surcharges de détection (SFINAE)
+NKMemory	token	C2_Affectation	C2_Assignment	Kernel/Foundation/NKMemory/tests/test_uniqueptr_conversion.cpp	nom du cas de TEST_CASE (argument de macro)
+NKMemory	token	C3_SeulementVersUneBase	C3_OnlyToABase	Kernel/Foundation/NKMemory/tests/test_uniqueptr_conversion.cpp	nom du cas de TEST_CASE (argument de macro)
+NKMemory	local	NKMemoryUniquePtrConversionC1_ConstructionTestCase::Run()::brut	raw	Kernel/Foundation/NKMemory/tests/test_uniqueptr_conversion.cpp	
+NKMemory	class	nkentseu::memory::NkPointeurConvertible	NkIsPointerConvertible		vrai si U* se convertit implicitement en T*
+NKMemory	method	nkentseu::memory::NkPointeurConvertible::Essai	Probe	Kernel/Foundation/NKMemory/src/NKMemory/NkSharedPtr.h	deux surcharges de détection (SFINAE)

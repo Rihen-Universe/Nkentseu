@@ -19,7 +19,7 @@
 //   (c4) Derivee -> const Base, et pointeur nul converti reste nul
 //   (c5) la conversion n'existe QUE si Derivee* -> Base* existe : deux
 //        surcharges Choisir(NkSharedPtr<A>) et Choisir(NkSharedPtr<B>), un
-//        NkSharedPtr<DeriveeDeA> choisit A sans ambiguite (une conversion non
+//        NkSharedPtr<DerivedFromA> choisit A sans ambiguite (une conversion non
 //        contrainte rendrait l'appel ambigu : erreur de compilation)
 // Contre-epreuve : retirer les deux constructeurs de conversion -> ce fichier
 // ne compile plus ; retirer la contrainte -> (c5) ne compile plus (ambigu).
@@ -35,27 +35,27 @@ using namespace nkentseu::memory;
 
 namespace {
 
-	int gDetruitsV = 0;
-	int gDetruitsNV = 0;
+	int gDestroyedV = 0;
+	int gDestroyedNV = 0;
 
 	struct BaseV {
 			virtual ~BaseV() = default;
-			int valeur = 7;
+			int value = 7;
 	};
-	struct DeriveeV : BaseV {
-			~DeriveeV() override {
-				++gDetruitsV;
+	struct DerivedV : BaseV {
+			~DerivedV() override {
+				++gDestroyedV;
 			}
 	};
 
 	// Base SANS destructeur virtuel : la destruction doit quand meme passer par
-	// ~DeriveeNV, parce que le bloc de controle connait le type reel.
+	// ~DerivedNV, parce que le bloc de controle connait le type reel.
 	struct BaseNV {
 			int x = 3;
 	};
-	struct DeriveeNV : BaseNV {
-			~DeriveeNV() {
-				++gDetruitsNV;
+	struct DerivedNV : BaseNV {
+			~DerivedNV() {
+				++gDestroyedNV;
 			}
 	};
 
@@ -65,80 +65,80 @@ namespace {
 	struct B {
 			int b = 2;
 	};
-	struct DeriveeDeA : A {};
+	struct DerivedFromA : A {};
 
-	int Choisir(const NkSharedPtr<A> &) {
+	int Pick(const NkSharedPtr<A> &) {
 		return 1;
 	}
-	int Choisir(const NkSharedPtr<B> &) {
+	int Pick(const NkSharedPtr<B> &) {
 		return 2;
 	}
 
 } // namespace
 
-TEST_CASE(NKMemorySharedPtrConversion, C1_CopieVersLaBase) {
-	gDetruitsV = 0;
+TEST_CASE(NKMemorySharedPtrConversion, C1_CopyToBase) {
+	gDestroyedV = 0;
 	{
-		NkSharedPtr<DeriveeV> d = NkMakeShared<DeriveeV>();
+		NkSharedPtr<DerivedV> d = NkMakeShared<DerivedV>();
 		NkSharedPtr<BaseV> b = d;
 		ASSERT_TRUE(static_cast<BaseV *>(d.Get()) == b.Get());
 		ASSERT_EQUAL(2, d.UseCount());
 		ASSERT_EQUAL(2, b.UseCount());
-		ASSERT_EQUAL(7, b->valeur);
+		ASSERT_EQUAL(7, b->value);
 	}
-	ASSERT_EQUAL(1, gDetruitsV);
+	ASSERT_EQUAL(1, gDestroyedV);
 }
 
-TEST_CASE(NKMemorySharedPtrConversion, C2_DeplacementVersLaBase) {
-	gDetruitsV = 0;
+TEST_CASE(NKMemorySharedPtrConversion, C2_MoveToBase) {
+	gDestroyedV = 0;
 	{
-		NkSharedPtr<DeriveeV> d = NkMakeShared<DeriveeV>();
-		DeriveeV *brut = d.Get();
-		NkSharedPtr<BaseV> b = static_cast<NkSharedPtr<DeriveeV> &&>(d);
+		NkSharedPtr<DerivedV> d = NkMakeShared<DerivedV>();
+		DerivedV *raw = d.Get();
+		NkSharedPtr<BaseV> b = static_cast<NkSharedPtr<DerivedV> &&>(d);
 		ASSERT_TRUE(d.Get() == nullptr);
 		ASSERT_EQUAL(0, d.UseCount());
 		ASSERT_EQUAL(1, b.UseCount());
-		ASSERT_TRUE(static_cast<BaseV *>(brut) == b.Get());
+		ASSERT_TRUE(static_cast<BaseV *>(raw) == b.Get());
 	}
-	ASSERT_EQUAL(1, gDetruitsV);
+	ASSERT_EQUAL(1, gDestroyedV);
 }
 
-TEST_CASE(NKMemorySharedPtrConversion, C3_DestructionParLeTypeReel) {
-	gDetruitsNV = 0;
+TEST_CASE(NKMemorySharedPtrConversion, C3_DestroyedThroughRealType) {
+	gDestroyedNV = 0;
 	{
-		NkSharedPtr<BaseNV> b = NkMakeShared<DeriveeNV>();
+		NkSharedPtr<BaseNV> b = NkMakeShared<DerivedNV>();
 		ASSERT_EQUAL(1, b.UseCount());
 		ASSERT_EQUAL(3, b->x);
 	}
-	ASSERT_EQUAL(1, gDetruitsNV);
+	ASSERT_EQUAL(1, gDestroyedNV);
 
-	gDetruitsNV = 0;
+	gDestroyedNV = 0;
 	{
 		NkSharedPtr<BaseNV> b;
 		{
-			NkSharedPtr<DeriveeNV> d = NkMakeShared<DeriveeNV>();
+			NkSharedPtr<DerivedNV> d = NkMakeShared<DerivedNV>();
 			b = d; // conversion puis affectation
 			ASSERT_EQUAL(2, b.UseCount());
 		}
-		ASSERT_EQUAL(0, gDetruitsNV); // b le garde vivant
+		ASSERT_EQUAL(0, gDestroyedNV); // b le garde vivant
 		ASSERT_EQUAL(1, b.UseCount());
 	}
-	ASSERT_EQUAL(1, gDetruitsNV);
+	ASSERT_EQUAL(1, gDestroyedNV);
 }
 
-TEST_CASE(NKMemorySharedPtrConversion, C4_ConstEtNul) {
-	NkSharedPtr<DeriveeV> d = NkMakeShared<DeriveeV>();
+TEST_CASE(NKMemorySharedPtrConversion, C4_ConstAndNull) {
+	NkSharedPtr<DerivedV> d = NkMakeShared<DerivedV>();
 	NkSharedPtr<const BaseV> cb = d;
 	ASSERT_EQUAL(2, cb.UseCount());
-	ASSERT_EQUAL(7, cb->valeur);
+	ASSERT_EQUAL(7, cb->value);
 
-	NkSharedPtr<DeriveeV> nul;
-	NkSharedPtr<BaseV> bnul = nul;
-	ASSERT_TRUE(bnul.Get() == nullptr);
-	ASSERT_EQUAL(0, bnul.UseCount());
+	NkSharedPtr<DerivedV> empty;
+	NkSharedPtr<BaseV> emptyBase = empty;
+	ASSERT_TRUE(emptyBase.Get() == nullptr);
+	ASSERT_EQUAL(0, emptyBase.UseCount());
 }
 
-TEST_CASE(NKMemorySharedPtrConversion, C5_ConversionContrainte) {
-	NkSharedPtr<DeriveeDeA> p = NkMakeShared<DeriveeDeA>();
-	ASSERT_EQUAL(1, Choisir(p));
+TEST_CASE(NKMemorySharedPtrConversion, C5_ConstrainedConversion) {
+	NkSharedPtr<DerivedFromA> p = NkMakeShared<DerivedFromA>();
+	ASSERT_EQUAL(1, Pick(p));
 }

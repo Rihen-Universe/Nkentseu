@@ -259,13 +259,13 @@ namespace nkentseu {
 		 * @brief Vrai si un U* se convertit IMPLICITEMENT en T* (Derivee -> Base, T -> const T)
 		 * @note Sans <type_traits> : la surcharge (T*) n'est choisie que si la conversion existe.
 		 */
-		template <typename U, typename T> struct NkPointeurConvertible {
+		template <typename U, typename T> struct NkIsPointerConvertible {
 			private:
-				static char Essai(T *) noexcept;
-				static long Essai(...) noexcept;
+				static char Probe(T *) noexcept;
+				static long Probe(...) noexcept;
 
 			public:
-				static constexpr nk_bool value = sizeof(Essai(static_cast<U *>(nullptr))) == sizeof(char);
+				static constexpr nk_bool value = sizeof(Probe(static_cast<U *>(nullptr))) == sizeof(char);
 		};
 
 		template <typename T> class NkSharedPtr {
@@ -346,7 +346,7 @@ namespace nkentseu {
 				 *       documentation, recopie par des apprenants) ne compilait pas.
 				 *       Banc : NKMemory/tests/test_sharedptr_conversion.cpp.
 				 */
-				template <typename U, typename = traits::NkEnableIf_t<NkPointeurConvertible<U, T>::value>>
+				template <typename U, typename = traits::NkEnableIf_t<NkIsPointerConvertible<U, T>::value>>
 				NkSharedPtr(const NkSharedPtr<U> &other) noexcept : mPtr(other.mPtr), mControl(other.mControl) {
 					if (mControl) {
 						mControl->AddStrongRef();
@@ -354,7 +354,7 @@ namespace nkentseu {
 				}
 
 				/** @brief Conversion vers une base (deplacement) : la source devient vide */
-				template <typename U, typename = traits::NkEnableIf_t<NkPointeurConvertible<U, T>::value>>
+				template <typename U, typename = traits::NkEnableIf_t<NkIsPointerConvertible<U, T>::value>>
 				NkSharedPtr(NkSharedPtr<U> &&other) noexcept : mPtr(other.mPtr), mControl(other.mControl) {
 					other.mPtr = nullptr;
 					other.mControl = nullptr;

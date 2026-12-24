@@ -24,59 +24,59 @@ using namespace nkentseu::memory;
 
 namespace {
 
-	int gDetruits = 0;
+	int gDestroyed = 0;
 
 	struct Base {
 			virtual ~Base() = default;
-			int valeur = 5;
+			int value = 5;
 	};
-	struct Derivee : Base {
-			~Derivee() override {
-				++gDetruits;
+	struct Derived : Base {
+			~Derived() override {
+				++gDestroyed;
 			}
 	};
-	struct Etrangere {};
+	struct Unrelated {};
 
 	// Vrai si NkUniquePtr<A> se construit depuis NkUniquePtr<B>&& (comme Essai de NkSharedPtr)
 	template <typename A, typename B> struct Convertible {
 		private:
-			static char Essai(NkUniquePtr<A>) noexcept;
-			static long Essai(...) noexcept;
+			static char Probe(NkUniquePtr<A>) noexcept;
+			static long Probe(...) noexcept;
 
 		public:
-			static constexpr bool value = sizeof(Essai(static_cast<NkUniquePtr<B> &&>(*static_cast<NkUniquePtr<B> *>(nullptr)))) == sizeof(char);
+			static constexpr bool value = sizeof(Probe(static_cast<NkUniquePtr<B> &&>(*static_cast<NkUniquePtr<B> *>(nullptr)))) == sizeof(char);
 	};
 
 } // namespace
 
 TEST_CASE(NKMemoryUniquePtrConversion, C1_Construction) {
-	gDetruits = 0;
+	gDestroyed = 0;
 	{
-		NkUniquePtr<Derivee> d = NkMakeUnique<Derivee>();
-		Derivee *brut = d.Get();
-		NkUniquePtr<Base> b(static_cast<NkUniquePtr<Derivee> &&>(d));
+		NkUniquePtr<Derived> d = NkMakeUnique<Derived>();
+		Derived *raw = d.Get();
+		NkUniquePtr<Base> b(static_cast<NkUniquePtr<Derived> &&>(d));
 		ASSERT_TRUE(d.Get() == nullptr);
-		ASSERT_TRUE(static_cast<Base *>(brut) == b.Get());
-		ASSERT_EQUAL(5, b->valeur);
+		ASSERT_TRUE(static_cast<Base *>(raw) == b.Get());
+		ASSERT_EQUAL(5, b->value);
 	}
-	ASSERT_EQUAL(1, gDetruits);
+	ASSERT_EQUAL(1, gDestroyed);
 }
 
-TEST_CASE(NKMemoryUniquePtrConversion, C2_Affectation) {
-	gDetruits = 0;
+TEST_CASE(NKMemoryUniquePtrConversion, C2_Assignment) {
+	gDestroyed = 0;
 	{
-		NkUniquePtr<Base> b = NkMakeUnique<Derivee>();
-		NkUniquePtr<Derivee> d = NkMakeUnique<Derivee>();
-		b = static_cast<NkUniquePtr<Derivee> &&>(d);
-		ASSERT_EQUAL(1, gDetruits); // l'ancien contenu de b est parti
+		NkUniquePtr<Base> b = NkMakeUnique<Derived>();
+		NkUniquePtr<Derived> d = NkMakeUnique<Derived>();
+		b = static_cast<NkUniquePtr<Derived> &&>(d);
+		ASSERT_EQUAL(1, gDestroyed); // l'ancien contenu de b est parti
 		ASSERT_TRUE(d.Get() == nullptr);
 		ASSERT_TRUE(b.Get() != nullptr);
 	}
-	ASSERT_EQUAL(2, gDetruits);
+	ASSERT_EQUAL(2, gDestroyed);
 }
 
-TEST_CASE(NKMemoryUniquePtrConversion, C3_SeulementVersUneBase) {
-	ASSERT_TRUE((Convertible<Base, Derivee>::value));
-	ASSERT_FALSE((Convertible<Derivee, Base>::value));
-	ASSERT_FALSE((Convertible<Etrangere, Derivee>::value));
+TEST_CASE(NKMemoryUniquePtrConversion, C3_OnlyToABase) {
+	ASSERT_TRUE((Convertible<Base, Derived>::value));
+	ASSERT_FALSE((Convertible<Derived, Base>::value));
+	ASSERT_FALSE((Convertible<Unrelated, Derived>::value));
 }
