@@ -3,6 +3,7 @@
 
 /**
  * @file NkVfxKernel2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le noyau sans hôte des effets : regrouper des braises en lumières, déformer par la chaleur, border un ruban.
  * @defgroup VfxKernel2D Noyau 2D des effets
  * @ingroup NKVFXCore
@@ -31,6 +32,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @struct NkVfxEmission
 		 * @brief Une particule qui émet : sa position et l'énergie qu'elle donne.
 		 * @note L'énergie est la couleur linéaire fois l'intensité, déjà pondérée par l'alpha : une braise qui s'éteint
 		 *       donne moins.
@@ -45,6 +47,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxLightGroup
 		 * @brief Un groupe de braises devenu UNE lumière.
 		 * @ingroup VfxKernel2D
 		 */
@@ -61,6 +64,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxGroupingStats
 		 * @brief Le compte d'un regroupement : rien ne disparaît sans être compté.
 		 * @ingroup VfxKernel2D
 		 */
@@ -79,6 +83,7 @@ namespace nkentseu {
 		constexpr uint32 NK_VFX_WORKING_GROUPS = 64u;
 
 		/**
+		 * @fn NkVfxGroupEmissions
 		 * @brief Regroupe des émissions par cellules carrées, une lumière par groupe.
 		 * @param pts Les émissions.
 		 * @param n Le nombre d'émissions dans `pts`.
@@ -99,6 +104,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @struct NkVfxDistortionZone
 		 * @brief Une zone de distorsion, dans le repère où l'on déplace.
 		 * @note Par exemple l'écran de l'hôte, en pixels, y vers le BAS. Le noyau ne sait pas ce qu'on déplace :
 		 *       sommets, UV ou pixels.
@@ -118,6 +124,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkVfxSeedPhase
 		 * @brief La phase tirée d'une graine.
 		 * @param seed La graine.
 		 * @return Une phase dans [0, 2 pi[ ; même graine, même phase sur toute machine (hachage entier).
@@ -126,6 +133,7 @@ namespace nkentseu {
 		float32 NkVfxSeedPhase(uint32 seed) noexcept;
 
 		/**
+		 * @fn NkVfxInZone
 		 * @brief Dit si un point est dans le rectangle de la zone.
 		 * @param z La zone.
 		 * @param x Abscisse du point.
@@ -136,6 +144,7 @@ namespace nkentseu {
 		bool NkVfxInZone(const NkVfxDistortionZone &z, float32 x, float32 y) noexcept;
 
 		/**
+		 * @fn NkVfxDistortionOffset
 		 * @brief Le déplacement de chaleur en un point.
 		 * @param z La zone.
 		 * @param x Abscisse du point.
@@ -158,6 +167,7 @@ namespace nkentseu {
 		constexpr uint32 NK_VFX_RIBBON_POINTS_MAX = 64u;
 
 		/**
+		 * @fn NkVfxBuildRibbon
 		 * @brief Les deux bords d'un ruban le long d'une polyligne.
 		 * @param pts Les points, du plus récent au plus ancien ; au plus NK_VFX_RIBBON_POINTS_MAX sont lus.
 		 * @param halfWidths La demi-largeur du ruban en chaque point.

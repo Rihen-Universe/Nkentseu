@@ -3,6 +3,7 @@
 
 /**
  * @file NkVfxProducer.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le producteur sans hôte : une description .nkvfx, une mémoire fournie, des pas fixes de 1/60 s, des particules.
  * @defgroup VfxProducer Producteur de particules
  * @ingroup NKVFXCore
@@ -55,6 +56,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @struct NkVfxParticle
 		 * @brief Une particule vivante, dans le repère de l'effet (y vers le haut).
 		 * @ingroup VfxProducer
 		 */
@@ -76,6 +78,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxProducerStats
 		 * @brief Le bilan d'un producteur depuis NkVfxProducer::Start : ce qui est né, mort, refusé ou perdu.
 		 * @ingroup VfxProducer
 		 */
@@ -95,6 +98,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @class NkVfxProducer
 		 * @brief Fait naître, vivre et mourir les particules d'un effet, par pas fixe, dans une mémoire fournie.
 		 * @note Exemple compilé : Docs/exemples/Runtime/NKVFXCore/producteur_etincelles.cpp.
 		 * @ingroup VfxProducer
@@ -102,6 +106,7 @@ namespace nkentseu {
 		class NkVfxProducer {
 			public:
 				/**
+				 * @fn Start
 				 * @brief Repart de zéro sur un effet et une mémoire de particules.
 				 * @param s L'effet, gardé par adresse : il doit vivre tant que le producteur avance.
 				 * @param pool La mémoire des particules, fournie par l'appelant.
@@ -111,11 +116,13 @@ namespace nkentseu {
 				void Start(const NkVfxSystem &s, NkVfxParticle *pool, uint32 capacity) noexcept;
 
 				/**
+				 * @fn Step
 				 * @brief Fait un pas fixe de NK_VFX_STEP : naissances, mouvement, morts et sous-naissances.
 				 */
 				void Step() noexcept;
 
 				/**
+				 * @fn Advance
 				 * @brief Avance de `dt` secondes par pas fixes ; le reste attend l'appel suivant.
 				 * @param dt Le temps écoulé, en secondes (rien n'est fait s'il n'est pas positif).
 				 * @return Le nombre de pas faits, NK_VFX_STEPS_PER_CALL_MAX au plus.
@@ -123,6 +130,7 @@ namespace nkentseu {
 				uint32 Advance(float32 dt) noexcept;
 
 				/**
+				 * @fn Count
 				 * @brief Le nombre de particules vivantes.
 				 * @return Le nombre de particules au début de Particles().
 				 */
@@ -131,6 +139,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Particles
 				 * @brief Les particules vivantes, au nombre de Count().
 				 * @return La mémoire donnée à Start (nulle avant Start).
 				 */
@@ -139,6 +148,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Stats
 				 * @brief Le bilan depuis Start.
 				 * @return Les compteurs de naissances, morts, refus et pertes.
 				 */

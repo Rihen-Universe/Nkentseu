@@ -3,6 +3,7 @@
 
 /**
  * @file NkVfxPreview.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'aperçu d'un effet sans hôte ni dessin : un instantané de ses particules, son résumé en clair, l'effet neuf.
  * @defgroup VfxPreview Aperçu d'un effet
  * @ingroup NKVFXCore
@@ -37,6 +38,7 @@ namespace nkentseu {
 		constexpr uint32 NK_VFX_PREVIEW_POINTS = 192u;
 
 		/**
+		 * @struct NkVfxPreviewPoint
 		 * @brief Une particule de l'instantané, dans le repère de l'effet (y vers le haut).
 		 * @ingroup VfxPreview
 		 */
@@ -51,6 +53,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxPreviewBox
 		 * @brief La boîte qui contient tous les points, rayons compris.
 		 * @note Vide quand x0 > x1 (c'est la valeur par défaut).
 		 * @ingroup VfxPreview
@@ -63,6 +66,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkVfxSnapshot
 		 * @brief Calcule l'instantané d'un effet à un instant de son régime établi.
 		 * @param s Le système à montrer.
 		 * @param output Reçoit les points, dans l'ordre des émetteurs.
@@ -81,6 +85,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @struct NkVfxSummary
 		 * @brief Ce qu'un effet contient : ses émetteurs et ses modules présents.
 		 * @ingroup VfxPreview
 		 */
@@ -94,6 +99,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkVfxSummarize
 		 * @brief Compte les émetteurs d'un effet et ses modules présents.
 		 * @param s Le système à résumer.
 		 * @return Le résumé de `s`.
@@ -102,6 +108,7 @@ namespace nkentseu {
 		NkVfxSummary NkVfxSummarize(const NkVfxSystem &s) noexcept;
 
 		/**
+		 * @fn NkVfxDescribe
 		 * @brief Écrit le résumé en clair : « 1 émetteur », « 3 émetteurs · traînée, lumière, distorsion », « aucun émetteur ».
 		 * @param s Le système à décrire.
 		 * @param buffer Reçoit le texte UTF-8 terminé par un zéro.
@@ -118,6 +125,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @fn NkVfxNewEffect
 		 * @brief Remplit l'effet que « Nouvel effet » écrit : un émetteur « etincelles » d'étincelles orangées qui montent.
 		 * @param output Reçoit l'effet ; le reste garde les valeurs par défaut du format.
 		 * @ingroup VfxPreview

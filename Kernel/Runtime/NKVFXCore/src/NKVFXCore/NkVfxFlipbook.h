@@ -3,6 +3,7 @@
 
 /**
  * @file NkVfxFlipbook.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Quelle image d'une planche une particule montre à son âge, et où cette image se trouve.
  * @defgroup VfxFlipbook Images animées
  * @ingroup NKVFXCore
@@ -36,6 +37,7 @@ namespace nkentseu {
 		constexpr uint32 NK_VFX_FLIPBOOK_SIDE_MAX = 64u;
 
 		/**
+		 * @struct NkVfxModuleFlipbook
 		 * @brief Le module des images animées d'un émetteur : la planche, sa cadence, son départ.
 		 * @note Cadence nulle : la planche défile une fois sur la vie ; avec `randomStart`, l'image tirée reste la même
 		 *       toute la vie (un jeu de variantes : débris, flocons, feuilles).
@@ -52,6 +54,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxFrameRect
 		 * @brief Le rectangle d'une image sur la planche, en coordonnées de texture [0, 1] x [0, 1].
 		 * @note u va vers la droite et v vers le BAS : la ligne 0 est en haut.
 		 * @ingroup VfxFlipbook
@@ -68,6 +71,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @fn NkVfxFlipbookValid
 		 * @brief Dit si un module d'images est valide.
 		 * @param m Le module à vérifier.
 		 * @return Vrai si colonnes et lignes sont dans [1, 64], `count` <= colonnes x lignes, et la cadence finie et >= 0.
@@ -76,6 +80,7 @@ namespace nkentseu {
 		bool NkVfxFlipbookValid(const NkVfxModuleFlipbook &m) noexcept;
 
 		/**
+		 * @fn NkVfxFrameCount
 		 * @brief Le nombre d'images jouées.
 		 * @param m Le module.
 		 * @return `count`, ou colonnes x lignes quand `count` vaut 0 ; 1 pour un module invalide.
@@ -84,6 +89,7 @@ namespace nkentseu {
 		uint32 NkVfxFrameCount(const NkVfxModuleFlipbook &m) noexcept;
 
 		/**
+		 * @fn NkVfxFrameAtTime
 		 * @brief L'image qu'une particule montre à son âge.
 		 * @param m Le module.
 		 * @param age L'âge de la particule, en secondes ; négatif ou NaN : comme 0.
@@ -95,6 +101,7 @@ namespace nkentseu {
 		uint32 NkVfxFrameAtTime(const NkVfxModuleFlipbook &m, float32 age, float32 life, uint32 draw) noexcept;
 
 		/**
+		 * @fn NkVfxFrameRectOf
 		 * @brief Le rectangle d'une image sur la planche.
 		 * @param m Le module.
 		 * @param frame L'indice de l'image ; hors planche : la dernière case jouée.

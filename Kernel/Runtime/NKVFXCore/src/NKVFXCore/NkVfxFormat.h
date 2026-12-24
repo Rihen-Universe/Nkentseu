@@ -3,6 +3,7 @@
 
 /**
  * @file NkVfxFormat.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un système d'effet (graine, plafond, espace, dimension) et ses émetteurs, lus et écrits en texte .nkvfx.
  * @defgroup VfxFormat Format .nkvfx
  * @ingroup NKVFXCore
@@ -58,6 +59,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @enum NkVfxSpace
 		 * @brief Le repère des particules d'un système.
 		 * @ingroup VfxFormat
 		 */
@@ -67,6 +69,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkVfxDimension
 		 * @brief La dimension d'un système.
 		 * @ingroup VfxFormat
 		 */
@@ -77,6 +80,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkVfxZone
 		 * @brief La zone d'apparition des particules d'un émetteur.
 		 * @ingroup VfxFormat
 		 */
@@ -88,6 +92,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkVfxShape
 		 * @brief La forme peinte de chaque particule.
 		 * @ingroup VfxFormat
 		 */
@@ -103,6 +108,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @struct NkVfxModuleTrail
 		 * @brief La traînée laissée par chaque particule.
 		 * @ingroup VfxFormat
 		 */
@@ -115,6 +121,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxModuleLight
 		 * @brief La lumière émise par les particules, regroupées en quelques lumières (NkVfxGroupEmissions).
 		 * @ingroup VfxFormat
 		 */
@@ -131,6 +138,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxModuleDistortion
 		 * @brief La distorsion de chaleur attachée à l'émetteur (NkVfxDistortionOffset).
 		 * @ingroup VfxFormat
 		 */
@@ -156,6 +164,7 @@ namespace nkentseu {
 		constexpr uint32 NK_VFX_SUB_COUNT_MAX = 64u;
 
 		/**
+		 * @struct NkVfxModuleSubEmitter
 		 * @brief Un sous-émetteur : à chaque événement d'une particule, des particules d'un autre émetteur naissent là.
 		 * @note L'événement est la naissance ou la mort d'une particule de l'émetteur qui le porte. Une cible inconnue,
 		 *       soi-même ou un cycle (a vers b vers a) sont refusés à la lecture et à l'écriture.
@@ -170,6 +179,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxModuleWind
 		 * @brief Le vent de l'hôte ; absent, les particules l'ignorent.
 		 * @ingroup VfxFormat
 		 */
@@ -180,6 +190,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxModuleLighting
 		 * @brief La lumière liée à l'émetteur : une lumière de l'hôte qui suit l'activité de l'effet (un feu éclaire).
 		 * @note À ne pas confondre avec NkVfxModuleLight, la lumière émise PAR les particules.
 		 * @ingroup VfxFormat
@@ -198,6 +209,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @struct NkVfxEmitter
 		 * @brief Un émetteur : l'apparition, la vie, le mouvement, la taille, la couleur et la forme de ses particules.
 		 * @note Les champs de la version 2 sont ajoutés à la fin ; absents, l'émetteur est celui de la version 1, au bit
 		 *       près. Repère : y vers le haut.
@@ -265,6 +277,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxSystem
 		 * @brief Un système d'effet : ses réglages communs et ses émetteurs.
 		 * @note Exemple compilé : Docs/exemples/Runtime/NKVFXCore/producteur_etincelles.cpp.
 		 * @ingroup VfxFormat
@@ -283,6 +296,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @struct NkVfxFormatError
 		 * @brief Pourquoi une lecture a échoué.
 		 * @ingroup VfxFormat
 		 */
@@ -292,6 +306,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkVfxWriteText
 		 * @brief Écrit un système en texte canonique.
 		 * @param s Le système à écrire.
 		 * @param buffer Reçoit le texte, terminé par un zéro.
@@ -305,6 +320,7 @@ namespace nkentseu {
 		uint32 NkVfxWriteText(const NkVfxSystem &s, char *buffer, uint32 capacity) noexcept;
 
 		/**
+		 * @fn NkVfxReadText
 		 * @brief Lit un texte .nkvfx (version 1 ou 2).
 		 * @param text Le texte ; le zéro final n'est pas exigé.
 		 * @param size Le nombre d'octets de `text`.

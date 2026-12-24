@@ -3,6 +3,7 @@
 
 /**
  * @file NkVfxCurve.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Des clés (instant, valeur) et une interpolation, évaluées sur l'âge relatif d'une particule.
  * @defgroup VfxCurves Courbes d'effet
  * @ingroup NKVFXCore
@@ -36,6 +37,7 @@ namespace nkentseu {
 		constexpr uint32 NK_VFX_KEYS_MAX = 8u;
 
 		/**
+		 * @enum NkVfxInterpolation
 		 * @brief La façon de passer d'une clé à la suivante.
 		 * @ingroup VfxCurves
 		 */
@@ -46,6 +48,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxKey
 		 * @brief Une clé d'une courbe réelle : un instant et sa valeur.
 		 * @ingroup VfxCurves
 		 */
@@ -59,6 +62,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @struct NkVfxCurve
 		 * @brief Une courbe de valeurs réelles sur la vie d'une particule.
 		 * @note Valide : 1 à NK_VFX_KEYS_MAX clés, d'instants dans [0, 1] strictement croissants (NkVfxCurveValid).
 		 * @ingroup VfxCurves
@@ -71,6 +75,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxColorKey
 		 * @brief Une clé d'un dégradé : un instant et sa couleur.
 		 * @ingroup VfxCurves
 		 */
@@ -80,6 +85,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVfxGradient
 		 * @brief Un dégradé de couleurs RGBA sur la vie ; l'alpha y est une composante comme les autres.
 		 * @ingroup VfxCurves
 		 */
@@ -95,6 +101,7 @@ namespace nkentseu {
 		// ---------------------------------------------------------------------
 
 		/**
+		 * @fn NkVfxCurveValid
 		 * @brief Dit si une courbe est valide.
 		 * @param c La courbe à vérifier.
 		 * @return Vrai si elle a 1 à NK_VFX_KEYS_MAX clés, d'instants dans [0, 1] strictement croissants (un NaN n'y
@@ -104,6 +111,7 @@ namespace nkentseu {
 		bool NkVfxCurveValid(const NkVfxCurve &c) noexcept;
 
 		/**
+		 * @fn NkVfxGradientValid
 		 * @brief Dit si un dégradé est valide, avec la même règle que NkVfxCurveValid.
 		 * @param d Le dégradé à vérifier.
 		 * @return Vrai si ses clés et son mode sont valides.
@@ -112,6 +120,7 @@ namespace nkentseu {
 		bool NkVfxGradientValid(const NkVfxGradient &d) noexcept;
 
 		/**
+		 * @fn NkVfxEvaluate
 		 * @brief La valeur d'une courbe à un âge relatif.
 		 * @param c La courbe.
 		 * @param t L'âge relatif, de 0 (naissance) à 1 (mort).
@@ -121,6 +130,7 @@ namespace nkentseu {
 		float32 NkVfxEvaluate(const NkVfxCurve &c, float32 t) noexcept;
 
 		/**
+		 * @fn NkVfxEvaluate
 		 * @brief La couleur d'un dégradé à un âge relatif.
 		 * @param d Le dégradé.
 		 * @param t L'âge relatif, de 0 (naissance) à 1 (mort).
