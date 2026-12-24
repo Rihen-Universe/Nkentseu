@@ -2,7 +2,7 @@
 // FICHIER: Ludo/NkLudoJeu.cpp
 // DESCRIPTION: L'enchainement du jeu. Le SEUL fichier qui modifie l'etat.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "Ludo/NkLudoJeu.h"
