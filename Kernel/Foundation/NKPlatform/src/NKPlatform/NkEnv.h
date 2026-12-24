@@ -996,6 +996,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief Retire une variable d'environnement du processus courant ; GetEnvVar rend ensuite nullptr.
+		 * @param name Nom de la variable, non vide.
+		 * @return true si la variable est retirée ; false si le nom est nul ou vide, ou si le système refuse.
 		 * @ingroup EnvAPI
 		 */
 		NKENTSEU_FORCE_INLINE bool UnsetEnvVar(const char *name) noexcept {
