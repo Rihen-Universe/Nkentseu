@@ -1,0 +1,28 @@
+{
+ "langue": "en",
+ "module": "NKGeometry",
+ "entrees": {
+  "nkentseu::geometry::NkGeoCharacter::subdivision|52514574c5": "Catmull-Clark subdivision levels APPLIED ON TOP OF the deformed cage (0 = the cage alone): non-destructive, the settings always deform the cage. Written only when not zero (older .nkchar files read and rewrite bit for bit).",
+  "nkentseu::geometry::NkGeoCharacter|68b3e90d10": "The content of a .nkchar: version, source (A, B or C), paths of the definitions, the base and the zones, style, subdivision levels, values, and the lines not understood, kept as they are.",
+  "nkentseu::geometry::NkGeoCommand|f146cabbd0": "A command for a source: the target and its values (sums of the drivers that aim at it).",
+  "nkentseu::geometry::NkGeoDefinitions|0dd6695420": "The definitions of a .nkparams file: its version and its parameters, in file order.",
+  "nkentseu::geometry::NkGeoDriver|24b7d9320a": "What a parameter moves in a source: a \"pilote\" line of the .nkparams.",
+  "nkentseu::geometry::NkGeoEvaluate(const NkGeoDefinitions &, const float32 *, char, NkVector<NkGeoCommand> &, uint32 &, const char *)|261e41d540": "The commands of a source for some values (one per parameter, in definition order). A value outside [min, max] is brought back to the bound. A value equal to the default drives nothing; two drivers of the same target add up in a single command.",
+  "nkentseu::geometry::NkGeoParameterIndex(const NkGeoDefinitions &, const char *)|35abf24504": "The index of a parameter, by its identifier.",
+  "nkentseu::geometry::NkGeoParameter|b43c9c5afe": "A parameter: a bounded slider, with its default and its drivers (a \"param\" line of the .nkparams).",
+  "nkentseu::geometry::NkGeoReadDefinitions(const char *, usize, NkGeoDefinitions &, char *, uint32)|e364941366": "Reads a .nkparams (text in memory). False, with the reason, on an unknown or malformed line.",
+  "nkentseu::geometry::NkGeoReadNkchar(const char *, usize, NkGeoCharacter &, char *, uint32)|60b1e752cf": "Reads a .nkchar (text in memory). False, with the reason, if it is corrupt (missing header, unreadable value, duplicate identifier, subdivision outside 0 to 4).",
+  "nkentseu::geometry::NkGeoValueOf(const NkGeoCharacter &, const char *, float32)|6b99460b57": "The value of a parameter of the character.",
+  "nkentseu::geometry::NkGeoValue|5615505106": "A parameter value of a character: the parameter identifier (text, 47 characters at most) and its value (32-bit real).",
+  "nkentseu::geometry::NkGeoWriteNkchar(const NkGeoCharacter &, NkString &)|ce579c8e60": "Writes the .nkchar (the text that NkGeoReadNkchar reads back bit for bit).",
+  "nkentseu::geometry::kNkGeoNkcharVersion|2760599e30": "The version this code writes (and the highest one it fully understands).",
+  "nkentseu::geometry::text::Copy(char *, usize, const char *, usize)|298012ac3d": "Copies at most `n` characters of `src` into `dst` (capacity `cap`, final 0 always written); truncates without error.",
+  "nkentseu::geometry::text::Equal(const char *, const char *)|9eb2ced23c": "Equality of two zero-terminated strings; false if either is null.",
+  "nkentseu::geometry::text::Lines::Lines(const char *, usize)|6833aedacb": "Starts at the beginning of the text.",
+  "nkentseu::geometry::text::Lines::Next(char (*)[260], uint32 &)|bb355c822f": "Reads the next line and splits it into tokens separated by blanks; `#` starts a comment.",
+  "nkentseu::geometry::text::Lines|c05bce21b9": "The lines of a text, one by one, as tokens.",
+  "nkentseu::geometry::text::Real(const char *, float64 &)|3c50e641ce": "Reads `s` as a real into `out`; false if `s` is empty or unreadable.",
+  "nkentseu::geometry::text::kTokenSize|47af662786": "The capacity of a token, final 0 included.",
+  "nkentseu::geometry::text::kTokens|c1ad660fc1": "The number of tokens a line can have."
+ }
+}
