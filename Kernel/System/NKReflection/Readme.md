@@ -68,8 +68,8 @@ int main() {
 **Noms en anglais.** Les noms des sources du module étaient déjà en anglais ; seuls les bancs (`tests/`) avaient des
 noms français, renommés (`HealthBench`, `Heal`, `Offset`, `expectedChar`, noms des cas de `TEST_CASE`...). La table est
 `Tools/EnglishNaming/rename_table.tsv`. Les fichiers de `tests/genere/` sont écrits par le générateur de réflexion :
-ils gardent leurs noms (`Vie`, `Soigner`). Les noms de fichiers des bancs (`test_class_method.cpp`...) restent,
-en attendant la table des fichiers.
+ils gardent leurs noms (`Vie`, `Soigner`). Les fichiers des bancs ont reçu des noms anglais (`test_class_method.cpp`,
+`test_integer_categories.cpp`, `test_generated_reflection.cpp` ; table `Tools/EnglishNaming/file_table.tsv`).
 
 ---
 
