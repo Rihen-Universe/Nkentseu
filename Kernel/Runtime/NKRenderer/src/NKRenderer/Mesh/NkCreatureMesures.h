@@ -83,6 +83,13 @@ namespace nkentseu {
 				uint32 composantes = 0u;
 				uint32 aretesNonManifold = 0u;
 				uint32 aretesBord = 0u;
+				/**
+				 * (23/12) Aretes ORIENTEES parcourues deux fois dans le meme sens : 0 sur une
+				 * surface orientee de facon coherente (toutes les faces du meme cote).
+				 */
+				uint32 aretesOrienteesDoubles = 0u;
+				/** Le meme compte par une table de hachage (affiche, pas juge : voir le .cpp). */
+				uint32 aretesOrienteesDoublesTable = 0u;
 				uint32 autoIntersections = 0u;
 				/** @brief Les os des deux faces de la premiere auto-intersection trouvee. */
 				char intersectionOs[2][NK_R32_NOM_MAX] = {{0}, {0}};
@@ -92,14 +99,34 @@ namespace nkentseu {
 				float32 intersectionA[2] = {0.f, 0.f};
 				// ── boucles et poles ─────────────────────────────────────────
 				uint32 articulations = 0u;
+				/**
+				 * Os enfants d'une JONCTION (G2a, 23/12) : leur parent porte plusieurs os.
+				 * Ils ne sont PAS des articulations du §6 (pas de bande de pli : le cube
+				 * de jonction les relie) ; ni leurs boucles ni leur pli ne sont juges ici.
+				 */
+				uint32 enfantsDeJonction = 0u;
 				uint32 bouclesMin = 0u;
 				uint32 bouclesMax = 0u;
 				uint32 poles = 0u;
 				/** @brief Poles a moins de 2 anneaux d'une bande de pli. */
 				uint32 polesPresDesPlis = 0u;
 				int32 distancePoleMin = 0;
+				/** (23/12, G2a) Poles du cube de jonction, et leur distance EN ARETES a la boucle
+				 *  de pli la plus proche (1 << 20 : aucune a 4 aretes ou moins). Comptes aussi
+				 *  dans polesPresDesPlis s'ils en sont a moins de 2. */
+				uint32 polesJonction = 0u;
+				int32 distancePoleJonctionMin = 0;
 				// ── symetrie (plan x = 0) ────────────────────────────────────
 				float32 ecartSymetrie = 0.f;
+				/**
+				 * (23/12, lot 3) LA SYMETRIE DES LIAISONS : aretes dont l'image miroir (les miroirs
+				 * de ses deux bouts) n'est PAS une arete. `ecartSymetrie` compare des POSITIONS :
+				 * un pont G2a decale d'un demi-pas a des positions symetriques et des liaisons
+				 * chirales, invisible pour lui (trouve par les muscles du lot 2).
+				 */
+				uint32 aretesSansMiroir = 0u;
+				/** @brief Les os ou commence la premiere arete sans miroir (diagnostic). */
+				char areteSansMiroirOs[2][32] = {{0}, {0}};
 				// ── regularite des quads ─────────────────────────────────────
 				uint32 facesRegulieres = 0u;
 				float32 partReguliere = 0.f;

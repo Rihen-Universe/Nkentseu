@@ -53,6 +53,8 @@
 // ============================================================
 
 #include "NKRenderer/Mesh/NkMeshR32.h"
+// (23/12, lot 2) les muscles lus dans la section `volumes`
+#include "NKRenderer/Mesh/NkCreatureVolumes.h"
 
 // ============================================================
 // DECLARATIONS
@@ -73,6 +75,26 @@ namespace nkentseu {
 		 */
 		bool NkCreatureLireScene(const char *texte, NkR32Document &doc, char *pourquoi, uint32 cap,
 								 char *avertissements = nullptr, uint32 capAvertissements = 0u);
+
+		/**
+		 * @brief (23/12, lot 2) La meme lecture, et la section `volumes` (les muscles, G3) :
+		 *
+		 *   volumes
+		 *     volume <nom> sur <os> ellipsoide s <s> [vers <x> <y> <z>] [decalage <d>]
+		 *            demi_axes <long> <vers> <travers> [fondu <k>] [miroir]
+		 *
+		 * Unites : `s` et `long` en longueur de l'os, le reste en rayons de sa section ;
+		 * `vers` defaut 0 0 1, `decalage` defaut 0, `fondu` defaut 0,5. `miroir` (os en
+		 * `_g` seulement) ajoute, juste apres, le meme volume sur l'os `_d` (nom en `_g`
+		 * -> `_d`, sinon suffixe `_d`). Refus nommes : os inconnu (verifie apres le miroir
+		 * des os), forme autre que l'ellipsoide (G3 suite), demi-axe ou fondu <= 0, nom
+		 * en double, `miroir` sur un os qui n'est pas en `_g`.
+		 * @note La version sans `volumes` REFUSE toujours la section (G3) : un appelant qui
+		 *       ne sait pas poser les muscles ne les perd pas en silence.
+		 */
+		bool NkCreatureLireScene(const char *texte, NkR32Document &doc, NkVector<NkCreatureVolume> &volumes,
+								 char *pourquoi, uint32 cap, char *avertissements = nullptr,
+								 uint32 capAvertissements = 0u);
 
 	}  // namespace renderer
 }  // namespace nkentseu

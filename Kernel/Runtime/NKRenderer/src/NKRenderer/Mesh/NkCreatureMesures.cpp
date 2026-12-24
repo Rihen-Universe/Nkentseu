@@ -15,6 +15,7 @@
 
 // Nkentseu headers
 #include "NKContainers/Associative/NkHashMap.h"
+#include "NKCore/Text/NkSnprintf.h"  // (lot 3) le diagnostic des liaisons, sans std
 
 // Standard library
 #include <cmath>
@@ -424,6 +425,62 @@ namespace nkentseu {
 					++r.aretesBord;
 				}
 			}
+			// (23/12, G2a) L'ORIENTATION COHERENTE : sur une variete orientee, chaque
+			// arete ORIENTEE (a -> b) n'est parcourue que par une face, et son inverse
+			// (b -> a) par sa voisine. Ni le compte des aretes non-manifold ni celui des
+			// bords ne le voient : l'OBJ du quadrupede a montre 168 aretes parcourues
+			// deux fois dans le meme sens (capuchons et faces du cube a l'envers des
+			// tubes) alors que la variete etait verte.
+			{
+				NkHashMap<uint64, uint32> sens;
+				NkVector<NkEmId> fvo;
+				for (uint32 f = 0u; f < m.FaceCount(); ++f) {
+					if (!m.faces[f].alive) {
+						continue;
+					}
+					m.GetFaceVerts((NkEmId)f, fvo);
+					const uint32 nf = (uint32)fvo.Size();
+					for (uint32 k = 0u; k < nf; ++k) {
+						const uint64 cle = ((uint64)fvo[k] << 32u) | (uint64)fvo[(k + 1u) % nf];
+						uint32 *c = sens.Find(cle);
+						if (!c) {
+							sens.InsertOrAssign(cle, 1u);
+						} else {
+							++(*c);
+							++r.aretesOrienteesDoublesTable;
+						}
+					}
+				}
+				// Un SECOND compteur, sans code commun avec la table : la liste des voisins
+				// sortants de chaque sommet (une valence est petite). C'est lui qui est
+				// juge ; la table est affichee a cote. (23/12 : un premier essai avait vu
+				// la table rendre 0 la ou un script python en comptait 72 ; la cause etait
+				// un objet PERIME -- NkCreatureMesures.cpp compile par la construction
+				// d'un autre agent entre deux de mes sauvegardes, puis juge « a jour » --
+				// pas la table : les deux compteurs s'accordent depuis, 24 / 48 / 56 / 72.)
+				NkVector<NkVector<uint32>> sortants;
+				sortants.Resize(m.VertCount());
+				for (uint32 f = 0u; f < m.FaceCount(); ++f) {
+					if (!m.faces[f].alive) {
+						continue;
+					}
+					m.GetFaceVerts((NkEmId)f, fvo);
+					const uint32 nf = (uint32)fvo.Size();
+					for (uint32 k = 0u; k < nf; ++k) {
+						const uint32 a = (uint32)fvo[k];
+						const uint32 b = (uint32)fvo[(k + 1u) % nf];
+						bool deja = false;
+						for (uint32 t = 0u; t < (uint32)sortants[a].Size(); ++t) {
+							deja = deja || sortants[a][t] == b;
+						}
+						if (deja) {
+							++r.aretesOrienteesDoubles;
+						} else {
+							sortants[a].PushBack(b);
+						}
+					}
+				}
+			}
 			NkVector<uint32> deg;
 			Degres(m, deg);
 			uint32 nbSommets = 0u;
@@ -512,11 +569,27 @@ namespace nkentseu {
 				boucleArrivee[a.os] = a.s < boucleArrivee[a.os] ? a.s : boucleArrivee[a.os];
 				boucleDepart[a.os] = a.s > boucleDepart[a.os] ? a.s : boucleDepart[a.os];
 			}
+			// G2a (23/12) : un os dont le parent porte PLUSIEURS os part d'une jonction
+			// en cube, sans bande de pli ; il n'est pas une articulation du §6.
+			NkVector<uint32> nEnfants;
+			nEnfants.Resize(nOs);
+			for (uint32 i = 0u; i < nOs; ++i) {
+				nEnfants[i] = 0u;
+			}
+			for (uint32 i = 0u; i < nOs; ++i) {
+				if (parentOs[i] >= 0) {
+					++nEnfants[(uint32)parentOs[i]];
+				}
+			}
 			for (uint32 c = 0u; c < nOs; ++c) {
 				if (parentOs[c] < 0) {
 					continue;
 				}
 				const uint32 p = (uint32)parentOs[c];
+				if (nEnfants[p] >= 2u) {
+					++r.enfantsDeJonction;
+					continue;
+				}
 				++r.articulations;
 				NkVector<int32> anneaux;
 				for (uint32 v = 0u; v < (uint32)peau.sommets.Size(); ++v) {
@@ -566,6 +639,80 @@ namespace nkentseu {
 					++r.polesPresDesPlis;
 				}
 			}
+			// (23/12, G2a) LES POLES DU CUBE DE JONCTION : leur chaine (celle du noeud)
+			// n'a aucune boucle de pli ; la distance en anneaux ci-dessus y vaut donc
+			// « l'infini » SANS RIEN MESURER. On la mesure ici en ARETES (une arete de
+			// pont ou de tube = un anneau) : la boucle de pli la plus proche, a 4 aretes
+			// au plus ; moins de 2 = pres d'un pli, compte avec les autres.
+			{
+				uint32 nChaines = 0u;
+				for (uint32 v = 0u; v < (uint32)peau.sommets.Size(); ++v) {
+					const uint32 c = (uint32)peau.sommets[v].chaine + 1u;
+					nChaines = c > nChaines ? c : nChaines;
+				}
+				NkVector<uint8> chaineBouclee;
+				chaineBouclee.Resize(nChaines);
+				for (uint32 c = 0u; c < nChaines; ++c) {
+					chaineBouclee[c] = 0u;
+				}
+				for (uint32 v = 0u; v < (uint32)peau.sommets.Size(); ++v) {
+					if (peau.sommets[v].estBoucle) {
+						chaineBouclee[peau.sommets[v].chaine] = 1u;
+					}
+				}
+				NkVector<NkVector<uint32>> voisins;
+				voisins.Resize(m.VertCount());
+				for (uint32 k = 0u; k < (uint32)m.edges.Size(); ++k) {
+					const NkEditMesh::Edge &e = m.edges[k];
+					if (!e.alive || e.v0 >= m.VertCount() || e.v1 >= m.VertCount()) {
+						continue;
+					}
+					voisins[e.v0].PushBack(e.v1);
+					voisins[e.v1].PushBack(e.v0);
+				}
+				NkVector<uint32> vu;
+				vu.Resize(m.VertCount());
+				for (uint32 v = 0u; v < m.VertCount(); ++v) {
+					vu[v] = 0u;
+				}
+				r.distancePoleJonctionMin = 1 << 20;
+				NkVector<uint32> niveau;
+				NkVector<uint32> suivant;
+				for (uint32 v = 0u; v < m.VertCount(); ++v) {
+					if (deg[v] == 0u || deg[v] == 4u || chaineBouclee[peau.sommets[v].chaine]) {
+						continue;
+					}
+					++r.polesJonction;
+					int32 d = 1 << 20;
+					niveau.Clear();
+					niveau.PushBack(v);
+					vu[v] = v + 1u;
+					for (int32 h = 1; h <= 4 && d == (1 << 20); ++h) {
+						suivant.Clear();
+						for (uint32 i = 0u; i < (uint32)niveau.Size(); ++i) {
+							const NkVector<uint32> &vs = voisins[niveau[i]];
+							for (uint32 t = 0u; t < (uint32)vs.Size(); ++t) {
+								const uint32 w = vs[t];
+								if (vu[w] == v + 1u) {
+									continue;
+								}
+								vu[w] = v + 1u;
+								if (peau.sommets[w].estBoucle) {
+									d = h;
+								}
+								suivant.PushBack(w);
+							}
+						}
+						niveau = suivant;
+					}
+					if (d < r.distancePoleJonctionMin) {
+						r.distancePoleJonctionMin = d;
+					}
+					if (d < 2) {
+						++r.polesPresDesPlis;
+					}
+				}
+			}
 
 			// ── 4. symetrie : chaque sommet a-t-il son miroir (x -> -x) ? ─────
 			{
@@ -592,12 +739,17 @@ namespace nkentseu {
 					}
 					c->PushBack(v);
 				}
+				// (lot 3) le miroir de chaque sommet (le plus proche de son image), pour la
+				// symetrie des LIAISONS ci-dessous.
+				NkVector<uint32> miroir;
+				miroir.Resize(m.VertCount());
 				for (uint32 v = 0u; v < m.VertCount(); ++v) {
 					const NkVec3f q = V3(-m.verts[v].pos.x, m.verts[v].pos.y, m.verts[v].pos.z);
 					const int64 ix = indice(q.x);
 					const int64 iy = indice(q.y);
 					const int64 iz = indice(q.z);
 					float32 meilleur = 1.f;
+					miroir[v] = 0xFFFFFFFFu;
 					for (int64 dx = -1; dx <= 1; ++dx) {
 						for (int64 dy = -1; dy <= 1; ++dy) {
 							for (int64 dz = -1; dz <= 1; ++dz) {
@@ -607,13 +759,53 @@ namespace nkentseu {
 								}
 								for (uint32 k = 0u; k < (uint32)c->Size(); ++k) {
 									const float32 d = Norme(Moins(m.verts[(*c)[k]].pos, q));
-									meilleur = d < meilleur ? d : meilleur;
+									if (d < meilleur) {
+										meilleur = d;
+										miroir[v] = (*c)[k];
+									}
 								}
 							}
 						}
 					}
 					r.ecartSymetrie = meilleur > r.ecartSymetrie ? meilleur : r.ecartSymetrie;
 				}
+				// (lot 3) LA SYMETRIE DES LIAISONS : l'image de chaque arete est-elle une arete ?
+				// Chaque arete est vue par ses deux faces : on compte les demi-aretes, puis /2.
+				NkHashMap<uint64, uint8> aretes;
+				auto cleArete = [](uint32 a, uint32 b) -> uint64 {
+					return a < b ? (((uint64)a << 32) | (uint64)b) : (((uint64)b << 32) | (uint64)a);
+				};
+				for (uint32 f = 0u; f < m.FaceCount(); ++f) {
+					if (!m.faces[f].alive) {
+						continue;
+					}
+					m.GetFaceVerts((NkEmId)f, fv);
+					for (uint32 k = 0u; k < (uint32)fv.Size(); ++k) {
+						aretes.InsertOrAssign(cleArete(fv[k], fv[(k + 1u) % (uint32)fv.Size()]), (uint8)1u);
+					}
+				}
+				uint32 demiSansMiroir = 0u;
+				for (uint32 f = 0u; f < m.FaceCount(); ++f) {
+					if (!m.faces[f].alive) {
+						continue;
+					}
+					m.GetFaceVerts((NkEmId)f, fv);
+					for (uint32 k = 0u; k < (uint32)fv.Size(); ++k) {
+						const uint32 a = fv[k];
+						const uint32 b = fv[(k + 1u) % (uint32)fv.Size()];
+						const uint32 ma = miroir[a];
+						const uint32 mb = miroir[b];
+						if (ma != 0xFFFFFFFFu && mb != 0xFFFFFFFFu && aretes.Find(cleArete(ma, mb))) {
+							continue;
+						}
+						if (demiSansMiroir == 0u && a < (uint32)peau.sommets.Size() && b < (uint32)peau.sommets.Size()) {
+							NkSnprintf(r.areteSansMiroirOs[0], sizeof(r.areteSansMiroirOs[0]), "%s", doc.os[peau.sommets[a].os].nom);
+							NkSnprintf(r.areteSansMiroirOs[1], sizeof(r.areteSansMiroirOs[1]), "%s", doc.os[peau.sommets[b].os].nom);
+						}
+						++demiSansMiroir;
+					}
+				}
+				r.aretesSansMiroir = demiSansMiroir / 2u;
 			}
 
 			// ── 5. regularite ────────────────────────────────────────────────
@@ -660,7 +852,8 @@ namespace nkentseu {
 			if (!NkR32CalculerReperes(doc, reps, pourquoi, cap)) {
 				return false;
 			}
-			// Rang de chaque os dans sa chaine.
+			// Rang de chaque os dans sa chaine. (G2a, 23/12 : plus lu par le banc de pose,
+			// qui suit le squelette ; garde pour l'ancienne regle, citee plus bas.)
 			NkVector<int32> rang;
 			rang.Resize(nOs);
 			for (uint32 i = 0u; i < nOs; ++i) {
@@ -687,6 +880,9 @@ namespace nkentseu {
 					continue;
 				}
 				const uint32 p = (uint32)parentOs[c];
+				if (nEnfants[p] >= 2u) {
+					continue;  // enfant de jonction (G2a) : pli non juge, voir enfantsDeJonction
+				}
 				const NkR32Repere &rp = reps[p];
 				const NkVec3f J = Plus(rp.racine, Fois(rp.axe, rp.longueur));
 				const NkVec3f axe = rp.e2;
@@ -708,11 +904,24 @@ namespace nkentseu {
 						trouvee = true;
 					}
 				}
+				// G2a (23/12) : « en aval » se lit sur le SQUELETTE, plus sur la chaine.
+				// G1 bougeait les sommets de la MEME chaine de rang superieur ; avec une
+				// jonction, l'aval de c passe par le cube et par d'autres chaines : elles
+				// restaient immobiles, et le pont entre l'anneau tourne et le cube fixe
+				// se retournait (mesure : 2 pliures sur `cou`, perte totale 154 %). Sur
+				// une creature sans jonction, les deux regles designent les memes
+				// sommets (une chaine G1 est un chemin depuis sa racine).
+				//   ancienne condition : if (a.chaine == chaine) { if (rang[a.os] > rang[c]) ...
 				for (uint32 v = 0u; v < m.VertCount(); ++v) {
 					const NkR32AdresseSommet &a = peau.sommets[v];
 					float32 poidsV = 0.f;
-					if (a.chaine == chaine) {
-						if (rang[a.os] > rang[c]) {
+					bool enAval = false;
+					for (int32 q = parentOs[a.os]; q >= 0 && !enAval; q = parentOs[(uint32)q]) {
+						enAval = ((uint32)q == c);
+					}
+					const bool memeChaineOuJonction = (a.chaine == chaine) || a.os == c || enAval;
+					if (memeChaineOuJonction) {
+						if (enAval) {
 							poidsV = 1.f;
 						} else if (a.os == c) {
 							// Enfant : 0,5 au joint -> 0,75 a sa boucle d'arrivee, lineaire

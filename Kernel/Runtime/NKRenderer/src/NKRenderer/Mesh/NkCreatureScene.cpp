@@ -17,6 +17,9 @@
 // Header correspondant (TOUJOURS EN PREMIER)
 #include "NKRenderer/Mesh/NkCreatureScene.h"
 
+// (23/12, lot 2) la contre-epreuve du lecteur de volumes (NK_G3_MUTE=6)
+#include "NKPlatform/NkEnv.h"
+
 // Standard library
 #include <cmath>
 #include <cstdarg>
@@ -767,15 +770,127 @@ namespace nkentseu {
 				return false;
 			}
 
+
+			// ========================================
+			// (23/12, lot 2) LA SECTION `volumes` : les muscles (G3)
+			// ========================================
+
+			// Contre-epreuve du lecteur : NK_G3_MUTE=6, `decalage` lu mais OUBLIE.
+			bool MutationLecteurG3() {
+				const char *e = env::GetEnvVar("NK_G3_MUTE");
+				return e && e[0] == '6';
+			}
+
+			uint32 Longueur(const char *t) {
+				uint32 n = 0u;
+				while (t && t[n]) {
+					++n;
+				}
+				return n;
+			}
+
+			bool FinitPar(const char *t, const char *suffixe) {
+				const uint32 n = Longueur(t);
+				const uint32 m = Longueur(suffixe);
+				return n >= m && Egal(t + (n - m), suffixe);
+			}
+
+			// `volume <nom> sur <os> ellipsoide s <s> [vers x y z] [decalage d]
+			//  demi_axes <long> <vers> <travers> [fondu k] [miroir]`
+			bool LireVolume(const NkSceneLigne &l, uint32 ligne, NkCreatureVolume &v, bool &miroir, char *pourquoi,
+							uint32 cap) {
+				v = NkCreatureVolume();
+				miroir = false;
+				if (l.n < 5u || !Egal(l.jetons[2], "sur")) {
+					Dire(pourquoi, cap, "ligne %u : `volume <nom> sur <os> ellipsoide ...` attendu", ligne);
+					return false;
+				}
+				if (Longueur(l.jetons[1]) + 3u > NK_R32_NOM_MAX || Longueur(l.jetons[3]) + 1u > NK_R32_NOM_MAX) {
+					Dire(pourquoi, cap, "ligne %u : nom de volume ou d'os trop long", ligne);
+					return false;
+				}
+				Copier(v.nom, l.jetons[1], sizeof(v.nom));
+				Copier(v.os, l.jetons[3], sizeof(v.os));
+				if (!Egal(l.jetons[4], "ellipsoide")) {
+					Dire(pourquoi, cap,
+						 "ligne %u : volume `%s` : la forme `%s` n'est pas lue -- seul l'ellipsoide l'est (les autres "
+						 "formes du §5.8 : G3 suite)",
+						 ligne, v.nom, l.jetons[4]);
+					return false;
+				}
+				bool aS = false;
+				bool aDemiAxes = false;
+				for (uint32 i = 5u; i < l.n;) {
+					const char *m = l.jetons[i];
+					if (Egal(m, "s") && i + 1u < l.n && Reel(l.jetons[i + 1u], v.s)) {
+						aS = true;
+						i += 2u;
+					} else if (Egal(m, "vers") && Trois(l, i + 1u, v.avant)) {
+						i += 4u;
+					} else if (Egal(m, "decalage") && i + 1u < l.n && Reel(l.jetons[i + 1u], v.decalageAvant)) {
+						if (MutationLecteurG3()) {
+							v.decalageAvant = 0.f;
+						}
+						i += 2u;
+					} else if (Egal(m, "demi_axes") && i + 3u < l.n && Reel(l.jetons[i + 1u], v.demiAxeLong) &&
+							   Reel(l.jetons[i + 2u], v.demiAxeAvant) && Reel(l.jetons[i + 3u], v.demiAxeTravers)) {
+						aDemiAxes = true;
+						i += 4u;
+					} else if (Egal(m, "fondu") && i + 1u < l.n && Reel(l.jetons[i + 1u], v.fusion)) {
+						i += 2u;
+					} else if (Egal(m, "miroir")) {
+						miroir = true;
+						i += 1u;
+					} else {
+						Dire(pourquoi, cap, "ligne %u : volume `%s` : mot inconnu ou valeur illisible `%s`", ligne, v.nom, m);
+						return false;
+					}
+				}
+				if (!aS || !aDemiAxes) {
+					Dire(pourquoi, cap, "ligne %u : volume `%s` : `s` et `demi_axes` sont obligatoires", ligne, v.nom);
+					return false;
+				}
+				if (v.demiAxeLong <= 0.f || v.demiAxeAvant <= 0.f || v.demiAxeTravers <= 0.f || v.fusion <= 0.f) {
+					Dire(pourquoi, cap, "ligne %u : volume `%s` : demi-axes et fondu doivent etre > 0", ligne, v.nom);
+					return false;
+				}
+				char osMiroir[NK_R32_NOM_MAX];
+				if (miroir && !NomMiroir(v.os, osMiroir, sizeof(osMiroir))) {
+					Dire(pourquoi, cap, "ligne %u : volume `%s` : `miroir` demande un os en `_g` (`%s` n'en est pas un)", ligne,
+						 v.nom, v.os);
+					return false;
+				}
+				return true;
+			}
+
+			// Le miroir d'un NOM DE VOLUME : `_g` final -> `_d`, sinon `_d` ajoute (l'os, lui,
+			// suit la regle des os, `NomMiroir`).
+			void NomVolumeMiroir(const char *nom, char *sortie, uint32 cap) {
+				Copier(sortie, nom, cap);
+				const uint32 n = Longueur(sortie);
+				if (FinitPar(sortie, "_g")) {
+					sortie[n - 1u] = 'd';
+				} else if (n + 2u < cap) {
+					sortie[n] = '_';
+					sortie[n + 1u] = 'd';
+					sortie[n + 2u] = 0;
+				}
+			}
+
 		}  // namespace
 
 		// ============================================================
 		// IMPLEMENTATIONS
 		// ============================================================
 
-		bool NkCreatureLireScene(const char *texte, NkR32Document &doc, char *pourquoi, uint32 cap, char *avertissements,
-								 uint32 capAvertissements) {
+		// (23/12, lot 2) Le corps de l'ancienne NkCreatureLireScene, deplace ici pour
+		// servir les deux entrees : `volumes` nul = l'ancienne lecture (section refusee).
+		static bool LireSceneInterne(const char *texte, NkR32Document &doc, NkVector<NkCreatureVolume> *volumes,
+									 char *pourquoi, uint32 cap, char *avertissements, uint32 capAvertissements) {
 			doc = NkR32Document{};
+			NkVector<NkCreatureVolume> lus;
+			NkVector<uint8> miroirs;
+			NkVector<uint32> lignesVolumes;
 			doc.generateur = 2u;
 			doc.densite = 0.f;
 			// LA BANDE DE PLI PAR DEFAUT : 1,1 RAYON de part et d'autre du joint.
@@ -800,7 +915,8 @@ namespace nkentseu {
 			enum class NkSceneSection : uint8 {
 				Nk_SceneSection_Entete = 0,
 				Nk_SceneSection_Squelette,
-				Nk_SceneSection_Forme
+				Nk_SceneSection_Forme,
+				Nk_SceneSection_Volumes  ///< (lot 2) lue seulement par l'entree avec volumes
 			};
 			NkSceneSection section = NkSceneSection::Nk_SceneSection_Entete;
 			bool estVersion = false;
@@ -835,7 +951,8 @@ namespace nkentseu {
 					}
 					e.estMembre = false;
 				}
-				if (Refuse(m, ligne, pourquoi, cap)) {
+				const bool estVolume = volumes && (Egal(m, "volumes") || Egal(m, "volume"));
+				if (!estVolume && Refuse(m, ligne, pourquoi, cap)) {
 					return false;
 				}
 				if (Egal(m, "creature")) {
@@ -861,6 +978,17 @@ namespace nkentseu {
 					section = NkSceneSection::Nk_SceneSection_Squelette;
 				} else if (Egal(m, "forme")) {
 					section = NkSceneSection::Nk_SceneSection_Forme;
+				} else if (volumes && Egal(m, "volumes")) {
+					section = NkSceneSection::Nk_SceneSection_Volumes;
+				} else if (volumes && section == NkSceneSection::Nk_SceneSection_Volumes && Egal(m, "volume")) {
+					NkCreatureVolume v;
+					bool miroir = false;
+					if (!LireVolume(l, ligne, v, miroir, pourquoi, cap)) {
+						return false;
+					}
+					lus.PushBack(v);
+					miroirs.PushBack(miroir ? (uint8)1u : (uint8)0u);
+					lignesVolumes.PushBack(ligne);
 				} else if (Egal(m, "retouches") || Egal(m, "sculpt")) {
 					Avertir(avertissements, capAvertissements,
 							"ligne %u : `%s` ignore ici (la pile C3 et le sculpt se chargent a part)", ligne, m);
@@ -966,7 +1094,49 @@ namespace nkentseu {
 				Dire(pourquoi, cap, "aucun os dans le squelette");
 				return false;
 			}
+			if (volumes) {
+				// Les os sont connus (miroir des os applique) : on verifie, puis on ajoute
+				// le miroir de chaque volume qui le demande, JUSTE APRES lui.
+				volumes->Clear();
+				for (uint32 i = 0u; i < (uint32)lus.Size(); ++i) {
+					if (doc.Trouver(lus[i].os) < 0) {
+						Dire(pourquoi, cap, "ligne %u : volume `%s` : l'os `%s` n'existe pas", lignesVolumes[i], lus[i].nom,
+							 lus[i].os);
+						return false;
+					}
+					volumes->PushBack(lus[i]);
+					if (miroirs[i]) {
+						NkCreatureVolume d = lus[i];
+						NomVolumeMiroir(lus[i].nom, d.nom, sizeof(d.nom));
+						NomMiroir(lus[i].os, d.os, sizeof(d.os));
+						if (doc.Trouver(d.os) < 0) {
+							Dire(pourquoi, cap, "ligne %u : volume `%s` : l'os miroir `%s` n'existe pas", lignesVolumes[i],
+								 lus[i].nom, d.os);
+							return false;
+						}
+						volumes->PushBack(d);
+					}
+				}
+				for (uint32 a = 0u; a < (uint32)volumes->Size(); ++a) {
+					for (uint32 b = a + 1u; b < (uint32)volumes->Size(); ++b) {
+						if (Egal((*volumes)[a].nom, (*volumes)[b].nom)) {
+							Dire(pourquoi, cap, "volume `%s` en double", (*volumes)[a].nom);
+							return false;
+						}
+					}
+				}
+			}
 			return true;
+		}
+
+		bool NkCreatureLireScene(const char *texte, NkR32Document &doc, char *pourquoi, uint32 cap, char *avertissements,
+								 uint32 capAvertissements) {
+			return LireSceneInterne(texte, doc, nullptr, pourquoi, cap, avertissements, capAvertissements);
+		}
+
+		bool NkCreatureLireScene(const char *texte, NkR32Document &doc, NkVector<NkCreatureVolume> &volumes,
+								 char *pourquoi, uint32 cap, char *avertissements, uint32 capAvertissements) {
+			return LireSceneInterne(texte, doc, &volumes, pourquoi, cap, avertissements, capAvertissements);
 		}
 
 	}  // namespace renderer

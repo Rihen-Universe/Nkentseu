@@ -1,0 +1,581 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
+// NkCreatureVolumes.cpp — les muscles M1 posés sur la peau G2a (voir l'en-tête)
+// =============================================================================
+
+#include "NKRenderer/Mesh/NkCreatureVolumes.h"
+#include "NKRenderer/Mesh/NkEditMesh.h"
+#include "NKMath/NkFunctions.h"
+#include "NKCore/Text/NkSnprintf.h"
+#include "NKPlatform/NkEnv.h"
+
+namespace nkentseu {
+	namespace renderer {
+		namespace {
+			NkVec3f V3(float32 x, float32 y, float32 z) {
+				NkVec3f v;
+				v.x = x;
+				v.y = y;
+				v.z = z;
+				return v;
+			}
+			NkVec3f Plus(const NkVec3f &a, const NkVec3f &b) {
+				return V3(a.x + b.x, a.y + b.y, a.z + b.z);
+			}
+			NkVec3f Moins(const NkVec3f &a, const NkVec3f &b) {
+				return V3(a.x - b.x, a.y - b.y, a.z - b.z);
+			}
+			NkVec3f Fois(const NkVec3f &a, float32 k) {
+				return V3(a.x * k, a.y * k, a.z * k);
+			}
+			float32 Scal(const NkVec3f &a, const NkVec3f &b) {
+				return a.x * b.x + a.y * b.y + a.z * b.z;
+			}
+			NkVec3f Vect(const NkVec3f &a, const NkVec3f &b) {
+				return V3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+			}
+			float32 Norme(const NkVec3f &a) {
+				return math::NkSqrt(Scal(a, a));
+			}
+			NkVec3f Unitaire(const NkVec3f &a) {
+				const float32 n = Norme(a);
+				return n > 1e-20f ? Fois(a, 1.f / n) : V3(0.f, 0.f, 0.f);
+			}
+			float32 Abs(float32 x) {
+				return x < 0.f ? -x : x;
+			}
+
+			float32 Min(float32 a, float32 b) {
+				return a < b ? a : b;
+			}
+
+			/**
+			 * @brief Distance du point p a la CAPSULE de l'os b (distance a son segment moins
+			 *        le rayon de sa section au point le plus proche) ; `radiale` recoit la
+			 *        direction unitaire depuis l'axe (nulle si p est sur l'axe).
+			 */
+			float32 DistanceCapsule(const NkR32Document &doc, const NkVector<NkR32Repere> &reps, uint32 b, const NkVec3f &p,
+									NkVec3f *radiale) {
+				const NkR32Repere &ro = reps[b];
+				const NkVec3f axe = Unitaire(ro.axe);
+				float32 ax = Scal(Moins(p, ro.racine), axe);
+				ax = ax < 0.f ? 0.f : (ax > ro.longueur ? ro.longueur : ax);
+				const NkVec3f d = Moins(p, Plus(ro.racine, Fois(axe, ax)));
+				const float32 dist = Norme(d);
+				float32 dl = 0.f;
+				float32 dh = 0.f;
+				NkR32Section(doc.os[b], ro.longueur > 0.f ? ax / ro.longueur : 0.f, dl, dh);
+				if (radiale) {
+					*radiale = dist > 1e-9f ? Fois(d, 1.f / dist) : V3(0.f, 0.f, 0.f);
+				}
+				return dist - dl;
+			}
+
+			/**
+			 * (lot 9) Le rayon de la section de l'os b au point de son axe le plus proche de p
+			 * (le meme point que DistanceCapsule).
+			 */
+			float32 RayonCapsule(const NkR32Document &doc, const NkVector<NkR32Repere> &reps, uint32 b, const NkVec3f &p) {
+				const NkR32Repere &ro = reps[b];
+				const NkVec3f axe = Unitaire(ro.axe);
+				float32 ax = Scal(Moins(p, ro.racine), axe);
+				ax = ax < 0.f ? 0.f : (ax > ro.longueur ? ro.longueur : ax);
+				float32 dl = 0.f;
+				float32 dh = 0.f;
+				NkR32Section(doc.os[b], ro.longueur > 0.f ? ax / ro.longueur : 0.f, dl, dh);
+				return dl;
+			}
+
+			/**
+			 * (lot 9) La largeur du fondu de la DIRECTION de poussee, en rayons de la capsule
+			 * la plus proche : NK_G3_NORMALE_LISSE=<f> (decimal ; 0 = l'union dure du lot 2).
+			 */
+			float32 LargeurNormaleLisse(float32 parDefaut) {
+				const char *e = env::GetEnvVar("NK_G3_NORMALE_LISSE");
+				if (!e) {
+					return parDefaut;
+				}
+				float32 v = 0.f;
+				float32 echelle = 0.f;
+				for (const char *c = e; *c; ++c) {
+					if (*c == '.' || *c == ',') {
+						echelle = 1.f;
+						continue;
+					}
+					if (*c < '0' || *c > '9') {
+						break;
+					}
+					if (echelle > 0.f) {
+						echelle *= 0.1f;
+						v += echelle * (float32)(*c - '0');
+					} else {
+						v = v * 10.f + (float32)(*c - '0');
+					}
+				}
+				return v;
+			}
+
+			bool JonctionHarmonique() {
+				const char *e = env::GetEnvVar("NK_G3_JONCTION_HARMONIQUE");
+				return e && e[0] == '1';
+			}
+
+			bool MemeNom(const char *a, const char *b) {
+				uint32 i = 0u;
+				while (a[i] && a[i] == b[i]) {
+					++i;
+				}
+				return a[i] == b[i];
+			}
+
+			/**
+			 * (lot 9) Le deplacement des sommets de jonction devient la moyenne de celui de
+			 * leurs voisins (Jacobi amorti, 200 passes, deterministe) ; les autres sommets
+			 * sont le bord fixe. Un deplacement nul partout reste nul au bit pres.
+			 */
+			void LisserDeplacementsJonction(const NkR32Document &doc, const NkR32Peau &peau, NkVector<NkVec3f> &cibles) {
+				const NkEditMesh &m = peau.maillage;
+				const uint32 nv = m.VertCount();
+				const uint32 nOs = (uint32)doc.os.Size();
+				NkVector<uint32> nEnf;
+				nEnf.Resize(nOs);
+				for (uint32 o = 0u; o < nOs; ++o) {
+					nEnf[o] = 0u;
+				}
+				for (uint32 c = 0u; c < nOs; ++c) {
+					for (uint32 o = 0u; o < nOs; ++o) {
+						if (doc.os[c].parent[0] && MemeNom(doc.os[c].parent, doc.os[o].nom)) {
+							++nEnf[o];
+						}
+					}
+				}
+				NkVector<uint8> libre;
+				libre.Resize(nv);
+				uint32 nLibres = 0u;
+				for (uint32 v = 0u; v < nv; ++v) {
+					const NkR32AdresseSommet &a = peau.sommets[v];
+					libre[v] = (a.lieu == NkR32Lieu::Nk_R32Lieu_BoutFin && a.os < nOs && nEnf[a.os] >= 2u) ? 1u : 0u;
+					nLibres += libre[v];
+				}
+				if (nLibres == 0u) {
+					return;
+				}
+				// Les aretes, une fois (chaque arete d'une face ; une arete partagee compte
+				// deux fois, des deux cotes : la moyenne reste symetrique).
+				NkVector<uint32> aretes;
+				NkVector<NkEmId> fv;
+				for (uint32 f = 0u; f < m.FaceCount(); ++f) {
+					if (!m.faces[f].alive) {
+						continue;
+					}
+					m.GetFaceVerts((NkEmId)f, fv);
+					const uint32 c = (uint32)fv.Size();
+					for (uint32 k = 0u; k < c; ++k) {
+						aretes.PushBack((uint32)fv[k]);
+						aretes.PushBack((uint32)fv[(k + 1u) % c]);
+					}
+				}
+				NkVector<NkVec3f> dep;
+				NkVector<NkVec3f> somme;
+				NkVector<uint32> nb;
+				dep.Resize(nv);
+				somme.Resize(nv);
+				nb.Resize(nv);
+				for (uint32 v = 0u; v < nv; ++v) {
+					dep[v] = Moins(cibles[v], m.verts[v].pos);
+				}
+				for (uint32 it = 0u; it < 200u; ++it) {
+					for (uint32 v = 0u; v < nv; ++v) {
+						somme[v] = V3(0.f, 0.f, 0.f);
+						nb[v] = 0u;
+					}
+					for (uint32 e = 0u; e + 1u < (uint32)aretes.Size(); e += 2u) {
+						const uint32 a = aretes[e];
+						const uint32 b = aretes[e + 1u];
+						somme[a] = Plus(somme[a], dep[b]);
+						++nb[a];
+						somme[b] = Plus(somme[b], dep[a]);
+						++nb[b];
+					}
+					for (uint32 v = 0u; v < nv; ++v) {
+						if (libre[v] && nb[v]) {
+							dep[v] = Plus(Fois(dep[v], 0.5f), Fois(somme[v], 0.5f / (float32)nb[v]));
+						}
+					}
+				}
+				for (uint32 v = 0u; v < nv; ++v) {
+					if (libre[v]) {
+						cibles[v] = Plus(m.verts[v].pos, dep[v]);
+					}
+				}
+			}
+
+			uint32 MutationG3() {
+				const char *e = env::GetEnvVar("NK_G3_MUTE");
+				if (!e || e[0] < '1' || e[0] > '9') {
+					return 0u;
+				}
+				return (uint32)(e[0] - '0');
+			}
+
+			// Les refus s'ecrivent avec un format LITTERAL (jamais un format en variable).
+			void Refus(char *pourquoi, uint32 cap, const char *debut, const char *nom, const char *fin) {
+				if (pourquoi && cap) {
+					NkSnprintf(pourquoi, cap, "%s%s%s", debut, nom, fin);
+				}
+			}
+
+			/** @brief Un volume résolu : son repère monde et ses demi-axes en unités monde. */
+			struct Ellipsoide {
+					NkVec3f centre;
+					NkVec3f u0;  ///< le long de l'os
+					NkVec3f u1;  ///< vers l'avant
+					NkVec3f u2;  ///< en travers
+					float32 a0 = 1.f;
+					float32 a1 = 1.f;
+					float32 a2 = 1.f;
+					float32 k = 0.1f;
+			};
+
+			bool Resoudre(const NkR32Document &doc, const NkVector<NkR32Repere> &reps, const NkCreatureVolume &v,
+						  Ellipsoide &e, float32 &r, char *pourquoi, uint32 cap) {
+				const int32 i = doc.Trouver(v.os);
+				if (i < 0) {
+					Refus(pourquoi, cap, "volume : l'os `", v.os, "` n'existe pas");
+					return false;
+				}
+				if (v.demiAxeLong <= 0.f || v.demiAxeAvant <= 0.f || v.demiAxeTravers <= 0.f || v.fusion <= 0.f) {
+					Refus(pourquoi, cap, "volume `", v.nom, "` : demi-axes et rayon de fusion doivent etre > 0");
+					return false;
+				}
+				const NkR32Repere &rp = reps[(uint32)i];
+				float32 dl = 0.f;
+				float32 dh = 0.f;
+				NkR32Section(doc.os[(uint32)i], v.s, dl, dh);
+				r = dl;
+				const NkVec3f axe = Unitaire(rp.axe);
+				NkVec3f avant = Moins(v.avant, Fois(axe, Scal(v.avant, axe)));
+				if (Norme(avant) < 1e-6f) {
+					Refus(pourquoi, cap, "volume `", v.nom, "` : la direction avant est parallele a l'os");
+					return false;
+				}
+				avant = Unitaire(avant);
+				e.u0 = axe;
+				e.u1 = avant;
+				e.u2 = Vect(axe, avant);
+				// Contre-epreuve 5 (survie R32) : une longueur FIGEE (0,35, celle de la cuisse
+				// du banc) au lieu de celle de l'os : le muscle ne suit plus l'os allonge.
+				const float32 longueur = (MutationG3() == 5u) ? 0.35f : rp.longueur;
+				e.centre = Plus(Plus(rp.racine, Fois(axe, v.s * longueur)), Fois(avant, v.decalageAvant * r));
+				e.a0 = v.demiAxeLong * longueur;
+				e.a1 = v.demiAxeAvant * r;
+				e.a2 = v.demiAxeTravers * r;
+				e.k = v.fusion * r * (MutationG3() == 3u ? 10.f : 1.f);
+				return true;
+			}
+
+			/** @brief Distance signée approchée (borne d'Inigo Quilez) du point p à l'ellipsoïde e. */
+			float32 Distance(const Ellipsoide &e, const NkVec3f &p) {
+				const NkVec3f d = Moins(p, e.centre);
+				const float32 x = Scal(d, e.u0);
+				const float32 y = Scal(d, e.u1);
+				const float32 z = Scal(d, e.u2);
+				const float32 x0 = x / e.a0, y0 = y / e.a1, z0 = z / e.a2;
+				const float32 x1 = x / (e.a0 * e.a0), y1 = y / (e.a1 * e.a1), z1 = z / (e.a2 * e.a2);
+				const float32 k0 = math::NkSqrt(x0 * x0 + y0 * y0 + z0 * z0);
+				const float32 k1 = math::NkSqrt(x1 * x1 + y1 * y1 + z1 * z1);
+				if (k1 < 1e-20f) {
+					const float32 m = e.a0 < e.a1 ? (e.a0 < e.a2 ? e.a0 : e.a2) : (e.a1 < e.a2 ? e.a1 : e.a2);
+					return -m;
+				}
+				return k0 * (k0 - 1.f) / k1;
+			}
+
+			/** @brief Le champ le long de la normale : t est la distance a la peau d'origine. */
+			float32 Champ(const NkVector<Ellipsoide> &es, const NkVec3f &p, const NkVec3f &n, float32 t) {
+				const NkVec3f x = Plus(p, Fois(n, t));
+				float32 f = t;
+				// (lot 3, details de la tete) L'union lisse n'est pas associative : pliee
+				// dans l'ordre de la liste, deux volumes miroirs PROCHES (orbites, oreilles
+				// sur le meme os `tete`) donnaient un ecart de symetrie de 1,6e-5 et 1,6e-4
+				// (le sommet miroir voit orbite_d avant orbite_g). Les distances sont donc
+				// TRIEES avant le pliage : le resultat ne depend plus que de l'ensemble des
+				// valeurs. Contre-epreuve : NK_G3_MUTE=7 (ordre de la liste, ci-dessous).
+				static const uint32 muteChamp = MutationG3();
+				const uint32 nb = (uint32)es.Size();
+				if (nb <= 32u && muteChamp != 7u) {
+					float32 d[32];
+					float32 kk[32];
+					for (uint32 i = 0u; i < nb; ++i) {
+						const float32 di = Distance(es[i], x);
+						const float32 ki = es[i].k;
+						uint32 j = i;
+						while (j > 0u && (d[j - 1u] > di || (d[j - 1u] == di && kk[j - 1u] > ki))) {
+							d[j] = d[j - 1u];
+							kk[j] = kk[j - 1u];
+							--j;
+						}
+						d[j] = di;
+						kk[j] = ki;
+					}
+					for (uint32 i = 0u; i < nb; ++i) {
+						f = NkCreatureUnionLisse(f, d[i], kk[i]);
+					}
+					return f;
+				}
+				// Ancien pliage, dans l'ordre de la liste (au-dela de 32 volumes, ou MUTE=7).
+				for (uint32 i = 0u; i < nb; ++i) {
+					f = NkCreatureUnionLisse(f, Distance(es[i], x), es[i].k);
+				}
+				return f;
+			}
+		} // namespace
+
+		float32 NkCreatureUnionLisse(float32 a, float32 b, float32 k) {
+			const float32 ecart = Abs(a - b);
+			const float32 h = ecart < k ? (k - ecart) / k : 0.f;
+			const float32 m = a < b ? a : b;
+			return m - h * h * k * 0.25f;
+		}
+
+		bool NkCreatureDistanceVolume(const NkR32Document &doc, const NkCreatureVolume &v, const NkVec3f &p,
+									  float32 &distance, float32 &rayonSection) {
+			NkVector<NkR32Repere> reps;
+			char pq[256];
+			if (!NkR32CalculerReperes(doc, reps, pq, sizeof(pq))) {
+				return false;
+			}
+			Ellipsoide e;
+			if (!Resoudre(doc, reps, v, e, rayonSection, pq, sizeof(pq))) {
+				return false;
+			}
+			distance = Distance(e, p);
+			return true;
+		}
+
+		bool NkCreatureRepereVolume(const NkR32Document &doc, const NkCreatureVolume &v, NkVec3f &centre,
+									NkVec3f axes[3], float32 demiAxes[3]) {
+			NkVector<NkR32Repere> reps;
+			char pq[256];
+			if (!NkR32CalculerReperes(doc, reps, pq, sizeof(pq))) {
+				return false;
+			}
+			Ellipsoide e;
+			float32 r = 0.f;
+			if (!Resoudre(doc, reps, v, e, r, pq, sizeof(pq))) {
+				return false;
+			}
+			centre = e.centre;
+			axes[0] = e.u0;
+			axes[1] = e.u1;
+			axes[2] = e.u2;
+			demiAxes[0] = e.a0;
+			demiAxes[1] = e.a1;
+			demiAxes[2] = e.a2;
+			return true;
+		}
+
+		bool NkCreaturePoserVolumes(const NkR32Document &doc, NkR32Peau &peau, const NkCreatureVolume *volumes,
+									uint32 nombre, NkCreatureVolumesRapport &rapport, char *pourquoi, uint32 cap) {
+			rapport = NkCreatureVolumesRapport();
+			NkVector<NkR32Repere> reps;
+			if (!NkR32CalculerReperes(doc, reps, pourquoi, cap)) {
+				return false;
+			}
+			NkVector<Ellipsoide> es;
+			for (uint32 i = 0u; i < nombre; ++i) {
+				Ellipsoide e;
+				float32 r = 0.f;
+				if (!Resoudre(doc, reps, volumes[i], e, r, pourquoi, cap)) {
+					return false;
+				}
+				es.PushBack(e);
+			}
+			const uint32 mute = MutationG3();
+			// (lot 9) la largeur du fondu de la direction (voir plus bas) ; 0 = l'union dure.
+			const float32 fLisse = LargeurNormaleLisse(0.f);
+			if (mute == 1u || nombre == 0u) {
+				return true;  // contre-epreuve 1 : le volume est ignore
+			}
+			NkEditMesh &m = peau.maillage;
+			const uint32 nv = m.VertCount();
+			if ((uint32)peau.sommets.Size() != nv) {
+				Refus(pourquoi, cap, "volumes : la peau n'a pas l'adresse de ses sommets (G1 ou plus) ", "", "");
+				return false;
+			}
+			// Normales SORTANTES aux sommets, calculees AVANT tout deplacement (ordre
+			// indifferent, donc deterministe). Convention des tubes G1 : la normale de
+			// la main droite pointe vers l'INTERIEUR ; la sortante est son oppose.
+			NkVector<NkVec3f> normales;
+			normales.Resize(nv);
+			for (uint32 v = 0u; v < nv; ++v) {
+				normales[v] = V3(0.f, 0.f, 0.f);
+			}
+			NkVector<NkEmId> fv;
+			for (uint32 f = 0u; f < m.FaceCount(); ++f) {
+				if (!m.faces[f].alive) {
+					continue;
+				}
+				m.GetFaceVerts((NkEmId)f, fv);
+				NkVec3f nf = V3(0.f, 0.f, 0.f);
+				const uint32 c = (uint32)fv.Size();
+				for (uint32 k = 0u; k < c; ++k) {
+					const NkVec3f a = m.verts[fv[k]].pos;
+					const NkVec3f b = m.verts[fv[(k + 1u) % c]].pos;
+					nf.x += (a.y - b.y) * (a.z + b.z);
+					nf.y += (a.z - b.z) * (a.x + b.x);
+					nf.z += (a.x - b.x) * (a.y + b.y);
+				}
+				for (uint32 k = 0u; k < c; ++k) {
+					normales[fv[k]] = Moins(normales[fv[k]], nf);
+				}
+			}
+			NkVector<NkVec3f> cibles;
+			cibles.Resize(nv);
+			for (uint32 v = 0u; v < nv; ++v) {
+				const NkVec3f p = m.verts[v].pos;
+				cibles[v] = p;
+				// (lot 2, 23/12) LA DIRECTION : radiale depuis l'os du sommet (le gradient
+				// de la capsule de l'os, c'est-a-dire la normale de la peau implicite du
+				// §5.9), et non plus la moyenne des normales de faces.
+				// POURQUOI : la moyenne des faces depend des LIAISONS, et un pont G2a entre
+				// un anneau de M = 12 (un sommet sur le plan median) et le bord d'une face de
+				// cube 3 x 3 (aucun sommet sur le plan median) est decale d'un demi-pas :
+				// les positions sont symetriques, les liaisons ne le sont pas. Mesure : la
+				// normale du sommet median du cou avait x = 0,037 ; le muscle du cou seul
+				// rompait la symetrie (ecart 0,006). La direction radiale ne lit que les
+				// positions et le squelette : symetrique par construction.
+				// L'ancienne ligne, gardee : `const NkVec3f n = Unitaire(normales[v]);`
+				// (la moyenne des faces reste le repli d'un sommet pose SUR l'axe).
+				// (lot 2, deuxieme essai) Radiale depuis l'os de l'ADRESSE : fausse pres
+				// d'une jonction. Les sommets du cube sont adresses au PARENT (s = 1) ; ceux
+				// de la face arriere du cube du cou partaient vers l'arriere, le long de la
+				// colonne, et traversaient le ventre de bout en bout (0,34 de deplacement,
+				// 48 auto-intersections). Gardee en commentaire :
+				//   radiale = p - (racine + axe * clamp(<p - racine, axe>, 0, L)) de l'os de l'adresse.
+				// RETENUE : la normale de l'UNION DES CAPSULES (le gradient du champ des os) :
+				// l'os dont la capsule est la plus proche (distance a l'axe moins le rayon de
+				// sa section), et la radiale depuis son axe. A egalite (1e-6), les radiales
+				// se moyennent : un sommet median a egale distance des deux epaules garde
+				// une direction mediane.
+				// (lot 9) L'UNION DURE change de capsule d'un sommet a son voisin : au garrot,
+				// les sommets du cube passent de la capsule du cou a celle de colonne.1 et
+				// partent dans des directions qui different d'un coup (le muscle du ventre
+				// seul y plie la peau a 68,8 deg, 52,1 sans muscle). Le FONDU : chaque
+				// capsule pese (1 - (d - dmin) / k)^2, k = fLisse x le rayon de la plus
+				// proche ; la direction varie continument (le gradient d'une union lisse).
+				// fLisse = 0 (le defaut) : l'union dure (ci-dessous, gardee). MESURE (lot 9) :
+				// garrot muscle 77,4 -> 72,9 (f 0,5) et 70,9 (f 1), cible 52,6 non tenue, et
+				// 1 a 2 rouges neufs (pli-90 QD) : le levier reste ETEINT.
+				NkVec3f n = Unitaire(normales[v]);
+				{
+					float32 meilleure = 1e30f;
+					uint32 bProche = 0u;
+					for (uint32 b = 0u; b < (uint32)reps.Size(); ++b) {
+						const float32 db = DistanceCapsule(doc, reps, b, p, nullptr);
+						if (db < meilleure) {
+							meilleure = db;
+							bProche = b;
+						}
+					}
+					const float32 kLisse = fLisse * RayonCapsule(doc, reps, bProche, p);
+					NkVec3f somme = V3(0.f, 0.f, 0.f);
+					for (uint32 b = 0u; b < (uint32)reps.Size(); ++b) {
+						NkVec3f radiale;
+						const float32 db = DistanceCapsule(doc, reps, b, p, &radiale);
+						if (kLisse > 0.f) {
+							const float32 u = 1.f - (db - meilleure) / kLisse;
+							if (u > 0.f) {
+								somme = Plus(somme, Fois(radiale, u * u));
+							}
+							continue;
+						}
+						// L'union dure (lot 2) : les seules capsules a egalite (1e-6).
+						if (db <= meilleure + 1e-6f) {
+							somme = Plus(somme, radiale);
+						}
+					}
+					if (Norme(somme) > 1e-6f) {
+						n = Unitaire(somme);
+					}
+				}
+				if (mute == 2u) {
+					// Contre-epreuve 2 : au point le plus proche de l'ellipsoide, sans union lisse.
+					for (uint32 i = 0u; i < (uint32)es.Size(); ++i) {
+						const float32 g = Distance(es[i], cibles[v]);
+						if (g >= 0.f) {
+							continue;
+						}
+						const float32 h = 1e-4f * es[i].a1;
+						const NkVec3f q = cibles[v];
+						const NkVec3f grad = Unitaire(V3(Distance(es[i], Plus(q, V3(h, 0.f, 0.f))) - Distance(es[i], Moins(q, V3(h, 0.f, 0.f))),
+														 Distance(es[i], Plus(q, V3(0.f, h, 0.f))) - Distance(es[i], Moins(q, V3(0.f, h, 0.f))),
+														 Distance(es[i], Plus(q, V3(0.f, 0.f, h))) - Distance(es[i], Moins(q, V3(0.f, 0.f, h)))));
+						cibles[v] = Moins(q, Fois(grad, g));
+					}
+					continue;
+				}
+				if (Champ(es, p, n, 0.f) >= 0.f) {
+					continue;  // hors de portee de tout volume : le sommet ne bouge pas
+				}
+				// Le champ est <= 0 en t = 0 ; on cherche une borne ou il est > 0, puis on
+				// coupe en deux (40 pas, deterministe, sans derivee).
+				float32 haut = 0.f;
+				// L'ancienne borne de depart (inutile depuis la marche, voir ci-dessous) :
+				//   haut = max sur les volumes de (2 x plus grand demi-axe + k).
+				// (lot 2) LA PREMIERE sortie, pas une sortie : la dichotomie entre 0 et une
+				// borne lointaine trouvait la DERNIERE racine quand le rayon traversait
+				// plusieurs volumes (un sommet de la hanche est parti de 1,3 vers le cou).
+				// On avance par petits pas (le quart du plus petit rayon de fusion ou
+				// demi-axe) jusqu'au premier champ positif, puis on coupe en deux.
+				// Gardee en commentaire, l'ancienne borne : doubler `haut` tant que le champ
+				// y est <= 0 (8 fois au plus), puis couper [0, haut] en deux.
+				float32 pasMarche = 1e30f;
+				for (uint32 i = 0u; i < (uint32)es.Size(); ++i) {
+					pasMarche = Min(pasMarche, Min(es[i].k, Min(es[i].a0, Min(es[i].a1, es[i].a2))));
+				}
+				pasMarche *= 0.25f;
+				float32 bas = 0.f;
+				uint32 pas = 0u;
+				while (Champ(es, p, n, bas + pasMarche) <= 0.f && pas < 4096u) {
+					bas += pasMarche;
+					++pas;
+				}
+				haut = bas + pasMarche;
+				for (uint32 it = 0u; it < 40u; ++it) {
+					const float32 mil = 0.5f * (bas + haut);
+					if (Champ(es, p, n, mil) <= 0.f) {
+						bas = mil;
+					} else {
+						haut = mil;
+					}
+				}
+				cibles[v] = Plus(p, Fois(n, haut));
+			}
+			// (lot 9) LES MUSCLES SUR LE CUBE. Mesure : le muscle du ventre (colonne.1, s
+			// 0,6) finit dans le cube du garrot ; les sommets du cube, gros quads, suivent
+			// le bout de l'ellipsoide et la peau plie a 68,8 deg (52,1 sans muscle, 77,4 avec
+			// tous). Le deplacement des sommets de JONCTION (bout d'un os porteur de deux
+			// enfants ou plus : le cube et le milieu des ponts) devient HARMONIQUE : la
+			// moyenne de ses voisins, les autres sommets (tubes, anneaux) gardent le leur.
+			// Levier de mesure NK_G3_JONCTION_HARMONIQUE=1 ; contre-epreuve NK_G3_MUTE=8.
+			// MESURE (lot 9) : garrot muscle 77,4 -> 58,1 (cible 52,6 non tenue) et 9 rouges
+			// neufs (fidelite aux volumes : residu 0,10 / 0,20 / 0,33 r, cible 0,02 ; rien
+			// hors de la zone ; survie R32) : la fidelite veut les sommets du cube SUR le
+			// muscle, et c'est la que la peau plie. Le levier reste ETEINT.
+			if (mute != 8u && JonctionHarmonique()) {
+				LisserDeplacementsJonction(doc, peau, cibles);
+			}
+			for (uint32 v = 0u; v < nv; ++v) {
+				const float32 d = Norme(Moins(cibles[v], m.verts[v].pos));
+				if (d > 0.f) {
+					++rapport.sommetsDeplaces;
+					rapport.deplacementMax = d > rapport.deplacementMax ? d : rapport.deplacementMax;
+				}
+				m.verts[v].pos = cibles[v];
+			}
+			return true;
+		}
+
+	} // namespace renderer
+} // namespace nkentseu

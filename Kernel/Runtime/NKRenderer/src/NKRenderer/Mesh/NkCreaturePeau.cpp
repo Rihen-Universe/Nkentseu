@@ -13,6 +13,11 @@
 // Header correspondant (TOUJOURS EN PREMIER)
 #include "NKRenderer/Mesh/NkCreaturePeau.h"
 
+// Les variables d'environnement maison (la mutation NK_G2A_MUTE, G2a)
+#include "NKPlatform/NkEnv.h"
+// (lot 6) la racine carree en double du raccord fondu
+#include "NKMath/NkFunctions.h"
+
 // Standard library
 #include <cmath>
 #include <cstdarg>
@@ -39,6 +44,73 @@ namespace nkentseu {
 
 			bool Egal(const char *a, const char *b) {
 				return a && b && std::strcmp(a, b) == 0;
+			}
+
+			// MUTATIONS VIVANTES de G2a (23/12) : le banc NKCreatureHarness doit rougir
+			// sous CHACUNE (la contre-epreuve, dans le meme binaire) :
+			//   NK_G2A_MUTE=1  le premier pont de la premiere jonction n'est pas pose ;
+			//   NK_G2A_MUTE=2  le bord d'une face n'est ni remis dans le sens de
+			//                  l'anneau ni decale (pont vrille) ;
+			//   NK_G2A_MUTE=3  le capuchon reprend le sens du 29/09 (a l'envers du tube) ;
+			//   NK_G2A_MUTE=4  l'anneau ponte a un cube se dit boucle de pli (poles du
+			//                  cube a 1 arete d'un pli) ;
+			//   NK_G2A_MUTE=5  (lot 3) le cube d'une jonction mediane n'est pas tourne de
+			//                  45 degres (ponts chiraux, symetrie des liaisons rouge) ;
+			//   NK_G2A_MUTE=6  (lot 3) les jonctions restent brutes : ni le bord des faces
+			//                  d'enfant tourne vers l'enfant, ni le lissage (facettes).
+			//   NK_G2A_MUTE=7  (lot 4) le premier anneau d'un enfant sort a un demi-pas
+			//                  (l'ancien ecart : virage de l'aisselle en moins d'un pas).
+			//   NK_G2A_MUTE=8  (lot 4) le pont garde une seule bande (pas d'anneau
+			//                  intermediaire : 3 sommets pour tourner de 90 degres).
+			//   NK_G2A_MUTE=9  (lot 8) l'ANCIEN cube (celui du lot 7) quels que soient les
+			//                  leviers de mesure du lot 8 : la reference du banc.
+			// (lot 5) LE LEVIER DES 75 % (essai, ETEINT par defaut) : NK_G2A_SORTIE_75=1. Un
+			// MEMBRE (branche a plus de 45 deg de l'axe du parent) peut sortir de sa jonction
+			// jusqu'a 75 % de son os (au lieu de 60 %), son premier anneau a 1,5 pas (au lieu
+			// d'un). MESURE (17:14), criteres non tenus, le defaut ne change pas : pli
+			// quadrupede 54,0 (52,1 sans levier), lezard 42,6 (49,6), muscle 82,3 (77,4),
+			// oreilles 71,7 (63,9) ; a 2 pas et plus, l'epaule ou la hanche (0,34) est
+			// refusee (arcs des joints, ou 75 %). Sur TOUS les enfants a 1,5 pas : la survie
+			// R32 du ventre rougit (0,021).
+			bool LevierSortie75() {
+				const char *e = env::GetEnvVar("NK_G2A_SORTIE_75");
+				return e && e[0] == '1';
+			}
+
+			// (lot 6) LE RACCORD FONDU (essai, ETEINT par defaut) : NK_G2A_RACCORD=<f>, le
+			// rayon de raccord k = f x le rayon du plus fin des enfants de la jonction.
+			// Absent ou 0 : rien ne bouge (le lot 5 au bit pres). Lu en decimal simple.
+			float32 FacteurRaccord() {
+				const char *e = env::GetEnvVar("NK_G2A_RACCORD");
+				if (!e) {
+					return 0.f;
+				}
+				float32 v = 0.f;
+				float32 echelle = 0.f;
+				for (const char *c = e; *c; ++c) {
+					if (*c == '.' || *c == ',') {
+						echelle = 1.f;
+						continue;
+					}
+					if (*c < '0' || *c > '9') {
+						break;
+					}
+					if (echelle > 0.f) {
+						echelle *= 0.1f;
+						v += echelle * (float32)(*c - '0');
+					} else {
+						v = v * 10.f + (float32)(*c - '0');
+					}
+				}
+				return v;
+			}
+
+			uint32 MutationG2a() {
+				const char *e = env::GetEnvVar("NK_G2A_MUTE");
+				if (!e || e[0] < '1' || e[0] > '9') {
+					return 0u;
+				}
+				return (uint32)(e[0] - '0');
 			}
 
 			NkVec3f V3(float32 x, float32 y, float32 z) {
@@ -79,6 +151,130 @@ namespace nkentseu {
 					return V3(0.f, 0.f, 0.f);
 				}
 				return Fois(a, 1.f / n);
+			}
+
+			// (lot 6) Le raccord fondu, calcule en DOUBLE : en float32, le gradient par
+			// differences centrees portait un bruit de 1e-4 qui, sur un pas de Newton de
+			// 0,02, cassait la symetrie G/D (1,4e-5 a 6e-5 mesures, cible 1e-6).
+			struct D3 {
+					float64 x = 0.0;
+					float64 y = 0.0;
+					float64 z = 0.0;
+			};
+			D3 Dd(float64 x, float64 y, float64 z) {
+				D3 v;
+				v.x = x;
+				v.y = y;
+				v.z = z;
+				return v;
+			}
+			D3 Dd(const NkVec3f &a) {
+				return Dd((float64)a.x, (float64)a.y, (float64)a.z);
+			}
+			D3 DPlus(const D3 &a, const D3 &b) {
+				return Dd(a.x + b.x, a.y + b.y, a.z + b.z);
+			}
+			D3 DMoins(const D3 &a, const D3 &b) {
+				return Dd(a.x - b.x, a.y - b.y, a.z - b.z);
+			}
+			D3 DFois(const D3 &a, float64 k) {
+				return Dd(a.x * k, a.y * k, a.z * k);
+			}
+			float64 DScal(const D3 &a, const D3 &b) {
+				return a.x * b.x + a.y * b.y + a.z * b.z;
+			}
+			float64 DNorme(const D3 &a) {
+				return math::NkSqrt(DScal(a, a));
+			}
+
+			// La distance signee (approchee) au TUBE d'un os : section elliptique de
+			// NkR32Section au point le plus proche de l'axe, bouts arrondis ; le rayon dans
+			// la direction (u, v) est celui de l'ellipse.
+			float64 DistanceTubeRaccord(const NkR32Document &doc, const NkVector<NkR32Repere> &reps, uint32 b,
+										const D3 &p) {
+				const NkR32Repere &r = reps[b];
+				const D3 axe = Dd(Unitaire(r.axe));
+				const D3 racine = Dd(r.racine);
+				const float64 L = (float64)r.longueur;
+				float64 t = DScal(DMoins(p, racine), axe);
+				t = t < 0.0 ? 0.0 : (t > L ? L : t);
+				const D3 q = DMoins(p, DPlus(racine, DFois(axe, t)));
+				float32 A = 0.f;
+				float32 B = 0.f;
+				NkR32Section(doc.os[b], L > 0.0 ? (float32)(t / L) : 0.f, A, B);
+				const float64 a = A > 1e-6f ? (float64)A : 1e-6;
+				const float64 bb = B > 1e-6f ? (float64)B : 1e-6;
+				const float64 u = DScal(q, Dd(r.e1));
+				const float64 v = DScal(q, Dd(r.e2));
+				const float64 rho = math::NkSqrt(u * u + v * v);
+				float64 rEff = a < bb ? a : bb;
+				if (rho > 1e-12) {
+					const float64 cu = u / (rho * a);
+					const float64 cv = v / (rho * bb);
+					rEff = 1.0 / math::NkSqrt(cu * cu + cv * cv);
+				}
+				return DNorme(q) - rEff;
+			}
+
+			/** @brief Une jonction pour le raccord : l'os porteur, ses enfants, la boule du cube. */
+			struct JonctionRaccord {
+					uint32 os[8] = {0u};
+					uint32 n = 0u;
+					D3 centre;
+					float64 R = 0.0;
+					float64 k = 0.0;
+			};
+
+			/**
+			 * @brief Le champ de la jonction : union LISSE (smin polynomial, rayon k) de la
+			 *        boule du cube et des tubes de l'os porteur et de ses enfants. Les
+			 *        distances sont TRIEES avant le pli (l'union lisse n'est pas
+			 *        associative : la symetrie G/D en depend, voir NkCreatureVolumes).
+			 *        `melange` rend le facteur h des deux plus petites distances (1 au
+			 *        creux, 0 la ou l'union lisse egale l'union dure).
+			 */
+			float64 ChampRaccord(const NkR32Document &doc, const NkVector<NkR32Repere> &reps, const JonctionRaccord &j,
+								 const D3 &p, float64 *melange) {
+				float64 d[9];
+				uint32 n = 0u;
+				// ESSAYE ET RETIRE (lot 7, 23/12) : sans la boule (les tubes seuls, union ronde) ; pli
+				// quadrupede / lezard / muscle / oreilles et volume du quadrupede : f = 1 ->
+				// 46,2 / 33,6 / 68,5 / 61,9, x 1,043 ; f = 2 -> 38,0 / 42,6 / 41,4 / 44,6, x 1,197.
+				d[n++] = DNorme(DMoins(p, j.centre)) - j.R;
+				for (uint32 i = 0u; i < j.n; ++i) {
+					d[n++] = DistanceTubeRaccord(doc, reps, j.os[i], p);
+				}
+				for (uint32 i = 1u; i < n; ++i) {
+					const float64 x = d[i];
+					uint32 m = i;
+					while (m > 0u && d[m - 1u] > x) {
+						d[m] = d[m - 1u];
+						--m;
+					}
+					d[m] = x;
+				}
+				// (lot 7, 23/12) LE VOLUME (critere `raccord-volume`, cible x 0,98 a 1,02) :
+				// a f = 2, x 1,354 (quadrupede), x 1,215 (lezard), x 1,257 (muscle), x 1,368
+				// (oreilles) ; a f = 0,1 deja x 1,077 : le cube projete sur la boule de 1,25 h
+				// regonfle ce que le lissage de Taubin avait resserre, puis le conge ajoute.
+				// ESSAYE ET RETIRE : l'UNION RONDE (conge de rayon k dans les creux seulement,
+				// min(a, b) des qu'une distance depasse k) a la place de l'union lisse :
+				// volume x 1,161 a f = 1, x 1,402 a f = 2 (le conge de rayon k entre la boule
+				// et un tube fin ajoute plus encore) ; plis f = 2 : 33,1 / 27,2 / 40,7 / 46,7,
+				// tubes du muscle 58,2. Le code : melange h = (k - max(d0+, d1+)) / k et
+				//   u0 = max(k - acc, 0) ; u1 = max(k - d[i], 0) ;
+				//   acc = max(min(acc, d[i]), k) - racine(u0 * u0 + u1 * u1).
+				if (melange) {
+					const float64 h = j.k > 0.0 ? (j.k - (d[1] - d[0])) / j.k : 0.0;
+					*melange = h > 0.0 ? h : 0.0;
+				}
+				float64 acc = d[0];
+				for (uint32 i = 1u; i < n; ++i) {
+					const float64 ecart = acc > d[i] ? acc - d[i] : d[i] - acc;
+					const float64 h = j.k > ecart ? (j.k - ecart) / j.k : 0.0;
+					acc = (acc < d[i] ? acc : d[i]) - h * h * j.k * 0.25;
+				}
+				return acc;
 			}
 
 			// Un anneau de la chaine : l'os qui le porte, son s, et sa nature.
@@ -153,6 +349,159 @@ namespace nkentseu {
 				adresses.PushBack(adr);
 			}
 
+			// (lot 3) Poids du champ de rotation des jonctions G2a, en fonction du
+			// cosinus entre la direction et la normale d'une face : 1 sur toute la face
+			// (arc <= 54.74 deg, le coin du cube), puis lineaire en arc jusqu'a 0 a 120 deg.
+			// (lot 8, voie b) La forme du champ : la fin de la decroissance (a1, 120 deg
+			// jusqu'au lot 7) et son profil (lineaire jusqu'au lot 7, ou lisse : sans
+			// cassure de pente a 54,74 deg ni a a1). Leviers de mesure : NK_G2A_ARC1=<deg>,
+			// NK_G2A_ARC_LISSE=1. MESURE (lot 8, 23/12), plis garrot quadrupede / lezard /
+			// muscle / nuque, cibles 35,3 / 27,6 / 52,6 / 35,3 ; lot 7 : 52,1 / 49,6 / 77,4 /
+			// 63,9. Arc 150 : 45,7 / 49,6 / 74,3 / 63,2 ; 165 : 42,1 / 49,6 / 73,6 / 63,0 ;
+			// 180 : 39,5 / 49,6 / 73,5 / 62,9 (volume x 0,998 a 1,010 ; hanches 39,9 et 48,2
+			// au lieu de 38,8 et 43,9) ; lisse : 51,9 / 49,7 / 77,3 / 65,3 ; 180 lisse : 41,0 /
+			// 49,5 / 73,9 / 62,0. La meilleure des deux voies, mais AUCUNE cible tenue : le
+			// defaut reste celui du lot 7 (120 deg, lineaire).
+			struct ArcG2a {
+				float32 a1;
+				bool lisse;
+			};
+
+			float32 DecimalEnv(const char *nom, float32 parDefaut) {
+				const char *e = env::GetEnvVar(nom);
+				if (!e || e[0] < '0' || e[0] > '9') {
+					return parDefaut;
+				}
+				float32 v = 0.f;
+				for (const char *c = e; *c >= '0' && *c <= '9'; ++c) {
+					v = v * 10.f + (float32)(*c - '0');
+				}
+				return v;
+			}
+
+			ArcG2a LireArcG2a(uint32 mute) {
+				ArcG2a a;
+				a.a1 = 2.0943951f;  // 120 deg
+				a.lisse = false;
+				if (mute == 9u) {
+					return a;
+				}
+				a.a1 = DecimalEnv("NK_G2A_ARC1", 120.f) * 0.017453293f;
+				const char *l = env::GetEnvVar("NK_G2A_ARC_LISSE");
+				a.lisse = l && l[0] == '1';
+				return a;
+			}
+
+			// (lot 8, voie a) Le nombre de bandes du pont entre l'anneau 0 d'un enfant et
+			// le bord de sa face : 2 au lot 4 (NK_G2A_MUTE=8 : 1). Levier de mesure :
+			// NK_G2A_BANDES=<1..9>. MESURE (lot 8, 23/12), memes plis que l'arc : K = 3 :
+			// 58,5 / 39,8 / 72,5 / 85,8 (volume x 0,997 a 0,999, +1 rouge regularite) ; K = 4 :
+			// 61,9 / 42,0 / 61,5 / 97,6 (+11 rouges regularite) ; K = 6 : auto-intersections.
+			// K = 3 avec l'arc 180 : 46,2 / 41,8 / 66,1 / 87,2. Aucune cible tenue : 2 bandes.
+			uint32 BandesPontG2a(uint32 mute) {
+				if (mute == 8u) {
+					return 1u;
+				}
+				if (mute == 9u) {
+					return 2u;
+				}
+				const char *e = env::GetEnvVar("NK_G2A_BANDES");
+				if (e && e[0] >= '1' && e[0] <= '9') {
+					return (uint32)(e[0] - '0');
+				}
+				return 2u;
+			}
+
+			// (lot 9, cause 2) LE PONT DE HERMITE : les anneaux intermediaires du pont sur une
+			// Bezier CUBIQUE dont la tangente en A est celle du tube et la tangente en B celle
+			// de la sphere du cube (et non plus une quadratique qui arrive en B en radial).
+			// Levier de mesure NK_G2A_PONT_HERMITE=1 (NK_G2A_MUTE=9 l'eteint). MESURE (lot 9) :
+			// anneau 0 du lezard 49,6 -> 58,0 (K = 2) et 48,2 (K = 3, volume x 1,03, 3 rouges
+			// regularite) : le pont n'est pas la cause, le levier reste ETEINT.
+			bool PontHermite(uint32 mute) {
+				if (mute == 9u) {
+					return false;
+				}
+				const char *e = env::GetEnvVar("NK_G2A_PONT_HERMITE");
+				return e && e[0] == '1';
+			}
+
+			// (lot 10) LA GREFFE : un petit enfant pousse depuis les faces du parent au lieu
+			// d'avoir sa face de cube. NK_G2A_GREFFE=1 : les LAMES (oreille) ; =2 : les lames et
+			// les membres. NK_G2A_MUTE=9 : l'ancienne jonction en cube.
+			// MESURE (lot 10, cibles : nuque 35,3, garrot 35,3, lezard 27,6 ; defaut 63,9 / 52,1 /
+			// 49,6, 4 rouges sur 275) : greffe 1, rectangle 4 x 2 : nuque 91,8, 5 rouges (poles
+			// pres des plis), planche : des faces en lame sur le crane, un pli net au pied de
+			// l'oreille ; carre 3 x 3 : 82,6 mais 9 rouges (les deux pieces se recouvrent) ; 5 x 1 :
+			// 157,2, 6 rouges ; 1 bande : le pli passe dans les tubes (122,3) ; 5 bandes : 101,6.
+			// Greffe 2 (membres) : 24 rouges, lezard 126,2, volume x 0,95. Aucune cible atteinte :
+			// le levier reste ETEINT, le defaut reste le cube du lot 7.
+			uint32 NiveauGreffe(uint32 mute) {
+				if (mute == 9u) {
+					return 0u;
+				}
+				const char *e = env::GetEnvVar("NK_G2A_GREFFE");
+				if (!e || e[0] < '1' || e[0] > '2') {
+					return 0u;
+				}
+				return (uint32)(e[0] - '0');
+			}
+
+			// Une LAME : une section plus de deux fois plus large que haute quelque part sur l'os.
+			bool EstLame(const NkR32Os &o) {
+				for (uint32 i = 0u; i <= 4u; ++i) {
+					float32 a = 0.f;
+					float32 b = 0.f;
+					NkR32Section(o, 0.25f * (float32)i, a, b);
+					const float32 g = a > b ? a : b;
+					const float32 pe = a > b ? b : a;
+					if (pe > 0.f && g > 2.f * pe) {
+						return true;
+					}
+				}
+				return false;
+			}
+
+			bool AnneauZeroRond(uint32 mute) {
+				if (mute == 9u) {
+					return false;
+				}
+				const char *e = env::GetEnvVar("NK_G2A_ANNEAU0_ROND");
+				return e && e[0] >= '1' && e[0] <= '9';
+			}
+
+			float32 PartAnneauZeroRond() {
+				const char *e = env::GetEnvVar("NK_G2A_ANNEAU0_ROND");
+				if (!e || e[0] < '2' || e[0] > '9') {
+					return 1.f;
+				}
+				return 0.1f * (float32)(e[0] - '0');
+			}
+
+			bool BandesMembres(uint32 mute) {
+				if (mute == 9u) {
+					return false;
+				}
+				const char *e = env::GetEnvVar("NK_G2A_BANDES_MEMBRES");
+				return e && e[0] == '1';
+			}
+
+			float32 PoidsArcG2a(float32 cosinus, const ArcG2a &forme) {
+				const float32 c = cosinus > 1.f ? 1.f : (cosinus < -1.f ? -1.f : cosinus);
+				const float32 arc = math::NkAcos(c);
+				const float32 a0 = 0.9553166f;  // 54.74 deg
+				const float32 a1 = forme.a1;    // 120 deg jusqu'au lot 7
+				if (arc <= a0) {
+					return 1.f;
+				}
+				if (arc >= a1) {
+					return 0.f;
+				}
+				const float32 t = (a1 - arc) / (a1 - a0);
+				// Ancien (lot 3 a 7) : return t; (lineaire).
+				return forme.lisse ? t * t * (3.f - 2.f * t) : t;
+			}
+
 			// Rotation de v autour de l'axe UNITAIRE `axe` (Rodrigues).
 			NkVec3f Tourner(const NkVec3f &v, const NkVec3f &axe, float32 angle) {
 				const float32 c = std::cos(angle);
@@ -169,6 +518,71 @@ namespace nkentseu {
 				const float32 phi = cg.theta * u;
 				tangente = Plus(Fois(cg.aP, std::cos(phi)), Fois(cg.nP, std::sin(phi)));
 				return Plus(cg.O, Fois(Moins(Fois(cg.aP, std::sin(phi)), Fois(cg.nP, std::cos(phi))), cg.R));
+			}
+
+			/**
+			 * (23/12, lot 3) LE REPERE DU CUBE D'UNE JONCTION. Une jonction MEDIANE (l'os
+			 * parent dans le plan x = 0, son repere aligne sur ce plan) dont la face fait
+			 * n = M/4 IMPAIR est tournee de 45 degres autour de l'axe du parent.
+			 * POURQUOI : un anneau de M = 12 a un SOMMET sur le plan median ; le bord d'une
+			 * face n x n (n impair), lui, n'en a aucun (le plan coupe deux cotes en leur
+			 * milieu). Un pont de quads entre deux boucles de meme taille garde ce type :
+			 * il ne peut pas etre symetrique, et la meilleure rotation le decale d'un
+			 * demi-pas, d'un cote ou de l'autre (liaisons CHIRALES sur des positions
+			 * symetriques : 48 aretes sans miroir sur le quadrupede, critere
+			 * `symetrie-des-liaisons`). Tourne de 45 degres, le plan median passe par les
+			 * DIAGONALES des faces +-axe : leurs coins y sont, le type concorde. n pair
+			 * (M = 16) : le milieu des cotes porte deja un sommet, rien ne change.
+			 * Contre-epreuve : NK_G2A_MUTE=5 (pas de rotation).
+			 */
+			void RepereCube(const NkR32Repere &rp, uint32 nG, NkVec3f &e1, NkVec3f &e2) {
+				e1 = rp.e1;
+				e2 = rp.e2;
+				if ((nG & 1u) == 0u || MutationG2a() == 5u) {
+					return;
+				}
+				const float32 eps = 1e-6f;
+				const bool axeMedian = (rp.racine.x < eps && rp.racine.x > -eps) && (rp.axe.x < eps && rp.axe.x > -eps);
+				const bool repereMedian = (rp.e1.x < eps && rp.e1.x > -eps) || (rp.e2.x < eps && rp.e2.x > -eps);
+				if (!axeMedian || !repereMedian) {
+					return;
+				}
+				const float32 c = 0.70710678f;
+				e1 = Plus(Fois(rp.e1, c), Fois(rp.e2, c));
+				e2 = Moins(Fois(rp.e2, c), Fois(rp.e1, c));
+			}
+
+			/**
+			 * (lot 8, essai C, ETEINT par defaut) LA DEMI-SECTION QUI DIMENSIONNE LA SPHERE
+			 * D'UNE JONCTION (R = 1,25 h). Jusqu'au lot 7 : h = la section de l'os porteur a
+			 * son bout. Levier de mesure NK_G2A_R_MAX=1 : h = la plus grande section du
+			 * porteur et de ses enfants (a leur racine), pour un enfant plus gros que le
+			 * porteur (le tronc du quadrupede contre son cou). MESURE (lot 8) : refuse, les
+			 * epaules (0,340) deviennent trop courtes pour sortir de la jonction `cou`, le
+			 * lezard passe de 49,6 a 56,1 deg. Et le cube PLUS FIN ne suffit pas : le
+			 * quadrupede a M = 24 (face 6 x 6) garde 50,8 deg au garrot (52,1 a M = 12) quand
+			 * ses tubes tombent a 15,0 : le pli est une forme, pas un echantillonnage.
+			 */
+			float32 DemiSectionJonction(const NkR32Document &doc, const NkVector<int32> &parent, uint32 nOs, uint32 p) {
+				float32 a = 0.f;
+				float32 b = 0.f;
+				NkR32Section(doc.os[p], 1.f, a, b);
+				float32 h = 0.5f * (a + b);
+				const char *e = env::GetEnvVar("NK_G2A_R_MAX");
+				if (!e || e[0] != '1' || MutationG2a() == 9u) {
+					return h;
+				}
+				for (uint32 c = 0u; c < nOs; ++c) {
+					if (parent[c] != (int32)p) {
+						continue;
+					}
+					float32 ac = 0.f;
+					float32 bc = 0.f;
+					NkR32Section(doc.os[c], 0.f, ac, bc);
+					const float32 hc = 0.5f * (ac + bc);
+					h = hc > h ? hc : h;
+				}
+				return h;
 			}
 
 		}  // namespace
@@ -211,18 +625,200 @@ namespace nkentseu {
 				enfant[i] = -1;
 				parent[i] = doc.Trouver(doc.os[i].parent);
 			}
+			// G1 (29/09) refusait tout embranchement, nomme :
+			//   « `%s` porte `%s` ET `%s` : un embranchement est une JONCTION (04 §5.2),
+			//     construite en G2 ».
+			// G2a (23/12) le construit : un os qui porte PLUSIEURS os finit sur une
+			// JONCTION EN CUBE (voir « 5b »), et chaque enfant commence une chaine neuve.
+			// `enfant[p]` ne vaut donc que pour un enfant UNIQUE (la chaine continue).
+			NkVector<uint32> nEnfants;
+			nEnfants.Resize(nOs);
 			for (uint32 i = 0u; i < nOs; ++i) {
-				if (parent[i] < 0) {
+				nEnfants[i] = 0u;
+			}
+			for (uint32 i = 0u; i < nOs; ++i) {
+				if (parent[i] >= 0) {
+					++nEnfants[(uint32)parent[i]];
+				}
+			}
+			// (lot 10) LES GREFFES : choisies sur le compte d'origine, puis retirees du compte
+			// (le porteur qui garde un seul enfant redevient une chaine qui continue).
+			NkVector<uint8> greffe;
+			greffe.Resize(nOs);
+			for (uint32 i = 0u; i < nOs; ++i) {
+				greffe[i] = 0u;
+			}
+			const uint32 niveauGreffe = NiveauGreffe(MutationG2a());
+			if (niveauGreffe > 0u) {
+				for (uint32 i = 0u; i < nOs; ++i) {
+					if (parent[i] < 0 || nEnfants[(uint32)parent[i]] < 2u) {
+						continue;
+					}
+					const uint32 p = (uint32)parent[i];
+					const bool membre = Scal(Unitaire(reps[i].axe), Unitaire(reps[p].axe)) < 0.7071f;
+					if (EstLame(doc.os[i]) || (niveauGreffe >= 2u && membre)) {
+						greffe[i] = 1u;
+					}
+				}
+				for (uint32 i = 0u; i < nOs; ++i) {
+					if (greffe[i]) {
+						--nEnfants[(uint32)parent[i]];
+					}
+				}
+			}
+			bool aJonction = false;
+			for (uint32 i = 0u; i < nOs; ++i) {
+				if (parent[i] < 0 || greffe[i]) {
 					continue;
 				}
 				const uint32 p = (uint32)parent[i];
-				if (enfant[p] >= 0) {
-					Dire(pourquoi, cap,
-						 "`%s` porte `%s` ET `%s` : un embranchement est une JONCTION (04 §5.2), construite en G2",
-						 doc.os[p].nom, doc.os[(uint32)enfant[p]].nom, doc.os[i].nom);
-					return false;
+				if (nEnfants[p] >= 2u) {
+					aJonction = true;
+					continue;
 				}
 				enfant[p] = (int32)i;
+			}
+			for (uint32 i = 0u; i < nOs; ++i) {
+				aJonction = aJonction || greffe[i] != 0u;
+			}
+			if (aJonction && (M % 4u) != 0u) {
+				Dire(pourquoi, cap,
+					 "anneaux = %u : la jonction en cube (G2a) exige un multiple de 4 (le bord d'une face du cube, "
+					 "une grille n x n, fait 4 n sommets, comme l'anneau) ; FEQ (G2) levera cette limite",
+					 M);
+				return false;
+			}
+			// La jonction en cube : chaque branche a SA face. Centre J (bout du parent),
+			// repere du parent (e1, e2, axe), demi-cote h (section du parent a s = 1).
+			// Le parent occupe la face -axe ; chaque enfant prend la face dont la
+			// normale est la plus proche de son axe. Deux branches sur la meme face :
+			// REFUS NOMME (FEQ, G2, les departagera).
+			// Un os peut SORTIR d'une jonction et en porter une autre : deux tableaux.
+			// L'entree d'un noeud (le parent) occupe toujours la face 5 (-axe).
+			NkVector<int32> faceSortie;  // par os enfant de jonction : sa face du cube (-1 : aucune)
+			NkVector<float32> sSortie;   // par os enfant de jonction : s de son premier anneau
+			NkVector<float32> sEntree;   // par os parent de jonction : s de son dernier anneau
+			faceSortie.Resize(nOs);
+			sSortie.Resize(nOs);
+			sEntree.Resize(nOs);
+			for (uint32 i = 0u; i < nOs; ++i) {
+				faceSortie[i] = -1;
+				sSortie[i] = 0.f;
+				sEntree[i] = 1.f;
+			}
+			for (uint32 p = 0u; p < nOs; ++p) {
+				if (nEnfants[p] < 2u) {
+					continue;
+				}
+				if (nEnfants[p] > 5u) {
+					Dire(pourquoi, cap, "la jonction `%s` porte %u os : le cube n'a que 5 faces libres (FEQ, G2)",
+						 doc.os[p].nom, nEnfants[p]);
+					return false;
+				}
+				const NkR32Repere &rp = reps[p];
+				// (lot 3) le repere du cube (tourne de 45 degres pour une jonction mediane, n impair).
+				// Ancienne ligne : {rp.e1, -rp.e1, rp.e2, -rp.e2, rp.axe, -rp.axe}.
+				NkVec3f c1;
+				NkVec3f c2;
+				RepereCube(rp, doc.anneaux / 4u, c1, c2);
+				const NkVec3f normales[6] = {c1, Fois(c1, -1.f), c2, Fois(c2, -1.f), rp.axe, Fois(rp.axe, -1.f)};
+				bool prise[6] = {false, false, false, false, false, true};  // 5 = -axe : le parent
+				float32 a1 = 0.f;
+				float32 b1 = 0.f;
+				NkR32Section(doc.os[p], 1.f, a1, b1);
+				// Le cube est gonfle en sphere de rayon R = 1,25 h : le bord d'une face
+				// est a 0,58 R (coins) a 0,71 R (milieux) le long de sa normale, et a
+				// 0,71 R a 0,82 R de rayon, soit 0,88 h a 1,02 h : l'anneau du parent
+				// (rayon ~ h) le prolonge sans etranglement. Les anneaux sont poses a
+				// 0,75 R le long de la normale, plus un demi-pas.
+				// Ancien (lot 3 a 7) : const float32 h = 0.5f * (a1 + b1);
+				const float32 h = DemiSectionJonction(doc, parent, nOs, p);
+				const float32 R = 1.25f * h;
+				const float32 pasP = PasDe(doc, doc.os[p]);
+				const float32 dP = 0.75f * R + 0.5f * pasP;
+				if (dP > 0.6f * doc.os[p].longueur) {
+					Dire(pourquoi, cap, "l'os `%s` (longueur %.3f) est trop court pour sa jonction (%.3f, au plus 60 %%)",
+						 doc.os[p].nom, (double)doc.os[p].longueur, (double)dP);
+					return false;
+				}
+				sEntree[p] = 1.f - dP / doc.os[p].longueur;
+				for (uint32 c = 0u; c < nOs; ++c) {
+					if (parent[c] != (int32)p || greffe[c]) {
+						continue;
+					}
+					int32 meilleure = -1;
+					float32 cosMeilleur = -2.f;
+					for (int32 f = 0; f < 6; ++f) {
+						const float32 d = Scal(normales[f], reps[c].axe);
+						if (d > cosMeilleur) {
+							cosMeilleur = d;
+							meilleure = f;
+						}
+					}
+					if (prise[meilleure]) {
+						Dire(pourquoi, cap,
+							 "la jonction `%s` : `%s` vise une face du cube deja prise (le parent ou un frere) ; "
+							 "FEQ (G2) departagera les branches voisines",
+							 doc.os[p].nom, doc.os[c].nom);
+						return false;
+					}
+					prise[meilleure] = true;
+					faceSortie[c] = meilleure;
+					// Le premier anneau de l'enfant sort du cube : 0,75 R / cos, plus un demi-pas.
+					const float32 cosF = cosMeilleur > 0.5f ? cosMeilleur : 0.5f;
+					// (lot 4) UN PAS ENTIER au lieu d'un demi-pas. Mesure : le premier anneau
+					// d'une epaule est au ras du cou (0,158 contre un cou de 0,15 au
+					// quadrupede, 0,113 contre 0,12 au lezard) : le virage de 90 deg entre la
+					// surface du cou et celle de l'epaule tient en moins d'un pas. Un demi-pas
+					// de plus : pli 59,5 -> 52,1 deg (quadrupede), 72,0 -> 49,6 (lezard) ; un
+					// pas de plus : l'epaule du quadrupede (0,34) est refusee (60 % de l'os).
+					// Ancien : 0,75 R / cos + 0,5 pas. Contre-epreuve : NK_G2A_MUTE=7.
+					// Un MEMBRE : une branche qui part de cote (plus de 45 deg de l'axe du parent).
+					const bool membre = Scal(Unitaire(reps[c].axe), Unitaire(rp.axe)) < 0.7071f;
+					const bool levier75 = LevierSortie75() && membre;
+					const float32 pasSortie = levier75 ? 1.5f : (MutationG2a() == 7u ? 0.5f : 1.0f);
+					const float32 dC = 0.75f * R / cosF + pasSortie * PasDe(doc, doc.os[c]);
+					const float32 partMax = levier75 ? 0.75f : 0.6f;
+					if (dC > partMax * doc.os[c].longueur) {
+						Dire(pourquoi, cap,
+							 "l'os `%s` (longueur %.3f) est trop court pour sortir de la jonction `%s` (%.3f, au plus %.0f %%)",
+							 doc.os[c].nom, (double)doc.os[c].longueur, doc.os[p].nom, (double)dC, (double)(100.f * partMax));
+						return false;
+					}
+					sSortie[c] = dC / doc.os[c].longueur;
+				}
+			}
+
+			// (lot 10) LA SORTIE D'UNE GREFFE : faceSortie = 6 (« greffe », pas une face de
+			// cube) ; l'anneau 0 sort de la peau du parent (le rayon de sa section dans la
+			// direction de l'enfant, divise par le sinus de l'angle) plus un pas.
+			for (uint32 c = 0u; c < nOs; ++c) {
+				if (!greffe[c]) {
+					continue;
+				}
+				const uint32 p = (uint32)parent[c];
+				const NkR32Repere &rp = reps[p];
+				float32 sa = 0.f;
+				float32 sb = 0.f;
+				NkR32Section(doc.os[p], 1.f, sa, sb);
+				const NkVec3f dc = Unitaire(reps[c].axe);
+				const float32 x = Scal(dc, Unitaire(rp.e1));
+				const float32 y = Scal(dc, Unitaire(rp.e2));
+				const float32 rho = math::NkSqrt(x * x + y * y);
+				float32 rDir = sa > sb ? sa : sb;
+				if (rho > 1e-6f && sa > 0.f && sb > 0.f) {
+					const float32 ux = x / rho / sa;
+					const float32 uy = y / rho / sb;
+					rDir = 1.f / math::NkSqrt(ux * ux + uy * uy);
+				}
+				const float32 dC = rDir / (rho > 0.5f ? rho : 0.5f) + PasDe(doc, doc.os[c]);
+				if (dC > 0.75f * doc.os[c].longueur) {
+					Dire(pourquoi, cap, "la greffe `%s` (longueur %.3f) ne sort pas de la peau de `%s` (%.3f, au plus 75 %%)",
+						 doc.os[c].nom, (double)doc.os[c].longueur, doc.os[p].nom, (double)dC);
+					return false;
+				}
+				faceSortie[c] = 6;
+				sSortie[c] = dC / doc.os[c].longueur;
 			}
 
 			// ── 1b. LES ARCS DE CONGE, un par joint (indexe par l'os ENFANT) ──
@@ -239,8 +835,8 @@ namespace nkentseu {
 			NkVector<NkCreatureConge> conges;
 			conges.Resize(nOs);
 			for (uint32 c = 0u; c < nOs; ++c) {
-				if (parent[c] < 0) {
-					continue;
+				if (parent[c] < 0 || faceSortie[c] >= 0) {
+					continue;  // racine, ou enfant de jonction (G2a) : pas d'arc de conge
 				}
 				NkCreatureConge &cg = conges[c];
 				cg.existe = true;
@@ -298,8 +894,15 @@ namespace nkentseu {
 				}
 			}
 			for (uint32 i = 0u; i < nOs; ++i) {
-				const float32 tD = conges[i].existe ? conges[i].t : 0.f;
-				const float32 tF = (enfant[i] >= 0) ? conges[(uint32)enfant[i]].t : 0.f;
+				float32 tD = conges[i].existe ? conges[i].t : 0.f;
+				float32 tF = (enfant[i] >= 0) ? conges[(uint32)enfant[i]].t : 0.f;
+				// G2a : la sortie d'une jonction (enfant) ou l'entree (parent) compte aussi.
+				if (faceSortie[i] >= 0) {
+					tD += sSortie[i] * doc.os[i].longueur;
+				}
+				if (nEnfants[i] >= 2u) {
+					tF += (1.f - sEntree[i]) * doc.os[i].longueur;
+				}
 				if (tD + tF > 0.9f * doc.os[i].longueur + 1e-6f) {
 					Dire(pourquoi, cap,
 						 "l'os `%s` (longueur %.3f) est trop court pour les arcs de ses joints (%.3f + %.3f, au plus 90 %%)",
@@ -339,8 +942,21 @@ namespace nkentseu {
 			debut.PushBack(0u);
 			uint16 numChaine = 0u;
 
+			// G2a : les bouts de chaine qui s'ouvrent sur une jonction (au lieu d'un
+			// capuchon) ; le cube les pontera en « 5b ».
+			struct NkCreatureAttache {
+					uint32 noeud = 0u;    // l'os parent de la jonction
+					uint32 os = 0u;       // l'os dont l'anneau s'ouvre
+					int32 face = -1;      // 0..5 : +e1 -e1 +e2 -e2 +axe -axe (repere du noeud)
+					uint32 premier = 0u;  // sommet j = 0 de l'anneau
+					int32 anneau = 0;     // son indice dans la chaine
+					uint16 chaine = 0u;
+			};
+			NkVector<NkCreatureAttache> attaches;
+
 			for (uint32 racine = 0u; racine < nOs; ++racine) {
-				if (parent[racine] >= 0) {
+				// Une chaine commence a une racine OU a la sortie d'une jonction (G2a).
+				if (parent[racine] >= 0 && faceSortie[racine] < 0) {
 					continue;
 				}
 				// ── 2. LES ANNEAUX DE LA CHAINE, dans l'ordre ───────────────
@@ -351,12 +967,15 @@ namespace nkentseu {
 				for (int32 b = (int32)racine; b >= 0; b = enfant[(uint32)b]) {
 					const NkR32Os &o = doc.os[(uint32)b];
 					const float32 pas = PasDe(doc, o);
-					const bool jointDebut = parent[(uint32)b] >= 0;
+					// G1 : `jointDebut = parent[b] >= 0`. G2a : un enfant de jonction a un
+					// parent mais PAS d'arc de conge ; il commence a sSortie[b].
+					const bool jointDebut = conges[(uint32)b].existe;
 					const bool jointFin = enfant[(uint32)b] >= 0;
 					const NkCreatureConge *cgDebut = jointDebut ? &conges[(uint32)b] : nullptr;
 					const NkCreatureConge *cgFin = jointFin ? &conges[(uint32)enfant[(uint32)b]] : nullptr;
-					const float32 a0 = cgDebut ? cgDebut->sFin : 0.f;
-					const float32 b0 = cgFin ? cgFin->sDebut : 1.f;
+					// sSortie vaut 0 et sEntree 1 hors jonction : le cas G1 est inchange.
+					const float32 a0 = cgDebut ? cgDebut->sFin : sSortie[(uint32)b];
+					const float32 b0 = cgFin ? cgFin->sDebut : sEntree[(uint32)b];
 					NkCreatureAnneau an;
 					an.os = (uint32)b;
 					if (cgDebut) {
@@ -371,7 +990,7 @@ namespace nkentseu {
 						}
 					} else {
 						an.arc = -1;
-						an.s = 0.f;
+						an.s = a0;  // G1 : 0 ; G2a : la sortie de la jonction
 						an.estBoucle = false;
 						anneaux.PushBack(an);
 					}
@@ -399,7 +1018,7 @@ namespace nkentseu {
 						an.estJoint = false;
 					} else {
 						an.arc = -1;
-						an.s = 1.f;
+						an.s = b0;  // G1 : 1 ; G2a : l'entree de la jonction
 						an.estBoucle = false;
 						anneaux.PushBack(an);
 					}
@@ -491,6 +1110,27 @@ namespace nkentseu {
 				const uint32 n2 = M / 2u - n1;
 				for (uint32 bout = 0u; bout < 2u; ++bout) {
 					const NkCreatureAnneau &an = (bout == 0u) ? anneaux[0] : anneaux[nA - 1u];
+					// G2a : un bout qui s'ouvre sur une jonction n'a pas de capuchon ;
+					// son anneau sera ponte a une face du cube (« 5b »).
+					const bool surJonction = (bout == 0u) ? (faceSortie[an.os] >= 0) : (nEnfants[an.os] >= 2u);
+					if (surJonction) {
+						NkCreatureAttache at;
+						at.noeud = (bout == 0u) ? (uint32)parent[an.os] : an.os;
+						at.os = an.os;
+						at.face = (bout == 0u) ? faceSortie[an.os] : 5;
+						at.premier = an.premier;
+						at.anneau = (bout == 0u) ? 0 : (int32)(nA - 1u);
+						at.chaine = numChaine;
+						attaches.PushBack(at);
+						// MUTATION 4 : l'anneau ponte se dit boucle de pli ; les poles du
+						// cube sont alors a 1 arete d'un pli (le banc doit rougir).
+						if (MutationG2a() == 4u) {
+							for (uint32 j = 0u; j < M; ++j) {
+								adrSommets[an.premier + j].estBoucle = 1u;
+							}
+						}
+						continue;
+					}
 					const NkR32Repere &r = reps[an.os];
 					const NkVec3f dehors = (bout == 0u) ? Fois(r.axe, -1.f) : r.axe;
 					float32 demiA = 0.f;
@@ -586,7 +1226,15 @@ namespace nkentseu {
 					const NkVec3f q2 = sommets[idx(xc + 1u, yc + 1u)].pos;
 					const NkVec3f q3 = sommets[idx(xc, yc + 1u)].pos;
 					const NkVec3f nq = Plus(Vect(Moins(q1, q0), Moins(q2, q0)), Vect(Moins(q2, q0), Moins(q3, q0)));
-					const bool inverse = Scal(nq, dehors) < 0.f;
+					// (23/12) CORRIGE : la convention est celle du TUBE, dont la normale
+					// « main droite » (q1 - q0) x (q2 - q0) pointe vers l'INTERIEUR (la
+					// sortante de NkEditMesh, mesuree en G0). Le 29/09, le capuchon etait
+					// tourne main droite vers l'exterieur, donc a l'envers de son tube :
+					// mesure le 23/12, chaque arete de l'anneau de bord parcourue deux fois
+					// dans le meme sens (critere `orientation-coherente`). Ancienne ligne :
+					//   const bool inverse = Scal(nq, dehors) < 0.f;
+					// NK_G2A_MUTE=3 remet l'ancienne regle (la contre-epreuve).
+					const bool inverse = (MutationG2a() == 3u) ? (Scal(nq, dehors) < 0.f) : (Scal(nq, dehors) > 0.f);
 					for (uint32 y = 0u; y < n2; ++y) {
 						for (uint32 x = 0u; x < n1; ++x) {
 							const uint32 a = idx(x, y);
@@ -617,6 +1265,1061 @@ namespace nkentseu {
 					}
 				}
 				++numChaine;
+			}
+
+			// (lot 3) Les sommets crees a partir d'ici sont ceux des cubes : le lissage
+			// des jonctions (fin de 5b) ne deplace qu'eux.
+			const uint32 premierSommetCube = (uint32)sommets.Size();
+			// ── 5b. LES JONCTIONS EN CUBE (G2a, 23/12) ───────────────────────
+			// Le principe de B-Mesh et du Skin Modifier, REECRIT : au noeud J (bout du
+			// parent), un cube en grille n x n par face (n = M / 4 : le bord d'une face
+			// fait M sommets, comme un anneau), gonfle en sphere de rayon R = 1,25 h,
+			// dans le repere du parent. Chaque branche a SA face : l'interieur de la
+			// face est retire et son bord est ponte, sommet a sommet, au dernier anneau
+			// (parent) ou au premier (enfant) de la branche. Les faces libres restent des
+			// grilles. Resultat : 100 % quads, aucune arete de bord, et comme la surface
+			// reste fermee de genre 0, Σ(4 - val) = 8 par composante (Euler).
+			const uint32 nG = M / 4u;
+			const uint32 cote = nG + 1u;
+			const uint32 mute = MutationG2a();
+			// (lot 8) Les leviers de mesure du cube (voies a et b), lus une fois.
+			const uint32 nBandes = BandesPontG2a(mute);
+			const ArcG2a arcG2a = LireArcG2a(mute);
+			const bool pontHermite = PontHermite(mute);
+			bool premierPont = true;
+			for (uint32 p = 0u; p < nOs; ++p) {
+				if (nEnfants[p] < 2u) {
+					continue;
+				}
+				const NkR32Repere &rp = reps[p];
+				NkVec3f c1;  // (lot 3) le repere du cube, voir RepereCube
+				NkVec3f c2;
+				RepereCube(rp, nG, c1, c2);
+				const NkVec3f J = Plus(rp.racine, Fois(rp.axe, rp.longueur));
+				float32 a1 = 0.f;
+				float32 b1 = 0.f;
+				NkR32Section(doc.os[p], 1.f, a1, b1);
+				// Ancien (lot 3 a 7) : const float32 R = 1.25f * 0.5f * (a1 + b1);
+				const float32 R = 1.25f * DemiSectionJonction(doc, parent, nOs, p);
+				(void)a1;
+				(void)b1;
+				bool occupee[6] = {false, false, false, false, false, false};
+				for (uint32 t = 0u; t < (uint32)attaches.Size(); ++t) {
+					if (attaches[t].noeud == p && attaches[t].face < 6) {  // (lot 10) 6 : une greffe
+						occupee[attaches[t].face] = true;
+					}
+				}
+				// Les points du treillis (i, j, k) dans [0, n]^3, le long de (e1, e2, axe).
+				NkVector<int32> treillis;
+				treillis.Resize(cote * cote * cote);
+				for (uint32 t = 0u; t < cote * cote * cote; ++t) {
+					treillis[t] = -1;
+				}
+				// Le point (u, v) de la face f : f / 2 est l'axe fixe, f pair = cote n.
+				auto PointFace = [&](uint32 f, uint32 u, uint32 v, uint32 &i, uint32 &j, uint32 &k) {
+					uint32 c3[3] = {0u, 0u, 0u};
+					const uint32 A = f / 2u;
+					c3[A] = (f % 2u == 0u) ? nG : 0u;
+					c3[(A + 1u) % 3u] = u;
+					c3[(A + 2u) % 3u] = v;
+					i = c3[0];
+					j = c3[1];
+					k = c3[2];
+				};
+				// (lot 3) LE BORD D'UNE FACE D'ENFANT TOURNE VERS L'AXE DE L'ENFANT. La face
+				// suit le repere du PARENT ; l'enfant part de biais (colonne.1 : 31 degres),
+				// le pont aussi, et le pli reste sur l'anneau ponte (68,9 degres apres le
+				// lissage seul). Chaque sommet du bord d'une face occupee par un enfant
+				// tourne, autour de J, de la rotation qui amene la normale de la face sur
+				// l'axe de l'enfant ; un sommet commun a plusieurs faces occupees prend la
+				// moyenne (la face du parent compte pour une rotation nulle).
+				// Contre-epreuve : NK_G2A_MUTE=6 (ni rotation du bord, ni lissage).
+				bool faceEnfant[6] = {false, false, false, false, false, false};
+				NkVec3f axeEnfant[6] = {rp.axe, rp.axe, rp.axe, rp.axe, rp.axe, rp.axe};
+				for (uint32 t = 0u; t < (uint32)attaches.Size(); ++t) {
+					if (attaches[t].noeud == p && attaches[t].os != p && attaches[t].face < 6) {
+						faceEnfant[attaches[t].face] = true;
+						axeEnfant[attaches[t].face] = Unitaire(reps[attaches[t].os].axe);
+					}
+				}
+				const NkVec3f normaleFace[6] = {c1, Fois(c1, -1.f), c2, Fois(c2, -1.f), rp.axe, Fois(rp.axe, -1.f)};
+				// (lot 4) ESSAYE ET RETIRE : LE RETRAIT DES FACES D'ENFANTS MINCES (rayon
+				// R x rho sur la face d'un enfant mince, rho = 1,35 r_anneau / 0,75 R borne
+				// a [0,6 ; 1], retour a R en demi-cosinus jusqu'a 150 deg). Le pont de
+				// l'epaule devenait bon, mais le pli passait sur l'arete commune des faces
+				// du parent et de l'epaule (89 deg au lezard) ; avec ou sans protection de
+				// la face du parent, quadrupede 67 a 79 deg, lezard 72 a 89 deg. Retire.
+				// ESSAYE ET RETIRE aussi : l'anneau de l'enfant tourne vers le plan du bord
+				// (toute la rotation : les tubes passent a 88 deg).
+				for (uint32 k = 0u; k <= nG; ++k) {
+					for (uint32 j = 0u; j <= nG; ++j) {
+						for (uint32 i = 0u; i <= nG; ++i) {
+							const uint32 c3[3] = {i, j, k};
+							const bool surface = i == 0u || i == nG || j == 0u || j == nG || k == 0u || k == nG;
+							if (!surface) {
+								continue;
+							}
+							// Strictement a l'interieur d'une face occupee : retire.
+							bool retire = false;
+							for (uint32 f = 0u; f < 6u; ++f) {
+								const uint32 A = f / 2u;
+								const uint32 val = (f % 2u == 0u) ? nG : 0u;
+								const uint32 u = c3[(A + 1u) % 3u];
+								const uint32 v = c3[(A + 2u) % 3u];
+								if (occupee[f] && c3[A] == val && u > 0u && u < nG && v > 0u && v < nG) {
+									retire = true;
+								}
+							}
+							if (retire) {
+								continue;
+							}
+							// (2i - n) / n : des coordonnees EXACTEMENT opposees de part et
+							// d'autre du centre (le miroir l'exige ; 2i/n - 1 ne l'est pas).
+							const float32 x = (float32)((int32)(2u * i) - (int32)nG) / (float32)nG;
+							const float32 y = (float32)((int32)(2u * j) - (int32)nG) / (float32)nG;
+							const float32 z = (float32)((int32)(2u * k) - (int32)nG) / (float32)nG;
+							// (lot 3) ancienne ligne : Fois(rp.e1, x) + Fois(rp.e2, y) + Fois(rp.axe, z).
+							const NkVec3f q = Plus(Plus(Fois(c1, x), Fois(c2, y)), Fois(rp.axe, z));
+							NkVec3f dir = Unitaire(q);
+							// (lot 3, 1er essai, RETIRE) : seuls les sommets du bord d'une face
+							// d'enfant tournaient (rotation entiere, moyenne aux aretes), les
+							// faces voisines restaient fixes. Mesure : pli 167.6 deg au cou et
+							// 6 aretes orientees parcourues deux fois (le bord passait par-dessus
+							// la rangee voisine). Remplace par le champ doux ci-dessous.
+							// (lot 3, 2e essai) Champ de rotation DOUX sur toute la sphere : la
+							// face d'enfant (bord compris) tourne entierement vers l'axe de
+							// l'enfant, puis le poids decroit LINEAIREMENT avec l'arc jusqu'a
+							// 120 deg ; la pente (1 / 65 deg) reste sous 1 / angle, donc aucune
+							// rangee ne passe par-dessus sa voisine. La face du parent est
+							// protegee par le meme poids (1 - g_parent).
+							if (mute != 6u) {
+								const NkVec3f d0 = dir;
+								float32 gPar = 0.f;
+								for (uint32 f = 0u; f < 6u; ++f) {
+									if (occupee[f] && !faceEnfant[f]) {
+										const float32 g = PoidsArcG2a(Scal(d0, normaleFace[f]), arcG2a);
+										gPar = g > gPar ? g : gPar;
+									}
+								}
+								NkVec3f depl = V3(0.f, 0.f, 0.f);
+								bool tourne = false;
+								for (uint32 f = 0u; f < 6u; ++f) {
+									if (!faceEnfant[f]) {
+										continue;
+									}
+									const NkVec3f nf = normaleFace[f];
+									const NkVec3f ac = axeEnfant[f];
+									float32 co = Scal(nf, ac);
+									co = co > 1.f ? 1.f : (co < -1.f ? -1.f : co);
+									const NkVec3f kx = Vect(nf, ac);
+									const float32 si = Norme(kx);
+									const float32 w = PoidsArcG2a(Scal(d0, nf), arcG2a) * (1.f - gPar);
+									if (si < 1e-6f || w <= 0.f) {
+										continue;
+									}
+									const NkVec3f ku = Fois(kx, 1.f / si);
+									const float32 ang = w * math::NkAcos(co);
+									const float32 cw = math::NkCos(ang);
+									const float32 sw = math::NkSin(ang);
+									const NkVec3f r = Plus(Plus(Fois(d0, cw), Fois(Vect(ku, d0), sw)),
+														   Fois(ku, Scal(ku, d0) * (1.f - cw)));
+									depl = Plus(depl, Moins(r, d0));
+									tourne = true;
+								}
+								if (tourne) {
+									dir = Unitaire(Plus(d0, depl));
+								}
+							}
+							NkR32AdresseSommet adr;
+							adr.os = (uint16)p;
+							adr.lieu = NkR32Lieu::Nk_R32Lieu_BoutFin;
+							adr.s = 1.f;
+							adr.a = 0.f;
+							adr.anneau = 0;
+							adr.chaine = numChaine;
+							adr.estBoucle = 0u;
+							treillis[(k * cote + j) * cote + i] = (int32)sommets.Size();
+							PousserSommet(sommets, adrSommets, Plus(J, Fois(dir, R)), dir, rp.axe, 0.5f, 1.f, adr);
+						}
+					}
+				}
+				auto Sommet = [&](uint32 f, uint32 u, uint32 v) -> uint32 {
+					uint32 i = 0u;
+					uint32 j = 0u;
+					uint32 k = 0u;
+					PointFace(f, u, v, i, j, k);
+					return (uint32)treillis[(k * cote + j) * cote + i];
+				};
+				auto PousserQuad = [&](uint32 q0, uint32 q1, uint32 q2, uint32 q3, uint32 os, NkR32Lieu lieu, float32 s) {
+					boucles.PushBack(q0);
+					boucles.PushBack(q1);
+					boucles.PushBack(q2);
+					boucles.PushBack(q3);
+					debut.PushBack((uint32)boucles.Size());
+					NkR32AdresseFace adr;
+					adr.os = (uint16)os;
+					adr.lieu = lieu;
+					adr.s0 = s;
+					adr.s1 = s;
+					adr.a0 = 0.f;
+					adr.a1 = 1.f;
+					out.adresses.PushBack(adr);
+				};
+				// Les faces LIBRES : n x n quads ; le sens est MESURE (normale du quad
+				// contre la direction sortante depuis J), pas deduit.
+				for (uint32 f = 0u; f < 6u; ++f) {
+					if (occupee[f]) {
+						continue;
+					}
+					for (uint32 v = 0u; v < nG; ++v) {
+						for (uint32 u = 0u; u < nG; ++u) {
+							const uint32 q0 = Sommet(f, u, v);
+							const uint32 q1 = Sommet(f, u + 1u, v);
+							const uint32 q2 = Sommet(f, u + 1u, v + 1u);
+							const uint32 q3 = Sommet(f, u, v + 1u);
+							const NkVec3f p0 = sommets[q0].pos;
+							const NkVec3f nq = Plus(Vect(Moins(sommets[q1].pos, p0), Moins(sommets[q2].pos, p0)),
+													Vect(Moins(sommets[q2].pos, p0), Moins(sommets[q3].pos, p0)));
+							const NkVec3f centre = Fois(Plus(Plus(p0, sommets[q1].pos), Plus(sommets[q2].pos, sommets[q3].pos)), 0.25f);
+							// Convention du tube : la normale main droite rentre (voir les capuchons).
+						if (Scal(nq, Moins(centre, J)) <= 0.f) {
+								PousserQuad(q0, q1, q2, q3, p, NkR32Lieu::Nk_R32Lieu_BoutFin, 1.f);
+							} else {
+								PousserQuad(q0, q3, q2, q1, p, NkR32Lieu::Nk_R32Lieu_BoutFin, 1.f);
+							}
+						}
+					}
+				}
+				// Les PONTS : le bord de la face (M sommets) contre l'anneau de la branche.
+				for (uint32 t = 0u; t < (uint32)attaches.Size(); ++t) {
+					const NkCreatureAttache &at = attaches[t];
+					if (at.noeud != p || at.face >= 6) {
+						continue;  // (lot 10) une greffe se ponte en 5e
+					}
+					if (mute == 1u && premierPont) {
+						premierPont = false;
+						continue;  // MUTATION 1 : un trou
+					}
+					premierPont = false;
+					const uint32 f = (uint32)at.face;
+					NkVector<uint32> bord;
+					bord.Resize(M);
+					for (uint32 q = 0u; q < M; ++q) {
+						uint32 u = 0u;
+						uint32 v = 0u;
+						if (q < nG) {
+							u = q;
+						} else if (q < 2u * nG) {
+							u = nG;
+							v = q - nG;
+						} else if (q < 3u * nG) {
+							u = nG - (q - 2u * nG);
+							v = nG;
+						} else {
+							v = nG - (q - 3u * nG);
+						}
+						bord[q] = Sommet(f, u, v);
+					}
+					// L'anneau tourne dans le sens direct autour de l'axe de SON os
+					// (e2 = axe x e1) ; le bord est remis dans le meme sens (normale de
+					// Newell), puis decale pour que chaque sommet de l'anneau ait le sommet
+					// du bord le plus proche (la somme des carres la plus petite).
+					const NkVec3f d = reps[at.os].axe;
+					NkVec3f newell = V3(0.f, 0.f, 0.f);
+					for (uint32 q = 0u; q < M; ++q) {
+						newell = Plus(newell, Vect(Moins(sommets[bord[q]].pos, J), Moins(sommets[bord[(q + 1u) % M]].pos, J)));
+					}
+					if (Scal(newell, d) < 0.f && mute != 2u) {
+						for (uint32 q = 0u; q < M / 2u; ++q) {
+							const uint32 tmp = bord[q];
+							bord[q] = bord[M - 1u - q];
+							bord[M - 1u - q] = tmp;
+						}
+					}
+					// (lot 9, cause 3) L'ANNEAU 0 D'UN ENFANT PLAT (section de rapport > 2,
+					// l'oreille : 4,1) pose sur un CERCLE de son rayon moyen, autour de son
+					// centre et dans son plan : le pont part d'un rond, pas d'une ellipse
+					// plate pincee contre un bord carre. Levier NK_G2A_ANNEAU0_ROND=1 (=2..9 : une
+					// part 0,2 a 0,9 du rond). MESURE (lot 9) : nuque 63,9 -> 94,9 (tout rond : le pli
+					// passe entre l'anneau 0 rond et l'anneau 1 plat), 69,3 (moitie), 62,2 (0,3) ;
+					// cible 35,3 non tenue : ETEINT.
+					if (at.face != 5 && AnneauZeroRond(mute)) {
+						float32 sa = 0.f;
+						float32 sb = 0.f;
+						NkR32Section(doc.os[at.os], adrSommets[at.premier].s, sa, sb);
+						const float32 grand = sa > sb ? sa : sb;
+						const float32 petit = sa > sb ? sb : sa;
+						if (petit > 0.f && grand > 2.f * petit) {
+							const NkVec3f dn = Unitaire(d);
+							NkVec3f c0 = V3(0.f, 0.f, 0.f);
+							for (uint32 q = 0u; q < M; ++q) {
+								c0 = Plus(c0, sommets[at.premier + q].pos);
+							}
+							c0 = Fois(c0, 1.f / (float32)M);
+							float32 rMoy = 0.f;
+							for (uint32 q = 0u; q < M; ++q) {
+								const NkVec3f w = Moins(sommets[at.premier + q].pos, c0);
+								rMoy += Norme(Moins(w, Fois(dn, Scal(w, dn))));
+							}
+							rMoy /= (float32)M;
+							for (uint32 q = 0u; q < M; ++q) {
+								const NkVec3f w = Moins(sommets[at.premier + q].pos, c0);
+								const NkVec3f ax = Fois(dn, Scal(w, dn));
+								const NkVec3f ra = Moins(w, ax);
+								const float32 nr = Norme(ra);
+								if (nr > 1e-9f) {
+									// alpha : la part du rond (NK_G2A_ANNEAU0_ROND=1 : tout ; =2..9 : 0,2 a 0,9).
+									const float32 alpha = PartAnneauZeroRond();
+									sommets[at.premier + q].pos = Plus(Plus(c0, ax), Fois(ra, (1.f - alpha) + alpha * rMoy / nr));
+								}
+							}
+						}
+					}
+					uint32 decalage = 0u;
+					float32 meilleur = 1e30f;
+					for (uint32 o = 0u; o < M && mute != 2u; ++o) {
+						float32 somme = 0.f;
+						for (uint32 q = 0u; q < M; ++q) {
+							const NkVec3f e = Moins(sommets[at.premier + q].pos, sommets[bord[(q + o) % M]].pos);
+							somme += Scal(e, e);
+						}
+						if (somme < meilleur) {
+							meilleur = somme;
+							decalage = o;
+						}
+					}
+					const bool estParent = (at.face == 5);
+					const float32 sAnneau = adrSommets[at.premier].s;
+					// Le sens du pont, MESURE sur le premier quad : sa normale contre la
+					// direction radiale (depuis la droite J + l d) ; tout le pont suit.
+					const uint32 r0 = at.premier;
+					const uint32 r1 = at.premier + 1u;
+					const uint32 c0 = bord[decalage % M];
+					const uint32 c1 = bord[(1u + decalage) % M];
+					const uint32 e0 = estParent ? r0 : c0;
+					const uint32 e1 = estParent ? c0 : r0;
+					const uint32 e2 = estParent ? c1 : r1;
+					const uint32 e3 = estParent ? r1 : c1;
+					const NkVec3f p0 = sommets[e0].pos;
+					const NkVec3f nq = Plus(Vect(Moins(sommets[e1].pos, p0), Moins(sommets[e2].pos, p0)),
+											Vect(Moins(sommets[e2].pos, p0), Moins(sommets[e3].pos, p0)));
+					const NkVec3f centre = Fois(Plus(Plus(p0, sommets[e1].pos), Plus(sommets[e2].pos, sommets[e3].pos)), 0.25f);
+					const NkVec3f rel = Moins(centre, J);
+					const NkVec3f radial = Moins(rel, Fois(d, Scal(rel, d)));
+					// Convention du tube : la normale main droite rentre (vers la droite J + l d).
+					const bool inverse = Scal(nq, radial) > 0.f;
+					// (lot 4) UN ANNEAU INTERMEDIAIRE DANS LE PONT. Mesure : entre deux faces
+					// occupees VOISINES (le parent et une epaule), le chemin de surface d'un
+					// anneau a l'autre n'a que 3 sommets (anneau, bord commun, anneau) pour
+					// tourner d'environ 90 degres : 30 degres au mieux, au-dessus de la cible
+					// du lezard (22,6 + 5). Le pont a deux bandes : anneau -> milieu -> bord,
+					// le milieu est un sommet de JONCTION (os porteur, lieu fin, lisse avec
+					// le cube) pose a mi-chemin. Contre-epreuve : NK_G2A_MUTE=8 (une bande).
+					// Ancien pont : une bande, quad (anneau q, bord q, bord q+1, anneau q+1).
+					// (lot 8, voie a) K bandes (nBandes) : les K - 1 anneaux intermediaires
+					// sur la courbe (A, C, B) a t = i / K. Ancien (lot 4) : 2 bandes, le seul
+					// milieu a t = 1/2 :
+					//   const bool deuxBandes = (mute != 8u);
+					// (lot 9, cause 2) Un MEMBRE (a plus de 45 deg de l'axe du porteur) peut avoir
+					// 3 bandes : NK_G2A_BANDES_MEMBRES=1 (levier de mesure ; NK_G2A_MUTE=9 l'eteint).
+					// MESURE (lot 9) : anneau 0 du lezard 41,9, garrot quadrupede 56,9, nuque 86,3.
+					// Seul K = 3 PARTOUT avec la sortie a 75 % tient l'anneau 0 du lezard (25,5 <=
+					// 27,6), mais le garrot passe a 58,5 et la nuque a 90,4 : ETEINT.
+					const bool membrePont = !estParent && Scal(Unitaire(d), Unitaire(rp.axe)) < 0.7071f;
+					const uint32 kPont = (membrePont && BandesMembres(mute)) ? 3u : nBandes;
+					const bool deuxBandes = (kPont >= 2u);
+					uint32 premierMilieu = 0u;
+					if (deuxBandes) {
+						premierMilieu = (uint32)sommets.Size();
+						for (uint32 i = 1u; i < kPont; ++i) {
+						for (uint32 q = 0u; q < M; ++q) {
+							const NkVec3f pa = sommets[at.premier + q].pos;
+							const NkVec3f pb = sommets[bord[(q + decalage) % M]].pos;
+							// Le milieu d'une courbe de Bezier (A, C, B) : C prolonge le TUBE
+							// depuis l'anneau A vers J jusqu'au niveau du bord B, pour que la
+							// bande anneau -> milieu continue le tube (le milieu de la corde,
+							// essaye d'abord, laissait le pli sur l'anneau : 82,1 deg au lezard ;
+							// un lissage de Laplace garde une corde droite).
+							const NkVec3f u = estParent ? d : Fois(d, -1.f);
+							const float32 g = Scal(Moins(pb, pa), u);
+							const NkVec3f pc = Plus(pa, Fois(u, g > 0.f ? g : 0.f));
+							// Ancien : const NkVec3f pm = Fois(Plus(pa, pb), 0.5f);
+							// Ancien (lot 4, t = 1/2) :
+							//   pm = Plus(Plus(Fois(pa, 0.25f), Fois(pc, 0.5f)), Fois(pb, 0.25f));
+							const float32 tb = (float32)i / (float32)kPont;
+							NkVec3f pm = Plus(Plus(Fois(pa, (1.f - tb) * (1.f - tb)), Fois(pc, 2.f * tb * (1.f - tb))),
+											  Fois(pb, tb * tb));
+							if (pontHermite) {
+								const float32 L = Norme(Moins(pb, pa));
+								const NkVec3f nB = Unitaire(Moins(pb, J));
+								NkVec3f tB = Moins(pa, pb);
+								tB = Moins(tB, Fois(nB, Scal(tB, nB)));
+								const float32 ntB = Norme(tB);
+								tB = ntB > 1e-9f ? Fois(tB, 1.f / ntB) : V3(0.f, 0.f, 0.f);
+								const NkVec3f h1 = Plus(pa, Fois(u, L / 3.f));
+								const NkVec3f h2 = Plus(pb, Fois(tB, L / 3.f));
+								const float32 s0 = 1.f - tb;
+								pm = Plus(Plus(Fois(pa, s0 * s0 * s0), Fois(h1, 3.f * s0 * s0 * tb)),
+										  Plus(Fois(h2, 3.f * s0 * tb * tb), Fois(pb, tb * tb * tb)));
+							}
+							NkR32AdresseSommet adrM;
+							adrM.os = (uint16)p;
+							adrM.lieu = NkR32Lieu::Nk_R32Lieu_BoutFin;
+							adrM.s = 1.f;
+							adrM.a = 0.f;
+							adrM.anneau = 0;
+							adrM.chaine = numChaine;
+							adrM.estBoucle = 0u;
+							PousserSommet(sommets, adrSommets, pm, Unitaire(Moins(pm, J)), d, 0.5f, 1.f, adrM);
+						}
+						}
+					}
+					for (uint32 q = 0u; q < M; ++q) {
+						const uint32 a0 = at.premier + q;
+						const uint32 a1q = at.premier + (q + 1u) % M;
+						const uint32 b0 = bord[(q + decalage) % M];
+						const uint32 b1q = bord[(q + 1u + decalage) % M];
+						if (deuxBandes) {
+							// Bande 1 : anneau -> milieu ; bande 2 : milieu -> bord (meme
+							// convention que la bande unique, le milieu jouant le bord puis
+							// l'anneau). (lot 8) Bande b : niveau b -> niveau b + 1, le
+							// niveau 0 est l'anneau, le niveau K le bord.
+							for (uint32 bande = 0u; bande < kPont; ++bande) {
+								const uint32 m0 = premierMilieu + (bande == 0u ? 0u : (bande - 1u) * M) + q;
+								const uint32 m1 = premierMilieu + (bande == 0u ? 0u : (bande - 1u) * M) + (q + 1u) % M;
+								const uint32 n0 = premierMilieu + bande * M + q;
+								const uint32 n1 = premierMilieu + bande * M + (q + 1u) % M;
+								const bool dernier = (bande + 1u == kPont);
+								const uint32 x0 = bande == 0u ? a0 : m0;
+								const uint32 x1 = bande == 0u ? a1q : m1;
+								const uint32 y0 = dernier ? b0 : n0;
+								const uint32 y1 = dernier ? b1q : n1;
+								uint32 v0 = estParent ? x0 : y0;
+								uint32 v1 = estParent ? y0 : x0;
+								uint32 v2 = estParent ? y1 : x1;
+								uint32 v3 = estParent ? x1 : y1;
+								if (inverse) {
+									const uint32 tmp = v1;
+									v1 = v3;
+									v3 = tmp;
+								}
+								PousserQuad(v0, v1, v2, v3, at.os, NkR32Lieu::Nk_R32Lieu_Tube, sAnneau);
+							}
+							continue;
+						}
+						// Convention du tube : (k, j) (k+1, j) (k+1, j+1) (k, j+1), k avant k+1
+						// le long de la chaine : le parent finit sur le bord, l'enfant en part.
+						uint32 w0 = estParent ? a0 : b0;
+						uint32 w1 = estParent ? b0 : a0;
+						uint32 w2 = estParent ? b1q : a1q;
+						uint32 w3 = estParent ? a1q : b1q;
+						if (inverse) {
+							const uint32 tmp = w1;
+							w1 = w3;
+							w3 = tmp;
+						}
+						PousserQuad(w0, w1, w2, w3, at.os, NkR32Lieu::Nk_R32Lieu_Tube, sAnneau);
+					}
+				}
+				++numChaine;
+			}
+
+			// ── 5e. LES GREFFES (lot 10, levier NK_G2A_GREFFE, ETEINT par defaut) ──────
+			// Un petit enfant pousse depuis la peau de son parent : on retire un carre de
+			// n x n quads (n = M/4 : son bord a M sommets, comme l'anneau) du tube du
+			// parent, centre la ou l'axe de l'enfant sort, puis on ponte ce bord a l'anneau 0
+			// de l'enfant en K bandes (NK_G2A_GREFFE_BANDES, 3 par defaut) sur une Bezier
+			// cubique : tangente de la surface au bord, tangente de l'os a l'anneau. Les
+			// sommets du pont sont adresses au PARENT (lieu fin) : l'instrument les juge
+			// comme une jonction, nommee par le parent.
+			{
+				uint32 kGreffe = 3u;
+				if (const char *eb = env::GetEnvVar("NK_G2A_GREFFE_BANDES")) {
+					if (eb[0] >= '1' && eb[0] <= '9') {
+						kGreffe = (uint32)(eb[0] - '0');
+					}
+				}
+				// Le carre devient un RECTANGLE nR x nJ (nR anneaux, nJ pas d'angle, 2 (nR + nJ) = M) :
+				// mesure, deux oreilles a 60 deg l'une de l'autre se chevauchent avec un carre 3 x 3
+				// (90 deg chacun) au quadrupede (M = 12). NK_G2A_GREFFE_LARGEUR=<nJ> (2 par defaut).
+				uint32 nJ = 2u;
+				if (const char *el = env::GetEnvVar("NK_G2A_GREFFE_LARGEUR")) {
+					if (el[0] >= '1' && el[0] <= '9') {
+						nJ = (uint32)(el[0] - '0');
+					}
+				}
+				if (nJ >= M / 2u) {
+					nJ = M / 2u - 1u;
+				}
+				const uint32 nR = M / 2u - nJ;
+				const uint32 nP = nR;  // la parite (nR et nJ ont la meme, M / 2 pair ou non)
+				NkVector<uint8> faceRetiree;
+				faceRetiree.Resize((uint32)debut.Size() - 1u);
+				for (uint32 f = 0u; f + 1u < (uint32)debut.Size(); ++f) {
+					faceRetiree[f] = 0u;
+				}
+				bool aGreffe = false;
+				for (uint32 t = 0u; t < (uint32)attaches.Size(); ++t) {
+					const NkCreatureAttache at = attaches[t];
+					if (at.face != 6) {
+						continue;
+					}
+					aGreffe = true;
+					const uint32 c = at.os;
+					const uint32 p = at.noeud;
+					const NkR32Repere &rp = reps[p];
+					const NkVec3f Jg = Plus(rp.racine, Fois(rp.axe, rp.longueur));
+					const NkVec3f dg = Unitaire(reps[c].axe);
+					float32 sa = 0.f;
+					float32 sb = 0.f;
+					NkR32Section(doc.os[p], 1.f, sa, sb);
+					const float32 portee = 1.5f * (sa > sb ? sa : sb);
+					// La chaine du parent (celle de ses anneaux de tube).
+					int32 chaineP = -1;
+					for (uint32 v = 0u; v < (uint32)adrSommets.Size() && chaineP < 0; ++v) {
+						if (adrSommets[v].os == p && adrSommets[v].lieu == NkR32Lieu::Nk_R32Lieu_Tube) {
+							chaineP = (int32)adrSommets[v].chaine;
+						}
+					}
+					// Le centre du carre : n impair, la FACE du tube la mieux alignee sur l'axe
+					// de l'enfant (depuis J) ; n pair, le SOMMET le mieux aligne.
+					int32 kC = -1;
+					int32 jC = -1;
+					uint32 premierC = 0u;
+					float32 meilleurAlign = -2.f;
+					const uint32 nFacesAvant = (uint32)debut.Size() - 1u;
+					if ((nP & 1u) == 1u) {
+						for (uint32 f = 0u; f < nFacesAvant; ++f) {
+							const uint32 d0 = debut[f];
+							if (debut[f + 1u] - d0 != 4u) {
+								continue;
+							}
+							bool tube = true;
+							NkVec3f ctr = V3(0.f, 0.f, 0.f);
+							int32 kMin = 1 << 30;
+							for (uint32 k = 0u; k < 4u; ++k) {
+								const NkR32AdresseSommet &a = adrSommets[boucles[d0 + k]];
+								tube = tube && a.lieu == NkR32Lieu::Nk_R32Lieu_Tube && (int32)a.chaine == chaineP;
+								ctr = Plus(ctr, sommets[boucles[d0 + k]].pos);
+								kMin = a.anneau < kMin ? a.anneau : kMin;
+							}
+							if (!tube) {
+								continue;
+							}
+							ctr = Fois(ctr, 0.25f);
+							const NkVec3f rel = Moins(ctr, Jg);
+							const float32 l = Norme(rel);
+							if (l < 1e-6f || l > portee) {
+								continue;
+							}
+							const float32 al = Scal(rel, dg) / l;
+							if (al > meilleurAlign) {
+								meilleurAlign = al;
+								// j : le plus petit des deux indices d'angle du quad (avec le tour).
+								uint32 js[4];
+								uint32 vk = 0u;
+								for (uint32 k = 0u; k < 4u; ++k) {
+									const uint32 v = boucles[d0 + k];
+									js[k] = (uint32)(adrSommets[v].a * (float32)M + 0.5f) % M;
+									if (adrSommets[v].anneau == kMin) {
+										vk = v;
+									}
+								}
+								uint32 jMin = js[0];
+								for (uint32 k = 1u; k < 4u; ++k) {
+									const uint32 j = js[k];
+									// j est le debut si j + 1 (mod M) est aussi un indice du quad.
+									bool suivant = false;
+									for (uint32 m2 = 0u; m2 < 4u; ++m2) {
+										suivant = suivant || js[m2] == (j + 1u) % M;
+									}
+									bool suivantMin = false;
+									for (uint32 m2 = 0u; m2 < 4u; ++m2) {
+										suivantMin = suivantMin || js[m2] == (jMin + 1u) % M;
+									}
+									if (suivant && (!suivantMin || j == jMin)) {
+										jMin = j;
+									}
+								}
+								kC = kMin;
+								jC = (int32)jMin;
+								premierC = vk - (uint32)(adrSommets[vk].a * (float32)M + 0.5f) % M;
+							}
+						}
+					} else {
+						for (uint32 v = 0u; v < (uint32)adrSommets.Size(); ++v) {
+							const NkR32AdresseSommet &a = adrSommets[v];
+							if (a.lieu != NkR32Lieu::Nk_R32Lieu_Tube || (int32)a.chaine != chaineP) {
+								continue;
+							}
+							const NkVec3f rel = Moins(sommets[v].pos, Jg);
+							const float32 l = Norme(rel);
+							if (l < 1e-6f || l > portee) {
+								continue;
+							}
+							const float32 al = Scal(rel, dg) / l;
+							if (al > meilleurAlign) {
+								meilleurAlign = al;
+								kC = a.anneau;
+								jC = (int32)((uint32)(a.a * (float32)M + 0.5f) % M);
+								premierC = v - (uint32)jC;
+							}
+						}
+					}
+					if (kC < 0) {
+						Dire(pourquoi, cap, "la greffe `%s` ne trouve pas la peau de `%s` sous son axe", doc.os[c].nom, doc.os[p].nom);
+						return false;
+					}
+					const int32 k0 = kC - (int32)((nR & 1u) == 1u ? (nR - 1u) / 2u : nR / 2u);
+					const int32 j0 = jC - (int32)((nJ & 1u) == 1u ? (nJ - 1u) / 2u : nJ / 2u);
+					auto Sommet = [&](int32 k, int32 j) -> uint32 {
+						const int32 jj = ((j % (int32)M) + (int32)M) % (int32)M;
+						return (uint32)((int32)premierC + (k - kC) * (int32)M + jj);
+					};
+					for (int32 k = k0; k <= k0 + (int32)nR; ++k) {
+						const int32 v = (int32)premierC + (k - kC) * (int32)M;
+						if (v < 0 || v >= (int32)adrSommets.Size() || adrSommets[(uint32)v].anneau != k ||
+							(int32)adrSommets[(uint32)v].chaine != chaineP || adrSommets[(uint32)v].lieu != NkR32Lieu::Nk_R32Lieu_Tube) {
+							Dire(pourquoi, cap, "la greffe `%s` : le rectangle de %u x %u quads sort du tube de `%s`", doc.os[c].nom, nR, nJ,
+								 doc.os[p].nom);
+							return false;
+						}
+					}
+					// Les sommets du carre, puis ses faces retirees (toutes leurs aretes dedans).
+					NkVector<uint8> dansCarre;
+					dansCarre.Resize((uint32)sommets.Size());
+					for (uint32 v = 0u; v < (uint32)sommets.Size(); ++v) {
+						dansCarre[v] = 0u;
+					}
+					for (int32 k = k0; k <= k0 + (int32)nR; ++k) {
+						for (int32 j = j0; j <= j0 + (int32)nJ; ++j) {
+							dansCarre[Sommet(k, j)] = 1u;
+						}
+					}
+					for (uint32 f = 0u; f < nFacesAvant; ++f) {
+						const uint32 d0 = debut[f];
+						const uint32 nf = debut[f + 1u] - d0;
+						bool tous = nf == 4u;
+						for (uint32 k = 0u; k < nf && tous; ++k) {
+							tous = dansCarre[boucles[d0 + k]] != 0u;
+						}
+						if (tous) {
+							faceRetiree[f] = 1u;
+						}
+					}
+					// Le bord : M sommets, dans l'ordre du tour.
+					NkVector<uint32> bord;
+					for (int32 j = j0; j < j0 + (int32)nJ; ++j) {
+						bord.PushBack(Sommet(k0, j));
+					}
+					for (int32 k = k0; k < k0 + (int32)nR; ++k) {
+						bord.PushBack(Sommet(k, j0 + (int32)nJ));
+					}
+					for (int32 j = j0 + (int32)nJ; j > j0; --j) {
+						bord.PushBack(Sommet(k0 + (int32)nR, j));
+					}
+					for (int32 k = k0 + (int32)nR; k > k0; --k) {
+						bord.PushBack(Sommet(k, j0));
+					}
+					// Meme sens que l'anneau (Newell autour de J contre l'axe de l'enfant), puis
+					// le decalage de la plus petite somme des carres (comme un pont de cube).
+					NkVec3f newell = V3(0.f, 0.f, 0.f);
+					for (uint32 q = 0u; q < M; ++q) {
+						newell = Plus(newell, Vect(Moins(sommets[bord[q]].pos, Jg), Moins(sommets[bord[(q + 1u) % M]].pos, Jg)));
+					}
+					if (Scal(newell, dg) < 0.f) {
+						for (uint32 q = 0u; q < M / 2u; ++q) {
+							const uint32 tmp = bord[q];
+							bord[q] = bord[M - 1u - q];
+							bord[M - 1u - q] = tmp;
+						}
+					}
+					uint32 decalage = 0u;
+					float32 meilleur = 1e30f;
+					for (uint32 o = 0u; o < M; ++o) {
+						float32 somme = 0.f;
+						for (uint32 q = 0u; q < M; ++q) {
+							const NkVec3f e = Moins(sommets[at.premier + q].pos, sommets[bord[(q + o) % M]].pos);
+							somme += Scal(e, e);
+						}
+						if (somme < meilleur) {
+							meilleur = somme;
+							decalage = o;
+						}
+					}
+					const float32 sAnneau = adrSommets[at.premier].s;
+					// Les K - 1 anneaux du pont.
+					const uint32 premierMilieu = (uint32)sommets.Size();
+					for (uint32 i = 1u; i < kGreffe; ++i) {
+						const float32 tb = (float32)i / (float32)kGreffe;
+						for (uint32 q = 0u; q < M; ++q) {
+							const NkVec3f pa = sommets[at.premier + q].pos;
+							const uint32 vb = bord[(q + decalage) % M];
+							const NkVec3f pb = sommets[vb].pos;
+							const NkVec3f u = Fois(dg, -1.f);
+							const float32 L = Norme(Moins(pb, pa));
+							NkVec3f nB = Unitaire(sommets[vb].normal);
+							if (Scal(nB, Moins(pb, Jg)) < 0.f) {
+								nB = Fois(nB, -1.f);
+							}
+							NkVec3f tB = Moins(pa, pb);
+							tB = Moins(tB, Fois(nB, Scal(tB, nB)));
+							const float32 ntB = Norme(tB);
+							tB = ntB > 1e-9f ? Fois(tB, 1.f / ntB) : V3(0.f, 0.f, 0.f);
+							const NkVec3f h1 = Plus(pa, Fois(u, L / 3.f));
+							const NkVec3f h2 = Plus(pb, Fois(tB, L / 3.f));
+							const float32 s0 = 1.f - tb;
+							const NkVec3f pm = Plus(Plus(Fois(pa, s0 * s0 * s0), Fois(h1, 3.f * s0 * s0 * tb)),
+													Plus(Fois(h2, 3.f * s0 * tb * tb), Fois(pb, tb * tb * tb)));
+							NkR32AdresseSommet adrM;
+							adrM.os = (uint16)p;
+							adrM.lieu = NkR32Lieu::Nk_R32Lieu_BoutFin;
+							adrM.s = 1.f;
+							adrM.a = 0.f;
+							adrM.anneau = 0;
+							adrM.chaine = at.chaine;
+							adrM.estBoucle = 0u;
+							PousserSommet(sommets, adrSommets, pm, Unitaire(Moins(pm, Jg)), dg, 0.5f, 1.f, adrM);
+						}
+					}
+					// Le sens du pont, MESURE sur le premier quad (comme un pont de cube, enfant).
+					const NkVec3f p0 = sommets[bord[decalage % M]].pos;
+					const NkVec3f q1 = sommets[at.premier].pos;
+					const NkVec3f q2 = sommets[at.premier + 1u].pos;
+					const NkVec3f q3 = sommets[bord[(1u + decalage) % M]].pos;
+					const NkVec3f nq = Plus(Vect(Moins(q1, p0), Moins(q2, p0)), Vect(Moins(q2, p0), Moins(q3, p0)));
+					const NkVec3f ctrQ = Fois(Plus(Plus(p0, q1), Plus(q2, q3)), 0.25f);
+					const NkVec3f relQ = Moins(ctrQ, Jg);
+					const NkVec3f radQ = Moins(relQ, Fois(dg, Scal(relQ, dg)));
+					const bool inverse = Scal(nq, radQ) > 0.f;
+					for (uint32 q = 0u; q < M; ++q) {
+						for (uint32 bande = 0u; bande < kGreffe; ++bande) {
+							const uint32 x0 = bande == 0u ? at.premier + q : premierMilieu + (bande - 1u) * M + q;
+							const uint32 x1 = bande == 0u ? at.premier + (q + 1u) % M : premierMilieu + (bande - 1u) * M + (q + 1u) % M;
+							const bool dernier = (bande + 1u == kGreffe);
+							const uint32 y0 = dernier ? bord[(q + decalage) % M] : premierMilieu + bande * M + q;
+							const uint32 y1 = dernier ? bord[(q + 1u + decalage) % M] : premierMilieu + bande * M + (q + 1u) % M;
+							uint32 v0 = y0;
+							uint32 v1 = x0;
+							uint32 v2 = x1;
+							uint32 v3 = y1;
+							if (inverse) {
+								const uint32 tmp = v1;
+								v1 = v3;
+								v3 = tmp;
+							}
+							boucles.PushBack(v0);
+							boucles.PushBack(v1);
+							boucles.PushBack(v2);
+							boucles.PushBack(v3);
+							debut.PushBack((uint32)boucles.Size());
+							NkR32AdresseFace adrF;
+							adrF.os = (uint16)c;
+							adrF.lieu = NkR32Lieu::Nk_R32Lieu_Tube;
+							adrF.s0 = sAnneau;
+							adrF.s1 = sAnneau;
+							adrF.a0 = 0.f;
+							adrF.a1 = 1.f;
+							out.adresses.PushBack(adrF);
+							faceRetiree.PushBack(0u);
+						}
+					}
+				}
+				// Les faces des carres retirees (les trois tableaux paralleles, dans l'ordre).
+				if (aGreffe) {
+					NkVector<uint32> boucles2;
+					NkVector<uint32> debut2;
+					NkVector<NkR32AdresseFace> adresses2;
+					debut2.PushBack(0u);
+					for (uint32 f = 0u; f + 1u < (uint32)debut.Size(); ++f) {
+						if (faceRetiree[f]) {
+							continue;
+						}
+						for (uint32 k = debut[f]; k < debut[f + 1u]; ++k) {
+							boucles2.PushBack(boucles[k]);
+						}
+						debut2.PushBack((uint32)boucles2.Size());
+						adresses2.PushBack(out.adresses[f]);
+					}
+					boucles = boucles2;
+					debut = debut2;
+					out.adresses = adresses2;
+				}
+			}
+
+			// ── 5c. LE LISSAGE DES JONCTIONS (lot 3, 23/12) ──────────────────
+			// La sphere du cube et le dernier anneau des branches font des facettes et,
+			// de profil, une encoche entre le cou et le corps (pli mesure : 125,7 degres
+			// entre deux faces voisines d'une jonction, contre 30,3 dans les tubes).
+			// Lissage de TAUBIN (lambda 0,5 puis mu -0,53, 20 fois) des SEULS sommets des
+			// cubes ; les anneaux des branches restent FIXES (ils portent les adresses,
+			// les boucles de pli et les muscles). Taubin plutot que Laplace : Laplace seul
+			// retrecit la jonction (le mu negatif rend le volume). Jacobi (on calcule
+			// toutes les moyennes, puis on deplace) : l'ordre des sommets ne compte pas,
+			// la symetrie est gardee. Contre-epreuve : NK_G2A_MUTE=6 (pas de lissage).
+			if (premierSommetCube < (uint32)sommets.Size() && mute != 6u) {
+				const uint32 nCube = (uint32)sommets.Size() - premierSommetCube;
+				// (15:47) Les cubes seuls : 125,7 -> 68,9 degres ; le pli restant est SUR
+				// l'anneau ponte (fixe), entre le pont et le tube : la face +axe suit l'axe
+				// du PARENT, l'enfant part a 31 degres (colonne.1), le pont est de biais.
+				// ESSAYE ET RETIRE (15:48) : lisser AUSSI l'anneau ponte (tout sommet d'une
+				// face qui touche un cube). Mesure : jonctions 63,0 degres, mais le pli des
+				// TUBES passe de 30,3 a 38,1 (le coude glisse d'un anneau) et la survie R32
+				// du cou et du ventre rougit (les anneaux pontes bougent avec l'os). Le pli
+				// se deplace, il ne disparait pas : la vraie cause est la face du cube qui
+				// ne suit pas l'axe de l'enfant (a traiter dans le pont, pas au lissage).
+				// Le code essaye : mobile[v] = 1 pour tout sommet d'une face dont un sommet
+				// est >= premierSommetCube.
+				NkVector<uint8> mobile;
+				mobile.Resize((uint32)sommets.Size());
+				for (uint32 v = 0u; v < (uint32)sommets.Size(); ++v) {
+					mobile[v] = v >= premierSommetCube ? (uint8)1u : (uint8)0u;
+				}
+				// (lot 4) les anneaux intermediaires des ponts sont lisses avec le cube.
+				// ESSAYE ET RETIRE : les garder fixes sur leur courbe de Bezier (quadrupede
+				// 67,8 deg, lezard 66,8, muscle 98,9, contre 59,5 / 72,0 / 64,2 lisses).
+				// Les voisins de chaque sommet de cube (aretes des faces), sans doublon.
+				(void)nCube;
+				const uint32 nTous = (uint32)sommets.Size();
+				NkVector<uint32> voisins;
+				NkVector<uint32> nVoisins;
+				const uint32 VMAX = 8u;
+				voisins.Resize(nTous * VMAX);
+				nVoisins.Resize(nTous);
+				for (uint32 i = 0u; i < nTous; ++i) {
+					nVoisins[i] = 0u;
+				}
+				const uint32 nPoly = (uint32)debut.Size() - 1u;
+				for (uint32 f = 0u; f < nPoly; ++f) {
+					const uint32 d0 = debut[f];
+					const uint32 n = debut[f + 1u] - d0;
+					for (uint32 k = 0u; k < n; ++k) {
+						const uint32 a = boucles[d0 + k];
+						const uint32 b = boucles[d0 + (k + 1u) % n];
+						for (uint32 sens = 0u; sens < 2u; ++sens) {
+							const uint32 x = sens == 0u ? a : b;
+							const uint32 y = sens == 0u ? b : a;
+							if (!mobile[x]) {
+								continue;
+							}
+							const uint32 ix = x;
+							bool deja = false;
+							for (uint32 t = 0u; t < nVoisins[ix]; ++t) {
+								deja = deja || voisins[ix * VMAX + t] == y;
+							}
+							if (!deja && nVoisins[ix] < VMAX) {
+								voisins[ix * VMAX + nVoisins[ix]] = y;
+								++nVoisins[ix];
+							}
+						}
+					}
+				}
+				NkVector<NkVec3f> nouveau;
+				nouveau.Resize(nTous);
+				for (uint32 it = 0u; it < 40u; ++it) {
+					const float32 f = (it & 1u) == 0u ? 0.5f : -0.53f;
+					for (uint32 i = 0u; i < nTous; ++i) {
+						const NkVec3f p = sommets[i].pos;
+						nouveau[i] = p;
+						if (!mobile[i] || nVoisins[i] == 0u) {
+							continue;
+						}
+						NkVec3f moy = V3(0.f, 0.f, 0.f);
+						for (uint32 t = 0u; t < nVoisins[i]; ++t) {
+							moy = Plus(moy, sommets[voisins[i * VMAX + t]].pos);
+						}
+						moy = Fois(moy, 1.f / (float32)nVoisins[i]);
+						nouveau[i] = Plus(p, Fois(Moins(moy, p), f));
+					}
+					for (uint32 i = 0u; i < nTous; ++i) {
+						sommets[i].pos = nouveau[i];
+					}
+				}
+			}
+
+			// ── 5d. LE RACCORD FONDU (lot 6, 23/12), levier NK_G2A_RACCORD=<f>, ETEINT ──
+			// Criteres ecrits AVANT la mesure : levier allume, `jonction-sans-facettes`
+			// VERT pour les 4 creatures (donc chaque jonction sous sa cible), la regularite
+			// du § 6 tenue, aucun autre critere rouge. Contre-epreuve : f = 0 rend le lot 5
+			// au bit pres (le bloc ne s'execute pas). Tout vert -> le levier devient le defaut.
+			// Methode : les sommets de la jonction sont projetes, par Newton le long du
+			// gradient (en double), sur la surface nulle de ChampRaccord (union LISSE de la
+			// boule du cube et des tubes du porteur et de ses enfants, rayon k = f x le rayon
+			// du plus fin des enfants). Le cube et les ponts (bout fin du porteur) le sont
+			// ENTIEREMENT ; les anneaux des tubes, ponderes par smoothstep(h), h le melange
+			// des deux plus petites distances (1 au creux, 0 des que l'union lisse egale
+			// l'union dure) : le raccord s'etale sur les anneaux a moins de k du creux.
+			// Jacobi par jonction, puis les paires miroirs moyennees (voir plus bas).
+			// MESURE (18:45, cibles fixes du lot 5 : 35,3 / 27,6 / 52,6 / 35,3), pli des
+			// jonctions quadrupede / lezard / muscle / oreilles (nuque) :
+			//   f = 1   : 39,1 / 27,7 / 62,2 / 68,9 ;
+			//   f = 1,5 : 33,8 / 27,5 / 47,8 / 50,9 ; survie R32 epaule et cou rouges (0,028, 0,039) ;
+			//   f = 2   : 33,6 / 27,4 / 40,4 / 45,1 ; survie R32 rouge (0,050, 0,051),
+			//             regularite des oreilles rouge (94,2 %) ;
+			//   f = 2,5 : 33,9 / 27,2 / 40,3 / 44,8 ; + regularite des muscles rouge.
+			// Trois creatures passent sous la cible, la NUQUE (oreille plate sur une face
+			// carree) reste au-dessus, et le raccord deplace le pic des muscles du cou et de
+			// l'epaule (survie R32). Le pli des TUBES monte aussi (lezard 22,6 -> 32,0 a
+			// f = 1,5 ; quadrupede 30,3 -> 35,1 a f = 2). Criteres non tenus : le levier
+			// reste ETEINT par defaut.
+			const float32 fRaccord = FacteurRaccord();
+			if (aJonction && fRaccord > 0.f) {
+				const uint32 nTous = (uint32)sommets.Size();
+				NkVector<NkVec3f> cible;
+				cible.Resize(nTous);
+				for (uint32 p = 0u; p < nOs; ++p) {
+					if (nEnfants[p] < 2u) {
+						continue;
+					}
+					JonctionRaccord j;
+					j.os[j.n++] = p;
+					float32 rMin = 1e30f;
+					for (uint32 c = 0u; c < nOs && j.n < 8u; ++c) {
+						if (parent[c] != (int32)p) {
+							continue;
+						}
+						j.os[j.n++] = c;
+						float32 ac = 0.f;
+						float32 bc = 0.f;
+						NkR32Section(doc.os[c], 0.f, ac, bc);
+						const float32 rc = 0.5f * (ac + bc);
+						rMin = rc < rMin ? rc : rMin;
+					}
+					const NkR32Repere &rj = reps[p];
+					j.centre = Dd(Plus(rj.racine, Fois(rj.axe, rj.longueur)));
+					float32 aj = 0.f;
+					float32 bj = 0.f;
+					NkR32Section(doc.os[p], 1.f, aj, bj);
+					// La boule a le rayon du cube, 1,25 h. Elle GONFLE le garrot (planche du lot 6 :
+					// une bulle entre cou, colonne et epaules). ESSAYE ET RETIRE (18:55) : une boule
+					// plus petite ; pli quadrupede / lezard / muscle / oreilles a f = 2 :
+					// 1,0 h -> 37,4 / 43,2 / 45,4 / 49,3 ; 1,1 h -> 35,9 / 41,2 / 43,1 / 39,7
+					// (le cube tire dans les tubes : le lezard se plie, la survie R32 reste rouge).
+					j.R = 1.25 * 0.5 * ((float64)aj + (float64)bj);
+					j.k = (float64)fRaccord * (float64)rMin;
+					const float64 eps = 1e-4 * j.R;
+					NkVector<uint32> liste;
+					for (uint32 v = 0u; v < nTous; ++v) {
+						const NkVec3f p0f = sommets[v].pos;
+						cible[v] = p0f;
+						bool dans = false;
+						for (uint32 i = 0u; i < j.n; ++i) {
+							dans = dans || (uint32)adrSommets[v].os == j.os[i];
+						}
+						if (!dans) {
+							continue;
+						}
+						liste.PushBack(v);
+						const D3 p0 = Dd(p0f);
+						float64 h = 0.0;
+						(void)ChampRaccord(doc, reps, j, p0, &h);
+						// Le cube et les ponts de CETTE jonction (bout fin du porteur) : projetes
+						// entierement (w = 1) ; les anneaux des tubes : ponderes par h.
+						const bool duCube = (uint32)adrSommets[v].os == p && adrSommets[v].lieu == NkR32Lieu::Nk_R32Lieu_BoutFin;
+						// ESSAYE ET RETIRE (18:35) : le cube pondere par h comme les tubes. Mesure,
+						// pli quadrupede / lezard / muscle / oreilles : f = 1 -> 55,7 / 37,5 / 60,2 /
+						// 77,9 ; f = 2 -> 63,0 / 27,1 / 46,5 / 69,8 (le quadrupede EMPIRE : un cube a
+						// moitie projete se plie a la frontiere du melange). Code : la condition
+						// etait `if (h <= 0.0)` et w = smoothstep(h) pour tous.
+						if (h <= 0.0 && !duCube) {
+							continue;
+						}
+						D3 q = p0;
+						for (uint32 it = 0u; it < 12u; ++it) {
+							const float64 F = ChampRaccord(doc, reps, j, q, nullptr);
+							if (F < 1e-10 && F > -1e-10) {
+								break;
+							}
+							const D3 g = Dd((ChampRaccord(doc, reps, j, DPlus(q, Dd(eps, 0.0, 0.0)), nullptr) -
+											 ChampRaccord(doc, reps, j, DMoins(q, Dd(eps, 0.0, 0.0)), nullptr)) /
+												(2.0 * eps),
+											(ChampRaccord(doc, reps, j, DPlus(q, Dd(0.0, eps, 0.0)), nullptr) -
+											 ChampRaccord(doc, reps, j, DMoins(q, Dd(0.0, eps, 0.0)), nullptr)) /
+												(2.0 * eps),
+											(ChampRaccord(doc, reps, j, DPlus(q, Dd(0.0, 0.0, eps)), nullptr) -
+											 ChampRaccord(doc, reps, j, DMoins(q, Dd(0.0, 0.0, eps)), nullptr)) /
+												(2.0 * eps));
+							const float64 g2 = DScal(g, g);
+							if (g2 < 1e-20) {
+								break;
+							}
+							q = DMoins(q, DFois(g, F / g2));
+						}
+						const float64 w = duCube ? 1.0 : h * h * (3.0 - 2.0 * h);
+						cible[v] = V3((float32)(p0.x + (q.x - p0.x) * w), (float32)(p0.y + (q.y - p0.y) * w),
+									  (float32)(p0.z + (q.z - p0.z) * w));
+					}
+					// LA SYMETRIE G/D. Mesure (18:40) : la projection amplifie l'ecart d'entree
+					// (4,2e-7) jusqu'a 4e-6 .. 1,5e-5 (cible 1e-6), meme en double : un point loin
+					// de la surface, dans un creux, en est un point focal. Chaque sommet dont
+					// l'image (x -> -x) a un sommet de la jonction a moins de 1e-5 (avant
+					// projection) prend la moyenne de sa cible et de l'image de celle de son
+					// miroir : les deux deviennent miroirs au bit pres. Une creature sans
+					// symetrie n'a pas de telles paires (rien ne change).
+					const uint32 nL = (uint32)liste.Size();
+					NkVector<NkVec3f> sym;
+					sym.Resize(nL);
+					for (uint32 i = 0u; i < nL; ++i) {
+						const uint32 v = liste[i];
+						const NkVec3f image = V3(-sommets[v].pos.x, sommets[v].pos.y, sommets[v].pos.z);
+						float32 meilleur = 1e-5f;
+						uint32 miroir = 0xFFFFFFFFu;
+						for (uint32 t = 0u; t < nL; ++t) {
+							const float32 d = Norme(Moins(sommets[liste[t]].pos, image));
+							if (d < meilleur) {
+								meilleur = d;
+								miroir = liste[t];
+							}
+						}
+						sym[i] = cible[v];
+						if (miroir != 0xFFFFFFFFu) {
+							const NkVec3f m = cible[miroir];
+							sym[i] = V3((cible[v].x - m.x) * 0.5f, (cible[v].y + m.y) * 0.5f, (cible[v].z + m.z) * 0.5f);
+						}
+					}
+					for (uint32 i = 0u; i < nL; ++i) {
+						cible[liste[i]] = sym[i];
+					}
+					for (uint32 v = 0u; v < nTous; ++v) {
+						sommets[v].pos = cible[v];
+					}
+				}
+			}
+
+			// (lot 10) LE COMPACTAGE : les sommets interieurs des carres des greffes ne portent
+			// plus aucune face ; ils sont retires (les indices des faces suivent).
+			{
+				const uint32 nS = (uint32)sommets.Size();
+				NkVector<uint32> nouvelIndice;
+				nouvelIndice.Resize(nS);
+				NkVector<uint8> utilise;
+				utilise.Resize(nS);
+				for (uint32 v = 0u; v < nS; ++v) {
+					utilise[v] = 0u;
+				}
+				for (uint32 k = 0u; k < (uint32)boucles.Size(); ++k) {
+					utilise[boucles[k]] = 1u;
+				}
+				uint32 nUtiles = 0u;
+				for (uint32 v = 0u; v < nS; ++v) {
+					nouvelIndice[v] = nUtiles;
+					nUtiles += utilise[v];
+				}
+				if (nUtiles < nS) {
+					NkVector<NkVertex3D> sommets2;
+					NkVector<NkR32AdresseSommet> adr2;
+					for (uint32 v = 0u; v < nS; ++v) {
+						if (utilise[v]) {
+							sommets2.PushBack(sommets[v]);
+							adr2.PushBack(adrSommets[v]);
+						}
+					}
+					for (uint32 k = 0u; k < (uint32)boucles.Size(); ++k) {
+						boucles[k] = nouvelIndice[boucles[k]];
+					}
+					sommets = sommets2;
+					adrSommets = adr2;
+				}
 			}
 
 			// ── 6. LE MAILLAGE, et l'adresse de chaque face (origine = f + 1) ──

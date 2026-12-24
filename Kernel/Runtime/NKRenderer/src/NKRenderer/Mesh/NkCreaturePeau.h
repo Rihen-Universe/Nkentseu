@@ -24,8 +24,19 @@
 //   - les sections en superellipse (profil a clefs), la meme fonction que R32
 //     (NkR32PointSection) : les adresses (os, s, a) gardent leur sens.
 //
+//   - G2a (23/12) : la JONCTION EN CUBE. Un os qui porte k >= 2 os finit sur un
+//     cube en grille (M/4)^2 par face, gonfle en sphere (R = 1,25 h), dans le
+//     repere du parent ; le parent occupe la face -axe, chaque enfant la face la
+//     plus proche de son axe ; une face occupee perd son interieur et son bord
+//     est ponte a l'anneau de la branche. Principe de B-Mesh / Skin Modifier,
+//     reecrit. Mutations vivantes : NK_G2A_MUTE=1 et 2 (voir le .cpp).
+//
 // ⚠️ CE QU'ELLE REFUSE, NOMMEMENT
-//   - un os qui porte plusieurs os : c'est une JONCTION (§5.2, G2) ;
+//   - (G1, 29/09 : « un os qui porte plusieurs os : c'est une JONCTION (§5.2,
+//     G2) » ; G2a le construit, sauf :)
+//   - deux branches d'une jonction qui visent la meme face du cube (FEQ, G2) ;
+//   - une jonction avec M non multiple de 4, ou plus de 5 enfants ;
+//   - un os trop court pour entrer dans sa jonction ou en sortir ;
 //   - 2 boucles par articulation (seules 3 sont construites en G1) ;
 //   - un os trop court pour loger ses boucles.
 // ⚠️ CE QU'ELLE NE FAIT PAS
