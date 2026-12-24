@@ -29,10 +29,18 @@ namespace nkentseu {
 	//  NkFileStream : flux fichier construit au-dessus de NkFile
 	///////////////////////////////////////////////////////////////////////////////
 
+	/**
+	 * @brief Flux fichier : NkStream au-dessus de NkFile (NKFileSystem).
+	 *
+	 * Le fichier est toujours ouvert en binaire (pas de conversion des fins de ligne). Sous Android, un fichier
+	 * absent du disque est cherché dans les `assets/` de l'APK (repli de NkFile). Le destructeur ferme le fichier.
+	 */
 	class NKSTREAM_API NkFileStream : public NkStream {
 		public:
+			/** @brief Flux fermé ; Open l'ouvre. */
 			NkFileStream() = default;
 
+			/** @brief Ferme le fichier s'il est ouvert. */
 			~NkFileStream() override {
 				Close();
 			}
@@ -43,6 +51,13 @@ namespace nkentseu {
 			// NK_APPEND_MODE        -> NK_APPEND
 			// On force NK_BINARY pour usage stream (pas de conversion newline).
 			// ─────────────────────────────────────────────────────────────────
+			/**
+			 * @brief Ouvre un fichier.
+			 * @param path Chemin du fichier (UTF-8).
+			 * @param mode Drapeaux OpenMode : lecture, écriture (le fichier est vidé), ajout à la fin ; lecture et
+			 *             écriture ensemble ouvrent le fichier sans le vider.
+			 * @return true si le fichier est ouvert.
+			 */
 			bool Open(const char *path, uint32 mode) override {
 				mOpenMode = mode;
 
@@ -63,42 +78,52 @@ namespace nkentseu {
 				return mFile.Open(path, fmode);
 			}
 
+			/** @brief Ferme le fichier ; sans effet s'il est déjà fermé. */
 			void Close() override {
-				if (mFile.IsOpen())
+				if (mFile.IsOpen()) {
 					mFile.Close();
+				}
 			}
 
+			/** @brief Vrai si le fichier est ouvert. */
 			bool IsOpen() const override {
 				return mFile.IsOpen();
 			}
 
 			// ── Lecture / ecriture raw octet ─────────────────────────────────
+			/** @brief Lit des octets à la position courante. @return Nombre d'octets lus (0 en fin de fichier). */
 			usize ReadRaw(void *buffer, usize byteCount) override {
 				return mFile.Read(buffer, byteCount);
 			}
 
+			/** @brief Écrit des octets à la position courante. @return Nombre d'octets écrits. */
 			usize WriteRaw(const void *data, usize byteCount) override {
 				return mFile.Write(data, byteCount);
 			}
 
 			// ── Positionnement ───────────────────────────────────────────────
+			/** @brief Place la position courante, en octets depuis le début du fichier. @return true si réussi. */
 			bool Seek(usize position) override {
 				return mFile.Seek(static_cast<nk_int64>(position), NkSeekOrigin::NK_BEGIN);
 			}
 
+			/** @brief Position courante, en octets depuis le début du fichier. */
 			usize Tell() const override {
 				return static_cast<usize>(mFile.Tell());
 			}
 
+			/** @brief Taille du fichier, en octets. */
 			usize Size() const override {
 				return static_cast<usize>(mFile.GetSize());
 			}
 
+			/** @brief Vrai si la position est à la fin du fichier, ou si le fichier est fermé. */
 			bool IsEOF() const override {
 				return mFile.IsOpen() ? Tell() >= Size() : true;
 			}
 
 			// ── Flush (sur ecriture seulement) ───────────────────────────────
+			/** @brief Sans effet aujourd'hui : NkFile vide ses tampons lui-même (voir le commentaire du corps). */
 			void Flush() {
 				// NkFile gere son propre flush en interne ; l'appel ici est un
 				// no-op silencieux. Si necessaire, on pourra ajouter une methode
@@ -108,6 +133,16 @@ namespace nkentseu {
 			// ── Encodage : reste a la charge de NkFileStream ─────────────────
 			// NkFile ne gere pas l'encodage ; on garde la gestion BOM ici pour
 			// ne pas casser l'API existante.
+			/**
+			 * @brief Choisit l'encodage du texte.
+			 *
+			 * Sous Windows, en écriture, la marque d'encodage (BOM) est écrite à la position courante pour UTF-8 et
+			 * UTF-16 LE : appeler juste après Open. UTF-16 BE n'y est pas pris en charge. Ailleurs, l'encodage est
+			 * seulement retenu (le défaut du système devient UTF-8).
+			 *
+			 * @param encoding Encodage voulu.
+			 * @return false sous Windows pour un encodage non pris en charge (l'encodage retombe sur le défaut).
+			 */
 			bool SetEncoding(Encoding encoding) override {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				constexpr uint16 UTF16_BOM = 0xFEFF;
@@ -115,13 +150,15 @@ namespace nkentseu {
 
 				switch (encoding) {
 					case Encoding::NK_UTF16_LE:
-						if (IsWriteMode())
+						if (IsWriteMode()) {
 							WriteRaw(&UTF16_BOM, sizeof(UTF16_BOM));
+						}
 						mEncoding = encoding;
 						return true;
 					case Encoding::NK_UTF8:
-						if (IsWriteMode())
+						if (IsWriteMode()) {
 							WriteRaw(UTF8_BOM, sizeof(UTF8_BOM));
+						}
 						mEncoding = encoding;
 						return true;
 					default:
@@ -134,27 +171,34 @@ namespace nkentseu {
 #endif
 			}
 
+			/** @brief Encodage retenu par SetEncoding (défaut : celui du système). */
 			Encoding GetEncoding() const override {
 				return mEncoding;
 			}
 
 			// ── Accesseur direct au NkFile sous-jacent (interop optionnelle) ─
+			/** @brief Le NkFile sous-jacent, pour une opération que NkStream n'offre pas. */
 			NkFile &GetFile() noexcept {
 				return mFile;
 			}
 
+			/** @brief Le NkFile sous-jacent, en lecture seule. */
 			const NkFile &GetFile() const noexcept {
 				return mFile;
 			}
 
 		private:
+			/// Vrai si le flux a été ouvert en écriture ou en ajout.
 			bool IsWriteMode() const {
 				return (mOpenMode & (NK_WRITE_MODE | NK_APPEND_MODE)) != 0;
 			}
 
 			NkFile mFile; ///< Backing file (gere AAsset Android)
-			Encoding mEncoding = Encoding::NK_SYSTEM_DEFAULT;
-			uint32 mOpenMode = 0;
+			Encoding mEncoding = Encoding::NK_SYSTEM_DEFAULT; ///< Encodage retenu par SetEncoding.
+
+			// Remarque (24/12/2026, documentation) : ce membre MASQUE NkStream::mOpenMode (même nom) ; Open et
+			// IsWriteMode lisent et écrivent celui-ci, celui de la base reste à 0. Comportement gardé tel quel.
+			uint32 mOpenMode = 0; ///< Drapeaux OpenMode reçus par Open.
 	};
 
 } // namespace nkentseu

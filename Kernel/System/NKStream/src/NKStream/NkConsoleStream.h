@@ -1,3 +1,11 @@
+// =============================================================================
+// NKStream/NkConsoleStream.h
+// Flux console : entrée, sortie et erreur standard, avec choix de l'encodage.
+//
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// License : Proprietary - All Rights Reserved (see LICENSE)
+// =============================================================================
+
 #pragma once
 
 #include "NKPlatform/NkPlatformDetect.h"
@@ -21,10 +29,33 @@ namespace nkentseu {
 	// Flux console avec gestion d'encodage
 	///////////////////////////////////////////////////////////////////////////////
 
+	/**
+	 * @brief Flux console : lit l'entrée standard, écrit sur la sortie ou l'erreur standard.
+	 *
+	 * Sous Windows, l'écriture passe par WriteConsoleW (encodage UTF-16 LE) ou WriteConsoleA (sinon), et la lecture
+	 * par ReadConsoleW (unités UTF-16). Ailleurs, par read et write sur les descripteurs 0, 1 et 2. Pas de position :
+	 * Seek rend false, Tell et Size rendent 0.
+	 *
+	 * @warning (24/12/2026, constat de documentation) IsEOF, virtuelle pure de NkStream, n'est pas définie ici : la
+	 *          classe reste ABSTRAITE et ne peut pas être instanciée telle quelle. Aucun code du dépôt public ne
+	 *          l'instancie (NKLogger a sa propre énumération homonyme NkConsoleStream, dans NkConsoleSink.h).
+	 */
 	class NKSTREAM_API NkConsoleStream : public NkStream {
 		public:
-			enum StreamType { NK_INPUT, NK_OUTPUT, NK_ERROR };
+			/** @brief Le flux standard visé. */
+			enum StreamType {
+				NK_INPUT,  ///< Entrée standard.
+				NK_OUTPUT, ///< Sortie standard.
+				NK_ERROR   ///< Erreur standard.
+			};
 
+			/**
+			 * @brief Flux sur un flux standard.
+			 * @param type Entrée, sortie ou erreur.
+			 * @note (24/12/2026, constat) Sous Windows, NK_ERROR donne ici le handle de la SORTIE (le second test
+			 *       compare à NK_INPUT au lieu de NK_ERROR). Sans effet aujourd'hui : ReadRaw et WriteRaw redemandent
+			 *       le bon handle à chaque appel et n'utilisent pas mHandle. Gardé tel quel.
+			 */
 			NkConsoleStream(StreamType type) : mType(type) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				mHandle = GetStdHandle(type == NK_INPUT	  ? STD_INPUT_HANDLE
@@ -35,19 +66,24 @@ namespace nkentseu {
 #endif
 			}
 
+			/** @brief Sans effet : la console est toujours ouverte. @return true. */
 			bool Open(const char *, uint32) override {
-				// Toujours ouvert pour la console
 				return true;
 			}
 
+			/** @brief Sans effet : les handles du système ne sont jamais fermés. */
 			void Close() override {
-				// Ne ferme pas les handles système
 			}
 
+			/** @brief Toujours vrai. */
 			bool IsOpen() const override {
 				return true;
 			}
 
+			/**
+			 * @brief Lit l'entrée standard.
+			 * @return Octets lus ; sous Windows, des unités UTF-16 (0 si le flux n'est pas l'entrée).
+			 */
 			usize ReadRaw(void *buffer, usize byteCount) override {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				DWORD read = 0;
@@ -61,6 +97,10 @@ namespace nkentseu {
 #endif
 			}
 
+			/**
+			 * @brief Écrit sur la sortie (ou l'erreur) standard.
+			 * @return Octets écrits ; en UTF-16 LE sous Windows, un multiple de sizeof(wchar_t).
+			 */
 			usize WriteRaw(const void *data, usize byteCount) override {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				DWORD written = 0;
@@ -78,26 +118,40 @@ namespace nkentseu {
 #endif
 			}
 
+			/** @brief Lit `count` caractères de type CharT. @return Nombre de caractères complets lus. */
 			template <typename CharT> usize Read(CharT *buffer, usize count) {
 				return ReadRaw(buffer, count * sizeof(CharT)) / sizeof(CharT);
 			}
 
+			/** @brief Écrit `count` caractères de type CharT. @return Nombre de caractères complets écrits. */
 			template <typename CharT> usize Write(const CharT *data, usize count) {
 				return WriteRaw(data, count * sizeof(CharT)) / sizeof(CharT);
 			}
 
+			/** @brief Non pris en charge par la console. @return false. */
 			bool Seek(usize) override {
 				return false;
-			} // Non supporté
+			}
 
+			/** @brief Pas de position sur la console. @return 0. */
 			usize Tell() const override {
 				return 0;
 			}
 
+			/** @brief Pas de taille sur la console. @return 0. */
 			usize Size() const override {
 				return 0;
 			}
 
+			/**
+			 * @brief Choisit l'encodage de la console.
+			 *
+			 * Sous Windows : UTF-8 change la page de code de sortie de la console (SetConsoleOutputCP, pour tout le
+			 * processus) ; UTF-16 LE fait écrire par WriteConsoleW ; tout autre choix remet la page ANSI.
+			 * Ailleurs : la console est supposée en UTF-8.
+			 *
+			 * @return true si l'encodage demandé est celui qui s'applique.
+			 */
 			bool SetEncoding(Encoding encoding) override {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				switch (encoding) {
@@ -122,18 +176,19 @@ namespace nkentseu {
 #endif
 			}
 
+			/** @brief Encodage retenu par SetEncoding. */
 			Encoding GetEncoding() const override {
 				return mEncoding;
 			}
 
 		private:
-			Encoding mEncoding = Encoding::NK_SYSTEM_DEFAULT;
+			Encoding mEncoding = Encoding::NK_SYSTEM_DEFAULT; ///< Encodage retenu par SetEncoding.
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			HANDLE mHandle;
+			HANDLE mHandle; ///< Handle du flux standard (non utilisé par ReadRaw et WriteRaw, voir le constructeur).
 #else
-			int mHandle;
+			int mHandle; ///< Descripteur : 0 entrée, 1 sortie, 2 erreur.
 #endif
-			StreamType mType;
+			StreamType mType; ///< Le flux standard visé.
 	};
 
 } // namespace nkentseu
