@@ -15,6 +15,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkFileStream.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le flux fichier (NkFileStream) : le contrat NkStream au-dessus de NkFile (NKFileSystem).
+ * @ingroup NKStream
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkPlatformInline.h"
 #include "NKCore/NkTypes.h"
@@ -30,10 +37,13 @@ namespace nkentseu {
 	///////////////////////////////////////////////////////////////////////////////
 
 	/**
+	 * @class NkFileStream
 	 * @brief Flux fichier : NkStream au-dessus de NkFile (NKFileSystem).
 	 *
 	 * Le fichier est toujours ouvert en binaire (pas de conversion des fins de ligne). Sous Android, un fichier
 	 * absent du disque est cherché dans les `assets/` de l'APK (repli de NkFile). Le destructeur ferme le fichier.
+	 *
+	 * @ingroup NKStream
 	 */
 	class NKSTREAM_API NkFileStream : public NkStream {
 		public:
@@ -123,7 +133,10 @@ namespace nkentseu {
 			}
 
 			// ── Flush (sur ecriture seulement) ───────────────────────────────
-			/** @brief Sans effet aujourd'hui : NkFile vide ses tampons lui-même (voir le commentaire du corps). */
+			/**
+			 * @fn Flush
+			 * @brief Sans effet aujourd'hui : NkFile vide ses tampons lui-même (voir le commentaire du corps).
+			 */
 			void Flush() {
 				// NkFile gere son propre flush en interne ; l'appel ici est un
 				// no-op silencieux. Si necessaire, on pourra ajouter une methode
@@ -177,23 +190,34 @@ namespace nkentseu {
 			}
 
 			// ── Accesseur direct au NkFile sous-jacent (interop optionnelle) ─
-			/** @brief Le NkFile sous-jacent, pour une opération que NkStream n'offre pas. */
+			/**
+			 * @fn GetFile
+			 * @brief Le NkFile sous-jacent, pour une opération que NkStream n'offre pas.
+			 * @return Le fichier, possédé par le flux : la référence vit autant que lui.
+			 */
 			NkFile &GetFile() noexcept {
 				return mFile;
 			}
 
-			/** @brief Le NkFile sous-jacent, en lecture seule. */
+			/**
+			 * @fn GetFile
+			 * @brief Le NkFile sous-jacent, en lecture seule.
+			 * @return Le fichier, possédé par le flux : la référence vit autant que lui.
+			 */
 			const NkFile &GetFile() const noexcept {
 				return mFile;
 			}
 
 		private:
-			/// Vrai si le flux a été ouvert en écriture ou en ajout.
+			/**
+			 * @brief Dit si le flux a été ouvert en écriture ou en ajout.
+			 * @return true si mOpenMode porte NK_WRITE_MODE ou NK_APPEND_MODE.
+			 */
 			bool IsWriteMode() const {
 				return (mOpenMode & (NK_WRITE_MODE | NK_APPEND_MODE)) != 0;
 			}
 
-			NkFile mFile; ///< Backing file (gere AAsset Android)
+			NkFile mFile; ///< Le fichier sous-jacent (avec le repli AAsset sous Android).
 			Encoding mEncoding = Encoding::NK_SYSTEM_DEFAULT; ///< Encodage retenu par SetEncoding.
 
 			// Remarque (24/12/2026, documentation) : ce membre MASQUE NkStream::mOpenMode (même nom) ; Open et

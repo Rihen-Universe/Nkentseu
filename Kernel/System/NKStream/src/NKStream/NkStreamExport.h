@@ -1,5 +1,14 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+
+/**
+ * @file NkStreamExport.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La macro d'export de NKStream, NKSTREAM_API : exportée quand on construit la bibliothèque partagée
+ *        (NKSTREAM_SHARED et NKSTREAM_BUILD), importée sous Windows quand on l'emploie, vide en bibliothèque statique.
+ * @ingroup NKStream
+ */
+
 // =============================================================================
 // NkStreamExport.h — Macros d'export/import pour NKStream
 // =============================================================================

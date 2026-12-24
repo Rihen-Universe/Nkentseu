@@ -12,6 +12,19 @@
 
 #pragma once
 
+/**
+ * @defgroup NKStream NKStream
+ * @brief Les flux d'octets : un fichier (NkFileStream), un tampon en mémoire (NkBinaryStream), la console
+ *        (NkConsoleStream), tous derrière le même contrat NkStream ; et le contrat des ressources média (NKIResource).
+ */
+
+/**
+ * @file NkStream.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief L'interface commune des flux (NkStream), l'encodage du texte (Encoding) et la version du module.
+ * @ingroup NKStream
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkPlatformInline.h"
 #include "NKCore/NkTypes.h"
@@ -29,6 +42,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkStreamVersion
 	 * @brief Nom et version du module, sous forme de texte (défini dans NkStream.cpp).
 	 *
 	 * (18/12/2026, unkeny-ci-3) C'est le seul symbole global du module, sans lequel la bibliothèque statique n'a pas
@@ -39,6 +53,7 @@ namespace nkentseu {
 	NKSTREAM_API const char *NkStreamVersion();
 
 	/**
+	 * @enum Encoding
 	 * @brief Encodage du texte d'un flux. Déclaré par l'interface, peu exploité à ce jour (voir ROADMAP.md).
 	 */
 	enum class Encoding {
@@ -53,6 +68,7 @@ namespace nkentseu {
 	// =========================================================================
 
 	/**
+	 * @class NkStream
 	 * @brief Interface commune des flux : lecture et écriture d'octets à une position courante.
 	 *
 	 * Chaque flux concret (fichier, mémoire, console) implémente les méthodes virtuelles pures. Les modèles Read et
@@ -60,10 +76,13 @@ namespace nkentseu {
 	 * d'ordre des octets : le flux n'est pas portable entre machines d'ordres différents).
 	 *
 	 * Fil d'exécution : un flux n'est pas protégé ; un seul fil à la fois l'utilise.
+	 *
+	 * @ingroup NKStream
 	 */
 	class NKSTREAM_API NkStream {
 		public:
 			/**
+			 * @enum OpenMode
 			 * @brief Drapeaux d'ouverture, combinables par OU binaire (`NK_READ_MODE | NK_BINARY_MODE`).
 			 */
 			enum OpenMode {
@@ -77,6 +96,7 @@ namespace nkentseu {
 			virtual ~NkStream() = default;
 
 			/**
+			 * @fn Open
 			 * @brief Ouvre le flux.
 			 * @param path Chemin (UTF-8) pour un fichier ; ignoré par les flux mémoire et console.
 			 * @param mode Combinaison de drapeaux OpenMode.
@@ -84,13 +104,21 @@ namespace nkentseu {
 			 */
 			virtual bool Open(const char *path, uint32 mode) = 0;
 
-			/** @brief Ferme le flux ; sans effet s'il est déjà fermé. */
+			/**
+			 * @fn Close
+			 * @brief Ferme le flux ; sans effet s'il est déjà fermé.
+			 */
 			virtual void Close() = 0;
 
-			/** @brief Vrai si le flux est ouvert et utilisable. */
+			/**
+			 * @fn IsOpen
+			 * @brief Dit si le flux est ouvert et utilisable.
+			 * @return true si le flux est ouvert.
+			 */
 			virtual bool IsOpen() const = 0;
 
 			/**
+			 * @fn Read
 			 * @brief Lit `count` objets de type T (copie octet pour octet).
 			 * @param buffer Destination, d'au moins `count` éléments.
 			 * @param count  Nombre d'objets demandés.
@@ -101,6 +129,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Write
 			 * @brief Écrit `count` objets de type T (copie octet pour octet).
 			 * @param data  Source, d'au moins `count` éléments.
 			 * @param count Nombre d'objets à écrire.
@@ -111,6 +140,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ReadRaw
 			 * @brief Lit des octets à la position courante, et avance d'autant.
 			 * @param buffer    Destination, d'au moins `byteCount` octets.
 			 * @param byteCount Nombre d'octets demandés.
@@ -119,6 +149,7 @@ namespace nkentseu {
 			virtual usize ReadRaw(void *buffer, usize byteCount) = 0;
 
 			/**
+			 * @fn WriteRaw
 			 * @brief Écrit des octets à la position courante, et avance d'autant.
 			 * @param data      Source, d'au moins `byteCount` octets.
 			 * @param byteCount Nombre d'octets à écrire.
@@ -127,22 +158,36 @@ namespace nkentseu {
 			virtual usize WriteRaw(const void *data, usize byteCount) = 0;
 
 			/**
+			 * @fn Seek
 			 * @brief Place la position courante.
 			 * @param position Position en octets depuis le début.
 			 * @return false si la position est hors du flux ou si le flux ne se positionne pas (console).
 			 */
 			virtual bool Seek(usize position) = 0;
 
-			/** @brief Position courante, en octets depuis le début. */
+			/**
+			 * @fn Tell
+			 * @brief Position courante, en octets depuis le début.
+			 * @return La position, en octets (0 pour un flux sans position, comme la console).
+			 */
 			virtual usize Tell() const = 0;
 
-			/** @brief Taille du contenu, en octets. */
+			/**
+			 * @fn Size
+			 * @brief Taille du contenu, en octets.
+			 * @return La taille, en octets (0 pour la console).
+			 */
 			virtual usize Size() const = 0;
 
-			/** @brief Vrai si la position courante est à la fin du contenu. */
+			/**
+			 * @fn IsEOF
+			 * @brief Dit si la position courante est à la fin du contenu.
+			 * @return true en fin de flux.
+			 */
 			virtual bool IsEOF() const = 0;
 
 			/**
+			 * @fn SetEncoding
 			 * @brief Choisit l'encodage du texte. Par défaut : accepté sans effet.
 			 * @return true si l'encodage est pris en compte.
 			 */
@@ -150,13 +195,17 @@ namespace nkentseu {
 				return true;
 			}
 
-			/** @brief Encodage du texte du flux. Par défaut : celui du système. */
+			/**
+			 * @fn GetEncoding
+			 * @brief Encodage du texte du flux. Par défaut : celui du système.
+			 * @return L'encodage retenu (Encoding::NK_SYSTEM_DEFAULT par défaut).
+			 */
 			virtual Encoding GetEncoding() const {
 				return Encoding::NK_SYSTEM_DEFAULT;
 			}
 
 		protected:
-			/// Drapeaux OpenMode reçus à l'ouverture.
+			/** @brief Drapeaux OpenMode reçus à l'ouverture (NkFileStream a le sien, qui masque celui-ci). */
 			uint32 mOpenMode = 0;
 	};
 
