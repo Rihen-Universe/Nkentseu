@@ -18,6 +18,7 @@
 
 /**
  * @file NkColTypes.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Types de base de NKCollision : type de forme, boîtes englobantes, contacts et rayons.
  * @ingroup CollisionModule
  */

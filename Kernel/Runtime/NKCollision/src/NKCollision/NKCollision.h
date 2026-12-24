@@ -21,6 +21,7 @@
 
 /**
  * @file NKCollision.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'en-tête unique du module de collision 2D et 3D.
  * @ingroup CollisionModule
  */

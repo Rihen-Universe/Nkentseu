@@ -31,6 +31,7 @@
 
 /**
  * @file NkColRay2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Rayons 2D exacts contre chaque forme 2D (boîte orientée, capsule, segment, triangle, polygone, ligne brisée).
  * @ingroup CollisionModule
  */

@@ -25,6 +25,7 @@
 
 /**
  * @file NkColClip.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Contacts à plusieurs points par découpage : polygones 2D, boîtes 3D orientées.
  * @ingroup CollisionModule
  */
