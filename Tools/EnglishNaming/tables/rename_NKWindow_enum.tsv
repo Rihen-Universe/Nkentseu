@@ -1,0 +1,112 @@
+module	kind	old_name	new_name	scope	note
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_API	NK_ContextHint_API		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_VERSION_MAJOR	NK_ContextHint_Version_Major		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_VERSION_MINOR	NK_ContextHint_Version_Minor		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_PROFILE	NK_ContextHint_Profile		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_DEBUG	NK_ContextHint_Debug		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_DOUBLEBUFFER	NK_ContextHint_Doublebuffer		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_MSAA_SAMPLES	NK_ContextHint_MSAA_Samples		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_VSYNC	NK_ContextHint_VSync		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_RED_BITS	NK_ContextHint_Red_Bits		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_GREEN_BITS	NK_ContextHint_Green_Bits		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_BLUE_BITS	NK_ContextHint_Blue_Bits		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_ALPHA_BITS	NK_ContextHint_Alpha_Bits		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_DEPTH_BITS	NK_ContextHint_Depth_Bits		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_STENCIL_BITS	NK_ContextHint_Stencil_Bits		
+NKWindow	enumerator	nkentseu::NkContextHint::NK_CONTEXT_HINT_STEREO	NK_ContextHint_Stereo		
+NKWindow	enumerator	nkentseu::NkContextMode::NK_CONTEXT_MODE_SURFACE_ONLY	NK_ContextMode_Surface_Only		
+NKWindow	enumerator	nkentseu::NkContextMode::NK_CONTEXT_MODE_GRAPHICS_CONTEXT	NK_ContextMode_Graphics_Context		
+NKWindow	enumerator	nkentseu::NkContextProfile::NK_CONTEXT_PROFILE_ANY	NK_ContextProfile_Any		
+NKWindow	enumerator	nkentseu::NkContextProfile::NK_CONTEXT_PROFILE_CORE	NK_ContextProfile_Core		
+NKWindow	enumerator	nkentseu::NkContextProfile::NK_CONTEXT_PROFILE_COMPATIBILITY	NK_ContextProfile_Compatibility		
+NKWindow	enumerator	nkentseu::NkContextProfile::NK_CONTEXT_PROFILE_ES	NK_ContextProfile_Es		
+NKWindow	enumerator	nkentseu::NkSessionReopen::NK_SessionReopen_OnRestart	NK_SessionReopen_Restart		préfixe commun retiré : On
+NKWindow	enumerator	nkentseu::NkSessionReopen::NK_SessionReopen_OnDoubleClick	NK_SessionReopen_Double_Click		préfixe commun retiré : On
+NKWindow	enumerator	nkentseu::NkSurfaceHintKey::NK_NONE	NK_SurfaceHintKey_None		
+NKWindow	enumerator	nkentseu::NkSurfaceHintKey::NK_GLX_VISUAL_ID	NK_SurfaceHintKey_GLX_Visual_ID		
+NKWindow	enumerator	nkentseu::NkSurfaceHintKey::NK_GLX_FB_CONFIG_PTR	NK_SurfaceHintKey_GLX_Fb_Config_Ptr		
+NKWindow	enumerator	nkentseu::NkSurfaceHintKey::NK_EGL_DISPLAY	NK_SurfaceHintKey_EGL_Display		
+NKWindow	enumerator	nkentseu::NkSurfaceHintKey::NK_EGL_CONFIG	NK_SurfaceHintKey_EGL_Config		
+NKWindow	enumerator	nkentseu::NkSurfaceHintKey::NK_WGL_SHARE_PIXEL_FORMAT_HWND	NK_SurfaceHintKey_WGL_Share_Pixel_Format_Hwnd		
+NKWindow	enumerator	nkentseu::NkSurfaceHintKey::NK_MAX_HINTS	NK_SurfaceHintKey_Max_Hints		
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_UNKNOWN	NK_PixelFormat_Unknown		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_R8G8B8A8_UNORM	NK_PixelFormat_R8G8B8A8_Unorm		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_B8G8R8A8_UNORM	NK_PixelFormat_B8G8R8A8_Unorm		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_R8G8B8A8_SRGB	NK_PixelFormat_R8G8B8A8_SRGB		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_B8G8R8A8_SRGB	NK_PixelFormat_B8G8R8A8_SRGB		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_R16G16B16A16_FLOAT	NK_PixelFormat_R16G16B16A16_Float		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_D24_UNORM_S8_UINT	NK_PixelFormat_D24_Unorm_S8_Uint		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_D32_FLOAT	NK_PixelFormat_D32_Float		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_RGBA8	NK_PixelFormat_RGBA8		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_BGRA8	NK_PixelFormat_BGRA8		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_RGB8	NK_PixelFormat_RGB8		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_YUV420	NK_PixelFormat_YUV420		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_NV12	NK_PixelFormat_NV12		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_YUYV	NK_PixelFormat_Yuyv		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_MJPEG	NK_PixelFormat_Mjpeg		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PIXEL_FORMAT_MAX	NK_PixelFormat_Max		préfixe commun retiré : Pixel
+NKWindow	enumerator	nkentseu::NkWebView::State::NK_WebViewState_Creating	NK_State_Creating		préfixe commun retiré : Web_View_State
+NKWindow	enumerator	nkentseu::NkWebView::State::NK_WebViewState_Ready	NK_State_Ready		préfixe commun retiré : Web_View_State
+NKWindow	enumerator	nkentseu::NkWebView::State::NK_WebViewState_Failed	NK_State_Failed		préfixe commun retiré : Web_View_State
+NKWindow	enumerator	nkentseu::NkWindow::NkBenchMouse::NK_BenchMouse_MaximizeHover	NK_BenchMouse_Maximize_Hover		
+NKWindow	enumerator	nkentseu::NkWindow::NkBenchMouse::NK_BenchMouse_MaximizeLeave	NK_BenchMouse_Maximize_Leave		
+NKWindow	enumerator	nkentseu::NkWindow::NkBenchMouse::NK_BenchMouse_MaximizePress	NK_BenchMouse_Maximize_Press		
+NKWindow	enumerator	nkentseu::NkWindow::NkBenchMouse::NK_BenchMouse_MaximizeRelease	NK_BenchMouse_Maximize_Release		
+NKWindow	enumerator	nkentseu::NkWindow::NkCursorType::Arrow	NK_CursorType_Arrow		
+NKWindow	enumerator	nkentseu::NkWindow::NkCursorType::TextInput	NK_CursorType_Text_Input		
+NKWindow	enumerator	nkentseu::NkWindow::NkCursorType::Hand	NK_CursorType_Hand		
+NKWindow	enumerator	nkentseu::NkWindow::NkCursorType::ResizeNS	NK_CursorType_Resize_Ns		
+NKWindow	enumerator	nkentseu::NkWindow::NkCursorType::ResizeWE	NK_CursorType_Resize_We		
+NKWindow	enumerator	nkentseu::NkWindow::NkCursorType::ResizeNWSE	NK_CursorType_Resize_Nwse		
+NKWindow	enumerator	nkentseu::NkWindow::NkCursorType::ResizeNESW	NK_CursorType_Resize_Nesw		
+NKWindow	enumerator	nkentseu::NkWindow::NkResizeEdge::Left	NK_ResizeEdge_Left		
+NKWindow	enumerator	nkentseu::NkWindow::NkResizeEdge::Right	NK_ResizeEdge_Right		
+NKWindow	enumerator	nkentseu::NkWindow::NkResizeEdge::Top	NK_ResizeEdge_Top		
+NKWindow	enumerator	nkentseu::NkWindow::NkResizeEdge::Bottom	NK_ResizeEdge_Bottom		
+NKWindow	enumerator	nkentseu::NkWindow::NkResizeEdge::TopLeft	NK_ResizeEdge_Top_Left		
+NKWindow	enumerator	nkentseu::NkWindow::NkResizeEdge::TopRight	NK_ResizeEdge_Top_Right		
+NKWindow	enumerator	nkentseu::NkWindow::NkResizeEdge::BottomLeft	NK_ResizeEdge_Bottom_Left		
+NKWindow	enumerator	nkentseu::NkWindow::NkResizeEdge::BottomRight	NK_ResizeEdge_Bottom_Right		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardReturnKey::Default	NK_SoftKeyboardReturnKey_Default		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardReturnKey::Done	NK_SoftKeyboardReturnKey_Done		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardReturnKey::Go	NK_SoftKeyboardReturnKey_Go		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardReturnKey::Next	NK_SoftKeyboardReturnKey_Next		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardReturnKey::Search	NK_SoftKeyboardReturnKey_Search		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardReturnKey::Send	NK_SoftKeyboardReturnKey_Send		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardType::Default	NK_SoftKeyboardType_Default		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardType::Ascii	NK_SoftKeyboardType_ASCII		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardType::Number	NK_SoftKeyboardType_Number		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardType::Phone	NK_SoftKeyboardType_Phone		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardType::Email	NK_SoftKeyboardType_Email		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardType::Url	NK_SoftKeyboardType_URL		
+NKWindow	enumerator	nkentseu::NkWindow::NkSoftKeyboardType::Decimal	NK_SoftKeyboardType_Decimal		
+NKWindow	enumerator	nkentseu::NkWindowProp::Resizable	NK_WindowProp_Resizable		
+NKWindow	enumerator	nkentseu::NkWindowProp::Movable	NK_WindowProp_Movable		
+NKWindow	enumerator	nkentseu::NkWindowProp::Closable	NK_WindowProp_Closable		
+NKWindow	enumerator	nkentseu::NkWindowProp::Minimizable	NK_WindowProp_Minimizable		
+NKWindow	enumerator	nkentseu::NkWindowProp::Maximizable	NK_WindowProp_Maximizable		
+NKWindow	enumerator	nkentseu::NkWindowProp::CanFullscreen	NK_WindowProp_Can_Fullscreen		
+NKWindow	enumerator	nkentseu::NkWindowProp::Fullscreen	NK_WindowProp_Fullscreen		
+NKWindow	enumerator	nkentseu::NkWindowProp::Modal	NK_WindowProp_Modal		
+NKWindow	enumerator	nkentseu::NkWindowProp::Centered	NK_WindowProp_Centered		
+NKWindow	enumerator	nkentseu::NkWindowProp::DropEnabled	NK_WindowProp_Drop_Enabled		
+NKWindow	enumerator	nkentseu::NkWindowProp::Frame	NK_WindowProp_Frame		
+NKWindow	enumerator	nkentseu::NkWindowProp::HasShadow	NK_WindowProp_Has_Shadow		
+NKWindow	enumerator	nkentseu::NkWindowProp::Transparent	NK_WindowProp_Transparent		
+NKWindow	enumerator	nkentseu::NkWindowProp::Visible	NK_WindowProp_Visible		
+NKWindow	enumerator	nkentseu::NkWindowProp::BgColor	NK_WindowProp_Bg_Color		
+NKWindow	enumerator	nkentseu::NkWindowProp::AlwaysOnTop	NK_WindowProp_Always_On_Top		
+NKWindow	enumerator	nkentseu::NkWindowProp::ClickThrough	NK_WindowProp_Click_Through		
+NKWindow	enumerator	nkentseu::NkWindowProp::Opacity	NK_WindowProp_Opacity		
+NKWindow	enumerator	nkentseu::NkWindowProp::NoActivate	NK_WindowProp_No_Activate		
+NKWindow	enumerator	nkentseu::NkWindowProp::MinSize	NK_WindowProp_Min_Size		
+NKWindow	enumerator	nkentseu::NkWindowProp::MaxSize	NK_WindowProp_Max_Size		
+NKWindow	enumerator	nkentseu::NkWindowProp::ScreenOrientation	NK_WindowProp_Screen_Orientation		
+NKWindow	enumerator	nkentseu::NkWindowProp::RespectSafeArea	NK_WindowProp_Respect_Safe_Area		
+NKWindow	enumerator	nkentseu::NkWindowProp::HideSystemUI	NK_WindowProp_Hide_System_UI		
+NKWindow	enumerator	nkentseu::NkWindowProp::LockOrientation	NK_WindowProp_Lock_Orientation		
+NKWindow	enumerator	nkentseu::NkWindowProp::Count	NK_WindowProp_Count		
+NKWindow	enumerator	nkentseu::NkPlaceVerdict::NK_PLACE_NONE	NK_PlaceVerdict_None		préfixe commun retiré : Place
+NKWindow	enumerator	nkentseu::NkPlaceVerdict::NK_PLACE_INTACTE	NK_PlaceVerdict_Intact		préfixe commun retiré : Place
+NKWindow	enumerator	nkentseu::NkPlaceVerdict::NK_PLACE_SCREEN_GONE	NK_PlaceVerdict_Screen_Gone		préfixe commun retiré : Place
+NKWindow	enumerator	nkentseu::NkPlaceVerdict::NK_PLACE_RESTORED	NK_PlaceVerdict_Restored		préfixe commun retiré : Place

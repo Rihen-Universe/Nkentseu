@@ -15,12 +15,12 @@
 //   WebAssembly      → WebGL via Emscripten (OpenGL ES 2/3 émulé)
 //
 // APIs "surface-only" (Vulkan, DX11/12, Metal, Software) :
-//   → NkContextCreate réussit toujours, mode NK_CONTEXT_MODE_SURFACE_ONLY
+//   → NkContextCreate réussit toujours, mode NK_ContextMode_Surface_Only
 //   → Aucun contexte natif n'est créé — le backend RHI gère tout lui-même
 //
 // Flux recommandé :
 //   NkContextInit();
-//   NkContextWindowHint(NK_CONTEXT_HINT_API, NK_GFX_API_OPENGL);
+//   NkContextWindowHint(NK_ContextHint_API, NK_GFX_API_OPENGL);
 //   NkContextApplyWindowHints(windowCfg);   // avant window.Create
 //   window.Create(windowCfg);
 //   NkContext ctx;
@@ -39,35 +39,35 @@ namespace nkentseu {
 
 	// ── Profil de contexte OpenGL ─────────────────────────────────────────────
 	enum class NkContextProfile : uint32 {
-		NK_CONTEXT_PROFILE_ANY = 0,
-		NK_CONTEXT_PROFILE_CORE,
-		NK_CONTEXT_PROFILE_COMPATIBILITY,
-		NK_CONTEXT_PROFILE_ES, // OpenGL ES (Android, HarmonyOS, iOS, Web)
+		NK_ContextProfile_Any = 0,
+		NK_ContextProfile_Core,
+		NK_ContextProfile_Compatibility,
+		NK_ContextProfile_Es, // OpenGL ES (Android, HarmonyOS, iOS, Web)
 	};
 
 	// ── Hints de configuration ────────────────────────────────────────────────
 	enum class NkContextHint : uint32 {
-		NK_CONTEXT_HINT_API = 0,
-		NK_CONTEXT_HINT_VERSION_MAJOR,
-		NK_CONTEXT_HINT_VERSION_MINOR,
-		NK_CONTEXT_HINT_PROFILE,
-		NK_CONTEXT_HINT_DEBUG,
-		NK_CONTEXT_HINT_DOUBLEBUFFER,
-		NK_CONTEXT_HINT_MSAA_SAMPLES,
-		NK_CONTEXT_HINT_VSYNC,
-		NK_CONTEXT_HINT_RED_BITS,
-		NK_CONTEXT_HINT_GREEN_BITS,
-		NK_CONTEXT_HINT_BLUE_BITS,
-		NK_CONTEXT_HINT_ALPHA_BITS,
-		NK_CONTEXT_HINT_DEPTH_BITS,
-		NK_CONTEXT_HINT_STENCIL_BITS,
-		NK_CONTEXT_HINT_STEREO,
+		NK_ContextHint_API = 0,
+		NK_ContextHint_Version_Major,
+		NK_ContextHint_Version_Minor,
+		NK_ContextHint_Profile,
+		NK_ContextHint_Debug,
+		NK_ContextHint_Doublebuffer,
+		NK_ContextHint_MSAA_Samples,
+		NK_ContextHint_VSync,
+		NK_ContextHint_Red_Bits,
+		NK_ContextHint_Green_Bits,
+		NK_ContextHint_Blue_Bits,
+		NK_ContextHint_Alpha_Bits,
+		NK_ContextHint_Depth_Bits,
+		NK_ContextHint_Stencil_Bits,
+		NK_ContextHint_Stereo,
 	};
 
 	// ── Mode de contexte ──────────────────────────────────────────────────────
 	enum class NkContextMode : uint32 {
-		NK_CONTEXT_MODE_SURFACE_ONLY = 0,	  // Vulkan / DX / Metal / Software
-		NK_CONTEXT_MODE_GRAPHICS_CONTEXT = 1, // OpenGL style context
+		NK_ContextMode_Surface_Only = 0,	  // Vulkan / DX / Metal / Software
+		NK_ContextMode_Graphics_Context = 1, // OpenGL style context
 	};
 
 	using NkContextProc = void *(*)(const char *);
@@ -112,7 +112,7 @@ namespace nkentseu {
 			graphics::NkGraphicsApi api = graphics::NkGraphicsApi::NK_GFX_API_OPENGL;
 			uint32 versionMajor = 3;
 			uint32 versionMinor = 3;
-			NkContextProfile profile = NkContextProfile::NK_CONTEXT_PROFILE_CORE;
+			NkContextProfile profile = NkContextProfile::NK_ContextProfile_Core;
 
 			bool debug = false;
 			bool doubleBuffer = true;
@@ -140,7 +140,7 @@ namespace nkentseu {
 	// ── Contexte graphique ───────────────────────────────────────────────────
 	struct NkContext {
 			NkContextConfig config{};
-			NkContextMode mode = NkContextMode::NK_CONTEXT_MODE_SURFACE_ONLY;
+			NkContextMode mode = NkContextMode::NK_ContextMode_Surface_Only;
 			NkSurfaceDesc surface{};
 			NkError lastError{};
 			bool valid = false;

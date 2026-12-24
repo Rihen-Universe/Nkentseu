@@ -20,9 +20,9 @@
 // la desinscrit a la fermeture) ; ce service ne la rouvre pas lui-meme.
 //
 // TROIS CHOIX (NkSessionReopen) :
-//   NK_SessionReopen_OnRestart : le systeme relance l'application ; un lancement ordinaire (double-clic)
+//   NK_SessionReopen_Restart : le systeme relance l'application ; un lancement ordinaire (double-clic)
 //                   ne reprend rien ;
-//   NK_SessionReopen_OnDoubleClick  : aucune relance par le systeme ; un lancement ordinaire reprend ;
+//   NK_SessionReopen_Double_Click  : aucune relance par le systeme ; un lancement ordinaire reprend ;
 //   Aucun         : ni l'un ni l'autre (l'application s'ouvre vide, ou sur le chemin demande).
 // Le choix est celui de l'application (son reglage) ; ce service l'applique cote systeme.
 //
@@ -32,7 +32,7 @@
 //             a coupe « Redemarrer les applications » (Parametres > Comptes > Options de
 //             connexion), Windows ne relance rien -- `SystemRelaunchActive()` le dit.
 //   Autres  : repli qui compile : le rappel n'est jamais appele par le systeme, aucune relance
-//             n'est inscrite (`Activer` rend false pour NK_SessionReopen_OnRestart), le reste fonctionne.
+//             n'est inscrite (`Activer` rend false pour NK_SessionReopen_Restart), le reste fonctionne.
 // =============================================================================
 
 #include "NKCore/NkTypes.h"
@@ -40,8 +40,8 @@
 namespace nkentseu {
 
 	enum class NkSessionReopen : int32 {
-		NK_SessionReopen_OnRestart = 0,
-		NK_SessionReopen_OnDoubleClick = 1,
+		NK_SessionReopen_Restart = 0,
+		NK_SessionReopen_Double_Click = 1,
 		NK_SessionReopen_None = 2
 	};
 
@@ -52,7 +52,7 @@ namespace nkentseu {
 			/// L'argument que le systeme donne a l'application relancee.
 			static const char *ArgumentRelaunch();
 
-			/// Applique le choix cote systeme. NK_SessionReopen_OnRestart inscrit la relance ; les deux autres la
+			/// Applique le choix cote systeme. NK_SessionReopen_Restart inscrit la relance ; les deux autres la
 			/// retirent. Rend vrai si le systeme a accepte (toujours vrai pour les deux autres).
 			static bool Enable(NkSessionReopen mode);
 			static NkSessionReopen Mode();

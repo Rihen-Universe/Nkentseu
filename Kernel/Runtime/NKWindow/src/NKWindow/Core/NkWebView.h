@@ -27,7 +27,7 @@ namespace nkentseu {
 
 	class NkWebView {
 		public:
-			enum class State : int32 { NK_WebViewState_Creating = 0, NK_WebViewState_Ready = 1, NK_WebViewState_Failed = -1 };
+			enum class State : int32 { NK_State_Creating = 0, NK_State_Ready = 1, NK_State_Failed = -1 };
 
 			/// Une vue est-elle possible ici ? Faux : `motif` dit pourquoi (chargeur absent, runtime absent, plateforme).
 			static bool Available(NkString &reason);

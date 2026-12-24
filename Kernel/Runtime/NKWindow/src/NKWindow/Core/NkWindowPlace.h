@@ -75,17 +75,17 @@ namespace nkentseu {
 	};
 
 	enum class NkPlaceVerdict : uint8 {
-		NK_PLACE_NONE = 0,	///< rien de retenu, ou illisible : la fenetre garde la place de sa configuration
-		NK_PLACE_INTACTE,		///< entierement visible sur les ecrans branches : rendue telle quelle
-		NK_PLACE_SCREEN_GONE, ///< l'ecran retenu n'existe plus : ramenee sur l'ecran principal
-		NK_PLACE_RESTORED		///< l'ecran est la mais la fenetre en debordait : ramenee entierement dessus
+		NK_PlaceVerdict_None = 0,	///< rien de retenu, ou illisible : la fenetre garde la place de sa configuration
+		NK_PlaceVerdict_Intact,		///< entierement visible sur les ecrans branches : rendue telle quelle
+		NK_PlaceVerdict_Screen_Gone, ///< l'ecran retenu n'existe plus : ramenee sur l'ecran principal
+		NK_PlaceVerdict_Restored		///< l'ecran est la mais la fenetre en debordait : ramenee entierement dessus
 	};
 
 	/// Le nom d'un verdict, pour les journaux et les bancs.
 	const char *NkPlaceVerdictName(NkPlaceVerdict v) noexcept;
 
 	/// LA GARDE, PURE : la place a rendre, vu les ecrans branches. `rendue` recoit la place a poser (l'ecran de
-	/// destination compris) ; NK_PLACE_NONE si `retenue` est invalide ou s'il n'y a aucun ecran.
+	/// destination compris) ; NK_PlaceVerdict_None si `retenue` est invalide ou s'il n'y a aucun ecran.
 	NkPlaceVerdict NkPlaceRestore(const NkPlaceWindow &retained, const NkPlaceScreen *screens, uint32 count,
 								  NkPlaceWindow &returned) noexcept;
 

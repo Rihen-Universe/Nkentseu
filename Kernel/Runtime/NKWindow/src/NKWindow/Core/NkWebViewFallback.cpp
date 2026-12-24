@@ -30,7 +30,7 @@ namespace nkentseu {
 		return nullptr;
 	}
 	NkWebView::State NkWebView::GetState() const {
-		return State::NK_WebViewState_Failed;
+		return State::NK_State_Failed;
 	}
 	const NkString &NkWebView::Reason() const {
 		return mImpl->empty;

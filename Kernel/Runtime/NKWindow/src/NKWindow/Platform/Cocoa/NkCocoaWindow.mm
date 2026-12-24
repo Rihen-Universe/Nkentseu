@@ -1294,7 +1294,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuseOnce(NkWindowProp::BgColor, "Cocoa",
+		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Cocoa",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");
@@ -1480,19 +1480,19 @@ namespace nkentseu {
 
 	static NSCursor *NkCocoaCursor(NkWindow::NkCursorType type) {
 		switch (type) {
-			case NkWindow::NkCursorType::TextInput:
+			case NkWindow::NkCursorType::NK_CursorType_Text_Input:
 				return [NSCursor IBeamCursor];
-			case NkWindow::NkCursorType::Hand:
+			case NkWindow::NkCursorType::NK_CursorType_Hand:
 				return [NSCursor pointingHandCursor];
-			case NkWindow::NkCursorType::ResizeNS:
+			case NkWindow::NkCursorType::NK_CursorType_Resize_Ns:
 				return [NSCursor resizeUpDownCursor];
-			case NkWindow::NkCursorType::ResizeWE:
+			case NkWindow::NkCursorType::NK_CursorType_Resize_We:
 				return [NSCursor resizeLeftRightCursor];
-			case NkWindow::NkCursorType::ResizeNWSE:
+			case NkWindow::NkCursorType::NK_CursorType_Resize_Nwse:
 				return NkCocoaCursorDiagonal(true);
-			case NkWindow::NkCursorType::ResizeNESW:
+			case NkWindow::NkCursorType::NK_CursorType_Resize_Nesw:
 				return NkCocoaCursorDiagonal(false);
-			case NkWindow::NkCursorType::Arrow:
+			case NkWindow::NkCursorType::NK_CursorType_Arrow:
 			default:
 				return [NSCursor arrowCursor];
 		}
@@ -2479,11 +2479,11 @@ namespace nkentseu {
 			const NSRect r = w.frame;
 			CGWarpMouseCursorPosition(NkCocoaToQuartz(NSMakePoint(NSMidX(r), NSMidY(r))));
 			NkCocoaProbeWait(0.2);
-			f->SetCursor(NkWindow::NkCursorType::ResizeWE);
+			f->SetCursor(NkWindow::NkCursorType::NK_CursorType_Resize_We);
 			const bool c1 = [NSCursor currentCursor] == [NSCursor resizeLeftRightCursor];
-			f->SetCursor(NkWindow::NkCursorType::TextInput);
+			f->SetCursor(NkWindow::NkCursorType::NK_CursorType_Text_Input);
 			const bool c2 = [NSCursor currentCursor] == [NSCursor IBeamCursor];
-			f->SetCursor(NkWindow::NkCursorType::Arrow);
+			f->SetCursor(NkWindow::NkCursorType::NK_CursorType_Arrow);
 			const bool c3 = [NSCursor currentCursor] == [NSCursor arrowCursor];
 			printf("[fenetre-mac] gestes : curseur ResizeWE -> %s ; TextInput -> %s ; Arrow -> %s\n", c1 ? "NATIF" : "AUTRE",
 				   c2 ? "NATIF" : "AUTRE", c3 ? "NATIF" : "AUTRE");

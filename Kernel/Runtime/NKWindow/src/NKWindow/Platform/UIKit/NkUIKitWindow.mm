@@ -883,7 +883,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuseOnce(NkWindowProp::BgColor, "UIKit",
+		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "UIKit",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");
@@ -1017,19 +1017,19 @@ namespace nkentseu {
 
 	static UIKeyboardType UIKitMapKeyboardType(NkWindow::NkSoftKeyboardType t) {
 		switch (t) {
-			case NkWindow::NkSoftKeyboardType::Ascii:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_ASCII:
 				return UIKeyboardTypeASCIICapable;
-			case NkWindow::NkSoftKeyboardType::Number:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Number:
 				return UIKeyboardTypeNumberPad;
-			case NkWindow::NkSoftKeyboardType::Phone:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Phone:
 				return UIKeyboardTypePhonePad;
-			case NkWindow::NkSoftKeyboardType::Email:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Email:
 				return UIKeyboardTypeEmailAddress;
-			case NkWindow::NkSoftKeyboardType::Url:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_URL:
 				return UIKeyboardTypeURL;
-			case NkWindow::NkSoftKeyboardType::Decimal:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Decimal:
 				return UIKeyboardTypeDecimalPad;
-			case NkWindow::NkSoftKeyboardType::Default:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Default:
 			default:
 				return UIKeyboardTypeDefault;
 		}
@@ -1037,17 +1037,17 @@ namespace nkentseu {
 
 	static UIReturnKeyType UIKitMapReturnKey(NkWindow::NkSoftKeyboardReturnKey r) {
 		switch (r) {
-			case NkWindow::NkSoftKeyboardReturnKey::Done:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Done:
 				return UIReturnKeyDone;
-			case NkWindow::NkSoftKeyboardReturnKey::Go:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Go:
 				return UIReturnKeyGo;
-			case NkWindow::NkSoftKeyboardReturnKey::Next:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Next:
 				return UIReturnKeyNext;
-			case NkWindow::NkSoftKeyboardReturnKey::Search:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Search:
 				return UIReturnKeySearch;
-			case NkWindow::NkSoftKeyboardReturnKey::Send:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Send:
 				return UIReturnKeySend;
-			case NkWindow::NkSoftKeyboardReturnKey::Default:
+			case NkWindow::NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Default:
 			default:
 				return UIReturnKeyDefault;
 		}

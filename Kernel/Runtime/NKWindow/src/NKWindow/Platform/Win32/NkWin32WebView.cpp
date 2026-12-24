@@ -151,7 +151,7 @@ namespace nkentseu {
 			NkComPtr<ICoreWebView2Controller> controller;
 			NkComPtr<ICoreWebView2> view;
 			EventRegistrationToken tokenNav = {}, tokenSource = {}, tokenTitle = {};
-			State state = State::NK_WebViewState_Creating;
+			State state = State::NK_State_Creating;
 			NkString reason, address, title, pendingUrl, capturePath;
 			RECT bounds = {0, 0, 0, 0};
 			bool visible = true, load = false, error = false, back = false, forward = false, captureDone = false;
@@ -252,7 +252,7 @@ namespace nkentseu {
 					if (!mI->alive)
 						return S_OK;
 					if (FAILED(code) || !e) {
-						mI->state = NkWebView::State::NK_WebViewState_Failed;
+						mI->state = NkWebView::State::NK_State_Failed;
 						mI->reason = NkString("Le runtime WebView2 n'a pas pu demarrer (environnement refuse)");
 						return S_OK;
 					}
@@ -261,7 +261,7 @@ namespace nkentseu {
 					const HRESULT hr = e->CreateCoreWebView2Controller(mI->parent, h);
 					h->Release();
 					if (FAILED(hr)) {
-						mI->state = NkWebView::State::NK_WebViewState_Failed;
+						mI->state = NkWebView::State::NK_State_Failed;
 						mI->reason = NkString("La vue WebView2 n'a pas pu etre creee");
 					}
 					return S_OK;
@@ -409,7 +409,7 @@ namespace nkentseu {
 			if (!mI->alive)
 				return S_OK;
 			if (FAILED(code) || !c) {
-				mI->state = NkWebView::State::NK_WebViewState_Failed;
+				mI->state = NkWebView::State::NK_State_Failed;
 				mI->reason = NkString("La vue WebView2 n'a pas pu etre creee (controleur refuse)");
 				return S_OK;
 			}
@@ -427,7 +427,7 @@ namespace nkentseu {
 				mI->view->add_DocumentTitleChanged(t, &mI->tokenTitle);
 				t->Release();
 			}
-			mI->state = NkWebView::State::NK_WebViewState_Ready;
+			mI->state = NkWebView::State::NK_State_Ready;
 			if (!mI->pendingUrl.Empty() && mI->view) {
 				const NkVector<wchar_t> u = ToWide(mI->pendingUrl);
 				mI->load = false;

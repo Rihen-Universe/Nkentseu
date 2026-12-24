@@ -39,7 +39,7 @@ namespace nkentseu {
 		constexpr int32 kSizeMin = 64;
 		constexpr int32 kSizeMax = 100000;
 
-		NkPlaceVerdict gLastVerdict = NkPlaceVerdict::NK_PLACE_NONE;
+		NkPlaceVerdict gLastVerdict = NkPlaceVerdict::NK_PlaceVerdict_None;
 
 		void Copy(char *dst, usize cap, const char *src) noexcept {
 			if (dst == nullptr || cap == 0)
@@ -216,11 +216,11 @@ namespace nkentseu {
 
 	const char *NkPlaceVerdictName(NkPlaceVerdict v) noexcept {
 		switch (v) {
-			case NkPlaceVerdict::NK_PLACE_INTACTE:
+			case NkPlaceVerdict::NK_PlaceVerdict_Intact:
 				return "intacte";
-			case NkPlaceVerdict::NK_PLACE_SCREEN_GONE:
+			case NkPlaceVerdict::NK_PlaceVerdict_Screen_Gone:
 				return "ecran-disparu";
-			case NkPlaceVerdict::NK_PLACE_RESTORED:
+			case NkPlaceVerdict::NK_PlaceVerdict_Restored:
 				return "ramenee";
 			default:
 				return "aucune";
@@ -236,7 +236,7 @@ namespace nkentseu {
 				++valid;
 		if (!Healthy(retained) || valid == 0) {
 			returned.valid = false;
-			return NkPlaceVerdict::NK_PLACE_NONE;
+			return NkPlaceVerdict::NK_PlaceVerdict_None;
 		}
 		// 1. ENTIEREMENT VISIBLE sur les ecrans branches (la somme des recouvrements : deux ecrans ne se chevauchent pas,
 		//    une fenetre a cheval sur deux ecrans branches reste ou l'utilisateur l'a mise).
@@ -250,7 +250,7 @@ namespace nkentseu {
 		// ⚠️ LA CONTRE-EPREUVE `sans-ramener` : la place est rendue telle quelle, meme hors des ecrans. Le banc doit
 		//    alors rougir sur l'ecran disparu et sur la fenetre qui deborde.
 		if (view >= area || NkPlaceMutation("sans-ramener"))
-			return NkPlaceVerdict::NK_PLACE_INTACTE;
+			return NkPlaceVerdict::NK_PlaceVerdict_Intact;
 
 		// 2. L'ECRAN RETENU EST-IL LA ? Par son nom systeme, puis par son rectangle (un nom peut changer d'un
 		//    branchement a l'autre, pas un ecran qui reste a la meme place).
@@ -262,10 +262,10 @@ namespace nkentseu {
 			if (screens[i].width > 0 && screens[i].x == retained.ex && screens[i].y == retained.ey &&
 				screens[i].width == retained.ewidth && screens[i].height == retained.eheight)
 				target = (int32)i;
-		NkPlaceVerdict verdict = NkPlaceVerdict::NK_PLACE_RESTORED;
+		NkPlaceVerdict verdict = NkPlaceVerdict::NK_PlaceVerdict_Restored;
 		if (target < 0) {
 			// 3. IL N'EXISTE PLUS : l'ecran principal (le premier ecran valide si aucun ne se dit principal).
-			verdict = NkPlaceVerdict::NK_PLACE_SCREEN_GONE;
+			verdict = NkPlaceVerdict::NK_PlaceVerdict_Screen_Gone;
 			for (uint32 i = 0; i < count && target < 0; ++i)
 				if (screens[i].width > 0 && screens[i].height > 0 && screens[i].main)
 					target = (int32)i;
@@ -281,7 +281,7 @@ namespace nkentseu {
 		const int32 l = retained.width < zl ? retained.width : zl;
 		const int32 h = retained.height < zh ? retained.height : zh;
 		int32 x = retained.x, y = retained.y;
-		if (verdict == NkPlaceVerdict::NK_PLACE_SCREEN_GONE && retained.ewidth > 0 && retained.eheight > 0) {
+		if (verdict == NkPlaceVerdict::NK_PlaceVerdict_Screen_Gone && retained.ewidth > 0 && retained.eheight > 0) {
 			// la meme place relative, sur l'ecran d'arrivee
 			x = zx + (retained.x - retained.ex);
 			y = zy + (retained.y - retained.ey);
@@ -444,7 +444,7 @@ namespace nkentseu {
 	}
 
 	void NkPlaceReturnGeneric(NkWindow &window, const NkWindowConfig &config) noexcept {
-		NkPlaceRecordVerdict(NkPlaceVerdict::NK_PLACE_NONE);
+		NkPlaceRecordVerdict(NkPlaceVerdict::NK_PlaceVerdict_None);
 		if (!NkPlaceAllowed(config))
 			return;
 		NkPlaceWindow retained;
@@ -455,7 +455,7 @@ namespace nkentseu {
 		NkPlaceWindow returned;
 		const NkPlaceVerdict v = NkPlaceRestore(retained, screens, n, returned);
 		NkPlaceRecordVerdict(v);
-		if (v == NkPlaceVerdict::NK_PLACE_NONE)
+		if (v == NkPlaceVerdict::NK_PlaceVerdict_None)
 			return;
 		window.SetSize((uint32)returned.width, (uint32)returned.height);
 		window.SetPosition(returned.x, returned.y);

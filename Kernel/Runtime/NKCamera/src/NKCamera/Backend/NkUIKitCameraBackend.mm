@@ -133,7 +133,7 @@ namespace nkentseu {
 				m.width = (uint32)dim.width;
 				m.height = (uint32)dim.height;
 				m.fps = 30;
-				m.format = NkPixelFormat::NK_PIXEL_BGRA8;
+				m.format = NkPixelFormat::NK_PixelFormat_BGRA8;
 				if (m.width > 0 && m.height > 0)
 					dev.modes.PushBack(m);
 			}
@@ -229,7 +229,7 @@ namespace nkentseu {
 		frame.width = (uint32)w;
 		frame.height = (uint32)h;
 		frame.stride = (uint32)stride;
-		frame.format = NkPixelFormat::NK_PIXEL_BGRA8;
+		frame.format = NkPixelFormat::NK_PixelFormat_BGRA8;
 		frame.timestampUs = ts;
 		frame.frameIndex = mFrameIdx++;
 		frame.data.Resize(static_cast<usize>(stride * h));
@@ -303,7 +303,7 @@ namespace nkentseu {
 			mPhotoPending.frame.data.Clear();
 			mPhotoPending.frame.data.Resize(static_cast<usize>(len));
 			memcpy(mPhotoPending.frame.data.Data(), data, len);
-			mPhotoPending.frame.format = NkPixelFormat::NK_PIXEL_MJPEG;
+			mPhotoPending.frame.format = NkPixelFormat::NK_PixelFormat_Mjpeg;
 		} else {
 			mPhotoPending.success = false;
 			if (err)

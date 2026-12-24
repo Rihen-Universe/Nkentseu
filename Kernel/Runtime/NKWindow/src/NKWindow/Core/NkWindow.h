@@ -196,12 +196,12 @@ namespace nkentseu {
 			void *NativeWindowHandle() const;
 			/// (05/11, bancs) Les vrais messages de souris de Windows, envoyes a la fenetre sans toucher au vrai pointeur : le
 			/// chemin complet que suit un utilisateur, depuis le systeme. Sans effet hors Windows.
-			enum class NkBenchMouse { NK_BenchMouse_MaximizeHover, NK_BenchMouse_MaximizePress, NK_BenchMouse_MaximizeRelease, NK_BenchMouse_MaximizeLeave, NK_BenchMouse_Move, NK_BenchMouse_Press, NK_BenchMouse_Release };
+			enum class NkBenchMouse { NK_BenchMouse_Maximize_Hover, NK_BenchMouse_Maximize_Press, NK_BenchMouse_Maximize_Release, NK_BenchMouse_Maximize_Leave, NK_BenchMouse_Move, NK_BenchMouse_Press, NK_BenchMouse_Release };
 			void NativeMouse(NkBenchMouse gesture, int32 x, int32 y);
 			/// (05/11, bancs) Hauteur de la fenetre moins celle de sa zone client. Hors Windows : 0.
 			int32 NativeFrameHeight() const;
 			/// Bord de redimensionnement pour BeginResize (fenetre sans bordure).
-			enum class NkResizeEdge { Left, Right, Top, Bottom, TopLeft, TopRight, BottomLeft, BottomRight };
+			enum class NkResizeEdge { NK_ResizeEdge_Left, NK_ResizeEdge_Right, NK_ResizeEdge_Top, NK_ResizeEdge_Bottom, NK_ResizeEdge_Top_Left, NK_ResizeEdge_Top_Right, NK_ResizeEdge_Bottom_Left, NK_ResizeEdge_Bottom_Right };
 			void BeginResize(NkResizeEdge edge); ///< hand-off natif du redimensionnement par un bord
 			// ⚠️ AUCUN `IsFullscreen()` N'EXISTE, nulle part (verifie le 2026-09-26).
 			//    `IsMaximized()` et `IsMinimized()` existent, eux -- mais ils ne
@@ -424,13 +424,13 @@ namespace nkentseu {
 			// est celle qu un utilisateur a lue avant de conclure que ses appels
 			// etaient bons. Table : wiki/Runtime/NKWindow/Curseur-par-dorsal.md
 			enum class NkCursorType {
-				Arrow = 0,	///< fl�che standard
-				TextInput,	///< I-beam (saisie texte)
-				Hand,		///< main (lien)
-				ResizeNS,	///< redimensionnement vertical  ↕
-				ResizeWE,	///< redimensionnement horizontal ↔
-				ResizeNWSE, ///< diagonale ↘↖
-				ResizeNESW	///< diagonale ↗↙
+				NK_CursorType_Arrow = 0,	///< fl�che standard
+				NK_CursorType_Text_Input,	///< I-beam (saisie texte)
+				NK_CursorType_Hand,		///< main (lien)
+				NK_CursorType_Resize_Ns,	///< redimensionnement vertical  ↕
+				NK_CursorType_Resize_We,	///< redimensionnement horizontal ↔
+				NK_CursorType_Resize_Nwse, ///< diagonale ↘↖
+				NK_CursorType_Resize_Nesw	///< diagonale ↗↙
 			};
 			// Persistant : � rappeler chaque frame avec le curseur voulu (sinon, sur
 			// certaines plateformes, le syst�me le r�initialise � la fl�che).
@@ -462,22 +462,22 @@ namespace nkentseu {
 			// touches propos�es par l'OS (mapp� sur UIKeyboardType iOS / inputType
 			// Android). Ignor� sur les plateformes � clavier physique.
 			enum class NkSoftKeyboardType {
-				Default = 0, ///< clavier alphanum�rique standard
-				Ascii,		 ///< ASCII uniquement (identifiants, code)
-				Number,		 ///< pav� num�rique (chiffres)
-				Phone,		 ///< pav� t�l�phone
-				Email,		 ///< optimis� e-mail (� @ � accessible)
-				Url,		 ///< optimis� URL (� / � � .com � accessibles)
-				Decimal		 ///< num�rique avec s�parateur d�cimal
+				NK_SoftKeyboardType_Default = 0, ///< clavier alphanum�rique standard
+				NK_SoftKeyboardType_ASCII,		 ///< ASCII uniquement (identifiants, code)
+				NK_SoftKeyboardType_Number,		 ///< pav� num�rique (chiffres)
+				NK_SoftKeyboardType_Phone,		 ///< pav� t�l�phone
+				NK_SoftKeyboardType_Email,		 ///< optimis� e-mail (� @ � accessible)
+				NK_SoftKeyboardType_URL,		 ///< optimis� URL (� / � � .com � accessibles)
+				NK_SoftKeyboardType_Decimal		 ///< num�rique avec s�parateur d�cimal
 			};
 			// Libell� / s�mantique de la touche de retour du clavier logiciel.
-			enum class NkSoftKeyboardReturnKey { Default = 0, Done, Go, Next, Search, Send };
+			enum class NkSoftKeyboardReturnKey { NK_SoftKeyboardReturnKey_Default = 0, NK_SoftKeyboardReturnKey_Done, NK_SoftKeyboardReturnKey_Go, NK_SoftKeyboardReturnKey_Next, NK_SoftKeyboardReturnKey_Search, NK_SoftKeyboardReturnKey_Send };
 
 			// Options d'un clavier logiciel (valeurs par d�faut = saisie de texte
 			// g�n�rique avec correction automatique).
 			struct NkSoftKeyboardConfig {
-					NkSoftKeyboardType type = NkSoftKeyboardType::Default;
-					NkSoftKeyboardReturnKey returnKey = NkSoftKeyboardReturnKey::Default;
+					NkSoftKeyboardType type = NkSoftKeyboardType::NK_SoftKeyboardType_Default;
+					NkSoftKeyboardReturnKey returnKey = NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Default;
 					bool autocorrect = true;	 ///< correction/suggestions automatiques
 					bool autocapitalize = false; ///< majuscule auto en d�but de phrase
 					bool secure = false;		 ///< champ mot de passe (saisie masqu�e)

@@ -17,19 +17,19 @@ namespace nkentseu {
 
 	inline const char *NkCameraPixelFormatToString(NkPixelFormat f) {
 		switch (f) {
-			case NkPixelFormat::NK_PIXEL_RGBA8:
+			case NkPixelFormat::NK_PixelFormat_RGBA8:
 				return "RGBA8";
-			case NkPixelFormat::NK_PIXEL_BGRA8:
+			case NkPixelFormat::NK_PixelFormat_BGRA8:
 				return "BGRA8";
-			case NkPixelFormat::NK_PIXEL_RGB8:
+			case NkPixelFormat::NK_PixelFormat_RGB8:
 				return "RGB8";
-			case NkPixelFormat::NK_PIXEL_YUV420:
+			case NkPixelFormat::NK_PixelFormat_YUV420:
 				return "YUV420";
-			case NkPixelFormat::NK_PIXEL_NV12:
+			case NkPixelFormat::NK_PixelFormat_NV12:
 				return "NV12";
-			case NkPixelFormat::NK_PIXEL_YUYV:
+			case NkPixelFormat::NK_PixelFormat_Yuyv:
 				return "YUYV";
-			case NkPixelFormat::NK_PIXEL_MJPEG:
+			case NkPixelFormat::NK_PixelFormat_Mjpeg:
 				return "MJPEG";
 			default:
 				return "UNKNOWN";
@@ -144,7 +144,7 @@ namespace nkentseu {
 					uint32 width = 0;
 					uint32 height = 0;
 					uint32 fps = 30;
-					NkPixelFormat format = NkPixelFormat::NK_PIXEL_RGBA8;
+					NkPixelFormat format = NkPixelFormat::NK_PixelFormat_RGBA8;
 			};
 
 			NkVector<Mode> modes;
@@ -172,7 +172,7 @@ namespace nkentseu {
 			// sans les câbler d'abord :
 			//
 			//   `outputFormat` — 3 écrivains, 0 lecteur. Trois applications
-			//     demandaient `NK_PIXEL_RGBA8` et recevaient du NV12 (Windows),
+			//     demandaient `NK_PixelFormat_RGBA8` et recevaient du NV12 (Windows),
 			//     YUV420 (Android), BGRA8 (Cocoa/UIKit) ou YUYV (Linux) : le
 			//     format est IMPOSÉ par la plateforme, jamais choisi. Le format
 			//     réellement livré se lit sur `NkCameraFrame::format`, et
@@ -210,7 +210,7 @@ namespace nkentseu {
 	struct NkCameraFrame {
 			uint32 width = 0;
 			uint32 height = 0;
-			NkPixelFormat format = NkPixelFormat::NK_PIXEL_RGBA8;
+			NkPixelFormat format = NkPixelFormat::NK_PixelFormat_RGBA8;
 			uint64 timestampUs = 0;
 			uint32 frameIndex = 0;
 			uint32 stride = 0;
@@ -232,9 +232,9 @@ namespace nkentseu {
 				return width > 0 && height > 0 && !data.Empty();
 			}
 
-			/// Accès pixel RGBA8 (uniquement si format == NK_PIXEL_RGBA8)
+			/// Accès pixel RGBA8 (uniquement si format == NK_PixelFormat_RGBA8)
 			uint32 GetPixelRGBA(uint32 x, uint32 y) const {
-				if (x >= width || y >= height || format != NkPixelFormat::NK_PIXEL_RGBA8)
+				if (x >= width || y >= height || format != NkPixelFormat::NK_PixelFormat_RGBA8)
 					return 0;
 				const uint8 *p = data.Data() + y * stride + x * 4;
 				return ((uint32)p[0] << 24) | ((uint32)p[1] << 16) | ((uint32)p[2] << 8) | (uint32)p[3];
@@ -242,10 +242,10 @@ namespace nkentseu {
 
 			static uint32 DefaultStride(uint32 w, NkPixelFormat fmt) {
 				switch (fmt) {
-					case NkPixelFormat::NK_PIXEL_RGBA8:
-					case NkPixelFormat::NK_PIXEL_BGRA8:
+					case NkPixelFormat::NK_PixelFormat_RGBA8:
+					case NkPixelFormat::NK_PixelFormat_BGRA8:
 						return w * 4;
-					case NkPixelFormat::NK_PIXEL_RGB8:
+					case NkPixelFormat::NK_PixelFormat_RGB8:
 						return w * 3;
 					default:
 						return w * 4;

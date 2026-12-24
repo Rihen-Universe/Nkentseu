@@ -31,35 +31,35 @@ namespace nkentseu {
 	// NkWindow voit ces clés comme de simples entiers.
 	// ---------------------------------------------------------------------------
 	enum class NkSurfaceHintKey : uint32 {
-		NK_NONE = 0,
+		NK_SurfaceHintKey_None = 0,
 
 		// GLX — XLib/XCB
-		NK_GLX_VISUAL_ID = 0x0100,	   ///< VisualID choisi par glXChooseFBConfig
-		NK_GLX_FB_CONFIG_PTR = 0x0101, ///< GLXFBConfig* (opaque, castée en uintptr_t)
+		NK_SurfaceHintKey_GLX_Visual_ID = 0x0100,	   ///< VisualID choisi par glXChooseFBConfig
+		NK_SurfaceHintKey_GLX_Fb_Config_Ptr = 0x0101, ///< GLXFBConfig* (opaque, castée en uintptr_t)
 
 		// EGL — Wayland / Android / X11 avec EGL
-		NK_EGL_DISPLAY = 0x0200, ///< EGLDisplay (uintptr_t)
-		NK_EGL_CONFIG = 0x0201,	 ///< EGLConfig  (uintptr_t)
+		NK_SurfaceHintKey_EGL_Display = 0x0200, ///< EGLDisplay (uintptr_t)
+		NK_SurfaceHintKey_EGL_Config = 0x0201,	 ///< EGLConfig  (uintptr_t)
 
 		// WGL — Win32
 		// WGL n'a pas de contrainte de création sur HWND, pixel format
 		// est défini après. Ce hint est optionnel et permet de copier
 		// le pixel format d'une autre fenêtre Win32 (HWND).
-		NK_WGL_SHARE_PIXEL_FORMAT_HWND = 0x0300, ///< HWND source (uintptr_t)
+		NK_SurfaceHintKey_WGL_Share_Pixel_Format_Hwnd = 0x0300, ///< HWND source (uintptr_t)
 
 		// Metal — CAMetalLayer déjà créée par NkCocoaWindow — aucun hint
 		// Vulkan — surface créée après — aucun hint
 		// DirectX — HWND suffisant — aucun hint
 		// Software — aucun hint
 
-		NK_MAX_HINTS = 8,
+		NK_SurfaceHintKey_Max_Hints = 8,
 	};
 
 	// ---------------------------------------------------------------------------
 	// NkSurfaceHint — une paire (clé, valeur opaque)
 	// ---------------------------------------------------------------------------
 	struct NkSurfaceHint {
-			NkSurfaceHintKey key = NkSurfaceHintKey::NK_NONE;
+			NkSurfaceHintKey key = NkSurfaceHintKey::NK_SurfaceHintKey_None;
 			uintptr value = 0; ///< uintptr = uintptr_t
 	};
 

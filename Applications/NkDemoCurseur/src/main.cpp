@@ -55,10 +55,10 @@ namespace {
 	};
 
 	const Zone kZones[4] = {
-		{"FLECHE (Arrow)", NkWindow::NkCursorType::Arrow, NkColor2D{48, 54, 62, 255}},
-		{"TEXTE (I-beam)", NkWindow::NkCursorType::TextInput, NkColor2D{40, 62, 58, 255}},
-		{"MAIN (Hand)", NkWindow::NkCursorType::Hand, NkColor2D{62, 52, 40, 255}},
-		{"REDIM. HORIZONTAL", NkWindow::NkCursorType::ResizeWE, NkColor2D{56, 42, 62, 255}},
+		{"FLECHE (Arrow)", NkWindow::NkCursorType::NK_CursorType_Arrow, NkColor2D{48, 54, 62, 255}},
+		{"TEXTE (I-beam)", NkWindow::NkCursorType::NK_CursorType_Text_Input, NkColor2D{40, 62, 58, 255}},
+		{"MAIN (Hand)", NkWindow::NkCursorType::NK_CursorType_Hand, NkColor2D{62, 52, 40, 255}},
+		{"REDIM. HORIZONTAL", NkWindow::NkCursorType::NK_CursorType_Resize_We, NkColor2D{56, 42, 62, 255}},
 	};
 
 	// Une case a cocher, dessinee a la main : cette demo ne depend d'aucun
@@ -170,10 +170,10 @@ int nkmain(const NkEntryState &state) {
 		static int32 derniereZone = -2;
 		if (caseRappel.cochee) {
 			window.SetCursor(zoneSurvolee >= 0 ? kZones[zoneSurvolee].forme
-											   : NkWindow::NkCursorType::Arrow);
+											   : NkWindow::NkCursorType::NK_CursorType_Arrow);
 		} else if (zoneSurvolee != derniereZone) {
 			window.SetCursor(zoneSurvolee >= 0 ? kZones[zoneSurvolee].forme
-											   : NkWindow::NkCursorType::Arrow);
+											   : NkWindow::NkCursorType::NK_CursorType_Arrow);
 		}
 		derniereZone = zoneSurvolee;
 

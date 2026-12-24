@@ -1580,7 +1580,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuseOnce(NkWindowProp::BgColor, "Wayland",
+		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Wayland",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");
@@ -1659,28 +1659,28 @@ namespace nkentseu {
 			return;
 		uint32_t e = XDG_TOPLEVEL_RESIZE_EDGE_NONE;
 		switch (edge) {
-			case NkResizeEdge::Left:
+			case NkResizeEdge::NK_ResizeEdge_Left:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_LEFT;
 				break;
-			case NkResizeEdge::Right:
+			case NkResizeEdge::NK_ResizeEdge_Right:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_RIGHT;
 				break;
-			case NkResizeEdge::Top:
+			case NkResizeEdge::NK_ResizeEdge_Top:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_TOP;
 				break;
-			case NkResizeEdge::Bottom:
+			case NkResizeEdge::NK_ResizeEdge_Bottom:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM;
 				break;
-			case NkResizeEdge::TopLeft:
+			case NkResizeEdge::NK_ResizeEdge_Top_Left:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_TOP_LEFT;
 				break;
-			case NkResizeEdge::TopRight:
+			case NkResizeEdge::NK_ResizeEdge_Top_Right:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_TOP_RIGHT;
 				break;
-			case NkResizeEdge::BottomLeft:
+			case NkResizeEdge::NK_ResizeEdge_Bottom_Left:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM_LEFT;
 				break;
-			case NkResizeEdge::BottomRight:
+			case NkResizeEdge::NK_ResizeEdge_Bottom_Right:
 				e = XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM_RIGHT;
 				break;
 		}

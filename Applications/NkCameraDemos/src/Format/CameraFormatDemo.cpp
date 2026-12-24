@@ -91,7 +91,7 @@ namespace nkentseu {
 			NkCameraFrame f;
 			f.width = w;
 			f.height = h;
-			f.format = NkPixelFormat::NK_PIXEL_YUYV;
+			f.format = NkPixelFormat::NK_PixelFormat_Yuyv;
 			f.stride = w * 2;
 			f.data.Resize((usize)f.stride * h);
 			uint8 *p = f.data.Data();
@@ -115,7 +115,7 @@ namespace nkentseu {
 			NkCameraFrame f;
 			f.width = w;
 			f.height = h;
-			f.format = NkPixelFormat::NK_PIXEL_NV12;
+			f.format = NkPixelFormat::NK_PixelFormat_NV12;
 			f.stride = w;
 			const usize sizeY = (usize)w * h;
 			const usize sizeUV = (usize)w * (h / 2);
@@ -145,7 +145,7 @@ namespace nkentseu {
 			NkCameraFrame f;
 			f.width = w;
 			f.height = h;
-			f.format = NkPixelFormat::NK_PIXEL_YUV420;
+			f.format = NkPixelFormat::NK_PixelFormat_YUV420;
 			f.stride = w;
 			const usize sizeY = (usize)w * h;
 			const usize sizeC = (usize)(w / 2) * (h / 2);
@@ -176,7 +176,7 @@ namespace nkentseu {
 		// avec gradient horizontal) via NkJPEGCodec::Encode.
 		static NkCameraFrame BuildMJPEGTestFrame(uint32 w, uint32 h) {
 			NkCameraFrame f;
-			f.format = NkPixelFormat::NK_PIXEL_MJPEG;
+			f.format = NkPixelFormat::NK_PixelFormat_Mjpeg;
 
 			// Qualification ::nkentseu::NkImage obligatoire pour expliciter
 			// qu'on utilise le NkImage de NKImage (pas un eventuel namespace
@@ -281,7 +281,7 @@ namespace nkentseu {
 		// Conversion + sauvegarde PNG.
 		// ---------------------------------------------------------------------
 		static void RunSlotConversion(FormatSlot &slot, const char *baseName) {
-			if (!slot.frame.IsValid() && slot.frame.format != NkPixelFormat::NK_PIXEL_MJPEG) {
+			if (!slot.frame.IsValid() && slot.frame.format != NkPixelFormat::NK_PixelFormat_Mjpeg) {
 				logger.Warnf("[Format] %s : frame source invalide", baseName);
 				slot.convertOk = false;
 				return;

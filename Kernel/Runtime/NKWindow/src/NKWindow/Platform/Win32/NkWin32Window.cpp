@@ -562,7 +562,7 @@ namespace nkentseu {
 	/// ete posee ; `agrandie` dit si la fenetre doit apparaitre agrandie.
 	static bool NkWin32ReturnPlace(HWND hwnd, const NkWindowConfig &config, bool &maximized) {
 		maximized = false;
-		NkPlaceRecordVerdict(NkPlaceVerdict::NK_PLACE_NONE);
+		NkPlaceRecordVerdict(NkPlaceVerdict::NK_PlaceVerdict_None);
 		const char *reason = nullptr;
 		if (!hwnd || !NkPlaceAllowed(config, &reason)) {
 			if (NkWin32ReportPlace())
@@ -580,7 +580,7 @@ namespace nkentseu {
 		NkPlaceWindow returned;
 		const NkPlaceVerdict v = NkPlaceRestore(retained, screens, n, returned);
 		NkPlaceRecordVerdict(v);
-		if (v == NkPlaceVerdict::NK_PLACE_NONE)
+		if (v == NkPlaceVerdict::NK_PlaceVerdict_None)
 			return false;
 		// ⚠️ DEUX FOIS. Le premier deplacement peut changer d'ecran, donc de DPI : WM_DPICHANGED pose alors la taille que
 		//    Windows propose (mise a l'echelle). Le second pose la taille retenue, deja sur l'ecran d'arrivee.
@@ -617,7 +617,7 @@ namespace nkentseu {
 		mData.mAppliedHints = config.surfaceHints;
 
 		if (config.native.win32PixelFormatShareWindowHandle != 0) {
-			mData.mAppliedHints.Set(NkSurfaceHintKey::NK_WGL_SHARE_PIXEL_FORMAT_HWND,
+			mData.mAppliedHints.Set(NkSurfaceHintKey::NK_SurfaceHintKey_WGL_Share_Pixel_Format_Hwnd,
 									config.native.win32PixelFormatShareWindowHandle);
 		}
 
@@ -837,7 +837,7 @@ namespace nkentseu {
 				LOGBRUSH lb = {};
 				if (GetObjectW(existing.hbrBackground, sizeof(lb), &lb) && lb.lbColor != wanted) {
 					NkWindowRefuseOnce(
-						NkWindowProp::BgColor, "Win32",
+						NkWindowProp::NK_WindowProp_Bg_Color, "Win32",
 						"la brosse de fond appartient a la CLASSE de fenetre, nommee par config.name : "
 						"une classe deja enregistree garde la couleur de la premiere fenetre. Donnez un "
 						"`name` distinct pour une couleur distincte");
@@ -952,7 +952,7 @@ namespace nkentseu {
 				mData.mModalOwner = mData.mParentHwnd;
 				EnableWindow(mData.mModalOwner, FALSE);
 			} else {
-				NkWindowRefuseOnce(NkWindowProp::Modal, "Win32",
+				NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Modal, "Win32",
 									   "aucune fenetre parent : renseignez native.parentWindowHandle. "
 									   "Win32 rend une fenetre modale en DESACTIVANT son parent ; sans "
 									   "parent il n'y a rien a desactiver");
@@ -1375,7 +1375,7 @@ namespace nkentseu {
 		if (!mData.mHwnd)
 			return;
 		if (!mConfig.movable) {
-			NkWindowRefuseOnce(NkWindowProp::Movable, "Win32",
+			NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Movable, "Win32",
 								   "BeginDragMove appele sur une fenetre creee movable=false : ignore");
 			return;
 		}
@@ -1589,7 +1589,7 @@ namespace nkentseu {
 
 		HBRUSH newBrush = CreateSolidBrush(NkWin32BackgroundColor(rgba));
 		if (!newBrush) {
-			NkWindowRefuseOnce(NkWindowProp::BgColor, "Win32",
+			NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Win32",
 								   "CreateSolidBrush a echoue : le fond garde sa couleur precedente "
 								   "plutot que de tomber sur une couleur de repli qui mentirait");
 			return;
@@ -1917,7 +1917,7 @@ namespace nkentseu {
 		// decoration personnalisee appelle depuis ses bords. Le refus est NOMME —
 		// une decoration qui croit encore gerer le redimensionnement doit l'apprendre.
 		if (!mConfig.resizable) {
-			NkWindowRefuseOnce(NkWindowProp::Resizable, "Win32",
+			NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Resizable, "Win32",
 								   "BeginResize appele sur une fenetre creee resizable=false : ignore");
 			return;
 		}
@@ -1925,28 +1925,28 @@ namespace nkentseu {
 			return;
 		WPARAM ht = HTCAPTION;
 		switch (edge) {
-			case NkResizeEdge::Left:
+			case NkResizeEdge::NK_ResizeEdge_Left:
 				ht = HTLEFT;
 				break;
-			case NkResizeEdge::Right:
+			case NkResizeEdge::NK_ResizeEdge_Right:
 				ht = HTRIGHT;
 				break;
-			case NkResizeEdge::Top:
+			case NkResizeEdge::NK_ResizeEdge_Top:
 				ht = HTTOP;
 				break;
-			case NkResizeEdge::Bottom:
+			case NkResizeEdge::NK_ResizeEdge_Bottom:
 				ht = HTBOTTOM;
 				break;
-			case NkResizeEdge::TopLeft:
+			case NkResizeEdge::NK_ResizeEdge_Top_Left:
 				ht = HTTOPLEFT;
 				break;
-			case NkResizeEdge::TopRight:
+			case NkResizeEdge::NK_ResizeEdge_Top_Right:
 				ht = HTTOPRIGHT;
 				break;
-			case NkResizeEdge::BottomLeft:
+			case NkResizeEdge::NK_ResizeEdge_Bottom_Left:
 				ht = HTBOTTOMLEFT;
 				break;
-			case NkResizeEdge::BottomRight:
+			case NkResizeEdge::NK_ResizeEdge_Bottom_Right:
 				ht = HTBOTTOMRIGHT;
 				break;
 		}
@@ -2270,7 +2270,7 @@ namespace nkentseu {
 	void NkWindow::SetScreenOrientation(NkScreenOrientation) {
 		// Un bureau Windows ne tourne pas sur commande d'une application. Le corps
 		// etait VIDE : l'appelant croyait avoir agi.
-		NkWindowRefuseOnce(NkWindowProp::ScreenOrientation, "Win32",
+		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Screen_Orientation, "Win32",
 							   "un bureau Windows n'a pas d'orientation pilotable par l'application");
 	}
 
@@ -2279,7 +2279,7 @@ namespace nkentseu {
 	}
 
 	void NkWindow::SetAutoRotateEnabled(bool) {
-		NkWindowRefuseOnce(NkWindowProp::LockOrientation, "Win32",
+		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Lock_Orientation, "Win32",
 							   "la rotation automatique n'existe pas sur un bureau Windows");
 	}
 

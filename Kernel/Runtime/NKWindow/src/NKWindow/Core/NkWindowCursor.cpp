@@ -15,25 +15,25 @@ namespace nkentseu {
 	void NkWindow::SetCursor(NkCursorType cursor) {
 		LPCWSTR idc = IDC_ARROW;
 		switch (cursor) {
-			case NkCursorType::TextInput:
+			case NkCursorType::NK_CursorType_Text_Input:
 				idc = IDC_IBEAM;
 				break;
-			case NkCursorType::Hand:
+			case NkCursorType::NK_CursorType_Hand:
 				idc = IDC_HAND;
 				break;
-			case NkCursorType::ResizeNS:
+			case NkCursorType::NK_CursorType_Resize_Ns:
 				idc = IDC_SIZENS;
 				break;
-			case NkCursorType::ResizeWE:
+			case NkCursorType::NK_CursorType_Resize_We:
 				idc = IDC_SIZEWE;
 				break;
-			case NkCursorType::ResizeNWSE:
+			case NkCursorType::NK_CursorType_Resize_Nwse:
 				idc = IDC_SIZENWSE;
 				break;
-			case NkCursorType::ResizeNESW:
+			case NkCursorType::NK_CursorType_Resize_Nesw:
 				idc = IDC_SIZENESW;
 				break;
-			case NkCursorType::Arrow:
+			case NkCursorType::NK_CursorType_Arrow:
 			default:
 				idc = IDC_ARROW;
 				break;

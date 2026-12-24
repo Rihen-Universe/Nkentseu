@@ -10,7 +10,7 @@
 #include "NKWindow/Platform/Android/NkAndroidDropTarget.h"
 #include "NKWindow/Core/NkWindow.h"
 #include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
-#include "NKWindow/Core/NkWindowAudit.h" // refus NOMME (BgColor)
+#include "NKWindow/Core/NkWindowAudit.h" // refus NOMME (NK_WindowProp_Bg_Color)
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkWindowEvent.h" // (02/12/2026, unkeny-suite-11) l'orientation et la zone sure, emises
@@ -1669,7 +1669,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuseOnce(NkWindowProp::BgColor, "Android",
+		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Android",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");
@@ -1983,23 +1983,23 @@ namespace nkentseu {
 
 		int t;
 		switch (c.type) {
-			case NkWindow::NkSoftKeyboardType::Number:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Number:
 				t = TYPE_CLASS_NUMBER;
 				break;
-			case NkWindow::NkSoftKeyboardType::Phone:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Phone:
 				t = TYPE_CLASS_PHONE;
 				break;
-			case NkWindow::NkSoftKeyboardType::Decimal:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Decimal:
 				t = TYPE_CLASS_NUMBER | TYPE_NUMBER_FLAG_DECIMAL;
 				break;
-			case NkWindow::NkSoftKeyboardType::Email:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Email:
 				t = TYPE_CLASS_TEXT | TYPE_TEXT_VARIATION_EMAIL;
 				break;
-			case NkWindow::NkSoftKeyboardType::Url:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_URL:
 				t = TYPE_CLASS_TEXT | TYPE_TEXT_VARIATION_URI;
 				break;
-			case NkWindow::NkSoftKeyboardType::Ascii:
-			case NkWindow::NkSoftKeyboardType::Default:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_ASCII:
+			case NkWindow::NkSoftKeyboardType::NK_SoftKeyboardType_Default:
 			default:
 				t = TYPE_CLASS_TEXT;
 				break;

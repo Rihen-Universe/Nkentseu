@@ -27,22 +27,22 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 
 	enum class NkPixelFormat : uint32 {
-		NK_PIXEL_UNKNOWN = 0,
-		NK_PIXEL_R8G8B8A8_UNORM,
-		NK_PIXEL_B8G8R8A8_UNORM,
-		NK_PIXEL_R8G8B8A8_SRGB,
-		NK_PIXEL_B8G8R8A8_SRGB,
-		NK_PIXEL_R16G16B16A16_FLOAT,
-		NK_PIXEL_D24_UNORM_S8_UINT,
-		NK_PIXEL_D32_FLOAT,
-		NK_PIXEL_RGBA8 = 0, ///< 4 octets R G B A
-		NK_PIXEL_BGRA8,		///< 4 octets B G R A (natif Win32/macOS)
-		NK_PIXEL_RGB8,		///< 3 octets R G B
-		NK_PIXEL_YUV420,	///< YUV 4:2:0 planar (Android Camera2)
-		NK_PIXEL_NV12,		///< NV12 semi-planar (Media Foundation)
-		NK_PIXEL_YUYV,		///< YUYV packed (V4L2)
-		NK_PIXEL_MJPEG,		///< JPEG par frame
-		NK_PIXEL_FORMAT_MAX
+		NK_PixelFormat_Unknown = 0,
+		NK_PixelFormat_R8G8B8A8_Unorm,
+		NK_PixelFormat_B8G8R8A8_Unorm,
+		NK_PixelFormat_R8G8B8A8_SRGB,
+		NK_PixelFormat_B8G8R8A8_SRGB,
+		NK_PixelFormat_R16G16B16A16_Float,
+		NK_PixelFormat_D24_Unorm_S8_Uint,
+		NK_PixelFormat_D32_Float,
+		NK_PixelFormat_RGBA8 = 0, ///< 4 octets R G B A
+		NK_PixelFormat_BGRA8,		///< 4 octets B G R A (natif Win32/macOS)
+		NK_PixelFormat_RGB8,		///< 3 octets R G B
+		NK_PixelFormat_YUV420,	///< YUV 4:2:0 planar (Android Camera2)
+		NK_PixelFormat_NV12,		///< NV12 semi-planar (Media Foundation)
+		NK_PixelFormat_Yuyv,		///< YUYV packed (V4L2)
+		NK_PixelFormat_Mjpeg,		///< JPEG par frame
+		NK_PixelFormat_Max
 	};
 
 	// ---------------------------------------------------------------------------

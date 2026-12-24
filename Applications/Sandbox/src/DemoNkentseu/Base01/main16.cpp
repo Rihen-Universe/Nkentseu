@@ -28,7 +28,7 @@ namespace {
 		// OpenGL framebuffer requirements
 		cfg.versionMajor = 4;
 		cfg.versionMinor = 5;
-		cfg.profile = NkContextProfile::NK_CONTEXT_PROFILE_CORE;
+		cfg.profile = NkContextProfile::NK_ContextProfile_Core;
 		cfg.doubleBuffer = true;
 		cfg.msaaSamples = 4;
 		cfg.stereo = false;

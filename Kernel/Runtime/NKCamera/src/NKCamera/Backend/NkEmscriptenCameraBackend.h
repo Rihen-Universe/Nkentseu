@@ -74,9 +74,9 @@ namespace nkentseu {
 					d.id = d.name;
 					// Modes par défaut : VGA / HD / FHD (JS ne révèle pas les modes
 					// tant que getUserMedia n'a pas négocié — c'est une limite Web).
-					NkCameraDevice::Mode mVGA{640, 480, 30, NkPixelFormat::NK_PIXEL_RGBA8};
-					NkCameraDevice::Mode mHD{1280, 720, 30, NkPixelFormat::NK_PIXEL_RGBA8};
-					NkCameraDevice::Mode mFHD{1920, 1080, 30, NkPixelFormat::NK_PIXEL_RGBA8};
+					NkCameraDevice::Mode mVGA{640, 480, 30, NkPixelFormat::NK_PixelFormat_RGBA8};
+					NkCameraDevice::Mode mHD{1280, 720, 30, NkPixelFormat::NK_PixelFormat_RGBA8};
+					NkCameraDevice::Mode mFHD{1920, 1080, 30, NkPixelFormat::NK_PixelFormat_RGBA8};
 					d.modes.PushBack(mVGA);
 					d.modes.PushBack(mHD);
 					d.modes.PushBack(mFHD);
@@ -194,7 +194,7 @@ namespace nkentseu {
 			}
 
 			NkPixelFormat GetFormat() const override {
-				return NkPixelFormat::NK_PIXEL_RGBA8;
+				return NkPixelFormat::NK_PixelFormat_RGBA8;
 			}
 
 			NkString GetLastError() const override {
@@ -206,7 +206,7 @@ namespace nkentseu {
 				NkCameraFrame f;
 				f.width = w;
 				f.height = h;
-				f.format = NkPixelFormat::NK_PIXEL_RGBA8;
+				f.format = NkPixelFormat::NK_PixelFormat_RGBA8;
 				f.stride = w * 4;
 				f.timestampUs = tsUs;
 				{

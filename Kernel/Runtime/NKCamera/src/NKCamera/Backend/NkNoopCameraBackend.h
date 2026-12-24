@@ -81,7 +81,7 @@ namespace nkentseu {
 			}
 
 			NkPixelFormat GetFormat() const override {
-				return NkPixelFormat::NK_PIXEL_UNKNOWN;
+				return NkPixelFormat::NK_PixelFormat_Unknown;
 			}
 
 			NkString GetLastError() const override {

@@ -24,5 +24,5 @@ TEST_CASE(NKCameraSmoke, ConfigResolveAndFrameStride) {
 	ASSERT_EQUAL(640, static_cast<int>(cfg.width));
 	ASSERT_EQUAL(480, static_cast<int>(cfg.height));
 
-	ASSERT_EQUAL(2560, static_cast<int>(NkCameraFrame::DefaultStride(640, NkPixelFormat::NK_PIXEL_RGBA8)));
+	ASSERT_EQUAL(2560, static_cast<int>(NkCameraFrame::DefaultStride(640, NkPixelFormat::NK_PixelFormat_RGBA8)));
 }

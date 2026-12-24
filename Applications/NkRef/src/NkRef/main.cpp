@@ -915,21 +915,21 @@ int nkmain(const NkEntryState &state) {
 		const bool l = px <= kEdge, r = px >= vp.x - kEdge;
 		const bool t = py <= kEdge, b = py >= vp.y - kEdge;
 		if (t && l)
-			return (int32)NkWindow::NkResizeEdge::TopLeft;
+			return (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Top_Left;
 		if (t && r)
-			return (int32)NkWindow::NkResizeEdge::TopRight;
+			return (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Top_Right;
 		if (b && l)
-			return (int32)NkWindow::NkResizeEdge::BottomLeft;
+			return (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Bottom_Left;
 		if (b && r)
-			return (int32)NkWindow::NkResizeEdge::BottomRight;
+			return (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Bottom_Right;
 		if (l)
-			return (int32)NkWindow::NkResizeEdge::Left;
+			return (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Left;
 		if (r)
-			return (int32)NkWindow::NkResizeEdge::Right;
+			return (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Right;
 		if (t)
-			return (int32)NkWindow::NkResizeEdge::Top;
+			return (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Top;
 		if (b)
-			return (int32)NkWindow::NkResizeEdge::Bottom;
+			return (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Bottom;
 		return -1;
 	};
 
@@ -2215,23 +2215,23 @@ int nkmain(const NkEntryState &state) {
 		// Curseur : flèches de redimensionnement sur les bords de la fenêtre
 		// sans bordure (persistant : à rappeler chaque frame, cf. NkWindow.h).
 		{
-			NkWindow::NkCursorType cur = NkWindow::NkCursorType::Arrow;
+			NkWindow::NkCursorType cur = NkWindow::NkCursorType::NK_CursorType_Arrow;
 			switch (edgeHit(mousePix.x, mousePix.y, vp)) {
-				case (int32)NkWindow::NkResizeEdge::Left:
-				case (int32)NkWindow::NkResizeEdge::Right:
-					cur = NkWindow::NkCursorType::ResizeWE;
+				case (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Left:
+				case (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Right:
+					cur = NkWindow::NkCursorType::NK_CursorType_Resize_We;
 					break;
-				case (int32)NkWindow::NkResizeEdge::Top:
-				case (int32)NkWindow::NkResizeEdge::Bottom:
-					cur = NkWindow::NkCursorType::ResizeNS;
+				case (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Top:
+				case (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Bottom:
+					cur = NkWindow::NkCursorType::NK_CursorType_Resize_Ns;
 					break;
-				case (int32)NkWindow::NkResizeEdge::TopLeft:
-				case (int32)NkWindow::NkResizeEdge::BottomRight:
-					cur = NkWindow::NkCursorType::ResizeNWSE;
+				case (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Top_Left:
+				case (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Bottom_Right:
+					cur = NkWindow::NkCursorType::NK_CursorType_Resize_Nwse;
 					break;
-				case (int32)NkWindow::NkResizeEdge::TopRight:
-				case (int32)NkWindow::NkResizeEdge::BottomLeft:
-					cur = NkWindow::NkCursorType::ResizeNESW;
+				case (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Top_Right:
+				case (int32)NkWindow::NkResizeEdge::NK_ResizeEdge_Bottom_Left:
+					cur = NkWindow::NkCursorType::NK_CursorType_Resize_Nesw;
 					break;
 				default:
 					break;

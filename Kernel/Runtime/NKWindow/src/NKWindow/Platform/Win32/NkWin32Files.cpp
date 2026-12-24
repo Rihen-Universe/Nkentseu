@@ -319,16 +319,16 @@ namespace nkentseu {
 		const LPARAM screen = MAKELPARAM((short)p.x, (short)p.y);
 		const LPARAM client = MAKELPARAM((short)x, (short)y);
 		switch (gesture) {
-			case NkBenchMouse::NK_BenchMouse_MaximizeHover:
+			case NkBenchMouse::NK_BenchMouse_Maximize_Hover:
 				SendMessageW(mData.mHwnd, WM_NCMOUSEMOVE, HTMAXBUTTON, screen);
 				break;
-			case NkBenchMouse::NK_BenchMouse_MaximizePress:
+			case NkBenchMouse::NK_BenchMouse_Maximize_Press:
 				SendMessageW(mData.mHwnd, WM_NCLBUTTONDOWN, HTMAXBUTTON, screen);
 				break;
-			case NkBenchMouse::NK_BenchMouse_MaximizeRelease:
+			case NkBenchMouse::NK_BenchMouse_Maximize_Release:
 				SendMessageW(mData.mHwnd, WM_NCLBUTTONUP, HTMAXBUTTON, screen);
 				break;
-			case NkBenchMouse::NK_BenchMouse_MaximizeLeave:
+			case NkBenchMouse::NK_BenchMouse_Maximize_Leave:
 				SendMessageW(mData.mHwnd, WM_NCMOUSELEAVE, 0, 0);
 				break;
 			case NkBenchMouse::NK_BenchMouse_Move:

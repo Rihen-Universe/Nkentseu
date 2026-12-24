@@ -94,7 +94,7 @@ namespace nkentseu {
 						m.width = p.size.width;
 						m.height = p.size.height;
 						m.fps = 30;
-						m.format = NkPixelFormat::NK_PIXEL_NV12;
+						m.format = NkPixelFormat::NK_PixelFormat_NV12;
 						d.modes.PushBack(m);
 						return false;
 					});
@@ -235,7 +235,7 @@ namespace nkentseu {
 			}
 
 			NkPixelFormat GetFormat() const override {
-				return NkPixelFormat::NK_PIXEL_NV12;
+				return NkPixelFormat::NK_PixelFormat_NV12;
 			}
 
 			NkString GetLastError() const override {
@@ -441,7 +441,7 @@ namespace nkentseu {
 				image.width = mWidth;
 				image.height = mHeight;
 				image.stride = mWidth;
-				image.format = NkPixelFormat::NK_PIXEL_NV12;
+				image.format = NkPixelFormat::NK_PixelFormat_NV12;
 				image.data.Resize(w * h + w * (h / 2));
 				uint8 *d = image.data.Data();
 				for (usize y = 0; y < h; ++y)

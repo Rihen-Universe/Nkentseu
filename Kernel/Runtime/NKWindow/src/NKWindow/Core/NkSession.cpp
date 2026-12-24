@@ -22,7 +22,7 @@ namespace nkentseu {
 
 	namespace {
 		struct NkSessionState {
-				NkSessionReopen mode = NkSessionReopen::NK_SessionReopen_OnRestart;
+				NkSessionReopen mode = NkSessionReopen::NK_SessionReopen_Restart;
 				NkSession::Callback callback = nullptr;
 				void *user = nullptr;
 				bool end = false;
@@ -80,7 +80,7 @@ namespace nkentseu {
 
 	bool NkSession::Enable(NkSessionReopen mode) {
 		State().mode = mode;
-		if (mode != NkSessionReopen::NK_SessionReopen_OnRestart) {
+		if (mode != NkSessionReopen::NK_SessionReopen_Restart) {
 			::UnregisterApplicationRestart();
 			return true;
 		}
@@ -119,7 +119,7 @@ namespace nkentseu {
 
 	bool NkSession::Enable(NkSessionReopen mode) {
 		State().mode = mode;
-		return mode != NkSessionReopen::NK_SessionReopen_OnRestart; // aucune relance par le systeme ici
+		return mode != NkSessionReopen::NK_SessionReopen_Restart; // aucune relance par le systeme ici
 	}
 
 	bool NkSession::SystemRelaunchActive(bool *known) {

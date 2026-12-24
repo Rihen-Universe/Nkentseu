@@ -14,7 +14,7 @@
 
 #include "NKWindow/Platform/HarmonyOS/NkHarmonyWindow.h"
 #include "NKWindow/Core/NkWindow.h"
-#include "NKWindow/Core/NkWindowAudit.h" // refus NOMME (BgColor)
+#include "NKWindow/Core/NkWindowAudit.h" // refus NOMME (NK_WindowProp_Bg_Color)
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkWindowEvent.h"
@@ -862,7 +862,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuseOnce(NkWindowProp::BgColor, "HarmonyOS",
+		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "HarmonyOS",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");

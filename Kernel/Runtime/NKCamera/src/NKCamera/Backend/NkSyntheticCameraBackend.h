@@ -24,7 +24,7 @@ namespace nkentseu {
 					int32 backSensor = 90;	 ///< capteur arrière d'un téléphone courant
 					int32 frontSensor = 270; ///< capteur avant d'un téléphone courant
 					int32 displayRotation = 0;
-					NkPixelFormat format = NkPixelFormat::NK_PIXEL_YUV420;
+					NkPixelFormat format = NkPixelFormat::NK_PixelFormat_YUV420;
 					NkCameraPermission permission = NkCameraPermission::NK_CAMERA_PERMISSION_GRANTED;
 					/// Réponse du joueur simulé, donnée après `answerDelay` lectures de la permission.
 					NkCameraPermission answer = NkCameraPermission::NK_CAMERA_PERMISSION_GRANTED;
@@ -254,8 +254,8 @@ namespace nkentseu {
 				Tourner(total, dx, dy);
 				const float32 demi = float32(mWidth < mHeight ? mWidth : mHeight) * 0.5f;
 				const usize pixels = usize(mWidth) * usize(mHeight);
-				const bool rgba = settings.format == NkPixelFormat::NK_PIXEL_RGBA8;
-				const bool nv12 = settings.format == NkPixelFormat::NK_PIXEL_NV12;
+				const bool rgba = settings.format == NkPixelFormat::NK_PixelFormat_RGBA8;
+				const bool nv12 = settings.format == NkPixelFormat::NK_PixelFormat_NV12;
 				const usize demiLargeur = mWidth / 2;
 				const usize chroma = demiLargeur * (mHeight / 2);
 				out.stride = rgba ? mWidth * 4 : mWidth;

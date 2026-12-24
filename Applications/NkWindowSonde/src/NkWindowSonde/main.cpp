@@ -1261,7 +1261,7 @@ namespace {
 			const NkPlaceVerdict v = NkPlaceRestore(p, deux, 2, r);
 			DirePlace(d, sizeof(d), r, v);
 			Critere("l1 deux ecrans -> rendue telle quelle",
-					v == NkPlaceVerdict::NK_PLACE_INTACTE && r.x == 2100 && r.y == 150 && r.width == 1600 && r.height == 900, d);
+					v == NkPlaceVerdict::NK_PlaceVerdict_Intact && r.x == 2100 && r.y == 150 && r.width == 1600 && r.height == 900, d);
 		}
 		// l2 : le second debranche -> sur le principal, entierement dans sa zone de travail
 		{
@@ -1269,7 +1269,7 @@ namespace {
 			const NkPlaceVerdict v = NkPlaceRestore(p, un, 1, r);
 			DirePlace(d, sizeof(d), r, v);
 			Critere("l2 ecran disparu -> principal, entiere",
-					v == NkPlaceVerdict::NK_PLACE_SCREEN_GONE && DansZoneSimulee(r, A) && lstrcmpA(r.screen, A.name) == 0, d);
+					v == NkPlaceVerdict::NK_PlaceVerdict_Screen_Gone && DansZoneSimulee(r, A) && lstrcmpA(r.screen, A.name) == 0, d);
 		}
 		// l3 : deux ecrans, la fenetre deborde a droite du second -> ramenee entiere sur lui
 		{
@@ -1277,7 +1277,7 @@ namespace {
 			const NkPlaceVerdict v = NkPlaceRestore(p, deux, 2, r);
 			DirePlace(d, sizeof(d), r, v);
 			Critere("l3 debord -> ramenee entiere, son ecran",
-					v == NkPlaceVerdict::NK_PLACE_RESTORED && DansZoneSimulee(r, B) && r.width == 800 && r.height == 600, d);
+					v == NkPlaceVerdict::NK_PlaceVerdict_Restored && DansZoneSimulee(r, B) && r.width == 800 && r.height == 600, d);
 		}
 		// l4 : plus grande que l'ecran -> bornee a sa zone de travail
 		{
@@ -1299,7 +1299,7 @@ namespace {
 			::snprintf(p.screen, sizeof(p.screen), "%s", "\\\\.\\DISPLAY9");
 			const NkPlaceVerdict v = NkPlaceRestore(p, deux, 2, r);
 			DirePlace(d, sizeof(d), r, v);
-			Critere("l6 ecran renomme -> reconnu au rectangle", v == NkPlaceVerdict::NK_PLACE_RESTORED && DansZoneSimulee(r, B), d);
+			Critere("l6 ecran renomme -> reconnu au rectangle", v == NkPlaceVerdict::NK_PlaceVerdict_Restored && DansZoneSimulee(r, B), d);
 		}
 		// l7 : le texte, aller et retour ; un texte abime est refuse
 		{
@@ -1414,7 +1414,7 @@ namespace {
 			const bool grab = r.left == p.x && r.top == p.y;
 			::snprintf(d, sizeof(d), "verdict %s, place prise %d, fichier inchange %d", NkPlaceVerdictName(v), grab ? 1 : 0,
 					   before == after ? 1 : 0);
-			Critere("l15 --taille= -> place ni lue ni ecrite", v == NkPlaceVerdict::NK_PLACE_NONE && !grab && before == after, d);
+			Critere("l15 --taille= -> place ni lue ni ecrite", v == NkPlaceVerdict::NK_PlaceVerdict_None && !grab && before == after, d);
 			return;
 		}
 		// (l8) UNE SONDE N'ECRIT RIEN CHEZ L'UTILISATEUR : sans NK_PLACE_DOSSIER, sous NK_FENETRE_CACHEE
@@ -1462,7 +1462,7 @@ namespace {
 				return;
 			const RECT r = FenetreEcran(h);
 			DireRect(d, sizeof(d), "fenetre", r, voulu);
-			Critere("l9b rendue a l'ouverture (meme place)", MemeRect(r, voulu) && NkPlaceLastVerdict() == NkPlaceVerdict::NK_PLACE_INTACTE, d);
+			Critere("l9b rendue a l'ouverture (meme place)", MemeRect(r, voulu) && NkPlaceLastVerdict() == NkPlaceVerdict::NK_PlaceVerdict_Intact, d);
 			w.Close();
 		}
 		// (l10) AGRANDIE : la taille normale gardee ; nee cachee, agrandie a sa premiere apparition, jamais montree ici
@@ -1528,7 +1528,7 @@ namespace {
 			const NkPlaceVerdict v = NkPlaceLastVerdict();
 			::snprintf(d, sizeof(d), "%s : (%ld,%ld)-(%ld,%ld)", NkPlaceVerdictName(v), r.left, r.top, r.right, r.bottom);
 			Critere("l11 ecran disparu (reel) -> entiere, visible",
-					v == NkPlaceVerdict::NK_PLACE_SCREEN_GONE && EntiereSurUnEcran(r) && r.right - r.left == 800, d);
+					v == NkPlaceVerdict::NK_PlaceVerdict_Screen_Gone && EntiereSurUnEcran(r) && r.right - r.left == 800, d);
 			w.Close();
 		}
 		// (l12) LA FENETRE DEBORDAIT DE SON ECRAN (reel) : ramenee entiere dans sa zone de travail
@@ -1562,7 +1562,7 @@ namespace {
 			::snprintf(d, sizeof(d), "%s : (%ld,%ld)-(%ld,%ld), zone (%ld,%ld)-(%ld,%ld)", NkPlaceVerdictName(v), r.left, r.top, r.right,
 					   r.bottom, travail.left, travail.top, travail.right, travail.bottom);
 			Critere("l12 debord (reel) -> entiere dans la zone",
-					v != NkPlaceVerdict::NK_PLACE_INTACTE && v != NkPlaceVerdict::NK_PLACE_NONE && EntiereSurUnEcran(r) &&
+					v != NkPlaceVerdict::NK_PlaceVerdict_Intact && v != NkPlaceVerdict::NK_PlaceVerdict_None && EntiereSurUnEcran(r) &&
 						r.right - r.left == 800,
 					d);
 			w.Close();
