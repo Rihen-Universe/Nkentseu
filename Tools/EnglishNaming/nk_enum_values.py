@@ -47,7 +47,18 @@ ACRONYMS = (
     "OK", "ECS", "FSM", "TTS", "ASR", "LLM", "RNG", "CRC", "MD5", "SHA", "ZIP", "GZIP", "LZ4", "ZSTD", "MSVC",
     "GCC", "LLVM", "MinGW", "NaN", "USB", "HID", "BLE", "NFC", "GPS", "IMU", "OCR", "LSB", "MSB", "CPP",
     "GUI", "GLFW", "SDL", "TBN", "RHI", "LB", "RB", "LT", "RT", "LX", "LY", "RX", "RY", "DPad", "OEM", "SPH", "PCF", "PCSS", "CSM", "VSM", "ESM", "LUT", "HZB", "GI", "DDGI",
+    # Formats d'image et compressions EXR (NKImage).
+    "PPM", "PGM", "PBM", "QOI", "ICO", "EXR", "CDATA", "PI", "RLE", "ZIPS", "PIZ", "PXR", "DWAA", "DWAB",
+    # Écritures figées qui ne sont pas des sigles : l'os B-Bone de Blender (NKAnima), la police
+    # DejaVu ; CFF, le format des contours de police (NKFont).
+    "BBone", "DejaVu", "CFF",
+    # Ordre des octets : petit et grand boutiste (UTF16_LE, UTF32_BE ; NKContainers).
+    "LE", "BE",
 )
+
+# Mots que suit un nombre collé, comme un nom de type : Vec2, Mat4, Int32 (pas Vec_2).
+_DIGIT_WORDS = {"Vec", "Mat", "Quat", "Int", "Uint", "Float", "Double", "Half", "Byte", "Char", "Bool", "Short",
+                "Long"}
 _BY_UPPER = {name.upper(): name for name in ACRONYMS}
 _MIXED = sorted((name for name in ACRONYMS if name != name.upper()), key=len, reverse=True)
 
@@ -86,7 +97,8 @@ def _raw_tokens(part):
 # Mots collés des noms de touches et de manettes, en capitales : leur découpe ne se devine pas.
 _GLUED = {"CAPSLOCK": ["Caps", "Lock"], "NUMLOCK": ["Num", "Lock"], "SCROLLLOCK": ["Scroll", "Lock"],
           "PAGEUP": ["Page", "Up"], "PAGEDOWN": ["Page", "Down"], "PRINTSCREEN": ["Print", "Screen"],
-          "NUMPAD": ["Numpad"], "BACKSPACE": ["Backspace"]}
+          "NUMPAD": ["Numpad"], "BACKSPACE": ["Backspace"],
+          "B44A": ["B44A"]}  # compression EXR : un sigle collé, pas B44 puis A
 for _side, _word_side in (("L", "Left"), ("R", "Right")):
     for _key in ("SHIFT", "CTRL", "CONTROL", "ALT", "SUPER", "WIN", "META", "GUI", "BRACKET", "STICK", "PAREN",
                  "BRACE", "CMD", "COMMAND", "OPTION", "TRIGGER", "BUMPER", "THUMB"):
@@ -140,8 +152,9 @@ def words(name):
             if token.isdigit():
                 following = tokens[index + 1] if index + 1 < len(tokens) else ""
                 previous = merged[-1] if merged else ""
-                if previous and (len(previous) == 1 or _is_acronym(previous)) and not previous[-1].isdigit():
-                    merged[-1] = previous + token  # F1, UTF8, DX11, RGBA8
+                if previous and (len(previous) == 1 or _is_acronym(previous) or previous.capitalize() in _DIGIT_WORDS) \
+                        and not previous[-1].isdigit():
+                    merged[-1] = previous + token  # F1, UTF8, DX11, RGBA8, Vec2
                 elif following == "D":
                     merged.append(token + "D")      # 2D, 3D
                     index += 1

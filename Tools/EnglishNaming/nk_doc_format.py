@@ -192,6 +192,14 @@ def collect(options):
             kind = nk_clang.kind_name(cursor)
             if kind is None or not cursor.spelling or not nk_survey.is_public_api(cursor, kind):
                 continue
+            # Un type se documente à sa DÉFINITION, même si une déclaration anticipée (`class
+            # NkVehicle;`, `class NkVehicle *` dans un autre en-tête) le précède ; la déclaration
+            # anticipée elle-même ne se documente pas.
+            if kind in ("class", "struct", "union", "enum"):
+                if not cursor.is_definition():
+                    continue
+                found.setdefault((cursor.location.file.name, cursor.location.line), cursor)
+                continue
             # Une définition hors de la classe reprend la documentation de sa déclaration.
             canonical = cursor.canonical
             if canonical is not None and canonical.location.file is not None and (
