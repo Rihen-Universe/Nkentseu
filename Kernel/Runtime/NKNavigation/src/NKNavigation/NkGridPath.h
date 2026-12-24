@@ -44,7 +44,7 @@ namespace nkentseu {
 		class NkGridPath {
 			public:
 				/// Grille de largeur x hauteur cases, toutes libres.
-				void Init(int32 largeur, int32 hauteur);
+				void Init(int32 width, int32 height);
 
 				int32 Width() const noexcept {
 					return mW;
@@ -53,7 +53,7 @@ namespace nkentseu {
 					return mH;
 				}
 
-				void SetBlocked(int32 x, int32 y, bool bloque);
+				void SetBlocked(int32 x, int32 y, bool blocked);
 				/// Vrai si la case est hors de la grille ou bloquée.
 				bool IsBlocked(int32 x, int32 y) const noexcept;
 
@@ -64,7 +64,7 @@ namespace nkentseu {
 				 * `lisser` applique le lissage par ligne de vue (ne garde que les
 				 * changements de direction utiles).
 				 */
-				bool FindPath(int32 dx, int32 dy, int32 bx, int32 by, NkVector<NkGridCell> &sortie, bool lisser = true) const;
+				bool FindPath(int32 startX, int32 startY, int32 goalX, int32 goalY, NkVector<NkGridCell> &outPath, bool smooth = true) const;
 
 				/// Ligne de vue : le segment entre les centres des deux cases ne traverse aucune case bloquée.
 				bool LineOfSight(int32 ax, int32 ay, int32 bx, int32 by) const noexcept;
@@ -72,7 +72,7 @@ namespace nkentseu {
 			private:
 				int32 mW = 0;
 				int32 mH = 0;
-				NkVector<uint8> mBloque;
+				NkVector<uint8> mBlocked;
 		};
 
 	} // namespace nav

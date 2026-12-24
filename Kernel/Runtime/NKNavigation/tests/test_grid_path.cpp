@@ -25,9 +25,9 @@ using namespace nkentseu::nav;
 
 namespace {
 
-	void Mur(NkGridPath &g, bool complet) {
+	void Wall(NkGridPath &g, bool full) {
 		g.Init(10, 10);
-		for (int32 y = 0; y < (complet ? 10 : 9); ++y) {
+		for (int32 y = 0; y < (full ? 10 : 9); ++y) {
 			g.SetBlocked(5, y, true);
 		}
 	}
@@ -36,7 +36,7 @@ namespace {
 
 TEST_CASE(NKNavigationGridPath, G1_BfsOptimal) {
 	NkGridPath g;
-	Mur(g, false);
+	Wall(g, false);
 	NkVector<NkGridCell> p;
 	ASSERT_TRUE(g.FindPath(0, 0, 9, 0, p, false));
 	ASSERT_EQUAL(28, static_cast<int>(p.Size()));
@@ -54,17 +54,17 @@ TEST_CASE(NKNavigationGridPath, G1_BfsOptimal) {
 	}
 }
 
-TEST_CASE(NKNavigationGridPath, G2_SansChemin) {
+TEST_CASE(NKNavigationGridPath, G2_NoPath) {
 	NkGridPath g;
-	Mur(g, true);
+	Wall(g, true);
 	NkVector<NkGridCell> p;
 	ASSERT_FALSE(g.FindPath(0, 0, 9, 0, p, true));
 	ASSERT_EQUAL(0, static_cast<int>(p.Size()));
 }
 
-TEST_CASE(NKNavigationGridPath, G3_Lissage) {
+TEST_CASE(NKNavigationGridPath, G3_Smoothing) {
 	NkGridPath g;
-	Mur(g, false);
+	Wall(g, false);
 	NkVector<NkGridCell> p;
 	ASSERT_TRUE(g.FindPath(0, 0, 9, 0, p, true));
 	ASSERT_TRUE(p.Size() < 28);
@@ -77,7 +77,7 @@ TEST_CASE(NKNavigationGridPath, G3_Lissage) {
 	}
 }
 
-TEST_CASE(NKNavigationGridPath, G4_GrilleOuverte) {
+TEST_CASE(NKNavigationGridPath, G4_OpenGrid) {
 	NkGridPath g;
 	g.Init(10, 10);
 	NkVector<NkGridCell> p;
@@ -85,7 +85,7 @@ TEST_CASE(NKNavigationGridPath, G4_GrilleOuverte) {
 	ASSERT_EQUAL(2, static_cast<int>(p.Size()));
 }
 
-TEST_CASE(NKNavigationGridPath, G5_LigneDeVueEtCoins) {
+TEST_CASE(NKNavigationGridPath, G5_LineOfSightAndCorners) {
 	NkGridPath g;
 	g.Init(10, 10);
 	g.SetBlocked(4, 4, true);
