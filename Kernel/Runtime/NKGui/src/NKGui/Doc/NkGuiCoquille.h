@@ -497,7 +497,7 @@ namespace nkentseu {
 
 				// ── crochet du monteur : l'appui, dérivé (voir l'en-tête) ─────
 				void After(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
-						   NkGuiMountState::Input *e) noexcept override {
+						   NkGuiMountState::Entry *e) noexcept override {
 					// L'exécution garde ses propres devoirs (anneau de focus, donnée
 					// vivante, EndDisabled) : on l'appelle AVANT d'ajouter les nôtres.
 					NkGuiExecution::After(ctx, w, role, e);
@@ -569,7 +569,7 @@ namespace nkentseu {
 				void NoteChanges() noexcept {
 					const uint32 n = state.Size();
 					for (uint32 i = 0; i < n; ++i) {
-						const NkGuiMountState::Input *e = state.A(i);
+						const NkGuiMountState::Entry *e = state.A(i);
 						if (!e)
 							continue;
 						if (memory.Compare(NkStringView(e->key.CStr()), e->b, e->f, e->text))

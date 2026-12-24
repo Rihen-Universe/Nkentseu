@@ -55,7 +55,7 @@ namespace nkentseu {
 					bool lu = false;
 					bool active = false;   ///< la sonde promene la souris
 					bool draw = false; ///< seulement les boites d'un releve
-					char released[512] = {};
+					char snapshot[512] = {};
 					NkPhase phase = NkPhase::Eteinte;
 					int32 image = 0;
 					int32 pending = 120;
@@ -324,7 +324,7 @@ namespace nkentseu {
 				if (!r || !*r)
 					return;
 				e.active = true;
-				Copy(e.released, (int32)sizeof(e.released), r);
+				Copy(e.snapshot, (int32)sizeof(e.snapshot), r);
 				e.pending = ReadIntegerVar("NK_SONDE_BULLES_ATTENTE", 120);
 				e.step = ReadIntegerVar("NK_SONDE_BULLES_PAS", 8);
 				if (e.step < 2)
@@ -366,10 +366,10 @@ namespace nkentseu {
 				}
 
 				NkWriter w;
-				w.f = fopen(e.released, "wb");
+				w.f = fopen(e.snapshot, "wb");
 
 				if (!w.f) {
-					printf("[sonde-bulles] releve NON ECRIT : %s\n", e.released);
+					printf("[sonde-bulles] releve NON ECRIT : %s\n", e.snapshot);
 					return;
 				}
 
@@ -637,7 +637,7 @@ namespace nkentseu {
 					} else {
 						RemoveFollowMouse(e);
 						WriteSnapshot();
-						printf("[sonde-bulles] releve ecrit : %s\n", e.released);
+						printf("[sonde-bulles] releve ecrit : %s\n", e.snapshot);
 						e.phase = NkPhase::Fin;
 					}
 					break;

@@ -4117,7 +4117,7 @@ NKGui	parameter	nkentseu::nkgui::NkGuiContext::BeginFileDrag()::chemins	paths	Ke
 NKGui	parameter	nkentseu::nkgui::NkGuiContext::BeginFileDrag()::effet	effect	Kernel/Runtime/NKGui	
 NKGui	local	nkentseu::nkgui::NkGuiContext::BeginFrame()::modalePrec	modalPrev	Kernel/Runtime/NKGui	
 NKGui	local	nkentseu::nkgui::NkGuiContext::BeginFrame()::neutre	neutral	Kernel/Runtime/NKGui	
-NKGui	local	nkentseu::nkgui::NkGuiContext::BeginSelectList()::si	selIdx	Kernel/Runtime/NKGui	
+NKGui	local	nkentseu::nkgui::NkGuiContext::BeginSelectList()::si	selSlot	Kernel/Runtime/NKGui	
 NKGui	local	nkentseu::nkgui::NkGuiContext::EndFrame()::debuts	starts	Kernel/Runtime/NKGui	
 NKGui	local	nkentseu::nkgui::NkGuiContext::EndFrame()::fins	ends	Kernel/Runtime/NKGui	
 NKGui	local	nkentseu::nkgui::NkGuiContext::EndFrame()::fond	background	Kernel/Runtime/NKGui	
@@ -4125,7 +4125,7 @@ NKGui	local	nkentseu::nkgui::NkGuiContext::EndFrame()::kFondFixe	kBackgroundFixe
 NKGui	local	nkentseu::nkgui::NkGuiContext::EndFrame()::kUneLigne	kOneLine	Kernel/Runtime/NKGui	
 NKGui	local	nkentseu::nkgui::NkGuiContext::EndFrame()::largeurTexte	widthText	Kernel/Runtime/NKGui	
 NKGui	local	nkentseu::nkgui::NkGuiContext::EndFrame()::rac	root	Kernel/Runtime/NKGui	
-NKGui	local	nkentseu::nkgui::NkGuiContext::EndSelectList()::si	selIdx	Kernel/Runtime/NKGui	
+NKGui	local	nkentseu::nkgui::NkGuiContext::EndSelectList()::si	selSlot	Kernel/Runtime/NKGui	
 NKGui	local	nkentseu::nkgui::NkGuiContext::GetClipboard()::blancs	blanks	Kernel/Runtime/NKGui	
 NKGui	local	nkentseu::nkgui::NkGuiContext::GetClipboard()::couper	cut	Kernel/Runtime/NKGui	
 NKGui	parameter	nkentseu::nkgui::NkGuiContext::GetClipboard()::enLigne	enLine	Kernel/Runtime/NKGui	

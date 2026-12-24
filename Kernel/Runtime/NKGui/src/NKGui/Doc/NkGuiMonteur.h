@@ -757,7 +757,7 @@ namespace nkentseu {
 				/**
 				 * @brief L'état persistant d'un widget monté, par sa clé : booléen, nombre, texte et indices.
 				 */
-				struct Input {
+				struct Entry {
 						NkString key;
 						bool b = false;
 						float32 f = 0.f;
@@ -908,7 +908,7 @@ namespace nkentseu {
 				void Declare(NkStringView key) noexcept {
 					if (Find(key) >= 0)
 						return;
-					Input e;
+					Entry e;
 					e.key = NkString(key);
 					mE.PushBack(e);
 				}
@@ -919,7 +919,7 @@ namespace nkentseu {
 				 * @param key La clé d'état.
 				 * @return L'entrée, possédée par l'état, ou nul si la clé n'a pas été déclarée.
 				 */
-				Input *Get(NkStringView key) noexcept {
+				Entry *Get(NkStringView key) noexcept {
 					const int32 i = Find(key);
 					return i < 0 ? nullptr : &mE[(uint32)i];
 				}
@@ -934,7 +934,7 @@ namespace nkentseu {
 				 * @param i Le rang.
 				 * @return L'entrée, ou nul hors des bornes.
 				 */
-				const Input *A(uint32 i) const noexcept {
+				const Entry *A(uint32 i) const noexcept {
 					return (i < (uint32)mE.Size()) ? &mE[i] : nullptr;
 				}
 
@@ -954,7 +954,7 @@ namespace nkentseu {
 					}
 					return -1;
 				}
-				NkVector<Input> mE;
+				NkVector<Entry> mE;
 		};
 
 		// =====================================================================
@@ -1843,7 +1843,7 @@ namespace nkentseu {
 				 * @param e L'état du widget ; nul pour un rôle sans état.
 				 */
 				virtual void Before(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
-								   NkGuiMountState::Input *e) noexcept {
+								   NkGuiMountState::Entry *e) noexcept {
 					(void)ctx;
 					(void)w;
 					(void)role;
@@ -1857,7 +1857,7 @@ namespace nkentseu {
 				 * @param e L'état du widget ; nul pour un rôle sans état.
 				 */
 				virtual void After(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
-								   NkGuiMountState::Input *e) noexcept {
+								   NkGuiMountState::Entry *e) noexcept {
 					(void)ctx;
 					(void)w;
 					(void)role;
@@ -2408,9 +2408,9 @@ namespace nkentseu {
 						NkGuiContext *ctx = nullptr;
 						const NkArchive *w = nullptr;
 						NkStringView role;
-						NkGuiMountState::Input *e = nullptr;
+						NkGuiMountState::Entry *e = nullptr;
 						Guard(NkGuiMountHooks *hooks, NkGuiContext &c, const NkArchive &block,
-							  NkStringView r, NkGuiMountState::Input *ent) noexcept
+							  NkStringView r, NkGuiMountState::Entry *ent) noexcept
 							: h(hooks), ctx(&c), w(&block), role(r), e(ent) {
 							if (h)
 								h->Before(*ctx, *w, role, e);
@@ -2505,7 +2505,7 @@ namespace nkentseu {
 					
 					const NkString id(NkGuiArchive::IdOf(w));
 					const char *lbl = id.CStr();
-					NkGuiMountState::Input *e = state.Get(NkStringView(StateKey(w)));
+					NkGuiMountState::Entry *e = state.Get(NkStringView(StateKey(w)));
 
 					// ═════════════════════════════════════════════════════════
 					//  `visible` — ET PERSONNE NE LE LISAIT (27/09)
@@ -3756,7 +3756,7 @@ namespace nkentseu {
 							}
 							const NkString grp = NkGText(w, "group", "");
 							const NkString sTB = NkGLabel(w, id);
-							NkGuiMountState::Input *eg =
+							NkGuiMountState::Entry *eg =
 								grp.Size() > 0u ? state.Get(NkStringView(grp.CStr())) : nullptr;
 							if (!e->initialized) {
 								e->b = NkGBoolean(w, "value", false);
@@ -4036,7 +4036,7 @@ namespace nkentseu {
 								for (uint32 k = 0; k < nComp; ++k) {
 									NkString keyK = key;
 									keyK.Append(kSuffix[k]);
-									NkGuiMountState::Input *ek =
+									NkGuiMountState::Entry *ek =
 										state.Get(NkStringView(keyK.CStr()));
 									float32 v = ek ? ek->f : 0.f;
 									const float32 hV = ctx.ItemHeight();

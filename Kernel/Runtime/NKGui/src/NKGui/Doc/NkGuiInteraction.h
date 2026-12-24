@@ -576,7 +576,7 @@ namespace nkentseu {
 						++mV[(uint32)i].writes;
 						return;
 					}
-					Input e;
+					Entry e;
 					e.path = NkString(path);
 					e.value = v;
 					e.writes = 1u;
@@ -627,7 +627,7 @@ namespace nkentseu {
 				}
 
 			private:
-				struct Input {
+				struct Entry {
 						NkString path;
 						float32 value = 0.f;
 						uint32 writes = 0u;
@@ -638,7 +638,7 @@ namespace nkentseu {
 							return (int32)i;
 					return -1;
 				}
-				NkVector<Input> mV;
+				NkVector<Entry> mV;
 		};
 
 		// =====================================================================
@@ -1950,7 +1950,7 @@ namespace nkentseu {
 						self->infos.Find(NkStringView(d.target.Data(), (usize)d.target.Size()));
 					if (!info)
 						return false; // widget inconnu : compté par l'évaluateur
-					NkGuiMountState::Input *e = self->state->Get(
+					NkGuiMountState::Entry *e = self->state->Get(
 						NkStringView(info->key.Data(), (usize)info->key.Size()));
 					if (!e)
 						return false;
@@ -2031,7 +2031,7 @@ namespace nkentseu {
 				 * @param d La demande `set`.
 				 * @return Faux si la propriété n'est pas connue.
 				 */
-				static bool SetWidgetProperty(NkGuiMountState::Input &e,
+				static bool SetWidgetProperty(NkGuiMountState::Entry &e,
 												 const NkGuiRequest &d) noexcept {
 					const NkStringView p(d.property.Data(), (usize)d.property.Size());
 					if (NkGWordEqual(p, "text")) {
@@ -2115,7 +2115,7 @@ namespace nkentseu {
 
 				// ── crochet du monteur ───────────────────────────────────────
 				void Before(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
-						   NkGuiMountState::Input *e) noexcept override {
+						   NkGuiMountState::Entry *e) noexcept override {
 					(void)role;
 					mCurrent = infos.FindMod(NkGuiArchive::IdOf(w));
 					mDisabledPushed = false;
@@ -2143,7 +2143,7 @@ namespace nkentseu {
 				}
 
 				void After(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
-						   NkGuiMountState::Input *e) noexcept override {
+						   NkGuiMountState::Entry *e) noexcept override {
 					// L'anneau de focus d'un champ de saisie : `InputText` n'a AUCUN
 					// appel a `StyleDraw` (mesure : 4 sites, aucun n'est le sien).
 					// Il se peint donc ici, par-dessus, et seulement s'il est focalise.
@@ -2325,7 +2325,7 @@ namespace nkentseu {
 					const NkGuiInfoWidget *info = self->infos.Find(id);
 					if (!info)
 						return false;
-					NkGuiMountState::Input *e = self->state->Get(
+					NkGuiMountState::Entry *e = self->state->Get(
 						NkStringView(info->key.Data(), (usize)info->key.Size()));
 					if (!e)
 						return false;

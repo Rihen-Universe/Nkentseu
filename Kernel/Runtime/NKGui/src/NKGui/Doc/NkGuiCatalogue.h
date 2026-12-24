@@ -103,7 +103,7 @@ namespace nkentseu {
 				 * @return Le nombre d'entrées.
 				 */
 				uint32 Size() const noexcept {
-					return (uint32)mInputs.Size();
+					return (uint32)mEntries.Size();
 				}
 
 				/**
@@ -112,7 +112,7 @@ namespace nkentseu {
 				 * @return L'entrée, ou nul hors des bornes.
 				 */
 				const NkGuiRoleInfo *At(uint32 i) const noexcept {
-					return i < (uint32)mInputs.Size() ? &mInputs[i] : nullptr;
+					return i < (uint32)mEntries.Size() ? &mEntries[i] : nullptr;
 				}
 
 				/**
@@ -123,9 +123,9 @@ namespace nkentseu {
 				const NkGuiRoleInfo *Find(const char *name) const noexcept {
 					if (!name || !*name)
 						return nullptr;
-					for (uint32 i = 0; i < (uint32)mInputs.Size(); ++i)
-						if (mInputs[i].name.Compare(NkString(name)) == 0)
-							return &mInputs[i];
+					for (uint32 i = 0; i < (uint32)mEntries.Size(); ++i)
+						if (mEntries[i].name.Compare(NkString(name)) == 0)
+							return &mEntries[i];
 					return nullptr;
 				}
 
@@ -149,7 +149,7 @@ namespace nkentseu {
 						return false;
 					if (e.inherited.Size() > 0u && !Find(e.inherited.CStr()))
 						return false;
-					mInputs.PushBack(e);
+					mEntries.PushBack(e);
 					return true;
 				}
 
@@ -165,14 +165,14 @@ namespace nkentseu {
 						return 0u;
 					NkVector<NkGuiRoleInfo> guard;
 					uint32 removed = 0u;
-					for (uint32 i = 0; i < (uint32)mInputs.Size(); ++i) {
-						if (mInputs[i].origin.Compare(NkString(origin)) == 0) {
+					for (uint32 i = 0; i < (uint32)mEntries.Size(); ++i) {
+						if (mEntries[i].origin.Compare(NkString(origin)) == 0) {
 							++removed;
 							continue;
 						}
-						guard.PushBack(mInputs[i]);
+						guard.PushBack(mEntries[i]);
 					}
-					mInputs = guard;
+					mEntries = guard;
 					return removed;
 				}
 
@@ -180,16 +180,16 @@ namespace nkentseu {
 				 * @brief Retire toutes les entrées.
 				 */
 				void Clear() noexcept {
-					mInputs.Clear();
+					mEntries.Clear();
 				}
 
 			private:
-				NkVector<NkGuiRoleInfo> mInputs;
+				NkVector<NkGuiRoleInfo> mEntries;
 		};
 
 		namespace detail {
 
-			inline NkGuiRoleInfo NkGCatInput(const char *name, NkGuiFamily fam,
+			inline NkGuiRoleInfo NkGCatEntry(const char *name, NkGuiFamily fam,
 											  const char *category, const char *resume,
 											  const char *extract) noexcept {
 				NkGuiRoleInfo e;
@@ -210,7 +210,7 @@ namespace nkentseu {
 			inline void NkGCatFillBuiltins(NkGuiCatalogRegistry &r) noexcept {
 				using F = NkGuiFamily;
 				auto A = [&](const char *n, F f, const char *c, const char *s, const char *x) {
-					(void)r.Add(NkGCatInput(n, f, c, s, x));
+					(void)r.Add(NkGCatEntry(n, f, c, s, x));
 				};
 				// ── FENÊTRES ────────────────────────────────────────────────
 				A("Window", F::Fenetre, "Surfaces", "Une fenêtre : le seul rôle qui honore pos/size.",
@@ -396,14 +396,14 @@ namespace nkentseu {
 		 * @brief Ce qu'une vérification du catalogue a trouvé.
 		 */
 		struct NkGuiCatalogReport {
-				uint32 inputs = 0;
+				uint32 entries = 0;
 				uint32 builtin = 0;
 				uint32 brought = 0;
 				uint32 unknownNames = 0;	///< INTÉGRÉ, mais le monteur ne le résout pas
-				uint32 rolesWithoutInput = 0; ///< rôle du format absent du catalogue
+				uint32 rolesWithoutEntry = 0; ///< rôle du format absent du catalogue
 				uint32 orphanInheritances = 0; ///< `herite` vers un parent absent
 				NkString firstUnknownName;
-				NkString firstRoleWithoutInput;
+				NkString firstRoleWithoutEntry;
 		};
 
 		/**
@@ -415,8 +415,8 @@ namespace nkentseu {
 		 */
 		inline bool NkGuiCatalogCheck(NkGuiCatalogReport &rap) noexcept {
 			NkGuiCatalogRegistry &reg = NkGuiGlobalCatalog();
-			rap.inputs = reg.Size();
-			for (uint32 i = 0; i < rap.inputs; ++i) {
+			rap.entries = reg.Size();
+			for (uint32 i = 0; i < rap.entries; ++i) {
 				const NkGuiRoleInfo *e = reg.At(i);
 				if (!e)
 					continue;
@@ -448,11 +448,11 @@ namespace nkentseu {
 			for (uint32 r = 0; r < (uint32)(sizeof(kNames) / sizeof(kNames[0])); ++r) {
 				if (reg.Find(kNames[r]))
 					continue;
-				++rap.rolesWithoutInput;
-				if (rap.firstRoleWithoutInput.Size() == 0u)
-					rap.firstRoleWithoutInput = NkString(kNames[r]);
+				++rap.rolesWithoutEntry;
+				if (rap.firstRoleWithoutEntry.Size() == 0u)
+					rap.firstRoleWithoutEntry = NkString(kNames[r]);
 			}
-			return rap.unknownNames == 0u && rap.rolesWithoutInput == 0u
+			return rap.unknownNames == 0u && rap.rolesWithoutEntry == 0u
 				   && rap.orphanInheritances == 0u;
 		}
 

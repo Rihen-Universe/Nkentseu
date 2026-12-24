@@ -1,0 +1,21 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKGui, 2e passage (refonte, 24/12/2026) : « entrée » d'un registre ou d'un menu = entry (le 1er passage avait
+# mis input partout) ; « relevé » de la sonde = snapshot (pas released). Se rejoue APRÈS rename_NKGui.tsv. Même portée : module plus fichiers appelants.
+NKGui	struct	nkentseu::nkgui::(anonymous)::Input	Entry	Kernel/Runtime/NKGui	
+NKGui	struct	nkentseu::nkgui::(anonymous)::Input	Entry	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	struct	nkentseu::nkgui::NkGuiListeners::Input	Entry	Kernel/Runtime/NKGui	
+NKGui	struct	nkentseu::nkgui::NkGuiListeners::Input	Entry	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	struct	nkentseu::nkgui::NkGuiTemplate::Input	Entry	Kernel/Runtime/NKGui	
+NKGui	struct	nkentseu::nkgui::NkGuiTemplate::Input	Entry	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	struct	nkentseu::nkgui::NkGuiMountState::Input	Entry	Kernel/Runtime/NKGui	
+NKGui	struct	nkentseu::nkgui::NkGuiMountState::Input	Entry	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	field	nkentseu::nkgui::(anonymous)::Registry::inputs	entries	Kernel/Runtime/NKGui	
+NKGui	field	nkentseu::nkgui::NkGuiCatalogReport::inputs	entries	Kernel/Runtime/NKGui	
+NKGui	field	nkentseu::nkgui::NkGuiCatalogReport::firstRoleWithoutInput	firstRoleWithoutEntry	Kernel/Runtime/NKGui	
+NKGui	field	nkentseu::nkgui::NkGuiCatalogReport::rolesWithoutInput	rolesWithoutEntry	Kernel/Runtime/NKGui	
+NKGui	field	nkentseu::nkgui::NkGuiCatalogRegistry::mInputs	mEntries	Kernel/Runtime/NKGui	
+NKGui	field	nkentseu::nkgui::NkGuiLanguagesReport::inputs	entries	Kernel/Runtime/NKGui	
+NKGui	function	nkentseu::nkgui::detail::NkGCatInput	NkGCatEntry	Kernel/Runtime/NKGui	
+NKGui	local	nkentseu::nkgui::detail::NkGuiWalkCommands()::isInput	isEntry	Kernel/Runtime/NKGui	
+NKGui	field	nkentseu::nkgui::(anonymous)::NkProbeState::released	snapshot	Kernel/Runtime/NKGui	

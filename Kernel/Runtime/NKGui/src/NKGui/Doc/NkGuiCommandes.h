@@ -119,8 +119,8 @@ namespace nkentseu {
 					const NkStringView type = NkGuiArchive::TypeOf(w);
 					// Récursif : une entrée vit dans un menu, un bouton dans une boîte.
 					NkGuiWalkCommands(w, actions, nActions, out, max, n, rap);
-					const bool isInput = NkGWordEqual(type, "MenuItem");
-					if (!isInput)
+					const bool isEntry = NkGWordEqual(type, "MenuItem");
+					if (!isEntry)
 						continue;
 					const NkString id(NkGuiArchive::IdOf(w));
 					if (id.Size() == 0u)

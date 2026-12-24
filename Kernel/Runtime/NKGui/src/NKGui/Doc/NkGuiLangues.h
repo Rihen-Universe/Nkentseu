@@ -168,7 +168,7 @@ namespace nkentseu {
 		 */
 		struct NkGuiLanguagesReport {
 				int32 tables = 0;
-				int32 inputs = 0;
+				int32 entries = 0;
 				int32 surcharges = 0;
 				uint32 requests = 0;
 				uint32 servedByOverride = 0;

@@ -716,9 +716,9 @@ namespace nkentseu {
 			selCount = count;
 			selMulti = NkGuiHasSelectFlag(flags, NkGuiSelectFlags::MultiSelect);
 			selIdx = 0;
-			const int32 selIdx = FindKey(selKeys, curSelList);
-			selFocus = (selIdx >= 0) ? selFocusStore[selIdx] : -1;
-			selAnchor = (selIdx >= 0) ? selAnchorStore[selIdx] : -1;
+			const int32 selSlot = FindKey(selKeys, curSelList);
+			selFocus = (selSlot >= 0) ? selFocusStore[selSlot] : -1;
+			selAnchor = (selSlot >= 0) ? selAnchorStore[selSlot] : -1;
 
 			// Navigation clavier (seulement si cette liste a le focus).
 			if (activeSelList == curSelList && count > 0 && mask) {
@@ -789,10 +789,10 @@ namespace nkentseu {
 		}
 
 		void NkGuiContext::EndSelectList() noexcept {
-			const int32 selIdx = FindKey(selKeys, curSelList);
-			if (selIdx >= 0) {
-				selFocusStore[selIdx] = selFocus;
-				selAnchorStore[selIdx] = selAnchor;
+			const int32 selSlot = FindKey(selKeys, curSelList);
+			if (selSlot >= 0) {
+				selFocusStore[selSlot] = selFocus;
+				selAnchorStore[selSlot] = selAnchor;
 			} else {
 				selKeys.PushBack(curSelList);
 				selFocusStore.PushBack(selFocus);

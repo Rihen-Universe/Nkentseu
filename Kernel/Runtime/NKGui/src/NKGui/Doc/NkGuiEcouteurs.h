@@ -256,7 +256,7 @@ namespace nkentseu {
 				 */
 				void Clear() noexcept {
 					for (uint32 i = 0; i < mNb; ++i) {
-						mTable[i] = Input();
+						mTable[i] = Entry();
 					}
 					mNb = 0;
 				}
@@ -281,7 +281,7 @@ namespace nkentseu {
 				NkString lastRejected;
 
 			private:
-				struct Input {
+				struct Entry {
 						NkString name;
 						NkGuiListenerFn fn = nullptr;
 						void *user = nullptr;
@@ -291,7 +291,7 @@ namespace nkentseu {
 						/// a l'autre.
 						bool prevHovered = false;
 				};
-				Input mTable[kMax];
+				Entry mTable[kMax];
 				uint32 mNb = 0;
 		};
 

@@ -93,7 +93,7 @@ namespace nkentseu {
 			e.tables[e.nbTables].n = nb;
 			++e.nbTables;
 			e.rap.tables = e.nbTables;
-			e.rap.inputs += nb;
+			e.rap.entries += nb;
 			return true;
 		}
 
@@ -103,7 +103,7 @@ namespace nkentseu {
 				e.tables[i] = Table();
 			e.nbTables = 0;
 			e.rap.tables = 0;
-			e.rap.inputs = 0;
+			e.rap.entries = 0;
 		}
 
 		bool NkGuiOverride(const char *key, int32 lang, const char *text) noexcept {

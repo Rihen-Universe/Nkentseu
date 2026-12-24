@@ -2901,7 +2901,7 @@ int main(int argc, char **argv) {
 				s.Image();
 				accentSansModele = ComptePixelsCouleur(s.ras, kAccent);
 				s.Png("b4_a_sans_modele.png");
-				NkGuiMountState::Input *e = s.etat.Get(NkStringView("ui.echelle"));
+				NkGuiMountState::Entry *e = s.etat.Get(NkStringView("ui.echelle"));
 				Check(e != nullptr, "(b4) la cle d'etat du curseur est bien son `bind`");
 				if (e)
 					CheckEqF(e->f, 0.5f, 0.001f,
@@ -2925,7 +2925,7 @@ int main(int argc, char **argv) {
 				const uint32 accentMax = ComptePixelsCouleur(s.ras, kAccent);
 				s.Png("b4_b_modele_max.png");
 				printf("        barre a ui.echelle = 3.0 : %u px de theme.accent\n", accentMax);
-				NkGuiMountState::Input *e = s.etat.Get(NkStringView("ui.echelle"));
+				NkGuiMountState::Entry *e = s.etat.Get(NkStringView("ui.echelle"));
 				Check(e != nullptr, "(b4) l'entree d'etat existe");
 				if (e)
 					CheckEqF(e->f, 3.0f, 0.001f,
@@ -3089,7 +3089,7 @@ int main(int argc, char **argv) {
 		s.exe.templateDoc.Set(NkStringView("ui.echelle"), 3.0f);
 		s.Image();
 		s.Image();
-		NkGuiMountState::Input *e = s.etat.Get(NkStringView("ui.autreChose"));
+		NkGuiMountState::Entry *e = s.etat.Get(NkStringView("ui.autreChose"));
 		Check(e != nullptr, "(m3) la cle d'etat suit le NOUVEAU `bind`");
 		if (e)
 			CheckEqF(e->f, 0.5f, 0.001f,
@@ -3346,7 +3346,7 @@ int main(int argc, char **argv) {
 		const NkGuiInfoWidget *bouton = s.exe.infos.Find(NkStringView("inscription.suivant"));
 		Check(bouton != nullptr, "(b6) le bouton est au releve");
 		if (bouton) {
-			NkGuiMountState::Input *e =
+			NkGuiMountState::Entry *e =
 				s.etat.Get(NkStringView(bouton->key.Data(), (usize)bouton->key.Size()));
 			Check(e != nullptr, "(b6) son etat existe");
 			if (e) {
@@ -3363,7 +3363,7 @@ int main(int argc, char **argv) {
 		// ── `set x.text` et `show` ont agi sur un AUTRE widget ───────────
 		const NkGuiInfoWidget *err = s.exe.infos.Find(NkStringView("nom_erreur"));
 		if (err) {
-			NkGuiMountState::Input *e =
+			NkGuiMountState::Entry *e =
 				s.etat.Get(NkStringView(err->key.Data(), (usize)err->key.Size()));
 			if (e) {
 				printf("        message d'erreur : visible=%d texte=\"%s\"\n", (int)e->visible,
@@ -3381,23 +3381,23 @@ int main(int argc, char **argv) {
 			const NkGuiInfoWidget *cond = s.exe.infos.Find(NkStringView("conditions"));
 			const NkGuiInfoWidget *mail = s.exe.infos.Find(NkStringView("email"));
 			if (cond && mail) {
-				NkGuiMountState::Input *ec =
+				NkGuiMountState::Entry *ec =
 					s.etat.Get(NkStringView(cond->key.Data(), (usize)cond->key.Size()));
-				NkGuiMountState::Input *em =
+				NkGuiMountState::Entry *em =
 					s.etat.Get(NkStringView(mail->key.Data(), (usize)mail->key.Size()));
 				if (ec && em) {
 					ec->b = true;
 					em->text[0] = 'a';
 					em->text[1] = '\0';
 					s.Image();
-					NkGuiMountState::Input *e =
+					NkGuiMountState::Entry *e =
 						s.etat.Get(NkStringView(bouton->key.Data(), (usize)bouton->key.Size()));
 					printf("        apres avoir coche et saisi : actif=%d\n", (int)(e && e->active));
 					Check(e && e->active,
 						  "(b6) la condition devient VRAIE -> `enable` le rend actif");
 					const NkGuiInfoWidget *err2 = s.exe.infos.Find(NkStringView("nom_erreur"));
 					if (err2) {
-						NkGuiMountState::Input *ee =
+						NkGuiMountState::Entry *ee =
 							s.etat.Get(NkStringView(err2->key.Data(), (usize)err2->key.Size()));
 						Check(ee && !ee->visible, "(b6) et `hide` a recache le message");
 					}
@@ -3551,7 +3551,7 @@ int main(int argc, char **argv) {
 			const NkGuiInfoWidget *i = s.exe.infos.Find(NkStringView(id));
 			if (!i)
 				return e;
-			NkGuiMountState::Input *en =
+			NkGuiMountState::Entry *en =
 				s.etat.Get(NkStringView(i->key.Data(), (usize)i->key.Size()));
 			if (!en)
 				return e;
@@ -3586,7 +3586,7 @@ int main(int argc, char **argv) {
 			const NkGuiInfoWidget *i = sc.exe.infos.Find(NkStringView("nom"));
 			if (!i)
 				continue;
-			NkGuiMountState::Input *e =
+			NkGuiMountState::Entry *e =
 				sc.etat.Get(NkStringView(i->key.Data(), (usize)i->key.Size()));
 			if (!e)
 				continue;

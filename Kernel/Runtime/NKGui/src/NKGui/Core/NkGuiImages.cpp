@@ -17,7 +17,7 @@ namespace nkentseu {
 
 		namespace {
 
-			struct Input {
+			struct Entry {
 					NkString name;
 					uint32 texId = 0;
 					NkVec2 size{0.f, 0.f};
@@ -31,7 +31,7 @@ namespace nkentseu {
 			};
 
 			struct Registry {
-					NkVector<Input> inputs;
+					NkVector<Entry> entries;
 					uint32 nextId = kNkGuiImageTexId0;
 					NkGuiImageLoader fn = nullptr;
 					void *user = nullptr;
@@ -43,10 +43,10 @@ namespace nkentseu {
 				return r;
 			}
 
-			Input *Find(Registry &r, const char *name) noexcept {
-				for (uint32 i = 0; i < (uint32)r.inputs.Size(); ++i) {
-					if (r.inputs[i].name.Compare(name) == 0) {
-						return &r.inputs[i];
+			Entry *Find(Registry &r, const char *name) noexcept {
+				for (uint32 i = 0; i < (uint32)r.entries.Size(); ++i) {
+					if (r.entries[i].name.Compare(name) == 0) {
+						return &r.entries[i];
 					}
 				}
 
@@ -64,7 +64,7 @@ namespace nkentseu {
 			//    disparaitraient sans une seule erreur -- la perte silencieuse ne se
 			//    plaint pas.
 			if (r.fn != fn || r.user != user) {
-				r.inputs.Clear();
+				r.entries.Clear();
 				r.nextId = kNkGuiImageTexId0;
 			}
 
@@ -85,7 +85,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			if (Input *e = Find(r, name)) {
+			if (Entry *e = Find(r, name)) {
 				if (e->failed) {
 					++r.rap.missing;
 					return false;
@@ -113,10 +113,10 @@ namespace nkentseu {
 			NkVec2 size{0.f, 0.f};
 
 			if (!r.fn(name, id, size, r.user) || size.x <= 0.f || size.y <= 0.f) {
-				Input e;
+				Entry e;
 				e.name = NkString(name);
 				e.failed = true;
-				r.inputs.PushBack(e);
+				r.entries.PushBack(e);
 				++r.rap.missing;
 				// LE NOM, pas seulement le compte : « il manque une image » sans dire
 				// LAQUELLE renvoie chercher dans trente documents.
@@ -133,11 +133,11 @@ namespace nkentseu {
 
 			++r.nextId;
 
-			Input e;
+			Entry e;
 			e.name = NkString(name);
 			e.texId = id;
 			e.size = size;
-			r.inputs.PushBack(e);
+			r.entries.PushBack(e);
 			texIdOut = id;
 			sizeOut = size;
 			++r.rap.served;
@@ -154,7 +154,7 @@ namespace nkentseu {
 
 		void NkGuiImagesForget() noexcept {
 			Registry &r = R();
-			r.inputs.Clear();
+			r.entries.Clear();
 			r.nextId = kNkGuiImageTexId0;
 			r.rap = NkGuiImagesReport();
 		}
