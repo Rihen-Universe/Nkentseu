@@ -5,8 +5,8 @@
  * @brief Où vont les ressources en MSL : une seule convention de numérotation, partagée par ceux qui
  *        écrivent le MSL (NkShaderConverter::SpirvToMsl, le générateur MSL de NKSL) et par celui qui le lie
  *        (NkMetalDevice, NkMetalCommandBuffer).
- * @note binding N donne buffer(N), texture(N), sampler(N), le set étant ignoré ; un échantillonneur au-delà
- *       des cases de Metal devient constexpr ; les tampons de sommets partent de kNkMslVertexBufferBase ; les
+ * @note binding N donne buffer(N), texture(N), sampler(N), le set étant ignoré ; un échantillonneur
+ *       au-delà des cases de Metal devient constexpr ; les tampons de sommets partent de kNkMslVertexBufferBase ; les
  *       constantes poussées vont en kNkMslPushConstantBuffer. Détail et raison ci-dessous. En-tête sans
  *       dépendance, lisible en C++ comme en Objective-C++.
  * @ingroup NKSL

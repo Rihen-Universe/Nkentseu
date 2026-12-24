@@ -16,13 +16,39 @@ namespace nkentseu {
 	// =============================================================================
 	// Stages avancés (extensions de NkSLStage)
 	// =============================================================================
+	/**
+	 * @brief Numéro de l'étage de tâche (amplification), à la suite des étages classiques.
+	 * @note Ces huit numéros (6 à 13) ne sont lus par aucun code, et ce ne sont PAS les valeurs de NkSLStage, qui
+	 *       sont des bits (NkSLStage::NK_TASK vaut 1 << 7). Pour un étage, utiliser NkSLStage.
+	 */
 	constexpr uint32 NK_SL_STAGE_TASK = 6;
+	/**
+	 * @brief Numéro de l'étage de maillage (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_MESH = 7;
+	/**
+	 * @brief Numéro de l'étage de génération de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_RAY_GEN = 8;
+	/**
+	 * @brief Numéro de l'étage « any hit » du lancer de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_ANY_HIT = 9;
+	/**
+	 * @brief Numéro de l'étage « closest hit » du lancer de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_CLOSEST = 10;
+	/**
+	 * @brief Numéro de l'étage « miss » du lancer de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_MISS = 11;
+	/**
+	 * @brief Numéro de l'étage d'intersection du lancer de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_INTERSECT = 12;
+	/**
+	 * @brief Numéro de l'étage appelable du lancer de rayons (voir NK_SL_STAGE_TASK).
+	 */
 	constexpr uint32 NK_SL_STAGE_CALLABLE = 13;
 
 	// =============================================================================

@@ -521,8 +521,8 @@ namespace nkentseu {
 			uint32 PurgeUnused(const NkVector<uint64> &livingKeys) noexcept;
 
 			/**
-			 * @brief Supprime les fichiers .nksc ni lus ni écrits pendant cette session (appel typique à
-			 *        l'arrêt).
+			 * @brief Supprime les fichiers .nksc ni lus ni écrits pendant cette session (appel typique
+			 *        à l'arrêt).
 			 * @return Le nombre de fichiers supprimés.
 			 * @note Très agressif : pendant une mise au point partielle, il vide le cache des nuanceurs non
 			 *       chargés. Une session qui n'a rien touché ne supprime rien.

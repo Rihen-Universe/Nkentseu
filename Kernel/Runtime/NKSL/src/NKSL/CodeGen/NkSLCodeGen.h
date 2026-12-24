@@ -255,9 +255,19 @@ namespace nkentseu {
 	 */
 	class NkSLCodeGenGLSL : public NkSLCodeGenBase {
 		public:
+			/**
+			 * @brief Crée le générateur GLSL OpenGL (cible NK_GLSL).
+			 */
 			NkSLCodeGenGLSL() : NkSLCodeGenBase(NkSLTarget::NK_GLSL) {
 			}
 
+			/**
+			 * @brief Génère le GLSL OpenGL d'un étage (voir NkSLCodeGenBase::Generate).
+			 * @param ast   Le programme analysé.
+			 * @param stage L'étage à générer.
+			 * @param opts  Les options de compilation.
+			 * @return Le texte GLSL dans source, ou les erreurs.
+			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 
 		private:
@@ -328,9 +338,19 @@ namespace nkentseu {
 	 */
 	class NkSLCodeGenGLSLVulkan : public NkSLCodeGenBase {
 		public:
+			/**
+			 * @brief Crée le générateur GLSL Vulkan (cible NK_GLSL_VULKAN).
+			 */
 			NkSLCodeGenGLSLVulkan() : NkSLCodeGenBase(NkSLTarget::NK_GLSL_VULKAN) {
 			}
 
+			/**
+			 * @brief Génère le GLSL Vulkan d'un étage (voir NkSLCodeGenBase::Generate).
+			 * @param ast   Le programme analysé.
+			 * @param stage L'étage à générer.
+			 * @param opts  Les options de compilation.
+			 * @return Le texte GLSL Vulkan dans source, ou les erreurs.
+			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 
 		private:
@@ -410,9 +430,19 @@ namespace nkentseu {
 	 */
 	class NkSLCodeGenHLSL_DX11 : public NkSLCodeGenBase {
 		public:
+			/**
+			 * @brief Crée le générateur HLSL DirectX 11 (cible NK_HLSL_DX11).
+			 */
 			NkSLCodeGenHLSL_DX11() : NkSLCodeGenBase(NkSLTarget::NK_HLSL_DX11) {
 			}
 
+			/**
+			 * @brief Génère le HLSL SM 5 d'un étage (voir NkSLCodeGenBase::Generate).
+			 * @param ast   Le programme analysé.
+			 * @param stage L'étage à générer.
+			 * @param opts  Les options de compilation.
+			 * @return Le texte HLSL dans source, ou les erreurs.
+			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 			/**
 			 * @brief Le nom HLSL d'une fonction intégrée NkSL (mix devient lerp, fract devient frac...).
@@ -498,9 +528,19 @@ namespace nkentseu {
 	 */
 	class NkSLCodeGenHLSL_DX12 : public NkSLCodeGenBase {
 		public:
+			/**
+			 * @brief Crée le générateur HLSL DirectX 12 (cible NK_HLSL_DX12).
+			 */
 			NkSLCodeGenHLSL_DX12() : NkSLCodeGenBase(NkSLTarget::NK_HLSL_DX12) {
 			}
 
+			/**
+			 * @brief Génère le HLSL SM 6 d'un étage (voir NkSLCodeGenBase::Generate).
+			 * @param ast   Le programme analysé.
+			 * @param stage L'étage à générer.
+			 * @param opts  Les options de compilation.
+			 * @return Le texte HLSL dans source, ou les erreurs.
+			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 			/**
 			 * @brief Le nom HLSL d'une fonction intégrée ou d'un constructeur NkSL (vec3 devient float3, mix lerp...).
@@ -565,9 +605,19 @@ namespace nkentseu {
 	 */
 	class NkSLCodeGen_MSL : public NkSLCodeGenBase {
 		public:
+			/**
+			 * @brief Crée le générateur MSL natif (cible NK_MSL).
+			 */
 			NkSLCodeGen_MSL() : NkSLCodeGenBase(NkSLTarget::NK_MSL) {
 			}
 
+			/**
+			 * @brief Génère le MSL d'un étage, directement depuis l'arbre (voir NkSLCodeGenBase::Generate).
+			 * @param ast   Le programme analysé.
+			 * @param stage L'étage à générer.
+			 * @param opts  Les options de compilation.
+			 * @return Le texte MSL dans source, ou les erreurs.
+			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 
 		private:
@@ -607,9 +657,19 @@ namespace nkentseu {
 	 */
 	class NkSLCodeGenMSLSpirvCross : public NkSLCodeGenBase {
 		public:
+			/**
+			 * @brief Crée le générateur MSL par SPIRV-Cross (cible NK_MSL_SPIRV_CROSS).
+			 */
 			NkSLCodeGenMSLSpirvCross() : NkSLCodeGenBase(NkSLTarget::NK_MSL_SPIRV_CROSS) {
 			}
 
+			/**
+			 * @brief Génère le MSL d'un étage en passant par SPIR-V et SPIRV-Cross (voir la classe).
+			 * @param ast   Le programme analysé.
+			 * @param stage L'étage à générer.
+			 * @param opts  Les options de compilation.
+			 * @return Le texte MSL dans source, ou les erreurs.
+			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 			/**
 			 * @brief Traduit du SPIR-V déjà compilé en MSL par SPIRV-Cross.
@@ -635,9 +695,19 @@ namespace nkentseu {
 	 */
 	class NkSLCodeGenCPP : public NkSLCodeGenBase {
 		public:
+			/**
+			 * @brief Crée le générateur C++ du rendu logiciel (cible NK_CPLUSPLUS).
+			 */
 			NkSLCodeGenCPP() : NkSLCodeGenBase(NkSLTarget::NK_CPLUSPLUS) {
 			}
 
+			/**
+			 * @brief Génère le C++ d'un étage pour le rendu logiciel (voir NkSLCodeGenBase::Generate).
+			 * @param ast   Le programme analysé.
+			 * @param stage L'étage à générer.
+			 * @param opts  Les options de compilation.
+			 * @return Le texte C++ dans source, ou les erreurs.
+			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 
 		private:
