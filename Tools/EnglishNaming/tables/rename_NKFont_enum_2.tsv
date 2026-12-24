@@ -1,0 +1,3 @@
+module	kind	old_name	new_name	scope	note
+NKFont	enumerator	nkentseu::NkFontKind::NK_FontKind_Vector_Cff	NK_FontKind_Vector_CFF		second passage : CFF est un sigle (nk_enum_values 14ca12681, arbitrage du coordinateur 24/12/2026)
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::NK_EmbeddedFontId_Deja_Vu_Sans_Mono	NK_EmbeddedFontId_DejaVu_Sans_Mono		second passage : DejaVu est un seul mot, proposition de nk_enum_values depuis DejaVuSansMono (l'ancienne forme reste conforme, d'où la ligne écrite à la main)

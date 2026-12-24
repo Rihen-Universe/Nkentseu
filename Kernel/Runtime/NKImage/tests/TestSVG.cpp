@@ -1925,7 +1925,7 @@ static void TestWeight() {
 	bool declared = false, simulationDeclared = true;
 	int32 inkTrue = 0;
 	if (withBold) {
-		declared = withBold->AjouterFonteFichier("Inter", 700, "Resources/Fonts/newfonts/Inter_18pt-Bold.ttf");
+		declared = withBold->AddFontFile("Inter", 700, "Resources/Fonts/newfonts/Inter_18pt-Bold.ttf");
 		if (declared) {
 			NkIGlyphSource *keep = NkSVGCodec::GetDefaultGlyphSource();
 			NkSVGCodec::SetDefaultGlyphSource(withBold);

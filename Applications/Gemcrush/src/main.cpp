@@ -277,10 +277,10 @@ namespace {
 		title->texId = body->texId + 1u;
 		small->texId = body->texId + 2u;
 
-		const bool okBody = body->LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx) ||
-							body->LoadEmbedded(NkEmbeddedFontId::ProggyClean, bodyPx);
-		title->LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 1.85f);
-		small->LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 0.78f);
+		const bool okBody = body->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx) ||
+							body->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, bodyPx);
+		title->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * 1.85f);
+		small->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * 0.78f);
 
 		nkgui::NkGuiFont *fonts[3] = {body, title, small};
 		for (int32 i = 0; i < 3; ++i) {

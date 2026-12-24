@@ -796,7 +796,7 @@ int main(int argc, char **argv) {
 	// (m0) LE ZERO DU COMPTEUR DE PIXELS -- AVANT TOUT LE RESTE
 	// =====================================================================
 	// La police, chargee AVANT toute mesure.
-	g_fontOk = g_font.LoadEmbedded(NkEmbeddedFontId::DroidSans, 15.f, false);
+	g_fontOk = g_font.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 15.f, false);
 	printf("    police embarquee : %s (atlas %dx%d)\n", g_fontOk ? "chargee" : "ABSENTE",
 		   g_font.atlasW, g_font.atlasH);
 

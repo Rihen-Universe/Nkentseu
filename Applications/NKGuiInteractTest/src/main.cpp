@@ -1876,7 +1876,7 @@ int main(int argc, char **argv) {
 
 	printf("=== NKGuiInteractTest — le document qui AGIT ===\n");
 	printf("    corpus : %s\n", racine);
-	g_fontOk = g_font.LoadEmbedded(NkEmbeddedFontId::DroidSans, 15.f, false);
+	g_fontOk = g_font.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 15.f, false);
 	printf("    police embarquee : %s\n\n", g_fontOk ? "chargee" : "ABSENTE");
 
 	// =====================================================================

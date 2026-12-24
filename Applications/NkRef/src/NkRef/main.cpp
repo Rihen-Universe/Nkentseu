@@ -594,7 +594,7 @@ int nkmain(const NkEntryState &state) {
 	renderer::NkFont uiFont;
 	// Police EMBARQUÉE (config optimale du module NKFont — netteté demandée par
 	// Rihen), repli fichier si les données embarquées manquent du build.
-	bool hasFont = uiFont.LoadEmbedded(*target.GetRenderer(), NkEmbeddedFontId::DroidSans);
+	bool hasFont = uiFont.LoadEmbedded(*target.GetRenderer(), NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans);
 	if (!hasFont)
 		hasFont = uiFont.LoadFromFile(*target.GetRenderer(), "Resources/Fonts/Karla-Regular.ttf");
 	NkPrintfOutput("[NkRef] police en-tete : %s\n", hasFont ? "chargee" : "INTROUVABLE (lancer depuis la racine)");
@@ -633,7 +633,7 @@ int nkmain(const NkEntryState &state) {
 	auto guiFontPtr = memory::NkMakeUnique<nkgui::NkGuiFont>();
 	// EMBARQUÉE d'abord : le binaire empaqueté pour les testeurs doit être
 	// autonome (aucun dossier Resources requis) ; le fichier n'est qu'un repli.
-	bool hasGuiFont = guiFontPtr->LoadEmbedded(NkEmbeddedFontId::DroidSans, 17.0f);
+	bool hasGuiFont = guiFontPtr->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 17.0f);
 	if (!hasGuiFont)
 		hasGuiFont = guiFontPtr->LoadFromFile("Resources/Fonts/Karla-Regular.ttf", 17.0f);
 	if (hasGui && hasGuiFont && guiFontPtr->Valid()) {

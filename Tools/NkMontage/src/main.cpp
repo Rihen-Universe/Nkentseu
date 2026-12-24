@@ -501,7 +501,7 @@ namespace {
 
 	bool ChargerPolice(Police &p, const char *nom) {
 		if (Egal(nom, "inter")) {
-			const NkEmbeddedFontData *d = NkFontEmbedded::GetData(NkEmbeddedFontId::Inter);
+			const NkEmbeddedFontData *d = NkFontEmbedded::GetData(NkEmbeddedFontId::NK_EmbeddedFontId_Inter);
 			if (!d)
 				return false;
 			nkft_uint32 taille = 0;

@@ -24,6 +24,18 @@
 //        et exécutez : python Tools/EmbedFont.py Resources/Fonts/MyFont.ttf
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkFontEmbedded.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les dix polices compressées dans le binaire (NkFontEmbedded), et l'outil qui en écrit une (NkFontEmbedder).
+ * @note À jour le 24/12/2026 : les dix polices de NkEmbeddedFontId ont leurs données (les huit premières dans
+ *       NkFontEmbedded.cpp, DejaVuSansMono et Inter dans leurs fichiers _data.h) ; la fonction qui charge est
+ *       NkFontEmbedded::AddToAtlas (pas NkFontAtlas::AddFontEmbedded) ; le registre s'appelle sRegistry ; le script
+ *       s'appelle EmbedFont.py et vit à la racine du dépôt (son usage et les _data.h disent encore Tools/).
+ * @note Exemple compilé : Docs/exemples/Runtime/NKFont/premier_atlas.cpp
+ * @ingroup NKFont
+ */
+
 #pragma once
 
 #ifndef NK_NKFONT_EMBEDDED_NKFONTEMBEDDED_H
@@ -46,32 +58,45 @@ namespace nkentseu {
 
 	/**
 	 * @brief Identifiant d'une police embarquée dans le binaire.
+	 * @ingroup NKFont
 	 */
 	enum class NkEmbeddedFontId : nkft_uint32 {
 		// ── Polices bitmap ────────────────────────────────────────────────────
-		ProggyClean = 0, ///< Bitmap monospace 13px — idéal pour debug/console.
-		ProggyTiny = 1,	 ///< Bitmap monospace 10px — très petite.
+		/** @brief Bitmap monospace 13px — idéal pour debug/console. */
+		NK_EmbeddedFontId_Proggy_Clean = 0,
+		/** @brief Bitmap monospace 10px — très petite. */
+		NK_EmbeddedFontId_Proggy_Tiny = 1,
 
 		// ── Polices vectorielles sans-serif ───────────────────────────────────
-		DroidSans = 2, ///< Sans-serif généraliste (Android UI).
-		Karla = 3,	   ///< Sans-serif compact, excellente lisibilité.
-		Roboto = 4,	   ///< Google Material Design (si intégrée).
+		/** @brief Sans-serif généraliste (Android UI). */
+		NK_EmbeddedFontId_Droid_Sans = 2,
+		/** @brief Sans-serif compact, excellente lisibilité. */
+		NK_EmbeddedFontId_Karla = 3,
+		/** @brief Google Material Design. */
+		NK_EmbeddedFontId_Roboto = 4,
 
 		// ── Polices vectorielles monospace ────────────────────────────────────
-		Cousine = 5,	   ///< Monospace vectorielle (Code/Console).
-		SourceCodePro = 6, ///< Adobe Source Code Pro.
+		/** @brief Monospace vectorielle (Code/Console). */
+		NK_EmbeddedFontId_Cousine = 5,
+		/** @brief Adobe Source Code Pro. */
+		NK_EmbeddedFontId_Source_Code_Pro = 6,
 
 		// ── Polices vectorielles avec serif ───────────────────────────────────
-		DroidSerif = 7, ///< Serif classique.
+		/** @brief Serif classique. */
+		NK_EmbeddedFontId_Droid_Serif = 7,
 
 		// ── Monospace large couverture Unicode ────────────────────────────────
-		DejaVuSansMono = 8, ///< Monospace + box-drawing + grec/cyrillique (Bitstream Vera).
+		/** @brief Monospace + box-drawing + grec/cyrillique (Bitstream Vera). */
+		NK_EmbeddedFontId_DejaVu_Sans_Mono = 8,
 
 		// ── Interface (proportionnelle, moderne) ──────────────────────────────
-		Inter = 9, ///< Sans-serif d'interface (OFL) — proche de Segoe UI.
+		/** @brief Sans-serif d'interface (OFL) — proche de Segoe UI. */
+		NK_EmbeddedFontId_Inter = 9,
 
-		Count = 10,
-		Default = ProggyClean, ///< Police par défaut du système.
+		/** @brief Nombre de polices (pas une police). */
+		NK_EmbeddedFontId_Count = 10,
+		/** @brief Police par défaut du système (ProggyClean). */
+		NK_EmbeddedFontId_Default = NK_EmbeddedFontId_Proggy_Clean,
 	};
 
 	// ============================================================
@@ -80,15 +105,23 @@ namespace nkentseu {
 
 	/**
 	 * @brief Entrée du registre des polices intégrées.
+	 * @ingroup NKFont
 	 */
 	struct NkEmbeddedFontData {
-			const char *name;				  ///< Nom lisible (ex: "ProggyClean").
-			const nkft_uint8 *compressedData; ///< Données TTF compressées (deflate).
-			nkft_uint32 compressedSize;		  ///< Taille compressée en octets.
-			nkft_uint32 originalSize;		  ///< Taille originale TTF en octets.
-			NkFontKind kind;				  ///< Bitmap ou vectoriel.
-			nkft_float32 nativeSizePx;		  ///< Taille native (0 si vectoriel).
-			const char *license;			  ///< Résumé de la licence.
+			/** @brief Nom lisible (ex: "ProggyClean"). */
+			const char *name;
+			/** @brief Données TTF compressées (deflate, avec ou sans en-tête zlib). */
+			const nkft_uint8 *compressedData;
+			/** @brief Taille compressée en octets. */
+			nkft_uint32 compressedSize;
+			/** @brief Taille originale TTF en octets. */
+			nkft_uint32 originalSize;
+			/** @brief Bitmap ou vectoriel. */
+			NkFontKind kind;
+			/** @brief Taille native (0 si vectoriel). */
+			nkft_float32 nativeSizePx;
+			/** @brief Résumé de la licence. */
+			const char *license;
 	};
 
 	// ============================================================
@@ -97,18 +130,9 @@ namespace nkentseu {
 
 	/**
 	 * @brief Gestionnaire centralisé des polices embarquées dans le binaire.
-	 *
-	 * @example Utilisation basique
-	 * @code
-	 * // Charge une police embarquée dans l'atlas
-	 * NkFont* font = NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::ProggyClean, 13.f);
-	 * atlas.Build();
-	 *
-	 * // Vérifie la disponibilité
-	 * if (NkFontEmbedded::IsAvailable(NkEmbeddedFontId::DroidSans)) {
-	 *     NkFont* sans = NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::DroidSans, 18.f);
-	 * }
-	 * @endcode
+	 * @note Exemple compilé : Docs/exemples/Runtime/NKFont/premier_atlas.cpp (l'exemple qui était ici est gardé
+	 *       dans Docs/reference/fr/NKFont/NkFontEmbedded.md).
+	 * @ingroup NKFont
 	 */
 	class NkFontEmbedded {
 		public:
@@ -117,45 +141,65 @@ namespace nkentseu {
 			 *
 			 * Certaines polices peuvent être absentes si leurs données n'ont pas
 			 * été intégrées (données TTF non incluses pour raisons de taille).
+			 * @param id La police.
+			 * @return true si ses données compressées sont dans le binaire.
 			 */
 			static bool IsAvailable(NkEmbeddedFontId id);
 
 			/**
 			 * @brief Retourne les informations d'une police intégrée.
 			 * @return nullptr si la police n'est pas disponible.
+			 * @param id La police.
 			 */
 			static const NkEmbeddedFontData *GetData(NkEmbeddedFontId id);
 
 			/**
 			 * @brief Décompresse et ajoute une police intégrée à l'atlas.
 			 *
-			 * @param atlas   Atlas cible.
+			 * @param atlas   Atlas cible ; il prend possession des octets décompressés.
 			 * @param id      Identifiant de la police.
-			 * @param sizePx  Taille de rendu (0 = taille native pour bitmap).
+			 * @param sizePx  Taille de rendu (0 = taille native pour bitmap, 18 px pour une vectorielle).
 			 * @param cfg     Config supplémentaire (oversampleH est géré automatiquement).
 			 * @return NkFont* créée, ou nullptr si la police n'est pas disponible.
+			 * @note oversampleH vient du détecteur, sauf avec subpixelH (garde le tien) ou sharp (devient 1).
 			 */
 			static NkFont *AddToAtlas(NkFontAtlas &atlas, NkEmbeddedFontId id, nkft_float32 sizePx = 0.f,
 									  const NkFontConfig *cfg = nullptr);
 
 			/**
 			 * @brief Ajoute la police par défaut (ProggyClean 13px) à l'atlas.
-			 * Équivalent de AddToAtlas(atlas, NkEmbeddedFontId::Default, 13.f).
+			 * Équivalent de AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_Default, 13.f).
+			 * @param atlas L'atlas cible.
+			 * @param cfg Configuration de départ, ou nullptr.
+			 * @return La police ajoutée, ou nullptr en cas d'échec.
 			 */
 			static NkFont *AddDefaultFont(NkFontAtlas &atlas, const NkFontConfig *cfg = nullptr);
 
 			/**
 			 * @brief Retourne le nom lisible d'une police.
+			 * @param id La police.
+			 * @return Son nom (texte statique), "Unknown" si id est hors de la liste.
 			 */
 			static const char *GetName(NkEmbeddedFontId id);
 
 			/**
 			 * @brief Retourne la liste de toutes les polices disponibles.
-			 * @param outCount  Nombre de polices disponibles.
+			 * @param outCount  Reçoit le nombre d'entrées (NkEmbeddedFontId::NK_EmbeddedFontId_Count) ; facultatif.
+			 * @return Le registre complet, dans l'ordre de NkEmbeddedFontId (une entrée sans données n'est pas sautée).
 			 */
 			static const NkEmbeddedFontData *GetAll(nkft_int32 *outCount);
 
+			/**
+			 * @brief Décompresse une police et rend ses octets TTF.
+			 * @param data L'entrée du registre (GetData ou GetAll).
+			 * @param outSize Reçoit la taille décompressée en octets ; facultatif.
+			 * @return Les octets, à rendre par FreeDecompressedData ; nullptr si la décompression échoue.
+			 */
 			static nkft_uint8 *DecompressData(const NkEmbeddedFontData &data, nkft_uint32 *outSize = nullptr);
+			/**
+			 * @brief Libère des octets rendus par DecompressData.
+			 * @param ptr Les octets (nullptr accepté).
+			 */
 			static void FreeDecompressedData(nkft_uint8 *ptr);
 
 		private:
@@ -173,14 +217,10 @@ namespace nkentseu {
 	 *
 	 * Génère un fichier .h contenant les données compressées d'un TTF,
 	 * prêt à être inclus dans NkFontEmbedded.cpp.
-	 *
-	 * @example
-	 * @code
-	 * // Génère Roboto_data.h depuis le fichier TTF
-	 * NkFontEmbedder::GenerateHeader("Resources/Fonts/Roboto-Regular.ttf",
-	 *                                "Roboto",
-	 *                                "NKFont/Embedded/Roboto_data.h");
-	 * @endcode
+	 * @note En réalité, GenerateHeader écrit les octets NON compressés, et Compress ne compresse pas (il rend
+	 *       nullptr) : le fichier produit ne suit pas le registre, qui attend du deflate. Exemple d'origine :
+	 *       Docs/reference/fr/NKFont/NkFontEmbedded.md
+	 * @ingroup NKFont
 	 */
 	class NkFontEmbedder {
 		public:
@@ -194,12 +234,17 @@ namespace nkentseu {
 			 * @param fontName    Nom symbolique (ex: "Roboto", "ProggyClean").
 			 * @param outputPath  Chemin du fichier .h généré.
 			 * @return true si la génération a réussi.
+			 * @note Les octets écrits sont ceux du TTF, sans compression (voir la classe).
 			 */
 			static bool GenerateHeader(const char *inputPath, const char *fontName, const char *outputPath);
 
 			/**
 			 * @brief Calcule les données compressées d'un buffer TTF.
 			 * Les données retournées doivent être libérées avec nkentseu::memory::NkFree().
+			 * @param data Les octets du TTF.
+			 * @param size Leur taille.
+			 * @param outCompressedSize Reçoit la taille compressée (0 aujourd'hui) ; facultatif.
+			 * @return nullptr aujourd'hui : la compression n'est pas écrite (fonction d'attente).
 			 */
 			static nkft_uint8 *Compress(const nkft_uint8 *data, nkft_size size, nkft_uint32 *outCompressedSize);
 	};
