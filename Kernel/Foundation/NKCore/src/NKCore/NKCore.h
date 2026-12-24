@@ -30,41 +30,18 @@
 
 /**
  * @defgroup CoreModule Module NKCore
- * @brief Module de base du framework avec types, utilitaires et conteneurs
+ * @brief Le socle de Nkentseu : types portables, traits, limites, macros, bits, NkInvoke, NkVariant, assertions,
+ *        configuration et version, en un seul en-tête.
  * @ingroup FrameworkModules
  *
- * NKCore fournit les composants fondamentaux pour le développement :
- *   - Types portables (nk_int32, nk_float64, nk_string, etc.)
- *   - Utilitaires génériques (macros, traits, invoke, variant, etc.)
- *   - Conteneurs et algorithmes (vector, hashmap, sort, etc.)
- *   - Système d'assertions et de logging intégré
+ * NKCore.h inclut NkPlatform.h, NkTypes.h, NkTraits.h, NkLimits.h, NkTypeUtils.h, NkMacros.h, NkInvoke.h,
+ * NkVariant.h, NkBits.h, les quatre en-têtes d'assertion (Assert/), NkConfig.h, NkCoreExport.h et NkVersion.h.
+ * NkAtomic.h, NkOptional.h, NkEnumeration.h et les en-têtes de Text/ s'incluent à part. Les conteneurs (NkVector,
+ * NkString...) ne sont PAS ici : ils sont dans NKContainers.
  *
- * @note
- *   - Ce fichier est le seul à inclure pour utiliser le module NKCore
- *   - NKPlatform/NKPlatform.h est inclus automatiquement pour les dépendances
- *   - L'ordre d'inclusion est géré automatiquement pour éviter les dépendances circulaires
- *
- * @example
- * @code
- * // Inclusion unique du module Core
- * #include "NKCore/NKCore.h"
- *
- * void Example() {
- *     // Types portables
- *     nkentseu::nk_int32 count = 42;
- *     nkentseu::nk_string name = "Example"_nkstr;
- *
- *     // Conteneurs
- *     nkentseu::NkVector<nkentseu::nk_int32> numbers;
- *     numbers.PushBack(1);
- *     numbers.PushBack(2);
- *
- *     // Utilitaires
- *     if (nkentseu::NkIsPowerOfTwo(count)) {
- *         NK_FOUNDATION_LOG_INFO("Count is power of two");
- *     }
- * }
- * @endcode
+ * @note Exemples compilés : Docs/exemples/Foundation/NKCore/.
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NKCore.md (l'ancien exemple de ce
+ *       bloc, qui citait NkVector et nk_string, y est gardé).
  */
 /** @{ */
 
@@ -203,196 +180,6 @@
 /** @} */ // End of CoreModule
 
 #endif // NKENTSEU_CORE_H_INCLUDED
-
-// =============================================================================
-// EXEMPLES D'UTILISATION DE NKCORE.H
-// =============================================================================
-// Ce fichier est le point d'entrée unique pour le module NKCore.
-//
-// -----------------------------------------------------------------------------
-// Exemple 1 : Inclusion minimale pour utilisation des types et utilitaires
-// -----------------------------------------------------------------------------
-/*
-	// Fichier : app.cpp
-	#include "NKCore/NKCore.h"  // Seul include nécessaire pour NKCore
-
-	int main() {
-		// Types portables
-		nkentseu::nk_int32 count = 100;
-		nkentseu::nk_float64 ratio = 3.14159;
-		nkentseu::nk_string message = "Hello, NKCore!"_nkstr;
-
-		// Utilitaires
-		if (nkentseu::NkIsPowerOfTwo(count)) {
-			NK_FOUNDATION_LOG_INFO("Count is power of two");
-		}
-
-		// Conteneurs
-		nkentseu::NkVector<nkentseu::nk_string> items;
-		items.Reserve(10);
-		items.PushBack("Item 1"_nkstr);
-		items.PushBack("Item 2"_nkstr);
-
-		// Variant pour valeurs hétérogènes
-		nkentseu::NkVariant<nkentseu::nk_int32, nkentseu::nk_float64, nkentseu::nk_string> value;
-		value = 42;  // Stocke un int
-		value.Visit([](auto&& v) {
-			using T = std::decay_t<decltype(v)>;
-			if constexpr (std::is_same_v<T, nkentseu::nk_int32>) {
-				printf("Integer: %d\n", v);
-			}
-		});
-
-		return 0;
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 2 : Assertions et logging avec contexte automatique
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NKCore.h"
-
-	bool ProcessData(nkentseu::nk_ptr buffer, nkentseu::nk_size size) {
-		// Assertions avec message personnalisé
-		NKENTSEU_ASSERT_MSG(buffer != nullptr, "Buffer pointer cannot be null");
-		NKENTSEU_ASSERT_MSG(size > 0, "Buffer size must be positive");
-		NKENTSEU_ASSERT_MSG(size <= MAX_BUFFER_SIZE, "Buffer exceeds maximum size");
-
-		// Logging avec niveau et contexte source automatique
-		NK_FOUNDATION_LOG_DEBUG("Processing %zu bytes at %p", size, buffer);
-
-		// Vérification conditionnelle avec retour automatique
-		NKENTSEU_CHECK_RETURN(InitializeProcessor(), false);
-
-		// ... traitement des données ...
-
-		NK_FOUNDATION_LOG_INFO("Processing completed successfully");
-		return true;
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 3 : Utilisation de NkVariant pour configuration polymorphique
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NKCore.h"
-
-	// Configuration pouvant être bool, int, float ou string
-	using ConfigValue = nkentseu::NkVariant<
-		nkentseu::nk_bool,
-		nkentseu::nk_int32,
-		nkentseu::nk_float64,
-		nkentseu::nk_string
-	>;
-
-	class ConfigManager {
-	public:
-		void Set(const nkentseu::nk_string& key, ConfigValue value) {
-			m_config[key] = std::move(value);
-		}
-
-		template <typename T>
-		nkentseu::nk_bool Get(const nkentseu::nk_string& key, T& out) const {
-			auto it = m_config.find(key);
-			if (it == m_config.end()) {
-				return false;
-			}
-
-			// Accès type-safe avec vérification
-			if (const T* value = it->second.template GetIf<T>()) {
-				out = *value;
-				return true;
-			}
-			return false;
-		}
-
-		// Visiteur pour affichage/debug
-		void Print(const nkentseu::nk_string& key) const {
-			auto it = m_config.find(key);
-			if (it != m_config.end()) {
-				it->second.Visit([&](auto&& value) {
-					using ValueType = std::decay_t<decltype(value)>;
-					printf("%s = ", key.c_str());
-					if constexpr (std::is_same_v<ValueType, nkentseu::nk_string>) {
-						printf("\"%s\"", value.c_str());
-					} else {
-						printf("%s", nkentseu::NkToString(value).c_str());
-					}
-					printf("\n");
-				});
-			}
-		}
-
-	private:
-		nkentseu::NkHashMap<nkentseu::nk_string, ConfigValue> m_config;
-	};
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 4 : Algorithmes et manipulation de bits
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NKCore.h"
-
-	void BitManipulationExample() {
-		// Comptage de bits
-		nkentseu::nk_uint32 flags = 0b10110100;
-		nkentseu::nk_int32 activeBits = nkentseu::NkBits::CountBits(flags);
-		printf("Active flags: %d\n", activeBits);  // 3
-
-		// Rotation de bits
-		nkentseu::nk_uint32 value = 0x12345678;
-		nkentseu::nk_uint32 rotated = nkentseu::NkBits::RotateLeft(value, 8);
-		printf("Rotated: 0x%08X\n", rotated);  // 0x34567812
-
-		// Extraction de champ de bits
-		nkentseu::nk_uint32 packet = 0xABCD1234;
-		nkentseu::nk_uint32 header = nkentseu::NkBits::ExtractBits(packet, 28, 4);
-		printf("Header: 0x%X\n", header);  // 0xA (bits 28-31)
-
-		// Changement d'endianness pour réseau
-		nkentseu::nk_uint32 hostValue = 0x12345678;
-		nkentseu::nk_uint32 netValue = nkentseu::NkBits::ByteSwap32(hostValue);
-		printf("Network order: 0x%08X\n", netValue);  // 0x78563412
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 5 : Configuration du framework via NKCore/NkConfig.h
-// -----------------------------------------------------------------------------
-/*
-	// Avant d'inclure NKCore.h, configurer les options du framework
-	#define NKENTSEU_DEBUG              // Activer le mode debug
-	#define NKENTSEU_ENABLE_PROFILING   // Activer le profiling
-	#define NKENTSEU_MATH_USE_DOUBLE    // Utiliser double précision pour les maths
-
-	#include "NKCore/NKCore.h"  // Les options ci-dessus seront prises en compte
-
-	void ConfiguredApplication() {
-		// Vérification du mode de build
-		#if NKENTSEU_IS_DEBUG
-			NK_FOUNDATION_LOG_INFO("Running in Debug mode");
-			NKENTSEU_DEBUG_ONLY(EnableDebugOverlays());
-		#else
-			NK_FOUNDATION_LOG_INFO("Running in Release mode");
-		#endif
-
-		// Précision mathématique configurée
-		#if defined(NKENTSEU_MATH_PRECISION_DOUBLE)
-			using Real = nkentseu::nk_float64;
-		#else
-			using Real = nkentseu::nk_float32;
-		#endif
-
-		Real pi = NKENTSEU_PI_DOUBLE;  // Constante avec précision adaptée
-		printf("Pi = %.15f\n", static_cast<double>(pi));
-
-		// Profiling scope (actif seulement si NKENTSEU_ENABLE_PROFILING)
-		NKENTSEU_PROFILE_SCOPE("ConfiguredApplication");
-		// ... code à profiler ...
-	}
-*/
 
 // ============================================================
 // Copyright © 2024-2026 Rihen. All rights reserved.

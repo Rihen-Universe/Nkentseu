@@ -927,24 +927,24 @@ namespace nkentseu {
 				r.angleCorps = 2.f * math::NkAtan2(b.orientation.z, b.orientation.w);
 				r.type = static_cast<uint8>(b.type);
 				switch (s.type) {
-					case collision::NkShapeType::NK_CIRCLE2D:
-					case collision::NkShapeType::NK_SPHERE:
+					case collision::NkShapeType::NK_ShapeType_Circle_2D:
+					case collision::NkShapeType::NK_ShapeType_Sphere:
 						r.forme = 0;
 						r.centre = NkVec2f(s.p0.x, s.p0.y);
 						r.rayon = s.radius;
 						break;
-					case collision::NkShapeType::NK_BOX2D:
+					case collision::NkShapeType::NK_ShapeType_Box_2D:
 						r.forme = 1;
 						r.centre = NkVec2f(s.p0.x, s.p0.y);
 						r.demi = NkVec2f(s.p1.x, s.p1.y);
 						r.angle = s.rotation;
 						break;
-					case collision::NkShapeType::NK_CAPSULE2D:
-					case collision::NkShapeType::NK_SEGMENT2D:
+					case collision::NkShapeType::NK_ShapeType_Capsule_2D:
+					case collision::NkShapeType::NK_ShapeType_Segment_2D:
 						r.forme = 2;
 						r.a = NkVec2f(s.p0.x, s.p0.y);
 						r.b = NkVec2f(s.p1.x, s.p1.y);
-						r.rayon = s.type == collision::NkShapeType::NK_SEGMENT2D ? 0.f : s.radius;
+						r.rayon = s.type == collision::NkShapeType::NK_ShapeType_Segment_2D ? 0.f : s.radius;
 						r.centre = (r.a + r.b) * 0.5f;
 						break;
 					default:

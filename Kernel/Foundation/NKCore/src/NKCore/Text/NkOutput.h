@@ -1,3 +1,9 @@
+/**
+ * @file NkOutput.h
+ * @brief La sortie standard et la sortie d'erreur sans la bibliothèque C (NkPuts, NkFputs, NkFprintf, NkFflush
+ *        et leurs pareils), avec un tampon par flux.
+ * @ingroup CoreModule
+ */
 // =============================================================================
 // NKCore/Text/NkOutput.h
 // La sortie standard et la sortie d'erreur, sans libc : les équivalents de

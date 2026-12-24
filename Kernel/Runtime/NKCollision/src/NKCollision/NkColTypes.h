@@ -1,9 +1,31 @@
+//
+// NkColTypes.h
+// =============================================================================
+// Description :
+//   Les types de base de NKCollision, en 2D et en 3D : le type d'une forme, les
+//   boîtes englobantes alignées, les contacts et les rayons.
+//
+// Caractéristiques :
+//   - Repose sur NKMath (vecteurs) et NKCore (types primitifs), aucune std::.
+//   - Les conteneurs viennent de NKContainers, la mémoire de NKMemory.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
+/**
+ * @file NkColTypes.h
+ * @brief Types de base de NKCollision : type de forme, boîtes englobantes, contacts et rayons.
+ * @ingroup CollisionModule
+ */
+
 #pragma once
-// =============================================================================
-// NkColTypes.h — Types fondamentaux de NKCollision (2D + 3D), ZÉRO STL.
-// Tout repose sur NKMath (vecteurs) + NKCore (types primitifs). Aucune dépendance
-// std:: — les conteneurs viennent de NKContainers, la mémoire de NKMemory.
-// =============================================================================
+
+#ifndef __NKENTSEU_NKCOLLISION_NKCOLTYPES_H__
+#define __NKENTSEU_NKCOLLISION_NKCOLTYPES_H__
 #include "NKMath/NKMath.h"
 #include "NKCore/NkTypes.h"
 
@@ -17,95 +39,140 @@ namespace nkentseu {
 		using nkentseu::math::NkVec2f;
 		using nkentseu::math::NkVec3f;
 
-		// ── Types de forme (2D + 3D) — taxonomie « type PhysX » ──────────────
-		// Trois familles selon le chemin de narrowphase :
-		//   • CONVEXE  -> fonction de support unique => GJK/EPA générique.
-		//   • ANALYTIQUE special (plan/half-space infini) -> test dédié.
-		//   • CONCAVE/COMPOSITE -> décomposition en convexes (vague suivante).
-		// L'ordre groupe 2D puis 3D ; NkShapeIs2D/IsConvex/IsConcave classent.
+		/**
+		 * @brief Le type d'une forme de collision, 2D ou 3D.
+		 * @note Trois familles, selon le test fin qui les traite : les convexes passent par
+		 *       une fonction de support (GJK et EPA) ; le plan a son test à lui ; les concaves
+		 *       et les composées se découpent en morceaux convexes. Les types 2D viennent
+		 *       d'abord, puis les 3D : NkShapeIs2D, NkShapeIsConvex et NkShapeIsConcave
+		 *       s'appuient sur cet ordre.
+		 * @ingroup CollisionModule
+		 */
 		enum class NkShapeType : uint8 {
 			// ── 2D convexes ──────────────────────────────────────────────────
-			NK_POINT2D = 0, // point (degenere, utile pour requetes)
-			NK_SEGMENT2D,	// segment a-b (epaisseur nulle)
-			NK_CIRCLE2D,	// centre + rayon
-			NK_CAPSULE2D,	// segment a-b + rayon
-			NK_TRIANGLE2D,	// 3 sommets (verts)
-			NK_BOX2D,		// OBB : centre + demi-extents + rotation (radians)
-			NK_POLYGON2D,	// convexe, sommets CCW (verts)
+			NK_ShapeType_Point_2D = 0, ///< Un point (sans surface, utile pour les requêtes).
+			NK_ShapeType_Segment_2D,   ///< Un segment de a à b, d'épaisseur nulle.
+			NK_ShapeType_Circle_2D,	   ///< Un cercle : centre et rayon.
+			NK_ShapeType_Capsule_2D,   ///< Un segment de a à b gonflé d'un rayon.
+			NK_ShapeType_Triangle_2D,  ///< Un triangle : trois sommets (verts).
+			NK_ShapeType_Box_2D,	   ///< Une boîte orientée : centre, demi-côtés, rotation en radians.
+			NK_ShapeType_Polygon_2D,   ///< Un polygone convexe, sommets dans le sens trigonométrique (verts).
 			// ── 2D concave / statique ────────────────────────────────────────
-			NK_CHAIN2D, // polyligne concave (sol/terrain 2D, statique)
+			NK_ShapeType_Chain_2D, ///< Une ligne brisée concave (sol, terrain 2D), statique.
 			// ── 3D convexes ──────────────────────────────────────────────────
-			NK_SPHERE,	   // centre + rayon
-			NK_CAPSULE3D,  // segment a-b + rayon
-			NK_TRIANGLE3D, // 3 sommets (verts)
-			NK_BOX3D,	   // boite alignee : centre + demi-extents
-			NK_CYLINDER3D, // centre + axe (p1, unite) + demi-hauteur + rayon
-			NK_CONE3D,	   // base (p0) + axe (p1, unite) + hauteur + rayon base
-			NK_CONVEX3D,   // enveloppe convexe (verts)
+			NK_ShapeType_Sphere,	  ///< Une sphère : centre et rayon.
+			NK_ShapeType_Capsule_3D,  ///< Un segment de a à b gonflé d'un rayon.
+			NK_ShapeType_Triangle_3D, ///< Un triangle : trois sommets (verts).
+			NK_ShapeType_Box_3D,	  ///< Une boîte : centre, demi-côtés, orientation (identité : alignée).
+			NK_ShapeType_Cylinder_3D, ///< Un cylindre : centre, axe unitaire (p1), demi-hauteur, rayon.
+			NK_ShapeType_Cone_3D,	  ///< Un cône : centre de la base (p0), axe unitaire (p1), hauteur, rayon de base.
+			NK_ShapeType_Convex_3D,	  ///< Une enveloppe convexe donnée par ses sommets (verts).
 			// ── 3D analytique special ────────────────────────────────────────
-			NK_PLANE3D, // half-space infini : point (p0) + normale (p1)
+			NK_ShapeType_Plane_3D, ///< Un demi-espace infini : un point (p0) et une normale (p1).
 			// ── 3D concave / composite (statique) ────────────────────────────
-			NK_HEIGHTFIELD3D, // terrain regulier
-			NK_TRIMESH3D,	  // soupe de triangles (BVH), statique
-			NK_COMPOUND,	  // plusieurs sous-formes + transform local (2D ou 3D)
-			NK_COUNT
+			NK_ShapeType_Heightfield_3D, ///< Un champ de hauteur : une grille régulière de hauteurs.
+			NK_ShapeType_Trimesh_3D,	 ///< Une soupe de triangles (sommets et indices), statique.
+			NK_ShapeType_Compound,		 ///< Plusieurs sous-formes, décalées d'un même vecteur (2D ou 3D).
+			NK_ShapeType_Count ///< Le nombre de types (pas un type).
 		};
 
-		// 2D = tout ce qui precede NK_SPHERE.
+		/**
+		 * @brief Dit si un type de forme est 2D.
+		 * @param t Le type à classer.
+		 * @return true pour les types de NK_ShapeType_Point_2D à NK_ShapeType_Chain_2D, false sinon.
+		 * @note NK_ShapeType_Compound compte comme 3D, même quand ses enfants sont 2D.
+		 */
 		NK_FORCE_INLINE bool NkShapeIs2D(NkShapeType t) noexcept {
-			return (uint8)t <= (uint8)NkShapeType::NK_CHAIN2D;
+			return (uint8)t <= (uint8)NkShapeType::NK_ShapeType_Chain_2D;
 		}
 
-		// Famille convexe -> support function -> GJK/EPA.
+		/**
+		 * @brief Dit si un type de forme est convexe, donc traité par GJK et EPA.
+		 * @param t Le type à classer.
+		 * @return true pour les sept convexes 2D (point, segment, cercle, capsule, triangle,
+		 *         boîte, polygone) et les sept convexes 3D (sphère, capsule, triangle, boîte,
+		 *         cylindre, cône, enveloppe) ; false pour le plan, les concaves et la composée.
+		 */
 		NK_FORCE_INLINE bool NkShapeIsConvex(NkShapeType t) noexcept {
 			switch (t) {
-				case NkShapeType::NK_POINT2D:
-				case NkShapeType::NK_SEGMENT2D:
-				case NkShapeType::NK_CIRCLE2D:
-				case NkShapeType::NK_CAPSULE2D:
-				case NkShapeType::NK_TRIANGLE2D:
-				case NkShapeType::NK_BOX2D:
-				case NkShapeType::NK_POLYGON2D:
-				case NkShapeType::NK_SPHERE:
-				case NkShapeType::NK_CAPSULE3D:
-				case NkShapeType::NK_TRIANGLE3D:
-				case NkShapeType::NK_BOX3D:
-				case NkShapeType::NK_CYLINDER3D:
-				case NkShapeType::NK_CONE3D:
-				case NkShapeType::NK_CONVEX3D:
+				case NkShapeType::NK_ShapeType_Point_2D:
+				case NkShapeType::NK_ShapeType_Segment_2D:
+				case NkShapeType::NK_ShapeType_Circle_2D:
+				case NkShapeType::NK_ShapeType_Capsule_2D:
+				case NkShapeType::NK_ShapeType_Triangle_2D:
+				case NkShapeType::NK_ShapeType_Box_2D:
+				case NkShapeType::NK_ShapeType_Polygon_2D:
+				case NkShapeType::NK_ShapeType_Sphere:
+				case NkShapeType::NK_ShapeType_Capsule_3D:
+				case NkShapeType::NK_ShapeType_Triangle_3D:
+				case NkShapeType::NK_ShapeType_Box_3D:
+				case NkShapeType::NK_ShapeType_Cylinder_3D:
+				case NkShapeType::NK_ShapeType_Cone_3D:
+				case NkShapeType::NK_ShapeType_Convex_3D:
 					return true;
 				default:
 					return false;
 			}
 		}
 
-		// Concave/composite -> decomposition (CHAIN2D, HEIGHTFIELD3D, TRIMESH3D, COMPOUND).
+		/**
+		 * @brief Dit si un type de forme est concave ou composé, donc découpé en morceaux convexes.
+		 * @param t Le type à classer.
+		 * @return true pour la ligne brisée 2D, le champ de hauteur, la soupe de triangles et la
+		 *         forme composée ; false sinon.
+		 */
 		NK_FORCE_INLINE bool NkShapeIsConcave(NkShapeType t) noexcept {
-			return t == NkShapeType::NK_CHAIN2D || t == NkShapeType::NK_HEIGHTFIELD3D ||
-				   t == NkShapeType::NK_TRIMESH3D || t == NkShapeType::NK_COMPOUND;
+			return t == NkShapeType::NK_ShapeType_Chain_2D || t == NkShapeType::NK_ShapeType_Heightfield_3D ||
+				   t == NkShapeType::NK_ShapeType_Trimesh_3D || t == NkShapeType::NK_ShapeType_Compound;
 		}
 
-		// ── Boîtes englobantes alignées (broadphase) ─────────────────────────
+		/**
+		 * @brief Boîte englobante alignée sur les axes, en 2D (phase large).
+		 * @note Les comparaisons comptent les bords : deux boîtes qui se touchent se chevauchent.
+		 * @ingroup CollisionModule
+		 */
 		struct NkAABB2D {
-				NkVec2f min{0.f, 0.f};
-				NkVec2f max{0.f, 0.f};
+				NkVec2f min{0.f, 0.f}; ///< Le coin bas gauche.
+				NkVec2f max{0.f, 0.f}; ///< Le coin haut droit.
 
+				/**
+				 * @brief Le centre de la boîte.
+				 * @return (min + max) / 2.
+				 */
 				NK_FORCE_INLINE NkVec2f Center() const noexcept {
 					return (min + max) * 0.5f;
 				}
 
+				/**
+				 * @brief Les demi-côtés de la boîte.
+				 * @return (max - min) / 2.
+				 */
 				NK_FORCE_INLINE NkVec2f Extents() const noexcept {
 					return (max - min) * 0.5f;
 				}
 
+				/**
+				 * @brief Dit si cette boîte et une autre se chevauchent.
+				 * @param o L'autre boîte.
+				 * @return true si elles se chevauchent ou se touchent.
+				 */
 				NK_FORCE_INLINE bool Overlaps(const NkAABB2D &o) const noexcept {
 					return min.x <= o.max.x && max.x >= o.min.x && min.y <= o.max.y && max.y >= o.min.y;
 				}
 
+				/**
+				 * @brief Dit si un point est dans la boîte.
+				 * @param p Le point.
+				 * @return true si p est dedans ou sur un bord.
+				 */
 				NK_FORCE_INLINE bool Contains(const NkVec2f &p) const noexcept {
 					return p.x >= min.x && p.x <= max.x && p.y >= min.y && p.y <= max.y;
 				}
 
+				/**
+				 * @brief Agrandit la boîte juste assez pour contenir un point.
+				 * @param p Le point à contenir.
+				 */
 				NK_FORCE_INLINE void Expand(const NkVec2f &p) noexcept {
 					if (p.x < min.x)
 						min.x = p.x;
@@ -117,6 +184,11 @@ namespace nkentseu {
 						max.y = p.y;
 				}
 
+				/**
+				 * @brief La plus petite boîte qui contient cette boîte et une autre.
+				 * @param o L'autre boîte.
+				 * @return La boîte réunie ; cette boîte ne change pas.
+				 */
 				NK_FORCE_INLINE NkAABB2D Merged(const NkAABB2D &o) const noexcept {
 					NkAABB2D r;
 					r.min = {math::NkMin(min.x, o.min.x), math::NkMin(min.y, o.min.y)};
@@ -124,6 +196,10 @@ namespace nkentseu {
 					return r;
 				}
 
+				/**
+				 * @brief Écarte chaque côté de la boîte d'une marge.
+				 * @param margin La marge, dans l'unité du monde ; négative, elle rétrécit la boîte.
+				 */
 				NK_FORCE_INLINE void Grow(float32 margin) noexcept {
 					min.x -= margin;
 					min.y -= margin;
@@ -132,27 +208,54 @@ namespace nkentseu {
 				}
 		};
 
+		/**
+		 * @brief Boîte englobante alignée sur les axes, en 3D (phase large, arbre NkDbvh).
+		 * @note Les comparaisons comptent les bords : deux boîtes qui se touchent se chevauchent.
+		 * @ingroup CollisionModule
+		 */
 		struct NkAABB3D {
-				NkVec3f min{0.f, 0.f, 0.f};
-				NkVec3f max{0.f, 0.f, 0.f};
+				NkVec3f min{0.f, 0.f, 0.f}; ///< Le coin des plus petites coordonnées.
+				NkVec3f max{0.f, 0.f, 0.f}; ///< Le coin des plus grandes coordonnées.
 
+				/**
+				 * @brief Le centre de la boîte.
+				 * @return (min + max) / 2.
+				 */
 				NK_FORCE_INLINE NkVec3f Center() const noexcept {
 					return (min + max) * 0.5f;
 				}
 
+				/**
+				 * @brief Les demi-côtés de la boîte.
+				 * @return (max - min) / 2.
+				 */
 				NK_FORCE_INLINE NkVec3f Extents() const noexcept {
 					return (max - min) * 0.5f;
 				}
 
+				/**
+				 * @brief Dit si cette boîte et une autre se chevauchent.
+				 * @param o L'autre boîte.
+				 * @return true si elles se chevauchent ou se touchent.
+				 */
 				NK_FORCE_INLINE bool Overlaps(const NkAABB3D &o) const noexcept {
 					return min.x <= o.max.x && max.x >= o.min.x && min.y <= o.max.y && max.y >= o.min.y &&
 						   min.z <= o.max.z && max.z >= o.min.z;
 				}
 
+				/**
+				 * @brief Dit si un point est dans la boîte.
+				 * @param p Le point.
+				 * @return true si p est dedans ou sur une face.
+				 */
 				NK_FORCE_INLINE bool Contains(const NkVec3f &p) const noexcept {
 					return p.x >= min.x && p.x <= max.x && p.y >= min.y && p.y <= max.y && p.z >= min.z && p.z <= max.z;
 				}
 
+				/**
+				 * @brief Agrandit la boîte juste assez pour contenir un point.
+				 * @param p Le point à contenir.
+				 */
 				NK_FORCE_INLINE void Expand(const NkVec3f &p) noexcept {
 					if (p.x < min.x)
 						min.x = p.x;
@@ -168,6 +271,11 @@ namespace nkentseu {
 						max.z = p.z;
 				}
 
+				/**
+				 * @brief La plus petite boîte qui contient cette boîte et une autre.
+				 * @param o L'autre boîte.
+				 * @return La boîte réunie ; cette boîte ne change pas.
+				 */
 				NK_FORCE_INLINE NkAABB3D Merged(const NkAABB3D &o) const noexcept {
 					NkAABB3D r;
 					r.min = {math::NkMin(min.x, o.min.x), math::NkMin(min.y, o.min.y), math::NkMin(min.z, o.min.z)};
@@ -175,6 +283,10 @@ namespace nkentseu {
 					return r;
 				}
 
+				/**
+				 * @brief Écarte chaque face de la boîte d'une marge.
+				 * @param m La marge, dans l'unité du monde ; négative, elle rétrécit la boîte.
+				 */
 				NK_FORCE_INLINE void Grow(float32 m) noexcept {
 					min.x -= m;
 					min.y -= m;
@@ -185,99 +297,123 @@ namespace nkentseu {
 				}
 		};
 
-		// ── Manifold de contact (résultat narrowphase) ───────────────────────
-		// Normale orientée de A vers B ; depth = profondeur de pénétration (>0 si
-		// chevauchement). Jusqu'à 2 points en 2D, 4 en 3D (faces).
-		// `id` = identifiant de feature (arête/sommet source) STABLE entre frames ->
-		// permet de retrouver le même point d'une frame à l'autre (warm-starting solveur).
+		/**
+		 * @brief Un point de contact 2D, produit par le test fin.
+		 * @ingroup CollisionModule
+		 */
 		struct NkContactPoint2D {
-				NkVec2f point{};
-				float32 depth = 0.f;
-				uint32 id = 0;
+				NkVec2f point{};	 ///< Le point de contact, dans le repère du monde.
+				float32 depth = 0.f; ///< La profondeur de pénétration (positive quand les formes se chevauchent).
+				uint32 id = 0;		 ///< L'élément source (arête, sommet), stable d'une image à l'autre si le test le pose.
 		};
 
+		/**
+		 * @brief Le résultat d'un test fin 2D : une normale et jusqu'à deux points de contact.
+		 * @note La normale va de la forme A vers la forme B, unitaire, sauf mention contraire
+		 *       du test qui la remplit (NkCircleBox2D).
+		 * @ingroup CollisionModule
+		 */
 		struct NkManifold2D {
-				NkVec2f normal{}; // A -> B, normalisée
-				NkContactPoint2D points[2];
-				int32 count = 0; // 0 = pas de contact
+				NkVec2f normal{};			 ///< La normale du contact, de A vers B, unitaire.
+				NkContactPoint2D points[2]; ///< Les points de contact ; seuls les `count` premiers comptent.
+				int32 count = 0;			 ///< Le nombre de points ; 0 : pas de contact.
 
+				/**
+				 * @brief Dit s'il y a contact.
+				 * @return true si count est positif.
+				 */
 				NK_FORCE_INLINE bool Hit() const noexcept {
 					return count > 0;
 				}
 		};
 
+		/**
+		 * @brief Un point de contact 3D, produit par le test fin.
+		 * @ingroup CollisionModule
+		 */
 		struct NkContactPoint3D {
-				NkVec3f point{};
-				float32 depth = 0.f;
-				uint32 id = 0;
+				NkVec3f point{};	 ///< Le point de contact, dans le repère du monde.
+				float32 depth = 0.f; ///< La profondeur de pénétration (positive quand les formes se chevauchent).
+				uint32 id = 0;		 ///< L'élément source, stable d'une image à l'autre si le test le pose (amorce du solveur).
 		};
 
+		/**
+		 * @brief Le résultat d'un test fin 3D : une normale et jusqu'à quatre points de contact.
+		 * @note La normale va de la forme A vers la forme B, unitaire, sauf mention contraire
+		 *       du test qui la remplit (NkSphereBox). Quatre points : le contact d'une face de boîte.
+		 * @ingroup CollisionModule
+		 */
 		struct NkManifold3D {
-				NkVec3f normal{}; // A -> B, normalisée
-				NkContactPoint3D points[4];
-				int32 count = 0;
+				NkVec3f normal{};			 ///< La normale du contact, de A vers B, unitaire.
+				NkContactPoint3D points[4]; ///< Les points de contact ; seuls les `count` premiers comptent.
+				int32 count = 0;			 ///< Le nombre de points ; 0 : pas de contact.
 
+				/**
+				 * @brief Dit s'il y a contact.
+				 * @return true si count est positif.
+				 */
 				NK_FORCE_INLINE bool Hit() const noexcept {
 					return count > 0;
 				}
 		};
 
-		// ── Lancer de rayon ──────────────────────────────────────────────────
+		/**
+		 * @brief Un rayon 2D : une origine, une direction et une distance maximale.
+		 * @note Les tests de rayon 2D lisent `t` comme une distance : la direction doit être unitaire.
+		 * @ingroup CollisionModule
+		 */
 		struct NkRay2D {
-				NkVec2f origin{};
-				NkVec2f dir{1.f, 0.f};
-				float32 maxT = 1e30f;
+				NkVec2f origin{};		///< Le point de départ.
+				NkVec2f dir{1.f, 0.f}; ///< La direction, unitaire.
+				float32 maxT = 1e30f;	///< La distance au-delà de laquelle un contact est ignoré.
 		};
 
+		/**
+		 * @brief Un rayon 3D : une origine, une direction et une distance maximale.
+		 * @note Les tests lisent `t` comme une distance le long de `dir` : la direction doit être unitaire.
+		 * @ingroup CollisionModule
+		 */
 		struct NkRay3D {
-				NkVec3f origin{};
-				NkVec3f dir{0.f, 0.f, 1.f};
-				float32 maxT = 1e30f;
+				NkVec3f origin{};			///< Le point de départ.
+				NkVec3f dir{0.f, 0.f, 1.f}; ///< La direction, unitaire.
+				float32 maxT = 1e30f;		///< La distance au-delà de laquelle un contact est ignoré.
 		};
 
+		/**
+		 * @brief Ce qu'un rayon 2D a touché.
+		 * @ingroup CollisionModule
+		 */
 		struct NkRayHit2D {
-				bool hit = false;
-				float32 t = 0.f;
-				NkVec2f point{};
-				NkVec2f normal{};
-				uint32 bodyId = 0;
+				bool hit = false;	 ///< true si le rayon a touché quelque chose.
+				float32 t = 0.f;	 ///< La distance le long du rayon jusqu'au point touché.
+				NkVec2f point{};	 ///< Le point touché.
+				NkVec2f normal{};	 ///< La normale de la surface au point touché.
+				uint32 bodyId = 0; ///< Le corps touché ; rempli par NkWorld::Raycast2D, 0 ailleurs.
 		};
 
+		/**
+		 * @brief Ce qu'un rayon 3D a touché, avec les coordonnées barycentriques sur un triangle.
+		 * @note `u` et `v` servent à interpoler un attribut de sommet au point touché, par exemple
+		 *       uv = (1 - u - v) * uv0 + u * uv1 + v * uv2. Le détail :
+		 *       Docs/reference/fr/NKCollision/NkRayHit3D.md.
+		 * @ingroup CollisionModule
+		 */
 		struct NkRayHit3D {
-				bool hit = false;
-				float32 t = 0.f;
-				NkVec3f point{};
-				NkVec3f normal{};
-				uint32 bodyId = 0;
+				bool hit = false;	 ///< true si le rayon a touché quelque chose.
+				float32 t = 0.f;	 ///< La distance le long du rayon jusqu'au point touché.
+				NkVec3f point{};	 ///< Le point touché.
+				NkVec3f normal{};	 ///< La normale de la surface au point touché.
+				uint32 bodyId = 0; ///< Le corps touché ; rempli par NkWorld::Raycast3D, 0 ailleurs.
 
-				// ── Coordonnées barycentriques du point touché ───────────────
-				//
-				// Remplies par NkRayTriangle3D, qui les calcule de toute façon
-				// pour rejeter les rayons hors du triangle : elles etaient
-				// calculees puis jetees.
-				//
-				// A quoi elles servent : retrouver N'IMPORTE QUEL attribut de
-				// sommet au point touche, par interpolation. Le plus demande
-				// est la coordonnee de texture :
-				//
-				//   uv = (1 - u - v) * uv0 + u * uv1 + v * uv2
-				//
-				// C'est ce qui permet de poser une interface sur une surface
-				// quelconque : on convertit le point touche en pixels de la
-				// texture, et le clic devient une position dans le panneau.
-				//
-				// Sur les volumes (sphere, boite, capsule), elles restent a
-				// zero : la notion n'a pas de sens hors d'un triangle.
-				float32 u = 0.f;
-				float32 v = 0.f;
+				float32 u = 0.f; ///< Barycentrique du deuxième sommet ; remplie par NkRayTriangle3D, 0 ailleurs.
+				float32 v = 0.f; ///< Barycentrique du troisième sommet ; remplie par NkRayTriangle3D, 0 ailleurs.
 
-				// Indice du triangle touche, quand l'appelant parcourt un
-				// maillage. NkRayTriangle3D ne le connait pas — il ne recoit
-				// que trois sommets — donc c'est la boucle appelante qui le
-				// pose. kAucunTriangle tant que personne ne l'a rempli.
-				static const uint32 kAucunTriangle = 0xFFFFFFFFu;
-				uint32 triangleIndex = kAucunTriangle;
+				/** @brief La valeur de triangleIndex tant que personne ne l'a posée. */
+				static const uint32 kNoTriangle = 0xFFFFFFFFu;
+				uint32 triangleIndex = kNoTriangle; ///< Le triangle touché, posé par l'appelant qui parcourt un maillage.
 		};
 
 	} // namespace collision
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCOLLISION_NKCOLTYPES_H__
