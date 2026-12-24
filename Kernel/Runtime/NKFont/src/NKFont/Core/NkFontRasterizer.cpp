@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NKFont/Core/NkFontRasterizer.cpp
 // DESCRIPTION: Rastériseur scanline pour contours de glyphes.

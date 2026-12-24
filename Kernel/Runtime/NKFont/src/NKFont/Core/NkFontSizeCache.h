@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NKFont/Core/NkFontSizeCache.h
 // DESCRIPTION: Cache de tailles de fontes — permet de changer la taille

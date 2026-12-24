@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER
 // Source  : DejaVuSansMono.ttf
 // Taille  : 335,068 octets (original), 197,962 (zlib)
