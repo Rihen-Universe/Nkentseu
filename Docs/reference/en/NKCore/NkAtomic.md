@@ -15,7 +15,7 @@ A value that several threads read and change without conflict.
 happens in one step: no thread sees a half-written value. `T` must be a type that copies byte by byte (an integer, a
 boolean, a pointer).
 
-Each operation takes a memory order, [[NkMemoryOrder]]. If you say nothing, you get the safest order, `NK_SEQCST`.
+Each operation takes a memory order, [[NkMemoryOrder]]. If you say nothing, you get the safest order, `NK_MemoryOrder_Seqcst`.
 Short names like [[NkAtomicInt32]] or [[NkAtomicBool]] are aliases of `NkAtomic`.
 
 ## Members

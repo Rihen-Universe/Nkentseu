@@ -88,13 +88,13 @@ namespace nkentseu {
 
 			// Choix de la police a utiliser. On prefere une vectorielle
 			// sans-serif lisible plutot que la bitmap par defaut.
-			NkEmbeddedFontId fontId = NkEmbeddedFontId::ProggyClean;
-			if (NkFontEmbedded::IsAvailable(NkEmbeddedFontId::Karla)) {
-				fontId = NkEmbeddedFontId::Karla;
-			} else if (NkFontEmbedded::IsAvailable(NkEmbeddedFontId::DroidSans)) {
-				fontId = NkEmbeddedFontId::DroidSans;
-			} else if (NkFontEmbedded::IsAvailable(NkEmbeddedFontId::Roboto)) {
-				fontId = NkEmbeddedFontId::Roboto;
+			NkEmbeddedFontId fontId = NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean;
+			if (NkFontEmbedded::IsAvailable(NkEmbeddedFontId::NK_EmbeddedFontId_Karla)) {
+				fontId = NkEmbeddedFontId::NK_EmbeddedFontId_Karla;
+			} else if (NkFontEmbedded::IsAvailable(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans)) {
+				fontId = NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans;
+			} else if (NkFontEmbedded::IsAvailable(NkEmbeddedFontId::NK_EmbeddedFontId_Roboto)) {
+				fontId = NkEmbeddedFontId::NK_EmbeddedFontId_Roboto;
 			}
 			logger.Info("[FontAtlas] using embedded font: {0}", NkFontEmbedded::GetName(fontId));
 

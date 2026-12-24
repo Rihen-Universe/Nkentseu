@@ -12,7 +12,7 @@ namespace nkentseu {
 		};
 
 		// Lit le pixel (x, y) d'une image 8 bits en RGBA (alpha 255 s'il n'y en a pas).
-		inline Rgba Lire(const NkImage &im, int32 x, int32 y) {
+		inline Rgba Read(const NkImage &im, int32 x, int32 y) {
 			const int32 ch = im.Channels();
 			const uint8 *p = im.RowPtr(y) + x * ch;
 			Rgba v;
@@ -32,11 +32,11 @@ namespace nkentseu {
 			return v < 0 ? -v : v;
 		}
 
-		inline bool Proche(const Rgba &p, const math::NkColor &f, int32 tol) {
+		inline bool IsNear(const Rgba &p, const math::NkColor &f, int32 tol) {
 			return Abs(p.r - f.r) <= tol && Abs(p.g - f.g) <= tol && Abs(p.b - f.b) <= tol;
 		}
 
-		inline bool Valide(const NkImage &im) {
+		inline bool IsValid(const NkImage &im) {
 			return im.IsValid() && !im.IsHDR() && im.Channels() >= 1;
 		}
 
@@ -48,46 +48,46 @@ namespace nkentseu {
 	} // namespace
 
 	// -------------------------------------------------------------------------
-	bool NkImagePalette::Quantize(const NkImage &source, int32 k, NkImage &sortie, NkVector<math::NkColor> *palette,
-								  uint32 graine, int32 iterations) {
-		if (!Valide(source) || k < 1 || k > 64) {
+	bool NkImagePalette::Quantize(const NkImage &source, int32 k, NkImage &output, NkVector<math::NkColor> *palette,
+								  uint32 seed, int32 iterations) {
+		if (!IsValid(source) || k < 1 || k > 64) {
 			return false;
 		}
 		const int32 w = source.Width();
 		const int32 h = source.Height();
 
 		// Échantillon : pas régulier pour viser au plus ~65 536 pixels.
-		int32 pas = 1;
-		while ((w / pas) * (h / pas) > 65536) {
-			++pas;
+		int32 step = 1;
+		while ((w / step) * (h / step) > 65536) {
+			++step;
 		}
-		NkVector<Rgba> ech;
-		for (int32 y = 0; y < h; y += pas) {
-			for (int32 x = 0; x < w; x += pas) {
-				const Rgba p = Lire(source, x, y);
+		NkVector<Rgba> samples;
+		for (int32 y = 0; y < h; y += step) {
+			for (int32 x = 0; x < w; x += step) {
+				const Rgba p = Read(source, x, y);
 				if (p.a >= 128) {
-					ech.PushBack(p);
+					samples.PushBack(p);
 				}
 			}
 		}
-		if (ech.Size() == 0) {
+		if (samples.Size() == 0) {
 			return false;
 		}
 
 		// Initialisation « maximin » : premier centre au hasard (rejouable), puis le
 		// pixel dont la distance au centre le plus proche est la plus grande.
-		math::NkLcg32 hasard(graine);
+		math::NkLcg32 random(seed);
 		Rgba centre[64];
 		int32 nc = 1;
-		centre[0] = ech[hasard.NextUInt32(static_cast<uint32>(ech.Size()))];
+		centre[0] = samples[random.NextUInt32(static_cast<uint32>(samples.Size()))];
 		NkVector<int32> dmin;
-		dmin.Resize(ech.Size());
-		for (usize i = 0; i < ech.Size(); ++i) {
-			dmin[i] = Dist2(ech[i], centre[0]);
+		dmin.Resize(samples.Size());
+		for (usize i = 0; i < samples.Size(); ++i) {
+			dmin[i] = Dist2(samples[i], centre[0]);
 		}
 		while (nc < k) {
 			usize best = 0;
-			for (usize i = 1; i < ech.Size(); ++i) {
+			for (usize i = 1; i < samples.Size(); ++i) {
 				if (dmin[i] > dmin[best]) {
 					best = i;
 				}
@@ -95,9 +95,9 @@ namespace nkentseu {
 			if (dmin[best] == 0) {
 				break; // moins de k couleurs distinctes : on s'arrête
 			}
-			centre[nc] = ech[best];
-			for (usize i = 0; i < ech.Size(); ++i) {
-				const int32 d = Dist2(ech[i], centre[nc]);
+			centre[nc] = samples[best];
+			for (usize i = 0; i < samples.Size(); ++i) {
+				const int32 d = Dist2(samples[i], centre[nc]);
 				if (d < dmin[i]) {
 					dmin[i] = d;
 				}
@@ -107,7 +107,7 @@ namespace nkentseu {
 
 		// Itérations de Lloyd : affectation puis moyenne.
 		NkVector<int32> aff;
-		aff.Resize(ech.Size());
+		aff.Resize(samples.Size());
 		for (usize i = 0; i < aff.Size(); ++i) {
 			aff[i] = -1;
 		}
@@ -119,10 +119,10 @@ namespace nkentseu {
 				s[j][0] = s[j][1] = s[j][2] = 0.0;
 				n[j] = 0;
 			}
-			for (usize i = 0; i < ech.Size(); ++i) {
+			for (usize i = 0; i < samples.Size(); ++i) {
 				int32 bj = 0, bd = 0x7fffffff;
 				for (int32 j = 0; j < nc; ++j) {
-					const int32 d = Dist2(ech[i], centre[j]);
+					const int32 d = Dist2(samples[i], centre[j]);
 					if (d < bd) {
 						bd = d;
 						bj = j;
@@ -132,9 +132,9 @@ namespace nkentseu {
 					aff[i] = bj;
 					change = true;
 				}
-				s[bj][0] += ech[i].r;
-				s[bj][1] += ech[i].g;
-				s[bj][2] += ech[i].b;
+				s[bj][0] += samples[i].r;
+				s[bj][1] += samples[i].g;
+				s[bj][2] += samples[i].b;
 				++n[bj];
 			}
 			for (int32 j = 0; j < nc; ++j) {
@@ -150,15 +150,15 @@ namespace nkentseu {
 		}
 
 		// Sortie : chaque pixel opaque prend la couleur de son centre le plus proche.
-		sortie = source.Copy();
-		if (!sortie.IsValid()) {
+		output = source.Copy();
+		if (!output.IsValid()) {
 			return false;
 		}
-		const int32 ch = sortie.Channels();
+		const int32 ch = output.Channels();
 		for (int32 y = 0; y < h; ++y) {
-			uint8 *row = sortie.RowPtr(y);
+			uint8 *row = output.RowPtr(y);
 			for (int32 x = 0; x < w; ++x) {
-				const Rgba p = Lire(source, x, y);
+				const Rgba p = Read(source, x, y);
 				if (p.a < 128) {
 					continue;
 				}
@@ -192,25 +192,25 @@ namespace nkentseu {
 
 	// -------------------------------------------------------------------------
 	math::NkColor NkImagePalette::EstimateBg(const NkImage &image) {
-		if (!Valide(image)) {
+		if (!IsValid(image)) {
 			return math::NkColor(255, 255, 255, 255);
 		}
 		const int32 w = image.Width();
 		const int32 h = image.Height();
 		NkVector<int32> rr, gg, bb;
-		auto ajoute = [&](int32 x, int32 y) {
-			const Rgba p = Lire(image, x, y);
+		auto add = [&](int32 x, int32 y) {
+			const Rgba p = Read(image, x, y);
 			rr.PushBack(p.r);
 			gg.PushBack(p.g);
 			bb.PushBack(p.b);
 		};
 		for (int32 x = 0; x < w; ++x) {
-			ajoute(x, 0);
-			ajoute(x, h - 1);
+			add(x, 0);
+			add(x, h - 1);
 		}
 		for (int32 y = 1; y + 1 < h; ++y) {
-			ajoute(0, y);
-			ajoute(w - 1, y);
+			add(0, y);
+			add(w - 1, y);
 		}
 		// Médiane : insensible à quelques pixels de dessin qui touchent le bord,
 		// là où la moyenne serait tirée vers eux.
@@ -222,12 +222,12 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	int32 NkImagePalette::RemoveBackground(NkImage &image, const math::NkColor &fond, int32 tolerance) {
-		if (!Valide(image)) {
+	int32 NkImagePalette::RemoveBackground(NkImage &image, const math::NkColor &background, int32 tolerance) {
+		if (!IsValid(image)) {
 			return 0;
 		}
-		if (image.Format() != NkImagePixelFormat::NK_RGBA32) {
-			NkImage conv = image.Convert(NkImagePixelFormat::NK_RGBA32);
+		if (image.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
+			NkImage conv = image.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!conv.IsValid()) {
 				return 0;
 			}
@@ -240,51 +240,51 @@ namespace nkentseu {
 		for (usize i = 0; i < vu.Size(); ++i) {
 			vu[i] = 0;
 		}
-		NkVector<int32> pile; // indices y * w + x
-		auto graine = [&](int32 x, int32 y) {
+		NkVector<int32> stack; // indices y * w + x
+		auto seed = [&](int32 x, int32 y) {
 			const usize i = static_cast<usize>(y) * static_cast<usize>(w) + static_cast<usize>(x);
-			if (!vu[i] && Proche(Lire(image, x, y), fond, tolerance)) {
+			if (!vu[i] && IsNear(Read(image, x, y), background, tolerance)) {
 				vu[i] = 1;
-				pile.PushBack(static_cast<int32>(i));
+				stack.PushBack(static_cast<int32>(i));
 			}
 		};
 		for (int32 x = 0; x < w; ++x) {
-			graine(x, 0);
-			graine(x, h - 1);
+			seed(x, 0);
+			seed(x, h - 1);
 		}
 		for (int32 y = 0; y < h; ++y) {
-			graine(0, y);
-			graine(w - 1, y);
+			seed(0, y);
+			seed(w - 1, y);
 		}
-		int32 efface = 0;
-		while (pile.Size() > 0) {
-			const int32 i = pile[pile.Size() - 1];
-			pile.PopBack();
+		int32 erase = 0;
+		while (stack.Size() > 0) {
+			const int32 i = stack[stack.Size() - 1];
+			stack.PopBack();
 			const int32 x = i % w, y = i / w;
 			image.RowPtr(y)[x * 4 + 3] = 0;
-			++efface;
+			++erase;
 			if (x > 0) {
-				graine(x - 1, y);
+				seed(x - 1, y);
 			}
 			if (x + 1 < w) {
-				graine(x + 1, y);
+				seed(x + 1, y);
 			}
 			if (y > 0) {
-				graine(x, y - 1);
+				seed(x, y - 1);
 			}
 			if (y + 1 < h) {
-				graine(x, y + 1);
+				seed(x, y + 1);
 			}
 		}
-		return efface;
+		return erase;
 	}
 
 	// -------------------------------------------------------------------------
-	void NkImagePalette::Spans(const NkImage &image, const math::NkColor &fond, int32 tolerance, NkImageAxis axe,
-							   NkVector<NkImageSpan> &sortie, int32 ecartMin, int32 tailleMin,
+	void NkImagePalette::Spans(const NkImage &image, const math::NkColor &background, int32 tolerance, NkImageAxis axis,
+							   NkVector<NkImageSpan> &output, int32 gapMin, int32 sizeMin,
 							   const math::NkIntRect *zone) {
-		sortie.Clear();
-		if (!Valide(image)) {
+		output.Clear();
+		if (!IsValid(image)) {
 			return;
 		}
 		int32 x0 = 0, y0 = 0, x1 = image.Width(), y1 = image.Height();
@@ -294,38 +294,38 @@ namespace nkentseu {
 			x1 = (zone->left + zone->width < x1) ? zone->left + zone->width : x1;
 			y1 = (zone->top + zone->height < y1) ? zone->top + zone->height : y1;
 		}
-		const bool lignes = (axe == NkImageAxis::NK_ROWS);
-		const int32 a0 = lignes ? y0 : x0, a1 = lignes ? y1 : x1; // axe balayé
-		const int32 b0 = lignes ? x0 : y0, b1 = lignes ? x1 : y1; // axe projeté
+		const bool lines = (axis == NkImageAxis::NK_ImageAxis_Rows);
+		const int32 a0 = lines ? y0 : x0, a1 = lines ? y1 : x1; // axe balayé
+		const int32 b0 = lines ? x0 : y0, b1 = lines ? x1 : y1; // axe projeté
 
 		// Pour chaque indice de l'axe : occupé ou non.
-		int32 debut = -1, dernierOccupe = -1;
-		auto ferme = [&](int32 finExclu) {
-			if (debut >= 0 && finExclu - debut >= tailleMin) {
+		int32 start = -1, lastOccupied = -1;
+		auto closed = [&](int32 endExclusive) {
+			if (start >= 0 && endExclusive - start >= sizeMin) {
 				NkImageSpan s;
-				s.debut = debut;
-				s.fin = finExclu;
-				sortie.PushBack(s);
+				s.start = start;
+				s.end = endExclusive;
+				output.PushBack(s);
 			}
-			debut = -1;
+			start = -1;
 		};
 		for (int32 a = a0; a < a1; ++a) {
-			bool occupe = false;
-			for (int32 b = b0; b < b1 && !occupe; ++b) {
-				const Rgba p = lignes ? Lire(image, b, a) : Lire(image, a, b);
-				occupe = (p.a >= 128) && !Proche(p, fond, tolerance);
+			bool occupied = false;
+			for (int32 b = b0; b < b1 && !occupied; ++b) {
+				const Rgba p = lines ? Read(image, b, a) : Read(image, a, b);
+				occupied = (p.a >= 128) && !IsNear(p, background, tolerance);
 			}
-			if (occupe) {
-				if (debut < 0) {
-					debut = a;
+			if (occupied) {
+				if (start < 0) {
+					start = a;
 				}
-				dernierOccupe = a;
-			} else if (debut >= 0 && a - dernierOccupe >= ecartMin) {
-				ferme(dernierOccupe + 1); // l'écart atteint ecartMin : la bande s'arrête
+				lastOccupied = a;
+			} else if (start >= 0 && a - lastOccupied >= gapMin) {
+				closed(lastOccupied + 1); // l'écart atteint gapMin : la bande s'arrête
 			}
 		}
-		if (debut >= 0) {
-			ferme(dernierOccupe + 1);
+		if (start >= 0) {
+			closed(lastOccupied + 1);
 		}
 	}
 

@@ -51,9 +51,11 @@ namespace nkentseu {
             void Init(const nkft_uint8* data, nkft_size size) {
                 ptr=data; end=data+size; buf=0; bits=0;
             }
+
             void Fill() {
                 while (bits<=24 && ptr<end) { buf|=(nkft_uint32)(*ptr++)<<bits; bits+=8; }
             }
+
             nkft_uint32 Peek(nkft_int32 n) { Fill(); return buf&((1u<<n)-1); }
             void Consume(nkft_int32 n) { buf>>=n; bits-=n; }
             nkft_uint32 Read(nkft_int32 n) { nkft_uint32 v=Peek(n); Consume(n); return v; }
@@ -94,12 +96,14 @@ namespace nkentseu {
                 nkft_uint32 idx=br.buf&511;
                 nkft_int16 v=lookup[idx];
                 if (v>=0) { br.Consume(v>>9); return v&511; }
+
                 // Table lente
                 for (nkft_int32 i=0;i<slowCount;++i) {
                     nkft_uint32 rev=0,c=slow[i].code;
                     for (nkft_int32 b=0;b<slow[i].len;++b) rev=(rev<<1)|(c>>b&1);
                     if ((br.buf&((1u<<slow[i].len)-1))==rev) { br.Consume(slow[i].len); return slow[i].sym; }
                 }
+
                 return -1;
             }
         };
@@ -153,8 +157,10 @@ namespace nkentseu {
                             else if (s==17) { nkft_int32 rep=(nkft_int32)br.Read(3)+3; while(rep--&&i<hlit+hdist) lens[i++]=0; }
                             else            { nkft_int32 rep=(nkft_int32)br.Read(7)+11; while(rep--&&i<hlit+hdist) lens[i++]=0; }
                         }
+
                         lit.Build(lens,hlit); dist.Build(lens+hlit,hdist);
                     }
+
                     // Décodage LZ77
                     while (true) {
                         nkft_int32 sym=lit.Decode(br);
@@ -174,6 +180,7 @@ namespace nkentseu {
                     }
                 } else break; // type 3 = erreur
             }
+
             return (nkft_uint32)(outPtr-out);
         }
 
@@ -20262,14 +20269,14 @@ namespace nkentseu {
 #include "NKFont/Embedded/DejaVuSansMono_data.h"   // donnees DejaVu Sans Mono (monospace + Unicode large)
 #include "NKFont/Embedded/Inter_data.h"             // donnees Inter (interface proportionnelle, OFL)
 
-    static const NkEmbeddedFontData sRegistry[(nkft_uint32)NkEmbeddedFontId::Count] = {
+    static const NkEmbeddedFontData sRegistry[(nkft_uint32)NkEmbeddedFontId::NK_EmbeddedFontId_Count] = {
         // ProggyClean — bitmap 13px
         {
             "ProggyClean",
             sProggyCleanCompressedData,
             sProggyCleanCompressedSize,
             sProggyCleanOriginalSize,
-            NkFontKind::Bitmap,
+            NkFontKind::NK_FontKind_Bitmap,
             13.f,
             "MIT License"
         },
@@ -20280,7 +20287,7 @@ namespace nkentseu {
             sProggyTinyCompressedData,
             sProggyTinyCompressedSize,
             sProggyTinyOriginalSize,
-            NkFontKind::Bitmap,
+            NkFontKind::NK_FontKind_Bitmap,
             10.f,
             "MIT License"
         },
@@ -20291,7 +20298,7 @@ namespace nkentseu {
             sDroidSansCompressedData,
             sDroidSansCompressedSize,
             sDroidSansOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "Apache 2.0"
         },
@@ -20302,7 +20309,7 @@ namespace nkentseu {
             sKarlaRegularCompressedData,
             sKarlaRegularCompressedSize,
             sKarlaRegularOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "OFL 1.1"
         },
@@ -20313,7 +20320,7 @@ namespace nkentseu {
             sRobotoRegularCompressedData,
             sRobotoRegularCompressedSize,
             sRobotoRegularOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "Apache 2.0"
         },
@@ -20324,7 +20331,7 @@ namespace nkentseu {
             sCousineRegularCompressedData,
             sCousineRegularCompressedSize,
             sCousineRegularOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "Apache 2.0"
         },
@@ -20335,7 +20342,7 @@ namespace nkentseu {
             sSourceCodeProRegularCompressedData,
             sSourceCodeProRegularCompressedSize,
             sSourceCodeProRegularOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "OFL 1.1"
         },
@@ -20346,7 +20353,7 @@ namespace nkentseu {
             sDroidSerifCompressedData,
             sDroidSerifCompressedSize,
             sDroidSerifOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             12.f,
             "Apache 2.0"
         },
@@ -20357,7 +20364,7 @@ namespace nkentseu {
             sDejaVuSansMonoCompressedData,
             sDejaVuSansMonoCompressedSize,
             sDejaVuSansMonoOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             0.f,
             "Bitstream Vera / Public Domain"
         },
@@ -20367,7 +20374,7 @@ namespace nkentseu {
             sInterCompressedData,
             sInterCompressedSize,
             sInterOriginalSize,
-            NkFontKind::Vector,
+            NkFontKind::NK_FontKind_Vector,
             0.f,
             "SIL Open Font License 1.1"
         },
@@ -20378,7 +20385,7 @@ namespace nkentseu {
     // ============================================================
 
     bool NkFontEmbedded::IsAvailable(NkEmbeddedFontId id) {
-        if (id >= NkEmbeddedFontId::Count) return false;
+        if (id >= NkEmbeddedFontId::NK_EmbeddedFontId_Count) return false;
         const auto& entry = sRegistry[(nkft_uint32)id];
         return entry.compressedData != nullptr
             && entry.compressedSize > 0
@@ -20386,19 +20393,19 @@ namespace nkentseu {
     }
 
     const NkEmbeddedFontData* NkFontEmbedded::GetData(NkEmbeddedFontId id) {
-        if (id >= NkEmbeddedFontId::Count) return nullptr;
+        if (id >= NkEmbeddedFontId::NK_EmbeddedFontId_Count) return nullptr;
         const auto& entry = sRegistry[(nkft_uint32)id];
         if (!entry.compressedData || entry.compressedSize == 0) return nullptr;
         return &entry;
     }
 
     const char* NkFontEmbedded::GetName(NkEmbeddedFontId id) {
-        if (id >= NkEmbeddedFontId::Count) return "Unknown";
+        if (id >= NkEmbeddedFontId::NK_EmbeddedFontId_Count) return "Unknown";
         return sRegistry[(nkft_uint32)id].name;
     }
 
     const NkEmbeddedFontData* NkFontEmbedded::GetAll(nkft_int32* outCount) {
-        if (outCount) *outCount = (nkft_int32)NkEmbeddedFontId::Count;
+        if (outCount) *outCount = (nkft_int32)NkEmbeddedFontId::NK_EmbeddedFontId_Count;
         return sRegistry;
     }
 
@@ -20423,6 +20430,7 @@ namespace nkentseu {
             nkentseu::memory::NkFree(out);
             return nullptr;
         }
+
         return out;
     }
 
@@ -20462,10 +20470,12 @@ namespace nkentseu {
         // Détecte le profil depuis les données décompressées
         NkFontProfile profile = NkFontDetector::AnalyzeBuffer(ttfData, data.originalSize);
         NkFontDetector::ApplyOptimalConfig(profile, sizePx, &cfg);
+
         // (19/11/2026) une face demandee « sous le pixel » garde SON sur-echantillonnage (il fixe le pas de position)
-        if (baseCfg && baseCfg->sousPixelH && baseCfg->oversampleH > 1) cfg.oversampleH = baseCfg->oversampleH;
+        if (baseCfg && baseCfg->subpixelH && baseCfg->oversampleH > 1) cfg.oversampleH = baseCfg->oversampleH;
+
         // (27/11/2026, scripts-22) une face demandee NETTE garde un texel par pixel
-        else if (baseCfg && baseCfg->nette) cfg.oversampleH = 1;
+        else if (baseCfg && baseCfg->sharp) cfg.oversampleH = 1;
         cfg.glyphRanges = cfg.glyphRanges ? cfg.glyphRanges : NkFontAtlas::GetGlyphRangesDefault();
 
         // Ajoute à l'atlas (l'atlas prend possession des données)
@@ -20481,7 +20491,7 @@ namespace nkentseu {
     }
 
     NkFont* NkFontEmbedded::AddDefaultFont(NkFontAtlas& atlas, const NkFontConfig* cfg) {
-        return AddToAtlas(atlas, NkEmbeddedFontId::Default, 13.f, cfg);
+        return AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_Default, 13.f, cfg);
     }
 
     // ============================================================
@@ -20529,6 +20539,7 @@ namespace nkentseu {
             fprintf(out, "0x%02X,", data[i]);
             if (i % 16 == 15 || i == sz - 1) fprintf(out, "\n");
         }
+
         fprintf(out, "};\n");
 
         fclose(out);

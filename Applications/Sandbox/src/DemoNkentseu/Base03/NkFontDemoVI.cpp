@@ -839,7 +839,7 @@ int nkmain(const NkEntryState &state) {
 
 		// HUD 2D
 		const char *modeStr = fr->isSDF ? "SDF (net a toute taille)" : "Normal (bitmap atlas)";
-		const char *kindStr = (fr->profile.kind == NkFontKind::Bitmap) ? "Bitmap" : "Vectorielle TTF";
+		const char *kindStr = (fr->profile.kind == NkFontKind::NK_FontKind_Bitmap) ? "Bitmap" : "Vectorielle TTF";
 		float lineH = fr->fontRef ? fr->fontRef->lineAdvance * textScale : 20.f;
 		float sdfSmooth = fr->isSDF ? 0.2f / (targetSize * textScale) : 0.f;
 

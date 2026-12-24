@@ -89,9 +89,9 @@ namespace nkentseu {
 		if (channels == 0)
 			return NkImage();
 
-		const NkImagePixelFormat fmt = (channels == 1)	 ? NkImagePixelFormat::NK_GRAY8
-									   : (channels == 3) ? NkImagePixelFormat::NK_RGB24
-														 : NkImagePixelFormat::NK_RGBA32;
+		const NkImagePixelFormat fmt = (channels == 1)	 ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_8
+									   : (channels == 3) ? NkImagePixelFormat::NK_ImagePixelFormat_RGB24
+														 : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 
 		NkImage img = NkImage::Alloc(width, height, fmt);
 		if (!img.IsValid())

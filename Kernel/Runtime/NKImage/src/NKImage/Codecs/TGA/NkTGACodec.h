@@ -16,10 +16,28 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Codec TGA (Truevision) : décodage et encodage en mémoire.
+	 *
+	 * Fonctions statiques sans état partagé : plusieurs fils peuvent les appeler en même temps.
+	 */
 	class NKENTSEU_IMAGE_API NkTGACodec {
 		public:
-			/** Décode un TGA. Rend l'image PAR VALEUR ; image INVALIDE si échec. */
+			/**
+			 * @brief Décode un TGA. Rend l'image PAR VALEUR ; image INVALIDE si échec.
+			 * @param data Contenu complet du fichier TGA, lu pendant l'appel seulement.
+			 * @param size Taille de `data` en octets.
+			 * @return L'image décodée, ou une image INVALIDE.
+			 */
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
+			/**
+			 * @brief Encode une image en TGA non compressé : niveaux de gris (type 3, 8 bits) pour une image à un canal,
+			 * couleurs vraies (type 2, 24 ou 32 bits) sinon.
+			 * @param img Image à encoder.
+			 * @param out Reçoit le tampon alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
+			 * @param outSize Reçoit la taille du tampon en octets.
+			 * @return true si l'encodage a réussi.
+			 */
 			static bool Encode(const NkImage &img, uint8 *&out, usize &outSize) noexcept;
 	};
 

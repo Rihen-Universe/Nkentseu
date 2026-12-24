@@ -1,0 +1,17 @@
+module	kind	old_name	new_name	scope	note
+NKFont	enumerator	nkentseu::NkFontKind::Unknown	NK_FontKind_Unknown		nom affiché par GetName (chaîne inchangée) ; aucune lecture ne le convertit en valeur
+NKFont	enumerator	nkentseu::NkFontKind::Bitmap	NK_FontKind_Bitmap		
+NKFont	enumerator	nkentseu::NkFontKind::Vector	NK_FontKind_Vector		
+NKFont	enumerator	nkentseu::NkFontKind::VectorCFF	NK_FontKind_Vector_CFF		CFF est un sigle (nk_enum_values 14ca12681) ; appliqué en deux passages, voir rename_NKFont_enum_2.tsv
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::ProggyClean	NK_EmbeddedFontId_Proggy_Clean		nom affiché par GetName (chaîne inchangée) ; aucune lecture ne le convertit en valeur
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::ProggyTiny	NK_EmbeddedFontId_Proggy_Tiny		nom affiché par GetName (chaîne inchangée) ; aucune lecture ne le convertit en valeur
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::DroidSans	NK_EmbeddedFontId_Droid_Sans		nom affiché par GetName (chaîne inchangée) ; aucune lecture ne le convertit en valeur
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::Karla	NK_EmbeddedFontId_Karla		nom affiché par GetName (chaîne inchangée) ; aucune lecture ne le convertit en valeur
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::Roboto	NK_EmbeddedFontId_Roboto		nom affiché par GetName (chaîne inchangée) ; aucune lecture ne le convertit en valeur
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::Cousine	NK_EmbeddedFontId_Cousine		nom affiché par GetName (chaîne inchangée) ; aucune lecture ne le convertit en valeur
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::SourceCodePro	NK_EmbeddedFontId_Source_Code_Pro		nom affiché par GetName (chaîne inchangée) ; aucune lecture ne le convertit en valeur
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::DroidSerif	NK_EmbeddedFontId_Droid_Serif		nom affiché par GetName (chaîne inchangée) ; aucune lecture ne le convertit en valeur
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::DejaVuSansMono	NK_EmbeddedFontId_DejaVu_Sans_Mono		DejaVu d'un seul mot, appliqué en deux passages (rename_NKFont_enum_2.tsv) ; la chaîne "DejaVuSansMono" est un nom affiché (GetName), rien ne la relit
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::Inter	NK_EmbeddedFontId_Inter		nom affiché par GetName (chaîne inchangée) ; aucune lecture ne le convertit en valeur
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::Count	NK_EmbeddedFontId_Count		
+NKFont	enumerator	nkentseu::NkEmbeddedFontId::Default	NK_EmbeddedFontId_Default		

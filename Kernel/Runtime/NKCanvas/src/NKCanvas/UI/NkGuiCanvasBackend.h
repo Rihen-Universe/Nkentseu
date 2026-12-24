@@ -69,7 +69,7 @@ namespace nkentseu {
 			if (g.wp < 0 || w != g.wp || h != g.hp) {
 				return false;
 			}
-			// x : la face convertie n'est pas calee en points (sousPixelH), x0 = plume + x0p / k exactement.
+			// x : la face convertie n'est pas calee en points (subpixelH), x0 = plume + x0p / k exactement.
 			X0 = NkEchelleArrondi(x0 * k);
 			// y : AddText a pose y0 = cale(ligne de base) + ig, ig entier : la ligne de base calee est y0 - ig.
 			Y0 = NkEchelleArrondi((y0 - g.ig) * k + g.y0p);
@@ -159,7 +159,7 @@ namespace nkentseu {
 			face.lineAdvance *= ik;
 			face.fallbackAdvanceX *= ik;
 			// AddText ne cale plus x en points (il le ferait sur une grille de 1/k pixel) : le dorsal le cale au pixel.
-			face.config.sousPixelH = true;
+			face.config.subpixelH = true;
 			t.face = &face;
 			t.k = k;
 			t.tailleLogique = face.fontSize;

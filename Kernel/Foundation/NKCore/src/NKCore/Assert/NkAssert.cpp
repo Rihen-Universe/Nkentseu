@@ -87,7 +87,7 @@ namespace nkentseu {
 	/**
 	 * @brief Callback par défaut avec comportement adaptatif debug/release
 	 * @param info Référence const vers les informations de l'assertion échouée
-	 * @return NK_BREAK en debug, NK_ABORT en release
+	 * @return NK_AssertAction_Break en debug, NK_AssertAction_Abort en release
 	 *
 	 * @note
 	 *   - Affiche les détails de l'assertion sur stderr pour diagnostic
@@ -95,7 +95,7 @@ namespace nkentseu {
 	 *   - Le comportement exact dépend de la définition de NK_DEBUG
 	 *
 	 * @warning
-	 *   En mode release, retourne NK_ABORT qui mènera à ::abort() :
+	 *   En mode release, retourne NK_AssertAction_Abort qui mènera à ::abort() :
 	 *   assurer que les ressources critiques sont libérées via RAII
 	 *   avant que les assertions ne puissent échouer.
 	 */
@@ -120,10 +120,10 @@ namespace nkentseu {
 // Décision selon le mode de build
 #if defined(NK_DEBUG)
 		// Mode debug : breakpoint pour inspection interactive au debugger
-		return NkAssertAction::NK_BREAK;
+		return NkAssertAction::NK_AssertAction_Break;
 #else
 		// Mode release : abort pour éviter propagation d'état corrompu
-		return NkAssertAction::NK_ABORT;
+		return NkAssertAction::NK_AssertAction_Abort;
 #endif
 	}
 

@@ -7,7 +7,7 @@
 // Intégration dans NkFontEmbedded.cpp :
 //   #include "Inter_data.h"
 //   { "Inter", sInterCompressedData, sInterCompressedSize,
-//     sInterOriginalSize, NkFontKind::Vector, 0.f, "License" },
+//     sInterOriginalSize, NkFontKind::NK_FontKind_Vector, 0.f, "License" },
 
 #pragma once
 #ifndef NK_NKFONT_EMBEDDED_INTER_DATA_H

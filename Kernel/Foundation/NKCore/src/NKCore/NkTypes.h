@@ -182,22 +182,22 @@ namespace nkentseu {
 			 * @ingroup PrimitiveTypes
 			 */
 			enum Value : uint8 {
-				_0 = 0x0,
-				_1 = 0x1,
-				_2 = 0x2,
-				_3 = 0x3,
-				_4 = 0x4,
-				_5 = 0x5,
-				_6 = 0x6,
-				_7 = 0x7,
-				_8 = 0x8,
-				_9 = 0x9,
-				_a = 0xA,
-				_b = 0xB,
-				_c = 0xC,
-				_d = 0xD,
-				_e = 0xE,
-				_f = 0xF
+				NK_Byte_0 = 0x0,
+				NK_Byte_1 = 0x1,
+				NK_Byte_2 = 0x2,
+				NK_Byte_3 = 0x3,
+				NK_Byte_4 = 0x4,
+				NK_Byte_5 = 0x5,
+				NK_Byte_6 = 0x6,
+				NK_Byte_7 = 0x7,
+				NK_Byte_8 = 0x8,
+				NK_Byte_9 = 0x9,
+				NK_Byte_A = 0xA,
+				NK_Byte_B = 0xB,
+				NK_Byte_C = 0xC,
+				NK_Byte_D = 0xD,
+				NK_Byte_E = 0xE,
+				NK_Byte_F = 0xF
 			};
 
 			/** @brief Valeur brute stockée */

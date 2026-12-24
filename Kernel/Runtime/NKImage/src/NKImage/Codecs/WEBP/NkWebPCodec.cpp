@@ -5,7 +5,7 @@
  * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @License Proprietary - All Rights Reserved (see LICENSE)
  *
- * (12/12/2026) La LECTURE vit dans NkWebPDecodeur.cpp. L'ancienne lisait un dialecte à
+ * (12/12/2026) La LECTURE vit dans NkWebPDecoder.cpp. L'ancienne lisait un dialecte à
  * elle (le cache de couleurs après les codes, un alphabet vert de 256 au lieu de 280) :
  * elle ne relisait que nos propres fichiers, refusait ceux du monde, et refusait tout
  * WebP avec pertes. Elle est gardée à côté, hors construction :
@@ -15,7 +15,7 @@
  * voir « (12/12/2026) » plus bas.
  */
 #include "NKImage/Codecs/WEBP/NkWebPCodec.h"
-#include "NKImage/Codecs/WEBP/NkWebPDecodeur.h"
+#include "NKImage/Codecs/WEBP/NkWebPDecoder.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKMemory/NkFunction.h"
 
@@ -23,7 +23,7 @@ namespace nkentseu {
 	using namespace nkentseu::memory;
 
 	NkImage NkWebPCodec::Decode(const uint8 *data, usize size) noexcept {
-		return webp::NkWebPLire(data, size);
+		return webp::NkWebPRead(data, size);
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
@@ -53,12 +53,12 @@ namespace nkentseu {
 	// ─────────────────────────────────────────────────────────────────────────────
 	//  BUG C CORRIGÉ : BuildCanonicalHuff — algorithme de Huffman standard
 	//  Produit des longueurs de code garantissant un arbre complet (Kraft = 1)
-	//  Longueurs bornées à `longueurMax` : 15 pour les pixels, 7 pour le code des
+	//  Longueurs bornées à `maxLength` : 15 pour les pixels, 7 pour le code des
 	//  longueurs (elles s'écrivent sur trois bits).
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	void NkWebPCodec::BuildCanonicalHuff(const uint32 *freqs, int32 n, uint8 *lens,
-										 int32 longueurMax) noexcept {
+										 int32 maxLength) noexcept {
 		NkSet(lens, 0, usize(n));
 		if (n <= 0)
 			return;
@@ -160,7 +160,7 @@ namespace nkentseu {
 
 		// Longueurs BRUTES (profondeur dans l'arbre) → histogramme.
 		const int32 root = totalNodes - 1;
-		const int32 kMaxLen = longueurMax;
+		const int32 kMaxLen = maxLength;
 		uint32 blCount[64] = {};
 		int32 rawMax = 0;
 		for (int32 i = 0; i < nSym; ++i) {
@@ -264,9 +264,9 @@ namespace nkentseu {
 
 		uint8 clLens[19] = {};
 		BuildCanonicalHuff(clFreq, 19, clLens, 7);
-		int32 nbLongueurs = 0;
+		int32 nbLengths = 0;
 		for (int32 i = 0; i < 19; ++i)
-			nbLongueurs += clLens[i] ? 1 : 0;
+			nbLengths += clLens[i] ? 1 : 0;
 
 		// Écrit le nombre de CL codes actifs (4..19)
 		int32 numCL = 19;
@@ -307,7 +307,7 @@ namespace nkentseu {
 			const uint8 cl = codeLens[i];
 			const int32 l = clLens[cl];
 			// (12/12/2026) Un code à un seul symbole ne coûte AUCUN bit à la lecture.
-			if (nbLongueurs > 1)
+			if (nbLengths > 1)
 				bw.WriteBits(clCodes[cl], l);
 		}
 	}
@@ -427,14 +427,14 @@ namespace nkentseu {
 
 		// (12/12/2026) Un canal d'une seule valeur (l'alpha d'une image opaque) ne coûte aucun
 		// bit : en écrire un par pixel décalait toute la suite.
-		auto nombre = [](const uint8 *ls, int32 n) {
+		auto count = [](const uint8 *ls, int32 n) {
 			int32 k = 0;
 			for (int32 i = 0; i < n; ++i)
 				k += ls[i] ? 1 : 0;
 			return k;
 		};
-		const bool ecrireG = nombre(lG, 280) > 1, ecrireR = nombre(lR, 256) > 1;
-		const bool ecrireB = nombre(lB, 256) > 1, ecrireA = nombre(lA, 256) > 1;
+		const bool writeG = count(lG, 280) > 1, writeR = count(lR, 256) > 1;
+		const bool writeB = count(lB, 256) > 1, writeA = count(lA, 256) > 1;
 
 		// Encode les pixels (mode littéral uniquement)
 		for (int32 i = 0; i < total; ++i) {
@@ -442,13 +442,13 @@ namespace nkentseu {
 			const uint8 r = (argb[i] >> 16) & 0xFF;
 			const uint8 b = argb[i] & 0xFF;
 			const uint8 a = argb[i] >> 24;
-			if (ecrireG)
+			if (writeG)
 				bw.WriteBits(cG[g], int32(lG[g]));
-			if (ecrireR)
+			if (writeR)
 				bw.WriteBits(cR[r], int32(lR[r]));
-			if (ecrireB)
+			if (writeB)
 				bw.WriteBits(cB[b], int32(lB[b]));
-			if (ecrireA)
+			if (writeA)
 				bw.WriteBits(cA[a], int32(lA[a]));
 		}
 		bw.Flush();
@@ -471,7 +471,7 @@ namespace nkentseu {
 		const NkImage *src = &img;
 		NkImage conv;
 		if (img.Channels() != 3 && img.Channels() != 4) {
-			conv = img.Convert(NkImagePixelFormat::NK_RGBA32);
+			conv = img.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!conv.IsValid())
 				return false;
 			src = &conv;

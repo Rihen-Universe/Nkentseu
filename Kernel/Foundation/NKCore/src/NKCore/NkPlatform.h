@@ -172,14 +172,14 @@ namespace nkentseu {
 		 *
 		 * @note
 		 *   - Toutes les enum sont basées sur nk_uint8 pour compacité
-		 *   - NK_UNKNOWN = 0 permet l'initialisation par défaut sécurisée
+		 *   - La valeur « Unknown » (ou « None ») vaut 0 : elle permet l'initialisation par défaut sécurisée
 		 *   - Les valeurs sont stables pour sérialisation/configuration
 		 *
 		 * @example
 		 * @code
 		 * // Vérification de plateforme pour code spécifique
 		 * auto platform = nkentseu::platform::NkGetPlatformInfo()->platform;
-		 * if (platform == nkentseu::platform::NkPlatformType::NK_WINDOWS) {
+		 * if (platform == nkentseu::platform::NkPlatformType::NK_PlatformType_Windows) {
 		 *     // Code Windows-specific
 		 * }
 		 *
@@ -210,29 +210,29 @@ namespace nkentseu {
 		 *
 		 * @note
 		 *   - Les variantes BSD sont listées séparément pour précision
-		 *   - NK_WSL permet de détecter Windows Subsystem for Linux
-		 *   - NK_EMSCRIPTEN couvre WebAssembly/Emscripten
+		 *   - NK_PlatformType_Wsl permet de détecter Windows Subsystem for Linux
+		 *   - NK_PlatformType_Emscripten couvre WebAssembly/Emscripten
 		 */
 		enum class NkPlatformType : nk_uint8 {
-			NK_UNKNOWN = 0,		///< Plateforme non reconnue
-			NK_WINDOWS,			///< Windows (NT kernel)
-			NK_LINUX,			///< Linux (glibc/musl)
-			NK_BSD,				///< BSD générique (fallback)
-			NK_MACOS,			///< macOS (Darwin)
-			NK_IOS,				///< iOS (Apple mobile)
-			NK_ANDROID,			///< Android (Linux-based)
-			NK_HARMONYOS,		///< HarmonyOS (Huawei)
-			NK_NINTENDO_SWITCH, ///< Nintendo Switch
-			NK_NINTENDO_DS,		///< Nintendo DS/3DS family
-			NK_PSP,				///< PlayStation Portable
-			NK_EMSCRIPTEN,		///< WebAssembly via Emscripten
-			NK_WSL,				///< Windows Subsystem for Linux
-			NK_WATCHOS,			///< watchOS (Apple wearable)
-			NK_TVOS,			///< tvOS (Apple TV)
-			NK_FREEBSD,			///< FreeBSD
-			NK_NETBSD,			///< NetBSD
-			NK_OPENBSD,			///< OpenBSD
-			NK_DRAGONFLYBSD		///< DragonFly BSD
+			NK_PlatformType_Unknown = 0,		///< Plateforme non reconnue
+			NK_PlatformType_Windows,			///< Windows (NT kernel)
+			NK_PlatformType_Linux,			///< Linux (glibc/musl)
+			NK_PlatformType_Bsd,				///< BSD générique (fallback)
+			NK_PlatformType_macOS,			///< macOS (Darwin)
+			NK_PlatformType_iOS,				///< iOS (Apple mobile)
+			NK_PlatformType_Android,			///< Android (Linux-based)
+			NK_PlatformType_Harmonyos,		///< HarmonyOS (Huawei)
+			NK_PlatformType_Nintendo_Switch, ///< Nintendo Switch
+			NK_PlatformType_Nintendo_Ds,		///< Nintendo DS/3DS family
+			NK_PlatformType_Psp,				///< PlayStation Portable
+			NK_PlatformType_Emscripten,		///< WebAssembly via Emscripten
+			NK_PlatformType_Wsl,				///< Windows Subsystem for Linux
+			NK_PlatformType_watchOS,			///< watchOS (Apple wearable)
+			NK_PlatformType_tvOS,			///< tvOS (Apple TV)
+			NK_PlatformType_Freebsd,			///< FreeBSD
+			NK_PlatformType_Netbsd,			///< NetBSD
+			NK_PlatformType_Openbsd,			///< OpenBSD
+			NK_PlatformType_Dragonflybsd		///< DragonFly BSD
 		};
 
 		/**
@@ -245,23 +245,23 @@ namespace nkentseu {
 		 * l'adaptation des algorithmes.
 		 *
 		 * @note
-		 *   - NK_X86 = 32-bit x86, NK_X64 = 64-bit x86-64
-		 *   - NK_ARM32/NK_ARM64 couvrent les variantes ARMv7/AArch64
-		 *   - NK_WASM pour WebAssembly (architecture virtuelle)
+		 *   - NK_ArchitectureType_X86 = 32-bit x86, NK_ArchitectureType_X64 = 64-bit x86-64
+		 *   - NK_ArchitectureType_ARM32/NK_ArchitectureType_ARM64 couvrent les variantes ARMv7/AArch64
+		 *   - NK_ArchitectureType_WASM pour WebAssembly (architecture virtuelle)
 		 */
 		enum class NkArchitectureType : nk_uint8 {
-			NK_UNKNOWN = 0, ///< Architecture non reconnue
-			NK_X86,			///< x86 32-bit (IA-32)
-			NK_X64,			///< x86-64 64-bit (AMD64/Intel 64)
-			NK_ARM32,		///< ARM 32-bit (ARMv7, etc.)
-			NK_ARM64,		///< ARM 64-bit (AArch64)
-			NK_MIPS,		///< MIPS (embarqué/legacy)
-			NK_RISCV32,		///< RISC-V 32-bit
-			NK_RISCV64,		///< RISC-V 64-bit
-			NK_PPC32,		///< PowerPC 32-bit
-			NK_PPC64,		///< PowerPC 64-bit
-			NK_WASM,		///< WebAssembly (virtuel)
-			NK_ARM9			///< ARM9 (legacy embarqué)
+			NK_ArchitectureType_Unknown = 0, ///< Architecture non reconnue
+			NK_ArchitectureType_X86,			///< x86 32-bit (IA-32)
+			NK_ArchitectureType_X64,			///< x86-64 64-bit (AMD64/Intel 64)
+			NK_ArchitectureType_ARM32,		///< ARM 32-bit (ARMv7, etc.)
+			NK_ArchitectureType_ARM64,		///< ARM 64-bit (AArch64)
+			NK_ArchitectureType_Mips,		///< MIPS (embarqué/legacy)
+			NK_ArchitectureType_Riscv_32,		///< RISC-V 32-bit
+			NK_ArchitectureType_Riscv_64,		///< RISC-V 64-bit
+			NK_ArchitectureType_Ppc_32,		///< PowerPC 32-bit
+			NK_ArchitectureType_Ppc_64,		///< PowerPC 64-bit
+			NK_ArchitectureType_WASM,		///< WebAssembly (virtuel)
+			NK_ArchitectureType_ARM9			///< ARM9 (legacy embarqué)
 		};
 
 		/**
@@ -273,19 +273,19 @@ namespace nkentseu {
 		 * l'intégration graphique et la gestion des événements.
 		 *
 		 * @note
-		 *   - NK_NONE : environnement headless ou console
-		 *   - NK_COCOA : système natif macOS (AppKit)
-		 *   - NK_XCB/XLIB : variantes de l'API X11
+		 *   - NK_DisplayType_None : environnement headless ou console
+		 *   - NK_DisplayType_Cocoa : système natif macOS (AppKit)
+		 *   - NK_DisplayType_XCB/NK_DisplayType_Xlib : variantes de l'API X11
 		 */
 		enum class NkDisplayType : nk_uint8 {
-			NK_NONE = 0,   ///< Pas de système d'affichage (headless)
-			NK_WIN32,	   ///< Win32 API (Windows)
-			NK_COCOA,	   ///< Cocoa/AppKit (macOS)
-			NK_ANDROID,	   ///< Android Surface/WindowManager
-			NK_HARMONY_OS, ///< HarmonyOS windowing
-			NK_WAYLAND,	   ///< Wayland (Linux moderne)
-			NK_XCB,		   ///< XCB (X11 low-level)
-			NK_XLIB		   ///< Xlib (X11 traditional)
+			NK_DisplayType_None = 0,   ///< Pas de système d'affichage (headless)
+			NK_DisplayType_Win_32,	   ///< Win32 API (Windows)
+			NK_DisplayType_Cocoa,	   ///< Cocoa/AppKit (macOS)
+			NK_DisplayType_Android,	   ///< Android Surface/WindowManager
+			NK_DisplayType_Harmony_OS, ///< HarmonyOS windowing
+			NK_DisplayType_Wayland,	   ///< Wayland (Linux moderne)
+			NK_DisplayType_XCB,		   ///< XCB (X11 low-level)
+			NK_DisplayType_Xlib		   ///< Xlib (X11 traditional)
 		};
 
 		/**
@@ -297,17 +297,17 @@ namespace nkentseu {
 		 * Utilisé pour le routing vers l'implémentation appropriée.
 		 *
 		 * @note
-		 *   - NK_NONE : mode software ou non-initialisé
-		 *   - NK_SOFTWARE : rasterisation logicielle (fallback)
+		 *   - NK_GraphicsAPI_None : mode software ou non-initialisé
+		 *   - NK_GraphicsAPI_Software : rasterisation logicielle (fallback)
 		 *   - Les autres valeurs correspondent aux APIs hardware
 		 */
 		enum class NkGraphicsAPI : nk_uint8 {
-			NK_NONE = 0, ///< Aucune API graphique
-			NK_VULKAN,	 ///< Vulkan (cross-platform moderne)
-			NK_METAL,	 ///< Metal (Apple platforms)
-			NK_OPENGL,	 ///< OpenGL (legacy cross-platform)
-			NK_DIRECTX,	 ///< Direct3D (Windows/Xbox)
-			NK_SOFTWARE	 ///< Rasterisation logicielle
+			NK_GraphicsAPI_None = 0, ///< Aucune API graphique
+			NK_GraphicsAPI_Vulkan,	 ///< Vulkan (cross-platform moderne)
+			NK_GraphicsAPI_Metal,	 ///< Metal (Apple platforms)
+			NK_GraphicsAPI_OpenGL,	 ///< OpenGL (legacy cross-platform)
+			NK_GraphicsAPI_Directx,	 ///< Direct3D (Windows/Xbox)
+			NK_GraphicsAPI_Software	 ///< Rasterisation logicielle
 		};
 
 		/** @} */ // End of PlatformTypes

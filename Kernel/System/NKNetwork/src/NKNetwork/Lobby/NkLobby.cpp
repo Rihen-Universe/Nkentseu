@@ -57,15 +57,15 @@ namespace {
 	// Types de messages lobby pour communication peer-to-peer
 	// =====================================================================
 	enum class NkLobbyMessageType : uint8 {
-		NK_LOBBY_JOIN_REQUEST = 0,	/// Client → Host : demande de rejoindre
-		NK_LOBBY_JOIN_RESPONSE,		/// Host → Client : acceptation/refus
-		NK_LOBBY_PLAYER_INFO,		/// Broadcast : métadonnées d'un joueur
-		NK_LOBBY_READY_UPDATE,		/// Client → Host : changement état ready
-		NK_LOBBY_CONFIG_UPDATE,		/// Host → Clients : changement config session
-		NK_LOBBY_START_REQUEST,		/// Host → Clients : démarrage de partie
-		NK_LOBBY_CHAT_MESSAGE,		/// Broadcast : message de chat
-		NK_LOBBY_KICK_NOTIFICATION, /// Host → Client : notification d'expulsion
-		NK_LOBBY_END_NOTIFICATION	/// Host → Clients : fin de session
+		NK_LobbyMessageType_Join_Request = 0,	/// Client → Host : demande de rejoindre
+		NK_LobbyMessageType_Join_Response,		/// Host → Client : acceptation/refus
+		NK_LobbyMessageType_Player_Info,		/// Broadcast : métadonnées d'un joueur
+		NK_LobbyMessageType_Ready_Update,		/// Client → Host : changement état ready
+		NK_LobbyMessageType_Config_Update,		/// Host → Clients : changement config session
+		NK_LobbyMessageType_Start_Request,		/// Host → Clients : démarrage de partie
+		NK_LobbyMessageType_Chat_Message,		/// Broadcast : message de chat
+		NK_LobbyMessageType_Kick_Notification, /// Host → Client : notification d'expulsion
+		NK_LobbyMessageType_End_Notification	/// Host → Clients : fin de session
 	};
 
 	// =====================================================================
@@ -199,16 +199,16 @@ namespace nkentseu {
 			// Validation des paramètres
 			if (cfg.maxPlayers == 0 || cfg.maxPlayers > kMaxPlayers) {
 				NK_NET_LOG_ERROR("Create : maxPlayers invalide ({})", cfg.maxPlayers);
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			if (cfg.minPlayers > cfg.maxPlayers) {
 				NK_NET_LOG_ERROR("Create : minPlayers ({}) > maxPlayers ({})", cfg.minPlayers, cfg.maxPlayers);
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Initialisation de l'état
-			mState = NkSessionState::NK_SESSION_LOBBY;
+			mState = NkSessionState::NK_SessionState_Lobby;
 			mIsHost = true;
 			mConfig = cfg;
 			mPlayerCount = 0;
@@ -229,9 +229,9 @@ namespace nkentseu {
 
 			// Démarrage du serveur via ConnectionManager
 			const NkNetResult result = mConnMgr.StartServer(cfg.port, cfg.maxPlayers);
-			if (result != NkNetResult::NK_NET_OK) {
+			if (result != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Create : échec de démarrage du serveur sur port {}", cfg.port);
-				mState = NkSessionState::NK_SESSION_IDLE;
+				mState = NkSessionState::NK_SessionState_Idle;
 				return result;
 			}
 
@@ -248,25 +248,25 @@ namespace nkentseu {
 				onStateChanged(mState);
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSession::Join(const NkAddress &addr, const char *password) noexcept {
 			// Validation des paramètres
 			if (!addr.IsValid()) {
 				NK_NET_LOG_ERROR("Join : adresse serveur invalide");
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Initialisation de l'état client
-			mState = NkSessionState::NK_SESSION_IDLE;
+			mState = NkSessionState::NK_SessionState_Idle;
 			mIsHost = false;
 			mPlayerCount = 0;
 
 			// Envoi de la demande de join via ConnectionManager
 			// Note : en production, implémenter un handshake lobby spécifique
 			const NkNetResult result = mConnMgr.Connect(addr, 0);
-			if (result != NkNetResult::NK_NET_OK) {
+			if (result != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Join : échec de connexion à {}", addr.ToString().CStr());
 				return result;
 			}
@@ -277,7 +277,7 @@ namespace nkentseu {
 
 			// Passage à l'état Lobby après connexion réussie
 			// Note : en production, attendre la réponse JOIN_RESPONSE du serveur
-			mState = NkSessionState::NK_SESSION_LOBBY;
+			mState = NkSessionState::NK_SessionState_Lobby;
 
 			NK_NET_LOG_INFO("Rejoindre session : {}", addr.ToString().CStr());
 
@@ -286,7 +286,7 @@ namespace nkentseu {
 				onStateChanged(mState);
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		void NkSession::Leave() noexcept {
@@ -303,7 +303,7 @@ namespace nkentseu {
 			}
 
 			// Réinitialisation de l'état
-			mState = NkSessionState::NK_SESSION_IDLE;
+			mState = NkSessionState::NK_SessionState_Idle;
 			mPlayerCount = 0;
 			nkentseu::memory::NkZero(mPlayers, sizeof(mPlayers));
 
@@ -322,18 +322,18 @@ namespace nkentseu {
 			// Vérification des préconditions
 			if (!mIsHost) {
 				NK_NET_LOG_WARN("Start() appelé côté client — ignoré");
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
-			if (mState != NkSessionState::NK_SESSION_LOBBY) {
+			if (mState != NkSessionState::NK_SessionState_Lobby) {
 				NK_NET_LOG_WARN("Start() appelé en état {} — ignoré", NkSessionStateStr(mState));
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Vérification du nombre minimal de joueurs
 			if (mPlayerCount < mConfig.minPlayers) {
 				NK_NET_LOG_WARN("Start() : pas assez de joueurs ({}/{} requis)", mPlayerCount, mConfig.minPlayers);
-				return NkNetResult::NK_NET_NOT_CONNECTED;
+				return NkNetResult::NK_NetResult_Not_Connected;
 			}
 
 			// Vérification que tous les joueurs sont prêts
@@ -346,14 +346,14 @@ namespace nkentseu {
 
 			if (readyCount < mPlayerCount) {
 				NK_NET_LOG_WARN("Start() : pas tous les joueurs prêts ({}/{})", readyCount, mPlayerCount);
-				return NkNetResult::NK_NET_NOT_CONNECTED;
+				return NkNetResult::NK_NetResult_Not_Connected;
 			}
 
 			// Transition vers Loading
-			mState = NkSessionState::NK_SESSION_LOADING;
+			mState = NkSessionState::NK_SessionState_Loading;
 
 			// Broadcast du message de démarrage à tous les clients
-			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LOBBY_START_REQUEST), nullptr, 0);
+			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LobbyMessageType_Start_Request), nullptr, 0);
 
 			NK_NET_LOG_INFO("Session démarrée : {} joueurs, map {}", mPlayerCount, mConfig.mapName);
 
@@ -364,21 +364,21 @@ namespace nkentseu {
 
 			// Transition automatique vers InProgress après un délai simulé
 			// Note : en production, attendre que tous les clients aient chargé la map
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		void NkSession::End() noexcept {
 			// Vérification de l'état
-			if (mState != NkSessionState::NK_SESSION_IN_PROGRESS && mState != NkSessionState::NK_SESSION_LOADING) {
+			if (mState != NkSessionState::NK_SessionState_In_Progress && mState != NkSessionState::NK_SessionState_Loading) {
 				NK_NET_LOG_WARN("End() appelé en état {} — ignoré", NkSessionStateStr(mState));
 				return;
 			}
 
 			// Passage à l'état Ended
-			mState = NkSessionState::NK_SESSION_ENDED;
+			mState = NkSessionState::NK_SessionState_Ended;
 
 			// Notification de fin de session à tous les clients
-			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LOBBY_END_NOTIFICATION), nullptr, 0);
+			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LobbyMessageType_End_Notification), nullptr, 0);
 
 			// Calcul des résultats si session classée
 			if (mConfig.isRanked) {
@@ -439,7 +439,7 @@ namespace nkentseu {
 
 		void NkSession::SetReady(bool ready) noexcept {
 			// Vérification de l'état
-			if (mState != NkSessionState::NK_SESSION_LOBBY) {
+			if (mState != NkSessionState::NK_SessionState_Lobby) {
 				NK_NET_LOG_WARN("SetReady() appelé en état {} — ignoré", NkSessionStateStr(mState));
 				return;
 			}
@@ -455,7 +455,7 @@ namespace nkentseu {
 
 			// Broadcast de la mise à jour aux autres joueurs
 			// Note : en production, sérialiser un message READY_UPDATE
-			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LOBBY_READY_UPDATE), nullptr, 0);
+			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LobbyMessageType_Ready_Update), nullptr, 0);
 
 			NK_NET_LOG_DEBUG("État ready mis à jour : {}", ready ? "prêt" : "non prêt");
 		}
@@ -469,7 +469,7 @@ namespace nkentseu {
 		}
 
 		bool NkSession::IsInProgress() const noexcept {
-			return mState == NkSessionState::NK_SESSION_IN_PROGRESS;
+			return mState == NkSessionState::NK_SessionState_In_Progress;
 		}
 
 		uint32 NkSession::GetPlayerCount() const noexcept {
@@ -578,7 +578,7 @@ namespace nkentseu {
 
 			// Broadcast à tous les pairs connectés
 			const uint32 totalSize = NkLobbyMessageHeader::kSize + payloadSize;
-			if (mConnMgr.Broadcast(buffer, totalSize, NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED) != NkNetResult::NK_NET_OK) {
+			if (mConnMgr.Broadcast(buffer, totalSize, NkNetChannel::NK_NetChannel_Reliable_Ordered) != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_WARN("Session : la diffusion n'a pas atteint tous les pairs");
 			}
 		}
@@ -604,7 +604,7 @@ namespace nkentseu {
 			}
 
 			// Envoi du message PLAYER_INFO
-			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LOBBY_PLAYER_INFO), payload,
+			BroadcastLobbyMessage(static_cast<uint8>(NkLobbyMessageType::NK_LobbyMessageType_Player_Info), payload,
 								  writer.BytesWritten());
 		}
 
@@ -662,7 +662,7 @@ namespace nkentseu {
 
 		void NkLobby::SendChatMessage(const char *msg) noexcept {
 			// Vérification de l'état
-			if (mSession.GetState() != NkSessionState::NK_SESSION_LOBBY) {
+			if (mSession.GetState() != NkSessionState::NK_SessionState_Lobby) {
 				NK_NET_LOG_WARN("SendChatMessage : session non en état Lobby");
 				return;
 			}
@@ -690,7 +690,7 @@ namespace nkentseu {
 
 			// Broadcast du message de chat
 			NkLobbyMessageHeader header;
-			header.type = static_cast<uint8>(NkLobbyMessageType::NK_LOBBY_CHAT_MESSAGE);
+			header.type = static_cast<uint8>(NkLobbyMessageType::NK_LobbyMessageType_Chat_Message);
 			header.senderPeerId = localPeer.value;
 			header.payloadSize = writer.BytesWritten();
 
@@ -699,7 +699,7 @@ namespace nkentseu {
 			nkentseu::memory::NkCopy(buffer + NkLobbyMessageHeader::kSize, payload, writer.BytesWritten());
 
 			if (mSession.GetConnMgr()->Broadcast(buffer, NkLobbyMessageHeader::kSize + writer.BytesWritten(),
-												 NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED) != NkNetResult::NK_NET_OK) {
+												 NkNetChannel::NK_NetChannel_Reliable_Ordered) != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_WARN("Chat : le message n'a pas atteint tous les pairs");
 			}
 
@@ -763,7 +763,7 @@ namespace nkentseu {
 
 			// Envoi du message CONFIG_UPDATE
 			NkLobbyMessageHeader header;
-			header.type = static_cast<uint8>(NkLobbyMessageType::NK_LOBBY_CONFIG_UPDATE);
+			header.type = static_cast<uint8>(NkLobbyMessageType::NK_LobbyMessageType_Config_Update);
 			header.senderPeerId = mSession.GetConnMgr()->GetLocalPeerId().value;
 			header.payloadSize = writer.BytesWritten();
 
@@ -772,7 +772,7 @@ namespace nkentseu {
 			nkentseu::memory::NkCopy(buffer + NkLobbyMessageHeader::kSize, payload, writer.BytesWritten());
 
 			if (mSession.GetConnMgr()->Broadcast(buffer, NkLobbyMessageHeader::kSize + writer.BytesWritten(),
-												 NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED) != NkNetResult::NK_NET_OK) {
+												 NkNetChannel::NK_NetChannel_Reliable_Ordered) != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_WARN("Chat : le message n'a pas atteint tous les pairs");
 			}
 		}
@@ -787,7 +787,7 @@ namespace nkentseu {
 			if (mSearching) {
 				NK_NET_LOG_WARN("SearchAsync : recherche déjà en cours — annulation préalable requise");
 				if (onError) {
-					onError(NkNetResult::NK_NET_ALREADY_CONNECTED);
+					onError(NkNetResult::NK_NetResult_Already_Connected);
 				}
 				return;
 			}
@@ -819,7 +819,7 @@ namespace nkentseu {
 			// Validation des paramètres
 			if (matchmakerUrl == nullptr || matchmakerUrl[0] == '\0') {
 				NK_NET_LOG_ERROR("RegisterServer : matchmakerUrl invalide");
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Envoi de la requête d'enregistrement au service de matchmaking
@@ -830,7 +830,7 @@ namespace nkentseu {
 			// Note : en production, utiliser un timer ou thread dédié
 			StartMatchmakerHeartbeat(cfg, matchmakerUrl);
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkMatchmaker::UnregisterServer() noexcept {
@@ -841,7 +841,7 @@ namespace nkentseu {
 			// Arrêt du heartbeat
 			StopMatchmakerHeartbeat();
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		// =====================================================================
@@ -890,7 +890,7 @@ namespace nkentseu {
 			// Timeout ou annulation
 			mSearching = false;
 			if (onError) {
-				onError(NkNetResult::NK_NET_TIMEOUT);
+				onError(NkNetResult::NK_NetResult_Timeout);
 			}
 		}
 
@@ -924,15 +924,15 @@ namespace nkentseu {
 		NkNetResult NkDiscovery::Broadcast(const ServerInfo &info, uint16 broadcastPort) noexcept {
 			// Création d'un socket temporaire pour le broadcast
 			NkSocket socket;
-			if (socket.Create(NkAddress::Any(0), NkSocket::Type::NK_UDP) != NkNetResult::NK_NET_OK) {
+			if (socket.Create(NkAddress::Any(0), NkSocket::Type::NK_Socket_UDP) != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Broadcast : échec de création du socket");
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// Activation du mode broadcast : sans lui, l'envoi vers l'adresse de diffusion est refuse
-			if (socket.SetBroadcast(true) != NkNetResult::NK_NET_OK) {
+			if (socket.SetBroadcast(true) != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Broadcast : le socket refuse le mode diffusion");
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// Sérialisation des informations du serveur
@@ -947,7 +947,7 @@ namespace nkentseu {
 
 			if (writer.IsOverflowed()) {
 				NK_NET_LOG_ERROR("Broadcast : sérialisation échouée");
-				return NkNetResult::NK_NET_PACKET_TOO_LARGE;
+				return NkNetResult::NK_NetResult_Packet_Too_Large;
 			}
 
 			// Adresse de broadcast : 255.255.255.255:port
@@ -958,7 +958,7 @@ namespace nkentseu {
 
 			socket.Close();
 
-			if (result != NkNetResult::NK_NET_OK) {
+			if (result != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_WARN("Broadcast : échec d'envoi vers {}", broadcastAddr.ToString().CStr());
 			}
 
@@ -968,18 +968,18 @@ namespace nkentseu {
 		NkNetResult NkDiscovery::Listen(uint32 timeoutMs, NkVector<ServerInfo> &out, uint16 broadcastPort) noexcept {
 			// Création d'un socket temporaire pour l'écoute
 			NkSocket socket;
-			if (socket.Create(NkAddress::Any(broadcastPort), NkSocket::Type::NK_UDP) != NkNetResult::NK_NET_OK) {
+			if (socket.Create(NkAddress::Any(broadcastPort), NkSocket::Type::NK_Socket_UDP) != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Listen : échec de création du socket sur port {}", broadcastPort);
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// Activation du mode broadcast pour réception. Recevoir une diffusion n'exige pas
 			// ce mode sur tous les systemes : refuse, on ecoute quand meme.
 			(void)socket.SetBroadcast(true);
 			// Bloquant, l'ecoute ne rendrait jamais la main a son delai.
-			if (socket.SetNonBlocking(true) != NkNetResult::NK_NET_OK) {
+			if (socket.SetNonBlocking(true) != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Listen : le socket n'a pas pu passer en non bloquant");
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// Buffer de réception
@@ -994,7 +994,7 @@ namespace nkentseu {
 			// Boucle d'écoute jusqu'à timeout
 			while (NkNetNowMs() < endTime) {
 				// Réception non-bloquante d'un paquet
-				if (socket.RecvFrom(buffer, sizeof(buffer), receivedSize, from) == NkNetResult::NK_NET_OK) {
+				if (socket.RecvFrom(buffer, sizeof(buffer), receivedSize, from) == NkNetResult::NK_NetResult_OK) {
 					if (receivedSize > 0) {
 						// Désérialisation des informations du serveur
 						NkBitReader reader(buffer, receivedSize);
@@ -1041,7 +1041,7 @@ namespace nkentseu {
 			socket.Close();
 
 			NK_NET_LOG_DEBUG("Découverte LAN terminée : {} serveurs trouvés", out.Size());
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 	} // namespace net

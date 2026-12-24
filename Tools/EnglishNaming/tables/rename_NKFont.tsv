@@ -1,0 +1,321 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKFont : noms français -> anglais (nogee-interface-2, 24/12/2026), appliquée par nk_rename.py --table.
+NKFont	function	(anonymous)::AncienDecodage	LegacyDecode	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	parameter	(anonymous)::Atlas()::octets	bytes	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	parameter	(anonymous)::Atlas()::police	font	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	parameter	(anonymous)::Atlas()::taille	size	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	function	(anonymous)::Construire	Build	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	parameter	(anonymous)::Construire()::octets	bytes	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	parameter	(anonymous)::Construire()::taille	size	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	typedef	(anonymous)::Decodeur	Decoder	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	function	(anonymous)::Dire	Report	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	parameter	(anonymous)::Dire()::nom	name	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	function	(anonymous)::Egal	Equal	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	parameter	(anonymous)::Egal()::attendu	expected	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	function	(anonymous)::Egales	Equal	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	function	(anonymous)::Egares	StrayGlyphs	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	(anonymous)::Egares()::debut	begin	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	(anonymous)::Egares()::egares	stray	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	(anonymous)::Egares()::fin	end	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	struct	(anonymous)::Empreinte	Fingerprint	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	field	(anonymous)::Empreinte::avanceA	advanceA	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	field	(anonymous)::Empreinte::construit	built	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	field	(anonymous)::Empreinte::hauteur	height	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	field	(anonymous)::Empreinte::largeur	width	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	field	(anonymous)::Empreinte::nonNuls	nonZero	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	field	(anonymous)::Empreinte::somme	sum	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	function	(anonymous)::Identiques	Identical	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	struct	(anonymous)::Lecture	Reading	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	field	(anonymous)::Lecture::arret	stop	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	function	(anonymous)::Lire	Read	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	(anonymous)::Lire()::avant	before	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	parameter	(anonymous)::Lire()::fin	end	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	parameter	(anonymous)::Lire()::police	font	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	function	(anonymous)::Longueur	Length	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	struct	(anonymous)::Mesure	Measurement	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	field	(anonymous)::Mesure::avanceA	advanceA	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	field	(anonymous)::Mesure::avanceI	advanceI	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	field	(anonymous)::Mesure::construit	built	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	field	(anonymous)::Mesure::hauteur	height	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	field	(anonymous)::Mesure::largeur	width	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	field	(anonymous)::Mesure::nonNuls	nonZero	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	field	(anonymous)::Mesure::repli	fallback	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	field	(anonymous)::Mesure::somme	sum	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	function	(anonymous)::Mesurer	Measure	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	local	(anonymous)::Mesurer()::debut	begin	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	local	(anonymous)::Mesurer()::finAttendue	expectedEnd	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	local	(anonymous)::Mesurer()::nul	null	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	parameter	(anonymous)::Mesurer()::police	font	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	local	(anonymous)::Mesurer()::vide	empty	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	function	(anonymous)::Police	Font	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	(anonymous)::Police()::ordre	order	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	parameter	(anonymous)::RectDe()::hauteur	height	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	parameter	(anonymous)::RectDe()::largeur	width	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	struct	(anonymous)::Resultats	Results	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	field	(anonymous)::Resultats::demiCodet	halfCodeUnit	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	field	(anonymous)::Resultats::orphelin	orphan	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	field	(anonymous)::Resultats::suiteIsolee	isolatedContinuation	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	field	(anonymous)::Resultats::tronqueBorne	truncatedBound	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	field	(anonymous)::Resultats::tronqueZero	truncatedZero	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	field	(anonymous)::Resultats::tropLong	tooLong	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	field	(anonymous)::Resultats::vide	empty	Kernel/Runtime/NKFont/tests/TestDecodageUtf8.cpp	
+NKFont	function	(anonymous)::Temoin	Check	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	parameter	(anonymous)::Temoin()::nom	name	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	variable	(anonymous)::gRouges	gFailures	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	NkTestsAtlasSdf()::attendu	expected	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::avant	before	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::copie	copy	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::dedans	inside	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::differentsAvant	differentBefore	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::etendue	extent	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::glyphes	glyphs	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::horsIntact	outsideIntact	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::justes	correct	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::lettres	letters	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::memeAvant	sameBefore	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::memes	same	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	parameter	NkTestsAtlasSdf()::octets	bytes	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	NkTestsAtlasSdf()::pNormale	pNormal	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::pas	step	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	local	NkTestsAtlasSdf()::sortie	output	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	parameter	NkTestsAtlasSdf()::taille	size	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	parameter	NkTestsAtlasSdf()::temoin	check	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	function	NkTestsDecodageUtf8	NkTestsUtf8Decoding		
+NKFont	parameter	NkTestsDecodageUtf8()::temoin	check	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	function	NkTestsGlyphesComposes	NkTestsCompositeGlyphs		
+NKFont	struct	NkTestsGlyphesComposes()::Cas	Case	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	field	NkTestsGlyphesComposes()::Cas::nom	name	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	NkTestsGlyphesComposes()::cas	cases	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	NkTestsGlyphesComposes()::copie	copy	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	NkTestsGlyphesComposes()::dernier	last	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	NkTestsGlyphesComposes()::forme	shape	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	NkTestsGlyphesComposes()::libelle	label	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	NkTestsGlyphesComposes()::lu	read	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	NkTestsGlyphesComposes()::octets	bytes	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	NkTestsGlyphesComposes()::ouverte	open	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	NkTestsGlyphesComposes()::police	font	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	local	NkTestsGlyphesComposes()::taille	size	Kernel/Runtime/NKFont/tests/TestGlyphesComposes.cpp	
+NKFont	parameter	NkTestsGlyphesComposes()::temoin	check	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	function	NkTestsLectureFichier	NkTestsFileReading		
+NKFont	local	NkTestsLectureFichier()::absent	missing	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	local	NkTestsLectureFichier()::chemin	path	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	local	NkTestsLectureFichier()::ecrit	written	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	local	NkTestsLectureFichier()::fichier	file	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	local	NkTestsLectureFichier()::lue	read	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	local	NkTestsLectureFichier()::memoire	memory	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	local	NkTestsLectureFichier()::nom	name	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	parameter	NkTestsLectureFichier()::octets	bytes	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	NkTestsLectureFichier()::police	font	Kernel/Runtime/NKFont/tests/TestLectureFichier.cpp	
+NKFont	parameter	NkTestsLectureFichier()::taille	size	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	parameter	NkTestsLectureFichier()::temoin	check	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::choisi	chosen	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::eteinte	disabled	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::fusion	merge	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::fusionne	merged	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::nulle	zeroed	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::octets	bytes	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::parDefaut	byDefault	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::police	font	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::reglee	tuned	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::repliX	fallbackX	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::reutilise	reused	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::sans	without	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	local	main()::taille	size	Kernel/Runtime/NKFont/tests/TestAtlasSansConfig.cpp	
+NKFont	function	nkentseu::(anonymous)::CalcCourbeContrasteLookup	CalcContrastCurveLookup	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	function	nkentseu::(anonymous)::CmpSansCasse	CmpCaseInsensitive	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	local	nkentseu::NkFontAtlas::AddFontFromFile()::fichier	file	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::AddFontFromFile()::lus	read	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::cadre	frame	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::cadreElargi	widenedFrame	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::cadreH	frameH	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::cadreW	frameW	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::calageDe	snappingOf	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::calages	snappings	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::decalage	offset	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::filtreX	filterX	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::hampes	stems	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::margeX	marginX	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::margeY	marginY	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::nonNuls	nonZero	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::utile	useful	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFontAtlas::Build()::verrou	lock	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	field	nkentseu::NkFontAtlas::texHauteurAjustee	texAdjustedHeight		
+NKFont	field	nkentseu::NkFontConfig::calageHampes	stemSnapping		
+NKFont	field	nkentseu::NkFontConfig::calageVertical	verticalSnapping		
+NKFont	field	nkentseu::NkFontConfig::contrasteCouverture	coverageContrast		
+NKFont	field	nkentseu::NkFontConfig::gammaCouverture	coverageGamma		
+NKFont	field	nkentseu::NkFontConfig::nette	sharp		
+NKFont	field	nkentseu::NkFontConfig::sousPixelH	subpixelH		
+NKFont	method	nkentseu::NkFontGlyphSource::AjouterFonteFichier	AddFontFile		
+NKFont	parameter	nkentseu::NkFontGlyphSource::AjouterFonteFichier()::chemin	path	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	parameter	nkentseu::NkFontGlyphSource::AjouterFonteFichier()::famille	family	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	local	nkentseu::NkFontGlyphSource::AjouterFonteFichier()::lus	read	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	parameter	nkentseu::NkFontGlyphSource::AjouterFonteFichier()::poids	weight	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	local	nkentseu::NkFontGlyphSource::AjouterFonteFichier()::taille	size	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	field	nkentseu::NkFontGlyphSource::Face::famille	family		
+NKFont	field	nkentseu::NkFontGlyphSource::Face::poids	weight		
+NKFont	field	nkentseu::NkFontGlyphSource::Face::ttfPropre	ownsTtf		
+NKFont	local	nkentseu::NkFontGlyphSource::Outline()::ouvert	isOpen	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	method	nkentseu::NkFontGlyphSource::Ouvrir	Open		
+NKFont	local	nkentseu::NkFontGlyphSource::Ouvrir()::choisie	chosen	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	local	nkentseu::NkFontGlyphSource::Ouvrir()::ecartMin	minGap	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	parameter	nkentseu::NkFontGlyphSource::Ouvrir()::famille	family	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	local	nkentseu::NkFontGlyphSource::Ouvrir()::meilleur	best	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	parameter	nkentseu::NkFontGlyphSource::Ouvrir()::poids	weight	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	local	nkentseu::NkFontGlyphSource::Ouvrir()::taille	size	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	local	nkentseu::NkFontGlyphSource::Ouvrir()::toutes	all	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	local	nkentseu::NkFontGlyphSource::SelectFace()::toutes	all	Kernel/Runtime/NKFont/src/NKFont/Text/NkFontGlyphSource.cpp	
+NKFont	function	nkentseu::nkfont::(anonymous)::Biais	Bias	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	function	nkentseu::nkfont::(anonymous)::Dessiner	Draw	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	parameter	nkentseu::nkfont::(anonymous)::Dessiner()::seacPermis	seacAllowed	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	method	nkentseu::nkfont::(anonymous)::Distances::Cordes	Chords	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	parameter	nkentseu::nkfont::(anonymous)::Distances::Cordes()::courbure	curvature	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	method	nkentseu::nkfont::(anonymous)::Distances::Cubique	Cubic	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	method	nkentseu::nkfont::(anonymous)::Distances::LongueurEcran	ScreenLength	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	method	nkentseu::nkfont::(anonymous)::Distances::Quadratique	Quadratic	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::Distances::Segment()::ligne	line	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	field	nkentseu::nkfont::(anonymous)::Distances::pasX	stepX	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	field	nkentseu::nkfont::(anonymous)::Distances::pasY	stepY	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	field	nkentseu::nkfont::(anonymous)::Distances::portee	reach	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	variable	nkentseu::nkfont::(anonymous)::ECART_COURBE	CURVE_DEVIATION	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	function	nkentseu::nkfont::(anonymous)::FdDuGlyphe	GlyphFd	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::FdDuGlyphe()::premier	first	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::FdDuGlyphe()::suivant	next	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	parameter	nkentseu::nkfont::(anonymous)::Index::Item()::debut	begin	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	method	nkentseu::nkfont::(anonymous)::Index::Lire	Read	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::Index::Lire()::dernier	last	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	field	nkentseu::nkfont::(anonymous)::Index::fin	end	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	field	nkentseu::nkfont::(anonymous)::Index::taille	size	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	method	nkentseu::nkfont::(anonymous)::Interp::Emettre	Emit	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::Interp::Escape()::debut	begin	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::Interp::Escape()::deux	two	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	method	nkentseu::nkfont::(anonymous)::Interp::Executer	Run	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::Interp::Executer()::dernier	last	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::Interp::Executer()::octets	bytes	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	parameter	nkentseu::nkfont::(anonymous)::Interp::Executer()::profondeur	depth	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	method	nkentseu::nkfont::(anonymous)::Interp::Fermer	Close	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	method	nkentseu::nkfont::(anonymous)::Interp::Largeur	Width	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	parameter	nkentseu::nkfont::(anonymous)::Interp::Largeur()::enTrop	excess	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	method	nkentseu::nkfont::(anonymous)::Interp::Ouvrir	Open	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	method	nkentseu::nkfont::(anonymous)::Interp::Pousser	Push	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	field	nkentseu::nkfont::(anonymous)::Interp::fini	done	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	field	nkentseu::nkfont::(anonymous)::Interp::largeurVue	widthSeen	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	field	nkentseu::nkfont::(anonymous)::Interp::ouvert	isOpen	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	field	nkentseu::nkfont::(anonymous)::Interp::pile	stack	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	field	nkentseu::nkfont::(anonymous)::Interp::transitoire	transient	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	function	nkentseu::nkfont::(anonymous)::LirePrive	ReadPrivate	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	function	nkentseu::nkfont::(anonymous)::Maxi	MaxF	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	function	nkentseu::nkfont::(anonymous)::Mini	MinF	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	function	nkentseu::nkfont::(anonymous)::NomDuSid	SidName	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	variable	nkentseu::nkfont::(anonymous)::PAS_COURBE_MAX	CURVE_STEPS_MAX	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	function	nkentseu::nkfont::(anonymous)::ParcourirCharset	WalkCharset	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::ParcourirCharset()::premier	first	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::ParcourirCharset()::reste	rest	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	function	nkentseu::nkfont::(anonymous)::ParcourirDict	WalkDict	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::ParcourirDict()::finReel	realEnd	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::ParcourirDict()::moitie	half	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::ParcourirDict()::octet	byte	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::ParcourirDict()::pile	stack	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::ParcourirDict()::pousser	push	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::ParcourirDict()::tampon	buffer	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	struct	nkentseu::nkfont::(anonymous)::Prive	PrivateDict	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	field	nkentseu::nkfont::(anonymous)::Prive::nomW	nominalW	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	function	nkentseu::nkfont::(anonymous)::PriveDuGlyphe	GlyphPrivate	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::(anonymous)::StdEncSid()::haut	top	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	variable	nkentseu::nkfont::(anonymous)::TRES_LOIN	VERY_FAR	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	function	nkentseu::nkfont::ChercherSousTable	FindSubtable		
+NKFont	local	nkentseu::nkfont::ChercherSousTable()::copie	copy	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontParser.cpp	
+NKFont	local	nkentseu::nkfont::ChercherSousTable()::premier	first	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontParser.cpp	
+NKFont	function	nkentseu::nkfont::NkBoiteCalee	NkSnappedBox		
+NKFont	parameter	nkentseu::nkfont::NkBoiteCalee()::barres	bars	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	struct	nkentseu::nkfont::NkCalageHampes	NkStemSnapping		
+NKFont	variable	nkentseu::nkfont::NkCalageHampes::NK_HAMPES_MAX	NK_STEMS_MAX		
+NKFont	struct	nkentseu::nkfont::NkCalageVertical	NkVerticalSnapping		
+NKFont	variable	nkentseu::nkfont::NkCalageVertical::NK_CALAGE_MAX	NK_SNAPPING_MAX		
+NKFont	field	nkentseu::nkfont::NkCalageVertical::hampes	stems		
+NKFont	field	nkentseu::nkfont::NkCalageVertical::hauteurX	xHeight		
+NKFont	function	nkentseu::nkfont::NkCalerX	NkSnapX		
+NKFont	function	nkentseu::nkfont::NkCalerY	NkSnapY		
+NKFont	local	nkentseu::nkfont::NkCffGlyphFromCode()::premier	first	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::NkCffGlyphFromCode()::reste	rest	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::NkCffGlyphName()::longueur	length	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::NkCffInit()::chaines	strings	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	local	nkentseu::nkfont::NkCffInit()::noms	names	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	function	nkentseu::nkfont::NkDilaterGlyphe	NkDilateGlyph		
+NKFont	local	nkentseu::nkfont::NkDilaterGlyphe()::debutX	beginX	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	local	nkentseu::nkfont::NkDilaterGlyphe()::debutY	beginY	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	local	nkentseu::nkfont::NkDilaterGlyphe()::ligne	line	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	local	nkentseu::nkfont::NkDilaterGlyphe()::ouvert	isOpen	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	parameter	nkentseu::nkfont::NkDilaterGlyphe()::pasX	stepX	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	parameter	nkentseu::nkfont::NkDilaterGlyphe()::pasY	stepY	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	parameter	nkentseu::nkfont::NkDilaterGlyphe()::rayon	radius	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	function	nkentseu::nkfont::NkFiltrerSousPixel	NkFilterSubpixel		
+NKFont	parameter	nkentseu::nkfont::NkFiltrerSousPixel()::facteur	factor	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	local	nkentseu::nkfont::NkFiltrerSousPixel()::ligne	line	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	local	nkentseu::nkfont::NkFiltrerSousPixel()::somme	sum	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	function	nkentseu::nkfont::NkFindGlyphIndexSymbolique	NkFindGlyphIndexSymbol		
+NKFont	local	nkentseu::nkfont::NkFindGlyphIndexSymbolique()::essais	attempts	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontParser.cpp	
+NKFont	field	nkentseu::nkfont::NkFontFaceInfo::cffNu	bareCff		
+NKFont	function	nkentseu::nkfont::NkFontVerrou	NkFontLock		
+NKFont	struct	nkentseu::nkfont::NkFut	NkStem		
+NKFont	function	nkentseu::nkfont::NkGetGlyphBitmapBoxCale	NkGetGlyphBitmapBoxSnapped		
+NKFont	local	nkentseu::nkfont::NkGetGlyphBitmapBoxCale()::barres	bars	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkInitFontFace()::cmapLisible	cmapReadable	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontParser.cpp	
+NKFont	parameter	nkentseu::nkfont::NkInitFontFace()::cmapUnicodeRequise	cmapUnicodeRequired	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontParser.cpp	
+NKFont	local	nkentseu::nkfont::NkInitFontFace()::lisible	readable	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontParser.cpp	
+NKFont	function	nkentseu::nkfont::NkInterpNoeuds	NkInterpolateNodes		
+NKFont	function	nkentseu::nkfont::NkLireFuts	NkReadStems		
+NKFont	parameter	nkentseu::nkfont::NkLireFuts()::(lambda)::operator()()::sens	direction	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	struct	nkentseu::nkfont::NkLireFuts()::Bord	Edge	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	field	nkentseu::nkfont::NkLireFuts()::Bord::sens	direction	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::aire	area	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::ajouter	add	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::aplombA	verticalA	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::aplombB	verticalB	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkLireFuts()::axe	axis	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::bas	bottom	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::bords	edges	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::debut	begin	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkLireFuts()::echelle	scale	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::etendue	extent	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkLireFuts()::futs	stems	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::haut	top	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkLireFuts()::hauteurX	xHeight	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::kBords	kEdges	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkLireFuts()::maxFuts	maxStems	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::meilleur	best	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::quartPx	quarterPx	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkLireFuts()::sensGauche	leftDirection	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	function	nkentseu::nkfont::NkMakeGlyphBitmapCale	NkMakeGlyphBitmapSnapped		
+NKFont	local	nkentseu::nkfont::NkMakeGlyphBitmapCale()::barres	bars	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkMakeGlyphBitmapCale()::verrou	lock	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkMakeGlyphBitmapExact()::verrou	lock	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	function	nkentseu::nkfont::NkPreparerBarres	NkPrepareBars		
+NKFont	local	nkentseu::nkfont::NkPreparerBarres()::bas	bottom	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkPreparerBarres()::entiere	whole	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkPreparerBarres()::futs	stems	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	function	nkentseu::nkfont::NkPreparerCalageVertical	NkPrepareVerticalSnapping		
+NKFont	parameter	nkentseu::nkfont::NkPreparerCalageVertical()::(lambda)::operator()()::aRonde	hasRound	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkPreparerCalageVertical()::(lambda)::operator()()::haut	top	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkPreparerCalageVertical()::(lambda)::operator()()::principal	main	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkPreparerCalageVertical()::(lambda)::operator()()::ronde	round	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkPreparerCalageVertical()::auDessusX	aboveX	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkPreparerCalageVertical()::borne	bound	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkPreparerCalageVertical()::lettres	letters	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkPreparerCalageVertical()::noeud	node	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkPreparerCalageVertical()::rangee	row	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkPreparerCalageVertical()::rangeeX	rowX	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	function	nkentseu::nkfont::NkPreparerHampes	NkPrepareStems		
+NKFont	local	nkentseu::nkfont::NkPreparerHampes()::futs	stems	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkPreparerHampes()::gauche	left	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkPreparerHampes()::hauteurX	xHeight	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	function	nkentseu::nkfont::NkRangerNoeuds	NkSortNodes		
+NKFont	local	nkentseu::nkfont::NkRangerNoeuds()::ecartApres	gapAfter	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkRangerNoeuds()::ecartAvant	gapBefore	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkRangerNoeuds()::echelle	scale	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	local	nkentseu::nkfont::NkRangerNoeuds()::quartPx	quarterPx	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	function	nkentseu::nkfont::NkYCale	NkSnappedY		
+NKFont	variable	nkentseu::nkfont::sRBarres	sRBars		
+NKFont	variable	nkentseu::nkfont::sRCalage	sRSnapping		
+NKFont	variable	nkentseu::nkfont::sRHampes	sRStems		

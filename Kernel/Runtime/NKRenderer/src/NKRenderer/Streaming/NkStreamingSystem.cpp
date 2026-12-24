@@ -262,7 +262,7 @@ namespace nkentseu {
 							const int32 lh = (int32)(h * k) > 1 ? (int32)(h * k) : 1;
 							// Resize rend une NkImage PAR VALEUR ; en cas d'echec
 							// elle est simplement INVALIDE (plus de nullptr).
-							r.imgLow = r.img.Resize(lw, lh, NkResizeFilter::NK_BILINEAR);
+							r.imgLow = r.img.Resize(lw, lh, NkResizeFilter::NK_ResizeFilter_Bilinear);
 						}
 					}
 				}

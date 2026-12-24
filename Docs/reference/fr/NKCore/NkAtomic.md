@@ -16,7 +16,7 @@ Chaque opération se fait d'un seul coup : aucun fil ne voit une valeur à moiti
 copie octet par octet (un entier, un booléen, un pointeur).
 
 Chaque opération accepte un ordre mémoire, [[NkMemoryOrder]]. Si tu ne dis rien, tu as l'ordre le plus sûr,
-`NK_SEQCST`. Les noms courts comme [[NkAtomicInt32]] ou [[NkAtomicBool]] sont des alias de `NkAtomic`.
+`NK_MemoryOrder_Seqcst`. Les noms courts comme [[NkAtomicInt32]] ou [[NkAtomicBool]] sont des alias de `NkAtomic`.
 
 ## Membres
 

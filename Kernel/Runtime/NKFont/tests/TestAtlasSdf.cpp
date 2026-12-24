@@ -47,113 +47,118 @@ namespace {
 	struct Rect {
 			int x = 0, y = 0, w = 0, h = 0;
 	};
-	Rect RectDe(const NkFontGlyph &g, int largeur, int hauteur) {
+
+	Rect RectDe(const NkFontGlyph &g, int width, int height) {
 		Rect r;
-		r.x = static_cast<int>(g.u0 * static_cast<float>(largeur) + 0.5f);
-		r.y = static_cast<int>(g.v0 * static_cast<float>(hauteur) + 0.5f);
-		r.w = static_cast<int>(g.u1 * static_cast<float>(largeur) + 0.5f) - r.x;
-		r.h = static_cast<int>(g.v1 * static_cast<float>(hauteur) + 0.5f) - r.y;
+		r.x = static_cast<int>(g.u0 * static_cast<float>(width) + 0.5f);
+		r.y = static_cast<int>(g.v0 * static_cast<float>(height) + 0.5f);
+		r.w = static_cast<int>(g.u1 * static_cast<float>(width) + 0.5f) - r.x;
+		r.h = static_cast<int>(g.v1 * static_cast<float>(height) + 0.5f) - r.y;
 		return r;
 	}
 
 	/// Un atlas neuf (alpha ou SDF), la police a 18 px, sans sur-echantillonnage (les coordonnees de texture
 	/// tombent alors sur des pixels entiers).
-	NkFontAtlas *Atlas(const nkft_uint8 *octets, nkft_uint32 taille, bool sdf, NkFont **police) {
+	NkFontAtlas *Atlas(const nkft_uint8 *bytes, nkft_uint32 size, bool sdf, NkFont **font) {
 		NkFontAtlas *atlas = new NkFontAtlas();
 		atlas->sdfMode = sdf;
 		atlas->sdfSpread = 4;
 		NkFontConfig cfg;
 		cfg.oversampleH = 1;
 		cfg.oversampleV = 1;
-		*police = atlas->AddFontFromMemory(octets, taille, 18.f, &cfg);
-		if (!*police || !atlas->Build()) {
+		*font = atlas->AddFontFromMemory(bytes, size, 18.f, &cfg);
+		if (!*font || !atlas->Build()) {
 			delete atlas;
 			return nullptr;
 		}
+
 		return atlas;
 	}
 
 } // namespace
 
-/// Les temoins du SDF ; `temoin` est celui de la suite (TestAtlasSansConfig.cpp).
-void NkTestsAtlasSdf(void (*temoin)(bool, const char *), const nkft_uint8 *octets, nkft_uint32 taille) {
+/// Les temoins du SDF ; `temoin` est celui de la suite (TestAtlasWithoutConfig.cpp).
+void NkTestsAtlasSdf(void (*check)(bool, const char *), const nkft_uint8 *bytes, nkft_uint32 size) {
 	std::printf("\n===== NKFont_Tests : l'atlas SDF =====\n");
 
 	// ── (s1) la fonction a pas, sur une image posee dans un tampon plus large ──
 	{
-		const int pas = 40, gx = 7, gy = 3, gw = 12, gh = 10, etendue = 4;
-		static nkft_uint8 source[pas * 20], sortie[pas * 20], copie[gw * gh], reference[gw * gh];
+		const int step = 40, gx = 7, gy = 3, gw = 12, gh = 10, extent = 4;
+		static nkft_uint8 source[step * 20], output[step * 20], copy[gw * gh], reference[gw * gh];
 		std::memset(source, 0, sizeof(source));
-		std::memset(sortie, 0, sizeof(sortie));
+		std::memset(output, 0, sizeof(output));
 		for (int y = 3; y < 7; ++y) // un carre opaque de 4 x 4 dans l'image du glyphe
 			for (int x = 4; x < 8; ++x)
-				source[(gy + y) * pas + gx + x] = 255;
+				source[(gy + y) * step + gx + x] = 255;
 		for (int y = 0; y < gh; ++y)
 			for (int x = 0; x < gw; ++x)
-				copie[y * gw + x] = source[(gy + y) * pas + gx + x];
-		nkfont::NkMakeSDFFromBitmap(copie, gw, gh, reference, etendue);
-		nkfont::NkMakeSDFFromBitmapStride(source + gy * pas + gx, gw, gh, pas, sortie + gy * pas + gx, pas, etendue);
-		bool memes = true, horsIntact = true;
+				copy[y * gw + x] = source[(gy + y) * step + gx + x];
+		nkfont::NkMakeSDFFromBitmap(copy, gw, gh, reference, extent);
+		nkfont::NkMakeSDFFromBitmapStride(source + gy * step + gx, gw, gh, step, output + gy * step + gx, step, extent);
+		bool same = true, outsideIntact = true;
 		for (int y = 0; y < 20; ++y)
-			for (int x = 0; x < pas; ++x) {
-				const bool dedans = x >= gx && x < gx + gw && y >= gy && y < gy + gh;
-				if (dedans)
-					memes = memes && sortie[y * pas + x] == reference[(y - gy) * gw + (x - gx)];
+			for (int x = 0; x < step; ++x) {
+				const bool inside = x >= gx && x < gx + gw && y >= gy && y < gy + gh;
+				if (inside)
+					same = same && output[y * step + x] == reference[(y - gy) * gw + (x - gx)];
 				else
-					horsIntact = horsIntact && sortie[y * pas + x] == 0;
+					outsideIntact = outsideIntact && output[y * step + x] == 0;
 			}
-		temoin(memes && horsIntact, "(s1) avec son pas, le SDF d'une image posee dans un tampon large est celui de sa copie contigue, et rien n'est ecrit hors d'elle");
+		check(same && outsideIntact, "(s1) avec son pas, le SDF d'une image posee dans un tampon large est celui de sa copie contigue, et rien n'est ecrit hors d'elle");
 	}
 
 	// ── (s2) et (s3) : l'atlas SDF, glyphe par glyphe ──
-	NkFont *pNormale = nullptr, *pSdf = nullptr;
-	NkFontAtlas *normal = Atlas(octets, taille, false, &pNormale);
-	NkFontAtlas *sdf = Atlas(octets, taille, true, &pSdf);
+	NkFont *pNormal = nullptr, *pSdf = nullptr;
+	NkFontAtlas *normal = Atlas(bytes, size, false, &pNormal);
+	NkFontAtlas *sdf = Atlas(bytes, size, true, &pSdf);
 	if (!normal || !sdf) {
-		temoin(false, "(s2) les deux atlas (ordinaire et SDF) se construisent");
+		check(false, "(s2) les deux atlas (ordinaire et SDF) se construisent");
 		delete normal;
 		delete sdf;
 		return;
 	}
+
 	nkft_uint8 *pxN = nullptr, *pxS = nullptr;
 	nkft_int32 lN = 0, hN = 0, lS = 0, hS = 0;
 	normal->GetTexDataAsAlpha8(&pxN, &lN, &hN);
 	sdf->GetTexDataAsAlpha8(&pxS, &lS, &hS);
-	const char *lettres = "ABgWm?";
-	int glyphes = 0, justes = 0, differentsAvant = 0;
-	for (const char *c = lettres; *c; ++c) {
-		const NkFontGlyph *gN = pNormale->FindGlyphNoFallback(static_cast<NkFontCodepoint>(*c));
+	const char *letters = "ABgWm?";
+	int glyphs = 0, correct = 0, differentBefore = 0;
+	for (const char *c = letters; *c; ++c) {
+		const NkFontGlyph *gN = pNormal->FindGlyphNoFallback(static_cast<NkFontCodepoint>(*c));
 		const NkFontGlyph *gS = pSdf->FindGlyphNoFallback(static_cast<NkFontCodepoint>(*c));
 		if (!gN || !gS || !gN->visible || !gS->visible)
 			continue;
 		const Rect rN = RectDe(*gN, lN, hN), rS = RectDe(*gS, lS, hS);
 		if (rN.w != rS.w || rN.h != rS.h || rN.w <= 0 || rN.h <= 0 || rN.w > 128 || rN.h > 128)
 			continue;
-		++glyphes;
-		static nkft_uint8 image[128 * 128], attendu[128 * 128], avant[128 * 128 * 4];
+		++glyphs;
+		static nkft_uint8 image[128 * 128], expected[128 * 128], before[128 * 128 * 4];
 		for (int y = 0; y < rN.h; ++y)
 			for (int x = 0; x < rN.w; ++x)
 				image[y * rN.w + x] = pxN[(rN.y + y) * lN + rN.x + x];
-		nkfont::NkMakeSDFFromBitmap(image, rN.w, rN.h, attendu, 4 /* l etendue des deux atlas (Atlas) */);
-		bool memes = true;
-		for (int y = 0; y < rS.h && memes; ++y)
-			for (int x = 0; x < rS.w && memes; ++x)
-				memes = pxS[(rS.y + y) * lS + rS.x + x] == attendu[y * rS.w + x];
-		justes += memes ? 1 : 0;
+		nkfont::NkMakeSDFFromBitmap(image, rN.w, rN.h, expected, 4 /* l etendue des deux atlas (Atlas) */);
+		bool same = true;
+		for (int y = 0; y < rS.h && same; ++y)
+			for (int x = 0; x < rS.w && same; ++x)
+				same = pxS[(rS.y + y) * lS + rS.x + x] == expected[y * rS.w + x];
+		correct += same ? 1 : 0;
+
 		// L'APPEL D'AVANT, rejoue sur l'atlas ordinaire : la fonction sans pas, sur un pointeur dans l'atlas.
 		// (Elle lit des lignes de la largeur du glyphe dans un tampon dont le pas est la largeur de l'atlas.)
-		std::memset(avant, 0, sizeof(avant));
-		nkfont::NkMakeSDFFromBitmap(pxN + rN.y * lN + rN.x, rN.w, rN.h, avant, 4 /* l etendue des deux atlas (Atlas) */);
-		bool memeAvant = true;
-		for (int y = 0; y < rN.h && memeAvant; ++y)
-			for (int x = 0; x < rN.w && memeAvant; ++x)
-				memeAvant = avant[y * rN.w + x] == attendu[y * rN.w + x];
-		differentsAvant += memeAvant ? 0 : 1;
+		std::memset(before, 0, sizeof(before));
+		nkfont::NkMakeSDFFromBitmap(pxN + rN.y * lN + rN.x, rN.w, rN.h, before, 4 /* l etendue des deux atlas (Atlas) */);
+		bool sameBefore = true;
+		for (int y = 0; y < rN.h && sameBefore; ++y)
+			for (int x = 0; x < rN.w && sameBefore; ++x)
+				sameBefore = before[y * rN.w + x] == expected[y * rN.w + x];
+		differentBefore += sameBefore ? 0 : 1;
 	}
-	std::printf("  %d glyphe(s) compare(s), %d egal(aux) au SDF de leur image ; l'appel d'avant en rend %d different(s)\n", glyphes, justes,
-				differentsAvant);
-	temoin(glyphes >= 4 && justes == glyphes, "(s2) l'atlas SDF porte, pour chaque glyphe, le SDF de SA propre image, a l'octet pres");
-	temoin(glyphes >= 4 && differentsAvant > 0, "(s3) NEGATIF : l'appel d'avant (sans le pas) donne un autre SDF sur au moins un glyphe");
+
+	std::printf("  %d glyphe(s) compare(s), %d egal(aux) au SDF de leur image ; l'appel d'avant en rend %d different(s)\n", glyphs, correct,
+				differentBefore);
+	check(glyphs >= 4 && correct == glyphs, "(s2) l'atlas SDF porte, pour chaque glyphe, le SDF de SA propre image, a l'octet pres");
+	check(glyphs >= 4 && differentBefore > 0, "(s3) NEGATIF : l'appel d'avant (sans le pas) donne un autre SDF sur au moins un glyphe");
 	delete normal;
 	delete sdf;
 }

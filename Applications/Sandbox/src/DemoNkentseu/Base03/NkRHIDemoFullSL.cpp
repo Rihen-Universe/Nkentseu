@@ -551,7 +551,7 @@ static bool SaveSoftwareScene(NkSoftwareDevice *swDev, const std::filesystem::pa
 	if (!px || !w || !h)
 		return false;
 	// Vue NON-OWNING sur le backbuffer : `img` ne libere jamais `px`.
-	NkImage img = NkImage::Wrap(const_cast<uint8 *>(px), (int32)w, (int32)h, NkImagePixelFormat::NK_RGBA32);
+	NkImage img = NkImage::Wrap(const_cast<uint8 *>(px), (int32)w, (int32)h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 	if (!img.IsValid()) {
 		return false;
 	}
@@ -1282,7 +1282,7 @@ int nkmain(const NkEntryState &state) {
 
 	if (!loadedTexturePath.empty()) {
 		// Load() est une methode d'instance (NKIResource) : allouer puis charger.
-		loadedTextureImage = NkImage::Alloc(1, 1, NkImagePixelFormat::NK_RGBA32);
+		loadedTextureImage = NkImage::Alloc(1, 1, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (loadedTextureImage.IsValid() && !loadedTextureImage.Load(loadedTexturePath.c_str(), 4)) {
 			loadedTextureImage.Unload();
 		}
@@ -1291,7 +1291,7 @@ int nkmain(const NkEntryState &state) {
 	// Fallback : damier procedural si aucune texture trouvee.
 	if (!loadedTextureImage.IsValid()) {
 		// Reaffectation : le move-assign libere l'eventuel buffer precedent.
-		loadedTextureImage = NkImage::Alloc(256, 256, NkImagePixelFormat::NK_RGBA32);
+		loadedTextureImage = NkImage::Alloc(256, 256, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (loadedTextureImage.IsValid()) {
 			for (int y = 0; y < loadedTextureImage.Height(); ++y) {
 				uint8 *row = loadedTextureImage.RowPtr(y);
@@ -1325,7 +1325,7 @@ int nkmain(const NkEntryState &state) {
 			uint32 mw = albW, mh = albH, level = 1;
 			while (mw > 1 || mh > 1) {
 				uint32 nw = mw > 1 ? mw / 2 : 1, nh = mh > 1 ? mh / 2 : 1;
-				NkImage mipImg = loadedTextureImage.Resize((int32)nw, (int32)nh, NkResizeFilter::NK_BILINEAR);
+				NkImage mipImg = loadedTextureImage.Resize((int32)nw, (int32)nh, NkResizeFilter::NK_ResizeFilter_Bilinear);
 				if (mipImg.IsValid())
 					device->WriteTextureRegion(hAlbedoTex, mipImg.Pixels(), 0, 0, 0, nw, nh, 1, level, 0,
 											   (uint32)mipImg.Stride());

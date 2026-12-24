@@ -12,13 +12,18 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Codec ICO et CUR : lecture seule, en mémoire.
+	 * @note Garde l'entrée de plus grande résolution ; elle peut être un PNG ou un BMP DIB.
+	 */
 	class NKENTSEU_IMAGE_API NkICOCodec {
 		public:
 			/**
-			 * @Brief Décode un buffer ICO/CUR. Sélectionne automatiquement
-			 *        l'entrée de plus grande résolution. Supporte PNG et BMP DIB.
-			 * @Return L'image décodée PAR VALEUR ; en cas d'échec elle est
-			 *         INVALIDE (IsValid()==false). Il n'y a plus de nullptr.
+			 * @brief Décode un fichier ICO ou CUR en mémoire, en retenant l'entrée de plus grande résolution (PNG ou
+			 * BMP DIB).
+			 * @param data Contenu complet du fichier, lu pendant l'appel seulement.
+			 * @param size Taille de `data` en octets.
+			 * @return L'image décodée PAR VALEUR ; en cas d'échec elle est INVALIDE (IsValid()==false), jamais nullptr.
 			 */
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 	};

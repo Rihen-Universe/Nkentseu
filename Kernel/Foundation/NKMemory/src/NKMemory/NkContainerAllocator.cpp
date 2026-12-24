@@ -80,9 +80,9 @@ namespace {
 	 * @note Utilise CompareExchangeWeak en boucle pour sécurité thread-safe
 	 */
 	inline void AtomicSaturatingDecrement(nkentseu::NkAtomicSize &value) noexcept {
-		nkentseu::nk_size expected = value.Load(nkentseu::NkMemoryOrder::NK_RELAXED);
+		nkentseu::nk_size expected = value.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Relaxed);
 		while (expected > 0u) {
-			if (value.CompareExchangeWeak(expected, expected - 1u, nkentseu::NkMemoryOrder::NK_RELAXED)) {
+			if (value.CompareExchangeWeak(expected, expected - 1u, nkentseu::NkMemoryOrder::NK_MemoryOrder_Relaxed)) {
 				return;
 			}
 		}
@@ -158,7 +158,7 @@ namespace nkentseu {
 				mClasses[i].FreeList = nullptr;
 				mClasses[i].Pages = nullptr;
 				mClasses[i].TotalSlots = 0u;
-				mClasses[i].UsedSlots.Store(0u, NkMemoryOrder::NK_RELAXED);
+				mClasses[i].UsedSlots.Store(0u, NkMemoryOrder::NK_MemoryOrder_Relaxed);
 			}
 
 			// Enregistrement dans le registry global pour détection TLS safe
@@ -298,7 +298,7 @@ namespace nkentseu {
 			// Accès au slot TLS pour cette size class
 			ContainerTlsCacheSlot &slot = ::gContainerTls[classIndex];
 			// Lecture de la génération courante avec ordering acquire pour visibilité
-			const nk_uint64 generation = mGeneration.Load(NkMemoryOrder::NK_ACQUIRE);
+			const nk_uint64 generation = mGeneration.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
 
 			// Vérification de l'ownership et de la génération
 			if (slot.Owner == this) {
@@ -330,7 +330,7 @@ namespace nkentseu {
 					header->NextLarge = nullptr;
 
 					// Mise à jour du compteur utilisé (atomique relaxé pour performance)
-					mClasses[classIndex].UsedSlots.FetchAdd(1u, NkMemoryOrder::NK_RELAXED);
+					mClasses[classIndex].UsedSlots.FetchAdd(1u, NkMemoryOrder::NK_MemoryOrder_Relaxed);
 					return user;
 				}
 
@@ -378,7 +378,7 @@ namespace nkentseu {
 			header->NextLarge = nullptr;
 
 			// Mise à jour du compteur utilisé
-			sizeClass.UsedSlots.FetchAdd(1u, NkMemoryOrder::NK_RELAXED);
+			sizeClass.UsedSlots.FetchAdd(1u, NkMemoryOrder::NK_MemoryOrder_Relaxed);
 			return user;
 		}
 
@@ -536,7 +536,7 @@ namespace nkentseu {
 			}
 
 			ContainerTlsCacheSlot &slot = ::gContainerTls[classIndex];
-			const nk_uint64 generation = mGeneration.Load(NkMemoryOrder::NK_ACQUIRE);
+			const nk_uint64 generation = mGeneration.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
 
 			// Vérification et initialisation du cache TLS
 			if (slot.Owner == this) {
@@ -700,8 +700,8 @@ namespace nkentseu {
 
 		void NkContainerAllocator::Reset() noexcept {
 			// Incrémentation de la génération pour invalider les caches TLS
-			const nk_uint64 nextGeneration = mGeneration.Load(NkMemoryOrder::NK_RELAXED) + 1u;
-			mGeneration.Store(nextGeneration, NkMemoryOrder::NK_RELEASE);
+			const nk_uint64 nextGeneration = mGeneration.Load(NkMemoryOrder::NK_MemoryOrder_Relaxed) + 1u;
+			mGeneration.Store(nextGeneration, NkMemoryOrder::NK_MemoryOrder_Release);
 
 			// Invalidation des caches TLS du thread courant pour cet allocateur
 			for (nk_uint32 i = 0u; i < NK_CONTAINER_CLASS_COUNT; ++i) {
@@ -737,7 +737,7 @@ namespace nkentseu {
 				SpinLockGuard guard(mClassLocks[i]);
 
 				totalSlots += mClasses[i].TotalSlots;
-				usedSlots += mClasses[i].UsedSlots.Load(NkMemoryOrder::NK_RELAXED);
+				usedSlots += mClasses[i].UsedSlots.Load(NkMemoryOrder::NK_MemoryOrder_Relaxed);
 
 				// Comptage des pages et bytes réservés
 				NkPageHeader *page = mClasses[i].Pages;
@@ -783,7 +783,7 @@ namespace nkentseu {
 				mClasses[i].FreeList = nullptr;
 				mClasses[i].Pages = nullptr;
 				mClasses[i].TotalSlots = 0u;
-				mClasses[i].UsedSlots.Store(0u, NkMemoryOrder::NK_RELAXED);
+				mClasses[i].UsedSlots.Store(0u, NkMemoryOrder::NK_MemoryOrder_Relaxed);
 			}
 		}
 

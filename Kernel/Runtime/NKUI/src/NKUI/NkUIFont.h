@@ -412,7 +412,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Charge une police embarquée (TTF compressé dans le binaire).
-				 * @param id      Identifiant de la police embarquée (ex: NkEmbeddedFontId::Roboto).
+				 * @param id      Identifiant de la police embarquée (ex: NkEmbeddedFontId::NK_EmbeddedFontId_Roboto).
 				 * @param sizePx  Taille en pixels.
 				 * @param name    Nom de la police (optionnel).
 				 * @param ranges  Plages Unicode (nullptr = ASCII + Latin-1).
