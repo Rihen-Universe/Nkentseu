@@ -217,6 +217,13 @@ def is_public_api(cursor, kind):
     if kind in ("class", "struct") and _starts_with_friend(cursor):
         return False
 
+    # Une déclaration anticipée (`class NkConditionVariable;`) : Doxygen documente la définition,
+    # qui est comptée à part ; la déclaration seule n'est pas un type de plus.
+    if cursor.kind in (cindex.CursorKind.CLASS_DECL, cindex.CursorKind.STRUCT_DECL,
+                       cindex.CursorKind.UNION_DECL, cindex.CursorKind.CLASS_TEMPLATE) \
+            and not cursor.is_definition():
+        return False
+
     parent = cursor.semantic_parent
     while parent is not None and parent.kind != cindex.CursorKind.TRANSLATION_UNIT:
         name = parent.spelling.lower()
