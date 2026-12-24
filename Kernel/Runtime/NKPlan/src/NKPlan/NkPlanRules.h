@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NKPlan/NkPlanRegles.h — LES RÈGLES VÉRIFIÉES COMME UN BANC (premières règles, reprises du vérificateur Python).
+// NKPlan/NkPlanRules.h — LES RÈGLES VÉRIFIÉES COMME UN BANC (premières règles, reprises du vérificateur Python).
 //
 // Un plan qui viole une règle est ROUGE, avec la raison et l'endroit. Première règle reprise du prototype
 // (verif.py, contrôle « pieces », 22/12/2026), avec les valeurs écrites dans le plan (« regle ... ») :
@@ -19,14 +19,14 @@ namespace nkentseu {
 	namespace plan {
 
 		/// Un écart à une règle : le nom de la règle et la phrase (où, quoi, combien).
-		struct NkPlanEcart {
-			NkString regle;
-			NkString phrase;
+		struct NkPlanDeviation {
+			NkString rule;
+			NkString sentence;
 		};
 
 		/// Le contrôle « pieces » sur tous les niveaux. Rend le nombre de pièces vues ; les écarts s'ajoutent à
 		/// « ecarts » ; « resume » dit ce qui a été vérifié (et ce qui ne l'a pas été, faute de valeur).
-		nk_int32 NkPlanVerifierPieces(const NkPlanDocument &doc, NkVector<NkPlanEcart> &ecarts, NkString &resume);
+		nk_int32 NkPlanCheckRooms(const NkPlanDocument &doc, NkVector<NkPlanDeviation> &deviations, NkString &summary);
 
 	} // namespace plan
 } // namespace nkentseu

@@ -56,8 +56,8 @@
 //     forme tour salle bureau "Tour" cercle 18 6 2.5            une pièce RONDE : centre et rayon de l'axe du mur
 //     forme kiosque salle sejour "Kiosque" poly 0 0 4 0 4 3 0 3  une pièce POLYGONALE CONVEXE : ses sommets (axe du mur)
 //     forme abside mur arc 10 4 6 180 360 ep 0.3               un MUR COURBE : centre, rayon de l'axe, de a0 à a1 degrés
-//     forme c1 colonne 3 3 0.2 h 2.8                            une COLONNE cylindrique (h : défaut, sous la dalle)
-//     forme d1 coupole 18 6 2.65 ep 0.15                        une COUPOLE (demi-sphère) posée sur le haut du niveau
+//     forme c1 colonne 3 3 0.2 h 2.8                            une COLUMN cylindrique (h : défaut, sous la dalle)
+//     forme d1 coupole 18 6 2.65 ep 0.15                        une DOME (demi-sphère) posée sur le haut du niveau
 //     forme t1 toit deux_pans 0 0 12 8 pente 30 faitage x       un TOIT à deux pans (faîtage parallèle à x ou à y)
 //     forme t2 toit quatre_pans 0 0 12 8 pente 30 debord 0.3    un TOIT à quatre pans (croupes), posé sur le niveau
 //     forme e1 escalier tournant 18 6 0.15 1.2 depart 0 tour 360 marches 16   rayons intérieur et extérieur ; « tour »
@@ -78,7 +78,7 @@ namespace nkentseu {
 	namespace plan {
 
 		/// Les longueurs du plan : des dix-millièmes de mètre (0,1 mm), en entiers.
-		static constexpr nk_int64 NK_PLAN_PAR_METRE = 10000;
+		static constexpr nk_int64 NK_PLAN_UNITS_PER_METER = 10000;
 
 		/// La version du format écrite en tête. 1 : le format du 23/12 ; 2 : la même, plus « monte <sens> » sur une
 		/// pièce (le sens de montée d'un escalier). Un fichier de version 1 se lit et se réécrit TEL QUEL (« nkplan 1 ») ;
@@ -88,7 +88,7 @@ namespace nkentseu {
 		static constexpr nk_int32 NK_PLAN_VERSION = 3;
 
 		/// Un mur vertical (x constant) ou horizontal (y constant).
-		enum class NkPlanSens : nk_uint8 { NK_V, NK_H };
+		enum class NkPlanOrientation : nk_uint8 { NK_PlanOrientation_V, NK_PlanOrientation_H };
 
 		struct NkPlanPoint {
 			nk_int64 x = 0, y = 0;
@@ -100,271 +100,271 @@ namespace nkentseu {
 		};
 
 		/// Une valeur nommée du programme (« besoin ») ou des règles (« regle ») : un ou plusieurs nombres.
-		struct NkPlanValeur {
-			NkString cle;
-			NkVector<nk_int64> nombres;
+		struct NkPlanValue {
+			NkString locked;
+			NkVector<nk_int64> numbers;
 		};
 
 		/// Une pièce : un ou plusieurs rectangles (une pièce en L), un type (chambre, eau, circ, sejour, terrasse...).
-		struct NkPlanPiece {
-			NkString id, type, nom;
+		struct NkPlanRoom {
+			NkString id, type, name;
 			NkVector<NkPlanRect> rects;
-			bool aEtiquette = false; ///< l'étiquette est posée à la main (sinon, au centre)
-			NkPlanPoint etiquette;
-			NkString chambre;  ///< la chambre dont elle dépend (une salle d'eau, un dressing), vide sinon
+			bool hasLabel = false; ///< l'étiquette est posée à la main (sinon, au centre)
+			NkPlanPoint label;
+			NkString bedroom;  ///< la chambre dont elle dépend (une salle d'eau, un dressing), vide sinon
 			bool wc = false;   ///< un WC seul (sa règle de surface est « wc_min », pas « douche_min »)
-			NkString courbe;   ///< une forme courbe dessinée par-dessus (son nom), vide sinon
-			NkString logement; ///< le logement auquel elle appartient (« commun » : les parties communes), vide sinon
-			NkString matiere;  ///< la matière de son sol (pierre, carrelage...), vide sinon
-			bool muet = false; ///< son nom n'est pas écrit sur le plan
-			NkString monte;	   ///< (version 2) le sens de montée d'un escalier : +x, -x, +y ou -y ; vide sinon
-			nk_int32 ligne = 0; ///< ligne du fichier (diagnostic ; ni écrite ni comparée)
+			NkString curve;   ///< une forme courbe dessinée par-dessus (son nom), vide sinon
+			NkString dwelling; ///< le logement auquel elle appartient (« commun » : les parties communes), vide sinon
+			NkString material;  ///< la matière de son sol (pierre, carrelage...), vide sinon
+			bool nameHidden = false; ///< son nom n'est pas écrit sur le plan
+			NkString riseDirection;	   ///< (version 2) le sens de montée d'un escalier : +x, -x, +y ou -y ; vide sinon
+			nk_int32 line = 0; ///< ligne du fichier (diagnostic ; ni écrite ni comparée)
 		};
 
 		/// Deux pièces citées ensemble (« sans_mur », « muret »).
-		struct NkPlanPaire {
+		struct NkPlanPair {
 			NkString a, b;
-			nk_int32 ligne = 0;
+			nk_int32 line = 0;
 		};
 
 		/// Un mur plein forcé entre une pièce ouverte et l'extérieur.
-		struct NkPlanPlein {
-			NkString piece;
-			NkPlanSens sens = NkPlanSens::NK_V;
+		struct NkPlanSolidWall {
+			NkString room;
+			NkPlanOrientation orientation = NkPlanOrientation::NK_PlanOrientation_V;
 			nk_int64 pos = 0;
-			nk_int32 ligne = 0;
+			nk_int32 line = 0;
 		};
 
 		/// Une porte, sur le mur entre « a » et « b » (b peut être « dehors »).
-		struct NkPlanPorte {
+		struct NkPlanDoor {
 			NkString type; ///< battant, double, coulissante, baie...
 			NkString a, b;
-			NkPlanSens sens = NkPlanSens::NK_V;
-			nk_int64 pos = 0, centre = 0, largeur = 0;
-			NkString vers;	   ///< la pièce où le battant s'ouvre, ou « dehors » ; vide pour une baie sans battant
-			NkString charniere; ///< min ou max ; vide si sans objet
-			NkString nom;
-			bool cle = false;	  ///< fermée à clé
-			bool publique = false; ///< un accès du public
-			nk_int32 ligne = 0;
+			NkPlanOrientation orientation = NkPlanOrientation::NK_PlanOrientation_V;
+			nk_int64 pos = 0, center = 0, width = 0;
+			NkString toward;	   ///< la pièce où le battant s'ouvre, ou « dehors » ; vide pour une baie sans battant
+			NkString hinge; ///< min ou max ; vide si sans objet
+			NkString name;
+			bool locked = false;	  ///< fermée à clé
+			bool publicAccess = false; ///< un accès du public
+			nk_int32 line = 0;
 		};
 
 		/// Une fenêtre d'une pièce.
-		struct NkPlanFenetre {
-			NkString piece;
-			NkPlanSens sens = NkPlanSens::NK_V;
-			nk_int64 pos = 0, centre = 0, largeur = 0, allege = 0, hauteur = 0;
-			NkString vers; ///< où elle donne (« dehors » le plus souvent)
-			NkString nom;
-			nk_int32 ligne = 0;
+		struct NkPlanWindow {
+			NkString room;
+			NkPlanOrientation orientation = NkPlanOrientation::NK_PlanOrientation_V;
+			nk_int64 pos = 0, center = 0, width = 0, sill = 0, height = 0;
+			NkString toward; ///< où elle donne (« dehors » le plus souvent)
+			NkString name;
+			nk_int32 line = 0;
 		};
 
 		/// Une ligne de cote.
-		struct NkPlanCote {
+		struct NkPlanDimension {
 			NkPlanPoint a, b;
-			nk_int64 decalage = 0;
-			NkString texte; ///< vide : la longueur mesurée
+			nk_int64 offset = 0;
+			NkString text; ///< vide : la longueur mesurée
 		};
 
 		/// (version 3) Le genre d'une forme.
-		enum class NkPlanGenreForme : nk_uint8 {
-			NK_SALLE_CERCLE,	   ///< une pièce ronde (son mur suit le cercle)
-			NK_SALLE_POLY,		   ///< une pièce polygonale convexe (un mur par côté)
-			NK_MUR_ARC,			   ///< un mur courbe, ouvert à ses deux bouts
-			NK_COLONNE,			   ///< une colonne cylindrique pleine
-			NK_COUPOLE,			   ///< une demi-sphère creuse posée sur le haut du niveau
-			NK_TOIT_DEUX_PANS,	   ///< un toit à deux pans et deux pignons
-			NK_TOIT_QUATRE_PANS,   ///< un toit à quatre pans (deux croupes)
-			NK_ESCALIER_TOURNANT,  ///< un escalier hélicoïdal autour d'un noyau
-			NK_TOIT_VOUTE		   ///< (FORMES-2) une voûte en berceau : un demi-cylindre creux sur les murs, deux tympans
+		enum class NkPlanShapeKind : nk_uint8 {
+			NK_PlanShapeKind_Round_Hall,	   ///< une pièce ronde (son mur suit le cercle)
+			NK_PlanShapeKind_Polygon_Hall,		   ///< une pièce polygonale convexe (un mur par côté)
+			NK_PlanShapeKind_Arc_Wall,			   ///< un mur courbe, ouvert à ses deux bouts
+			NK_PlanShapeKind_Column,			   ///< une colonne cylindrique pleine
+			NK_PlanShapeKind_Dome,			   ///< une demi-sphère creuse posée sur le haut du niveau
+			NK_PlanShapeKind_Gable_Roof,	   ///< un toit à deux pans et deux pignons
+			NK_PlanShapeKind_Hip_Roof,   ///< un toit à quatre pans (deux croupes)
+			NK_PlanShapeKind_Spiral_Stair,  ///< un escalier hélicoïdal autour d'un noyau
+			NK_PlanShapeKind_Vault_Roof		   ///< (FORMES-2) une voûte en berceau : un demi-cylindre creux sur les murs, deux tympans
 		};
 
 		/// (version 3) Une forme d'un niveau. Les champs qui ne servent pas à son genre restent à zéro.
-		struct NkPlanForme {
+		struct NkPlanShape {
 			NkString id;
-			NkPlanGenreForme genre = NkPlanGenreForme::NK_COLONNE;
-			NkString type, nom;				 ///< une salle : son type d'usage et son nom
-			NkString logement, matiere;		 ///< une salle : comme une pièce
-			bool muet = false;				 ///< une salle : son nom n'est pas écrit
+			NkPlanShapeKind kind = NkPlanShapeKind::NK_PlanShapeKind_Column;
+			NkString type, name;				 ///< une salle : son type d'usage et son nom
+			NkString dwelling, material;		 ///< une salle : comme une pièce
+			bool nameHidden = false;				 ///< une salle : son nom n'est pas écrit
 			NkVector<NkPlanPoint> points;	 ///< une salle polygonale : ses sommets (axe du mur), dans l'ordre écrit
 			nk_int64 cx = 0, cy = 0;		 ///< le centre (cercle, arc, colonne, coupole, escalier tournant)
 			nk_int64 r = 0;					 ///< le rayon (axe du mur ; colonne ; coupole : extérieur ; escalier : intérieur)
 			nk_int64 r2 = 0;				 ///< l'escalier tournant : le rayon extérieur
 			nk_int64 a0 = 0, a1 = 0;		 ///< le mur en arc : de a0 à a1 ; l'escalier : départ (a0) et tour (a1, signé)
-			nk_int64 epaisseur = 0;			 ///< écrite (« ep ») ou 0 : l'épaisseur des murs extérieurs (coupole : idem)
-			nk_int64 hauteur = 0;			 ///< une colonne : écrite (« h ») ou 0 : sous la dalle du niveau
+			nk_int64 thickness = 0;			 ///< écrite (« ep ») ou 0 : l'épaisseur des murs extérieurs (coupole : idem)
+			nk_int64 height = 0;			 ///< une colonne : écrite (« h ») ou 0 : sous la dalle du niveau
 			NkPlanRect rect;				 ///< un toit : le rectangle qu'il couvre (avant débord)
-			nk_int64 pente = 0;				 ///< un toit : sa pente, en dix-millièmes de degré
-			NkPlanSens faitage = NkPlanSens::NK_H; ///< un toit à deux pans : NK_H, faîtage parallèle à x ; NK_V, à y
-			nk_int64 debord = 0;			 ///< un toit : son débord tout autour
-			nk_int32 marches = 0;			 ///< un escalier tournant : son nombre de marches
-			nk_int32 ligne = 0;
+			nk_int64 pitch = 0;				 ///< un toit : sa pente, en dix-millièmes de degré
+			NkPlanOrientation ridge = NkPlanOrientation::NK_PlanOrientation_H; ///< un toit à deux pans : NK_H, faîtage parallèle à x ; NK_V, à y
+			nk_int64 overhang = 0;			 ///< un toit : son débord tout autour
+			nk_int32 steps = 0;			 ///< un escalier tournant : son nombre de marches
+			nk_int32 line = 0;
 			/// (FORMES-2) une salle ronde écrite « sphere » : son mur est une demi-sphère creuse posée au sol (de rayon
 			/// d'axe r), qui la couvre aussi ; ses ouvertures se placent par angle, comme sur une salle ronde.
 			bool sphere = false;
 		};
 
 		/// (version 3) Une porte ou une fenêtre dans un mur courbe (le mur d'une salle ronde ou un mur en arc).
-		struct NkPlanOuvertureCourbe {
-			NkString forme;				 ///< l'identifiant de la forme percée
-			bool porte = false;			 ///< une porte (sinon une fenêtre)
+		struct NkPlanCurvedOpening {
+			NkString shape;				 ///< l'identifiant de la forme percée
+			bool door = false;			 ///< une porte (sinon une fenêtre)
 			NkString type;				 ///< une porte : battant, baie, coulissante...
 			nk_int64 angle = 0;			 ///< l'angle de son milieu, en dix-millièmes de degré
-			nk_int64 largeur = 0;		 ///< mesurée sur l'axe du mur
-			nk_int64 allege = 0, hauteur = 0; ///< une fenêtre ; une porte : allège 0 et hauteur des portes
-			NkString vers, nom;
-			nk_int32 ligne = 0;
+			nk_int64 width = 0;		 ///< mesurée sur l'axe du mur
+			nk_int64 sill = 0, height = 0; ///< une fenêtre ; une porte : allège 0 et hauteur des portes
+			NkString toward, name;
+			nk_int32 line = 0;
 			/// (FORMES-2) Sur une salle polygonale : le côté percé (1 : du 1er sommet écrit au 2e ; 0 : placée par son
 			/// angle) et la distance, sur l'axe du mur, du premier sommet du côté au milieu de l'ouverture.
-			nk_int32 cote = 0;
-			nk_int64 centre = 0;
+			nk_int32 side = 0;
+			nk_int64 center = 0;
 		};
 
-		struct NkPlanNiveau {
-			NkString id, nom, court;
+		struct NkPlanLevel {
+			NkString id, name, shortName;
 			nk_int64 z = 0, h = 0; ///< altitude du sol fini et hauteur d'étage
-			NkVector<NkPlanPiece> pieces;
-			NkVector<NkPlanPaire> sansMur, murets;
-			NkVector<NkPlanPlein> pleins;
-			NkVector<NkPlanPorte> portes;
-			NkVector<NkPlanFenetre> fenetres;
-			NkVector<NkPlanCote> cotes;
-			NkVector<NkPlanForme> formes;					   ///< (version 3)
-			NkVector<NkPlanOuvertureCourbe> ouverturesCourbes; ///< (version 3)
+			NkVector<NkPlanRoom> rooms;
+			NkVector<NkPlanPair> noWallPairs, lowWalls;
+			NkVector<NkPlanSolidWall> solidWalls;
+			NkVector<NkPlanDoor> doors;
+			NkVector<NkPlanWindow> windows;
+			NkVector<NkPlanDimension> dimensions;
+			NkVector<NkPlanShape> shapes;					   ///< (version 3)
+			NkVector<NkPlanCurvedOpening> curvedOpenings; ///< (version 3)
 		};
 
-		struct NkPlanBatiment {
-			NkString id, nom;
-			bool aEmprise = false;
-			NkPlanRect emprise;
-			NkVector<NkPlanNiveau> niveaux;
+		struct NkPlanBuilding {
+			NkString id, name;
+			bool hasFootprint = false;
+			NkPlanRect footprint;
+			NkVector<NkPlanLevel> levels;
 		};
 
 		struct NkPlanTerrain {
-			nk_int64 largeur = 0, profondeur = 0, rue = 0, nord = 0; ///< nord : en dix-millièmes de degré
+			nk_int64 width = 0, depth = 0, street = 0, north = 0; ///< nord : en dix-millièmes de degré
 			/// (FORMES-3, version 3) le côté de la rue : « sud » par défaut (rien d'écrit), « nord », « est », « ouest » ;
 			/// « de a a b » : la rue ne longe qu'un segment de cette limite (positions depuis le coin ouest ou sud).
 			/// Écrit : `terrain ... nord 0 cote_rue est de 4 a 20`.
-			NkString coteRue;
-			bool aSegmentRue = false;
-			nk_int64 rueDe = 0, rueA = 0;
+			NkString streetSide;
+			bool hasStreetSegment = false;
+			nk_int64 streetFrom = 0, streetTo = 0;
 		};
 
 		/// Le document entier.
 		struct NkPlanDocument {
 			nk_int32 version = 1; ///< la version lue en tête (1 ou 2) ; l'écrivain la garde
-			NkString titre, etat, date;
+			NkString title, status, date;
 			bool aTerrain = false;
 			NkPlanTerrain terrain;
-			nk_int64 murExt = 2000, murInt = 1200; ///< épaisseurs (0,20 m et 0,12 m par défaut)
+			nk_int64 exteriorWall = 2000, interiorWall = 1200; ///< épaisseurs (0,20 m et 0,12 m par défaut)
 			/// (FORMES-3, version 3) `acrotere <hauteur>` : la hauteur des acrotères des toits plats (0 : aucun). Sans la
-			/// ligne, la hauteur par défaut (NK_PLAN_ACROTERE_HAUTEUR, 0,50 m) ; l'écrivain ne l'écrit que si elle est lue.
-			bool aAcrotere = false;
-			nk_int64 acrotere = 0;
-			bool aOuverts = false;			  ///< la liste des types ouverts est écrite (sinon : celle par défaut)
-			NkVector<NkString> ouverts;		  ///< les types de pièce OUVERTS de ce plan (pas de mur vers dehors)
-			NkVector<NkPlanValeur> besoins; ///< le programme
-			NkVector<NkPlanValeur> regles;
-			NkVector<NkPlanBatiment> batiments;
+			/// ligne, la hauteur par défaut (NK_PLAN_PARAPET_HEIGHT, 0,50 m) ; l'écrivain ne l'écrit que si elle est lue.
+			bool hasParapet = false;
+			nk_int64 parapetHeight = 0;
+			bool hasOpenTypes = false;			  ///< la liste des types ouverts est écrite (sinon : celle par défaut)
+			NkVector<NkString> openTypes;		  ///< les types de pièce OUVERTS de ce plan (pas de mur vers dehors)
+			NkVector<NkPlanValue> needs; ///< le programme
+			NkVector<NkPlanValue> rules;
+			NkVector<NkPlanBuilding> buildings;
 		};
 
 		/// Ce que rend un lecteur qui refuse : la ligne fautive (0 : le fichier entier) et la phrase.
-		struct NkPlanErreur {
-			nk_int32 ligne = 0;
+		struct NkPlanError {
+			nk_int32 line = 0;
 			NkString message;
 		};
 
 		/// Les contre-épreuves des bancs (variable NK_PLAN_MUTATION), lues une fois par processus.
 		enum class NkPlanMutation {
-			NK_AUCUNE,
-			NK_ECRIVAIN_OUBLIE_SENS,	 ///< l'écrivain n'écrit pas le « vers » des portes (l'aller-retour perd le sens)
-			NK_LECTEUR_LAXISTE,		 ///< le lecteur saute les mots inconnus au lieu de refuser
-			NK_MURS_NON_DEDUITS,		 ///< la surface nette oublie les murs (surface brute)
-			NK_SANS_MUR_IGNORE,		 ///< les « sans_mur » sont ignorés (une cloison de trop)
-			NK_CLOISON_COMME_MUR,		 ///< les cloisons prennent l'épaisseur des murs extérieurs
-			NK_REGLES_MUETTES,		 ///< le vérificateur ne signale rien
-			NK_LOGEMENTS_IGNORES,		 ///< le mur épais entre deux logements est oublié
-			NK_OUVERTS_IGNORES,		 ///< la liste « ouverts » du plan est ignorée (la liste par défaut s'applique)
-			NK_DESSIN_SURFACE_BRUTE,	 ///< le dessin écrit la surface brute (murs non déduits) au lieu de la nette
-			NK_DESSIN_COTES_SERREES,	 ///< la chaîne de cotes garde le seuil réel de 0,35 m, quelle que soit l'échelle
-			NK_DESSIN_SANS_LOGEMENT,	 ///< le tableau des surfaces ne dit pas le logement de chaque pièce
-			NK_MAQUETTE_OUVERTURE_PLEINE, ///< la maquette ne perce ni portes ni fenêtres
-			NK_MAQUETTE_FACE_MANQUANTE,	 ///< l'export OBJ oublie un triangle par boîte (maillage ouvert)
-			NK_DESSIN_MEUBLES_SANS_GARDE,	 ///< escaliers et meubles posés sans regarder les murs ni les portes
-			NK_MAQUETTE_SANS_NORMALES,	 ///< l'export OBJ n'écrit pas `vn` (NKCraft verrait les faces de dos)
-			NK_ESCALIER_MONTE_IGNORE,	 ///< le dessin ignore le sens de montée écrit dans le plan
-			NK_USAGES_NAIFS,			 ///< la table des meubles d'avant : toute pièce d'eau reçoit douche et lavabo
-			NK_MAQUETTE_RAINURE,		 ///< les murs extérieurs s'arrêtent sous la dalle (une rainure à chaque plancher)
-			NK_MAQUETTE_TOIT_DERNIER_SEUL, ///< un toit au dernier niveau seulement (un niveau en retrait reste ouvert)
-			NK_MAQUETTE_MATIERE_UNIQUE,	 ///< une seule matière pour les murs, les sols et les toits
-			NK_MAQUETTE_SANS_VITRAGE,	 ///< les ouvertures restent des trous : ni cadre, ni verre, ni vantail
-			NK_MAQUETTE_ETAGES_SANS_OUVERTURE, ///< les ouvertures des niveaux au-dessus du sol ne sont pas percées
-			NK_ELEVATION_HAUTEUR_FIXE,		 ///< façades et coupes supposent des étages de 3,00 m au lieu des hauteurs du plan
-			NK_ELEVATION_FACE_INVERSEE,		 ///< les façades vues depuis +y et -x ne sont pas retournées (gauche et droite échangées)
-			NK_ELEVATION_SANS_OCCULTATION,	 ///< une ouverture cachée par un volume posé devant est dite visible
+			NK_PlanMutation_None,
+			NK_PlanMutation_Writer_Forgets_Direction,	 ///< l'écrivain n'écrit pas le « vers » des portes (l'aller-retour perd le sens)
+			NK_PlanMutation_Lax_Reader,		 ///< le lecteur saute les mots inconnus au lieu de refuser
+			NK_PlanMutation_Walls_Not_Subtracted,		 ///< la surface nette oublie les murs (surface brute)
+			NK_PlanMutation_No_Wall_Ignored,		 ///< les « sans_mur » sont ignorés (une cloison de trop)
+			NK_PlanMutation_Partition_As_Wall,		 ///< les cloisons prennent l'épaisseur des murs extérieurs
+			NK_PlanMutation_Silent_Rules,		 ///< le vérificateur ne signale rien
+			NK_PlanMutation_Dwellings_Ignored,		 ///< le mur épais entre deux logements est oublié
+			NK_PlanMutation_Open_Types_Ignored,		 ///< la liste « ouverts » du plan est ignorée (la liste par défaut s'applique)
+			NK_PlanMutation_Drawing_Gross_Area,	 ///< le dessin écrit la surface brute (murs non déduits) au lieu de la nette
+			NK_PlanMutation_Drawing_Tight_Dimensions,	 ///< la chaîne de cotes garde le seuil réel de 0,35 m, quelle que soit l'échelle
+			NK_PlanMutation_Drawing_Without_Dwelling,	 ///< le tableau des surfaces ne dit pas le logement de chaque pièce
+			NK_PlanMutation_Model_Openings_Filled, ///< la maquette ne perce ni portes ni fenêtres
+			NK_PlanMutation_Model_Missing_Face,	 ///< l'export OBJ oublie un triangle par boîte (maillage ouvert)
+			NK_PlanMutation_Drawing_Unguarded_Furniture,	 ///< escaliers et meubles posés sans regarder les murs ni les portes
+			NK_PlanMutation_Model_Without_Normals,	 ///< l'export OBJ n'écrit pas `vn` (NKCraft verrait les faces de dos)
+			NK_PlanMutation_Stair_Rise_Ignored,	 ///< le dessin ignore le sens de montée écrit dans le plan
+			NK_PlanMutation_Naive_Uses,			 ///< la table des meubles d'avant : toute pièce d'eau reçoit douche et lavabo
+			NK_PlanMutation_Model_Groove,		 ///< les murs extérieurs s'arrêtent sous la dalle (une rainure à chaque plancher)
+			NK_PlanMutation_Model_Roof_Last_Only, ///< un toit au dernier niveau seulement (un niveau en retrait reste ouvert)
+			NK_PlanMutation_Model_Single_Material,	 ///< une seule matière pour les murs, les sols et les toits
+			NK_PlanMutation_Model_Without_Glazing,	 ///< les ouvertures restent des trous : ni cadre, ni verre, ni vantail
+			NK_PlanMutation_Model_Storeys_Without_Openings, ///< les ouvertures des niveaux au-dessus du sol ne sont pas percées
+			NK_PlanMutation_Elevation_Fixed_Height,		 ///< façades et coupes supposent des étages de 3,00 m au lieu des hauteurs du plan
+			NK_PlanMutation_Elevation_Inverted_Face,		 ///< les façades vues depuis +y et -x ne sont pas retournées (gauche et droite échangées)
+			NK_PlanMutation_Elevation_Without_Occlusion,	 ///< une ouverture cachée par un volume posé devant est dite visible
 			// (version 3, les formes)
-			NK_FORME_ECRIVAIN_OUBLIE,		 ///< l'écrivain oublie l'épaisseur écrite d'une forme (l'aller-retour la perd)
-			NK_FORME_CERCLE_DIAMETRE,		 ///< le rayon d'une salle ronde est lu comme un diamètre
-			NK_FORME_POLY_SANS_RETRAIT,		 ///< le sol d'une salle polygonale va jusqu'à l'axe du mur (surface brute)
-			NK_FORME_ARC_SANS_OUVERTURE,	 ///< les ouvertures d'un mur courbe ne sont pas percées
-			NK_FORME_COLONNE_CARREE,		 ///< une colonne est construite comme un pilier carré
-			NK_FORME_COUPOLE_APLATIE,		 ///< une coupole monte à la moitié de son rayon
-			NK_FORME_TOIT_PENTE_IGNOREE,	 ///< le faîtage d'un toit est à 1 m, quelle que soit la pente
-			NK_FORME_QUATRE_PANS_EN_DEUX,	 ///< un toit à quatre pans est construit à deux pans
-			NK_FORME_ESCALIER_SENS_IGNORE,	 ///< un escalier tournant tourne toujours dans le sens trigonométrique
-			NK_FORME_MARCHES_ABSENTES,		 ///< un escalier droit n'a pas de marches dans la maquette
-			NK_FORME_SOLIDES_RETOURNES,		 ///< les faces des solides sont tournées vers l'intérieur
-			NK_FORME_COUPE_IGNOREE,			 ///< les coupes ne coupent pas les solides (ils restent en élévation)
-			NK_FORME_FACADE_IGNOREE,		 ///< les façades ne dessinent pas les solides
-			NK_FORME_PLAN_IGNORE,			 ///< le plan d'un niveau ne dessine pas les formes
-			NK_FORME_TREMIE_ABSENTE,		 ///< aucune trémie : le sol du dessus passe au-dessus des escaliers (droits et tournants)
+			NK_PlanMutation_Shape_Writer_Forgets,		 ///< l'écrivain oublie l'épaisseur écrite d'une forme (l'aller-retour la perd)
+			NK_PlanMutation_Shape_Circle_Diameter,		 ///< le rayon d'une salle ronde est lu comme un diamètre
+			NK_PlanMutation_Shape_Poly_Without_Inset,		 ///< le sol d'une salle polygonale va jusqu'à l'axe du mur (surface brute)
+			NK_PlanMutation_Shape_Arc_Without_Opening,	 ///< les ouvertures d'un mur courbe ne sont pas percées
+			NK_PlanMutation_Shape_Square_Column,		 ///< une colonne est construite comme un pilier carré
+			NK_PlanMutation_Shape_Flattened_Dome,		 ///< une coupole monte à la moitié de son rayon
+			NK_PlanMutation_Shape_Roof_Pitch_Ignored,	 ///< le faîtage d'un toit est à 1 m, quelle que soit la pente
+			NK_PlanMutation_Shape_Hip_Roof_As_Gable,	 ///< un toit à quatre pans est construit à deux pans
+			NK_PlanMutation_Shape_Stair_Direction_Ignored,	 ///< un escalier tournant tourne toujours dans le sens trigonométrique
+			NK_PlanMutation_Shape_Steps_Missing,		 ///< un escalier droit n'a pas de marches dans la maquette
+			NK_PlanMutation_Shape_Flipped_Solids,		 ///< les faces des solides sont tournées vers l'intérieur
+			NK_PlanMutation_Shape_Section_Ignored,			 ///< les coupes ne coupent pas les solides (ils restent en élévation)
+			NK_PlanMutation_Shape_Facade_Ignored,		 ///< les façades ne dessinent pas les solides
+			NK_PlanMutation_Shape_Plan_Ignored,			 ///< le plan d'un niveau ne dessine pas les formes
+			NK_PlanMutation_Shape_Stairwell_Missing,		 ///< aucune trémie : le sol du dessus passe au-dessus des escaliers (droits et tournants)
 			// (FORMES-2, 23/12 soir)
-			NK_FORME_TOIT_PLEIN,			 ///< le toit redevient un volume plein, sans pignons (la première version)
-			NK_FORME_PIGNON_TUILE,			 ///< les pignons prennent la matière des tuiles au lieu de celle du mur
-			NK_FORME_POLY_SANS_OUVERTURE,	 ///< les côtés d'une salle polygonale restent pleins, sans porte ni fenêtre
-			NK_FORME_SPHERE_APLATIE,		 ///< la demi-sphère d'une salle sphérique monte à la moitié de son rayon
-			NK_FORME_VOUTE_SANS_TYMPAN,		 ///< la voûte en berceau perd ses deux tympans
-			NK_FORME_VOUTE_APLATIE,			 ///< la voûte en berceau monte à la moitié de son rayon
-			NK_FORME_GARDE_CORPS_ABSENT,	 ///< les pièces ouvertes en hauteur n'ont pas de garde-corps
-			NK_FORME_ACROTERE_ABSENT,		 ///< les toits plats n'ont pas d'acrotère
-			NK_FORME_TRAIT_COUPE_ABSENT,	 ///< les plans des niveaux ne portent pas les traits des coupes
-			NK_FORME_MASSE_ABSENTE,			 ///< le dossier n'a pas de plan de masse
-			NK_FORME_TRAIT_COUPE_DEMI,		 ///< les traits des coupes à la moitié de leur coordonnée (le premier essai)
-			NK_FORME_GARDE_CORPS_SUR_AXE,	 ///< les garde-corps sur l'axe du bord, dépassant la dalle (le premier essai)
-			NK_FORME_ACROTERE_LIGNE_IGNOREE, ///< la ligne « acrotere » est lue mais la maquette garde la hauteur par défaut
-			NK_FORME_RECUL_ENGLOBANT,		 ///< les reculs depuis l'englobant à l'axe des murs (le premier essai)
-			NK_FORME_RUE_COTE_IGNORE,		 ///< la rue reste au sud quel que soit « cote_rue »
-			NK_FORME_EMPRISE_AXE			 ///< l'emprise et le CES à l'axe des murs (FORMES-2), pas au nu extérieur
+			NK_PlanMutation_Shape_Roof_Solid,			 ///< le toit redevient un volume plein, sans pignons (la première version)
+			NK_PlanMutation_Shape_Tiled_Gable,			 ///< les pignons prennent la matière des tuiles au lieu de celle du mur
+			NK_PlanMutation_Shape_Poly_Without_Opening,	 ///< les côtés d'une salle polygonale restent pleins, sans porte ni fenêtre
+			NK_PlanMutation_Shape_Flattened_Sphere,		 ///< la demi-sphère d'une salle sphérique monte à la moitié de son rayon
+			NK_PlanMutation_Shape_Vault_Without_Tympanum,		 ///< la voûte en berceau perd ses deux tympans
+			NK_PlanMutation_Shape_Flattened_Vault,			 ///< la voûte en berceau monte à la moitié de son rayon
+			NK_PlanMutation_Shape_Railing_Missing,	 ///< les pièces ouvertes en hauteur n'ont pas de garde-corps
+			NK_PlanMutation_Shape_Parapet_Missing,		 ///< les toits plats n'ont pas d'acrotère
+			NK_PlanMutation_Shape_Section_Line_Missing,	 ///< les plans des niveaux ne portent pas les traits des coupes
+			NK_PlanMutation_Shape_Site_Plan_Missing,			 ///< le dossier n'a pas de plan de masse
+			NK_PlanMutation_Shape_Section_Line_Half,		 ///< les traits des coupes à la moitié de leur coordonnée (le premier essai)
+			NK_PlanMutation_Shape_Railing_On_Axis,	 ///< les garde-corps sur l'axe du bord, dépassant la dalle (le premier essai)
+			NK_PlanMutation_Shape_Parapet_Line_Ignored, ///< la ligne « acrotere » est lue mais la maquette garde la hauteur par défaut
+			NK_PlanMutation_Shape_Setback_Bounding,		 ///< les reculs depuis l'englobant à l'axe des murs (le premier essai)
+			NK_PlanMutation_Shape_Street_Side_Ignored,		 ///< la rue reste au sud quel que soit « cote_rue »
+			NK_PlanMutation_Shape_Footprint_Axis			 ///< l'emprise et le CES à l'axe des murs (FORMES-2), pas au nu extérieur
 		};
-		NkPlanMutation NkPlanMutationActive();
+		NkPlanMutation NkPlanActiveMutation();
 
 		// ---------------- nombres
 		/// Écrit une longueur en mètres : « 12.3456 », « 0.12 », « -1 » (zéros de fin retirés).
-		NkString NkPlanNombreTexte(nk_int64 v);
+		NkString NkPlanNumberText(nk_int64 v);
 		/// Lit un nombre (« -12.5 ») en dix-millièmes ; faux si ce n'en est pas un ou s'il a plus de 4 décimales.
-		bool NkPlanNombreLire(const char *texte, nk_int64 &sortie);
+		bool NkPlanParseNumber(const char *text, nk_int64 &output);
 
 		// ---------------- lecture et écriture
 		/// Lit un document depuis son texte. Faux (et l'erreur remplie) si le texte est abîmé : rien n'est deviné.
-		bool NkPlanLire(const char *texte, nk_size longueur, NkPlanDocument &doc, NkPlanErreur &erreur);
-		/// Écrit le document sous sa forme canonique (celle que relit NkPlanLire).
-		NkString NkPlanEcrire(const NkPlanDocument &doc);
+		bool NkPlanRead(const char *text, nk_size length, NkPlanDocument &doc, NkPlanError &error);
+		/// Écrit le document sous sa forme canonique (celle que relit NkPlanRead).
+		NkString NkPlanWrite(const NkPlanDocument &doc);
 		/// Lit un fichier .nkplan.
-		bool NkPlanLireFichier(const char *chemin, NkPlanDocument &doc, NkPlanErreur &erreur);
+		bool NkPlanReadFile(const char *path, NkPlanDocument &doc, NkPlanError &error);
 		/// Écrit un fichier .nkplan.
-		bool NkPlanEcrireFichier(const char *chemin, const NkPlanDocument &doc);
+		bool NkPlanWriteFile(const char *path, const NkPlanDocument &doc);
 
 		/// Deux documents sont-ils égaux (tout ce qui s'écrit ; les numéros de ligne ne comptent pas) ? Si non, dit où
 		/// dans « ou » (« batiment maison, niveau rdc, piece sejour : rects »).
-		bool NkPlanEgaux(const NkPlanDocument &a, const NkPlanDocument &b, NkString &ou);
+		bool NkPlanEqual(const NkPlanDocument &a, const NkPlanDocument &b, NkString &where);
 
 		// ---------------- accès
 		/// La valeur d'une règle (premier nombre), ou faux si la règle n'est pas écrite.
-		bool NkPlanRegle(const NkPlanDocument &doc, const char *cle, nk_int64 &sortie);
+		bool NkPlanRule(const NkPlanDocument &doc, const char *key, nk_int64 &output);
 		/// La pièce d'identifiant id dans un niveau, ou -1.
-		nk_int32 NkPlanPieceIndex(const NkPlanNiveau &n, const NkString &id);
+		nk_int32 NkPlanRoomIndex(const NkPlanLevel &n, const NkString &id);
 		/// (version 3) La forme d'identifiant id dans un niveau, ou -1.
-		nk_int32 NkPlanFormeIndex(const NkPlanNiveau &n, const NkString &id);
+		nk_int32 NkPlanShapeIndex(const NkPlanLevel &n, const NkString &id);
 
 	} // namespace plan
 } // namespace nkentseu

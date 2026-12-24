@@ -26,36 +26,36 @@ namespace nkentseu {
 
 		/// Un type de pièce est-il OUVERT (pas de mur vers dehors) ? La liste « ouverts » du plan, ou celle par défaut :
 		/// porche, loggia, terrasse, vide, escalier_ext, cuisine_ext.
-		bool NkPlanTypeOuvert(const NkPlanDocument &doc, const NkString &type);
+		bool NkPlanIsOpenType(const NkPlanDocument &doc, const NkString &type);
 
-		enum class NkPlanGenreMur : nk_uint8 { NK_EXT, NK_INT, NK_MURET };
+		enum class NkPlanWallKind : nk_uint8 { NK_PlanWallKind_Exterior, NK_PlanWallKind_Interior, NK_PlanWallKind_Low_Wall };
 
 		/// Un mur déduit.
-		struct NkPlanMurDeduit {
-			NkPlanSens sens = NkPlanSens::NK_V;
+		struct NkPlanDerivedWall {
+			NkPlanOrientation orientation = NkPlanOrientation::NK_PlanOrientation_V;
 			nk_int64 pos = 0, a = 0, b = 0; ///< sa ligne et son étendue, en unités (0,1 mm)
-			NkPlanGenreMur genre = NkPlanGenreMur::NK_INT;
-			nk_int32 pieceA = -1, pieceB = -1; ///< index des pièces de part et d'autre (-1 : dehors)
+			NkPlanWallKind kind = NkPlanWallKind::NK_PlanWallKind_Interior;
+			nk_int32 roomA = -1, roomB = -1; ///< index des pièces de part et d'autre (-1 : dehors)
 			NkPlanRect r2;					   ///< son rectangle, en coordonnées DOUBLÉES
-			nk_int64 epaisseur = 0;			   ///< son épaisseur, en unités (= sa demi-épaisseur en coordonnées doublées)
+			nk_int64 thickness = 0;			   ///< son épaisseur, en unités (= sa demi-épaisseur en coordonnées doublées)
 		};
 
 		/// Les murs d'un niveau, déduits de ses pièces.
-		void NkPlanMurs(const NkPlanDocument &doc, const NkPlanNiveau &n, NkVector<NkPlanMurDeduit> &sortie);
+		void NkPlanWalls(const NkPlanDocument &doc, const NkPlanLevel &n, NkVector<NkPlanDerivedWall> &output);
 
 		/// L'aire de l'union de « rects » moins l'union de « obst » (coordonnées doublées ; aire en quarts).
-		nk_int64 NkPlanAireMoins(const NkVector<NkPlanRect> &rects2, const NkVector<NkPlanRect> &obst2);
+		nk_int64 NkPlanAreaMinus(const NkVector<NkPlanRect> &rects2, const NkVector<NkPlanRect> &obst2);
 
 		/// Les surfaces nettes de chaque pièce du niveau (même ordre que n.pieces), en quarts.
-		void NkPlanSurfaces(const NkPlanDocument &doc, const NkPlanNiveau &n, NkVector<nk_int64> &quarts);
+		void NkPlanSurfaces(const NkPlanDocument &doc, const NkPlanLevel &n, NkVector<nk_int64> &quarters);
 
 		/// Un nombre de quarts en m², arrondi au millionième de m² près, écrit « 45.552 » (point) : pour les relevés.
-		NkString NkPlanQuartsTexte(nk_int64 quarts);
+		NkString NkPlanQuartersText(nk_int64 quarters);
 		/// Un nombre de quarts en m² à deux décimales, à la française (« 45,55 ») : pour les phrases.
-		NkString NkPlanQuartsFr(nk_int64 quarts);
+		NkString NkPlanQuartersFr(nk_int64 quarters);
 
 		/// 1 m² en quarts.
-		static constexpr nk_int64 NK_PLAN_QUARTS_PAR_M2 = 4 * NK_PLAN_PAR_METRE * NK_PLAN_PAR_METRE;
+		static constexpr nk_int64 NK_PLAN_QUARTERS_PER_M2 = 4 * NK_PLAN_UNITS_PER_METER * NK_PLAN_UNITS_PER_METER;
 
 	} // namespace plan
 } // namespace nkentseu

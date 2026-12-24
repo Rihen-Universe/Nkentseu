@@ -2,9 +2,9 @@
 // =============================================================================
 // NKPlan/NkPlanElevations.h — LES FAÇADES ET LES COUPES d'un bâtiment (23/12/2026, lot 5 ; ordre de Rodolf :
 // NKPLAN_PLANS_PARAMETRIQUES.md § 7 bis, point 5). Deux feuilles A3 par bâtiment, à la charte des plans, qui
-// suivent les niveaux dans le dossier (NkPlanHtmlDossier) :
+// suivent les niveaux dans le dossier (NkPlanHtmlDrawingSet) :
 //   - LES QUATRE FAÇADES, vues de face (projection orthogonale), à une échelle commune : la maquette 3D
-//     (NkPlanMaquette.h) projetée boîte par boîte, de la plus lointaine à la plus proche, si bien que ce qui est
+//     (NkPlanModel.h) projetée boîte par boîte, de la plus lointaine à la plus proche, si bien que ce qui est
 //     devant cache ce qui est derrière ; les fenêtres et les portes avec leur verre, leur cadre et leur vantail ;
 //     le sol fini (0,00), la terre, les niveaux enterrés en tirets, et à gauche la cote de chaque niveau et du
 //     sommet ;
@@ -21,21 +21,21 @@
 #pragma once
 
 #include "NKPlan/NkPlanDocument.h"
-#include "NKPlan/NkPlanMaquette.h"
+#include "NKPlan/NkPlanModel.h"
 
 namespace nkentseu {
 	namespace plan {
 
 		/// La feuille des quatre façades du bâtiment « batiment » (page « numero » sur « total »).
-		NkString NkPlanSvgFacades(const NkPlanDocument &doc, const NkPlanMaquette &m, nk_size batiment, nk_int32 numero,
+		NkString NkPlanSvgFacades(const NkPlanDocument &doc, const NkPlanModel &m, nk_size building, nk_int32 number,
 								  nk_int32 total);
 
 		/// La feuille des deux coupes du bâtiment « batiment ».
-		NkString NkPlanSvgCoupes(const NkPlanDocument &doc, const NkPlanMaquette &m, nk_size batiment, nk_int32 numero,
+		NkString NkPlanSvgSections(const NkPlanDocument &doc, const NkPlanModel &m, nk_size building, nk_int32 number,
 								 nk_int32 total);
 
-		/// Les plans des coupes que NkPlanSvgCoupes choisit (unités de 0,1 mm) : x de la coupe A, y de la coupe B.
-		void NkPlanPlansDeCoupe(const NkPlanDocument &doc, const NkPlanMaquette &m, nk_size batiment, nk_int64 &xA,
+		/// Les plans des coupes que NkPlanSvgSections choisit (unités de 0,1 mm) : x de la coupe A, y de la coupe B.
+		void NkPlanSectionPlanes(const NkPlanDocument &doc, const NkPlanModel &m, nk_size building, nk_int64 &xA,
 								nk_int64 &yB);
 
 	} // namespace plan
