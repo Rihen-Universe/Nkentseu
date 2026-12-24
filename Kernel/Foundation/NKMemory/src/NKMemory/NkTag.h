@@ -442,6 +442,7 @@ namespace nkentseu {
 		 * se réduisent à des appels directs à l'allocateur (zero overhead).
 		 */
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Alloue de la mémoire avec tagging automatique
 		 * @param bytes Taille à allouer en bytes
@@ -464,10 +465,10 @@ namespace nkentseu {
 		 * }
 		 * @endcode
 		 */
-		NKENTSEU_MEMORY_API
 		void *TaggedAlloc(nk_size bytes, NkMemoryTag tag, NkAllocator *allocator = nullptr,
 						  nk_size alignment = NK_MEMORY_DEFAULT_ALIGNMENT);
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Libère de la mémoire taggée avec notification automatique
 		 * @param ptr Pointeur à libérer (retourné par TaggedAlloc)
@@ -478,9 +479,9 @@ namespace nkentseu {
 		 * @note Appelle automatiquement NkMemoryBudget::OnDeallocate() avant libération
 		 * @note Safe : nullptr est accepté (no-op)
 		 */
-		NKENTSEU_MEMORY_API
 		void TaggedFree(void *ptr, NkMemoryTag tag, NkAllocator *allocator = nullptr);
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Alloue et zero-initialise avec tagging
 		 * @param count Nombre d'éléments
@@ -491,7 +492,6 @@ namespace nkentseu {
 		 * @return Pointeur vers mémoire zero-initialisée, ou nullptr
 		 * @ingroup MemoryTaggedAlloc
 		 */
-		NKENTSEU_MEMORY_API
 		void *TaggedCalloc(nk_size count, nk_size elementSize, NkMemoryTag tag, NkAllocator *allocator = nullptr,
 						   nk_size alignment = NK_MEMORY_DEFAULT_ALIGNMENT);
 

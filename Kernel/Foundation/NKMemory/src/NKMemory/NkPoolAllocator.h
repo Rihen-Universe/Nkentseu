@@ -217,12 +217,18 @@ namespace nkentseu {
 				 */
 				[[nodiscard]] nk_size GetNumFreeBlocks() const noexcept;
 
-				/** @brief Retourne le nombre total de blocs dans le pool (constante de template) */
+				/**
+				 * @brief Retourne le nombre total de blocs dans le pool (constante de template)
+				 * @return NumBlocks, le nombre de blocs fixé par le modèle.
+				 */
 				[[nodiscard]] static constexpr nk_size GetNumBlocks() noexcept {
 					return NumBlocks;
 				}
 
-				/** @brief Retourne la taille de chaque bloc (constante de template) */
+				/**
+				 * @brief Retourne la taille de chaque bloc (constante de template)
+				 * @return BlockSize, la taille d'un bloc en octets fixée par le modèle.
+				 */
 				[[nodiscard]] static constexpr nk_size GetBlockSize() noexcept {
 					return BlockSize;
 				}

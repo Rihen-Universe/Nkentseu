@@ -20,8 +20,8 @@ namespace nkentseu {
 		static NkShape NkTranslateShape(const NkShape &s, const NkVec3f &off) noexcept {
 			NkShape r = s;
 			r.p0 = s.p0 + off;
-			if (s.type == NkShapeType::NK_CAPSULE3D || s.type == NkShapeType::NK_SEGMENT2D ||
-				s.type == NkShapeType::NK_CAPSULE2D)
+			if (s.type == NkShapeType::NK_ShapeType_Capsule_3D || s.type == NkShapeType::NK_ShapeType_Segment_2D ||
+				s.type == NkShapeType::NK_ShapeType_Capsule_2D)
 				r.p1 = s.p1 + off; // p1 = 2e extrémité
 			return r;
 		}
@@ -30,7 +30,7 @@ namespace nkentseu {
 		static bool NkCompoundNarrow(const NkShape &A, const NkShape &B, NkManifold3D &out) noexcept {
 			bool any = false;
 			float32 best = -1.f;
-			const bool aCompound = (A.type == NkShapeType::NK_COMPOUND);
+			const bool aCompound = (A.type == NkShapeType::NK_ShapeType_Compound);
 			const NkShape &comp = aCompound ? A : B;
 			for (uint32 i = 0; i < comp.childCount; ++i) {
 				NkShape c = NkTranslateShape(comp.children[i], comp.p0);
@@ -85,8 +85,8 @@ namespace nkentseu {
 		// cellule : aucune paire de plus n'en sort, l'ordre des paires ne change pas,
 		// et rien n'est mis en cache (les hauteurs déformées en place restent lues).
 		// Toute autre forme : NkBodyAABB, au bit.
-		static NkAABB3D NkBodyAABBPas(const NkShape &s) noexcept {
-			if (s.type != NkShapeType::NK_HEIGHTFIELD3D)
+		static NkAABB3D NkBodyAABBForStep(const NkShape &s) noexcept {
+			if (s.type != NkShapeType::NK_ShapeType_Heightfield_3D)
 				return NkBodyAABB(s);
 			const float32 w = (s.cols > 0 ? (float32)(s.cols - 1) : 0.f) * s.p1.x;
 			const float32 d = (s.rows > 0 ? (float32)(s.rows - 1) : 0.f) * s.p1.z;
@@ -101,21 +101,21 @@ namespace nkentseu {
 			using T = NkShapeType;
 
 			// Compound : décomposition en sous-formes.
-			if (A.type == T::NK_COMPOUND || B.type == T::NK_COMPOUND)
+			if (A.type == T::NK_ShapeType_Compound || B.type == T::NK_ShapeType_Compound)
 				return NkCompoundNarrow(A, B, m);
 
 			// Concaves statiques (trimesh / heightfield) vs convexe -> décomposition.
-			if (A.type == T::NK_TRIMESH3D && NkShapeIsConvex(B.type))
+			if (A.type == T::NK_ShapeType_Trimesh_3D && NkShapeIsConvex(B.type))
 				return NkConvexVsTrimesh3D(A, B, m);
-			if (B.type == T::NK_TRIMESH3D && NkShapeIsConvex(A.type)) {
+			if (B.type == T::NK_ShapeType_Trimesh_3D && NkShapeIsConvex(A.type)) {
 				if (!NkConvexVsTrimesh3D(B, A, m))
 					return false;
 				m.normal = m.normal * -1.f;
 				return true;
 			}
-			if (A.type == T::NK_HEIGHTFIELD3D && NkShapeIsConvex(B.type))
+			if (A.type == T::NK_ShapeType_Heightfield_3D && NkShapeIsConvex(B.type))
 				return NkConvexVsHeightfield3D(A, B, m);
-			if (B.type == T::NK_HEIGHTFIELD3D && NkShapeIsConvex(A.type)) {
+			if (B.type == T::NK_ShapeType_Heightfield_3D && NkShapeIsConvex(A.type)) {
 				if (!NkConvexVsHeightfield3D(B, A, m))
 					return false;
 				m.normal = m.normal * -1.f;
@@ -123,9 +123,9 @@ namespace nkentseu {
 			}
 
 			// Plan / half-space infini : test dédié (non convexe borné -> hors GJK).
-			if (A.type == T::NK_PLANE3D && NkShapeIsConvex(B.type))
+			if (A.type == T::NK_ShapeType_Plane_3D && NkShapeIsConvex(B.type))
 				return NkPlaneVsConvex3D(A, B, m); // normale plan(A)->B = +n : déjà A->B
-			if (B.type == T::NK_PLANE3D && NkShapeIsConvex(A.type)) {
+			if (B.type == T::NK_ShapeType_Plane_3D && NkShapeIsConvex(A.type)) {
 				if (!NkPlaneVsConvex3D(B, A, m))
 					return false;
 				m.normal = m.normal * -1.f; // plan(B)->A -> on veut A->B
@@ -133,7 +133,7 @@ namespace nkentseu {
 			}
 
 			// Box-box (OBB ou AABB) -> manifold MULTI-POINTS (EPA + clipping de face).
-			if (A.type == T::NK_BOX3D && B.type == T::NK_BOX3D)
+			if (A.type == T::NK_ShapeType_Box_3D && B.type == T::NK_ShapeType_Box_3D)
 				return NkCollideBoxBox3D(A, B, m);
 
 			// Ordonner pour factoriser les paires asymétriques ; flip si on a swappé.
@@ -149,16 +149,16 @@ namespace nkentseu {
 
 			bool hit = false;
 			const T ta = a->type, tb = b->type;
-			if (ta == T::NK_SPHERE && tb == T::NK_SPHERE)
+			if (ta == T::NK_ShapeType_Sphere && tb == T::NK_ShapeType_Sphere)
 				hit = NkSphereSphere(a->p0, a->radius, b->p0, b->radius, m);
-			else if (ta == T::NK_SPHERE && tb == T::NK_BOX3D && NkBoxAligned(*b))
+			else if (ta == T::NK_ShapeType_Sphere && tb == T::NK_ShapeType_Box_3D && NkBoxAligned(*b))
 				hit = NkSphereBox(a->p0, a->radius, b->p0, b->p1, m),
 				m.normal = m.normal * -1.f; // box->sphere -> A(sphere)->B(box)
-			else if (ta == T::NK_SPHERE && tb == T::NK_CAPSULE3D)
+			else if (ta == T::NK_ShapeType_Sphere && tb == T::NK_ShapeType_Capsule_3D)
 				hit = NkSphereCapsule(a->p0, a->radius, b->p0, b->p1, b->radius, m);
-			else if (ta == T::NK_BOX3D && tb == T::NK_BOX3D && NkBoxAligned(*a) && NkBoxAligned(*b))
+			else if (ta == T::NK_ShapeType_Box_3D && tb == T::NK_ShapeType_Box_3D && NkBoxAligned(*a) && NkBoxAligned(*b))
 				hit = NkBoxBox3D(a->p0, a->p1, b->p0, b->p1, m);
-			else if (ta == T::NK_CAPSULE3D && tb == T::NK_CAPSULE3D)
+			else if (ta == T::NK_ShapeType_Capsule_3D && tb == T::NK_ShapeType_Capsule_3D)
 				hit = NkCapsuleCapsule(a->p0, a->p1, a->radius, b->p0, b->p1, b->radius, m);
 			else if (NkShapeIsConvex(ta) && NkShapeIsConvex(tb))
 				return NkGJKEPA3D(A, B, m); // fallback générique (box-capsule, cône, convexe…)
@@ -185,14 +185,14 @@ namespace nkentseu {
 			using T = NkShapeType;
 
 			// Chain 2D (concave) vs convexe -> décomposition en segments.
-			if (A.type == T::NK_CHAIN2D && NkShapeIsConvex(B.type)) {
+			if (A.type == T::NK_ShapeType_Chain_2D && NkShapeIsConvex(B.type)) {
 				NkManifold2D m;
 				if (!NkConvexVsChain2D(A, B, m))
 					return false;
 				NkFill3DFrom2D(m, out);
 				return true;
 			}
-			if (B.type == T::NK_CHAIN2D && NkShapeIsConvex(A.type)) {
+			if (B.type == T::NK_ShapeType_Chain_2D && NkShapeIsConvex(A.type)) {
 				NkManifold2D m;
 				if (!NkConvexVsChain2D(B, A, m))
 					return false;
@@ -225,12 +225,12 @@ namespace nkentseu {
 			const NkVec2f ap{a->p0.x, a->p0.y}, bp{b->p0.x, b->p0.y};
 			const NkVec2f ah{a->p1.x, a->p1.y}, bh{b->p1.x, b->p1.y};
 			const T ta = a->type, tb = b->type;
-			if (ta == T::NK_CIRCLE2D && tb == T::NK_CIRCLE2D)
+			if (ta == T::NK_ShapeType_Circle_2D && tb == T::NK_ShapeType_Circle_2D)
 				hit = NkCircleCircle(ap, a->radius, bp, b->radius, m);
-			else if (ta == T::NK_CIRCLE2D && tb == T::NK_BOX2D)
+			else if (ta == T::NK_ShapeType_Circle_2D && tb == T::NK_ShapeType_Box_2D)
 				// OBB (gère la rotation ; normale boîte->cercle -> on inverse pour A->B).
 				hit = NkOBB2DvsCircle(bp, bh, b->rotation, ap, a->radius, m), m.normal = m.normal * -1.f;
-			else if (ta == T::NK_BOX2D && tb == T::NK_BOX2D)
+			else if (ta == T::NK_ShapeType_Box_2D && tb == T::NK_ShapeType_Box_2D)
 				hit = NkOBB2DvsOBB2D(ap, ah, a->rotation, bp, bh, b->rotation, m); // OBB-OBB (rotation)
 			else if (NkShapeIsConvex(ta) && NkShapeIsConvex(tb)) {
 				// fallback générique 2D (segment/triangle/polygone/capsule-box…)
@@ -373,7 +373,7 @@ namespace nkentseu {
 				const NkBody &A = mBodies[i];
 				if (!A.active)
 					continue;
-				const NkAABB3D aabbA = NkBodyAABBPas(A.shape);
+				const NkAABB3D aabbA = NkBodyAABBForStep(A.shape);
 				mTree.Query(aabbA, cand);
 				for (uint32 c = 0; c < (uint32)cand.Size(); ++c) {
 					const uint32 candId = cand[c];
@@ -389,7 +389,7 @@ namespace nkentseu {
 						continue; // (04/12/2026, tags-calques-1) le second filtre : les calques d'entites
 					if (IsPairIgnored(A.id, B.id))
 						continue; // paire ignorée par l'appelant
-					if (!aabbA.Overlaps(NkBodyAABBPas(B.shape)))
+					if (!aabbA.Overlaps(NkBodyAABBForStep(B.shape)))
 						continue; // AABB serrée
 					NkManifold3D m;
 					if (Narrow(A.shape, B.shape, m)) { // narrowphase
@@ -447,10 +447,10 @@ namespace nkentseu {
 
 		// ── Raycast 3D (hit le plus proche) ──────────────────────────────────
 		// L'ancien rayon contre un champ de hauteur (sa boîte), gardé pour la
-		// contre-épreuve des bancs (NkCollisionWorld.h, NkRayonChampAncien).
-		static bool sRayonChampAncien = false;
-		void NkRayonChampAncien(bool actif) noexcept {
-			sRayonChampAncien = actif;
+		// contre-épreuve des bancs (NkCollisionWorld.h, NkUseLegacyHeightfieldRay).
+		static bool sLegacyHeightfieldRay = false;
+		void NkUseLegacyHeightfieldRay(bool enabled) noexcept {
+			sLegacyHeightfieldRay = enabled;
 		}
 
 		bool NkWorld::Raycast3D(const NkRay3D &ray, NkRayHit3D &hit, uint32 mask) const {
@@ -470,27 +470,27 @@ namespace nkentseu {
 				bool ok = false;
 				const NkShape &s = b.shape;
 				switch (s.type) {
-					case NkShapeType::NK_SPHERE:
+					case NkShapeType::NK_ShapeType_Sphere:
 						ok = NkRaySphere(ray, s.p0, s.radius, h);
 						break;
-					case NkShapeType::NK_BOX3D:
+					case NkShapeType::NK_ShapeType_Box_3D:
 						ok = NkRayOBB3D(ray, s.p0, s.p1, s.orientation, h);
 						break; // OBB exact (identité = AABB)
-					case NkShapeType::NK_PLANE3D:
+					case NkShapeType::NK_ShapeType_Plane_3D:
 						ok = NkRayPlane3D(ray, s.p0, s.p1, h);
 						break;
-					case NkShapeType::NK_TRIANGLE3D:
+					case NkShapeType::NK_ShapeType_Triangle_3D:
 						if (s.verts && s.vertCount >= 3)
 							ok = NkRayTriangle3D(ray, s.verts[0], s.verts[1], s.verts[2], h);
 						break;
-					case NkShapeType::NK_HEIGHTFIELD3D: // exact depuis le 25/11/2026 (NkColConcave.h)
-						if (sRayonChampAncien) {
+					case NkShapeType::NK_ShapeType_Heightfield_3D: // exact depuis le 25/11/2026 (NkColConcave.h)
+						if (sLegacyHeightfieldRay) {
 							NkAABB3D a = NkComputeAABB3D(s); // l'ancien chemin, pour la contre-épreuve seule
 							ok = NkRayAABB3D(ray, a.min, a.max, h);
 						} else
 							ok = NkRayHeightfield3D(ray, s, h);
 						break;
-					case NkShapeType::NK_TRIMESH3D: { // triangle le plus proche
+					case NkShapeType::NK_ShapeType_Trimesh_3D: { // triangle le plus proche
 						if (s.verts && s.indices) {
 							NkRayHit3D th;
 							float32 bt = ray.maxT;
@@ -531,12 +531,12 @@ namespace nkentseu {
 			return Raycast2D(ray, hit, mask, false, 0u);
 		}
 
-		bool NkWorld::Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignorerZones, uint32 ignorer) const {
-			return Raycast2D(ray, hit, mask, ignorerZones, ignorer, 0xFFFFFFFFu);
+		bool NkWorld::Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignoreTriggers, uint32 ignoreBodyId) const {
+			return Raycast2D(ray, hit, mask, ignoreTriggers, ignoreBodyId, 0xFFFFFFFFu);
 		}
 
 		// (04/12/2026, tags-calques-1) Le corps du rayon 2D exact, avec le second filtre (`filterMask`, tout par defaut).
-		bool NkWorld::Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignorerZones, uint32 ignorer,
+		bool NkWorld::Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignoreTriggers, uint32 ignoreBodyId,
 								uint32 filterMask) const {
 			bool found = false;
 			NkRayHit2D best;
@@ -553,7 +553,7 @@ namespace nkentseu {
 				const NkBody *bp = GetBody(cand[i]);
 				if (!bp || !bp->active || !NkShapeIs2D(bp->shape.type) || !(bp->layer & mask) || !(bp->filterLayer & filterMask))
 					continue;
-				if ((ignorerZones && bp->trigger) || (ignorer != 0u && bp->id == ignorer))
+				if ((ignoreTriggers && bp->trigger) || (ignoreBodyId != 0u && bp->id == ignoreBodyId))
 					continue;
 				NkRay2D r = ray;
 				r.maxT = best.t; // le plus proche seulement : on raccourcit au fil des touches
@@ -571,7 +571,7 @@ namespace nkentseu {
 		}
 
 		// ── Raycast 2D par boites englobantes (l'ancien Raycast2D, garde) ─────
-		bool NkWorld::Raycast2DBoites(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask) const {
+		bool NkWorld::Raycast2DBoxes(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask) const {
 			bool found = false;
 			NkRayHit2D best;
 			best.t = ray.maxT;
@@ -580,7 +580,7 @@ namespace nkentseu {
 				if (!b.active || !NkShapeIs2D(b.shape.type) || !(b.layer & mask))
 					continue;
 				NkRayHit2D h;
-				if (b.shape.type == NkShapeType::NK_CIRCLE2D) {
+				if (b.shape.type == NkShapeType::NK_ShapeType_Circle_2D) {
 					if (NkRayCircle2D(ray, {b.shape.p0.x, b.shape.p0.y}, b.shape.radius, h) && h.t < best.t) {
 						best = h;
 						found = true;

@@ -1,0 +1,14 @@
+grille : 8 x 5
+la case (3, 0) est bloquée : oui
+la case (9, 0), hors de la grille, compte comme bloquée : oui
+chemin trouvé : oui
+brut (16 cases) : (0,0) (1,0) (2,0) (2,1) (2,2) (2,3) (2,4) (3,4) (4,4) (5,4) (6,4) (7,4) (7,3) (7,2) (7,1) (7,0)
+  ***#...*
+  ..*#...*
+  ..*#...*
+  ..*#...*
+  ..******
+lissé (4 cases) : (0,0) (2,4) (7,3) (7,0)
+ligne de vue (0,0) -> (7,0) : coupée par le mur
+ligne de vue (0,4) -> (7,4) : dégagée
+mur complet : chemin trouvé : non, 0 case(s)

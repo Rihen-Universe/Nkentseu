@@ -37,15 +37,15 @@ using namespace nkentseu::net;
 namespace {
 
 	const char *const kEnTete = "x-claude-code-ide-authorization";
-	const char *const kJeton = "0123456789abcdef0123456789abcdef";
+	const char *const kToken = "0123456789abcdef0123456789abcdef";
 
 	/// Ce qu'un client recoit en reponse a son ouverture : « 101 », « 401 », ou vide (rien en 2 s).
-	struct Reponse {
-			NkString texte;
+	struct Response {
+			NkString text;
 			bool connecte = false;
 	};
 
-	bool Contient(const NkString &s, const char *motif) {
+	bool Contains(const NkString &s, const char *motif) {
 		const char *p = s.CStr();
 		usize m = 0;
 		while (motif[m])
@@ -60,10 +60,10 @@ namespace {
 		return false;
 	}
 
-	/// Ouvre une connexion WebSocket au serveur avec `ligneEnTete` (« Nom: valeur », ou nullptr), fait avancer le
+	/// Ouvre une connexion WebSocket au serveur avec `headerLine` (« Nom: valeur », ou nullptr), fait avancer le
 	/// serveur jusqu'a la reponse, et rend ce que le client a lu. `client` reste ouvert (l'appelant le ferme).
-	Reponse Ouvrir(NkWebSocketServer &srv, NkSocket &client, const char *ligneEnTete) {
-		Reponse r;
+	Response Ouvrir(NkWebSocketServer &srv, NkSocket &client, const char *headerLine) {
+		Response r;
 		if (client.Create(NkAddress(127, 0, 0, 1, 0), NkSocket::Type::NK_TCP) != NkNetResult::NK_NET_OK)
 			return r;
 		if (client.Connect(NkAddress(127, 0, 0, 1, srv.Port())) != NkNetResult::NK_NET_OK)
@@ -72,136 +72,136 @@ namespace {
 		(void)client.SetNonBlocking(true);
 		NkString req = "GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
 					   "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n";
-		if (ligneEnTete) {
-			req += ligneEnTete;
+		if (headerLine) {
+			req += headerLine;
 			req += "\r\n";
 		}
 		req += "\r\n";
 		(void)client.Send(req.CStr(), static_cast<uint32>(req.Length()));
-		for (int32 tour = 0; tour < 200 && !Contient(r.texte, "\r\n\r\n"); ++tour) {
+		for (int32 turn = 0; turn < 200 && !Contains(r.text, "\r\n\r\n"); ++turn) {
 			srv.Poll();
 			char buf[512];
 			uint32 lu = 0;
 			if (client.Recv(buf, static_cast<uint32>(sizeof(buf)), lu) == NkNetResult::NK_NET_OK && lu > 0)
 				for (uint32 i = 0; i < lu; ++i)
-					r.texte += buf[i];
+					r.text += buf[i];
 			NkChrono::SleepMilliseconds(10);
 		}
 		srv.Poll();
 		return r;
 	}
 
-	bool Accepte(const Reponse &r) {
-		return Contient(r.texte, "101 Switching Protocols");
+	bool Accepte(const Response &r) {
+		return Contains(r.text, "101 Switching Protocols");
 	}
-	bool Refuse(const Reponse &r) {
-		return Contient(r.texte, "401 Unauthorized");
+	bool Refuse(const Response &r) {
+		return Contains(r.text, "401 Unauthorized");
 	}
 
 } // namespace
 
-TEST_CASE(NKNetworkWebSocketEnTete, W1_SansExigenceRienNeChange) {
+TEST_CASE(NKNetworkWebSocketHeader, W1_NoRequirementNothingChanges) {
 	NkWebSocketServer srv;
 	ASSERT_TRUE(srv.Start(0));
 	NkSocket c;
-	const Reponse r = Ouvrir(srv, c, nullptr);
+	const Response r = Ouvrir(srv, c, nullptr);
 	ASSERT_TRUE_MSG(r.connecte, "connexion TCP impossible");
-	ASSERT_TRUE_MSG(Accepte(r), r.texte.CStr());
+	ASSERT_TRUE_MSG(Accepte(r), r.text.CStr());
 	ASSERT_TRUE(srv.HasClient());
 	ASSERT_TRUE(srv.RefusAuthentification() == 0u);
 	c.Close();
 	srv.Stop();
 }
 
-TEST_CASE(NKNetworkWebSocketEnTete, W2_BonJetonAccepte) {
+TEST_CASE(NKNetworkWebSocketHeader, W2_GoodTokenAccepted) {
 	NkWebSocketServer srv;
 	ASSERT_TRUE(srv.Start(0));
-	srv.ExigerEnTete(kEnTete, NkString(kJeton));
+	srv.ExigerEnTete(kEnTete, NkString(kToken));
 	NkSocket c;
-	const NkString ligne = NkString(kEnTete) + ": " + kJeton;
-	const Reponse r = Ouvrir(srv, c, ligne.CStr());
-	ASSERT_TRUE_MSG(Accepte(r), r.texte.CStr());
+	const NkString line = NkString(kEnTete) + ": " + kToken;
+	const Response r = Ouvrir(srv, c, line.CStr());
+	ASSERT_TRUE_MSG(Accepte(r), r.text.CStr());
 	ASSERT_TRUE(srv.HasClient());
 	ASSERT_TRUE(srv.RefusAuthentification() == 0u);
 	c.Close();
 	srv.Stop();
 }
 
-TEST_CASE(NKNetworkWebSocketEnTete, W3_MauvaisJetonRefusePuisPlaceLibre) {
+TEST_CASE(NKNetworkWebSocketHeader, W3_BadTokenRefusedThenSlotFree) {
 	NkWebSocketServer srv;
 	ASSERT_TRUE(srv.Start(0));
-	srv.ExigerEnTete(kEnTete, NkString(kJeton));
+	srv.ExigerEnTete(kEnTete, NkString(kToken));
 	NkSocket intrus;
 	const NkString faux = NkString(kEnTete) + ": ffffffffffffffffffffffffffffffff";
-	const Reponse r = Ouvrir(srv, intrus, faux.CStr());
-	ASSERT_TRUE_MSG(Refuse(r), r.texte.CStr());
+	const Response r = Ouvrir(srv, intrus, faux.CStr());
+	ASSERT_TRUE_MSG(Refuse(r), r.text.CStr());
 	ASSERT_FALSE(srv.HasClient());
 	ASSERT_TRUE(srv.RefusAuthentification() == 1u);
 	intrus.Close();
 	NkSocket vrai;
-	const NkString bon = NkString(kEnTete) + ": " + kJeton;
-	const Reponse r2 = Ouvrir(srv, vrai, bon.CStr());
-	ASSERT_TRUE_MSG(Accepte(r2), r2.texte.CStr());
+	const NkString good = NkString(kEnTete) + ": " + kToken;
+	const Response r2 = Ouvrir(srv, vrai, good.CStr());
+	ASSERT_TRUE_MSG(Accepte(r2), r2.text.CStr());
 	ASSERT_TRUE(srv.HasClient());
 	vrai.Close();
 	srv.Stop();
 }
 
-TEST_CASE(NKNetworkWebSocketEnTete, W4_JetonAbsentRefuse) {
+TEST_CASE(NKNetworkWebSocketHeader, W4_MissingTokenRefused) {
 	NkWebSocketServer srv;
 	ASSERT_TRUE(srv.Start(0));
-	srv.ExigerEnTete(kEnTete, NkString(kJeton));
+	srv.ExigerEnTete(kEnTete, NkString(kToken));
 	NkSocket c;
-	const Reponse r = Ouvrir(srv, c, nullptr);
-	ASSERT_TRUE_MSG(Refuse(r), r.texte.CStr());
+	const Response r = Ouvrir(srv, c, nullptr);
+	ASSERT_TRUE_MSG(Refuse(r), r.text.CStr());
 	ASSERT_FALSE(srv.HasClient());
 	ASSERT_TRUE(srv.RefusAuthentification() == 1u);
 	c.Close();
 	srv.Stop();
 }
 
-TEST_CASE(NKNetworkWebSocketEnTete, W5_NomSansCasse) {
+TEST_CASE(NKNetworkWebSocketHeader, W5_NameCaseInsensitive) {
 	NkWebSocketServer srv;
 	ASSERT_TRUE(srv.Start(0));
-	srv.ExigerEnTete(kEnTete, NkString(kJeton));
+	srv.ExigerEnTete(kEnTete, NkString(kToken));
 	NkSocket c;
-	const NkString ligne = NkString("X-Claude-Code-Ide-Authorization: ") + kJeton;
-	const Reponse r = Ouvrir(srv, c, ligne.CStr());
-	ASSERT_TRUE_MSG(Accepte(r), r.texte.CStr());
+	const NkString line = NkString("X-Claude-Code-Ide-Authorization: ") + kToken;
+	const Response r = Ouvrir(srv, c, line.CStr());
+	ASSERT_TRUE_MSG(Accepte(r), r.text.CStr());
 	ASSERT_TRUE(srv.HasClient());
 	c.Close();
 	srv.Stop();
 }
 
-TEST_CASE(NKNetworkWebSocketEnTete, W6_SousProtocoleMcpRenvoye) {
+TEST_CASE(NKNetworkWebSocketHeader, W6_McpSubprotocolReturned) {
 	NkWebSocketServer srv;
 	ASSERT_TRUE(srv.Start(0));
-	srv.ExigerEnTete(kEnTete, NkString(kJeton));
+	srv.ExigerEnTete(kEnTete, NkString(kToken));
 	srv.AccepterSousProtocole("mcp");
 	// comme le CLI : le jeton (casse du CLI) ET le sous-protocole demande
 	NkSocket c;
-	const NkString lignes = NkString("X-Claude-Code-Ide-Authorization: ") + kJeton + "\r\nSec-WebSocket-Protocol: mcp";
-	const Reponse r = Ouvrir(srv, c, lignes.CStr());
-	ASSERT_TRUE_MSG(Accepte(r), r.texte.CStr());
-	ASSERT_TRUE_MSG(Contient(r.texte, "Sec-WebSocket-Protocol: mcp\r\n"), r.texte.CStr());
+	const NkString lines = NkString("X-Claude-Code-Ide-Authorization: ") + kToken + "\r\nSec-WebSocket-Protocol: mcp";
+	const Response r = Ouvrir(srv, c, lines.CStr());
+	ASSERT_TRUE_MSG(Accepte(r), r.text.CStr());
+	ASSERT_TRUE_MSG(Contains(r.text, "Sec-WebSocket-Protocol: mcp\r\n"), r.text.CStr());
 	ASSERT_TRUE(srv.SousProtocole() == NkString("mcp"));
 	c.Close();
 	// dans une liste
 	NkSocket c2;
-	const NkString liste = NkString("X-Claude-Code-Ide-Authorization: ") + kJeton + "\r\nSec-WebSocket-Protocol: chat, mcp";
-	const Reponse r2 = Ouvrir(srv, c2, liste.CStr());
-	ASSERT_TRUE_MSG(Contient(r2.texte, "Sec-WebSocket-Protocol: mcp\r\n"), r2.texte.CStr());
+	const NkString liste = NkString("X-Claude-Code-Ide-Authorization: ") + kToken + "\r\nSec-WebSocket-Protocol: chat, mcp";
+	const Response r2 = Ouvrir(srv, c2, liste.CStr());
+	ASSERT_TRUE_MSG(Contains(r2.text, "Sec-WebSocket-Protocol: mcp\r\n"), r2.text.CStr());
 	c2.Close();
 	srv.Stop();
 }
 
-TEST_CASE(NKNetworkWebSocketEnTete, W7_SansAcceptationAucunSousProtocole) {
+TEST_CASE(NKNetworkWebSocketHeader, W7_NoAcceptanceNoSubprotocol) {
 	NkWebSocketServer srv;
 	ASSERT_TRUE(srv.Start(0));
 	NkSocket c;
-	const Reponse r = Ouvrir(srv, c, "Sec-WebSocket-Protocol: mcp");
-	ASSERT_TRUE_MSG(Accepte(r), r.texte.CStr());
-	ASSERT_FALSE(Contient(r.texte, "Sec-WebSocket-Protocol"));
+	const Response r = Ouvrir(srv, c, "Sec-WebSocket-Protocol: mcp");
+	ASSERT_TRUE_MSG(Accepte(r), r.text.CStr());
+	ASSERT_FALSE(Contains(r.text, "Sec-WebSocket-Protocol"));
 	ASSERT_TRUE(srv.SousProtocole().Empty());
 	c.Close();
 	srv.Stop();

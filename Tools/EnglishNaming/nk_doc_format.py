@@ -127,15 +127,20 @@ def inspect(cursor, lines):
     @param lines  Lignes de son fichier.
     @return Tuple (liste de fautes, bloc trouvé ou None, paramètres manquants, @return manquant).
     """
+    # Une fonction `= default` n'a rien à décrire de plus que son @brief.
+    defaulted = cursor.kind in (cindex.CursorKind.CXX_METHOD, cindex.CursorKind.CONSTRUCTOR) and cursor.is_default_method()
     block = comment_above(lines, cursor.extent.start.line)
     if block is None:
         end_index = cursor.extent.end.line - 1
         tail = lines[end_index][cursor.extent.end.column - 1:] if 0 <= end_index < len(lines) else ""
-        if cursor.kind == cindex.CursorKind.TYPEDEF_DECL or cursor.kind == cindex.CursorKind.TYPE_ALIAS_DECL:
-            if "///<" in tail or "/**<" in tail:
+        # Une ligne courte en fin de déclaration (`///< Copie (par défaut)`) suffit à un alias de
+        # type et à une fonction `= default`.
+        if defaulted or cursor.kind in (cindex.CursorKind.TYPEDEF_DECL, cindex.CursorKind.TYPE_ALIAS_DECL):
+            if "///<" in tail or "/**<" in tail or "//!<" in tail:
                 return [], None, [], False
-        return ["absente"], None, parameter_names(cursor) if cursor.kind in _FUNCTION_KINDS else [], \
-            cursor.kind in _FUNCTION_KINDS and returns_value(cursor)
+        is_function = cursor.kind in _FUNCTION_KINDS and not defaulted
+        return ["absente"], None, parameter_names(cursor) if is_function else [], \
+            is_function and returns_value(cursor)
 
     style, start, end = block
     text = "\n".join(lines[start:end + 1])
@@ -149,8 +154,6 @@ def inspect(cursor, lines):
 
     missing = []
     missing_return = False
-    # Une fonction `= default` n'a rien à décrire de plus que son @brief.
-    defaulted = cursor.kind in (cindex.CursorKind.CXX_METHOD, cindex.CursorKind.CONSTRUCTOR) and cursor.is_default_method()
     if cursor.kind in _FUNCTION_KINDS and not defaulted:
         documented = set(_PARAM_PATTERN.findall(text))
         names = parameter_names(cursor)
@@ -212,6 +215,8 @@ def collect(options):
     for header in nk_clang.source_files(module_dir):
         if normalize_path(header) in visited or header.lower().endswith((".cpp", ".cc", ".cxx")):
             continue
+        if out_of_build(header):
+            continue
         arguments = database.arguments_near(header)
         if arguments is None:
             failures.append((header, ["aucun réglage de compilation proche"]))
@@ -228,6 +233,21 @@ def collect(options):
     return found, failures
 
 
+# Dossiers rangés exprès hors construction (voir le LISEZMOI du module) : aucun réglage de
+# compilation ne les analyse, et ils ne font pas partie de l'interface publique.
+_OUT_OF_BUILD_DIRS = ("/hors_service/",)
+
+
+def out_of_build(path):
+    """
+    @brief Dit si un fichier vit dans un dossier rangé hors construction.
+    @param path Chemin du fichier.
+    @return true si le chemin passe par un dossier de _OUT_OF_BUILD_DIRS.
+    """
+    normalized = path.replace("\\", "/")
+    return any(part in normalized for part in _OUT_OF_BUILD_DIRS)
+
+
 def headers_without_file_block(module_dir):
     """
     @brief Les en-têtes du module sans bloc de fichier (`@file` ou `@brief` dans les 40 premières lignes).
@@ -237,7 +257,7 @@ def headers_without_file_block(module_dir):
     result = []
     for path in nk_clang.source_files(module_dir):
         normalized = path.replace("\\", "/")
-        if "/pch/" in normalized or "/tests/" in normalized:
+        if "/pch/" in normalized or "/tests/" in normalized or out_of_build(path):
             continue
         if path.lower().endswith((".h", ".hpp", ".inl")):
             head = "\n".join(file_lines(path)[:40])
