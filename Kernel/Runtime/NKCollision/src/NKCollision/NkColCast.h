@@ -29,6 +29,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCOLLISION_NKCOLCAST_H__
+#define __NKENTSEU_NKCOLLISION_NKCOLCAST_H__
 #include "NKCollision/NkColGJK.h"
 
 namespace nkentseu {
@@ -150,3 +153,5 @@ namespace nkentseu {
 
 	} // namespace collision
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCOLLISION_NKCOLCAST_H__

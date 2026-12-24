@@ -27,6 +27,9 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_NKCOLLISION_NKCOLLISION_H__
+#define __NKENTSEU_NKCOLLISION_NKCOLLISION_H__
+
 /**
  * @defgroup CollisionModule Module NKCollision
  * @brief La détection de collision 2D et 3D : formes, tests de contact, lancers de rayons et de formes,
@@ -49,3 +52,5 @@
 #include "NKCollision/NkCollisionWorld.h"
 
 /** @} */
+
+#endif // __NKENTSEU_NKCOLLISION_NKCOLLISION_H__

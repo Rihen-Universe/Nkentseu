@@ -25,6 +25,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCOLLISION_NKCOLSAT_H__
+#define __NKENTSEU_NKCOLLISION_NKCOLSAT_H__
 #include "NKCollision/NkColTests.h"
 
 namespace nkentseu {
@@ -138,3 +141,5 @@ namespace nkentseu {
 
 	} // namespace collision
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCOLLISION_NKCOLSAT_H__

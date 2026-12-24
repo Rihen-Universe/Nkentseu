@@ -32,6 +32,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCOLLISION_NKCOLTESTS_H__
+#define __NKENTSEU_NKCOLLISION_NKCOLTESTS_H__
 #include "NKCollision/NkColShapes.h"
 
 namespace nkentseu {
@@ -543,3 +546,5 @@ namespace nkentseu {
 
 	} // namespace collision
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCOLLISION_NKCOLTESTS_H__

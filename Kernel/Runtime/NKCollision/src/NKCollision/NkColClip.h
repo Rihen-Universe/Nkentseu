@@ -30,6 +30,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCOLLISION_NKCOLCLIP_H__
+#define __NKENTSEU_NKCOLLISION_NKCOLCLIP_H__
 #include "NKCollision/NkColShapes.h"
 #include "NKCollision/NkColGJK.h" // EPA fournit la normale robuste, le clipping les points
 
@@ -398,3 +401,5 @@ namespace nkentseu {
 
 	} // namespace collision
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCOLLISION_NKCOLCLIP_H__

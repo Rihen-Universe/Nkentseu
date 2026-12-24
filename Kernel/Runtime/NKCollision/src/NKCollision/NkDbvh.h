@@ -28,6 +28,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCOLLISION_NKDBVH_H__
+#define __NKENTSEU_NKCOLLISION_NKDBVH_H__
 #include "NKCollision/NkColTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 
@@ -455,3 +458,5 @@ namespace nkentseu {
 
 	} // namespace collision
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCOLLISION_NKDBVH_H__

@@ -27,6 +27,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCOLLISION_NKCOLLISIONWORLD_H__
+#define __NKENTSEU_NKCOLLISION_NKCOLLISIONWORLD_H__
 #include "NKCollision/NkColTests.h"
 #include "NKCollision/NkDbvh.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -364,3 +367,5 @@ namespace nkentseu {
 
 	} // namespace collision
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCOLLISION_NKCOLLISIONWORLD_H__

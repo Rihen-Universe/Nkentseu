@@ -23,6 +23,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKCOLLISION_NKCOLTYPES_H__
+#define __NKENTSEU_NKCOLLISION_NKCOLTYPES_H__
 #include "NKMath/NKMath.h"
 #include "NKCore/NkTypes.h"
 
@@ -412,3 +415,5 @@ namespace nkentseu {
 
 	} // namespace collision
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCOLLISION_NKCOLTYPES_H__
