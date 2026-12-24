@@ -120,11 +120,85 @@ def returns_value(cursor):
     return result.kind not in (cindex.TypeKind.INVALID, cindex.TypeKind.VOID)
 
 
-def inspect(cursor, lines):
+# (24/12, règle de Rodolf) Chaque bloc nomme son symbole : `@class`, `@struct`, `@union`, `@enum`,
+# `@fn <nom>`, `@typedef`, `@def`, `@var`. Jenga docs api lit ces balises comme une annonce, sans
+# toucher au résumé ni à l'empreinte des traductions.
+_NAME_TAG = re.compile(r"[@\\](class|struct|union|enum|fn|typedef|def|var)\b[ \t]*([^\r\n]*)")
+
+
+def record_keyword(cursor):
+    """
+    @brief Le mot clé d'un type composé tel qu'il est écrit (`struct` d'un gabarit de structure).
+    @param cursor Curseur du type.
+    @return "class", "struct", "union" ou None.
+    """
+    for token in cursor.get_tokens():
+        if token.spelling in ("class", "struct", "union"):
+            return token.spelling
+        if token.spelling == cursor.spelling:
+            break
+    return None
+
+
+def expected_name_tag(cursor):
+    """
+    @brief La balise qui nomme une déclaration, et le nom qu'elle porte.
+    @param cursor Curseur de la déclaration.
+    @return Tuple (balise sans @, nom), ou None pour un genre sans balise.
+    """
+    if cursor.kind in _FUNCTION_KINDS:
+        return "fn", cursor.spelling
+    kind = nk_clang.kind_name(cursor)
+    if kind in ("class", "struct", "union"):
+        return record_keyword(cursor) or kind, cursor.spelling
+    tags = {"enum": "enum", "typedef": "typedef", "macro": "def", "variable": "var"}
+    if kind in tags:
+        return tags[kind], cursor.spelling
+    return None
+
+
+def _tag_names(tag, argument, name):
+    """
+    @brief Dit si l'argument d'une balise désigne bien le nom attendu.
+    @param tag      Balise (fn, class...).
+    @param argument Texte qui suit la balise sur sa ligne.
+    @param name     Nom de la déclaration.
+    @return true si la balise nomme la déclaration.
+    """
+    argument = re.sub(r"\s*\*/\s*$", "", argument).strip()
+    if tag == "fn":
+        # `@fn Clear`, `@fn void Clear()`, `@fn NkVec::Clear(int)` ; `operator==` et `~NkFoo` aussi.
+        return re.search(r"(?:^|[\s:*&])" + re.escape(name) + r"\s*(?:\(|$)", argument) is not None
+    first = argument.split()[0] if argument.split() else ""
+    return re.sub(r"<.*$", "", first).split("::")[-1] == name
+
+
+def name_tag_fault(cursor, text):
+    """
+    @brief La faute de la balise qui nomme le symbole, s'il y en a une.
+    @param cursor Curseur de la déclaration.
+    @param text   Texte du bloc de documentation.
+    @return "sans @<balise>", "@<balise> faux : <texte>", ou None.
+    """
+    expected = expected_name_tag(cursor)
+    if expected is None:
+        return None
+    tag, name = expected
+    family = {"class", "struct"} if tag in ("class", "struct") else {tag}
+    found = [(found_tag, argument) for found_tag, argument in _NAME_TAG.findall(text) if found_tag in family]
+    if not found:
+        return "sans @" + tag
+    if any(_tag_names(tag, argument, name) for _found_tag, argument in found):
+        return None
+    return f"@{found[0][0]} faux : {found[0][1].strip()}"
+
+
+def inspect(cursor, lines, require_names=False):
     """
     @brief Les fautes de format d'une déclaration publique.
     @param cursor Curseur de la déclaration.
     @param lines  Lignes de son fichier.
+    @param require_names Vrai pour exiger aussi la balise qui nomme le symbole (`@fn <nom>`...).
     @return Tuple (liste de fautes, bloc trouvé ou None, paramètres manquants, @return manquant).
     """
     # Une fonction `= default` n'a rien à décrire de plus que son @brief.
@@ -165,6 +239,10 @@ def inspect(cursor, lines):
         if returns_value(cursor) and not _RETURN_PATTERN.search(text):
             missing_return = True
             faults.append("@return manquant")
+    if require_names:
+        fault = name_tag_fault(cursor, text)
+        if fault is not None:
+            faults.append(fault)
     return faults, block, missing, missing_return
 
 
@@ -189,6 +267,10 @@ def collect(options):
             if not file_key or not nk_clang.is_under(file_key, module_dir):
                 continue
             visited.add(file_key)
+            # (24/12) Les tests (entrées écrites à la main, fichiers générés par `jenga reflet`)
+            # ne sont pas l'interface publique : comme pour les blocs de fichier.
+            if "/tests/" in file_key.replace("\\", "/").lower() or out_of_build(file_key):
+                continue
             kind = nk_clang.kind_name(cursor)
             if kind is None or not cursor.spelling or not nk_survey.is_public_api(cursor, kind):
                 continue
@@ -253,7 +335,30 @@ def out_of_build(path):
     @return true si le chemin passe par un dossier de _OUT_OF_BUILD_DIRS.
     """
     normalized = path.replace("\\", "/")
-    return any(part in normalized for part in _OUT_OF_BUILD_DIRS)
+    return any(part in normalized for part in _OUT_OF_BUILD_DIRS) or generated_third_party(path)
+
+
+# (24/12, arbitrage du coordinateur) En-têtes produits par un générateur tiers : ni écrits ni
+# documentés chez nous (xdg-shell et xdg-decoration de wayland-scanner, dans NKWindow).
+_GENERATED_MARKS = re.compile(r"Generated by wayland-scanner")
+_generated_cache = {}
+
+
+def generated_third_party(path):
+    """
+    @brief Dit si un fichier a été produit par un générateur tiers (marque dans ses 30 premières lignes).
+    @param path Chemin du fichier.
+    @return true pour un fichier généré par un outil tiers.
+    """
+    key = path.replace("\\", "/").lower()
+    if key not in _generated_cache:
+        try:
+            with open(path, "r", encoding="utf-8", errors="replace") as handle:
+                head = "".join(handle.readline() for _ in range(30))
+        except OSError:
+            head = ""
+        _generated_cache[key] = bool(_GENERATED_MARKS.search(head))
+    return _generated_cache[key]
 
 
 def headers_without_file_block(module_dir):
@@ -322,9 +427,70 @@ def strip_marks(lines, style):
     return body
 
 
+def insert_name_tags(options, tree_root, found):
+    """
+    @brief Passe « names » : pose dans chaque bloc Javadoc la balise qui nomme son symbole
+           (`@class NkVector`, `@fn Clear`...), en première ligne du bloc.
+
+    Un bloc ouvert par `/**` seul reçoit une ligne de plus ; un bloc d'une ligne ou dont la
+    première ligne porte déjà du texte est réécrit sur plusieurs lignes. Une balise qui nomme
+    autre chose n'est pas corrigée : elle est signalée, à reprendre à la main.
+
+    @param options   Options de la ligne de commande (--only, --dry-run).
+    @param tree_root Racine de l'arbre.
+    @param found     Déclarations publiques : (fichier, ligne) -> curseur.
+    @return 0.
+    """
+    by_file = {}
+    wrong = []
+    for (path, line), cursor in sorted(found.items()):
+        lines = file_lines(path)
+        block = comment_above(lines, cursor.extent.start.line)
+        if block is None or block[0] != "javadoc":
+            continue
+        text = "\n".join(lines[block[1]:block[2] + 1])
+        fault = name_tag_fault(cursor, text)
+        if fault is None:
+            continue
+        relative = os.path.relpath(path, tree_root).replace("\\", "/")
+        if not fault.startswith("sans @"):
+            wrong.append(f"{relative}:{line}\t{nk_clang.qualified_name(cursor)}\t{fault}")
+            continue
+        tag, name = expected_name_tag(cursor)
+        by_file.setdefault(path, {})[(block[1], block[2])] = f"@{tag} {name}"
+
+    changed = 0
+    for path, blocks in by_file.items():
+        relative = os.path.relpath(path, tree_root).replace("\\", "/")
+        if options.only and relative != options.only.replace("\\", "/"):
+            continue
+        lines = list(file_lines(path))
+        crlf = any(line.endswith("\r") for line in lines)
+        eol = "\r" if crlf else ""
+        # De bas en haut, pour que les numéros de ligne des blocs plus hauts restent justes.
+        for (start, end), tag_line in sorted(blocks.items(), key=lambda item: -item[0][0]):
+            indent = re.match(r"\s*", lines[start]).group(0)
+            opening = lines[start].rstrip("\r").strip()
+            if opening in ("/**", "/*!") and end > start:
+                lines[start + 1:start + 1] = [indent + " * " + tag_line + eol]
+            else:
+                body = strip_marks(lines[start:end + 1], "javadoc")
+                new = javadoc_lines(indent, [tag_line] + body, [], False)
+                lines[start:end + 1] = [text + eol for text in new]
+            changed += 1
+        if not options.dry_run:
+            with open(path, "w", encoding="utf-8", newline="") as handle:
+                handle.write("\n".join(lines))
+    for row in wrong:
+        print("  À REPRENDRE " + row)
+    print(f"{changed} balise(s) {'à poser' if options.dry_run else 'posées'} ; {len(wrong)} balise(s) qui nomment "
+          f"autre chose, à reprendre à la main ; puis check --names.")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description="Format de la documentation d'un module.")
-    parser.add_argument("mode", choices=("check", "skeleton"))
+    parser.add_argument("mode", choices=("check", "skeleton", "names"))
     parser.add_argument("tree_root")
     parser.add_argument("module_dir")
     parser.add_argument("--db", default=None)
@@ -333,10 +499,15 @@ def main():
     parser.add_argument("--report", default=None, help="check : liste des fautes (tsv)")
     parser.add_argument("--only", default=None, help="skeleton : un seul fichier (relatif à la racine)")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--names", action="store_true",
+                        help="check : exiger aussi la balise qui nomme le symbole (@class, @fn <nom>...)")
     options = parser.parse_args()
 
     tree_root = os.path.abspath(options.tree_root)
     found, failures = collect(options)
+
+    if options.mode == "names":
+        return insert_name_tags(options, tree_root, found)
 
     by_file = {}
     faulty = 0
@@ -344,7 +515,7 @@ def main():
     rows = []
     for (path, line), cursor in sorted(found.items()):
         lines = file_lines(path)
-        faults, block, missing, missing_return = inspect(cursor, lines)
+        faults, block, missing, missing_return = inspect(cursor, lines, options.names)
         if not faults:
             continue
         faulty += 1
