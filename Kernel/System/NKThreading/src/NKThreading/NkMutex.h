@@ -27,6 +27,15 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkMutex.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le mutex multiplateforme (SRWLOCK sous Windows, pthread_mutex_t ailleurs).
+ * @ingroup ThreadingPrimitives
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkMutex.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_MUTEX_H__
@@ -94,64 +103,80 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET DESTRUCTEUR
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur par défaut : initialise le mutex natif.
-				/// @note Garantie noexcept : aucune exception ne peut être levée.
-				/// @note Windows : InitializeSRWLock() ne peut pas échouer.
-				/// @note POSIX  : pthread_mutex_init() échec marqué via mInitialized.
+				/**
+				 * @brief Constructeur par défaut : initialise le mutex natif.
+				 * @note Garantie noexcept : aucune exception ne peut être levée.
+				 * @note Windows : InitializeSRWLock() ne peut pas échouer.
+				 * @note POSIX  : pthread_mutex_init() échec marqué via mInitialized.
+				 */
 				NkMutex() noexcept;
 
-				/// @brief Destructeur : libère les ressources système associées.
-				/// @note Garantie noexcept : le nettoyage est toujours sûr.
-				/// @note Windows : SRWLock ne nécessite pas de destruction explicite.
-				/// @note POSIX  : pthread_mutex_destroy() appelé seulement si initialisé.
+				/**
+				 * @brief Destructeur : libère les ressources système associées.
+				 * @note Garantie noexcept : le nettoyage est toujours sûr.
+				 * @note Windows : SRWLock ne nécessite pas de destruction explicite.
+				 * @note POSIX  : pthread_mutex_destroy() appelé seulement si initialisé.
+				 */
 				~NkMutex() noexcept;
 
 				// -------------------------------------------------------------
 				// RÈGLES DE COPIE ET DÉPLACEMENT (INTERDITES)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur de copie supprimé : mutex non-copiable.
-				/// @note Un mutex représente une ressource système unique.
+				/**
+				 * @brief Constructeur de copie supprimé : mutex non-copiable.
+				 * @note Un mutex représente une ressource système unique.
+				 */
 				NkMutex(const NkMutex &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : mutex non-affectable.
+				/** @brief Opérateur d'affectation supprimé : mutex non-affectable. */
 				NkMutex &operator=(const NkMutex &) = delete;
 
-				/// @brief Constructeur de déplacement supprimé : mutex non-déplaçable.
-				/// @note Le handle natif ne peut être transféré entre instances.
+				/**
+				 * @brief Constructeur de déplacement supprimé : mutex non-déplaçable.
+				 * @note Le handle natif ne peut être transféré entre instances.
+				 */
 				NkMutex(NkMutex &&) = delete;
 
-				/// @brief Opérateur de déplacement supprimé : mutex non-déplaçable.
+				/** @brief Opérateur de déplacement supprimé : mutex non-déplaçable. */
 				NkMutex &operator=(NkMutex &&) = delete;
 
 				// -------------------------------------------------------------
 				// API PRINCIPALE - LOCK/UNLOCK
 				// -------------------------------------------------------------
 
-				/// @brief Verrouille le mutex de manière bloquante.
-				/// @note Si le mutex est déjà détenu, le thread appelant est suspendu.
-				/// @warning Appel récursif depuis le même thread = deadlock immédiat.
-				/// @warning Ne jamais appeler depuis un signal handler (UB POSIX).
+				/**
+				 * @brief Verrouille le mutex de manière bloquante.
+				 * @note Si le mutex est déjà détenu, le thread appelant est suspendu.
+				 * @warning Appel récursif depuis le même thread = deadlock immédiat.
+				 * @warning Ne jamais appeler depuis un signal handler (UB POSIX).
+				 */
 				void Lock() noexcept;
 
-				/// @brief Tente de verrouiller le mutex sans blocage.
-				/// @return true si le verrou a été acquis, false sinon.
-				/// @note Retourne immédiatement dans tous les cas (non-bloquant).
-				/// @note Utile pour éviter les deadlocks dans les algorithmes complexes.
+				/**
+				 * @brief Tente de verrouiller le mutex sans blocage.
+				 * @return true si le verrou a été acquis, false sinon.
+				 * @note Retourne immédiatement dans tous les cas (non-bloquant).
+				 * @note Utile pour éviter les deadlocks dans les algorithmes complexes.
+				 */
 				[[nodiscard]] nk_bool TryLock() noexcept;
 
-				/// @brief Déverrouille le mutex précédemment acquis.
-				/// @warning Doit être appelé depuis le thread détenteur du verrou.
-				/// @warning Appel sans Lock() préalable = comportement indéfini.
-				/// @warning Double Unlock() = comportement indéfini.
+				/**
+				 * @brief Déverrouille le mutex précédemment acquis.
+				 * @warning Doit être appelé depuis le thread détenteur du verrou.
+				 * @warning Appel sans Lock() préalable = comportement indéfini.
+				 * @warning Double Unlock() = comportement indéfini.
+				 */
 				void Unlock() noexcept;
 
-				/// @brief Tente de verrouiller avec un timeout maximal.
-				/// @param milliseconds Durée d'attente maximale en millisecondes.
-				/// @return true si le verrou a été acquis, false en cas de timeout.
-				/// @note Utilise une boucle active avec YieldThread() pour la portabilité.
-				/// @note Pour un timeout de 0ms, comportement équivalent à TryLock().
-				/// @note Précision du timeout dépend du scheduler OS (non garantie).
+				/**
+				 * @brief Tente de verrouiller avec un timeout maximal.
+				 * @param milliseconds Durée d'attente maximale en millisecondes.
+				 * @return true si le verrou a été acquis, false en cas de timeout.
+				 * @note Utilise une boucle active avec YieldThread() pour la portabilité.
+				 * @note Pour un timeout de 0ms, comportement équivalent à TryLock().
+				 * @note Précision du timeout dépend du scheduler OS (non garantie).
+				 */
 				[[nodiscard]] nk_bool TryLockFor(nk_uint32 milliseconds) noexcept;
 
 				// -------------------------------------------------------------
@@ -159,19 +184,26 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-				/// @brief Accède au handle SRWLOCK natif Windows.
-				/// @return Référence vers le SRWLOCK sous-jacent.
-				/// @warning Usage réservé aux intégrations bas-niveau.
+				/**
+				 * @brief Accède au handle SRWLOCK natif Windows.
+				 * @return Référence vers le SRWLOCK sous-jacent.
+				 * @warning Usage réservé aux intégrations bas-niveau.
+				 */
 				SRWLOCK &GetNativeHandle() noexcept;
 #else
-				/// @brief Accède au handle pthread_mutex_t natif POSIX.
-				/// @return Référence vers le pthread_mutex_t sous-jacent.
-				/// @warning Usage réservé aux intégrations bas-niveau.
+				/**
+				 * @brief Accède au handle pthread_mutex_t natif POSIX.
+				 * @return Référence vers le pthread_mutex_t sous-jacent.
+				 * @warning Usage réservé aux intégrations bas-niveau.
+				 */
 				pthread_mutex_t &GetNativeHandle() noexcept;
 #endif
 
-				/// @brief Handle natif (SRWLOCK sous Windows, pthread_mutex_t ailleurs), sans contrôle.
-				/// @warning Usage réservé aux intégrations bas-niveau, comme GetNativeHandle.
+				/**
+				 * @brief Handle natif (SRWLOCK sous Windows, pthread_mutex_t ailleurs), sans contrôle.
+				 * @return Une référence au handle natif du mutex.
+				 * @warning Usage réservé aux intégrations bas-niveau, comme GetNativeHandle.
+				 */
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				SRWLOCK &Get() {
 #else
@@ -185,13 +217,17 @@ namespace nkentseu {
 				// MÉTHODES UTILITAIRES INTERNES (STATIQUES PRIVÉES)
 				// -------------------------------------------------------------
 
-				/// @brief Récupère le temps monotone courant en millisecondes.
-				/// @return Timestamp en ms depuis le boot système (monotone, non-décrémentable).
-				/// @note Utilisé uniquement par TryLockFor() pour le calcul du timeout.
+				/**
+				 * @brief Récupère le temps monotone courant en millisecondes.
+				 * @return Timestamp en ms depuis le boot système (monotone, non-décrémentable).
+				 * @note Utilisé uniquement par TryLockFor() pour le calcul du timeout.
+				 */
 				static nk_uint64 GetMonotonicTimeMs() noexcept;
 
-				/// @brief Cède volontairement le temps CPU au scheduler.
-				/// @note Optimise l'attente active dans TryLockFor() pour réduire la charge CPU.
+				/**
+				 * @brief Cède volontairement le temps CPU au scheduler.
+				 * @note Optimise l'attente active dans TryLockFor() pour réduire la charge CPU.
+				 */
 				static void YieldThread() noexcept;
 
 				// -------------------------------------------------------------
@@ -210,7 +246,7 @@ namespace nkentseu {
 				// CLASSES AMIES (ACCÈS PRIVILÉGIÉ)
 				// -------------------------------------------------------------
 
-				/// @brief NkConditionVariable nécessite un accès direct au mutex natif.
+				/** @brief NkConditionVariable nécessite un accès direct au mutex natif. */
 				friend class NkConditionVariable;
 		};
 
@@ -243,44 +279,54 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET DESTRUCTEUR
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : initialise le mutex réentrant natif.
-				/// @note Configuration automatique des attributs pthread si nécessaire.
+				/**
+				 * @brief Constructeur : initialise le mutex réentrant natif.
+				 * @note Configuration automatique des attributs pthread si nécessaire.
+				 */
 				NkRecursiveMutex() noexcept;
 
-				/// @brief Destructeur : libère les ressources système.
-				/// @note Vérifie l'état d'initialisation avant destruction.
+				/**
+				 * @brief Destructeur : libère les ressources système.
+				 * @note Vérifie l'état d'initialisation avant destruction.
+				 */
 				~NkRecursiveMutex() noexcept;
 
 				// -------------------------------------------------------------
 				// RÈGLES DE COPIE ET DÉPLACEMENT (INTERDITES)
 				// -------------------------------------------------------------
 
-				/// @brief Mutex réentrant non-copiable.
+				/** @brief Mutex réentrant non-copiable. */
 				NkRecursiveMutex(const NkRecursiveMutex &) = delete;
 
-				/// @brief Mutex réentrant non-affectable.
+				/** @brief Mutex réentrant non-affectable. */
 				NkRecursiveMutex &operator=(const NkRecursiveMutex &) = delete;
 
-				/// @brief Mutex réentrant non-déplaçable.
+				/** @brief Mutex réentrant non-déplaçable. */
 				NkRecursiveMutex(NkRecursiveMutex &&) = delete;
 
-				/// @brief Mutex réentrant non-affectable par déplacement.
+				/** @brief Mutex réentrant non-affectable par déplacement. */
 				NkRecursiveMutex &operator=(NkRecursiveMutex &&) = delete;
 
 				// -------------------------------------------------------------
 				// API LOCK/UNLOCK
 				// -------------------------------------------------------------
 
-				/// @brief Verrouille le mutex réentrant (bloquant).
-				/// @note Incrémente le compteur de récursivité interne.
+				/**
+				 * @brief Verrouille le mutex réentrant (bloquant).
+				 * @note Incrémente le compteur de récursivité interne.
+				 */
 				void Lock() noexcept;
 
-				/// @brief Tente de verrouiller sans blocage.
-				/// @return true si acquis, false si déjà détenu par un autre thread.
+				/**
+				 * @brief Tente de verrouiller sans blocage.
+				 * @return true si acquis, false si déjà détenu par un autre thread.
+				 */
 				[[nodiscard]] nk_bool TryLock() noexcept;
 
-				/// @brief Déverrouille le mutex (décrémente le compteur de récursivité).
-				/// @note Le mutex n'est réellement libéré que lorsque le compteur atteint 0.
+				/**
+				 * @brief Déverrouille le mutex (décrémente le compteur de récursivité).
+				 * @note Le mutex n'est réellement libéré que lorsque le compteur atteint 0.
+				 */
 				void Unlock() noexcept;
 
 			private:
@@ -318,53 +364,67 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET DESTRUCTEUR (INLINE POUR PERFORMANCE)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : verrouille immédiatement le mutex fourni.
-				/// @param mutex Référence vers le mutex à protéger.
-				/// @note Garantie noexcept : Lock() ne lève pas d'exception.
+				/**
+				 * @brief Constructeur : verrouille immédiatement le mutex fourni.
+				 * @param mutex Référence vers le mutex à protéger.
+				 * @note Garantie noexcept : Lock() ne lève pas d'exception.
+				 */
 				explicit NkScopedLockMutex(NkMutex &mutex) noexcept;
 
-				/// @brief Destructeur : déverrouille le mutex si encore détenu.
-				/// @note Garantie noexcept : Unlock() est toujours sûr.
+				/**
+				 * @brief Destructeur : déverrouille le mutex si encore détenu.
+				 * @note Garantie noexcept : Unlock() est toujours sûr.
+				 */
 				~NkScopedLockMutex() noexcept;
 
 				// -------------------------------------------------------------
 				// SÉMANTIQUE DE DÉPLACEMENT (MOVE-ONLY)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur de déplacement : transfère la propriété du lock.
-				/// @param other Instance source dont la propriété est transférée.
-				/// @note L'instance source devient invalide (mMutex = nullptr).
+				/**
+				 * @brief Constructeur de déplacement : transfère la propriété du lock.
+				 * @param other Instance source dont la propriété est transférée.
+				 * @note L'instance source devient invalide (mMutex = nullptr).
+				 */
 				NkScopedLockMutex(NkScopedLockMutex &&other) noexcept;
 
-				/// @brief Opérateur d'affectation par déplacement.
-				/// @param other Instance source dont la propriété est transférée.
-				/// @return Référence vers cette instance après transfert.
+				/**
+				 * @brief Opérateur d'affectation par déplacement.
+				 * @param other Instance source dont la propriété est transférée.
+				 * @return Référence vers cette instance après transfert.
+				 */
 				NkScopedLockMutex &operator=(NkScopedLockMutex &&other) noexcept;
 
 				// -------------------------------------------------------------
 				// RÈGLES DE COPIE (INTERDITES)
 				// -------------------------------------------------------------
 
-				/// @brief Copie interdite : un lock ne peut pas être dupliqué.
+				/** @brief Copie interdite : un lock ne peut pas être dupliqué. */
 				NkScopedLockMutex(const NkScopedLockMutex &) = delete;
 
-				/// @brief Affectation par copie interdite.
+				/** @brief Affectation par copie interdite. */
 				NkScopedLockMutex &operator=(const NkScopedLockMutex &) = delete;
 
 				// -------------------------------------------------------------
 				// MÉTHODES DE CONTRÔLE ET REQUÊTES
 				// -------------------------------------------------------------
 
-				/// @brief Libère manuellement le mutex avant la destruction du guard.
-				/// @note Rend le guard inactif : le destructeur n'appellera pas Unlock().
+				/**
+				 * @brief Libère manuellement le mutex avant la destruction du guard.
+				 * @note Rend le guard inactif : le destructeur n'appellera pas Unlock().
+				 */
 				void Unlock() noexcept;
 
-				/// @brief Accède au mutex protégé par ce guard.
-				/// @return Pointeur vers le mutex, ou nullptr si le guard a été déplacé.
+				/**
+				 * @brief Accède au mutex protégé par ce guard.
+				 * @return Pointeur vers le mutex, ou nullptr si le guard a été déplacé.
+				 */
 				[[nodiscard]] NkMutex *GetMutex() noexcept;
 
-				/// @brief Accède au mutex protégé (version const).
-				/// @return Pointeur const vers le mutex, ou nullptr si déplacé.
+				/**
+				 * @brief Accède au mutex protégé (version const).
+				 * @return Pointeur const vers le mutex, ou nullptr si déplacé.
+				 */
 				[[nodiscard]] const NkMutex *GetMutex() const noexcept;
 
 			private:
@@ -372,7 +432,7 @@ namespace nkentseu {
 				// MEMBRES PRIVÉS
 				// -------------------------------------------------------------
 
-				/// @brief Pointeur vers le mutex géré (nullptr si guard déplacé/inactif).
+				/** @brief Pointeur vers le mutex géré (nullptr si guard déplacé/inactif). */
 				NkMutex *mMutex;
 		};
 
@@ -458,180 +518,6 @@ namespace nkentseu {
 
 	} // namespace threading
 } // namespace nkentseu
-
-// =============================================================================
-// EXEMPLES D'UTILISATION (documentation - ne pas compiler)
-// =============================================================================
-/*
-	// ---------------------------------------------------------------------
-	// Exemple 1 : Protection basique d'une ressource partagée
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkMutex.h>
-	using namespace nkentseu::threading;
-
-	NkMutex dataMutex;
-	std::vector<int> sharedBuffer;
-
-	void Producer(int value)
-	{
-		NkScopedLockMutex lock(dataMutex);
-		sharedBuffer.push_back(value);
-	}
-
-	int Consumer()
-	{
-		NkScopedLockMutex lock(dataMutex);
-		if (sharedBuffer.empty()) {
-			return -1;
-		}
-		int value = sharedBuffer.back();
-		sharedBuffer.pop_back();
-		return value;
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 2 : Timeout pour éviter les blocages infinis
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkMutex.h>
-	#include <NKCore/NkLogger.h>
-
-	NkMutex resourceMutex;
-
-	bool TryAccessResource(nk_uint32 timeoutMs)
-	{
-		if (!resourceMutex.TryLockFor(timeoutMs)) {
-			NK_LOG_WARNING("Timeout acquiring resource lock after {}ms", timeoutMs);
-			return false;
-		}
-		PerformCriticalOperation();
-		resourceMutex.Unlock();
-		return true;
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 3 : Mutex réentrant pour API imbriquée
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkMutex.h>
-
-	class DataProcessor {
-	public:
-		void ProcessBatch(const std::vector<Data>& items)
-		{
-			NkScopedLockMutex lock(mMutex);
-			for (const auto& item : items) {
-				ProcessItem(item);
-			}
-		}
-
-	private:
-		void ProcessItem(const Data& item)
-		{
-			NkScopedLockMutex lock(mMutex);
-			// Transformation...
-		}
-		NkRecursiveMutex mMutex;
-	};
-
-	// ---------------------------------------------------------------------
-	// Exemple 4 : Transfert de propriété de NkScopedLockMutex (move semantics)
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkMutex.h>
-
-	void ExtendedCriticalSection(NkMutex& mutex)
-	{
-		NkScopedLockMutex lock(mutex);
-		if (NeedsExtendedProcessing()) {
-			ContinueProcessing(std::move(lock));
-			return;
-		}
-	}
-
-	void ContinueProcessing(NkScopedLockMutex&& lock)
-	{
-		PerformExtendedOperation();
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 5 : Intégration avec NkConditionVariable
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkMutex.h>
-	#include <NKThreading/NkConditionVariable.h>
-
-	class ThreadSafeQueue {
-	public:
-		void Push(Item item)
-		{
-			{
-				NkScopedLockMutex lock(mMutex);
-				mQueue.push(std::move(item));
-			}
-			mCondition.NotifyOne();
-		}
-		Item Pop()
-		{
-			NkScopedLockMutex lock(mMutex);
-			mCondition.Wait(lock, [this]() { return !mQueue.empty(); });
-			Item item = std::move(mQueue.front());
-			mQueue.pop();
-			return item;
-		}
-	private:
-		NkMutex mMutex;
-		NkConditionVariable mCondition;
-		std::queue<Item> mQueue;
-	};
-
-	// ---------------------------------------------------------------------
-	// Exemple 6 : Configuration CMake pour NKThreading
-	// ---------------------------------------------------------------------
-	# CMakeLists.txt - Module NKThreading
-	add_library(nkthreading
-		src/NkMutex.cpp
-		src/NkConditionVariable.cpp
-		src/NkThreadPool.cpp
-	)
-	target_include_directories(nkthreading PUBLIC
-		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-		$<INSTALL_INTERFACE:include>
-	)
-	target_link_libraries(nkthreading PUBLIC
-		NKCore::NKCore
-		NKPlatform::NKPlatform
-	)
-	if(BUILD_SHARED_LIBS)
-		target_compile_definitions(nkthreading PRIVATE NKENTSEU_THREADING_BUILD_SHARED_LIB)
-	else()
-		target_compile_definitions(nkthreading PRIVATE NKENTSEU_THREADING_STATIC_LIB)
-	endif()
-
-	// ---------------------------------------------------------------------
-	// Exemple 7 : Bonnes pratiques et anti-patterns
-	// ---------------------------------------------------------------------
-	// ✅ BON : RAII avec NkScopedLockMutex
-	void GoodExample(NkMutex& mutex)
-	{
-		NkScopedLockMutex guard(mutex);
-		// Code protégé...
-	}
-
-	// ❌ MAUVAIS : Gestion manuelle risque d'oubli
-	void BadExample(NkMutex& mutex)
-	{
-		mutex.Lock();
-		// Code protégé...
-		mutex.Unlock();
-	}
-
-	// ✅ BON : Mutex réentrant uniquement si nécessaire
-	class RecursiveAPI {
-		NkRecursiveMutex mMutex;
-	};
-
-	// ❌ MAUVAIS : Sur-utilisation de mutex réentrant
-	class SimpleData {
-		NkRecursiveMutex mMutex;  // NkMutex suffirait !
-	};
-*/
 
 // ============================================================
 // Copyright © 2024-2026 Rihen. All rights reserved.

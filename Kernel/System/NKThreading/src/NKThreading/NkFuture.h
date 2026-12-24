@@ -28,6 +28,15 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkFuture.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le résultat futur d'un calcul asynchrone (NkFuture) et sa promesse (NkPromise).
+ * @ingroup ThreadingPrimitives
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/futurs.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkFuture.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_FUTURE_H__
@@ -97,65 +106,81 @@ namespace nkentseu {
 				// TYPE ALIAS ET MÉTA-INFORMATIONS
 				// -------------------------------------------------------------
 
-				/// @brief Type de la valeur contenue dans ce futur.
+				/** @brief Type de la valeur contenue dans ce futur. */
 				using ValueType = T;
 
 				// -------------------------------------------------------------
 				// CONSTRUCTEURS ET OPÉRATEURS SPÉCIAUX
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur par défaut : futur vide (non-associé).
-				/// @note Un futur vide retourne false à IsReady() et bloque indéfiniment sur Get().
+				/**
+				 * @brief Constructeur par défaut : futur vide (non-associé).
+				 * @note Un futur vide retourne false à IsReady() et bloque indéfiniment sur Get().
+				 */
 				NkFuture() noexcept = default;
 
-				/// @brief Constructeur de copie : partage l'état sous-jacent.
-				/// @note Les deux futures pointent vers le même résultat (shallow copy).
+				/**
+				 * @brief Constructeur de copie : partage l'état sous-jacent.
+				 * @note Les deux futures pointent vers le même résultat (shallow copy).
+				 */
 				NkFuture(const NkFuture &) = default;
 
-				/// @brief Opérateur d'affectation par copie : partage l'état.
+				/** @brief Opérateur d'affectation par copie : partage l'état. */
 				NkFuture &operator=(const NkFuture &) = default;
 
-				/// @brief Constructeur de déplacement : transfère la propriété.
-				/// @note L'instance source devient vide après le déplacement.
+				/**
+				 * @brief Constructeur de déplacement : transfère la propriété.
+				 * @note L'instance source devient vide après le déplacement.
+				 */
 				NkFuture(NkFuture &&) noexcept = default;
 
-				/// @brief Opérateur d'affectation par déplacement.
+				/** @brief Opérateur d'affectation par déplacement. */
 				NkFuture &operator=(NkFuture &&) noexcept = default;
 
-				/// @brief Destructeur : libère la référence sur l'état partagé.
-				/// @note N'affecte pas les autres copies du même futur.
+				/**
+				 * @brief Destructeur : libère la référence sur l'état partagé.
+				 * @note N'affecte pas les autres copies du même futur.
+				 */
 				~NkFuture() = default;
 
 				// -------------------------------------------------------------
 				// API D'ACCÈS AU RÉSULTAT
 				// -------------------------------------------------------------
 
-				/// @brief Récupère le résultat (attente bloquante si nécessaire).
-				/// @return Référence constante vers la valeur stockée.
-				/// @note Bloque indéfiniment si le résultat n'est pas encore prêt.
-				/// @note Retourne const T& : aucune copie de la valeur n'est effectuée.
-				/// @warning Comportement indéfini si le futur est vide (mState == nullptr).
-				/// @warning Si une exception a été définie via SetException(), le comportement
-				///          dépend de l'implémentation du consumer (à documenter par l'utilisateur).
+				/**
+				 * @brief Récupère le résultat (attente bloquante si nécessaire).
+				 * @return Référence constante vers la valeur stockée.
+				 * @note Bloque indéfiniment si le résultat n'est pas encore prêt.
+				 * @note Retourne const T& : aucune copie de la valeur n'est effectuée.
+				 * @warning Comportement indéfini si le futur est vide (mState == nullptr).
+				 * @warning Si une exception a été définie via SetException(), le comportement
+				 *          dépend de l'implémentation du consumer (à documenter par l'utilisateur).
+				 */
 				[[nodiscard]] const T &Get() const noexcept;
 
-				/// @brief Vérifie si le résultat est disponible sans bloquer.
-				/// @return true si SetValue() ou SetException() a été appelé, false sinon.
-				/// @note Thread-safe : peut être appelé depuis n'importe quel thread.
-				/// @note Non-bloquant : retourne immédiatement dans tous les cas.
+				/**
+				 * @brief Vérifie si le résultat est disponible sans bloquer.
+				 * @return true si SetValue() ou SetException() a été appelé, false sinon.
+				 * @note Thread-safe : peut être appelé depuis n'importe quel thread.
+				 * @note Non-bloquant : retourne immédiatement dans tous les cas.
+				 */
 				[[nodiscard]] nk_bool IsReady() const noexcept;
 
-				/// @brief Attend que le résultat soit prêt (sans timeout).
-				/// @note Bloque le thread appelant jusqu'à notification ou erreur.
-				/// @note Utilise NkConditionVariable pour une attente efficace (pas de polling).
-				/// @warning Peut bloquer indéfiniment si personne n'appelle SetValue/SetException.
+				/**
+				 * @brief Attend que le résultat soit prêt (sans timeout).
+				 * @note Bloque le thread appelant jusqu'à notification ou erreur.
+				 * @note Utilise NkConditionVariable pour une attente efficace (pas de polling).
+				 * @warning Peut bloquer indéfiniment si personne n'appelle SetValue/SetException.
+				 */
 				void Wait() const noexcept;
 
-				/// @brief Attend que le résultat soit prêt avec timeout maximal.
-				/// @param milliseconds Durée d'attente maximale en millisecondes.
-				/// @return true si le résultat est devenu prêt, false en cas de timeout.
-				/// @note Timeout relatif : compté depuis l'appel de la méthode.
-				/// @note Précision dépend du scheduler OS (non garantie milliseconde exacte).
+				/**
+				 * @brief Attend que le résultat soit prêt avec timeout maximal.
+				 * @param milliseconds Durée d'attente maximale en millisecondes.
+				 * @return true si le résultat est devenu prêt, false en cas de timeout.
+				 * @note Timeout relatif : compté depuis l'appel de la méthode.
+				 * @note Précision dépend du scheduler OS (non garantie milliseconde exacte).
+				 */
 				[[nodiscard]] nk_bool WaitFor(nk_uint32 milliseconds) const noexcept;
 
 			private:
@@ -166,7 +191,7 @@ namespace nkentseu {
 				// de synchronisation. Partagée via NkSharedPtr pour référence counting.
 				class State {
 					public:
-						/// @brief Constructeur : initialise les primitives de sync.
+						/** @brief Constructeur : initialise les primitives de sync. */
 						State() noexcept = default;
 
 						// ---------------------------------------------------------
@@ -189,15 +214,17 @@ namespace nkentseu {
 				// MEMBRES PRIVÉS DE NkFuture
 				// -------------------------------------------------------------
 
-				/// @brief Pointeur partagé vers l'état interne.
-				/// @note nullptr si le futur est "vide" (non-associé à un promise).
+				/**
+				 * @brief Pointeur partagé vers l'état interne.
+				 * @note nullptr si le futur est "vide" (non-associé à un promise).
+				 */
 				memory::NkSharedPtr<State> mState;
 
 				// -------------------------------------------------------------
 				// CLASSES AMIES
 				// -------------------------------------------------------------
 
-				/// @brief NkPromise<T> peut créer et initialiser l'état partagé.
+				/** @brief NkPromise<T> peut créer et initialiser l'état partagé. */
 				friend class NkPromise<T>;
 		};
 
@@ -230,54 +257,70 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET OPÉRATEURS SPÉCIAUX
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : crée l'état partagé associé.
-				/// @note Alloue un State via NkSharedPtr (allocation unique).
+				/**
+				 * @brief Constructeur : crée l'état partagé associé.
+				 * @note Alloue un State via NkSharedPtr (allocation unique).
+				 */
 				NkPromise() noexcept;
 
-				/// @brief Constructeur de copie supprimé : promise non-copiable.
-				/// @note La responsabilité de satisfaction ne peut être dupliquée.
+				/**
+				 * @brief Constructeur de copie supprimé : promise non-copiable.
+				 * @note La responsabilité de satisfaction ne peut être dupliquée.
+				 */
 				NkPromise(const NkPromise &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : promise non-affectable.
+				/** @brief Opérateur d'affectation supprimé : promise non-affectable. */
 				NkPromise &operator=(const NkPromise &) = delete;
 
-				/// @brief Constructeur de déplacement : transfère la responsabilité.
-				/// @note L'instance source devient vide (ne peut plus satisfaire).
+				/**
+				 * @brief Constructeur de déplacement : transfère la responsabilité.
+				 * @note L'instance source devient vide (ne peut plus satisfaire).
+				 */
 				NkPromise(NkPromise &&) noexcept = default;
 
-				/// @brief Opérateur d'affectation par déplacement.
+				/** @brief Opérateur d'affectation par déplacement. */
 				NkPromise &operator=(NkPromise &&) noexcept = default;
 
-				/// @brief Destructeur : libère la référence sur l'état partagé.
-				/// @note N'affecte pas les NkFuture déjà distribués.
+				/**
+				 * @brief Destructeur : libère la référence sur l'état partagé.
+				 * @note N'affecte pas les NkFuture déjà distribués.
+				 */
 				~NkPromise() = default;
 
 				// -------------------------------------------------------------
 				// API DE PRODUCTION DU RÉSULTAT
 				// -------------------------------------------------------------
 
-				/// @brief Récupère le futur associé à ce promise.
-				/// @return NkFuture<T> partageant le même état interne.
-				/// @note Peut être appelé multiple fois : retourne toujours le même futur.
-				/// @note Le futur reste valide même après déplacement du promise.
+				/**
+				 * @brief Récupère le futur associé à ce promise.
+				 * @return NkFuture<T> partageant le même état interne.
+				 * @note Peut être appelé multiple fois : retourne toujours le même futur.
+				 * @note Le futur reste valide même après déplacement du promise.
+				 */
 				[[nodiscard]] NkFuture<T> GetFuture() const noexcept;
 
-				/// @brief Définit la valeur du résultat (copie).
-				/// @param value Valeur à stocker (copiée dans l'état partagé).
-				/// @note Notifie atomiquement tous les threads en attente via mCond.
-				/// @warning Ne doit être appelé qu'une seule fois (UB si appelé plusieurs fois).
+				/**
+				 * @brief Définit la valeur du résultat (copie).
+				 * @param value Valeur à stocker (copiée dans l'état partagé).
+				 * @note Notifie atomiquement tous les threads en attente via mCond.
+				 * @warning Ne doit être appelé qu'une seule fois (UB si appelé plusieurs fois).
+				 */
 				void SetValue(const T &value) noexcept;
 
-				/// @brief Définit la valeur du résultat (déplacement).
-				/// @param value Valeur à stocker (déplacée dans l'état partagé).
-				/// @note Plus efficace que SetValue(const T&) pour les types coûteux.
-				/// @warning Ne doit être appelé qu'une seule fois (UB si appelé plusieurs fois).
+				/**
+				 * @brief Définit la valeur du résultat (déplacement).
+				 * @param value Valeur à stocker (déplacée dans l'état partagé).
+				 * @note Plus efficace que SetValue(const T&) pour les types coûteux.
+				 * @warning Ne doit être appelé qu'une seule fois (UB si appelé plusieurs fois).
+				 */
 				void SetValue(T &&value) noexcept;
 
-				/// @brief Définit une exception comme résultat.
-				/// @param ex Handle opaque représentant l'exception capturée.
-				/// @note Permet de propager des erreurs entre threads sans throw/catch.
-				/// @warning Le consumer doit interpréter le handle via sa propre logique.
+				/**
+				 * @brief Définit une exception comme résultat.
+				 * @param ex Handle opaque représentant l'exception capturée.
+				 * @note Permet de propager des erreurs entre threads sans throw/catch.
+				 * @warning Le consumer doit interpréter le handle via sa propre logique.
+				 */
 				void SetException(NkExceptionHandle ex) noexcept;
 
 			private:
@@ -285,7 +328,7 @@ namespace nkentseu {
 				// MEMBRES PRIVÉS
 				// -------------------------------------------------------------
 
-				/// @brief Pointeur partagé vers l'état interne (créé à la construction).
+				/** @brief Pointeur partagé vers l'état interne (créé à la construction). */
 				memory::NkSharedPtr<typename NkFuture<T>::State> mState;
 		};
 
@@ -310,23 +353,27 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET OPÉRATEURS SPÉCIAUX
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur par défaut : futur vide.
+				/** @brief Constructeur par défaut : futur vide. */
 				NkFuture() noexcept = default;
 
 				// -------------------------------------------------------------
 				// API D'ATTENTE (pas de Get() car pas de valeur)
 				// -------------------------------------------------------------
 
-				/// @brief Vérifie si l'opération est terminée.
-				/// @return true si SetVoid()/SetException() a été appelé.
+				/**
+				 * @brief Vérifie si l'opération est terminée.
+				 * @return true si SetVoid()/SetException() a été appelé.
+				 */
 				[[nodiscard]] nk_bool IsReady() const noexcept;
 
-				/// @brief Attend la completion (sans timeout).
+				/** @brief Attend la completion (sans timeout). */
 				void Wait() const noexcept;
 
-				/// @brief Attend avec timeout maximal.
-				/// @param milliseconds Durée d'attente en millisecondes.
-				/// @return true si complété, false en cas de timeout.
+				/**
+				 * @brief Attend avec timeout maximal.
+				 * @param milliseconds Durée d'attente en millisecondes.
+				 * @return true si complété, false en cas de timeout.
+				 */
 				[[nodiscard]] nk_bool WaitFor(nk_uint32 milliseconds) const noexcept;
 
 			private:
@@ -368,7 +415,7 @@ namespace nkentseu {
 		// =====================================================================
 		template <> class NKENTSEU_THREADING_CLASS_EXPORT NkPromise<void> {
 			public:
-				/// @brief Constructeur : crée l'état partagé associé.
+				/** @brief Constructeur : crée l'état partagé associé. */
 				NkPromise() noexcept;
 
 				NkPromise(const NkPromise &) = delete;
@@ -377,13 +424,13 @@ namespace nkentseu {
 				NkPromise &operator=(NkPromise &&) noexcept = default;
 				~NkPromise() = default;
 
-				/// @brief Récupère le futur associé (même état partagé).
+				/** @brief Récupère le futur associé (même état partagé). */
 				[[nodiscard]] NkFuture<void> GetFuture() const noexcept;
 
-				/// @brief Signale la fin de l'opération ; ignoré si déjà satisfaite.
+				/** @brief Signale la fin de l'opération ; ignoré si déjà satisfaite. */
 				void SetValue() noexcept;
 
-				/// @brief Signale une erreur (handle opaque) ; ignoré si déjà satisfaite.
+				/** @brief Signale une erreur (handle opaque) ; ignoré si déjà satisfaite. */
 				void SetException(NkExceptionHandle ex) noexcept;
 
 			private:
@@ -634,298 +681,6 @@ namespace nkentseu {
 
 	} // namespace threading
 } // namespace nkentseu
-
-// =============================================================================
-// EXEMPLES D'UTILISATION (documentation - ne pas compiler)
-// =============================================================================
-/*
-	// ---------------------------------------------------------------------
-	// Exemple 1 : Pattern async basique avec retour de valeur
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkFuture.h>
-	#include <NKThreading/NkThreadPool.h>
-	using namespace nkentseu::threading;
-
-	// Création d'un promise/future pair
-	NkPromise<int> promise;
-	NkFuture<int> future = promise.GetFuture();
-
-	// Thread producteur : calcule et définit le résultat
-	std::thread producer([&promise]() {
-		int result = ExpensiveComputation();
-		promise.SetValue(result);  // Notifie les consommateurs
-	});
-
-	// Thread consommateur : attend et récupère le résultat
-	std::thread consumer([&future]() {
-		// Option 1 : attente bloquante
-		int value = future.Get();
-
-		// Option 2 : attente avec timeout
-		// if (future.WaitFor(5000)) {
-		//     int value = future.Get();
-		// } else {
-		//     HandleTimeout();
-		// }
-	});
-
-	producer.join();
-	consumer.join();
-
-	// ---------------------------------------------------------------------
-	// Exemple 2 : Intégration avec NkThreadPool (cas d'usage principal)
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkThreadPool.h>
-
-	NkThreadPool pool(4);  // Pool avec 4 threads workers
-
-	// Soumission d'une tâche avec futur
-	NkFuture<std::string> future = pool.Enqueue([]() -> std::string {
-		// Travail exécuté sur un thread du pool
-		return FetchDataFromNetwork();
-	});
-
-	// Le thread submitter peut faire autre chose...
-	DoOtherWork();
-
-	// ...puis récupérer le résultat quand nécessaire
-	std::string data = future.Get();  // Bloque si pas encore prêt
-	ProcessData(data);
-
-	// ---------------------------------------------------------------------
-	// Exemple 3 : Gestion d'exceptions entre threads
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkFuture.h>
-
-	NkPromise<void> promise;
-	NkFuture<void> future = promise.GetFuture();
-
-	// Thread worker : capture et propage une erreur
-	std::thread worker([&promise]() {
-		try {
-			RiskyOperation();
-			promise.SetValue();  // Succès : pas de valeur pour void
-		} catch (...) {
-			// Capture l'exception de manière opaque
-			promise.SetException(CaptureCurrentException());
-		}
-	});
-
-	// Thread principal : attend et vérifie le statut
-	future.Wait();
-	if (/\* check exception handle *\/) {
-		HandleError();
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 4 : Synchronisation de fin de tâche (void future)
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkFuture.h>
-
-	// Signal de completion pour une tâche de background
-	NkPromise<void> doneSignal;
-	NkFuture<void> doneFuture = doneSignal.GetFuture();
-
-	// Thread background
-	std::thread background([&doneSignal]() {
-		PerformBackgroundTask();
-		doneSignal.SetValue();  // Notifie la completion
-	});
-
-	// Thread principal : attend la fin sans valeur de retour
-	doneFuture.Wait();
-	// La tâche est terminée, on peut continuer
-	CleanupAfterBackground();
-
-	// ---------------------------------------------------------------------
-	// Exemple 5 : Multiple consumers sur le même futur
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkFuture.h>
-
-	NkPromise<int> promise;
-	NkFuture<int> future = promise.GetFuture();
-
-	// Plusieurs threads peuvent lire le même futur
-	std::thread reader1([&future]() {
-		int val = future.Get();  // Bloque jusqu'à disponibilité
-		UseValue(val);
-	});
-
-	std::thread reader2([&future]() {
-		// IsReady permet du polling non-bloquant si nécessaire
-		while (!future.IsReady()) {
-			DoLightWork();
-		}
-		int val = future.Get();  // Ne bloque pas ici
-		UseValue(val);
-	});
-
-	// Producteur : satisfait le futur une seule fois
-	promise.SetValue(42);  // Tous les readers sont notifiés
-
-	reader1.join();
-	reader2.join();
-
-	// ---------------------------------------------------------------------
-	// Exemple 6 : Chaînage de futures (pattern avancé)
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkFuture.h>
-
-	// Fonction utilitaire pour chaîner des opérations async
-	template<typename T, typename Func>
-	NkFuture<decltype(Func{}(T{}))> Then(
-		NkFuture<T> input,
-		Func&& continuation
-	) {
-		using ResultType = decltype(Func{}(T{}));
-		NkPromise<ResultType> promise;
-		NkFuture<ResultType> output = promise.GetFuture();
-
-		// Thread dédié pour exécuter la continuation
-		std::thread([input = std::move(input),
-					 promise = std::move(promise),
-					 continuation = std::forward<Func>(continuation)]() mutable {
-			input.Wait();  // Attend le résultat d'entrée
-			try {
-				ResultType result = continuation(input.Get());
-				promise.SetValue(std::move(result));
-			} catch (...) {
-				promise.SetException(CaptureCurrentException());
-			}
-		}).detach();
-
-		return output;
-	}
-
-	// Usage :
-	// auto finalFuture = Then(
-	//     pool.Enqueue(FetchUser),
-	//     [](User u) { return ProcessUser(u); }
-	// );
-	// auto result = finalFuture.Get();
-
-	// ---------------------------------------------------------------------
-	// Exemple 7 : Timeout avec fallback
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkFuture.h>
-
-	bool TryGetWithFallback(
-		NkFuture<int>& future,
-		int defaultValue,
-		nk_uint32 timeoutMs,
-		int& outValue
-	) {
-		if (future.WaitFor(timeoutMs)) {
-			outValue = future.Get();
-			return true;  // Succès dans le délai
-		}
-		outValue = defaultValue;
-		return false;  // Timeout : fallback utilisé
-	}
-
-	// Usage :
-	// int result;
-	// if (TryGetWithFallback(future, -1, 1000, result)) {
-	//     UseResult(result);
-	// } else {
-	//     UseFallback(-1);
-	// }
-
-	// ---------------------------------------------------------------------
-	// Exemple 8 : Bonnes pratiques et anti-patterns
-	// ---------------------------------------------------------------------
-	// ✅ BON : Toujours vérifier IsReady() avant Get() si non-bloquant requis
-	void NonBlockingCheck(NkFuture<int>& future)
-	{
-		if (future.IsReady()) {
-			int val = future.Get();  // Ne bloquera pas
-			Process(val);
-		}
-	}
-
-	// ❌ MAUVAIS : Appeler Get() sans savoir si c'est acceptable de bloquer
-	void RiskyGet(NkFuture<int>& future)
-	{
-		int val = future.Get();  // Peut bloquer indéfiniment !
-	}
-
-	// ✅ BON : Utiliser WaitFor() avec timeout pour éviter les hangs
-	bool SafeGet(NkFuture<int>& future, int& out, nk_uint32 timeout)
-	{
-		if (future.WaitFor(timeout)) {
-			out = future.Get();
-			return true;
-		}
-		return false;  // Gérer le timeout proprement
-	}
-
-	// ✅ BON : Déplacer les promises pour transférer la responsabilité
-	void TransferResponsibility(NkPromise<int>&& promise)
-	{
-		// 'promise' est maintenant responsable de la satisfaction
-		// L'appelant ne peut plus l'utiliser (move semantics)
-		std::thread([p = std::move(promise)]() mutable {
-			p.SetValue(ComputeResult());
-		}).detach();
-	}
-
-	// ❌ MAUVAIS : Copier un promise (interdit par design)
-	// NkPromise<int> p1;
-	// NkPromise<int> p2 = p1;  // ❌ Compilation error : copy deleted
-
-	// ✅ BON : Partager un future entre multiple consumers
-	void BroadcastResult(NkFuture<int> future)
-	{
-		// Le futur peut être copié : tous partagent le même état
-		std::thread([f = future]() { Consumer1(f.Get()); }).detach();
-		std::thread([f = future]() { Consumer2(f.Get()); }).detach();
-		// Note : Get() peut être appelé multiple fois après IsReady()
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 9 : Intégration avec système de tâches hiérarchique
-	// ---------------------------------------------------------------------
-	class AsyncTask {
-	public:
-		virtual ~AsyncTask() = default;
-		virtual void Execute() = 0;
-	};
-
-	class TaskRunner {
-	public:
-		template<typename Func>
-		NkFuture<decltype(Func{}())> Submit(Func&& func)
-		{
-			using ResultType = decltype(func());
-			NkPromise<ResultType> promise;
-			auto future = promise.GetFuture();
-
-			mPool.Enqueue([func = std::forward<Func>(func),
-						  promise = std::move(promise)]() mutable {
-				try {
-					if constexpr (std::is_same_v<ResultType, void>) {
-						func();
-						promise.SetValue();
-					} else {
-						promise.SetValue(func());
-					}
-				} catch (...) {
-					promise.SetException(CaptureCurrentException());
-				}
-			});
-
-			return future;
-		}
-
-	private:
-		NkThreadPool mPool;
-	};
-
-	// Usage :
-	// TaskRunner runner;
-	// auto future = runner.Submit([]() { return HeavyComputation(); });
-	// auto result = future.Get();
-*/
 
 // ============================================================
 // Copyright © 2024-2026 Rihen. All rights reserved.
