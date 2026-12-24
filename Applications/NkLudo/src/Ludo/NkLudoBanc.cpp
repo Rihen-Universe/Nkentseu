@@ -861,10 +861,10 @@ int32 NkLudoLancerBanc() {
 
 		// Le predicat qui recolle les deux formes du meme geste.
 		verifier("touches : NkEstToucheRetour accepte le bouton ET la touche Echap",
-				 NkEstToucheRetour(NkKey::NK_APP_BACK) && NkEstToucheRetour(NkKey::NK_ESCAPE));
+				 NkIsReturnKey(NkKey::NK_APP_BACK) && NkIsReturnKey(NkKey::NK_ESCAPE));
 		verifier("touches : NkEstToucheRetour refuse tout le reste (cas negatif)",
-				 !NkEstToucheRetour(NkKey::NK_BACK) && !NkEstToucheRetour(NkKey::NK_SPACE) &&
-					 !NkEstToucheRetour(NkKey::NK_HOME));
+				 !NkIsReturnKey(NkKey::NK_BACK) && !NkIsReturnKey(NkKey::NK_SPACE) &&
+					 !NkIsReturnKey(NkKey::NK_HOME));
 	}
 
 	logger.Infof("\n[banc] %s (%d echec(s))\n", echecs == 0 ? "TOUT EST VERT" : "DES CAS ONT ECHOUE", echecs);

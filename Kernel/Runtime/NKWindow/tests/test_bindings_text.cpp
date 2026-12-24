@@ -56,7 +56,7 @@ TEST_CASE(NKEventBindings, ChargementSimple) {
 
 	const NkBindingsReport r = NkLoadBindings(texte, bac.actions, bac.axes);
 	ASSERT_TRUE(r.Ok());
-	ASSERT_EQUAL(4u, r.appliquees);
+	ASSERT_EQUAL(4u, r.applied);
 	ASSERT_EQUAL(2, static_cast<int>(bac.actions.GetCommandCount()));
 	ASSERT_EQUAL(2, static_cast<int>(bac.axes.GetCommandCount()));
 
@@ -81,12 +81,12 @@ TEST_CASE(NKEventBindings, LignesFautivesSontRefusees) {
 
 	const NkBindingsReport r = NkLoadBindings(texte, bac.actions, bac.axes);
 	ASSERT_FALSE(r.Ok());
-	ASSERT_EQUAL(1u, r.appliquees);
-	ASSERT_EQUAL(6, static_cast<int>(r.erreurs.Size()));
+	ASSERT_EQUAL(1u, r.applied);
+	ASSERT_EQUAL(6, static_cast<int>(r.errors.Size()));
 
 	// Une erreur doit dire OU : sans le numero de ligne, un fichier de cent
 	// lignes devient une devinette.
-	ASSERT_TRUE(r.erreurs[0].Find("ligne 1") != NkString::npos);
+	ASSERT_TRUE(r.errors[0].Find("ligne 1") != NkString::npos);
 }
 
 TEST_CASE(NKEventBindings, AllerRetourEcritureRelecture) {
@@ -101,7 +101,7 @@ TEST_CASE(NKEventBindings, AllerRetourEcritureRelecture) {
 	Bac second;
 	const NkBindingsReport r = NkLoadBindings(ecrit, second.actions, second.axes);
 	ASSERT_TRUE(r.Ok());
-	ASSERT_EQUAL(3u, r.appliquees);
+	ASSERT_EQUAL(3u, r.applied);
 	ASSERT_EQUAL(1, static_cast<int>(second.actions.GetCommandCount()));
 	ASSERT_EQUAL(2, static_cast<int>(second.axes.GetCommandCount()));
 }

@@ -71,7 +71,7 @@ namespace nkentseu {
 		/// Les durees se cumulent en flottants (0,05 x 10 ne fait pas toujours
 		/// 0,5) : une tolerance d'un dixieme de milliseconde, sans laquelle un
 		/// « maintenu 0,5 s » partirait une image trop tard, selon l'arrondi.
-		constexpr float32 kEpsTemps = 1.0e-4f;
+		constexpr float32 kEpsTime = 1.0e-4f;
 
 		bool SameZone(const NkInputSource &a, const NkInputSource &b) noexcept {
 			return a.zoneX == b.zoneX && a.zoneY == b.zoneY && a.zoneW == b.zoneW && a.zoneH == b.zoneH;
@@ -384,9 +384,9 @@ namespace nkentseu {
 		if (c->enabled && !enabled) {
 			// Ce que ses liaisons tenaient ne doit pas rester tenu : son etat
 			// repart de zero, et l'image suivante recalcule sans elle.
-			NkVector<NkBindingState> &etats = mBindingStates[static_cast<uint32>(index)];
-			for (uint32 i = 0; i < etats.Size(); ++i) {
-				etats[i] = NkBindingState{};
+			NkVector<NkBindingState> &states = mBindingStates[static_cast<uint32>(index)];
+			for (uint32 i = 0; i < states.Size(); ++i) {
+				states[i] = NkBindingState{};
 			}
 		}
 		c->enabled = enabled;
@@ -403,10 +403,10 @@ namespace nkentseu {
 
 	void NkInputMap::ResetBindingStates() noexcept {
 		for (uint32 c = 0; c < mContexts.Size(); ++c) {
-			NkVector<NkBindingState> &etats = mBindingStates[c];
-			etats.Clear();
+			NkVector<NkBindingState> &states = mBindingStates[c];
+			states.Clear();
 			for (uint32 i = 0; i < mContexts[c].bindings.Size(); ++i) {
-				etats.PushBack(NkBindingState{});
+				states.PushBack(NkBindingState{});
 			}
 		}
 		for (uint32 d = 0; d < NK_MAX_TOUCH_POINTS; ++d) {
@@ -721,21 +721,21 @@ namespace nkentseu {
 		for (uint32 k = 0; k < t.GetNumTouches(); ++k) {
 			const NkTouchPoint &p = t.GetTouch(k);
 			int32 slot = -1;
-			int32 libre = -1;
+			int32 free = -1;
 			for (uint32 d = 0; d < NK_MAX_TOUCH_POINTS; ++d) {
 				if (mFingers[d].active && mFingers[d].id == p.id) {
 					slot = static_cast<int32>(d);
 					break;
 				}
-				if (!mFingers[d].active && libre < 0) {
-					libre = static_cast<int32>(d);
+				if (!mFingers[d].active && free < 0) {
+					free = static_cast<int32>(d);
 				}
 			}
 			if (type == NkEventType::NK_TOUCH_BEGIN && slot < 0) {
-				if (libre < 0) {
+				if (free < 0) {
 					continue;
 				}
-				slot = libre;
+				slot = free;
 				NkFinger &f = mFingers[static_cast<uint32>(slot)];
 				f.id = p.id;
 				f.active = true;
@@ -887,11 +887,11 @@ namespace nkentseu {
 			case NkInputSourceKind::NK_INPUT_SRC_SCREEN_STICK: {
 				for (uint32 d = 0; d < NK_MAX_TOUCH_POINTS; ++d) {
 					const NkFinger &f = mFingers[d];
-					const NkInputSource *capteur = nullptr;
-					if (!f.active || f.stickContext != ctx || !FingerStick(f, capteur)) {
+					const NkInputSource *sensor = nullptr;
+					if (!f.active || f.stickContext != ctx || !FingerStick(f, sensor)) {
 						continue;
 					}
-					if (!SameZone(*capteur, s)) {
+					if (!SameZone(*sensor, s)) {
 						continue;
 					}
 					// En PIXELS, rapporte au rayon : un joystick est rond a l'ecran,
@@ -1088,9 +1088,9 @@ namespace nkentseu {
 
 		// L'etat des liaisons suit le nombre de liaisons (ajout a la main).
 		for (uint32 c = 0; c < mContexts.Size(); ++c) {
-			NkVector<NkBindingState> &etats = mBindingStates[c];
-			while (etats.Size() < mContexts[c].bindings.Size()) {
-				etats.PushBack(NkBindingState{});
+			NkVector<NkBindingState> &states = mBindingStates[c];
+			while (states.Size() < mContexts[c].bindings.Size()) {
+				states.PushBack(NkBindingState{});
 			}
 		}
 
@@ -1109,7 +1109,7 @@ namespace nkentseu {
 		for (int32 oi = 0; oi < nOrder; ++oi) {
 			const int32 ci = order[oi];
 			NkInputContext &ctx = mContexts[static_cast<uint32>(ci)];
-			NkVector<NkBindingState> &etats = mBindingStates[static_cast<uint32>(ci)];
+			NkVector<NkBindingState> &states = mBindingStates[static_cast<uint32>(ci)];
 
 			// ── Les ACCORDS tenus bloquent leur touche seule (Ctrl+S n'est pas S) ──
 			for (uint32 i = 0; i < ctx.bindings.Size(); ++i) {
@@ -1126,7 +1126,7 @@ namespace nkentseu {
 				if (b.action < 0 || static_cast<uint32>(b.action) >= nActions) {
 					continue;
 				}
-				NkBindingState &st = etats[i];
+				NkBindingState &st = states[i];
 				mBound[static_cast<uint32>(b.action)] = 1;
 				if (IsReserved(b)) {
 					st = NkBindingState{};
@@ -1151,8 +1151,8 @@ namespace nkentseu {
 				}
 
 				// ── Le declencheur ──
-				const float32 seuil = mStates[static_cast<uint32>(b.action)].threshold;
-				const bool active = Length(v) >= seuil;
+				const float32 threshold = mStates[static_cast<uint32>(b.action)].threshold;
+				const bool active = Length(v) >= threshold;
 				const bool edgeDown = active && !st.wasActive;
 				const bool edgeUp = !active && st.wasActive;
 				st.sincePress += dt;
@@ -1168,16 +1168,16 @@ namespace nkentseu {
 						out = edgeUp ? NkVec2f(st.lastX, st.lastY) : NkVec2f(0.f, 0.f);
 						break;
 					case NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD: {
-						const float32 tenu = active ? (st.wasActive ? st.heldTime + dt : 0.f) : 0.f;
-						out = (active && tenu + kEpsTemps >= b.trigger.time) ? v : NkVec2f(0.f, 0.f);
+						const float32 held = active ? (st.wasActive ? st.heldTime + dt : 0.f) : 0.f;
+						out = (active && held + kEpsTime >= b.trigger.time) ? v : NkVec2f(0.f, 0.f);
 						break;
 					}
 					case NkInputTriggerKind::NK_INPUT_TRIGGER_TAP:
-						out = (edgeUp && st.heldTime <= b.trigger.time + kEpsTemps) ? NkVec2f(st.lastX, st.lastY)
+						out = (edgeUp && st.heldTime <= b.trigger.time + kEpsTime) ? NkVec2f(st.lastX, st.lastY)
 																		  : NkVec2f(0.f, 0.f);
 						break;
 					case NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP:
-						if (edgeDown && st.sincePress <= b.trigger.time + kEpsTemps) {
+						if (edgeDown && st.sincePress <= b.trigger.time + kEpsTime) {
 							out = v;
 							st.sincePress = 1.0e9f; // un triple appui n'est pas deux doubles
 						} else if (edgeDown) {
@@ -1318,14 +1318,14 @@ namespace nkentseu {
 		//    « relache » ne doit pas le rater parce que le jeu a perdu la main.
 		for (uint32 a = 0; a < mStates.Size(); ++a) {
 			NkInputActionState &s = mStates[a];
-			const bool etait = s.down;
+			const bool wasDown = s.down;
 			s.prevX = s.x;
 			s.prevY = s.y;
 			s.x = 0.f;
 			s.y = 0.f;
 			s.down = false;
 			s.pressed = false;
-			s.released = etait;
+			s.released = wasDown;
 			s.heldTime = 0.f;
 		}
 		for (uint32 i = 0; i < mCallbacks.Size(); ++i) {

@@ -102,13 +102,13 @@ namespace nkentseu {
 	// le pire serait de rendre silencieusement une valeur perimee -- exactement le
 	// piege de `MouseDeltaX()` qu'on repare ici.
 	namespace {
-		bool gFrameArme = false;
-		bool gPlainteFaite = false;
+		bool gFrameArmed = false;
+		bool gComplaintDone = false;
 
-		void PlaindreUneFois() noexcept {
-			if (gFrameArme || gPlainteFaite)
+		void ComplainOnce() noexcept {
+			if (gFrameArmed || gComplaintDone)
 				return;
-			gPlainteFaite = true;
+			gComplaintDone = true;
 			logger.Warn("[NkInput] MouseDeltaThisFrame* lu sans que NewFrame() ait jamais ete "
 						"appele : il rendra 0 en permanence. Appelez NkInput.NewFrame() une "
 						"fois par tour de boucle, ou utilisez MouseDeltaX/Y() qui, elle, ne "
@@ -117,19 +117,19 @@ namespace nkentseu {
 	} // namespace
 
 	void NkInputQuery::NewFrame() noexcept {
-		gFrameArme = true;
+		gFrameArmed = true;
 		if (mEventSystem != nullptr)
 			mEventSystem->GetInputState().mouse.BeginFrame();
 	}
 
 	int32 NkInputQuery::MouseDeltaThisFrameX() const noexcept {
-		PlaindreUneFois();
-		return gFrameArme ? State().mouse.frameDeltaX : 0;
+		ComplainOnce();
+		return gFrameArmed ? State().mouse.frameDeltaX : 0;
 	}
 
 	int32 NkInputQuery::MouseDeltaThisFrameY() const noexcept {
-		PlaindreUneFois();
-		return gFrameArme ? State().mouse.frameDeltaY : 0;
+		ComplainOnce();
+		return gFrameArmed ? State().mouse.frameDeltaY : 0;
 	}
 
 	int32 NkInputQuery::MouseRawDeltaX() const noexcept {
@@ -276,7 +276,7 @@ namespace nkentseu {
 		mCommands.Clear();
 		// L'etat de rampe s'en va avec le reste : sinon un axe recree sous le
 		// meme nom repartirait de la valeur qu'il avait avant l'oubli.
-		mCourant.Clear();
+		mCurrent.Clear();
 	}
 
 	void NkAxisManager::CreateAxis(const NkString &name, NkAxisSubscriber handler) {
@@ -298,7 +298,7 @@ namespace nkentseu {
 	void NkAxisManager::RemoveAxis(const NkString &name) {
 		mAxes.Erase(name);
 		mCommands.Erase(name);
-		mCourant.Erase(name);
+		mCurrent.Erase(name);
 	}
 
 	void NkAxisManager::RemoveCommand(const NkAxisCommand &cmd) {
@@ -337,22 +337,22 @@ namespace nkentseu {
 				return;
 
 			float total = 0.f;
-			float meilleure = -1.f;
-			const NkAxisCommand *dominante = &cmds[0];
+			float best = -1.f;
+			const NkAxisCommand *dominant = &cmds[0];
 
 			for (const auto &cmd : cmds) {
-				const float brut = resolver(cmd.GetCode().device, cmd.GetCode().code);
-				const float valeur = brut * cmd.GetScale();
-				total += valeur;
-				const float force = math::NkFabs(valeur);
-				if (force > meilleure) {
-					meilleure = force;
-					dominante = &cmd;
+				const float raw = resolver(cmd.GetCode().device, cmd.GetCode().code);
+				const float value = raw * cmd.GetScale();
+				total += value;
+				const float force = math::NkFabs(value);
+				if (force > best) {
+					best = force;
+					dominant = &cmd;
 				}
 			}
 
-			if (math::NkFabs(total) >= dominante->GetMinInterval())
-				FireAxis(name, *dominante, total);
+			if (math::NkFabs(total) >= dominant->GetMinInterval())
+				FireAxis(name, *dominant, total);
 		});
 	}
 
@@ -385,53 +385,53 @@ namespace nkentseu {
 			if (cmds.IsEmpty())
 				return;
 
-			float cibleNormalisee = 0.f;
-			float meilleure = -1.f;
-			const NkAxisCommand *dominante = &cmds[0];
+			float normalizedTarget = 0.f;
+			float best = -1.f;
+			const NkAxisCommand *dominant = &cmds[0];
 
 			for (const auto &cmd : cmds) {
-				const float brut = resolver(cmd.GetCode().device, cmd.GetCode().code);
-				const float echelle = cmd.GetScale();
-				const float signe = (echelle < 0.f) ? -1.f : 1.f;
-				cibleNormalisee += brut * signe;
+				const float raw = resolver(cmd.GetCode().device, cmd.GetCode().code);
+				const float scale = cmd.GetScale();
+				const float sign = (scale < 0.f) ? -1.f : 1.f;
+				normalizedTarget += raw * sign;
 
-				const float force = math::NkFabs(brut * echelle);
-				if (force > meilleure) {
-					meilleure = force;
-					dominante = &cmd;
+				const float force = math::NkFabs(raw * scale);
+				if (force > best) {
+					best = force;
+					dominant = &cmd;
 				}
 			}
 
-			cibleNormalisee = math::NkClamp(cibleNormalisee, -1.f, 1.f);
+			normalizedTarget = math::NkClamp(normalizedTarget, -1.f, 1.f);
 
-			float *garde = mCourant.Find(name);
-			if (!garde) {
-				mCourant[name] = 0.f;
-				garde = mCourant.Find(name);
+			float *guard = mCurrent.Find(name);
+			if (!guard) {
+				mCurrent[name] = 0.f;
+				guard = mCurrent.Find(name);
 			}
-			const float precedente = *garde;
+			const float previous = *guard;
 
 			// On s'ELOIGNE de zero -> sensibilite ; on y REVIENT -> gravite.
 			// Le depart est juge sur la cible, pas sur la valeur courante : une
 			// cible plus forte que la valeur, ou de signe oppose, est une montee.
-			const bool versLeCentre = math::NkFabs(cibleNormalisee) < math::NkFabs(precedente);
-			const float vitesse = versLeCentre ? dominante->GetGravity() : dominante->GetSensitivity();
+			const bool towardCenter = math::NkFabs(normalizedTarget) < math::NkFabs(previous);
+			const float speed = towardCenter ? dominant->GetGravity() : dominant->GetSensitivity();
 
-			float courante = cibleNormalisee;
-			if (vitesse > 0.f && dt > 0.f) {
+			float current = normalizedTarget;
+			if (speed > 0.f && dt > 0.f) {
 				// `pas` est en fraction de course : la course normalisee vaut 1.
-				const float pas = vitesse * dt;
-				const float ecart = cibleNormalisee - precedente;
-				if (math::NkFabs(ecart) <= pas)
-					courante = cibleNormalisee; // on arrive : pas de depassement
+				const float step = speed * dt;
+				const float gap = normalizedTarget - previous;
+				if (math::NkFabs(gap) <= step)
+					current = normalizedTarget; // on arrive : pas de depassement
 				else
-					courante = precedente + ((ecart < 0.f) ? -pas : pas);
+					current = previous + ((gap < 0.f) ? -step : step);
 			}
 			// vitesse <= 0 -> instantane, donc identique a la version sans `dt`.
 
-			*garde = courante;
+			*guard = current;
 
-			const float valeur = courante * math::NkFabs(dominante->GetScale());
+			const float value = current * math::NkFabs(dominant->GetScale());
 
 			// ⚠️ LE ZERO FINAL DOIT ARRIVER. Avec `minInterval`, une rampe qui
 			//    redescend passe sous le seuil et cesserait d'emettre : le
@@ -439,13 +439,13 @@ namespace nkentseu {
 			//    nulle, un axe bloque a mi-course. On emet donc aussi lorsque la
 			//    valeur a CHANGE, ce qui livre la derniere marche — celle qui
 			//    vaut zero.
-			if (math::NkFabs(valeur) >= dominante->GetMinInterval() || courante != precedente)
-				FireAxis(name, *dominante, valeur);
+			if (math::NkFabs(value) >= dominant->GetMinInterval() || current != previous)
+				FireAxis(name, *dominant, value);
 		});
 	}
 
 	float NkAxisManager::GetAxisValue(const NkString &name) const noexcept {
-		const float *v = mCourant.Find(name);
+		const float *v = mCurrent.Find(name);
 		if (!v)
 			return 0.f;
 		const NkVector<NkAxisCommand> *cmds = mCommands.Find(name);

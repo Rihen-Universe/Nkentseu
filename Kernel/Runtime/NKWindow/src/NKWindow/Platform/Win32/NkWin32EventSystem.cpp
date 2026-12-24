@@ -214,9 +214,9 @@ namespace nkentseu {
 		NkModifierState m;
 		// (14/10) AltGr arrive comme Ctrl gauche + Alt droit : lu tel quel, AltGr+0 (« @ » en
 		// AZERTY) etait Ctrl+Alt+0, et l'editeur de NKCode jetait la frappe. Les quatre touches
-		// sont lues A PART, et NkSepareAltGr (NKEvent/NkToucheDisposition.h) en fait ctrl, alt,
+		// sont lues A PART, et NkSplitAltGr (NKEvent/NkLayoutKey.h) en fait ctrl, alt,
 		// altGr. Avant : m.ctrl = VK_CONTROL tenu ; m.alt = VK_MENU tenu.
-		NkSepareAltGr(m, (GetKeyState(VK_LCONTROL) & 0x8000) != 0, (GetKeyState(VK_RCONTROL) & 0x8000) != 0,
+		NkSplitAltGr(m, (GetKeyState(VK_LCONTROL) & 0x8000) != 0, (GetKeyState(VK_RCONTROL) & 0x8000) != 0,
 					  (GetKeyState(VK_LMENU) & 0x8000) != 0, (GetKeyState(VK_RMENU) & 0x8000) != 0);
 		m.shift = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
 		m.super = ((GetKeyState(VK_LWIN) & 0x8000) != 0) || ((GetKeyState(VK_RWIN) & 0x8000) != 0);

@@ -317,13 +317,13 @@ namespace nkentseu {
 
 	/// @brief Convertit un nom canonique en bouton de manette.
 	/// @return Le bouton, ou NK_GP_UNKNOWN si le nom est inconnu.
-	inline NkGamepadButton NkGamepadButtonFromString(const char *nom) noexcept {
-		if (nom == nullptr || *nom == '\0')
+	inline NkGamepadButton NkGamepadButtonFromString(const char *name) noexcept {
+		if (name == nullptr || *name == '\0')
 			return NkGamepadButton::NK_GP_UNKNOWN;
 		for (uint32 v = 1; v <= static_cast<uint32>(NkGamepadButton::NK_GP_PADDLE_4); ++v) {
-			const NkGamepadButton bouton = static_cast<NkGamepadButton>(v);
-			if (NkInputNameEquals(NkGamepadButtonCanonicalName(bouton), nom))
-				return bouton;
+			const NkGamepadButton button = static_cast<NkGamepadButton>(v);
+			if (NkInputNameEquals(NkGamepadButtonCanonicalName(button), name))
+				return button;
 		}
 		return NkGamepadButton::NK_GP_UNKNOWN;
 	}
@@ -344,13 +344,13 @@ namespace nkentseu {
 	}
 
 	/// @brief Convertit un nom canonique en axe de manette.
-	inline NkGamepadAxis NkGamepadAxisFromString(const char *nom) noexcept {
-		if (nom == nullptr || *nom == '\0')
+	inline NkGamepadAxis NkGamepadAxisFromString(const char *name) noexcept {
+		if (name == nullptr || *name == '\0')
 			return NkGamepadAxis::NK_GP_AXIS_DPAD_Y;
 		for (uint32 v = 0; v <= static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_Y); ++v) {
-			const NkGamepadAxis axe = static_cast<NkGamepadAxis>(v);
-			if (NkInputNameEquals(NkGamepadAxisCanonicalName(axe), nom))
-				return axe;
+			const NkGamepadAxis axis = static_cast<NkGamepadAxis>(v);
+			if (NkInputNameEquals(NkGamepadAxisCanonicalName(axis), name))
+				return axis;
 		}
 		return NkGamepadAxis::NK_GP_AXIS_DPAD_Y;
 	}

@@ -43,9 +43,9 @@ namespace nkentseu {
 
 	namespace {
 
-		/// Un nombre que detail::NkLireNombre relit : jamais d'exposant, et sans
+		/// Un nombre que detail::NkReadNumber relit : jamais d'exposant, et sans
 		/// zeros inutiles (« 0.2 », pas « 0.2000 ») -- le texte doit se LIRE.
-		NkString Nombre(float32 v) {
+		NkString Number(float32 v) {
 			char b[32];
 			std::snprintf(b, sizeof(b), "%.4f", static_cast<double>(v));
 			int32 n = 0;
@@ -65,15 +65,15 @@ namespace nkentseu {
 			return NkString(b);
 		}
 
-		bool Prefixe(const char *mot, const char *prefixe, const char *&reste) noexcept {
-			if (mot == nullptr) {
+		bool Prefix(const char *word, const char *prefix, const char *&rest) noexcept {
+			if (word == nullptr) {
 				return false;
 			}
 			int32 k = 0;
-			while (prefixe[k] != '\0') {
+			while (prefix[k] != '\0') {
 				// Casse indifferente : « composite: » vaut « Composite: ».
-				char a = mot[k];
-				char b = prefixe[k];
+				char a = word[k];
+				char b = prefix[k];
 				if (a >= 'A' && a <= 'Z') {
 					a = static_cast<char>(a - 'A' + 'a');
 				}
@@ -85,35 +85,35 @@ namespace nkentseu {
 				}
 				++k;
 			}
-			reste = mot + k;
+			rest = word + k;
 			return true;
 		}
 
 		/// Coupe `texte` sur `sep` ; rend le nombre de morceaux (au plus `capacite`).
-		uint32 Couper(const char *texte, char sep, NkString *morceaux, uint32 capacite) {
+		uint32 Split(const char *text, char sep, NkString *pieces, uint32 capacity) {
 			uint32 n = 0;
-			const char *debut = texte;
-			const char *p = texte;
+			const char *start = text;
+			const char *p = text;
 			while (true) {
 				if (*p == sep || *p == '\0') {
-					if (n < capacite) {
-						morceaux[n] = NkString(debut, static_cast<nk_size>(p - debut));
+					if (n < capacity) {
+						pieces[n] = NkString(start, static_cast<nk_size>(p - start));
 					}
 					++n;
 					if (*p == '\0') {
 						break;
 					}
-					debut = p + 1;
+					start = p + 1;
 				}
 				++p;
 			}
 			return n;
 		}
 
-		const char *kGestes[] = {"TAP", "DOUBLE_TAP", "LONG_PRESS", "SWIPE_LEFT", "SWIPE_RIGHT",
+		const char *kGestures[] = {"TAP", "DOUBLE_TAP", "LONG_PRESS", "SWIPE_LEFT", "SWIPE_RIGHT",
 								 "SWIPE_UP", "SWIPE_DOWN", "PINCH", "ROTATE", "PAN"};
 
-		const char *NomType(NkInputValueType t) noexcept {
+		const char *NameType(NkInputValueType t) noexcept {
 			switch (t) {
 				case NkInputValueType::NK_INPUT_BUTTON: return "bouton";
 				case NkInputValueType::NK_INPUT_AXIS1D: return "axe1";
@@ -122,16 +122,16 @@ namespace nkentseu {
 			return "bouton";
 		}
 
-		bool LireType(const char *mot, NkInputValueType &t) noexcept {
-			if (NkInputNameEquals(mot, "bouton") || NkInputNameEquals(mot, "button")) {
+		bool ReadType(const char *word, NkInputValueType &t) noexcept {
+			if (NkInputNameEquals(word, "bouton") || NkInputNameEquals(word, "button")) {
 				t = NkInputValueType::NK_INPUT_BUTTON;
 				return true;
 			}
-			if (NkInputNameEquals(mot, "axe1") || NkInputNameEquals(mot, "axis1d")) {
+			if (NkInputNameEquals(word, "axe1") || NkInputNameEquals(word, "axis1d")) {
 				t = NkInputValueType::NK_INPUT_AXIS1D;
 				return true;
 			}
-			if (NkInputNameEquals(mot, "axe2") || NkInputNameEquals(mot, "axis2d")) {
+			if (NkInputNameEquals(word, "axe2") || NkInputNameEquals(word, "axis2d")) {
 				t = NkInputValueType::NK_INPUT_AXIS2D;
 				return true;
 			}
@@ -139,7 +139,7 @@ namespace nkentseu {
 		}
 
 		/// La source d'une liaison en texte.
-		NkString EcrireSource(const NkInputSource &s) {
+		NkString WriteSource(const NkInputSource &s) {
 			switch (s.kind) {
 				case NkInputSourceKind::NK_INPUT_SRC_CODE:
 					return s.code.ToString();
@@ -158,13 +158,13 @@ namespace nkentseu {
 				case NkInputSourceKind::NK_INPUT_SRC_MOUSE_DELTA:
 					return NkString("MouseDelta");
 				case NkInputSourceKind::NK_INPUT_SRC_GESTURE:
-					return NkString("Gesture:") + kGestes[static_cast<uint32>(s.gesture)];
+					return NkString("Gesture:") + kGestures[static_cast<uint32>(s.gesture)];
 				case NkInputSourceKind::NK_INPUT_SRC_SCREEN_BUTTON:
-					return "Zone:" + Nombre(s.zoneX) + "," + Nombre(s.zoneY) + "," + Nombre(s.zoneW) + "," +
-						   Nombre(s.zoneH);
+					return "Zone:" + Number(s.zoneX) + "," + Number(s.zoneY) + "," + Number(s.zoneW) + "," +
+						   Number(s.zoneH);
 				case NkInputSourceKind::NK_INPUT_SRC_SCREEN_STICK:
-					return "Joystick:" + Nombre(s.zoneX) + "," + Nombre(s.zoneY) + "," + Nombre(s.zoneW) + "," +
-						   Nombre(s.zoneH) + "," + Nombre(s.radius);
+					return "Joystick:" + Number(s.zoneX) + "," + Number(s.zoneY) + "," + Number(s.zoneW) + "," +
+						   Number(s.zoneH) + "," + Number(s.radius);
 				case NkInputSourceKind::NK_INPUT_SRC_NONE:
 					break;
 			}
@@ -172,21 +172,21 @@ namespace nkentseu {
 		}
 
 		/// Lit une source ; `erreur` dit pourquoi en cas d'echec.
-		bool LireSource(const NkString &mot, NkInputSource &s, NkString &erreur) {
-			const char *m = mot.CStr();
-			const char *reste = nullptr;
-			if (Prefixe(m, "Composite:", reste)) {
+		bool ReadSource(const NkString &word, NkInputSource &s, NkString &error) {
+			const char *m = word.CStr();
+			const char *rest = nullptr;
+			if (Prefix(m, "Composite:", rest)) {
 				NkString parts[5];
-				const uint32 n = Couper(reste, ',', parts, 5);
+				const uint32 n = Split(rest, ',', parts, 5);
 				if (n != 2 && n != 4) {
-					erreur = "un composite a 2 parties (plus, moins) ou 4 (droite, gauche, haut, bas)";
+					error = "un composite a 2 parties (plus, moins) ou 4 (droite, gauche, haut, bas)";
 					return false;
 				}
 				for (uint32 p = 0; p < n; ++p) {
 					bool ok = false;
 					s.parts[p] = NkInputCode::FromString(parts[p], &ok);
 					if (!ok) {
-						erreur = NkString::Fmt("partie inconnue « {0} »", parts[p]);
+						error = NkString::Fmt("partie inconnue « {0} »", parts[p]);
 						return false;
 					}
 				}
@@ -194,13 +194,13 @@ namespace nkentseu {
 				s.partCount = static_cast<uint8>(n);
 				return true;
 			}
-			if (Prefixe(m, "Stick:", reste)) {
-				if (NkInputNameEquals(reste, "LEFT") || NkInputNameEquals(reste, "GAUCHE")) {
+			if (Prefix(m, "Stick:", rest)) {
+				if (NkInputNameEquals(rest, "LEFT") || NkInputNameEquals(rest, "GAUCHE")) {
 					s.rightStick = false;
-				} else if (NkInputNameEquals(reste, "RIGHT") || NkInputNameEquals(reste, "DROIT")) {
+				} else if (NkInputNameEquals(rest, "RIGHT") || NkInputNameEquals(rest, "DROIT")) {
 					s.rightStick = true;
 				} else {
-					erreur = NkString::Fmt("stick inconnu « {0} » (LEFT ou RIGHT)", NkString(reste));
+					error = NkString::Fmt("stick inconnu « {0} » (LEFT ou RIGHT)", NkString(rest));
 					return false;
 				}
 				s.kind = NkInputSourceKind::NK_INPUT_SRC_STICK;
@@ -210,31 +210,31 @@ namespace nkentseu {
 				s.kind = NkInputSourceKind::NK_INPUT_SRC_MOUSE_DELTA;
 				return true;
 			}
-			if (Prefixe(m, "Gesture:", reste)) {
+			if (Prefix(m, "Gesture:", rest)) {
 				for (uint32 g = 0; g < static_cast<uint32>(NkInputGesture::NK_INPUT_GESTURE_COUNT); ++g) {
-					if (NkInputNameEquals(reste, kGestes[g])) {
+					if (NkInputNameEquals(rest, kGestures[g])) {
 						s.kind = NkInputSourceKind::NK_INPUT_SRC_GESTURE;
 						s.gesture = static_cast<NkInputGesture>(g);
 						return true;
 					}
 				}
-				erreur = NkString::Fmt("geste inconnu « {0} »", NkString(reste));
+				error = NkString::Fmt("geste inconnu « {0} »", NkString(rest));
 				return false;
 			}
-			const bool zone = Prefixe(m, "Zone:", reste);
-			const bool joy = !zone && Prefixe(m, "Joystick:", reste);
+			const bool zone = Prefix(m, "Zone:", rest);
+			const bool joy = !zone && Prefix(m, "Joystick:", rest);
 			if (zone || joy) {
 				NkString v[6];
-				const uint32 n = Couper(reste, ',', v, 6);
-				const bool compteOk = zone ? n == 4 : (n == 4 || n == 5);
-				if (!compteOk) {
-					erreur = zone ? "une zone demande x,y,l,h" : "un joystick demande x,y,l,h[,rayon]";
+				const uint32 n = Split(rest, ',', v, 6);
+				const bool countOk = zone ? n == 4 : (n == 4 || n == 5);
+				if (!countOk) {
+					error = zone ? "une zone demande x,y,l,h" : "un joystick demande x,y,l,h[,rayon]";
 					return false;
 				}
 				float32 f[5] = {0.f, 0.f, 0.f, 0.f, 0.08f};
 				for (uint32 k = 0; k < n; ++k) {
-					if (!detail::NkLireNombre(v[k], f[k])) {
-						erreur = NkString::Fmt("nombre illisible « {0} »", v[k]);
+					if (!detail::NkReadNumber(v[k], f[k])) {
+						error = NkString::Fmt("nombre illisible « {0} »", v[k]);
 						return false;
 					}
 				}
@@ -247,9 +247,9 @@ namespace nkentseu {
 				return true;
 			}
 			bool ok = false;
-			s.code = NkInputCode::FromString(mot, &ok);
+			s.code = NkInputCode::FromString(word, &ok);
 			if (!ok) {
-				erreur = NkString::Fmt("entree inconnue « {0} »", mot);
+				error = NkString::Fmt("entree inconnue « {0} »", word);
 				return false;
 			}
 			s.kind = NkInputSourceKind::NK_INPUT_SRC_CODE;
@@ -257,50 +257,50 @@ namespace nkentseu {
 		}
 
 		/// « 0.2 » ou « 0.2:0.9 ».
-		bool LireMinMax(const char *texte, float32 &lo, float32 &hi) {
+		bool ReadMinMax(const char *text, float32 &lo, float32 &hi) {
 			NkString v[3];
-			const uint32 n = Couper(texte, ':', v, 3);
-			if (n < 1 || n > 2 || !detail::NkLireNombre(v[0], lo)) {
+			const uint32 n = Split(text, ':', v, 3);
+			if (n < 1 || n > 2 || !detail::NkReadNumber(v[0], lo)) {
 				return false;
 			}
 			hi = 1.f;
-			return n == 1 || detail::NkLireNombre(v[1], hi);
+			return n == 1 || detail::NkReadNumber(v[1], hi);
 		}
 
-		bool LireOption(const NkString &mot, NkInputBinding &b, NkString &erreur) {
-			const char *m = mot.CStr();
+		bool ReadOption(const NkString &word, NkInputBinding &b, NkString &error) {
+			const char *m = word.CStr();
 			const char *r = nullptr;
 			float32 v = 0.f;
-			if (Prefixe(m, "zmr=", r) || Prefixe(m, "zm=", r)) {
+			if (Prefix(m, "zmr=", r) || Prefix(m, "zm=", r)) {
 				const bool radial = m[2] == 'r' || m[2] == 'R';
 				float32 lo = 0.f;
 				float32 hi = 1.f;
-				if (!LireMinMax(r, lo, hi)) {
-					erreur = NkString::Fmt("zone morte illisible « {0} »", mot);
+				if (!ReadMinMax(r, lo, hi)) {
+					error = NkString::Fmt("zone morte illisible « {0} »", word);
 					return false;
 				}
 				b = b.WithDeadZone(radial ? NkInputDeadZone::NK_INPUT_DEADZONE_RADIAL : NkInputDeadZone::NK_INPUT_DEADZONE_AXIAL,
 								   lo, hi);
 				return true;
 			}
-			if (Prefixe(m, "echelle=", r)) {
+			if (Prefix(m, "echelle=", r)) {
 				NkString e[3];
-				const uint32 n = Couper(r, ',', e, 3);
+				const uint32 n = Split(r, ',', e, 3);
 				float32 x = 1.f;
 				float32 y = 1.f;
-				if (n < 1 || n > 2 || !detail::NkLireNombre(e[0], x) || (n == 2 && !detail::NkLireNombre(e[1], y))) {
-					erreur = NkString::Fmt("echelle illisible « {0} »", mot);
+				if (n < 1 || n > 2 || !detail::NkReadNumber(e[0], x) || (n == 2 && !detail::NkReadNumber(e[1], y))) {
+					error = NkString::Fmt("echelle illisible « {0} »", word);
 					return false;
 				}
 				b.modifiers.scaleX = x;
 				b.modifiers.scaleY = n == 2 ? y : 1.f;
 				return true;
 			}
-			if (Prefixe(m, "inverser=", r)) {
+			if (Prefix(m, "inverser=", r)) {
 				const bool x = NkInputNameEquals(r, "x") || NkInputNameEquals(r, "xy");
 				const bool y = NkInputNameEquals(r, "y") || NkInputNameEquals(r, "xy");
 				if (!x && !y) {
-					erreur = NkString::Fmt("attendu inverser=x, y ou xy, lu « {0} »", mot);
+					error = NkString::Fmt("attendu inverser=x, y ou xy, lu « {0} »", word);
 					return false;
 				}
 				b.modifiers.invertX = x;
@@ -311,28 +311,28 @@ namespace nkentseu {
 				b.modifiers.swapXY = true;
 				return true;
 			}
-			if (Prefixe(m, "courbe=", r)) {
-				if (!detail::NkLireNombre(NkString(r), v) || v <= 0.f) {
-					erreur = NkString::Fmt("courbe illisible « {0} »", mot);
+			if (Prefix(m, "courbe=", r)) {
+				if (!detail::NkReadNumber(NkString(r), v) || v <= 0.f) {
+					error = NkString::Fmt("courbe illisible « {0} »", word);
 					return false;
 				}
 				b.modifiers.curve = v;
 				return true;
 			}
-			if (Prefixe(m, "lissage=", r)) {
-				if (!detail::NkLireNombre(NkString(r), v) || v < 0.f) {
-					erreur = NkString::Fmt("lissage illisible « {0} »", mot);
+			if (Prefix(m, "lissage=", r)) {
+				if (!detail::NkReadNumber(NkString(r), v) || v < 0.f) {
+					error = NkString::Fmt("lissage illisible « {0} »", word);
 					return false;
 				}
 				b.modifiers.smoothing = v;
 				return true;
 			}
-			if (Prefixe(m, "quand=", r)) {
+			if (Prefix(m, "quand=", r)) {
 				NkString q[3];
-				const uint32 n = Couper(r, ':', q, 3);
+				const uint32 n = Split(r, ':', q, 3);
 				float32 t = 0.f;
-				if (n == 2 && !detail::NkLireNombre(q[1], t)) {
-					erreur = NkString::Fmt("duree illisible « {0} »", mot);
+				if (n == 2 && !detail::NkReadNumber(q[1], t)) {
+					error = NkString::Fmt("duree illisible « {0} »", word);
 					return false;
 				}
 				const char *k = q[0].CStr();
@@ -350,55 +350,55 @@ namespace nkentseu {
 				} else if (NkInputNameEquals(k, "double")) {
 					kind = NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP;
 				} else {
-					erreur = NkString::Fmt("declencheur inconnu « {0} »", mot);
+					error = NkString::Fmt("declencheur inconnu « {0} »", word);
 					return false;
 				}
-				const bool demandeDuree = kind == NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD ||
+				const bool requestedDuration = kind == NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD ||
 										  kind == NkInputTriggerKind::NK_INPUT_TRIGGER_TAP ||
 										  kind == NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP;
-				if (demandeDuree && n != 2) {
-					erreur = NkString::Fmt("« {0} » demande une duree (ex. maintenu:0.5)", mot);
+				if (requestedDuration && n != 2) {
+					error = NkString::Fmt("« {0} » demande une duree (ex. maintenu:0.5)", word);
 					return false;
 				}
 				b = b.WithTrigger(kind, t);
 				return true;
 			}
-			if (Prefixe(m, "accord=", r)) {
+			if (Prefix(m, "accord=", r)) {
 				NkString c[NK_INPUT_CHORD_MAX + 1];
-				const uint32 n = Couper(r, '+', c, NK_INPUT_CHORD_MAX + 1);
+				const uint32 n = Split(r, '+', c, NK_INPUT_CHORD_MAX + 1);
 				if (n > static_cast<uint32>(NK_INPUT_CHORD_MAX)) {
-					erreur = NkString::Fmt("un accord a {0} touches au plus", NK_INPUT_CHORD_MAX);
+					error = NkString::Fmt("un accord a {0} touches au plus", NK_INPUT_CHORD_MAX);
 					return false;
 				}
 				for (uint32 k = 0; k < n; ++k) {
 					bool ok = false;
 					const NkInputCode code = NkInputCode::FromString(c[k], &ok);
 					if (!ok) {
-						erreur = NkString::Fmt("touche d'accord inconnue « {0} »", c[k]);
+						error = NkString::Fmt("touche d'accord inconnue « {0} »", c[k]);
 						return false;
 					}
 					b = b.WithChord(code);
 				}
 				return true;
 			}
-			erreur = NkString::Fmt("option inconnue « {0} »", mot);
+			error = NkString::Fmt("option inconnue « {0} »", word);
 			return false;
 		}
 
-		NkString EcrireOptions(const NkInputBinding &b) {
+		NkString WriteOptions(const NkInputBinding &b) {
 			NkString t;
 			const NkInputModifiers &m = b.modifiers;
 			if (m.deadZone != NkInputDeadZone::NK_INPUT_DEADZONE_NONE) {
 				t += m.deadZone == NkInputDeadZone::NK_INPUT_DEADZONE_RADIAL ? " zmr=" : " zm=";
-				t += Nombre(m.deadZoneMin);
+				t += Number(m.deadZoneMin);
 				if (m.deadZoneMax != 1.f) {
-					t += ":" + Nombre(m.deadZoneMax);
+					t += ":" + Number(m.deadZoneMax);
 				}
 			}
 			if (m.scaleX != 1.f || m.scaleY != 1.f) {
-				t += " echelle=" + Nombre(m.scaleX);
+				t += " echelle=" + Number(m.scaleX);
 				if (m.scaleY != 1.f) {
-					t += "," + Nombre(m.scaleY);
+					t += "," + Number(m.scaleY);
 				}
 			}
 			if (m.invertX || m.invertY) {
@@ -408,18 +408,18 @@ namespace nkentseu {
 				t += " permuter";
 			}
 			if (m.curve != 1.f) {
-				t += " courbe=" + Nombre(m.curve);
+				t += " courbe=" + Number(m.curve);
 			}
 			if (m.smoothing > 0.f) {
-				t += " lissage=" + Nombre(m.smoothing);
+				t += " lissage=" + Number(m.smoothing);
 			}
 			switch (b.trigger.kind) {
 				case NkInputTriggerKind::NK_INPUT_TRIGGER_DOWN:       break;
 				case NkInputTriggerKind::NK_INPUT_TRIGGER_PRESSED:    t += " quand=presse"; break;
 				case NkInputTriggerKind::NK_INPUT_TRIGGER_RELEASED:   t += " quand=relache"; break;
-				case NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD:       t += " quand=maintenu:" + Nombre(b.trigger.time); break;
-				case NkInputTriggerKind::NK_INPUT_TRIGGER_TAP:        t += " quand=tape:" + Nombre(b.trigger.time); break;
-				case NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP: t += " quand=double:" + Nombre(b.trigger.time); break;
+				case NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD:       t += " quand=maintenu:" + Number(b.trigger.time); break;
+				case NkInputTriggerKind::NK_INPUT_TRIGGER_TAP:        t += " quand=tape:" + Number(b.trigger.time); break;
+				case NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP: t += " quand=double:" + Number(b.trigger.time); break;
 			}
 			if (b.chordCount > 0) {
 				t += " accord=";
@@ -438,9 +438,9 @@ namespace nkentseu {
 	NkString NkInputMap::Save() const {
 		NkString s = "# NkInputMap -- actions, contextes, liaisons (NkInputMap::Save)\n";
 		for (uint32 a = 0; a < mDefs.Size(); ++a) {
-			s += NkString("action ") + mDefs[a].name + " " + NomType(mDefs[a].type);
+			s += NkString("action ") + mDefs[a].name + " " + NameType(mDefs[a].type);
 			if (mStates[a].threshold != 0.5f) {
-				s += " seuil=" + Nombre(mStates[a].threshold);
+				s += " seuil=" + Number(mStates[a].threshold);
 			}
 			s += "\n";
 		}
@@ -454,158 +454,158 @@ namespace nkentseu {
 			s += "\n";
 			for (uint32 i = 0; i < ctx.bindings.Size(); ++i) {
 				const NkInputBinding &b = ctx.bindings[i];
-				s += NkString("lier ") + ActionName(b.action) + " " + EcrireSource(b.source) + EcrireOptions(b) + "\n";
+				s += NkString("lier ") + ActionName(b.action) + " " + WriteSource(b.source) + WriteOptions(b) + "\n";
 			}
 		}
 		return s;
 	}
 
 	NkInputMapReport NkInputMap::Load(const NkString &text, bool clearBindings) {
-		NkInputMapReport rapport;
+		NkInputMapReport report;
 		const char *p = text.Data();
 		if (p == nullptr) {
-			return rapport;
+			return report;
 		}
-		int32 courant = -1;
-		NkVector<int32> vides; // les contextes deja vides par CE texte
-		auto Vider = [&](int32 c) {
+		int32 current = -1;
+		NkVector<int32> cleared; // les contextes deja vides par CE texte
+		auto Clear = [&](int32 c) {
 			if (!clearBindings || c < 0) {
 				return;
 			}
-			for (uint32 k = 0; k < vides.Size(); ++k) {
-				if (vides[k] == c) {
+			for (uint32 k = 0; k < cleared.Size(); ++k) {
+				if (cleared[k] == c) {
 					return;
 				}
 			}
-			vides.PushBack(c);
+			cleared.PushBack(c);
 			mContexts[static_cast<uint32>(c)].bindings.Clear();
 		};
 
-		uint32 numero = 0;
+		uint32 number = 0;
 		while (*p != '\0') {
-			const char *debut = p;
+			const char *start = p;
 			while (*p != '\0' && *p != '\n') {
 				++p;
 			}
-			const NkString ligne(debut, static_cast<nk_size>(p - debut));
+			const NkString line(start, static_cast<nk_size>(p - start));
 			if (*p == '\n') {
 				++p;
 			}
-			++numero;
-			NkString mots[16];
-			const uint32 n = detail::NkDecouperMots(ligne, mots, 16);
-			if (n == 0 || (mots[0].Data() != nullptr && mots[0].Data()[0] == '#')) {
+			++number;
+			NkString words[16];
+			const uint32 n = detail::NkSplitWords(line, words, 16);
+			if (n == 0 || (words[0].Data() != nullptr && words[0].Data()[0] == '#')) {
 				continue;
 			}
-			const char *verbe = mots[0].CStr();
+			const char *verb = words[0].CStr();
 
-			if (NkInputNameEquals(verbe, "action")) {
+			if (NkInputNameEquals(verb, "action")) {
 				NkInputValueType type = NkInputValueType::NK_INPUT_BUTTON;
-				if (n < 3 || !LireType(mots[2].CStr(), type)) {
-					rapport.errors.PushBack(
-						NkString::Fmt("ligne {0} : attendu « action <nom> <bouton|axe1|axe2> »", numero));
+				if (n < 3 || !ReadType(words[2].CStr(), type)) {
+					report.errors.PushBack(
+						NkString::Fmt("ligne {0} : attendu « action <nom> <bouton|axe1|axe2> »", number));
 					continue;
 				}
-				float32 seuil = 0.5f;
+				float32 threshold = 0.5f;
 				const char *r = nullptr;
-				if (n >= 4 && (!Prefixe(mots[3].CStr(), "seuil=", r) || !detail::NkLireNombre(NkString(r), seuil))) {
-					rapport.errors.PushBack(NkString::Fmt("ligne {0} : option d'action illisible « {1} »", numero, mots[3]));
+				if (n >= 4 && (!Prefix(words[3].CStr(), "seuil=", r) || !detail::NkReadNumber(NkString(r), threshold))) {
+					report.errors.PushBack(NkString::Fmt("ligne {0} : option d'action illisible « {1} »", number, words[3]));
 					continue;
 				}
-				const NkInputActionId existante = FindAction(mots[1].CStr());
-				if (existante != NK_INPUT_ACTION_INVALID && ActionType(existante) != type) {
-					rapport.errors.PushBack(NkString::Fmt(
-						"ligne {0} : l'action « {1} » existe deja avec un autre type", numero, mots[1]));
+				const NkInputActionId existing = FindAction(words[1].CStr());
+				if (existing != NK_INPUT_ACTION_INVALID && ActionType(existing) != type) {
+					report.errors.PushBack(NkString::Fmt(
+						"ligne {0} : l'action « {1} » existe deja avec un autre type", number, words[1]));
 					continue;
 				}
-				const NkInputActionId id = DeclareAction(mots[1].CStr(), type, seuil);
-				mStates[static_cast<uint32>(id)].threshold = seuil;
-				++rapport.applied;
+				const NkInputActionId id = DeclareAction(words[1].CStr(), type, threshold);
+				mStates[static_cast<uint32>(id)].threshold = threshold;
+				++report.applied;
 				continue;
 			}
 
-			if (NkInputNameEquals(verbe, "contexte")) {
+			if (NkInputNameEquals(verb, "contexte")) {
 				if (n < 2) {
-					rapport.errors.PushBack(NkString::Fmt("ligne {0} : un contexte demande un nom", numero));
+					report.errors.PushBack(NkString::Fmt("ligne {0} : un contexte demande un nom", number));
 					continue;
 				}
-				int32 priorite = 0;
-				bool consomme = true;
-				bool allume = true;
+				int32 priority = 0;
+				bool consumed = true;
+				bool enabled = true;
 				bool ok = true;
 				for (uint32 k = 2; k < n && ok; ++k) {
 					const char *r = nullptr;
 					float32 v = 0.f;
-					if (Prefixe(mots[k].CStr(), "priorite=", r) && detail::NkLireNombre(NkString(r), v)) {
-						priorite = static_cast<int32>(v);
-					} else if (NkInputNameEquals(mots[k].CStr(), "consomme")) {
-						consomme = true;
-					} else if (NkInputNameEquals(mots[k].CStr(), "traverse")) {
-						consomme = false;
-					} else if (NkInputNameEquals(mots[k].CStr(), "eteint")) {
-						allume = false;
-					} else if (NkInputNameEquals(mots[k].CStr(), "allume")) {
-						allume = true;
+					if (Prefix(words[k].CStr(), "priorite=", r) && detail::NkReadNumber(NkString(r), v)) {
+						priority = static_cast<int32>(v);
+					} else if (NkInputNameEquals(words[k].CStr(), "consomme")) {
+						consumed = true;
+					} else if (NkInputNameEquals(words[k].CStr(), "traverse")) {
+						consumed = false;
+					} else if (NkInputNameEquals(words[k].CStr(), "eteint")) {
+						enabled = false;
+					} else if (NkInputNameEquals(words[k].CStr(), "allume")) {
+						enabled = true;
 					} else {
-						rapport.errors.PushBack(
-							NkString::Fmt("ligne {0} : option de contexte inconnue « {1} »", numero, mots[k]));
+						report.errors.PushBack(
+							NkString::Fmt("ligne {0} : option de contexte inconnue « {1} »", number, words[k]));
 						ok = false;
 					}
 				}
 				if (!ok) {
 					continue;
 				}
-				courant = AddContext(mots[1].CStr(), priorite, consomme);
-				NkInputContext &c = mContexts[static_cast<uint32>(courant)];
-				c.priority = priorite;
-				c.consume = consomme;
-				c.enabled = allume;
-				Vider(courant);
-				++rapport.applied;
+				current = AddContext(words[1].CStr(), priority, consumed);
+				NkInputContext &c = mContexts[static_cast<uint32>(current)];
+				c.priority = priority;
+				c.consume = consumed;
+				c.enabled = enabled;
+				Clear(current);
+				++report.applied;
 				continue;
 			}
 
-			if (NkInputNameEquals(verbe, "lier")) {
+			if (NkInputNameEquals(verb, "lier")) {
 				if (n < 3) {
-					rapport.errors.PushBack(NkString::Fmt("ligne {0} : attendu « lier <action> <source> »", numero));
+					report.errors.PushBack(NkString::Fmt("ligne {0} : attendu « lier <action> <source> »", number));
 					continue;
 				}
-				const NkInputActionId action = FindAction(mots[1].CStr());
+				const NkInputActionId action = FindAction(words[1].CStr());
 				if (action == NK_INPUT_ACTION_INVALID) {
-					rapport.errors.PushBack(NkString::Fmt(
-						"ligne {0} : action « {1} » inconnue, declarez-la avant (ligne « action » ou code)", numero,
-						mots[1]));
+					report.errors.PushBack(NkString::Fmt(
+						"ligne {0} : action « {1} » inconnue, declarez-la avant (ligne « action » ou code)", number,
+						words[1]));
 					continue;
 				}
 				NkInputBinding b;
 				b.action = action;
-				NkString erreur;
-				if (!LireSource(mots[2], b.source, erreur)) {
-					rapport.errors.PushBack(NkString::Fmt("ligne {0} : {1}", numero, erreur));
+				NkString error;
+				if (!ReadSource(words[2], b.source, error)) {
+					report.errors.PushBack(NkString::Fmt("ligne {0} : {1}", number, error));
 					continue;
 				}
 				bool ok = true;
 				for (uint32 k = 3; k < n && ok; ++k) {
-					ok = LireOption(mots[k], b, erreur);
+					ok = ReadOption(words[k], b, error);
 				}
 				if (!ok) {
-					rapport.errors.PushBack(NkString::Fmt("ligne {0} : {1}", numero, erreur));
+					report.errors.PushBack(NkString::Fmt("ligne {0} : {1}", number, error));
 					continue;
 				}
-				if (courant < 0) {
-					courant = AddContext("Defaut", 0, true);
-					Vider(courant);
+				if (current < 0) {
+					current = AddContext("Defaut", 0, true);
+					Clear(current);
 				}
-				mContexts[static_cast<uint32>(courant)].Add(b);
-				++rapport.applied;
+				mContexts[static_cast<uint32>(current)].Add(b);
+				++report.applied;
 				continue;
 			}
 
-			rapport.errors.PushBack(NkString::Fmt(
-				"ligne {0} : attendu « action », « contexte » ou « lier », lu « {1} »", numero, mots[0]));
+			report.errors.PushBack(NkString::Fmt(
+				"ligne {0} : attendu « action », « contexte » ou « lier », lu « {1} »", number, words[0]));
 		}
 		ResetBindingStates();
-		return rapport;
+		return report;
 	}
 
 } // namespace nkentseu

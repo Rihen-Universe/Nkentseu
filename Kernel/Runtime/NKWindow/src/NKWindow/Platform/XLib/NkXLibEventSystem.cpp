@@ -181,7 +181,7 @@ namespace nkentseu {
 
 					NkModifierState mods = XLibMods(xev.xkey.state);
 					// (18/12/2026, unkeny-ci-2) Le code natif est le KEYSYM de la disposition (sans Maj, colonne 0),
-					// comme sous Wayland : NkToucheDisposition (NKEvent/NkToucheDisposition.h) y lit la lettre d'un
+					// comme sous Wayland : NkLayoutKey (NKEvent/NkLayoutKey.h) y lit la lettre d'un
 					// AZERTY (la touche a la place du Q rend XK_a). La position reste dans `sc` et `key`.
 					// Avant : `uint32 nativeKey = static_cast<uint32>(xev.xkey.keycode);` (le code materiel, qui
 					// ne dit pas la disposition, et qu'aucun lecteur n'employait hors du journal de mise au point).

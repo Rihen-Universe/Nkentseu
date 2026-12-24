@@ -51,7 +51,7 @@ namespace nkentseu {
 		// Un geste reconnu repart par le MEME chemin qu'un evenement du dorsal :
 		// callbacks, etat, file. Il suit donc dans la file le contact qui l'a
 		// fait naitre, et PollEvent le rend au meme tour.
-		mGestures.SetSink([this](NkEvent &geste) { DeliverOnPumpThread(geste, geste.GetWindowId()); });
+		mGestures.SetSink([this](NkEvent &gesture) { DeliverOnPumpThread(gesture, gesture.GetWindowId()); });
 	}
 
 	NkEventSystem::~NkEventSystem() {
@@ -292,17 +292,17 @@ namespace nkentseu {
 		// On sort les evenements SOUS verrou, puis on les livre HORS verrou : un
 		// callback applicatif peut lui-meme produire un evenement, et le spinlock
 		// n'est pas reentrant.
-		NkVector<NkEventPtr> aLivrer;
+		NkVector<NkEventPtr> toDeliver;
 		{
 			NkScopedSpinLock lock(mForeignMutex);
 			if (mForeignEvents.Empty())
 				return;
-			aLivrer = traits::NkMove(mForeignEvents);
+			toDeliver = traits::NkMove(mForeignEvents);
 			mForeignEvents.Clear();
 		}
 
-		for (usize i = 0; i < aLivrer.Size(); ++i) {
-			NkEvent *ev = aLivrer[i].Get();
+		for (usize i = 0; i < toDeliver.Size(); ++i) {
+			NkEvent *ev = toDeliver[i].Get();
 			if (ev)
 				DeliverOnPumpThread(*ev, ev->GetWindowId());
 		}
@@ -556,23 +556,23 @@ namespace nkentseu {
 		if (mAxisManager.GetCommandCount() == 0)
 			return; // aucun axe declare : on ne paie rien
 
-		const NkKeyboardInputState &clavier = mInputState.GetKeyboard();
-		const NkMouseInputState &souris = mInputState.GetMouse();
-		NkGamepadSystem *manettes = mGamepadSystem;
+		const NkKeyboardInputState &keyboard = mInputState.GetKeyboard();
+		const NkMouseInputState &mouse = mInputState.GetMouse();
+		NkGamepadSystem *gamepads = mGamepadSystem;
 
-		mAxisManager.UpdateAxes([&](NkInputDevice appareil, uint32 code) -> float {
-			switch (appareil) {
+		mAxisManager.UpdateAxes([&](NkInputDevice device, uint32 code) -> float {
+			switch (device) {
 				case NkInputDevice::NK_KEYBOARD:
-					return clavier.IsKeyPressed(static_cast<NkKey>(code)) ? 1.f : 0.f;
+					return keyboard.IsKeyPressed(static_cast<NkKey>(code)) ? 1.f : 0.f;
 				case NkInputDevice::NK_MOUSE:
-					return souris.IsButtonPressed(static_cast<NkMouseButton>(code)) ? 1.f : 0.f;
+					return mouse.IsButtonPressed(static_cast<NkMouseButton>(code)) ? 1.f : 0.f;
 				case NkInputDevice::NK_GAMEPAD_AXIS:
-					return (manettes != nullptr)
-							   ? manettes->GetAxis(0, static_cast<NkGamepadAxis>(code))
+					return (gamepads != nullptr)
+							   ? gamepads->GetAxis(0, static_cast<NkGamepadAxis>(code))
 							   : 0.f;
 				case NkInputDevice::NK_GAMEPAD:
-					return (manettes != nullptr &&
-							manettes->IsButtonDown(0, static_cast<NkGamepadButton>(code)))
+					return (gamepads != nullptr &&
+							gamepads->IsButtonDown(0, static_cast<NkGamepadButton>(code)))
 							   ? 1.f
 							   : 0.f;
 				default:

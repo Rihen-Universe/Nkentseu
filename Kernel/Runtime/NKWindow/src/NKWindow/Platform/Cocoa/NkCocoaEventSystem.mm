@@ -382,7 +382,7 @@ namespace nkentseu {
 							CocoaSondeCmdDire(ev, mods);
 							// (18/12/2026, unkeny-ci-2) Le code natif est le CARACTERE que la disposition donne a la
 							// touche sans modificateur (le premier de charactersIgnoringModifiers ; Maj seule y compte,
-							// Cmd et Ctrl non) : NkToucheDisposition (NKEvent/NkToucheDisposition.h) y lit la lettre
+							// Cmd et Ctrl non) : NkLayoutKey (NKEvent/NkLayoutKey.h) y lit la lettre
 							// d'un AZERTY (la touche a la place du Q rend 'a'). La position reste dans `sc` et `key`.
 							// Avant : `uint32 nativeKey = static_cast<uint32>(macKC);` (le code de position, deja dans
 							// `sc`, et qu'aucun lecteur n'employait hors du journal de mise au point).
@@ -443,7 +443,7 @@ namespace nkentseu {
 						sCocoaCmdDerniereTouche = ([ev modifierFlags] & NSEventModifierFlagCommand) != 0;
 						const NkModifierState mods = CocoaModsRaccourci(ev, false);
 						// (18/12/2026, unkeny-ci-2) Un modificateur n'a pas de lettre : code natif 0. Son code de
-						// position (0x36 a 0x3C) se lirait sinon comme les chiffres '6' a '9' par NkToucheDisposition
+						// position (0x36 a 0x3C) se lirait sinon comme les chiffres '6' a '9' par NkLayoutKey
 						// (le code natif du Mac est le caractere, voir NSEventTypeKeyDown plus haut).
 						// Avant : `const uint32 nativeKey = static_cast<uint32>(macKC);`
 						const uint32 nativeKey = 0u;

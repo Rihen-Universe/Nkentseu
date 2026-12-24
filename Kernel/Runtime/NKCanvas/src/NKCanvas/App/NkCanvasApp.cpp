@@ -1021,7 +1021,7 @@ namespace nkentseu {
 				// Bureau exclu volontairement : Echap n'y ferme pas une fenetre,
 				// et une coquille qui le ferait surprendrait toutes ses
 				// applications d'un coup.
-				if (NkEstToucheRetour(key->GetKey())) {
+				if (NkIsReturnKey(key->GetKey())) {
 					mRunning = false;
 				}
 #endif

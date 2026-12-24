@@ -538,75 +538,75 @@ namespace nkentseu {
 			/// @param texte « Key:SPACE », « Gamepad:SOUTH », ou simplement « SPACE ».
 			/// @param valide Recoit false si le texte ne designe rien de connu.
 			/// @return Le code, ou une touche NK_UNKNOWN si le texte est invalide.
-			static NkInputCode FromString(const char *texte, bool *valide = nullptr) noexcept {
-				if (valide != nullptr)
-					*valide = false;
-				NkInputCode resultat{};
-				if (texte == nullptr || *texte == '\0')
-					return resultat;
+			static NkInputCode FromString(const char *text, bool *valid = nullptr) noexcept {
+				if (valid != nullptr)
+					*valid = false;
+				NkInputCode result{};
+				if (text == nullptr || *text == '\0')
+					return result;
 
 				// Couper sur les deux points, sans allouer.
-				const char *separateur = texte;
-				while (*separateur != '\0' && *separateur != ':')
-					++separateur;
+				const char *separator = text;
+				while (*separator != '\0' && *separator != ':')
+					++separator;
 
-				char appareil[16] = {0};
-				const char *entree = texte;
-				if (*separateur == ':') {
-					const nk_size taille = static_cast<nk_size>(separateur - texte);
-					if (taille >= sizeof(appareil))
-						return resultat;
-					for (nk_size i = 0; i < taille; ++i)
-						appareil[i] = texte[i];
-					entree = separateur + 1;
+				char device[16] = {0};
+				const char *input = text;
+				if (*separator == ':') {
+					const nk_size size = static_cast<nk_size>(separator - text);
+					if (size >= sizeof(device))
+						return result;
+					for (nk_size i = 0; i < size; ++i)
+						device[i] = text[i];
+					input = separator + 1;
 				} else {
-					appareil[0] = 'K';
-					appareil[1] = 'e';
-					appareil[2] = 'y';
+					device[0] = 'K';
+					device[1] = 'e';
+					device[2] = 'y';
 				}
 
-				if (NkInputNameEquals(appareil, "Mouse")) {
-					const NkMouseButton b = NkMouseButtonFromString(entree);
+				if (NkInputNameEquals(device, "Mouse")) {
+					const NkMouseButton b = NkMouseButtonFromString(input);
 					if (b == NkMouseButton::NK_MB_UNKNOWN)
-						return resultat;
-					if (valide != nullptr)
-						*valide = true;
+						return result;
+					if (valid != nullptr)
+						*valid = true;
 					return Mouse(b);
 				}
-				if (NkInputNameEquals(appareil, "Wheel")) {
-					const bool horizontal = NkInputNameEquals(entree, "H") ||
-											NkInputNameEquals(entree, "Horizontal");
-					if (valide != nullptr)
-						*valide = true;
+				if (NkInputNameEquals(device, "Wheel")) {
+					const bool horizontal = NkInputNameEquals(input, "H") ||
+											NkInputNameEquals(input, "Horizontal");
+					if (valid != nullptr)
+						*valid = true;
 					return Wheel(horizontal);
 				}
-				if (NkInputNameEquals(appareil, "Gamepad")) {
-					const NkGamepadButton b = NkGamepadButtonFromString(entree);
+				if (NkInputNameEquals(device, "Gamepad")) {
+					const NkGamepadButton b = NkGamepadButtonFromString(input);
 					if (b == NkGamepadButton::NK_GP_UNKNOWN)
-						return resultat;
-					if (valide != nullptr)
-						*valide = true;
+						return result;
+					if (valid != nullptr)
+						*valid = true;
 					return Gamepad(b);
 				}
-				if (NkInputNameEquals(appareil, "GamepadAxis")) {
-					if (valide != nullptr)
-						*valide = true;
-					return GamepadAxis(NkGamepadAxisFromString(entree));
+				if (NkInputNameEquals(device, "GamepadAxis")) {
+					if (valid != nullptr)
+						*valid = true;
+					return GamepadAxis(NkGamepadAxisFromString(input));
 				}
-				if (NkInputNameEquals(appareil, "Key")) {
-					const NkKey k = NkKeyFromString(entree);
+				if (NkInputNameEquals(device, "Key")) {
+					const NkKey k = NkKeyFromString(input);
 					if (k == NkKey::NK_UNKNOWN)
-						return resultat;
-					if (valide != nullptr)
-						*valide = true;
+						return result;
+					if (valid != nullptr)
+						*valid = true;
 					return Key(k);
 				}
-				return resultat;
+				return result;
 			}
 
 			/// @brief Surcharge pour NkString, la forme qu'un lecteur de fichier rend.
-			static NkInputCode FromString(const NkString &texte, bool *valide = nullptr) noexcept {
-				return FromString(texte.Data(), valide);
+			static NkInputCode FromString(const NkString &text, bool *valid = nullptr) noexcept {
+				return FromString(text.Data(), valid);
 			}
 	};
 
@@ -909,10 +909,10 @@ namespace nkentseu {
 
 			/// @brief Parcourt toutes les commandes, pour les ecrire ou les afficher.
 			/// @param visiteur Appele avec (nom de l'action, commande).
-			template <typename Visiteur> void ForEachCommand(Visiteur &&visiteur) const {
-				mCommands.ForEach([&](const NkString &nom, const NkVector<NkActionCommand> &cmds) {
+			template <typename Visitor> void ForEachCommand(Visitor &&visitor) const {
+				mCommands.ForEach([&](const NkString &name, const NkVector<NkActionCommand> &cmds) {
 					for (const auto &cmd : cmds)
-						visiteur(nom, cmd);
+						visitor(name, cmd);
 				});
 			}
 
@@ -1044,10 +1044,10 @@ namespace nkentseu {
 			void Clear() noexcept;
 
 			/// @brief Parcourt toutes les commandes, pour les ecrire ou les afficher.
-			template <typename Visiteur> void ForEachCommand(Visiteur &&visiteur) const {
-				mCommands.ForEach([&](const NkString &nom, const NkVector<NkAxisCommand> &cmds) {
+			template <typename Visitor> void ForEachCommand(Visitor &&visitor) const {
+				mCommands.ForEach([&](const NkString &name, const NkVector<NkAxisCommand> &cmds) {
 					for (const auto &cmd : cmds)
-						visiteur(nom, cmd);
+						visitor(name, cmd);
 				});
 			}
 
@@ -1106,7 +1106,7 @@ namespace nkentseu {
 			// Valeur NORMALISEE courante de chaque axe lisse, dans [-1, +1].
 			// Elle n'existe que pour la surcharge a `dt` ; la version sans `dt`
 			// ne la lit ni ne l'ecrit, et les deux peuvent donc cohabiter.
-			NkUnorderedMap<NkString, float> mCourant;
+			NkUnorderedMap<NkString, float> mCurrent;
 	};
 
 // =========================================================================
@@ -1225,11 +1225,11 @@ namespace nkentseu {
 
 	/// @brief Ce qu'un chargement a fait, et ce qu'il a refuse.
 	struct NkBindingsReport {
-			uint32 appliquees = 0;			///< associations posees
-			NkVector<NkString> erreurs;		///< une par ligne refusee, avec son numero
+			uint32 applied = 0;			///< associations posees
+			NkVector<NkString> errors;		///< une par ligne refusee, avec son numero
 
 			bool Ok() const noexcept {
-				return erreurs.Empty();
+				return errors.Empty();
 			}
 	};
 
@@ -1251,164 +1251,164 @@ namespace nkentseu {
 
 		/// @brief Decoupe une ligne en mots, sur espaces et tabulations.
 		/// @return Le nombre de mots trouves, au plus `capacite`.
-		inline uint32 NkDecouperMots(const NkString &ligne, NkString *mots, uint32 capacite) {
-			uint32 compte = 0;
-			const char *p = ligne.Data();
+		inline uint32 NkSplitWords(const NkString &line, NkString *words, uint32 capacity) {
+			uint32 count = 0;
+			const char *p = line.Data();
 			if (p == nullptr)
 				return 0;
-			while (*p != '\0' && compte < capacite) {
+			while (*p != '\0' && count < capacity) {
 				while (*p == ' ' || *p == '\t' || *p == '\r')
 					++p;
 				if (*p == '\0')
 					break;
-				const char *debut = p;
+				const char *start = p;
 				while (*p != '\0' && *p != ' ' && *p != '\t' && *p != '\r')
 					++p;
-				mots[compte] = NkString(debut, static_cast<nk_size>(p - debut));
-				++compte;
+				words[count] = NkString(start, static_cast<nk_size>(p - start));
+				++count;
 			}
-			return compte;
+			return count;
 		}
 
 		/// @brief Lit un nombre signe simple, sans notation exponentielle.
-		inline bool NkLireNombre(const NkString &texte, float &sortie) {
-			const char *p = texte.Data();
+		inline bool NkReadNumber(const NkString &text, float &output) {
+			const char *p = text.Data();
 			if (p == nullptr || *p == '\0')
 				return false;
-			float signe = 1.f;
+			float sign = 1.f;
 			if (*p == '+' || *p == '-') {
 				if (*p == '-')
-					signe = -1.f;
+					sign = -1.f;
 				++p;
 			}
-			bool auMoinsUnChiffre = false;
-			float entier = 0.f;
+			bool atLeastOneDigit = false;
+			float integer = 0.f;
 			while (*p >= '0' && *p <= '9') {
-				entier = entier * 10.f + static_cast<float>(*p - '0');
+				integer = integer * 10.f + static_cast<float>(*p - '0');
 				++p;
-				auMoinsUnChiffre = true;
+				atLeastOneDigit = true;
 			}
 			if (*p == '.' || *p == ',') {
 				++p;
-				float poids = 0.1f;
+				float weight = 0.1f;
 				while (*p >= '0' && *p <= '9') {
-					entier += static_cast<float>(*p - '0') * poids;
-					poids *= 0.1f;
+					integer += static_cast<float>(*p - '0') * weight;
+					weight *= 0.1f;
 					++p;
-					auMoinsUnChiffre = true;
+					atLeastOneDigit = true;
 				}
 			}
-			if (!auMoinsUnChiffre || *p != '\0')
+			if (!atLeastOneDigit || *p != '\0')
 				return false;
-			sortie = signe * entier;
+			output = sign * integer;
 			return true;
 		}
 
 	} // namespace detail
 
-	inline NkBindingsReport NkLoadBindings(const NkString &texte, NkActionManager &actions,
+	inline NkBindingsReport NkLoadBindings(const NkString &text, NkActionManager &actions,
 									NkAxisManager &axes) {
-		NkBindingsReport rapport;
+		NkBindingsReport report;
 
-		const char *p = texte.Data();
+		const char *p = text.Data();
 		if (p == nullptr)
-			return rapport;
+			return report;
 
-		uint32 numero = 0;
+		uint32 number = 0;
 		while (*p != '\0') {
-			const char *debut = p;
+			const char *start = p;
 			while (*p != '\0' && *p != '\n')
 				++p;
-			const NkString ligne(debut, static_cast<nk_size>(p - debut));
+			const NkString line(start, static_cast<nk_size>(p - start));
 			if (*p == '\n')
 				++p;
-			++numero;
+			++number;
 
-			NkString mots[4];
-			const uint32 compte = detail::NkDecouperMots(ligne, mots, 4);
-			if (compte == 0)
+			NkString words[4];
+			const uint32 count = detail::NkSplitWords(line, words, 4);
+			if (count == 0)
 				continue; // ligne vide
-			if (mots[0].Data() != nullptr && mots[0].Data()[0] == '#')
+			if (words[0].Data() != nullptr && words[0].Data()[0] == '#')
 				continue; // commentaire
 
-			if (compte < 3) {
-				rapport.erreurs.PushBack(
-					NkString::Fmt("ligne {0} : il faut au moins « type nom code »", numero));
+			if (count < 3) {
+				report.errors.PushBack(
+					NkString::Fmt("ligne {0} : il faut au moins « type nom code »", number));
 				continue;
 			}
 
-			bool codeValide = false;
-			const NkInputCode code = NkInputCode::FromString(mots[2], &codeValide);
-			if (!codeValide) {
-				rapport.erreurs.PushBack(
-					NkString::Fmt("ligne {0} : entree inconnue « {1} »", numero, mots[2]));
+			bool validCode = false;
+			const NkInputCode code = NkInputCode::FromString(words[2], &validCode);
+			if (!validCode) {
+				report.errors.PushBack(
+					NkString::Fmt("ligne {0} : entree inconnue « {1} »", number, words[2]));
 				continue;
 			}
 
-			if (NkInputNameEquals(mots[0].Data(), "action")) {
-				bool repetable = true;
-				if (compte >= 4) {
-					if (NkInputNameEquals(mots[3].Data(), "once"))
-						repetable = false;
-					else if (!NkInputNameEquals(mots[3].Data(), "repeat")) {
-						rapport.erreurs.PushBack(NkString::Fmt(
-							"ligne {0} : attendu « once » ou « repeat », lu « {1} »", numero, mots[3]));
+			if (NkInputNameEquals(words[0].Data(), "action")) {
+				bool repeatable = true;
+				if (count >= 4) {
+					if (NkInputNameEquals(words[3].Data(), "once"))
+						repeatable = false;
+					else if (!NkInputNameEquals(words[3].Data(), "repeat")) {
+						report.errors.PushBack(NkString::Fmt(
+							"ligne {0} : attendu « once » ou « repeat », lu « {1} »", number, words[3]));
 						continue;
 					}
 				}
-				const uint64 avant = actions.GetCommandCount(mots[1]);
-				actions.AddCommand(NkActionCommand(mots[1], code, repetable));
-				if (actions.GetCommandCount(mots[1]) == avant) {
-					rapport.erreurs.PushBack(NkString::Fmt(
-						"ligne {0} : action « {1} » inconnue, creez-la avant de charger", numero,
-						mots[1]));
+				const uint64 before = actions.GetCommandCount(words[1]);
+				actions.AddCommand(NkActionCommand(words[1], code, repeatable));
+				if (actions.GetCommandCount(words[1]) == before) {
+					report.errors.PushBack(NkString::Fmt(
+						"ligne {0} : action « {1} » inconnue, creez-la avant de charger", number,
+						words[1]));
 					continue;
 				}
-				++rapport.appliquees;
-			} else if (NkInputNameEquals(mots[0].Data(), "axis")) {
-				if (compte < 4) {
-					rapport.erreurs.PushBack(
-						NkString::Fmt("ligne {0} : un axe demande une echelle", numero));
+				++report.applied;
+			} else if (NkInputNameEquals(words[0].Data(), "axis")) {
+				if (count < 4) {
+					report.errors.PushBack(
+						NkString::Fmt("ligne {0} : un axe demande une echelle", number));
 					continue;
 				}
-				float echelle = 0.f;
-				if (!detail::NkLireNombre(mots[3], echelle)) {
-					rapport.erreurs.PushBack(
-						NkString::Fmt("ligne {0} : echelle illisible « {1} »", numero, mots[3]));
+				float scale = 0.f;
+				if (!detail::NkReadNumber(words[3], scale)) {
+					report.errors.PushBack(
+						NkString::Fmt("ligne {0} : echelle illisible « {1} »", number, words[3]));
 					continue;
 				}
-				const uint64 avant = axes.GetCommandCount(mots[1]);
-				axes.AddCommand(NkAxisCommand(mots[1], code, echelle));
-				if (axes.GetCommandCount(mots[1]) == avant) {
-					rapport.erreurs.PushBack(NkString::Fmt(
-						"ligne {0} : axe « {1} » inconnu, creez-le avant de charger", numero,
-						mots[1]));
+				const uint64 before = axes.GetCommandCount(words[1]);
+				axes.AddCommand(NkAxisCommand(words[1], code, scale));
+				if (axes.GetCommandCount(words[1]) == before) {
+					report.errors.PushBack(NkString::Fmt(
+						"ligne {0} : axe « {1} » inconnu, creez-le avant de charger", number,
+						words[1]));
 					continue;
 				}
-				++rapport.appliquees;
+				++report.applied;
 			} else {
-				rapport.erreurs.PushBack(NkString::Fmt(
-					"ligne {0} : attendu « action » ou « axis », lu « {1} »", numero, mots[0]));
+				report.errors.PushBack(NkString::Fmt(
+					"ligne {0} : attendu « action » ou « axis », lu « {1} »", number, words[0]));
 			}
 		}
 
-		return rapport;
+		return report;
 	}
 
 	inline NkString NkSaveBindings(const NkActionManager &actions, const NkAxisManager &axes) {
-		NkString sortie = "# Commandes, ecrites par NkSaveBindings.\n"
+		NkString output = "# Commandes, ecrites par NkSaveBindings.\n"
 						  "# action <nom> <code> [once|repeat]\n"
 						  "# axis   <nom> <code> <echelle>\n";
 
-		actions.ForEachCommand([&](const NkString &nom, const NkActionCommand &cmd) {
-			sortie += NkString::Fmt("action {0} {1} {2}\n", nom, cmd.GetCode().ToString(),
+		actions.ForEachCommand([&](const NkString &name, const NkActionCommand &cmd) {
+			output += NkString::Fmt("action {0} {1} {2}\n", name, cmd.GetCode().ToString(),
 									cmd.IsRepeatable() ? "repeat" : "once");
 		});
-		axes.ForEachCommand([&](const NkString &nom, const NkAxisCommand &cmd) {
-			sortie += NkString::Fmt("axis {0} {1} {2}\n", nom, cmd.GetCode().ToString(),
+		axes.ForEachCommand([&](const NkString &name, const NkAxisCommand &cmd) {
+			output += NkString::Fmt("axis {0} {1} {2}\n", name, cmd.GetCode().ToString(),
 									cmd.GetScale());
 		});
-		return sortie;
+		return output;
 	}
 
 

@@ -254,7 +254,7 @@ namespace nkentseu {
 
 		// -----------------------------------------------------------------
 		// Groupe : BOUTONS PHYSIQUES D'UN APPAREIL MOBILE
-		// (le prédicat `NkEstToucheRetour` est déclaré après l'énumération)
+		// (le prédicat `NkIsReturnKey` est déclaré après l'énumération)
 		// -----------------------------------------------------------------
 		// Ces touches n'existent sur aucun clavier de bureau : ce sont les
 		// boutons du BOITIER (tranches, facade) et les touches materielles
@@ -354,7 +354,7 @@ namespace nkentseu {
 	 * (`AKEYCODE_BACK` → `NK_APP_BACK`) : c'est ce prédicat qui recolle les
 	 * deux, à un seul endroit, au lieu de laisser chaque appelant le refaire.
 	 */
-	inline bool NkEstToucheRetour(NkKey key) {
+	inline bool NkIsReturnKey(NkKey key) {
 		return key == NkKey::NK_APP_BACK || key == NkKey::NK_ESCAPE;
 	}
 
@@ -391,13 +391,13 @@ namespace nkentseu {
 	///
 	/// C'est ce qui rend lisible un fichier de configuration écrit par un joueur :
 	/// personne n'a envie de taper `NK_` devant chaque touche.
-	bool NkInputNameEquals(const char *gauche, const char *droite) noexcept;
+	bool NkInputNameEquals(const char *left, const char *right) noexcept;
 
 	/// @brief Convertit un nom de touche en NkKey. L'inverse de NkKeyToString.
 	/// @param nom Nom symbolique, avec ou sans préfixe, casse indifférente.
 	/// @return La touche, ou NkKey::NK_UNKNOWN si aucun nom ne correspond.
 	/// @note Parcourt la table de NkKeyToString : les deux ne peuvent pas diverger.
-	NkKey NkKeyFromString(const char *nom) noexcept;
+	NkKey NkKeyFromString(const char *name) noexcept;
 
 	/// @brief Vérifie si une touche est un modificateur principal
 	/// @param key La touche à tester

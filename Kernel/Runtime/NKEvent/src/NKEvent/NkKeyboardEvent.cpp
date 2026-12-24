@@ -380,34 +380,34 @@ namespace nkentseu {
 	//   possible. Le cout est un parcours de quelques centaines de comparaisons,
 	//   paye au chargement d'une configuration, jamais dans la boucle de jeu.
 
-	static const char *NkSautePrefixes(const char *nom) noexcept {
+	static const char *NkSkipPrefixes(const char *name) noexcept {
 		static const char *const prefixes[] = {"NK_", "GP_", "GA_", "MB_", "SC_"};
-		bool encore = true;
-		while (nom != nullptr && encore) {
-			encore = false;
-			for (const char *prefixe : prefixes) {
-				const nk_size taille = std::strlen(prefixe);
+		bool again = true;
+		while (name != nullptr && again) {
+			again = false;
+			for (const char *prefix : prefixes) {
+				const nk_size size = std::strlen(prefix);
 				bool correspond = true;
-				for (nk_size i = 0; i < taille && correspond; ++i) {
-					const char a = nom[i];
-					const char majuscule = (a >= 'a' && a <= 'z') ? static_cast<char>(a - 32) : a;
-					correspond = (majuscule == prefixe[i]);
+				for (nk_size i = 0; i < size && correspond; ++i) {
+					const char a = name[i];
+					const char uppercase = (a >= 'a' && a <= 'z') ? static_cast<char>(a - 32) : a;
+					correspond = (uppercase == prefix[i]);
 				}
 				if (correspond) {
-					nom += taille;
-					encore = true;
+					name += size;
+					again = true;
 					break;
 				}
 			}
 		}
-		return nom;
+		return name;
 	}
 
-	bool NkInputNameEquals(const char *gauche, const char *droite) noexcept {
-		if (gauche == nullptr || droite == nullptr)
+	bool NkInputNameEquals(const char *left, const char *right) noexcept {
+		if (left == nullptr || right == nullptr)
 			return false;
-		const char *a = NkSautePrefixes(gauche);
-		const char *b = NkSautePrefixes(droite);
+		const char *a = NkSkipPrefixes(left);
+		const char *b = NkSkipPrefixes(right);
 		while (*a != '\0' && *b != '\0') {
 			char ca = *a, cb = *b;
 			if (ca >= 'a' && ca <= 'z')
@@ -422,13 +422,13 @@ namespace nkentseu {
 		return *a == '\0' && *b == '\0';
 	}
 
-	NkKey NkKeyFromString(const char *nom) noexcept {
-		if (nom == nullptr || *nom == '\0')
+	NkKey NkKeyFromString(const char *name) noexcept {
+		if (name == nullptr || *name == '\0')
 			return NkKey::NK_UNKNOWN;
-		for (uint32 valeur = 0; valeur < static_cast<uint32>(NkKey::NK_KEY_MAX); ++valeur) {
-			const NkKey touche = static_cast<NkKey>(valeur);
-			if (NkInputNameEquals(NkKeyToString(touche), nom))
-				return touche;
+		for (uint32 value = 0; value < static_cast<uint32>(NkKey::NK_KEY_MAX); ++value) {
+			const NkKey key = static_cast<NkKey>(value);
+			if (NkInputNameEquals(NkKeyToString(key), name))
+				return key;
 		}
 		return NkKey::NK_UNKNOWN;
 	}

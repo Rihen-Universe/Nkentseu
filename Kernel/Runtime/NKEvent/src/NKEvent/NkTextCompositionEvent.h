@@ -76,7 +76,7 @@ namespace nkentseu {
 			NKENTSEU_EVENT_API NkTextCompositionEvent(NkCompositionPhase phase, const char *utf8, int32 cursor,
 													  uint64 windowId = 0) noexcept
 				: NkEvent(windowId), mPhase(phase), mCursor(cursor < 0 ? 0 : cursor) {
-				Copier(utf8);
+				Copy(utf8);
 			}
 
 			NKENTSEU_EVENT_API NkEvent *Clone() const override {
@@ -119,7 +119,7 @@ namespace nkentseu {
 			/// Copie en tronquant sur une frontiere de caractere : couper au
 			/// milieu d'une sequence UTF-8 laisserait un octet de continuation
 			/// orphelin, que la police dessinerait en losange.
-			void Copier(const char *utf8) noexcept {
+			void Copy(const char *utf8) noexcept {
 				mLength = 0;
 				mText[0] = '\0';
 				if (utf8 == nullptr) {

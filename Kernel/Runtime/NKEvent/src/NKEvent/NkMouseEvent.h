@@ -107,15 +107,15 @@ namespace nkentseu {
 	/// @param nom "LEFT", "left", "NK_MB_LEFT" : les trois conviennent.
 	/// @return Le bouton, ou NkMouseButton::NK_MB_UNKNOWN si le nom est inconnu.
 	/// @note Parcourt la table de NkMouseButtonToString : aucune divergence possible.
-	inline NkMouseButton NkMouseButtonFromString(const char *nom) noexcept {
-		if (nom == nullptr || *nom == '\0')
+	inline NkMouseButton NkMouseButtonFromString(const char *name) noexcept {
+		if (name == nullptr || *name == '\0')
 			return NkMouseButton::NK_MB_UNKNOWN;
 		for (uint32 v = 0; v < static_cast<uint32>(NkMouseButton::NK_MOUSE_BUTTON_MAX); ++v) {
-			const NkMouseButton bouton = static_cast<NkMouseButton>(v);
-			if (bouton == NkMouseButton::NK_MB_UNKNOWN)
+			const NkMouseButton button = static_cast<NkMouseButton>(v);
+			if (button == NkMouseButton::NK_MB_UNKNOWN)
 				continue;
-			if (NkInputNameEquals(NkMouseButtonToString(bouton), nom))
-				return bouton;
+			if (NkInputNameEquals(NkMouseButtonToString(button), name))
+				return button;
 		}
 		return NkMouseButton::NK_MB_UNKNOWN;
 	}

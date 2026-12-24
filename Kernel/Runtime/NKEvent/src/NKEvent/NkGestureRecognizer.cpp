@@ -21,13 +21,13 @@ namespace nkentseu {
 		constexpr float32 kDegParRad = 57.29577951308232f;
 
 		/// Leve le drapeau le temps d'un appel, et le baisse a TOUTES les sorties.
-		struct NkGardeAppel {
-				bool &drapeau;
-				explicit NkGardeAppel(bool &d) noexcept : drapeau(d) {
-					drapeau = true;
+		struct NkCallGuard {
+				bool &flag;
+				explicit NkCallGuard(bool &d) noexcept : flag(d) {
+					flag = true;
 				}
-				~NkGardeAppel() {
-					drapeau = false;
+				~NkCallGuard() {
+					flag = false;
 				}
 		};
 
@@ -40,7 +40,7 @@ namespace nkentseu {
 		/// Ramene un ecart d'angle dans ]-180, 180] : deux doigts qui passent
 		/// l'axe horizontal font sauter atan2 de +180 a -180, et sans ce
 		/// repliement la rotation cumulee ferait un tour entier en une trame.
-		float32 Replier(float32 deg) noexcept {
+		float32 Fold(float32 deg) noexcept {
 			while (deg > 180.f) {
 				deg -= 360.f;
 			}
@@ -244,21 +244,21 @@ namespace nkentseu {
 		if (!mSession || mCancelled || mMoved || mLongPressDone || mCount == 0) {
 			return 0;
 		}
-		const float64 duree = timeMs - mSessionStartMs;
-		if (duree < static_cast<float64>(mConfig.longPressMs)) {
+		const float64 duration = timeMs - mSessionStartMs;
+		if (duration < static_cast<float64>(mConfig.longPressMs)) {
 			return 0;
 		}
 		mLongPressDone = true;
-		NkGestureLongPressEvent e(mStartCx, mStartCy, static_cast<float32>(duree), mCount, mWindowId);
+		NkGestureLongPressEvent e(mStartCx, mStartCy, static_cast<float32>(duration), mCount, mWindowId);
 		Emit(e);
 		return 1;
 	}
 
 	uint32 NkGestureRecognizer::Update(float64 timeMs) noexcept {
-		if (mDansAppel) {
+		if (mInCall) {
 			return 0;
 		}
-		const NkGardeAppel garde(mDansAppel);
+		const NkCallGuard guard(mInCall);
 		mEmittedThisCall = 0;
 		CheckLongPress(timeMs);
 		return mEmittedThisCall;
@@ -269,7 +269,7 @@ namespace nkentseu {
 	// =========================================================================
 
 	uint32 NkGestureRecognizer::ProcessMotion(float64 timeMs) noexcept {
-		const uint32 avant = mEmittedThisCall;
+		const uint32 before = mEmittedThisCall;
 		if (!mSession || mCancelled || mCount == 0) {
 			return 0;
 		}
@@ -289,17 +289,17 @@ namespace nkentseu {
 		float32 cx = 0.f;
 		float32 cy = 0.f;
 		Centroid(cx, cy);
-		const float32 pasX = cx - mPrevCx;
-		const float32 pasY = cy - mPrevCy;
-		mTravelX += pasX;
-		mTravelY += pasY;
+		const float32 stepX = cx - mPrevCx;
+		const float32 stepY = cy - mPrevCy;
+		mTravelX += stepX;
+		mTravelY += stepY;
 		const float64 dt = timeMs - mPrevMs;
 		if (dt > 0.0) {
 			// Moyenne glissante : un seul echantillon par trame est trop bruite
 			// pour une inertie, et la moyenne de tout le geste oublie le coup
 			// de doigt final.
-			const float32 vx = static_cast<float32>(pasX * 1000.0 / dt);
-			const float32 vy = static_cast<float32>(pasY * 1000.0 / dt);
+			const float32 vx = static_cast<float32>(stepX * 1000.0 / dt);
+			const float32 vy = static_cast<float32>(stepY * 1000.0 / dt);
 			mVelX = 0.6f * vx + 0.4f * mVelX;
 			mVelY = 0.6f * vy + 0.4f * mVelY;
 			mPrevMs = timeMs;
@@ -330,24 +330,24 @@ namespace nkentseu {
 			const NkContact &ca = mContacts[a];
 			const NkContact &cb = mContacts[b];
 			const float32 d = Distance(ca.x, ca.y, cb.x, cb.y);
-			const float32 rapport = d / mPairD0;
-			const float32 echelle = mScaleBase * rapport;
-			const float32 ecartDeg = Replier(math::NkAtan2(cb.y - ca.y, cb.x - ca.x) * kDegParRad - mPairAngle0);
-			const float32 angle = mAngleBase + ecartDeg;
+			const float32 report = d / mPairD0;
+			const float32 scale = mScaleBase * report;
+			const float32 gapDeg = Fold(math::NkAtan2(cb.y - ca.y, cb.x - ca.x) * kDegParRad - mPairAngle0);
+			const float32 angle = mAngleBase + gapDeg;
 			const float32 mx = 0.5f * (ca.x + cb.x);
 			const float32 my = 0.5f * (ca.y + cb.y);
 
-			if (!mPinchActive && math::NkFabs(rapport - 1.f) >= mConfig.pinchStartRatio) {
+			if (!mPinchActive && math::NkFabs(report - 1.f) >= mConfig.pinchStartRatio) {
 				mPinchActive = true;
 				mMoved = true;
 			}
-			if (mPinchActive && echelle != mScale) {
-				NkGesturePinchEvent e(echelle, echelle - mScale, mx, my, mWindowId);
-				mScale = echelle;
+			if (mPinchActive && scale != mScale) {
+				NkGesturePinchEvent e(scale, scale - mScale, mx, my, mWindowId);
+				mScale = scale;
 				Emit(e);
 			}
 
-			if (!mRotateActive && math::NkFabs(ecartDeg) >= mConfig.rotateStartDeg) {
+			if (!mRotateActive && math::NkFabs(gapDeg) >= mConfig.rotateStartDeg) {
 				mRotateActive = true;
 				mMoved = true;
 			}
@@ -357,7 +357,7 @@ namespace nkentseu {
 				Emit(e);
 			}
 		}
-		return mEmittedThisCall - avant;
+		return mEmittedThisCall - before;
 	}
 
 	// =========================================================================
@@ -365,16 +365,16 @@ namespace nkentseu {
 	// =========================================================================
 
 	void NkGestureRecognizer::EndSession(float64 timeMs) noexcept {
-		const float64 duree = timeMs - mSessionStartMs;
-		bool tapee = false;
+		const float64 duration = timeMs - mSessionStartMs;
+		bool typed = false;
 
 		if (!mCancelled) {
 			// ── Balayage : rapide, court dans le temps, assez loin ──
-			const float32 trajet = math::NkSqrt(mTravelX * mTravelX + mTravelY * mTravelY);
-			if (!mLongPressDone && trajet >= mConfig.swipeMinPx && duree > 0.0 &&
-				duree <= static_cast<float64>(mConfig.swipeMaxMs)) {
-				const float32 vitesse = static_cast<float32>(trajet * 1000.0 / duree);
-				if (vitesse >= mConfig.swipeMinSpeed) {
+			const float32 path = math::NkSqrt(mTravelX * mTravelX + mTravelY * mTravelY);
+			if (!mLongPressDone && path >= mConfig.swipeMinPx && duration > 0.0 &&
+				duration <= static_cast<float64>(mConfig.swipeMaxMs)) {
+				const float32 speed = static_cast<float32>(path * 1000.0 / duration);
+				if (speed >= mConfig.swipeMinSpeed) {
 					NkSwipeDirection dir = NkSwipeDirection::NK_SWIPE_NONE;
 					if (math::NkFabs(mTravelX) >= math::NkFabs(mTravelY)) {
 						dir = mTravelX > 0.f ? NkSwipeDirection::NK_SWIPE_RIGHT : NkSwipeDirection::NK_SWIPE_LEFT;
@@ -382,34 +382,34 @@ namespace nkentseu {
 						// y vers le BAS : un doigt qui monte a un trajet negatif.
 						dir = mTravelY > 0.f ? NkSwipeDirection::NK_SWIPE_DOWN : NkSwipeDirection::NK_SWIPE_UP;
 					}
-					NkGestureSwipeEvent e(dir, vitesse, mMaxFingers, mWindowId);
+					NkGestureSwipeEvent e(dir, speed, mMaxFingers, mWindowId);
 					Emit(e);
 				}
 			}
 
 			// ── Tape ──
-			if (!mMoved && !mLongPressDone && duree <= static_cast<float64>(mConfig.tapMaxMs)) {
-				uint32 compte = 1;
+			if (!mMoved && !mLongPressDone && duration <= static_cast<float64>(mConfig.tapMaxMs)) {
+				uint32 count = 1;
 				if (mHasLastTap && mLastTapFingers == mMaxFingers &&
 					mSessionStartMs - mLastTapUpMs <= static_cast<float64>(mConfig.doubleTapMaxMs) &&
 					Distance(mLastTapX, mLastTapY, mStartCx, mStartCy) <= mConfig.doubleTapSlopPx) {
-					compte = mLastTapCount + 1;
+					count = mLastTapCount + 1;
 				}
-				NkGestureTapEvent e(mStartCx, mStartCy, compte, mMaxFingers, mWindowId);
+				NkGestureTapEvent e(mStartCx, mStartCy, count, mMaxFingers, mWindowId);
 				Emit(e);
-				tapee = true;
+				typed = true;
 				mHasLastTap = true;
 				mLastTapUpMs = timeMs;
 				mLastTapX = mStartCx;
 				mLastTapY = mStartCy;
-				mLastTapCount = compte;
+				mLastTapCount = count;
 				mLastTapFingers = mMaxFingers;
 			}
 		}
 
 		// Tout geste qui n'est pas une tape rompt l'enchainement : glisser puis
 		// taper ne fait pas une double tape.
-		if (!tapee) {
+		if (!typed) {
 			mHasLastTap = false;
 		}
 		mSession = false;
@@ -428,10 +428,10 @@ namespace nkentseu {
 		//    contacts (un banc, un rejeu). Les lire au milieu de la fin d'une
 		//    session corromprait les contacts qu'on est en train de parcourir ;
 		//    ils passent donc sans etre lus comme gestes.
-		if (mDansAppel) {
+		if (mInCall) {
 			return 0;
 		}
-		const NkGardeAppel garde(mDansAppel);
+		const NkCallGuard guard(mInCall);
 		mEmittedThisCall = 0;
 		const NkEventType::Value type = event.GetType();
 		if (type != NkEventType::NK_TOUCH_BEGIN && type != NkEventType::NK_TOUCH_MOVE &&
@@ -463,8 +463,8 @@ namespace nkentseu {
 		const uint32 n = touch.GetNumTouches();
 
 		if (type == NkEventType::NK_TOUCH_BEGIN) {
-			const bool etaitVide = (mCount == 0);
-			bool ajoute = false;
+			const bool wasEmpty = (mCount == 0);
+			bool added = false;
 			for (uint32 k = 0; k < n; ++k) {
 				const NkTouchPoint &p = touch.GetTouch(k);
 				int32 slot = FindContact(p.id);
@@ -474,7 +474,7 @@ namespace nkentseu {
 						continue; // 32 doigts deja suivis : le 33e est ignore
 					}
 					++mCount;
-					ajoute = true;
+					added = true;
 				}
 				NkContact &c = mContacts[slot];
 				c.id = p.id;
@@ -484,9 +484,9 @@ namespace nkentseu {
 				c.x = p.clientX;
 				c.y = p.clientY;
 			}
-			if (etaitVide && mCount > 0) {
+			if (wasEmpty && mCount > 0) {
 				StartSession(timeMs);
-			} else if (ajoute) {
+			} else if (added) {
 				Rereference();
 			}
 			if (mCount > mMaxFingers) {
@@ -509,7 +509,7 @@ namespace nkentseu {
 		ProcessMotion(timeMs);
 
 		if (type == NkEventType::NK_TOUCH_END) {
-			bool retire = false;
+			bool removed = false;
 			for (uint32 k = 0; k < n; ++k) {
 				const int32 slot = FindContact(touch.GetTouch(k).id);
 				if (slot < 0) {
@@ -517,11 +517,11 @@ namespace nkentseu {
 				}
 				mContacts[slot].active = false;
 				--mCount;
-				retire = true;
+				removed = true;
 			}
 			if (mCount == 0 && mSession) {
 				EndSession(timeMs);
-			} else if (retire) {
+			} else if (removed) {
 				Rereference();
 			}
 		}

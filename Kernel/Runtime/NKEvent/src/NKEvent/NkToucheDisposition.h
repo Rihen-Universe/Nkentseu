@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKEvent/src/NKEvent/NkToucheDisposition.h
+// @File    Kernel/Runtime/NKEvent/src/NKEvent/NkLayoutKey.h
 // @Brief   LA TOUCHE QUE LA DISPOSITION NOMME (keycode), a cote de sa POSITION
 //          (NkKey, NkScancode) ; et AltGr separe de Ctrl+Alt.
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -18,13 +18,13 @@
 //      frappe parce que Ctrl etait tenu, et Ctrl+0 remettait le zoom a zero.
 // Rodolf (14/10) : « on doit gerer les scancodes et les keycodes ». L'evenement
 // garde les deux : GetKey() et GetScancode() pour la position (les jeux, le vol
-// d'une camera), NkToucheDisposition() pour la lettre (les raccourcis).
+// d'une camera), NkLayoutKey() pour la lettre (les raccourcis).
 //
 // MUTATIONS DE BANC, NK_CLAVIER_MUTATION :
 //   position    la disposition n'est pas lue : la position sert aux raccourcis
 //               (l'etat d'avant le 14/10) ;
 //   altgr-ctrl  AltGr reste Ctrl+Alt (l'etat d'avant le 14/10) ;
-//   minuscules  (18/12/2026, unkeny-ci-2) NkToucheDuCaractere ne lit plus 'a'..'z' (le
+//   minuscules  (18/12/2026, unkeny-ci-2) NkKeyFromCharacter ne lit plus 'a'..'z' (le
 //               keysym d'une lettre sans Maj sous Linux) : (c5) du banc clavier ROUGE.
 // Banc : Applications/NKCode/tools/banc_clavier.sh ; `UnkenyEditor --banc-clavier`.
 // -----------------------------------------------------------------------------
@@ -38,9 +38,9 @@
 namespace nkentseu {
 
 	/// La mutation de banc demandee (voir l'en-tete). Lue une fois.
-	inline bool NkClavierMutation(const char *nom) noexcept {
+	inline bool NkKeyboardMutation(const char *name) noexcept {
 		static const char *const v = getenv("NK_CLAVIER_MUTATION");
-		return v && nom && std::strcmp(v, nom) == 0;
+		return v && name && std::strcmp(v, name) == 0;
 	}
 
 	/// (18/12/2026, unkeny-ci-2) LA LETTRE OU LE CHIFFRE d'un code natif qui vaut l'ASCII :
@@ -50,8 +50,8 @@ namespace nkentseu {
 	/// C'est le sens du code natif sous Linux (le keysym : XK_a vaut 'a', XK_A vaut 'A',
 	/// XK_0 vaut '0') et sous macOS (le caractere sans modificateur, voir plus bas), comme le
 	/// VK de Windows pour les lettres et les chiffres.
-	inline NkKey NkToucheDuCaractere(uint32 c) noexcept {
-		if (c >= 'a' && c <= 'z' && !NkClavierMutation("minuscules"))
+	inline NkKey NkKeyFromCharacter(uint32 c) noexcept {
+		if (c >= 'a' && c <= 'z' && !NkKeyboardMutation("minuscules"))
 			c -= static_cast<uint32>('a' - 'A');
 		if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))
 			return NkKeycodeMap::NkKeyFromX11KeySym(c);
@@ -63,11 +63,11 @@ namespace nkentseu {
 	/// (Cocoa pose le premier caractere de charactersIgnoringModifiers). Les lettres et les
 	/// chiffres seulement ; NK_UNKNOWN ailleurs (Windows a son VK, les autres plateformes un
 	/// code natif d'un autre sens : Android, iOS, le Web).
-	inline NkKey NkToucheDispositionHorsWindows(uint32 natif) noexcept {
+	inline NkKey NkLayoutKeyNonWindows(uint32 native) noexcept {
 #if defined(NKENTSEU_PLATFORM_LINUX) || defined(NKENTSEU_PLATFORM_MACOS)
-		return NkToucheDuCaractere(natif);
+		return NkKeyFromCharacter(native);
 #else
-		(void)natif;
+		(void)native;
 		return NkKey::NK_UNKNOWN;
 #endif
 	}
@@ -81,18 +81,18 @@ namespace nkentseu {
 	///    position, comme avant le 14/10). A faire quand une de ces plateformes aura
 	///    un utilisateur : le keysym (X11) ou charactersIgnoringModifiers (Cocoa).
 	/// (18/12/2026, unkeny-ci-2) FAIT pour les lettres et les chiffres sous Linux et macOS :
-	///    NkToucheDispositionHorsWindows. Avant : `#endif` puis `return e.GetKey();` (la
+	///    NkLayoutKeyNonWindows. Avant : `#endif` puis `return e.GetKey();` (la
 	///    position hors Windows ; la CI de l'editeur d'Unkeny en tirait 28 rouges par systeme).
-	inline NkKey NkToucheDisposition(const NkKeyboardEvent &e) noexcept {
+	inline NkKey NkLayoutKey(const NkKeyboardEvent &e) noexcept {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-		if (e.GetNativeKey() != 0 && !NkClavierMutation("position")) {
+		if (e.GetNativeKey() != 0 && !NkKeyboardMutation("position")) {
 			const NkKey k = NkKeycodeMap::NkKeyFromWin32VK(e.GetNativeKey(), e.IsExtended());
 			if (k != NkKey::NK_UNKNOWN)
 				return k;
 		}
 #else
-		if (e.GetNativeKey() != 0 && !NkClavierMutation("position")) {
-			const NkKey k = NkToucheDispositionHorsWindows(e.GetNativeKey());
+		if (e.GetNativeKey() != 0 && !NkKeyboardMutation("position")) {
+			const NkKey k = NkLayoutKeyNonWindows(e.GetNativeKey());
 			if (k != NkKey::NK_UNKNOWN)
 				return k;
 		}
@@ -106,17 +106,17 @@ namespace nkentseu {
 	/// ⚠️ LIMITE CONNUE : sur une disposition sans AltGr (US), Ctrl gauche + Alt droit
 	///    tenus a la main se lisent aussi AltGr. Windows lui-meme les confond ; les
 	///    raccourcis Ctrl+Alt de la famille passent par Alt GAUCHE.
-	inline void NkSepareAltGr(NkModifierState &m, bool ctrlGauche, bool ctrlDroit, bool altGauche,
-							  bool altDroit) noexcept {
-		if (ctrlGauche && altDroit && !NkClavierMutation("altgr-ctrl")) {
+	inline void NkSplitAltGr(NkModifierState &m, bool ctrlLeft, bool ctrlRight, bool altLeft,
+							  bool altRight) noexcept {
+		if (ctrlLeft && altRight && !NkKeyboardMutation("altgr-ctrl")) {
 			m.altGr = true;
-			m.ctrl = ctrlDroit;
-			m.alt = altGauche;
+			m.ctrl = ctrlRight;
+			m.alt = altLeft;
 			return;
 		}
 		m.altGr = false;
-		m.ctrl = ctrlGauche || ctrlDroit;
-		m.alt = altGauche || altDroit;
+		m.ctrl = ctrlLeft || ctrlRight;
+		m.alt = altLeft || altRight;
 	}
 
 } // namespace nkentseu

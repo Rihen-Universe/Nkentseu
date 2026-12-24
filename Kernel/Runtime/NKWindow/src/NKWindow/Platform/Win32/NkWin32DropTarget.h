@@ -193,7 +193,7 @@ namespace nkentseu {
 					data.x = dropX;
 					data.y = dropY;
 					data.paths = traits::NkMove(files);
-					data.deplacer = (effetFichiers == DROPEFFECT_MOVE);
+					data.move = (effetFichiers == DROPEFFECT_MOVE);
 					NkDropFileEvent event(data);
 					mDropFile(event);
 				}

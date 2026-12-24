@@ -25,7 +25,7 @@
 
 using namespace nkentseu;
 
-TEST_CASE(NKEventInputFromString, ToucheAvecEtSansPrefixe) {
+TEST_CASE(NKEventInputFromString, KeyWithAndWithoutPrefix) {
 	bool ok = false;
 
 	const NkInputCode a = NkInputCode::FromString("Key:NK_SPACE", &ok);
@@ -44,7 +44,7 @@ TEST_CASE(NKEventInputFromString, ToucheAvecEtSansPrefixe) {
 	ASSERT_TRUE(static_cast<NkKey>(c.code) == NkKey::NK_LEFT);
 }
 
-TEST_CASE(NKEventInputFromString, SourisMolettteEtManette) {
+TEST_CASE(NKEventInputFromString, MouseWheelAndGamepad) {
 	bool ok = false;
 
 	const NkInputCode m = NkInputCode::FromString("Mouse:LEFT", &ok);
@@ -68,7 +68,7 @@ TEST_CASE(NKEventInputFromString, SourisMolettteEtManette) {
 	ASSERT_TRUE(static_cast<NkGamepadAxis>(ax.code) == NkGamepadAxis::NK_GP_AXIS_LX);
 }
 
-TEST_CASE(NKEventInputFromString, AllerRetourSansPerte) {
+TEST_CASE(NKEventInputFromString, RoundTripWithoutLoss) {
 	const NkInputCode codes[] = {
 		NkInputCode::Key(NkKey::NK_ESCAPE),
 		NkInputCode::Key(NkKey::NK_NUM1),
@@ -77,15 +77,15 @@ TEST_CASE(NKEventInputFromString, AllerRetourSansPerte) {
 		NkInputCode::GamepadAxis(NkGamepadAxis::NK_GP_AXIS_RY),
 	};
 
-	for (const NkInputCode &attendu : codes) {
+	for (const NkInputCode &expected : codes) {
 		bool ok = false;
-		const NkInputCode relu = NkInputCode::FromString(attendu.ToString(), &ok);
+		const NkInputCode reread = NkInputCode::FromString(expected.ToString(), &ok);
 		ASSERT_TRUE(ok);
-		ASSERT_TRUE(relu == attendu);
+		ASSERT_TRUE(reread == expected);
 	}
 }
 
-TEST_CASE(NKEventInputFromString, TexteInvalideEstRefuse) {
+TEST_CASE(NKEventInputFromString, InvalidTextIsRejected) {
 	bool ok = true;
 
 	// Une touche qui n'existe pas.
@@ -108,7 +108,7 @@ TEST_CASE(NKEventInputFromString, TexteInvalideEstRefuse) {
 	ASSERT_FALSE(ok);
 }
 
-TEST_CASE(NKEventInputFromString, ConversionsDirectes) {
+TEST_CASE(NKEventInputFromString, DirectConversions) {
 	ASSERT_TRUE(NkKeyFromString("NK_A") == NkKey::NK_A);
 	ASSERT_TRUE(NkKeyFromString("a") == NkKey::NK_A);
 	ASSERT_TRUE(NkKeyFromString("inexistant") == NkKey::NK_UNKNOWN);

@@ -431,7 +431,7 @@ namespace nkentseu {
 								 static_cast<float64>(vise), static_cast<float64>(courant));
 					return true;
 				}
-				if (!NkEstToucheRetour(e.GetKey())) {
+				if (!NkIsReturnKey(e.GetKey())) {
 					return false;
 				}
 				if (!mSplash.Termine()) {
