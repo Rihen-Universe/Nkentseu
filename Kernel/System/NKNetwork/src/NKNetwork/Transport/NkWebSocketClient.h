@@ -113,27 +113,27 @@ namespace nkentseu {
 				bool NextEvent(NkWebSocketEvent &evenement);
 
 				/// @return false : pas connecté, texte qui n'est pas de l'UTF-8, ou file d'envoi pleine (à renvoyer plus tard).
-				bool SendText(const NkString &texte);
-				bool SendBinary(const void *octets, usize taille);
+				bool SendText(const NkString &text);
+				bool SendBinary(const void *octets, usize size);
 
 				/// Ferme proprement : l'adieu part, la réponse du serveur est attendue par Poll.
 				void Close(uint16 code = 1000u, const NkString &phrase = NkString());
 
 				NkWebSocketClientState State() const noexcept {
-					return mEtat;
+					return mState;
 				}
 				bool IsOpen() const noexcept {
-					return mEtat == NkWebSocketClientState::NK_WebSocketClientState_Open;
+					return mState == NkWebSocketClientState::NK_WebSocketClientState_Open;
 				}
 				/// Le sous-protocole retenu par le serveur ; vide : aucun.
 				const NkString &Protocol() const noexcept {
 					return mProtocole;
 				}
 				usize SendQueueBytes() const noexcept {
-					return mSortie.Size() - mEnvoyes;
+					return mOutput.Size() - mEnvoyes;
 				}
 				const NkString &LastError() const noexcept {
-					return mErreur;
+					return mError;
 				}
 				/// (nkora-enligne-17) wss:// : la dernière connexion a fini parce que le CERTIFICAT du serveur est refusé
 				/// (autorité inconnue, autre nom, épingle) ; revenir à la charge n'y changerait rien. Remis à faux par Connect.
@@ -142,37 +142,37 @@ namespace nkentseu {
 				}
 
 			private:
-				void DemanderOuverture();
-				void Lire();
-				usize LireReponse(const uint8 *octets, usize taille);
-				void LireTrames(const uint8 *octets, usize taille);
-				bool Envoyer(NkWebSocketOpcode code, const void *octets, usize taille);
-				void Ajouter(NkWebSocketOpcode code, const void *octets, usize taille);
-				void Vider();
+				void RequestOpening();
+				void Read();
+				usize ReadResponse(const uint8 *octets, usize size);
+				void ReadFrames(const uint8 *octets, usize size);
+				bool Send(NkWebSocketOpcode code, const void *octets, usize size);
+				void Append(NkWebSocketOpcode code, const void *octets, usize size);
+				void Drain();
 				void Delais();
-				void Finir(uint16 code, const NkString &raison, const NkString &recu = NkString());
+				void Finir(uint16 code, const NkString &raison, const NkString &received = NkString());
 				void Couper();
 				void Pousser(NkWebSocketEvent &&evenement);
 				/// (nkora-enligne-16) wss:// : la poignée de main TLS (faux : fini, l'événement Closed dit pourquoi), et
 				/// la lecture qui passe par le TLS quand il y en a un.
 				bool OuvrirTls();
-				NkNetResult Recevoir(uint8 *octets, uint32 taille, uint32 &lus);
+				NkNetResult Recevoir(uint8 *octets, uint32 size, uint32 &lus);
 
-				NkSocket mPrise;
+				NkSocket mSocket;
 				NkTlsClient mTls; ///< (nkora-enligne-16) wss:// seulement
 				bool mTlsEnCours = false;		  ///< (nkora-enligne-17) la poignée de main TLS avance, un pas par Poll
 				bool mTlsCertificatRefuse = false; ///< (nkora-enligne-17) voir TlsCertificateRejected
 				NkAddress mServeur;
 				NkWebSocketClientOptions mOptions;
-				NkWebSocketClientState mEtat = NkWebSocketClientState::NK_WebSocketClientState_Closed;
-				NkString mErreur;
-				NkString mCle;
+				NkWebSocketClientState mState = NkWebSocketClientState::NK_WebSocketClientState_Closed;
+				NkString mError;
+				NkString mKey;
 				NkString mProtocole;
-				NkString mReponse;
+				NkString mResponse;
 				NkWebSocketReader mLecteur;
-				NkVector<uint8> mSortie;
+				NkVector<uint8> mOutput;
 				usize mEnvoyes = 0u;
-				NkVector<uint8> mTampon;
+				NkVector<uint8> mBuffer;
 				NkVector<NkWebSocketEvent> mEvenements;
 				usize mPremier = 0u;
 
@@ -182,14 +182,14 @@ namespace nkentseu {
 
 				NkChrono mHorloge;
 				uint64 mMaintenant = 0u;
-				uint64 mDepuis = 0u;
-				uint64 mDernierRecu = 0u;
+				uint64 mSince = 0u;
+				uint64 mLastReceived = 0u;
 				uint64 mPingA = 0u;
-				uint64 mFinFermeture = 0u;
+				uint64 mCloseEnd = 0u;
 				bool mHeurePosee = false;
 				bool mPingEnvoye = false;
 				bool mAdieuEnvoye = false;
-				bool mAdieuRecu = false;
+				bool mGoodbyeReceived = false;
 				bool mAnnonce = true;
 		};
 

@@ -81,21 +81,21 @@ namespace nkentseu {
 
 		/// @brief Ajoute une trame entière à `sortie`.
 		/// @param masque Quatre octets tirés au hasard (un client doit masquer), ou nullptr (un serveur ne masque jamais).
-		NKENTSEU_NETWORK_API void NkWebSocketAppendFrame(NkVector<uint8> &sortie, NkWebSocketOpcode code, const void *donnees, usize taille,
+		NKENTSEU_NETWORK_API void NkWebSocketAppendFrame(NkVector<uint8> &output, NkWebSocketOpcode code, const void *data, usize size,
 														 const uint8 *masque);
 
 		/// La charge d'une trame de fermeture : le code, puis la phrase, coupée à 123 octets sans trancher un caractère.
-		NKENTSEU_NETWORK_API void NkWebSocketClosePayload(uint16 code, const NkString &phrase, NkVector<uint8> &sortie);
+		NKENTSEU_NETWORK_API void NkWebSocketClosePayload(uint16 code, const NkString &phrase, NkVector<uint8> &output);
 
 		/// Vrai si ce texte est de l'UTF-8 juste (ni suite tronquée, ni forme trop longue, ni demi-caractère UTF-16).
-		NKENTSEU_NETWORK_API bool NkWebSocketTextIsValid(const NkString &texte);
+		NKENTSEU_NETWORK_API bool NkWebSocketTextIsValid(const NkString &text);
 
 		/// La réponse attendue à une clé d'ouverture : base64(SHA-1(clé + GUID)), RFC 6455 § 4.2.2.
-		NKENTSEU_NETWORK_API NkString NkWebSocketAcceptKey(const NkString &cle);
+		NKENTSEU_NETWORK_API NkString NkWebSocketAcceptKey(const NkString &key);
 
 		/// @brief La valeur d'un en-tête HTTP, sans tenir compte de la casse du nom. Vide s'il est absent.
 		/// @param combien Reçoit, s'il est donné, le nombre de fois où l'en-tête est écrit.
-		NKENTSEU_NETWORK_API NkString NkHttpHeaderValue(const NkString &requete, const char *nom, uint32 *combien = nullptr);
+		NKENTSEU_NETWORK_API NkString NkHttpHeaderValue(const NkString &requete, const char *name, uint32 *combien = nullptr);
 
 		/// Vrai si `mot` est dans cette liste séparée par des virgules, sans tenir compte de la casse.
 		NKENTSEU_NETWORK_API bool NkHttpListContains(const NkString &liste, const char *mot);
@@ -112,12 +112,12 @@ namespace nkentseu {
 		/// Lit un flux de trames, octet par octet s'il le faut. N'a jamais en mémoire plus qu'un message admis.
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkWebSocketReader {
 			public:
-				/// @param trames_masquees Vrai chez le serveur, faux chez le client (RFC 6455 § 5.1).
+				/// @param masked_frames Vrai chez le serveur, faux chez le client (RFC 6455 § 5.1).
 				/// @param octetsMax Le plus long message admis, tous ses morceaux réunis.
-				void Reset(bool trames_masquees, uint32 octetsMax);
+				void Reset(bool masked_frames, uint32 octetsMax);
 
 				/// @brief Lit jusqu'au premier événement. @return Le nombre d'octets pris ; rappeler avec le reste.
-				usize Read(const uint8 *octets, usize taille, NkWebSocketReadResult &resultat);
+				usize Read(const uint8 *octets, usize size, NkWebSocketReadResult &result);
 
 				bool Binary() const noexcept {
 					return mMessageCode == static_cast<uint8>(NkWebSocketOpcode::NK_WebSocketOpcode_Binary);

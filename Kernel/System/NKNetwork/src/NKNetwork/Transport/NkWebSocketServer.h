@@ -86,7 +86,7 @@ namespace nkentseu {
 				// « HTTP/1.1 401 Unauthorized » puis la fermeture, et ne devient jamais LE client : la place
 				// reste libre pour celui qui a le jeton. Usage : le pont IDE de NKCode, jeton de Claude Code
 				// (en-tete « x-claude-code-ide-authorization »). Un nom vide retire l'exigence.
-				void ExigerEnTete(const char *nom, const NkString &valeur) noexcept;
+				void ExigerEnTete(const char *name, const NkString &value) noexcept;
 
 				// Combien de clients ont ete refuses par ExigerEnTete depuis Start (bancs, journal).
 				uint32 RefusAuthentification() const noexcept {
@@ -98,7 +98,7 @@ namespace nkentseu {
 				// connexion. Le CLI de Claude Code ouvre son pont IDE avec `protocols:["mcp"]` : sans cette reponse,
 				// « Failed to connect to NKCode » (retour de Rodolf, 22/10, claude 2.1.306). FACULTATIF : tant que
 				// personne ne l'appelle, la poignee de main reste celle d'avant. Un nom vide retire l'acceptation.
-				void AccepterSousProtocole(const char *nom) noexcept;
+				void AccepterSousProtocole(const char *name) noexcept;
 
 				// Le sous-protocole retenu pour le client courant (vide : aucun).
 				const NkString &SousProtocole() const noexcept {
@@ -122,8 +122,8 @@ namespace nkentseu {
 				NkVector<uint8> mFragment;		 // message en cours (trames fragmentees)
 				NkVector<NkString> mMessages;	 // messages complets, prets a etre depiles
 				NkString mHandshakeRequest;		 // requete HTTP d'ouverture (pour RequestHeader)
-				NkString mEnTeteExige;			 // (22/10) vide : aucune exigence (le comportement d'avant)
-				NkString mValeurExigee;
+				NkString mRequiredHeader;			 // (22/10) vide : aucune exigence (le comportement d'avant)
+				NkString mRequiredValue;
 				uint32 mRefusAuth = 0;
 				NkString mProtocoleAccepte; // (22/10) vide : aucun sous-protocole renvoye (le comportement d'avant)
 				NkString mProtocoleRetenu;

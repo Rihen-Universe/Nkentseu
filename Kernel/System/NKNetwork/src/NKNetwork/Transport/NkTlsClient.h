@@ -90,9 +90,9 @@ namespace nkentseu {
 				}
 
 				/// Contre-epreuve des bancs (tls-epingle-ignoree) : l'epingle n'est plus comparee.
-				bool mutationEpingleIgnoree = false;
+				bool mutationPinIgnored = false;
 				/// Contre-epreuve des bancs (tls-sans-verification) : sans epingle, AUCUNE verification du certificat.
-				bool mutationSansVerification = false;
+				bool mutationNoVerification = false;
 
 			private:
 				NkSocket *mSocket = nullptr;
@@ -117,9 +117,9 @@ namespace nkentseu {
 				bool Fail(const char *what, int32 status, bool cert) noexcept;
 				// (nkora-enligne-17) Les deux moities de la poignee de main, partagees par Handshake (d'un seul tenant,
 				// attente `attenteMs` a chaque lecture) et HandshakeStep (par etapes, aucune attente) : un seul code.
-				NkNetResult Commencer(NkSocket &socket, const char *host, bool epingle) noexcept;
+				NkNetResult Commencer(NkSocket &socket, const char *host, bool pin) noexcept;
 				NkNetResult Avancer(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
-									uint32 attenteMs, bool etapes, bool &fini) noexcept;
+									uint32 attenteMs, bool etapes, bool &finished) noexcept;
 		};
 
 	} // namespace net
