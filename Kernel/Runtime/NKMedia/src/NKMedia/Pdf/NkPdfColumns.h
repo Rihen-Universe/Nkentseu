@@ -1,5 +1,5 @@
 /**
- * @file NkPdfColonnes.h
+ * @file NkPdfColumns.h
  * @brief Détection géométrique des colonnes d'une page PDF, sans arbre de structure.
  * @ingroup MediaModule
  * @note L'ordre de lecture d'un document à deux colonnes est le pire défaut d'une extraction : l'assemblage visuel

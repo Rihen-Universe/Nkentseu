@@ -3,10 +3,10 @@
 // =============================================================================
 
 /**
- * @file NkAspirateur.h
+ * @file NkCrawler.h
  * @brief Les briques d'un parcours de site public : adresses, liens, robots.txt, règles de collecte.
  * @ingroup MediaModule
- * @note La collecte part d'une adresse, télécharge la page, en extrait l'article (NkPageWeb.h), relève les liens qui
+ * @note La collecte part d'une adresse, télécharge la page, en extrait l'article (NkWebPage.h), relève les liens qui
  *       restent sur le même site et recommence, jusqu'à une limite. Ce fichier ne télécharge rien : la boucle vit
  *       chez l'appelant. Quatre règles sont des conditions de succès, pas des scrupules (qui les ignore est bloqué en
  *       quelques minutes) : rester sur le domaine demandé ; respecter robots.txt ; espacer les requêtes (un site
@@ -22,7 +22,7 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
-#include "NKMedia/Document/NkPageWeb.h"
+#include "NKMedia/Document/NkWebPage.h"
 
 namespace nkentseu {
 	namespace media {

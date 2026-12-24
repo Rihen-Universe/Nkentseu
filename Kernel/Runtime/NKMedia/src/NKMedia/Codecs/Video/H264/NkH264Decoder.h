@@ -187,8 +187,8 @@ namespace nkentseu {
 
 				// Décode UNE image IDR (I-slice) d'un flux Annex-B (SPS+PPS+slice) -> YUV 4:2:0.
 				/**
-				 * @brief Décode une image IDR d'un flux Annex-B (SPS, PPS et slice) en YUV 4:2:0 ; revient à
-				 *        DecodeFrame sans référence.
+				 * @brief Décode une image IDR d'un flux Annex-B (SPS, PPS et slice) en YUV 4:2:0 ; revient
+				 *        à DecodeFrame sans référence.
 				 * @param annexB Le flux.
 				 * @param size Sa taille en octets.
 				 * @param out Reçoit l'image.

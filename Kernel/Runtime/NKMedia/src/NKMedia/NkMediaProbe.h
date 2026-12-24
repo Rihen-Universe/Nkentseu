@@ -123,7 +123,7 @@ namespace nkentseu {
 				 * @brief Reconnaît le conteneur à ses octets magiques, sans lire les pistes.
 				 * @param data Les premiers octets du fichier.
 				 * @param size Nombre d'octets de data.
-				 * @return Le conteneur reconnu, ou NkMediaContainer::NK_UNKNOWN.
+				 * @return Le conteneur reconnu, ou NkMediaContainer::NK_MediaContainer_Unknown.
 				 */
 				static NkMediaContainer DetectContainer(const uint8 *data, usize size);
 

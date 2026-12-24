@@ -4,8 +4,8 @@
 
 /**
  * @file NkOpusDecoder.h
- * @brief Le décodeur Opus complet (RFC 6716) : il lit l'octet TOC de chaque paquet et envoie chaque trame à CELT, à
- *        SILK ou aux deux (hybride).
+ * @brief Le décodeur Opus complet (RFC 6716) : il lit l'octet TOC de chaque paquet et envoie chaque trame à CELT,
+ *        à SILK ou aux deux (hybride).
  * @ingroup MediaModule
  * @note CELT seul (configurations 16 à 31) : NkCeltDecoder, à 48 kHz. SILK seul (0 à 11) : NkSilkTop puis
  *       NkSilkResampler vers 48 kHz. Hybride (12 à 15) : SILK pour la bande basse, CELT pour la bande haute, sur le

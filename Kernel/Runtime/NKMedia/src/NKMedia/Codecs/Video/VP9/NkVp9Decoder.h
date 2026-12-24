@@ -488,8 +488,8 @@ namespace nkentseu {
 				 * @brief Décode une trame inter (ni clé, ni intra-only) qui s'appuie sur trois images déjà décodées.
 				 * @param frame Une trame VP9, déjà extraite de sa superframe.
 				 * @param size Sa taille en octets.
-				 * @param refImages Les références LAST (0), GOLDEN (1) et ALTREF (2), déjà résolues par l'appelant à
-				 *        partir de hdr.refFrameIdx ; elles doivent avoir la taille de la trame.
+				 * @param refImages Les références LAST (0), GOLDEN (1) et ALTREF (2), déjà résolues par l'appelant
+				 *        à partir de hdr.refFrameIdx ; elles doivent avoir la taille de la trame.
 				 * @param out L'image décodée.
 				 * @param entropy L'état d'entropie du flux, adapté ici.
 				 * @param statsOut Si non nul, reçoit les statistiques de lecture.

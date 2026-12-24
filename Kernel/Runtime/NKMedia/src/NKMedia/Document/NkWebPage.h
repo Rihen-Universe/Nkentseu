@@ -3,7 +3,7 @@
 // =============================================================================
 
 /**
- * @file NkPageWeb.h
+ * @file NkWebPage.h
  * @brief Extraction de l'article d'une page web : le texte est trié, les menus et bandeaux sont jetés.
  * @ingroup MediaModule
  * @note Le problème n'est pas de lire le HTML (c'est fait pour l'EPUB), c'est de trier : une page est faite à 80 %

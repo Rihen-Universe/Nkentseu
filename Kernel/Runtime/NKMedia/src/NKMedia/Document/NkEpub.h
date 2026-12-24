@@ -64,8 +64,8 @@ namespace nkentseu {
 	// commentaire de longueur libre peut le suivre.
 	// -------------------------------------------------------------------------
 	/**
-	 * @brief Lit le catalogue central d'un ZIP, en partant de sa fin (« end of central directory »), cherchée à
-	 *        reculons sur les 66 000 derniers octets parce qu'un commentaire de longueur libre peut la suivre.
+	 * @brief Lit le catalogue central d'un ZIP, en partant de sa fin (« end of central directory »), cherchée
+	 *        à reculons sur les 66 000 derniers octets parce qu'un commentaire de longueur libre peut la suivre.
 	 * @param zip Les octets de l'archive entière.
 	 * @param size Leur nombre.
 	 * @param out Vidé, puis reçoit les entrées lues dans l'ordre du catalogue ; la lecture s'arrête à la première

@@ -81,8 +81,8 @@ namespace nkentseu {
 									   int32 LTP_scale_Q14, const int16 *pulses, int16 *xq);
 
 				/**
-				 * @brief Vérifie un cas analytique (trame non voisée, LPC nul : la sortie vaut l'excitation mise à
-				 *        l'échelle, recalculée à part) et le déterminisme (deux exécutions, même sortie).
+				 * @brief Vérifie un cas analytique (trame non voisée, LPC nul : la sortie vaut l'excitation mise
+				 *        à l'échelle, recalculée à part) et le déterminisme (deux exécutions, même sortie).
 				 * @return true si tout concorde.
 				 */
 				static bool SelfTest();

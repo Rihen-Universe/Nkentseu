@@ -1,7 +1,7 @@
 //
-// NkPdfColonnes.cpp — detection de gouttiere par projection sur l'axe x.
+// NkPdfColumns.cpp — detection de gouttiere par projection sur l'axe x.
 //
-#include "NKMedia/Pdf/NkPdfColonnes.h"
+#include "NKMedia/Pdf/NkPdfColumns.h"
 #include "NKMedia/Pdf/NkPdfRaster.h"
 
 namespace nkentseu {

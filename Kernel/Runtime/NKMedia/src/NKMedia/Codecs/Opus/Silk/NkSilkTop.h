@@ -9,8 +9,8 @@
  * @ingroup MediaModule
  * @note Lit l'en-tête de la couche LP (drapeaux VAD par trame et drapeau LBRR, deux fois en stéréo), puis décode
  *       chaque trame (la première indépendante, les suivantes conditionnelles). Stéréo : poids de prédiction
- *       milieu et côtés (stereo_decode_pred), drapeau « milieu seul » quand le VAD des côtés est nul, remise à
- *       zéro du canal des côtés à la reprise, conversion vers gauche et droite avec interpolation des prédicteurs
+ *       milieu et côtés (stereo_decode_pred), drapeau « milieu seul » quand le VAD des côtés est nul, remise
+ *       à zéro du canal des côtés à la reprise, conversion vers gauche et droite avec interpolation des prédicteurs
  *       sur 8 ms (stereo_MS_to_LR). Le rééchantillonnage vers 48 kHz se fait ensuite (NkSilkResampler).
  */
 
@@ -46,8 +46,8 @@ namespace nkentseu {
 					Init(fs_kHz, nb_subfr, 1);
 				}
 				/**
-				 * @brief Prépare le décodeur ; en stéréo, prépare aussi le canal des côtés et remet l'état stéréo à
-				 *        zéro.
+				 * @brief Prépare le décodeur ; en stéréo, prépare aussi le canal des côtés et remet l'état stéréo
+				 *        à zéro.
 				 * @param fs_kHz La fréquence interne en kHz.
 				 * @param nb_subfr Le nombre de sous-trames.
 				 * @param nChannels 2 pour la stéréo, toute autre valeur pour le mono.
@@ -68,8 +68,8 @@ namespace nkentseu {
 				 * @param nFramesPerPacket Le nombre de trames du paquet.
 				 * @param out Mono : les trames à la suite, frame_length échantillons chacune. Stéréo : pour chaque
 				 *        trame, frame_length + 2 échantillons de gauche puis autant de droite ; les deux premiers de
-				 *        chaque bloc sont le tampon entre trames (convention libopus : le rééchantillonneur lit à
-				 *        partir de &x[1]).
+				 *        chaque bloc sont le tampon entre trames (convention libopus : le rééchantillonneur lit
+				 *        à partir de &x[1]).
 				 * @return Le nombre d'échantillons écrits en mono, le nombre total d'int16 écrits en stéréo.
 				 * @note Suppose un flux sans FEC : le drapeau LBRR est lu puis ignoré, donc un paquet qui porte des
 				 *       trames LBRR serait mal lu.

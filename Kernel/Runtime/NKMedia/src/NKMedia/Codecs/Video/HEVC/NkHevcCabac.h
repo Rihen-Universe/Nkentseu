@@ -7,8 +7,8 @@
  * @brief Le CABAC de HEVC (§9.3) : les contextes propres à H.265 et leur initialisation ; le moteur arithmétique est
  *        celui de H.264.
  * @ingroup MediaModule
- * @note Le moteur (tables 9-44 et 9-45, range 510, DecodeDecision, DecodeBypass, DecodeTerminate) est identique à
- *       celui de H.264 : NkCabacEngine de NkH264Cabac.h est réutilisé tel quel. Propre à HEVC : un initValue de
+ * @note Le moteur (tables 9-44 et 9-45, range 510, DecodeDecision, DecodeBypass, DecodeTerminate) est identique
+ *       à celui de H.264 : NkCabacEngine de NkH264Cabac.h est réutilisé tel quel. Propre à HEVC : un initValue de
  *       8 bits par contexte (§9.3.2.2), qui donne m = slopeIdx * 5 - 45 et n = (offsetIdx << 3) - 16, puis la formule
  *       preCtxState de H.264 (NkCabacInitOne) ; les tables de trois initType alignées sur la référence ffmpeg
  *       (libavcodec/hevc/cabac.c) et vérifiées contre elle. L'ancien en-tête annonçait le décodage des éléments de

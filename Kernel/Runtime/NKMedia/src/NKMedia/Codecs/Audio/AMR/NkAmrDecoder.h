@@ -40,8 +40,8 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief Le décodeur AMR-NB : 160 échantillons de 16 bits par trame de 20 ms, et l'état gardé d'une trame à
-		 *        l'autre.
+		 * @brief Le décodeur AMR-NB : 160 échantillons de 16 bits par trame de 20 ms, et l'état gardé d'une trame
+		 *        à l'autre.
 		 * @ingroup MediaModule
 		 * @note Init doit être appelé avant la première trame : les champs ne sont pas initialisés à la construction.
 		 */

@@ -79,8 +79,8 @@ namespace nkentseu {
 				 * @param C Le nombre de canaux.
 				 * @param bits Les bits alloués à chaque bande.
 				 * @return La somme allouée, au plus total.
-				 * @note Sans les drapeaux de saut et d'intensité lus dans le flux : cette partie reste à
-				 *       l'orchestration du décodeur.
+				 * @note Sans les drapeaux de saut et d'intensité lus dans le flux : cette partie reste
+				 *       à l'orchestration du décodeur.
 				 */
 				static int32 InterpFine(int32 start, int32 end, const int32 *bits1, const int32 *bits2,
 										const int32 *thresh, const int32 *cap, int32 total, int32 C, int32 *bits);

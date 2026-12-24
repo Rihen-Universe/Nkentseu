@@ -83,8 +83,8 @@ namespace nkentseu {
 				/**
 				 * @brief Ouvre un fichier vidéo, ou un dossier joué comme une séquence d'images ; ferme d'abord ce qui
 				 *        était ouvert.
-				 * @param path Chemin du fichier ou du dossier ; le format se reconnaît à ses premiers octets, pas à
-				 *        l'extension.
+				 * @param path Chemin du fichier ou du dossier ; le format se reconnaît à ses premiers octets, pas
+				 *        à l'extension.
 				 * @return Faux si path est nul, si le fichier fait moins de 12 octets, si aucun format connu n'est
 				 *         reconnu, ou si le conteneur ou son codec ne se lit pas ; vrai sinon.
 				 */
