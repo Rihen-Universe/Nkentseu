@@ -54,8 +54,8 @@ namespace nkentseu {
 		li.LowPart = ft.dwLowDateTime;
 		li.HighPart = ft.dwHighDateTime;
 		const int64 cent_ns = (int64)li.QuadPart;
-		const int64 SECONDES_1601_A_1970 = 11644473600LL;
-		return (cent_ns / 10000LL) - (SECONDES_1601_A_1970 * 1000LL);
+		const int64 SECONDS_1601_TO_1970 = 11644473600LL;
+		return (cent_ns / 10000LL) - (SECONDS_1601_TO_1970 * 1000LL);
 #else
 		struct timespec ts;
 		if (::clock_gettime(CLOCK_REALTIME, &ts) != 0)

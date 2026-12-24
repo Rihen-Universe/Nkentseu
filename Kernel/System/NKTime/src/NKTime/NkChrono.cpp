@@ -363,7 +363,7 @@ namespace nkentseu {
 		// sinon le compteur du système ne redescend pas.
 		unsigned int g_minPeriod = 0;
 
-		unsigned int NkPeriodeMinimale() noexcept {
+		unsigned int MinimumTimerPeriod() noexcept {
 			if (g_minPeriod != 0)
 				return g_minPeriod;
 			NkWinTimeCaps caps{0, 0};
@@ -382,7 +382,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(_WIN32)
 		// TIMERR_NOERROR == 0. Un refus du système ne doit rien marquer comme
 		// actif, sinon `EndPreciseTiming` rendrait une demande jamais faite.
-		if (::timeBeginPeriod(NkPeriodeMinimale()) != 0)
+		if (::timeBeginPeriod(MinimumTimerPeriod()) != 0)
 			return;
 #endif
 		// Hors Windows, le corps est vide et le drapeau passe quand même à vrai :
@@ -398,7 +398,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(_WIN32)
 		// MÊME période qu'à la demande : le système apparie par valeur, et un
 		// `End` avec une autre période laisserait le compteur en l'air.
-		::timeEndPeriod(NkPeriodeMinimale());
+		::timeEndPeriod(MinimumTimerPeriod());
 #endif
 		g_fineTimer = false;
 	}
