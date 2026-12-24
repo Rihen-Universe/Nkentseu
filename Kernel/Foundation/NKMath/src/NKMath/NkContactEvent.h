@@ -33,7 +33,7 @@
 namespace nkentseu {
 	namespace math {
 
-		// Un contact résolu par un solveur, tel qu'il est publié à qui veut le lire.
+		/// Un contact résolu par un solveur, tel qu'il est publié à qui veut le lire.
 		struct NkContactEvent {
 				NkVec3f position = {0.f, 0.f, 0.f}; // m, point de contact (sur la surface)
 				NkVec3f normal = {0.f, 1.f, 0.f};	// unitaire, du SOLIDE vers le FLUIDE
@@ -57,22 +57,25 @@ namespace nkentseu {
 		// rapporte un chiffre : « 128 gouttes sur 300 contacts, dont 172 perdus »
 		// n'est pas « 128 gouttes ».
 		// =====================================================================
+		/// File bornée d'événements de contact, sans allocation en régime : on réserve une fois, puis chaque dépôt
+		/// est compté (déposé, refusé faute de place).
 		class NkContactQueue {
 			public:
+				/// Réserve `capacity` événements et vide la file ; seule opération qui alloue.
 				void Reserve(uint32 capacity) {
 					mBuf.Resize((size_t)capacity);
 					mCapacity = capacity;
 					Clear();
 				}
 
-				// Vide la file ET remet les compteurs du pas à zéro.
+				/// Vide la file ET remet les compteurs du pas à zéro.
 				void Clear() noexcept {
 					mCount = 0;
 					mDropped = 0;
 					mTotal = 0;
 				}
 
-				// Faux = la file était pleine (l'événement est PERDU, et compté).
+				/// Faux = la file était pleine (l'événement est PERDU, et compté).
 				bool Push(const NkContactEvent &e) {
 					++mTotal;
 					if (mCount >= mCapacity) {
@@ -84,24 +87,31 @@ namespace nkentseu {
 					return true;
 				}
 
+				/// Nombre d'événements actuellement dans la file.
 				uint32 Count() const noexcept {
 					return mCount;
 				}
+				/// Nombre d'événements refusés faute de place depuis le dernier vidage.
 				uint32 Dropped() const noexcept {
 					return mDropped;
 				}
+				/// Nombre total d'événements proposés depuis le dernier vidage (déposés et refusés).
 				uint32 Total() const noexcept {
 					return mTotal;
 				}
+				/// Capacité réservée de la file.
 				uint32 Capacity() const noexcept {
 					return mCapacity;
 				}
+				/// Vrai si au moins un événement a été refusé faute de place.
 				bool Overflowed() const noexcept {
 					return mDropped != 0;
 				}
+				/// Pointeur vers le premier événement (lecture) ; valide jusqu'au prochain dépôt ou vidage.
 				const NkContactEvent *Data() const noexcept {
 					return mBuf.Data();
 				}
+				/// Événement de rang `i` (sans contrôle de borne).
 				const NkContactEvent &operator[](uint32 i) const noexcept {
 					return mBuf[(size_t)i];
 				}

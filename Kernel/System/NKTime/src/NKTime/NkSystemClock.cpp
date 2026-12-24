@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSystemClock.cpp — Heure murale. Contrat et distinction monotone/mural :
 //                     voir NkSystemClock.h.
@@ -28,8 +29,12 @@ namespace nkentseu {
 		// par `snprintf` — c'est précisément ce qu'on retire du moteur.
 		// Rend le nombre de caractères écrits.
 		usize WritePadded(char *out, int32 value, int32 digits) noexcept {
-			if (value < 0)
+			// Un négatif s'écrit comme zéro : l'horodatage n'a pas de signe.
+			if (value < 0) {
 				value = 0;
+			}
+
+			// Chiffres posés de droite à gauche, unités d'abord.
 			for (int32 i = digits - 1; i >= 0; --i) {
 				out[i] = (char)('0' + (value % 10));
 				value /= 10;
@@ -54,12 +59,14 @@ namespace nkentseu {
 		li.LowPart = ft.dwLowDateTime;
 		li.HighPart = ft.dwHighDateTime;
 		const int64 cent_ns = (int64)li.QuadPart;
-		const int64 SECONDES_1601_A_1970 = 11644473600LL;
-		return (cent_ns / 10000LL) - (SECONDES_1601_A_1970 * 1000LL);
+		const int64 SECONDS_1601_TO_1970 = 11644473600LL;
+		return (cent_ns / 10000LL) - (SECONDS_1601_TO_1970 * 1000LL);
 #else
+		// Hors Windows, l'horloge murale POSIX ; un refus rend l'époque elle-même.
 		struct timespec ts;
-		if (::clock_gettime(CLOCK_REALTIME, &ts) != 0)
+		if (::clock_gettime(CLOCK_REALTIME, &ts) != 0) {
 			return 0;
+		}
 		return (int64)ts.tv_sec * 1000LL + (int64)(ts.tv_nsec / 1000000L);
 #endif
 	}
@@ -81,8 +88,11 @@ namespace nkentseu {
 		const int64 ms = UnixMilliseconds();
 		time_t t = (time_t)(ms / 1000);
 		struct tm tmv;
-		if (::localtime_r(&t, &tmv) == nullptr)
+		// Un échec de conversion rend la date marquée invalide.
+		if (::localtime_r(&t, &tmv) == nullptr) {
 			return d;
+		}
+
 		d.year = tmv.tm_year + 1900;
 		d.month = tmv.tm_mon + 1;
 		d.day = tmv.tm_mday;
@@ -112,8 +122,11 @@ namespace nkentseu {
 		const int64 ms = UnixMilliseconds();
 		time_t t = (time_t)(ms / 1000);
 		struct tm tmv;
-		if (::gmtime_r(&t, &tmv) == nullptr)
+		// Un échec de conversion rend la date marquée invalide.
+		if (::gmtime_r(&t, &tmv) == nullptr) {
 			return d;
+		}
+
 		d.year = tmv.tm_year + 1900;
 		d.month = tmv.tm_mon + 1;
 		d.day = tmv.tm_mday;
@@ -128,8 +141,9 @@ namespace nkentseu {
 
 	bool NkSystemClock::StampCompact(char *out, usize outSize, bool utc) noexcept {
 		// 8 + 1 + 6 + 1 = 16 octets, terminateur compris.
-		if (out == nullptr || outSize < 16)
+		if (out == nullptr || outSize < 16) {
 			return false;
+		}
 
 		const NkSystemDateTime d = utc ? UtcNow() : LocalNow();
 		if (!d.valid) {

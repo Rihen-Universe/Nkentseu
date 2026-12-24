@@ -68,6 +68,8 @@ namespace nkentseu {
 		//   Pour reproduire un comportement, appeler srand(seed) manuellement
 		//   avant tout usage de NkRandom.
 		// =================================================================
+		/// Générateur pseudo-aléatoire global fondé sur `rand()` : graine prise à l'heure, tirages d'entiers, de
+		/// flottants, de vecteurs et de matrices ; pour rejouer une suite, fixer la graine avant tout usage.
 		class NkRandom {
 				// -----------------------------------------------------------------
 				// Section : Membres publics (interface du singleton)
@@ -76,8 +78,8 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Accès au singleton (Meyers' Singleton)
 				// -----------------------------------------------------------------
-				// Instance : retourne la référence unique vers le singleton
-				// Implémentation thread-safe en C++11+ (initialisation statique locale)
+				/// Instance : retourne la référence unique vers le singleton
+				/// Implémentation thread-safe en C++11+ (initialisation statique locale)
 				static NkRandom &Instance() noexcept {
 					static NkRandom singletonInstance;
 					return singletonInstance;
@@ -92,12 +94,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Génération d'entiers non-signés 8 bits (uint8)
 				// -----------------------------------------------------------------
-				// NextUInt8() : retourne un uint8 aléatoire dans [0, 255]
+				/// NextUInt8() : retourne un uint8 aléatoire dans [0, 255]
 				uint8 NextUInt8() noexcept {
 					return static_cast<uint8>(rand()) % 256;
 				}
 
-				// NextUInt8(max) : retourne un uint8 dans [0, max[
+				/// NextUInt8(max) : retourne un uint8 dans [0, max[
 				uint8 NextUInt8(uint8 maximum) noexcept {
 					if (maximum != 0) {
 						return NextUInt8() % maximum;
@@ -105,12 +107,12 @@ namespace nkentseu {
 					return 0;
 				}
 
-				// NextUInt8(min, max) : retourne un uint8 dans [min, max[
+				/// NextUInt8(min, max) : retourne un uint8 dans [min, max[
 				uint8 NextUInt8(uint8 minimum, uint8 maximum) noexcept {
 					return NextUInt8(NkRangeUInt(minimum, maximum));
 				}
 
-				// NextUInt8(range) : retourne un uint8 dans l'intervalle donné
+				/// NextUInt8(range) : retourne un uint8 dans l'intervalle donné
 				uint8 NextUInt8(const NkRangeUInt &range) noexcept {
 					uint32 rangeLength = range.Len();
 					if (rangeLength != 0) {
@@ -122,12 +124,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Génération d'entiers non-signés 32 bits (uint32)
 				// -----------------------------------------------------------------
-				// NextUInt32() : retourne un uint32 aléatoire dans [0, RAND_MAX]
+				/// NextUInt32() : retourne un uint32 aléatoire dans [0, RAND_MAX]
 				uint32 NextUInt32() noexcept {
 					return static_cast<uint32>(rand());
 				}
 
-				// NextUInt32(max) : retourne un uint32 dans [0, max[
+				/// NextUInt32(max) : retourne un uint32 dans [0, max[
 				uint32 NextUInt32(uint32 maximum) noexcept {
 					if (maximum != 0u) {
 						return NextUInt32() % maximum;
@@ -135,12 +137,12 @@ namespace nkentseu {
 					return 0u;
 				}
 
-				// NextUInt32(min, max) : retourne un uint32 dans [min, max[
+				/// NextUInt32(min, max) : retourne un uint32 dans [min, max[
 				uint32 NextUInt32(uint32 minimum, uint32 maximum) noexcept {
 					return NextUInt32(NkRangeUInt(minimum, maximum));
 				}
 
-				// NextUInt32(range) : retourne un uint32 dans l'intervalle donné
+				/// NextUInt32(range) : retourne un uint32 dans l'intervalle donné
 				uint32 NextUInt32(const NkRangeUInt &range) noexcept {
 					uint32 rangeLength = range.Len();
 					if (rangeLength != 0u) {
@@ -152,13 +154,13 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Génération d'entiers signés 32 bits (int32)
 				// -----------------------------------------------------------------
-				// NextInt32() : retourne un int32 dans [-RAND_MAX/2, RAND_MAX/2]
+				/// NextInt32() : retourne un int32 dans [-RAND_MAX/2, RAND_MAX/2]
 				int32 NextInt32() noexcept {
 					uint32 rawValue = NextUInt32() % static_cast<uint32>(RAND_MAX + 1u);
 					return static_cast<int32>(rawValue) - (RAND_MAX / 2);
 				}
 
-				// NextInt32(limit) : retourne un int32 dans [-limit/2, limit/2[
+				/// NextInt32(limit) : retourne un int32 dans [-limit/2, limit/2[
 				int32 NextInt32(int32 limit) noexcept {
 					int32 value = NextInt32();
 					if (limit != 0) {
@@ -167,12 +169,12 @@ namespace nkentseu {
 					return 0;
 				}
 
-				// NextInt32(min, max) : retourne un int32 dans [min, max[
+				/// NextInt32(min, max) : retourne un int32 dans [min, max[
 				int32 NextInt32(int32 minimum, int32 maximum) noexcept {
 					return NextInt32(NkRangeInt(minimum, maximum));
 				}
 
-				// NextInt32(range) : retourne un int32 dans l'intervalle donné
+				/// NextInt32(range) : retourne un int32 dans l'intervalle donné
 				int32 NextInt32(const NkRangeInt &range) noexcept {
 					int32 rangeLength = range.Len();
 					if (rangeLength != 0) {
@@ -185,22 +187,22 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Génération de flottants 32 bits (float32)
 				// -----------------------------------------------------------------
-				// NextFloat32() : retourne un float32 dans [0.0, 1.0[
+				/// NextFloat32() : retourne un float32 dans [0.0, 1.0[
 				float32 NextFloat32() noexcept {
 					return static_cast<float32>(rand()) / static_cast<float32>(RAND_MAX);
 				}
 
-				// NextFloat32(limit) : retourne un float32 dans [0.0, limit[
+				/// NextFloat32(limit) : retourne un float32 dans [0.0, limit[
 				float32 NextFloat32(float32 limit) noexcept {
 					return NextFloat32() * limit;
 				}
 
-				// NextFloat32(min, max) : retourne un float32 dans [min, max[
+				/// NextFloat32(min, max) : retourne un float32 dans [min, max[
 				float32 NextFloat32(float32 minimum, float32 maximum) noexcept {
 					return NextFloat32(NkRangeFloat(minimum, maximum));
 				}
 
-				// NextFloat32(range) : retourne un float32 dans l'intervalle donné
+				/// NextFloat32(range) : retourne un float32 dans l'intervalle donné
 				float32 NextFloat32(const NkRangeFloat &range) noexcept {
 					return NextFloat32() * range.Len() + range.GetMin();
 				}
@@ -208,17 +210,17 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Requêtes sur les limites du générateur
 				// -----------------------------------------------------------------
-				// MaxUInt : retourne la valeur maximale générable pour uint32
+				/// MaxUInt : retourne la valeur maximale générable pour uint32
 				uint32 MaxUInt() const noexcept {
 					return static_cast<uint32>(RAND_MAX);
 				}
 
-				// MaxInt : retourne la valeur maximale générable pour int32
+				/// MaxInt : retourne la valeur maximale générable pour int32
 				int32 MaxInt() const noexcept {
 					return (RAND_MAX / 2) + 1;
 				}
 
-				// MinInt : retourne la valeur minimale générable pour int32
+				/// MinInt : retourne la valeur minimale générable pour int32
 				int32 MinInt() const noexcept {
 					return -(RAND_MAX / 2);
 				}
@@ -226,22 +228,22 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Méthodes templates génériques
 				// -----------------------------------------------------------------
-				// NextInRange : génère une valeur de type T dans un NkRangeT<T>
-				// Fonctionne pour tout type arithmétique supportant + et *
+				/// NextInRange : génère une valeur de type T dans un NkRangeT<T>
+				/// Fonctionne pour tout type arithmétique supportant + et *
 				template <typename T> T NextInRange(const NkRangeT<T> &range) noexcept {
 					T rangeLength = range.Len();
 					T randomFactor = static_cast<T>(NextFloat32());
 					return range.GetMin() + (randomFactor * rangeLength);
 				}
 
-				// NextVec2 : génère un vecteur 2D avec composantes dans [0, 1[
+				/// NextVec2 : génère un vecteur 2D avec composantes dans [0, 1[
 				template <typename T> NkVec2T<T> NextVec2() noexcept {
 					T componentX = static_cast<T>(NextFloat32());
 					T componentY = static_cast<T>(NextFloat32());
 					return {componentX, componentY};
 				}
 
-				// NextVec3 : génère un vecteur 3D avec composantes dans [0, 1[
+				/// NextVec3 : génère un vecteur 3D avec composantes dans [0, 1[
 				template <typename T> NkVec3T<T> NextVec3() noexcept {
 					T componentX = static_cast<T>(NextFloat32());
 					T componentY = static_cast<T>(NextFloat32());
@@ -249,7 +251,7 @@ namespace nkentseu {
 					return {componentX, componentY, componentZ};
 				}
 
-				// NextVec4 : génère un vecteur 4D avec composantes dans [0, 1[
+				/// NextVec4 : génère un vecteur 4D avec composantes dans [0, 1[
 				template <typename T> NkVec4T<T> NextVec4() noexcept {
 					T componentX = static_cast<T>(NextFloat32());
 					T componentY = static_cast<T>(NextFloat32());
@@ -258,14 +260,14 @@ namespace nkentseu {
 					return {componentX, componentY, componentZ, componentW};
 				}
 
-				// NextMat2 : génère une matrice 2×2 avec colonnes aléatoires
+				/// NextMat2 : génère une matrice 2×2 avec colonnes aléatoires
 				template <typename T> NkMat2T<T> NextMat2() noexcept {
 					NkVec2T<T> column0 = NextVec2<T>();
 					NkVec2T<T> column1 = NextVec2<T>();
 					return {column0, column1};
 				}
 
-				// NextMat3 : génère une matrice 3×3 avec colonnes aléatoires
+				/// NextMat3 : génère une matrice 3×3 avec colonnes aléatoires
 				template <typename T> NkMat3T<T> NextMat3() noexcept {
 					NkVec3T<T> column0 = NextVec3<T>();
 					NkVec3T<T> column1 = NextVec3<T>();
@@ -273,7 +275,7 @@ namespace nkentseu {
 					return {column0, column1, column2};
 				}
 
-				// NextMat4 : génère une matrice 4×4 avec colonnes aléatoires
+				/// NextMat4 : génère une matrice 4×4 avec colonnes aléatoires
 				template <typename T> NkMat4T<T> NextMat4() noexcept {
 					NkVec4T<T> column0 = NextVec4<T>();
 					NkVec4T<T> column1 = NextVec4<T>();
@@ -285,7 +287,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Génération de couleurs
 				// -----------------------------------------------------------------
-				// NextColor : génère une couleur RGB opaque (alpha = 255)
+				/// NextColor : génère une couleur RGB opaque (alpha = 255)
 				NkColor NextColor() noexcept {
 					uint8 red = NextUInt8();
 					uint8 green = NextUInt8();
@@ -293,7 +295,7 @@ namespace nkentseu {
 					return {red, green, blue, 255};
 				}
 
-				// NextColorA : génère une couleur RGBA avec alpha aléatoire
+				/// NextColorA : génère une couleur RGBA avec alpha aléatoire
 				NkColor NextColorA() noexcept {
 					uint8 red = NextUInt8();
 					uint8 green = NextUInt8();
@@ -302,7 +304,7 @@ namespace nkentseu {
 					return {red, green, blue, alpha};
 				}
 
-				// NextHSV : génère une couleur en espace HSV (H,S,V dans [0,1[)
+				/// NextHSV : génère une couleur en espace HSV (H,S,V dans [0,1[)
 				NkHSV NextHSV() noexcept {
 					float32 hue = NextFloat32();
 					float32 saturation = NextFloat32();
@@ -348,25 +350,27 @@ namespace nkentseu {
 		// alterne). On n'utilise donc que les bits hauts (>> 8 ou >> 16).
 		// Ne convient pas a la cryptographie.
 		// =================================================================
+		/// Générateur congruentiel linéaire 32 bits : minuscule, déterministe et rejouable à partir d'une graine.
+		/// Ne convient pas à la cryptographie.
 		class NkLcg32 {
 			public:
-				explicit NkLcg32(uint32 graine = 1u) noexcept : mEtat(graine) {
+				explicit NkLcg32(uint32 seed = 1u) noexcept : mState(seed) {
 				}
 
 				/// Reprend la suite depuis une graine (rejoue la meme sequence).
-				void Seed(uint32 graine) noexcept {
-					mEtat = graine;
+				void Seed(uint32 seed) noexcept {
+					mState = seed;
 				}
 
 				/// Etat courant (pour sauvegarder et reprendre une sequence).
 				uint32 State() const noexcept {
-					return mEtat;
+					return mState;
 				}
 
 				/// Valeur suivante sur 32 bits.
 				uint32 NextUInt32() noexcept {
-					mEtat = mEtat * 1664525u + 1013904223u;
-					return mEtat;
+					mState = mState * 1664525u + 1013904223u;
+					return mState;
 				}
 
 				/// Flottant uniforme dans [0, 1[ (24 bits hauts, exactement representables).
@@ -380,12 +384,12 @@ namespace nkentseu {
 				}
 
 				/// Entier dans [0, borne[ (borne > 0), sur les bits hauts.
-				uint32 NextUInt32(uint32 borne) noexcept {
-					return borne == 0u ? 0u : (NextUInt32() >> 8) % borne;
+				uint32 NextUInt32(uint32 bound) noexcept {
+					return bound == 0u ? 0u : (NextUInt32() >> 8) % bound;
 				}
 
 			private:
-				uint32 mEtat;
+				uint32 mState;
 		};
 
 		// =================================================================

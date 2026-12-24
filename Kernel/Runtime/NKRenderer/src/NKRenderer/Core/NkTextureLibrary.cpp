@@ -417,7 +417,7 @@ namespace nkentseu {
 					return v && v[0] == 'r' && v[1] == 'a' && v[2] == 'w';
 				}();
 				if (s_brutForce)
-					reglagesCuisson.compression = NKTEXFMT_INCONNU;
+					reglagesCuisson.compression = NKTEXFMT_UNKNOWN;
 			}
 
 			// 🔴 CE QUE LE DORSAL ACCEPTE, DEMANDE AU DORSAL.
@@ -434,7 +434,7 @@ namespace nkentseu {
 					logger.Info("[NkTextureCache] ce dorsal n'annonce pas la compression BC : les actifs seront "
 								"cuits en BRUT. Ce message ne sera pas repete.\n");
 				}
-				reglagesCuisson.compression = NKTEXFMT_INCONNU;
+				reglagesCuisson.compression = NKTEXFMT_UNKNOWN;
 			}
 
 			nk_uint64 empreinte = 0u;
@@ -696,7 +696,7 @@ namespace nkentseu {
 			}
 		}
 
-		NkTexHandle NkTextureLibrary::CreateFromBaked(const NkTexVue &vue, const NkLoadOptions &opts) {
+		NkTexHandle NkTextureLibrary::CreateFromBaked(const NkTexView &vue, const NkLoadOptions &opts) {
 			if (!mDevice)
 				return NkTexHandle::Null();
 			if (vue.levels.Size() == 0 || vue.width == 0 || vue.height == 0) {
@@ -707,12 +707,12 @@ namespace nkentseu {
 			const NkGPUFormat fmt = FormatGpuDepuisCode(vue.formatCode);
 			if (fmt == NkGPUFormat::NK_UNDEFINED) {
 				logger.Error("[NkTextureLibrary] actif cuit : format {0} non televersable par ce RHI\n",
-							 NkTexFormatNom(vue.formatCode));
+							 NkTexFormatName(vue.formatCode));
 				return NkTexHandle::Null();
 			}
 
 			const uint32 mips = vue.mipCount > 0 ? vue.mipCount : 1u;
-			const bool cube = vue.EstCubemap();
+			const bool cube = vue.IsCubemap();
 
 			NkTextureDesc d;
 			d.type = cube ? NkTextureType::NK_CUBE : NkTextureType::NK_TEX2D;
@@ -737,7 +737,7 @@ namespace nkentseu {
 			NkChrono chronoEcriture;
 			uint64 octets = 0;
 			for (nk_size i = 0; i < vue.levels.Size(); ++i) {
-				const NkTexNiveauVue &n = vue.levels[i];
+				const NkTexLevelView &n = vue.levels[i];
 				const uint32 mip = uint32(i % nk_size(mips));
 				const uint32 couche = uint32(i / nk_size(mips));
 				if (!mDevice->WriteTextureRegion(rhi, n.data, 0, 0, 0, n.width, n.height, 1, mip, couche,

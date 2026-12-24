@@ -239,7 +239,7 @@ namespace {
 			Verdict("aller-retour / lecture", false, "relecture de l'actif impossible");
 			return;
 		}
-		NkTexVue vue;
+		NkTexView vue;
 		if (!NkTexturePayload::Decode(relu.Data(), relu.Size(), vue, &err)) {
 			Verdict("aller-retour / decodage", false, err.CStr());
 			return;
@@ -248,9 +248,9 @@ namespace {
 		char d[220];
 
 		const bool dims = (vue.width == nk_uint32(direct.Width()) && vue.height == nk_uint32(direct.Height()) &&
-						   vue.formatCode == nk_uint32(NKTEXFMT_RGBA8_SRGB) && vue.EstSrgb());
-		std::snprintf(d, sizeof(d), "%ux%u format=%s srgb=%d", vue.width, vue.height, NkTexFormatNom(vue.formatCode),
-					  vue.EstSrgb() ? 1 : 0);
+						   vue.formatCode == nk_uint32(NKTEXFMT_RGBA8_SRGB) && vue.IsSrgb());
+		std::snprintf(d, sizeof(d), "%ux%u format=%s srgb=%d", vue.width, vue.height, NkTexFormatName(vue.formatCode),
+					  vue.IsSrgb() ? 1 : 0);
 		Verdict("aller-retour / en-tete relu", dims, d);
 
 		// Les pixels du niveau 0, octet par octet.
@@ -285,7 +285,7 @@ namespace {
 			Verdict("mipmaps / cuisson", false, err.CStr());
 			return;
 		}
-		NkTexVue vue;
+		NkTexView vue;
 		if (!NkTexturePayload::Decode(payload.Data(), payload.Size(), vue, &err)) {
 			Verdict("mipmaps / decodage", false, err.CStr());
 			return;
@@ -295,7 +295,7 @@ namespace {
 
 		// ── Le COMPTE attendu : 64x48 -> 32x24 -> 16x12 -> 8x6 -> 4x3 -> 2x1
 		//    -> 1x1, soit 7 niveaux.
-		const nk_uint32 attendu = NkTexturePayload::CompteMipsComplet(nk_uint32(W), nk_uint32(H));
+		const nk_uint32 attendu = NkTexturePayload::CountFullMips(nk_uint32(W), nk_uint32(H));
 		std::snprintf(d, sizeof(d), "%u niveaux, attendu %u pour %dx%d", vue.mipCount, attendu, W, H);
 		Verdict("mipmaps / compte de niveaux", vue.mipCount == attendu && vue.levels.Size() == nk_size(attendu), d);
 		if (vue.levels.Size() != nk_size(attendu))
@@ -307,8 +307,8 @@ namespace {
 		nk_uint64 ecartMax = 0;
 		nk_uint64 composantes = 0;
 		for (nk_size l = 1; l < vue.levels.Size(); ++l) {
-			const NkTexNiveauVue &prec = vue.levels[l - 1];
-			const NkTexNiveauVue &cur = vue.levels[l];
+			const NkTexLevelView &prec = vue.levels[l - 1];
+			const NkTexLevelView &cur = vue.levels[l];
 
 			const nk_uint32 wAttendu = (prec.width > 1u) ? (prec.width / 2u) : 1u;
 			const nk_uint32 hAttendu = (prec.height > 1u) ? (prec.height / 2u) : 1u;
@@ -345,7 +345,7 @@ namespace {
 		Verdict("mipmaps / chaque niveau = moyenne des blocs 2x2", ecartMax == 0 && composantes > 0, d);
 
 		// ── Le drapeau doit DIRE que les mips sont dans le fichier.
-		Verdict("mipmaps / drapeau MIPS_PRECALCULES pose", (vue.flags & nk_uint32(NKTEXFLAG_MIPS_PRECALCULES)) != 0u,
+		Verdict("mipmaps / drapeau MIPS_PRECALCULES pose", (vue.flags & nk_uint32(NKTEXFLAG_PRECOMPUTED_MIPS)) != 0u,
 				"le fichier annonce porter ses niveaux");
 	}
 
@@ -365,7 +365,7 @@ namespace {
 
 		const nk_uint8 kQueue[8] = {0xDE, 0xAD, 0xBE, 0xEF, 0x01, 0x02, 0x03, 0x04};
 
-		NkTexVue vueV1;
+		NkTexView vueV1;
 		if (!NkTexturePayload::Decode(v1.Data(), v1.Size(), vueV1, &err)) {
 			Verdict("additivite / decodage v1", false, err.CStr());
 			return;
@@ -373,7 +373,7 @@ namespace {
 
 		// Ce qu'ecrirait une version FUTURE : huit octets de plus dans
 		// l'en-tete, `headerSize` qui les annonce, et les offsets decales.
-		NkTexCuisson recuit;
+		NkTexBakeSettings recuit;
 		recuit.formatCode = vueV1.formatCode;
 		recuit.width = vueV1.width;
 		recuit.height = vueV1.height;
@@ -384,9 +384,9 @@ namespace {
 		recuit.filterMode = vueV1.filterMode;
 		recuit.rowAlignment = vueV1.rowAlignment;
 		for (int i = 0; i < 8; ++i)
-			recuit.enTeteInconnu.PushBack(kQueue[i]);
+			recuit.unknownHeader.PushBack(kQueue[i]);
 		for (nk_size i = 0; i < vueV1.levels.Size(); ++i) {
-			NkTexNiveauSource n;
+			NkTexSourceLevel n;
 			n.width = vueV1.levels[i].width;
 			n.height = vueV1.levels[i].height;
 			n.depth = vueV1.levels[i].depth;
@@ -403,17 +403,17 @@ namespace {
 		}
 
 		// Le lecteur v1 doit LIRE ce fichier — pas le refuser.
-		NkTexVue vue2;
+		NkTexView vue2;
 		if (!NkTexturePayload::Decode(avecQueue.Data(), avecQueue.Size(), vue2, &err)) {
 			Verdict("additivite / un lecteur v1 lit un en-tete plus long", false, err.CStr());
 			return;
 		}
 
 		char d[220];
-		bool queueIntacte = (vue2.enTeteInconnu.Size() == 8u);
+		bool queueIntacte = (vue2.unknownHeader.Size() == 8u);
 		for (nk_size i = 0; queueIntacte && i < 8u; ++i)
-			queueIntacte = (vue2.enTeteInconnu[i] == kQueue[i]);
-		std::snprintf(d, sizeof(d), "%llu octet(s) inconnus rendus, %s", (unsigned long long)vue2.enTeteInconnu.Size(),
+			queueIntacte = (vue2.unknownHeader[i] == kQueue[i]);
+		std::snprintf(d, sizeof(d), "%llu octet(s) inconnus rendus, %s", (unsigned long long)vue2.unknownHeader.Size(),
 					  queueIntacte ? "identiques" : "ALTERES");
 		Verdict("additivite / champ inconnu relu intact", queueIntacte, d);
 
@@ -442,7 +442,7 @@ namespace {
 		}
 
 		char d[260];
-		NkTexVue vue;
+		NkTexView vue;
 
 		// (a) tronque au milieu de l'en-tete
 		{
@@ -528,14 +528,14 @@ namespace {
 			NkString err;
 			NkChrono c;
 			const bool ok = LireFichier(actifs[i].CStr(), brut);
-			NkTexVue vue;
+			NkTexView vue;
 			const bool ok2 = ok && NkTexturePayload::Decode(brut.Data(), brut.Size(), vue, &err);
 			msApres += c.Elapsed().ToMilliseconds();
 			if (!ok2) {
 				tousLus = false;
 				continue;
 			}
-			octetsPixels += (long long)NkTexturePayload::OctetsPixels(vue);
+			octetsPixels += (long long)NkTexturePayload::PixelBytes(vue);
 			niveaux += vue.mipCount;
 		}
 

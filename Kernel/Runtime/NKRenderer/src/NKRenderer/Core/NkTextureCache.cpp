@@ -85,7 +85,7 @@ namespace nkentseu {
 					base = base.SubStr(barre + 1);
 				logique.Append(base.View());
 			}
-			if (!NkEcrireActifTexture(payload, taille, chemin.CStr(), logique.View(), cheminSource.View(), nullptr,
+			if (!NkWriteTextureAsset(payload, taille, chemin.CStr(), logique.View(), cheminSource.View(), nullptr,
 									  &err)) {
 				logger.Warn("[NkTextureCache] ecriture refusee ({0}) : {1}\n", err.CStr(), chemin.CStr());
 				return false;

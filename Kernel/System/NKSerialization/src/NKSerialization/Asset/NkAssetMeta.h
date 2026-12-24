@@ -78,9 +78,11 @@ namespace nkentseu {
 
 			/// La valeur d'un reglage d'import, ou `fallback`.
 			NkString Setting(const char *key, const char *fallback = "") const;
+			/// Fixe (ou remplace) le reglage d'import `key` a `value`.
 			void SetSetting(const char *key, const char *value);
 	};
 
+	/// Lecture et ecriture du fichier compagnon `.nkmeta` d'un fichier du projet (chemin, empreinte, texte) ; fonctions statiques.
 	class NKENTSEU_SERIALIZATION_CLASS_EXPORT NkAssetMetaIO {
 		public:
 			/// L'extension du compagnon, point compris.
@@ -92,8 +94,11 @@ namespace nkentseu {
 			/// L'empreinte de `file` (taille et date), 0 s'il n'existe pas.
 			static nk_uint64 Fingerprint(const char *file);
 
+			/// Ecrit `meta` en texte (le contenu du fichier `.nkmeta`).
 			static NkString ToText(const NkAssetMeta &meta);
+			/// Relit `meta` depuis son texte ; rend false et renseigne `error` (s'il n'est pas nul) si le texte est invalide.
 			static bool FromText(const char *text, NkAssetMeta &meta, NkString *error = nullptr);
+			/// Lit le compagnon `metaPath` dans `meta` ; false si le fichier manque ou est invalide (`error` renseigne).
 			static bool Read(const char *metaPath, NkAssetMeta &meta, NkString *error = nullptr);
 			/// Ecrit le compagnon (seulement si son texte change : sa date ne bouge pas
 			/// pour rien). false : ecriture impossible.

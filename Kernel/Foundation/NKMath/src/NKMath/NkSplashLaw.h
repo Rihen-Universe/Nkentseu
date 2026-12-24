@@ -26,13 +26,13 @@
 //                                               fois plus de gouttes »
 //        NkSplashLawKind::Energie   -> q = 2   n proportionnel à l'énergie
 //                                               cinétique de l'impact (v²)
-//        NkSplashLawKind::Puissance -> q = exponentLibre  (échappatoire d'auteur)
+//        NkSplashLawKind::Puissance -> q = freeExponent  (échappatoire d'auteur)
 //
 // **LE DÉFAUT EST NOMMÉ : `NkSplashLawKind::Lineaire`.** Il est nommé ici, dans
 // l'initialiseur du champ, et dans le rapport — pas déduit d'un `1.f` posé au
 // milieu d'une liste de flottants.
 //
-// ⚠️ `exponentLibre` N'EST LU QUE SOUS `Puissance`. C'est délibéré et c'est la
+// ⚠️ `freeExponent` N'EST LU QUE SOUS `Puissance`. C'est délibéré et c'est la
 // seule forme honnête d'un choix à trois branches — mais le corpus interdit
 // qu'un paramètre présent soit silencieusement ignoré. Donc : (1) le nom le dit
 // (`…Libre`), (2) `NkSplashExponent()` est la SEULE porte qui décide, et
@@ -63,16 +63,18 @@
 namespace nkentseu {
 	namespace math {
 
-		// LES DEUX LOIS QUE RODOLF A DEMANDÉ DE LIVRER TOUTES LES DEUX, plus
-		// l'échappatoire. Un `enum class` et pas un flottant : le flottant laissait
-		// « la loi » sans nom, donc invisible dans un journal, dans une sérialisation
-		// et dans une interface. Ici l'auteur écrit ce qu'il veut, pas un 2.
+		/// LES DEUX LOIS QUE RODOLF A DEMANDÉ DE LIVRER TOUTES LES DEUX, plus
+		/// l'échappatoire. Un `enum class` et pas un flottant : le flottant laissait
+		/// « la loi » sans nom, donc invisible dans un journal, dans une sérialisation
+		/// et dans une interface. Ici l'auteur écrit ce qu'il veut, pas un 2.
 		enum class NkSplashLawKind : uint32 {
-			Lineaire = 0u,	// q = 1 — DÉFAUT
-			Energie = 1u,	// q = 2
-			Puissance = 2u, // q = exponentLibre
+			NK_SplashLawKind_Linear = 0u,	// q = 1 — DÉFAUT
+			NK_SplashLawKind_Energy = 1u,	// q = 2
+			NK_SplashLawKind_Power = 2u, // q = freeExponent
 		};
 
+		/// Paramètres de la loi de gouttes d'un impact : seuil de vitesse, vitesse de référence, gouttes par
+		/// référence, loi `law` et plafonds.
 		struct NkSplashParams {
 				// Sous ce seuil d'impact, AUCUNE goutte (m/s). Le fluide au repos sur le
 				// fond touche en permanence : sans seuil, il pleuvrait des gouttes.
@@ -81,9 +83,9 @@ namespace nkentseu {
 				float32 dropsPerRef = 4.f;	 // gouttes à (vn - seuil) = speedRef
 				// LE DÉFAUT, NOMMÉ. Changer cette ligne change la loi de tout le dépôt :
 				// c'est le seul endroit où le défaut existe.
-				NkSplashLawKind law = NkSplashLawKind::Lineaire;
+				NkSplashLawKind law = NkSplashLawKind::NK_SplashLawKind_Linear;
 				// Lu UNIQUEMENT quand law == Puissance (cf. en-tête, témoin (b11)).
-				float32 exponentLibre = 1.f;
+				float32 freeExponent = 1.f;
 				uint32 maxDropsPerEvent = 32u; // plafond DIT : un impact ne peut pas noyer la file
 				float32 coneHalfAngle = 0.6f;  // rad (~34°) autour de la réflexion
 				float32 speedScale = 0.35f;	 // vitesse de la goutte = speedScale * |v| du contact
@@ -93,17 +95,17 @@ namespace nkentseu {
 				uint32 seed = 0x9E3779B9u;	 // graine du hachage (déterminisme)
 		};
 
-		// Une goutte à créer. L'adaptateur du système d'effets la recopie dans un
-		// NkParticleBirth ; rien ici ne connaît les particules.
+		/// Une goutte à créer. L'adaptateur du système d'effets la recopie dans un
+		/// NkParticleBirth ; rien ici ne connaît les particules.
 		struct NkSplashDrop {
 				NkVec3f position = {0.f, 0.f, 0.f};
 				NkVec3f velocity = {0.f, 0.f, 0.f};
 				float32 life = 1.f;
 		};
 
-		// Hachage 32 bits (Wang / « integer hash », variante xorshift-multiply) : deux
-		// entiers dedans, une valeur bien répartie dehors, sans état ni allocation.
-		// Il n'y a PAS d'aléa ici : le même événement rend toujours les mêmes gouttes.
+		/// Hachage 32 bits (Wang / « integer hash », variante xorshift-multiply) : deux
+		/// entiers dedans, une valeur bien répartie dehors, sans état ni allocation.
+		/// Il n'y a PAS d'aléa ici : le même événement rend toujours les mêmes gouttes.
 		NK_FORCE_INLINE uint32 NkSplashHash(uint32 a, uint32 b) noexcept {
 			uint32 x = a * 0x9E3779B1u ^ (b + 0x85EBCA6Bu + (a << 6) + (a >> 2));
 			x ^= x >> 16;
@@ -114,43 +116,43 @@ namespace nkentseu {
 			return x;
 		}
 
-		// [0, 1)
+		/// [0, 1)
 		NK_FORCE_INLINE float32 NkSplashHash01(uint32 a, uint32 b) noexcept {
 			return (float32)(NkSplashHash(a, b) >> 8) * (1.f / 16777216.f);
 		}
 
-		// LA SEULE PORTE qui traduit un choix de loi en exposant. Toute lecture de
-		// `exponentLibre` ailleurs serait une seconde source de vérité : il n'y en a
-		// pas, et le témoin (b11) le vérifie par l'effet, pas par relecture.
+		/// LA SEULE PORTE qui traduit un choix de loi en exposant. Toute lecture de
+		/// `freeExponent` ailleurs serait une seconde source de vérité : il n'y en a
+		/// pas, et le témoin (b11) le vérifie par l'effet, pas par relecture.
 		NK_FORCE_INLINE float32 NkSplashExponent(const NkSplashParams &p) noexcept {
 			switch (p.law) {
-				case NkSplashLawKind::Lineaire:
+				case NkSplashLawKind::NK_SplashLawKind_Linear:
 					return 1.f;
-				case NkSplashLawKind::Energie:
+				case NkSplashLawKind::NK_SplashLawKind_Energy:
 					return 2.f;
-				case NkSplashLawKind::Puissance:
+				case NkSplashLawKind::NK_SplashLawKind_Power:
 				default:
-					return p.exponentLibre;
+					return p.freeExponent;
 			}
 		}
 
-		// Le nom de la loi, pour un journal ou une interface. Sans lui, « la loi » ne
-		// se lit nulle part et on la déduit d'un flottant — ce qu'on vient de retirer.
+		/// Le nom de la loi, pour un journal ou une interface. Sans lui, « la loi » ne
+		/// se lit nulle part et on la déduit d'un flottant — ce qu'on vient de retirer.
 		NK_FORCE_INLINE const char *NkSplashLawName(NkSplashLawKind k) noexcept {
 			switch (k) {
-				case NkSplashLawKind::Lineaire:
+				case NkSplashLawKind::NK_SplashLawKind_Linear:
 					return "lineaire";
-				case NkSplashLawKind::Energie:
+				case NkSplashLawKind::NK_SplashLawKind_Energy:
 					return "energie";
-				case NkSplashLawKind::Puissance:
+				case NkSplashLawKind::NK_SplashLawKind_Power:
 					return "puissance";
 				default:
 					return "?";
 			}
 		}
 
-		// Le nombre RÉEL de gouttes que la loi demande (avant arrondi) : c'est CE
-		// chiffre que le témoin de proportionnalité doit lire, pas un compte entier.
+		/// Le nombre RÉEL de gouttes que la loi demande (avant arrondi) : c'est CE
+		/// chiffre que le témoin de proportionnalité doit lire, pas un compte entier.
 		NK_FORCE_INLINE float32 NkSplashDropCountReal(const NkSplashParams &p, float32 normalSpeed) noexcept {
 			const float32 over = normalSpeed - p.speedThreshold;
 			if (over <= 0.f || p.speedRef <= 0.f)
@@ -173,7 +175,7 @@ namespace nkentseu {
 			return n > cap ? cap : n;
 		}
 
-		// Le nombre ENTIER pour CET événement (arrondi stochastique déterministe).
+		/// Le nombre ENTIER pour CET événement (arrondi stochastique déterministe).
 		NK_FORCE_INLINE uint32 NkSplashDropCount(const NkSplashParams &p, const NkContactEvent &e) noexcept {
 			const float32 n = NkSplashDropCountReal(p, e.normalSpeed);
 			if (n <= 0.f)
@@ -187,9 +189,9 @@ namespace nkentseu {
 			return k;
 		}
 
-		// Écrit jusqu'à `maxOut` gouttes pour l'événement `e`. Rend le nombre écrit.
-		// ⚠️ Si la loi en demande plus que `maxOut`, la différence est PERDUE : c'est
-		// à l'appelant de la compter (NkSplashEmitter le fait).
+		/// Écrit jusqu'à `maxOut` gouttes pour l'événement `e`. Rend le nombre écrit.
+		/// ⚠️ Si la loi en demande plus que `maxOut`, la différence est PERDUE : c'est
+		/// à l'appelant de la compter (NkSplashEmitter le fait).
 		inline uint32 NkSplashEmit(const NkSplashParams &p, const NkContactEvent &e, NkSplashDrop *out,
 								   uint32 maxOut) noexcept {
 			const uint32 want = NkSplashDropCount(p, e);

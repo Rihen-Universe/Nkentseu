@@ -27,12 +27,12 @@ using namespace nkentseu;
 using namespace nkentseu::math;
 
 namespace {
-	template <typename... Args> void Ecrire(const char *format, Args... args) {
+	template <typename... Args> void Write(const char *format, Args... args) {
 		NkPrint("{0}", NkString::Format(format, args...));
 	}
 
 	/// Secondes, horloge monotone du systeme (QueryPerformanceCounter ; clock_gettime ailleurs).
-	double Secondes() {
+	double Seconds() {
 #if defined(_WIN32)
 		LARGE_INTEGER f, c;
 		QueryPerformanceFrequency(&f);
@@ -53,20 +53,20 @@ namespace {
 	}
 
 	/// L'ecart d'une fonction a std::erfc sur [-6, 27] : absolu sur [-6, 2], relatif au-dela (les petites valeurs).
-	void Ecarts(double (*f)(double), double &pireAbsolu, double &pireRelatif) {
-		pireAbsolu = 0.0;
-		pireRelatif = 0.0;
+	void Deviations(double (*f)(double), double &worstAbsolute, double &worstRelative) {
+		worstAbsolute = 0.0;
+		worstRelative = 0.0;
 		for (int i = -6000; i <= 27000; ++i) {
 			const double x = (double)i * 0.001;
 			const double v = f(x), r = std::erfc(x);
 			const double e = math::NkFabs(v - r);
 			if (x < 2.0) {
-				pireAbsolu = e > pireAbsolu ? e : pireAbsolu;
+				worstAbsolute = e > worstAbsolute ? e : worstAbsolute;
 			} else if (r > 1e-300) {
 				// (19/10, apres la premiere mesure) Le relatif sur les doubles NORMAUX seulement : sous 1e-308 (x >
 				// 26,5), un double denormalise n'a plus ses 52 bits, aucune precision relative n'y est possible.
 				const double rel = e / r;
-				pireRelatif = rel > pireRelatif ? rel : pireRelatif;
+				worstRelative = rel > worstRelative ? rel : worstRelative;
 			}
 		}
 	}
@@ -76,7 +76,7 @@ namespace {
 	}
 } // namespace
 
-TEST_CASE(NKMathSpeciales, ErfcValeursConnues) {
+TEST_CASE(NKMathSpecial, ErfcKnownValues) {
 	struct Connu {
 			double x, erfc;
 	};
@@ -93,19 +93,19 @@ TEST_CASE(NKMathSpeciales, ErfcValeursConnues) {
 		const double v = NkErfc((float64)c.x);
 		const bool juste = math::NkFabs(v - c.erfc) <= 1e-15 * (c.erfc > 1.0 ? c.erfc : 1.0) || math::NkFabs(v - c.erfc) <= 1e-13 * c.erfc;
 		justes += juste ? 1 : 0;
-		Ecrire("  erfc(%.1f) = %.17g (attendu %.17g)\n", c.x, v, c.erfc);
+		Write("  erfc(%.1f) = %.17g (attendu %.17g)\n", c.x, v, c.erfc);
 	}
 	ASSERT_EQUAL(7, justes);
 	ASSERT_TRUE(math::NkFabs(NkErf((float64)1.0) - 0.8427007929497149) < 1e-15);
 	ASSERT_TRUE(NkErfc((float64)30.0) == 0.0);
 }
 
-TEST_CASE(NKMathSpeciales, ErfcContreLaBibliothequeStandard) {
+TEST_CASE(NKMathSpecial, ErfcAgainstStandardLibrary) {
 	double absNk = 0.0, relNk = 0.0, absAs = 0.0, relAs = 0.0;
-	Ecarts(&NkErfcDouble, absNk, relNk);
-	Ecarts(&AbramowitzStegunErfc, absAs, relAs);
-	Ecrire("  NkErfc contre std::erfc sur [-6 ; 27], pas 0,001 : ecart absolu %.2e sur [-6 ; 2], relatif %.2e au-dela\n", absNk, relNk);
-	Ecrire("  contre-epreuve Abramowitz et Stegun 7.1.26 : absolu %.2e, relatif %.2e (doit depasser 1e-12)\n", absAs, relAs);
+	Deviations(&NkErfcDouble, absNk, relNk);
+	Deviations(&AbramowitzStegunErfc, absAs, relAs);
+	Write("  NkErfc contre std::erfc sur [-6 ; 27], pas 0,001 : ecart absolu %.2e sur [-6 ; 2], relatif %.2e au-dela\n", absNk, relNk);
+	Write("  contre-epreuve Abramowitz et Stegun 7.1.26 : absolu %.2e, relatif %.2e (doit depasser 1e-12)\n", absAs, relAs);
 	// Criteres ecrits avant la mesure : 1e-15 en absolu, 1e-12 en relatif (sur les queues, la fraction continue
 	// porte e^(-x²), que la bibliotheque calcule aussi a quelques ulp pres).
 	ASSERT_TRUE(absNk <= 1e-15);
@@ -113,21 +113,21 @@ TEST_CASE(NKMathSpeciales, ErfcContreLaBibliothequeStandard) {
 	ASSERT_TRUE(absAs > 1e-12 || relAs > 1e-12);
 }
 
-TEST_CASE(NKMathSpeciales, ErfcVitesse) {
+TEST_CASE(NKMathSpecial, ErfcSpeed) {
 	constexpr int kN = 2000000;
 	volatile double puitsNk = 0.0, puitsStd = 0.0;
-	const double a0 = Secondes();
+	const double a0 = Seconds();
 	for (int i = 0; i < kN; ++i) {
 		puitsNk = puitsNk + NkErfc((float64)(-6.0 + 12.0 * (double)i / (double)kN));
 	}
-	const double a1 = Secondes();
+	const double a1 = Seconds();
 	for (int i = 0; i < kN; ++i) {
 		puitsStd = puitsStd + std::erfc(-6.0 + 12.0 * (double)i / (double)kN);
 	}
-	const double a2 = Secondes();
+	const double a2 = Seconds();
 	const double nsNk = (a1 - a0) * 1e9 / (double)kN;
 	const double nsStd = (a2 - a1) * 1e9 / (double)kN;
-	Ecrire("  vitesse sur [-6 ; 6] : NkErfc %.1f ns par appel, std::erfc %.1f ns (rapport %.2f)\n", nsNk, nsStd, nsStd > 0.0 ? nsNk / nsStd : 0.0);
+	Write("  vitesse sur [-6 ; 6] : NkErfc %.1f ns par appel, std::erfc %.1f ns (rapport %.2f)\n", nsNk, nsStd, nsStd > 0.0 ? nsNk / nsStd : 0.0);
 	ASSERT_TRUE(math::NkFabs(puitsNk - puitsStd) < 1e-6 * (double)kN);
 	ASSERT_TRUE(nsNk > 0.0);
 }

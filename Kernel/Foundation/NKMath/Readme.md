@@ -1,5 +1,69 @@
 # 📐 NkMath — Module Mathématique pour Moteur de Jeu
 
+## En bref (24/12/2026)
+
+**Rôle.** Les mathématiques de Nkentseu, sans `<math.h>` ni bibliothèque standard : vecteurs (`NkVec2T`, `NkVec3T`,
+`NkVec4T`), matrices (`NkMat2T`, `NkMat3T`, `NkMat4T`, rangées par colonnes), quaternions (`NkQuatT`), angles
+(`NkAngle`, `NkEulerAngle`), couleurs, rectangles, segments, intervalles, générateurs pseudo-aléatoires (`NkRandom`,
+`NkLcg32`), fonctions scalaires (`NkFunctions.h`, `NkLibm.h` : sin, cos, exp, log... écrites pour Nkentseu), fonctions
+spéciales (`NkErf`, `NkErfc`), et la physique de l'eau (surface de Gerstner, grille projetée, flottaison, rides).
+
+**Dépendances.** `NKCore`, `NKPlatform`, `NKContainers`, `NKMemory` (déclarées dans `NKMath.jenga` par
+`nkentseudependson`). Construction par Jenga depuis la racine. Les en-têtes attendent le placement new de `<new>`,
+fourni par l'en-tête précompilé `pch/pch.h` du module. L'ancien texte ci-dessous parle de « STL standard » : c'est
+en grande partie périmé. Restent des `std::` dans le code (à retirer, hors de cette refonte qui ne change aucun
+comportement) : `NkEarcut.h` (`std::size_t`, `std::numeric_limits`), `NkLegacySystem.h` (17), `NkSIMD.h`, et des exemples
+en commentaire.
+
+**Noms.** Les noms du code sont en anglais ; les commentaires de documentation (`///`) sont en français. La table du
+renommage de ce module est `Tools/EnglishNaming/rename_table_nkmath.tsv` (rejouable avec `nk_rename.py apply --table`).
+
+**Exemple** (compilé avec les drapeaux du module : aucun diagnostic avec `-Wall` ; lié aux bibliothèques de
+`Build/Lib/Debug-Windows` ; exécuté : code 0 ; si l'on attend un `z` supérieur à 1,5, code 1) :
+
+```cpp
+#include <new>                          // placement new, fourni d'ordinaire par pch/pch.h
+#include "NKMath/NKMath.h"
+#include "NKMath/NkSpecialFunctions.h"
+
+using namespace nkentseu;
+using namespace nkentseu::math;
+
+int main() {
+    // Vecteurs : produit vectoriel, longueur.
+    NkVec3f x = NkVec3f::Right();
+    NkVec3f y = NkVec3f::Up();
+    NkVec3f z = x.Cross(y);                       // (0, 0, 1)
+    bool vecOk = z.Len() > 0.99f && z.Len() < 1.01f && z.z > 0.99f;
+
+    // Matrices : une translation, puis son inverse.
+    NkMat4f move = NkMat4f::Translate(NkVec3f(1.f, 2.f, 3.f));
+    NkMat4f back = move.Inverse();
+    NkMat4f identity = move * back;
+    bool matOk = identity.mat[3][0] > -0.001f && identity.mat[3][0] < 0.001f;
+
+    // Quaternions : une rotation autour de Y composée avec son contraire.
+    NkQuatf quarter = NkQuatf::RotateY(NkAngle::FromDeg(90.f));
+    NkQuatf total = quarter * NkQuatf::RotateY(NkAngle::FromDeg(-90.f));
+    bool quatOk = total.w > 0.999f;
+
+    // Générateur rejouable : même graine, même suite.
+    NkLcg32 first(42u);
+    NkLcg32 second(42u);
+    bool lcgOk = first.NextUInt32() == second.NextUInt32();
+
+    // Fonction spéciale : erf(0) = 0 et erfc(0) = 1.
+    bool erfOk = NkErf(0.f) == 0.f && NkErfc(0.f) > 0.999f;
+
+    return (vecOk && matOk && quatOk && lcgOk && erfOk) ? 0 : 1;
+}
+```
+
+**Pièges.** `NkVec3f::UnitX()` n'existe pas (seul `NkVec2T` a `UnitX`/`UnitY`) : en 3D, `Right()`, `Up()`,
+`Forward()`. `NkErf`/`NkErfc` sont dans `NkSpecialFunctions.h`, que `NKMath.h` n'inclut pas.
+
+---
+
 > **Version** : 1.0.0
 > **Auteur** : Rihen
 > **Licence** : Copyright © 2024 Rihen. Tous droits réservés.

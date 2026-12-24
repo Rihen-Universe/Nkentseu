@@ -63,8 +63,9 @@ namespace nkentseu {
 	// famille. Les familles sont espacees pour que l'ajout d'un format non
 	// compresse n'oblige pas a decaler les codes des formats compresses.
 	// =========================================================================
+	/// Codes STABLES des formats de pixel d'une texture cuite : numerotes a la main, jamais reordonnes ni reutilises (ce ne sont pas les valeurs d'une enumeration du moteur). 1xxx = compresses par blocs.
 	enum NkTexFormatCode : nk_uint32 {
-		NKTEXFMT_INCONNU = 0u,
+		NKTEXFMT_UNKNOWN = 0u,
 
 		// Valeur de DEMANDE, jamais ecrite dans un fichier : « choisis pour moi ».
 		NKTEXFMT_AUTO = 0xFFFFFFFFu,
@@ -102,10 +103,11 @@ namespace nkentseu {
 
 	// Octets par pixel d'un format NON compresse. Rend 0 pour un format
 	// compresse par blocs ET pour un code inconnu — l'appelant DOIT distinguer
-	// les deux par `NkTexFormatEstCompresse`, sinon il calculera une taille
+	// les deux par `NkTexFormatIsCompressed`, sinon il calculera une taille
 	// nulle sans s'en apercevoir (c'est exactement le defaut mesure dans
 	// `NkFormatBytesPerPixel` cote RHI).
-	[[nodiscard]] inline nk_uint32 NkTexFormatOctetsParPixel(nk_uint32 code) noexcept {
+	/// Octets par pixel d'un format non compresse ; 0 pour un format compresse OU un code inconnu (distinguer par NkTexFormatIsCompressed).
+	[[nodiscard]] inline nk_uint32 NkTexFormatBytesPerPixel(nk_uint32 code) noexcept {
 		switch (code) {
 			case NKTEXFMT_R8_UNORM:
 				return 1u;
@@ -126,16 +128,19 @@ namespace nkentseu {
 		}
 	}
 
-	[[nodiscard]] inline bool NkTexFormatEstCompresse(nk_uint32 code) noexcept {
+	/// true si `code` est un format compresse par blocs.
+	[[nodiscard]] inline bool NkTexFormatIsCompressed(nk_uint32 code) noexcept {
 		return code >= 1000u && code < 2000u;
 	}
 
-	[[nodiscard]] inline bool NkTexFormatEstSrgb(nk_uint32 code) noexcept {
+	/// true si `code` est un format dont les couleurs sont en sRGB.
+	[[nodiscard]] inline bool NkTexFormatIsSrgb(nk_uint32 code) noexcept {
 		return code == NKTEXFMT_RGB8_SRGB || code == NKTEXFMT_RGBA8_SRGB || code == NKTEXFMT_BC1_RGB_SRGB ||
 			   code == NKTEXFMT_BC3_SRGB || code == NKTEXFMT_BC7_SRGB || code == NKTEXFMT_ASTC_4X4_SRGB;
 	}
 
-	[[nodiscard]] inline const char *NkTexFormatNom(nk_uint32 code) noexcept {
+	/// Nom lisible du format `code` (chaine statique, ne pas liberer).
+	[[nodiscard]] inline const char *NkTexFormatName(nk_uint32 code) noexcept {
 		switch (code) {
 			case NKTEXFMT_R8_UNORM:
 				return "R8_UNORM";
@@ -183,20 +188,23 @@ namespace nkentseu {
 	// =========================================================================
 	// Drapeaux et modes
 	// =========================================================================
+	/// Drapeaux d'une texture (combinables par OU binaire).
 	enum NkTexFlag : nk_uint32 {
-		NKTEXFLAG_AUCUN = 0u,
+		NKTEXFLAG_NONE = 0u,
 		NKTEXFLAG_SRGB = 1u << 0,			 // l'echantillonnage doit deliner
 		NKTEXFLAG_CUBEMAP = 1u << 1,		 // arrayLayers == 6, ordre +X -X +Y -Y +Z -Z
 		NKTEXFLAG_ALPHA_PREMULT = 1u << 2,	 // couleur deja multipliee par alpha
-		NKTEXFLAG_MIPS_PRECALCULES = 1u << 3 // les niveaux > 0 sont dans le fichier
+		NKTEXFLAG_PRECOMPUTED_MIPS = 1u << 3 // les niveaux > 0 sont dans le fichier
 	};
 
+	/// Mode d'adressage hors de [0, 1].
 	enum NkTexAddressMode : nk_uint32 {
 		NKTEXADDR_REPEAT = 0u,
 		NKTEXADDR_CLAMP = 1u,
 		NKTEXADDR_MIRROR = 2u,
 	};
 
+	/// Mode de filtrage a l'echantillonnage.
 	enum NkTexFilterMode : nk_uint32 {
 		NKTEXFILTER_LINEAR = 0u,
 		NKTEXFILTER_NEAREST = 1u,
@@ -222,23 +230,27 @@ namespace nkentseu {
 	// =========================================================================
 	namespace nktexdetail {
 
-		inline void EcrireU16(NkVector<nk_uint8> &b, nk_uint16 v) noexcept {
+		/// Ecrit `v` sur 2 octets en petit boutiste dans `b`.
+		inline void WriteU16(NkVector<nk_uint8> &b, nk_uint16 v) noexcept {
 			b.PushBack(nk_uint8(v & 0xFFu));
 			b.PushBack(nk_uint8((v >> 8) & 0xFFu));
 		}
 
-		inline void EcrireU32(NkVector<nk_uint8> &b, nk_uint32 v) noexcept {
+		/// Ecrit `v` sur 4 octets en petit boutiste dans `b`.
+		inline void WriteU32(NkVector<nk_uint8> &b, nk_uint32 v) noexcept {
 			b.PushBack(nk_uint8(v & 0xFFu));
 			b.PushBack(nk_uint8((v >> 8) & 0xFFu));
 			b.PushBack(nk_uint8((v >> 16) & 0xFFu));
 			b.PushBack(nk_uint8((v >> 24) & 0xFFu));
 		}
 
-		inline nk_uint16 LireU16(const nk_uint8 *p) noexcept {
+		/// Lit 2 octets petit boutiste depuis `p`.
+		inline nk_uint16 ReadU16(const nk_uint8 *p) noexcept {
 			return nk_uint16(nk_uint16(p[0]) | (nk_uint16(p[1]) << 8));
 		}
 
-		inline nk_uint32 LireU32(const nk_uint8 *p) noexcept {
+		/// Lit 4 octets petit boutiste depuis `p`.
+		inline nk_uint32 ReadU32(const nk_uint8 *p) noexcept {
 			return nk_uint32(p[0]) | (nk_uint32(p[1]) << 8) | (nk_uint32(p[2]) << 16) | (nk_uint32(p[3]) << 24);
 		}
 
@@ -247,7 +259,8 @@ namespace nkentseu {
 	// =========================================================================
 	// Un niveau (mip x couche) — description en ENTREE du four
 	// =========================================================================
-	struct NkTexNiveauSource {
+	/// Un niveau (mip x couche) fourni au four ; `data` pointe vers les pixels, que l'appelant garde.
+	struct NkTexSourceLevel {
 			nk_uint32 width = 0u;
 			nk_uint32 height = 0u;
 			nk_uint32 depth = 1u;
@@ -258,28 +271,30 @@ namespace nkentseu {
 	};
 
 	// Ce que le four assemble.
-	struct NkTexCuisson {
-			nk_uint32 formatCode = NKTEXFMT_INCONNU;
+	/// Tout ce que le four assemble pour une texture : format, dimensions, drapeaux, modes, alignement, niveaux et octets d'en-tete d'une version plus recente (`unknownHeader`).
+	struct NkTexBakeSettings {
+			nk_uint32 formatCode = NKTEXFMT_UNKNOWN;
 			nk_uint32 width = 0u;
 			nk_uint32 height = 0u;
 			nk_uint32 depth = 1u;
 			nk_uint32 arrayLayers = 1u;
-			nk_uint32 flags = NKTEXFLAG_AUCUN;
+			nk_uint32 flags = NKTEXFLAG_NONE;
 			nk_uint32 addressMode = NKTEXADDR_REPEAT;
 			nk_uint32 filterMode = NKTEXFILTER_LINEAR;
 			nk_uint32 rowAlignment = 1u;
 			// Niveaux, dans l'ordre mip 0..N-1 pour la couche 0, puis couche 1, etc.
-			NkVector<NkTexNiveauSource> levels;
+			NkVector<NkTexSourceLevel> levels;
 			// Octets d'en-tete qu'une version PLUS RECENTE avait ecrits et que
 			// cette version ne comprend pas. Relus tels quels par `Decode`, remis
 			// tels quels par `Encode` — c'est la regle additive du depot.
-			NkVector<nk_uint8> enTeteInconnu;
+			NkVector<nk_uint8> unknownHeader;
 	};
 
 	// =========================================================================
 	// Un niveau, vu EN LECTURE : une fenetre sur le tampon, sans copie
 	// =========================================================================
-	struct NkTexNiveauVue {
+	/// Un niveau vu en lecture : fenetre sur le tampon decode, sans copie (valable tant que le tampon vit).
+	struct NkTexLevelView {
 			nk_uint32 width = 0u;
 			nk_uint32 height = 0u;
 			nk_uint32 depth = 1u;
@@ -289,26 +304,29 @@ namespace nkentseu {
 			nk_uint32 size = 0u;
 	};
 
-	struct NkTexVue {
+	/// Une texture decodee : en-tete et un NkTexLevelView par niveau ; ne possede pas les pixels.
+	struct NkTexView {
 			nk_uint32 version = 0u;
-			nk_uint32 formatCode = NKTEXFMT_INCONNU;
+			nk_uint32 formatCode = NKTEXFMT_UNKNOWN;
 			nk_uint32 width = 0u;
 			nk_uint32 height = 0u;
 			nk_uint32 depth = 1u;
 			nk_uint32 arrayLayers = 1u;
 			nk_uint32 mipCount = 0u;
-			nk_uint32 flags = NKTEXFLAG_AUCUN;
+			nk_uint32 flags = NKTEXFLAG_NONE;
 			nk_uint32 addressMode = NKTEXADDR_REPEAT;
 			nk_uint32 filterMode = NKTEXFILTER_LINEAR;
 			nk_uint32 rowAlignment = 1u;
-			NkVector<NkTexNiveauVue> levels;
-			NkVector<nk_uint8> enTeteInconnu; // copie des octets d'en-tete non compris
+			NkVector<NkTexLevelView> levels;
+			NkVector<nk_uint8> unknownHeader; // copie des octets d'en-tete non compris
 
-			[[nodiscard]] bool EstSrgb() const noexcept {
+			/// true si le drapeau sRGB est pose.
+			[[nodiscard]] bool IsSrgb() const noexcept {
 				return (flags & NKTEXFLAG_SRGB) != 0u;
 			}
 
-			[[nodiscard]] bool EstCubemap() const noexcept {
+			/// true si le drapeau cubemap est pose (6 couches).
+			[[nodiscard]] bool IsCubemap() const noexcept {
 				return (flags & NKTEXFLAG_CUBEMAP) != 0u;
 			}
 	};
@@ -316,10 +334,12 @@ namespace nkentseu {
 	// =========================================================================
 	// NkTexturePayload — encodage / decodage du payload
 	// =========================================================================
+	/// Encodage et decodage du payload d'une texture cuite ; fonctions statiques.
 	class NkTexturePayload {
 		public:
 			// Nombre de niveaux d'une chaine COMPLETE pour (w, h).
-			[[nodiscard]] static nk_uint32 CompteMipsComplet(nk_uint32 w, nk_uint32 h) noexcept {
+			/// Nombre de niveaux d'une chaine de mips complete pour une image `w` x `h` (pixels), jusqu'a 1 x 1.
+			[[nodiscard]] static nk_uint32 CountFullMips(nk_uint32 w, nk_uint32 h) noexcept {
 				nk_uint32 n = 1u;
 				while (w > 1u || h > 1u) {
 					if (w > 1u)
@@ -332,116 +352,117 @@ namespace nkentseu {
 			}
 
 			// ── Encodage ─────────────────────────────────────────────────────
-			[[nodiscard]] static nk_bool Encode(const NkTexCuisson &src, NkVector<nk_uint8> &out,
+			/// Encode `src` dans `out` ; rend false et renseigne `err` (s'il n'est pas nul) si `src` est incoherent (format inconnu, dimensions nulles, niveaux manquants...).
+			[[nodiscard]] static nk_bool Encode(const NkTexBakeSettings &src, NkVector<nk_uint8> &out,
 												NkString *err = nullptr) noexcept {
 				out.Clear();
 
-				if (src.formatCode == NKTEXFMT_INCONNU)
-					return Refus(err, "format de pixel inconnu");
+				if (src.formatCode == NKTEXFMT_UNKNOWN)
+					return Refuse(err, "format de pixel inconnu");
 				if (src.width == 0u || src.height == 0u)
-					return Refus(err, "dimensions nulles");
+					return Refuse(err, "dimensions nulles");
 				if (src.levels.Size() == 0u)
-					return Refus(err, "aucun niveau a ecrire");
+					return Refuse(err, "aucun niveau a ecrire");
 				if (src.arrayLayers == 0u)
-					return Refus(err, "arrayLayers nul");
+					return Refuse(err, "arrayLayers nul");
 
-				const nk_uint32 bpp = NkTexFormatOctetsParPixel(src.formatCode);
-				if (bpp == 0u && !NkTexFormatEstCompresse(src.formatCode))
-					return Refus(err, "format non compresse sans taille de pixel connue");
+				const nk_uint32 bpp = NkTexFormatBytesPerPixel(src.formatCode);
+				if (bpp == 0u && !NkTexFormatIsCompressed(src.formatCode))
+					return Refuse(err, "format non compresse sans taille de pixel connue");
 				// Les formats par blocs sont ACCEPTES depuis le 2026-09-05 : le
 				// RHI sait les televerser (arithmetique de blocs) et le four sait
 				// produire du BC1. Ceux qui ne sont pas encore encodables sont
 				// refuses par le FOUR, qui seul sait ce qu'il sait faire — pas ici,
 				// ou le refus porterait sur un fichier qu'on nous demande d'ecrire
 				// et qui pourrait venir d'ailleurs.
-				if (NkTexFormatEstCompresse(src.formatCode) && bpp != 0u)
-					return Refus(err, "format par blocs annonce avec un octet-par-pixel : incoherent");
+				if (NkTexFormatIsCompressed(src.formatCode) && bpp != 0u)
+					return Refuse(err, "format par blocs annonce avec un octet-par-pixel : incoherent");
 
-				const nk_size nNiveaux = src.levels.Size();
-				if (nNiveaux % nk_size(src.arrayLayers) != 0u)
-					return Refus(err, "le nombre de niveaux n'est pas un multiple du nombre de couches");
-				const nk_uint32 mipCount = nk_uint32(nNiveaux / nk_size(src.arrayLayers));
+				const nk_size nLevels = src.levels.Size();
+				if (nLevels % nk_size(src.arrayLayers) != 0u)
+					return Refuse(err, "le nombre de niveaux n'est pas un multiple du nombre de couches");
+				const nk_uint32 mipCount = nk_uint32(nLevels / nk_size(src.arrayLayers));
 
 				// ── Disposition ──
-				const nk_uint32 headerSize = kNkTexHeaderSizeV1 + nk_uint32(src.enTeteInconnu.Size());
+				const nk_uint32 headerSize = kNkTexHeaderSizeV1 + nk_uint32(src.unknownHeader.Size());
 				const nk_uint32 levelTableOffset = headerSize;
-				const nk_uint32 tableSize = kNkTexLevelEntrySizeV1 * nk_uint32(nNiveaux);
+				const nk_uint32 tableSize = kNkTexLevelEntrySizeV1 * nk_uint32(nLevels);
 				const nk_uint32 dataOffset = levelTableOffset + tableSize;
 
 				// ── Verification et positions des niveaux ──
 				NkVector<nk_uint32> offsets;
 				NkVector<nk_uint32> tailles;
-				NkVector<nk_uint32> pas;
-				nk_uint32 curseur = 0u;
-				for (nk_size i = 0; i < nNiveaux; ++i) {
-					const NkTexNiveauSource &n = src.levels[i];
+				NkVector<nk_uint32> step;
+				nk_uint32 cursor = 0u;
+				for (nk_size i = 0; i < nLevels; ++i) {
+					const NkTexSourceLevel &n = src.levels[i];
 					if (n.width == 0u || n.height == 0u || !n.data)
-						return Refus(err, "niveau vide ou sans donnees");
+						return Refuse(err, "niveau vide ou sans donnees");
 					const nk_uint32 rowPitch = n.rowPitch ? n.rowPitch : (n.width * bpp);
 					// Sur un format par blocs, le nombre de RANGEES est celui des
 					// blocs : une texture de 4 pixels de haut fait UNE rangee.
-					const nk_uint32 rangees =
-						NkTexFormatEstCompresse(src.formatCode) ? ((n.height + 3u) / 4u) : n.height;
-					const nk_uint32 taille = n.size ? n.size : (rowPitch * rangees * (n.depth ? n.depth : 1u));
-					if (taille == 0u)
-						return Refus(err, "taille de niveau nulle");
-					pas.PushBack(rowPitch);
-					offsets.PushBack(curseur);
-					tailles.PushBack(taille);
-					curseur += taille;
+					const nk_uint32 rows =
+						NkTexFormatIsCompressed(src.formatCode) ? ((n.height + 3u) / 4u) : n.height;
+					const nk_uint32 size = n.size ? n.size : (rowPitch * rows * (n.depth ? n.depth : 1u));
+					if (size == 0u)
+						return Refuse(err, "taille de niveau nulle");
+					step.PushBack(rowPitch);
+					offsets.PushBack(cursor);
+					tailles.PushBack(size);
+					cursor += size;
 				}
 
-				out.Reserve(nk_size(dataOffset) + nk_size(curseur));
+				out.Reserve(nk_size(dataOffset) + nk_size(cursor));
 
 				// ── En-tete (64 octets + queue inconnue) ──
 				for (int i = 0; i < 8; ++i)
 					out.PushBack(nk_uint8(kNkTexMagic[i]));
-				nktexdetail::EcrireU16(out, nk_uint16(kNkTexPayloadVersion));
-				nktexdetail::EcrireU16(out, nk_uint16(headerSize));
-				nktexdetail::EcrireU32(out, src.formatCode);
-				nktexdetail::EcrireU32(out, src.width);
-				nktexdetail::EcrireU32(out, src.height);
-				nktexdetail::EcrireU32(out, src.depth ? src.depth : 1u);
-				nktexdetail::EcrireU32(out, src.arrayLayers);
-				nktexdetail::EcrireU32(out, mipCount);
-				nktexdetail::EcrireU32(out, src.flags);
-				nktexdetail::EcrireU32(out, src.addressMode);
-				nktexdetail::EcrireU32(out, src.filterMode);
-				nktexdetail::EcrireU32(out, src.rowAlignment ? src.rowAlignment : 1u);
-				nktexdetail::EcrireU32(out, kNkTexLevelEntrySizeV1);
-				nktexdetail::EcrireU32(out, levelTableOffset);
-				nktexdetail::EcrireU32(out, dataOffset);
-				nktexdetail::EcrireU32(out, curseur); // octets de pixels
-				nktexdetail::EcrireU32(out, 0u);	  // reserve v1
+				nktexdetail::WriteU16(out, nk_uint16(kNkTexPayloadVersion));
+				nktexdetail::WriteU16(out, nk_uint16(headerSize));
+				nktexdetail::WriteU32(out, src.formatCode);
+				nktexdetail::WriteU32(out, src.width);
+				nktexdetail::WriteU32(out, src.height);
+				nktexdetail::WriteU32(out, src.depth ? src.depth : 1u);
+				nktexdetail::WriteU32(out, src.arrayLayers);
+				nktexdetail::WriteU32(out, mipCount);
+				nktexdetail::WriteU32(out, src.flags);
+				nktexdetail::WriteU32(out, src.addressMode);
+				nktexdetail::WriteU32(out, src.filterMode);
+				nktexdetail::WriteU32(out, src.rowAlignment ? src.rowAlignment : 1u);
+				nktexdetail::WriteU32(out, kNkTexLevelEntrySizeV1);
+				nktexdetail::WriteU32(out, levelTableOffset);
+				nktexdetail::WriteU32(out, dataOffset);
+				nktexdetail::WriteU32(out, cursor); // octets de pixels
+				nktexdetail::WriteU32(out, 0u);	  // reserve v1
 
 				// Le compte, verifie et non suppose : si la suite d'ecritures
 				// ci-dessus change sans que `kNkTexHeaderSizeV1` suive, on refuse
 				// ici plutot que de produire un fichier que le decodeur lira de
 				// travers (defaut paye une fois, le 2026-09-05).
 				if (out.Size() != nk_size(kNkTexHeaderSizeV1))
-					return Refus(err, "en-tete ecrit d'une taille differente de kNkTexHeaderSizeV1");
+					return Refuse(err, "en-tete ecrit d'une taille differente de kNkTexHeaderSizeV1");
 
-				for (nk_size i = 0; i < src.enTeteInconnu.Size(); ++i)
-					out.PushBack(src.enTeteInconnu[i]);
+				for (nk_size i = 0; i < src.unknownHeader.Size(); ++i)
+					out.PushBack(src.unknownHeader[i]);
 
 				// ── Table des niveaux ──
-				for (nk_size i = 0; i < nNiveaux; ++i) {
-					const NkTexNiveauSource &n = src.levels[i];
+				for (nk_size i = 0; i < nLevels; ++i) {
+					const NkTexSourceLevel &n = src.levels[i];
 					const nk_uint32 d = n.depth ? n.depth : 1u;
-					const nk_uint32 slice = n.slicePitch ? n.slicePitch : (pas[i] * n.height);
-					nktexdetail::EcrireU32(out, n.width);
-					nktexdetail::EcrireU32(out, n.height);
-					nktexdetail::EcrireU32(out, d);
-					nktexdetail::EcrireU32(out, pas[i]);
-					nktexdetail::EcrireU32(out, slice);
-					nktexdetail::EcrireU32(out, offsets[i]);
-					nktexdetail::EcrireU32(out, tailles[i]);
-					nktexdetail::EcrireU32(out, 0u); // reserve
+					const nk_uint32 slice = n.slicePitch ? n.slicePitch : (step[i] * n.height);
+					nktexdetail::WriteU32(out, n.width);
+					nktexdetail::WriteU32(out, n.height);
+					nktexdetail::WriteU32(out, d);
+					nktexdetail::WriteU32(out, step[i]);
+					nktexdetail::WriteU32(out, slice);
+					nktexdetail::WriteU32(out, offsets[i]);
+					nktexdetail::WriteU32(out, tailles[i]);
+					nktexdetail::WriteU32(out, 0u); // reserve
 					// 8 * 4 = 32
 				}
 
 				// ── Pixels ──
-				for (nk_size i = 0; i < nNiveaux; ++i) {
+				for (nk_size i = 0; i < nLevels; ++i) {
 					const nk_uint8 *p = src.levels[i].data;
 					for (nk_uint32 k = 0; k < tailles[i]; ++k)
 						out.PushBack(p[k]);
@@ -452,78 +473,79 @@ namespace nkentseu {
 			// ── Decodage ─────────────────────────────────────────────────────
 			// `data` doit rester vivant tant que `out` est utilise : les niveaux
 			// sont des FENETRES, il n'y a aucune copie de pixels.
-			[[nodiscard]] static nk_bool Decode(const nk_uint8 *data, nk_size size, NkTexVue &out,
+			/// Decode `data` (`size` octets) dans `out` ; les pixels restent dans `data`, qui doit vivre aussi longtemps que `out`. false et `err` si le payload est tronque ou invalide.
+			[[nodiscard]] static nk_bool Decode(const nk_uint8 *data, nk_size size, NkTexView &out,
 												NkString *err = nullptr) noexcept {
 				out.levels.Clear();
-				out.enTeteInconnu.Clear();
+				out.unknownHeader.Clear();
 
 				if (!data)
-					return Refus(err, "payload nul");
+					return Refuse(err, "payload nul");
 				if (size < nk_size(kNkTexHeaderSizeV1))
-					return Refus(err, "payload tronque : en-tete incomplet");
+					return Refuse(err, "payload tronque : en-tete incomplet");
 				if (memcmp(data, kNkTexMagic, 8u) != 0)
-					return Refus(err, "magie absente : ce payload n'est pas une texture cuite");
+					return Refuse(err, "magie absente : ce payload n'est pas une texture cuite");
 
-				const nk_uint32 version = nktexdetail::LireU16(data + 8);
-				const nk_uint32 headerSize = nktexdetail::LireU16(data + 10);
+				const nk_uint32 version = nktexdetail::ReadU16(data + 8);
+				const nk_uint32 headerSize = nktexdetail::ReadU16(data + 10);
 				if (version == 0u)
-					return Refus(err, "version nulle");
+					return Refuse(err, "version nulle");
 				if (headerSize < kNkTexHeaderSizeV1)
-					return Refus(err, "en-tete plus court que la version 1 : illisible");
+					return Refuse(err, "en-tete plus court que la version 1 : illisible");
 				if (nk_size(headerSize) > size)
-					return Refus(err, "payload tronque : en-tete annonce plus long que le fichier");
+					return Refuse(err, "payload tronque : en-tete annonce plus long que le fichier");
 
 				out.version = version;
-				out.formatCode = nktexdetail::LireU32(data + 12);
-				out.width = nktexdetail::LireU32(data + 16);
-				out.height = nktexdetail::LireU32(data + 20);
-				out.depth = nktexdetail::LireU32(data + 24);
-				out.arrayLayers = nktexdetail::LireU32(data + 28);
-				out.mipCount = nktexdetail::LireU32(data + 32);
-				out.flags = nktexdetail::LireU32(data + 36);
-				out.addressMode = nktexdetail::LireU32(data + 40);
-				out.filterMode = nktexdetail::LireU32(data + 44);
-				out.rowAlignment = nktexdetail::LireU32(data + 48);
-				const nk_uint32 levelEntrySize = nktexdetail::LireU32(data + 52);
-				const nk_uint32 levelTableOffset = nktexdetail::LireU32(data + 56);
-				const nk_uint32 dataOffset = nktexdetail::LireU32(data + 60);
+				out.formatCode = nktexdetail::ReadU32(data + 12);
+				out.width = nktexdetail::ReadU32(data + 16);
+				out.height = nktexdetail::ReadU32(data + 20);
+				out.depth = nktexdetail::ReadU32(data + 24);
+				out.arrayLayers = nktexdetail::ReadU32(data + 28);
+				out.mipCount = nktexdetail::ReadU32(data + 32);
+				out.flags = nktexdetail::ReadU32(data + 36);
+				out.addressMode = nktexdetail::ReadU32(data + 40);
+				out.filterMode = nktexdetail::ReadU32(data + 44);
+				out.rowAlignment = nktexdetail::ReadU32(data + 48);
+				const nk_uint32 levelEntrySize = nktexdetail::ReadU32(data + 52);
+				const nk_uint32 levelTableOffset = nktexdetail::ReadU32(data + 56);
+				const nk_uint32 dataOffset = nktexdetail::ReadU32(data + 60);
 
 				// La queue d'en-tete que CETTE version ne comprend pas est
 				// conservee telle quelle : `Encode` la remettra.
 				for (nk_uint32 i = kNkTexHeaderSizeV1; i < headerSize; ++i)
-					out.enTeteInconnu.PushBack(data[i]);
+					out.unknownHeader.PushBack(data[i]);
 
 				if (out.width == 0u || out.height == 0u)
-					return Refus(err, "dimensions nulles");
+					return Refuse(err, "dimensions nulles");
 				if (out.mipCount == 0u || out.arrayLayers == 0u)
-					return Refus(err, "aucun niveau annonce");
+					return Refuse(err, "aucun niveau annonce");
 				if (levelEntrySize < kNkTexLevelEntrySizeV1)
-					return Refus(err, "entree de table plus courte que la version 1 : illisible");
+					return Refuse(err, "entree de table plus courte que la version 1 : illisible");
 
-				const nk_uint64 nNiveaux = nk_uint64(out.mipCount) * nk_uint64(out.arrayLayers);
-				const nk_uint64 finTable = nk_uint64(levelTableOffset) + nNiveaux * nk_uint64(levelEntrySize);
-				if (levelTableOffset < headerSize || finTable > nk_uint64(size))
-					return Refus(err, "payload tronque : table des niveaux hors du fichier");
+				const nk_uint64 nLevels = nk_uint64(out.mipCount) * nk_uint64(out.arrayLayers);
+				const nk_uint64 endTable = nk_uint64(levelTableOffset) + nLevels * nk_uint64(levelEntrySize);
+				if (levelTableOffset < headerSize || endTable > nk_uint64(size))
+					return Refuse(err, "payload tronque : table des niveaux hors du fichier");
 				if (nk_size(dataOffset) > size)
-					return Refus(err, "payload tronque : les pixels commencent hors du fichier");
+					return Refuse(err, "payload tronque : les pixels commencent hors du fichier");
 
-				for (nk_uint64 i = 0; i < nNiveaux; ++i) {
+				for (nk_uint64 i = 0; i < nLevels; ++i) {
 					const nk_uint8 *e = data + levelTableOffset + i * levelEntrySize;
-					NkTexNiveauVue n;
-					n.width = nktexdetail::LireU32(e + 0);
-					n.height = nktexdetail::LireU32(e + 4);
-					n.depth = nktexdetail::LireU32(e + 8);
-					n.rowPitch = nktexdetail::LireU32(e + 12);
-					n.slicePitch = nktexdetail::LireU32(e + 16);
-					const nk_uint32 off = nktexdetail::LireU32(e + 20);
-					n.size = nktexdetail::LireU32(e + 24);
+					NkTexLevelView n;
+					n.width = nktexdetail::ReadU32(e + 0);
+					n.height = nktexdetail::ReadU32(e + 4);
+					n.depth = nktexdetail::ReadU32(e + 8);
+					n.rowPitch = nktexdetail::ReadU32(e + 12);
+					n.slicePitch = nktexdetail::ReadU32(e + 16);
+					const nk_uint32 off = nktexdetail::ReadU32(e + 20);
+					n.size = nktexdetail::ReadU32(e + 24);
 					// e + 28 : reserve dans la v1, ignore ici, mais l'entree
 					// entiere est sautee par `levelEntrySize` — c'est ce qui rend
 					// la table additive.
 
-					const nk_uint64 fin = nk_uint64(dataOffset) + nk_uint64(off) + nk_uint64(n.size);
-					if (n.size == 0u || fin > nk_uint64(size))
-						return Refus(err, "payload tronque : un niveau deborde du fichier");
+					const nk_uint64 end = nk_uint64(dataOffset) + nk_uint64(off) + nk_uint64(n.size);
+					if (n.size == 0u || end > nk_uint64(size))
+						return Refuse(err, "payload tronque : un niveau deborde du fichier");
 					n.data = data + dataOffset + off;
 					out.levels.PushBack(n);
 				}
@@ -532,7 +554,8 @@ namespace nkentseu {
 
 			// Somme des octets de pixels d'une vue — le « combien de Mo » sans
 			// avoir a reparcourir le fichier.
-			[[nodiscard]] static nk_uint64 OctetsPixels(const NkTexVue &v) noexcept {
+			/// Somme des octets de pixels de tous les niveaux de `v`.
+			[[nodiscard]] static nk_uint64 PixelBytes(const NkTexView &v) noexcept {
 				nk_uint64 s = 0u;
 				for (nk_size i = 0; i < v.levels.Size(); ++i)
 					s += v.levels[i].size;
@@ -540,9 +563,9 @@ namespace nkentseu {
 			}
 
 		private:
-			static nk_bool Refus(NkString *err, const char *raison) noexcept {
+			static nk_bool Refuse(NkString *err, const char *reason) noexcept {
 				if (err)
-					*err = NkString(raison);
+					*err = NkString(reason);
 				return false;
 			}
 	};
@@ -555,16 +578,17 @@ namespace nkentseu {
 	// outil de ligne de commande) et le moteur appellent donc la MEME fonction,
 	// et `NkTextureAssetIO::SaveBaked` n'est plus qu'un renvoi.
 	// =========================================================================
-	[[nodiscard]] inline nk_bool NkEcrireActifTexture(const nk_uint8 *payload, nk_size payloadSize,
-													  const char *cheminDisque, NkStringView cheminLogique,
-													  NkStringView cheminSource = NkStringView(),
+	/// Ecrit un actif texture cuit (en-tete du conteneur, metadonnees, payload) dans `pathDisk` apres avoir relu le payload pour le verifier ; `outId` recoit l'identifiant si non nul. false et `err` en cas d'echec.
+	[[nodiscard]] inline nk_bool NkWriteTextureAsset(const nk_uint8 *payload, nk_size payloadSize,
+													  const char *pathDisk, NkStringView pathLogical,
+													  NkStringView pathSource = NkStringView(),
 													  NkAssetId *outId = nullptr, NkString *err = nullptr) noexcept {
 		if (!payload || payloadSize == 0u) {
 			if (err)
 				*err = NkString("payload vide");
 			return false;
 		}
-		if (!cheminDisque) {
+		if (!pathDisk) {
 			if (err)
 				*err = NkString("chemin de sortie nul");
 			return false;
@@ -572,23 +596,23 @@ namespace nkentseu {
 
 		// Relire son propre payload AVANT d'ecrire : refuser ici vaut mieux que
 		// produire un fichier que le chargeur refusera loin d'ici.
-		NkTexVue controle;
-		if (!NkTexturePayload::Decode(payload, payloadSize, controle, err))
+		NkTexView check;
+		if (!NkTexturePayload::Decode(payload, payloadSize, check, err))
 			return false;
 
 		NkAssetMetadata meta;
-		meta.id = NkAssetId::FromName(cheminLogique);
-		meta.type = controle.EstCubemap() ? NkAssetType::TextureCube : NkAssetType::Texture2D;
+		meta.id = NkAssetId::FromName(pathLogical);
+		meta.type = check.IsCubemap() ? NkAssetType::TextureCube : NkAssetType::Texture2D;
 		meta.typeName = NkString(NkAssetTypeName(meta.type));
-		meta.assetPath = NkAssetPath(cheminLogique);
+		meta.assetPath = NkAssetPath(pathLogical);
 		meta.assetVersion = 1u;
 		meta.AddTag(NkAssetTypeName(meta.type));
 		meta.AddTag("cuit");
 		// L'original n'est garde que pour proposer une RECUISSON s'il change.
 		// Le chargement ne l'ouvre jamais.
-		meta.sourceFilePath = NkString(cheminSource);
+		meta.sourceFilePath = NkString(pathSource);
 
-		if (!NkAssetIO::Write(cheminDisque, meta, payload, payloadSize, err))
+		if (!NkAssetIO::Write(pathDisk, meta, payload, payloadSize, err))
 			return false;
 
 		NkAssetRecord rec;
@@ -596,7 +620,7 @@ namespace nkentseu {
 		rec.assetPath = meta.assetPath;
 		rec.type = meta.type;
 		rec.typeName = meta.typeName;
-		rec.diskPath = NkString(cheminDisque);
+		rec.diskPath = NkString(pathDisk);
 		NkAssetRegistry::Global().Register(rec);
 		if (outId)
 			*outId = meta.id;

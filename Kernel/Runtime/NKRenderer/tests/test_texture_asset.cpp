@@ -91,7 +91,7 @@ int main() {
 	Verdict("preparation / actif .nktex ecrit sur disque", true, d);
 
 	// La verite de reference : ce que le fichier contient.
-	NkTexVue attendu;
+	NkTexView attendu;
 	if (!NkTexturePayload::Decode(payload.Data(), payload.Size(), attendu, &err)) {
 		Verdict("preparation / relecture du payload", false, err.CStr());
 		return 1;
@@ -142,7 +142,7 @@ int main() {
 	nk_uint64 total = 0;
 	nk_size niveauxCompares = 0;
 	for (nk_size m = 0; m < attendu.levels.Size() && m < nk_size(tex->mips.Size()); ++m) {
-		const NkTexNiveauVue &n = attendu.levels[m];
+		const NkTexLevelView &n = attendu.levels[m];
 		const NkVector<uint8> &gpu = tex->mips[m];
 		if (gpu.Size() < nk_size(n.size)) {
 			differents += n.size;
@@ -213,7 +213,7 @@ int main() {
 	}
 
 	// -- 7. DE BOUT EN BOUT, sur un vrai PNG du depot, par le chemin EXACT du
-	//    four (`CuireFichier` + `NkEcrireActifTexture`) : c'est ce que fait
+	//    four (`CuireFichier` + `NkWriteTextureAsset`) : c'est ce que fait
 	//    `Tools/NkTexBake`, ligne pour ligne. Sans ce temoin, le banc ne
 	//    prouverait que son propre aller-retour en memoire.
 	{
@@ -228,10 +228,10 @@ int main() {
 		// non compressee. Depuis que le defaut est `AUTO`, l'actif serait en BC1
 		// et comparer ses octets a des pixels n'aurait aucun sens — la perte de
 		// BC1 se juge au PSNR, temoin 10, pas au bit.
-		r2.compression = NKTEXFMT_INCONNU;
+		r2.compression = NKTEXFMT_UNKNOWN;
 		if (!NkTextureOven::CuireFichier(png, r2, p2, &e2)) {
 			Verdict("bout en bout / cuisson d'un PNG du depot", false, e2.CStr());
-		} else if (!NkEcrireActifTexture(p2.Data(), p2.Size(), actifPng, NkStringView("/Textures/TestPattern"),
+		} else if (!NkWriteTextureAsset(p2.Data(), p2.Size(), actifPng, NkStringView("/Textures/TestPattern"),
 										 NkStringView(png), nullptr, &e2)) {
 			Verdict("bout en bout / ecriture de l'actif", false, e2.CStr());
 		} else {
@@ -401,7 +401,7 @@ int main() {
 			NkLoadOptions o;
 			o.genMipmaps = false;
 			o.useAnisotropic = false;
-			o.compression = NKTEXFMT_INCONNU; // le CACHE est le sujet, pas BC1
+			o.compression = NKTEXFMT_UNKNOWN; // le CACHE est le sujet, pas BC1
 			NkTexHandle t = l.Load(chemin, o);
 			if (!t.IsValid())
 				return -1;
@@ -422,7 +422,7 @@ int main() {
 			r.sRGB = srgb;
 			r.genererMips = false;
 			r.filterMode = NKTEXFILTER_LINEAR;	  // ce que le temoin demandera
-			r.compression = NKTEXFMT_INCONNU;	  // idem : ce banc juge le CACHE,
+			r.compression = NKTEXFMT_UNKNOWN;	  // idem : ce banc juge le CACHE,
 												  // pas la compression
 			const nk_uint64 emp = NkTexCacheNommage::Empreinte(source, r);
 			if (emp != 0u)
@@ -492,7 +492,7 @@ int main() {
 		} else {
 			NkTexOvenReglages r;
 			r.genererMips = false;
-			r.compression = NKTEXFMT_INCONNU; // le sujet est la recuisson
+			r.compression = NKTEXFMT_UNKNOWN; // le sujet est la recuisson
 			const nk_uint64 emp = NkTexCacheNommage::Empreinte(pngInv, r);
 			NkVector<nk_uint8> payload;
 			NkString e;
@@ -533,7 +533,7 @@ int main() {
 				l4.Init(&dev, nullptr);
 				NkLoadOptions o4;
 				o4.genMipmaps = false;
-				o4.compression = NKTEXFMT_INCONNU;
+				o4.compression = NKTEXFMT_UNKNOWN;
 				NkTextureCache::RemettreCompteursAZero();
 				NkTexHandle h4 = l4.Load(NkString(pngInv), o4);
 				std::snprintf(d, sizeof(d), "%s, %u manque(s) — l'actif a ete refabrique",
@@ -556,7 +556,7 @@ int main() {
 		const char *src = "Resources/NKRenderer/Textures/Defaults/test_pattern.png";
 
 		NkTexOvenReglages brut;
-		brut.compression = NKTEXFMT_INCONNU;
+		brut.compression = NKTEXFMT_UNKNOWN;
 		NkTexOvenReglages various = brut;
 		various.compression = NKTEXFMT_AUTO;
 
@@ -701,13 +701,13 @@ int main() {
 		if (!NkTextureOven::Cuire(src, r, payloadBC1, &e)) {
 			Verdict("BC1 / le four produit un actif", false, e.CStr());
 		} else {
-			NkTexVue vue;
+			NkTexView vue;
 			if (!NkTexturePayload::Decode(payloadBC1.Data(), payloadBC1.Size(), vue, &e)) {
 				Verdict("BC1 / l'actif se relit", false, e.CStr());
 			} else {
 				std::snprintf(d, sizeof(d), "%ux%u, format %s, %u niveaux, %llu o de pixels", vue.width, vue.height,
-							  NkTexFormatNom(vue.formatCode), vue.mipCount,
-							  (unsigned long long)NkTexturePayload::OctetsPixels(vue));
+							  NkTexFormatName(vue.formatCode), vue.mipCount,
+							  (unsigned long long)NkTexturePayload::PixelBytes(vue));
 				Verdict("BC1 / le four produit un actif relisable",
 						vue.formatCode == nk_uint32(NKTEXFMT_BC1_RGB_SRGB) && vue.mipCount > 1u, d);
 

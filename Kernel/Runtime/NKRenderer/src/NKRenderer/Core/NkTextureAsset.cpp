@@ -63,7 +63,7 @@ namespace nkentseu {
 			// donc le geste vit dans NKSerialization et le four (outil en ligne de
 			// commande) appelle exactement la meme fonction que le moteur.
 			NkString err;
-			if (!NkEcrireActifTexture(payload, payloadSize, outDiskPath.CStr(), logicalPath.View(),
+			if (!NkWriteTextureAsset(payload, payloadSize, outDiskPath.CStr(), logicalPath.View(),
 									  sourceFilePath.View(), outId, &err)) {
 				logger.Errorf("[NkTextureAssetIO] SaveBaked refuse : %s\n", err.CStr());
 				return false;
@@ -87,7 +87,7 @@ namespace nkentseu {
 				return NkTexHandle::Null();
 			}
 
-			NkTexVue vue;
+			NkTexView vue;
 			if (!NkTexturePayload::Decode(payload.Data(), payload.Size(), vue, &err)) {
 				// Ce n'est pas une erreur : un `.nktex` d'ancienne generation porte
 				// des REGLAGES d'import, pas des pixels. On le dit, sans crier.
@@ -97,7 +97,7 @@ namespace nkentseu {
 			// Les options de l'appelant si elles existent (choix du filtre, nom de
 			// debogage) ; le FICHIER tranche pour tout ce qu'il porte lui-meme.
 			NkLoadOptions opts = optsAppelant ? *optsAppelant : NkLoadOptions{};
-			opts.srgb = vue.EstSrgb();
+			opts.srgb = vue.IsSrgb();
 			opts.genMipmaps = false; // ils sont DANS le fichier
 			opts.useClampEdge = (vue.addressMode == NKTEXADDR_CLAMP);
 			opts.debugName = diskPath.CStr();

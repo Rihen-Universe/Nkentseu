@@ -26,7 +26,7 @@
 //                  attendu analytique 2^q écrit AVANT la mesure : 2,000 pour la
 //                  linéaire, 4,000 pour l'énergie, 8,000 pour Puissance(3).
 //                  (b5c) mesure que le DÉFAUT livré est bien la linéaire, et
-//                  (b11) mesure qu'`exponentLibre` est ignoré sous Lineaire ET
+//                  (b11) mesure qu'`freeExponent` est ignoré sous Lineaire ET
 //                  lu sous Puissance — un paramètre non honoré qu'on mesure au
 //                  lieu de le subir. (b12) refait la mesure par l'ÉMETTEUR, la
 //                  porte que le système d'effets appelle réellement.
@@ -149,14 +149,14 @@ namespace {
 				const char *quoi;
 		};
 		const CasLoi cas[3] = {
-			{NkSplashLawKind::Lineaire, 1.f, 2.f, "(b4) loi LINEAIRE (le DEFAUT) : n ~ (vn-seuil)^1, rapport 2"},
-			{NkSplashLawKind::Energie, 1.f, 4.f, "(b5) loi ENERGIE (livree aussi) : n ~ (vn-seuil)^2, rapport 4"},
-			{NkSplashLawKind::Puissance, 3.f, 8.f, "(b5b) echappatoire Puissance(3) : rapport 8"},
+			{NkSplashLawKind::NK_SplashLawKind_Linear, 1.f, 2.f, "(b4) loi LINEAIRE (le DEFAUT) : n ~ (vn-seuil)^1, rapport 2"},
+			{NkSplashLawKind::NK_SplashLawKind_Energy, 1.f, 4.f, "(b5) loi ENERGIE (livree aussi) : n ~ (vn-seuil)^2, rapport 4"},
+			{NkSplashLawKind::NK_SplashLawKind_Power, 3.f, 8.f, "(b5b) echappatoire Puissance(3) : rapport 8"},
 		};
 		for (uint32 c = 0; c < 3u; ++c) {
 			NkSplashParams pl = p;
 			pl.law = cas[c].kind;
-			pl.exponentLibre = cas[c].exposantLibre;
+			pl.freeExponent = cas[c].exposantLibre;
 			pl.maxDropsPerEvent = 65536u; // sinon le plafond ecrase l'ecart qu'on cherche
 			const uint32 a1 = TotalGouttes(pl, v1, N), a2 = TotalGouttes(pl, v2, N);
 			const float32 r = a1 ? (float32)a2 / (float32)a1 : 0.f;
@@ -172,7 +172,7 @@ namespace {
 		// sur un objet neuf, la ou l'utilisateur le recevra.
 		{
 			NkSplashParams d;
-			ECHECK(d.law == NkSplashLawKind::Lineaire && NkSplashExponent(d) == 1.f,
+			ECHECK(d.law == NkSplashLawKind::NK_SplashLawKind_Linear && NkSplashExponent(d) == 1.f,
 				   "(b5c) le DEFAUT livre est bien la loi lineaire (q = 1), mesure sur un objet neuf");
 		}
 
@@ -191,25 +191,25 @@ namespace {
 		}
 
 		// (b11) LE PARAMETRE QUI N'EST PAS LU, MESURE AU LIEU D'ETRE SUBI.
-		// `exponentLibre` n'est consulte que sous Puissance. Le corpus interdit un
+		// `freeExponent` n'est consulte que sous Puissance. Le corpus interdit un
 		// parametre present et silencieusement ignore ; la parade retenue n'est pas
 		// de le retirer (il porte l'echappatoire) mais de PROUVER les deux moities :
 		//   - sous Lineaire, le bouger de 1 a 7 ne change RIEN, au bit ;
 		//   - sous Puissance, le meme geste change TOUT.
-		// Le second est indispensable : sans lui, un `exponentLibre` mort PARTOUT
+		// Le second est indispensable : sans lui, un `freeExponent` mort PARTOUT
 		// passerait la premiere moitie sans rien prouver.
 		{
 			NkSplashParams l1 = p, l7 = p;
-			l1.law = l7.law = NkSplashLawKind::Lineaire;
-			l1.exponentLibre = 1.f;
-			l7.exponentLibre = 7.f;
+			l1.law = l7.law = NkSplashLawKind::NK_SplashLawKind_Linear;
+			l1.freeExponent = 1.f;
+			l7.freeExponent = 7.f;
 			const uint32 n1 = TotalGouttes(l1, v2, N), n7 = TotalGouttes(l7, v2, N);
 			ECHECK(n1 == n7, "(b11a) sous Lineaire, exponentLibre n'est PAS lu -- meme total au bit");
 
 			NkSplashParams q1 = p, q3 = p;
-			q1.law = q3.law = NkSplashLawKind::Puissance;
-			q1.exponentLibre = 1.f;
-			q3.exponentLibre = 3.f;
+			q1.law = q3.law = NkSplashLawKind::NK_SplashLawKind_Power;
+			q1.freeExponent = 1.f;
+			q3.freeExponent = 3.f;
 			q1.maxDropsPerEvent = q3.maxDropsPerEvent = 65536u;
 			const uint32 m1 = TotalGouttes(q1, v2, N), m3 = TotalGouttes(q3, v2, N);
 			std::fprintf(stderr, "     (b11) Lineaire : %u == %u   |   Puissance : %u -> %u en passant q de 1 a 3\n",
@@ -225,7 +225,7 @@ namespace {
 			NkSplashDrop out[256];
 			for (uint32 c = 0; c < 2u; ++c) {
 				NkSplashParams pe2 = p;
-				pe2.law = (c == 0u) ? NkSplashLawKind::Lineaire : NkSplashLawKind::Energie;
+				pe2.law = (c == 0u) ? NkSplashLawKind::NK_SplashLawKind_Linear : NkSplashLawKind::NK_SplashLawKind_Energy;
 				pe2.maxDropsPerEvent = 65536u;
 				uint32 ecrites1 = 0u, ecrites2 = 0u;
 				for (uint32 i = 0; i < 400u; ++i) {
@@ -577,7 +577,7 @@ namespace {
 			const float32 x1 = AbscisseDeCrete(p, 0.f, 0.f, lambda, -1.f);
 			const float32 x2 = AbscisseDeCrete(p, dt, x1 - 0.25f * lambda, lambda, -1.f);
 			const float32 cMes = (x2 - x1) / dt;
-			const float32 cTh = NkSqrt(NK_GRAVITE_NORMALE * lambda / 6.2831853f);
+			const float32 cTh = NkSqrt(NK_NORMAL_GRAVITY * lambda / 6.2831853f);
 			const float32 err = 100.f * NkFabs(cMes - cTh) / cTh;
 			std::fprintf(stderr, "     lambda = %6.1f m : c mesuree %7.3f m/s, Airy sqrt(g L / 2pi) %7.3f, ecart %.2f %%\n",
 						 (double)lambda, (double)cMes, (double)cTh, (double)err);
@@ -792,7 +792,7 @@ namespace {
 			const float32 x1 = AbscisseDeCrete(p, 0.f, 0.f, lambda, h);
 			const float32 x2 = AbscisseDeCrete(p, dt, x1 - 0.25f * lambda, lambda, h);
 			const float32 cMes = (x2 - x1) / dt;
-			const float32 cTh = NkSqrt(NK_GRAVITE_NORMALE * h);
+			const float32 cTh = NkSqrt(NK_NORMAL_GRAVITY * h);
 			const float32 err = 100.f * NkFabs(cMes - cTh) / cTh;
 			std::fprintf(stderr, "     h = %.1f m (lambda %.0f m) : c mesuree %6.3f m/s, Airy peu profond sqrt(g h) "
 								 "%6.3f, ecart %.2f %%\n",

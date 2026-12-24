@@ -3807,7 +3807,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					st->oceanWake.spread = 0.5f;
 					st->oceanWake.stepDistance = 0.6f;
 					st->oceanBuoy.waterDensity = 1000.f;
-					st->oceanBuoy.gravity = math::NK_GRAVITE_NORMALE;
+					st->oceanBuoy.gravity = math::NK_NORMAL_GRAVITY;
 					// LE CUBE part a gauche du plan de repos et glisse vers la droite.
 					st->oceanCubePos = {-9.f, st->oceanP.grid.baseY, 0.f};
 					st->oceanSillage.Reset(NkVec2f{st->oceanCubePos.x, st->oceanCubePos.z});
@@ -3828,7 +3828,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					const float32 mRef = rhoCorps[2] * vRef;
 					math::NkBuoyancyEquilibriumSphere(rRef, mRef, 1000.f, cEqRef);
 					const float32 aRef = math::NkSphereWaterlineRadius(rRef, cEqRef);
-					const float32 kRef = 1000.f * math::NK_GRAVITE_NORMALE * 3.1415926535f * aRef * aRef;
+					const float32 kRef = 1000.f * math::NK_NORMAL_GRAVITY * 3.1415926535f * aRef * aRef;
 					st->oceanBuoy.linearDamping = 2.f * 0.25f * math::NkSqrt(kRef * mRef);
 					for (uint32 i = 0; i < Demo3DState::kOceanFlot; ++i) {
 						const float32 r = st->oceanFlotR[i];
