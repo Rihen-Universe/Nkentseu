@@ -21,6 +21,13 @@
 // LICENCE : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkSnprintf.h
+ * @brief NkSnprintf et NkVsnprintf : le comportement exact de snprintf, sans la bibliothèque C.
+ * @ingroup CoreModule
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/texte_formate.cpp
+ */
+
 #pragma once
 
 #ifndef NK_CORE_TEXT_NKSNPRINTF_H_INCLUDED
@@ -41,10 +48,25 @@
 
 namespace nkentseu {
 
-	/// Equivalent de vsnprintf(buf, cap, fmt, ap), sans libc.
+	/**
+	 * @brief Equivalent de vsnprintf(buf, cap, fmt, ap), sans libc.
+	 * @param buf Tampon de sortie, fourni par l'appelant ; peut être nullptr pour seulement mesurer.
+	 * @param cap Taille du tampon en octets, '\0' compris ; 0 : rien n'est écrit.
+	 * @param fmt Format à la manière de printf ; nullptr donne une chaîne vide.
+	 * @param ap Arguments du format ; la fonction en lit une copie (va_copy), ap reste utilisable.
+	 * @return La longueur qui AURAIT été écrite, sans le '\0', même si le texte a été tronqué.
+	 * @note Au plus cap-1 caractères sont écrits, toujours suivis de '\0' quand cap > 0.
+	 */
 	NKENTSEU_CORE_API int NkVsnprintf(char *buf, usize cap, const char *fmt, va_list ap) NK_PRINTF_FORMAT(3, 0);
 
-	/// Equivalent de snprintf(buf, cap, fmt, ...), sans libc.
+	/**
+	 * @brief Equivalent de snprintf(buf, cap, fmt, ...), sans libc.
+	 * @param buf Tampon de sortie, fourni par l'appelant ; peut être nullptr pour seulement mesurer.
+	 * @param cap Taille du tampon en octets, '\0' compris ; 0 : rien n'est écrit.
+	 * @param fmt Format à la manière de printf, suivi de ses arguments.
+	 * @return La longueur qui AURAIT été écrite, sans le '\0', même si le texte a été tronqué.
+	 * @note Exemple compilé : Docs/exemples/Foundation/NKCore/texte_formate.cpp
+	 */
 	NKENTSEU_CORE_API int NkSnprintf(char *buf, usize cap, const char *fmt, ...) NK_PRINTF_FORMAT(3, 4);
 
 } // namespace nkentseu
