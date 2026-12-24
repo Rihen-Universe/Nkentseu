@@ -9,13 +9,30 @@
 // -----------------------------------------------------------------------------
 #pragma once
 
+/**
+ * @file NkShoulderRhythm.h
+ * @brief Le rythme de l'épaule (rythme scapulo-huméral, Inman 2:1) : la part de la clavicule dans une élévation du
+ *        bras.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Rig/NkArmature.h"
 
 namespace nkentseu {
 	namespace anim {
-		/// La rotation de la clavicule (deg) pour une elevation du bras visee `eVise` (deg, depuis la verticale), le bras
-		/// etant au repos a `elevationRest`. `fraction` : la part de la clavicule au-dela du seuil (1/3 : Inman 2:1).
-		/// La rotation du bras est (eVise - elevationRest) - la valeur rendue.
+		/**
+		 * @brief La rotation de la clavicule, en degrés, pour une élévation du bras visée.
+		 * Au-delà d'un seuil (le repos du bras, et au moins 30 degrés depuis la verticale), la clavicule prend `fraction`
+		 * de l'élévation ; le bras fait le reste : sa rotation vaut (elevationTarget - elevationRest) moins la valeur
+		 * rendue.
+		 * @param elevationRest L'élévation du bras au repos, en degrés depuis la verticale.
+		 * @param elevationTarget L'élévation visée, en degrés depuis la verticale.
+		 * @param fraction La part de la clavicule au-delà du seuil (1/3 par défaut : le rapport 2:1 d'Inman).
+		 * @return La rotation de la clavicule en degrés ; 0 tant que l'élévation visée ne dépasse pas le seuil.
+		 * @note L'appelant tourne la clavicule de cette valeur autour de sa tête, puis le bras du reste autour de la
+		 *       sienne, sur le même axe.
+		 * @ingroup NKAnima
+		 */
 		inline float32 NkShoulderClavicleRhythm(float32 elevationRest, float32 elevationTarget, float32 fraction = 1.f / 3.f) {
 			const float32 threshold = elevationRest > 30.f ? elevationRest : 30.f;
 			const float32 au = elevationTarget - threshold;

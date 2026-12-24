@@ -20,6 +20,15 @@
 // prive (Kernel/AnimaAtelier), qui s'appuie sur ces briques.
 // =============================================================================
 
+/**
+ * @file NkRealtime.h
+ * @brief En-tête d'agrégation de la physique d'animation en temps réel : ressorts secondaires, équilibre, IK des
+ *        pieds, bascule ragdoll, et le personnage qui les enchaîne.
+ * Appelé à chaque image par le jeu, le séquenceur et le simulateur, sans moteur physique ; le sol vient de l'hôte
+ * (NkRtGround), le squelette d'une vue construite une fois (NkRtRig).
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Realtime/NkRtMath.h"
 #include "NKAnima/Realtime/NkRtRig.h"
 #include "NKAnima/Realtime/NkRtTwist.h"

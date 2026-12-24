@@ -23,6 +23,13 @@
 // position courante devient un TAUX, memoire du 26/09).
 // =============================================================================
 
+/**
+ * @file NkFootIK.h
+ * @brief L'IK des pieds sur sol irrégulier en temps réel : rayons sous les pieds, bassin abaissé, IK à deux os par
+ *        jambe, pied incliné sur la normale du sol.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Realtime/NkRtGround.h"
 #include "NKAnima/Realtime/NkRtRig.h"
 
@@ -30,10 +37,18 @@ namespace nkentseu {
 	namespace anim {
 		namespace rt {
 
+			/**
+			 * @brief Les joints d'une jambe : hanche, genou, cheville, orteil (-1 : absent).
+			 * @ingroup NKAnima
+			 */
 			struct NkFootIKLeg {
 					int32 hip = -1, knee = -1, ankle = -1, toe = -1;
 			};
 
+			/**
+			 * @brief Les réglages de l'IK des pieds.
+			 * @ingroup NKAnima
+			 */
 			struct NkFootIKSettings {
 					float32 maxStepUp = 0.45f;	   ///< marche la plus haute cherchee (m)
 					float32 maxStepDown = 0.45f;   ///< creux le plus profond cherche (m)
@@ -47,6 +62,10 @@ namespace nkentseu {
 					float32 weight = 1.f;			  ///< dosage global (0 : l'animation)
 			};
 
+			/**
+			 * @brief L'état d'une jambe après la dernière image (pour l'affichage et les bancs).
+			 * @ingroup NKAnima
+			 */
 			struct NkFootIKLegState {
 					bool grounded = false;
 					NkVec3f groundPoint = {0.f, 0.f, 0.f};
@@ -57,47 +76,100 @@ namespace nkentseu {
 					float32 reachError = 0.f;  ///< distance cheville-cible apres IK (m)
 			};
 
+			/**
+			 * @brief L'IK des pieds d'un personnage sur un sol irrégulier.
+			 * L'animation a été faite sur un sol plat (à `groundRefY`) ; à chaque image, le bassin descend du plus petit
+			 * décalage des pieds en appui, chaque jambe est résolue vers la cheville animée plus son décalage, et le pied
+			 * s'incline sur la normale du sol au prorata de son poids d'appui. Les décalages et le bassin sont lissés par un
+			 * ressort critique dont l'état est gardé ici. Une instance par personnage.
+			 * @ingroup NKAnima
+			 */
 			class NkFootIK {
 				public:
-					/// Le squelette, sa pose de repos monde, et les jambes trouvees par leurs
-					/// NOMS (foot/ankle, puis le parent = genou, son parent = hanche, le
-					/// premier enfant = orteil). `pelvis` : -1 = le parent de la 1re hanche.
-					/// Rend le nombre de jambes trouvees.
+					/**
+					 * @brief Pose le squelette, sa pose de repos monde, et les jambes trouvées par leurs noms (foot ou ankle, puis
+					 *        le parent est le genou, son parent la hanche, le premier enfant l'orteil).
+					 * @param rig Le squelette ; gardé par adresse, il doit vivre plus longtemps que l'instance.
+					 * @param bindWorld La pose de repos monde, une matrice par joint (copiée).
+					 * @param pelvis L'indice du bassin ; -1 pour le parent de la première hanche.
+					 * @return Le nombre de jambes trouvées.
+					 */
 					uint32 Setup(const NkRtRig &rig, const math::NkMat4f *bindWorld, int32 pelvis = -1);
-					/// Une jambe donnee a la main (rig sans noms). Apres Setup.
+					/**
+					 * @brief Ajoute une jambe donnée à la main (rig sans noms), après Setup.
+					 * @param leg Les joints de la jambe.
+					 * @return false avant Setup ou si un joint est hors du squelette.
+					 */
 					bool AddLeg(const NkFootIKLeg &leg);
-					/// Les lissages repartent de zero et la prochaine image se pose d'un coup
-					/// (teleportation, changement de sol).
+					/**
+					 * @brief Les lissages repartent de zero et la prochaine image se pose d'un coup
+					 * (teleportation, changement de sol).
+					 */
 					void Reset();
-					/// Les lissages repartent de zero, SANS saut : la prochaine image glisse
-					/// depuis l'animation (apres un relevement).
+					/**
+					 * @brief Les lissages repartent de zero, SANS saut : la prochaine image glisse
+					 * depuis l'animation (apres un relevement).
+					 */
 					void Relax();
 
-					/// Une image. `world` : la pose entrante (monde), corrigee en place.
-					/// `footSource` : la pose ou lire les pieds animes (nul = `world`) -- un
-					/// equilibre qui a deja deplace le bassin passe la pose d'AVANT lui, pour
-					/// que les pieds restent plantes ou l'animation les met.
+					/**
+					 * @brief Calcule une image : corrige en place la pose entrante.
+					 * @param rig Le squelette.
+					 * @param local La pose locale, pour rafraîchir les sous-arbres.
+					 * @param world La pose entrante, dans le monde ; corrigée en place.
+					 * @param footSource La pose où lire les pieds animés ; nullptr pour `world`. Un équilibre qui a déjà déplacé le
+					 *                   bassin passe la pose d'avant lui, pour que les pieds restent plantés où l'animation les met.
+					 * @param groundRefY La hauteur du sol sur lequel l'animation a été faite (monde, mètres).
+					 * @param ground Le sol réel de l'hôte.
+					 * @param dt Le pas de temps, en secondes.
+					 */
 					void Apply(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world,
 							   const math::NkMat4f *footSource, float32 groundRefY, const NkRtGround &ground, float32 dt);
 
 					NkFootIKSettings settings;
 
+					/**
+					 * @brief Le nombre de jambes.
+					 * @return Le nombre de jambes trouvées ou ajoutées.
+					 */
 					[[nodiscard]] uint32 LegCount() const noexcept {
 						return (uint32)mLegs.Size();
 					}
+					/**
+					 * @brief L'état de la jambe `i` après la dernière image.
+					 * @param i L'indice de la jambe (non vérifié).
+					 * @return L'état, possédé par l'instance.
+					 */
 					[[nodiscard]] const NkFootIKLegState &LegState(uint32 i) const {
 						return mLegs[i].st;
 					}
+					/**
+					 * @brief Les joints de la jambe `i`.
+					 * @param i L'indice de la jambe (non vérifié).
+					 * @return Les joints, possédés par l'instance.
+					 */
 					[[nodiscard]] const NkFootIKLeg &LegJoints(uint32 i) const {
 						return mLegs[i].j;
 					}
+					/**
+					 * @brief Le décalage lissé du bassin à la dernière image.
+					 * @return Le décalage vertical, en mètres (négatif : le bassin descend).
+					 */
 					[[nodiscard]] float32 PelvisOffset() const noexcept {
 						return mPelvis;
 					}
+					/**
+					 * @brief Le joint du bassin.
+					 * @return Son indice, ou -1.
+					 */
 					[[nodiscard]] int32 Pelvis() const noexcept {
 						return mPelvisJoint;
 					}
-					/// La hauteur de cheville au repos, au-dessus du sol du repos.
+					/**
+					 * @brief La hauteur de cheville au repos, au-dessus du sol du repos.
+					 * @param i L'indice de la jambe (non vérifié).
+					 * @return La hauteur, en mètres.
+					 */
 					[[nodiscard]] float32 RestAnkleHeight(uint32 i) const {
 						return mLegs[i].restAnkle;
 					}
@@ -119,14 +191,33 @@ namespace nkentseu {
 					bool mPrimed = false;
 			};
 
-			/// L'IK a deux os, sur des matrices MONDE : la chaine `a` (hanche, epaule),
-			/// `b` (genou, coude), `c` (cheville, poignet) est tournee pour que `c`
-			/// atteigne `target`, le coude/genou du cote de `poleDir`. Les sous-arbres
-			/// sont rafraichis depuis `local`. Rend la distance restante a la cible.
+			/**
+			 * @brief L'IK à deux os sur des matrices monde : la chaîne `a`, `b`, `c` est tournée pour que `c` atteigne
+			 *        `target`, le coude ou le genou du côté de `poleDir`.
+			 * Les sous-arbres sont rafraîchis depuis `local`.
+			 * @param rig Le squelette.
+			 * @param local La pose locale.
+			 * @param world La pose monde ; modifiée en place.
+			 * @param a Le premier joint (hanche, épaule).
+			 * @param b Le joint du milieu (genou, coude).
+			 * @param c Le bout (cheville, poignet).
+			 * @param target La cible de `c`, dans le monde.
+			 * @param poleDir La direction vers laquelle plier `b`, dans le monde.
+			 * @return La distance restante à la cible, en mètres.
+			 * @ingroup NKAnima
+			 */
 			float32 NkRtSolveTwoBone(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world, uint32 a,
 									 uint32 b, uint32 c, const NkVec3f &target, const NkVec3f &poleDir);
 
-			/// Le ressort critique (lissage sans depassement), etat externe.
+			/**
+			 * @brief Le ressort critique : un lissage sans dépassement, dont l'état est tenu par l'appelant.
+			 * @param value La valeur lissée ; modifiée en place.
+			 * @param velocity Sa vitesse ; modifiée en place.
+			 * @param target La valeur visée.
+			 * @param smoothTime Le temps de lissage, en secondes (0 : immédiat).
+			 * @param dt Le pas de temps, en secondes.
+			 * @ingroup NKAnima
+			 */
 			void NkRtSmoothDamp(float32 &value, float32 &velocity, float32 target, float32 smoothTime, float32 dt);
 
 		} // namespace rt

@@ -1,5 +1,12 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRtTwist.h
+ * @brief La torsion des os : la mesurer (balancement et torsion), la borner en reportant l'excédent, et la répartir
+ *        sur des os de torsion et sur les poids de peau.
+ * @ingroup NKAnima
+ */
+
 // =============================================================================
 // Realtime/NkRtTwist.h — LA TORSION DES OS (13/10/2026).
 //
@@ -52,71 +59,121 @@ namespace nkentseu {
 		namespace rt {
 
 			// ── 1. MESURER ────────────────────────────────────────────────────
-			/// q = balancement * torsion. `twist` tourne autour de `axisUnit` ; l'axe de
-			/// `swing` lui est perpendiculaire. `axisUnit` est exprime dans le repere de
-			/// DEPART de q (celui que q transforme).
+			/**
+			 * @brief Décompose q = balancement * torsion : la torsion tourne autour de `axisUnit`, l'axe du balancement lui
+			 *        est perpendiculaire.
+			 * @param q La rotation.
+			 * @param axisUnit L'axe de torsion, unitaire, exprimé dans le repère de départ de q (celui que q transforme).
+			 * @param swing Reçoit le balancement.
+			 * @param twist Reçoit la torsion.
+			 * @ingroup NKAnima
+			 */
 			void NkRtSwingTwist(const NkRtQuat &q, const NkVec3f &axisUnit, NkRtQuat &swing, NkRtQuat &twist) noexcept;
 
-			/// L'angle signe (radians, de -pi exclu a pi) de la torsion de `q` autour de
-			/// `axisUnit`. Le meme pour q et -q.
+			/**
+			 * @brief L'angle signé de la torsion de `q` autour de `axisUnit` ; le même pour q et -q.
+			 * @param q La rotation.
+			 * @param axisUnit L'axe de torsion, unitaire.
+			 * @return L'angle, en radians, de -pi (exclu) à pi.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtTwistAngle(const NkRtQuat &q, const NkVec3f &axisUnit) noexcept;
 
-			/// LA TORSION D'UN OS autour de SON axe, depuis sa rotation locale de reference
-			/// `refLocal` (sa pose de liaison) : local = refLocal * delta, et la torsion est
-			/// celle de delta autour de `boneAxisLocal` (l'axe de l'os dans SON repere).
+			/**
+			 * @brief La torsion d'un os autour de son propre axe, depuis sa rotation locale de référence : local = refLocal *
+			 *        delta, et la torsion est celle de delta.
+			 * @param refLocal La rotation locale de référence (la pose de liaison).
+			 * @param local La rotation locale courante.
+			 * @param boneAxisLocal L'axe de l'os, dans son propre repère, unitaire.
+			 * @return L'angle, en radians.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtBoneTwist(const NkRtQuat &refLocal, const NkRtQuat &local, const NkVec3f &boneAxisLocal) noexcept;
 
-			/// LA TORSION D'UN OS autour de l'axe de SON PARENT (la main autour de
-			/// l'avant-bras) : local = delta * refLocal, et la torsion est celle de delta
-			/// autour de `parentAxisLocal` (l'axe du parent dans le repere du parent).
+			/**
+			 * @brief La torsion d'un os autour de l'axe de son parent (la main autour de l'avant-bras) : local = delta *
+			 *        refLocal, et la torsion est celle de delta.
+			 * @param refLocal La rotation locale de référence.
+			 * @param local La rotation locale courante.
+			 * @param parentAxisLocal L'axe du parent, dans le repère du parent, unitaire.
+			 * @return L'angle, en radians.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtChildTwist(const NkRtQuat &refLocal, const NkRtQuat &local, const NkVec3f &parentAxisLocal) noexcept;
 
 			// ── 2. BORNER ET REPORTER ────────────────────────────────────────
-			/// La torsion admise a une articulation (radians), depuis la reference.
+			/**
+			 * @brief La torsion admise a une articulation (radians), depuis la reference.
+			 */
 			struct NkRtTwistLimit {
 					float32 minAngle = -3.14159265f;
 					float32 maxAngle = 3.14159265f;
 			};
 
-			/// Ce que NkRtLimitTwistCarry a fait.
+			/**
+			 * @brief Ce que NkRtLimitTwistCarry a fait.
+			 */
 			struct NkRtTwistCarry {
 					float32 before = 0.f;  ///< la torsion de l'os avant (radians)
 					float32 after = 0.f;   ///< apres : dans la borne
 					float32 carried = 0.f; ///< ce que le parent a pris, autour de son axe
 			};
 
-			/// BORNE la torsion de l'os enfant (autour de l'axe de son parent, depuis
-			/// `childRef`) et REPORTE l'excedent sur le parent, qui tourne d'autant autour
-			/// de `parentAxisLocal`. `parentLocal` et `childLocal` sont modifies ; le
-			/// produit parentLocal * childLocal -- l'orientation de l'enfant dans le repere
-			/// du grand-parent -- ne change pas. Rien n'est fait si la torsion est dans la
-			/// borne (les deux rotations sont alors rendues telles quelles, au bit pres).
+			/**
+			 * @brief Borne la torsion de l'os enfant (autour de l'axe de son parent) et reporte l'excédent sur le parent, qui
+			 *        tourne d'autant autour de cet axe.
+			 * Le produit parentLocal * childLocal (l'orientation de l'enfant dans le repère du grand-parent) ne change pas.
+			 * Dans la borne, rien n'est fait : les deux rotations sont rendues au bit près.
+			 * @param parentLocal La rotation locale du parent ; modifiée en place.
+			 * @param childLocal La rotation locale de l'enfant ; modifiée en place.
+			 * @param childRef La rotation locale de référence de l'enfant.
+			 * @param parentAxisLocal L'axe du parent, dans le repère du parent, unitaire.
+			 * @param limit La torsion admise.
+			 * @return Ce qui a été fait : la torsion de l'enfant avant et après, et ce que le parent a pris.
+			 * @ingroup NKAnima
+			 */
 			NkRtTwistCarry NkRtLimitTwistCarry(NkRtQuat &parentLocal, NkRtQuat &childLocal, const NkRtQuat &childRef,
 											   const NkVec3f &parentAxisLocal, const NkRtTwistLimit &limit) noexcept;
 
-			/// L'INVERSE : BORNE la torsion d'un os autour de SON axe (depuis `boneRef`) et
-			/// REND l'excedent a son ENFANT. Pour un squelette dont l'os ne se tord jamais
-			/// (un Biped : la pronation est portee par la main, l'avant-bras ne fait que
-			/// plier) et qu'une IK a tordu. L'os tourne en sens inverse autour de son axe,
-			/// l'enfant d'autant dans l'autre sens (dans le repere de l'os) ; le produit
-			/// boneLocal * childLocal ne change pas : l'enfant garde son orientation dans
-			/// le monde, et sa place s'il est attache sur l'axe de l'os.
-			/// `before` / `after` : la torsion de l'OS ; `carried` : ce que l'enfant a pris.
+			/**
+			 * @brief L'inverse : borne la torsion d'un os autour de son axe et rend l'excédent à son enfant.
+			 * Pour un squelette dont l'os ne se tord jamais (la pronation est portée par la main, l'avant-bras ne fait que
+			 * plier) et qu'une IK a tordu. L'os tourne en sens inverse autour de son axe, l'enfant d'autant dans l'autre sens
+			 * ; le produit boneLocal * childLocal ne change pas : l'enfant garde son orientation dans le monde, et sa place
+			 * s'il est attaché sur l'axe de l'os.
+			 * @param boneLocal La rotation locale de l'os ; modifiée en place.
+			 * @param childLocal La rotation locale de l'enfant ; modifiée en place.
+			 * @param boneRef La rotation locale de référence de l'os.
+			 * @param boneAxisLocal L'axe de l'os, dans son propre repère, unitaire.
+			 * @param limit La torsion admise.
+			 * @return `before` et `after` : la torsion de l'os ; `carried` : ce que l'enfant a pris.
+			 * @ingroup NKAnima
+			 */
 			NkRtTwistCarry NkRtLimitTwistToChild(NkRtQuat &boneLocal, NkRtQuat &childLocal, const NkRtQuat &boneRef,
 												 const NkVec3f &boneAxisLocal, const NkRtTwistLimit &limit) noexcept;
 
 			// ── 3. REPARTIR : LES OS DE TORSION ───────────────────────────────
+			/**
+			 * @brief La façon dont une chaîne de torsion répartit la torsion le long de l'os.
+			 * @ingroup NKAnima
+			 */
 			enum NkRtTwistMode : uint32 {
 				NK_RtTwistMode_Follow_Child = 0u, ///< la torsion de l'os SUIVANT se repartit de l'origine (0) au bout (1)
 				NK_RtTwistMode_Hold_Parent = 1u,  ///< la torsion de l'os lui-meme est retenue a l'origine (-1), entiere au bout (0)
 			};
 
+			/**
+			 * @brief Le nombre maximal de stations le long d'un os tordu (les tableaux de NkRtTwistChain ont cette
+			 *        taille).
+			 */
 			constexpr uint32 kNkRtTwistMaxStations = 8u;
 
-			/// Une chaine de torsion sur un os. Les STATIONS sont des points de l'axe de
-			/// l'os, a la fraction `s` de sa longueur (0 : son origine, 1 : son bout) ;
-			/// chacune est un os de torsion, SAUF la station de l'os lui-meme (`self`),
-			/// qui ne tourne pas : s = 0 en FOLLOW_CHILD, s = 1 en HOLD_PARENT.
+			/**
+			 * @brief Une chaine de torsion sur un os. Les STATIONS sont des points de l'axe de
+			 * l'os, a la fraction `s` de sa longueur (0 : son origine, 1 : son bout) ;
+			 * chacune est un os de torsion, SAUF la station de l'os lui-meme (`self`),
+			 * qui ne tourne pas : s = 0 en FOLLOW_CHILD, s = 1 en HOLD_PARENT.
+			 */
 			struct NkRtTwistChain {
 					NkRtTwistMode mode = NK_RtTwistMode_Follow_Child;
 					uint32 count = 0;						 ///< le nombre de stations, l'os compris
@@ -126,47 +183,71 @@ namespace nkentseu {
 					float32 a[kNkRtTwistMaxStations] = {};
 					uint32 self = 0; ///< le rang de la station de l'os lui-meme
 			};
-			/// La chaine a `twistBones` os de torsion (1 a kNkRtTwistMaxStations - 1),
-			/// regulierement places : FOLLOW_CHILD -> l'os a 0, puis 1/n, 2/n .. 1 ;
-			/// HOLD_PARENT -> 0, 1/n .. (n-1)/n, puis l'os a 1.
-			/// `jointKeepsShare` dit ou va la torsion :
-			///   - faux : les stations portent TOUT (parts 0, 1/n .. 1) ; l'articulation au
-			///     bout de la chaine (le poignet, l'epaule) ne voit plus aucun saut ;
-			///   - vrai : l'articulation GARDE SA PART (parts k/(n+1) en FOLLOW_CHILD,
-			///     (k+1)/(n+1) en HOLD_PARENT) : n os de torsion font n + 1 sauts EGAUX.
-			///     Pour une peau dont l'articulation a ete faite pour absorber une torsion
-			///     (un Biped sans os de torsion : l'artiste y tord la main de 90 degres).
+			/**
+			 * @brief Une chaîne à `twistBones` os de torsion, régulièrement placés.
+			 * Suivre l'enfant : l'os à 0, puis 1/n, 2/n... 1. Retenir le parent : 0, 1/n... (n-1)/n, puis l'os à 1.
+			 * @param mode La façon de répartir.
+			 * @param twistBones Le nombre d'os de torsion, de 1 à kNkRtTwistMaxStations - 1.
+			 * @param jointKeepsShare false : les stations portent toute la torsion (parts 0, 1/n... 1) et l'articulation au
+			 *                        bout ne voit plus aucun saut ; true : l'articulation garde sa part et n os de torsion
+			 *                        font n + 1 sauts égaux, pour une peau dont l'articulation a été faite pour absorber une
+			 *                        torsion.
+			 * @return La chaîne.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] NkRtTwistChain NkRtMakeTwistChain(NkRtTwistMode mode, uint32 twistBones, bool jointKeepsShare = false) noexcept;
 
-			/// De combien la station `k` tourne autour de l'axe de l'os, DANS LE REPERE DE
-			/// L'OS (radians), quand la torsion a repartir vaut `twist` : a_k * twist en
-			/// FOLLOW_CHILD, -(1 - a_k) * twist en HOLD_PARENT. 0 pour la station de l'os.
+			/**
+			 * @brief De combien la station `k` tourne autour de l'axe de l'os, dans le repère de l'os : a_k * twist pour
+			 *        suivre l'enfant, -(1 - a_k) * twist pour retenir le parent.
+			 * @param chain La chaîne.
+			 * @param k Le rang de la station.
+			 * @param twist La torsion à répartir, en radians.
+			 * @return L'angle, en radians ; 0 pour la station de l'os lui-même.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtTwistStationAngle(const NkRtTwistChain &chain, uint32 k, float32 twist) noexcept;
 
-			/// La part de la torsion que la PEAU suit a la fraction `s` de l'os, entre 0
-			/// (elle reste avec le parent de l'os) et 1 (elle tourne de toute la torsion) :
-			/// lineaire entre les stations qui encadrent `s`. Le banc s'en sert pour dire
-			/// qu'une torsion est repartie ; sans os de torsion la part saute de 0 a 1.
+			/**
+			 * @brief La part de la torsion que la peau suit à la fraction `s` de l'os, linéaire entre les stations qui
+			 *        encadrent `s`.
+			 * Le banc s'en sert pour dire qu'une torsion est répartie ; sans os de torsion la part saute de 0 à 1.
+			 * @param chain La chaîne.
+			 * @param s La place le long de l'os, de 0 (origine) à 1 (bout).
+			 * @return La part, de 0 (la peau reste avec le parent de l'os) à 1 (elle tourne de toute la torsion).
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtTwistSkinShare(const NkRtTwistChain &chain, float32 s) noexcept;
 
-			/// LE PLUS GRAND SAUT DE TORSION (radians, signe) entre deux voisins le long de
-			/// la chaine -- ce qu'une peau attachee a ces stations doit absorber sur un seul
-			/// intervalle. `twist` : la torsion a repartir ; `stationAngle[k]` : l'angle
-			/// REEL de la station k autour de l'axe, dans le repere de l'os (celui de l'os
-			/// lui-meme est ignore). FOLLOW_CHILD : de l'os (0) aux stations, puis a
-			/// l'enfant (`twist`). HOLD_PARENT : du parent (0) aux stations (`twist` +
-			/// leur angle), puis a l'os (`twist`). Sans chaine, ou des stations qui ne
-			/// tournent pas : `twist` entier. C'est la MESURE d'un banc : elle lit les
-			/// angles poses, elle ne les suppose pas.
+			/**
+			 * @brief Le plus grand saut de torsion entre deux voisins le long de la chaîne : ce qu'une peau attachée à ces
+			 *        stations doit absorber sur un seul intervalle.
+			 * C'est la mesure d'un banc : elle lit les angles posés, elle ne les suppose pas. Sans chaîne, ou avec des
+			 * stations qui ne tournent pas, le saut est la torsion entière.
+			 * @param chain La chaîne.
+			 * @param twist La torsion à répartir, en radians.
+			 * @param stationAngle L'angle réel de chaque station autour de l'axe, dans le repère de l'os (celui de l'os
+			 *                     lui-même est ignoré).
+			 * @return Le saut signé, en radians.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtTwistMaxStep(const NkRtTwistChain &chain, float32 twist, const float32 *stationAngle) noexcept;
 
-			/// REPARTIT LE POIDS DE PEAU d'un sommet. `joints` / `weights` : ses influences
-			/// (`influenceCount` au plus, poids nul = case libre). Le poids qu'il porte sur
-			/// `boneJoint` est partage entre les deux stations qui encadrent sa place `s`
-			/// le long de l'os (`stationJoint[k]` : l'indice de joint de la station k ;
-			/// celui de l'os a `chain.self`). S'il faut plus de cases qu'il n'y en a, les
-			/// plus faibles influences sont fondues dans la plus forte : la somme des poids
-			/// est gardee. Rend le poids ainsi deplace hors de sa station (0 : rien perdu).
+			/**
+			 * @brief Répartit le poids de peau d'un sommet : son poids sur `boneJoint` est partagé entre les deux stations qui
+			 *        encadrent sa place `s` le long de l'os.
+			 * S'il faut plus de cases qu'il n'y en a, les plus faibles influences sont fondues dans la plus forte : la somme
+			 * des poids est gardée.
+			 * @param joints Les joints des influences du sommet ; modifiés en place.
+			 * @param weights Les poids des influences (poids nul : case libre) ; modifiés en place.
+			 * @param influenceCount Le nombre de cases.
+			 * @param boneJoint Le joint de l'os tordu.
+			 * @param s La place du sommet le long de l'os, de 0 à 1.
+			 * @param chain La chaîne.
+			 * @param stationJoint L'indice de joint de chaque station (celui de l'os à `chain.self`).
+			 * @return Le poids déplacé hors de sa station (0 : rien perdu).
+			 * @ingroup NKAnima
+			 */
 			float32 NkRtTwistReweight(uint32 *joints, float32 *weights, uint32 influenceCount, uint32 boneJoint, float32 s,
 									  const NkRtTwistChain &chain, const uint32 *stationJoint) noexcept;
 

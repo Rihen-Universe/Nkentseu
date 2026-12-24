@@ -27,6 +27,13 @@
 //                le reprend dans sa propre transformation (TakeRelocation).
 // =============================================================================
 
+/**
+ * @file NkRagdollBlend.h
+ * @brief La bascule animation et ragdoll avec fondu, puis le relèvement : un ragdoll léger à particules, et sa
+ *        machine à états.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Physics/NkPoseMass.h"
 #include "NKAnima/Realtime/NkRtGround.h"
 #include "NKAnima/Realtime/NkRtRig.h"
@@ -35,6 +42,10 @@ namespace nkentseu {
 	namespace anim {
 		namespace rt {
 
+			/**
+			 * @brief Les réglages du ragdoll léger.
+			 * @ingroup NKAnima
+			 */
 			struct NkRagdollSettings {
 					float32 gravity = -9.81f;
 					float32 substep = 1.f / 120.f;
@@ -47,38 +58,96 @@ namespace nkentseu {
 					float32 settleSpeed = 0.12f;   ///< sous cette vitesse (m/s), le corps « repose »
 			};
 
+			/**
+			 * @brief Un ragdoll léger, propre à NKAnima (aucune dépendance à la physique du monde) : une particule par joint,
+			 *        des contraintes de distance, la gravité, le sol de l'hôte, le frottement.
+			 * Dynamique à positions (Verlet) en sous-pas fixes : stable, bon marché, déterministe. Les rotations des os se
+			 * relisent sur les particules : chaque os tourne de la rotation minimale qui porte sa direction de départ sur sa
+			 * direction courante, après la rotation de son parent ; le bassin et la poitrine lisent un repère complet.
+			 * @ingroup NKAnima
+			 */
 			class NkPoseRagdoll {
 				public:
+					/**
+					 * @brief Pose le squelette, sa pose de repos monde et ses masses, et construit les contraintes.
+					 * @param rig Le squelette ; gardé par adresse, il doit vivre plus longtemps que l'instance.
+					 * @param bindWorld La pose de repos monde, une matrice par joint (copiée).
+					 * @param mass Optionnel (nullptr) : le modèle de masse ; sans lui, les masses sont égales.
+					 * @return false si le squelette est vide ou `bindWorld` nul.
+					 */
 					bool Setup(const NkRtRig &rig, const math::NkMat4f *bindWorld, const NkPoseMass *mass = nullptr);
-					/// Demarre depuis la pose `now` ; la vitesse vient de `prev` (il y a `dtPrev`).
+					/**
+					 * @brief Démarre depuis une pose ; la vitesse vient de la pose précédente.
+					 * @param now La pose de départ, dans le monde.
+					 * @param prev La pose précédente, dans le monde.
+					 * @param dtPrev Le temps entre `prev` et `now`, en secondes.
+					 */
 					void Start(const math::NkMat4f *now, const math::NkMat4f *prev, float32 dtPrev);
-					/// Un changement de vitesse sur un joint (a moitie sur ses voisins).
+					/**
+					 * @brief Un changement de vitesse sur un joint, à moitié sur ses voisins.
+					 * @param joint L'indice du joint.
+					 * @param deltaVelocity Le changement de vitesse, en m/s, dans le monde.
+					 */
 					void ApplyImpulse(uint32 joint, const NkVec3f &deltaVelocity);
+					/**
+					 * @brief Avance la simulation, en sous-pas d'au plus `settings.substep`.
+					 * @param dt Le pas de temps, en secondes.
+					 * @param ground Le sol de l'hôte.
+					 */
 					void Step(float32 dt, const NkRtGround &ground);
-					/// La pose du ragdoll (monde).
+					/**
+					 * @brief La pose du ragdoll, dans le monde.
+					 * @param worldOut Reçoit une matrice par joint.
+					 */
 					void ReadPose(math::NkMat4f *worldOut) const;
 
 					NkRagdollSettings settings;
+					/**
+					 * @brief La plus grande vitesse de particule au dernier pas.
+					 * @return La vitesse, en m/s.
+					 */
 					[[nodiscard]] float32 MaxSpeed() const noexcept {
 						return mMaxSpeed;
 					}
+					/**
+					 * @brief Le temps passé sous la vitesse de repos (`settings.settleSpeed`).
+					 * @return Le temps, en secondes.
+					 */
 					[[nodiscard]] float32 RestTime() const noexcept {
 						return mRestTime;
 					}
+					/**
+					 * @brief Setup a-t-il réussi ?
+					 * @return true si un squelette est posé.
+					 */
 					[[nodiscard]] bool Ready() const noexcept {
 						return mRig != nullptr;
 					}
-					/// La position de la particule `j` (le joint `j`).
+					/**
+					 * @brief La position de la particule d'un joint.
+					 * @param j L'indice du joint (non vérifié).
+					 * @return La position, dans le monde.
+					 */
 					[[nodiscard]] NkVec3f Particle(uint32 j) const {
 						return mX[j];
 					}
-					/// Le pire ecart relatif des os rigides (0 : longueurs exactes).
+					/**
+					 * @brief Le pire écart relatif des os rigides.
+					 * @return L'écart relatif ; 0 pour des longueurs exactes.
+					 */
 					[[nodiscard]] float32 MaxBoneStretch() const;
-					/// L'avant du corps au repos (des chevilles vers les orteils, sinon +Z).
+					/**
+					 * @brief L'avant du corps au repos : des chevilles vers les orteils, sinon +Z.
+					 * @return La direction, unitaire, dans le monde.
+					 */
 					[[nodiscard]] NkVec3f BindForward() const noexcept {
 						return mForward0;
 					}
-					/// La rotation de chaque os depuis le depart (relue a ReadPose).
+					/**
+					 * @brief La rotation d'un os depuis le départ, relue à ReadPose.
+					 * @param j L'indice du joint (non vérifié).
+					 * @return La rotation, dans le monde.
+					 */
 					[[nodiscard]] NkRtQuat DeltaRotation(uint32 j) const {
 						return mDelta[j];
 					}
@@ -112,8 +181,16 @@ namespace nkentseu {
 					float32 mMaxSpeed = 0.f, mRestTime = 0.f;
 			};
 
+			/**
+			 * @brief La phase de la bascule : animé, chute (fondu vers le ragdoll), ragdoll, relèvement.
+			 * @ingroup NKAnima
+			 */
 			enum class NkRagdollPhase : uint8 { NK_RagdollPhase_Animated = 0, NK_RagdollPhase_Falling, NK_RagdollPhase_Ragdoll, NK_RagdollPhase_Getting_Up };
 
+			/**
+			 * @brief Les durées de la bascule et du relèvement.
+			 * @ingroup NKAnima
+			 */
 			struct NkRagdollBlendSettings {
 					float32 fadeIn = 0.10f;		   ///< s : de l'animation au ragdoll
 					float32 getUpDelay = 0.5f;	   ///< s immobile avant de se relever
@@ -121,45 +198,100 @@ namespace nkentseu {
 					bool autoGetUp = true;
 			};
 
+			/**
+			 * @brief La machine à états de la bascule entre l'animation et le ragdoll.
+			 * Animé, puis au choc la chute : le ragdoll part de la pose animée courante avec sa vitesse, aucun saut de pose,
+			 * et le fondu monte de 0 à 1 en `fadeIn`. Ragdoll : la physique seule ; immobile pendant `getUpDelay`, le
+			 * relèvement commence. Relèvement : de la pose figée du ragdoll vers l'animation de relèvement que l'hôte joue
+			 * (ventre ou dos, FaceUp), recalée au sol sous le bassin du ragdoll. Le recalage reste appliqué ensuite
+			 * (Relocation) jusqu'à ce que l'hôte le reprenne (TakeRelocation).
+			 * @ingroup NKAnima
+			 */
 			class NkRagdollBlend {
 				public:
+					/**
+					 * @brief Pose le squelette, sa pose de repos monde et ses masses.
+					 * @param rig Le squelette ; gardé par adresse, il doit vivre plus longtemps que l'instance.
+					 * @param bindWorld La pose de repos monde, une matrice par joint (copiée).
+					 * @param mass Optionnel (nullptr) : le modèle de masse.
+					 * @return false si le squelette est vide ou `bindWorld` nul.
+					 */
 					bool Setup(const NkRtRig &rig, const math::NkMat4f *bindWorld, const NkPoseMass *mass = nullptr);
-					/// LE CHOC : le ragdoll part de `now` (la derniere pose montree), a la
-					/// vitesse tiree de `prev`, et recoit `deltaVelocity` sur `joint`.
+					/**
+					 * @brief Le choc : le ragdoll part de la dernière pose montrée, à la vitesse tirée de la précédente, et reçoit
+					 *        un changement de vitesse sur un joint.
+					 * @param now La dernière pose montrée, dans le monde.
+					 * @param prev La pose précédente, dans le monde.
+					 * @param dtPrev Le temps entre `prev` et `now`, en secondes.
+					 * @param joint L'indice du joint frappé.
+					 * @param deltaVelocity Le changement de vitesse, en m/s, dans le monde.
+					 */
 					void Trigger(const math::NkMat4f *now, const math::NkMat4f *prev, float32 dtPrev, uint32 joint,
 								 const NkVec3f &deltaVelocity);
-					/// Le relevement, tout de suite (sinon automatique apres `getUpDelay`).
+					/**
+					 * @brief Le relevement, tout de suite (sinon automatique apres `getUpDelay`).
+					 */
 					void StartGetUp();
-					/// Une image : `world` = la pose animee (deja recalee par Relocation() si
-					/// l'hote ne l'a pas reprise) ; sortie : la pose finale, en place.
+					/**
+					 * @brief Calcule une image.
+					 * @param rig Le squelette.
+					 * @param world En entrée, la pose animée (déjà recalée par Relocation si l'hôte ne l'a pas reprise) ; en sortie,
+					 *              la pose finale, en place.
+					 * @param dt Le pas de temps, en secondes.
+					 * @param ground Le sol de l'hôte.
+					 */
 					void Update(const NkRtRig &rig, math::NkMat4f *world, float32 dt, const NkRtGround &ground);
 
 					NkPoseRagdoll ragdoll;
 					NkRagdollBlendSettings settings;
 
+					/**
+					 * @brief La phase courante.
+					 * @return La phase.
+					 */
 					[[nodiscard]] NkRagdollPhase Phase() const noexcept {
 						return mPhase;
 					}
+					/**
+					 * @brief Le poids du ragdoll dans la pose finale.
+					 * @return Le fondu, de 0 (l'animation) à 1 (le ragdoll).
+					 */
 					[[nodiscard]] float32 Blend() const noexcept {
 						return mBlend;
 					}
+					/**
+					 * @brief Le temps passé dans la phase courante.
+					 * @return Le temps, en secondes.
+					 */
 					[[nodiscard]] float32 PhaseTime() const noexcept {
 						return mTime;
 					}
-					/// Couche sur le dos (vrai) ou sur le ventre (faux), au debut du relevement.
+					/**
+					 * @brief Couché sur le dos ou sur le ventre, au début du relèvement.
+					 * @return true sur le dos, false sur le ventre.
+					 */
 					[[nodiscard]] bool FaceUp() const noexcept {
 						return mFaceUp;
 					}
-					/// Le recalage du personnage (espace de l'animation -> monde) depuis le
-					/// dernier relevement ; identite sinon.
+					/**
+					 * @brief Le recalage du personnage (de l'espace de l'animation au monde) depuis le dernier relèvement.
+					 * @return La matrice, possédée par l'instance ; l'identité sans recalage.
+					 */
 					[[nodiscard]] const math::NkMat4f &Relocation() const noexcept {
 						return mReloc;
 					}
+					/**
+					 * @brief Un recalage attend-il d'être repris par l'hôte ?
+					 * @return true si Relocation n'est pas l'identité.
+					 */
 					[[nodiscard]] bool RelocationActive() const noexcept {
 						return mRelocActive;
 					}
-					/// L'hote reprend le recalage dans sa transformation : il est rendu et
-					/// remis a l'identite. Faux s'il n'y en avait pas.
+					/**
+					 * @brief L'hôte reprend le recalage dans sa propre transformation : il est rendu, puis remis à l'identité.
+					 * @param out Reçoit le recalage.
+					 * @return false s'il n'y en avait pas.
+					 */
 					bool TakeRelocation(math::NkMat4f &out);
 
 				private:

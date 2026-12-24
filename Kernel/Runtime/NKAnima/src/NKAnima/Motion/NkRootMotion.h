@@ -1,5 +1,12 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRootMotion.h
+ * @brief Le mouvement de la racine d'un clip : l'extraire (translation et lacet autour du haut), le cumuler entre
+ *        deux temps de lecture, et jouer la pose sur place.
+ * @ingroup NKAnima
+ */
+
 // =============================================================================
 // Motion/NkRootMotion.h : LE MOUVEMENT DE LA RACINE (« root motion ») d'un clip
 // (14/10/2026).
@@ -42,6 +49,12 @@ namespace nkentseu {
 	namespace anim {
 
 		// ── Les MUTATIONS des bancs (le negatif dans le meme binaire) ─────────────
+		/**
+		 * @brief Les mutations des bancs : un défaut volontaire, allumé dans le même binaire, que le banc doit voir (le
+		 *        négatif).
+		 * Hors des bancs, la valeur reste NK_RootMotionMutation_None.
+		 * @ingroup NKAnima
+		 */
 		enum NkRootMotionMutation : uint32 {
 			NK_RootMotionMutation_None = 0u,
 			NK_RootMotionMutation_No_Wrap = 1u << 0,	 ///< boucle : les cycles ne sont pas composes (temps replies, difference brute)
@@ -49,9 +62,24 @@ namespace nkentseu {
 			NK_RootMotionMutation_Strip_Off = 1u << 2,	 ///< la pose sur place garde le mouvement de la racine
 			NK_RootMotionMutation_Yaw_Wrapped = 1u << 3, ///< le lacet n'est pas cumule de cle en cle (il se replie a +-180 degres)
 		};
+		/**
+		 * @brief Allume des mutations (bancs seulement) pour tout le processus.
+		 * @param bits Une combinaison de NkRootMotionMutation ; 0 les éteint toutes.
+		 * @note État global, sans verrou : à poser avant de lancer les fils qui lisent le mouvement de la racine.
+		 * @ingroup NKAnima
+		 */
 		void NkRootMotionSetMutations(uint32 bits) noexcept;
+		/**
+		 * @brief Les mutations allumées.
+		 * @return La combinaison de NkRootMotionMutation en vigueur (0 hors des bancs).
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] uint32 NkRootMotionMutations() noexcept;
 
+		/**
+		 * @brief Ce que le mouvement de la racine extrait du clip : l'os, le plan, le lacet.
+		 * @ingroup NKAnima
+		 */
 		struct NkRootMotionSettings {
 				int32 bone = -1;		   ///< l'os qui porte le mouvement ; -1 : la premiere racine du clip
 				bool horizontal = true;	   ///< le deplacement dans le plan du sol
@@ -60,38 +88,86 @@ namespace nkentseu {
 				NkVec3f up = {0.f, 1.f, 0.f};
 		};
 
-		/// Une transformation rigide autour du haut : x -> R(yaw) x + translation.
+		/**
+		 * @brief Une transformation rigide autour du haut : x -> R(yaw) x + translation.
+		 */
 		struct NkRootMotionDelta {
 				NkVec3f translation = {0.f, 0.f, 0.f};
 				float32 yaw = 0.f; ///< radians, sens direct autour du haut
 		};
 
-		/// L'os qui porte le mouvement (reglage, sinon la premiere racine), ou -1 si le
-		/// clip n'a pas de piste pour lui.
+		/**
+		 * @brief L'os qui porte le mouvement : celui du réglage, sinon la première racine du clip.
+		 * @param clip Le clip.
+		 * @param settings Les réglages.
+		 * @return L'indice de l'os, ou -1 si le clip n'a pas de piste pour lui.
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] int32 NkRootMotionBone(const NkAnimationClip &clip, const NkRootMotionSettings &settings);
 
-		/// M(t) : le mouvement de la racine a l'instant t du clip (borne a [0, duree])
-		/// depuis t = 0. Faux si le clip n'a pas de racine animee.
+		/**
+		 * @brief M(t) : le mouvement de la racine à l'instant t du clip, depuis t = 0.
+		 * @param clip Le clip.
+		 * @param t L'instant, en secondes, borné à [0, durée].
+		 * @param settings Les réglages.
+		 * @param out Reçoit le mouvement.
+		 * @return false si le clip n'a pas de racine animée.
+		 * @ingroup NKAnima
+		 */
 		bool NkRootMotionAt(const NkAnimationClip &clip, float32 t, const NkRootMotionSettings &settings, NkRootMotionDelta &out);
 
-		/// LE DEPLACEMENT entre deux temps de LECTURE (`elapsed`, non replies : ils
-		/// croissent avec le temps joue), dans le repere du personnage a `elapsed0`. Un
-		/// clip qui boucle compose ses cycles ; un clip qui ne boucle pas s'arrete a ses
-		/// bornes. `elapsed1 < elapsed0` (lecture a rebours) rend l'inverse.
+		/**
+		 * @brief Le déplacement entre deux temps de lecture, dans le repère du personnage à `elapsed0`.
+		 * Un clip qui boucle compose ses cycles ; un clip qui ne boucle pas s'arrête à ses bornes.
+		 * @param clip Le clip.
+		 * @param elapsed0 Le temps de lecture de départ, en secondes, non replié (il croît avec le temps joué).
+		 * @param elapsed1 Le temps de lecture d'arrivée, en secondes ; plus petit que `elapsed0` (lecture à rebours), le
+		 *                 résultat est l'inverse.
+		 * @param settings Les réglages.
+		 * @return Le déplacement.
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] NkRootMotionDelta NkRootMotionBetween(const NkAnimationClip &clip, float32 elapsed0, float32 elapsed1,
 															const NkRootMotionSettings &settings);
 
-		/// a puis b (b dit dans le repere d'arrivee de a).
+		/**
+		 * @brief La composition : `a` puis `b`, `b` étant dit dans le repère d'arrivée de `a`.
+		 * @param a Le premier déplacement.
+		 * @param b Le second déplacement.
+		 * @param up L'axe du haut, unitaire.
+		 * @return Le déplacement composé.
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] NkRootMotionDelta NkRootMotionCompose(const NkRootMotionDelta &a, const NkRootMotionDelta &b, const NkVec3f &up);
-		/// L'inverse : Compose(d, Inverse(d)) = identite.
+		/**
+		 * @brief L'inverse : Compose(d, Inverse(d)) est l'identité.
+		 * @param d Le déplacement.
+		 * @param up L'axe du haut, unitaire.
+		 * @return Le déplacement inverse.
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] NkRootMotionDelta NkRootMotionInverse(const NkRootMotionDelta &d, const NkVec3f &up);
 
-		/// Fait avancer un personnage (position et lacet du MONDE) du deplacement `d`.
+		/**
+		 * @brief Fait avancer un personnage (position et lacet du monde) d'un déplacement.
+		 * @param d Le déplacement, dans le repère du personnage.
+		 * @param up L'axe du haut, unitaire.
+		 * @param position La position du personnage, dans le monde ; modifiée en place.
+		 * @param yaw Le lacet du personnage, en radians ; modifié en place.
+		 * @ingroup NKAnima
+		 */
 		void NkRootMotionApply(const NkRootMotionDelta &d, const NkVec3f &up, NkVec3f &position, float32 &yaw);
 
-		/// LA POSE SUR PLACE : `rootTransform` (la transformation de l'os racine a
-		/// l'instant t, celle que le clip donne) devient M(t)^-1 o rootTransform. Faux si
-		/// le clip n'a pas de racine animee (rootTransform intact).
+		/**
+		 * @brief La pose sur place : la transformation de l'os racine devient M(t)^-1 o rootTransform.
+		 * @param clip Le clip.
+		 * @param t L'instant du clip, en secondes.
+		 * @param settings Les réglages.
+		 * @param rootTransform La transformation de l'os racine à l'instant t, telle que le clip la donne ; modifiée en
+		 *                      place.
+		 * @return false si le clip n'a pas de racine animée (rootTransform intact).
+		 * @ingroup NKAnima
+		 */
 		bool NkRootMotionStrip(const NkAnimationClip &clip, float32 t, const NkRootMotionSettings &settings, NkMat4f &rootTransform);
 
 	} // namespace anim

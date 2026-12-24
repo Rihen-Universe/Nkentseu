@@ -5,4 +5,11 @@
 
 #pragma once
 
+/**
+ * @file NkRythmeEpaule.h
+ * @brief L'ancien nom de Rig/NkShoulderRhythm.h : un renvoi qui inclut le nouveau, gardé pendant la transition vers
+ *        les noms anglais ; inclure le nouveau nom.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Rig/NkShoulderRhythm.h"

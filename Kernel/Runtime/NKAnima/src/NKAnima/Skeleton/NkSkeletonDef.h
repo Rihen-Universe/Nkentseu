@@ -1,5 +1,12 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkSkeletonDef.h
+ * @brief La définition partagée d'un squelette (os, parents, pose de repos) et LA conversion de pose locale vers
+ *        monde.
+ * @ingroup NKAnima
+ */
+
 // Skeleton/ — LA structure de squelette du moteur (topologie + repos, monde) ; tout le reste la reference par index.
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/NkSkeletonDef.h
@@ -38,9 +45,16 @@
 namespace nkentseu {
 	namespace anim {
 
-		// La DEFINITION d'un os — invariante entre toutes les instances.
-		// ⚠️ Aucune pose ici : c'est elle qui rendait le partage impossible.
+		/**
+		 * @brief La définition d'un os, invariante entre toutes les instances : nom, parent, pose de repos monde et son
+		 *        inverse.
+		 * Aucune pose ici : c'est elle qui rendait le partage impossible.
+		 * @ingroup NKAnima
+		 */
 		struct NkBoneDef {
+				/**
+				 * @brief La taille du tampon du nom d'un os, zéro final compris : un nom garde au plus 63 caractères.
+				 */
 				static constexpr uint32 kMaxBoneNameLen = 64u;
 				char name[kMaxBoneNameLen] = {};
 				int32 parent = -1;										   // index du parent (-1 = racine)
@@ -52,15 +66,22 @@ namespace nkentseu {
 		// modifier apres creation modifierait TOUTES les instances — c'est le
 		// contrat d'un USkeleton, on ne le cache pas.
 		// ── LA conversion pose locale -> monde (2026-09-04), en UN endroit ──────
-		// world[j] = world[parent(j)] * local[j], dans l'ordre `topo` (parent avant
-		// enfant). Six boucles la redisaient (clip, retarget, IK de Noge, editeur
-		// x3) ; elles appellent ceci. Deux boutons, pour l'edition :
-		//   skip[j]     : le monde de j est deja fixe (chaine IK, joint saisi) --
-		//                 on ne le recalcule pas, ses enfants en heritent ;
-		//   rootsFixed  : les racines gardent le monde deja present dans `world`
-		//                 (l'editeur pose la racine lui-meme) au lieu de local[j].
-		// `topo` nul ou vide : ordre d'index, en supposant parent avant enfant --
-		// la convention des exporteurs, et l'ancien comportement de l'IK.
+		/**
+		 * @brief La conversion pose locale vers monde, en un seul endroit : world[j] = world[parent(j)] * local[j], dans
+		 *        l'ordre `topo` (parent avant enfant).
+		 * Le clip, le reciblage, l'IK et l'éditeur l'appellent tous.
+		 * @param topo L'ordre des joints ; nullptr pour l'ordre des indices, en supposant parent avant enfant (la
+		 *             convention des exporteurs).
+		 * @param n Le nombre de joints.
+		 * @param parentOf La fonction qui rend le parent d'un joint (-1 pour une racine).
+		 * @param local La pose locale, `n` matrices.
+		 * @param world La pose monde, `n` matrices ; écrite.
+		 * @param skip Optionnel (nullptr) : skip[j] vrai si le monde de j est déjà fixé (chaîne IK, joint saisi) ; il n'est
+		 *             pas recalculé, ses enfants en héritent.
+		 * @param rootsFixed true : les racines gardent le monde déjà présent dans `world` (l'éditeur pose la racine
+		 *                   lui-même) au lieu de local[j].
+		 * @ingroup NKAnima
+		 */
 		template <class ParentOf>
 		inline void NkForwardKinematicsCore(const uint32 *topo, uint32 n, ParentOf parentOf,
 											const math::NkMat4f *local, math::NkMat4f *world,
@@ -76,8 +97,18 @@ namespace nkentseu {
 					world[j] = local[j];
 			}
 		}
-		// Forme « tableaux bruts » : pour les topologies que possede un clip ou un
-		// editeur (jointParent / jointTopo), sans NkSkeletonDef sous la main.
+		/**
+		 * @brief La conversion pose locale vers monde, sur des tableaux bruts : pour les topologies que possède un clip ou
+		 *        un éditeur, sans NkSkeletonDef sous la main.
+		 * @param parent Le parent de chaque joint (-1 pour une racine).
+		 * @param topo L'ordre des joints ; nullptr pour l'ordre des indices.
+		 * @param n Le nombre de joints.
+		 * @param local La pose locale, `n` matrices.
+		 * @param world La pose monde, `n` matrices ; écrite.
+		 * @param skip Optionnel (nullptr) : les joints dont le monde est déjà fixé.
+		 * @param rootsFixed true : les racines gardent le monde déjà présent dans `world`.
+		 * @ingroup NKAnima
+		 */
 		inline void NkForwardKinematics(const int32 *parent, const uint32 *topo, uint32 n,
 										const math::NkMat4f *local, math::NkMat4f *world,
 										const bool *skip = nullptr, bool rootsFixed = false) {
@@ -85,15 +116,29 @@ namespace nkentseu {
 									rootsFixed);
 		}
 
+		/**
+		 * @brief Le squelette partagé : l'actif que les instances référencent par NkSharedPtr.
+		 * Le modifier après création modifie toutes les instances : c'est le contrat, il n'est pas caché.
+		 * @ingroup NKAnima
+		 */
 		struct NkSkeletonDef {
 				NkVector<NkBoneDef> bones; // dimensionne au reel, aucun plafond
 				NkVector<uint32> topo;	   // ordre topologique (parent avant enfant), cf. BuildTopo
 				char path[256] = {};	   // provenance (ex-skeletonPath)
 
+				/**
+				 * @brief Le nombre d'os.
+				 * @return La taille de `bones`.
+				 */
 				[[nodiscard]] uint32 Count() const noexcept {
 					return (uint32)bones.Size();
 				}
 
+				/**
+				 * @brief L'os d'un nom (comparaison exacte, casse comprise).
+				 * @param name Le nom cherché.
+				 * @return L'indice de l'os, ou -1.
+				 */
 				[[nodiscard]] int32 FindBone(const char *name) const noexcept {
 					for (uint32 i = 0; i < Count(); ++i)
 						if (std::strcmp(bones[(NkVector<NkBoneDef>::SizeType)i].name, name) == 0)
@@ -101,8 +146,14 @@ namespace nkentseu {
 					return -1;
 				}
 
-				// Pose locale (une NkMat4f par joint, Count() entrees) -> monde. Voir
-				// NkForwardKinematics ; `topo` vide -> ordre d'index.
+				/**
+				 * @brief La pose locale vers le monde, par NkForwardKinematicsCore ; `topo` absent ou de mauvaise taille donne
+				 *        l'ordre des indices.
+				 * @param local La pose locale, Count() matrices.
+				 * @param world La pose monde, Count() matrices ; écrite.
+				 * @param skip Optionnel (nullptr) : les joints dont le monde est déjà fixé.
+				 * @param rootsFixed true : les racines gardent le monde déjà présent dans `world`.
+				 */
 				void LocalToWorld(const math::NkMat4f *local, math::NkMat4f *world, const bool *skip = nullptr,
 								  bool rootsFixed = false) const {
 					const uint32 n = Count();
@@ -110,20 +161,38 @@ namespace nkentseu {
 					NkForwardKinematicsCore(order, n, [this](uint32 j) { return Parent(j); }, local, world, skip,
 											rootsFixed);
 				}
+				/**
+				 * @brief Le parent d'un os.
+				 * @param j L'indice de l'os.
+				 * @return L'indice du parent ; -1 pour une racine ou hors bornes.
+				 */
 				[[nodiscard]] int32 Parent(uint32 j) const noexcept {
 					return j < Count() ? bones[(NkVector<NkBoneDef>::SizeType)j].parent : -1;
 				}
 
 				// ── Pose de repos ─────────────────────────────────────────────
-				// MONDE : stocke, donc une lecture. Plus de FK par joint.
+				/**
+				 * @brief La pose de repos monde d'un os : stockée, donc une simple lecture.
+				 * @param j L'indice de l'os.
+				 * @return La matrice ; l'identité hors bornes.
+				 */
 				[[nodiscard]] math::NkMat4f BindWorld(uint32 j) const noexcept {
 					return j < Count() ? bones[(NkVector<NkBoneDef>::SizeType)j].bindPose : math::NkMat4f::Identity();
 				}
+				/**
+				 * @brief La position de repos monde d'un os.
+				 * @param j L'indice de l'os.
+				 * @return La position ; l'origine hors bornes.
+				 */
 				[[nodiscard]] math::NkVec3f BindWorldPos(uint32 j) const noexcept {
 					return BindWorld(j) * math::NkVec3f{0.f, 0.f, 0.f};
 				}
-				// LOCAL : DERIVE, jamais stocke.  local = inverse(monde(parent)) * monde(j)
-				// Pour une racine, local == monde.
+				/**
+				 * @brief La pose de repos locale d'un os : dérivée, jamais stockée (local = inverse(monde(parent)) * monde(j) ;
+				 *        pour une racine, local = monde).
+				 * @param j L'indice de l'os.
+				 * @return La matrice ; l'identité hors bornes.
+				 */
 				[[nodiscard]] math::NkMat4f BindLocal(uint32 j) const noexcept {
 					if (j >= Count())
 						return math::NkMat4f::Identity();
@@ -133,9 +202,11 @@ namespace nkentseu {
 					return bones[(NkVector<NkBoneDef>::SizeType)b.parent].inverseBindPose * b.bindPose;
 				}
 
-				// Hauteur de la pose de repos = amplitude verticale entre le joint le
-				// plus bas et le plus haut. Ne suppose AUCUNE convention de nommage :
-				// marche sur un quadrupede, un bras robotise ou un personnage.
+				/**
+				 * @brief La hauteur de la pose de repos : l'écart vertical entre le joint le plus bas et le plus haut.
+				 * Ne suppose aucune convention de nommage : marche sur un quadrupède, un bras robotisé ou un personnage.
+				 * @return La hauteur, dans l'unité du squelette ; 0 sans os.
+				 */
 				[[nodiscard]] float32 BindHeight() const noexcept {
 					const uint32 n = Count();
 					if (n == 0)
@@ -152,7 +223,10 @@ namespace nkentseu {
 					return (h > 0.f) ? h : 0.f;
 				}
 
-				// Vecteur des parents (le format que NkAnimationClip::jointParent porte).
+				/**
+				 * @brief Le vecteur des parents, au format que porte NkAnimationClip::jointParent.
+				 * @return Un parent par os (copie).
+				 */
 				[[nodiscard]] NkVector<int32> ParentVector() const {
 					NkVector<int32> out;
 					out.Resize((NkVector<int32>::SizeType)Count());
@@ -161,10 +235,11 @@ namespace nkentseu {
 					return out;
 				}
 
-				// Construit `topo` depuis les parents (parents avant enfants). Renvoie
-				// false si le graphe a un CYCLE — auquel cas toute FK boucherait a
-				// l'infini. C'est le seul filet que l'ancienne structure apportait ;
-				// on ne le perd pas.
+				/**
+				 * @brief Construit `topo` depuis les parents (parents avant enfants).
+				 * C'est le seul filet contre une hiérarchie cyclique, où toute FK bouclerait à l'infini.
+				 * @return false si le graphe a un cycle.
+				 */
 				bool BuildTopo() {
 					const uint32 n = Count();
 					topo.Clear();
@@ -194,11 +269,17 @@ namespace nkentseu {
 				}
 
 				// ── LA CONVERSION, A L'IMPORT, UNE FOIS ───────────────────────
-				// Un importateur qui ne connait que des transforms LOCAUX de repos
-				// (relatifs au parent) construit l'actif ici : FK une seule fois,
-				// monde et inverse-monde remplis, topo construit. Renvoie false si la
-				// hierarchie a un cycle (aucun actif n'est alors produit a moitie).
-				// Les noms sont copies (tronques a kMaxBoneNameLen-1).
+				/**
+				 * @brief Construit l'actif à l'import, une fois, depuis des transformations locales de repos : FK, monde et
+				 *        inverse monde remplis, `topo` construit.
+				 * @param parents Le parent de chaque os (-1 pour une racine).
+				 * @param localBind La pose de repos locale de chaque os.
+				 * @param names Le nom de chaque os (copié, tronqué à kMaxBoneNameLen - 1 caractères) ; peut être plus court que
+				 *              `parents`.
+				 * @param out Reçoit l'actif (remplacé).
+				 * @return false si les tailles diffèrent ou si la hiérarchie a un cycle (aucun actif n'est alors produit à
+				 *         moitié).
+				 */
 				static bool FromLocalBind(const NkVector<int32> &parents, const NkVector<math::NkMat4f> &localBind,
 										  const NkVector<const char *> &names, NkSkeletonDef &out) {
 					const uint32 n = (uint32)parents.Size();

@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkAnimRetarget.h
+ * @brief Le reciblage : une pose ou un clip d'un squelette joué sur un autre, par une table d'appariement des joints.
+ * @ingroup NKAnima
+ */
+
 // Retarget/ — rejouer un clip d'un squelette sur un autre ; consomme Skeleton/, n'en redefinit rien.
 // -----------------------------------------------------------------------------
 // @File    NkAnimRetarget.h
@@ -71,16 +77,28 @@
 namespace nkentseu {
 	namespace anim {
 
-		// Table d'appariement : pour chaque joint CIBLE, l'indice du joint SOURCE
-		// (-1 = non apparie). Orientee cible parce que c'est la cible qu'on remplit :
-		// tout joint cible doit recevoir une valeur, meme quand il n'a pas de source.
+		/**
+		 * @brief La table d'appariement : pour chaque joint cible, l'indice du joint source (-1 : non apparié).
+		 * Orientée cible parce que c'est la cible qu'on remplit : tout joint cible doit recevoir une valeur, même sans
+		 * source.
+		 * @ingroup NKAnima
+		 */
 		struct NkRetargetMap {
 				NkVector<int32> targetToSource;
 
+				/**
+				 * @brief La table couvre-t-elle le squelette cible ?
+				 * @param targetCount Le nombre de joints de la cible.
+				 * @return true si la table a exactement une entrée par joint cible.
+				 */
 				bool Valid(uint32 targetCount) const {
 					return (uint32)targetToSource.Size() == targetCount;
 				}
 
+				/**
+				 * @brief Le nombre de joints cibles appariés.
+				 * @return Le nombre d'entrées positives ou nulles.
+				 */
 				uint32 MappedCount() const {
 					uint32 n = 0;
 					for (uint32 i = 0; i < (uint32)targetToSource.Size(); ++i)
@@ -90,6 +108,10 @@ namespace nkentseu {
 				}
 		};
 
+		/**
+		 * @brief Les réglages du reciblage.
+		 * @ingroup NKAnima
+		 */
 		struct NkRetargetParams {
 				// Met la translation de la RACINE a l'echelle du rapport de taille des
 				// deux squelettes. Desactivable pour un mouvement sur place (idle), ou
@@ -104,46 +126,77 @@ namespace nkentseu {
 				bool transferBoneTranslation = false;
 		};
 
+		/**
+		 * @brief Le reciblage de poses et de clips entre deux squelettes (fonctions statiques, sans état).
+		 * @ingroup NKAnima
+		 */
 		class NkAnimRetarget {
 			public:
 				// ── APPARIEMENT PAR NOM ─────────────────────────────────────────────
-				// Compare les noms NORMALISES : minuscules, sans espaces, sans tirets ni
-				// soulignes, et sans prefixe de rig (tout ce qui precede le dernier ':',
-				// ce qui absorbe « mixamorig:Hips » -> « hips »). Sans cette
-				// normalisation, deux rigs decrivant le meme squelette n'apparient rien.
-				// Renvoie le nombre de joints apparies.
+				/**
+				 * @brief Apparie les joints par leur nom normalisé (voir NormalizeJointName).
+				 * Sans cette normalisation, deux rigs qui décrivent le même squelette n'apparient rien.
+				 * @param src Le squelette source.
+				 * @param dst Le squelette cible.
+				 * @param out Reçoit la table, une entrée par joint de `dst`.
+				 * @return Le nombre de joints appariés.
+				 */
 				static uint32 BuildMapByName(const NkSkeletonDef &src, const NkSkeletonDef &dst, NkRetargetMap &out);
 
-				// Normalisation exposee : l'interface l'utilisera pour montrer POURQUOI
-				// deux noms s'apparient (ou pas), au lieu de laisser l'utilisateur
-				// deviner.
+				/**
+				 * @brief Le nom normalisé d'un joint : minuscules, sans espaces, sans tirets ni soulignés, et sans préfixe de rig
+				 *        (tout ce qui précède le dernier ':', donc « prefixe:Hips » devient « hips »).
+				 * Exposée pour que l'interface montre pourquoi deux noms s'apparient, ou pas.
+				 * @param raw Le nom brut.
+				 * @return Le nom normalisé (nouvelle chaîne).
+				 */
 				static NkString NormalizeJointName(const NkString &raw);
 
 				// ── RECIBLAGE D'UNE POSE ────────────────────────────────────────────
-				// srcLocal : transforms LOCAUX du squelette source a un instant donne.
-				// outLocal : dimensionne a dst.Count(), rempli pour TOUS les joints —
-				//            les non apparies recoivent leur pose de REPOS.
-				// Renvoie false si les tailles sont incoherentes.
+				/**
+				 * @brief Recible une pose.
+				 * @param src Le squelette source.
+				 * @param dst Le squelette cible.
+				 * @param map La table d'appariement, une entrée par joint de `dst`.
+				 * @param srcLocal Les transformations locales du squelette source à un instant donné.
+				 * @param outLocal Reçoit dst.Count() transformations locales, pour tous les joints : les non appariés reçoivent
+				 *                 leur pose de repos.
+				 * @param p Les réglages.
+				 * @return false si les tailles sont incohérentes.
+				 */
 				static bool RetargetPose(const NkSkeletonDef &src, const NkSkeletonDef &dst, const NkRetargetMap &map,
 										 const NkVector<NkMat4f> &srcLocal, NkVector<NkMat4f> &outLocal,
 										 const NkRetargetParams &p = NkRetargetParams{});
 
 				// ── RECIBLAGE D'UN CLIP ENTIER ──────────────────────────────────────
-				// Produit un clip joue sur `dst`. Le clip source DOIT etre en mode LOCAL
-				// (`skeletalLocal`) : un clip deja converti en matrices de skinning a
-				// perdu la hierarchie, on ne peut plus rien recibler a partir de lui.
-				// Les cles sont reprises telles quelles (memes temps) : le reciblage
-				// change la POSE, jamais le RYTHME.
+				/**
+				 * @brief Recible un clip entier : produit un clip joué sur `dst`.
+				 * Les clés sont reprises telles quelles (mêmes temps) : le reciblage change la pose, jamais le rythme.
+				 * @param srcClip Le clip source ; il doit être en mode local (`skeletalLocal`) : un clip déjà converti en
+				 *                matrices de peau a perdu la hiérarchie.
+				 * @param src Le squelette source.
+				 * @param dst Le squelette cible.
+				 * @param map La table d'appariement, une entrée par joint de `dst`.
+				 * @param outClip Reçoit le clip reciblé.
+				 * @param p Les réglages.
+				 * @return false si le clip source n'est pas local, si la cible est vide ou si la table ne la couvre pas.
+				 */
 				static bool RetargetClip(const NkAnimationClip &srcClip, const NkSkeletonDef &src,
 										 const NkSkeletonDef &dst, const NkRetargetMap &map, NkAnimationClip &outClip,
 										 const NkRetargetParams &p = NkRetargetParams{});
 
-				// Rapport de taille entre deux squelettes (hauteur de repos cible /
-				// source). 1 si l'une des deux est degeneree — plutot que de diviser par
-				// zero et d'expedier le personnage a l'infini.
+				/**
+				 * @brief Le rapport de taille entre deux squelettes : la hauteur de repos de la cible sur celle de la source.
+				 * @param src Le squelette source.
+				 * @param dst Le squelette cible.
+				 * @return Le rapport ; 1 si l'une des deux hauteurs est dégénérée (plutôt que de diviser par zéro).
+				 */
 				static float32 HeightRatio(const NkSkeletonDef &src, const NkSkeletonDef &dst);
 
-				// Auto-test headless (aucun GPU).
+				/**
+				 * @brief L'auto-test du reciblage, sans carte graphique.
+				 * @return true si tous les cas passent.
+				 */
 				static bool SelfTest();
 		};
 

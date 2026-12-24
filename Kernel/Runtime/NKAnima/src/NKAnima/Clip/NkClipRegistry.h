@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkClipRegistry.h
+ * @brief Le registre des clips : une poignée numérique stable par clip, pour qu'une piste désigne un clip sans en
+ *        posséder le pointeur.
+ * @ingroup NKAnima
+ */
+
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NKAnima/Clip/NkClipRegistry.h — rendre `clipHandle` honnête.
@@ -60,17 +67,27 @@
 namespace nkentseu {
 	namespace anim {
 
+		/**
+		 * @brief Le registre des clips : enregistre, résout et retire des poignées, sans jamais posséder ni détruire un
+		 *        clip.
+		 * Une poignée n'est jamais recyclée : une poignée retirée ne résout plus rien, et ne désigne jamais un voisin.
+		 * @ingroup NKAnima
+		 */
 		class NkClipRegistry {
 			public:
+				/**
+				 * @brief La poignée invalide (0) : jamais rendue pour un clip enregistré.
+				 */
 				static constexpr nk_uint64 kInvalid = 0ull;
 
-				// Enregistre un clip et rend sa poignée. Le registre NE PREND PAS
-				// la propriété : `clip` doit rester vivant tant qu'on veut le
-				// résoudre. Rend `kInvalid` si `clip` est nul.
-				//
-				// Enregistrer DEUX FOIS le même pointeur rend DEUX poignées
-				// différentes, volontairement : fusionner en silence ferait qu'un
-				// retrait invaliderait une poignée que l'appelant croit à lui.
+				/**
+				 * @brief Enregistre un clip et rend sa poignée.
+				 * Enregistrer deux fois le même pointeur rend deux poignées différentes, volontairement : un retrait n'invalide
+				 * jamais une poignée que l'appelant croit à lui.
+				 * @param clip Le clip ; le registre n'en prend pas la propriété, il doit rester vivant tant qu'on veut le
+				 *             résoudre.
+				 * @return La poignée (jamais 0) ; kInvalid (0) si `clip` est nul.
+				 */
 				nk_uint64 Register(const NkAnimationClip *clip) noexcept {
 					mRejection = "";
 					if (clip == nullptr) {
@@ -84,9 +101,12 @@ namespace nkentseu {
 					return e.handle;
 				}
 
-				// Résout une poignée. Rend `nullptr` si elle est inconnue, retirée
-				// ou nulle — JAMAIS un clip de substitution. La raison est lisible
-				// par `LastRejection()`.
+				/**
+				 * @brief Résout une poignée.
+				 * @param handle La poignée.
+				 * @return Le clip ; nullptr si la poignée est nulle, inconnue ou retirée, jamais un clip de substitution (la
+				 *         raison se lit par LastRejection()).
+				 */
 				const NkAnimationClip *Resolve(nk_uint64 handle) const noexcept {
 					mRejection = "";
 					if (handle == kInvalid) {
@@ -104,9 +124,11 @@ namespace nkentseu {
 					return nullptr;
 				}
 
-				// Retire une entrée. Le numéro n'est PAS recyclé : toute résolution
-				// ultérieure de cette poignée échouera, et n'ira jamais chercher un
-				// voisin.
+				/**
+				 * @brief Retire une entrée ; son numéro n'est pas recyclé.
+				 * @param handle La poignée à retirer.
+				 * @return true si la poignée était enregistrée ; false sinon (la raison se lit par LastRejection()).
+				 */
 				bool Unregister(nk_uint64 handle) noexcept {
 					mRejection = "";
 					for (uint32 i = 0; i < (uint32)mEntries.Size(); ++i) {
@@ -119,17 +141,27 @@ namespace nkentseu {
 					return false;
 				}
 
-				// Vide les désignations. Ne détruit AUCUN clip — le registre n'en a
-				// jamais possédé un seul. Le compteur ne redescend pas.
+				/**
+				 * @brief Vide les désignations, sans détruire aucun clip ; le compteur des poignées ne redescend pas.
+				 */
 				void Clear() noexcept {
 					mEntries.Clear();
 					mRejection = "";
 				}
 
+				/**
+				 * @brief Le nombre de clips désignés.
+				 * @return Le nombre d'entrées.
+				 */
 				[[nodiscard]] uint32 Count() const noexcept {
 					return (uint32)mEntries.Size();
 				}
 
+				/**
+				 * @brief Dit si une poignée désigne un clip.
+				 * @param handle La poignée.
+				 * @return true si elle est enregistrée ; false pour 0, une poignée inconnue ou retirée.
+				 */
 				[[nodiscard]] bool Contains(nk_uint64 handle) const noexcept {
 					if (handle == kInvalid)
 						return false;
@@ -139,7 +171,10 @@ namespace nkentseu {
 					return false;
 				}
 
-				// Raison du dernier refus, en clair. Jamais nulle.
+				/**
+				 * @brief La raison du dernier refus, en clair.
+				 * @return Un texte constant, jamais nul ; vide si la dernière opération a réussi.
+				 */
 				[[nodiscard]] const char *LastRejection() const noexcept {
 					return mRejection;
 				}

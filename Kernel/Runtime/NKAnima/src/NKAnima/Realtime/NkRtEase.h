@@ -26,44 +26,106 @@
 // touches : ils melangent deux clips ; ici on fabrique une grandeur.
 // =============================================================================
 
+/**
+ * @file NkRtEase.h
+ * @brief Les lois de temps d'un mouvement fabriqué, en fonctions pures : secousse minimale, enveloppe, fenêtre,
+ *        Hermite, vol balistique et secousse brève.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Realtime/NkRtMath.h"
 
 namespace nkentseu {
 	namespace anim {
 		namespace rt {
 
-			/// LA SECOUSSE MINIMALE : 0 en 0, 1 en 1, vitesse et acceleration nulles aux deux
-			/// bouts ; `u` est borne a [0 ; 1].
+			/**
+			 * @brief La secousse minimale (10u^3 - 15u^4 + 6u^5) : 0 en 0, 1 en 1, vitesse et accélération nulles aux deux
+			 *        bouts.
+			 * @param u L'avancement, borné à [0, 1].
+			 * @return La valeur, de 0 à 1.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtMinJerk(float32 u) noexcept;
 
-			/// ATTAQUE, TENUE, RELACHE (secondes). `release` <= 0 : le geste n'est pas relache
-			/// par l'enveloppe (elle rend 0 apres la tenue).
+			/**
+			 * @brief ATTAQUE, TENUE, RELACHE (secondes). `release` <= 0 : le geste n'est pas relache
+			 * par l'enveloppe (elle rend 0 apres la tenue).
+			 */
 			struct NkRtEnvelope {
 					float32 attack = 0.f, hold = 0.f, release = 0.f;
 			};
-			/// Le poids de l'enveloppe a l'instant `t` (depuis son debut) : il monte a
-			/// secousse minimale pendant l'attaque, vaut 1 pendant la tenue, redescend a
-			/// secousse minimale pendant la relache ; 0 avant le debut et apres la fin.
+			/**
+			 * @brief Le poids de l'enveloppe à l'instant `t` : il monte à secousse minimale pendant l'attaque, vaut 1 pendant
+			 *        la tenue, redescend à secousse minimale pendant la relâche.
+			 * @param e L'enveloppe.
+			 * @param t Le temps depuis le début de l'enveloppe, en secondes.
+			 * @return Le poids, de 0 à 1 ; 0 avant le début et après la fin.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtEnvelopeWeight(const NkRtEnvelope &e, float32 t) noexcept;
 
-			/// UNE FENETRE : 0 hors de ]start ; end[, 1 au milieu ; elle s'ouvre en `rise`
-			/// secondes et se referme en `fall`, a secousse minimale.
+			/**
+			 * @brief Une fenêtre à bords doux : 0 hors de ]start, end[, 1 au milieu ; elle s'ouvre en `rise` secondes et se
+			 *        referme en `fall`, à secousse minimale.
+			 * @param t L'instant, en secondes.
+			 * @param start L'ouverture, en secondes.
+			 * @param end La fermeture, en secondes.
+			 * @param rise La durée de l'ouverture, en secondes.
+			 * @param fall La durée de la fermeture, en secondes.
+			 * @return Le poids, de 0 à 1.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtWindow(float32 t, float32 start, float32 end, float32 rise, float32 fall) noexcept;
 
-			/// HERMITE, sur u de 0 a 1 : la valeur `p0` et la pente `m0` au depart, `p1` et
-			/// `m1` a l'arrivee (les pentes par unite de u : une vitesse fois la duree).
+			/**
+			 * @brief L'interpolation d'Hermite sur u de 0 à 1 : la valeur `p0` et la pente `m0` au départ, `p1` et `m1` à
+			 *        l'arrivée.
+			 * @param u L'avancement, de 0 à 1.
+			 * @param p0 La valeur au départ.
+			 * @param m0 La pente au départ, par unité de u (une vitesse fois la durée).
+			 * @param p1 La valeur à l'arrivée.
+			 * @param m1 La pente à l'arrivée, par unité de u.
+			 * @return La valeur interpolée.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtHermite(float32 u, float32 p0, float32 m0, float32 p1, float32 m1) noexcept;
 
-			/// LE VOL. La hauteur, a l'instant `t`, d'un corps lance vers le haut a la vitesse
-			/// `v0` sous la pesanteur `g` : v0 t - g t^2 / 2.
+			/**
+			 * @brief La hauteur, à l'instant `t`, d'un corps lancé vers le haut : v0 t - g t^2 / 2.
+			 * @param v0 La vitesse de départ, en m/s.
+			 * @param g La pesanteur, en m/s^2 (positive).
+			 * @param t Le temps depuis le départ, en secondes.
+			 * @return La hauteur au-dessus du départ, en mètres.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtBallisticHeight(float32 v0, float32 g, float32 t) noexcept;
-			/// La vitesse de decollage qui monte a la hauteur `height` : racine de 2 g h.
+			/**
+			 * @brief La vitesse de décollage qui monte à la hauteur `height` : racine de 2 g h.
+			 * @param height La hauteur voulue, en mètres.
+			 * @param g La pesanteur, en m/s^2.
+			 * @return La vitesse, en m/s ; 0 si 2 g h n'est pas positif.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtBallisticSpeed(float32 height, float32 g) noexcept;
-			/// La duree du vol (retour a la hauteur de depart) : 2 v0 / g.
+			/**
+			 * @brief La durée du vol, jusqu'au retour à la hauteur de départ : 2 v0 / g.
+			 * @param v0 La vitesse de départ, en m/s.
+			 * @param g La pesanteur, en m/s^2.
+			 * @return La durée, en secondes ; 0 si `g` n'est pas positive.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtBallisticTime(float32 v0, float32 g) noexcept;
 
-			/// UNE SECOUSSE : elle monte en ligne droite de 0 a 1 en `rise` secondes, puis
-			/// retombe en carre a 0 en `fall` ; `u` est le temps depuis son debut. 0 avant.
+			/**
+			 * @brief Une secousse brève : elle monte en ligne droite de 0 à 1 en `rise` secondes, puis retombe en carré à 0 en
+			 *        `fall`.
+			 * @param u Le temps depuis son début, en secondes.
+			 * @param rise La durée de la montée, en secondes.
+			 * @param fall La durée de la retombée, en secondes.
+			 * @return Le poids, de 0 à 1 ; 0 avant le début.
+			 * @ingroup NKAnima
+			 */
 			[[nodiscard]] float32 NkRtPulse(float32 u, float32 rise, float32 fall) noexcept;
 
 		} // namespace rt

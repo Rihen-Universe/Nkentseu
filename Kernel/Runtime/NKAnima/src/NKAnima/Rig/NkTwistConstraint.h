@@ -15,6 +15,13 @@
 //   Rpose_T = D_P . Rot(u, f . theta) . Rrepos_T   ; origine de T transportee par P.
 // Un os de torsion n'a pas d'enfant (NkAutoRig) : Apply ne rafraichit aucun sous-arbre.
 // =============================================================================
+
+/**
+ * @file NkTwistConstraint.h
+ * @brief La contrainte des os de torsion (avant-bras, bras, cou) : chacun recopie une fraction de la torsion de sa
+ *        source, en espace monde, après la résolution.
+ * @ingroup NKAnima
+ */
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"
 #include "NKAnima/Rig/NkArmature.h"
@@ -22,7 +29,9 @@
 namespace nkentseu {
 	namespace anim {
 
-		/// Un lien de torsion, lu dans l'armature (indices de ses os).
+		/**
+		 * @brief Un lien de torsion, lu dans l'armature (indices de ses os).
+		 */
 		struct NkTwistLink {
 				uint32 bone = 0;		  ///< T, l'os de torsion
 				int32 parent = -1;		  ///< P, son parent
@@ -38,37 +47,78 @@ namespace nkentseu {
 				uint8 kind = 0;
 		};
 
+		/**
+		 * @brief Applique les liens de torsion d'une armature à une pose monde quelconque.
+		 * Appliquée après la résolution (FK, IK ou leur mélange), elle ne dépend que de la pose finale : la bascule IK/FK
+		 * ne peut pas la faire sauter.
+		 * @ingroup NKAnima
+		 */
 		class NkTwistConstraint {
 			public:
-				/// Lit twistSource et twistFraction de chaque os ; garde le repos (RestJointWorld).
-				/// Un os de torsion sans parent, ou dont la source est introuvable, est ignore.
-				/// Rend le nombre de liens.
+				/**
+				 * @brief Lit twistSource et twistFraction de chaque os, et garde le repos (RestJointWorld).
+				 * Un os de torsion sans parent, ou dont la source est introuvable, est ignoré.
+				 * @param armature L'armature lue (non gardée : les liens en sont copiés).
+				 * @return Le nombre de liens.
+				 */
 				uint32 Build(const NkArmature &armature);
+				/**
+				 * @brief Le nombre de liens.
+				 * @return Le nombre de liens posés par Build.
+				 */
 				uint32 Count() const {
 					return (uint32)mLinks.Size();
 				}
+				/**
+				 * @brief Un lien.
+				 * @param k L'indice du lien, de 0 à Count() - 1 (non vérifié).
+				 * @return Le lien, possédé par l'instance.
+				 */
 				const NkTwistLink &Link(uint32 k) const {
 					return mLinks[k];
 				}
-				/// Les reperes de joints au repos (monde), un par os de l'armature.
+				/**
+				 * @brief Les repères de joints au repos (monde), un par os de l'armature.
+				 * @return Les repères, possédés par l'instance ; vide avant Build.
+				 */
 				const math::NkMat4f *Rest() const {
 					return mRest.Data();
 				}
-				/// `world` : un repere de joint par os de l'armature (monde), pose quelconque.
-				/// Remplace le repere de chaque os de torsion (axes ET origine).
+				/**
+				 * @brief Remplace le repère de chaque os de torsion (axes et origine) dans une pose monde.
+				 * @param world Un repère de joint par os de l'armature (monde), pose quelconque ; modifié en place. Sans effet si
+				 *              nullptr ou avant Build.
+				 */
 				void Apply(math::NkMat4f *world) const;
-				/// (08/12/2026, etude-rig-tripo-12) La meme contrainte sur des matrices de PEAU (monde x inverseBind),
-				/// celles du lecteur et de l'editeur : monde = peau x inverse(inverseBind), Apply, puis peau = monde x
-				/// inverseBind pour les seuls os de torsion. `n` doit valoir le nombre d'os de l'armature, sinon rien
-				/// ne change. Un os de torsion est une FEUILLE : ses enfants eventuels ne sont pas refaits.
-				/// Garde un tampon interne : une instance ne s'applique pas depuis deux fils a la fois. Rend le nombre
-				/// de liens appliques.
+				/**
+				 * @brief La même contrainte sur des matrices de peau (monde x inverseBind), celles du lecteur et de l'éditeur.
+				 * monde = peau x inverse(inverseBind), Apply, puis peau = monde x inverseBind pour les seuls os de torsion. Un os
+				 * de torsion est une feuille : ses enfants éventuels ne sont pas refaits.
+				 * @param skin Les matrices de peau, une par os ; modifiées en place.
+				 * @param inverseBind L'inverse du repos de chaque os.
+				 * @param n Le nombre d'os ; doit valoir celui de l'armature, sinon rien ne change.
+				 * @return Le nombre de liens appliqués.
+				 * @note Garde un tampon interne : une instance ne s'applique pas depuis deux fils à la fois.
+				 */
 				uint32 ApplyToSkin(math::NkMat4f *skin, const math::NkMat4f *inverseBind, uint32 n) const;
-				/// La torsion (radians) de `bone` par rapport a `parent` (-1 : identite) autour de `axis`
-				/// (repos, monde) : 2 . atan2(q.xyz . axis, q.w), q = D_parent^T . D_bone, q.w >= 0.
+				/**
+				 * @brief La torsion de `bone` par rapport à `parent` autour de `axis` : 2 atan2(q.xyz . axis, q.w), q =
+				 *        D_parent^T D_bone, q.w >= 0.
+				 * @param world Les repères monde de la pose.
+				 * @param rest Les repères monde du repos.
+				 * @param bone L'os mesuré.
+				 * @param parent L'os de référence ; -1 pour l'identité.
+				 * @param axis L'axe de torsion, au repos, dans le monde, unitaire.
+				 * @return L'angle, en radians.
+				 */
 				static float32 TwistAngle(const math::NkMat4f *world, const math::NkMat4f *rest, int32 bone, int32 parent,
 										  const math::NkVec3f &axis);
-				/// L'angle (radians, 0 a pi) entre les rotations des axes de deux reperes.
+				/**
+				 * @brief L'angle entre les rotations des axes de deux repères.
+				 * @param a Le premier repère.
+				 * @param b Le second repère.
+				 * @return L'angle, en radians, de 0 à pi.
+				 */
 				static float32 AngleBetween(const math::NkMat4f &a, const math::NkMat4f &b);
 
 			private:

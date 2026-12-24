@@ -1,5 +1,21 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+/**
+ * @defgroup NKAnima NKAnima
+ * @brief Animer sans rendu : squelettes, clips et machine à états, mélange, reciblage, rig et peau, formes, physique
+ *        de pose et physique d'animation en temps réel.
+ */
+
+/**
+ * @file NKAnima.h
+ * @brief En-tête d'agrégation du module : inclut les en-têtes principaux des domaines (Skeleton, Clip, Blend,
+ *        Retarget, Motion, Physics, Edit, Rig, Skin, Morph, Realtime).
+ * @note Face/, Clip/NkClipEvents.h et Morph/NkShapeCombos.h s'incluent à part.
+ * @note Les explications longues sont dans Docs/reference/fr/NKAnima/ ; l'exemple compilé est
+ *       Docs/exemples/Runtime/NKAnima/marche.cpp.
+ * @ingroup NKAnima
+ */
 // =============================================================================
 // NKAnima.h — l'en-tête d'AGRÉGATION du module. Le seul fichier de la racine.
 //

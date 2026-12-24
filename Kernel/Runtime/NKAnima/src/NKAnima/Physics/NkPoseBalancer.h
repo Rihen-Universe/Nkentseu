@@ -17,6 +17,13 @@
 // =============================================================================
 #pragma once
 
+/**
+ * @file NkPoseBalancer.h
+ * @brief La correction d'équilibre d'une pose : ramener le centre de masse au-dessus des appuis, en glissant le corps
+ *        entier ou le seul haut du corps, avec un lissage d'une image à l'autre.
+ * @ingroup NKAnima
+ */
+
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"
 #include "NKAnima/Physics/NkPoseMass.h"
@@ -24,7 +31,10 @@
 namespace nkentseu {
 	namespace anim {
 
-		// Résultat d'une correction d'équilibre.
+		/**
+		 * @brief Le résultat d'une correction d'équilibre : l'état avant et après, et le décalage appliqué.
+		 * @ingroup NKAnima
+		 */
 		struct NkBalanceCorrection {
 				bool wasBalanced = false;			// équilibre AVANT correction
 				bool nowBalanced = false;			// équilibre APRÈS
@@ -33,25 +43,45 @@ namespace nkentseu {
 				float32 marginAfter = 0.f;			// marge après
 		};
 
+		/**
+		 * @brief La correction d'équilibre d'une pose (fonctions statiques, sans état).
+		 * @ingroup NKAnima
+		 */
 		struct NkPoseBalancer {
 			public:
-				// V1 — Corrige `jointWorld` (IN-PLACE) pour ramener le COM au-dessus du support, par décalage
-				// horizontal du CORPS ENTIER vers le centroïde des appuis, pondéré par `strength` ∈ [0,1].
-				// `mass` = modèle de masse (NkPoseMass) associé à jointWorld. `supportPts` = points de
-				// contact au sol (NkContactDetector::DetectSupportPoints). Ne touche pas la composante
-				// verticale (le long de `groundNormal`). Renvoie l'état avant/après + le décalage.
-				// ⚠️ Grossier (glisse tout le personnage) — préférer BalanceByUpperShift dès qu'on connaît les appuis.
+				/**
+				 * @brief Correction grossière : glisse le corps entier vers le centroïde des appuis pour ramener le centre de
+				 *        masse au-dessus du support.
+				 * @param jointWorld Les positions monde des articulations ; modifiées en place.
+				 * @param count Le nombre d'articulations.
+				 * @param mass Le modèle de masse (NkPoseMass) associé à `jointWorld`.
+				 * @param supportPts Les points de contact au sol (NkContactDetector::DetectSupportPoints).
+				 * @param supportCount Le nombre de points de contact.
+				 * @param strength La part de la correction appliquée, de 0 à 1.
+				 * @param groundNormal La normale du sol ; la composante le long d'elle n'est pas touchée.
+				 * @return L'état avant et après, et le décalage appliqué.
+				 * @note Grossier : tout le personnage glisse. Préférer BalanceByUpperShift dès qu'on connaît les appuis.
+				 */
 				static NkBalanceCorrection BalanceByShift(math::NkVec3f *jointWorld, int32 count,
 														  const NkPoseMass &mass, const math::NkVec3f *supportPts,
 														  int32 supportCount, float32 strength,
 														  const math::NkVec3f &groundNormal = math::NkVec3f{0.f, 1.f,
 																										   0.f});
 
-				// V2 — Correction « PIEDS PLANTÉS » : ne déplace QUE les joints NON plantés (le haut du corps),
-				// itérativement, pour amener le COM au-dessus du support SANS bouger les appuis (réaliste :
-				// on balance le bassin/tronc, les pieds restent au sol). `plantedMask[j]` = true si le joint j
-				// est un appui fixe (ne pas déplacer). `strength` ∈ [0,1] = curseur réalisme↔intention.
-				// `maxIters` = itérations de convergence (la correction est quasi-linéaire → 2-3 suffisent).
+				/**
+				 * @brief Correction à pieds plantés : ne déplace que les articulations non plantées (le haut du corps), par
+				 *        itérations, sans bouger les appuis.
+				 * @param jointWorld Les positions monde des articulations ; modifiées en place.
+				 * @param count Le nombre d'articulations.
+				 * @param mass Le modèle de masse (NkPoseMass) associé à `jointWorld`.
+				 * @param plantedMask Pour chaque articulation, true si c'est un appui fixe à ne pas déplacer.
+				 * @param supportPts Les points de contact au sol.
+				 * @param supportCount Le nombre de points de contact.
+				 * @param strength Le curseur réalisme ou intention, de 0 à 1.
+				 * @param maxIters Le nombre d'itérations de convergence (la correction est presque linéaire : 2 ou 3 suffisent).
+				 * @param groundNormal La normale du sol.
+				 * @return L'état avant et après, et le décalage appliqué.
+				 */
 				static NkBalanceCorrection BalanceByUpperShift(math::NkVec3f *jointWorld, int32 count,
 															   const NkPoseMass &mass, const bool *plantedMask,
 															   const math::NkVec3f *supportPts, int32 supportCount,
@@ -59,18 +89,31 @@ namespace nkentseu {
 															   const math::NkVec3f &groundNormal = math::NkVec3f{
 																   0.f, 1.f, 0.f});
 
-				// Auto-test headless (aucun GPU).
+				/**
+				 * @brief L'auto-test du module, sans carte graphique.
+				 * @return true si tous les cas passent.
+				 */
 				static bool SelfTest();
 		};
 
-		// Lissage MULTI-FRAME de la correction d'équilibre (anti-à-coups). Limite la VITESSE de
-		// variation du décalage appliqué d'une frame à l'autre → pas de saut brusque quand la pose
-		// (ou la cible) change vite. Stateful : une instance par personnage/piste.
+		/**
+		 * @brief Le lissage d'une image à l'autre du décalage d'équilibre, contre les à-coups.
+		 * Une instance par personnage ou par piste.
+		 * @ingroup NKAnima
+		 */
 		struct NkBalanceSmoother {
 			public:
-				// Renvoie le décalage lissé à appliquer cette frame : se rapproche de `target` d'au plus
-				// `maxDeltaPerFrame` (mètres) par rapport à la frame précédente.
+				/**
+				 * @brief Le décalage lissé à appliquer à cette image : se rapproche de `target` d'au plus `maxDeltaPerFrame`
+				 *        depuis l'image précédente.
+				 * @param target Le décalage voulu, dans le monde, en mètres.
+				 * @param maxDeltaPerFrame Le pas maximal par image, en mètres.
+				 * @return Le décalage lissé, en mètres.
+				 */
 				math::NkVec3f Smooth(const math::NkVec3f &target, float32 maxDeltaPerFrame);
+				/**
+				 * @brief Oublie l'image précédente : le prochain Smooth rend directement sa cible.
+				 */
 				void Reset();
 
 			private:

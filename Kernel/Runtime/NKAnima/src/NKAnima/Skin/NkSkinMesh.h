@@ -17,12 +17,26 @@
 // Aucun format, aucun GPU : NKAnima ne connait que Foundation.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkSkinMesh.h
+ * @brief Le maillage de la peau vu par les calculs du rig : positions de repos, triangles, et ce qu'on en dérive une
+ *        fois (soudure, voisins, miroir X, normales, dedans ou dehors).
+ * @ingroup NKAnima
+ */
+
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMath/NKMath.h"
 
 namespace nkentseu {
 	namespace anim {
 
+		/**
+		 * @brief Le maillage de la peau : positions de repos, triangles et données dérivées.
+		 * Les sommets sont soudés avant tout calcul de voisinage : un maillage glTF double ses sommets le long des coutures
+		 * d'UV, et la diffusion de chaleur s'arrêterait net à chaque couture. Chaque sommet a un représentant (`rep`) ; les
+		 * calculs se font sur les représentants et se recopient sur leurs doubles.
+		 * @ingroup NKAnima
+		 */
 		struct NkSkinMesh {
 				NkVector<math::NkVec3f> positions; ///< repos, espace modele
 				NkVector<math::NkVec3f> normals;   ///< (ComputeNormals)
@@ -36,30 +50,68 @@ namespace nkentseu {
 				NkVector<int32> mirror;	   ///< sommet -> son miroir X (-1 : aucun) (BuildMirror)
 				math::NkVec3f bmin{0.f, 0.f, 0.f}, bmax{0.f, 0.f, 0.f};
 
+				/**
+				 * @brief Le nombre de sommets.
+				 * @return La taille de `positions`.
+				 */
 				uint32 VertexCount() const {
 					return (uint32)positions.Size();
 				}
+				/**
+				 * @brief Le nombre de triangles.
+				 * @return La taille de `indices` divisée par 3.
+				 */
 				uint32 TriangleCount() const {
 					return (uint32)indices.Size() / 3u;
 				}
+				/**
+				 * @brief La diagonale de la boîte englobante.
+				 * @return La distance de `bmin` à `bmax`, dans l'unité du modèle ; 0 avant BuildTopology.
+				 */
 				float32 Diagonal() const;
-				/// Soude, construit les voisins et la boite. A rappeler si la topologie change.
+				/**
+				 * @brief Soude, construit les voisins et la boite. A rappeler si la topologie change.
+				 */
 				void BuildTopology();
-				/// Le miroir X de chaque sommet (plan x = 0), a `tol` pres (0 : 0,2 % de la diagonale).
-				/// Rend le nombre de sommets apparies.
+				/**
+				 * @brief Le miroir X de chaque sommet (plan x = 0), rangé dans `mirror`.
+				 * @param tol La tolérance de position, dans l'unité du modèle ; 0 pour 0,2 % de la diagonale.
+				 * @return Le nombre de sommets appariés.
+				 */
 				uint32 BuildMirror(float32 tol = 0.f);
-				/// Normales lissees (ponderees par l'aire), communes aux sommets soudes.
+				/**
+				 * @brief Normales lissees (ponderees par l'aire), communes aux sommets soudes.
+				 */
 				void ComputeNormals();
+				/**
+				 * @brief Normales lissées et pondérées par l'aire, sur des tableaux quelconques.
+				 * @param pos Les positions des sommets.
+				 * @param n Le nombre de sommets.
+				 * @param idx Les indices des triangles.
+				 * @param nIdx Le nombre d'indices (3 par triangle) ; un triangle qui cite un sommet hors de [0, n) est ignoré.
+				 * @param rep Optionnel (nullptr) : le représentant de chaque sommet ; s'il a `n` entrées, les sommets soudés
+				 *            partagent la même normale.
+				 * @param out Reçoit `n` normales unitaires (redimensionné).
+				 */
 				static void ComputeNormals(const math::NkVec3f *pos, uint32 n, const uint32 *idx, uint32 nIdx,
 										   const NkVector<uint32> *rep, NkVector<math::NkVec3f> &out);
-				/// Le point est-il DANS le volume ferme ? Parite de rayons sur trois axes
-				/// (vote a la majorite : un rayon qui frole une arete ne decide pas seul).
+				/**
+				 * @brief Le point est-il dans le volume fermé ? Parité de rayons sur trois axes, au vote à la majorité : un rayon
+				 *        qui frôle une arête ne décide pas seul.
+				 * @param p Le point, dans l'espace du modèle.
+				 * @return true si le point est dedans.
+				 */
 				bool Contains(const math::NkVec3f &p) const;
-				/// (05/10) LE MILIEU DU VOLUME sous un rayon `o + t d` (le rigging a la
-				/// main : un os se pose AU CENTRE du bras, pas sur sa peau). Le rayon entre
-				/// au premier impact et sort au suivant ; `out` = le milieu des deux. Un
-				/// seul impact (maillage ouvert) : ce point. Faux si le rayon manque tout.
-				/// `epaisseur` (optionnel) : la distance entre l'entree et la sortie.
+				/**
+				 * @brief Le milieu du volume sous un rayon `o + t d` : pour poser un os au centre du bras, pas sur sa peau.
+				 * Le rayon entre au premier impact et sort au suivant ; le résultat est le milieu des deux. Avec un seul impact
+				 * (maillage ouvert), c'est ce point.
+				 * @param o L'origine du rayon, dans l'espace du modèle.
+				 * @param d La direction du rayon.
+				 * @param out Reçoit le milieu.
+				 * @param thickness Optionnel (nullptr) : reçoit la distance entre l'entrée et la sortie.
+				 * @return false si le rayon manque tout.
+				 */
 				bool RayVolumeMiddle(const math::NkVec3f &o, const math::NkVec3f &d, math::NkVec3f &out, float32 *thickness = nullptr) const;
 		};
 

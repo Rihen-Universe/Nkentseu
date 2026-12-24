@@ -26,25 +26,49 @@
 // Il ne devine PAS quelle normale convient a un rig : l'appelant la donne.
 // =============================================================================
 
+/**
+ * @file NkPoseMirror.h
+ * @brief Le miroir d'une pose, gauche contre droite : par un plan dit dans le repère local des os.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Blend/NkAnimMix.h"
 
 namespace nkentseu {
 	namespace anim {
 
-		/// LE MIROIR D'UNE ROTATION LOCALE par le plan de normale `normal` (unitaire, dans
-		/// le repere local) : (v, w) -> (-v + 2 (v . n) n, w). L'identite reste l'identite ;
-		/// applique deux fois, il rend la rotation de depart (exactement si la normale est
-		/// un axe du repere).
+		/**
+		 * @brief Le miroir d'une rotation locale par le plan de normale `normal` : (v, w) devient (-v + 2 (v . n) n, w).
+		 * L'identité reste l'identité ; appliqué deux fois, il rend la rotation de départ (exactement si la normale est un
+		 * axe du repère).
+		 * @param q La rotation locale.
+		 * @param normal La normale du plan, unitaire, dans le repère local de l'os.
+		 * @return La rotation miroir.
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] NkQuatf NkMirrorRotation(const NkQuatf &q, const NkVec3f &normal) noexcept;
 
-		/// LE MIROIR D'UNE PLACE LOCALE : la position par le plan, la rotation par
-		/// NkMirrorRotation, l'echelle telle quelle.
+		/**
+		 * @brief Le miroir d'une place locale : la position par le plan, la rotation par NkMirrorRotation, l'échelle telle
+		 *        quelle.
+		 * @param b La place locale de l'os.
+		 * @param normal La normale du plan, unitaire, dans le repère local de l'os.
+		 * @return La place miroir.
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] NkBoneTRS NkMirrorBone(const NkBoneTRS &b, const NkVec3f &normal) noexcept;
 
-		/// LA POSE MIROIR. `pairs[j]` : l'os dont l'os `j` de `out` recoit le miroir
-		/// (l'os de l'autre cote ; lui-meme pour un os du milieu) ; negatif ou hors de la
-		/// pose : l'os `j` est copie tel quel. `out` prend la taille de `in` ; les morphs
-		/// et les proprietes sont copies. `in` et `out` peuvent etre la meme pose.
+		/**
+		 * @brief La pose miroir : chaque os reçoit le miroir de son os symétrique.
+		 * `out` prend la taille de `in` ; les morphs et les propriétés sont copiés. `in` et `out` peuvent être la même
+		 * pose.
+		 * @param in La pose de départ.
+		 * @param pairs Pour chaque os `j` de `out`, l'os dont il reçoit le miroir (l'os de l'autre côté ; lui-même pour un
+		 *              os du milieu) ; un indice négatif ou hors de la pose copie l'os `j` tel quel.
+		 * @param normal La normale du plan, unitaire, dans le repère local des os.
+		 * @param out La pose miroir.
+		 * @ingroup NKAnima
+		 */
 		void NkMirrorPose(const NkAnimPose &in, const NkVector<int32> &pairs, const NkVec3f &normal, NkAnimPose &out);
 
 	} // namespace anim

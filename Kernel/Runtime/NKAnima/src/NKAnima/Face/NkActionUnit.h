@@ -22,6 +22,13 @@
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkActionUnit.h
+ * @brief Les Action Units du Facial Action Coding System (Ekman et Friesen) : leurs numéros, leur état courant et des
+ *        préréglages d'émotions.
+ * @ingroup NKAnima
+ */
+
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
@@ -30,6 +37,12 @@ namespace nkentseu {
 		// =====================================================================
 		// NkActionUnitId — 46 AU du Facial Action Coding System (Ekman & Friesen)
 		// =====================================================================
+		/**
+		 * @brief Le numéro d'une Action Unit du FACS : la valeur de chaque énumérateur est le numéro FACS (AU1 à AU58).
+		 * @note Les numéros absents du FACS (3, 8, 19...) n'ont pas d'énumérateur ; NK_ActionUnitId_Count vaut donc 59, pas
+		 *       le nombre d'énumérateurs.
+		 * @ingroup NKAnima
+		 */
 		enum class NkActionUnitId : nk_uint8 {
 			// ── Sourcils / front ──────────────────────────────────────────────
 			NK_ActionUnitId_AU1 = 1, // Inner brow raise
@@ -80,12 +93,20 @@ namespace nkentseu {
 		// =====================================================================
 		// NkActionUnit — état courant d'un AU
 		// =====================================================================
+		/**
+		 * @brief L'état courant d'une Action Unit : son intensité, la cible vers laquelle elle va, et sa vitesse.
+		 * @ingroup NKAnima
+		 */
 		struct NkActionUnit {
 				NkActionUnitId id = NkActionUnitId::NK_ActionUnitId_AU1;
 				nk_float32 intensity = 0.f; // 0 (absent) → 1 (maximum FACS)
 				nk_float32 target = 0.f;	// cible d'interpolation
 				nk_float32 speed = 4.f;		// vitesse de transition (unités/s)
 
+				/**
+				 * @brief Fait avancer l'intensité vers la cible, à vitesse constante, sans la dépasser.
+				 * @param dt Le temps écoulé, en secondes.
+				 */
 				void Update(nk_float32 dt) {
 					nk_float32 diff = target - intensity;
 					nk_float32 step = speed * dt;
@@ -100,12 +121,19 @@ namespace nkentseu {
 		// Présets FACS pour les émotions médicales courantes
 		// Retourne un tableau de paires (AU, intensité cible)
 		// =====================================================================
+		/**
+		 * @brief Une paire (Action Unit, intensité visée) d'un préréglage d'émotion (kAU_PainMild, kAU_Anxious...).
+		 * @ingroup NKAnima
+		 */
 		struct NkAUPreset {
 				NkActionUnitId au;
 				nk_float32 intensity;
 		};
 
 		// Douleur légère (EVA 1–3)
+		/**
+		 * @brief Le préréglage « douleur légère » (EVA 1 à 3) : les unités d'action et leur intensité, de 0 à 1.
+		 */
 		inline constexpr NkAUPreset kAU_PainMild[] = {
 			{NkActionUnitId::NK_ActionUnitId_AU4, 0.4f}, // froncement
 			{NkActionUnitId::NK_ActionUnitId_AU6, 0.2f},
@@ -114,6 +142,9 @@ namespace nkentseu {
 		};
 
 		// Douleur sévère (EVA 7–10)
+		/**
+		 * @brief Le préréglage « douleur sévère » (EVA 7 à 10) : les unités d'action et leur intensité, de 0 à 1.
+		 */
 		inline constexpr NkAUPreset kAU_PainSevere[] = {
 			{NkActionUnitId::NK_ActionUnitId_AU4, 0.9f},  {NkActionUnitId::NK_ActionUnitId_AU6, 0.7f},	{NkActionUnitId::NK_ActionUnitId_AU7, 0.8f},
 			{NkActionUnitId::NK_ActionUnitId_AU9, 0.5f},  {NkActionUnitId::NK_ActionUnitId_AU10, 0.4f}, {NkActionUnitId::NK_ActionUnitId_AU25, 0.6f},
@@ -121,18 +152,27 @@ namespace nkentseu {
 		};
 
 		// Anxiété
+		/**
+		 * @brief Le préréglage « anxiété » : les unités d'action et leur intensité, de 0 à 1.
+		 */
 		inline constexpr NkAUPreset kAU_Anxious[] = {
 			{NkActionUnitId::NK_ActionUnitId_AU1, 0.6f}, {NkActionUnitId::NK_ActionUnitId_AU2, 0.5f},  {NkActionUnitId::NK_ActionUnitId_AU4, 0.3f},
 			{NkActionUnitId::NK_ActionUnitId_AU5, 0.7f}, {NkActionUnitId::NK_ActionUnitId_AU20, 0.4f}, {NkActionUnitId::NK_ActionUnitId_AU26, 0.2f},
 		};
 
 		// Nausée
+		/**
+		 * @brief Le préréglage « nausée » : les unités d'action et leur intensité, de 0 à 1.
+		 */
 		inline constexpr NkAUPreset kAU_Nauseous[] = {
 			{NkActionUnitId::NK_ActionUnitId_AU9, 0.6f},  {NkActionUnitId::NK_ActionUnitId_AU15, 0.5f}, {NkActionUnitId::NK_ActionUnitId_AU16, 0.3f},
 			{NkActionUnitId::NK_ActionUnitId_AU17, 0.4f}, {NkActionUnitId::NK_ActionUnitId_AU25, 0.3f},
 		};
 
 		// Épuisement
+		/**
+		 * @brief Le préréglage « épuisement » : les unités d'action et leur intensité, de 0 à 1.
+		 */
 		inline constexpr NkAUPreset kAU_Exhausted[] = {
 			{NkActionUnitId::NK_ActionUnitId_AU41, 0.7f},
 			{NkActionUnitId::NK_ActionUnitId_AU4, 0.2f},
@@ -141,6 +181,9 @@ namespace nkentseu {
 		};
 
 		// Neutre (tous à 0 — utilisé comme reset)
+		/**
+		 * @brief Le préréglage neutre : vide, toutes les unités à 0 ; sert à remettre le visage au repos.
+		 */
 		inline constexpr NkAUPreset kAU_Neutral[] = {};
 
 	} // namespace anim

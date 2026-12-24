@@ -15,11 +15,22 @@
 //   primitives separees ne donnerait.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkRigMannequin.h
+ * @brief Des mannequins de test fabriqués par le calcul : un maillage sans squelette, fermé et d'un seul tenant, pour
+ *        éprouver le rig et les poids automatiques.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Skin/NkSkinMesh.h"
 
 namespace nkentseu {
 	namespace anim {
 
+		/**
+		 * @brief Le genre de mannequin : humanoïde en T, humanoïde en A, ou quadrupède.
+		 * @ingroup NKAnima
+		 */
 		enum class NkMannequinKind : uint8 {
 			NK_MannequinKind_Humanoid_T = 0, ///< debout, bras a l'horizontale (pose en T), 1,75 de haut
 			NK_MannequinKind_Humanoid_A,		///< debout, bras a 40 deg sous l'horizontale (pose en A)
@@ -27,8 +38,14 @@ namespace nkentseu {
 			NK_MannequinKind_Count
 		};
 
-		/// Fabrique le mannequin : positions, triangles, normales, topologie.
-		/// `resolution` : cellules sur la hauteur (64 a 160).
+		/**
+		 * @brief Fabrique un mannequin : positions, triangles, normales et topologie, extraits d'une fonction de distance.
+		 * @param kind Le genre de mannequin.
+		 * @param out Le maillage rempli (son contenu précédent est remplacé).
+		 * @param resolution Le nombre de cellules sur la hauteur : 64 à 160 conseillé, ramené entre 32 et 220.
+		 * @return true si le maillage a des triangles ; false si l'extraction n'en a donné aucun.
+		 * @ingroup NKAnima
+		 */
 		bool NkMakeMannequin(NkMannequinKind kind, NkSkinMesh &out, uint32 resolution = 96);
 
 	} // namespace anim

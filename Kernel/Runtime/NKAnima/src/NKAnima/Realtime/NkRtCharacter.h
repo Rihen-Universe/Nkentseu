@@ -24,6 +24,13 @@
 // (tests/test_realtime.cpp, critere « cout »).
 // =============================================================================
 
+/**
+ * @file NkRtCharacter.h
+ * @brief La physique d'animation d'un personnage en une classe : équilibre, IK des pieds, ragdoll et ressorts,
+ *        appelés une fois par image.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Realtime/NkFootIK.h"
 #include "NKAnima/Realtime/NkLiveBalance.h"
 #include "NKAnima/Realtime/NkRagdollBlend.h"
@@ -33,33 +40,73 @@ namespace nkentseu {
 	namespace anim {
 		namespace rt {
 
+			/**
+			 * @brief La physique d'animation d'un personnage : de la pose de l'animation (locale) à la pose finale (monde),
+			 *        prête pour la peau.
+			 * Ordre d'une image : FK de l'animation, équilibre du bassin, IK des pieds, ragdoll après un choc, puis ressorts
+			 * secondaires en dernier. Aucune allocation après Setup. Une instance par personnage, utilisée depuis un seul fil.
+			 * @ingroup NKAnima
+			 */
 			class NkRtCharacter {
 				public:
-					/// Le squelette (parents, repos LOCAL, noms). Les jambes, le bassin et
-					/// les chaines secondaires se trouvent par les noms (foot/ankle ;
-					/// ponytail, hair, tail, spring, jiggle, cape...). Faux si le squelette
-					/// est invalide.
+					/**
+					 * @brief Pose le squelette (parents, repos local, noms) et alloue les tampons.
+					 * Les jambes, le bassin et les chaînes secondaires se trouvent par les noms (foot/ankle ; ponytail, hair, tail,
+					 * spring, jiggle, cape...).
+					 * @param parents L'indice du parent de chaque articulation (-1 pour une racine) ; copié.
+					 * @param bindLocal Le repos local de chaque articulation ; copié.
+					 * @param names Le nom de chaque articulation ; lu pendant l'appel seulement.
+					 * @param count Le nombre d'articulations.
+					 * @return false si le squelette est invalide.
+					 */
 					bool Setup(const int32 *parents, const math::NkMat4f *bindLocal, const char *const *names, uint32 count);
 
-					/// Une image. `animLocal` : la pose de l'animation (Count() matrices).
-					/// `groundRefY` : le sol sur lequel l'animation a ete faite (monde).
+					/**
+					 * @brief Calcule une image.
+					 * @param animLocal La pose de l'animation, Count() matrices locales ; la racine porte déjà la place du
+					 *                  personnage dans le monde.
+					 * @param groundRefY La hauteur du sol sur lequel l'animation a été faite (monde, mètres).
+					 * @param ground Le sol réel de l'hôte.
+					 * @param dt Le pas de temps, en secondes.
+					 */
 					void Update(const math::NkMat4f *animLocal, float32 groundRefY, const NkRtGround &ground, float32 dt);
-					/// Remet a zero les lissages et les ressorts (teleportation, nouvelle scene).
+					/**
+					 * @brief Remet a zero les lissages et les ressorts (teleportation, nouvelle scene).
+					 */
 					void Reset();
 
-					/// LE CHOC : un changement de vitesse sur un joint -> ragdoll.
+					/**
+					 * @brief Le choc : un changement de vitesse sur une articulation, qui fait passer en ragdoll.
+					 * @param joint L'indice de l'articulation frappée.
+					 * @param deltaVelocity Le changement de vitesse, en m/s, dans le monde.
+					 */
 					void Hit(uint32 joint, const NkVec3f &deltaVelocity);
 
-					/// La pose finale (monde), et celle de l'animation seule (monde).
+					/**
+					 * @brief La pose finale de la dernière image, dans le monde.
+					 * @return Count() matrices, possédées par l'instance, valides jusqu'au prochain Setup.
+					 */
 					[[nodiscard]] const math::NkMat4f *World() const noexcept {
 						return mOut.Data();
 					}
+					/**
+					 * @brief La pose de l'animation seule de la dernière image, dans le monde.
+					 * @return Count() matrices, possédées par l'instance, valides jusqu'au prochain Setup.
+					 */
 					[[nodiscard]] const math::NkMat4f *AnimWorld() const noexcept {
 						return mAnim.Data();
 					}
+					/**
+					 * @brief Le nombre d'articulations.
+					 * @return Le nombre posé par Setup.
+					 */
 					[[nodiscard]] uint32 Count() const noexcept {
 						return rig.Count();
 					}
+					/**
+					 * @brief Le repos de chaque articulation, dans le monde.
+					 * @return Count() matrices, possédées par l'instance.
+					 */
 					[[nodiscard]] const math::NkMat4f *BindWorld() const noexcept {
 						return mBindWorld.Data();
 					}
@@ -74,7 +121,11 @@ namespace nkentseu {
 					bool useSprings = true;
 					float32 supportHalfWidth = 0.045f; ///< demi-largeur d'un pied (m)
 
-					/// Les points d'appui de la derniere image (pour l'affichage).
+					/**
+					 * @brief Les points d'appui de la dernière image (pour l'affichage).
+					 * @param count Reçoit le nombre de points.
+					 * @return Les points, dans le monde ; possédés par l'instance.
+					 */
 					[[nodiscard]] const NkVec3f *Support(uint32 &count) const noexcept {
 						count = mSupportCount;
 						return mSupport;

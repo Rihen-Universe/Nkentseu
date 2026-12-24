@@ -19,6 +19,12 @@
 // =============================================================================
 #pragma once
 
+/**
+ * @file NkPoseMass.h
+ * @brief Le modèle de masse d'un squelette : une masse relative par articulation, et le centre de masse d'une pose.
+ * @ingroup NKAnima
+ */
+
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -27,34 +33,55 @@
 namespace nkentseu {
 	namespace anim {
 
-		// Modèle de masse d'un squelette : une masse relative par joint.
+		/**
+		 * @brief Le modèle de masse d'un squelette : une masse relative par articulation.
+		 * @ingroup NKAnima
+		 */
 		struct NkPoseMass {
 			public:
 				NkVector<float32> jointMass; // masse relative par joint (défaut uniforme = 1)
 
-				// Masse uniforme (1.0) pour `jointCount` joints. Base neutre : COM = barycentre.
+				/**
+				 * @brief Pose une masse de 1 sur chaque articulation : le centre de masse devient le barycentre.
+				 * @param jointCount Le nombre d'articulations.
+				 */
 				void SetUniform(int32 jointCount);
 
-				// Fractions anthropométriques (Dempster) déduites du NOM de chaque joint
-				// (mots-clés : head/neck/spine/chest/torso/hip/pelvis, arm/shoulder/elbow/
-				// hand/wrist, leg/thigh/knee/shin/foot/ankle...). Fallback = petite masse
-				// résiduelle pour les joints non reconnus. Approximation : la masse d'un
-				// segment est portée par SON joint (proximal) — suffisant pour le COM global.
+				/**
+				 * @brief Pose les fractions anthropométriques (Dempster), déduites du nom de chaque articulation.
+				 * Mots reconnus : head, neck, spine, chest, torso, hip, pelvis, arm, shoulder, elbow, hand, wrist, leg, thigh,
+				 * knee, shin, foot, ankle... Une articulation non reconnue reçoit une petite masse résiduelle. La masse d'un
+				 * segment est portée par son articulation proximale, ce qui suffit pour le centre de masse global.
+				 * @param jointNames Le nom de chaque articulation.
+				 */
 				void SetAnthropometric(const NkVector<NkString> &jointNames);
 
-				// Somme des masses.
+				/**
+				 * @brief La somme des masses.
+				 * @return La masse totale (relative).
+				 */
 				float32 TotalMass() const;
 
-				// Centre de masse MONDE de la pose. `jointWorld` = matrices monde par joint
-				// (colonne translation = position). Renvoie {0,0,0} si masse totale nulle ou
-				// count incohérent avec jointMass.
+				/**
+				 * @brief Le centre de masse de la pose, dans le monde.
+				 * @param jointWorld La matrice monde de chaque articulation (sa colonne de translation est la position).
+				 * @param count Le nombre d'articulations ; doit égaler la taille de jointMass.
+				 * @return Le centre de masse ; {0, 0, 0} si la masse totale est nulle ou si `count` ne correspond pas.
+				 */
 				math::NkVec3f ComputeCOM(const math::NkMat4f *jointWorld, int32 count) const;
 
-				// Variante pratique quand les positions monde sont déjà extraites.
+				/**
+				 * @brief Le centre de masse de la pose, depuis des positions monde déjà extraites.
+				 * @param worldPos La position monde de chaque articulation.
+				 * @param count Le nombre d'articulations ; doit égaler la taille de jointMass.
+				 * @return Le centre de masse ; {0, 0, 0} si la masse totale est nulle ou si `count` ne correspond pas.
+				 */
 				math::NkVec3f ComputeCOMFromPositions(const math::NkVec3f *worldPos, int32 count) const;
 
-				// Auto-test headless (aucun GPU) : valide la formule du COM sur des cas connus.
-				// Renvoie true si tout passe. Utilisable par une app console de test.
+				/**
+				 * @brief L'auto-test du module, sans carte graphique : la formule du centre de masse sur des cas connus.
+				 * @return true si tous les cas passent.
+				 */
 				static bool SelfTest();
 		};
 

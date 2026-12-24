@@ -14,6 +14,13 @@
 // =============================================================================
 #pragma once
 
+/**
+ * @file NkAnimationEditor.h
+ * @brief Le modèle d'édition d'une timeline, sans interface : poses-clés, curseur, aimantation, sélection, annuler et
+ *        rétablir.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Clip/NkAnimation.h"
 #include "NKContainers/NKContainers.h"
 #include "NKMath/NKMath.h"
@@ -21,86 +28,189 @@
 namespace nkentseu {
 	namespace anim {
 
+		/**
+		 * @brief L'édition des poses-clés d'un NkAnimationClip squelettique (pistes locales aux os), sans interface.
+		 * Une pose-clé est un temps t où tous les os ont une clé. L'interface lit GetPoseKeyTimes et GetCursor pour
+		 * dessiner, et appelle InsertPoseKey, DeletePoseKeyAt, MoveSelected, Undo ou Redo. Une instance par clip édité,
+		 * utilisée depuis le fil de l'interface.
+		 * @ingroup NKAnima
+		 */
 		class NkAnimationEditor {
 			public:
-				// Attache un clip (non possédé). Réinitialise undo/sélection.
+				/**
+				 * @brief Attache un clip et vide l'historique et la sélection.
+				 * @param clip Le clip, non possédé : il doit vivre tant qu'il est attaché ; nullptr pour détacher.
+				 */
 				void SetClip(NkAnimationClip *clip);
-				/// (05/10) Le MEME clip, deplace en memoire (la scene de NkAnimaEditor
-				/// echange ses acteurs) : le pointeur suit ; curseur, selection et
-				/// historique restent.
+				/**
+				 * @brief Suit le même clip, déplacé en mémoire (la scène de l'éditeur échange ses acteurs) : curseur, sélection
+				 *        et historique restent.
+				 * @param clip La nouvelle adresse du clip, non possédé.
+				 */
 				void RebindClip(NkAnimationClip *clip) {
 					mClip = clip;
 				}
 
+				/**
+				 * @brief Le clip attaché.
+				 * @return Le clip, non possédé ; nullptr sans clip.
+				 */
 				NkAnimationClip *GetClip() const {
 					return mClip;
 				}
 
 				// ── Curseur / playhead d'édition ──────────────────────────────────────
+				/**
+				 * @brief Place le curseur d'édition, borné à [0, durée] puis aimanté.
+				 * @param t Le temps, en secondes.
+				 */
 				void SetCursor(float32 t);
 
+				/**
+				 * @brief Le curseur d'édition.
+				 * @return Le temps, en secondes.
+				 */
 				float32 GetCursor() const {
 					return mCursor;
 				}
 
+				/**
+				 * @brief Règle le pas d'aimantation.
+				 * @param step Le pas, en secondes ; 0 pour aucune aimantation.
+				 */
 				void SetSnap(float32 step) {
 					mSnap = step;
 				} // 0 = pas de snap
 
+				/**
+				 * @brief Aimante un temps au pas le plus proche.
+				 * @param t Le temps, en secondes.
+				 * @return Le temps aimanté ; `t` tel quel sans aimantation.
+				 */
 				float32 SnapTime(float32 t) const;
 
 				// ── Lecture pour l'UI ─────────────────────────────────────────────────
-				// Temps triés des poses-clés (pour dessiner les losanges de la timeline).
+				/**
+				 * @brief Les temps triés des poses-clés, pour dessiner les losanges de la timeline.
+				 * @return Les temps, en secondes (copie).
+				 */
 				NkVector<float32> GetPoseKeyTimes() const;
+				/**
+				 * @brief Le nombre de poses-clés.
+				 * @return Le nombre de temps distincts.
+				 */
 				uint32 PoseKeyCount() const;
 
+				/**
+				 * @brief La durée du clip.
+				 * @return La durée, en secondes ; 0 sans clip.
+				 */
 				float32 Duration() const {
 					return mClip ? mClip->duration : 0.f;
 				}
 
+				/**
+				 * @brief Les images par seconde du clip.
+				 * @return Le nombre d'images par seconde ; 30 sans clip.
+				 */
 				float32 Fps() const {
 					return mClip ? mClip->fps : 30.f;
 				}
 
 				// ── Opérations sur poses-clés (toutes annulables) ─────────────────────
-				// Insère une pose-clé au curseur (une clé par os = boneLocals[bone]).
+				/**
+				 * @brief Insère une pose-clé au curseur, annulable.
+				 * @param boneLocals Une transformation locale par os : la clé de l'os `bone` est boneLocals[bone].
+				 */
 				void InsertPoseKey(const NkVector<NkMat4f> &boneLocals);
-				// Supprime la pose-clé au temps ~t (toutes les pistes).
+				/**
+				 * @brief Supprime la pose-clé au temps `t`, sur toutes les pistes, annulable.
+				 * @param t Le temps, en secondes (à la tolérance près).
+				 */
 				void DeletePoseKeyAt(float32 t);
-				// Déplace la pose-clé de tOld vers tNew (snap appliqué).
+				/**
+				 * @brief Déplace une pose-clé, annulable ; l'aimantation s'applique.
+				 * @param tOld Le temps de la pose-clé, en secondes.
+				 * @param tNew Le temps visé, en secondes.
+				 */
 				void MovePoseKey(float32 tOld, float32 tNew);
 
 				// ── Sélection (par temps de pose-clé) ─────────────────────────────────
+				/**
+				 * @brief Sélectionne la pose-clé au temps `t`.
+				 * @param t Le temps, en secondes.
+				 * @param addToSelection true pour l'ajouter à la sélection, false pour la remplacer.
+				 */
 				void SelectKey(float32 t, bool addToSelection = false);
 
+				/**
+				 * @brief Vide la sélection.
+				 */
 				void ClearSelection() {
 					mSelected.Clear();
 				}
 
+				/**
+				 * @brief Les temps des poses-clés sélectionnées.
+				 * @return Les temps, possédés par l'instance.
+				 */
 				const NkVector<float32> &Selection() const {
 					return mSelected;
 				}
 
+				/**
+				 * @brief La pose-clé au temps `t` est-elle sélectionnée ?
+				 * @param t Le temps, en secondes (à la tolérance près).
+				 * @return true si elle l'est.
+				 */
 				bool IsSelected(float32 t) const;
+				/**
+				 * @brief Supprime les poses-clés sélectionnées, puis vide la sélection.
+				 */
 				void DeleteSelected();
+				/**
+				 * @brief Déplace les poses-clés sélectionnées, dans l'ordre qui évite les collisions.
+				 * @param dt Le décalage, en secondes (négatif vers le début).
+				 */
 				void MoveSelected(float32 dt);
 
 				// ── Undo / Redo ───────────────────────────────────────────────────────
+				/**
+				 * @brief Une opération peut-elle être annulée ?
+				 * @return true si la pile d'annulation n'est pas vide.
+				 */
 				bool CanUndo() const {
 					return !mUndo.Empty();
 				}
 
+				/**
+				 * @brief Une opération peut-elle être rétablie ?
+				 * @return true si la pile de rétablissement n'est pas vide.
+				 */
 				bool CanRedo() const {
 					return !mRedo.Empty();
 				}
 
+				/**
+				 * @brief Annule la dernière opération.
+				 */
 				void Undo();
+				/**
+				 * @brief Rétablit la dernière opération annulée.
+				 */
 				void Redo();
-				/// (02/10) La profondeur des piles : le journal d'annulation COMMUN de
-				/// NkAnimaEditor (poses-cles + rig 3D) y voit ce qui vient d'etre empile.
+				/**
+				 * @brief La profondeur de la pile d'annulation : le journal d'annulation commun de l'éditeur (poses-clés et rig
+				 *        3D) y voit ce qui vient d'être empilé.
+				 * @return Le nombre d'opérations annulables.
+				 */
 				uint32 UndoDepth() const {
 					return (uint32)mUndo.Size();
 				}
+				/**
+				 * @brief La profondeur de la pile de rétablissement.
+				 * @return Le nombre d'opérations rétablissables.
+				 */
 				uint32 RedoDepth() const {
 					return (uint32)mRedo.Size();
 				}

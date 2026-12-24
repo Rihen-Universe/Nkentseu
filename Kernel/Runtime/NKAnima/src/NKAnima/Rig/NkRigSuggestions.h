@@ -1,3 +1,10 @@
+/**
+ * @file NkRigSuggestions.h
+ * @brief Les conseils du rig : placement des repères, noms des os, poids de peau et étape suivante, chacun avec son
+ *        action annulable.
+ * @ingroup NKAnima
+ */
+
 //
 // NkRigSuggestions.h
 // =============================================================================
@@ -44,7 +51,9 @@
 namespace nkentseu {
 	namespace anim {
 
-		/// La famille d'un conseil (ce qu'il corrige).
+		/**
+		 * @brief La famille d'un conseil (ce qu'il corrige).
+		 */
 		enum class NkRigSuggestionKind : uint8 {
 			NK_RigSuggestionKind_Placement = 0, ///< les reperes du rig automatique
 			NK_RigSuggestionKind_Naming,		///< les noms des os
@@ -52,9 +61,17 @@ namespace nkentseu {
 			NK_RigSuggestionKind_Step,			///< l'etape suivante (detecter, construire, controles)
 			NK_RigSuggestionKind_Count
 		};
+		/**
+		 * @brief Le nom court d'une famille de conseils, pour l'interface et l'IA.
+		 * @param k La famille.
+		 * @return « placement », « nommage », « poids » ou « etape » ; « ? » hors de l'énumération. Chaîne statique, à ne
+		 *         pas libérer.
+		 */
 		const char *NkRigSuggestionKindName(NkRigSuggestionKind k);
 
-		/// Ce que fait un conseil quand on l'applique.
+		/**
+		 * @brief Ce que fait un conseil quand on l'applique.
+		 */
 		enum class NkRigActionKind : uint8 {
 			NK_RigActionKind_Move_Landmarks = 0, ///< `ids` vers `positions`
 			NK_RigActionKind_Rename_Bones,		 ///< `bones` recoivent `names`
@@ -68,6 +85,11 @@ namespace nkentseu {
 			NK_RigActionKind_Count
 		};
 
+		/**
+		 * @brief L'action d'un conseil : ce que NkRigApplySuggestion fait sur le document.
+		 * Seuls les champs que cite la famille `kind` sont lus (voir NkRigActionKind).
+		 * @ingroup NKAnima
+		 */
 		struct NkRigAction {
 				NkRigActionKind kind = NkRigActionKind::NK_RigActionKind_Normalize_Weights;
 				NkVector<NkString> ids;
@@ -78,7 +100,9 @@ namespace nkentseu {
 				NkAutoWeightMethod method = NkAutoWeightMethod::NK_AutoWeightMethod_Heat;
 		};
 
-		/// UN CONSEIL.
+		/**
+		 * @brief UN CONSEIL.
+		 */
 		struct NkRigSuggestion {
 				NkRigSuggestionKind kind = NkRigSuggestionKind::NK_RigSuggestionKind_Step;
 				/// La cle STABLE du conseil (« placement:coude », « nommage:gabarit ») :
@@ -91,6 +115,10 @@ namespace nkentseu {
 				NkRigAction action;
 		};
 
+		/**
+		 * @brief Les réglages de la recherche de conseils.
+		 * @ingroup NKAnima
+		 */
 		struct NkRigSuggestOptions {
 				/// Le repere de l'OBJET (du repos a l'espace affiche) : la structure se lit
 				/// Y en haut, et CesiumMan est rigge couche. Identite le plus souvent.
@@ -99,17 +127,37 @@ namespace nkentseu {
 				float32 symmetryTolerance = 0.01f;
 		};
 
-		/// Les conseils du document, du plus utile au moins utile.
+		/**
+		 * @brief Les conseils du document, du plus utile au moins utile.
+		 * Déterministe et sans modèle : la même entrée donne la même liste.
+		 * @param doc Le document de rig lu (non modifié).
+		 * @param opt Le repère de l'objet et la tolérance de symétrie.
+		 * @param out Reçoit les conseils, ajoutés à la suite de son contenu.
+		 * @ingroup NKAnima
+		 */
 		void NkRigSuggest(const NkRigDocument &doc, const NkRigSuggestOptions &opt, NkVector<NkRigSuggestion> &out);
 
-		/// APPLIQUE un conseil : UNE operation du document (un seul Ctrl+Z).
-		/// `effet` (optionnel) : ce qui a change, en une phrase. Faux si rien n'a pu
-		/// etre fait (et l'historique n'en garde rien).
+		/**
+		 * @brief Applique un conseil : une seule opération du document, donc un seul Ctrl+Z.
+		 * @param doc Le document modifié.
+		 * @param s Le conseil, tel que NkRigSuggest l'a rendu.
+		 * @param effect Optionnel (nullptr) : reçoit ce qui a changé, en une phrase.
+		 * @return false si rien n'a pu être fait ; l'historique n'en garde alors aucune trace.
+		 * @ingroup NKAnima
+		 */
 		bool NkRigApplySuggestion(NkRigDocument &doc, const NkRigSuggestion &s, NkString *effect = nullptr);
 
-		/// LA STRUCTURE d'un squelette humanoide, lue dans ses positions : pour chaque
-		/// os, le nom du gabarit (« upperarm.L »), VIDE s'il n'a pas de role reconnu.
-		/// Rend le nombre d'os nommes ; 0 si la structure n'est pas humanoide.
+		/**
+		 * @brief La structure d'un squelette humanoïde, lue dans ses positions : pour chaque os, le nom du gabarit («
+		 *        upperarm.L »), vide s'il n'a pas de rôle reconnu.
+		 * La colonne est le chemin de la racine à la feuille centrale la plus haute ; les bras partent de la colonne vers
+		 * les côtés, les jambes vers le bas.
+		 * @param a L'armature lue.
+		 * @param object Le repère de l'objet (du repos à l'espace affiché) : la structure se lit Y en haut.
+		 * @param names Reçoit un nom par os, dans l'ordre des os de `a`.
+		 * @return Le nombre d'os nommés ; 0 si la structure n'est pas humanoïde.
+		 * @ingroup NKAnima
+		 */
 		uint32 NkRigGuessHumanoidNames(const NkArmature &a, const math::NkMat4f &object, NkVector<NkString> &names);
 
 	} // namespace anim

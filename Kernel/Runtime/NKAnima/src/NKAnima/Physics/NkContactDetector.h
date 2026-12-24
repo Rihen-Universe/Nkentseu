@@ -16,6 +16,13 @@
 // =============================================================================
 #pragma once
 
+/**
+ * @file NkContactDetector.h
+ * @brief Le solveur de contacts : quelles extrémités (pieds, mains) touchent le sol, et les points de support
+ *        qu'elles donnent à NkBalance.
+ * @ingroup NKAnima
+ */
+
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMath/NKMath.h"
@@ -23,31 +30,56 @@
 namespace nkentseu {
 	namespace anim {
 
-		// Contact d'une extrémité avec le sol.
+		/**
+		 * @brief Le contact d'une extrémité avec le sol : en contact ou non, le point projeté au sol, la pénétration.
+		 * @ingroup NKAnima
+		 */
 		struct NkGroundContact {
 				bool inContact = false;			  // extrémité au niveau du sol (à `threshold` près)
 				math::NkVec3f point{0.f, 0.f, 0.f}; // extrémité projetée sur le plan du sol
 				float32 penetration = 0.f;		  // >0 sous le sol, <0 au-dessus (distance signée inversée)
 		};
 
+		/**
+		 * @brief La détection des contacts au sol d'une pose, sur un sol plan.
+		 * @ingroup NKAnima
+		 */
 		struct NkContactDetector {
 			public:
-				// Contact d'UNE extrémité avec un sol plan (planePoint + planeNormal, normale unitaire).
-				// En contact si la distance signée au plan <= threshold (marche même légèrement au-dessus,
-				// tolérance de contact). `point` = extrémité projetée orthogonalement sur le plan.
+				/**
+				 * @brief Le contact d'une extrémité avec un sol plan.
+				 * L'extrémité est en contact si sa distance signée au plan est au plus `threshold` (un peu au-dessus du sol
+				 * compte encore).
+				 * @param footWorld L'extrémité, dans le monde.
+				 * @param planePoint Un point du plan du sol.
+				 * @param planeNormal La normale du plan, unitaire.
+				 * @param threshold La tolérance de contact, en mètres.
+				 * @return Le contact ; `point` est l'extrémité projetée orthogonalement sur le plan.
+				 */
 				static NkGroundContact DetectPlane(const math::NkVec3f &footWorld, const math::NkVec3f &planePoint,
 												   const math::NkVec3f &planeNormal, float32 threshold);
 
-				// Détecte les contacts de N extrémités et remplit `outSupport` avec les points de
-				// support (extrémités EN CONTACT, projetées au sol) — prêts pour NkBalance::EvaluateStatic.
-				// `outContacts` (optionnel, peut être nullptr) reçoit le détail par extrémité.
-				// Retourne le nombre d'extrémités en contact.
+				/**
+				 * @brief Détecte les contacts de plusieurs extrémités et rend les points de support (les extrémités en contact,
+				 *        projetées au sol), prêts pour NkBalance::EvaluateStatic.
+				 * @param footWorld Les extrémités, dans le monde.
+				 * @param footCount Le nombre d'extrémités.
+				 * @param planePoint Un point du plan du sol.
+				 * @param planeNormal La normale du plan, unitaire.
+				 * @param threshold La tolérance de contact, en mètres.
+				 * @param outSupport Vidé, puis reçoit les points de support.
+				 * @param outContacts Vidé, puis reçoit le contact de chaque extrémité ; nullptr si le détail n'est pas voulu.
+				 * @return Le nombre d'extrémités en contact.
+				 */
 				static int32 DetectSupportPoints(const math::NkVec3f *footWorld, int32 footCount,
 												 const math::NkVec3f &planePoint, const math::NkVec3f &planeNormal,
 												 float32 threshold, NkVector<math::NkVec3f> &outSupport,
 												 NkVector<NkGroundContact> *outContacts = nullptr);
 
-				// Auto-test headless (aucun GPU), inclut un test d'intégration M3.1+M3.2+M3.3.
+				/**
+				 * @brief L'auto-test du module, sans carte graphique, avec un test d'intégration masse, équilibre et contacts.
+				 * @return true si tous les cas passent.
+				 */
 				static bool SelfTest();
 		};
 

@@ -21,6 +21,13 @@
 // =============================================================================
 #pragma once
 
+/**
+ * @file NkClipBalancePass.h
+ * @brief La passe d'équilibre d'un clip : chaque image est corrigée pour l'équilibre, avec un décalage lissé d'une
+ *        image à l'autre.
+ * @ingroup NKAnima
+ */
+
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -29,21 +36,39 @@
 namespace nkentseu {
 	namespace anim {
 
+		/**
+		 * @brief La correction d'équilibre d'un clip entier (séquence de poses en positions monde), non destructive.
+		 * @ingroup NKAnima
+		 */
 		struct NkClipBalancePass {
 			public:
-				// Corrige un CLIP (séquence de poses) pour l'équilibre, non destructif.
-				// `posesIn` = frameCount × jointCount positions monde, row-major (frame*jointCount + j).
-				// `plantedMask` = jointCount bools (appuis fixes, non déplacés). `strength` ∈ [0,1] = dosage
-				// réalisme↔intention. `smoothMaxDeltaPerFrame` = borne la variation du décalage appliqué d'une
-				// frame à l'autre (mètres ; grand = pas de lissage, petit = très lisse). Écrit `posesOut`
-				// (redimensionné à frameCount*jointCount). Renvoie le nombre de frames devenues équilibrées.
+				/**
+				 * @brief Corrige un clip pour l'équilibre, image par image, sans toucher à l'entrée.
+				 * @param posesIn Les poses : frameCount x jointCount positions monde, rangées image par image (frame * jointCount
+				 *                + j).
+				 * @param frameCount Le nombre d'images.
+				 * @param jointCount Le nombre d'articulations par image.
+				 * @param mass Les masses des articulations (NkPoseMass), pour le centre de masse.
+				 * @param plantedMask Les appuis fixes, jamais déplacés (`jointCount` booléens).
+				 * @param supportPts Les points d'appui au sol, dans le monde.
+				 * @param supportCount Le nombre de points d'appui.
+				 * @param strength Le dosage, de 0 (l'intention, rien ne bouge) à 1 (le réalisme, équilibre complet).
+				 * @param smoothMaxDeltaPerFrame La variation maximale du décalage d'une image à l'autre, en mètres (grand : pas
+				 *                               de lissage).
+				 * @param posesOut Reçoit les poses corrigées (redimensionné à frameCount * jointCount).
+				 * @param groundNormal La normale du sol (+Y par défaut).
+				 * @return Le nombre d'images devenues équilibrées.
+				 */
 				static int32 Correct(const math::NkVec3f *posesIn, int32 frameCount, int32 jointCount,
 									  const NkPoseMass &mass, const bool *plantedMask, const math::NkVec3f *supportPts,
 									  int32 supportCount, float32 strength, float32 smoothMaxDeltaPerFrame,
 									  NkVector<math::NkVec3f> &posesOut,
 									  const math::NkVec3f &groundNormal = math::NkVec3f{0.f, 1.f, 0.f});
 
-				// Auto-test headless (aucun GPU).
+				/**
+				 * @brief L'auto-test du module, sans carte graphique.
+				 * @return true si tous les cas passent.
+				 */
 				static bool SelfTest();
 		};
 

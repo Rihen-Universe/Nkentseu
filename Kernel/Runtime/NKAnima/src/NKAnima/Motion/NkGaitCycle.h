@@ -29,6 +29,13 @@
 // Le monde est Y vers le haut, comme le reste de NKAnima.
 // =============================================================================
 
+/**
+ * @file NkGaitCycle.h
+ * @brief Un cycle de marche analysé : la racine décomposée en foulée et reste périodique, et chaque pied dans le
+ *        repère moyen, pour garder les pieds plantés sur une trajectoire décidée ailleurs.
+ * @ingroup NKAnima
+ */
+
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -36,7 +43,9 @@
 namespace nkentseu {
 	namespace anim {
 
-		/// UN PIED du cycle (sa cheville).
+		/**
+		 * @brief UN PIED du cycle (sa cheville).
+		 */
 		struct NkGaitFoot {
 				NkVector<math::NkVec3f> track; ///< la cheville dans le REPERE MOYEN, une par image
 				NkVector<uint8> planted;	   ///< 1 : a cette image le pied est au sol (il ne bouge pas dans le monde)
@@ -45,7 +54,9 @@ namespace nkentseu {
 				float32 slip = 0.f;			   ///< MESURE du clip : son plus grand deplacement, plante, d'une image a l'autre
 		};
 
-		/// LE CYCLE. `N` images regulierement espacees ; la derniere ferme la boucle.
+		/**
+		 * @brief LE CYCLE. `N` images regulierement espacees ; la derniere ferme la boucle.
+		 */
 		struct NkGaitCycle {
 				float32 duration = 0.f;			   ///< secondes par cycle (deux pas)
 				math::NkVec3f origin = {0.f, 0.f, 0.f}; ///< la racine a la premiere image
@@ -53,33 +64,83 @@ namespace nkentseu {
 				NkVector<math::NkVec3f> residual;  ///< la racine moins (origine + foulee x u) ; nul aux deux bouts
 				NkVector<NkGaitFoot> feet;
 
+				/**
+				 * @brief Le cycle est-il utilisable ?
+				 * @return true si la durée est positive et qu'il a au moins deux images.
+				 */
 				[[nodiscard]] bool Valid() const noexcept {
 					return duration > 0.f && residual.Size() >= 2;
 				}
-				/// La longueur d'une foulee (un cycle).
+				/**
+				 * @brief La longueur d'une foulée (un cycle).
+				 * @return La norme de `stride`, en unités du clip.
+				 */
 				[[nodiscard]] float32 StrideLength() const noexcept;
-				/// La vitesse moyenne : la foulee par la duree. C'est a cette vitesse que l'hote avance.
+				/**
+				 * @brief La vitesse moyenne : la foulée par la durée. C'est à cette vitesse que l'hôte avance.
+				 * @return La vitesse, en unités du clip par seconde.
+				 */
 				[[nodiscard]] float32 Speed() const noexcept;
 		};
 
-		/// ANALYSE un cycle. `root` et chaque `feet[i]` : la meme suite de `N` images (N >= 3),
-		/// dans le monde du clip, sur `duration` secondes ; la derniere image est la premiere
-		/// avancee d'une foulee. `plantSpeed` : la vitesse (unites du clip par seconde) sous
-		/// laquelle une cheville est dite plantee ; <= 0 : un huitieme de la vitesse de marche.
-		/// Faux si les suites ne se correspondent pas.
+		/**
+		 * @brief Analyse un cycle.
+		 * Les suites sont dans le monde du clip ; la dernière image est la première avancée d'une foulée.
+		 * @param root La racine, N images régulièrement espacées (N >= 3).
+		 * @param feet La cheville de chaque pied, chacune sur les mêmes N images.
+		 * @param duration La durée du cycle, en secondes.
+		 * @param plantSpeed La vitesse (unités du clip par seconde) sous laquelle une cheville est dite plantée ; <= 0 pour
+		 *                   un huitième de la vitesse de marche.
+		 * @param out Reçoit le cycle.
+		 * @return false si les suites ne se correspondent pas.
+		 * @ingroup NKAnima
+		 */
 		bool NkAnalyseGait(const NkVector<math::NkVec3f> &root, const NkVector<NkVector<math::NkVec3f>> &feet, float32 duration, float32 plantSpeed,
 						   NkGaitCycle &out);
 
-		/// Une suite PERIODIQUE du cycle (N images, la derniere valant la premiere), lue a la
-		/// phase `phase` : pour ce que l'hote range a cote du cycle (la rotation de la racine).
+		/**
+		 * @brief Une suite périodique du cycle (N images, la dernière valant la première), lue à une phase : pour ce que
+		 *        l'hôte range à côté du cycle (la rotation de la racine).
+		 * @param track La suite.
+		 * @param phase La phase, repliée sur [0, 1).
+		 * @return La valeur interpolée.
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] math::NkVec3f NkGaitSample(const NkVector<math::NkVec3f> &track, float32 phase) noexcept;
-		/// Ce que la racine fait EN PLUS de la vitesse constante, a la phase `phase` (periodique).
+		/**
+		 * @brief Ce que la racine fait en plus de la vitesse constante, à une phase.
+		 * @param g Le cycle.
+		 * @param phase La phase, repliée sur [0, 1).
+		 * @return Le reste de la racine, en unités du clip.
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] math::NkVec3f NkGaitRootResidual(const NkGaitCycle &g, float32 phase) noexcept;
-		/// La cheville du pied `foot` dans le repere moyen, a la phase `phase` (periodique).
+		/**
+		 * @brief La cheville d'un pied dans le repère moyen, à une phase.
+		 * @param g Le cycle.
+		 * @param foot L'indice du pied.
+		 * @param phase La phase, repliée sur [0, 1).
+		 * @return La position, en unités du clip ; {0, 0, 0} si `foot` n'existe pas.
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] math::NkVec3f NkGaitFootPoint(const NkGaitCycle &g, uint32 foot, float32 phase) noexcept;
-		/// De combien la cheville est AU-DESSUS de sa hauteur a plat, a la phase `phase`.
+		/**
+		 * @brief De combien la cheville est au-dessus de sa hauteur à plat, à une phase.
+		 * @param g Le cycle.
+		 * @param foot L'indice du pied.
+		 * @param phase La phase, repliée sur [0, 1).
+		 * @return La hauteur, en unités du clip ; 0 si `foot` n'existe pas.
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] float32 NkGaitFootLift(const NkGaitCycle &g, uint32 foot, float32 phase) noexcept;
-		/// Le pied est-il plante a cette phase (l'image la plus proche) ?
+		/**
+		 * @brief Le pied est-il planté à cette phase (l'image la plus proche) ?
+		 * @param g Le cycle.
+		 * @param foot L'indice du pied.
+		 * @param phase La phase, repliée sur [0, 1).
+		 * @return false aussi si `foot` n'existe pas.
+		 * @ingroup NKAnima
+		 */
 		[[nodiscard]] bool NkGaitFootPlanted(const NkGaitCycle &g, uint32 foot, float32 phase) noexcept;
 
 	} // namespace anim

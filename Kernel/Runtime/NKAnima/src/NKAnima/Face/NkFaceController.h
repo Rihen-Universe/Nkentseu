@@ -22,6 +22,12 @@
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkFaceController.h
+ * @brief Le calcul facial : des Action Units (FACS) aux poids de blendshapes, avec clignement et regard automatiques.
+ * @ingroup NKAnima
+ */
+
 #include "NKAnima/Face/NkActionUnit.h"
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -30,7 +36,10 @@
 namespace nkentseu {
 	namespace anim {
 
-		// Mapping AU → index blendshape dans le mesh 3D
+		/**
+		 * @brief Le lien d'une Action Unit vers un blendshape du maillage.
+		 * @ingroup NKAnima
+		 */
 		struct NkBlendshapeBinding {
 				NkActionUnitId au;
 				nk_uint32 blendshapeIndex; // index dans le tableau de blendshapes du mesh
@@ -43,66 +52,130 @@ namespace nkentseu {
 		// Met à jour les intensités via interpolation, génère le vecteur final
 		// de poids blendshapes à envoyer au GPU.
 		// =====================================================================
+		/**
+		 * @brief Le contrôleur facial : les Action Units (indices 1 à 58), leur interpolation, et le vecteur final de poids
+		 *        de blendshapes à envoyer au GPU.
+		 * Une instance par visage, utilisée depuis un seul fil.
+		 * @ingroup NKAnima
+		 */
 		class NkFaceController {
 			public:
+				/**
+				 * @brief Un contrôleur au repos : chaque unité d'action à l'intensité 0 et à la cible 0.
+				 */
 				NkFaceController();
+				/**
+				 * @brief Le destructeur par défaut : le contrôleur ne possède aucune ressource extérieure.
+				 */
 				~NkFaceController() = default;
 
 				// ── Init ──────────────────────────────────────────────────────────
-				// blendshapeCount : nombre de blendshapes dans le mesh tête
+				/**
+				 * @brief Dimensionne le vecteur de poids de blendshapes (remis à zéro).
+				 * @param blendshapeCount Le nombre de blendshapes du maillage de la tête.
+				 */
 				void Init(nk_uint32 blendshapeCount);
 
 				// ── Binding AU → blendshape ───────────────────────────────────────
+				/**
+				 * @brief Lie une Action Unit à un blendshape ; une même AU peut piloter plusieurs blendshapes.
+				 * @param au L'Action Unit.
+				 * @param blendshapeIndex L'indice du blendshape dans le tableau du maillage.
+				 * @param weight Le facteur multiplicatif (1 par défaut).
+				 */
 				void BindAU(NkActionUnitId au, nk_uint32 blendshapeIndex, nk_float32 weight = 1.f);
 
 				// ── Pilotage ──────────────────────────────────────────────────────
 
-				// Applique un preset FACS (tableau de paires AU/intensité)
+				/**
+				 * @brief Applique un preset FACS : chaque paire AU et intensité devient une cible.
+				 * @param preset Le tableau de paires AU et intensité.
+				 * @param scale Le facteur appliqué aux intensités (1 par défaut).
+				 */
 				template <nk_usize N> void ApplyPreset(const NkAUPreset (&preset)[N], nk_float32 scale = 1.f) {
 					for (nk_usize i = 0; i < N; ++i) {
 						SetAUTarget(preset[i].au, preset[i].intensity * scale);
 					}
 				}
 
-				// Spécialisation pour preset vide (neutre)
+				/**
+				 * @brief Ramène toutes les Action Units vers 0, avec un retour rapide (le preset vide, neutre).
+				 */
 				void ApplyNeutral();
 
-				// Cible directe d'un AU
+				/**
+				 * @brief La cible d'une Action Unit, atteinte par interpolation dans Update.
+				 * @param au L'Action Unit ; hors de 1 à 58, l'appel est ignoré.
+				 * @param target L'intensité visée, bornée à [0, 1].
+				 */
 				void SetAUTarget(NkActionUnitId au, nk_float32 target);
 
-				// Intensité immédiate (sans interpolation)
+				/**
+				 * @brief L'intensité d'une Action Unit, posée tout de suite (sans interpolation) ; la cible devient cette
+				 *        intensité.
+				 * @param au L'Action Unit ; hors de 1 à 58, l'appel est ignoré.
+				 * @param intensity L'intensité, bornée à [0, 1].
+				 */
 				void SetAUImmediate(NkActionUnitId au, nk_float32 intensity);
 
+				/**
+				 * @brief L'intensité courante d'une Action Unit.
+				 * @param au L'Action Unit.
+				 * @return L'intensité, de 0 à 1 ; 0 hors de 1 à 58.
+				 */
 				nk_float32 GetAUIntensity(NkActionUnitId au) const;
 
 				// ── Systèmes automatiques ─────────────────────────────────────────
 
-				// Clignement (appelé depuis Update)
+				/**
+				 * @brief Active ou coupe le clignement automatique (joué dans Update).
+				 * @param enabled true pour cligner.
+				 */
 				void SetBlinkEnabled(bool enabled) {
 					mBlinkEnabled = enabled;
 				}
 
+				/**
+				 * @brief Déclenche un clignement réflexe immédiat.
+				 */
 				void ForceBlink(); // clignement réflexe immédiat
 
-				// Direction du regard (yaw/pitch en degrés)
+				/**
+				 * @brief La direction du regard.
+				 * @param yawDeg Le lacet, en degrés, borné à [-30, 30].
+				 * @param pitchDeg Le tangage, en degrés, borné à [-20, 20].
+				 */
 				void SetGazeDirection(nk_float32 yawDeg, nk_float32 pitchDeg);
 
-				// Direction du regard courante (yaw/pitch en degrés, telle que clampée
-				// par SetGazeDirection) — consommée par NkPatientRenderer pour l'offset
-				// du regard dans le shader des yeux.
+				/**
+				 * @brief Le lacet courant du regard, tel que borné par SetGazeDirection : il sert au décalage du regard dans le
+				 *        shader des yeux.
+				 * @return Le lacet, en degrés.
+				 */
 				nk_float32 GetGazeYaw() const noexcept {
 					return mGazeYaw;
 				}
 
+				/**
+				 * @brief Le tangage courant du regard, tel que borné par SetGazeDirection.
+				 * @return Le tangage, en degrés.
+				 */
 				nk_float32 GetGazePitch() const noexcept {
 					return mGazePitch;
 				}
 
 				// ── Update ────────────────────────────────────────────────────────
+				/**
+				 * @brief Avance d'une image : interpolation des Action Units, clignement, puis calcul des poids de blendshapes.
+				 * @param dt Le pas de temps, en secondes.
+				 */
 				void Update(nk_float32 dt);
 
 				// ── Résultat GPU ──────────────────────────────────────────────────
-				// Retourne le vecteur de poids blendshapes [0..blendshapeCount-1]
+				/**
+				 * @brief Les poids de blendshapes calculés par le dernier Update.
+				 * @return Un poids par blendshape (Init en fixe le nombre), possédés par l'instance.
+				 */
 				const NkVector<nk_float32> &GetBlendshapeWeights() const {
 					return mBlendshapeWeights;
 				}
