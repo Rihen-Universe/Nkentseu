@@ -27,7 +27,7 @@ win() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
 lancer() { # lancer <mutation>
 	local m="$1" D="$TMP/$1" defs=() PS PC chromeProfil
 	mkdir -p "$D/site"
-	[ "$m" = "sans-deblocage" ] && defs=(-DNK_WEBAUDIO_MUTATION_SANS_DEBLOCAGE)
+	[ "$m" = "sans-deblocage" ] && defs=(-DNK_WEBAUDIO_MUTATION_NO_UNLOCK)
 	if ! emcc "$ICI/webaudio/test_webaudio.cpp" "${defs[@]}" -O1 -o "$D/site/index.html" --shell-file "$ICI/webaudio/shell_min.html" \
 		-s ASYNCIFY -s DYNAMIC_EXECUTION "-sEXPORTED_RUNTIME_METHODS=['ccall','cwrap','HEAPU8']" -s INITIAL_MEMORY=67108864 \
 		-s ALLOW_MEMORY_GROWTH=1 -s ASSERTIONS=1 -s NO_EXIT_RUNTIME=1 -s SAFE_HEAP=1 >"$D/emcc.log" 2>&1; then

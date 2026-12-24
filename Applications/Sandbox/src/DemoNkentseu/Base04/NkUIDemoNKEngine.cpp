@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DEREGISTREE DU BUILD (campagne retrait NKUI, 2026-08-17, decision R1) : demo
 // DONT L'OBJET est NKUI (cible NKUIDemo), module deprecie remplace par NKGui.
 // Source conservee ; elle meurt avec le module NKUI le jour ou Rodolf en decide
@@ -221,7 +222,7 @@ static void LoadFonts(NkUIFontManager &mgr) {
 	}
 
 	if (loaded == 0) {
-		int32 fontIdx = mgr.LoadEmbedded(NkEmbeddedFontId::ProggyClean, 18.0f, "ProggyCleanEmbedded");
+		int32 fontIdx = mgr.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, 18.0f, "ProggyCleanEmbedded");
 		++loaded;
 	}
 

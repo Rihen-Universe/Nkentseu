@@ -16,7 +16,7 @@
 //   • NkBitStream.h : Sérialisation binaire compacte des arguments
 //   • NkNetDefines.h : Types fondamentaux et codes de retour réseau
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -151,7 +151,7 @@ namespace nkentseu {
 // (ex: un ServerRPC ne devrait pas être reçu côté client)
 // Cette vérification est optionnelle mais recommandée pour la sécurité
 #if defined(NKNET_DEBUG_RPC)
-			if (desc->type == NkRPCType::NK_SERVER_RPC && !caller.IsServer()) {
+			if (desc->type == NkRPCType::NK_RPCType_Server_Rpc && !caller.IsServer()) {
 				NK_NET_LOG_DEBUG("RPC Server reçu côté client (normal si client appelle serveur)");
 			}
 #endif

@@ -12,7 +12,7 @@
 // Réutilisable : éditeur NkAnima, démos, debug jeu (Noge). Le module de calcul
 // (NkPoseMass/NkBalance) reste pur ; SEUL ce helper touche au rendu.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

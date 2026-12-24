@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltBands.cpp — table des bandes CELT (libopus).
 // =============================================================================

@@ -100,10 +100,59 @@ namespace nkentseu {
 							}
 						}
 					}
-					if (!premier) {
+					// (24/12, nkplan-2) PAR BLOC. La boîte englobante d'un niveau qui porte DEUX bâtisses séparées (le
+					// garage et le local du jardin, à 1 m l'un de l'autre) comptait l'allée entre elles comme un trou :
+					// l'exemple livré de la fenêtre NKPlan disait « règles à revoir » dès l'ouverture (46 m² au jardin).
+					// Les rectangles qui se touchent (bord ou coin) forment un bloc ; chaque bloc doit remplir SA boîte.
+					// Un seul bloc : rien ne change. Contre-épreuve NK_PLAN_MUTATION=trou_boite_unique : la boîte
+					// unique d'avant, gardée ci-dessous.
+					if (!premier && NkPlanMutationActive() == NkPlanMutation::NK_TROU_BOITE_UNIQUE) {
 						const nk_int64 trou = 4 * (bb.x1 - bb.x0) * (bb.y1 - bb.y0) - NkPlanAireMoins(rr, aucun);
 						if (!muettes && trou > 0)
 							Ecart(ecarts, "pieces", lieu + "un trou de " + NkPlanQuartsFr(trou) + " m² entre les pièces");
+					} else if (!premier) {
+						// le bloc de chaque rectangle (étiquettes propagées jusqu'à stabilité : quelques dizaines de pièces)
+						NkVector<nk_size> bloc;
+						for (nk_size i = 0; i < rr.Size(); ++i)
+							bloc.PushBack(i);
+						bool change = true;
+						while (change) {
+							change = false;
+							for (nk_size i = 0; i < rr.Size(); ++i)
+								for (nk_size j = i + 1; j < rr.Size(); ++j) {
+									const NkPlanRect &p = rr[i], &q = rr[j];
+									const bool touche = p.x0 <= q.x1 && q.x0 <= p.x1 && p.y0 <= q.y1 && q.y0 <= p.y1;
+									if (touche && bloc[i] != bloc[j]) {
+										const nk_size b = bloc[i] < bloc[j] ? bloc[i] : bloc[j];
+										bloc[i] = b;
+										bloc[j] = b;
+										change = true;
+									}
+								}
+						}
+						NkVector<NkPlanRect> rb;
+						for (nk_size b = 0; b < rr.Size(); ++b) {
+							rb.Clear();
+							NkPlanRect bx;
+							for (nk_size i = 0; i < rr.Size(); ++i) {
+								if (bloc[i] != b)
+									continue;
+								const NkPlanRect &r = rr[i];
+								if (rb.Empty())
+									bx = r;
+								bx.x0 = r.x0 < bx.x0 ? r.x0 : bx.x0;
+								bx.y0 = r.y0 < bx.y0 ? r.y0 : bx.y0;
+								bx.x1 = r.x1 > bx.x1 ? r.x1 : bx.x1;
+								bx.y1 = r.y1 > bx.y1 ? r.y1 : bx.y1;
+								rb.PushBack(r);
+							}
+							if (rb.Empty())
+								continue;
+							// les rectangles sont en coordonnées doublées : l'aire de la boîte est déjà en quarts
+							const nk_int64 trou = (bx.x1 - bx.x0) * (bx.y1 - bx.y0) - NkPlanAireMoins(rb, aucun);
+							if (!muettes && trou > 0)
+								Ecart(ecarts, "pieces", lieu + "un trou de " + NkPlanQuartsFr(trou) + " m² entre les pièces");
+						}
 					}
 					// 3. surfaces et largeurs minimales
 					NkPlanSurfaces(doc, n, S);

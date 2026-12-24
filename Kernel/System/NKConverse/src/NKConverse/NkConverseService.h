@@ -432,10 +432,10 @@ namespace nkentseu::converse {
 				const uint32 premier = port ? port : 39480u;
 				const uint32 dernier = port ? port : 39520u;
 				for (uint32 p = premier; p <= dernier; ++p) {
-					if (mEcoute.Create(net::NkAddress::Loopback(static_cast<uint16>(p)), net::NkSocket::Type::NK_TCP) !=
-						net::NkNetResult::NK_NET_OK)
+					if (mEcoute.Create(net::NkAddress::Loopback(static_cast<uint16>(p)), net::NkSocket::Type::NK_Socket_TCP) !=
+						net::NkNetResult::NK_NetResult_OK)
 						continue;
-					if (mEcoute.Listen(16u) != net::NkNetResult::NK_NET_OK) {
+					if (mEcoute.Listen(16u) != net::NkNetResult::NK_NetResult_OK) {
 						mEcoute.Close();
 						continue;
 					}
@@ -561,7 +561,7 @@ namespace nkentseu::converse {
 				uint32 tours = 0u;
 				while (!mStop.Load()) {
 					net::NkAddress de;
-					if (mEcoute.Accept(c->s, de) == net::NkNetResult::NK_NET_OK && c->s.IsValid()) {
+					if (mEcoute.Accept(c->s, de) == net::NkNetResult::NK_NetResult_OK && c->s.IsValid()) {
 						(void)c->s.SetNonBlocking(false);
 						Connexion *x = c;
 						x->fil = new threading::NkThread([this, x](void *) {
@@ -586,7 +586,7 @@ namespace nkentseu::converse {
 
 			// ── HTTP ──
 			static bool Envoyer(net::NkSocket &s, const NkString &t) {
-				return t.Empty() || s.Send(t.CStr(), static_cast<uint32>(t.Length())) == net::NkNetResult::NK_NET_OK;
+				return t.Empty() || s.Send(t.CStr(), static_cast<uint32>(t.Length())) == net::NkNetResult::NK_NetResult_OK;
 			}
 			static void Repondre(net::NkSocket &s, uint32 statut, const char *type, const NkString &corps) {
 				char b[256];
@@ -861,7 +861,7 @@ namespace nkentseu::converse {
 				NkChrono horloge;
 				for (;;) {
 					uint32 n = 0u;
-					if (s.Recv(buf, sizeof(buf), n) != net::NkNetResult::NK_NET_OK || n == 0u)
+					if (s.Recv(buf, sizeof(buf), n) != net::NkNetResult::NK_NetResult_OK || n == 0u)
 						break;
 					brut.Append(buf, static_cast<NkString::SizeType>(n));
 					if (finEntetes == NkString::npos) {

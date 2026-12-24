@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NKFont/Core/NkFontDetect.cpp
 // DESCRIPTION: Implémentation de la détection automatique du type de fonte.
@@ -52,6 +53,7 @@ namespace nkentseu {
 				return true;
 			}
 		}
+
 		return false;
 	}
 
@@ -87,6 +89,7 @@ namespace nkentseu {
 				}
 			}
 		}
+
 		return 0.f;
 	}
 
@@ -104,7 +107,7 @@ namespace nkentseu {
 
 		// ── Détection CFF ─────────────────────────────────────────────────────
 		if (info->isCFF) {
-			profile.kind = NkFontKind::VectorCFF;
+			profile.kind = NkFontKind::NK_FontKind_Vector_CFF;
 			profile.oversampleH = 2;
 			profile.oversampleV = 1;
 			profile.useNearestFilter = false;
@@ -142,7 +145,7 @@ namespace nkentseu {
 		const bool isBitmap = (profile.curveRatio < 0.10f);
 
 		if (isBitmap) {
-			profile.kind = NkFontKind::Bitmap;
+			profile.kind = NkFontKind::NK_FontKind_Bitmap;
 			profile.oversampleH = 1; // oversample inutile sur bitmap
 			profile.oversampleV = 1;
 			profile.pixelSnapH = true;
@@ -151,7 +154,7 @@ namespace nkentseu {
 			profile.recommendedMinSizePx = profile.nativeSizePx > 0.f ? profile.nativeSizePx : 8.f;
 			profile.recommendedMaxSizePx = profile.nativeSizePx * 4.f; // multiples entiers
 		} else {
-			profile.kind = NkFontKind::Vector;
+			profile.kind = NkFontKind::NK_FontKind_Vector;
 			profile.oversampleH = 2; // bon compromis qualité/atlas size
 			profile.oversampleV = 1;
 			profile.pixelSnapH = false;
@@ -173,6 +176,7 @@ namespace nkentseu {
 		if (!nkfont::NkInitFontFace(&info, data, size, faceIndex)) {
 			return NkFontProfile{};
 		}
+
 		return Analyze(&info);
 	}
 
@@ -194,6 +198,7 @@ namespace nkentseu {
 			fclose(f);
 			return NkFontProfile{};
 		}
+
 		fread(data, 1, (nkft_size)sz, f);
 		fclose(f);
 
@@ -230,7 +235,7 @@ namespace nkentseu {
 	// ============================================================
 
 	nkft_float32 NkFontDetector::SnapSize(const NkFontProfile &profile, nkft_float32 sizePx) {
-		if (profile.kind != NkFontKind::Bitmap || profile.nativeSizePx <= 0.f) {
+		if (profile.kind != NkFontKind::NK_FontKind_Bitmap || profile.nativeSizePx <= 0.f) {
 			return sizePx; // vectoriel : taille libre
 		}
 

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Documentation/NkScene_Examples.h
 // =============================================================================
@@ -25,7 +26,7 @@
  *    6. Intégration dans un éditeur (EditorLayer pattern)
  *    7. Bonnes pratiques et anti-patterns à éviter
  *
- * @author nkentseu
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
  * @version 1.0
  * @date 2026
  */

@@ -9,10 +9,16 @@
 //  - Préfixe cohérent NKENTSEU_CONTAINERS_* pour les ajouts spécifiques
 //  - Undef proactif des macros génériques potentiellement conflictuelles
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+
+/**
+ * @file NkCompat.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Couche de compatibilité et macros utilitaires du module NKContainers.
+ */
 
 #pragma once
 

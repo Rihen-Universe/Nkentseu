@@ -51,7 +51,7 @@
 //
 // Zero-STL cote moteur (<cstdio> seulement pour l'affichage du banc).
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 

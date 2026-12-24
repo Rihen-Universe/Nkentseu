@@ -9,7 +9,7 @@
 //  - API compatible avec NkFunction.h pour substitution transparente
 //  - Overhead nul en release si non utilisé via macros conditionnelles
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

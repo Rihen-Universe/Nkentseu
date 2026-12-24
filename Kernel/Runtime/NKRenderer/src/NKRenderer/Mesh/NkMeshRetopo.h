@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkMeshRetopo.h
 // @Brief   Retopologie passe 2 : champ de croix + remaillage quad-dominant.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // LA PIECE QUI MANQUAIT ENTRE « ALLEGER » ET « RETOPOLOGIER »

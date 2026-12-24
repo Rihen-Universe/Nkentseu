@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers\Containers\Associative\NkBinaryTree.h
 // DESCRIPTION: Structure d'arbre binaire générique non équilibré
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-09
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------

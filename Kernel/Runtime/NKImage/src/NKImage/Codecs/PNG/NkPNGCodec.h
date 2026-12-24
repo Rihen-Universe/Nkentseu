@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @File    NkPNGCodec.h
@@ -9,10 +10,16 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Codec PNG (RFC 2083) : lecture et écriture en mémoire.
+	 * @note La table CRC du PNG (gCRC, gCRCOk dans NkPNGCodec.cpp) est remplie à la première
+	 *       utilisation, sans verrou : fais un premier appel depuis un seul fil avant de
+	 *       décoder ou d'encoder depuis plusieurs fils.
+	 */
 	class NKENTSEU_IMAGE_API NkPNGCodec {
 		public:
 			/**
-			 * @Brief Décode un buffer PNG en mémoire.
+			 * @brief Décode un buffer PNG en mémoire.
 			 * @param data  Pointeur vers les données brutes du fichier PNG.
 			 * @param size  Taille en octets.
 			 * @return L'image décodée PAR VALEUR (se libère toute seule), ou une
@@ -21,7 +28,7 @@ namespace nkentseu {
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 
 			/**
-			 * @Brief Encode une NkImage en PNG vers un buffer mémoire.
+			 * @brief Encode une NkImage en PNG vers un buffer mémoire.
 			 * @param img     Image source (tout format de pixel entier).
 			 * @param out     Buffer de sortie alloué via l'allocateur NKMemory
 			 *                (nkentseu::memory::NkAlloc). L'appelant DOIT le

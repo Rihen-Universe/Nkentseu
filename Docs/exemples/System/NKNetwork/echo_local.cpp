@@ -6,11 +6,15 @@
 #include "NKNetwork/Transport/NkWebSocketClient.h"
 #include "NKNetwork/Transport/NkWebSocketHost.h"
 #include "NKContainers/String/NkPrint.h"
+#include "NKLogger/NkLog.h"
 
 using namespace nkentseu;
 using namespace nkentseu::net;
 
 int main() {
+	// Le journal du module (adresse et port d'écoute) est coupé : l'exemple n'affiche que des valeurs fixes.
+	NkLog::Instance().SetLevel(NkLogLevel::NK_LogLevel_Off);
+
 	// [extrait:ouvrir]
 	// Le serveur écoute sur le port 0 : le système en choisit un libre, que Port() rend ensuite.
 	NkWebSocketHost host;

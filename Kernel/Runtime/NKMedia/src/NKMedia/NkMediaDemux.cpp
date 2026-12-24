@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/NkMediaDemux.cpp — extraction des paquets audio (voir .h).
 // MP4 : tables stbl (stsz/stco/co64/stsc/stts + mdhd). WebM : SimpleBlock/Cluster.
@@ -696,11 +697,11 @@ namespace nkentseu {
 			if (data == nullptr || size == 0)
 				return false;
 			switch (info.container) {
-				case NkMediaContainer::NK_MP4:
+				case NkMediaContainer::NK_MediaContainer_MP4:
 					return DemuxMp4(data, size, out);
-				case NkMediaContainer::NK_WEBM:
+				case NkMediaContainer::NK_MediaContainer_WebM:
 					return DemuxWebm(data, size, out);
-				case NkMediaContainer::NK_OGG:
+				case NkMediaContainer::NK_MediaContainer_OGG:
 					// Paquets du premier flux (Opus prioritaire), EN-TÊTES de
 					// codec inclus (OpusHead/OpusTags en paquets 0 et 1).
 					return DemuxOgg(data, size, out);

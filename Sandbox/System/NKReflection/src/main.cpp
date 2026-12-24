@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // FICHIER  : Sandbox/System/NKReflection/src/main.cpp
 // PROJET   : SandboxNKReflection

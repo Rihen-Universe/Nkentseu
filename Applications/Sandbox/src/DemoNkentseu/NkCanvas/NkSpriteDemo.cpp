@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSpriteDemo.cpp — Demo SPRITES NKCanvas (style SFML)
 // -----------------------------------------------------------------------------

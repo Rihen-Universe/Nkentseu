@@ -12,7 +12,7 @@
 //  - Une instruction par ligne pour lisibilité et maintenance
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 //
@@ -22,6 +22,12 @@
 //     - Support C++11 move semantics pour PushFront/PushBack
 //     - Méthode Reverse() pour inversion in-place de la liste
 // =============================================================================
+
+/**
+ * @file NkList.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkList : liste simplement chaînée.
+ */
 
 #pragma once
 

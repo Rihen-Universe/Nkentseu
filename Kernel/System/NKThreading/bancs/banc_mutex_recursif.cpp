@@ -4,7 +4,7 @@
 //
 // Le défaut : NkMutex.cpp choisissait le type par `#if defined(PTHREAD_MUTEX_RECURSIVE)`. glibc (et bionic) déclarent
 // PTHREAD_MUTEX_RECURSIVE dans un enum, pas en macro : le test était faux et le mutex « récursif » retombait sur
-// PTHREAD_MUTEX_NORMAL. Le 09/12, NKFont prend son verrou (NkFontVerrou) dans NkFontAtlas::Build PUIS dans le
+// PTHREAD_MUTEX_NORMAL. Le 09/12, NKFont prend son verrou (NkFontLock) dans NkFontAtlas::Build PUIS dans le
 // rastériseur, sur le même fil : NKCode 1.7.3 se figeait sous Linux à « Fenêtre et rendu… » (le fil principal attendait
 // un verrou qu'il tenait lui-même ; __owner = lui, __kind = NORMAL, lus dans la mémoire du processus figé).
 //

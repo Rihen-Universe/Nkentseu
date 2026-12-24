@@ -5,7 +5,7 @@
 //   Conversion en gris, détection, appariement par identifiant, lissage, et
 //   gestion de la vie d'un marqueur (apparu / suivi / perdu).
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

@@ -30,7 +30,7 @@
 //   NK_XR_SIM_EYE_HEIGHT=<f>          hauteur des yeux au départ (défaut 1,70 m)
 //   NK_XR_SIM_SPEED=<f>               vitesse de déplacement m/s (défaut 2,5)
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

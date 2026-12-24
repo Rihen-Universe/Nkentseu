@@ -501,7 +501,7 @@ namespace {
 
 	bool ChargerPolice(Police &p, const char *nom) {
 		if (Egal(nom, "inter")) {
-			const NkEmbeddedFontData *d = NkFontEmbedded::GetData(NkEmbeddedFontId::Inter);
+			const NkEmbeddedFontData *d = NkFontEmbedded::GetData(NkEmbeddedFontId::NK_EmbeddedFontId_Inter);
 			if (!d)
 				return false;
 			nkft_uint32 taille = 0;
@@ -893,7 +893,7 @@ namespace {
 							PeindreCarton(&img[0], m.l, m.h, e, Presence(e, t));
 					}
 				}
-				if (!enc.WriteFrame(&img[0], media::NkVideoInputFormat::RGB24)) {
+				if (!enc.WriteFrame(&img[0], media::NkVideoInputFormat::NK_VideoInputFormat_RGB24)) {
 					NkPrintfOutput("[NkMontage] ECHEC : encodage de l'image %d\n", total);
 					code = 2;
 				}
@@ -944,7 +944,7 @@ namespace {
 						o[2] = 220;
 					}
 				}
-			if (!enc.WriteFrame(&img[0], media::NkVideoInputFormat::RGB24))
+			if (!enc.WriteFrame(&img[0], media::NkVideoInputFormat::NK_VideoInputFormat_RGB24))
 				return false;
 		}
 		return enc.Close();

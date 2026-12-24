@@ -1,10 +1,16 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core\NKCore\src\NKCore\String\NkStringView.h
 // DESCRIPTION: Vue de chaîne non-possessive en lecture seule (style std::string_view)
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkStringView.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkStringView : vue en lecture seule sur une chaîne, sans possession ni copie.
+ */
 
 #pragma once
 
@@ -66,22 +72,34 @@ namespace nkentseu {
 			// TYPES PUBLICS ET ALIASES
 			// =================================================================
 		public:
-			/// Type des éléments stockés (caractères)
+			/**
+			 * @brief Type des éléments stockés (caractères)
+			 */
 			using ValueType = char;
 
-			/// Type utilisé pour les tailles et indices
+			/**
+			 * @brief Type utilisé pour les tailles et indices
+			 */
 			using SizeType = usize;
 
-			/// Itérateur en lecture seule sur les caractères
+			/**
+			 * @brief Itérateur en lecture seule sur les caractères
+			 */
 			using Iterator = const char *;
 
-			/// Alias pour itérateur constant (cohérence API)
+			/**
+			 * @brief Alias pour itérateur constant (cohérence API)
+			 */
 			using ConstIterator = const char *;
 
-			/// Itérateur inverse en lecture seule
+			/**
+			 * @brief Itérateur inverse en lecture seule
+			 */
 			using ReverseIterator = const char *;
 
-			/// Alias pour itérateur inverse constant
+			/**
+			 * @brief Alias pour itérateur inverse constant
+			 */
 			using ConstReverseIterator = const char *;
 
 			/// Valeur spéciale représentant "non trouvé" ou "infini"
@@ -1817,6 +1835,9 @@ namespace nkentseu {
 	/**
 	 * @brief Comparaison inférieure générique via NkStringView
 	 * @tparam T1,T2 Types convertibles en NkStringView (sinon SFINAE-out)
+	 * @param lhs La chaîne de gauche (tout type convertible en NkStringView).
+	 * @param rhs La chaîne de droite (tout type convertible en NkStringView).
+	 * @return Vrai si lhs vient avant rhs dans l'ordre lexicographique (NkStringView::Compare() < 0).
 	 */
 	template <typename T1, typename T2, typename = ::nkentseu::traits::NkEnableIf_t<nkdetail_sv::kBothSvLike<T1, T2>>>
 	NKENTSEU_INLINE bool operator<(const T1 &lhs, const T2 &rhs) noexcept {
@@ -1826,6 +1847,9 @@ namespace nkentseu {
 	/**
 	 * @brief Comparaison inférieure ou égale générique
 	 * @tparam T1,T2 Types convertibles en NkStringView (sinon SFINAE-out)
+	 * @param lhs La chaîne de gauche (tout type convertible en NkStringView).
+	 * @param rhs La chaîne de droite (tout type convertible en NkStringView).
+	 * @return Vrai si lhs vient avant rhs ou lui est égale (NkStringView::Compare() <= 0).
 	 */
 	template <typename T1, typename T2, typename = ::nkentseu::traits::NkEnableIf_t<nkdetail_sv::kBothSvLike<T1, T2>>>
 	NKENTSEU_INLINE bool operator<=(const T1 &lhs, const T2 &rhs) noexcept {
@@ -1835,6 +1859,9 @@ namespace nkentseu {
 	/**
 	 * @brief Comparaison supérieure générique
 	 * @tparam T1,T2 Types convertibles en NkStringView (sinon SFINAE-out)
+	 * @param lhs La chaîne de gauche (tout type convertible en NkStringView).
+	 * @param rhs La chaîne de droite (tout type convertible en NkStringView).
+	 * @return Vrai si lhs vient après rhs dans l'ordre lexicographique (NkStringView::Compare() > 0).
 	 */
 	template <typename T1, typename T2, typename = ::nkentseu::traits::NkEnableIf_t<nkdetail_sv::kBothSvLike<T1, T2>>>
 	NKENTSEU_INLINE bool operator>(const T1 &lhs, const T2 &rhs) noexcept {
@@ -1844,6 +1871,9 @@ namespace nkentseu {
 	/**
 	 * @brief Comparaison supérieure ou égale générique
 	 * @tparam T1,T2 Types convertibles en NkStringView (sinon SFINAE-out)
+	 * @param lhs La chaîne de gauche (tout type convertible en NkStringView).
+	 * @param rhs La chaîne de droite (tout type convertible en NkStringView).
+	 * @return Vrai si lhs vient après rhs ou lui est égale (NkStringView::Compare() >= 0).
 	 */
 	template <typename T1, typename T2, typename = ::nkentseu::traits::NkEnableIf_t<nkdetail_sv::kBothSvLike<T1, T2>>>
 	NKENTSEU_INLINE bool operator>=(const T1 &lhs, const T2 &rhs) noexcept {

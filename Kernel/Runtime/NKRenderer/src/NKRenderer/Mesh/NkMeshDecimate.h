@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkMeshDecimate.h
 // @Brief   Decimation QEM (quadriques d'erreur) par contraction d'aretes.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI QEM ALORS QUE LA DECIMATION PAR CLUSTERING EXISTE DEJA

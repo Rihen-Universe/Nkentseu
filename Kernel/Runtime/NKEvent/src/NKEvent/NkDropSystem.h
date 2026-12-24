@@ -31,7 +31,7 @@
 //   - Appel automatique via IEventImpl::Initialize si DropEnabled=true.
 //   - Appel manuel possible via NkEnableDropTarget/NkDisableDropTarget.
 //
-// Auteur : Équipe NkEntseu
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================

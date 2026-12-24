@@ -215,6 +215,11 @@ def strip_non_code(content):
     return _NON_CODE_PATTERN.sub(b" ", content)
 
 
+# (24/12) Alias de type trouvés dans l'arbre : `using NkShaderStage = NkSLStage;` (NKRHI) fait de
+# NkShaderStage::NK_VERTEX la même valeur que NkSLStage::NK_VERTEX. Rempli par find_candidates.
+_TYPE_ALIASES = {}
+
+
 def find_candidates(root, rows, distinctive=None, comment_candidates=None):
     """
     @brief Associe à chaque fichier les lignes de la table dont il contient l'ancien nom
@@ -237,6 +242,15 @@ def find_candidates(root, rows, distinctive=None, comment_candidates=None):
         distinctive_pattern = re.compile(rb"\b(" + b"|".join(re.escape(n.encode()) for n in names) + rb")\b")
 
     candidates = {}
+    owners = sorted({part.replace("()", "") for row in rows for part in row.old_name.split("::")[:-1]
+                     if part and not part.startswith("(")}, key=len, reverse=True)
+    alias_pattern = None
+    if owners:
+        alternatives = b"|".join(re.escape(owner.encode()) for owner in owners)
+        alias_pattern = re.compile(
+            rb"\busing\s+(\w+)\s*=\s*(?:typename\s+)?(?:[\w:]*::)?(" + alternatives + rb")\s*;"
+            rb"|\btypedef\s+(?:enum\s+|struct\s+|class\s+)?(?:[\w:]*::)?(" + alternatives + rb")\s+(\w+)\s*;")
+    seen_for_aliases = set()
     for scope, scope_rows in rows_by_scope.items():
         names = sorted({row.old_short for row in scope_rows}, key=len, reverse=True)
         pattern = re.compile(rb"\b(" + b"|".join(re.escape(n.encode()) for n in names) + rb")\b")
@@ -253,6 +267,13 @@ def find_candidates(root, rows, distinctive=None, comment_candidates=None):
             except OSError:
                 continue
 
+            if alias_pattern is not None and path not in seen_for_aliases \
+                    and (b"using" in content or b"typedef" in content):
+                seen_for_aliases.add(path)
+                for match in alias_pattern.finditer(strip_non_code(content)):
+                    alias, target = (match.group(1), match.group(2)) if match.group(1) else (match.group(4), match.group(3))
+                    if alias != target:
+                        _TYPE_ALIASES.setdefault(target.decode(), set()).add(alias.decode())
             # Tri rapide sur le texte brut, puis sur le code seul.
             if not pattern.search(content):
                 continue
@@ -409,6 +430,8 @@ def _process_file(job):
             - "edits"   : {(fichier normalisé, décalage): (ancien, nouveau)} ;
             - "covered" : ensemble de (fichier normalisé, décalage) résolus par le
                           compilateur (renommés ou homonymes laissés) ;
+            - "homonyms": anciens noms que le compilateur a vus désigner AUTRE CHOSE qu'une
+                          ligne de la table (une autre énumération, une macro) ;
             - "error"   : première erreur d'analyse, ou "".
     """
     path, arguments, is_header, rows, candidate_keys = job
@@ -421,7 +444,7 @@ def _process_file(job):
         if row.kind in _COMPILER_KINDS:
             rows_by_short.setdefault(row.old_short, []).append(row)
 
-    result = {"edits": {}, "covered": set(), "error": ""}
+    result = {"edits": {}, "covered": set(), "homonyms": set(), "error": ""}
     if arguments is None or not rows_by_short:
         return result
 
@@ -454,6 +477,9 @@ def _process_file(job):
         row = _match_row(target, rows_by_short, nk_clang, file_key)
         if row is not None:
             result["edits"][(file_key, offset)] = (spelling, row.new_name)
+        elif _match_row(target, rows_by_short, nk_clang) is None:
+            # (24/12) Un homonyme hors table : ce nom ne se renomme plus comme texte.
+            result["homonyms"].add(spelling)
 
     for top in unit.cursor.get_children():
         top_file = nk_clang.location_file(top)
@@ -489,13 +515,19 @@ def _process_file(job):
     return result
 
 
-def _scan_tokens(path, rows, distinctive):
+# Qualificatif écrit juste avant un nom dans un commentaire (`NkGraphicsApi::` ou `NkGraphicsApi :: `).
+_COMMENT_QUALIFIER = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*::\s*$")
+
+
+def _scan_tokens(path, rows, distinctive, qualified=None):
     """
     @brief Lit les jetons d'un fichier (lexer seul, sans analyse) : les identifiants
            qui portent un ancien nom, et les remplacements dans les commentaires.
     @param path        Chemin du fichier.
     @param rows        Lignes de la table qui concernent ce fichier.
-    @param distinctive Noms distinctifs (ancien -> nouveau).
+    @param distinctive Noms remplacés dans les commentaires (ancien -> nouveau).
+    @param qualified   Formes qualifiées remplacées dans les commentaires même si le nom seul
+                       ne l'est pas : {(propriétaire, ancien): nouveau} (`NkFontId::Default`).
     @return Tuple (identifiants [(décalage, nom, ligne)], remplacements de commentaires
             {décalage: (ancien, nouveau)}).
     """
@@ -514,6 +546,13 @@ def _scan_tokens(path, rows, distinctive):
 
     identifiers = []
     comment_edits = {}
+    # (24/12) Dans un commentaire, `Autre::NOM` parle d'un autre type (NkGraphicsApi::NK_VULKAN de NKPlatform
+    # pour une ligne NkGraphicsAPI de NKCore) : le nom seul n'y est pas remplacé, comme dans le code.
+    owners = {}
+    for row in rows:
+        owners.setdefault(row.old_short, set()).update(part.replace("()", "") for part in row.old_name.split("::")[:-1])
+    for known in owners.values():
+        known |= {alias for owner in list(known) for alias in _TYPE_ALIASES.get(owner, ())}
     for token in unit.get_tokens(extent=extent):
         spelling = token.spelling
         start = token.extent.start.offset
@@ -523,7 +562,17 @@ def _scan_tokens(path, rows, distinctive):
                 if old_short not in spelling:
                     continue
                 for match in re.finditer(r"\b" + re.escape(old_short) + r"\b", spelling):
+                    qualifier = _COMMENT_QUALIFIER.search(spelling[:match.start()])
+                    if qualifier and qualifier.group(1) not in owners.get(old_short, ()):
+                        continue
                     byte_start = start + len(spelling[:match.start()].encode("utf-8"))
+                    comment_edits[byte_start] = (old_short, new_short)
+            for (owner, old_short), new_short in (qualified or {}).items():
+                if old_short not in spelling:
+                    continue
+                pattern = r"\b" + re.escape(owner) + r"::(" + re.escape(old_short) + r")\b"
+                for match in re.finditer(pattern, spelling):
+                    byte_start = start + len(spelling[:match.start(1)].encode("utf-8"))
                     comment_edits[byte_start] = (old_short, new_short)
             continue
 
@@ -591,6 +640,111 @@ def _context_fallback(path, offset, spelling, file_rows, root):
     return None
 
 
+# (24/12) Directives où un nom n'est jamais une valeur de la table : le préprocesseur ne voit
+# ni les énumérations ni les variables (`#if defined(NK_DEBUG)` est une option de construction).
+_DIRECTIVE_WITHOUT_CODE = re.compile(
+    rb"^\s*#\s*(if|ifdef|ifndef|elif|elifdef|elifndef|undef|include|include_next|import|pragma|error|warning|line)\b")
+_DEFINE_NAME = re.compile(rb"^\s*#\s*define\s*$")                # le nom de la macro elle-même
+_DEFINE_PARAMETERS = re.compile(rb"^\s*#\s*define\s+\w+\([^)]*$")  # ses paramètres
+_MACRO_DEFINITION = re.compile(rb"^[ \t]*#[ \t]*define[ \t]+([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE)
+
+
+def _logical_line_head(content, offset):
+    """
+    @brief Le début de la ligne logique (suites `\\` comprises) jusqu'au jeton.
+    @param content Contenu du fichier, en octets.
+    @param offset  Décalage du jeton.
+    @return Les octets de la ligne logique avant le jeton.
+    """
+    start = content.rfind(b"\n", 0, offset) + 1
+    while start > 0:
+        previous_end = start - 1                          # le \n de la ligne précédente
+        previous = content[:previous_end].rstrip(b"\r")
+        if not previous.endswith(b"\\"):
+            break
+        start = content.rfind(b"\n", 0, previous_end) + 1
+    return content[start:offset]
+
+
+def _text_refusal(path, offset, spelling, file_rows):
+    """
+    @brief Dit pourquoi un jeton que le compilateur n'a pas vu ne peut PAS être renommé
+           comme texte (24/12, défaut vu par nogee-fenetres-2, tuto-nkcode-1, NKMath).
+
+    - dans une directive sans code (`#if defined(X)`, `#ifdef`, `#undef`, `#include`...),
+      ou comme nom ou paramètre d'un `#define` : ce n'est pas une valeur de la table ;
+    - qualifié par `Autre::` alors qu'aucune ligne de ce nom n'a `Autre` dans son nom
+      qualifié : c'est l'homonyme d'une autre énumération ou d'une autre classe
+      (`NkShaderStage::NK_VERTEX` pour une ligne `NkSLStage::NK_VERTEX`).
+
+    @param path      Fichier.
+    @param offset    Décalage du jeton, en octets.
+    @param spelling  Ancien nom.
+    @param file_rows Lignes de la table dont la portée couvre ce fichier.
+    @return La raison du refus, ou None si le texte peut être renommé.
+    """
+    if path not in _content_cache:
+        with open(path, "rb") as handle:
+            _content_cache[path] = handle.read()
+    content = _content_cache[path]
+
+    head = _logical_line_head(content, offset)
+    directive = _DIRECTIVE_WITHOUT_CODE.match(head)
+    if directive is not None:
+        return "directive #" + directive.group(1).decode()
+    if _DEFINE_NAME.match(head):
+        return "nom de macro"
+    if _DEFINE_PARAMETERS.match(head):
+        return "paramètre de macro"
+
+    owner_match = _IDENTIFIER_BEFORE_SCOPE.search(content[max(0, offset - 200):offset].rstrip())
+    if owner_match is not None:
+        qualifier = owner_match.group(1).decode()
+        owners = set()
+        for row in file_rows:
+            if row.old_short == spelling and row.kind != "token":
+                owners.update(part.replace("()", "") for part in row.old_name.split("::")[:-1])
+        owners |= {alias for owner in list(owners) for alias in _TYPE_ALIASES.get(owner, ())}
+        if qualifier not in owners:
+            return "qualifié par " + qualifier
+    return None
+
+
+def macro_names(paths):
+    """
+    @brief Les noms définis par `#define` dans des fichiers.
+    @param paths Chemins des fichiers.
+    @return Ensemble des noms de macros.
+    """
+    names = set()
+    for path in paths:
+        if path not in _content_cache:
+            with open(path, "rb") as handle:
+                _content_cache[path] = handle.read()
+        names.update(match.group(1).decode() for match in _MACRO_DEFINITION.finditer(_content_cache[path]))
+    return names
+
+
+def names_in_strings(paths, names):
+    """
+    @brief Les noms écrits dans une chaîne de caractères (`"NK_GPU"`, `"NK_GPU=vulkan"`) d'un des fichiers.
+    @param paths Chemins des fichiers.
+    @param names Noms à chercher.
+    @return Ensemble des noms trouvés dans une chaîne.
+    """
+    found = set()
+    if not names:
+        return found
+    pattern = re.compile(rb'"(' + b"|".join(re.escape(n.encode()) for n in sorted(names, key=len, reverse=True))
+                         + rb')(?:"|=)')
+    for path in paths:
+        if path not in _content_cache:
+            with open(path, "rb") as handle:
+                _content_cache[path] = handle.read()
+        found.update(match.group(1).decode() for match in pattern.finditer(_content_cache[path]))
+    return found
+
+
 def apply_edits(path, edits):
     """
     @brief Écrit les remplacements dans un fichier, en octets (encodage et fins de
@@ -628,10 +782,39 @@ def command_apply(options):
     for row in rows:
         row.scope_key = normalize_path(os.path.join(root, row.scope)) if row.scope else ""
 
+    # (24/12) Noms qui ne se renomment jamais comme texte : homonymes vus par le compilateur,
+    # macros définies dans un fichier candidat (sauf si la table renomme la macro elle-même).
+    blocked = set()
+
     def distinctive_for(file_key):
         """Les noms distinctifs des seules lignes dont la portée contient ce fichier (24/12)."""
         names = {row.old_short for row in rows if row.covers(file_key)}
-        return {old: new for old, new in distinctive.items() if old in names}
+        return {old: new for old, new in distinctive.items() if old in names and old not in blocked}
+
+    # (24/12) Commentaires : une valeur d'énumération écrite comme un mot (`ProggyClean`, nom de
+    # police dans la prose) ne s'y remplace pas seule ; seulement en majuscules soulignées
+    # (`NK_KEY_ESCAPE`) ou qualifiée par son type (`NkEmbeddedFontId::ProggyClean`).
+    enumerator_only = {}
+    for row in rows:
+        enumerator_only[row.old_short] = enumerator_only.get(row.old_short, True) and row.kind == "enumerator"
+
+    # (24/12) Un nom écrit aussi dans une chaîne (`getenv("NK_GPU")`, `"NK_KEY_PRESSED"`) a une seconde vie de
+    # texte : un commentaire qui le cite parle peut-être de la variable d'environnement ou du format écrit.
+    string_names = set()
+
+    def comment_names(names_here):
+        return {old: new for old, new in names_here.items()
+                if not (enumerator_only.get(old) and "_" not in old) and old not in string_names}
+
+    def qualified_for(file_key):
+        result = {}
+        for row in rows:
+            parts = row.old_name.split("::")
+            if row.kind == "enumerator" and len(parts) >= 2 and row.covers(file_key):
+                result[(parts[-2], row.old_short)] = row.new_name
+                for alias in _TYPE_ALIASES.get(parts[-2], ()):
+                    result[(alias, row.old_short)] = row.new_name
+        return result
 
     db_path = options.db or os.path.join(root, "Build", "compile_commands.json")
     database = CompileDatabase(db_path, options.db_root or root, root)
@@ -673,15 +856,26 @@ def command_apply(options):
             relative = os.path.relpath(job[0], root).replace("\\", "/")
             report_lines.append(f"parse_error\t{relative}\t{result['error']}\t")
 
+    macro_rows = {row.old_short for row in rows if row.kind == "macro"}
+    homonyms = set().union(*(result["homonyms"] for result in results)) if results else set()
+    blocked |= (homonyms | macro_names(candidates)) - macro_rows
+    string_names |= names_in_strings(candidates, set(distinctive))
+    for name in sorted(string_names):
+        report_lines.append(f"string_name\t\t{name}\tcité dans une chaîne : commentaires non touchés")
+    for name in sorted(blocked & set(distinctive)):
+        report_lines.append(f"not_distinctive\t\t{name}\thomonyme ou macro")
+
     # 2. Les jetons que le compilateur n'a pas vus, et les commentaires.
     totals = {"compiler": len(edits), "text": 0, "comment": 0}
     unresolved = 0
+    refused = 0
     for file_key, path in sorted(candidate_keys.items()):
         relative = os.path.relpath(path, root).replace("\\", "/")
         # (24/12) Jetons et noms distinctifs : ceux des lignes de la portée de CE fichier seulement.
         token_rows = {row.old_short: row for row in candidates[path] if row.kind == "token"}
         distinctive_here = distinctive_for(file_key)
-        identifiers, comment_edits = _scan_tokens(path, candidates[path], distinctive_here)
+        identifiers, comment_edits = _scan_tokens(path, candidates[path], comment_names(distinctive_here),
+                                                  qualified_for(file_key))
 
         for offset, spelling, line in identifiers:
             if (file_key, offset) in covered:
@@ -690,6 +884,10 @@ def command_apply(options):
                 edits[(file_key, offset)] = (spelling, token_rows[spelling].new_name)
                 totals["text"] += 1
                 report_lines.append(f"token\t{relative}:{line}\t{spelling}\t{token_rows[spelling].new_name}")
+            elif (refusal := _text_refusal(path, offset, spelling, candidates[path])) is not None:
+                unresolved += 1
+                refused += 1
+                report_lines.append(f"refused\t{relative}:{line}\t{spelling}\t{refusal}")
             elif spelling in distinctive_here:
                 edits[(file_key, offset)] = (spelling, distinctive_here[spelling])
                 totals["text"] += 1
@@ -712,7 +910,8 @@ def command_apply(options):
     for path in sorted(comment_only):
         file_key = normalize_path(path)
         candidate_keys[file_key] = path
-        _identifiers, comment_edits = _scan_tokens(path, [], distinctive_for(file_key))
+        _identifiers, comment_edits = _scan_tokens(path, [], comment_names(distinctive_for(file_key)),
+                                                   qualified_for(file_key))
         for offset, (old, new) in comment_edits.items():
             edits[(file_key, offset)] = (old, new)
             totals["comment"] += 1
@@ -721,7 +920,8 @@ def command_apply(options):
         report_lines.append(f"conflict\t{key[0]}@{key[1]}\t{first}\t{second}")
 
     print(f"remplacements : compilateur {totals['compiler']}, texte {totals['text']}, "
-          f"commentaires {totals['comment']} ; non résolus {unresolved} ; conflits {len(conflicts)}"
+          f"commentaires {totals['comment']} ; non résolus {unresolved} (dont refusés {refused}) ; "
+          f"non distinctifs {len(blocked & set(distinctive))} ; conflits {len(conflicts)}"
           + (" (essai, rien écrit)" if options.dry_run else ""))
 
     if options.report:
@@ -774,9 +974,16 @@ def main():
             command.add_argument("--dry-run", action="store_true")
             command.add_argument("--jobs", type=int, default=4)
             command.add_argument("--report", default=None)
+            command.add_argument("--all-modules", action="store_true",
+                                 help="toutes les lignes de la table, sans --module (rejeu du chef de la refonte)")
 
     options = parser.parse_args()
     if options.command == "apply":
+        # (24/12, décision du coordinateur) Un renommage se fait module par module : sans
+        # --module, l'outil refuse, sauf demande explicite (--all-modules, rejeu des tables).
+        if not options.module and not options.all_modules:
+            print("nk_rename apply : --module <Module> est obligatoire (ou --all-modules pour un rejeu)")
+            return 2
         return command_apply(options)
     return command_check(options)
 

@@ -19,7 +19,7 @@
 //  - PAS sur les classes/structs/templates (géré par NKENTSEU_REFLECTION_CLASS_EXPORT)
 //  - PAS sur les fonctions inline définies dans les headers
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -28,6 +28,14 @@
 
 #ifndef NKENTSEU_REFLECTION_NKREFLECTIONAPI_H
 #define NKENTSEU_REFLECTION_NKREFLECTIONAPI_H
+
+/**
+ * @file NkReflectionApi.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Visibilité des symboles de NKReflection : le mode de construction (partagé, statique, en-têtes seuls) et la
+ *        macro d'export NKENTSEU_REFLECTION_API, bâtis sur les macros de NKPlatform.
+ * @ingroup ReflectionModule
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : EN-TÊTES ET DÉPENDANCES
@@ -46,6 +54,7 @@
 /**
  * @defgroup ReflectionBuildConfig Configuration du Build NKReflection
  * @brief Macros pour contrôler le mode de compilation de NKReflection
+ * @ingroup ReflectionModule
  *
  * Ces macros sont INDÉPENDANTES de celles de NKCore et NKPlatform :
  *  - NKENTSEU_REFLECTION_BUILD_SHARED_LIB : Compiler NKReflection en bibliothèque partagée
@@ -167,6 +176,7 @@
 /**
  * @defgroup ReflectionApiReuse Réutilisation des Macros NKPlatform
  * @brief Guide d'utilisation des macros NKPlatform dans NKReflection
+ * @ingroup ReflectionModule
  *
  * Pour éviter la duplication, NKReflection réutilise directement les macros
  * de NKPlatform. Voici les équivalences :

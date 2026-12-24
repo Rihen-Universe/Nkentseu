@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkIBLCompute.cpp — Phase N v1 : convolutions IBL sur GPU (compute).
 //

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkVulkanShaderCompiler.h — Runtime GLSL → SPIR-V via glslang C++ API
 //

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKRenderer/Tools/Animation/NkAnimationSystem.cpp — voir le .h
 // -----------------------------------------------------------------------------

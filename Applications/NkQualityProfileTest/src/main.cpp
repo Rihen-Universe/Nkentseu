@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkQualityProfileTest — clause (3) du critere de reussite (Rodolf, 2026-09-02)
 // =============================================================================

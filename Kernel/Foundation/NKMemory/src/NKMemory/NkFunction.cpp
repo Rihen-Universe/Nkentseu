@@ -8,7 +8,7 @@
 //  - Bounds checking explicite pour les variantes avec offsets
 //  - Fallbacks portables avec guards pour optimisations futures
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

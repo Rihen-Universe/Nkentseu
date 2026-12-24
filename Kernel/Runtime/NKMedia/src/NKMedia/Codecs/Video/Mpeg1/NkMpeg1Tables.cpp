@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Video/Mpeg1/NkMpeg1Tables.cpp — tables MPEG-1 (ISO 11172-2).
 // =============================================================================

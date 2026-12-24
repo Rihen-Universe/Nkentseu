@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // ex05_multi_window.cpp
 // Multi-fenAtres - deux fenAtres indApendantes, events distinguAs par windowId

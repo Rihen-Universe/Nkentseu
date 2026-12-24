@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // test_texte_contour_souspixel.cpp — banc du TEXTE au pixel, sans fenetre : la position sous le pixel des glyphes
-// (NkFontConfig::sousPixelH) et le contour par distance (NkFontConfig::contourPx), rendus par le balayage du dorsal
+// (NkFontConfig::subpixelH) et le contour par distance (NkFontConfig::contourPx), rendus par le balayage du dorsal
 // LOGICIEL (NkSWBalayage.h) avec son echantillonnage de texture (le texel le plus proche, comme
 // NkSoftwareRenderer2D), a partir d'une NkGuiDrawList et d'une NkGuiFont (Inter embarquee).
 //
@@ -85,7 +85,7 @@ namespace {
 		f.sousPixel = sousPixel;
 		f.contourPx = contour;
 		f.plages = PLAGES;
-		return f.LoadEmbedded(NkEmbeddedFontId::Inter, px, false);
+		return f.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Inter, px, false);
 	}
 
 	NkSWSommet Sommet(const NkGuiVertex &p) {

@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """nkdeploy — construire, deployer, lancer et capturer une cible Nkentseu.
 
 POURQUOI CET OUTIL EXISTE

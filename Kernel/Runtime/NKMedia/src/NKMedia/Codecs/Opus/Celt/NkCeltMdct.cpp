@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltMdct.cpp — MDCT/IMDCT directe + fenêtre + TDAC.
 // =============================================================================

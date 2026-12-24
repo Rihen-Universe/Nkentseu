@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkWindowClipboardImage.cpp — Presse-papiers IMAGE : FALLBACK multiplateforme.
 //   Même philosophie que NkWindowClipboard.cpp (texte) : Win32 desktop fournit

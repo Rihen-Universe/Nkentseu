@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkXLibEventSystem.cpp
 // Implementation XLib des methodes platform-specifiques de NkEventSystem.

@@ -8,7 +8,7 @@
 //  - Timestamps normalisés en epoch Unix pour portabilité des métadonnées
 //  - Gestion défensive : vérifications null, retours silencieux en cas d'erreur
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

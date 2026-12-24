@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkJoint.h — Articulations (contraintes entre 2 corps). [M7] ZÉRO STL.

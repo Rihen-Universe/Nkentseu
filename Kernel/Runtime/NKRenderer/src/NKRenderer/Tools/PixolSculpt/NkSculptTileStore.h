@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkSculptTileStore.h  — NKRenderer v5.0  (Tools/PixolSculpt/)

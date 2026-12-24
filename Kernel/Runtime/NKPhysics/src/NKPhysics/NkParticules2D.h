@@ -1,4 +1,4 @@
-// AUTEUR : Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkParticules2D.h — SOLVEUR UNIFIE DE PARTICULES 2D : corps mous, blobs,
 // fluides, sable, cristaux, tissus, cordes — couple aux corps rigides (2026-09-29).

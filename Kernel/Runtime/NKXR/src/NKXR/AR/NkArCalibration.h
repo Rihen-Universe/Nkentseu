@@ -31,7 +31,7 @@
 //   moderne à champ modéré, elle reste sous le pour cent au centre de l'image,
 //   là où on regarde un marqueur.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

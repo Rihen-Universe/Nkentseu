@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkUIDrawList.cpp
  * @Brief   Implémentation NkUIDrawList — tessellation, primitives, path.

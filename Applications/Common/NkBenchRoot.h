@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkBenchRoot.h
 // @Brief   ANCRE DE DEPOT pour les bancs console. En-tete PUR : rien a lier.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI CE FICHIER EXISTE, ET POURQUOI IL N EST PAS DANS LE KERNEL

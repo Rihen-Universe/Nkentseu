@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include "pch.h"
 // =============================================================================
 // NkEventSystem.cpp â€” mÃ©thodes cross-plateforme

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Sandbox/System/NKArchive/src/NkGuiDocCorpus.h
 // Le SECOND corpus : les exemples des documents de reference du langage.

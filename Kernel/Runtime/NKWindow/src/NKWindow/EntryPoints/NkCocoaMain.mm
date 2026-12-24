@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCocoaMain.mm — le point d'entrée macOS, côté Objective-C++.
 //

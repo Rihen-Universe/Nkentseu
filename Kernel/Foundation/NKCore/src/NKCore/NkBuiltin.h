@@ -16,13 +16,14 @@
 //  - Compatible avec NKPlatform/NkCompilerDetect.h pour détection de compilateur
 //  - Peut être inclus dans tout fichier .c/.cpp sans dépendances circulaires
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 /**
  * @file NkBuiltin.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ce que le compilateur sait de l'endroit compilé (fichier, ligne, fonction, date), et des macros de
  *        débogage bâties dessus (concaténation, messages, vérifications, journal).
  * @ingroup CoreModule

@@ -5,7 +5,7 @@
 // (hooks par défaut) et NkNetWorld (registre + snapshots delta/keyframe +
 // inputs). Voir NkNetWorld.h pour l'architecture et le protocole filaire.
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-07-12
 // LICENCE  : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
@@ -224,11 +224,11 @@ namespace nkentseu {
 				NkBitWriter writer(buffer, sizeof(buffer));
 				writer.WriteU8(kNkNetReplMagic);
 				writer.WriteU8(kNkNetReplVersion);
-				writer.WriteU8(static_cast<uint8>(MsgType::NK_REPL_DESPAWN));
+				writer.WriteU8(static_cast<uint8>(MsgType::NK_MsgType_Despawn));
 				writer.WriteU16(1u);
 				writer.WriteU64(netId.Pack());
 				writer.AlignToByte();
-				BroadcastBuffer(buffer, writer.BytesWritten(), NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED);
+				BroadcastBuffer(buffer, writer.BytesWritten(), NkNetChannel::NK_NetChannel_Reliable_Ordered);
 			}
 			return true;
 		}
@@ -324,7 +324,7 @@ namespace nkentseu {
 				writer = NkBitWriter(message, sizeof(message));
 				writer.WriteU8(kNkNetReplMagic);
 				writer.WriteU8(kNkNetReplVersion);
-				writer.WriteU8(static_cast<uint8>(MsgType::NK_REPL_SNAPSHOT));
+				writer.WriteU8(static_cast<uint8>(MsgType::NK_MsgType_Snapshot));
 				writer.WriteU8(keyframe ? 1u : 0u);
 				writer.WriteU32(mTick);
 				writer.WriteU16(0u); // count patché à l'envoi
@@ -421,17 +421,17 @@ namespace nkentseu {
 			const MsgType type = static_cast<MsgType>(reader.ReadU8());
 
 			switch (type) {
-				case MsgType::NK_REPL_SNAPSHOT:
+				case MsgType::NK_MsgType_Snapshot:
 					if (!mIsServer) {
 						ApplySnapshot(reader);
 					}
 					return true;
-				case MsgType::NK_REPL_DESPAWN:
+				case MsgType::NK_MsgType_Despawn:
 					if (!mIsServer) {
 						ApplyDespawn(reader);
 					}
 					return true;
-				case MsgType::NK_REPL_INPUT:
+				case MsgType::NK_MsgType_Input:
 					if (mIsServer) {
 						QueueInput(msg, reader);
 					}
@@ -519,20 +519,20 @@ namespace nkentseu {
 
 		NkNetResult NkNetWorld::SendInput(const uint8 *data, uint32 size) noexcept {
 			if (!mInitialized || mConnMgr == nullptr) {
-				return NkNetResult::NK_NET_NOT_CONNECTED;
+				return NkNetResult::NK_NetResult_Not_Connected;
 			}
 			if (mIsServer) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 			if (data == nullptr || size == 0 || size > kNkNetMaxInputSize) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			uint8 buffer[kNkNetMaxInputSize + 32u];
 			NkBitWriter writer(buffer, sizeof(buffer));
 			writer.WriteU8(kNkNetReplMagic);
 			writer.WriteU8(kNkNetReplVersion);
-			writer.WriteU8(static_cast<uint8>(MsgType::NK_REPL_INPUT));
+			writer.WriteU8(static_cast<uint8>(MsgType::NK_MsgType_Input));
 			writer.WriteU32(++mInputSequence);
 			writer.WriteU32(mTick);
 			writer.WriteU16(static_cast<uint16>(size));

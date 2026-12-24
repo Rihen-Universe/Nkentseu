@@ -1136,7 +1136,7 @@ int nkmain(const NkEntryState &state) {
 					(void)w;
 					(void)h;
 					if (recorder)
-						recorder->PushVideo(px, media::NkVideoInputFormat::RGBA32);
+						recorder->PushVideo(px, media::NkVideoInputFormat::NK_VideoInputFormat_RGBA32);
 				}))
 				break;
 		}
@@ -1253,7 +1253,7 @@ int nkmain(const NkEntryState &state) {
 						  recordCapture.Init(device, fd) &&
 						  recorder->Begin(recordPath, (int32)vw, (int32)vh, recordFps, 1, recordQp,
 										  /*maxQueuedFrames*/ 32,
-										  recordMjpeg ? media::NkRecorderCodec::MJPEG : media::NkRecorderCodec::H264,
+										  recordMjpeg ? media::NkRecorderCodec::NK_RecorderCodec_MJPEG : media::NkRecorderCodec::NK_RecorderCodec_H264,
 										  recordMjpegQ);
 				if (ok && recOutW)
 					renderer->SetRenderSizeOverride(rw, rh); // rendu interne a la taille d'export
@@ -1292,10 +1292,10 @@ int nkmain(const NkEntryState &state) {
 							memcpy(recCrop.Data() + (usize)row * rowBytes,
 								   rgba + ((usize)(recRY + row) * w + recRX) * 4u, rowBytes);
 						if (recorder)
-							recorder->PushVideo(recCrop.Data(), media::NkVideoInputFormat::RGBA32);
+							recorder->PushVideo(recCrop.Data(), media::NkVideoInputFormat::NK_VideoInputFormat_RGBA32);
 					} else {
 						if (recorder)
-							recorder->PushVideo(rgba, media::NkVideoInputFormat::RGBA32);
+							recorder->PushVideo(rgba, media::NkVideoInputFormat::NK_VideoInputFormat_RGBA32);
 					}
 					recordPushed++;
 				})) {

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // CameraMultiDemo.cpp -- Grille 2x2 de cameras simultanees via NkMultiCamera.
 //

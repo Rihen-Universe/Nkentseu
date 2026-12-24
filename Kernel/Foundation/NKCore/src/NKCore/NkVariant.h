@@ -19,13 +19,14 @@
 //  - Utilise NKCore/NkTraits.h (via NkInvoke) pour NkEnableIf_t, NkForward, etc.
 //  - Header-only : aucune implémentation .cpp requise
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 /**
  * @file NkVariant.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkVariant : une valeur qui est, à un instant donné, l'un de plusieurs types (union discriminée).
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/variant.cpp

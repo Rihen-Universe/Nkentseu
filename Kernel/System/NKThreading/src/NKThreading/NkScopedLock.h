@@ -21,9 +21,18 @@
 //   NkScopedLock<TMutex> : guard générique pour tout mutex compatible
 //   NkLockGuard          : alias court pour NkScopedLock<NkMutex> (cas courant)
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
+
+/**
+ * @file NkScopedLock.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le verrou de portée (RAII) : verrouille à la construction, déverrouille à la destruction.
+ * @ingroup ThreadingUtilities
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkScopedLock.md
+ */
 
 #pragma once
 
@@ -78,27 +87,33 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET DESTRUCTEUR
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : verrouille immédiatement le mutex fourni.
-				/// @param mutex Référence vers le mutex à protéger.
-				/// @note Garantie noexcept : Lock() ne lève pas d'exception.
-				/// @note Le mutex est détenu dès la fin de cette ligne de construction.
-				/// @tparam TMutex Type du mutex (doit implémenter Lock()/Unlock()).
+				/**
+				 * @brief Constructeur : verrouille immédiatement le mutex fourni.
+				 * @param mutex Référence vers le mutex à protéger.
+				 * @note Garantie noexcept : Lock() ne lève pas d'exception.
+				 * @note Le mutex est détenu dès la fin de cette ligne de construction.
+				 * @tparam TMutex Type du mutex (doit implémenter Lock()/Unlock()).
+				 */
 				explicit NkScopedLock(TMutex &mutex) noexcept;
 
-				/// @brief Destructeur : déverrouille le mutex si encore détenu.
-				/// @note Garantie noexcept : Unlock() est toujours sûr.
-				/// @note Appel automatique à la sortie de portée (même sur exception).
+				/**
+				 * @brief Destructeur : déverrouille le mutex si encore détenu.
+				 * @note Garantie noexcept : Unlock() est toujours sûr.
+				 * @note Appel automatique à la sortie de portée (même sur exception).
+				 */
 				~NkScopedLock() noexcept;
 
 				// -------------------------------------------------------------
 				// RÈGLES DE COPIE ET DÉPLACEMENT (INTERDITES)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur de copie supprimé : lock non-copiable.
-				/// @note Un mutex ne peut être détenu qu'une fois par thread.
+				/**
+				 * @brief Constructeur de copie supprimé : lock non-copiable.
+				 * @note Un mutex ne peut être détenu qu'une fois par thread.
+				 */
 				NkScopedLock(const NkScopedLock &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : lock non-affectable.
+				/** @brief Opérateur d'affectation supprimé : lock non-affectable. */
 				NkScopedLock &operator=(const NkScopedLock &) = delete;
 
 				// Note : Déplacement également interdit par design pour éviter
@@ -110,18 +125,20 @@ namespace nkentseu {
 				// MEMBRES PRIVÉS
 				// -------------------------------------------------------------
 
-				/// @brief Référence vers le mutex géré (non-null par construction).
+				/** @brief Référence vers le mutex géré (non-null par construction). */
 				TMutex &mMutex;
 		};
 
 		// =================================================================
 		// ALIAS DE TYPE : NkLockGuard
 		// =================================================================
-		/// @brief Alias court pour NkScopedLock<NkMutex>.
-		/// @ingroup ThreadingUtilities
-		/// @note Cas d'usage le plus fréquent : protection avec NkMutex standard.
-		/// @note Équivalent fonctionnel à std::lock_guard<std::mutex> mais
-		///       avec les garanties noexcept et l'intégration NK entseu.
+		/**
+		 * @brief Alias court pour NkScopedLock<NkMutex>.
+		 * @ingroup ThreadingUtilities
+		 * @note Cas d'usage le plus fréquent : protection avec NkMutex standard.
+		 * @note Équivalent fonctionnel à std::lock_guard<std::mutex> mais
+		 *       avec les garanties noexcept et l'intégration NK entseu.
+		 */
 		using NkLockGuard = NkScopedLock<NkMutex>;
 
 	} // namespace threading
@@ -144,13 +161,17 @@ namespace nkentseu {
 // nkentseu (NKEditorKit, NKECS, UnkenyEditor, NKMemory) : ils les y retrouvent. Ils vivent ici,
 // et seulement ici (NKThreading.h ne les redeclare plus : un alias de modele ne se declare qu'une fois).
 namespace nkentseu {
-	/// @brief Alias pour NkLockGuard (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkLockGuard directement.
+	/**
+	 * @brief Alias pour NkLockGuard (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkLockGuard directement.
+	 */
 	using NkLockGuard = threading::NkLockGuard;
 
-	/// @brief Alias template pour NkScopedLock (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkScopedLock<T> directement.
-	/// @tparam T Type du mutex à protéger.
+	/**
+	 * @brief Alias template pour NkScopedLock (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkScopedLock<T> directement.
+	 * @tparam T Type du mutex à protéger.
+	 */
 	template <typename T> using NkScopedLock = threading::NkScopedLock<T>;
 } // namespace nkentseu
 
@@ -201,276 +222,6 @@ namespace nkentseu {
 
 	} // namespace threading
 } // namespace nkentseu
-
-// =============================================================================
-// EXEMPLES D'UTILISATION (documentation - ne pas compiler)
-// =============================================================================
-/*
-	// ---------------------------------------------------------------------
-	// Exemple 1 : Usage basique avec NkMutex (alias NkLockGuard)
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkScopedLock.h>
-	#include <NKThreading/NkMutex.h>
-	using namespace nkentseu::threading;
-
-	NkMutex dataMutex;
-	int sharedCounter = 0;
-
-	void SafeIncrement()
-	{
-		NkLockGuard lock(dataMutex);  // Lock acquis ici
-		++sharedCounter;              // Section critique protégée
-		// Unlock automatique à la sortie de portée (même si exception)
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 2 : Usage générique avec NkSpinLock (duck typing)
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkScopedLock.h>
-	#include <NKThreading/NkSpinLock.h>  // Hypothétique, implémente Lock/Unlock
-
-	NkSpinLock fastMutex;  // Mutex léger pour sections très courtes
-
-	void FastOperation()
-	{
-		// NkScopedLock fonctionne avec tout type ayant Lock()/Unlock()
-		NkScopedLock<NkSpinLock> lock(fastMutex);
-		PerformQuickUpdate();  // Section critique ultra-courte (<100ns)
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 3 : Protection avec early return (avantage RAII)
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkScopedLock.h>
-
-	bool ProcessWithValidation(NkMutex& mutex, Data& data)
-	{
-		NkLockGuard lock(mutex);  // Lock acquis
-
-		if (!data.IsValid()) {
-			return false;  // ✅ Unlock automatique avant return
-		}
-
-		if (data.IsExpired()) {
-			return false;  // ✅ Unlock automatique avant return
-		}
-
-		data.Transform();  // Section critique principale
-		return true;       // ✅ Unlock automatique avant return
-		// Aucun risque d'oubli d'Unlock() avec RAII
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 4 : Sécurité exceptionnelle garantie
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkScopedLock.h>
-	#include <stdexcept>
-
-	void RiskyOperation(NkMutex& mutex, std::vector<int>& buffer)
-	{
-		NkLockGuard lock(mutex);  // Lock acquis
-
-		// Même si une exception est levée ici...
-		if (buffer.empty()) {
-			throw std::runtime_error("Buffer vide");
-		}
-
-		// ... ou ici...
-		buffer.at(1000) = 42;  // Peut lancer std::out_of_range
-
-		// ... le mutex sera TOUJOURS déverrouillé à la destruction du guard
-		// Évite les deadlocks par exception non gérée
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 5 : Scope imbriqué pour granularité fine
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkScopedLock.h>
-
-	void GranularLocking(NkMutex& mutex1, NkMutex& mutex2)
-	{
-		{
-			NkLockGuard lock1(mutex1);  // Scope 1 : mutex1 uniquement
-			UpdateResourceA();
-		}  // mutex1 libéré ici
-
-		DoUnprotectedWork();  // Section non protégée (performance)
-
-		{
-			NkLockGuard lock2(mutex2);  // Scope 2 : mutex2 uniquement
-			UpdateResourceB();
-		}  // mutex2 libéré ici
-
-		// Évite de garder les locks plus longtemps que nécessaire
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 6 : Template générique acceptant tout mutex compatible
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkScopedLock.h>
-
-	// Fonction générique : fonctionne avec NkMutex, NkSpinLock, NkRecursiveMutex...
-	template<typename MutexType>
-	void ProtectedExecute(MutexType& mutex, std::function<void()> operation)
-	{
-		// NkScopedLock<T> fonctionne grâce au duck typing sur Lock()/Unlock()
-		NkScopedLock<MutexType> lock(mutex);
-		operation();  // Exécuté dans la section critique
-	}
-
-	// Usage avec différents types de mutex :
-	NkMutex standardMutex;
-	ProtectedExecute(standardMutex, []() { DoStandardWork(); });
-
-	NkRecursiveMutex recursiveMutex;
-	ProtectedExecute(recursiveMutex, []() { DoRecursiveWork(); });
-
-	// ---------------------------------------------------------------------
-	// Exemple 7 : Comparaison avec gestion manuelle (anti-pattern)
-	// ---------------------------------------------------------------------
-	// ❌ MAUVAIS : Gestion manuelle risque d'oubli
-	void ManualLocking(NkMutex& mutex)
-	{
-		mutex.Lock();
-		// ... code ...
-		if (errorCondition) {
-			return;  // ❌ Oubli d'Unlock() = deadlock potentiel !
-		}
-		mutex.Unlock();  // Peut ne jamais être atteint
-	}
-
-	// ✅ BON : RAII avec NkScopedLock
-	void SafeLocking(NkMutex& mutex)
-	{
-		NkLockGuard lock(mutex);  // Acquisition
-		// ... code ...
-		if (errorCondition) {
-			return;  // ✅ Unlock automatique par destructeur
-		}
-		// ✅ Unlock automatique à la sortie normale aussi
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 8 : Intégration avec NkConditionVariable (pattern classique)
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkScopedLock.h>
-	#include <NKThreading/NkConditionVariable.h>
-
-	class ThreadSafeQueue {
-	public:
-		void Push(Item item)
-		{
-			NkLockGuard lock(mMutex);  // Protection de l'accès
-			mQueue.push(std::move(item));
-			// Lock libéré avant notification (optimisation)
-		}  // Unlock automatique ici
-
-		Item Pop()
-		{
-			NkLockGuard lock(mMutex);
-			mCond.WaitUntil(lock, [this]() { return !mQueue.empty(); });
-			Item item = std::move(mQueue.front());
-			mQueue.pop();
-			return item;  // Lock libéré automatiquement au return
-		}
-
-	private:
-		NkMutex mMutex;
-		NkConditionVariable mCond;
-		std::queue<Item> mQueue;
-	};
-
-	// ---------------------------------------------------------------------
-	// Exemple 9 : Performance : éviter les copies inutiles
-	// ---------------------------------------------------------------------
-	#include <NKThreading/NkScopedLock.h>
-
-	// ❌ MAUVAIS : Créer un guard dans une boucle (overhead inutile)
-	void BadLoopLocking(NkMutex& mutex, const std::vector<int>& items)
-	{
-		for (int item : items) {
-			NkLockGuard lock(mutex);  // Lock/Unlock à chaque itération !
-			ProcessItem(item);
-		}  // Très coûteux si beaucoup d'itérations
-	}
-
-	// ✅ BON : Verrouiller une fois pour toute la boucle si possible
-	void GoodLoopLocking(NkMutex& mutex, const std::vector<int>& items)
-	{
-		NkLockGuard lock(mutex);  // Lock une seule fois
-		for (int item : items) {
-			ProcessItem(item);  // Toute la boucle dans la section critique
-		}
-		// Plus efficace, mais attention à ne pas bloquer trop longtemps
-	}
-
-	// ✅ ALTERNATIVE : Granularité fine si ProcessItem est long
-	void BalancedLoopLocking(NkMutex& mutex, const std::vector<int>& items)
-	{
-		for (int item : items) {
-			{
-				NkLockGuard lock(mutex);  // Scope court pour accès partagé
-				SharedData& data = GetSharedData();
-				data.Update(item);
-			}  // Libération immédiate
-			ProcessItem(item);  // Travail long hors section critique
-		}
-	}
-
-	// ---------------------------------------------------------------------
-	// Exemple 10 : Bonnes pratiques et anti-patterns récapitulatifs
-	// ---------------------------------------------------------------------
-	// ✅ BON : Nommer le guard pour clarté et debugging
-	void ClearNaming(NkMutex& mutex)
-	{
-		NkLockGuard dataLock(mutex);  // Nom explicite : "dataLock"
-		UpdateData();
-	}
-
-	// ❌ MAUVAIS : Variable sans nom ou nom générique
-	void UnclearNaming(NkMutex& mutex)
-	{
-		NkLockGuard _(mutex);  // ❌ Nom "_" peu explicite
-		UpdateData();
-	}
-
-	// ✅ BON : Scope minimal pour réduire le temps de lock
-	void MinimalScope(NkMutex& mutex)
-	{
-		{
-			NkLockGuard lock(mutex);
-			criticalValue = ComputeCriticalValue();
-		}  // Libération immédiate
-		UseNonCriticalValue(criticalValue);  // Hors section critique
-	}
-
-	// ❌ MAUVAIS : Scope trop large (bloque inutilement)
-	void ExcessiveScope(NkMutex& mutex)
-	{
-		NkLockGuard lock(mutex);
-		criticalValue = ComputeCriticalValue();
-		UseNonCriticalValue(criticalValue);  // ❌ Lock maintenu inutilement
-	}
-
-	// ✅ BON : Utiliser l'alias NkLockGuard pour NkMutex (plus lisible)
-	void PreferAlias(NkMutex& mutex)
-	{
-		NkLockGuard lock(mutex);  // ✅ Clair et concis
-	}
-
-	// ❌ MAUVAIS : Qualification complète inutile pour le cas courant
-	void VerboseUsage(NkMutex& mutex)
-	{
-		nkentseu::threading::NkScopedLock<NkMutex> lock(mutex);  // ❌ Trop verbeux
-	}
-
-	// ✅ BON : Template générique quand le type de mutex est paramétrique
-	template<typename MutexType>
-	void GenericFunction(MutexType& mutex)
-	{
-		NkScopedLock<MutexType> lock(mutex);  // ✅ Adaptatif au type
-	}
-*/
 
 // ============================================================
 // Copyright © 2024-2026 Rihen. All rights reserved.

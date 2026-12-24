@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Tutoriels3D / Étape 5 — VOS PROPRES MESHES + SÉLECTION À LA SOURIS
 //

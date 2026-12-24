@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkSoftwareRenderer2D.h — CPU software renderer backend (SIMD optimisé)

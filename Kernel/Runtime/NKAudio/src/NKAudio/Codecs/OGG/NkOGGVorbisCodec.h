@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @File    NkOGGVorbisCodec.h
@@ -24,7 +25,7 @@
  *  - Headers Vorbis : identification, comment, setup
  *
  * @Output
- *  AudioSample float32 normalise dans [-1.0, 1.0] (interleaved par frame).
+ *  NkAudioSample float32 normalise dans [-1.0, 1.0] (interleaved par frame).
  */
 
 #include "NKAudio/NkAudio.h"
@@ -34,6 +35,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Configuration de l'encodeur OGG Vorbis.
+		 * @ingroup AudioCodecs
 		 */
 		struct NKENTSEU_AUDIO_API NkOGGVorbisEncoderConfig {
 				float32 quality = 0.4f;	   ///< Qualite [-0.1, 1.0]. 0.4 ~ 128 kbps stereo.
@@ -42,18 +44,26 @@ namespace nkentseu {
 				int32 bitrateMax = -1;
 		};
 
+		/**
+		 * @brief Décodeur Ogg Vorbis sans dépendance : un fichier .ogg entier en mémoire devient un NkAudioSample float32
+		 *        entrelacé.
+		 * @ingroup AudioCodecs
+		 * @note Classe sans état : seulement des fonctions statiques. Appelée par NkAudioLoader pour NkAudioFormat::NK_AudioFormat_OGG.
+		 */
 		class NKENTSEU_AUDIO_API NkOGGVorbisCodec {
 			public:
-				/// Decode un buffer OGG Vorbis complet en AudioSample.
-				/// @param data       Pointeur vers le debut du fichier OGG ("OggS" magic).
-				/// @param size       Taille du buffer en octets.
-				/// @param allocator  Allocateur a utiliser pour le buffer sortie.
-				/// @return  AudioSample valide si decode OK, vide sinon.
-				static AudioSample Decode(const uint8 *data, usize size,
+				/**
+				 * @brief Decode un buffer OGG Vorbis complet en NkAudioSample.
+				 * @param data       Pointeur vers le debut du fichier OGG ("OggS" magic).
+				 * @param size       Taille du buffer en octets.
+				 * @param allocator  Allocateur a utiliser pour le buffer sortie.
+				 * @return  NkAudioSample valide si decode OK, vide sinon.
+				 */
+				static NkAudioSample Decode(const uint8 *data, usize size,
 										  memory::NkAllocator *allocator = nullptr) noexcept;
 
 				/**
-				 * @brief Encode un AudioSample en buffer .ogg memoire.
+				 * @brief Encode un NkAudioSample en buffer .ogg memoire.
 				 *
 				 * @param sample      Source audio (float32 interleaved).
 				 * @param config      Parametres d'encodage (qualite ou bitrate).
@@ -61,7 +71,7 @@ namespace nkentseu {
 				 * @param allocator   Allocateur pour le buffer retourne (nullptr = defaut).
 				 * @return Buffer .ogg (a liberer via memory::NkFree), ou nullptr si echec.
 				 */
-				// static uint8* Encode(const AudioSample& sample,
+				// static uint8* Encode(const NkAudioSample& sample,
 				//                     const NkOGGVorbisEncoderConfig& config,
 				//                     usize* outSize,
 				//                     memory::NkAllocator* allocator = nullptr) noexcept;

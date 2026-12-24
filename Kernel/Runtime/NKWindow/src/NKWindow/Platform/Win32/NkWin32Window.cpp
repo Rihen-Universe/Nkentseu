@@ -458,6 +458,18 @@ namespace nkentseu {
 		}
 	}
 
+	// (24/12/2026, mock-rig-29) PLACER OU DIMENSIONNER N'ACTIVE JAMAIS. `SetWindowPos` sans `SWP_NOACTIVATE` ACTIVE la
+	// fenetre, meme CACHEE : elle devient la fenetre active de son fil et, si le processus en a le droit (lance depuis
+	// l'arbre du processus de premier plan), le PREMIER PLAN. Le 24/12, un jeu de banc lance `--fenetre-cachee`
+	// (MockST2) a ainsi pris le clavier a une demonstration de NKCode : invisible, mais au premier plan (ses journaux
+	// notaient des « perte de focus », que Windows n'envoie qu'a une fenetre qui a ete active). L'activation d'une
+	// fenetre visible reste le travail du bloc explicite de `Create` (SW_SHOWNORMAL, SetForegroundWindow, SetFocus).
+	// Banc : essai M de NkWindowSonde (`--seul-m`, sur un bureau Windows isole). Contre-epreuve :
+	// NK_WIN32_MUTATION=active-cachee rend les anciens drapeaux (sans SWP_NOACTIVATE) : m1 a m3 rougissent.
+	static UINT NkWin32SansActiver() {
+		return NkWin32Mutation("active-cachee") ? 0u : static_cast<UINT>(SWP_NOACTIVATE);
+	}
+
 	static void SyncWindowFromConfig(HWND hwnd, const NkWindowConfig &config, bool borderless) {
 		if (!hwnd)
 			return;
@@ -897,10 +909,14 @@ namespace nkentseu {
 			const int sh = GetSystemMetrics(SM_CYSCREEN);
 			const int ww = rc.right - rc.left;
 			const int wh = rc.bottom - rc.top;
+			// (24/12/2026, mock-rig-29) SWP_NOACTIVATE : une fenetre cachee ne prend plus le premier plan en naissant
+			// (voir NkWin32SansActiver). ANCIEN (activait la fenetre, cachee ou non) :
+			//   SetWindowPos(mData.mHwnd, nullptr, (sw - ww) / 2, (sh - wh) / 2, ww, wh, SWP_NOZORDER);
+			//   SetWindowPos(mData.mHwnd, nullptr, config.x, config.y, ww, wh, SWP_NOZORDER);
 			if (config.centered) {
-				SetWindowPos(mData.mHwnd, nullptr, (sw - ww) / 2, (sh - wh) / 2, ww, wh, SWP_NOZORDER);
+				SetWindowPos(mData.mHwnd, nullptr, (sw - ww) / 2, (sh - wh) / 2, ww, wh, SWP_NOZORDER | NkWin32SansActiver());
 			} else {
-				SetWindowPos(mData.mHwnd, nullptr, config.x, config.y, ww, wh, SWP_NOZORDER);
+				SetWindowPos(mData.mHwnd, nullptr, config.x, config.y, ww, wh, SWP_NOZORDER | NkWin32SansActiver());
 			}
 		}
 
@@ -1252,14 +1268,18 @@ namespace nkentseu {
 			return;
 		LONG fw = 0, fh = 0;
 		NkWin32TailleFenetreDepuisClient(mData.mHwnd, mData.mBorderless, (LONG)w, (LONG)h, fw, fh);
-		SetWindowPos(mData.mHwnd, nullptr, 0, 0, fw, fh, SWP_NOMOVE | SWP_NOZORDER);
+		// (24/12/2026, mock-rig-29) dimensionner n'active jamais (voir NkWin32SansActiver). ANCIEN (activait la fenetre) :
+		//   SetWindowPos(mData.mHwnd, nullptr, 0, 0, fw, fh, SWP_NOMOVE | SWP_NOZORDER);
+		SetWindowPos(mData.mHwnd, nullptr, 0, 0, fw, fh, SWP_NOMOVE | SWP_NOZORDER | NkWin32SansActiver());
 	}
 
 	void NkWindow::SetPosition(int32 x, int32 y) {
 		mConfig.x = x;
 		mConfig.y = y;
 
-		SetWindowPos(mData.mHwnd, nullptr, x, y, 0, 0, SWP_NOZORDER | SWP_NOSIZE);
+		// (24/12/2026, mock-rig-29) placer n'active jamais (voir NkWin32SansActiver). ANCIEN (activait la fenetre) :
+		//   SetWindowPos(mData.mHwnd, nullptr, x, y, 0, 0, SWP_NOZORDER | SWP_NOSIZE);
+		SetWindowPos(mData.mHwnd, nullptr, x, y, 0, 0, SWP_NOZORDER | SWP_NOSIZE | NkWin32SansActiver());
 	}
 
 	void NkWindow::SetVisible(bool v) {

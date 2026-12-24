@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Video/Mpeg2/NkMpeg2Decoder.cpp — décodeur MPEG-2 (ISO 13818-2).
 // Voir NkMpeg2Decoder.h. Zero-STL, namespace nkentseu::media.

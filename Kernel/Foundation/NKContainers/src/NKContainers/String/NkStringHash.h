@@ -4,10 +4,16 @@
 //              Ce module fournit une collection d'algorithmes de hachage optimisés
 //              pour différents cas d'usage : tables de hachage, empreintes rapides,
 //              hachage sensible à la casse, et hachage à la compilation.
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkStringHash.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Fonctions de hachage des chaînes de caractères.
+ */
 
 #pragma once
 

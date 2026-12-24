@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRenderWindowCapture.cpp
 // Capture d'ecran NKCanvas : readback du backbuffer presente -> fichier image.

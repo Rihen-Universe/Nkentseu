@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // DemoAnimIK.cpp — NkAnima M1+M0 : IK PAR-DESSUS une animation (signature Cascadeur)
 // -----------------------------------------------------------------------------

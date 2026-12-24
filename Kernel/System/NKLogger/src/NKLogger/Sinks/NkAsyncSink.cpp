@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core/NkLogger/src/NkLogger/Sinks/AsyncSink.cpp
 // DESCRIPTION: Implémentation du logger asynchrone avec file d'attente.
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // -----------------------------------------------------------------------------
 

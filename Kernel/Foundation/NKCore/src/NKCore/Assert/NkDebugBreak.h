@@ -16,13 +16,14 @@
 //  - Utilise NKPlatform/NkArchDetect.h (indirectement) pour détection CPU
 //  - Header-only : aucune implémentation .cpp requise
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 /**
  * @file NkDebugBreak.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un point d'arrêt pour le débogueur, le même sur toutes les plateformes.
  * @ingroup CoreModule
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkDebugBreak.md

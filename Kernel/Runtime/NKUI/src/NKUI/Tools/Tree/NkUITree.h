@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -7,6 +8,7 @@
  */
 /**
  * @File    NkUITree.h
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   Widget arbre générique NkUI — architecture callback-first.
  *          Supporte multi-select, renommage inline, DnD reparent, connecteurs.
  */

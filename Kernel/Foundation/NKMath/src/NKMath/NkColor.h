@@ -3,7 +3,7 @@
 // DESCRIPTION: Classes NkColor (RGBA 8-bit) et NkColorF (RGBA float [0,1])
 //              avec conversions bidirectionnelles, helpers HSV, et gestion
 //              colorimétrique étendue (HSL/HSV/LAB/LCH/XYZ/OKLab/OKLch/CMYK/Hex)
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-04-26
 // VERSION: 2.2.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)

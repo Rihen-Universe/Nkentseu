@@ -25,6 +25,7 @@
 
 /**
  * @file NkColClip.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Contacts à plusieurs points par découpage : polygones 2D, boîtes 3D orientées.
  * @ingroup CollisionModule
  */
@@ -285,6 +286,62 @@ namespace nkentseu {
 			return c;
 		}
 
+		// ── (23/12/2026) LE CONTACT FANTÔME DU BOX-BOX ──────────────────────────────────────────
+		// Le GJK (NkGJKEPA3D) se trompait sur deux boîtes tournées, décalées de 3,9 mm en hauteur et de
+		// 19 mm en long : il les disait en contact alors qu'elles étaient à 40 mm l'une de l'autre (5 poses
+		// sur 45, banc « VAGUE 14 » de NKCollision_Tests ; dans un jeu hôte, un mur invisible jusqu'à 58 mm).
+		// Deux boîtes orientées (OBB) sont séparées si et seulement si l'un des 15 axes les sépare (3 normales
+		// de faces de A, 3 de B, 9 produits vectoriels d'arêtes) : ce test est EXACT, on le passe AVANT de
+		// croire le GJK. Un axe dégénéré (arêtes parallèles) est sauté : il ne conclut rien ; la tolérance ne
+		// déclare séparées que des boîtes nettement écartées : dans le doute, le GJK décide comme avant.
+		// Levier de contre-épreuve : NkBoxBox3DSATGuard() = false rend exactement le chemin d'avant.
+		/**
+		 * @brief Levier de contre-épreuve de la garde des 15 axes du box-box : vrai (par défaut), les axes
+		 *        exacts passent avant le GJK ; faux rend exactement le chemin d'avant.
+		 * @return Une référence sur l'interrupteur, à lire ou à changer.
+		 */
+		inline bool &NkBoxBox3DSATGuard() noexcept {
+			static bool enabled = true;
+			return enabled;
+		}
+
+		/**
+		 * @brief Test exact des 15 axes séparateurs de deux boîtes orientées (3 normales de faces de A,
+		 *        3 de B, 9 produits vectoriels d'arêtes) ; un axe dégénéré est sauté.
+		 * @param A La boîte A.
+		 * @param B La boîte B.
+		 * @return true si un axe sépare nettement les boîtes ; false dans le doute (le GJK décide alors).
+		 */
+		inline bool NkBoxBox3DSeparated(const NkBoxFrame &A, const NkBoxFrame &B) noexcept {
+			const NkVec3f d = B.c - A.c;
+			NkVec3f axes[15];
+			int32 n = 0;
+			for (int32 i = 0; i < 3; ++i)
+				axes[n++] = A.u[i];
+			for (int32 i = 0; i < 3; ++i)
+				axes[n++] = B.u[i];
+			for (int32 i = 0; i < 3; ++i)
+				for (int32 j = 0; j < 3; ++j)
+					axes[n++] = A.u[i].Cross(B.u[j]);
+			for (int32 k = 0; k < n; ++k) {
+				const NkVec3f &L = axes[k];
+				const float32 l2 = L.Dot(L);
+				if (l2 < 1e-6f)
+					continue; // arêtes parallèles : l'axe est déjà parmi les normales de faces
+				const float32 inv = 1.f / math::NkSqrt(l2);
+				const float32 rA = (math::NkAbs(A.u[0].Dot(L)) * A.e[0] + math::NkAbs(A.u[1].Dot(L)) * A.e[1] +
+									math::NkAbs(A.u[2].Dot(L)) * A.e[2]) *
+								   inv;
+				const float32 rB = (math::NkAbs(B.u[0].Dot(L)) * B.e[0] + math::NkAbs(B.u[1].Dot(L)) * B.e[1] +
+									math::NkAbs(B.u[2].Dot(L)) * B.e[2]) *
+								   inv;
+				const float32 dist = math::NkAbs(d.Dot(L)) * inv;
+				if (dist > rA + rB + 1e-6f + 1e-5f * (rA + rB))
+					return true;
+			}
+			return false;
+		}
+
 		/**
 		 * @brief Test fin de deux boîtes 3D orientées, avec jusqu'à quatre points.
 		 * @param sa La boîte A.
@@ -295,6 +352,9 @@ namespace nkentseu {
 		 * @return true si les boîtes se touchent ou se chevauchent (verdict de NkGJKEPA3D).
 		 */
 		inline bool NkCollideBoxBox3D(const NkShape &sa, const NkShape &sb, NkManifold3D &m) noexcept {
+			// (23/12/2026) les 15 axes exacts d'abord : un axe séparateur prouve l'absence de contact.
+			if (NkBoxBox3DSATGuard() && NkBoxBox3DSeparated(NkBoxFrameOf(sa), NkBoxFrameOf(sb)))
+				return false;
 			NkManifold3D epa;
 			if (!NkGJKEPA3D(sa, sb, epa))
 				return false;			  // normale + 1 point (repli)

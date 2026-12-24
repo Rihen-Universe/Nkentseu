@@ -1,10 +1,17 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkUTF16.h
 // DESCRIPTION: Déclarations pour l'encodage/décodage UTF-16 avec gestion des surrogates
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkUTF16.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Encodage et décodage UTF-16, paires de substitution comprises.
+ * @note Le bandeau porte encore l'ancien chemin Core\NKCore\… : le fichier vit dans NKContainers.
+ */
 
 #pragma once
 
@@ -295,7 +302,7 @@ namespace nkentseu {
 			auto result = nkentseu::encoding::utf16::NkToUTF8(
 				src, srcUnits, nullptr, 0, charsRead, bytesWritten);
 
-			if (result != nkentseu::encoding::NkConversionResult::NK_TARGET_EXHAUSTED) {
+			if (result != nkentseu::encoding::NkConversionResult::NK_ConversionResult_Target_Exhausted) {
 				return {};  // Erreur de source
 			}
 
@@ -305,7 +312,7 @@ namespace nkentseu {
 				src, srcUnits, utf8Result.data(), bytesWritten,
 				charsRead, bytesWritten);
 
-			return (result == nkentseu::encoding::NkConversionResult::NK_SUCCESS)
+			return (result == nkentseu::encoding::NkConversionResult::NK_ConversionResult_Success)
 				   ? utf8Result
 				   : std::string{};
 		}

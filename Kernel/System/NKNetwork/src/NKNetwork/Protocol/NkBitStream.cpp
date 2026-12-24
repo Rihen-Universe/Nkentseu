@@ -14,7 +14,7 @@
 //   • NkBitStream.h : Déclarations des classes implémentées
 //   • NkNetDefines.h : Types fondamentaux (uint8, float32, etc.)
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -48,7 +48,7 @@ namespace nkentseu {
 			// petite qu'un demi-pas : 0 marche, puis division par zero a la
 			// lecture) donne 1 marche, le minimum et le maximum ; plus de 2^32
 			// marches (conversion float -> uint32 indefinie) est plafonne.
-			uint32 NkMarchesQuantification(float32 range, float32 prec) noexcept {
+			uint32 NkWalksQuantization(float32 range, float32 prec) noexcept {
 				const float32 marches = (range / prec) + 0.5f;
 				if (!(marches >= 1.f)) {
 					return 1u;
@@ -141,7 +141,7 @@ namespace nkentseu {
 				return;
 			}
 
-			const uint32 steps = NkMarchesQuantification(range, prec);
+			const uint32 steps = NkWalksQuantization(range, prec);
 			const uint32 bits = BitsRequired(steps);
 
 			// Normalisation et quantification : code 0 = minV, code steps = maxV.
@@ -433,7 +433,7 @@ namespace nkentseu {
 				return minV;
 			}
 
-			const uint32 steps = NkMarchesQuantification(range, prec);
+			const uint32 steps = NkWalksQuantization(range, prec);
 			const uint32 bits = BitsRequired(steps);
 			const uint32 quant = ReadBits(bits);
 

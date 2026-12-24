@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSoftwareRenderer2D.cpp — Rasteriseur CPU SIMD
 //

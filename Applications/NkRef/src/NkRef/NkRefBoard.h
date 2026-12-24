@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // ============================================================================
 // NkRefBoard.h — le MODÈLE de la planche de références, PUR (aucune dépendance

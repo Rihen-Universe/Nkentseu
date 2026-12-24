@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # REPARE le 22/08 : l ecart etait de 5 lignes sur 363 (hauteur 1060 au lieu de
 # 1230, plus deux marqueurs decales de 4 px). Il reproduit desormais
 # planche_04_etats.svg A L OCTET PRES. L etiquette « PERIME » qui figurait ici

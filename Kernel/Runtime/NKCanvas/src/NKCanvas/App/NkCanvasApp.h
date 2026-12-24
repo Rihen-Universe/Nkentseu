@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCanvasApp.h — COQUILLE D'APPLICATION 2D sur NKCanvas
 //

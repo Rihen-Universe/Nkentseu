@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Tutoriels3D / camera_input.h — ENTRÉES SOURIS + CLAVIER + TACTILE -> CAMÉRA
 //

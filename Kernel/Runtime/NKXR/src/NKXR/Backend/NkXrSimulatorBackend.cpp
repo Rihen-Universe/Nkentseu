@@ -10,7 +10,7 @@
 //     le tracking est échantillonné, et ça garantit un échantillon par frame
 //     exactement (ni plus — dérive —, ni moins — poses figées).
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

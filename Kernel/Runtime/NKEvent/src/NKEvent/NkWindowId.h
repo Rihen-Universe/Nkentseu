@@ -11,7 +11,7 @@
 //   NkWindowId id = window.GetId();
 //   if (id != NK_INVALID_WINDOW_ID) { /* fenêtre valide */ }
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

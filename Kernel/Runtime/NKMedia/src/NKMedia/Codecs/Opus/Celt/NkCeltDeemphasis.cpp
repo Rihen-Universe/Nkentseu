@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltDeemphasis.cpp — deemphasis CELT (celt_decoder.c).
 // =============================================================================

@@ -16,7 +16,7 @@
 //  - Compatible avec GCC/Clang builtins (__builtin_clz, __builtin_popcount, etc.)
 //  - Fallback software portable pour les compilateurs sans builtins
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Auto-generated from frag.spv
 // File size: 252 bytes
 // Generated on 2026-03-16 20:59:59

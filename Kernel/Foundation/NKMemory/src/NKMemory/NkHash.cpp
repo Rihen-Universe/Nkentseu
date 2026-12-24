@@ -8,7 +8,7 @@
 //  - Zéro duplication : HashSet et HashMap partagent la logique de probing/rehash
 //  - Performance : masking au lieu de modulo, linear probing cache-friendly
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

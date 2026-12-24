@@ -13,7 +13,7 @@
 //              NkGemShapeForColor() ci-dessous. Rien d'autre à toucher :
 //              l'art et le HUD lisent tout depuis ces deux fonctions.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-27
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

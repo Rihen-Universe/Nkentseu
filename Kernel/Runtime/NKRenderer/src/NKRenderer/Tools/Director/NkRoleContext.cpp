@@ -1,6 +1,6 @@
 // =============================================================================
 // NKRenderer/Tools/Director/NkRoleContext.cpp — implémentation (voir .h)
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NKRenderer/Tools/Director/NkRoleContext.h"
 #include "NKSerialization/JSON/NkJSONWriter.h"

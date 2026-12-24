@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkUIDock.cpp
  * @Brief   Système de docking NkUI — refonte inspirée ImGui.

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // render_usage_example.cpp
 // Exemple complet : NkWindow + NkRHIDevice + NkSceneRenderer

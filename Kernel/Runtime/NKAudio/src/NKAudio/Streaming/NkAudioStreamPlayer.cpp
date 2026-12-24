@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkAudioStreamPlayer.cpp
  * @Brief   Implementation du player streaming.
@@ -31,14 +32,14 @@ namespace nkentseu {
 		}
 
 		// ════════════════════════════════════════════════════════════════════
-		//  AudioStreamPlayer
+		//  NkAudioStreamPlayer
 		// ════════════════════════════════════════════════════════════════════
 
-		AudioStreamPlayer::~AudioStreamPlayer() {
+		NkAudioStreamPlayer::~NkAudioStreamPlayer() {
 			Shutdown();
 		}
 
-		bool AudioStreamPlayer::Init(int32 sampleRate, int32 channels, int32 ringBufferFrames) noexcept {
+		bool NkAudioStreamPlayer::Init(int32 sampleRate, int32 channels, int32 ringBufferFrames) noexcept {
 			if (mRunning.load())
 				return true; // deja initialise
 			if (sampleRate <= 0 || channels <= 0 || ringBufferFrames <= 0)
@@ -68,7 +69,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		void AudioStreamPlayer::Shutdown() noexcept {
+		void NkAudioStreamPlayer::Shutdown() noexcept {
 			if (!mRunning.load())
 				return;
 			mRunning = false;
@@ -92,7 +93,7 @@ namespace nkentseu {
 			mRingFrames = 0;
 		}
 
-		bool AudioStreamPlayer::Play(IAudioStream *stream, bool loop) noexcept {
+		bool NkAudioStreamPlayer::Play(NkIAudioStream *stream, bool loop) noexcept {
 			if (!mRunning.load() || !stream)
 				return false;
 			std::lock_guard<std::mutex> lock(mStreamMutex);
@@ -118,7 +119,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		void AudioStreamPlayer::Stop() noexcept {
+		void NkAudioStreamPlayer::Stop() noexcept {
 			std::lock_guard<std::mutex> lock(mStreamMutex);
 			mActive = false;
 			if (mStream) {
@@ -129,7 +130,7 @@ namespace nkentseu {
 			mReadPos = 0;
 		}
 
-		void AudioStreamPlayer::SeekContent(float32 seconds) noexcept {
+		void NkAudioStreamPlayer::SeekContent(float32 seconds) noexcept {
 			if (seconds < 0.0f)
 				seconds = 0.0f;
 			std::lock_guard<std::mutex> lock(mStreamMutex);
@@ -143,13 +144,13 @@ namespace nkentseu {
 			mCV.notify_all();
 		}
 
-		void AudioStreamPlayer::FlushRing() noexcept {
+		void NkAudioStreamPlayer::FlushRing() noexcept {
 			mWritePos = 0;
 			mReadPos = 0;
 			mCV.notify_all();
 		}
 
-		int32 AudioStreamPlayer::ReadFrames(float32 *outBuf, int32 maxFrames) noexcept {
+		int32 NkAudioStreamPlayer::ReadFrames(float32 *outBuf, int32 maxFrames) noexcept {
 			// ⚠️ PAS de garde sur `mActive` ici : le thread PRODUCTEUR le passe à false dès
 			// qu'il atteint la VRAIE fin du stream (EOF sans boucle) — mais il peut rester
 			// jusqu'à Capacity()-1 frames DÉJÀ DÉCODÉES dans le ring à ce moment-là (le
@@ -215,7 +216,7 @@ namespace nkentseu {
 		//  Decoder thread : alimente le ring buffer en arriere-plan
 		// ────────────────────────────────────────────────────────────────────
 
-		void AudioStreamPlayer::DecoderThreadProc() {
+		void NkAudioStreamPlayer::DecoderThreadProc() {
 			constexpr int32 kChunkFrames = 1024; // decode par paquets de 1024 frames
 			// Buffer scratch pour conversion / mismatch channels
 			float32 *scratch = static_cast<float32 *>(
@@ -255,7 +256,7 @@ namespace nkentseu {
 				}
 
 				// Recupere le stream (sous lock pour eviter race avec Play/Stop)
-				IAudioStream *stream = nullptr;
+				NkIAudioStream *stream = nullptr;
 				bool loop = false;
 				int32 streamCh = 0;
 					int32 streamRate = 0;

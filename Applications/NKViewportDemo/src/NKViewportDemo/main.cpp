@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKViewportDemo — demo AUTONOME du viewport 3D (rendu LOGICIEL via NKGui).
 //   Fenetre minimale plein ecran : grille au sol + cube ombre + gizmo d'axes,
@@ -222,8 +223,8 @@ int nkmain(const NkEntryState &state) {
 		return -1;
 
 	auto fontPtr = memory::NkMakeUnique<NkGuiFont>();
-	if (!fontPtr->LoadEmbedded(NkEmbeddedFontId::DroidSans, 18.f))
-		fontPtr->LoadEmbedded(NkEmbeddedFontId::ProggyClean, 16.f);
+	if (!fontPtr->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 18.f))
+		fontPtr->LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, 16.f);
 	ctx.font = fontPtr.Get();
 	if (fontPtr->Valid())
 		backend.UploadFontGray8(fontPtr->TexId(), fontPtr->pixels, fontPtr->atlasW, fontPtr->atlasH);
@@ -338,7 +339,7 @@ int nkmain(const NkEntryState &state) {
 				}
 			}
 			if (rec.IsRecording()) {
-				rec.PushVideo(capImg.Pixels(), media::NkVideoInputFormat::RGBA32);
+				rec.PushVideo(capImg.Pixels(), media::NkVideoInputFormat::NK_VideoInputFormat_RGBA32);
 				for (int32 i = 0; i < kAudioPerFrame; ++i, ++recPhase) {
 					const double t = (double)recPhase / kRate;
 					recTone[(uint64)i] = (int16)(7000.0 * math::NkSin((float32)(6.2831853 * 440.0 * t)));

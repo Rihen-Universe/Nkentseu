@@ -1,10 +1,17 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkUTF32.h
 // DESCRIPTION: Déclarations pour l'encodage/décodage UTF-32 (format à largeur fixe)
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkUTF32.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Encodage et décodage UTF-32 (une unité de 32 bits par point de code).
+ * @note Le bandeau porte encore l'ancien chemin Core\NKCore\… : le fichier vit dans NKContainers.
+ */
 
 #pragma once
 
@@ -64,7 +71,7 @@ namespace nkentseu {
 			 * @note Cette fonction existe pour compatibilité avec l'API générique
 			 *       des autres modules d'encodage
 			 */
-			NKENTSEU_FORCE_INLINE usize NkCharLength(uint32) {
+			NKENTSEU_FORCE_INLINE usize NkCharLength([[maybe_unused]] uint32 codepoint) {
 				return 1;
 			}
 
@@ -77,7 +84,7 @@ namespace nkentseu {
 			 *
 			 * @note En UTF-32, le comptage est trivial car l'encodage est à largeur fixe
 			 */
-			NKENTSEU_FORCE_INLINE usize NkCountChars(const uint32 *, usize length) {
+			NKENTSEU_FORCE_INLINE usize NkCountChars([[maybe_unused]] const uint32 *str, usize length) {
 				return length;
 			}
 
@@ -98,7 +105,7 @@ namespace nkentseu {
 			 * @param start Paramètre ignoré (présent pour uniformité API)
 			 * @return Pointeur vers le caractère précédent (str - 1)
 			 */
-			NKENTSEU_FORCE_INLINE const uint32 *NkPrevChar(const uint32 *str, const uint32 *) {
+			NKENTSEU_FORCE_INLINE const uint32 *NkPrevChar(const uint32 *str, [[maybe_unused]] const uint32 *start) {
 				return str - 1;
 			}
 
@@ -204,7 +211,7 @@ namespace nkentseu {
 				buffer.data(), estimatedSize,
 				charsRead, bytesWritten);
 
-			if (result == nkentseu::encoding::NkConversionResult::NK_SUCCESS) {
+			if (result == nkentseu::encoding::NkConversionResult::NK_ConversionResult_Success) {
 				buffer.resize(bytesWritten);  // Ajuster à la taille réelle
 				return buffer;
 			}
@@ -231,7 +238,7 @@ namespace nkentseu {
 					codepoints.data(), codepoints.size(),
 					bytesRead, charsWritten);
 
-				if (result != nkentseu::encoding::NkConversionResult::NK_SUCCESS) {
+				if (result != nkentseu::encoding::NkConversionResult::NK_ConversionResult_Success) {
 					throw std::runtime_error("Invalid UTF-8 input");
 				}
 

@@ -145,11 +145,20 @@ void main() {
     // les VS 3D negativent Y en clip-space (convention moteur, cf. tonemap
     // « HDR Y-DOWN, VS 3D Y-negate ») alors qu'invViewProj correspond au
     // clip NON negati — d'ou le -(...) sur y.
+    // (PERIME depuis le 07/09/2026, garde pour l'histoire ; voir le paragraphe suivant)
     // Signe NDC Y PAR BACKEND (pc.invResolution.x) : -1 sur GL/VK (vUV non
     // flippe), +1 sur DX (le VS flippe vUV pour echantillonner le G-buffer,
     // donc le signe s'inverse pour retrouver la position ECRAN). Le signe fixe
     // -1 donnait un worldPos MIROITE verticalement sur DX -> rayons parasites
     // du spot cookie + X fantome au-dessus de l'horizon (bug DX11+DX12).
+    // (24/12/2026, rendu-tr-socle-37) Signe NDC Y (pc.invResolution.x) : -1 sur
+    // TOUS les dorsaux, DX compris (NkRender3D.cpp, rendu-tr-socle-35). Le +1 de
+    // DX etait juste le 23/07, quand le generateur HLSL niait Y dans les VS 3D
+    // (G-buffer DX range origine en BAS) ; la negation est retiree depuis le
+    // 07/09 : le G-buffer DX est range origine en HAUT, comme sous Vulkan, et +1
+    // reconstruisait a son tour le monde en MIROIR (les memes rayons parasites
+    // du projecteur). Mesure : renderdemo NK_DEFERRED=1 sous DX11, WARP et carte,
+    // contre le rendu forward. NK_DEFLIGHT_NDCY=1 rend l'ancien +1 (contre-epreuve).
     vec4 ndc = vec4(vUV.x * 2.0 - 1.0, pc.invResolution.x * (vUV.y * 2.0 - 1.0), depth, 1.0);
     vec4 wp4 = uCam.invViewProj * ndc;
     vec3 worldPos = wp4.xyz / max(wp4.w, 1e-6);

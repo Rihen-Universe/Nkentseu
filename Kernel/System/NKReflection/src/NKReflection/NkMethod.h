@@ -1,7 +1,7 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkMethod.h
 // MODULE   : NKReflection
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-07
 // VERSION  : 1.1.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -22,6 +22,14 @@
 
 #ifndef NK_REFLECTION_NKMETHOD_H
 #define NK_REFLECTION_NKMETHOD_H
+
+/**
+ * @file NkMethod.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkMethod, les métadonnées d'une méthode (nom, type de retour, drapeaux, paramètres) et son appel indirect,
+ *        liée à un objet ou à sa classe ; NkMethodFlags et l'aide MakeThreadEntry.
+ * @ingroup ReflectionModule
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
@@ -60,33 +68,34 @@ namespace nkentseu {
 		 *
 		 * @note Les valeurs sont des puissances de 2 pour permettre le masquage
 		 *       via l'operateur AND bit-a-bit (&).
+		 * @ingroup ReflectionModule
 		 */
 		enum class NkMethodFlags : nk_uint32 {
 			// Aucun drapeau positionne : methode standard
-			NK_NONE = 0,
+			NK_MethodFlags_None = 0,
 
 			// Methode de classe statique (sans instance 'this')
-			NK_STATIC = 1 << 0,
+			NK_MethodFlags_Static = 1 << 0,
 
 			// Methode constante (ne modifie pas l'etat de l'objet)
-			NK_MCONST = 1 << 1,
+			NK_MethodFlags_Const = 1 << 1,
 
 			// Methode virtuelle (peut etre surchargee dans les derives)
-			NK_VIRTUAL = 1 << 2,
+			NK_MethodFlags_Virtual = 1 << 2,
 
 			// Methode purement virtuelle (doit etre implementee dans les derives)
-			NK_ABSTRACT = 1 << 3,
+			NK_MethodFlags_Abstract = 1 << 3,
 
 			// Methode finale (ne peut pas etre surchargee davantage)
-			NK_MFINAL = 1 << 4,
+			NK_MethodFlags_Final = 1 << 4,
 
 			// Methode marquee comme obsolete (depreciation)
-			NK_MDEPRECATED = 1 << 5,
+			NK_MethodFlags_Deprecated = 1 << 5,
 
 			// (25/11/2026, scripts) Liaison de CLASSE : l'instance n'est pas capturee,
 			// c'est celle que recoit Invoke/InvokeVariant (MakeFromClassMember). Une
 			// seule NkMethod sert alors tous les objets de la classe (scripts, Blueprint).
-			NK_MCLASSBOUND = 1 << 6
+			NK_MethodFlags_Class_Bound = 1 << 6
 		};
 
 		// =================================================================
@@ -104,6 +113,7 @@ namespace nkentseu {
 		 * @note Le mecanisme d'invocation utilise NkFunction<void*(void*, void**)>
 		 *       pour beneficier du Small Buffer Optimization et de la gestion
 		 *       automatique de la memoire, eliminant les risques de fuites.
+		 * @ingroup ReflectionModule
 		 */
 		class NKENTSEU_REFLECTION_API NkMethod {
 			public:
@@ -132,7 +142,7 @@ namespace nkentseu {
 				 * @brief Constructeur principal de NkMethod
 				 * @param name Nom de la methode (chaine statique ou en duree de vie etendue)
 				 * @param returnType Reference vers le NkType du type de retour
-				 * @param flags Combinaison de drapeaux NkMethodFlags (defaut : NK_NONE)
+				 * @param flags Combinaison de drapeaux NkMethodFlags (defaut : NK_MethodFlags_None)
 				 *
 				 * @note Les parametres de la methode doivent etre definis separatement
 				 *       via SetParameters() apres la construction.
@@ -176,62 +186,62 @@ namespace nkentseu {
 
 				/**
 				 * @brief Verifie si la methode est statique
-				 * @return nk_bool vrai si le drapeau NK_STATIC est positionne
+				 * @return nk_bool vrai si le drapeau NK_MethodFlags_Static est positionne
 				 */
 				nk_bool IsStatic() const {
-					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_STATIC)) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Static)) != 0;
 				}
 
 				/**
 				 * @brief Verifie si la methode est constante
-				 * @return nk_bool vrai si le drapeau NK_MCONST est positionne
+				 * @return nk_bool vrai si le drapeau NK_MethodFlags_Const est positionne
 				 */
 				nk_bool IsConst() const {
-					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MCONST)) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Const)) != 0;
 				}
 
 				/**
 				 * @brief Verifie si la methode est virtuelle
-				 * @return nk_bool vrai si le drapeau NK_VIRTUAL est positionne
+				 * @return nk_bool vrai si le drapeau NK_MethodFlags_Virtual est positionne
 				 */
 				nk_bool IsVirtual() const {
-					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_VIRTUAL)) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Virtual)) != 0;
 				}
 
 				/**
 				 * @brief Verifie si la methode est finale (non surchargeable)
-				 * @return nk_bool vrai si le drapeau NK_MFINAL est positionne
+				 * @return nk_bool vrai si le drapeau NK_MethodFlags_Final est positionne
 				 */
 				nk_bool IsFinal() const {
-					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MFINAL)) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Final)) != 0;
 				}
 
 				/**
 				 * @brief Verifie si la methode est abstraite (purement virtuelle)
-				 * @return nk_bool vrai si le drapeau NK_ABSTRACT est positionne
+				 * @return nk_bool vrai si le drapeau NK_MethodFlags_Abstract est positionne
 				 * @note L'invocation d'une methode abstraite sans implementation
 				 *       provoquera un comportement indefini.
 				 */
 				nk_bool IsAbstract() const {
-					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_ABSTRACT)) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Abstract)) != 0;
 				}
 
 				/**
 				 * @brief Verifie si la methode est marquee comme depreciee
-				 * @return nk_bool vrai si le drapeau NK_MDEPRECATED est positionne
+				 * @return nk_bool vrai si le drapeau NK_MethodFlags_Deprecated est positionne
 				 */
 				nk_bool IsDeprecated() const {
-					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MDEPRECATED)) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Deprecated)) != 0;
 				}
 
 				/**
 				 * @brief Verifie si la methode est liee a sa CLASSE (instance non capturee)
-				 * @return nk_bool vrai si le drapeau NK_MCLASSBOUND est positionne
+				 * @return nk_bool vrai si le drapeau NK_MethodFlags_Class_Bound est positionne
 				 * @note Seule une methode liee a sa classe peut etre exposee aux langages de
 				 *       script : l'objet vise est alors celui passe a Invoke/InvokeVariant.
 				 */
 				nk_bool IsClassBound() const {
-					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MCLASSBOUND)) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Class_Bound)) != 0;
 				}
 
 				// ---------------------------------------------------------
@@ -399,7 +409,7 @@ namespace nkentseu {
 				 *     &MyClass::DoWork,
 				 *     "DoWork",
 				 *     NkTypeOf<int>(),
-				 *     static_cast<nk_uint32>(NkMethodFlags::NK_MCONST)
+				 *     static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Const)
 				 * );
 				 * @endcode
 				 */
@@ -414,11 +424,17 @@ namespace nkentseu {
 
 				/**
 				 * @brief Surcharge pour methode membre CONST.
+				 * @param instance Objet capture : la NkMethod n'agira que sur lui.
+				 * @param methodPtr Pointeur vers la methode membre const a lier.
+				 * @param name Nom de la methode (chaine statique, non copiee).
+				 * @param returnTypeMeta Metadonnees du type de retour.
+				 * @param flags Drapeaux NkMethodFlags ; NK_MethodFlags_Const est ajoute d'office.
+				 * @return La NkMethod liee, parametres deja renseignes.
 				 */
 				template <typename ClassType, typename ReturnType, typename... Args>
 				static NkMethod MakeFromMember(ClassType *instance, ReturnType (ClassType::*methodPtr)(Args...) const,
 											   const nk_char *name, const NkType &returnTypeMeta, nk_uint32 flags = 0) {
-					NkMethod method(name, returnTypeMeta, flags | static_cast<nk_uint32>(NkMethodFlags::NK_MCONST));
+					NkMethod method(name, returnTypeMeta, flags | static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Const));
 					method.BindMemberConst<ClassType, ReturnType, Args...>(instance, methodPtr);
 					method.PopulateParameters<Args...>();
 					return method;
@@ -442,12 +458,17 @@ namespace nkentseu {
 				 * soigner.Invoke(&vieDuHeros, args);   // agit sur vieDuHeros
 				 * soigner.Invoke(&vieDuRocher, args);  // la meme NkMethod, un autre objet
 				 * @endcode
+				 * @param methodPtr Pointeur vers la methode membre a lier.
+				 * @param name Nom de la methode (chaine statique, non copiee).
+				 * @param returnTypeMeta Metadonnees du type de retour.
+				 * @param flags Drapeaux NkMethodFlags ; NK_MethodFlags_Class_Bound est ajoute d'office.
+				 * @return La NkMethod liee a la classe ; l'objet vise est celui passe a Invoke.
 				 */
 				template <typename ClassType, typename ReturnType, typename... Args>
 				static NkMethod MakeFromClassMember(ReturnType (ClassType::*methodPtr)(Args...), const nk_char *name,
 													const NkType &returnTypeMeta, nk_uint32 flags = 0) {
 					NkMethod method(name, returnTypeMeta,
-									flags | static_cast<nk_uint32>(NkMethodFlags::NK_MCLASSBOUND));
+									flags | static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Class_Bound));
 					method.BindClassMember<ClassType, ReturnType, Args...>(methodPtr);
 					method.PopulateParameters<Args...>();
 					return method;
@@ -455,14 +476,20 @@ namespace nkentseu {
 
 				/**
 				 * @brief Surcharge pour methode membre CONST, liee a sa CLASSE.
+				 * @param methodPtr Pointeur vers la methode membre const a lier.
+				 * @param name Nom de la methode (chaine statique, non copiee).
+				 * @param returnTypeMeta Metadonnees du type de retour.
+				 * @param flags Drapeaux NkMethodFlags ; NK_MethodFlags_Const et
+				 *              NK_MethodFlags_Class_Bound sont ajoutes d'office.
+				 * @return La NkMethod liee a la classe ; l'objet vise est celui passe a Invoke.
 				 */
 				template <typename ClassType, typename ReturnType, typename... Args>
 				static NkMethod MakeFromClassMember(ReturnType (ClassType::*methodPtr)(Args...) const,
 													const nk_char *name, const NkType &returnTypeMeta,
 													nk_uint32 flags = 0) {
 					NkMethod method(name, returnTypeMeta,
-									flags | static_cast<nk_uint32>(NkMethodFlags::NK_MCONST) |
-										static_cast<nk_uint32>(NkMethodFlags::NK_MCLASSBOUND));
+									flags | static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Const) |
+										static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Class_Bound));
 					method.BindClassMemberConst<ClassType, ReturnType, Args...>(methodPtr);
 					method.PopulateParameters<Args...>();
 					return method;
@@ -508,7 +535,7 @@ namespace nkentseu {
 					void *rawResult = mInvoke(instance, rawArgs);
 
 					// void : retour invalide. Sinon emballe les octets du retour.
-					if (mReturnType == nullptr || mReturnType->GetCategory() == NkTypeCategory::NK_VOID ||
+					if (mReturnType == nullptr || mReturnType->GetCategory() == NkTypeCategory::NK_TypeCategory_Void ||
 						rawResult == nullptr) {
 						return NkReflectVariant();
 					}
@@ -667,7 +694,12 @@ namespace nkentseu {
 
 		// Surcharge pour les methodes const (rare pour les thread entry)
 
-		/// Comme la surcharge precedente pour une methode const ; `instance` doit survivre au fil qui execute l'entree.
+		/**
+		 * @brief Comme la surcharge precedente pour une methode const ; `instance` doit survivre au fil qui execute l'entree.
+		 * @param instance Objet sur lequel la methode sera appelee (non possede).
+		 * @param method Methode membre const de signature void(void*).
+		 * @return Fonction void(void*) prete a passer a NkThread::Start.
+		 */
 		template <typename ClassType>
 		nkentseu::NkFunction<void(void *)> MakeThreadEntry(ClassType *instance,
 														   void (ClassType::*method)(void *) const) {
@@ -712,7 +744,7 @@ namespace nkentseu {
 				"Add",
 				intType,
 				addWrapper,
-				static_cast<nk_uint32>(reflection::NkMethodFlags::NK_STATIC)
+				static_cast<nk_uint32>(reflection::NkMethodFlags::NK_MethodFlags_Static)
 			);
 
 			// Preparation et invocation

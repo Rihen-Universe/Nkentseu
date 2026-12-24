@@ -53,10 +53,10 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 ## Livré
 
 ### Cœur (inchangé depuis mai 2026, consolidé par P1)
-- [NkType](src/NKReflection/NkType.h) : `NkTypeCategory` (NK_VOID…NK_STRING,
-  NK_CLASS, NK_ENUM), `GetName/GetSize/GetCategory`, `NkTypeOf<T>()`.
+- [NkType](src/NKReflection/NkType.h) : `NkTypeCategory` (NK_TypeCategory_Void…NK_TypeCategory_String,
+  NK_TypeCategory_Class, NK_TypeCategory_Enum), `GetName/GetSize/GetCategory`, `NkTypeOf<T>()`.
 - [NkProperty](src/NKReflection/NkProperty.h) : offset direct ou getter/setter
-  `NkFunction`, flags (`NK_READ_ONLY`, `NK_TRANSIENT`…), `MakeFromMember()`.
+  `NkFunction`, flags (`NK_PropertyFlags_Read_Only`, `NK_PropertyFlags_Transient`…), `MakeFromMember()`.
 - [NkMethod](src/NKReflection/NkMethod.h) : invocation indirecte type-erased.
 - [NkClass](src/NKReflection/NkClass.h) : héritage, ctor/dtor, props+méthodes
   **en NkVector** (capacité dynamique, dédup par nom — fini le fixe-64).
@@ -75,7 +75,7 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 - `NkReflectSerializer` (dans NKSerialization) : `SerializeReflected/
   DeserializeReflected(cls, instance, NkArchive&)` + `SerializeObject<T>`.
   Itère l'héritage, primitifs/NkString/objets imbriqués récursifs, exclut
-  NK_TRANSIENT, ne désérialise pas NK_READ_ONLY/NK_STATIC. → save/load
+  NK_PropertyFlags_Transient, ne désérialise pas NK_PropertyFlags_Read_Only/NK_PropertyFlags_Static. → save/load
   automatique `.nkscene`/`.nkproj` sans Serialize() manuel. Tests 20/20.
 
 ### P3 — enums, conteneurs, méta d'édition

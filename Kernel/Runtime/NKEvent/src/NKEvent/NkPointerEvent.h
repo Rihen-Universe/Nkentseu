@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkPointerEvent.h — LECTURE UNIFIEE souris + doigt
 //

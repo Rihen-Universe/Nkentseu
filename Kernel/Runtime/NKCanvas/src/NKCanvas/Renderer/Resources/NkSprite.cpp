@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSprite.cpp + NkText.cpp — Drawable implementations
 // =============================================================================

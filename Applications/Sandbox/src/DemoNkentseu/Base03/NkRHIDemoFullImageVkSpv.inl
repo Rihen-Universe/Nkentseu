@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 
 // Auto-generated SPIR-V arrays for NkRHIDemoFullImage (Vulkan)

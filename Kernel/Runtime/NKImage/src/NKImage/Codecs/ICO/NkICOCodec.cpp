@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkICOCodec.cpp
  * @Brief   Codec ICO/CUR — lecture seule, sélectionne la plus grande image.

@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # Planche 07 -- les six elements tranches le 23/08 apres la planche 06.
 #
 # Elle existe pour UNE raison : deux des six decisions mettent DEUX OBJETS AU

@@ -21,6 +21,6 @@ extern "C" EMSCRIPTEN_KEEPALIVE void NkWebAudioFillBuffer(int frames, float *out
 }
 
 int main() {
-	const int sr = NkWebAudio_JSInit(48000, 2, 2048, NK_WEBAUDIO_DEBLOCAGE);
+	const int sr = NkWebAudio_JSInit(48000, 2, 2048, NK_WEBAUDIO_UNLOCK);
 	return sr > 0 ? 0 : 1; // le runtime reste vivant (NO_EXIT_RUNTIME)
 }

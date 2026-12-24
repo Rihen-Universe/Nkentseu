@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKRenderer/Mesh/NkGLTFAnimBake.cpp — voir NkGLTFAnimBake.h
 // -----------------------------------------------------------------------------

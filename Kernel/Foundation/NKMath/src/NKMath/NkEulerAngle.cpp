@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkEulerAngle.cpp
 // Implémentation des méthodes non-inline de NkEulerAngle

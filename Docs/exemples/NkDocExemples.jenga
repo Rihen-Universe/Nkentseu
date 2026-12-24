@@ -25,14 +25,17 @@ _ICI = next((d for d in (os.path.dirname(__file__) if os.path.isabs(__file__) el
 
 def _projet_exemple(module, source):
     nom = os.path.splitext(os.path.basename(source))[0]
-    deps = [module] + [m for m in _BASE if m != module]
+    # Un module hors du registre (voir _SANS_REGISTRE plus bas) n'entre pas dans nkentseudependson : on lui donne
+    # son dossier d'inclusion et les modules qu'il lit.
+    hors = _SANS_REGISTRE.get(module)
+    deps = ([module] if hors is None else list(hors["deps"])) + [m for m in _BASE if m != module]
     with project(f"NkDocEx_{module}_{nom}"):
         consoleapp()
         language("C++")
         cppdialect("C++20")
         location(".")
         files([os.path.relpath(source, _ICI).replace("\\", "/")])
-        nkentseudependson(deps)
+        nkentseudependson(deps, extra_includes=(list(hors["includes"]) if hors else None))
         objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
         targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/NkDocExemples")
         with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
@@ -43,6 +46,16 @@ def _projet_exemple(module, source):
         # Linux et macOS : la chaîne par défaut du workspace, comme les modules qu'ils lient.
         with filter("config:Debug"):
             defines(["_DEBUG", "DEBUG"])
+
+
+# ── Modules SANS ENTRÉE dans config/modules.jenga (24/12/2026, taim-5, accord de doc-code-2) ──────────────────
+# NKGraph est fait d'en-têtes purs, sans cible de construction : le registre ne le connaît pas, et
+# nkentseudependson(["NKGraph"]) s'arrêterait sur « module inconnu ». Ses exemples reçoivent son dossier
+# d'inclusion ; ses dépendances (NKContainers, NKCore, NKMemory, NKPlatform) sont déjà dans _BASE.
+# Bloc séparé pour que la fusion reste simple : un autre module sans registre s'ajoute ici, une ligne.
+_SANS_REGISTRE = {
+    "NKGraph": {"deps": [], "includes": ["%{wks.location}/Kernel/Runtime/NKGraph/src"]},
+}
 
 
 for _src in sorted(glob.glob(os.path.join(_ICI, "*", "*", "*.cpp"))):

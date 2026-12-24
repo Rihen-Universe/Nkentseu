@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCocoaEventSystem.mm
 // Implémentation Cocoa (macOS) des méthodes platform-spécifiques de NkEventSystem.

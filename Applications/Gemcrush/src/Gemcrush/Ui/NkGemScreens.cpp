@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Gemcrush/Ui/NkGemScreens.cpp
 // DESCRIPTION: Barre de titre, menu principal et carte d'aventure.
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-27
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

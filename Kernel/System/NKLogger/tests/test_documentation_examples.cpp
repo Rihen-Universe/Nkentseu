@@ -30,7 +30,7 @@ TEST_CASE(NKLoggerExemplesDoc, L107_UsageBasique) {
 	// NkLogger.h, exemple « Usage basique » (ligne 107).
 	nkentseu::NkLogger appLogger("MyApp");
 	appLogger.AddSink(nkentseu::memory::NkMakeShared<nkentseu::NkConsoleSink>());
-	appLogger.SetLevel(nkentseu::NkLogLevel::NK_INFO);
+	appLogger.SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 	ASSERT_EQUAL(static_cast<nkentseu::usize>(1), appLogger.GetSinkCount());
 	appLogger.ClearSinks();
 }
@@ -41,12 +41,12 @@ TEST_CASE(NKLoggerExemplesDoc, L181_L186_AddSink) {
 
 	// Ajout d'un sink console pour développement
 	auto consoleSink = nkentseu::memory::NkMakeShared<nkentseu::NkConsoleSink>();
-	consoleSink->SetLevel(nkentseu::NkLogLevel::NK_DEBUG);
+	consoleSink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Debug);
 	logger.AddSink(consoleSink);
 
 	// Ajout d'un sink fichier pour production
 	auto fileSink = nkentseu::memory::NkMakeShared<nkentseu::NkFileSink>("Build/Tests/exemple_doc_nklogger.log");
-	fileSink->SetLevel(nkentseu::NkLogLevel::NK_INFO);
+	fileSink->SetLevel(nkentseu::NkLogLevel::NK_LogLevel_Info);
 	logger.AddSink(fileSink);
 
 	ASSERT_EQUAL(static_cast<nkentseu::usize>(2), logger.GetSinkCount());

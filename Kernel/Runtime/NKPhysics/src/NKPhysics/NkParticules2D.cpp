@@ -1,4 +1,4 @@
-// AUTEUR : Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkParticules2D.cpp — le solveur (voir l'en-tete pour la methode et l'ordre)
 //

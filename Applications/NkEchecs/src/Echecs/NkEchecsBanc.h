@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkEchecsBanc.h — le banc des regles (verdict par code de sortie)
 // =============================================================================

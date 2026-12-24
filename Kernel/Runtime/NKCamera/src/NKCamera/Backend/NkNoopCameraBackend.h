@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // NkNoopCameraBackend.h — Stub headless (serveurs, tests, plateformes non supportées)
 #include "NKCamera/NKICameraBackend.h"
