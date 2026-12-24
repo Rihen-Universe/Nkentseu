@@ -11,7 +11,7 @@
 //   piece. Retirer la piece pendant l'exploration produirait des rafles qui
 //   n'existent pas — l'erreur classique, et elle est silencieuse.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "Dames/NkDamesRegles.h"
