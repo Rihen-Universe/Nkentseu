@@ -88,9 +88,9 @@ namespace nkentseu {
 		 */
 		struct NkTexToolsHost {
 				void *data = nullptr; ///< rendu tel quel a chaque rappel (`d`)
-				/** @brief Enregistre la matiere ; faux : refuse, et `reponse` dit pourquoi. */
+				/** @brief Enregistre la matiere ; faux : refuse, et `answer` dit pourquoi. */
 				bool (*Save)(void *d, NkTexWorkshop &a, NkString &answer) = nullptr;
-				/** @brief Exporte les images a la taille `taille` ; faux : refuse, et `reponse` dit pourquoi. */
+				/** @brief Exporte les images a la taille `size` ; faux : refuse, et `answer` dit pourquoi. */
 				bool (*ExportToFolder)(void *d, NkTexWorkshop &a, int32 size, NkString &answer) = nullptr;
 				/**
 				 * @brief Ou iront les images, demande AVANT de les calculer.
