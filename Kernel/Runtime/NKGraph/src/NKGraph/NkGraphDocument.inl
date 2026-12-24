@@ -11,19 +11,19 @@ namespace nkentseu {
 
 		inline const char *NkPlanErrorName(NkPlanError e) {
 			switch (e) {
-				case NkPlanError::Ok:
+				case NkPlanError::NK_PlanError_OK:
 					return "ok";
-				case NkPlanError::EmptyDocument:
+				case NkPlanError::NK_PlanError_Empty_Document:
 					return "document-vide";
-				case NkPlanError::UnknownSubgraph:
+				case NkPlanError::NK_PlanError_Unknown_Subgraph:
 					return "sousgraphe-inconnu";
-				case NkPlanError::RecursiveSubgraph:
+				case NkPlanError::NK_PlanError_Recursive_Subgraph:
 					return "sousgraphe-recursif";
-				case NkPlanError::Cycle:
+				case NkPlanError::NK_PlanError_Cycle:
 					return "cycle";
-				case NkPlanError::TooDeep:
+				case NkPlanError::NK_PlanError_Too_Deep:
 					return "trop-profond";
-				case NkPlanError::InterfaceMismatch:
+				case NkPlanError::NK_PlanError_Interface_Mismatch:
 					return "interface-incompatible";
 			}
 			return "?";
@@ -101,15 +101,15 @@ namespace nkentseu {
 					for (uint32 s = 0; s < (uint32)n->sockets.Size(); ++s) {
 						// Le noeud d'ENTREE du groupe porte des sockets de SORTIE : il
 						// alimente l'interieur. Sur l'instance, ce sont des ENTREES.
-						if (isIn && n->sockets[s].dir != NkSocketDir::Output)
+						if (isIn && n->sockets[s].dir != NkSocketDir::NK_SocketDir_Output)
 							continue;
-						if (isOut && n->sockets[s].dir != NkSocketDir::Input)
+						if (isOut && n->sockets[s].dir != NkSocketDir::NK_SocketDir_Input)
 							continue;
 						Expected e;
 						e.name = n->sockets[s].name;
 						const NkString *tn = child.TypeName(n->sockets[s].type);
 						e.typeName = tn ? *tn : NkString("");
-						e.dirOnInstance = isIn ? NkSocketDir::Input : NkSocketDir::Output;
+						e.dirOnInstance = isIn ? NkSocketDir::NK_SocketDir_Input : NkSocketDir::NK_SocketDir_Output;
 						expected.PushBack(e);
 					}
 				}
@@ -117,13 +117,13 @@ namespace nkentseu {
 				// a) tout ce que le groupe attend doit exister sur l'instance, au bon
 				//    nom ET au bon type.
 				for (uint32 i = 0; i < (uint32)expected.Size(); ++i) {
-					const int32 si = inst.FindSocket(expected[i].name.CStr(), expected[i].dirOnInstance);
-					if (si < 0) {
+					const int32 cond = inst.FindSocket(expected[i].name.CStr(), expected[i].dirOnInstance);
+					if (cond < 0) {
 						detail = NkString("socket absent sur l'instance : ");
 						detail.Append(expected[i].name);
 						return false;
 					}
-					const NkString *pn = parent.TypeName(inst.sockets[(uint32)si].type);
+					const NkString *pn = parent.TypeName(inst.sockets[(uint32)cond].type);
 					const NkString instType = pn ? *pn : NkString("");
 					if (!GraphStrEqS(instType, expected[i].typeName)) {
 						detail = NkString("type different sur ");
@@ -248,20 +248,20 @@ namespace nkentseu {
 			inline NkPlanError GraphExpand(GraphExpandCtx &ctx, uint32 graphIdx, const NkVector<GraphBinding> &inBind,
 										   NkVector<GraphBinding> &outBind, const NkString &path, uint32 depth) {
 				if (depth > 32u)
-					return NkPlanError::TooDeep;
+					return NkPlanError::NK_PlanError_Too_Deep;
 				// Un groupe qui s'instancie lui-meme, directement ou par un
 				// intermediaire, ferait boucler l'expansion jusqu'a epuisement de la
 				// pile. On le REFUSE en le nommant, plutot que de planter.
 				for (uint32 i = 0; i < (uint32)ctx.active.Size(); ++i)
 					if (ctx.active[i] == graphIdx)
-						return NkPlanError::RecursiveSubgraph;
+						return NkPlanError::NK_PlanError_Recursive_Subgraph;
 				ctx.active.PushBack(graphIdx);
 
 				const NkNodeGraph &g = ctx.doc->GraphAt(graphIdx);
 				NkVector<NkNodeId> order;
 				if (!g.TopoSort(order)) {
 					ctx.active.PopBack();
-					return NkPlanError::Cycle;
+					return NkPlanError::NK_PlanError_Cycle;
 				}
 
 				NkVector<GraphNodeStep> emitted;
@@ -281,7 +281,7 @@ namespace nkentseu {
 					// pointe REELLEMENT, pour que l'appelant s'y raccroche.
 					if (GraphStrEq(n->type, NK_NODE_GROUP_OUT)) {
 						for (uint32 s = 0; s < (uint32)n->sockets.Size(); ++s) {
-							if (n->sockets[s].dir != NkSocketDir::Input)
+							if (n->sockets[s].dir != NkSocketDir::NK_SocketDir_Input)
 								continue;
 							GraphBinding b;
 							b.name = n->sockets[s].name;
@@ -298,7 +298,7 @@ namespace nkentseu {
 						const int32 target = ctx.doc->FindGraph(n->subgraph.CStr());
 						if (target < 0) {
 							ctx.active.PopBack();
-							return NkPlanError::UnknownSubgraph;
+							return NkPlanError::NK_PlanError_Unknown_Subgraph;
 						}
 						// L'interface est verifiee AVANT de developper : un groupe
 						// modifie apres avoir ete instancie doit etre signale, pas
@@ -312,12 +312,12 @@ namespace nkentseu {
 								ctx.plan->errorDetail.Append(" : ");
 								ctx.plan->errorDetail.Append(why);
 								ctx.active.PopBack();
-								return NkPlanError::InterfaceMismatch;
+								return NkPlanError::NK_PlanError_Interface_Mismatch;
 							}
 						}
 						NkVector<GraphBinding> childIn;
 						for (uint32 s = 0; s < (uint32)n->sockets.Size(); ++s) {
-							if (n->sockets[s].dir != NkSocketDir::Input)
+							if (n->sockets[s].dir != NkSocketDir::NK_SocketDir_Input)
 								continue;
 							GraphBinding b;
 							b.name = n->sockets[s].name;
@@ -330,14 +330,14 @@ namespace nkentseu {
 						NkVector<GraphBinding> childOut;
 						const NkPlanError e =
 							GraphExpand(ctx, (uint32)target, childIn, childOut, childPath, depth + 1u);
-						if (e != NkPlanError::Ok) {
+						if (e != NkPlanError::NK_PlanError_OK) {
 							ctx.active.PopBack();
 							return e;
 						}
 						// Les sorties de l'instance pointent desormais sur les etapes
 						// reelles produites a l'interieur.
 						for (uint32 s = 0; s < (uint32)n->sockets.Size(); ++s) {
-							if (n->sockets[s].dir != NkSocketDir::Output)
+							if (n->sockets[s].dir != NkSocketDir::NK_SocketDir_Output)
 								continue;
 							const GraphBinding *b = FindBinding(childOut, n->sockets[s].name);
 							GraphInstOut io;
@@ -357,7 +357,7 @@ namespace nkentseu {
 					st.depth = depth;
 					st.path = path;
 					for (uint32 s = 0; s < (uint32)n->sockets.Size(); ++s) {
-						if (n->sockets[s].dir != NkSocketDir::Input)
+						if (n->sockets[s].dir != NkSocketDir::NK_SocketDir_Input)
 							continue;
 						NkEvalInput in;
 						in.dstSocket = (int32)s;
@@ -372,7 +372,7 @@ namespace nkentseu {
 				}
 
 				ctx.active.PopBack();
-				return NkPlanError::Ok;
+				return NkPlanError::NK_PlanError_OK;
 			}
 
 		} // namespace detail
@@ -380,14 +380,14 @@ namespace nkentseu {
 		inline NkPlanError NkGraphDocument::BuildPlan(NkEvalPlan &out) const {
 			out.Clear();
 			if (mGraphs.Empty() || mRoot >= (uint32)mGraphs.Size())
-				return NkPlanError::EmptyDocument;
+				return NkPlanError::NK_PlanError_Empty_Document;
 			detail::GraphExpandCtx ctx;
 			ctx.doc = this;
 			ctx.plan = &out;
 			NkVector<detail::GraphBinding> noIn, rootOut;
 			const NkString path = mNames[mRoot];
 			const NkPlanError e = detail::GraphExpand(ctx, mRoot, noIn, rootOut, path, 0u);
-			if (e != NkPlanError::Ok) {
+			if (e != NkPlanError::NK_PlanError_OK) {
 				// On vide les etapes — un plan partiel serait pire qu'aucun plan —
 				// mais on GARDE le message : c'est tout ce qui reste a montrer.
 				const NkString why = out.errorDetail;

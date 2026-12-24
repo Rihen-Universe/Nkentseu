@@ -318,10 +318,10 @@ static void CasInstancierPrincipled() {
 	NkMatRegisterTypes(g);
 	const NkNodeId n = NkMatAddNode(gReg, g, NK_MN_PRINCIPLED);
 	const NkNode *nd = g.Find(n);
-	const int32 baseColor = nd ? nd->FindSocket("base_color", NkSocketDir::Input) : -1;
-	const int32 bsdfOut = nd ? nd->FindSocket("bsdf", NkSocketDir::Output) : -1;
+	const int32 baseColor = nd ? nd->FindSocket("base_color", NkSocketDir::NK_SocketDir_Input) : -1;
+	const int32 bsdfOut = nd ? nd->FindSocket("bsdf", NkSocketDir::NK_SocketDir_Output) : -1;
 	// Le piege du sens : « bsdf » NE DOIT PAS exister en entree.
-	const int32 bsdfIn = nd ? nd->FindSocket("bsdf", NkSocketDir::Input) : 0;
+	const int32 bsdfIn = nd ? nd->FindSocket("bsdf", NkSocketDir::NK_SocketDir_Input) : 0;
 	// Le piege du type : base_color doit porter le type COULEUR, pas reel. Une
 	// declaration decalee d'une ligne donnerait le bon nom et le mauvais type,
 	// et le graphe accepterait alors des liens qu'il devrait refuser.
@@ -375,7 +375,7 @@ static void CasPrincipledVersSortie() {
 	const NkMatGraphError v = NkMatValidate(gReg, g, &trouve);
 	NkString d;
 	d = NkFormat("lien={0} ordre={1} (bsdf avant sortie) validation={2} sortie-trouvee={3}", NkLinkErrorName(e), bonOrdre ? "bsdf>sortie" : "MAUVAIS", NkMatGraphErrorName(v), trouve == out ? 1 : 0);
-	Cas("graphe/principled-vers-sortie", e == NkLinkError::Ok && bonOrdre && v == NkMatGraphError::Ok && trouve == out,
+	Cas("graphe/principled-vers-sortie", e == NkLinkError::NK_LinkError_OK && bonOrdre && v == NkMatGraphError::Ok && trouve == out,
 		d);
 }
 
@@ -396,7 +396,7 @@ static void CasCouleurDansShaderRefuse() {
 	NkString d;
 	d = NkFormat("temoin-positif(emission>surface)={0} | entree>entree={1} | liens={2} (1 attendu)", NkLinkErrorName(typeFaux), NkLinkErrorName(sensFaux), liens);
 	Cas("graphe/sens-et-types-refuses",
-		typeFaux == NkLinkError::Ok && sensFaux == NkLinkError::DirectionMismatch && liens == 1, d);
+		typeFaux == NkLinkError::NK_LinkError_OK && sensFaux == NkLinkError::NK_LinkError_Direction_Mismatch && liens == 1, d);
 }
 
 static void CasDeuxSortiesRefusees() {
@@ -448,7 +448,7 @@ static void CasSortieNonReliee() {
 	NkMatAddNode(gReg, g, NK_MN_PRINCIPLED); // present mais NON RELIE
 	const NkMatGraphError v = NkMatValidate(gReg, g);
 	const NkNode *nd = g.Find(out);
-	const int32 idx = nd ? nd->FindSocket("surface", NkSocketDir::Input) : -1;
+	const int32 idx = nd ? nd->FindSocket("surface", NkSocketDir::NK_SocketDir_Input) : -1;
 	NkString d;
 	d = NkFormat("validation={0} | index du socket surface={1} (0 : la sentinelle a zero serait un BUG)", NkMatGraphErrorName(v), idx);
 	Cas("graphe/sortie-non-reliee", v == NkMatGraphError::OutputUnlinked && idx == 0, d);
@@ -498,7 +498,7 @@ static void CasMelangeShader() {
 	NkString d;
 	d = NkFormat("liens={0}/{1}/{2} | positions diff={3} emis={4} mix={5} sortie={6} | validation={7}", NkLinkErrorName(e1), NkLinkErrorName(e2), NkLinkErrorName(e3), pDiff, pEmis, pMix, pOut, NkMatGraphErrorName(v));
 	Cas("graphe/melange-deux-bsdf",
-		e1 == NkLinkError::Ok && e2 == NkLinkError::Ok && e3 == NkLinkError::Ok && bonOrdre &&
+		e1 == NkLinkError::NK_LinkError_OK && e2 == NkLinkError::NK_LinkError_OK && e3 == NkLinkError::NK_LinkError_OK && bonOrdre &&
 			v == NkMatGraphError::Ok,
 		d);
 }
@@ -561,7 +561,7 @@ static void CasIndexDePriseContreNom() {
 	// Un graphe s'evalue a chaque image, un fichier se lit une fois.
 	const NkLink *avant = g.LinkAt(0);
 	const int32 idxAvant = avant ? avant->toSocket : -1;
-	const bool ajoutee = g.AddSocket(out, "prise_gagnee", t.real, NkSocketDir::Input);
+	const bool ajoutee = g.AddSocket(out, "prise_gagnee", t.real, NkSocketDir::NK_SocketDir_Input);
 	const NkLink *apres = g.LinkAt(0);
 	const NkNode *no = g.Find(out);
 	const NkString *nomApres =
@@ -582,7 +582,7 @@ static void CasIndexDePriseContreNom() {
 	entete.Append(NkFormat("{0}", (uint32)out));
 	entete.Append(" 0 ");
 	const NkNode *nout = g.Find(out);
-	const int32 iSurface = nout ? nout->FindSocket("surface", NkSocketDir::Input) : -1;
+	const int32 iSurface = nout ? nout->FindSocket("surface", NkSocketDir::NK_SocketDir_Input) : -1;
 	entete.Append(NkFormat("{0}", (uint32)(iSurface >= 0 ? nout->sockets[(uint32)iSurface].type : t.shader)));
 	entete.Append(" intruse");
 	entete.Append('\n');
@@ -640,7 +640,7 @@ static void CasIndexDePriseContreNom() {
 	// une assertion inversee ne porte pas les memes preuves implicites que
 	// celle qu'elle remplace. On exige donc que la prise intruse soit
 	// REELLEMENT arrivee dans le graphe charge.
-	const bool intruseArrivee = relu && nh && nh->FindSocket("intruse", NkSocketDir::Input) >= 0;
+	const bool intruseArrivee = relu && nh && nh->FindSocket("intruse", NkSocketDir::NK_SocketDir_Input) >= 0;
 
 	NkString d;
 	d = NkFormat("MEMOIRE : ajout de prise, le lien garde son index {0} et son nom « {1} »={2} (PushBack seul, "
@@ -701,16 +701,16 @@ static void CasDefautDePrise() {
 	const NkMatTypes t = NkMatRegisterTypes(g);
 	const NkNodeId n = NkMatAddNode(gReg, g, NK_MN_PRINCIPLED);
 
-	const NkGraphValue *absente = g.SocketDefault(n, "prise_qui_nexiste_pas", NkSocketDir::Input);
-	const NkGraphValue *vierge = g.SocketDefault(n, "roughness", NkSocketDir::Input);
+	const NkGraphValue *absente = g.SocketDefault(n, "prise_qui_nexiste_pas", NkSocketDir::NK_SocketDir_Input);
+	const NkGraphValue *vierge = g.SocketDefault(n, "roughness", NkSocketDir::NK_SocketDir_Input);
 	const bool viergeNonRenseignee = vierge && !vierge->IsSet();
 
-	const bool pose = g.SetSocketDefault(n, "roughness", NkSocketDir::Input, NkValueReal(t.real, 0.5f));
-	const NkGraphValue *lu = g.SocketDefault(n, "roughness", NkSocketDir::Input);
+	const bool pose = g.SetSocketDefault(n, "roughness", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.5f));
+	const NkGraphValue *lu = g.SocketDefault(n, "roughness", NkSocketDir::NK_SocketDir_Input);
 	const bool bonne = lu && lu->IsSet() && lu->type == t.real && lu->numbers.Size() == 1 && lu->numbers[0] == 0.5f;
 
 	// Poser un defaut sur une prise absente doit ECHOUER, jamais en creer une.
-	const bool refuse = !g.SetSocketDefault(n, "prise_qui_nexiste_pas", NkSocketDir::Input, NkValueReal(t.real, 1.f));
+	const bool refuse = !g.SetSocketDefault(n, "prise_qui_nexiste_pas", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
 	NkString d;
 	d = NkFormat("absente={0} | vierge non-renseignee={1} | pose={2} relu-exact={3} | pose sur absente refusee={4}", absente ? "POINTEUR (nullptr attendu)" : "nullptr", viergeNonRenseignee ? 1 : 0, pose ? 1 : 0, bonne ? 1 : 0, refuse ? 1 : 0);
 	Cas("valeur/defaut-de-prise", !absente && viergeNonRenseignee && pose && bonne && refuse, d);
@@ -822,9 +822,9 @@ static void CasAllerRetourConstruitEnMemoire() {
 	const NkNodeId bsdf = NkMatAddNode(gReg, g, NK_MN_PRINCIPLED);
 	g.Connect(bsdf, "bsdf", out, "surface");
 	const float32 blanc[4] = {1.f, 1.f, 1.f, 1.f};
-	g.SetSocketDefault(bsdf, "base_color", NkSocketDir::Input, NkValueVec(t.color, blanc, 4));
-	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::Input, NkValueReal(t.real, 0.5f));
-	g.SetSocketDefault(bsdf, "metallic", NkSocketDir::Input, NkValueReal(t.real, 0.f));
+	g.SetSocketDefault(bsdf, "base_color", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, blanc, 4));
+	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.5f));
+	g.SetSocketDefault(bsdf, "metallic", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.f));
 	g.SetProp(bsdf, "distribution", NkValueText(t.real, "GGX multi diffusion"));
 
 	NkString a;
@@ -834,8 +834,8 @@ static void CasAllerRetourConstruitEnMemoire() {
 	NkString b;
 	g2.Serialize(b);
 
-	const NkGraphValue *c1 = g.SocketDefault(bsdf, "base_color", NkSocketDir::Input);
-	const NkGraphValue *c2 = g2.SocketDefault(bsdf, "base_color", NkSocketDir::Input);
+	const NkGraphValue *c1 = g.SocketDefault(bsdf, "base_color", NkSocketDir::NK_SocketDir_Input);
+	const NkGraphValue *c2 = g2.SocketDefault(bsdf, "base_color", NkSocketDir::NK_SocketDir_Input);
 	const NkGraphValue *p1 = g.FindProp(bsdf, "distribution");
 	const NkGraphValue *p2 = g2.FindProp(bsdf, "distribution");
 	const bool valeursEgales = c1 && c2 && c1->Equals(*c2) && p1 && p2 && p1->Equals(*p2);
@@ -857,12 +857,12 @@ static void CasPrecisionExacte() {
 	const NkMatTypes t = NkMatRegisterTypes(g);
 	const NkNodeId n = NkMatAddNode(gReg, g, NK_MN_PRINCIPLED);
 	const float32 tiers = 1.f / 3.f;
-	g.SetSocketDefault(n, "roughness", NkSocketDir::Input, NkValueReal(t.real, tiers));
+	g.SetSocketDefault(n, "roughness", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, tiers));
 	NkString s;
 	g.Serialize(s);
 	NkNodeGraph g2;
 	g2.Deserialize(s.CStr());
-	const NkGraphValue *v = g2.SocketDefault(n, "roughness", NkSocketDir::Input);
+	const NkGraphValue *v = g2.SocketDefault(n, "roughness", NkSocketDir::NK_SocketDir_Input);
 	const bool exact = v && v->IsSet() && v->numbers.Size() == 1 && v->numbers[0] == tiers;
 	NkString d;
 	d = NkFormat("1/3 ecrit puis relu | egal au bit={0} ({1:.9g} vs {2:.9g})", exact ? 1 : 0, (double)tiers, (v && v->numbers.Size() == 1) ? (double)v->numbers[0] : 0.0);
@@ -920,7 +920,7 @@ static void CasFichierCycle() {
 								"lien 2 2 0 1 1\n";
 	NkNodeGraph g;
 	const bool lu = g.Deserialize(kCycle);
-	const uint32 cycles = CompteDiag(g, NkGraphIssue::Cycle);
+	const uint32 cycles = CompteDiag(g, NkGraphIssue::NK_GraphIssue_Cycle);
 	NkString d;
 	d = NkFormat("lu={0} liens charges={1} (2 attendus : l invalide doit etre REPRESENTABLE) | diag cycle={2}", lu ? 1 : 0, g.LinkCount(), cycles);
 	Cas("validation/cycle-par-le-fichier", lu && g.LinkCount() == 2 && cycles == 1, d);
@@ -944,7 +944,7 @@ static void CasFichierTypeIncompatible() {
 	NkNodeGraph g;
 	g.Deserialize(kMauvaisType);
 	NkString quel;
-	const uint32 n = CompteDiag(g, NkGraphIssue::LinkTypeMismatch, &quel);
+	const uint32 n = CompteDiag(g, NkGraphIssue::NK_GraphIssue_Link_Type_Mismatch, &quel);
 	NkString d;
 	d = NkFormat("diag type-incompatible={0} sur la prise '{1}' | liens charges={2}", n, quel.CStr(), g.LinkCount());
 	Cas("validation/type-incompatible-par-fichier", n == 1 && quel == NkString("entree") && g.LinkCount() == 1, d);
@@ -963,7 +963,7 @@ static void CasFichierSensInverse() {
 							   "lien 1 1 0 2 0\n";
 	NkNodeGraph g;
 	g.Deserialize(kSens);
-	const uint32 n = CompteDiag(g, NkGraphIssue::LinkDirection);
+	const uint32 n = CompteDiag(g, NkGraphIssue::NK_GraphIssue_Link_Direction);
 	NkString d;
 	d = NkFormat("diag sens-invalide={0} | liens charges={1}", n, g.LinkCount());
 	Cas("validation/sens-inverse-par-fichier", n == 1 && g.LinkCount() == 1, d);
@@ -986,8 +986,8 @@ static void CasFichierNoeudEtSocketAbsents() {
 								  "lien 2 1 0 2 7\n";
 	NkNodeGraph g;
 	g.Deserialize(kAbsents);
-	const uint32 noeud = CompteDiag(g, NkGraphIssue::LinkUnknownNode);
-	const uint32 borne = CompteDiag(g, NkGraphIssue::LinkSocketOutOfRange);
+	const uint32 noeud = CompteDiag(g, NkGraphIssue::NK_GraphIssue_Link_Unknown_Node);
+	const uint32 borne = CompteDiag(g, NkGraphIssue::NK_GraphIssue_Link_Socket_Out_Of_Range);
 	NkString d;
 	d = NkFormat("diag noeud-inconnu={0} | diag socket-hors-bornes={1} (deux codes DISTINCTS)", noeud, borne);
 	Cas("validation/noeud-et-socket-absents", noeud == 1 && borne == 1, d);
@@ -1012,7 +1012,7 @@ static void CasFichierEntreeDoublee() {
 								  "lien 2 2 0 3 0\n";
 	NkNodeGraph g;
 	g.Deserialize(kDoublee);
-	const uint32 n = CompteDiag(g, NkGraphIssue::LinkDuplicateTarget);
+	const uint32 n = CompteDiag(g, NkGraphIssue::NK_GraphIssue_Link_Duplicate_Target);
 	NkVector<NkNodeId> ordre;
 	const bool triable = g.TopoSort(ordre);
 	NkString d;
@@ -1036,9 +1036,9 @@ static void CasFichierTypesInconnus() {
 	NkNodeGraph g;
 	g.Deserialize(kInconnus);
 	NkString quelleprise, quelledefaut, quelleprop;
-	const uint32 sock = CompteDiag(g, NkGraphIssue::SocketUnknownType, &quelleprise);
-	const uint32 def = CompteDiag(g, NkGraphIssue::DefaultTypeMismatch, &quelledefaut);
-	const uint32 prop = CompteDiag(g, NkGraphIssue::PropUnknownType, &quelleprop);
+	const uint32 sock = CompteDiag(g, NkGraphIssue::NK_GraphIssue_Socket_Unknown_Type, &quelleprise);
+	const uint32 def = CompteDiag(g, NkGraphIssue::NK_GraphIssue_Default_Type_Mismatch, &quelledefaut);
+	const uint32 prop = CompteDiag(g, NkGraphIssue::NK_GraphIssue_Prop_Unknown_Type, &quelleprop);
 	NkString d;
 	d = NkFormat("prise type-inconnu={0} ({1}) | defaut type-different={2} ({3}) | propriete type-inconnu={4} ({5})", sock, quelleprise.CStr(), def, quelledefaut.CStr(), prop, quelleprop.CStr());
 	Cas("validation/types-inconnus-par-fichier",
@@ -1066,8 +1066,8 @@ static void CasDefautHorsBornesNonRabattu() {
 									 "def 1 7 1 1 0.5\n";
 	NkNodeGraph g;
 	g.Deserialize(kHorsBornes);
-	const NkGraphValue *p0 = g.SocketDefault(1, "premiere", NkSocketDir::Input);
-	const NkGraphValue *p1 = g.SocketDefault(1, "seconde", NkSocketDir::Input);
+	const NkGraphValue *p0 = g.SocketDefault(1, "premiere", NkSocketDir::NK_SocketDir_Input);
+	const NkGraphValue *p1 = g.SocketDefault(1, "seconde", NkSocketDir::NK_SocketDir_Input);
 	const bool aucunRabattement = p0 && !p0->IsSet() && p1 && !p1->IsSet();
 	NkVector<NkGraphDiag> diags;
 	const uint32 n = g.Validate(diags);
@@ -1089,7 +1089,7 @@ static void CasCompteRenduBorne() {
 								 "def 1 0 1 4000000000 0.5\n";
 	NkNodeGraph g;
 	const bool lu = g.Deserialize(kEnorme);
-	const NkGraphValue *v = g.SocketDefault(1, "prise", NkSocketDir::Input);
+	const NkGraphValue *v = g.SocketDefault(1, "prise", NkSocketDir::NK_SocketDir_Input);
 	const uint32 taille = v ? (uint32)v->numbers.Size() : 0u;
 	NkString d;
 	d = NkFormat("lu={0} sans mourir | reels retenus={1} (borne a 4096, pas 4 milliards)", lu ? 1 : 0, taille);
@@ -1264,13 +1264,13 @@ static void CasFichierOrdreDesSock() {
 	if (nb) {
 		nbPrises = (uint32)nb->sockets.Size();
 		for (uint32 i = 0; i < nbPrises; ++i)
-			if (nb->sockets[i].dir == NkSocketDir::Input && nb->sockets[i].type == t.real) {
+			if (nb->sockets[i].dir == NkSocketDir::NK_SocketDir_Input && nb->sockets[i].type == t.real) {
 				prisePosee = nb->sockets[i].name;
 				break;
 			}
 	}
 	const bool defautPose = prisePosee.Size() > 0 &&
-							g.SetSocketDefault(bsdf, prisePosee.CStr(), NkSocketDir::Input,
+							g.SetSocketDefault(bsdf, prisePosee.CStr(), NkSocketDir::NK_SocketDir_Input,
 											   NkValueReal(t.real, 0.3721f));
 
 	NkString texte;
@@ -1287,7 +1287,7 @@ static void CasFichierOrdreDesSock() {
 							lh->toSocket < (int32)nho->sockets.Size() &&
 							nho->sockets[(uint32)lh->toSocket].name == NkString("surface");
 	const NkGraphValue *dv =
-		(relu && prisePosee.Size() > 0) ? h.SocketDefault(bsdf, prisePosee.CStr(), NkSocketDir::Input) : nullptr;
+		(relu && prisePosee.Size() > 0) ? h.SocketDefault(bsdf, prisePosee.CStr(), NkSocketDir::NK_SocketDir_Input) : nullptr;
 	const bool defautIntact = dv && dv->IsSet() && dv->numbers.Size() > 0 && dv->numbers[0] == 0.3721f;
 
 	// ── VOLET 2 : LE TEMOIN. LA MEME PERTURBATION, EN VERSION 1 ──────────
@@ -1442,7 +1442,7 @@ static void CasFichierPriseInconnueRefusee() {
 // 🔴 MAIS ILS N'ONT PAS PU ETRE « VERIFIES ROUGES » AVANT, ET C'EST UNE LIMITE
 // QU'IL FAUT DIRE AU LIEU DE LA MAQUILLER. J'avais d'abord ecrit ici qu'ils
 // l'avaient ete ; c'etait faux. Ils emploient `NkSocketFamily`, un `AddSocket`
-// a cinq arguments, `FamilyMismatch` et `ExecOutputAlreadyBound` -- AUCUN
+// a cinq arguments, `NK_LinkError_Family_Mismatch` et `NK_LinkError_Exec_Output_Already_Bound` -- AUCUN
 // n'existe avant l'implementation. Sans elle, ils ne ROUGISSENT pas : ils NE
 // COMPILENT PAS.
 //
@@ -1472,10 +1472,10 @@ static void CasFichierPriseInconnueRefusee() {
 // Monte un noeud portant les deux familles en entree et en sortie.
 static NkNodeId PoseNoeudMixte(NkNodeGraph &g, NkTypeId tReel, const char *type) {
 	const NkNodeId n = g.AddNode(type, type);
-	g.AddSocket(n, "avant", tReel, NkSocketDir::Input, NkSocketFamily::Exec);
-	g.AddSocket(n, "apres", tReel, NkSocketDir::Output, NkSocketFamily::Exec);
-	g.AddSocket(n, "valeur", tReel, NkSocketDir::Input, NkSocketFamily::Data);
-	g.AddSocket(n, "resultat", tReel, NkSocketDir::Output, NkSocketFamily::Data);
+	g.AddSocket(n, "avant", tReel, NkSocketDir::NK_SocketDir_Input, NkSocketFamily::NK_SocketFamily_Exec);
+	g.AddSocket(n, "apres", tReel, NkSocketDir::NK_SocketDir_Output, NkSocketFamily::NK_SocketFamily_Exec);
+	g.AddSocket(n, "valeur", tReel, NkSocketDir::NK_SocketDir_Input, NkSocketFamily::NK_SocketFamily_Data);
+	g.AddSocket(n, "resultat", tReel, NkSocketDir::NK_SocketDir_Output, NkSocketFamily::NK_SocketFamily_Data);
 	return n;
 }
 
@@ -1502,7 +1502,7 @@ static void CasExecAriteCroisee() {
 			l->toSocket < (int32)n->sockets.Size() && n->sockets[(uint32)l->toSocket].name == NkString("avant"))
 			++versAvant;
 	}
-	const bool deuxExecTiennent = e1 == NkLinkError::Ok && e2 == NkLinkError::Ok && versAvant == 2;
+	const bool deuxExecTiennent = e1 == NkLinkError::NK_LinkError_OK && e2 == NkLinkError::NK_LinkError_OK && versAvant == 2;
 
 	// ENTREE de DONNEE : la seconde REMPLACE -- comportement inchange.
 	const NkLinkError d1 = g.Connect(a, "resultat", c, "valeur");
@@ -1515,7 +1515,7 @@ static void CasExecAriteCroisee() {
 			l->toSocket < (int32)n->sockets.Size() && n->sockets[(uint32)l->toSocket].name == NkString("valeur"))
 			++versValeur;
 	}
-	const bool donneeRemplace = d1 == NkLinkError::Ok && d2 == NkLinkError::Ok && versValeur == 1;
+	const bool donneeRemplace = d1 == NkLinkError::NK_LinkError_OK && d2 == NkLinkError::NK_LinkError_OK && versValeur == 1;
 
 	// SORTIE d'EXECUTION : une seule -- une instruction n'a qu'une suite.
 	NkNodeGraph h;
@@ -1525,12 +1525,12 @@ static void CasExecAriteCroisee() {
 	const NkNodeId z = PoseNoeudMixte(h, r2, "essai.z");
 	const NkLinkError s1 = h.Connect(x, "apres", y, "avant");
 	const NkLinkError s2 = h.Connect(x, "apres", z, "avant");
-	const bool sortieExecUnique = s1 == NkLinkError::Ok && s2 == NkLinkError::ExecOutputAlreadyBound;
+	const bool sortieExecUnique = s1 == NkLinkError::NK_LinkError_OK && s2 == NkLinkError::NK_LinkError_Exec_Output_Already_Bound;
 
 	// SORTIE de DONNEE : autant qu'on veut -- inchange.
 	const NkLinkError t1 = h.Connect(x, "resultat", y, "valeur");
 	const NkLinkError t2 = h.Connect(x, "resultat", z, "valeur");
-	const bool sortieDonneeMultiple = t1 == NkLinkError::Ok && t2 == NkLinkError::Ok;
+	const bool sortieDonneeMultiple = t1 == NkLinkError::NK_LinkError_OK && t2 == NkLinkError::NK_LinkError_OK;
 
 	NkString d;
 	d = NkFormat("ENTREE exec : 2 sources tiennent={0} ({1} liens) | ENTREE donnee : la 2e remplace={2} ({3}) | "
@@ -1569,7 +1569,7 @@ static void CasExecValidateConnaitLaFamille() {
 	m.Validate(dm);
 	bool doubleSignale = false;
 	for (uint32 i = 0; i < dm.Size(); ++i)
-		doubleSignale = doubleSignale || dm[i].issue == NkGraphIssue::LinkDuplicateTarget;
+		doubleSignale = doubleSignale || dm[i].issue == NkGraphIssue::NK_GraphIssue_Link_Duplicate_Target;
 	NkString d = NkFormat("entree exec a 2 sources : {0} diagnostic(s) (attendu 0) | entree DONNEE a 2 sources (fichier lu={1}) : "
 						  "signalee={2}",
 						  n1, lu ? 1 : 0, doubleSignale ? 1 : 0);
@@ -1577,7 +1577,7 @@ static void CasExecValidateConnaitLaFamille() {
 }
 
 // ── CONTROLE 2 : LE REFUS CROISE, ET IL DOIT SE NOMMER ─────────────────────
-// ⚠️ `FamilyMismatch`, JAMAIS `TypeMismatch`. Les deux prises portent ici le
+// ⚠️ `NK_LinkError_Family_Mismatch`, JAMAIS `NK_LinkError_Type_Mismatch`. Les deux prises portent ici le
 // MEME type : si le refus s'appelait « type », l'auteur chercherait une
 // conversion qui n'existe pas et ne trouverait jamais. Le message est ce qui
 // distingue un refus compris d'un refus subi.
@@ -1590,17 +1590,17 @@ static void CasExecRefusCroiseNomme() {
 	const NkLinkError execVersDonnee = g.Connect(a, "apres", b, "valeur");
 	const NkLinkError donneeVersExec = g.Connect(a, "resultat", b, "avant");
 	const bool lesDeuxNommes =
-		execVersDonnee == NkLinkError::FamilyMismatch && donneeVersExec == NkLinkError::FamilyMismatch;
+		execVersDonnee == NkLinkError::NK_LinkError_Family_Mismatch && donneeVersExec == NkLinkError::NK_LinkError_Family_Mismatch;
 	// TEMOIN : les memes prises, MEME FAMILLE, passent. Sans lui, un Connect qui
 	// refuserait tout rendrait ce cas vert.
-	const bool memeFamillePasse = g.Connect(a, "apres", b, "avant") == NkLinkError::Ok &&
-								  g.Connect(a, "resultat", b, "valeur") == NkLinkError::Ok;
+	const bool memeFamillePasse = g.Connect(a, "apres", b, "avant") == NkLinkError::NK_LinkError_OK &&
+								  g.Connect(a, "resultat", b, "valeur") == NkLinkError::NK_LinkError_OK;
 	// et le type est le MEME des deux cotes : le refus ne peut pas etre un type
 	const NkNode *na = g.Find(a);
 	const NkNode *nb = g.Find(b);
 	const bool memeType = na && nb &&
-						  na->sockets[(uint32)na->FindSocket("apres", NkSocketDir::Output)].type ==
-							  nb->sockets[(uint32)nb->FindSocket("valeur", NkSocketDir::Input)].type;
+						  na->sockets[(uint32)na->FindSocket("apres", NkSocketDir::NK_SocketDir_Output)].type ==
+							  nb->sockets[(uint32)nb->FindSocket("valeur", NkSocketDir::NK_SocketDir_Input)].type;
 
 	NkString d;
 	d = NkFormat("exec->donnee={0} | donnee->exec={1} | les deux sont FamilyMismatch={2} | TEMOIN meme famille "
@@ -1634,14 +1634,14 @@ static void CasExecRefusCroiseNomme() {
 // moins contraint. Il faut donc verifier qu'une succession d'execution est
 // HONOREE dans l'ordre, pas seulement que le tri reussit.
 static void CasAcycliciteUniverselle() {
-	// (1) rebouclage d'EXECUTION : REFUSE, et par WouldCycle
+	// (1) rebouclage d'EXECUTION : REFUSE, et par NK_LinkError_Would_Cycle
 	NkNodeGraph g;
 	const NkTypeId r = g.RegisterType("reel");
 	const NkNodeId a = PoseNoeudMixte(g, r, "essai.a");
 	const NkNodeId b = PoseNoeudMixte(g, r, "essai.b");
 	const NkLinkError e1 = g.Connect(a, "apres", b, "avant");
 	const NkLinkError e2 = g.Connect(b, "apres", a, "avant"); // refermerait la boucle
-	const bool cycleExecRefuse = e1 == NkLinkError::Ok && e2 == NkLinkError::WouldCycle;
+	const bool cycleExecRefuse = e1 == NkLinkError::NK_LinkError_OK && e2 == NkLinkError::NK_LinkError_Would_Cycle;
 
 	// (2) le MEME motif en DONNEE : le MEME refus, sous le MEME nom. C'est ca,
 	//     « sans exception » : un outil n'a pas a demander la famille pour
@@ -1652,7 +1652,7 @@ static void CasAcycliciteUniverselle() {
 	const NkNodeId y = PoseNoeudMixte(h, r2, "essai.y");
 	const NkLinkError d1 = h.Connect(x, "resultat", y, "valeur");
 	const NkLinkError d2 = h.Connect(y, "resultat", x, "valeur");
-	const bool cycleDonneeRefuse = d1 == NkLinkError::Ok && d2 == NkLinkError::WouldCycle;
+	const bool cycleDonneeRefuse = d1 == NkLinkError::NK_LinkError_OK && d2 == NkLinkError::NK_LinkError_Would_Cycle;
 	const bool memeRefus = e2 == d2;
 
 	// (3) TEMOIN : LE BESOIN RESTE EXPRIMABLE -- la boucle est un NOEUD.
@@ -1673,23 +1673,23 @@ static void CasAcycliciteUniverselle() {
 	NkNodeGraph k;
 	const NkTypeId r3 = k.RegisterType("reel");
 	const NkNodeId fin = k.AddNode("flot.fin", "Fin");
-	k.AddSocket(fin, "avant", r3, NkSocketDir::Input, NkSocketFamily::Exec);
+	k.AddSocket(fin, "avant", r3, NkSocketDir::NK_SocketDir_Input, NkSocketFamily::NK_SocketFamily_Exec);
 	const NkNodeId corps = k.AddNode("flot.action", "Action");
-	k.AddSocket(corps, "avant", r3, NkSocketDir::Input, NkSocketFamily::Exec);
-	k.AddSocket(corps, "apres", r3, NkSocketDir::Output, NkSocketFamily::Exec);
+	k.AddSocket(corps, "avant", r3, NkSocketDir::NK_SocketDir_Input, NkSocketFamily::NK_SocketFamily_Exec);
+	k.AddSocket(corps, "apres", r3, NkSocketDir::NK_SocketDir_Output, NkSocketFamily::NK_SocketFamily_Exec);
 	const NkNodeId boucle = k.AddNode("flot.boucle_pour", "Boucle Pour");
-	k.AddSocket(boucle, "avant", r3, NkSocketDir::Input, NkSocketFamily::Exec);
-	k.AddSocket(boucle, "corps", r3, NkSocketDir::Output, NkSocketFamily::Exec);
-	k.AddSocket(boucle, "termine", r3, NkSocketDir::Output, NkSocketFamily::Exec);
+	k.AddSocket(boucle, "avant", r3, NkSocketDir::NK_SocketDir_Input, NkSocketFamily::NK_SocketFamily_Exec);
+	k.AddSocket(boucle, "corps", r3, NkSocketDir::NK_SocketDir_Output, NkSocketFamily::NK_SocketFamily_Exec);
+	k.AddSocket(boucle, "termine", r3, NkSocketDir::NK_SocketDir_Output, NkSocketFamily::NK_SocketFamily_Exec);
 	const NkNodeId debut = k.AddNode("flot.debut", "Debut");
-	k.AddSocket(debut, "apres", r3, NkSocketDir::Output, NkSocketFamily::Exec);
-	const bool boucleExprimable = k.Connect(debut, "apres", boucle, "avant") == NkLinkError::Ok &&
-								  k.Connect(boucle, "corps", corps, "avant") == NkLinkError::Ok &&
-								  k.Connect(boucle, "termine", fin, "avant") == NkLinkError::Ok;
+	k.AddSocket(debut, "apres", r3, NkSocketDir::NK_SocketDir_Output, NkSocketFamily::NK_SocketFamily_Exec);
+	const bool boucleExprimable = k.Connect(debut, "apres", boucle, "avant") == NkLinkError::NK_LinkError_OK &&
+								  k.Connect(boucle, "corps", corps, "avant") == NkLinkError::NK_LinkError_OK &&
+								  k.Connect(boucle, "termine", fin, "avant") == NkLinkError::NK_LinkError_OK;
 	// et le fil qui REVIENDRAIT au noeud de boucle -- la forme naive -- est
 	// refuse. Sans cette ligne, le temoin ne prouverait que « ca se branche ».
 	const NkLinkError retourNaif = k.Connect(corps, "apres", boucle, "avant");
-	const bool retourRefuse = retourNaif == NkLinkError::WouldCycle;
+	const bool retourRefuse = retourNaif == NkLinkError::NK_LinkError_Would_Cycle;
 
 	// (4) TEMOIN DU TRI : il compte MAINTENANT les fils d'execution. L'ordre
 	//     rendu doit honorer debut < boucle < corps et boucle < fin -- ET les
@@ -1737,7 +1737,7 @@ static void CasExecAllerRetourOctetPourOctet() {
 	g.Connect(a, "resultat", b, "valeur");
 	// une prise inseree AU MILIEU de la liste : elle decale tous les index qui
 	// suivent, et c'est exactement ce que le format ne doit plus voir.
-	g.AddSocket(a, "insere_au_milieu", r, NkSocketDir::Input, NkSocketFamily::Data);
+	g.AddSocket(a, "insere_au_milieu", r, NkSocketDir::NK_SocketDir_Input, NkSocketFamily::NK_SocketFamily_Data);
 
 	NkString t1;
 	g.Serialize(t1);
@@ -1750,11 +1750,11 @@ static void CasExecAllerRetourOctetPourOctet() {
 
 	// et les DEUX familles ont survecu au voyage
 	const NkNode *nb = h.Find(b);
-	const int32 iAvant = nb ? nb->FindSocket("avant", NkSocketDir::Input) : -1;
-	const int32 iValeur = nb ? nb->FindSocket("valeur", NkSocketDir::Input) : -1;
+	const int32 iAvant = nb ? nb->FindSocket("avant", NkSocketDir::NK_SocketDir_Input) : -1;
+	const int32 iValeur = nb ? nb->FindSocket("valeur", NkSocketDir::NK_SocketDir_Input) : -1;
 	const bool famillesRelues = nb && iAvant >= 0 && iValeur >= 0 &&
-								nb->sockets[(uint32)iAvant].family == NkSocketFamily::Exec &&
-								nb->sockets[(uint32)iValeur].family == NkSocketFamily::Data;
+								nb->sockets[(uint32)iAvant].family == NkSocketFamily::NK_SocketFamily_Exec &&
+								nb->sockets[(uint32)iValeur].family == NkSocketFamily::NK_SocketFamily_Data;
 
 	NkString d;
 	d = NkFormat("relu={0} | ecrire->relire->reecrire IDENTIQUE octet pour octet={1} ({2} octets) | les deux "
@@ -1783,9 +1783,9 @@ static void CasExecLePiegeDuTypeExec() {
 	const NkTypeId tReel = g.RegisterType("reel");
 	auto pose = [&](const char *nom) {
 		const NkNodeId n = g.AddNode(nom, nom);
-		g.AddSocket(n, "avant", tExec, NkSocketDir::Input);	 // famille Data !
-		g.AddSocket(n, "apres", tExec, NkSocketDir::Output); // famille Data !
-		g.AddSocket(n, "valeur", tReel, NkSocketDir::Input);
+		g.AddSocket(n, "avant", tExec, NkSocketDir::NK_SocketDir_Input);	 // famille Data !
+		g.AddSocket(n, "apres", tExec, NkSocketDir::NK_SocketDir_Output); // famille Data !
+		g.AddSocket(n, "valeur", tReel, NkSocketDir::NK_SocketDir_Input);
 		return n;
 	};
 	const NkNodeId a = pose("piege.a");
@@ -1794,10 +1794,10 @@ static void CasExecLePiegeDuTypeExec() {
 
 	// ✅ CE QUI MARCHE, ET C'EST TOUT LE PROBLEME : exec-sur-exec est accepte.
 	const NkLinkError branche = g.Connect(a, "apres", b, "avant");
-	const bool caMarche = branche == NkLinkError::Ok;
+	const bool caMarche = branche == NkLinkError::NK_LinkError_OK;
 	// et le croisement est refuse... mais par le MAUVAIS motif.
 	const NkLinkError croise = g.Connect(a, "apres", b, "valeur");
-	const bool refusePourLaMauvaiseRaison = croise == NkLinkError::TypeMismatch;
+	const bool refusePourLaMauvaiseRaison = croise == NkLinkError::NK_LinkError_Type_Mismatch;
 
 	// 🔴 ET VOICI LES TROIS LIGNES DU TABLEAU QUI RESTENT FAUSSES :
 
@@ -1820,12 +1820,12 @@ static void CasExecLePiegeDuTypeExec() {
 	const NkNodeId x = h.AddNode("piege.x", "x");
 	const NkNodeId y = h.AddNode("piege.y", "y");
 	const NkNodeId z = h.AddNode("piege.z", "z");
-	h.AddSocket(x, "apres", hExec, NkSocketDir::Output);
-	h.AddSocket(y, "avant", hExec, NkSocketDir::Input);
-	h.AddSocket(z, "avant", hExec, NkSocketDir::Input);
+	h.AddSocket(x, "apres", hExec, NkSocketDir::NK_SocketDir_Output);
+	h.AddSocket(y, "avant", hExec, NkSocketDir::NK_SocketDir_Input);
+	h.AddSocket(z, "avant", hExec, NkSocketDir::NK_SocketDir_Input);
 	const bool deuxSuitesAcceptees =
-		h.Connect(x, "apres", y, "avant") == NkLinkError::Ok &&
-		h.Connect(x, "apres", z, "avant") == NkLinkError::Ok; // il faudrait un REFUS
+		h.Connect(x, "apres", y, "avant") == NkLinkError::NK_LinkError_OK &&
+		h.Connect(x, "apres", z, "avant") == NkLinkError::NK_LinkError_OK; // il faudrait un REFUS
 
 	// (3) ⚠️ CETTE LIGNE-LA N'EST PLUS UN GRIEF, ET IL FAUT LE DIRE.
 	//     Le piege refuse le rebouclage d'execution comme un cycle de donnee.
@@ -1843,13 +1843,13 @@ static void CasExecLePiegeDuTypeExec() {
 	const NkTypeId kExec = k.RegisterType("exec");
 	const NkNodeId p = k.AddNode("piege.p", "p");
 	const NkNodeId q = k.AddNode("piege.q", "q");
-	k.AddSocket(p, "avant", kExec, NkSocketDir::Input);
-	k.AddSocket(p, "apres", kExec, NkSocketDir::Output);
-	k.AddSocket(q, "avant", kExec, NkSocketDir::Input);
-	k.AddSocket(q, "apres", kExec, NkSocketDir::Output);
+	k.AddSocket(p, "avant", kExec, NkSocketDir::NK_SocketDir_Input);
+	k.AddSocket(p, "apres", kExec, NkSocketDir::NK_SocketDir_Output);
+	k.AddSocket(q, "avant", kExec, NkSocketDir::NK_SocketDir_Input);
+	k.AddSocket(q, "apres", kExec, NkSocketDir::NK_SocketDir_Output);
 	k.Connect(p, "apres", q, "avant");
 	const NkLinkError boucle = k.Connect(q, "apres", p, "avant");
-	const bool memeVerdictQueLaVoieChoisie = boucle == NkLinkError::WouldCycle;
+	const bool memeVerdictQueLaVoieChoisie = boucle == NkLinkError::NK_LinkError_Would_Cycle;
 
 	// ── ET LA VOIE CHOISIE, SUR LE MEME MOTIF, FAIT LES TROIS ───────────
 	// ⚠️ TROIS, PLUS QUATRE -- depuis que l'acyclicite est universelle, la
@@ -1866,12 +1866,12 @@ static void CasExecLePiegeDuTypeExec() {
 	const NkNodeId bc = PoseNoeudMixte(bon, br, "bon.c");
 	const bool laFamilleResout =
 		// compatibilite : le croisement se NOMME
-		bon.Connect(ba, "apres", bb, "valeur") == NkLinkError::FamilyMismatch &&
+		bon.Connect(ba, "apres", bb, "valeur") == NkLinkError::NK_LinkError_Family_Mismatch &&
 		// arite d ENTREE : deux sources d execution TIENNENT
-		bon.Connect(ba, "apres", bc, "avant") == NkLinkError::Ok &&
-		bon.Connect(bb, "apres", bc, "avant") == NkLinkError::Ok &&
+		bon.Connect(ba, "apres", bc, "avant") == NkLinkError::NK_LinkError_OK &&
+		bon.Connect(bb, "apres", bc, "avant") == NkLinkError::NK_LinkError_OK &&
 		// arite de SORTIE : la seconde suite est REFUSEE, et nommee
-		bon.Connect(ba, "apres", bb, "avant") == NkLinkError::ExecOutputAlreadyBound;
+		bon.Connect(ba, "apres", bb, "avant") == NkLinkError::NK_LinkError_Exec_Output_Already_Bound;
 
 	NkString d;
 	d = NkFormat("LE PIEGE : exec-sur-exec par le TYPE marche={0} | mais le croisement se nomme « {1} » au lieu "
@@ -2030,12 +2030,12 @@ static void CasLienQualifie() {
 				 "| ALLER-RETOUR identique={9} ({10} o) et tout a survecu={11} | TEMOIN lien nu : aucune ligne "
 				 "de qualification={12} | ORDRE : qualifications remontees AVANT leurs liens={13}, charge a "
 				 "l identique={14}",
-				 e == NkLinkError::Ok ? 1 : 0, poses ? 1 : 0, remplace ? 1 : 0, relit ? 1 : 0,
+				 e == NkLinkError::NK_LinkError_OK ? 1 : 0, poses ? 1 : 0, remplace ? 1 : 0, relit ? 1 : 0,
 				 inconnueNulle ? 1 : 0, videAuDepart ? 1 : 0, lienInexistantNul ? 1 : 0, poseSg ? 1 : 0,
 				 sgRelu ? 1 : 0, identique ? 1 : 0, (uint32)t1.Size(), voyageOk ? 1 : 0,
 				 lienNuSansLigne ? 1 : 0, perturbationReelle ? 1 : 0, ordreNeVautRien ? 1 : 0);
 	Cas("exec/lien-qualifie",
-		e == NkLinkError::Ok && poses && remplace && relit && inconnueNulle && videAuDepart &&
+		e == NkLinkError::NK_LinkError_OK && poses && remplace && relit && inconnueNulle && videAuDepart &&
 			lienInexistantNul && poseSg && sgRelu && identique && voyageOk && lienNuSansLigne &&
 			perturbationReelle && ordreNeVautRien,
 		d);
@@ -2051,7 +2051,7 @@ static void CasLienQualifie() {
 //   ses cycles vivent A L'INTERIEUR du noeud, dans la liste de transitions que
 //   le runtime porte deja -- `AddTransition(from, to, paramName, kind,
 //   threshold, fadeDur)`. LE GRAPHE EXTERIEUR NE VOIT JAMAIS DE CYCLE, donc
-//   `WouldCycle` n'est pas touche.
+//   `NK_LinkError_Would_Cycle` n'est pas touche.
 //
 // 🔴 CE QUE CE CAS MESURE, ET C'EST UNE MESURE DE COUT, PAS DE FONCTION : que
 // le coeur n'a besoin DE RIEN DE NOUVEAU pour porter une machine a etats. Le
@@ -2079,14 +2079,14 @@ static void CasMachineAEtatsEstUnNoeud() {
 	const NkTypeId tPose = g.RegisterType("pose");
 	const NkTypeId tTexte = g.RegisterType("texte");
 	const NkNodeId msm = g.AddNode("anim.machine_a_etats", "Machine a etats");
-	g.AddSocket(msm, "pose", tPose, NkSocketDir::Output, NkSocketFamily::Data);
+	g.AddSocket(msm, "pose", tPose, NkSocketDir::NK_SocketDir_Output, NkSocketFamily::NK_SocketFamily_Data);
 	const NkNodeId melange = g.AddNode("anim.melange_par_booleen", "Melanger par booleen");
-	g.AddSocket(melange, "a", tPose, NkSocketDir::Input, NkSocketFamily::Data);
-	g.AddSocket(melange, "resultat", tPose, NkSocketDir::Output, NkSocketFamily::Data);
+	g.AddSocket(melange, "a", tPose, NkSocketDir::NK_SocketDir_Input, NkSocketFamily::NK_SocketFamily_Data);
+	g.AddSocket(melange, "resultat", tPose, NkSocketDir::NK_SocketDir_Output, NkSocketFamily::NK_SocketFamily_Data);
 	const NkNodeId sortie = g.AddNode("anim.sortie_pose", "Sortie de pose");
-	g.AddSocket(sortie, "pose", tPose, NkSocketDir::Input, NkSocketFamily::Data);
-	const bool cable = g.Connect(msm, "pose", melange, "a") == NkLinkError::Ok &&
-					   g.Connect(melange, "resultat", sortie, "pose") == NkLinkError::Ok;
+	g.AddSocket(sortie, "pose", tPose, NkSocketDir::NK_SocketDir_Input, NkSocketFamily::NK_SocketFamily_Data);
+	const bool cable = g.Connect(msm, "pose", melange, "a") == NkLinkError::NK_LinkError_OK &&
+					   g.Connect(melange, "resultat", sortie, "pose") == NkLinkError::NK_LinkError_OK;
 
 	// ── 2. LA REFERENCE au modele NON NODAL -- une PROPRIETE, rien de neuf ─
 	const bool designe = g.SetProp(msm, "machine", NkValueText(tTexte, "Locomotion"));
@@ -2106,7 +2106,7 @@ static void CasMachineAEtatsEstUnNoeud() {
 	// 🔴 SANS CE VOLET, LE CAS NE PROUVERAIT RIEN. « Un graphe sans cycle n'a
 	// pas de cycle » est une tautologie ; ce qui a du contenu, c'est que la
 	// forme CONCURRENTE -- les etats en noeuds, les transitions en fils --
-	// tombe sur `WouldCycle` des la transition de retour. Marche -> Saut passe,
+	// tombe sur `NK_LinkError_Would_Cycle` des la transition de retour. Marche -> Saut passe,
 	// Saut -> Marche non. C'est LA raison pour laquelle la machine doit etre un
 	// noeud, et non un gout d'architecture.
 	NkNodeGraph h;
@@ -2115,7 +2115,7 @@ static void CasMachineAEtatsEstUnNoeud() {
 	const NkNodeId saut = PoseNoeudMixte(h, hr, "etat.saut");
 	const NkLinkError aller = h.Connect(marche, "apres", saut, "avant");
 	const NkLinkError retour = h.Connect(saut, "apres", marche, "avant");
-	const bool dehorsRefuse = aller == NkLinkError::Ok && retour == NkLinkError::WouldCycle;
+	const bool dehorsRefuse = aller == NkLinkError::NK_LinkError_OK && retour == NkLinkError::NK_LinkError_Would_Cycle;
 
 	// ── 5. LA REFERENCE SURVIT AU FICHIER, OCTET POUR OCTET ───────────────
 	NkString t1;
@@ -2144,17 +2144,17 @@ static void CasMachineAEtatsEstUnNoeud() {
 
 static void CasTypesEspaceEtEmpreinte() {
 	// ── 1. LE NOM QUALIFIE : sa forme est verifiee, jamais resolue ───────
-	const bool formesBonnes = NkNodeGraph::NomQualifieValide("Rihen::Difficulte") &&
-							  NkNodeGraph::NomQualifieValide("reel") &&
-							  NkNodeGraph::NomQualifieValide("A::B::C::d_1");
+	const bool formesBonnes = NkNodeGraph::IsValidQualifiedName("Rihen::Difficulte") &&
+							  NkNodeGraph::IsValidQualifiedName("reel") &&
+							  NkNodeGraph::IsValidQualifiedName("A::B::C::d_1");
 	// ⚠️ DISCRIMINE AUSSI SUR CE QUI DOIT ETRE REFUSE : sans ces trois-la, la
 	// fonction pourrait rendre « vrai » toujours et le cas serait vert.
-	const bool formesMauvaises = !NkNodeGraph::NomQualifieValide("Rihen::") &&
-								 !NkNodeGraph::NomQualifieValide("::Difficulte") &&
-								 !NkNodeGraph::NomQualifieValide("Rihen::1er") &&
-								 !NkNodeGraph::NomQualifieValide("a::b::") && !NkNodeGraph::NomQualifieValide("");
+	const bool formesMauvaises = !NkNodeGraph::IsValidQualifiedName("Rihen::") &&
+								 !NkNodeGraph::IsValidQualifiedName("::Difficulte") &&
+								 !NkNodeGraph::IsValidQualifiedName("Rihen::1er") &&
+								 !NkNodeGraph::IsValidQualifiedName("a::b::") && !NkNodeGraph::IsValidQualifiedName("");
 	NkString esp, simple;
-	NkNodeGraph::SepareNomQualifie("Rihen::Jeu::Difficulte", &esp, &simple);
+	NkNodeGraph::SplitQualifiedName("Rihen::Jeu::Difficulte", &esp, &simple);
 	const bool separe = esp == NkString("Rihen::Jeu") && simple == NkString("Difficulte");
 
 	// ── 2. UNE FEUILLE N'A PAS D'EMPREINTE, ELLE N'EN A PAS UNE A ZERO ───
@@ -2165,7 +2165,7 @@ static void CasTypesEspaceEtEmpreinte() {
 	const NkTypeId reel = g.RegisterType("reel");
 	uint64 bidon = 0xDEADBEEFu;
 	const bool feuilleSansEmpreinte = !g.TypeFingerprint(reel, &bidon) && bidon == 0xDEADBEEFu &&
-									  g.TypeKind(reel) == NkTypeKind::Leaf;
+									  g.TypeKind(reel) == NkTypeKind::NK_TypeKind_Leaf;
 
 	// ── 3. LE CAS `Rihen::Difficulte` ────────────────────────────────────
 	NkTypeMember troisA[3];
@@ -2179,19 +2179,19 @@ static void CasTypesEspaceEtEmpreinte() {
 	quatreB[3].name = NkString("Expert");
 
 	NkString errA;
-	const NkTypeId ta = g.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::Enum, troisA, 3, &errA);
+	const NkTypeId ta = g.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::NK_TypeKind_Enum, troisA, 3, &errA);
 	uint64 empA = 0;
 	const bool aEnregistre = ta != NK_TYPE_INVALID && g.TypeFingerprint(ta, &empA) && errA.Size() == 0;
 
 	// re-declarer A L'IDENTIQUE est IDEMPOTENT : deux consommateurs ont le
 	// droit de declarer le meme type, comme pour `RegisterType`.
 	NkString errIdem;
-	const NkTypeId taBis = g.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::Enum, troisA, 3, &errIdem);
+	const NkTypeId taBis = g.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::NK_TypeKind_Enum, troisA, 3, &errIdem);
 	const bool idempotent = taBis == ta && errIdem.Size() == 0;
 
 	// 🔴 LE MEME NOM AVEC UN CONTENU DIFFERENT EST REFUSE, ET LE REFUS DIT QUOI
 	NkString errB;
-	const NkTypeId tb = g.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::Enum, quatreB, 4, &errB);
+	const NkTypeId tb = g.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::NK_TypeKind_Enum, quatreB, 4, &errB);
 	const bool refuse = tb == NK_TYPE_INVALID;
 	const bool nommeLeType = ContientSansCasse(errB, "Rihen::Difficulte");
 	// ⚠️ « LES DEUX NE CORRESPONDENT PAS » NE SUFFIT PAS : le refus doit porter
@@ -2211,15 +2211,15 @@ static void CasTypesEspaceEtEmpreinte() {
 	permute[2].name = NkString("Normal");
 	NkNodeGraph h;
 	NkString errP;
-	h.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::Enum, troisA, 3, nullptr);
-	const NkTypeId tp = h.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::Enum, permute, 3, &errP);
+	h.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::NK_TypeKind_Enum, troisA, 3, nullptr);
+	const NkTypeId tp = h.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::NK_TypeKind_Enum, permute, 3, &errP);
 	const bool ordreCompte = tp == NK_TYPE_INVALID && ContientSansCasse(errP, "membre");
 
 	// ── 5. LE GENRE FAIT PARTIE DE L'IDENTITE ────────────────────────────
 	NkNodeGraph k;
-	k.RegisterCompositeType("Rihen::Truc", NkTypeKind::Enum, troisA, 3, nullptr);
+	k.RegisterCompositeType("Rihen::Truc", NkTypeKind::NK_TypeKind_Enum, troisA, 3, nullptr);
 	NkString errG;
-	const NkTypeId tg = k.RegisterCompositeType("Rihen::Truc", NkTypeKind::Struct, troisA, 3, &errG);
+	const NkTypeId tg = k.RegisterCompositeType("Rihen::Truc", NkTypeKind::NK_TypeKind_Struct, troisA, 3, &errG);
 	const bool genreCompte = tg == NK_TYPE_INVALID && ContientSansCasse(errG, "genre");
 
 	NkString d;
@@ -2256,9 +2256,9 @@ static void CasTypesDeuxFichiersMemeNom() {
 	quatre[3].name = NkString("Expert");
 
 	NkNodeGraph a;
-	a.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::Enum, trois, 3, nullptr);
+	a.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::NK_TypeKind_Enum, trois, 3, nullptr);
 	NkNodeGraph b;
-	b.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::Enum, quatre, 4, nullptr);
+	b.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::NK_TypeKind_Enum, quatre, 4, nullptr);
 	NkString fa, fb;
 	a.Serialize(fa);
 	b.Serialize(fb);
@@ -2289,7 +2289,7 @@ static void CasTypesDeuxFichiersMemeNom() {
 	// C'est le moment ou l'application charge le second fichier.
 	NkString erreur;
 	const NkTypeId conflit =
-		ra.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::Enum, quatre, 4, &erreur);
+		ra.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::NK_TypeKind_Enum, quatre, 4, &erreur);
 	const bool refuseALaRencontre = conflit == NK_TYPE_INVALID;
 	const bool refusNomme = ContientSansCasse(erreur, "Rihen::Difficulte") && ContientSansCasse(erreur, "Expert");
 	// et le registre de A n'a PAS bouge -- un refus qui laisse une trace serait
@@ -2329,7 +2329,7 @@ static void CasFichierMigrationVersion1() {
 	// `lien 1 1 1 2 0` : rang 1 sur le noeud 1, donc « sortie_b ».
 	const bool indexRespecte = lu && l && n1 && l->fromSocket == 1 && (uint32)n1->sockets.Size() > 1 &&
 							   n1->sockets[1].name == NkString("sortie_b");
-	const NkGraphValue *dv = lu ? v1.SocketDefault(2, "entree", NkSocketDir::Input) : nullptr;
+	const NkGraphValue *dv = lu ? v1.SocketDefault(2, "entree", NkSocketDir::NK_SocketDir_Input) : nullptr;
 	const bool defautV1 = dv && dv->IsSet() && dv->numbers.Size() > 0 && dv->numbers[0] == 3.5f;
 
 	// L'ecrivain, lui, ne produit QUE la version courante : la migration est un
@@ -2627,9 +2627,9 @@ static NkNodeId MonteUnPrincipled(NkNodeGraph &g, const NkMatTypes &t, NkNodeId 
 	const NkNodeId bsdf = NkMatAddNode(gReg, g, NK_MN_PRINCIPLED);
 	g.Connect(bsdf, "bsdf", out, "surface");
 	const float32 rouge[3] = {0.8f, 0.15f, 0.1f};
-	g.SetSocketDefault(bsdf, "base_color", NkSocketDir::Input, NkValueVec(t.color, rouge, 3));
-	g.SetSocketDefault(bsdf, "metallic", NkSocketDir::Input, NkValueReal(t.real, 0.0f));
-	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::Input, NkValueReal(t.real, 0.35f));
+	g.SetSocketDefault(bsdf, "base_color", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, rouge, 3));
+	g.SetSocketDefault(bsdf, "metallic", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.0f));
+	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.35f));
 	if (outSortie)
 		*outSortie = out;
 	return bsdf;
@@ -2680,12 +2680,12 @@ static void CasCompileMixShader() {
 	g.Connect(emis, "emission", mix, "shader2");
 	g.Connect(mix, "shader", out, "surface");
 	const float32 bleu[3] = {0.1f, 0.3f, 0.9f};
-	g.SetSocketDefault(diff, "color", NkSocketDir::Input, NkValueVec(t.color, bleu, 3));
-	g.SetSocketDefault(diff, "roughness", NkSocketDir::Input, NkValueReal(t.real, 0.6f));
+	g.SetSocketDefault(diff, "color", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, bleu, 3));
+	g.SetSocketDefault(diff, "roughness", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.6f));
 	const float32 chaud[3] = {1.0f, 0.6f, 0.2f};
-	g.SetSocketDefault(emis, "color", NkSocketDir::Input, NkValueVec(t.color, chaud, 3));
-	g.SetSocketDefault(emis, "strength", NkSocketDir::Input, NkValueReal(t.real, 2.0f));
-	g.SetSocketDefault(mix, "fac", NkSocketDir::Input, NkValueReal(t.real, 0.5f));
+	g.SetSocketDefault(emis, "color", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, chaud, 3));
+	g.SetSocketDefault(emis, "strength", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 2.0f));
+	g.SetSocketDefault(mix, "fac", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.5f));
 
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	// COMPTER LES « mix( » DU FICHIER ENTIER NE MARCHE PAS, et je l'ai appris en
@@ -2800,7 +2800,7 @@ static void CasCompileRefuseAvantDeGenerer() {
 		const NkMatTypes t = NkMatRegisterTypes(g);
 		const NkNodeId out = NkMatAddNode(gReg, g, NK_MN_OUTPUT);
 		const NkNodeId inconnu = g.AddNode("mat.noeud_futur", "Noeud pas encore compilable");
-		g.AddSocket(inconnu, "bsdf", t.shader, NkSocketDir::Output);
+		g.AddSocket(inconnu, "bsdf", t.shader, NkSocketDir::NK_SocketDir_Output);
 		g.Connect(inconnu, "bsdf", out, "surface");
 		NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 		e3 = !r.ok;
@@ -2998,8 +2998,8 @@ static void CasPriseConstanteSeulement() {
 	// inventer un pour faire vert. On teste donc le MECANISME sur une
 	// declaration construite ici : le drapeau est lu, et il decide. Le jour ou
 	// un vrai parametre d'etat arrive, il n'y aura qu'a poser le booleen.
-	NkMatSocketDecl libre = {"exemple", NK_MT_REAL, NkSocketDir::Input, false};
-	NkMatSocketDecl figee = {"exemple", NK_MT_REAL, NkSocketDir::Input, true};
+	NkMatSocketDecl libre = {"exemple", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false};
+	NkMatSocketDecl figee = {"exemple", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, true};
 	const bool ok = NkMatPriseAccepteUnLien(libre) && !NkMatPriseAccepteUnLien(figee);
 	Cas("biblio/prise-constante-seulement", ok,
 		NkFormat("prise libre accepte un lien={0} | prise figee refuse={1} | usage reel dans la bibliotheque : AUCUN "
@@ -3036,7 +3036,7 @@ static void CasCompileRGBVersBaseColor() {
 	// La locale porte le nom de la PRISE source : `RGB` sort sur « color ».
 	const NkString nomVal = NkFormat("n{0}_color", (uint32)rgb);
 	const bool lien = r.ok && Apres(r.source, nomVal.CStr()) > 0;
-	Cas("compile/rgb-vers-base-color", e == NkLinkError::Ok && r.ok && ok == 5 && porteLaValeur && lien,
+	Cas("compile/rgb-vers-base-color", e == NkLinkError::NK_LinkError_OK && r.ok && ok == 5 && porteLaValeur && lien,
 		NkFormat("lien={0} | {1}| valeur de la propriete presente={2} | le BSDF lit {3}={4}",
 				 NkString(NkLinkErrorName(e)), be, porteLaValeur ? 1 : 0, nomVal, lien ? 1 : 0));
 }
@@ -3060,7 +3060,7 @@ static void CasCompileValeurVersRoughness() {
 	// `Value` sort sur « value ».
 	const NkString decl = NkFormat("float n{0}_value = 0.125", (uint32)val);
 	const bool bonType = r.ok && Apres(r.source, decl.CStr()) > 0;
-	Cas("compile/valeur-vers-roughness", e == NkLinkError::Ok && r.ok && ok == 5 && bonType,
+	Cas("compile/valeur-vers-roughness", e == NkLinkError::NK_LinkError_OK && r.ok && ok == 5 && bonType,
 		NkFormat("lien={0} | {1}| declaration '{2}' presente={3}", NkString(NkLinkErrorName(e)), be, decl,
 				 bonType ? 1 : 0));
 }
@@ -3160,8 +3160,8 @@ static void CasDivisionParZeroGardee() {
 	g.Connect(bsdf, "bsdf", out, "surface");
 	g.Connect(math, "value", bsdf, "roughness");
 	g.SetProp(math, NK_MPROP_OPERATION, NkValueText(t.real, "diviser"));
-	g.SetSocketDefault(math, "a", NkSocketDir::Input, NkValueReal(t.real, 1.f));
-	g.SetSocketDefault(math, "b", NkSocketDir::Input, NkValueReal(t.real, 0.f));
+	g.SetSocketDefault(math, "a", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(math, "b", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.f));
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	NkString be, err;
 	const uint32 ok = r.ok ? CompileSurLesBackends(r.source, be, &err) : 0u;
@@ -3514,7 +3514,7 @@ static void CasTextureDeuxSorties() {
 	NkString be, err;
 	const uint32 ok = r.ok ? CompileSurLesBackends(r.source, be, &err) : 0u;
 	Cas("imgtex/deux-sorties-distinctes",
-		e1 == NkLinkError::Ok && e2 == NkLinkError::Ok && r.ok && ok == 5 && deux,
+		e1 == NkLinkError::NK_LinkError_OK && e2 == NkLinkError::NK_LinkError_OK && r.ok && ok == 5 && deux,
 		NkFormat("liens {0}/{1} | {2}| locales '{3}' et '{4}' presentes={5}", NkString(NkLinkErrorName(e1)),
 				 NkString(NkLinkErrorName(e2)), be, nc, na, deux ? 1 : 0));
 }
@@ -3551,7 +3551,7 @@ static void CasTextureCoordonneeEtMappage() {
 	g2.Connect(map, "vector_out", tex2, "vector");
 	g2.Connect(coord, "uv", map, "vector");
 	const float32 ech[3] = {4.f, 4.f, 1.f};
-	g2.SetSocketDefault(map, "scale", NkSocketDir::Input, NkValueVec(t2.vector, ech, 3));
+	g2.SetSocketDefault(map, "scale", NkSocketDir::NK_SocketDir_Input, NkValueVec(t2.vector, ech, 3));
 	NkMatCompileResult avecMap = NkMatCompileToNkSL(gReg, g2);
 
 	const NkString nomMap = NkFormat("n{0}_vector_out", (uint32)map);
@@ -3723,7 +3723,7 @@ static void CasBumpDeriveesEtGarde() {
 	g.Connect(bump, "normal", bsdf, "normal");
 	g.Connect(sep, "x", bump, "height");
 	g.Connect(coord, "uv", sep, "vector");
-	g.SetSocketDefault(bump, "strength", NkSocketDir::Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(bump, "strength", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	const bool derive = r.ok && ContientSansCasse(r.source, "dFdx(n3_h)");
 	const bool garde = r.ok && ContientSansCasse(r.source, "< 1e-12 ? 1e-12");
@@ -3792,7 +3792,7 @@ static NkNodeId MontePrincipledExposable(NkNodeGraph &g, const NkMatTypes &t) {
 	const NkNodeId out = NkMatAddNode(gReg, g, NK_MN_OUTPUT);
 	const NkNodeId bsdf = NkMatAddNode(gReg, g, NK_MN_PRINCIPLED);
 	g.Connect(bsdf, "bsdf", out, "surface");
-	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::Input, NkValueReal(t.real, 0.35f));
+	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.35f));
 	return bsdf;
 }
 
@@ -4151,7 +4151,7 @@ static void CasPriseConnecteeEtExposeeRefusee() {
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	const bool nomme = !r.ok && Apres(r.error, "roughness") > 0 && Apres(r.error, "CONNECTEE") > 0;
 	Cas("variable/prise-connectee-et-exposee-refusee",
-		temoin.ok && e == NkLinkError::Ok && !r.ok && nomme && r.source.Size() == 0,
+		temoin.ok && e == NkLinkError::NK_LinkError_OK && !r.ok && nomme && r.source.Size() == 0,
 		NkFormat("temoin sans lien compile={0} | avec lien refuse={1} en nommant la prise={2} rien emis={3} | "
 				 "message : {4}",
 				 temoin.ok ? 1 : 0, r.ok ? 0 : 1, nomme ? 1 : 0, r.source.Size() == 0 ? 1 : 0, r.error));
@@ -4233,7 +4233,7 @@ static void CasTypesExposablesListeClose() {
 		NkNodeGraph g;
 		const NkMatTypes t = NkMatRegisterTypes(g);
 		const NkNodeId bsdf = MontePrincipledExposable(g, t);
-		g.AddSocket(bsdf, "rampe_pilotee", t.ramp, NkSocketDir::Input);
+		g.AddSocket(bsdf, "rampe_pilotee", t.ramp, NkSocketDir::NK_SocketDir_Input);
 		Expose(g, t, bsdf, "rampe_pilotee", "degrade");
 		msg = NkMatCompileToNkSL(gReg, g).error;
 	}
@@ -4247,7 +4247,7 @@ static void CasTypesExposablesListeClose() {
 	NkNodeGraph g2;
 	const NkMatTypes t2 = NkMatRegisterTypes(g2);
 	const NkNodeId b2 = MontePrincipledExposable(g2, t2);
-	g2.AddSocket(b2, "vecteur_pilote", t2.vector, NkSocketDir::Input);
+	g2.AddSocket(b2, "vecteur_pilote", t2.vector, NkSocketDir::NK_SocketDir_Input);
 	Expose(g2, t2, b2, "roughness", "usure");	 // reel
 	Expose(g2, t2, b2, "base_color", "teinte");	 // couleur
 	Expose(g2, t2, b2, "vecteur_pilote", "axe"); // vecteur
@@ -4261,7 +4261,7 @@ static void CasTypesExposablesListeClose() {
 		NkNodeGraph g3;
 		const NkMatTypes t3 = NkMatRegisterTypes(g3);
 		const NkNodeId b3 = MontePrincipledExposable(g3, t3);
-		g3.AddSocket(b3, "courbe_pilotee", t3.curve, NkSocketDir::Input);
+		g3.AddSocket(b3, "courbe_pilotee", t3.curve, NkSocketDir::NK_SocketDir_Input);
 		Expose(g3, t3, b3, "courbe_pilotee", "reglage");
 		msgC = NkMatCompileToNkSL(gReg, g3).error;
 	}
@@ -4286,7 +4286,7 @@ static void CasDefautEstCeluiDeLaPrise() {
 	const NkMatTypes t = NkMatRegisterTypes(g);
 	const NkNodeId bsdf = MontePrincipledExposable(g, t); // roughness = 0,35
 	Expose(g, t, bsdf, "roughness", "usure", true, 0.f, 1.f);
-	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::Input, NkValueReal(t.real, 0.72f));
+	g.SetSocketDefault(bsdf, "roughness", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.72f));
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 	const NkMatParamExpose *p = r.ok ? r.TrouveParam("usure") : nullptr;
 	const bool suit = p && p->defaut.IsSet() && p->defaut.numbers.Size() == 1 && p->defaut.numbers[0] == 0.72f;
@@ -4725,7 +4725,7 @@ static void CasSortieValeurCalculee() {
 	const NkNodeId m = NkMatAddNode(gReg, g, NK_MN_MATH);
 	g.SetProp(m, NK_MPROP_OPERATION, NkValueText(t.real, "multiplier"));
 	g.Connect(v, "value", m, "a");
-	g.SetSocketDefault(m, "b", NkSocketDir::Input, NkValueReal(t.real, 4.0f));
+	g.SetSocketDefault(m, "b", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 4.0f));
 	const NkNodeId s = PoseSortie(g, t, "usure", "par_materiau");
 	g.Connect(m, "value", s, "value");
 
@@ -4756,7 +4756,7 @@ static void CasSortieCouleurEtRampe() {
 	MonteUnPrincipled(g, t, &out);
 
 	const NkNodeId ramp = NkMatAddNode(gReg, g, NK_MN_COLOR_RAMP);
-	g.SetSocketDefault(ramp, "fac", NkSocketDir::Input, NkValueReal(t.real, 0.5f));
+	g.SetSocketDefault(ramp, "fac", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.5f));
 	const NkNodeId s = PoseSortie(g, t, "teinte", "par_materiau");
 	g.Connect(ramp, "color", s, "color");
 
@@ -4830,7 +4830,7 @@ static void CasSortieMappageNEstPasParPixel() {
 	MonteUnPrincipled(g1, t1, &o1);
 	const NkNodeId mp1 = NkMatAddNode(gReg, g1, NK_MN_MAPPING);
 	const float32 trois[3] = {3.f, 0.f, 0.f};
-	g1.SetSocketDefault(mp1, "vector", NkSocketDir::Input, NkValueVec(t1.vector, trois, 3));
+	g1.SetSocketDefault(mp1, "vector", NkSocketDir::NK_SocketDir_Input, NkValueVec(t1.vector, trois, 3));
 	const NkNodeId sx1 = NkMatAddNode(gReg, g1, NK_MN_SEPARATE_XYZ);
 	g1.Connect(mp1, "vector_out", sx1, "vector");
 	const NkNodeId s1 = PoseSortie(g1, t1, "largeur", "par_materiau");
@@ -4884,8 +4884,8 @@ static void CasSortieExposeNeContaminePas() {
 
 	const NkNodeId m = NkMatAddNode(gReg, g, NK_MN_MATH);
 	g.SetProp(m, NK_MPROP_OPERATION, NkValueText(t.real, "ajouter"));
-	g.SetSocketDefault(m, "a", NkSocketDir::Input, NkValueReal(t.real, 0.2f));
-	g.SetSocketDefault(m, "b", NkSocketDir::Input, NkValueReal(t.real, 0.5f));
+	g.SetSocketDefault(m, "a", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.2f));
+	g.SetSocketDefault(m, "b", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.5f));
 	NkString cle(NK_MPROP_EXPOSE_PREFIX);
 	cle.Append("a");
 	g.SetProp(m, cle.CStr(), NkValueText(t.real, "usure_globale"));
@@ -4939,9 +4939,9 @@ static void CasSelectionEvalueeSurLeProcesseur() {
 		NkNodeId out;
 		MonteUnPrincipled(g, t, &out);
 		const NkNodeId sel = NkMatAddNode(gReg, g, NK_MN_SELECT);
-		g.SetSocketDefault(sel, "condition", NkSocketDir::Input, NkValueReal(t.real, essais[i].condition));
-		g.SetSocketDefault(sel, "si_vrai", NkSocketDir::Input, NkValueReal(t.real, 0.9f));
-		g.SetSocketDefault(sel, "si_faux", NkSocketDir::Input, NkValueReal(t.real, 0.1f));
+		g.SetSocketDefault(sel, "condition", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, essais[i].condition));
+		g.SetSocketDefault(sel, "si_vrai", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.9f));
+		g.SetSocketDefault(sel, "si_faux", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.1f));
 		const NkNodeId so = PoseSortie(g, t, "choisi", "par_materiau");
 		g.Connect(sel, "valeur", so, "value");
 		NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
@@ -4965,9 +4965,9 @@ static void CasSelectionEvalueeSurLeProcesseur() {
 	NkNodeId out2;
 	MonteUnPrincipled(g2, t2, &out2);
 	const NkNodeId sel2 = NkMatAddNode(gReg, g2, NK_MN_SELECT);
-	g2.SetSocketDefault(sel2, "condition", NkSocketDir::Input, NkValueReal(t2.real, 1.0f));
-	g2.SetSocketDefault(sel2, "si_vrai", NkSocketDir::Input, NkValueReal(t2.real, 0.9f));
-	g2.SetSocketDefault(sel2, "si_faux", NkSocketDir::Input, NkValueReal(t2.real, 0.1f));
+	g2.SetSocketDefault(sel2, "condition", NkSocketDir::NK_SocketDir_Input, NkValueReal(t2.real, 1.0f));
+	g2.SetSocketDefault(sel2, "si_vrai", NkSocketDir::NK_SocketDir_Input, NkValueReal(t2.real, 0.9f));
+	g2.SetSocketDefault(sel2, "si_faux", NkSocketDir::NK_SocketDir_Input, NkValueReal(t2.real, 0.1f));
 	Expose(g2, t2, sel2, "condition", "mode");
 	Expose(g2, t2, sel2, "si_vrai", "chaud");
 	Expose(g2, t2, sel2, "si_faux", "froid");
@@ -5164,8 +5164,8 @@ static void CasSortieDivisionParZero() {
 	MonteUnPrincipled(g, t, &out);
 	const NkNodeId m = NkMatAddNode(gReg, g, NK_MN_MATH);
 	g.SetProp(m, NK_MPROP_OPERATION, NkValueText(t.real, "diviser"));
-	g.SetSocketDefault(m, "a", NkSocketDir::Input, NkValueReal(t.real, 1.f));
-	g.SetSocketDefault(m, "b", NkSocketDir::Input, NkValueReal(t.real, 0.f));
+	g.SetSocketDefault(m, "a", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 1.f));
+	g.SetSocketDefault(m, "b", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.f));
 	const NkNodeId s = PoseSortie(g, t, "quotient", "par_materiau");
 	g.Connect(m, "value", s, "value");
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
@@ -5212,12 +5212,12 @@ static NkNodeId MonteDeuxSelections(NkNodeGraph &g, const NkMatTypes &t, NkNodeI
 	g.Connect(bsdf, "bsdf", out, "surface");
 	const NkNodeId sr = NkMatAddNode(gReg, g, NK_MN_SELECT);
 	const NkNodeId sc = NkMatAddNode(gReg, g, NK_MN_SELECT_COLOR);
-	g.SetSocketDefault(sr, "si_vrai", NkSocketDir::Input, NkValueReal(t.real, 0.9f));
-	g.SetSocketDefault(sr, "si_faux", NkSocketDir::Input, NkValueReal(t.real, 0.1f));
+	g.SetSocketDefault(sr, "si_vrai", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.9f));
+	g.SetSocketDefault(sr, "si_faux", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.1f));
 	const float32 chaud[3] = {0.9f, 0.3f, 0.1f};
 	const float32 froid[3] = {0.1f, 0.3f, 0.9f};
-	g.SetSocketDefault(sc, "si_vrai", NkSocketDir::Input, NkValueVec(t.color, chaud, 3));
-	g.SetSocketDefault(sc, "si_faux", NkSocketDir::Input, NkValueVec(t.color, froid, 3));
+	g.SetSocketDefault(sc, "si_vrai", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, chaud, 3));
+	g.SetSocketDefault(sc, "si_faux", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.color, froid, 3));
 	// ⚠️ LES DEUX SORTIES SONT BRANCHEES. Un Selectionner dont personne ne lit
 	// la sortie serait emis puis ignore, et le cas mesurerait l'emission d'un
 	// noeud mort — pas le fait que sa locale ARRIVE quelque part.
@@ -5353,7 +5353,7 @@ static void CasSelectionUniformeEtCeQuElleNEconomisePas() {
 	g.Connect(bsdf, "bsdf", out, "surface");
 	const NkNodeId sel = NkMatAddNode(gReg, g, NK_MN_SELECT);
 	const NkNodeId bruit = NkMatAddNode(gReg, g, NK_MN_NOISE);
-	g.SetSocketDefault(sel, "si_vrai", NkSocketDir::Input, NkValueReal(t.real, 0.2f));
+	g.SetSocketDefault(sel, "si_vrai", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.2f));
 	g.Connect(bruit, "fac", sel, "si_faux"); // le cote COUTEUX
 	g.Connect(sel, "valeur", bsdf, "roughness");
 	// La condition est un PARAMETRE EXPOSE : c'est le cas d'usage vise, celui ou
@@ -5440,7 +5440,7 @@ static void CasCombineXYZ() {
 	const NkNodeId sep = NkMatAddNode(gReg, g, NK_MN_SEPARATE_XYZ);
 	const NkNodeId com = NkMatAddNode(gReg, g, NK_MN_COMBINE_XYZ);
 	const float32 v[3] = {0.25f, 0.5f, 0.75f};
-	g.SetSocketDefault(sep, "vector", NkSocketDir::Input, NkValueVec(t.vector, v, 3));
+	g.SetSocketDefault(sep, "vector", NkSocketDir::NK_SocketDir_Input, NkValueVec(t.vector, v, 3));
 	g.Connect(sep, "x", com, "x");
 	g.Connect(sep, "y", com, "y");
 	g.Connect(sep, "z", com, "z");
@@ -5553,7 +5553,7 @@ static NkMatCompileResult CompileCourbe(NkNodeGraph &g, const NkMatTypes &t, con
 	if (interp)
 		g.SetProp(c, NK_MPROP_INTERP, NkValueText(t.curve, interp));
 	if (fac)
-		g.SetSocketDefault(c, "fac", NkSocketDir::Input, NkValueReal(t.real, *fac));
+		g.SetSocketDefault(c, "fac", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, *fac));
 	return NkMatCompileToNkSL(gReg, g);
 }
 
@@ -5672,7 +5672,7 @@ static void CasCourbeDomaineDessine() {
 	MonteUnPrincipled(g2, t2, &o2);
 	const NkNodeId c2 = NkMatAddNode(gReg, g2, NK_MN_FLOAT_CURVE);
 	g2.SetProp(c2, NK_MPROP_POINTS, NkValueVec(t2.curve, large, 6));
-	g2.SetSocketDefault(c2, "value", NkSocketDir::Input, NkValueReal(t2.real, 9.f));
+	g2.SetSocketDefault(c2, "value", NkSocketDir::NK_SocketDir_Input, NkValueReal(t2.real, 9.f));
 	const NkNodeId s2 = PoseSortie(g2, t2, "hors_domaine", "par_materiau");
 	g2.Connect(c2, "value", s2, "value");
 	NkMatCompileResult r2 = NkMatCompileToNkSL(gReg, g2);
@@ -5704,7 +5704,7 @@ static void CasCourbeFacNeutreEstUn() {
 	MonteUnPrincipled(g, t, &o);
 	const NkNodeId c = NkMatAddNode(gReg, g, NK_MN_FLOAT_CURVE);
 	g.SetProp(c, NK_MPROP_POINTS, NkValueVec(t.curve, p, 6));
-	g.SetSocketDefault(c, "value", NkSocketDir::Input, NkValueReal(t.real, 0.5f));
+	g.SetSocketDefault(c, "value", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.5f));
 	const NkNodeId s = PoseSortie(g, t, "applique", "par_materiau");
 	g.Connect(c, "value", s, "value");
 	NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
@@ -5720,8 +5720,8 @@ static void CasCourbeFacNeutreEstUn() {
 	MonteUnPrincipled(g0, t0, &o0);
 	const NkNodeId c0 = NkMatAddNode(gReg, g0, NK_MN_FLOAT_CURVE);
 	g0.SetProp(c0, NK_MPROP_POINTS, NkValueVec(t0.curve, p, 6));
-	g0.SetSocketDefault(c0, "value", NkSocketDir::Input, NkValueReal(t0.real, 0.5f));
-	g0.SetSocketDefault(c0, "fac", NkSocketDir::Input, NkValueReal(t0.real, 0.f));
+	g0.SetSocketDefault(c0, "value", NkSocketDir::NK_SocketDir_Input, NkValueReal(t0.real, 0.5f));
+	g0.SetSocketDefault(c0, "fac", NkSocketDir::NK_SocketDir_Input, NkValueReal(t0.real, 0.f));
 	const NkNodeId s0 = PoseSortie(g0, t0, "transparent", "par_materiau");
 	g0.Connect(c0, "value", s0, "value");
 	NkMatCompileResult r0 = NkMatCompileToNkSL(gReg, g0);
@@ -5867,8 +5867,8 @@ static void CasGroupeCoeurAccepteUnTypeInconnu() {
 	const bool cree = grp != NK_NODE_INVALID;
 	// Une interface a lui, declaree a la main -- c'est ce que ferait le
 	// noeud-groupe : ses prises sont celles de ses noeuds frontiere.
-	g.AddSocket(grp, "entree", t.real, NkSocketDir::Input);
-	g.AddSocket(grp, "sortie", t.color, NkSocketDir::Output);
+	g.AddSocket(grp, "entree", t.real, NkSocketDir::NK_SocketDir_Input);
+	g.AddSocket(grp, "sortie", t.color, NkSocketDir::NK_SocketDir_Output);
 
 	// Il se relie a un noeud du catalogue, dans les deux sens.
 	const NkNodeId val = NkMatAddNode(gReg, g, NK_MN_VALUE);
@@ -5897,15 +5897,15 @@ static void CasGroupeCoeurAccepteUnTypeInconnu() {
 	const bool relu = g2.Deserialize(fichier.CStr());
 	const NkNode *apres = relu ? g2.Find(grp) : nullptr;
 	const bool cleIntacte = apres && apres->type == NkString(cle);
-	const bool prisesIntactes = apres && apres->FindSocket("entree", NkSocketDir::Input) >= 0 &&
-								apres->FindSocket("sortie", NkSocketDir::Output) >= 0;
+	const bool prisesIntactes = apres && apres->FindSocket("entree", NkSocketDir::NK_SocketDir_Input) >= 0 &&
+								apres->FindSocket("sortie", NkSocketDir::NK_SocketDir_Output) >= 0;
 
 	NkString d;
 	d = NkFormat("cle={0} | cree={1} relie={2}/{3} trie={4} rang(val<grp<emi)={5} | relu={6} cle intacte={7} prises={8}",
 				 NkString(cle), cree ? 1 : 0, NkString(NkLinkErrorName(e1)), NkString(NkLinkErrorName(e2)),
 				 trie ? 1 : 0, bonOrdre ? 1 : 0, relu ? 1 : 0, cleIntacte ? 1 : 0, prisesIntactes ? 1 : 0);
 	Cas("groupe/coeur-accepte-type-runtime",
-		cree && e1 == NkLinkError::Ok && e2 == NkLinkError::Ok && trie && bonOrdre && relu && cleIntacte &&
+		cree && e1 == NkLinkError::NK_LinkError_OK && e2 == NkLinkError::NK_LinkError_OK && trie && bonOrdre && relu && cleIntacte &&
 			prisesIntactes,
 		d);
 }
@@ -5993,7 +5993,7 @@ static void CasGroupeOuVitLeRefusDuTypeInconnu() {
 		const NkNodeId out = NkMatAddNode(gReg, g, NK_MN_OUTPUT);
 		const NkNodeId emi = NkMatAddNode(gReg, g, NK_MN_EMISSION);
 		const NkNodeId grp = g.AddNode(cle, "Mon groupe");
-		g.AddSocket(grp, "sortie", t.color, NkSocketDir::Output);
+		g.AddSocket(grp, "sortie", t.color, NkSocketDir::NK_SocketDir_Output);
 		g.Connect(grp, "sortie", emi, "color");
 		g.Connect(emi, "emission", out, "surface");
 		g.Serialize(texte);
@@ -6031,8 +6031,8 @@ static void CasGroupeOuVitLeRefusDuTypeInconnu() {
 // Une interface de groupe minimale, pour les cas qui n'ont pas besoin d'un vrai
 // sous-graphe.
 static const NkMatSocketDecl kPrisesDuGroupeEssai[] = {
-	{"entree", NK_MT_REAL, NkSocketDir::Input, false},
-	{"sortie", NK_MT_COLOR, NkSocketDir::Output, false},
+	{"entree", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+	{"sortie", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 };
 
 static void CasCatalogueOuvertALExecution() {
@@ -6061,8 +6061,8 @@ static void CasCatalogueOuvertALExecution() {
 	const NkMatTypes t = NkMatRegisterTypes(g);
 	const NkNodeId n = NkMatAddNode(gReg, g, cle);
 	const NkNode *nd = g.Find(n);
-	const bool prises = nd && nd->FindSocket("entree", NkSocketDir::Input) >= 0 &&
-						nd->FindSocket("sortie", NkSocketDir::Output) >= 0;
+	const bool prises = nd && nd->FindSocket("entree", NkSocketDir::NK_SocketDir_Input) >= 0 &&
+						nd->FindSocket("sortie", NkSocketDir::NK_SocketDir_Output) >= 0;
 
 	const NkMatNodeProto *menu[96];
 	uint32 mc = NkMatNoeudsPourPrise(gReg, g, t.color, menu, 96);
@@ -6231,7 +6231,7 @@ static void CasPontInterfaceDeduiteDuSousGraphe() {
 		const NkMatTypes t = NkMatRegisterTypes(g);
 		MonteGrapheAGrouper(g, t, sel, nullptr, nullptr, nullptr);
 	}
-	NkGrouper(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", nullptr);
+	NkGroup(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", nullptr);
 	const int32 ci = doc.FindGraph("mon groupe");
 
 	NkMatRegistreErreur e = NkMatRegistreErreur::NomVide;
@@ -6243,7 +6243,7 @@ static void CasPontInterfaceDeduiteDuSousGraphe() {
 	bool typesNommes = true;
 	if (p)
 		for (uint32 i = 0; i < p->socketCount; ++i) {
-			(p->sockets[i].dir == NkSocketDir::Input ? nIn : nOut) += 1u;
+			(p->sockets[i].dir == NkSocketDir::NK_SocketDir_Input ? nIn : nOut) += 1u;
 			if (!p->sockets[i].type || !p->sockets[i].type[0])
 				typesNommes = false;
 		}
@@ -6267,8 +6267,8 @@ static void CasPontInterfaceDeduiteDuSousGraphe() {
 			else if (NkMatCleEgale(p->sockets[i].name, "value"))
 				iV = (int32)i;
 		}
-		sensJuste = iA >= 0 && iV >= 0 && p->sockets[(uint32)iA].dir == NkSocketDir::Input &&
-					p->sockets[(uint32)iV].dir == NkSocketDir::Output;
+		sensJuste = iA >= 0 && iV >= 0 && p->sockets[(uint32)iA].dir == NkSocketDir::NK_SocketDir_Input &&
+					p->sockets[(uint32)iV].dir == NkSocketDir::NK_SocketDir_Output;
 	}
 
 	// et il s'instancie pour de vrai, prises comprises
@@ -6309,7 +6309,7 @@ static void CasPontParPixelEstConservateur() {
 		NkNodeGraph sg;
 		const NkMatTypes t = NkMatRegisterTypes(sg);
 		const NkNodeId bord = sg.AddNode(NK_NODE_GROUP_OUT, "Sorties du groupe");
-		sg.AddSocket(bord, "fac", t.real, NkSocketDir::Input);
+		sg.AddSocket(bord, "fac", t.real, NkSocketDir::NK_SocketDir_Input);
 		const NkNodeId bruit = NkMatAddNode(gReg, sg, NK_MN_NOISE);
 		sg.Connect(bruit, "fac", bord, "fac");
 		const NkMatRegistreErreur e = NkMatEnregistreGroupe(gReg, sg, "grp.avec_bruit", "Avec bruit");
@@ -6322,9 +6322,9 @@ static void CasPontParPixelEstConservateur() {
 		NkNodeGraph sg;
 		const NkMatTypes t = NkMatRegisterTypes(sg);
 		const NkNodeId bord = sg.AddNode(NK_NODE_GROUP_OUT, "Sorties du groupe");
-		sg.AddSocket(bord, "value", t.real, NkSocketDir::Input);
+		sg.AddSocket(bord, "value", t.real, NkSocketDir::NK_SocketDir_Input);
 		const NkNodeId imbrique = sg.AddNode(NK_NODE_INSTANCE, "un groupe imbrique");
-		sg.AddSocket(imbrique, "value", t.real, NkSocketDir::Output);
+		sg.AddSocket(imbrique, "value", t.real, NkSocketDir::NK_SocketDir_Output);
 		sg.Connect(imbrique, "value", bord, "value");
 		const NkMatRegistreErreur e = NkMatEnregistreGroupe(gReg, sg, "grp.imbrique", "Imbrique");
 		const NkMatNodeProto *p = NkMatFindProto(gReg, "grp.imbrique");
@@ -6359,7 +6359,7 @@ static void CasGroupeRecursionRefuseeMaisOu() {
 	NkGraphDocument d1;
 	const uint32 a1 = d1.AddGraph("moi");
 	d1.SetRoot(a1);
-	const NkGroupError soi = NkPoseInstance(d1, a1, "moi", nullptr);
+	const NkGroupError soi = NkPlaceInstance(d1, a1, "moi", nullptr);
 	const bool rienPose1 = d1.GraphAt(a1).NodeCount() == 0;
 
 	// (b) la boucle a DEUX maillons -- celle qu'un controle regardant le voisin
@@ -6369,14 +6369,14 @@ static void CasGroupeRecursionRefuseeMaisOu() {
 	const uint32 ga = d2.AddGraph("A");
 	const uint32 gb = d2.AddGraph("B");
 	d2.SetRoot(ga);
-	const NkGroupError licite = NkPoseInstance(d2, ga, "B", nullptr);
-	const NkGroupError boucle = NkPoseInstance(d2, gb, "A", nullptr);
+	const NkGroupError licite = NkPlaceInstance(d2, ga, "B", nullptr);
+	const NkGroupError boucle = NkPlaceInstance(d2, gb, "A", nullptr);
 	const bool rienPose2 = d2.GraphAt(gb).NodeCount() == 0;
 
 	// (c) TEMOIN : une instance parfaitement licite doit passer. Sans lui, un
 	//     controle qui refuserait TOUT rendrait ce cas vert pour la pire des
 	//     raisons.
-	const bool temoin = licite == NkGroupError::Ok && d2.GraphAt(ga).NodeCount() == 1;
+	const bool temoin = licite == NkGroupError::NK_GroupError_OK && d2.GraphAt(ga).NodeCount() == 1;
 
 	// (d) ⚠️ TROIS MAILLONS, et ce cas manquait. La mutation qui reduit la
 	//     detection au VOISIN IMMEDIAT a survecu a (b) -- et c'est logique : a
@@ -6388,10 +6388,10 @@ static void CasGroupeRecursionRefuseeMaisOu() {
 	const uint32 hb = d4.AddGraph("B");
 	const uint32 hc = d4.AddGraph("C");
 	d4.SetRoot(ha);
-	const NkGroupError l1 = NkPoseInstance(d4, ha, "B", nullptr);
-	const NkGroupError l2 = NkPoseInstance(d4, hb, "C", nullptr);
-	const NkGroupError trois = NkPoseInstance(d4, hc, "A", nullptr);
-	const bool chaineLicite = l1 == NkGroupError::Ok && l2 == NkGroupError::Ok;
+	const NkGroupError l1 = NkPlaceInstance(d4, ha, "B", nullptr);
+	const NkGroupError l2 = NkPlaceInstance(d4, hb, "C", nullptr);
+	const NkGroupError trois = NkPlaceInstance(d4, hc, "A", nullptr);
+	const bool chaineLicite = l1 == NkGroupError::NK_GroupError_OK && l2 == NkGroupError::NK_GroupError_OK;
 	const bool rienPose3 = d4.GraphAt(hc).NodeCount() == 0;
 
 	// ── FILET 2 : a l'aplatissement, pour ce qui vient d'un FICHIER ──────
@@ -6417,9 +6417,9 @@ static void CasGroupeRecursionRefuseeMaisOu() {
 				 NkString(NkGroupErrorName(trois)), rienPose1 ? 1 : 0, rienPose2 ? 1 : 0, rienPose3 ? 1 : 0,
 				 temoin ? 1 : 0, chaineLicite ? 1 : 0, NkString(NkPlanErrorName(e3)), p3.Size() == 0 ? 1 : 0);
 	Cas("groupe/recursion-refusee-aux-deux-portes",
-		soi == NkGroupError::Recursive && boucle == NkGroupError::Recursive &&
-			trois == NkGroupError::Recursive && rienPose1 && rienPose2 && rienPose3 && temoin && chaineLicite &&
-			e3 == NkPlanError::RecursiveSubgraph && p3.Size() == 0,
+		soi == NkGroupError::NK_GroupError_Recursive && boucle == NkGroupError::NK_GroupError_Recursive &&
+			trois == NkGroupError::NK_GroupError_Recursive && rienPose1 && rienPose2 && rienPose3 && temoin && chaineLicite &&
+			e3 == NkPlanError::NK_PlanError_Recursive_Subgraph && p3.Size() == 0,
 		d);
 }
 
@@ -6444,17 +6444,17 @@ static void CasInstancePoseeInterfaceDeduite() {
 		const NkMatTypes t = NkMatRegisterTypes(g);
 		MonteGrapheAGrouper(g, t, sel, nullptr, nullptr, nullptr);
 	}
-	NkGrouper(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", nullptr);
+	NkGroup(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", nullptr);
 
 	// une SECONDE instance du meme groupe, posee par la porte : c'est le
 	// « reutiliser a volonte » de R8.
 	NkNodeId deuxieme = NK_NODE_INVALID;
-	const NkGroupError e = NkPoseInstance(doc, racine, "mon groupe", &deuxieme);
+	const NkGroupError e = NkPlaceInstance(doc, racine, "mon groupe", &deuxieme);
 	uint32 nIn = 0, nOut = 0;
 	const NkNode *nd = doc.GraphAt(racine).Find(deuxieme);
 	if (nd)
 		for (uint32 i = 0; i < (uint32)nd->sockets.Size(); ++i)
-			(nd->sockets[i].dir == NkSocketDir::Input ? nIn : nOut) += 1u;
+			(nd->sockets[i].dir == NkSocketDir::NK_SocketDir_Input ? nIn : nOut) += 1u;
 	NkEvalPlan plan;
 	const NkPlanError ep = doc.BuildPlan(plan);
 
@@ -6463,7 +6463,7 @@ static void CasInstancePoseeInterfaceDeduite() {
 				 "DEUX instances='{3}' etapes={4}",
 				 NkString(NkGroupErrorName(e)), nIn, nOut, NkString(NkPlanErrorName(ep)), plan.Size());
 	Cas("groupe/instance-posee-interface-deduite",
-		e == NkGroupError::Ok && deuxieme != NK_NODE_INVALID && nIn == 1 && nOut == 1 && ep == NkPlanError::Ok, d);
+		e == NkGroupError::NK_GroupError_OK && deuxieme != NK_NODE_INVALID && nIn == 1 && nOut == 1 && ep == NkPlanError::NK_PlanError_OK, d);
 }
 
 // ── regroupement/ : LE CONTROLE, ECRIT AVANT L'OPERATION ────────────────────
@@ -6548,7 +6548,7 @@ static NkString DecritNoeud(const NkNodeGraph &g, const NkNode &n) {
 		const NkSocket &k = n.sockets[i];
 		const NkString *tn = g.TypeName(k.type);
 		s.Append(NkFormat(" |S {0}:{1}:{2}:{3}", k.name, tn ? *tn : NkString("?"),
-						  k.dir == NkSocketDir::Input ? NkString("in") : NkString("out"),
+						  k.dir == NkSocketDir::NK_SocketDir_Input ? NkString("in") : NkString("out"),
 						  DecritValeur(g, k.defaultValue)));
 	}
 	for (uint32 i = 0; i < (uint32)n.props.Size(); ++i)
@@ -6656,8 +6656,8 @@ static void MonteGrapheAGrouper(NkNodeGraph &g, const NkMatTypes &t, NkVector<Nk
 	// le second est celui qu'une recopie « intelligente » sauterait, en jugeant
 	// qu'un defaut masque par un lien ne sert a rien -- il sert des qu'on
 	// debranche.
-	g.SetSocketDefault(m2, "a", NkSocketDir::Input, NkValueReal(t.real, 0.25f));
-	g.SetSocketDefault(m1, "b", NkSocketDir::Input, NkValueReal(t.real, 0.75f));
+	g.SetSocketDefault(m2, "a", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.25f));
+	g.SetSocketDefault(m1, "b", NkSocketDir::NK_SocketDir_Input, NkValueReal(t.real, 0.75f));
 	g.SetProp(m1, "operation", NkValueText(t.real, "multiplier"));
 	g.SetProp(m2, "operation", NkValueText(t.real, "ajouter"));
 
@@ -6708,8 +6708,8 @@ static void CasRegroupementAllerRetourIdentique() {
 	const NkString avant = FormeCanonique(doc.GraphAt(racine), &ambiguAvant);
 
 	NkNodeId inst = NK_NODE_INVALID;
-	const NkGroupError eg = NkGrouper(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", &inst);
-	const NkGroupError ed = NkDegrouper(doc, racine, inst);
+	const NkGroupError eg = NkGroup(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", &inst);
+	const NkGroupError ed = NkUngroup(doc, racine, inst);
 
 	bool ambiguApres = false;
 	const NkString apres = FormeCanonique(doc.GraphAt(racine), &ambiguApres);
@@ -6721,7 +6721,7 @@ static void CasRegroupementAllerRetourIdentique() {
 				 NkString(NkGroupErrorName(eg)), NkString(NkGroupErrorName(ed)), identique ? 1 : 0,
 				 (uint32)avant.Size(), (uint32)apres.Size(), ambiguAvant ? 1 : 0, ambiguApres ? 1 : 0);
 	Cas("regroupement/aller-retour-identique",
-		eg == NkGroupError::Ok && ed == NkGroupError::Ok && identique && !ambiguAvant && !ambiguApres, d);
+		eg == NkGroupError::NK_GroupError_OK && ed == NkGroupError::NK_GroupError_OK && identique && !ambiguAvant && !ambiguApres, d);
 }
 
 static void CasRegroupementInterfaceDeduite() {
@@ -6747,13 +6747,13 @@ static void CasRegroupementInterfaceDeduite() {
 		MonteGrapheAGrouper(g, t, sel, nullptr, nullptr, nullptr);
 	}
 	NkNodeId inst = NK_NODE_INVALID;
-	const NkGroupError eg = NkGrouper(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", &inst);
+	const NkGroupError eg = NkGroup(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", &inst);
 
 	uint32 nIn = 0, nOut = 0;
 	const NkNode *n = doc.GraphAt(racine).Find(inst);
 	if (n)
 		for (uint32 i = 0; i < (uint32)n->sockets.Size(); ++i)
-			(n->sockets[i].dir == NkSocketDir::Input ? nIn : nOut) += 1u;
+			(n->sockets[i].dir == NkSocketDir::NK_SocketDir_Input ? nIn : nOut) += 1u;
 
 	// L'interface du sous-graphe et celle de l'instance doivent s'accorder :
 	// c'est `BuildPlan` qui le juge, par le controle d'interface deja en place.
@@ -6765,7 +6765,7 @@ static void CasRegroupementInterfaceDeduite() {
 				 "meme sortie interne vers deux destinataires) | aplatissement='{3}' etapes={4}",
 				 NkString(NkGroupErrorName(eg)), nIn, nOut, NkString(NkPlanErrorName(ep)), plan.Size());
 	Cas("regroupement/interface-deduite-et-dedupliquee",
-		eg == NkGroupError::Ok && nIn == 1 && nOut == 1 && ep == NkPlanError::Ok, d);
+		eg == NkGroupError::NK_GroupError_OK && nIn == 1 && nOut == 1 && ep == NkPlanError::NK_PlanError_OK, d);
 }
 
 // Le graphe de l'ORDRE. Il est distinct du precedent parce qu'il lui faut
@@ -6880,14 +6880,14 @@ static void CasRegroupementOrdreDeterministe() {
 			sel = inv;
 		}
 		NkNodeId inst = NK_NODE_INVALID;
-		NkGrouper(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", &inst);
+		NkGroup(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", &inst);
 
 		const NkNodeGraph &g = doc.GraphAt(racine);
 		const NkNode *n = g.Find(inst);
 		NkString f;
 		if (n)
 			for (uint32 i = 0; i < (uint32)n->sockets.Size(); ++i) {
-				if (n->sockets[i].dir == NkSocketDir::Input) {
+				if (n->sockets[i].dir == NkSocketDir::NK_SocketDir_Input) {
 					// QUI alimente cette entree du groupe : on nomme la source
 					// par son LIBELLE, stable d'une passe a l'autre.
 					const NkLink *l = g.IncomingOf(inst, (int32)i);
@@ -6949,12 +6949,12 @@ static void CasRegroupementRefusNomme() {
 	const uint32 graphesAvant = doc.GraphCount();
 	const uint32 noeudsAvant = doc.GraphAt(racine).NodeCount();
 
-	const NkGroupError vide = NkGrouper(doc, racine, sel.Data(), 0, "g", nullptr);
+	const NkGroupError vide = NkGroup(doc, racine, sel.Data(), 0, "g", nullptr);
 	const NkNodeId fantome = 9999;
-	const NkGroupError inconnu = NkGrouper(doc, racine, &fantome, 1, "g", nullptr);
-	const NkGroupError nomPris = NkGrouper(doc, racine, sel.Data(), (uint32)sel.Size(), "racine", nullptr);
+	const NkGroupError inconnu = NkGroup(doc, racine, &fantome, 1, "g", nullptr);
+	const NkGroupError nomPris = NkGroup(doc, racine, sel.Data(), (uint32)sel.Size(), "racine", nullptr);
 	// et Degrouper sur un noeud qui n'est pas une instance
-	const NkGroupError pasUneInstance = NkDegrouper(doc, racine, sel[0]);
+	const NkGroupError pasUneInstance = NkUngroup(doc, racine, sel[0]);
 
 	const bool intact = doc.GraphCount() == graphesAvant && doc.GraphAt(racine).NodeCount() == noeudsAvant;
 
@@ -6964,8 +6964,8 @@ static void CasRegroupementRefusNomme() {
 				 NkString(NkGroupErrorName(vide)), NkString(NkGroupErrorName(inconnu)),
 				 NkString(NkGroupErrorName(nomPris)), NkString(NkGroupErrorName(pasUneInstance)), intact ? 1 : 0);
 	Cas("regroupement/refus-nommes",
-		vide == NkGroupError::EmptySelection && inconnu == NkGroupError::UnknownNode &&
-			nomPris == NkGroupError::NameTaken && pasUneInstance == NkGroupError::NotAnInstance && intact,
+		vide == NkGroupError::NK_GroupError_Empty_Selection && inconnu == NkGroupError::NK_GroupError_Unknown_Node &&
+			nomPris == NkGroupError::NK_GroupError_Name_Taken && pasUneInstance == NkGroupError::NK_GroupError_Not_An_Instance && intact,
 		d);
 }
 
@@ -6991,7 +6991,7 @@ static void CasRegroupementConversionSurvitALaFrontiere() {
 		const NkMatTypes t = NkMatRegisterTypes(g);
 		MonteGrapheAGrouper(g, t, sel, nullptr, nullptr, nullptr);
 	}
-	NkGrouper(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", nullptr);
+	NkGroup(doc, racine, sel.Data(), (uint32)sel.Size(), "mon groupe", nullptr);
 	const int32 idx = doc.FindGraph("mon groupe");
 	bool memeNoms = false;
 	bool memeConversion = false;
@@ -7238,7 +7238,7 @@ static void CasRang4ObjectInfoIndisponibleAvecSaRaison() {
 	NkNodeId out;
 	MonteUnPrincipled(h, t, &out);
 	const NkNodeId fantome = h.AddNode(NK_MN_OBJECT_INFO, "Object Info");
-	h.AddSocket(fantome, "color", t.color, NkSocketDir::Output);
+	h.AddSocket(fantome, "color", t.color, NkSocketDir::NK_SocketDir_Output);
 	const NkMatCompileResult r = NkMatCompileToNkSL(gReg, h);
 	const bool expliqueEnCompilant = !r.ok && ContientSansCasse(r.error, "mat.info_objet") &&
 									 ContientSansCasse(r.error, "par objet") &&
@@ -7459,13 +7459,13 @@ static void CasTypeComposeRefuseCarNonExprimable() {
 	diff[1].name = NkString("Normal");
 	diff[2].name = NkString("Difficile");
 	NkString errType;
-	const NkTypeId tEnum = g.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::Enum, diff, 3, &errType);
+	const NkTypeId tEnum = g.RegisterCompositeType("Rihen::Difficulte", NkTypeKind::NK_TypeKind_Enum, diff, 3, &errType);
 	// ⚠️ LE COEUR L'ACCEPTE, ET C'EST VOULU : il sert aussi l'AnimGraph et
 	// NkUIDesign, dont le modele non nodal n'est PAS NkMaterial. La contrainte
 	// est PAR DOMAINE ; c'est au domaine de la faire respecter.
 	const bool coeurAccepte = tEnum != NK_TYPE_INVALID && errType.Size() == 0;
 
-	g.AddSocket(bsdf, "difficulte", tEnum, NkSocketDir::Input);
+	g.AddSocket(bsdf, "difficulte", tEnum, NkSocketDir::NK_SocketDir_Input);
 	const NkMatCompileResult r = NkMatCompileToNkSL(gReg, g);
 
 	const bool refuse = !r.ok;

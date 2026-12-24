@@ -46,15 +46,15 @@ int main() {
     NkNodeId b = g.AddNode("out.color", "Sortie");
     g.Find(a)->x = 10.0f;  g.Find(a)->y = 20.0f;
     g.Find(b)->x = 300.0f; g.Find(b)->y = 40.0f;
-    g.AddSocket(a, "A",  tFloat, NkSocketDir::Input);
-    g.AddSocket(a, "B",  tFloat, NkSocketDir::Input);
-    g.AddSocket(a, "R",  tFloat, NkSocketDir::Output);
-    g.AddSocket(b, "In", tColor, NkSocketDir::Input);
+    g.AddSocket(a, "A",  tFloat, NkSocketDir::NK_SocketDir_Input);
+    g.AddSocket(a, "B",  tFloat, NkSocketDir::NK_SocketDir_Input);
+    g.AddSocket(a, "R",  tFloat, NkSocketDir::NK_SocketDir_Output);
+    g.AddSocket(b, "In", tColor, NkSocketDir::NK_SocketDir_Input);
     NkLinkId lid = 0;
     const NkLinkError le = g.Connect(a, "R", b, "In", &lid);
     printf("temoin : Connect -> %s ; lien_id=%u ; noeuds=%u liens=%u\n",
            NkLinkErrorName(le), (uint32)lid, g.NodeCount(), g.LinkCount());
-    if (le != NkLinkError::Ok) { printf("ARRET : le temoin ne se construit pas\n"); return 2; }
+    if (le != NkLinkError::NK_LinkError_OK) { printf("ARRET : le temoin ne se construit pas\n"); return 2; }
 
     NkString ref; g.Serialize(ref);
     Dump("SERIALISE DE REFERENCE", ref);
