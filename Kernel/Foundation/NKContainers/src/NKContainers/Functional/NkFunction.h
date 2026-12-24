@@ -66,7 +66,7 @@ namespace nkentseu {
 	// mais l'alias ci-dessous garantit l'accès sans dépendre de cstddef.
 	// =========================================================================
 
-	using NkNullptrT = decltype(nullptr);
+	using NkNullptrT = decltype(nullptr); ///< Type de nullptr, sans dépendre de <cstddef>
 
 	namespace detail {
 
@@ -91,6 +91,7 @@ namespace nkentseu {
 	// Force l'utilisation de la syntaxe NkFunction<R(Args...)>.
 	// =========================================================================
 
+	/** @brief Déclaration primaire, jamais définie : seule la forme NkFunction<R(Args...)> existe */
 	template <typename Signature> class NkFunction; // Intentionnellement non définie — voir spécialisation
 
 	// =========================================================================
@@ -253,6 +254,7 @@ namespace nkentseu {
 			// ── Binding multiple (plusieurs méthodes indexées sur le même objet) ───
 
 			template <typename T> struct MultiMethodCallableImpl : CallableBase {
+					/** @brief Une méthode rangée à son index : non const (method) ou const (const_method), selon is_const */
 					struct MethodEntry {
 							R (T::*method)(Args...);
 							R (T::*const_method)(Args...) const;
@@ -268,6 +270,11 @@ namespace nkentseu {
 						: object(obj), methods(nullptr), method_count(0), alloc(detail::NkResolveFunctionAllocator(a)) {
 					}
 
+					/**
+					 * @brief Range la méthode non const @p meth à @p index ; le tableau grandit au besoin, une méthode nulle est ignorée
+					 * @param meth Méthode membre non const
+					 * @param index Position dans le tableau
+					 */
 					void AddMethod(R (T::*meth)(Args...), usize index) {
 						if (!meth) {
 							return;
@@ -276,6 +283,11 @@ namespace nkentseu {
 						methods[index] = {meth, nullptr, false};
 					}
 
+					/**
+					 * @brief Range la méthode const @p meth à @p index ; le tableau grandit au besoin, une méthode nulle est ignorée
+					 * @param meth Méthode membre const
+					 * @param index Position dans le tableau
+					 */
 					void AddConstMethod(R (T::*meth)(Args...) const, usize index) {
 						if (!meth) {
 							return;
@@ -284,6 +296,10 @@ namespace nkentseu {
 						methods[index] = {nullptr, meth, true};
 					}
 
+					/**
+					 * @brief Agrandit le tableau à @p newSize entrées (nouvelles entrées vides) ; ne réduit jamais, et ne change rien si l'allocation échoue
+					 * @param newSize Nombre d'entrées voulu
+					 */
 					void ResizeMethods(usize newSize) {
 						if (newSize <= method_count) {
 							return;
@@ -615,14 +631,17 @@ namespace nkentseu {
 				return fn.m_callable == nullptr;
 			}
 
+			/** @brief Vrai si @p fn est vide (nullptr à gauche) */
 			friend bool operator==(NkNullptrT, const NkFunction &fn) noexcept {
 				return fn.m_callable == nullptr;
 			}
 
+			/** @brief Vrai si @p fn enveloppe un callable */
 			friend bool operator!=(const NkFunction &fn, NkNullptrT) noexcept {
 				return fn.m_callable != nullptr;
 			}
 
+			/** @brief Vrai si @p fn enveloppe un callable (nullptr à gauche) */
 			friend bool operator!=(NkNullptrT, const NkFunction &fn) noexcept {
 				return fn.m_callable != nullptr;
 			}
@@ -675,6 +694,7 @@ namespace nkentseu {
 	// NkSwap non-membre — permet std::swap(fn1, fn2) via ADL
 	// =========================================================================
 
+	/** @brief Échange le contenu de deux NkFunction (équivaut à a.Swap(b)) */
 	template <typename R, typename... Args> void NkSwap(NkFunction<R(Args...)> &a, NkFunction<R(Args...)> &b) noexcept {
 		a.Swap(b);
 	}

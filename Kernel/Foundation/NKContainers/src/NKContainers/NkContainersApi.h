@@ -273,6 +273,7 @@ namespace nkentseu {
 		// (invoquables sur une référence non‑constante de T, retournant des types
 		//  comparables entre eux).
 		// -------------------------------------------------------------------------
+		/** @brief Vrai (spécialisation plus bas) si T offre begin() et end() comparables ; faux par défaut */
 		template <typename T, typename = void> struct NkHasBeginEnd : NkFalseType {};
 
 		// template<typename T>
@@ -296,6 +297,7 @@ namespace nkentseu {
 		// Actuellement basé sur la présence de Begin/End.
 		// Tu pourras l'enrichir avec d'autres critères si nécessaire.
 		// -------------------------------------------------------------------------
+		/** @brief Un conteneur, pour l'instant : un type qui offre begin() et end() (voir NkHasBeginEnd) */
 		template <typename T> using NkIsContainer = NkHasBeginEnd<T>;
 
 		/// Version booléenne constexpr pratique
@@ -354,10 +356,12 @@ namespace nkentseu {
 		 */
 		struct NkSequentialContainerTag {};
 
+		/** @brief Étiquette des conteneurs associatifs (clé vers valeur) */
 		struct NkAssociativeContainerTag {};
 
+		/** @brief Catégorie d'un conteneur : NkSequentialContainerTag, NkAssociativeContainerTag, ou void si T n'en est pas un */
 		template <typename T, typename = void> struct NkContainerCategory {
-				using type = void;
+				using type = void; ///< Pas un conteneur reconnu
 		};
 
 		template <typename T> struct NkContainerCategory<T, NkEnableIf_t<NkIsSequentialContainer_v<T>>> {
@@ -368,6 +372,7 @@ namespace nkentseu {
 				using type = NkAssociativeContainerTag;
 		};
 
+		/** @brief Raccourci de NkContainerCategory<T>::type */
 		template <typename T> using NkContainerCategory_t = typename NkContainerCategory<T>::type;
 	} // namespace traits
 } // namespace nkentseu

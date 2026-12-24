@@ -40,14 +40,18 @@ namespace nkentseu {
 
 	namespace detail {
 
+		/** @brief Échange deux valeurs par déplacement (sans copie) */
 		template <typename T> inline void NkSwapValues(T &a, T &b) noexcept {
 			T tmp = traits::NkMove(a);
 			a = traits::NkMove(b);
 			b = traits::NkMove(tmp);
 		}
 
-		/// Tri par insertion — le meilleur choix en dessous de quelques dizaines
-		/// d'éléments, et la brique sur laquelle le quicksort se replie.
+		/**
+		 * @brief Tri par insertion de [begin, end) : le meilleur choix en dessous de quelques
+		 *        dizaines d'éléments, et la brique sur laquelle le quicksort se replie
+		 * @param precedes Vrai si son premier argument doit précéder le second
+		 */
 		template <typename T, typename Compare>
 		inline void NkInsertionSort(T *begin, T *end, Compare precedes) {
 			for (T *i = begin + 1; i < end; ++i) {
@@ -61,8 +65,11 @@ namespace nkentseu {
 			}
 		}
 
-		/// Médiane de trois, placée en position `debut` : protège du pire cas
-		/// sur une séquence déjà ordonnée.
+		/**
+		 * @brief Médiane de trois, placée en position `begin` : protège du pire cas
+		 *        sur une séquence déjà ordonnée
+		 * @return Le pivot, rangé en `*begin`
+		 */
 		template <typename T, typename Compare>
 		inline T &NkPivotMedian(T *begin, T *end, Compare precedes) {
 			T *middle = begin + (end - begin) / 2;
@@ -79,7 +86,12 @@ namespace nkentseu {
 
 	} // namespace detail
 
-	/// Trie [debut, fin) en place selon `avant(a, b)` — vrai si `a` précède `b`.
+	/**
+	 * @brief Trie [begin, end) en place (quicksort, repli sur l'insertion), ordre non stable
+	 * @param begin Premier élément
+	 * @param end Position après le dernier élément
+	 * @param precedes `precedes(a, b)` vrai si `a` doit précéder `b`
+	 */
 	template <typename T, typename Compare> inline void NkSort(T *begin, T *end, Compare precedes) {
 		constexpr isize kInsertionThreshold = 16;
 
@@ -146,7 +158,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	namespace detail {
 
-		/// Fusionne [debut, milieu) et [milieu, fin), déjà triées, avec le tampon.
+		/** @brief Fusionne [begin, middle) et [middle, end), déjà triées, à l'aide de `buffer` (middle - begin places) */
 		template <typename T, typename Compare>
 		inline void NkStableMerge(T *begin, T *middle, T *end, T *buffer, Compare precedes) {
 			const isize n = middle - begin;
@@ -172,6 +184,7 @@ namespace nkentseu {
 			}
 		}
 
+		/** @brief Tri fusion récursif de [begin, end) ; insertion en dessous de 16 éléments */
 		template <typename T, typename Compare>
 		inline void NkMergeSortRec(T *begin, T *end, T *buffer, Compare precedes) {
 			if (end - begin <= 16) {
@@ -192,7 +205,12 @@ namespace nkentseu {
 
 	} // namespace detail
 
-	/// Trie [debut, fin) en place, de façon STABLE, selon `avant(a, b)`.
+	/**
+	 * @brief Trie [begin, end) en place, de façon STABLE (tri fusion)
+	 * @param begin Premier élément
+	 * @param end Position après le dernier élément
+	 * @param precedes `precedes(a, b)` vrai si `a` doit précéder `b` ; deux éléments égaux gardent leur ordre
+	 */
 	template <typename T, typename Compare> inline void NkStableSort(T *begin, T *end, Compare precedes) {
 		const isize n = end - begin;
 		if (n < 2) {

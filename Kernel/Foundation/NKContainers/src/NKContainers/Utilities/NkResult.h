@@ -155,9 +155,9 @@ namespace nkentseu {
 			// TYPE ALIASES
 			// ========================================
 
-			using ValueType = T;
-			using ErrorType = E;
-			using ThisType = NkResult<T, E>;
+			using ValueType = T; ///< Type de la valeur en cas de succès
+			using ErrorType = E; ///< Type de l'erreur en cas d'échec
+			using ThisType = NkResult<T, E>; ///< Ce type-ci
 
 			// ========================================
 			// CONSTRUCTORS
@@ -224,6 +224,7 @@ namespace nkentseu {
 			// ASSIGNMENT OPERATORS
 			// ========================================
 
+			/** @brief Copie : détruit le contenu actuel puis copie la valeur ou l'erreur de @p other @param other Résultat copié */
 			ThisType &operator=(const ThisType &other) {
 				if (this != &other) {
 					Destroy();
@@ -237,6 +238,7 @@ namespace nkentseu {
 				return *this;
 			}
 
+			/** @brief Déplacement : détruit le contenu actuel puis prend la valeur ou l'erreur de @p other @param other Résultat déplacé */
 			ThisType &operator=(ThisType &&other) NKENTSEU_NOEXCEPT {
 				if (this != &other) {
 					Destroy();
@@ -754,6 +756,7 @@ namespace nkentseu {
 			explicit NkSimpleError(const nk_char *msg, nk_int32 c = -1) : message(msg), code(c) {
 			}
 
+			/** @brief Deux erreurs sont égales si leurs codes le sont (le message n'est pas comparé) */
 			bool operator==(const NkSimpleError &other) const {
 				return code == other.code;
 			}

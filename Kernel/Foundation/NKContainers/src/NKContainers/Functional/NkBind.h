@@ -36,6 +36,10 @@ namespace nkentseu {
 	// Aucun membre donnée : type fantôme utilisé uniquement pour la déduction.
 	// ---------------------------------------------------------------------
 
+	/**
+	 * @brief Séquence d'indices entiers connue à la compilation (type fantôme, sans donnée)
+	 * @tparam Indices Les indices portés
+	 */
 	template <usize... Indices> struct NkIndexSequence {
 			/// Retourne le nombre d'indices dans la séquence
 			static constexpr usize size() noexcept {
@@ -79,6 +83,7 @@ namespace nkentseu {
 	//   NkMakeIndexSequence<5>  → NkIndexSequence<0, 1, 2, 3, 4>
 	// ---------------------------------------------------------------------
 
+	/** @brief NkIndexSequence<0, 1, ..., N-1> @tparam N Nombre d'indices */
 	template <usize N> using NkMakeIndexSequence = typename detail::NkMakeIndexSequenceImpl<N>::Type;
 
 	// =====================================================================
@@ -99,6 +104,11 @@ namespace nkentseu {
 	//   - Assignable directement à NkFunction<R(FreeArgs...)>
 	// =====================================================================
 
+	/**
+	 * @brief Callable rendu par NkBind : appelle func_(arguments liés..., arguments libres...)
+	 * @tparam F Callable d'origine (après decay)
+	 * @tparam BoundTuple NkTuple des arguments liés
+	 */
 	template <typename F, typename BoundTuple> class NkBoundCallable {
 			// =================================================================
 			// SECTION PRIVÉE : MEMBRES
@@ -162,14 +172,14 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 
 			NkBoundCallable(const NkBoundCallable &) = default;
-			NkBoundCallable &operator=(const NkBoundCallable &) = default;
+			NkBoundCallable &operator=(const NkBoundCallable &) = default; ///< Copie (par défaut)
 
 			// -----------------------------------------------------------------
 			// Constructeur de déplacement par défaut
 			// -----------------------------------------------------------------
 
 			NkBoundCallable(NkBoundCallable &&) = default;
-			NkBoundCallable &operator=(NkBoundCallable &&) = default;
+			NkBoundCallable &operator=(NkBoundCallable &&) = default; ///< Déplacement (par défaut)
 
 			// =================================================================
 			// SECTION PUBLIQUE : OPÉRATEUR D'INVOCATION
@@ -184,6 +194,11 @@ namespace nkentseu {
 			// Retourne auto (déduction par decltype pour la transparence totale).
 			// -----------------------------------------------------------------
 
+			/**
+			 * @brief Appelle le callable avec les arguments liés, suivis de @p freeArgs
+			 * @param freeArgs Arguments libres, transmis tels quels
+			 * @return Ce que rend le callable
+			 */
 			template <typename... FreeArgs>
 			auto operator()(FreeArgs &&...freeArgs)
 				-> decltype(InvokeImpl(NkMakeIndexSequence<NumBound>{}, traits::NkForward<FreeArgs>(freeArgs)...)) {
@@ -465,6 +480,12 @@ namespace nkentseu {
 		return NkFunction<void(void *)>([obj, method](void * /*userData*/) { (obj->*method)(); });
 	}
 
+	// Ancienne version, gardée pour mémoire (déplacée au-dessus de la doc le 24/12, pour que la doc
+	// s'attache à la fonction) :
+	// inline NkFunction<void(void*)> NkBindThreadFunc(void (*func)(void*)) {
+	//     return NkFunction<void(void*)>(func);
+	// }
+
 	/**
 	 * @brief Crée un NkFunction<void(void*)> depuis un pointeur de fonction libre
 	 *
@@ -479,10 +500,6 @@ namespace nkentseu {
 	 *   static void WorkerThreadEntry(void* userData) { ... }
 	 *   m_WorkerThread.Start(NkBindThreadFunc(&WorkerThreadEntry));
 	 */
-	// inline NkFunction<void(void*)> NkBindThreadFunc(void (*func)(void*)) {
-	//     return NkFunction<void(void*)>(func);
-	// }
-
 	inline NkFunction<void(void *)> NkBindThreadFunc(void (*func)(void *)) {
 		// Wrap explicite en lambda : évite le constructeur NkFunction(T* obj)
 		// qui pourrait matcher void(*)(void*) comme T = void(void*)
@@ -525,9 +542,9 @@ namespace nkentseu {
 			}
 
 			NkPartialCallable(const NkPartialCallable &) = default;
-			NkPartialCallable &operator=(const NkPartialCallable &) = default;
+			NkPartialCallable &operator=(const NkPartialCallable &) = default; ///< Copie (par défaut)
 			NkPartialCallable(NkPartialCallable &&) = default;
-			NkPartialCallable &operator=(NkPartialCallable &&) = default;
+			NkPartialCallable &operator=(NkPartialCallable &&) = default; ///< Déplacement (par défaut)
 
 			// -----------------------------------------------------------------
 			// operator()(args...) :
@@ -539,11 +556,17 @@ namespace nkentseu {
 			// La première est prioritaire si func_(args...) est bien formé.
 			// -----------------------------------------------------------------
 
+			/**
+			 * @brief Appelle le callable enveloppé avec @p args
+			 * @param args Arguments transmis tels quels
+			 * @return Ce que rend le callable
+			 */
 			template <typename... CallArgs>
 			auto operator()(CallArgs &&...args) -> decltype(func_(traits::NkForward<CallArgs>(args)...)) {
 				return func_(traits::NkForward<CallArgs>(args)...);
 			}
 
+			/** @brief Appel sur un objet const ; même effet que la version non const */
 			template <typename... CallArgs>
 			auto operator()(CallArgs &&...args) const -> decltype(func_(traits::NkForward<CallArgs>(args)...)) {
 				return func_(traits::NkForward<CallArgs>(args)...);

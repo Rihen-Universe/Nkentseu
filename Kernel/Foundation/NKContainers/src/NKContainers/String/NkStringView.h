@@ -1803,6 +1803,7 @@ namespace nkentseu {
 	namespace nkdetail_sv {
 		// NkSvLike<T>::value == true ssi NkStringView est constructible
 		// depuis `const T&` (NkString, NkStringView, const char*, char[N]).
+		/** @brief Vrai si un NkStringView se construit depuis const T& (spécialisation plus bas) ; faux par défaut */
 		template <typename T, typename = void> struct NkSvLike : ::nkentseu::traits::NkFalseType {};
 
 		template <typename T>

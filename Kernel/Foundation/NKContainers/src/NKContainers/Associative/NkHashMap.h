@@ -1264,6 +1264,7 @@ namespace nkentseu {
 				return false;
 			}
 
+			/** @brief Retire l'entrée de clé @p key @param key Clé cherchée @return true si elle était présente */
 			bool Remove(const Key &key) {
 				usize hash = HashKey(key);
 				SizeType idx = GetBucketIndex(hash);

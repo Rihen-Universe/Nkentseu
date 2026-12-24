@@ -1,3 +1,70 @@
+# NKContainers - Conteneurs, chaînes et outils fonctionnels sans STL
+
+## En bref (24/12/2026)
+
+**Rôle.** Les conteneurs de Nkentseu : séquentiels (`NkVector`, listes, files, anneaux), associatifs
+(`NkHashMap`, `NkMap`, ensembles), spécialisés (arbres, octree, quadtree, graphes), vues (`NkSpan`), chaînes
+(`NkString`, `NkStringView`, `NkFormat`, encodages), outils fonctionnels (`NkFunction`, `NkBind`, foncteurs de
+comparaison) et utilitaires (`NkSort`, `NkStableSort`, `NkResult`, `NkPair`, `NkTuple`).
+
+**Dépendances.** `NKCore`, `NKPlatform`, `NKMemory` (déclarées dans `NKContainers.jenga` par
+`nkentseudependson`). Construction par Jenga depuis la racine. Comme pour NKMemory, les en-têtes attendent le
+placement new de `<new>`, fourni par l'en-tête précompilé `pch/pch.h` du module.
+
+**Exemple** (compilé avec les drapeaux du module : aucun diagnostic ; exécuté : code 0 ; si l'on attend Cy
+avant Ada, le tri n'étant plus jugé stable, code 1) :
+
+```cpp
+#include <new>                                   // placement new, fourni d'ordinaire par pch/pch.h
+#include "NKContainers/Sequential/NkVector.h"
+#include "NKContainers/Associative/NkHashMap.h"
+#include "NKContainers/String/NkString.h"
+#include "NKContainers/String/NkFormat.h"
+#include "NKContainers/Utilities/NkSort.h"
+
+using namespace nkentseu;
+
+struct Score {
+    NkString nom;
+    int points;
+};
+
+int main() {
+    NkVector<Score> scores;
+    scores.PushBack(Score{"Ada", 12});
+    scores.PushBack(Score{"Bo", 30});
+    scores.PushBack(Score{"Cy", 12});
+
+    // Tri stable : à points égaux, Ada reste devant Cy.
+    NkStableSort(scores.Data(), scores.Data() + scores.Size(),
+                 [](const Score &a, const Score &b) { return a.points > b.points; });
+
+    NkHashMap<NkString, int> rang;
+    for (usize i = 0; i < scores.Size(); ++i) {
+        rang.Insert(scores[i].nom, static_cast<int>(i) + 1);
+    }
+
+    NkString ligne = NkFormat("{} a {} points, rang {}", scores[0].nom, scores[0].points, *rang.Find("Bo"));
+    // ligne == "Bo a 30 points, rang 1"
+
+    return (ligne == "Bo a 30 points, rang 1" && scores[1].nom == "Ada" && *rang.Find("Cy") == 3) ? 0 : 1;
+}
+```
+
+**Noms en anglais.** Les fonctions internes du tri s'appellent `NkSwapValues`, `NkInsertionSort`,
+`NkMergeSortRec` et `NkStableMerge` ; les paramètres de `NkSort` et `NkStableSort` sont `begin`, `end` et
+`precedes`. Les suites de bancs `NKCpp11Gardes` et `NKContainersFormatAccolades` deviennent `NKCpp11Guards` et
+`NKContainersFormatBraces`. La table complète est `Tools/EnglishNaming/rename_table.tsv`.
+
+**Ce qui reste.** `NkPrint.h` appelle `std::fputs` et `std::puts` ; `pch/pch.h` inclut des en-têtes de la
+bibliothèque standard (`<vector>`, `<string>`, `<memory>`...). Avec `-Wall -Wextra`, l'exemple fait apparaître
+5 avertissements venus d'en-têtes (NkEndianness.h, NkPlatform.h, NkStringView.h, NkFormat.h), aucun dans
+l'exemple. Les noms de FICHIERS français (`test_cpp11_gardes.cpp`, `test_format_accolades.cpp`) restent.
+
+La suite de ce fichier est un fragment d'un document plus long (son début manquait déjà), gardé tel quel.
+
+---
+
 ```cpp
        LRUCache(usize capacity, EvictionCallback onEvict = nullptr)
            : capacity_(capacity), onEvict_(NkMove(onEvict)) {}

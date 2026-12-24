@@ -57,10 +57,12 @@ namespace nkentseu {
 			char type = '\0';	  ///< Caractère de conversion (d, x, f, …)
 			NkStringView raw;	  ///< Spécification brute restante (extensions custom)
 
+			/** @brief Vrai si une largeur a été donnée (width >= 0) */
 			bool HasWidth() const noexcept {
 				return width >= 0;
 			}
 
+			/** @brief Vrai si une précision a été donnée (precision >= 0) */
 			bool HasPrecision() const noexcept {
 				return precision >= 0;
 			}
@@ -72,6 +74,7 @@ namespace nkentseu {
 	};
 
 	// ── Point d'extension principal : NkFormatter<T> ─────────────────┐
+	/** @brief Point d'extension : spécialiser NkFormatter<T> pour formater un type à soi */
 	template <typename T, typename Enable = void> struct NkFormatter; // Spécialisation utilisateur possible
 
 	// ── API publique ─────────────────────────────────────────────────┐
@@ -937,6 +940,12 @@ namespace nkentseu {
 	}
 
 	// Surcharge pour les conteneurs séquentiels
+	/**
+	 * @brief Texte d'un conteneur séquentiel : « [a, b, c] »
+	 * @param c Conteneur
+	 * @param props Spécification appliquée à chaque élément
+	 * @return Le texte
+	 */
 	template <typename Container>
 	traits::NkEnableIf_t<traits::NkIsSequentialContainer_v<Container>, NkString>
 	NkToString(const Container &c, const NkFormatProps &props = {}) {
@@ -954,6 +963,12 @@ namespace nkentseu {
 
 	// Surcharge pour les conteneurs associatifs (NkHashMap, NkUnorderedMap, NkMap)
 	// L'itérateur retourne un NkPair<const Key, Value> : accès via .First et .Second
+	/**
+	 * @brief Texte d'un conteneur associatif : « {clé: valeur, ...} »
+	 * @param c Conteneur
+	 * @param props Spécification appliquée à chaque clé et à chaque valeur
+	 * @return Le texte
+	 */
 	template <typename Container>
 	traits::NkEnableIf_t<traits::NkIsAssociativeContainer_v<Container>, NkString>
 	NkToString(const Container &c, const NkFormatProps &props = {}) {
