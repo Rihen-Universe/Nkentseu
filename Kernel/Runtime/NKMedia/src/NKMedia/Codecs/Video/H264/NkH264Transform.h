@@ -20,6 +20,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkH264Transform
 		 * @brief Les transformées entières et la quantification de H.264, en fonctions statiques.
 		 * @ingroup MediaModule
 		 */
@@ -27,12 +28,14 @@ namespace nkentseu {
 			public:
 				// Cœur : transformée 4×4 directe/inverse (blocs 16 coeffs, raster).
 				/**
+				 * @fn Forward4x4
 				 * @brief Transformée entière 4x4 directe.
 				 * @param in Le résidu, 16 valeurs en ordre raster.
 				 * @param out Reçoit les 16 coefficients.
 				 */
 				static void Forward4x4(const int32 in[16], int32 out[16]);
 				/**
+				 * @fn Inverse4x4
 				 * @brief Transformée entière 4x4 inverse, arrondi (x + 32) >> 6 compris.
 				 * @param in Les 16 coefficients déquantifiés.
 				 * @param out Reçoit le résidu.
@@ -41,12 +44,14 @@ namespace nkentseu {
 
 				// Hadamard 4×4 (DC de l'Intra_16×16 / chroma).
 				/**
+				 * @fn HadamardForward4x4
 				 * @brief Hadamard 4x4 directe, pour les DC de l'Intra 16x16.
 				 * @param in Les 16 DC.
 				 * @param out Reçoit les 16 valeurs transformées.
 				 */
 				static void HadamardForward4x4(const int32 in[16], int32 out[16]);
 				/**
+				 * @fn HadamardInverse4x4
 				 * @brief Hadamard 4x4 inverse.
 				 * @param in Les 16 valeurs.
 				 * @param out Reçoit les 16 DC.
@@ -55,6 +60,7 @@ namespace nkentseu {
 
 				// Quantifie un bloc 4×4 (résidu transformé) → niveaux `lvl`. `qp` 0..51. `intra` change l'arrondi.
 				/**
+				 * @fn Quant4x4
 				 * @brief Quantifie un bloc 4x4 transformé.
 				 * @param coef Les 16 coefficients.
 				 * @param lvl Reçoit les 16 niveaux.
@@ -66,6 +72,7 @@ namespace nkentseu {
 				// `w` (optionnel) = liste de quantification 4×4 en ordre RASTER (16 valeurs, profil High
 				// avec scaling matrices custom) ; nullptr = liste PLATE (weightScale=16, chemin prouvé).
 				/**
+				 * @fn Dequant4x4
 				 * @brief Déquantifie un bloc 4x4, avant la transformée inverse.
 				 * @param lvl Les 16 niveaux.
 				 * @param coef Reçoit les 16 coefficients.
@@ -78,6 +85,7 @@ namespace nkentseu {
 				// Quant/dequant du DC (après Hadamard), pour l'Intra_16×16 luma (nDC=16) / chroma (nDC=4).
 				// `w00` = weightScale de la position (0,0) de la liste (16 = plat).
 				/**
+				 * @fn QuantDC
 				 * @brief Quantifie les DC après Hadamard (classe 0, facteur 2 de la norme § 8.5.10).
 				 * @param dc Les DC transformés.
 				 * @param lvl Reçoit les niveaux.
@@ -87,6 +95,7 @@ namespace nkentseu {
 				 */
 				static void QuantDC(const int32 dc[16], int32 lvl[16], int32 n, int32 qp, bool intra);
 				/**
+				 * @fn DequantDC
 				 * @brief Déquantifie les DC, appliquée après l'Hadamard inverse (§ 8.5.10.2).
 				 * @param lvl Les valeurs après Hadamard inverse.
 				 * @param dc Reçoit les DC déquantifiés.
@@ -99,6 +108,7 @@ namespace nkentseu {
 				// Transformée 8×8 (profil High). Inverse §8.5.13.2 (blocs 64 coeffs raster, inclut (·+32)>>6)
 				// et déquantification 8×8 §8.5.13.1 (scaling lists FLAT = défaut x264).
 				/**
+				 * @fn Inverse8x8
 				 * @brief Transformée entière 8x8 inverse du profil High (§ 8.5.13.2), arrondi (x + 32) >> 6 compris.
 				 * @param in Les 64 coefficients en ordre raster.
 				 * @param out Reçoit le résidu.
@@ -106,6 +116,7 @@ namespace nkentseu {
 				static void Inverse8x8(const int32 in[64], int32 out[64]);
 				// `w` (optionnel) = liste 8×8 en ordre RASTER (64 valeurs) ; nullptr = plate (weightScale=16).
 				/**
+				 * @fn Dequant8x8
 				 * @brief Déquantifie un bloc 8x8 (§ 8.5.13.1).
 				 * @param lvl Les 64 niveaux.
 				 * @param coef Reçoit les 64 coefficients.
@@ -117,12 +128,14 @@ namespace nkentseu {
 				// Chroma 4:2:0 : transformée DC 2×2 (Hadamard, directe = inverse), quant/dequant DC chroma
 				// (échelle spec 8.5.11 : facteur ×16, décalage >>5), et table de QP chroma (qPi → QPc).
 				/**
+				 * @fn Hadamard2x2
 				 * @brief Hadamard 2x2 des DC de chroma 4:2:0 ; la directe est aussi l'inverse.
 				 * @param in Les 4 DC.
 				 * @param out Reçoit les 4 valeurs.
 				 */
 				static void Hadamard2x2(const int32 in[4], int32 out[4]);
 				/**
+				 * @fn QuantChromaDC
 				 * @brief Quantifie les 4 DC de chroma.
 				 * @param f Les DC après Hadamard 2x2.
 				 * @param lvl Reçoit les 4 niveaux.
@@ -131,6 +144,7 @@ namespace nkentseu {
 				 */
 				static void QuantChromaDC(const int32 f[4], int32 lvl[4], int32 qp, bool intra);
 				/**
+				 * @fn DequantChromaDC
 				 * @brief Déquantifie les 4 DC de chroma (§ 8.5.11 : facteur 16, décalage >> 5).
 				 * @param g Les valeurs après Hadamard 2x2.
 				 * @param dc Reçoit les 4 DC.
@@ -139,6 +153,7 @@ namespace nkentseu {
 				 */
 				static void DequantChromaDC(const int32 g[4], int32 dc[4], int32 qp, int32 w00 = 16);
 				/**
+				 * @fn ChromaQp
 				 * @brief Le QP de chroma tiré du QP de luma (table 8-15).
 				 * @param lumaQp Le QP de luma, borné à 0..51.
 				 * @return QPc : l'identité sous 30, puis compressé jusqu'à 39.
@@ -146,6 +161,7 @@ namespace nkentseu {
 				static int32 ChromaQp(int32 lumaQp);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie l'aller-retour des transformées et de la quantification (PSNR élevé à bas QP).
 				 * @return true si tout concorde.
 				 */

@@ -25,6 +25,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkMpeg2Frame
 		 * @brief Une image décodée : plans Y, Cb et Cr séparés, 8 bits, alloués aux multiples de 16 (luma) et 8
 		 *        (chroma 4:2:0).
 		 * @ingroup MediaModule
@@ -43,12 +44,14 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkMpeg2Decoder
 		 * @brief Le décodeur MPEG-2 Video : un flux élémentaire entier, décodé d'un coup.
 		 * @ingroup MediaModule
 		 */
 		struct NkMpeg2Decoder {
 			public:
 				/**
+				 * @fn DecodeAll
 				 * @brief Décode tout un flux élémentaire (.m2v, codes de départ 00 00 01) et rend ses images dans l'ordre
 				 *        d'affichage (les B réordonnées).
 				 * @param data Les octets du flux.
@@ -65,6 +68,7 @@ namespace nkentseu {
 									  char *errmsg = nullptr, usize errcap = 0);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Auto-test minimal : première entrée de la table mb_addr_increment, et IDCT d'un bloc plat
 				 *        (DC seul) qui doit rendre une valeur constante proche de 128.
 				 * @return Vrai si les deux vérifications passent.

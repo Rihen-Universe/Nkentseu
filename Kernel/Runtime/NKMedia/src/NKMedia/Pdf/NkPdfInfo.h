@@ -19,6 +19,7 @@ namespace nkentseu {
 		namespace pdf {
 
 			/**
+			 * @struct NkPdfDate
 			 * @brief Une date PDF décomposée ; valide dit si l'année au moins a été lue.
 			 * @ingroup MediaModule
 			 * @note Les champs absents gardent leur valeur par défaut plutôt que d'invalider le tout : « D:2019 » seul
@@ -37,6 +38,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @struct NkPdfDocInfo
 			 * @brief Ce que /Info et le catalogue déclarent, chaînes déjà converties en UTF-8.
 			 * @ingroup MediaModule
 			 * @note langue vient du /Lang du catalogue (« fr », « en-US ») et sert à classer un fonds multilingue sans
@@ -73,6 +75,7 @@ namespace nkentseu {
 			// signets, les destinations nommees et les champs de formulaire portent
 			// des chaines de la meme nature.
 			/**
+			 * @fn NkPdfStringToUtf8
 			 * @brief Convertit une chaîne de document PDF en UTF-8.
 			 * @param doc Le document qui possède v.
 			 * @param v La chaîne : UTF-16BE si elle commence par FE FF, UTF-16LE (hors spécification) si elle commence
@@ -85,6 +88,7 @@ namespace nkentseu {
 			NkString NkPdfStringToUtf8(const NkPdfDoc &doc, const NkPdfVal &v);
 
 			/**
+			 * @fn NkPdfParseDate
 			 * @brief Analyse une date « D:YYYYMMDDHHmmSSOHH'mm' » (§ 7.9.4), le préfixe « D: » étant facultatif.
 			 * @param s La date telle qu'écrite.
 			 * @return La date ; valide est faux si les 4 chiffres de l'année manquent. Tout ce qui suit l'année est
@@ -93,6 +97,7 @@ namespace nkentseu {
 			NkPdfDate NkPdfParseDate(const NkString &s);
 
 			/**
+			 * @fn NkPdfReadInfo
 			 * @brief Lit les métadonnées du trailer (/Info) et la langue du catalogue (/Lang, nom ou chaîne).
 			 * @param doc Le document.
 			 * @param out Remis à zéro, puis rempli.

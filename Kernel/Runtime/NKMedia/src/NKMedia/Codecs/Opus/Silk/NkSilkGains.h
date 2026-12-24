@@ -22,6 +22,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkSilkGains
 		 * @brief La lecture et la déquantification des gains de sous-trame SILK.
 		 * @ingroup MediaModule
 		 */
@@ -33,6 +34,7 @@ namespace nkentseu {
 				// Décode les nb_subfr index de gain depuis le range decoder → ind[].
 				// signalType ∈ {0,1,2} (choisit la table du 1er gain en indépendant).
 				/**
+				 * @fn DecodeIndices
 				 * @brief Lit les nb_subfr indices de gain.
 				 * @param dec Le décodeur à plage.
 				 * @param ind Reçoit les indices.
@@ -47,6 +49,7 @@ namespace nkentseu {
 				// Déquantifie ind[] → gain_Q16[] (linéaire Q16), en maintenant l'état
 				// *prev_ind (hystérésis). conditional = condCoding (0 = indépendant).
 				/**
+				 * @fn Dequant
 				 * @brief Déquantifie les indices en gains linéaires Q16, avec l'hystérésis entre sous-trames.
 				 * @param gain_Q16 Reçoit les gains.
 				 * @param ind Les indices.
@@ -58,6 +61,7 @@ namespace nkentseu {
 									int32 nb_subfr);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie l'aller-retour des indices de gain par le codeur à plage et leur déquantification.
 				 * @return true si tout concorde.
 				 */

@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkH264BitReader
 		 * @brief Un curseur de lecture bit à bit sur un RBSP H.264 ; au-delà de la fin, les bits lus valent 0.
 		 * @ingroup MediaModule
 		 */
@@ -34,6 +35,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Eof
 				 * @brief Dit si la lecture a atteint la fin.
 				 * @return true si la position est au-delà du dernier bit.
 				 */
@@ -41,6 +43,7 @@ namespace nkentseu {
 					return pos >= sizeBits;
 				}
 				/**
+				 * @fn BitsLeft
 				 * @brief Le nombre de bits qui restent à lire.
 				 * @return Les bits restants ; 0 en fin de données.
 				 */
@@ -51,6 +54,7 @@ namespace nkentseu {
 				// Vrai s'il existe un bit a 1 quelque part apres la position courante (le dernier 1
 				// du RBSP est le stop bit ; tout ce qui precede est de la vraie donnee).
 				/**
+				 * @fn MoreRbspData
 				 * @brief more_rbsp_data() (§ 7.2) : reste-t-il des données avant le bit d'arrêt du RBSP ?
 				 * @return true s'il reste au moins un bit avant le dernier bit à 1.
 				 */
@@ -69,6 +73,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn U1
 				 * @brief Lit un bit.
 				 * @return Le bit lu ; 0 en fin de données, sans avancer.
 				 */
@@ -80,6 +85,7 @@ namespace nkentseu {
 					return b;
 				}
 				/**
+				 * @fn U
 				 * @brief Lit n bits, poids fort d'abord.
 				 * @param n Le nombre de bits, 32 au plus.
 				 * @return La valeur lue.
@@ -92,6 +98,7 @@ namespace nkentseu {
 				}
 				// Lit sans consommer (jusqu'à 24 bits) — pour matcher les VLC.
 				/**
+				 * @fn Peek
 				 * @brief Lit n bits sans avancer, pour reconnaître un VLC.
 				 * @param n Le nombre de bits (24 au plus en pratique).
 				 * @return La valeur lue ; les bits au-delà de la fin valent 0.
@@ -107,6 +114,7 @@ namespace nkentseu {
 					return v;
 				}
 				/**
+				 * @fn Skip
 				 * @brief Avance de n bits, sans borne.
 				 * @param n Le nombre de bits à sauter.
 				 */
@@ -116,6 +124,7 @@ namespace nkentseu {
 
 				// Exp-Golomb non signé ue(v).
 				/**
+				 * @fn UE
 				 * @brief Lit un Exp-Golomb non signé, ue(v).
 				 * @return La valeur lue.
 				 * @note Le nombre de zéros de tête n'est pas borné : un flux corrompu de 32 zéros ou plus fait un
@@ -132,6 +141,7 @@ namespace nkentseu {
 				}
 				// Exp-Golomb signé se(v).
 				/**
+				 * @fn SE
 				 * @brief Lit un Exp-Golomb signé, se(v).
 				 * @return La valeur lue : k impair donne (k + 1) / 2, k pair donne -k / 2.
 				 */

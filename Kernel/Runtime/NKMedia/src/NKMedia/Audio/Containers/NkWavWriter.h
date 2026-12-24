@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkWavWriter
 		 * @brief Écrit un fichier .wav : en-tête RIFF/WAVE, puis les échantillons reçus, puis les tailles à la fermeture.
 		 * @ingroup MediaModule
 		 * @note Un seul fil à la fois : l'objet n'est pas protégé contre des appels concurrents.
@@ -28,6 +29,7 @@ namespace nkentseu {
 		struct NkWavWriter {
 			public:
 				/**
+				 * @fn Open
 				 * @brief Ouvre (ou crée) le fichier et écrit l'en-tête RIFF/WAVE (fmt, puis le début de data).
 				 * @param path Chemin du fichier à écrire ; un fichier existant est vidé puis réécrit.
 				 * @param sampleRate Fréquence d'échantillonnage, en hertz (strictement positive).
@@ -41,6 +43,7 @@ namespace nkentseu {
 						  bool isFloat = false);
 
 				/**
+				 * @fn WriteSamples
 				 * @brief Ajoute des échantillons entrelacés bruts à la fin du bloc data, sans conversion.
 				 * @param data Les octets à écrire, déjà au format annoncé à Open ; l'appelant garde la mémoire.
 				 * @param size Nombre d'octets à écrire.
@@ -50,12 +53,14 @@ namespace nkentseu {
 				bool WriteSamples(const void *data, usize size);
 
 				/**
+				 * @fn Close
 				 * @brief Réécrit les tailles RIFF et data dans l'en-tête, puis ferme le fichier.
 				 * @return Faux si le fichier n'était pas ouvert ; vrai sinon.
 				 */
 				bool Close();
 
 				/**
+				 * @fn IsOpen
 				 * @brief Dit si un fichier est ouvert en écriture.
 				 * @return Vrai entre un Open réussi et Close.
 				 */
@@ -64,6 +69,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn BytesWritten
 				 * @brief Donne le nombre d'octets d'échantillons écrits jusqu'ici (taille du bloc data).
 				 * @return La somme des tailles passées à WriteSamples depuis Open, en octets.
 				 */
@@ -72,6 +78,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SelfTest
 				 * @brief Banc du module : écrit un petit WAV PCM 16 bits dans un fichier temporaire, le relit en RIFF brut
 				 *        et vérifie l'en-tête et les échantillons, à l'octet près.
 				 * @return Vrai si tout est conforme.

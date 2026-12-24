@@ -24,12 +24,14 @@ namespace nkentseu {
 
 		// Écrit les bits d'un RBSP (Raw Byte Sequence Payload), puis encapsule en NAL.
 		/**
+		 * @struct NkH264BitWriter
 		 * @brief Écrit les bits d'un RBSP (Raw Byte Sequence Payload), puis l'encapsule en unité NAL.
 		 * @ingroup MediaModule
 		 */
 		struct NkH264BitWriter {
 			public:
 				/**
+				 * @fn Clear
 				 * @brief Vide le RBSP et l'octet en cours.
 				 */
 				void Clear() {
@@ -40,6 +42,7 @@ namespace nkentseu {
 
 				// n bits (0..32) de `value`, MSB en premier.
 				/**
+				 * @fn PutBits
 				 * @brief Écrit les n bits de poids faible d'une valeur, poids fort d'abord.
 				 * @param value La valeur.
 				 * @param n Le nombre de bits, de 0 à 32.
@@ -56,6 +59,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn PutFlag
 				 * @brief Écrit un drapeau d'un bit.
 				 * @param b Non nul pour écrire 1.
 				 */
@@ -65,6 +69,7 @@ namespace nkentseu {
 
 				// ue(v) — Exp-Golomb non signé (§9.1) : size = ilog2(val+1)+1 ; émet 2*size-1 bits de val+1.
 				/**
+				 * @fn Ue
 				 * @brief Écrit un Exp-Golomb non signé, ue(v) (§ 9.1) : 2 x size - 1 bits de val + 1.
 				 * @param val La valeur.
 				 * @note Vérifié au 24/12/2026 : au-delà de 65534, le code dépasse 32 bits et PutBits décale de 32
@@ -83,6 +88,7 @@ namespace nkentseu {
 
 				// se(v) — Exp-Golomb signé : 0→0, 1→1, -1→2, 2→3, -2→4…
 				/**
+				 * @fn Se
 				 * @brief Écrit un Exp-Golomb signé, se(v) : 0 donne 0, 1 donne 1, -1 donne 2, 2 donne 3, etc.
 				 * @param val La valeur.
 				 */
@@ -94,6 +100,7 @@ namespace nkentseu {
 				// Copie les octets bruts (bit-packés MSB-first, dernier octet aligné à gauche) SANS
 				// encapsulation NAL ni anti-émulation — utile pour tester/relire directement les bits.
 				/**
+				 * @fn Finalize
 				 * @brief Copie les octets écrits, dernier octet complété par des 0, sans NAL ni anti-émulation ;
 				 *        utile pour relire les bits dans un test.
 				 * @param out Vidé puis rempli des octets.
@@ -109,6 +116,7 @@ namespace nkentseu {
 
 				// rbsp_trailing_bits : bit '1' puis remplissage '0' jusqu'à l'octet.
 				/**
+				 * @fn TrailingBits
 				 * @brief Écrit rbsp_trailing_bits : un bit 1 puis des 0 jusqu'à la fin de l'octet.
 				 */
 				void TrailingBits() {
@@ -120,6 +128,7 @@ namespace nkentseu {
 				// Termine le RBSP (aligne) et l'ENCAPSULE en NAL Annex-B dans `out` :
 				// start code 00 00 00 01 + (nal_ref_idc<<5 | nal_unit_type) + RBSP avec anti-émulation.
 				/**
+				 * @fn EmitNal
 				 * @brief Aligne le RBSP, l'ajoute à out en unité NAL Annex-B, puis vide l'écrivain.
 				 * @param out Reçoit, à la suite, le code de départ, l'octet d'en-tête et le RBSP avec anti-émulation.
 				 * @param nalRefIdc nal_ref_idc (2 bits).

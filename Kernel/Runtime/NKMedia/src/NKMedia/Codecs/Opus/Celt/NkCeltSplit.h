@@ -20,6 +20,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltSplit
 		 * @brief La transformée de Haar, le nombre de niveaux de θ et les aides en virgule fixe de l'angle.
 		 * @ingroup MediaModule
 		 */
@@ -28,6 +29,7 @@ namespace nkentseu {
 				// Transformée de Haar sur place (bands.c haar1) : paires (a,b) → ((a+b)/√2,(a-b)/√2).
 				// `stride` = entrelacement (blocs). Orthonormale et involutive (haar1∘haar1 = identité).
 				/**
+				 * @fn Haar1
 				 * @brief Transformée de Haar sur place (bands.c haar1) : chaque paire (a, b) devient
 				 *        ((a + b) / √2, (a - b) / √2).
 				 * @param X Les échantillons, transformés sur place.
@@ -39,6 +41,7 @@ namespace nkentseu {
 
 				// Nombre de niveaux de quantification de l'angle de split (bands.c compute_qn).
 				/**
+				 * @fn ComputeQn
 				 * @brief Le nombre de niveaux de quantification de l'angle de découpage (bands.c compute_qn).
 				 * @param N La dimension de la bande.
 				 * @param b Le budget en huitièmes de bit.
@@ -51,12 +54,14 @@ namespace nkentseu {
 
 				// Helpers virgule fixe de l'angle θ (RFC 6716, réécrits Nkentseu).
 				/**
+				 * @fn BitexactCos
 				 * @brief Cosinus approché en virgule fixe, exact au bit (bitexact_cos).
 				 * @param x L'angle, de 0 à 16384 pour un quart de tour.
 				 * @return Le cosinus en Q15, décroissant sur (0, 16384].
 				 */
 				static int32 BitexactCos(int32 x);				  // cos approx Q15
 				/**
+				 * @fn BitexactLog2Tan
 				 * @brief log2(isin / icos) en virgule fixe, exact au bit (bitexact_log2tan).
 				 * @param isin Le sinus, strictement positif.
 				 * @param icos Le cosinus, strictement positif.
@@ -64,6 +69,7 @@ namespace nkentseu {
 				 */
 				static int32 BitexactLog2Tan(int32 isin, int32 icos);
 				/**
+				 * @fn Isqrt32
 				 * @brief La racine carrée entière par défaut.
 				 * @param val La valeur.
 				 * @return La partie entière de √val ; 0 pour 0.
@@ -71,6 +77,7 @@ namespace nkentseu {
 				static uint32 Isqrt32(uint32 val);				  // racine entière
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie que Haar1 conserve la norme et est involutive, la forme de ComputeQn, Isqrt32,
 				 *        BitexactCos et BitexactLog2Tan sur des valeurs connues.
 				 * @return true si tout concorde.

@@ -23,6 +23,7 @@ namespace nkentseu {
 
 		// POD miroir de silk_NLSF_CB_struct (libopus).
 		/**
+		 * @struct NkSilkNlsfCB
 		 * @brief Un dictionnaire NLSF, miroir de silk_NLSF_CB_struct.
 		 * @ingroup MediaModule
 		 */
@@ -46,6 +47,7 @@ namespace nkentseu {
 		extern const NkSilkNlsfCB kNlsfCB_WB;	 // order 16 (WB)
 
 		/**
+		 * @struct NkSilkNlsf
 		 * @brief La lecture des indices NLSF, la reconstruction du vecteur et sa stabilisation.
 		 * @ingroup MediaModule
 		 */
@@ -53,6 +55,7 @@ namespace nkentseu {
 				// Décode le chemin d'index NLSF (CB1 + résidus étage-2) depuis le range
 				// decoder → NLSFIndices[ order + 1 ]. signalType ∈ {0,1,2}.
 				/**
+				 * @fn DecodeIndices
 				 * @brief Lit les indices NLSF : l'entrée CB1 puis les résidus du second étage.
 				 * @param dec Le décodeur à plage.
 				 * @param NLSFIndices Reçoit order + 1 indices.
@@ -64,6 +67,7 @@ namespace nkentseu {
 
 				// Reconstruit le vecteur NLSF Q15 [order] depuis NLSFIndices + codebook.
 				/**
+				 * @fn Decode
 				 * @brief Reconstruit le vecteur NLSF, stabilisé.
 				 * @param pNLSF_Q15 Reçoit order valeurs en Q15.
 				 * @param NLSFIndices Les order + 1 indices.
@@ -73,6 +77,7 @@ namespace nkentseu {
 
 				// Stabilise un vecteur NLSF (ordre croissant + distance min). [order]
 				/**
+				 * @fn Stabilize
 				 * @brief Stabilise un vecteur NLSF : ordre croissant et distance minimale entre voisins.
 				 * @param NLSF_Q15 Les L valeurs, corrigées sur place.
 				 * @param NDeltaMin_Q15 Les L + 1 distances minimales.
@@ -81,6 +86,7 @@ namespace nkentseu {
 				static void Stabilize(int16 *NLSF_Q15, const int16 *NDeltaMin_Q15, int32 L);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie l'aller-retour des indices, la reconstruction et la stabilisation.
 				 * @return true si tout concorde.
 				 */

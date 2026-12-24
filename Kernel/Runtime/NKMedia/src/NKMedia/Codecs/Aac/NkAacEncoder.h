@@ -21,12 +21,14 @@
 namespace nkentseu {
 	namespace media {
 		/**
+		 * @class NkAacEncoder
 		 * @brief Le codeur AAC-LC stéréo du Direct.
 		 * @ingroup MediaModule
 		 */
 		class NkAacEncoder {
 			public:
 				/**
+				 * @fn Open
 				 * @brief Ouvre le codeur.
 				 * @param sampleRate La fréquence : 44 100 Hz seulement pour l'instant (le Direct).
 				 * @param debit Le débit en bit/s (128 000 conseillé).
@@ -35,6 +37,7 @@ namespace nkentseu {
 				 */
 				bool Open(int32 sampleRate, int32 debit);
 				/**
+				 * @fn EncodeFrame
 				 * @brief Code la fenêtre [bloc k, bloc k+1] de 2048 échantillons par canal en une trame brute
 				 *        (raw_data_block).
 				 * @param gauche Les 2048 échantillons du canal gauche, à l'échelle int16 (+-32767).
@@ -44,6 +47,7 @@ namespace nkentseu {
 				 */
 				bool EncodeFrame(const float32 *gauche, const float32 *droite, NkVector<uint8> &trame);
 				/**
+				 * @fn AudioSpecificConfig
 				 * @brief L'AudioSpecificConfig de 2 octets : AAC LC, la fréquence, 2 canaux.
 				 * @param sampleRate La fréquence.
 				 * @param out Les 2 octets écrits.
@@ -51,11 +55,13 @@ namespace nkentseu {
 				 */
 				static int32 AudioSpecificConfig(int32 sampleRate, uint8 out[2]);
 				/**
+				 * @fn SelfTestMdct
 				 * @brief Compare la MDCT rapide à la formule directe sur des données pseudo-aléatoires.
 				 * @return L'écart relatif.
 				 */
 				static float64 SelfTestMdct();
 				/**
+				 * @fn LastFactor
 				 * @brief Le facteur d'échelle retenu pour la dernière trame codée.
 				 * @return Ce facteur.
 				 */

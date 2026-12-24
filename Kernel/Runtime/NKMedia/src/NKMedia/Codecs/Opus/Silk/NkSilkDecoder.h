@@ -22,6 +22,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkSilkDecoder
 		 * @brief Le décodeur SILK mono : état persistant et contrôle décodé de la trame courante.
 		 * @ingroup MediaModule
 		 */
@@ -43,12 +44,14 @@ namespace nkentseu {
 				int32 LTP_scale_Q14 = 0;
 
 				/**
+				 * @fn Init
 				 * @brief Configure le décodeur et remet son état à zéro.
 				 * @param fs_kHz La fréquence interne en kHz (8, 12 ou 16).
 				 * @param nb_subfr Le nombre de sous-trames (2 pour 10 ms, 4 pour 20 ms).
 				 */
 				void Init(int32 fs_kHz, int32 nb_subfr);
 				/**
+				 * @fn DecodeParameters
 				 * @brief silk_decode_parameters : déquantifie les gains, passe des NLSF aux LPC (avec
 				 *        interpolation) et lit le pitch et le LTP depuis les indices de la trame.
 				 * @param condCoding Le mode de codage de libopus (0 indépendant, 1 indépendant sans échelle LTP,
@@ -57,6 +60,7 @@ namespace nkentseu {
 				void DecodeParameters(int32 condCoding);
 				// Décode une trame SILK complète depuis le range decoder → PCM interne.
 				/**
+				 * @fn DecodeFrame
 				 * @brief Décode une trame SILK complète en PCM à la fréquence interne (chemin normal, sans PLC ni
 				 *        CNG).
 				 * @param dec Le décodeur à plage.
@@ -67,6 +71,7 @@ namespace nkentseu {
 				void DecodeFrame(NkOpusRangeDecoder &dec, int16 *pOut, int32 vadFlag, int32 condCoding);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie decode_parameters (gains positifs, LPC stable, pitch borné) et le décodage d'une
 				 *        trame.
 				 * @return true si tout concorde.

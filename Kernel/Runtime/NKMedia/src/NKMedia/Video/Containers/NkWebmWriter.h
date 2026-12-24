@@ -25,18 +25,21 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @enum NkWebmVideoCodec
 		 * @brief Le codec de la piste vidéo d'un WebM.
 		 * @ingroup MediaModule
 		 */
 		enum class NkWebmVideoCodec { NK_WebmVideoCodec_None, NK_WebmVideoCodec_VP8, NK_WebmVideoCodec_VP9 };
 
 		/**
+		 * @enum NkWebmAudioCodec
 		 * @brief Le codec de la piste audio d'un WebM (aucune, ou Opus).
 		 * @ingroup MediaModule
 		 */
 		enum class NkWebmAudioCodec { NK_WebmAudioCodec_None, NK_WebmAudioCodec_Opus };
 
 		/**
+		 * @struct NkWebmConfig
 		 * @brief Les réglages passés à NkWebmWriter::Open : la piste vidéo (obligatoire) et la piste audio Opus (facultative).
 		 * @ingroup MediaModule
 		 * @note audioCodecPrivate n'est lu que pendant Open : il peut être libéré ensuite.
@@ -58,6 +61,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkWebmWriter
 		 * @brief Écrit un .webm à partir de paquets déjà encodés (VP8 ou VP9, et Opus).
 		 * @ingroup MediaModule
 		 * @note Un seul fil à la fois. Les paquets s'ajoutent dans l'ordre croissant de leurs horodatages.
@@ -65,6 +69,7 @@ namespace nkentseu {
 		struct NkWebmWriter {
 			public:
 				/**
+				 * @fn Open
 				 * @brief Ouvre (ou crée) le fichier et écrit l'en-tête EBML, le début du Segment, Info et Tracks.
 				 * @param path Chemin du fichier ; un fichier existant est vidé puis réécrit.
 				 * @param config Les pistes : codec vidéo (pas NONE) et dimensions strictement positives ; pour Opus, un
@@ -74,6 +79,7 @@ namespace nkentseu {
 				bool Open(const char *path, const NkWebmConfig &config);
 
 				/**
+				 * @fn AddVideoFrame
 				 * @brief Ajoute un paquet vidéo déjà encodé (un SimpleBlock de la piste 1).
 				 * @param data Les octets du paquet ; copiés dans le Cluster courant.
 				 * @param size Nombre d'octets de data (non nul).
@@ -84,6 +90,7 @@ namespace nkentseu {
 				bool AddVideoFrame(const uint8 *data, usize size, int64 timestampMs, bool isKeyframe);
 
 				/**
+				 * @fn AddAudioFrame
 				 * @brief Ajoute un paquet audio Opus déjà encodé (une trame de 2,5 à 60 ms), toujours marqué image-clé.
 				 * @param data Les octets du paquet ; copiés dans le Cluster courant.
 				 * @param size Nombre d'octets de data (non nul).
@@ -94,12 +101,14 @@ namespace nkentseu {
 				bool AddAudioFrame(const uint8 *data, usize size, int64 timestampMs);
 
 				/**
+				 * @fn Finalize
 				 * @brief Écrit le dernier Cluster, réécrit la durée et la taille du Segment, puis ferme le fichier.
 				 * @return Faux si le fichier n'était pas ouvert ; vrai sinon.
 				 */
 				bool Finalize();
 
 				/**
+				 * @fn IsOpen
 				 * @brief Dit si un fichier est ouvert en écriture.
 				 * @return Vrai entre un Open réussi et Finalize.
 				 */
@@ -108,6 +117,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn VideoFrameCount
 				 * @brief Donne le nombre de paquets vidéo ajoutés depuis Open.
 				 * @return Le nombre d'appels réussis à AddVideoFrame.
 				 */
@@ -116,6 +126,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn AudioFrameCount
 				 * @brief Donne le nombre de paquets audio ajoutés depuis Open.
 				 * @return Le nombre d'appels réussis à AddAudioFrame.
 				 */
@@ -124,6 +135,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SelfTest
 				 * @brief Banc du module : écrit un WebM de deux paquets VP9 factices, relit ses octets et vérifie sa
 				 *        structure EBML (en-tête, Segment, Info, Tracks, Cluster et SimpleBlock, numéro de piste, image-clé).
 				 * @return Vrai si tout est conforme.

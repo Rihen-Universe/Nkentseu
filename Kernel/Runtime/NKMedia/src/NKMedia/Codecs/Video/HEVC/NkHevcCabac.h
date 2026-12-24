@@ -29,6 +29,7 @@ namespace nkentseu {
 		// disposition que la référence ffmpeg. Les éléments 100% bypass (sao_offset_sign,
 		// mpm_idx, coeff_sign…) n'ont pas de contexte et n'apparaissent pas ici.
 		/**
+		 * @enum NkHevcCtxIdx
 		 * @brief L'indice de départ des contextes de chaque élément de syntaxe dans NkHevcCabacState::ctx ;
 		 *        NK_HevcCtxIdx_HEVC_Context_Count en donne le nombre total (179).
 		 * @ingroup MediaModule
@@ -77,6 +78,7 @@ namespace nkentseu {
 		// (WPP : la brique de décodage CTU devra en garder une COPIE après le 2e CTB
 		// de chaque rangée pour initialiser la rangée suivante — §9.3.1.)
 		/**
+		 * @struct NkHevcCabacState
 		 * @brief L'état CABAC d'une slice : les NK_HevcCtxIdx_HEVC_Context_Count modèles de contexte.
 		 * @ingroup MediaModule
 		 * @note Avec WPP, le décodage des CTU en garde une copie après le deuxième CTB de chaque rangée pour
@@ -89,6 +91,7 @@ namespace nkentseu {
 				// §9.3.2.2 : initType effectif d'une slice.
 				// I -> 0 ; P -> (cabac_init ? 2 : 1) ; B -> (cabac_init ? 1 : 2).
 				/**
+				 * @fn InitTypeFor
 				 * @brief Le type d'initialisation d'une slice (§9.3.2.2).
 				 * @param sliceType Le type de slice (NkHevcSliceType : 0 = B, 1 = P, 2 = I).
 				 * @param cabacInitFlag Le cabac_init_flag de l'en-tête de slice.
@@ -99,6 +102,7 @@ namespace nkentseu {
 
 				// Initialise les contextes pour (SliceQpY, initType).
 				/**
+				 * @fn Init
 				 * @brief Initialise tous les contextes pour un QP de slice et un type d'initialisation.
 				 * @param sliceQp Le SliceQpY.
 				 * @param initType Le type d'initialisation, ramené à 0..2 s'il en sort.
@@ -108,6 +112,7 @@ namespace nkentseu {
 				// Table brute (exposée pour le self-test/cross-check) :
 				// [initType][ctxIdx] -> initValue 8 bits.
 				/**
+				 * @fn InitValues
 				 * @brief La table brute des initValue d'un type d'initialisation, exposée pour les vérifications.
 				 * @param initType Le type d'initialisation (0 à 2).
 				 * @return NK_HevcCtxIdx_HEVC_Context_Count valeurs de 8 bits, ou nullptr si initType sort de 0..2.
@@ -115,6 +120,7 @@ namespace nkentseu {
 				static const uint8 *InitValues(int32 initType);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie le nombre de contextes (179) et les sommes de contrôle des trois tables, deux cas de
 				 *        la formule d'initialisation, et une séquence connue du moteur arithmétique.
 				 * @return true si tout concorde.

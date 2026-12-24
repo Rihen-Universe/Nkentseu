@@ -24,6 +24,7 @@ namespace nkentseu {
 
 		// Une unité NAL isolée (pointe dans le buffer source ; ne copie pas).
 		/**
+		 * @struct NkH264Nal
 		 * @brief Une unité NAL repérée dans le tampon source, sans copie.
 		 * @ingroup MediaModule
 		 */
@@ -38,6 +39,7 @@ namespace nkentseu {
 		// 4x4 [0]=IntraY [1]=IntraCb [2]=IntraCr [3]=InterY [4]=InterCb [5]=InterCr ;
 		// 8x8 [0]=IntraY [1]=InterY. Stockées en ordre RASTER (le zigzag est appliqué au parsing).
 		/**
+		 * @struct NkH264ScalingLists
 		 * @brief Les matrices de quantification du profil High (§ 7.3.2.1.1), en ordre raster.
 		 * @ingroup MediaModule
 		 */
@@ -50,6 +52,7 @@ namespace nkentseu {
 
 		// Infos extraites d'un SPS.
 		/**
+		 * @struct NkH264Sps
 		 * @brief Les champs lus dans un SPS.
 		 * @ingroup MediaModule
 		 */
@@ -81,6 +84,7 @@ namespace nkentseu {
 
 		// Infos extraites d'un PPS (baseline / CAVLC).
 		/**
+		 * @struct NkH264Pps
 		 * @brief Les champs lus dans un PPS (CAVLC ou CABAC, extension High comprise).
 		 * @ingroup MediaModule
 		 */
@@ -109,6 +113,7 @@ namespace nkentseu {
 
 		// En-tête de slice (chemin I-slice IDR baseline).
 		/**
+		 * @struct NkH264SliceHeader
 		 * @brief Les champs lus dans un en-tête de slice par ParseSliceHeader.
 		 * @ingroup MediaModule
 		 */
@@ -126,6 +131,7 @@ namespace nkentseu {
 
 		// Image décodée en plans YUV 4:2:0 (dimensions codées = multiples de 16 ; cropW/H = affichage).
 		/**
+		 * @struct NkH264Frame
 		 * @brief Une image décodée en plans YUV 4:2:0, avec ce qu'il faut garder pour servir de référence (POC,
 		 *        champ de mouvement).
 		 * @ingroup MediaModule
@@ -166,6 +172,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @class NkH264Decoder
 		 * @brief Le décodeur H.264 : fonctions statiques, sans état propre.
 		 * @ingroup MediaModule
 		 */
@@ -179,6 +186,7 @@ namespace nkentseu {
 
 				// Découpe un flux Annex-B (start codes 00 00 01 / 00 00 00 01) en unités NAL.
 				/**
+				 * @fn SplitNalsAnnexB
 				 * @brief Découpe un flux Annex-B (codes de départ 00 00 01 ou 00 00 00 01) en unités NAL.
 				 * @param data Le flux.
 				 * @param size Sa taille en octets.
@@ -188,6 +196,7 @@ namespace nkentseu {
 
 				// Décode UNE image IDR (I-slice) d'un flux Annex-B (SPS+PPS+slice) -> YUV 4:2:0.
 				/**
+				 * @fn DecodeIdrFrame
 				 * @brief Décode une image IDR d'un flux Annex-B (SPS, PPS et slice) en YUV 4:2:0 ; revient
 				 *        à DecodeFrame sans référence.
 				 * @param annexB Le flux.
@@ -202,6 +211,7 @@ namespace nkentseu {
 				// géré (B-slice CAVLC, I_PCM CAVLC…). (10/12/2026) Les tranches MULTIPLES sont décodées en
 				// CAVLC (toutes, dans l'ordre) ; en CABAC seule la première l'est encore.
 				/**
+				 * @fn DecodeFrame
 				 * @brief Décode une image avec au plus une référence ; revient à la variante à références multiples.
 				 * @param annexB Le flux de l'image (SPS, PPS et tranches).
 				 * @param size Sa taille en octets.
@@ -218,6 +228,7 @@ namespace nkentseu {
 				// `numRefs` sa taille. Nécessaire pour les flux P baseline avec num_ref_idx_l0_active > 1
 				// (ref_idx_l0 codé par partition). Une IDR ignore la liste.
 				/**
+				 * @fn DecodeFrame
 				 * @brief Décode une image avec une liste de références (RefPicList0, la plus récente en tête).
 				 * @param annexB Le flux de l'image (SPS, PPS et tranches).
 				 * @param size Sa taille en octets.
@@ -235,6 +246,7 @@ namespace nkentseu {
 				// Décode un SPS depuis une unité NAL (type 7). data/size = l'unité NAL complète
 				// (en-tête inclus). Retire l'anti-émulation et lit les champs Exp-Golomb.
 				/**
+				 * @fn ParseSps
 				 * @brief Lit un SPS depuis une unité NAL complète (type 7, en-tête compris), après retrait de
 				 *        l'anti-émulation.
 				 * @param nal L'unité NAL.
@@ -248,6 +260,7 @@ namespace nkentseu {
 				// Décode un PPS depuis une unité NAL (type 8). `sps` (optionnel) : nécessaire au fallback B
 				// des scaling matrices (les listes absentes du PPS héritent de celles du SPS).
 				/**
+				 * @fn ParsePps
 				 * @brief Lit un PPS depuis une unité NAL complète (type 8).
 				 * @param nal L'unité NAL.
 				 * @param size Sa taille en octets.
@@ -261,6 +274,7 @@ namespace nkentseu {
 
 				// Décode l'en-tête de slice (chemin I-slice IDR). `nalType` = 5 (IDR) ou 1 (non-IDR).
 				/**
+				 * @fn ParseSliceHeader
 				 * @brief Lit un en-tête de slice ; le type d'unité (5 pour IDR, 1 sinon) est tiré de l'octet
 				 *        d'en-tête.
 				 * @param nal L'unité NAL.
@@ -280,6 +294,7 @@ namespace nkentseu {
 
 				// Auto-test headless : parse SPS + PPS + slice header d'un flux baseline connu.
 				/**
+				 * @fn SelfTest
 				 * @brief Test sans fenêtre : lit le SPS, le PPS et l'en-tête de slice d'un flux de base connu
 				 *        (48x32, produit par x264).
 				 * @return true si les champs attendus sont lus.

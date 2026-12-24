@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltPvq
 		 * @brief Le comptage et le codage des vecteurs de pulsations (CWRS).
 		 * @ingroup MediaModule
 		 */
@@ -28,6 +29,7 @@ namespace nkentseu {
 			public:
 				// Nombre de vecteurs de pulses de dimension n avec k pulses (V(n,k)).
 				/**
+				 * @fn V
 				 * @brief Le nombre de vecteurs de dimension n portant k pulsations, V(n, k).
 				 * @param n La dimension.
 				 * @param k Le nombre de pulsations.
@@ -38,6 +40,7 @@ namespace nkentseu {
 
 				// Décode un vecteur de pulses `y` (n dimensions, k pulses) depuis le range decoder.
 				/**
+				 * @fn DecodePulses
 				 * @brief Décode un vecteur de pulsations depuis le décodeur à plage.
 				 * @param dec Le décodeur à plage.
 				 * @param y Reçoit les n composantes.
@@ -47,6 +50,7 @@ namespace nkentseu {
 				static void DecodePulses(NkOpusRangeDecoder &dec, int32 *y, int32 n, int32 k);
 				// Encode un vecteur de pulses `y` (n, k) dans le range encoder.
 				/**
+				 * @fn EncodePulses
 				 * @brief Encode un vecteur de pulsations dans le codeur à plage.
 				 * @param enc Le codeur à plage.
 				 * @param y Les n composantes.
@@ -56,6 +60,7 @@ namespace nkentseu {
 				static void EncodePulses(NkOpusRangeEncoder &enc, const int32 *y, int32 n, int32 k);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie des valeurs connues de V(n, k), l'aller-retour vecteur, indice, vecteur et
 				 *        l'aller-retour par le codeur à plage.
 				 * @return true si tout concorde.

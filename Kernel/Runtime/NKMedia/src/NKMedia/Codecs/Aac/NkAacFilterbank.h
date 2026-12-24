@@ -20,6 +20,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkAacFilterbank
 		 * @brief Le banc de filtres de synthèse d'un canal, avec son recouvrement.
 		 * @ingroup MediaModule
 		 */
@@ -27,6 +28,7 @@ namespace nkentseu {
 			public:
 				// Réinitialise l'état de recouvrement (démarrage / changement de canal).
 				/**
+				 * @fn Reset
 				 * @brief Remet le recouvrement à zéro (début de flux, changement de canal).
 				 */
 				void Reset();
@@ -35,6 +37,7 @@ namespace nkentseu {
 				// → `timeOut` (1024 échantillons temporels). Met à jour le recouvrement interne.
 				// `windowSequence` 0..3, `windowShape`/`windowShapePrev` 0=sine 1=KBD.
 				/**
+				 * @fn Process
 				 * @brief Transforme le spectre d'une trame en 1024 échantillons et met à jour le recouvrement.
 				 * @param freqIn Les 1024 coefficients déquantifiés et désentrelacés.
 				 * @param windowSequence La séquence de fenêtre (0 à 3).
@@ -46,6 +49,7 @@ namespace nkentseu {
 							 float32 *timeOut);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie la reconstruction parfaite (TDAC) d'un signal passé par MDCT directe puis par le
 				 *        banc, sur quatre trames longues qui se recouvrent.
 				 * @return true si la trame du milieu reconstruit l'entrée.

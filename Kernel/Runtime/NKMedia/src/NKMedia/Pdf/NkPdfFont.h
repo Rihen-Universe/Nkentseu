@@ -22,6 +22,7 @@ namespace nkentseu {
 		namespace pdf {
 
 			/**
+			 * @class NkPdfFont
 			 * @brief Une police telle que le flux de contenu la désigne (/F1, /F2...).
 			 * @ingroup MediaModule
 			 * @note Le programme de police est gardé tant que la police vit : NKFont pointe dedans. Une police ne se
@@ -36,6 +37,7 @@ namespace nkentseu {
 					NkPdfFont &operator=(const NkPdfFont &) = delete;
 
 					/**
+					 * @fn Load
 					 * @brief Charge la police depuis son dictionnaire : nom, encodage, largeurs, /ToUnicode, et le
 					 *        programme embarqué s'il y en a un (TrueType, CFF ou Type 1) ; oublie d'abord la précédente.
 					 * @param doc Le document qui possède fontDict.
@@ -45,23 +47,27 @@ namespace nkentseu {
 					 */
 					bool Load(const NkPdfDoc &doc, const NkPdfVal &fontDict);
 					/**
+					 * @fn Unload
 					 * @brief Oublie la police et libère son programme.
 					 */
 					void Unload();
 
 					/**
+					 * @fn HasProgram
 					 * @brief Dit si un programme TrueType ou CFF a été chargé dans NKFont.
 					 * @return Vrai si NKFont tient une face ; faux pour une police Type 1 ou sans programme.
 					 */
 					bool HasProgram() const { return mHasFace; }
 
 					/**
+					 * @fn IsTwoByte
 					 * @brief Dit si la police est composite (Type0, CID) : ses codes font deux octets.
 					 * @return Vrai pour une police composite ; c'est la première chose à savoir pour découper une chaîne.
 					 */
 					bool IsTwoByte() const { return mTwoByte; }
 
 					/**
+					 * @fn NextCode
 					 * @brief Lit le code qui commence à la position i d'une chaîne du flux.
 					 * @param s Les octets de la chaîne.
 					 * @param len Leur nombre.
@@ -74,6 +80,7 @@ namespace nkentseu {
 					int32 NextCode(const uint8 *s, int32 len, int32 i, uint32 *codeOut) const;
 
 					/**
+					 * @fn Advance
 					 * @brief La largeur d'avance d'un code, en unités de texte (1/1000 d'em, la convention PDF).
 					 * @param code Le code.
 					 * @return La largeur lue dans /Widths (police simple) ou /W (composite), ou la largeur par défaut.
@@ -81,6 +88,7 @@ namespace nkentseu {
 					double Advance(uint32 code) const;
 
 					/**
+					 * @fn AppendGlyph
 					 * @brief Ajoute à un tracé le contour du glyphe d'un code, mis à l'échelle et placé.
 					 * @param code Le code.
 					 * @param tx Translation horizontale appliquée.
@@ -102,6 +110,7 @@ namespace nkentseu {
 					// peut etre un espace ici et un « e » ailleurs). Sans /ToUnicode, on
 					// ne peut PAS deviner — et on le dira plutot que d'inventer.
 					/**
+					 * @fn ToUnicode
 					 * @brief Le texte UTF-8 d'un code : par /ToUnicode, sinon par le nom du glyphe (/Differences ou table
 					 *        en clair du Type 1, traduit par l'AGL), sinon par l'encodage de base déclaré.
 					 * @param code Le code.
@@ -110,6 +119,7 @@ namespace nkentseu {
 					 */
 					NkString ToUnicode(uint32 code) const;
 					/**
+					 * @fn HasToUnicode
 					 * @brief Dit si la lecture de /ToUnicode a produit des entrées.
 					 * @return Vrai si la table lue n'est pas vide.
 					 */
@@ -125,6 +135,7 @@ namespace nkentseu {
 					// distinction, un echec de lecture est silencieux et se confond
 					// avec l'absence.
 					/**
+					 * @fn HadToUnicode
 					 * @brief Dit si le dictionnaire de la police déclarait une table /ToUnicode.
 					 * @return Vrai si la table était déclarée, qu'elle ait été lue ou non ; avec HasToUnicode, sépare « le
 					 *         document ne déclare rien » de « nous ne savons pas lire sa table ».
@@ -137,11 +148,13 @@ namespace nkentseu {
 					// qu'une table absente : du vide. Seule cette comparaison les
 					// separe.
 					/**
+					 * @fn UniEntryCount
 					 * @brief Le nombre de codes indexés par la table /ToUnicode lue.
 					 * @return Le nombre d'entrées.
 					 */
 					nk_size UniEntryCount() const { return mUniCodes.Size(); }
 					/**
+					 * @fn CodeUniAt
 					 * @brief Le code de la i-ème entrée de la table /ToUnicode, pour le confronter aux codes du flux.
 					 * @param i L'indice d'entrée.
 					 * @return Le code ; 0 si i est hors bornes.
@@ -149,6 +162,7 @@ namespace nkentseu {
 					uint32 CodeUniAt(nk_size i) const { return (i < mUniCodes.Size()) ? mUniCodes[i] : 0u; }
 
 					/**
+					 * @fn BaseFont
 					 * @brief Le nom de la police tel que déclaré (/BaseFont), pour le diagnostic.
 					 * @return Le nom ; vide s'il n'est pas déclaré.
 					 */
@@ -159,12 +173,14 @@ namespace nkentseu {
 					// est nul alors que la police s'est chargee, le probleme est dans
 					// la lecture du programme de police, pas dans l'appelant.
 					/**
+					 * @fn DiagGlyphsWithShape
 					 * @brief Diagnostic : combien des n premiers identifiants de glyphe de la face NKFont ont un contour.
 					 * @param n Le nombre d'identifiants à essayer, à partir de 0.
 					 * @return Le compte ; -1 s'il n'y a pas de face du tout (distinct de « face sans contour »).
 					 */
 					int32 DiagGlyphsWithShape(int32 n) const;
 					/**
+					 * @fn ProgramSize
 					 * @brief La taille du programme de police gardé.
 					 * @return Le nombre d'octets ; 0 sans programme.
 					 */
@@ -239,6 +255,7 @@ namespace nkentseu {
 			// Cache des polices d'une page : le dictionnaire /Font des ressources.
 			// Une police est chargee UNE fois meme si elle sert des milliers de fois.
 			/**
+			 * @class NkPdfFontCache
 			 * @brief Le cache des polices d'une page (dictionnaire /Font des ressources) : chaque police est chargée une
 			 *        seule fois, même si elle sert des milliers de fois.
 			 * @ingroup MediaModule
@@ -247,11 +264,13 @@ namespace nkentseu {
 				public:
 					~NkPdfFontCache() { Clear(); }
 					/**
+					 * @fn Clear
 					 * @brief Libère toutes les polices du cache.
 					 */
 					void Clear();
 
 					/**
+					 * @fn Get
 					 * @brief La police d'un nom dans le /Font de ressources, chargée au premier appel.
 					 * @param doc Le document.
 					 * @param resources Le dictionnaire de ressources (de la page ou d'un formulaire XObject).

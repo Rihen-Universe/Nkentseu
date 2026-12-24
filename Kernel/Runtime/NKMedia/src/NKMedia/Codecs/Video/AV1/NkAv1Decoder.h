@@ -26,6 +26,7 @@ namespace nkentseu {
 
 		// --- Types d'OBU (§6.2.2, Table "obu_type"). ---
 		/**
+		 * @enum NkAv1ObuType
 		 * @brief Le type d'un OBU (§6.2.2).
 		 * @ingroup MediaModule
 		 */
@@ -44,6 +45,7 @@ namespace nkentseu {
 
 		// --- Types de trame (frame_type, §6.8.2). ---
 		/**
+		 * @enum NkAv1FrameType
 		 * @brief Le type d'une trame (frame_type, §6.8.2).
 		 * @ingroup MediaModule
 		 */
@@ -56,6 +58,7 @@ namespace nkentseu {
 
 		// En-tête d'un OBU (§5.3.2 obu_header + §5.3.1 taille LEB128).
 		/**
+		 * @struct NkAv1ObuHeader
 		 * @brief L'en-tête d'un OBU (§5.3) et la position de sa charge utile.
 		 * @ingroup MediaModule
 		 */
@@ -72,6 +75,7 @@ namespace nkentseu {
 
 		// --- Sequence Header OBU (§5.5). Champs nécessaires au décodage. ---
 		/**
+		 * @struct NkAv1SequenceHeader
 		 * @brief Les champs de l'en-tête de séquence (§5.5) utiles au décodage.
 		 * @ingroup MediaModule
 		 */
@@ -136,6 +140,7 @@ namespace nkentseu {
 
 		// --- Loop filter / quantization / segmentation / CDEF / LR / tiles (frame hdr). ---
 		/**
+		 * @struct NkAv1TileInfo
 		 * @brief Le découpage en tuiles d'une trame (tile_info) : colonnes et rangées, en unités MI de 4 pixels.
 		 * @ingroup MediaModule
 		 */
@@ -152,6 +157,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkAv1QuantParams
 		 * @brief Les paramètres de quantification d'une trame.
 		 * @ingroup MediaModule
 		 */
@@ -167,6 +173,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkAv1SegmentationParams
 		 * @brief Les paramètres de segmentation d'une trame (8 segments, 8 caractéristiques).
 		 * @ingroup MediaModule
 		 */
@@ -182,6 +189,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkAv1LoopFilterParams
 		 * @brief Les paramètres du filtre de déblocage : niveaux, netteté, deltas par référence et par mode.
 		 * @ingroup MediaModule
 		 */
@@ -194,6 +202,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkAv1CdefParams
 		 * @brief Les paramètres du filtre CDEF : amortissement et forces primaires et secondaires.
 		 * @ingroup MediaModule
 		 */
@@ -207,6 +216,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkAv1LrParams
 		 * @brief Les paramètres de restauration de boucle, lus mais refusés au décodage s'ils sont actifs.
 		 * @ingroup MediaModule
 		 */
@@ -218,6 +228,7 @@ namespace nkentseu {
 
 		// --- Frame header (§5.9) — keyframes intra + trames INTER (§5.9 complet). ---
 		/**
+		 * @struct NkAv1FrameHeader
 		 * @brief L'en-tête de trame (§5.9), avec ses paramètres de quantification, de segmentation, de filtres et de
 		 *        tuiles.
 		 * @ingroup MediaModule
@@ -299,6 +310,7 @@ namespace nkentseu {
 
 		// Image décodée (I420 8-bit ; strides = largeurs de plan).
 		/**
+		 * @struct NkAv1Image
 		 * @brief Une image décodée en I420 8 bits ; les pas valent les largeurs des plans.
 		 * @ingroup MediaModule
 		 */
@@ -312,6 +324,7 @@ namespace nkentseu {
 
 		// Statistiques de parse (diagnostic — briques structurelles).
 		/**
+		 * @struct NkAv1ParseStats
 		 * @brief Les statistiques de lecture, pour le diagnostic : OBU par type, tuiles, superblocs, feuilles de
 		 *        partition, octets consommés, dépassement.
 		 * @ingroup MediaModule
@@ -335,6 +348,7 @@ namespace nkentseu {
 		// Emplacement (offset + taille) de la donnée compressée d'une tile dans la
 		// charge du tile group (entrée du décodeur de symboles).
 		/**
+		 * @struct NkAv1TileEntry
 		 * @brief La position et la taille de la donnée d'une tuile dans la charge de son groupe, avec son numéro, sa
 		 *        rangée et sa colonne.
 		 * @ingroup MediaModule
@@ -348,6 +362,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkAv1Decoder
 		 * @brief Les fonctions statiques de lecture d'AV1 et le décodage d'une trame clé isolée ; pour un flux avec
 		 *        trames inter, voir NkAv1StreamDecoder.
 		 * @ingroup MediaModule
@@ -359,6 +374,7 @@ namespace nkentseu {
 				// et `out.payloadSize` délimitent la charge utile ; le prochain OBU commence à
 				// `out.payloadOffset + out.payloadSize` (si hasSizeField ; sinon jusqu'à la fin).
 				/**
+				 * @fn ParseObuHeader
 				 * @brief Lit l'en-tête d'un OBU (§5.3) ; l'OBU suivant commence à payloadOffset + payloadSize.
 				 * @param data Le début de l'OBU.
 				 * @param size Les octets disponibles.
@@ -373,6 +389,7 @@ namespace nkentseu {
 				// dernier sequence header vu (persistant pour le flux). Renvoie false si un OBU
 				// déborde. Ne reconstruit AUCUN pixel (brique structurelle).
 				/**
+				 * @fn ParseTemporalUnit
 				 * @brief Parcourt tous les OBU d'une unité temporelle (une trame IVF), compte-les et lit les en-têtes,
 				 *        sans reconstruire de pixels.
 				 * @param data L'unité temporelle.
@@ -387,6 +404,7 @@ namespace nkentseu {
 
 				// Parse un Sequence Header OBU (§5.5). `data`/`size` = charge utile de l'OBU.
 				/**
+				 * @fn ParseSequenceHeader
 				 * @brief Lit un en-tête de séquence (§5.5).
 				 * @param data La charge utile de l'OBU.
 				 * @param size Sa taille en octets.
@@ -399,6 +417,7 @@ namespace nkentseu {
 				// `seq` = sequence header courant. Remplit `out` (dont headerEndByte = offset,
 				// en octets alignés, où débute la donnée de tiles pour un OBU_FRAME).
 				/**
+				 * @fn ParseFrameHeader
 				 * @brief Lit l'en-tête d'une trame intra (clé ou intra-only), ou d'un « show existing », dans un
 				 *        OBU_FRAME ou OBU_FRAME_HEADER.
 				 * @param data La charge utile de l'OBU.
@@ -420,6 +439,7 @@ namespace nkentseu {
 				// charge. C'est la porte d'entrée du décodeur de symboles (une init_symbol
 				// par tile). Vérifiable structurellement.
 				/**
+				 * @fn ParseTileGroup
 				 * @brief Lit un groupe de tuiles (§5.11.1) : tg_start, tg_end et la position de chaque tuile dans la
 				 *        charge, une init_symbol par tuile.
 				 * @param data La charge du groupe (pour un OBU_FRAME : la charge à partir de headerEndByte).
@@ -438,6 +458,7 @@ namespace nkentseu {
 				// de bit-exactitude). `data`/`size` = OBU_FRAME (ou séquence complète d'OBU d'une
 				// TU). Renvoie false si non supporté / erreur. Brique en cours.
 				/**
+				 * @fn DecodeKeyFrame
 				 * @brief Décode en pixels une trame clé isolée, donnée par ses OBU (en-tête de séquence et OBU_FRAME).
 				 * @param data Les OBU de l'unité temporelle.
 				 * @param size Leur taille en octets.
@@ -452,6 +473,7 @@ namespace nkentseu {
 										   NkAv1ParseStats *statsOut = nullptr);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie leb128, FloorLog2, uvlc, su, ns, les invariants du décodeur de symboles et
 				 *        l'adaptation des CDF, et les bornes de ReadLiteral.
 				 * @return true si tout concorde.
@@ -467,6 +489,7 @@ namespace nkentseu {
 		// show_existing_frame gérés). From-scratch depuis la spec, comme le reste.
 		// =====================================================================
 		/**
+		 * @class NkAv1StreamDecoder
 		 * @brief Le décodeur d'un flux AV1 avec son état persistant (DPB de 8 emplacements, CDF sauvegardées, champ de
 		 *        vecteurs, order hints), nécessaire aux trames inter.
 		 * @ingroup MediaModule
@@ -484,6 +507,7 @@ namespace nkentseu {
 				// outFrames. Renvoie false sur erreur ou feature non supportée (la
 				// raison est disponible via LastError()).
 				/**
+				 * @fn DecodeTemporalUnit
 				 * @brief Décode une unité temporelle et ajoute à outFrames les images à afficher (de 0 à n).
 				 * @param data L'unité temporelle (une trame IVF).
 				 * @param size Sa taille en octets.
@@ -496,6 +520,7 @@ namespace nkentseu {
 
 				// Message court (statique) décrivant la dernière erreur / le refus.
 				/**
+				 * @fn LastError
 				 * @brief La raison du dernier échec, en texte court.
 				 * @return Une chaîne statique ; vide s'il n'y a pas eu d'échec.
 				 */

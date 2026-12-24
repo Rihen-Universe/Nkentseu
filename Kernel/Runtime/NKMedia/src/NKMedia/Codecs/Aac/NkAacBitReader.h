@@ -19,6 +19,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkAacBitReader
 		 * @brief Un lecteur de bits, poids fort d'abord, sur un tampon d'octets.
 		 * @ingroup MediaModule
 		 */
@@ -30,6 +31,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Init
 				 * @brief Place le lecteur au début d'un tampon.
 				 * @param data Le tampon ; il doit rester valide pendant la lecture.
 				 * @param sizeBytes Sa taille en octets.
@@ -42,6 +44,7 @@ namespace nkentseu {
 
 				// Lit `n` bits (0..32), MSB en premier. Au-delà de la fin → complète avec des 0.
 				/**
+				 * @fn ReadBits
 				 * @brief Lit n bits, poids fort d'abord.
 				 * @param n Le nombre de bits (0 à 32).
 				 * @return Leur valeur ; les bits au-delà de la fin valent 0.
@@ -55,6 +58,7 @@ namespace nkentseu {
 
 				// Lit 1 bit. 0 si hors flux.
 				/**
+				 * @fn ReadBit
 				 * @brief Lit un bit.
 				 * @return Le bit ; 0 au-delà de la fin (la position avance quand même).
 				 */
@@ -71,6 +75,7 @@ namespace nkentseu {
 
 				// Consulte `n` bits sans avancer.
 				/**
+				 * @fn PeekBits
 				 * @brief Consulte n bits sans avancer.
 				 * @param n Le nombre de bits (0 à 32).
 				 * @return Leur valeur.
@@ -84,6 +89,7 @@ namespace nkentseu {
 
 				// Avance de `n` bits (peut dépasser la fin).
 				/**
+				 * @fn SkipBits
 				 * @brief Avance de n bits, au besoin au-delà de la fin.
 				 * @param n Le nombre de bits.
 				 */
@@ -93,6 +99,7 @@ namespace nkentseu {
 
 				// Aligne sur le prochain octet (jette les bits de bourrage).
 				/**
+				 * @fn ByteAlign
 				 * @brief Avance jusqu'au bord d'octet suivant (les bits de bourrage sont jetés).
 				 */
 				void ByteAlign() {
@@ -101,6 +108,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Tell
 				 * @brief La position courante.
 				 * @return Le nombre de bits lus ou sautés depuis le début.
 				 */
@@ -108,6 +116,7 @@ namespace nkentseu {
 					return mPos;
 				}
 				/**
+				 * @fn BitsLeft
 				 * @brief Le nombre de bits restants.
 				 * @return Ce nombre ; 0 si la fin est atteinte ou dépassée.
 				 */
@@ -115,6 +124,7 @@ namespace nkentseu {
 					return mPos < mSizeBits ? (mSizeBits - mPos) : 0;
 				}
 				/**
+				 * @fn Overrun
 				 * @brief Dit si la lecture a dépassé la fin.
 				 * @return true si la position est au-delà de la fin.
 				 */
@@ -123,6 +133,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie un aller-retour de champs de largeurs variées, PeekBits sans avance, ByteAlign,
 				 *        SkipBits, BitsLeft et la lecture au-delà de la fin.
 				 * @return true si tout concorde.

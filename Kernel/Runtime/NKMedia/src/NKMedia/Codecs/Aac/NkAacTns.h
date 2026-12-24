@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkAacTns
 		 * @brief L'application du TNS à un canal.
 		 * @ingroup MediaModule
 		 */
@@ -29,6 +30,7 @@ namespace nkentseu {
 				// Applique le TNS en place sur `spec` (spectre déquantifié désentrelacé, 1024).
 				// `sfIndex` = sampling_frequency_index (pour la limite de bandes TNS).
 				/**
+				 * @fn Apply
 				 * @brief Applique le TNS sur place ; ne fait rien si le canal n'en porte pas.
 				 * @param ics Le canal lu, avec ses données TNS.
 				 * @param sfIndex Le sampling_frequency_index, qui borne les bandes TNS.
@@ -37,6 +39,7 @@ namespace nkentseu {
 				static void Apply(const NkAacIcs &ics, int32 sfIndex, float32 *spec);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie la réponse d'un filtre d'ordre 1 à une impulsion, le décodage d'un coefficient, et
 				 *        un spectre inchangé sans TNS.
 				 * @return true si tout concorde.

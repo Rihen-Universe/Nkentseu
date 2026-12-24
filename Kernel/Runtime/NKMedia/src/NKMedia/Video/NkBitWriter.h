@@ -18,12 +18,14 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkBitWriter
 		 * @brief Accumule des bits, bit de poids fort d'abord, dans un tampon d'octets qui grandit.
 		 * @ingroup MediaModule
 		 */
 		struct NkBitWriter {
 			public:
 				/**
+				 * @fn PutBits
 				 * @brief Écrit les n bits de poids faible de value, le plus fort d'abord.
 				 * @param value La valeur dont on écrit les bits.
 				 * @param n Nombre de bits, de 0 à 32.
@@ -40,6 +42,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn AlignByteZero
 				 * @brief Complète l'octet en cours par des bits à 0 (avant un code de début).
 				 */
 				void AlignByteZero() {
@@ -48,6 +51,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn PutStartCode
 				 * @brief Aligne sur l'octet, puis écrit un code de début de 32 bits : 00 00 01 et code.
 				 * @param code Le dernier octet du code de début.
 				 */
@@ -60,6 +64,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Data
 				 * @brief Donne les octets complets écrits jusqu'ici (sans l'octet en cours).
 				 * @return Un pointeur dans le tampon, valable jusqu'à la prochaine écriture ou Clear.
 				 */
@@ -68,6 +73,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Size
 				 * @brief Donne le nombre d'octets complets écrits.
 				 * @return La taille du tampon, en octets.
 				 */
@@ -76,6 +82,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn BitPos
 				 * @brief Donne le nombre de bits déjà posés dans l'octet en cours.
 				 * @return Une valeur de 0 à 7 ; 0 quand l'écriture est alignée sur l'octet.
 				 */
@@ -84,6 +91,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Clear
 				 * @brief Vide le tampon et l'octet en cours.
 				 */
 				void Clear() {

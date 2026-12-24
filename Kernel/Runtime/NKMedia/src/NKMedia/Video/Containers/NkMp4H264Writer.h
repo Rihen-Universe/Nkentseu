@@ -22,6 +22,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkMp4H264Writer
 		 * @brief Écrit un .mp4 : une piste vidéo H.264 (avc1), des pistes audio PCM (une par langue) et des pistes de
 		 *        sous-titres texte 3GPP.
 		 * @ingroup MediaModule
@@ -30,6 +31,7 @@ namespace nkentseu {
 		struct NkMp4H264Writer {
 			public:
 				/**
+				 * @fn Open
 				 * @brief Ouvre (ou crée) le fichier et écrit ftyp puis le début de mdat.
 				 * @param path Chemin du fichier (.mp4 ou .mov) ; un fichier existant est vidé puis réécrit.
 				 * @param width Largeur des images, en pixels (strictement positive).
@@ -42,6 +44,7 @@ namespace nkentseu {
 				bool Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen);
 
 				/**
+				 * @fn SetSps
 				 * @brief Donne le SPS de la boîte avcC.
 				 * @param data Les octets du NAL SPS, en-tête de NAL compris, SANS code de début ; copiés.
 				 * @param size Nombre d'octets de data (au moins 4, sinon Close échoue).
@@ -49,6 +52,7 @@ namespace nkentseu {
 				void SetSps(const uint8 *data, uint32 size);
 
 				/**
+				 * @fn SetPps
 				 * @brief Donne le PPS de la boîte avcC.
 				 * @param data Les octets du NAL PPS, en-tête de NAL compris, SANS code de début ; copiés.
 				 * @param size Nombre d'octets de data.
@@ -56,6 +60,7 @@ namespace nkentseu {
 				void SetPps(const uint8 *data, uint32 size);
 
 				/**
+				 * @fn WriteSample
 				 * @brief Écrit un échantillon vidéo : des NAL VCL préfixées chacune par sa longueur (4 octets, gros-boutiste).
 				 * @param data Les octets de l'échantillon ; l'appelant garde la mémoire.
 				 * @param size Nombre d'octets de data.
@@ -65,6 +70,7 @@ namespace nkentseu {
 				bool WriteSample(const uint8 *data, uint32 size, bool sync);
 
 				/**
+				 * @fn AddAudioTrack
 				 * @brief Ajoute une piste audio PCM 16 bits petit-boutiste ('sowt').
 				 * @param sampleRate Fréquence d'échantillonnage, en hertz (strictement positive).
 				 * @param channels Nombre de canaux entrelacés (strictement positif).
@@ -75,6 +81,7 @@ namespace nkentseu {
 				int32 AddAudioTrack(int32 sampleRate, int32 channels, const char *lang3);
 
 				/**
+				 * @fn AppendAudioPcm
 				 * @brief Ajoute des trames PCM entrelacées à une piste audio ; elles sont gardées en mémoire jusqu'à Close.
 				 * @param trackIdx Indice rendu par AddAudioTrack ; un indice hors bornes est ignoré.
 				 * @param interleaved Les échantillons, canaux entrelacés ; copiés.
@@ -83,6 +90,7 @@ namespace nkentseu {
 				void AppendAudioPcm(int32 trackIdx, const int16 *interleaved, uint32 frames);
 
 				/**
+				 * @fn AddSubtitleTrack
 				 * @brief Ajoute une piste de sous-titres texte 3GPP ('tx3g').
 				 * @param lang3 Code de langue ISO 639-2 ; nullptr donne « und ».
 				 * @return L'indice de la nouvelle piste de sous-titres.
@@ -90,6 +98,7 @@ namespace nkentseu {
 				int32 AddSubtitleTrack(const char *lang3);
 
 				/**
+				 * @fn AddSubtitle
 				 * @brief Place un sous-titre sur une piste, de startMs pendant durMs.
 				 * @param trackIdx Indice rendu par AddSubtitleTrack ; un indice hors bornes est ignoré.
 				 * @param utf8 Le texte, en UTF-8 ; copié. Un pointeur nul est ignoré.
@@ -99,6 +108,7 @@ namespace nkentseu {
 				void AddSubtitle(int32 trackIdx, const char *utf8, uint32 startMs, uint32 durMs);
 
 				/**
+				 * @fn Close
 				 * @brief Écrit l'audio et les sous-titres gardés en mémoire, puis moov et ses tables, et ferme le fichier.
 				 * @return Faux si le fichier n'était pas ouvert, ou si le SPS (au moins 4 octets) ou le PPS manque ; vrai
 				 *         sinon.
@@ -106,6 +116,7 @@ namespace nkentseu {
 				bool Close();
 
 				/**
+				 * @fn IsOpen
 				 * @brief Dit si un fichier est ouvert en écriture.
 				 * @return Vrai entre un Open réussi et Close.
 				 */
@@ -114,6 +125,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn FrameCount
 				 * @brief Donne le nombre d'échantillons vidéo écrits depuis Open.
 				 * @return Le nombre d'appels réussis à WriteSample.
 				 */
@@ -122,6 +134,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn HasParameterSets
 				 * @brief Dit si le SPS et le PPS ont été donnés.
 				 * @return Vrai si les deux sont non vides.
 				 */

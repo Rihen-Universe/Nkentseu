@@ -18,6 +18,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @enum NkVideoInputFormat
 		 * @brief La disposition des pixels donnés aux encodeurs vidéo (lignes de haut en bas).
 		 * @ingroup MediaModule
 		 */

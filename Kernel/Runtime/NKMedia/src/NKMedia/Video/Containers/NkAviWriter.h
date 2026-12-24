@@ -22,6 +22,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @fn NkFourCC
 		 * @brief Empaquette quatre caractères ASCII en un FourCC, petit-boutiste ('M','J','P','G' donne 'GPJM' en mémoire).
 		 * @param a Premier caractère (octet de poids faible).
 		 * @param b Deuxième caractère.
@@ -37,12 +38,14 @@ namespace nkentseu {
 		constexpr uint32 kAviCompressionRGB = 0;						 // BI_RGB (BGR brut, bas-en-haut)
 
 		/**
+		 * @fn NkAviCompressionMJPG
 		 * @brief Donne la valeur biCompression de MJPEG (le FourCC 'MJPG').
 		 * @return NkFourCC('M', 'J', 'P', 'G').
 		 */
 		inline uint32 NkAviCompressionMJPG() { return NkFourCC('M', 'J', 'P', 'G'); }
 
 		/**
+		 * @struct NkAviWriter
 		 * @brief Écrit un fichier .avi : un flux vidéo d'images déjà encodées, et un flux audio PCM 16 bits facultatif.
 		 * @ingroup MediaModule
 		 * @note Un seul fil à la fois. L'ordre des données dans le fichier est l'ordre des appels.
@@ -50,6 +53,7 @@ namespace nkentseu {
 		struct NkAviWriter {
 			public:
 				/**
+				 * @fn SetAudio
 				 * @brief Déclare un second flux, audio PCM 16 bits (WAVE_FORMAT_PCM, blocs '01wb').
 				 * @param sampleRate Fréquence d'échantillonnage, en hertz ; 0 pour aucun audio.
 				 * @param channels Nombre de canaux entrelacés ; 0 pour aucun audio.
@@ -58,6 +62,7 @@ namespace nkentseu {
 				void SetAudio(int32 sampleRate, int32 channels);
 
 				/**
+				 * @fn Open
 				 * @brief Ouvre (ou crée) le fichier et écrit l'en-tête AVI.
 				 * @param path Chemin du fichier ; un fichier existant est vidé puis réécrit.
 				 * @param width Largeur des images, en pixels (strictement positive).
@@ -74,6 +79,7 @@ namespace nkentseu {
 						  uint32 fourccHandler, uint32 biCompression, int32 bitCount);
 
 				/**
+				 * @fn WriteFrame
 				 * @brief Écrit une image déjà encodée, dans un bloc '00dc' (compressé) ou '00db' (brut DIB).
 				 * @param data Les octets de l'image ; l'appelant garde la mémoire.
 				 * @param size Nombre d'octets de data.
@@ -83,6 +89,7 @@ namespace nkentseu {
 				bool WriteFrame(const uint8 *data, uint32 size, bool keyframe);
 
 				/**
+				 * @fn WriteAudio
 				 * @brief Écrit un bloc audio '01wb' : PCM 16 bits entrelacé, octets bruts déjà petit-boutistes.
 				 * @param data Les octets PCM ; l'appelant garde la mémoire.
 				 * @param size Nombre d'octets de data.
@@ -93,12 +100,14 @@ namespace nkentseu {
 				bool WriteAudio(const uint8 *data, uint32 size);
 
 				/**
+				 * @fn Close
 				 * @brief Écrit l'index idx1, réécrit toutes les tailles de l'en-tête, puis ferme le fichier.
 				 * @return Faux si le fichier n'était pas ouvert ; vrai sinon.
 				 */
 				bool Close();
 
 				/**
+				 * @fn IsOpen
 				 * @brief Dit si un fichier est ouvert en écriture.
 				 * @return Vrai entre un Open réussi et Close.
 				 */
@@ -107,6 +116,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn FrameCount
 				 * @brief Donne le nombre d'images écrites depuis Open.
 				 * @return Le nombre d'appels réussis à WriteFrame.
 				 */

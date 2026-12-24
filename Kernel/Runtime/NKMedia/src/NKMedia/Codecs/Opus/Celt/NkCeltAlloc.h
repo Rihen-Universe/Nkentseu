@@ -21,6 +21,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkCeltAlloc
 		 * @brief L'allocation des bits de CELT entre les bandes.
 		 * @ingroup MediaModule
 		 * @note Les nombres de bits sont en huitièmes de bit (BITRES = 3).
@@ -33,6 +34,7 @@ namespace nkentseu {
 
 				// Table d'allocation par bande et par niveau de qualité (libopus).
 				/**
+				 * @fn BandAllocation
 				 * @brief La table d'allocation par niveau de qualité et par bande (libopus).
 				 * @return 11 x 21 octets, une ligne par niveau de qualité.
 				 */
@@ -43,6 +45,7 @@ namespace nkentseu {
 				// `offsets` = boosts dynalloc (peut être nullptr = 0). `cap` = plafond par bande.
 				// Renvoie la ligne `lo` retenue.
 				/**
+				 * @fn BuildInterp
 				 * @brief Choisit la ligne de qualité la plus haute qui tient dans le budget et construit les vecteurs
 				 *        d'interpolation des bandes [start, end).
 				 * @param start La première bande.
@@ -68,6 +71,7 @@ namespace nkentseu {
 				// Renvoie la somme allouée (psum ≤ total). C = canaux. (Sans les drapeaux ec skip/intensity :
 				// partie déterministe ; le split pulses/énergie fine + drapeaux = orchestration.)
 				/**
+				 * @fn InterpFine
 				 * @brief L'interpolation fine (interp_bits2pulses, 6 pas de bissection) : les bits de chaque bande
 				 *        entre bits1 et bits2, sous le budget.
 				 * @param start La première bande.
@@ -87,6 +91,7 @@ namespace nkentseu {
 										const int32 *thresh, const int32 *cap, int32 total, int32 C, int32 *bits);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Vérifie que la qualité croît avec le budget, que l'inclinaison favorise les basses bandes, et
 				 *        que l'interpolation fine reste sous le budget et croît avec lui.
 				 * @return true si tout concorde.

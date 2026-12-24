@@ -22,6 +22,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkMovWriter
 		 * @brief Écrit un .mov ou un .mp4 : une piste vidéo MJPEG, et une piste audio PCM 16 bits facultative.
 		 * @ingroup MediaModule
 		 * @note Un seul fil à la fois. Les tables (moov) s'écrivent à Close : un fichier non fermé est illisible.
@@ -29,6 +30,7 @@ namespace nkentseu {
 		struct NkMovWriter {
 			public:
 				/**
+				 * @fn Open
 				 * @brief Ouvre (ou crée) le fichier et écrit ftyp puis le début de mdat.
 				 * @param path Chemin du fichier (.mov ou .mp4) ; un fichier existant est vidé puis réécrit.
 				 * @param width Largeur des images, en pixels (strictement positive).
@@ -41,6 +43,7 @@ namespace nkentseu {
 				bool Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen);
 
 				/**
+				 * @fn SetAudio
 				 * @brief Déclare une piste audio PCM 16 bits petit-boutiste (entrée d'échantillon 'sowt').
 				 * @param sampleRate Fréquence d'échantillonnage, en hertz.
 				 * @param channels Nombre de canaux entrelacés.
@@ -49,6 +52,7 @@ namespace nkentseu {
 				void SetAudio(int32 sampleRate, int32 channels);
 
 				/**
+				 * @fn WriteFrame
 				 * @brief Écrit une image JPEG déjà encodée comme un échantillon vidéo.
 				 * @param data Les octets JPEG ; l'appelant garde la mémoire.
 				 * @param size Nombre d'octets de data.
@@ -58,6 +62,7 @@ namespace nkentseu {
 				bool WriteFrame(const uint8 *data, uint32 size, bool keyframe);
 
 				/**
+				 * @fn WriteAudio
 				 * @brief Écrit des trames PCM 16 bits entrelacées comme UN bloc audio dans mdat.
 				 * @param interleaved Les échantillons, canaux entrelacés ; l'appelant garde la mémoire.
 				 * @param frames Nombre de trames (une trame = un échantillon par canal).
@@ -68,12 +73,14 @@ namespace nkentseu {
 				bool WriteAudio(const int16 *interleaved, uint32 frames);
 
 				/**
+				 * @fn Close
 				 * @brief Écrit moov et ses tables, réécrit la taille de mdat, puis ferme le fichier.
 				 * @return Faux si le fichier n'était pas ouvert ; vrai sinon.
 				 */
 				bool Close();
 
 				/**
+				 * @fn IsOpen
 				 * @brief Dit si un fichier est ouvert en écriture.
 				 * @return Vrai entre un Open réussi et Close.
 				 */
@@ -82,6 +89,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn FrameCount
 				 * @brief Donne le nombre d'images écrites depuis Open.
 				 * @return Le nombre d'échantillons vidéo enregistrés.
 				 */

@@ -21,6 +21,7 @@ namespace nkentseu {
 		namespace pdf {
 
 			/**
+			 * @struct NkPdfBlock
 			 * @brief Un bloc de texte tel que la structure le découpe, et non tel que la page le dessine : type (/S),
 			 *        profondeur dans l'arbre, page (-1 si indéterminée) et texte UTF-8.
 			 * @ingroup MediaModule
@@ -43,6 +44,7 @@ namespace nkentseu {
 			// couterait 500 fois le meme travail ; on l'aplatit donc une seule fois
 			// en rangs croissants.
 			/**
+			 * @class NkPdfStructIndex
 			 * @brief La table (page, MCID) vers rang de lecture d'un document, construite une fois en aplatissant
 			 *        l'arbre de structure.
 			 * @ingroup MediaModule
@@ -52,6 +54,7 @@ namespace nkentseu {
 			class NkPdfStructIndex {
 				public:
 					/**
+					 * @fn Build
 					 * @brief Construit l'index à partir de /StructTreeRoot et de son /K ; vide d'abord l'index précédent.
 					 * @param doc Le document, déjà ouvert.
 					 * @return Faux si le catalogue n'a pas de /StructTreeRoot, si la racine n'a pas de /K, ou si aucun
@@ -60,12 +63,14 @@ namespace nkentseu {
 					bool Build(const NkPdfDoc &doc);
 
 					/**
+					 * @fn IsValid
 					 * @brief Dit si l'index contient au moins une entrée.
 					 * @return Vrai après un Construire réussi.
 					 */
 					bool IsValid() const { return mEntries.Size() > 0; }
 
 					/**
+					 * @fn Rank
 					 * @brief Le rang de lecture d'un contenu marqué.
 					 * @param page Indice de la page, à partir de 0 ; une entrée sans page connue vaut pour toutes.
 					 * @param mcid Le MCID du contenu.
@@ -75,6 +80,7 @@ namespace nkentseu {
 					int32 Rank(int32 page, int32 mcid) const;
 
 					/**
+					 * @fn Type
 					 * @brief Le type de structure (/S) d'un contenu marqué.
 					 * @param page Indice de la page, à partir de 0.
 					 * @param mcid Le MCID du contenu.
@@ -83,6 +89,7 @@ namespace nkentseu {
 					NkString Type(int32 page, int32 mcid) const;
 
 					/**
+					 * @fn Size
 					 * @brief Le nombre d'entrées de l'index.
 					 * @return Le nombre de contenus marqués relevés dans l'arbre.
 					 */
@@ -129,6 +136,7 @@ namespace nkentseu {
 			// demande (l'arene se remplit paresseusement). Le forcer par un
 			// const_cast masquerait ce fait a l'appelant.
 			/**
+			 * @fn NkPdfPartOutsideStructure
 			 * @brief La part du texte d'un document qui n'est rattachée à aucun nœud de l'arbre ; chaque page est rendue
 			 *        à 72 ppp pour en relever le texte.
 			 * @param doc Le document ; non constant parce que rendre une page charge des objets à la demande.
@@ -159,6 +167,7 @@ namespace nkentseu {
 			// A LA FIN, jamais jetes : perdre du texte serait pire que le mal qu'on
 			// soigne.
 			/**
+			 * @fn NkPdfAssemblerParStructure
 			 * @brief Assemble les morceaux de texte d'une page en blocs, un par MCID, rangés dans l'ordre de la structure.
 			 * @param index L'index du document.
 			 * @param page Indice de la page, à partir de 0.

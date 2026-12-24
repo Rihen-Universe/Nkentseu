@@ -32,6 +32,7 @@ namespace nkentseu {
 
 
 	/**
+	 * @struct ZipEntry
 	 * @brief Une entrée du catalogue central d'un ZIP : nom, méthode (0 stocké, 8 DEFLATE), position de l'en-tête
 	 *        local, tailles compressée et décompressée.
 	 * @ingroup MediaModule
@@ -45,12 +46,14 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn Read16
 	 * @brief Lit un entier de 16 bits petit-boutiste.
 	 * @param p Les deux octets ; l'appelant garantit qu'ils sont lisibles.
 	 * @return La valeur.
 	 */
 	inline uint16 Read16(const uint8 *p) { return (uint16)(p[0] | (p[1] << 8)); }
 	/**
+	 * @fn Read32
 	 * @brief Lit un entier de 32 bits petit-boutiste.
 	 * @param p Les quatre octets ; l'appelant garantit qu'ils sont lisibles.
 	 * @return La valeur.
@@ -65,6 +68,7 @@ namespace nkentseu {
 	// commentaire de longueur libre peut le suivre.
 	// -------------------------------------------------------------------------
 	/**
+	 * @fn ReadZipCatalog
 	 * @brief Lit le catalogue central d'un ZIP, en partant de sa fin (« end of central directory »), cherchée
 	 *        à reculons sur les 66 000 derniers octets parce qu'un commentaire de longueur libre peut la suivre.
 	 * @param zip Les octets de l'archive entière.
@@ -119,6 +123,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn ExtractEntry
 	 * @brief Extrait le contenu d'une entrée, stockée ou compressée en DEFLATE.
 	 * @param zip Les octets de l'archive entière.
 	 * @param size Leur nombre.
@@ -174,6 +179,7 @@ namespace nkentseu {
 	// unique, incitable et mal classé.
 	// -------------------------------------------------------------------------
 	/**
+	 * @fn SameWord
 	 * @brief Dit si le texte en p commence par mot, sans tenir compte de la casse de p.
 	 * @param p Le texte à comparer.
 	 * @param remaining Le nombre d'octets lisibles à partir de p.
@@ -195,6 +201,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn XhtmlToText
 	 * @brief Retire le balisage d'une page XHTML ou HTML et en garde le texte, paragraphes séparés par une ligne vide.
 	 * @param html Le code de la page.
 	 * @return Le texte : les balises de bloc (p, br, div, h1 à h4, li) deviennent une ligne vide, le contenu de script,
@@ -289,6 +296,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn IsReadablePage
 	 * @brief Dit si une entrée d'archive est une page à lire, d'après son extension.
 	 * @param name Le nom de l'entrée.
 	 * @return Vrai pour .xhtml, .html ou .htm, casse ignorée ; faux sinon.
@@ -312,6 +320,7 @@ namespace nkentseu {
 	// aucun est presque toujours un fichier protégé (DRM) et doit le dire.
 	// -------------------------------------------------------------------------
 	/**
+	 * @fn ReadEpub
 	 * @brief Lit un livre EPUB et rend son texte, pages à la suite, dans l'ordre du catalogue de l'archive.
 	 * @param path Chemin du fichier EPUB.
 	 * @param nbPages Reçoit le nombre de pages retenues (remis à 0 à l'entrée) ; 0 pour un EPUB lisible signale

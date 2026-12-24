@@ -20,6 +20,7 @@ namespace nkentseu {
 		namespace pdf {
 
 			/**
+			 * @fn NkPdfGlyphNameToText
 			 * @brief Le texte UTF-8 d'un glyphe désigné par son nom : liste d'Adobe et noms algorithmiques uniXXXX et
 			 *        uXXXX.
 			 * @param name Le nom, sans la barre oblique ; pas forcément terminé par un zéro.

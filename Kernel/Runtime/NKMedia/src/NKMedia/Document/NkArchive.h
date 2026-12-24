@@ -27,6 +27,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @fn ExtensionDeSource
 		 * @brief Dit si un nom de fichier porte une extension de code ou de texte utile (C, C++, C#, Java, Python, JS,
 		 *        TS, Rust, Go, Lua, shaders, Markdown, texte, configuration, scripts de construction, .jenga).
 		 * @param name Le nom ou le chemin du fichier ; la comparaison ignore la casse (.CPP vaut .cpp).
@@ -57,6 +58,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn LooksLikeText
 		 * @brief Dit si un contenu ressemble à du texte : aucun octet nul dans ses 4 096 premiers octets.
 		 * @param s Le contenu du fichier.
 		 * @return Faux si s est vide ou contient un octet nul dans ses 4 096 premiers octets ; vrai sinon.
@@ -72,6 +74,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @struct DiagArchive
 		 * @brief Pourquoi des entrées d'une archive ont été écartées par ReadArchive, cause par cause.
 		 * @ingroup MediaModule
 		 * @note Sans cette ventilation, « 6 écartés » ne dit pas si l'archive contient autre chose que du code ou si la
@@ -88,6 +91,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn ReadArchive
 		 * @brief Lit une archive ZIP et rend, à la suite, le contenu de ses fichiers de code et de texte, chacun précédé
 		 *        d'une ligne « [fichier] chemin ».
 		 * @param path Chemin de l'archive sur le disque.

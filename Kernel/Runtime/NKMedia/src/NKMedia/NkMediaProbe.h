@@ -27,6 +27,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @enum NkMediaContainer
 		 * @brief Le format de conteneur d'un fichier multimédia, reconnu par ses premiers octets.
 		 * @ingroup MediaModule
 		 */
@@ -41,12 +42,14 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkMediaTrackType
 		 * @brief La nature d'une piste : audio, vidéo, ou inconnue.
 		 * @ingroup MediaModule
 		 */
 		enum class NkMediaTrackType { NK_MediaTrackType_Unknown, NK_MediaTrackType_Audio, NK_MediaTrackType_Video };
 
 		/**
+		 * @struct NkMediaTrack
 		 * @brief Une piste (audio ou vidéo) telle que l'en-tête du conteneur la décrit : codec et paramètres.
 		 * @ingroup MediaModule
 		 * @note Les champs audio (sampleRate, channels) et vidéo (width, height) restent à 0 quand ils ne s'appliquent
@@ -70,6 +73,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkMediaInfo
 		 * @brief Ce que NkMediaProbe a trouvé dans un fichier : son conteneur et ses pistes.
 		 * @ingroup MediaModule
 		 */
@@ -78,18 +82,21 @@ namespace nkentseu {
 				NkVector<NkMediaTrack> tracks;
 
 				/**
+				 * @fn ContainerName
 				 * @brief Donne le nom lisible du conteneur (« MP4 », « WebM », ...).
 				 * @return Une chaîne constante, statique : l'appelant ne la libère pas.
 				 */
 				const char *ContainerName() const;
 
 				/**
+				 * @fn FirstAudio
 				 * @brief Cherche la première piste audio.
 				 * @return Un pointeur dans tracks, valable tant que tracks ne change pas ; nullptr s'il n'y en a aucune.
 				 */
 				const NkMediaTrack *FirstAudio() const;
 
 				/**
+				 * @fn FirstVideo
 				 * @brief Cherche la première piste vidéo.
 				 * @return Un pointeur dans tracks, valable tant que tracks ne change pas ; nullptr s'il n'y en a aucune.
 				 */
@@ -97,12 +104,14 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkMediaProbe
 		 * @brief Reconnaît le conteneur d'un fichier multimédia et en décrit les pistes (fonctions statiques).
 		 * @ingroup MediaModule
 		 */
 		struct NkMediaProbe {
 			public:
 				/**
+				 * @fn Probe
 				 * @brief Analyse un contenu déjà en mémoire : conteneur, puis pistes.
 				 * @param data Les octets du fichier ; l'en-tête suffit, le fichier entier donne plus de pistes.
 				 * @param size Nombre d'octets de data.
@@ -113,6 +122,7 @@ namespace nkentseu {
 				static bool Probe(const uint8 *data, usize size, NkMediaInfo &out);
 
 				/**
+				 * @fn ProbeFile
 				 * @brief Lit un fichier en entier (NKFileSystem), puis l'analyse comme Probe.
 				 * @param path Chemin du fichier.
 				 * @param out Reçoit le conteneur et les pistes.
@@ -121,6 +131,7 @@ namespace nkentseu {
 				static bool ProbeFile(const char *path, NkMediaInfo &out);
 
 				/**
+				 * @fn DetectContainer
 				 * @brief Reconnaît le conteneur à ses octets magiques, sans lire les pistes.
 				 * @param data Les premiers octets du fichier.
 				 * @param size Nombre d'octets de data.
@@ -129,6 +140,7 @@ namespace nkentseu {
 				static NkMediaContainer DetectContainer(const uint8 *data, usize size);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Banc du module, sans fenêtre : octets magiques des conteneurs et entiers variables EBML.
 				 * @return Vrai si tout est conforme.
 				 */

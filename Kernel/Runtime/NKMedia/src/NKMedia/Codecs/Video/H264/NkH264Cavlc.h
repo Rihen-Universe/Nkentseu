@@ -22,6 +22,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkH264Cavlc
 		 * @brief Le codage et le décodage CAVLC d'un bloc résiduel.
 		 * @ingroup MediaModule
 		 */
@@ -32,6 +33,7 @@ namespace nkentseu {
 				// `nC` = contexte (moyenne des coeffs non nuls voisins) ; nC = -1 pour le DC chroma.
 				// Renvoie total_coeff (pour la mise à jour du contexte nC des voisins).
 				/**
+				 * @fn EncodeResidual
 				 * @brief Encode un bloc résiduel.
 				 * @param bs L'écrivain de bits.
 				 * @param coef Les coefficients, dans l'ordre de balayage (zigzag).
@@ -44,6 +46,7 @@ namespace nkentseu {
 				// DÉCODE un bloc résiduel (le miroir de EncodeResidual). Remplit `coefOut[0..maxNumCoeff-1]`
 				// (ordre de balayage, mis à zéro d'abord) et renvoie total_coeff. `nC` = même contexte.
 				/**
+				 * @fn DecodeResidual
 				 * @brief Décode un bloc résiduel, le miroir de EncodeResidual.
 				 * @param bs Le lecteur de bits.
 				 * @param coefOut Mis à zéro puis rempli de maxNumCoeff coefficients, dans l'ordre de balayage.
@@ -54,6 +57,7 @@ namespace nkentseu {
 				static int32 DecodeResidual(NkH264BitReader &bs, int32 *coefOut, int32 maxNumCoeff, int32 nC);
 
 				/**
+				 * @fn SelfTest
 				 * @brief Encode des blocs connus, vérifie total_coeff, puis l'aller-retour encodage, décodage
 				 *        (blocs 4x4 et DC de chroma).
 				 * @return true si tout concorde.

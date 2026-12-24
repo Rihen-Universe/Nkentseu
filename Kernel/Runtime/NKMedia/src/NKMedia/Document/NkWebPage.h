@@ -27,6 +27,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @fn ArticleBlock
 		 * @brief Dit si un bloc de texte a l'allure d'un paragraphe d'article.
 		 * @param b Le bloc, espaces déjà resserrés.
 		 * @param minLength Longueur minimale, en octets.
@@ -57,6 +58,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn WebPageToText
 		 * @brief Rend le texte de l'article d'une page HTML, un paragraphe par bloc, séparés par une ligne vide.
 		 * @param html Le code HTML de la page ; il passe d'abord par XhtmlToText.
 		 * @param kept Reçoit le nombre de blocs gardés (remis à 0 à l'entrée).
