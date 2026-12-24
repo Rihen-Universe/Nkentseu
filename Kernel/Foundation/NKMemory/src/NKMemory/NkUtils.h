@@ -17,6 +17,7 @@
 
 /**
  * @file NkUtils.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Opérations mémoire de base : remplir, copier, déplacer, comparer, mettre à zéro, tester un alignement.
  */
 

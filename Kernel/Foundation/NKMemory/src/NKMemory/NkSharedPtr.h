@@ -19,6 +19,7 @@
 
 /**
  * @file NkSharedPtr.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Pointeur partagé à compteur de références atomique (NkSharedPtr) et pointeur faible (NkWeakPtr), avec
  *        allocateur.
  */
