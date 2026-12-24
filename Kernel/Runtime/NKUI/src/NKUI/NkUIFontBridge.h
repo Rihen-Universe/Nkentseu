@@ -4,8 +4,8 @@
  *          ou des fonctions fournies par l'application.
  * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @ingroup NKUI
- * @note    Les deux chemins et un exemple : Docs/reference/fr/NKUI/NkUIFontBridge.md (l'ancien commentaire, périmé,
- *          est gardé dans Docs/reference/fr/NKUI/archives/NkUIFontBridge_ancien_entete.txt).
+ * @note    Les deux chemins et un exemple : Docs/site/fr/nkentseu/manuel/runtime/nkui-polices.md (l'ancien
+ *          commentaire, périmé, est gardé dans Docs/exemples/Runtime/NKUI/a_compiler/NkUIFontBridge.md).
  */
 #pragma once
 

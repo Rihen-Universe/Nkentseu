@@ -6,8 +6,8 @@
  *          détails et barre d'état.
  * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @ingroup NKUI
- * @note    Les zones et les commandes au clavier et à la souris : Docs/reference/fr/NKUI/NkUIViewport3D.md (l'ancien
- *          commentaire est gardé dans Docs/reference/fr/NKUI/archives/NkUIViewport3D_ancien_entete.txt).
+ * @note    Les zones et les commandes au clavier et à la souris, et l'ancien commentaire :
+ *          Docs/site/fr/nkentseu/manuel/runtime/nkui-viewport-3d.md.
  */
 
 #include "NKUI/NkUIContext.h"

@@ -1,7 +1,15 @@
-AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-Ancien commentaire d'en-tête de Kernel/Runtime/NKUI/src/NKUI/NkUIFontBridge.h, déplacé le 24/12/2026 (refonte de la documentation).
-PÉRIMÉ : la fonction Init et les signatures de rappel citées n'existent plus ; voir ../NkUIFontBridge.md.
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
 
+# Exemples non compilés de NkUIFontBridge.h
+
+Déplacés le 24/12/2026 depuis le commentaire d'en-tête de `Kernel/Runtime/NKUI/src/NKUI/NkUIFontBridge.h` (l'architecture et deux usages). Rien ici n'est compilé, et le
+texte est en partie PÉRIMÉ (noms de fonctions et signatures qui n'existent plus, dépendances oubliées) : chaque
+fragment est à vérifier contre l'en-tête avant usage. Les compiler et les ranger avec les exemples compilés du
+module reste à faire ; `liste_de_dessin.cpp`, à côté, l'est déjà.
+
+## L'ancien commentaire, tel quel
+
+```cpp
 // -----------------------------------------------------------------------------
 // FICHIER: NkUIFontBridge.h
 // DESCRIPTION: Pont entre NKUIFont et NKFont.
@@ -38,3 +46,4 @@ PÉRIMÉ : la fonction Init et les signatures de rappel citées n'existent plus 
 //   desc.userData   = myFreeTypeLib;
 //   bridge.InitCustom(&atlas, "arial.ttf", 16.f, &desc);
 // -----------------------------------------------------------------------------
+```

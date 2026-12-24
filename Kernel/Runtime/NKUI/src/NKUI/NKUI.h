@@ -13,7 +13,7 @@
  * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @defgroup NKUI NKUI : interface graphique en mode immédiat (dépréciée au profit de NKGui)
  * @note    Présentation, dépendances et défauts connus : Kernel/Runtime/NKUI/README.md. L'ancien commentaire, avec
- *          son exemple d'usage non compilé, est gardé dans Docs/reference/fr/NKUI/archives/NKUI_ancien_entete.txt.
+ *          son exemple d'usage non compilé, est gardé dans Docs/exemples/Runtime/NKUI/a_compiler/NKUI.md.
  */
 
 // ── Session 1 — Core ─────────────────────────────────────────────────────────

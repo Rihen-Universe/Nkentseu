@@ -7,8 +7,8 @@
  * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @ingroup NKUI
  * @note    La longueur des axes (NkUIGizmoConfig::axisLength) est fixe en pixels ; le sol plein se règle par
- *          NkUIGridConfig::solid. Ancien journal des corrections :
- *          Docs/reference/fr/NKUI/archives/NkUIGizmo_ancien_entete.txt.
+ *          NkUIGridConfig::solid. Détail et ancien journal des corrections :
+ *          Docs/site/fr/nkentseu/manuel/runtime/nkui-viewport-3d.md.
  */
 
 #include "NKUI/NkUIContext.h"

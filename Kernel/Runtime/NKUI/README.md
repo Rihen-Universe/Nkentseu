@@ -17,8 +17,9 @@ doit durer (identifiants, focus, défilements, fenêtres) vit dans des magasins 
 - `Tools/` : navigateur de fichiers, gizmo de transformation, viewport 3D.
 
 L'en-tête unique est `NKUI/NKUI.h`. Chaque symbole public porte son bloc `@brief`, `@param`, `@return` ; les textes
-longs sont dans `Docs/reference/fr/NKUI/` (et les anciens commentaires d'en-tête, gardés tels quels, dans
-`Docs/reference/fr/NKUI/archives/`).
+longs sont dans le manuel du site (`Docs/site/fr/nkentseu/manuel/runtime/nkui-polices.md`, `nkui-viewport-3d.md`),
+et les exemples non compilés des anciens commentaires d'en-tête, gardés tels quels, dans
+`Docs/exemples/Runtime/NKUI/a_compiler/`.
 
 **Dépendances.** `NKPlatform`, `NKCore`, `NKMemory`, `NKMath`, `NKThreading`, `NKLogger`, `NKContainers`, `NKEvent`,
 `NKFont` (déclarées dans `NKUI.jenga`, en C++17). Le module ne compile que `src/**.cpp` : `NkUIMultiViewport.h` et

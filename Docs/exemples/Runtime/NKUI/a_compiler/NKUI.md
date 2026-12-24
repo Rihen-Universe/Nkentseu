@@ -1,8 +1,15 @@
-AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-Ancien commentaire d'en-tête de Kernel/Runtime/NKUI/src/NKUI/NKUI.h, déplacé le 24/12/2026 (refonte de la documentation).
-En partie PÉRIMÉ (par exemple NkUIFontNKFont n'est qu'un bouchon, et le module dépend de NKFont, NKEvent et d'autres) ;
-la présentation à jour est Kernel/Runtime/NKUI/README.md.
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
 
+# Exemples non compilés de NKUI.h
+
+Déplacés le 24/12/2026 depuis le commentaire d'en-tête de `Kernel/Runtime/NKUI/src/NKUI/NKUI.h` (la présentation des sessions et l'« usage complet »). Rien ici n'est compilé, et le
+texte est en partie PÉRIMÉ (noms de fonctions et signatures qui n'existent plus, dépendances oubliées) : chaque
+fragment est à vérifier contre l'en-tête avant usage. Les compiler et les ranger avec les exemples compilés du
+module reste à faire ; `liste_de_dessin.cpp`, à côté, l'est déjà.
+
+## L'ancien commentaire, tel quel
+
+```cpp
 /**
  * @File    NkUI.h
  * @Brief   Include unique NkUI — bibliothèque UI complète v1.0.
@@ -161,3 +168,4 @@ la présentation à jour est Kernel/Runtime/NKUI/README.md.
  *    -DNKUI_BUILD_DLL     Export DLL (Windows)
  *    -DNKUI_USE_DLL       Import DLL (Windows)
  */
+```
