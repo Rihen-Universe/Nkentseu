@@ -179,7 +179,7 @@ namespace nkentseu {
 				 * que le decodage source est termine, MEME S'IL RESTE DU CONTENU DEJA DECODE
 				 * dans le ring buffer (jusqu'a ~2s, le producteur decodant plus vite que le temps
 				 * reel) : ne PAS l'utiliser seul pour decider "il n'y a plus rien a entendre" (ca
-				 * coupe le son ~2s trop tot) — voir IsFinished() pour cette question-la.
+				 * coupe le son ~2s trop tot) : voir IsFinished() pour cette question-la.
 				 * @return true tant que le fil de décodage a un flux à lire.
 				 */
 				bool IsActive() const noexcept {

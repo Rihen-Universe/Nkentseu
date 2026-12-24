@@ -214,9 +214,8 @@ namespace nkentseu {
 				// ── Internal (utilise par AudioEngine) ───────────────────────
 
 				/**
-				 * @brief Process le bus : recoit les samples mixes de ses voix +
-				 *        sous-buses, applique les effets, ecrit dans outBuf.
-				 *        Appele depuis le thread audio.
+				 * @brief Applique au tampon la chaîne d'effets du bus, puis son volume effectif (prévu pour le fil
+				 *        audio, qui ne l'appelle pas encore).
 				 * @param outBuf   Tampon entrelacé, traité sur place : les effets de la chaîne, puis le volume effectif ;
 				 *                 mis à zéro si le bus est muet.
 				 * @param frames   Nombre de trames du tampon.

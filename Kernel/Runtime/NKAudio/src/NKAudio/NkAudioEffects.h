@@ -512,7 +512,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		/**
-		 * @brief Chorus — délai modulé par un LFO
+		 * @brief Chorus : délai modulé par un LFO
 		 *
 		 * Crée l'illusion de plusieurs instruments légèrement désaccordés.
 		 * Classique en synthèse polyphonique et cordes.

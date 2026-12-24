@@ -347,7 +347,7 @@ namespace nkentseu {
 		// ----------------------------------------------------------------
 
 		/**
-		 * @brief Source audio 3D (position, mouvement, cône)
+		 * @brief Source audio 3D (position, mouvement, direction ; le cône n'est pas encore appliqué)
 		 *
 		 * Paramètres spatiaux attachés à une voix.
 		 * Compatible HRTF (Head-Related Transfer Function).
@@ -705,7 +705,7 @@ namespace nkentseu {
 		 * FLAC (NkFLACCodec), Opus (NkOpusCodec).
 		 * Toutes les sorties sont normalisées en Float32 interleaved.
 		 *
-		 * @note Zéro dépendance STL — utilise NkAllocator pour les buffers.
+		 * @note Zéro dépendance STL : utilise NkAllocator pour les buffers.
 		 * @note Exemple compilé : Docs/exemples/Runtime/NKAudio/son_hors_ligne.cpp (reconnaissance du format).
 		 * @ingroup AudioCore
 		 */
@@ -1007,7 +1007,7 @@ namespace nkentseu {
 	namespace audio {
 
 		/**
-		 * @brief Mixeur audio offline et temps réel
+		 * @brief Mixeur audio hors temps réel (le temps réel passe par AudioEngine)
 		 *
 		 * Opérations de composition : mix, crossfade, normalisation,
 		 * fondu, concaténation. Toutes les opérations restituent un
@@ -1202,7 +1202,7 @@ namespace nkentseu {
 				 * Version temps réel : aucune allocation. Le buffer doit être
 				 * pré-alloué de taille @p fftSize en Float32.
 				 *
-				 * @param inputReal   Buffer d'entrée (real) — modifié en sortie
+				 * @param inputReal   Buffer d'entrée (real), modifié en sortie
 				 * @param outputMag   Magnitudes de sortie (fftSize/2+1 floats)
 				 * @param fftSize     Taille (puissance de 2)
 				 */
@@ -1264,7 +1264,7 @@ namespace nkentseu {
 	namespace audio {
 
 		/**
-		 * @brief Moteur audio AAA — Singleton thread-safe
+		 * @brief Moteur audio AAA : singleton thread-safe
 		 *
 		 * Cœur du module NKAudio. Gère le pool de voix, le mixage temps
 		 * réel, les effets, l'audio 3D (HRTF), et le streaming.

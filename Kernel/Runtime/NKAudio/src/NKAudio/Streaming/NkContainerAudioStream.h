@@ -62,7 +62,7 @@ namespace nkentseu {
 				/**
 				 * @brief Ouvre `path` (MP4/MOV/WebM...), demuxe la piste audio et prepare le
 				 * decodeur. Renvoie false si conteneur non supporte, pas de piste audio,
-				 * ou codec non gere (AAC/PCM/Opus seulement — echec propre : le caller
+				 * ou codec non gere (AAC/PCM/Opus seulement ; echec propre : le caller
 				 * peut retomber sur autre chose, ex. RAM complete pour du MP3 embarque).
 				 * @param path Chemin du fichier conteneur (chaîne C terminée par zéro).
 				 * @return true si la piste audio est prête à être lue, false sinon.
