@@ -8,6 +8,12 @@
 //   { "Inter", sInterCompressedData, sInterCompressedSize,
 //     sInterOriginalSize, NkFontKind::Vector, 0.f, "License" },
 
+/**
+ * @file Inter_data.h
+ * @brief Les octets compressés (deflate) de la police Inter (interface proportionnelle, licence OFL), lus par NkFontEmbedded.cpp seul.
+ * @ingroup NKFont
+ */
+
 #pragma once
 #ifndef NK_NKFONT_EMBEDDED_INTER_DATA_H
 #define NK_NKFONT_EMBEDDED_INTER_DATA_H

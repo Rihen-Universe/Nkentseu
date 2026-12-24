@@ -6,6 +6,12 @@
 // VERSION: 2.0.0
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkFontTypes.h
+ * @brief Les types de base de NKFont (alias nkft_, point de code, identifiant de glyphe), ses constantes et ses macros.
+ * @ingroup NKFont
+ */
+
 #pragma once
 
 #ifndef NK_NKFONT_CORE_NKFONTTYPES_H
@@ -28,26 +34,76 @@
 // Les types publics utilisent les alias nkentseu directement.
 // ============================================================
 
+/**
+ * @brief Entier non signé de 8 bits (alias de nkentseu::uint8).
+ * @ingroup NKFont
+ */
 using nkft_uint8 = nkentseu::uint8;
+/**
+ * @brief Entier non signé de 16 bits (alias de nkentseu::uint16).
+ * @ingroup NKFont
+ */
 using nkft_uint16 = nkentseu::uint16;
+/**
+ * @brief Entier non signé de 32 bits (alias de nkentseu::uint32).
+ * @ingroup NKFont
+ */
 using nkft_uint32 = nkentseu::uint32;
+/**
+ * @brief Entier non signé de 64 bits (alias de nkentseu::uint64).
+ * @ingroup NKFont
+ */
 using nkft_uint64 = nkentseu::uint64;
+/**
+ * @brief Entier signé de 8 bits (alias de nkentseu::int8).
+ * @ingroup NKFont
+ */
 using nkft_int8 = nkentseu::int8;
+/**
+ * @brief Entier signé de 16 bits (alias de nkentseu::int16).
+ * @ingroup NKFont
+ */
 using nkft_int16 = nkentseu::int16;
+/**
+ * @brief Entier signé de 32 bits (alias de nkentseu::int32).
+ * @ingroup NKFont
+ */
 using nkft_int32 = nkentseu::int32;
+/**
+ * @brief Entier signé de 64 bits (alias de nkentseu::int64).
+ * @ingroup NKFont
+ */
 using nkft_int64 = nkentseu::int64;
+/**
+ * @brief Flottant de 32 bits (alias de nkentseu::float32).
+ * @ingroup NKFont
+ */
 using nkft_float32 = nkentseu::float32;
+/**
+ * @brief Flottant de 64 bits (alias de nkentseu::float64).
+ * @ingroup NKFont
+ */
 using nkft_float64 = nkentseu::float64;
+/**
+ * @brief Booléen de NKFont (alias de nkentseu::nk_bool).
+ * @ingroup NKFont
+ */
 using nkft_bool = nkentseu::nk_bool;
+/**
+ * @brief Taille en octets (alias de nkentseu::usize).
+ * @ingroup NKFont
+ */
 using nkft_size = nkentseu::usize;
 
 /**
  * @brief Codepoint Unicode (valeur entière d'un caractère Unicode).
+ * @ingroup NKFont
  */
 using NkFontCodepoint = nkentseu::uint32;
 
 /**
  * @brief Index de glyphe dans la table interne de la fonte.
+ * @ingroup NKFont
  */
 using NkGlyphId = nkentseu::uint32;
 
@@ -55,13 +111,22 @@ using NkGlyphId = nkentseu::uint32;
 // CONSTANTES
 // ============================================================
 
-/** Valeur sentinelle pour un glyphe invalide. */
+/**
+ * @brief Valeur sentinelle pour un glyphe invalide.
+ * @ingroup NKFont
+ */
 static constexpr NkGlyphId NKFONT_INVALID_GLYPH_ID = 0xFFFFFFFFu;
 
-/** Codepoint de remplacement Unicode U+FFFD. */
+/**
+ * @brief Codepoint de remplacement Unicode U+FFFD, rendu par le décodage UTF-8 sur une suite d'octets fausse.
+ * @ingroup NKFont
+ */
 static constexpr NkFontCodepoint NKFONT_CODEPOINT_REPLACEMENT = 0x0000FFFDu;
 
-/** Codepoint maximal Unicode. */
+/**
+ * @brief Codepoint maximal Unicode (U+10FFFF).
+ * @ingroup NKFont
+ */
 static constexpr NkFontCodepoint NKFONT_CODEPOINT_MAX = 0x0010FFFFu;
 
 // ============================================================
@@ -69,21 +134,38 @@ static constexpr NkFontCodepoint NKFONT_CODEPOINT_MAX = 0x0010FFFFu;
 // ============================================================
 
 #ifndef NK_FONT_UNUSED
-/// Masque le warning "variable non utilisée".
+/**
+ * @brief Masque l'avertissement « variable non utilisée ».
+ * @param x La variable.
+ * @ingroup NKFont
+ */
 #define NK_FONT_UNUSED(x) (void)(x)
 #endif
 
 #ifndef NK_FONT_ASSERT
 #include <assert.h>
-/// Assertion personnalisée pour le module NKFont.
+/**
+ * @brief Assertion du module NKFont : assert(x), donc rien en Release (NDEBUG).
+ * @param x La condition qui doit être vraie.
+ * @note Définis NK_FONT_ASSERT avant d'inclure cet en-tête pour la remplacer.
+ * @ingroup NKFont
+ */
 #define NK_FONT_ASSERT(x) assert(x)
 #endif
 
 #ifndef NK_FONT_LIKELY
 #if defined(__GNUC__) || defined(__clang__)
-/// Indique au compilateur qu'une condition est probablement vraie.
+/**
+ * @brief Indique au compilateur qu'une condition est probablement vraie.
+ * @param x La condition.
+ * @ingroup NKFont
+ */
 #define NK_FONT_LIKELY(x) __builtin_expect(!!(x), 1)
-/// Indique au compilateur qu'une condition est probablement fausse.
+/**
+ * @brief Indique au compilateur qu'une condition est probablement fausse.
+ * @param x La condition.
+ * @ingroup NKFont
+ */
 #define NK_FONT_UNLIKELY(x) __builtin_expect(!!(x), 0)
 #else
 #define NK_FONT_LIKELY(x) (x)
@@ -97,10 +179,16 @@ static constexpr NkFontCodepoint NKFONT_CODEPOINT_MAX = 0x0010FFFFu;
 
 namespace nkentseu {
 
-	/// Rectangle entier.
+	/**
+	 * @brief Rectangle entier (alias de math::NkIntRect).
+	 * @ingroup NKFont
+	 */
 	using NkRecti = math::NkIntRect;
 
-	/// Rectangle flottant.
+	/**
+	 * @brief Rectangle flottant (alias de math::NkFloatRect).
+	 * @ingroup NKFont
+	 */
 	using NkRectf = math::NkFloatRect;
 
 } // namespace nkentseu

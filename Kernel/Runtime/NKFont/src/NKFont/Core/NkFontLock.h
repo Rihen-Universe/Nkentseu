@@ -10,12 +10,26 @@
 // tout point d'entree qui touche ces statiques prend ce verrou. Recursif : Build
 // appelle le rasteriseur. Un fil seul ne paie qu'un verrou non dispute.
 // =============================================================================
+
+/**
+ * @file NkFontLock.h
+ * @brief Le verrou unique du rasteriseur de NKFont : un seul fil à la fois dans ses tampons statiques.
+ * @ingroup NKFont
+ */
+
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"
 
 namespace nkentseu {
 	namespace nkfont {
 
+		/**
+		 * @brief Rend le verrou récursif que prend tout code qui touche les tampons statiques du rasteriseur.
+		 * @return Le même verrou à chaque appel, créé au premier appel et gardé jusqu'à la fin du programme.
+		 * @note NkFontAtlas::Build, NkMakeGlyphBitmap et NkMakeGlyphBitmapSnapped le prennent déjà : tu n'as pas
+		 *       à le prendre pour les appeler. Il est récursif, car Build appelle le rasteriseur, qui le reprend.
+		 * @ingroup NKFont
+		 */
 		inline threading::NkRecursiveMutex &NkFontLock() {
 			static threading::NkRecursiveMutex m;
 			return m;

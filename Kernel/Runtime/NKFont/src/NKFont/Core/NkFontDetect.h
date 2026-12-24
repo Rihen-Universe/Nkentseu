@@ -10,6 +10,13 @@
 //   - La taille native recommandée
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkFontDetect.h
+ * @brief NkFontDetector : reconnaître une police à pixels ou vectorielle, et en tirer les réglages de l'atlas.
+ * @note Exemple compilé : Docs/exemples/Runtime/NKFont/premier_atlas.cpp
+ * @ingroup NKFont
+ */
+
 #pragma once
 
 #ifndef NK_NKFONT_CORE_NKFONTDETECT_H
@@ -31,15 +38,22 @@ namespace nkentseu {
 
 	/**
 	 * @brief Classification du type de fonte détectée.
+	 * @ingroup NKFont
 	 */
 	enum class NkFontKind : nkft_uint8 {
-		Unknown = 0,   ///< Inconnu (non analysé).
-		Bitmap = 1,	   ///< Police bitmap (ex: ProggyClean, Terminus, Fixedsys).
-		Vector = 2,	   ///< Police vectorielle TrueType avec courbes (ex: Roboto).
-		VectorCFF = 3, ///< Police vectorielle OTF/CFF Type 2 (contours décodés via
-					   ///< l'interpréteur charstring de NkFontParser.cpp). Limitation connue :
-					   ///< callsubr/callgsubr ne sont pas exécutés (subroutines locales/globales
-					   ///< non résolues) — voir NKFont/ROADMAP.md, section « CFF — état réel ».
+		/** @brief Inconnu (non analysé). */
+		Unknown = 0,
+		/** @brief Police bitmap (ex: ProggyClean, Terminus, Fixedsys) : moins de 10 % des glyphes testés ont une courbe. */
+		Bitmap = 1,
+		/** @brief Police vectorielle TrueType avec courbes (ex: Roboto). */
+		Vector = 2,
+		/**
+		 * @brief Police vectorielle OTF/CFF Type 2.
+		 * @note L'ancienne limite (callsubr et callgsubr non exécutés) n'est plus vraie depuis le 06/10/2026 :
+		 *       NkFontCff.h lit les subroutines locales et globales. Texte d'origine : voir
+		 *       Docs/reference/fr/NKFont/NkFontDetector.md.
+		 */
+		VectorCFF = 3,
 	};
 
 	// ============================================================
@@ -50,29 +64,46 @@ namespace nkentseu {
 	 * @brief Résultat de l'analyse automatique d'une fonte.
 	 *
 	 * Contient les réglages optimaux à utiliser dans NkFontConfig.
+	 * @ingroup NKFont
 	 */
 	struct NkFontProfile {
+			/** @brief Le type reconnu ; Unknown si l'analyse n'a pas pu se faire. */
 			NkFontKind kind = NkFontKind::Unknown;
 
 			// ── Réglages recommandés ──────────────────────────────────────────────
-			nkft_int32 oversampleH = 2; ///< 1 pour bitmap, 2-3 pour vectoriel.
+			/** @brief Texels par pixel en largeur : 1 pour bitmap, 2 pour vectoriel. */
+			nkft_int32 oversampleH = 2;
+			/** @brief Texels par pixel en hauteur : 1. */
 			nkft_int32 oversampleV = 1;
-			bool pixelSnapH = false;	   ///< true pour bitmap.
-			bool useNearestFilter = false; ///< true pour bitmap pur.
+			/** @brief true pour bitmap : les glyphes se posent sur des pixels entiers. */
+			bool pixelSnapH = false;
+			/** @brief true pour bitmap pur : filtrer la texture au plus proche voisin. */
+			bool useNearestFilter = false;
 
 			// ── Taille native (surtout utile pour les bitmaps) ────────────────────
-			nkft_float32 nativeSizePx = 0.f; ///< Taille native détectée (0 = non détectée).
+			/** @brief Taille native détectée en pixels (0 = non détectée, toujours 0 pour une police vectorielle). */
+			nkft_float32 nativeSizePx = 0.f;
+			/** @brief Plus petite taille conseillée en pixels. */
 			nkft_float32 recommendedMinSizePx = 8.f;
+			/** @brief Plus grande taille conseillée en pixels (4 fois la taille native pour une bitmap). */
 			nkft_float32 recommendedMaxSizePx = 72.f;
 
 			// ── Statistiques utilisées pour la détection ──────────────────────────
+			/** @brief Nombre de caractères testés présents dans la police. */
 			nkft_int32 sampleGlyphCount = 0;
-			nkft_int32 curveGlyphCount = 0; ///< Glyphes avec au moins 1 courbe Bézier.
-			nkft_float32 curveRatio = 0.f;	///< curveGlyphCount / sampleGlyphCount.
+			/** @brief Glyphes avec au moins 1 courbe Bézier. */
+			nkft_int32 curveGlyphCount = 0;
+			/** @brief curveGlyphCount / sampleGlyphCount (0 si aucun glyphe testé). */
+			nkft_float32 curveRatio = 0.f;
 
 			// ── Capacités ─────────────────────────────────────────────────────────
-			bool isCFF = false;			   ///< true si OTF/CFF (supporté, avec limitation : voir NkFontKind::VectorCFF).
-			bool hasBitmapStrikes = false; ///< true si table EBDT/CBDT présente.
+			/** @brief true si OTF/CFF. */
+			bool isCFF = false;
+			/**
+			 * @brief Prévu pour dire qu'une table EBDT/CBDT est présente.
+			 * @note Jamais rempli à ce jour : vaut toujours false.
+			 */
+			bool hasBitmapStrikes = false;
 	};
 
 	// ============================================================
@@ -81,13 +112,9 @@ namespace nkentseu {
 
 	/**
 	 * @brief Analyse une fonte pour déterminer son type et ses réglages optimaux.
-	 *
-	 * @example
-	 * @code
-	 * NkFontProfile profile = NkFontDetector::Analyze(&faceInfo);
-	 * NkFontConfig cfg = NkFontDetector::MakeOptimalConfig(profile, 18.f);
-	 * NkFont* font = atlas.AddFontFromFile("myfont.ttf", 18.f, &cfg);
-	 * @endcode
+	 * @note Exemple compilé : Docs/exemples/Runtime/NKFont/premier_atlas.cpp (l'exemple qui était ici citait
+	 *       MakeOptimalConfig, qui n'existe pas ; il est gardé dans Docs/reference/fr/NKFont/NkFontDetector.md).
+	 * @ingroup NKFont
 	 */
 	class NkFontDetector {
 		public:
@@ -100,17 +127,28 @@ namespace nkentseu {
 			 * @param info    Face de fonte déjà initialisée via InitFontFace().
 			 * @param testCps Codepoints à tester (nullptr = jeu par défaut ASCII).
 			 * @param testCount Nombre de codepoints à tester.
+			 * @return Le profil ; un profil par défaut (Unknown) si info est nul. Une police CFF est rendue VectorCFF
+			 *         sans examen des glyphes.
+			 * @note Si aucun caractère testé n'est dans la police, le rapport de courbes vaut 0 et la police est
+			 *       classée Bitmap.
 			 */
 			static NkFontProfile Analyze(const nkfont::NkFontFaceInfo *info, const NkFontCodepoint *testCps = nullptr,
 										 nkft_int32 testCount = 0);
 
 			/**
 			 * @brief Analyse directement depuis un buffer TTF (initialise en interne).
+			 * @param data Les octets de la police ; l'appelant les garde.
+			 * @param size Taille de data en octets.
+			 * @param faceIndex Indice de la face dans une collection (TTC), 0 sinon.
+			 * @return Le profil, ou un profil par défaut (Unknown) si la police ne s'ouvre pas.
 			 */
 			static NkFontProfile AnalyzeBuffer(const nkft_uint8 *data, nkft_size size, nkft_int32 faceIndex = 0);
 
 			/**
 			 * @brief Analyse directement depuis un fichier.
+			 * @param path Chemin du fichier sur le disque (lu par fopen : pas les assets d'un APK).
+			 * @param faceIndex Indice de la face dans une collection (TTC), 0 sinon.
+			 * @return Le profil, ou un profil par défaut (Unknown) si le fichier ne se lit pas.
 			 */
 			static NkFontProfile AnalyzeFile(const char *path, nkft_int32 faceIndex = 0);
 
@@ -119,12 +157,15 @@ namespace nkentseu {
 			 *
 			 * @param profile  Profil retourné par Analyze().
 			 * @param sizePx   Taille de rendu souhaitée en pixels.
+			 * @param outConfig La configuration à régler : seuls oversampleH, oversampleV, pixelSnapH et sizePixels
+			 *                  changent (rien si nul).
 			 */
 			static void ApplyOptimalConfig(const NkFontProfile &profile, nkft_float32 sizePx, NkFontConfig *outConfig);
 
 			/**
 			 * @brief Retourne le filtre GPU recommandé pour ce profil.
 			 * @return true = NK_NEAREST, false = NK_LINEAR.
+			 * @param profile Le profil d'Analyze.
 			 */
 			static bool RecommendsNearestFilter(const NkFontProfile &profile);
 
@@ -133,6 +174,10 @@ namespace nkentseu {
 			 *
 			 * Pour les polices bitmap, snap à la taille native la plus proche.
 			 * Pour les polices vectorielles, retourne sizePx inchangé.
+			 * @param profile Le profil d'Analyze.
+			 * @param sizePx La taille voulue en pixels.
+			 * @return Pour une bitmap de taille native connue : le multiple entier de cette taille le plus proche (au
+			 *         moins une fois) ; sinon sizePx.
 			 */
 			static nkft_float32 SnapSize(const NkFontProfile &profile, nkft_float32 sizePx);
 

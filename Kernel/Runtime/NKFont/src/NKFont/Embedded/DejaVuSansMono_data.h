@@ -8,6 +8,12 @@
 //   { "DejaVuSansMono", sDejaVuSansMonoCompressedData, sDejaVuSansMonoCompressedSize,
 //     sDejaVuSansMonoOriginalSize, NkFontKind::Vector, 0.f, "License" },
 
+/**
+ * @file DejaVuSansMono_data.h
+ * @brief Les octets compressés (deflate) de la police DejaVuSansMono (monospace à large couverture Unicode, licence Bitstream Vera), lus par NkFontEmbedded.cpp seul.
+ * @ingroup NKFont
+ */
+
 #pragma once
 #ifndef NK_NKFONT_EMBEDDED_DEJAVUSANSMONO_DATA_H
 #define NK_NKFONT_EMBEDDED_DEJAVUSANSMONO_DATA_H
