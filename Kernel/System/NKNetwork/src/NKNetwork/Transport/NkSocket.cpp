@@ -139,7 +139,7 @@ namespace nkentseu {
 			usize pos = 0;
 			bool parsedOk = true;
 
-			for (int octet = 0; octet < 4 && parsedOk; ++octet) {
+			for (int byte = 0; byte < 4 && parsedOk; ++byte) {
 				if (!string::NkIsDigit(host[pos])) {
 					parsedOk = false;
 					break;
@@ -154,10 +154,10 @@ namespace nkentseu {
 					}
 					++pos;
 				}
-				octets[octet] = value;
+				octets[byte] = value;
 
 				// Séparateur '.' attendu entre les octets (pas après le dernier)
-				if (parsedOk && octet < 3) {
+				if (parsedOk && byte < 3) {
 					if (host[pos] != '.') {
 						parsedOk = false;
 						break;
@@ -1037,7 +1037,7 @@ namespace nkentseu {
 
 		namespace {
 			/// Le code d'erreur du système, remis après un Close() qui l'efface : l'appelant le lit par GetLastError().
-			void RemettreErreur(int code) noexcept {
+			void RestoreError(int code) noexcept {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				::WSASetLastError(code);
 #else
@@ -1045,9 +1045,9 @@ namespace nkentseu {
 #endif
 			}
 
-			void PoserOption(NkNativeSocketHandle prise, int niveau, int option) noexcept {
+			void SetOption(NkNativeSocketHandle socket, int niveau, int option) noexcept {
 				const int oui = 1;
-				(void)::setsockopt(prise, niveau, option, reinterpret_cast<const char *>(&oui), sizeof(oui));
+				(void)::setsockopt(socket, niveau, option, reinterpret_cast<const char *>(&oui), sizeof(oui));
 			}
 		} // namespace
 
@@ -1062,25 +1062,25 @@ namespace nkentseu {
 			}
 			mType = Type::NK_TCP;
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			PoserOption(mHandle, SOL_SOCKET, SO_EXCLUSIVEADDRUSE);
+			SetOption(mHandle, SOL_SOCKET, SO_EXCLUSIVEADDRUSE);
 #else
-			PoserOption(mHandle, SOL_SOCKET, SO_REUSEADDR);
+			SetOption(mHandle, SOL_SOCKET, SO_REUSEADDR);
 #endif
 			if (localAddr.IsIPv6()) {
-				PoserOption(mHandle, IPPROTO_IPV6, IPV6_V6ONLY);
+				SetOption(mHandle, IPPROTO_IPV6, IPV6_V6ONLY);
 			}
 			sockaddr_storage adresse = {};
-			socklen_t taille = 0;
-			localAddr.ToSockAddr(adresse, taille);
-			bool ouvert = ::bind(mHandle, reinterpret_cast<sockaddr *>(&adresse), taille) == 0;
-			ouvert = ouvert && ::listen(mHandle, static_cast<int>(backlog)) == 0;
-			ouvert = ouvert && SetNonBlocking(true) == NkNetResult::NK_NET_OK;
-			taille = sizeof(adresse);
-			ouvert = ouvert && ::getsockname(mHandle, reinterpret_cast<sockaddr *>(&adresse), &taille) == 0;
-			if (!ouvert) {
+			socklen_t size = 0;
+			localAddr.ToSockAddr(adresse, size);
+			bool opened = ::bind(mHandle, reinterpret_cast<sockaddr *>(&adresse), size) == 0;
+			opened = opened && ::listen(mHandle, static_cast<int>(backlog)) == 0;
+			opened = opened && SetNonBlocking(true) == NkNetResult::NK_NET_OK;
+			size = sizeof(adresse);
+			opened = opened && ::getsockname(mHandle, reinterpret_cast<sockaddr *>(&adresse), &size) == 0;
+			if (!opened) {
 				const int code = NkGetLastSocketError();
 				Close();
-				RemettreErreur(code);
+				RestoreError(code);
 				return NkNetResult::NK_NET_SOCKET_ERROR;
 			}
 			mLocalAddr = localAddr.IsIPv6() ? NkAddress(reinterpret_cast<const sockaddr_in6 &>(adresse))
@@ -1099,7 +1099,7 @@ namespace nkentseu {
 			}
 			mType = Type::NK_TCP;
 #if defined(__APPLE__)
-			PoserOption(mHandle, SOL_SOCKET, SO_NOSIGPIPE);
+			SetOption(mHandle, SOL_SOCKET, SO_NOSIGPIPE);
 #endif
 			NkNetResult r = SetNonBlocking(true);
 			if (r == NkNetResult::NK_NET_OK) {
@@ -1108,7 +1108,7 @@ namespace nkentseu {
 			if (r != NkNetResult::NK_NET_OK) {
 				const int code = NkGetLastSocketError();
 				Close();
-				RemettreErreur(code);
+				RestoreError(code);
 			}
 			return r;
 		}
@@ -1142,8 +1142,8 @@ namespace nkentseu {
 				return true;
 			}
 			int code = 0;
-			socklen_t taille = sizeof(code);
-			if (::getsockopt(mHandle, SOL_SOCKET, SO_ERROR, reinterpret_cast<char *>(&code), &taille) != 0) {
+			socklen_t size = sizeof(code);
+			if (::getsockopt(mHandle, SOL_SOCKET, SO_ERROR, reinterpret_cast<char *>(&code), &size) != 0) {
 				return true;
 			}
 #if defined(NKENTSEU_PLATFORM_WINDOWS)

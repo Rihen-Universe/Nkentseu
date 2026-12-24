@@ -16,7 +16,7 @@
 //
 // CE QUE LE VÉHICULE NE SAVAIT PAS FAIRE (mesuré dans le code le 16/11) :
 //   - chaque roue lance bien son rayon, mais un terrain en champ de hauteur
-//     (NK_HEIGHTFIELD3D) est lu par le rayon du monde comme SA BOÎTE ENGLOBANTE
+//     (NK_ShapeType_Heightfield_3D) est lu par le rayon du monde comme SA BOÎTE ENGLOBANTE
 //     (NkCollisionWorld.cpp, « concave non géré -> AABB ») : une route au
 //     centimètre aurait été lue plate ;
 //   - une roue y est un POINT : une fissure de 1 cm l'aurait fait tomber ;

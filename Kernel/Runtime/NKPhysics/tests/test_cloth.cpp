@@ -320,7 +320,7 @@ namespace {
 		c.params.thickness = 0.005f;
 		c.params.friction = 0.3f;
 		c.AddCollidersFromWorld(world, 0x2u); // seulement la capsule
-		CCHECK(c.colliders.Size() == 1 && c.colliders[0].type == collision::NkShapeType::NK_CAPSULE3D,
+		CCHECK(c.colliders.Size() == 1 && c.colliders[0].type == collision::NkShapeType::NK_ShapeType_Capsule_3D,
 			   "(g) une seule forme prise, la capsule (filtre de couche)");
 		c.AddCollidersFromWorld(world); // tout : + la boite du sol
 		CCHECK(c.colliders.Size() == 3, "(g) sans filtre, les deux corps (capsule x2 + boite)");

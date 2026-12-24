@@ -191,7 +191,7 @@ namespace nkentseu {
 		// EXACTEMENT la forme que la synchronisation du monde produit, donc la
 		// même fonction, pas une copie. Corps inchangé. Générale : box, capsule,
 		// cylindre, cône, sphère… tournent correctement.
-		// ⚠️ Mesuré en la déplaçant : le PLAN (NK_PLANE3D) passe par `default`,
+		// ⚠️ Mesuré en la déplaçant : le PLAN (NK_ShapeType_Plane_3D) passe par `default`,
 		// qui transforme le point mais PAS la normale (p1) ; un corps-plan tourné
 		// garde sa normale de repos. Nommé, non corrigé ici (ce déplacement est un
 		// refactor et se juge sur ce qu'il ne change pas).
@@ -210,11 +210,11 @@ namespace nkentseu {
 			using T = collision::NkShapeType;
 			collision::NkShape s = rest;
 			switch (rest.type) {
-				case T::NK_BOX3D:
+				case T::NK_ShapeType_Box_3D:
 					s.p0 = pos + q * rest.p0;
 					s.orientation = q * rest.orientation;
 					break;
-				case T::NK_BOX2D:
+				case T::NK_ShapeType_Box_2D:
 					// 2026-09-29 (Physic2D) : la boite 2D porte son angle dans `rotation`,
 					// PAS dans `orientation` -- c'est ce champ que lit NkOBB2DvsOBB2D. Sans
 					// cette ligne elle tombait dans `default` et gardait l'angle de sa
@@ -223,14 +223,14 @@ namespace nkentseu {
 					s.p0 = pos + q * rest.p0;
 					s.rotation = rest.rotation + 2.f * nkentseu::math::NkAtan2(q.z, q.w);
 					break;
-				case T::NK_CAPSULE3D:
-				case T::NK_SEGMENT2D:
-				case T::NK_CAPSULE2D:
+				case T::NK_ShapeType_Capsule_3D:
+				case T::NK_ShapeType_Segment_2D:
+				case T::NK_ShapeType_Capsule_2D:
 					s.p0 = pos + q * rest.p0;
 					s.p1 = pos + q * rest.p1;
 					break; // 2 extrémités
-				case T::NK_CYLINDER3D:
-				case T::NK_CONE3D:
+				case T::NK_ShapeType_Cylinder_3D:
+				case T::NK_ShapeType_Cone_3D:
 					s.p0 = pos + q * rest.p0;
 					s.p1 = q * rest.p1;
 					break; // p1 = axe (direction)

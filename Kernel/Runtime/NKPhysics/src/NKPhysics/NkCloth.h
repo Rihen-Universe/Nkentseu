@@ -442,7 +442,7 @@ namespace nkentseu {
 		class NkCloth {
 			public:
 				NkClothParams params;
-				NkVector<collision::NkShape> colliders; // formes MONDE : NK_SPHERE, NK_CAPSULE3D, NK_PLANE3D, NK_BOX3D (alignée) -- pose de FIN de pas
+				NkVector<collision::NkShape> colliders; // formes MONDE : NK_ShapeType_Sphere, NK_ShapeType_Capsule_3D, NK_ShapeType_Plane_3D, NK_ShapeType_Box_3D (alignée) -- pose de FIN de pas
 				// Pose de DÉBUT de pas des mêmes formes (même ordre, même taille), copiée depuis `colliders`
 				// à la fin de chaque Step. Vide ou de taille différente = colliders immobiles sur le pas.
 				NkVector<collision::NkShape> collidersPrev;
