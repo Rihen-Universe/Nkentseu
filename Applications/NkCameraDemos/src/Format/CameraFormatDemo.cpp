@@ -181,7 +181,7 @@ namespace nkentseu {
 			// Qualification ::nkentseu::NkImage obligatoire pour expliciter
 			// qu'on utilise le NkImage de NKImage (pas un eventuel namespace
 			// renderer::NkImage).
-			::nkentseu::NkImage img = ::nkentseu::NkImage::Alloc((int32)w, (int32)h, NkImagePixelFormat::NK_RGB24);
+			::nkentseu::NkImage img = ::nkentseu::NkImage::Alloc((int32)w, (int32)h, NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 			if (!img.IsValid())
 				return f;
 			const int32 stride = img.Stride();

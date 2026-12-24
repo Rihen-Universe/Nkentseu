@@ -112,11 +112,11 @@ namespace nkentseu {
 	// de destination pour composer, donc ils ne coutent rien de plus. Les autres
 	// (overlay, difference, hue...) demanderaient une passe par groupe isole ;
 	// ils sont NOMMES au decodage et rendus en « normal », jamais taus.
-	enum class NkSVGBlend : uint8 { Normal = 0, Multiply, Screen };
+	enum class NkSVGBlend : uint8 { NK_SVGBlend_Normal = 0, NK_SVGBlend_Multiply, NK_SVGBlend_Screen };
 
 	// ── Terminaisons / jointures de trait (stroke-linecap / stroke-linejoin) ──
-	enum class NkSVGLineCap : uint8 { Butt = 0, Round, Square };
-	enum class NkSVGLineJoin : uint8 { Miter = 0, Round, Bevel };
+	enum class NkSVGLineCap : uint8 { NK_SVGLineCap_Butt = 0, NK_SVGLineCap_Round, NK_SVGLineCap_Square };
+	enum class NkSVGLineJoin : uint8 { NK_SVGLineJoin_Miter = 0, NK_SVGLineJoin_Round, NK_SVGLineJoin_Bevel };
 
 	// ── Style de dessin (cumulable via cascade <g>) ───────────────────────────
 	struct NkSVGStyle {
@@ -128,10 +128,10 @@ namespace nkentseu {
 			float32 strokeOpacity = 1.f;
 			bool fillEvenOdd = false; ///< fill-rule="evenodd"
 			bool visible = true;
-			NkSVGLineCap strokeLineCap = NkSVGLineCap::Butt;	 ///< stroke-linecap
-			NkSVGLineJoin strokeLineJoin = NkSVGLineJoin::Miter; ///< stroke-linejoin
+			NkSVGLineCap strokeLineCap = NkSVGLineCap::NK_SVGLineCap_Butt;	 ///< stroke-linecap
+			NkSVGLineJoin strokeLineJoin = NkSVGLineJoin::NK_SVGLineJoin_Miter; ///< stroke-linejoin
 			float32 strokeMiterLimit = 4.f;						 ///< stroke-miterlimit
-			NkSVGBlend blend = NkSVGBlend::Normal;				 ///< mix-blend-mode
+			NkSVGBlend blend = NkSVGBlend::NK_SVGBlend_Normal;				 ///< mix-blend-mode
 
 			// ── stroke-dasharray / stroke-dashoffset ─────────────────────────
 			//    Huit longueurs suffisent : au-dela, le motif n'est plus lisible a

@@ -57,40 +57,40 @@ namespace nkentseu {
 
 	// Compressions codees sur 1 octet dans l'attribut "compression"
 	enum class EXRCompression : uint8 {
-		NONE = 0,
-		RLE = 1,
-		ZIPS = 2,  // zlib per scanline (1 line/block)
-		ZIP = 3,   // zlib par bloc de 16 scanlines
-		PIZ = 4,   // wavelet 2D Haar + Huffman canonique
-		PXR24 = 5, // lossy 24-bit float + zlib  (non supporte)
-		B44 = 6,   // lossy bloc 4x4 half        (non supporte)
-		B44A = 7,  // B44 + flat preservation    (non supporte)
-		DWAA = 8,  // DCT lossy DreamWorks       (non supporte)
-		DWAB = 9   // DWAA bloc 256 lignes       (non supporte)
+		NK_EXRCompression_None = 0,
+		NK_EXRCompression_RLE = 1,
+		NK_EXRCompression_ZIPS = 2,  // zlib per scanline (1 line/block)
+		NK_EXRCompression_ZIP = 3,   // zlib par bloc de 16 scanlines
+		NK_EXRCompression_PIZ = 4,   // wavelet 2D Haar + Huffman canonique
+		NK_EXRCompression_PXR24 = 5, // lossy 24-bit float + zlib  (non supporte)
+		NK_EXRCompression_B44 = 6,   // lossy bloc 4x4 half        (non supporte)
+		NK_EXRCompression_B44A = 7,  // B44 + flat preservation    (non supporte)
+		NK_EXRCompression_DWAA = 8,  // DCT lossy DreamWorks       (non supporte)
+		NK_EXRCompression_DWAB = 9   // DWAA bloc 256 lignes       (non supporte)
 	};
 
 	// Nombre de scanlines par bloc compresse, indexe par EXRCompression
 	static int32 LinesPerBlock(EXRCompression c) noexcept {
 		switch (c) {
-			case EXRCompression::NONE:
+			case EXRCompression::NK_EXRCompression_None:
 				return 1;
-			case EXRCompression::RLE:
+			case EXRCompression::NK_EXRCompression_RLE:
 				return 1;
-			case EXRCompression::ZIPS:
+			case EXRCompression::NK_EXRCompression_ZIPS:
 				return 1;
-			case EXRCompression::ZIP:
+			case EXRCompression::NK_EXRCompression_ZIP:
 				return 16;
-			case EXRCompression::PIZ:
+			case EXRCompression::NK_EXRCompression_PIZ:
 				return 32;
-			case EXRCompression::PXR24:
+			case EXRCompression::NK_EXRCompression_PXR24:
 				return 16;
-			case EXRCompression::B44:
+			case EXRCompression::NK_EXRCompression_B44:
 				return 32;
-			case EXRCompression::B44A:
+			case EXRCompression::NK_EXRCompression_B44A:
 				return 32;
-			case EXRCompression::DWAA:
+			case EXRCompression::NK_EXRCompression_DWAA:
 				return 32;
-			case EXRCompression::DWAB:
+			case EXRCompression::NK_EXRCompression_DWAB:
 				return 256;
 		}
 		return 1;
@@ -98,25 +98,25 @@ namespace nkentseu {
 
 	static const char *CompressionName(EXRCompression c) noexcept {
 		switch (c) {
-			case EXRCompression::NONE:
+			case EXRCompression::NK_EXRCompression_None:
 				return "NONE";
-			case EXRCompression::RLE:
+			case EXRCompression::NK_EXRCompression_RLE:
 				return "RLE";
-			case EXRCompression::ZIPS:
+			case EXRCompression::NK_EXRCompression_ZIPS:
 				return "ZIPS";
-			case EXRCompression::ZIP:
+			case EXRCompression::NK_EXRCompression_ZIP:
 				return "ZIP";
-			case EXRCompression::PIZ:
+			case EXRCompression::NK_EXRCompression_PIZ:
 				return "PIZ";
-			case EXRCompression::PXR24:
+			case EXRCompression::NK_EXRCompression_PXR24:
 				return "PXR24";
-			case EXRCompression::B44:
+			case EXRCompression::NK_EXRCompression_B44:
 				return "B44";
-			case EXRCompression::B44A:
+			case EXRCompression::NK_EXRCompression_B44A:
 				return "B44A";
-			case EXRCompression::DWAA:
+			case EXRCompression::NK_EXRCompression_DWAA:
 				return "DWAA";
-			case EXRCompression::DWAB:
+			case EXRCompression::NK_EXRCompression_DWAB:
 				return "DWAB";
 		}
 		return "UNKNOWN";
@@ -1092,7 +1092,7 @@ namespace nkentseu {
 		// 2. Parsing des attributs jusqu'a l'octet null final
 		EXRChannel chans[kMaxChannels];
 		int32 numChans = 0;
-		EXRCompression compression = EXRCompression::NONE;
+		EXRCompression compression = EXRCompression::NK_EXRCompression_None;
 		int32 xMin = 0, yMin = 0, xMax = -1, yMax = -1;
 		int32 lineOrder = 0; // 0=INCREASING_Y, 1=DECREASING_Y, 2=RANDOM_Y
 
@@ -1215,9 +1215,9 @@ namespace nkentseu {
 		}
 
 		// 4. Validation compression supportee
-		const bool zipPath = (compression == EXRCompression::ZIP || compression == EXRCompression::ZIPS);
-		const bool supported = (compression == EXRCompression::NONE || compression == EXRCompression::RLE || zipPath ||
-								compression == EXRCompression::PIZ);
+		const bool zipPath = (compression == EXRCompression::NK_EXRCompression_ZIP || compression == EXRCompression::NK_EXRCompression_ZIPS);
+		const bool supported = (compression == EXRCompression::NK_EXRCompression_None || compression == EXRCompression::NK_EXRCompression_RLE || zipPath ||
+								compression == EXRCompression::NK_EXRCompression_PIZ);
 		if (!supported) {
 			logger.Error("[EXR] Compression {0} non supportee. "
 						 "Re-encoder via : oiiotool input.exr --compression zip -o output.exr",
@@ -1267,7 +1267,7 @@ namespace nkentseu {
 		pos += usize(numBlocks) * 8;
 
 		// 8. Allocation de l'image de sortie
-		const NkImagePixelFormat outFmt = hasA ? NkImagePixelFormat::NK_RGBA128F : NkImagePixelFormat::NK_RGB96F;
+		const NkImagePixelFormat outFmt = hasA ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F : NkImagePixelFormat::NK_ImagePixelFormat_RGB96F;
 		const int32 outChannels = ChannelsOf(outFmt);
 		NkImage img = NkImage::Alloc(width, height, outFmt);
 		if (!img.IsValid()) {
@@ -1310,17 +1310,17 @@ namespace nkentseu {
 
 			bool ok = false;
 			switch (compression) {
-				case EXRCompression::NONE:
+				case EXRCompression::NK_EXRCompression_None:
 					ok = DecompressNONE(blk + 8, blkSize, scratch, blockOutSize);
 					break;
-				case EXRCompression::RLE:
+				case EXRCompression::NK_EXRCompression_RLE:
 					ok = DecompressRLE(blk + 8, blkSize, scratch, blockOutSize);
 					break;
-				case EXRCompression::ZIP:
-				case EXRCompression::ZIPS:
+				case EXRCompression::NK_EXRCompression_ZIP:
+				case EXRCompression::NK_EXRCompression_ZIPS:
 					ok = DecompressZIP(blk + 8, blkSize, scratch, blockOutSize);
 					break;
-				case EXRCompression::PIZ:
+				case EXRCompression::NK_EXRCompression_PIZ:
 					// PIZ a besoin du contexte (chans, width, linesInBlock) que
 					// l'on publie en TLS pour eviter une signature elargie.
 					gPizChans = chans;
@@ -1424,10 +1424,10 @@ namespace nkentseu {
 
 		auto getPix = [&](int32 x, int32 y, float &r, float &g, float &b, float &a) {
 			const uint8 *row = img.RowPtr(y);
-			if (fmt == NkImagePixelFormat::NK_RGB96F) {
+			if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F) {
 				const float *p = reinterpret_cast<const float *>(row) + (usize)x * 3;
 				r = p[0]; g = p[1]; b = p[2]; a = 1.0f;
-			} else if (fmt == NkImagePixelFormat::NK_RGBA128F) {
+			} else if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F) {
 				const float *p = reinterpret_cast<const float *>(row) + (usize)x * 4;
 				r = p[0]; g = p[1]; b = p[2]; a = p[3];
 			} else {

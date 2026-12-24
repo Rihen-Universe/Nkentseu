@@ -575,7 +575,7 @@ namespace nkentseu {
 				NkVector<uint32> argb;
 				if (!ReadStream(lb, w, h, argb))
 					return NkImage();
-				NkImage img = NkImage::Alloc(w, h, alpha ? NkImagePixelFormat::NK_RGBA32 : NkImagePixelFormat::NK_RGB24);
+				NkImage img = NkImage::Alloc(w, h, alpha ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 				if (!img.IsValid())
 					return NkImage();
 				const uint32 *src = argb.Data();
@@ -700,7 +700,7 @@ namespace nkentseu {
 				if (alph && !ReadTransparency(alph, sizeAlph, w, h, plan))
 					return NkImage();
 				const int32 channels = alph ? 4 : 3;
-				NkImage img = NkImage::Alloc(w, h, alph ? NkImagePixelFormat::NK_RGBA32 : NkImagePixelFormat::NK_RGB24);
+				NkImage img = NkImage::Alloc(w, h, alph ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 				if (!img.IsValid())
 					return NkImage();
 				const int32 chromaRows = (h + 1) >> 1;

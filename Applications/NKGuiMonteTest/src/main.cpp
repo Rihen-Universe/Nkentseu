@@ -485,7 +485,7 @@ static const char *g_pngDir = nullptr;
 // NkAlloc : il se libere par `nkentseu::memory::NkFree`, jamais par free() --
 // c'est un `c0000374` connu du depot.
 static bool EcrirePng(const NkGuiDrawListRaster &r, const char *chemin) {
-	NkImage img = NkImage::Alloc(r.Largeur(), r.Hauteur(), NkImagePixelFormat::NK_RGBA32);
+	NkImage img = NkImage::Alloc(r.Largeur(), r.Hauteur(), NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 	if (!img.Pixels())
 		return false;
 	const uint8 *src = r.Pixels();

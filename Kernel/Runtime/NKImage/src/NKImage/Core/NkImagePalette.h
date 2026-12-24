@@ -34,8 +34,8 @@ namespace nkentseu {
 
 	/// Axe de projection pour Spans.
 	enum class NkImageAxis : uint8 {
-		NK_ROWS,   ///< bandes de lignes (découpe en hauteur)
-		NK_COLUMNS ///< bandes de colonnes (découpe en largeur)
+		NK_ImageAxis_Rows,   ///< bandes de lignes (découpe en hauteur)
+		NK_ImageAxis_Columns ///< bandes de colonnes (découpe en largeur)
 	};
 
 	class NKENTSEU_IMAGE_API NkImagePalette {
@@ -75,7 +75,7 @@ namespace nkentseu {
 
 			/**
 			 * Bandes occupées. Un pixel est « occupé » s'il est opaque (alpha >= 128)
-			 * et plus loin que `tolerance` du fond. Chaque ligne (axe NK_ROWS) ou
+			 * et plus loin que `tolerance` du fond. Chaque ligne (axe NK_ImageAxis_Rows) ou
 			 * colonne est occupée si elle contient un pixel occupé dans `zone`
 			 * (image entière si nullptr). Des lignes occupées consécutives forment une
 			 * bande ; deux bandes séparées par moins de `gapMin` lignes vides sont

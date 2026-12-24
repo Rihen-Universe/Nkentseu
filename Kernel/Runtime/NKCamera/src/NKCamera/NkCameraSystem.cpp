@@ -467,7 +467,7 @@ namespace nkentseu {
 	// contente d'exister.
 	static void NkMiroirRGBA8(NkCameraFrame &frame) {
 		NkImage vue = NkImage::Wrap(frame.data.Data(), (int32)frame.width, (int32)frame.height,
-									NkImagePixelFormat::NK_RGBA32);
+									NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (!vue.IsValid())
 			return;
 		vue.FlipHorizontal();
@@ -546,7 +546,7 @@ namespace nkentseu {
 
 		if (frame.format == NkPixelFormat::NK_PIXEL_MJPEG) {
 			// Décodage MJPEG via NkJPEGCodec (baseline DCT JFIF/Exif).
-			// Sortie codec : NK_RGB24 ou NK_GRAY8 — on convertit en RGBA8 ici.
+			// Sortie codec : NK_ImagePixelFormat_RGB24 ou NK_ImagePixelFormat_Gray8 — on convertit en RGBA8 ici.
 			NkImage img = NkJPEGCodec::Decode(frame.data.Data(), (usize)frame.data.Size());
 			if (!img.IsValid())
 				return false;
@@ -726,7 +726,7 @@ namespace nkentseu {
 		// qui détecte le format depuis l'extension (.png / .jpg / .bmp / .tga
 		// / .qoi / .gif / .ppm / .webp).
 		NkImage img = NkImage::Wrap(const_cast<uint8 *>(copy.data.Data()), (int32)copy.width, (int32)copy.height,
-									NkImagePixelFormat::NK_RGBA32, (int32)copy.stride);
+									NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, (int32)copy.stride);
 		if (!img.IsValid())
 			return false;
 

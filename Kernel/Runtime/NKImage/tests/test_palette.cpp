@@ -1,12 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_palette.cpp — banc de NK_AREA et de NkImagePalette (images synthetiques).
+// test_palette.cpp — banc de NK_ResizeFilter_Area et de NkImagePalette (images synthetiques).
 //
 // PRE-ENREGISTREMENT :
 //   (a1) 4x2 : moitie gauche rouge opaque, moitie droite blanc TRANSPARENT ; reduite
-//        en 1x1 par NK_AREA : le rouge reste rouge (g = 0, pas de halo blanc) et
+//        en 1x1 par NK_ResizeFilter_Area : le rouge reste rouge (g = 0, pas de halo blanc) et
 //        l'alpha vaut ~128
-//   (a2) une image unie reduite par NK_AREA garde sa couleur
+//   (a2) une image unie reduite par NK_ResizeFilter_Area garde sa couleur
 //   (p1) EstimateBg : fond blanc, un bloc sombre touche un coin : la mediane rend blanc
 //   (p2) Quantize k = 3 sur trois plages de couleurs : 3 centres, chaque pixel de
 //        sortie est l'un d'eux, et deux appels de meme graine rendent la meme palette
@@ -31,7 +31,7 @@ using namespace nkentseu::math;
 namespace {
 
 	NkImage Background(int32 w, int32 h, uint8 r, uint8 g, uint8 b, uint8 a = 255) {
-		NkImage im = NkImage::Create(static_cast<uint32>(w), static_cast<uint32>(h), NkImagePixelFormat::NK_RGBA32, 0u);
+		NkImage im = NkImage::Create(static_cast<uint32>(w), static_cast<uint32>(h), NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, 0u);
 		for (int32 y = 0; y < h; ++y) {
 			uint8 *p = im.RowPtr(y);
 			for (int32 x = 0; x < w; ++x) {
@@ -61,7 +61,7 @@ namespace {
 TEST_CASE(NKImageArea, A1_AlphaWeighted) {
 	NkImage im = Background(4, 2, 255, 255, 255, 0);
 	Rect(im, 0, 0, 2, 2, 255, 0, 0);
-	NkImage p = im.Resize(1, 1, NkResizeFilter::NK_AREA);
+	NkImage p = im.Resize(1, 1, NkResizeFilter::NK_ResizeFilter_Area);
 	ASSERT_TRUE(p.IsValid());
 	const uint8 *q = p.RowPtr(0);
 	ASSERT_EQUAL(255, static_cast<int>(q[0]));
@@ -72,7 +72,7 @@ TEST_CASE(NKImageArea, A1_AlphaWeighted) {
 
 TEST_CASE(NKImageArea, A2_UniformStaysUniform) {
 	NkImage im = Background(8, 8, 10, 120, 200);
-	NkImage p = im.Resize(2, 2, NkResizeFilter::NK_AREA);
+	NkImage p = im.Resize(2, 2, NkResizeFilter::NK_ResizeFilter_Area);
 	ASSERT_TRUE(p.IsValid());
 	const uint8 *q = p.RowPtr(1);
 	ASSERT_EQUAL(10, static_cast<int>(q[4]));
@@ -145,22 +145,22 @@ TEST_CASE(NKImagePalette, P4_OccupiedBands) {
 	NkVector<NkImageSpan> s;
 	const NkColor white(255, 255, 255, 255);
 
-	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ROWS, s, 1, 1);
+	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ImageAxis_Rows, s, 1, 1);
 	ASSERT_EQUAL(3, static_cast<int>(s.Size()));
 	ASSERT_EQUAL(4, s[0].start);
 	ASSERT_EQUAL(12, s[0].end);
 	ASSERT_EQUAL(18, s[1].start);
 	ASSERT_EQUAL(30, s[1].end);
 
-	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ROWS, s, 7, 1); // ecart 6 < 7 : fusion ; ecart 7 : non
+	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ImageAxis_Rows, s, 7, 1); // ecart 6 < 7 : fusion ; ecart 7 : non
 	ASSERT_EQUAL(2, static_cast<int>(s.Size()));
 	ASSERT_EQUAL(4, s[0].start);
 	ASSERT_EQUAL(30, s[0].end);
 
-	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ROWS, s, 1, 5); // sizeMin 5 ecarte la bande de 2 lignes
+	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ImageAxis_Rows, s, 1, 5); // sizeMin 5 ecarte la bande de 2 lignes
 	ASSERT_EQUAL(2, static_cast<int>(s.Size()));
 
-	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_COLUMNS, s, 1, 1);
+	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ImageAxis_Columns, s, 1, 1);
 	ASSERT_EQUAL(1, static_cast<int>(s.Size())); // colonnes 2..24 d'un seul tenant
 	ASSERT_EQUAL(2, s[0].start);
 	ASSERT_EQUAL(25, s[0].end);

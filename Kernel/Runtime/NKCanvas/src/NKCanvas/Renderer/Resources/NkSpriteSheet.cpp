@@ -89,18 +89,18 @@ namespace nkentseu {
 				return 0;
 			}
 			NkVector<NkImageSpan> bandes;
-			NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_ROWS, bandes, ecartMin, tailleMin);
+			NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_ImageAxis_Rows, bandes, ecartMin, tailleMin);
 			for (usize b = 0; b < bandes.Size(); ++b) {
 				const math::NkIntRect zoneBande(0, bandes[b].start, image.Width(), bandes[b].end - bandes[b].start);
 				NkVector<NkImageSpan> colonnes;
-				NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_COLUMNS, colonnes, ecartMin, tailleMin,
+				NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_ImageAxis_Columns, colonnes, ecartMin, tailleMin,
 									  &zoneBande);
 				for (usize c = 0; c < colonnes.Size(); ++c) {
 					// On resserre la hauteur sur ce qui est reellement occupe dans la colonne.
 					const math::NkIntRect zoneCase(colonnes[c].start, bandes[b].start, colonnes[c].end - colonnes[c].start,
 												   bandes[b].end - bandes[b].start);
 					NkVector<NkImageSpan> hauteurs;
-					NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_ROWS, hauteurs, 1000000, 1, &zoneCase);
+					NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_ImageAxis_Rows, hauteurs, 1000000, 1, &zoneCase);
 					int32 y0 = bandes[b].start, y1 = bandes[b].end;
 					if (hauteurs.Size() > 0) {
 						y0 = hauteurs[0].start;
@@ -119,8 +119,8 @@ namespace nkentseu {
 			for (usize i = 0; i < mCases.Size(); ++i) {
 				const math::NkRect2i r = mCases[i].rect;
 				NkVector<NkImageSpan> lig, col;
-				NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_ROWS, lig, 1000000, 1, &r);
-				NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_COLUMNS, col, 1000000, 1, &r);
+				NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_ImageAxis_Rows, lig, 1000000, 1, &r);
+				NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_ImageAxis_Columns, col, 1000000, 1, &r);
 				if (lig.Size() == 0 || col.Size() == 0) {
 					continue;
 				}

@@ -111,12 +111,12 @@ namespace nkentseu {
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	enum class NkXMLNodeType : uint8 {
-		NK_ELEMENT = 1,
-		NK_TEXT = 3,
-		NK_CDATA = 4,
-		NK_COMMENT = 8,
-		NK_PI = 7, // Processing Instruction
-		NK_DOCUMENT = 9,
+		NK_XMLNodeType_Element = 1,
+		NK_XMLNodeType_Text = 3,
+		NK_XMLNodeType_CDATA = 4,
+		NK_XMLNodeType_Comment = 8,
+		NK_XMLNodeType_PI = 7, // Processing Instruction
+		NK_XMLNodeType_Document = 9,
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────────
@@ -137,7 +137,7 @@ namespace nkentseu {
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	struct NKENTSEU_IMAGE_API NkXMLNode {
-			NkXMLNodeType type = NkXMLNodeType::NK_ELEMENT;
+			NkXMLNodeType type = NkXMLNodeType::NK_XMLNodeType_Element;
 			const char *tagName = nullptr; // nom de l'élément (ou nullptr pour texte)
 			const char *prefix = nullptr;  // préfixe namespace
 			const char *localName = nullptr;
@@ -192,7 +192,7 @@ namespace nkentseu {
 			// Premier enfant élément avec ce tag local
 			NKIMG_NODISCARD NkXMLNode *FirstChildNamed(const char *tag) const noexcept {
 				for (NkXMLNode *c = firstChild; c; c = c->nextSibling)
-					if (c->type == NkXMLNodeType::NK_ELEMENT && c->Is(tag))
+					if (c->type == NkXMLNodeType::NK_XMLNodeType_Element && c->Is(tag))
 						return c;
 				return nullptr;
 			}
@@ -200,7 +200,7 @@ namespace nkentseu {
 			// Prochain frère avec ce tag
 			NKIMG_NODISCARD NkXMLNode *NextSiblingNamed(const char *tag) const noexcept {
 				for (NkXMLNode *s = nextSibling; s; s = s->nextSibling)
-					if (s->type == NkXMLNodeType::NK_ELEMENT && s->Is(tag))
+					if (s->type == NkXMLNodeType::NK_XMLNodeType_Element && s->Is(tag))
 						return s;
 				return nullptr;
 			}
@@ -209,7 +209,7 @@ namespace nkentseu {
 			void GetTextContent(char *buf, int32 bufLen) const noexcept {
 				int32 pos = 0;
 				for (NkXMLNode *c = firstChild; c && pos < bufLen - 1; c = c->nextSibling) {
-					if (c->type == NkXMLNodeType::NK_TEXT || c->type == NkXMLNodeType::NK_CDATA) {
+					if (c->type == NkXMLNodeType::NK_XMLNodeType_Text || c->type == NkXMLNodeType::NK_XMLNodeType_CDATA) {
 						const int32 len = c->text ? (int32)NkStringView(c->text).Length() : 0;
 						const int32 rem = bufLen - 1 - pos;
 						const int32 n = len < rem ? len : rem;
@@ -311,7 +311,7 @@ namespace nkentseu {
 
 		private:
 			static NkXMLNode *FindById(NkXMLNode *node, const char *id) noexcept {
-				if (node->type == NkXMLNodeType::NK_ELEMENT) {
+				if (node->type == NkXMLNodeType::NK_XMLNodeType_Element) {
 					const char *v = node->GetAttr("id");
 					if (v && NkStringView(v) == NkStringView(id))
 						return node;
@@ -325,7 +325,7 @@ namespace nkentseu {
 			}
 
 			static void FindByTag(NkXMLNode *node, const char *tag, NkXMLNode **out, int32 &cnt, int32 max) noexcept {
-				if (node->type == NkXMLNodeType::NK_ELEMENT && node->localName &&
+				if (node->type == NkXMLNodeType::NK_XMLNodeType_Element && node->localName &&
 					(NkStringView(tag) == "*" || NkStringView(tag) == NkStringView(node->localName))) {
 					if (cnt < max)
 						out[cnt++] = node;

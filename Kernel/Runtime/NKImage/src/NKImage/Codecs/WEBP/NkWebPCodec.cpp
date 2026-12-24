@@ -471,7 +471,7 @@ namespace nkentseu {
 		const NkImage *src = &img;
 		NkImage conv;
 		if (img.Channels() != 3 && img.Channels() != 4) {
-			conv = img.Convert(NkImagePixelFormat::NK_RGBA32);
+			conv = img.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!conv.IsValid())
 				return false;
 			src = &conv;

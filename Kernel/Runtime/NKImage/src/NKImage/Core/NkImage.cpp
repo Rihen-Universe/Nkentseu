@@ -1454,8 +1454,8 @@ namespace nkentseu {
 		mWidth = 0;
 		mHeight = 0;
 		mStride = 0;
-		mFormat = NkImagePixelFormat::NK_UNKNOWN;
-		mSrcFmt = NkImageFormat::NK_UNKNOWN;
+		mFormat = NkImagePixelFormat::NK_ImagePixelFormat_Unknown;
+		mSrcFmt = NkImageFormat::NK_ImageFormat_Unknown;
 		mOwning = true;
 	}
 
@@ -1525,52 +1525,52 @@ namespace nkentseu {
 	 */
 	NkImageFormat NkImage::DetectFormat(const uint8 *data, usize size) noexcept {
 		if (size < 4)
-			return NkImageFormat::NK_UNKNOWN;
+			return NkImageFormat::NK_ImageFormat_Unknown;
 
 		// ── PNG : 89 50 4E 47 0D 0A 1A 0A ────────────────────────────────────
 		if (size >= 8 && data[0] == 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G')
-			return NkImageFormat::NK_PNG;
+			return NkImageFormat::NK_ImageFormat_PNG;
 
 		// ── JPEG : commence par FF D8 FF ──────────────────────────────────────
 		if (size >= 3 && data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF)
-			return NkImageFormat::NK_JPEG;
+			return NkImageFormat::NK_ImageFormat_JPEG;
 
 		// ── BMP : "BM" ────────────────────────────────────────────────────────
 		if (size >= 2 && data[0] == 'B' && data[1] == 'M')
-			return NkImageFormat::NK_BMP;
+			return NkImageFormat::NK_ImageFormat_BMP;
 
 		// ── QOI : "qoif" ──────────────────────────────────────────────────────
 		if (size >= 4 && data[0] == 'q' && data[1] == 'o' && data[2] == 'i' && data[3] == 'f')
-			return NkImageFormat::NK_QOI;
+			return NkImageFormat::NK_ImageFormat_QOI;
 
 		// ── GIF : "GIF8" (GIF87a ou GIF89a) ──────────────────────────────────
 		if (size >= 4 && data[0] == 'G' && data[1] == 'I' && data[2] == 'F' && data[3] == '8')
-			return NkImageFormat::NK_GIF;
+			return NkImageFormat::NK_ImageFormat_GIF;
 
 		// ── ICO/CUR : 00 00 01/02 00 ──────────────────────────────────────────
 		if (size >= 4 && data[0] == 0 && data[1] == 0 && (data[2] == 1 || data[2] == 2) && data[3] == 0)
-			return NkImageFormat::NK_ICO;
+			return NkImageFormat::NK_ImageFormat_ICO;
 
 		// ── HDR (Radiance RGBE) : commence par "#?" ───────────────────────────
 		if (size >= 10 && data[0] == '#' && data[1] == '?')
-			return NkImageFormat::NK_HDR;
+			return NkImageFormat::NK_ImageFormat_HDR;
 
 		// ── OpenEXR : magic 0x01312F76 (little-endian : 76 2F 31 01) ─────────
 		if (size >= 4 && data[0] == 0x76 && data[1] == 0x2F && data[2] == 0x31 && data[3] == 0x01)
-			return NkImageFormat::NK_EXR;
+			return NkImageFormat::NK_ImageFormat_EXR;
 
 		// ── WebP : "RIFF", la taille, puis "WEBP" ─────────────────────────────
 		if (size >= 12 && data[0] == 'R' && data[1] == 'I' && data[2] == 'F' && data[3] == 'F' && data[8] == 'W' &&
 			data[9] == 'E' && data[10] == 'B' && data[11] == 'P')
-			return NkImageFormat::NK_WEBP;
+			return NkImageFormat::NK_ImageFormat_WebP;
 
 		// ── PBM/PGM/PPM : commence par "P" suivi d'un chiffre 1..6 ────────────
 		if (size >= 2 && data[0] == 'P' && data[1] >= '1' && data[1] <= '6') {
 			if (data[1] == '1' || data[1] == '4')
-				return NkImageFormat::NK_PBM;
+				return NkImageFormat::NK_ImageFormat_PBM;
 			if (data[1] == '2' || data[1] == '5')
-				return NkImageFormat::NK_PGM;
-			return NkImageFormat::NK_PPM; // P3 ou P6
+				return NkImageFormat::NK_ImageFormat_PGM;
+			return NkImageFormat::NK_ImageFormat_PPM; // P3 ou P6
 		}
 
 		// ── TGA : détection heuristique via le champ "image type" (octet 2) ───
@@ -1581,7 +1581,7 @@ namespace nkentseu {
 		if (size >= 18) {
 			uint8 it = data[2];
 			if (it == 0 || it == 1 || it == 2 || it == 3 || it == 9 || it == 10 || it == 11)
-				return NkImageFormat::NK_TGA;
+				return NkImageFormat::NK_ImageFormat_TGA;
 		}
 
 		// ── SVG : fichier XML contenant la balise <svg ─────────────────────────
@@ -1612,18 +1612,18 @@ namespace nkentseu {
 
 			// Teste "<?xml" et "<svg" au début (après BOM/espaces)
 			if (match("<?xml", 5) || match("<svg", 4))
-				return NkImageFormat::NK_SVG;
+				return NkImageFormat::NK_ImageFormat_SVG;
 
 			// Scan plus large : l'en-tête XML peut contenir un DOCTYPE ou
 			// des commentaires avant le tag <svg.
 			for (usize i = off; i + 4 < end; ++i) {
 				if (data[i] == '<' && data[i + 1] == 's' && data[i + 2] == 'v' && data[i + 3] == 'g' &&
 					(data[i + 4] == ' ' || data[i + 4] == '\t' || data[i + 4] == '\n' || data[i + 4] == '>'))
-					return NkImageFormat::NK_SVG;
+					return NkImageFormat::NK_ImageFormat_SVG;
 			}
 		}
 
-		return NkImageFormat::NK_UNKNOWN;
+		return NkImageFormat::NK_ImageFormat_Unknown;
 	}
 
 	// =========================================================================
@@ -1645,43 +1645,43 @@ namespace nkentseu {
 
 		// Selectionne le codec selon le format de fichier
 		switch (fmt) {
-			case NkImageFormat::NK_PNG:
+			case NkImageFormat::NK_ImageFormat_PNG:
 				img = NkPNGCodec::Decode(data, size);
 				break;
-			case NkImageFormat::NK_JPEG:
+			case NkImageFormat::NK_ImageFormat_JPEG:
 				img = NkJPEGCodec::Decode(data, size);
 				break;
-			case NkImageFormat::NK_BMP:
+			case NkImageFormat::NK_ImageFormat_BMP:
 				img = NkBMPCodec::Decode(data, size);
 				break;
-			case NkImageFormat::NK_TGA:
+			case NkImageFormat::NK_ImageFormat_TGA:
 				img = NkTGACodec::Decode(data, size);
 				break;
-			case NkImageFormat::NK_HDR:
+			case NkImageFormat::NK_ImageFormat_HDR:
 				img = NkHDRCodec::Decode(data, size);
 				break;
-			case NkImageFormat::NK_EXR:
+			case NkImageFormat::NK_ImageFormat_EXR:
 				img = NkEXRCodec::Decode(data, size);
 				break;
 			// PPM/PGM/PBM : meme codec (NetPBM)
-			case NkImageFormat::NK_PPM:
-			case NkImageFormat::NK_PGM:
-			case NkImageFormat::NK_PBM:
+			case NkImageFormat::NK_ImageFormat_PPM:
+			case NkImageFormat::NK_ImageFormat_PGM:
+			case NkImageFormat::NK_ImageFormat_PBM:
 				img = NkPPMCodec::Decode(data, size);
 				break;
-			case NkImageFormat::NK_QOI:
+			case NkImageFormat::NK_ImageFormat_QOI:
 				img = NkQOICodec::Decode(data, size);
 				break;
-			case NkImageFormat::NK_GIF:
+			case NkImageFormat::NK_ImageFormat_GIF:
 				img = NkGIFCodec::Decode(data, size);
 				break;
-			case NkImageFormat::NK_ICO:
+			case NkImageFormat::NK_ImageFormat_ICO:
 				img = NkICOCodec::Decode(data, size);
 				break;
-			case NkImageFormat::NK_SVG:
+			case NkImageFormat::NK_ImageFormat_SVG:
 				img = NkSVGCodec::Decode(data, size);
 				break;
-			case NkImageFormat::NK_WEBP:
+			case NkImageFormat::NK_ImageFormat_WebP:
 				img = NkWebPCodec::Decode(data, size);
 				break;
 			default:
@@ -1693,10 +1693,10 @@ namespace nkentseu {
 
 		// Conversion de canaux si demandee et differente du decodage natif
 		if (desired > 0 && desired != img.Channels()) {
-			NkImagePixelFormat tgt = desired == 1	? NkImagePixelFormat::NK_GRAY8
-									 : desired == 2 ? NkImagePixelFormat::NK_GRAY_A16
-									 : desired == 3 ? NkImagePixelFormat::NK_RGB24
-													: NkImagePixelFormat::NK_RGBA32;
+			NkImagePixelFormat tgt = desired == 1	? NkImagePixelFormat::NK_ImagePixelFormat_Gray8
+									 : desired == 2 ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16
+									 : desired == 3 ? NkImagePixelFormat::NK_ImagePixelFormat_RGB24
+													: NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 			// L'intermediaire se detruit tout seul en sortant de la portee
 			return img.Convert(tgt);
 		}
@@ -1786,7 +1786,7 @@ namespace nkentseu {
 	bool NkImage::LoadFromMemoryImpl(const uint8 *data, usize size, int32 desiredChannels) noexcept {
 		// Detection et decodage via la voie fabrique
 		NkImageFormat fmt = DetectFormat(data, size);
-		if (fmt == NkImageFormat::NK_UNKNOWN)
+		if (fmt == NkImageFormat::NK_ImageFormat_Unknown)
 			return false;
 
 		NkImage tmp = Dispatch(data, size, desiredChannels, fmt);
@@ -1815,7 +1815,7 @@ namespace nkentseu {
 		NkImage img;
 		if (width == 0 || height == 0)
 			return img;
-		if (fmt == NkImagePixelFormat::NK_UNKNOWN)
+		if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_Unknown)
 			return img;
 
 		img = Alloc(int32(width), int32(height), fmt);
@@ -1840,30 +1840,30 @@ namespace nkentseu {
 			for (int32 x = 0; x < img.mWidth; ++x) {
 				uint8 *p = row + x * bpp;
 				switch (fmt) {
-					case NkImagePixelFormat::NK_GRAY8:
+					case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
 						// Luminance perceptuelle (pas de canal alpha)
 						p[0] = nkY(cr, cg, cb);
 						break;
 
-					case NkImagePixelFormat::NK_GRAY_A16:
+					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
 						p[0] = nkY(cr, cg, cb);
 						p[1] = ca;
 						break;
 
-					case NkImagePixelFormat::NK_RGB24:
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGB24:
 						p[0] = cr;
 						p[1] = cg;
 						p[2] = cb;
 						break;
 
-					case NkImagePixelFormat::NK_RGBA32:
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGBA32:
 						p[0] = cr;
 						p[1] = cg;
 						p[2] = cb;
 						p[3] = ca;
 						break;
 
-					case NkImagePixelFormat::NK_RGB96F: {
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGB96F: {
 						// Encode la couleur en flottant normalisé [0.0, 1.0]
 						// L'alpha est ignoré (format sans canal alpha)
 						float *fp = reinterpret_cast<float *>(p);
@@ -1872,7 +1872,7 @@ namespace nkentseu {
 						fp[2] = cb / 255.0f;
 						break;
 					}
-					case NkImagePixelFormat::NK_RGBA128F: {
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F: {
 						float *fp = reinterpret_cast<float *>(p);
 						fp[0] = cr / 255.0f;
 						fp[1] = cg / 255.0f;
@@ -1897,17 +1897,17 @@ namespace nkentseu {
 		NkImagePixelFormat fmt;
 		switch (desiredChannels) {
 			case 1:
-				fmt = NkImagePixelFormat::NK_GRAY8;
+				fmt = NkImagePixelFormat::NK_ImagePixelFormat_Gray8;
 				break;
 			case 2:
-				fmt = NkImagePixelFormat::NK_GRAY_A16;
+				fmt = NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16;
 				break;
 			case 3:
-				fmt = NkImagePixelFormat::NK_RGB24;
+				fmt = NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
 				break;
 			case 0: // 0 -> RGBA32 par defaut (comportement le plus sur)
 			case 4:
-				fmt = NkImagePixelFormat::NK_RGBA32;
+				fmt = NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 				break;
 			default:
 				return NkImage(); // valeur invalide -> echec explicite
@@ -2335,7 +2335,7 @@ namespace nkentseu {
 		NkImage dst;
 		if (!IsValid())
 			return dst;
-		if (fmt == NkImagePixelFormat::NK_UNKNOWN)
+		if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_Unknown)
 			return dst;
 
 		// Meme format -> clone direct, plus rapide que passer par Convert()
@@ -2504,7 +2504,7 @@ namespace nkentseu {
 	 * Formule entière avec arrondi à mi-chemin : (c * a + 127) / 255.
 	 */
 	void NkImage::PremultiplyAlpha() noexcept {
-		if (!IsValid() || mFormat != NkImagePixelFormat::NK_RGBA32)
+		if (!IsValid() || mFormat != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
 			return;
 
 		for (int32 y = 0; y < mHeight; ++y) {
@@ -2766,7 +2766,7 @@ namespace nkentseu {
 	 * @param srcRegion  Région à lire dans src (NkIntRect). Vide = image entière.
 	 * @param dstRegion  Région à écrire dans *this (NkIntRect). Vide = *this entier.
 	 * @param filter     Filtre d'interpolation pour le scaling
-	 *                   (NK_NEAREST ou NK_BILINEAR, défaut NK_BILINEAR).
+	 *                   (NK_ResizeFilter_Nearest ou NK_ResizeFilter_Bilinear, défaut NK_ResizeFilter_Bilinear).
 	 * @return true si l'opération a réussi.
 	 */
 	bool NkImage::BlitRegion(const NkImage &src, const math::NkIntRect &srcRegion, const math::NkIntRect &dstRegion,
@@ -2848,7 +2848,7 @@ namespace nkentseu {
 		const float32 scaleX = float32(sW) / float32(dW);
 		const float32 scaleY = float32(sH) / float32(dH);
 
-		if (filter == NkResizeFilter::NK_AREA && !IsHDR()) {
+		if (filter == NkResizeFilter::NK_ResizeFilter_Area && !IsHDR()) {
 			// ── Moyenne par cellule (« area averaging »), pondérée par l'alpha ────
 			//
 			// Principe. Réduire une image, c'est remplacer chaque cellule de
@@ -2918,10 +2918,10 @@ namespace nkentseu {
 			return true;
 		}
 
-		if (filter == NkResizeFilter::NK_LANCZOS3 && !IsHDR() && bpp == Channels() && bpp <= 4) {
+		if (filter == NkResizeFilter::NK_ResizeFilter_Lanczos3 && !IsHDR() && bpp == Channels() && bpp <= 4) {
 			// ── Lanczos-3, separable (27/11/2026, ludo-25 pour NKORA) ─────────────
 			//
-			// Avant : NK_LANCZOS3 tombait sur le bilineaire (4 voisins, « pas encore
+			// Avant : NK_ResizeFilter_Lanczos3 tombait sur le bilineaire (4 voisins, « pas encore
 			// implemente ») : en reduction au-dela de 2 il saute des pixels (crenelage),
 			// et NKORA, qui met les boutons de sa direction artistique a la taille de
 			// l'ecran, en sortait des bords qui s'ecartaient de la source.
@@ -2933,7 +2933,7 @@ namespace nkentseu {
 			// normalisee des pixels sources sous son noyau, centre en (d + 0.5) x scale.
 			// C'est la convention de Pillow (Image.LANCZOS), la reference du banc.
 			//
-			// Alpha : comme Pillow et comme NK_AREA, la couleur est filtree
+			// Alpha : comme Pillow et comme NK_ResizeFilter_Area, la couleur est filtree
 			// PREMULTIPLIEE (c x a), puis divisee par l'alpha filtre : un bord
 			// transparent ne deteint pas sa couleur arbitraire sur le bord opaque.
 			// Deux passes en flottants (horizontale puis verticale), arrondi a la fin.
@@ -3076,7 +3076,7 @@ namespace nkentseu {
 			return ok;
 		}
 
-		if (filter == NkResizeFilter::NK_NEAREST) {
+		if (filter == NkResizeFilter::NK_ResizeFilter_Nearest) {
 			// ── Plus proche voisin ────────────────────────────────────────────────
 			for (int32 dy = 0; dy < dH; ++dy) {
 				// Coordonnée source Y : arrondi au pixel le plus proche
@@ -3094,9 +3094,9 @@ namespace nkentseu {
 			}
 
 		} else {
-			// ── Bilinéaire (défaut pour NK_BILINEAR, NK_BICUBIC, NK_LANCZOS3) ─────
+			// ── Bilinéaire (défaut pour NK_ResizeFilter_Bilinear, NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos3) ─────
 			//
-			// Note : NK_BICUBIC et NK_LANCZOS3 ne sont pas encore implémentés ici.
+			// Note : NK_ResizeFilter_Bicubic et NK_ResizeFilter_Lanczos3 ne sont pas encore implémentés ici.
 			// Ils tombent en fallback bilinéaire, ce qui est correct et safe.
 			// L'implémentation bicubique/lanczos peut être ajoutée sans changer
 			// l'interface : il suffit d'un switch sur `filter` ici.
@@ -3201,10 +3201,10 @@ namespace nkentseu {
 	 * Retourne une nouvelle image owning.
 	 *
 	 * Implémentation :
-	 *   NK_NEAREST  : accès direct au pixel le plus proche (O(nw*nh)).
-	 *   NK_BILINEAR : interpolation sur 4 voisins avec pondération bilinéaire.
-	 *   NK_BICUBIC, NK_LANCZOS3 : fallback bilinéaire (non encore implémentés).
-	 *   NK_AREA : moyenne par cellule pondérée par l'alpha (formats 8 bits).
+	 *   NK_ResizeFilter_Nearest  : accès direct au pixel le plus proche (O(nw*nh)).
+	 *   NK_ResizeFilter_Bilinear : interpolation sur 4 voisins avec pondération bilinéaire.
+	 *   NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos3 : fallback bilinéaire (non encore implémentés).
+	 *   NK_ResizeFilter_Area : moyenne par cellule pondérée par l'alpha (formats 8 bits).
 	 *
 	 * Les coordonnées sources fractionnaires sont centrées sur les pixels
 	 * (+0.5/-0.5) pour éviter le décalage d'un demi-pixel aux bords.
@@ -3250,7 +3250,7 @@ namespace nkentseu {
 		dst.mSrcFmt = mSrcFmt;
 
 		const int32 ch = ChannelsOf(mFormat);
-		const bool floatImage = (mFormat == NkImagePixelFormat::NK_RGBA128F || mFormat == NkImagePixelFormat::NK_RGB96F);
+		const bool floatImage = (mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F || mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F);
 
 		for (int32 y = 0; y < nh; ++y) {
 			// Les deux lignes sources du bloc. Sur une hauteur impaire la

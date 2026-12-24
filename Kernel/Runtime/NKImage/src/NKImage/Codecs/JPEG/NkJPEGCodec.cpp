@@ -1050,7 +1050,7 @@ namespace nkentseu {
 		const int32 h = dec.h;
 		const int32 nC = dec.nComp;
 
-		const NkImagePixelFormat fmt = (nC == 1) ? NkImagePixelFormat::NK_GRAY8 : NkImagePixelFormat::NK_RGB24;
+		const NkImagePixelFormat fmt = (nC == 1) ? NkImagePixelFormat::NK_ImagePixelFormat_Gray8 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
 		NkImage img = NkImage::Alloc(w, h, fmt);
 		if (!img.IsValid())
 			return NkImage();
@@ -1960,7 +1960,7 @@ namespace nkentseu {
 	// ═══════════════════════════════════════════════════════════════════════════
 	// NkJPEGCodec::Encode
 	// Produit un JFIF baseline valide avec chrominance 4:2:0 (YCbCr)
-	// ou niveaux de gris si l'image source est NK_GRAY8.
+	// ou niveaux de gris si l'image source est NK_ImagePixelFormat_Gray8.
 	// ═══════════════════════════════════════════════════════════════════════════
 	bool NkJPEGCodec::Encode(const NkImage &img, uint8 *&out, usize &outSize, int32 quality) noexcept {
 		if (!img.IsValid())
@@ -1970,8 +1970,8 @@ namespace nkentseu {
 		// libère ses pixels toute seule ; `src` n'est qu'une vue non-possédante.
 		const NkImage *src = &img;
 		NkImage conv;
-		if (img.Format() != NkImagePixelFormat::NK_RGB24 && img.Format() != NkImagePixelFormat::NK_GRAY8) {
-			conv = img.Convert(NkImagePixelFormat::NK_RGB24);
+		if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 && img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_Gray8) {
+			conv = img.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 			if (!conv.IsValid())
 				return false;
 			src = &conv;

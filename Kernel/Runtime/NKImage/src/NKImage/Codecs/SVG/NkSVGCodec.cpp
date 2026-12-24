@@ -569,8 +569,8 @@ namespace nkentseu {
 	namespace {
 
 		// ── Gradients (linear / radial) ───────────────────────────────────────────────
-		enum class GradKind : uint8 { Linear = 0, Radial };
-		enum class GradSpread : uint8 { Pad = 0, Reflect, Repeat };
+		enum class GradKind : uint8 { NK_GradKind_Linear = 0, NK_GradKind_Radial };
+		enum class GradSpread : uint8 { NK_GradSpread_Pad = 0, NK_GradSpread_Reflect, NK_GradSpread_Repeat };
 
 		struct GradStop {
 				float32 offset = 0.f; // 0..1
@@ -580,8 +580,8 @@ namespace nkentseu {
 		struct Gradient {
 				char id[64] = {0};
 				char href[64] = {0}; // gradient reference (stops herites)
-				GradKind kind = GradKind::Linear;
-				GradSpread spread = GradSpread::Pad;
+				GradKind kind = GradKind::NK_GradKind_Linear;
+				GradSpread spread = GradSpread::NK_GradSpread_Pad;
 				bool userSpace = false;							   // false = objectBoundingBox (defaut)
 				NkSVGTransform xform = NkSVGTransform::Identity(); // gradientTransform
 				float32 x1 = 0.f, y1 = 0.f, x2 = 1.f, y2 = 0.f;	   // linear (defaut bbox 0..1)
@@ -606,16 +606,16 @@ namespace nkentseu {
 
 		// ── L'AJUSTEMENT D'UNE IMAGE DANS SA BOITE (preserveAspectRatio) ──────
 		enum class FitKind : uint8 {
-			Meet = 0, ///< tient EN ENTIER dans la boite, des bandes vides restent
-			Slice,	  ///< COUVRE la boite, ce qui depasse est coupe
-			None	  ///< etire aux deux dimensions, le rapport est perdu
+			NK_FitKind_Meet = 0, ///< tient EN ENTIER dans la boite, des bandes vides restent
+			NK_FitKind_Slice,	  ///< COUVRE la boite, ce qui depasse est coupe
+			NK_FitKind_None	  ///< etire aux deux dimensions, le rapport est perdu
 		};
 
 		/// L'ALIGNEMENT de preserveAspectRatio : `xMinYMax`, `xMidYMid`... Neuf
 		/// combinaisons, et elles comptent -- une icone calee en haut a gauche et la
 		/// meme centree ne sont pas au meme endroit. Ne gerer que « Mid » revenait a
 		/// recentrer silencieusement ce que le fichier voulait caler dans un coin.
-		enum class Align : uint8 { Min = 0, Mid, Max };
+		enum class Align : uint8 { NK_Align_Min = 0, NK_Align_Mid, NK_Align_Max };
 
 		// ═════════════════════════════════════════════════════════════════════════════
 		// <filter> — UN GRAPHE, PAS UNE LISTE DE CAS PARTICULIERS
@@ -632,31 +632,31 @@ namespace nkentseu {
 		// Avec le graphe, chaque primitive ajoutee vaut pour toutes les combinaisons.
 		// ═════════════════════════════════════════════════════════════════════════════
 		enum class PrimType : uint8 {
-			Unknown = 0,
-			Blur,		 ///< feGaussianBlur
-			Offset,	 ///< feOffset
-			Flat,		 ///< feFlood
-			Composition, ///< feComposite
-			Matrix,	 ///< feColorMatrix
-			Fusion,		 ///< feBlend
-			Assembly,	 ///< feMerge (+ feMergeNode)
-			Shadow		 ///< feDropShadow (raccourci)
+			NK_PrimType_Unknown = 0,
+			NK_PrimType_Blur,		 ///< feGaussianBlur
+			NK_PrimType_Offset,	 ///< feOffset
+			NK_PrimType_Flood,		 ///< feFlood
+			NK_PrimType_Composite, ///< feComposite
+			NK_PrimType_ColorMatrix,	 ///< feColorMatrix
+			NK_PrimType_Blend,		 ///< feBlend
+			NK_PrimType_Merge,	 ///< feMerge (+ feMergeNode)
+			NK_PrimType_DropShadow		 ///< feDropShadow (raccourci)
 		};
 
 		/// L'operateur de feComposite (Porter-Duff) ou de feBlend.
-		enum class OpComposite : uint8 { Over = 0, In, Out, Atop, Xor, Arithmetic };
-		enum class OpFusion : uint8 { Normal = 0, Multiplier, Screen, Darken, Lighten };
+		enum class OpComposite : uint8 { NK_OpComposite_Over = 0, NK_OpComposite_In, NK_OpComposite_Out, NK_OpComposite_Atop, NK_OpComposite_Xor, NK_OpComposite_Arithmetic };
+		enum class OpBlend : uint8 { NK_OpBlend_Normal = 0, NK_OpBlend_Multiply, NK_OpBlend_Screen, NK_OpBlend_Darken, NK_OpBlend_Lighten };
 
 		struct Primitive {
-				PrimType type = PrimType::Unknown;
+				PrimType type = PrimType::NK_PrimType_Unknown;
 				char in[32] = {0};	   ///< vide = la sortie de la primitive precedente
 				char in2[32] = {0};
 				char result[32] = {0}; ///< vide = anonyme (seule la suivante la lit)
 				float32 gapX = 0.f, gapY = 0.f;
 				float32 dx = 0.f, dy = 0.f;
 				NkSVGColor color = NkSVGColor::Black();
-				OpComposite op = OpComposite::Over;
-				OpFusion fusion = OpFusion::Normal;
+				OpComposite op = OpComposite::NK_OpComposite_Over;
+				OpBlend fusion = OpBlend::NK_OpBlend_Normal;
 				float32 k1 = 0.f, k2 = 0.f, k3 = 0.f, k4 = 0.f;
 				float32 mat[20] = {};
 				bool hasMatrix = false;
@@ -700,8 +700,8 @@ namespace nkentseu {
 				// ── <image> ──────────────────────────────────────────────────
 				NkImage img;						 ///< pixels decodes ; invalide = ce n'est pas une image
 				float32 ix = 0, iy = 0, iw = 0, ih = 0; ///< la boite, en espace UTILISATEUR (avant ctm)
-				FitKind fit = FitKind::Meet;
-				Align alignX = Align::Mid, alignY = Align::Mid;
+				FitKind fit = FitKind::NK_FitKind_Meet;
+				Align alignX = Align::NK_Align_Mid, alignY = Align::NK_Align_Mid;
 
 				// ── le filtre du groupe qui porte cette forme ────────────────
 				char filterRef[64] = {0};
@@ -1268,18 +1268,18 @@ namespace nkentseu {
 				s.visible = std::strcmp(value, "hidden") != 0;
 			else if (std::strcmp(name, "stroke-linecap") == 0) {
 				if (std::strcmp(value, "round") == 0)
-					s.strokeLineCap = NkSVGLineCap::Round;
+					s.strokeLineCap = NkSVGLineCap::NK_SVGLineCap_Round;
 				else if (std::strcmp(value, "square") == 0)
-					s.strokeLineCap = NkSVGLineCap::Square;
+					s.strokeLineCap = NkSVGLineCap::NK_SVGLineCap_Square;
 				else
-					s.strokeLineCap = NkSVGLineCap::Butt;
+					s.strokeLineCap = NkSVGLineCap::NK_SVGLineCap_Butt;
 			} else if (std::strcmp(name, "stroke-linejoin") == 0) {
 				if (std::strcmp(value, "round") == 0)
-					s.strokeLineJoin = NkSVGLineJoin::Round;
+					s.strokeLineJoin = NkSVGLineJoin::NK_SVGLineJoin_Round;
 				else if (std::strcmp(value, "bevel") == 0)
-					s.strokeLineJoin = NkSVGLineJoin::Bevel;
+					s.strokeLineJoin = NkSVGLineJoin::NK_SVGLineJoin_Bevel;
 				else
-					s.strokeLineJoin = NkSVGLineJoin::Miter;
+					s.strokeLineJoin = NkSVGLineJoin::NK_SVGLineJoin_Miter;
 			} else if (std::strcmp(name, "stroke-dasharray") == 0) {
 				s.nDashes = 0;
 				if (StrCaseCmp(value, "none") != 0) {
@@ -1312,11 +1312,11 @@ namespace nkentseu {
 				// destination pour composer. Les autres modes demanderaient un calque
 				// isole par groupe -- ils sont nommes au decodage, pas devines.
 				if (std::strcmp(value, "multiply") == 0)
-					s.blend = NkSVGBlend::Multiply;
+					s.blend = NkSVGBlend::NK_SVGBlend_Multiply;
 				else if (std::strcmp(value, "screen") == 0)
-					s.blend = NkSVGBlend::Screen;
+					s.blend = NkSVGBlend::NK_SVGBlend_Screen;
 				else
-					s.blend = NkSVGBlend::Normal;
+					s.blend = NkSVGBlend::NK_SVGBlend_Normal;
 			} else if (std::strcmp(name, "stroke-miterlimit") == 0) {
 				const float32 ml = ParseFloat(value);
 				s.strokeMiterLimit = (ml >= 1.f) ? ml : 1.f;
@@ -2047,18 +2047,18 @@ namespace nkentseu {
 		/// Lit « <align> [meet|slice] » en entier : l'ajustement ET les deux
 		/// alignements. Le defaut de la norme est `xMidYMid meet`.
 		void ReadPreserveAspectRatio(const char *par, FitKind &fit, Align &ax, Align &ay) noexcept {
-			fit = FitKind::Meet;
-			ax = ay = Align::Mid;
+			fit = FitKind::NK_FitKind_Meet;
+			ax = ay = Align::NK_Align_Mid;
 			if (!par)
 				return;
 			const char *p = SkipWS(par);
 			if (std::strncmp(p, "none", 4) == 0) {
-				fit = FitKind::None;
+				fit = FitKind::NK_FitKind_None;
 				return;
 			}
 			for (const char *q = p; *q; ++q)
 				if (std::strncmp(q, "slice", 5) == 0) {
-					fit = FitKind::Slice;
+					fit = FitKind::NK_FitKind_Slice;
 					break;
 				}
 			// ⚠️ LE JETON, PAS LA SOUS-CHAINE. « xMaxYMid » contient DEUX `x` : celui
@@ -2068,12 +2068,12 @@ namespace nkentseu {
 			// jeton de huit caracteres, en tete : on le lit LA, une fois.
 			//   « x » + Min|Mid|Max + « Y » + Min|Mid|Max
 			if (p[0] == 'x' && p[1] && p[2] && p[3] && p[4] == 'Y' && p[5] && p[6] && p[7]) {
-				if (std::strncmp(p + 1, "Min", 3) == 0) ax = Align::Min;
-				else if (std::strncmp(p + 1, "Max", 3) == 0) ax = Align::Max;
-				else ax = Align::Mid;
-				if (std::strncmp(p + 5, "Min", 3) == 0) ay = Align::Min;
-				else if (std::strncmp(p + 5, "Max", 3) == 0) ay = Align::Max;
-				else ay = Align::Mid;
+				if (std::strncmp(p + 1, "Min", 3) == 0) ax = Align::NK_Align_Min;
+				else if (std::strncmp(p + 1, "Max", 3) == 0) ax = Align::NK_Align_Max;
+				else ax = Align::NK_Align_Mid;
+				if (std::strncmp(p + 5, "Min", 3) == 0) ay = Align::NK_Align_Min;
+				else if (std::strncmp(p + 5, "Max", 3) == 0) ay = Align::NK_Align_Max;
+				else ay = Align::NK_Align_Mid;
 			}
 		}
 
@@ -2244,11 +2244,11 @@ namespace nkentseu {
 		/// qu'a la fermeture. Poser les glyphes au fil de l'eau aurait interdit
 		/// « middle » et « end », ou impose une seconde passe.
 		/// Ou poser la ligne de base par rapport a `y` (dominant-baseline).
-		enum class Line : uint8 {
-			Alphabetic = 0, ///< le defaut : y EST la ligne de base
-			Middle,			  ///< middle / central : le milieu de la hauteur d'x
-			Suspended,		  ///< hanging / text-before-edge : y est le HAUT
-			Low			  ///< text-after-edge : y est le BAS
+		enum class Baseline : uint8 {
+			NK_Baseline_Alphabetic = 0, ///< le defaut : y EST la ligne de base
+			NK_Baseline_Middle,			  ///< middle / central : le milieu de la hauteur d'x
+			NK_Baseline_Hanging,		  ///< hanging / text-before-edge : y est le HAUT
+			NK_Baseline_Bottom			  ///< text-after-edge : y est le BAS
 		};
 
 		struct TextState {
@@ -2256,7 +2256,7 @@ namespace nkentseu {
 				float32 x = 0.f, y = 0.f;
 				int32 anchor = 0; ///< 0 start, 1 middle, 2 end
 				bool preserve = false;
-				Line line = Line::Alphabetic;
+				Baseline line = Baseline::NK_Baseline_Alphabetic;
 				float32 wantedLength = 0.f; ///< textLength ; 0 = libre
 				bool adjustGlyphs = false;  ///< lengthAdjust="spacingAndGlyphs"
 				char pathRef[64] = {0};	  ///< <textPath href="#id">
@@ -2486,14 +2486,14 @@ namespace nkentseu {
 				penX -= width;
 			// ── dominant-baseline : `y` ne designe pas toujours la ligne de base ──
 			float32 penY = ts.y;
-			if (ts.line != Line::Alphabetic && source) {
+			if (ts.line != Baseline::NK_Baseline_Alphabetic && source) {
 				float32 asc = 0.f, desc = 0.f;
 				if (source->Metrics(ts.frags[0].fontSize, asc, desc)) {
-					if (ts.line == Line::Middle)
+					if (ts.line == Baseline::NK_Baseline_Middle)
 						penY += (asc - desc) * 0.5f;
-					else if (ts.line == Line::Suspended)
+					else if (ts.line == Baseline::NK_Baseline_Hanging)
 						penY += asc;
-					else if (ts.line == Line::Low)
+					else if (ts.line == Baseline::NK_Baseline_Bottom)
 						penY -= desc;
 				} else if (skips.Record("dominant-baseline-metriques")) {
 					logger.Warn("[SVG] dominant-baseline demande, mais la source de glyphes ne fournit pas de "
@@ -3245,7 +3245,7 @@ namespace nkentseu {
 						if (!curFilter.prims.IsEmpty()) {
 							Primitive &p = curFilter.prims[curFilter.prims.Size() - 1];
 							const char *mi = FindAttr(attrs, numAttrs, "in");
-							if (p.type == PrimType::Assembly && p.nMerges < 8) {
+							if (p.type == PrimType::NK_PrimType_Merge && p.nMerges < 8) {
 								if (mi) {
 									std::strncpy(p.merges[p.nMerges], mi, 31);
 									p.merges[p.nMerges][31] = 0;
@@ -3259,21 +3259,21 @@ namespace nkentseu {
 					}
 					Primitive p;
 					if (std::strcmp(tagBuf, "feGaussianBlur") == 0)
-						p.type = PrimType::Blur;
+						p.type = PrimType::NK_PrimType_Blur;
 					else if (std::strcmp(tagBuf, "feOffset") == 0)
-						p.type = PrimType::Offset;
+						p.type = PrimType::NK_PrimType_Offset;
 					else if (std::strcmp(tagBuf, "feFlood") == 0)
-						p.type = PrimType::Flat;
+						p.type = PrimType::NK_PrimType_Flood;
 					else if (std::strcmp(tagBuf, "feComposite") == 0)
-						p.type = PrimType::Composition;
+						p.type = PrimType::NK_PrimType_Composite;
 					else if (std::strcmp(tagBuf, "feColorMatrix") == 0)
-						p.type = PrimType::Matrix;
+						p.type = PrimType::NK_PrimType_ColorMatrix;
 					else if (std::strcmp(tagBuf, "feBlend") == 0)
-						p.type = PrimType::Fusion;
+						p.type = PrimType::NK_PrimType_Blend;
 					else if (std::strcmp(tagBuf, "feMerge") == 0)
-						p.type = PrimType::Assembly;
+						p.type = PrimType::NK_PrimType_Merge;
 					else if (std::strcmp(tagBuf, "feDropShadow") == 0)
-						p.type = PrimType::Shadow;
+						p.type = PrimType::NK_PrimType_DropShadow;
 					else {
 						if (skips.Record(tagBuf))
 							logger.Warn("[SVG] primitive de filtre non geree, sautee : <{0}> -- le graphe "
@@ -3281,7 +3281,7 @@ namespace nkentseu {
 										tagBuf);
 						// on l'ajoute quand meme en « inconnue » : elle laisse passer
 						// son entree, ce qui garde le CHAINAGE des `result` intact.
-						p.type = PrimType::Unknown;
+						p.type = PrimType::NK_PrimType_Unknown;
 					}
 					const char *ai = FindAttr(attrs, numAttrs, "in");
 					if (ai) {
@@ -3305,7 +3305,7 @@ namespace nkentseu {
 						p.gapX = ParseFloat(pp, &pp);
 						pp = SkipWSComma(pp);
 						p.gapY = (*pp) ? ParseFloat(pp, &pp) : p.gapX;
-					} else if (p.type == PrimType::Shadow) {
+					} else if (p.type == PrimType::NK_PrimType_DropShadow) {
 						p.gapX = p.gapY = 2.f;
 					}
 					p.dx = ParseFloat(FindAttr(attrs, numAttrs, "dx"));
@@ -3324,25 +3324,25 @@ namespace nkentseu {
 					p.color.none = false;
 					const char *op = FindAttr(attrs, numAttrs, "operator");
 					if (op) {
-						if (std::strcmp(op, "in") == 0) p.op = OpComposite::In;
-						else if (std::strcmp(op, "out") == 0) p.op = OpComposite::Out;
-						else if (std::strcmp(op, "atop") == 0) p.op = OpComposite::Atop;
-						else if (std::strcmp(op, "xor") == 0) p.op = OpComposite::Xor;
-						else if (std::strcmp(op, "arithmetic") == 0) p.op = OpComposite::Arithmetic;
+						if (std::strcmp(op, "in") == 0) p.op = OpComposite::NK_OpComposite_In;
+						else if (std::strcmp(op, "out") == 0) p.op = OpComposite::NK_OpComposite_Out;
+						else if (std::strcmp(op, "atop") == 0) p.op = OpComposite::NK_OpComposite_Atop;
+						else if (std::strcmp(op, "xor") == 0) p.op = OpComposite::NK_OpComposite_Xor;
+						else if (std::strcmp(op, "arithmetic") == 0) p.op = OpComposite::NK_OpComposite_Arithmetic;
 					}
 					const char *mo = FindAttr(attrs, numAttrs, "mode");
 					if (mo) {
-						if (std::strcmp(mo, "multiply") == 0) p.fusion = OpFusion::Multiplier;
-						else if (std::strcmp(mo, "screen") == 0) p.fusion = OpFusion::Screen;
-						else if (std::strcmp(mo, "darken") == 0) p.fusion = OpFusion::Darken;
-						else if (std::strcmp(mo, "lighten") == 0) p.fusion = OpFusion::Lighten;
+						if (std::strcmp(mo, "multiply") == 0) p.fusion = OpBlend::NK_OpBlend_Multiply;
+						else if (std::strcmp(mo, "screen") == 0) p.fusion = OpBlend::NK_OpBlend_Screen;
+						else if (std::strcmp(mo, "darken") == 0) p.fusion = OpBlend::NK_OpBlend_Darken;
+						else if (std::strcmp(mo, "lighten") == 0) p.fusion = OpBlend::NK_OpBlend_Lighten;
 					}
 					p.k1 = ParseFloat(FindAttr(attrs, numAttrs, "k1"));
 					p.k2 = ParseFloat(FindAttr(attrs, numAttrs, "k2"));
 					p.k3 = ParseFloat(FindAttr(attrs, numAttrs, "k3"));
 					p.k4 = ParseFloat(FindAttr(attrs, numAttrs, "k4"));
 					// feColorMatrix : type matrix / saturate / hueRotate / luminanceToAlpha
-					if (p.type == PrimType::Matrix) {
+					if (p.type == PrimType::NK_PrimType_ColorMatrix) {
 						const char *ty = FindAttr(attrs, numAttrs, "type");
 						const char *va = FindAttr(attrs, numAttrs, "values");
 						for (int32 i = 0; i < 20; ++i)
@@ -3400,7 +3400,7 @@ namespace nkentseu {
 				// Gradients : <linearGradient> / <radialGradient> (+ <stop> enfants).
 				if (std::strcmp(tagBuf, "linearGradient") == 0 || std::strcmp(tagBuf, "radialGradient") == 0) {
 					curGrad = Gradient();
-					curGrad.kind = (tagBuf[0] == 'l') ? GradKind::Linear : GradKind::Radial;
+					curGrad.kind = (tagBuf[0] == 'l') ? GradKind::NK_GradKind_Linear : GradKind::NK_GradKind_Radial;
 					const char *id = FindAttr(attrs, numAttrs, "id");
 					if (id) {
 						std::strncpy(curGrad.id, id, 63);
@@ -3426,11 +3426,11 @@ namespace nkentseu {
 					curGrad.hasSpread = (sp != nullptr);
 					if (sp) {
 						if (std::strcmp(sp, "reflect") == 0)
-							curGrad.spread = GradSpread::Reflect;
+							curGrad.spread = GradSpread::NK_GradSpread_Reflect;
 						else if (std::strcmp(sp, "repeat") == 0)
-							curGrad.spread = GradSpread::Repeat;
+							curGrad.spread = GradSpread::NK_GradSpread_Repeat;
 					}
-					if (curGrad.kind == GradKind::Linear) {
+					if (curGrad.kind == GradKind::NK_GradKind_Linear) {
 						const char *a1 = FindAttr(attrs, numAttrs, "x1");
 						const char *b1 = FindAttr(attrs, numAttrs, "y1");
 						const char *a2 = FindAttr(attrs, numAttrs, "x2");
@@ -3647,13 +3647,13 @@ namespace nkentseu {
 						const char *db = FindAttr(attrs, numAttrs, "dominant-baseline");
 						if (db) {
 							if (std::strcmp(db, "middle") == 0 || std::strcmp(db, "central") == 0)
-								text.line = Line::Middle;
+								text.line = Baseline::NK_Baseline_Middle;
 							else if (std::strcmp(db, "hanging") == 0 ||
 									 std::strcmp(db, "text-before-edge") == 0)
-								text.line = Line::Suspended;
+								text.line = Baseline::NK_Baseline_Hanging;
 							else if (std::strcmp(db, "text-after-edge") == 0 ||
 									 std::strcmp(db, "ideographic") == 0)
-								text.line = Line::Low;
+								text.line = Baseline::NK_Baseline_Bottom;
 							else if (std::strcmp(db, "auto") != 0 && std::strcmp(db, "alphabetic") != 0 &&
 									 skips.Record("dominant-baseline-valeur"))
 								logger.Warn("[SVG] dominant-baseline=\"{0}\" inconnu -- `y` reste la ligne de "
@@ -3831,8 +3831,8 @@ namespace nkentseu {
 		// (fx/fy) se pose sans cas particulier.
 		// ─────────────────────────────────────────────────────────────────────────────
 		struct GradPaint {
-				GradKind kind = GradKind::Linear;
-				GradSpread spread = GradSpread::Pad;
+				GradKind kind = GradKind::NK_GradKind_Linear;
+				GradSpread spread = GradSpread::NK_GradSpread_Pad;
 				const GradStop *stops = nullptr;
 				int32 nStops = 0;
 				NkSVGTransform inv;						  ///< pixel -> espace du degrade
@@ -3872,7 +3872,7 @@ namespace nkentseu {
 			// le pixel, ramene dans l'espace ou le degrade est decrit
 			gp.inv.Apply(px, py);
 			float32 t;
-			if (gp.kind == GradKind::Linear) {
+			if (gp.kind == GradKind::NK_GradKind_Linear) {
 				const float32 dx = gp.x2 - gp.x1, dy = gp.y2 - gp.y1;
 				const float32 l2 = dx * dx + dy * dy;
 				t = (l2 > 1e-9f) ? ((px - gp.x1) * dx + (py - gp.y1) * dy) / l2 : 0.f;
@@ -3900,12 +3900,12 @@ namespace nkentseu {
 				}
 			}
 			// spreadMethod.
-			if (gp.spread == GradSpread::Pad) {
+			if (gp.spread == GradSpread::NK_GradSpread_Pad) {
 				if (t < 0.f)
 					t = 0.f;
 				if (t > 1.f)
 					t = 1.f;
-			} else if (gp.spread == GradSpread::Repeat) {
+			} else if (gp.spread == GradSpread::NK_GradSpread_Repeat) {
 				t = t - std::floor(t);
 			} else { // Reflect
 				float32 u = std::fabs(t);
@@ -4021,17 +4021,17 @@ namespace nkentseu {
 				return;
 			// preserveAspectRatio : l'echelle image -> boite, et le centrage.
 			float32 scale = 1.f, offx = 0.f, offy = 0.f, scaleY = 1.f;
-			if (sh.fit == FitKind::None) {
+			if (sh.fit == FitKind::NK_FitKind_None) {
 				scale = sh.iw / nw;
 				scaleY = sh.ih / nh;
 			} else {
 				const float32 sx = sh.iw / nw, sy = sh.ih / nh;
-				scale = (sh.fit == FitKind::Meet) ? (sx < sy ? sx : sy) : (sx > sy ? sx : sy);
+				scale = (sh.fit == FitKind::NK_FitKind_Meet) ? (sx < sy ? sx : sy) : (sx > sy ? sx : sy);
 				scaleY = scale;
 				// LES NEUF ALIGNEMENTS : Min cale au bord, Max a l'autre, Mid centre.
 				const float32 remainingX = sh.iw - nw * scale, remainingY = sh.ih - nh * scaleY;
-				offx = (sh.alignX == Align::Min) ? 0.f : ((sh.alignX == Align::Max) ? remainingX : remainingX * 0.5f);
-				offy = (sh.alignY == Align::Min) ? 0.f : ((sh.alignY == Align::Max) ? remainingY : remainingY * 0.5f);
+				offx = (sh.alignX == Align::NK_Align_Min) ? 0.f : ((sh.alignX == Align::NK_Align_Max) ? remainingX : remainingX * 0.5f);
+				offy = (sh.alignY == Align::NK_Align_Min) ? 0.f : ((sh.alignY == Align::NK_Align_Max) ? remainingY : remainingY * 0.5f);
 			}
 
 			uint8 *pixels = dst.Pixels();
@@ -4305,13 +4305,13 @@ namespace nkentseu {
 					//    Cs' = (1 - da) Cs + da B(Cb, Cs). A fond transparent (da = 0)
 					//    on retombe exactement sur la source : un mode de fusion ne
 					//    change rien la ou il n'y a rien, et c'est ce qu'on veut.
-					if (sh.style.blend != NkSVGBlend::Normal) {
+					if (sh.style.blend != NkSVGBlend::NK_SVGBlend_Normal) {
 						const float32 da = (float32)px[3] / 255.f;
 						int32 *sc[3] = {&srcR, &srcG, &srcB};
 						for (int32 k = 0; k < 3; ++k) {
 							const float32 cs = (float32)(*sc[k]) / 255.f;
 							const float32 cb = (float32)px[k] / 255.f;
-							const float32 b = (sh.style.blend == NkSVGBlend::Multiply) ? (cs * cb)
+							const float32 b = (sh.style.blend == NkSVGBlend::NK_SVGBlend_Multiply) ? (cs * cb)
 																					  : (cs + cb - cs * cb);
 							float32 v = (1.f - da) * cs + da * b;
 							if (v < 0.f)
@@ -4538,7 +4538,7 @@ namespace nkentseu {
 					const float32 nx = -dy * hwPx, ny = dx * hwPx; // perpendiculaire * demi-largeur
 
 					// Cap "square" : etend le segment de hwPx aux extremites ouvertes.
-					if (!closed && cap == NkSVGLineCap::Square) {
+					if (!closed && cap == NkSVGLineCap::NK_SVGLineCap_Square) {
 						if (s == 0) {
 							ax -= dx * hwPx;
 							ay -= dy * hwPx;
@@ -4571,7 +4571,7 @@ namespace nkentseu {
 					ody /= lo;
 					const float32 vx = PX(v), vy = PY(v);
 
-					if (join == NkSVGLineJoin::Round) {
+					if (join == NkSVGLineJoin::NK_SVGLineJoin_Round) {
 						PushDisc(dst, vx, vy, hwPx);
 						continue;
 					}
@@ -4579,7 +4579,7 @@ namespace nkentseu {
 					const float32 niX = -idy, niY = idx; // perp entrant
 					const float32 noX = -ody, noY = odx; // perp sortant
 
-					bool doMiter = (join == NkSVGLineJoin::Miter);
+					bool doMiter = (join == NkSVGLineJoin::NK_SVGLineJoin_Miter);
 					float32 apX = 0.f, apY = 0.f, amX = 0.f, amY = 0.f;
 					if (doMiter) {
 						// Bisectrice des perpendiculaires -> direction du miter.
@@ -4636,7 +4636,7 @@ namespace nkentseu {
 				}
 
 				// ── Caps "round" aux extremites ouvertes ──────────────────────────────
-				if (!closed && cap == NkSVGLineCap::Round) {
+				if (!closed && cap == NkSVGLineCap::NK_SVGLineCap_Round) {
 					PushDisc(dst, PX(0), PY(0), hwPx);
 					PushDisc(dst, PX(nPts - 1), PY(nPts - 1), hwPx);
 				}
@@ -4822,7 +4822,7 @@ namespace nkentseu {
 		/// Copie profonde d'une image RGBA (les primitives ne modifient jamais leur
 		/// entree : une meme image nommee peut etre lue par plusieurs primitives).
 		NkImage CopyImage(const NkImage &src) noexcept {
-			NkImage d = NkImage::Alloc(src.Width(), src.Height(), NkImagePixelFormat::NK_RGBA32);
+			NkImage d = NkImage::Alloc(src.Width(), src.Height(), NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (d.IsValid() && src.Pixels() && d.Pixels())
 				std::memcpy(d.Pixels(), src.Pixels(), (usize)src.Width() * (usize)src.Height() * 4u);
 			return d;
@@ -4867,19 +4867,19 @@ namespace nkentseu {
 				}
 				float32 O[4];
 				switch (op) {
-					case OpComposite::In:
+					case OpComposite::NK_OpComposite_In:
 						for (int32 k = 0; k < 4; ++k) O[k] = A[k] * B[3];
 						break;
-					case OpComposite::Out:
+					case OpComposite::NK_OpComposite_Out:
 						for (int32 k = 0; k < 4; ++k) O[k] = A[k] * (1.f - B[3]);
 						break;
-					case OpComposite::Atop:
+					case OpComposite::NK_OpComposite_Atop:
 						for (int32 k = 0; k < 4; ++k) O[k] = A[k] * B[3] + B[k] * (1.f - A[3]);
 						break;
-					case OpComposite::Xor:
+					case OpComposite::NK_OpComposite_Xor:
 						for (int32 k = 0; k < 4; ++k) O[k] = A[k] * (1.f - B[3]) + B[k] * (1.f - A[3]);
 						break;
-					case OpComposite::Arithmetic:
+					case OpComposite::NK_OpComposite_Arithmetic:
 						for (int32 k = 0; k < 4; ++k) O[k] = k1 * A[k] * B[k] + k2 * A[k] + k3 * B[k] + k4;
 						break;
 					default: // Over
@@ -4902,7 +4902,7 @@ namespace nkentseu {
 		}
 
 		/// feBlend : `a` sur `b` avec un mode de fusion.
-		void Merge(const NkImage &a, const NkImage &b, OpFusion mode, NkImage &output) noexcept {
+		void Merge(const NkImage &a, const NkImage &b, OpBlend mode, NkImage &output) noexcept {
 			const usize n = (usize)output.Width() * (usize)output.Height();
 			uint8 *d = output.Pixels();
 			const uint8 *pa = a.Pixels();
@@ -4918,10 +4918,10 @@ namespace nkentseu {
 					const float32 cb = (float32)pb[i * 4u + (usize)k] / 255.f;
 					float32 B = cs;
 					switch (mode) {
-						case OpFusion::Multiplier: B = cs * cb; break;
-						case OpFusion::Screen: B = cs + cb - cs * cb; break;
-						case OpFusion::Darken: B = cs < cb ? cs : cb; break;
-						case OpFusion::Lighten: B = cs > cb ? cs : cb; break;
+						case OpBlend::NK_OpBlend_Multiply: B = cs * cb; break;
+						case OpBlend::NK_OpBlend_Screen: B = cs + cb - cs * cb; break;
+						case OpBlend::NK_OpBlend_Darken: B = cs < cb ? cs : cb; break;
+						case OpBlend::NK_OpBlend_Lighten: B = cs > cb ? cs : cb; break;
 						default: break;
 					}
 					const float32 cr = (1.f - da) * cs + da * B;
@@ -4971,13 +4971,13 @@ namespace nkentseu {
 
 				NkImage output;
 				switch (p.type) {
-					case PrimType::Blur: {
+					case PrimType::NK_PrimType_Blur: {
 						output = std::move(input);
 						BlurRGBA(output, p.gapX * scaleX, p.gapY * scaleY);
 						break;
 					}
-					case PrimType::Offset: {
-						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_RGBA32);
+					case PrimType::NK_PrimType_Offset: {
+						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 						if (!output.IsValid())
 							break;
 						const int32 idx = (int32)(p.dx * scaleX + (p.dx >= 0.f ? 0.5f : -0.5f));
@@ -4995,8 +4995,8 @@ namespace nkentseu {
 							}
 						break;
 					}
-					case PrimType::Flat: {
-						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_RGBA32);
+					case PrimType::NK_PrimType_Flood: {
+						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 						if (!output.IsValid())
 							break;
 						uint8 *d = output.Pixels();
@@ -5009,7 +5009,7 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case PrimType::Matrix: {
+					case PrimType::NK_PrimType_ColorMatrix: {
 						output = std::move(input);
 						uint8 *d = output.Pixels();
 						const usize n = (usize)W * (usize)H;
@@ -5028,8 +5028,8 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case PrimType::Composition:
-					case PrimType::Fusion: {
+					case PrimType::NK_PrimType_Composite:
+					case PrimType::NK_PrimType_Blend: {
 						const NkImage *b2 = find(p.in2);
 						NkImage two;
 						if (!b2 && p.in2[0] && std::strcmp(p.in2, "SourceAlpha") == 0) {
@@ -5039,17 +5039,17 @@ namespace nkentseu {
 						}
 						if (!b2)
 							b2 = &source;
-						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_RGBA32);
+						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 						if (!output.IsValid())
 							break;
-						if (p.type == PrimType::Composition)
+						if (p.type == PrimType::NK_PrimType_Composite)
 							Compose(input, *b2, p.op, p.k1, p.k2, p.k3, p.k4, output);
 						else
 							Merge(input, *b2, p.fusion, output);
 						break;
 					}
-					case PrimType::Assembly: {
-						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_RGBA32);
+					case PrimType::NK_PrimType_Merge: {
+						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 						if (!output.IsValid())
 							break;
 						// feMerge empile ses entrees dans l'ordre : la premiere DESSOUS.
@@ -5066,7 +5066,7 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case PrimType::Shadow: {
+					case PrimType::NK_PrimType_DropShadow: {
 						// LE RACCOURCI, exprime avec les memes briques : l'alpha de
 						// l'entree, floute, decale, teinte, puis l'entree PAR-DESSUS.
 						NkImage shadow = AlphaOnly(input);
@@ -5081,7 +5081,7 @@ namespace nkentseu {
 							d[i * 4u + 2u] = p.color.b;
 							d[i * 4u + 3u] = (uint8)(((int32)d[i * 4u + 3u] * (int32)p.color.a + 127) / 255);
 						}
-						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_RGBA32);
+						output = NkImage::Alloc(W, H, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 						if (!output.IsValid())
 							break;
 						const int32 idx = (int32)(p.dx * scaleX + (p.dx >= 0.f ? 0.5f : -0.5f));
@@ -5587,7 +5587,7 @@ namespace nkentseu {
 									 NkSVGTransform::Translate(-impl->vbX, -impl->vbY);
 
 		// Alloc image RGBA32 (zero-initialise = fond transparent).
-		NkImage img = NkImage::Alloc(outW, outH, NkImagePixelFormat::NK_RGBA32);
+		NkImage img = NkImage::Alloc(outW, outH, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (!img.IsValid())
 			return NkImage();
 
@@ -5682,7 +5682,7 @@ namespace nkentseu {
 				toDest = NkSVGTransform::Translate(minx, miny) * NkSVGTransform::Scale(w, h);
 			}
 			// on rasterise les formes du clip en BLANC OPAQUE : leur alpha EST le masque
-			NkImage buffer = NkImage::Alloc(outW, outH, NkImagePixelFormat::NK_RGBA32);
+			NkImage buffer = NkImage::Alloc(outW, outH, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!buffer.IsValid())
 				return nullptr;
 			for (uint32 f = 0; f < cp->shapes.Size(); ++f) {
@@ -5852,7 +5852,7 @@ namespace nkentseu {
 				if (th > 2048) th = 2048;
 				TileCache newTile;
 				std::strncpy(newTile.id, key, sizeof(newTile.id) - 1);
-				newTile.img = NkImage::Alloc(tw, th, NkImagePixelFormat::NK_RGBA32);
+				newTile.img = NkImage::Alloc(tw, th, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 				if (!newTile.img.IsValid())
 					return false;
 				newTile.perX = perX;
@@ -5985,7 +5985,7 @@ namespace nkentseu {
 			const Filter *fl = FindFilter(impl, impl->shapes[i].filterRef);
 			NkImage layer;
 			if (fl)
-				layer = NkImage::Alloc(outW, outH, NkImagePixelFormat::NK_RGBA32);
+				layer = NkImage::Alloc(outW, outH, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!fl || !layer.IsValid()) {
 				// filtre inconnu, sans feDropShadow, ou memoire refusee : on peint le
 				// groupe TEL QUEL. Perdre l'ombre est un moindre mal ; perdre le

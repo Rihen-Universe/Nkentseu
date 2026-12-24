@@ -66,7 +66,7 @@ namespace nkentseu {
 
 			// Construit une NkImage (RGB24 ou RGBA32 selon l'entrée) à partir des pixels (haut-en-bas).
 			const bool hasAlpha = (inFmt == NkVideoInputFormat::RGBA32);
-			NkImage img = NkImage::Alloc(w, h, hasAlpha ? NkImagePixelFormat::NK_RGBA32 : NkImagePixelFormat::NK_RGB24);
+			NkImage img = NkImage::Alloc(w, h, hasAlpha ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 			if (!img.IsValid())
 				return false;
 			uint8 *base = img.Pixels();

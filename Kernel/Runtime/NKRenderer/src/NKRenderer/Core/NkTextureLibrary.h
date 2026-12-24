@@ -8,7 +8,7 @@
 //   - Cache par chemin avec ref-count
 //   - Generation de mipmaps via NkImage::Resize (LANCZOS3)
 //   - Cubemap : 6 fichiers separes ou SVG/cross layout
-//   - HDR : NK_RGB96F decode -> upload vers RGBA16_FLOAT GPU
+//   - HDR : NK_ImagePixelFormat_RGB96F decode -> upload vers RGBA16_FLOAT GPU
 //   - Render targets (color + depth)
 //   - Default textures (delegues vers NkResources)
 //   - Backend custom optionnel via NkImageLoaderFn

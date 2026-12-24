@@ -226,8 +226,8 @@ namespace nkentseu {
 		if (!IsValid(image)) {
 			return 0;
 		}
-		if (image.Format() != NkImagePixelFormat::NK_RGBA32) {
-			NkImage conv = image.Convert(NkImagePixelFormat::NK_RGBA32);
+		if (image.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
+			NkImage conv = image.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!conv.IsValid()) {
 				return 0;
 			}
@@ -294,7 +294,7 @@ namespace nkentseu {
 			x1 = (zone->left + zone->width < x1) ? zone->left + zone->width : x1;
 			y1 = (zone->top + zone->height < y1) ? zone->top + zone->height : y1;
 		}
-		const bool lines = (axis == NkImageAxis::NK_ROWS);
+		const bool lines = (axis == NkImageAxis::NK_ImageAxis_Rows);
 		const int32 a0 = lines ? y0 : x0, a1 = lines ? y1 : x1; // axe balayé
 		const int32 b0 = lines ? x0 : y0, b1 = lines ? x1 : y1; // axe projeté
 

@@ -65,39 +65,39 @@ namespace nkentseu {
 	 * Décrit le layout et la profondeur de chaque pixel stocké en mémoire CPU.
 	 *
 	 * LDR (Low Dynamic Range, entiers 8 bits par canal) :
-	 *   NK_GRAY8     — 1 octet/pixel  : luminance
-	 *   NK_GRAY_A16  — 2 octets/pixel : luminance + alpha
-	 *   NK_RGB24     — 3 octets/pixel : rouge, vert, bleu
-	 *   NK_RGBA32    — 4 octets/pixel : rouge, vert, bleu, alpha
+	 *   NK_ImagePixelFormat_Gray8     — 1 octet/pixel  : luminance
+	 *   NK_ImagePixelFormat_Gray_A16  — 2 octets/pixel : luminance + alpha
+	 *   NK_ImagePixelFormat_RGB24     — 3 octets/pixel : rouge, vert, bleu
+	 *   NK_ImagePixelFormat_RGBA32    — 4 octets/pixel : rouge, vert, bleu, alpha
 	 *
 	 * HDR (High Dynamic Range, flottants 32 bits par canal) :
-	 *   NK_RGB96F    — 12 octets/pixel : RGB flottant
-	 *   NK_RGBA128F  — 16 octets/pixel : RGBA flottant
+	 *   NK_ImagePixelFormat_RGB96F    — 12 octets/pixel : RGB flottant
+	 *   NK_ImagePixelFormat_RGBA128F  — 16 octets/pixel : RGBA flottant
 	 */
 	enum class NkImagePixelFormat : uint8 {
-		NK_UNKNOWN = 0,
-		NK_GRAY8 = 1,
-		NK_GRAY_A16 = 2,
-		NK_RGB24 = 3,
-		NK_RGBA32 = 4,
-		NK_RGBA128F = 5,
-		NK_RGB96F = 6,
+		NK_ImagePixelFormat_Unknown = 0,
+		NK_ImagePixelFormat_Gray8 = 1,
+		NK_ImagePixelFormat_Gray_A16 = 2,
+		NK_ImagePixelFormat_RGB24 = 3,
+		NK_ImagePixelFormat_RGBA32 = 4,
+		NK_ImagePixelFormat_RGBA128F = 5,
+		NK_ImagePixelFormat_RGB96F = 6,
 	};
 
 	/** Retourne le nombre de canaux logiques pour un format donné. */
 	NKIMG_INLINE constexpr int32 ChannelsOf(NkImagePixelFormat f) noexcept {
 		switch (f) {
-			case NkImagePixelFormat::NK_GRAY8:
+			case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
 				return 1;
-			case NkImagePixelFormat::NK_GRAY_A16:
+			case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
 				return 2;
-			case NkImagePixelFormat::NK_RGB24:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGB24:
 				return 3;
-			case NkImagePixelFormat::NK_RGBA32:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGBA32:
 				return 4;
-			case NkImagePixelFormat::NK_RGBA128F:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F:
 				return 4;
-			case NkImagePixelFormat::NK_RGB96F:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGB96F:
 				return 3;
 			default:
 				return 0;
@@ -107,17 +107,17 @@ namespace nkentseu {
 	/** Retourne le nombre d'octets occupés par un pixel complet. */
 	NKIMG_INLINE constexpr int32 BytesPerPixelOf(NkImagePixelFormat f) noexcept {
 		switch (f) {
-			case NkImagePixelFormat::NK_GRAY8:
+			case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
 				return 1;
-			case NkImagePixelFormat::NK_GRAY_A16:
+			case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
 				return 2;
-			case NkImagePixelFormat::NK_RGB24:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGB24:
 				return 3;
-			case NkImagePixelFormat::NK_RGBA32:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGBA32:
 				return 4;
-			case NkImagePixelFormat::NK_RGBA128F:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F:
 				return 16;
-			case NkImagePixelFormat::NK_RGB96F:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGB96F:
 				return 12;
 			default:
 				return 0;
@@ -135,21 +135,21 @@ namespace nkentseu {
 	 * dans NkImage::DetectFormat().
 	 */
 	enum class NkImageFormat : uint8 {
-		NK_UNKNOWN = 0,
-		NK_PNG,	 ///< Portable Network Graphics (.png)
-		NK_JPEG, ///< JPEG (.jpg, .jpeg)
-		NK_BMP,	 ///< Windows Bitmap (.bmp)
-		NK_TGA,	 ///< Truevision TGA (.tga)
-		NK_HDR,	 ///< Radiance HDR (.hdr) — RGB96F
-		NK_PPM,	 ///< Portable Pixmap (.ppm)
-		NK_PGM,	 ///< Portable Graymap (.pgm)
-		NK_PBM,	 ///< Portable Bitmap (.pbm)
-		NK_QOI,	 ///< Quite OK Image (.qoi)
-		NK_GIF,	 ///< Graphics Interchange Format (.gif)
-		NK_ICO,	 ///< Windows Icon (.ico)
-		NK_SVG,	 ///< Scalable Vector Graphics (.svg) — rastérisé via NkSVGCodec
-		NK_EXR,	 ///< OpenEXR (.exr) — RGB96F / RGBA128F via NkEXRCodec
-		NK_WEBP, ///< WebP (.webp), avec ou sans pertes, transparence comprise
+		NK_ImageFormat_Unknown = 0,
+		NK_ImageFormat_PNG,	 ///< Portable Network Graphics (.png)
+		NK_ImageFormat_JPEG, ///< JPEG (.jpg, .jpeg)
+		NK_ImageFormat_BMP,	 ///< Windows Bitmap (.bmp)
+		NK_ImageFormat_TGA,	 ///< Truevision TGA (.tga)
+		NK_ImageFormat_HDR,	 ///< Radiance HDR (.hdr) — RGB96F
+		NK_ImageFormat_PPM,	 ///< Portable Pixmap (.ppm)
+		NK_ImageFormat_PGM,	 ///< Portable Graymap (.pgm)
+		NK_ImageFormat_PBM,	 ///< Portable Bitmap (.pbm)
+		NK_ImageFormat_QOI,	 ///< Quite OK Image (.qoi)
+		NK_ImageFormat_GIF,	 ///< Graphics Interchange Format (.gif)
+		NK_ImageFormat_ICO,	 ///< Windows Icon (.ico)
+		NK_ImageFormat_SVG,	 ///< Scalable Vector Graphics (.svg) — rastérisé via NkSVGCodec
+		NK_ImageFormat_EXR,	 ///< OpenEXR (.exr) — RGB96F / RGBA128F via NkEXRCodec
+		NK_ImageFormat_WebP, ///< WebP (.webp), avec ou sans pertes, transparence comprise
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────────
@@ -160,19 +160,19 @@ namespace nkentseu {
 	 * @enum NkResizeFilter
 	 * Algorithme d'interpolation utilisé par NkImage::Resize().
 	 *
-	 *   NK_NEAREST   — plus proche voisin (rapide, effet pixelisé)
-	 *   NK_BILINEAR  — bilinéaire (bon compromis qualité/vitesse, défaut)
-	 *   NK_BICUBIC   — bicubique (meilleure qualité, plus lent)
-	 *   NK_LANCZOS3  — Lanczos-3 (qualité maximale, lent)
-	 *   NK_AREA      — moyenne par cellule, pondérée par l'alpha (réduction sans crénelage,
+	 *   NK_ResizeFilter_Nearest   — plus proche voisin (rapide, effet pixelisé)
+	 *   NK_ResizeFilter_Bilinear  — bilinéaire (bon compromis qualité/vitesse, défaut)
+	 *   NK_ResizeFilter_Bicubic   — bicubique (meilleure qualité, plus lent)
+	 *   NK_ResizeFilter_Lanczos3  — Lanczos-3 (qualité maximale, lent)
+	 *   NK_ResizeFilter_Area      — moyenne par cellule, pondérée par l'alpha (réduction sans crénelage,
 	 *                  sans halo de la couleur du fond sur les bords transparents)
 	 */
 	enum class NkResizeFilter : uint8 {
-		NK_NEAREST,
-		NK_BILINEAR,
-		NK_BICUBIC,
-		NK_LANCZOS3,
-		NK_AREA,
+		NK_ResizeFilter_Nearest,
+		NK_ResizeFilter_Bilinear,
+		NK_ResizeFilter_Bicubic,
+		NK_ResizeFilter_Lanczos3,
+		NK_ResizeFilter_Area,
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────────
@@ -396,7 +396,7 @@ namespace nkentseu {
 
 			/**
 			 * Pré-multiplie les canaux RGB par l'alpha.
-			 * Opération destructrice : ne s'applique qu'aux images NK_RGBA32.
+			 * Opération destructrice : ne s'applique qu'aux images NK_ImagePixelFormat_RGBA32.
 			 * Utile avant l'upload GPU pour le blending correct.
 			 */
 			void PremultiplyAlpha() noexcept;
@@ -413,9 +413,9 @@ namespace nkentseu {
 			 * Redimensionne l'image à (nw × nh) pixels.
 			 * Rend la nouvelle image PAR VALEUR ; *this n'est pas modifiée.
 			 *
-			 * @param f  Filtre d'interpolation (défaut : NK_BILINEAR).
+			 * @param f  Filtre d'interpolation (défaut : NK_ResizeFilter_Bilinear).
 			 */
-			NkImage Resize(int32 nw, int32 nh, NkResizeFilter f = NkResizeFilter::NK_BILINEAR) const noexcept;
+			NkImage Resize(int32 nw, int32 nh, NkResizeFilter f = NkResizeFilter::NK_ResizeFilter_Bilinear) const noexcept;
 
 			/**
 			 * Reduit l'image d'un facteur EXACTEMENT 2 par moyenne de blocs 2x2.
@@ -601,7 +601,7 @@ namespace nkentseu {
 
 			/** Retourne true si le format pixel est flottant (HDR). */
 			NKIMG_INLINE bool IsHDR() const noexcept {
-				return mFormat == NkImagePixelFormat::NK_RGBA128F || mFormat == NkImagePixelFormat::NK_RGB96F;
+				return mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F || mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F;
 			}
 
 			/** Taille totale du buffer pixel en octets (stride * height). */
@@ -849,8 +849,8 @@ namespace nkentseu {
 			int32 mWidth = 0;											 ///< Largeur en pixels.
 			int32 mHeight = 0;											 ///< Hauteur en pixels.
 			int32 mStride = 0;											 ///< Bytes par ligne (aligné 4).
-			NkImagePixelFormat mFormat = NkImagePixelFormat::NK_UNKNOWN; ///< Format pixel.
-			NkImageFormat mSrcFmt = NkImageFormat::NK_UNKNOWN;			 ///< Format du fichier source.
+			NkImagePixelFormat mFormat = NkImagePixelFormat::NK_ImagePixelFormat_Unknown; ///< Format pixel.
+			NkImageFormat mSrcFmt = NkImageFormat::NK_ImageFormat_Unknown;			 ///< Format du fichier source.
 			bool mOwning = true; ///< Si false, le destructeur ne libère pas mPixels.
 
 			// ── Helpers privés ────────────────────────────────────────────────────────

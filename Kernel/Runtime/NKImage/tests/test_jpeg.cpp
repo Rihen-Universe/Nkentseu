@@ -321,7 +321,7 @@ TEST_CASE(NKImageJPEG, J9_QuarterReducedColor) {
 	// 4:1:1 : quatre blocs de luminance côte à côte pour un bloc de couleur. Même suite de blocs que le 4:2:0 ; il
 	// suffit donc de changer le cadre d'un fichier 4:2:0 fait de quatre bandes unies. Les couleurs s'étalaient.
 	const uint8 bands[4][3] = {{220, 40, 30}, {40, 180, 60}, {40, 60, 210}, {230, 210, 40}};
-	NkImage im = NkImage::Alloc(64, 16, NkImagePixelFormat::NK_RGB24);
+	NkImage im = NkImage::Alloc(64, 16, NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 	for (int32 y = 0; y < 16; ++y) {
 		for (int32 x = 0; x < 64 * 3; ++x)
 			im.RowPtr(y)[x] = bands[x / 48][x % 3];

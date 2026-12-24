@@ -927,3 +927,94 @@ NKImage	token	P1_FondParMediane	P1_BackgroundByMedian	Kernel/Runtime/NKImage/tes
 NKImage	token	P2_QuantifieEnTroisCouleurs	P2_QuantizedToThreeColors	Kernel/Runtime/NKImage/tests/test_palette.cpp	
 NKImage	token	P3_FondRelieAuBordSeulement	P3_BackgroundConnectedToEdgeOnly	Kernel/Runtime/NKImage/tests/test_palette.cpp	
 NKImage	token	P4_BandesOccupees	P4_OccupiedBands	Kernel/Runtime/NKImage/tests/test_palette.cpp	
+NKImage	enumerator	nkentseu::(anonymous)::Align::Max	NK_Align_Max	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::Align::Mid	NK_Align_Mid	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::Align::Min	NK_Align_Min	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::FitKind::Meet	NK_FitKind_Meet	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::FitKind::None	NK_FitKind_None	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::FitKind::Slice	NK_FitKind_Slice	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::GradKind::Linear	NK_GradKind_Linear	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::GradKind::Radial	NK_GradKind_Radial	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::GradSpread::Pad	NK_GradSpread_Pad	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::GradSpread::Reflect	NK_GradSpread_Reflect	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::GradSpread::Repeat	NK_GradSpread_Repeat	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enum	nkentseu::(anonymous)::Line	Baseline	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::Line::Alphabetic	NK_Baseline_Alphabetic	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::Line::Low	NK_Baseline_Bottom	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::Line::Middle	NK_Baseline_Middle	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::Line::Suspended	NK_Baseline_Hanging	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::OpComposite::Arithmetic	NK_OpComposite_Arithmetic	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::OpComposite::Atop	NK_OpComposite_Atop	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::OpComposite::In	NK_OpComposite_In	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::OpComposite::Out	NK_OpComposite_Out	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::OpComposite::Over	NK_OpComposite_Over	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::OpComposite::Xor	NK_OpComposite_Xor	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enum	nkentseu::(anonymous)::OpFusion	OpBlend	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::OpFusion::Darken	NK_OpBlend_Darken	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::OpFusion::Lighten	NK_OpBlend_Lighten	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::OpFusion::Multiplier	NK_OpBlend_Multiply	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::OpFusion::Normal	NK_OpBlend_Normal	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::OpFusion::Screen	NK_OpBlend_Screen	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::PrimType::Assembly	NK_PrimType_Merge	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::PrimType::Blur	NK_PrimType_Blur	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::PrimType::Composition	NK_PrimType_Composite	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::PrimType::Flat	NK_PrimType_Flood	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::PrimType::Fusion	NK_PrimType_Blend	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::PrimType::Matrix	NK_PrimType_ColorMatrix	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::PrimType::Offset	NK_PrimType_Offset	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::PrimType::Shadow	NK_PrimType_DropShadow	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::(anonymous)::PrimType::Unknown	NK_PrimType_Unknown	Kernel/Runtime/NKImage/src/NKImage/Codecs/SVG	
+NKImage	enumerator	nkentseu::EXRCompression::B44	NK_EXRCompression_B44	Kernel/Runtime/NKImage/src/NKImage/Codecs/EXR	
+NKImage	enumerator	nkentseu::EXRCompression::B44A	NK_EXRCompression_B44A	Kernel/Runtime/NKImage/src/NKImage/Codecs/EXR	
+NKImage	enumerator	nkentseu::EXRCompression::DWAA	NK_EXRCompression_DWAA	Kernel/Runtime/NKImage/src/NKImage/Codecs/EXR	
+NKImage	enumerator	nkentseu::EXRCompression::DWAB	NK_EXRCompression_DWAB	Kernel/Runtime/NKImage/src/NKImage/Codecs/EXR	
+NKImage	enumerator	nkentseu::EXRCompression::NONE	NK_EXRCompression_None	Kernel/Runtime/NKImage/src/NKImage/Codecs/EXR	
+NKImage	enumerator	nkentseu::EXRCompression::PIZ	NK_EXRCompression_PIZ	Kernel/Runtime/NKImage/src/NKImage/Codecs/EXR	
+NKImage	enumerator	nkentseu::EXRCompression::PXR24	NK_EXRCompression_PXR24	Kernel/Runtime/NKImage/src/NKImage/Codecs/EXR	
+NKImage	enumerator	nkentseu::EXRCompression::RLE	NK_EXRCompression_RLE	Kernel/Runtime/NKImage/src/NKImage/Codecs/EXR	
+NKImage	enumerator	nkentseu::EXRCompression::ZIP	NK_EXRCompression_ZIP	Kernel/Runtime/NKImage/src/NKImage/Codecs/EXR	
+NKImage	enumerator	nkentseu::EXRCompression::ZIPS	NK_EXRCompression_ZIPS	Kernel/Runtime/NKImage/src/NKImage/Codecs/EXR	
+NKImage	enumerator	nkentseu::NkImageAxis::NK_COLUMNS	NK_ImageAxis_Columns		
+NKImage	enumerator	nkentseu::NkImageAxis::NK_ROWS	NK_ImageAxis_Rows		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_BMP	NK_ImageFormat_BMP		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_EXR	NK_ImageFormat_EXR		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_GIF	NK_ImageFormat_GIF		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_HDR	NK_ImageFormat_HDR		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_ICO	NK_ImageFormat_ICO		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_JPEG	NK_ImageFormat_JPEG		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_PBM	NK_ImageFormat_PBM		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_PGM	NK_ImageFormat_PGM		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_PNG	NK_ImageFormat_PNG		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_PPM	NK_ImageFormat_PPM		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_QOI	NK_ImageFormat_QOI		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_SVG	NK_ImageFormat_SVG		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_TGA	NK_ImageFormat_TGA		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_UNKNOWN	NK_ImageFormat_Unknown		
+NKImage	enumerator	nkentseu::NkImageFormat::NK_WEBP	NK_ImageFormat_WebP		
+NKImage	enumerator	nkentseu::NkImagePixelFormat::NK_GRAY8	NK_ImagePixelFormat_Gray8		
+NKImage	enumerator	nkentseu::NkImagePixelFormat::NK_GRAY_A16	NK_ImagePixelFormat_Gray_A16		
+NKImage	enumerator	nkentseu::NkImagePixelFormat::NK_RGB24	NK_ImagePixelFormat_RGB24		
+NKImage	enumerator	nkentseu::NkImagePixelFormat::NK_RGB96F	NK_ImagePixelFormat_RGB96F		
+NKImage	enumerator	nkentseu::NkImagePixelFormat::NK_RGBA128F	NK_ImagePixelFormat_RGBA128F		
+NKImage	enumerator	nkentseu::NkImagePixelFormat::NK_RGBA32	NK_ImagePixelFormat_RGBA32		
+NKImage	enumerator	nkentseu::NkImagePixelFormat::NK_UNKNOWN	NK_ImagePixelFormat_Unknown		
+NKImage	enumerator	nkentseu::NkResizeFilter::NK_AREA	NK_ResizeFilter_Area		
+NKImage	enumerator	nkentseu::NkResizeFilter::NK_BICUBIC	NK_ResizeFilter_Bicubic		
+NKImage	enumerator	nkentseu::NkResizeFilter::NK_BILINEAR	NK_ResizeFilter_Bilinear		
+NKImage	enumerator	nkentseu::NkResizeFilter::NK_LANCZOS3	NK_ResizeFilter_Lanczos3		
+NKImage	enumerator	nkentseu::NkResizeFilter::NK_NEAREST	NK_ResizeFilter_Nearest		
+NKImage	enumerator	nkentseu::NkSVGBlend::Multiply	NK_SVGBlend_Multiply		
+NKImage	enumerator	nkentseu::NkSVGBlend::Normal	NK_SVGBlend_Normal		
+NKImage	enumerator	nkentseu::NkSVGBlend::Screen	NK_SVGBlend_Screen		
+NKImage	enumerator	nkentseu::NkSVGLineCap::Butt	NK_SVGLineCap_Butt		
+NKImage	enumerator	nkentseu::NkSVGLineCap::Round	NK_SVGLineCap_Round		
+NKImage	enumerator	nkentseu::NkSVGLineCap::Square	NK_SVGLineCap_Square		
+NKImage	enumerator	nkentseu::NkSVGLineJoin::Bevel	NK_SVGLineJoin_Bevel		
+NKImage	enumerator	nkentseu::NkSVGLineJoin::Miter	NK_SVGLineJoin_Miter		
+NKImage	enumerator	nkentseu::NkSVGLineJoin::Round	NK_SVGLineJoin_Round		
+NKImage	enumerator	nkentseu::NkXMLNodeType::NK_CDATA	NK_XMLNodeType_CDATA		
+NKImage	enumerator	nkentseu::NkXMLNodeType::NK_COMMENT	NK_XMLNodeType_Comment		
+NKImage	enumerator	nkentseu::NkXMLNodeType::NK_DOCUMENT	NK_XMLNodeType_Document		
+NKImage	enumerator	nkentseu::NkXMLNodeType::NK_ELEMENT	NK_XMLNodeType_Element		
+NKImage	enumerator	nkentseu::NkXMLNodeType::NK_PI	NK_XMLNodeType_PI		
+NKImage	enumerator	nkentseu::NkXMLNodeType::NK_TEXT	NK_XMLNodeType_Text		

@@ -293,9 +293,9 @@ int main(int argc, char **argv) {
 			std::printf("[NkTexBake] image illisible\n");
 			return 1;
 		}
-		NkImage ra = (ia.Format() != NkImagePixelFormat::NK_RGBA32) ? ia.Convert(NkImagePixelFormat::NK_RGBA32)
+		NkImage ra = (ia.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) ? ia.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
 																	: ia.Copy();
-		NkImage rb = (ib.Format() != NkImagePixelFormat::NK_RGBA32) ? ib.Convert(NkImagePixelFormat::NK_RGBA32)
+		NkImage rb = (ib.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) ? ib.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
 																	: ib.Copy();
 		if (!ra.IsValid() || !rb.IsValid() || ra.Width() != rb.Width() || ra.Height() != rb.Height()) {
 			std::printf("[NkTexBake] dimensions differentes ou conversion impossible : %dx%d contre %dx%d\n",
@@ -346,8 +346,8 @@ int main(int argc, char **argv) {
 		}
 		NkImage rgba;
 		const NkImage *src = &img;
-		if (img.Format() != NkImagePixelFormat::NK_RGBA32) {
-			rgba = img.Convert(NkImagePixelFormat::NK_RGBA32);
+		if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
+			rgba = img.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			src = &rgba;
 		}
 		if (!src->IsValid()) {

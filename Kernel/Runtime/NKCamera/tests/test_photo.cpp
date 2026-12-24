@@ -62,7 +62,7 @@ namespace {
 	const int32 kMiroir = 1032; // vert rouge / jaune bleu
 
 	NkImage Quartiers(int32 w, int32 h) {
-		NkImage im = NkImage::Alloc(w, h, NkImagePixelFormat::NK_RGBA32);
+		NkImage im = NkImage::Alloc(w, h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		for (int32 y = 0; y < h; ++y) {
 			for (int32 x = 0; x < w; ++x) {
 				uint8 *p = im.RowPtr(y) + usize(x) * 4;
@@ -93,7 +93,7 @@ namespace {
 		const int32 w = droite.Width();
 		const int32 h = droite.Height();
 		const bool couche = orientation >= 5;
-		NkImage range = NkImage::Alloc(couche ? h : w, couche ? w : h, NkImagePixelFormat::NK_RGBA32);
+		NkImage range = NkImage::Alloc(couche ? h : w, couche ? w : h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		for (int32 l = 0; l < range.Height(); ++l) {
 			for (int32 c = 0; c < range.Width(); ++c) {
 				int32 x = 0;

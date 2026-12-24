@@ -186,7 +186,7 @@ namespace {
 	// n'importe quel filtre, y compris un filtre faux).
 	// -------------------------------------------------------------------------
 	NkImage ImageReference(int32 w, int32 h) {
-		NkImage img = NkImage::Alloc(w, h, NkImagePixelFormat::NK_RGBA32);
+		NkImage img = NkImage::Alloc(w, h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (!img.IsValid())
 			return img;
 		for (int32 y = 0; y < h; ++y) {

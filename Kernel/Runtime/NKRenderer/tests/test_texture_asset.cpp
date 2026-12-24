@@ -44,7 +44,7 @@ namespace {
 	}
 
 	NkImage ImageReference(int32 w, int32 h) {
-		NkImage img = NkImage::Alloc(w, h, NkImagePixelFormat::NK_RGBA32);
+		NkImage img = NkImage::Alloc(w, h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (!img.IsValid())
 			return img;
 		for (int32 y = 0; y < h; ++y) {
@@ -244,8 +244,8 @@ int main() {
 			const bool decode = direct.Load(png, 0);
 			NkImage rgba;
 			const NkImage *att = &direct;
-			if (decode && direct.Format() != NkImagePixelFormat::NK_RGBA32) {
-				rgba = direct.Convert(NkImagePixelFormat::NK_RGBA32);
+			if (decode && direct.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
+				rgba = direct.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 				att = &rgba;
 			}
 
@@ -379,7 +379,7 @@ int main() {
 		const char *pngCache = "Build/nktex_cache_source.png";
 
 		auto EcrirePng = [&](uint8 teinte) -> bool {
-			NkImage im = NkImage::Alloc(32, 32, NkImagePixelFormat::NK_RGBA32);
+			NkImage im = NkImage::Alloc(32, 32, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!im.IsValid())
 				return false;
 			for (int32 y = 0; y < 32; ++y) {

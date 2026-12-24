@@ -13,9 +13,9 @@ namespace nkentseu {
 		public:
 			/**
 			 * @Brief Décode un buffer PPM/PGM/PBM (P1-P6) en mémoire.
-			 * P1/P4 : bitmap noir/blanc → NK_GRAY8
-			 * P2/P5 : grayscale → NK_GRAY8
-			 * P3/P6 : RGB couleur → NK_RGB24
+			 * P1/P4 : bitmap noir/blanc → NK_ImagePixelFormat_Gray8
+			 * P2/P5 : grayscale → NK_ImagePixelFormat_Gray8
+			 * P3/P6 : RGB couleur → NK_ImagePixelFormat_RGB24
 			 * @return L'image décodée PAR VALEUR, ou une image INVALIDE en cas d'échec.
 			 */
 			static NkImage Decode(const uint8 *data, usize size) noexcept;

@@ -748,7 +748,7 @@ int nkmain(const NkEntryState &state) {
 			// Resize RETOURNE une NOUVELLE image (il ne modifie pas l'objet —
 			// piège documenté par le modeleur).
 			resized = img.Resize((int32)((float32)img.Width() * s), (int32)((float32)img.Height() * s),
-								 NkResizeFilter::NK_BICUBIC);
+								 NkResizeFilter::NK_ResizeFilter_Bicubic);
 			aReduit = resized.IsValid();
 			if (aReduit)
 				logger.Info("[NkRef] image reduite %dx%d -> %dx%d : %s", img.Width(), img.Height(),

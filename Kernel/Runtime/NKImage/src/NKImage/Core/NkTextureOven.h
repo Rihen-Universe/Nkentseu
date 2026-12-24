@@ -106,18 +106,18 @@ namespace nkentseu {
 			// Rend NKTEXFMT_UNKNOWN si l'image doit d'abord etre convertie.
 			[[nodiscard]] static nk_uint32 CodeFormat(NkImagePixelFormat f, bool srgb) noexcept {
 				switch (f) {
-					case NkImagePixelFormat::NK_GRAY8:
+					case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
 						return NKTEXFMT_R8_UNORM;
-					case NkImagePixelFormat::NK_GRAY_A16:
+					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
 						return NKTEXFMT_RG8_UNORM;
-					case NkImagePixelFormat::NK_RGBA32:
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGBA32:
 						return srgb ? nk_uint32(NKTEXFMT_RGBA8_SRGB) : nk_uint32(NKTEXFMT_RGBA8_UNORM);
-					case NkImagePixelFormat::NK_RGBA128F:
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F:
 						return NKTEXFMT_RGBA32_FLOAT;
-					case NkImagePixelFormat::NK_RGB96F:
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGB96F:
 						return NKTEXFMT_RGB32_FLOAT;
 					default:
-						// NK_RGB24 tombe ici EXPRES : il faut le convertir en
+						// NK_ImagePixelFormat_RGB24 tombe ici EXPRES : il faut le convertir en
 						// RGBA32 avant, le GPU n'a pas de format a 3 octets.
 						return NKTEXFMT_UNKNOWN;
 				}
@@ -127,10 +127,10 @@ namespace nkentseu {
 			// Rend le format d'entree si aucune conversion n'est necessaire.
 			[[nodiscard]] static NkImagePixelFormat UploadableFormat(NkImagePixelFormat f) noexcept {
 				switch (f) {
-					case NkImagePixelFormat::NK_RGB24:
-						return NkImagePixelFormat::NK_RGBA32; // pas de RGB8 cote GPU
-					case NkImagePixelFormat::NK_RGB96F:
-						return NkImagePixelFormat::NK_RGB96F; // NK_RGB32_FLOAT existe
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGB24:
+						return NkImagePixelFormat::NK_ImagePixelFormat_RGBA32; // pas de RGB8 cote GPU
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGB96F:
+						return NkImagePixelFormat::NK_ImagePixelFormat_RGB96F; // NK_RGB32_FLOAT existe
 					default:
 						return f;
 				}
@@ -172,7 +172,7 @@ namespace nkentseu {
 				const int32 ch = ChannelsOf(img.Format());
 				if (ch < 3)
 					return false; // une carte a 1 ou 2 canaux n'est pas une normale
-				if (img.Format() != NkImagePixelFormat::NK_RGB24 && img.Format() != NkImagePixelFormat::NK_RGBA32)
+				if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 && img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
 					return false;
 
 				const int32 step = (img.Width() * img.Height() > 4096) ? int32(img.Width() / 64 + 1) : 1;
@@ -209,10 +209,10 @@ namespace nkentseu {
 				} else if (LooksLikeNormalMap(img)) {
 					r = "carte de normales : BC1 y laisse jusqu'a 155 niveaux d'ecart (mesure) — BC5 est fait pour "
 						"elles, il n'est pas livre";
-				} else if (img.Format() != NkImagePixelFormat::NK_RGB24 &&
-						   img.Format() != NkImagePixelFormat::NK_RGBA32 &&
-						   img.Format() != NkImagePixelFormat::NK_GRAY8 &&
-						   img.Format() != NkImagePixelFormat::NK_GRAY_A16) {
+				} else if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 &&
+						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 &&
+						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_Gray8 &&
+						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16) {
 					r = "format non 8 bits par canal (HDR) : BC1 ne s'y applique pas";
 				} else {
 					code = srgb ? nk_uint32(NKTEXFMT_BC1_RGB_SRGB) : nk_uint32(NKTEXFMT_BC1_RGB_UNORM);
@@ -249,7 +249,7 @@ namespace nkentseu {
 					return nullptr; // pas de compression demandee
 				if (code != nk_uint32(NKTEXFMT_BC1_RGB_UNORM) && code != nk_uint32(NKTEXFMT_BC1_RGB_SRGB))
 					return "seul BC1 est livre : BC7, ETC2 et ASTC sont nommes, pas faits";
-				if (fmt != NkImagePixelFormat::NK_RGBA32 && fmt != NkImagePixelFormat::NK_RGB24)
+				if (fmt != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 && fmt != NkImagePixelFormat::NK_ImagePixelFormat_RGB24)
 					return "BC1 ne prend que des images 8 bits par canal (ni HDR, ni gris)";
 				return nullptr;
 			}

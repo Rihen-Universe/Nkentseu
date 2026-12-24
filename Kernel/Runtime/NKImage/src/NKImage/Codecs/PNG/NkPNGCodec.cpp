@@ -314,10 +314,10 @@ namespace nkentseu {
 		else
 			outN = 4;
 
-		const NkImagePixelFormat fmt = outN == 1   ? NkImagePixelFormat::NK_GRAY8
-									   : outN == 2 ? NkImagePixelFormat::NK_GRAY_A16
-									   : outN == 3 ? NkImagePixelFormat::NK_RGB24
-												   : NkImagePixelFormat::NK_RGBA32;
+		const NkImagePixelFormat fmt = outN == 1   ? NkImagePixelFormat::NK_ImagePixelFormat_Gray8
+									   : outN == 2 ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16
+									   : outN == 3 ? NkImagePixelFormat::NK_ImagePixelFormat_RGB24
+												   : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 
 		NkImage img = NkImage::Alloc(imgW, imgH, fmt);
 		if (!img.IsValid()) {

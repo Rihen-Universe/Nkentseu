@@ -163,8 +163,8 @@ namespace nkentseu {
 		// =====================================================================
 		// NKImage backend
 		// =====================================================================
-		// Conversion HDR : NK_RGB96F (3 floats / pixel, stride aligne 4) ->
-		// NK_RGBA128F equivalent (4 floats / pixel pack, alpha=1). Necessaire
+		// Conversion HDR : NK_ImagePixelFormat_RGB96F (3 floats / pixel, stride aligne 4) ->
+		// NK_ImagePixelFormat_RGBA128F equivalent (4 floats / pixel pack, alpha=1). Necessaire
 		// car NkImage::Convert() ne sait pas convertir les formats HDR (il
 		// travaille en uint8). On effectue donc la conversion manuellement.
 		static void HdrRgb96fToRgba128fPacked(const float32 *src, uint32 srcStrideF32, float32 *dst, uint32 w,
@@ -204,7 +204,7 @@ namespace nkentseu {
 				// RGB96F (3 floats packed avec align stride) ou RGBA128F.
 				// Sortie : RGBA128F densement packe (4 floats / pixel).
 				out.hdrPixels = (float32 *)memory::NkAlloc((nk_size)(npx * 4 * sizeof(float32)));
-				if (img.Format() == NkImagePixelFormat::NK_RGB96F) {
+				if (img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F) {
 					// src stride en bytes, on le convertit en floats (stride/4).
 					const uint32 srcStrideF = (uint32)(img.Stride() / sizeof(float32));
 					HdrRgb96fToRgba128fPacked(reinterpret_cast<const float32 *>(img.Pixels()), srcStrideF,
@@ -215,11 +215,11 @@ namespace nkentseu {
 				}
 			} else {
 				// LDR : on veut RGBA8 dense. Si le fichier n'est pas RGBA on
-				// fait la conversion via NkImage::Convert(NK_RGBA32) puis on
+				// fait la conversion via NkImage::Convert(NK_ImagePixelFormat_RGBA32) puis on
 				// extrait les pixels denses (en respectant le stride).
 				NkImage rgba; // reste invalide si aucune conversion n'est necessaire
-				if (img.Format() != NkImagePixelFormat::NK_RGBA32) {
-					rgba = img.Convert(NkImagePixelFormat::NK_RGBA32);
+				if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
+					rgba = img.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 				}
 				// Une reference, pas un pointeur : les deux candidats sont des
 				// valeurs, et plus rien ne distingue « tas » de « pile ».
@@ -623,7 +623,7 @@ namespace nkentseu {
 			const nk_uint8 *pixels =
 				img.isHDR ? reinterpret_cast<const nk_uint8 *>(img.hdrPixels) : static_cast<const nk_uint8 *>(img.pixels);
 			const NkImagePixelFormat fmt =
-				img.isHDR ? NkImagePixelFormat::NK_RGBA128F : NkImagePixelFormat::NK_RGBA32;
+				img.isHDR ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 			if (!pixels || img.width == 0 || img.height == 0) {
 				NkTextureCache::CompterRefus();
 				return;
