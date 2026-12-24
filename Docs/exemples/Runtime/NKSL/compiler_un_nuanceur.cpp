@@ -34,14 +34,14 @@ int main() {
 	compilateur.EnableCache(false);
 
 	// OpenGL : du GLSL 4.30, liaisons aplaties (layout(binding = N)).
-	NkSLCompileResult gl = compilateur.Compile(NkString(kSommets), NkSLStage::NK_VERTEX, NkSLTarget::NK_GLSL);
+	NkSLCompileResult gl = compilateur.Compile(NkString(kSommets), NkSLStage::NK_SLStage_Vertex, NkSLTarget::NK_SLTarget_GLSL);
 	NkPrintln("GLSL réussi : {}", gl.success);
 	NkPrintln("GLSL, erreurs : {}", gl.errors.Size());
 	NkPrintln("GLSL, c'est du texte : {}", gl.IsText());
 	NkPrintln("GLSL, contient main : {}", gl.source.Contains("main"));
 
 	// DirectX 11 : du HLSL SM 5 ; gl_Position devient une sortie SV_Position.
-	NkSLCompileResult dx = compilateur.Compile(NkString(kSommets), NkSLStage::NK_VERTEX, NkSLTarget::NK_HLSL_DX11);
+	NkSLCompileResult dx = compilateur.Compile(NkString(kSommets), NkSLStage::NK_SLStage_Vertex, NkSLTarget::NK_SLTarget_HLSL_DX11);
 	NkPrintln("HLSL DX11 réussi : {}", dx.success);
 	NkPrintln("HLSL DX11, contient SV_Position : {}", dx.source.Contains("SV_Position"));
 	// [/extrait]

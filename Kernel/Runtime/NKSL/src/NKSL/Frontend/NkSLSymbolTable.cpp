@@ -10,33 +10,33 @@ namespace nkentseu {
 	// =============================================================================
 	uint32 NkSLResolvedType::ComponentCount() const {
 		switch (base) {
-			case NkSLBaseType::NK_BOOL:
-			case NkSLBaseType::NK_INT:
-			case NkSLBaseType::NK_UINT:
-			case NkSLBaseType::NK_FLOAT:
-			case NkSLBaseType::NK_DOUBLE:
-			case NkSLBaseType::NK_HALF: // FP16 natif (additif)
+			case NkSLBaseType::NK_SLBaseType_Bool:
+			case NkSLBaseType::NK_SLBaseType_Int:
+			case NkSLBaseType::NK_SLBaseType_Uint:
+			case NkSLBaseType::NK_SLBaseType_Float:
+			case NkSLBaseType::NK_SLBaseType_Double:
+			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif)
 				return 1;
-			case NkSLBaseType::NK_IVEC2:
-			case NkSLBaseType::NK_UVEC2:
-			case NkSLBaseType::NK_VEC2:
-			case NkSLBaseType::NK_DVEC2:
+			case NkSLBaseType::NK_SLBaseType_Ivec_2:
+			case NkSLBaseType::NK_SLBaseType_Uvec_2:
+			case NkSLBaseType::NK_SLBaseType_Vec2:
+			case NkSLBaseType::NK_SLBaseType_Dvec_2:
 				return 2;
-			case NkSLBaseType::NK_IVEC3:
-			case NkSLBaseType::NK_UVEC3:
-			case NkSLBaseType::NK_VEC3:
-			case NkSLBaseType::NK_DVEC3:
+			case NkSLBaseType::NK_SLBaseType_Ivec_3:
+			case NkSLBaseType::NK_SLBaseType_Uvec_3:
+			case NkSLBaseType::NK_SLBaseType_Vec3:
+			case NkSLBaseType::NK_SLBaseType_Dvec_3:
 				return 3;
-			case NkSLBaseType::NK_IVEC4:
-			case NkSLBaseType::NK_UVEC4:
-			case NkSLBaseType::NK_VEC4:
-			case NkSLBaseType::NK_DVEC4:
+			case NkSLBaseType::NK_SLBaseType_Ivec_4:
+			case NkSLBaseType::NK_SLBaseType_Uvec_4:
+			case NkSLBaseType::NK_SLBaseType_Vec4:
+			case NkSLBaseType::NK_SLBaseType_Dvec_4:
 				return 4;
-			case NkSLBaseType::NK_MAT2:
+			case NkSLBaseType::NK_SLBaseType_Mat2:
 				return 4;
-			case NkSLBaseType::NK_MAT3:
+			case NkSLBaseType::NK_SLBaseType_Mat3:
 				return 9;
-			case NkSLBaseType::NK_MAT4:
+			case NkSLBaseType::NK_SLBaseType_Mat4:
 				return 16;
 			default:
 				return 0;
@@ -44,18 +44,18 @@ namespace nkentseu {
 	}
 
 	NkSLBaseType NkSLResolvedType::ScalarBase() const {
-		if (base >= NkSLBaseType::NK_IVEC2 && base <= NkSLBaseType::NK_IVEC4)
-			return NkSLBaseType::NK_INT;
-		if (base >= NkSLBaseType::NK_UVEC2 && base <= NkSLBaseType::NK_UVEC4)
-			return NkSLBaseType::NK_UINT;
-		if (base >= NkSLBaseType::NK_VEC2 && base <= NkSLBaseType::NK_VEC4)
-			return NkSLBaseType::NK_FLOAT;
-		if (base >= NkSLBaseType::NK_DVEC2 && base <= NkSLBaseType::NK_DVEC4)
-			return NkSLBaseType::NK_DOUBLE;
-		if (base >= NkSLBaseType::NK_MAT2 && base <= NkSLBaseType::NK_MAT4)
-			return NkSLBaseType::NK_FLOAT;
-		if (base >= NkSLBaseType::NK_DMAT2 && base <= NkSLBaseType::NK_DMAT4)
-			return NkSLBaseType::NK_DOUBLE;
+		if (base >= NkSLBaseType::NK_SLBaseType_Ivec_2 && base <= NkSLBaseType::NK_SLBaseType_Ivec_4)
+			return NkSLBaseType::NK_SLBaseType_Int;
+		if (base >= NkSLBaseType::NK_SLBaseType_Uvec_2 && base <= NkSLBaseType::NK_SLBaseType_Uvec_4)
+			return NkSLBaseType::NK_SLBaseType_Uint;
+		if (base >= NkSLBaseType::NK_SLBaseType_Vec2 && base <= NkSLBaseType::NK_SLBaseType_Vec4)
+			return NkSLBaseType::NK_SLBaseType_Float;
+		if (base >= NkSLBaseType::NK_SLBaseType_Dvec_2 && base <= NkSLBaseType::NK_SLBaseType_Dvec_4)
+			return NkSLBaseType::NK_SLBaseType_Double;
+		if (base >= NkSLBaseType::NK_SLBaseType_Mat2 && base <= NkSLBaseType::NK_SLBaseType_Mat4)
+			return NkSLBaseType::NK_SLBaseType_Float;
+		if (base >= NkSLBaseType::NK_SLBaseType_Dmat_2 && base <= NkSLBaseType::NK_SLBaseType_Dmat_4)
+			return NkSLBaseType::NK_SLBaseType_Double;
 		return base;
 	}
 
@@ -131,7 +131,7 @@ namespace nkentseu {
 	const NkSLFunctionOverload *NkSLSymbolTable::ResolveFunction(const NkString &name,
 																 const NkVector<NkSLResolvedType> &argTypes) {
 		NkSLSymbol *sym = Resolve(name);
-		if (!sym || sym->kind != NkSLSymbolKind::NK_FUNCTION && sym->kind != NkSLSymbolKind::NK_BUILTIN_FUNC)
+		if (!sym || sym->kind != NkSLSymbolKind::NK_SLSymbolKind_Function && sym->kind != NkSLSymbolKind::NK_SLSymbolKind_Builtin_Func)
 			return nullptr;
 
 		// Chercher la meilleure surcharge
@@ -223,40 +223,40 @@ namespace nkentseu {
 
 	bool NkSLSymbolTable::IsImplicitlyConvertible(const NkSLResolvedType &from, const NkSLResolvedType &to) {
 		// int → float, int → uint (avec warning), float → double
-		if (from.base == NkSLBaseType::NK_INT && to.base == NkSLBaseType::NK_FLOAT)
+		if (from.base == NkSLBaseType::NK_SLBaseType_Int && to.base == NkSLBaseType::NK_SLBaseType_Float)
 			return true;
-		if (from.base == NkSLBaseType::NK_INT && to.base == NkSLBaseType::NK_UINT)
+		if (from.base == NkSLBaseType::NK_SLBaseType_Int && to.base == NkSLBaseType::NK_SLBaseType_Uint)
 			return true;
-		if (from.base == NkSLBaseType::NK_FLOAT && to.base == NkSLBaseType::NK_DOUBLE)
+		if (from.base == NkSLBaseType::NK_SLBaseType_Float && to.base == NkSLBaseType::NK_SLBaseType_Double)
 			return true;
-		if (from.base == NkSLBaseType::NK_INT && to.base == NkSLBaseType::NK_DOUBLE)
+		if (from.base == NkSLBaseType::NK_SLBaseType_Int && to.base == NkSLBaseType::NK_SLBaseType_Double)
 			return true;
 		// ivec → vec (même dimension)
-		if (from.base == NkSLBaseType::NK_IVEC2 && to.base == NkSLBaseType::NK_VEC2)
+		if (from.base == NkSLBaseType::NK_SLBaseType_Ivec_2 && to.base == NkSLBaseType::NK_SLBaseType_Vec2)
 			return true;
-		if (from.base == NkSLBaseType::NK_IVEC3 && to.base == NkSLBaseType::NK_VEC3)
+		if (from.base == NkSLBaseType::NK_SLBaseType_Ivec_3 && to.base == NkSLBaseType::NK_SLBaseType_Vec3)
 			return true;
-		if (from.base == NkSLBaseType::NK_IVEC4 && to.base == NkSLBaseType::NK_VEC4)
+		if (from.base == NkSLBaseType::NK_SLBaseType_Ivec_4 && to.base == NkSLBaseType::NK_SLBaseType_Vec4)
 			return true;
 		return false;
 	}
 
 	uint32 NkSLSymbolTable::VectorSize(NkSLBaseType t) {
 		switch (t) {
-			case NkSLBaseType::NK_IVEC2:
-			case NkSLBaseType::NK_UVEC2:
-			case NkSLBaseType::NK_VEC2:
-			case NkSLBaseType::NK_DVEC2:
+			case NkSLBaseType::NK_SLBaseType_Ivec_2:
+			case NkSLBaseType::NK_SLBaseType_Uvec_2:
+			case NkSLBaseType::NK_SLBaseType_Vec2:
+			case NkSLBaseType::NK_SLBaseType_Dvec_2:
 				return 2;
-			case NkSLBaseType::NK_IVEC3:
-			case NkSLBaseType::NK_UVEC3:
-			case NkSLBaseType::NK_VEC3:
-			case NkSLBaseType::NK_DVEC3:
+			case NkSLBaseType::NK_SLBaseType_Ivec_3:
+			case NkSLBaseType::NK_SLBaseType_Uvec_3:
+			case NkSLBaseType::NK_SLBaseType_Vec3:
+			case NkSLBaseType::NK_SLBaseType_Dvec_3:
 				return 3;
-			case NkSLBaseType::NK_IVEC4:
-			case NkSLBaseType::NK_UVEC4:
-			case NkSLBaseType::NK_VEC4:
-			case NkSLBaseType::NK_DVEC4:
+			case NkSLBaseType::NK_SLBaseType_Ivec_4:
+			case NkSLBaseType::NK_SLBaseType_Uvec_4:
+			case NkSLBaseType::NK_SLBaseType_Vec4:
+			case NkSLBaseType::NK_SLBaseType_Dvec_4:
 				return 4;
 			default:
 				return 1;
@@ -291,13 +291,13 @@ namespace nkentseu {
 
 		// matrix * vector (vec4 = mat4 * vec4)
 		if (op == "*") {
-			if (lhs.base == NkSLBaseType::NK_MAT4 && rhs.base == NkSLBaseType::NK_VEC4)
+			if (lhs.base == NkSLBaseType::NK_SLBaseType_Mat4 && rhs.base == NkSLBaseType::NK_SLBaseType_Vec4)
 				return NkSLResolvedType::Vec4();
-			if (lhs.base == NkSLBaseType::NK_MAT3 && rhs.base == NkSLBaseType::NK_VEC3)
+			if (lhs.base == NkSLBaseType::NK_SLBaseType_Mat3 && rhs.base == NkSLBaseType::NK_SLBaseType_Vec3)
 				return NkSLResolvedType::Vec3();
-			if (lhs.base == NkSLBaseType::NK_MAT4 && rhs.base == NkSLBaseType::NK_MAT4)
+			if (lhs.base == NkSLBaseType::NK_SLBaseType_Mat4 && rhs.base == NkSLBaseType::NK_SLBaseType_Mat4)
 				return NkSLResolvedType::Mat4();
-			if (lhs.base == NkSLBaseType::NK_MAT3 && rhs.base == NkSLBaseType::NK_MAT3)
+			if (lhs.base == NkSLBaseType::NK_SLBaseType_Mat3 && rhs.base == NkSLBaseType::NK_SLBaseType_Mat3)
 				return NkSLResolvedType::Mat3();
 		}
 
@@ -322,73 +322,73 @@ namespace nkentseu {
 		auto defVar = [&](const NkString &name, NkSLBaseType type) {
 			NkSLSymbol sym;
 			sym.name = name;
-			sym.kind = NkSLSymbolKind::NK_BUILTIN_VAR;
+			sym.kind = NkSLSymbolKind::NK_SLSymbolKind_Builtin_Var;
 			sym.type.base = type;
 			mCurrent->Define(sym);
 		};
-		defVar("gl_Position", NkSLBaseType::NK_VEC4);
-		defVar("gl_FragCoord", NkSLBaseType::NK_VEC4);
-		defVar("gl_FragDepth", NkSLBaseType::NK_FLOAT);
-		defVar("gl_VertexID", NkSLBaseType::NK_INT);
-		defVar("gl_InstanceID", NkSLBaseType::NK_INT);
-		defVar("gl_FrontFacing", NkSLBaseType::NK_BOOL);
-		defVar("gl_LocalInvocationID", NkSLBaseType::NK_UVEC3);
+		defVar("gl_Position", NkSLBaseType::NK_SLBaseType_Vec4);
+		defVar("gl_FragCoord", NkSLBaseType::NK_SLBaseType_Vec4);
+		defVar("gl_FragDepth", NkSLBaseType::NK_SLBaseType_Float);
+		defVar("gl_VertexID", NkSLBaseType::NK_SLBaseType_Int);
+		defVar("gl_InstanceID", NkSLBaseType::NK_SLBaseType_Int);
+		defVar("gl_FrontFacing", NkSLBaseType::NK_SLBaseType_Bool);
+		defVar("gl_LocalInvocationID", NkSLBaseType::NK_SLBaseType_Uvec_3);
 		// (13/11/2026, plan RTX etape 2) les drapeaux et les types d'impact du lancer de rayons en ligne (uint) ;
 		// le generateur GLSL Vulkan les ecrit avec les noms gl_*EXT
-		defVar("RAY_FLAG_NONE", NkSLBaseType::NK_UINT);
-		defVar("RAY_FLAG_OPAQUE", NkSLBaseType::NK_UINT);
-		defVar("RAY_FLAG_NO_OPAQUE", NkSLBaseType::NK_UINT);
-		defVar("RAY_FLAG_TERMINATE_ON_FIRST_HIT", NkSLBaseType::NK_UINT);
-		defVar("RAY_FLAG_SKIP_CLOSEST_HIT", NkSLBaseType::NK_UINT);
-		defVar("RAY_FLAG_CULL_BACK_FACING", NkSLBaseType::NK_UINT);
-		defVar("RAY_FLAG_CULL_FRONT_FACING", NkSLBaseType::NK_UINT);
-		defVar("RAY_QUERY_COMMITTED_NONE", NkSLBaseType::NK_UINT);
-		defVar("RAY_QUERY_COMMITTED_TRIANGLE", NkSLBaseType::NK_UINT);
-		defVar("RAY_QUERY_CANDIDATE_TRIANGLE", NkSLBaseType::NK_UINT);
-		defVar("gl_GlobalInvocationID", NkSLBaseType::NK_UVEC3);
-		defVar("gl_WorkGroupID", NkSLBaseType::NK_UVEC3);
-		defVar("gl_WorkGroupSize", NkSLBaseType::NK_UVEC3);
-		defVar("gl_NumWorkGroups", NkSLBaseType::NK_UVEC3);
-		defVar("gl_PointSize", NkSLBaseType::NK_FLOAT);
-		defVar("gl_ClipDistance", NkSLBaseType::NK_FLOAT); // array
-		defVar("gl_Layer", NkSLBaseType::NK_INT);
-		defVar("gl_ViewportIndex", NkSLBaseType::NK_INT);
+		defVar("RAY_FLAG_NONE", NkSLBaseType::NK_SLBaseType_Uint);
+		defVar("RAY_FLAG_OPAQUE", NkSLBaseType::NK_SLBaseType_Uint);
+		defVar("RAY_FLAG_NO_OPAQUE", NkSLBaseType::NK_SLBaseType_Uint);
+		defVar("RAY_FLAG_TERMINATE_ON_FIRST_HIT", NkSLBaseType::NK_SLBaseType_Uint);
+		defVar("RAY_FLAG_SKIP_CLOSEST_HIT", NkSLBaseType::NK_SLBaseType_Uint);
+		defVar("RAY_FLAG_CULL_BACK_FACING", NkSLBaseType::NK_SLBaseType_Uint);
+		defVar("RAY_FLAG_CULL_FRONT_FACING", NkSLBaseType::NK_SLBaseType_Uint);
+		defVar("RAY_QUERY_COMMITTED_NONE", NkSLBaseType::NK_SLBaseType_Uint);
+		defVar("RAY_QUERY_COMMITTED_TRIANGLE", NkSLBaseType::NK_SLBaseType_Uint);
+		defVar("RAY_QUERY_CANDIDATE_TRIANGLE", NkSLBaseType::NK_SLBaseType_Uint);
+		defVar("gl_GlobalInvocationID", NkSLBaseType::NK_SLBaseType_Uvec_3);
+		defVar("gl_WorkGroupID", NkSLBaseType::NK_SLBaseType_Uvec_3);
+		defVar("gl_WorkGroupSize", NkSLBaseType::NK_SLBaseType_Uvec_3);
+		defVar("gl_NumWorkGroups", NkSLBaseType::NK_SLBaseType_Uvec_3);
+		defVar("gl_PointSize", NkSLBaseType::NK_SLBaseType_Float);
+		defVar("gl_ClipDistance", NkSLBaseType::NK_SLBaseType_Float); // array
+		defVar("gl_Layer", NkSLBaseType::NK_SLBaseType_Int);
+		defVar("gl_ViewportIndex", NkSLBaseType::NK_SLBaseType_Int);
 	}
 
 	// Nom GLSL d'un type de base (pour les constructeurs)
 	static const char *BaseTypeNameGLSL(NkSLBaseType t) {
 		switch (t) {
-			case NkSLBaseType::NK_VEC2:
+			case NkSLBaseType::NK_SLBaseType_Vec2:
 				return "vec2";
-			case NkSLBaseType::NK_VEC3:
+			case NkSLBaseType::NK_SLBaseType_Vec3:
 				return "vec3";
-			case NkSLBaseType::NK_VEC4:
+			case NkSLBaseType::NK_SLBaseType_Vec4:
 				return "vec4";
-			case NkSLBaseType::NK_IVEC2:
+			case NkSLBaseType::NK_SLBaseType_Ivec_2:
 				return "ivec2";
-			case NkSLBaseType::NK_IVEC3:
+			case NkSLBaseType::NK_SLBaseType_Ivec_3:
 				return "ivec3";
-			case NkSLBaseType::NK_IVEC4:
+			case NkSLBaseType::NK_SLBaseType_Ivec_4:
 				return "ivec4";
-			case NkSLBaseType::NK_UVEC2:
+			case NkSLBaseType::NK_SLBaseType_Uvec_2:
 				return "uvec2";
-			case NkSLBaseType::NK_UVEC3:
+			case NkSLBaseType::NK_SLBaseType_Uvec_3:
 				return "uvec3";
-			case NkSLBaseType::NK_UVEC4:
+			case NkSLBaseType::NK_SLBaseType_Uvec_4:
 				return "uvec4";
-			case NkSLBaseType::NK_MAT2:
+			case NkSLBaseType::NK_SLBaseType_Mat2:
 				return "mat2";
-			case NkSLBaseType::NK_MAT3:
+			case NkSLBaseType::NK_SLBaseType_Mat3:
 				return "mat3";
-			case NkSLBaseType::NK_MAT4:
+			case NkSLBaseType::NK_SLBaseType_Mat4:
 				return "mat4";
-			case NkSLBaseType::NK_FLOAT:
+			case NkSLBaseType::NK_SLBaseType_Float:
 				return "float";
-			case NkSLBaseType::NK_INT:
+			case NkSLBaseType::NK_SLBaseType_Int:
 				return "int";
-			case NkSLBaseType::NK_UINT:
+			case NkSLBaseType::NK_SLBaseType_Uint:
 				return "uint";
-			case NkSLBaseType::NK_BOOL:
+			case NkSLBaseType::NK_SLBaseType_Bool:
 				return "bool";
 			default:
 				return "unknown";
@@ -417,7 +417,7 @@ namespace nkentseu {
 			} else {
 				NkSLSymbol sym;
 				sym.name = name;
-				sym.kind = NkSLSymbolKind::NK_BUILTIN_FUNC;
+				sym.kind = NkSLSymbolKind::NK_SLSymbolKind_Builtin_Func;
 				sym.overloads.PushBack(ov);
 				mCurrent->Define(sym);
 			}
@@ -428,7 +428,7 @@ namespace nkentseu {
 		// (dans la résolution on accepte tout type numérique pour les builtins)
 
 		// ── Trigonométrie ─────────────────────────────────────────────────────────
-		for (auto t : {NkSLBaseType::NK_FLOAT, NkSLBaseType::NK_VEC2, NkSLBaseType::NK_VEC3, NkSLBaseType::NK_VEC4}) {
+		for (auto t : {NkSLBaseType::NK_SLBaseType_Float, NkSLBaseType::NK_SLBaseType_Vec2, NkSLBaseType::NK_SLBaseType_Vec3, NkSLBaseType::NK_SLBaseType_Vec4}) {
 			defFunc("radians", {t}, t);
 			defFunc("degrees", {t}, t);
 			defFunc("sin", {t}, t);
@@ -447,7 +447,7 @@ namespace nkentseu {
 		}
 
 		// ── Exponentielle ─────────────────────────────────────────────────────────
-		for (auto t : {NkSLBaseType::NK_FLOAT, NkSLBaseType::NK_VEC2, NkSLBaseType::NK_VEC3, NkSLBaseType::NK_VEC4}) {
+		for (auto t : {NkSLBaseType::NK_SLBaseType_Float, NkSLBaseType::NK_SLBaseType_Vec2, NkSLBaseType::NK_SLBaseType_Vec3, NkSLBaseType::NK_SLBaseType_Vec4}) {
 			defFunc("pow", {t, t}, t);
 			defFunc("exp", {t}, t);
 			defFunc("log", {t}, t);
@@ -458,14 +458,14 @@ namespace nkentseu {
 		}
 
 		// ── Fonctions courantes ────────────────────────────────────────────────────
-		for (auto t : {NkSLBaseType::NK_FLOAT, NkSLBaseType::NK_VEC2, NkSLBaseType::NK_VEC3, NkSLBaseType::NK_VEC4,
-					   NkSLBaseType::NK_INT, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_IVEC3, NkSLBaseType::NK_IVEC4}) {
+		for (auto t : {NkSLBaseType::NK_SLBaseType_Float, NkSLBaseType::NK_SLBaseType_Vec2, NkSLBaseType::NK_SLBaseType_Vec3, NkSLBaseType::NK_SLBaseType_Vec4,
+					   NkSLBaseType::NK_SLBaseType_Int, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Ivec_3, NkSLBaseType::NK_SLBaseType_Ivec_4}) {
 			defFunc("abs", {t}, t);
 			defFunc("sign", {t}, t);
 			defFunc("min", {t, t}, t);
 			defFunc("max", {t, t}, t);
 		}
-		for (auto t : {NkSLBaseType::NK_FLOAT, NkSLBaseType::NK_VEC2, NkSLBaseType::NK_VEC3, NkSLBaseType::NK_VEC4}) {
+		for (auto t : {NkSLBaseType::NK_SLBaseType_Float, NkSLBaseType::NK_SLBaseType_Vec2, NkSLBaseType::NK_SLBaseType_Vec3, NkSLBaseType::NK_SLBaseType_Vec4}) {
 			defFunc("floor", {t}, t);
 			defFunc("trunc", {t}, t);
 			defFunc("round", {t}, t);
@@ -473,146 +473,146 @@ namespace nkentseu {
 			defFunc("ceil", {t}, t);
 			defFunc("fract", {t}, t);
 			defFunc("mod", {t, t}, t);
-			defFunc("mod", {t, NkSLBaseType::NK_FLOAT}, t);
+			defFunc("mod", {t, NkSLBaseType::NK_SLBaseType_Float}, t);
 			defFunc("modf", {t, t}, t); // out param simplifié
-			defFunc("min", {t, NkSLBaseType::NK_FLOAT}, t);
-			defFunc("max", {t, NkSLBaseType::NK_FLOAT}, t);
+			defFunc("min", {t, NkSLBaseType::NK_SLBaseType_Float}, t);
+			defFunc("max", {t, NkSLBaseType::NK_SLBaseType_Float}, t);
 			defFunc("clamp", {t, t, t}, t);
-			defFunc("clamp", {t, NkSLBaseType::NK_FLOAT, NkSLBaseType::NK_FLOAT}, t);
+			defFunc("clamp", {t, NkSLBaseType::NK_SLBaseType_Float, NkSLBaseType::NK_SLBaseType_Float}, t);
 			defFunc("mix", {t, t, t}, t);
-			defFunc("mix", {t, t, NkSLBaseType::NK_FLOAT}, t);
+			defFunc("mix", {t, t, NkSLBaseType::NK_SLBaseType_Float}, t);
 			defFunc("step", {t, t}, t);
-			defFunc("step", {NkSLBaseType::NK_FLOAT, t}, t);
+			defFunc("step", {NkSLBaseType::NK_SLBaseType_Float, t}, t);
 			defFunc("smoothstep", {t, t, t}, t);
-			defFunc("smoothstep", {NkSLBaseType::NK_FLOAT, NkSLBaseType::NK_FLOAT, t}, t);
-			defFunc("isnan", {t}, NkSLBaseType::NK_BOOL);
-			defFunc("isinf", {t}, NkSLBaseType::NK_BOOL);
+			defFunc("smoothstep", {NkSLBaseType::NK_SLBaseType_Float, NkSLBaseType::NK_SLBaseType_Float, t}, t);
+			defFunc("isnan", {t}, NkSLBaseType::NK_SLBaseType_Bool);
+			defFunc("isinf", {t}, NkSLBaseType::NK_SLBaseType_Bool);
 		}
 
 		// ── Géométrie ──────────────────────────────────────────────────────────────
-		for (auto t : {NkSLBaseType::NK_VEC2, NkSLBaseType::NK_VEC3, NkSLBaseType::NK_VEC4}) {
-			defFunc("length", {t}, NkSLBaseType::NK_FLOAT);
-			defFunc("distance", {t, t}, NkSLBaseType::NK_FLOAT);
-			defFunc("dot", {t, t}, NkSLBaseType::NK_FLOAT);
+		for (auto t : {NkSLBaseType::NK_SLBaseType_Vec2, NkSLBaseType::NK_SLBaseType_Vec3, NkSLBaseType::NK_SLBaseType_Vec4}) {
+			defFunc("length", {t}, NkSLBaseType::NK_SLBaseType_Float);
+			defFunc("distance", {t, t}, NkSLBaseType::NK_SLBaseType_Float);
+			defFunc("dot", {t, t}, NkSLBaseType::NK_SLBaseType_Float);
 			defFunc("normalize", {t}, t);
 			defFunc("reflect", {t, t}, t);
-			defFunc("refract", {t, t, NkSLBaseType::NK_FLOAT}, t);
+			defFunc("refract", {t, t, NkSLBaseType::NK_SLBaseType_Float}, t);
 			defFunc("faceforward", {t, t, t}, t);
 		}
-		defFunc("dot", {NkSLBaseType::NK_FLOAT, NkSLBaseType::NK_FLOAT}, NkSLBaseType::NK_FLOAT);
-		defFunc("cross", {NkSLBaseType::NK_VEC3, NkSLBaseType::NK_VEC3}, NkSLBaseType::NK_VEC3);
+		defFunc("dot", {NkSLBaseType::NK_SLBaseType_Float, NkSLBaseType::NK_SLBaseType_Float}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("cross", {NkSLBaseType::NK_SLBaseType_Vec3, NkSLBaseType::NK_SLBaseType_Vec3}, NkSLBaseType::NK_SLBaseType_Vec3);
 
 		// ── Matrices ───────────────────────────────────────────────────────────────
-		defFunc("matrixCompMult", {NkSLBaseType::NK_MAT2, NkSLBaseType::NK_MAT2}, NkSLBaseType::NK_MAT2);
-		defFunc("matrixCompMult", {NkSLBaseType::NK_MAT3, NkSLBaseType::NK_MAT3}, NkSLBaseType::NK_MAT3);
-		defFunc("matrixCompMult", {NkSLBaseType::NK_MAT4, NkSLBaseType::NK_MAT4}, NkSLBaseType::NK_MAT4);
-		defFunc("transpose", {NkSLBaseType::NK_MAT4}, NkSLBaseType::NK_MAT4);
-		defFunc("transpose", {NkSLBaseType::NK_MAT3}, NkSLBaseType::NK_MAT3);
-		defFunc("transpose", {NkSLBaseType::NK_MAT2}, NkSLBaseType::NK_MAT2);
-		defFunc("inverse", {NkSLBaseType::NK_MAT4}, NkSLBaseType::NK_MAT4);
-		defFunc("inverse", {NkSLBaseType::NK_MAT3}, NkSLBaseType::NK_MAT3);
-		defFunc("inverse", {NkSLBaseType::NK_MAT2}, NkSLBaseType::NK_MAT2);
-		defFunc("determinant", {NkSLBaseType::NK_MAT4}, NkSLBaseType::NK_FLOAT);
-		defFunc("determinant", {NkSLBaseType::NK_MAT3}, NkSLBaseType::NK_FLOAT);
-		defFunc("outerProduct", {NkSLBaseType::NK_VEC4, NkSLBaseType::NK_VEC4}, NkSLBaseType::NK_MAT4);
-		defFunc("outerProduct", {NkSLBaseType::NK_VEC3, NkSLBaseType::NK_VEC3}, NkSLBaseType::NK_MAT3);
+		defFunc("matrixCompMult", {NkSLBaseType::NK_SLBaseType_Mat2, NkSLBaseType::NK_SLBaseType_Mat2}, NkSLBaseType::NK_SLBaseType_Mat2);
+		defFunc("matrixCompMult", {NkSLBaseType::NK_SLBaseType_Mat3, NkSLBaseType::NK_SLBaseType_Mat3}, NkSLBaseType::NK_SLBaseType_Mat3);
+		defFunc("matrixCompMult", {NkSLBaseType::NK_SLBaseType_Mat4, NkSLBaseType::NK_SLBaseType_Mat4}, NkSLBaseType::NK_SLBaseType_Mat4);
+		defFunc("transpose", {NkSLBaseType::NK_SLBaseType_Mat4}, NkSLBaseType::NK_SLBaseType_Mat4);
+		defFunc("transpose", {NkSLBaseType::NK_SLBaseType_Mat3}, NkSLBaseType::NK_SLBaseType_Mat3);
+		defFunc("transpose", {NkSLBaseType::NK_SLBaseType_Mat2}, NkSLBaseType::NK_SLBaseType_Mat2);
+		defFunc("inverse", {NkSLBaseType::NK_SLBaseType_Mat4}, NkSLBaseType::NK_SLBaseType_Mat4);
+		defFunc("inverse", {NkSLBaseType::NK_SLBaseType_Mat3}, NkSLBaseType::NK_SLBaseType_Mat3);
+		defFunc("inverse", {NkSLBaseType::NK_SLBaseType_Mat2}, NkSLBaseType::NK_SLBaseType_Mat2);
+		defFunc("determinant", {NkSLBaseType::NK_SLBaseType_Mat4}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("determinant", {NkSLBaseType::NK_SLBaseType_Mat3}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("outerProduct", {NkSLBaseType::NK_SLBaseType_Vec4, NkSLBaseType::NK_SLBaseType_Vec4}, NkSLBaseType::NK_SLBaseType_Mat4);
+		defFunc("outerProduct", {NkSLBaseType::NK_SLBaseType_Vec3, NkSLBaseType::NK_SLBaseType_Vec3}, NkSLBaseType::NK_SLBaseType_Mat3);
 
 		// ── Textures ───────────────────────────────────────────────────────────────
-		defFunc("texture", {NkSLBaseType::NK_SAMPLER2D, NkSLBaseType::NK_VEC2}, NkSLBaseType::NK_VEC4);
-		defFunc("texture", {NkSLBaseType::NK_SAMPLER2D_SHADOW, NkSLBaseType::NK_VEC3}, NkSLBaseType::NK_FLOAT);
-		defFunc("texture", {NkSLBaseType::NK_SAMPLER2D_ARRAY, NkSLBaseType::NK_VEC3}, NkSLBaseType::NK_VEC4);
-		defFunc("texture", {NkSLBaseType::NK_SAMPLER2D_ARRAY_SHADOW, NkSLBaseType::NK_VEC4}, NkSLBaseType::NK_FLOAT);
-		defFunc("texture", {NkSLBaseType::NK_SAMPLER_CUBE, NkSLBaseType::NK_VEC3}, NkSLBaseType::NK_VEC4);
-		defFunc("texture", {NkSLBaseType::NK_SAMPLER_CUBE_SHADOW, NkSLBaseType::NK_VEC4}, NkSLBaseType::NK_FLOAT);
-		defFunc("texture", {NkSLBaseType::NK_SAMPLER3D, NkSLBaseType::NK_VEC3}, NkSLBaseType::NK_VEC4);
-		defFunc("textureLod", {NkSLBaseType::NK_SAMPLER2D, NkSLBaseType::NK_VEC2, NkSLBaseType::NK_FLOAT},
-				NkSLBaseType::NK_VEC4);
-		defFunc("textureLod", {NkSLBaseType::NK_SAMPLER3D, NkSLBaseType::NK_VEC3, NkSLBaseType::NK_FLOAT},
-				NkSLBaseType::NK_VEC4);
-		defFunc("textureOffset", {NkSLBaseType::NK_SAMPLER2D, NkSLBaseType::NK_VEC2, NkSLBaseType::NK_IVEC2},
-				NkSLBaseType::NK_VEC4);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Sampler_2D, NkSLBaseType::NK_SLBaseType_Vec2}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Sampler_2D_Shadow, NkSLBaseType::NK_SLBaseType_Vec3}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Sampler_2D_Array, NkSLBaseType::NK_SLBaseType_Vec3}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Sampler_2D_Array_Shadow, NkSLBaseType::NK_SLBaseType_Vec4}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Sampler_Cube, NkSLBaseType::NK_SLBaseType_Vec3}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Sampler_Cube_Shadow, NkSLBaseType::NK_SLBaseType_Vec4}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Sampler_3D, NkSLBaseType::NK_SLBaseType_Vec3}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("textureLod", {NkSLBaseType::NK_SLBaseType_Sampler_2D, NkSLBaseType::NK_SLBaseType_Vec2, NkSLBaseType::NK_SLBaseType_Float},
+				NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("textureLod", {NkSLBaseType::NK_SLBaseType_Sampler_3D, NkSLBaseType::NK_SLBaseType_Vec3, NkSLBaseType::NK_SLBaseType_Float},
+				NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("textureOffset", {NkSLBaseType::NK_SLBaseType_Sampler_2D, NkSLBaseType::NK_SLBaseType_Vec2, NkSLBaseType::NK_SLBaseType_Ivec_2},
+				NkSLBaseType::NK_SLBaseType_Vec4);
 		defFunc("textureGrad",
-				{NkSLBaseType::NK_SAMPLER2D, NkSLBaseType::NK_VEC2, NkSLBaseType::NK_VEC2, NkSLBaseType::NK_VEC2},
-				NkSLBaseType::NK_VEC4);
-		defFunc("textureGather", {NkSLBaseType::NK_SAMPLER2D, NkSLBaseType::NK_VEC2}, NkSLBaseType::NK_VEC4);
-		defFunc("textureGather", {NkSLBaseType::NK_SAMPLER2D, NkSLBaseType::NK_VEC2, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_VEC4);
-		defFunc("textureSize", {NkSLBaseType::NK_SAMPLER2D, NkSLBaseType::NK_INT}, NkSLBaseType::NK_IVEC2);
-		defFunc("textureSize", {NkSLBaseType::NK_SAMPLER3D, NkSLBaseType::NK_INT}, NkSLBaseType::NK_IVEC3);
-		defFunc("textureSize", {NkSLBaseType::NK_SAMPLER_CUBE, NkSLBaseType::NK_INT}, NkSLBaseType::NK_IVEC2);
-		defFunc("texelFetch", {NkSLBaseType::NK_SAMPLER2D, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_VEC4);
+				{NkSLBaseType::NK_SLBaseType_Sampler_2D, NkSLBaseType::NK_SLBaseType_Vec2, NkSLBaseType::NK_SLBaseType_Vec2, NkSLBaseType::NK_SLBaseType_Vec2},
+				NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("textureGather", {NkSLBaseType::NK_SLBaseType_Sampler_2D, NkSLBaseType::NK_SLBaseType_Vec2}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("textureGather", {NkSLBaseType::NK_SLBaseType_Sampler_2D, NkSLBaseType::NK_SLBaseType_Vec2, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("textureSize", {NkSLBaseType::NK_SLBaseType_Sampler_2D, NkSLBaseType::NK_SLBaseType_Int}, NkSLBaseType::NK_SLBaseType_Ivec_2);
+		defFunc("textureSize", {NkSLBaseType::NK_SLBaseType_Sampler_3D, NkSLBaseType::NK_SLBaseType_Int}, NkSLBaseType::NK_SLBaseType_Ivec_3);
+		defFunc("textureSize", {NkSLBaseType::NK_SLBaseType_Sampler_Cube, NkSLBaseType::NK_SLBaseType_Int}, NkSLBaseType::NK_SLBaseType_Ivec_2);
+		defFunc("texelFetch", {NkSLBaseType::NK_SLBaseType_Sampler_2D, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Vec4);
 		// --- Overloads pour les dimensionalites additionnelles ---
-		defFunc("texture", {NkSLBaseType::NK_SAMPLER1D, NkSLBaseType::NK_FLOAT}, NkSLBaseType::NK_VEC4);
-		defFunc("texture", {NkSLBaseType::NK_SAMPLER1D_ARRAY, NkSLBaseType::NK_VEC2}, NkSLBaseType::NK_VEC4);
-		defFunc("texture", {NkSLBaseType::NK_SAMPLER_CUBE_ARRAY, NkSLBaseType::NK_VEC4}, NkSLBaseType::NK_VEC4);
-		defFunc("texture", {NkSLBaseType::NK_ISAMPLER3D, NkSLBaseType::NK_VEC3}, NkSLBaseType::NK_IVEC4);
-		defFunc("texture", {NkSLBaseType::NK_USAMPLER3D, NkSLBaseType::NK_VEC3}, NkSLBaseType::NK_UVEC4);
-		defFunc("textureLod", {NkSLBaseType::NK_SAMPLER1D, NkSLBaseType::NK_FLOAT, NkSLBaseType::NK_FLOAT},
-				NkSLBaseType::NK_VEC4);
-		defFunc("textureLod", {NkSLBaseType::NK_SAMPLER_CUBE_ARRAY, NkSLBaseType::NK_VEC4, NkSLBaseType::NK_FLOAT},
-				NkSLBaseType::NK_VEC4);
-		defFunc("textureSize", {NkSLBaseType::NK_SAMPLER1D, NkSLBaseType::NK_INT}, NkSLBaseType::NK_INT);
-		defFunc("textureSize", {NkSLBaseType::NK_SAMPLER_CUBE_ARRAY, NkSLBaseType::NK_INT}, NkSLBaseType::NK_IVEC3);
-		defFunc("textureSize", {NkSLBaseType::NK_SAMPLER2DMS}, NkSLBaseType::NK_IVEC2);
-		defFunc("texelFetch", {NkSLBaseType::NK_SAMPLER2DMS, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_VEC4);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Sampler_1D, NkSLBaseType::NK_SLBaseType_Float}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Sampler_1D_Array, NkSLBaseType::NK_SLBaseType_Vec2}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Sampler_Cube_Array, NkSLBaseType::NK_SLBaseType_Vec4}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Isampler_3D, NkSLBaseType::NK_SLBaseType_Vec3}, NkSLBaseType::NK_SLBaseType_Ivec_4);
+		defFunc("texture", {NkSLBaseType::NK_SLBaseType_Usampler_3D, NkSLBaseType::NK_SLBaseType_Vec3}, NkSLBaseType::NK_SLBaseType_Uvec_4);
+		defFunc("textureLod", {NkSLBaseType::NK_SLBaseType_Sampler_1D, NkSLBaseType::NK_SLBaseType_Float, NkSLBaseType::NK_SLBaseType_Float},
+				NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("textureLod", {NkSLBaseType::NK_SLBaseType_Sampler_Cube_Array, NkSLBaseType::NK_SLBaseType_Vec4, NkSLBaseType::NK_SLBaseType_Float},
+				NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("textureSize", {NkSLBaseType::NK_SLBaseType_Sampler_1D, NkSLBaseType::NK_SLBaseType_Int}, NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("textureSize", {NkSLBaseType::NK_SLBaseType_Sampler_Cube_Array, NkSLBaseType::NK_SLBaseType_Int}, NkSLBaseType::NK_SLBaseType_Ivec_3);
+		defFunc("textureSize", {NkSLBaseType::NK_SLBaseType_Sampler_2_Dms}, NkSLBaseType::NK_SLBaseType_Ivec_2);
+		defFunc("texelFetch", {NkSLBaseType::NK_SLBaseType_Sampler_2_Dms, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Vec4);
 
 		// ── Image load/store ───────────────────────────────────────────────────────
-		defFunc("imageLoad", {NkSLBaseType::NK_IMAGE2D, NkSLBaseType::NK_IVEC2}, NkSLBaseType::NK_VEC4);
-		defFunc("imageStore", {NkSLBaseType::NK_IMAGE2D, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_VEC4},
-				NkSLBaseType::NK_VOID);
-		defFunc("imageAtomicAdd", {NkSLBaseType::NK_IMAGE2D, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_INT);
-		defFunc("imageAtomicMin", {NkSLBaseType::NK_IMAGE2D, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_INT);
-		defFunc("imageAtomicMax", {NkSLBaseType::NK_IMAGE2D, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_INT);
-		defFunc("imageAtomicAnd", {NkSLBaseType::NK_IMAGE2D, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_INT);
-		defFunc("imageAtomicOr", {NkSLBaseType::NK_IMAGE2D, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_INT);
-		defFunc("imageAtomicXor", {NkSLBaseType::NK_IMAGE2D, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_INT);
-		defFunc("imageAtomicExchange", {NkSLBaseType::NK_IMAGE2D, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_INT);
+		defFunc("imageLoad", {NkSLBaseType::NK_SLBaseType_Image_2D, NkSLBaseType::NK_SLBaseType_Ivec_2}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("imageStore", {NkSLBaseType::NK_SLBaseType_Image_2D, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Vec4},
+				NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("imageAtomicAdd", {NkSLBaseType::NK_SLBaseType_Image_2D, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("imageAtomicMin", {NkSLBaseType::NK_SLBaseType_Image_2D, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("imageAtomicMax", {NkSLBaseType::NK_SLBaseType_Image_2D, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("imageAtomicAnd", {NkSLBaseType::NK_SLBaseType_Image_2D, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("imageAtomicOr", {NkSLBaseType::NK_SLBaseType_Image_2D, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("imageAtomicXor", {NkSLBaseType::NK_SLBaseType_Image_2D, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("imageAtomicExchange", {NkSLBaseType::NK_SLBaseType_Image_2D, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Int);
 		defFunc("imageAtomicCompSwap",
-				{NkSLBaseType::NK_IMAGE2D, NkSLBaseType::NK_IVEC2, NkSLBaseType::NK_INT, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_INT);
-		defFunc("imageSize", {NkSLBaseType::NK_IMAGE2D}, NkSLBaseType::NK_IVEC2);
+				{NkSLBaseType::NK_SLBaseType_Image_2D, NkSLBaseType::NK_SLBaseType_Ivec_2, NkSLBaseType::NK_SLBaseType_Int, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("imageSize", {NkSLBaseType::NK_SLBaseType_Image_2D}, NkSLBaseType::NK_SLBaseType_Ivec_2);
 		// --- imageLoad/Store/Size pour les autres dimensionalites (dont image3D : voxel) ---
-		defFunc("imageLoad", {NkSLBaseType::NK_IMAGE3D, NkSLBaseType::NK_IVEC3}, NkSLBaseType::NK_VEC4);
-		defFunc("imageStore", {NkSLBaseType::NK_IMAGE3D, NkSLBaseType::NK_IVEC3, NkSLBaseType::NK_VEC4},
-				NkSLBaseType::NK_VOID);
-		defFunc("imageSize", {NkSLBaseType::NK_IMAGE3D}, NkSLBaseType::NK_IVEC3);
-		defFunc("imageLoad", {NkSLBaseType::NK_IIMAGE3D, NkSLBaseType::NK_IVEC3}, NkSLBaseType::NK_IVEC4);
-		defFunc("imageStore", {NkSLBaseType::NK_IIMAGE3D, NkSLBaseType::NK_IVEC3, NkSLBaseType::NK_IVEC4},
-				NkSLBaseType::NK_VOID);
-		defFunc("imageLoad", {NkSLBaseType::NK_UIMAGE3D, NkSLBaseType::NK_IVEC3}, NkSLBaseType::NK_UVEC4);
-		defFunc("imageStore", {NkSLBaseType::NK_UIMAGE3D, NkSLBaseType::NK_IVEC3, NkSLBaseType::NK_UVEC4},
-				NkSLBaseType::NK_VOID);
-		defFunc("imageLoad", {NkSLBaseType::NK_IMAGE2D_ARRAY, NkSLBaseType::NK_IVEC3}, NkSLBaseType::NK_VEC4);
-		defFunc("imageStore", {NkSLBaseType::NK_IMAGE2D_ARRAY, NkSLBaseType::NK_IVEC3, NkSLBaseType::NK_VEC4},
-				NkSLBaseType::NK_VOID);
-		defFunc("imageSize", {NkSLBaseType::NK_IMAGE2D_ARRAY}, NkSLBaseType::NK_IVEC3);
-		defFunc("imageLoad", {NkSLBaseType::NK_IMAGE1D, NkSLBaseType::NK_INT}, NkSLBaseType::NK_VEC4);
-		defFunc("imageStore", {NkSLBaseType::NK_IMAGE1D, NkSLBaseType::NK_INT, NkSLBaseType::NK_VEC4},
-				NkSLBaseType::NK_VOID);
-		defFunc("imageSize", {NkSLBaseType::NK_IMAGE1D}, NkSLBaseType::NK_INT);
-		defFunc("imageLoad", {NkSLBaseType::NK_IMAGE_CUBE, NkSLBaseType::NK_IVEC3}, NkSLBaseType::NK_VEC4);
-		defFunc("imageStore", {NkSLBaseType::NK_IMAGE_CUBE, NkSLBaseType::NK_IVEC3, NkSLBaseType::NK_VEC4},
-				NkSLBaseType::NK_VOID);
-		defFunc("imageSize", {NkSLBaseType::NK_IMAGE_CUBE}, NkSLBaseType::NK_IVEC2);
+		defFunc("imageLoad", {NkSLBaseType::NK_SLBaseType_Image_3D, NkSLBaseType::NK_SLBaseType_Ivec_3}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("imageStore", {NkSLBaseType::NK_SLBaseType_Image_3D, NkSLBaseType::NK_SLBaseType_Ivec_3, NkSLBaseType::NK_SLBaseType_Vec4},
+				NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("imageSize", {NkSLBaseType::NK_SLBaseType_Image_3D}, NkSLBaseType::NK_SLBaseType_Ivec_3);
+		defFunc("imageLoad", {NkSLBaseType::NK_SLBaseType_Iimage_3D, NkSLBaseType::NK_SLBaseType_Ivec_3}, NkSLBaseType::NK_SLBaseType_Ivec_4);
+		defFunc("imageStore", {NkSLBaseType::NK_SLBaseType_Iimage_3D, NkSLBaseType::NK_SLBaseType_Ivec_3, NkSLBaseType::NK_SLBaseType_Ivec_4},
+				NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("imageLoad", {NkSLBaseType::NK_SLBaseType_Uimage_3D, NkSLBaseType::NK_SLBaseType_Ivec_3}, NkSLBaseType::NK_SLBaseType_Uvec_4);
+		defFunc("imageStore", {NkSLBaseType::NK_SLBaseType_Uimage_3D, NkSLBaseType::NK_SLBaseType_Ivec_3, NkSLBaseType::NK_SLBaseType_Uvec_4},
+				NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("imageLoad", {NkSLBaseType::NK_SLBaseType_Image_2D_Array, NkSLBaseType::NK_SLBaseType_Ivec_3}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("imageStore", {NkSLBaseType::NK_SLBaseType_Image_2D_Array, NkSLBaseType::NK_SLBaseType_Ivec_3, NkSLBaseType::NK_SLBaseType_Vec4},
+				NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("imageSize", {NkSLBaseType::NK_SLBaseType_Image_2D_Array}, NkSLBaseType::NK_SLBaseType_Ivec_3);
+		defFunc("imageLoad", {NkSLBaseType::NK_SLBaseType_Image_1D, NkSLBaseType::NK_SLBaseType_Int}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("imageStore", {NkSLBaseType::NK_SLBaseType_Image_1D, NkSLBaseType::NK_SLBaseType_Int, NkSLBaseType::NK_SLBaseType_Vec4},
+				NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("imageSize", {NkSLBaseType::NK_SLBaseType_Image_1D}, NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("imageLoad", {NkSLBaseType::NK_SLBaseType_Image_Cube, NkSLBaseType::NK_SLBaseType_Ivec_3}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("imageStore", {NkSLBaseType::NK_SLBaseType_Image_Cube, NkSLBaseType::NK_SLBaseType_Ivec_3, NkSLBaseType::NK_SLBaseType_Vec4},
+				NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("imageSize", {NkSLBaseType::NK_SLBaseType_Image_Cube}, NkSLBaseType::NK_SLBaseType_Ivec_2);
 
 		// ── Constructeurs vecteurs / matrices ──────────────────────────────────────
-		for (auto t : {NkSLBaseType::NK_VEC2, NkSLBaseType::NK_VEC3, NkSLBaseType::NK_VEC4, NkSLBaseType::NK_IVEC2,
-					   NkSLBaseType::NK_IVEC3, NkSLBaseType::NK_IVEC4, NkSLBaseType::NK_UVEC2, NkSLBaseType::NK_UVEC3,
-					   NkSLBaseType::NK_UVEC4, NkSLBaseType::NK_MAT2, NkSLBaseType::NK_MAT3, NkSLBaseType::NK_MAT4}) {
+		for (auto t : {NkSLBaseType::NK_SLBaseType_Vec2, NkSLBaseType::NK_SLBaseType_Vec3, NkSLBaseType::NK_SLBaseType_Vec4, NkSLBaseType::NK_SLBaseType_Ivec_2,
+					   NkSLBaseType::NK_SLBaseType_Ivec_3, NkSLBaseType::NK_SLBaseType_Ivec_4, NkSLBaseType::NK_SLBaseType_Uvec_2, NkSLBaseType::NK_SLBaseType_Uvec_3,
+					   NkSLBaseType::NK_SLBaseType_Uvec_4, NkSLBaseType::NK_SLBaseType_Mat2, NkSLBaseType::NK_SLBaseType_Mat3, NkSLBaseType::NK_SLBaseType_Mat4}) {
 			NkSLSymbol *sym = mCurrent->symbols.Find(BaseTypeNameGLSL(t));
 			if (!sym) {
 				NkSLSymbol s;
 				s.name = BaseTypeNameGLSL(t);
-				s.kind = NkSLSymbolKind::NK_BUILTIN_FUNC;
+				s.kind = NkSLSymbolKind::NK_SLSymbolKind_Builtin_Func;
 				mCurrent->Define(s);
 				sym = mCurrent->symbols.Find(s.name);
 			}
@@ -622,28 +622,28 @@ namespace nkentseu {
 			ov.returnType.base = t;
 			// Un seul param générique (la vérification du nombre est faite dans le sémantique)
 			NkSLResolvedType gf;
-			gf.base = NkSLBaseType::NK_FLOAT;
+			gf.base = NkSLBaseType::NK_SLBaseType_Float;
 			ov.paramTypes.PushBack(gf);
 			sym->overloads.PushBack(ov);
 		}
 
 		// ── Divers ─────────────────────────────────────────────────────────────────
-		defFunc("discard", {}, NkSLBaseType::NK_VOID);
-		defFunc("dFdx", {NkSLBaseType::NK_FLOAT}, NkSLBaseType::NK_FLOAT);
-		defFunc("dFdx", {NkSLBaseType::NK_VEC2}, NkSLBaseType::NK_VEC2);
-		defFunc("dFdx", {NkSLBaseType::NK_VEC3}, NkSLBaseType::NK_VEC3);
-		defFunc("dFdx", {NkSLBaseType::NK_VEC4}, NkSLBaseType::NK_VEC4);
-		defFunc("dFdy", {NkSLBaseType::NK_FLOAT}, NkSLBaseType::NK_FLOAT);
-		defFunc("dFdy", {NkSLBaseType::NK_VEC2}, NkSLBaseType::NK_VEC2);
-		defFunc("dFdy", {NkSLBaseType::NK_VEC3}, NkSLBaseType::NK_VEC3);
-		defFunc("dFdy", {NkSLBaseType::NK_VEC4}, NkSLBaseType::NK_VEC4);
-		defFunc("fwidth", {NkSLBaseType::NK_FLOAT}, NkSLBaseType::NK_FLOAT);
+		defFunc("discard", {}, NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("dFdx", {NkSLBaseType::NK_SLBaseType_Float}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("dFdx", {NkSLBaseType::NK_SLBaseType_Vec2}, NkSLBaseType::NK_SLBaseType_Vec2);
+		defFunc("dFdx", {NkSLBaseType::NK_SLBaseType_Vec3}, NkSLBaseType::NK_SLBaseType_Vec3);
+		defFunc("dFdx", {NkSLBaseType::NK_SLBaseType_Vec4}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("dFdy", {NkSLBaseType::NK_SLBaseType_Float}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("dFdy", {NkSLBaseType::NK_SLBaseType_Vec2}, NkSLBaseType::NK_SLBaseType_Vec2);
+		defFunc("dFdy", {NkSLBaseType::NK_SLBaseType_Vec3}, NkSLBaseType::NK_SLBaseType_Vec3);
+		defFunc("dFdy", {NkSLBaseType::NK_SLBaseType_Vec4}, NkSLBaseType::NK_SLBaseType_Vec4);
+		defFunc("fwidth", {NkSLBaseType::NK_SLBaseType_Float}, NkSLBaseType::NK_SLBaseType_Float);
 		// Atomiques sur MEMBRE DE BLOC DE STOCKAGE (2026-09-05) : les memes noms qu'en GLSL (passage tel quel
 		// vers GLSL et GLSL-Vulkan, donc SPIR-V par glslang, donc HLSL/MSL par SPIRV-Cross) ; les generateurs
 		// natifs HLSL/MSL les mappent comme imageAtomic* (Interlocked*, atomic_fetch_*_explicit). Le premier
 		// argument est une LVALUE (C.c[i]) : la table ne le verifie pas, le compilateur du dorsal le fera.
 		// Temoin : NkGpuAtomicWitness (1 048 576 invocations -> compte exact ; mutation `+=` -> faux).
-		for (NkSLBaseType t : {NkSLBaseType::NK_UINT, NkSLBaseType::NK_INT}) {
+		for (NkSLBaseType t : {NkSLBaseType::NK_SLBaseType_Uint, NkSLBaseType::NK_SLBaseType_Int}) {
 			defFunc("atomicAdd", {t, t}, t);
 			defFunc("atomicMin", {t, t}, t);
 			defFunc("atomicMax", {t, t}, t);
@@ -653,48 +653,48 @@ namespace nkentseu {
 			defFunc("atomicExchange", {t, t}, t);
 			defFunc("atomicCompSwap", {t, t, t}, t);
 		}
-		defFunc("barrier", {}, NkSLBaseType::NK_VOID);
-		defFunc("memoryBarrier", {}, NkSLBaseType::NK_VOID);
-		defFunc("groupMemoryBarrier", {}, NkSLBaseType::NK_VOID);
-		defFunc("allInvocationsEqual", {NkSLBaseType::NK_BOOL}, NkSLBaseType::NK_BOOL);
-		defFunc("packUnorm2x16", {NkSLBaseType::NK_VEC2}, NkSLBaseType::NK_UINT);
-		defFunc("unpackUnorm2x16", {NkSLBaseType::NK_UINT}, NkSLBaseType::NK_VEC2);
-		defFunc("packHalf2x16", {NkSLBaseType::NK_VEC2}, NkSLBaseType::NK_UINT);
-		defFunc("unpackHalf2x16", {NkSLBaseType::NK_UINT}, NkSLBaseType::NK_VEC2);
-		defFunc("bitfieldExtract", {NkSLBaseType::NK_INT, NkSLBaseType::NK_INT, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_INT);
+		defFunc("barrier", {}, NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("memoryBarrier", {}, NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("groupMemoryBarrier", {}, NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("allInvocationsEqual", {NkSLBaseType::NK_SLBaseType_Bool}, NkSLBaseType::NK_SLBaseType_Bool);
+		defFunc("packUnorm2x16", {NkSLBaseType::NK_SLBaseType_Vec2}, NkSLBaseType::NK_SLBaseType_Uint);
+		defFunc("unpackUnorm2x16", {NkSLBaseType::NK_SLBaseType_Uint}, NkSLBaseType::NK_SLBaseType_Vec2);
+		defFunc("packHalf2x16", {NkSLBaseType::NK_SLBaseType_Vec2}, NkSLBaseType::NK_SLBaseType_Uint);
+		defFunc("unpackHalf2x16", {NkSLBaseType::NK_SLBaseType_Uint}, NkSLBaseType::NK_SLBaseType_Vec2);
+		defFunc("bitfieldExtract", {NkSLBaseType::NK_SLBaseType_Int, NkSLBaseType::NK_SLBaseType_Int, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Int);
 		defFunc("bitfieldInsert",
-				{NkSLBaseType::NK_INT, NkSLBaseType::NK_INT, NkSLBaseType::NK_INT, NkSLBaseType::NK_INT},
-				NkSLBaseType::NK_INT);
-		defFunc("bitCount", {NkSLBaseType::NK_INT}, NkSLBaseType::NK_INT);
-		defFunc("findLSB", {NkSLBaseType::NK_INT}, NkSLBaseType::NK_INT);
-		defFunc("findMSB", {NkSLBaseType::NK_INT}, NkSLBaseType::NK_INT);
-		defFunc("floatBitsToInt", {NkSLBaseType::NK_FLOAT}, NkSLBaseType::NK_INT);
-		defFunc("intBitsToFloat", {NkSLBaseType::NK_INT}, NkSLBaseType::NK_FLOAT);
-		defFunc("uintBitsToFloat", {NkSLBaseType::NK_UINT}, NkSLBaseType::NK_FLOAT);
-		defFunc("emit", {}, NkSLBaseType::NK_VOID); // geometry shader
-		defFunc("EndPrimitive", {}, NkSLBaseType::NK_VOID);
-		defFunc("EmitVertex", {}, NkSLBaseType::NK_VOID);
+				{NkSLBaseType::NK_SLBaseType_Int, NkSLBaseType::NK_SLBaseType_Int, NkSLBaseType::NK_SLBaseType_Int, NkSLBaseType::NK_SLBaseType_Int},
+				NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("bitCount", {NkSLBaseType::NK_SLBaseType_Int}, NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("findLSB", {NkSLBaseType::NK_SLBaseType_Int}, NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("findMSB", {NkSLBaseType::NK_SLBaseType_Int}, NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("floatBitsToInt", {NkSLBaseType::NK_SLBaseType_Float}, NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("intBitsToFloat", {NkSLBaseType::NK_SLBaseType_Int}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("uintBitsToFloat", {NkSLBaseType::NK_SLBaseType_Uint}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("emit", {}, NkSLBaseType::NK_SLBaseType_Void); // geometry shader
+		defFunc("EndPrimitive", {}, NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("EmitVertex", {}, NkSLBaseType::NK_SLBaseType_Void);
 
 		// (13/11/2026, plan RTX etape 2) LE LANCER DE RAYONS EN LIGNE (GL_EXT_ray_query sans le suffixe EXT ; le
 		// generateur GLSL Vulkan l'ajoute). `committed` : vrai = l'impact retenu, faux = le candidat en cours.
-		const NkSLBaseType RQ = NkSLBaseType::NK_RAY_QUERY, B = NkSLBaseType::NK_BOOL;
+		const NkSLBaseType RQ = NkSLBaseType::NK_SLBaseType_Ray_Query, B = NkSLBaseType::NK_SLBaseType_Bool;
 		defFunc("rayQueryInitialize",
-				{RQ, NkSLBaseType::NK_ACCEL_STRUCT, NkSLBaseType::NK_UINT, NkSLBaseType::NK_UINT, NkSLBaseType::NK_VEC3,
-				 NkSLBaseType::NK_FLOAT, NkSLBaseType::NK_VEC3, NkSLBaseType::NK_FLOAT},
-				NkSLBaseType::NK_VOID);
-		defFunc("rayQueryProceed", {RQ}, NkSLBaseType::NK_BOOL);
-		defFunc("rayQueryTerminate", {RQ}, NkSLBaseType::NK_VOID);
-		defFunc("rayQueryConfirmIntersection", {RQ}, NkSLBaseType::NK_VOID);
-		defFunc("rayQueryGetRayTMin", {RQ}, NkSLBaseType::NK_FLOAT);
-		defFunc("rayQueryGetIntersectionType", {RQ, B}, NkSLBaseType::NK_UINT);
-		defFunc("rayQueryGetIntersectionT", {RQ, B}, NkSLBaseType::NK_FLOAT);
-		defFunc("rayQueryGetIntersectionInstanceCustomIndex", {RQ, B}, NkSLBaseType::NK_INT);
-		defFunc("rayQueryGetIntersectionInstanceId", {RQ, B}, NkSLBaseType::NK_INT);
-		defFunc("rayQueryGetIntersectionPrimitiveIndex", {RQ, B}, NkSLBaseType::NK_INT);
-		defFunc("rayQueryGetIntersectionGeometryIndex", {RQ, B}, NkSLBaseType::NK_INT);
-		defFunc("rayQueryGetIntersectionBarycentrics", {RQ, B}, NkSLBaseType::NK_VEC2);
-		defFunc("rayQueryGetIntersectionFrontFace", {RQ, B}, NkSLBaseType::NK_BOOL);
+				{RQ, NkSLBaseType::NK_SLBaseType_Accel_Struct, NkSLBaseType::NK_SLBaseType_Uint, NkSLBaseType::NK_SLBaseType_Uint, NkSLBaseType::NK_SLBaseType_Vec3,
+				 NkSLBaseType::NK_SLBaseType_Float, NkSLBaseType::NK_SLBaseType_Vec3, NkSLBaseType::NK_SLBaseType_Float},
+				NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("rayQueryProceed", {RQ}, NkSLBaseType::NK_SLBaseType_Bool);
+		defFunc("rayQueryTerminate", {RQ}, NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("rayQueryConfirmIntersection", {RQ}, NkSLBaseType::NK_SLBaseType_Void);
+		defFunc("rayQueryGetRayTMin", {RQ}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("rayQueryGetIntersectionType", {RQ, B}, NkSLBaseType::NK_SLBaseType_Uint);
+		defFunc("rayQueryGetIntersectionT", {RQ, B}, NkSLBaseType::NK_SLBaseType_Float);
+		defFunc("rayQueryGetIntersectionInstanceCustomIndex", {RQ, B}, NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("rayQueryGetIntersectionInstanceId", {RQ, B}, NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("rayQueryGetIntersectionPrimitiveIndex", {RQ, B}, NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("rayQueryGetIntersectionGeometryIndex", {RQ, B}, NkSLBaseType::NK_SLBaseType_Int);
+		defFunc("rayQueryGetIntersectionBarycentrics", {RQ, B}, NkSLBaseType::NK_SLBaseType_Vec2);
+		defFunc("rayQueryGetIntersectionFrontFace", {RQ, B}, NkSLBaseType::NK_SLBaseType_Bool);
 	}
 
 } // namespace nkentseu

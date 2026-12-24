@@ -34,38 +34,38 @@ namespace nkentseu {
 	 */
 	inline uint32 NkSLBaseTypeSize(NkSLBaseType t) {
 		switch (t) {
-			case NkSLBaseType::NK_BOOL:
-			case NkSLBaseType::NK_INT:
-			case NkSLBaseType::NK_UINT:
-			case NkSLBaseType::NK_FLOAT:
+			case NkSLBaseType::NK_SLBaseType_Bool:
+			case NkSLBaseType::NK_SLBaseType_Int:
+			case NkSLBaseType::NK_SLBaseType_Uint:
+			case NkSLBaseType::NK_SLBaseType_Float:
 				return 4;
-			case NkSLBaseType::NK_DOUBLE:
+			case NkSLBaseType::NK_SLBaseType_Double:
 				return 8;
-			case NkSLBaseType::NK_HALF: // FP16 natif (additif) — 2 octets
+			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — 2 octets
 				return 2;
-			case NkSLBaseType::NK_IVEC2:
-			case NkSLBaseType::NK_UVEC2:
-			case NkSLBaseType::NK_VEC2:
+			case NkSLBaseType::NK_SLBaseType_Ivec_2:
+			case NkSLBaseType::NK_SLBaseType_Uvec_2:
+			case NkSLBaseType::NK_SLBaseType_Vec2:
 				return 8;
-			case NkSLBaseType::NK_DVEC2:
+			case NkSLBaseType::NK_SLBaseType_Dvec_2:
 				return 16;
-			case NkSLBaseType::NK_IVEC3:
-			case NkSLBaseType::NK_UVEC3:
-			case NkSLBaseType::NK_VEC3:
+			case NkSLBaseType::NK_SLBaseType_Ivec_3:
+			case NkSLBaseType::NK_SLBaseType_Uvec_3:
+			case NkSLBaseType::NK_SLBaseType_Vec3:
 				return 12;
-			case NkSLBaseType::NK_DVEC3:
+			case NkSLBaseType::NK_SLBaseType_Dvec_3:
 				return 24;
-			case NkSLBaseType::NK_IVEC4:
-			case NkSLBaseType::NK_UVEC4:
-			case NkSLBaseType::NK_VEC4:
+			case NkSLBaseType::NK_SLBaseType_Ivec_4:
+			case NkSLBaseType::NK_SLBaseType_Uvec_4:
+			case NkSLBaseType::NK_SLBaseType_Vec4:
 				return 16;
-			case NkSLBaseType::NK_DVEC4:
+			case NkSLBaseType::NK_SLBaseType_Dvec_4:
 				return 32;
-			case NkSLBaseType::NK_MAT2:
+			case NkSLBaseType::NK_SLBaseType_Mat2:
 				return 16;
-			case NkSLBaseType::NK_MAT3:
+			case NkSLBaseType::NK_SLBaseType_Mat3:
 				return 48; // std140 : mat3 = 3 × vec4
-			case NkSLBaseType::NK_MAT4:
+			case NkSLBaseType::NK_SLBaseType_Mat4:
 				return 64;
 			default:
 				return 0;
@@ -79,26 +79,26 @@ namespace nkentseu {
 	 */
 	inline uint32 NkSLBaseTypeComponents(NkSLBaseType t) {
 		switch (t) {
-			case NkSLBaseType::NK_VEC2:
-			case NkSLBaseType::NK_IVEC2:
-			case NkSLBaseType::NK_UVEC2:
-			case NkSLBaseType::NK_DVEC2:
+			case NkSLBaseType::NK_SLBaseType_Vec2:
+			case NkSLBaseType::NK_SLBaseType_Ivec_2:
+			case NkSLBaseType::NK_SLBaseType_Uvec_2:
+			case NkSLBaseType::NK_SLBaseType_Dvec_2:
 				return 2;
-			case NkSLBaseType::NK_VEC3:
-			case NkSLBaseType::NK_IVEC3:
-			case NkSLBaseType::NK_UVEC3:
-			case NkSLBaseType::NK_DVEC3:
+			case NkSLBaseType::NK_SLBaseType_Vec3:
+			case NkSLBaseType::NK_SLBaseType_Ivec_3:
+			case NkSLBaseType::NK_SLBaseType_Uvec_3:
+			case NkSLBaseType::NK_SLBaseType_Dvec_3:
 				return 3;
-			case NkSLBaseType::NK_VEC4:
-			case NkSLBaseType::NK_IVEC4:
-			case NkSLBaseType::NK_UVEC4:
-			case NkSLBaseType::NK_DVEC4:
+			case NkSLBaseType::NK_SLBaseType_Vec4:
+			case NkSLBaseType::NK_SLBaseType_Ivec_4:
+			case NkSLBaseType::NK_SLBaseType_Uvec_4:
+			case NkSLBaseType::NK_SLBaseType_Dvec_4:
 				return 4;
-			case NkSLBaseType::NK_MAT2:
+			case NkSLBaseType::NK_SLBaseType_Mat2:
 				return 4;
-			case NkSLBaseType::NK_MAT3:
+			case NkSLBaseType::NK_SLBaseType_Mat3:
 				return 9;
-			case NkSLBaseType::NK_MAT4:
+			case NkSLBaseType::NK_SLBaseType_Mat4:
 				return 16;
 			default:
 				return 1;
@@ -256,9 +256,9 @@ namespace nkentseu {
 	class NkSLCodeGenGLSL : public NkSLCodeGenBase {
 		public:
 			/**
-			 * @brief Crée le générateur GLSL OpenGL (cible NK_GLSL).
+			 * @brief Crée le générateur GLSL OpenGL (cible NK_SLTarget_GLSL).
 			 */
-			NkSLCodeGenGLSL() : NkSLCodeGenBase(NkSLTarget::NK_GLSL) {
+			NkSLCodeGenGLSL() : NkSLCodeGenBase(NkSLTarget::NK_SLTarget_GLSL) {
 			}
 
 			/**
@@ -287,7 +287,7 @@ namespace nkentseu {
 			NkString LiteralToStr(NkSLLiteralNode *lit);
 
 			const NkSLCompileOptions *mOpts = nullptr;
-			NkSLStage mStage = NkSLStage::NK_VERTEX;
+			NkSLStage mStage = NkSLStage::NK_SLStage_Vertex;
 			int mAutoBinding = 0;
 			// Détection pour le Y-flip GL (réplique NkShaderConvert::flip_vert_y) :
 			// on NE flippe PAS les VS depth-only (pas de varying out, ex. shadow) ni
@@ -303,7 +303,7 @@ namespace nkentseu {
 			struct PushMember {
 					NkString name;
 					uint32 byteOffset = 0;
-					NkSLBaseType type = NkSLBaseType::NK_FLOAT;
+					NkSLBaseType type = NkSLBaseType::NK_SLBaseType_Float;
 			};
 
 			NkString mPushInstance; // nom de l'instance (ex "pc"), vide si aucun
@@ -322,7 +322,7 @@ namespace nkentseu {
 	// =============================================================================
 	// GLSL — Vulkan 4.50+ (layout(set=N, binding=M), extensions VK)
 	//
-	// Différences majeures par rapport à NK_GLSL :
+	// Différences majeures par rapport à NK_SLTarget_GLSL :
 	//   - #version 450 + #extension GL_KHR_vulkan_glsl : require
 	//   - layout(set=N, binding=M) sur tous les uniforms/samplers (obligatoire)
 	//   - push_constant : layout(push_constant) uniform Block { ... }
@@ -339,9 +339,9 @@ namespace nkentseu {
 	class NkSLCodeGenGLSLVulkan : public NkSLCodeGenBase {
 		public:
 			/**
-			 * @brief Crée le générateur GLSL Vulkan (cible NK_GLSL_VULKAN).
+			 * @brief Crée le générateur GLSL Vulkan (cible NK_SLTarget_GLSL_Vulkan).
 			 */
-			NkSLCodeGenGLSLVulkan() : NkSLCodeGenBase(NkSLTarget::NK_GLSL_VULKAN) {
+			NkSLCodeGenGLSLVulkan() : NkSLCodeGenBase(NkSLTarget::NK_SLTarget_GLSL_Vulkan) {
 			}
 
 			/**
@@ -371,7 +371,7 @@ namespace nkentseu {
 									 const char *extra = nullptr);
 
 			const NkSLCompileOptions *mOpts = nullptr;
-			NkSLStage mStage = NkSLStage::NK_VERTEX;
+			NkSLStage mStage = NkSLStage::NK_SLStage_Vertex;
 			int mAutoSet = 0;
 			int mAutoBinding = 0;
 			// Vulkan GLSL EXIGE des layout(location=) explicites sur toute l'interface
@@ -431,9 +431,9 @@ namespace nkentseu {
 	class NkSLCodeGenHLSL_DX11 : public NkSLCodeGenBase {
 		public:
 			/**
-			 * @brief Crée le générateur HLSL DirectX 11 (cible NK_HLSL_DX11).
+			 * @brief Crée le générateur HLSL DirectX 11 (cible NK_SLTarget_HLSL_DX11).
 			 */
-			NkSLCodeGenHLSL_DX11() : NkSLCodeGenBase(NkSLTarget::NK_HLSL_DX11) {
+			NkSLCodeGenHLSL_DX11() : NkSLCodeGenBase(NkSLTarget::NK_SLTarget_HLSL_DX11) {
 			}
 
 			/**
@@ -481,7 +481,7 @@ namespace nkentseu {
 			NkVector<NkSLVarDeclNode *> mInputVars, mOutputVars, mUniforms;
 			NkVector<NkSLBlockDeclNode *> mCBuffers, mSBuffers;
 			NkVector<NkString> mMatrixNames;
-			// (15/12/2026, rendu-tr-socle-9) L'INDICE SUR UNE MATRICE (NK_EXPR_INDEX) : les noms des matrices SEULES
+			// (15/12/2026, rendu-tr-socle-9) L'INDICE SUR UNE MATRICE (NK_SLNodeKind_Expr_Index) : les noms des matrices SEULES
 			// (membres de cbuffer prefixes, membres de struct, locales en minuscules, uniformes globales) et des TABLEAUX
 			// de matrices (models[128] : models[i] est une matrice, models[i][j] une colonne). Voir NkSLCodeGenHLSL.cpp.
 			NkVector<NkString> mIndexedMatrixNames, mMatrixArrayNames;
@@ -512,7 +512,7 @@ namespace nkentseu {
 	// =============================================================================
 	// HLSL — DirectX 12 (SM6+, dxc, space N, wave ops)
 	//
-	// Différences majeures par rapport à NK_HLSL_DX11 :
+	// Différences majeures par rapport à NK_SLTarget_HLSL_DX11 :
 	//   - #pragma pack_matrix(column_major)  (identique DX11)
 	//   - register(bN, spaceM) / register(tN, spaceM) / etc.
 	//   - RootSignature inline si opts.dx12InlineRootSignature
@@ -529,9 +529,9 @@ namespace nkentseu {
 	class NkSLCodeGenHLSL_DX12 : public NkSLCodeGenBase {
 		public:
 			/**
-			 * @brief Crée le générateur HLSL DirectX 12 (cible NK_HLSL_DX12).
+			 * @brief Crée le générateur HLSL DirectX 12 (cible NK_SLTarget_HLSL_DX12).
 			 */
-			NkSLCodeGenHLSL_DX12() : NkSLCodeGenBase(NkSLTarget::NK_HLSL_DX12) {
+			NkSLCodeGenHLSL_DX12() : NkSLCodeGenBase(NkSLTarget::NK_SLTarget_HLSL_DX12) {
 			}
 
 			/**
@@ -606,9 +606,9 @@ namespace nkentseu {
 	class NkSLCodeGen_MSL : public NkSLCodeGenBase {
 		public:
 			/**
-			 * @brief Crée le générateur MSL natif (cible NK_MSL).
+			 * @brief Crée le générateur MSL natif (cible NK_SLTarget_MSL).
 			 */
-			NkSLCodeGen_MSL() : NkSLCodeGenBase(NkSLTarget::NK_MSL) {
+			NkSLCodeGen_MSL() : NkSLCodeGenBase(NkSLTarget::NK_SLTarget_MSL) {
 			}
 
 			/**
@@ -653,14 +653,14 @@ namespace nkentseu {
 	 * @brief Générateur MSL par SPIRV-Cross : arbre vers GLSL Vulkan, puis SPIR-V (glslang), puis MSL.
 	 * @ingroup NKSL
 	 * @note Sans SPIRV-Cross ou sans compilateur SPIR-V, Generate se replie sur NkSLCodeGen_MSL (le résultat
-	 *       garde la cible NK_MSL_SPIRV_CROSS).
+	 *       garde la cible NK_SLTarget_MSL_SPIRV_Cross).
 	 */
 	class NkSLCodeGenMSLSpirvCross : public NkSLCodeGenBase {
 		public:
 			/**
-			 * @brief Crée le générateur MSL par SPIRV-Cross (cible NK_MSL_SPIRV_CROSS).
+			 * @brief Crée le générateur MSL par SPIRV-Cross (cible NK_SLTarget_MSL_SPIRV_Cross).
 			 */
-			NkSLCodeGenMSLSpirvCross() : NkSLCodeGenBase(NkSLTarget::NK_MSL_SPIRV_CROSS) {
+			NkSLCodeGenMSLSpirvCross() : NkSLCodeGenBase(NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross) {
 			}
 
 			/**
@@ -696,9 +696,9 @@ namespace nkentseu {
 	class NkSLCodeGenCPP : public NkSLCodeGenBase {
 		public:
 			/**
-			 * @brief Crée le générateur C++ du rendu logiciel (cible NK_CPLUSPLUS).
+			 * @brief Crée le générateur C++ du rendu logiciel (cible NK_SLTarget_Cplusplus).
 			 */
-			NkSLCodeGenCPP() : NkSLCodeGenBase(NkSLTarget::NK_CPLUSPLUS) {
+			NkSLCodeGenCPP() : NkSLCodeGenBase(NkSLTarget::NK_SLTarget_Cplusplus) {
 			}
 
 			/**
@@ -723,7 +723,7 @@ namespace nkentseu {
 			NkString LiteralToStr(NkSLLiteralNode *lit);
 
 			const NkSLCompileOptions *mOpts = nullptr;
-			NkSLStage mStage = NkSLStage::NK_VERTEX;
+			NkSLStage mStage = NkSLStage::NK_SLStage_Vertex;
 	};
 
 	// =============================================================================

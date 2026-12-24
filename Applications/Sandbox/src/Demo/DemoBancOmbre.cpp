@@ -228,9 +228,9 @@ namespace nkentseu {
 			::nkentseu::NkShaderDesc d;
 			d.debugName = "BancSondeShaderCasse";
 			if (hlsl)
-				d.AddHLSL(::nkentseu::NkShaderStage::NK_FRAGMENT, kHlslCasse);
+				d.AddHLSL(::nkentseu::NkShaderStage::NK_SLStage_Fragment, kHlslCasse);
 			else
-				d.AddGLSL(::nkentseu::NkShaderStage::NK_FRAGMENT, kGlslCasse);
+				d.AddGLSL(::nkentseu::NkShaderStage::NK_SLStage_Fragment, kGlslCasse);
 
 			::nkentseu::NkShaderHandle h = ctx.device->CreateShader(d);
 			const bool valide = h.IsValid();
@@ -263,7 +263,7 @@ namespace nkentseu {
 			auto &cache = ::nkentseu::NkShaderCache::Global();
 			const NkString src("// source temoin de la sonde de cache\nvoid main() {}\n");
 			const NkString cible("temoin_sonde_cache");
-			const ::nkentseu::NkSLStage etage = ::nkentseu::NkSLStage::NK_FRAGMENT;
+			const ::nkentseu::NkSLStage etage = ::nkentseu::NkSLStage::NK_SLStage_Fragment;
 
 			const uint64 cleV = ::nkentseu::NkShaderCache::ComputeKey(src, etage, cible);
 			const uint64 cleAutre = ::nkentseu::NkShaderCache::ComputeKeyForVersion(

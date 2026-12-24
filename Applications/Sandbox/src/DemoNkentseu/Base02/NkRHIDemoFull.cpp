@@ -596,24 +596,24 @@ static NkShaderDesc MakeShaderDesc(NkGraphicsApi api) {
 			// SPIR-V précompilé depuis NkRHIDemoFullVkSpv.inl
 			// Ce shader Phong n'échantillonne PAS de shadow map (pas de binding 1).
 			// La shadow map Vulkan nécessiterait un SPIR-V séparé avec sampler shadow.
-			sd.AddSPIRV(NkShaderStage::NK_VERTEX, kVkRHIFullDemoVertSpv,
+			sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, kVkRHIFullDemoVertSpv,
 						(uint64)kVkRHIFullDemoVertSpvWordCount * sizeof(uint32));
-			sd.AddSPIRV(NkShaderStage::NK_FRAGMENT, kVkRHIFullDemoFragSpv,
+			sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kVkRHIFullDemoFragSpv,
 						(uint64)kVkRHIFullDemoFragSpvWordCount * sizeof(uint32));
 			break;
 		case NkGraphicsApi::NK_GFX_API_DX11:
 		case NkGraphicsApi::NK_GFX_API_DX12:
-			sd.AddHLSL(NkShaderStage::NK_VERTEX, kHLSL_VS, "VSMain");
-			sd.AddHLSL(NkShaderStage::NK_FRAGMENT, kHLSL_PS, "PSMain");
+			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_VS, "VSMain");
+			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_PS, "PSMain");
 			break;
 		case NkGraphicsApi::NK_GFX_API_METAL:
-			sd.AddMSL(NkShaderStage::NK_VERTEX, kMSL_Shaders, "vmain");
-			sd.AddMSL(NkShaderStage::NK_FRAGMENT, kMSL_Shaders, "fmain");
+			sd.AddMSL(NkShaderStage::NK_SLStage_Vertex, kMSL_Shaders, "vmain");
+			sd.AddMSL(NkShaderStage::NK_SLStage_Fragment, kMSL_Shaders, "fmain");
 			break;
 		default:
 			// OpenGL et Software : GLSL avec shadow map intégrée (binding 1 = sampler2DShadow)
-			sd.AddGLSL(NkShaderStage::NK_VERTEX, kGLSL_Vert);
-			sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kGLSL_Frag);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kGLSL_Vert);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kGLSL_Frag);
 			break;
 	}
 	return sd;
@@ -629,18 +629,18 @@ static NkShaderDesc MakeShadowShaderDesc(NkGraphicsApi api) {
 	switch (api) {
 		case NkGraphicsApi::NK_GFX_API_OPENGL:
 			// Shadow pass GLSL : vertex transforme en espace lumière, frag vide
-			sd.AddGLSL(NkShaderStage::NK_VERTEX, kGLSL_ShadowVert);
-			sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kGLSL_ShadowFrag);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kGLSL_ShadowVert);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kGLSL_ShadowFrag);
 			break;
 		case NkGraphicsApi::NK_GFX_API_VULKAN:
 			// Vulkan : pas de SPIR-V shadow disponible ici — on retourne un desc vide.
 			// Pour activer les ombres en Vulkan, il faudrait ajouter :
-			// sd.AddSPIRV(NkShaderStage::NK_VERTEX,   kVkShadowVertSpv, kVkShadowVertSpvWordCount*4);
-			// sd.AddSPIRV(NkShaderStage::NK_FRAGMENT, kVkShadowFragSpv, kVkShadowFragSpvWordCount*4);
+			// sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex,   kVkShadowVertSpv, kVkShadowVertSpvWordCount*4);
+			// sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kVkShadowFragSpv, kVkShadowFragSpvWordCount*4);
 			break;
 		case NkGraphicsApi::NK_GFX_API_DX11:
-			sd.AddHLSL(NkShaderStage::NK_VERTEX, kHLSL_ShadowVert);
-			sd.AddHLSL(NkShaderStage::NK_FRAGMENT, kHLSL_ShadowFrag);
+			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_ShadowVert);
+			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_ShadowFrag);
 			break;
 		case NkGraphicsApi::NK_GFX_API_DX12:
 			// Temporairement désactivé : la passe shadow DX12 est instable
@@ -759,9 +759,9 @@ int nkmain(const nkentseu::NkEntryState &state) {
 
 	// ── Descriptor Set Layout (binding 0 = UBO, binding 1 = shadow sampler) ──
 	NkDescriptorSetLayoutDesc layoutDesc;
-	layoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_ALL_GRAPHICS);
+	layoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
 	if (hasShadowMap)
-		layoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
+		layoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 	NkDescSetHandle hLayout = device->CreateDescriptorSetLayout(layoutDesc);
 
 	// ── Pipeline principal ────────────────────────────────────────────────────

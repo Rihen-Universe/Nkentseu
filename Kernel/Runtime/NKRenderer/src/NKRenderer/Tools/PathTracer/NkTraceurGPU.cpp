@@ -288,7 +288,7 @@ namespace nkentseu {
 				}
 				NkSLCompiler slc;
 				if (rtx) {
-					const NkSLCompileResult glr = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
+					const NkSLCompileResult glr = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 					if (!glr.success) {
 						for (uint32 i = 0; i < glr.errors.Size() && i < 5; ++i)
 							NkPrintfOutput("[traceur-rtx] NkSL, ligne %u : %s\n", (unsigned)glr.errors[i].line, glr.errors[i].message.CStr());
@@ -301,14 +301,14 @@ namespace nkentseu {
 					if (const char *eg = env::GetEnvVar("NK_TRACEUR_ECRIRE_GLSL"))
 						if (eg[0] != '\0')
 							NkPrintfOutput("[traceur-rtx] GLSL ecrit : %s (%s)\n", eg, NkFile::WriteAllText(eg, glr.source.CStr()) ? "ok" : "ECHEC");
-					const NkGLSLCompileResult spv = NkGLSLToSPIRV(NkSLStage::NK_COMPUTE, glr.source.CStr(), "main", 105u);
+					const NkGLSLCompileResult spv = NkGLSLToSPIRV(NkSLStage::NK_SLStage_Compute, glr.source.CStr(), "main", 105u);
 					if (!spv.success) {
 						NkPrintfOutput("[traceur-rtx] GLSL -> SPIR-V refuse : %s\n", spv.errorLog ? spv.errorLog : "?");
 						return ::nkentseu::NkShaderHandle{};
 					}
 					NkShaderDesc sdr;
 					sdr.debugName = "traceur_chemins_rtx";
-					sdr.AddSPIRV(NkShaderStage::NK_COMPUTE, spv.spirv.Data(), (uint64)spv.spirv.Size() * 4u);
+					sdr.AddSPIRV(NkShaderStage::NK_SLStage_Compute, spv.spirv.Data(), (uint64)spv.spirv.Size() * 4u);
 					// return device->CreateShader(sdr);
 					// (09/12/2026, hall-temps-reel-12) le refus du dispositif se dit (le journal du RHI ne va pas sur la sortie)
 					const ::nkentseu::NkShaderHandle hr = device->CreateShader(sdr);
@@ -316,7 +316,7 @@ namespace nkentseu {
 						NkPrintfOutput("[traceur-rtx] CreateShader refuse (SPIR-V de %u mots)\n", (unsigned)spv.spirv.Size());
 					return hr;
 				}
-				NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
+				NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 				if (!gl.success) {
 					for (uint32 i = 0; i < gl.errors.Size() && i < 5; ++i)
 						NkPrintfOutput("[traceur-gpu] NkSL, ligne %u : %s\n", (unsigned)gl.errors[i].line, gl.errors[i].message.CStr());
@@ -335,31 +335,31 @@ namespace nkentseu {
 				NkSLCompileResult glo;
 				const NkGraphicsApi api = device->GetApi();
 				if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
-					hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_COMPUTE, 50u, "traceur_chemins");
+					hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_SLStage_Compute, 50u, "traceur_chemins");
 					if (!hl.success) {
 						NkPrintfOutput("[traceur-gpu] GLSL -> HLSL refuse : %s\n", hl.errors.CStr());
 						return ::nkentseu::NkShaderHandle{};
 					}
-					sd.AddHLSL(NkShaderStage::NK_COMPUTE, hl.source.CStr(), "main");
+					sd.AddHLSL(NkShaderStage::NK_SLStage_Compute, hl.source.CStr(), "main");
 				} else if (api == NkGraphicsApi::NK_GFX_API_VULKAN) {
-					sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_COMPUTE, "traceur_chemins");
+					sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_SLStage_Compute, "traceur_chemins");
 					if (!sp.success) {
 						// (09/12/2026, hall-temps-reel-12) le refus se dit (avant : « nuanceur refuse » seul) ; le GLSL refuse :
 						// NK_TRACEUR_ECRIRE_GLSL (plus haut)
 						NkPrintfOutput("[traceur-gpu] GLSL -> SPIR-V refuse : %s\n", sp.errors.CStr());
 						return ::nkentseu::NkShaderHandle{};
 					}
-					sd.AddSPIRV(NkShaderStage::NK_COMPUTE, sp.binary.Data(), (uint64)sp.binary.Size());
+					sd.AddSPIRV(NkShaderStage::NK_SLStage_Compute, sp.binary.Data(), (uint64)sp.binary.Size());
 				} else if (api == NkGraphicsApi::NK_GFX_API_METAL) {
-					ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_COMPUTE, "traceur_chemins");
+					ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_SLStage_Compute, "traceur_chemins");
 					if (!ms.success)
 						return ::nkentseu::NkShaderHandle{};
-					sd.AddMSL(NkShaderStage::NK_COMPUTE, ms.source.CStr(), "main");
+					sd.AddMSL(NkShaderStage::NK_SLStage_Compute, ms.source.CStr(), "main");
 				} else if (api == NkGraphicsApi::NK_GFX_API_OPENGL) {
-					glo = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL);
+					glo = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL);
 					if (!glo.success)
 						return ::nkentseu::NkShaderHandle{};
-					sd.AddGLSL(NkShaderStage::NK_COMPUTE, glo.source.CStr(), "main");
+					sd.AddGLSL(NkShaderStage::NK_SLStage_Compute, glo.source.CStr(), "main");
 				} else
 					return ::nkentseu::NkShaderHandle{};
 				// return device->CreateShader(sd);
@@ -941,12 +941,12 @@ namespace nkentseu {
 					return false;
 				}
 				NkDescriptorSetLayoutDesc ld;
-				ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-				ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-				ld.Add(2, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-				ld.Add(3, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_COMPUTE);
+				ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(2, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(3, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
 				if (rtx)
-					ld.Add(4, NkDescriptorType::NK_ACCELERATION_STRUCTURE, NkShaderStage::NK_COMPUTE); // (13/11) la TLAS
+					ld.Add(4, NkDescriptorType::NK_ACCELERATION_STRUCTURE, NkShaderStage::NK_SLStage_Compute); // (13/11) la TLAS
 				layout = device->CreateDescriptorSetLayout(ld);
 				NkComputePipelineDesc cpd;
 				cpd.shader = sh;
@@ -1452,7 +1452,7 @@ namespace nkentseu {
 			::nkentseu::NkShaderHandle CompilerSondes(NkIDevice *device, const NkString &lu, bool rtx) {
 				const NkString src = rtx ? NkString("#define NK_RTX 1\n") + lu : lu;
 				NkSLCompiler slc;
-				const NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
+				const NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 				if (!gl.success) {
 					for (uint32 i = 0; i < gl.errors.Size() && i < 5; ++i)
 						NkPrintfOutput("[sondes-gpu] NkSL, ligne %u : %s\n", (unsigned)gl.errors[i].line, gl.errors[i].message.CStr());
@@ -1461,20 +1461,20 @@ namespace nkentseu {
 				NkShaderDesc sd;
 				sd.debugName = rtx ? "traceur_sondes_rtx" : "traceur_sondes";
 				if (rtx) {
-					const NkGLSLCompileResult spv = NkGLSLToSPIRV(NkSLStage::NK_COMPUTE, gl.source.CStr(), "main", 105u);
+					const NkGLSLCompileResult spv = NkGLSLToSPIRV(NkSLStage::NK_SLStage_Compute, gl.source.CStr(), "main", 105u);
 					if (!spv.success) {
 						NkPrintfOutput("[sondes-gpu] GLSL -> SPIR-V refuse : %s\n", spv.errorLog ? spv.errorLog : "?");
 						return ::nkentseu::NkShaderHandle{};
 					}
-					sd.AddSPIRV(NkShaderStage::NK_COMPUTE, spv.spirv.Data(), (uint64)spv.spirv.Size() * 4u);
+					sd.AddSPIRV(NkShaderStage::NK_SLStage_Compute, spv.spirv.Data(), (uint64)spv.spirv.Size() * 4u);
 					return device->CreateShader(sd);
 				}
-				const NkShaderConvertResult sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_COMPUTE, "traceur_sondes");
+				const NkShaderConvertResult sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_SLStage_Compute, "traceur_sondes");
 				if (!sp.success) {
 					NkPrintfOutput("[sondes-gpu] GLSL -> SPIR-V refuse\n");
 					return ::nkentseu::NkShaderHandle{};
 				}
-				sd.AddSPIRV(NkShaderStage::NK_COMPUTE, sp.binary.Data(), (uint64)sp.binary.Size());
+				sd.AddSPIRV(NkShaderStage::NK_SLStage_Compute, sp.binary.Data(), (uint64)sp.binary.Size());
 				return device->CreateShader(sd);
 			}
 
@@ -1551,12 +1551,12 @@ namespace nkentseu {
 					return false;
 				}
 				NkDescriptorSetLayoutDesc ld;
-				ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-				ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-				ld.Add(2, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-				ld.Add(3, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_COMPUTE);
+				ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(1, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(2, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+				ld.Add(3, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
 				if (g.rtx)
-					ld.Add(4, NkDescriptorType::NK_ACCELERATION_STRUCTURE, NkShaderStage::NK_COMPUTE);
+					ld.Add(4, NkDescriptorType::NK_ACCELERATION_STRUCTURE, NkShaderStage::NK_SLStage_Compute);
 				g.layout = g.d->CreateDescriptorSetLayout(ld);
 				NkComputePipelineDesc cpd;
 				cpd.shader = g.sh;

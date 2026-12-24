@@ -6,7 +6,7 @@
 //   1. Cache O(1) — NkUnorderedMap<uint64, NkSLCacheEntry> au lieu de NkVector
 //   2. glslang::InitializeProcess() protégé par std::call_once (thread-safe)
 //   3. HashSource() inclut glslVulkanVersion + hlslShaderModelDX11/DX12
-//   4. Dispatch Compile() vers NK_GLSL_VULKAN, NK_HLSL_DX11, NK_HLSL_DX12
+//   4. Dispatch Compile() vers NK_SLTarget_GLSL_Vulkan, NK_SLTarget_HLSL_DX11, NK_SLTarget_HLSL_DX12
 //   5. CompileAllTargets() compatible nouveaux targets
 //   6. FillShaderDesc() compatible nouveaux targets
 // =============================================================================
@@ -15,7 +15,7 @@
 #include "NKSL/Compiler/NkGLSLCompiler.h" // NkGLSLToSPIRV (glslang in-tree via NKGLSlang)
 #include "NKSL/Frontend/NkSLLexer.h"
 #include "NKSL/Frontend/NkSLParser.h"
-#include "NKSL/CodeGen/Bytecode/NkSLCodeGenBytecode.h" // cible NK_BYTECODE
+#include "NKSL/CodeGen/Bytecode/NkSLCodeGenBytecode.h" // cible NK_SLTarget_Bytecode
 #include "NKSL/VM/NkSLByteCodeIO.h"					   // sérialisation .nkbc
 #include "NKLogger/NkLog.h"
 #include "NKFileSystem/NkFile.h" // cache via NKFileSystem (pas de fopen CRT)
@@ -51,7 +51,7 @@ namespace nkentseu {
 		// (13/11/2026, plan RTX etape 2) LE LANCER DE RAYONS EN LIGNE n'existe qu'en GLSL Vulkan et en SPIR-V : toute
 		// autre cible le REFUSE avec un message qui dit pourquoi (aucune traduction approximative, aucun repli muet)
 		bool RejectRayQuery(NkSLTarget target, NkSLStage stage, NkSLCompileResult &res) {
-			if (target == NkSLTarget::NK_GLSL_VULKAN || target == NkSLTarget::NK_SPIRV)
+			if (target == NkSLTarget::NK_SLTarget_GLSL_Vulkan || target == NkSLTarget::NK_SLTarget_SPIRV)
 				return false;
 			// NK_NKSL_RQ_MUTATION=refus : la contre-epreuve du banc -- aucune cible n'est refusee
 			static const bool mutation = [] {
@@ -138,7 +138,7 @@ namespace nkentseu {
 		entry.stage = s;
 		entry.bytecode = r.bytecode;
 		entry.source = r.source;
-		entry.isSpirv = (t == NkSLTarget::NK_SPIRV);
+		entry.isSpirv = (t == NkSLTarget::NK_SLTarget_SPIRV);
 		mEntries[k] = entry;
 	}
 
@@ -343,21 +343,21 @@ namespace nkentseu {
 		NkSLCompileResult res;
 		switch (target) {
 			// ── GLSL OpenGL ────────────────────────────────────────────────────────
-			case NkSLTarget::NK_GLSL: {
+			case NkSLTarget::NK_SLTarget_GLSL: {
 				NkSLCodeGenGLSL gen;
 				res = gen.Generate(ast, stage, opts);
 				break;
 			}
 
 			// ── GLSL Vulkan (NOUVEAU) ──────────────────────────────────────────────
-			case NkSLTarget::NK_GLSL_VULKAN: {
+			case NkSLTarget::NK_SLTarget_GLSL_Vulkan: {
 				NkSLCodeGenGLSLVulkan gen;
 				res = gen.Generate(ast, stage, opts);
 				break;
 			}
 
 			// ── SPIR-V via GLSL Vulkan → glslang ──────────────────────────────────
-			case NkSLTarget::NK_SPIRV: {
+			case NkSLTarget::NK_SLTarget_SPIRV: {
 				// Générer d'abord le GLSL Vulkan (set/binding corrects)
 				NkSLCodeGenGLSLVulkan vkGen;
 				NkSLCompileResult glslRes = vkGen.Generate(ast, stage, opts);
@@ -403,7 +403,7 @@ namespace nkentseu {
 					NkSLCompileResult glslFailed = res;
 					NKSL_ERR("GLSL-Vulkan->SPIR-V failed: texte GLSL renvoye pour DIAGNOSTIC, success reste FAUX\n");
 					res = glslRes;
-					res.target = NkSLTarget::NK_GLSL_VULKAN;
+					res.target = NkSLTarget::NK_SLTarget_GLSL_Vulkan;
 					res.success = false;
 					res.bytecode.Clear(); // rien ne doit ressembler a du SPIR-V
 					// Les diagnostics deja presents viennent du generateur : on les
@@ -431,22 +431,22 @@ namespace nkentseu {
 				break;
 			}
 
-			// ── HLSL DirectX 11 / SM5 (renommé, était NK_HLSL) ────────────────────
-			case NkSLTarget::NK_HLSL_DX11: {
+			// ── HLSL DirectX 11 / SM5 (renommé, était NK_SLTarget_HLSL) ────────────────────
+			case NkSLTarget::NK_SLTarget_HLSL_DX11: {
 				NkSLCodeGenHLSL_DX11 gen;
 				res = gen.Generate(ast, stage, opts);
 				break;
 			}
 
 			// ── HLSL DirectX 12 / SM6 (NOUVEAU) ───────────────────────────────────
-			case NkSLTarget::NK_HLSL_DX12: {
+			case NkSLTarget::NK_SLTarget_HLSL_DX12: {
 				NkSLCodeGenHLSL_DX12 gen;
 				res = gen.Generate(ast, stage, opts);
 				break;
 			}
 
 			// ── MSL natif ─────────────────────────────────────────────────────────
-			case NkSLTarget::NK_MSL: {
+			case NkSLTarget::NK_SLTarget_MSL: {
 				if (opts.preferSpirvCrossForMSL) {
 					NkSLCodeGenMSLSpirvCross scGen;
 					res = scGen.Generate(ast, stage, opts);
@@ -463,26 +463,26 @@ namespace nkentseu {
 			}
 
 			// ── MSL via SPIRV-Cross ────────────────────────────────────────────────
-			case NkSLTarget::NK_MSL_SPIRV_CROSS: {
+			case NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross: {
 				NkSLCodeGenMSLSpirvCross gen;
 				res = gen.Generate(ast, stage, opts);
 				if (!res.success) {
 					NkSLCodeGen_MSL fallback;
 					res = fallback.Generate(ast, stage, opts);
-					res.target = NkSLTarget::NK_MSL;
+					res.target = NkSLTarget::NK_SLTarget_MSL;
 				}
 				break;
 			}
 
 			// ── C++ Software Rasterizer ────────────────────────────────────────────
-			case NkSLTarget::NK_CPLUSPLUS: {
+			case NkSLTarget::NK_SLTarget_Cplusplus: {
 				NkSLCodeGenCPP gen;
 				res = gen.Generate(ast, stage, opts);
 				break;
 			}
 
 			// ── Bytecode NkSLVM (Software, sérialisable en .nkbc) ──────────────────
-			case NkSLTarget::NK_BYTECODE: {
+			case NkSLTarget::NK_SLTarget_Bytecode: {
 				NkSLCodeGenBytecode bgen;
 				NkSLByteProgram prog;
 				NkVector<NkSLCompileError> bcErrs;
@@ -494,7 +494,7 @@ namespace nkentseu {
 					for (auto &e : bcErrs)
 						res.errors.PushBack(e);
 				}
-				res.target = NkSLTarget::NK_BYTECODE;
+				res.target = NkSLTarget::NK_SLTarget_Bytecode;
 				res.stage = stage;
 				break;
 			}
@@ -596,7 +596,7 @@ namespace nkentseu {
 	NkSLCompileResult NkSLCompiler::CompileToSPIRV(const NkString &glslSource, NkSLStage stage,
 												   const NkSLCompileOptions &opts) {
 		NkSLCompileResult res;
-		res.target = NkSLTarget::NK_SPIRV;
+		res.target = NkSLTarget::NK_SLTarget_SPIRV;
 		res.stage = stage;
 
 #ifdef NKSL_HAS_SHADERC
@@ -641,7 +641,7 @@ namespace nkentseu {
 	// =============================================================================
 	NkSLCompileResult NkSLCompiler::CompileToMSL_SpirvCross(const NkString &source, NkSLStage stage,
 															const NkSLCompileOptions &opts, const NkString &filename) {
-		return Compile(source, stage, NkSLTarget::NK_MSL_SPIRV_CROSS, opts, filename);
+		return Compile(source, stage, NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross, opts, filename);
 	}
 
 	// =============================================================================
@@ -664,7 +664,7 @@ namespace nkentseu {
 			errors.PushBack(e);
 
 		if (!parser.HasErrors()) {
-			NkSLSemantic sem(NkSLStage::NK_VERTEX);
+			NkSLSemantic sem(NkSLStage::NK_SLStage_Vertex);
 			NkSLSemanticResult semRes = sem.Analyze(ast);
 			for (auto &e : semRes.errors)
 				errors.PushBack(e);
@@ -983,37 +983,37 @@ namespace nkentseu {
 		// Génération
 		NkSLCompileResult res;
 		switch (target) {
-			case NkSLTarget::NK_GLSL: {
+			case NkSLTarget::NK_SLTarget_GLSL: {
 				NkSLCodeGenGLSL g;
 				res = g.Generate(ast, stage, opts);
 				break;
 			}
-			case NkSLTarget::NK_GLSL_VULKAN: {
+			case NkSLTarget::NK_SLTarget_GLSL_Vulkan: {
 				NkSLCodeGenGLSLVulkan g;
 				res = g.Generate(ast, stage, opts);
 				break;
 			}
-			case NkSLTarget::NK_HLSL_DX11: {
+			case NkSLTarget::NK_SLTarget_HLSL_DX11: {
 				NkSLCodeGenHLSL_DX11 g;
 				res = g.Generate(ast, stage, opts);
 				break;
 			}
-			case NkSLTarget::NK_HLSL_DX12: {
+			case NkSLTarget::NK_SLTarget_HLSL_DX12: {
 				NkSLCodeGenHLSL_DX12 g;
 				res = g.Generate(ast, stage, opts);
 				break;
 			}
-			case NkSLTarget::NK_MSL: {
+			case NkSLTarget::NK_SLTarget_MSL: {
 				NkSLCodeGen_MSL g;
 				res = g.Generate(ast, stage, opts);
 				break;
 			}
-			case NkSLTarget::NK_CPLUSPLUS: {
+			case NkSLTarget::NK_SLTarget_Cplusplus: {
 				NkSLCodeGenCPP g;
 				res = g.Generate(ast, stage, opts);
 				break;
 			}
-			case NkSLTarget::NK_BYTECODE: {
+			case NkSLTarget::NK_SLTarget_Bytecode: {
 				NkSLCodeGenBytecode bgen;
 				NkSLByteProgram prog;
 				NkVector<NkSLCompileError> bcErrs;
@@ -1025,7 +1025,7 @@ namespace nkentseu {
 					for (auto &e : bcErrs)
 						res.errors.PushBack(e);
 				}
-				res.target = NkSLTarget::NK_BYTECODE;
+				res.target = NkSLTarget::NK_SLTarget_Bytecode;
 				res.stage = stage;
 				break;
 			}
@@ -1058,22 +1058,22 @@ namespace nkentseu {
 
 		EShLanguage lang;
 		switch (stage) {
-			case NkSLStage::NK_VERTEX:
+			case NkSLStage::NK_SLStage_Vertex:
 				lang = EShLangVertex;
 				break;
-			case NkSLStage::NK_FRAGMENT:
+			case NkSLStage::NK_SLStage_Fragment:
 				lang = EShLangFragment;
 				break;
-			case NkSLStage::NK_GEOMETRY:
+			case NkSLStage::NK_SLStage_Geometry:
 				lang = EShLangGeometry;
 				break;
-			case NkSLStage::NK_TESS_CONTROL:
+			case NkSLStage::NK_SLStage_Tess_Control:
 				lang = EShLangTessControl;
 				break;
-			case NkSLStage::NK_TESS_EVAL:
+			case NkSLStage::NK_SLStage_Tess_Eval:
 				lang = EShLangTessEvaluation;
 				break;
-			case NkSLStage::NK_COMPUTE:
+			case NkSLStage::NK_SLStage_Compute:
 				lang = EShLangCompute;
 				break;
 			default:
@@ -1150,13 +1150,13 @@ namespace nkentseu {
 
 		shaderc_shader_kind kind;
 		switch (stage) {
-			case NkSLStage::NK_VERTEX:
+			case NkSLStage::NK_SLStage_Vertex:
 				kind = shaderc_vertex_shader;
 				break;
-			case NkSLStage::NK_FRAGMENT:
+			case NkSLStage::NK_SLStage_Fragment:
 				kind = shaderc_fragment_shader;
 				break;
-			case NkSLStage::NK_COMPUTE:
+			case NkSLStage::NK_SLStage_Compute:
 				kind = shaderc_compute_shader;
 				break;
 			default:

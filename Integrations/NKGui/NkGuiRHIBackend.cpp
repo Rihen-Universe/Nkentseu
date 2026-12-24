@@ -446,17 +446,17 @@ R"MSL(
             NkShaderDesc shaderDesc;
             shaderDesc.debugName = "NkGui_Backend";
             if (mApi == NkGraphicsApi::NK_GFX_API_OPENGL || mApi == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
-                shaderDesc.AddGLSL(NkShaderStage::NK_VERTEX,   kVertGLSL);
-                shaderDesc.AddGLSL(NkShaderStage::NK_FRAGMENT, kFragGLSL);
+                shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Vertex,   kVertGLSL);
+                shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kFragGLSL);
             } else if (mApi == NkGraphicsApi::NK_GFX_API_DX11) {
-                shaderDesc.AddHLSL(NkShaderStage::NK_VERTEX,   kVertHlslDx11, "VSMain");
-                shaderDesc.AddHLSL(NkShaderStage::NK_FRAGMENT, kFragHlslDx11, "PSMain");
+                shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex,   kVertHlslDx11, "VSMain");
+                shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kFragHlslDx11, "PSMain");
             } else if (mApi == NkGraphicsApi::NK_GFX_API_DX12) {
-                shaderDesc.AddHLSL(NkShaderStage::NK_VERTEX,   kVertHlslDx12, "VSMain");
-                shaderDesc.AddHLSL(NkShaderStage::NK_FRAGMENT, kFragHlslDx12, "PSMain");
+                shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex,   kVertHlslDx12, "VSMain");
+                shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kFragHlslDx12, "PSMain");
             } else if (mApi == NkGraphicsApi::NK_GFX_API_METAL) {
-                shaderDesc.AddMSL(NkShaderStage::NK_VERTEX,   kVertMsl, "nkgui_vs");
-                shaderDesc.AddMSL(NkShaderStage::NK_FRAGMENT, kFragMsl, "nkgui_fs");
+                shaderDesc.AddMSL(NkShaderStage::NK_SLStage_Vertex,   kVertMsl, "nkgui_vs");
+                shaderDesc.AddMSL(NkShaderStage::NK_SLStage_Fragment, kFragMsl, "nkgui_fs");
             } else if (mApi == NkGraphicsApi::NK_GFX_API_VULKAN) {
                 // SPIR-V PRÉ-COMPILÉ (kVertVk/kFragVk) : la compilation glslang au
                 // runtime corrompt le heap sous clang-mingw (crash Vulkan). (void) sur
@@ -473,8 +473,8 @@ R"MSL(
                 // n'etait pas verifiee ici. On la met a l'epreuve, et le repli
                 // sur le binaire pre-compile reste en place si la compilation
                 // echoue -- une regression silencieuse serait pire que le pow.
-                auto vs = CompileVkSpirv(kVertVk, NkShaderStage::NK_VERTEX, "NkGui_VS");
-                auto fs = CompileVkSpirv(kFragVk, NkShaderStage::NK_FRAGMENT, "NkGui_FS");
+                auto vs = CompileVkSpirv(kVertVk, NkShaderStage::NK_SLStage_Vertex, "NkGui_VS");
+                auto fs = CompileVkSpirv(kFragVk, NkShaderStage::NK_SLStage_Fragment, "NkGui_FS");
                 // Le SPIR-V vit dans `binary` (mots uint32 emballes en octets), et on
                 // verifie le NOMBRE MAGIQUE : un binaire tronque ou vide passerait
                 // sinon pour valide et le pilote refuserait le pipeline sans dire
@@ -484,13 +484,13 @@ R"MSL(
                 const bool fsOk = fs.success && fs.SpirvWordCount() > 0 &&
                                   fs.SpirvWords()[0] == 0x07230203u;
                 if (vsOk && fsOk) {
-                    shaderDesc.AddSPIRV(NkShaderStage::NK_VERTEX, vs.SpirvWords(), vs.binary.Size());
-                    shaderDesc.AddSPIRV(NkShaderStage::NK_FRAGMENT, fs.SpirvWords(), fs.binary.Size());
+                    shaderDesc.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, vs.SpirvWords(), vs.binary.Size());
+                    shaderDesc.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, fs.SpirvWords(), fs.binary.Size());
                 } else {
                     logger.Errorf("[NkGuiRHIBackend] compilation SPIR-V refusee, repli sur le "
                                   "binaire pre-compile -- L'INTERFACE RESTERA SOMBRE\n");
-                    shaderDesc.AddSPIRV(NkShaderStage::NK_VERTEX,   kNkGuiVkVertSpv, sizeof(kNkGuiVkVertSpv));
-                    shaderDesc.AddSPIRV(NkShaderStage::NK_FRAGMENT, kNkGuiVkFragSpv, sizeof(kNkGuiVkFragSpv));
+                    shaderDesc.AddSPIRV(NkShaderStage::NK_SLStage_Vertex,   kNkGuiVkVertSpv, sizeof(kNkGuiVkVertSpv));
+                    shaderDesc.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kNkGuiVkFragSpv, sizeof(kNkGuiVkFragSpv));
                 }
             }
             mShader = mDevice->CreateShader(shaderDesc);
@@ -504,8 +504,8 @@ R"MSL(
                 .AddBinding(0, sizeof(NkGuiVertex));
 
             NkDescriptorSetLayoutDesc descLayout;
-            descLayout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
-            descLayout.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER,         NkShaderStage::NK_VERTEX);
+            descLayout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+            descLayout.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER,         NkShaderStage::NK_SLStage_Vertex);
             mLayout = mDevice->CreateDescriptorSetLayout(descLayout);
             if (!mLayout.IsValid()) return false;
 

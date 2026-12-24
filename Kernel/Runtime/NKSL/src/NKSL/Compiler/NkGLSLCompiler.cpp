@@ -26,17 +26,17 @@ namespace nkentseu {
 
 	static EShLanguage ToEShLanguage(NkSLStage stage) {
 		switch (stage) {
-			case NkSLStage::NK_VERTEX:
+			case NkSLStage::NK_SLStage_Vertex:
 				return EShLangVertex;
-			case NkSLStage::NK_FRAGMENT:
+			case NkSLStage::NK_SLStage_Fragment:
 				return EShLangFragment;
-			case NkSLStage::NK_GEOMETRY:
+			case NkSLStage::NK_SLStage_Geometry:
 				return EShLangGeometry;
-			case NkSLStage::NK_TESS_CTRL:
+			case NkSLStage::NK_SLStage_Tess_Ctrl:
 				return EShLangTessControl;
-			case NkSLStage::NK_TESS_EVAL:
+			case NkSLStage::NK_SLStage_Tess_Eval:
 				return EShLangTessEvaluation;
-			case NkSLStage::NK_COMPUTE:
+			case NkSLStage::NK_SLStage_Compute:
 				return EShLangCompute;
 			default:
 				return EShLangVertex;

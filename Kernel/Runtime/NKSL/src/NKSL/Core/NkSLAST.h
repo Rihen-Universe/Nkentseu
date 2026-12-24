@@ -20,57 +20,57 @@ namespace nkentseu {
 	 */
 	enum class NkSLNodeKind : uint32 {
 		// Programme
-		NK_PROGRAM,
-		NK_TRANSLATION_UNIT,
+		NK_SLNodeKind_Program,
+		NK_SLNodeKind_Translation_Unit,
 
 		// Déclarations
-		NK_DECL_FUNCTION,
-		NK_DECL_VAR,
-		NK_DECL_STRUCT,
-		NK_DECL_UNIFORM_BLOCK, // uniform Block { ... } name;
-		NK_DECL_STORAGE_BLOCK, // buffer Block { ... } name;
-		NK_DECL_PUSH_CONSTANT, // layout(push_constant) uniform Block { ... }
-		NK_DECL_INPUT,		   // in type name;
-		NK_DECL_OUTPUT,		   // out type name;
-		NK_DECL_PARAM,		   // paramètre de fonction
+		NK_SLNodeKind_Decl_Function,
+		NK_SLNodeKind_Decl_Var,
+		NK_SLNodeKind_Decl_Struct,
+		NK_SLNodeKind_Decl_Uniform_Block, // uniform Block { ... } name;
+		NK_SLNodeKind_Decl_Storage_Block, // buffer Block { ... } name;
+		NK_SLNodeKind_Decl_Push_Constant, // layout(push_constant) uniform Block { ... }
+		NK_SLNodeKind_Decl_Input,		   // in type name;
+		NK_SLNodeKind_Decl_Output,		   // out type name;
+		NK_SLNodeKind_Decl_Param,		   // paramètre de fonction
 
 		// Types
-		NK_TYPE_BASIC,
-		NK_TYPE_ARRAY,
-		NK_TYPE_STRUCT_REF,
+		NK_SLNodeKind_Type_Basic,
+		NK_SLNodeKind_Type_Array,
+		NK_SLNodeKind_Type_Struct_Ref,
 
 		// Expressions
-		NK_EXPR_LITERAL,
-		NK_EXPR_IDENT,
-		NK_EXPR_UNARY,
-		NK_EXPR_BINARY,
-		NK_EXPR_TERNARY,
-		NK_EXPR_CALL,	// foo(a, b)
-		NK_EXPR_INDEX,	// a[i]
-		NK_EXPR_MEMBER, // a.b
-		NK_EXPR_CAST,	// type(expr)
-		NK_EXPR_ASSIGN,
+		NK_SLNodeKind_Expr_Literal,
+		NK_SLNodeKind_Expr_Ident,
+		NK_SLNodeKind_Expr_Unary,
+		NK_SLNodeKind_Expr_Binary,
+		NK_SLNodeKind_Expr_Ternary,
+		NK_SLNodeKind_Expr_Call,	// foo(a, b)
+		NK_SLNodeKind_Expr_Index,	// a[i]
+		NK_SLNodeKind_Expr_Member, // a.b
+		NK_SLNodeKind_Expr_Cast,	// type(expr)
+		NK_SLNodeKind_Expr_Assign,
 
 		// Statements
-		NK_STMT_BLOCK,
-		NK_STMT_EXPR,
-		NK_STMT_IF,
-		NK_STMT_FOR,
-		NK_STMT_WHILE,
-		NK_STMT_DO_WHILE,
-		NK_STMT_RETURN,
-		NK_STMT_BREAK,
-		NK_STMT_CONTINUE,
-		NK_STMT_DISCARD,
-		NK_STMT_SWITCH,
-		NK_STMT_CASE,
+		NK_SLNodeKind_Stmt_Block,
+		NK_SLNodeKind_Stmt_Expr,
+		NK_SLNodeKind_Stmt_If,
+		NK_SLNodeKind_Stmt_For,
+		NK_SLNodeKind_Stmt_While,
+		NK_SLNodeKind_Stmt_Do_While,
+		NK_SLNodeKind_Stmt_Return,
+		NK_SLNodeKind_Stmt_Break,
+		NK_SLNodeKind_Stmt_Continue,
+		NK_SLNodeKind_Stmt_Discard,
+		NK_SLNodeKind_Stmt_Switch,
+		NK_SLNodeKind_Stmt_Case,
 
 		// Annotations
-		NK_ANNOTATION_BINDING,
-		NK_ANNOTATION_LOCATION,
-		NK_ANNOTATION_BUILTIN,
-		NK_ANNOTATION_STAGE,
-		NK_ANNOTATION_ENTRY,
+		NK_SLNodeKind_Annotation_Binding,
+		NK_SLNodeKind_Annotation_Location,
+		NK_SLNodeKind_Annotation_Builtin,
+		NK_SLNodeKind_Annotation_Stage,
+		NK_SLNodeKind_Annotation_Entry,
 	};
 
 	// =============================================================================
@@ -117,12 +117,12 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLTypeNode : NkSLNode {
-			NkSLBaseType baseType = NkSLBaseType::NK_FLOAT;
+			NkSLBaseType baseType = NkSLBaseType::NK_SLBaseType_Float;
 			NkString typeName;	  // nom du struct si STRUCT
 			uint32 arraySize = 0; // 0 = pas de tableau, UINT32_MAX = non borné
 			bool isUnsized = false;
 
-			NkSLTypeNode() : NkSLNode(NkSLNodeKind::NK_TYPE_BASIC) {
+			NkSLTypeNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Type_Basic) {
 			}
 	};
 
@@ -133,7 +133,7 @@ namespace nkentseu {
 	struct NkSLAnnotationNode : NkSLNode {
 			NkSLBinding binding;
 			NkString builtinName;
-			NkSLStage stage = NkSLStage::NK_VERTEX;
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
 			NkString entryPoint;
 
 			NkSLAnnotationNode(NkSLNodeKind k) : NkSLNode(k) {
@@ -148,16 +148,16 @@ namespace nkentseu {
 			NkString name;
 			NkSLTypeNode *type = nullptr;
 			NkSLNode *initializer = nullptr;
-			NkSLStorageQual storage = NkSLStorageQual::NK_NONE;
-			NkSLInterpolation interp = NkSLInterpolation::NK_SMOOTH;
-			NkSLPrecision precision = NkSLPrecision::NK_NONE;
+			NkSLStorageQual storage = NkSLStorageQual::NK_SLStorageQual_None;
+			NkSLInterpolation interp = NkSLInterpolation::NK_SLInterpolation_Smooth;
+			NkSLPrecision precision = NkSLPrecision::NK_SLPrecision_None;
 			NkSLBinding binding;
 			bool isConst = false;
 			bool isInvariant = false;
 			bool isBuiltin = false;
 			NkString builtinName;
 
-			NkSLVarDeclNode() : NkSLNode(NkSLNodeKind::NK_DECL_VAR) {
+			NkSLVarDeclNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Decl_Var) {
 			}
 	};
 
@@ -168,11 +168,11 @@ namespace nkentseu {
 	struct NkSLBlockDeclNode : NkSLNode {
 			NkString blockName;	   // nom du block GLSL
 			NkString instanceName; // nom de l'instance (peut être vide)
-			NkSLStorageQual storage = NkSLStorageQual::NK_UNIFORM;
+			NkSLStorageQual storage = NkSLStorageQual::NK_SLStorageQual_Uniform;
 			NkSLBinding binding;
 			NkVector<NkSLVarDeclNode *> members;
 
-			NkSLBlockDeclNode() : NkSLNode(NkSLNodeKind::NK_DECL_UNIFORM_BLOCK) {
+			NkSLBlockDeclNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Decl_Uniform_Block) {
 			}
 	};
 
@@ -184,7 +184,7 @@ namespace nkentseu {
 			NkString name;
 			NkVector<NkSLVarDeclNode *> members;
 
-			NkSLStructDeclNode() : NkSLNode(NkSLNodeKind::NK_DECL_STRUCT) {
+			NkSLStructDeclNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Decl_Struct) {
 			}
 	};
 
@@ -195,10 +195,10 @@ namespace nkentseu {
 	struct NkSLParamNode : NkSLNode {
 			NkString name;
 			NkSLTypeNode *type = nullptr;
-			NkSLStorageQual storage = NkSLStorageQual::NK_NONE;
-			NkSLPrecision precision = NkSLPrecision::NK_NONE;
+			NkSLStorageQual storage = NkSLStorageQual::NK_SLStorageQual_None;
+			NkSLPrecision precision = NkSLPrecision::NK_SLPrecision_None;
 
-			NkSLParamNode() : NkSLNode(NkSLNodeKind::NK_DECL_PARAM) {
+			NkSLParamNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Decl_Param) {
 			}
 	};
 
@@ -212,9 +212,9 @@ namespace nkentseu {
 			NkVector<NkSLParamNode *> params;
 			NkSLNode *body = nullptr; // STMT_BLOCK ou nullptr si prototype
 			bool isEntry = false;	  // @entry
-			NkSLStage stage = NkSLStage::NK_VERTEX;
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
 
-			NkSLFunctionDeclNode() : NkSLNode(NkSLNodeKind::NK_DECL_FUNCTION) {
+			NkSLFunctionDeclNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Decl_Function) {
 			}
 	};
 
@@ -223,7 +223,7 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLLiteralNode : NkSLNode {
-			NkSLBaseType baseType = NkSLBaseType::NK_FLOAT;
+			NkSLBaseType baseType = NkSLBaseType::NK_SLBaseType_Float;
 
 			/**
 			 * @brief La valeur, selon baseType : intVal, uintVal, floatVal (simple ou double) ou boolVal.
@@ -235,7 +235,7 @@ namespace nkentseu {
 					bool boolVal;
 			};
 
-			NkSLLiteralNode() : NkSLNode(NkSLNodeKind::NK_EXPR_LITERAL) {
+			NkSLLiteralNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Literal) {
 			}
 	};
 
@@ -246,7 +246,7 @@ namespace nkentseu {
 	struct NkSLIdentNode : NkSLNode {
 			NkString name;
 
-			NkSLIdentNode() : NkSLNode(NkSLNodeKind::NK_EXPR_IDENT) {
+			NkSLIdentNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Ident) {
 			}
 	};
 
@@ -259,7 +259,7 @@ namespace nkentseu {
 			bool prefix = true;
 			NkSLNode *operand = nullptr;
 
-			NkSLUnaryNode() : NkSLNode(NkSLNodeKind::NK_EXPR_UNARY) {
+			NkSLUnaryNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Unary) {
 			}
 	};
 
@@ -272,7 +272,7 @@ namespace nkentseu {
 			NkSLNode *left = nullptr;
 			NkSLNode *right = nullptr;
 
-			NkSLBinaryNode() : NkSLNode(NkSLNodeKind::NK_EXPR_BINARY) {
+			NkSLBinaryNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Binary) {
 			}
 	};
 
@@ -285,7 +285,7 @@ namespace nkentseu {
 			NkSLNode *calleeExpr = nullptr; // si méthode
 			NkVector<NkSLNode *> args;
 
-			NkSLCallNode() : NkSLNode(NkSLNodeKind::NK_EXPR_CALL) {
+			NkSLCallNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Call) {
 			}
 	};
 
@@ -297,7 +297,7 @@ namespace nkentseu {
 			NkSLNode *object = nullptr;
 			NkString member;
 
-			NkSLMemberNode() : NkSLNode(NkSLNodeKind::NK_EXPR_MEMBER) {
+			NkSLMemberNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Member) {
 			}
 	};
 
@@ -309,7 +309,7 @@ namespace nkentseu {
 			NkSLNode *array = nullptr;
 			NkSLNode *index = nullptr;
 
-			NkSLIndexNode() : NkSLNode(NkSLNodeKind::NK_EXPR_INDEX) {
+			NkSLIndexNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Index) {
 			}
 	};
 
@@ -321,7 +321,7 @@ namespace nkentseu {
 			NkSLTypeNode *targetType = nullptr;
 			NkSLNode *expr = nullptr;
 
-			NkSLCastNode() : NkSLNode(NkSLNodeKind::NK_EXPR_CAST) {
+			NkSLCastNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Cast) {
 			}
 	};
 
@@ -334,7 +334,7 @@ namespace nkentseu {
 			NkSLNode *lhs = nullptr;
 			NkSLNode *rhs = nullptr;
 
-			NkSLAssignNode() : NkSLNode(NkSLNodeKind::NK_EXPR_ASSIGN) {
+			NkSLAssignNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Expr_Assign) {
 			}
 	};
 
@@ -345,7 +345,7 @@ namespace nkentseu {
 	struct NkSLBlockNode : NkSLNode {
 			// children = liste de statements
 
-			NkSLBlockNode() : NkSLNode(NkSLNodeKind::NK_STMT_BLOCK) {
+			NkSLBlockNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Stmt_Block) {
 			}
 	};
 
@@ -358,7 +358,7 @@ namespace nkentseu {
 			NkSLNode *thenBranch = nullptr;
 			NkSLNode *elseBranch = nullptr;
 
-			NkSLIfNode() : NkSLNode(NkSLNodeKind::NK_STMT_IF) {
+			NkSLIfNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Stmt_If) {
 			}
 	};
 
@@ -372,7 +372,7 @@ namespace nkentseu {
 			NkSLNode *increment = nullptr;
 			NkSLNode *body = nullptr;
 
-			NkSLForNode() : NkSLNode(NkSLNodeKind::NK_STMT_FOR) {
+			NkSLForNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Stmt_For) {
 			}
 	};
 
@@ -384,7 +384,7 @@ namespace nkentseu {
 			NkSLNode *condition = nullptr;
 			NkSLNode *body = nullptr;
 
-			NkSLWhileNode() : NkSLNode(NkSLNodeKind::NK_STMT_WHILE) {
+			NkSLWhileNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Stmt_While) {
 			}
 	};
 
@@ -395,7 +395,7 @@ namespace nkentseu {
 	struct NkSLReturnNode : NkSLNode {
 			NkSLNode *value = nullptr;
 
-			NkSLReturnNode() : NkSLNode(NkSLNodeKind::NK_STMT_RETURN) {
+			NkSLReturnNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Stmt_Return) {
 			}
 	};
 
@@ -406,7 +406,7 @@ namespace nkentseu {
 	 */
 	struct NkSLProgramNode : NkSLNode {
 			NkString filename;
-			NkSLStage stage = NkSLStage::NK_VERTEX;
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
 			// children = déclarations globales dans l'ordre
 
 			// Compute : taille de workgroup déclarée via
@@ -419,7 +419,7 @@ namespace nkentseu {
 			// GLSL Vulkan et SPIR-V l'acceptent (NkSLCompiler refuse les autres avec un message clair)
 			bool usesRayQuery = false;
 
-			NkSLProgramNode() : NkSLNode(NkSLNodeKind::NK_PROGRAM) {
+			NkSLProgramNode() : NkSLNode(NkSLNodeKind::NK_SLNodeKind_Program) {
 			}
 	};
 

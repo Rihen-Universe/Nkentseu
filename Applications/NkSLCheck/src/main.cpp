@@ -163,7 +163,7 @@ void main() {
 // sur sa sortie). `nom` : « DX11 » ou « DX12 ». Ancienne signature : CasIndiceMatrice(NkSLCompiler &c), DX11 seul.
 static void CasIndiceMatrice(NkSLCompiler &c, NkSLTarget cible, const char *nom) {
 	printf("\n\n=== NkSL -> HLSL-%s : l'indice sur une matrice lit la COLONNE ===\n", nom);
-	NkSLCompileResult r = c.Compile(NkString(kIndiceMatriceVS), NkSLStage::NK_VERTEX, cible);
+	NkSLCompileResult r = c.Compile(NkString(kIndiceMatriceVS), NkSLStage::NK_SLStage_Vertex, cible);
 	char titre[64];
 	snprintf(titre, sizeof(titre), "indice-matrice %s", nom);
 	if (!Juge(r, titre))
@@ -218,7 +218,7 @@ void main() {
 
 static void CasAtan(NkSLCompiler &c, NkSLTarget cible, const char *nom) {
 	printf("\n\n=== NkSL -> HLSL-%s : atan a un et a deux arguments ===\n", nom);
-	NkSLCompileResult r = c.Compile(NkString(kAtanFS), NkSLStage::NK_FRAGMENT, cible);
+	NkSLCompileResult r = c.Compile(NkString(kAtanFS), NkSLStage::NK_SLStage_Fragment, cible);
 	char titre[64];
 	snprintf(titre, sizeof(titre), "atan %s", nom);
 	if (!Juge(r, titre))
@@ -257,7 +257,7 @@ void main() {
 
 static void CasEchantillonneur(NkSLCompiler &c) {
 	printf("\n\n=== NkSL -> HLSL-DX11 : l'echantillonneur du descripteur ===\n");
-	NkSLCompileResult r = c.Compile(NkString(kEchantillonneurFS), NkSLStage::NK_FRAGMENT, NkSLTarget::NK_HLSL_DX11);
+	NkSLCompileResult r = c.Compile(NkString(kEchantillonneurFS), NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_HLSL_DX11);
 	if (!Juge(r, "echantillonneur DX11"))
 		return;
 	const char *s = r.source.CStr();
@@ -299,7 +299,7 @@ void main() {
 
 static void CasChargeMs(NkSLCompiler &c, NkSLTarget cible, const char *nom) {
 	printf("\n\n=== NkSL -> HLSL-%s : texelFetch multi-echantillons ===\n", nom);
-	NkSLCompileResult r = c.Compile(NkString(kChargeMsFS), NkSLStage::NK_FRAGMENT, cible);
+	NkSLCompileResult r = c.Compile(NkString(kChargeMsFS), NkSLStage::NK_SLStage_Fragment, cible);
 	if (!Juge(r, nom))
 		return;
 	const char *s = r.source.CStr();
@@ -369,8 +369,8 @@ static void CasBlocsEntreEtages(NkSLCompiler &c) {
 		const NkString fv = base + ".vert.nksl", ff = base + ".frag.nksl";
 		if (!NkFile::Exists(fv.CStr()) || !NkFile::Exists(ff.CStr()))
 			continue;
-		const NkSLCompileResult v = c.Compile(LireNuanceur(c, fv), NkSLStage::NK_VERTEX, NkSLTarget::NK_GLSL);
-		const NkSLCompileResult f = c.Compile(LireNuanceur(c, ff), NkSLStage::NK_FRAGMENT, NkSLTarget::NK_GLSL);
+		const NkSLCompileResult v = c.Compile(LireNuanceur(c, fv), NkSLStage::NK_SLStage_Vertex, NkSLTarget::NK_SLTarget_GLSL);
+		const NkSLCompileResult f = c.Compile(LireNuanceur(c, ff), NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_GLSL);
 		if (!v.success || !f.success) {
 			++gTotal;
 			++gFail;
@@ -442,8 +442,8 @@ int main() {
 				printf("  [FAIL] pbr.frag.nksl ligne %u : %s\n", e.line, e.message.CStr());
 			}
 
-			NkSLCompileResult gl = c.Compile(pbrSrc, NkSLStage::NK_FRAGMENT, NkSLTarget::NK_GLSL);
-			NkSLCompileResult vk = c.Compile(pbrSrc, NkSLStage::NK_FRAGMENT, NkSLTarget::NK_GLSL_VULKAN);
+			NkSLCompileResult gl = c.Compile(pbrSrc, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_GLSL);
+			NkSLCompileResult vk = c.Compile(pbrSrc, NkSLStage::NK_SLStage_Fragment, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 			printf("\n----- PBR FS GLSL-OpenGL (success=%d, %u octets) -----\n%s\n", gl.success ? 1 : 0,
 				   (unsigned)gl.source.Size(), gl.source.CStr());
 			printf("\n----- PBR FS GLSL-Vulkan (success=%d, %u octets) -----\n%s\n", vk.success ? 1 : 0,
@@ -454,24 +454,24 @@ int main() {
 	}
 	printf("\n\n");
 	printf("=== NkSL -> backends : VERTEX instancié ===\n");
-	Check(c, NkSLTarget::NK_GLSL, NkSLStage::NK_VERTEX, kInstancedVS, "VS GLSL-OpenGL");
-	Check(c, NkSLTarget::NK_GLSL_VULKAN, NkSLStage::NK_VERTEX, kInstancedVS, "VS GLSL-Vulkan");
-	Check(c, NkSLTarget::NK_HLSL_DX11, NkSLStage::NK_VERTEX, kInstancedVS, "VS HLSL-DX11");
-	Check(c, NkSLTarget::NK_HLSL_DX12, NkSLStage::NK_VERTEX, kInstancedVS, "VS HLSL-DX12");
+	Check(c, NkSLTarget::NK_SLTarget_GLSL, NkSLStage::NK_SLStage_Vertex, kInstancedVS, "VS GLSL-OpenGL");
+	Check(c, NkSLTarget::NK_SLTarget_GLSL_Vulkan, NkSLStage::NK_SLStage_Vertex, kInstancedVS, "VS GLSL-Vulkan");
+	Check(c, NkSLTarget::NK_SLTarget_HLSL_DX11, NkSLStage::NK_SLStage_Vertex, kInstancedVS, "VS HLSL-DX11");
+	Check(c, NkSLTarget::NK_SLTarget_HLSL_DX12, NkSLStage::NK_SLStage_Vertex, kInstancedVS, "VS HLSL-DX12");
 
 	printf("\n\n=== NkSL -> backends : FRAGMENT éclairé ===\n");
-	Check(c, NkSLTarget::NK_GLSL, NkSLStage::NK_FRAGMENT, kInstancedFS, "FS GLSL-OpenGL");
-	Check(c, NkSLTarget::NK_GLSL_VULKAN, NkSLStage::NK_FRAGMENT, kInstancedFS, "FS GLSL-Vulkan");
-	Check(c, NkSLTarget::NK_HLSL_DX11, NkSLStage::NK_FRAGMENT, kInstancedFS, "FS HLSL-DX11");
-	Check(c, NkSLTarget::NK_HLSL_DX12, NkSLStage::NK_FRAGMENT, kInstancedFS, "FS HLSL-DX12");
+	Check(c, NkSLTarget::NK_SLTarget_GLSL, NkSLStage::NK_SLStage_Fragment, kInstancedFS, "FS GLSL-OpenGL");
+	Check(c, NkSLTarget::NK_SLTarget_GLSL_Vulkan, NkSLStage::NK_SLStage_Fragment, kInstancedFS, "FS GLSL-Vulkan");
+	Check(c, NkSLTarget::NK_SLTarget_HLSL_DX11, NkSLStage::NK_SLStage_Fragment, kInstancedFS, "FS HLSL-DX11");
+	Check(c, NkSLTarget::NK_SLTarget_HLSL_DX12, NkSLStage::NK_SLStage_Fragment, kInstancedFS, "FS HLSL-DX12");
 
-	CasIndiceMatrice(c, NkSLTarget::NK_HLSL_DX11, "DX11");
-	CasIndiceMatrice(c, NkSLTarget::NK_HLSL_DX12, "DX12"); // (15/12/2026, rendu-tr-socle-10)
-	CasAtan(c, NkSLTarget::NK_HLSL_DX11, "DX11"); // (15/12/2026, rendu-tr-socle-10)
-	CasAtan(c, NkSLTarget::NK_HLSL_DX12, "DX12");
+	CasIndiceMatrice(c, NkSLTarget::NK_SLTarget_HLSL_DX11, "DX11");
+	CasIndiceMatrice(c, NkSLTarget::NK_SLTarget_HLSL_DX12, "DX12"); // (15/12/2026, rendu-tr-socle-10)
+	CasAtan(c, NkSLTarget::NK_SLTarget_HLSL_DX11, "DX11"); // (15/12/2026, rendu-tr-socle-10)
+	CasAtan(c, NkSLTarget::NK_SLTarget_HLSL_DX12, "DX12");
 	CasEchantillonneur(c); // (15/12/2026, rendu-tr-socle-11)
-	CasChargeMs(c, NkSLTarget::NK_HLSL_DX11, "DX11");
-	CasChargeMs(c, NkSLTarget::NK_HLSL_DX12, "DX12");
+	CasChargeMs(c, NkSLTarget::NK_SLTarget_HLSL_DX11, "DX11");
+	CasChargeMs(c, NkSLTarget::NK_SLTarget_HLSL_DX12, "DX12");
 	CasBlocsEntreEtages(c);
 
 	// LE VERDICT. Avant le 22/08 cette ligne était « return 0; » : le banc

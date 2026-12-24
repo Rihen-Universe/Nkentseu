@@ -58,7 +58,7 @@ void main() {
 			}
 			NkString src(mutation ? kMutantNkSL : kAtomicNkSL);
 			NkSLCompiler slc;
-			NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
+			NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL_Vulkan);
 			if (!gl.success) {
 				res.why = "NkSL -> GLSL refuse";
 				for (uint32 i = 0; i < gl.errors.Size() && i < 3; ++i)
@@ -71,33 +71,33 @@ void main() {
 			sd.debugName = "atomic_witness";
 			const NkGraphicsApi api = device->GetApi();
 			if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
-				hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_COMPUTE, 50u, "atomic_witness");
+				hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_SLStage_Compute, 50u, "atomic_witness");
 				if (!hl.success) {
 					res.why = "GLSL -> HLSL refuse";
 					return res;
 				}
-				sd.AddHLSL(NkShaderStage::NK_COMPUTE, hl.source.CStr(), "main");
+				sd.AddHLSL(NkShaderStage::NK_SLStage_Compute, hl.source.CStr(), "main");
 			} else if (api == NkGraphicsApi::NK_GFX_API_VULKAN) {
-				sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_COMPUTE, "atomic_witness");
+				sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_SLStage_Compute, "atomic_witness");
 				if (!sp.success) {
 					res.why = "GLSL -> SPIR-V refuse";
 					return res;
 				}
-				sd.AddSPIRV(NkShaderStage::NK_COMPUTE, sp.binary.Data(), (uint64)sp.binary.Size());
+				sd.AddSPIRV(NkShaderStage::NK_SLStage_Compute, sp.binary.Data(), (uint64)sp.binary.Size());
 			} else if (api == NkGraphicsApi::NK_GFX_API_METAL) {
-				ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_COMPUTE, "atomic_witness");
+				ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_SLStage_Compute, "atomic_witness");
 				if (!ms.success) {
 					res.why = "GLSL -> MSL refuse";
 					return res;
 				}
-				sd.AddMSL(NkShaderStage::NK_COMPUTE, ms.source.CStr(), "main");
+				sd.AddMSL(NkShaderStage::NK_SLStage_Compute, ms.source.CStr(), "main");
 			} else if (api == NkGraphicsApi::NK_GFX_API_OPENGL) {
-				glo = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL);
+				glo = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL);
 				if (!glo.success) {
 					res.why = "NkSL -> GLSL(GL) refuse";
 					return res;
 				}
-				sd.AddGLSL(NkShaderStage::NK_COMPUTE, glo.source.CStr(), "main");
+				sd.AddGLSL(NkShaderStage::NK_SLStage_Compute, glo.source.CStr(), "main");
 			} else {
 				res.why = "API sans compute";
 				return res;
@@ -108,8 +108,8 @@ void main() {
 				return res;
 			}
 			NkDescriptorSetLayoutDesc ld;
-			ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
-			ld.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_COMPUTE);
+			ld.Add(0, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
+			ld.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Compute);
 			NkDescSetHandle layout = device->CreateDescriptorSetLayout(ld);
 			NkComputePipelineDesc cpd;
 			cpd.shader = shader;

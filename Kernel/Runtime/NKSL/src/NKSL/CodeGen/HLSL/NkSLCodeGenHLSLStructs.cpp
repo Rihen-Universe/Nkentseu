@@ -134,7 +134,7 @@ namespace nkentseu {
 		// TOUJOURS émise (même sans attributs) : un VS fullscreen (skybox / post-process
 		// via gl_VertexID) n'a pas d'attribut mais référence input._VertexID. Sans struct
 		// ni paramètre `input`, fxc émet `X3004 undeclared identifier 'input'`.
-		if (mStage == NkSLStage::NK_VERTEX) {
+		if (mStage == NkSLStage::NK_SLStage_Vertex) {
 			EmitLine("struct VS_Input");
 			EmitLine("{");
 			IndentPush();
@@ -171,7 +171,7 @@ namespace nkentseu {
 		}
 
 		// ── Struct de sortie du vertex ────────────────────────────────────────────
-		if (mStage == NkSLStage::NK_VERTEX) {
+		if (mStage == NkSLStage::NK_SLStage_Vertex) {
 			EmitLine("struct VS_Output");
 			EmitLine("{");
 			IndentPush();
@@ -192,7 +192,7 @@ namespace nkentseu {
 		// ── Struct d'entrée du fragment ───────────────────────────────────────────
 		// TOUJOURS émise (même sans varyings) : un FS fullscreen peut référencer
 		// gl_FragCoord (→ input._Position). _Position : SV_Position est toujours valide.
-		if (mStage == NkSLStage::NK_FRAGMENT) {
+		if (mStage == NkSLStage::NK_SLStage_Fragment) {
 			EmitLine("struct PS_Input");
 			EmitLine("{");
 			IndentPush();
@@ -214,7 +214,7 @@ namespace nkentseu {
 		}
 
 		// ── Struct de sortie du fragment ──────────────────────────────────────────
-		if (mStage == NkSLStage::NK_FRAGMENT) {
+		if (mStage == NkSLStage::NK_SLStage_Fragment) {
 			// Déterminer si le shader a des sorties couleur réelles
 			bool hasColorOutputs = false;
 			for (auto *v : mOutputVars) {
@@ -252,7 +252,7 @@ namespace nkentseu {
 		}
 
 		// ── Compute : pas de struct ───────────────────────────────────────────────
-		if (mStage == NkSLStage::NK_COMPUTE) {
+		if (mStage == NkSLStage::NK_SLStage_Compute) {
 			mInputStructName = "";
 			mOutputStructName = "";
 		}
@@ -294,7 +294,7 @@ namespace nkentseu {
 		if (n == "uv2" || n == "texcoord2")
 			return "TEXCOORD2";
 		if (n == "fragcolor" || n == "outcolor" || n == "fragcolor0")
-			return stage == NkSLStage::NK_FRAGMENT ? "SV_Target0" : "COLOR";
+			return stage == NkSLStage::NK_SLStage_Fragment ? "SV_Target0" : "COLOR";
 		if (n == "fragcolor1")
 			return "SV_Target1";
 		if (n == "fragcolor2")
@@ -302,7 +302,7 @@ namespace nkentseu {
 		if (n == "fragcolor3")
 			return "SV_Target3";
 		if (n == "fragdepth" || n == "depth")
-			return stage == NkSLStage::NK_FRAGMENT ? "SV_Depth" : "DEPTH";
+			return stage == NkSLStage::NK_SLStage_Fragment ? "SV_Depth" : "DEPTH";
 		if (n == "instanceid")
 			return "SV_InstanceID";
 		if (n == "vertexid")
@@ -319,15 +319,15 @@ namespace nkentseu {
 	// CORRECTION: autoLoc est une variable locale, PAS un static
 	// =============================================================================
 	void NkSLCodeGen_MSL::GenInputOutputStructs() {
-		NkString inStructName = (mStage == NkSLStage::NK_VERTEX) ? "VertexIn" : "FragIn";
-		NkString outStructName = (mStage == NkSLStage::NK_VERTEX) ? "VertexOut" : "FragOut";
+		NkString inStructName = (mStage == NkSLStage::NK_SLStage_Vertex) ? "VertexIn" : "FragIn";
+		NkString outStructName = (mStage == NkSLStage::NK_SLStage_Vertex) ? "VertexOut" : "FragOut";
 
 		// ── Struct d'entrée ───────────────────────────────────────────────────────
 		if (!mInputVars.Empty()) {
 			EmitLine("struct " + inStructName);
 			EmitLine("{");
 			IndentPush();
-			if (mStage == NkSLStage::NK_VERTEX) {
+			if (mStage == NkSLStage::NK_SLStage_Vertex) {
 				int autoLoc = 0; // ← variable locale, PAS static
 				for (auto *v : mInputVars) {
 					int loc = v->binding.HasLocation() ? v->binding.location : autoLoc;
@@ -338,7 +338,7 @@ namespace nkentseu {
 				}
 				EmitLine("uint _vertex_id   [[vertex_id]];");
 				EmitLine("uint _instance_id [[instance_id]];");
-			} else if (mStage == NkSLStage::NK_FRAGMENT) {
+			} else if (mStage == NkSLStage::NK_SLStage_Fragment) {
 				EmitLine("float4 _position [[position]];");
 				for (auto *v : mInputVars) {
 					EmitLine(TypeToMSL(v->type) + " " + v->name + ";");
@@ -354,12 +354,12 @@ namespace nkentseu {
 			EmitLine("struct " + outStructName);
 			EmitLine("{");
 			IndentPush();
-			if (mStage == NkSLStage::NK_VERTEX) {
+			if (mStage == NkSLStage::NK_SLStage_Vertex) {
 				EmitLine("float4 _position [[position]];");
 				for (auto *v : mOutputVars) {
 					EmitLine(TypeToMSL(v->type) + " " + v->name + ";");
 				}
-			} else if (mStage == NkSLStage::NK_FRAGMENT) {
+			} else if (mStage == NkSLStage::NK_SLStage_Fragment) {
 				int colorIdx = 0; // ← variable locale, PAS static
 				for (auto *v : mOutputVars) {
 					char buf[64];
@@ -388,23 +388,23 @@ namespace nkentseu {
 	// =============================================================================
 	NkString NkSLCodeGen_MSL::BuildEntryPointSignature(NkSLFunctionDeclNode *fn) {
 		// Passe depth-only : fragment shader sans sortie couleur ni gl_FragDepth → void
-		bool isDepthOnly = (mStage == NkSLStage::NK_FRAGMENT) && mOutputVars.Empty() && !mWritesDepth;
-		NkString inStructName = (mStage == NkSLStage::NK_VERTEX)	 ? "VertexIn"
-								: (mStage == NkSLStage::NK_FRAGMENT) ? "FragIn"
+		bool isDepthOnly = (mStage == NkSLStage::NK_SLStage_Fragment) && mOutputVars.Empty() && !mWritesDepth;
+		NkString inStructName = (mStage == NkSLStage::NK_SLStage_Vertex)	 ? "VertexIn"
+								: (mStage == NkSLStage::NK_SLStage_Fragment) ? "FragIn"
 																	 : "";
-		NkString outStructName = (mStage == NkSLStage::NK_VERTEX)					  ? "VertexOut"
-								 : (mStage == NkSLStage::NK_FRAGMENT && !isDepthOnly) ? "FragOut"
+		NkString outStructName = (mStage == NkSLStage::NK_SLStage_Vertex)					  ? "VertexOut"
+								 : (mStage == NkSLStage::NK_SLStage_Fragment && !isDepthOnly) ? "FragOut"
 																					  : "void";
 
 		NkString qualifier;
-		if (mStage == NkSLStage::NK_VERTEX)
+		if (mStage == NkSLStage::NK_SLStage_Vertex)
 			qualifier = "vertex ";
-		else if (mStage == NkSLStage::NK_FRAGMENT)
+		else if (mStage == NkSLStage::NK_SLStage_Fragment)
 			qualifier = "fragment ";
-		else if (mStage == NkSLStage::NK_COMPUTE)
+		else if (mStage == NkSLStage::NK_SLStage_Compute)
 			qualifier = "kernel ";
 
-		NkString retType = (mStage == NkSLStage::NK_COMPUTE) ? "void" : outStructName;
+		NkString retType = (mStage == NkSLStage::NK_SLStage_Compute) ? "void" : outStructName;
 		NkString sig = qualifier + retType + " " + fn->name + "_entry(";
 
 		bool first = true;
@@ -462,7 +462,7 @@ namespace nkentseu {
 			}
 		}
 
-		if (mStage == NkSLStage::NK_COMPUTE) {
+		if (mStage == NkSLStage::NK_SLStage_Compute) {
 			if (!first)
 				sig += ", ";
 			sig += "uint3 _thread_pos_in_grid     [[thread_position_in_grid]], ";

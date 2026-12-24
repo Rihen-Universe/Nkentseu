@@ -129,7 +129,7 @@ namespace nkentseu {
 		// Compile le shader compute depuis GLSL
 		NkShaderDesc shaderDesc;
 		shaderDesc.debugName = debugName ? debugName : key;
-		shaderDesc.AddGLSL(NkShaderStage::NK_COMPUTE, glslSrc);
+		shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Compute, glslSrc);
 
 		NkShaderHandle shader = mDevice->CreateShader(shaderDesc);
 		if (!shader.IsValid()) {
@@ -250,7 +250,7 @@ namespace nkentseu {
 	void NkComputeContext::PushConstantsRaw(const void *data, uint32 size, uint32 offset) {
 		if (!mCmd)
 			return;
-		mCmd->PushConstants(NkShaderStage::NK_COMPUTE, offset, size, data);
+		mCmd->PushConstants(NkShaderStage::NK_SLStage_Compute, offset, size, data);
 	}
 
 	// =========================================================================
@@ -445,7 +445,7 @@ namespace nkentseu {
 			NkDescriptorSetLayoutDesc layoutDesc;
 			for (uint32 i = 0; i < (uint32)mPendingBindings.Size(); ++i) {
 				const NkBoundResource &r = mPendingBindings[i];
-				layoutDesc.Add(r.binding, r.type, NkShaderStage::NK_COMPUTE);
+				layoutDesc.Add(r.binding, r.type, NkShaderStage::NK_SLStage_Compute);
 			}
 
 			// Recréer le layout si nécessaire

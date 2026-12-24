@@ -4279,17 +4279,17 @@ namespace nkentseu {
 
 	GLenum NkOpenGLDevice::ToGLShaderStage(NkShaderStage s) {
 		switch (s) {
-			case NkShaderStage::NK_VERTEX:
+			case NkShaderStage::NK_SLStage_Vertex:
 				return GL_VERTEX_SHADER;
-			case NkShaderStage::NK_FRAGMENT:
+			case NkShaderStage::NK_SLStage_Fragment:
 				return GL_FRAGMENT_SHADER;
-			case NkShaderStage::NK_GEOMETRY:
+			case NkShaderStage::NK_SLStage_Geometry:
 				return GL_GEOMETRY_SHADER;
-			case NkShaderStage::NK_TESS_CTRL:
+			case NkShaderStage::NK_SLStage_Tess_Ctrl:
 				return GL_TESS_CONTROL_SHADER;
-			case NkShaderStage::NK_TESS_EVAL:
+			case NkShaderStage::NK_SLStage_Tess_Eval:
 				return GL_TESS_EVALUATION_SHADER;
-			case NkShaderStage::NK_COMPUTE:
+			case NkShaderStage::NK_SLStage_Compute:
 				return GL_COMPUTE_SHADER;
 			default:
 				return GL_VERTEX_SHADER;

@@ -34,8 +34,8 @@ namespace nkentseu {
 	 */
 	struct NkSLCacheEntry {
 			uint64 sourceHash = 0;
-			NkSLTarget target = NkSLTarget::NK_GLSL;
-			NkSLStage stage = NkSLStage::NK_VERTEX;
+			NkSLTarget target = NkSLTarget::NK_SLTarget_GLSL;
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
 			NkVector<uint8> bytecode;
 			NkString source;
 			uint64 timestamp = 0;
@@ -243,7 +243,7 @@ namespace nkentseu {
 			 * @param stage    L'étage.
 			 * @param opts     Les options de compilation.
 			 * @param filename Le nom porté par les diagnostics.
-			 * @return Compile(source, stage, NK_MSL_SPIRV_CROSS, opts, filename).
+			 * @return Compile(source, stage, NK_SLTarget_MSL_SPIRV_Cross, opts, filename).
 			 */
 			NkSLCompileResult CompileToMSL_SpirvCross(const NkString &source, NkSLStage stage,
 													  const NkSLCompileOptions &opts = {},

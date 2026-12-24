@@ -27,7 +27,7 @@ namespace nkentseu {
 		// Layout par défaut : 4 SSBOs (entrée A, entrée B, entrée C, sortie)
 		NkDescriptorSetLayoutDesc layoutDesc;
 		for (uint32 i = 0; i < 4; i++)
-			layoutDesc.Add(i, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
+			layoutDesc.Add(i, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
 		mDefaultLayout = mDevice->CreateDescriptorSetLayout(layoutDesc);
 
 		// Buffer scratch pour les réductions (1 float32 = 4 bytes)
@@ -155,7 +155,7 @@ namespace nkentseu {
 			return cp->pipeline;
 
 		NkShaderDesc sd;
-		sd.AddGLSL(NkShaderStage::NK_COMPUTE, glslSrc, "main");
+		sd.AddGLSL(NkShaderStage::NK_SLStage_Compute, glslSrc, "main");
 		sd.debugName = key;
 
 		NkShaderHandle sh = mDevice->CreateShader(sd);
@@ -211,7 +211,7 @@ namespace nkentseu {
 				int transA, transB;
 		} pc{(int)M, (int)N, (int)K, 1.f, (int)transA, (int)transB};
 
-		cmd->PushConstants(NkShaderStage::NK_COMPUTE, 0, sizeof(pc), &pc);
+		cmd->PushConstants(NkShaderStage::NK_SLStage_Compute, 0, sizeof(pc), &pc);
 		cmd->Dispatch((N + 15) / 16, (M + 15) / 16, 1);
 		// Barrier: compute write → compute read
 		cmd->UAVBarrier(C.buffer);
@@ -257,7 +257,7 @@ void main(){
 				uint32 rows, cols;
 		} pc{C.Rows(), C.Cols()};
 
-		cmd->PushConstants(NkShaderStage::NK_COMPUTE, 0, sizeof(pc), &pc);
+		cmd->PushConstants(NkShaderStage::NK_SLStage_Compute, 0, sizeof(pc), &pc);
 		uint32 n = C.NumElements();
 		cmd->Dispatch((n + 255) / 256, 1, 1);
 		cmd->UAVBarrier(C.buffer);
@@ -283,7 +283,7 @@ void main(){
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
 		uint32 n = in.NumElements();
-		cmd->PushConstants(NkShaderStage::NK_COMPUTE, 0, sizeof(n), &n);
+		cmd->PushConstants(NkShaderStage::NK_SLStage_Compute, 0, sizeof(n), &n);
 		cmd->Dispatch((n + 255) / 256, 1, 1);
 		cmd->UAVBarrier(out.buffer);
 		cmd->End();
@@ -350,7 +350,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 				float32 a;
 		} pc{in.NumElements(), alpha};
 
-		cmd->PushConstants(NkShaderStage::NK_COMPUTE, 0, sizeof(pc), &pc);
+		cmd->PushConstants(NkShaderStage::NK_SLStage_Compute, 0, sizeof(pc), &pc);
 		cmd->Dispatch((in.NumElements() + 255) / 256, 1, 1);
 		cmd->UAVBarrier(out.buffer);
 		cmd->End();
@@ -370,7 +370,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 		// Layout 4 bindings
 		NkDescriptorSetLayoutDesc ld;
 		for (uint32 i = 0; i < 4; i++)
-			ld.Add(i, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
+			ld.Add(i, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
 		auto layout = mDevice->CreateDescriptorSetLayout(ld);
 		auto set = mDevice->AllocateDescriptorSet(layout);
 		mDevice->BindUniformBuffer(set, 0, in.buffer);
@@ -389,7 +389,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 				float32 eps;
 		} pc{rows, cols, eps};
 
-		cmd->PushConstants(NkShaderStage::NK_COMPUTE, 0, sizeof(pc), &pc);
+		cmd->PushConstants(NkShaderStage::NK_SLStage_Compute, 0, sizeof(pc), &pc);
 		cmd->Dispatch(rows, 1, 1); // un workgroup par ligne
 		cmd->UAVBarrier(out.buffer);
 		cmd->End();
@@ -426,7 +426,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 
 		NkDescriptorSetLayoutDesc ld;
 		for (uint32 i = 0; i < 4; i++)
-			ld.Add(i, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_COMPUTE);
+			ld.Add(i, NkDescriptorType::NK_STORAGE_BUFFER, NkShaderStage::NK_SLStage_Compute);
 		auto layout = mDevice->CreateDescriptorSetLayout(ld);
 		auto set = mDevice->AllocateDescriptorSet(layout);
 		mDevice->BindUniformBuffer(set, 0, param.buffer);
@@ -446,7 +446,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
-		cmd->PushConstants(NkShaderStage::NK_COMPUTE, 0, sizeof(pc), &pc);
+		cmd->PushConstants(NkShaderStage::NK_SLStage_Compute, 0, sizeof(pc), &pc);
 		cmd->Dispatch((param.NumElements() + 255) / 256, 1, 1);
 		cmd->UAVBarrier(param.buffer);
 		cmd->End();
@@ -475,7 +475,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
-		cmd->PushConstants(NkShaderStage::NK_COMPUTE, 0, sizeof(n), &n);
+		cmd->PushConstants(NkShaderStage::NK_SLStage_Compute, 0, sizeof(n), &n);
 		cmd->Dispatch((n + 255) / 256, 1, 1);
 		cmd->UAVBarrier(mScratch.buffer);
 		cmd->End();
@@ -512,7 +512,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)y[i]=x[i]>0?x[i]:alpha*x[i];}
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
-		cmd->PushConstants(NkShaderStage::NK_COMPUTE, 0, sizeof(pc), &pc);
+		cmd->PushConstants(NkShaderStage::NK_SLStage_Compute, 0, sizeof(pc), &pc);
 		cmd->Dispatch((n + 255) / 256, 1, 1);
 		cmd->UAVBarrier(gradLogits.buffer);
 		cmd->End();
@@ -628,7 +628,7 @@ void main(){uint i=gl_GlobalInvocationID.x;if(i<n)gi[i]=y[i]>0?go[i]:0.0;}
 		cmd->Begin();
 		cmd->BindComputePipeline(pipe);
 		cmd->BindDescriptorSet(set, 0);
-		cmd->PushConstants(NkShaderStage::NK_COMPUTE, 0, sizeof(n), &n);
+		cmd->PushConstants(NkShaderStage::NK_SLStage_Compute, 0, sizeof(n), &n);
 		cmd->Dispatch((n + 255) / 256, 1, 1);
 		cmd->UAVBarrier(gradIn.buffer);
 		cmd->End();

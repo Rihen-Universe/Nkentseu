@@ -419,7 +419,7 @@ namespace nkentseu {
 	// Push Constant Range
 	// =============================================================================
 	struct NkPushConstantRange {
-			NkShaderStage stages = NkShaderStage::NK_ALL_GRAPHICS;
+			NkShaderStage stages = NkShaderStage::NK_SLStage_All_Graphics;
 			uint32 offset = 0;
 			uint32 size = 0;
 	};

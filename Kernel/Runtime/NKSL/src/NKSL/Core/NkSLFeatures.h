@@ -19,7 +19,7 @@ namespace nkentseu {
 	/**
 	 * @brief Numéro de l'étage de tâche (amplification), à la suite des étages classiques.
 	 * @note Ces huit numéros (6 à 13) ne sont lus par aucun code, et ce ne sont PAS les valeurs de NkSLStage, qui
-	 *       sont des bits (NkSLStage::NK_TASK vaut 1 << 7). Pour un étage, utiliser NkSLStage.
+	 *       sont des bits (NkSLStage::NK_SLStage_Task vaut 1 << 7). Pour un étage, utiliser NkSLStage.
 	 */
 	constexpr uint32 NK_SL_STAGE_TASK = 6;
 	/**
@@ -91,7 +91,7 @@ namespace nkentseu {
 				NkSLFeatureCaps caps;
 				switch (t) {
 					// GLSL OpenGL 4.30+ — capacités classiques, pas d'extensions Vulkan
-					case NkSLTarget::NK_GLSL:
+					case NkSLTarget::NK_SLTarget_GLSL:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
 						caps.computeAtomics = true;
@@ -105,7 +105,7 @@ namespace nkentseu {
 						break;
 
 					// GLSL Vulkan 4.50+ — extensions Vulkan activées
-					case NkSLTarget::NK_GLSL_VULKAN:
+					case NkSLTarget::NK_SLTarget_GLSL_Vulkan:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
 						caps.computeAtomics = true;
@@ -120,7 +120,7 @@ namespace nkentseu {
 						break;
 
 					// SPIR-V — capacités Vulkan complètes
-					case NkSLTarget::NK_SPIRV:
+					case NkSLTarget::NK_SLTarget_SPIRV:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
 						caps.computeAtomics = true;
@@ -137,7 +137,7 @@ namespace nkentseu {
 						break;
 
 					// HLSL DX11 — SM5, fxc, pas de wave/mesh/RT
-					case NkSLTarget::NK_HLSL_DX11:
+					case NkSLTarget::NK_SLTarget_HLSL_DX11:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
 						caps.computeAtomics = true;
@@ -152,7 +152,7 @@ namespace nkentseu {
 						break;
 
 					// HLSL DX12 — SM6+, capacités selon la version du SM
-					case NkSLTarget::NK_HLSL_DX12:
+					case NkSLTarget::NK_SLTarget_HLSL_DX12:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
 						caps.computeAtomics = true;
@@ -168,8 +168,8 @@ namespace nkentseu {
 						break;
 
 					// MSL — Metal
-					case NkSLTarget::NK_MSL:
-					case NkSLTarget::NK_MSL_SPIRV_CROSS:
+					case NkSLTarget::NK_SLTarget_MSL:
+					case NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross:
 						caps.tessellation = false;	  // pas de tessellation native < Metal 3
 						caps.geometryShaders = false; // pas de geometry shaders Metal
 						caps.computeAtomics = true;
@@ -189,10 +189,10 @@ namespace nkentseu {
 			/**
 			 * @brief Les capacités HLSL DX12 pour un modèle de nuanceur précis.
 			 * @param shaderModel Le modèle × 10 (60 = SM 6.0, 66 = SM 6.6).
-			 * @return ForTarget(NK_HLSL_DX12, shaderModel).
+			 * @return ForTarget(NK_SLTarget_HLSL_DX12, shaderModel).
 			 */
 			static NkSLFeatureCaps ForHLSL_DX12(uint32 shaderModel) {
-				return ForTarget(NkSLTarget::NK_HLSL_DX12, shaderModel);
+				return ForTarget(NkSLTarget::NK_SLTarget_HLSL_DX12, shaderModel);
 			}
 	};
 

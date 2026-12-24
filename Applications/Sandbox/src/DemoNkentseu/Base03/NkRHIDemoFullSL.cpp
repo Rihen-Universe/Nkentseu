@@ -585,7 +585,7 @@ static bool CompileNkSLShader(NkIDevice *device, NkGraphicsApi api, const char *
 	bool ok = true;
 
 	// ── Vertex ───────────────────────────────────────────────────────────────
-	auto vertResult = compiler.CompileWithReflection(NkString(nkslVertSrc), NkSLStage::NK_VERTEX, target, opts,
+	auto vertResult = compiler.CompileWithReflection(NkString(nkslVertSrc), NkSLStage::NK_SLStage_Vertex, target, opts,
 													 NkString(debugName) + ".vert.nksl");
 
 	if (!vertResult.result.success) {
@@ -603,7 +603,7 @@ static bool CompileNkSLShader(NkIDevice *device, NkGraphicsApi api, const char *
 	}
 
 	// ── Fragment ─────────────────────────────────────────────────────────────
-	auto fragResult = compiler.CompileWithReflection(NkString(nkslFragSrc), NkSLStage::NK_FRAGMENT, target, opts,
+	auto fragResult = compiler.CompileWithReflection(NkString(nkslFragSrc), NkSLStage::NK_SLStage_Fragment, target, opts,
 													 NkString(debugName) + ".frag.nksl");
 
 	if (!fragResult.result.success) {
@@ -633,10 +633,10 @@ static bool CompileNkSLShader(NkIDevice *device, NkGraphicsApi api, const char *
 		sd.stage = stage;
 		sd.entryPoint = "main";
 		switch (target) {
-			case NkSLTarget::NK_GLSL:
+			case NkSLTarget::NK_SLTarget_GLSL:
 				sd.glslSource = storeSource(res.source);
 				break;
-			case NkSLTarget::NK_SPIRV:
+			case NkSLTarget::NK_SLTarget_SPIRV:
 				if (!res.IsText()) {
 					sd.spirvBinary.Resize((uint32)res.bytecode.Size());
 					memcpy(sd.spirvBinary.Data(), res.bytecode.Data(), (size_t)res.bytecode.Size());
@@ -646,15 +646,15 @@ static bool CompileNkSLShader(NkIDevice *device, NkGraphicsApi api, const char *
 					sd.glslSource = storeSource(res.source);
 				}
 				break;
-			case NkSLTarget::NK_HLSL:	   // = NK_HLSL_DX11 (alias)
-			case NkSLTarget::NK_HLSL_DX12: // DX12 SM6 : meme champ hlslSource
+			case NkSLTarget::NK_SLTarget_HLSL:	   // = NK_SLTarget_HLSL_DX11 (alias)
+			case NkSLTarget::NK_SLTarget_HLSL_DX12: // DX12 SM6 : meme champ hlslSource
 				sd.hlslSource = storeSource(res.source);
 				break;
-			case NkSLTarget::NK_MSL:
-			case NkSLTarget::NK_MSL_SPIRV_CROSS:
+			case NkSLTarget::NK_SLTarget_MSL:
+			case NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross:
 				sd.mslSource = storeSource(res.source);
 				break;
-			case NkSLTarget::NK_CPLUSPLUS:
+			case NkSLTarget::NK_SLTarget_Cplusplus:
 				// Software : les shaders CPU sont définis plus bas via NkSWShader
 				// On stocke le source comme référence de debug seulement
 				sd.glslSource = storeSource(res.source);
@@ -665,8 +665,8 @@ static bool CompileNkSLShader(NkIDevice *device, NkGraphicsApi api, const char *
 		outDesc.AddStage(sd);
 	};
 
-	fillStage(vertResult.result, NkShaderStage::NK_VERTEX);
-	fillStage(fragResult.result, NkShaderStage::NK_FRAGMENT);
+	fillStage(vertResult.result, NkShaderStage::NK_SLStage_Vertex);
+	fillStage(fragResult.result, NkShaderStage::NK_SLStage_Fragment);
 
 	// Reflection (optionnelle)
 	if (outReflect)
@@ -1139,11 +1139,11 @@ int nkmain(const NkEntryState &state) {
 	static constexpr uint32 kShadowSize = 2048;
 
 	NkDescriptorSetLayoutDesc layoutDesc;
-	layoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_ALL_GRAPHICS);
+	layoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
 	if (shaderNeedsShadowSampler)
-		layoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
+		layoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 	if (shaderNeedsAlbedoSampler)
-		layoutDesc.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
+		layoutDesc.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 	NkDescSetHandle hLayout = device->CreateDescriptorSetLayout(layoutDesc);
 
 	// ── Pipeline principal ────────────────────────────────────────────────────
@@ -1386,7 +1386,7 @@ int nkmain(const NkEntryState &state) {
 		NkSWTexture *swAlbedoTex = hAlbedoTex.IsValid() ? swDev->GetTex(hAlbedoTex.id) : nullptr;
 
 		// ── Chemin VM bytecode NkSL (remplace les lambdas manuelles) ───────────
-		// On compile le shader principal NkSL en NK_BYTECODE et on exécute la VM
+		// On compile le shader principal NkSL en NK_SLTarget_Bytecode et on exécute la VM
 		// par vertex/fragment. Fallback sur les lambdas manuelles si échec.
 		bool vmOk = false;
 		// Programmes persistants (référencés sans capture par les lambdas).
@@ -1406,10 +1406,10 @@ int nkmain(const NkEntryState &state) {
 			NkSLCompileOptions bcOpts;
 			bcOpts.optimize = false;
 			bcOpts.debugInfo = true;
-			auto vr = comp.CompileWithReflection(NkString(kNkSL_MainVert), NkSLStage::NK_VERTEX,
-												 NkSLTarget::NK_BYTECODE, bcOpts, "sw.main.vert");
-			auto fr = comp.CompileWithReflection(NkString(kNkSL_MainFrag), NkSLStage::NK_FRAGMENT,
-												 NkSLTarget::NK_BYTECODE, bcOpts, "sw.main.frag");
+			auto vr = comp.CompileWithReflection(NkString(kNkSL_MainVert), NkSLStage::NK_SLStage_Vertex,
+												 NkSLTarget::NK_SLTarget_Bytecode, bcOpts, "sw.main.vert");
+			auto fr = comp.CompileWithReflection(NkString(kNkSL_MainFrag), NkSLStage::NK_SLStage_Fragment,
+												 NkSLTarget::NK_SLTarget_Bytecode, bcOpts, "sw.main.frag");
 			if (!vr.result.success)
 				for (auto &e : vr.result.errors)
 					logger.Errorf("[NkSL-VM] vert: line %u: %s\n", e.line, e.message.CStr());
@@ -1637,8 +1637,8 @@ int nkmain(const NkEntryState &state) {
 
 	// ── Pipelines texte ───────────────────────────────────────────────────────
 	NkDescriptorSetLayoutDesc textLayoutDesc;
-	textLayoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_ALL_GRAPHICS);
-	textLayoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
+	textLayoutDesc.Add(0, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_All_Graphics);
+	textLayoutDesc.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 	NkDescSetHandle hTextLayout = device->CreateDescriptorSetLayout(textLayoutDesc);
 
 	NkVertexLayout textVtxLayout;

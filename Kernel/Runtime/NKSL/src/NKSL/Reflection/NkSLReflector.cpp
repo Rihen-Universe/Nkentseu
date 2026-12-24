@@ -8,7 +8,7 @@
 //
 // Usage :
 //   NkSLReflector reflector;
-//   NkSLReflection r = reflector.Reflect(ast, NkSLStage::NK_VERTEX);
+//   NkSLReflection r = reflector.Reflect(ast, NkSLStage::NK_SLStage_Vertex);
 //   for (auto& res : r.resources)
 //       printf("binding %d: %s\n", res.binding, res.name.CStr());
 //
@@ -55,17 +55,17 @@ namespace nkentseu {
 		if (!node)
 			return;
 		switch (node->kind) {
-			case NkSLNodeKind::NK_DECL_VAR:
-			case NkSLNodeKind::NK_DECL_INPUT:
-			case NkSLNodeKind::NK_DECL_OUTPUT:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Var:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Input:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Output:
 				ReflectVarDecl(static_cast<NkSLVarDeclNode *>(node), stage, out);
 				break;
-			case NkSLNodeKind::NK_DECL_UNIFORM_BLOCK:
-			case NkSLNodeKind::NK_DECL_STORAGE_BLOCK:
-			case NkSLNodeKind::NK_DECL_PUSH_CONSTANT:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Uniform_Block:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Storage_Block:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant:
 				ReflectBlockDecl(static_cast<NkSLBlockDeclNode *>(node), stage, out);
 				break;
-			case NkSLNodeKind::NK_DECL_FUNCTION:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Function:
 				ReflectFunction(static_cast<NkSLFunctionDeclNode *>(node), stage, out);
 				break;
 			default:
@@ -81,7 +81,7 @@ namespace nkentseu {
 			return;
 
 		// Vertex inputs
-		if (v->storage == NkSLStorageQual::NK_IN && stage == NkSLStage::NK_VERTEX) {
+		if (v->storage == NkSLStorageQual::NK_SLStorageQual_In && stage == NkSLStage::NK_SLStage_Vertex) {
 			NkSLVertexInput vi;
 			vi.name = v->name;
 			vi.location = v->binding.HasLocation() ? (uint32)v->binding.location : (uint32)mAutoLocation++;
@@ -92,7 +92,7 @@ namespace nkentseu {
 		}
 
 		// Fragment outputs
-		if (v->storage == NkSLStorageQual::NK_OUT && stage == NkSLStage::NK_FRAGMENT) {
+		if (v->storage == NkSLStorageQual::NK_SLStorageQual_Out && stage == NkSLStage::NK_SLStage_Fragment) {
 			NkSLStageOutput so;
 			so.name = v->name;
 			so.location = v->binding.HasLocation() ? (uint32)v->binding.location : (uint32)mAutoLocation++;
@@ -102,7 +102,7 @@ namespace nkentseu {
 		}
 
 		// Uniforms (samplers, images, etc.)
-		if (v->storage == NkSLStorageQual::NK_UNIFORM) {
+		if (v->storage == NkSLStorageQual::NK_SLStorageQual_Uniform) {
 			NkSLResourceBinding rb;
 			rb.name = v->name;
 			rb.stages = stage;
@@ -111,11 +111,11 @@ namespace nkentseu {
 			rb.set = v->binding.HasSet() ? (uint32)v->binding.set : 0;
 
 			if (NkSLTypeIsSampler(v->type->baseType)) {
-				rb.kind = NkSLResourceKind::NK_SAMPLED_TEXTURE;
+				rb.kind = NkSLResourceKind::NK_SLResourceKind_Sampled_Texture;
 			} else if (NkSLTypeIsImage(v->type->baseType)) {
-				rb.kind = NkSLResourceKind::NK_STORAGE_IMAGE;
+				rb.kind = NkSLResourceKind::NK_SLResourceKind_Storage_Image;
 			} else {
-				rb.kind = NkSLResourceKind::NK_UNIFORM_BUFFER;
+				rb.kind = NkSLResourceKind::NK_SLResourceKind_Uniform_Buffer;
 				rb.sizeBytes = NkSLBaseTypeSize(v->type->baseType);
 			}
 
@@ -142,17 +142,17 @@ namespace nkentseu {
 		rb.sizeBytes = ComputeBlockSize(b);
 
 		switch (b->storage) {
-			case NkSLStorageQual::NK_UNIFORM:
-				rb.kind = NkSLResourceKind::NK_UNIFORM_BUFFER;
+			case NkSLStorageQual::NK_SLStorageQual_Uniform:
+				rb.kind = NkSLResourceKind::NK_SLResourceKind_Uniform_Buffer;
 				break;
-			case NkSLStorageQual::NK_BUFFER:
-				rb.kind = NkSLResourceKind::NK_STORAGE_BUFFER;
+			case NkSLStorageQual::NK_SLStorageQual_Buffer:
+				rb.kind = NkSLResourceKind::NK_SLResourceKind_Storage_Buffer;
 				break;
-			case NkSLStorageQual::NK_PUSH_CONSTANT:
-				rb.kind = NkSLResourceKind::NK_PUSH_CONSTANT;
+			case NkSLStorageQual::NK_SLStorageQual_Push_Constant:
+				rb.kind = NkSLResourceKind::NK_SLResourceKind_Push_Constant;
 				break;
 			default:
-				rb.kind = NkSLResourceKind::NK_UNIFORM_BUFFER;
+				rb.kind = NkSLResourceKind::NK_SLResourceKind_Uniform_Buffer;
 				break;
 		}
 
@@ -165,7 +165,7 @@ namespace nkentseu {
 	void NkSLReflector::ReflectFunction(NkSLFunctionDeclNode *fn, NkSLStage stage, NkSLReflection &out) {
 		// Pour les compute shaders, on pourrait extraire local_size depuis des annotations
 		// Pour l'instant on met les valeurs par défaut — à enrichir si @local_size est ajouté
-		if (stage == NkSLStage::NK_COMPUTE && (fn->isEntry || fn->name == "main")) {
+		if (stage == NkSLStage::NK_SLStage_Compute && (fn->isEntry || fn->name == "main")) {
 			// Valeurs par défaut — seront overridées si une annotation @local_size est présente
 			if (out.localSizeX == 1 && out.localSizeY == 1 && out.localSizeZ == 1) {
 				out.localSizeX = 1;
@@ -194,33 +194,33 @@ namespace nkentseu {
 		// Alignement de base (octets) d'un scalaire / vecteur / matrice.
 		uint32 NkSLBaseAlign(NkSLBaseType t, bool std430) {
 			switch (t) {
-				case NkSLBaseType::NK_BOOL:
-				case NkSLBaseType::NK_INT:
-				case NkSLBaseType::NK_UINT:
-				case NkSLBaseType::NK_FLOAT:
+				case NkSLBaseType::NK_SLBaseType_Bool:
+				case NkSLBaseType::NK_SLBaseType_Int:
+				case NkSLBaseType::NK_SLBaseType_Uint:
+				case NkSLBaseType::NK_SLBaseType_Float:
 					return 4;
-				case NkSLBaseType::NK_DOUBLE:
+				case NkSLBaseType::NK_SLBaseType_Double:
 					return 8;
-				case NkSLBaseType::NK_HALF: // FP16 natif (additif) — 2 octets
+				case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — 2 octets
 					return 2;
-				case NkSLBaseType::NK_IVEC2:
-				case NkSLBaseType::NK_UVEC2:
-				case NkSLBaseType::NK_VEC2:
+				case NkSLBaseType::NK_SLBaseType_Ivec_2:
+				case NkSLBaseType::NK_SLBaseType_Uvec_2:
+				case NkSLBaseType::NK_SLBaseType_Vec2:
 					return 8;
-				case NkSLBaseType::NK_DVEC2:
+				case NkSLBaseType::NK_SLBaseType_Dvec_2:
 					return 16;
-				case NkSLBaseType::NK_IVEC3:
-				case NkSLBaseType::NK_UVEC3:
-				case NkSLBaseType::NK_VEC3:
-				case NkSLBaseType::NK_IVEC4:
-				case NkSLBaseType::NK_UVEC4:
-				case NkSLBaseType::NK_VEC4:
+				case NkSLBaseType::NK_SLBaseType_Ivec_3:
+				case NkSLBaseType::NK_SLBaseType_Uvec_3:
+				case NkSLBaseType::NK_SLBaseType_Vec3:
+				case NkSLBaseType::NK_SLBaseType_Ivec_4:
+				case NkSLBaseType::NK_SLBaseType_Uvec_4:
+				case NkSLBaseType::NK_SLBaseType_Vec4:
 					return 16;
-				case NkSLBaseType::NK_MAT2:
+				case NkSLBaseType::NK_SLBaseType_Mat2:
 					return std430 ? 8u : 16u; // colonnes vec2
-				case NkSLBaseType::NK_MAT3:
+				case NkSLBaseType::NK_SLBaseType_Mat3:
 					return 16; // colonnes vec3
-				case NkSLBaseType::NK_MAT4:
+				case NkSLBaseType::NK_SLBaseType_Mat4:
 					return 16; // colonnes vec4
 				default:
 					return 4;
@@ -230,11 +230,11 @@ namespace nkentseu {
 		// Taille "naturelle" (hors stride de tableau).
 		uint32 NkSLNaturalSize(NkSLBaseType t, bool std430) {
 			switch (t) {
-				case NkSLBaseType::NK_MAT2:
+				case NkSLBaseType::NK_SLBaseType_Mat2:
 					return (std430 ? 8u : 16u) * 2u;
-				case NkSLBaseType::NK_MAT3:
+				case NkSLBaseType::NK_SLBaseType_Mat3:
 					return 16u * 3u; // 48
-				case NkSLBaseType::NK_MAT4:
+				case NkSLBaseType::NK_SLBaseType_Mat4:
 					return 16u * 4u; // 64
 				default:
 					return NkSLBaseTypeSize(t);
@@ -260,7 +260,7 @@ namespace nkentseu {
 		if (!b)
 			return 0;
 		const bool std430 =
-			(b->storage == NkSLStorageQual::NK_BUFFER || b->storage == NkSLStorageQual::NK_PUSH_CONSTANT);
+			(b->storage == NkSLStorageQual::NK_SLStorageQual_Buffer || b->storage == NkSLStorageQual::NK_SLStorageQual_Push_Constant);
 		uint32 offset = 0;
 		uint32 maxAlign = std430 ? 1u : 16u; // std140 : taille de bloc multiple de 16
 		for (auto *m : b->members) {
@@ -301,22 +301,22 @@ namespace nkentseu {
 			char buf[512];
 			const char *kindStr = "unknown";
 			switch (r.kind) {
-				case NkSLResourceKind::NK_UNIFORM_BUFFER:
+				case NkSLResourceKind::NK_SLResourceKind_Uniform_Buffer:
 					kindStr = "uniform_buffer";
 					break;
-				case NkSLResourceKind::NK_STORAGE_BUFFER:
+				case NkSLResourceKind::NK_SLResourceKind_Storage_Buffer:
 					kindStr = "storage_buffer";
 					break;
-				case NkSLResourceKind::NK_PUSH_CONSTANT:
+				case NkSLResourceKind::NK_SLResourceKind_Push_Constant:
 					kindStr = "push_constant";
 					break;
-				case NkSLResourceKind::NK_SAMPLED_TEXTURE:
+				case NkSLResourceKind::NK_SLResourceKind_Sampled_Texture:
 					kindStr = "sampled_texture";
 					break;
-				case NkSLResourceKind::NK_STORAGE_IMAGE:
+				case NkSLResourceKind::NK_SLResourceKind_Storage_Image:
 					kindStr = "storage_image";
 					break;
-				case NkSLResourceKind::NK_SAMPLER:
+				case NkSLResourceKind::NK_SLResourceKind_Sampler:
 					kindStr = "sampler";
 					break;
 				default:
@@ -378,29 +378,29 @@ namespace nkentseu {
 			char buf[512];
 			const char *bindingType = "NK_DESCRIPTOR_TYPE_UNIFORM_BUFFER";
 			switch (r.kind) {
-				case NkSLResourceKind::NK_UNIFORM_BUFFER:
+				case NkSLResourceKind::NK_SLResourceKind_Uniform_Buffer:
 					bindingType = "NK_DESCRIPTOR_TYPE_UNIFORM_BUFFER";
 					break;
-				case NkSLResourceKind::NK_STORAGE_BUFFER:
+				case NkSLResourceKind::NK_SLResourceKind_Storage_Buffer:
 					bindingType = "NK_DESCRIPTOR_TYPE_STORAGE_BUFFER";
 					break;
-				case NkSLResourceKind::NK_PUSH_CONSTANT:
+				case NkSLResourceKind::NK_SLResourceKind_Push_Constant:
 					bindingType = "NK_DESCRIPTOR_TYPE_PUSH_CONSTANT";
 					break;
-				case NkSLResourceKind::NK_SAMPLED_TEXTURE:
+				case NkSLResourceKind::NK_SLResourceKind_Sampled_Texture:
 					bindingType = "NK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER";
 					break;
-				case NkSLResourceKind::NK_STORAGE_IMAGE:
+				case NkSLResourceKind::NK_SLResourceKind_Storage_Image:
 					bindingType = "NK_DESCRIPTOR_TYPE_STORAGE_IMAGE";
 					break;
-				case NkSLResourceKind::NK_SAMPLER:
+				case NkSLResourceKind::NK_SLResourceKind_Sampler:
 					bindingType = "NK_DESCRIPTOR_TYPE_SAMPLER";
 					break;
 				default:
 					break;
 			}
 
-			if (r.kind == NkSLResourceKind::NK_PUSH_CONSTANT) {
+			if (r.kind == NkSLResourceKind::NK_SLResourceKind_Push_Constant) {
 				nkentseu::NkSnprintf(buf, sizeof(buf),
 						 "// Push constant: %s (%u bytes)\n"
 						 "%s.AddPushConstant(\"%s\", NK_SHADER_STAGE_ALL, 0, %u);\n",

@@ -21,7 +21,7 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLResolvedType {
-			NkSLBaseType base = NkSLBaseType::NK_UNKNOWN;
+			NkSLBaseType base = NkSLBaseType::NK_SLBaseType_Unknown;
 			NkString typeName;	  // nom du struct si base==STRUCT
 			uint32 arraySize = 0; // 0 = pas tableau
 			bool isUnsized = false;
@@ -33,7 +33,7 @@ namespace nkentseu {
 			 * @return true pour void.
 			 */
 			bool IsVoid() const {
-				return base == NkSLBaseType::NK_VOID;
+				return base == NkSLBaseType::NK_SLBaseType_Void;
 			}
 
 			/**
@@ -44,27 +44,27 @@ namespace nkentseu {
 			 *       UINT, UVEC..., FLOAT, VEC..., DOUBLE) ; la plage BOOL..DOUBLE prend donc aussi ces vecteurs.
 			 */
 			bool IsScalar() const {
-				// NK_HALF est en fin d'enum (additif pur, cf NkSLBaseType) donc hors de
+				// NK_SLBaseType_Half est en fin d'enum (additif pur, cf NkSLBaseType) donc hors de
 				// la plage BOOL..DOUBLE : case explicite nécessaire.
-				return (base >= NkSLBaseType::NK_BOOL && base <= NkSLBaseType::NK_DOUBLE) ||
-					   base == NkSLBaseType::NK_HALF;
+				return (base >= NkSLBaseType::NK_SLBaseType_Bool && base <= NkSLBaseType::NK_SLBaseType_Double) ||
+					   base == NkSLBaseType::NK_SLBaseType_Half;
 			}
 
 			/**
 			 * @brief Indique si le type est un vecteur.
-			 * @return true de NK_IVEC2 à NK_DVEC4 : les vecteurs, mais aussi, à tort, uint, float et double.
+			 * @return true de NK_SLBaseType_Ivec_2 à NK_SLBaseType_Dvec_4 : les vecteurs, mais aussi, à tort, uint, float et double.
 			 * @note DÉFAUT CONNU (24/12/2026) : même cause que IsScalar, l'énumération entrelace les deux familles.
 			 */
 			bool IsVector() const {
-				return base >= NkSLBaseType::NK_IVEC2 && base <= NkSLBaseType::NK_DVEC4;
+				return base >= NkSLBaseType::NK_SLBaseType_Ivec_2 && base <= NkSLBaseType::NK_SLBaseType_Dvec_4;
 			}
 
 			/**
 			 * @brief Indique si le type est une matrice.
-			 * @return true de NK_MAT2 à NK_DMAT4.
+			 * @return true de NK_SLBaseType_Mat2 à NK_SLBaseType_Dmat_4.
 			 */
 			bool IsMatrix() const {
-				return base >= NkSLBaseType::NK_MAT2 && base <= NkSLBaseType::NK_DMAT4;
+				return base >= NkSLBaseType::NK_SLBaseType_Mat2 && base <= NkSLBaseType::NK_SLBaseType_Dmat_4;
 			}
 
 			/**
@@ -96,8 +96,8 @@ namespace nkentseu {
 			 * @return true pour float, half, vec2 à vec4 et toutes les matrices.
 			 */
 			bool IsFloat() const {
-				return base == NkSLBaseType::NK_FLOAT || base == NkSLBaseType::NK_HALF ||
-					   (base >= NkSLBaseType::NK_VEC2 && base <= NkSLBaseType::NK_VEC4) || IsMatrix();
+				return base == NkSLBaseType::NK_SLBaseType_Float || base == NkSLBaseType::NK_SLBaseType_Half ||
+					   (base >= NkSLBaseType::NK_SLBaseType_Vec2 && base <= NkSLBaseType::NK_SLBaseType_Vec4) || IsMatrix();
 			}
 
 			/**
@@ -137,7 +137,7 @@ namespace nkentseu {
 			 * @return Le type résolu void.
 			 */
 			static NkSLResolvedType Void() {
-				return {NkSLBaseType::NK_VOID};
+				return {NkSLBaseType::NK_SLBaseType_Void};
 			}
 
 			/**
@@ -145,7 +145,7 @@ namespace nkentseu {
 			 * @return Le type résolu bool.
 			 */
 			static NkSLResolvedType Bool() {
-				return {NkSLBaseType::NK_BOOL};
+				return {NkSLBaseType::NK_SLBaseType_Bool};
 			}
 
 			/**
@@ -153,7 +153,7 @@ namespace nkentseu {
 			 * @return Le type résolu int.
 			 */
 			static NkSLResolvedType Int() {
-				return {NkSLBaseType::NK_INT};
+				return {NkSLBaseType::NK_SLBaseType_Int};
 			}
 
 			/**
@@ -161,7 +161,7 @@ namespace nkentseu {
 			 * @return Le type résolu uint.
 			 */
 			static NkSLResolvedType UInt() {
-				return {NkSLBaseType::NK_UINT};
+				return {NkSLBaseType::NK_SLBaseType_Uint};
 			}
 
 			/**
@@ -169,7 +169,7 @@ namespace nkentseu {
 			 * @return Le type résolu float.
 			 */
 			static NkSLResolvedType Float() {
-				return {NkSLBaseType::NK_FLOAT};
+				return {NkSLBaseType::NK_SLBaseType_Float};
 			}
 
 			/**
@@ -177,7 +177,7 @@ namespace nkentseu {
 			 * @return Le type résolu vec2.
 			 */
 			static NkSLResolvedType Vec2() {
-				return {NkSLBaseType::NK_VEC2};
+				return {NkSLBaseType::NK_SLBaseType_Vec2};
 			}
 
 			/**
@@ -185,7 +185,7 @@ namespace nkentseu {
 			 * @return Le type résolu vec3.
 			 */
 			static NkSLResolvedType Vec3() {
-				return {NkSLBaseType::NK_VEC3};
+				return {NkSLBaseType::NK_SLBaseType_Vec3};
 			}
 
 			/**
@@ -193,7 +193,7 @@ namespace nkentseu {
 			 * @return Le type résolu vec4.
 			 */
 			static NkSLResolvedType Vec4() {
-				return {NkSLBaseType::NK_VEC4};
+				return {NkSLBaseType::NK_SLBaseType_Vec4};
 			}
 
 			/**
@@ -201,7 +201,7 @@ namespace nkentseu {
 			 * @return Le type résolu mat3.
 			 */
 			static NkSLResolvedType Mat3() {
-				return {NkSLBaseType::NK_MAT3};
+				return {NkSLBaseType::NK_SLBaseType_Mat3};
 			}
 
 			/**
@@ -209,7 +209,7 @@ namespace nkentseu {
 			 * @return Le type résolu mat4.
 			 */
 			static NkSLResolvedType Mat4() {
-				return {NkSLBaseType::NK_MAT4};
+				return {NkSLBaseType::NK_SLBaseType_Mat4};
 			}
 
 			/**
@@ -228,12 +228,12 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	enum class NkSLSymbolKind : uint32 {
-		NK_VARIABLE,
-		NK_FUNCTION,
-		NK_STRUCT_TYPE,
-		NK_PARAMETER,
-		NK_BUILTIN_VAR,
-		NK_BUILTIN_FUNC,
+		NK_SLSymbolKind_Variable,
+		NK_SLSymbolKind_Function,
+		NK_SLSymbolKind_Struct_Type,
+		NK_SLSymbolKind_Parameter,
+		NK_SLSymbolKind_Builtin_Var,
+		NK_SLSymbolKind_Builtin_Func,
 	};
 
 	/**
@@ -253,7 +253,7 @@ namespace nkentseu {
 	 */
 	struct NkSLSymbol {
 			NkString name;
-			NkSLSymbolKind kind = NkSLSymbolKind::NK_VARIABLE;
+			NkSLSymbolKind kind = NkSLSymbolKind::NK_SLSymbolKind_Variable;
 			NkSLResolvedType type;					  // pour variables/params
 			NkVector<NkSLFunctionOverload> overloads; // pour fonctions
 			NkSLStructDeclNode *structDecl = nullptr;

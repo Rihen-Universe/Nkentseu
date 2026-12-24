@@ -74,7 +74,7 @@ namespace nkentseu {
 							   "}\n");
 				name = "test_fs";
 			}
-			const NkSLStage st = NkSLStage::NK_FRAGMENT;
+			const NkSLStage st = NkSLStage::NK_SLStage_Fragment;
 			const char *kOutDir = "Build/cross_api_output";
 
 			auto reportAndSave = [&](const char *target, const char *outName, const NkShaderConvertResult &r) {
@@ -222,7 +222,7 @@ namespace nkentseu {
 					return "spirv";
 				case NkGraphicsApi::NK_GFX_API_DX11: {
 					// (15/12/2026, rendu-tr-socle-9) PALIER DU HLSL DX11 SEUL : l'indice sur une matrice y lit la colonne
-					// (NkSLCodeGenHLSL.cpp, NK_EXPR_INDEX) ; sans lui, le cache sert l'ancienne traduction. Sous la
+					// (NkSLCodeGenHLSL.cpp, NK_SLNodeKind_Expr_Index) ; sans lui, le cache sert l'ancienne traduction. Sous la
 					// contre-epreuve NK_MUTATION_INDICE_LIGNE=1, l'ancienne cle : ses .nksc sont ceux de l'ancienne traduction.
 					// Ancien : return "hlsl11";
 					static const bool sMutIndice = [] {
@@ -334,8 +334,8 @@ namespace nkentseu {
 			// (la CI le publie en artefact).
 			if (const char *dossier = getenv("NK_DUMP_MSL")) {
 				if (dossier[0]) {
-					const char *etage = st.stage == ::nkentseu::NkShaderStage::NK_VERTEX	   ? "vert"
-										: st.stage == ::nkentseu::NkShaderStage::NK_FRAGMENT ? "frag"
+					const char *etage = st.stage == ::nkentseu::NkShaderStage::NK_SLStage_Vertex	   ? "vert"
+										: st.stage == ::nkentseu::NkShaderStage::NK_SLStage_Fragment ? "frag"
 																							 : "autre";
 					NkString chemin = NkString(dossier) + "/" + nom + "." + etage + ".metal";
 					WriteStringToFile(chemin.CStr(), src);
@@ -367,7 +367,7 @@ namespace nkentseu {
 
 			bool ok = true;
 			if (!vertSrc.Empty()) {
-				auto key = NkShaderCache::Global().ComputeKey(vertSrc, NkSLStage::NK_VERTEX, fmtKey);
+				auto key = NkShaderCache::Global().ComputeKey(vertSrc, NkSLStage::NK_SLStage_Vertex, fmtKey);
 				if (!LoadFromShaderCache(key, mApi, prog.vertBytecode, vertGlsl)) {
 					auto res = mBackend->Compile(vertSrc, NkShaderStage::NK_VERTEX, opts);
 					if (!res.success) {
@@ -383,7 +383,7 @@ namespace nkentseu {
 				}
 			}
 			if (!fragSrc.Empty()) {
-				auto key = NkShaderCache::Global().ComputeKey(fragSrc, NkSLStage::NK_FRAGMENT, fmtKey);
+				auto key = NkShaderCache::Global().ComputeKey(fragSrc, NkSLStage::NK_SLStage_Fragment, fmtKey);
 				if (!LoadFromShaderCache(key, mApi, prog.fragBytecode, fragGlsl)) {
 					auto res = mBackend->Compile(fragSrc, NkShaderStage::NK_FRAGMENT, opts);
 					if (!res.success) {
@@ -402,7 +402,7 @@ namespace nkentseu {
 			NkString geomSrc = prog.geomPath.Empty() ? "" : ReadFile(prog.geomPath);
 			NkString geomGlsl = geomSrc;
 			if (!geomSrc.Empty()) {
-				auto key = NkShaderCache::Global().ComputeKey(geomSrc, NkSLStage::NK_GEOMETRY, fmtKey);
+				auto key = NkShaderCache::Global().ComputeKey(geomSrc, NkSLStage::NK_SLStage_Geometry, fmtKey);
 				if (!LoadFromShaderCache(key, mApi, prog.geomBytecode, geomGlsl)) {
 					auto res = mBackend->Compile(geomSrc, NkShaderStage::NK_GEOMETRY, opts);
 					if (!res.success) {
@@ -430,7 +430,7 @@ namespace nkentseu {
 				const bool isMetalR = (mApi == NkGraphicsApi::NK_GFX_API_METAL);
 				if (!vertSrc.Empty()) {
 					::nkentseu::NkShaderStageDesc vs{};
-					vs.stage = ::nkentseu::NkShaderStage::NK_VERTEX;
+					vs.stage = ::nkentseu::NkShaderStage::NK_SLStage_Vertex;
 					vs.glslSource = vertGlsl.CStr();
 					vs.swSource =
 						vertSrc.CStr(); // NkSL original : lu UNIQUEMENT par le device software (VM) ; ignoré par GPU
@@ -445,7 +445,7 @@ namespace nkentseu {
 				}
 				if (!fragSrc.Empty()) {
 					::nkentseu::NkShaderStageDesc fs{};
-					fs.stage = ::nkentseu::NkShaderStage::NK_FRAGMENT;
+					fs.stage = ::nkentseu::NkShaderStage::NK_SLStage_Fragment;
 					fs.glslSource = fragGlsl.CStr();
 					fs.swSource =
 						fragSrc.CStr(); // NkSL original : lu UNIQUEMENT par le device software (VM) ; ignoré par GPU
@@ -460,7 +460,7 @@ namespace nkentseu {
 				}
 				if (!geomSrc.Empty()) {
 					::nkentseu::NkShaderStageDesc gs{};
-					gs.stage = ::nkentseu::NkShaderStage::NK_GEOMETRY;
+					gs.stage = ::nkentseu::NkShaderStage::NK_SLStage_Geometry;
 					gs.glslSource = geomGlsl.CStr();
 					gs.entryPoint = "main";
 					if (isMetalR) {
@@ -517,7 +517,7 @@ namespace nkentseu {
 			const NkString fmtKey =
 				NkString(ApiCacheTag(mApi)) + "." +
 				kShaderGenVersion; // clé par backend (anti-pollution) + version codegen (auto-invalidation)
-			auto key = NkShaderCache::Global().ComputeKey(src, NkSLStage::NK_COMPUTE, fmtKey);
+			auto key = NkShaderCache::Global().ComputeKey(src, NkSLStage::NK_SLStage_Compute, fmtKey);
 
 			NkString glslStr = src;
 			if (!LoadFromShaderCache(key, mApi, prog.vertBytecode, glslStr)) {
@@ -551,7 +551,7 @@ namespace nkentseu {
 			NkString vsGlslStr = vSrc;
 			bool vsOk = true;
 			{
-				auto key = NkShaderCache::Global().ComputeKey(vSrc, NkSLStage::NK_VERTEX, fmtKey);
+				auto key = NkShaderCache::Global().ComputeKey(vSrc, NkSLStage::NK_SLStage_Vertex, fmtKey);
 				if (!LoadFromShaderCache(key, mApi, prog.vertBytecode, vsGlslStr)) {
 					auto vr = be->Compile(vSrc, NkShaderStage::NK_VERTEX, opts);
 					vsOk = vr.success;
@@ -568,7 +568,7 @@ namespace nkentseu {
 			NkString fsGlslStr = fSrc;
 			bool fsOk = true;
 			{
-				auto key = NkShaderCache::Global().ComputeKey(fSrc, NkSLStage::NK_FRAGMENT, fmtKey);
+				auto key = NkShaderCache::Global().ComputeKey(fSrc, NkSLStage::NK_SLStage_Fragment, fmtKey);
 				if (!LoadFromShaderCache(key, mApi, prog.fragBytecode, fsGlslStr)) {
 					auto fr = be->Compile(fSrc, NkShaderStage::NK_FRAGMENT, opts);
 					fsOk = fr.success;
@@ -600,7 +600,7 @@ namespace nkentseu {
 			const bool usingNkSL = (be == mNkSLBackend);
 			NkString vsHlslStr, fsHlslStr;
 			if (isDX && usingNkSL) {
-				vsHlslStr = vsGlslStr; // HLSL généré par NkSL (NK_HLSL_DX11/DX12)
+				vsHlslStr = vsGlslStr; // HLSL généré par NkSL (NK_SLTarget_HLSL_DX11/DX12)
 				fsHlslStr = fsGlslStr;
 			} else if (isDX) {
 				// Backend DX standard (NkShaderBackendDX11/DX12) : sa methode Compile a
@@ -672,13 +672,13 @@ namespace nkentseu {
 			}
 
 			// Une SEULE entree NkShaderStageDesc par stage : sinon le backend
-			// Vulkan recoit 2 stages NK_VERTEX (un pour GLSL, un pour SPIRV) et
+			// Vulkan recoit 2 stages NK_SLStage_Vertex (un pour GLSL, un pour SPIRV) et
 			// produit 2 VkShaderModule -> validation error VUID-...stage-06897.
 			// Selon l'API : GLSL pour OpenGL, SPIRV pour Vulkan, HLSL pour DX11/DX12.
 			NkShaderDesc desc;
 			{
 				::nkentseu::NkShaderStageDesc vs{};
-				vs.stage = ::nkentseu::NkShaderStage::NK_VERTEX;
+				vs.stage = ::nkentseu::NkShaderStage::NK_SLStage_Vertex;
 				vs.glslSource = vsGlsl;
 				vs.swSource = vSrc.CStr(); // NkSL original : lu UNIQUEMENT par le device software (VM) ; ignoré GPU
 				vs.entryPoint = "main";
@@ -694,7 +694,7 @@ namespace nkentseu {
 				desc.AddStage(vs);
 
 				::nkentseu::NkShaderStageDesc fs{};
-				fs.stage = ::nkentseu::NkShaderStage::NK_FRAGMENT;
+				fs.stage = ::nkentseu::NkShaderStage::NK_SLStage_Fragment;
 				fs.glslSource = fsGlsl;
 				fs.swSource = fSrc.CStr(); // NkSL original : lu UNIQUEMENT par le device software (VM) ; ignoré GPU
 				fs.entryPoint = "main";

@@ -409,9 +409,9 @@ namespace nkentseu {
 		uint32 slot = kNkMslPushConstantBuffer; // buffer(30), cf. NkMslConventions.h (UINT = type Windows)
 		if (!mRenderEncoder && !mComputeEncoder)
 			return;
-		bool doVert = (uint32)stages & (uint32)NkShaderStage::NK_VERTEX;
-		bool doFrag = (uint32)stages & (uint32)NkShaderStage::NK_FRAGMENT;
-		bool doComp = (uint32)stages & (uint32)NkShaderStage::NK_COMPUTE;
+		bool doVert = (uint32)stages & (uint32)NkShaderStage::NK_SLStage_Vertex;
+		bool doFrag = (uint32)stages & (uint32)NkShaderStage::NK_SLStage_Fragment;
+		bool doComp = (uint32)stages & (uint32)NkShaderStage::NK_SLStage_Compute;
 		if (mRenderEncoder) {
 			if (doVert || !doFrag)
 				[RENDER_ENC setVertexBytes:data length:size atIndex:slot];

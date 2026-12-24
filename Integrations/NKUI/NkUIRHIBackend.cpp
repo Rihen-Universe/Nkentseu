@@ -240,23 +240,23 @@ float4 PSMain(PSIn i) : SV_Target {
             shaderDesc.debugName = "NkUI_Backend";
 
             if (mApi == NkGraphicsApi::NK_GFX_API_OPENGL || mApi == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
-                shaderDesc.AddGLSL(NkShaderStage::NK_VERTEX, kVertGLSL);
-                shaderDesc.AddGLSL(NkShaderStage::NK_FRAGMENT, kFragGLSL);
+                shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kVertGLSL);
+                shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kFragGLSL);
             } else if (mApi == NkGraphicsApi::NK_GFX_API_DX11) {
-                shaderDesc.AddHLSL(NkShaderStage::NK_VERTEX, kVertHlslDx11, "VSMain");
-                shaderDesc.AddHLSL(NkShaderStage::NK_FRAGMENT, kFragHlslDx11, "PSMain");
+                shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kVertHlslDx11, "VSMain");
+                shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kFragHlslDx11, "PSMain");
             } else if (mApi == NkGraphicsApi::NK_GFX_API_DX12) {
-                shaderDesc.AddHLSL(NkShaderStage::NK_VERTEX, kVertHlslDx12, "VSMain");
-                shaderDesc.AddHLSL(NkShaderStage::NK_FRAGMENT, kFragHlslDx12, "PSMain");
+                shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kVertHlslDx12, "VSMain");
+                shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kFragHlslDx12, "PSMain");
             } else if (mApi == NkGraphicsApi::NK_GFX_API_VULKAN) {
-                NkShaderConvertResult vert = CompileVkSpirv(kVertVk, NkSLStage::NK_VERTEX, "NkUIBackend.vert");
-                NkShaderConvertResult frag = CompileVkSpirv(kFragVk, NkSLStage::NK_FRAGMENT, "NkUIBackend.frag");
+                NkShaderConvertResult vert = CompileVkSpirv(kVertVk, NkSLStage::NK_SLStage_Vertex, "NkUIBackend.vert");
+                NkShaderConvertResult frag = CompileVkSpirv(kFragVk, NkSLStage::NK_SLStage_Fragment, "NkUIBackend.frag");
                 if (!vert.success || !frag.success) {
                     logger.Errorf("[NkUIRHIBackend] Vulkan shader compilation failed\n");
                     return false;
                 }
-                shaderDesc.AddSPIRV(NkShaderStage::NK_VERTEX, vert.binary.Data(), vert.binary.Size());
-                shaderDesc.AddSPIRV(NkShaderStage::NK_FRAGMENT, frag.binary.Data(), frag.binary.Size());
+                shaderDesc.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, vert.binary.Data(), vert.binary.Size());
+                shaderDesc.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, frag.binary.Data(), frag.binary.Size());
             }
 
             mShader = mDevice->CreateShader(shaderDesc);
@@ -272,8 +272,8 @@ float4 PSMain(PSIn i) : SV_Target {
                 .AddBinding(0, sizeof(NkUIVertex));
 
             NkDescriptorSetLayoutDesc descLayout;
-            descLayout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
-            descLayout.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_VERTEX);
+            descLayout.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+            descLayout.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Vertex);
             mLayout = mDevice->CreateDescriptorSetLayout(descLayout);
             if (!mLayout.IsValid()) {
                 return false;

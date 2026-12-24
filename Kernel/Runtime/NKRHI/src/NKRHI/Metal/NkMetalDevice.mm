@@ -795,9 +795,9 @@ namespace nkentseu {
 			//    plutot que de deviner.
 			if (!func) {
 				MTLFunctionType voulu = MTLFunctionTypeVertex;
-				if (s.stage == NkShaderStage::NK_FRAGMENT)
+				if (s.stage == NkShaderStage::NK_SLStage_Fragment)
 					voulu = MTLFunctionTypeFragment;
-				else if (s.stage == NkShaderStage::NK_COMPUTE)
+				else if (s.stage == NkShaderStage::NK_SLStage_Compute)
 					voulu = MTLFunctionTypeKernel;
 				id<MTLFunction> trouvee = nil;
 				uint32 candidates = 0;
@@ -821,13 +821,13 @@ namespace nkentseu {
 
 			void *retained = (__bridge_retained void *)func;
 			switch (s.stage) {
-				case NkShaderStage::NK_VERTEX:
+				case NkShaderStage::NK_SLStage_Vertex:
 					sh.vert = retained;
 					break;
-				case NkShaderStage::NK_FRAGMENT:
+				case NkShaderStage::NK_SLStage_Fragment:
 					sh.frag = retained;
 					break;
-				case NkShaderStage::NK_COMPUTE:
+				case NkShaderStage::NK_SLStage_Compute:
 					sh.comp = retained;
 					// Taille de groupe : « // nk_threadgroup X Y Z », ecrit en tete du
 					// MSL par NkShaderConverter::SpirvToMsl (LocalSize du SPIR-V).

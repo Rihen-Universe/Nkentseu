@@ -4,7 +4,7 @@
 //
 // Backend GLSL 4.50+ pour Vulkan.
 //
-// Différences fondamentales avec NK_GLSL (OpenGL) :
+// Différences fondamentales avec NK_SLTarget_GLSL (OpenGL) :
 //
 //   1. VERSION & EXTENSION
 //      #version 450
@@ -163,7 +163,7 @@ namespace nkentseu {
 		NkSLCompileResult res;
 		res.success = mErrors.Empty();
 		res.source = mOutput;
-		res.target = NkSLTarget::NK_GLSL_VULKAN;
+		res.target = NkSLTarget::NK_SLTarget_GLSL_Vulkan;
 		res.stage = stage;
 		res.errors = mErrors;
 		res.warnings = mWarnings;
@@ -205,13 +205,13 @@ namespace nkentseu {
 		mLocalSizeX = prog->localSizeX;
 		mLocalSizeY = prog->localSizeY;
 		mLocalSizeZ = prog->localSizeZ;
-		if (mStage == NkSLStage::NK_COMPUTE) {
+		if (mStage == NkSLStage::NK_SLStage_Compute) {
 			EmitLine("#extension GL_ARB_compute_shader : require");
 		}
 		EmitNewLine();
 
 		// Taille de workgroup compute.
-		if (mStage == NkSLStage::NK_COMPUTE) {
+		if (mStage == NkSLStage::NK_SLStage_Compute) {
 			char lsbuf[96];
 			nkentseu::NkSnprintf(lsbuf, sizeof(lsbuf), "layout(local_size_x = %u, local_size_y = %u, local_size_z = %u) in;",
 					 mLocalSizeX, mLocalSizeY, mLocalSizeZ);
@@ -232,20 +232,20 @@ namespace nkentseu {
 		if (!node)
 			return;
 		switch (node->kind) {
-			case NkSLNodeKind::NK_DECL_STRUCT:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Struct:
 				GenStruct(static_cast<NkSLStructDeclNode *>(node));
 				break;
-			case NkSLNodeKind::NK_DECL_UNIFORM_BLOCK:
-			case NkSLNodeKind::NK_DECL_STORAGE_BLOCK:
-			case NkSLNodeKind::NK_DECL_PUSH_CONSTANT:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Uniform_Block:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Storage_Block:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant:
 				GenBlock(static_cast<NkSLBlockDeclNode *>(node));
 				break;
-			case NkSLNodeKind::NK_DECL_FUNCTION:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Function:
 				GenFunction(static_cast<NkSLFunctionDeclNode *>(node));
 				break;
-			case NkSLNodeKind::NK_DECL_VAR:
-			case NkSLNodeKind::NK_DECL_INPUT:
-			case NkSLNodeKind::NK_DECL_OUTPUT:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Var:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Input:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Output:
 				GenVarDecl(static_cast<NkSLVarDeclNode *>(node), true);
 				break;
 			default:
@@ -264,22 +264,22 @@ namespace nkentseu {
 		if (isGlobal) {
 			bool isSampler = NkSLTypeIsSampler(v->type->baseType);
 			bool isImage = NkSLTypeIsImage(v->type->baseType);
-			bool isSubpass = (v->type->baseType == NkSLBaseType::NK_SUBPASS_INPUT ||
-							  v->type->baseType == NkSLBaseType::NK_SUBPASS_INPUT_MS);
+			bool isSubpass = (v->type->baseType == NkSLBaseType::NK_SLBaseType_Subpass_Input ||
+							  v->type->baseType == NkSLBaseType::NK_SLBaseType_Subpass_Input_Ms);
 			// (13/11/2026, plan RTX etape 2) layout(set=N, binding=M) uniform accelerationStructureEXT ...
-			const bool isAccel = v->type->baseType == NkSLBaseType::NK_ACCEL_STRUCT;
+			const bool isAccel = v->type->baseType == NkSLBaseType::NK_SLBaseType_Accel_Struct;
 
 			if (isSampler || isImage || isSubpass || isAccel) {
 				// layout(set=N, binding=M) uniform sampler2D ...
 				// layout(input_attachment_index=K, set=N, binding=M) uniform subpassInput ...
 				line += LayoutQualifier(v->binding, false, false, false);
 				line += "uniform ";
-			} else if (v->storage == NkSLStorageQual::NK_UNIFORM) {
+			} else if (v->storage == NkSLStorageQual::NK_SLStorageQual_Uniform) {
 				// Uniform scalaire isolé : layout(set=0, binding=N) uniform float x;
 				// (rare en Vulkan, mais supporté)
 				line += LayoutQualifier(v->binding, false, false, false);
 				line += "uniform ";
-			} else if (v->storage == NkSLStorageQual::NK_IN || v->storage == NkSLStorageQual::NK_OUT) {
+			} else if (v->storage == NkSLStorageQual::NK_SLStorageQual_In || v->storage == NkSLStorageQual::NK_SLStorageQual_Out) {
 				// Vulkan GLSL EXIGE une location explicite sur toute l'interface
 				// in/out, sinon glslang refuse de generer le SPIR-V. Auto-assignation
 				// dans l'ordre de declaration (compteurs separes in/out) quand la
@@ -288,7 +288,7 @@ namespace nkentseu {
 				if (v->binding.HasLocation())
 					loc = v->binding.location;
 				else
-					loc = (v->storage == NkSLStorageQual::NK_IN) ? mAutoInLoc++ : mAutoOutLoc++;
+					loc = (v->storage == NkSLStorageQual::NK_SLStorageQual_In) ? mAutoInLoc++ : mAutoOutLoc++;
 				char buf[64];
 				nkentseu::NkSnprintf(buf, sizeof(buf), "layout(location = %d) ", loc);
 				line += NkString(buf);
@@ -299,19 +299,19 @@ namespace nkentseu {
 			}
 
 			// Interpolation
-			if (v->interp == NkSLInterpolation::NK_FLAT)
+			if (v->interp == NkSLInterpolation::NK_SLInterpolation_Flat)
 				line += "flat ";
-			if (v->interp == NkSLInterpolation::NK_NOPERSPECTIVE)
+			if (v->interp == NkSLInterpolation::NK_SLInterpolation_Noperspective)
 				line += "noperspective ";
 
 			switch (v->storage) {
-				case NkSLStorageQual::NK_IN:
+				case NkSLStorageQual::NK_SLStorageQual_In:
 					line += "in ";
 					break;
-				case NkSLStorageQual::NK_OUT:
+				case NkSLStorageQual::NK_SLStorageQual_Out:
 					line += "out ";
 					break;
-				case NkSLStorageQual::NK_SHARED:
+				case NkSLStorageQual::NK_SLStorageQual_Shared:
 					line += "shared ";
 					break;
 				default:
@@ -325,17 +325,17 @@ namespace nkentseu {
 		}
 
 		// Précision
-		if (v->precision == NkSLPrecision::NK_LOWP)
+		if (v->precision == NkSLPrecision::NK_SLPrecision_Lowp)
 			line += "lowp ";
-		else if (v->precision == NkSLPrecision::NK_MEDIUMP)
+		else if (v->precision == NkSLPrecision::NK_SLPrecision_Mediump)
 			line += "mediump ";
-		else if (v->precision == NkSLPrecision::NK_HIGHP)
+		else if (v->precision == NkSLPrecision::NK_SLPrecision_Highp)
 			line += "highp ";
 
 		// Type SANS dimension d'array + array postfixée C-style `type nom[N]` (cohérent
 		// avec le générateur GL ; évite que TypeToString perde l'array des structs).
 		NkString typeStr =
-			(v->type->baseType == NkSLBaseType::NK_STRUCT) ? v->type->typeName : BaseTypeToString(v->type->baseType);
+			(v->type->baseType == NkSLBaseType::NK_SLBaseType_Struct) ? v->type->typeName : BaseTypeToString(v->type->baseType);
 		line += typeStr + " " + v->name;
 		if (v->type->arraySize > 0) {
 			char buf[32];
@@ -355,8 +355,8 @@ namespace nkentseu {
 	// Block uniforme / storage / push_constant
 	// =============================================================================
 	void NkSLCodeGenGLSLVulkan::GenBlock(NkSLBlockDeclNode *b) {
-		bool isPush = (b->storage == NkSLStorageQual::NK_PUSH_CONSTANT);
-		bool isStorage = (b->storage == NkSLStorageQual::NK_BUFFER);
+		bool isPush = (b->storage == NkSLStorageQual::NK_SLStorageQual_Push_Constant);
+		bool isStorage = (b->storage == NkSLStorageQual::NK_SLStorageQual_Buffer);
 
 		// layout(...)
 		if (isPush) {
@@ -368,13 +368,13 @@ namespace nkentseu {
 
 		// Qualificateur de stockage
 		switch (b->storage) {
-			case NkSLStorageQual::NK_UNIFORM:
+			case NkSLStorageQual::NK_SLStorageQual_Uniform:
 				Emit("uniform ");
 				break;
-			case NkSLStorageQual::NK_BUFFER:
+			case NkSLStorageQual::NK_SLStorageQual_Buffer:
 				Emit("buffer ");
 				break;
-			case NkSLStorageQual::NK_PUSH_CONSTANT:
+			case NkSLStorageQual::NK_SLStorageQual_Push_Constant:
 				Emit("uniform ");
 				break;
 			default:
@@ -413,13 +413,13 @@ namespace nkentseu {
 			if (i > 0)
 				sig += ", ";
 			switch (p->storage) {
-				case NkSLStorageQual::NK_IN:
+				case NkSLStorageQual::NK_SLStorageQual_In:
 					sig += "in ";
 					break;
-				case NkSLStorageQual::NK_OUT:
+				case NkSLStorageQual::NK_SLStorageQual_Out:
 					sig += "out ";
 					break;
-				case NkSLStorageQual::NK_INOUT:
+				case NkSLStorageQual::NK_SLStorageQual_Inout:
 					sig += "inout ";
 					break;
 				default:
@@ -445,7 +445,7 @@ namespace nkentseu {
 		if (!node)
 			return;
 		switch (node->kind) {
-			case NkSLNodeKind::NK_STMT_BLOCK: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Block: {
 				EmitLine("{");
 				IndentPush();
 				for (auto *c : node->children)
@@ -454,14 +454,14 @@ namespace nkentseu {
 				EmitLine("}");
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_EXPR:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Expr:
 				if (!node->children.Empty())
 					EmitLine(GenExpr(node->children[0]) + ";");
 				break;
-			case NkSLNodeKind::NK_DECL_VAR:
+			case NkSLNodeKind::NK_SLNodeKind_Decl_Var:
 				GenVarDecl(static_cast<NkSLVarDeclNode *>(node), false);
 				break;
-			case NkSLNodeKind::NK_STMT_IF: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_If: {
 				auto *n = static_cast<NkSLIfNode *>(node);
 				EmitLine("if (" + GenExpr(n->condition) + ")");
 				GenStmt(n->thenBranch);
@@ -471,11 +471,11 @@ namespace nkentseu {
 				}
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_FOR: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_For: {
 				auto *n = static_cast<NkSLForNode *>(node);
 				NkString init, cond, inc;
 				if (n->init) {
-					if (n->init->kind == NkSLNodeKind::NK_DECL_VAR) {
+					if (n->init->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var) {
 						auto *vd = static_cast<NkSLVarDeclNode *>(n->init);
 						init = TypeToString(vd->type) + " " + vd->name;
 						if (vd->initializer)
@@ -492,39 +492,39 @@ namespace nkentseu {
 				GenStmt(n->body);
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_WHILE: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_While: {
 				auto *n = static_cast<NkSLWhileNode *>(node);
 				EmitLine("while (" + GenExpr(n->condition) + ")");
 				GenStmt(n->body);
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_DO_WHILE:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Do_While:
 				EmitLine("do");
 				GenStmt(node->children[0]);
 				EmitLine("while (" + GenExpr(node->children[1]) + ");");
 				break;
-			case NkSLNodeKind::NK_STMT_RETURN: {
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Return: {
 				auto *n = static_cast<NkSLReturnNode *>(node);
 				EmitLine(n->value ? ("return " + GenExpr(n->value) + ";") : "return;");
 				break;
 			}
-			case NkSLNodeKind::NK_STMT_BREAK:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Break:
 				EmitLine("break;");
 				break;
-			case NkSLNodeKind::NK_STMT_CONTINUE:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Continue:
 				EmitLine("continue;");
 				break;
-			case NkSLNodeKind::NK_STMT_DISCARD:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Discard:
 				EmitLine("discard;");
 				break;
-			case NkSLNodeKind::NK_STMT_SWITCH:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Switch:
 				EmitLine("switch (" + GenExpr(node->children[0]) + ")");
 				EmitLine("{");
 				for (uint32 i = 1; i < (uint32)node->children.Size(); i++)
 					GenStmt(node->children[i]);
 				EmitLine("}");
 				break;
-			case NkSLNodeKind::NK_STMT_CASE:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Case:
 				if (!node->children.Empty())
 					EmitLine("case " + GenExpr(node->children[0]) + ":");
 				else
@@ -539,44 +539,44 @@ namespace nkentseu {
 		if (!node)
 			return "";
 		switch (node->kind) {
-			case NkSLNodeKind::NK_EXPR_LITERAL:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Literal:
 				return LiteralToStr(static_cast<NkSLLiteralNode *>(node));
-			case NkSLNodeKind::NK_EXPR_IDENT: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Ident: {
 				auto *id = static_cast<NkSLIdentNode *>(node);
 				// Vulkan : remapper gl_VertexID → gl_VertexIndex, etc.
 				return BuiltinToVkGLSL(id->name, mStage);
 			}
-			case NkSLNodeKind::NK_EXPR_UNARY: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Unary: {
 				auto *u = static_cast<NkSLUnaryNode *>(node);
 				NkString op = GenExpr(u->operand);
 				return u->prefix ? (u->op + op) : (op + u->op);
 			}
-			case NkSLNodeKind::NK_EXPR_BINARY: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Binary: {
 				auto *b = static_cast<NkSLBinaryNode *>(node);
 				return "(" + GenExpr(b->left) + " " + b->op + " " + GenExpr(b->right) + ")";
 			}
-			case NkSLNodeKind::NK_EXPR_TERNARY:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Ternary:
 				return "(" + GenExpr(node->children[0]) + " ? " + GenExpr(node->children[1]) + " : " +
 					   GenExpr(node->children[2]) + ")";
-			case NkSLNodeKind::NK_EXPR_ASSIGN: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Assign: {
 				auto *a = static_cast<NkSLAssignNode *>(node);
 				return GenExpr(a->lhs) + " " + a->op + " " + GenExpr(a->rhs);
 			}
-			case NkSLNodeKind::NK_EXPR_CALL:
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Call:
 				return GenCall(static_cast<NkSLCallNode *>(node));
-			case NkSLNodeKind::NK_EXPR_MEMBER: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Member: {
 				auto *m = static_cast<NkSLMemberNode *>(node);
 				return GenExpr(m->object) + "." + m->member;
 			}
-			case NkSLNodeKind::NK_EXPR_INDEX: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Index: {
 				auto *idx = static_cast<NkSLIndexNode *>(node);
 				return GenExpr(idx->array) + "[" + GenExpr(idx->index) + "]";
 			}
-			case NkSLNodeKind::NK_EXPR_CAST: {
+			case NkSLNodeKind::NK_SLNodeKind_Expr_Cast: {
 				auto *c = static_cast<NkSLCastNode *>(node);
 				return TypeToString(c->targetType) + "(" + GenExpr(c->expr) + ")";
 			}
-			case NkSLNodeKind::NK_STMT_EXPR:
+			case NkSLNodeKind::NK_SLNodeKind_Stmt_Expr:
 				return node->children.Empty() ? "" : GenExpr(node->children[0]);
 			default:
 				return "/* unknown */";
@@ -613,13 +613,13 @@ namespace nkentseu {
 	NkString NkSLCodeGenGLSLVulkan::LiteralToStr(NkSLLiteralNode *lit) {
 		char buf[64];
 		switch (lit->baseType) {
-			case NkSLBaseType::NK_INT:
+			case NkSLBaseType::NK_SLBaseType_Int:
 				nkentseu::NkSnprintf(buf, sizeof(buf), "%lld", (long long)lit->intVal);
 				return buf;
-			case NkSLBaseType::NK_UINT:
+			case NkSLBaseType::NK_SLBaseType_Uint:
 				nkentseu::NkSnprintf(buf, sizeof(buf), "%lluu", (unsigned long long)lit->uintVal);
 				return buf;
-			case NkSLBaseType::NK_FLOAT: {
+			case NkSLBaseType::NK_SLBaseType_Float: {
 				nkentseu::NkSnprintf(buf, sizeof(buf), "%.8g", lit->floatVal);
 				bool hasDot = false;
 				for (int i = 0; buf[i]; i++)
@@ -630,10 +630,10 @@ namespace nkentseu {
 					s += ".0";
 				return s;
 			}
-			case NkSLBaseType::NK_DOUBLE:
+			case NkSLBaseType::NK_SLBaseType_Double:
 				nkentseu::NkSnprintf(buf, sizeof(buf), "%.16glf", lit->floatVal);
 				return buf;
-			case NkSLBaseType::NK_BOOL:
+			case NkSLBaseType::NK_SLBaseType_Bool:
 				return lit->boolVal ? "true" : "false";
 			default:
 				return "0";

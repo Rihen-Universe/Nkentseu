@@ -105,7 +105,7 @@ namespace nkentseu {
 	//   BasePath    ("a/b/shader.vert.glsl") → "a/b/shader.vert"
 	//   FormatExt   ("a/b/shader.vert.glsl") → "glsl"
 	//   StageExt    ("a/b/shader.vert.glsl") → "vert"
-	//   StageFrom   ("a/b/shader.vert.glsl") → NkSLStage::NK_VERTEX
+	//   StageFrom   ("a/b/shader.vert.glsl") → NkSLStage::NK_SLStage_Vertex
 	//   ResolveVariant("shader.vert.glsl", "spirv") → "shader.vert.spirv"
 	//   FindVariants("shader.vert.glsl")   → liste de variantes existant sur disque
 	// =============================================================================
@@ -141,7 +141,7 @@ namespace nkentseu {
 			 * @brief Déduit l'étage de l'extension d'étage.
 			 * @param path Le chemin, par exemple « shader.vert.glsl ».
 			 * @return L'étage : vert ou vs, frag, fs ou ps, geom ou gs, tesc ou hs, tese ou ds, comp ou cs.
-			 * @note Une extension inconnue donne NK_VERTEX, sans erreur.
+			 * @note Une extension inconnue donne NK_SLStage_Vertex, sans erreur.
 			 */
 			static NkSLStage StageFrom(const NkString &path);
 

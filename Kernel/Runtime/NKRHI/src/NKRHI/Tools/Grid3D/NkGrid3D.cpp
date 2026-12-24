@@ -39,7 +39,7 @@ namespace nkentseu {
 
 		// Créer un descriptor set layout (un seul binding de sampler dummy)
 		NkDescriptorSetLayoutDesc layoutDesc;
-		layoutDesc.Add(0, NkDescriptorType::NK_SAMPLER, NkShaderStage::NK_FRAGMENT);
+		layoutDesc.Add(0, NkDescriptorType::NK_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 		mDescriptorSetLayout = mDevice->CreateDescriptorSetLayout(layoutDesc);
 		if (!mDescriptorSetLayout.IsValid()) {
 			logger.Error("[NkGrid3D] Failed to create descriptor set layout\n");
@@ -85,8 +85,8 @@ namespace nkentseu {
 	bool NkGrid3D::CreatePipeline(NkRenderPassHandle renderPass) {
 		// Shader combiné vertex + fragment
 		NkShaderDesc shaderDesc;
-		shaderDesc.AddGLSL(NkShaderStage::NK_VERTEX, gizmoshaders::kVertexGL_GLSL, "main");
-		shaderDesc.AddGLSL(NkShaderStage::NK_FRAGMENT, gizmoshaders::kFragmentGL_GLSL, "main");
+		shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Vertex, gizmoshaders::kVertexGL_GLSL, "main");
+		shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Fragment, gizmoshaders::kFragmentGL_GLSL, "main");
 		shaderDesc.debugName = "Grid3D_Shader";
 		mShader = mDevice->CreateShader(shaderDesc);
 		if (!mShader.IsValid()) {
@@ -96,7 +96,7 @@ namespace nkentseu {
 
 		// Layout des descripteurs (sampler dummy)
 		NkDescriptorSetLayoutDesc layoutDesc;
-		layoutDesc.Add(0, NkDescriptorType::NK_SAMPLER, NkShaderStage::NK_FRAGMENT);
+		layoutDesc.Add(0, NkDescriptorType::NK_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 		NkDescSetHandle setLayout = mDevice->CreateDescriptorSetLayout(layoutDesc);
 		if (!setLayout.IsValid())
 			return false;
@@ -116,7 +116,7 @@ namespace nkentseu {
 		pipelineDesc.subpass = 0;
 
 		// Push constant range unique (vertex + fragment partagent les mêmes données)
-		pipelineDesc.AddPushConstant(NkShaderStage::NK_VERTEX | NkShaderStage::NK_FRAGMENT, 0,
+		pipelineDesc.AddPushConstant(NkShaderStage::NK_SLStage_Vertex | NkShaderStage::NK_SLStage_Fragment, 0,
 									 sizeof(float) * 4 + sizeof(int) * 2 + sizeof(float) * 6 + sizeof(uint32) +
 										 sizeof(float) * 4 * 5);
 		pipelineDesc.descriptorSetLayouts.PushBack(setLayout);
@@ -178,7 +178,7 @@ namespace nkentseu {
 		copyColor(pc.axisZColor, mConfig.axisZColor);
 		copyColor(pc.solidColor, mConfig.solidColor);
 
-		cmd->PushConstants(NkShaderStage::NK_VERTEX | NkShaderStage::NK_FRAGMENT, 0, sizeof(pc), &pc);
+		cmd->PushConstants(NkShaderStage::NK_SLStage_Vertex | NkShaderStage::NK_SLStage_Fragment, 0, sizeof(pc), &pc);
 	}
 
 	void NkGrid3D::Draw(NkICommandBuffer *cmd, const math::NkMat4 &viewMatrix, const math::NkMat4 &projMatrix,

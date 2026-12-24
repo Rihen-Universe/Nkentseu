@@ -88,18 +88,18 @@ namespace nkentseu {
 	NkSLStage NkShaderFileResolver::StageFrom(const NkString &path) {
 		std::string ext = ToStd(StageExt(path));
 		if (ext == "vert" || ext == "vs")
-			return NkSLStage::NK_VERTEX;
+			return NkSLStage::NK_SLStage_Vertex;
 		if (ext == "frag" || ext == "fs" || ext == "ps")
-			return NkSLStage::NK_FRAGMENT;
+			return NkSLStage::NK_SLStage_Fragment;
 		if (ext == "geom" || ext == "gs")
-			return NkSLStage::NK_GEOMETRY;
+			return NkSLStage::NK_SLStage_Geometry;
 		if (ext == "tesc" || ext == "hs")
-			return NkSLStage::NK_TESS_CONTROL;
+			return NkSLStage::NK_SLStage_Tess_Control;
 		if (ext == "tese" || ext == "ds")
-			return NkSLStage::NK_TESS_EVAL;
+			return NkSLStage::NK_SLStage_Tess_Eval;
 		if (ext == "comp" || ext == "cs")
-			return NkSLStage::NK_COMPUTE;
-		return NkSLStage::NK_VERTEX; // fallback
+			return NkSLStage::NK_SLStage_Compute;
+		return NkSLStage::NK_SLStage_Vertex; // fallback
 	}
 
 	NkString NkShaderFileResolver::ResolveVariant(const NkString &path, const NkString &targetFmtExt) {
@@ -131,17 +131,17 @@ namespace nkentseu {
 
 	static EShLanguage ToGlslangStage(NkSLStage stage) {
 		switch (stage) {
-			case NkSLStage::NK_VERTEX:
+			case NkSLStage::NK_SLStage_Vertex:
 				return EShLangVertex;
-			case NkSLStage::NK_FRAGMENT:
+			case NkSLStage::NK_SLStage_Fragment:
 				return EShLangFragment;
-			case NkSLStage::NK_GEOMETRY:
+			case NkSLStage::NK_SLStage_Geometry:
 				return EShLangGeometry;
-			case NkSLStage::NK_TESS_CONTROL:
+			case NkSLStage::NK_SLStage_Tess_Control:
 				return EShLangTessControl;
-			case NkSLStage::NK_TESS_EVAL:
+			case NkSLStage::NK_SLStage_Tess_Eval:
 				return EShLangTessEvaluation;
-			case NkSLStage::NK_COMPUTE:
+			case NkSLStage::NK_SLStage_Compute:
 				return EShLangCompute;
 			default:
 				return EShLangVertex;
@@ -322,7 +322,7 @@ namespace nkentseu {
 			//    vide — seul gl_Position est écrit). La convention Y du shadow map doit
 			//    rester cohérente avec le sampling PBR (cascadeMats non-flippées) ;
 			//    flipper créerait un décalage UV Y → ombres sur les mauvais pixels.
-			if (stage == NkSLStage::NK_VERTEX && !resources.stage_inputs.empty()) {
+			if (stage == NkSLStage::NK_SLStage_Vertex && !resources.stage_inputs.empty()) {
 				bool purePC = !resources.push_constant_buffers.empty() && resources.uniform_buffers.empty();
 				bool depthOnly = resources.stage_outputs.empty();
 				opts.vertex.flip_vert_y = !purePC && !depthOnly;
@@ -374,10 +374,10 @@ namespace nkentseu {
 			// Note : l'ancienne COMPACTION par classe (t0,t1,...) est SUPPRIMEE car elle
 			// desalignait register vs binding pour les bindings non contigus (skin).
 			const bool useSpaces = false;
-			spv::ExecutionModel em = (stage == NkSLStage::NK_VERTEX)	 ? spv::ExecutionModelVertex
-									 : (stage == NkSLStage::NK_FRAGMENT) ? spv::ExecutionModelFragment
-									 : (stage == NkSLStage::NK_COMPUTE)	 ? spv::ExecutionModelGLCompute
-									 : (stage == NkSLStage::NK_GEOMETRY) ? spv::ExecutionModelGeometry
+			spv::ExecutionModel em = (stage == NkSLStage::NK_SLStage_Vertex)	 ? spv::ExecutionModelVertex
+									 : (stage == NkSLStage::NK_SLStage_Fragment) ? spv::ExecutionModelFragment
+									 : (stage == NkSLStage::NK_SLStage_Compute)	 ? spv::ExecutionModelGLCompute
+									 : (stage == NkSLStage::NK_SLStage_Geometry) ? spv::ExecutionModelGeometry
 																		 : spv::ExecutionModelFragment;
 
 			// ── Semantics des attributs de vertex (input layout DX) ────────────────
@@ -390,7 +390,7 @@ namespace nkentseu {
 			// but declaration doesn't provide a matching name") -> PSO E_INVALIDARG.
 			// Les shaders passant par NkSL (PBR/Shadow/Skybox) generent deja ces noms ;
 			// ce remap aligne le chemin SPIRV-Cross (ex. Skin) sur la meme convention.
-			if (stage == NkSLStage::NK_VERTEX) {
+			if (stage == NkSLStage::NK_SLStage_Vertex) {
 				static const char *kVtxSemantic[] = {"POSITION",  "NORMAL", "TANGENT",		"TEXCOORD0",
 													 "TEXCOORD1", "COLOR",	"BLENDINDICES", "BLENDWEIGHT"};
 				auto vtxRes = compiler.get_shader_resources();
@@ -567,7 +567,7 @@ namespace nkentseu {
 			// PREUVE : dump GL du skin = DEUX « gl_Position.y=-... » (manuel source +
 			// flip_vert_y) = net nul ; dump HLSL = UN seul -> net inverse. Ce flip
 			// ramene le HLSL au meme net nul que GL (rendu correct).
-			if (stage == NkSLStage::NK_VERTEX) {
+			if (stage == NkSLStage::NK_SLStage_Vertex) {
 				auto vtxRes2 = compiler.get_shader_resources();
 				bool purePC = !vtxRes2.push_constant_buffers.empty() && vtxRes2.uniform_buffers.empty();
 				bool depthOnly = vtxRes2.stage_outputs.empty();

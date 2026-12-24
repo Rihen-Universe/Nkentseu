@@ -361,21 +361,21 @@ static NkShaderHandle MakeShader(NkIDevice *dev, NkGraphicsApi api, const char *
 	NkShaderDesc sd;
 	sd.debugName = dbg;
 	if (IsDX(api)) {
-		sd.AddHLSL(NkShaderStage::NK_VERTEX, hlslVS, hlslVSEntry);
-		sd.AddHLSL(NkShaderStage::NK_FRAGMENT, hlslFS, hlslPSEntry);
+		sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, hlslVS, hlslVSEntry);
+		sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, hlslFS, hlslPSEntry);
 	} else if (IsVK(api)) {
 		// GLSL→SPIRV runtime via glslang
-		auto vr = NkShaderConverter::GlslToSpirv(NkString(glslVS), NkSLStage::NK_VERTEX, dbg);
-		auto fr = NkShaderConverter::GlslToSpirv(NkString(glslFS), NkSLStage::NK_FRAGMENT, dbg);
+		auto vr = NkShaderConverter::GlslToSpirv(NkString(glslVS), NkSLStage::NK_SLStage_Vertex, dbg);
+		auto fr = NkShaderConverter::GlslToSpirv(NkString(glslFS), NkSLStage::NK_SLStage_Fragment, dbg);
 		if (!vr.success || !fr.success) {
 			logger.Info("[InterpTest] SPIRV compile FAIL ({0})\n", dbg);
 			return {};
 		}
-		sd.AddSPIRV(NkShaderStage::NK_VERTEX, vr.SpirvWords(), vr.SpirvWordCount() * sizeof(uint32));
-		sd.AddSPIRV(NkShaderStage::NK_FRAGMENT, fr.SpirvWords(), fr.SpirvWordCount() * sizeof(uint32));
+		sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, vr.SpirvWords(), vr.SpirvWordCount() * sizeof(uint32));
+		sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, fr.SpirvWords(), fr.SpirvWordCount() * sizeof(uint32));
 	} else {
-		sd.AddGLSL(NkShaderStage::NK_VERTEX, glslVS);
-		sd.AddGLSL(NkShaderStage::NK_FRAGMENT, glslFS);
+		sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, glslVS);
+		sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, glslFS);
 	}
 	return dev->CreateShader(sd);
 }
@@ -606,7 +606,7 @@ int nkmain(const NkEntryState &state) {
 
 		hSamp = dev->CreateSampler(NkSamplerDesc::Clamp());
 		NkDescriptorSetLayoutDesc ld;
-		ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
+		ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 		hSampLayout = dev->CreateDescriptorSetLayout(ld);
 		hSampSet = dev->AllocateDescriptorSet(hSampLayout);
 		dev->BindTextureSampler(hSampSet, 0, hSrcRT, hSamp);
@@ -644,10 +644,10 @@ int nkmain(const NkEntryState &state) {
 		hT4[3] = MakeSolidTex(dev, RTW, RTH, 255, 255, 255, "t4_white");
 		hT4Samp = dev->CreateSampler(NkSamplerDesc::Clamp());
 		NkDescriptorSetLayoutDesc ld;
-		ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
-		ld.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
-		ld.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
-		ld.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
+		ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		ld.Add(1, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		ld.Add(2, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+		ld.Add(3, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 		hT4Layout = dev->CreateDescriptorSetLayout(ld);
 		hT4Set = dev->AllocateDescriptorSet(hT4Layout);
 		// Pattern mToneSet : bind les 4 textures aux slots 0..3.
@@ -671,7 +671,7 @@ int nkmain(const NkEntryState &state) {
 		if (hT4Layout.IsValid())
 			pd.descriptorSetLayouts.PushBack(hT4Layout);
 		if (t7)
-			pd.AddPushConstant(NkShaderStage::NK_ALL_GRAPHICS, 0, 48); // p0,p1,p2
+			pd.AddPushConstant(NkShaderStage::NK_SLStage_All_Graphics, 0, 48); // p0,p1,p2
 		hT4Pipe = dev->CreateGraphicsPipeline(pd);
 	}
 
@@ -731,7 +731,7 @@ int nkmain(const NkEntryState &state) {
 
 		hChSamp = dev->CreateSampler(NkSamplerDesc::Clamp());
 		NkDescriptorSetLayoutDesc ld;
-		ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
+		ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
 		hChLayout = dev->CreateDescriptorSetLayout(ld);
 		hChSetA = dev->AllocateDescriptorSet(hChLayout); // sample RT_A
 		hChSetB = dev->AllocateDescriptorSet(hChLayout); // sample RT_B
@@ -871,7 +871,7 @@ int nkmain(const NkEntryState &state) {
 			if (test == 8) {
 				// push constant 48o : p0=(expo,0,0,0) p1=(0,0,yflip=-1,0) p2=0
 				float32 pc[12] = {1.f, 0, 0, 0, 0, 0, -1.f, 0, 0, 0, 0, 0};
-				cmd->PushConstants(NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), pc);
+				cmd->PushConstants(NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), pc);
 			}
 			cmd->Draw(3, 1, 0, 0);
 		} else if ((test == 6 || test == 7) && hChSampPipeA.IsValid()) {

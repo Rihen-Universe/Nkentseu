@@ -40,7 +40,7 @@ namespace nkentseu {
 	NkSLCompileResult NkSLCodeGenMSLSpirvCross::Generate(NkSLProgramNode *ast, NkSLStage stage,
 														 const NkSLCompileOptions &opts) {
 		NkSLCompileResult res;
-		res.target = NkSLTarget::NK_MSL_SPIRV_CROSS;
+		res.target = NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross;
 		res.stage = stage;
 
 #ifndef NKSL_HAS_SPIRV_CROSS
@@ -48,11 +48,11 @@ namespace nkentseu {
 		NKSL_MSL_LOG("SPIRV-Cross not available, falling back to native MSL generator\n");
 		NkSLCodeGen_MSL nativeMSL;
 		auto nativeResult = nativeMSL.Generate(ast, stage, opts);
-		nativeResult.target = NkSLTarget::NK_MSL_SPIRV_CROSS; // tag pour indiquer le fallback
+		nativeResult.target = NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross; // tag pour indiquer le fallback
 		return nativeResult;
 #else
 		// Étape 1 : GLSL VULKAN depuis l'AST (set/binding et push constants
-		// explicites, comme la cible NK_SPIRV). Le GLSL OpenGL d'avant perdait
+		// explicites, comme la cible NK_SLTarget_SPIRV). Le GLSL OpenGL d'avant perdait
 		// les ensembles et les push constants : ils n'arrivaient pas au SPIR-V.
 		NkSLCodeGenGLSLVulkan glslGen;
 		NkSLCompileResult glslRes = glslGen.Generate(ast, stage, opts);
@@ -71,7 +71,7 @@ namespace nkentseu {
 			NKSL_MSL_LOG("No SPIR-V compiler, falling back to native MSL generator\n");
 			NkSLCodeGen_MSL nativeMSL;
 			auto nativeResult = nativeMSL.Generate(ast, stage, opts);
-			nativeResult.target = NkSLTarget::NK_MSL_SPIRV_CROSS;
+			nativeResult.target = NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross;
 			// Propager les warnings GLSL
 			for (auto &w : glslRes.warnings)
 				nativeResult.warnings.PushBack(w);
@@ -111,7 +111,7 @@ namespace nkentseu {
 	NkSLCompileResult NkSLCodeGenMSLSpirvCross::GenerateFromSPIRV(const NkVector<uint32> &spirvWords, NkSLStage stage,
 																  const NkSLCompileOptions &opts) {
 		NkSLCompileResult res;
-		res.target = NkSLTarget::NK_MSL_SPIRV_CROSS;
+		res.target = NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross;
 		res.stage = stage;
 
 #ifndef NKSL_HAS_SPIRV_CROSS
@@ -129,7 +129,7 @@ namespace nkentseu {
 	NkSLCompileResult NkSLCodeGenMSLSpirvCross::SPIRVToMSL(const NkVector<uint32> &spirvWords, NkSLStage stage,
 														   const NkSLCompileOptions &opts) {
 		NkSLCompileResult res;
-		res.target = NkSLTarget::NK_MSL_SPIRV_CROSS;
+		res.target = NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross;
 		res.stage = stage;
 
 #ifdef NKSL_HAS_SPIRV_CROSS

@@ -40,16 +40,16 @@ namespace nkentseu {
 
 		private:
 			// ── Catégories de symboles ───────────────────────────────────────────
-			enum class SymKind : uint8 { INPUT, OUTPUT, UNIFORM, LOCAL, SAMPLER, UBO_INSTANCE };
+			enum class SymKind : uint8 { NK_SymKind_Input, NK_SymKind_Output, NK_SymKind_Uniform, NK_SymKind_Local, NK_SymKind_Sampler, NK_SymKind_Ubo_Instance };
 
 			struct Sym {
 					SymKind kind;
-					NkSLBaseType type = NkSLBaseType::NK_FLOAT;
+					NkSLBaseType type = NkSLBaseType::NK_SLBaseType_Float;
 					uint32 offset = 0; // float-offset (in/out) ou byteOffset (uniform) ou sampler idx
 					uint16 reg = 0;	   // registre (local)
 					uint8 count = 1;
 					bool isShadow = false;
-					uint16 block = 0; // multi-UBO : index de bloc UBO (pour OP_LOAD_UNI.c)
+					uint16 block = 0; // multi-UBO : index de bloc UBO (pour NK_SLOp_Op_Load_Uni.c)
 			};
 
 			// Table de symboles LINÉAIRE (petit nombre de symboles par shader). Évite
@@ -158,7 +158,7 @@ namespace nkentseu {
 
 			// Swizzle "xyzw" -> masque ; -1 si invalide.
 			static int32 ParseSwizzle(const NkString &s);
-			// Builtin NkSL -> opcode ; OP_NOP si inconnu.
+			// Builtin NkSL -> opcode ; NK_SLOp_Op_Nop si inconnu.
 			static NkSLOp BuiltinOp(const NkString &name);
 			// Constructeur vecN/matN -> count cible ; 0 si pas un constructeur.
 			static uint8 ConstructorCount(const NkString &name);

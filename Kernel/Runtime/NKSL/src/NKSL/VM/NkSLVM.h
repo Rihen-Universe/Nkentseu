@@ -25,7 +25,7 @@ namespace nkentseu {
 			 * @brief Exécute le programme pour un sommet ou un fragment.
 			 * @param prog Le programme compilé (un étage), lu sans être modifié.
 			 * @param env  L'environnement : entrées, uniformes et textures lus, sorties écrites dans env.outputs.
-			 * @return false si le fragment a été rejeté (OP_DISCARD, env.discarded passe à true), true sinon.
+			 * @return false si le fragment a été rejeté (NK_SLOp_Op_Discard, env.discarded passe à true), true sinon.
 			 * @note Les registres vivent sur la pile jusqu'à 64, au-delà sur le tas : appel réentrant, sans état.
 			 */
 			static bool Execute(const NkSLByteProgram &prog, NkSLVMEnv &env);

@@ -409,16 +409,16 @@ class NkFontRenderer2D {
 		bool buildShader() {
 			NkShaderDesc sd;
 			sd.debugName = "NkUITextShader";
-			sd.AddGLSL(NkShaderStage::NK_VERTEX, kTextVS);
-			sd.AddGLSL(NkShaderStage::NK_FRAGMENT, kTextFS);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kTextVS);
+			sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kTextFS);
 			mShd = mDev->CreateShader(sd);
 			return mShd.IsValid();
 		}
 
 		bool buildLayouts() {
 			NkDescriptorSetLayoutDesc ld;
-			ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_FRAGMENT);
-			ld.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_VERTEX);
+			ld.Add(0, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, NkShaderStage::NK_SLStage_Fragment);
+			ld.Add(1, NkDescriptorType::NK_UNIFORM_BUFFER, NkShaderStage::NK_SLStage_Vertex);
 			mDsl = mDev->CreateDescriptorSetLayout(ld);
 			return mDsl.IsValid();
 		}

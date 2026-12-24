@@ -61,31 +61,31 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	enum class NkShaderAnnotationKind : uint32 {
-		NK_PARAM,		  // @param sur uniform numerique generique
-		NK_COLOR,		  // @color sur uniform vec3/vec4
-		NK_RANGE,		  // @range sur uniform numerique (slider sans default-edit)
-		NK_TEXTURE_2D,	  // @texture2D sur sampler2D
-		NK_TEXTURE_CUBE,  // @cubemap sur samplerCube
-		NK_TEXTURE_3D,	  // @texture3D sur sampler3D
-		NK_TEXTURE_ARRAY, // @textureArray sur sampler2DArray
-		NK_ENUM,		  // @enum sur const int (dropdown UI)
-		NK_GROUP,		  // @group("section") - separateur UI
-		NK_HIDDEN,		  // @hidden marque un param a ne pas exposer
-		NK_MATERIAL,	  // @material(name=) header du shader
-		NK_STAGE,		  // @stage(vertex|fragment|compute) override explicite
-		NK_ENTRY,		  // @entry("main") override point d'entree
+		NK_ShaderAnnotationKind_Param,		  // @param sur uniform numerique generique
+		NK_ShaderAnnotationKind_Color,		  // @color sur uniform vec3/vec4
+		NK_ShaderAnnotationKind_Range,		  // @range sur uniform numerique (slider sans default-edit)
+		NK_ShaderAnnotationKind_Texture_2D,	  // @texture2D sur sampler2D
+		NK_ShaderAnnotationKind_Texture_Cube,  // @cubemap sur samplerCube
+		NK_ShaderAnnotationKind_Texture_3D,	  // @texture3D sur sampler3D
+		NK_ShaderAnnotationKind_Texture_Array, // @textureArray sur sampler2DArray
+		NK_ShaderAnnotationKind_Enum,		  // @enum sur const int (dropdown UI)
+		NK_ShaderAnnotationKind_Group,		  // @group("section") - separateur UI
+		NK_ShaderAnnotationKind_Hidden,		  // @hidden marque un param a ne pas exposer
+		NK_ShaderAnnotationKind_Material,	  // @material(name=) header du shader
+		NK_ShaderAnnotationKind_Stage,		  // @stage(vertex|fragment|compute) override explicite
+		NK_ShaderAnnotationKind_Entry,		  // @entry("main") override point d'entree
 		// ── Alias types natifs (= @param + glslType pre-rempli) ─────────────
-		NK_TYPE_FLOAT,
-		NK_TYPE_INT,
-		NK_TYPE_BOOL,
-		NK_TYPE_VEC2,
-		NK_TYPE_VEC3,
-		NK_TYPE_VEC4,
-		NK_TYPE_IVEC2,
-		NK_TYPE_IVEC3,
-		NK_TYPE_IVEC4,
-		NK_TYPE_MAT3,
-		NK_TYPE_MAT4,
+		NK_ShaderAnnotationKind_Type_Float,
+		NK_ShaderAnnotationKind_Type_Int,
+		NK_ShaderAnnotationKind_Type_Bool,
+		NK_ShaderAnnotationKind_Type_Vec2,
+		NK_ShaderAnnotationKind_Type_Vec3,
+		NK_ShaderAnnotationKind_Type_Vec4,
+		NK_ShaderAnnotationKind_Type_Ivec_2,
+		NK_ShaderAnnotationKind_Type_Ivec_3,
+		NK_ShaderAnnotationKind_Type_Ivec_4,
+		NK_ShaderAnnotationKind_Type_Mat3,
+		NK_ShaderAnnotationKind_Type_Mat4,
 	};
 
 	// =========================================================================
@@ -97,10 +97,10 @@ namespace nkentseu {
 	 */
 	struct NkShaderAnnotationValue {
 			/**
-			 * @brief Le type rangé : NK_NONE (absente), entier (i), réel ou vecteur (f), chaîne (s), booléen (b).
+			 * @brief Le type rangé : NK_ShaderAnnotationValue_None (absente), entier (i), réel ou vecteur (f), chaîne (s), booléen (b).
 			 */
-			enum class Type : uint32 { NK_NONE, NK_INT, NK_FLOAT, NK_VEC2, NK_VEC3, NK_VEC4, NK_STRING, NK_BOOL };
-			Type type = Type::NK_NONE;
+			enum class Type : uint32 { NK_ShaderAnnotationValue_None, NK_ShaderAnnotationValue_Int, NK_ShaderAnnotationValue_Float, NK_ShaderAnnotationValue_Vec2, NK_ShaderAnnotationValue_Vec3, NK_ShaderAnnotationValue_Vec4, NK_ShaderAnnotationValue_String, NK_ShaderAnnotationValue_Bool };
+			Type type = Type::NK_ShaderAnnotationValue_None;
 			float32 f[4] = {0, 0, 0, 0}; // vecN values (f[0] = scalaire)
 			int32 i = 0;
 			bool b = false;
@@ -115,7 +115,7 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkShaderAnnotation {
-			NkShaderAnnotationKind kind = NkShaderAnnotationKind::NK_PARAM;
+			NkShaderAnnotationKind kind = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Param;
 			NkString name;	// ex: "metallic"
 			NkString label; // ex: "Metallic"
 			NkString tooltip;
@@ -150,7 +150,7 @@ namespace nkentseu {
 	 */
 	struct NkShaderMetadata {
 			NkString materialName; // de @material(name="...")
-			NkSLStage stage = NkSLStage::NK_VERTEX;
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
 			bool stageExplicit = false; // true si @stage() present
 			NkString entryPoint = "main";
 
@@ -205,7 +205,7 @@ namespace nkentseu {
 			 *       Un nom @xxx inconnu n'est pas une annotation : il reste dans le texte.
 			 */
 			static NkShaderAnnotationResult Parse(const NkString &rawSource,
-												  NkSLStage hintStage = NkSLStage::NK_VERTEX);
+												  NkSLStage hintStage = NkSLStage::NK_SLStage_Vertex);
 
 			/**
 			 * @brief Retire les annotations, sans garder les métadonnées (compilation seule).

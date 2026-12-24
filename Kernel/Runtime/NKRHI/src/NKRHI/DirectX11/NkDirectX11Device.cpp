@@ -1191,16 +1191,16 @@ namespace nkentseu {
 			const char *target = nullptr;
 			const char *entry = s.entryPoint ? s.entryPoint : "main";
 			switch (s.stage) {
-				case NkShaderStage::NK_VERTEX:
+				case NkShaderStage::NK_SLStage_Vertex:
 					target = "vs_5_0";
 					break;
-				case NkShaderStage::NK_FRAGMENT:
+				case NkShaderStage::NK_SLStage_Fragment:
 					target = "ps_5_0";
 					break;
-				case NkShaderStage::NK_COMPUTE:
+				case NkShaderStage::NK_SLStage_Compute:
 					target = "cs_5_0";
 					break;
-				case NkShaderStage::NK_GEOMETRY:
+				case NkShaderStage::NK_SLStage_Geometry:
 					target = "gs_5_0";
 					break;
 				default:
@@ -1279,18 +1279,18 @@ namespace nkentseu {
 			}
 
 			switch (s.stage) {
-				case NkShaderStage::NK_VERTEX:
+				case NkShaderStage::NK_SLStage_Vertex:
 					mDevice->CreateVertexShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, &sh.vs);
 					sh.vsBlob = code;
 					code = nullptr; // garder le blob pour InputLayout
 					break;
-				case NkShaderStage::NK_FRAGMENT:
+				case NkShaderStage::NK_SLStage_Fragment:
 					mDevice->CreatePixelShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, &sh.ps);
 					break;
-				case NkShaderStage::NK_COMPUTE:
+				case NkShaderStage::NK_SLStage_Compute:
 					mDevice->CreateComputeShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, &sh.cs);
 					break;
-				case NkShaderStage::NK_GEOMETRY:
+				case NkShaderStage::NK_SLStage_Geometry:
 					mDevice->CreateGeometryShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, &sh.gs);
 					break;
 				default:

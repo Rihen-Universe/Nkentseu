@@ -18,144 +18,144 @@ namespace nkentseu {
 
 	static const KwEntry kKeywords[] = {
 		// Types scalaires
-		{"void", NkSLTokenKind::NK_KW_VOID},
-		{"bool", NkSLTokenKind::NK_KW_BOOL},
-		{"int", NkSLTokenKind::NK_KW_INT},
-		{"uint", NkSLTokenKind::NK_KW_UINT},
-		{"float", NkSLTokenKind::NK_KW_FLOAT},
-		{"double", NkSLTokenKind::NK_KW_DOUBLE},
-		{"half", NkSLTokenKind::NK_KW_HALF}, // FP16 natif (additif)
+		{"void", NkSLTokenKind::NK_SLTokenKind_Kw_Void},
+		{"bool", NkSLTokenKind::NK_SLTokenKind_Kw_Bool},
+		{"int", NkSLTokenKind::NK_SLTokenKind_Kw_Int},
+		{"uint", NkSLTokenKind::NK_SLTokenKind_Kw_Uint},
+		{"float", NkSLTokenKind::NK_SLTokenKind_Kw_Float},
+		{"double", NkSLTokenKind::NK_SLTokenKind_Kw_Double},
+		{"half", NkSLTokenKind::NK_SLTokenKind_Kw_Half}, // FP16 natif (additif)
 		// Vecteurs bool
-		{"bvec2", NkSLTokenKind::NK_KW_BVEC2},
-		{"bvec3", NkSLTokenKind::NK_KW_BVEC3},
-		{"bvec4", NkSLTokenKind::NK_KW_BVEC4},
+		{"bvec2", NkSLTokenKind::NK_SLTokenKind_Kw_Bvec_2},
+		{"bvec3", NkSLTokenKind::NK_SLTokenKind_Kw_Bvec_3},
+		{"bvec4", NkSLTokenKind::NK_SLTokenKind_Kw_Bvec_4},
 		// Vecteurs int
-		{"ivec2", NkSLTokenKind::NK_KW_IVEC2},
-		{"ivec3", NkSLTokenKind::NK_KW_IVEC3},
-		{"ivec4", NkSLTokenKind::NK_KW_IVEC4},
+		{"ivec2", NkSLTokenKind::NK_SLTokenKind_Kw_Ivec_2},
+		{"ivec3", NkSLTokenKind::NK_SLTokenKind_Kw_Ivec_3},
+		{"ivec4", NkSLTokenKind::NK_SLTokenKind_Kw_Ivec_4},
 		// Vecteurs uint
-		{"uvec2", NkSLTokenKind::NK_KW_UVEC2},
-		{"uvec3", NkSLTokenKind::NK_KW_UVEC3},
-		{"uvec4", NkSLTokenKind::NK_KW_UVEC4},
+		{"uvec2", NkSLTokenKind::NK_SLTokenKind_Kw_Uvec_2},
+		{"uvec3", NkSLTokenKind::NK_SLTokenKind_Kw_Uvec_3},
+		{"uvec4", NkSLTokenKind::NK_SLTokenKind_Kw_Uvec_4},
 		// Vecteurs float
-		{"vec2", NkSLTokenKind::NK_KW_VEC2},
-		{"vec3", NkSLTokenKind::NK_KW_VEC3},
-		{"vec4", NkSLTokenKind::NK_KW_VEC4},
+		{"vec2", NkSLTokenKind::NK_SLTokenKind_Kw_Vec2},
+		{"vec3", NkSLTokenKind::NK_SLTokenKind_Kw_Vec3},
+		{"vec4", NkSLTokenKind::NK_SLTokenKind_Kw_Vec4},
 		// Vecteurs double
-		{"dvec2", NkSLTokenKind::NK_KW_DVEC2},
-		{"dvec3", NkSLTokenKind::NK_KW_DVEC3},
-		{"dvec4", NkSLTokenKind::NK_KW_DVEC4},
+		{"dvec2", NkSLTokenKind::NK_SLTokenKind_Kw_Dvec_2},
+		{"dvec3", NkSLTokenKind::NK_SLTokenKind_Kw_Dvec_3},
+		{"dvec4", NkSLTokenKind::NK_SLTokenKind_Kw_Dvec_4},
 		// Matrices
-		{"mat2", NkSLTokenKind::NK_KW_MAT2},
-		{"mat3", NkSLTokenKind::NK_KW_MAT3},
-		{"mat4", NkSLTokenKind::NK_KW_MAT4},
-		{"mat2x2", NkSLTokenKind::NK_KW_MAT2X2},
-		{"mat2x3", NkSLTokenKind::NK_KW_MAT2X3},
-		{"mat2x4", NkSLTokenKind::NK_KW_MAT2X4},
-		{"mat3x2", NkSLTokenKind::NK_KW_MAT3X2},
-		{"mat3x3", NkSLTokenKind::NK_KW_MAT3X3},
-		{"mat3x4", NkSLTokenKind::NK_KW_MAT3X4},
-		{"mat4x2", NkSLTokenKind::NK_KW_MAT4X2},
-		{"mat4x3", NkSLTokenKind::NK_KW_MAT4X3},
-		{"mat4x4", NkSLTokenKind::NK_KW_MAT4X4},
-		{"dmat2", NkSLTokenKind::NK_KW_DMAT2},
-		{"dmat3", NkSLTokenKind::NK_KW_DMAT3},
-		{"dmat4", NkSLTokenKind::NK_KW_DMAT4},
+		{"mat2", NkSLTokenKind::NK_SLTokenKind_Kw_Mat2},
+		{"mat3", NkSLTokenKind::NK_SLTokenKind_Kw_Mat3},
+		{"mat4", NkSLTokenKind::NK_SLTokenKind_Kw_Mat4},
+		{"mat2x2", NkSLTokenKind::NK_SLTokenKind_Kw_Mat2_X2},
+		{"mat2x3", NkSLTokenKind::NK_SLTokenKind_Kw_Mat2_X3},
+		{"mat2x4", NkSLTokenKind::NK_SLTokenKind_Kw_Mat2_X4},
+		{"mat3x2", NkSLTokenKind::NK_SLTokenKind_Kw_Mat3_X2},
+		{"mat3x3", NkSLTokenKind::NK_SLTokenKind_Kw_Mat3_X3},
+		{"mat3x4", NkSLTokenKind::NK_SLTokenKind_Kw_Mat3_X4},
+		{"mat4x2", NkSLTokenKind::NK_SLTokenKind_Kw_Mat4_X2},
+		{"mat4x3", NkSLTokenKind::NK_SLTokenKind_Kw_Mat4_X3},
+		{"mat4x4", NkSLTokenKind::NK_SLTokenKind_Kw_Mat4_X4},
+		{"dmat2", NkSLTokenKind::NK_SLTokenKind_Kw_Dmat_2},
+		{"dmat3", NkSLTokenKind::NK_SLTokenKind_Kw_Dmat_3},
+		{"dmat4", NkSLTokenKind::NK_SLTokenKind_Kw_Dmat_4},
 		// Samplers
-		{"sampler2D", NkSLTokenKind::NK_KW_SAMPLER2D},
-		{"sampler2DShadow", NkSLTokenKind::NK_KW_SAMPLER2D_SHADOW},
-		{"sampler2DArray", NkSLTokenKind::NK_KW_SAMPLER2D_ARRAY},
-		{"sampler2DArrayShadow", NkSLTokenKind::NK_KW_SAMPLER2D_ARRAY_SHADOW},
-		{"samplerCube", NkSLTokenKind::NK_KW_SAMPLERCUBE},
-		{"samplerCubeShadow", NkSLTokenKind::NK_KW_SAMPLERCUBE_SHADOW},
-		{"sampler3D", NkSLTokenKind::NK_KW_SAMPLER3D},
-		{"isampler2D", NkSLTokenKind::NK_KW_ISAMPLER2D},
-		{"usampler2D", NkSLTokenKind::NK_KW_USAMPLER2D},
+		{"sampler2D", NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_2D},
+		{"sampler2DShadow", NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_2D_Shadow},
+		{"sampler2DArray", NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_2D_Array},
+		{"sampler2DArrayShadow", NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_2D_Array_Shadow},
+		{"samplerCube", NkSLTokenKind::NK_SLTokenKind_Kw_Samplercube},
+		{"samplerCubeShadow", NkSLTokenKind::NK_SLTokenKind_Kw_Samplercube_Shadow},
+		{"sampler3D", NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_3D},
+		{"isampler2D", NkSLTokenKind::NK_SLTokenKind_Kw_Isampler_2D},
+		{"usampler2D", NkSLTokenKind::NK_SLTokenKind_Kw_Usampler_2D},
 		// Images
-		{"image2D", NkSLTokenKind::NK_KW_IMAGE2D},
-		{"iimage2D", NkSLTokenKind::NK_KW_IIMAGE2D},
-		{"uimage2D", NkSLTokenKind::NK_KW_UIMAGE2D},
+		{"image2D", NkSLTokenKind::NK_SLTokenKind_Kw_Image_2D},
+		{"iimage2D", NkSLTokenKind::NK_SLTokenKind_Kw_Iimage_2D},
+		{"uimage2D", NkSLTokenKind::NK_SLTokenKind_Kw_Uimage_2D},
 		// --- Samplers/images additionnels (toutes dimensionalites) ---
-		{"sampler1D", NkSLTokenKind::NK_KW_SAMPLER1D},
-		{"sampler1DArray", NkSLTokenKind::NK_KW_SAMPLER1D_ARRAY},
-		{"samplerCubeArray", NkSLTokenKind::NK_KW_SAMPLERCUBE_ARRAY},
-		{"samplerCubeArrayShadow", NkSLTokenKind::NK_KW_SAMPLERCUBE_ARRAY_SHADOW},
-		{"sampler2DMS", NkSLTokenKind::NK_KW_SAMPLER2DMS},
-		{"isampler1D", NkSLTokenKind::NK_KW_ISAMPLER1D},
-		{"usampler1D", NkSLTokenKind::NK_KW_USAMPLER1D},
-		{"isampler3D", NkSLTokenKind::NK_KW_ISAMPLER3D},
-		{"usampler3D", NkSLTokenKind::NK_KW_USAMPLER3D},
-		{"isamplerCube", NkSLTokenKind::NK_KW_ISAMPLERCUBE},
-		{"usamplerCube", NkSLTokenKind::NK_KW_USAMPLERCUBE},
-		{"isampler2DArray", NkSLTokenKind::NK_KW_ISAMPLER2D_ARRAY},
-		{"usampler2DArray", NkSLTokenKind::NK_KW_USAMPLER2D_ARRAY},
-		{"isamplerCubeArray", NkSLTokenKind::NK_KW_ISAMPLERCUBE_ARRAY},
-		{"usamplerCubeArray", NkSLTokenKind::NK_KW_USAMPLERCUBE_ARRAY},
-		{"image1D", NkSLTokenKind::NK_KW_IMAGE1D},
-		{"iimage1D", NkSLTokenKind::NK_KW_IIMAGE1D},
-		{"uimage1D", NkSLTokenKind::NK_KW_UIMAGE1D},
-		{"image3D", NkSLTokenKind::NK_KW_IMAGE3D},
-		{"iimage3D", NkSLTokenKind::NK_KW_IIMAGE3D},
-		{"uimage3D", NkSLTokenKind::NK_KW_UIMAGE3D},
-		{"imageCube", NkSLTokenKind::NK_KW_IMAGECUBE},
-		{"iimageCube", NkSLTokenKind::NK_KW_IIMAGECUBE},
-		{"uimageCube", NkSLTokenKind::NK_KW_UIMAGECUBE},
-		{"image2DArray", NkSLTokenKind::NK_KW_IMAGE2D_ARRAY},
-		{"iimage2DArray", NkSLTokenKind::NK_KW_IIMAGE2D_ARRAY},
-		{"uimage2DArray", NkSLTokenKind::NK_KW_UIMAGE2D_ARRAY},
+		{"sampler1D", NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_1D},
+		{"sampler1DArray", NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_1D_Array},
+		{"samplerCubeArray", NkSLTokenKind::NK_SLTokenKind_Kw_Samplercube_Array},
+		{"samplerCubeArrayShadow", NkSLTokenKind::NK_SLTokenKind_Kw_Samplercube_Array_Shadow},
+		{"sampler2DMS", NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_2_Dms},
+		{"isampler1D", NkSLTokenKind::NK_SLTokenKind_Kw_Isampler_1D},
+		{"usampler1D", NkSLTokenKind::NK_SLTokenKind_Kw_Usampler_1D},
+		{"isampler3D", NkSLTokenKind::NK_SLTokenKind_Kw_Isampler_3D},
+		{"usampler3D", NkSLTokenKind::NK_SLTokenKind_Kw_Usampler_3D},
+		{"isamplerCube", NkSLTokenKind::NK_SLTokenKind_Kw_Isamplercube},
+		{"usamplerCube", NkSLTokenKind::NK_SLTokenKind_Kw_Usamplercube},
+		{"isampler2DArray", NkSLTokenKind::NK_SLTokenKind_Kw_Isampler_2D_Array},
+		{"usampler2DArray", NkSLTokenKind::NK_SLTokenKind_Kw_Usampler_2D_Array},
+		{"isamplerCubeArray", NkSLTokenKind::NK_SLTokenKind_Kw_Isamplercube_Array},
+		{"usamplerCubeArray", NkSLTokenKind::NK_SLTokenKind_Kw_Usamplercube_Array},
+		{"image1D", NkSLTokenKind::NK_SLTokenKind_Kw_Image_1D},
+		{"iimage1D", NkSLTokenKind::NK_SLTokenKind_Kw_Iimage_1D},
+		{"uimage1D", NkSLTokenKind::NK_SLTokenKind_Kw_Uimage_1D},
+		{"image3D", NkSLTokenKind::NK_SLTokenKind_Kw_Image_3D},
+		{"iimage3D", NkSLTokenKind::NK_SLTokenKind_Kw_Iimage_3D},
+		{"uimage3D", NkSLTokenKind::NK_SLTokenKind_Kw_Uimage_3D},
+		{"imageCube", NkSLTokenKind::NK_SLTokenKind_Kw_Imagecube},
+		{"iimageCube", NkSLTokenKind::NK_SLTokenKind_Kw_Iimagecube},
+		{"uimageCube", NkSLTokenKind::NK_SLTokenKind_Kw_Uimagecube},
+		{"image2DArray", NkSLTokenKind::NK_SLTokenKind_Kw_Image_2D_Array},
+		{"iimage2DArray", NkSLTokenKind::NK_SLTokenKind_Kw_Iimage_2D_Array},
+		{"uimage2DArray", NkSLTokenKind::NK_SLTokenKind_Kw_Uimage_2D_Array},
 		// (13/11/2026, plan RTX etape 2) le lancer de rayons en ligne
-		{"accelerationStructure", NkSLTokenKind::NK_KW_ACCEL_STRUCT},
-		{"rayQuery", NkSLTokenKind::NK_KW_RAY_QUERY},
+		{"accelerationStructure", NkSLTokenKind::NK_SLTokenKind_Kw_Accel_Struct},
+		{"rayQuery", NkSLTokenKind::NK_SLTokenKind_Kw_Ray_Query},
 		// Qualificateurs de stockage
-		{"in", NkSLTokenKind::NK_KW_IN},
-		{"out", NkSLTokenKind::NK_KW_OUT},
-		{"inout", NkSLTokenKind::NK_KW_INOUT},
-		{"uniform", NkSLTokenKind::NK_KW_UNIFORM},
-		{"buffer", NkSLTokenKind::NK_KW_BUFFER},
-		{"push_constant", NkSLTokenKind::NK_KW_PUSH_CONSTANT},
-		{"shared", NkSLTokenKind::NK_KW_SHARED},
-		{"workgroup", NkSLTokenKind::NK_KW_WORKGROUP},
+		{"in", NkSLTokenKind::NK_SLTokenKind_Kw_In},
+		{"out", NkSLTokenKind::NK_SLTokenKind_Kw_Out},
+		{"inout", NkSLTokenKind::NK_SLTokenKind_Kw_Inout},
+		{"uniform", NkSLTokenKind::NK_SLTokenKind_Kw_Uniform},
+		{"buffer", NkSLTokenKind::NK_SLTokenKind_Kw_Buffer},
+		{"push_constant", NkSLTokenKind::NK_SLTokenKind_Kw_Push_Constant},
+		{"shared", NkSLTokenKind::NK_SLTokenKind_Kw_Shared},
+		{"workgroup", NkSLTokenKind::NK_SLTokenKind_Kw_Workgroup},
 		// Interpolation
-		{"smooth", NkSLTokenKind::NK_KW_SMOOTH},
-		{"flat", NkSLTokenKind::NK_KW_FLAT},
-		{"noperspective", NkSLTokenKind::NK_KW_NOPERSPECTIVE},
+		{"smooth", NkSLTokenKind::NK_SLTokenKind_Kw_Smooth},
+		{"flat", NkSLTokenKind::NK_SLTokenKind_Kw_Flat},
+		{"noperspective", NkSLTokenKind::NK_SLTokenKind_Kw_Noperspective},
 		// Précision
-		{"lowp", NkSLTokenKind::NK_KW_LOWP},
-		{"mediump", NkSLTokenKind::NK_KW_MEDIUMP},
-		{"highp", NkSLTokenKind::NK_KW_HIGHP},
+		{"lowp", NkSLTokenKind::NK_SLTokenKind_Kw_Lowp},
+		{"mediump", NkSLTokenKind::NK_SLTokenKind_Kw_Mediump},
+		{"highp", NkSLTokenKind::NK_SLTokenKind_Kw_Highp},
 		// Flux
-		{"if", NkSLTokenKind::NK_KW_IF},
-		{"else", NkSLTokenKind::NK_KW_ELSE},
-		{"for", NkSLTokenKind::NK_KW_FOR},
-		{"while", NkSLTokenKind::NK_KW_WHILE},
-		{"do", NkSLTokenKind::NK_KW_DO},
-		{"break", NkSLTokenKind::NK_KW_BREAK},
-		{"continue", NkSLTokenKind::NK_KW_CONTINUE},
-		{"return", NkSLTokenKind::NK_KW_RETURN},
-		{"discard", NkSLTokenKind::NK_KW_DISCARD},
-		{"switch", NkSLTokenKind::NK_KW_SWITCH},
-		{"case", NkSLTokenKind::NK_KW_CASE},
-		{"default", NkSLTokenKind::NK_KW_DEFAULT},
+		{"if", NkSLTokenKind::NK_SLTokenKind_Kw_If},
+		{"else", NkSLTokenKind::NK_SLTokenKind_Kw_Else},
+		{"for", NkSLTokenKind::NK_SLTokenKind_Kw_For},
+		{"while", NkSLTokenKind::NK_SLTokenKind_Kw_While},
+		{"do", NkSLTokenKind::NK_SLTokenKind_Kw_Do},
+		{"break", NkSLTokenKind::NK_SLTokenKind_Kw_Break},
+		{"continue", NkSLTokenKind::NK_SLTokenKind_Kw_Continue},
+		{"return", NkSLTokenKind::NK_SLTokenKind_Kw_Return},
+		{"discard", NkSLTokenKind::NK_SLTokenKind_Kw_Discard},
+		{"switch", NkSLTokenKind::NK_SLTokenKind_Kw_Switch},
+		{"case", NkSLTokenKind::NK_SLTokenKind_Kw_Case},
+		{"default", NkSLTokenKind::NK_SLTokenKind_Kw_Default},
 		// Struct / layout
-		{"struct", NkSLTokenKind::NK_KW_STRUCT},
-		{"layout", NkSLTokenKind::NK_KW_LAYOUT},
+		{"struct", NkSLTokenKind::NK_SLTokenKind_Kw_Struct},
+		{"layout", NkSLTokenKind::NK_SLTokenKind_Kw_Layout},
 		// Const
-		{"const", NkSLTokenKind::NK_KW_CONST},
-		{"invariant", NkSLTokenKind::NK_KW_INVARIANT},
+		{"const", NkSLTokenKind::NK_SLTokenKind_Kw_Const},
+		{"invariant", NkSLTokenKind::NK_SLTokenKind_Kw_Invariant},
 		// Builtins
-		{"gl_Position", NkSLTokenKind::NK_KW_BUILTIN_POSITION},
-		{"gl_FragCoord", NkSLTokenKind::NK_KW_BUILTIN_FRAGCOORD},
-		{"gl_FragDepth", NkSLTokenKind::NK_KW_BUILTIN_FRAGDEPTH},
-		{"gl_VertexID", NkSLTokenKind::NK_KW_BUILTIN_VERTEXID},
-		{"gl_InstanceID", NkSLTokenKind::NK_KW_BUILTIN_INSTANCEID},
-		{"gl_FrontFacing", NkSLTokenKind::NK_KW_BUILTIN_FRONTFACING},
-		{"gl_LocalInvocationID", NkSLTokenKind::NK_KW_BUILTIN_LOCALINVID},
-		{"gl_GlobalInvocationID", NkSLTokenKind::NK_KW_BUILTIN_GLOBALINVID},
-		{"gl_WorkGroupID", NkSLTokenKind::NK_KW_BUILTIN_WORKINVID},
+		{"gl_Position", NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Position},
+		{"gl_FragCoord", NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Fragcoord},
+		{"gl_FragDepth", NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Fragdepth},
+		{"gl_VertexID", NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Vertexid},
+		{"gl_InstanceID", NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Instanceid},
+		{"gl_FrontFacing", NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Frontfacing},
+		{"gl_LocalInvocationID", NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Localinvid},
+		{"gl_GlobalInvocationID", NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Globalinvid},
+		{"gl_WorkGroupID", NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Workinvid},
 		// Booléens
-		{"true", NkSLTokenKind::NK_LIT_BOOL},
-		{"false", NkSLTokenKind::NK_LIT_BOOL},
-		{nullptr, NkSLTokenKind::NK_UNKNOWN},
+		{"true", NkSLTokenKind::NK_SLTokenKind_Lit_Bool},
+		{"false", NkSLTokenKind::NK_SLTokenKind_Lit_Bool},
+		{nullptr, NkSLTokenKind::NK_SLTokenKind_Unknown},
 	};
 
 	// Annotations (commencent par @)
@@ -165,13 +165,13 @@ namespace nkentseu {
 	};
 
 	static const AtEntry kAnnotations[] = {
-		{"binding", NkSLTokenKind::NK_AT_BINDING},
-		{"location", NkSLTokenKind::NK_AT_LOCATION},
-		{"push_constant", NkSLTokenKind::NK_AT_PUSH_CONSTANT},
-		{"stage", NkSLTokenKind::NK_AT_STAGE},
-		{"entry", NkSLTokenKind::NK_AT_ENTRY},
-		{"builtin", NkSLTokenKind::NK_AT_BUILTIN},
-		{nullptr, NkSLTokenKind::NK_UNKNOWN},
+		{"binding", NkSLTokenKind::NK_SLTokenKind_At_Binding},
+		{"location", NkSLTokenKind::NK_SLTokenKind_At_Location},
+		{"push_constant", NkSLTokenKind::NK_SLTokenKind_At_Push_Constant},
+		{"stage", NkSLTokenKind::NK_SLTokenKind_At_Stage},
+		{"entry", NkSLTokenKind::NK_SLTokenKind_At_Entry},
+		{"builtin", NkSLTokenKind::NK_SLTokenKind_At_Builtin},
+		{nullptr, NkSLTokenKind::NK_SLTokenKind_Unknown},
 	};
 
 	// =============================================================================
@@ -284,7 +284,7 @@ namespace nkentseu {
 			if (s == kKeywords[i].text)
 				return kKeywords[i].kind;
 		}
-		return NkSLTokenKind::NK_IDENT;
+		return NkSLTokenKind::NK_SLTokenKind_Ident;
 	}
 
 	// =============================================================================
@@ -297,7 +297,7 @@ namespace nkentseu {
 			buf += Advance();
 		tok.kind = KeywordOrIdent(buf);
 		tok.text = buf;
-		if (tok.kind == NkSLTokenKind::NK_LIT_BOOL)
+		if (tok.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Bool)
 			tok.boolVal = (buf == "true");
 		return tok;
 	}
@@ -430,10 +430,10 @@ namespace nkentseu {
 
 		tok.text = buf;
 		if (isDouble) {
-			tok.kind = NkSLTokenKind::NK_LIT_DOUBLE;
+			tok.kind = NkSLTokenKind::NK_SLTokenKind_Lit_Double;
 			tok.floatVal = atof(buf.CStr());
 		} else if (isFloat) {
-			tok.kind = NkSLTokenKind::NK_LIT_FLOAT;
+			tok.kind = NkSLTokenKind::NK_SLTokenKind_Lit_Float;
 			tok.floatVal = atof(buf.CStr());
 		} else {
 			const uint64 v = digits.Empty() ? 0ull : (uint64)strtoull(digits.CStr(), nullptr, base);
@@ -444,10 +444,10 @@ namespace nkentseu {
 			// libre pour qui veut être explicite. En base 10, on ne touche à rien.
 			const bool bitPatternTooBig = (base != 10) && !isUint && v > 0x7FFFFFFFull;
 			if (isUint || bitPatternTooBig) {
-				tok.kind = NkSLTokenKind::NK_LIT_UINT;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Lit_Uint;
 				tok.uintVal = v;
 			} else {
-				tok.kind = NkSLTokenKind::NK_LIT_INT;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Lit_Int;
 				tok.intVal = (int64)v;
 			}
 		}
@@ -465,7 +465,7 @@ namespace nkentseu {
 		while (!IsAtEnd() && IsAlNum(Current()))
 			buf += Advance();
 		tok.text = "@" + buf;
-		tok.kind = NkSLTokenKind::NK_AT;
+		tok.kind = NkSLTokenKind::NK_SLTokenKind_At;
 		for (int i = 0; kAnnotations[i].text; i++) {
 			if (buf == kAnnotations[i].text) {
 				tok.kind = kAnnotations[i].kind;
@@ -507,97 +507,97 @@ namespace nkentseu {
 
 		switch (c) {
 			case '+':
-				tok.kind = twoChar('+', NkSLTokenKind::NK_OP_INC,
-								   twoChar('=', NkSLTokenKind::NK_OP_PLUS_ASSIGN, NkSLTokenKind::NK_OP_PLUS));
+				tok.kind = twoChar('+', NkSLTokenKind::NK_SLTokenKind_Op_Inc,
+								   twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Plus_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Plus));
 				break;
 			case '-':
-				tok.kind = twoChar('-', NkSLTokenKind::NK_OP_DEC,
-								   twoChar('=', NkSLTokenKind::NK_OP_MINUS_ASSIGN, NkSLTokenKind::NK_OP_MINUS));
+				tok.kind = twoChar('-', NkSLTokenKind::NK_SLTokenKind_Op_Dec,
+								   twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Minus_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Minus));
 				break;
 			case '*':
-				tok.kind = twoChar('=', NkSLTokenKind::NK_OP_STAR_ASSIGN, NkSLTokenKind::NK_OP_STAR);
+				tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Star_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Star);
 				break;
 			case '/':
-				tok.kind = twoChar('=', NkSLTokenKind::NK_OP_SLASH_ASSIGN, NkSLTokenKind::NK_OP_SLASH);
+				tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Slash_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Slash);
 				break;
 			case '%':
-				tok.kind = twoChar('=', NkSLTokenKind::NK_OP_PERCENT, NkSLTokenKind::NK_OP_PERCENT);
+				tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Percent, NkSLTokenKind::NK_SLTokenKind_Op_Percent);
 				break; // simplified
 			case '=':
-				tok.kind = twoChar('=', NkSLTokenKind::NK_OP_EQ, NkSLTokenKind::NK_OP_ASSIGN);
+				tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Eq, NkSLTokenKind::NK_SLTokenKind_Op_Assign);
 				break;
 			case '!':
-				tok.kind = twoChar('=', NkSLTokenKind::NK_OP_NEQ, NkSLTokenKind::NK_OP_LNOT);
+				tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Neq, NkSLTokenKind::NK_SLTokenKind_Op_Lnot);
 				break;
 			case '<':
 				if (Match('<')) {
 					tok.text += '<';
-					tok.kind = twoChar('=', NkSLTokenKind::NK_OP_LSHIFT_ASSIGN, NkSLTokenKind::NK_OP_LSHIFT);
+					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift);
 				} else
-					tok.kind = twoChar('=', NkSLTokenKind::NK_OP_LE, NkSLTokenKind::NK_OP_LT);
+					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_LE, NkSLTokenKind::NK_SLTokenKind_Op_LT);
 				break;
 			case '>':
 				if (Match('>')) {
 					tok.text += '>';
-					tok.kind = twoChar('=', NkSLTokenKind::NK_OP_RSHIFT_ASSIGN, NkSLTokenKind::NK_OP_RSHIFT);
+					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift);
 				} else
-					tok.kind = twoChar('=', NkSLTokenKind::NK_OP_GE, NkSLTokenKind::NK_OP_GT);
+					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Ge, NkSLTokenKind::NK_SLTokenKind_Op_Gt);
 				break;
 			case '&':
-				tok.kind = twoChar('&', NkSLTokenKind::NK_OP_LAND,
-								   twoChar('=', NkSLTokenKind::NK_OP_AND_ASSIGN, NkSLTokenKind::NK_OP_AND));
+				tok.kind = twoChar('&', NkSLTokenKind::NK_SLTokenKind_Op_Land,
+								   twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_And_Assign, NkSLTokenKind::NK_SLTokenKind_Op_And));
 				break;
 			case '|':
-				tok.kind = twoChar('|', NkSLTokenKind::NK_OP_LOR,
-								   twoChar('=', NkSLTokenKind::NK_OP_OR_ASSIGN, NkSLTokenKind::NK_OP_OR));
+				tok.kind = twoChar('|', NkSLTokenKind::NK_SLTokenKind_Op_Lor,
+								   twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Or_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Or));
 				break;
 			case '^':
-				tok.kind = twoChar('=', NkSLTokenKind::NK_OP_XOR_ASSIGN, NkSLTokenKind::NK_OP_XOR);
+				tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Xor_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Xor);
 				break;
 			case '~':
-				tok.kind = NkSLTokenKind::NK_OP_TILDE;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Op_Tilde;
 				break;
 			case '.':
-				tok.kind = NkSLTokenKind::NK_OP_DOT;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Op_Dot;
 				break;
 			case ',':
-				tok.kind = NkSLTokenKind::NK_OP_COMMA;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Op_Comma;
 				break;
 			case ';':
-				tok.kind = NkSLTokenKind::NK_OP_SEMICOLON;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Op_Semicolon;
 				break;
 			case ':':
-				tok.kind = NkSLTokenKind::NK_OP_COLON;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Op_Colon;
 				break;
 			case '?':
-				tok.kind = NkSLTokenKind::NK_OP_QUESTION;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Op_Question;
 				break;
 			case '(':
-				tok.kind = NkSLTokenKind::NK_LPAREN;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Left_Paren;
 				break;
 			case ')':
-				tok.kind = NkSLTokenKind::NK_RPAREN;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Right_Paren;
 				break;
 			case '[':
-				tok.kind = NkSLTokenKind::NK_LBRACKET;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Left_Bracket;
 				break;
 			case ']':
-				tok.kind = NkSLTokenKind::NK_RBRACKET;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Right_Bracket;
 				break;
 			case '{':
-				tok.kind = NkSLTokenKind::NK_LBRACE;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Left_Brace;
 				break;
 			case '}':
-				tok.kind = NkSLTokenKind::NK_RBRACE;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Right_Brace;
 				break;
 			case '#':
-				tok.kind = NkSLTokenKind::NK_HASH;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Hash;
 				break;
 			default:
 				// Un caractère que le langage ne connaît pas produisait un token
-				// NK_UNKNOWN muet : le parser échouait ensuite sur « got '' », sans
+				// NK_SLTokenKind_Unknown muet : le parser échouait ensuite sur « got '' », sans
 				// dire quel caractère ni où. On le nomme et on le situe.
-				tok.kind = NkSLTokenKind::NK_UNKNOWN;
+				tok.kind = NkSLTokenKind::NK_SLTokenKind_Unknown;
 				ErrorAt(tok.line, tok.column, NkString("caractère inattendu '") + NkString(1, c) + "' dans la source");
 				break;
 		}
@@ -609,7 +609,7 @@ namespace nkentseu {
 		SkipWhitespaceAndComments();
 		if (IsAtEnd()) {
 			NkSLToken tok;
-			tok.kind = NkSLTokenKind::NK_END_OF_FILE;
+			tok.kind = NkSLTokenKind::NK_SLTokenKind_End_Of_File;
 			tok.line = mLine;
 			return tok;
 		}
@@ -640,7 +640,7 @@ namespace nkentseu {
 		}
 		if (!IsAtEnd())
 			Advance(); // consume closing quote
-		tok.kind = NkSLTokenKind::NK_LIT_STRING;
+		tok.kind = NkSLTokenKind::NK_SLTokenKind_Lit_String;
 		tok.text = buf;
 		return tok;
 	}
