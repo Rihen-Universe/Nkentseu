@@ -18,6 +18,13 @@
 // ANIMATIONS : seule la première image est rendue (la vidéo est l'affaire de
 // NKMedia).
 // =============================================================================
+/**
+ * @file NkWebPDecoder.h
+ * @brief Lecture d'un fichier WebP (RFC 9649) sans bibliothèque externe : sans perte
+ *        (VP8L), avec pertes (VP8) et transparence (ALPH).
+ * @ingroup NKImage
+ * @note Animations : seule la première image est rendue.
+ */
 #pragma once
 
 #include "NKImage/Core/NkImage.h"
@@ -25,9 +32,14 @@
 namespace nkentseu {
 	namespace webp {
 
-		/// Lit un fichier WebP complet (en-tête RIFF compris). Rend une image
-		/// NK_ImagePixelFormat_RGBA32 si le fichier porte de la transparence, NK_ImagePixelFormat_RGB24 sinon, et une
-		/// image INVALIDE si le fichier est abîmé : jamais une image inventée.
+		/**
+		 * @brief Lit un fichier WebP complet (en-tête RIFF compris). Rend une image
+		 * NK_ImagePixelFormat_RGBA32 si le fichier porte de la transparence, NK_ImagePixelFormat_RGB24 sinon, et une
+		 * image INVALIDE si le fichier est abîmé : jamais une image inventée.
+		 * @param data Contenu complet du fichier WebP, lu pendant l'appel seulement.
+		 * @param size Taille de `data` en octets.
+		 * @return L'image décodée par valeur (RGBA32 ou RGB24), ou une image INVALIDE.
+		 */
 		NkImage NkWebPRead(const uint8 *data, usize size) noexcept;
 
 	} // namespace webp

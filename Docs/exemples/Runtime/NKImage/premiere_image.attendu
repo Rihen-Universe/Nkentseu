@@ -1,0 +1,6 @@
+image : 8 x 8, 4 canaux, valide oui
+pixel (1, 1) : 255 0 0 255
+pixel (6, 1) : 0 0 0 255
+moitié : 4 x 4, pixel (0, 0) : 255 0 0
+PNG encodé : oui, tampon non vide : oui
+PNG relu : oui, 8 x 8, pixel (1, 1) : 255 0 0 255

@@ -30,8 +30,9 @@
  *    - Tiles (TILE_* flag dans version) : niveaux mip/multipart non supportes.
  *    - Multipart EXR 2.0 : un seul "part" lu, les autres ignores.
  *
- *  Ecriture : non implementee dans v0 (uniquement Decode). L'export HDR
- *             standard via NkHDRCodec couvre le besoin "sauvegarder en HDR".
+ *  Ecriture : Encode() écrit du scanline single-part, compression NONE, canaux
+ *             FLOAT 32 bits R/G/B[/A] (les entrées 8 bits sont converties en [0,1]).
+ *             (Ce paragraphe disait « non implémentée dans v0 » : périmé.)
  *
  * @Pixel_output
  *  - 3 canaux (R/G/B ou Y/RY/BY)  -> NK_ImagePixelFormat_RGB96F   (3 * float32)
@@ -45,19 +46,31 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Codec OpenEXR : décodage des fichiers scanline single-part, encodage en flottants 32 bits sans compression.
+	 *
+	 * Fonctions statiques sans état partagé : plusieurs fils peuvent les appeler en même temps.
+	 */
 	class NKENTSEU_IMAGE_API NkEXRCodec {
 		public:
-			/// Decode un buffer EXR en NkImage RGB96F ou RGBA128F.
-			/// @param data  Buffer EXR complet (entete + offset table + chunks).
-			/// @param size  Taille du buffer en octets.
-			/// @return      L'image PAR VALEUR (elle se libere toute seule). En cas
-			///              de format invalide / compression non supportee, l'image
-			///              rendue est INVALIDE (IsValid()==false).
+			/**
+			 * @brief Décode un buffer EXR en NkImage RGB96F ou RGBA128F.
+			 * @param data  Buffer EXR complet (en-tête + table des décalages + blocs), lu pendant l'appel seulement.
+			 * @param size  Taille du buffer en octets.
+			 * @return      L'image PAR VALEUR (elle se libère toute seule). En cas
+			 *              de format invalide / compression non supportée, l'image
+			 *              rendue est INVALIDE (IsValid()==false).
+			 */
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 
-			/// Encode une NkImage en EXR (scanline single-part, compression NONE, canaux
-			/// FLOAT 32-bit R/G/B[/A]). Les entrées 8-bit sont converties en float [0,1].
-			/// @param out  Buffer alloué via NkAlloc (à libérer avec NkFree). @return false si erreur.
+			/**
+			 * @brief Encode une NkImage en EXR (scanline single-part, compression NONE, canaux
+			 * FLOAT 32-bit R/G/B[/A]). Les entrées 8-bit sont converties en float [0,1].
+			 * @param img Image à encoder.
+			 * @param out Reçoit le tampon alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
+			 * @param outSize Reçoit la taille du tampon en octets.
+			 * @return true si l'encodage a réussi, false sinon.
+			 */
 			static bool Encode(const NkImage &img, uint8 *&out, usize &outSize) noexcept;
 	};
 

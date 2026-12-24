@@ -23,31 +23,53 @@ namespace nkentseu {
 	//     usize  size;   // width * height * 4
 	// };
 
+	/**
+	 * @brief Codec Radiance HDR (RGBE) : décodage, encodage en fichier ou en mémoire, et passage en 8 bits.
+	 *
+	 * Fonctions statiques sans état partagé : plusieurs fils peuvent les appeler en même temps.
+	 */
 	class NKENTSEU_IMAGE_API NkHDRCodec {
 		public:
-			/// Décode un fichier HDR en NkImage RGB96F (float32).
-			/// @return  L'image décodée PAR VALEUR ; image INVALIDE (`!IsValid()`) en cas d'échec.
+			/**
+			 * @brief Décode un fichier HDR en NkImage RGB96F (float32).
+			 * @param data Contenu complet du fichier, lu pendant l'appel seulement.
+			 * @param size Taille de `data` en octets.
+			 * @return  L'image décodée PAR VALEUR ; image INVALIDE (`!IsValid()`) en cas d'échec.
+			 */
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
-			/// Écrit l'image dans un fichier .hdr avec RLE compressé.
+			/**
+			 * @brief Écrit l'image dans un fichier .hdr avec RLE compressé.
+			 * @param img Image à écrire (encodée par EncodeToMemory).
+			 * @param path Chemin du fichier de sortie (remplacé s'il existe).
+			 * @return true si l'encodage et l'écriture ont réussi ; false si path est nul.
+			 */
 			static bool Encode(const NkImage &img, const char *path) noexcept;
-			/// Encode en mémoire. `out` est alloué via l'allocateur NKMemory
-			/// (nkentseu::memory::NkAlloc) ; l'appelant DOIT le libérer avec
-			/// `nkentseu::memory::NkFree(out)`. NE PAS utiliser `std::free` :
-			/// l'allocateur custom n'est pas compatible avec le heap CRT et un
-			/// free CRT cause une heap corruption (crash c0000374 sur Windows).
+			/**
+			 * @brief Encode en mémoire. `out` est alloué via l'allocateur NKMemory
+			 * (nkentseu::memory::NkAlloc) ; l'appelant DOIT le libérer avec
+			 * `nkentseu::memory::NkFree(out)`. NE PAS utiliser `std::free` :
+			 * l'allocateur custom n'est pas compatible avec le heap CRT et un
+			 * free CRT cause une heap corruption (crash c0000374 sur Windows).
+			 * @param img Image à encoder.
+			 * @param out Reçoit le tampon alloué par NkAlloc.
+			 * @param outSize Reçoit la taille du tampon en octets.
+			 * @return true si l'encodage a réussi.
+			 */
 			static bool EncodeToMemory(const NkImage &img, uint8 *&out, usize &outSize) noexcept;
 
-			/// Convertit une image HDR (RGB96F) en texture RGBA8 avec tone mapping.
-			/// @param hdrImage   Image HDR valide au format NK_ImagePixelFormat_RGB96F.
-			/// @param exposure   Facteur d’exposition supplémentaire (optionnel, défaut = 1.0).
-			/// @param gamma      Correction gamma (défaut = 2.2). Si <= 0, pas de gamma.
-			/// @return           Nouvelle image NkImage au format NK_ImagePixelFormat_RGBA32, rendue PAR VALEUR
-			///                   (libérée par son destructeur) ; INVALIDE en cas d'échec.
+			/**
+			 * @brief Convertit une image HDR (RGB96F) en texture RGBA8 avec tone mapping.
+			 * @param hdrImage   Image HDR valide au format NK_ImagePixelFormat_RGB96F.
+			 * @param exposure   Facteur d’exposition supplémentaire (optionnel, défaut = 1.0).
+			 * @param gamma      Correction gamma (défaut = 2.2). Si <= 0, pas de gamma.
+			 * @return           Nouvelle image NkImage au format NK_ImagePixelFormat_RGBA32, rendue PAR VALEUR
+			 *                   (libérée par son destructeur) ; INVALIDE en cas d'échec.
+			 */
 			static NkImage ConvertToTexture(const NkImage &hdrImage, float exposure = 1.0f,
 											float gamma = 2.2f) noexcept;
 
-			/// Version retournant une structure simple (données brutes).
-			/// @param outData    Remplie avec les pixels RGBA8 (à libérer via NkFree).
+			// Version retournant une structure simple (données brutes), gardée en commentaire.
+			// outData : remplie avec les pixels RGBA8 (à libérer via NkFree).
 			// static bool ConvertToTextureData(const NkImage& hdrImage,
 			//                                 NkTextureData& outData,
 			//                                 float exposure = 1.0f,

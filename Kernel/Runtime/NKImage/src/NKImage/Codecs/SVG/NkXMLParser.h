@@ -47,12 +47,25 @@ namespace nkentseu {
 	//  NkXMLArena — allocateur linéaire interne (pas de dépendance NKFont)
 	// ─────────────────────────────────────────────────────────────────────────────
 
+	/**
+	 * @brief Allocateur linéaire de l'analyseur XML : tous les nœuds et chaînes d'un document y vivent et se libèrent
+	 * d'un coup.
+	 *
+	 * Pas de destructeur : appeler Destroy() pour rendre la mémoire possédée. Aucune synchronisation : une arène par
+	 * fil.
+	 */
 	struct NKENTSEU_IMAGE_API NkXMLArena {
 			uint8 *base = nullptr;
 			usize size = 0;
 			usize offset = 0;
 			bool owning = false;
 
+			/**
+			 * @brief Alloue un bloc de `bytes` octets par NkAlloc, que l'arène possède.
+			 * @param bytes Capacité de l'arène en octets.
+			 * @return false si l'allocation a échoué.
+			 * @note Un Init() sur une arène déjà possédante ne libère pas l'ancien bloc : appeler Destroy() avant.
+			 */
 			bool Init(usize bytes) noexcept {
 				base = static_cast<uint8 *>(nkentseu::memory::NkAlloc(bytes));
 				if (!base)
@@ -63,6 +76,11 @@ namespace nkentseu {
 				return true;
 			}
 
+			/**
+			 * @brief Fait travailler l'arène dans un tampon fourni par l'appelant, sans le posséder.
+			 * @param buf Tampon à utiliser ; il doit vivre plus longtemps que l'arène et que le document.
+			 * @param bytes Taille du tampon en octets.
+			 */
 			void InitView(uint8 *buf, usize bytes) noexcept {
 				base = buf;
 				size = bytes;
@@ -70,6 +88,9 @@ namespace nkentseu {
 				owning = false;
 			}
 
+			/**
+			 * @brief Libère le bloc si l'arène le possède (rien pour une vue) ; tous les nœuds deviennent invalides.
+			 */
 			void Destroy() noexcept {
 				if (owning && base) {
 					nkentseu::memory::NkFree(base);
@@ -78,10 +99,18 @@ namespace nkentseu {
 				owning = false;
 			}
 
+			/**
+			 * @brief Vide l'arène sans libérer son bloc : la mémoire se réutilise, les anciens nœuds deviennent invalides.
+			 */
 			void Reset() noexcept {
 				offset = 0;
 			}
 
+			/**
+			 * @brief Réserve `count` objets T mis à zéro (alignés sur 8 octets), sans appeler de constructeur.
+			 * @param count Nombre d'objets.
+			 * @return Pointeur vers la zone, ou nullptr si l'arène est pleine. La zone appartient à l'arène.
+			 */
 			template <typename T> T *Alloc(int32 count = 1) noexcept {
 				const usize bytes = (sizeof(T) * count + 7) & ~7u;
 				if (offset + bytes > size)
@@ -92,7 +121,12 @@ namespace nkentseu {
 				return p;
 			}
 
-			// Alloue et copie une chaîne (null-terminated)
+			/**
+			 * @brief Copie une chaîne dans l'arène et la termine par un zéro.
+			 * @param str Chaîne source ; nullptr donne nullptr.
+			 * @param len Nombre d'octets à copier ; -1 = jusqu'au zéro final de `str`.
+			 * @return La copie, qui appartient à l'arène ; nullptr si l'arène est pleine.
+			 */
 			const char *Dup(const char *str, int32 len = -1) noexcept {
 				if (!str)
 					return nullptr;
@@ -110,6 +144,9 @@ namespace nkentseu {
 	//  Types de nœuds
 	// ─────────────────────────────────────────────────────────────────────────────
 
+	/**
+	 * @brief Type d'un nœud XML ; les valeurs numériques sont celles du DOM du W3C.
+	 */
 	enum class NkXMLNodeType : uint8 {
 		NK_XMLNodeType_Element = 1,
 		NK_XMLNodeType_Text = 3,
@@ -123,6 +160,9 @@ namespace nkentseu {
 	//  NkXMLAttr — attribut d'un élément
 	// ─────────────────────────────────────────────────────────────────────────────
 
+	/**
+	 * @brief Attribut d'un élément XML, maillon d'une liste chaînée ; toutes ses chaînes vivent dans l'arène du document.
+	 */
 	struct NKENTSEU_IMAGE_API NkXMLAttr {
 			const char *name = nullptr;		 // nom complet (avec préfixe si namespace)
 			const char *value = nullptr;	 // valeur déjà décodée (entités résolues)
@@ -136,6 +176,12 @@ namespace nkentseu {
 	//  NkXMLNode — nœud DOM
 	// ─────────────────────────────────────────────────────────────────────────────
 
+	/**
+	 * @brief Nœud de l'arbre DOM (élément, texte, CDATA, commentaire, PI ou document), avec ses liens de parenté.
+	 *
+	 * Alloué dans l'arène du document : il ne se libère pas seul et devient invalide quand l'arène est détruite ou
+	 * remise à zéro. Les méthodes de lecture ne modifient rien : plusieurs fils peuvent lire le même arbre.
+	 */
 	struct NKENTSEU_IMAGE_API NkXMLNode {
 			NkXMLNodeType type = NkXMLNodeType::NK_XMLNodeType_Element;
 			const char *tagName = nullptr; // nom de l'élément (ou nullptr pour texte)
@@ -155,6 +201,11 @@ namespace nkentseu {
 
 			// ── Navigation ────────────────────────────────────────────────────────────
 
+			/**
+			 * @brief Cherche un attribut par son nom complet (préfixe compris, par exemple "xlink:href").
+			 * @param name Nom complet, comparé exactement (sensible à la casse).
+			 * @return La valeur décodée (entités résolues), ou nullptr si l'attribut est absent.
+			 */
 			NKIMG_NODISCARD const char *GetAttr(const char *name) const noexcept {
 				for (NkXMLAttr *a = attrs; a; a = a->next)
 					if (a->name && NkStringView(a->name) == NkStringView(name))
@@ -162,6 +213,11 @@ namespace nkentseu {
 				return nullptr;
 			}
 
+			/**
+			 * @brief Cherche un attribut par son nom local, sans préfixe d'espace de noms ("href" trouve "xlink:href").
+			 * @param localName_ Nom local, comparé exactement.
+			 * @return La valeur du premier attribut qui correspond, ou nullptr.
+			 */
 			NKIMG_NODISCARD const char *GetAttrLocal(const char *localName_) const noexcept {
 				for (NkXMLAttr *a = attrs; a; a = a->next)
 					if (a->localName && NkStringView(a->localName) == NkStringView(localName_))
@@ -169,6 +225,12 @@ namespace nkentseu {
 				return nullptr;
 			}
 
+			/**
+			 * @brief Lit un attribut comme un nombre réel (par strtof ; l'unité éventuelle, comme "px", est ignorée).
+			 * @param name Nom complet de l'attribut.
+			 * @param def Valeur rendue si l'attribut est absent ou ne commence pas par un nombre.
+			 * @return Le nombre lu, ou `def`.
+			 */
 			NKIMG_NODISCARD float GetAttrF(const char *name, float def = 0.f) const noexcept {
 				const char *v = GetAttr(name);
 				if (!v)
@@ -178,18 +240,31 @@ namespace nkentseu {
 				return (end > v) ? r : def;
 			}
 
+			/**
+			 * @brief Dit si l'élément porte un attribut de ce nom complet.
+			 * @param name Nom complet de l'attribut.
+			 * @return true si l'attribut est présent.
+			 */
 			NKIMG_NODISCARD bool HasAttr(const char *name) const noexcept {
 				return GetAttr(name) != nullptr;
 			}
 
-			// Vérifie si le tagName (sans préfixe) correspond
+			/**
+			 * @brief Dit si le nom local de l'élément (sans préfixe) est `localTag`.
+			 * @param localTag Nom de balise local, par exemple "rect".
+			 * @return true s'il correspond exactement ; false pour un nœud sans nom (texte, commentaire).
+			 */
 			NKIMG_NODISCARD bool Is(const char *localTag) const noexcept {
 				if (!localName)
 					return false;
 				return NkStringView(localName) == NkStringView(localTag);
 			}
 
-			// Premier enfant élément avec ce tag local
+			/**
+			 * @brief Donne le premier enfant ÉLÉMENT dont le nom local est `tag`.
+			 * @param tag Nom de balise local.
+			 * @return L'enfant trouvé, ou nullptr.
+			 */
 			NKIMG_NODISCARD NkXMLNode *FirstChildNamed(const char *tag) const noexcept {
 				for (NkXMLNode *c = firstChild; c; c = c->nextSibling)
 					if (c->type == NkXMLNodeType::NK_XMLNodeType_Element && c->Is(tag))
@@ -197,7 +272,11 @@ namespace nkentseu {
 				return nullptr;
 			}
 
-			// Prochain frère avec ce tag
+			/**
+			 * @brief Donne le frère ÉLÉMENT suivant dont le nom local est `tag`.
+			 * @param tag Nom de balise local.
+			 * @return Le frère trouvé, ou nullptr.
+			 */
 			NKIMG_NODISCARD NkXMLNode *NextSiblingNamed(const char *tag) const noexcept {
 				for (NkXMLNode *s = nextSibling; s; s = s->nextSibling)
 					if (s->type == NkXMLNodeType::NK_XMLNodeType_Element && s->Is(tag))
@@ -205,7 +284,11 @@ namespace nkentseu {
 				return nullptr;
 			}
 
-			// Contenu texte concaténé de tous les enfants texte
+			/**
+			 * @brief Concatène le texte des enfants DIRECTS de type texte ou CDATA (pas des petits-enfants).
+			 * @param buf Tampon de sortie, toujours terminé par un zéro.
+			 * @param bufLen Taille de `buf` en octets (au moins 1) ; le texte trop long est tronqué.
+			 */
 			void GetTextContent(char *buf, int32 bufLen) const noexcept {
 				int32 pos = 0;
 				for (NkXMLNode *c = firstChild; c && pos < bufLen - 1; c = c->nextSibling) {
@@ -228,15 +311,27 @@ namespace nkentseu {
 	//  (pile de bindings prefix → URI)
 	// ─────────────────────────────────────────────────────────────────────────────
 
+	/**
+	 * @brief Liaison d'un préfixe d'espace de noms à son URI, maillon d'une pile de portées.
+	 */
 	struct NkXMLNSBinding {
 			const char *prefix; // nullptr = namespace par défaut
 			const char *uri;
 			NkXMLNSBinding *prev; // lien vers le binding précédent du même scope
 	};
 
+	/**
+	 * @brief Pile des liaisons d'espaces de noms en cours pendant l'analyse ; la plus récente masque les précédentes.
+	 */
 	struct NkXMLNamespaceCtx {
 			NkXMLNSBinding *head = nullptr;
 
+			/**
+			 * @brief Empile une liaison préfixe → URI, allouée dans l'arène (rien n'est empilé si l'arène est pleine).
+			 * @param prefix Préfixe lié, ou nullptr pour l'espace de noms par défaut.
+			 * @param uri URI de l'espace de noms ; la chaîne doit vivre aussi longtemps que l'arène.
+			 * @param arena Arène où allouer le maillon.
+			 */
 			void Push(const char *prefix, const char *uri, NkXMLArena &arena) noexcept {
 				NkXMLNSBinding *b = arena.Alloc<NkXMLNSBinding>();
 				if (!b)
@@ -247,6 +342,11 @@ namespace nkentseu {
 				head = b;
 			}
 
+			/**
+			 * @brief Trouve l'URI liée à un préfixe, en partant de la liaison la plus récente.
+			 * @param prefix Préfixe cherché, ou nullptr pour l'espace de noms par défaut.
+			 * @return L'URI, ou nullptr si le préfixe n'est lié nulle part.
+			 */
 			const char *Resolve(const char *prefix) const noexcept {
 				for (NkXMLNSBinding *b = head; b; b = b->prev) {
 					const bool match = (!prefix && !b->prefix) ||
@@ -262,6 +362,12 @@ namespace nkentseu {
 	//  NkXMLDocument — racine du DOM
 	// ─────────────────────────────────────────────────────────────────────────────
 
+	/**
+	 * @brief Document XML analysé : son arène, sa racine, son premier élément, et l'erreur éventuelle.
+	 *
+	 * Cycle : Init() → NkXMLParser::Parse() → lecture → Destroy(). Pas de destructeur : sans Destroy(), l'arène fuit.
+	 * Les lectures ne modifient rien : plusieurs fils peuvent lire un document déjà analysé.
+	 */
 	struct NKENTSEU_IMAGE_API NkXMLDocument {
 			NkXMLArena arena;
 			NkXMLNode *root = nullptr;		 // racine document (type Document)
@@ -270,10 +376,17 @@ namespace nkentseu {
 			char errorMsg[128] = {};
 			int32 errorLine = 0;
 
+			/**
+			 * @brief Prépare l'arène du document ; à appeler avant NkXMLParser::Parse().
+			 * @param arenaBytes Capacité de l'arène en octets (4 Mo par défaut) : tous les nœuds et chaînes y tiennent.
+			 */
 			void Init(usize arenaBytes = 4 * 1024 * 1024) noexcept {
 				arena.Init(arenaBytes);
 			}
 
+			/**
+			 * @brief Libère l'arène et oublie l'arbre : tous les nœuds rendus auparavant deviennent invalides.
+			 */
 			void Destroy() noexcept {
 				arena.Destroy();
 				root = nullptr;
@@ -283,12 +396,22 @@ namespace nkentseu {
 
 			// ── Recherche ─────────────────────────────────────────────────────────────
 
-			/// Trouve un élément par attribut id="..."
+			/**
+			 * @brief Trouve un élément par attribut id="...", en profondeur d'abord depuis le premier élément.
+			 * @param id Valeur de l'attribut id, comparée exactement.
+			 * @return Le premier élément trouvé, ou nullptr.
+			 */
 			NKIMG_NODISCARD NkXMLNode *GetElementById(const char *id) const noexcept {
 				return docElement ? FindById(docElement, id) : nullptr;
 			}
 
-			/// Tous les descendants avec ce tag (résultat dans outNodes, max maxOut)
+			/**
+			 * @brief Tous les descendants avec ce tag (résultat dans outNodes, max maxOut)
+			 * @param tag Nom de balise local, ou "*" pour tous les éléments.
+			 * @param outNodes Tableau fourni par l'appelant, d'au moins `maxOut` cases.
+			 * @param maxOut Nombre maximal de nœuds rangés.
+			 * @return Le nombre de nœuds rangés dans outNodes (au plus maxOut), dans l'ordre du document.
+			 */
 			int32 GetElementsByTagName(const char *tag, NkXMLNode **outNodes, int32 maxOut) const noexcept {
 				int32 count = 0;
 				if (docElement)
@@ -296,14 +419,25 @@ namespace nkentseu {
 				return count;
 			}
 
-			/// Sélecteur CSS minimal : "#id", ".class", "tag", "tag.class"
+			/**
+			 * @brief Sélecteur CSS minimal : "#id", ".class", "tag", "tag.class", "tag#id".
+			 * @param selector Le sélecteur (pas de combinateurs ni de pseudo-classes).
+			 * @return Le premier élément qui correspond, ou nullptr.
+			 */
 			NKIMG_NODISCARD NkXMLNode *QuerySelector(const char *selector) const noexcept;
 
 			// ── Itérateur ─────────────────────────────────────────────────────────────
 
-			/// Visite tous les nœuds en profondeur d'abord (DFS)
+			/**
+			 * @brief Fonction de visite de ForEach() : rend false pour arrêter le parcours.
+			 */
 			using VisitFn = bool (*)(NkXMLNode *node, void *userdata);
 
+			/**
+			 * @brief Visite tous les nœuds en profondeur d'abord (DFS), à partir du premier élément.
+			 * @param fn Fonction appelée pour chaque nœud ; le parcours s'arrête dès qu'elle rend false.
+			 * @param ud Donnée de l'appelant, transmise telle quelle à `fn`.
+			 */
 			void ForEach(VisitFn fn, void *ud) const noexcept {
 				if (docElement)
 					WalkDFS(docElement, fn, ud);
@@ -348,23 +482,40 @@ namespace nkentseu {
 	//  NkXMLParser — parse du XML vers NkXMLDocument
 	// ─────────────────────────────────────────────────────────────────────────────
 
+	/**
+	 * @brief Analyseur XML vers un arbre DOM minimal, suffisant pour le SVG (UTF-8, espaces de noms, entités).
+	 *
+	 * Fonctions statiques sans état partagé : plusieurs fils peuvent analyser en même temps, chacun dans son document.
+	 */
 	class NKENTSEU_IMAGE_API NkXMLParser {
 		public:
 			/**
-			 * @Brief Parse un buffer XML UTF-8 et produit un NkXMLDocument.
-			 * @param xml     Données XML (pas forcément null-terminées).
+			 * @brief Parse un buffer XML UTF-8 et produit un NkXMLDocument.
+			 * @param xml     Données XML (pas forcément null-terminées), lues pendant l'appel seulement : les chaînes
+			 *                sont copiées dans l'arène.
 			 * @param size    Taille en octets.
 			 * @param doc     Document de sortie (doit être initialisé avec Init()).
-			 * @return true si parse réussi (même avec des warnings).
+			 * @return true si l'analyse a réussi et qu'un élément racine existe ; sinon false, avec doc.errorMsg et
+			 *         doc.errorLine remplis quand une erreur de syntaxe est en cause.
 			 */
 			static bool Parse(const uint8 *xml, usize size, NkXMLDocument &doc) noexcept;
 
-			/// Version avec C-string null-terminée.
+			/**
+			 * @brief Version avec C-string null-terminée.
+			 * @param xml Texte XML terminé par un zéro ; nullptr rend false.
+			 * @param doc Document de sortie, initialisé par Init().
+			 * @return Comme Parse(const uint8 *, usize, NkXMLDocument &).
+			 */
 			static bool Parse(const char *xml, NkXMLDocument &doc) noexcept {
 				return xml ? Parse(reinterpret_cast<const uint8 *>(xml), NkStringView(xml).Length(), doc) : false;
 			}
 
-			/// Parse un fichier.
+			/**
+			 * @brief Lit un fichier en entier puis l'analyse.
+			 * @param path Chemin du fichier XML.
+			 * @param doc Document de sortie, initialisé par Init().
+			 * @return false si le fichier est illisible ou vide, sinon le résultat de Parse().
+			 */
 			static bool ParseFile(const char *path, NkXMLDocument &doc) noexcept;
 
 		private:

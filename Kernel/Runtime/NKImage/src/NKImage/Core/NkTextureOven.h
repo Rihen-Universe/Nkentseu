@@ -1,30 +1,15 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKImage/Core/NkTextureOven.h — LE FOUR
-// =============================================================================
-// Une image decodee (PNG, JPEG, TGA, HDR…) -> le payload d'un actif `.nktex` :
-// pixels DEJA dans la disposition que le GPU accepte, mipmaps precalculees.
-//
-// ── POURQUOI CE FICHIER EST UN EN-TETE SEUL, ET OU IL VIT ────────────────────
-// Le four est un PONT entre deux modules : `NKImage` sait decoder et reduire,
-// `NKSerialization` sait ecrire un actif. Aucun des deux ne doit dependre de
-// l'autre pour ça — NKSerialization tirerait douze codecs d'image, NKImage
-// tirerait la reflexion. Le pont est donc un en-tete seul, range du cote des
-// pixels, et c'est SON UTILISATEUR (l'outil de cuisson, le banc, l'editeur) qui
-// met les deux modules sur son chemin d'inclusion. Rien n'est compile dans
-// `NKImage.lib` : la dependance n'existe que chez celui qui inclut ce fichier.
-//
-// ⚠️ Une seule copie de cette logique. Le banc et l'outil de production doivent
-// eprouver le MEME chemin — un four ecrit deux fois diverge au premier correctif.
-//
-// ── CE QUE LE FOUR CHANGE, ET POURQUOI ───────────────────────────────────────
-// Une image a 3 canaux (RGB24) N'EST PAS televersable : `NkGPUFormat` n'a aucun
-// format RGB8, et `NkFormatBytesPerPixel` rendrait 0. C'est d'ailleurs ce que
-// fait deja `NkTextureLibrary::LoadWithNKImage` a chaque chargement — il
-// convertit en RGBA8 dense. Le four fait donc la meme conversion UNE FOIS, a la
-// cuisson, au lieu de la refaire a chaque lancement. C'est exactement la raison
-// d'etre d'un format d'actif : le travail se paie au four, pas au demarrage.
-// =============================================================================
+/**
+ * @file    NkTextureOven.h
+ * @brief   Le four : une image décodée devient la charge utile d'un actif `.nktex` (pixels au format du GPU,
+ *          mipmaps précalculées, compression BC1 si elle convient) ; et le nommage du cache des actifs cuits.
+ * @ingroup NKImage
+ *
+ *  En-tête seul, PONT entre NKImage (décoder, réduire) et NKSerialization (écrire un actif) : rien n'est compilé
+ *  dans NKImage.lib, c'est celui qui inclut ce fichier qui met les deux modules sur son chemin d'inclusion.
+ *
+ * @note Pourquoi un en-tête seul, ce que le four change, la compression AUTO : Docs/reference/fr/NKImage/NkTextureOven.md
+ */
 #pragma once
 
 #ifndef NKENTSEU_IMAGE_CORE_NKTEXTUREOVEN_H
@@ -54,6 +39,12 @@ namespace nkentseu {
 	// « accord four/moteur ») : il compare champ par champ ce que
 	// `NkTextureLibrary::ReglagesDepuisOptions(NkLoadOptions{})` produit avec
 	// `NkTexOvenSettings{}`. Toucher a l'un sans l'autre le fait rougir.
+	/**
+	 * @brief Réglages de cuisson d'une texture : espace de couleur, mipmaps, adressage, filtrage et compression.
+	 *
+	 * Les valeurs par défaut DOIVENT rester celles de `NkLoadOptions` (NKRenderer) : elles entrent dans l'empreinte du
+	 * cache, et un écart ferait chercher au moteur un fichier que le four n'écrit jamais.
+	 */
 	struct NkTexOvenSettings {
 			// Vrai pour une carte de COULEUR (albedo, emission) — l'echantillonnage
 			// devra deliner. Faux pour une donnee (normale, rugosite, metallique,
@@ -91,19 +82,36 @@ namespace nkentseu {
 	// =========================================================================
 	// NkTextureOven
 	// =========================================================================
+	/**
+	 * @brief Le four : transforme une image décodée en charge utile d'un actif `.nktex` (pixels au format accepté par
+	 * le GPU, mipmaps précalculées, compression par blocs si elle convient).
+	 *
+	 * Classe d'en-tête seul, sans état sauf LastDecision() ; rien n'est compilé dans NKImage.lib.
+	 *
+	 * @note Pourquoi un en-tête seul, ce que le four change et la compression AUTO : Docs/reference/fr/NKImage/NkTextureOven.md
+	 */
 	class NkTextureOven {
 		public:
-			// Ce que le dernier `Cuire` a decide, en clair. Existe pour que le
-			// moteur puisse l'IMPRIMER : une decision automatique qu'on ne voit pas
-			// est une decision qu'on ne peut pas contredire — et c'est exactement ce
-			// qui a fait que Rodolf n'a rien vu le 2026-09-05.
+			/**
+			 * @brief Ce que le dernier Bake() a décidé, en clair, pour que le moteur puisse l'imprimer.
+			 *
+			 * Une décision automatique qu'on ne voit pas est une décision qu'on ne peut pas contredire — et c'est
+			 * exactement ce qui a fait que Rodolf n'a rien vu le 2026-09-05.
+			 * @return Une chaîne statique partagée, réécrite à chaque cuisson.
+			 * @note Non synchronisée : deux cuissons dans deux fils s'écrasent mutuellement le texte.
+			 */
 			static NkString &LastDecision() noexcept {
 				static NkString s;
 				return s;
 			}
 
-			// Le format de pixel que le GPU acceptera, pour une image donnee.
-			// Rend NKTEXFMT_UNKNOWN si l'image doit d'abord etre convertie.
+			/**
+			 * @brief Donne le code de format GPU (`NKTEXFMT_*`) qui correspond à un format de pixel.
+			 * @param f Format de pixel de l'image.
+			 * @param srgb true pour une carte de couleur (RGBA8 en sRGB), false pour une donnée.
+			 * @return Le code de format ; NKTEXFMT_UNKNOWN si l'image doit d'abord être convertie (RGB24 : le GPU n'a
+			 *         pas de format à 3 octets) ou si le format est inconnu.
+			 */
 			[[nodiscard]] static nk_uint32 CodeFormat(NkImagePixelFormat f, bool srgb) noexcept {
 				switch (f) {
 					case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
@@ -123,8 +131,12 @@ namespace nkentseu {
 				}
 			}
 
-			// Le format vers lequel convertir une image que le GPU refuserait.
-			// Rend le format d'entree si aucune conversion n'est necessaire.
+			/**
+			 * @brief Donne le format vers lequel convertir une image que le GPU refuserait.
+			 * @param f Format de pixel de l'image.
+			 * @return NK_ImagePixelFormat_RGBA32 pour RGB24 (pas de RGB8 côté GPU) ; sinon le format d'entrée, qui
+			 *         ne demande aucune conversion.
+			 */
 			[[nodiscard]] static NkImagePixelFormat UploadableFormat(NkImagePixelFormat f) noexcept {
 				switch (f) {
 					case NkImagePixelFormat::NK_ImagePixelFormat_RGB24:
@@ -136,8 +148,13 @@ namespace nkentseu {
 				}
 			}
 
-			// Recopie les lignes d'une image SERREES : `NkImage` aligne son pas de
-			// ligne sur 4 octets, le fichier porte un pas explicite et sans trou.
+			/**
+			 * @brief Recopie les lignes d'une image SERRÉES, sans le bourrage de fin de ligne.
+			 *
+			 * `NkImage` aligne son pas de ligne sur 4 octets ; le fichier porte un pas explicite et sans trou.
+			 * @param img Image source, supposée valide.
+			 * @param out Reçoit Width() × taille d'un pixel × Height() octets ; son contenu précédent est effacé.
+			 */
 			static void PackRows(const NkImage &img, NkVector<nk_uint8> &out) noexcept {
 				const nk_size step = nk_size(img.Width()) * nk_size(BytesPerPixelOf(img.Format()));
 				out.Clear();
@@ -146,26 +163,17 @@ namespace nkentseu {
 					memcpy(out.Data() + nk_size(y) * step, img.RowPtr(y), step);
 			}
 
-			// ── RECONNAITRE UNE CARTE DE NORMALES PAR SON CONTENU ────────────
-			// 🔴 Pas par son NOM : « nrm », « _n », « Normal », « bump » sont des
-			// conventions d'artiste, et rien n'oblige personne a les suivre. Le
-			// contenu ne ment pas : une normale tangentielle encode (x, y, z) avec
-			// z > 0, donc **B proche de 255 partout** et **R, G autour de 128**. Une
-			// texture de couleur n'a aucune raison d'avoir cette forme.
-			//
-			// Pourquoi ça compte : mesure du 2026-09-05 sur les cartes du depot,
-			// `NkTexBake --perte` —
-			//   backpack/normal.png : PSNR 28,99 dB, **ecart max 155 sur 255**
-			//   rusted_iron/normal  : PSNR 31,10 dB, ecart max 79
-			// contre 37,9 dB / 93 pour un albedo et 40,3 dB / 41 pour une occlusion.
-			// BC1 interpole sur UN axe de couleur ; les normales varient sur trois
-			// axes independants, et un ecart de 155 niveaux est une direction
-			// franchement fausse — ça se voit sur l'eclairage, pas sur les pixels.
-			// BC5 est fait pour elles ; il n'est pas livre. Donc : brut.
-			//
-			// Echantillonne au plus 4096 pixels repartis : lire une 4K entiere pour
-			// une statistique ne changerait pas la reponse et couterait 67 Mo de
-			// parcours.
+			/**
+			 * @brief Reconnaît une carte de normales tangentielles par son CONTENU, pas par son nom de fichier.
+			 *
+			 * Une normale tangentielle encode (x, y, z) avec z > 0 : B proche de 255 partout et R, G autour de 128.
+			 * Il faut au moins 70 % des pixels échantillonnés avec B >= 200 ET au moins 70 % avec R et G dans [78, 178].
+			 * L'image est échantillonnée sur une grille régulière (environ 4096 pixels pour une grande image).
+			 * @param img Image à examiner.
+			 * @return true pour une image RGB24 ou RGBA32 qui a cette forme ; false sinon, ou si l'image est invalide.
+			 * @note Pourquoi le contenu, et les mesures BC1 qui imposent de laisser les normales brutes :
+			 *       Docs/reference/fr/NKImage/NkTextureOven.md
+			 */
 			[[nodiscard]] static bool LooksLikeNormalMap(const NkImage &img) noexcept {
 				if (!img.IsValid())
 					return false;
@@ -196,9 +204,16 @@ namespace nkentseu {
 				return (highBlue * 100u / n) >= 70u && (rgCentre * 100u / n) >= 70u;
 			}
 
-			// Que faire de cette image ? Rend le code de compression a appliquer, et
-			// remplit `raison` avec ce qui a decide — un choix silencieux est un choix
-			// qu'on ne peut pas contredire.
+			/**
+			 * @brief Décide de la compression d'une image en mode AUTO, et dit pourquoi.
+			 *
+			 * Brut si l'alpha est utile, si c'est une carte de normales ou si l'image n'est pas en 8 bits par canal ;
+			 * BC1 sinon. Un choix silencieux est un choix qu'on ne peut pas contredire.
+			 * @param img Image à examiner.
+			 * @param srgb true pour une carte de couleur (BC1 sRGB), false pour une donnée (BC1 UNORM).
+			 * @param reason Si non nul, reçoit une phrase statique qui explique la décision.
+			 * @return NKTEXFMT_BC1_RGB_SRGB ou NKTEXFMT_BC1_RGB_UNORM, ou NKTEXFMT_UNKNOWN pour laisser brut.
+			 */
 			[[nodiscard]] static nk_uint32 ChooseCompression(const NkImage &img, bool srgb,
 															 const char **reason) noexcept {
 				const char *r = nullptr;
@@ -223,9 +238,14 @@ namespace nkentseu {
 				return code;
 			}
 
-			// L'alpha porte-t-il une information ? Un alpha entierement opaque n'en
-			// porte pas — le jeter ne perd rien. Un seul pixel translucide suffit a
-			// dire le contraire.
+			/**
+			 * @brief Dit si l'alpha d'une image porte une information (au moins un pixel qui n'est pas opaque).
+			 *
+			 * Un alpha entièrement opaque n'en porte pas : le jeter ne perd rien.
+			 * @param img Image à examiner, lue en entier.
+			 * @return true dès qu'un pixel a un alpha différent de 255 ; false pour une image sans alpha (1 ou 3
+			 *         canaux), entièrement opaque ou invalide.
+			 */
 			[[nodiscard]] static bool HasUsefulAlpha(const NkImage &img) noexcept {
 				if (!img.IsValid())
 					return false;
@@ -242,8 +262,15 @@ namespace nkentseu {
 				return false;
 			}
 
-			// Le format demande est-il livre ? Rend une raison si non — un refus
-			// muet ferait croire a une compression appliquee.
+			/**
+			 * @brief Dit pourquoi une compression demandée ne peut pas s'appliquer à une image.
+			 *
+			 * Un refus muet ferait croire à une compression appliquée.
+			 * @param code Code de compression demandé (`NKTEXFMT_*`), NKTEXFMT_UNKNOWN pour aucune.
+			 * @param fmt Format de pixel de l'image.
+			 * @return nullptr si la compression est possible (ou si aucune n'est demandée) ; sinon une phrase statique :
+			 *         seul BC1 est livré, et seulement pour des images RGB24 ou RGBA32.
+			 */
 			[[nodiscard]] static const char *CompressionRejectReason(nk_uint32 code, NkImagePixelFormat fmt) noexcept {
 				if (code == NKTEXFMT_UNKNOWN)
 					return nullptr; // pas de compression demandee
@@ -255,8 +282,20 @@ namespace nkentseu {
 			}
 
 			// ── LE FOUR ──────────────────────────────────────────────────────
-			// `source` : une image decodee. `out` : le payload d'un `.nktex`.
-			// L'appelant l'ecrit ensuite dans un actif par `NkAssetIO::Write`.
+			/**
+			 * @brief Cuit une image décodée en charge utile `.nktex` : conversion vers un format téléversable, chaîne
+			 * de mipmaps, compression par blocs éventuelle, puis encodage.
+			 *
+			 * L'appelant écrit ensuite `out` dans un actif par `NkAssetIO::Write`. En mode AUTO, la décision est
+			 * lisible dans LastDecision().
+			 * @param source Image décodée, non modifiée.
+			 * @param settings Réglages de cuisson.
+			 * @param out Reçoit la charge utile ; vidé au début de l'appel.
+			 * @param err Si non nul, reçoit la raison d'un échec.
+			 * @return true si la charge utile a été produite ; false si l'image est invalide, ne peut pas être
+			 *         convertie, si la compression demandée est refusée ou si l'encodage échoue.
+			 * @note Utilise LastDecision(), partagée : une cuisson par fil à la fois.
+			 */
 			[[nodiscard]] static nk_bool Bake(const NkImage &source, const NkTexOvenSettings &settings,
 											   NkVector<nk_uint8> &out, NkString *err = nullptr) noexcept {
 				out.Clear();
@@ -307,7 +346,7 @@ namespace nkentseu {
 				nk_uint32 bppFinal = bpp;
 				bool compressed = false;
 				// `AUTO` se resout ICI, sur l'image reelle. La decision est rendue
-				// par `derniereDecision` : le moteur l'imprime, l'outil aussi.
+				// par `LastDecision` : le moteur l'imprime, l'outil aussi.
 				nk_uint32 requested = settings.compression;
 				if (requested == NKTEXFMT_AUTO) {
 					const char *reason = nullptr;
@@ -320,7 +359,7 @@ namespace nkentseu {
 					const char *reject = CompressionRejectReason(requested, target);
 					if (reject)
 						return Reject(err, reject);
-					// L'encodeur BC1 veut du RGBA8 serre ; `cible` garantit deja
+					// L'encodeur BC1 veut du RGBA8 serre ; `target` garantit deja
 					// RGBA32 (le RGB24 a ete converti en 1.).
 					for (nk_size i = 0; i < widths.Size(); ++i) {
 						NkVector<nk_uint8> blocks;
@@ -362,11 +401,20 @@ namespace nkentseu {
 				return NkTexturePayload::Encode(bake, out, err);
 			}
 
-			// Depuis des pixels DEJA decodes — le chemin de la cuisson paresseuse.
-			// Sans lui, un premier chargement decoderait deux fois : une pour
-			// televerser, une pour cuire.
-			//
-			// `pixels` n'est ni copie ni possede : `NkImage::Wrap` en fait une vue.
+			/**
+			 * @brief Cuit des pixels DÉJÀ décodés : le chemin de la cuisson paresseuse du moteur.
+			 *
+			 * Sans lui, un premier chargement décoderait deux fois : une pour téléverser, une pour cuire.
+			 * @param pixels Pixels à cuire, ni copiés ni possédés (NkImage::Wrap en fait une vue) ; lus pendant l'appel.
+			 * @param width Largeur en pixels (> 0).
+			 * @param height Hauteur en pixels (> 0).
+			 * @param format Format de pixel des données.
+			 * @param rowStride Pas entre deux lignes en octets ; 0 = lignes serrées.
+			 * @param settings Réglages de cuisson.
+			 * @param out Reçoit la charge utile `.nktex`.
+			 * @param err Si non nul, reçoit la raison d'un échec.
+			 * @return true si la charge utile a été produite (voir Bake()).
+			 */
 			[[nodiscard]] static nk_bool BakeFromPixels(const nk_uint8 *pixels, nk_uint32 width, nk_uint32 height,
 															   NkImagePixelFormat format, nk_uint32 rowStride,
 															   const NkTexOvenSettings &settings, NkVector<nk_uint8> &out,
@@ -380,7 +428,14 @@ namespace nkentseu {
 				return Bake(view, settings, out, err);
 			}
 
-			// Commodite : depuis un fichier image sur disque.
+			/**
+			 * @brief Charge un fichier image puis le cuit (commodité de l'outil de cuisson).
+			 * @param imagePath Chemin UTF-8 du fichier image.
+			 * @param settings Réglages de cuisson.
+			 * @param out Reçoit la charge utile `.nktex`.
+			 * @param err Si non nul, reçoit la raison d'un échec (« image source illisible » si le chargement échoue).
+			 * @return true si le fichier a été lu et cuit (voir Bake()).
+			 */
 			[[nodiscard]] static nk_bool BakeFile(const char *imagePath, const NkTexOvenSettings &settings,
 													  NkVector<nk_uint8> &out, NkString *err = nullptr) noexcept {
 				NkImage img;
@@ -413,14 +468,32 @@ namespace nkentseu {
 	// payload — changer l'une ou l'autre rend les actifs precedents introuvables
 	// au lieu de les servir a tort.
 	// =========================================================================
+	/**
+	 * @brief Où vit un actif cuit et sous quel nom : la seule définition, partagée par l'outil de cuisson et le moteur.
+	 *
+	 * L'empreinte porte le CONTENU de la source, les réglages de cuisson et la version de la charge utile, jamais la
+	 * date du fichier.
+	 */
 	class NkTexCacheNaming {
 		public:
+			/**
+			 * @brief Donne le dossier du cache des actifs cuits.
+			 * @return "Build/Cache/Assets", chemin relatif au dossier courant (la racine du dépôt pour nos applications).
+			 */
 			static const char *RootDir() noexcept {
 				return "Build/Cache/Assets";
 			}
 
-			// Rend 0 si la source est illisible : l'appelant se passe alors du
-			// cache, il n'invente pas une empreinte.
+			/**
+			 * @brief Calcule l'empreinte (FNV-1a sur 64 bits) d'une source et de ses réglages de cuisson.
+			 *
+			 * Hache le contenu du fichier par blocs de 64 Ko, sa longueur, les réglages (sRGB, mipmaps, adressage,
+			 * filtrage, compression) et la version de la charge utile.
+			 * @param sourcePath Chemin du fichier image source.
+			 * @param settings Réglages de cuisson.
+			 * @return L'empreinte, jamais 0 ; 0 si la source est absente, vide ou illisible : l'appelant se passe
+			 *         alors du cache, il n'invente pas une empreinte.
+			 */
 			[[nodiscard]] static nk_uint64 Fingerprint(const char *sourcePath,
 													 const NkTexOvenSettings &settings) noexcept {
 				if (!sourcePath)
@@ -475,6 +548,11 @@ namespace nkentseu {
 				return h ? h : 1u; // 0 est reserve a « pas d'empreinte »
 			}
 
+			/**
+			 * @brief Donne le chemin de l'actif cuit qui correspond à une empreinte.
+			 * @param fingerprint Empreinte rendue par Fingerprint().
+			 * @return "<RootDir()>/<empreinte en 16 chiffres hexadécimaux majuscules>.nktex".
+			 */
 			[[nodiscard]] static NkString Path(nk_uint64 fingerprint) noexcept {
 				return NkString::Fmtf("%s/%016llX.nktex", RootDir(), (unsigned long long)fingerprint);
 			}
