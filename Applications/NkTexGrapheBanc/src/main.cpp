@@ -65,29 +65,29 @@ static void Valeur(const char *nom, const char *texte, int32 taille, int32 x, in
 	NkTexDocument d;
 	NkString r;
 	char b[400];
-	if (d.ExecuterTexte(texte, r)) {
+	if (d.ExecuteText(texte, r)) {
 		Verifie(false, nom, r.CStr());
 		return;
 	}
-	NkTexCartes c;
-	const bool ok = d.Calculer(taille, c, &r, true);
-	const NkTexImage *im = ok ? d.calcul.ImageDe(d.Trouve("t"), sortie) : nullptr;
-	const float32 v = im ? im->Canal(x, y, canal) : -999.f;
+	NkTexMaps c;
+	const bool ok = d.Compute(taille, c, &r, true);
+	const NkTexImage *im = ok ? d.evaluator.ImageOf(d.FindNode("t"), sortie) : nullptr;
+	const float32 v = im ? im->Channel(x, y, canal) : -999.f;
 	NkSnprintf(b, sizeof(b), "attendu %.5f, lu %.5f %s", (double)attendu, (double)v, r.CStr());
 	Verifie(im && v - attendu < tol && attendu - v < tol, nom, b);
 }
 static void Refus(const char *preparation, const char *ligne, const char *raison) {
 	NkTexDocument d;
 	NkString r, avant, apres;
-	d.ExecuterTexte(preparation, r);
-	d.Ecrire(avant);
-	const uint32 crans = d.NbAnnuler();
-	const bool ok = d.Executer(ligne, r);
-	d.Ecrire(apres);
+	d.ExecuteText(preparation, r);
+	d.Write(avant);
+	const uint32 crans = d.UndoCount();
+	const bool ok = d.Execute(ligne, r);
+	d.Write(apres);
 	NkString det(ligne);
 	det.Append(" => ");
 	det.Append(r);
-	Verifie(!ok && Contient(r, raison) && avant == apres && d.NbAnnuler() == crans, "refus motive, sans rien changer", det.CStr());
+	Verifie(!ok && Contient(r, raison) && avant == apres && d.UndoCount() == crans, "refus motive, sans rien changer", det.CStr());
 }
 
 int main(int argc, char **argv) {
@@ -97,25 +97,25 @@ int main(int argc, char **argv) {
 	for (int i = 1; i < argc; ++i) {
 		const NkString o(argv[i]);
 		if (o == NkString("--mutation"))
-			NkTexMutationNonPeriodique(true);
+			NkTexMutationNonPeriodic(true);
 		else if (o == NkString("--mutation-atelier"))
-			NkTexMutationAtelier(true);
+			NkTexMutationWorkshop(true);
 		else if (o == NkString("--mutation-ecart"))
-			NkTexMutationEcart(true);
+			NkTexMutationDiff(true);
 		else if (o == NkString("--mutation-ia"))
-			NkTexMutationIASansRetour(true);
+			NkTexMutationAINoFeedback(true);
 		else if (o == NkString("--mutation-chantier"))
-			NkTexMutationChantier(true);
+			NkTexMutationJob(true);
 		else if (o == NkString("--mutation-plafond"))
-			NkTexMutationSansPlafond(true);
+			NkTexMutationNoCap(true);
 		else if (o == NkString("--mutation-refus"))
-			NkTexMutationRefusAvale(true);
+			NkTexMutationSwallowedRefusal(true);
 		else if (o == NkString("--mutation-pile"))
-			NkTexMutationPile(1);
+			NkTexMutationStack(1);
 		else if (o == NkString("--mutation-dessous"))
-			NkTexMutationPile(2);
+			NkTexMutationStack(2);
 		else if (o == NkString("--mutation-prises"))
-			NkTexMutationPrises(true);
+			NkTexMutationSockets(true);
 		else if (o == NkString("--seul-reglages")) { // les reglages seulement ; la mutation se donne AVANT
 			unsigned n = 0;
 			const unsigned r = BancReglages(&n);
@@ -174,29 +174,29 @@ int main(int argc, char **argv) {
 	if (argc > 3 && NkString(argv[1]) == NkString("--matieres"))
 		return BancMatieres(argc, argv);
 	if (argc > 2 && NkString(argv[1]) == NkString("--planches")) {
-		for (uint32 i = 0; i < NkTexModeleCount(); ++i) {
+		for (uint32 i = 0; i < NkTexPresetCount(); ++i) {
 			NkTexDocument d;
 			NkString r, cmd("modele ");
 			bool voulu = argc < 4; // --planches <dossier> [cle...]
 			for (int32 k = 3; k < argc; ++k)
-				voulu = voulu || NkString(argv[k]) == NkString(NkTexModeleAt(i).cle);
+				voulu = voulu || NkString(argv[k]) == NkString(NkTexPresetAt(i).key);
 			if (!voulu)
 				continue;
-			cmd.Append(NkTexModeleAt(i).cle);
-			d.Executer(cmd.CStr(), r);
-			if (!d.Exporter(argv[2], 1024, r))
+			cmd.Append(NkTexPresetAt(i).key);
+			d.Execute(cmd.CStr(), r);
+			if (!d.ExportToFolder(argv[2], 1024, r))
 				++sRouges;
 			Dire(r.CStr());
-			NkTexCartes c;
+			NkTexMaps c;
 			NkTexImage im;
-			d.Calculer(512, c, &r);
+			d.Compute(512, c, &r);
 			NkString base(argv[2]);
 			base.Append("/");
-			base.Append(NkTexModeleAt(i).cle);
-			if (NkTexRepete(c.couleur, 768, 3, im))
-				NkTexEcrirePNG(im, (base + NkString("_3x3.png")).CStr(), true);
-			if (NkTexBoule(c, 768, 2.f, im))
-				NkTexEcrirePNG(im, (base + NkString("_boule.png")).CStr(), true);
+			base.Append(NkTexPresetAt(i).key);
+			if (NkTexRepeat(c.color, 768, 3, im))
+				NkTexWritePNG(im, (base + NkString("_3x3.png")).CStr(), true);
+			if (NkTexSphere(c, 768, 2.f, im))
+				NkTexWritePNG(im, (base + NkString("_boule.png")).CStr(), true);
 		}
 		return (int)sRouges;
 	}
@@ -269,18 +269,18 @@ int main(int argc, char **argv) {
 		NkTexDocument d;
 		NkString r, s;
 		// un quart rouge pur, trois quarts noirs, sur 256 pixels
-		d.ExecuterTexte("ajouter degrade g forme=horizontal\najouter rampe q arrets=\"0 #000000; 0.75 #ff0000\" lissage=palier\nrelier g -> q", r);
-		const bool a = d.Executer("apercu q Build/nktex_banc_quart.png", r) && d.Executer("apercu g Build/nktex_banc_degrade.png", r);
+		d.ExecuteText("ajouter degrade g forme=horizontal\najouter rampe q arrets=\"0 #000000; 0.75 #ff0000\" lissage=palier\nrelier g -> q", r);
+		const bool a = d.Execute("apercu q Build/nktex_banc_quart.png", r) && d.Execute("apercu g Build/nktex_banc_degrade.png", r);
 		Verifie(a, "apercu ecrit un png", r.CStr());
 		// 4096 points en cinq groupes : trois noirs, un a 204 rouges sur 819 (#89), un rouge
-		d.ExecuterTexte("ajouter rampe p\nrelier g -> p", r);
-		const bool b = d.Executer("palette p Build/nktex_banc_quart.png", r);
+		d.ExecuteText("ajouter rampe p\nrelier g -> p", r);
+		const bool b = d.Execute("palette p Build/nktex_banc_quart.png", r);
 		const char *kAttendu = "0 #000000; 0.25 #000000; 0.5 #000000; 0.75 #890000; 1 #ff0000";
 		Verifie(b && Contient(r, kAttendu), "palette tiree d'une image", r.CStr());
 		s = NkString();
-		const bool m = d.Executer("mesurer g", s);
+		const bool m = d.Execute("mesurer g", s);
 		Verifie(m && Contient(s, "moyenne 0.500, de 0.002 a 0.998, ecart type 0.289, satures 0.0 %") && Contient(s, "COUTURE VISIBLE"), "mesurer un degrade", s.CStr());
-		Verifie(!d.Executer("apercu g Build/nulle_part/x.png", r) && Contient(r, "ecriture impossible"), "apercu dans un dossier absent", r.CStr());
+		Verifie(!d.Execute("apercu g Build/nulle_part/x.png", r) && Contient(r, "ecriture impossible"), "apercu dans un dossier absent", r.CStr());
 	}
 	// le degre 60,5/256 vaut 60 sur 255 dans le fichier, relu en lineaire
 	Valeur("image : une ligne lue dans un png", "ajouter image t fichier=Build/nktex_banc_degrade.png", 256, 60, 9, 1, 0.045186f);
@@ -289,23 +289,23 @@ int main(int argc, char **argv) {
 	{
 		NkTexDocument d;
 		NkString r;
-		NkTexCartes c;
-		d.ExecuterTexte("ajouter image t fichier=Build/absente.png\nrelier t -> sortie.couleur", r);
-		Verifie(!d.Calculer(16, c, &r) && Contient(r, "image illisible"), "image absente : un refus qui la nomme", r.CStr());
+		NkTexMaps c;
+		d.ExecuteText("ajouter image t fichier=Build/absente.png\nrelier t -> sortie.couleur", r);
+		Verifie(!d.Compute(16, c, &r) && Contient(r, "image illisible"), "image absente : un refus qui la nomme", r.CStr());
 	}
 
 	{ // chaque type du catalogue se calcule (sauf image : il lui faut un fichier), borne et raccorde
-		for (uint32 i = 0; i < NkTexNatureCount(); ++i) {
-			const NkTexNature &n = NkTexNatureAt(i);
-			if (NkString(n.cle) == NkString("sortie") || NkString(n.cle) == NkString("image"))
+		for (uint32 i = 0; i < NkTexKindCount(); ++i) {
+			const NkTexKind &n = NkTexKindAt(i);
+			if (NkString(n.key) == NkString("sortie") || NkString(n.key) == NkString("image"))
 				continue;
 			NkTexDocument d;
 			NkString r, l("ajouter ");
-			l.Append(n.cle);
+			l.Append(n.key);
 			l.Append(" t");
-			bool ok = d.Executer(l.CStr(), r);
-			NkTexCartes c;
-			ok = ok && d.Calculer(128, c, &r, true) && d.calcul.ImageDe(d.Trouve("t"));
+			bool ok = d.Execute(l.CStr(), r);
+			NkTexMaps c;
+			ok = ok && d.Compute(128, c, &r, true) && d.evaluator.ImageOf(d.FindNode("t"));
 			l.Append(" : ");
 			l.Append(r);
 			Verifie(ok, "le type se calcule", l.CStr());
@@ -320,11 +320,11 @@ int main(int argc, char **argv) {
 		for (const char *x : T) {
 			NkTexDocument d;
 			NkString r;
-			d.ExecuterTexte(x, r);
-			NkTexCartes c;
-			d.Calculer(256, c, &r, true);
-			const NkTexImage *im = d.calcul.ImageDe(d.Trouve("t"));
-			const float32 q = im ? NkTexRaccord(*im) : 99.f;
+			d.ExecuteText(x, r);
+			NkTexMaps c;
+			d.Compute(256, c, &r, true);
+			const NkTexImage *im = d.evaluator.ImageOf(d.FindNode("t"));
+			const float32 q = im ? NkTexSeam(*im) : 99.f;
 			char b[300];
 			NkSnprintf(b, sizeof(b), "%.2f pour %s", (double)q, x);
 			Verifie(q < 2.f, "raccord sans couture", b);
@@ -358,66 +358,66 @@ int main(int argc, char **argv) {
 	for (const char *v : V) {
 		NkTexDocument d;
 		NkString r, t0, t1, t2, t3;
-		d.ExecuterTexte("ajouter bruit b\najouter rampe r\nrelier b -> r\nrelier r -> sortie.couleur", r);
-		d.Ecrire(t0);
-		const uint32 crans = d.NbAnnuler();
-		const bool ok = d.Executer(v, r);
-		d.Ecrire(t1);
-		const bool un = d.NbAnnuler() == crans + 1;
-		d.Executer("annuler", r);
-		d.Ecrire(t2);
-		d.Executer("retablir", r);
-		d.Ecrire(t3);
+		d.ExecuteText("ajouter bruit b\najouter rampe r\nrelier b -> r\nrelier r -> sortie.couleur", r);
+		d.Write(t0);
+		const uint32 crans = d.UndoCount();
+		const bool ok = d.Execute(v, r);
+		d.Write(t1);
+		const bool un = d.UndoCount() == crans + 1;
+		d.Execute("annuler", r);
+		d.Write(t2);
+		d.Execute("retablir", r);
+		d.Write(t3);
 		const bool meme = NkString(v) == NkString("relier b -> r.entree"); // rebrancher le meme fil : rien ne bouge
 		Verifie(ok && un && t0 == t2 && t1 == t3 && (meme || !(t0 == t1)), v, t1.CStr());
 		// le fichier : relu, il se reecrit a l'identique
 		NkTexDocument e;
 		NkString e1, err;
-		const bool lu = e.Lire(t1.CStr(), &err);
-		e.Ecrire(e1);
+		const bool lu = e.Read(t1.CStr(), &err);
+		e.Write(e1);
 		Verifie(lu && e1 == t1, "aller-retour du fichier", lu ? e1.CStr() : err.CStr());
 	}
 	{ // un lot = un cran ; un refus est situe par sa ligne ; tout ou rien
 		NkTexDocument d;
 		NkString r, t0, t1;
-		d.Ecrire(t0);
-		Verifie(d.ExecuterTexte("ajouter bruit a\n# note\nregler a octave=2\najouter bruit c", r) == 1 && d.NbAnnuler() == 1 && Contient(r, "ligne 3 : "), "un lot, un cran, une ligne", r.CStr());
-		d.Annuler();
-		d.Ecrire(t1);
+		d.Write(t0);
+		Verifie(d.ExecuteText("ajouter bruit a\n# note\nregler a octave=2\najouter bruit c", r) == 1 && d.UndoCount() == 1 && Contient(r, "ligne 3 : "), "un lot, un cran, une ligne", r.CStr());
+		d.Undo();
+		d.Write(t1);
 		Verifie(t0 == t1, "annuler un lot");
-		d.ExecuterTexte("ajouter bruit a\npeindre", r, true);
-		d.Ecrire(t1);
-		Verifie(t0 == t1 && d.NbAnnuler() == 0, "tout ou rien");
+		d.ExecuteText("ajouter bruit a\npeindre", r, true);
+		d.Write(t1);
+		Verifie(t0 == t1 && d.UndoCount() == 0, "tout ou rien");
 	}
 	{ // remplacer garde les liens ; la memoire par noeud ne recalcule que l'aval
 		NkTexDocument d;
 		NkString r;
-		d.ExecuterTexte("ajouter bruit a\najouter bruit b\najouter math m\nrelier a -> m.a\nrelier b -> m.b\nrelier m -> sortie.couleur", r);
-		NkTexCartes c;
-		d.Calculer(64, c);
-		const uint32 tous = d.calcul.DerniersCalcules();
-		d.Calculer(64, c);
-		const uint32 zero = d.calcul.DerniersCalcules();
-		d.Executer("regler a octaves=2", r);
-		d.Calculer(64, c);
-		const uint32 aval = d.calcul.DerniersCalcules();
+		d.ExecuteText("ajouter bruit a\najouter bruit b\najouter math m\nrelier a -> m.a\nrelier b -> m.b\nrelier m -> sortie.couleur", r);
+		NkTexMaps c;
+		d.Compute(64, c);
+		const uint32 tous = d.evaluator.LastComputed();
+		d.Compute(64, c);
+		const uint32 zero = d.evaluator.LastComputed();
+		d.Execute("regler a octaves=2", r);
+		d.Compute(64, c);
+		const uint32 aval = d.evaluator.LastComputed();
 		char b[96];
 		NkSnprintf(b, sizeof(b), "%u puis %u puis %u", tous, zero, aval);
 		Verifie(tous == 4 && zero == 0 && aval == 3, "la memoire par noeud", b);
-		d.Executer("remplacer a cellules", r);
+		d.Execute("remplacer a cellules", r);
 		Verifie(Contient(r, "liens gardes : 1 sur 1"), "remplacer garde les liens", r.CStr());
 	}
 
 	// ── 5. LA BIBLIOTHEQUE ───────────────────────────────────────────────────
-	for (uint32 i = 0; i < NkTexModeleCount(); ++i) {
+	for (uint32 i = 0; i < NkTexPresetCount(); ++i) {
 		NkTexDocument d;
 		NkString r;
-		const bool lu = d.Lire(NkTexModeleAt(i).texte, &r);
-		NkTexCartes c;
-		const bool ok = lu && d.Calculer(256, c, &r);
-		const float32 q = ok ? NkTexRaccord(c.couleur) : 99.f, h = ok ? NkTexRaccord(c.hauteur) : 99.f;
+		const bool lu = d.Read(NkTexPresetAt(i).text, &r);
+		NkTexMaps c;
+		const bool ok = lu && d.Compute(256, c, &r);
+		const float32 q = ok ? NkTexSeam(c.color) : 99.f, h = ok ? NkTexSeam(c.height) : 99.f;
 		char b[500];
-		NkSnprintf(b, sizeof(b), "%s : couleur %.2f, hauteur %.2f %s", NkTexModeleAt(i).cle, (double)q, (double)h, r.CStr());
+		NkSnprintf(b, sizeof(b), "%s : couleur %.2f, hauteur %.2f %s", NkTexPresetAt(i).key, (double)q, (double)h, r.CStr());
 		Verifie(ok && q < 2.f, "modele", b);
 		Dire(b);
 	}

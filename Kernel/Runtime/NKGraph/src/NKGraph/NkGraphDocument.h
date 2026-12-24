@@ -92,15 +92,15 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkPlanError : uint8 {
-			Ok = 0,			   ///< le plan est construit
-			EmptyDocument,	   ///< aucun graphe, ou racine hors du document
-			UnknownSubgraph,   ///< un noeud d'instance nomme un graphe absent
-			RecursiveSubgraph, ///< un groupe s'instancie lui-meme, direct ou non
-			Cycle,			   ///< cycle a l'interieur d'un graphe
-			TooDeep,		   ///< plus de 32 niveaux d'instances imbriquees
+			NK_PlanError_Ok = 0,			   ///< le plan est construit
+			NK_PlanError_Empty_Document,	   ///< aucun graphe, ou racine hors du document
+			NK_PlanError_Unknown_Subgraph,   ///< un noeud d'instance nomme un graphe absent
+			NK_PlanError_Recursive_Subgraph, ///< un groupe s'instancie lui-meme, direct ou non
+			NK_PlanError_Cycle,			   ///< cycle a l'interieur d'un graphe
+			NK_PlanError_Too_Deep,		   ///< plus de 32 niveaux d'instances imbriquees
 			/** @brief Les sockets du noeud d'instance ne correspondent plus a l'interface du groupe
 			 *  (nom absent, en trop, ou type different). */
-			InterfaceMismatch,
+			NK_PlanError_Interface_Mismatch,
 		};
 
 		/**

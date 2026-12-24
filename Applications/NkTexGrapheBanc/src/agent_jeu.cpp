@@ -36,11 +36,11 @@ namespace {
 		NkFflush(NkStdStream::NK_StdStream_Output);
 	}
 	void Planche(NkTexDocument &avant, NkTexDocument &apres, const char *chemin) {
-		NkTexCartes a, b;
+		NkTexMaps a, b;
 		NkTexImage im;
 		NkString r;
-		if (avant.Calculer(512, a, &r) && apres.Calculer(512, b, &r) && NkTexPlanche(b, &a, 480, im))
-			NkTexEcrirePNG(im, chemin, false);
+		if (avant.Compute(512, a, &r) && apres.Compute(512, b, &r) && NkTexSheet(b, &a, 480, im))
+			NkTexWritePNG(im, chemin, false);
 	}
 } // namespace
 
@@ -152,7 +152,7 @@ int BancAgentModele(int argc, char **argv) {
 		if (modeles[i].nom == reg.modele) {
 			outils = modeles[i].outils;
 			vision = modeles[i].vision;
-			petit = NkTexPetitModele(modeles[i].parametres);
+			petit = NkTexSmallModel(modeles[i].parametres);
 			trouve = true;
 		}
 	if (!trouve) {
@@ -166,17 +166,17 @@ int BancAgentModele(int argc, char **argv) {
 		if (seul && seul != k + 1u)
 			continue;
 		const Jeu4 c = libre.Empty() ? kJeu4[k] : Jeu4{"", "", libre.CStr(), ""};
-		NkTexAtelier a;
+		NkTexWorkshop a;
 		if (*c.depart)
-			a.Choisir(c.depart);
+			a.ChoosePreset(c.depart);
 		if (*c.avant)
-			(void)a.Jouer(c.avant);
+			(void)a.Apply(c.avant);
 		NkTexDocument avant = a.doc;
-		NkTexAgentFil f(a);
-		f.reglages = reg;
-		f.outilsModele = outils;
-		f.agent.outils.images = vision;
-		f.agent.reduit = petit;
+		NkTexAgentThread f(a);
+		f.settings = reg;
+		f.toolsModel = outils;
+		f.agent.tools.images = vision;
+		f.agent.reduced = petit;
 		NkString journal;
 		NkString reste(c.phrases);
 		NkChrono t;
@@ -186,30 +186,30 @@ int BancAgentModele(int argc, char **argv) {
 			reste = ou == NkString::npos ? NkString() : NkString(reste.CStr() + ou + 2);
 			Dire(NkString("> ") + phrase);
 			journal = journal + NkString("> ") + phrase + NkString("\n");
-			f.Demander(phrase.CStr());
+			f.Ask(phrase.CStr());
 			usize vues = 0;
-			const uint32 crans = a.doc.NbAnnuler();
-			while (f.Occupe()) {
-				if (!f.Avancer())
+			const uint32 crans = a.doc.UndoCount();
+			while (f.Busy()) {
+				if (!f.Advance())
 					NkChrono::Sleep((int64)15);
-				for (; vues < f.agent.Etapes().Size(); ++vues) {
-					const NkTexEtape &e = f.agent.Etapes()[vues];
-					Dire(NkString("    ") + e.ligne);
-					journal = journal + NkString("    ") + e.ligne + NkString("\n        ") + e.outil + NkString(" ") + e.arguments + NkString("\n        => ") + e.resultat + NkString("\n");
+				for (; vues < f.agent.Steps().Size(); ++vues) {
+					const NkTexStep &e = f.agent.Steps()[vues];
+					Dire(NkString("    ") + e.line);
+					journal = journal + NkString("    ") + e.line + NkString("\n        ") + e.tool + NkString(" ") + e.arguments + NkString("\n        => ") + e.result + NkString("\n");
 				}
 			}
-			Dire(f.agent.Reponse());
-			NkSnprintf(b, sizeof(b), "(%u tours, %u changements, %u refus, %u cran)\n\n", f.agent.Tours(), f.agent.Changements(), f.agent.Refus(), a.doc.NbAnnuler() - crans);
-			journal = journal + f.agent.Reponse() + NkString("\n") + NkString(b);
+			Dire(f.agent.Answer());
+			NkSnprintf(b, sizeof(b), "(%u tours, %u changements, %u refus, %u cran)\n\n", f.agent.Turns(), f.agent.Changes(), f.agent.Refusal(), a.doc.UndoCount() - crans);
+			journal = journal + f.agent.Answer() + NkString("\n") + NkString(b);
 		}
 		NkString doc;
-		a.doc.Ecrire(doc);
+		a.doc.Write(doc);
 		NkSnprintf(b, sizeof(b), "/jeu4_%02u", k + 1u);
 		const NkString base = dossier + NkString(b);
 		Planche(avant, a.doc, (base + NkString(".png")).CStr());
 		NkFile::WriteAllText((base + NkString(".txt")).CStr(), (journal + NkString("── À L'ŒIL : ") + NkString(c.oeil) + NkString("\n── DOCUMENT\n") + doc).CStr());
-		NkSnprintf(b, sizeof(b), "%02u  %.0f s, %llu jetons lus, %llu écrits%s  ", k + 1u, t.Elapsed().ToSeconds(), (unsigned long long)f.jetonsEntree, (unsigned long long)f.jetonsSortie, f.Natifs() ? "" : ", outils en texte");
-		bilan = bilan + NkString(b) + NkString(c.phrases) + NkString("\n      à l'œil : ") + NkString(c.oeil) + NkString("\n      il dit : ") + f.agent.Reponse() + NkString("\n");
+		NkSnprintf(b, sizeof(b), "%02u  %.0f s, %llu jetons lus, %llu écrits%s  ", k + 1u, t.Elapsed().ToSeconds(), (unsigned long long)f.tokensInput, (unsigned long long)f.tokensOutput, f.Native() ? "" : ", outils en texte");
+		bilan = bilan + NkString(b) + NkString(c.phrases) + NkString("\n      à l'œil : ") + NkString(c.oeil) + NkString("\n      il dit : ") + f.agent.Answer() + NkString("\n");
 		Dire(NkString(b));
 		NkFile::WriteAllText((dossier + NkString("/bilan.txt")).CStr(), bilan.CStr()); // a chaque conversation : une coupure ne perd rien
 	}

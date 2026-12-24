@@ -26,10 +26,10 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkTypeKind : uint8 {
-			Leaf = 0,  ///< son nom EST sa definition : ni membres, ni empreinte
-			Enum,	   ///< enumerateurs ORDONNES -- l'ordre est le sens
-			Struct,	   ///< champs nommes et types
-			Union,	   ///< memes membres qu'une structure, un seul vivant
+			NK_TypeKind_Leaf = 0,  ///< son nom EST sa definition : ni membres, ni empreinte
+			NK_TypeKind_Enum,	   ///< enumerateurs ORDONNES -- l'ordre est le sens
+			NK_TypeKind_Struct,	   ///< champs nommes et types
+			NK_TypeKind_Union,	   ///< memes membres qu'une structure, un seul vivant
 		};
 
 		/**
@@ -76,7 +76,7 @@ namespace nkentseu {
 		 * @brief Le sens d'une socket : entree ou sortie.
 		 * @ingroup NKGraph
 		 */
-		enum class NkSocketDir : uint8 { Input = 0, Output = 1 };
+		enum class NkSocketDir : uint8 { NK_SocketDir_Input = 0, NK_SocketDir_Output = 1 };
 
 		/**
 		 * @brief Une valeur portee par le graphe : un type du registre, N reels et un texte.
@@ -158,8 +158,8 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkSocketFamily : uint8 {
-			Data = 0, ///< une valeur circule
-			Exec = 1, ///< un ORDRE de passage circule : rien n'est transporte
+			NK_SocketFamily_Data = 0, ///< une valeur circule
+			NK_SocketFamily_Exec = 1, ///< un ORDRE de passage circule : rien n'est transporte
 		};
 
 		/**
@@ -177,12 +177,12 @@ namespace nkentseu {
 		struct NkSocket {
 				NkString name;					  ///< CLE stable, jamais un libelle
 				NkTypeId type = NK_TYPE_INVALID;  ///< ce qui passe (registre du graphe)
-				NkSocketDir dir = NkSocketDir::Input; ///< entree ou sortie
+				NkSocketDir dir = NkSocketDir::NK_SocketDir_Input; ///< entree ou sortie
 				/**
 				 * @brief Comment la socket se branche : compatibilite, arite d'entree, arite de sortie.
 				 * @note L'acyclicite ne la consulte PAS (Rodolf, 23/08) : un cycle vit a l'interieur d'un noeud.
 				 */
-				NkSocketFamily family = NkSocketFamily::Data;
+				NkSocketFamily family = NkSocketFamily::NK_SocketFamily_Data;
 				/**
 				 * @brief La valeur d'une entree non connectee (couleur de base, rugosite...).
 				 * @note Rangee dans la socket, pas dans les proprietes du noeud : le lien est structurel, pas une
@@ -259,17 +259,17 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkLinkError : uint8 {
-			Ok = 0,			   ///< le lien est pose
-			UnknownNode,	   ///< un des deux noeuds n'existe pas
-			UnknownSocket,	   ///< une des deux sockets n'existe pas
-			SameNode,		   ///< un noeud ne se connecte pas a lui-meme
-			DirectionMismatch, ///< sortie -> entree, jamais autre chose
-			TypeMismatch,	   ///< les types ne s'accordent pas, conversions comprises
+			NK_LinkError_Ok = 0,			   ///< le lien est pose
+			NK_LinkError_Unknown_Node,	   ///< un des deux noeuds n'existe pas
+			NK_LinkError_Unknown_Socket,	   ///< une des deux sockets n'existe pas
+			NK_LinkError_Same_Node,		   ///< un noeud ne se connecte pas a lui-meme
+			NK_LinkError_Direction_Mismatch, ///< sortie -> entree, jamais autre chose
+			NK_LinkError_Type_Mismatch,	   ///< les types ne s'accordent pas, conversions comprises
 			/** @brief La connexion fermerait une boucle, DONNEE OU EXECUTION : ce qui boucle est un NOEUD de boucle. */
-			WouldCycle,
-			/** @brief Exec branche sur donnee, ou l'inverse ; jamais TypeMismatch, les deux types peuvent etre egaux. */
-			FamilyMismatch,
-			ExecOutputAlreadyBound,	 ///< une instruction n'a qu'UNE suite
+			NK_LinkError_Would_Cycle,
+			/** @brief Exec branche sur donnee, ou l'inverse ; jamais NK_LinkError_Type_Mismatch, les deux types peuvent etre egaux. */
+			NK_LinkError_Family_Mismatch,
+			NK_LinkError_Exec_Output_Already_Bound,	 ///< une instruction n'a qu'UNE suite
 		};
 
 		/**
@@ -287,19 +287,19 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkGraphIssue : uint8 {
-			Ok = 0,
-			LinkUnknownNode,	 ///< un lien designe un noeud absent ou mort
-			LinkSocketOutOfRange, ///< index de socket hors des bornes du noeud
-			LinkDirection,		 ///< la source n'est pas une sortie, ou la cible pas une entree
-			LinkTypeMismatch,	 ///< les types ne s'accordent pas, conversions comprises
-			LinkDuplicateTarget, ///< deux liens vivants sur la MEME entree
-			Cycle,				 ///< le graphe contient un cycle
-			SocketUnknownType,	 ///< le type d'une prise n'est pas dans le registre
-			DefaultTypeMismatch, ///< un defaut de prise n'a pas le type de sa prise
-			PropUnknownType,	 ///< une propriete porte un type absent du registre
+			NK_GraphIssue_Ok = 0,
+			NK_GraphIssue_Link_Unknown_Node,	 ///< un lien designe un noeud absent ou mort
+			NK_GraphIssue_Link_Socket_Out_Of_Range, ///< index de socket hors des bornes du noeud
+			NK_GraphIssue_Link_Direction,		 ///< la source n'est pas une sortie, ou la cible pas une entree
+			NK_GraphIssue_Link_Type_Mismatch,	 ///< les types ne s'accordent pas, conversions comprises
+			NK_GraphIssue_Link_Duplicate_Target, ///< deux liens vivants sur la MEME entree
+			NK_GraphIssue_Cycle,				 ///< le graphe contient un cycle
+			NK_GraphIssue_Socket_Unknown_Type,	 ///< le type d'une prise n'est pas dans le registre
+			NK_GraphIssue_Default_Type_Mismatch, ///< un defaut de prise n'a pas le type de sa prise
+			NK_GraphIssue_Prop_Unknown_Type,	 ///< une propriete porte un type absent du registre
 			// (2026-10-01, G1 du document 01 d'UnkenyEditor) AJOUTES A LA FIN :
-			LinkFamilyMismatch,	 ///< un fil relie une prise d'execution a une prise de donnees
-			ExecOutputDuplicate, ///< deux fils partent de la MEME sortie d'execution (une seule suite)
+			NK_GraphIssue_Link_Family_Mismatch,	 ///< un fil relie une prise d'execution a une prise de donnees
+			NK_GraphIssue_Exec_Output_Duplicate, ///< deux fils partent de la MEME sortie d'execution (une seule suite)
 		};
 
 		/**
@@ -315,7 +315,7 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		struct NkGraphDiag {
-				NkGraphIssue issue = NkGraphIssue::Ok; ///< le probleme trouve
+				NkGraphIssue issue = NkGraphIssue::NK_GraphIssue_Ok; ///< le probleme trouve
 				NkNodeId node = NK_NODE_INVALID; ///< le noeud en cause, s'il y en a un
 				NkLinkId link = 0; ///< le lien en cause, s'il y en a un
 				NkString detail; ///< la phrase qui le decrit
@@ -360,7 +360,7 @@ namespace nkentseu {
 				 * @return Son identifiant (idempotent si la structure est identique), ou NK_TYPE_INVALID en cas de conflit.
 				 */
 				NkTypeId RegisterCompositeType(const char *name, NkTypeKind kind, const NkTypeMember *members,
-											   uint32 count, NkString *outErreur = nullptr);
+											   uint32 count, NkString *outError = nullptr);
 
 				/**
 				 * @brief Le genre d'un type.
@@ -394,7 +394,7 @@ namespace nkentseu {
 				 * @param n Le nom a verifier.
 				 * @return Vrai si chaque partie commence par une lettre ou `_`, suivie de lettres, chiffres ou `_`.
 				 */
-				static bool NomQualifieValide(const char *n);
+				static bool IsValidQualifiedName(const char *n);
 				/**
 				 * @brief Separe un nom qualifie en sa partie « espace » et sa partie simple (pour l'affichage).
 				 * @param n Le nom.
@@ -402,7 +402,7 @@ namespace nkentseu {
 				 * @param outSimple Recoit le nom simple ; peut etre nul.
 				 * @note Utilitaire de PRESENTATION : le coeur compare toujours le nom ENTIER.
 				 */
-				static void SepareNomQualifie(const char *n, NkString *outEspace, NkString *outSimple);
+				static void SplitQualifiedName(const char *n, NkString *outSpace, NkString *outSimple);
 
 				/**
 				 * @brief Autorise une conversion IMPLICITE dirigee : `from` peut alimenter `to`.
@@ -461,7 +461,7 @@ namespace nkentseu {
 				 * @return Faux si le noeud n'existe pas, si le nom est nul ou deja pris dans ce sens, ou si le type est invalide.
 				 */
 				bool AddSocket(NkNodeId n, const char *name, NkTypeId type, NkSocketDir dir,
-							   NkSocketFamily family = NkSocketFamily::Data);
+							   NkSocketFamily family = NkSocketFamily::NK_SocketFamily_Data);
 				/**
 				 * @brief Supprime un noeud ET toutes ses connexions.
 				 * @param n Le noeud.
@@ -496,7 +496,7 @@ namespace nkentseu {
 				 * @param dir Son sens.
 				 * @param v La valeur.
 				 * @return Faux si le noeud ou la socket n'existe pas.
-				 * @note Le type de `v` n'est pas controle ici : Validate le signale (DefaultTypeMismatch).
+				 * @note Le type de `v` n'est pas controle ici : Validate le signale (NK_GraphIssue_Default_Type_Mismatch).
 				 */
 				bool SetSocketDefault(NkNodeId n, const char *socket, NkSocketDir dir, const NkGraphValue &v);
 				/**
@@ -607,13 +607,13 @@ namespace nkentseu {
 				 * @param l L'identifiant du lien.
 				 * @return Le lien, ou nullptr.
 				 */
-				NkLink *TrouveLien(NkLinkId l);
+				NkLink *FindLink(NkLinkId l);
 				/**
 				 * @brief Cherche un lien vivant, en lecture.
 				 * @param l L'identifiant du lien.
 				 * @return Le lien, ou nullptr.
 				 */
-				const NkLink *TrouveLien(NkLinkId l) const;
+				const NkLink *FindLink(NkLinkId l) const;
 				/**
 				 * @brief Pose un reglage d'un lien ; la meme cle posee deux fois REMPLACE (comme SetProp).
 				 * @param l Le lien.
@@ -648,7 +648,7 @@ namespace nkentseu {
 				 * @param nameGraph Le nom du graphe ; nul ou vide retire la condition.
 				 * @return Faux si le lien n'existe pas.
 				 */
-				bool SetLinkSubgraph(NkLinkId l, const char *nomGraphe);
+				bool SetLinkSubgraph(NkLinkId l, const char *nameGraph);
 				/**
 				 * @brief Le graphe de condition d'un lien.
 				 * @param l Le lien.
@@ -689,7 +689,7 @@ namespace nkentseu {
 				 * @param outError Recoit, en cas de refus SEULEMENT, ce qui manque (la socket et son noeud) ; peut etre nul.
 				 * @return Faux en cas de refus ; le graphe est alors VIDE (jamais a moitie charge).
 				 */
-				bool Deserialize(const char *text, NkString *outErreur = nullptr);
+				bool Deserialize(const char *text, NkString *outError = nullptr);
 
 				/**
 				 * @brief Retire noeuds, liens, conversions et noms de types ; les compteurs d'identifiants repartent a 1.
@@ -705,15 +705,15 @@ namespace nkentseu {
 				NkVector<NkLink> mLinks;
 				NkVector<NkString> mTypeNames; ///< index 0 reserve = invalide
 				// Definition des types COMPOSITES, indexee comme `mTypeNames`.
-				// Une feuille y porte `kind = Leaf`, aucun membre, `aEmpreinte`
+				// Une feuille y porte `kind = Leaf`, aucun membre, `aFingerprint`
 				// faux. C'est ce drapeau -- et pas une empreinte a zero -- qui
 				// distingue « ce type n'a pas de structure » de « sa structure se
 				// resume a rien ».
 				struct TypeDef {
-						NkTypeKind kind = NkTypeKind::Leaf;
+						NkTypeKind kind = NkTypeKind::NK_TypeKind_Leaf;
 						NkVector<NkTypeMember> members;
-						uint64 empreinte = 0;
-						bool aEmpreinte = false;
+						uint64 fingerprint = 0;
+						bool aFingerprint = false;
 				};
 				NkVector<TypeDef> mTypeDefs;
 				NkVector<uint64> mConversions; ///< (from << 32) | to, DIRIGEE

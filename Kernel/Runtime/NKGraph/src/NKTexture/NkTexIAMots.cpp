@@ -14,14 +14,14 @@ namespace nkentseu {
 	namespace textures {
 
 		namespace {
-			bool Est(const NkString &a, const char *b) {
+			bool Equals(const NkString &a, const char *b) {
 				return a == NkString(b);
 			}
 			/// `mot` est-il l'un des mots de « a|b|c » ?
-			bool Dans(const NkString &mot, const char *liste) {
-				const char *p = liste;
+			bool In(const NkString &word, const char *list) {
+				const char *p = list;
 				while (*p) {
-					const char *m = mot.CStr();
+					const char *m = word.CStr();
 					while (*p && *p != '|' && *p == *m) {
 						++p;
 						++m;
@@ -36,7 +36,7 @@ namespace nkentseu {
 			}
 
 			/// Les mots qu'une faute d'une lettre doit retrouver, en plus des cles et mots cles des modeles.
-			const char *const kConnus = "brique|briques|joint|joints|planche|planches|lame|lames|rouille|rouillee|mousse|poussiere|salete|sale|sales|brillant|brillante|sombre|sombres|fonce|foncee|foncer|"
+			const char *const kKnown = "brique|briques|joint|joints|planche|planches|lame|lames|rouille|rouillee|mousse|poussiere|salete|sale|sales|brillant|brillante|sombre|sombres|fonce|foncee|foncer|"
 										"clair|claire|clairs|claires|mate|verni|vernis|epais|epaisse|relief|usure|usee|abime|abimee|rayure|rayures|fissure|fissures|craquele|craquelee|veine|veines|"
 										"mouille|mouillee|humide|humidite|couleur|couleurs|texture|matiere|surface|annule|annuler|enleve|enlever|retire|retirer|supprime|ajoute|ajouter|"
 										"rouge|blanc|blanche|bleue|bleu|verte|violet|violette|orange|jaune|marron|beige|grise|noire|rose|brun|brune|turquoise|bordeaux|"
@@ -44,7 +44,7 @@ namespace nkentseu {
 										"rendre|fonds|fond|carreaux|motif|motifs|lichen|neige|coulures|taches|tache|vieux|vieille|ancien|ancienne|lisse|rugueux|rugueuse";
 
 			/// Des mots qui ne disent rien de l'image : ni a corriger, ni a signaler comme incompris.
-			const char *const kVides = "un|une|le|la|les|l|de|des|du|d|a|au|aux|en|et|ou|avec|sans|sur|sous|dans|par|pour|que|qui|quoi|ce|cet|cette|ces|c|est|sont|etait|etre|il|elle|ils|elles|on|je|j|tu|me|moi|te|toi|se|s|"
+			const char *const kEmpty = "un|une|le|la|les|l|de|des|du|d|a|au|aux|en|et|ou|avec|sans|sur|sous|dans|par|pour|que|qui|quoi|ce|cet|cette|ces|c|est|sont|etait|etre|il|elle|ils|elles|on|je|j|tu|me|moi|te|toi|se|s|"
 									   "y|ne|n|pas|plus|moins|tres|trop|peu|bien|bon|bonne|assez|tout|toute|tous|toutes|meme|comme|mais|donc|alors|si|ca|cela|non|oui|stp|svp|merci|oups|"
 									   "mets|met|mettre|mettez|fais|fait|faire|faites|rends|rend|rendre|donne|donner|pose|poser|ajoute|ajouter|cree|creer|genere|generer|change|changer|garde|garder|passe|veux|veut|voudrais|jveux|aimerais|faut|"
 									   "truc|chose|quelque|genre|style|sorte|type|texture|matiere|surface|image|couleur|couleurs|motif|deux|trois|fois|mon|ma|mes|son|sa|ses|notre|nos|vieux|aspect|effet|petit|petits|grand|grande|mur|sol|plafond|dessus|dessous|"
@@ -52,8 +52,8 @@ namespace nkentseu {
 
 			/// L'anglais courant des matieres. Une phrase n'est traduite que si elle est en anglais (deux mots
 			/// anglais au moins) : « or », « mat », « sale » et « pale » sont aussi du francais.
-			const char *const kOutils = "the|an|of|with|make|for|and|to|in|it|please|is|this|some|want|give|add|put|my|more|very|too|less|i|from|into|remove|that|but|not|create";
-			const char *const kAnglais[][2] = {
+			const char *const kTools = "the|an|of|with|make|for|and|to|in|it|please|is|this|some|want|give|add|put|my|more|very|too|less|i|from|into|remove|that|but|not|create";
+			const char *const kEnglish[][2] = {
 				{"a", "un"}, {"an", "un"}, {"the", "le"}, {"of", "de"}, {"with", "avec"}, {"and", "et"}, {"on", "sur"}, {"in", "en"}, {"for", "pour"}, {"to", "a"}, {"from", "de"}, {"without", "sans"}, {"no", "sans"},
 				{"make", "fais"}, {"create", "cree"}, {"generate", "genere"}, {"give", "donne"}, {"add", "ajoute"}, {"put", "mets"}, {"remove", "enleve"}, {"delete", "enleve"}, {"undo", "annule"}, {"me", "moi"}, {"my", "mon"}, {"it", "le"}, {"this", "ce"},
 				{"more", "plus"}, {"less", "moins"}, {"too", "trop"}, {"very", "tres"}, {"bit", "peu"}, {"completely", "completement"},
@@ -64,11 +64,11 @@ namespace nkentseu {
 				{"thick", "epais"}, {"thin", "fin"}, {"fine", "fin"}, {"coarse", "grossier"}, {"big", "gros"}, {"bigger", "gros"}, {"large", "gros"}, {"larger", "gros"}, {"small", "petit"}, {"smaller", "petit"}, {"warm", "chaud"}, {"warmer", "chaud"}, {"cold", "froid"}, {"colder", "froid"},
 				{"wall", "mur"}, {"floor", "sol"}, {"wooden", "bois"}, {"wood", "bois"}, {"stone", "pierre"}, {"leather", "cuir"}, {"grass", "herbe"}, {"brick", "brique"}, {"fabric", "tissu"}, {"roof", "toit"}, {"joints", "joints"}, {"grout", "joint"}, {"planks", "planches"}, {"boards", "planches"}, {"tiles", "carreaux"}, {"stones", "pierres"}, {"bricks", "briques"}, {"threads", "fils"}, {"leaves", "feuilles"}, {"plate", "plaque"}, {"sheet", "plaque"}};
 
-			bool Lettre(char c) {
+			bool Letter(char c) {
 				return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
 			}
 			/// « moquette » et « moquete » : pareils une fois les lettres doubles serrees.
-			NkString Serre(const NkString &m) {
+			NkString Tight(const NkString &m) {
 				NkString o;
 				for (usize i = 0; i < m.Length(); ++i)
 					if (!i || m[i] != m[i - 1])
@@ -97,15 +97,15 @@ namespace nkentseu {
 				return d[n][m] > 3 ? 3 : d[n][m];
 			}
 			/// Le mot connu le plus proche de `m`, ou `m`.
-			NkString Corrige(const NkString &m) {
-				if (m.Length() < 5 || Dans(m, kVides) || NkTexIAMotConnu(m.CStr())) // « chaud » n'est pas une faute pour « chaux »
+			NkString Fix(const NkString &m) {
+				if (m.Length() < 5 || In(m, kEmpty) || NkTexAIKnownWord(m.CStr())) // « chaud » n'est pas une faute pour « chaux »
 					return m;
-				const NkString serre = Serre(m);
-				const uint32 permis = m.Length() >= 9 ? 2u : 1u;
-				NkString mieux = m;
-				uint32 d = permis + 1;
-				bool connu = false;
-				auto Liste = [&](const char *liste) {
+				const NkString tight = Tight(m);
+				const uint32 allowed = m.Length() >= 9 ? 2u : 1u;
+				NkString better = m;
+				uint32 d = allowed + 1;
+				bool known = false;
+				auto List = [&](const char *liste) {
 					NkString un;
 					for (const char *p = liste;; ++p) {
 						if (*p && *p != '|') {
@@ -114,15 +114,15 @@ namespace nkentseu {
 						}
 						if (un.Length() > 3 && un[0] == m[0]) {
 							if (un == m || un + NkString("s") == m || un + NkString("x") == m || un + NkString("e") == m || un + NkString("es") == m)
-								connu = true;
-							else if (Serre(un) == serre && d > 0) {
+								known = true;
+							else if (Tight(un) == tight && d > 0) {
 								d = 0;
-								mieux = un;
+								better = un;
 							} else if (un.Length() > 4) {
 								const uint32 q = Distance(m, un);
 								if (q < d) {
 									d = q;
-									mieux = un;
+									better = un;
 								}
 							}
 						}
@@ -131,109 +131,109 @@ namespace nkentseu {
 							break;
 					}
 				};
-				Liste(kConnus);
-				for (uint32 i = 0; i < NkTexModeleCount() && !connu; ++i) {
-					Liste(NkTexModeleAt(i).cle);
-					Liste(NkTexModeleAt(i).motsCles);
+				List(kKnown);
+				for (uint32 i = 0; i < NkTexPresetCount() && !known; ++i) {
+					List(NkTexPresetAt(i).key);
+					List(NkTexPresetAt(i).wordsKeys);
 				}
 				float32 c[3];
-				return connu || NkTexLireCouleur(m.CStr(), c) ? m : mieux;
+				return known || NkTexReadColor(m.CStr(), c) ? m : better;
 			}
-			bool Nuance(const NkString &m) {
-				return Dans(m, "fonce|clair|pale");
+			bool Shade(const NkString &m) {
+				return In(m, "fonce|clair|pale");
 			}
-			bool ModeleOuMatiere(const NkString &m) {
-				return NkTexModeleProche(m.CStr()) != nullptr;
+			bool ModelOrMaterial(const NkString &m) {
+				return NkTexNearestPreset(m.CStr()) != nullptr;
 			}
 		} // namespace
 
-		bool NkTexIAMotVide(const char *mot) {
-			const NkString m(mot);
-			if (m.Length() < 3 || Dans(m, kVides))
+		bool NkTexAIEmptyWord(const char *word) {
+			const NkString m(word);
+			if (m.Length() < 3 || In(m, kEmpty))
 				return true;
-			bool chiffres = true;
+			bool digits = true;
 			for (usize i = 0; i < m.Length(); ++i)
-				chiffres = chiffres && m[i] >= '0' && m[i] <= '9';
-			return chiffres;
+				digits = digits && m[i] >= '0' && m[i] <= '9';
+			return digits;
 		}
 
-		NkString NkTexIALirePhrase(const char *phrase) {
-			const NkString p = NkTexNormalise(phrase);
-			if (NkTexMutationIA())
+		NkString NkTexAIReadSentence(const char *sentence) {
+			const NkString p = NkTexNormalize(sentence);
+			if (NkTexMutationAI())
 				return p;
-			NkVector<NkString> w, entre; // les mots, et ce qui suit chacun (espaces, virgules)
-			NkString tete, mot, fin;
+			NkVector<NkString> w, between; // les mots, et ce qui suit chacun (espaces, virgules)
+			NkString head, word, end;
 			for (const char *s = p.CStr();; ++s) {
-				if (*s && Lettre(*s)) {
-					if (fin.Length() && w.Size()) {
-						entre.PushBack(fin);
-						fin = NkString();
-					} else if (fin.Length()) {
-						tete = fin;
-						fin = NkString();
+				if (*s && Letter(*s)) {
+					if (end.Length() && w.Size()) {
+						between.PushBack(end);
+						end = NkString();
+					} else if (end.Length()) {
+						head = end;
+						end = NkString();
 					}
-					mot.Append(*s);
+					word.Append(*s);
 					continue;
 				}
-				if (mot.Length()) {
-					w.PushBack(mot);
-					mot = NkString();
+				if (word.Length()) {
+					w.PushBack(word);
+					word = NkString();
 				}
 				if (!*s)
 					break;
-				fin.Append(*s);
+				end.Append(*s);
 			}
-			entre.PushBack(fin);
+			between.PushBack(end);
 
-			uint32 outils = 0;
+			uint32 tools = 0;
 			for (usize i = 0; i < w.Size(); ++i) {
-				bool anglais = Dans(w[i], kOutils);
-				for (usize k = 0; k < sizeof(kAnglais) / sizeof(kAnglais[0]) && !anglais; ++k)
-					anglais = Est(w[i], kAnglais[k][0]) && !Dans(w[i], "a|an|on|me|pale|large|fine|joints|no|to|in|it"); // ceux-la sont aussi du francais
-				outils += anglais ? 1u : 0u;
+				bool english = In(w[i], kTools);
+				for (usize k = 0; k < sizeof(kEnglish) / sizeof(kEnglish[0]) && !english; ++k)
+					english = Equals(w[i], kEnglish[k][0]) && !In(w[i], "a|an|on|me|pale|large|fine|joints|no|to|in|it"); // ceux-la sont aussi du francais
+				tools += english ? 1u : 0u;
 			}
-			if (outils >= 2) {
+			if (tools >= 2) {
 				for (usize i = 0; i < w.Size(); ++i)
-					for (auto &a : kAnglais)
-						if (Est(w[i], a[0])) {
+					for (auto &a : kEnglish)
+						if (Equals(w[i], a[0])) {
 							w[i] = NkString(a[1]);
 							break;
 						}
 				// l'adjectif vient avant en anglais : « fonce bleu bois » -> « bois bleu fonce »
 				float32 c[3];
-				auto Couleur = [&](const NkString &m) { return NkTexLireCouleur(m.CStr(), c); };
-				auto Echange = [&](usize i) {
+				auto Color = [&](const NkString &m) { return NkTexReadColor(m.CStr(), c); };
+				auto Swap = [&](usize i) {
 					const NkString t = w[i];
 					w[i] = w[i + 1];
 					w[i + 1] = t;
 				};
-				auto Colle = [&](usize i) { return entre[i] == NkString(" "); };
+				auto Paste = [&](usize i) { return between[i] == NkString(" "); };
 				for (usize i = 0; i + 1 < w.Size(); ++i)
-					if (Nuance(w[i]) && Couleur(w[i + 1]) && Colle(i))
-						Echange(i);
+					if (Shade(w[i]) && Color(w[i + 1]) && Paste(i))
+						Swap(i);
 				for (usize i = 0; i + 1 < w.Size(); ++i)
-					if (Couleur(w[i]) && Colle(i)) {
-						if (ModeleOuMatiere(w[i + 1]) && !Couleur(w[i + 1]))
-							Echange(i);
-						else if (i + 2 < w.Size() && Nuance(w[i + 1]) && ModeleOuMatiere(w[i + 2]) && !Couleur(w[i + 2]) && Colle(i + 1)) {
-							Echange(i + 1);
-							Echange(i);
+					if (Color(w[i]) && Paste(i)) {
+						if (ModelOrMaterial(w[i + 1]) && !Color(w[i + 1]))
+							Swap(i);
+						else if (i + 2 < w.Size() && Shade(w[i + 1]) && ModelOrMaterial(w[i + 2]) && !Color(w[i + 2]) && Paste(i + 1)) {
+							Swap(i + 1);
+							Swap(i);
 						}
 					}
 			} else
 				for (usize i = 0; i < w.Size(); ++i)
-					w[i] = Corrige(w[i]);
+					w[i] = Fix(w[i]);
 
-			NkString o = tete;
+			NkString o = head;
 			for (usize i = 0; i < w.Size(); ++i) {
 				o.Append(w[i]);
-				if (i < entre.Size())
-					o.Append(entre[i]);
+				if (i < between.Size())
+					o.Append(between[i]);
 			}
 			return o;
 		}
 
-		bool NkTexIAImpossible(const char *phrase, NkString &quoi) {
+		bool NkTexAIImpossible(const char *sentence, NkString &what) {
 			// Une texture se voit et se touche des yeux : ce qui releve des autres sens n'y est pas.
 			static const char *const k[][2] = {
 				{"sent|sente|sentir|odeur|odeurs|parfum|parfume|parfumee|senteur|pue|smell|smells|scent|scented", "Une texture est une image : elle ne peut pas avoir d'odeur."},
@@ -241,27 +241,27 @@ namespace nkentseu {
 				{"saveur|taste|tastes|manger", "Une texture est une image : elle ne peut pas avoir de goût."},
 				// « boucle » n'y est pas : le tissu bouclé existe
 				{"bouge|bouger|bougent|bougez|anime|animer|animee|animation|mouvement|video|defile|defiler|defilent|clignote|clignoter|moving|animated|animate|blinking", "Une texture est une image fixe : elle ne peut pas bouger toute seule."}};
-			const NkString p = NkTexNormalise(phrase);
-			NkString mot;
+			const NkString p = NkTexNormalize(sentence);
+			NkString word;
 			for (const char *s = p.CStr();; ++s) {
-				if (*s && Lettre(*s)) {
-					mot.Append(*s);
+				if (*s && Letter(*s)) {
+					word.Append(*s);
 					continue;
 				}
 				for (auto &e : k)
-					if (mot.Length() && Dans(mot, e[0])) {
-						quoi = NkString(e[1]);
+					if (word.Length() && In(word, e[0])) {
+						what = NkString(e[1]);
 						return true;
 					}
-				mot = NkString();
+				word = NkString();
 				if (!*s)
 					return false;
 			}
 		}
 
 		// ── REDIRE EN FRANCAIS ───────────────────────────────────────────────────
-		void NkTexIARaconter(const NkVector<NkString> &commandes, NkString &out) {
-			auto Valeur = [](const NkString &l, const char *cle) {
+		void NkTexAINarrate(const NkVector<NkString> &commands, NkString &out) {
+			auto Value = [](const NkString &l, const char *cle) {
 				NkString k(" ");
 				k.Append(cle);
 				k.Append("=");
@@ -273,15 +273,15 @@ namespace nkentseu {
 					v.Append(*s);
 				return v;
 			};
-			uint32 dits = 0, autres = 0;
-			auto Dis = [&](const char *a, const char *b = "", const char *c = "") {
-				out.Append(dits++ ? ", " : "");
+			uint32 named = 0, others = 0;
+			auto Say = [&](const char *a, const char *b = "", const char *c = "") {
+				out.Append(named++ ? ", " : "");
 				out.Append(a);
 				out.Append(b);
 				out.Append(c);
 			};
-			for (usize i = 0; i < commandes.Size(); ++i) {
-				const NkString &l = commandes[i];
+			for (usize i = 0; i < commands.Size(); ++i) {
+				const NkString &l = commands[i];
 				NkString v, n;
 				const char *s = l.CStr();
 				for (; *s && *s != ' '; ++s)
@@ -290,41 +290,41 @@ namespace nkentseu {
 					++s;
 				for (; *s && *s != ' '; ++s)
 					n.Append(*s);
-				if (Est(v, "modele")) {
-					const NkTexModele *m = NkTexTrouveModele(n.CStr());
-					Dis("départ du modèle « ", m ? m->titre : n.CStr(), " »");
-				} else if (Est(v, "palette"))
-					Dis("couleurs changées");
-				else if (Est(v, "annuler"))
-					Dis("dernière modification annulée");
-				else if (Est(v, "retablir"))
-					Dis("modification rétablie");
-				else if (Est(v, "couche"))
-					Dis("couche « ", n.CStr(), " » posée");
-				else if (Est(v, "retirer"))
-					Dis("« ", n.CStr(), " » retiré");
-				else if (Est(v, "variante")) {
+				if (Equals(v, "modele")) {
+					const NkTexPreset *m = NkTexFindPreset(n.CStr());
+					Say("départ du modèle « ", m ? m->title : n.CStr(), " »");
+				} else if (Equals(v, "palette"))
+					Say("couleurs changées");
+				else if (Equals(v, "annuler"))
+					Say("dernière modification annulée");
+				else if (Equals(v, "retablir"))
+					Say("modification rétablie");
+				else if (Equals(v, "couche"))
+					Say("couche « ", n.CStr(), " » posée");
+				else if (Equals(v, "retirer"))
+					Say("« ", n.CStr(), " » retiré");
+				else if (Equals(v, "variante")) {
 					static const struct {
 							const char *cle, *plus, *moins;
 							float32 neutre;
 					} k[] = {{"lumiere", "éclaircie", "assombrie", 1.f}, {"brillant", "plus brillante", "", 0.f}, {"mat", "plus mate", "", 0.f}, {"relief", "relief plus fort", "relief plus doux", 1.f}, {"taille", "motif plus gros", "motif plus fin", 1.f}, {"nombre", "plus d'éléments", "moins d'éléments", 1.f}, {"saturation", "couleurs plus vives", "couleurs plus ternes", 1.f}, {"teinte", "teinte tournée", "teinte tournée", 0.f}, {"chaleur", "plus chaude", "plus froide", 0.f}, {"graine", "autre tirage", "", -1.f}};
 					for (auto &e : k) {
-						const NkString x = Valeur(l, e.cle);
+						const NkString x = Value(l, e.cle);
 						float32 f = 0.f;
-						if (!x.Empty() && NkTexLireNombre(x.CStr(), f) && f != e.neutre)
-							Dis(f > e.neutre ? e.plus : e.moins);
+						if (!x.Empty() && NkTexReadNumber(x.CStr(), f) && f != e.neutre)
+							Say(f > e.neutre ? e.plus : e.moins);
 					}
-				} else if (Est(v, "regler")) {
-					NkString lisible; // « avec_joint » : « joint »
+				} else if (Equals(v, "regler")) {
+					NkString readable; // « avec_joint » : « joint »
 					for (const char *q = n.StartsWith("avec_") ? n.CStr() + 5 : n.CStr(); *q; ++q)
-						lisible.Append(*q == '_' ? ' ' : *q);
-					Dis("réglage de « ", lisible.CStr(), " »");
+						readable.Append(*q == '_' ? ' ' : *q);
+					Say("réglage de « ", readable.CStr(), " »");
 				}
 				else
-					++autres;
+					++others;
 			}
-			if (autres)
-				Dis(dits ? "et le graphe ajusté" : "graphe ajusté");
+			if (others)
+				Say(named ? "et le graphe ajusté" : "graphe ajusté");
 		}
 
 	} // namespace textures

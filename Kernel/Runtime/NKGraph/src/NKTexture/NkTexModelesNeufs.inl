@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @file    Kernel/Runtime/NKGraph/src/NKTexture/NkTexModelesNeufs.inl
-// @brief   Seize modeles de la bibliotheque de depart (NkTexModele), inclus a la fin du tableau kModeles de NkTexModeles.cpp.
-// Écrit par verser.py à partir de matieres.txt (16/12/2026) : seize matières faites de nos seuls nœuds. Se range à la fin de kModeles.
+// @brief   Seize modeles de la bibliotheque de depart (NkTexPreset), inclus a la fin du tableau kModels de NkTexModeles.cpp.
+// Écrit par verser.py à partir de matieres.txt (16/12/2026) : seize matières faites de nos seuls nœuds. Se range à la fin de kModels.
 				{"pagne_tisse", "Pagne tissé", "pagne|kita|tissage_a_bandes|pagne_traditionnel|woven_cloth",
 				 "titre \"Pagne tissé\"\n"
 				 "tuile 0.5\n"

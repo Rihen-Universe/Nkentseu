@@ -12,17 +12,17 @@ namespace nkentseu {
 		namespace detail {
 
 			// Un fil qui traverse la frontiere de la selection.
-			struct GroupCroisement {
+			struct GroupCrossing {
 					NkNodeId from = NK_NODE_INVALID;
 					int32 fromSocket = -1;
 					NkNodeId to = NK_NODE_INVALID;
 					int32 toSocket = -1;
-					int32 prise = -1; ///< index dans `entrees` ou `sorties`
+					int32 socket = -1; ///< index dans `entrees` ou `sorties`
 			};
 
 			// Le rang d'un noeud, pour l'ordre deterministe des prises.
-			inline GroupRang GroupRangDe(const NkNodeGraph &g, NkNodeId n, int32 socket) {
-				GroupRang r;
+			inline GroupRank GroupRankOf(const NkNodeGraph &g, NkNodeId n, int32 socket) {
+				GroupRank r;
 				const NkNode *p = g.Find(n);
 				if (p) {
 					r.y = p->y;
@@ -52,24 +52,24 @@ namespace nkentseu {
 			// instancie B, B instancie A -- de la simple auto-instanciation. Un
 			// controle qui ne regarderait que le voisin immediat laisserait
 			// passer la premiere.
-			inline bool GroupAtteint(const NkGraphDocument &doc, uint32 depart, uint32 cible, NkVector<uint32> &vus) {
-				if (depart == cible)
+			inline bool GroupReached(const NkGraphDocument &doc, uint32 start, uint32 target, NkVector<uint32> &seen) {
+				if (start == target)
 					return true;
-				for (uint32 i = 0; i < (uint32)vus.Size(); ++i)
-					if (vus[i] == depart)
+				for (uint32 i = 0; i < (uint32)seen.Size(); ++i)
+					if (seen[i] == start)
 						return false; // deja explore : pas de boucle infinie ICI non plus
-				vus.PushBack(depart);
-				if (depart >= doc.GraphCount())
+				seen.PushBack(start);
+				if (start >= doc.GraphCount())
 					return false;
-				const NkNodeGraph &g = doc.GraphAt(depart);
+				const NkNodeGraph &g = doc.GraphAt(start);
 				for (uint32 i = 0; i < g.RawNodeCount(); ++i) {
 					const NkNode *n = g.RawNodeAt(i);
 					if (!n || !n->alive || !(n->type == NkString(NK_NODE_INSTANCE)))
 						continue;
-					const int32 suivant = doc.FindGraph(n->subgraph.CStr());
-					if (suivant < 0)
+					const int32 next = doc.FindGraph(n->subgraph.CStr());
+					if (next < 0)
 						continue; // sous-graphe absent : c'est un AUTRE defaut, pas le notre
-					if (GroupAtteint(doc, (uint32)suivant, cible, vus))
+					if (GroupReached(doc, (uint32)next, target, seen))
 						return true;
 				}
 				return false;
@@ -83,20 +83,20 @@ namespace nkentseu {
 		 * @param graphIdx Index du graphe qui recoit l'instance.
 		 * @param nameOfUnderGraph Nom du graphe a instancier.
 		 * @param outInstance Recoit l'identifiant du noeud pose (NK_NODE_INVALID en cas de refus) ; peut etre nul.
-		 * @return NkGroupError::Ok, ou UnknownGraph, UnknownSubgraph, Recursive (le document n'est alors pas touche).
+		 * @return NkGroupError::Ok, ou NK_GroupError_Unknown_Graph, UnknownSubgraph, Recursive (le document n'est alors pas touche).
 		 * @note Les sockets de l'instance se deduisent des noeuds d'entree et de sortie du sous-graphe ; ses types
 		 *       et conversions sont recopies chez le parent avant la pose.
 		 * @ingroup NKGraph
 		 */
-		inline NkGroupError NkPoseInstance(NkGraphDocument &doc, uint32 graphIdx, const char *nomDuSousGraphe,
+		inline NkGroupError NkPlaceInstance(NkGraphDocument &doc, uint32 graphIdx, const char *nameOfUnderGraph,
 										   NkNodeId *outInstance = nullptr) {
 			if (outInstance)
 				*outInstance = NK_NODE_INVALID;
 			if (graphIdx >= doc.GraphCount())
-				return NkGroupError::UnknownGraph;
-			const int32 ci = doc.FindGraph(nomDuSousGraphe);
+				return NkGroupError::NK_GroupError_Unknown_Graph;
+			const int32 ci = doc.FindGraph(nameOfUnderGraph);
 			if (ci < 0)
-				return NkGroupError::UnknownSubgraph;
+				return NkGroupError::NK_GroupError_Unknown_Subgraph;
 			const uint32 childIdx = (uint32)ci;
 
 			// LE CONTROLE, ET IL EST POSE AVANT TOUTE MODIFICATION. Un refus qui
@@ -104,19 +104,19 @@ namespace nkentseu {
 			// derriere lui -- meme piege que « prototype-inconnu », ou le code de
 			// retour seul ne suffisait pas.
 			{
-				NkVector<uint32> vus;
-				if (detail::GroupAtteint(doc, childIdx, graphIdx, vus))
-					return NkGroupError::Recursive;
+				NkVector<uint32> seen;
+				if (detail::GroupReached(doc, childIdx, graphIdx, seen))
+					return NkGroupError::NK_GroupError_Recursive;
 			}
 
 			// Les types du sous-graphe doivent exister chez le parent, sinon les
 			// prises de l'instance naitraient invalides -- et le controle
 			// d'interface de `BuildPlan` les refuserait plus tard, loin d'ici.
-			detail::GroupCopieRegistre(doc.GraphAt(childIdx), doc.GraphAt(graphIdx));
+			detail::GroupCopyRegistry(doc.GraphAt(childIdx), doc.GraphAt(graphIdx));
 
-			const NkNodeId inst = doc.GraphAt(graphIdx).AddNode(NK_NODE_INSTANCE, nomDuSousGraphe);
+			const NkNodeId inst = doc.GraphAt(graphIdx).AddNode(NK_NODE_INSTANCE, nameOfUnderGraph);
 			if (NkNode *p = doc.GraphAt(graphIdx).Find(inst))
-				p->subgraph = NkString(nomDuSousGraphe);
+				p->subgraph = NkString(nameOfUnderGraph);
 
 			// L'interface se DEDUIT de la frontiere du sous-graphe (R9) : le
 			// noeud d'entree porte des prises de SORTIE, qui deviennent les
@@ -126,26 +126,26 @@ namespace nkentseu {
 				const NkNode *nd = doc.GraphAt(childIdx).RawNodeAt(i);
 				if (!nd || !nd->alive)
 					continue;
-				const bool estIn = nd->type == NkString(NK_NODE_GROUP_IN);
-				const bool estOut = nd->type == NkString(NK_NODE_GROUP_OUT);
-				if (!estIn && !estOut)
+				const bool isIn = nd->type == NkString(NK_NODE_GROUP_IN);
+				const bool isOut = nd->type == NkString(NK_NODE_GROUP_OUT);
+				if (!isIn && !isOut)
 					continue;
 				for (uint32 k = 0; k < (uint32)nd->sockets.Size(); ++k) {
 					const NkSocket &sk = nd->sockets[k];
-					if (estIn && sk.dir != NkSocketDir::Output)
+					if (isIn && sk.dir != NkSocketDir::NK_SocketDir_Output)
 						continue;
-					if (estOut && sk.dir != NkSocketDir::Input)
+					if (isOut && sk.dir != NkSocketDir::NK_SocketDir_Input)
 						continue;
 					const NkTypeId t =
-						detail::GroupTraduitType(doc.GraphAt(childIdx), doc.GraphAt(graphIdx), sk.type);
+						detail::GroupTranslateType(doc.GraphAt(childIdx), doc.GraphAt(graphIdx), sk.type);
 					doc.GraphAt(graphIdx).AddSocket(inst, sk.name.CStr(), t,
-													estIn ? NkSocketDir::Input : NkSocketDir::Output);
+													isIn ? NkSocketDir::NK_SocketDir_Input : NkSocketDir::NK_SocketDir_Output);
 				}
 			}
 
 			if (outInstance)
 				*outInstance = inst;
-			return NkGroupError::Ok;
+			return NkGroupError::NK_GroupError_Ok;
 		}
 
 		// ── REGROUPER ────────────────────────────────────────────────────────
@@ -177,43 +177,43 @@ namespace nkentseu {
 		 * @return NkGroupError::Ok, ou la raison du refus (rien n'est alors modifie).
 		 * @note Les entrees et sorties du groupe se DEDUISENT des fils qui traversent la frontiere ; deux fils
 		 *       partant de la meme prise exterieure ne font qu'une entree.
-		 * @note Un nom vide rend NameTaken, comme un nom deja pris.
+		 * @note Un nom vide rend NK_GroupError_Name_Taken, comme un nom deja pris.
 		 * @ingroup NKGraph
 		 */
-		inline NkGroupError NkGrouper(NkGraphDocument &doc, uint32 graphIdx, const NkNodeId *sel, uint32 n,
-									  const char *nom, NkNodeId *outInstance = nullptr) {
+		inline NkGroupError NkGroup(NkGraphDocument &doc, uint32 graphIdx, const NkNodeId *sel, uint32 n,
+									  const char *name, NkNodeId *outInstance = nullptr) {
 			if (outInstance)
 				*outInstance = NK_NODE_INVALID;
 			if (graphIdx >= doc.GraphCount())
-				return NkGroupError::UnknownGraph;
+				return NkGroupError::NK_GroupError_Unknown_Graph;
 			if (!sel || n == 0)
-				return NkGroupError::EmptySelection;
-			if (!nom || !nom[0] || doc.FindGraph(nom) >= 0)
-				return NkGroupError::NameTaken;
+				return NkGroupError::NK_GroupError_Empty_Selection;
+			if (!name || !name[0] || doc.FindGraph(name) >= 0)
+				return NkGroupError::NK_GroupError_Name_Taken;
 			for (uint32 i = 0; i < n; ++i)
 				if (!doc.GraphAt(graphIdx).Find(sel[i]))
-					return NkGroupError::UnknownNode;
+					return NkGroupError::NK_GroupError_Unknown_Node;
 
 			// ── 2. la frontiere ──────────────────────────────────────────
-			NkVector<detail::GroupPrise> entrees, sorties;
-			NkVector<detail::GroupCroisement> entrants, sortants;
+			NkVector<detail::GroupSocket> inputs, outputs;
+			NkVector<detail::GroupCrossing> incoming, outgoing;
 			{
 				const NkNodeGraph &g = doc.GraphAt(graphIdx);
 				for (uint32 i = 0; i < g.LinkCount(); ++i) {
 					const NkLink *l = g.LinkAt(i);
 					if (!l || !l->alive)
 						continue;
-					const bool dedansFrom = detail::GroupDansSelection(sel, n, l->fromNode);
-					const bool dedansTo = detail::GroupDansSelection(sel, n, l->toNode);
-					detail::GroupCroisement c;
+					const bool insideFrom = detail::GroupInSelection(sel, n, l->fromNode);
+					const bool insideTo = detail::GroupInSelection(sel, n, l->toNode);
+					detail::GroupCrossing c;
 					c.from = l->fromNode;
 					c.fromSocket = l->fromSocket;
 					c.to = l->toNode;
 					c.toSocket = l->toSocket;
-					if (!dedansFrom && dedansTo)
-						entrants.PushBack(c);
-					else if (dedansFrom && !dedansTo)
-						sortants.PushBack(c);
+					if (!insideFrom && insideTo)
+						incoming.PushBack(c);
+					else if (insideFrom && !insideTo)
+						outgoing.PushBack(c);
 					// dedans->dedans : reste a l'interieur ; dehors->dehors : ne
 					// nous concerne pas. Ce sont les deux dernieres lignes du
 					// tableau de R9, et elles n'ont rien a faire ici.
@@ -223,58 +223,58 @@ namespace nkentseu {
 				// EXTERIEURE. Deux fils partant de la meme prise ne font qu'une
 				// entree — sans ca, grouper une constante partagee par cinq
 				// noeuds creerait cinq entrees identiques.
-				for (uint32 i = 0; i < (uint32)entrants.Size(); ++i) {
-					detail::GroupCroisement &c = entrants[i];
+				for (uint32 i = 0; i < (uint32)incoming.Size(); ++i) {
+					detail::GroupCrossing &c = incoming[i];
 					// le rang, le nom et le TYPE viennent du cote INTERNE : c'est
 					// ce que le groupe consomme.
-					const detail::GroupRang r = detail::GroupRangDe(g, c.to, c.toSocket);
+					const detail::GroupRank r = detail::GroupRankOf(g, c.to, c.toSocket);
 					const NkNode *dst = g.Find(c.to);
-					int32 idx = detail::GroupTrouvePrise(entrees, c.from, c.fromSocket);
+					int32 idx = detail::GroupFindSocket(inputs, c.from, c.fromSocket);
 					if (idx < 0) {
-						detail::GroupPrise p;
+						detail::GroupSocket p;
 						p.srcNode = c.from;
 						p.srcSocket = c.fromSocket;
-						p.rang = r;
+						p.rank = r;
 						if (dst && c.toSocket >= 0 && c.toSocket < (int32)dst->sockets.Size()) {
 							p.name = dst->sockets[(uint32)c.toSocket].name;
 							p.type = dst->sockets[(uint32)c.toSocket].type;
 						}
-						entrees.PushBack(p);
-						idx = (int32)entrees.Size() - 1;
-					} else if (detail::GroupRangAvant(r, entrees[(uint32)idx].rang)) {
+						inputs.PushBack(p);
+						idx = (int32)inputs.Size() - 1;
+					} else if (detail::GroupRankBefore(r, inputs[(uint32)idx].rank)) {
 						// Le REPRESENTANT est la destination interne la plus
 						// haute. Sans cette regle, le nom de la prise
 						// dependrait de l'ordre des liens dans la table.
-						entrees[(uint32)idx].rang = r;
+						inputs[(uint32)idx].rank = r;
 						if (dst && c.toSocket >= 0 && c.toSocket < (int32)dst->sockets.Size()) {
-							entrees[(uint32)idx].name = dst->sockets[(uint32)c.toSocket].name;
-							entrees[(uint32)idx].type = dst->sockets[(uint32)c.toSocket].type;
+							inputs[(uint32)idx].name = dst->sockets[(uint32)c.toSocket].name;
+							inputs[(uint32)idx].type = dst->sockets[(uint32)c.toSocket].type;
 						}
 					}
-					c.prise = idx;
+					c.socket = idx;
 				}
 
 				// SORTIES : meme raisonnement, la cle est la prise source
 				// INTERNE. Une sortie interne alimentant trois noeuds exterieurs
 				// ne fait qu'une sortie.
-				for (uint32 i = 0; i < (uint32)sortants.Size(); ++i) {
-					detail::GroupCroisement &c = sortants[i];
-					const detail::GroupRang r = detail::GroupRangDe(g, c.from, c.fromSocket);
+				for (uint32 i = 0; i < (uint32)outgoing.Size(); ++i) {
+					detail::GroupCrossing &c = outgoing[i];
+					const detail::GroupRank r = detail::GroupRankOf(g, c.from, c.fromSocket);
 					const NkNode *src = g.Find(c.from);
-					int32 idx = detail::GroupTrouvePrise(sorties, c.from, c.fromSocket);
+					int32 idx = detail::GroupFindSocket(outputs, c.from, c.fromSocket);
 					if (idx < 0) {
-						detail::GroupPrise p;
+						detail::GroupSocket p;
 						p.srcNode = c.from;
 						p.srcSocket = c.fromSocket;
-						p.rang = r;
+						p.rank = r;
 						if (src && c.fromSocket >= 0 && c.fromSocket < (int32)src->sockets.Size()) {
 							p.name = src->sockets[(uint32)c.fromSocket].name;
 							p.type = src->sockets[(uint32)c.fromSocket].type;
 						}
-						sorties.PushBack(p);
-						idx = (int32)sorties.Size() - 1;
+						outputs.PushBack(p);
+						idx = (int32)outputs.Size() - 1;
 					}
-					c.prise = idx;
+					c.socket = idx;
 				}
 			}
 
@@ -283,32 +283,32 @@ namespace nkentseu {
 			// ⚠️ Le tri deplace les elements : les index `prise` releves plus haut
 			// deviennent faux. On les rattrape par la CLE (prise source), qui,
 			// elle, ne bouge pas.
-			detail::GroupTriPrises(entrees);
-			detail::GroupTriPrises(sorties);
-			for (uint32 i = 0; i < (uint32)entrants.Size(); ++i)
-				entrants[i].prise = detail::GroupTrouvePrise(entrees, entrants[i].from, entrants[i].fromSocket);
-			for (uint32 i = 0; i < (uint32)sortants.Size(); ++i)
-				sortants[i].prise = detail::GroupTrouvePrise(sorties, sortants[i].from, sortants[i].fromSocket);
+			detail::GroupSortSockets(inputs);
+			detail::GroupSortSockets(outputs);
+			for (uint32 i = 0; i < (uint32)incoming.Size(); ++i)
+				incoming[i].socket = detail::GroupFindSocket(inputs, incoming[i].from, incoming[i].fromSocket);
+			for (uint32 i = 0; i < (uint32)outgoing.Size(); ++i)
+				outgoing[i].socket = detail::GroupFindSocket(outputs, outgoing[i].from, outgoing[i].fromSocket);
 			{
-				NkVector<detail::GroupPrise> vus;
-				for (uint32 i = 0; i < (uint32)entrees.Size(); ++i) {
-					entrees[i].name = detail::GroupNomUnique(vus, entrees[i].name);
-					vus.PushBack(entrees[i]);
+				NkVector<detail::GroupSocket> seen;
+				for (uint32 i = 0; i < (uint32)inputs.Size(); ++i) {
+					inputs[i].name = detail::GroupUniqueName(seen, inputs[i].name);
+					seen.PushBack(inputs[i]);
 				}
-				NkVector<detail::GroupPrise> vus2;
-				for (uint32 i = 0; i < (uint32)sorties.Size(); ++i) {
-					sorties[i].name = detail::GroupNomUnique(vus2, sorties[i].name);
-					vus2.PushBack(sorties[i]);
+				NkVector<detail::GroupSocket> seen2;
+				for (uint32 i = 0; i < (uint32)outputs.Size(); ++i) {
+					outputs[i].name = detail::GroupUniqueName(seen2, outputs[i].name);
+					seen2.PushBack(outputs[i]);
 				}
 			}
 
 			// ── 3. le sous-graphe ────────────────────────────────────────
 			// A partir d'ici, plus aucune reference n'est gardee au-dela de
 			// l'appel qui l'a produite.
-			const uint32 childIdx = doc.AddGraph(nom);
-			detail::GroupCopieRegistre(doc.GraphAt(graphIdx), doc.GraphAt(childIdx));
+			const uint32 childIdx = doc.AddGraph(name);
+			detail::GroupCopyRegistry(doc.GraphAt(graphIdx), doc.GraphAt(childIdx));
 
-			NkVector<detail::GroupCorresp> corresp;
+			NkVector<detail::GroupMatch> match;
 			float32 minX = 0.f, maxX = 0.f, sumX = 0.f, sumY = 0.f;
 			for (uint32 i = 0; i < n; ++i) {
 				const NkNode *src = doc.GraphAt(graphIdx).Find(sel[i]);
@@ -324,10 +324,10 @@ namespace nkentseu {
 				}
 				sumX += src->x;
 				sumY += src->y;
-				detail::GroupCorresp m;
-				m.avant = sel[i];
-				m.apres = detail::GroupCopieNoeud(doc.GraphAt(graphIdx), doc.GraphAt(childIdx), *src);
-				corresp.PushBack(m);
+				detail::GroupMatch m;
+				m.before = sel[i];
+				m.after = detail::GroupCopyNode(doc.GraphAt(graphIdx), doc.GraphAt(childIdx), *src);
+				match.PushBack(m);
 			}
 
 			// les liens PUREMENT INTERNES, recopies tels quels
@@ -337,116 +337,116 @@ namespace nkentseu {
 					const NkLink *l = g.LinkAt(i);
 					if (!l || !l->alive)
 						continue;
-					if (!detail::GroupDansSelection(sel, n, l->fromNode) ||
-						!detail::GroupDansSelection(sel, n, l->toNode))
+					if (!detail::GroupInSelection(sel, n, l->fromNode) ||
+						!detail::GroupInSelection(sel, n, l->toNode))
 						continue;
-					const char *a = detail::GroupNomPrise(g.Find(l->fromNode), l->fromSocket);
-					const char *b = detail::GroupNomPrise(g.Find(l->toNode), l->toSocket);
+					const char *a = detail::GroupSocketName(g.Find(l->fromNode), l->fromSocket);
+					const char *b = detail::GroupSocketName(g.Find(l->toNode), l->toSocket);
 					if (!a || !b)
 						continue;
-					doc.GraphAt(childIdx).Connect(detail::GroupSuit(corresp, l->fromNode), a,
-												  detail::GroupSuit(corresp, l->toNode), b);
+					doc.GraphAt(childIdx).Connect(detail::GroupFollows(match, l->fromNode), a,
+												  detail::GroupFollows(match, l->toNode), b);
 				}
 			}
 
 			// les deux noeuds de frontiere. Leurs prises SONT l'interface vue de
 			// l'exterieur — c'est la solution de Blender, et elle evite
 			// d'inventer un second mecanisme.
-			const NkNodeId bordIn = doc.GraphAt(childIdx).AddNode(NK_NODE_GROUP_IN, "Entrees du groupe");
-			const NkNodeId bordOut = doc.GraphAt(childIdx).AddNode(NK_NODE_GROUP_OUT, "Sorties du groupe");
-			if (NkNode *p = doc.GraphAt(childIdx).Find(bordIn)) {
+			const NkNodeId edgeIn = doc.GraphAt(childIdx).AddNode(NK_NODE_GROUP_IN, "Entrees du groupe");
+			const NkNodeId edgeOut = doc.GraphAt(childIdx).AddNode(NK_NODE_GROUP_OUT, "Sorties du groupe");
+			if (NkNode *p = doc.GraphAt(childIdx).Find(edgeIn)) {
 				p->x = minX - 200.f;
 				p->y = sumY / (float32)(n ? n : 1u);
 			}
-			if (NkNode *p = doc.GraphAt(childIdx).Find(bordOut)) {
+			if (NkNode *p = doc.GraphAt(childIdx).Find(edgeOut)) {
 				p->x = maxX + 200.f;
 				p->y = sumY / (float32)(n ? n : 1u);
 			}
-			for (uint32 i = 0; i < (uint32)entrees.Size(); ++i) {
+			for (uint32 i = 0; i < (uint32)inputs.Size(); ++i) {
 				// Le noeud d'ENTREE du groupe porte des prises de SORTIE : il
 				// alimente l'interieur. Sur l'instance, ce seront des entrees.
 				const NkTypeId t =
-					detail::GroupTraduitType(doc.GraphAt(graphIdx), doc.GraphAt(childIdx), entrees[i].type);
-				doc.GraphAt(childIdx).AddSocket(bordIn, entrees[i].name.CStr(), t, NkSocketDir::Output);
+					detail::GroupTranslateType(doc.GraphAt(graphIdx), doc.GraphAt(childIdx), inputs[i].type);
+				doc.GraphAt(childIdx).AddSocket(edgeIn, inputs[i].name.CStr(), t, NkSocketDir::NK_SocketDir_Output);
 			}
-			for (uint32 i = 0; i < (uint32)sorties.Size(); ++i) {
+			for (uint32 i = 0; i < (uint32)outputs.Size(); ++i) {
 				const NkTypeId t =
-					detail::GroupTraduitType(doc.GraphAt(graphIdx), doc.GraphAt(childIdx), sorties[i].type);
-				doc.GraphAt(childIdx).AddSocket(bordOut, sorties[i].name.CStr(), t, NkSocketDir::Input);
+					detail::GroupTranslateType(doc.GraphAt(graphIdx), doc.GraphAt(childIdx), outputs[i].type);
+				doc.GraphAt(childIdx).AddSocket(edgeOut, outputs[i].name.CStr(), t, NkSocketDir::NK_SocketDir_Input);
 			}
 
 			// et le cablage interieur de la frontiere. Un croisement entrant se
 			// rebranche sur la prise du groupe ; PLUSIEURS croisements peuvent
 			// partager la meme prise, et c'est exactement le but.
-			for (uint32 i = 0; i < (uint32)entrants.Size(); ++i) {
-				const detail::GroupCroisement &c = entrants[i];
-				if (c.prise < 0)
+			for (uint32 i = 0; i < (uint32)incoming.Size(); ++i) {
+				const detail::GroupCrossing &c = incoming[i];
+				if (c.socket < 0)
 					continue;
-				const char *b = detail::GroupNomPrise(doc.GraphAt(graphIdx).Find(c.to), c.toSocket);
+				const char *b = detail::GroupSocketName(doc.GraphAt(graphIdx).Find(c.to), c.toSocket);
 				if (!b)
 					continue;
-				doc.GraphAt(childIdx).Connect(bordIn, entrees[(uint32)c.prise].name.CStr(),
-											  detail::GroupSuit(corresp, c.to), b);
+				doc.GraphAt(childIdx).Connect(edgeIn, inputs[(uint32)c.socket].name.CStr(),
+											  detail::GroupFollows(match, c.to), b);
 			}
-			for (uint32 i = 0; i < (uint32)sortants.Size(); ++i) {
-				const detail::GroupCroisement &c = sortants[i];
-				if (c.prise < 0)
+			for (uint32 i = 0; i < (uint32)outgoing.Size(); ++i) {
+				const detail::GroupCrossing &c = outgoing[i];
+				if (c.socket < 0)
 					continue;
-				const char *a = detail::GroupNomPrise(doc.GraphAt(graphIdx).Find(c.from), c.fromSocket);
+				const char *a = detail::GroupSocketName(doc.GraphAt(graphIdx).Find(c.from), c.fromSocket);
 				if (!a)
 					continue;
-				doc.GraphAt(childIdx).Connect(detail::GroupSuit(corresp, c.from), a, bordOut,
-											  sorties[(uint32)c.prise].name.CStr());
+				doc.GraphAt(childIdx).Connect(detail::GroupFollows(match, c.from), a, edgeOut,
+											  outputs[(uint32)c.socket].name.CStr());
 			}
 
 			// ── 4. les extremites EXTERIEURES, relevees PAR LEUR NOM pendant
 			//       que les noeuds existent encore ────────────────────────
-			NkVector<NkString> nomSourceExt; ///< par entree
-			NkVector<NkNodeId> noeudSourceExt;
-			for (uint32 i = 0; i < (uint32)entrees.Size(); ++i) {
-				const char *a = detail::GroupNomPrise(doc.GraphAt(graphIdx).Find(entrees[i].srcNode), entrees[i].srcSocket);
-				nomSourceExt.PushBack(NkString(a ? a : ""));
-				noeudSourceExt.PushBack(entrees[i].srcNode);
+			NkVector<NkString> nameSourceExt; ///< par entree
+			NkVector<NkNodeId> nodeSourceExt;
+			for (uint32 i = 0; i < (uint32)inputs.Size(); ++i) {
+				const char *a = detail::GroupSocketName(doc.GraphAt(graphIdx).Find(inputs[i].srcNode), inputs[i].srcSocket);
+				nameSourceExt.PushBack(NkString(a ? a : ""));
+				nodeSourceExt.PushBack(inputs[i].srcNode);
 			}
-			NkVector<NkString> nomDestExt; ///< par croisement sortant
-			NkVector<NkNodeId> noeudDestExt;
-			for (uint32 i = 0; i < (uint32)sortants.Size(); ++i) {
-				const char *b = detail::GroupNomPrise(doc.GraphAt(graphIdx).Find(sortants[i].to), sortants[i].toSocket);
-				nomDestExt.PushBack(NkString(b ? b : ""));
-				noeudDestExt.PushBack(sortants[i].to);
+			NkVector<NkString> nameDestExt; ///< par croisement sortant
+			NkVector<NkNodeId> nodeDestExt;
+			for (uint32 i = 0; i < (uint32)outgoing.Size(); ++i) {
+				const char *b = detail::GroupSocketName(doc.GraphAt(graphIdx).Find(outgoing[i].to), outgoing[i].toSocket);
+				nameDestExt.PushBack(NkString(b ? b : ""));
+				nodeDestExt.PushBack(outgoing[i].to);
 			}
 
 			// ── 5. remplacer ─────────────────────────────────────────────
 			for (uint32 i = 0; i < n; ++i)
 				doc.GraphAt(graphIdx).RemoveNode(sel[i]);
 
-			const NkNodeId inst = doc.GraphAt(graphIdx).AddNode(NK_NODE_INSTANCE, nom);
+			const NkNodeId inst = doc.GraphAt(graphIdx).AddNode(NK_NODE_INSTANCE, name);
 			if (NkNode *p = doc.GraphAt(graphIdx).Find(inst)) {
-				p->subgraph = NkString(nom);
+				p->subgraph = NkString(name);
 				p->x = sumX / (float32)n;
 				p->y = sumY / (float32)n;
 			}
-			for (uint32 i = 0; i < (uint32)entrees.Size(); ++i)
-				doc.GraphAt(graphIdx).AddSocket(inst, entrees[i].name.CStr(), entrees[i].type, NkSocketDir::Input);
-			for (uint32 i = 0; i < (uint32)sorties.Size(); ++i)
-				doc.GraphAt(graphIdx).AddSocket(inst, sorties[i].name.CStr(), sorties[i].type, NkSocketDir::Output);
+			for (uint32 i = 0; i < (uint32)inputs.Size(); ++i)
+				doc.GraphAt(graphIdx).AddSocket(inst, inputs[i].name.CStr(), inputs[i].type, NkSocketDir::NK_SocketDir_Input);
+			for (uint32 i = 0; i < (uint32)outputs.Size(); ++i)
+				doc.GraphAt(graphIdx).AddSocket(inst, outputs[i].name.CStr(), outputs[i].type, NkSocketDir::NK_SocketDir_Output);
 
-			for (uint32 i = 0; i < (uint32)entrees.Size(); ++i) {
-				if (nomSourceExt[i].Size() == 0)
+			for (uint32 i = 0; i < (uint32)inputs.Size(); ++i) {
+				if (nameSourceExt[i].Size() == 0)
 					continue;
-				doc.GraphAt(graphIdx).Connect(noeudSourceExt[i], nomSourceExt[i].CStr(), inst,
-											  entrees[i].name.CStr());
+				doc.GraphAt(graphIdx).Connect(nodeSourceExt[i], nameSourceExt[i].CStr(), inst,
+											  inputs[i].name.CStr());
 			}
-			for (uint32 i = 0; i < (uint32)sortants.Size(); ++i) {
-				if (sortants[i].prise < 0 || nomDestExt[i].Size() == 0)
+			for (uint32 i = 0; i < (uint32)outgoing.Size(); ++i) {
+				if (outgoing[i].socket < 0 || nameDestExt[i].Size() == 0)
 					continue;
-				doc.GraphAt(graphIdx).Connect(inst, sorties[(uint32)sortants[i].prise].name.CStr(), noeudDestExt[i],
-											  nomDestExt[i].CStr());
+				doc.GraphAt(graphIdx).Connect(inst, outputs[(uint32)outgoing[i].socket].name.CStr(), nodeDestExt[i],
+											  nameDestExt[i].CStr());
 			}
 
 			if (outInstance)
 				*outInstance = inst;
-			return NkGroupError::Ok;
+			return NkGroupError::NK_GroupError_Ok;
 		}
 
 		// ── DEGROUPER ────────────────────────────────────────────────────────
@@ -469,54 +469,54 @@ namespace nkentseu {
 		 * @param doc Le document qui contient le graphe et le sous-graphe.
 		 * @param graphIdx Index du graphe qui contient l'instance.
 		 * @param instance Identifiant du noeud d'instance.
-		 * @return NkGroupError::Ok, ou UnknownGraph, UnknownNode, NotAnInstance, UnknownSubgraph.
+		 * @return NkGroupError::Ok, ou NK_GroupError_Unknown_Graph, UnknownNode, NK_GroupError_Not_An_Instance, UnknownSubgraph.
 		 * @note Ne supprime PAS la definition du sous-graphe : d'autres instances peuvent la designer, et la
 		 *       retirer decalerait les index de tous les graphes suivants.
 		 * @ingroup NKGraph
 		 */
-		inline NkGroupError NkDegrouper(NkGraphDocument &doc, uint32 graphIdx, NkNodeId instance) {
+		inline NkGroupError NkUngroup(NkGraphDocument &doc, uint32 graphIdx, NkNodeId instance) {
 			if (graphIdx >= doc.GraphCount())
-				return NkGroupError::UnknownGraph;
+				return NkGroupError::NK_GroupError_Unknown_Graph;
 			const NkNode *inst = doc.GraphAt(graphIdx).Find(instance);
 			if (!inst)
-				return NkGroupError::UnknownNode;
+				return NkGroupError::NK_GroupError_Unknown_Node;
 			if (!(inst->type == NkString(NK_NODE_INSTANCE)))
-				return NkGroupError::NotAnInstance;
+				return NkGroupError::NK_GroupError_Not_An_Instance;
 			const int32 ci = doc.FindGraph(inst->subgraph.CStr());
 			if (ci < 0)
-				return NkGroupError::UnknownSubgraph;
+				return NkGroupError::NK_GroupError_Unknown_Subgraph;
 			const uint32 childIdx = (uint32)ci;
 
 			// Les branchements exterieurs de l'instance, releves PAR NOM.
-			NkVector<NkString> nomPriseIn, nomPriseOut;
+			NkVector<NkString> nameSocketIn, nameSocketOut;
 			NkVector<NkNodeId> srcExt;
-			NkVector<NkString> srcExtPrise;
+			NkVector<NkString> srcExtSocket;
 			{
 				const NkNodeGraph &g = doc.GraphAt(graphIdx);
 				const NkNode *p = g.Find(instance);
 				for (uint32 i = 0; i < (uint32)p->sockets.Size(); ++i) {
-					if (p->sockets[i].dir != NkSocketDir::Input)
+					if (p->sockets[i].dir != NkSocketDir::NK_SocketDir_Input)
 						continue;
-					nomPriseIn.PushBack(p->sockets[i].name);
+					nameSocketIn.PushBack(p->sockets[i].name);
 					const NkLink *l = g.IncomingOf(instance, (int32)i);
 					if (l) {
 						srcExt.PushBack(l->fromNode);
-						const char *a = detail::GroupNomPrise(g.Find(l->fromNode), l->fromSocket);
-						srcExtPrise.PushBack(NkString(a ? a : ""));
+						const char *a = detail::GroupSocketName(g.Find(l->fromNode), l->fromSocket);
+						srcExtSocket.PushBack(NkString(a ? a : ""));
 					} else {
 						srcExt.PushBack(NK_NODE_INVALID);
-						srcExtPrise.PushBack(NkString(""));
+						srcExtSocket.PushBack(NkString(""));
 					}
 				}
 				for (uint32 i = 0; i < (uint32)p->sockets.Size(); ++i)
-					if (p->sockets[i].dir == NkSocketDir::Output)
-						nomPriseOut.PushBack(p->sockets[i].name);
+					if (p->sockets[i].dir == NkSocketDir::NK_SocketDir_Output)
+						nameSocketOut.PushBack(p->sockets[i].name);
 			}
 			// et les destinataires exterieurs de chaque sortie — il peut y en
 			// avoir PLUSIEURS pour une seule prise, c'est tout l'interet de la
 			// deduplication faite au regroupement.
-			NkVector<NkString> destPrise;  ///< nom de la prise du groupe
-			NkVector<NkNodeId> destNoeud;  ///< noeud exterieur
+			NkVector<NkString> destSocketNames;  ///< nom de la prise du groupe
+			NkVector<NkNodeId> destNode;  ///< noeud exterieur
 			NkVector<NkString> destSocket; ///< sa prise
 			{
 				const NkNodeGraph &g = doc.GraphAt(graphIdx);
@@ -524,12 +524,12 @@ namespace nkentseu {
 					const NkLink *l = g.LinkAt(i);
 					if (!l || !l->alive || l->fromNode != instance)
 						continue;
-					const char *a = detail::GroupNomPrise(g.Find(instance), l->fromSocket);
-					const char *b = detail::GroupNomPrise(g.Find(l->toNode), l->toSocket);
+					const char *a = detail::GroupSocketName(g.Find(instance), l->fromSocket);
+					const char *b = detail::GroupSocketName(g.Find(l->toNode), l->toSocket);
 					if (!a || !b)
 						continue;
-					destPrise.PushBack(NkString(a));
-					destNoeud.PushBack(l->toNode);
+					destSocketNames.PushBack(NkString(a));
+					destNode.PushBack(l->toNode);
 					destSocket.PushBack(NkString(b));
 				}
 			}
@@ -537,29 +537,29 @@ namespace nkentseu {
 			// Le registre de l'enfant peut porter des types que le parent
 			// n'a pas — un groupe importe, par exemple. On complete, sans
 			// jamais retirer.
-			detail::GroupCopieRegistre(doc.GraphAt(childIdx), doc.GraphAt(graphIdx));
+			detail::GroupCopyRegistry(doc.GraphAt(childIdx), doc.GraphAt(graphIdx));
 
 			// Recopier tout l'interieur SAUF les deux noeuds de frontiere.
-			NkVector<detail::GroupCorresp> corresp;
-			NkNodeId bordIn = NK_NODE_INVALID, bordOut = NK_NODE_INVALID;
+			NkVector<detail::GroupMatch> match;
+			NkNodeId edgeIn = NK_NODE_INVALID, edgeOut = NK_NODE_INVALID;
 			{
-				const uint32 brut = doc.GraphAt(childIdx).RawNodeCount();
-				for (uint32 i = 0; i < brut; ++i) {
+				const uint32 raw = doc.GraphAt(childIdx).RawNodeCount();
+				for (uint32 i = 0; i < raw; ++i) {
 					const NkNode *nd = doc.GraphAt(childIdx).RawNodeAt(i);
 					if (!nd || !nd->alive)
 						continue;
 					if (nd->type == NkString(NK_NODE_GROUP_IN)) {
-						bordIn = nd->id;
+						edgeIn = nd->id;
 						continue;
 					}
 					if (nd->type == NkString(NK_NODE_GROUP_OUT)) {
-						bordOut = nd->id;
+						edgeOut = nd->id;
 						continue;
 					}
-					detail::GroupCorresp m;
-					m.avant = nd->id;
-					m.apres = detail::GroupCopieNoeud(doc.GraphAt(childIdx), doc.GraphAt(graphIdx), *nd);
-					corresp.PushBack(m);
+					detail::GroupMatch m;
+					m.before = nd->id;
+					m.after = detail::GroupCopyNode(doc.GraphAt(childIdx), doc.GraphAt(graphIdx), *nd);
+					match.PushBack(m);
 				}
 			}
 
@@ -570,14 +570,14 @@ namespace nkentseu {
 					const NkLink *l = c.LinkAt(i);
 					if (!l || !l->alive)
 						continue;
-					if (l->fromNode == bordIn || l->toNode == bordOut)
+					if (l->fromNode == edgeIn || l->toNode == edgeOut)
 						continue;
-					const char *a = detail::GroupNomPrise(c.Find(l->fromNode), l->fromSocket);
-					const char *b = detail::GroupNomPrise(c.Find(l->toNode), l->toSocket);
+					const char *a = detail::GroupSocketName(c.Find(l->fromNode), l->fromSocket);
+					const char *b = detail::GroupSocketName(c.Find(l->toNode), l->toSocket);
 					if (!a || !b)
 						continue;
-					doc.GraphAt(graphIdx).Connect(detail::GroupSuit(corresp, l->fromNode), a,
-												  detail::GroupSuit(corresp, l->toNode), b);
+					doc.GraphAt(graphIdx).Connect(detail::GroupFollows(match, l->fromNode), a,
+												  detail::GroupFollows(match, l->toNode), b);
 				}
 			}
 
@@ -587,19 +587,19 @@ namespace nkentseu {
 				const NkNodeGraph &c = doc.GraphAt(childIdx);
 				for (uint32 i = 0; i < c.LinkCount(); ++i) {
 					const NkLink *l = c.LinkAt(i);
-					if (!l || !l->alive || l->fromNode != bordIn)
+					if (!l || !l->alive || l->fromNode != edgeIn)
 						continue;
-					const char *nomPrise = detail::GroupNomPrise(c.Find(bordIn), l->fromSocket);
-					const char *b = detail::GroupNomPrise(c.Find(l->toNode), l->toSocket);
-					if (!nomPrise || !b)
+					const char *nameSocket = detail::GroupSocketName(c.Find(edgeIn), l->fromSocket);
+					const char *b = detail::GroupSocketName(c.Find(l->toNode), l->toSocket);
+					if (!nameSocket || !b)
 						continue;
-					for (uint32 k = 0; k < (uint32)nomPriseIn.Size(); ++k) {
-						if (!(nomPriseIn[k] == NkString(nomPrise)))
+					for (uint32 k = 0; k < (uint32)nameSocketIn.Size(); ++k) {
+						if (!(nameSocketIn[k] == NkString(nameSocket)))
 							continue;
-						if (srcExt[k] == NK_NODE_INVALID || srcExtPrise[k].Size() == 0)
+						if (srcExt[k] == NK_NODE_INVALID || srcExtSocket[k].Size() == 0)
 							break;
-						doc.GraphAt(graphIdx).Connect(srcExt[k], srcExtPrise[k].CStr(),
-													  detail::GroupSuit(corresp, l->toNode), b);
+						doc.GraphAt(graphIdx).Connect(srcExt[k], srcExtSocket[k].CStr(),
+													  detail::GroupFollows(match, l->toNode), b);
 						break;
 					}
 				}
@@ -611,23 +611,23 @@ namespace nkentseu {
 				const NkNodeGraph &c = doc.GraphAt(childIdx);
 				for (uint32 i = 0; i < c.LinkCount(); ++i) {
 					const NkLink *l = c.LinkAt(i);
-					if (!l || !l->alive || l->toNode != bordOut)
+					if (!l || !l->alive || l->toNode != edgeOut)
 						continue;
-					const char *nomPrise = detail::GroupNomPrise(c.Find(bordOut), l->toSocket);
-					const char *a = detail::GroupNomPrise(c.Find(l->fromNode), l->fromSocket);
-					if (!nomPrise || !a)
+					const char *nameSocket = detail::GroupSocketName(c.Find(edgeOut), l->toSocket);
+					const char *a = detail::GroupSocketName(c.Find(l->fromNode), l->fromSocket);
+					if (!nameSocket || !a)
 						continue;
-					for (uint32 k = 0; k < (uint32)destPrise.Size(); ++k) {
-						if (!(destPrise[k] == NkString(nomPrise)))
+					for (uint32 k = 0; k < (uint32)destSocketNames.Size(); ++k) {
+						if (!(destSocketNames[k] == NkString(nameSocket)))
 							continue;
-						doc.GraphAt(graphIdx).Connect(detail::GroupSuit(corresp, l->fromNode), a, destNoeud[k],
+						doc.GraphAt(graphIdx).Connect(detail::GroupFollows(match, l->fromNode), a, destNode[k],
 													  destSocket[k].CStr());
 					}
 				}
 			}
 
 			doc.GraphAt(graphIdx).RemoveNode(instance);
-			return NkGroupError::Ok;
+			return NkGroupError::NK_GroupError_Ok;
 		}
 
 	} // namespace graph

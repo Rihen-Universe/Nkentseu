@@ -17,12 +17,12 @@
 //  avec NKConverse) et appelle Avancer a chaque image :
 //
 //      agent.Demander("pourquoi c'est si brillant ?");
-//      while (agent.Etat() != NkTexAgentEtat::NK_REPOS)
-//          if (agent.Etat() == NkTexAgentEtat::NK_MODELE) agent.Recevoir(texte, appels);
+//      while (agent.Etat() != NkTexAgentState::NK_TexAgentState_Rest)
+//          if (agent.Etat() == NkTexAgentState::NK_TexAgentState_Model) agent.Recevoir(texte, appels);
 //          else agent.Avancer();
 //
 //  Un outil par appel d'Avancer, et les images se calculent sur un autre fil : la fenetre
-//  ne gele pas. UN Ctrl+Z defait toute la demande (NkTexDocument::OuvrirChantier).
+//  ne gele pas. UN Ctrl+Z defait toute la demande (NkTexDocument::OpenJob).
 // =============================================================================
 
 #include "NKTexture/NkTexOutils.h"
@@ -36,16 +36,16 @@ namespace nkentseu {
 		 * @brief Qui parle dans la conversation : la consigne, l'utilisateur, le modele, ou le resultat d'un outil.
 		 * @ingroup NKTexture
 		 */
-		enum class NkTexAgentRole : uint8 { NK_SYSTEME = 0, NK_UTILISATEUR, NK_ASSISTANT, NK_OUTIL };
+		enum class NkTexAgentRole : uint8 { NK_TexAgentRole_System = 0, NK_TexAgentRole_User, NK_TexAgentRole_Assistant, NK_TexAgentRole_Tool };
 		/**
 		 * @brief Un message de la conversation envoyee au modele.
 		 * @ingroup NKTexture
 		 */
 		struct NkTexAgentMessage {
-				NkTexAgentRole role = NkTexAgentRole::NK_UTILISATEUR; ///< qui parle
-				NkString texte; ///< ce qui est dit
-				NkVector<NkTexAppel> appels; ///< assistant : ses appels natifs
-				NkString idAppel, nomOutil;	 ///< outil : l'appel auquel ce resultat repond
+				NkTexAgentRole role = NkTexAgentRole::NK_TexAgentRole_User; ///< qui parle
+				NkString text; ///< ce qui est dit
+				NkVector<NkTexCall> calls; ///< assistant : ses appels natifs
+				NkString idCall, nameTool;	 ///< outil : l'appel auquel ce resultat repond
 				NkString image;				 ///< un PNG en base64, joint a un message d'utilisateur
 		};
 
@@ -53,51 +53,51 @@ namespace nkentseu {
 		 * @brief Ce que l'utilisateur voit passer : une action, ou une phrase dite en chemin.
 		 * @ingroup NKTexture
 		 */
-		struct NkTexEtape {
-				NkString outil; ///< vide : une phrase du modele, dans `ligne`
-				NkString ligne; ///< « Couche « mousse » posée »
-				NkString arguments, resultat; ///< les arguments de l'appel, et ce qui est revenu au modele
-				bool refus = false, change = false; ///< l'appel a ete refuse ; la matiere a change
+		struct NkTexStep {
+				NkString tool; ///< vide : une phrase du modele, dans `ligne`
+				NkString line; ///< « Couche « mousse » posée »
+				NkString arguments, result; ///< les arguments de l'appel, et ce qui est revenu au modele
+				bool refusal = false, change = false; ///< l'appel a ete refuse ; la matiere a change
 		};
 
 		/**
 		 * @brief Ou en est l'assistant : au repos, en attente du modele, ou en train d'executer des outils.
 		 * @ingroup NKTexture
 		 */
-		enum class NkTexAgentEtat : uint8 { NK_REPOS = 0, NK_MODELE, NK_OUTILS };
+		enum class NkTexAgentState : uint8 { NK_TexAgentState_Rest = 0, NK_TexAgentState_Model, NK_TexAgentState_Tools };
 		/**
 		 * @brief Comment la derniere demande a fini : rien encore, finie, plafond de tours, arretee, echec du service.
 		 * @ingroup NKTexture
 		 */
-		enum class NkTexAgentIssue : uint8 { NK_RIEN = 0, NK_FINI, NK_PLAFOND, NK_ARRETE, NK_ECHEC };
+		enum class NkTexAgentIssue : uint8 { NK_TexAgentIssue_Nothing = 0, NK_TexAgentIssue_Finished, NK_TexAgentIssue_Cap, NK_TexAgentIssue_Stop, NK_TexAgentIssue_Failure };
 
 		/**
 		 * @brief L'assistant des textures : une conversation libre, des outils, une boucle (sans reseau ni fenetre).
 		 * @note La phrase part TELLE QUELLE au modele ; il repond ou appelle des outils, jusqu'a sa reponse. L'hote
-		 *       transporte (NkTexAgentFil le fait avec NKConverse) et appelle Avancer a chaque image. UN Ctrl+Z
+		 *       transporte (NkTexAgentThread le fait avec NKConverse) et appelle Avancer a chaque image. UN Ctrl+Z
 		 *       defait toute la demande.
 		 * @ingroup NKTexture
 		 */
 		class NkTexAgent {
 			public:
-				uint32 toursMax = 20;	///< les reponses du modele dans une demande
+				uint32 turnsMax = 20;	///< les reponses du modele dans une demande
 				uint32 budget = 24000u; ///< les caracteres envoyes (hors images et outils) : l'ancien se resume
-				bool reduit = false;	///< les outils essentiels seulement, pour un petit modele
-				bool surPlace = false;	///< calcule sans autre fil (un banc, un serveur)
-				NkString contexte;		///< ce que l'application sait et que la matiere ne dit pas : l'objet choisi
-				NkTexOutillage outils; ///< la table des outils appliquee a l'atelier
+				bool reduced = false;	///< les outils essentiels seulement, pour un petit modele
+				bool onPlace = false;	///< calcule sans autre fil (un banc, un serveur)
+				NkString context;		///< ce que l'application sait et que la matiere ne dit pas : l'objet choisi
+				NkTexTooling tools; ///< la table des outils appliquee a l'atelier
 
 				/**
 				 * @brief Cree l'assistant d'un atelier.
 				 * @param a L'atelier ; il doit vivre plus longtemps que l'assistant.
 				 */
-				explicit NkTexAgent(NkTexAtelier &a) : outils(a), mA(a) {
+				explicit NkTexAgent(NkTexWorkshop &a) : tools(a), mA(a) {
 				}
 				/**
 				 * @brief Attend la fin d'un calcul en cours sur l'autre fil.
 				 */
 				~NkTexAgent() {
-					Attendre();
+					Wait();
 				}
 				NkTexAgent(const NkTexAgent &) = delete;
 				NkTexAgent &operator=(const NkTexAgent &) = delete;
@@ -106,13 +106,13 @@ namespace nkentseu {
 				 * @brief Une demande. La phrase entre telle quelle dans la conversation.
 				 * @param sentence La demande de l'utilisateur.
 				 */
-				void Demander(const char *phrase);
+				void Ask(const char *sentence);
 				/**
 				 * @brief Ou en est l'assistant.
-				 * @return NK_REPOS, NK_MODELE (l'hote doit envoyer Messages puis appeler Recevoir) ou NK_OUTILS.
+				 * @return NK_TexAgentState_Rest, NK_TexAgentState_Model (l'hote doit envoyer Messages puis appeler Recevoir) ou NK_TexAgentState_Tools.
 				 */
-				NkTexAgentEtat Etat() const {
-					return mEtat;
+				NkTexAgentState State() const {
+					return mState;
 				}
 				/**
 				 * @brief Comment la derniere demande a fini.
@@ -131,115 +131,115 @@ namespace nkentseu {
 				 * @param text Le texte du modele.
 				 * @param calls Ses appels natifs ; vide : ils se lisent dans le texte.
 				 */
-				void Recevoir(const NkString &texte, const NkVector<NkTexAppel> &appels);
+				void Receive(const NkString &text, const NkVector<NkTexCall> &calls);
 				/**
 				 * @brief Le service n'a pas repondu : la demande s'arrete, ce qui est fait reste.
 				 * @param error Ce que le service a dit.
 				 */
-				void Echouer(const NkString &erreur);
+				void Fail(const NkString &error);
 				/**
 				 * @brief Arrete la demande en cours ; ce qui est fait reste, un calcul en cours est jete.
 				 */
-				void Arreter();
+				void Stop();
 				/**
 				 * @brief Execute un outil en attente ; a appeler a chaque image.
 				 * @return Vrai si une etape vient de se faire.
 				 */
-				bool Avancer();
+				bool Advance();
 				/**
 				 * @brief Une conversation neuve ; la matiere ne bouge pas.
 				 */
-				void Oublier();
+				void Forget();
 				/**
 				 * @brief Remet dans la conversation une demande d'avant, retrouvee dans une conversation rouverte.
 				 * @param sentence La demande d'alors.
 				 * @param answer La reponse d'alors.
 				 */
-				void Reprendre(const NkString &phrase, const NkString &reponse);
+				void Resume(const NkString &sentence, const NkString &answer);
 
 				/**
 				 * @brief Les etapes de la demande en cours, ou de la derniere.
 				 * @return Les etapes, dans l'ordre.
 				 */
-				const NkVector<NkTexEtape> &Etapes() const { ///< celles de la demande en cours, ou de la derniere
-					return mEtapes;
+				const NkVector<NkTexStep> &Steps() const { ///< celles de la demande en cours, ou de la derniere
+					return mSteps;
 				}
 				/**
 				 * @brief Ce que le modele a dit a la fin, ou pourquoi la demande s'est arretee.
 				 * @return Le texte de la reponse.
 				 */
-				const NkString &Reponse() const { ///< ce que le modele a dit a la fin, ou pourquoi la demande s'est arretee
-					return mReponse;
+				const NkString &Answer() const { ///< ce que le modele a dit a la fin, ou pourquoi la demande s'est arretee
+					return mAnswer;
 				}
 				/**
 				 * @brief La phrase de la demande en cours, ou de la derniere.
 				 * @return La phrase.
 				 */
-				const NkString &Phrase() const {
-					return mPhrase;
+				const NkString &Sentence() const {
+					return mSentence;
 				}
 				/**
 				 * @brief Le nombre de reponses du modele recues dans cette demande.
 				 * @return Le nombre de tours.
 				 */
-				uint32 Tours() const { ///< les reponses recues dans cette demande
-					return mTours;
+				uint32 Turns() const { ///< les reponses recues dans cette demande
+					return mTurns;
 				}
 				/**
 				 * @brief Le nombre d'etapes de la demande qui ont change la matiere.
 				 * @return Le nombre de changements.
 				 */
-				uint32 Changements() const;
+				uint32 Changes() const;
 				/**
 				 * @brief Le nombre d'etapes de la demande qui ont ete refusees.
 				 * @return Le nombre de refus.
 				 */
-				uint32 Refus() const;
+				uint32 Refusal() const;
 				/**
 				 * @brief Le nombre de demandes finies dans la conversation.
 				 * @return Le nombre de demandes.
 				 */
-				uint32 Demandes() const {
+				uint32 Requests() const {
 					return (uint32)mPasses.Size();
 				}
 
 			private:
-				struct Tour {
-						NkString phrase, reponse;
+				struct Turn {
+						NkString sentence, answer;
 				};
-				struct Fait {
-						NkString cle;
-						uint32 version = 0, fois = 0;
+				struct Done {
+						NkString key;
+						uint32 version = 0, times = 0;
 				};
-				void Attendre();
-				void Executer(const NkTexAppel &ap);
-				void Finir(const NkTexAppel &ap, const NkTexEffet &e);
-				void Terminer(NkTexAgentIssue issue, const NkString &reponse);
-				void Ranger(); ///< un graphe construit de rien se lit de gauche a droite
-				void Dire(NkTexAgentRole role, const NkString &texte);
-				void DecrireEtat(NkString &o) const;
+				void Wait();
+				void Execute(const NkTexCall &ap);
+				void Finish(const NkTexCall &ap, const NkTexEffect &e);
+				void Terminate(NkTexAgentIssue issue, const NkString &answer);
+				void Arrange(); ///< un graphe construit de rien se lit de gauche a droite
+				void Say(NkTexAgentRole role, const NkString &text);
+				void DescribeState(NkString &o) const;
 
-				NkTexAtelier &mA;
-				NkTexAgentEtat mEtat = NkTexAgentEtat::NK_REPOS;
-				NkTexAgentIssue mIssue = NkTexAgentIssue::NK_RIEN;
-				NkString mPhrase, mReponse;
-				NkVector<Tour> mPasses;				 ///< les demandes finies
-				NkString mBilan;					 ///< ce que les outils ont fait a la demande d'avant
-				NkVector<NkTexAgentMessage> mCourant; ///< la demande en cours, en entier
-				NkVector<NkTexEtape> mEtapes;
-				NkVector<NkTexAppel> mFile;
-				NkVector<Fait> mFaits; ///< pour voir un modele qui tourne en rond
-				usize mRang = 0;
-				bool mNatifs = false; ///< les appels en file sont natifs
-				bool mRelance = false, mTourneEnRond = false;
-				bool mDeRien = false; ///< cette demande a ouvert une matiere grise pour y construire
-				uint32 mTours = 0, mVersionSienne = 0;
+				NkTexWorkshop &mA;
+				NkTexAgentState mState = NkTexAgentState::NK_TexAgentState_Rest;
+				NkTexAgentIssue mIssue = NkTexAgentIssue::NK_TexAgentIssue_Nothing;
+				NkString mSentence, mAnswer;
+				NkVector<Turn> mPasses;				 ///< les demandes finies
+				NkString mReport;					 ///< ce que les outils ont fait a la demande d'avant
+				NkVector<NkTexAgentMessage> mCurrent; ///< la demande en cours, en entier
+				NkVector<NkTexStep> mSteps;
+				NkVector<NkTexCall> mFile;
+				NkVector<Done> mDone; ///< pour voir un modele qui tourne en rond
+				usize mRank = 0;
+				bool mNative = false; ///< les appels en file sont natifs
+				bool mRelaunch = false, mRotateInRound = false;
+				bool mOfNothing = false; ///< cette demande a ouvert une matiere grise pour y construire
+				uint32 mTurns = 0, mVersionOwn = 0;
 
-				threading::NkThread *mFil = nullptr; ///< le calcul d'un regard
-				NkAtomicBool mFini{false};
-				NkTexAppel mEnCalcul;
-				bool mPerime = false; ///< ce calcul etait pour une demande arretee : son resultat se jette
-				NkTexEffet mEffet;
+				threading::NkThread *mThread = nullptr; ///< le calcul d'un regard
+				NkAtomicBool mFinished{false};
+				NkTexCall mInCalc;
+				bool mStale = false; ///< ce calcul etait pour une demande arretee : son resultat se jette
+				NkTexEffect mEffect;
 				NkString mImage; ///< l'image du tour, envoyee apres tous ses resultats
 		};
 
@@ -248,14 +248,14 @@ namespace nkentseu {
 		 * @param out Recoit le texte de la consigne.
 		 * @ingroup NKTexture
 		 */
-		void NkTexAgentConsigne(NkString &out);
+		void NkTexAgentInstruction(NkString &out);
 
 		/**
-		 * @brief CONTRE-EPREUVE des bancs : une demande ne s'arrete plus a `toursMax`.
+		 * @brief CONTRE-EPREUVE des bancs : une demande ne s'arrete plus a `turnsMax`.
 		 * @param active Vrai pour casser volontairement, faux pour le comportement normal.
 		 * @ingroup NKTexture
 		 */
-		void NkTexMutationSansPlafond(bool actif);
+		void NkTexMutationNoCap(bool active);
 
 	} // namespace textures
 } // namespace nkentseu

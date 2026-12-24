@@ -16,33 +16,33 @@ namespace nkentseu {
 	namespace textures {
 
 		namespace {
-			bool Lettre(char c) {
+			bool Letter(char c) {
 				return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
 			}
-			bool Debute(const char *p, const char *mot) {
-				while (*mot)
-					if (*p++ != *mot++)
+			bool StartsWith(const char *p, const char *word) {
+				while (*word)
+					if (*p++ != *word++)
 						return false;
 				return true;
 			}
-			const char *Cherche(const char *p, const char *mot) {
+			const char *Search(const char *p, const char *word) {
 				for (; *p; ++p)
-					if (Debute(p, mot))
+					if (StartsWith(p, word))
 						return p;
 				return nullptr;
 			}
 			/// La fin d'un objet ou d'un tableau qui commence en `p` (apres sa derniere accolade) ; nullptr : il ne se ferme pas.
-			const char *Fermeture(const char *p) {
+			const char *Closing(const char *p) {
 				int32 n = 0;
-				char chaine = 0;
+				char chain = 0;
 				for (; *p; ++p) {
-					if (chaine) {
+					if (chain) {
 						if (*p == '\\' && p[1])
 							++p;
-						else if (*p == chaine)
-							chaine = 0;
+						else if (*p == chain)
+							chain = 0;
 					} else if (*p == '"')
-						chaine = '"';
+						chain = '"';
 					else if (*p == '{' || *p == '[')
 						++n;
 					else if ((*p == '}' || *p == ']') && --n == 0)
@@ -50,124 +50,124 @@ namespace nkentseu {
 				}
 				return nullptr;
 			}
-			NkString Entre(const char *a, const char *b) {
+			NkString Between(const char *a, const char *b) {
 				NkString s(a, (usize)(b - a));
 				s.Trim();
 				return s;
 			}
-			void Pousser(NkVector<NkTexAppel> &out, const NkString &nom, const NkString &arguments) {
-				NkTexAppel a;
+			void PushCall(NkVector<NkTexCall> &out, const NkString &name, const NkString &arguments) {
+				NkTexCall a;
 				char id[24];
 				NkSnprintf(id, sizeof(id), "texte_%u", (unsigned)out.Size() + 1u);
 				a.id = NkString(id);
-				a.nom = nom;
+				a.name = name;
 				a.arguments = arguments.Empty() ? NkString("{}") : arguments;
 				out.PushBack(a);
 			}
 			/// Un objet JSON est-il un appel ? `sur` : le modele l'a annonce (une balise), un nom inconnu sera donc refuse en le disant.
-			bool AppelDuJson(const converse::NkJsonDoc &j, int32 i, bool sur, NkVector<NkTexAppel> &out) {
+			bool CallOfJson(const converse::NkJsonDoc &j, int32 i, bool on, NkVector<NkTexCall> &out) {
 				if (j.EstTableau(i)) {
-					bool un = false;
+					bool one = false;
 					for (uint32 k = 0; k < j.Taille(i); ++k)
-						un = AppelDuJson(j, j.Element(i, k), sur, out) || un;
-					return un;
+						one = CallOfJson(j, j.Element(i, k), on, out) || one;
+					return one;
 				}
 				if (!j.EstObjet(i))
 					return false;
-				static const char *const kNoms[] = {"name", "nom", "outil", "tool", "tool_name", "function", "fonction", "action"};
+				static const char *const kNames[] = {"name", "nom", "outil", "tool", "tool_name", "function", "fonction", "action"};
 				static const char *const kArgs[] = {"arguments", "parameters", "parametres", "paramètres", "args", "input", "entree"};
 				int32 args = -1;
-				NkString nom, cle;
-				for (const char *k : kNoms) {
+				NkString name, key;
+				for (const char *k : kNames) {
 					const int32 m = j.Membre(i, k);
 					if (m < 0)
 						continue;
 					if (j.EstObjet(m)) // {"function":{"name":..,"arguments":..}}
-						return AppelDuJson(j, m, sur, out);
+						return CallOfJson(j, m, on, out);
 					if (!j.EstTexte(m))
 						continue;
-					nom = j.Texte(m);
-					cle = NkString(k);
+					name = j.Texte(m);
+					key = NkString(k);
 					break;
 				}
 				for (const char *k : kArgs)
 					if (args < 0)
 						args = j.Membre(i, k);
-				const NkTexOutil *o = NkTexTrouveOutil(nom.CStr());
-				if (!nom.Empty() && (o || args >= 0 || sur)) {
+				const NkTexTool *o = NkTexFindTool(name.CStr());
+				if (!name.Empty() && (o || args >= 0 || on)) {
 					if (args >= 0) {
-						Pousser(out, nom, j.EstTexte(args) ? j.Texte(args) : j.Ecrire(args));
+						PushCall(out, name, j.EstTexte(args) ? j.Texte(args) : j.Ecrire(args));
 						return true;
 					}
-					NkString plats("{"); // les arguments a plat, a cote du nom
+					NkString flat("{"); // les arguments a plat, a cote du nom
 					for (uint32 k = 0; k < j.Taille(i); ++k) {
-						if (NkString(j.Cle(i, k)) == cle)
+						if (NkString(j.Cle(i, k)) == key)
 							continue;
-						plats.Append(plats.Length() > 1 ? "," : "");
-						converse::NkJsonChaine(j.Cle(i, k), plats);
-						plats.Append(":");
-						plats.Append(j.Ecrire(j.Element(i, k)));
+						flat.Append(flat.Length() > 1 ? "," : "");
+						converse::NkJsonChaine(j.Cle(i, k), flat);
+						flat.Append(":");
+						flat.Append(j.Ecrire(j.Element(i, k)));
 					}
-					plats.Append("}");
-					Pousser(out, nom, plats);
+					flat.Append("}");
+					PushCall(out, name, flat);
 					return true;
 				}
 				if (j.Taille(i) >= 1) { // {"regler":{"noeud":...}}
-					bool un = false;
+					bool one = false;
 					for (uint32 k = 0; k < j.Taille(i); ++k)
-						if (const NkTexOutil *q = NkTexTrouveOutil(j.Cle(i, k)); q && j.EstObjet(j.Element(i, k))) {
-							Pousser(out, NkString(q->nom), j.Ecrire(j.Element(i, k)));
-							un = true;
+						if (const NkTexTool *q = NkTexFindTool(j.Cle(i, k)); q && j.EstObjet(j.Element(i, k))) {
+							PushCall(out, NkString(q->name), j.Ecrire(j.Element(i, k)));
+							one = true;
 						}
-					return un;
+					return one;
 				}
 				return false;
 			}
-			bool AppelDuTexte(const NkString &t, bool sur, NkVector<NkTexAppel> &out) {
+			bool CallOfText(const NkString &t, bool on, NkVector<NkTexCall> &out) {
 				converse::NkJsonDoc j;
-				if (!j.Lire(t) && !j.Lire(NkTexReparerJson(t.CStr())))
+				if (!j.Lire(t) && !j.Lire(NkTexRepairJson(t.CStr())))
 					return false;
-				return AppelDuJson(j, j.Racine(), sur, out);
+				return CallOfJson(j, j.Racine(), on, out);
 			}
 			/// « regler(noeud="briques", joint=0.05) » -> {"noeud":"briques","joint":0.05}
-			NkString ArgumentsCites(const NkString &t) {
+			NkString ArgumentsCited(const NkString &t) {
 				NkString o("{");
 				const char *p = t.CStr();
 				while (*p) {
-					while (*p && !Lettre(*p))
+					while (*p && !Letter(*p))
 						++p;
 					const char *a = p;
-					while (Lettre(*p))
+					while (Letter(*p))
 						++p;
-					const NkString cle(a, (usize)(p - a));
+					const NkString key(a, (usize)(p - a));
 					while (*p == ' ')
 						++p;
-					if (cle.Empty() || (*p != '=' && *p != ':'))
+					if (key.Empty() || (*p != '=' && *p != ':'))
 						break;
 					++p;
 					while (*p == ' ')
 						++p;
 					NkString v;
-					const bool objet = *p == '{' || *p == '[';
+					const bool object = *p == '{' || *p == '[';
 					const char q = *p == '"' || *p == '\'' ? *p : 0;
-					if (objet) {
-						const char *f = Fermeture(p);
+					if (object) {
+						const char *f = Closing(p);
 						f = f ? f : t.CStr() + t.Length();
-						v = NkTexReparerJson(Entre(p, f).CStr());
+						v = NkTexRepairJson(Between(p, f).CStr());
 						p = f;
 					} else {
 						p += q ? 1 : 0;
 						const char *d = p;
 						while (*p && (q ? *p != q : *p != ','))
 							++p;
-						v = Entre(d, p);
+						v = Between(d, p);
 						p += q && *p ? 1 : 0;
 					}
 					o.Append(o.Length() > 1 ? "," : "");
-					converse::NkJsonChaine(cle, o);
+					converse::NkJsonChaine(key, o);
 					o.Append(":");
 					float32 x;
-					if (objet || (!q && NkTexLireNombre(v.CStr(), x)))
+					if (object || (!q && NkTexReadNumber(v.CStr(), x)))
 						o.Append(v);
 					else
 						converse::NkJsonChaine(v, o);
@@ -176,26 +176,26 @@ namespace nkentseu {
 				return o;
 			}
 			/// Une ligne de commande, et non une phrase : un verbe des commandes, puis un reglage ou un fil.
-			bool Commande(const NkString &l) {
-				NkString mot;
+			bool Command(const NkString &l) {
+				NkString word;
 				usize i = 0;
 				while (i < l.Length() && l[i] >= 'a' && l[i] <= 'z')
-					mot.Append(l[i++]);
-				if (mot.Empty() || i >= l.Length() || l[i] != ' ' || !NkTexVerbe(mot.CStr()))
+					word.Append(l[i++]);
+				if (word.Empty() || i >= l.Length() || l[i] != ' ' || !NkTexVerb(word.CStr()))
 					return false;
 				if (l.Find("->", 0) != NkString::npos)
 					return true;
 				for (usize k = 1; k + 1 < l.Length(); ++k) // « cle=valeur », sans espace autour
-					if (l[k] == '=' && Lettre(l[k - 1]) && l[k + 1] != ' ')
+					if (l[k] == '=' && Letter(l[k - 1]) && l[k + 1] != ' ')
 						return true;
 				return false;
 			}
 		} // namespace
 
-		NkString NkTexReparerJson(const char *t) {
-			NkString o, pile; // les accolades ouvertes
+		NkString NkTexRepairJson(const char *t) {
+			NkString o, stack; // les accolades ouvertes
 			const char *p = t ? t : "";
-			auto Retirer = [&]() { // la virgule de trop
+			auto Remove = [&]() { // la virgule de trop
 				while (!o.Empty() && (o[o.Length() - 1] == ' ' || o[o.Length() - 1] == '\n' || o[o.Length() - 1] == '\r' || o[o.Length() - 1] == '\t'))
 					o.PopBack();
 				if (!o.Empty() && o[o.Length() - 1] == ',')
@@ -218,7 +218,7 @@ namespace nkentseu {
 						}
 						if (*p == q) {
 							// une apostrophe DANS un mot (« l'usure ») ne ferme pas la chaine
-							if (q == '\'' && Lettre(p[1]) && p > t && Lettre(p[-1])) {
+							if (q == '\'' && Letter(p[1]) && p > t && Letter(p[-1])) {
 								o.Append('\'');
 								continue;
 							}
@@ -242,189 +242,189 @@ namespace nkentseu {
 					continue;
 				}
 				if (*p == '{' || *p == '[') {
-					pile.Append(*p == '{' ? '}' : ']');
+					stack.Append(*p == '{' ? '}' : ']');
 					o.Append(*p++);
 					continue;
 				}
 				if (*p == '}' || *p == ']') {
-					if (pile.Empty()) // une de trop : ce qui suit n'est plus l'objet
+					if (stack.Empty()) // une de trop : ce qui suit n'est plus l'objet
 						break;
-					Retirer();
-					o.Append(pile[pile.Length() - 1]);
-					pile.PopBack();
+					Remove();
+					o.Append(stack[stack.Length() - 1]);
+					stack.PopBack();
 					++p;
-					if (pile.Empty())
+					if (stack.Empty())
 						break;
 					continue;
 				}
 				if (((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_')) {
-					NkString mot;
-					while (Lettre(*p))
-						mot.Append(*p++);
+					NkString word;
+					while (Letter(*p))
+						word.Append(*p++);
 					const char *q = p;
 					while (*q == ' ')
 						++q;
 					if (*q == ':') // une cle sans guillemets
-						converse::NkJsonChaine(mot, o);
-					else if (mot == NkString("True") || mot == NkString("False") || mot == NkString("None"))
-						o.Append(mot[0] == 'T' ? "true" : mot[0] == 'F' ? "false" : "null");
-					else if (mot == NkString("true") || mot == NkString("false") || mot == NkString("null") || (!o.Empty() && o[o.Length() - 1] >= '0' && o[o.Length() - 1] <= '9'))
-						o.Append(mot); // « 1e-3 » reste un nombre
+						converse::NkJsonChaine(word, o);
+					else if (word == NkString("True") || word == NkString("False") || word == NkString("None"))
+						o.Append(word[0] == 'T' ? "true" : word[0] == 'F' ? "false" : "null");
+					else if (word == NkString("true") || word == NkString("false") || word == NkString("null") || (!o.Empty() && o[o.Length() - 1] >= '0' && o[o.Length() - 1] <= '9'))
+						o.Append(word); // « 1e-3 » reste un nombre
 					else
-						converse::NkJsonChaine(mot, o);
+						converse::NkJsonChaine(word, o);
 					continue;
 				}
 				o.Append(*p++);
 			}
-			while (!pile.Empty()) {
-				Retirer();
-				o.Append(pile[pile.Length() - 1]);
-				pile.PopBack();
+			while (!stack.Empty()) {
+				Remove();
+				o.Append(stack[stack.Length() - 1]);
+				stack.PopBack();
 			}
 			return o;
 		}
 
-		void NkTexAppelsDuTexte(const char *texte, NkVector<NkTexAppel> &out, NkString &prose) {
+		void NkTexCallsOfText(const char *text, NkVector<NkTexCall> &out, NkString &prose) {
 			out.Clear();
 			prose = NkString();
-			NkString commandes;
-			auto Deposer = [&]() { // des lignes de commande : un seul appel, a leur place
-				if (commandes.Empty())
+			NkString commands;
+			auto Drop = [&]() { // des lignes de commande : un seul appel, a leur place
+				if (commands.Empty())
 					return;
 				NkString a("{\"commandes\":");
-				converse::NkJsonChaine(commandes, a);
+				converse::NkJsonChaine(commands, a);
 				a.Append("}");
-				Pousser(out, NkString("executer"), a);
-				commandes = NkString();
+				PushCall(out, NkString("executer"), a);
+				commands = NkString();
 			};
-			const char *p = texte ? texte : "";
-			bool ligne = true; // au debut d'une ligne
+			const char *p = text ? text : "";
+			bool line = true; // au debut d'une ligne
 			while (*p) {
-				if (Debute(p, "<outil") || Debute(p, "<tool_call>") || Debute(p, "<function=")) {
-					const bool outil = p[1] == 'o', fonction = p[1] == 'f';
-					const char *corps = p;
-					while (*corps && *corps != '>')
-						++corps;
-					NkString nom;
-					if (outil)
-						for (const char *q = p; q < corps; ++q) // nom="x", name='x'
+				if (StartsWith(p, "<outil") || StartsWith(p, "<tool_call>") || StartsWith(p, "<function=")) {
+					const bool tool = p[1] == 'o', function = p[1] == 'f';
+					const char *body = p;
+					while (*body && *body != '>')
+						++body;
+					NkString name;
+					if (tool)
+						for (const char *q = p; q < body; ++q) // nom="x", name='x'
 							if (*q == '"' || *q == '\'') {
 								const char *d = ++q;
-								while (q < corps && *q != '"' && *q != '\'')
+								while (q < body && *q != '"' && *q != '\'')
 									++q;
-								nom = Entre(d, q);
+								name = Between(d, q);
 								break;
 							}
-					if (fonction)
-						nom = Entre(p + 10, corps);
-					corps += *corps ? 1 : 0;
-					const char *const fermes[] = {outil ? "</outil>" : fonction ? "</function>" : "</tool_call>", outil ? "<outil" : fonction ? "<function=" : "<tool_call>"};
-					const char *fin = Cherche(corps, fermes[0]), *suivant = Cherche(corps, fermes[1]);
-					const bool ferme = fin && (!suivant || fin < suivant);
-					const char *apres = ferme ? fin + NkString(fermes[0]).Length() : suivant ? suivant : corps + NkString(corps).Length();
-					const NkString dedans = Entre(corps, ferme ? fin : apres);
-					Deposer();
-					if (!nom.Empty())
-						Pousser(out, nom, dedans);
-					else if (!AppelDuTexte(dedans, true, out)) // illisible : il sera refuse en le disant, jamais avale
-						Pousser(out, NkString("(illisible)"), dedans);
-					p = apres;
+					if (function)
+						name = Between(p + 10, body);
+					body += *body ? 1 : 0;
+					const char *const closedCount[] = {tool ? "</outil>" : function ? "</function>" : "</tool_call>", tool ? "<outil" : function ? "<function=" : "<tool_call>"};
+					const char *end = Search(body, closedCount[0]), *next = Search(body, closedCount[1]);
+					const bool closed = end && (!next || end < next);
+					const char *after = closed ? end + NkString(closedCount[0]).Length() : next ? next : body + NkString(body).Length();
+					const NkString inside = Between(body, closed ? end : after);
+					Drop();
+					if (!name.Empty())
+						PushCall(out, name, inside);
+					else if (!CallOfText(inside, true, out)) // illisible : il sera refuse en le disant, jamais avale
+						PushCall(out, NkString("(illisible)"), inside);
+					p = after;
 					continue;
 				}
-				if (Debute(p, "```")) {
+				if (StartsWith(p, "```")) {
 					const char *d = p + 3;
-					while (Lettre(*d)) // le langage annonce
+					while (Letter(*d)) // le langage annonce
 						++d;
-					const char *fin = Cherche(d, "```");
-					const char *apres = fin ? fin + 3 : d + NkString(d).Length();
-					const NkString dedans = Entre(d, fin ? fin : apres);
-					bool pris = false;
-					if (!dedans.Empty() && (dedans[0] == '{' || dedans[0] == '[')) {
-						Deposer();
-						pris = AppelDuTexte(dedans, false, out);
+					const char *end = Search(d, "```");
+					const char *after = end ? end + 3 : d + NkString(d).Length();
+					const NkString inside = Between(d, end ? end : after);
+					bool taken = false;
+					if (!inside.Empty() && (inside[0] == '{' || inside[0] == '[')) {
+						Drop();
+						taken = CallOfText(inside, false, out);
 					}
-					for (const char *q = dedans.CStr(); *q && !pris;) { // un bloc de commandes, en entier ou pas du tout
+					for (const char *q = inside.CStr(); *q && !taken;) { // un bloc de commandes, en entier ou pas du tout
 						const char *l = q;
 						while (*q && *q != '\n')
 							++q;
-						const NkString une = Entre(l, q);
+						const NkString one = Between(l, q);
 						q += *q ? 1 : 0;
-						if (!une.Empty() && une[0] != '#' && !Commande(une))
+						if (!one.Empty() && one[0] != '#' && !Command(one))
 							break;
 						if (!*q) {
-							commandes.Append(dedans);
-							commandes.Append("\n");
-							pris = true;
+							commands.Append(inside);
+							commands.Append("\n");
+							taken = true;
 						}
 					}
-					if (!pris)
-						prose.Append(NkString(p, (usize)(apres - p)));
-					p = apres;
+					if (!taken)
+						prose.Append(NkString(p, (usize)(after - p)));
+					p = after;
 					continue;
 				}
-				if (ligne && (*p == '{' || *p == '[')) {
-					const char *fin = Fermeture(p);
-					const NkString dedans = Entre(p, fin ? fin : p + NkString(p).Length());
-					if (dedans.Find("\"", 0) != NkString::npos) {
-						const usize avant = out.Size();
-						Deposer();
-						if (AppelDuTexte(dedans, false, out) && out.Size() > avant) {
-							p = fin ? fin : p + NkString(p).Length();
+				if (line && (*p == '{' || *p == '[')) {
+					const char *end = Closing(p);
+					const NkString inside = Between(p, end ? end : p + NkString(p).Length());
+					if (inside.Find("\"", 0) != NkString::npos) {
+						const usize before = out.Size();
+						Drop();
+						if (CallOfText(inside, false, out) && out.Size() > before) {
+							p = end ? end : p + NkString(p).Length();
 							continue;
 						}
 					}
 				}
-				if (ligne && Lettre(*p)) {
+				if (line && Letter(*p)) {
 					const char *q = p;
-					while (Lettre(*q))
+					while (Letter(*q))
 						++q;
-					const NkString mot(p, (usize)(q - p));
+					const NkString word(p, (usize)(q - p));
 					const char *r = q;
 					while (*r == ' ' || *r == ':')
 						++r;
-					const NkTexOutil *o = NkTexTrouveOutil(mot.CStr());
-					if (o && mot == NkString(o->nom) && (*r == '{' || *q == '(')) { // « regler {..} », « regler({..}) », « regler(a=1) »
+					const NkTexTool *o = NkTexFindTool(word.CStr());
+					if (o && word == NkString(o->name) && (*r == '{' || *q == '(')) { // « regler {..} », « regler({..}) », « regler(a=1) »
 						const char *d = *q == '(' ? q + 1 : r;
 						while (*d == ' ')
 							++d;
-						const char *fin = nullptr;
+						const char *end = nullptr;
 						NkString args;
 						if (*d == '{') {
-							fin = Fermeture(d);
-							fin = fin ? fin : d + NkString(d).Length();
-							args = Entre(d, fin);
-							while (*fin == ' ' || *fin == ')')
-								++fin;
+							end = Closing(d);
+							end = end ? end : d + NkString(d).Length();
+							args = Between(d, end);
+							while (*end == ' ' || *end == ')')
+								++end;
 						} else {
-							fin = d;
-							char cite = 0;
-							while (*fin && (cite || *fin != ')')) {
-								cite = cite ? (*fin == cite ? 0 : cite) : *fin == '"' ? '"' : 0;
-								++fin;
+							end = d;
+							char cited = 0;
+							while (*end && (cited || *end != ')')) {
+								cited = cited ? (*end == cited ? 0 : cited) : *end == '"' ? '"' : 0;
+								++end;
 							}
-							args = ArgumentsCites(Entre(d, fin));
-							fin += *fin ? 1 : 0;
+							args = ArgumentsCited(Between(d, end));
+							end += *end ? 1 : 0;
 						}
-						Deposer();
-						Pousser(out, mot, args);
-						p = fin;
+						Drop();
+						PushCall(out, word, args);
+						p = end;
 						continue;
 					}
 					const char *f = p;
 					while (*f && *f != '\n')
 						++f;
-					const NkString l = Entre(p, f);
-					if (Commande(l)) {
-						commandes.Append(l);
-						commandes.Append("\n");
+					const NkString l = Between(p, f);
+					if (Command(l)) {
+						commands.Append(l);
+						commands.Append("\n");
 						p = f;
 						continue;
 					}
 				}
-				ligne = *p == '\n' || (ligne && (*p == ' ' || *p == '\t' || *p == '-' || *p == '*' || *p == '`'));
+				line = *p == '\n' || (line && (*p == ' ' || *p == '\t' || *p == '-' || *p == '*' || *p == '`'));
 				prose.Append(*p++);
 			}
-			Deposer();
+			Drop();
 			prose.Trim();
 		}
 

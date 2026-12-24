@@ -19,7 +19,7 @@ namespace nkentseu {
 		 * @brief Une couleur dominante d'une matiere, et la part de la tuile qu'elle couvre.
 		 * @ingroup NKTexture
 		 */
-		struct NkTexDominante {
+		struct NkTexDominant {
 				float32 lin[3] = {0.f, 0.f, 0.f}; ///< la couleur, lineaire
 				float32 part = 0.f; ///< 0..1
 		};
@@ -28,16 +28,16 @@ namespace nkentseu {
 		 * @brief Ce qu'on voit d'une matiere, en nombres : couleurs, clarte, surface, relief, motif, couture.
 		 * @ingroup NKTexture
 		 */
-		struct NkTexMesures {
-				NkVector<NkTexDominante> couleurs; ///< de la plus etendue a la moins etendue, quatre au plus
-				float32 clarte = 0.f;			   ///< 0 noir, 100 blanc (la clarte percue)
-				float32 contraste = 0.f;		   ///< l'ecart type de la clarte
-				float32 rugosite = 0.f, rugositeEcart = 0.f, metal = 0.f; ///< moyenne et ecart de la rugosite, metal moyen
-				float32 pente = 0.f; ///< l'inclinaison moyenne du relief (0 : plat)
-				int32 motifsX = 0, motifsY = 0; ///< les repetitions du motif dans la tuile ; 0 : pas de pas regulier
+		struct NkTexMeasures {
+				NkVector<NkTexDominant> colors; ///< de la plus etendue a la moins etendue, quatre au plus
+				float32 brightness = 0.f;			   ///< 0 noir, 100 blanc (la clarte percue)
+				float32 contrast = 0.f;		   ///< l'ecart type de la clarte
+				float32 roughness = 0.f, roughnessDiff = 0.f, metal = 0.f; ///< moyenne et ecart de la rugosite, metal moyen
+				float32 slope = 0.f; ///< l'inclinaison moyenne du relief (0 : plat)
+				int32 patternsX = 0, patternsY = 0; ///< les repetitions du motif dans la tuile ; 0 : pas de pas regulier
 				float32 grain = 0.f;			///< sinon, la taille des taches, en part de la tuile
-				float32 raccord = 0.f; ///< l'ecart de raccord de la couleur (NkTexRaccord) : au-dela de 2, une couture se voit
-				float32 moyen[3] = {0.f, 0.f, 0.f}; ///< la couleur moyenne, lineaire
+				float32 seam = 0.f; ///< l'ecart de raccord de la couleur (NkTexSeam) : au-dela de 2, une couture se voit
+				float32 average[3] = {0.f, 0.f, 0.f}; ///< la couleur moyenne, lineaire
 		};
 
 		/**
@@ -46,7 +46,7 @@ namespace nkentseu {
 		 * @return Son nom.
 		 * @ingroup NKTexture
 		 */
-		NkString NkTexNomCouleur(const float32 lin[3]);
+		NkString NkTexColorName(const float32 lin[3]);
 
 		/**
 		 * @brief Mesure les quatre cartes d'une matiere, au processeur.
@@ -54,14 +54,14 @@ namespace nkentseu {
 		 * @param out Recoit les mesures.
 		 * @ingroup NKTexture
 		 */
-		void NkTexMesurer(const NkTexCartes &c, NkTexMesures &out);
+		void NkTexMeasure(const NkTexMaps &c, NkTexMeasures &out);
 		/**
 		 * @brief Les mesures en phrases courtes. Les nombres sont ceux que les commandes prennent.
 		 * @param m Les mesures.
 		 * @param out Recoit le texte.
 		 * @ingroup NKTexture
 		 */
-		void NkTexDireMesures(const NkTexMesures &m, NkString &out);
+		void NkTexTellMeasures(const NkTexMeasures &m, NkString &out);
 		/**
 		 * @brief Ce qui separe deux etats d'une matiere, en phrases courtes.
 		 * @param before Les cartes d'avant.
@@ -72,7 +72,7 @@ namespace nkentseu {
 		 * @return La part des pixels qui ont visiblement change (0..1).
 		 * @ingroup NKTexture
 		 */
-		float32 NkTexDireChangement(const NkTexCartes &avant, const NkTexMesures &ma, const NkTexCartes &apres, const NkTexMesures &mp, NkString &out);
+		float32 NkTexTellChange(const NkTexMaps &before, const NkTexMeasures &ma, const NkTexMaps &after, const NkTexMeasures &mp, NkString &out);
 
 		/**
 		 * @brief L'image qu'on montre a un modele : la tuile a plat, puis la matiere sur une boule.
@@ -83,7 +83,7 @@ namespace nkentseu {
 		 * @return Faux si une vignette n'a pas pu etre calculee.
 		 * @ingroup NKTexture
 		 */
-		bool NkTexPlanche(const NkTexCartes &c, const NkTexCartes *avant, int32 cote, NkTexImage &out);
+		bool NkTexSheet(const NkTexMaps &c, const NkTexMaps *before, int32 side, NkTexImage &out);
 		/**
 		 * @brief Une image (valeurs deja en sRGB) en PNG, ecrite en base64 : ce que les services prennent.
 		 * @param im L'image.

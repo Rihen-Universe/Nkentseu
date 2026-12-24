@@ -3,7 +3,7 @@
 // @File    Applications/NkTexGrapheBanc/src/atelier_cas.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// L'ATELIER SANS SON ECRAN (NkTexAtelier) : ce que les boutons, les curseurs, le canevas, le
+// L'ATELIER SANS SON ECRAN (NkTexWorkshop) : ce que les boutons, les curseurs, le canevas, le
 // fichier et la phrase font a la matiere, et les images calculees sur l'autre fil.
 
 #include "ia.h"
@@ -28,16 +28,16 @@ namespace {
 		for (const char *x : t)
 			NkFputs(x, NkStdStream::NK_StdStream_Output);
 	}
-	NkString Texte(const NkTexAtelier &a) {
+	NkString Texte(const NkTexWorkshop &a) {
 		NkString t;
-		a.doc.Ecrire(t);
+		a.doc.Write(t);
 		return t;
 	}
 	/// Attend le prochain rendu de la fabrique (30 s au plus : le banc rougit, il ne pend pas).
-	bool Attendre(NkTexFabrique &f, NkTexRendu &r) {
+	bool Attendre(NkTexRenderWorker &f, NkTexRenderResult &r) {
 		NkChrono t;
 		while (t.Elapsed().ToMilliseconds() < 30000.0) {
-			if (f.Recevoir(r))
+			if (f.Receive(r))
 				return true;
 			NkChrono::Sleep((int64)2);
 		}
@@ -54,137 +54,137 @@ namespace {
 unsigned BancAtelier(unsigned *cas) {
 	char b[200];
 	// ── 1. Choisir, colorer, annuler ─────────────────────────────────────────
-	for (uint32 m = 0; m < NkTexModeleCount(); ++m) {
-		NkTexAtelier a;
-		const char *cle = NkTexModeleAt(m).cle;
-		Verifie(a.Choisir(cle) && a.ouvert && !a.refus && !a.AEnregistrer(), "choisir un modele", cle);
-		NkVector<NkTexArret> c;
-		const uint32 n = a.Couleurs(c);
+	for (uint32 m = 0; m < NkTexPresetCount(); ++m) {
+		NkTexWorkshop a;
+		const char *cle = NkTexPresetAt(m).key;
+		Verifie(a.ChoosePreset(cle) && a.open && !a.refusal && !a.NeedsSave(), "choisir un modele", cle);
+		NkVector<NkTexRampStop> c;
+		const uint32 n = a.Colors(c);
 		Verifie(n >= 1, "la matiere a des couleurs a regler", cle);
 		const float32 rouge[3] = {0.8f, 0.02f, 0.02f};
 		const NkString avant = Texte(a);
-		Verifie(n == 0 || a.PoserCouleur(n - 1, rouge), "poser une couleur", a.message.CStr());
-		a.Couleurs(c);
+		Verifie(n == 0 || a.SetColor(n - 1, rouge), "poser une couleur", a.message.CStr());
+		a.Colors(c);
 		Verifie(n == 0 || (c.Size() == n && c[n - 1].c[0] > 0.78f && c[n - 1].c[1] < 0.03f), "la couleur posee est celle qu'on relit", cle);
-		Verifie(a.AEnregistrer(), "une couleur changee est a enregistrer", cle);
-		a.Annuler();
+		Verifie(a.NeedsSave(), "une couleur changee est a enregistrer", cle);
+		a.Undo();
 		Verifie(Texte(a) == avant, "annuler rend la couleur", cle);
 	}
 	{
-		NkTexAtelier a;
-		Verifie(!a.Choisir("zorglub") && !a.ouvert && a.refus && !a.message.Empty(), "un modele inconnu est refuse et dit");
-		a.Vierge();
-		NkVector<NkTexArret> c;
-		Verifie(a.ouvert && a.Couleurs(c) == 1 && a.toile.NodeCount() == 2, "la matiere vierge : une couleur et la sortie");
+		NkTexWorkshop a;
+		Verifie(!a.ChoosePreset("zorglub") && !a.open && a.refusal && !a.message.Empty(), "un modele inconnu est refuse et dit");
+		a.NewBlank();
+		NkVector<NkTexRampStop> c;
+		Verifie(a.open && a.Colors(c) == 1 && a.canvas.NodeCount() == 2, "la matiere vierge : une couleur et la sortie");
 	}
 
 	// ── 2. Un curseur glisse : UN cran ───────────────────────────────────────
 	{
-		NkTexAtelier a;
-		a.Choisir("bois");
-		const uint32 crans = a.doc.NbAnnuler();
+		NkTexWorkshop a;
+		a.ChoosePreset("bois");
+		const uint32 crans = a.doc.UndoCount();
 		const NkString avant = Texte(a);
 		graph::NkNodeId bruit = graph::NK_NODE_INVALID;
-		for (uint32 i = 0; i < a.toile.RawNodeCount(); ++i)
-			if (const graph::NkNode *n = a.toile.RawNodeAt(i); n && n->alive && n->type == NkString("bruit"))
+		for (uint32 i = 0; i < a.canvas.RawNodeCount(); ++i)
+			if (const graph::NkNode *n = a.canvas.RawNodeAt(i); n && n->alive && n->type == NkString("bruit"))
 				bruit = n->id;
-		a.Saisir();
+		a.Grab();
 		for (int32 i = 2; i < 32; ++i) {
 			NkSnprintf(b, sizeof(b), "%d", i);
-			a.Regler(bruit, "echelle_x", b);
+			a.Adjust(bruit, "echelle_x", b);
 		}
-		a.Lacher();
-		NkSnprintf(b, sizeof(b), "%u crans", a.doc.NbAnnuler() - crans);
-		Verifie(a.doc.NbAnnuler() == crans + 1, "un curseur glisse est UN cran d'annulation", b);
-		a.Annuler();
+		a.Release();
+		NkSnprintf(b, sizeof(b), "%u crans", a.doc.UndoCount() - crans);
+		Verifie(a.doc.UndoCount() == crans + 1, "un curseur glisse est UN cran d'annulation", b);
+		a.Undo();
 		Verifie(Texte(a) == avant, "et il s'annule d'un coup");
 	}
 
 	// ── 3. Le canevas ────────────────────────────────────────────────────────
 	{
-		NkTexAtelier a;
-		a.Choisir("briques");
+		NkTexWorkshop a;
+		a.ChoosePreset("briques");
 		graph::NkNodeId n = graph::NK_NODE_INVALID;
-		for (uint32 i = 0; i < a.toile.RawNodeCount() && n == graph::NK_NODE_INVALID; ++i)
-			if (const graph::NkNode *q = a.toile.RawNodeAt(i); q && q->alive)
+		for (uint32 i = 0; i < a.canvas.RawNodeCount() && n == graph::NK_NODE_INVALID; ++i)
+			if (const graph::NkNode *q = a.canvas.RawNodeAt(i); q && q->alive)
 				n = q->id;
-		a.toile.Find(n)->x += 55.f;
-		Verifie(a.JouerToile() && a.doc.Graphe().Find(n)->x == a.toile.Find(n)->x, "un noeud bouge sur la toile bouge dans le document", a.message.CStr());
+		a.canvas.Find(n)->x += 55.f;
+		Verifie(a.ApplyCanvas() && a.doc.Graph().Find(n)->x == a.canvas.Find(n)->x, "un noeud bouge sur la toile bouge dans le document", a.message.CStr());
 		graph::NkGraphValue v;
-		v.type = a.toile.Find(n)->sockets[0].type;
+		v.type = a.canvas.Find(n)->sockets[0].type;
 		v.text = NkString("pas_une_valeur");
-		const NkTexNature *nat = NkTexTrouveNature(a.toile.Find(n)->type.CStr());
-		a.toile.SetProp(n, nat->reglages[0].nom, v);
+		const NkTexKind *nat = NkTexFindKind(a.canvas.Find(n)->type.CStr());
+		a.canvas.SetProp(n, nat->settings[0].name, v);
 		const NkString avant = Texte(a);
-		const bool ok = a.JouerToile();
-		const graph::NkGraphValue *w = a.toile.FindProp(n, nat->reglages[0].nom);
-		Verifie(!ok && a.refus && !a.message.Empty() && Texte(a) == avant && (!w || !(w->text == NkString("pas_une_valeur"))), "un geste refuse est dit, et la toile redevient le document", a.message.CStr());
+		const bool ok = a.ApplyCanvas();
+		const graph::NkGraphValue *w = a.canvas.FindProp(n, nat->settings[0].name);
+		Verifie(!ok && a.refusal && !a.message.Empty() && Texte(a) == avant && (!w || !(w->text == NkString("pas_une_valeur"))), "un geste refuse est dit, et la toile redevient le document", a.message.CStr());
 	}
 
 	// ── 4. Le fichier ────────────────────────────────────────────────────────
 	{
 		const char *F = "Build/banc_atelier.nktexg";
-		NkTexAtelier a, o;
-		a.Choisir("bois");
-		a.Jouer("variante taille=0.5");
-		Verifie(a.AEnregistrer(), "modifiee : a enregistrer");
-		Verifie(a.Enregistrer(F) && !a.AEnregistrer(), "enregistree", a.message.CStr());
-		Verifie(o.Ouvrir(F) && Texte(o) == Texte(a) && o.ouvert && !o.AEnregistrer(), "rouverte a l'identique", o.message.CStr());
-		Verifie(!o.Ouvrir("Build/nexiste_pas.nktexg") && o.refus && Texte(o) == Texte(a), "un fichier absent est dit, la matiere reste");
-		Verifie(!a.Enregistrer("Z:/nulle/part/x.nktexg") && a.refus, "un chemin impossible est dit");
+		NkTexWorkshop a, o;
+		a.ChoosePreset("bois");
+		a.Apply("variante taille=0.5");
+		Verifie(a.NeedsSave(), "modifiee : a enregistrer");
+		Verifie(a.Save(F) && !a.NeedsSave(), "enregistree", a.message.CStr());
+		Verifie(o.Open(F) && Texte(o) == Texte(a) && o.open && !o.NeedsSave(), "rouverte a l'identique", o.message.CStr());
+		Verifie(!o.Open("Build/nexiste_pas.nktexg") && o.refusal && Texte(o) == Texte(a), "un fichier absent est dit, la matiere reste");
+		Verifie(!a.Save("Z:/nulle/part/x.nktexg") && a.refusal, "un chemin impossible est dit");
 	}
 
 	// ── 5. La phrase, sans modele de langage ─────────────────────────────────
 	{
-		NkTexAtelier a;
-		a.Demander("un sol en marbre blanc");
-		Verifie(a.EnAttente() && a.Session().Messages().Size() >= 2, "la demande attend une reponse");
-		Verifie(a.SansModele() && a.ouvert && !a.EnAttente() && !a.message.Empty() && a.toile.NodeCount() > 2, "marbre blanc, sans modele", a.message.CStr());
-		const uint32 crans = a.doc.NbAnnuler();
-		a.Demander("plus sombre et un peu de mousse");
-		Verifie(a.SansModele() && a.doc.NbAnnuler() == crans + 1, "une retouche est un cran", a.message.CStr());
+		NkTexWorkshop a;
+		a.Ask("un sol en marbre blanc");
+		Verifie(a.IsWaiting() && a.Session().Messages().Size() >= 2, "la demande attend une reponse");
+		Verifie(a.SolveWithoutModel() && a.open && !a.IsWaiting() && !a.message.Empty() && a.canvas.NodeCount() > 2, "marbre blanc, sans modele", a.message.CStr());
+		const uint32 crans = a.doc.UndoCount();
+		a.Ask("plus sombre et un peu de mousse");
+		Verifie(a.SolveWithoutModel() && a.doc.UndoCount() == crans + 1, "une retouche est un cran", a.message.CStr());
 		const NkString avant = Texte(a);
-		a.Demander("zblorg krafuti");
-		Verifie(!a.SansModele() && a.refus && !a.message.Empty() && Texte(a) == avant, "rien compris : c'est dit, et rien ne bouge", a.message.CStr());
+		a.Ask("zblorg krafuti");
+		Verifie(!a.SolveWithoutModel() && a.refusal && !a.message.Empty() && Texte(a) == avant, "rien compris : c'est dit, et rien ne bouge", a.message.CStr());
 	}
 
 	// ── 6. La fabrique ───────────────────────────────────────────────────────
 	{
-		NkTexAtelier a;
-		a.Choisir("briques");
-		NkTexFabrique f;
-		f.tailleFine = 128;
-		f.Demander(a.doc);
-		NkTexRendu r;
-		Verifie(Attendre(f, r) && r.esquisse && r.version == a.doc.Version() && r.erreur.Empty(), "l'esquisse d'abord", r.erreur.CStr());
-		NkSnprintf(b, sizeof(b), "%u vignettes, %u noeuds", (uint32)r.vignettes.Size(), a.toile.NodeCount());
-		Verifie(r.vignettes.Size() == a.toile.NodeCount(), "une vignette par noeud", b);
-		Verifie(Attendre(f, r) && !r.esquisse && r.version == a.doc.Version(), "le rendu fin ensuite");
-		NkTexCartes c;
+		NkTexWorkshop a;
+		a.ChoosePreset("briques");
+		NkTexRenderWorker f;
+		f.sizeFine = 128;
+		f.Request(a.doc);
+		NkTexRenderResult r;
+		Verifie(Attendre(f, r) && r.sketch && r.version == a.doc.Version() && r.error.Empty(), "l'esquisse d'abord", r.error.CStr());
+		NkSnprintf(b, sizeof(b), "%u vignettes, %u noeuds", (uint32)r.thumbnails.Size(), a.canvas.NodeCount());
+		Verifie(r.thumbnails.Size() == a.canvas.NodeCount(), "une vignette par noeud", b);
+		Verifie(Attendre(f, r) && !r.sketch && r.version == a.doc.Version(), "le rendu fin ensuite");
+		NkTexMaps c;
 		NkTexPixels p;
-		a.doc.Calculer(128, c);
-		p.De(c.couleur, true);
-		Verifie(Pareils(p, r.plat), "la meme image que le calcul direct");
-		Verifie(r.repete.w == 510 && r.objet.w == 400, "repetee, et sur un objet");
+		a.doc.Compute(128, c);
+		p.From(c.color, true);
+		Verifie(Pareils(p, r.flat), "la meme image que le calcul direct");
+		Verifie(r.repeat.w == 510 && r.object.w == 400, "repetee, et sur un objet");
 		// dix reglages de suite : le dernier rendu est celui de la derniere version
 		for (int32 i = 0; i < 10; ++i) {
-			a.Jouer(i & 1 ? "variante taille=2" : "variante relief=0.5");
-			f.Demander(a.doc);
+			a.Apply(i & 1 ? "variante taille=2" : "variante relief=0.5");
+			f.Request(a.doc);
 		}
 		uint32 recus = 0;
 		while (Attendre(f, r)) {
 			++recus;
-			if (!r.esquisse && r.version == a.doc.Version())
+			if (!r.sketch && r.version == a.doc.Version())
 				break;
 		}
 		NkSnprintf(b, sizeof(b), "%u rendus, version %u sur %u", recus, r.version, a.doc.Version());
-		Verifie(r.version == a.doc.Version() && !r.esquisse && recus <= 20, "le dernier rendu est la derniere version", b);
+		Verifie(r.version == a.doc.Version() && !r.sketch && recus <= 20, "le dernier rendu est la derniere version", b);
 		// la bibliotheque
-		f.Bibliotheque(48);
+		f.LibraryThumbnails(48);
 		uint32 recu = 0, pleins = 0, i = 0;
 		NkChrono t;
-		while (recu < NkTexModeleCount() && t.Elapsed().ToMilliseconds() < 120000.0) {
-			if (!f.RecevoirModele(i, p)) {
+		while (recu < NkTexPresetCount() && t.Elapsed().ToMilliseconds() < 120000.0) {
+			if (!f.ReceivePreset(i, p)) {
 				NkChrono::Sleep((int64)2);
 				continue;
 			}
@@ -192,7 +192,7 @@ unsigned BancAtelier(unsigned *cas) {
 			pleins += p.w == 48 && p.px.Size() == 48u * 48u * 4u ? 1u : 0u;
 		}
 		NkSnprintf(b, sizeof(b), "%u recues, %u pleines, %.0f ms", recu, pleins, t.Elapsed().ToMilliseconds());
-		Verifie(recu == NkTexModeleCount() && pleins == recu, "une vignette par modele", b);
+		Verifie(recu == NkTexPresetCount() && pleins == recu, "une vignette par modele", b);
 	}
 	if (cas)
 		*cas = sCas;

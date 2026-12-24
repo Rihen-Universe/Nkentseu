@@ -1781,9 +1781,9 @@ static void GraphBattery() {
 		const NkNodeId ids[4] = {a, b, c, d};
 		const char *nom[4] = {"A", "B", "C", "D"};
 		for (int32 i = 0; i < 4; i++) {
-			g.AddSocket(ids[i], "in", T, NkSocketDir::Input);
-			g.AddSocket(ids[i], "in2", T, NkSocketDir::Input);
-			g.AddSocket(ids[i], "out", T, NkSocketDir::Output);
+			g.AddSocket(ids[i], "in", T, NkSocketDir::NK_SocketDir_Input);
+			g.AddSocket(ids[i], "in2", T, NkSocketDir::NK_SocketDir_Input);
+			g.AddSocket(ids[i], "out", T, NkSocketDir::NK_SocketDir_Output);
 		}
 		g.Connect(a, "out", b, "in");
 		g.Connect(a, "out", c, "in");
@@ -1815,8 +1815,8 @@ static void GraphBattery() {
 		NkNodeId a = g.AddNode("a"), b = g.AddNode("b"), c = g.AddNode("c");
 		const NkNodeId ids[3] = {a, b, c};
 		for (int32 i = 0; i < 3; i++) {
-			g.AddSocket(ids[i], "in", T, NkSocketDir::Input);
-			g.AddSocket(ids[i], "out", T, NkSocketDir::Output);
+			g.AddSocket(ids[i], "in", T, NkSocketDir::NK_SocketDir_Input);
+			g.AddSocket(ids[i], "out", T, NkSocketDir::NK_SocketDir_Output);
 		}
 		g.Connect(a, "out", b, "in");
 		g.Connect(b, "out", c, "in");
@@ -1837,11 +1837,11 @@ static void GraphBattery() {
 		const NkTypeId M = g.RegisterType("maillage");
 		g.AllowConversion(R, V); // un reel alimente un vecteur, pas l'inverse
 		NkNodeId s = g.AddNode("source"), p = g.AddNode("puits");
-		g.AddSocket(s, "reel", R, NkSocketDir::Output);
-		g.AddSocket(s, "vect", V, NkSocketDir::Output);
-		g.AddSocket(p, "reel", R, NkSocketDir::Input);
-		g.AddSocket(p, "vect", V, NkSocketDir::Input);
-		g.AddSocket(p, "mail", M, NkSocketDir::Input);
+		g.AddSocket(s, "reel", R, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(s, "vect", V, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(p, "reel", R, NkSocketDir::NK_SocketDir_Input);
+		g.AddSocket(p, "vect", V, NkSocketDir::NK_SocketDir_Input);
+		g.AddSocket(p, "mail", M, NkSocketDir::NK_SocketDir_Input);
 		const NkLinkError e1 = g.Connect(s, "reel", p, "vect"); // conversion permise
 		const NkLinkError e2 = g.Connect(s, "vect", p, "reel"); // sens interdit
 		const NkLinkError e3 = g.Connect(s, "reel", p, "mail"); // aucun rapport
@@ -1857,9 +1857,9 @@ static void GraphBattery() {
 		NkNodeGraph g;
 		const NkTypeId T = g.RegisterType("flux");
 		NkNodeId x = g.AddNode("x"), y = g.AddNode("y"), z = g.AddNode("z");
-		g.AddSocket(x, "out", T, NkSocketDir::Output);
-		g.AddSocket(y, "out", T, NkSocketDir::Output);
-		g.AddSocket(z, "in", T, NkSocketDir::Input);
+		g.AddSocket(x, "out", T, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(y, "out", T, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(z, "in", T, NkSocketDir::NK_SocketDir_Input);
 		g.Connect(x, "out", z, "in");
 		g.Connect(y, "out", z, "in");
 		const NkLink *in = g.IncomingOf(z, 0);
@@ -1876,8 +1876,8 @@ static void GraphBattery() {
 		NkNodeId a = g.AddNode("a"), b = g.AddNode("b"), c = g.AddNode("c");
 		const NkNodeId ids[3] = {a, b, c};
 		for (int32 i = 0; i < 3; i++) {
-			g.AddSocket(ids[i], "in", T, NkSocketDir::Input);
-			g.AddSocket(ids[i], "out", T, NkSocketDir::Output);
+			g.AddSocket(ids[i], "in", T, NkSocketDir::NK_SocketDir_Input);
+			g.AddSocket(ids[i], "out", T, NkSocketDir::NK_SocketDir_Output);
 		}
 		g.Connect(a, "out", b, "in");
 		g.Connect(b, "out", c, "in");
@@ -1894,10 +1894,10 @@ static void GraphBattery() {
 		NkNodeGraph g;
 		const NkTypeId T = g.RegisterType("flux");
 		NkNodeId a = g.AddNode("a"), b = g.AddNode("b");
-		g.AddSocket(a, "in", T, NkSocketDir::Input);
-		g.AddSocket(a, "out", T, NkSocketDir::Output);
-		g.AddSocket(b, "in", T, NkSocketDir::Input);
-		g.AddSocket(b, "out", T, NkSocketDir::Output);
+		g.AddSocket(a, "in", T, NkSocketDir::NK_SocketDir_Input);
+		g.AddSocket(a, "out", T, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(b, "in", T, NkSocketDir::NK_SocketDir_Input);
+		g.AddSocket(b, "out", T, NkSocketDir::NK_SocketDir_Output);
 		const NkLinkError e1 = g.Connect(a, "in", b, "in");	   // sortie<-entree
 		const NkLinkError e2 = g.Connect(a, "out", b, "out");  // entree<-sortie
 		const NkLinkError e3 = g.Connect(a, "out", b, "truc"); // n'existe pas
@@ -1939,10 +1939,10 @@ static void GraphIOBattery() {
 		NkNodeId a = g.AddNode("bruit.perlin", "Bruit de Perlin");
 		NkNodeId jete = g.AddNode("temporaire", "a jeter");
 		NkNodeId b = g.AddNode("deplacer", "Deplacement de surface");
-		g.AddSocket(a, "sortie", R, NkSocketDir::Output);
-		g.AddSocket(jete, "sortie", R, NkSocketDir::Output);
-		g.AddSocket(b, "quantite", V, NkSocketDir::Input);
-		g.AddSocket(b, "resultat", V, NkSocketDir::Output);
+		g.AddSocket(a, "sortie", R, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(jete, "sortie", R, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(b, "quantite", V, NkSocketDir::NK_SocketDir_Input);
+		g.AddSocket(b, "resultat", V, NkSocketDir::NK_SocketDir_Output);
 		g.Connect(a, "sortie", b, "quantite"); // passe par la conversion
 		g.RemoveNode(jete);					   // <- le trou dans les identifiants
 		return jete;
@@ -2003,9 +2003,9 @@ static void GraphIOBattery() {
 		const NkTypeId V = relu.FindType("vecteur");
 		const NkTypeId M = relu.RegisterType("maillage");
 		NkNodeId src = relu.AddNode("src"), dst = relu.AddNode("dst");
-		relu.AddSocket(src, "r", R, NkSocketDir::Output);
-		relu.AddSocket(dst, "v", V, NkSocketDir::Input);
-		relu.AddSocket(dst, "m", M, NkSocketDir::Input);
+		relu.AddSocket(src, "r", R, NkSocketDir::NK_SocketDir_Output);
+		relu.AddSocket(dst, "v", V, NkSocketDir::NK_SocketDir_Input);
+		relu.AddSocket(dst, "m", M, NkSocketDir::NK_SocketDir_Input);
 		const NkLinkError e1 = relu.Connect(src, "r", dst, "v"); // conversion relue
 		const NkLinkError e2 = relu.Connect(src, "r", dst, "m"); // sans rapport
 		GraphPut("%-34s types-retrouves=%d/%d reel>vect=%s reel>maillage=%s", "graphe/io-semantique-survit",
@@ -2022,8 +2022,8 @@ static void GraphIOBattery() {
 		NkNodeId a = g.AddNode("a"), b = g.AddNode("b"), c = g.AddNode("c");
 		const NkNodeId ids[3] = {a, b, c};
 		for (int32 i = 0; i < 3; i++) {
-			g.AddSocket(ids[i], "in", T, NkSocketDir::Input);
-			g.AddSocket(ids[i], "out", T, NkSocketDir::Output);
+			g.AddSocket(ids[i], "in", T, NkSocketDir::NK_SocketDir_Input);
+			g.AddSocket(ids[i], "out", T, NkSocketDir::NK_SocketDir_Output);
 		}
 		NkLinkId l1 = 0, l2 = 0;
 		g.Connect(a, "out", b, "in", &l1);
@@ -2105,12 +2105,12 @@ static void GraphDocBattery() {
 		NkNodeId a = g.AddNode("calc.a", "A");
 		NkNodeId b = g.AddNode("calc.b", "B");
 		NkNodeId gout = g.AddNode(NK_NODE_GROUP_OUT, "sortie");
-		g.AddSocket(gin, "e", T, NkSocketDir::Output);
-		g.AddSocket(a, "in", T, NkSocketDir::Input);
-		g.AddSocket(a, "out", T, NkSocketDir::Output);
-		g.AddSocket(b, "in", T, NkSocketDir::Input);
-		g.AddSocket(b, "out", T, NkSocketDir::Output);
-		g.AddSocket(gout, "s", T, NkSocketDir::Input);
+		g.AddSocket(gin, "e", T, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(a, "in", T, NkSocketDir::NK_SocketDir_Input);
+		g.AddSocket(a, "out", T, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(b, "in", T, NkSocketDir::NK_SocketDir_Input);
+		g.AddSocket(b, "out", T, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(gout, "s", T, NkSocketDir::NK_SocketDir_Input);
 		g.Connect(gin, "e", a, "in");
 		g.Connect(a, "out", b, "in");
 		g.Connect(b, "out", gout, "s");
@@ -2148,10 +2148,10 @@ static void GraphDocBattery() {
 		NkNodeId inst = r.AddNode(NK_NODE_INSTANCE, "inst");
 		NkNodeId dst = r.AddNode("puits", "dst");
 		r.Find(inst)->subgraph = NkString("double");
-		r.AddSocket(src, "out", T, NkSocketDir::Output);
-		r.AddSocket(inst, "e", T, NkSocketDir::Input);
-		r.AddSocket(inst, "s", T, NkSocketDir::Output);
-		r.AddSocket(dst, "in", T, NkSocketDir::Input);
+		r.AddSocket(src, "out", T, NkSocketDir::NK_SocketDir_Output);
+		r.AddSocket(inst, "e", T, NkSocketDir::NK_SocketDir_Input);
+		r.AddSocket(inst, "s", T, NkSocketDir::NK_SocketDir_Output);
+		r.AddSocket(dst, "in", T, NkSocketDir::NK_SocketDir_Input);
 		r.Connect(src, "out", inst, "e");
 		r.Connect(inst, "s", dst, "in");
 
@@ -2198,10 +2198,10 @@ static void GraphDocBattery() {
 			NkNodeId inst = r.AddNode(NK_NODE_INSTANCE, in);
 			NkNodeId dst = r.AddNode("puits", dn);
 			r.Find(inst)->subgraph = NkString("double");
-			r.AddSocket(src, "out", T, NkSocketDir::Output);
-			r.AddSocket(inst, "e", T, NkSocketDir::Input);
-			r.AddSocket(inst, "s", T, NkSocketDir::Output);
-			r.AddSocket(dst, "in", T, NkSocketDir::Input);
+			r.AddSocket(src, "out", T, NkSocketDir::NK_SocketDir_Output);
+			r.AddSocket(inst, "e", T, NkSocketDir::NK_SocketDir_Input);
+			r.AddSocket(inst, "s", T, NkSocketDir::NK_SocketDir_Output);
+			r.AddSocket(dst, "in", T, NkSocketDir::NK_SocketDir_Input);
 			r.Connect(src, "out", inst, "e");
 			r.Connect(inst, "s", dst, "in");
 			(k == 0 ? d1 : d2) = dst;
@@ -2278,8 +2278,8 @@ static void GraphDocBattery() {
 		const NkTypeId T = r.RegisterType("flux");
 		NkNodeId premier = r.AddNode("premier", "P");
 		NkNodeId libre = r.AddNode("libre", "L");
-		r.AddSocket(premier, "out", T, NkSocketDir::Output);
-		r.AddSocket(libre, "in", T, NkSocketDir::Input);
+		r.AddSocket(premier, "out", T, NkSocketDir::NK_SocketDir_Output);
+		r.AddSocket(libre, "in", T, NkSocketDir::NK_SocketDir_Input);
 		// AUCUNE connexion : l'entree de L reste libre.
 		NkEvalPlan plan;
 		const NkPlanError e = doc.BuildPlan(plan);
@@ -2309,10 +2309,10 @@ static void GraphDocBattery() {
 		NkNodeId inst = r.AddNode(NK_NODE_INSTANCE, "inst");
 		NkNodeId dst = r.AddNode("puits", "dst");
 		r.Find(inst)->subgraph = NkString("double");
-		r.AddSocket(src, "out", T, NkSocketDir::Output);
-		r.AddSocket(inst, "e", T, NkSocketDir::Input);
-		r.AddSocket(inst, "s", T, NkSocketDir::Output);
-		r.AddSocket(dst, "in", T, NkSocketDir::Input);
+		r.AddSocket(src, "out", T, NkSocketDir::NK_SocketDir_Output);
+		r.AddSocket(inst, "e", T, NkSocketDir::NK_SocketDir_Input);
+		r.AddSocket(inst, "s", T, NkSocketDir::NK_SocketDir_Output);
+		r.AddSocket(dst, "in", T, NkSocketDir::NK_SocketDir_Input);
 		r.Connect(src, "out", inst, "e");
 		r.Connect(inst, "s", dst, "in");
 
@@ -2366,10 +2366,10 @@ static void GraphIfaceBattery() {
 		NkNodeId gin = g.AddNode(NK_NODE_GROUP_IN, "entree");
 		NkNodeId mid = g.AddNode("calc", "M");
 		NkNodeId gout = g.AddNode(NK_NODE_GROUP_OUT, "sortie");
-		g.AddSocket(gin, "e", T, NkSocketDir::Output);
-		g.AddSocket(mid, "in", T, NkSocketDir::Input);
-		g.AddSocket(mid, "out", T, NkSocketDir::Output);
-		g.AddSocket(gout, "s", T, NkSocketDir::Input);
+		g.AddSocket(gin, "e", T, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(mid, "in", T, NkSocketDir::NK_SocketDir_Input);
+		g.AddSocket(mid, "out", T, NkSocketDir::NK_SocketDir_Output);
+		g.AddSocket(gout, "s", T, NkSocketDir::NK_SocketDir_Input);
 		g.Connect(gin, "e", mid, "in");
 		g.Connect(mid, "out", gout, "s");
 	};
@@ -2390,10 +2390,10 @@ static void GraphIfaceBattery() {
 		(void)premier;
 		NkNodeId inst = r.AddNode(NK_NODE_INSTANCE, "inst");
 		r.Find(inst)->subgraph = NkString("G");
-		r.AddSocket(inst, nomEntree, tEntree, NkSocketDir::Input);
-		r.AddSocket(inst, "s", tFlux, NkSocketDir::Output);
+		r.AddSocket(inst, nomEntree, tEntree, NkSocketDir::NK_SocketDir_Input);
+		r.AddSocket(inst, "s", tFlux, NkSocketDir::NK_SocketDir_Output);
 		if (socketEnTrop)
-			r.AddSocket(inst, "oublie", tFlux, NkSocketDir::Input);
+			r.AddSocket(inst, "oublie", tFlux, NkSocketDir::NK_SocketDir_Input);
 		NkEvalPlan plan;
 		const NkPlanError e = doc.BuildPlan(plan);
 		detailOut = plan.errorDetail;

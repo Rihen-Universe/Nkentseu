@@ -28,21 +28,21 @@ int main() {
         NkNodeGraph g;
         const NkTypeId t1 = g.RegisterType("float");
         NkNodeId a = g.AddNode("math.add", "A");
-        g.AddSocket(a, "In", t1, NkSocketDir::Input);
+        g.AddSocket(a, "In", t1, NkSocketDir::NK_SocketDir_Input);
         // type enregistre APRES que le graphe existe et porte deja des noeuds
         const NkTypeId t2 = g.RegisterType("monType.utilisateur");
         NkNodeId b = g.AddNode("user.node", "B");
-        const bool okSock = g.AddSocket(b, "Out", t2, NkSocketDir::Output);
+        const bool okSock = g.AddSocket(b, "Out", t2, NkSocketDir::NK_SocketDir_Output);
         const NkLinkError le = g.Connect(b, "Out", a, "In", NULL);
         printf("  t1=%u t2=%u ; AddSocket=%s ; Connect(t2->t1)=%s\n",
                t1, t2, okSock ? "true" : "false", NkLinkErrorName(le));
         CHECK(t2 != NK_TYPE_INVALID && t2 != t1, "A1 : un type enregistre a l'execution obtient un identifiant neuf");
         CHECK(okSock, "A2 : une prise peut porter ce type");
-        CHECK(le == NkLinkError::TypeMismatch, "A3 : le type neuf est bien DISTINCT (refus de connexion attendu)");
+        CHECK(le == NkLinkError::NK_LinkError_Type_Mismatch, "A3 : le type neuf est bien DISTINCT (refus de connexion attendu)");
         g.AllowConversion(t2, t1);
         const NkLinkError le2 = g.Connect(b, "Out", a, "In", NULL);
         printf("  apres AllowConversion : Connect=%s\n", NkLinkErrorName(le2));
-        CHECK(le2 == NkLinkError::Ok, "A4 : une conversion declaree a l'execution est prise en compte");
+        CHECK(le2 == NkLinkError::NK_LinkError_Ok, "A4 : une conversion declaree a l'execution est prise en compte");
 
         NkString s; g.Serialize(s);
         NkNodeGraph r; r.Deserialize(s.CStr());
@@ -67,27 +67,27 @@ int main() {
         NkNodeId in  = G.AddNode(NK_NODE_GROUP_IN,  "Entrees du groupe");
         NkNodeId mul = G.AddNode("math.mul",        "Multiplier");
         NkNodeId out = G.AddNode(NK_NODE_GROUP_OUT, "Sorties du groupe");
-        G.AddSocket(in,  "V", tf, NkSocketDir::Output); // l'interface se declare DE L'INTERIEUR
-        G.AddSocket(mul, "A", tf, NkSocketDir::Input);
-        G.AddSocket(mul, "R", tf, NkSocketDir::Output);
-        G.AddSocket(out, "R", tf, NkSocketDir::Input);
+        G.AddSocket(in,  "V", tf, NkSocketDir::NK_SocketDir_Output); // l'interface se declare DE L'INTERIEUR
+        G.AddSocket(mul, "A", tf, NkSocketDir::NK_SocketDir_Input);
+        G.AddSocket(mul, "R", tf, NkSocketDir::NK_SocketDir_Output);
+        G.AddSocket(out, "R", tf, NkSocketDir::NK_SocketDir_Input);
         const NkLinkError e1 = G.Connect(in,  "V", mul, "A", NULL);
         const NkLinkError e2 = G.Connect(mul, "R", out, "R", NULL);
         printf("  interieur : %s / %s\n", NkLinkErrorName(e1), NkLinkErrorName(e2));
-        CHECK(e1 == NkLinkError::Ok && e2 == NkLinkError::Ok, "B1 : l'interface se declare par deux noeuds ORDINAIRES");
+        CHECK(e1 == NkLinkError::NK_LinkError_Ok && e2 == NkLinkError::NK_LinkError_Ok, "B1 : l'interface se declare par deux noeuds ORDINAIRES");
     }
     {   // --- racine : DEUX instances du meme groupe
         NkNodeGraph &G = doc.GraphAt(gRacine);
         const NkTypeId t = G.RegisterType("float");
         NkNodeId src = G.AddNode("const.float", "Source");
-        G.AddSocket(src, "R", t, NkSocketDir::Output);
+        G.AddSocket(src, "R", t, NkSocketDir::NK_SocketDir_Output);
         for (int i = 0; i < 2; ++i) {
             NkNodeId inst = G.AddNode(NK_NODE_INSTANCE, i == 0 ? "Instance 1" : "Instance 2");
             G.Find(inst)->subgraph = NkString("MonGroupe"); // reference, pas copie
-            G.AddSocket(inst, "V", t, NkSocketDir::Input);
-            G.AddSocket(inst, "R", t, NkSocketDir::Output);
+            G.AddSocket(inst, "V", t, NkSocketDir::NK_SocketDir_Input);
+            G.AddSocket(inst, "R", t, NkSocketDir::NK_SocketDir_Output);
             const NkLinkError e = G.Connect(src, "R", inst, "V", NULL);
-            CHECK(e == NkLinkError::Ok, i == 0 ? "B2 : instance 1 branchee" : "B3 : instance 2 branchee");
+            CHECK(e == NkLinkError::NK_LinkError_Ok, i == 0 ? "B2 : instance 1 branchee" : "B3 : instance 2 branchee");
         }
     }
 
@@ -113,7 +113,7 @@ int main() {
         NkEvalPlan plan;
         const NkPlanError pe = doc.BuildPlan(plan);
         printf("  BuildPlan -> %s ; etapes=%u\n", NkPlanErrorName(pe), plan.Size());
-        CHECK(pe == NkPlanError::Ok, "D1 : le plan se construit");
+        CHECK(pe == NkPlanError::NK_PlanError_Ok, "D1 : le plan se construit");
         bool frontiere = false;
         for (uint32 i = 0; i < plan.Size(); ++i) {
             const NkEvalStep &st = plan.steps[i];
@@ -138,11 +138,11 @@ int main() {
             const NkNode *n = G.RawNodeAt(i);
             if (n && n->alive && strcmp(n->type.CStr(), NK_NODE_GROUP_IN) == 0) in = n->id;
         }
-        G.AddSocket(in, "V2", tf, NkSocketDir::Output); // interface elargie, instances PAS mises a jour
+        G.AddSocket(in, "V2", tf, NkSocketDir::NK_SocketDir_Output); // interface elargie, instances PAS mises a jour
         NkEvalPlan plan;
         const NkPlanError pe = doc.BuildPlan(plan);
         printf("  BuildPlan -> %s ; detail = %s\n", NkPlanErrorName(pe), plan.errorDetail.CStr());
-        CHECK(pe == NkPlanError::InterfaceMismatch,
+        CHECK(pe == NkPlanError::NK_PlanError_Interface_Mismatch,
               "E1 : la desynchronisation definition/instance est DETECTEE, pas silencieuse");
         CHECK(plan.errorDetail.CStr()[0] != '\0', "E2 : et elle DIT lequel");
     }
@@ -159,7 +159,7 @@ int main() {
         NkEvalPlan plan;
         const NkPlanError pe = d2.BuildPlan(plan);
         printf("  BuildPlan -> %s\n", NkPlanErrorName(pe));
-        CHECK(pe == NkPlanError::RecursiveSubgraph || pe == NkPlanError::TooDeep,
+        CHECK(pe == NkPlanError::NK_PlanError_Recursive_Subgraph || pe == NkPlanError::NK_PlanError_Too_Deep,
               "F1 : la recursion est refusee, pas explosee");
     }
 
@@ -175,7 +175,7 @@ int main() {
         NkEvalPlan plan;
         const NkPlanError pe = d3.BuildPlan(plan);
         printf("  BuildPlan -> %s ; detail = %s\n", NkPlanErrorName(pe), plan.errorDetail.CStr());
-        CHECK(pe == NkPlanError::UnknownSubgraph, "G1 : un groupe absent est nomme, pas ignore");
+        CHECK(pe == NkPlanError::NK_PlanError_Unknown_Subgraph, "G1 : un groupe absent est nomme, pas ignore");
     }
 
     printf("\n=== BILAN n2 : %d echec(s) ===\n", gFail);

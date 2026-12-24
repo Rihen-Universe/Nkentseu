@@ -32,7 +32,7 @@
 			}
 			return mx / (mn > 1e-4f ? mn : 1e-4f);
 		}
-		float32 Metal(const NkTexCartes &c) {
+		float32 Metal(const NkTexMaps &c) {
 			float64 s = 0.;
 			const int32 n = c.orm.w * c.orm.h;
 			for (int32 i = 0; i < n; ++i)
@@ -41,12 +41,12 @@
 		}
 		/// La part des pixels dont la couleur a bouge de plus de 0.02 sur un canal.
 		float32 Bouges(const Cas &c) {
-			const usize n = c.b.couleur.px.Size() / 3;
+			const usize n = c.b.color.px.Size() / 3;
 			uint32 k = 0;
 			for (usize i = 0; i < n; ++i) {
 				bool b = false;
 				for (usize j = 0; j < 3; ++j) {
-					const float32 d = c.b.couleur.px[i * 3 + j] - c.a.couleur.px[i * 3 + j];
+					const float32 d = c.b.color.px[i * 3 + j] - c.a.color.px[i * 3 + j];
 					b = b || d > 0.02f || d < -0.02f;
 				}
 				k += b ? 1u : 0u;
@@ -57,10 +57,10 @@
 		/// premier noeud « briques », pour suivre un nombre de carreaux change), et ce nombre.
 		float32 Carreaux(const NkTexDocument &doc, float32 carreau[3], float32 joint[3]) {
 			NkTexDocument d = doc;
-			NkTexCartes t;
+			NkTexMaps t;
 			NkString r;
-			d.Calculer(1024, t, &r, true);
-			const graph::NkNodeGraph &g = d.Graphe();
+			d.Compute(1024, t, &r, true);
+			const graph::NkNodeGraph &g = d.Graph();
 			float32 nombre = 0.f;
 			const NkTexImage *m = nullptr;
 			for (uint32 i = 0; i < g.RawNodeCount() && !m; ++i) {
@@ -69,18 +69,18 @@
 					continue;
 				const graph::NkGraphValue *c = g.FindProp(n->id, "colonnes"), *l = g.FindProp(n->id, "rangees");
 				nombre = (c ? c->numbers[0] : 4.f) * (l ? l->numbers[0] : 8.f);
-				m = d.calcul.ImageDe(n->id, 0);
+				m = d.evaluator.ImageOf(n->id, 0);
 			}
 			uint32 nc = 0, nj = 0;
 			for (int32 k = 0; k < 3; ++k)
 				carreau[k] = joint[k] = 0.f;
 			for (int32 i = 0; m && i < m->w * m->h; ++i) {
-				const float32 v = m->Gris(i % m->w, i / m->w);
+				const float32 v = m->Gray(i % m->w, i / m->w);
 				if (v > 0.99f || v < 0.1f) {
 					float32 *o = v > 0.5f ? carreau : joint;
 					(v > 0.5f ? nc : nj)++;
 					for (int32 k = 0; k < 3; ++k)
-						o[k] += t.couleur.px[(usize)(i * 3 + k)];
+						o[k] += t.color.px[(usize)(i * 3 + k)];
 				}
 			}
 			for (int32 k = 0; k < 3; ++k) {
@@ -102,7 +102,7 @@
 			return c.B.med[0] >= 1.1f * c.B.med[1] && c.B.med[1] >= 1.8f * c.B.med[2] && c.B.lumEcart >= 0.005f && c.B.raccord < 2.f;
 		}
 		bool TMarbre(Cas &c) {
-			const float32 lm = LumMed(c.B), q = Colore(c.B.med), v = Part(c.b.couleur, [&](float32, float32, float32, float32 l) { return l < 0.7f * lm; });
+			const float32 lm = LumMed(c.B), q = Colore(c.B.med), v = Part(c.b.color, [&](float32, float32, float32, float32 l) { return l < 0.7f * lm; });
 			NkSnprintf(c.note, sizeof(c.note), "luminance %.3f (0.40), max/min %.2f (1.25 au plus), veines %.1f %% (1 a 35)", (double)c.B.lum, (double)q, 100.0 * (double)v);
 			return c.B.lum >= 0.4f && q <= 1.25f && v >= 0.01f && v <= 0.35f && c.B.raccord < 2.f;
 		}
@@ -111,7 +111,7 @@
 			return c.B.med[0] >= 1.2f * c.B.med[1] && c.B.med[2] >= 1.2f * c.B.med[1] && c.B.hautEcart >= 0.02f && c.B.raccord < 2.f;
 		}
 		bool TRouille(Cas &c) {
-			const float32 p = Part(c.b.couleur, Rouillee), m = Metal(c.b);
+			const float32 p = Part(c.b.color, Rouillee), m = Metal(c.b);
 			NkSnprintf(c.note, sizeof(c.note), "rouille %.1f %% (8 a 90), metal moyen %.2f (0.25 au moins)", 100.0 * (double)p, (double)m);
 			return p >= 0.08f && p <= 0.9f && m >= 0.25f && c.B.raccord < 2.f;
 		}
@@ -145,12 +145,12 @@
 			return c.B.med[0] >= 1.5f * c.B.med[1] && c.B.med[1] >= 1.3f * c.B.med[2] && c.B.hautEcart >= 0.05f && c.B.raccord < 2.f;
 		}
 		bool TDesert(Cas &c) {
-			const float32 lm = LumMed(c.B), v = Part(c.b.couleur, [&](float32, float32, float32, float32 l) { return l < 0.6f * lm; });
+			const float32 lm = LumMed(c.B), v = Part(c.b.color, [&](float32, float32, float32, float32 l) { return l < 0.6f * lm; });
 			NkSnprintf(c.note, sizeof(c.note), "mediane %.3f %.3f %.3f (r > v > b), sombres %.1f %% (2 a 35), ecart type de hauteur %.3f (0.03)", (double)c.B.med[0], (double)c.B.med[1], (double)c.B.med[2], 100.0 * (double)v, (double)c.B.hautEcart);
 			return c.B.med[0] > c.B.med[1] && c.B.med[1] > c.B.med[2] && v >= 0.02f && v <= 0.35f && c.B.hautEcart >= 0.03f && c.B.raccord < 2.f;
 		}
 		bool TCouverture(Cas &c) {
-			const float32 r = Part(c.b.couleur, [](float32 x, float32 y, float32 z, float32 l) { return x >= 2.f * y && x >= 2.f * z && l >= 0.02f; }), n = Part(c.b.couleur, [](float32, float32, float32, float32 l) { return l <= 0.03f; });
+			const float32 r = Part(c.b.color, [](float32 x, float32 y, float32 z, float32 l) { return x >= 2.f * y && x >= 2.f * z && l >= 0.02f; }), n = Part(c.b.color, [](float32, float32, float32, float32 l) { return l <= 0.03f; });
 			NkSnprintf(c.note, sizeof(c.note), "rouges %.1f %% (20), noirs %.1f %% (20)", 100.0 * (double)r, 100.0 * (double)n);
 			return r >= 0.2f && n >= 0.2f && c.B.raccord < 2.f;
 		}
@@ -172,8 +172,8 @@
 		}
 		bool ELierre(Cas &c) {
 			auto Vert = [](float32 r, float32 v, float32 b) { return v > 1.15f * r && v > 1.15f * b; };
-			const float32 v = Part(c.b.couleur, [&](float32 x, float32 y, float32 z, float32) { return Vert(x, y, z); });
-			const float32 g = Part(c.b.couleur, [&](float32 x, float32 y, float32 z, float32) {
+			const float32 v = Part(c.b.color, [&](float32 x, float32 y, float32 z, float32) { return Vert(x, y, z); });
+			const float32 g = Part(c.b.color, [&](float32 x, float32 y, float32 z, float32) {
 				const float32 p[3] = {x, y, z};
 				return !Vert(x, y, z) && Colore(p) < 1.6f;
 			});
@@ -193,7 +193,7 @@
 			return a[1] >= 1.1f * a[0] && a[1] >= a[2] && L3(a) >= 0.25f && n1 >= 1.8f * n0;
 		}
 		bool EVernis(Cas &c) {
-			const bool encore = c.d1.Trouve("usure") != graph::NK_NODE_INVALID || c.d1.Trouve("usure_motif") != graph::NK_NODE_INVALID;
+			const bool encore = c.d1.FindNode("usure") != graph::NK_NODE_INVALID || c.d1.FindNode("usure_motif") != graph::NK_NODE_INVALID;
 			float32 e = 0.f;
 			for (int32 k = 0; k < 3; ++k) {
 				const float32 d = c.B.moy[k] / c.A.moy[k] - 1.f;
@@ -207,12 +207,12 @@
 			return c.B.med[0] > c.B.med[1] && c.B.med[1] > c.B.med[2] && c.B.lumEcart >= 0.03f && c.B.hautEcart >= 0.03f && c.B.raccord < 2.f;
 		}
 		bool ETole(Cas &c) {
-			const float32 p = Part(c.b.couleur, Rouillee);
+			const float32 p = Part(c.b.color, Rouillee);
 			NkSnprintf(c.note, sizeof(c.note), "rouille %.1f %% (35 au moins), ecart type de hauteur %.3f (0.05)", 100.0 * (double)p, (double)c.B.hautEcart);
 			return p >= 0.35f && c.B.hautEcart >= 0.05f && c.B.raccord < 2.f;
 		}
 		bool ECiel(Cas &c) {
-			const float32 p = Part(c.b.couleur, [](float32, float32, float32, float32 l) { return l >= 0.3f; });
+			const float32 p = Part(c.b.color, [](float32, float32, float32, float32 l) { return l >= 0.3f; });
 			NkSnprintf(c.note, sizeof(c.note), "mediane %.3f %.3f %.3f (L <= 0.06, b >= r), points clairs %.2f %% (0.05 a 12)", (double)c.B.med[0], (double)c.B.med[1], (double)c.B.med[2], 100.0 * (double)p);
 			return LumMed(c.B) <= 0.06f && c.B.med[2] >= c.B.med[0] && p >= 0.0005f && p <= 0.12f;
 		}

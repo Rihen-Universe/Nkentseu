@@ -23,12 +23,12 @@ int main() {
 		NkNodeGraph &g = doc.GraphAt(groupe);
 		const NkTypeId couleur = g.RegisterType("rendu::couleur");
 		const NkNodeId entree = g.AddNode(NK_NODE_GROUP_IN, "Entree");
-		g.AddSocket(entree, "c", couleur, NkSocketDir::Output);
+		g.AddSocket(entree, "c", couleur, NkSocketDir::NK_SocketDir_Output);
 		const NkNodeId eclaircir = g.AddNode("rendu.eclaircir", "Eclaircir");
-		g.AddSocket(eclaircir, "c", couleur, NkSocketDir::Input);
-		g.AddSocket(eclaircir, "c", couleur, NkSocketDir::Output);
+		g.AddSocket(eclaircir, "c", couleur, NkSocketDir::NK_SocketDir_Input);
+		g.AddSocket(eclaircir, "c", couleur, NkSocketDir::NK_SocketDir_Output);
 		const NkNodeId sortie = g.AddNode(NK_NODE_GROUP_OUT, "Sortie");
-		g.AddSocket(sortie, "c", couleur, NkSocketDir::Input);
+		g.AddSocket(sortie, "c", couleur, NkSocketDir::NK_SocketDir_Input);
 		g.Connect(entree, "c", eclaircir, "c");
 		g.Connect(eclaircir, "c", sortie, "c");
 	}
@@ -37,15 +37,15 @@ int main() {
 	// [extrait:instance]
 	// L'instance reçoit ses sockets de la frontière du groupe : l'entrée « c » et la sortie « c ».
 	NkNodeId instance = NK_NODE_INVALID;
-	const NkGroupError pose = NkPoseInstance(doc, principal, "eclaircir", &instance);
+	const NkGroupError pose = NkPlaceInstance(doc, principal, "eclaircir", &instance);
 	NkPrintln("pose de l'instance : {}", NkGroupErrorName(pose));
 	{
 		NkNodeGraph &g = doc.GraphAt(principal);
 		const NkTypeId couleur = g.FindType("rendu::couleur");
 		const NkNodeId source = g.AddNode("rendu.image", "Image");
-		g.AddSocket(source, "c", couleur, NkSocketDir::Output);
+		g.AddSocket(source, "c", couleur, NkSocketDir::NK_SocketDir_Output);
 		const NkNodeId ecran = g.AddNode("rendu.sortie", "Ecran");
-		g.AddSocket(ecran, "c", couleur, NkSocketDir::Input);
+		g.AddSocket(ecran, "c", couleur, NkSocketDir::NK_SocketDir_Input);
 		NkPrintln("Image -> instance : {}", NkLinkErrorName(g.Connect(source, "c", instance, "c")));
 		NkPrintln("instance -> Ecran : {}", NkLinkErrorName(g.Connect(instance, "c", ecran, "c")));
 	}
@@ -69,7 +69,7 @@ int main() {
 	// [extrait:boucle]
 	// Poser « principal » à l'intérieur de « eclaircir » ferait une boucle : refusée tout de suite, sans rien poser.
 	const uint32 avant = doc.GraphAt(groupe).NodeCount();
-	NkPrintln("boucle : {}, noeuds du groupe avant {} apres {}", NkGroupErrorName(NkPoseInstance(doc, groupe, "principal")),
+	NkPrintln("boucle : {}, noeuds du groupe avant {} apres {}", NkGroupErrorName(NkPlaceInstance(doc, groupe, "principal")),
 			  avant, doc.GraphAt(groupe).NodeCount());
 	// [/extrait]
 

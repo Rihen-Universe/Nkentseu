@@ -28,15 +28,15 @@ int main() {
 	// [extrait:noeuds]
 	// Un noeud a un type (une clé), un libellé, et des sockets nommées.
 	const NkNodeId valeur = g.AddNode("math.constante", "Valeur");
-	g.AddSocket(valeur, "sortie", reel, NkSocketDir::Output);
-	g.AddSocket(valeur, "retour", couleur, NkSocketDir::Input);
+	g.AddSocket(valeur, "sortie", reel, NkSocketDir::NK_SocketDir_Output);
+	g.AddSocket(valeur, "retour", couleur, NkSocketDir::NK_SocketDir_Input);
 	const NkNodeId teinte = g.AddNode("rendu.teinte", "Teinte");
-	g.AddSocket(teinte, "entree", couleur, NkSocketDir::Input);
-	g.AddSocket(teinte, "sortie", couleur, NkSocketDir::Output);
+	g.AddSocket(teinte, "entree", couleur, NkSocketDir::NK_SocketDir_Input);
+	g.AddSocket(teinte, "sortie", couleur, NkSocketDir::NK_SocketDir_Output);
 	const NkNodeId ecran = g.AddNode("rendu.sortie", "Ecran");
-	g.AddSocket(ecran, "couleur", couleur, NkSocketDir::Input);
+	g.AddSocket(ecran, "couleur", couleur, NkSocketDir::NK_SocketDir_Input);
 	const NkNodeId titre = g.AddNode("texte.constant", "Titre");
-	g.AddSocket(titre, "sortie", texte, NkSocketDir::Output);
+	g.AddSocket(titre, "sortie", texte, NkSocketDir::NK_SocketDir_Output);
 	g.SetProp(valeur, "valeur", NkValueReal(reel, 0.5f));
 	NkPrintln("noeuds : {}, proprietes de Valeur : {}", g.NodeCount(), g.PropCount(valeur));
 	// [/extrait]
@@ -61,13 +61,13 @@ int main() {
 
 	// [extrait:validation]
 	// Une valeur par défaut du mauvais type est ACCEPTÉE à la pose, puis signalée par la validation.
-	g.SetSocketDefault(ecran, "couleur", NkSocketDir::Input, NkValueText(texte, "rouge"));
+	g.SetSocketDefault(ecran, "couleur", NkSocketDir::NK_SocketDir_Input, NkValueText(texte, "rouge"));
 	NkVector<NkGraphDiag> diags;
 	const uint32 problemes = g.Validate(diags);
 	NkPrintln("problemes : {}", problemes);
 	for (uint32 i = 0; i < (uint32)diags.Size(); ++i)
 		NkPrintln("  {} (noeud {})", NkGraphIssueName(diags[i].issue), diags[i].node);
-	g.SetSocketDefault(ecran, "couleur", NkSocketDir::Input, NkValueReal(couleur, 1.f));
+	g.SetSocketDefault(ecran, "couleur", NkSocketDir::NK_SocketDir_Input, NkValueReal(couleur, 1.f));
 	NkPrintln("apres correction : {}", g.Validate(diags));
 	// [/extrait]
 

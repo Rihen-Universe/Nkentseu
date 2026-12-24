@@ -46,7 +46,7 @@
 // 1. L'ORDRE DES LIGNES `sock` N'A PLUS DE SENS. Un fichier dont les prises
 //    sont reordonnees charge A L'IDENTIQUE. Temoin : `fichier/ordre-des-sock`.
 // 2. UN NOM ABSENT EST REFUSE EN SE NOMMANT. `Deserialize` rend `false` et
-//    remplit `outErreur` avec le nom demande et le noeud. Jamais de repli sur
+//    remplit `outError` avec le nom demande et le noeud. Jamais de repli sur
 //    une prise voisine : ce serait « rien » charge comme « la prise 0 ».
 // 3. LA VERSION 1 SE LIT ENCORE, par les index, sans conversion. La migration
 //    est EXERCEE — neuf fichiers ecrits a la main dans NkMatGraphCheck sont en
@@ -84,10 +84,10 @@ namespace nkentseu {
 			// largeur variable rendrait deux fichiers identiques differents a
 			// l'oeil selon la valeur.
 			inline void PutU64Hex(NkString &s, uint64 v) {
-				const char *chiffres = "0123456789abcdef";
+				const char *digits = "0123456789abcdef";
 				char b[17];
 				for (int32 i = 15; i >= 0; --i) {
-					b[i] = chiffres[v & 0xF];
+					b[i] = digits[v & 0xF];
 					v >>= 4;
 				}
 				b[16] = 0;
@@ -282,7 +282,7 @@ namespace nkentseu {
 					continue; // feuille : rien de plus a ecrire
 				// `typec` porte le GENRE, l'EMPREINTE et le NOMBRE de membres ; les
 				// `typem` qui suivent portent les membres DANS L'ORDRE. L'ordre est
-				// du sens, pas de la mise en forme : voir EmpreinteDeStructure.
+				// du sens, pas de la mise en forme : voir FingerprintOfStructure.
 				out.Append("typec ");
 				detail::PutU32(out, i);
 				out.Append(' ');
@@ -383,7 +383,7 @@ namespace nkentseu {
 					const NkSocket &s = n.sockets[k];
 					out.Append("sock ");
 					detail::PutU32(out, n.id);
-					out.Append(s.dir == NkSocketDir::Output ? " 1 " : " 0 ");
+					out.Append(s.dir == NkSocketDir::NK_SocketDir_Output ? " 1 " : " 0 ");
 					detail::PutU32(out, s.type);
 					out.Append(' ');
 					out.Append(s.name);
@@ -397,10 +397,10 @@ namespace nkentseu {
 					// La prise se designe par son NOM et son SENS, jamais par son rang :
 					// c'est la regle du format depuis la version 2, et elle vaut aussi
 					// pour ce qui QUALIFIE une prise, pas seulement pour ce qui la vise.
-					if (s.family != NkSocketFamily::Data) {
+					if (s.family != NkSocketFamily::NK_SocketFamily_Data) {
 						out.Append("sockf ");
 						detail::PutU32(out, n.id);
-						out.Append(s.dir == NkSocketDir::Output ? " 1 " : " 0 ");
+						out.Append(s.dir == NkSocketDir::NK_SocketDir_Output ? " 1 " : " 0 ");
 						detail::PutU32(out, (uint32)s.family);
 						out.Append(' ');
 						out.Append(s.name);
@@ -415,7 +415,7 @@ namespace nkentseu {
 					if (s.defaultValue.IsSet()) {
 						out.Append("def ");
 						detail::PutU32(out, n.id);
-						out.Append(s.dir == NkSocketDir::Output ? " 1 " : " 0 ");
+						out.Append(s.dir == NkSocketDir::NK_SocketDir_Output ? " 1 " : " 0 ");
 						out.Append(s.name);
 						out.Append(' ');
 						detail::PutValue(out, s.defaultValue);
@@ -481,12 +481,12 @@ namespace nkentseu {
 		}
 
 		// ── LECTURE ─────────────────────────────────────────────────────────────
-		inline bool NkNodeGraph::Deserialize(const char *text, NkString *outErreur) {
-			if (outErreur)
-				*outErreur = NkString("");
-			auto refuse = [&](const NkString &quoi) {
-				if (outErreur)
-					*outErreur = quoi;
+		inline bool NkNodeGraph::Deserialize(const char *text, NkString *outError) {
+			if (outError)
+				*outError = NkString("");
+			auto rejected = [&](const NkString &quoi) {
+				if (outError)
+					*outError = quoi;
 				// ⚠️ ON VIDE. Un graphe a moitie charge est la pire des reponses :
 				// il porte des noeuds justes et des liens faux, et l'appelant qui
 				// ignore le `false` compile un materiau qui a l'air complet.
@@ -494,32 +494,32 @@ namespace nkentseu {
 				return false;
 			};
 			if (!text)
-				return refuse(NkString("texte absent"));
+				return rejected(NkString("texte absent"));
 			Clear();
 			if (!detail::LineIs(text, "nkgraph"))
-				return refuse(NkString("ce n'est pas un fichier .nkgraph (premiere ligne)"));
+				return rejected(NkString("ce n'est pas un fichier .nkgraph (premiere ligne)"));
 
 			// ── LA VERSION, LUE AVANT TOUT LE RESTE ──────────────────────────
 			// Elle decide comment `lien` et `def` designent leur prise : par
 			// INDEX en version 1, par NOM a partir de la 2. Une version qu'on ne
 			// reconnait pas est REFUSEE en se nommant — lire un fichier futur
 			// « au mieux » produirait un graphe plausible et faux.
-			uint32 versionFichier = 0;
+			uint32 versionFile = 0;
 			{
 				const char *pv = text;
 				NkString kwv;
 				detail::TokenStr(pv, kwv);
-				versionFichier = detail::TokenU32(pv);
+				versionFile = detail::TokenU32(pv);
 			}
-			if (versionFichier < 1 || versionFichier > NK_NKGRAPH_VERSION) {
+			if (versionFile < 1 || versionFile > NK_NKGRAPH_VERSION) {
 				NkString q("version de .nkgraph non prise en charge : ");
-				detail::PutU32(q, versionFichier);
+				detail::PutU32(q, versionFile);
 				q.Append(" (cette construction lit 1 a ");
 				detail::PutU32(q, NK_NKGRAPH_VERSION);
 				q.Append(")");
-				return refuse(q);
+				return rejected(q);
 			}
-			const bool parNom = versionFichier >= 2;
+			const bool byName = versionFile >= 2;
 
 			// ═══════════════════════════════════════════════════════════════
 			// 🔴 DEUX PASSES, ET C'EST LA MESURE QUI L'A IMPOSE
@@ -549,19 +549,19 @@ namespace nkentseu {
 			// exactement la dependance a l'ORDRE qu'on a retiree du format en
 			// version 2 puis des `def` en version 3. On ne la reintroduit pas par
 			// la porte de derriere.
-			for (uint32 passe = 0; passe < 3; ++passe) {
-			const bool matiere = (passe == 0);
-			const bool qualif = (passe == 2);
+			for (uint32 pass = 0; pass < 3; ++pass) {
+			const bool material = (pass == 0);
+			const bool qualif = (pass == 2);
 			for (const char *line = text; *line; line = detail::NextLine(line)) {
 				const char *p = line;
 				NkString kw;
 				detail::TokenStr(p, kw);
 
-				const bool estQualif = detail::GraphStrEq(kw, "lienp") || detail::GraphStrEq(kw, "liensg");
-				const bool estReference = detail::GraphStrEq(kw, "def") || detail::GraphStrEq(kw, "lien");
-				if (qualif != estQualif)
+				const bool isQualif = detail::GraphStrEq(kw, "lienp") || detail::GraphStrEq(kw, "liensg");
+				const bool isReference = detail::GraphStrEq(kw, "def") || detail::GraphStrEq(kw, "lien");
+				if (qualif != isQualif)
 					continue;
-				if (!qualif && (matiere == estReference))
+				if (!qualif && (material == isReference))
 					continue;
 
 				if (detail::GraphStrEq(kw, "compteurs")) {
@@ -582,15 +582,15 @@ namespace nkentseu {
 					// La DEFINITION d'un type composite. Elle suit toujours la ligne
 					// `type` qui a cree le nom, donc l'entree existe deja.
 					const uint32 tid = detail::TokenU32(p);
-					const uint32 genre = detail::TokenU32(p);
+					const uint32 category = detail::TokenU32(p);
 					const uint64 emp = detail::TokenU64Hex(p);
 					const uint32 nbm = detail::TokenU32(p);
 					while ((uint32)mTypeDefs.Size() <= tid)
 						mTypeDefs.PushBack(TypeDef());
 					TypeDef &d = mTypeDefs[tid];
-					d.kind = (NkTypeKind)genre;
-					d.empreinte = emp;
-					d.aEmpreinte = true;
+					d.kind = (NkTypeKind)category;
+					d.fingerprint = emp;
+					d.aFingerprint = true;
 					d.members.Clear();
 					(void)nbm; // les `typem` qui suivent font foi ; le compte est un controle
 				} else if (detail::GraphStrEq(kw, "typem")) {
@@ -621,37 +621,37 @@ namespace nkentseu {
 					n.alive = true;
 					mNodes.PushBack(n);
 				} else if (detail::GraphStrEq(kw, "sousgraphe")) {
-					const uint32 nid = detail::TokenU32(p);
-					NkNode *n = Find(nid);
+					const uint32 nest = detail::TokenU32(p);
+					NkNode *n = Find(nest);
 					if (n)
 						detail::RestOfLine(p, n->subgraph);
 				} else if (detail::GraphStrEq(kw, "sock")) {
-					const uint32 nid = detail::TokenU32(p);
+					const uint32 nest = detail::TokenU32(p);
 					const uint32 dir = detail::TokenU32(p);
 					NkSocket s;
 					s.type = detail::TokenU32(p);
-					s.dir = dir ? NkSocketDir::Output : NkSocketDir::Input;
+					s.dir = dir ? NkSocketDir::NK_SocketDir_Output : NkSocketDir::NK_SocketDir_Input;
 					detail::RestOfLine(p, s.name);
-					NkNode *n = Find(nid);
+					NkNode *n = Find(nest);
 					if (n)
 						n->sockets.PushBack(s);
 				} else if (detail::GraphStrEq(kw, "liensg")) {
 					const uint32 lid = detail::TokenU32(p);
-					NkString nom;
-					detail::RestOfLine(p, nom);
-					NkLink *l = TrouveLien(lid);
+					NkString parsedName;
+					detail::RestOfLine(p, parsedName);
+					NkLink *l = FindLink(lid);
 					if (l)
-						l->subgraph = nom;
+						l->subgraph = parsedName;
 				} else if (detail::GraphStrEq(kw, "lienp")) {
 					const uint32 lid = detail::TokenU32(p);
-					NkString nom;
-					detail::TokenStr(p, nom);
+					NkString parsedName;
+					detail::TokenStr(p, parsedName);
 					NkGraphValue v;
 					detail::TakeValue(p, v);
-					NkLink *l = TrouveLien(lid);
-					if (l && nom.Size() > 0) {
+					NkLink *l = FindLink(lid);
+					if (l && parsedName.Size() > 0) {
 						NkGraphProp pr;
-						pr.name = nom;
+						pr.name = parsedName;
 						pr.value = v;
 						l->props.PushBack(pr);
 					}
@@ -659,25 +659,25 @@ namespace nkentseu {
 					// La FAMILLE d'une prise deja creee par sa ligne `sock`. Lue en
 					// passe MATIERE : les liens, en passe 2, en dependent pour leur
 					// arite.
-					const uint32 nid = detail::TokenU32(p);
+					const uint32 nest = detail::TokenU32(p);
 					const uint32 dir = detail::TokenU32(p);
 					const uint32 fam = detail::TokenU32(p);
-					NkString nom;
-					detail::RestOfLine(p, nom);
-					NkNode *n = Find(nid);
+					NkString parsedName;
+					detail::RestOfLine(p, parsedName);
+					NkNode *n = Find(nest);
 					if (n) {
 						const int32 idx =
-							n->FindSocket(nom.CStr(), dir ? NkSocketDir::Output : NkSocketDir::Input);
+							n->FindSocket(parsedName.CStr(), dir ? NkSocketDir::NK_SocketDir_Output : NkSocketDir::NK_SocketDir_Input);
 						if (idx >= 0)
 							n->sockets[(uint32)idx].family = (NkSocketFamily)fam;
 					}
 				} else if (detail::GraphStrEq(kw, "prop")) {
-					const uint32 nid = detail::TokenU32(p);
+					const uint32 nest = detail::TokenU32(p);
 					NkString name;
 					detail::TokenStr(p, name);
 					NkGraphValue v;
 					detail::TakeValue(p, v);
-					NkNode *n = Find(nid);
+					NkNode *n = Find(nest);
 					if (n && name.Size() > 0) {
 						NkGraphProp pr;
 						pr.name = name;
@@ -685,22 +685,22 @@ namespace nkentseu {
 						n->props.PushBack(pr);
 					}
 				} else if (detail::GraphStrEq(kw, "def")) {
-					const uint32 nid = detail::TokenU32(p);
+					const uint32 nest = detail::TokenU32(p);
 					int32 sidx = -1;
-					NkString nomPrise;
-					if (parNom) {
+					NkString nameSocket;
+					if (byName) {
 						const uint32 dir = detail::TokenU32(p);
-						detail::TokenStr(p, nomPrise);
-						NkNode *nn = Find(nid);
+						detail::TokenStr(p, nameSocket);
+						NkNode *nn = Find(nest);
 						if (nn)
-							sidx = nn->FindSocket(nomPrise.CStr(),
-												  dir ? NkSocketDir::Output : NkSocketDir::Input);
+							sidx = nn->FindSocket(nameSocket.CStr(),
+												  dir ? NkSocketDir::NK_SocketDir_Output : NkSocketDir::NK_SocketDir_Input);
 					} else {
 						sidx = (int32)detail::TokenU32(p);
 					}
 					NkGraphValue v;
 					detail::TakeValue(p, v);
-					NkNode *n = Find(nid);
+					NkNode *n = Find(nest);
 					// HORS BORNES : ON LAISSE TOMBER, ON NE RABAT PAS. Rabattre l'index sur
 					// la derniere prise — ou sur zero — poserait la valeur sur une prise QUI
 					// N'EST PAS LA SIENNE : le graphe paraitrait sain et calculerait autre
@@ -710,36 +710,36 @@ namespace nkentseu {
 					// La difference tient a ce que chacun signifie : un index hors
 					// bornes est un fichier d'une autre epoque, un NOM absent est un
 					// fichier qui ment sur ce qu'il contient.
-					if (parNom && sidx < 0) {
+					if (byName && sidx < 0) {
 						NkString q("valeur par defaut sur une prise inconnue « ");
-						q.Append(nomPrise);
+						q.Append(nameSocket);
 						q.Append(" » du noeud ");
-						detail::PutU32(q, nid);
-						return refuse(q);
+						detail::PutU32(q, nest);
+						return rejected(q);
 					}
 					if (n && sidx >= 0 && sidx < (int32)n->sockets.Size())
 						n->sockets[(uint32)sidx].defaultValue = v;
 				} else if (detail::GraphStrEq(kw, "lien")) {
 					NkLink l;
 					l.id = detail::TokenU32(p);
-					if (parNom) {
+					if (byName) {
 						// ⚠️ LA RESOLUTION SE FAIT ICI, UNE SEULE FOIS. Le nom est la
 						// cle SUR DISQUE ; en memoire `NkLink` garde son index, parce
 						// qu'un graphe s'evalue a chaque image et qu'un fichier ne se
 						// lit qu'une fois. Payer une recherche par nom a chaque
 						// evaluation echangerait un defaut rare contre un cout
 						// permanent.
-						NkString nomDe, nomVers;
+						NkString nameOf, nameTo;
 						l.fromNode = detail::TokenU32(p);
-						detail::TokenStr(p, nomDe);
+						detail::TokenStr(p, nameOf);
 						l.toNode = detail::TokenU32(p);
-						detail::TokenStr(p, nomVers);
+						detail::TokenStr(p, nameTo);
 						const NkNode *nde = Find(l.fromNode);
 						const NkNode *nvers = Find(l.toNode);
 						// Le sens n'est pas ecrit parce qu'il n'a qu'une forme
 						// possible : `de` est une SORTIE, `vers` une ENTREE.
-						l.fromSocket = nde ? nde->FindSocket(nomDe.CStr(), NkSocketDir::Output) : -1;
-						l.toSocket = nvers ? nvers->FindSocket(nomVers.CStr(), NkSocketDir::Input) : -1;
+						l.fromSocket = nde ? nde->FindSocket(nameOf.CStr(), NkSocketDir::NK_SocketDir_Output) : -1;
+						l.toSocket = nvers ? nvers->FindSocket(nameTo.CStr(), NkSocketDir::NK_SocketDir_Input) : -1;
 						// 🔴 REFUS NOMME. Rabattre sur la prise 0, ou laisser tomber le
 						// lien, rendrait un graphe qui CHARGE et qui calcule autre
 						// chose — precisement le defaut que la version 2 elimine.
@@ -749,7 +749,7 @@ namespace nkentseu {
 							q.Append(" : prise introuvable — ");
 							if (l.fromSocket < 0) {
 								q.Append("sortie « ");
-								q.Append(nomDe);
+								q.Append(nameOf);
 								q.Append(" » du noeud ");
 								detail::PutU32(q, l.fromNode);
 							}
@@ -757,11 +757,11 @@ namespace nkentseu {
 								q.Append(" ; ");
 							if (l.toSocket < 0) {
 								q.Append("entree « ");
-								q.Append(nomVers);
+								q.Append(nameTo);
 								q.Append(" » du noeud ");
 								detail::PutU32(q, l.toNode);
 							}
-							return refuse(q);
+							return rejected(q);
 						}
 					} else {
 						// ── VERSION 1 : LA MIGRATION ─────────────────────────

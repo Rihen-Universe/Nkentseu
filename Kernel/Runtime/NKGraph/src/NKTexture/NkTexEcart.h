@@ -1,7 +1,7 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexEcart.h
+// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexDiff.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // UN CANEVAS MODIFIE SA COPIE DU GRAPHE ; LE DOCUMENT, LUI, NE SE MODIFIE QUE PAR COMMANDES
@@ -11,7 +11,7 @@
 //      graph::NkNodeGraph copie = doc.Graphe();     // ce que la toile edite
 //      ... NkCanevasNoeuds(..., copie, etat, ...);
 //      if (etat.modifie) {
-//          NkTexJouerEcart(doc, copie, rendu);       // UN cran d'annulation
+//          NkTexApplyDiff(doc, copie, rendu);       // UN cran d'annulation
 //          copie = doc.Graphe();                     // la copie redevient celle du document
 //      }
 
@@ -29,7 +29,7 @@ namespace nkentseu {
 		 *       nom est pris, en recoit un.
 		 * @ingroup NKTexture
 		 */
-		void NkTexEcart(const NkTexDocument &doc, const graph::NkNodeGraph &copie, NkVector<NkString> &commandes);
+		void NkTexDiff(const NkTexDocument &doc, const graph::NkNodeGraph &copy, NkVector<NkString> &commands);
 
 		/**
 		 * @brief Joue en UN lot (un seul cran d'annulation) les commandes qui menent du document a `copy`.
@@ -39,14 +39,14 @@ namespace nkentseu {
 		 * @return Faux si rien n'a change, ou si une commande est refusee : le document est alors celui d'avant.
 		 * @ingroup NKTexture
 		 */
-		bool NkTexJouerEcart(NkTexDocument &doc, const graph::NkNodeGraph &copie, NkString &rendu);
+		bool NkTexApplyDiff(NkTexDocument &doc, const graph::NkNodeGraph &copy, NkString &render);
 
 		/**
 		 * @brief CONTRE-EPREUVE des bancs : les fils coupes ne sont plus ecrits.
 		 * @param active Vrai pour casser volontairement l'ecart, faux pour le comportement normal.
 		 * @ingroup NKTexture
 		 */
-		void NkTexMutationEcart(bool actif);
+		void NkTexMutationDiff(bool active);
 
 	} // namespace textures
 } // namespace nkentseu

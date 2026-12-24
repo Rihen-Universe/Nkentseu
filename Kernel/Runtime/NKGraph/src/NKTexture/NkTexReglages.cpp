@@ -17,90 +17,90 @@ namespace nkentseu {
 		using graph::NkNodeId;
 
 		namespace {
-			bool sSourdes = false;
+			bool sDeaf = false;
 
-			bool Dans(const char *nom, const char *const *liste, usize n) {
+			bool In(const char *name, const char *const *list, usize n) {
 				for (usize i = 0; i < n; ++i)
-					if (NkString(nom) == NkString(liste[i]))
+					if (NkString(name) == NkString(list[i]))
 						return true;
 				return false;
 			}
-			template <usize N> bool Dans(const char *nom, const char *const (&liste)[N]) {
-				return Dans(nom, liste, N);
+			template <usize N> bool In(const char *name, const char *const (&list)[N]) {
+				return In(name, list, N);
 			}
-			bool FinitPar(const char *s, const char *fin) {
-				const NkString a(s), b(fin);
+			bool EndsBy(const char *s, const char *end) {
+				const NkString a(s), b(end);
 				return a.Size() >= b.Size() && NkString(s + (a.Size() - b.Size())) == b;
 			}
 			/// Les morceaux « a; b; c » de la propriete `cle` d'un noeud, sans blancs autour.
-			void Morceaux(const graph::NkNodeGraph &g, NkNodeId n, const char *cle, NkVector<NkString> &out) {
+			void Pieces(const graph::NkNodeGraph &g, NkNodeId n, const char *key, NkVector<NkString> &out) {
 				out.Clear();
-				const NkGraphValue *v = g.FindProp(n, cle);
+				const NkGraphValue *v = g.FindProp(n, key);
 				if (!v)
 					return;
-				NkString un;
+				NkString one;
 				for (const char *c = v->text.CStr();; ++c) {
 					if (*c && *c != ';') {
-						if (*c != ' ' || !un.Empty())
-							un.Append(*c);
+						if (*c != ' ' || !one.Empty())
+							one.Append(*c);
 						continue;
 					}
-					if (!un.Empty())
-						out.PushBack(un);
-					un = NkString();
+					if (!one.Empty())
+						out.PushBack(one);
+					one = NkString();
 					if (!*c)
 						break;
 				}
 			}
 			/// Le premier mot de `s` ; `reste` : ce qui suit.
-			NkString Tete(const NkString &s, NkString &reste) {
+			NkString Head(const NkString &s, NkString &rest) {
 				NkString t;
 				const char *c = s.CStr();
 				for (; *c && *c != ' '; ++c)
 					t.Append(*c);
-				reste = NkString(*c ? c + 1 : c);
+				rest = NkString(*c ? c + 1 : c);
 				return t;
 			}
 		} // namespace
 
-		void NkTexMutationPrises(bool actif) {
-			sSourdes = actif;
+		void NkTexMutationSockets(bool active) {
+			sDeaf = active;
 		}
-		bool NkTexPrisesSourdes() {
-			return sSourdes;
-		}
-
-		bool NkTexEstNombre(const NkTexReglage &r) {
-			return !r.calque && (r.genre == NkTexGenre::NK_REEL || r.genre == NkTexGenre::NK_ENTIER);
+		bool NkTexDeafSockets() {
+			return sDeaf;
 		}
 
-		NkTexFamille NkTexFamilleDe(const NkTexReglage &r) {
-			static const char *const kHasard[] = {"graine", "desordre", "irregulier", "presence", "hasard", "usure", "inegal", "dechire"};
-			static const char *const kCouleur[] = {"saturation", "lumiere", "lissage", "opacite", "mode", "teinte", "contraste"};
-			if (r.genre == NkTexGenre::NK_COULEUR || r.genre == NkTexGenre::NK_RAMPE || Dans(r.nom, kCouleur))
-				return NkTexFamille::NK_COULEUR;
-			return Dans(r.nom, kHasard) || FinitPar(r.nom, "_alea") ? NkTexFamille::NK_HASARD : NkTexFamille::NK_FORME;
-		}
-		const char *NkTexFamilleNom(NkTexFamille f) {
-			return f == NkTexFamille::NK_HASARD ? "Hasard" : f == NkTexFamille::NK_COULEUR ? "Couleur" : "Forme";
+		bool NkTexIsNumber(const NkTexSetting &r) {
+			return !r.layer && (r.category == NkTexCategory::NK_TexCategory_Real || r.category == NkTexCategory::NK_TexCategory_Integer);
 		}
 
-		const char *NkTexUnite(const NkTexReglage &r) {
-			static const char *const kDegres[] = {"rotation", "angle", "rotation_alea", "teinte", "tourner", "direction", "eventail"};
-			static const char *const kTuile[] = {"joint", "adouci", "rayon", "force", "decaler_x", "decaler_y", "largeur", "epaisseur", "distance"};
-			if (!NkTexEstNombre(r))
+		NkTexFamily NkTexFamilyOf(const NkTexSetting &r) {
+			static const char *const kRandom[] = {"graine", "desordre", "irregulier", "presence", "hasard", "usure", "inegal", "dechire"};
+			static const char *const kColor[] = {"saturation", "lumiere", "lissage", "opacite", "mode", "teinte", "contraste"};
+			if (r.category == NkTexCategory::NK_TexCategory_Color || r.category == NkTexCategory::NK_TexCategory_Ramp || In(r.name, kColor))
+				return NkTexFamily::NK_TexFamily_Color;
+			return In(r.name, kRandom) || EndsBy(r.name, "_alea") ? NkTexFamily::NK_TexFamily_Random : NkTexFamily::NK_TexFamily_Shape;
+		}
+		const char *NkTexFamilyName(NkTexFamily f) {
+			return f == NkTexFamily::NK_TexFamily_Random ? "Hasard" : f == NkTexFamily::NK_TexFamily_Color ? "Couleur" : "Forme";
+		}
+
+		const char *NkTexUnit(const NkTexSetting &r) {
+			static const char *const kDegrees[] = {"rotation", "angle", "rotation_alea", "teinte", "tourner", "direction", "eventail"};
+			static const char *const kTile[] = {"joint", "adouci", "rayon", "force", "decaler_x", "decaler_y", "largeur", "epaisseur", "distance"};
+			if (!NkTexIsNumber(r))
 				return "";
-			if (Dans(r.nom, kDegres))
+			if (In(r.name, kDegrees))
 				return "°";
-			if (NkString(r.nom) == NkString("relief"))
+			if (NkString(r.name) == NkString("relief"))
 				return "mm";
-			return Dans(r.nom, kTuile) ? "tuile" : "";
+			return In(r.name, kTile) ? "tuile" : "";
 		}
 
-		NkString NkTexAffiche(const char *cle) {
+		NkString NkTexDisplay(const char *key) {
 			static const struct {
 					const char *cle, *vu;
-			} kVus[] = {{"a", "image 1"}, {"b", "image 2"}, {"cotes", "côtés"}, {"decalage", "décalage"},
+			} kSeen[] = {{"a", "image 1"}, {"b", "image 2"}, {"cotes", "côtés"}, {"decalage", "décalage"},
 						{"decalage_alea", "décalage au hasard"}, {"decaler_x", "décaler en x"}, {"decaler_y", "décaler en y"},
 						{"deformation", "déformation"}, {"densite", "densité"}, {"desordre", "désordre"}, {"echelle_x", "échelle x"},
 						{"echelle_y", "échelle y"}, {"entree", "entrée"}, {"identite", "identité"}, {"irregulier", "irrégulier"},
@@ -111,107 +111,107 @@ namespace nkentseu {
 						{"aretes", "arêtes"}, {"cretes", "crêtes"}, {"nettete", "netteté"}, {"eventail", "éventail"}, {"hauteur_alea", "hauteur au hasard"}, {"noeuds", "nœuds"}, {"regulier", "régulier"},
 					{"inegal", "inégal"}, {"lisere", "liseré"}, {"dome", "dôme"}, {"alterne", "alterné"}, {"tisse", "tissé"}, {"soude", "soudé"}, {"melange", "mélange"}, {"petales", "pétales"},
 					{"martele", "martelé"}, {"densite", "densité"}, {"dechire", "déchiré"}, {"croix", "croix"}, {"epaisseur", "épaisseur"}, {"position", "position"}, {"croisement", "croisement"}, {"difference", "différence"}, {"ecran", "écran"}, {"etoile", "étoile"}, {"lineaire", "linéaire"}};
-			for (const auto &q : kVus)
-				if (NkString(cle) == NkString(q.cle))
+			for (const auto &q : kSeen)
+				if (NkString(key) == NkString(q.cle))
 					return NkString(q.vu);
 			NkString r;
-			for (const char *c = cle; *c; ++c)
+			for (const char *c = key; *c; ++c)
 				r.Append(*c == '_' ? ' ' : *c);
 			return r;
 		}
 
-		uint32 NkTexPrincipaux(const NkTexNature &n, uint32 out[3]) {
+		uint32 NkTexMainOnes(const NkTexKind &n, uint32 out[3]) {
 			uint32 c = 0;
-			for (uint32 k = 0; k < n.nReglages && c < 3u; ++k)
-				if (!n.reglages[k].calque && n.reglages[k].genre != NkTexGenre::NK_TEXTE)
+			for (uint32 k = 0; k < n.nSettings && c < 3u; ++k)
+				if (!n.settings[k].layer && n.settings[k].category != NkTexCategory::NK_TexCategory_Text)
 					out[c++] = k;
 			return c;
 		}
-		uint32 NkTexReglagesVus(const NkTexNature &n) {
+		uint32 NkTexSeenSettings(const NkTexKind &n) {
 			uint32 c = 0;
-			for (uint32 k = 0; k < n.nReglages; ++k)
-				c += n.reglages[k].calque ? 0u : 1u;
+			for (uint32 k = 0; k < n.nSettings; ++k)
+				c += n.settings[k].layer ? 0u : 1u;
 			return c;
 		}
 
-		float32 NkTexPas(const NkTexReglage &r) {
-			const float32 l = r.maxi - r.mini;
-			if (r.genre == NkTexGenre::NK_ENTIER)
+		float32 NkTexStepSize(const NkTexSetting &r) {
+			const float32 l = r.maximum - r.minimum;
+			if (r.category == NkTexCategory::NK_TexCategory_Integer)
 				return 1.f;
 			return l <= 0.3f ? 0.001f : l <= 4.f ? 0.01f : l <= 70.f ? 0.1f : 1.f;
 		}
-		float32 NkTexBorner(const NkTexReglage &r, float32 v, float32 pas) {
-			if (pas > 0.f)
-				v = math::NkFloor(v / pas + 0.5f) * pas;
-			return v < r.mini ? r.mini : v > r.maxi ? r.maxi : v;
+		float32 NkTexClamp(const NkTexSetting &r, float32 v, float32 step) {
+			if (step > 0.f)
+				v = math::NkFloor(v / step + 0.5f) * step;
+			return v < r.minimum ? r.minimum : v > r.maximum ? r.maximum : v;
 		}
 
-		static float32 sImageNoeud = NK_TEX_NOEUD_IMAGES[0];
-		float32 NkTexImageNoeud() {
-			return sImageNoeud;
+		static float32 sImageNode = NK_TEX_NODE_IMAGES[0];
+		float32 NkTexImageNode() {
+			return sImageNode;
 		}
-		void NkTexPoserImageNoeud(float32 cote) {
-			sImageNoeud = cote;
+		void NkTexPlaceImageNode(float32 side) {
+			sImageNode = side;
 		}
-		float32 NkTexHauteurBloc(const NkTexNature &n, bool montres, bool tous) {
+		float32 NkTexBlockHeight(const NkTexKind &n, bool shown, bool all) {
 			uint32 k[3];
-			const uint32 c = NkTexPrincipaux(n, k);
-			uint32 vus = 0; // un texte s'ecrit dans le panneau, pas sur le noeud
-			for (uint32 i = 0; i < n.nReglages; ++i)
-				vus += !n.reglages[i].calque && n.reglages[i].genre != NkTexGenre::NK_TEXTE ? 1u : 0u;
-			if (!montres || !c)
-				return sImageNoeud;
-			return sImageNoeud + NK_TEX_NOEUD_REGLAGE * (float32)(tous ? vus : c) + (vus > c ? NK_TEX_NOEUD_SUITE : 0.f) + 2.f;
+			const uint32 c = NkTexMainOnes(n, k);
+			uint32 seen = 0; // un texte s'ecrit dans le panneau, pas sur le noeud
+			for (uint32 i = 0; i < n.nSettings; ++i)
+				seen += !n.settings[i].layer && n.settings[i].category != NkTexCategory::NK_TexCategory_Text ? 1u : 0u;
+			if (!shown || !c)
+				return sImageNode;
+			return sImageNode + NK_TEX_NODE_SETTING * (float32)(all ? seen : c) + (seen > c ? NK_TEX_NODE_REST : 0.f) + 2.f;
 		}
-		float32 NkTexHauteurNoeud(const NkTexNature &n) {
-			return NK_TEX_NOEUD_ENTETE + 8.f + NK_TEX_NOEUD_RANGEE * (float32)(n.nEntrees + n.nSorties) + NkTexHauteurBloc(n, true, false) + 12.f;
+		float32 NkTexNodeHeight(const NkTexKind &n) {
+			return NK_TEX_NODE_HEADER + 8.f + NK_TEX_NODE_ROW * (float32)(n.nInputs + n.nOutputs) + NkTexBlockHeight(n, true, false) + 12.f;
 		}
 
-		void NkTexLirePrises(const graph::NkNodeGraph &g, NkNodeId n, NkVector<NkTexPriseImage> &out) {
+		void NkTexReadSockets(const graph::NkNodeGraph &g, NkNodeId n, NkVector<NkTexSocketImage> &out) {
 			out.Clear();
 			NkVector<NkString> m;
-			Morceaux(g, n, NK_TP_PRISES, m);
+			Pieces(g, n, NK_TP_SOCKETS, m);
 			for (const NkString &s : m) {
-				NkTexPriseImage p;
+				NkTexSocketImage p;
 				NkString a, b;
-				p.reglage = Tete(s, a);
-				const NkString noir = Tete(a, b);
-				if (NkTexLireNombre(noir.CStr(), p.noir) && NkTexLireNombre(b.CStr(), p.blanc))
+				p.setting = Head(s, a);
+				const NkString black = Head(a, b);
+				if (NkTexReadNumber(black.CStr(), p.black) && NkTexReadNumber(b.CStr(), p.white))
 					out.PushBack(p);
 			}
 		}
-		NkString NkTexEcrirePrises(const NkVector<NkTexPriseImage> &p) {
+		NkString NkTexWriteSockets(const NkVector<NkTexSocketImage> &p) {
 			NkString s;
 			for (usize i = 0; i < p.Size(); ++i)
-				s = s + NkString(i ? "; " : "") + p[i].reglage + NkString(" ") + NkTexEcrireNombre(p[i].noir) + NkString(" ") + NkTexEcrireNombre(p[i].blanc);
+				s = s + NkString(i ? "; " : "") + p[i].setting + NkString(" ") + NkTexWriteNumber(p[i].black) + NkString(" ") + NkTexWriteNumber(p[i].white);
 			return s;
 		}
 
-		void NkTexPlageImage(const NkTexReglage &r, float32 v, float32 &noir, float32 &blanc) {
+		void NkTexImageRange(const NkTexSetting &r, float32 v, float32 &black, float32 &white) {
 			if (v > 0.f) { // de rien au double
-				noir = r.mini > 0.f ? r.mini : 0.f;
-				blanc = 2.f * v > r.maxi ? r.maxi : 2.f * v;
-			} else if (r.mini <= 0.f && r.maxi >= 1.f && r.maxi <= 4.f) {
-				noir = 0.f;
-				blanc = 1.f;
+				black = r.minimum > 0.f ? r.minimum : 0.f;
+				white = 2.f * v > r.maximum ? r.maximum : 2.f * v;
+			} else if (r.minimum <= 0.f && r.maximum >= 1.f && r.maximum <= 4.f) {
+				black = 0.f;
+				white = 1.f;
 			} else {
-				noir = r.mini;
-				blanc = r.maxi;
+				black = r.minimum;
+				white = r.maximum;
 			}
 		}
 
-		void NkTexLireExposes(const graph::NkNodeGraph &g, NkVector<NkTexExpose> &out) {
+		void NkTexReadExposed(const graph::NkNodeGraph &g, NkVector<NkTexExpose> &out) {
 			out.Clear();
 			NkVector<NkString> m;
 			for (uint32 i = 0; i < g.RawNodeCount(); ++i) {
 				const NkNode *n = g.RawNodeAt(i);
 				if (!n || !n->alive)
 					continue;
-				Morceaux(g, n->id, NK_TP_EXPOSES, m);
+				Pieces(g, n->id, NK_TP_EXPOSED, m);
 				for (const NkString &s : m) {
 					NkTexExpose e;
-					e.noeud = n->id;
-					e.reglage = Tete(s, e.nom);
+					e.node = n->id;
+					e.setting = Head(s, e.name);
 					out.PushBack(e);
 				}
 			}

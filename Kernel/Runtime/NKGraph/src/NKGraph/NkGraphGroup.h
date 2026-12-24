@@ -19,23 +19,23 @@ namespace nkentseu {
 	namespace graph {
 
 		/**
-		 * @brief La raison d'un refus de NkGrouper, NkDegrouper ou NkPoseInstance.
+		 * @brief La raison d'un refus de NkGroup, NkUngroup ou NkPlaceInstance.
 		 * @note Une raison plutot qu'un booleen, meme regle que NkLinkError : l'interface doit pouvoir DIRE
 		 *       pourquoi elle refuse.
 		 * @ingroup NKGraph
 		 */
 		enum class NkGroupError : uint8 {
-			Ok = 0,
-			EmptySelection, ///< rien a empaqueter
-			UnknownNode,	///< un identifiant de la selection n'est pas dans ce graphe
-			UnknownGraph,	///< l'index de graphe n'existe pas dans le document
-			NameTaken,		///< un graphe porte deja ce nom
-			NotAnInstance,	///< Degrouper appele sur un noeud qui n'en est pas une
-			UnknownSubgraph, ///< l'instance nomme un graphe absent
+			NK_GroupError_Ok = 0,
+			NK_GroupError_Empty_Selection, ///< rien a empaqueter
+			NK_GroupError_Unknown_Node,	///< un identifiant de la selection n'est pas dans ce graphe
+			NK_GroupError_Unknown_Graph,	///< l'index de graphe n'existe pas dans le document
+			NK_GroupError_Name_Taken,		///< un graphe porte deja ce nom
+			NK_GroupError_Not_An_Instance,	///< Degrouper appele sur un noeud qui n'en est pas une
+			NK_GroupError_Unknown_Subgraph, ///< l'instance nomme un graphe absent
 			/** @brief L'instance creerait une boucle de sous-graphes (A instancie B, B instancie A).
 			 *  @note Refusee A L'INSERTION (Rodolf, 2026-08-22) : a l'aplatissement, la borne de profondeur
 			 *        rendrait « trop-profond » et accuserait le mauvais coupable. */
-			Recursive,
+			NK_GroupError_Recursive,
 		};
 
 		/**
@@ -46,21 +46,21 @@ namespace nkentseu {
 		 */
 		inline const char *NkGroupErrorName(NkGroupError e) {
 			switch (e) {
-				case NkGroupError::Ok:
+				case NkGroupError::NK_GroupError_Ok:
 					return "ok";
-				case NkGroupError::EmptySelection:
+				case NkGroupError::NK_GroupError_Empty_Selection:
 					return "selection-vide";
-				case NkGroupError::UnknownNode:
+				case NkGroupError::NK_GroupError_Unknown_Node:
 					return "noeud-inconnu";
-				case NkGroupError::UnknownGraph:
+				case NkGroupError::NK_GroupError_Unknown_Graph:
 					return "graphe-inconnu";
-				case NkGroupError::NameTaken:
+				case NkGroupError::NK_GroupError_Name_Taken:
 					return "nom-deja-pris";
-				case NkGroupError::NotAnInstance:
+				case NkGroupError::NK_GroupError_Not_An_Instance:
 					return "pas-une-instance";
-				case NkGroupError::UnknownSubgraph:
+				case NkGroupError::NK_GroupError_Unknown_Subgraph:
 					return "sousgraphe-inconnu";
-				case NkGroupError::Recursive:
+				case NkGroupError::NK_GroupError_Recursive:
 					return "recursion-refusee";
 			}
 			return "?";
@@ -79,14 +79,14 @@ namespace nkentseu {
 			// noeud. Les trois derniers ne sont pas de la coquetterie : deux
 			// noeuds peuvent partager une position au pixel pres, et il faut
 			// quand meme que deux executions s'accordent.
-			struct GroupRang {
+			struct GroupRank {
 					float32 y = 0.f;
 					float32 x = 0.f;
 					int32 socket = 0;
 					NkNodeId node = NK_NODE_INVALID;
 			};
 
-			inline bool GroupRangAvant(const GroupRang &a, const GroupRang &b) {
+			inline bool GroupRankBefore(const GroupRank &a, const GroupRank &b) {
 				if (a.y != b.y)
 					return a.y < b.y;
 				if (a.x != b.x)
@@ -97,7 +97,7 @@ namespace nkentseu {
 			}
 
 			// Une prise de l'interface en construction.
-			struct GroupPrise {
+			struct GroupSocket {
 					// Le cote EXTERIEUR : pour une entree, la prise source hors
 					// de la selection ; pour une sortie, la prise source dans la
 					// selection. C'est LA CLE DE DEDUPLICATION (R9, pieges 1
@@ -107,10 +107,10 @@ namespace nkentseu {
 					int32 srcSocket = -1;
 					NkString name;	  ///< nom retenu, desambiguise
 					NkTypeId type = NK_TYPE_INVALID; ///< dans le registre du PARENT
-					GroupRang rang;
+					GroupRank rank;
 			};
 
-			inline bool GroupDansSelection(const NkNodeId *sel, uint32 n, NkNodeId id) {
+			inline bool GroupInSelection(const NkNodeId *sel, uint32 n, NkNodeId id) {
 				for (uint32 i = 0; i < n; ++i)
 					if (sel[i] == id)
 						return true;
@@ -119,7 +119,7 @@ namespace nkentseu {
 
 			// Cherche une prise deja retenue pour cette source. Rend son index,
 			// ou -1.
-			inline int32 GroupTrouvePrise(const NkVector<GroupPrise> &v, NkNodeId n, int32 s) {
+			inline int32 GroupFindSocket(const NkVector<GroupSocket> &v, NkNodeId n, int32 s) {
 				for (uint32 i = 0; i < (uint32)v.Size(); ++i)
 					if (v[i].srcNode == n && v[i].srcSocket == s)
 						return (int32)i;
@@ -129,18 +129,18 @@ namespace nkentseu {
 			// Le nom est celui de la prise INTERNE (R9, piege 4). Deux prises
 			// internes homonymes exigent une desambiguisation, et elle doit etre
 			// stable — elle l'est, parce qu'elle suit l'ordre deja fige.
-			inline NkString GroupNomUnique(const NkVector<GroupPrise> &deja, const NkString &voulu) {
-				bool libre = true;
-				for (uint32 i = 0; i < (uint32)deja.Size(); ++i)
-					if (deja[i].name == voulu) {
-						libre = false;
+			inline NkString GroupUniqueName(const NkVector<GroupSocket> &already, const NkString &wanted) {
+				bool free = true;
+				for (uint32 i = 0; i < (uint32)already.Size(); ++i)
+					if (already[i].name == wanted) {
+						free = false;
 						break;
 					}
-				if (libre)
-					return voulu;
+				if (free)
+					return wanted;
 				for (uint32 k = 2; k < 1000u; ++k) {
-					NkString essai = voulu;
-					essai.Append("_");
+					NkString trial = wanted;
+					trial.Append("_");
 					// pas de formateur ici : le coeur ne depend que de
 					// NkString/NkVector.
 					char buf[8];
@@ -153,28 +153,28 @@ namespace nkentseu {
 					for (uint32 i = 0; i < len; ++i)
 						buf[i] = tmp[len - 1 - i];
 					buf[len] = 0;
-					essai.Append(buf);
-					bool pris = false;
-					for (uint32 i = 0; i < (uint32)deja.Size(); ++i)
-						if (deja[i].name == essai) {
-							pris = true;
+					trial.Append(buf);
+					bool taken = false;
+					for (uint32 i = 0; i < (uint32)already.Size(); ++i)
+						if (already[i].name == trial) {
+							taken = true;
 							break;
 						}
-					if (!pris)
-						return essai;
+					if (!taken)
+						return trial;
 				}
-				return voulu;
+				return wanted;
 			}
 
-			inline void GroupTriPrises(NkVector<GroupPrise> &v) {
+			inline void GroupSortSockets(NkVector<GroupSocket> &v) {
 				for (uint32 i = 1; i < (uint32)v.Size(); ++i) {
-					GroupPrise cle = v[i];
+					GroupSocket key = v[i];
 					uint32 j = i;
-					while (j > 0 && GroupRangAvant(cle.rang, v[j - 1].rang)) {
+					while (j > 0 && GroupRankBefore(key.rank, v[j - 1].rank)) {
 						v[j] = v[j - 1];
 						--j;
 					}
-					v[j] = cle;
+					v[j] = key;
 				}
 			}
 
@@ -185,7 +185,7 @@ namespace nkentseu {
 			// ⚠️ Les IDENTIFIANTS ne sont pas garantis egaux — c'est voulu, et le
 			// controle d'interface de NkGraphDocument compare deja les NOMS pour
 			// cette raison exacte. On rend donc une table de correspondance.
-			inline void GroupCopieRegistre(const NkNodeGraph &src, NkNodeGraph &dst) {
+			inline void GroupCopyRegistry(const NkNodeGraph &src, NkNodeGraph &dst) {
 				for (NkTypeId t = 1;; ++t) {
 					const NkString *n = src.TypeName(t);
 					if (!n)
@@ -206,23 +206,23 @@ namespace nkentseu {
 			}
 
 			// Traduit un type d'un registre vers l'autre PAR SON NOM.
-			inline NkTypeId GroupTraduitType(const NkNodeGraph &src, const NkNodeGraph &dst, NkTypeId t) {
+			inline NkTypeId GroupTranslateType(const NkNodeGraph &src, const NkNodeGraph &dst, NkTypeId t) {
 				const NkString *n = src.TypeName(t);
 				return n ? dst.FindType(n->CStr()) : NK_TYPE_INVALID;
 			}
 
-			inline NkGraphValue GroupTraduitValeur(const NkNodeGraph &src, const NkNodeGraph &dst,
+			inline NkGraphValue GroupTranslateValue(const NkNodeGraph &src, const NkNodeGraph &dst,
 												   const NkGraphValue &v) {
 				NkGraphValue o = v;
 				if (v.IsSet())
-					o.type = GroupTraduitType(src, dst, v.type);
+					o.type = GroupTranslateType(src, dst, v.type);
 				return o;
 			}
 
 			// Recopie un noeud d'un graphe vers un autre : type, libelle,
 			// position, prises (avec leurs defauts) et proprietes. On ne recopie
 			// PAS l'identifiant — il appartient au graphe qui accueille.
-			inline NkNodeId GroupCopieNoeud(const NkNodeGraph &src, NkNodeGraph &dst, const NkNode &n) {
+			inline NkNodeId GroupCopyNode(const NkNodeGraph &src, NkNodeGraph &dst, const NkNode &n) {
 				const NkNodeId id = dst.AddNode(n.type.CStr(), n.label.CStr());
 				if (id == NK_NODE_INVALID)
 					return id;
@@ -233,28 +233,28 @@ namespace nkentseu {
 				}
 				for (uint32 i = 0; i < (uint32)n.sockets.Size(); ++i) {
 					const NkSocket &s = n.sockets[i];
-					dst.AddSocket(id, s.name.CStr(), GroupTraduitType(src, dst, s.type), s.dir);
+					dst.AddSocket(id, s.name.CStr(), GroupTranslateType(src, dst, s.type), s.dir);
 					if (s.defaultValue.IsSet())
-						dst.SetSocketDefault(id, s.name.CStr(), s.dir, GroupTraduitValeur(src, dst, s.defaultValue));
+						dst.SetSocketDefault(id, s.name.CStr(), s.dir, GroupTranslateValue(src, dst, s.defaultValue));
 				}
 				for (uint32 i = 0; i < (uint32)n.props.Size(); ++i)
-					dst.SetProp(id, n.props[i].name.CStr(), GroupTraduitValeur(src, dst, n.props[i].value));
+					dst.SetProp(id, n.props[i].name.CStr(), GroupTranslateValue(src, dst, n.props[i].value));
 				return id;
 			}
 
-			struct GroupCorresp {
-					NkNodeId avant = NK_NODE_INVALID;
-					NkNodeId apres = NK_NODE_INVALID;
+			struct GroupMatch {
+					NkNodeId before = NK_NODE_INVALID;
+					NkNodeId after = NK_NODE_INVALID;
 			};
 
-			inline NkNodeId GroupSuit(const NkVector<GroupCorresp> &m, NkNodeId a) {
+			inline NkNodeId GroupFollows(const NkVector<GroupMatch> &m, NkNodeId a) {
 				for (uint32 i = 0; i < (uint32)m.Size(); ++i)
-					if (m[i].avant == a)
-						return m[i].apres;
+					if (m[i].before == a)
+						return m[i].after;
 				return NK_NODE_INVALID;
 			}
 
-			inline const char *GroupNomPrise(const NkNode *n, int32 s) {
+			inline const char *GroupSocketName(const NkNode *n, int32 s) {
 				if (!n || s < 0 || s >= (int32)n->sockets.Size())
 					return nullptr;
 				return n->sockets[(uint32)s].name.CStr();

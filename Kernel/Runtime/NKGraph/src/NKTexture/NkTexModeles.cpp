@@ -14,7 +14,7 @@ namespace nkentseu {
 	namespace textures {
 
 		namespace {
-			const NkTexModele kModeles[] = {
+			const NkTexPreset kModels[] = {
 				{"bois", "Lames de bois", "parquet|planche|plancher|lame|chene|acajou|iroko|noyer|bardage|menuiserie|wood",
 				 "titre \"Lames de bois\"\n"
 				 "tuile 1\n"
@@ -1159,29 +1159,29 @@ namespace nkentseu {
 				 "regler sortie relief=0.25\n"},
 #include "NKTexture/NkTexModelesNeufs.inl"
 			};
-			constexpr uint32 kCount = (uint32)(sizeof(kModeles) / sizeof(kModeles[0]));
+			constexpr uint32 kCount = (uint32)(sizeof(kModels) / sizeof(kModels[0]));
 		} // namespace
 
-		uint32 NkTexModeleCount() {
+		uint32 NkTexPresetCount() {
 			return kCount;
 		}
-		const NkTexModele &NkTexModeleAt(uint32 i) {
-			return kModeles[i < kCount ? i : 0];
+		const NkTexPreset &NkTexPresetAt(uint32 i) {
+			return kModels[i < kCount ? i : 0];
 		}
-		const NkTexModele *NkTexTrouveModele(const char *cle) {
-			const NkString c = NkTexNormalise(cle);
+		const NkTexPreset *NkTexFindPreset(const char *key) {
+			const NkString c = NkTexNormalize(key);
 			for (uint32 i = 0; i < kCount; ++i) {
-				if (c == NkString(kModeles[i].cle))
-					return &kModeles[i];
-				NkString mot; // « parquet » mene au bois
-				for (const char *p = kModeles[i].motsCles;; ++p) {
+				if (c == NkString(kModels[i].key))
+					return &kModels[i];
+				NkString word; // « parquet » mene au bois
+				for (const char *p = kModels[i].wordsKeys;; ++p) {
 					if (*p && *p != '|') {
-						mot.Append(*p);
+						word.Append(*p);
 						continue;
 					}
-					if (mot == c)
-						return &kModeles[i];
-					mot = NkString();
+					if (word == c)
+						return &kModels[i];
+					word = NkString();
 					if (!*p)
 						break;
 				}

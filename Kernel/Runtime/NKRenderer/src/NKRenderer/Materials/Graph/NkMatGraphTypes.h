@@ -1118,25 +1118,25 @@ namespace nkentseu {
 				// d'avoir une reponse cote rendu — une prise qui existe et que
 				// personne n'honore est pire qu'une prise absente.
 				static const NkMatSocketDecl kPrincipled[] = {
-					{"base_color", NK_MT_COLOR, NkSocketDir::Input},
-					{"metallic", NK_MT_REAL, NkSocketDir::Input},
-					{"roughness", NK_MT_REAL, NkSocketDir::Input},
-					{"emission", NK_MT_COLOR, NkSocketDir::Input},
-					{"normal", NK_MT_VECTOR, NkSocketDir::Input},
-					{"bsdf", NK_MT_SHADER, NkSocketDir::Output},
+					{"base_color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input},
+					{"metallic", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input},
+					{"roughness", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input},
+					{"emission", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input},
+					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input},
+					{"bsdf", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Output},
 				};
 
 				static const NkMatSocketDecl kDiffuse[] = {
-					{"color", NK_MT_COLOR, NkSocketDir::Input},
-					{"roughness", NK_MT_REAL, NkSocketDir::Input},
-					{"normal", NK_MT_VECTOR, NkSocketDir::Input},
-					{"bsdf", NK_MT_SHADER, NkSocketDir::Output},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input},
+					{"roughness", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input},
+					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input},
+					{"bsdf", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Output},
 				};
 
 				static const NkMatSocketDecl kEmission[] = {
-					{"color", NK_MT_COLOR, NkSocketDir::Input},
-					{"strength", NK_MT_REAL, NkSocketDir::Input},
-					{"emission", NK_MT_SHADER, NkSocketDir::Output},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input},
+					{"strength", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input},
+					{"emission", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Output},
 				};
 
 				// Mix Shader : DEUX entrees shader et un facteur. Sur un
@@ -1145,26 +1145,26 @@ namespace nkentseu {
 				// Unity. La FORME du noeud est la meme ; seule son execution
 				// differe, et l'execution n'est pas l'affaire du graphe.
 				static const NkMatSocketDecl kMixShader[] = {
-					{"fac", NK_MT_REAL, NkSocketDir::Input},
-					{"shader1", NK_MT_SHADER, NkSocketDir::Input},
-					{"shader2", NK_MT_SHADER, NkSocketDir::Input},
-					{"shader", NK_MT_SHADER, NkSocketDir::Output},
+					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input},
+					{"shader1", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Input},
+					{"shader2", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Input},
+					{"shader", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Output},
 				};
 
 				// Material Output : le puits. AUCUNE sortie — c'est ce qui le rend
 				// reconnaissable sans un `if` sur son nom au moment du parcours.
 				static const NkMatSocketDecl kOutput[] = {
-					{"surface", NK_MT_SHADER, NkSocketDir::Input},
+					{"surface", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Input},
 				};
 
 				// `Value` : un reel constant. `RGB` : une couleur constante. Leur
 				// valeur vit dans une propriete de noeud, pas dans une prise : il
 				// n'y a rien a y brancher, c'est le point de depart d'une chaine.
 				static const NkMatSocketDecl kValue[] = {
-					{"value", NK_MT_REAL, NkSocketDir::Output, false},
+					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 				static const NkMatSocketDecl kRGB[] = {
-					{"color", NK_MT_COLOR, NkSocketDir::Output, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Image Texture : DEUX sorties. C'est le premier noeud du depot
@@ -1172,9 +1172,9 @@ namespace nkentseu {
 				// engendrees d'apres le NOM DE LA PRISE et non par un « val »
 				// unique — un noeud a deux sorties n'a pas « une » valeur.
 				static const NkMatSocketDecl kImageTexture[] = {
-					{"vector", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"color", NK_MT_COLOR, NkSocketDir::Output, false},
-					{"alpha", NK_MT_REAL, NkSocketDir::Output, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
+					{"alpha", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Texture Coordinate : les coordonnees disponibles sans calcul.
@@ -1183,7 +1183,7 @@ namespace nkentseu {
 				// fournit pas encore, et une prise qui rendrait zero serait
 				// exactement le repli plausible qu'on refuse partout ailleurs.
 				static const NkMatSocketDecl kTexCoord[] = {
-					{"uv", NK_MT_VECTOR, NkSocketDir::Output, false},
+					{"uv", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Mapping : deplace, tourne, met a l'echelle une coordonnee.
@@ -1191,67 +1191,67 @@ namespace nkentseu {
 				// tranche : elle demande une convention d'axes qu'il vaut mieux
 				// poser avec `Normal Map` et `Bump`, qui en dependent aussi.
 				static const NkMatSocketDecl kMapping[] = {
-					{"vector", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"location", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"scale", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"vector_out", NK_MT_VECTOR, NkSocketDir::Output, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"location", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"scale", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"vector_out", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Normal Map : decode une carte tangente. `strength` melange entre
 				// la normale geometrique et la normale decodee, comme Blender.
 				static const NkMatSocketDecl kNormalMap[] = {
-					{"color", NK_MT_COLOR, NkSocketDir::Input, false},
-					{"strength", NK_MT_REAL, NkSocketDir::Input, false},
-					{"normal", NK_MT_VECTOR, NkSocketDir::Output, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"strength", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Bump : derive une normale d'un CHAMP DE HAUTEUR par derivees
 				// d'ecran. `distance` est l'amplitude du relief en unites monde.
 				static const NkMatSocketDecl kBump[] = {
-					{"height", NK_MT_REAL, NkSocketDir::Input, false},
-					{"strength", NK_MT_REAL, NkSocketDir::Input, false},
-					{"distance", NK_MT_REAL, NkSocketDir::Input, false},
-					{"normal", NK_MT_VECTOR, NkSocketDir::Output, false},
+					{"height", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"strength", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"distance", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Separate XYZ : trois sorties reelles. Sans lui, aucun scalaire
 				// VARIABLE n'existe dans un graphe, et `Bump` ne pourrait etre
 				// mesure que sur son absence d'effet.
 				static const NkMatSocketDecl kSeparateXYZ[] = {
-					{"vector", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"x", NK_MT_REAL, NkSocketDir::Output, false},
-					{"y", NK_MT_REAL, NkSocketDir::Output, false},
-					{"z", NK_MT_REAL, NkSocketDir::Output, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"x", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
+					{"y", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
+					{"z", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// ── RANG 3 ────────────────────────────────────────────────────
 				// Map Range : recadre une valeur d une plage vers une autre.
 				static const NkMatSocketDecl kMapRange[] = {
-					{"value", NK_MT_REAL, NkSocketDir::Input, false},
-					{"from_min", NK_MT_REAL, NkSocketDir::Input, false},
-					{"from_max", NK_MT_REAL, NkSocketDir::Input, false},
-					{"to_min", NK_MT_REAL, NkSocketDir::Input, false},
-					{"to_max", NK_MT_REAL, NkSocketDir::Input, false},
-					{"result", NK_MT_REAL, NkSocketDir::Output, false},
+					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"from_min", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"from_max", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"to_min", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"to_max", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"result", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Clamp : borne une valeur. Trivial, et c est justement pour ca qu il
 				// existe -- l ecrire a la main demande deux `Math` imbriques.
 				static const NkMatSocketDecl kClamp[] = {
-					{"value", NK_MT_REAL, NkSocketDir::Input, false},
-					{"min", NK_MT_REAL, NkSocketDir::Input, false},
-					{"max", NK_MT_REAL, NkSocketDir::Input, false},
-					{"result", NK_MT_REAL, NkSocketDir::Output, false},
+					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"min", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"max", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"result", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Combine XYZ : le pendant de Separate XYZ. Sans lui, trois scalaires
 				// calcules separement ne peuvent JAMAIS redevenir un vecteur, et la
 				// moitie des montages de Blender sont impossibles.
 				static const NkMatSocketDecl kCombineXYZ[] = {
-					{"x", NK_MT_REAL, NkSocketDir::Input, false},
-					{"y", NK_MT_REAL, NkSocketDir::Input, false},
-					{"z", NK_MT_REAL, NkSocketDir::Input, false},
-					{"vector", NK_MT_VECTOR, NkSocketDir::Output, false},
+					{"x", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"y", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"z", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Float Curve : remodele une valeur en la faisant passer par une
@@ -1263,9 +1263,9 @@ namespace nkentseu {
 				// Blender des deux cotes, et les rendre differentes obligerait un
 				// futur import a traduire un nom sur deux.
 				static const NkMatSocketDecl kFloatCurve[] = {
-					{"fac", NK_MT_REAL, NkSocketDir::Input, false},
-					{"value", NK_MT_REAL, NkSocketDir::Input, false},
-					{"value", NK_MT_REAL, NkSocketDir::Output, false},
+					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// ⚠️ Vector Math a DEUX sorties, et ce n est pas un confort : trois de
@@ -1273,62 +1273,62 @@ namespace nkentseu {
 				// distance). Une seule prise vectorielle obligerait a inventer un
 				// vecteur pour ces trois-la, et l auteur lirait une valeur credible.
 				static const NkMatSocketDecl kVectorMath[] = {
-					{"a", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"b", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"vector", NK_MT_VECTOR, NkSocketDir::Output, false},
-					{"value", NK_MT_REAL, NkSocketDir::Output, false},
+					{"a", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"b", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
+					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Noise : `detail` pilote le nombre d'octaves. DEUX sorties, comme
 				// chez Blender — la valeur scalaire et sa version en gris.
 				static const NkMatSocketDecl kNoise[] = {
-					{"vector", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"scale", NK_MT_REAL, NkSocketDir::Input, false},
-					{"detail", NK_MT_REAL, NkSocketDir::Input, false},
-					{"fac", NK_MT_REAL, NkSocketDir::Output, false},
-					{"color", NK_MT_COLOR, NkSocketDir::Output, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"scale", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"detail", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				static const NkMatSocketDecl kGradient[] = {
-					{"vector", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"fac", NK_MT_REAL, NkSocketDir::Output, false},
-					{"color", NK_MT_COLOR, NkSocketDir::Output, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				static const NkMatSocketDecl kChecker[] = {
-					{"vector", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"color1", NK_MT_COLOR, NkSocketDir::Input, false},
-					{"color2", NK_MT_COLOR, NkSocketDir::Input, false},
-					{"scale", NK_MT_REAL, NkSocketDir::Input, false},
-					{"color", NK_MT_COLOR, NkSocketDir::Output, false},
-					{"fac", NK_MT_REAL, NkSocketDir::Output, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"color1", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"color2", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"scale", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
+					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Voronoi : la distance a la cellule la plus proche. Reutilise
 				// `NkHash22`, deja recopiee et deja gardee par le banc.
 				static const NkMatSocketDecl kVoronoi[] = {
-					{"vector", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"scale", NK_MT_REAL, NkSocketDir::Input, false},
-					{"distance", NK_MT_REAL, NkSocketDir::Output, false},
-					{"color", NK_MT_COLOR, NkSocketDir::Output, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"scale", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"distance", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				static const NkMatSocketDecl kWave[] = {
-					{"vector", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"scale", NK_MT_REAL, NkSocketDir::Input, false},
-					{"fac", NK_MT_REAL, NkSocketDir::Output, false},
-					{"color", NK_MT_COLOR, NkSocketDir::Output, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"scale", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Brick : un appareillage a joints decales une rangee sur deux.
 				static const NkMatSocketDecl kBrick[] = {
-					{"vector", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"color1", NK_MT_COLOR, NkSocketDir::Input, false},
-					{"color2", NK_MT_COLOR, NkSocketDir::Input, false},
-					{"mortar", NK_MT_COLOR, NkSocketDir::Input, false},
-					{"scale", NK_MT_REAL, NkSocketDir::Input, false},
-					{"color", NK_MT_COLOR, NkSocketDir::Output, false},
-					{"fac", NK_MT_REAL, NkSocketDir::Output, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"color1", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"color2", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"mortar", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"scale", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
+					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// La sortie nommee, sur la forme du noeud AOV Output de Blender :
@@ -1345,54 +1345,54 @@ namespace nkentseu {
 				// pas dans l'apparence, il repond a une question posee par le code
 				// de jeu.
 				static const NkMatSocketDecl kOutputValue[] = {
-					{"value", NK_MT_REAL, NkSocketDir::Input, false},
-					{"color", NK_MT_COLOR, NkSocketDir::Input, false},
+					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
 				};
 
 				static const NkMatSocketDecl kColorRamp[] = {
-					{"fac", NK_MT_REAL, NkSocketDir::Input, false},
-					{"color", NK_MT_COLOR, NkSocketDir::Output, false},
+					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// `condition` D'ABORD, comme `fac` chez Mix Color : l'ordre des
 				// prises EST leur index, et les liens s'y referent.
 				static const NkMatSocketDecl kSelect[] = {
-					{"condition", NK_MT_REAL, NkSocketDir::Input, false},
-					{"si_vrai", NK_MT_REAL, NkSocketDir::Input, false},
-					{"si_faux", NK_MT_REAL, NkSocketDir::Input, false},
-					{"valeur", NK_MT_REAL, NkSocketDir::Output, false},
+					{"condition", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"si_vrai", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"si_faux", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"valeur", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				static const NkMatSocketDecl kSelectColor[] = {
-					{"condition", NK_MT_REAL, NkSocketDir::Input, false},
-					{"si_vrai", NK_MT_COLOR, NkSocketDir::Input, false},
-					{"si_faux", NK_MT_COLOR, NkSocketDir::Input, false},
-					{"couleur", NK_MT_COLOR, NkSocketDir::Output, false},
+					{"condition", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"si_vrai", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"si_faux", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"couleur", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				static const NkMatSocketDecl kMath[] = {
-					{"a", NK_MT_REAL, NkSocketDir::Input, false},
-					{"b", NK_MT_REAL, NkSocketDir::Input, false},
-					{"value", NK_MT_REAL, NkSocketDir::Output, false},
+					{"a", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"b", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Mix Color : le `fac` d'abord, comme chez Blender, puis les deux
 				// couleurs. L'ordre des prises EST leur index, et les liens s'y
 				// referent : le changer casserait les graphes enregistres.
 				static const NkMatSocketDecl kMixColor[] = {
-					{"fac", NK_MT_REAL, NkSocketDir::Input, false},
-					{"color1", NK_MT_COLOR, NkSocketDir::Input, false},
-					{"color2", NK_MT_COLOR, NkSocketDir::Input, false},
-					{"color", NK_MT_COLOR, NkSocketDir::Output, false},
+					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"color1", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"color2", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// ── RANG 4 ───────────────────────────────────────────────
 				// Fresnel : le reflet rasant. Une seule entree, l'indice de
 				// refraction ; la vue et la normale viennent du pixel.
 				static const NkMatSocketDecl kFresnel[] = {
-					{"ior", NK_MT_REAL, NkSocketDir::Input, false},
-					{"normal", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"fac", NK_MT_REAL, NkSocketDir::Output, false},
+					{"ior", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Layer Weight : DEUX sorties, et elles ne disent pas la meme
@@ -1401,10 +1401,10 @@ namespace nkentseu {
 				// donne un resultat credible et faux -- c'est pour ca qu'elles
 				// sont separees chez Blender aussi.
 				static const NkMatSocketDecl kLayerWeight[] = {
-					{"blend", NK_MT_REAL, NkSocketDir::Input, false},
-					{"normal", NK_MT_VECTOR, NkSocketDir::Input, false},
-					{"fresnel", NK_MT_REAL, NkSocketDir::Output, false},
-					{"facing", NK_MT_REAL, NkSocketDir::Output, false},
+					{"blend", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
+					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
+					{"fresnel", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
+					{"facing", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Geometry : ce que le pixel sait de sa place. On ne declare QUE
@@ -1413,21 +1413,21 @@ namespace nkentseu {
 				// courbure, et les declarer sans pouvoir les calculer serait une
 				// promesse non tenue.
 				static const NkMatSocketDecl kGeometry[] = {
-					{"position", NK_MT_VECTOR, NkSocketDir::Output, false},
-					{"normal", NK_MT_VECTOR, NkSocketDir::Output, false},
-					{"incoming", NK_MT_VECTOR, NkSocketDir::Output, false},
+					{"position", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
+					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
+					{"incoming", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// UV Map : le canal se NOMME (propriete), il ne se branche pas.
 				static const NkMatSocketDecl kUVMap[] = {
-					{"vector", NK_MT_VECTOR, NkSocketDir::Output, false},
+					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				// Attribute : une seule sortie, couleur. Pas de `Fac` -- voir la
 				// note sur kAttributs : ce serait la conversion couleur -> reel
 				// que ce module refuse par ailleurs.
 				static const NkMatSocketDecl kAttribute[] = {
-					{"color", NK_MT_COLOR, NkSocketDir::Output, false},
+					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				static const NkMatNodeProto kProtos[] = {
@@ -1839,9 +1839,9 @@ namespace nkentseu {
 						// Le noeud d'entree ne contribue que par ses SORTIES, et
 						// reciproquement. Une prise du mauvais sens sur un noeud
 						// frontiere n'est pas de l'interface.
-						if (estEntree && sk.dir != NkSocketDir::Output)
+						if (estEntree && sk.dir != NkSocketDir::NK_SocketDir_Output)
 							continue;
-						if (estSortie && sk.dir != NkSocketDir::Input)
+						if (estSortie && sk.dir != NkSocketDir::NK_SocketDir_Input)
 							continue;
 						if (n >= NK_MAT_GROUPE_PRISES_MAX) {
 							tropDePrises = true;
@@ -1850,7 +1850,7 @@ namespace nkentseu {
 						const NkString *tn = sousGraphe.TypeName(sk.type);
 						decls[n].name = sk.name.CStr();
 						decls[n].type = tn ? tn->CStr() : "";
-						decls[n].dir = estEntree ? NkSocketDir::Input : NkSocketDir::Output;
+						decls[n].dir = estEntree ? NkSocketDir::NK_SocketDir_Input : NkSocketDir::NK_SocketDir_Output;
 						decls[n].constanteSeulement = false;
 						++n;
 					}
@@ -1928,7 +1928,7 @@ namespace nkentseu {
 					bool proposable = false;
 					for (uint32 k = 0; k < p->socketCount; ++k) {
 						const NkMatSocketDecl &sd = p->sockets[k];
-						if (sd.dir != NkSocketDir::Output)
+						if (sd.dir != NkSocketDir::NK_SocketDir_Output)
 							continue;
 						// `Accepts` porte les conversions DIRIGEES : un reel
 						// alimente une couleur, l'inverse est refuse. C'est ce qui
@@ -1961,7 +1961,7 @@ namespace nkentseu {
 					return 0;
 				for (uint32 k = 0; k < p->socketCount; ++k) {
 					const NkMatSocketDecl &sd = p->sockets[k];
-					if (sd.dir != NkSocketDir::Input)
+					if (sd.dir != NkSocketDir::NK_SocketDir_Input)
 						continue;
 					const char *a = sd.name;
 					const char *b = prise;
@@ -2080,7 +2080,7 @@ namespace nkentseu {
 					return NkMatGraphError::Cycle;
 
 				const graph::NkNode *out = g.Find(found);
-				const int32 s = out ? out->FindSocket("surface", NkSocketDir::Input) : -1;
+				const int32 s = out ? out->FindSocket("surface", NkSocketDir::NK_SocketDir_Input) : -1;
 				if (s < 0 || !g.IncomingOf(found, s))
 					return NkMatGraphError::OutputUnlinked;
 				return NkMatGraphError::Ok;
