@@ -47,10 +47,12 @@
 namespace nkentseu::converse {
 
 	/**
+	 * @typedef NkLauncherEntry
 	 * @brief Le lanceur d'une commande avec son entrée standard (posé par l'application) : `output` reçoit ce qu'elle écrit.
 	 */
 	using NkLauncherEntry = bool (*)(const NkString &command, const char *input, usize n, NkString &output, int32 &code);
 	/**
+	 * @fn NkConverseAppLauncher
 	 * @brief Le lanceur de commandes posé par l'application (nul tant qu'elle n'en a pas posé).
 	 * Les outils CLI, « ant » et les serveurs MCP par commande ne lancent rien eux-mêmes : ils passent par ce lanceur.
 	 * @return une référence vers le pointeur du lanceur.
@@ -60,6 +62,7 @@ namespace nkentseu::converse {
 		return f;
 	}
 	/**
+	 * @fn NkConverseSetLauncher
 	 * @brief Pose le lanceur de commandes de l'application, une fois au démarrage.
 	 * @param f le lanceur (nul pour le retirer).
 	 */
@@ -68,6 +71,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @struct NkMcpTool
 	 * @brief Un outil d'un serveur MCP : nom, description et schéma des arguments (JSON compact).
 	 * @ingroup ConverseModule
 	 */
@@ -76,6 +80,7 @@ namespace nkentseu::converse {
 			NkString schema; ///< inputSchema, réécrit en JSON compact
 	};
 	/**
+	 * @struct NkMcpResource
 	 * @brief Une ressource d'un serveur MCP : adresse (uri), nom et type MIME.
 	 * @ingroup ConverseModule
 	 */
@@ -88,6 +93,7 @@ namespace nkentseu::converse {
 		inline constexpr const char *kOld = "2025-11-25";
 
 		/**
+		 * @fn Number
 		 * @brief Écrit un entier signé en décimal.
 		 * @param v la valeur.
 		 * @return le texte décimal de v.
@@ -110,6 +116,7 @@ namespace nkentseu::converse {
 			return NkString(b);
 		}
 		/**
+		 * @fn Min
 		 * @brief Une copie en minuscules (les noms d'en-têtes se comparent sans la casse).
 		 * @param s le texte.
 		 * @return la copie en minuscules.
@@ -119,6 +126,7 @@ namespace nkentseu::converse {
 			return s;
 		}
 		/**
+		 * @fn Base64
 		 * @brief Encode un texte en base64 standard (RFC 4648, avec bourrage), pour l'en-tête « =?base64?...?= ».
 		 * @param s le texte.
 		 * @return le texte encodé.
@@ -151,6 +159,7 @@ namespace nkentseu::converse {
 			return o;
 		}
 		/**
+		 * @fn HeaderValue
 		 * @brief La valeur d'un en-tête miroir : telle quelle si elle est sûre, sinon encodée « =?base64?...?= ».
 		 * Sûre : non vide, en ASCII visible (ou tabulation), sans espace au bord, et pas déjà de la forme encodée.
 		 * @param v la valeur.
@@ -167,6 +176,7 @@ namespace nkentseu::converse {
 			return sure ? v : NkString("=?base64?") + Base64(v) + "?=";
 		}
 		/**
+		 * @fn HttpToken
 		 * @brief Dit si un texte est un nom d'en-tête valide (« token » de la RFC 9110).
 		 * @param s le texte.
 		 * @return true s'il est non vide et ne contient que des caractères permis.
@@ -185,6 +195,7 @@ namespace nkentseu::converse {
 			return true;
 		}
 		/**
+		 * @fn ReadResponse
 		 * @brief Lit le corps d'une réponse MCP : du JSON direct, ou un flux SSE dont on garde le message qui porte
 		 *        l'id.
 		 * @param body le corps de la réponse.
@@ -235,6 +246,7 @@ namespace nkentseu::converse {
 			return false;
 		}
 		/**
+		 * @fn ModernError
 		 * @brief Dit si la réponse est une erreur que seul un serveur MCP moderne rend (codes -32020 à -32022).
 		 * Dans ce cas on ne retombe pas sur le protocole de l'ancienne ère.
 		 * @param d la réponse lue.
@@ -248,6 +260,7 @@ namespace nkentseu::converse {
 			return c == -32022.0 || c == -32020.0 || c == -32021.0;
 		}
 		/**
+		 * @fn ParameterHeaders
 		 * @brief Relève les annotations « x-mcp-header » d'un schéma d'outil : le nom de l'en-tête et le chemin de la
 		 *        propriété.
 		 * La recherche suit la seule chaîne des « properties », sur 8 niveaux au plus.
@@ -290,6 +303,7 @@ namespace nkentseu::converse {
 	} // namespace mcpdetail
 
 	/**
+	 * @class NkMcpClient
 	 * @brief UN serveur MCP : `target` est une adresse « http(s)://... » (HTTP) ou une ligne de commande (stdio).
 	 * @ingroup ConverseModule
 	 */
@@ -304,6 +318,7 @@ namespace nkentseu::converse {
 			uint32 timeoutMs = 30000u;
 
 			/**
+			 * @fn IsHttp
 			 * @brief Dit si la cible est un serveur HTTP (sinon c'est une commande à lancer).
 			 * @return true si la cible commence par « http:// » ou « https:// ».
 			 */
@@ -312,6 +327,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Tools
 			 * @brief Liste les outils du serveur, toutes les pages (20 au plus).
 			 * Un outil dont l'annotation « x-mcp-header » est invalide est écarté.
 			 * @param out vidé, puis reçoit les outils.
@@ -355,6 +371,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Call
 			 * @brief Appelle un outil du serveur.
 			 * @param name le nom de l'outil.
 			 * @param argumentsJson les arguments, un objet JSON (« {} » si vide).
@@ -409,6 +426,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Resources
 			 * @brief Liste les ressources du serveur, toutes les pages (20 au plus).
 			 * @param out vidé, puis reçoit les ressources.
 			 * @return false si une requête échoue.
@@ -439,6 +457,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Read
 			 * @brief Lit une ressource du serveur et met bout à bout ses textes.
 			 * @param uri l'adresse de la ressource.
 			 * @param text vidé, puis reçoit le texte.
@@ -678,6 +697,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkMcpTry
 	 * @brief Branche un serveur MCP et liste ses outils (service mcpEssayer du kit).
 	 * @param target l'adresse HTTP ou la commande du serveur.
 	 * @param token le jeton d'accès, ou vide.

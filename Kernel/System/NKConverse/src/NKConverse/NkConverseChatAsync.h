@@ -31,6 +31,7 @@ namespace nkentseu::converse {
 
 
 	/**
+	 * @enum NkTaskState
 	 * @brief L'état d'une génération lancée sur un autre fil : en cours, finie, échouée ou annulée.
 	 * @ingroup ConverseModule
 	 */
@@ -42,6 +43,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkTaskStateName
 	 * @brief Le nom lisible d'un état de tâche, pour le journal.
 	 * @param e l'état.
 	 * @return une chaîne constante (« en cours », « finie », « echouee », « annulee »).
@@ -63,6 +65,7 @@ namespace nkentseu::converse {
 	//  L'OBJET PARTAGE — le SEUL. Voir la regle en tete de fichier.
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @struct NkAITask
 	 * @brief L'objet que partagent l'interface et le fil de travail, et le seul : la requête à l'aller, le résultat
 	 *        au retour.
 	 * L'interface pose le dorsal et l'invite avant le lancement ; le fil écrit la sortie puis l'état. Chacun lâche sa
@@ -87,6 +90,7 @@ namespace nkentseu::converse {
 			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
 
 			/**
+			 * @fn State
 			 * @brief L'état de la tâche, lu avec l'ordre mémoire « acquire » (la sortie écrite avant est alors
 			 *        visible).
 			 * @return l'état courant.
@@ -96,6 +100,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Release
 			 * @brief Rend sa part de l'objet ; le dernier des deux (interface, fil) qui lâche le libère.
 			 * @note Lâcher, c'est oublier : après cet appel, l'appelant ne touche plus l'objet, ni en écriture ni en
 			 *       lecture. C'est la seule façon de détruire sans se demander « l'autre a-t-il fini ? ».
@@ -107,6 +112,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkAIWork
 	 * @brief Le travail du second fil : appelle le dorsal avec l'invite de la tâche, range la réponse, publie l'état,
 	 *        puis lâche.
 	 * Une fonction libre, pas une lambda : le fil ne voit que sa tâche, jamais le panneau.
@@ -149,6 +155,7 @@ namespace nkentseu::converse {
 	//  recolte une fois, elle annule. Tout ce qui juge la reponse reste dans la
 	//  conversation.
 	/**
+	 * @class NkAsyncSend
 	 * @brief La poignée côté interface d'une génération qui ne gèle pas la fenêtre : lancer, récolter à chaque image,
 	 *        annuler.
 	 * Elle ne juge pas la réponse ; la conversation s'en charge. Le destructeur annule sans attendre.
@@ -163,6 +170,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn InProgress
 			 * @brief Dit si une génération est en vol.
 			 * @return true entre Lancer et la récolte (ou l'annulation).
 			 */
@@ -171,6 +179,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Launch
 			 * @brief Lance une génération sur un fil détaché.
 			 * @param backend le dorsal à appeler ; il doit vivre jusqu'à la fin de la tâche.
 			 * @param prompt l'invite à envoyer.
@@ -205,6 +214,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Harvest
 			 * @brief À appeler à chaque image : rend true une seule fois, quand la tâche s'achève, et libère la
 			 *        poignée.
 			 * Chaque appel pendant l'attente compte une image (voir Images) : c'est la preuve que la fenêtre a vécu.
@@ -232,6 +242,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Cancel
 			 * @brief Annuler. Ne tue rien : voir la règle en tête de fichier.
 			 */
 			void Cancel() {
@@ -244,6 +255,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Images
 			 * @brief Le nombre d'images passées pendant l'attente : la preuve que la fenêtre n'a pas gelé.
 			 * @return le compte de Recolter appelés pendant que la tâche tournait.
 			 */
@@ -251,6 +263,7 @@ namespace nkentseu::converse {
 				return mImages;
 			}
 			/**
+			 * @fn Seconds
 			 * @brief Le temps écoulé : pendant l'attente, la mesure en direct ; après, la durée de la dernière
 			 *        génération.
 			 * @return des secondes.
@@ -277,6 +290,7 @@ namespace nkentseu::converse {
 	//  ⚠️ Et il rend la mesure REPRODUCTIBLE : un banc cale sur le vrai modele
 	//     dependrait de la VRAM libre, du pilote et de la longueur de l'invite.
 	/**
+	 * @class NkSlowBackend
 	 * @brief Dorsal de banc qui dort un temps réglé puis rend une réponse fixe, pour mesurer le non-blocage sans
 	 *        modèle.
 	 * La mesure est reproductible : elle ne dépend ni de la carte graphique ni de ce qu'un modèle répond.

@@ -42,6 +42,7 @@ namespace nkentseu::converse {
 
 	namespace antdetail {
 		/**
+		 * @fn Clear
 		 * @brief Efface un secret de la mémoire : les octets d'abord (mis à zéro), la longueur ensuite.
 		 * @param s la chaîne à effacer.
 		 */
@@ -52,6 +53,7 @@ namespace nkentseu::converse {
 			s.Clear();
 		}
 		/**
+		 * @fn IsBlank
 		 * @brief Dit si un caractère est un blanc (espace, tabulation, retour chariot, saut de ligne).
 		 * @param c le caractère.
 		 * @return true pour un blanc.
@@ -60,6 +62,7 @@ namespace nkentseu::converse {
 			return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 		}
 		/**
+		 * @fn FirstLine
 		 * @brief La première ligne non vide d'un texte, sans ses blancs de tête, coupée à 200 caractères.
 		 * @param s le texte.
 		 * @return la ligne.
@@ -75,6 +78,7 @@ namespace nkentseu::converse {
 			return l.Length() > 200u ? l.SubStr(0, 200) : l;
 		}
 		/**
+		 * @fn LooksLikeToken
 		 * @brief Dit si un texte a l'allure d'un jeton : 16 caractères au moins, tous imprimables, sans blanc.
 		 * @param s le texte à tester.
 		 * @return true s'il ressemble à un jeton.
@@ -90,6 +94,7 @@ namespace nkentseu::converse {
 			return true;
 		}
 		/**
+		 * @fn Showable
 		 * @brief La première ligne d'une sortie si elle peut s'afficher : jamais une ligne qui ressemble à un jeton.
 		 * @param output la sortie de l'outil.
 		 * @return la ligne si elle contient un espace (un message), sinon une chaîne vide.
@@ -99,6 +104,7 @@ namespace nkentseu::converse {
 			return l.Contains(" ") ? l : NkString();
 		}
 		/**
+		 * @fn ApacheAnt
 		 * @brief Dit si une sortie vient d'Apache Ant, l'outil de construction Java qui porte le même nom.
 		 * @param s la sortie à examiner.
 		 * @return true si elle cite « Buildfile », « build.xml » ou « Apache Ant ».
@@ -108,6 +114,7 @@ namespace nkentseu::converse {
 		}
 
 		/**
+		 * @fn Resolve
 		 * @brief Trouve la commande « ant » : NK_ANT d'abord, sinon le PATH.
 		 * @param cmd reçoit le chemin de l'outil, entre guillemets.
 		 * @param state en cas d'échec, reçoit 2 (introuvable) ou 3 (un autre outil porte ce nom).
@@ -165,6 +172,7 @@ namespace nkentseu::converse {
 		}
 
 		/**
+		 * @struct Connection
 		 * @brief L'état de « ant auth login » lancé sur un clic : 0 en cours, 1 fini, 2 échec, 3 rien.
 		 */
 		struct Connection {
@@ -174,6 +182,7 @@ namespace nkentseu::converse {
 				threading::NkThread *thread = nullptr;
 		};
 		/**
+		 * @fn C
 		 * @brief L'état unique de la connexion en cours par « ant auth login ».
 		 * @return une référence vers l'instance unique.
 		 */
@@ -184,6 +193,7 @@ namespace nkentseu::converse {
 	} // namespace antdetail
 
 	/**
+	 * @fn NkAntToken
 	 * @brief Demande à « ant » un jeton court de la console Anthropic (service NkAiConnexionServices::antJeton du
 	 *        kit).
 	 * @param token vidé, puis reçoit le jeton quand tout va bien ; l'appelant l'efface dès qu'il a servi.
@@ -237,6 +247,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAntConnection
 	 * @brief Lance « ant auth login » sans l'attendre, après un clic de l'utilisateur (service antConnexion du kit).
 	 * « ant » ouvre le navigateur et l'utilisateur valide ; une seule connexion à la fois.
 	 * @param why en cas d'échec, la raison.
@@ -280,6 +291,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAntProbeConnection
 	 * @brief Où en est la connexion lancée par NkAntConnection (service antConnexionSonder du kit).
 	 * @param why reçoit le message de fin quand la connexion vient de finir ou d'échouer.
 	 * @return 0 en cours, 1 finie, 2 échec, 3 rien en cours. Une fin n'est rendue qu'une fois.

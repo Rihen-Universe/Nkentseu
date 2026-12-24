@@ -119,6 +119,7 @@ namespace nkentseu::converse {
 	//     bloquante. On exige donc la signature PE « MZ ». Piege releve et paye
 	//     par NKCode ; on ne le repaye pas.
 	/**
+	 * @fn NkClaudeNativeExe
 	 * @brief Dit si un fichier est un vrai exécutable Windows (signature « MZ »), et pas le petit script de garde de
 	 *        npm.
 	 * @param path le chemin du fichier à tester.
@@ -138,6 +139,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkClaudeExe
 	 * @brief Le chemin de l'exécutable natif du CLI Claude, cherché une seule fois.
 	 * NK_CLAUDE_EXE passe en premier ; sinon les emplacements habituels de npm.
 	 * @return le chemin, ou une chaîne vide quand le CLI est absent (un refus nommé, pas une panne).
@@ -198,6 +200,7 @@ namespace nkentseu::converse {
 	//  connecte dans NKCode est utilisable ici sans rien refaire.
 
 	/**
+	 * @fn NkClaudeAccountsRoot
 	 * @brief Le dossier qui contient un sous-dossier par compte Claude : ~/.nkcode/accounts.
 	 * @return le chemin du dossier (il peut ne pas exister).
 	 */
@@ -206,6 +209,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkClaudeAccountDir
 	 * @brief Le dossier de configuration d'un compte nommé.
 	 * @param name le nom du compte ; vide pour le compte par défaut du CLI.
 	 * @return le dossier du compte, ou une chaîne vide pour le dossier par défaut du CLI (~/.claude).
@@ -217,6 +221,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkClaudeConnectedAccount
 	 * @brief Dit si un compte est authentifié, par la seule présence de son fichier .credentials.json.
 	 * @param name le nom du compte ; vide pour le compte par défaut (~/.claude).
 	 * @return true si le fichier existe.
@@ -231,6 +236,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkClaudeAccounts
 	 * @brief Les comptes nommés qui sont connectés, trouvés sur le disque.
 	 * @return les noms des comptes connectés ; le compte par défaut (nom vide) n'y figure pas, il se teste à part.
 	 */
@@ -261,6 +267,7 @@ namespace nkentseu::converse {
 	//     perd, a la coupure, la seule partie utile : le geste qui repare.
 	//     Chaque phrase ci-dessous commence donc par l'imperatif.
 	/**
+	 * @enum NkClaudeState
 	 * @brief Pourquoi Claude répond ou non : prêt, CLI absent, ou personne n'est connecté.
 	 * Trois états qui se réparent à trois endroits différents ; ne pas les confondre sous « indisponible ».
 	 * @ingroup ConverseModule
@@ -272,6 +279,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkClaudeDiagnostic
 	 * @brief Dit si Claude peut répondre et, sinon, le geste qui répare.
 	 * @param account le compte à tester ; vide pour le compte par défaut.
 	 * @param whatToDo reçoit la phrase à afficher, qui commence par le geste (installer, se connecter).
@@ -299,6 +307,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkClaudeWarning
 	 * @brief La phrase d'avertissement que le panneau affiche : l'invite quitte la machine et part chez Anthropic.
 	 * @return une chaîne constante.
 	 * @note Elle vit ici pour que toutes les applications disent la même chose.
@@ -313,6 +322,7 @@ namespace nkentseu::converse {
 	//  Meme forme que `NkConverseBackendOllama`, volontairement : un second
 	//  patron pour la meme chose serait une divergence gratuite.
 	/**
+	 * @class NkConverseBackendClaude
 	 * @brief Dorsal Claude : il passe l'invite au CLI officiel Claude Code, lancé comme processus externe.
 	 * Même forme que le dorsal Ollama. Le compte, le modèle et l'effort sont des réglages.
 	 * @ingroup ConverseModule

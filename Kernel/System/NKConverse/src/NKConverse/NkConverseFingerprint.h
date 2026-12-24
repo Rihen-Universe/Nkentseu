@@ -25,6 +25,7 @@
 namespace nkentseu::converse {
 
 	/**
+	 * @struct NkSha256Stream
 	 * @brief Le calcul en flux : Commencer, Ajouter autant de fois qu'il faut, Finir.
 	 * (Nommé NkSha256Stream et non NkSha256 : NKCode a déjà sa classe nkcode::NkSha256, et un code qui ouvre les deux
 	 * espaces de noms ne doit pas devenir ambigu.)
@@ -39,6 +40,7 @@ namespace nkentseu::converse {
 			int32 rounds = 64; ///< 64 toujours ; 63 sous la contre-épreuve (lue UNE fois, dans Commencer)
 
 			/**
+			 * @fn Start
 			 * @brief Remet le calcul à zéro (valeurs initiales de SHA-256) avant une nouvelle empreinte.
 			 * @note NK_IA_MAGASIN_MUTATION=sha-faux retire une ronde : c'est la contre-épreuve des bancs, jamais un
 			 *       réglage.
@@ -56,6 +58,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Run
 			 * @brief Rotation à droite d'un mot de 32 bits.
 			 * @param x le mot.
 			 * @param n le nombre de bits (1 à 31).
@@ -66,6 +69,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Compress
 			 * @brief Mélange un bloc complet de 64 octets dans l'état du calcul.
 			 * @param p le bloc de 64 octets.
 			 */
@@ -116,6 +120,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Add
 			 * @brief Ajoute des octets au calcul ; on peut l'appeler autant de fois qu'il faut.
 			 * @param data les octets à ajouter.
 			 * @param n leur nombre.
@@ -145,6 +150,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Finish
 			 * @brief Termine le calcul (bourrage et longueur) et écrit l'empreinte.
 			 * @param output reçoit les 32 octets de l'empreinte.
 			 * @note Après Finir, appeler Commencer avant de calculer une autre empreinte.
@@ -170,6 +176,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkSha256Hex
 	 * @brief Écrit les 32 octets d'une empreinte en 64 chiffres hexadécimaux minuscules (la forme d'Ollama :
 	 *        sha256-<hex>).
 	 * @param d les 32 octets.
@@ -187,6 +194,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkSha256Text
 	 * @brief L'empreinte SHA-256 d'un texte en mémoire.
 	 * @param t le début du texte.
 	 * @param n sa longueur en octets.
@@ -203,6 +211,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkSha256File
 	 * @brief L'empreinte SHA-256 d'un fichier, lu par morceaux de 1 Mio (jamais en entier en mémoire).
 	 * @param path le chemin du fichier.
 	 * @param hex reçoit l'empreinte en hexadécimal minuscule (vide en cas d'échec).

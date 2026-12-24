@@ -84,6 +84,7 @@ namespace nkentseu::converse {
 
 	// ── LA REQUETE ET LA REPONSE ────────────────────────────────────────────
 	/**
+	 * @struct NkConverseRequest
 	 * @brief Ce qu'on envoie au modèle : l'invite, le catalogue des composants, le document courant et la demande.
 	 * Le dorsal assemble ces morceaux dans cet ordre, la demande en dernier (voir WriteRequest).
 	 * @ingroup ConverseModule
@@ -101,6 +102,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @struct NkConverseReply
 	 * @brief Ce que le modèle rend : le texte brut, un drapeau de succès et, en cas d'échec, l'erreur nommée.
 	 * @ingroup ConverseModule
 	 */
@@ -115,6 +117,7 @@ namespace nkentseu::converse {
 	// qui a deja servi, et un second patron pour la meme chose serait une
 	// divergence gratuite.
 	/**
+	 * @class NkIConverseBackend
 	 * @brief Interface d'un dorsal de conversation : il reçoit une requête et rend une réponse ou un refus nommé.
 	 * Même forme que NkIConvBackend de PV3DE. Dorsaux fournis : fichier, processus, conserve (ici) et Ollama.
 	 * @ingroup ConverseModule
@@ -124,6 +127,7 @@ namespace nkentseu::converse {
 		public:
 			virtual ~NkIConverseBackend() = default;
 			/**
+			 * @fn Complete
 			 * @brief Envoie la requête au modèle et attend sa réponse.
 			 * @param req la requête à envoyer.
 			 * @param out reçoit le texte de la réponse, ou l'erreur quand l'appel échoue.
@@ -131,17 +135,20 @@ namespace nkentseu::converse {
 			 */
 			virtual bool Complete(const NkConverseRequest &req, NkConverseReply &out) = 0;
 			/**
+			 * @fn IsAvailable
 			 * @brief Dit si le dorsal peut être appelé maintenant (outil configuré, service joignable...).
 			 * @return true si un appel à Complete a une chance d'aboutir.
 			 */
 			virtual bool IsAvailable() const = 0;
 			/**
+			 * @fn Name
 			 * @brief Nom court du dorsal, celui qu'affiche le panneau.
 			 * @return une chaîne constante, possédée par le dorsal.
 			 */
 			virtual const char *Name() const = 0;
 
 			/**
+			 * @fn LastPrompt
 			 * @brief Les octets réellement envoyés au modèle lors du dernier appel.
 			 * Vide tant qu'aucun appel n'a eu lieu, ou quand le dorsal ne bâtit pas d'invite (le dorsal en conserve).
 			 * @return l'invite complète du dernier appel, ou une chaîne vide.
@@ -166,6 +173,7 @@ namespace nkentseu::converse {
 	//    arrive, celui-ci reste utile — c'est lui qui permet de rejouer une
 	//    reponse a l'identique pour comprendre un rejet.
 	/**
+	 * @class NkConverseBackendFile
 	 * @brief Dorsal par fichiers : il écrit l'invite complète dans un fichier et lit la réponse dans un autre.
 	 * Il marche sans réseau et avec n'importe quel modèle ; il sert aussi à rejouer une réponse à l'identique.
 	 * @ingroup ConverseModule
@@ -258,6 +266,7 @@ namespace nkentseu::converse {
 	//    un document complet se compterait en minutes, et ce fichier ne le cache
 	//    pas.
 	/**
+	 * @class NkConverseBackendProcess
 	 * @brief Dorsal par processus externe : il écrit l'invite dans un fichier, lance une commande et lit le fichier
 	 *        de sortie.
 	 * La commande est un gabarit à deux trous, {invite} et {sortie}. Le modèle vit dans l'autre processus, pas dans
@@ -335,6 +344,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn WriteRequest
 			 * @brief Assemble l'invite complète d'une requête : invite, composants déclarés, document courant, puis
 			 *        la demande.
 			 * Partagée avec le dorsal par fichiers, pour qu'il n'y ait qu'une seule règle de format.
@@ -365,6 +375,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Fill
 			 * @brief Remplace chaque occurrence d'un trou du gabarit par une valeur.
 			 * @param s le texte à modifier sur place.
 			 * @param hole le motif à remplacer, par exemple « {invite} ».
@@ -383,6 +394,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Default
 			 * @brief Le dorsal processus partagé, réglé une seule fois depuis l'environnement.
 			 * NK_DESIGN_CMD donne le gabarit entier ; sinon NK_DESIGN_EXE donne l'exécutable (appelé avec --invite et
 			 * --sortie) ; NK_DESIGN_NOM donne son nom affiché.
@@ -468,6 +480,7 @@ namespace nkentseu::converse {
 	//    tester le rejet sans avoir a provoquer une mauvaise reponse chez un
 	//    modele.
 	/**
+	 * @class NkConverseBackendCanned
 	 * @brief Dorsal en conserve : il rend la réponse qu'on lui a posée, sans réseau ni modèle.
 	 * C'est un instrument de mesure pour les bancs (exercer toute la chaîne et le rejet), pas un dorsal de travail.
 	 * @ingroup ConverseModule

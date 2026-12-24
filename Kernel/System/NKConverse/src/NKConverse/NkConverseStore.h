@@ -63,6 +63,7 @@ namespace nkentseu::converse {
 	//  LES DOSSIERS DU MAGASIN
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @enum NkAIStoreSource
 	 * @brief D'où vient un dossier du magasin de modèles : l'utilisateur (on y écrit), un dossier en plus, le kit
 	 *        portable ou Ollama (lecture seule).
 	 * @ingroup ConverseModule
@@ -75,6 +76,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkAIStoreSourceName
 	 * @brief Le nom lisible d'une source du magasin.
 	 * @param s la source.
 	 * @return « utilisateur », « partagé », « portable », « ollama », ou « ? ».
@@ -90,6 +92,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @struct NkAIStoreFolder
 	 * @brief Un dossier du magasin : son chemin, sa source, et s'il existe sur le disque.
 	 * @ingroup ConverseModule
 	 */
@@ -101,6 +104,7 @@ namespace nkentseu::converse {
 
 	namespace storedetail {
 		/**
+		 * @fn Env
 		 * @brief La valeur d'une variable d'environnement.
 		 * @param name le nom de la variable.
 		 * @return sa valeur, ou une chaîne vide si elle est absente ou vide.
@@ -110,6 +114,7 @@ namespace nkentseu::converse {
 			return (v && *v) ? NkString(v) : NkString();
 		}
 		/**
+		 * @fn Mutation
 		 * @brief Dit si une contre-épreuve du magasin est demandée (NK_IA_MAGASIN_MUTATION).
 		 * @param name le nom de la contre-épreuve.
 		 * @return true si la variable vaut ce nom.
@@ -119,6 +124,7 @@ namespace nkentseu::converse {
 			return v && NkString(v) == name;
 		}
 		/**
+		 * @fn IsBlank
 		 * @brief Dit si un caractère est un blanc (espace, tabulation, retour chariot, saut de ligne).
 		 * @param c le caractère.
 		 * @return true pour un blanc.
@@ -127,6 +133,7 @@ namespace nkentseu::converse {
 			return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 		}
 		/**
+		 * @fn Trim
 		 * @brief Retire les blancs au début et à la fin d'un texte.
 		 * @param s le texte.
 		 * @return le texte rogné.
@@ -142,6 +149,7 @@ namespace nkentseu::converse {
 			return s.SubStr(static_cast<NkString::SizeType>(d), static_cast<NkString::SizeType>(n - d));
 		}
 		/**
+		 * @fn Join
 		 * @brief Joint un chemin et un nom (NkPath).
 		 * @param a le chemin.
 		 * @param b le nom à ajouter.
@@ -151,6 +159,7 @@ namespace nkentseu::converse {
 			return (NkPath(a.CStr()) / b).ToString();
 		}
 		/**
+		 * @fn Key
 		 * @brief La forme d'un chemin qui sert à comparer : « / » partout, sans « / » final, en minuscules.
 		 * @param path le chemin.
 		 * @return la clé de comparaison (Windows ne distingue pas la casse).
@@ -169,6 +178,7 @@ namespace nkentseu::converse {
 			return o;
 		}
 		/**
+		 * @fn LastChunk
 		 * @brief Le dernier élément d'un chemin, sans les séparateurs de fin.
 		 * @param path le chemin.
 		 * @return le dernier élément.
@@ -184,6 +194,7 @@ namespace nkentseu::converse {
 			return path.SubStr(static_cast<NkString::SizeType>(d), static_cast<NkString::SizeType>(n - d));
 		}
 		/**
+		 * @fn ParseInteger
 		 * @brief Lit un entier décimal, éventuellement négatif, sans aucun autre caractère.
 		 * @param s le texte.
 		 * @param v reçoit la valeur.
@@ -208,6 +219,7 @@ namespace nkentseu::converse {
 			return true;
 		}
 		/**
+		 * @fn FormatInteger
 		 * @brief Écrit un entier signé en décimal.
 		 * @param v la valeur.
 		 * @return le texte décimal de v.
@@ -227,6 +239,7 @@ namespace nkentseu::converse {
 			return NkString(t + i);
 		}
 		/**
+		 * @fn IsSafeName
 		 * @brief Dit si un nom ou une étiquette est sûr : non vide, fait de [a-z0-9._-], sans « .. ».
 		 * @param s le nom.
 		 * @return true s'il est sûr.
@@ -243,6 +256,7 @@ namespace nkentseu::converse {
 			return true;
 		}
 		/**
+		 * @fn Lines
 		 * @brief Les lignes d'un texte, rognées, sans les lignes vides ni les commentaires « # ».
 		 * @param t le texte.
 		 * @param out vidé, puis reçoit les lignes.
@@ -266,6 +280,7 @@ namespace nkentseu::converse {
 			}
 		}
 		/**
+		 * @fn Add
 		 * @brief Ajoute un dossier à la liste, sauf s'il y est déjà (même chemin, comparé par Cle).
 		 * @param out la liste des dossiers.
 		 * @param path le chemin du dossier (ignoré s'il est vide).
@@ -288,6 +303,7 @@ namespace nkentseu::converse {
 	} // namespace magasindetail
 
 	/**
+	 * @fn NkAIUserStore
 	 * @brief Le magasin de l'utilisateur, le seul où l'on écrit : NK_IA_MODELES, sinon ~/.nkentseu/modeles.
 	 * @return le chemin du dossier (il peut ne pas exister).
 	 */
@@ -299,6 +315,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIOllamaStore
 	 * @brief Le magasin d'Ollama, lu seulement : OLLAMA_MODELS, sinon ~/.ollama/models.
 	 * @return le chemin du dossier.
 	 */
@@ -310,6 +327,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIStoreFolders
 	 * @brief Tous les dossiers du magasin, dans l'ordre de recherche et sans doublon.
 	 * L'utilisateur ; les dossiers en plus (NK_IA_MODELES_PLUS séparés par « ; », puis dossiers.txt du magasin de
 	 * l'utilisateur) ; « modeles » à côté de l'exécutable ; Ollama.
@@ -344,6 +362,7 @@ namespace nkentseu::converse {
 	//  LE MANIFESTE
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @struct NkAIModelFile
 	 * @brief Un fichier d'un modèle : son rôle (poids, adaptateur, vision, licence...), son empreinte, sa taille et
 	 *        où il a été trouvé.
 	 * @ingroup ConverseModule
@@ -358,6 +377,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @struct NkAIModel
 	 * @brief Un modèle du magasin, tel que le décrit son manifeste, complété par la recherche (complet, motif,
 	 *        dossier).
 	 * @ingroup ConverseModule
@@ -383,6 +403,7 @@ namespace nkentseu::converse {
 			NkString pattern; ///< pourquoi il est incomplet
 
 			/**
+			 * @fn FullName
 			 * @brief Le nom complet du modèle : « nom:étiquette ».
 			 * @return le nom complet.
 			 */
@@ -390,6 +411,7 @@ namespace nkentseu::converse {
 				return name + ":" + label;
 			}
 			/**
+			 * @fn File
 			 * @brief Le fichier du modèle qui a un rôle donné.
 			 * @param role le rôle cherché (« poids », « adaptateur »...).
 			 * @return le fichier, ou nullptr s'il n'y en a pas.
@@ -403,6 +425,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @fn NkAILabelName
 	 * @brief Coupe un nom de modèle en nom et étiquette, en minuscules : « ilyana » donne (ilyana, latest).
 	 * @param s le nom demandé (peut être nul).
 	 * @param name reçoit le nom.
@@ -432,6 +455,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIReadManifest
 	 * @brief Lit le texte d'un manifeste de modèle (lignes « clé = valeur »).
 	 * @param text le texte du manifeste.
 	 * @param m reçoit le modèle (son contenu précédent est remplacé).
@@ -507,6 +531,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIWriteManifest
 	 * @brief Écrit le texte du manifeste d'un modèle ; les champs vides ne sont pas écrits.
 	 * @param m le modèle.
 	 * @return le texte du manifeste.
@@ -550,6 +575,7 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	namespace storedetail {
 		/**
+		 * @fn AlreadyListed
 		 * @brief Cherche un modèle de même nom et même étiquette dans une liste.
 		 * @param ms la liste.
 		 * @param m le modèle.
@@ -565,6 +591,7 @@ namespace nkentseu::converse {
 			return false;
 		}
 		/**
+		 * @fn Ranger
 		 * @brief Range un modèle trouvé : s'il y est déjà, le premier trouvé gagne.
 		 * @param ms la liste des modèles.
 		 * @param m le modèle trouvé.
@@ -578,6 +605,7 @@ namespace nkentseu::converse {
 				ms[at] = m;
 		}
 		/**
+		 * @fn ReadOurManifests
 		 * @brief Lit les manifestes d'un dossier du magasin (manifestes/<nom>/<étiquette>) et range les modèles.
 		 * @param d le dossier du magasin.
 		 * @param ms reçoit les modèles, à la suite.
@@ -604,6 +632,7 @@ namespace nkentseu::converse {
 			}
 		}
 		/**
+		 * @fn RoleOllama
 		 * @brief Traduit un type de couche d'Ollama en rôle de fichier.
 		 * @param type le type MIME de la couche.
 		 * @return « poids », « vision », « adaptateur », « licence », ou nullptr pour un autre type.
@@ -620,6 +649,7 @@ namespace nkentseu::converse {
 			return nullptr;
 		}
 		/**
+		 * @fn ReadOllama
 		 * @brief Lit les manifestes JSON d'Ollama (manifests/<hôte>/<espace>/<modèle>/<étiquette>), sans jamais les
 		 *        écrire.
 		 * @param d le dossier du magasin d'Ollama.
@@ -680,6 +710,7 @@ namespace nkentseu::converse {
 			}
 		}
 		/**
+		 * @fn Resolve
 		 * @brief Trouve un fichier de modèle : d'abord dans les blobs de tous les magasins (par empreinte), puis au
 		 *        chemin déclaré.
 		 * @param f le fichier ; resolu et present sont remplis.
@@ -707,6 +738,7 @@ namespace nkentseu::converse {
 	} // namespace magasindetail
 
 	/**
+	 * @fn NkAIResolveModels
 	 * @brief Dit si chaque modèle est utilisable : tous ses fichiers présents, à la bonne taille, et la base d'un
 	 *        adaptateur trouvée.
 	 * @param ms les modèles ; complet et motif sont remplis.
@@ -747,6 +779,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAISearchModels
 	 * @brief Tous les modèles du magasin, dans l'ordre des dossiers (le premier « nom:étiquette » gagne), résolus.
 	 * @param out vidé, puis reçoit les modèles.
 	 * @param folders s'il n'est pas nul, reçoit les dossiers parcourus.
@@ -770,6 +803,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIFindModel
 	 * @brief Cherche un modèle par son nom, avec ou sans étiquette.
 	 * @param ms les modèles.
 	 * @param name « nom » ou « nom:étiquette ».
@@ -788,6 +822,7 @@ namespace nkentseu::converse {
 	//  LE DÉFAUT
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @fn NkAIReadValue
 	 * @brief Lit la valeur d'une clé dans un fichier « clé = valeur » (« # » en tête de ligne : commentaire).
 	 * @param file le chemin du fichier.
 	 * @param key la clé.
@@ -808,6 +843,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIStoreSetting
 	 * @brief Un réglage du magasin, lu dans reglages.txt du magasin de l'utilisateur (« defaut »,
 	 *        « moteur.nkinfer »...).
 	 * @param key la clé du réglage.
@@ -818,6 +854,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIDefaultSetting
 	 * @brief Le réglage « defaut » de reglages.txt.
 	 * @return le nom du modèle par défaut écrit, ou une chaîne vide.
 	 */
@@ -826,6 +863,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIDefaultModel
 	 * @brief Le modèle par défaut : NK_IA_MODELE, puis le réglage « defaut », puis la plus haute priorité du magasin.
 	 * Un modèle demandé mais incomplet est sauté, et pourquoi le dit.
 	 * @param ms les modèles du magasin.
@@ -871,6 +909,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIStoreDefaultModel
 	 * @brief Raccourci pour une application : cherche les modèles, puis rend le défaut.
 	 * @param why s'il n'est pas nul, reçoit d'où vient le choix.
 	 * @return « nom:étiquette », ou une chaîne vide (l'application garde le sien).
@@ -885,6 +924,7 @@ namespace nkentseu::converse {
 	//  DÉCLARER, CHOISIR (les seules écritures : dans le magasin de l'utilisateur)
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @fn NkAIDeclareModel
 	 * @brief Déclare un modèle : écrit son manifeste dans un magasin.
 	 * Un fichier qui a un chemin et pas d'empreinte est lu (jamais copié ni modifié) pour son empreinte et sa taille.
 	 * Un manifeste qui existait est rangé dans manifestes_anciens/<nom>/<étiquette>.<n>, pas écrasé.
@@ -953,6 +993,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIWriteDefault
 	 * @brief Écrit « defaut = <nom> » dans reglages.txt du magasin de l'utilisateur ; les autres lignes sont gardées.
 	 * @param name le nom du modèle par défaut.
 	 * @return false si le dossier ou le fichier ne peut pas être écrit.
@@ -994,6 +1035,7 @@ namespace nkentseu::converse {
 	//  (19/12/2026, ilyana-partout-2) LE FICHIER DU SERVICE : service.txt
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @fn NkAICurrentPid
 	 * @brief Le numéro du processus courant (NKIa servir l'écrit dans service.txt).
 	 * @return le pid.
 	 */
@@ -1006,6 +1048,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIProcessAlive
 	 * @brief Dit si un processus tourne encore.
 	 * Un service.txt laissé par un service tué porte un pid mort : les applications l'ignorent.
 	 * @param pid le numéro du processus.
@@ -1031,6 +1074,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIServiceFile
 	 * @brief Le chemin de service.txt, dans le magasin de l'utilisateur.
 	 * @return le chemin.
 	 */
@@ -1039,6 +1083,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkAIReadServiceFile
 	 * @brief Lit service.txt : l'adresse du service et son pid.
 	 * @param address reçoit l'adresse (« http://127.0.0.1:<port> »).
 	 * @param pid reçoit le pid, 0 si la ligne manque.

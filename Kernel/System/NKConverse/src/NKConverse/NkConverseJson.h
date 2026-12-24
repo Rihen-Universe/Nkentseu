@@ -54,6 +54,7 @@
 namespace nkentseu::converse {
 
 	/**
+	 * @fn NkJsonEscape
 	 * @brief Ajoute un texte à une chaîne JSON, échappé, sans les guillemets qui l'entourent.
 	 * @param s le texte (rien n'est ajouté s'il est nul).
 	 * @param out reçoit le texte échappé, à la suite de son contenu.
@@ -82,6 +83,7 @@ namespace nkentseu::converse {
 		}
 	}
 	/**
+	 * @fn NkJsonEscape
 	 * @brief Ajoute un texte à une chaîne JSON, échappé, sans les guillemets qui l'entourent.
 	 * @param s le texte.
 	 * @param out reçoit le texte échappé, à la suite de son contenu.
@@ -90,6 +92,7 @@ namespace nkentseu::converse {
 		NkJsonEscape(s.CStr(), out);
 	}
 	/**
+	 * @fn NkJsonString
 	 * @brief Ajoute une chaîne JSON complète, guillemets compris : « "..." ».
 	 * @param s le texte.
 	 * @param out reçoit la chaîne, à la suite de son contenu.
@@ -100,6 +103,7 @@ namespace nkentseu::converse {
 		out.Append('"');
 	}
 	/**
+	 * @fn NkJsonString
 	 * @brief Ajoute une chaîne JSON complète, guillemets compris : « "..." ».
 	 * @param s le texte.
 	 * @param out reçoit la chaîne, à la suite de son contenu.
@@ -109,6 +113,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @class NkJsonDoc
 	 * @brief Un document JSON en mémoire, ses nœuds rangés dans un pool et désignés par leur indice.
 	 * On peut le lire, le parcourir (Membre, Chemin), le modifier, le copier, le fusionner et le réécrire compact. Un
 	 * indice négatif veut dire « absent » ; toutes les lectures l'acceptent.
@@ -118,10 +123,12 @@ namespace nkentseu::converse {
 	class NkJsonDoc {
 		public:
 			/**
+			 * @enum Kind
 			 * @brief Le genre d'un nœud : nul, booléen, nombre, texte, tableau ou objet.
 			 */
 			enum Kind : uint8 { NK_JsonDoc_Null = 0, NK_JsonDoc_Boolean, NK_JsonDoc_Number, NK_JsonDoc_String, NK_JsonDoc_Array, NK_JsonDoc_Object };
 			/**
+			 * @struct Node
 			 * @brief Un nœud du pool : son genre, sa valeur (booléen, texte ou lexème du nombre), ses clés et ses
 			 *        enfants.
 			 */
@@ -135,6 +142,7 @@ namespace nkentseu::converse {
 
 			// ── LIRE ────────────────────────────────────────────────────────
 			/**
+			 * @fn Read
 			 * @brief Lit un texte JSON complet ; le document est d'abord vidé.
 			 * @param t le début du texte.
 			 * @param n sa longueur en octets.
@@ -163,6 +171,7 @@ namespace nkentseu::converse {
 				return true;
 			}
 			/**
+			 * @fn Read
 			 * @brief Lit un texte JSON complet ; le document est d'abord vidé.
 			 * @param s le texte.
 			 * @param error s'il n'est pas nul, reçoit la raison d'un refus.
@@ -173,6 +182,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Root
 			 * @brief L'indice du nœud racine.
 			 * @return l'indice, ou -1 si le document est vide.
 			 */
@@ -180,6 +190,7 @@ namespace nkentseu::converse {
 				return mRoot;
 			}
 			/**
+			 * @fn IsValid
 			 * @brief Dit si un indice désigne un nœud du document.
 			 * @param i l'indice.
 			 * @return true s'il est dans le pool.
@@ -188,6 +199,7 @@ namespace nkentseu::converse {
 				return i >= 0 && i < static_cast<int32>(mPool.Size());
 			}
 			/**
+			 * @fn KindOf
 			 * @brief Le genre d'un nœud.
 			 * @param i l'indice du nœud.
 			 * @return son genre, ou NK_JsonDoc_Null si l'indice n'est pas valide.
@@ -196,6 +208,7 @@ namespace nkentseu::converse {
 				return IsValid(i) ? mPool[static_cast<usize>(i)].kind : static_cast<uint8>(NK_JsonDoc_Null);
 			}
 			/**
+			 * @fn IsObject
 			 * @brief Dit si un nœud est un objet.
 			 * @param i l'indice du nœud.
 			 * @return true pour un objet valide.
@@ -204,6 +217,7 @@ namespace nkentseu::converse {
 				return KindOf(i) == NK_JsonDoc_Object && IsValid(i);
 			}
 			/**
+			 * @fn IsArray
 			 * @brief Dit si un nœud est un tableau.
 			 * @param i l'indice du nœud.
 			 * @return true pour un tableau valide.
@@ -212,6 +226,7 @@ namespace nkentseu::converse {
 				return KindOf(i) == NK_JsonDoc_Array && IsValid(i);
 			}
 			/**
+			 * @fn IsString
 			 * @brief Dit si un nœud est un texte.
 			 * @param i l'indice du nœud.
 			 * @return true pour un texte valide.
@@ -220,6 +235,7 @@ namespace nkentseu::converse {
 				return KindOf(i) == NK_JsonDoc_String && IsValid(i);
 			}
 			/**
+			 * @fn N
 			 * @brief Accès direct à un nœud.
 			 * @param i l'indice du nœud.
 			 * @return le nœud, ou nullptr si l'indice n'est pas valide.
@@ -229,6 +245,7 @@ namespace nkentseu::converse {
 				return IsValid(i) ? &mPool[static_cast<usize>(i)] : nullptr;
 			}
 			/**
+			 * @fn Size
 			 * @brief Le nombre d'enfants d'un objet ou d'un tableau.
 			 * @param i l'indice du nœud.
 			 * @return le nombre d'enfants, 0 pour les autres genres.
@@ -237,6 +254,7 @@ namespace nkentseu::converse {
 				return IsValid(i) ? static_cast<uint32>(mPool[static_cast<usize>(i)].children.Size()) : 0u;
 			}
 			/**
+			 * @fn Element
 			 * @brief Le k-ième enfant d'un tableau (ou d'un objet).
 			 * @param tab l'indice du tableau.
 			 * @param k le rang de l'enfant.
@@ -248,6 +266,7 @@ namespace nkentseu::converse {
 				return mPool[static_cast<usize>(tab)].children[k];
 			}
 			/**
+			 * @fn Key
 			 * @brief La clé du k-ième membre d'un objet.
 			 * @param obj l'indice de l'objet.
 			 * @param k le rang du membre.
@@ -259,6 +278,7 @@ namespace nkentseu::converse {
 				return mPool[static_cast<usize>(obj)].keys[k].CStr();
 			}
 			/**
+			 * @fn Member
 			 * @brief Le membre d'un objet, par sa clé.
 			 * @param obj l'indice de l'objet.
 			 * @param key la clé.
@@ -274,6 +294,7 @@ namespace nkentseu::converse {
 				return -1;
 			}
 			/**
+			 * @fn Path
 			 * @brief Suit un chemin pointé depuis un nœud, par exemple « message.tool_calls.0.function.name ».
 			 * Un segment tout en chiffres indexe un tableau ; les autres désignent un membre.
 			 * @param i le nœud de départ.
@@ -299,6 +320,7 @@ namespace nkentseu::converse {
 				return i;
 			}
 			/**
+			 * @fn Text
 			 * @brief Le texte d'un nœud : la chaîne décodée, ou le lexème d'un nombre.
 			 * @param i l'indice du nœud.
 			 * @param fallback le texte rendu pour un autre genre ou un nœud absent.
@@ -310,6 +332,7 @@ namespace nkentseu::converse {
 				return NkString(fallback ? fallback : "");
 			}
 			/**
+			 * @fn TextOf
 			 * @brief Le texte du nœud atteint par un chemin (voir Chemin et Texte).
 			 * @param obj le nœud de départ.
 			 * @param path le chemin pointé.
@@ -320,6 +343,7 @@ namespace nkentseu::converse {
 				return Text(Path(obj, path), fallback);
 			}
 			/**
+			 * @fn Number
 			 * @brief La valeur d'un nombre ; un texte qui contient un nombre (« "2.5" ») est accepté.
 			 * @param i l'indice du nœud.
 			 * @param fallback la valeur rendue sinon.
@@ -340,6 +364,7 @@ namespace nkentseu::converse {
 				return fallback;
 			}
 			/**
+			 * @fn Boolean
 			 * @brief La valeur d'un booléen ; les textes « true », « vrai », « oui » et « false », « faux », « non »
 			 *        sont acceptés.
 			 * @param i l'indice du nœud.
@@ -361,6 +386,7 @@ namespace nkentseu::converse {
 
 			// ── ECRIRE ──────────────────────────────────────────────────────
 			/**
+			 * @fn Write
 			 * @brief Écrit un nœud en JSON compact (Root() pour le document entier).
 			 * @param i l'indice du nœud (« null » s'il n'est pas valide).
 			 * @param out reçoit le JSON, à la suite de son contenu.
@@ -409,6 +435,7 @@ namespace nkentseu::converse {
 				}
 			}
 			/**
+			 * @fn Write
 			 * @brief Écrit un nœud en JSON compact.
 			 * @param i l'indice du nœud.
 			 * @return le JSON.
@@ -421,6 +448,7 @@ namespace nkentseu::converse {
 
 			// ── MODIFIER ────────────────────────────────────────────────────
 			/**
+			 * @fn NewObject
 			 * @brief Crée un objet vide dans le pool (non rattaché).
 			 * @return son indice.
 			 */
@@ -428,6 +456,7 @@ namespace nkentseu::converse {
 				return New(NK_JsonDoc_Object);
 			}
 			/**
+			 * @fn NewArray
 			 * @brief Crée un tableau vide dans le pool (non rattaché).
 			 * @return son indice.
 			 */
@@ -435,6 +464,7 @@ namespace nkentseu::converse {
 				return New(NK_JsonDoc_Array);
 			}
 			/**
+			 * @fn NewString
 			 * @brief Crée un nœud texte dans le pool (non rattaché).
 			 * @param t le texte (vide si nul).
 			 * @return son indice.
@@ -445,6 +475,7 @@ namespace nkentseu::converse {
 				return i;
 			}
 			/**
+			 * @fn NewNumber
 			 * @brief Crée un nœud nombre dans le pool (non rattaché), écrit avec 9 chiffres significatifs.
 			 * @param v la valeur.
 			 * @return son indice.
@@ -457,6 +488,7 @@ namespace nkentseu::converse {
 				return i;
 			}
 			/**
+			 * @fn NewBoolean
 			 * @brief Crée un nœud booléen dans le pool (non rattaché).
 			 * @param v la valeur.
 			 * @return son indice.
@@ -467,6 +499,7 @@ namespace nkentseu::converse {
 				return i;
 			}
 			/**
+			 * @fn Set
 			 * @brief Pose ou remplace le membre d'un objet.
 			 * @param obj l'indice de l'objet.
 			 * @param key la clé.
@@ -486,6 +519,7 @@ namespace nkentseu::converse {
 				o.children.PushBack(val);
 			}
 			/**
+			 * @fn Add
 			 * @brief Ajoute un élément à la fin d'un tableau.
 			 * @param tab l'indice du tableau.
 			 * @param val l'indice du nœud à ajouter.
@@ -495,6 +529,7 @@ namespace nkentseu::converse {
 					mPool[static_cast<usize>(tab)].children.PushBack(val);
 			}
 			/**
+			 * @fn Copy
 			 * @brief Copie en profondeur un nœud d'un autre document dans celui-ci.
 			 * @param src le document source.
 			 * @param i l'indice du nœud dans src.
@@ -517,6 +552,7 @@ namespace nkentseu::converse {
 				return d;
 			}
 			/**
+			 * @fn Merge
 			 * @brief Fusion profonde : chaque membre d'un objet patch entre dans l'objet cible.
 			 * Deux objets se fusionnent ; tout le reste remplace. C'est « change ces trois champs, garde le reste ».
 			 * @param target l'objet de ce document qui reçoit.

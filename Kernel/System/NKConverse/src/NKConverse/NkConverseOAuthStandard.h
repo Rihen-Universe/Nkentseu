@@ -33,12 +33,14 @@
 namespace nkentseu::converse {
 
 	/**
+	 * @enum NkOAuthDeviceState
 	 * @brief L'état d'un sondage du code d'appareil. Les valeurs sont celles de NkAiConnexionServices::appareilSonder.
 	 */
 	enum class NkOAuthDeviceState : uint8 { NK_OAuthDeviceState_Ready = 0, NK_OAuthDeviceState_Pending, NK_OAuthDeviceState_Slow_Down, NK_OAuthDeviceState_Refused, NK_OAuthDeviceState_Expired, NK_OAuthDeviceState_Error };
 
 	namespace oauthstd {
 		/**
+		 * @fn Field
 		 * @brief Ajoute « cle=valeur » à un corps de formulaire (application/x-www-form-urlencoded).
 		 * Les caractères non réservés de la RFC 3986 restent intacts, les autres sont encodés en %XX ; un « & »
 		 * sépare les champs.
@@ -66,6 +68,7 @@ namespace nkentseu::converse {
 			}
 		}
 		/**
+		 * @fn Post
 		 * @brief Envoie un formulaire en POST (délai 20 s) et demande une réponse JSON.
 		 * Le corps est effacé de la mémoire après l'envoi : il porte un code ou un vérificateur.
 		 * @param url l'adresse du service.
@@ -87,6 +90,7 @@ namespace nkentseu::converse {
 			return joined && res.status != 0u;
 		}
 		/**
+		 * @fn Status
 		 * @brief Écrit un statut HTTP en décimal.
 		 * @param s le statut.
 		 * @return le texte décimal du statut.
@@ -97,6 +101,7 @@ namespace nkentseu::converse {
 	} // namespace oauthstd
 
 	/**
+	 * @fn NkOAuthExchangeCodeStandard
 	 * @brief Échange le code reçu du navigateur contre un jeton d'accès, dans la forme OAuth 2 standard (formulaire,
 	 *        PKCE).
 	 * @param tokenAddress l'adresse du service qui délivre le jeton.
@@ -139,6 +144,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkOAuthDeviceRequest
 	 * @brief Connexion par code d'appareil, première étape : demande un code que l'utilisateur tapera sur une page.
 	 * Seul le code d'appareil est secret : il reste en mémoire et ne s'affiche jamais.
 	 * @param deviceAddress l'adresse du service qui délivre les codes d'appareil.
@@ -192,6 +198,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkOAuthDeviceProbe
 	 * @brief Connexion par code d'appareil, deuxième étape : un seul sondage du service.
 	 * @param tokenAddress l'adresse du service qui délivre le jeton.
 	 * @param clientId l'identifiant public de l'application.
@@ -249,6 +256,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
+	 * @fn NkOAuthDeviceProbeKit
 	 * @brief NkOAuthDeviceProbe sous la forme qu'attend le kit (NkAiConnexionServices::appareilSonder).
 	 * @param tokenAddress l'adresse du service qui délivre le jeton.
 	 * @param clientId l'identifiant public de l'application.

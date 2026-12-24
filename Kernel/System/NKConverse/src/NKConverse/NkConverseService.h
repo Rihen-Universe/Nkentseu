@@ -65,6 +65,7 @@ namespace nkentseu::converse {
 	//  LA DEMANDE, telle que le service la passe au moteur
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @struct NkAIServiceMessage
 	 * @brief Un message d'une demande au service : son rôle (system, user, assistant ou tool) et son contenu.
 	 * @ingroup ConverseModule
 	 */
@@ -73,6 +74,7 @@ namespace nkentseu::converse {
 			NkString content;
 	};
 	/**
+	 * @struct NkAIServiceRequest
 	 * @brief Une demande telle que le service la passe au moteur : le modèle demandé, les messages et les options de
 	 *        calcul.
 	 * Options à 0 (jetons, contexte) ou négative (température) : la valeur du moteur ou du modèle s'applique.
@@ -86,11 +88,13 @@ namespace nkentseu::converse {
 			float32 temperature = -1.f; ///< options.temperature ; < 0 = celle du moteur
 	};
 	/**
+	 * @typedef NkAIOnChunk
 	 * @brief Reçoit chaque morceau de la réponse ; rend FAUX pour arrêter (le client est parti, le service s'arrête).
 	 */
 	using NkAIOnChunk = nkentseu::NkFunction<bool(const NkString &)>;
 
 	/**
+	 * @class NkAIEngine
 	 * @brief LE MOTEUR : qui calcule. Le service ne sait rien de la carte, des poids ni des gabarits.
 	 * @ingroup ConverseModule
 	 */
@@ -98,11 +102,13 @@ namespace nkentseu::converse {
 		public:
 			virtual ~NkAIEngine() = default;
 			/**
+			 * @fn Name
 			 * @brief Le nom court du moteur (« essai », « ollama », « commande »).
 			 * @return une chaîne constante.
 			 */
 			virtual const char *Name() const = 0;
 			/**
+			 * @fn Knows
 			 * @brief Dit si ce moteur sait calculer un modèle (d'après son champ « moteur = », un réglage
 			 *        présent...).
 			 * @param m le modèle du magasin.
@@ -110,6 +116,7 @@ namespace nkentseu::converse {
 			 */
 			virtual bool Knows(const NkAIModel &m) const = 0;
 			/**
+			 * @fn Generate
 			 * @brief Calcule la réponse d'une demande, morceau par morceau.
 			 * @param m le modèle à calculer.
 			 * @param d la demande (messages et options).
@@ -123,6 +130,7 @@ namespace nkentseu::converse {
 
 	namespace servicedetail {
 		/**
+		 * @fn IsMutated
 		 * @brief Dit si une contre-épreuve est demandée, par la même variable que le magasin
 		 *        (NK_IA_MAGASIN_MUTATION).
 		 * @param name le nom de la contre-épreuve.
@@ -132,6 +140,7 @@ namespace nkentseu::converse {
 			return storedetail::Mutation(name);
 		}
 		/**
+		 * @fn Last
 		 * @brief Le contenu du dernier message d'un rôle donné.
 		 * @param d la demande.
 		 * @param role le rôle cherché.
@@ -144,6 +153,7 @@ namespace nkentseu::converse {
 			return NkString();
 		}
 		/**
+		 * @fn FormatInteger
 		 * @brief Écrit un entier signé en décimal.
 		 * @param v la valeur.
 		 * @return le texte décimal de v.
@@ -154,6 +164,7 @@ namespace nkentseu::converse {
 			return NkString(b);
 		}
 		/**
+		 * @fn Fill
 		 * @brief Remplace chaque occurrence d'un trou par une valeur.
 		 * @param s le texte à modifier sur place.
 		 * @param hole le motif à remplacer.
@@ -171,6 +182,7 @@ namespace nkentseu::converse {
 			}
 		}
 		/**
+		 * @fn SingleLine
 		 * @brief Met un texte sur une ligne : les sauts de ligne deviennent des espaces, « | » devient « / », les
 		 *        bords sont nettoyés.
 		 * La barre est le séparateur de NKBoltTrain.
@@ -189,6 +201,7 @@ namespace nkentseu::converse {
 			return o;
 		}
 		/**
+		 * @fn Now
 		 * @brief L'heure UTC au format d'Ollama (« created_at », par exemple « 2026-12-24T14:05:00Z »).
 		 * @return l'heure écrite.
 		 */
@@ -212,6 +225,7 @@ namespace nkentseu::converse {
 	//  LES MOTEURS
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @class NkAITestEngine
 	 * @brief LE MOTEUR D'ESSAI : une réponse FIXE (« Réponse d'essai de <modèle>, sans modèle chargé. »), un morceau par mot,
 	 * pour que le flux se voie. Aucun poids lu, aucune carte. C'est un INSTRUMENT de banc, pas un bouchon de confort :
 	 * il prouve toute la chaîne (service, protocole, flux, repli) de façon reproductible. Condition de retrait : aucune.
@@ -222,6 +236,7 @@ namespace nkentseu::converse {
 			NkAtomicUInt32 calls{0u};
 
 			/**
+			 * @fn Text
 			 * @brief La réponse fixe du moteur d'essai pour un modèle.
 			 * @param m le modèle.
 			 * @return « Réponse d'essai de <nom complet>, sans modèle chargé. »
@@ -254,6 +269,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @class NkAIOllamaEngine
 	 * @brief LE RELAIS VERS OLLAMA : un modèle du magasin d'Ollama (moteur = ollama) est calculé par Ollama lui-même, par le
 	 * client de production (NkAIChat). Adresse : `address`, sinon NK_IA_OLLAMA, sinon http://127.0.0.1:11434.
 	 * @ingroup ConverseModule
@@ -263,6 +279,7 @@ namespace nkentseu::converse {
 			NkString address;
 
 			/**
+			 * @fn Address
 			 * @brief L'adresse du service Ollama qui calcule : le champ adresse, sinon NK_IA_OLLAMA, sinon
 			 *        http://127.0.0.1:11434.
 			 * @return l'adresse.
@@ -325,6 +342,7 @@ namespace nkentseu::converse {
 	};
 
 	/**
+	 * @class NkAICommandEngine
 	 * @brief Moteur par commande : nos modèles (moteur = nkinfer aujourd'hui) calculés par un programme lancé à chaque
 	 *        demande, d'après un gabarit à trous ({invite}, {sortie}, {poids}, {modele}...).
 	 * @ingroup ConverseModule
@@ -338,6 +356,7 @@ namespace nkentseu::converse {
 			NkString format;
 
 			/**
+			 * @fn Setting
 			 * @brief Lit un réglage du moteur : la variable NK_IA_MOTEUR_<MOTEUR>[_<SUFFIXE>], sinon
 			 *        « moteur.<moteur>[.<suffixe>] » du magasin.
 			 * @param suffix le suffixe du réglage (vide pour le gabarit lui-même).
@@ -363,6 +382,7 @@ namespace nkentseu::converse {
 				return NkAIStoreSetting(r.CStr());
 			}
 			/**
+			 * @fn Template
 			 * @brief Le gabarit de la commande : le champ gabarit, sinon le réglage du moteur.
 			 * @return le gabarit, ou une chaîne vide.
 			 */
@@ -370,6 +390,7 @@ namespace nkentseu::converse {
 				return commandTemplate.Empty() ? Setting("") : commandTemplate;
 			}
 			/**
+			 * @fn Format
 			 * @brief Le format d'échange avec la commande : « texte » (par défaut) ou « questions » (NKBoltTrain
 			 *        --repondre).
 			 * @return le format.
@@ -388,6 +409,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Questions
 			 * @brief L'invite au format de NKBoltTrain --repondre, sur une ligne.
 			 * L'échange d'avant (question, réponse) précède la dernière question, séparé par « => ».
 			 * @param d la demande.
@@ -410,6 +432,7 @@ namespace nkentseu::converse {
 				return NkString("1 | fr | discuter | ") + q + "\n";
 			}
 			/**
+			 * @fn ReadQuestions
 			 * @brief Lit la réponse de NKBoltTrain (« 1 | <réponse> », sauts de ligne échappés en « \n ») ; seule la
 			 *        première ligne compte.
 			 * @param output la sortie de la commande.
@@ -435,6 +458,7 @@ namespace nkentseu::converse {
 				return o;
 			}
 			/**
+			 * @fn Transcription
 			 * @brief La conversation en texte (format « texte ») : le message seul s'il n'y en a qu'un, sinon « rôle
 			 *        : contenu » par message.
 			 * @param d la demande.
@@ -513,6 +537,7 @@ namespace nkentseu::converse {
 	//  LE SERVICE
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @class NkAIService
 	 * @brief Le service local de nos modèles (« NKIa servir ») : il parle le protocole d'Ollama sur 127.0.0.1.
 	 * Chaque modèle complet du magasin est calculé par le premier moteur qui le sait. Le service écrit service.txt
 	 * (adresse, pid) au démarrage et guette service.stop.
@@ -534,6 +559,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Start
 			 * @brief Démarre l'écoute et le fil du service.
 			 * @param port le port d'écoute ; 0 : le premier libre de 39480 à 39520 (pour les bancs).
 			 * @param error reçoit la raison d'un refus.
@@ -593,6 +619,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn Stop
 			 * @brief Arrête l'écoute, attend les demandes en cours (elles s'arrêtent au morceau suivant), efface service.txt
 			 * (s'il est le sien) et service.stop.
 			 */
@@ -618,6 +645,7 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn IsRunning
 			 * @brief Dit si le service tourne.
 			 * @return true entre Demarrer et Arreter.
 			 */
@@ -625,6 +653,7 @@ namespace nkentseu::converse {
 				return mThread != nullptr;
 			}
 			/**
+			 * @fn Port
 			 * @brief Le port d'écoute.
 			 * @return le port, ou 0 si le service est arrêté.
 			 */
@@ -632,6 +661,7 @@ namespace nkentseu::converse {
 				return mPort;
 			}
 			/**
+			 * @fn Address
 			 * @brief L'adresse du service : « http://127.0.0.1:<port> ».
 			 * @return l'adresse.
 			 */
@@ -639,6 +669,7 @@ namespace nkentseu::converse {
 				return NkString("http://127.0.0.1:") + servicedetail::FormatInteger(mPort);
 			}
 			/**
+			 * @fn StopRequested
 			 * @brief Dit si le fichier service.stop a été vu (« NKIa arreter ») ; le propriétaire appelle alors
 			 *        Stop().
 			 * @return true si l'arrêt est demandé.
@@ -647,6 +678,7 @@ namespace nkentseu::converse {
 				return mStopRequested.Load();
 			}
 			/**
+			 * @fn Conversations
 			 * @brief Le nombre de conversations calculées (generate et chat).
 			 * @return le compte.
 			 */
@@ -654,6 +686,7 @@ namespace nkentseu::converse {
 				return mConversations.Load();
 			}
 			/**
+			 * @fn Models
 			 * @brief Les modèles que ce service sait calculer : complets dans le magasin, et sus par un moteur.
 			 * @param out vidé, puis reçoit les modèles.
 			 */
@@ -666,6 +699,7 @@ namespace nkentseu::converse {
 						out.PushBack(ms[i]);
 			}
 			/**
+			 * @fn Engine
 			 * @brief Le moteur qui calcule un modèle : le premier de la liste qui le sait.
 			 * @param m le modèle.
 			 * @return le moteur, ou nullptr si aucun ne le sait.
@@ -1086,6 +1120,7 @@ namespace nkentseu::converse {
 	//  LANCER LE SERVICE (la première application qui en a besoin)
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
+	 * @fn NkAILaunchService
 	 * @brief Lance « NKIa servir » détaché (sans console, il survit à l'application) s'il ne tourne pas, puis attend
 	 *        son adresse.
 	 * @param error reçoit la raison d'un échec.
