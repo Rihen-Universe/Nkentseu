@@ -403,3 +403,44 @@ NKCamera	local	nkentseu::(anonymous)::NkSystemPickProvider::Appeler()::nom	jName
 NKCamera	local	main()::prise	shot	Docs/exemples/Runtime/NKCamera/camera_synthetique.cpp	corrigé à la main : exemple hors de la base de compilation
 NKCamera	local	main()::demandes	requests	Docs/exemples/Runtime/NKCamera/camera_synthetique.cpp	corrigé à la main : exemple hors de la base de compilation
 NKCamera	local	main()::rang	index	Docs/exemples/Runtime/NKCamera/camera_synthetique.cpp	corrigé à la main : exemple hors de la base de compilation
+NKCamera	struct	(anonymous)::Essai	Trial	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	variable	(anonymous)::kEtats	kStates	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::choix	picker	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::synthetique	synthetic	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::reelle	real	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::reellePrete	realReady	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::cameraReelle	realCamera	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::cameraSynthetique	syntheticCamera	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::dossier	folder	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::dernierChoix	lastPickState	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::dernierEtat	lastState	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	field	(anonymous)::Essai::fini	finished	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Dire	Say	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Dorsal	ActiveBackend	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Garder	Keep	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Coins	Corners	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Toucher	Touch	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Commande	Command	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::LireCommandes	ReadCommands	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	method	(anonymous)::Essai::Suivre	Follow	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	parameter	(anonymous)::Essai::Dire()::ligne	line	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Dire()::chemin	path	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	parameter	(anonymous)::Essai::Garder()::quoi	what	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	parameter	(anonymous)::Essai::Garder()::nom	name	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Garder()::chemin	path	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Coins()::v	g	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	parameter	(anonymous)::Essai::Toucher()::hauteur	height	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Toucher()::bandes	bands	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Toucher()::rang	index	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Toucher()::mots	words	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Commande()::parti	launched	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Commande()::vues	views	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Commande()::pire	worst	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::LireCommandes()::chemin	path	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::LireCommandes()::texte	text	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::LireCommandes()::mots	words	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::LireCommandes()::mot	word	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Suivre()::lue	loaded	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Suivre()::avant	previousVersion	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	(anonymous)::Essai::Suivre()::etat	state	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
+NKCamera	local	nkmain()::essai	trial	Kernel/Runtime/NKCamera/essai/main.cpp	essai hors base de compilation : repli de texte, chaînes du protocole du banc inchangées
