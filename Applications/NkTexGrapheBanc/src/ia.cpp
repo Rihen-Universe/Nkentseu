@@ -14,7 +14,7 @@
 
 #include "ia.h"
 
-#include "NKConverse/NkConverseFournisseurs.h"
+#include "NKConverse/NkConverseProviders.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
@@ -34,21 +34,21 @@ namespace {
 
 	// ── LE TRANSPORT ─────────────────────────────────────────────────────────
 	bool Demander(const char *modele, const NkTexIASession &s, NkString &reponse, uint64 &ms, NkString &jetons) {
-		converse::NkReglagesFournisseur r;
-		r.genre = converse::NkGenreFournisseur::NK_OLLAMA;
-		r.modele = NkString(modele);
+		converse::NkProviderSettings r;
+		r.kind = converse::NkProviderKind::NK_ProviderKind_Ollama;
+		r.model = NkString(modele);
 		r.temperature = 0.f; // la meme demande rend la meme reponse : une mesure, pas un tirage
-		r.contexte = 8192;
-		r.sortieMax = 260; // une dizaine de commandes ; un petit modele qui boucle ne tient pas la file deux minutes
-		converse::NkRequeteIA q;
+		r.context = 8192;
+		r.maxOutput = 260; // une dizaine de commandes ; un petit modele qui boucle ne tient pas la file deux minutes
+		converse::NkAIRequest q;
 		for (usize i = 0; i < s.Messages().Size(); ++i) {
-			converse::NkMessageIA m;
+			converse::NkAIMessage m;
 			const NkTexIARole role = s.Messages()[i].role;
-			m.role = role == NkTexIARole::NK_SYSTEME ? converse::NkRoleIA::NK_SYSTEME : role == NkTexIARole::NK_ASSISTANT ? converse::NkRoleIA::NK_ASSISTANT : converse::NkRoleIA::NK_UTILISATEUR;
-			m.texte = s.Messages()[i].texte;
+			m.role = role == NkTexIARole::NK_SYSTEME ? converse::NkAIRole::NK_AIRole_System : role == NkTexIARole::NK_ASSISTANT ? converse::NkAIRole::NK_AIRole_Assistant : converse::NkAIRole::NK_AIRole_User;
+			m.text = s.Messages()[i].texte;
 			q.messages.PushBack(m);
 		}
-		NkString corps = converse::protocoles::CorpsOllama(r, q, false), avec;
+		NkString corps = converse::protocols::OllamaBody(r, q, false), avec;
 		const char *const OPT = "\"options\":{";
 		const NkString::SizeType ou = corps.Find(OPT, 0);
 		if (ou == NkString::npos)
@@ -64,13 +64,13 @@ namespace {
 		const net::NkHTTPResponse rep = http.Post("http://127.0.0.1:11434/api/chat", avec.CStr());
 		ms = (uint64)rep.timeMs;
 		converse::NkJsonDoc j;
-		if (rep.statusCode != 200u || !j.Lire(rep.body)) {
+		if (rep.statusCode != 200u || !j.Read(rep.body)) {
 			Dire(rep.error.CStr());
 			Dire(rep.body.CStr());
 			return false;
 		}
-		reponse = j.TexteDe(j.Racine(), "message.content");
-		jetons = j.TexteDe(j.Racine(), "prompt_eval_count");
+		reponse = j.TextOf(j.Root(), "message.content");
+		jetons = j.TextOf(j.Root(), "prompt_eval_count");
 		return true;
 	}
 

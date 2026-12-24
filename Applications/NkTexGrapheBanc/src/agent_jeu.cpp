@@ -16,7 +16,7 @@
 
 #include "ia.h"
 
-#include "NKConverse/NkConverseFauxServeur.h"
+#include "NKConverse/NkConverseFakeServer.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
@@ -77,39 +77,39 @@ int BancFaux(int argc, char **argv) {
 		{"", "exporter", "{\"taille\":1024}"},
 		{"La matière est sur l'objet choisi, et ses images sont dans le projet.", nullptr, nullptr},
 	};
-	converse::NkFauxServeurIA s;
-	converse::NkFauxServeurIA::Modele m;
-	m.nom = NkString("modele-de-banc:7b");
-	m.outils = true;
-	s.modeles.PushBack(m);
+	converse::NkFakeAIServer s;
+	converse::NkFakeAIServer::Model m;
+	m.name = NkString("modele-de-banc:7b");
+	m.tools = true;
+	s.models.PushBack(m);
 	s.pauseMs = 60u;
 	for (uint32 i = v[2]; i < (uint32)(sizeof(T) / sizeof(T[0])); ++i) {
 		const auto &q = T[i];
-		converse::NkFauxServeurIA::Tour t;
+		converse::NkFakeAIServer::Turn t;
 		NkString mot;
 		for (const char *p = q.texte; *p; ++p) { // mot par mot, comme un modele l'ecrit
 			mot.Append(*p);
 			if (*p == ' ' || !p[1]) {
-				t.morceaux.PushBack(mot);
+				t.chunks.PushBack(mot);
 				mot = NkString();
 			}
 		}
 		if (q.outil) {
-			converse::NkAppelOutil a;
-			a.nom = NkString(q.outil);
+			converse::NkToolCall a;
+			a.name = NkString(q.outil);
 			a.arguments = NkString(q.arguments);
-			t.appels.PushBack(a);
+			t.calls.PushBack(a);
 		}
-		s.Pousser(t);
+		s.Push(t);
 	}
-	if (!s.Demarrer((uint16)v[0]))
+	if (!s.Start((uint16)v[0]))
 		return 1;
-	Dire(NkString("faux ") + s.Adresse());
+	Dire(NkString("faux ") + s.Address());
 	NkChrono c;
 	while (c.Elapsed().ToSeconds() < (float64)v[1])
 		NkChrono::Sleep((int64)50);
 	char b[60];
-	NkSnprintf(b, sizeof(b), "%u requetes", s.Requetes());
+	NkSnprintf(b, sizeof(b), "%u requetes", s.Requests());
 	Dire(NkString(b));
 	return 0;
 }
@@ -120,47 +120,47 @@ int BancAgentModele(int argc, char **argv) {
 		return 2;
 	}
 	const NkString dossier(argv[3]);
-	converse::NkReglagesFournisseur reg;
-	reg.genre = converse::NkGenreFournisseur::NK_OLLAMA;
-	reg.modele = NkString(argv[2]);
+	converse::NkProviderSettings reg;
+	reg.kind = converse::NkProviderKind::NK_ProviderKind_Ollama;
+	reg.model = NkString(argv[2]);
 	reg.temperature = 0.f;
-	reg.contexte = 8192;
-	reg.couchesCarte = 0; // au processeur : la carte reste aux rendus
+	reg.context = 8192;
+	reg.gpuLayers = 0; // au processeur : la carte reste aux rendus
 	uint32 seul = 0;
 	NkString libre;
 	for (int i = 4; i < argc; ++i) {
 		const NkString a(argv[i]);
 		if (a == NkString("carte"))
-			reg.couchesCarte = -1;
+			reg.gpuLayers = -1;
 		else if (a.StartsWith("adresse="))
-			reg.adresse = NkString(argv[i] + 8);
+			reg.address = NkString(argv[i] + 8);
 		else if (argv[i][0] >= '0' && argv[i][0] <= '9' && a.Length() < 3u)
 			for (const char *p = argv[i]; *p >= '0' && *p <= '9'; ++p)
 				seul = seul * 10u + (uint32)(*p - '0');
 		else
 			libre = a;
 	}
-	NkVector<converse::NkConverseModeleInfo> modeles;
+	NkVector<converse::NkConverseModelInfo> modeles;
 	NkString motif;
-	if (converse::NkIaListerModeles(reg, NkString(), modeles, motif) != converse::NkDiagIA::NK_OK) {
+	if (converse::NkAIListModels(reg, NkString(), modeles, motif) != converse::NkAIDiagnosis::NK_AIDiagnosis_Ok) {
 		Dire(NkString("Ollama ne répond pas : ") + motif);
 		return 3;
 	}
 	int32 outils = -1;
 	bool vision = false, trouve = false, petit = false;
 	for (usize i = 0; i < modeles.Size(); ++i)
-		if (modeles[i].nom == reg.modele) {
-			outils = modeles[i].outils;
+		if (modeles[i].name == reg.model) {
+			outils = modeles[i].tools;
 			vision = modeles[i].vision;
-			petit = NkTexPetitModele(modeles[i].parametres);
+			petit = NkTexPetitModele(modeles[i].parameters);
 			trouve = true;
 		}
 	if (!trouve) {
-		Dire(NkString("Ollama n'a pas ce modèle : ") + reg.modele);
+		Dire(NkString("Ollama n'a pas ce modèle : ") + reg.model);
 		return 3;
 	}
 	const uint32 n = libre.Empty() ? (uint32)(sizeof(kJeu4) / sizeof(kJeu4[0])) : 1u;
-	NkString bilan(("modèle " + reg.modele + (vision ? ", qui lit les images" : "") + (outils == 0 ? ", sans appels d'outils" : "") + (petit ? ", petit (outils essentiels)" : "") + "\n").CStr());
+	NkString bilan(("modèle " + reg.model + (vision ? ", qui lit les images" : "") + (outils == 0 ? ", sans appels d'outils" : "") + (petit ? ", petit (outils essentiels)" : "") + "\n").CStr());
 	char b[400];
 	for (uint32 k = 0; k < n; ++k) {
 		if (seul && seul != k + 1u)

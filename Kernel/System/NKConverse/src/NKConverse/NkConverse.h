@@ -84,7 +84,7 @@ namespace nkentseu::converse {
 	// ── LA REQUETE ET LA REPONSE ────────────────────────────────────────────
 	/**
 	 * @brief Ce qu'on envoie au modèle : l'invite, le catalogue des composants, le document courant et la demande.
-	 * Le dorsal assemble ces morceaux dans cet ordre, la demande en dernier (voir EcrireRequete).
+	 * Le dorsal assemble ces morceaux dans cet ordre, la demande en dernier (voir WriteRequest).
 	 * @ingroup ConverseModule
 	 */
 	struct NkConverseRequest {
@@ -96,7 +96,7 @@ namespace nkentseu::converse {
 			 *        répond à ce qui est le plus près du point de génération). Vide : rien n'est ajouté.
 			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseRequest.md.
 			 */
-			NkString demande;
+			NkString request;
 	};
 
 	/**
@@ -147,12 +147,12 @@ namespace nkentseu::converse {
 			 * @note Un banc qui veut garder l'invite écrit CE texte, jamais une invite reconstituée de son côté.
 			 * @note Explication longue : Docs/reference/fr/NKConverse/NkIConverseBackend.md.
 			 */
-			const NkString &DerniereInvite() const {
-				return mDerniereInvite;
+			const NkString &LastPrompt() const {
+				return mLastPrompt;
 			}
 
 		protected:
-			NkString mDerniereInvite;
+			NkString mLastPrompt;
 	};
 
 	// ── BACKEND FICHIER ─────────────────────────────────────────────────────
@@ -169,21 +169,21 @@ namespace nkentseu::converse {
 	 * Il marche sans réseau et avec n'importe quel modèle ; il sert aussi à rejouer une réponse à l'identique.
 	 * @ingroup ConverseModule
 	 */
-	class NkConverseBackendFichier final : public NkIConverseBackend {
+	class NkConverseBackendFile final : public NkIConverseBackend {
 		public:
 			NkString promptPath = NkString("nkuidesign_prompt.txt");
 			NkString replyPath = NkString("nkuidesign_reponse.txt");
 
 			bool Complete(const NkConverseRequest &req, NkConverseReply &out) override {
 				// ⚠️ TROISIEME ECRITURE DE LA MEME REGLE, ET ELLE DIVERGE DEJA.
-				//    `EcrireRequete` (le constructeur employe par le dorsal
+				//    `WriteRequest` (le constructeur employe par le dorsal
 				//    processus et par Ollama) n'ajoute `--- document courant ---`
 				//    QUE si le document est non vide ; celui-ci le pose toujours.
 				//    Deux invites differentes pour la meme requete, selon le
 				//    dorsal -- et personne ne s'en apercevrait, parce que chacun
 				//    est vert de son cote.
-				//    ⚠️ NON UNIFIE ICI : `EcrireRequete` appartient a
-				//    `NkConverseBackendProcessus`, declare PLUS BAS dans ce
+				//    ⚠️ NON UNIFIE ICI : `WriteRequest` appartient a
+				//    `NkConverseBackendProcess`, declare PLUS BAS dans ce
 				//    fichier. Unifier demande de deplacer la fonction, ce qui
 				//    depasse le correctif autorise. **Le defaut est nomme, date
 				//    et mesurable ; il n'est pas corrige.**
@@ -198,12 +198,12 @@ namespace nkentseu::converse {
 				//    l'ajouter ici aurait envoye le format, le catalogue et le
 				//    document SANS jamais dire ce qu'on veut. *Un troisieme
 				//    ecrivain se paie au premier champ ajoute, et le voici.*
-				if (req.demande.Length() > 0) {
+				if (req.request.Length() > 0) {
 					full.Append("\n\n--- ce que je te demande maintenant ---\n");
-					full.Append(req.demande);
+					full.Append(req.request);
 					full.Append("\n");
 				}
-				mDerniereInvite = full; // les octets envoyes, meme quand ils divergent
+				mLastPrompt = full; // les octets envoyes, meme quand ils divergent
 				nkentseu::NkFile::WriteAllText(promptPath.Data(), full.Data());
 
 				if (!nkentseu::NkFile::Exists(replyPath.Data())) {
@@ -263,22 +263,22 @@ namespace nkentseu::converse {
 	 * l'application qui appelle ; l'attente est synchrone.
 	 * @ingroup ConverseModule
 	 */
-	class NkConverseBackendProcessus final : public NkIConverseBackend {
+	class NkConverseBackendProcess final : public NkIConverseBackend {
 		public:
 			/**
 			 * @brief Le gabarit, deux trous : `{invite}` (le fichier qu'on écrit) et `{sortie}` (le fichier qu'on
 			 *        attend).
 			 */
-			NkString gabarit;
-			NkString nom = NkString("processus");
-			NkString invitePath = NkString("nkuidesign_invite.txt");
-			NkString sortiePath = NkString("nkuidesign_sortie.txt");
-			int32 dernierCode = -1; ///< code de sortie du dernier lancement
+			NkString commandTemplate;
+			NkString name = NkString("processus");
+			NkString promptPath = NkString("nkuidesign_invite.txt");
+			NkString outputPath = NkString("nkuidesign_sortie.txt");
+			int32 lastCode = -1; ///< code de sortie du dernier lancement
 
 			bool Complete(const NkConverseRequest &req, NkConverseReply &out) override {
 				out.success = false;
 				out.text = NkString("");
-				if (gabarit.Length() == 0) {
+				if (commandTemplate.Length() == 0) {
 					out.error = NkString("REFUS : aucune commande de generation (NK_DESIGN_CMD vide)");
 					return false;
 				}
@@ -287,39 +287,39 @@ namespace nkentseu::converse {
 				// ajoute a NkConverseRequest, et une reponse rejouee a la main
 				// n'aurait plus correspondu a celle du processus.
 				NkString full;
-				EcrireRequete(req, full);
-				mDerniereInvite = full; // les octets envoyes, seule verite
-				if (!nkentseu::NkFile::WriteAllText(invitePath.Data(), full.Data())) {
+				WriteRequest(req, full);
+				mLastPrompt = full; // les octets envoyes, seule verite
+				if (!nkentseu::NkFile::WriteAllText(promptPath.Data(), full.Data())) {
 					out.error = NkString("REFUS : impossible d'ecrire l'invite dans ");
-					out.error.Append(invitePath);
+					out.error.Append(promptPath);
 					return false;
 				}
 				// EFFACER LA SORTIE AVANT. Sans ca, un fichier laisse par un
 				// lancement precedent ferait passer un echec pour une reussite --
 				// et rendrait la MEME reponse indefiniment. C'est la garde du pont
 				// 3D, reprise telle quelle.
-				if (nkentseu::NkFile::Exists(sortiePath.Data()))
-					nkentseu::NkFile::Delete(sortiePath.Data());
+				if (nkentseu::NkFile::Exists(outputPath.Data()))
+					nkentseu::NkFile::Delete(outputPath.Data());
 
-				NkString cmd = gabarit;
-				Remplir(cmd, "{invite}", invitePath.Data());
-				Remplir(cmd, "{sortie}", sortiePath.Data());
-				dernierCode = -1;
-				if (!Lancer(cmd.Data(), dernierCode)) {
+				NkString cmd = commandTemplate;
+				Fill(cmd, "{invite}", promptPath.Data());
+				Fill(cmd, "{sortie}", outputPath.Data());
+				lastCode = -1;
+				if (!Launch(cmd.Data(), lastCode)) {
 					out.error = NkString("REFUS : le processus n'a pas pu etre lance : ");
 					out.error.Append(cmd);
 					return false;
 				}
-				if (!nkentseu::NkFile::Exists(sortiePath.Data())) {
+				if (!nkentseu::NkFile::Exists(outputPath.Data())) {
 					char b[112];
 					snprintf(b, sizeof(b),
 							 "REFUS : le generateur a rendu %d et n'a pas ecrit ",
-							 (int)dernierCode);
+							 (int)lastCode);
 					out.error = NkString(b);
-					out.error.Append(sortiePath);
+					out.error.Append(outputPath);
 					return false;
 				}
-				out.text = nkentseu::NkFile::ReadAllText(sortiePath.Data());
+				out.text = nkentseu::NkFile::ReadAllText(outputPath.Data());
 				out.success = out.text.Length() > 0;
 				if (!out.success)
 					out.error = NkString("REFUS : le fichier de sortie est vide");
@@ -327,10 +327,10 @@ namespace nkentseu::converse {
 			}
 
 			bool IsAvailable() const override {
-				return gabarit.Length() > 0;
+				return commandTemplate.Length() > 0;
 			}
 			const char *Name() const override {
-				return nom.Data() ? nom.Data() : "processus";
+				return name.Data() ? name.Data() : "processus";
 			}
 
 			/**
@@ -340,7 +340,7 @@ namespace nkentseu::converse {
 			 * @param req la requête à assembler.
 			 * @param full reçoit le texte assemblé (son contenu précédent est remplacé).
 			 */
-			static void EcrireRequete(const NkConverseRequest &req, NkString &full) {
+			static void WriteRequest(const NkConverseRequest &req, NkString &full) {
 				full = NkString("");
 				full.Append(req.prompt);
 				if (req.catalog.Length() > 0) {
@@ -355,9 +355,9 @@ namespace nkentseu::converse {
 				//    Le modele repond a ce qui est le plus pres du point de
 				//    generation : quand le document occupait 84 % de l'invite et
 				//    que la demande etait en tete, il analysait le document.
-				if (req.demande.Length() > 0) {
+				if (req.request.Length() > 0) {
 					full.Append("\n\n--- ce que je te demande maintenant ---\n");
-					full.Append(req.demande);
+					full.Append(req.request);
 					full.Append("\nReponds a CETTE demande, au format ci-dessus. "
 								"Ne decris pas le document courant.\n");
 				}
@@ -366,14 +366,14 @@ namespace nkentseu::converse {
 			/**
 			 * @brief Remplace chaque occurrence d'un trou du gabarit par une valeur.
 			 * @param s le texte à modifier sur place.
-			 * @param trou le motif à remplacer, par exemple « {invite} ».
+			 * @param hole le motif à remplacer, par exemple « {invite} ».
 			 * @param val le texte mis à sa place.
 			 */
-			static void Remplir(NkString &s, const char *trou, const char *val) {
-				const NkString::SizeType lt = (NkString::SizeType)StrLen(trou);
+			static void Fill(NkString &s, const char *hole, const char *val) {
+				const NkString::SizeType lt = (NkString::SizeType)StrLen(hole);
 				NkString::SizeType pos = 0;
 				for (;;) {
-					NkString::SizeType i = s.Find(trou, pos);
+					NkString::SizeType i = s.Find(hole, pos);
 					if (i == NkString::npos)
 						break;
 					s.Replace(i, lt, val ? val : "");
@@ -388,20 +388,20 @@ namespace nkentseu::converse {
 			 * @return une référence vers l'instance unique.
 			 * @note C'est le seul endroit qui sait quel générateur tourne ; le panneau, lui, n'affiche que Name().
 			 */
-			static NkConverseBackendProcessus &ParDefaut() {
-				static NkConverseBackendProcessus g;
+			static NkConverseBackendProcess &Default() {
+				static NkConverseBackendProcess g;
 				static bool init = false;
 				if (!init) {
 					init = true;
 					if (const char *c = getenv("NK_DESIGN_CMD")) {
-						g.gabarit = NkString(c);
+						g.commandTemplate = NkString(c);
 					} else if (const char *e = getenv("NK_DESIGN_EXE")) {
-						g.gabarit = NkString("\"");
-						g.gabarit.Append(e);
-						g.gabarit.Append("\" --invite \"{invite}\" --sortie \"{sortie}\"");
+						g.commandTemplate = NkString("\"");
+						g.commandTemplate.Append(e);
+						g.commandTemplate.Append("\" --invite \"{invite}\" --sortie \"{sortie}\"");
 					}
 					if (const char *n = getenv("NK_DESIGN_NOM"))
-						g.nom = NkString(n);
+						g.name = NkString(n);
 				}
 				return g;
 			}
@@ -417,13 +417,13 @@ namespace nkentseu::converse {
 			 * @brief Lance la ligne et ATTEND sa fin. Rend faux si le lancement lui-même échoue ; `code` reçoit le
 			 *        code de sortie du processus.
 			 */
-			static bool Lancer(const char *ligne, int32 &code) {
+			static bool Launch(const char *line, int32 &code) {
 #ifdef _WIN32
-				const int n = MultiByteToWideChar(CP_UTF8, 0, ligne, -1, nullptr, 0);
+				const int n = MultiByteToWideChar(CP_UTF8, 0, line, -1, nullptr, 0);
 				if (n <= 0)
 					return false;
 				wchar_t *w = new wchar_t[(nkentseu::usize)n];
-				MultiByteToWideChar(CP_UTF8, 0, ligne, -1, w, n);
+				MultiByteToWideChar(CP_UTF8, 0, line, -1, w, n);
 				STARTUPINFOW si;
 				PROCESS_INFORMATION pi;
 				memset(&si, 0, sizeof(si));
@@ -444,11 +444,11 @@ namespace nkentseu::converse {
 				return true;
 #elif defined(NKENTSEU_PLATFORM_IOS)
 				// (05/11) iOS interdit de lancer un autre programme : system() n'y est meme pas declare utilisable.
-				(void)ligne;
+				(void)line;
 				(void)code;
 				return false;
 #else
-				const int r = system(ligne);
+				const int r = system(line);
 				if (r == -1)
 					return false;
 				code = (int32)r;
@@ -471,7 +471,7 @@ namespace nkentseu::converse {
 	 * C'est un instrument de mesure pour les bancs (exercer toute la chaîne et le rejet), pas un dorsal de travail.
 	 * @ingroup ConverseModule
 	 */
-	class NkConverseBackendConserve final : public NkIConverseBackend {
+	class NkConverseBackendCanned final : public NkIConverseBackend {
 		public:
 			NkString canned;
 			bool available = true;

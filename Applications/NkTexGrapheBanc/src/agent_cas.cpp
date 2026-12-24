@@ -11,7 +11,7 @@
 
 #include "ia.h"
 
-#include "NKConverse/NkConverseFauxServeur.h"
+#include "NKConverse/NkConverseFakeServer.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
@@ -51,7 +51,7 @@ namespace {
 		return t.Find(quoi, 0) != NkString::npos;
 	}
 
-	using Faux = converse::NkFauxServeurIA;
+	using Faux = converse::NkFakeAIServer;
 
 	/// Un atelier, un faux serveur, l'assistant entre les deux.
 	struct Scene {
@@ -59,20 +59,20 @@ namespace {
 			Faux s;
 			NkTexAgentFil f{a};
 
-			explicit Scene(const char *modele = "faux-outils", converse::NkGenreFournisseur genre = converse::NkGenreFournisseur::NK_OLLAMA) {
+			explicit Scene(const char *modele = "faux-outils", converse::NkProviderKind genre = converse::NkProviderKind::NK_ProviderKind_Ollama) {
 				const char *const noms[] = {"faux-outils", "faux-texte", "faux-vision"};
 				for (const char *n : noms) {
-					Faux::Modele m;
-					m.nom = NkString(n);
-					m.outils = !(m.nom == NkString("faux-texte"));
-					m.vision = m.nom == NkString("faux-vision");
-					s.modeles.PushBack(m);
+					Faux::Model m;
+					m.name = NkString(n);
+					m.tools = !(m.name == NkString("faux-texte"));
+					m.vision = m.name == NkString("faux-vision");
+					s.models.PushBack(m);
 				}
 				s.pauseMs = 1u;
-				Verifie(s.Demarrer(39610u), "le faux serveur demarre");
-				f.reglages.genre = genre;
-				f.reglages.modele = NkString(modele);
-				f.reglages.adresse = s.Adresse();
+				Verifie(s.Start(39610u), "le faux serveur demarre");
+				f.reglages.kind = genre;
+				f.reglages.model = NkString(modele);
+				f.reglages.address = s.Address();
 				f.reglages.temperature = 0.f;
 				f.agent.outils.images = NkString(modele) == NkString("faux-vision");
 				sVue = &f.agent;
@@ -82,18 +82,18 @@ namespace {
 			}
 			/// Un tour du modele : un texte (nullptr : aucun), puis des appels « nom », « arguments », ... nullptr.
 			Scene &Tour(const char *texte, const char *n1 = nullptr, const char *a1 = "{}", const char *n2 = nullptr, const char *a2 = "{}", const char *n3 = nullptr, const char *a3 = "{}") {
-				Faux::Tour t;
+				Faux::Turn t;
 				if (texte)
-					t.morceaux.PushBack(NkString(texte));
+					t.chunks.PushBack(NkString(texte));
 				const char *const n[] = {n1, n2, n3}, *const a[] = {a1, a2, a3};
 				for (int32 i = 0; i < 3; ++i)
 					if (n[i]) {
-						converse::NkAppelOutil q;
-						q.nom = NkString(n[i]);
+						converse::NkToolCall q;
+						q.name = NkString(n[i]);
 						q.arguments = NkString(a[i]);
-						t.appels.PushBack(q);
+						t.calls.PushBack(q);
 					}
-				s.Pousser(t);
+				s.Push(t);
 				return *this;
 			}
 			/// Joue la demande jusqu'a sa fin (ou `pas` etapes). Vrai : finie.
@@ -125,11 +125,11 @@ namespace {
 			/// Le message `rang` de la requete `n`, lu dans les OCTETS recus par le serveur ; rang < 0 : depuis la fin.
 			NkString Message(uint32 n, int32 rang, const char *quoi = "content") {
 				converse::NkJsonDoc j;
-				if (!j.Lire(s.Requete(n)))
+				if (!j.Read(s.Request(n)))
 					return NkString("(illisible)");
-				const int32 m = j.Membre(j.Racine(), "messages");
-				const int32 k = rang < 0 ? (int32)j.Taille(m) + rang : rang;
-				return j.TexteDe(j.Element(m, (uint32)k), quoi);
+				const int32 m = j.Member(j.Root(), "messages");
+				const int32 k = rang < 0 ? (int32)j.Size(m) + rang : rang;
+				return j.TextOf(j.Element(m, (uint32)k), quoi);
 			}
 	};
 
@@ -154,8 +154,8 @@ namespace {
 			reduit += o.essentiel ? 1u : 0u;
 			converse::NkJsonDoc j;
 			NkString err;
-			Verifie(j.Lire(NkString(o.schema), &err) && j.TexteDe(j.Racine(), "type") == NkString("object"), "le schema d'un outil est un JSON juste", (NkString(o.nom) + NkString(" : ") + err).CStr());
-			Verifie(j.Lire(NkString(o.exemple), &err), "l'exemple d'un outil est un JSON juste", o.nom);
+			Verifie(j.Read(NkString(o.schema), &err) && j.TextOf(j.Root(), "type") == NkString("object"), "le schema d'un outil est un JSON juste", (NkString(o.nom) + NkString(" : ") + err).CStr());
+			Verifie(j.Read(NkString(o.exemple), &err), "l'exemple d'un outil est un JSON juste", o.nom);
 			Verifie(NkTexTrouveOutil(o.nom) == &o && NkString(o.description).Length() > 20u, "un outil se trouve par son nom, et se decrit", o.nom);
 			// L'EXEMPLE MARCHE : c'est lui qu'on rend avec chaque refus. Sur un mur de briques qui a les noeuds qu'il nomme.
 			NkTexAtelier a;
@@ -381,7 +381,7 @@ namespace {
 			Verifie(n == NkString(q.noms) && p == NkString(q.prose), "un appel ecrit se lit, une phrase reste une phrase", (NkString(q.texte) + NkString(" => [") + n + NkString("] ") + p).CStr());
 			for (usize i = 0; i < a.Size(); ++i) {
 				converse::NkJsonDoc j;
-				Verifie(j.Lire(a[i].arguments) && j.EstObjet(j.Racine()) && j.Membre(j.Racine(), "name") < 0, "ses arguments sont un objet", a[i].arguments.CStr());
+				Verifie(j.Read(a[i].arguments) && j.IsObject(j.Root()) && j.Member(j.Root(), "name") < 0, "ses arguments sont un objet", a[i].arguments.CStr());
 			}
 		}
 		const struct {
@@ -463,7 +463,7 @@ namespace {
 			Verifie(Texte(q.a.doc) == avant && q.a.doc.Version() == v && q.a.doc.NbAnnuler() == n, "une question ne change rien");
 			Verifie(q.f.agent.Reponse() == NkString("Parce que c'est du métal lisse : sa rugosité est basse."), "la reponse se lit", q.f.agent.Reponse().CStr());
 			Verifie(q.Message(0, -1) == NkString(phrase), "LA PHRASE PART TELLE QUELLE", q.Message(0, -1).CStr());
-			Verifie(q.Message(0, 0).StartsWith("Tu es l'assistant") && Contient(q.Message(0, 1), "[État de l'atelier") && Contient(q.s.Requete(0), "\"tools\":["), "la consigne, l'etat et les outils partent");
+			Verifie(q.Message(0, 0).StartsWith("Tu es l'assistant") && Contient(q.Message(0, 1), "[État de l'atelier") && Contient(q.s.Request(0), "\"tools\":["), "la consigne, l'etat et les outils partent");
 			Verifie(q.Message(1, -1, "role") == NkString("tool") && Contient(q.Message(1, -1), "Surface"), "le regard revient au modele", q.Message(1, -1).CStr());
 			Verifie(q.f.agent.Etapes().Size() == 1u && q.Etape(0).ligne == NkString("Regard sur le résultat"), "l'etape se lit", q.Etape(0).ligne.CStr());
 		}
@@ -471,7 +471,7 @@ namespace {
 			sOu = "02 réponse directe";
 			Scene q;
 			q.Tour("Bonjour. Je peux fabriquer une matière, la changer, ou répondre à tes questions.");
-			Verifie(q.Jouer("salut, tu sais faire quoi ?") && !q.a.ouvert && q.f.agent.Etapes().Empty() && q.s.Requetes() == 1u, "un bonjour n'ouvre pas de matiere et ne relance rien");
+			Verifie(q.Jouer("salut, tu sais faire quoi ?") && !q.a.ouvert && q.f.agent.Etapes().Empty() && q.s.Requests() == 1u, "un bonjour n'ouvre pas de matiere et ne relance rien");
 			Verifie(Contient(q.Message(0, 1), "Aucune matière n'est ouverte"), "le modele sait que rien n'est ouvert");
 		}
 		{
@@ -511,14 +511,14 @@ namespace {
 			Verifie(q.Jouer("un vieux mur avec de la mousse") && Contient(Texte(q.a.doc), "mousse_motif") && q.f.agent.Changements() == 3u, "briques, mousse, plus sombre");
 			const NkString un = Texte(q.a.doc);
 			q.Tour("D'accord, je reviens en arrière.", "annuler", "{}");
-			Faux::Tour t;
-			t.morceaux.PushBack(NkString("Le mur est plus vieux, sans mousse."));
+			Faux::Turn t;
+			t.chunks.PushBack(NkString("Le mur est plus vieux, sans mousse."));
 			q.Tour(nullptr, "partir_de", "{\"matiere\":\"briques\"}", "poser_couche", "{\"nom\":\"usure\",\"motif\":\"usure\",\"couleur\":\"beige\",\"quantite\":0.4}");
-			q.s.Pousser(t);
+			q.s.Push(t);
 			Verifie(q.Jouer("non, plutôt comme avant mais plus vieux") && !Contient(Texte(q.a.doc), "mousse") && Contient(Texte(q.a.doc), "usure_motif"), "la correction repart d'avant", Texte(q.a.doc).CStr());
 			Verifie(q.a.Annuler() && Texte(q.a.doc) == un, "Ctrl+Z rend l'etat d'avant la correction");
 			const uint32 d = 4u; // la premiere requete de la seconde demande
-			Verifie(Contient(q.s.Requete(d), "un vieux mur avec de la mousse") && Contient(q.s.Requete(d), "Un mur de briques un peu sombre") && q.Message(d, -1) == NkString("non, plutôt comme avant mais plus vieux"), "la conversation garde ses tours");
+			Verifie(Contient(q.s.Request(d), "un vieux mur avec de la mousse") && Contient(q.s.Request(d), "Un mur de briques un peu sombre") && q.Message(d, -1) == NkString("non, plutôt comme avant mais plus vieux"), "la conversation garde ses tours");
 			Verifie(Contient(q.Message(d, -2), "À la demande d'avant, tes outils ont donné : ") && Contient(q.Message(d, -2), "« mousse » posée"), "et ce que les outils ont fait", q.Message(d, -2).CStr());
 		}
 		{
@@ -562,7 +562,7 @@ namespace {
 			}
 			q.Jouer("fais-le briller");
 			NkSnprintf(b, sizeof(b), "%u tours", q.f.agent.Tours());
-			Verifie(!q.f.Occupe() && q.f.agent.Issue() == NkTexAgentIssue::NK_PLAFOND && q.f.agent.Tours() == 6u && q.s.Requetes() == 6u, "LE PLAFOND COUPE", b);
+			Verifie(!q.f.Occupe() && q.f.agent.Issue() == NkTexAgentIssue::NK_PLAFOND && q.f.agent.Tours() == 6u && q.s.Requests() == 6u, "LE PLAFOND COUPE", b);
 			Verifie(Contient(q.f.agent.Reponse(), "après 6 étapes") && q.a.doc.NbAnnuler() == 2u && q.a.Annuler() && q.a.doc.NbAnnuler() == 1u, "il le dit, et un Ctrl+Z defait tout", q.f.agent.Reponse().CStr());
 			q.f.Arreter();
 		}
@@ -582,11 +582,11 @@ namespace {
 			q.a.Choisir("bois");
 			const NkString avant = Texte(q.a.doc);
 			const uint32 n = q.a.doc.NbAnnuler();
-			Faux::Tour t;
+			Faux::Turn t;
 			for (int32 i = 0; i < 400; ++i)
-				t.morceaux.PushBack(NkString("bla "));
+				t.chunks.PushBack(NkString("bla "));
 			q.Tour(nullptr, "ajuster", "{\"lumiere\":0.6}");
-			q.s.Pousser(t);
+			q.s.Push(t);
 			Verifie(!q.Jouer("plus sombre", 1u) && q.f.Occupe(), "au milieu");
 			q.s.pauseMs = 20u;
 			NkChrono c;
@@ -627,7 +627,7 @@ namespace {
 			q.a.Choisir("bois");
 			q.Tour(nullptr, "ajuster", "{\"lumiere\":0.7}");
 			q.Jouer("plus sombre", 1u);
-			q.s.Arreter();
+			q.s.Stop();
 			Verifie(q.Suivre(0, 60000.0) && q.f.agent.Issue() == NkTexAgentIssue::NK_ECHEC && Contient(q.f.agent.Reponse(), "Annuler le défait"), "l'echec se dit, ce qui est fait reste", q.f.agent.Reponse().CStr());
 			Verifie(q.a.doc.NbAnnuler() == 2u && q.a.Annuler() && q.a.doc.NbAnnuler() == 1u, "et se defait d'un coup");
 		}
@@ -637,12 +637,12 @@ namespace {
 			q.a.Choisir("pierre");
 			q.Tour("Je pose la neige.\n<outil nom=\"poser_couche\">{\"nom\":\"neige\",\"matiere\":\"neige\",\"quantite\":0.2}</outil>").Tour("Un peu de neige sur la pierre.");
 			Verifie(q.Jouer("un peu de neige dessus") && Contient(Texte(q.a.doc), "neige"), "un bloc <outil> agit");
-			Verifie(!q.f.Natifs() && !Contient(q.s.Requete(q.s.Requetes() - 1u), "\"tools\":[") && Contient(q.Message(q.s.Requetes() - 1u, 0), "<outil nom=") && Contient(q.Message(q.s.Requetes() - 1u, 0), "- poser_couche"), "les outils sont decrits dans la consigne");
-			Verifie(q.Message(q.s.Requetes() - 1u, -1, "role") == NkString("user") && Contient(q.Message(q.s.Requetes() - 1u, -1), "[résultat de l'outil poser_couche]"), "le resultat revient en texte", q.Message(q.s.Requetes() - 1u, -1).CStr());
+			Verifie(!q.f.Natifs() && !Contient(q.s.Request(q.s.Requests() - 1u), "\"tools\":[") && Contient(q.Message(q.s.Requests() - 1u, 0), "<outil nom=") && Contient(q.Message(q.s.Requests() - 1u, 0), "- poser_couche"), "les outils sont decrits dans la consigne");
+			Verifie(q.Message(q.s.Requests() - 1u, -1, "role") == NkString("user") && Contient(q.Message(q.s.Requests() - 1u, -1), "[résultat de l'outil poser_couche]"), "le resultat revient en texte", q.Message(q.s.Requests() - 1u, -1).CStr());
 			Verifie(q.f.agent.Reponse() == NkString("Un peu de neige sur la pierre.") && q.Etape(0).ligne == NkString("Je pose la neige."), "les blocs ne se lisent pas dans la conversation", q.f.agent.Reponse().CStr());
-			const uint32 n = q.s.Requetes();
+			const uint32 n = q.s.Requests();
 			q.Tour("De rien.");
-			Verifie(q.Jouer("merci") && q.s.Requetes() == n + 1u, "le refus des outils natifs ne se paie qu'une fois");
+			Verifie(q.Jouer("merci") && q.s.Requests() == n + 1u, "le refus des outils natifs ne se paie qu'une fois");
 		}
 		{
 			sOu = "15 un JSON écrit au lieu d'un appel";
@@ -660,30 +660,30 @@ namespace {
 		}
 		for (int32 k = 0; k < 2; ++k) {
 			sOu = k ? "18 Anthropic" : "17 OpenAI";
-			Scene q("faux-vision", k ? converse::NkGenreFournisseur::NK_ANTHROPIC : converse::NkGenreFournisseur::NK_OPENAI);
+			Scene q("faux-vision", k ? converse::NkProviderKind::NK_ProviderKind_Anthropic : converse::NkProviderKind::NK_ProviderKind_OpenAI);
 			q.f.cle = NkString("cle-de-banc");
-			q.s.cleAttendue = NkString("cle-de-banc");
+			q.s.expectedKey = NkString("cle-de-banc");
 			q.a.Choisir("cuir");
 			q.Tour("Je regarde d'abord.", "regarder", "{}", "voir_graphe", "{}").Tour(nullptr, "changer_couleurs", "{\"couleurs\":[\"#0f2a1c\",\"#2c5c40\"]}").Tour("Un cuir vert foncé.");
 			Verifie(q.Jouer("en vert bouteille") && q.f.agent.Issue() == NkTexAgentIssue::NK_FINI && Contient(Texte(q.a.doc), "#2c5c40"), "la boucle va au bout", q.f.agent.Reponse().CStr());
-			const NkString r = q.s.Requete(1);
+			const NkString r = q.s.Request(1);
 			Verifie(Contient(r, k ? "\"type\":\"tool_result\",\"tool_use_id\":" : "\"role\":\"tool\"") && Contient(r, k ? "\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"iVBORw0KGgo" : "\"image_url\":{\"url\":\"data:image/png;base64,iVBORw0KGgo"), "les resultats et l'image au format du service");
 			converse::NkJsonDoc j;
-			Verifie(j.Lire(r) && j.Lire(q.s.Requete(2)), "un corps juste");
+			Verifie(j.Read(r) && j.Read(q.s.Request(2)), "un corps juste");
 		}
 		{
 			sOu = "19 un modèle qui voit, chez Ollama";
 			Scene q("faux-vision");
 			q.a.Choisir("carrelage");
 			q.Tour(nullptr, "regarder", "{}").Tour(nullptr, "ajuster", "{\"taille\":0.5}").Tour(nullptr, "regarder", "{}").Tour("Les carreaux sont deux fois plus petits.");
-			Verifie(q.Jouer("plus petits") && Contient(q.s.Requete(1), "\"images\":[\"iVBORw0KGgo"), "l'apercu part avec le resultat");
-			const NkString r = q.s.Requete(3);
+			Verifie(q.Jouer("plus petits") && Contient(q.s.Request(1), "\"images\":[\"iVBORw0KGgo"), "l'apercu part avec le resultat");
+			const NkString r = q.s.Request(3);
 			const NkString::SizeType un = r.Find("\"images\":[", 0);
 			Verifie(un != NkString::npos && r.Find("\"images\":[", un + 5) == NkString::npos, "une seule image a la fois, la derniere");
 			Scene m;
 			m.a.Choisir("carrelage");
 			m.Tour(nullptr, "regarder", "{}").Tour("Oui.");
-			Verifie(m.Jouer("c'est bien ?") && !Contient(m.s.Requete(1), "\"images\":["), "un modele qui ne voit pas ne recoit que les mots");
+			Verifie(m.Jouer("c'est bien ?") && !Contient(m.s.Request(1), "\"images\":["), "un modele qui ne voit pas ne recoit que les mots");
 		}
 		{
 			sOu = "20 des variantes, puis « la deuxième »";
@@ -706,7 +706,7 @@ namespace {
 			Verifie(q.Jouer("mets-la sur la table") && q.f.agent.Refus() == 1u && Contient(q.Message(1, -1), "Aucun objet choisi") && Contient(q.Message(0, 1), "Objet choisi dans la scène : aucun."), "le refus de la scene revient tel quel", q.Message(1, -1).CStr());
 			permis = true;
 			q.Tour(nullptr, "poser_sur_objet", "{\"objet\":\"Table 1\"}").Tour("C'est posé sur la table.");
-			Verifie(q.Jouer("c'est la Table 1") && q.Etape(0).ligne == NkString("Matière posée sur « Table 1 »") && Contient(q.Message(q.s.Requetes() - 1u, -1), "posée sur"), "accepte, il le dit", q.Etape(0).ligne.CStr());
+			Verifie(q.Jouer("c'est la Table 1") && q.Etape(0).ligne == NkString("Matière posée sur « Table 1 »") && Contient(q.Message(q.s.Requests() - 1u, -1), "posée sur"), "accepte, il le dit", q.Etape(0).ligne.CStr());
 		}
 		{
 			sOu = "22 il prétend avoir agi";
@@ -715,8 +715,8 @@ namespace {
 			q.Tour("J'ai ajouté des rayures à la matière.").Tour(nullptr, "poser_couche", "{\"nom\":\"rayures\",\"motif\":\"rayures\",\"relief\":-0.3}").Tour("Des rayures fines traversent le bois.");
 			Verifie(q.Jouer("raye-le") && q.f.agent.Changements() == 1u && Contient(q.Message(1, -1), "Tu n'as appelé aucun outil"), "« j'ai fait » sans rien faire est repris une fois");
 			q.Tour("C'est fait !").Tour("C'est fait !");
-			const uint32 n = q.s.Requetes();
-			Verifie(q.Jouer("encore") && q.s.Requetes() == n + 2u && !q.f.Occupe(), "une fois, pas deux");
+			const uint32 n = q.s.Requests();
+			Verifie(q.Jouer("encore") && q.s.Requests() == n + 2u && !q.f.Occupe(), "une fois, pas deux");
 		}
 		{
 			sOu = "23 réponse vide, réflexion visible";
@@ -752,10 +752,10 @@ namespace {
 			q.f.outilsModele = 0;
 			q.a.Choisir("bois");
 			q.Tour("ok");
-			Verifie(q.Jouer("salut") && q.s.Requetes() == 1u && Contient(q.Message(0, 0), "- poser_couche") && !Contient(q.Message(0, 0), "- exporter"), "les outils essentiels seulement, sans essai perdu en natif");
+			Verifie(q.Jouer("salut") && q.s.Requests() == 1u && Contient(q.Message(0, 0), "- poser_couche") && !Contient(q.Message(0, 0), "- exporter"), "les outils essentiels seulement, sans essai perdu en natif");
 			char b[80];
-			NkSnprintf(b, sizeof(b), "%u octets envoyes", (unsigned)q.s.Requete(0).Length());
-			Verifie(q.s.Requete(0).Length() < 14000u, "une invite qui tient dans la fenetre d'un petit modele", b);
+			NkSnprintf(b, sizeof(b), "%u octets envoyes", (unsigned)q.s.Request(0).Length());
+			Verifie(q.s.Request(0).Length() < 14000u, "une invite qui tient dans la fenetre d'un petit modele", b);
 			NkFputs((NkString("  invite reduite : ") + NkString(b) + NkString("\n")).CStr(), NkStdStream::NK_StdStream_Output);
 		}
 		{
@@ -770,16 +770,16 @@ namespace {
 				Verifie(q.Jouer("encore une question, sur la même matière ?"), "elle finit");
 			}
 			uint32 pire = 0;
-			for (uint32 i = 0; i < q.s.Requetes(); ++i) {
+			for (uint32 i = 0; i < q.s.Requests(); ++i) {
 				converse::NkJsonDoc j;
-				if (!j.Lire(q.s.Requete(i)))
+				if (!j.Read(q.s.Request(i)))
 					continue;
 				uint32 n = 0;
-				const int32 m = j.Membre(j.Racine(), "messages");
-				for (uint32 k = 0; k < j.Taille(m); ++k)
-					n += (uint32)j.TexteDe(j.Element(m, k), "content").Length();
+				const int32 m = j.Member(j.Root(), "messages");
+				for (uint32 k = 0; k < j.Size(m); ++k)
+					n += (uint32)j.TextOf(j.Element(m, k), "content").Length();
 				pire = n > pire ? n : pire;
-				Verifie(j.TexteDe(m, "0.content").StartsWith("Tu es l'assistant"), "la consigne reste en tete");
+				Verifie(j.TextOf(m, "0.content").StartsWith("Tu es l'assistant"), "la consigne reste en tete");
 			}
 			char b[80];
 			NkSnprintf(b, sizeof(b), "%u caracteres au plus", pire);
@@ -858,10 +858,10 @@ namespace {
 			q.a.Choisir("bois");
 			q.f.agent.Reprendre(NkString("un vieux parquet"), NkString("Voilà un parquet gris."));
 			q.Tour("Il est gris.");
-			Verifie(q.Jouer("il est comment déjà ?") && Contient(q.s.Requete(0), "un vieux parquet") && Contient(q.s.Requete(0), "Voilà un parquet gris."), "ses tours d'avant reviennent");
+			Verifie(q.Jouer("il est comment déjà ?") && Contient(q.s.Request(0), "un vieux parquet") && Contient(q.s.Request(0), "Voilà un parquet gris."), "ses tours d'avant reviennent");
 			q.f.agent.Oublier();
 			q.Tour("Je ne sais pas.");
-			Verifie(q.Jouer("et là ?") && !Contient(q.s.Requete(1), "un vieux parquet"), "une conversation neuve les oublie");
+			Verifie(q.Jouer("et là ?") && !Contient(q.s.Request(1), "un vieux parquet"), "une conversation neuve les oublie");
 			Verifie(NkTexPetitModele(NkString("3.2B")) && NkTexPetitModele(NkString("815M")) && !NkTexPetitModele(NkString("7.6B")) && !NkTexPetitModele(NkString("14B")) && !NkTexPetitModele(NkString("")), "un petit modele se reconnait a sa taille");
 		}
 		{

@@ -59,9 +59,9 @@ namespace nkentseu::converse {
 	 * @brief Un en-tête HTTP : son nom et sa valeur.
 	 * @ingroup ConverseModule
 	 */
-	struct NkEnteteIA {
-			NkString cle;
-			NkString valeur;
+	struct NkAIHeader {
+			NkString key;
+			NkString value;
 	};
 
 	/**
@@ -71,16 +71,16 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 * @note Les en-têtes peuvent porter une clé : ils ne se journalisent jamais.
 	 */
-	struct NkRequeteHttpIA {
+	struct NkAIHttpRequest {
 			bool post = true;
 			NkString url;
-			NkVector<NkEnteteIA> entetes; ///< ⚠️ peut porter une CLE : jamais journalise
-			NkString corps;
+			NkVector<NkAIHeader> headers; ///< ⚠️ peut porter une CLE : jamais journalise
+			NkString body;
 			/**
 			 * @brief Délai d'INACTIVITÉ en flux, délai total sinon. Le premier appel d'un modèle local le charge
 			 *        depuis le disque : 34,7 s mesurées le 17/09.
 			 */
-			nkentseu::uint32 delaiMs = 300000u;
+			nkentseu::uint32 timeoutMs = 300000u;
 	};
 
 	/**
@@ -89,17 +89,17 @@ namespace nkentseu::converse {
 	 * viaCurl dit que la requête est passée par curl ; annule, que le lecteur du flux a demandé l'arrêt.
 	 * @ingroup ConverseModule
 	 */
-	struct NkResultatHttpIA {
-			nkentseu::uint32 statut = 0u; ///< 0 = personne n'a repondu
-			NkString corps;				  ///< le corps ENTIER (aussi en flux)
-			NkString erreur;			  ///< ce qui a manque, quand `statut == 0`
+	struct NkAIHttpResult {
+			nkentseu::uint32 status = 0u; ///< 0 = personne n'a repondu
+			NkString body;				  ///< le corps ENTIER (aussi en flux)
+			NkString error;			  ///< ce qui a manque, quand `status == 0`
 			bool viaCurl = false;
-			bool annule = false;		  ///< le lecteur du flux a demande l'arret
+			bool cancelled = false;		  ///< le lecteur du flux a demande l'arret
 			/**
 			 * @brief Les en-têtes de la réponse (chemin NKNetwork ; vide par curl) : un
 			 *        serveur MCP de l'ancienne ère y rend sa session « Mcp-Session-Id ».
 			 */
-			NkVector<NkEnteteIA> entetesReponse;
+			NkVector<NkAIHeader> responseHeaders;
 	};
 
 	/**
@@ -107,7 +107,7 @@ namespace nkentseu::converse {
 	 *        false pour arrêter.
 	 * @ingroup ConverseModule
 	 */
-	using NkFluxHttpIA = nkentseu::NkFunction<bool(nkentseu::uint32, const char *, nkentseu::uint32)>;
+	using NkAIHttpStream = nkentseu::NkFunction<bool(nkentseu::uint32, const char *, nkentseu::uint32)>;
 
 	namespace transportdetail {
 
@@ -117,18 +117,18 @@ namespace nkentseu::converse {
 		 * @param p le préfixe.
 		 * @return true s'il commence par p.
 		 */
-		inline bool CommencePar(const NkString &s, const char *p) {
+		inline bool StartsWith(const NkString &s, const char *p) {
 			return s.StartsWith(p);
 		}
 
 		/**
 		 * @brief Un nom de fichier temporaire unique (processus, compteur, horloge), dans TEMP ou TMP.
-		 * @param suffixe la fin du nom, par exemple « corps.json ».
+		 * @param suffix la fin du nom, par exemple « corps.json ».
 		 * @return le chemin complet ; le fichier n'est pas créé.
 		 */
-		inline NkString FichierTemporaire(const char *suffixe) {
-			static nkentseu::NkAtomic<nkentseu::uint32> sCompteur{0u};
-			const nkentseu::uint32 n = sCompteur.FetchAdd(1u);
+		inline NkString TemporaryFile(const char *suffix) {
+			static nkentseu::NkAtomic<nkentseu::uint32> sCounter{0u};
+			const nkentseu::uint32 n = sCounter.FetchAdd(1u);
 			const char *tmp = std::getenv("TEMP");
 			if (!tmp || !*tmp)
 				tmp = std::getenv("TMP");
@@ -145,7 +145,7 @@ namespace nkentseu::converse {
 #endif
 			char b[512];
 			std::snprintf(b, sizeof(b), "%s/nkconverse_%lu_%lu_%u_%s", tmp, pid, t, static_cast<unsigned>(n),
-						  suffixe ? suffixe : "tmp");
+						  suffix ? suffix : "tmp");
 			return NkString(b);
 		}
 
@@ -169,54 +169,54 @@ namespace nkentseu::converse {
 
 		/**
 		 * @brief Lance une ligne de commande et livre sa sortie (stdout et stderr) au fil de l'eau.
-		 * @param ligne la ligne de commande complète.
-		 * @param lire reçoit chaque morceau de sortie ; s'il rend false, le processus est arrêté.
+		 * @param line la ligne de commande complète.
+		 * @param onRead reçoit chaque morceau de sortie ; s'il rend false, le processus est arrêté.
 		 * @param code reçoit le code de sortie du processus (-1 au départ).
-		 * @param coupe reçoit true si lire a demandé l'arrêt.
+		 * @param cut reçoit true si onRead a demandé l'arrêt.
 		 * @return false si le lancement lui-même échoue.
 		 */
-		inline bool LancerEnFlux(const NkString &ligne, const nkentseu::NkFunction<bool(const char *, nkentseu::uint32)> &lire,
-								 nkentseu::int32 &code, bool &coupe) {
+		inline bool LaunchStreaming(const NkString &line, const nkentseu::NkFunction<bool(const char *, nkentseu::uint32)> &onRead,
+								 nkentseu::int32 &code, bool &cut) {
 			code = -1;
-			coupe = false;
+			cut = false;
 #if defined(_WIN32)
 			SECURITY_ATTRIBUTES sa;
 			std::memset(&sa, 0, sizeof(sa));
 			sa.nLength = sizeof(sa);
 			sa.bInheritHandle = TRUE;
-			HANDLE lecture = nullptr, ecriture = nullptr;
-			if (!CreatePipe(&lecture, &ecriture, &sa, 0))
+			HANDLE readEnd = nullptr, writeEnd = nullptr;
+			if (!CreatePipe(&readEnd, &writeEnd, &sa, 0))
 				return false;
-			SetHandleInformation(lecture, HANDLE_FLAG_INHERIT, 0);
-			const int n = MultiByteToWideChar(CP_UTF8, 0, ligne.CStr(), -1, nullptr, 0);
+			SetHandleInformation(readEnd, HANDLE_FLAG_INHERIT, 0);
+			const int n = MultiByteToWideChar(CP_UTF8, 0, line.CStr(), -1, nullptr, 0);
 			if (n <= 0) {
-				CloseHandle(lecture);
-				CloseHandle(ecriture);
+				CloseHandle(readEnd);
+				CloseHandle(writeEnd);
 				return false;
 			}
 			wchar_t *w = new wchar_t[static_cast<nkentseu::usize>(n)];
-			MultiByteToWideChar(CP_UTF8, 0, ligne.CStr(), -1, w, n);
+			MultiByteToWideChar(CP_UTF8, 0, line.CStr(), -1, w, n);
 			STARTUPINFOW si;
 			PROCESS_INFORMATION pi;
 			std::memset(&si, 0, sizeof(si));
 			std::memset(&pi, 0, sizeof(pi));
 			si.cb = sizeof(si);
 			si.dwFlags = STARTF_USESTDHANDLES;
-			si.hStdOutput = ecriture;
-			si.hStdError = ecriture;
+			si.hStdOutput = writeEnd;
+			si.hStdError = writeEnd;
 			si.hStdInput = nullptr;
 			const BOOL ok = CreateProcessW(nullptr, w, nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi);
 			delete[] w;
-			CloseHandle(ecriture);
+			CloseHandle(writeEnd);
 			if (!ok) {
-				CloseHandle(lecture);
+				CloseHandle(readEnd);
 				return false;
 			}
 			char buf[4096];
-			DWORD lu = 0;
-			while (ReadFile(lecture, buf, sizeof(buf), &lu, nullptr) && lu > 0) {
-				if (!lire(buf, static_cast<nkentseu::uint32>(lu))) {
-					coupe = true;
+			DWORD bytesRead = 0;
+			while (ReadFile(readEnd, buf, sizeof(buf), &bytesRead, nullptr) && bytesRead > 0) {
+				if (!onRead(buf, static_cast<nkentseu::uint32>(bytesRead))) {
+					cut = true;
 					TerminateProcess(pi.hProcess, 1);
 					break;
 				}
@@ -227,19 +227,19 @@ namespace nkentseu::converse {
 			code = static_cast<nkentseu::int32>(ec);
 			CloseHandle(pi.hThread);
 			CloseHandle(pi.hProcess);
-			CloseHandle(lecture);
+			CloseHandle(readEnd);
 			return true;
 #else
-			NkString l = ligne;
+			NkString l = line;
 			l.Append(" 2>&1");
 			std::FILE *f = popen(l.CStr(), "r");
 			if (!f)
 				return false;
 			char buf[4096];
-			nkentseu::usize lu;
-			while ((lu = std::fread(buf, 1, sizeof(buf), f)) > 0) {
-				if (!lire(buf, static_cast<nkentseu::uint32>(lu))) {
-					coupe = true;
+			nkentseu::usize bytesRead;
+			while ((bytesRead = std::fread(buf, 1, sizeof(buf), f)) > 0) {
+				if (!onRead(buf, static_cast<nkentseu::uint32>(bytesRead))) {
+					cut = true;
 					break;
 				}
 			}
@@ -255,9 +255,9 @@ namespace nkentseu::converse {
 		 * @param rq la requête.
 		 * @return true si un Content-Type est déjà présent (sans tenir compte de la casse).
 		 */
-		inline bool AUnType(const NkRequeteHttpIA &rq) {
-			for (nkentseu::usize i = 0; i < rq.entetes.Size(); ++i) {
-				NkString c = rq.entetes[i].cle;
+		inline bool HasContentType(const NkAIHttpRequest &rq) {
+			for (nkentseu::usize i = 0; i < rq.headers.Size(); ++i) {
+				NkString c = rq.headers[i].key;
 				c.ToLower();
 				if (c == "content-type")
 					return true;
@@ -269,36 +269,36 @@ namespace nkentseu::converse {
 		 * @brief Envoie la requête par NKNetwork (http, ou https quand TLS est compilé).
 		 * @param rq la requête.
 		 * @param res reçoit le résultat.
-		 * @param flux le lecteur du flux, ou nul pour une réponse entière.
+		 * @param stream le lecteur du flux, ou nul pour une réponse entière.
 		 */
-		inline void ParNKNetwork(const NkRequeteHttpIA &rq, NkResultatHttpIA &res, const NkFluxHttpIA *flux) {
+		inline void ViaNKNetwork(const NkAIHttpRequest &rq, NkAIHttpResult &res, const NkAIHttpStream *stream) {
 			nkentseu::net::NkHTTPClient http;
 			nkentseu::net::NkHTTPClient::Config cfg;
-			cfg.defaultTimeoutMs = rq.delaiMs;
+			cfg.defaultTimeoutMs = rq.timeoutMs;
 			cfg.userAgent = NkString("NKConverse/1.0");
 			http.Configure(cfg);
 			nkentseu::net::NkHTTPRequest r;
 			r.url = rq.url;
 			r.method = rq.post ? nkentseu::net::NkHTTPMethod::NK_HTTP_POST : nkentseu::net::NkHTTPMethod::NK_HTTP_GET;
-			r.timeoutMs = rq.delaiMs;
+			r.timeoutMs = rq.timeoutMs;
 			if (rq.post) {
-				r.body = rq.corps;
-				if (!AUnType(rq)) // (11/12/2026, connexion-ia-3) OAuth parle en formulaire : un SEUL Content-Type
+				r.body = rq.body;
+				if (!HasContentType(rq)) // (11/12/2026, connexion-ia-3) OAuth parle en formulaire : un SEUL Content-Type
 					r.AddHeader("Content-Type", "application/json");
 			}
-			for (nkentseu::usize i = 0; i < rq.entetes.Size(); ++i)
-				r.AddHeader(rq.entetes[i].cle.CStr(), rq.entetes[i].valeur.CStr());
-			if (flux && *flux != nullptr) {
-				const NkFluxHttpIA *f = flux;
+			for (nkentseu::usize i = 0; i < rq.headers.Size(); ++i)
+				r.AddHeader(rq.headers[i].key.CStr(), rq.headers[i].value.CStr());
+			if (stream && *stream != nullptr) {
+				const NkAIHttpStream *f = stream;
 				r.onBody = [f](nkentseu::uint32 st, const char *d, nkentseu::uint32 n) { return (*f)(st, d, n); };
 			}
-			const nkentseu::net::NkHTTPResponse rep = http.Send(r);
-			res.statut = rep.statusCode;
-			res.corps = rep.body;
-			for (nkentseu::usize i = 0; i < rep.headers.Size(); ++i)
-				res.entetesReponse.PushBack({rep.headers[i].key, rep.headers[i].value});
-			res.erreur = rep.error;
-			res.annule = rep.error == "flux arrete par l'appelant";
+			const nkentseu::net::NkHTTPResponse resp = http.Send(r);
+			res.status = resp.statusCode;
+			res.body = resp.body;
+			for (nkentseu::usize i = 0; i < resp.headers.Size(); ++i)
+				res.responseHeaders.PushBack({resp.headers[i].key, resp.headers[i].value});
+			res.error = resp.error;
+			res.cancelled = resp.error == "flux arrete par l'appelant";
 		}
 
 		/**
@@ -306,107 +306,107 @@ namespace nkentseu::converse {
 		 * La clé n'apparaît donc jamais sur la ligne de commande.
 		 * @param rq la requête.
 		 * @param res reçoit le résultat (viaCurl à true).
-		 * @param flux le lecteur du flux, ou nul pour une réponse entière.
+		 * @param stream le lecteur du flux, ou nul pour une réponse entière.
 		 */
-		inline void ParCurl(const NkRequeteHttpIA &rq, NkResultatHttpIA &res, const NkFluxHttpIA *flux) {
+		inline void ViaCurl(const NkAIHttpRequest &rq, NkAIHttpResult &res, const NkAIHttpStream *stream) {
 			res.viaCurl = true;
-			const NkString fEntetes = FichierTemporaire("entetes.txt");
-			const NkString fCorps = FichierTemporaire("corps.json");
-			NkString entetes;
-			if (rq.post && !AUnType(rq))
-				entetes.Append("Content-Type: application/json\n");
-			for (nkentseu::usize i = 0; i < rq.entetes.Size(); ++i) {
-				entetes.Append(rq.entetes[i].cle);
-				entetes.Append(": ");
-				entetes.Append(rq.entetes[i].valeur);
-				entetes.Append("\n");
+			const NkString fHeaders = TemporaryFile("entetes.txt");
+			const NkString fBody = TemporaryFile("corps.json");
+			NkString headers;
+			if (rq.post && !HasContentType(rq))
+				headers.Append("Content-Type: application/json\n");
+			for (nkentseu::usize i = 0; i < rq.headers.Size(); ++i) {
+				headers.Append(rq.headers[i].key);
+				headers.Append(": ");
+				headers.Append(rq.headers[i].value);
+				headers.Append("\n");
 			}
-			if (!nkentseu::NkFile::WriteAllText(fEntetes.CStr(), entetes.CStr())) {
-				res.erreur = NkString("impossible d'ecrire le fichier d'en-tetes temporaire de curl");
+			if (!nkentseu::NkFile::WriteAllText(fHeaders.CStr(), headers.CStr())) {
+				res.error = NkString("impossible d'ecrire le fichier d'en-tetes temporaire de curl");
 				return;
 			}
-			if (rq.post && !nkentseu::NkFile::WriteAllText(fCorps.CStr(), rq.corps.CStr())) {
-				nkentseu::NkFile::Delete(fEntetes.CStr());
-				res.erreur = NkString("impossible d'ecrire le corps temporaire de curl");
+			if (rq.post && !nkentseu::NkFile::WriteAllText(fBody.CStr(), rq.body.CStr())) {
+				nkentseu::NkFile::Delete(fHeaders.CStr());
+				res.error = NkString("impossible d'ecrire le corps temporaire de curl");
 				return;
 			}
-			NkString ligne("\"");
-			ligne.Append(CurlExe());
-			ligne.Append("\" -sS -N -i");
+			NkString line("\"");
+			line.Append(CurlExe());
+			line.Append("\" -sS -N -i");
 			char d[64];
-			std::snprintf(d, sizeof(d), " --connect-timeout 10 --max-time %u", static_cast<unsigned>(rq.delaiMs / 1000u + 30u));
-			ligne.Append(d);
-			ligne.Append(rq.post ? " -X POST" : " -X GET");
-			ligne.Append(" -H @\"");
-			ligne.Append(fEntetes);
-			ligne.Append("\"");
+			std::snprintf(d, sizeof(d), " --connect-timeout 10 --max-time %u", static_cast<unsigned>(rq.timeoutMs / 1000u + 30u));
+			line.Append(d);
+			line.Append(rq.post ? " -X POST" : " -X GET");
+			line.Append(" -H @\"");
+			line.Append(fHeaders);
+			line.Append("\"");
 			if (rq.post) {
-				ligne.Append(" --data-binary @\"");
-				ligne.Append(fCorps);
-				ligne.Append("\"");
+				line.Append(" --data-binary @\"");
+				line.Append(fBody);
+				line.Append("\"");
 			}
-			ligne.Append(" \"");
-			ligne.Append(rq.url);
-			ligne.Append("\"");
+			line.Append(" \"");
+			line.Append(rq.url);
+			line.Append("\"");
 
 			// LA LECTURE : les en-tetes d'abord (sautant un « 100 Continue » ou un
 			// « Connection established » de mandataire), le corps ensuite.
-			NkString brut;
-			nkentseu::usize finEntetes = 0u;
-			bool enCorps = false;
-			nkentseu::usize livre = 0u;
-			const nkentseu::NkFunction<bool(const char *, nkentseu::uint32)> lire = [&](const char *p, nkentseu::uint32 n) {
-				brut.Append(p, static_cast<NkString::SizeType>(n));
-				while (!enCorps) {
-					const NkString::SizeType fin = brut.Find("\r\n\r\n", static_cast<NkString::SizeType>(finEntetes));
-					if (fin == NkString::npos)
+			NkString raw;
+			nkentseu::usize headersEnd = 0u;
+			bool inBody = false;
+			nkentseu::usize delivered = 0u;
+			const nkentseu::NkFunction<bool(const char *, nkentseu::uint32)> read = [&](const char *p, nkentseu::uint32 n) {
+				raw.Append(p, static_cast<NkString::SizeType>(n));
+				while (!inBody) {
+					const NkString::SizeType end = raw.Find("\r\n\r\n", static_cast<NkString::SizeType>(headersEnd));
+					if (end == NkString::npos)
 						return true;
-					NkString bloc(brut.CStr() + finEntetes, static_cast<NkString::SizeType>(fin - finEntetes));
+					NkString block(raw.CStr() + headersEnd, static_cast<NkString::SizeType>(end - headersEnd));
 					nkentseu::uint32 st = 0u;
-					const NkString::SizeType sp = bloc.Find(' ');
-					if (CommencePar(bloc, "HTTP/") && sp != NkString::npos)
-						for (NkString::SizeType k = sp + 1; k < bloc.Length() && bloc[k] >= '0' && bloc[k] <= '9'; ++k)
-							st = st * 10u + static_cast<nkentseu::uint32>(bloc[k] - '0');
-					finEntetes = static_cast<nkentseu::usize>(fin + 4u);
-					if (st == 0u || (st >= 100u && st < 200u) || bloc.Find("onnection established") != NkString::npos)
+					const NkString::SizeType sp = block.Find(' ');
+					if (StartsWith(block, "HTTP/") && sp != NkString::npos)
+						for (NkString::SizeType k = sp + 1; k < block.Length() && block[k] >= '0' && block[k] <= '9'; ++k)
+							st = st * 10u + static_cast<nkentseu::uint32>(block[k] - '0');
+					headersEnd = static_cast<nkentseu::usize>(end + 4u);
+					if (st == 0u || (st >= 100u && st < 200u) || block.Find("onnection established") != NkString::npos)
 						continue; // un bloc intermediaire : le vrai suit
-					res.statut = st;
-					enCorps = true;
-					livre = finEntetes;
+					res.status = st;
+					inBody = true;
+					delivered = headersEnd;
 				}
-				if (enCorps && brut.Length() > livre) {
-					const nkentseu::usize debut = livre;
-					livre = static_cast<nkentseu::usize>(brut.Length());
-					if (flux && *flux != nullptr &&
-						!(*flux)(res.statut, brut.CStr() + debut, static_cast<nkentseu::uint32>(livre - debut)))
+				if (inBody && raw.Length() > delivered) {
+					const nkentseu::usize start = delivered;
+					delivered = static_cast<nkentseu::usize>(raw.Length());
+					if (stream && *stream != nullptr &&
+						!(*stream)(res.status, raw.CStr() + start, static_cast<nkentseu::uint32>(delivered - start)))
 						return false;
 				}
 				return true;
 			};
 			nkentseu::int32 code = -1;
-			bool coupe = false;
-			const bool lance = LancerEnFlux(ligne, lire, code, coupe);
-			nkentseu::NkFile::Delete(fEntetes.CStr()); // ⚠️ la cle ne reste pas sur le disque
+			bool cut = false;
+			const bool launched = LaunchStreaming(line, read, code, cut);
+			nkentseu::NkFile::Delete(fHeaders.CStr()); // ⚠️ la cle ne reste pas sur le disque
 			if (rq.post)
-				nkentseu::NkFile::Delete(fCorps.CStr());
-			res.annule = coupe;
-			if (!lance) {
-				res.erreur = NkString("curl ne s'est pas lance (ni HTTPS compile, ni curl sur cette machine)");
+				nkentseu::NkFile::Delete(fBody.CStr());
+			res.cancelled = cut;
+			if (!launched) {
+				res.error = NkString("curl ne s'est pas lance (ni HTTPS compile, ni curl sur cette machine)");
 				return;
 			}
-			if (enCorps) {
-				res.corps = NkString(brut.CStr() + finEntetes, static_cast<NkString::SizeType>(brut.Length() - finEntetes));
+			if (inBody) {
+				res.body = NkString(raw.CStr() + headersEnd, static_cast<NkString::SizeType>(raw.Length() - headersEnd));
 				return;
 			}
 			// Aucun en-tete : tout ce que curl a ecrit est son message d'erreur
 			// (« curl: (6) Could not resolve host... »).
-			res.statut = 0u;
-			res.erreur = brut.Length() ? brut : NkString("curl n'a rien rendu");
-			while (res.erreur.Length() && (res.erreur[res.erreur.Length() - 1] == '\n' || res.erreur[res.erreur.Length() - 1] == '\r'))
-				res.erreur.PopBack();
+			res.status = 0u;
+			res.error = raw.Length() ? raw : NkString("curl n'a rien rendu");
+			while (res.error.Length() && (res.error[res.error.Length() - 1] == '\n' || res.error[res.error.Length() - 1] == '\r'))
+				res.error.PopBack();
 			char c[48];
 			std::snprintf(c, sizeof(c), " (code %d)", static_cast<int>(code));
-			res.erreur.Append(c);
+			res.error.Append(c);
 		}
 
 	} // namespace transportdetail
@@ -417,18 +417,18 @@ namespace nkentseu::converse {
 	 * le dit.
 	 * @param rq la requête.
 	 * @param res remis à zéro, puis reçoit le résultat.
-	 * @param flux le lecteur du flux, ou nul pour attendre la réponse entière.
+	 * @param stream le lecteur du flux, ou nul pour attendre la réponse entière.
 	 * @return true si un serveur a répondu (un statut quelconque, même une erreur HTTP).
 	 */
-	inline bool NkHttpIA(const NkRequeteHttpIA &rq, NkResultatHttpIA &res, const NkFluxHttpIA *flux = nullptr) {
-		res = NkResultatHttpIA();
-		const bool https = transportdetail::CommencePar(rq.url, "https://");
-		transportdetail::ParNKNetwork(rq, res, flux);
-		if (https && res.statut == 0u && !res.annule && res.erreur.Find("HTTPS not compiled") != NkString::npos) {
-			res = NkResultatHttpIA();
-			transportdetail::ParCurl(rq, res, flux);
+	inline bool NkAIHttp(const NkAIHttpRequest &rq, NkAIHttpResult &res, const NkAIHttpStream *stream = nullptr) {
+		res = NkAIHttpResult();
+		const bool https = transportdetail::StartsWith(rq.url, "https://");
+		transportdetail::ViaNKNetwork(rq, res, stream);
+		if (https && res.status == 0u && !res.cancelled && res.error.Find("HTTPS not compiled") != NkString::npos) {
+			res = NkAIHttpResult();
+			transportdetail::ViaCurl(rq, res, stream);
 		}
-		return res.statut != 0u;
+		return res.status != 0u;
 	}
 
 } // namespace nkentseu::converse

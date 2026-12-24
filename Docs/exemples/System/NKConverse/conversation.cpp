@@ -17,9 +17,9 @@ using namespace nkentseu::converse;
 class DorsalEcho final : public NkIConverseBackend {
 	public:
 		bool Complete(const NkConverseRequest &req, NkConverseReply &out) override {
-			mDerniereInvite = req.prompt; // l'invite réellement envoyée, que DerniereInvite() rendra
+			mLastPrompt = req.prompt; // l'invite réellement envoyée, que LastPrompt() rendra
 			out.text = NkString("écho : ");
-			out.text.Append(req.demande);
+			out.text.Append(req.request);
 			out.success = true;
 			return true;
 		}
@@ -40,28 +40,28 @@ int main() {
 	DorsalEcho echo;
 	NkConverseRequest req;
 	req.prompt = NkString("Tu réponds en une phrase.");
-	req.demande = NkString("Bonjour");
+	req.request = NkString("Bonjour");
 
 	NkConverseReply rep;
 	const bool ok = echo.Complete(req, rep);
 	NkPrintln("{} a répondu : {} (réussi : {})", echo.Name(), rep.text.CStr(), ok);
-	NkPrintln("invite gardée : {}", echo.DerniereInvite().CStr());
+	NkPrintln("invite gardée : {}", echo.LastPrompt().CStr());
 	// [/extrait]
 
 	// [extrait:conversation]
 	// Le dorsal en conserve rend le texte qu'on lui a posé : toute la chaîne tourne, sans modèle.
-	NkConverseBackendConserve conserve;
+	NkConverseBackendCanned conserve;
 	conserve.canned = NkString("Combien de joueurs ?");
 
 	NkConverseConversation conv;
-	conv.sujet = NkString("un menu de jeu");
+	conv.subject = NkString("un menu de jeu");
 	NkString erreur;
-	conv.Envoyer(&conserve, "Je veux un menu simple.", erreur);
-	conv.Envoyer(&conserve, "Deux joueurs.", erreur);
+	conv.Send(&conserve, "Je veux un menu simple.", erreur);
+	conv.Send(&conserve, "Deux joueurs.", erreur);
 
-	// Transcrire écrit un tour par ligne : « moi> ... » ou « ia> ... ».
+	// Transcribe écrit un tour par ligne : « moi> ... » ou « ia> ... ».
 	NkString transcription;
-	conv.Transcrire(transcription);
+	conv.Transcribe(transcription);
 	NkPrint("{}", transcription.CStr());
 	NkPrintln("{} tours, {} appels au dorsal", conv.Count(), conserve.calls);
 	// [/extrait]
@@ -69,8 +69,8 @@ int main() {
 	// [extrait:refus]
 	// Un dorsal qui ne rend rien donne une erreur nommée, jamais une réponse vide prise pour bonne.
 	// Le tour de l'humain reste dans la conversation : il a bien été dit.
-	NkConverseBackendConserve muet; // canned vide
-	const bool envoye = conv.Envoyer(&muet, "Et le son ?", erreur);
+	NkConverseBackendCanned muet; // canned vide
+	const bool envoye = conv.Send(&muet, "Et le son ?", erreur);
 	NkPrintln("envoyé : {}", envoye);
 	NkPrintln("erreur : {}", erreur.CStr());
 	NkPrintln("{} tours", conv.Count());
@@ -79,26 +79,26 @@ int main() {
 	// [extrait:specification]
 	// Une spécification garde chaque phrase de l'humain comme exigence, et l'échange pour savoir d'où elle vient.
 	NkSpecification spec;
-	NkSpecification::DepuisConversation(conv, "menu-jeu", spec);
-	NkPrintln("{} ({}) : {} exigences", spec.nom.CStr(), spec.titre.CStr(), spec.CountExigences());
+	NkSpecification::FromConversation(conv, "menu-jeu", spec);
+	NkPrintln("{} ({}) : {} exigences", spec.name.CStr(), spec.title.CStr(), spec.CountRequirements());
 
-	// Affiner demande au dorsal de reformuler l'échange, une exigence par ligne commençant par « - ».
-	NkConverseBackendConserve redacteur;
+	// Refine demande au dorsal de reformuler l'échange, une exigence par ligne commençant par « - ».
+	NkConverseBackendCanned redacteur;
 	redacteur.canned = NkString("- Un menu simple\n- Deux joueurs\n- Le son réglable\n");
 	NkString pourquoi;
-	if (NkSpecification::Affiner(conv, &redacteur, spec, pourquoi)) {
-		for (uint32 i = 0; i < spec.CountExigences(); ++i)
-			NkPrintln("exigence {} : {}", i + 1, spec.exigences[i].CStr());
+	if (NkSpecification::Refine(conv, &redacteur, spec, pourquoi)) {
+		for (uint32 i = 0; i < spec.CountRequirements(); ++i)
+			NkPrintln("exigence {} : {}", i + 1, spec.requirements[i].CStr());
 	}
 	// [/extrait]
 
 	// [extrait:fichier]
-	// Ecrire rend le document « nkuispec 1 » ; Lire le relit dans une spécification neuve.
+	// Write rend le document « nkuispec 1 » ; Read le relit dans une spécification neuve.
 	NkString document;
-	spec.Ecrire(document);
+	spec.Write(document);
 	NkSpecification relue;
-	const bool lue = relue.Lire(document.CStr());
-	NkPrintln("relue : {}, {} exigences, {} tours", lue, relue.CountExigences(), static_cast<uint32>(relue.tours.Size()));
+	const bool lue = relue.Read(document.CStr());
+	NkPrintln("relue : {}, {} exigences, {} tours", lue, relue.CountRequirements(), static_cast<uint32>(relue.turns.Size()));
 	// [/extrait]
 	return 0;
 }

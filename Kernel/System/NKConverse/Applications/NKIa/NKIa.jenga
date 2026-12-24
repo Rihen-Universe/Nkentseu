@@ -9,7 +9,7 @@ dossier partager ou pas » ; « un peu comme l;e fait ollama ».
 
   NKIa liste | ou | montrer <nom> | declarer <nom> --fichier=<role>=<chemin> ... | defaut [<nom>] | verifier [<nom>]
 
-Toute la logique est dans NKConverse/NkConverseMagasin.h, partagée par toutes nos applications ; ce projet n'est que
+Toute la logique est dans NKConverse/NkConverseStore.h, partagée par toutes nos applications ; ce projet n'est que
 la commande. Aucun réseau, aucune carte graphique.
 """
 

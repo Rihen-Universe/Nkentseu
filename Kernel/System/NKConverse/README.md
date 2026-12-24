@@ -24,26 +24,26 @@ Le manuel : `Docs/site/fr/nkentseu/manuel/system/nkconverse.md`. Les explication
 | `NkConverse.h` | La requête, la réponse, l'interface d'un dorsal, et trois dorsaux : fichier, processus, conserve. |
 | `NkConverseChat.h` | La conversation libre (tours, invite, transcription) et la spécification « nkuispec 1 ». |
 | `NkConverseChatAsync.h` | Une génération sur un autre fil, qui ne gèle pas la fenêtre : la tâche partagée et sa poignée. |
-| `NkConverseChatFlux.h` | La conversation en flux avec un fournisseur sur un fil de travail, et la sonde (lister, tester). |
+| `NkConverseChatStream.h` | La conversation en flux avec un fournisseur sur un fil de travail, et la sonde (lister, tester). |
 | `NkConverseOllama.h` | Le dorsal Ollama : un service HTTP local qui tient le modèle (le seul dorsal qui dépend de NKNetwork). |
 | `NkConverseClaude.h` | Le dorsal Claude par le CLI officiel Claude Code : exécutable, comptes, diagnostic. |
-| `NkConverseOutilsCli.h` | Le pont vers les outils officiels en ligne de commande des fournisseurs, après l'accord de l'utilisateur. |
+| `NkConverseCliTools.h` | Le pont vers les outils officiels en ligne de commande des fournisseurs, après l'accord de l'utilisateur. |
 | `NkConverseAnt.h` | La console d'Anthropic par son outil officiel « ant ». |
-| `NkConverseFournisseurs.h` | Les fournisseurs : réglages, clés et coffre, liste des modèles, test, conversation en flux avec outils. |
+| `NkConverseProviders.h` | Les fournisseurs : réglages, clés et coffre, liste des modèles, test, conversation en flux avec outils. |
 | `NkConverseTransport.h` | Le transport HTTP des fournisseurs : NKNetwork, ou curl quand HTTPS n'est pas compilé. |
-| `NkConverseModeles.h` | Lister et décrire les modèles (Ollama, CLI Claude), traduire l'effort en budget de réponse. |
-| `NkConverseLocaux.h` | Chercher les serveurs de modèles de la machine (Ollama, LM Studio, llama.cpp, vLLM), sur un geste. |
+| `NkConverseModels.h` | Lister et décrire les modèles (Ollama, CLI Claude), traduire l'effort en budget de réponse. |
+| `NkConverseLocalServers.h` | Chercher les serveurs de modèles de la machine (Ollama, LM Studio, llama.cpp, vLLM), sur un geste. |
 | `NkConverseMcp.h` | Le client MCP : brancher un serveur, lister et appeler ses outils, lire ses ressources. |
 | `NkConverseOAuth.h`, `NkConverseOAuthStandard.h` | L'échange d'un code d'autorisation contre une clé (PKCE, code d'appareil). |
-| `NkConverseRetourLocal.h` | L'écoute locale du retour OAuth sur 127.0.0.1. |
-| `NkConverseMagasin.h` | Le magasin de modèles connu de toutes nos applications : dossiers, manifestes, modèle par défaut. |
+| `NkConverseLocalCallback.h` | L'écoute locale du retour OAuth sur 127.0.0.1. |
+| `NkConverseStore.h` | Le magasin de modèles connu de toutes nos applications : dossiers, manifestes, modèle par défaut. |
 | `NkConverseService.h` | Le service de nos modèles (« NKIa servir »), au protocole d'Ollama, avec des moteurs remplaçables. |
 | `NkConverseJson.h` | `NkJsonDoc`, un document JSON à pool : lire, parcourir, modifier, copier, fusionner, réécrire. |
-| `NkConverseEmpreinte.h` | L'empreinte SHA-256 d'un texte ou d'un fichier, sans bibliothèque externe. |
-| `NkConverseFauxServeur.h` | Un faux serveur local qui parle Ollama, OpenAI et Anthropic, pour les bancs. |
+| `NkConverseFingerprint.h` | L'empreinte SHA-256 d'un texte ou d'un fichier, sans bibliothèque externe. |
+| `NkConverseFakeServer.h` | Un faux serveur local qui parle Ollama, OpenAI et Anthropic, pour les bancs. |
 | `NkConverse.cpp` | Aucune logique : il inclut quelques en-têtes du module (ChatAsync, Claude, ChatFlux, FauxServeur) et rien d'autre, pour prouver par la construction que chacun tire ce qu'il utilise. |
 
-`tests/` : trois suites sans réseau extérieur (`test_converse.cpp`, `test_magasin.cpp`, `test_service.cpp`).
+`tests/` : trois suites sans réseau extérieur (`test_converse.cpp`, `test_store.cpp`, `test_service.cpp`).
 `Applications/NKIa/` : la commande de nos modèles (lister, dire où ils sont, servir).
 
 ## Dépendances
@@ -60,24 +60,24 @@ identique à l'attendu. En voici une forme courte de `empreinte.cpp`, compilée,
 affiche les vecteurs de test publiés de SHA-256 :
 
 ```cpp
-#include "NKConverse/NkConverseEmpreinte.h"
+#include "NKConverse/NkConverseFingerprint.h"
 #include "NKContainers/String/NkPrint.h"
 
 using namespace nkentseu;
 using namespace nkentseu::converse;
 
 int main() {
-    NkPrintln("abc : {}", NkSha256Texte("abc", 3).CStr());
-    NkPrintln("vide : {}", NkSha256Texte("", 0).CStr());
+    NkPrintln("abc : {}", NkSha256Text("abc", 3).CStr());
+    NkPrintln("vide : {}", NkSha256Text("", 0).CStr());
 
     // Le même texte par morceaux : le découpage ne change pas l'empreinte.
-    NkSha256Flux flux;
-    flux.Commencer();
-    flux.Ajouter("a", 1);
-    flux.Ajouter("bc", 2);
+    NkSha256Stream flux;
+    flux.Start();
+    flux.Add("a", 1);
+    flux.Add("bc", 2);
     uint8 octets[32];
-    flux.Finir(octets);
-    NkPrintln("par morceaux, la même : {}", NkSha256Hex(octets) == NkSha256Texte("abc", 3));
+    flux.Finish(octets);
+    NkPrintln("par morceaux, la même : {}", NkSha256Hex(octets) == NkSha256Text("abc", 3));
     return 0;
 }
 ```
@@ -94,6 +94,6 @@ par morceaux, la même : true
 
 - Aucun appel réseau ne part sans que l'application le demande : la recherche des serveurs locaux et le lancement des
   outils en ligne de commande attendent un geste ou l'accord de l'utilisateur.
-- Les clés des fournisseurs vont au coffre du système (ou dans `cles/<id>.cle`), jamais dans le fichier de réglages.
-- `NkConverseBackendConserve` est un instrument de mesure, pas un dorsal de travail : il rend le texte qu'on lui a
+- Les clés des fournisseurs vont au coffre du système (ou dans `cles/<id>.key`), jamais dans le fichier de réglages.
+- `NkConverseBackendCanned` est un instrument de mesure, pas un dorsal de travail : il rend le texte qu'on lui a
   posé, pour éprouver toute la chaîne sans modèle.

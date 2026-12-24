@@ -7,7 +7,7 @@ classe: NkConverseRequest
 
 ## Membres
 
-### `demande`
+### `request`
 
 ⚠️ LA DEMANDE, RAPPELEE EN DERNIER -- mesure du 20/09.
 

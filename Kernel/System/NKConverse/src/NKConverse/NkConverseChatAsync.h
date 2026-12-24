@@ -33,11 +33,11 @@ namespace nkentseu::converse {
 	 * @brief L'état d'une génération lancée sur un autre fil : en cours, finie, échouée ou annulée.
 	 * @ingroup ConverseModule
 	 */
-	enum class NkEtatTache : nkentseu::uint8 {
-		EnCours = 0,
-		Finie,
-		Echouee,
-		Annulee
+	enum class NkTaskState : nkentseu::uint8 {
+		NK_TaskState_In_Progress = 0,
+		NK_TaskState_Finished,
+		NK_TaskState_Failed,
+		NK_TaskState_Cancelled
 	};
 
 	/**
@@ -45,13 +45,13 @@ namespace nkentseu::converse {
 	 * @param e l'état.
 	 * @return une chaîne constante (« en cours », « finie », « echouee », « annulee »).
 	 */
-	inline const char *NkEtatTacheNom(NkEtatTache e) {
+	inline const char *NkTaskStateName(NkTaskState e) {
 		switch (e) {
-			case NkEtatTache::EnCours:
+			case NkTaskState::NK_TaskState_In_Progress:
 				return "en cours";
-			case NkEtatTache::Finie:
+			case NkTaskState::NK_TaskState_Finished:
 				return "finie";
-			case NkEtatTache::Echouee:
+			case NkTaskState::NK_TaskState_Failed:
 				return "echouee";
 			default:
 				return "annulee";
@@ -68,19 +68,19 @@ namespace nkentseu::converse {
 	 * part, et le dernier qui lâche libère l'objet.
 	 * @ingroup ConverseModule
 	 */
-	struct NkTacheIA {
+	struct NkAITask {
 			// ── poses par l'INTERFACE, AVANT le lancement, jamais retouches ──
-			NkIConverseBackend *dorsal = nullptr;
-			NkString invite;
+			NkIConverseBackend *backend = nullptr;
+			NkString prompt;
 
 			// ── ecrits par le TRAVAILLEUR seul ──────────────────────────────
-			NkString sortie;
-			NkString erreur;
+			NkString output;
+			NkString error;
 
 			// ── les deux atomiques, un ecrivain chacun ──────────────────────
-			nkentseu::NkAtomic<nkentseu::uint8> etat{
-				(nkentseu::uint8)NkEtatTache::EnCours}; ///< travailleur -> interface
-			nkentseu::NkAtomicBool annule{false};	   ///< interface -> travailleur
+			nkentseu::NkAtomic<nkentseu::uint8> state{
+				(nkentseu::uint8)NkTaskState::NK_TaskState_In_Progress}; ///< travailleur -> interface
+			nkentseu::NkAtomicBool cancelled{false};	   ///< interface -> travailleur
 
 			/** @brief Le compteur de propriétaires : 2 à la création (un par fil). */
 			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
@@ -90,8 +90,8 @@ namespace nkentseu::converse {
 			 *        visible).
 			 * @return l'état courant.
 			 */
-			NkEtatTache Etat() const {
-				return (NkEtatTache)etat.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE);
+			NkTaskState State() const {
+				return (NkTaskState)state.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE);
 			}
 
 			/**
@@ -99,7 +99,7 @@ namespace nkentseu::converse {
 			 * @note Lâcher, c'est oublier : après cet appel, l'appelant ne touche plus l'objet, ni en écriture ni en
 			 *       lecture. C'est la seule façon de détruire sans se demander « l'autre a-t-il fini ? ».
 			 */
-			void Lacher() {
+			void Release() {
 				if (parts.FetchSub(1u) == 1u)
 					delete this;
 			}
@@ -111,34 +111,34 @@ namespace nkentseu::converse {
 	 * Une fonction libre, pas une lambda : le fil ne voit que sa tâche, jamais le panneau.
 	 * @param t la tâche (rien ne se passe si elle est nulle).
 	 */
-	inline void NkTravailIA(NkTacheIA *t) {
+	inline void NkAIWork(NkAITask *t) {
 		if (!t)
 			return;
 		NkConverseRequest req;
-		req.prompt = t->invite;
-		NkConverseReply rep;
-		const bool ok = t->dorsal && t->dorsal->Complete(req, rep) && rep.text.Length() > 0;
+		req.prompt = t->prompt;
+		NkConverseReply resp;
+		const bool ok = t->backend && t->backend->Complete(req, resp) && resp.text.Length() > 0;
 
 		// ⚠️ L'ORDRE EST LA MOITIE DU CORRECTIF : on ecrit la donnee, PUIS on
 		//    publie l'etat en RELEASE. L'inverse laisserait voir un etat « finie »
 		//    devant une sortie a moitie ecrite.
-		NkEtatTache fin;
-		if (t->annule.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE)) {
+		NkTaskState end;
+		if (t->cancelled.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE)) {
 			// ANNULEE : on ne publie RIEN. L'interface a deja lache sa part et ne
 			// lira jamais ces champs ; les remplir serait du travail pour personne,
 			// et surtout ce serait laisser croire qu'une reponse annulee existe
 			// quelque part.
-			fin = NkEtatTache::Annulee;
+			end = NkTaskState::NK_TaskState_Cancelled;
 		} else if (ok) {
-			t->sortie = rep.text;
-			fin = NkEtatTache::Finie;
+			t->output = resp.text;
+			end = NkTaskState::NK_TaskState_Finished;
 		} else {
-			t->erreur = rep.error.Length() > 0 ? rep.error
+			t->error = resp.error.Length() > 0 ? resp.error
 											   : NkString("le dorsal n'a rien rendu");
-			fin = NkEtatTache::Echouee;
+			end = NkTaskState::NK_TaskState_Failed;
 		}
-		t->etat.Store((nkentseu::uint8)fin, nkentseu::NkMemoryOrder::NK_RELEASE);
-		t->Lacher();
+		t->state.Store((nkentseu::uint8)end, nkentseu::NkMemoryOrder::NK_RELEASE);
+		t->Release();
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════
@@ -153,53 +153,53 @@ namespace nkentseu::converse {
 	 * Elle ne juge pas la réponse ; la conversation s'en charge. Le destructeur annule sans attendre.
 	 * @ingroup ConverseModule
 	 */
-	class NkEnvoiAsync {
+	class NkAsyncSend {
 		public:
-			~NkEnvoiAsync() {
+			~NkAsyncSend() {
 				// ⚠️ LE DESTRUCTEUR ANNULE, il n'attend pas. Attendre ici ferait
 				//    d'une fermeture de fenetre une attente de sept minutes.
-				Annuler();
+				Cancel();
 			}
 
 			/**
 			 * @brief Dit si une génération est en vol.
 			 * @return true entre Lancer et la récolte (ou l'annulation).
 			 */
-			bool EnCours() const {
-				return mTache != nullptr;
+			bool InProgress() const {
+				return mTask != nullptr;
 			}
 
 			/**
 			 * @brief Lance une génération sur un fil détaché.
-			 * @param dorsal le dorsal à appeler ; il doit vivre jusqu'à la fin de la tâche.
-			 * @param invite l'invite à envoyer.
-			 * @param pourquoi vidé, puis reçoit la raison d'un refus.
+			 * @param backend le dorsal à appeler ; il doit vivre jusqu'à la fin de la tâche.
+			 * @param prompt l'invite à envoyer.
+			 * @param why vidé, puis reçoit la raison d'un refus.
 			 * @return false si une génération est déjà en vol ou s'il n'y a pas de dorsal : jamais deux générations à
 			 *         la fois.
 			 */
-			bool Lancer(NkIConverseBackend *dorsal, const NkString &invite, NkString &pourquoi) {
-				pourquoi = NkString("");
-				if (mTache) {
-					pourquoi = NkString("une generation est deja en cours");
+			bool Launch(NkIConverseBackend *backend, const NkString &prompt, NkString &why) {
+				why = NkString("");
+				if (mTask) {
+					why = NkString("une generation est deja en cours");
 					return false;
 				}
-				if (!dorsal) {
-					pourquoi = NkString("aucun dorsal branche");
+				if (!backend) {
+					why = NkString("aucun dorsal branche");
 					return false;
 				}
-				NkTacheIA *t = new NkTacheIA();
-				t->dorsal = dorsal;
-				t->invite = invite;
-				mTache = t;
+				NkAITask *t = new NkAITask();
+				t->backend = backend;
+				t->prompt = prompt;
+				mTask = t;
 				mImages = 0;
-				mHorloge = nkentseu::NkChrono();
+				mClock = nkentseu::NkChrono();
 				// Le fil est DETACHE : on ne le rejoindra jamais. La propriete
 				// partagee est ce qui rend ce detachement sur.
 				// ⚠️ LA SIGNATURE DU FIL EST `void(void*)`, PAS `void()`. Une lambda
 				//    sans parametre compile jusqu'a l'appel, puis echoue dans
 				//    NkFunction -- une erreur qui ne nomme pas son site.
-				nkentseu::threading::NkThread fil([t](void *) { NkTravailIA(t); });
-				fil.Detach();
+				nkentseu::threading::NkThread thread([t](void *) { NkAIWork(t); });
+				thread.Detach();
 				return true;
 			}
 
@@ -207,39 +207,39 @@ namespace nkentseu::converse {
 			 * @brief À appeler à chaque image : rend true une seule fois, quand la tâche s'achève, et libère la
 			 *        poignée.
 			 * Chaque appel pendant l'attente compte une image (voir Images) : c'est la preuve que la fenêtre a vécu.
-			 * @param texte reçoit la réponse si la tâche a réussi, sinon une chaîne vide.
-			 * @param erreur reçoit l'erreur si la tâche a échoué, sinon une chaîne vide.
-			 * @param reussi reçoit true si la tâche a fini avec une réponse.
+			 * @param text reçoit la réponse si la tâche a réussi, sinon une chaîne vide.
+			 * @param error reçoit l'erreur si la tâche a échoué, sinon une chaîne vide.
+			 * @param succeeded reçoit true si la tâche a fini avec une réponse.
 			 * @return true quand le résultat vient d'être récolté ; false tant que la tâche tourne ou s'il n'y a pas
 			 *         de tâche.
 			 */
-			bool Recolter(NkString &texte, NkString &erreur, bool &reussi) {
-				if (!mTache)
+			bool Harvest(NkString &text, NkString &error, bool &succeeded) {
+				if (!mTask)
 					return false;
-				const NkEtatTache e = mTache->Etat();
-				if (e == NkEtatTache::EnCours) {
+				const NkTaskState e = mTask->State();
+				if (e == NkTaskState::NK_TaskState_In_Progress) {
 					++mImages;
 					return false;
 				}
-				reussi = (e == NkEtatTache::Finie);
-				texte = reussi ? mTache->sortie : NkString("");
-				erreur = reussi ? NkString("") : mTache->erreur;
-				mSecondes = mHorloge.Elapsed().ToSeconds();
-				mTache->Lacher();
-				mTache = nullptr;
+				succeeded = (e == NkTaskState::NK_TaskState_Finished);
+				text = succeeded ? mTask->output : NkString("");
+				error = succeeded ? NkString("") : mTask->error;
+				mSeconds = mClock.Elapsed().ToSeconds();
+				mTask->Release();
+				mTask = nullptr;
 				return true;
 			}
 
 			/**
 			 * @brief Annuler. Ne tue rien : voir la règle en tête de fichier.
 			 */
-			void Annuler() {
-				if (!mTache)
+			void Cancel() {
+				if (!mTask)
 					return;
-				mTache->annule.Store(true, nkentseu::NkMemoryOrder::NK_RELEASE);
-				mTache->Lacher(); // on LACHE : on ne lira plus jamais cet objet
-				mTache = nullptr;
-				mSecondes = mHorloge.Elapsed().ToSeconds();
+				mTask->cancelled.Store(true, nkentseu::NkMemoryOrder::NK_RELEASE);
+				mTask->Release(); // on LACHE : on ne lira plus jamais cet objet
+				mTask = nullptr;
+				mSeconds = mClock.Elapsed().ToSeconds();
 			}
 
 			/**
@@ -254,15 +254,15 @@ namespace nkentseu::converse {
 			 *        génération.
 			 * @return des secondes.
 			 */
-			nkentseu::float64 Secondes() const {
-				return mTache ? mHorloge.Elapsed().ToSeconds() : mSecondes;
+			nkentseu::float64 Seconds() const {
+				return mTask ? mClock.Elapsed().ToSeconds() : mSeconds;
 			}
 
 		private:
-			NkTacheIA *mTache = nullptr;
-			nkentseu::NkChrono mHorloge;
+			NkAITask *mTask = nullptr;
+			nkentseu::NkChrono mClock;
 			nkentseu::uint32 mImages = 0;
-			nkentseu::float64 mSecondes = 0.0;
+			nkentseu::float64 mSeconds = 0.0;
 	};
 
 	// ═══════════════════════════════════════════════════════════════════════
@@ -281,14 +281,14 @@ namespace nkentseu::converse {
 	 * La mesure est reproductible : elle ne dépend ni de la carte graphique ni de ce qu'un modèle répond.
 	 * @ingroup ConverseModule
 	 */
-	class NkDorsalLent final : public NkIConverseBackend {
+	class NkSlowBackend final : public NkIConverseBackend {
 		public:
-			nkentseu::int64 millisecondes = 1000;
-			NkString reponse = NkString("nkuidoc 1\n");
+			nkentseu::int64 milliseconds = 1000;
+			NkString response = NkString("nkuidoc 1\n");
 
 			bool Complete(const NkConverseRequest &, NkConverseReply &out) override {
-				nkentseu::NkChrono::Sleep((nkentseu::int64)millisecondes);
-				out.text = reponse;
+				nkentseu::NkChrono::Sleep((nkentseu::int64)milliseconds);
+				out.text = response;
 				out.success = out.text.Length() > 0;
 				if (!out.success)
 					out.error = NkString("dorsal lent : rien a rendre");

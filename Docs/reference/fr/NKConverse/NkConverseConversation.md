@@ -7,7 +7,7 @@ classe: NkConverseConversation
 
 ## Membres
 
-### `BatirInvite`
+### `BuildPrompt`
 
 L'INVITE DE CONVERSATION. Publique parce que la sonde veut pouvoir
 la LIRE : une invite qu'on ne peut pas inspecter est une invite
@@ -19,10 +19,10 @@ la difference entre `DesignAI::BuildPrompt` (qui exige un
 `nkuidoc` et rejette tout le reste) et celle-ci : ici, du texte
 libre est la bonne reponse.
 
-### `Envoyer`
+### `Send`
 
 ENVOYER. Ajoute le tour humain, demande au dorsal, ajoute le tour
-IA. Rend faux avec `erreur` remplie si le dorsal refuse.
+IA. Rend faux avec `error` remplie si le dorsal refuse.
 
 ⚠️ SUR REFUS, LE TOUR HUMAIN RESTE ET AUCUN TOUR IA N'EST AJOUTE.
 Retirer ce que l'utilisateur vient de taper parce que le modele

@@ -34,8 +34,8 @@
 // transport en flux (NKNetwork, ou curl sans TLS), Ollama / OpenAI / Anthropic,
 // la conversation en flux et le faux serveur des bancs. Meme epreuve : le
 // contexte est VIDE, chacun doit tirer ce qu'il utilise.
-#include "NKConverse/NkConverseChatFlux.h"
-#include "NKConverse/NkConverseFauxServeur.h"
+#include "NKConverse/NkConverseChatStream.h"
+#include "NKConverse/NkConverseFakeServer.h"
 
 namespace nkentseu::converse {
 

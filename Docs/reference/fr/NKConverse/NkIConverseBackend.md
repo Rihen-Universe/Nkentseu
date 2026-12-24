@@ -7,7 +7,7 @@ classe: NkIConverseBackend
 
 ## Membres
 
-### `DerniereInvite`
+### `LastPrompt`
 
 ⚠️ LES OCTETS REELLEMENT ENVOYES, ET C'EST TOUTE LA RAISON D'ETRE
 DE CE CHAMP.

@@ -515,7 +515,7 @@ namespace {
 	///          modele.*
 	///      (2) corps tronque a ~4 ko. Seuil mesure par dichotomie au miroir :
 	///          un champ `response` de 3 900 octets passait, 4 100 non. Le JSON
-	///          etait coupe au milieu d'une chaine, et `ExtraireChamp` rendait
+	///          etait coupe au milieu d'une chaine, et `ExtractField` rendait
 	///          « champ absent » pour un champ PRESENT mais jamais ferme.
 	///
 	///    Cote Ollama, `"response"` finit vers l'octet 700 d'un corps de 5 852
@@ -1195,7 +1195,7 @@ namespace nkentseu {
 			//    Ollama repond en `Transfer-Encoding: chunked`. Le corps rendu
 			//    portait donc les lignes de taille en hexadecimal (`16dc\r\n`... puis
 			//    `\r\n0\r\n\r\n`). Ca PASSAIT tant que le JSON tenait dans un seul
-			//    morceau -- `ExtraireChamp` cherche `"response":` et sautait la
+			//    morceau -- `ExtractField` cherche `"response":` et sautait la
 			//    ligne de tete sans le savoir. En DEUX morceaux, une ligne de taille
 			//    se serait plantee au milieu du JSON. *Un defaut qui ne se voit pas
 			//    parce que le cas a deux morceaux n'est pas encore arrive n'est pas

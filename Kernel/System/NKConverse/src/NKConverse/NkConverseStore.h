@@ -1,7 +1,7 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NkConverseMagasin.h — LE MAGASIN DE MODÈLES, CONNU DE TOUTES NOS APPLICATIONS (19/12/2026, ilyana-partout-1).
+// NkConverseStore.h — LE MAGASIN DE MODÈLES, CONNU DE TOUTES NOS APPLICATIONS (19/12/2026, ilyana-partout-1).
 //
 // LA DEMANDE (Rodolf, 19/12/2026 02:48) : « [Ilyana] integrer par defaut dans tout nos applications. et nos
 // applications doivent avoir un moyent a eux de trouver nos agent soit depuis un dossier partager ou pas. » puis
@@ -29,16 +29,16 @@
 // LE CONTRAT RESTE PAUVRE (le-contrat-pauvre-rend-le-modele-remplacable) : le magasin dit QUEL modèle et OÙ sont ses
 // fichiers ; il ne sait pas les exécuter. Le moteur (`moteur = ollama | nkinfer`) est une donnée lue par qui exécute.
 //
-// Banc : tests/test_magasin.cpp. Contre-épreuves (NK_IA_MAGASIN_MUTATION) : sha-faux, sans-blobs, taille-ignoree,
+// Banc : tests/test_store.cpp. Contre-épreuves (NK_IA_MAGASIN_MUTATION) : sha-faux, sans-blobs, taille-ignoree,
 // priorite-ignoree, dernier-gagne, sans-plus ; chacune doit rougir le banc.
 // =============================================================================
 
 /**
- * @file NkConverseMagasin.h
+ * @file NkConverseStore.h
  * @brief Le magasin de modèles connu de toutes nos applications : dossiers, manifestes, modèle par défaut, service.txt.
  * @ingroup ConverseModule
  */
-#include "NKConverse/NkConverseEmpreinte.h"
+#include "NKConverse/NkConverseFingerprint.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -66,11 +66,11 @@ namespace nkentseu::converse {
 	 *        portable ou Ollama (lecture seule).
 	 * @ingroup ConverseModule
 	 */
-	enum class NkIaSourceMagasin : uint8 {
-		NK_UTILISATEUR = 0, ///< le magasin de l'utilisateur (on y écrit)
-		NK_PLUS,			///< un dossier en plus : partagé, réseau (lecture)
-		NK_PORTABLE,		///< à côté de l'exécutable (kit portable, lecture)
-		NK_OLLAMA			///< le magasin d'Ollama (lecture seule, ses manifestes JSON)
+	enum class NkAIStoreSource : uint8 {
+		NK_AIStoreSource_User = 0, ///< le magasin de l'utilisateur (on y écrit)
+		NK_AIStoreSource_Extra,			///< un dossier en plus : partagé, réseau (lecture)
+		NK_AIStoreSource_Portable,		///< à côté de l'exécutable (kit portable, lecture)
+		NK_AIStoreSource_Ollama			///< le magasin d'Ollama (lecture seule, ses manifestes JSON)
 	};
 
 	/**
@@ -78,12 +78,12 @@ namespace nkentseu::converse {
 	 * @param s la source.
 	 * @return « utilisateur », « partagé », « portable », « ollama », ou « ? ».
 	 */
-	inline const char *NkIaSourceMagasinNom(NkIaSourceMagasin s) {
+	inline const char *NkAIStoreSourceName(NkAIStoreSource s) {
 		switch (s) {
-			case NkIaSourceMagasin::NK_UTILISATEUR: return "utilisateur";
-			case NkIaSourceMagasin::NK_PLUS: return "partagé";
-			case NkIaSourceMagasin::NK_PORTABLE: return "portable";
-			case NkIaSourceMagasin::NK_OLLAMA: return "ollama";
+			case NkAIStoreSource::NK_AIStoreSource_User: return "utilisateur";
+			case NkAIStoreSource::NK_AIStoreSource_Extra: return "partagé";
+			case NkAIStoreSource::NK_AIStoreSource_Portable: return "portable";
+			case NkAIStoreSource::NK_AIStoreSource_Ollama: return "ollama";
 		}
 		return "?";
 	}
@@ -92,37 +92,37 @@ namespace nkentseu::converse {
 	 * @brief Un dossier du magasin : son chemin, sa source, et s'il existe sur le disque.
 	 * @ingroup ConverseModule
 	 */
-	struct NkIaDossierMagasin {
-			NkString chemin;
-			NkIaSourceMagasin source = NkIaSourceMagasin::NK_UTILISATEUR;
-			bool existe = false;
+	struct NkAIStoreFolder {
+			NkString path;
+			NkAIStoreSource source = NkAIStoreSource::NK_AIStoreSource_User;
+			bool exists = false;
 	};
 
-	namespace magasindetail {
+	namespace storedetail {
 		/**
 		 * @brief La valeur d'une variable d'environnement.
-		 * @param nom le nom de la variable.
+		 * @param name le nom de la variable.
 		 * @return sa valeur, ou une chaîne vide si elle est absente ou vide.
 		 */
-		inline NkString Env(const char *nom) {
-			const char *v = env::GetEnvVar(nom);
+		inline NkString Env(const char *name) {
+			const char *v = env::GetEnvVar(name);
 			return (v && *v) ? NkString(v) : NkString();
 		}
 		/**
 		 * @brief Dit si une contre-épreuve du magasin est demandée (NK_IA_MAGASIN_MUTATION).
-		 * @param nom le nom de la contre-épreuve.
+		 * @param name le nom de la contre-épreuve.
 		 * @return true si la variable vaut ce nom.
 		 */
-		inline bool Mutation(const char *nom) {
+		inline bool Mutation(const char *name) {
 			const char *v = env::GetEnvVar("NK_IA_MAGASIN_MUTATION");
-			return v && NkString(v) == nom;
+			return v && NkString(v) == name;
 		}
 		/**
 		 * @brief Dit si un caractère est un blanc (espace, tabulation, retour chariot, saut de ligne).
 		 * @param c le caractère.
 		 * @return true pour un blanc.
 		 */
-		inline bool Blanc(char c) {
+		inline bool IsBlank(char c) {
 			return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 		}
 		/**
@@ -130,13 +130,13 @@ namespace nkentseu::converse {
 		 * @param s le texte.
 		 * @return le texte rogné.
 		 */
-		inline NkString Rogner(const NkString &s) {
+		inline NkString Trim(const NkString &s) {
 			const char *p = s.CStr();
 			usize n = static_cast<usize>(s.Length());
 			usize d = 0;
-			while (d < n && Blanc(p[d]))
+			while (d < n && IsBlank(p[d]))
 				++d;
-			while (n > d && Blanc(p[n - 1]))
+			while (n > d && IsBlank(p[n - 1]))
 				--n;
 			return s.SubStr(static_cast<NkString::SizeType>(d), static_cast<NkString::SizeType>(n - d));
 		}
@@ -146,17 +146,17 @@ namespace nkentseu::converse {
 		 * @param b le nom à ajouter.
 		 * @return le chemin joint.
 		 */
-		inline NkString Joindre(const NkString &a, const char *b) {
+		inline NkString Join(const NkString &a, const char *b) {
 			return (NkPath(a.CStr()) / b).ToString();
 		}
 		/**
 		 * @brief La forme d'un chemin qui sert à comparer : « / » partout, sans « / » final, en minuscules.
-		 * @param chemin le chemin.
+		 * @param path le chemin.
 		 * @return la clé de comparaison (Windows ne distingue pas la casse).
 		 */
-		inline NkString Cle(const NkString &chemin) {
+		inline NkString Key(const NkString &path) {
 			NkString o;
-			const char *p = chemin.CStr();
+			const char *p = path.CStr();
 			for (usize i = 0; p[i]; ++i) {
 				char c = p[i] == '\\' ? '/' : p[i];
 				if (c >= 'A' && c <= 'Z')
@@ -169,18 +169,18 @@ namespace nkentseu::converse {
 		}
 		/**
 		 * @brief Le dernier élément d'un chemin, sans les séparateurs de fin.
-		 * @param chemin le chemin.
+		 * @param path le chemin.
 		 * @return le dernier élément.
 		 */
-		inline NkString DernierMorceau(const NkString &chemin) {
-			const char *p = chemin.CStr();
-			usize n = static_cast<usize>(chemin.Length());
+		inline NkString LastChunk(const NkString &path) {
+			const char *p = path.CStr();
+			usize n = static_cast<usize>(path.Length());
 			while (n > 0 && (p[n - 1] == '/' || p[n - 1] == '\\'))
 				--n;
 			usize d = n;
 			while (d > 0 && p[d - 1] != '/' && p[d - 1] != '\\')
 				--d;
-			return chemin.SubStr(static_cast<NkString::SizeType>(d), static_cast<NkString::SizeType>(n - d));
+			return path.SubStr(static_cast<NkString::SizeType>(d), static_cast<NkString::SizeType>(n - d));
 		}
 		/**
 		 * @brief Lit un entier décimal, éventuellement négatif, sans aucun autre caractère.
@@ -188,13 +188,13 @@ namespace nkentseu::converse {
 		 * @param v reçoit la valeur.
 		 * @return false si le texte est vide ou contient autre chose que des chiffres.
 		 */
-		inline bool LireEntier(const NkString &s, int64 &v) {
+		inline bool ParseInteger(const NkString &s, int64 &v) {
 			const char *p = s.CStr();
 			if (!*p)
 				return false;
-			bool moins = false;
+			bool less = false;
 			if (*p == '-') {
-				moins = true;
+				less = true;
 				++p;
 			}
 			int64 r = 0;
@@ -203,7 +203,7 @@ namespace nkentseu::converse {
 					return false;
 				r = r * 10 + static_cast<int64>(*p - '0');
 			}
-			v = moins ? -r : r;
+			v = less ? -r : r;
 			return true;
 		}
 		/**
@@ -211,17 +211,17 @@ namespace nkentseu::converse {
 		 * @param v la valeur.
 		 * @return le texte décimal de v.
 		 */
-		inline NkString Entier(int64 v) {
+		inline NkString FormatInteger(int64 v) {
 			char t[24];
 			int32 i = 23;
 			t[i] = '\0';
-			const bool moins = v < 0;
-			uint64 u = moins ? static_cast<uint64>(-v) : static_cast<uint64>(v);
+			const bool less = v < 0;
+			uint64 u = less ? static_cast<uint64>(-v) : static_cast<uint64>(v);
 			do {
 				t[--i] = static_cast<char>('0' + static_cast<int32>(u % 10u));
 				u /= 10u;
 			} while (u != 0 && i > 1);
-			if (moins)
+			if (less)
 				t[--i] = '-';
 			return NkString(t + i);
 		}
@@ -230,7 +230,7 @@ namespace nkentseu::converse {
 		 * @param s le nom.
 		 * @return true s'il est sûr.
 		 */
-		inline bool NomSur(const NkString &s) {
+		inline bool IsSafeName(const NkString &s) {
 			const char *p = s.CStr();
 			if (!*p || s.Contains(".."))
 				return false;
@@ -246,14 +246,14 @@ namespace nkentseu::converse {
 		 * @param t le texte.
 		 * @param out vidé, puis reçoit les lignes.
 		 */
-		inline void Lignes(const NkString &t, NkVector<NkString> &out) {
+		inline void Lines(const NkString &t, NkVector<NkString> &out) {
 			out.Clear();
 			NkString cur;
 			const char *p = t.CStr();
 			for (usize i = 0;; ++i) {
 				const char c = p[i];
 				if (c == '\n' || c == '\0') {
-					const NkString l = Rogner(cur);
+					const NkString l = Trim(cur);
 					if (!l.Empty() && !l.StartsWith('#'))
 						out.PushBack(l);
 					cur.Clear();
@@ -267,21 +267,21 @@ namespace nkentseu::converse {
 		/**
 		 * @brief Ajoute un dossier à la liste, sauf s'il y est déjà (même chemin, comparé par Cle).
 		 * @param out la liste des dossiers.
-		 * @param chemin le chemin du dossier (ignoré s'il est vide).
+		 * @param path le chemin du dossier (ignoré s'il est vide).
 		 * @param s sa source.
 		 */
-		inline void Ajouter(NkVector<NkIaDossierMagasin> &out, const NkString &chemin, NkIaSourceMagasin s) {
-			const NkString c = Rogner(chemin);
+		inline void Add(NkVector<NkAIStoreFolder> &out, const NkString &path, NkAIStoreSource s) {
+			const NkString c = Trim(path);
 			if (c.Empty())
 				return;
-			const NkString k = Cle(c);
+			const NkString k = Key(c);
 			for (usize i = 0; i < out.Size(); ++i)
-				if (Cle(out[i].chemin) == k)
+				if (Key(out[i].path) == k)
 					return;
-			NkIaDossierMagasin d;
-			d.chemin = c;
+			NkAIStoreFolder d;
+			d.path = c;
 			d.source = s;
-			d.existe = NkDirectory::Exists(c.CStr());
+			d.exists = NkDirectory::Exists(c.CStr());
 			out.PushBack(d);
 		}
 	} // namespace magasindetail
@@ -290,8 +290,8 @@ namespace nkentseu::converse {
 	 * @brief Le magasin de l'utilisateur, le seul où l'on écrit : NK_IA_MODELES, sinon ~/.nkentseu/modeles.
 	 * @return le chemin du dossier (il peut ne pas exister).
 	 */
-	inline NkString NkIaMagasinUtilisateur() {
-		const NkString e = magasindetail::Env("NK_IA_MODELES");
+	inline NkString NkAIUserStore() {
+		const NkString e = storedetail::Env("NK_IA_MODELES");
 		if (!e.Empty())
 			return e;
 		return (NkDirectory::GetHomeDirectory() / ".nkentseu" / "modeles").ToString();
@@ -301,8 +301,8 @@ namespace nkentseu::converse {
 	 * @brief Le magasin d'Ollama, lu seulement : OLLAMA_MODELS, sinon ~/.ollama/models.
 	 * @return le chemin du dossier.
 	 */
-	inline NkString NkIaMagasinOllama() {
-		const NkString e = magasindetail::Env("OLLAMA_MODELS");
+	inline NkString NkAIOllamaStore() {
+		const NkString e = storedetail::Env("OLLAMA_MODELS");
 		if (!e.Empty())
 			return e;
 		return (NkDirectory::GetHomeDirectory() / ".ollama" / "models").ToString();
@@ -314,29 +314,29 @@ namespace nkentseu::converse {
 	 * l'utilisateur) ; « modeles » à côté de l'exécutable ; Ollama.
 	 * @param out vidé, puis reçoit les dossiers.
 	 */
-	inline void NkIaMagasinDossiers(NkVector<NkIaDossierMagasin> &out) {
-		using namespace magasindetail;
+	inline void NkAIStoreFolders(NkVector<NkAIStoreFolder> &out) {
+		using namespace storedetail;
 		out.Clear();
-		const NkString u = NkIaMagasinUtilisateur();
-		Ajouter(out, u, NkIaSourceMagasin::NK_UTILISATEUR);
+		const NkString u = NkAIUserStore();
+		Add(out, u, NkAIStoreSource::NK_AIStoreSource_User);
 		if (!Mutation("sans-plus")) {
 			NkVector<NkString> plus;
 			NkString e = Env("NK_IA_MODELES_PLUS");
 			for (usize i = 0; i < static_cast<usize>(e.Length()); ++i)
 				if (e[static_cast<NkString::SizeType>(i)] == ';')
 					e[static_cast<NkString::SizeType>(i)] = '\n';
-			Lignes(e, plus);
+			Lines(e, plus);
 			for (usize i = 0; i < plus.Size(); ++i)
-				Ajouter(out, plus[i], NkIaSourceMagasin::NK_PLUS);
-			const NkString f = Joindre(u, "dossiers.txt");
+				Add(out, plus[i], NkAIStoreSource::NK_AIStoreSource_Extra);
+			const NkString f = Join(u, "dossiers.txt");
 			if (NkFile::Exists(f.CStr())) {
-				Lignes(NkFile::ReadAllText(f.CStr()), plus);
+				Lines(NkFile::ReadAllText(f.CStr()), plus);
 				for (usize i = 0; i < plus.Size(); ++i)
-					Ajouter(out, plus[i], NkIaSourceMagasin::NK_PLUS);
+					Add(out, plus[i], NkAIStoreSource::NK_AIStoreSource_Extra);
 			}
 		}
-		Ajouter(out, Joindre(NkPath::GetExecutableDirectory().ToString(), "modeles"), NkIaSourceMagasin::NK_PORTABLE);
-		Ajouter(out, NkIaMagasinOllama(), NkIaSourceMagasin::NK_OLLAMA);
+		Add(out, Join(NkPath::GetExecutableDirectory().ToString(), "modeles"), NkAIStoreSource::NK_AIStoreSource_Portable);
+		Add(out, NkAIOllamaStore(), NkAIStoreSource::NK_AIStoreSource_Ollama);
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════
@@ -347,12 +347,12 @@ namespace nkentseu::converse {
 	 *        où il a été trouvé.
 	 * @ingroup ConverseModule
 	 */
-	struct NkIaFichierModele {
+	struct NkAIModelFile {
 			NkString role;		///< « poids », « adaptateur », « vision », « licence »...
-			NkString empreinte; ///< 64 chiffres hexadécimaux (SHA-256), vide = non calculée
-			int64 taille = 0;	///< octets ; 0 = non vérifiée
-			NkString chemin;	///< le chemin DÉCLARÉ (externe, lu seulement) ; vide = seulement dans les blobs
-			NkString resolu;	///< où il a été TROUVÉ (blob ou chemin déclaré) ; vide = absent
+			NkString hash; ///< 64 chiffres hexadécimaux (SHA-256), vide = non calculée
+			int64 size = 0;	///< octets ; 0 = non vérifiée
+			NkString path;	///< le chemin DÉCLARÉ (externe, lu seulement) ; vide = seulement dans les blobs
+			NkString resolved;	///< où il a été TROUVÉ (blob ou chemin déclaré) ; vide = absent
 			bool present = false;
 	};
 
@@ -361,42 +361,42 @@ namespace nkentseu::converse {
 	 *        dossier).
 	 * @ingroup ConverseModule
 	 */
-	struct NkIaModele {
-			NkString nom;
-			NkString etiquette = NkString("latest");
+	struct NkAIModel {
+			NkString name;
+			NkString label = NkString("latest");
 			NkString format;	   ///< gguf | adaptateur | points
 			NkString architecture; ///< gemma4, qwen2...
 			NkString base;		   ///< adaptateur : le `nom:etiquette` de sa base
 			NkString licence;
-			NkString capacites; ///< « discuter, outils, raisonner, francais »
-			NkString moteur;	///< ollama | nkinfer : qui sait l'exécuter
+			NkString capabilities; ///< « discuter, outils, raisonner, francais »
+			NkString engine;	///< ollama | nkinfer : qui sait l'exécuter
 			NkString description;
-			int32 contexte = 0;
-			int32 priorite = 0; ///< > 0 : candidat au défaut ; la plus haute gagne
-			NkVector<NkIaFichierModele> fichiers;
+			int32 context = 0;
+			int32 priority = 0; ///< > 0 : candidat au défaut ; la plus haute gagne
+			NkVector<NkAIModelFile> files;
 			// Rempli par la recherche :
-			NkString manifeste; ///< le fichier du manifeste
-			NkString magasin;	///< le dossier du magasin où il a été trouvé
-			NkIaSourceMagasin source = NkIaSourceMagasin::NK_UTILISATEUR;
-			bool complet = false;
-			NkString motif; ///< pourquoi il est incomplet
+			NkString manifest; ///< le fichier du manifeste
+			NkString store;	///< le dossier du magasin où il a été trouvé
+			NkAIStoreSource source = NkAIStoreSource::NK_AIStoreSource_User;
+			bool full = false;
+			NkString pattern; ///< pourquoi il est incomplet
 
 			/**
 			 * @brief Le nom complet du modèle : « nom:étiquette ».
 			 * @return le nom complet.
 			 */
-			NkString NomComplet() const {
-				return nom + ":" + etiquette;
+			NkString FullName() const {
+				return name + ":" + label;
 			}
 			/**
 			 * @brief Le fichier du modèle qui a un rôle donné.
 			 * @param role le rôle cherché (« poids », « adaptateur »...).
 			 * @return le fichier, ou nullptr s'il n'y en a pas.
 			 */
-			const NkIaFichierModele *Fichier(const char *role) const {
-				for (usize i = 0; i < fichiers.Size(); ++i)
-					if (fichiers[i].role == role)
-						return &fichiers[i];
+			const NkAIModelFile *File(const char *role) const {
+				for (usize i = 0; i < files.Size(); ++i)
+					if (files[i].role == role)
+						return &files[i];
 				return nullptr;
 			}
 	};
@@ -404,11 +404,11 @@ namespace nkentseu::converse {
 	/**
 	 * @brief Coupe un nom de modèle en nom et étiquette, en minuscules : « ilyana » donne (ilyana, latest).
 	 * @param s le nom demandé (peut être nul).
-	 * @param nom reçoit le nom.
-	 * @param etiquette reçoit l'étiquette (« latest » s'il n'y en a pas).
+	 * @param name reçoit le nom.
+	 * @param label reçoit l'étiquette (« latest » s'il n'y en a pas).
 	 * @note Un « : » suivi d'un « / » (un chemin Windows) n'est pas une étiquette.
 	 */
-	inline void NkIaNomEtiquette(const char *s, NkString &nom, NkString &etiquette) {
+	inline void NkAILabelName(const char *s, NkString &name, NkString &label) {
 		NkString t;
 		for (const char *p = s ? s : ""; *p; ++p) {
 			char c = *p;
@@ -416,90 +416,90 @@ namespace nkentseu::converse {
 				c = static_cast<char>(c - 'A' + 'a');
 			t.Append(c);
 		}
-		t = magasindetail::Rogner(t);
+		t = storedetail::Trim(t);
 		const NkString::SizeType d = t.RFind(NkStringView(":"));
 		// Un `:` dans un chemin Windows (« C:/x ») n'est pas une étiquette : on ne coupe qu'après un nom sans `/`.
 		if (d != NkString::npos && t.Find('/', d) == NkString::npos) {
-			nom = t.SubStr(0, d);
-			etiquette = t.SubStr(d + 1);
+			name = t.SubStr(0, d);
+			label = t.SubStr(d + 1);
 		} else {
-			nom = t;
-			etiquette = NkString("latest");
+			name = t;
+			label = NkString("latest");
 		}
-		if (etiquette.Empty())
-			etiquette = NkString("latest");
+		if (label.Empty())
+			label = NkString("latest");
 	}
 
 	/**
 	 * @brief Lit le texte d'un manifeste de modèle (lignes « clé = valeur »).
-	 * @param texte le texte du manifeste.
+	 * @param text le texte du manifeste.
 	 * @param m reçoit le modèle (son contenu précédent est remplacé).
-	 * @param erreur vidé, puis reçoit la raison d'un refus.
+	 * @param error vidé, puis reçoit la raison d'un refus.
 	 * @return false s'il manque le nom ou si une ligne « fichier » est fausse.
 	 */
-	inline bool NkIaLireManifeste(const NkString &texte, NkIaModele &m, NkString &erreur) {
-		using namespace magasindetail;
-		m = NkIaModele();
-		erreur = NkString();
-		NkVector<NkString> lignes;
-		Lignes(texte, lignes);
-		for (usize i = 0; i < lignes.Size(); ++i) {
-			const NkString &l = lignes[i];
+	inline bool NkAIReadManifest(const NkString &text, NkAIModel &m, NkString &error) {
+		using namespace storedetail;
+		m = NkAIModel();
+		error = NkString();
+		NkVector<NkString> lines;
+		Lines(text, lines);
+		for (usize i = 0; i < lines.Size(); ++i) {
+			const NkString &l = lines[i];
 			const NkString::SizeType eg = l.Find('=');
 			if (eg == NkString::npos)
 				continue;
-			const NkString cle = Rogner(l.SubStr(0, eg));
-			const NkString val = Rogner(l.SubStr(eg + 1));
+			const NkString key = Trim(l.SubStr(0, eg));
+			const NkString val = Trim(l.SubStr(eg + 1));
 			int64 n = 0;
-			if (cle == "nom")
-				m.nom = val;
-			else if (cle == "etiquette")
-				m.etiquette = val;
-			else if (cle == "format")
+			if (key == "nom")
+				m.name = val;
+			else if (key == "etiquette")
+				m.label = val;
+			else if (key == "format")
 				m.format = val;
-			else if (cle == "architecture")
+			else if (key == "architecture")
 				m.architecture = val;
-			else if (cle == "base")
+			else if (key == "base")
 				m.base = val;
-			else if (cle == "licence")
+			else if (key == "licence")
 				m.licence = val;
-			else if (cle == "capacites")
-				m.capacites = val;
-			else if (cle == "moteur")
-				m.moteur = val;
-			else if (cle == "description")
+			else if (key == "capacites")
+				m.capabilities = val;
+			else if (key == "moteur")
+				m.engine = val;
+			else if (key == "description")
 				m.description = val;
-			else if (cle == "contexte" && LireEntier(val, n))
-				m.contexte = static_cast<int32>(n);
-			else if (cle == "priorite" && LireEntier(val, n))
-				m.priorite = static_cast<int32>(n);
-			else if (cle == "fichier") {
+			else if (key == "contexte" && ParseInteger(val, n))
+				m.context = static_cast<int32>(n);
+			else if (key == "priorite" && ParseInteger(val, n))
+				m.priority = static_cast<int32>(n);
+			else if (key == "fichier") {
 				// <role> sha256:<hex> <taille> [<chemin, espaces permis>]
-				NkIaFichierModele f;
-				NkString morceaux[3];
+				NkAIModelFile f;
+				NkString chunks[3];
 				NkString::SizeType p = 0;
 				for (int32 k = 0; k < 3; ++k) {
-					while (p < val.Length() && Blanc(val[p]))
+					while (p < val.Length() && IsBlank(val[p]))
 						++p;
 					const NkString::SizeType d = p;
-					while (p < val.Length() && !Blanc(val[p]))
+					while (p < val.Length() && !IsBlank(val[p]))
 						++p;
-					morceaux[k] = val.SubStr(d, p - d);
+					chunks[k] = val.SubStr(d, p - d);
 				}
-				f.role = morceaux[0];
-				if (!morceaux[1].StartsWith("sha256:") || !LireEntier(morceaux[2], f.taille) || f.role.Empty()) {
-					erreur = NkString("ligne fichier illisible : « ") + val + " »";
+				f.role = chunks[0];
+				if (!chunks[1].StartsWith("sha256:") || !ParseInteger(chunks[2], f.size) || f.role.Empty()) {
+					error = NkString("ligne fichier illisible : « ") + val + " »";
 					return false;
 				}
-				f.empreinte = morceaux[1].SubStr(7);
-				if (f.empreinte == "-")
-					f.empreinte = NkString();
-				f.chemin = Rogner(val.SubStr(p));
-				m.fichiers.PushBack(f);
+				f.hash = chunks[1].SubStr(7);
+				if (f.hash == "-")
+					f.hash = NkString();
+				f.path = Trim(val.SubStr(p));
+				m.files.PushBack(f);
 			}
 		}
-		if (m.nom.Empty() || !NomSur(m.nom) || !NomSur(m.etiquette)) {
-			erreur = NkString("nom ou étiquette absent ou non sûr ([a-z0-9._-])");
+		if (m.name.Empty() || !IsSafeName(m.name) || !IsSafeName(m.label)) {
+			error = NkString("nom ou étiquette absent ou non sûr ([a-z0-9._-])");
 			return false;
 		}
 		return true;
@@ -510,36 +510,36 @@ namespace nkentseu::converse {
 	 * @param m le modèle.
 	 * @return le texte du manifeste.
 	 */
-	inline NkString NkIaEcrireManifeste(const NkIaModele &m) {
-		using namespace magasindetail;
-		NkString t("# Manifeste de modèle Nkentseu, version 1 (NkConverseMagasin.h)\n");
-		auto ligne = [&t](const char *cle, const NkString &v) {
+	inline NkString NkAIWriteManifest(const NkAIModel &m) {
+		using namespace storedetail;
+		NkString t("# Manifeste de modèle Nkentseu, version 1 (NkConverseStore.h)\n");
+		auto line = [&t](const char *key, const NkString &v) {
 			if (v.Empty())
 				return;
-			t.Append(cle);
+			t.Append(key);
 			t.Append(" = ");
 			t.Append(v);
 			t.Append("\n");
 		};
-		ligne("nom", m.nom);
-		ligne("etiquette", m.etiquette);
-		ligne("format", m.format);
-		ligne("architecture", m.architecture);
-		ligne("base", m.base);
-		ligne("licence", m.licence);
-		ligne("capacites", m.capacites);
-		ligne("moteur", m.moteur);
-		ligne("description", m.description);
-		if (m.contexte > 0)
-			ligne("contexte", Entier(m.contexte));
-		if (m.priorite != 0)
-			ligne("priorite", Entier(m.priorite));
-		for (usize i = 0; i < m.fichiers.Size(); ++i) {
-			const NkIaFichierModele &f = m.fichiers[i];
-			NkString v = f.role + " sha256:" + (f.empreinte.Empty() ? NkString("-") : f.empreinte) + " " + Entier(f.taille);
-			if (!f.chemin.Empty())
-				v = v + " " + f.chemin;
-			ligne("fichier", v);
+		line("nom", m.name);
+		line("etiquette", m.label);
+		line("format", m.format);
+		line("architecture", m.architecture);
+		line("base", m.base);
+		line("licence", m.licence);
+		line("capacites", m.capabilities);
+		line("moteur", m.engine);
+		line("description", m.description);
+		if (m.context > 0)
+			line("contexte", FormatInteger(m.context));
+		if (m.priority != 0)
+			line("priorite", FormatInteger(m.priority));
+		for (usize i = 0; i < m.files.Size(); ++i) {
+			const NkAIModelFile &f = m.files[i];
+			NkString v = f.role + " sha256:" + (f.hash.Empty() ? NkString("-") : f.hash) + " " + FormatInteger(f.size);
+			if (!f.path.Empty())
+				v = v + " " + f.path;
+			line("fichier", v);
 		}
 		return t;
 	}
@@ -547,18 +547,18 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LA RECHERCHE
 	// ═══════════════════════════════════════════════════════════════════════
-	namespace magasindetail {
+	namespace storedetail {
 		/**
 		 * @brief Cherche un modèle de même nom et même étiquette dans une liste.
 		 * @param ms la liste.
 		 * @param m le modèle.
-		 * @param ou reçoit son rang s'il y est.
+		 * @param at reçoit son rang s'il y est.
 		 * @return true s'il y est déjà.
 		 */
-		inline bool Deja(const NkVector<NkIaModele> &ms, const NkIaModele &m, usize &ou) {
+		inline bool AlreadyListed(const NkVector<NkAIModel> &ms, const NkAIModel &m, usize &at) {
 			for (usize i = 0; i < ms.Size(); ++i)
-				if (ms[i].nom == m.nom && ms[i].etiquette == m.etiquette) {
-					ou = i;
+				if (ms[i].name == m.name && ms[i].label == m.label) {
+					at = i;
 					return true;
 				}
 			return false;
@@ -569,34 +569,34 @@ namespace nkentseu::converse {
 		 * @param m le modèle trouvé.
 		 * @note NK_IA_MAGASIN_MUTATION=dernier-gagne inverse la règle : c'est la contre-épreuve des bancs.
 		 */
-		inline void Ranger(NkVector<NkIaModele> &ms, const NkIaModele &m) {
-			usize ou = 0;
-			if (!Deja(ms, m, ou))
+		inline void Ranger(NkVector<NkAIModel> &ms, const NkAIModel &m) {
+			usize at = 0;
+			if (!AlreadyListed(ms, m, at))
 				ms.PushBack(m);
 			else if (Mutation("dernier-gagne"))
-				ms[ou] = m;
+				ms[at] = m;
 		}
 		/**
 		 * @brief Lit les manifestes d'un dossier du magasin (manifestes/<nom>/<étiquette>) et range les modèles.
 		 * @param d le dossier du magasin.
 		 * @param ms reçoit les modèles, à la suite.
 		 */
-		inline void LireNosManifestes(const NkIaDossierMagasin &d, NkVector<NkIaModele> &ms) {
-			const NkString racine = Joindre(d.chemin, "manifestes");
-			if (!NkDirectory::Exists(racine.CStr()))
+		inline void ReadOurManifests(const NkAIStoreFolder &d, NkVector<NkAIModel> &ms) {
+			const NkString root = Join(d.path, "manifestes");
+			if (!NkDirectory::Exists(root.CStr()))
 				return;
-			const NkVector<NkString> noms = NkDirectory::GetDirectories(racine.CStr());
-			for (usize i = 0; i < noms.Size(); ++i) {
-				const NkVector<NkString> etiquettes = NkDirectory::GetFiles(noms[i].CStr());
-				for (usize j = 0; j < etiquettes.Size(); ++j) {
-					if (DernierMorceau(etiquettes[j]).StartsWith('.'))
+			const NkVector<NkString> names = NkDirectory::GetDirectories(root.CStr());
+			for (usize i = 0; i < names.Size(); ++i) {
+				const NkVector<NkString> labels = NkDirectory::GetFiles(names[i].CStr());
+				for (usize j = 0; j < labels.Size(); ++j) {
+					if (LastChunk(labels[j]).StartsWith('.'))
 						continue;
-					NkIaModele m;
+					NkAIModel m;
 					NkString err;
-					if (!NkIaLireManifeste(NkFile::ReadAllText(etiquettes[j].CStr()), m, err))
+					if (!NkAIReadManifest(NkFile::ReadAllText(labels[j].CStr()), m, err))
 						continue;
-					m.manifeste = etiquettes[j];
-					m.magasin = d.chemin;
+					m.manifest = labels[j];
+					m.store = d.path;
 					m.source = d.source;
 					Ranger(ms, m);
 				}
@@ -624,53 +624,53 @@ namespace nkentseu::converse {
 		 * @param d le dossier du magasin d'Ollama.
 		 * @param ms reçoit les modèles, à la suite.
 		 */
-		inline void LireOllama(const NkIaDossierMagasin &d, NkVector<NkIaModele> &ms) {
-			const NkString racine = Joindre(d.chemin, "manifests");
-			if (!NkDirectory::Exists(racine.CStr()))
+		inline void ReadOllama(const NkAIStoreFolder &d, NkVector<NkAIModel> &ms) {
+			const NkString root = Join(d.path, "manifests");
+			if (!NkDirectory::Exists(root.CStr()))
 				return;
-			const NkVector<NkString> hotes = NkDirectory::GetDirectories(racine.CStr());
-			for (usize h = 0; h < hotes.Size(); ++h) {
-				const NkString hote = DernierMorceau(hotes[h]);
-				const NkVector<NkString> espaces = NkDirectory::GetDirectories(hotes[h].CStr());
-				for (usize e = 0; e < espaces.Size(); ++e) {
-					const NkString espace = DernierMorceau(espaces[e]);
-					const NkVector<NkString> modeles = NkDirectory::GetDirectories(espaces[e].CStr());
-					for (usize k = 0; k < modeles.Size(); ++k) {
-						const NkVector<NkString> etiquettes = NkDirectory::GetFiles(modeles[k].CStr());
-						for (usize t = 0; t < etiquettes.Size(); ++t) {
+			const NkVector<NkString> hosts = NkDirectory::GetDirectories(root.CStr());
+			for (usize h = 0; h < hosts.Size(); ++h) {
+				const NkString host = LastChunk(hosts[h]);
+				const NkVector<NkString> spaces = NkDirectory::GetDirectories(hosts[h].CStr());
+				for (usize e = 0; e < spaces.Size(); ++e) {
+					const NkString space = LastChunk(spaces[e]);
+					const NkVector<NkString> models = NkDirectory::GetDirectories(spaces[e].CStr());
+					for (usize k = 0; k < models.Size(); ++k) {
+						const NkVector<NkString> labels = NkDirectory::GetFiles(models[k].CStr());
+						for (usize t = 0; t < labels.Size(); ++t) {
 							NkJsonDoc j;
-							if (!j.Lire(NkFile::ReadAllText(etiquettes[t].CStr())))
+							if (!j.Read(NkFile::ReadAllText(labels[t].CStr())))
 								continue;
-							const int32 couches = j.Membre(j.Racine(), "layers");
-							if (!j.EstTableau(couches))
+							const int32 layers = j.Member(j.Root(), "layers");
+							if (!j.IsArray(layers))
 								continue;
-							NkIaModele m;
-							NkString prefixe;
-							if (hote != "registry.ollama.ai")
-								prefixe = hote + "/" + espace + "/";
-							else if (espace != "library")
-								prefixe = espace + "/";
-							m.nom = prefixe + DernierMorceau(modeles[k]);
-							m.etiquette = DernierMorceau(etiquettes[t]);
+							NkAIModel m;
+							NkString prefix;
+							if (host != "registry.ollama.ai")
+								prefix = host + "/" + space + "/";
+							else if (space != "library")
+								prefix = space + "/";
+							m.name = prefix + LastChunk(models[k]);
+							m.label = LastChunk(labels[t]);
 							m.format = NkString("gguf");
-							m.moteur = NkString("ollama");
-							m.capacites = NkString("discuter");
-							for (uint32 c = 0; c < j.Taille(couches); ++c) {
-								const int32 couche = j.Element(couches, c);
-								const char *role = RoleOllama(j.Texte(j.Membre(couche, "mediaType")));
+							m.engine = NkString("ollama");
+							m.capabilities = NkString("discuter");
+							for (uint32 c = 0; c < j.Size(layers); ++c) {
+								const int32 layer = j.Element(layers, c);
+								const char *role = RoleOllama(j.Text(j.Member(layer, "mediaType")));
 								if (!role)
 									continue;
-								NkIaFichierModele f;
+								NkAIModelFile f;
 								f.role = NkString(role);
-								const NkString dg = j.Texte(j.Membre(couche, "digest"));
-								f.empreinte = dg.StartsWith("sha256:") ? dg.SubStr(7) : NkString();
-								f.taille = static_cast<int64>(j.Nombre(j.Membre(couche, "size")));
-								m.fichiers.PushBack(f);
+								const NkString dg = j.Text(j.Member(layer, "digest"));
+								f.hash = dg.StartsWith("sha256:") ? dg.SubStr(7) : NkString();
+								f.size = static_cast<int64>(j.Number(j.Member(layer, "size")));
+								m.files.PushBack(f);
 								if (f.role == "vision")
-									m.capacites = NkString("discuter, vision");
+									m.capabilities = NkString("discuter, vision");
 							}
-							m.manifeste = etiquettes[t];
-							m.magasin = d.chemin;
+							m.manifest = labels[t];
+							m.store = d.path;
 							m.source = d.source;
 							Ranger(ms, m);
 						}
@@ -684,22 +684,22 @@ namespace nkentseu::converse {
 		 * @param f le fichier ; resolu et present sont remplis.
 		 * @param ds les dossiers du magasin.
 		 */
-		inline void Resoudre(NkIaFichierModele &f, const NkVector<NkIaDossierMagasin> &ds) {
-			f.resolu = NkString();
+		inline void Resolve(NkAIModelFile &f, const NkVector<NkAIStoreFolder> &ds) {
+			f.resolved = NkString();
 			f.present = false;
-			if (!f.empreinte.Empty() && !Mutation("sans-blobs"))
-				for (usize i = 0; i < ds.Size() && f.resolu.Empty(); ++i) {
-					if (!ds[i].existe)
+			if (!f.hash.Empty() && !Mutation("sans-blobs"))
+				for (usize i = 0; i < ds.Size() && f.resolved.Empty(); ++i) {
+					if (!ds[i].exists)
 						continue;
-					const NkString b = Joindre(Joindre(ds[i].chemin, "blobs"), (NkString("sha256-") + f.empreinte).CStr());
+					const NkString b = Join(Join(ds[i].path, "blobs"), (NkString("sha256-") + f.hash).CStr());
 					if (NkFile::Exists(b.CStr()))
-						f.resolu = b;
+						f.resolved = b;
 				}
-			if (f.resolu.Empty() && !f.chemin.Empty() && NkFile::Exists(f.chemin.CStr()))
-				f.resolu = f.chemin;
-			if (f.resolu.Empty())
+			if (f.resolved.Empty() && !f.path.Empty() && NkFile::Exists(f.path.CStr()))
+				f.resolved = f.path;
+			if (f.resolved.Empty())
 				return;
-			if (f.taille > 0 && !Mutation("taille-ignoree") && NkFile::GetFileSize(f.resolu.CStr()) != f.taille)
+			if (f.size > 0 && !Mutation("taille-ignoree") && NkFile::GetFileSize(f.resolved.CStr()) != f.size)
 				return;
 			f.present = true;
 		}
@@ -711,36 +711,36 @@ namespace nkentseu::converse {
 	 * @param ms les modèles ; complet et motif sont remplis.
 	 * @param ds les dossiers du magasin.
 	 */
-	inline void NkIaResoudreModeles(NkVector<NkIaModele> &ms, const NkVector<NkIaDossierMagasin> &ds) {
-		using namespace magasindetail;
+	inline void NkAIResolveModels(NkVector<NkAIModel> &ms, const NkVector<NkAIStoreFolder> &ds) {
+		using namespace storedetail;
 		for (usize i = 0; i < ms.Size(); ++i) {
-			NkIaModele &m = ms[i];
-			m.complet = !m.fichiers.Empty();
-			m.motif = m.fichiers.Empty() ? NkString("aucun fichier déclaré") : NkString();
-			for (usize k = 0; k < m.fichiers.Size(); ++k) {
-				NkIaFichierModele &f = m.fichiers[k];
-				Resoudre(f, ds);
-				if (!f.present && m.complet) {
-					m.complet = false;
-					m.motif = f.resolu.Empty() ? NkString("fichier « ") + f.role + " » introuvable"
-											   : NkString("fichier « ") + f.role + " » de mauvaise taille (" + f.resolu + ")";
+			NkAIModel &m = ms[i];
+			m.full = !m.files.Empty();
+			m.pattern = m.files.Empty() ? NkString("aucun fichier déclaré") : NkString();
+			for (usize k = 0; k < m.files.Size(); ++k) {
+				NkAIModelFile &f = m.files[k];
+				Resolve(f, ds);
+				if (!f.present && m.full) {
+					m.full = false;
+					m.pattern = f.resolved.Empty() ? NkString("fichier « ") + f.role + " » introuvable"
+											   : NkString("fichier « ") + f.role + " » de mauvaise taille (" + f.resolved + ")";
 				}
 			}
 		}
 		// Un adaptateur sans sa base complète n'est pas utilisable.
 		for (usize i = 0; i < ms.Size(); ++i) {
-			NkIaModele &m = ms[i];
-			if (!m.complet || m.format != "adaptateur")
+			NkAIModel &m = ms[i];
+			if (!m.full || m.format != "adaptateur")
 				continue;
 			NkString bn, be;
-			NkIaNomEtiquette(m.base.CStr(), bn, be);
+			NkAILabelName(m.base.CStr(), bn, be);
 			bool ok = false;
 			for (usize k = 0; k < ms.Size(); ++k)
-				if (k != i && ms[k].nom == bn && ms[k].etiquette == be && ms[k].complet)
+				if (k != i && ms[k].name == bn && ms[k].label == be && ms[k].full)
 					ok = true;
 			if (!ok) {
-				m.complet = false;
-				m.motif = NkString("sa base « ") + m.base + " » est absente ou incomplète";
+				m.full = false;
+				m.pattern = NkString("sa base « ") + m.base + " » est absente ou incomplète";
 			}
 		}
 	}
@@ -748,37 +748,37 @@ namespace nkentseu::converse {
 	/**
 	 * @brief Tous les modèles du magasin, dans l'ordre des dossiers (le premier « nom:étiquette » gagne), résolus.
 	 * @param out vidé, puis reçoit les modèles.
-	 * @param dossiers s'il n'est pas nul, reçoit les dossiers parcourus.
+	 * @param folders s'il n'est pas nul, reçoit les dossiers parcourus.
 	 */
-	inline void NkIaChercherModeles(NkVector<NkIaModele> &out, NkVector<NkIaDossierMagasin> *dossiers = nullptr) {
-		using namespace magasindetail;
+	inline void NkAISearchModels(NkVector<NkAIModel> &out, NkVector<NkAIStoreFolder> *folders = nullptr) {
+		using namespace storedetail;
 		out.Clear();
-		NkVector<NkIaDossierMagasin> ds;
-		NkIaMagasinDossiers(ds);
+		NkVector<NkAIStoreFolder> ds;
+		NkAIStoreFolders(ds);
 		for (usize i = 0; i < ds.Size(); ++i) {
-			if (!ds[i].existe)
+			if (!ds[i].exists)
 				continue;
-			if (ds[i].source == NkIaSourceMagasin::NK_OLLAMA)
-				LireOllama(ds[i], out);
+			if (ds[i].source == NkAIStoreSource::NK_AIStoreSource_Ollama)
+				ReadOllama(ds[i], out);
 			else
-				LireNosManifestes(ds[i], out);
+				ReadOurManifests(ds[i], out);
 		}
-		NkIaResoudreModeles(out, ds);
-		if (dossiers)
-			*dossiers = ds;
+		NkAIResolveModels(out, ds);
+		if (folders)
+			*folders = ds;
 	}
 
 	/**
 	 * @brief Cherche un modèle par son nom, avec ou sans étiquette.
 	 * @param ms les modèles.
-	 * @param nom « nom » ou « nom:étiquette ».
+	 * @param name « nom » ou « nom:étiquette ».
 	 * @return son rang, ou -1.
 	 */
-	inline int32 NkIaTrouverModele(const NkVector<NkIaModele> &ms, const char *nom) {
+	inline int32 NkAIFindModel(const NkVector<NkAIModel> &ms, const char *name) {
 		NkString n, e;
-		NkIaNomEtiquette(nom, n, e);
+		NkAILabelName(name, n, e);
 		for (usize i = 0; i < ms.Size(); ++i)
-			if (ms[i].nom == n && ms[i].etiquette == e)
+			if (ms[i].name == n && ms[i].label == e)
 				return static_cast<int32>(i);
 		return -1;
 	}
@@ -788,20 +788,20 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
 	 * @brief Lit la valeur d'une clé dans un fichier « clé = valeur » (« # » en tête de ligne : commentaire).
-	 * @param fichier le chemin du fichier.
-	 * @param cle la clé.
+	 * @param file le chemin du fichier.
+	 * @param key la clé.
 	 * @return la valeur de la première occurrence, ou une chaîne vide si le fichier ou la clé manque.
 	 */
-	inline NkString NkIaLireValeur(const NkString &fichier, const char *cle) {
-		using namespace magasindetail;
-		if (!NkFile::Exists(fichier.CStr()))
+	inline NkString NkAIReadValue(const NkString &file, const char *key) {
+		using namespace storedetail;
+		if (!NkFile::Exists(file.CStr()))
 			return NkString();
-		NkVector<NkString> lignes;
-		Lignes(NkFile::ReadAllText(fichier.CStr()), lignes);
-		for (usize i = 0; i < lignes.Size(); ++i) {
-			const NkString::SizeType eg = lignes[i].Find('=');
-			if (eg != NkString::npos && Rogner(lignes[i].SubStr(0, eg)) == cle)
-				return Rogner(lignes[i].SubStr(eg + 1));
+		NkVector<NkString> lines;
+		Lines(NkFile::ReadAllText(file.CStr()), lines);
+		for (usize i = 0; i < lines.Size(); ++i) {
+			const NkString::SizeType eg = lines[i].Find('=');
+			if (eg != NkString::npos && Trim(lines[i].SubStr(0, eg)) == key)
+				return Trim(lines[i].SubStr(eg + 1));
 		}
 		return NkString();
 	}
@@ -809,75 +809,75 @@ namespace nkentseu::converse {
 	/**
 	 * @brief Un réglage du magasin, lu dans reglages.txt du magasin de l'utilisateur (« defaut »,
 	 *        « moteur.nkinfer »...).
-	 * @param cle la clé du réglage.
+	 * @param key la clé du réglage.
 	 * @return sa valeur, ou une chaîne vide.
 	 */
-	inline NkString NkIaReglageMagasin(const char *cle) {
-		return NkIaLireValeur(magasindetail::Joindre(NkIaMagasinUtilisateur(), "reglages.txt"), cle);
+	inline NkString NkAIStoreSetting(const char *key) {
+		return NkAIReadValue(storedetail::Join(NkAIUserStore(), "reglages.txt"), key);
 	}
 
 	/**
 	 * @brief Le réglage « defaut » de reglages.txt.
 	 * @return le nom du modèle par défaut écrit, ou une chaîne vide.
 	 */
-	inline NkString NkIaDefautReglage() {
-		return NkIaReglageMagasin("defaut");
+	inline NkString NkAIDefaultSetting() {
+		return NkAIStoreSetting("defaut");
 	}
 
 	/**
 	 * @brief Le modèle par défaut : NK_IA_MODELE, puis le réglage « defaut », puis la plus haute priorité du magasin.
 	 * Un modèle demandé mais incomplet est sauté, et pourquoi le dit.
 	 * @param ms les modèles du magasin.
-	 * @param pourquoi s'il n'est pas nul, reçoit d'où vient le choix.
+	 * @param why s'il n'est pas nul, reçoit d'où vient le choix.
 	 * @return « nom:étiquette », ou une chaîne vide : l'application garde alors le sien.
 	 */
-	inline NkString NkIaModeleParDefaut(const NkVector<NkIaModele> &ms, NkString *pourquoi = nullptr) {
-		using namespace magasindetail;
+	inline NkString NkAIDefaultModel(const NkVector<NkAIModel> &ms, NkString *why = nullptr) {
+		using namespace storedetail;
 		NkString note;
-		const NkString demandes[2] = {Env("NK_IA_MODELE"), NkIaDefautReglage()};
-		const char *origines[2] = {"NK_IA_MODELE", "reglages.txt"};
+		const NkString requests[2] = {Env("NK_IA_MODELE"), NkAIDefaultSetting()};
+		const char *origins[2] = {"NK_IA_MODELE", "reglages.txt"};
 		for (int32 k = 0; k < 2; ++k) {
-			if (demandes[k].Empty())
+			if (requests[k].Empty())
 				continue;
-			const int32 i = NkIaTrouverModele(ms, demandes[k].CStr());
-			if (i >= 0 && ms[static_cast<usize>(i)].complet) {
-				if (pourquoi)
-					*pourquoi = NkString("choisi par ") + origines[k] + note;
-				return ms[static_cast<usize>(i)].NomComplet();
+			const int32 i = NkAIFindModel(ms, requests[k].CStr());
+			if (i >= 0 && ms[static_cast<usize>(i)].full) {
+				if (why)
+					*why = NkString("choisi par ") + origins[k] + note;
+				return ms[static_cast<usize>(i)].FullName();
 			}
-			note = note + " (" + origines[k] + " demande « " + demandes[k] + " », " +
+			note = note + " (" + origins[k] + " demande « " + requests[k] + " », " +
 				   (i < 0 ? "introuvable" : "incomplet") + ")";
 		}
-		int32 meilleur = -1;
+		int32 best = -1;
 		for (usize i = 0; i < ms.Size(); ++i) {
-			if (!ms[i].complet)
+			if (!ms[i].full)
 				continue;
 			if (Mutation("priorite-ignoree")) {
-				meilleur = static_cast<int32>(i);
+				best = static_cast<int32>(i);
 				break;
 			}
-			if (ms[i].priorite > 0 && (meilleur < 0 || ms[i].priorite > ms[static_cast<usize>(meilleur)].priorite))
-				meilleur = static_cast<int32>(i);
+			if (ms[i].priority > 0 && (best < 0 || ms[i].priority > ms[static_cast<usize>(best)].priority))
+				best = static_cast<int32>(i);
 		}
-		if (meilleur >= 0) {
-			if (pourquoi)
-				*pourquoi = NkString("la plus haute priorité du magasin") + note;
-			return ms[static_cast<usize>(meilleur)].NomComplet();
+		if (best >= 0) {
+			if (why)
+				*why = NkString("la plus haute priorité du magasin") + note;
+			return ms[static_cast<usize>(best)].FullName();
 		}
-		if (pourquoi)
-			*pourquoi = NkString("aucun modèle du magasin n'est désigné : l'application garde le sien") + note;
+		if (why)
+			*why = NkString("aucun modèle du magasin n'est désigné : l'application garde le sien") + note;
 		return NkString();
 	}
 
 	/**
 	 * @brief Raccourci pour une application : cherche les modèles, puis rend le défaut.
-	 * @param pourquoi s'il n'est pas nul, reçoit d'où vient le choix.
+	 * @param why s'il n'est pas nul, reçoit d'où vient le choix.
 	 * @return « nom:étiquette », ou une chaîne vide (l'application garde le sien).
 	 */
-	inline NkString NkIaModeleParDefautDuMagasin(NkString *pourquoi = nullptr) {
-		NkVector<NkIaModele> ms;
-		NkIaChercherModeles(ms);
-		return NkIaModeleParDefaut(ms, pourquoi);
+	inline NkString NkAIStoreDefaultModel(NkString *why = nullptr) {
+		NkVector<NkAIModel> ms;
+		NkAISearchModels(ms);
+		return NkAIDefaultModel(ms, why);
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════
@@ -888,92 +888,92 @@ namespace nkentseu::converse {
 	 * Un fichier qui a un chemin et pas d'empreinte est lu (jamais copié ni modifié) pour son empreinte et sa taille.
 	 * Un manifeste qui existait est rangé dans manifestes_anciens/<nom>/<étiquette>.<n>, pas écrasé.
 	 * @param m le modèle ; empreintes et tailles calculées y sont écrites.
-	 * @param magasin le dossier du magasin où écrire.
-	 * @param erreur vidé, puis reçoit la raison d'un refus (nom non sûr, aucun fichier, fichier illisible...).
+	 * @param store le dossier du magasin où écrire.
+	 * @param error vidé, puis reçoit la raison d'un refus (nom non sûr, aucun fichier, fichier illisible...).
 	 * @return true si le manifeste est écrit.
 	 */
-	inline bool NkIaDeclarerModele(NkIaModele &m, const NkString &magasin, NkString &erreur) {
-		using namespace magasindetail;
-		erreur = NkString();
-		if (!NomSur(m.nom) || !NomSur(m.etiquette)) {
-			erreur = NkString("nom ou étiquette non sûr ([a-z0-9._-]) : « ") + m.NomComplet() + " »";
+	inline bool NkAIDeclareModel(NkAIModel &m, const NkString &store, NkString &error) {
+		using namespace storedetail;
+		error = NkString();
+		if (!IsSafeName(m.name) || !IsSafeName(m.label)) {
+			error = NkString("nom ou étiquette non sûr ([a-z0-9._-]) : « ") + m.FullName() + " »";
 			return false;
 		}
-		if (m.fichiers.Empty()) {
-			erreur = NkString("aucun fichier");
+		if (m.files.Empty()) {
+			error = NkString("aucun fichier");
 			return false;
 		}
-		for (usize i = 0; i < m.fichiers.Size(); ++i) {
-			NkIaFichierModele &f = m.fichiers[i];
-			if (f.chemin.Empty())
+		for (usize i = 0; i < m.files.Size(); ++i) {
+			NkAIModelFile &f = m.files[i];
+			if (f.path.Empty())
 				continue;
-			if (!NkFile::Exists(f.chemin.CStr())) {
-				erreur = NkString("introuvable : ") + f.chemin;
+			if (!NkFile::Exists(f.path.CStr())) {
+				error = NkString("introuvable : ") + f.path;
 				return false;
 			}
-			if (f.empreinte.Empty()) {
-				int64 lus = 0;
-				if (!NkSha256Fichier(f.chemin.CStr(), f.empreinte, lus)) {
-					erreur = NkString("illisible : ") + f.chemin;
+			if (f.hash.Empty()) {
+				int64 read = 0;
+				if (!NkSha256File(f.path.CStr(), f.hash, read)) {
+					error = NkString("illisible : ") + f.path;
 					return false;
 				}
-				f.taille = lus;
-			} else if (f.taille == 0) {
-				f.taille = NkFile::GetFileSize(f.chemin.CStr());
+				f.size = read;
+			} else if (f.size == 0) {
+				f.size = NkFile::GetFileSize(f.path.CStr());
 			}
 		}
-		const NkString dossier = Joindre(Joindre(magasin, "manifestes"), m.nom.CStr());
-		if (!NkDirectory::Exists(dossier.CStr()) && !NkDirectory::CreateRecursive(dossier.CStr())) {
-			erreur = NkString("dossier non créé : ") + dossier;
+		const NkString folder = Join(Join(store, "manifestes"), m.name.CStr());
+		if (!NkDirectory::Exists(folder.CStr()) && !NkDirectory::CreateRecursive(folder.CStr())) {
+			error = NkString("dossier non créé : ") + folder;
 			return false;
 		}
-		const NkString f = Joindre(dossier, m.etiquette.CStr());
+		const NkString f = Join(folder, m.label.CStr());
 		if (NkFile::Exists(f.CStr())) {
-			const NkString anciens = Joindre(Joindre(magasin, "manifestes_anciens"), m.nom.CStr());
-			(void)NkDirectory::CreateRecursive(anciens.CStr());
+			const NkString old = Join(Join(store, "manifestes_anciens"), m.name.CStr());
+			(void)NkDirectory::CreateRecursive(old.CStr());
 			int32 n = 1;
 			NkString dest;
 			do {
-				dest = Joindre(anciens, (m.etiquette + "." + Entier(n)).CStr());
+				dest = Join(old, (m.label + "." + FormatInteger(n)).CStr());
 				++n;
 			} while (NkFile::Exists(dest.CStr()) && n < 100000);
 			if (!NkFile::Move(f.CStr(), dest.CStr())) {
-				erreur = NkString("l'ancien manifeste n'a pas pu être rangé : ") + f;
+				error = NkString("l'ancien manifeste n'a pas pu être rangé : ") + f;
 				return false;
 			}
 		}
-		if (!NkFile::WriteAllText(f.CStr(), NkIaEcrireManifeste(m).CStr())) {
-			erreur = NkString("manifeste non écrit : ") + f;
+		if (!NkFile::WriteAllText(f.CStr(), NkAIWriteManifest(m).CStr())) {
+			error = NkString("manifeste non écrit : ") + f;
 			return false;
 		}
-		m.manifeste = f;
-		m.magasin = magasin;
+		m.manifest = f;
+		m.store = store;
 		return true;
 	}
 
 	/**
 	 * @brief Écrit « defaut = <nom> » dans reglages.txt du magasin de l'utilisateur ; les autres lignes sont gardées.
-	 * @param nom le nom du modèle par défaut.
+	 * @param name le nom du modèle par défaut.
 	 * @return false si le dossier ou le fichier ne peut pas être écrit.
 	 */
-	inline bool NkIaEcrireDefaut(const NkString &nom) {
-		using namespace magasindetail;
-		const NkString u = NkIaMagasinUtilisateur();
+	inline bool NkAIWriteDefault(const NkString &name) {
+		using namespace storedetail;
+		const NkString u = NkAIUserStore();
 		if (!NkDirectory::Exists(u.CStr()) && !NkDirectory::CreateRecursive(u.CStr()))
 			return false;
-		const NkString f = Joindre(u, "reglages.txt");
+		const NkString f = Join(u, "reglages.txt");
 		NkString t;
 		if (NkFile::Exists(f.CStr())) {
-			const NkString avant = NkFile::ReadAllText(f.CStr());
+			const NkString before = NkFile::ReadAllText(f.CStr());
 			NkString cur;
-			const char *p = avant.CStr();
+			const char *p = before.CStr();
 			for (usize i = 0;; ++i) {
 				const char c = p[i];
 				if (c == '\n' || c == '\0') {
-					const NkString l = Rogner(cur);
+					const NkString l = Trim(cur);
 					const NkString::SizeType eg = l.Find('=');
-					const bool ancienDefaut = eg != NkString::npos && Rogner(l.SubStr(0, eg)) == "defaut";
-					if (!l.Empty() && !ancienDefaut)
+					const bool oldDefault = eg != NkString::npos && Trim(l.SubStr(0, eg)) == "defaut";
+					if (!l.Empty() && !oldDefault)
 						t = t + l + "\n";
 					cur.Clear();
 					if (c == '\0')
@@ -983,9 +983,9 @@ namespace nkentseu::converse {
 				}
 			}
 		} else {
-			t = NkString("# Réglages du magasin de modèles Nkentseu (NkConverseMagasin.h)\n");
+			t = NkString("# Réglages du magasin de modèles Nkentseu (NkConverseStore.h)\n");
 		}
-		t = t + "defaut = " + nom + "\n";
+		t = t + "defaut = " + name + "\n";
 		return NkFile::WriteAllText(f.CStr(), t.CStr());
 	}
 
@@ -996,7 +996,7 @@ namespace nkentseu::converse {
 	 * @brief Le numéro du processus courant (NKIa servir l'écrit dans service.txt).
 	 * @return le pid.
 	 */
-	inline uint32 NkIaPidCourant() {
+	inline uint32 NkAICurrentPid() {
 #if defined(_WIN32)
 		return static_cast<uint32>(GetCurrentProcessId());
 #else
@@ -1011,8 +1011,8 @@ namespace nkentseu::converse {
 	 * @return true s'il tourne (ou s'il existe sous un autre compte) ; false pour 0.
 	 * @note NK_IA_MAGASIN_MUTATION=pid-ignore fait passer tout pid pour vivant : c'est la contre-épreuve des bancs.
 	 */
-	inline bool NkIaProcessusVivant(uint32 pid) {
-		if (magasindetail::Mutation("pid-ignore"))
+	inline bool NkAIProcessAlive(uint32 pid) {
+		if (storedetail::Mutation("pid-ignore"))
 			return true;
 		if (pid == 0u)
 			return false;
@@ -1021,9 +1021,9 @@ namespace nkentseu::converse {
 		if (!h)
 			return GetLastError() == ERROR_ACCESS_DENIED; // il existe, mais appartient à un autre compte
 		DWORD code = 0;
-		const BOOL lu = GetExitCodeProcess(h, &code);
+		const BOOL read = GetExitCodeProcess(h, &code);
 		CloseHandle(h);
-		return lu && code == STILL_ACTIVE;
+		return read && code == STILL_ACTIVE;
 #else
 		return kill(static_cast<pid_t>(pid), 0) == 0 || errno == EPERM;
 #endif
@@ -1033,25 +1033,25 @@ namespace nkentseu::converse {
 	 * @brief Le chemin de service.txt, dans le magasin de l'utilisateur.
 	 * @return le chemin.
 	 */
-	inline NkString NkIaFichierService() {
-		return magasindetail::Joindre(NkIaMagasinUtilisateur(), "service.txt");
+	inline NkString NkAIServiceFile() {
+		return storedetail::Join(NkAIUserStore(), "service.txt");
 	}
 
 	/**
 	 * @brief Lit service.txt : l'adresse du service et son pid.
-	 * @param adresse reçoit l'adresse (« http://127.0.0.1:<port> »).
+	 * @param address reçoit l'adresse (« http://127.0.0.1:<port> »).
 	 * @param pid reçoit le pid, 0 si la ligne manque.
 	 * @return false si le fichier n'existe pas.
 	 */
-	inline bool NkIaLireFichierService(NkString &adresse, uint32 &pid) {
-		const NkString f = NkIaFichierService();
-		adresse = NkString();
+	inline bool NkAIReadServiceFile(NkString &address, uint32 &pid) {
+		const NkString f = NkAIServiceFile();
+		address = NkString();
 		pid = 0u;
 		if (!NkFile::Exists(f.CStr()))
 			return false;
-		adresse = NkIaLireValeur(f, "adresse");
+		address = NkAIReadValue(f, "adresse");
 		int64 p = 0;
-		if (magasindetail::LireEntier(NkIaLireValeur(f, "pid"), p) && p > 0)
+		if (storedetail::ParseInteger(NkAIReadValue(f, "pid"), p) && p > 0)
 			pid = static_cast<uint32>(p);
 		return true;
 	}

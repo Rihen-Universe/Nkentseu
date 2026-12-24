@@ -1,7 +1,7 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NkConverseLocaux.h — CHERCHER LES SERVEURS DE MODÈLES DE CETTE MACHINE (11/12/2026, connexion-ia-3).
+// NkConverseLocalServers.h — CHERCHER LES SERVEURS DE MODÈLES DE CETTE MACHINE (11/12/2026, connexion-ia-3).
 //
 // Rodolf (11/12) : « le modèle local reste le défaut ». Ollama (11434), LM Studio (1234), llama.cpp (8080) et vLLM
 // (8000) écoutent sur 127.0.0.1 ; on les cherche à LEUR adresse connue, par la question qui liste leurs modèles
@@ -12,7 +12,7 @@
 // =============================================================================
 
 /**
- * @file NkConverseLocaux.h
+ * @file NkConverseLocalServers.h
  * @brief Chercher les serveurs de modèles de cette machine (Ollama, LM Studio, llama.cpp, vLLM), sur un geste.
  * @ingroup ConverseModule
  */
@@ -26,12 +26,12 @@ namespace nkentseu::converse {
 	 * @brief Un serveur local candidat : où il écoute, et comment il liste ses modèles.
 	 * @ingroup ConverseModule
 	 */
-	struct NkIaCandidatLocal {
+	struct NkAILocalCandidate {
 			const char *id;		  ///< « ollama », « lmstudio », « llamacpp », « vllm »
-			const char *nom;	  ///< ce qui s'affiche
-			const char *adresse;  ///< l'adresse de base, TOUJOURS http://127.0.0.1:<port>
-			const char *chemin;	  ///< la question qui liste les modèles
-			const char *protocole; ///< « ollama » ou « openai » (ce que le client parlera ensuite)
+			const char *name;	  ///< ce qui s'affiche
+			const char *address;  ///< l'adresse de base, TOUJOURS http://127.0.0.1:<port>
+			const char *path;	  ///< la question qui liste les modèles
+			const char *protocol; ///< « ollama » ou « openai » (ce que le client parlera ensuite)
 	};
 
 	/**
@@ -40,8 +40,8 @@ namespace nkentseu::converse {
 	 * @param n reçoit le nombre de candidats.
 	 * @return un tableau statique de n candidats (ne pas libérer).
 	 */
-	inline const NkIaCandidatLocal *NkIaCandidatsLocaux(int32 &n) {
-		static const NkIaCandidatLocal k[] = {
+	inline const NkAILocalCandidate *NkAILocalCandidates(int32 &n) {
+		static const NkAILocalCandidate k[] = {
 			{"ollama", "Ollama", "http://127.0.0.1:11434", "/api/tags", "ollama"},
 			{"lmstudio", "LM Studio", "http://127.0.0.1:1234/v1", "/models", "openai"},
 			{"llamacpp", "llama.cpp (serveur)", "http://127.0.0.1:8080/v1", "/models", "openai"},
@@ -51,13 +51,13 @@ namespace nkentseu::converse {
 		return k;
 	}
 
-	namespace locauxdetail {
+	namespace localdetail {
 		/**
 		 * @brief Dit si une adresse vise cette machine (« http://127.0.0.1: » en tête).
 		 * @param a l'adresse à tester (peut être nulle).
 		 * @return true pour une adresse locale, false sinon ou si a est nulle.
 		 */
-		inline bool EstLocale(const char *a) {
+		inline bool IsLocal(const char *a) {
 			return a && NkString(a).StartsWith("http://127.0.0.1:");
 		}
 		/**
@@ -65,7 +65,7 @@ namespace nkentseu::converse {
 		 * @param v la valeur à écrire.
 		 * @return le texte décimal de v.
 		 */
-		inline NkString Nombre(uint32 v) {
+		inline NkString Number(uint32 v) {
 			char r[12] = {};
 			char b[12] = {};
 			uint32 n = 0;
@@ -84,54 +84,54 @@ namespace nkentseu::converse {
 	 * Une adresse qui n'est pas 127.0.0.1 est sautée : la recherche ne sort jamais de la machine.
 	 * @param k le tableau des candidats.
 	 * @param n le nombre de candidats.
-	 * @param rapport vidé, puis reçoit une ligne par serveur trouvé : « id|nom|adresse|protocole|nombre de modèles ».
-	 * @param delaiMs délai par candidat, en millisecondes (un port fermé répond tout de suite, un port muet coûte ce
+	 * @param report vidé, puis reçoit une ligne par serveur trouvé : « id|nom|adresse|protocole|nombre de modèles ».
+	 * @param timeoutMs délai par candidat, en millisecondes (un port fermé répond tout de suite, un port muet coûte ce
 	 *                délai).
 	 * @return le nombre de serveurs trouvés.
 	 */
-	inline int32 NkIaDetecterParmi(const NkIaCandidatLocal *k, int32 n, NkString &rapport, uint32 delaiMs = 800u) {
-		rapport.Clear();
-		int32 trouves = 0;
+	inline int32 NkAIDetectAmong(const NkAILocalCandidate *k, int32 n, NkString &report, uint32 timeoutMs = 800u) {
+		report.Clear();
+		int32 found = 0;
 		const char *mut = env::GetEnvVar("NK_CONVERSE_MUTATION");
-		const bool fauxPositif = mut && NkString(mut) == "locaux-faux-positif";
+		const bool falsePositive = mut && NkString(mut) == "locaux-faux-positif";
 		for (int32 i = 0; i < n; ++i) {
-			if (!locauxdetail::EstLocale(k[i].adresse))
+			if (!localdetail::IsLocal(k[i].address))
 				continue; // jamais une adresse du réseau : cette recherche ne sort pas de la machine
-			NkRequeteHttpIA rq;
+			NkAIHttpRequest rq;
 			rq.post = false;
-			rq.url = NkString(k[i].adresse) + k[i].chemin;
-			rq.delaiMs = delaiMs;
-			NkResultatHttpIA res;
-			const bool joint = NkHttpIA(rq, res);
-			uint32 modeles = 0u;
+			rq.url = NkString(k[i].address) + k[i].path;
+			rq.timeoutMs = timeoutMs;
+			NkAIHttpResult res;
+			const bool joined = NkAIHttp(rq, res);
+			uint32 models = 0u;
 			bool ok = false;
-			if (joint && res.statut == 200u) {
+			if (joined && res.status == 200u) {
 				NkJsonDoc d;
-				if (d.Lire(res.corps)) {
-					const int32 liste = d.Membre(d.Racine(), NkString(k[i].protocole) == "ollama" ? "models" : "data");
-					ok = d.EstTableau(liste);
-					modeles = ok ? d.Taille(liste) : 0u;
+				if (d.Read(res.body)) {
+					const int32 list = d.Member(d.Root(), NkString(k[i].protocol) == "ollama" ? "models" : "data");
+					ok = d.IsArray(list);
+					models = ok ? d.Size(list) : 0u;
 				}
 			}
-			if (!ok && !fauxPositif) // CONTRE-EPREUVE : tout candidat compté, même muet
+			if (!ok && !falsePositive) // CONTRE-EPREUVE : tout candidat compté, même muet
 				continue;
-			rapport += NkString(k[i].id) + "|" + k[i].nom + "|" + k[i].adresse + "|" + k[i].protocole + "|" + locauxdetail::Nombre(modeles) +
+			report += NkString(k[i].id) + "|" + k[i].name + "|" + k[i].address + "|" + k[i].protocol + "|" + localdetail::Number(models) +
 					   "\n";
-			++trouves;
+			++found;
 		}
-		return trouves;
+		return found;
 	}
 
 	/**
 	 * @brief Cherche les quatre serveurs locaux connus, sous la forme qu'attend le kit
 	 *        (NkAiConnexionServices::detecter).
-	 * @param rapport reçoit une ligne par serveur trouvé (voir NkIaDetecterParmi).
+	 * @param report reçoit une ligne par serveur trouvé (voir NkAIDetectAmong).
 	 * @return true si au moins un serveur a répondu.
 	 */
-	inline bool NkIaDetecterLocaux(NkString &rapport) {
+	inline bool NkAIDetectLocal(NkString &report) {
 		int32 n = 0;
-		const NkIaCandidatLocal *k = NkIaCandidatsLocaux(n);
-		return NkIaDetecterParmi(k, n, rapport) > 0;
+		const NkAILocalCandidate *k = NkAILocalCandidates(n);
+		return NkAIDetectAmong(k, n, report) > 0;
 	}
 
 } // namespace nkentseu::converse

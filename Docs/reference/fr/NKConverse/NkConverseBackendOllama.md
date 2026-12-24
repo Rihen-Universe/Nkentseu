@@ -7,7 +7,7 @@ classe: NkConverseBackendOllama
 
 ## Description
 
-**`ExtraireChamp`** (membre privé).
+**`ExtractField`** (membre privé).
 
 Lit UN champ chaine d'un objet JSON plat, en desechappant.
 
@@ -18,7 +18,7 @@ analyseur a tenir d'accord avec celui du depot, pour un gain
 nul. Il rend `false` -- jamais une chaine vide qui passerait
 pour une reponse -- des qu'il ne trouve pas ce qu'il cherche.
 
-**`Echapper`** (membre privé).
+**`Escape`** (membre privé).
 
 ⚠️ L'ECHAPPEMENT N'EST PAS COSMETIQUE. L'invite CONTIENT du
 `.nkgui` : des guillemets et un saut de ligne a chaque ligne.
@@ -34,14 +34,14 @@ disponibilite qui rendrait `true` parce qu'une chaine est non
 vide mentirait exactement quand on a besoin d'elle : service
 eteint. Delai court : c'est une question, pas une generation.
 
-### `dernierCorps`
+### `lastBody`
 
 LE CORPS EXACT DE LA DERNIERE REQUETE (21/09, Q5). C'est lui que la
 preuve compare : « meme demande, deux reglages, deux requetes
 differentes » se mesure sur les octets envoyes, pas sur l'etat du
 panneau.
 
-### `penser`
+### `think`
 
 LE RAISONNEMENT A VOIX HAUTE (`think`, champ racine d'Ollama) : -1 = non
 ecrit, 0 = false, 1 = true. ⚠️ N'a de sens que pour un modele dont
@@ -59,7 +59,7 @@ A -1, on ne pose rien et le modele garde son reglage (c'est le
 comportement d'usage). A 0, la generation devient reproductible et
 deux invites peuvent enfin se comparer -- c'est le reglage de BANC.
 
-### `delaiMs`
+### `timeoutMs`
 
 ⚠️ GENEREUX A DESSEIN. Le PREMIER appel charge le modele depuis le
 disque : mesure du 17/09, 34,7 s de chargement pour 4,75 Go, sur

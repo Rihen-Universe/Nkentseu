@@ -7,7 +7,7 @@ classe: NkConverseBackendClaude
 
 ## Description
 
-**`EcrireScript`** (membre privé).
+**`WriteScript`** (membre privé).
 
 Le script est REECRIT a chaque appel. C'est une ecriture de
 quelques centaines d'octets, et elle garantit que le lanceur
@@ -23,7 +23,7 @@ existe ». Un dorsal qui se declare disponible sans compte
 connecte serait choisi, puis echouerait au premier message --
 et l'utilisateur chercherait le defaut dans son invite.
 
-### `invitePath`
+### `promptPath`
 
 Les trois fichiers de travail. L'appelant les pose dans `logs/` :
 a la racine ils saliraient le dossier de projet de Rodolf et

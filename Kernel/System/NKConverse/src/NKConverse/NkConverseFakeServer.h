@@ -1,7 +1,7 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h
+// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseFakeServer.h
 // @Brief   UN FAUX SERVEUR DE MODELES, LOCAL, QUI PARLE LES VRAIS PROTOCOLES :
 //          Ollama (/api/tags, /api/show, /api/chat en NDJSON), OpenAI
 //          (/v1/models, /v1/chat/completions en SSE) et Anthropic (/v1/messages
@@ -16,7 +16,7 @@
 //    de VRAIS sockets sur 127.0.0.1 : le client HTTP, le decoupage `chunked`, la
 //    lecture en flux et le decodeur sont ceux de la production.
 //    Condition de retrait : aucune. Il reste a cote des vrais fournisseurs,
-//    comme `NkConverseBackendConserve` a cote des vrais dorsaux.
+//    comme `NkConverseBackendCanned` a cote des vrais dorsaux.
 //
 // CE QU'IL FAIT
 //   - Les MODELES declares (nom, outils oui/non) : /api/tags et /v1/models les
@@ -33,12 +33,12 @@
 // -----------------------------------------------------------------------------
 
 /**
- * @file NkConverseFauxServeur.h
+ * @file NkConverseFakeServer.h
  * @brief Un faux serveur local qui parle Ollama, OpenAI et Anthropic, pour les bancs.
  * @ingroup ConverseModule
  */
 
-#include "NKConverse/NkConverseFournisseurs.h"
+#include "NKConverse/NkConverseProviders.h"
 #include "NKCore/NkAtomic.h"
 #include "NKNetwork/Transport/NkSocket.h"
 #include "NKThreading/NkMutex.h"
@@ -58,96 +58,96 @@ namespace nkentseu::converse {
 	 * qu'il a reçu (corps, chemins, en-têtes) pour que le banc le relise. Rien à installer.
 	 * @ingroup ConverseModule
 	 */
-	class NkFauxServeurIA {
+	class NkFakeAIServer {
 		public:
 			/**
 			 * @brief Un modèle que le faux serveur annonce : nom, outils, vision, taille et quantification.
 			 */
-			struct Modele {
-					NkString nom;
-					bool outils = true;
+			struct Model {
+					NkString name;
+					bool tools = true;
 					bool vision = false; ///< (16/12/2026) la capacite « vision » de /api/show
 					/**
 					 * @brief La taille et la quantification que /api/tags dit de CE modèle.
 					 *        Avant : « 7.6B » et « Q4_K_M » pour tous (d'où « 7.6B · Q4_K_M » sur chaque ligne des
 					 *        vues) ; le défaut reste celui d'avant.
 					 */
-					NkString parametres = NkString("7.6B");
-					NkString quantif = NkString("Q4_K_M");
+					NkString parameters = NkString("7.6B");
+					NkString quant = NkString("Q4_K_M");
 			};
 			/**
 			 * @brief Une réponse préparée : des morceaux de texte, des appels d'outils, ou un refus du modèle
 			 *        (Anthropic).
 			 */
-			struct Tour {
-					nkentseu::NkVector<NkString> morceaux;
-					nkentseu::NkVector<NkAppelOutil> appels;
+			struct Turn {
+					nkentseu::NkVector<NkString> chunks;
+					nkentseu::NkVector<NkToolCall> calls;
 					/**
 					 * @brief Anthropic : le tour finit par « stop_reason: refusal » (un
 					 *        refus des garde-fous du modèle, HTTP 200), après les morceaux éventuels.
 					 */
-					bool refus = false;
+					bool refusal = false;
 			};
 
-			nkentseu::NkVector<Modele> modeles;
+			nkentseu::NkVector<Model> models;
 			/**
 			 * @brief Non vide : OpenAI exige « Authorization: Bearer <cle> », Anthropic « x-api-key: <cle> ». Ollama
 			 *        n'en demande jamais (comme le vrai).
 			 */
-			NkString cleAttendue;
+			NkString expectedKey;
 			/**
 			 * @brief Vrai : /api/tags et /api/show rendent un JSON AÉRÉ (`"name": "x"`,
 			 *        des retours à la ligne), comme un faux Ollama en Python : le lecteur de NkConverseModeles doit
 			 *        le lire.
 			 */
-			bool aere = false;
+			bool pretty = false;
 			nkentseu::uint32 pauseMs = 30u; ///< entre deux morceaux du flux
 
-			NkFauxServeurIA() = default;
-			NkFauxServeurIA(const NkFauxServeurIA &) = delete;
-			NkFauxServeurIA &operator=(const NkFauxServeurIA &) = delete;
-			~NkFauxServeurIA() {
-				Arreter();
+			NkFakeAIServer() = default;
+			NkFakeAIServer(const NkFakeAIServer &) = delete;
+			NkFakeAIServer &operator=(const NkFakeAIServer &) = delete;
+			~NkFakeAIServer() {
+				Stop();
 			}
 
 			/**
 			 * @brief Ouvre l'écoute sur 127.0.0.1, au premier port libre à partir de premier (40 essais), et lance le
 			 *        fil du serveur.
-			 * @param premier le premier port essayé.
+			 * @param first le premier port essayé.
 			 * @return false si aucun port n'est libre.
 			 */
-			bool Demarrer(nkentseu::uint16 premier = 39410u) {
-				Arreter();
+			bool Start(nkentseu::uint16 first = 39410u) {
+				Stop();
 				(void)nkentseu::net::NkSocket::PlatformInit();
-				for (nkentseu::uint16 p = premier; p < premier + 40u; ++p) {
-					if (mEcoute.Create(nkentseu::net::NkAddress::Loopback(p), nkentseu::net::NkSocket::Type::NK_TCP) !=
+				for (nkentseu::uint16 p = first; p < first + 40u; ++p) {
+					if (mListener.Create(nkentseu::net::NkAddress::Loopback(p), nkentseu::net::NkSocket::Type::NK_TCP) !=
 						nkentseu::net::NkNetResult::NK_NET_OK)
 						continue;
-					if (mEcoute.Listen(8u) != nkentseu::net::NkNetResult::NK_NET_OK) {
-						mEcoute.Close();
+					if (mListener.Listen(8u) != nkentseu::net::NkNetResult::NK_NET_OK) {
+						mListener.Close();
 						continue;
 					}
-					(void)mEcoute.SetNonBlocking(true);
+					(void)mListener.SetNonBlocking(true);
 					mPort = p;
 					break;
 				}
 				if (mPort == 0u)
 					return false;
 				mStop.Store(false);
-				mFil = new nkentseu::threading::NkThread([this](void *) { Boucle(); });
+				mThread = new nkentseu::threading::NkThread([this](void *) { Loop(); });
 				return true;
 			}
 			/**
 			 * @brief Arrête le fil du serveur (en l'attendant) et ferme l'écoute.
 			 */
-			void Arreter() {
-				if (mFil) {
+			void Stop() {
+				if (mThread) {
 					mStop.Store(true);
-					mFil->Join();
-					delete mFil;
-					mFil = nullptr;
+					mThread->Join();
+					delete mThread;
+					mThread = nullptr;
 				}
-				mEcoute.Close();
+				mListener.Close();
 				mPort = 0u;
 			}
 			/**
@@ -161,7 +161,7 @@ namespace nkentseu::converse {
 			 * @brief L'adresse de base du serveur : « http://127.0.0.1:<port> ».
 			 * @return l'adresse.
 			 */
-			NkString Adresse() const {
+			NkString Address() const {
 				char b[48];
 				std::snprintf(b, sizeof(b), "http://127.0.0.1:%u", static_cast<unsigned>(mPort));
 				return NkString(b);
@@ -171,87 +171,87 @@ namespace nkentseu::converse {
 			 * @brief Ajoute un tour à la file des réponses ; chaque requête de conversation en consomme un.
 			 * @param t le tour à rejouer.
 			 */
-			void Pousser(const Tour &t) {
-				threading::NkLockGuard g(mVerrou);
-				mTours.PushBack(t);
+			void Push(const Turn &t) {
+				threading::NkLockGuard g(mLock);
+				mTurns.PushBack(t);
 			}
 			/**
 			 * @brief Raccourci : ajoute un tour de texte, livré en morceaux.
-			 * @param morceaux les morceaux de texte, dans l'ordre.
+			 * @param chunks les morceaux de texte, dans l'ordre.
 			 * @param n leur nombre.
 			 */
-			void PousserTexte(const char *const *morceaux, nkentseu::uint32 n) {
-				Tour t;
+			void PushText(const char *const *chunks, nkentseu::uint32 n) {
+				Turn t;
 				for (nkentseu::uint32 i = 0; i < n; ++i)
-					t.morceaux.PushBack(NkString(morceaux[i]));
-				Pousser(t);
+					t.chunks.PushBack(NkString(chunks[i]));
+				Push(t);
 			}
 			/**
 			 * @brief Raccourci : ajoute un tour qui appelle un outil, précédé d'un texte si on le donne.
-			 * @param nom le nom de l'outil appelé.
+			 * @param name le nom de l'outil appelé.
 			 * @param argumentsJson les arguments en JSON (« {} » si nul).
-			 * @param texteAvant le texte dit avant l'appel, ou nul.
+			 * @param textBefore le texte dit avant l'appel, ou nul.
 			 */
-			void PousserOutil(const char *nom, const char *argumentsJson, const char *texteAvant = nullptr) {
-				Tour t;
-				if (texteAvant)
-					t.morceaux.PushBack(NkString(texteAvant));
-				NkAppelOutil a;
-				a.nom = NkString(nom);
+			void PushTool(const char *name, const char *argumentsJson, const char *textBefore = nullptr) {
+				Turn t;
+				if (textBefore)
+					t.chunks.PushBack(NkString(textBefore));
+				NkToolCall a;
+				a.name = NkString(name);
 				a.arguments = NkString(argumentsJson ? argumentsJson : "{}");
-				t.appels.PushBack(a);
-				Pousser(t);
+				t.calls.PushBack(a);
+				Push(t);
 			}
 			/**
 			 * @brief Le nombre de tours préparés qui n'ont pas encore servi.
 			 * @return la taille de la file.
 			 */
-			nkentseu::uint32 ToursRestants() {
-				threading::NkLockGuard g(mVerrou);
-				return static_cast<nkentseu::uint32>(mTours.Size());
+			nkentseu::uint32 RemainingTurns() {
+				threading::NkLockGuard g(mLock);
+				return static_cast<nkentseu::uint32>(mTurns.Size());
 			}
 			/**
 			 * @brief Le nombre de requêtes de conversation reçues.
 			 * @return le nombre de corps gardés.
 			 */
-			nkentseu::uint32 Requetes() {
-				threading::NkLockGuard g(mVerrou);
-				return static_cast<nkentseu::uint32>(mCorps.Size());
+			nkentseu::uint32 Requests() {
+				threading::NkLockGuard g(mLock);
+				return static_cast<nkentseu::uint32>(mBody.Size());
 			}
 			/**
 			 * @brief Le corps d'une requête de conversation reçue.
 			 * @param i son rang, dans l'ordre d'arrivée.
 			 * @return le corps, ou une chaîne vide si i est hors limites.
 			 */
-			NkString Requete(nkentseu::uint32 i) {
-				threading::NkLockGuard g(mVerrou);
-				return i < mCorps.Size() ? mCorps[i] : NkString();
+			NkString Request(nkentseu::uint32 i) {
+				threading::NkLockGuard g(mLock);
+				return i < mBody.Size() ? mBody[i] : NkString();
 			}
 			/**
 			 * @brief Le corps de la dernière requête de conversation reçue.
 			 * @return le corps, ou une chaîne vide s'il n'y en a pas.
 			 */
-			NkString DerniereRequete() {
-				threading::NkLockGuard g(mVerrou);
-				return mCorps.Empty() ? NkString() : mCorps[mCorps.Size() - 1];
+			NkString LastRequest() {
+				threading::NkLockGuard g(mLock);
+				return mBody.Empty() ? NkString() : mBody[mBody.Size() - 1];
 			}
 			/**
 			 * @brief Le nombre de requêtes reçues, tous chemins confondus (« GET /api/tags »...).
 			 * @return le nombre de chemins gardés.
 			 */
-			nkentseu::uint32 Appels() {
-				threading::NkLockGuard g(mVerrou);
-				return static_cast<nkentseu::uint32>(mChemins.Size());
+			nkentseu::uint32 Calls() {
+				threading::NkLockGuard g(mLock);
+				return static_cast<nkentseu::uint32>(mPaths.Size());
 			}
 			/**
 			 * @brief Tous les chemins demandés, un par ligne (« DELETE /api/delete »...).
 			 * @return le texte des chemins.
 			 */
-			NkString Chemins() {
-				threading::NkLockGuard g(mVerrou);
+			NkString Paths() {
+				threading::NkLockGuard g(mLock);
 				NkString t;
-				for (nkentseu::usize i = 0; i < mChemins.Size(); ++i)
-					t += mChemins[i] + "\n";
+				for (nkentseu::usize i = 0; i < mPaths.Size(); ++i)
+					t += mPaths[i] + "\n";
 				return t;
 			}
 			/**
@@ -259,49 +259,49 @@ namespace nkentseu::converse {
 			 * Pour chaque requête : « METHODE /chemin », puis une ligne par en-tête, puis « ==== » sur sa ligne.
 			 * @return le texte de toutes les requêtes, dans l'ordre.
 			 */
-			NkString Entetes() {
-				threading::NkLockGuard g(mVerrou);
+			NkString Headers() {
+				threading::NkLockGuard g(mLock);
 				NkString t;
-				for (nkentseu::usize i = 0; i < mEntetes.Size(); ++i)
-					t += mEntetes[i] + "\n====\n";
+				for (nkentseu::usize i = 0; i < mHeaders.Size(); ++i)
+					t += mHeaders[i] + "\n====\n";
 				return t;
 			}
 			/**
 			 * @brief Vrai : /v1/messages exige l'en-tête « anthropic-version » (400 sinon),
 			 *        comme le vrai.
 			 */
-			bool exigerVersion = false;
+			bool requireVersion = false;
 			/**
 			 * @brief Les noms des modèles encore servis (après un DELETE /api/delete), séparés par des virgules.
 			 * @return la liste des noms.
 			 */
-			NkString NomsModeles() {
-				threading::NkLockGuard g(mVerrou);
+			NkString ModelNames() {
+				threading::NkLockGuard g(mLock);
 				NkString t;
-				for (nkentseu::usize i = 0; i < modeles.Size(); ++i)
-					t += (i ? "," : "") + modeles[i].nom;
+				for (nkentseu::usize i = 0; i < models.Size(); ++i)
+					t += (i ? "," : "") + models[i].name;
 				return t;
 			}
 
 		private:
-			nkentseu::net::NkSocket mEcoute;
+			nkentseu::net::NkSocket mListener;
 			nkentseu::uint16 mPort = 0u;
-			nkentseu::threading::NkThread *mFil = nullptr;
+			nkentseu::threading::NkThread *mThread = nullptr;
 			nkentseu::NkAtomicBool mStop{false};
-			threading::NkMutex mVerrou;
-			nkentseu::NkVector<Tour> mTours;
-			nkentseu::NkVector<NkString> mCorps;
-			nkentseu::NkVector<NkString> mChemins;
-			nkentseu::NkVector<NkString> mEntetes; ///< (22/12/2026, nkagency-27) « METHODE /chemin » puis les en-tetes recus
-			nkentseu::uint32 mNumeroAppel = 0u;
+			threading::NkMutex mLock;
+			nkentseu::NkVector<Turn> mTurns;
+			nkentseu::NkVector<NkString> mBody;
+			nkentseu::NkVector<NkString> mPaths;
+			nkentseu::NkVector<NkString> mHeaders; ///< (22/12/2026, nkagency-27) « METHODE /chemin » puis les en-tetes recus
+			nkentseu::uint32 mCallNumber = 0u;
 
-			void Boucle() {
+			void Loop() {
 				while (!mStop.Load()) {
 					nkentseu::net::NkSocket client;
-					nkentseu::net::NkAddress de;
-					if (mEcoute.Accept(client, de) == nkentseu::net::NkNetResult::NK_NET_OK && client.IsValid()) {
+					nkentseu::net::NkAddress from;
+					if (mListener.Accept(client, from) == nkentseu::net::NkNetResult::NK_NET_OK && client.IsValid()) {
 						(void)client.SetNonBlocking(false);
-						Servir(client);
+						Serve(client);
 						client.Close();
 						continue;
 					}
@@ -309,7 +309,7 @@ namespace nkentseu::converse {
 				}
 			}
 
-			static bool Envoyer(nkentseu::net::NkSocket &s, const NkString &t) {
+			static bool Send(nkentseu::net::NkSocket &s, const NkString &t) {
 				return t.Empty() || s.Send(t.CStr(), static_cast<nkentseu::uint32>(t.Length())) ==
 										nkentseu::net::NkNetResult::NK_NET_OK;
 			}
@@ -317,23 +317,23 @@ namespace nkentseu::converse {
 			 * @brief Le JSON aéré : une espace après « : », un retour et deux espaces
 			 *        après « { » et « , » (hors des chaînes).
 			 */
-			static NkString Aerer(const NkString &j) {
+			static NkString Prettify(const NkString &j) {
 				NkString o;
-				bool chaine = false, echappe = false;
+				bool string = false, escaped = false;
 				for (NkString::SizeType i = 0; i < j.Length(); ++i) {
 					const char c = j[i];
 					o.Append(c);
-					if (chaine) {
-						if (echappe)
-							echappe = false;
+					if (string) {
+						if (escaped)
+							escaped = false;
 						else if (c == '\\')
-							echappe = true;
+							escaped = true;
 						else if (c == '"')
-							chaine = false;
+							string = false;
 						continue;
 					}
 					if (c == '"')
-						chaine = true;
+						string = true;
 					else if (c == ':')
 						o.Append(' ');
 					else if (c == ',' || c == '{')
@@ -341,379 +341,379 @@ namespace nkentseu::converse {
 				}
 				return o;
 			}
-			static void Repondre(nkentseu::net::NkSocket &s, nkentseu::uint32 statut, const char *type, const NkString &corps) {
+			static void Reply(nkentseu::net::NkSocket &s, nkentseu::uint32 status, const char *type, const NkString &body) {
 				char b[256];
 				std::snprintf(b, sizeof(b), "HTTP/1.1 %u %s\r\nContent-Type: %s\r\nContent-Length: %u\r\nConnection: close\r\n\r\n",
-							  static_cast<unsigned>(statut), statut == 200u ? "OK" : "Erreur", type,
-							  static_cast<unsigned>(corps.Length()));
-				Envoyer(s, NkString(b));
-				Envoyer(s, corps);
+							  static_cast<unsigned>(status), status == 200u ? "OK" : "Erreur", type,
+							  static_cast<unsigned>(body.Length()));
+				Send(s, NkString(b));
+				Send(s, body);
 			}
-			void DebutFlux(nkentseu::net::NkSocket &s, const char *type) {
+			void StreamStart(nkentseu::net::NkSocket &s, const char *type) {
 				char b[200];
 				std::snprintf(b, sizeof(b),
 							  "HTTP/1.1 200 OK\r\nContent-Type: %s\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n", type);
-				Envoyer(s, NkString(b));
+				Send(s, NkString(b));
 			}
-			void Morceau(nkentseu::net::NkSocket &s, const NkString &d) {
+			void Chunk(nkentseu::net::NkSocket &s, const NkString &d) {
 				char b[24];
 				std::snprintf(b, sizeof(b), "%X\r\n", static_cast<unsigned>(d.Length()));
 				NkString m(b);
 				m.Append(d);
 				m.Append("\r\n");
-				Envoyer(s, m);
+				Send(s, m);
 				if (pauseMs)
 					nkentseu::NkChrono::Sleep(static_cast<nkentseu::int64>(pauseMs));
 			}
-			void FinFlux(nkentseu::net::NkSocket &s) {
-				Envoyer(s, NkString("0\r\n\r\n"));
+			void StreamEnd(nkentseu::net::NkSocket &s) {
+				Send(s, NkString("0\r\n\r\n"));
 			}
 
-			static NkString Entete(const NkString &entetes, const char *nom) {
+			static NkString Header(const NkString &headers, const char *name) {
 				// recherche sans casse de « \r\nnom: »
-				NkString bas = entetes;
-				bas.ToLower();
-				NkString cle("\r\n");
-				cle.Append(nom);
-				cle.Append(":");
-				const NkString::SizeType i = bas.Find(cle.CStr());
+				NkString low = headers;
+				low.ToLower();
+				NkString key("\r\n");
+				key.Append(name);
+				key.Append(":");
+				const NkString::SizeType i = low.Find(key.CStr());
 				if (i == NkString::npos)
 					return NkString();
-				NkString::SizeType a = i + cle.Length();
-				NkString::SizeType f = entetes.Find("\r\n", a);
-				NkString v = entetes.SubStr(a, (f == NkString::npos ? entetes.Length() : f) - a);
+				NkString::SizeType a = i + key.Length();
+				NkString::SizeType f = headers.Find("\r\n", a);
+				NkString v = headers.SubStr(a, (f == NkString::npos ? headers.Length() : f) - a);
 				v.Trim();
 				return v;
 			}
 
-			bool ModeleConnu(const NkString &nom, bool &outils) const {
-				for (nkentseu::usize i = 0; i < modeles.Size(); ++i)
-					if (modeles[i].nom == nom) {
-						outils = modeles[i].outils;
+			bool IsKnownModel(const NkString &name, bool &tools) const {
+				for (nkentseu::usize i = 0; i < models.Size(); ++i)
+					if (models[i].name == name) {
+						tools = models[i].tools;
 						return true;
 					}
 				return false;
 			}
-			Tour Suivant() {
-				threading::NkLockGuard g(mVerrou);
-				if (mTours.Empty()) {
-					Tour t;
-					t.morceaux.PushBack(NkString("D'accord."));
+			Turn Next() {
+				threading::NkLockGuard g(mLock);
+				if (mTurns.Empty()) {
+					Turn t;
+					t.chunks.PushBack(NkString("D'accord."));
 					return t;
 				}
-				Tour t = mTours[0];
-				mTours.Erase(mTours.Begin());
+				Turn t = mTurns[0];
+				mTurns.Erase(mTurns.Begin());
 				return t;
 			}
-			NkString IdAppel() {
+			NkString CallId() {
 				char b[32];
-				std::snprintf(b, sizeof(b), "call_%u", static_cast<unsigned>(++mNumeroAppel));
+				std::snprintf(b, sizeof(b), "call_%u", static_cast<unsigned>(++mCallNumber));
 				return NkString(b);
 			}
 
-			void Servir(nkentseu::net::NkSocket &s) {
+			void Serve(nkentseu::net::NkSocket &s) {
 				// ── LIRE la requete : en-tetes, puis Content-Length octets ──
-				NkString brut;
+				NkString raw;
 				char buf[4096];
-				NkString::SizeType finEntetes = NkString::npos;
-				nkentseu::uint32 longueur = 0u;
-				nkentseu::NkChrono horloge;
+				NkString::SizeType headersEnd = NkString::npos;
+				nkentseu::uint32 length = 0u;
+				nkentseu::NkChrono clock;
 				for (;;) {
 					nkentseu::uint32 n = 0u;
 					if (s.Recv(buf, sizeof(buf), n) != nkentseu::net::NkNetResult::NK_NET_OK || n == 0u)
 						break;
-					brut.Append(buf, static_cast<NkString::SizeType>(n));
-					if (finEntetes == NkString::npos) {
-						const NkString::SizeType p = brut.Find("\r\n\r\n");
+					raw.Append(buf, static_cast<NkString::SizeType>(n));
+					if (headersEnd == NkString::npos) {
+						const NkString::SizeType p = raw.Find("\r\n\r\n");
 						if (p != NkString::npos) {
-							finEntetes = p + 4u;
-							const NkString cl = Entete(brut.SubStr(0, p + 2), "content-length");
-							longueur = static_cast<nkentseu::uint32>(std::atoi(cl.CStr()));
+							headersEnd = p + 4u;
+							const NkString cl = Header(raw.SubStr(0, p + 2), "content-length");
+							length = static_cast<nkentseu::uint32>(std::atoi(cl.CStr()));
 						}
 					}
-					if (finEntetes != NkString::npos && brut.Length() - finEntetes >= longueur)
+					if (headersEnd != NkString::npos && raw.Length() - headersEnd >= length)
 						break;
-					if (horloge.Elapsed().ToSeconds() > 5.0)
+					if (clock.Elapsed().ToSeconds() > 5.0)
 						break;
 				}
-				if (finEntetes == NkString::npos)
+				if (headersEnd == NkString::npos)
 					return;
-				const NkString entetes = NkString("\r\n") + brut.SubStr(0, finEntetes - 2);
-				const NkString corps = brut.SubStr(finEntetes);
-				const NkString::SizeType sp1 = brut.Find(' ');
-				const NkString::SizeType sp2 = brut.Find(' ', sp1 + 1);
-				const NkString methode = brut.SubStr(0, sp1);
-				const NkString chemin = brut.SubStr(sp1 + 1, sp2 - sp1 - 1);
+				const NkString headers = NkString("\r\n") + raw.SubStr(0, headersEnd - 2);
+				const NkString body = raw.SubStr(headersEnd);
+				const NkString::SizeType sp1 = raw.Find(' ');
+				const NkString::SizeType sp2 = raw.Find(' ', sp1 + 1);
+				const NkString method = raw.SubStr(0, sp1);
+				const NkString path = raw.SubStr(sp1 + 1, sp2 - sp1 - 1);
 				{
-					threading::NkLockGuard g(mVerrou);
-					mChemins.PushBack(methode + " " + chemin);
-					mEntetes.PushBack(methode + " " + chemin + entetes); // (22/12/2026, nkagency-27) les en-tetes recus
+					threading::NkLockGuard g(mLock);
+					mPaths.PushBack(method + " " + path);
+					mHeaders.PushBack(method + " " + path + headers); // (22/12/2026, nkagency-27) les en-tetes recus
 				}
 				// (22/12/2026, nkagency-27) Comme le vrai service : /v1/messages sans « anthropic-version » est refuse (400).
-				if (exigerVersion && chemin.StartsWith("/v1/messages") && Entete(entetes, "anthropic-version").Empty()) {
-					Repondre(s, 400u, "application/json",
+				if (requireVersion && path.StartsWith("/v1/messages") && Header(headers, "anthropic-version").Empty()) {
+					Reply(s, 400u, "application/json",
 							 NkString("{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"}}"));
 					return;
 				}
 
 				// ── LES CLES ──
-				const bool cheminOpenAI = chemin.StartsWith("/v1/chat") || chemin == "/v1/models";
-				const bool cheminAnthropic = chemin.StartsWith("/v1/messages");
-				if (!cleAttendue.Empty() && (cheminOpenAI || cheminAnthropic)) {
-					const NkString bearer = Entete(entetes, "authorization");
-					const NkString xkey = Entete(entetes, "x-api-key");
-					const bool ok = bearer == NkString("Bearer ") + cleAttendue || xkey == cleAttendue;
+				const bool openAIPath = path.StartsWith("/v1/chat") || path == "/v1/models";
+				const bool anthropicPath = path.StartsWith("/v1/messages");
+				if (!expectedKey.Empty() && (openAIPath || anthropicPath)) {
+					const NkString bearer = Header(headers, "authorization");
+					const NkString xkey = Header(headers, "x-api-key");
+					const bool ok = bearer == NkString("Bearer ") + expectedKey || xkey == expectedKey;
 					if (!ok) {
-						if (!xkey.Empty() || cheminAnthropic)
-							Repondre(s, 401u, "application/json",
+						if (!xkey.Empty() || anthropicPath)
+							Reply(s, 401u, "application/json",
 									 NkString("{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}"));
 						else
-							Repondre(s, 401u, "application/json",
+							Reply(s, 401u, "application/json",
 									 NkString("{\"error\":{\"message\":\"Incorrect API key provided\",\"type\":\"invalid_request_error\"}}"));
 						return;
 					}
 				}
 
 				// ── LES LISTES ──
-				if (methode == "GET" && chemin == "/api/tags") {
+				if (method == "GET" && path == "/api/tags") {
 					NkString j("{\"models\":[");
-					for (nkentseu::usize i = 0; i < modeles.Size(); ++i) {
+					for (nkentseu::usize i = 0; i < models.Size(); ++i) {
 						if (i)
 							j.Append(',');
 						j.Append("{\"name\":");
-						NkJsonChaine(modeles[i].nom, j);
+						NkJsonString(models[i].name, j);
 						j.Append(",\"model\":");
-						NkJsonChaine(modeles[i].nom, j);
+						NkJsonString(models[i].name, j);
 						// (22/12/2026, nkagency-27) la taille et la quantification de CE modele. Avant, pour tous :
 						// j.Append(",\"size\":4683087332,\"details\":{\"family\":\"qwen2\",\"parameter_size\":\"7.6B\","
 						// 		 "\"quantization_level\":\"Q4_K_M\"}}");
 						j.Append(",\"size\":4683087332,\"details\":{\"family\":\"qwen2\",\"parameter_size\":");
-						NkJsonChaine(modeles[i].parametres, j);
+						NkJsonString(models[i].parameters, j);
 						j.Append(",\"quantization_level\":");
-						NkJsonChaine(modeles[i].quantif, j);
+						NkJsonString(models[i].quant, j);
 						j.Append("}}");
 					}
 					j.Append("]}");
-					Repondre(s, 200u, "application/json", aere ? Aerer(j) : j);
+					Reply(s, 200u, "application/json", pretty ? Prettify(j) : j);
 					return;
 				}
-				if (methode == "POST" && chemin == "/api/show") {
+				if (method == "POST" && path == "/api/show") {
 					NkJsonDoc d;
-					bool outils = false;
-					if (!d.Lire(corps) || !ModeleConnu(d.TexteDe(d.Racine(), "model"), outils)) {
-						Repondre(s, 404u, "application/json", NkString("{\"error\":\"model not found\"}"));
+					bool tools = false;
+					if (!d.Read(body) || !IsKnownModel(d.TextOf(d.Root(), "model"), tools)) {
+						Reply(s, 404u, "application/json", NkString("{\"error\":\"model not found\"}"));
 						return;
 					}
-					NkString cap(outils ? "{\"capabilities\":[\"completion\",\"tools\"]}" : "{\"capabilities\":[\"completion\"]}");
-				for (nkentseu::usize i = 0; i < modeles.Size(); ++i) // (16/12/2026) « vision » seulement si on la declare
-					if (modeles[i].vision && modeles[i].nom == d.TexteDe(d.Racine(), "model"))
-						cap = NkString(outils ? "{\"capabilities\":[\"completion\",\"vision\",\"tools\"]}" : "{\"capabilities\":[\"completion\",\"vision\"]}");
-					Repondre(s, 200u, "application/json", aere ? Aerer(cap) : cap);
+					NkString cap(tools ? "{\"capabilities\":[\"completion\",\"tools\"]}" : "{\"capabilities\":[\"completion\"]}");
+				for (nkentseu::usize i = 0; i < models.Size(); ++i) // (16/12/2026) « vision » seulement si on la declare
+					if (models[i].vision && models[i].name == d.TextOf(d.Root(), "model"))
+						cap = NkString(tools ? "{\"capabilities\":[\"completion\",\"vision\",\"tools\"]}" : "{\"capabilities\":[\"completion\",\"vision\"]}");
+					Reply(s, 200u, "application/json", pretty ? Prettify(cap) : cap);
 					return;
 				}
 				// (22/12/2026, nkagency-26) « Supprimer du disque » : DELETE /api/delete {"model":...} retire le modele de la
 				// liste du faux service (200), un nom inconnu rend 404 comme Ollama. Rien d'autre n'est efface : c'est un faux.
-				if (methode == "DELETE" && chemin == "/api/delete") {
+				if (method == "DELETE" && path == "/api/delete") {
 					NkJsonDoc d;
-					NkString nom;
-					if (d.Lire(corps)) {
-						nom = d.TexteDe(d.Racine(), "model");
-						if (nom.Empty())
-							nom = d.TexteDe(d.Racine(), "name");
+					NkString name;
+					if (d.Read(body)) {
+						name = d.TextOf(d.Root(), "model");
+						if (name.Empty())
+							name = d.TextOf(d.Root(), "name");
 					}
-					bool trouve = false;
+					bool found = false;
 					{
-						threading::NkLockGuard g(mVerrou);
-						nkentseu::NkVector<Modele> restent;
-						for (nkentseu::usize i = 0; i < modeles.Size(); ++i) {
-							if (!nom.Empty() && modeles[i].nom == nom)
-								trouve = true;
+						threading::NkLockGuard g(mLock);
+						nkentseu::NkVector<Model> remain;
+						for (nkentseu::usize i = 0; i < models.Size(); ++i) {
+							if (!name.Empty() && models[i].name == name)
+								found = true;
 							else
-								restent.PushBack(modeles[i]);
+								remain.PushBack(models[i]);
 						}
-						modeles = restent;
+						models = remain;
 					}
-					if (trouve)
-						Repondre(s, 200u, "application/json", NkString("{}"));
+					if (found)
+						Reply(s, 200u, "application/json", NkString("{}"));
 					else
-						Repondre(s, 404u, "application/json", NkString("{\"error\":\"model not found\"}"));
+						Reply(s, 404u, "application/json", NkString("{\"error\":\"model not found\"}"));
 					return;
 				}
-				if (methode == "GET" && chemin == "/v1/models") {
+				if (method == "GET" && path == "/v1/models") {
 					NkString j("{\"object\":\"list\",\"data\":[");
-					for (nkentseu::usize i = 0; i < modeles.Size(); ++i) {
+					for (nkentseu::usize i = 0; i < models.Size(); ++i) {
 						if (i)
 							j.Append(',');
 						j.Append("{\"id\":");
-						NkJsonChaine(modeles[i].nom, j);
+						NkJsonString(models[i].name, j);
 						j.Append(",\"object\":\"model\",\"display_name\":");
-						NkJsonChaine(modeles[i].nom, j);
+						NkJsonString(models[i].name, j);
 						j.Append('}');
 					}
 					j.Append("]}");
-					Repondre(s, 200u, "application/json", j);
+					Reply(s, 200u, "application/json", j);
 					return;
 				}
 
 				// ── LES CONVERSATIONS ──
-				const bool ollama = methode == "POST" && chemin == "/api/chat";
-				const bool openai = methode == "POST" && chemin == "/v1/chat/completions";
-				const bool anthropic = methode == "POST" && cheminAnthropic;
+				const bool ollama = method == "POST" && path == "/api/chat";
+				const bool openai = method == "POST" && path == "/v1/chat/completions";
+				const bool anthropic = method == "POST" && anthropicPath;
 				if (!ollama && !openai && !anthropic) {
-					Repondre(s, 404u, "text/plain", NkString("404 page not found"));
+					Reply(s, 404u, "text/plain", NkString("404 page not found"));
 					return;
 				}
 				{
-					threading::NkLockGuard g(mVerrou);
-					mCorps.PushBack(corps);
+					threading::NkLockGuard g(mLock);
+					mBody.PushBack(body);
 				}
 				NkJsonDoc d;
-				if (!d.Lire(corps)) {
-					Repondre(s, 400u, "application/json", NkString("{\"error\":\"invalid JSON body\"}"));
+				if (!d.Read(body)) {
+					Reply(s, 400u, "application/json", NkString("{\"error\":\"invalid JSON body\"}"));
 					return;
 				}
-				const NkString modele = d.TexteDe(d.Racine(), "model");
-				bool outils = false;
-				if (!ModeleConnu(modele, outils)) {
+				const NkString model = d.TextOf(d.Root(), "model");
+				bool tools = false;
+				if (!IsKnownModel(model, tools)) {
 					NkString e;
 					if (ollama) {
 						e = NkString("{\"error\":\"model \\\"");
-						NkJsonEchapper(modele, e);
+						NkJsonEscape(model, e);
 						e.Append("\\\" not found, try pulling it first\"}");
 					} else {
 						e = NkString("{\"error\":{\"message\":\"The model `");
-						NkJsonEchapper(modele, e);
+						NkJsonEscape(model, e);
 						e.Append("` does not exist\",\"type\":\"invalid_request_error\"}}");
 					}
-					Repondre(s, 404u, "application/json", e);
+					Reply(s, 404u, "application/json", e);
 					return;
 				}
-				if (ollama && !outils && d.Membre(d.Racine(), "tools") >= 0) {
+				if (ollama && !tools && d.Member(d.Root(), "tools") >= 0) {
 					NkString e("{\"error\":\"registry.ollama.ai/library/");
-					NkJsonEchapper(modele, e);
+					NkJsonEscape(model, e);
 					e.Append(" does not support tools\"}");
-					Repondre(s, 400u, "application/json", e);
+					Reply(s, 400u, "application/json", e);
 					return;
 				}
-				const Tour t = Suivant();
+				const Turn t = Next();
 				if (ollama) {
-					DebutFlux(s, "application/x-ndjson");
-					for (nkentseu::usize i = 0; i < t.morceaux.Size(); ++i) {
+					StreamStart(s, "application/x-ndjson");
+					for (nkentseu::usize i = 0; i < t.chunks.Size(); ++i) {
 						NkString l("{\"model\":");
-						NkJsonChaine(modele, l);
+						NkJsonString(model, l);
 						l.Append(",\"message\":{\"role\":\"assistant\",\"content\":");
-						NkJsonChaine(t.morceaux[i], l);
+						NkJsonString(t.chunks[i], l);
 						l.Append("},\"done\":false}\n");
-						Morceau(s, l);
+						Chunk(s, l);
 					}
-					if (!t.appels.Empty()) {
+					if (!t.calls.Empty()) {
 						NkString l("{\"model\":");
-						NkJsonChaine(modele, l);
+						NkJsonString(model, l);
 						l.Append(",\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[");
-						for (nkentseu::usize k = 0; k < t.appels.Size(); ++k) {
+						for (nkentseu::usize k = 0; k < t.calls.Size(); ++k) {
 							if (k)
 								l.Append(',');
 							l.Append("{\"function\":{\"name\":");
-							NkJsonChaine(t.appels[k].nom, l);
+							NkJsonString(t.calls[k].name, l);
 							l.Append(",\"arguments\":");
-							l.Append(t.appels[k].arguments);
+							l.Append(t.calls[k].arguments);
 							l.Append("}}");
 						}
 						l.Append("]},\"done\":false}\n");
-						Morceau(s, l);
+						Chunk(s, l);
 					}
 					NkString f("{\"model\":");
-					NkJsonChaine(modele, f);
+					NkJsonString(model, f);
 					f.Append(",\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"done\":true,\"done_reason\":\"stop\","
 							 "\"prompt_eval_count\":120,\"eval_count\":24}\n");
-					Morceau(s, f);
-					FinFlux(s);
+					Chunk(s, f);
+					StreamEnd(s);
 					return;
 				}
 				if (openai) {
-					DebutFlux(s, "text/event-stream");
-					for (nkentseu::usize i = 0; i < t.morceaux.Size(); ++i) {
+					StreamStart(s, "text/event-stream");
+					for (nkentseu::usize i = 0; i < t.chunks.Size(); ++i) {
 						NkString l("data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":");
-						NkJsonChaine(t.morceaux[i], l);
+						NkJsonString(t.chunks[i], l);
 						l.Append("}}]}\n\n");
-						Morceau(s, l);
+						Chunk(s, l);
 					}
-					for (nkentseu::usize k = 0; k < t.appels.Size(); ++k) {
+					for (nkentseu::usize k = 0; k < t.calls.Size(); ++k) {
 						// LES ARGUMENTS EN DEUX FRAGMENTS, comme les vrais serveurs.
-						const NkString &a = t.appels[k].arguments;
+						const NkString &a = t.calls[k].arguments;
 						const NkString::SizeType mi = a.Length() / 2u;
 						char idx[16];
 						std::snprintf(idx, sizeof(idx), "%u", static_cast<unsigned>(k));
 						NkString l1("data: {\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":");
 						l1.Append(idx);
 						l1.Append(",\"id\":");
-						NkJsonChaine(IdAppel(), l1);
+						NkJsonString(CallId(), l1);
 						l1.Append(",\"type\":\"function\",\"function\":{\"name\":");
-						NkJsonChaine(t.appels[k].nom, l1);
+						NkJsonString(t.calls[k].name, l1);
 						l1.Append(",\"arguments\":");
-						NkJsonChaine(a.SubStr(0, mi), l1);
+						NkJsonString(a.SubStr(0, mi), l1);
 						l1.Append("}}]}}]}\n\n");
-						Morceau(s, l1);
+						Chunk(s, l1);
 						NkString l2("data: {\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":");
 						l2.Append(idx);
 						l2.Append(",\"function\":{\"arguments\":");
-						NkJsonChaine(a.SubStr(mi), l2);
+						NkJsonString(a.SubStr(mi), l2);
 						l2.Append("}}]}}]}\n\n");
-						Morceau(s, l2);
+						Chunk(s, l2);
 					}
-					Morceau(s, NkString(t.appels.Empty() ? "data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n"
+					Chunk(s, NkString(t.calls.Empty() ? "data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n"
 														   : "data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\n\n"));
-					Morceau(s, NkString("data: [DONE]\n\n"));
-					FinFlux(s);
+					Chunk(s, NkString("data: [DONE]\n\n"));
+					StreamEnd(s);
 					return;
 				}
 				// ANTHROPIC
-				DebutFlux(s, "text/event-stream");
-				Morceau(s, NkString("event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"usage\":{\"input_tokens\":120}}}\n\n"));
-				nkentseu::uint32 bloc = 0u;
-				if (!t.morceaux.Empty()) {
-					Morceau(s, NkString("event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,"
+				StreamStart(s, "text/event-stream");
+				Chunk(s, NkString("event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"usage\":{\"input_tokens\":120}}}\n\n"));
+				nkentseu::uint32 block = 0u;
+				if (!t.chunks.Empty()) {
+					Chunk(s, NkString("event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,"
 										"\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"));
-					for (nkentseu::usize i = 0; i < t.morceaux.Size(); ++i) {
+					for (nkentseu::usize i = 0; i < t.chunks.Size(); ++i) {
 						NkString l("event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,"
 								   "\"delta\":{\"type\":\"text_delta\",\"text\":");
-						NkJsonChaine(t.morceaux[i], l);
+						NkJsonString(t.chunks[i], l);
 						l.Append("}}\n\n");
-						Morceau(s, l);
+						Chunk(s, l);
 					}
-					Morceau(s, NkString("event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"));
-					bloc = 1u;
+					Chunk(s, NkString("event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"));
+					block = 1u;
 				}
-				for (nkentseu::usize k = 0; k < t.appels.Size(); ++k, ++bloc) {
+				for (nkentseu::usize k = 0; k < t.calls.Size(); ++k, ++block) {
 					char idx[16];
-					std::snprintf(idx, sizeof(idx), "%u", static_cast<unsigned>(bloc));
+					std::snprintf(idx, sizeof(idx), "%u", static_cast<unsigned>(block));
 					NkString l("event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":");
 					l.Append(idx);
 					l.Append(",\"content_block\":{\"type\":\"tool_use\",\"id\":");
-					NkJsonChaine(IdAppel(), l);
+					NkJsonString(CallId(), l);
 					l.Append(",\"name\":");
-					NkJsonChaine(t.appels[k].nom, l);
+					NkJsonString(t.calls[k].name, l);
 					l.Append(",\"input\":{}}}\n\n");
-					Morceau(s, l);
-					const NkString &a = t.appels[k].arguments;
+					Chunk(s, l);
+					const NkString &a = t.calls[k].arguments;
 					const NkString::SizeType mi = a.Length() / 2u;
 					for (int part = 0; part < 2; ++part) {
 						NkString p("event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":");
 						p.Append(idx);
 						p.Append(",\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":");
-						NkJsonChaine(part == 0 ? a.SubStr(0, mi) : a.SubStr(mi), p);
+						NkJsonString(part == 0 ? a.SubStr(0, mi) : a.SubStr(mi), p);
 						p.Append("}}\n\n");
-						Morceau(s, p);
+						Chunk(s, p);
 					}
 				}
 				NkString md("event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"");
 				// (22/12/2026, nkagency-27) un refus des garde-fous : HTTP 200, « stop_reason: refusal » et ses details
-				md.Append(t.refus ? "refusal\",\"stop_details\":{\"type\":\"refusal\",\"category\":\"cyber\",\"explanation\":\"banc\"}"
-								  : (t.appels.Empty() ? "end_turn\"" : "tool_use\""));
+				md.Append(t.refusal ? "refusal\",\"stop_details\":{\"type\":\"refusal\",\"category\":\"cyber\",\"explanation\":\"banc\"}"
+								  : (t.calls.Empty() ? "end_turn\"" : "tool_use\""));
 				md.Append("},\"usage\":{\"output_tokens\":24}}\n\n");
-				Morceau(s, md);
-				Morceau(s, NkString("event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"));
-				FinFlux(s);
+				Chunk(s, md);
+				Chunk(s, NkString("event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"));
+				StreamEnd(s);
 			}
 	};
 

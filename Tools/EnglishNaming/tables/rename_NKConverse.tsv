@@ -1,0 +1,1426 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+NKConverse	variable	nkentseu::converse::NK_IA_SERVICE_PORT	NK_AI_SERVICE_PORT		
+NKConverse	function	nkentseu::converse::NkAdresseParDefaut	NkDefaultAddress		
+NKConverse	function	nkentseu::converse::NkAntConnexion	NkAntConnection		
+NKConverse	function	nkentseu::converse::NkAntConnexionSonder	NkAntProbeConnection		
+NKConverse	function	nkentseu::converse::NkAntJeton	NkAntToken		
+NKConverse	struct	nkentseu::converse::NkAppelOutil	NkToolCall		
+NKConverse	field	nkentseu::converse::NkAppelOutil::nom	name		
+NKConverse	function	nkentseu::converse::NkClaudeAvertissement	NkClaudeWarning		
+NKConverse	function	nkentseu::converse::NkClaudeCompteConnecte	NkClaudeConnectedAccount		
+NKConverse	function	nkentseu::converse::NkClaudeCompteDir	NkClaudeAccountDir		
+NKConverse	function	nkentseu::converse::NkClaudeComptes	NkClaudeAccounts		
+NKConverse	function	nkentseu::converse::NkClaudeComptesRacine	NkClaudeAccountsRoot		
+NKConverse	enum	nkentseu::converse::NkClaudeEtat	NkClaudeState		
+NKConverse	enumerator	nkentseu::converse::NkClaudeEtat::CliAbsent	NK_ClaudeState_No_Cli		
+NKConverse	enumerator	nkentseu::converse::NkClaudeEtat::NonConnecte	NK_ClaudeState_Not_Connected		
+NKConverse	enumerator	nkentseu::converse::NkClaudeEtat::Pret	NK_ClaudeState_Ready		
+NKConverse	function	nkentseu::converse::NkClaudeExeNatif	NkClaudeNativeExe		
+NKConverse	method	nkentseu::converse::NkConverseBackendClaude::EcrireScript	WriteScript		
+NKConverse	method	nkentseu::converse::NkConverseBackendClaude::Gabarit	Template		
+NKConverse	field	nkentseu::converse::NkConverseBackendClaude::compte	account		
+NKConverse	field	nkentseu::converse::NkConverseBackendClaude::dernierCode	lastCode		
+NKConverse	field	nkentseu::converse::NkConverseBackendClaude::invitePath	promptPath		
+NKConverse	field	nkentseu::converse::NkConverseBackendClaude::modele	model		
+NKConverse	field	nkentseu::converse::NkConverseBackendClaude::nom	name		
+NKConverse	field	nkentseu::converse::NkConverseBackendClaude::sortiePath	outputPath		
+NKConverse	class	nkentseu::converse::NkConverseBackendConserve	NkConverseBackendCanned		
+NKConverse	class	nkentseu::converse::NkConverseBackendFichier	NkConverseBackendFile		
+NKConverse	method	nkentseu::converse::NkConverseBackendOllama::AppendBorne	AppendBounded		
+NKConverse	method	nkentseu::converse::NkConverseBackendOllama::BatirCorps	BuildBody		
+NKConverse	method	nkentseu::converse::NkConverseBackendOllama::CorpsPour	BodyFor		
+NKConverse	method	nkentseu::converse::NkConverseBackendOllama::Echapper	Escape		
+NKConverse	method	nkentseu::converse::NkConverseBackendOllama::ExtraireChamp	ExtractField		
+NKConverse	method	nkentseu::converse::NkConverseBackendOllama::LireDelaiReglage	ReadTimeoutSetting		
+NKConverse	method	nkentseu::converse::NkConverseBackendOllama::NombreJson	JsonNumber		
+NKConverse	field	nkentseu::converse::NkConverseBackendOllama::delaiMs	timeoutMs		
+NKConverse	field	nkentseu::converse::NkConverseBackendOllama::dernierChargeNs	lastLoadNs		
+NKConverse	field	nkentseu::converse::NkConverseBackendOllama::dernierCode	lastCode		
+NKConverse	field	nkentseu::converse::NkConverseBackendOllama::dernierCorps	lastBody		
+NKConverse	field	nkentseu::converse::NkConverseBackendOllama::dernierMs	lastMs		
+NKConverse	field	nkentseu::converse::NkConverseBackendOllama::dernierRaisonnement	lastReasoning		
+NKConverse	field	nkentseu::converse::NkConverseBackendOllama::derniereGenNs	lastGenNs		
+NKConverse	field	nkentseu::converse::NkConverseBackendOllama::derniersJetons	lastTokens		
+NKConverse	field	nkentseu::converse::NkConverseBackendOllama::hote	host		
+NKConverse	field	nkentseu::converse::NkConverseBackendOllama::modele	model		
+NKConverse	field	nkentseu::converse::NkConverseBackendOllama::penser	think		
+NKConverse	class	nkentseu::converse::NkConverseBackendOutilCli	NkConverseBackendCliTool		
+NKConverse	field	nkentseu::converse::NkConverseBackendOutilCli::dernierCode	lastCode		
+NKConverse	class	nkentseu::converse::NkConverseBackendProcessus	NkConverseBackendProcess		
+NKConverse	method	nkentseu::converse::NkConverseBackendProcessus::EcrireRequete	WriteRequest		
+NKConverse	method	nkentseu::converse::NkConverseBackendProcessus::Lancer	Launch		
+NKConverse	method	nkentseu::converse::NkConverseBackendProcessus::ParDefaut	Default		
+NKConverse	method	nkentseu::converse::NkConverseBackendProcessus::Remplir	Fill		
+NKConverse	field	nkentseu::converse::NkConverseBackendProcessus::dernierCode	lastCode		
+NKConverse	field	nkentseu::converse::NkConverseBackendProcessus::gabarit	commandTemplate		
+NKConverse	field	nkentseu::converse::NkConverseBackendProcessus::invitePath	promptPath		
+NKConverse	field	nkentseu::converse::NkConverseBackendProcessus::nom	name		
+NKConverse	field	nkentseu::converse::NkConverseBackendProcessus::sortiePath	outputPath		
+NKConverse	function	nkentseu::converse::NkConverseBase64Fichier	NkConverseBase64File		
+NKConverse	function	nkentseu::converse::NkConverseClaudeModeles	NkConverseClaudeModels		
+NKConverse	method	nkentseu::converse::NkConverseConversation::Ajouter	Add		
+NKConverse	method	nkentseu::converse::NkConverseConversation::BatirInvite	BuildPrompt		
+NKConverse	method	nkentseu::converse::NkConverseConversation::Effacer	Clear		
+NKConverse	method	nkentseu::converse::NkConverseConversation::Envoyer	Send		
+NKConverse	method	nkentseu::converse::NkConverseConversation::Tours	Turns		
+NKConverse	method	nkentseu::converse::NkConverseConversation::Transcrire	Transcribe		
+NKConverse	method	nkentseu::converse::NkConverseConversation::Vide	IsEmpty		
+NKConverse	field	nkentseu::converse::NkConverseConversation::mTours	mTurns		
+NKConverse	field	nkentseu::converse::NkConverseConversation::sujet	subject		
+NKConverse	function	nkentseu::converse::NkConverseDecrireModele	NkConverseDescribeModel		
+NKConverse	function	nkentseu::converse::NkConverseLanceurApp	NkConverseAppLauncher		
+NKConverse	struct	nkentseu::converse::NkConverseModeleInfo	NkConverseModelInfo		
+NKConverse	field	nkentseu::converse::NkConverseModeleInfo::famille	family		
+NKConverse	field	nkentseu::converse::NkConverseModeleInfo::nom	name		
+NKConverse	field	nkentseu::converse::NkConverseModeleInfo::octets	bytes		
+NKConverse	field	nkentseu::converse::NkConverseModeleInfo::outils	tools		
+NKConverse	field	nkentseu::converse::NkConverseModeleInfo::parametres	parameters		
+NKConverse	field	nkentseu::converse::NkConverseModeleInfo::pensee	thought		
+NKConverse	field	nkentseu::converse::NkConverseModeleInfo::quantif	quant		
+NKConverse	function	nkentseu::converse::NkConverseOllamaCharge	NkConverseOllamaLoaded		
+NKConverse	function	nkentseu::converse::NkConverseOllamaModeles	NkConverseOllamaModels		
+NKConverse	function	nkentseu::converse::NkConversePoserLanceur	NkConverseSetLauncher		
+NKConverse	field	nkentseu::converse::NkConverseRequest::demande	request		
+NKConverse	struct	nkentseu::converse::NkConverseTour	NkConverseTurn		
+NKConverse	field	nkentseu::converse::NkConverseTour::qui	speaker		
+NKConverse	field	nkentseu::converse::NkConverseTour::texte	text		
+NKConverse	function	nkentseu::converse::NkDesechapper	NkUnescape		
+NKConverse	enum	nkentseu::converse::NkDiagIA	NkAIDiagnosis		
+NKConverse	enumerator	nkentseu::converse::NkDiagIA::NK_ANNULE	NK_AIDiagnosis_Cancelled		
+NKConverse	enumerator	nkentseu::converse::NkDiagIA::NK_CLE_ABSENTE	NK_AIDiagnosis_No_Key		
+NKConverse	enumerator	nkentseu::converse::NkDiagIA::NK_CLE_REFUSEE	NK_AIDiagnosis_Key_Refused		
+NKConverse	enumerator	nkentseu::converse::NkDiagIA::NK_DELAI	NK_AIDiagnosis_Timeout		
+NKConverse	enumerator	nkentseu::converse::NkDiagIA::NK_ERREUR	NK_AIDiagnosis_Error		
+NKConverse	enumerator	nkentseu::converse::NkDiagIA::NK_ILLISIBLE	NK_AIDiagnosis_Unreadable		
+NKConverse	enumerator	nkentseu::converse::NkDiagIA::NK_MODELE_ABSENT	NK_AIDiagnosis_No_Model		
+NKConverse	enumerator	nkentseu::converse::NkDiagIA::NK_OK	NK_AIDiagnosis_Ok		
+NKConverse	enumerator	nkentseu::converse::NkDiagIA::NK_OUTILS_REFUSES	NK_AIDiagnosis_Tools_Refused		
+NKConverse	enumerator	nkentseu::converse::NkDiagIA::NK_SERVEUR_ABSENT	NK_AIDiagnosis_No_Server		
+NKConverse	enumerator	nkentseu::converse::NkDiagIA::NK_TRANSPORT_ABSENT	NK_AIDiagnosis_No_Transport		
+NKConverse	function	nkentseu::converse::NkDiagIANom	NkAIDiagnosisName		
+NKConverse	class	nkentseu::converse::NkDorsalLent	NkSlowBackend		
+NKConverse	field	nkentseu::converse::NkDorsalLent::millisecondes	milliseconds		
+NKConverse	field	nkentseu::converse::NkDorsalLent::reponse	response		
+NKConverse	function	nkentseu::converse::NkEchapper	NkEscape		
+NKConverse	struct	nkentseu::converse::NkEnteteIA	NkAIHeader		
+NKConverse	field	nkentseu::converse::NkEnteteIA::cle	key		
+NKConverse	field	nkentseu::converse::NkEnteteIA::valeur	value		
+NKConverse	class	nkentseu::converse::NkEnvoiAsync	NkAsyncSend		
+NKConverse	method	nkentseu::converse::NkEnvoiAsync::Annuler	Cancel		
+NKConverse	method	nkentseu::converse::NkEnvoiAsync::EnCours	InProgress		
+NKConverse	method	nkentseu::converse::NkEnvoiAsync::Lancer	Launch		
+NKConverse	method	nkentseu::converse::NkEnvoiAsync::Recolter	Harvest		
+NKConverse	method	nkentseu::converse::NkEnvoiAsync::Secondes	Seconds		
+NKConverse	field	nkentseu::converse::NkEnvoiAsync::mHorloge	mClock		
+NKConverse	field	nkentseu::converse::NkEnvoiAsync::mSecondes	mSeconds		
+NKConverse	field	nkentseu::converse::NkEnvoiAsync::mTache	mTask		
+NKConverse	class	nkentseu::converse::NkEnvoiChatIA	NkAIChatSend		
+NKConverse	method	nkentseu::converse::NkEnvoiChatIA::Annuler	Cancel		
+NKConverse	method	nkentseu::converse::NkEnvoiChatIA::EnCours	InProgress		
+NKConverse	method	nkentseu::converse::NkEnvoiChatIA::Lancer	Launch		
+NKConverse	method	nkentseu::converse::NkEnvoiChatIA::Recolter	Harvest		
+NKConverse	method	nkentseu::converse::NkEnvoiChatIA::Secondes	Seconds		
+NKConverse	method	nkentseu::converse::NkEnvoiChatIA::TexteEnCours	TextInProgress		
+NKConverse	field	nkentseu::converse::NkEnvoiChatIA::mHorloge	mClock		
+NKConverse	field	nkentseu::converse::NkEnvoiChatIA::mSecondes	mSeconds		
+NKConverse	field	nkentseu::converse::NkEnvoiChatIA::mTache	mTask		
+NKConverse	enum	nkentseu::converse::NkEtatChatIA	NkAIChatState		
+NKConverse	enumerator	nkentseu::converse::NkEtatChatIA::NK_ANNULE	NK_AIChatState_Cancelled		
+NKConverse	enumerator	nkentseu::converse::NkEtatChatIA::NK_EN_COURS	NK_AIChatState_In_Progress		
+NKConverse	enumerator	nkentseu::converse::NkEtatChatIA::NK_FINI	NK_AIChatState_Finished		
+NKConverse	enum	nkentseu::converse::NkEtatTache	NkTaskState		
+NKConverse	enumerator	nkentseu::converse::NkEtatTache::Annulee	NK_TaskState_Cancelled		
+NKConverse	enumerator	nkentseu::converse::NkEtatTache::Echouee	NK_TaskState_Failed		
+NKConverse	enumerator	nkentseu::converse::NkEtatTache::EnCours	NK_TaskState_In_Progress		
+NKConverse	enumerator	nkentseu::converse::NkEtatTache::Finie	NK_TaskState_Finished		
+NKConverse	function	nkentseu::converse::NkEtatTacheNom	NkTaskStateName		
+NKConverse	class	nkentseu::converse::NkFauxServeurIA	NkFakeAIServer		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Adresse	Address		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Aerer	Prettify		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Appels	Calls		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Arreter	Stop		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Boucle	Loop		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Chemins	Paths		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::DebutFlux	StreamStart		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Demarrer	Start		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::DerniereRequete	LastRequest		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Entete	Header		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Entetes	Headers		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Envoyer	Send		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::FinFlux	StreamEnd		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::IdAppel	CallId		
+NKConverse	struct	nkentseu::converse::NkFauxServeurIA::Modele	Model		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::Modele::nom	name		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::Modele::outils	tools		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::Modele::parametres	parameters		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::Modele::quantif	quant		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::ModeleConnu	IsKnownModel		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Morceau	Chunk		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::NomsModeles	ModelNames		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Pousser	Push		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::PousserOutil	PushTool		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::PousserTexte	PushText		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Repondre	Reply		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Requete	Request		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Requetes	Requests		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Servir	Serve		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::Suivant	Next		
+NKConverse	struct	nkentseu::converse::NkFauxServeurIA::Tour	Turn		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::Tour::appels	calls		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::Tour::morceaux	chunks		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::Tour::refus	refusal		
+NKConverse	method	nkentseu::converse::NkFauxServeurIA::ToursRestants	RemainingTurns		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::aere	pretty		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::cleAttendue	expectedKey		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::exigerVersion	requireVersion		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::mChemins	mPaths		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::mCorps	mBody		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::mEcoute	mListener		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::mEntetes	mHeaders		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::mFil	mThread		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::mNumeroAppel	mCallNumber		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::mTours	mTurns		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::mVerrou	mLock		
+NKConverse	field	nkentseu::converse::NkFauxServeurIA::modeles	models		
+NKConverse	typedef	nkentseu::converse::NkFluxHttpIA	NkAIHttpStream		
+NKConverse	enum	nkentseu::converse::NkGenreFournisseur	NkProviderKind		
+NKConverse	enumerator	nkentseu::converse::NkGenreFournisseur::NK_ANTHROPIC	NK_ProviderKind_Anthropic		
+NKConverse	enumerator	nkentseu::converse::NkGenreFournisseur::NK_CLAUDE_CLI	NK_ProviderKind_Claude_Cli		
+NKConverse	enumerator	nkentseu::converse::NkGenreFournisseur::NK_COUNT	NK_ProviderKind_Count		
+NKConverse	enumerator	nkentseu::converse::NkGenreFournisseur::NK_OLLAMA	NK_ProviderKind_Ollama		
+NKConverse	enumerator	nkentseu::converse::NkGenreFournisseur::NK_OPENAI	NK_ProviderKind_OpenAI		
+NKConverse	enumerator	nkentseu::converse::NkGenreFournisseur::NK_PROCESSUS	NK_ProviderKind_Process		
+NKConverse	function	nkentseu::converse::NkGenreFournisseurAide	NkProviderKindHelp		
+NKConverse	function	nkentseu::converse::NkGenreFournisseurCle	NkProviderKindKey		
+NKConverse	function	nkentseu::converse::NkGenreFournisseurDeCle	NkProviderKindFromKey		
+NKConverse	function	nkentseu::converse::NkGenreFournisseurNom	NkProviderKindName		
+NKConverse	function	nkentseu::converse::NkHttpIA	NkAIHttp		
+NKConverse	method	nkentseu::converse::NkIConverseBackend::DerniereInvite	LastPrompt		
+NKConverse	field	nkentseu::converse::NkIConverseBackend::mDerniereInvite	mLastPrompt		
+NKConverse	function	nkentseu::converse::NkIaAppliquerMagasin	NkAIApplyStore		
+NKConverse	struct	nkentseu::converse::NkIaBilanMigration	NkAIMigrationReport		
+NKConverse	field	nkentseu::converse::NkIaBilanMigration::gardees	kept		
+NKConverse	field	nkentseu::converse::NkIaBilanMigration::migrees	migrated		
+NKConverse	field	nkentseu::converse::NkIaBilanMigration::refusee	refused		
+NKConverse	field	nkentseu::converse::NkIaBilanMigration::trouvees	found		
+NKConverse	struct	nkentseu::converse::NkIaCandidatLocal	NkAILocalCandidate		
+NKConverse	field	nkentseu::converse::NkIaCandidatLocal::adresse	address		
+NKConverse	field	nkentseu::converse::NkIaCandidatLocal::chemin	path		
+NKConverse	field	nkentseu::converse::NkIaCandidatLocal::nom	name		
+NKConverse	field	nkentseu::converse::NkIaCandidatLocal::protocole	protocol		
+NKConverse	function	nkentseu::converse::NkIaCandidatsLocaux	NkAILocalCandidates		
+NKConverse	function	nkentseu::converse::NkIaCheminCle	NkAIKeyPath		
+NKConverse	function	nkentseu::converse::NkIaChercherModeles	NkAISearchModels		
+NKConverse	struct	nkentseu::converse::NkIaCoffre	NkAIVault		
+NKConverse	field	nkentseu::converse::NkIaCoffre::ecrire	write		
+NKConverse	field	nkentseu::converse::NkIaCoffre::effacer	clear		
+NKConverse	field	nkentseu::converse::NkIaCoffre::lire	read		
+NKConverse	function	nkentseu::converse::NkIaCoffreActif	NkAIActiveVault		
+NKConverse	function	nkentseu::converse::NkIaCoffreApp	NkAIAppVault		
+NKConverse	function	nkentseu::converse::NkIaCoffreEcrireVerifie	NkAIVaultWriteVerified		
+NKConverse	function	nkentseu::converse::NkIaCommandeNKIa	NkAINKIaCommand		
+NKConverse	function	nkentseu::converse::NkIaConsigneOutilsTexte	NkAITextToolsInstruction		
+NKConverse	function	nkentseu::converse::NkIaDeclarerModele	NkAIDeclareModel		
+NKConverse	function	nkentseu::converse::NkIaDefautLocal	NkAILocalDefault		
+NKConverse	function	nkentseu::converse::NkIaDefautReglage	NkAIDefaultSetting		
+NKConverse	struct	nkentseu::converse::NkIaDemandeService	NkAIServiceRequest		
+NKConverse	field	nkentseu::converse::NkIaDemandeService::contexte	context		
+NKConverse	field	nkentseu::converse::NkIaDemandeService::modele	model		
+NKConverse	function	nkentseu::converse::NkIaDetecterLocaux	NkAIDetectLocal		
+NKConverse	function	nkentseu::converse::NkIaDetecterParmi	NkAIDetectAmong		
+NKConverse	function	nkentseu::converse::NkIaDiagnostiquer	NkAIDiagnose		
+NKConverse	function	nkentseu::converse::NkIaDiscuter	NkAIChat		
+NKConverse	function	nkentseu::converse::NkIaDossier	NkAIFolder		
+NKConverse	struct	nkentseu::converse::NkIaDossierMagasin	NkAIStoreFolder		
+NKConverse	field	nkentseu::converse::NkIaDossierMagasin::chemin	path		
+NKConverse	field	nkentseu::converse::NkIaDossierMagasin::existe	exists		
+NKConverse	function	nkentseu::converse::NkIaDossierUtilisateur	NkAIUserFolder		
+NKConverse	function	nkentseu::converse::NkIaEcrireCle	NkAIWriteKey		
+NKConverse	function	nkentseu::converse::NkIaEcrireDefaut	NkAIWriteDefault		
+NKConverse	function	nkentseu::converse::NkIaEcrireManifeste	NkAIWriteManifest		
+NKConverse	function	nkentseu::converse::NkIaEcrireReglages	NkAIWriteSettings		
+NKConverse	struct	nkentseu::converse::NkIaFichierModele	NkAIModelFile		
+NKConverse	field	nkentseu::converse::NkIaFichierModele::chemin	path		
+NKConverse	field	nkentseu::converse::NkIaFichierModele::empreinte	hash		
+NKConverse	field	nkentseu::converse::NkIaFichierModele::resolu	resolved		
+NKConverse	field	nkentseu::converse::NkIaFichierModele::taille	size		
+NKConverse	function	nkentseu::converse::NkIaFichierService	NkAIServiceFile		
+NKConverse	function	nkentseu::converse::NkIaFournisseursParDefaut	NkAIDefaultProviders		
+NKConverse	function	nkentseu::converse::NkIaGabaritDuMagasin	NkAIStoreTemplate		
+NKConverse	function	nkentseu::converse::NkIaIdSur	NkAISafeId		
+NKConverse	function	nkentseu::converse::NkIaIsolerMagasin	NkAIIsolateStore		
+NKConverse	function	nkentseu::converse::NkIaLancerService	NkAILaunchService		
+NKConverse	function	nkentseu::converse::NkIaLireCle	NkAIReadKey		
+NKConverse	function	nkentseu::converse::NkIaLireFichierService	NkAIReadServiceFile		
+NKConverse	function	nkentseu::converse::NkIaLireManifeste	NkAIReadManifest		
+NKConverse	function	nkentseu::converse::NkIaLireReglages	NkAIReadSettings		
+NKConverse	function	nkentseu::converse::NkIaLireValeur	NkAIReadValue		
+NKConverse	function	nkentseu::converse::NkIaListerModeles	NkAIListModels		
+NKConverse	function	nkentseu::converse::NkIaMagasinDossiers	NkAIStoreFolders		
+NKConverse	function	nkentseu::converse::NkIaMagasinOllama	NkAIOllamaStore		
+NKConverse	function	nkentseu::converse::NkIaMagasinUtilisateur	NkAIUserStore		
+NKConverse	function	nkentseu::converse::NkIaMasquerCle	NkAIMaskKey		
+NKConverse	struct	nkentseu::converse::NkIaMessageService	NkAIServiceMessage		
+NKConverse	field	nkentseu::converse::NkIaMessageService::contenu	content		
+NKConverse	function	nkentseu::converse::NkIaMigrerClesAuCoffre	NkAIMigrateKeysToVault		
+NKConverse	struct	nkentseu::converse::NkIaModele	NkAIModel		
+NKConverse	method	nkentseu::converse::NkIaModele::Fichier	File		
+NKConverse	method	nkentseu::converse::NkIaModele::NomComplet	FullName		
+NKConverse	field	nkentseu::converse::NkIaModele::capacites	capabilities		
+NKConverse	field	nkentseu::converse::NkIaModele::complet	full		
+NKConverse	field	nkentseu::converse::NkIaModele::contexte	context		
+NKConverse	field	nkentseu::converse::NkIaModele::etiquette	label		
+NKConverse	field	nkentseu::converse::NkIaModele::fichiers	files		
+NKConverse	field	nkentseu::converse::NkIaModele::magasin	store		
+NKConverse	field	nkentseu::converse::NkIaModele::manifeste	manifest		
+NKConverse	field	nkentseu::converse::NkIaModele::moteur	engine		
+NKConverse	field	nkentseu::converse::NkIaModele::motif	pattern		
+NKConverse	field	nkentseu::converse::NkIaModele::nom	name		
+NKConverse	field	nkentseu::converse::NkIaModele::priorite	priority		
+NKConverse	function	nkentseu::converse::NkIaModeleLocalParDefaut	NkAIDefaultLocalModel		
+NKConverse	function	nkentseu::converse::NkIaModeleParDefaut	NkAIDefaultModel		
+NKConverse	function	nkentseu::converse::NkIaModeleParDefautDuMagasin	NkAIStoreDefaultModel		
+NKConverse	class	nkentseu::converse::NkIaMoteur	NkAIEngine		
+NKConverse	method	nkentseu::converse::NkIaMoteur::Generer	Generate		
+NKConverse	method	nkentseu::converse::NkIaMoteur::Nom	Name		
+NKConverse	method	nkentseu::converse::NkIaMoteur::Sait	Knows		
+NKConverse	class	nkentseu::converse::NkIaMoteurCommande	NkAICommandEngine		
+NKConverse	method	nkentseu::converse::NkIaMoteurCommande::Gabarit	Template		
+NKConverse	method	nkentseu::converse::NkIaMoteurCommande::Generer	Generate		
+NKConverse	method	nkentseu::converse::NkIaMoteurCommande::LireQuestions	ReadQuestions		
+NKConverse	method	nkentseu::converse::NkIaMoteurCommande::Nom	Name		
+NKConverse	method	nkentseu::converse::NkIaMoteurCommande::Reglage	Setting		
+NKConverse	method	nkentseu::converse::NkIaMoteurCommande::Sait	Knows		
+NKConverse	field	nkentseu::converse::NkIaMoteurCommande::gabarit	commandTemplate		
+NKConverse	field	nkentseu::converse::NkIaMoteurCommande::moteur	engine		
+NKConverse	class	nkentseu::converse::NkIaMoteurEssai	NkAITestEngine		
+NKConverse	method	nkentseu::converse::NkIaMoteurEssai::Generer	Generate		
+NKConverse	method	nkentseu::converse::NkIaMoteurEssai::Nom	Name		
+NKConverse	method	nkentseu::converse::NkIaMoteurEssai::Sait	Knows		
+NKConverse	method	nkentseu::converse::NkIaMoteurEssai::Texte	Text		
+NKConverse	field	nkentseu::converse::NkIaMoteurEssai::appels	calls		
+NKConverse	class	nkentseu::converse::NkIaMoteurOllama	NkAIOllamaEngine		
+NKConverse	method	nkentseu::converse::NkIaMoteurOllama::Adresse	Address		
+NKConverse	method	nkentseu::converse::NkIaMoteurOllama::Generer	Generate		
+NKConverse	method	nkentseu::converse::NkIaMoteurOllama::Nom	Name		
+NKConverse	method	nkentseu::converse::NkIaMoteurOllama::Sait	Knows		
+NKConverse	field	nkentseu::converse::NkIaMoteurOllama::adresse	address		
+NKConverse	function	nkentseu::converse::NkIaNomCoffre	NkAIVaultName		
+NKConverse	function	nkentseu::converse::NkIaNomEtiquette	NkAILabelName		
+NKConverse	function	nkentseu::converse::NkIaOutilsDuTexte	NkAIToolsFromText		
+NKConverse	function	nkentseu::converse::NkIaOutilsNatifs	NkAINativeTools		
+NKConverse	function	nkentseu::converse::NkIaPidCourant	NkAICurrentPid		
+NKConverse	function	nkentseu::converse::NkIaPoserCoffre	NkAISetVault		
+NKConverse	function	nkentseu::converse::NkIaProcessusVivant	NkAIProcessAlive		
+NKConverse	function	nkentseu::converse::NkIaReglageMagasin	NkAIStoreSetting		
+NKConverse	function	nkentseu::converse::NkIaResoudreModeles	NkAIResolveModels		
+NKConverse	class	nkentseu::converse::NkIaService	NkAIService		
+NKConverse	method	nkentseu::converse::NkIaService::Adresse	Address		
+NKConverse	method	nkentseu::converse::NkIaService::ArretDemande	StopRequested		
+NKConverse	method	nkentseu::converse::NkIaService::Arreter	Stop		
+NKConverse	method	nkentseu::converse::NkIaService::Boucle	Loop		
+NKConverse	method	nkentseu::converse::NkIaService::Calculer	Compute		
+NKConverse	struct	nkentseu::converse::NkIaService::Connexion	Connection		
+NKConverse	field	nkentseu::converse::NkIaService::Connexion::fil	thread		
+NKConverse	field	nkentseu::converse::NkIaService::Connexion::fini	finished		
+NKConverse	method	nkentseu::converse::NkIaService::DebutFlux	StreamStart		
+NKConverse	method	nkentseu::converse::NkIaService::Demarrer	Start		
+NKConverse	method	nkentseu::converse::NkIaService::Entete	Header		
+NKConverse	method	nkentseu::converse::NkIaService::Envoyer	Send		
+NKConverse	method	nkentseu::converse::NkIaService::Erreur	Error		
+NKConverse	method	nkentseu::converse::NkIaService::FinFlux	StreamEnd		
+NKConverse	method	nkentseu::converse::NkIaService::Ligne	Line		
+NKConverse	method	nkentseu::converse::NkIaService::Modeles	Models		
+NKConverse	method	nkentseu::converse::NkIaService::Morceau	Chunk		
+NKConverse	method	nkentseu::converse::NkIaService::Moteur	Engine		
+NKConverse	method	nkentseu::converse::NkIaService::Ramasser	Collect		
+NKConverse	method	nkentseu::converse::NkIaService::Repondre	Reply		
+NKConverse	method	nkentseu::converse::NkIaService::Servir	Serve		
+NKConverse	method	nkentseu::converse::NkIaService::Taille	Size		
+NKConverse	method	nkentseu::converse::NkIaService::Tourne	IsRunning		
+NKConverse	method	nkentseu::converse::NkIaService::Trouver	Find		
+NKConverse	field	nkentseu::converse::NkIaService::ecrireFichier	writeFile		
+NKConverse	field	nkentseu::converse::NkIaService::mArretDemande	mStopRequested		
+NKConverse	field	nkentseu::converse::NkIaService::mCalcul	mComputeLock		
+NKConverse	field	nkentseu::converse::NkIaService::mConnexions	mConnections		
+NKConverse	field	nkentseu::converse::NkIaService::mEcoute	mListener		
+NKConverse	field	nkentseu::converse::NkIaService::mFil	mThread		
+NKConverse	field	nkentseu::converse::NkIaService::moteurs	engines		
+NKConverse	function	nkentseu::converse::NkIaServiceAdresse	NkAIServiceAddress		
+NKConverse	enum	nkentseu::converse::NkIaSourceMagasin	NkAIStoreSource		
+NKConverse	enumerator	nkentseu::converse::NkIaSourceMagasin::NK_OLLAMA	NK_AIStoreSource_Ollama		
+NKConverse	enumerator	nkentseu::converse::NkIaSourceMagasin::NK_PLUS	NK_AIStoreSource_Extra		
+NKConverse	enumerator	nkentseu::converse::NkIaSourceMagasin::NK_PORTABLE	NK_AIStoreSource_Portable		
+NKConverse	enumerator	nkentseu::converse::NkIaSourceMagasin::NK_UTILISATEUR	NK_AIStoreSource_User		
+NKConverse	function	nkentseu::converse::NkIaSourceMagasinNom	NkAIStoreSourceName		
+NKConverse	typedef	nkentseu::converse::NkIaSurMorceau	NkAIOnChunk		
+NKConverse	function	nkentseu::converse::NkIaTesterConnexion	NkAITestConnection		
+NKConverse	function	nkentseu::converse::NkIaTexteSansOutils	NkAITextWithoutTools		
+NKConverse	function	nkentseu::converse::NkIaTranscription	NkAITranscription		
+NKConverse	function	nkentseu::converse::NkIaTrouverModele	NkAIFindModel		
+NKConverse	function	nkentseu::converse::NkIaVariablePosee	NkAIIsVariableSet		
+NKConverse	function	nkentseu::converse::NkJsonChaine	NkJsonString		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Ajouter	Add		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Blancs	SkipBlanks		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Booleen	Boolean		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Chaine	String		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Chemin	Path		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Cle	Key		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Copier	Copy		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Echouer	Fail		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Ecrire	Write		
+NKConverse	method	nkentseu::converse::NkJsonDoc::EstObjet	IsObject		
+NKConverse	method	nkentseu::converse::NkJsonDoc::EstTableau	IsArray		
+NKConverse	method	nkentseu::converse::NkJsonDoc::EstTexte	IsString		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Fusionner	Merge		
+NKConverse	enum	nkentseu::converse::NkJsonDoc::Genre	Kind		
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Genre::BOOLEEN	NK_JsonKind_Boolean		
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Genre::NOMBRE	NK_JsonKind_Number		
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Genre::NUL	NK_JsonKind_Null		
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Genre::OBJET	NK_JsonKind_Object		
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Genre::TABLEAU	NK_JsonKind_Array		
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Genre::TEXTE	NK_JsonKind_String		
+NKConverse	method	nkentseu::converse::NkJsonDoc::GenreDe	KindOf		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Lire	Read		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Membre	Member		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Mot	Word		
+NKConverse	struct	nkentseu::converse::NkJsonDoc::Noeud	Node		
+NKConverse	field	nkentseu::converse::NkJsonDoc::Noeud::cles	keys		
+NKConverse	field	nkentseu::converse::NkJsonDoc::Noeud::enfants	children		
+NKConverse	field	nkentseu::converse::NkJsonDoc::Noeud::genre	kind		
+NKConverse	field	nkentseu::converse::NkJsonDoc::Noeud::texte	text		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Nombre	Number		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Nouveau	New		
+NKConverse	method	nkentseu::converse::NkJsonDoc::NouveauBooleen	NewBoolean		
+NKConverse	method	nkentseu::converse::NkJsonDoc::NouveauNombre	NewNumber		
+NKConverse	method	nkentseu::converse::NkJsonDoc::NouveauTableau	NewArray		
+NKConverse	method	nkentseu::converse::NkJsonDoc::NouveauTexte	NewString		
+NKConverse	method	nkentseu::converse::NkJsonDoc::NouvelObjet	NewObject		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Poser	Set		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Racine	Root		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Taille	Size		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Texte	Text		
+NKConverse	method	nkentseu::converse::NkJsonDoc::TexteDe	TextOf		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Valeur	Value		
+NKConverse	method	nkentseu::converse::NkJsonDoc::Valide	IsValid		
+NKConverse	field	nkentseu::converse::NkJsonDoc::mErreur	mError		
+NKConverse	field	nkentseu::converse::NkJsonDoc::mRacine	mRoot		
+NKConverse	function	nkentseu::converse::NkJsonEchapper	NkJsonEscape		
+NKConverse	typedef	nkentseu::converse::NkLanceurEntree	NkLauncherEntry		
+NKConverse	method	nkentseu::converse::NkMcpClient::Appeler	Call		
+NKConverse	method	nkentseu::converse::NkMcpClient::Conclure	Conclude		
+NKConverse	struct	nkentseu::converse::NkMcpClient::EnteteOutil	ToolHeader		
+NKConverse	field	nkentseu::converse::NkMcpClient::EnteteOutil::chemin	path		
+NKConverse	field	nkentseu::converse::NkMcpClient::EnteteOutil::entete	header		
+NKConverse	field	nkentseu::converse::NkMcpClient::EnteteOutil::outil	tool		
+NKConverse	method	nkentseu::converse::NkMcpClient::EstHttp	IsHttp		
+NKConverse	method	nkentseu::converse::NkMcpClient::InitialiserHttp	InitializeHttp		
+NKConverse	method	nkentseu::converse::NkMcpClient::Lancer	Launch		
+NKConverse	method	nkentseu::converse::NkMcpClient::Ligne	Line		
+NKConverse	method	nkentseu::converse::NkMcpClient::Lire	Read		
+NKConverse	method	nkentseu::converse::NkMcpClient::Outils	Tools		
+NKConverse	method	nkentseu::converse::NkMcpClient::Poster	Post		
+NKConverse	method	nkentseu::converse::NkMcpClient::Requete	Request		
+NKConverse	method	nkentseu::converse::NkMcpClient::RequeteHttp	HttpRequest		
+NKConverse	method	nkentseu::converse::NkMcpClient::RequeteStdio	StdioRequest		
+NKConverse	method	nkentseu::converse::NkMcpClient::Ressources	Resources		
+NKConverse	field	nkentseu::converse::NkMcpClient::cible	target		
+NKConverse	field	nkentseu::converse::NkMcpClient::delaiMs	timeoutMs		
+NKConverse	field	nkentseu::converse::NkMcpClient::ereConnue	eraKnown		
+NKConverse	field	nkentseu::converse::NkMcpClient::erreur	error		
+NKConverse	field	nkentseu::converse::NkMcpClient::jeton	token		
+NKConverse	field	nkentseu::converse::NkMcpClient::mEntetesOutils	mToolHeaders		
+NKConverse	field	nkentseu::converse::NkMcpClient::moderne	modern		
+NKConverse	function	nkentseu::converse::NkMcpEssayer	NkMcpTry		
+NKConverse	struct	nkentseu::converse::NkMcpOutil	NkMcpTool		
+NKConverse	field	nkentseu::converse::NkMcpOutil::nom	name		
+NKConverse	struct	nkentseu::converse::NkMcpRessource	NkMcpResource		
+NKConverse	field	nkentseu::converse::NkMcpRessource::nom	name		
+NKConverse	struct	nkentseu::converse::NkMessageIA	NkAIMessage		
+NKConverse	field	nkentseu::converse::NkMessageIA::appels	calls		
+NKConverse	field	nkentseu::converse::NkMessageIA::idAppel	callId		
+NKConverse	field	nkentseu::converse::NkMessageIA::nomOutil	toolName		
+NKConverse	field	nkentseu::converse::NkMessageIA::texte	text		
+NKConverse	enum	nkentseu::converse::NkModeOutils	NkToolMode		
+NKConverse	enumerator	nkentseu::converse::NkModeOutils::NK_AUTO	NK_ToolMode_Auto		
+NKConverse	enumerator	nkentseu::converse::NkModeOutils::NK_NATIFS	NK_ToolMode_Native		
+NKConverse	enumerator	nkentseu::converse::NkModeOutils::NK_TEXTE	NK_ToolMode_Text		
+NKConverse	function	nkentseu::converse::NkModeOutilsCle	NkToolModeKey		
+NKConverse	function	nkentseu::converse::NkOAuthAppareilDemander	NkOAuthDeviceRequest		
+NKConverse	function	nkentseu::converse::NkOAuthAppareilSonder	NkOAuthDeviceProbe		
+NKConverse	function	nkentseu::converse::NkOAuthAppareilSonderKit	NkOAuthDeviceProbeKit		
+NKConverse	function	nkentseu::converse::NkOAuthEchangerCodePkce	NkOAuthExchangeCodePkce		
+NKConverse	function	nkentseu::converse::NkOAuthEchangerCodeStandard	NkOAuthExchangeCodeStandard		
+NKConverse	enum	nkentseu::converse::NkOAuthEtatAppareil	NkOAuthDeviceState		
+NKConverse	enumerator	nkentseu::converse::NkOAuthEtatAppareil::NK_ATTENTE	NK_OAuthDeviceState_Pending		
+NKConverse	enumerator	nkentseu::converse::NkOAuthEtatAppareil::NK_ERREUR	NK_OAuthDeviceState_Error		
+NKConverse	enumerator	nkentseu::converse::NkOAuthEtatAppareil::NK_EXPIRE	NK_OAuthDeviceState_Expired		
+NKConverse	enumerator	nkentseu::converse::NkOAuthEtatAppareil::NK_PRET	NK_OAuthDeviceState_Ready		
+NKConverse	enumerator	nkentseu::converse::NkOAuthEtatAppareil::NK_RALENTIR	NK_OAuthDeviceState_Slow_Down		
+NKConverse	enumerator	nkentseu::converse::NkOAuthEtatAppareil::NK_REFUSE	NK_OAuthDeviceState_Refused		
+NKConverse	function	nkentseu::converse::NkOAuthRetourApp	NkOAuthAppCallback		
+NKConverse	function	nkentseu::converse::NkOAuthRetourArreter	NkOAuthStopCallback		
+NKConverse	function	nkentseu::converse::NkOAuthRetourDemarrer	NkOAuthStartCallback		
+NKConverse	class	nkentseu::converse::NkOAuthRetourLocal	NkOAuthLocalCallback		
+NKConverse	method	nkentseu::converse::NkOAuthRetourLocal::Actif	Active		
+NKConverse	method	nkentseu::converse::NkOAuthRetourLocal::Adresse	Address		
+NKConverse	method	nkentseu::converse::NkOAuthRetourLocal::Arreter	Stop		
+NKConverse	field	nkentseu::converse::NkOAuthRetourLocal::Client::brut	raw		
+NKConverse	field	nkentseu::converse::NkOAuthRetourLocal::Client::horloge	clock		
+NKConverse	method	nkentseu::converse::NkOAuthRetourLocal::Demarrer	Start		
+NKConverse	method	nkentseu::converse::NkOAuthRetourLocal::Repondre	Reply		
+NKConverse	method	nkentseu::converse::NkOAuthRetourLocal::Sonder	Probe		
+NKConverse	method	nkentseu::converse::NkOAuthRetourLocal::Traiter	Handle		
+NKConverse	field	nkentseu::converse::NkOAuthRetourLocal::mChemin	mPath		
+NKConverse	field	nkentseu::converse::NkOAuthRetourLocal::mEcoute	mListener		
+NKConverse	field	nkentseu::converse::NkOAuthRetourLocal::mEtat	mState		
+NKConverse	function	nkentseu::converse::NkOAuthRetourSonder	NkOAuthProbeCallback		
+NKConverse	struct	nkentseu::converse::NkOutilCli	NkCliTool		
+NKConverse	field	nkentseu::converse::NkOutilCli::connexion	connection		
+NKConverse	field	nkentseu::converse::NkOutilCli::nom	name		
+NKConverse	function	nkentseu::converse::NkOutilCliAccorde	NkCliToolGranted		
+NKConverse	function	nkentseu::converse::NkOutilCliAccorder	NkCliToolGrant		
+NKConverse	function	nkentseu::converse::NkOutilCliLancements	NkCliToolLaunches		
+NKConverse	function	nkentseu::converse::NkOutilCliRemplacer	NkCliToolReplace		
+NKConverse	function	nkentseu::converse::NkOutilCliRetirer	NkCliToolRemove		
+NKConverse	function	nkentseu::converse::NkOutilCliTrouver	NkCliToolFind		
+NKConverse	function	nkentseu::converse::NkOutilCliVerifier	NkCliToolVerify		
+NKConverse	struct	nkentseu::converse::NkOutilIA	NkAITool		
+NKConverse	field	nkentseu::converse::NkOutilIA::nom	name		
+NKConverse	function	nkentseu::converse::NkOutilsCli	NkCliTools		
+NKConverse	enum	nkentseu::converse::NkQui	NkSpeaker		
+NKConverse	enumerator	nkentseu::converse::NkQui::Count	NK_Speaker_Count		
+NKConverse	enumerator	nkentseu::converse::NkQui::IA	NK_Speaker_AI		
+NKConverse	enumerator	nkentseu::converse::NkQui::Moi	NK_Speaker_Me		
+NKConverse	function	nkentseu::converse::NkQuiNom	NkSpeakerName		
+NKConverse	function	nkentseu::converse::NkQuiParse	NkSpeakerParse		
+NKConverse	struct	nkentseu::converse::NkReglagesFournisseur	NkProviderSettings		
+NKConverse	method	nkentseu::converse::NkReglagesFournisseur::Distant	Remote		
+NKConverse	field	nkentseu::converse::NkReglagesFournisseur::adresse	address		
+NKConverse	field	nkentseu::converse::NkReglagesFournisseur::compte	account		
+NKConverse	field	nkentseu::converse::NkReglagesFournisseur::contexte	context		
+NKConverse	field	nkentseu::converse::NkReglagesFournisseur::couchesCarte	gpuLayers		
+NKConverse	field	nkentseu::converse::NkReglagesFournisseur::genre	kind		
+NKConverse	field	nkentseu::converse::NkReglagesFournisseur::jetonBearer	bearerToken		
+NKConverse	field	nkentseu::converse::NkReglagesFournisseur::modele	model		
+NKConverse	field	nkentseu::converse::NkReglagesFournisseur::nom	name		
+NKConverse	field	nkentseu::converse::NkReglagesFournisseur::outils	tools		
+NKConverse	field	nkentseu::converse::NkReglagesFournisseur::sortieMax	maxOutput		
+NKConverse	struct	nkentseu::converse::NkReponseIA	NkAIResponse		
+NKConverse	field	nkentseu::converse::NkReponseIA::appels	calls		
+NKConverse	field	nkentseu::converse::NkReponseIA::corpsEnvoye	sentBody		
+NKConverse	field	nkentseu::converse::NkReponseIA::erreur	error		
+NKConverse	field	nkentseu::converse::NkReponseIA::finRaison	finishReason		
+NKConverse	field	nkentseu::converse::NkReponseIA::jetonsEntree	inputTokens		
+NKConverse	field	nkentseu::converse::NkReponseIA::jetonsSortie	outputTokens		
+NKConverse	field	nkentseu::converse::NkReponseIA::statut	status		
+NKConverse	field	nkentseu::converse::NkReponseIA::texte	text		
+NKConverse	struct	nkentseu::converse::NkRequeteHttpIA	NkAIHttpRequest		
+NKConverse	field	nkentseu::converse::NkRequeteHttpIA::corps	body		
+NKConverse	field	nkentseu::converse::NkRequeteHttpIA::delaiMs	timeoutMs		
+NKConverse	field	nkentseu::converse::NkRequeteHttpIA::entetes	headers		
+NKConverse	struct	nkentseu::converse::NkRequeteIA	NkAIRequest		
+NKConverse	field	nkentseu::converse::NkRequeteIA::outils	tools		
+NKConverse	field	nkentseu::converse::NkRequeteIA::outilsNatifs	nativeTools		
+NKConverse	struct	nkentseu::converse::NkResultatHttpIA	NkAIHttpResult		
+NKConverse	field	nkentseu::converse::NkResultatHttpIA::annule	cancelled		
+NKConverse	field	nkentseu::converse::NkResultatHttpIA::corps	body		
+NKConverse	field	nkentseu::converse::NkResultatHttpIA::entetesReponse	responseHeaders		
+NKConverse	field	nkentseu::converse::NkResultatHttpIA::erreur	error		
+NKConverse	field	nkentseu::converse::NkResultatHttpIA::statut	status		
+NKConverse	enum	nkentseu::converse::NkRoleIA	NkAIRole		
+NKConverse	enumerator	nkentseu::converse::NkRoleIA::NK_ASSISTANT	NK_AIRole_Assistant		
+NKConverse	enumerator	nkentseu::converse::NkRoleIA::NK_OUTIL	NK_AIRole_Tool		
+NKConverse	enumerator	nkentseu::converse::NkRoleIA::NK_SYSTEME	NK_AIRole_System		
+NKConverse	enumerator	nkentseu::converse::NkRoleIA::NK_UTILISATEUR	NK_AIRole_User		
+NKConverse	function	nkentseu::converse::NkSha256Fichier	NkSha256File		
+NKConverse	struct	nkentseu::converse::NkSha256Flux	NkSha256Stream		
+NKConverse	method	nkentseu::converse::NkSha256Flux::Ajouter	Add		
+NKConverse	method	nkentseu::converse::NkSha256Flux::Commencer	Start		
+NKConverse	method	nkentseu::converse::NkSha256Flux::Compresser	Compress		
+NKConverse	method	nkentseu::converse::NkSha256Flux::Finir	Finish		
+NKConverse	method	nkentseu::converse::NkSha256Flux::Tourner	Run		
+NKConverse	field	nkentseu::converse::NkSha256Flux::bloc	block		
+NKConverse	field	nkentseu::converse::NkSha256Flux::rempli	filled		
+NKConverse	field	nkentseu::converse::NkSha256Flux::rondes	rounds		
+NKConverse	function	nkentseu::converse::NkSha256Texte	NkSha256Text		
+NKConverse	class	nkentseu::converse::NkSondeIA	NkAIProbe		
+NKConverse	method	nkentseu::converse::NkSondeIA::EnCours	InProgress		
+NKConverse	method	nkentseu::converse::NkSondeIA::Lancer	Launch		
+NKConverse	method	nkentseu::converse::NkSondeIA::Oublier	Forget		
+NKConverse	method	nkentseu::converse::NkSondeIA::Recolter	Harvest		
+NKConverse	field	nkentseu::converse::NkSondeIA::mTache	mTask		
+NKConverse	method	nkentseu::converse::NkSpecification::Affiner	Refine		
+NKConverse	method	nkentseu::converse::NkSpecification::Commence	StartsWith		
+NKConverse	method	nkentseu::converse::NkSpecification::CountExigences	CountRequirements		
+NKConverse	method	nkentseu::converse::NkSpecification::DepuisConversation	FromConversation		
+NKConverse	method	nkentseu::converse::NkSpecification::Ecrire	Write		
+NKConverse	method	nkentseu::converse::NkSpecification::Lire	Read		
+NKConverse	method	nkentseu::converse::NkSpecification::LireExigences	ReadRequirements		
+NKConverse	method	nkentseu::converse::NkSpecification::PourLeGenerateur	ForGenerator		
+NKConverse	method	nkentseu::converse::NkSpecification::Vide	IsEmpty		
+NKConverse	field	nkentseu::converse::NkSpecification::exigences	requirements		
+NKConverse	field	nkentseu::converse::NkSpecification::nom	name		
+NKConverse	field	nkentseu::converse::NkSpecification::titre	title		
+NKConverse	field	nkentseu::converse::NkSpecification::tours	turns		
+NKConverse	struct	nkentseu::converse::NkTacheChatIA	NkAIChatTask		
+NKConverse	method	nkentseu::converse::NkTacheChatIA::Etat	State		
+NKConverse	method	nkentseu::converse::NkTacheChatIA::Lacher	Release		
+NKConverse	field	nkentseu::converse::NkTacheChatIA::annule	cancelled		
+NKConverse	field	nkentseu::converse::NkTacheChatIA::cle	key		
+NKConverse	field	nkentseu::converse::NkTacheChatIA::etat	state		
+NKConverse	field	nkentseu::converse::NkTacheChatIA::morceaux	chunks		
+NKConverse	field	nkentseu::converse::NkTacheChatIA::reglages	settings		
+NKConverse	field	nkentseu::converse::NkTacheChatIA::reponse	response		
+NKConverse	field	nkentseu::converse::NkTacheChatIA::requete	request		
+NKConverse	field	nkentseu::converse::NkTacheChatIA::texte	text		
+NKConverse	field	nkentseu::converse::NkTacheChatIA::verrou	lock		
+NKConverse	struct	nkentseu::converse::NkTacheIA	NkAITask		
+NKConverse	method	nkentseu::converse::NkTacheIA::Etat	State		
+NKConverse	method	nkentseu::converse::NkTacheIA::Lacher	Release		
+NKConverse	field	nkentseu::converse::NkTacheIA::annule	cancelled		
+NKConverse	field	nkentseu::converse::NkTacheIA::dorsal	backend		
+NKConverse	field	nkentseu::converse::NkTacheIA::erreur	error		
+NKConverse	field	nkentseu::converse::NkTacheIA::etat	state		
+NKConverse	field	nkentseu::converse::NkTacheIA::invite	prompt		
+NKConverse	field	nkentseu::converse::NkTacheIA::sortie	output		
+NKConverse	struct	nkentseu::converse::NkTacheSondeIA	NkAIProbeTask		
+NKConverse	method	nkentseu::converse::NkTacheSondeIA::Lacher	Release		
+NKConverse	field	nkentseu::converse::NkTacheSondeIA::cle	key		
+NKConverse	field	nkentseu::converse::NkTacheSondeIA::fini	finished		
+NKConverse	field	nkentseu::converse::NkTacheSondeIA::modeles	models		
+NKConverse	field	nkentseu::converse::NkTacheSondeIA::reglages	settings		
+NKConverse	field	nkentseu::converse::NkTacheSondeIA::tester	test		
+NKConverse	function	nkentseu::converse::NkTravailChatIA	NkAIChatWork		
+NKConverse	function	nkentseu::converse::NkTravailIA	NkAIWork		
+NKConverse	function	nkentseu::converse::antdetail::Blanc	IsBlank		
+NKConverse	function	nkentseu::converse::antdetail::CommeUnJeton	LooksLikeToken		
+NKConverse	struct	nkentseu::converse::antdetail::Connexion	Connection		
+NKConverse	field	nkentseu::converse::antdetail::Connexion::commande	command		
+NKConverse	field	nkentseu::converse::antdetail::Connexion::etat	state		
+NKConverse	field	nkentseu::converse::antdetail::Connexion::fil	thread		
+NKConverse	field	nkentseu::converse::antdetail::Connexion::verrou	lock		
+NKConverse	function	nkentseu::converse::antdetail::Effacer	Clear		
+NKConverse	function	nkentseu::converse::antdetail::Montrable	Showable		
+NKConverse	function	nkentseu::converse::antdetail::PremiereLigne	FirstLine		
+NKConverse	function	nkentseu::converse::antdetail::Resoudre	Resolve		
+NKConverse	namespace	nkentseu::converse::locauxdetail	localdetail		
+NKConverse	function	nkentseu::converse::locauxdetail::EstLocale	IsLocal		
+NKConverse	function	nkentseu::converse::locauxdetail::Nombre	Number		
+NKConverse	namespace	nkentseu::converse::magasindetail	storedetail		
+NKConverse	function	nkentseu::converse::magasindetail::Ajouter	Add		
+NKConverse	function	nkentseu::converse::magasindetail::Blanc	IsBlank		
+NKConverse	function	nkentseu::converse::magasindetail::Cle	Key		
+NKConverse	function	nkentseu::converse::magasindetail::Deja	AlreadyListed		
+NKConverse	function	nkentseu::converse::magasindetail::DernierMorceau	LastChunk		
+NKConverse	function	nkentseu::converse::magasindetail::Entier	FormatInteger		
+NKConverse	function	nkentseu::converse::magasindetail::Joindre	Join		
+NKConverse	function	nkentseu::converse::magasindetail::Lignes	Lines		
+NKConverse	function	nkentseu::converse::magasindetail::LireEntier	ParseInteger		
+NKConverse	function	nkentseu::converse::magasindetail::LireNosManifestes	ReadOurManifests		
+NKConverse	function	nkentseu::converse::magasindetail::LireOllama	ReadOllama		
+NKConverse	function	nkentseu::converse::magasindetail::NomSur	IsSafeName		
+NKConverse	function	nkentseu::converse::magasindetail::Resoudre	Resolve		
+NKConverse	function	nkentseu::converse::magasindetail::Rogner	Trim		
+NKConverse	function	nkentseu::converse::mcpdetail::EntetesParametres	ParameterHeaders		
+NKConverse	function	nkentseu::converse::mcpdetail::ErreurModerne	ModernError		
+NKConverse	function	nkentseu::converse::mcpdetail::JetonHttp	HttpToken		
+NKConverse	function	nkentseu::converse::mcpdetail::LireReponse	ReadResponse		
+NKConverse	function	nkentseu::converse::mcpdetail::Nombre	Number		
+NKConverse	function	nkentseu::converse::mcpdetail::ValeurEntete	HeaderValue		
+NKConverse	variable	nkentseu::converse::mcpdetail::kAncienne	kOld		
+NKConverse	variable	nkentseu::converse::mcpdetail::kModerne	kModern		
+NKConverse	namespace	nkentseu::converse::modelesdetail	modelsdetail		
+NKConverse	function	nkentseu::converse::modelesdetail::Capturer	Capture		
+NKConverse	function	nkentseu::converse::modelesdetail::Champ	Field		
+NKConverse	function	nkentseu::converse::modelesdetail::Compacter	Compact		
+NKConverse	function	nkentseu::converse::modelesdetail::Nombre	Number		
+NKConverse	function	nkentseu::converse::oauthdetail::Champ	Field		
+NKConverse	function	nkentseu::converse::oauthdetail::Echapper	Escape		
+NKConverse	function	nkentseu::converse::oauthdetail::Effacer	Clear		
+NKConverse	function	nkentseu::converse::oauthstd::Champ	Field		
+NKConverse	function	nkentseu::converse::oauthstd::Poster	Post		
+NKConverse	function	nkentseu::converse::oauthstd::Statut	Status		
+NKConverse	namespace	nkentseu::converse::outilsdetail	toolsdetail		
+NKConverse	function	nkentseu::converse::outilsdetail::ArgumentSur	SafeArgument		
+NKConverse	struct	nkentseu::converse::outilsdetail::Etat	State		
+NKConverse	field	nkentseu::converse::outilsdetail::Etat::accordes	granted		
+NKConverse	field	nkentseu::converse::outilsdetail::Etat::lancements	launches		
+NKConverse	field	nkentseu::converse::outilsdetail::Etat::nAccordes	nGranted		
+NKConverse	field	nkentseu::converse::outilsdetail::Etat::nRemplaces	nReplaced		
+NKConverse	field	nkentseu::converse::outilsdetail::Etat::remplacesId	replacedId		
+NKConverse	field	nkentseu::converse::outilsdetail::Etat::remplacesPar	replacedBy		
+NKConverse	function	nkentseu::converse::outilsdetail::Lancer	Launch		
+NKConverse	namespace	nkentseu::converse::protocoles	protocols		
+NKConverse	function	nkentseu::converse::protocoles::ArgumentsObjet	ArgumentsObject		
+NKConverse	function	nkentseu::converse::protocoles::CorpsAnthropic	AnthropicBody		
+NKConverse	function	nkentseu::converse::protocoles::CorpsOllama	OllamaBody		
+NKConverse	function	nkentseu::converse::protocoles::CorpsOpenAI	OpenAIBody		
+NKConverse	struct	nkentseu::converse::protocoles::Decodeur	Decoder		
+NKConverse	method	nkentseu::converse::protocoles::Decodeur::Achever	Finalize		
+NKConverse	method	nkentseu::converse::protocoles::Decodeur::AjouterTexte	AddText		
+NKConverse	method	nkentseu::converse::protocoles::Decodeur::AppelPourIndice	CallForIndex		
+NKConverse	method	nkentseu::converse::protocoles::Decodeur::Ligne	Line		
+NKConverse	method	nkentseu::converse::protocoles::Decodeur::Pousser	Push		
+NKConverse	method	nkentseu::converse::protocoles::Decodeur::Terminer	Terminate		
+NKConverse	field	nkentseu::converse::protocoles::Decodeur::appels	calls		
+NKConverse	field	nkentseu::converse::protocoles::Decodeur::erreur	error		
+NKConverse	field	nkentseu::converse::protocoles::Decodeur::finRaison	finishReason		
+NKConverse	field	nkentseu::converse::protocoles::Decodeur::fini	finished		
+NKConverse	field	nkentseu::converse::protocoles::Decodeur::genre	kind		
+NKConverse	field	nkentseu::converse::protocoles::Decodeur::jetonsEntree	inputTokens		
+NKConverse	field	nkentseu::converse::protocoles::Decodeur::jetonsSortie	outputTokens		
+NKConverse	field	nkentseu::converse::protocoles::Decodeur::lignes	lines		
+NKConverse	field	nkentseu::converse::protocoles::Decodeur::reste	remaining		
+NKConverse	field	nkentseu::converse::protocoles::Decodeur::surTexte	onText		
+NKConverse	field	nkentseu::converse::protocoles::Decodeur::texte	text		
+NKConverse	function	nkentseu::converse::protocoles::EntetesCle	KeyHeaders		
+NKConverse	function	nkentseu::converse::protocoles::MessageDeRefus	RefusalMessage		
+NKConverse	function	nkentseu::converse::protocoles::OutilsOpenAI	OpenAITools		
+NKConverse	function	nkentseu::converse::protocoles::ResultatEnTexte	ResultAsText		
+NKConverse	namespace	nkentseu::converse::retourdetail	callbackdetail		
+NKConverse	function	nkentseu::converse::retourdetail::Decoder	Decode		
+NKConverse	function	nkentseu::converse::retourdetail::Nombre	Number		
+NKConverse	function	nkentseu::converse::retourdetail::Parametre	Parameter		
+NKConverse	function	nkentseu::converse::servicedetail::Dernier	Last		
+NKConverse	function	nkentseu::converse::servicedetail::Entier	FormatInteger		
+NKConverse	function	nkentseu::converse::servicedetail::Maintenant	Now		
+NKConverse	function	nkentseu::converse::servicedetail::Muter	IsMutated		
+NKConverse	function	nkentseu::converse::servicedetail::Remplir	Fill		
+NKConverse	function	nkentseu::converse::servicedetail::SurUneLigne	SingleLine		
+NKConverse	function	nkentseu::converse::transportdetail::AUnType	HasContentType		
+NKConverse	function	nkentseu::converse::transportdetail::CommencePar	StartsWith		
+NKConverse	function	nkentseu::converse::transportdetail::FichierTemporaire	TemporaryFile		
+NKConverse	function	nkentseu::converse::transportdetail::LancerEnFlux	LaunchStreaming		
+NKConverse	function	nkentseu::converse::transportdetail::ParCurl	ViaCurl		
+NKConverse	function	nkentseu::converse::transportdetail::ParNKNetwork	ViaNKNetwork		
+NKConverse	function	(anonymous)::Arreter	Stop	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Declarer	Declare	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Declarer()::magasin	store	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Declarer()::nom	name	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Defaut	Default	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	parameter	(anonymous)::Defaut()::nom	name	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Defaut()::pourquoi	why	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::EssaiDemande	TestEngineRequested	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Executer	Execute	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Executer()::essai	test	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Executer()::fait	done	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Executer()::invite	prompt	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Executer()::moteur	engine	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Executer()::nom	name	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Executer()::par	route	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Executer()::rep	resp	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Executer()::sortie	output	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Executer()::texte	text	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Lancer	Launch	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Liste	List	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Liste()::pourquoi	why	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Montrer	Show	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	parameter	(anonymous)::Montrer()::nom	name	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	struct	(anonymous)::Moteurs	Engines	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	method	(anonymous)::Moteurs::Poser	Set	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	parameter	(anonymous)::Moteurs::Poser()::essaiSeul	testOnly	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	field	(anonymous)::Moteurs::commande	command	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	field	(anonymous)::Moteurs::essai	test	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	parameter	(anonymous)::Option()::cle	key	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Ou	Where	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	parameter	(anonymous)::Present()::cle	key	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Principal	MainFile	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Servir	Serve	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Servir()::du	durationArg	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Servir()::duree	duration	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Servir()::essai	test	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::SurCtrl	OnCtrl	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Taille	Size	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Taille()::dixiemes	tenths	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::TailleTotale	TotalSize	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Valeur	Value	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	parameter	(anonymous)::Valeur()::cle	key	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	function	(anonymous)::Verifier	Verify	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Verifier()::faux	fake	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Verifier()::lu	read	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	parameter	(anonymous)::Verifier()::nom	name	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	local	(anonymous)::Verifier()::vus	seen	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	variable	(anonymous)::gArret	gStop	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	
+NKConverse	parameter	nkentseu::converse::NkConverseBackendProcessus::Lancer()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverse.h	
+NKConverse	parameter	nkentseu::converse::NkConverseBackendProcessus::Remplir()::trou	hole	Kernel/System/NKConverse/src/NKConverse/NkConverse.h	
+NKConverse	local	nkentseu::converse::NkAntConnexion()::(lambda)::operator()()::parti	gone	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	local	nkentseu::converse::NkAntConnexion()::(lambda)::operator()()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	local	nkentseu::converse::NkAntConnexion()::etat	state	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	parameter	nkentseu::converse::NkAntConnexion()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	parameter	nkentseu::converse::NkAntConnexionSonder()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	local	nkentseu::converse::NkAntJeton()::etat	state	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	parameter	nkentseu::converse::NkAntJeton()::jeton	token	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	parameter	nkentseu::converse::NkAntJeton()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	local	nkentseu::converse::NkAntJeton()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	parameter	nkentseu::converse::antdetail::Montrable()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	parameter	nkentseu::converse::antdetail::Resoudre()::etat	state	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	local	nkentseu::converse::antdetail::Resoudre()::faux	fake	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	local	nkentseu::converse::antdetail::Resoudre()::nNoms	nNames	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	local	nkentseu::converse::antdetail::Resoudre()::noms	names	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	parameter	nkentseu::converse::antdetail::Resoudre()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h	
+NKConverse	parameter	nkentseu::converse::NkConverseConversation::Ajouter()::qui	speaker	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	parameter	nkentseu::converse::NkConverseConversation::Ajouter()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	parameter	nkentseu::converse::NkConverseConversation::Envoyer()::dorsal	backend	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	parameter	nkentseu::converse::NkConverseConversation::Envoyer()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	local	nkentseu::converse::NkConverseConversation::Envoyer()::rep	resp	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	parameter	nkentseu::converse::NkConverseConversation::Envoyer()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	parameter	nkentseu::converse::NkSpecification::Affiner()::dorsal	backend	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	local	nkentseu::converse::NkSpecification::Affiner()::lues	read	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	parameter	nkentseu::converse::NkSpecification::Affiner()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	local	nkentseu::converse::NkSpecification::Affiner()::rep	resp	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	parameter	nkentseu::converse::NkSpecification::Commence()::prefixe	prefix	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	parameter	nkentseu::converse::NkSpecification::DepuisConversation()::nomSpec	specName	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	local	nkentseu::converse::NkSpecification::Lire()::enTete	inHeader	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	local	nkentseu::converse::NkSpecification::Lire()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	local	nkentseu::converse::NkSpecification::Lire()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	local	nkentseu::converse::NkSpecification::Lire()::moi	me	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	parameter	nkentseu::converse::NkSpecification::Lire()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	local	nkentseu::converse::NkSpecification::LireExigences()::contenu	content	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	local	nkentseu::converse::NkSpecification::LireExigences()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	parameter	nkentseu::converse::NkSpecification::LireExigences()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h	
+NKConverse	parameter	nkentseu::converse::NkEnvoiAsync::Lancer()::dorsal	backend	Kernel/System/NKConverse/src/NKConverse/NkConverseChatAsync.h	
+NKConverse	local	nkentseu::converse::NkEnvoiAsync::Lancer()::fil	thread	Kernel/System/NKConverse/src/NKConverse/NkConverseChatAsync.h	
+NKConverse	parameter	nkentseu::converse::NkEnvoiAsync::Lancer()::invite	prompt	Kernel/System/NKConverse/src/NKConverse/NkConverseChatAsync.h	
+NKConverse	parameter	nkentseu::converse::NkEnvoiAsync::Lancer()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseChatAsync.h	
+NKConverse	parameter	nkentseu::converse::NkEnvoiAsync::Recolter()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseChatAsync.h	
+NKConverse	parameter	nkentseu::converse::NkEnvoiAsync::Recolter()::reussi	succeeded	Kernel/System/NKConverse/src/NKConverse/NkConverseChatAsync.h	
+NKConverse	parameter	nkentseu::converse::NkEnvoiAsync::Recolter()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseChatAsync.h	
+NKConverse	local	nkentseu::converse::NkTravailIA()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseChatAsync.h	
+NKConverse	local	nkentseu::converse::NkTravailIA()::rep	resp	Kernel/System/NKConverse/src/NKConverse/NkConverseChatAsync.h	
+NKConverse	parameter	nkentseu::converse::NkEnvoiChatIA::Lancer()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	local	nkentseu::converse::NkEnvoiChatIA::Lancer()::fil	thread	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	parameter	nkentseu::converse::NkEnvoiChatIA::Lancer()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	parameter	nkentseu::converse::NkEnvoiChatIA::TexteEnCours()::morceaux	chunks	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	parameter	nkentseu::converse::NkSondeIA::Lancer()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	local	nkentseu::converse::NkSondeIA::Lancer()::fil	thread	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	parameter	nkentseu::converse::NkSondeIA::Lancer()::tester	test	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	parameter	nkentseu::converse::NkSondeIA::Recolter()::etaitTest	wasTest	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	parameter	nkentseu::converse::NkSondeIA::Recolter()::modeles	models	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	local	nkentseu::converse::NkTravailChatIA()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	local	nkentseu::converse::NkTravailChatIA()::rep	resp	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	local	nkentseu::converse::NkTravailChatIA()::sur	onChunk	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	
+NKConverse	parameter	nkentseu::converse::NkClaudeCompteConnecte()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h	
+NKConverse	parameter	nkentseu::converse::NkClaudeCompteDir()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h	
+NKConverse	local	nkentseu::converse::NkClaudeComptes()::racine	root	Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h	
+NKConverse	parameter	nkentseu::converse::NkClaudeDiagnostic()::compte	account	Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h	
+NKConverse	parameter	nkentseu::converse::NkClaudeDiagnostic()::quoiFaire	whatToDo	Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h	
+NKConverse	local	nkentseu::converse::NkClaudeExe()::sChemin	sPath	Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h	
+NKConverse	local	nkentseu::converse::NkClaudeExe()::sResolu	sResolved	Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h	
+NKConverse	parameter	nkentseu::converse::NkClaudeExeNatif()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendClaude::Complete()::etat	state	Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendClaude::Complete()::quoiFaire	whatToDo	Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h	
+NKConverse	parameter	nkentseu::converse::NkSha256Fichier()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	local	nkentseu::converse::NkSha256Fichier()::lu	read	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	local	nkentseu::converse::NkSha256Fichier()::morceau	chunk	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	parameter	nkentseu::converse::NkSha256Fichier()::taille	size	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	local	nkentseu::converse::NkSha256Fichier()::tampon	buffer	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	parameter	nkentseu::converse::NkSha256Flux::Ajouter()::donnees	data	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	local	nkentseu::converse::NkSha256Flux::Ajouter()::pris	taken	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	local	nkentseu::converse::NkSha256Flux::Compresser()::maj	update	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	local	nkentseu::converse::NkSha256Flux::Finir()::longueur	length	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	parameter	nkentseu::converse::NkSha256Flux::Finir()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	local	nkentseu::converse::NkSha256Flux::Finir()::un	padByte	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	local	nkentseu::converse::NkSha256Hex()::chiffres	digits	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Aerer()::chaine	string	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Aerer()::echappe	escaped	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Boucle()::de	from	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	parameter	nkentseu::converse::NkFauxServeurIA::Demarrer()::premier	first	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Entete()::bas	low	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Entete()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	parameter	nkentseu::converse::NkFauxServeurIA::Entete()::entetes	headers	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	parameter	nkentseu::converse::NkFauxServeurIA::Entete()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	parameter	nkentseu::converse::NkFauxServeurIA::ModeleConnu()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	parameter	nkentseu::converse::NkFauxServeurIA::ModeleConnu()::outils	tools	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	parameter	nkentseu::converse::NkFauxServeurIA::PousserOutil()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	parameter	nkentseu::converse::NkFauxServeurIA::PousserOutil()::texteAvant	textBefore	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	parameter	nkentseu::converse::NkFauxServeurIA::PousserTexte()::morceaux	chunks	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	parameter	nkentseu::converse::NkFauxServeurIA::Repondre()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	parameter	nkentseu::converse::NkFauxServeurIA::Repondre()::statut	status	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::bloc	block	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::brut	raw	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::cheminAnthropic	anthropicPath	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::cheminOpenAI	openAIPath	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::entetes	headers	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::finEntetes	headersEnd	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::horloge	clock	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::longueur	length	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::methode	method	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::modele	model	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::outils	tools	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::restent	remain	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	local	nkentseu::converse::NkFauxServeurIA::Servir()::trouve	found	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	
+NKConverse	parameter	nkentseu::converse::NkIaAppliquerMagasin()::actif	active	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaAppliquerMagasin()::actifLocal	activeLocal	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaCheminCle()::dossier	folder	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaCoffreEcrireVerifie()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaCoffreEcrireVerifie()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaCoffreEcrireVerifie()::relu	reread	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaCommandeNKIa()::candidats	candidates	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaCommandeNKIa()::ici	here	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaCommandeNKIa()::nomExe	exeName	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaConsigneOutilsTexte()::outils	tools	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaDefautLocal()::adresse	address	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaDefautLocal()::modele	model	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaDefautLocal()::protocole	protocol	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaDiagnostiquer()::motif	pattern	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaDiscuter()::annuler	cancel	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaDiscuter()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaDiscuter()::corpsRefus	refusalBody	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaDiscuter()::faux	fake	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaDiscuter()::flux	stream	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaDiscuter()::rep	resp	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaDiscuter()::statutVu	seenStatus	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaDiscuter()::surTexte	onText	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaEcrireCle()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaEcrireCle()::dossier	folder	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaEcrireCle()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaEcrireCle()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaEcrireCle()::propre	own	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaEcrireReglages()::actif	active	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaEcrireReglages()::dossier	folder	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaGabaritDuMagasin()::modele	model	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaIsolerMagasin()::Forme	Form	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaIsolerMagasin()::dossierReglages	settingsFolder	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaLireCle()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaLireCle()::dossier	folder	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaLireCle()::nomGenre	kindName	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaLireCle()::propre	own	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaLireReglages()::actif	active	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaLireReglages()::dossier	folder	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaLireReglages()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaLireReglages()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaListerModeles()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaListerModeles()::motif	pattern	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaMasquerCle()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaMigrerClesAuCoffre()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaMigrerClesAuCoffre()::dossier	folder	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaMigrerClesAuCoffre()::echecs	failures	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaMigrerClesAuCoffre()::fichiers	files	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaMigrerClesAuCoffre()::garderClair	keepPlain	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaMigrerClesAuCoffre()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaMigrerClesAuCoffre()::nomFichier	fileName	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaMigrerClesAuCoffre()::rep	resp	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaModeleLocalParDefaut()::avant	before	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaModeleLocalParDefaut()::pourOllama	forOllama	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaOutilsDuTexte()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaOutilsDuTexte()::entete	header	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaOutilsDuTexte()::ferme	closed	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaOutilsDuTexte()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaOutilsNatifs()::outilsModele	modelTools	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaPoserCoffre()::ecrire	write	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaPoserCoffre()::effacer	clear	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaPoserCoffre()::lire	read	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaTesterConnexion()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaTesterConnexion()::installes	installed	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaTesterConnexion()::liste	list	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaTesterConnexion()::modeles	models	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaTesterConnexion()::trouve	found	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaTexteSansOutils()::debut	start	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::NkIaTexteSansOutils()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkIaVariablePosee()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::protocoles::BaseOpenAI()::adresse	address	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::protocoles::BaseOpenAI()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::protocoles::BaseSimple()::adresse	address	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::protocoles::BaseSimple()::defaut	fallback	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::protocoles::CorpsAnthropic()::flux	stream	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::protocoles::CorpsAnthropic()::premier	first	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::protocoles::CorpsAnthropic()::systeme	system	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::protocoles::CorpsOllama()::flux	stream	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	local	nkentseu::converse::protocoles::CorpsOllama()::premier	first	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::protocoles::CorpsOpenAI()::flux	stream	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::protocoles::EntetesCle()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::protocoles::MessageDeRefus()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::protocoles::OutilsOpenAI()::outils	tools	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	valeur	value	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Booleen()::defaut	fallback	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	local	nkentseu::converse::NkJsonDoc::Chaine()::bas	low	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	local	nkentseu::converse::NkJsonDoc::Chaine()::debut	start	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Chemin()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	local	nkentseu::converse::NkJsonDoc::Chemin()::chiffres	digits	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Copier()::profondeur	depth	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Echouer()::quoi	what	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Fusionner()::cible	target	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	local	nkentseu::converse::NkJsonDoc::Fusionner()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	local	nkentseu::converse::NkJsonDoc::Fusionner()::cleCopie	keyCopy	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	local	nkentseu::converse::NkJsonDoc::Fusionner()::ici	here	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Fusionner()::profondeur	depth	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Lire()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Membre()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Nombre()::defaut	fallback	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	local	nkentseu::converse::NkJsonDoc::Nombre()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Poser()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Texte()::defaut	fallback	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::TexteDe()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::TexteDe()::defaut	fallback	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	local	nkentseu::converse::NkJsonDoc::Valeur()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	local	nkentseu::converse::NkJsonDoc::Valeur()::debut	start	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkJsonDoc::Valeur()::profondeur	depth	Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h	
+NKConverse	parameter	nkentseu::converse::NkIaDetecterLocaux()::rapport	report	Kernel/System/NKConverse/src/NKConverse/NkConverseLocaux.h	
+NKConverse	parameter	nkentseu::converse::NkIaDetecterParmi()::delaiMs	timeoutMs	Kernel/System/NKConverse/src/NKConverse/NkConverseLocaux.h	
+NKConverse	local	nkentseu::converse::NkIaDetecterParmi()::fauxPositif	falsePositive	Kernel/System/NKConverse/src/NKConverse/NkConverseLocaux.h	
+NKConverse	local	nkentseu::converse::NkIaDetecterParmi()::joint	joined	Kernel/System/NKConverse/src/NKConverse/NkConverseLocaux.h	
+NKConverse	local	nkentseu::converse::NkIaDetecterParmi()::liste	list	Kernel/System/NKConverse/src/NKConverse/NkConverseLocaux.h	
+NKConverse	local	nkentseu::converse::NkIaDetecterParmi()::modeles	models	Kernel/System/NKConverse/src/NKConverse/NkConverseLocaux.h	
+NKConverse	parameter	nkentseu::converse::NkIaDetecterParmi()::rapport	report	Kernel/System/NKConverse/src/NKConverse/NkConverseLocaux.h	
+NKConverse	local	nkentseu::converse::NkIaDetecterParmi()::trouves	found	Kernel/System/NKConverse/src/NKConverse/NkConverseLocaux.h	
+NKConverse	parameter	nkentseu::converse::NkIaChercherModeles()::dossiers	folders	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaDeclarerModele()::anciens	old	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaDeclarerModele()::dossier	folder	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaDeclarerModele()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaDeclarerModele()::lus	read	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaDeclarerModele()::magasin	store	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaEcrireDefaut()::ancienDefaut	oldDefault	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaEcrireDefaut()::avant	before	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaEcrireDefaut()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaEcrireManifeste()::(lambda)::operator()()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaEcrireManifeste()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaLireFichierService()::adresse	address	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaLireManifeste()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaLireManifeste()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaLireManifeste()::lignes	lines	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaLireManifeste()::morceaux	chunks	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaLireManifeste()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaLireValeur()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaLireValeur()::fichier	file	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaLireValeur()::lignes	lines	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaModeleParDefaut()::demandes	requests	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaModeleParDefaut()::meilleur	best	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaModeleParDefaut()::origines	origins	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaModeleParDefaut()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaModeleParDefautDuMagasin()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaNomEtiquette()::etiquette	label	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaNomEtiquette()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::NkIaProcessusVivant()::lu	read	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaReglageMagasin()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::NkIaTrouverModele()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::magasindetail::Ajouter()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::magasindetail::Cle()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::magasindetail::Deja()::ou	at	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::magasindetail::DernierMorceau()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::Entier()::moins	less	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::magasindetail::Env()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireEntier()::moins	less	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireNosManifestes()::etiquettes	labels	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireNosManifestes()::noms	names	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireNosManifestes()::racine	root	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireOllama()::couche	layer	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireOllama()::couches	layers	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireOllama()::espace	space	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireOllama()::espaces	spaces	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireOllama()::etiquettes	labels	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireOllama()::hote	host	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireOllama()::hotes	hosts	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireOllama()::modeles	models	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireOllama()::prefixe	prefix	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::LireOllama()::racine	root	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	nkentseu::converse::magasindetail::Mutation()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	local	nkentseu::converse::magasindetail::Ranger()::ou	at	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	
+NKConverse	parameter	commande	command	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	entree	input	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::Appeler()::contenu	content	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Appeler()::erreurOutil	toolError	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Appeler()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Appeler()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Lancer()::lignes	lines	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Lancer()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::Ligne()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Ligne()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::Lire()::liste	list	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Lire()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Message()::methode	method	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Message()::moderneMeta	modernMeta	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::Message()::sansMeta	withoutMeta	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::Outils()::chemins	paths	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::Outils()::curseur	cursor	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::Outils()::liste	list	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::Outils()::noms	names	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Poster()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Poster()::methode	method	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Poster()::moderneEntetes	modernHeaders	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Poster()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Requete()::methode	method	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::Requete()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::RequeteHttp()::lu	read	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::RequeteHttp()::methode	method	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::RequeteHttp()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::RequeteStdio()::lignes	lines	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpClient::RequeteStdio()::methode	method	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::RequeteStdio()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::RequeteStdio()::vu	seen	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::Ressources()::curseur	cursor	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::NkMcpClient::Ressources()::liste	list	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpEssayer()::cible	target	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpEssayer()::jeton	token	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpEssayer()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkMcpEssayer()::rapport	report	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::mcpdetail::EntetesParametres()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::mcpdetail::EntetesParametres()::chemins	paths	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::mcpdetail::EntetesParametres()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::mcpdetail::EntetesParametres()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::mcpdetail::EntetesParametres()::noms	names	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::mcpdetail::EntetesParametres()::prefixe	prefix	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::mcpdetail::EntetesParametres()::profondeur	depth	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::mcpdetail::LireReponse()::cherche	search	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::mcpdetail::LireReponse()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::mcpdetail::LireReponse()::donnees	data	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::mcpdetail::LireReponse()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	local	nkentseu::converse::mcpdetail::LireReponse()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseMcp.h	
+NKConverse	parameter	nkentseu::converse::NkConverseBase64Fichier()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::NkConverseBudgetEffort()::cran	step	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::NkConverseBudgetEffort()::crans	steps	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::NkConverseClaudeModeles()::aide	help	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::NkConverseClaudeModeles()::deja	already	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::NkConverseClaudeModeles()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::NkConverseClaudeModeles()::motif	pattern	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::NkConverseDecrireModele()::distant	remote	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::NkConverseOllamaCharge()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::NkConverseOllamaCharge()::hote	host	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::NkConverseOllamaCharge()::motif	pattern	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::NkConverseOllamaCharge()::motifNom	namePattern	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::NkConverseOllamaCharge()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::NkConverseOllamaCharge()::octets	bytes	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::NkConverseOllamaModeles()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::NkConverseOllamaModeles()::corpsShow	showBody	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::NkConverseOllamaModeles()::debuts	starts	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::NkConverseOllamaModeles()::hote	host	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::NkConverseOllamaModeles()::motif	pattern	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::modelesdetail::Capturer()::delaiMs	timeoutMs	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::modelesdetail::Capturer()::ecrire	writeEnd	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::modelesdetail::Capturer()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::modelesdetail::Capturer()::lire	readEnd	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::modelesdetail::Capturer()::lu	bytesRead	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::modelesdetail::Capturer()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::modelesdetail::Champ()::borne	bounded	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::modelesdetail::Champ()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::modelesdetail::Champ()::depuis	from	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::modelesdetail::Champ()::motif	pattern	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::modelesdetail::Compacter()::chaine	string	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::modelesdetail::Compacter()::echappe	escaped	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::modelesdetail::Nombre()::borne	bounded	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::modelesdetail::Nombre()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::modelesdetail::Nombre()::depuis	from	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	local	nkentseu::converse::modelesdetail::Nombre()::motif	pattern	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthEchangerCodePkce()::adresseJeton	tokenAddress	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuth.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthEchangerCodePkce()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuth.h	
+NKConverse	local	nkentseu::converse::NkOAuthEchangerCodePkce()::joint	joined	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuth.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthEchangerCodePkce()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuth.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthEchangerCodePkce()::verificateur	checker	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuth.h	
+NKConverse	local	nkentseu::converse::oauthdetail::Champ()::motif	pattern	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuth.h	
+NKConverse	parameter	nkentseu::converse::oauthdetail::Champ()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuth.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilDemander()::adresseAppareil	deviceAddress	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilDemander()::adressePage	pageAddress	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilDemander()::adressePageComplete	fullPageAddress	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilDemander()::codeAppareil	deviceCode	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilDemander()::codeUtilisateur	userCode	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	local	nkentseu::converse::NkOAuthAppareilDemander()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilDemander()::expireS	expiresInS	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilDemander()::intervalleS	intervalS	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	local	nkentseu::converse::NkOAuthAppareilDemander()::lu	read	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilDemander()::portee	scope	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilDemander()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilSonder()::adresseJeton	tokenAddress	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilSonder()::codeAppareil	deviceCode	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	local	nkentseu::converse::NkOAuthAppareilSonder()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilSonder()::jeton	token	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	local	nkentseu::converse::NkOAuthAppareilSonder()::lu	read	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilSonder()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilSonderKit()::adresseJeton	tokenAddress	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilSonderKit()::codeAppareil	deviceCode	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilSonderKit()::jeton	token	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthAppareilSonderKit()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthEchangerCodeStandard()::adresseJeton	tokenAddress	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthEchangerCodeStandard()::adresseRetour	redirectAddress	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	local	nkentseu::converse::NkOAuthEchangerCodeStandard()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthEchangerCodeStandard()::jeton	token	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	local	nkentseu::converse::NkOAuthEchangerCodeStandard()::lu	read	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthEchangerCodeStandard()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthEchangerCodeStandard()::verificateur	checker	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::oauthstd::Champ()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	local	nkentseu::converse::oauthstd::Champ()::libre	free	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	parameter	nkentseu::converse::oauthstd::Poster()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	local	nkentseu::converse::oauthstd::Poster()::joint	joined	Kernel/System/NKConverse/src/NKConverse/NkConverseOAuthStandard.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOllama::AppendBorne()::deux	two	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	parameter	nkentseu::converse::NkConverseBackendOllama::BatirCorps()::invite	prompt	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOllama::Complete()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOllama::Complete()::duree	duration	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOllama::Complete()::plafond	cap	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	parameter	nkentseu::converse::NkConverseBackendOllama::CorpsPour()::invite	prompt	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOllama::Echapper()::deux	two	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	parameter	nkentseu::converse::NkConverseBackendOllama::ExtraireChamp()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOllama::ExtraireChamp()::deux	two	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOllama::ExtraireChamp()::motif	pattern	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	parameter	nkentseu::converse::NkConverseBackendOllama::NombreJson()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOllama::NombreJson()::motif	pattern	Kernel/System/NKConverse/src/NKConverse/NkConverseOllama.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOutilCli::Complete()::entree	input	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOutilCli::Complete()::invite	prompt	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOutilCli::Complete()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOutilCli::Complete()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOutilCli::Complete()::sur	safeArg	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	local	nkentseu::converse::NkConverseBackendOutilCli::Complete()::trou	hole	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	parameter	nkentseu::converse::NkOutilCliRemplacer()::commande	command	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	local	nkentseu::converse::NkOutilCliVerifier()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	parameter	nkentseu::converse::NkOutilCliVerifier()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	local	nkentseu::converse::NkOutilCliVerifier()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	parameter	nkentseu::converse::outilsdetail::ArgumentSur()::invite	prompt	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	parameter	nkentseu::converse::outilsdetail::Lancer()::entree	input	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	parameter	nkentseu::converse::outilsdetail::Lancer()::pourquoi	why	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	local	nkentseu::converse::outilsdetail::Lancer()::sansGeste	withoutGesture	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	parameter	nkentseu::converse::outilsdetail::Lancer()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthRetourDemarrer()::adresse	address	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthRetourDemarrer()::etat	state	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthRetourLocal::Demarrer()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthRetourLocal::Demarrer()::etatAttendu	expectedState	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthRetourLocal::Demarrer()::premier	first	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::NkOAuthRetourLocal::Repondre()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthRetourLocal::Repondre()::statut	status	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::NkOAuthRetourLocal::Sonder()::de	from	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthRetourLocal::Sonder()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::NkOAuthRetourLocal::Sonder()::ferme	closed	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::NkOAuthRetourLocal::Sonder()::finLigne	lineEnd	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::NkOAuthRetourLocal::Sonder()::fini	finished	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::NkOAuthRetourLocal::Sonder()::lu	read	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::NkOAuthRetourLocal::Sonder()::vieux	old	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::NkOAuthRetourLocal::Traiter()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::NkOAuthRetourLocal::Traiter()::cible	target	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthRetourLocal::Traiter()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::NkOAuthRetourLocal::Traiter()::etat	state	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthRetourLocal::Traiter()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::NkOAuthRetourLocal::Traiter()::sansEtat	withoutState	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::NkOAuthRetourSonder()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::retourdetail::Parametre()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::retourdetail::Parametre()::motif	pattern	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::retourdetail::Parametre()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	local	nkentseu::converse::retourdetail::Parametre()::paire	pair	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::retourdetail::Parametre()::requete	request	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	
+NKConverse	parameter	nkentseu::converse::NkIaLancerService()::attenteMs	pendingMs	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaLancerService()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaLancerService()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaMoteur::Generer()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaMoteur::Generer()::sur	onChunk	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaMoteurCommande::Generer()::adaptateur	adapter	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaMoteurCommande::Generer()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaMoteurCommande::Generer()::poids	weights	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaMoteurCommande::Generer()::sur	onChunk	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaMoteurCommande::Generer()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaMoteurCommande::LireQuestions()::sortie	output	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaMoteurCommande::Reglage()::suffixe	suffix	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaMoteurEssai::Generer()::sur	onChunk	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaMoteurOllama::Generer()::annuler	cancel	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaMoteurOllama::Generer()::continuer	keepGoing	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaMoteurOllama::Generer()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaMoteurOllama::Generer()::rep	resp	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaMoteurOllama::Generer()::sur	onChunk	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Boucle()::de	from	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Boucle()::tours	turns	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Calculer()::coupe	cut	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Calculer()::entame	begun	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Calculer()::flux	stream	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Calculer()::outils	tools	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Calculer()::tout	all	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Calculer()::verrou	lock	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Demarrer()::dernier	last	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Demarrer()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Demarrer()::premier	first	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Entete()::bas	low	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Entete()::cle	key	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Entete()::entetes	headers	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Entete()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Erreur()::statut	status	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Ligne()::contenu	content	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Ligne()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Ligne()::modele	model	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Ligne()::morceaux	chunks	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Ramasser()::tous	all	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Repondre()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Repondre()::statut	status	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Servir()::brut	raw	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Servir()::chemin	path	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Servir()::corps	body	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Servir()::finEntetes	headersEnd	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Servir()::horloge	clock	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Servir()::longueur	length	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Servir()::methode	method	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Show()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkIaService::Tags()::quand	when	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkIaService::Trouver()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::servicedetail::Muter()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::servicedetail::Remplir()::trou	hole	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkHttpIA()::flux	stream	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::FichierTemporaire()::sCompteur	sCounter	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	parameter	nkentseu::converse::transportdetail::FichierTemporaire()::suffixe	suffix	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	parameter	nkentseu::converse::transportdetail::LancerEnFlux()::coupe	cut	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::LancerEnFlux()::ecriture	writeEnd	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::LancerEnFlux()::lecture	readEnd	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	parameter	nkentseu::converse::transportdetail::LancerEnFlux()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	parameter	nkentseu::converse::transportdetail::LancerEnFlux()::lire	onRead	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::LancerEnFlux()::lu	bytesRead	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::(lambda)::operator()()::bloc	block	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::(lambda)::operator()()::debut	start	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::(lambda)::operator()()::fin	end	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::brut	raw	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::coupe	cut	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::enCorps	inBody	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::entetes	headers	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::fCorps	fBody	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::fEntetes	fHeaders	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::finEntetes	headersEnd	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	parameter	nkentseu::converse::transportdetail::ParCurl()::flux	stream	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::lance	launched	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::lire	read	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParCurl()::livre	delivered	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	parameter	nkentseu::converse::transportdetail::ParNKNetwork()::flux	stream	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	local	nkentseu::converse::transportdetail::ParNKNetwork()::rep	resp	Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h	
+NKConverse	function	(anonymous)::Attendre	Wait	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	parameter	(anonymous)::Attendre()::erreur	error	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	parameter	(anonymous)::Attendre()::reussi	succeeded	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	parameter	(anonymous)::Attendre()::texte	text	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	function	(anonymous)::Contient	Contains	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	parameter	(anonymous)::Contient()::morceau	chunk	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	function	(anonymous)::Egal	Equals	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	parameter	(anonymous)::Egal()::attendu	expected	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	function	(anonymous)::Nettoyer	Clean	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	parameter	(anonymous)::Nettoyer()::chemin	path	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	function	(anonymous)::Requete	Request	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	parameter	(anonymous)::Requete()::demande	request	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	token	AppelNonBloquant	NonBlockingCall	Kernel/System/NKConverse/tests/test_converse.cpp	cas de banc (TEST_CASE)
+NKConverse	token	AppelNonBloquantEchecEtAnnulation	NonBlockingCallFailureAndCancel	Kernel/System/NKConverse/tests/test_converse.cpp	cas de banc (TEST_CASE)
+NKConverse	token	AssemblageDeLaRequete	RequestAssembly	Kernel/System/NKConverse/tests/test_converse.cpp	cas de banc (TEST_CASE)
+NKConverse	token	ConversationRefus	ConversationRefusal	Kernel/System/NKConverse/tests/test_converse.cpp	cas de banc (TEST_CASE)
+NKConverse	token	ConversationTours	ConversationTurns	Kernel/System/NKConverse/tests/test_converse.cpp	cas de banc (TEST_CASE)
+NKConverse	token	DorsalConserve	CannedBackend	Kernel/System/NKConverse/tests/test_converse.cpp	cas de banc (TEST_CASE)
+NKConverse	token	DorsalFichier	FileBackend	Kernel/System/NKConverse/tests/test_converse.cpp	cas de banc (TEST_CASE)
+NKConverse	token	DorsalProcessus	ProcessBackend	Kernel/System/NKConverse/tests/test_converse.cpp	cas de banc (TEST_CASE)
+NKConverse	token	EchappementDesTours	TurnEscaping	Kernel/System/NKConverse/tests/test_converse.cpp	cas de banc (TEST_CASE)
+NKConverse	local	NKConverseAppelNonBloquantEchecEtAnnulationTestCase::Run()::erreur	error	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseAppelNonBloquantEchecEtAnnulationTestCase::Run()::lent	slow	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseAppelNonBloquantEchecEtAnnulationTestCase::Run()::muet	silent	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseAppelNonBloquantEchecEtAnnulationTestCase::Run()::pourquoi	why	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseAppelNonBloquantEchecEtAnnulationTestCase::Run()::reussi	succeeded	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseAppelNonBloquantEchecEtAnnulationTestCase::Run()::texte	text	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseAppelNonBloquantTestCase::Run()::erreur	error	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseAppelNonBloquantTestCase::Run()::lent	slow	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseAppelNonBloquantTestCase::Run()::pourquoi	why	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseAppelNonBloquantTestCase::Run()::reussi	succeeded	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseAppelNonBloquantTestCase::Run()::texte	text	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseAssemblageDeLaRequeteTestCase::Run()::court	shortText	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseConversationRefusTestCase::Run()::erreur	error	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseConversationRefusTestCase::Run()::muet	silent	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseConversationToursTestCase::Run()::erreur	error	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseConversationToursTestCase::Run()::invite	prompt	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseConversationToursTestCase::Run()::transcrit	transcribed	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalConserveTestCase::Run()::eteint	off	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalConserveTestCase::Run()::rep	resp	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalConserveTestCase::Run()::rep2	resp2	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalConserveTestCase::Run()::rep3	resp3	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalConserveTestCase::Run()::vide	empty	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalFichierTestCase::Run()::ecrit	written	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalFichierTestCase::Run()::rep	resp	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalFichierTestCase::Run()::rep2	resp2	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalFichierTestCase::Run()::rep3	resp3	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalProcessusTestCase::Run()::echec	failure	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalProcessusTestCase::Run()::rep	resp	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseDorsalProcessusTestCase::Run()::rien	nothing	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseEchappementDesToursTestCase::Run()::echappe	escaped	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseEchappementDesToursTestCase::Run()::retour	result	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	local	NKConverseRequeteEtReponseParDefautTestCase::Run()::rep	resp	Kernel/System/NKConverse/tests/test_converse.cpp	
+NKConverse	token	RemplirChaqueOccurrence	FillEveryOccurrence	Kernel/System/NKConverse/tests/test_converse.cpp	cas de banc (TEST_CASE)
+NKConverse	token	RequeteEtReponseParDefaut	DefaultRequestAndResponse	Kernel/System/NKConverse/tests/test_converse.cpp	cas de banc (TEST_CASE)
+NKConverse	parameter	(anonymous)::Declarer()::magasin	store	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	parameter	(anonymous)::Declarer()::nom	name	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	parameter	(anonymous)::Declarer()::poids	weights	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	parameter	(anonymous)::Declarer()::priorite	priority	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	function	(anonymous)::Ecrire	Write	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	parameter	(anonymous)::Ecrire()::chemin	path	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	parameter	(anonymous)::Ecrire()::texte	text	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	function	(anonymous)::Finir	Finish	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	function	(anonymous)::Fournisseur	Provider	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	function	(anonymous)::Preparer	Prepare	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	parameter	(anonymous)::Preparer()::cas	testCase	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	token	BlobParEmpreinteDansLePartage	BlobByHashInShared	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	token	DeclarerSansCopier	DeclareWithoutCopy	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	token	DefautIlyanaPuisRien	DefaultIlyanaThenNothing	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	token	DossiersOrdreEtPartage	FolderOrderAndShared	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	token	ManifesteAllerRetour	ManifestRoundTrip	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	token	ModeleDuDossierPartage	SharedFolderModel	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	token	NKConverseMagasin	NKConverseStore	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	local	NKConverseMagasinDeclarerSansCopierTestCase::Run()::poids	weights	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	local	NKConverseMagasinDefautIlyanaPuisRienTestCase::Run()::autre	other	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	local	NKConverseMagasinDefautIlyanaPuisRienTestCase::Run()::pourquoi	why	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	local	NKConverseMagasinDossiersOrdreEtPartageTestCase::Run()::partages	shared	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	local	NKConverseMagasinModeleDuDossierPartageTestCase::Run()::poids	weights	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	local	NKConverseMagasinPremierTrouveGagneTestCase::Run()::poids	weights	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	local	NKConverseMagasinReglagesDesApplicationsTestCase::Run()::actif	active	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	local	NKConverseMagasinReglagesDesApplicationsTestCase::Run()::defauts	defaults	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	local	NKConverseMagasinReglagesDesApplicationsTestCase::Run()::dossier	folder	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	local	NKConverseMagasinSha256VecteursTestCase::Run()::mille	thousand	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	local	NKConverseMagasinTailleFausseIncompletTestCase::Run()::poids	weights	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	token	OllamaLuTelQuel	OllamaReadAsIs	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	token	PremierTrouveGagne	FirstFoundWins	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	token	ReglagesDesApplications	ApplicationSettings	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	token	Sha256Fichier	Sha256File	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	token	Sha256Vecteurs	Sha256Vectors	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	token	TailleFausseIncomplet	WrongSizeIncomplete	Kernel/System/NKConverse/tests/test_magasin.cpp	cas de banc (TEST_CASE)
+NKConverse	local	(anonymous)::Declarer()::poids	weights	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	parameter	(anonymous)::Http()::corps	body	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	parameter	(anonymous)::Question()::texte	text	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	function	(anonymous)::VersService	ToService	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	parameter	(anonymous)::VersService()::adresse	address	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	parameter	(anonymous)::VersService()::modele	model	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	token	ChaineDesApplications	ApplicationChain	Kernel/System/NKConverse/tests/test_service.cpp	cas de banc (TEST_CASE)
+NKConverse	token	DefautLocalDuKit	KitLocalDefault	Kernel/System/NKConverse/tests/test_service.cpp	cas de banc (TEST_CASE)
+NKConverse	token	DefautsDesApplications	ApplicationDefaults	Kernel/System/NKConverse/tests/test_service.cpp	cas de banc (TEST_CASE)
+NKConverse	token	FichierStop	StopFile	Kernel/System/NKConverse/tests/test_service.cpp	cas de banc (TEST_CASE)
+NKConverse	token	IsolementDesBancs	BenchIsolation	Kernel/System/NKConverse/tests/test_service.cpp	cas de banc (TEST_CASE)
+NKConverse	token	MoteurCommande	CommandEngine	Kernel/System/NKConverse/tests/test_service.cpp	cas de banc (TEST_CASE)
+NKConverse	local	NKConverseServiceChaineDesApplicationsTestCase::Run()::actif	active	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceChaineDesApplicationsTestCase::Run()::dossier	folder	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceChaineDesApplicationsTestCase::Run()::essai	test	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceChaineDesApplicationsTestCase::Run()::faux	fake	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceChaineDesApplicationsTestCase::Run()::rep	resp	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceDefautLocalDuKitTestCase::Run()::faux	fake	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceDefautsDesApplicationsTestCase::Run()::faux	fake	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceFichierStopTestCase::Run()::essai	test	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceIsolementDesBancsTestCase::Run()::actif	active	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceIsolementDesBancsTestCase::Run()::dossier	folder	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceMoteurCommandeTestCase::Run()::texte	text	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceProtocoleOllamaEtFichierTestCase::Run()::essai	test	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceProtocoleOllamaEtFichierTestCase::Run()::liste	list	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceProtocoleOllamaEtFichierTestCase::Run()::morceaux	chunks	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceProtocoleOllamaEtFichierTestCase::Run()::motif	pattern	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceProtocoleOllamaEtFichierTestCase::Run()::rep	resp	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceProtocoleOllamaEtFichierTestCase::Run()::rep2	resp2	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceProtocoleOllamaEtFichierTestCase::Run()::vu	seen	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceRelaisOllamaTestCase::Run()::morceaux	chunks	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceRelaisOllamaTestCase::Run()::relais	relay	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	local	NKConverseServiceRelaisOllamaTestCase::Run()::rep	resp	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	token	PidMortIgnore	DeadPidIgnored	Kernel/System/NKConverse/tests/test_service.cpp	cas de banc (TEST_CASE)
+NKConverse	token	ProtocoleOllamaEtFichier	OllamaAndFileProtocol	Kernel/System/NKConverse/tests/test_service.cpp	cas de banc (TEST_CASE)
+NKConverse	token	RelaisOllama	OllamaRelay	Kernel/System/NKConverse/tests/test_service.cpp	cas de banc (TEST_CASE)
+NKConverse	function	(anonymous)::Egal	Equals	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	function	(anonymous)::Contient	Contains	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	function	(anonymous)::Declarer	Declare	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	parameter	(anonymous)::Egal()::attendu	expected	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	parameter	(anonymous)::Contient()::morceau	chunk	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	function	(anonymous)::Egal	Equals	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	function	(anonymous)::Contient	Contains	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	function	(anonymous)::Declarer	Declare	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	parameter	(anonymous)::Egal()::attendu	expected	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	parameter	(anonymous)::Contient()::morceau	chunk	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	function	(anonymous)::J	JoinPath	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	function	(anonymous)::Preparer	Prepare	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	function	(anonymous)::Finir	Finish	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	function	(anonymous)::Ecrire	Write	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	parameter	(anonymous)::Preparer()::cas	testCase	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	parameter	(anonymous)::Ecrire()::chemin	path	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	parameter	(anonymous)::Ecrire()::texte	text	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	parameter	(anonymous)::Declarer()::nom	name	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	parameter	(anonymous)::Declarer()::priorite	priority	Kernel/System/NKConverse/tests/test_service.cpp	
+NKConverse	function	(anonymous)::J	JoinPath	Kernel/System/NKConverse/tests/test_magasin.cpp	

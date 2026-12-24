@@ -7,7 +7,7 @@ classe: NkSpecification
 
 ## Membres
 
-### `Affiner`
+### `Refine`
 
 Demande au dorsal de reformuler l'echange en exigences numerotees.
 Rend vrai seulement si AU MOINS UNE exigence a ete lue dans sa

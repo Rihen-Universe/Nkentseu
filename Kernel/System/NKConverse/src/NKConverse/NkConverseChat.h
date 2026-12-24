@@ -26,10 +26,10 @@ namespace nkentseu::converse {
 	 * @brief Qui parle dans un tour : l'humain (Moi) ou le dorsal (IA).
 	 * @ingroup ConverseModule
 	 */
-	enum class NkQui : nkentseu::uint8 {
-		Moi = 0,  ///< l'humain
-		IA,		  ///< le dorsal, quel qu'il soit
-		Count
+	enum class NkSpeaker : nkentseu::uint8 {
+		NK_Speaker_Me = 0,  ///< l'humain
+		NK_Speaker_AI,		  ///< le dorsal, quel qu'il soit
+		NK_Speaker_Count
 	};
 
 	/**
@@ -37,25 +37,25 @@ namespace nkentseu::converse {
 	 * @param q l'orateur.
 	 * @return « moi » pour Moi, « ia » sinon.
 	 */
-	inline const char *NkQuiNom(NkQui q) {
-		return q == NkQui::Moi ? "moi" : "ia";
+	inline const char *NkSpeakerName(NkSpeaker q) {
+		return q == NkSpeaker::NK_Speaker_Me ? "moi" : "ia";
 	}
 	/**
-	 * @brief Relit un orateur écrit par NkQuiNom.
+	 * @brief Relit un orateur écrit par NkSpeakerName.
 	 * @param s le mot lu (peut être nul).
 	 * @return IA si le texte commence par « ia », Moi sinon.
 	 */
-	inline NkQui NkQuiParse(const char *s) {
-		return (s && s[0] == 'i' && s[1] == 'a') ? NkQui::IA : NkQui::Moi;
+	inline NkSpeaker NkSpeakerParse(const char *s) {
+		return (s && s[0] == 'i' && s[1] == 'a') ? NkSpeaker::NK_Speaker_AI : NkSpeaker::NK_Speaker_Me;
 	}
 
 	/**
 	 * @brief Un tour de parole : qui parle et ce qu'il dit.
 	 * @ingroup ConverseModule
 	 */
-	struct NkConverseTour {
-			NkQui qui = NkQui::Moi;
-			NkString texte;
+	struct NkConverseTurn {
+			NkSpeaker speaker = NkSpeaker::NK_Speaker_Me;
+			NkString text;
 	};
 
 	// ── L'ECHAPPEMENT DES SAUTS DE LIGNE ────────────────────────────────────
@@ -67,11 +67,11 @@ namespace nkentseu::converse {
 	/**
 	 * @brief Écrit un texte sur une seule ligne : « \ » devient « \\ », un saut de ligne devient « \n », un CR seul
 	 *        disparaît.
-	 * L'aller-retour avec NkDesechapper est exact.
+	 * L'aller-retour avec NkUnescape est exact.
 	 * @param in le texte d'origine.
 	 * @param out reçoit le texte échappé, à la suite de son contenu.
 	 */
-	inline void NkEchapper(const NkString &in, NkString &out) {
+	inline void NkEscape(const NkString &in, NkString &out) {
 		const char *p = in.Data() ? in.Data() : "";
 		for (; *p; ++p) {
 			if (*p == '\\')
@@ -85,12 +85,12 @@ namespace nkentseu::converse {
 		}
 	}
 	/**
-	 * @brief Rend le texte d'origine d'une ligne écrite par NkEchapper.
+	 * @brief Rend le texte d'origine d'une ligne écrite par NkEscape.
 	 * @param p la ligne échappée (peut être nulle).
 	 * @param out reçoit le texte, à la suite de son contenu.
 	 * @note Un antislash final est rendu tel quel.
 	 */
-	inline void NkDesechapper(const char *p, NkString &out) {
+	inline void NkUnescape(const char *p, NkString &out) {
 		for (; p && *p; ++p) {
 			if (*p != '\\') {
 				out.Append(*p);
@@ -129,79 +129,79 @@ namespace nkentseu::converse {
 			 * @brief Le sujet, posé une fois : de quoi on parle. Il entre dans l'invite à chaque tour (le dorsal n'a
 			 *        pas de mémoire garantie).
 			 */
-			NkString sujet;
+			NkString subject;
 
 			/**
 			 * @brief Les tours de la conversation, dans l'ordre.
 			 * @return une référence vers la liste des tours.
 			 */
-			const nkentseu::NkVector<NkConverseTour> &Tours() const {
-				return mTours;
+			const nkentseu::NkVector<NkConverseTurn> &Turns() const {
+				return mTurns;
 			}
 			/**
 			 * @brief Le nombre de tours.
 			 * @return le nombre de tours.
 			 */
 			nkentseu::uint32 Count() const {
-				return (nkentseu::uint32)mTours.Size();
+				return (nkentseu::uint32)mTurns.Size();
 			}
 			/**
 			 * @brief Dit si la conversation n'a aucun tour.
 			 * @return true si elle est vide.
 			 */
-			bool Vide() const {
-				return mTours.Size() == 0;
+			bool IsEmpty() const {
+				return mTurns.Size() == 0;
 			}
 			/**
 			 * @brief Retire tous les tours (le sujet reste).
 			 */
-			void Effacer() {
-				mTours.Clear();
+			void Clear() {
+				mTurns.Clear();
 			}
 			/**
 			 * @brief Pose un tour à la main, sans dorsal : pour rejouer une conversation enregistrée, ou pour un
 			 *        banc.
-			 * @param qui l'orateur.
-			 * @param texte le texte du tour (vide si nul).
+			 * @param speaker l'orateur.
+			 * @param text le texte du tour (vide si nul).
 			 */
-			void Ajouter(NkQui qui, const char *texte) {
-				NkConverseTour t;
-				t.qui = qui;
-				t.texte = NkString(texte ? texte : "");
-				mTours.PushBack(t);
+			void Add(NkSpeaker speaker, const char *text) {
+				NkConverseTurn t;
+				t.speaker = speaker;
+				t.text = NkString(text ? text : "");
+				mTurns.PushBack(t);
 			}
 
 			/**
 			 * @brief Envoie un tour humain : l'ajoute, demande au dorsal, puis ajoute sa réponse comme tour IA.
-			 * @param dorsal le dorsal à appeler.
-			 * @param texte ce que l'humain a tapé.
-			 * @param erreur vidé, puis reçoit la raison d'un échec.
+			 * @param backend le dorsal à appeler.
+			 * @param text ce que l'humain a tapé.
+			 * @param error vidé, puis reçoit la raison d'un échec.
 			 * @return false si le texte est vide, s'il n'y a pas de dorsal ou si le dorsal refuse.
 			 * @note Sur un refus du dorsal, le tour humain reste et aucun tour IA n'est ajouté : l'utilisateur ne
 			 *       perd pas sa phrase.
 			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseConversation.md.
 			 */
-			bool Envoyer(NkIConverseBackend *dorsal, const char *texte, NkString &erreur) {
-				erreur = NkString("");
-				if (!texte || !*texte) {
-					erreur = NkString("rien a envoyer : l'invite est vide");
+			bool Send(NkIConverseBackend *backend, const char *text, NkString &error) {
+				error = NkString("");
+				if (!text || !*text) {
+					error = NkString("rien a envoyer : l'invite est vide");
 					return false;
 				}
-				Ajouter(NkQui::Moi, texte);
-				if (!dorsal) {
-					erreur = NkString("aucun dorsal branche");
+				Add(NkSpeaker::NK_Speaker_Me, text);
+				if (!backend) {
+					error = NkString("aucun dorsal branche");
 					return false;
 				}
 				NkConverseRequest req;
-				BatirInvite(req.prompt);
-				NkConverseReply rep;
-				if (!dorsal->Complete(req, rep) || rep.text.Length() == 0) {
-					erreur = rep.error.Length() > 0
-								 ? rep.error
+				BuildPrompt(req.prompt);
+				NkConverseReply resp;
+				if (!backend->Complete(req, resp) || resp.text.Length() == 0) {
+					error = resp.error.Length() > 0
+								 ? resp.error
 								 : NkString("le dorsal n'a rien rendu");
 					return false;
 				}
-				Ajouter(NkQui::IA, rep.text.Data());
+				Add(NkSpeaker::NK_Speaker_AI, resp.text.Data());
 				return true;
 			}
 
@@ -210,11 +210,11 @@ namespace nkentseu::converse {
 			 *        spécification.
 			 * @param out reçoit la transcription, à la suite de son contenu.
 			 */
-			void Transcrire(NkString &out) const {
-				for (nkentseu::uint32 i = 0; i < (nkentseu::uint32)mTours.Size(); ++i) {
-					out.Append(NkQuiNom(mTours[i].qui));
+			void Transcribe(NkString &out) const {
+				for (nkentseu::uint32 i = 0; i < (nkentseu::uint32)mTurns.Size(); ++i) {
+					out.Append(NkSpeakerName(mTurns[i].speaker));
 					out.Append("> ");
-					out.Append(mTours[i].texte);
+					out.Append(mTurns[i].text);
 					out.Append('\n');
 				}
 			}
@@ -226,22 +226,22 @@ namespace nkentseu::converse {
 			 * @param out reçoit l'invite (son contenu précédent est remplacé).
 			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseConversation.md.
 			 */
-			void BatirInvite(NkString &out) const {
+			void BuildPrompt(NkString &out) const {
 				out = NkString("Tu aides a DEFINIR une interface avant de la dessiner.\n");
 				out.Append("Tu ne produis AUCUN document, AUCUN code, AUCUNE maquette a ce stade.\n");
 				out.Append("Tu poses des questions courtes et tu resumes les besoins, en francais.\n\n");
-				if (sujet.Length() > 0) {
+				if (subject.Length() > 0) {
 					out.Append("Sujet : ");
-					out.Append(sujet);
+					out.Append(subject);
 					out.Append('\n');
 				}
 				out.Append("\nEchange :\n");
-				Transcrire(out);
+				Transcribe(out);
 				out.Append("\nReponds au dernier tour, en francais, en trois phrases au plus.\n");
 			}
 
 		private:
-			nkentseu::NkVector<NkConverseTour> mTours;
+			nkentseu::NkVector<NkConverseTurn> mTurns;
 	};
 
 	// ═══════════════════════════════════════════════════════════════════════
@@ -266,24 +266,24 @@ namespace nkentseu::converse {
 	 * @note Exemple compilé : Docs/exemples/System/NKConverse/conversation.cpp (tirer, affiner, écrire, relire).
 	 */
 	struct NkSpecification {
-			NkString nom;   ///< l'identite. VIDE = pas de specification.
-			NkString titre; ///< lisible, pour l'affichage
-			nkentseu::NkVector<NkString> exigences;
-			nkentseu::NkVector<NkConverseTour> tours; ///< la tracabilite : d'ou viennent les exigences
+			NkString name;   ///< l'identite. VIDE = pas de specification.
+			NkString title; ///< lisible, pour l'affichage
+			nkentseu::NkVector<NkString> requirements;
+			nkentseu::NkVector<NkConverseTurn> turns; ///< la tracabilite : d'ou viennent les exigences
 
 			/**
 			 * @brief Dit si la spécification est vide (pas de nom).
 			 * @return true si le nom est vide.
 			 */
-			bool Vide() const {
-				return nom.Length() == 0;
+			bool IsEmpty() const {
+				return name.Length() == 0;
 			}
 			/**
 			 * @brief Le nombre d'exigences.
 			 * @return le nombre d'exigences.
 			 */
-			nkentseu::uint32 CountExigences() const {
-				return (nkentseu::uint32)exigences.Size();
+			nkentseu::uint32 CountRequirements() const {
+				return (nkentseu::uint32)requirements.Size();
 			}
 
 			// ── FABRIQUER, SANS AUCUN MODELE ────────────────────────────────
@@ -292,19 +292,19 @@ namespace nkentseu::converse {
 			 * Les réponses du dorsal ne deviennent pas des exigences ; elles restent dans les tours, pour la
 			 * traçabilité.
 			 * @param c la conversation.
-			 * @param nomSpec le nom de la spécification (vide si nul).
+			 * @param specName le nom de la spécification (vide si nul).
 			 * @param out reçoit la spécification (son contenu précédent est remplacé).
 			 */
-			static void DepuisConversation(const NkConverseConversation &c, const char *nomSpec,
+			static void FromConversation(const NkConverseConversation &c, const char *specName,
 										   NkSpecification &out) {
 				out = NkSpecification();
-				out.nom = NkString(nomSpec ? nomSpec : "");
-				out.titre = c.sujet;
-				const nkentseu::NkVector<NkConverseTour> &t = c.Tours();
+				out.name = NkString(specName ? specName : "");
+				out.title = c.subject;
+				const nkentseu::NkVector<NkConverseTurn> &t = c.Turns();
 				for (nkentseu::uint32 i = 0; i < (nkentseu::uint32)t.Size(); ++i) {
-					out.tours.PushBack(t[i]);
-					if (t[i].qui == NkQui::Moi && t[i].texte.Length() > 0)
-						out.exigences.PushBack(t[i].texte);
+					out.turns.PushBack(t[i]);
+					if (t[i].speaker == NkSpeaker::NK_Speaker_Me && t[i].text.Length() > 0)
+						out.requirements.PushBack(t[i].text);
 				}
 			}
 
@@ -312,81 +312,81 @@ namespace nkentseu::converse {
 			/**
 			 * @brief Demande au dorsal de reformuler l'échange en exigences, une par ligne.
 			 * @param c la conversation.
-			 * @param dorsal le dorsal à appeler.
+			 * @param backend le dorsal à appeler.
 			 * @param spec reçoit les exigences lues ; elle n'est pas touchée en cas d'échec.
-			 * @param pourquoi vidé, puis reçoit la raison d'un échec.
+			 * @param why vidé, puis reçoit la raison d'un échec.
 			 * @return true seulement si au moins une exigence a été lue dans la réponse.
 			 * @note Le critère porte sur ce qu'on a su lire, pas sur une réponse non vide : « Bien sûr ! Voici : »
 			 *       sans liste échoue.
 			 * @note Explication longue : Docs/reference/fr/NKConverse/NkSpecification.md.
 			 */
-			static bool Affiner(const NkConverseConversation &c, NkIConverseBackend *dorsal,
-								NkSpecification &spec, NkString &pourquoi) {
-				pourquoi = NkString("");
-				if (!dorsal) {
-					pourquoi = NkString("aucun dorsal branche");
+			static bool Refine(const NkConverseConversation &c, NkIConverseBackend *backend,
+								NkSpecification &spec, NkString &why) {
+				why = NkString("");
+				if (!backend) {
+					why = NkString("aucun dorsal branche");
 					return false;
 				}
 				NkConverseRequest req;
 				req.prompt = NkString("Voici un echange sur une interface a concevoir.\n");
 				req.prompt.Append("Reformule-le en EXIGENCES, une par ligne, chacune commencant\n");
 				req.prompt.Append("par « - ». Pas d'introduction, pas de conclusion, pas de code.\n\n");
-				if (c.sujet.Length() > 0) {
+				if (c.subject.Length() > 0) {
 					req.prompt.Append("Sujet : ");
-					req.prompt.Append(c.sujet);
+					req.prompt.Append(c.subject);
 					req.prompt.Append('\n');
 				}
 				req.prompt.Append("\nEchange :\n");
-				c.Transcrire(req.prompt);
+				c.Transcribe(req.prompt);
 
-				NkConverseReply rep;
-				if (!dorsal->Complete(req, rep) || rep.text.Length() == 0) {
-					pourquoi = rep.error.Length() > 0 ? rep.error
+				NkConverseReply resp;
+				if (!backend->Complete(req, resp) || resp.text.Length() == 0) {
+					why = resp.error.Length() > 0 ? resp.error
 													  : NkString("le dorsal n'a rien rendu");
 					return false;
 				}
-				nkentseu::NkVector<NkString> lues;
-				LireExigences(rep.text.Data(), lues);
-				if (lues.Size() == 0) {
-					pourquoi = NkString("aucune exigence lisible dans la reponse "
+				nkentseu::NkVector<NkString> read;
+				ReadRequirements(resp.text.Data(), read);
+				if (read.Size() == 0) {
+					why = NkString("aucune exigence lisible dans la reponse "
 										"(attendu : des lignes commencant par « - »)");
 					return false;
 				}
-				spec.exigences = lues;
+				spec.requirements = read;
 				return true;
 			}
 
 			/**
 			 * @brief Relève les lignes qui commencent par « - », « * » ou un nombre suivi de « . » ou « ) ».
-			 * @param texte le texte à lire.
+			 * @param text le texte à lire.
 			 * @param out vidé, puis reçoit le contenu de chaque ligne retenue.
 			 */
-			static void LireExigences(const char *texte, nkentseu::NkVector<NkString> &out) {
+			static void ReadRequirements(const char *text, nkentseu::NkVector<NkString> &out) {
 				out.Clear();
-				const char *l = texte;
+				const char *l = text;
 				while (l && *l) {
 					const char *p = l;
 					while (*p == ' ' || *p == '\t')
 						++p;
-					const char *contenu = nullptr;
+					const char *content = nullptr;
 					if (*p == '-' || *p == '*') {
-						contenu = p + 1;
+						content = p + 1;
 					} else if (*p >= '0' && *p <= '9') {
 						const char *q = p;
 						while (*q >= '0' && *q <= '9')
 							++q;
 						if (*q == '.' || *q == ')')
-							contenu = q + 1;
+							content = q + 1;
 					}
-					if (contenu) {
-						while (*contenu == ' ' || *contenu == '\t')
-							++contenu;
-						const char *fin = contenu;
-						while (*fin && *fin != '\n' && *fin != '\r')
-							++fin;
-						if (fin > contenu) {
+					if (content) {
+						while (*content == ' ' || *content == '\t')
+							++content;
+						const char *end = content;
+						while (*end && *end != '\n' && *end != '\r')
+							++end;
+						if (end > content) {
 							NkString e;
-							e.Append(contenu, (NkString::SizeType)(fin - contenu));
+							e.Append(content, (NkString::SizeType)(end - content));
 							out.PushBack(e);
 						}
 					}
@@ -402,85 +402,85 @@ namespace nkentseu::converse {
 			 * @brief Écrit la spécification au format « nkuispec 1 » (exigences et tours échappés sur une ligne).
 			 * @param out reçoit le texte du fichier (son contenu précédent est remplacé).
 			 */
-			void Ecrire(NkString &out) const {
+			void Write(NkString &out) const {
 				out = NkString("nkuispec 1\n");
 				out.Append("nom = ");
-				out.Append(nom);
+				out.Append(name);
 				out.Append("\ntitre = ");
-				out.Append(titre);
+				out.Append(title);
 				out.Append('\n');
-				for (nkentseu::uint32 i = 0; i < (nkentseu::uint32)exigences.Size(); ++i) {
+				for (nkentseu::uint32 i = 0; i < (nkentseu::uint32)requirements.Size(); ++i) {
 					out.Append("exigence = ");
-					NkEchapper(exigences[i], out);
+					NkEscape(requirements[i], out);
 					out.Append('\n');
 				}
-				for (nkentseu::uint32 i = 0; i < (nkentseu::uint32)tours.Size(); ++i) {
+				for (nkentseu::uint32 i = 0; i < (nkentseu::uint32)turns.Size(); ++i) {
 					out.Append("tour ");
-					out.Append(NkQuiNom(tours[i].qui));
+					out.Append(NkSpeakerName(turns[i].speaker));
 					out.Append(" = ");
-					NkEchapper(tours[i].texte, out);
+					NkEscape(turns[i].text, out);
 					out.Append('\n');
 				}
 			}
 
 			/**
 			 * @brief Relit un texte au format « nkuispec 1 » ; la spécification est d'abord remise à vide.
-			 * @param texte le texte du fichier.
+			 * @param text le texte du fichier.
 			 * @return true si l'en-tête « nkuispec 1 » a été trouvé ; false pour un autre fichier ou un texte nul.
 			 */
-			bool Lire(const char *texte) {
+			bool Read(const char *text) {
 				*this = NkSpecification();
-				if (!texte)
+				if (!text)
 					return false;
-				const char *l = texte;
-				bool enTete = false;
+				const char *l = text;
+				bool inHeader = false;
 				while (*l) {
-					const char *fin = l;
-					while (*fin && *fin != '\n' && *fin != '\r')
-						++fin;
-					NkString ligne;
-					ligne.Append(l, (NkString::SizeType)(fin - l));
-					const char *s = ligne.Data() ? ligne.Data() : "";
-					if (!enTete) {
-						if (!Commence(s, "nkuispec"))
+					const char *end = l;
+					while (*end && *end != '\n' && *end != '\r')
+						++end;
+					NkString line;
+					line.Append(l, (NkString::SizeType)(end - l));
+					const char *s = line.Data() ? line.Data() : "";
+					if (!inHeader) {
+						if (!StartsWith(s, "nkuispec"))
 							return false; // pas notre fichier : on ne devine pas
-						enTete = true;
-					} else if (Commence(s, "nom = ")) {
-						nom = NkString(s + 6);
-					} else if (Commence(s, "titre = ")) {
-						titre = NkString(s + 8);
-					} else if (Commence(s, "exigence = ")) {
+						inHeader = true;
+					} else if (StartsWith(s, "nom = ")) {
+						name = NkString(s + 6);
+					} else if (StartsWith(s, "titre = ")) {
+						title = NkString(s + 8);
+					} else if (StartsWith(s, "exigence = ")) {
 						NkString e;
-						NkDesechapper(s + 11, e);
-						exigences.PushBack(e);
-					} else if (Commence(s, "tour moi = ") || Commence(s, "tour ia = ")) {
-						NkConverseTour t;
-						const bool moi = s[5] == 'm';
-						t.qui = moi ? NkQui::Moi : NkQui::IA;
-						NkDesechapper(s + (moi ? 11 : 10), t.texte);
-						tours.PushBack(t);
+						NkUnescape(s + 11, e);
+						requirements.PushBack(e);
+					} else if (StartsWith(s, "tour moi = ") || StartsWith(s, "tour ia = ")) {
+						NkConverseTurn t;
+						const bool me = s[5] == 'm';
+						t.speaker = me ? NkSpeaker::NK_Speaker_Me : NkSpeaker::NK_Speaker_AI;
+						NkUnescape(s + (me ? 11 : 10), t.text);
+						turns.PushBack(t);
 					}
-					l = fin;
+					l = end;
 					while (*l == '\n' || *l == '\r')
 						++l;
 				}
-				return enTete;
+				return inHeader;
 			}
 
 			/**
 			 * @brief Le texte envoyé au générateur : le titre et la liste des exigences, sans la transcription.
 			 * @param out reçoit le texte ; vide si la spécification est vide.
 			 */
-			void PourLeGenerateur(NkString &out) const {
+			void ForGenerator(NkString &out) const {
 				out = NkString("");
-				if (Vide())
+				if (IsEmpty())
 					return;
 				out.Append("Specification « ");
-				out.Append(titre.Length() > 0 ? titre : nom);
+				out.Append(title.Length() > 0 ? title : name);
 				out.Append(" » — l'interface doit respecter :\n");
-				for (nkentseu::uint32 i = 0; i < (nkentseu::uint32)exigences.Size(); ++i) {
+				for (nkentseu::uint32 i = 0; i < (nkentseu::uint32)requirements.Size(); ++i) {
 					out.Append("- ");
-					out.Append(exigences[i]);
+					out.Append(requirements[i]);
 					out.Append('\n');
 				}
 			}
@@ -488,14 +488,14 @@ namespace nkentseu::converse {
 			/**
 			 * @brief Dit si une chaîne commence par un préfixe.
 			 * @param s la chaîne (peut être nulle).
-			 * @param prefixe le préfixe (peut être nul).
+			 * @param prefix le préfixe (peut être nul).
 			 * @return true si s commence par prefixe ; false si l'un des deux est nul.
 			 */
-			static bool Commence(const char *s, const char *prefixe) {
-				if (!s || !prefixe)
+			static bool StartsWith(const char *s, const char *prefix) {
+				if (!s || !prefix)
 					return false;
-				while (*prefixe)
-					if (*s++ != *prefixe++)
+				while (*prefix)
+					if (*s++ != *prefix++)
 						return false;
 				return true;
 			}

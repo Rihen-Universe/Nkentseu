@@ -11,8 +11,8 @@
 // d'un abonnement : aucun jeton de session n'est recueilli, gardé ni relayé ici.
 //
 // LE CHEMIN :
-//   - l'utilisateur lance « ant auth login » lui-même, ou sur SON clic (NkAntConnexion) : « ant » ouvre le navigateur, il valide ;
-//   - l'application demande, à chaque envoi, un jeton court : « ant auth print-credentials --access-token » (NkAntJeton ;
+//   - l'utilisateur lance « ant auth login » lui-même, ou sur SON clic (NkAntConnection) : « ant » ouvre le navigateur, il valide ;
+//   - l'application demande, à chaque envoi, un jeton court : « ant auth print-credentials --access-token » (NkAntToken ;
 //     « ant » le rafraîchit lui-même s'il le faut) et l'envoie en « Authorization: Bearer » (jamais en « x-api-key ») ;
 //   - le jeton passe par un TUYAU (le lanceur posé par l'application : NKEditorKit/Services/NkProcessusAvecEntree, sans
 //     fenêtre) : jamais par un fichier, jamais dans un journal ; qui le reçoit l'efface (octets à zéro) après usage.
@@ -29,7 +29,7 @@
  * @ingroup ConverseModule
  */
 
-#include "NKConverse/NkConverseMcp.h" // NkConverseLanceurApp : le lanceur posé par l'application
+#include "NKConverse/NkConverseMcp.h" // NkConverseAppLauncher : le lanceur posé par l'application
 #include "NKCore/NkAtomic.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKPlatform/NkEnv.h"
@@ -44,7 +44,7 @@ namespace nkentseu::converse {
 		 * @brief Efface un secret de la mémoire : les octets d'abord (mis à zéro), la longueur ensuite.
 		 * @param s la chaîne à effacer.
 		 */
-		inline void Effacer(NkString &s) {
+		inline void Clear(NkString &s) {
 			char *d = const_cast<char *>(s.CStr());
 			for (usize i = 0; i < s.Length(); ++i)
 				d[i] = 0;
@@ -55,7 +55,7 @@ namespace nkentseu::converse {
 		 * @param c le caractère.
 		 * @return true pour un blanc.
 		 */
-		inline bool Blanc(char c) {
+		inline bool IsBlank(char c) {
 			return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 		}
 		/**
@@ -63,9 +63,9 @@ namespace nkentseu::converse {
 		 * @param s le texte.
 		 * @return la ligne.
 		 */
-		inline NkString PremiereLigne(const NkString &s) {
+		inline NkString FirstLine(const NkString &s) {
 			usize a = 0;
-			while (a < s.Length() && Blanc(s.CStr()[a]))
+			while (a < s.Length() && IsBlank(s.CStr()[a]))
 				++a;
 			usize b = a;
 			while (b < s.Length() && s.CStr()[b] != '\n' && s.CStr()[b] != '\r')
@@ -78,7 +78,7 @@ namespace nkentseu::converse {
 		 * @param s le texte à tester.
 		 * @return true s'il ressemble à un jeton.
 		 */
-		inline bool CommeUnJeton(const NkString &s) {
+		inline bool LooksLikeToken(const NkString &s) {
 			if (s.Length() < 16u)
 				return false;
 			for (usize i = 0; i < s.Length(); ++i) {
@@ -90,11 +90,11 @@ namespace nkentseu::converse {
 		}
 		/**
 		 * @brief La première ligne d'une sortie si elle peut s'afficher : jamais une ligne qui ressemble à un jeton.
-		 * @param sortie la sortie de l'outil.
+		 * @param output la sortie de l'outil.
 		 * @return la ligne si elle contient un espace (un message), sinon une chaîne vide.
 		 */
-		inline NkString Montrable(const NkString &sortie) {
-			const NkString l = PremiereLigne(sortie);
+		inline NkString Showable(const NkString &output) {
+			const NkString l = FirstLine(output);
 			return l.Contains(" ") ? l : NkString();
 		}
 		/**
@@ -109,31 +109,31 @@ namespace nkentseu::converse {
 		/**
 		 * @brief Trouve la commande « ant » : NK_ANT d'abord, sinon le PATH.
 		 * @param cmd reçoit le chemin de l'outil, entre guillemets.
-		 * @param etat en cas d'échec, reçoit 2 (introuvable) ou 3 (un autre outil porte ce nom).
-		 * @param pourquoi en cas d'échec, la raison.
+		 * @param state en cas d'échec, reçoit 2 (introuvable) ou 3 (un autre outil porte ce nom).
+		 * @param why en cas d'échec, la raison.
 		 * @return true si l'outil est trouvé.
 		 */
-		inline bool Resoudre(NkString &cmd, uint8 &etat, NkString &pourquoi) {
-			const char *faux = env::GetEnvVar("NK_ANT");
-			if (faux != nullptr && faux[0] != 0) {
-				if (!NkFile::Exists(faux)) {
-					etat = 2u;
-					pourquoi = NkString("NK_ANT ne désigne aucun fichier : ") + faux;
+		inline bool Resolve(NkString &cmd, uint8 &state, NkString &why) {
+			const char *fake = env::GetEnvVar("NK_ANT");
+			if (fake != nullptr && fake[0] != 0) {
+				if (!NkFile::Exists(fake)) {
+					state = 2u;
+					why = NkString("NK_ANT ne désigne aucun fichier : ") + fake;
 					return false;
 				}
-				cmd = NkString("\"") + faux + "\"";
+				cmd = NkString("\"") + fake + "\"";
 				return true;
 			}
 			const char *path = env::GetEnvVar("PATH");
 			const NkString p(path ? path : "");
 #if defined(_WIN32)
 			const char sep = ';';
-			const char *noms[3] = {"ant.exe", "ant.bat", "ant.cmd"};
-			const int32 nNoms = 3;
+			const char *names[3] = {"ant.exe", "ant.bat", "ant.cmd"};
+			const int32 nNames = 3;
 #else
 			const char sep = ':';
-			const char *noms[1] = {"ant"};
-			const int32 nNoms = 1;
+			const char *names[1] = {"ant"};
+			const int32 nNames = 1;
 #endif
 			bool apache = false;
 			usize a = 0;
@@ -147,8 +147,8 @@ namespace nkentseu::converse {
 					d = d.SubStr(1, d.Length() - 2);
 				if (d.Empty())
 					continue;
-				for (int32 k = 0; k < nNoms; ++k) {
-					const NkString c = d + "/" + noms[k];
+				for (int32 k = 0; k < nNames; ++k) {
+					const NkString c = d + "/" + names[k];
 					if (!NkFile::Exists(c.CStr()))
 						continue;
 					if (k == 0) {
@@ -158,26 +158,26 @@ namespace nkentseu::converse {
 					apache = true; // un script « ant » sous Windows : l'outil Java, jamais lancé
 				}
 			}
-			etat = apache ? 3u : 2u;
-			pourquoi = apache ? NkString("seul Apache Ant (« ant.bat ») est dans le PATH") : NkString("« ant » est introuvable dans le PATH");
+			state = apache ? 3u : 2u;
+			why = apache ? NkString("seul Apache Ant (« ant.bat ») est dans le PATH") : NkString("« ant » est introuvable dans le PATH");
 			return false;
 		}
 
 		/**
 		 * @brief L'état de « ant auth login » lancé sur un clic : 0 en cours, 1 fini, 2 échec, 3 rien.
 		 */
-		struct Connexion {
-				NkAtomicInt32 etat{3};
-				threading::NkMutex verrou;
-				NkString commande, message;
-				threading::NkThread *fil = nullptr;
+		struct Connection {
+				NkAtomicInt32 state{3};
+				threading::NkMutex lock;
+				NkString command, message;
+				threading::NkThread *thread = nullptr;
 		};
 		/**
 		 * @brief L'état unique de la connexion en cours par « ant auth login ».
 		 * @return une référence vers l'instance unique.
 		 */
-		inline Connexion &C() {
-			static Connexion c;
+		inline Connection &C() {
+			static Connection c;
 			return c;
 		}
 	} // namespace antdetail
@@ -185,113 +185,113 @@ namespace nkentseu::converse {
 	/**
 	 * @brief Demande à « ant » un jeton court de la console Anthropic (service NkAiConnexionServices::antJeton du
 	 *        kit).
-	 * @param jeton vidé, puis reçoit le jeton quand tout va bien ; l'appelant l'efface dès qu'il a servi.
-	 * @param pourquoi en cas d'échec, la raison.
+	 * @param token vidé, puis reçoit le jeton quand tout va bien ; l'appelant l'efface dès qu'il a servi.
+	 * @param why en cas d'échec, la raison.
 	 * @return 0 prêt, 1 pas connecté (ou plus connecté), 2 « ant » introuvable, 3 un autre outil porte ce nom, 4
 	 *         aucun lanceur.
 	 * @note Le jeton ne passe par aucun fichier.
 	 */
-	inline uint8 NkAntJeton(NkString &jeton, NkString &pourquoi) {
-		antdetail::Effacer(jeton);
+	inline uint8 NkAntToken(NkString &token, NkString &why) {
+		antdetail::Clear(token);
 		NkString cmd;
-		uint8 etat = 2u;
-		if (!antdetail::Resoudre(cmd, etat, pourquoi))
-			return etat;
-		NkLanceurEntree f = NkConverseLanceurApp();
+		uint8 state = 2u;
+		if (!antdetail::Resolve(cmd, state, why))
+			return state;
+		NkLauncherEntry f = NkConverseAppLauncher();
 		if (!f) {
-			pourquoi = "cette application ne sait pas lancer un outil (aucun lanceur posé)";
+			why = "cette application ne sait pas lancer un outil (aucun lanceur posé)";
 			return 4u;
 		}
-		NkString sortie;
+		NkString output;
 		int32 code = -1;
-		if (!f(cmd + " auth print-credentials --access-token", "", 0u, sortie, code)) {
-			pourquoi = "« ant » n'a pas pu être lancé";
+		if (!f(cmd + " auth print-credentials --access-token", "", 0u, output, code)) {
+			why = "« ant » n'a pas pu être lancé";
 			return 2u;
 		}
-		NkString t = sortie;
-		while (!t.Empty() && antdetail::Blanc(t.CStr()[t.Length() - 1]))
+		NkString t = output;
+		while (!t.Empty() && antdetail::IsBlank(t.CStr()[t.Length() - 1]))
 			t.PopBack();
 		usize a = 0;
-		while (a < t.Length() && antdetail::Blanc(t.CStr()[a]))
+		while (a < t.Length() && antdetail::IsBlank(t.CStr()[a]))
 			++a;
 		NkString s = t.SubStr(a);
-		antdetail::Effacer(t);
+		antdetail::Clear(t);
 		uint8 r = 1u;
 		if (antdetail::ApacheAnt(s)) {
 			r = 3u;
-			pourquoi = "ce « ant » est Apache Ant, l'outil Java du même nom";
+			why = "ce « ant » est Apache Ant, l'outil Java du même nom";
 		} else if (code == 9009 || code == 127) {
 			r = 2u;
-			pourquoi = "« ant » est introuvable";
-		} else if (code == 0 && antdetail::CommeUnJeton(s)) {
-			jeton = s;
+			why = "« ant » est introuvable";
+		} else if (code == 0 && antdetail::LooksLikeToken(s)) {
+			token = s;
 			r = 0u;
 		} else {
-			const NkString m = antdetail::Montrable(s);
-			pourquoi = m.Empty() ? NkString::Format("« ant » n'a rendu aucun jeton (code %d)", code) : m;
+			const NkString m = antdetail::Showable(s);
+			why = m.Empty() ? NkString::Format("« ant » n'a rendu aucun jeton (code %d)", code) : m;
 		}
-		antdetail::Effacer(s);
-		antdetail::Effacer(sortie);
+		antdetail::Clear(s);
+		antdetail::Clear(output);
 		return r;
 	}
 
 	/**
 	 * @brief Lance « ant auth login » sans l'attendre, après un clic de l'utilisateur (service antConnexion du kit).
 	 * « ant » ouvre le navigateur et l'utilisateur valide ; une seule connexion à la fois.
-	 * @param pourquoi en cas d'échec, la raison.
+	 * @param why en cas d'échec, la raison.
 	 * @return true si la connexion est partie ou déjà en cours ; false si elle ne part pas.
 	 */
-	inline bool NkAntConnexion(NkString &pourquoi) {
-		antdetail::Connexion &c = antdetail::C();
-		if (c.etat.Load() == 0)
+	inline bool NkAntConnection(NkString &why) {
+		antdetail::Connection &c = antdetail::C();
+		if (c.state.Load() == 0)
 			return true; // déjà en cours : la même page attend
 		NkString cmd;
-		uint8 etat = 2u;
-		if (!antdetail::Resoudre(cmd, etat, pourquoi))
+		uint8 state = 2u;
+		if (!antdetail::Resolve(cmd, state, why))
 			return false;
-		if (!NkConverseLanceurApp()) {
-			pourquoi = "cette application ne sait pas lancer un outil (aucun lanceur posé)";
+		if (!NkConverseAppLauncher()) {
+			why = "cette application ne sait pas lancer un outil (aucun lanceur posé)";
 			return false;
 		}
-		if (c.fil != nullptr) { // la tentative d'avant est finie (son état n'est plus 0)
-			c.fil->Join();
-			delete c.fil;
-			c.fil = nullptr;
+		if (c.thread != nullptr) { // la tentative d'avant est finie (son état n'est plus 0)
+			c.thread->Join();
+			delete c.thread;
+			c.thread = nullptr;
 		}
-		c.commande = cmd + " auth login";
-		c.etat.Store(0);
-		c.fil = new threading::NkThread([](void *) {
-			antdetail::Connexion &k = antdetail::C();
-			NkString sortie;
+		c.command = cmd + " auth login";
+		c.state.Store(0);
+		c.thread = new threading::NkThread([](void *) {
+			antdetail::Connection &k = antdetail::C();
+			NkString output;
 			int32 code = -1;
-			NkLanceurEntree f = NkConverseLanceurApp();
-			const bool parti = f != nullptr && f(k.commande, "", 0u, sortie, code);
+			NkLauncherEntry f = NkConverseAppLauncher();
+			const bool gone = f != nullptr && f(k.command, "", 0u, output, code);
 			{
-				threading::NkLockGuard g(k.verrou);
-				k.message = !parti ? NkString("« ant » n'a pas pu être lancé")
-								   : (code == 0 ? NkString() : (antdetail::Montrable(sortie).Empty() ? NkString::Format("code %d", code)
-																									  : antdetail::Montrable(sortie)));
+				threading::NkLockGuard g(k.lock);
+				k.message = !gone ? NkString("« ant » n'a pas pu être lancé")
+								   : (code == 0 ? NkString() : (antdetail::Showable(output).Empty() ? NkString::Format("code %d", code)
+																									  : antdetail::Showable(output)));
 			}
-			antdetail::Effacer(sortie);
-			k.etat.Store(parti && code == 0 ? 1 : 2);
+			antdetail::Clear(output);
+			k.state.Store(gone && code == 0 ? 1 : 2);
 		});
 		return true;
 	}
 
 	/**
-	 * @brief Où en est la connexion lancée par NkAntConnexion (service antConnexionSonder du kit).
-	 * @param pourquoi reçoit le message de fin quand la connexion vient de finir ou d'échouer.
+	 * @brief Où en est la connexion lancée par NkAntConnection (service antConnexionSonder du kit).
+	 * @param why reçoit le message de fin quand la connexion vient de finir ou d'échouer.
 	 * @return 0 en cours, 1 finie, 2 échec, 3 rien en cours. Une fin n'est rendue qu'une fois.
 	 */
-	inline uint8 NkAntConnexionSonder(NkString &pourquoi) {
-		antdetail::Connexion &c = antdetail::C();
-		const int32 s = c.etat.Load();
+	inline uint8 NkAntProbeConnection(NkString &why) {
+		antdetail::Connection &c = antdetail::C();
+		const int32 s = c.state.Load();
 		if (s == 1 || s == 2) {
 			{
-				threading::NkLockGuard g(c.verrou);
-				pourquoi = c.message;
+				threading::NkLockGuard g(c.lock);
+				why = c.message;
 			}
-			c.etat.Store(3);
+			c.state.Store(3);
 			return static_cast<uint8>(s);
 		}
 		return s == 0 ? 0u : 3u;
