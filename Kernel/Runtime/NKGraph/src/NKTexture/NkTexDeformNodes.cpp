@@ -71,7 +71,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			/// Combien de lectures pour `longueur` : une tous les deux points, 256 au plus (a 64, un export en 2048 faisait des
+			/// Combien de lectures pour `length` : une tous les deux points, 256 au plus (a 64, un export en 2048 faisait des
 			/// pointilles dans les coulures).
 			inline int32 Step(float32 length, int32 T) {
 				const int32 n = (int32)(Absolute(length) * (float32)T * 0.5f) + 1;

@@ -8,7 +8,7 @@
 // et ce qu'un noeud voit de ses entrees et de ses reglages. Deplace de NkTexGraph.cpp, sans y changer un calcul.
 //
 // AJOUTER UN NOEUD : une ligne de catalogue ET son calcul, dans le fichier de sa famille (NkTex*Nodes.cpp). Le champ
-// `calcul` de sa nature suffit : l'ecran, les commandes, l'assistant et le banc lisent le meme catalogue.
+// `calc` de sa nature suffit : l'ecran, les commandes, l'assistant et le banc lisent le meme catalogue.
 //   - tout se replie sur le carre unite : une coordonnee passe par Frac, une case par Mod ;
 //   - les longueurs sont des fractions de tuile, jamais des pixels ;
 //   - une boucle sur les pixels passe par ForEachPixel (elle respecte une image branchee sur un reglage) ; une passe
@@ -22,9 +22,10 @@ namespace nkentseu {
 	namespace textures {
 
 		/**
-		 * @brief Les familles de noeuds, dans l'ordre du catalogue (chacune dans son fichier).
+		 * @brief La famille des formes du catalogue (NkTexShapeNodes.cpp). Les familles qui suivent sont dans
+		 * l'ordre du catalogue, chacune dans son fichier.
 		 * @param n Recoit le nombre de types de la famille.
-		 * @return Le tableau des types de la famille des formes (NkTexShapeNodes.cpp).
+		 * @return Le tableau des types de la famille.
 		 */
 		const NkTexKind *NkTexShapeNodes(uint32 &n);
 		/**
@@ -166,7 +167,7 @@ namespace nkentseu {
 				return h ^ (h >> 16);
 			}
 			/**
-			 * @brief Un hasard reproductible dans [0, 1) pour une case de grille (24 bits de Hache).
+			 * @brief Un hasard reproductible dans [0, 1) pour une case de grille (24 bits de Hash).
 			 * @param x La colonne de la case.
 			 * @param y Sa ligne.
 			 * @param g La graine.
@@ -176,7 +177,7 @@ namespace nkentseu {
 				return (float32)(Hash(x, y, g) & 0xFFFFFFu) / 16777216.f;
 			}
 			/**
-			 * @brief Un bruit de valeurs, de 0 a 1 : un hasard par coin de grille, interpole par Lisse ; replie sur la tuile.
+			 * @brief Un bruit de valeurs, de 0 a 1 : un hasard par coin de grille, interpole par Smooth ; replie sur la tuile.
 			 * @param u La position horizontale, en fraction de tuile.
 			 * @param v La position verticale, en fraction de tuile.
 			 * @param px Le nombre de cases sur la largeur.
@@ -192,7 +193,7 @@ namespace nkentseu {
 				return Blend(Blend(Random(a, c, g), Random(b, c, g), fx), Blend(Random(a, d, g), Random(b, d, g), fx), fy);
 			}
 			/**
-			 * @brief Des octaves de Valeur sommees (chacune deux fois plus fine et deux fois plus faible), ramenees a 0..1.
+			 * @brief Des octaves de ValueNoise sommees (chacune deux fois plus fine et deux fois plus faible), ramenees a 0..1.
 			 * @param u La position horizontale, en fraction de tuile.
 			 * @param v La position verticale, en fraction de tuile.
 			 * @param px Le nombre de cases de la premiere octave, sur la largeur.
@@ -213,7 +214,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Un bruit de PENTES, de -1 a 1 : chaque coin de la grille tire une direction, pas une valeur. Ses bosses ne
-			 * s'alignent pas sur la grille (Valeur fait des carres des qu'on en suit les cretes).
+			 * s'alignent pas sur la grille (ValueNoise fait des carres des qu'on en suit les cretes).
 			 * @param u La position horizontale, en fraction de tuile.
 			 * @param v La position verticale, en fraction de tuile.
 			 * @param px Le nombre de cases sur la largeur.
@@ -403,7 +404,7 @@ namespace nkentseu {
 			/**
 			 * @brief Remplit une image `size` x `size` : `f(x, y, u, v, p)` est appele au centre de chaque pixel
 			 * ((u, v) en fraction de tuile) et ecrit ses canaux dans `p`. Avec des poids poses, seuls les pixels de poids non nul
-			 * sont calcules. Les lignes se partagent entre les coeurs (Lignes).
+			 * sont calcules. Les lignes se partagent entre les coeurs (ParallelRows).
 			 * @param o L'image a remplir ; elle est creee a la taille voulue.
 			 * @param size Le cote, en pixels.
 			 * @param channels Le nombre de canaux (1 ou 3).

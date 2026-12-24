@@ -54,7 +54,7 @@ namespace nkentseu {
 				return sky + 2.6f * fx * fy * Sat(d.z * 2.f + 0.6f) / (1.f + 3.f * rough * rough);
 			}
 			/// Ajoute a `s` la lumiere d'un point de matiere : `n` sa normale, `t` sa tangente, `b` l'autre, vers le bas.
-			/// La ou la matiere est trouee (l'opacite), on voit `fond`.
+			/// La ou la matiere est trouee (l'opacite), on voit `background`.
 			void Shade(const NkTexMaps &c, float32 u, float32 v, V3 t, V3 b, V3 n, float32 background, float32 *s, V3 eye = {0.f, 0.f, 1.f}) {
 				const V3 lamp = N({-0.55f, 0.65f, 0.60f});
 				float32 a[3], nm[3], o[3], op[3] = {1.f, 1.f, 1.f};

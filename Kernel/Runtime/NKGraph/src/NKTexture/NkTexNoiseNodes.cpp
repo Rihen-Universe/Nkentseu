@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------------
 // LES NOEUDS « BRUITS » (16/12/2026) : ce que la nature dessine au hasard (cretes, cristaux, craquelures, fibres, vagues,
 // veines, labyrinthes, grain, eclaboussures, strates). Regles du fichier : voir NkTexInterne.h.
-// Une onde se raccorde quand elle fait un nombre ENTIER de tours sur la tuile, dans les deux sens : `Ondes` y veille.
+// Une onde se raccorde quand elle fait un nombre ENTIER de tours sur la tuile, dans les deux sens : `Waves` y veille.
 
 #include "NKTexture/NkTexInterne.h"
 
@@ -155,7 +155,7 @@ namespace nkentseu {
 			struct Wave {
 					float32 a, b, phase, weight;
 			};
-			/// `n` ondes de longueur voisine : `echelle` tours sur la tuile, autour de `direction`, ecartees de `eventail`.
+			/// `n` ondes de longueur voisine : `scale` tours sur la tuile, autour de `direction`, ecartees de `fan`.
 			float32 Waves(Wave *w, int32 n, float32 scale, float32 direction, float32 fan, float32 spread, uint32 g) {
 				float32 squares = 0.f;
 				for (int32 k = 0; k < n; ++k) {

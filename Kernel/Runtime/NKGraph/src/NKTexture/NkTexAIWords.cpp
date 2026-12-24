@@ -17,7 +17,7 @@ namespace nkentseu {
 			bool Equals(const NkString &a, const char *b) {
 				return a == NkString(b);
 			}
-			/// `mot` est-il l'un des mots de « a|b|c » ?
+			/// `word` est-il l'un des mots de « a|b|c » ?
 			bool In(const NkString &word, const char *list) {
 				const char *p = list;
 				while (*p) {

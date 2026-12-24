@@ -54,7 +54,7 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexStep {
-				NkString tool; ///< vide : une phrase du modele, dans `ligne`
+				NkString tool; ///< vide : une phrase du modele, dans `line`
 				NkString line; ///< « Couche « mousse » posée »
 				NkString arguments, result; ///< les arguments de l'appel, et ce qui est revenu au modele
 				bool refusal = false, change = false; ///< l'appel a ete refuse ; la matiere a change

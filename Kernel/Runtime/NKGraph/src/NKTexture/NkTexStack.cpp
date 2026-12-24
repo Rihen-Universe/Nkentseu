@@ -42,7 +42,7 @@ namespace nkentseu {
 					o.Append(((*p >= 'a' && *p <= 'z') || (*p >= '0' && *p <= '9')) ? *p : '_');
 				return o;
 			}
-			/// Le rang de `mot` dans « a|b|c » ; -1 : il n'y est pas.
+			/// Le rang de `word` dans « a|b|c » ; -1 : il n'y est pas.
 			int32 RankList(const char *list, const char *word) {
 				NkString one;
 				int32 i = 0;
@@ -554,7 +554,7 @@ namespace nkentseu {
 				void Group(NkNodeId id, const NkString &title) {
 					g.SetProp(id, NK_TP_GROUP, graph::NkValueText(g.FindType(NK_TT_TEXT), title.CStr()));
 				}
-				/// Groupe sous `titre` tout ce qui est né depuis le nœud de rang `avant`.
+				/// Groupe sous `title` tout ce qui est né depuis le nœud de rang `before`.
 				void GroupNes(uint32 before, const NkString &title) {
 					for (uint32 i = before; i < g.RawNodeCount(); ++i)
 						if (g.RawNodeAt(i) && g.RawNodeAt(i)->alive)
@@ -839,7 +839,7 @@ namespace nkentseu {
 						Not(i ? ", " : " Calques : ", c[i].name.CStr());
 					return Not(c.Empty() ? " La pile est vide : « pile ajouter couleur \"Nom\" couleur=#rrggbb »." : ".");
 				}
-				/// Les rangs `qui` passent juste au-dessus du rang `ou` (-1 : tout en bas).
+				/// Les rangs `who` passent juste au-dessus du rang `orElse` (-1 : tout en bas).
 				void Move(const NkVector<usize> &who, int32 orElse) {
 					NkVector<NkTexLayer> n;
 					auto Place = [&]() {

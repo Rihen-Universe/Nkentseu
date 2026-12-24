@@ -560,7 +560,7 @@ namespace nkentseu {
 				}
 				return o;
 			}
-			/// La valeur de `cle=` dans une ligne, ou rien.
+			/// La valeur de `key=` dans une ligne, ou rien.
 			NkString ValueOf(const char *line, const char *key) {
 				NkString v;
 				if (const char *s = Search(line, key))

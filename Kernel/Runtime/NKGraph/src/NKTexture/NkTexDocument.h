@@ -11,7 +11,7 @@
 //  Rodolf (15/12) : « nos models d'ia devrons pouvoir la piloter, ajouter, retirer,
 //  modifier, corriger, bref la totale. »
 //
-//  UNE SEULE PORTE : `Executer(ligne)`. Un geste de l'interface, une ligne tapee et
+//  UNE SEULE PORTE : `Execute(line)`. Un geste de l'interface, une ligne tapee et
 //  une reponse d'IA passent par elle ; rien d'autre ne modifie le graphe. Une
 //  commande refusee ne change RIEN et dit pourquoi, et ce qui est permis.
 //

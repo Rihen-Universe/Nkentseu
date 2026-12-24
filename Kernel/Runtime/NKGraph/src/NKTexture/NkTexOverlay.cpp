@@ -148,7 +148,7 @@ namespace nkentseu {
 		}
 
 		namespace {
-			/// 1. LE MOTIF, et 2. LA QUANTITE : les noeuds qui donnent le masque d'une couche. `valeur` : la prise qui le porte.
+			/// 1. LE MOTIF, et 2. LA QUANTITE : les noeuds qui donnent le masque d'une couche. `value` : la prise qui le porte.
 			bool LinesPattern(const NkTexDocument &d, const Pattern &mo, float32 e, float32 quantity, int32 seed, const NkString &top, bool topR,
 							 Lines &L, NkString &value, NkString &identity, NkString &rep) {
 				const NkString G = NkTexWriteNumber((float32)seed), G1 = NkTexWriteNumber((float32)seed + 1.f);

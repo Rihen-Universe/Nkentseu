@@ -147,19 +147,19 @@ namespace nkentseu {
 				/**
 				 * @brief Le rang d'une entree, par son nom.
 				 * @param name Le nom de l'entree.
-				 * @return Son rang dans `entrees`, ou -1 si le type n'a pas cette entree.
+				 * @return Son rang dans `inputs`, ou -1 si le type n'a pas cette entree.
 				 */
 				int32 FindInput(const char *name) const;
 				/**
 				 * @brief Le rang d'une sortie, par son nom.
 				 * @param name Le nom de la sortie.
-				 * @return Son rang dans `sorties`, ou -1 si le type n'a pas cette sortie.
+				 * @return Son rang dans `outputs`, ou -1 si le type n'a pas cette sortie.
 				 */
 				int32 FindOutput(const char *name) const;
 				/**
 				 * @brief Le rang d'un reglage, par son nom.
 				 * @param name Le nom du reglage.
-				 * @return Son rang dans `reglages`, ou -1 si le type n'a pas ce reglage.
+				 * @return Son rang dans `settings`, ou -1 si le type n'a pas ce reglage.
 				 */
 				int32 FindSetting(const char *name) const;
 		};

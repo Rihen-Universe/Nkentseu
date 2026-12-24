@@ -84,9 +84,9 @@ namespace nkentseu {
 				int32 rank = 0; ///< sa place dans la pile, lue dans le graphe
 				NkTexLayerCategory category = NkTexLayerCategory::NK_TexLayerCategory_Pattern; ///< ce qu'il pose
 				NkTexLayerChannel channels[NK_TEX_CHANNELS]; ///< ce qu'il fait sur chaque carte
-				/** @brief Ce qu'il pose (l'image de ce noeud ; invalide : la couleur unie `uni`), et son masque. */
+				/** @brief Ce qu'il pose (l'image de ce noeud ; invalide : la couleur unie `plain`), et son masque. */
 				graph::NkNodeId content = graph::NK_NODE_INVALID, mask = graph::NK_NODE_INVALID;
-				float32 plain[3] = {0.5f, 0.5f, 0.5f}; ///< la couleur unie, quand `contenu` est invalide
+				float32 plain[3] = {0.5f, 0.5f, 0.5f}; ///< la couleur unie, quand `content` est invalide
 				/** @brief Le masque tel qu'on l'a demande ; vide : il n'y en a pas, ou il est fait a la main. */
 				NkString pattern;
 				float32 quantity = 0.3f, scale = 0.f; ///< les reglages du masque demande

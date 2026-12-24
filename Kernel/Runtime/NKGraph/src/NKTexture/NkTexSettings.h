@@ -7,7 +7,7 @@
 // LES REGLAGES D'UN NOEUD, VUS PAR QUELQU'UN (16/12/2026). Rodolf : « sur les noeud actuelle je ne vois pas
 // comment modifier leurs proprieter ».
 //   - leur groupe, leur unite, leur nom lisible : des donnees, les memes pour l'ecran et pour l'assistant ;
-//   - LA PRISE D'IMAGE : un nombre peut venir d'une image. Le noir de l'image vaut `noir`, son blanc vaut `blanc`.
+//   - LA PRISE D'IMAGE : un nombre peut venir d'une image. Le noir de l'image vaut `black`, son blanc vaut `white`.
 //     L'entree s'ajoute au noeud APRES ses sorties : le rang des anciennes prises ne bouge pas ;
 //   - LE REGLAGE DE LA MATIERE : un reglage choisi pour se regler sans ouvrir son noeud.
 
@@ -136,7 +136,7 @@ namespace nkentseu {
 		float32 NkTexNodeHeight(const NkTexKind &n);
 
 		/**
-		 * @brief Une prise d'image ouverte sur un reglage : le noir de l'image vaut `noir`, son blanc vaut `blanc`.
+		 * @brief Une prise d'image ouverte sur un reglage : le noir de l'image vaut `black`, son blanc vaut `white`.
 		 * @ingroup NKTexture
 		 */
 		struct NkTexSocketImage {

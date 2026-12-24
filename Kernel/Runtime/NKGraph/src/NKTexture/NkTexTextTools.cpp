@@ -64,7 +64,7 @@ namespace nkentseu {
 				a.arguments = arguments.Empty() ? NkString("{}") : arguments;
 				out.PushBack(a);
 			}
-			/// Un objet JSON est-il un appel ? `sur` : le modele l'a annonce (une balise), un nom inconnu sera donc refuse en le disant.
+			/// Un objet JSON est-il un appel ? `on` : le modele l'a annonce (une balise), un nom inconnu sera donc refuse en le disant.
 			bool CallOfJson(const converse::NkJsonDoc &j, int32 i, bool on, NkVector<NkTexCall> &out) {
 				if (j.EstTableau(i)) {
 					bool one = false;

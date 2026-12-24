@@ -61,7 +61,7 @@ namespace nkentseu {
 		/**
 		 * @brief L'atelier de textures sans son ecran : la matiere ouverte, la toile que le canevas edite,
 		 * l'annulation, le fichier, les couleurs et la demande ecrite a l'IA ; tout finit en commandes sur `doc`.
-		 * @note Chaque methode qui agit ecrit `message` et `refus` (voir Dire).
+		 * @note Chaque methode qui agit ecrit `message` et `refusal` (voir Say).
 		 * @ingroup NKTexture
 		 */
 		class NkTexWorkshop {
@@ -98,7 +98,7 @@ namespace nkentseu {
 				 */
 				bool Apply(const char *command);
 				/**
-				 * @brief Le canevas a change `toile` : son ecart est joue sur le document. Refuse, la toile
+				 * @brief Le canevas a change `canvas` : son ecart est joue sur le document. Refuse, la toile
 				 * redevient celle du document.
 				 * @return true si l'ecart est accepte, ou s'il n'y avait rien a jouer ; false s'il est refuse.
 				 */
@@ -146,7 +146,7 @@ namespace nkentseu {
 				NkVector<NkTexProposal> proposals;
 				/**
 				 * @brief La variante choisie devient la matiere, en un cran.
-				 * @param rank Son rang dans `propositions`.
+				 * @param rank Son rang dans `proposals`.
 				 * @return false si le rang n'existe pas ou si son document ne se relit pas ; true sinon.
 				 */
 				bool TakeProposal(uint32 rank);
@@ -236,9 +236,9 @@ namespace nkentseu {
 
 				/**
 				 * @brief Ce qu'on dit a l'utilisateur, dans la barre.
-				 * @param ok Faux : le message dit un refus (`refus` passe a vrai).
+				 * @param ok Faux : le message dit un refus (`refusal` passe a vrai).
 				 * @param text Le message, recopie dans `message`.
-				 * @return `ok`, pour qu'une methode puisse finir par « return Dire(...) ».
+				 * @return `ok`, pour qu'une methode puisse finir par « return Say(...) ».
 				 */
 				bool Say(bool ok, const NkString &text);
 
@@ -269,7 +269,7 @@ namespace nkentseu {
 				/**
 				 * @brief Deux vues sont egales quand elles montrent la meme carte du meme noeud.
 				 * @param v La vue a comparer.
-				 * @return true si `carte` et `noeud` sont egaux.
+				 * @return true si `map` et `node` sont egaux.
 				 */
 				bool operator==(const NkTexView &v) const {
 					return map == v.map && node == v.node;
@@ -294,7 +294,7 @@ namespace nkentseu {
 		struct NkTexRenderResult {
 				uint32 version = 0;	 ///< celle du document
 				bool sketch = true; ///< le premier jet, petit ; le rendu fin suit
-				NkTexView view;		 ///< ce que `plat` et `repete` montrent
+				NkTexView view;		 ///< ce que `flat` et `repeat` montrent
 				NkTexPixels flat, repeat, object;
 				NkVector<NkTexThumbnail> thumbnails; ///< avec l'esquisse seulement
 				NkTexPixels maps[NK_TEX_CHANNELS]; ///< avec l'esquisse : couleur, rugosite, metal, hauteur, occlusion

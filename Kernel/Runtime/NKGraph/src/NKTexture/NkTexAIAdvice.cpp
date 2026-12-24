@@ -144,7 +144,7 @@ namespace nkentseu {
 				}
 				return NkString();
 			}
-			/// Le premier noeud dont le nom commence par `mot` (sans son pluriel), ou vide.
+			/// Le premier noeud dont le nom commence par `word` (sans son pluriel), ou vide.
 			bool ANode(const NkTexDocument &d, const NkString &word) {
 				NkString m = word;
 				if (m.Length() > 3 && (m[m.Length() - 1] == 's' || m[m.Length() - 1] == 'x'))

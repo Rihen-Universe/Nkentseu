@@ -208,7 +208,7 @@ namespace nkentseu {
 				}
 				return *a == *b;
 			}
-			/// `mot` est-il un des « a|b|c » de `liste` ?
+			/// `word` est-il un des « a|b|c » de `list` ?
 			bool InList(const char *list, const char *word) {
 				if (!list || !word || !*word)
 					return false;

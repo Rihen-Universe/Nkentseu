@@ -32,7 +32,7 @@ namespace nkentseu {
 				const NkString a(s), b(end);
 				return a.Size() >= b.Size() && NkString(s + (a.Size() - b.Size())) == b;
 			}
-			/// Les morceaux « a; b; c » de la propriete `cle` d'un noeud, sans blancs autour.
+			/// Les morceaux « a; b; c » de la propriete `key` d'un noeud, sans blancs autour.
 			void Pieces(const graph::NkNodeGraph &g, NkNodeId n, const char *key, NkVector<NkString> &out) {
 				out.Clear();
 				const NkGraphValue *v = g.FindProp(n, key);
@@ -52,7 +52,7 @@ namespace nkentseu {
 						break;
 				}
 			}
-			/// Le premier mot de `s` ; `reste` : ce qui suit.
+			/// Le premier mot de `s` ; `rest` : ce qui suit.
 			NkString Head(const NkString &s, NkString &rest) {
 				NkString t;
 				const char *c = s.CStr();

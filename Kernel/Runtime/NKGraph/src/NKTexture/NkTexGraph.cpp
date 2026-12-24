@@ -626,7 +626,7 @@ namespace nkentseu {
 				return Mix(h, b.u);
 			}
 
-			/// Le rang de `mot` dans « a|b|c » ; -1 : absent.
+			/// Le rang de `word` dans « a|b|c » ; -1 : absent.
 			int32 RankChoice(const char *list, const char *word) {
 				int32 r = 0;
 				const char *p = list;

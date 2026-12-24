@@ -31,8 +31,8 @@ namespace nkentseu {
 				return d >= 1.f || d <= -1.f ? 0.f : math::NkSqrt(1.f - d * d);
 			}
 
-			/// La case en quinconce la plus proche (hexagone : sy = 0,866 ; losange : sy = 0,5). `bord` : la distance a son
-			/// bord, en largeurs de case ; `milieu` : celle du centre au bord le plus proche.
+			/// La case en quinconce la plus proche (hexagone : sy = 0,866 ; losange : sy = 0,5). `edge` : la distance a son
+			/// bord, en largeurs de case ; `middle` : celle du centre au bord le plus proche.
 			void Staggered(float32 x, float32 y, int32 C, int32 R, float32 sy, float32 &edge, float32 &middle, int32 &ix, int32 &iy) {
 				float32 d1 = 1e9f, cx = 0.f, cy = 0.f;
 				const int32 j0 = Floor(y), i0 = Floor(x);
@@ -187,7 +187,7 @@ namespace nkentseu {
 						s[0] = onde * (0.4f + 0.6f * anneau);
 					else if (category == 2)
 						s[0] = anneau;
-					else // spirale : autant de bras que de branches, `cercles` tours
+					else // spirale : autant de bras que de branches, `circles` tours
 						s[0] = 0.5f + 0.5f * math::NkCos(2.f * kPi * (tour * branches + d * Max(circles, 1.f)));
 					s[0] *= s[1];
 				});

@@ -17,7 +17,7 @@ namespace nkentseu {
 					int32 fromSocket = -1;
 					NkNodeId to = NK_NODE_INVALID;
 					int32 toSocket = -1;
-					int32 socket = -1; ///< index dans `entrees` ou `sorties`
+					int32 socket = -1; ///< index dans `inputs` ou `outputs`
 			};
 
 			// Le rang d'un noeud, pour l'ordre deterministe des prises.
@@ -47,7 +47,7 @@ namespace nkentseu {
 
 		namespace detail {
 
-			// Existe-t-il une chaine d'instances de `depart` jusqu'a `cible` ?
+			// Existe-t-il une chaine d'instances de `start` jusqu'a `target` ?
 			// C'est la question qui distingue la boucle a deux maillons -- A
 			// instancie B, B instancie A -- de la simple auto-instanciation. Un
 			// controle qui ne regarderait que le voisin immediat laisserait
@@ -280,7 +280,7 @@ namespace nkentseu {
 
 			// L'ORDRE, puis la desambiguisation des homonymes DANS cet ordre —
 			// c'est ce qui la rend stable elle aussi (R9, pieges 3 et 4).
-			// ⚠️ Le tri deplace les elements : les index `prise` releves plus haut
+			// ⚠️ Le tri deplace les elements : les index `socket` releves plus haut
 			// deviennent faux. On les rattrape par la CLE (prise source), qui,
 			// elle, ne bouge pas.
 			detail::GroupSortSockets(inputs);
