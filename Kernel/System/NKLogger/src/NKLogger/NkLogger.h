@@ -616,6 +616,11 @@
             // MÉTHODE : Méthodes *f (Tracef, Debugf, etc.)
             // DESCRIPTION : Wrappers typés vers Logf pour convenance d'usage
             // -------------------------------------------------------------------------
+			/**
+			 * @brief Journalise au niveau TRACE un message formaté à la printf (NkPrintf)
+			 * @param format Chaîne de format
+			 * @param args Arguments du format
+			 */
 			template<typename... Args>
 			void Tracef(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_TRACE)) return;
@@ -623,6 +628,7 @@
 				LogInternal(NkLogLevel::NK_TRACE, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
+			/** @brief Journalise au niveau DEBUG un message formaté à la printf ; voir Tracef */
 			template<typename... Args>
 			void Debugf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_DEBUG)) return;
@@ -630,6 +636,7 @@
 				LogInternal(NkLogLevel::NK_DEBUG, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
+			/** @brief Journalise au niveau INFO un message formaté à la printf ; voir Tracef */
 			template<typename... Args>
 			void Infof(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_INFO)) return;
@@ -637,6 +644,7 @@
 				LogInternal(NkLogLevel::NK_INFO, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
+			/** @brief Journalise au niveau WARN un message formaté à la printf ; voir Tracef */
 			template<typename... Args>
 			void Warnf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_WARN)) return;
@@ -644,6 +652,7 @@
 				LogInternal(NkLogLevel::NK_WARN, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
+			/** @brief Journalise au niveau ERROR un message formaté à la printf ; voir Tracef */
 			template<typename... Args>
 			void Errorf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_ERROR)) return;
@@ -651,6 +660,7 @@
 				LogInternal(NkLogLevel::NK_ERROR, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
+			/** @brief Journalise au niveau CRITICAL un message formaté à la printf ; voir Tracef */
 			template<typename... Args>
 			void Criticalf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_CRITICAL)) return;
@@ -658,6 +668,7 @@
 				LogInternal(NkLogLevel::NK_CRITICAL, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
+			/** @brief Journalise au niveau FATAL un message formaté à la printf ; voir Tracef */
 			template<typename... Args>
 			void Fatalf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_FATAL)) return;

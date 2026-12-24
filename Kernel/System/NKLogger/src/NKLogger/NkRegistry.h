@@ -26,6 +26,7 @@ namespace nkentseu {
 	// CLASSE: NkRegistry
 	// DESCRIPTION: Registre global singleton pour la gestion des loggers
 	// -------------------------------------------------------------------------
+	/** @brief Registre global (singleton) des loggers : création, recherche par nom, logger par défaut, niveau et motif globaux */
 	class NKENTSEU_LOGGER_API NkRegistry {
 		public:
 			// ---------------------------------------------------------------------

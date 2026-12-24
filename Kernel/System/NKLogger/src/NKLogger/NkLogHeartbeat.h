@@ -55,6 +55,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Battement de journal : dit QUAND écrire une ligne de vie (au plus une par intervalle), sans jamais rien écrire lui-même
+	 * @note Interrogé depuis la boucle qui tourne déjà (ShouldBeat) ; aucun fil, aucune minuterie. Voir l'en-tête du fichier.
+	 */
 	class NkHeartbeat {
 		public:
 			NkHeartbeat() = default;
@@ -67,9 +71,11 @@ namespace nkentseu {
 				mPrimed = false;
 			}
 
+			/** @brief Intervalle minimal entre deux battements, en millisecondes (0 : éteint) */
 			uint32 GetInterval() const {
 				return mIntervalMs;
 			}
+			/** @brief Vrai si le battement est allumé (intervalle non nul) */
 			bool IsEnabled() const {
 				return mIntervalMs > 0;
 			}

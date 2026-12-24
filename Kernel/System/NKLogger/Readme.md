@@ -9,6 +9,54 @@
 
 ---
 
+## En bref (24/12/2026)
+
+**Rôle.** La journalisation de Nkentseu : le journal global `logger` (`NkLog`), des loggers nommés
+(`NkLogger`, `NkRegistry`), des puits (console, fichier, fichier tournant, fichier par jour, distribution),
+un logger asynchrone, des motifs de mise en forme et le battement `NkHeartbeat` (une ligne de vie par
+intervalle).
+
+**Dépendances.** `NKCore`, `NKPlatform`, `NKContainers`, `NKMemory`, `NKThreading` (déclarées dans
+`NKLogger.jenga`). `NkLogHeartbeat.h` demande en plus `NKTime`. Construction par Jenga depuis la racine ; les
+passages « CMake » plus bas datent d'avant.
+
+**Exemple** (compilé avec les drapeaux du module, lié et exécuté : code 0 ; le journal contient les trois
+lignes attendues et pas la ligne filtrée) :
+
+```cpp
+#include <new>                    // placement new, fourni d'ordinaire par pch/pch.h
+#include "NKLogger/NkLog.h"
+
+int main() {
+    // « logger » est le journal global (NkLog::Instance()), avec fichier, ligne et fonction.
+    logger.Info("Démarrage, version {0}", 3);           // format à la NkFormat
+    logger.Infof("%d fichiers chargés", 12);             // format à la printf
+
+    nkentseu::NkLog::Instance().SetLevel(nkentseu::NkLogLevel::NK_WARN);
+    logger.Info("message ignoré : sous le niveau WARN");
+    logger.Warn("disque presque plein ({0} %)", 93);
+    return 0;
+}
+```
+
+Journal obtenu (`NK_LOG_DOSSIER` choisit le dossier ; les lettres accentuées y sont écrites sans accent) :
+
+```text
+[2026-12-24 06:48:09.954] [INF] [default] [exemple_nklogger.cpp:6 in main] -> Demarrage, version 3
+[2026-12-24 06:48:09.955] [INF] [default] [exemple_nklogger.cpp:7 in main] -> 12 fichiers charges
+[2026-12-24 06:48:09.955] [WRN] [default] [exemple_nklogger.cpp:11 in main] -> disque presque plein (93 %)
+```
+
+**Noms en anglais.** Les aides internes de `NkLog.cpp` s'appellent `NkLogsDirectory`, `NkCurrentLogPath`,
+`NkLevelFromText`, `NkEnvIsTrue`, `NkEnvIsFalse`, `NkAbsolutePath`, `NkStderrIsConsole` ; le champ de
+`NkHeartbeat` lu par `GetLastIntervalMs` est `mLastIntervalMs`. Les variables d'environnement (`NK_LOG_LEVEL`,
+`NK_LOG_CONSOLE`, `NK_LOG_DOSSIER`, `NK_LOG_QUIET`) et les valeurs acceptées (« oui », « non »...) ne changent
+pas. La table complète est `Tools/EnglishNaming/rename_table.tsv`.
+
+**Ce qui reste.** `NkLogger.h` appelle `std::forward` (le reste du module passe par `traits::NkForward`).
+
+---
+
 ## 📋 Table des matières
 
 - [👁️ Vue d'ensemble](#-vue-densemble)
