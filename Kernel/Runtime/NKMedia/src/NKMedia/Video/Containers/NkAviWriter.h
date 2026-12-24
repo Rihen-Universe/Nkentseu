@@ -1,15 +1,16 @@
 // =============================================================================
-// NKMedia/Video/Containers/NkAviWriter.h
-// -----------------------------------------------------------------------------
-// Muxer conteneur AVI (RIFF) — écrit un fichier .avi from-scratch (sans ffmpeg).
-// Accepte des trames vidéo DÉJÀ encodées (données brutes BGR DIB, ou JPEG pour
-// MJPEG, ou autre codec) + le FourCC du codec. Gère l'en-tête RIFF/hdrl/strl, la
-// liste `movi`, l'index `idx1`, et le rapiéçage des tailles à la fermeture.
-//
-// Réf : spec AVI/RIFF (Microsoft) + OpenDML. Zero-STL, nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkAviWriter.h
+ * @brief Écriture d'un fichier AVI (RIFF) à partir d'images déjà encodées, avec un flux audio PCM facultatif.
+ * @ingroup MediaModule
+ * @note Les images arrivent déjà encodées (BGR brut en DIB, JPEG pour MJPEG, ou un autre codec) avec le FourCC de
+ *       leur codec. Le muxer écrit l'en-tête RIFF (hdrl, strl), la liste movi, l'index idx1, et réécrit les tailles à
+ *       la fermeture. Référence : spécification AVI/RIFF (Microsoft) et OpenDML.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -19,40 +20,95 @@
 namespace nkentseu {
 	namespace media {
 
-		// Un « FourCC » = 4 octets ASCII empaquetés en little-endian ('M','J','P','G' → 'GPJM').
+		/**
+		 * @brief Empaquette quatre caractères ASCII en un FourCC, petit-boutiste ('M','J','P','G' donne 'GPJM' en mémoire).
+		 * @param a Premier caractère (octet de poids faible).
+		 * @param b Deuxième caractère.
+		 * @param c Troisième caractère.
+		 * @param d Quatrième caractère (octet de poids fort).
+		 * @return Le FourCC sur 32 bits.
+		 */
 		constexpr uint32 NkFourCC(char a, char b, char c, char d) {
 			return (uint32)(uint8)a | ((uint32)(uint8)b << 8) | ((uint32)(uint8)c << 16) | ((uint32)(uint8)d << 24);
 		}
 
 		// biCompression courants.
 		constexpr uint32 kAviCompressionRGB = 0;						 // BI_RGB (BGR brut, bas-en-haut)
+
+		/**
+		 * @brief Donne la valeur biCompression de MJPEG (le FourCC 'MJPG').
+		 * @return NkFourCC('M', 'J', 'P', 'G').
+		 */
 		inline uint32 NkAviCompressionMJPG() { return NkFourCC('M', 'J', 'P', 'G'); }
 
+		/**
+		 * @brief Écrit un fichier .avi : un flux vidéo d'images déjà encodées, et un flux audio PCM 16 bits facultatif.
+		 * @ingroup MediaModule
+		 * @note Un seul fil à la fois. L'ordre des données dans le fichier est l'ordre des appels.
+		 */
 		struct NkAviWriter {
 			public:
-				// Active un SECOND flux audio PCM 16 bits (WAVE_FORMAT_PCM, chunks '01wb').
-				// À appeler AVANT Open (l'en-tête déclare les deux flux). 0/0 = pas d'audio.
+				/**
+				 * @brief Déclare un second flux, audio PCM 16 bits (WAVE_FORMAT_PCM, blocs '01wb').
+				 * @param sampleRate Fréquence d'échantillonnage, en hertz ; 0 pour aucun audio.
+				 * @param channels Nombre de canaux entrelacés ; 0 pour aucun audio.
+				 * @note À appeler AVANT Open : l'en-tête déclare les flux.
+				 */
 				void SetAudio(int32 sampleRate, int32 channels);
 
-				// Ouvre `path` et écrit l'en-tête. `fourccHandler`/`biCompression` = codec (0 = brut DIB,
-				// 'MJPG' = MJPEG). `bitCount` = bits par pixel (24 pour BGR/MJPEG). fps = num/den.
+				/**
+				 * @brief Ouvre (ou crée) le fichier et écrit l'en-tête AVI.
+				 * @param path Chemin du fichier ; un fichier existant est vidé puis réécrit.
+				 * @param width Largeur des images, en pixels (strictement positive).
+				 * @param height Hauteur des images, en pixels (strictement positive).
+				 * @param fpsNum Numérateur de la cadence (images par seconde = fpsNum / fpsDen).
+				 * @param fpsDen Dénominateur de la cadence (strictement positif).
+				 * @param fourccHandler FourCC du codec du flux vidéo (0 pour du brut DIB, NkAviCompressionMJPG() pour MJPEG).
+				 * @param biCompression Valeur biCompression de l'en-tête d'image (kAviCompressionRGB ou le FourCC du codec).
+				 * @param bitCount Bits par pixel (24 pour du BGR brut ou du MJPEG).
+				 * @return Faux si width, height ou fpsDen n'est pas strictement positif, ou si le fichier ne s'ouvre pas ;
+				 *         vrai sinon.
+				 */
 				bool Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen,
 						  uint32 fourccHandler, uint32 biCompression, int32 bitCount);
 
-				// Écrit une trame déjà encodée (`data`/`size`). `keyframe` = image-clé (toutes le sont en
-				// MJPEG/brut). `chunkId` = '00dc' (compressé) ou '00db' (brut DIB).
+				/**
+				 * @brief Écrit une image déjà encodée, dans un bloc '00dc' (compressé) ou '00db' (brut DIB).
+				 * @param data Les octets de l'image ; l'appelant garde la mémoire.
+				 * @param size Nombre d'octets de data.
+				 * @param keyframe Vrai pour une image-clé (toutes le sont en MJPEG et en brut).
+				 * @return Faux si le fichier n'est pas ouvert ou si data est nul ; vrai sinon.
+				 */
 				bool WriteFrame(const uint8 *data, uint32 size, bool keyframe);
 
-				// Écrit un chunk audio '01wb' (PCM s16 entrelacé, octets BRUTS déjà little-endian).
-				// À entrelacer avec les WriteFrame (ordre du fichier = ordre d'appel). Requiert SetAudio.
+				/**
+				 * @brief Écrit un bloc audio '01wb' : PCM 16 bits entrelacé, octets bruts déjà petit-boutistes.
+				 * @param data Les octets PCM ; l'appelant garde la mémoire.
+				 * @param size Nombre d'octets de data.
+				 * @return Faux si le fichier n'est pas ouvert, si data est nul, si size vaut 0, ou si SetAudio n'a pas été
+				 *         appelé avant Open ; vrai sinon.
+				 * @note S'entrelace avec WriteFrame : l'ordre des appels est l'ordre du fichier.
+				 */
 				bool WriteAudio(const uint8 *data, uint32 size);
 
-				// Termine : écrit l'index `idx1` et rapièce toutes les tailles. Ferme le fichier.
+				/**
+				 * @brief Écrit l'index idx1, réécrit toutes les tailles de l'en-tête, puis ferme le fichier.
+				 * @return Faux si le fichier n'était pas ouvert ; vrai sinon.
+				 */
 				bool Close();
 
+				/**
+				 * @brief Dit si un fichier est ouvert en écriture.
+				 * @return Vrai entre un Open réussi et Close.
+				 */
 				bool IsOpen() const {
 					return mFile.IsOpen();
 				}
+
+				/**
+				 * @brief Donne le nombre d'images écrites depuis Open.
+				 * @return Le nombre d'appels réussis à WriteFrame.
+				 */
 				int32 FrameCount() const {
 					return mFrameCount;
 				}

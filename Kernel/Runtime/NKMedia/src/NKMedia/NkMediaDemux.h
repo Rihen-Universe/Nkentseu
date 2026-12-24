@@ -1,14 +1,16 @@
 // =============================================================================
-// NKMedia/NkMediaDemux.h
-// -----------------------------------------------------------------------------
-// Brique 2 de NKMedia : EXTRACTION DES PAQUETS ENCODÉS d'une piste audio.
-// MP4/ISOBMFF : reconstruit les échantillons via les tables stbl (stsz/stco/co64/
-// stsc/stts + mdhd). WebM/Matroska : SimpleBlock/Block des Clusters. Chaque paquet
-// pointe dans le buffer source (offset+size) + timestamp approx. C'est l'entrée des
-// décodeurs (AAC/Opus, briques 3-4). Zero-STL, namespace nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkMediaDemux.h
+ * @brief Brique 2 de NKMedia : extraire les paquets encodés de la première piste audio d'un fichier.
+ * @ingroup MediaModule
+ * @note MP4 (ISOBMFF) : les échantillons se reconstruisent par les tables stbl (stsz, stco, co64, stsc, stts) et
+ *       mdhd. WebM (Matroska) : les SimpleBlock et Block des Clusters. OGG : les paquets du premier flux, en-têtes du
+ *       codec compris. Les paquets sont l'entrée des décodeurs AAC et Opus.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -18,7 +20,12 @@
 namespace nkentseu {
 	namespace media {
 
-		// Un paquet encodé (pointe dans le buffer d'origine ; ne copie pas).
+		/**
+		 * @brief Un paquet encodé : sa place dans le contenu d'origine (sans copie) et son horodatage.
+		 * @ingroup MediaModule
+		 * @note offset et size désignent des octets du contenu passé à NkMediaDemux : il doit rester vivant tant
+		 *       qu'on lit les paquets.
+		 */
 		struct NkMediaPacket {
 				usize offset = 0;		// position dans le buffer source
 				usize size = 0;			// taille en octets
@@ -30,19 +37,40 @@ namespace nkentseu {
 											// (padding d'encodeur du dernier paquet Opus)
 		};
 
+		/**
+		 * @brief Extrait les paquets audio encodés d'un fichier MP4, WebM ou OGG (fonctions statiques).
+		 * @ingroup MediaModule
+		 */
 		struct NkMediaDemux {
 			public:
-				// Extrait les paquets de la PREMIÈRE piste audio. `data/size` = fichier complet en mémoire,
-				// `info` = résultat de NkMediaProbe::Probe sur le même buffer. Les paquets référencent `data`
-				// (rester valide tant qu'on les lit). Renvoie false si conteneur non supporté / rien trouvé.
+				/**
+				 * @brief Extrait les paquets de la première piste audio d'un fichier déjà en mémoire.
+				 * @param data Le fichier entier ; les paquets rendus désignent ces octets, qui doivent rester vivants.
+				 * @param size Nombre d'octets de data.
+				 * @param info Le résultat de NkMediaProbe::Probe sur ce même contenu (il donne le conteneur).
+				 * @param out Reçoit les paquets, dans l'ordre du fichier.
+				 * @return Faux si data est vide, si le conteneur n'est ni MP4, ni WebM, ni OGG (WAV, MP3 et FLAC se lisent
+				 *         par NKAudio), ou si l'extraction échoue ; vrai sinon.
+				 */
 				static bool ExtractAudioPackets(const uint8 *data, usize size, const NkMediaInfo &info,
 												NkVector<NkMediaPacket> &out);
 
-				// Variante fichier : lit le fichier, probe, extrait. `outBytes` reçoit le buffer (à garder
-				// vivant car les paquets pointent dedans), `outInfo` l'info conteneur.
+				/**
+				 * @brief Lit un fichier, l'analyse (NkMediaProbe::Probe), puis en extrait les paquets audio.
+				 * @param path Chemin du fichier.
+				 * @param outBytes Reçoit le contenu du fichier ; à garder vivant, les paquets pointent dedans.
+				 * @param outInfo Reçoit le conteneur et les pistes.
+				 * @param out Reçoit les paquets de la première piste audio.
+				 * @return Faux si le fichier est vide ou illisible, si son conteneur n'est pas reconnu ou si l'extraction
+				 *         échoue ; vrai sinon.
+				 */
 				static bool ExtractAudioPacketsFile(const char *path, NkVector<nk_uint8> &outBytes,
 													NkMediaInfo &outInfo, NkVector<NkMediaPacket> &out);
 
+				/**
+				 * @brief Banc du module : lecture des entiers variables EBML et des entiers gros-boutistes de 32 et 64 bits.
+				 * @return Vrai si tout est conforme.
+				 */
 				static bool SelfTest();
 		};
 

@@ -1,14 +1,21 @@
 // =============================================================================
-// NKMedia/NkMediaProbe.h
-// -----------------------------------------------------------------------------
-// Brique 1 de NKMedia : DÉTECTION DE CONTENEUR + DÉMUX D'EN-TÊTE. Identifie le
-// format conteneur (MP4/ISOBMFF, WebM/Matroska, WAV, OGG, MP3, FLAC) et liste les
-// PISTES avec leur CODEC et leurs paramètres (audio : Hz/canaux ; vidéo : W×H).
-// Parseurs from-scratch : boîtes ISOBMFF (MP4) et éléments EBML (Matroska/WebM).
-// Zero-STL, namespace nkentseu::media. Ne DÉCODE pas encore (voir ROADMAP briques 2+).
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkMediaProbe.h
+ * @brief Brique 1 de NKMedia : reconnaître le conteneur d'un fichier et lister ses pistes, sans rien décoder.
+ * @ingroup MediaModule
+ * @note Conteneurs reconnus : MP4 (ISOBMFF), WebM (Matroska, EBML), WAV, OGG, MP3, FLAC. Les boîtes ISOBMFF et les
+ *       éléments EBML sont lus par des analyseurs écrits ici, sans bibliothèque externe. Feuille de route : ROADMAP.md.
+ */
+
+/**
+ * @defgroup MediaModule Module NKMedia
+ * @brief Conteneurs et codecs audio, vidéo et documents (PDF, EPUB, LaTeX, pages web), écrits sans bibliothèque
+ *        externe ni bibliothèque standard.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -18,6 +25,10 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief Le format de conteneur d'un fichier multimédia, reconnu par ses premiers octets.
+		 * @ingroup MediaModule
+		 */
 		enum class NkMediaContainer {
 			NK_UNKNOWN,
 			NK_MP4,	 // ISOBMFF (mp4/m4a/mov)
@@ -28,9 +39,18 @@ namespace nkentseu {
 			NK_FLAC
 		};
 
+		/**
+		 * @brief La nature d'une piste : audio, vidéo, ou inconnue.
+		 * @ingroup MediaModule
+		 */
 		enum class NkMediaTrackType { NK_UNKNOWN, NK_AUDIO, NK_VIDEO };
 
-		// Une piste (audio ou vidéo) décrite par l'en-tête du conteneur.
+		/**
+		 * @brief Une piste (audio ou vidéo) telle que l'en-tête du conteneur la décrit : codec et paramètres.
+		 * @ingroup MediaModule
+		 * @note Les champs audio (sampleRate, channels) et vidéo (width, height) restent à 0 quand ils ne s'appliquent
+		 *       pas à la piste.
+		 */
 		struct NkMediaTrack {
 				NkMediaTrackType type = NkMediaTrackType::NK_UNKNOWN;
 				NkString codec;			 // "aac","opus","vorbis","vp8","vp9","h264","pcm","mp3",...
@@ -48,27 +68,69 @@ namespace nkentseu {
 				NkVector<nk_uint8> codecPrivate;
 		};
 
+		/**
+		 * @brief Ce que NkMediaProbe a trouvé dans un fichier : son conteneur et ses pistes.
+		 * @ingroup MediaModule
+		 */
 		struct NkMediaInfo {
 				NkMediaContainer container = NkMediaContainer::NK_UNKNOWN;
 				NkVector<NkMediaTrack> tracks;
 
+				/**
+				 * @brief Donne le nom lisible du conteneur (« MP4 », « WebM », ...).
+				 * @return Une chaîne constante, statique : l'appelant ne la libère pas.
+				 */
 				const char *ContainerName() const;
-				// Première piste audio (nullptr si aucune).
+
+				/**
+				 * @brief Cherche la première piste audio.
+				 * @return Un pointeur dans tracks, valable tant que tracks ne change pas ; nullptr s'il n'y en a aucune.
+				 */
 				const NkMediaTrack *FirstAudio() const;
+
+				/**
+				 * @brief Cherche la première piste vidéo.
+				 * @return Un pointeur dans tracks, valable tant que tracks ne change pas ; nullptr s'il n'y en a aucune.
+				 */
 				const NkMediaTrack *FirstVideo() const;
 		};
 
+		/**
+		 * @brief Reconnaît le conteneur d'un fichier multimédia et en décrit les pistes (fonctions statiques).
+		 * @ingroup MediaModule
+		 */
 		struct NkMediaProbe {
 			public:
-				// Analyse un buffer déjà en mémoire (l'en-tête suffit ; le buffer complet est mieux).
+				/**
+				 * @brief Analyse un contenu déjà en mémoire : conteneur, puis pistes.
+				 * @param data Les octets du fichier ; l'en-tête suffit, le fichier entier donne plus de pistes.
+				 * @param size Nombre d'octets de data.
+				 * @param out Reçoit le conteneur et les pistes (la liste est vidée d'abord).
+				 * @return Faux si le conteneur n'est pas reconnu ; vrai sinon, même quand aucune piste n'a été lue (MP3 et
+				 *         FLAC n'ont pas encore de lecture détaillée).
+				 */
 				static bool Probe(const uint8 *data, usize size, NkMediaInfo &out);
-				// Analyse un fichier (lecture disque via NKFileSystem).
+
+				/**
+				 * @brief Lit un fichier en entier (NKFileSystem), puis l'analyse comme Probe.
+				 * @param path Chemin du fichier.
+				 * @param out Reçoit le conteneur et les pistes.
+				 * @return Faux si le fichier est vide ou illisible, ou si son conteneur n'est pas reconnu ; vrai sinon.
+				 */
 				static bool ProbeFile(const char *path, NkMediaInfo &out);
 
-				// Détection rapide du conteneur (magic bytes) sans démux complet.
+				/**
+				 * @brief Reconnaît le conteneur à ses octets magiques, sans lire les pistes.
+				 * @param data Les premiers octets du fichier.
+				 * @param size Nombre d'octets de data.
+				 * @return Le conteneur reconnu, ou NkMediaContainer::NK_UNKNOWN.
+				 */
 				static NkMediaContainer DetectContainer(const uint8 *data, usize size);
 
-				// Auto-test headless (magies + varints EBML).
+				/**
+				 * @brief Banc du module, sans fenêtre : octets magiques des conteneurs et entiers variables EBML.
+				 * @return Vrai si tout est conforme.
+				 */
 				static bool SelfTest();
 		};
 
