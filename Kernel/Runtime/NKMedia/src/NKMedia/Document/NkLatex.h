@@ -1,29 +1,21 @@
 // =============================================================================
-// NkLatex — extraire le texte d'une source LaTeX.
-// -----------------------------------------------------------------------------
-// POURQUOI CE LECTEUR VAUT MIEUX QUE LE LECTEUR PDF, ET DE LOIN, POUR LES
-// SCIENCES. Un PDF ne contient pas de texte : il contient des glyphes posés à des
-// coordonnées, et une formule y devient une poussière de symboles dont la
-// structure est définitivement perdue. La SOURCE LaTeX, elle, dit exactement ce
-// que la formule est — « \int_0^1 x^2 dx » se lit, se cherche, et s'apprend.
-// Pour un livre de mathématiques ou de physique dont on a le .tex, il n'y a pas
-// à hésiter : le .tex est la bonne source, le PDF est une image de celle-ci.
-//
-// CE QU'ON GARDE, ET POURQUOI :
-//  - les FORMULES sont conservées telles quelles, délimiteurs compris. Les
-//    dépouiller donnerait « int 0 1 x 2 dx », qui ne veut plus rien dire ;
-//  - les TITRES deviennent des paragraphes ordinaires : ils portent le sujet de
-//    ce qui suit, et servent donc à retrouver un passage ;
-//  - la LIGNE VIDE de LaTeX marque déjà le paragraphe — c'est exactement le
-//    séparateur qu'utilise le reste de la chaîne. Rien à convertir.
-//
-// CE QU'ON JETTE : le préambule (des réglages, aucun contenu), les commentaires,
-// et les commandes de mise en page qui ne portent pas de texte.
-//
-// LES \input ET \include SONT SUIVIS — sans quoi un livre découpé en un fichier
-// par chapitre, ce qui est l'usage courant, ne rendrait que sa page de titre.
 // AUTEUR : Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkLatex.h
+ * @brief Extraction du texte d'une source LaTeX, en suivant ses \input et \include.
+ * @ingroup MediaModule
+ * @note Pour les sciences, la source vaut mieux que le PDF : un PDF ne contient que des glyphes posés à des
+ *       coordonnées, où une formule perd sa structure ; le .tex dit ce qu'elle est. Les titres deviennent des
+ *       paragraphes ordinaires (ils portent le sujet de la suite) ; la ligne vide de LaTeX marque déjà le paragraphe,
+ *       comme le séparateur du reste de la chaîne. Le préambule, les commentaires et les commandes de mise en page
+ *       sont jetés. Les \input et \include sont suivis : un livre découpé en un fichier par chapitre ne rendrait
+ *       sinon que sa page de titre. Écart connu entre l'intention et le code : l'ancien en-tête disait les formules
+ *       « conservées telles quelles », mais les commandes y sont retirées comme ailleurs (\frac{a}{b} disparaît,
+ *       \int_0^1 devient _0^1).
+ */
+
 #ifndef NK_MEDIA_LATEX_H
 #define NK_MEDIA_LATEX_H
 
@@ -38,7 +30,14 @@
 namespace nkentseu {
 	namespace media {
 
-		// Commandes dont on garde l'ARGUMENT (le texte) en jetant l'habillage.
+		/**
+		 * @brief Dit si une commande LaTeX est de celles dont on garde l'argument (le texte) en jetant l'habillage :
+		 *        textbf, textit, emph, texttt, textsc, underline, section, subsection, subsubsection, chapter,
+		 *        paragraph, title, author, caption, textrm, mbox, text.
+		 * @param nom Le nom de la commande, sans la barre oblique inverse ; pas forcément terminé par un zéro.
+		 * @param n La longueur du nom.
+		 * @return Vrai si le nom est exactement l'un de la liste ; faux sinon.
+		 */
 		inline bool CommandeAGarderLArgument(const char *nom, nk_size n) {
 			static const char *liste[] = {"textbf",	  "textit",	  "emph",	  "texttt",	  "textsc",	 "underline",
 										  "section",  "subsection", "subsubsection", "chapter", "paragraph",
@@ -49,7 +48,13 @@ namespace nkentseu {
 			return false;
 		}
 
-		// Environnements dont le CONTENU n'est pas du texte de lecture.
+		/**
+		 * @brief Dit si un environnement LaTeX a un contenu qui n'est pas du texte de lecture : figure, tikzpicture,
+		 *        lstlisting, verbatim, minted, thebibliography.
+		 * @param nom Le nom de l'environnement ; pas forcément terminé par un zéro.
+		 * @param n La longueur du nom.
+		 * @return Vrai si le nom est exactement l'un de la liste ; faux sinon.
+		 */
 		inline bool EnvironnementAJeter(const char *nom, nk_size n) {
 			static const char *liste[] = {"figure", "tikzpicture", "lstlisting", "verbatim", "minted", "thebibliography"};
 			for (nk_size i = 0; i < sizeof(liste) / sizeof(liste[0]); ++i)
@@ -58,6 +63,11 @@ namespace nkentseu {
 			return false;
 		}
 
+		/**
+		 * @brief Lit un fichier entier, tel quel, en mode binaire.
+		 * @param chemin Chemin du fichier.
+		 * @return Son contenu ; vide si le fichier ne s'ouvre pas ou est vide.
+		 */
 		inline NkString LireFichierBrut(const char *chemin) {
 			NkString s;
 			FILE *f = fopen(chemin, "rb");
@@ -74,6 +84,11 @@ namespace nkentseu {
 			return s;
 		}
 
+		/**
+		 * @brief Le dossier d'un chemin : ce qui précède la dernière barre, « / » ou « \ ».
+		 * @param chemin Chemin d'un fichier.
+		 * @return Le dossier, sans barre finale ; « . » si le chemin n'a pas de barre.
+		 */
 		inline NkString DossierDe(const char *chemin) {
 			NkString p(chemin);
 			const nk_size s1 = p.RFind("/");
@@ -86,10 +101,26 @@ namespace nkentseu {
 			return (coupe == NkString::npos) ? NkString(".") : p.SubStr(0, coupe);
 		}
 
-		// Convertit UNE source. `profondeur` borne la récursion des \input : un
-		// fichier qui s'inclut lui-même, par erreur, boucherait sinon la mémoire.
+		/**
+		 * @brief Convertit une source LaTeX en texte.
+		 * @param src La source ; si elle contient \begin{document}, tout ce qui précède est écarté.
+		 * @param dossier Le dossier où chercher les fichiers de \input et \include (le nom tel quel, puis suivi de .tex).
+		 * @param profondeur Le niveau d'imbrication courant ; les inclusions ne sont plus suivies à partir de 6, pour
+		 *        qu'un fichier qui s'inclut lui-même par erreur ne bouche pas la mémoire.
+		 * @return Le texte : commentaires (% non échappé) retirés ; \\ devient un retour à la ligne ; un caractère
+		 *         échappé (\%, \&) devient lui-même ; \begin et \end deviennent une ligne vide, et les environnements
+		 *         de EnvironnementAJeter sont sautés jusqu'à leur \end ; l'argument des commandes de
+		 *         CommandeAGarderLArgument est gardé entre deux lignes vides (même pour \textbf ou \emph en pleine
+		 *         phrase) ; toute autre commande est retirée avec ses arguments entre accolades ou crochets.
+		 */
 		inline NkString LatexVersTexte(const NkString &src, const NkString &dossier, int32 profondeur = 0);
 
+		/**
+		 * @brief Lit un fichier LaTeX et rend son texte, inclusions suivies (voir LatexVersTexte).
+		 * @param chemin Chemin du fichier .tex ; son dossier sert aux inclusions.
+		 * @param profondeur Le niveau d'imbrication ; 0 pour un appel direct.
+		 * @return Le texte ; vide si le fichier ne se lit pas ou est vide.
+		 */
 		inline NkString LireLatex(const char *chemin, int32 profondeur = 0) {
 			const NkString src = LireFichierBrut(chemin);
 			if (src.Size() == 0)

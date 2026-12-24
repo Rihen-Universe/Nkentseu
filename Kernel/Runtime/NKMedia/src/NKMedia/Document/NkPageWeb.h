@@ -1,29 +1,19 @@
 // =============================================================================
-// NkPageWeb — extraire l'ARTICLE d'une page web, et jeter le reste.
-// -----------------------------------------------------------------------------
-// LE PROBLEME N'EST PAS DE LIRE LE HTML, C'EST DE TRIER. Retirer les balises est
-// l'affaire de quelques lignes, et c'est déjà fait pour l'EPUB. Mais une page web
-// est faite à 80 % de ce qui n'est pas l'article : menus, bandeau de cookies,
-// pied de page, « articles similaires », commentaires, mentions légales. Déposer
-// tout cela dans la bibliothèque la polluerait bien plus que ça ne l'enrichirait,
-// et la recherche rendrait des morceaux de navigation en guise de réponse.
-//
-// LE TRI, ET POURQUOI IL TIENT EN UNE OBSERVATION. Un élément de navigation est
-// COURT et sans ponctuation de phrase : « Accueil », « Nos offres », « En savoir
-// plus ». Un paragraphe d'article est LONG et se termine par un point. C'est une
-// règle grossière, et elle suffit — elle ne se trompe que sur les légendes et les
-// titres, qu'on perd sans grand dommage, et jamais sur le corps du texte.
-//
-// CE QUE CE TRI NE FAIT PAS. Il ne distingue pas un article d'un commentaire de
-// lecteur, ni un texte fiable d'un texte douteux. La page déposée engage donc
-// celui qui la dépose — comme un livre.
-//
-// TRACER L'ORIGINE. Une page web change et disparaît, là où un livre reste. Son
-// adresse et la date du prélèvement sont donc consignées au catalogue : une
-// citation qui renvoie à une page devenue introuvable doit au moins dire d'où
-// elle venait, et quand.
 // AUTEUR : Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkPageWeb.h
+ * @brief Extraction de l'article d'une page web : le texte est trié, les menus et bandeaux sont jetés.
+ * @ingroup MediaModule
+ * @note Le problème n'est pas de lire le HTML (c'est fait pour l'EPUB), c'est de trier : une page est faite à 80 %
+ *       de ce qui n'est pas l'article (menus, cookies, pied de page, « articles similaires », mentions légales), qui
+ *       pollueraient la bibliothèque. Un élément de navigation est court et sans ponctuation de phrase ; un paragraphe
+ *       est long et ponctué. La règle est grossière et suffit : elle perd des légendes et des titres, jamais le corps
+ *       du texte. Elle ne distingue ni un commentaire de lecteur ni un texte douteux : la page engage qui la dépose.
+ *       Une page change et disparaît : son adresse et la date du prélèvement vont au catalogue, chez l'appelant.
+ */
+
 #ifndef NK_MEDIA_PAGEWEB_H
 #define NK_MEDIA_PAGEWEB_H
 
@@ -35,7 +25,13 @@
 namespace nkentseu {
 	namespace media {
 
-		// Un bloc a-t-il l'allure d'un vrai paragraphe ?
+		/**
+		 * @brief Dit si un bloc de texte a l'allure d'un paragraphe d'article.
+		 * @param b Le bloc, espaces déjà resserrés.
+		 * @param longueurMini Longueur minimale, en octets.
+		 * @return Vrai si le bloc atteint longueurMini, contient au moins un « . », « ! » ou « ? », et compte moins
+		 *         d'un « | » pour 40 octets (signe d'une barre de navigation) ; faux sinon.
+		 */
 		inline bool BlocDArticle(const NkString &b, nk_size longueurMini) {
 			if (b.Size() < longueurMini)
 				return false;
@@ -59,9 +55,15 @@ namespace nkentseu {
 			return separateurs * 40 < b.Size();
 		}
 
-		// HTML brut -> texte de l'article, un paragraphe par bloc.
-		// `gardes` et `jetes` rendent le compte, parce qu'un tri qui ne dit pas ce
-		// qu'il a jeté ne se vérifie pas.
+		/**
+		 * @brief Rend le texte de l'article d'une page HTML, un paragraphe par bloc, séparés par une ligne vide.
+		 * @param html Le code HTML de la page ; il passe d'abord par XhtmlVersTexte.
+		 * @param gardes Reçoit le nombre de blocs gardés (remis à 0 à l'entrée).
+		 * @param jetes Reçoit le nombre de blocs jetés, blocs vides compris (remis à 0 à l'entrée) : un tri qui ne dit
+		 *        pas ce qu'il a jeté ne se vérifie pas.
+		 * @param longueurMini Longueur minimale d'un bloc gardé, en octets (voir BlocDArticle).
+		 * @return Le texte gardé ; vide si aucun bloc ne passe le tri.
+		 */
 		inline NkString PageWebVersTexte(const NkString &html, int64 &gardes, int64 &jetes,
 										 nk_size longueurMini = 180) {
 			gardes = 0;

@@ -1,25 +1,19 @@
 // =============================================================================
-// NkArchive — extraire le code source et le texte d'une archive ZIP.
-// -----------------------------------------------------------------------------
-// RIEN DE NEUF N'EST ECRIT ICI. Un EPUB est deja une archive ZIP, donc la lecture
-// du catalogue, la decompression et le parcours des entrees existent (NkEpub.h).
-// Ce fichier ne fait que choisir d'AUTRES fichiers dedans : du code source et du
-// texte au lieu de pages XHTML.
-//
-// POURQUOI GARDER LE CHEMIN DE CHAQUE FICHIER. Les sources d'une archive sont
-// concatenees, et sans marqueur on ne saurait plus ou finit un fichier et ou
-// commence le suivant — deux fonctions de deux projets differents se retrouveraient
-// collees comme si elles se suivaient. Chaque fichier est donc precede de son
-// chemin, ce qui sert trois fois : le modele apprend qu'un fichier a un nom et une
-// fin, la recherche peut citer le fichier, et un humain s'y retrouve.
-//
-// CE QU'ON EXCLUT, ET POURQUOI. Les binaires, images et fichiers compiles n'ont
-// aucun texte a offrir ; les inclure remplirait le corpus d'octets aleatoires que
-// le tokenizer decouperait en miettes, au detriment de tout le reste. Les fichiers
-// enormes (donnees generees, journaux) sont ecartes pour la meme raison : ils
-// pesent lourd et n'apprennent rien.
 // AUTEUR : Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkArchive.h
+ * @brief Extraction du code source et du texte d'une archive ZIP, en un seul texte.
+ * @ingroup MediaModule
+ * @note Rien de neuf ici : un EPUB est déjà un ZIP, la lecture du catalogue et la décompression viennent de NkEpub.h ;
+ *       ce fichier choisit d'autres entrées (du code et du texte au lieu de pages XHTML). Chaque fichier retenu est
+ *       précédé de son chemin : sans ce marqueur, deux fichiers collés passeraient pour un seul ; le modèle apprend
+ *       qu'un fichier a un nom et une fin, la recherche peut le citer, et un humain s'y retrouve. Les binaires, images
+ *       et fichiers compilés sont écartés (des octets que le découpeur en jetons réduirait en miettes), comme les
+ *       fichiers énormes (données générées, journaux) : ils pèsent lourd et n'apprennent rien.
+ */
+
 #ifndef NK_MEDIA_ARCHIVE_H
 #define NK_MEDIA_ARCHIVE_H
 
@@ -31,9 +25,14 @@
 namespace nkentseu {
 	namespace media {
 
-		// Extensions dont le contenu est du texte utile. Volontairement large sur
-		// les langages : un fonds d'apprentissage melange souvent C++, shaders,
-		// scripts de construction et notes.
+		/**
+		 * @brief Dit si un nom de fichier porte une extension de code ou de texte utile (C, C++, C#, Java, Python, JS,
+		 *        TS, Rust, Go, Lua, shaders, Markdown, texte, configuration, scripts de construction, .jenga).
+		 * @param nom Le nom ou le chemin du fichier ; la comparaison ignore la casse (.CPP vaut .cpp).
+		 * @return Vrai si le nom finit par une extension de la liste et n'est pas cette extension seule.
+		 * @note La liste est volontairement large : un fonds d'apprentissage mêle souvent C++, shaders, scripts de
+		 *       construction et notes.
+		 */
 		inline bool ExtensionDeSource(const NkString &nom) {
 			static const char *kExt[] = {".h",	 ".hpp", ".hh",	  ".hxx", ".c",	   ".cpp",	".cc",	 ".cxx",
 										 ".cs",	 ".java", ".py",  ".js",  ".ts",   ".rs",	".go",	 ".lua",
@@ -56,9 +55,13 @@ namespace nkentseu {
 			return false;
 		}
 
-		// Un fichier qui n'est pas du texte se reconnait a ses octets nuls : aucun
-		// texte n'en contient, et toutes les donnees binaires en sont pleines.
-		// Ce controle rattrape les fichiers dont l'extension ment.
+		/**
+		 * @brief Dit si un contenu ressemble à du texte : aucun octet nul dans ses 4 096 premiers octets.
+		 * @param s Le contenu du fichier.
+		 * @return Faux si s est vide ou contient un octet nul dans ses 4 096 premiers octets ; vrai sinon.
+		 * @note Aucun texte ne contient d'octet nul, et les données binaires en sont pleines : ce contrôle rattrape
+		 *       les fichiers dont l'extension ment.
+		 */
 		inline bool RessembleADuTexte(const NkString &s) {
 			const nk_size n = (s.Size() < 4096) ? s.Size() : 4096;
 			for (nk_size i = 0; i < n; ++i)
@@ -67,13 +70,13 @@ namespace nkentseu {
 			return n > 0;
 		}
 
-		// Lit une archive. `fichiers` rend le nombre de fichiers retenus,
-		// `ignores` ceux qui ont ete ecartes — sans quoi on ne saurait pas si une
-		// archive a ete lue ou seulement ouverte.
-		// Pourquoi une entree a ete ecartee. Sans cette ventilation, « 6 ecartes »
-		// ne dit pas si l'archive contient autre chose que du code, ou si la
-		// decompression echoue — deux causes opposees qu'on ne peut pas distinguer
-		// en regardant le resultat.
+		/**
+		 * @brief Pourquoi des entrées d'une archive ont été écartées par LireArchive, cause par cause.
+		 * @ingroup MediaModule
+		 * @note Sans cette ventilation, « 6 écartés » ne dit pas si l'archive contient autre chose que du code ou si la
+		 *       décompression échoue : deux causes opposées, indistinctes au seul résultat. catalogueIllisible compte
+		 *       une archive qui n'a pas pu être ouverte ; les dossiers ne sont pas comptés dans les écartés.
+		 */
 		struct DiagArchive {
 			int64 catalogueIllisible = 0; // l'archive elle-meme n'a pas pu etre ouverte
 			int64 dossiers = 0;
@@ -83,6 +86,18 @@ namespace nkentseu {
 			int64 pasDuTexte = 0;
 		};
 
+		/**
+		 * @brief Lit une archive ZIP et rend, à la suite, le contenu de ses fichiers de code et de texte, chacun précédé
+		 *        d'une ligne « [fichier] chemin ».
+		 * @param chemin Chemin de l'archive sur le disque.
+		 * @param fichiers Reçoit le nombre de fichiers retenus (remis à 0 à l'entrée).
+		 * @param ignores Reçoit le nombre d'entrées écartées, hors dossiers (remis à 0 à l'entrée) : sans lui, on ne
+		 *        saurait pas si l'archive a été lue ou seulement ouverte.
+		 * @param tailleMax Taille décompressée au-delà de laquelle une entrée est écartée (2 << 20 octets par défaut).
+		 * @param diag Si non nul, ses compteurs sont augmentés, cause par cause ; il n'est pas remis à zéro.
+		 * @return Le texte assemblé ; vide si le fichier ne s'ouvre pas, si la mémoire manque, si le catalogue ZIP
+		 *         est illisible, ou si aucune entrée n'est retenue.
+		 */
 		inline NkString LireArchive(const char *chemin, int64 &fichiers, int64 &ignores,
 									nk_size tailleMax = 2u << 20, DiagArchive *diag = nullptr) {
 			fichiers = 0;

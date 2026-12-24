@@ -1,34 +1,21 @@
 // =============================================================================
-// NkAspirateur — parcourir un site public et en rapporter le texte.
-// -----------------------------------------------------------------------------
-// CE QUE FAIT CE FICHIER : partir d'une adresse, télécharger la page, en extraire
-// l'article, relever les liens qui restent sur le même site, recommencer — jusqu'à
-// une limite qu'on s'impose.
-//
-// LES QUATRE REGLES QUI NE SONT PAS DES SCRUPULES MAIS DES CONDITIONS DE SUCCES.
-// Un aspirateur qui les ignore se fait bloquer en quelques minutes, et tout est à
-// refaire depuis une adresse désormais bannie :
-//
-//  1. RESTER SUR LE DOMAINE demandé. Suivre les liens sortants transforme la
-//     collecte d'un site en parcours sans fin de l'internet entier.
-//  2. RESPECTER robots.txt. C'est la façon dont un site déclare ce qu'il accepte
-//     de voir parcourir. Passer outre est le moyen le plus sûr d'être bloqué —
-//     et de mériter de l'être.
-//  3. ESPACER LES REQUETES. Un site personnel tourne souvent sur une machine
-//     modeste ; enchaîner les demandes sans pause revient à l'attaquer.
-//  4. PLAFONNER. Un site peut avoir des pages infinies (calendriers, filtres de
-//     recherche). Sans plafond, la collecte ne s'arrête jamais.
-//
-// SE DECLARER. La requête annonce qui elle est. Un administrateur qui voit passer
-// un visiteur identifié peut le contacter ou l'autoriser ; un visiteur anonyme et
-// insistant est bloqué sans discussion.
-//
-// CE QUE CE FICHIER NE FAIT PAS : il ne contourne rien. Ni authentification, ni
-// blocage, ni page dont le contenu est construit par du script une fois affichée
-// — ces dernières reviennent vides, et il le dit plutôt que de rendre une page
-// blanche silencieuse.
 // AUTEUR : Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkAspirateur.h
+ * @brief Les briques d'un parcours de site public : adresses, liens, robots.txt, règles de collecte.
+ * @ingroup MediaModule
+ * @note La collecte part d'une adresse, télécharge la page, en extrait l'article (NkPageWeb.h), relève les liens qui
+ *       restent sur le même site et recommence, jusqu'à une limite. Ce fichier ne télécharge rien : la boucle vit
+ *       chez l'appelant. Quatre règles sont des conditions de succès, pas des scrupules (qui les ignore est bloqué en
+ *       quelques minutes) : rester sur le domaine demandé ; respecter robots.txt ; espacer les requêtes (un site
+ *       personnel tourne souvent sur une machine modeste) ; plafonner (calendriers et filtres font des pages sans
+ *       fin). La requête se déclare : un visiteur identifié peut être contacté ou autorisé, un anonyme insistant est
+ *       bloqué. Rien n'est contourné (authentification, blocage, page construite par script, qui revient vide et le
+ *       dit).
+ */
+
 #ifndef NK_MEDIA_ASPIRATEUR_H
 #define NK_MEDIA_ASPIRATEUR_H
 
@@ -40,6 +27,11 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief Les limites d'une collecte : plafond de pages, pause entre deux requêtes (ms), profondeur de liens
+		 *        suivis depuis la page de départ, longueur minimale d'un bloc de texte gardé.
+		 * @ingroup MediaModule
+		 */
 		struct ReglesAspiration {
 			int64 maxPages = 200;	// plafond dur
 			int64 delaiMs = 1000;	// pause entre deux requetes
@@ -47,6 +39,10 @@ namespace nkentseu {
 			nk_size longueurMini = 180;
 		};
 
+		/**
+		 * @brief Une page collectée : son adresse, son texte, et le nombre de blocs gardés et jetés à l'extraction.
+		 * @ingroup MediaModule
+		 */
 		struct PageAspiree {
 			NkString url;
 			NkString texte;
@@ -57,6 +53,11 @@ namespace nkentseu {
 		// ── Adresses ─────────────────────────────────────────────────────────
 		// Découpage minimal : schéma, hôte, chemin. Suffisant pour rester sur un
 		// domaine et pour résoudre les liens relatifs, qui sont l'immense majorité.
+		/**
+		 * @brief L'hôte d'une adresse : ce qui suit « :// » (ou le début) jusqu'au premier « / », « ? » ou « # ».
+		 * @param url L'adresse.
+		 * @return L'hôte, port compris s'il est écrit ; vide si l'adresse commence par l'un de ces séparateurs.
+		 */
 		inline NkString HoteDe(const NkString &url) {
 			nk_size deb = url.Find("://");
 			deb = (deb == NkString::npos) ? 0 : deb + 3;
@@ -67,6 +68,11 @@ namespace nkentseu {
 			return url.SubStr(deb, fin - deb);
 		}
 
+		/**
+		 * @brief La racine d'une adresse : schéma et hôte, sans chemin (https://exemple.org).
+		 * @param url L'adresse.
+		 * @return Le schéma de l'adresse, « https:// » si elle n'en a pas, suivi de son hôte.
+		 */
 		inline NkString RacineDe(const NkString &url) {
 			const nk_size deb = url.Find("://");
 			const NkString schema = (deb == NkString::npos) ? NkString("https://") : url.SubStr(0, deb + 3);
@@ -75,9 +81,17 @@ namespace nkentseu {
 			return r;
 		}
 
-		// Résout un lien éventuellement relatif contre la page qui le porte.
-		// Rend une chaîne vide pour ce qu'on ne suit pas : ancres, courriels,
-		// scripts, et fichiers qui ne sont pas des pages.
+		/**
+		 * @brief Rend l'adresse absolue d'un lien, éventuellement relatif, lu dans la page base ; l'ancre (#...) est
+		 *        retirée.
+		 * @param base L'adresse de la page qui porte le lien.
+		 * @param lien Le lien tel qu'écrit dans href : absolu (http, https), depuis la racine (/...), ou relatif au
+		 *        dossier de la page.
+		 * @return L'adresse absolue ; vide pour ce qu'on ne suit pas : lien vide, ancre seule, mailto, javascript, tel,
+		 *         data, et fichiers qui ne sont pas des pages (images, zip, mp4, mp3, css, js, ico, woff, pdf ; casse
+		 *         ignorée).
+		 * @note Le PDF est écarté parce que la collecte vise le texte des pages ; un PDF se dépose à la main.
+		 */
 		inline NkString ResoudreLien(const NkString &base, const NkString &lien) {
 			if (lien.Size() == 0)
 				return NkString();
@@ -133,8 +147,13 @@ namespace nkentseu {
 			return abs;
 		}
 
-		// Relève les href d'une page. Volontairement littéral : on ne cherche pas
-		// à comprendre le HTML, seulement à trouver les liens.
+		/**
+		 * @brief Relève les liens href entre guillemets d'une page et les résout par ResoudreLien.
+		 * @param html Le code HTML de la page.
+		 * @param base L'adresse de la page, pour résoudre les liens relatifs.
+		 * @param out Vidé, puis reçoit les adresses absolues retenues, dans l'ordre, doublons compris.
+		 * @note Volontairement littéral : on ne cherche pas à comprendre le HTML, seulement à trouver les liens.
+		 */
 		inline void ReleverLiens(const NkString &html, const NkString &base, NkVector<NkString> &out) {
 			out.Clear();
 			nk_size i = 0;
@@ -171,6 +190,12 @@ namespace nkentseu {
 		// « Disallow: » qui s'appliquent a tout le monde (User-agent: *). En cas
 		// de doute sur la portee d'une regle, on la prend pour soi — se croire
 		// autorise a tort coute plus cher que s'interdire un chemin de trop.
+		/**
+		 * @brief Relève les chemins interdits à tous (« Disallow: » sous « User-agent: * ») d'un robots.txt.
+		 * @param robots Le contenu du fichier robots.txt.
+		 * @param interdits Vidé, puis reçoit les préfixes de chemin interdits ; un Disallow vide n'interdit rien.
+		 * @note Les groupes d'un autre agent et les lignes Allow sont ignorés ; les lignes commentées (#) aussi.
+		 */
 		inline void LireRobots(const NkString &robots, NkVector<NkString> &interdits) {
 			interdits.Clear();
 			bool pourTous = false;
@@ -204,6 +229,13 @@ namespace nkentseu {
 			}
 		}
 
+		/**
+		 * @brief Dit si le chemin d'une adresse commence par l'un des préfixes interdits.
+		 * @param url L'adresse ; son chemin va du premier « / » après l'hôte à la fin (requête comprise), « / » si
+		 *        elle n'en a pas.
+		 * @param interdits Les préfixes rendus par LireRobots.
+		 * @return Vrai si un préfixe correspond ; faux sinon.
+		 */
 		inline bool CheminInterdit(const NkString &url, const NkVector<NkString> &interdits) {
 			// On compare sur le chemin, pas sur l'adresse entiere.
 			nk_size deb = url.Find("://");
