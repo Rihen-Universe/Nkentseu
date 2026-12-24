@@ -51,33 +51,33 @@ namespace nkentseu {
 
 		// (23/12/2026, nkora-enligne-19) Voir NkTlsAutorites.h. La liste est la meme partout (elle n'est LUE que par le moteur
 		// mbed-TLS) : le banc T6 la verifie aussi sous Windows.
-		const char *const *NkTlsDossiersAutoritesAndroid(usize &nombre) noexcept {
+		const char *const *NkTlsAndroidAuthorityFolders(usize &count) noexcept {
 			static const char *const kDossiers[] = {"/apex/com.android.conscrypt/cacerts", "/system/etc/security/cacerts"};
 			// Contre-epreuve du banc T6 : l'ordre d'avant, /system seul.
 			const char *m = env::GetEnvVar("NK_WS_MUTATION");
 			if (m != nullptr && NkString(m) == NkString("tls-sans-apex")) {
-				nombre = 1u;
+				count = 1u;
 				return kDossiers + 1;
 			}
-			nombre = 2u;
+			count = 2u;
 			return kDossiers;
 		}
 
-		int32 NkTlsAutoritesDansDossier(const char *dossier) noexcept {
+		int32 NkTlsAuthoritiesInFolder(const char *folder) noexcept {
 #if !defined(NKENTSEU_PLATFORM_WINDOWS) && defined(NKENTSEU_HTTP_USE_MBEDTLS)
-			if (dossier == nullptr)
+			if (folder == nullptr)
 				return 0;
 			(void)psa_crypto_init(); // les cles des certificats (mbed-TLS 3.6) ; sans effet si deja fait
 			mbedtls_x509_crt c;
 			mbedtls_x509_crt_init(&c);
 			int32 n = 0;
-			if (mbedtls_x509_crt_parse_path(&c, dossier) >= 0)
+			if (mbedtls_x509_crt_parse_path(&c, folder) >= 0)
 				for (const mbedtls_x509_crt *p = &c; p != nullptr && p->version != 0; p = p->next)
 					++n;
 			mbedtls_x509_crt_free(&c);
 			return n;
 #else
-			(void)dossier;
+			(void)folder;
 			return -1; // Schannel (Windows) lit le magasin du systeme ; ou NKNetwork construit sans NK_ENABLE_TLS
 #endif
 		}
@@ -97,7 +97,7 @@ namespace nkentseu {
 			static_assert(sizeof(CtxtHandle) <= 2 * sizeof(uint64), "CtxtHandle tient dans mCtx");
 
 			/// Les refus de Schannel qui viennent du CERTIFICAT du serveur (et non du reseau ou du protocole).
-			inline bool StatutCertificat(SECURITY_STATUS s) noexcept {
+			inline bool CertificateStatus(SECURITY_STATUS s) noexcept {
 				return s == SEC_E_UNTRUSTED_ROOT || s == SEC_E_WRONG_PRINCIPAL || s == SEC_E_CERT_EXPIRED ||
 					   s == SEC_E_CERT_UNKNOWN || s == (SECURITY_STATUS)CERT_E_UNTRUSTEDROOT ||
 					   s == (SECURITY_STATUS)CERT_E_CN_NO_MATCH || s == (SECURITY_STATUS)CERT_E_EXPIRED ||
@@ -105,7 +105,7 @@ namespace nkentseu {
 			}
 
 			/// Envoie tout (la socket est bloquante).
-			inline bool ToutEnvoyer(NkSocket &s, const void *d, uint32 n) noexcept {
+			inline bool SendAll(NkSocket &s, const void *d, uint32 n) noexcept {
 				return n == 0 || s.Send(d, n) == NkNetResult::NK_NET_OK;
 			}
 		} // namespace
@@ -119,8 +119,8 @@ namespace nkentseu {
 			// (nkora-enligne-17, 23/12/2026) Avant : un seul corps ici. Le MEME code, coupe en deux (Commencer, Avancer) pour
 			// que HandshakeStep le partage ; ici chaque lecture attend `timeoutMs` comme avant, et un silence finit en refus.
 			const NkNetResult r = Commencer(socket, host, pinnedDer && pinnedSize > 0);
-			bool fini = false;
-			return r != NkNetResult::NK_NET_OK ? r : Avancer(socket, host, pinnedDer, pinnedSize, timeoutMs, false, fini);
+			bool finished = false;
+			return r != NkNetResult::NK_NET_OK ? r : Avancer(socket, host, pinnedDer, pinnedSize, timeoutMs, false, finished);
 		}
 
 		NkNetResult NkTlsClient::HandshakeStep(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
@@ -136,7 +136,7 @@ namespace nkentseu {
 			return Avancer(socket, host, pinnedDer, pinnedSize, 0, true, done);
 		}
 
-		NkNetResult NkTlsClient::Commencer(NkSocket &socket, const char *host, bool epingle) noexcept {
+		NkNetResult NkTlsClient::Commencer(NkSocket &socket, const char *host, bool pin) noexcept {
 			(void)host; // Schannel recoit le nom a chaque InitializeSecurityContext (Avancer)
 			Close();
 			mSocket = &socket;
@@ -149,7 +149,7 @@ namespace nkentseu {
 			sc.dwVersion = SCHANNEL_CRED_VERSION;
 			sc.grbitEnabledProtocols = SP_PROT_TLS1_2_CLIENT;
 			sc.dwFlags = SCH_CRED_NO_DEFAULT_CREDS | SCH_USE_STRONG_CRYPTO |
-						 ((epingle || mutationSansVerification) ? SCH_CRED_MANUAL_CRED_VALIDATION
+						 ((pin || mutationNoVerification) ? SCH_CRED_MANUAL_CRED_VALIDATION
 																: SCH_CRED_AUTO_CRED_VALIDATION);
 			TimeStamp ts = {};
 			SECURITY_STATUS st =
@@ -164,9 +164,9 @@ namespace nkentseu {
 		}
 
 		NkNetResult NkTlsClient::Avancer(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
-										 uint32 attenteMs, bool etapes, bool &fini) noexcept {
-			fini = false;
-			const bool epingle = pinnedDer && pinnedSize > 0;
+										 uint32 attenteMs, bool etapes, bool &finished) noexcept {
+			finished = false;
+			const bool pin = pinnedDer && pinnedSize > 0;
 			TimeStamp ts = {};
 			SECURITY_STATUS st = SEC_E_OK;
 			const DWORD demandes = ISC_REQ_SEQUENCE_DETECT | ISC_REQ_REPLAY_DETECT | ISC_REQ_CONFIDENTIALITY |
@@ -177,12 +177,12 @@ namespace nkentseu {
 			// (nkora-enligne-17) Une reprise (par etapes) part toujours de la lecture : c'est la seule attente qui rend la
 			// main. Le premier tour, lui, produit le ClientHello.
 			bool premier = !mCtxOk;
-			bool lire = mCtxOk;
-			bool ouverte = false;
+			bool read = mCtxOk;
+			bool opened = false;
 			NkVector<uint8> &in = mIn;
 			for (int32 tours = 0; tours < 64; ++tours) {
-				if (lire) {
-					lire = false;
+				if (read) {
+					read = false;
 					// lire la suite du serveur (avant le 23/12 : dans le bloc « lire encore » plus bas, d'un seul tenant)
 					NkSocket *tab[1] = {&socket};
 					NkVector<uint32> prets;
@@ -213,20 +213,20 @@ namespace nkentseu {
 				entree[0].cbBuffer = (unsigned long)in.Size();
 				entree[1].BufferType = SECBUFFER_EMPTY;
 				SecBufferDesc descEntree = {SECBUFFER_VERSION, 2, entree};
-				SecBuffer sortie[1] = {};
-				sortie[0].BufferType = SECBUFFER_TOKEN;
-				SecBufferDesc descSortie = {SECBUFFER_VERSION, 1, sortie};
+				SecBuffer output[1] = {};
+				output[0].BufferType = SECBUFFER_TOKEN;
+				SecBufferDesc descOutput = {SECBUFFER_VERSION, 1, output};
 				DWORD attributs = 0;
 				st = ::InitializeSecurityContextA(Cred(mCred), premier ? nullptr : Ctx(mCtx), cible, demandes, 0, 0,
-												  premier ? nullptr : &descEntree, 0, Ctx(mCtx), &descSortie,
+												  premier ? nullptr : &descEntree, 0, Ctx(mCtx), &descOutput,
 												  &attributs, &ts);
 				if (premier && (st == SEC_E_OK || st == SEC_I_CONTINUE_NEEDED || st == SEC_E_INCOMPLETE_MESSAGE))
 					mCtxOk = true;
 				premier = false;
 				// un jeton a envoyer (le ClientHello, puis les reponses)
-				if (sortie[0].cbBuffer && sortie[0].pvBuffer) {
-					const bool ok = ToutEnvoyer(socket, sortie[0].pvBuffer, sortie[0].cbBuffer);
-					::FreeContextBuffer(sortie[0].pvBuffer);
+				if (output[0].cbBuffer && output[0].pvBuffer) {
+					const bool ok = SendAll(socket, output[0].pvBuffer, output[0].cbBuffer);
+					::FreeContextBuffer(output[0].pvBuffer);
 					if (!ok) {
 						Fail("TLS : poignee de main, envoi impossible", 0, false);
 						Close();
@@ -238,27 +238,27 @@ namespace nkentseu {
 					if (st == SEC_I_CONTINUE_NEEDED)
 						in.Clear(); // tout a ete consomme : lire la suite
 					// lire la suite du serveur : au tour suivant (le bloc « lire » en tete de boucle, deplace le 23/12)
-					lire = true;
+					read = true;
 					continue;
 				}
 				if (st == SEC_I_CONTINUE_NEEDED) { // des octets en trop : le debut de la reponse suivante
 					const usize extra = entree[1].cbBuffer;
-					NkVector<uint8> reste;
+					NkVector<uint8> rest;
 					for (usize i = in.Size() - extra; i < in.Size(); ++i)
-						reste.PushBack(in[i]);
-					in = reste;
+						rest.PushBack(in[i]);
+					in = rest;
 					continue;
 				}
 				if (st == SEC_E_OK) {
-					NkVector<uint8> reste; // des donnees deja chiffrees apres la poignee de main
+					NkVector<uint8> rest; // des donnees deja chiffrees apres la poignee de main
 					if (entree[1].BufferType == SECBUFFER_EXTRA && entree[1].cbBuffer > 0)
 						for (usize i = in.Size() - entree[1].cbBuffer; i < in.Size(); ++i)
-							reste.PushBack(in[i]);
-					in = reste;
-					ouverte = true;
+							rest.PushBack(in[i]);
+					in = rest;
+					opened = true;
 					break;
 				}
-				const bool cert = StatutCertificat(st);
+				const bool cert = CertificateStatus(st);
 				// le refus, nomme : ce que Rodolf lira dans le panneau du direct
 				const char *pourquoi =
 					st == SEC_E_UNTRUSTED_ROOT	  ? "TLS : certificat du serveur refuse par Windows (autorite inconnue)"
@@ -270,36 +270,36 @@ namespace nkentseu {
 				Close();
 				return cert ? NkNetResult::NK_NET_AUTH_FAILED : NkNetResult::NK_NET_SOCKET_ERROR;
 			}
-			if (!ouverte) { // avant le 23/12 : if (st != SEC_E_OK) ; un tour rate a la lecture laissait st a OK
+			if (!opened) { // avant le 23/12 : if (st != SEC_E_OK) ; un tour rate a la lecture laissait st a OK
 				Fail("TLS : poignee de main sans fin", (int32)st, false);
 				Close();
 				return NkNetResult::NK_NET_SOCKET_ERROR;
 			}
 			// L'epingle : le certificat recu doit etre EXACTEMENT celui attendu (bancs : un certificat de test).
-			if (epingle) {
+			if (pin) {
 				PCCERT_CONTEXT c = nullptr;
 				st = ::QueryContextAttributesA(Ctx(mCtx), SECPKG_ATTR_REMOTE_CERT_CONTEXT, &c);
-				bool egal = st == SEC_E_OK && c && (usize)c->cbCertEncoded == pinnedSize;
-				for (usize i = 0; egal && i < pinnedSize; ++i)
-					egal = c->pbCertEncoded[i] == pinnedDer[i];
+				bool equal = st == SEC_E_OK && c && (usize)c->cbCertEncoded == pinnedSize;
+				for (usize i = 0; equal && i < pinnedSize; ++i)
+					equal = c->pbCertEncoded[i] == pinnedDer[i];
 				if (c)
 					::CertFreeCertificateContext(c);
-				if (!egal && !mutationEpingleIgnoree) {
+				if (!equal && !mutationPinIgnored) {
 					Fail("TLS : certificat du serveur refuse (ce n'est pas le certificat epingle)", 0, true);
 					Close();
 					return NkNetResult::NK_NET_AUTH_FAILED;
 				}
 			}
-			SecPkgContext_StreamSizes tailles = {};
-			st = ::QueryContextAttributesA(Ctx(mCtx), SECPKG_ATTR_STREAM_SIZES, &tailles);
+			SecPkgContext_StreamSizes sizes = {};
+			st = ::QueryContextAttributesA(Ctx(mCtx), SECPKG_ATTR_STREAM_SIZES, &sizes);
 			if (st != SEC_E_OK) {
 				Fail("TLS : tailles d'enregistrement illisibles", (int32)st, false);
 				Close();
 				return NkNetResult::NK_NET_SOCKET_ERROR;
 			}
-			mHeader = tailles.cbHeader, mTrailer = tailles.cbTrailer, mMaxMessage = tailles.cbMaximumMessage;
+			mHeader = sizes.cbHeader, mTrailer = sizes.cbTrailer, mMaxMessage = sizes.cbMaximumMessage;
 			mOpen = true;
-			fini = true;
+			finished = true;
 			return NkNetResult::NK_NET_OK;
 		}
 
@@ -308,10 +308,10 @@ namespace nkentseu {
 				return NkNetResult::NK_NET_NOT_CONNECTED;
 			const uint8 *d = static_cast<const uint8 *>(data);
 			NkVector<uint8> paquet;
-			for (uint32 fait = 0; fait < size;) {
-				const uint32 n = (size - fait) < mMaxMessage ? (size - fait) : mMaxMessage;
+			for (uint32 done = 0; done < size;) {
+				const uint32 n = (size - done) < mMaxMessage ? (size - done) : mMaxMessage;
 				paquet.Resize((usize)mHeader + n + mTrailer);
-				memory::NkCopy(paquet.Data() + mHeader, d + fait, n);
+				memory::NkCopy(paquet.Data() + mHeader, d + done, n);
 				SecBuffer b[4] = {};
 				b[0].BufferType = SECBUFFER_STREAM_HEADER, b[0].pvBuffer = paquet.Data(), b[0].cbBuffer = mHeader;
 				b[1].BufferType = SECBUFFER_DATA, b[1].pvBuffer = paquet.Data() + mHeader, b[1].cbBuffer = n;
@@ -324,9 +324,9 @@ namespace nkentseu {
 					Fail("TLS : chiffrement impossible", (int32)st, false);
 					return NkNetResult::NK_NET_SOCKET_ERROR;
 				}
-				if (!ToutEnvoyer(*mSocket, paquet.Data(), b[0].cbBuffer + b[1].cbBuffer + b[2].cbBuffer))
+				if (!SendAll(*mSocket, paquet.Data(), b[0].cbBuffer + b[1].cbBuffer + b[2].cbBuffer))
 					return NkNetResult::NK_NET_SOCKET_ERROR;
-				fait += n;
+				done += n;
 			}
 			return NkNetResult::NK_NET_OK;
 		}
@@ -398,16 +398,16 @@ namespace nkentseu {
 						 (int32)st, false);
 					return NkNetResult::NK_NET_SOCKET_ERROR;
 				}
-				NkVector<uint8> reste;
+				NkVector<uint8> rest;
 				for (int32 i = 1; i < 4; ++i) {
 					if (b[i].BufferType == SECBUFFER_DATA && b[i].cbBuffer)
 						for (unsigned long k = 0; k < b[i].cbBuffer; ++k)
 							mPlain.PushBack(static_cast<const uint8 *>(b[i].pvBuffer)[k]);
 					if (b[i].BufferType == SECBUFFER_EXTRA && b[i].cbBuffer)
 						for (usize k = mIn.Size() - b[i].cbBuffer; k < mIn.Size(); ++k)
-							reste.PushBack(mIn[k]);
+							rest.PushBack(mIn[k]);
 				}
-				mIn = reste;
+				mIn = rest;
 				if (mPlainPos < mPlain.Size()) {
 					rendre();
 					return NkNetResult::NK_NET_OK;
@@ -418,8 +418,8 @@ namespace nkentseu {
 
 		void NkTlsClient::Close() noexcept {
 			if (mOpen && mSocket && mCtxOk) { // le close_notify
-				DWORD jeton = SCHANNEL_SHUTDOWN;
-				SecBuffer b0 = {sizeof(jeton), SECBUFFER_TOKEN, &jeton};
+				DWORD token = SCHANNEL_SHUTDOWN;
+				SecBuffer b0 = {sizeof(token), SECBUFFER_TOKEN, &token};
 				SecBufferDesc d0 = {SECBUFFER_VERSION, 1, &b0};
 				if (::ApplyControlToken(Ctx(mCtx), &d0) == SEC_E_OK) {
 					SecBuffer b1 = {0, SECBUFFER_TOKEN, nullptr};
@@ -432,7 +432,7 @@ namespace nkentseu {
 							ISC_REQ_ALLOCATE_MEMORY | ISC_REQ_STREAM,
 						0, 0, nullptr, 0, Ctx(mCtx), &d1, &attributs, &ts);
 					if ((st == SEC_E_OK || st == SEC_I_CONTEXT_EXPIRED) && b1.pvBuffer && b1.cbBuffer)
-						(void)ToutEnvoyer(*mSocket, b1.pvBuffer, b1.cbBuffer);
+						(void)SendAll(*mSocket, b1.pvBuffer, b1.cbBuffer);
 					if (b1.pvBuffer)
 						::FreeContextBuffer(b1.pvBuffer);
 				}
@@ -520,7 +520,7 @@ namespace nkentseu {
 				// puis /system (NkTlsAutorites.h). Avant, /system seul :
 				// return mbedtls_x509_crt_parse_path(&c, "/system/etc/security/cacerts") >= 0 && c.version != 0;
 				usize n = 0;
-				const char *const *dossiers = NkTlsDossiersAutoritesAndroid(n);
+				const char *const *dossiers = NkTlsAndroidAuthorityFolders(n);
 				for (usize i = 0; i < n; ++i)
 					if (mbedtls_x509_crt_parse_path(&c, dossiers[i]) >= 0 && c.version != 0)
 						return true;
@@ -539,8 +539,8 @@ namespace nkentseu {
 			if (r != NkNetResult::NK_NET_OK)
 				return r;
 			Mbed(mMbed)->attenteMs = timeoutMs;
-			bool fini = false;
-			return Avancer(socket, host, pinnedDer, pinnedSize, timeoutMs, false, fini);
+			bool finished = false;
+			return Avancer(socket, host, pinnedDer, pinnedSize, timeoutMs, false, finished);
 		}
 
 		NkNetResult NkTlsClient::HandshakeStep(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
@@ -558,7 +558,7 @@ namespace nkentseu {
 			return Avancer(socket, host, pinnedDer, pinnedSize, 0, true, done);
 		}
 
-		NkNetResult NkTlsClient::Commencer(NkSocket &socket, const char *host, bool epingle) noexcept {
+		NkNetResult NkTlsClient::Commencer(NkSocket &socket, const char *host, bool pin) noexcept {
 			Close();
 			mSocket = &socket;
 			mError = NkString();
@@ -600,9 +600,9 @@ namespace nkentseu {
 					return rater("TLS : liste ALPN refusee", 0, false, NkNetResult::NK_NET_SOCKET_ERROR);
 			}
 #endif
-			if (epingle || mutationSansVerification) {
+			if (pin || mutationNoVerification) {
 				// L'epingle est comparee a la main apres la poignee de main (validation manuelle, comme Schannel).
-				mbedtls_ssl_conf_authmode(&e->conf, epingle ? MBEDTLS_SSL_VERIFY_OPTIONAL : MBEDTLS_SSL_VERIFY_NONE);
+				mbedtls_ssl_conf_authmode(&e->conf, pin ? MBEDTLS_SSL_VERIFY_OPTIONAL : MBEDTLS_SSL_VERIFY_NONE);
 			} else {
 				if (!ChargerAutorites(e->autorites))
 					return rater("TLS : aucune autorite de confiance trouvee sur ce systeme", 0, true,
@@ -620,11 +620,11 @@ namespace nkentseu {
 		}
 
 		NkNetResult NkTlsClient::Avancer(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
-										 uint32 attenteMs, bool etapes, bool &fini) noexcept {
+										 uint32 attenteMs, bool etapes, bool &finished) noexcept {
 			(void)socket;
 			(void)host; // mbed-TLS garde le nom (mbedtls_ssl_set_hostname, Commencer)
-			fini = false;
-			const bool epingle = pinnedDer && pinnedSize > 0;
+			finished = false;
+			const bool pin = pinnedDer && pinnedSize > 0;
 			auto rater = [&](const char *quoi, int code, bool cert, NkNetResult r) {
 				Fail(quoi, -code, cert);
 				Close();
@@ -659,18 +659,18 @@ namespace nkentseu {
 				return rater("TLS : poignee de main refusee", ret, false, NkNetResult::NK_NET_SOCKET_ERROR);
 			}
 			// L'epingle : le certificat recu doit etre EXACTEMENT celui attendu (bancs : un certificat de test).
-			if (epingle) {
+			if (pin) {
 				const mbedtls_x509_crt *c = mbedtls_ssl_get_peer_cert(&e->ssl);
-				bool egal = c && static_cast<usize>(c->raw.len) == pinnedSize;
-				for (usize i = 0; egal && i < pinnedSize; ++i)
-					egal = c->raw.p[i] == pinnedDer[i];
-				if (!egal && !mutationEpingleIgnoree)
+				bool equal = c && static_cast<usize>(c->raw.len) == pinnedSize;
+				for (usize i = 0; equal && i < pinnedSize; ++i)
+					equal = c->raw.p[i] == pinnedDer[i];
+				if (!equal && !mutationPinIgnored)
 					return rater("TLS : certificat du serveur refuse (ce n'est pas le certificat epingle)", 0, true,
 								 NkNetResult::NK_NET_AUTH_FAILED);
 			}
 			e->enDonnees = true;
 			mOpen = true;
-			fini = true;
+			finished = true;
 			return NkNetResult::NK_NET_OK;
 		}
 
@@ -681,10 +681,10 @@ namespace nkentseu {
 			e.lectureFaite = true; // ecrire ne lit pas la socket
 			const uint8 *d = static_cast<const uint8 *>(data);
 			int32 attentes = 0;
-			for (uint32 fait = 0; fait < size;) {
-				const int ret = mbedtls_ssl_write(&e.ssl, d + fait, size - fait);
+			for (uint32 done = 0; done < size;) {
+				const int ret = mbedtls_ssl_write(&e.ssl, d + done, size - done);
 				if (ret > 0) {
-					fait += static_cast<uint32>(ret);
+					done += static_cast<uint32>(ret);
 					continue;
 				}
 				if ((ret == MBEDTLS_ERR_SSL_WANT_WRITE || ret == MBEDTLS_ERR_SSL_WANT_READ) && ++attentes < 10000) {
