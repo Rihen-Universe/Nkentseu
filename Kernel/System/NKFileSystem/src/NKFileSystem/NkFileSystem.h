@@ -75,6 +75,7 @@ namespace nkentseu {
 	 * @enum NkFileSystemType
 	 * @brief Types de systèmes de fichiers reconnus pour identifier un volume.
 	 * @note NK_UNKNOW est conservé pour compatibilité API (faute de frappe historique).
+	 * @note Seuls NK_NTFS, NK_FAT32 et NK_EXFAT sont produits aujourd'hui (Windows) ; les autres valeurs sont réservées.
 	 */
 	enum class NkFileSystemType {
 		NK_UNKNOW, ///< Type inconnu ou non détecté (compatibilité legacy).
@@ -98,7 +99,7 @@ namespace nkentseu {
 	 *        sans lien avec le volume après sa création.
 	 */
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkDriveInfo {
-			NkString Name;			 ///< Nom du lecteur (ex: "C:/" ou "/").
+			NkString Name;			 ///< Nom du lecteur (ex: "C:\" sous Windows, "/" sous POSIX).
 			NkString Label;			 ///< Étiquette volumique (nom convivial du volume).
 			NkFileSystemType Type;	 ///< Type de système de fichiers détecté.
 			nk_int64 TotalSize;		 ///< Taille totale du volume en octets.

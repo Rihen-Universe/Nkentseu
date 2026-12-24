@@ -69,7 +69,7 @@ namespace nkentseu {
 			NkPath FullPath;		   ///< Chemin complet vers l'entrée
 			bool IsDirectory;		   ///< true si c'est un répertoire
 			bool IsFile;			   ///< true si c'est un fichier régulier
-			bool IsHidden = false;	   ///< true si caché/système (attribut OS, ou nom commençant par '.')
+			bool IsHidden = false;	   ///< true si caché ou système (attribut Windows) ; hors Windows, true si le nom commence par '.'
 			nk_int64 Size;			   ///< Taille en octets (0 pour les répertoires)
 			nk_int64 ModificationTime; ///< Timestamp de dernière modification (epoch)
 

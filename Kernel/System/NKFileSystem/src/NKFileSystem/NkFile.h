@@ -103,8 +103,8 @@ namespace nkentseu {
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Écriture + Lecture (truncate)
 		// -------------------------------------------------------------
-		NK_WRITE_READ = NK_WRITE | NK_READ,				  ///< Écriture/lecture avec truncate : "w+"
-		NK_WRITE_READ_BINARY = NK_WRITE_READ | NK_BINARY, ///< Écriture/lecture binaire avec truncate : "wb+"
+		NK_WRITE_READ = NK_WRITE | NK_READ,				  ///< Même valeur que NK_READ_WRITE : "r+", SANS troncature (ajouter NK_TRUNCATE pour obtenir "w+")
+		NK_WRITE_READ_BINARY = NK_WRITE_READ | NK_BINARY, ///< Même valeur que NK_READ_WRITE_BINARY : "rb+", SANS troncature (ajouter NK_TRUNCATE pour "wb+")
 
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Lecture + Ajout
