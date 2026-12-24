@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // ============================================================================
 // NkRefView.h — la caméra 2D du canevas infini, PURE (aucune dépendance rendu).
