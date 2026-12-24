@@ -80,6 +80,7 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKGui/Core/NkGuiContext.h"
+#include "NKGui/Core/NkGuiFont.h" // ctx.font->Valid(), Face(), Ascent() : le contexte ne fait que la déclarer
 #include "NKGui/Core/NkGuiIcons.h" // P12 : `icon`, dessine par le jeu que l'hote pose
 #include "NKGui/Widgets/NkGuiWidgets.h"
 #include "NKGui/Doc/NkGuiCibles.h" // P27 : `platform`, le design par plateforme
