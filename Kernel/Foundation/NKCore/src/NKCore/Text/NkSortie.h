@@ -3,6 +3,12 @@
 // (Tools/EnglishNaming/file_table.tsv). Inclure le nouveau nom ; ce renvoi sera retiré
 // quand plus aucun fichier ne l'inclura.
 
+/**
+ * @file NkSortie.h
+ * @brief Ancien nom gardé : inclut NKCore/Text/NkOutput.h.
+ * @ingroup CoreModule
+ */
+
 #pragma once
 
 #include "NKCore/Text/NkOutput.h"
