@@ -66,57 +66,57 @@ namespace nkentseu {
 			}
 			/// Un objet JSON est-il un appel ? `on` : le modele l'a annonce (une balise), un nom inconnu sera donc refuse en le disant.
 			bool CallOfJson(const converse::NkJsonDoc &j, int32 i, bool on, NkVector<NkTexCall> &out) {
-				if (j.EstTableau(i)) {
+				if (j.IsArray(i)) {
 					bool one = false;
-					for (uint32 k = 0; k < j.Taille(i); ++k)
+					for (uint32 k = 0; k < j.Size(i); ++k)
 						one = CallOfJson(j, j.Element(i, k), on, out) || one;
 					return one;
 				}
-				if (!j.EstObjet(i))
+				if (!j.IsObject(i))
 					return false;
 				static const char *const kNames[] = {"name", "nom", "outil", "tool", "tool_name", "function", "fonction", "action"};
 				static const char *const kArgs[] = {"arguments", "parameters", "parametres", "paramètres", "args", "input", "entree"};
 				int32 args = -1;
 				NkString name, key;
 				for (const char *k : kNames) {
-					const int32 m = j.Membre(i, k);
+					const int32 m = j.Member(i, k);
 					if (m < 0)
 						continue;
-					if (j.EstObjet(m)) // {"function":{"name":..,"arguments":..}}
+					if (j.IsObject(m)) // {"function":{"name":..,"arguments":..}}
 						return CallOfJson(j, m, on, out);
-					if (!j.EstTexte(m))
+					if (!j.IsString(m))
 						continue;
-					name = j.Texte(m);
+					name = j.Text(m);
 					key = NkString(k);
 					break;
 				}
 				for (const char *k : kArgs)
 					if (args < 0)
-						args = j.Membre(i, k);
+						args = j.Member(i, k);
 				const NkTexTool *o = NkTexFindTool(name.CStr());
 				if (!name.Empty() && (o || args >= 0 || on)) {
 					if (args >= 0) {
-						PushCall(out, name, j.EstTexte(args) ? j.Texte(args) : j.Ecrire(args));
+						PushCall(out, name, j.IsString(args) ? j.Text(args) : j.Write(args));
 						return true;
 					}
 					NkString flat("{"); // les arguments a plat, a cote du nom
-					for (uint32 k = 0; k < j.Taille(i); ++k) {
-						if (NkString(j.Cle(i, k)) == key)
+					for (uint32 k = 0; k < j.Size(i); ++k) {
+						if (NkString(j.Key(i, k)) == key)
 							continue;
 						flat.Append(flat.Length() > 1 ? "," : "");
-						converse::NkJsonChaine(j.Cle(i, k), flat);
+						converse::NkJsonString(j.Key(i, k), flat);
 						flat.Append(":");
-						flat.Append(j.Ecrire(j.Element(i, k)));
+						flat.Append(j.Write(j.Element(i, k)));
 					}
 					flat.Append("}");
 					PushCall(out, name, flat);
 					return true;
 				}
-				if (j.Taille(i) >= 1) { // {"regler":{"noeud":...}}
+				if (j.Size(i) >= 1) { // {"regler":{"noeud":...}}
 					bool one = false;
-					for (uint32 k = 0; k < j.Taille(i); ++k)
-						if (const NkTexTool *q = NkTexFindTool(j.Cle(i, k)); q && j.EstObjet(j.Element(i, k))) {
-							PushCall(out, NkString(q->name), j.Ecrire(j.Element(i, k)));
+					for (uint32 k = 0; k < j.Size(i); ++k)
+						if (const NkTexTool *q = NkTexFindTool(j.Key(i, k)); q && j.IsObject(j.Element(i, k))) {
+							PushCall(out, NkString(q->name), j.Write(j.Element(i, k)));
 							one = true;
 						}
 					return one;
@@ -125,9 +125,9 @@ namespace nkentseu {
 			}
 			bool CallOfText(const NkString &t, bool on, NkVector<NkTexCall> &out) {
 				converse::NkJsonDoc j;
-				if (!j.Lire(t) && !j.Lire(NkTexRepairJson(t.CStr())))
+				if (!j.Read(t) && !j.Read(NkTexRepairJson(t.CStr())))
 					return false;
-				return CallOfJson(j, j.Racine(), on, out);
+				return CallOfJson(j, j.Root(), on, out);
 			}
 			/// « regler(noeud="briques", joint=0.05) » -> {"noeud":"briques","joint":0.05}
 			NkString ArgumentsCited(const NkString &t) {
@@ -164,13 +164,13 @@ namespace nkentseu {
 						p += q && *p ? 1 : 0;
 					}
 					o.Append(o.Length() > 1 ? "," : "");
-					converse::NkJsonChaine(key, o);
+					converse::NkJsonString(key, o);
 					o.Append(":");
 					float32 x;
 					if (object || (!q && NkTexReadNumber(v.CStr(), x)))
 						o.Append(v);
 					else
-						converse::NkJsonChaine(v, o);
+						converse::NkJsonString(v, o);
 				}
 				o.Append("}");
 				return o;
@@ -265,13 +265,13 @@ namespace nkentseu {
 					while (*q == ' ')
 						++q;
 					if (*q == ':') // une cle sans guillemets
-						converse::NkJsonChaine(word, o);
+						converse::NkJsonString(word, o);
 					else if (word == NkString("True") || word == NkString("False") || word == NkString("None"))
 						o.Append(word[0] == 'T' ? "true" : word[0] == 'F' ? "false" : "null");
 					else if (word == NkString("true") || word == NkString("false") || word == NkString("null") || (!o.Empty() && o[o.Length() - 1] >= '0' && o[o.Length() - 1] <= '9'))
 						o.Append(word); // « 1e-3 » reste un nombre
 					else
-						converse::NkJsonChaine(word, o);
+						converse::NkJsonString(word, o);
 					continue;
 				}
 				o.Append(*p++);
@@ -292,7 +292,7 @@ namespace nkentseu {
 				if (commands.Empty())
 					return;
 				NkString a("{\"commandes\":");
-				converse::NkJsonChaine(commands, a);
+				converse::NkJsonString(commands, a);
 				a.Append("}");
 				PushCall(out, NkString("executer"), a);
 				commands = NkString();

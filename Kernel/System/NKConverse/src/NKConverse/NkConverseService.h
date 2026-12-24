@@ -17,15 +17,15 @@
 //       POST /api/show         le manifeste et les capacités d'un modèle
 //       POST /api/generate     {model, prompt, system, stream, options} : NDJSON, « response » morceau par morceau
 //       POST /api/chat         {model, messages, stream, options}       : NDJSON, « message.content »
-//     Toute application qui parle déjà à Ollama parle à nos modèles en changeant seulement l'adresse (NkIaDiscuter,
+//     Toute application qui parle déjà à Ollama parle à nos modèles en changeant seulement l'adresse (NkAIChat,
 //     le panneau IA du kit, NKCode, un script Python).
 //   - En démarrant, il ÉCRIT `<magasin de l'utilisateur>/service.txt` (adresse, pid) ; en s'arrêtant, il l'EFFACE.
-//     NkIaServiceAdresse le lit et vérifie le pid : un service tué ne passe pas pour vivant.
-//   - Il s'arrête à la demande : Arreter(), ou le fichier `<magasin>/service.stop` (`NKIa arreter`) qu'il guette.
-//   - LE CALCUL PASSE PAR UN MOTEUR REMPLAÇABLE (NkIaMoteur) : pour chaque modèle, le premier moteur qui le « sait ».
-//       NkIaMoteurEssai    une réponse FIXE, en morceaux : les bancs (aucun modèle chargé, aucune carte graphique) ;
-//       NkIaMoteurOllama   les modèles du magasin d'Ollama (moteur = ollama), relayés à Ollama par NkIaDiscuter ;
-//       NkIaMoteurCommande nos modèles (moteur = nkinfer) : une commande réglée (`moteur.nkinfer = ` dans
+//     NkAIServiceAddress le lit et vérifie le pid : un service tué ne passe pas pour vivant.
+//   - Il s'arrête à la demande : Stop(), ou le fichier `<magasin>/service.stop` (`NKIa arreter`) qu'il guette.
+//   - LE CALCUL PASSE PAR UN MOTEUR REMPLAÇABLE (NkAIEngine) : pour chaque modèle, le premier moteur qui le « sait ».
+//       NkAITestEngine    une réponse FIXE, en morceaux : les bancs (aucun modèle chargé, aucune carte graphique) ;
+//       NkAIOllamaEngine   les modèles du magasin d'Ollama (moteur = ollama), relayés à Ollama par NkAIChat ;
+//       NkAICommandEngine nos modèles (moteur = nkinfer) : une commande réglée (`moteur.nkinfer = ` dans
 //                          reglages.txt, ou NK_IA_MOTEUR_NKINFER), lancée à chaque demande (NKBoltTrain --repondre).
 //     Un seul calcul à la fois (une carte graphique) ; les listes répondent pendant un calcul.
 //     PLUS TARD (après l'entraînement d'Ilyana, sur la carte) : un moteur NKInfer qui GARDE le modèle chargé.
@@ -35,7 +35,14 @@
 // service) ; chacune doit faire rougir tests/test_service.cpp.
 // -----------------------------------------------------------------------------
 
-#include "NKConverse/NkConverseFournisseurs.h"
+/**
+ * @file NkConverseService.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le service de nos modèles (« NKIa servir »), au protocole d'Ollama, avec des moteurs remplaçables.
+ * @ingroup ConverseModule
+ */
+
+#include "NKConverse/NkConverseProviders.h"
 #include "NKContainers/Functional/NkFunction.h"
 #include "NKCore/NkAtomic.h"
 #include "NKNetwork/Transport/NkSocket.h"
@@ -51,69 +58,126 @@
 
 namespace nkentseu::converse {
 
-	/// Le port de notre service (Ollama : 11434 ; nous : 11488).
-	constexpr uint16 NK_IA_SERVICE_PORT = 11488u;
+	/** @brief Le port de notre service (Ollama : 11434 ; nous : 11488). */
+	constexpr uint16 NK_AI_SERVICE_PORT = 11488u;
 
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LA DEMANDE, telle que le service la passe au moteur
 	// ═══════════════════════════════════════════════════════════════════════
-	struct NkIaMessageService {
+	/**
+	 * @brief Un message d'une demande au service : son rôle (system, user, assistant ou tool) et son contenu.
+	 * @ingroup ConverseModule
+	 */
+	struct NkAIServiceMessage {
 			NkString role; ///< system | user | assistant | tool
-			NkString contenu;
+			NkString content;
 	};
-	struct NkIaDemandeService {
-			NkString modele; ///< le nom DEMANDÉ (« ilyana », « ilyana:latest »)
-			NkVector<NkIaMessageService> messages;
+	/**
+	 * @brief Une demande telle que le service la passe au moteur : le modèle demandé, les messages et les options de
+	 *        calcul.
+	 * Options à 0 (jetons, contexte) ou négative (température) : la valeur du moteur ou du modèle s'applique.
+	 * @ingroup ConverseModule
+	 */
+	struct NkAIServiceRequest {
+			NkString model; ///< le nom DEMANDÉ (« ilyana », « ilyana:latest »)
+			NkVector<NkAIServiceMessage> messages;
 			int32 tokens = 0;	///< options.num_predict ; 0 = celui du moteur
-			int32 contexte = 0; ///< options.num_ctx ; 0 = celui du modèle
+			int32 context = 0; ///< options.num_ctx ; 0 = celui du modèle
 			float32 temperature = -1.f; ///< options.temperature ; < 0 = celle du moteur
 	};
-	/// Reçoit chaque morceau de la réponse ; rend FAUX pour arrêter (le client est parti, le service s'arrête).
-	using NkIaSurMorceau = nkentseu::NkFunction<bool(const NkString &)>;
+	/**
+	 * @brief Reçoit chaque morceau de la réponse ; rend FAUX pour arrêter (le client est parti, le service s'arrête).
+	 */
+	using NkAIOnChunk = nkentseu::NkFunction<bool(const NkString &)>;
 
-	/// LE MOTEUR : qui calcule. Le service ne sait rien de la carte, des poids ni des gabarits.
-	class NkIaMoteur {
+	/**
+	 * @brief LE MOTEUR : qui calcule. Le service ne sait rien de la carte, des poids ni des gabarits.
+	 * @ingroup ConverseModule
+	 */
+	class NkAIEngine {
 		public:
-			virtual ~NkIaMoteur() = default;
-			virtual const char *Nom() const = 0;
-			/// Vrai : ce moteur sait calculer ce modèle (son `moteur = `, un réglage présent...).
-			virtual bool Sait(const NkIaModele &m) const = 0;
-			/// Calcule la réponse, morceau par morceau. Faux + `erreur` nommée si rien n'a pu être calculé.
-			virtual bool Generer(const NkIaModele &m, const NkIaDemandeService &d, const NkIaSurMorceau &sur,
-								 NkString &erreur) = 0;
+			virtual ~NkAIEngine() = default;
+			/**
+			 * @brief Le nom court du moteur (« essai », « ollama », « commande »).
+			 * @return une chaîne constante.
+			 */
+			virtual const char *Name() const = 0;
+			/**
+			 * @brief Dit si ce moteur sait calculer un modèle (d'après son champ « moteur = », un réglage
+			 *        présent...).
+			 * @param m le modèle du magasin.
+			 * @return true si le moteur peut le calculer.
+			 */
+			virtual bool Knows(const NkAIModel &m) const = 0;
+			/**
+			 * @brief Calcule la réponse d'une demande, morceau par morceau.
+			 * @param m le modèle à calculer.
+			 * @param d la demande (messages et options).
+			 * @param onChunk reçoit chaque morceau de texte ; rend false pour arrêter.
+			 * @param error reçoit la raison d'un échec.
+			 * @return false si rien n'a pu être calculé.
+			 */
+			virtual bool Generate(const NkAIModel &m, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk,
+								 NkString &error) = 0;
 	};
 
 	namespace servicedetail {
-		/// Les contre-épreuves : la même variable que le magasin (NK_IA_MAGASIN_MUTATION).
-		inline bool Muter(const char *nom) {
-			return magasindetail::Mutation(nom);
+		/**
+		 * @brief Dit si une contre-épreuve est demandée, par la même variable que le magasin
+		 *        (NK_IA_MAGASIN_MUTATION).
+		 * @param name le nom de la contre-épreuve.
+		 * @return true si la variable vaut ce nom.
+		 */
+		inline bool IsMutated(const char *name) {
+			return storedetail::Mutation(name);
 		}
-		/// Le dernier message de `role`, vide s'il n'y en a pas.
-		inline NkString Dernier(const NkIaDemandeService &d, const char *role) {
+		/**
+		 * @brief Le contenu du dernier message d'un rôle donné.
+		 * @param d la demande.
+		 * @param role le rôle cherché.
+		 * @return le contenu, ou une chaîne vide s'il n'y en a pas.
+		 */
+		inline NkString Last(const NkAIServiceRequest &d, const char *role) {
 			for (usize i = d.messages.Size(); i > 0; --i)
 				if (d.messages[i - 1].role == role)
-					return d.messages[i - 1].contenu;
+					return d.messages[i - 1].content;
 			return NkString();
 		}
-		inline NkString Entier(int64 v) {
+		/**
+		 * @brief Écrit un entier signé en décimal.
+		 * @param v la valeur.
+		 * @return le texte décimal de v.
+		 */
+		inline NkString FormatInteger(int64 v) {
 			char b[32];
 			snprintf(b, sizeof(b), "%lld", static_cast<long long>(v));
 			return NkString(b);
 		}
-		/// Remplace chaque `trou` par `val`.
-		inline void Remplir(NkString &s, const char *trou, const NkString &val) {
-			const NkString::SizeType lt = static_cast<NkString::SizeType>(strlen(trou));
+		/**
+		 * @brief Remplace chaque occurrence d'un trou par une valeur.
+		 * @param s le texte à modifier sur place.
+		 * @param hole le motif à remplacer.
+		 * @param val le texte mis à sa place.
+		 */
+		inline void Fill(NkString &s, const char *hole, const NkString &val) {
+			const NkString::SizeType lt = static_cast<NkString::SizeType>(strlen(hole));
 			NkString::SizeType pos = 0;
 			for (;;) {
-				const NkString::SizeType i = s.Find(trou, pos);
+				const NkString::SizeType i = s.Find(hole, pos);
 				if (i == NkString::npos)
 					break;
 				s.Replace(i, lt, val.CStr());
 				pos = i + val.Length();
 			}
 		}
-		/// Une ligne de texte : les retours deviennent des espaces, la barre « | » (séparateur de NKBoltTrain) un « / ».
-		inline NkString SurUneLigne(const NkString &t) {
+		/**
+		 * @brief Met un texte sur une ligne : les sauts de ligne deviennent des espaces, « | » devient « / », les
+		 *        bords sont nettoyés.
+		 * La barre est le séparateur de NKBoltTrain.
+		 * @param t le texte.
+		 * @return le texte sur une ligne.
+		 */
+		inline NkString SingleLine(const NkString &t) {
 			NkString o;
 			for (NkString::SizeType i = 0; i < t.Length(); ++i) {
 				const char c = t[i];
@@ -124,8 +188,11 @@ namespace nkentseu::converse {
 			o.Trim();
 			return o;
 		}
-		/// L'heure UTC au format d'Ollama (« created_at »).
-		inline NkString Maintenant() {
+		/**
+		 * @brief L'heure UTC au format d'Ollama (« created_at », par exemple « 2026-12-24T14:05:00Z »).
+		 * @return l'heure écrite.
+		 */
+		inline NkString Now() {
 			const time_t t = ::time(nullptr); // « time » seul désigne l'espace nkentseu::time
 			struct tm g;
 			memset(&g, 0, sizeof(g));
@@ -144,33 +211,41 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LES MOTEURS
 	// ═══════════════════════════════════════════════════════════════════════
-	/// LE MOTEUR D'ESSAI : une réponse FIXE (« Réponse d'essai de <modèle>, sans modèle chargé. »), un morceau par mot,
-	/// pour que le flux se voie. Aucun poids lu, aucune carte. C'est un INSTRUMENT de banc, pas un bouchon de confort :
-	/// il prouve toute la chaîne (service, protocole, flux, repli) de façon reproductible. Condition de retrait : aucune.
-	class NkIaMoteurEssai final : public NkIaMoteur {
+	/**
+	 * @brief LE MOTEUR D'ESSAI : une réponse FIXE (« Réponse d'essai de <modèle>, sans modèle chargé. »), un morceau par mot,
+	 * pour que le flux se voie. Aucun poids lu, aucune carte. C'est un INSTRUMENT de banc, pas un bouchon de confort :
+	 * il prouve toute la chaîne (service, protocole, flux, repli) de façon reproductible. Condition de retrait : aucune.
+	 * @ingroup ConverseModule
+	 */
+	class NkAITestEngine final : public NkAIEngine {
 		public:
-			NkAtomicUInt32 appels{0u};
+			NkAtomicUInt32 calls{0u};
 
-			static NkString Texte(const NkIaModele &m) {
-				return NkString("Réponse d'essai de ") + m.NomComplet() + ", sans modèle chargé.";
+			/**
+			 * @brief La réponse fixe du moteur d'essai pour un modèle.
+			 * @param m le modèle.
+			 * @return « Réponse d'essai de <nom complet>, sans modèle chargé. »
+			 */
+			static NkString Text(const NkAIModel &m) {
+				return NkString("Réponse d'essai de ") + m.FullName() + ", sans modèle chargé.";
 			}
-			const char *Nom() const override {
+			const char *Name() const override {
 				return "essai";
 			}
-			bool Sait(const NkIaModele &) const override {
+			bool Knows(const NkAIModel &) const override {
 				return true;
 			}
-			bool Generer(const NkIaModele &m, const NkIaDemandeService &, const NkIaSurMorceau &sur, NkString &) override {
-				(void)appels.FetchAdd(1u);
-				const NkString t = Texte(m);
-				if (servicedetail::Muter("flux-entier")) {
-					(void)sur(t);
+			bool Generate(const NkAIModel &m, const NkAIServiceRequest &, const NkAIOnChunk &onChunk, NkString &) override {
+				(void)calls.FetchAdd(1u);
+				const NkString t = Text(m);
+				if (servicedetail::IsMutated("flux-entier")) {
+					(void)onChunk(t);
 					return true;
 				}
 				NkString::SizeType a = 0;
 				for (NkString::SizeType i = 1; i <= t.Length(); ++i)
 					if (i == t.Length() || t[i] == ' ') {
-						if (!sur(t.SubStr(a, i - a)))
+						if (!onChunk(t.SubStr(a, i - a)))
 							return true;
 						a = i;
 					}
@@ -178,120 +253,147 @@ namespace nkentseu::converse {
 			}
 	};
 
-	/// LE RELAIS VERS OLLAMA : un modèle du magasin d'Ollama (moteur = ollama) est calculé par Ollama lui-même, par le
-	/// client de production (NkIaDiscuter). Adresse : `adresse`, sinon NK_IA_OLLAMA, sinon http://127.0.0.1:11434.
-	class NkIaMoteurOllama final : public NkIaMoteur {
+	/**
+	 * @brief LE RELAIS VERS OLLAMA : un modèle du magasin d'Ollama (moteur = ollama) est calculé par Ollama lui-même, par le
+	 * client de production (NkAIChat). Adresse : `address`, sinon NK_IA_OLLAMA, sinon http://127.0.0.1:11434.
+	 * @ingroup ConverseModule
+	 */
+	class NkAIOllamaEngine final : public NkAIEngine {
 		public:
-			NkString adresse;
+			NkString address;
 
-			NkString Adresse() const {
-				if (!adresse.Empty())
-					return adresse;
+			/**
+			 * @brief L'adresse du service Ollama qui calcule : le champ adresse, sinon NK_IA_OLLAMA, sinon
+			 *        http://127.0.0.1:11434.
+			 * @return l'adresse.
+			 */
+			NkString Address() const {
+				if (!address.Empty())
+					return address;
 				const char *e = env::GetEnvVar("NK_IA_OLLAMA");
 				return (e && *e) ? NkString(e) : NkString("http://127.0.0.1:11434");
 			}
-			const char *Nom() const override {
+			const char *Name() const override {
 				return "ollama";
 			}
-			bool Sait(const NkIaModele &m) const override {
-				return m.moteur == "ollama";
+			bool Knows(const NkAIModel &m) const override {
+				return m.engine == "ollama";
 			}
-			bool Generer(const NkIaModele &m, const NkIaDemandeService &d, const NkIaSurMorceau &sur,
-						 NkString &erreur) override {
-				NkReglagesFournisseur r;
+			bool Generate(const NkAIModel &m, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk,
+						 NkString &error) override {
+				NkProviderSettings r;
 				r.id = NkString("ollama-relais");
-				r.genre = NkGenreFournisseur::NK_OLLAMA;
-				r.adresse = Adresse();
-				r.modele = m.NomComplet();
-				if (d.contexte > 0)
-					r.contexte = d.contexte;
+				r.kind = NkProviderKind::NK_ProviderKind_Ollama;
+				r.address = Address();
+				r.model = m.FullName();
+				if (d.context > 0)
+					r.context = d.context;
 				if (d.tokens > 0)
-					r.sortieMax = d.tokens;
+					r.maxOutput = d.tokens;
 				if (d.temperature >= 0.f)
 					r.temperature = d.temperature;
-				NkRequeteIA q;
-				q.outilsNatifs = false;
+				NkAIRequest q;
+				q.nativeTools = false;
 				for (usize i = 0; i < d.messages.Size(); ++i) {
-					NkMessageIA x;
+					NkAIMessage x;
 					const NkString &ro = d.messages[i].role;
-					x.role = ro == "system"	   ? NkRoleIA::NK_SYSTEME
-							 : ro == "assistant" ? NkRoleIA::NK_ASSISTANT
-							 : ro == "tool"		 ? NkRoleIA::NK_OUTIL
-												 : NkRoleIA::NK_UTILISATEUR;
-					x.texte = d.messages[i].contenu;
+					x.role = ro == "system"	   ? NkAIRole::NK_AIRole_System
+							 : ro == "assistant" ? NkAIRole::NK_AIRole_Assistant
+							 : ro == "tool"		 ? NkAIRole::NK_AIRole_Tool
+												 : NkAIRole::NK_AIRole_User;
+					x.text = d.messages[i].content;
 					q.messages.PushBack(x);
 				}
-				NkReponseIA rep;
-				bool continuer = true;
-				NkAtomicBool annuler{false};
-				const bool ok = NkIaDiscuter(
-					r, NkString(), q, rep,
+				NkAIResponse resp;
+				bool keepGoing = true;
+				NkAtomicBool cancel{false};
+				const bool ok = NkAIChat(
+					r, NkString(), q, resp,
 					[&](const NkString &t) {
-						if (continuer && !sur(t)) {
-							continuer = false;
-							annuler.Store(true);
+						if (keepGoing && !onChunk(t)) {
+							keepGoing = false;
+							cancel.Store(true);
 						}
 					},
-					&annuler);
-				if (!ok && continuer) {
-					erreur = NkString("Ollama (") + r.adresse + ") : " + rep.erreur;
+					&cancel);
+				if (!ok && keepGoing) {
+					error = NkString("Ollama (") + r.address + ") : " + resp.error;
 					return false;
 				}
 				return true;
 			}
 	};
 
-	/// LA COMMANDE : nos modèles (moteur = nkinfer aujourd'hui) calculés par un programme lancé à chaque demande.
-	/// Le gabarit : `gabarit`, sinon NK_IA_MOTEUR_<MOTEUR>, sinon `moteur.<moteur> = ` de reglages.txt. Ses trous :
-	///   {invite} (le fichier écrit pour lui), {sortie} (le fichier qu'il écrit), {poids} (les poids ; ceux de la BASE
-	///   pour un adaptateur), {adaptateur}, {modele}, {tokens}, {contexte}.
-	/// Le format de l'invite : `format`, sinon NK_IA_MOTEUR_<MOTEUR>_FORMAT, sinon `moteur.<moteur>.format = ` :
-	///   « texte »     (défaut) l'invite est la conversation en texte, la sortie la réponse entière (NK_PROCESSUS) ;
-	///   « questions » NKBoltTrain --repondre : l'invite « 1 | fr | discuter | <question> » (l'échange d'avant en
-	///                 « q => r => q »), la sortie « 1 | <réponse> » (« \n » échappés).
-	class NkIaMoteurCommande final : public NkIaMoteur {
+	/**
+	 * @brief Moteur par commande : nos modèles (moteur = nkinfer aujourd'hui) calculés par un programme lancé à chaque
+	 *        demande, d'après un gabarit à trous ({invite}, {sortie}, {poids}, {modele}...).
+	 * @ingroup ConverseModule
+	 * @note Explication longue (gabarit, trous, formats « texte » et « questions ») :
+	 *       Docs/reference/fr/NKConverse/NkAICommandEngine.md.
+	 */
+	class NkAICommandEngine final : public NkAIEngine {
 		public:
-			NkString moteur = NkString("nkinfer");
-			NkString gabarit;
+			NkString engine = NkString("nkinfer");
+			NkString commandTemplate;
 			NkString format;
 
-			NkString Reglage(const char *suffixe) const {
+			/**
+			 * @brief Lit un réglage du moteur : la variable NK_IA_MOTEUR_<MOTEUR>[_<SUFFIXE>], sinon
+			 *        « moteur.<moteur>[.<suffixe>] » du magasin.
+			 * @param suffix le suffixe du réglage (vide pour le gabarit lui-même).
+			 * @return la valeur, ou une chaîne vide.
+			 */
+			NkString Setting(const char *suffix) const {
 				NkString e("NK_IA_MOTEUR_");
-				for (NkString::SizeType i = 0; i < moteur.Length(); ++i) {
-					const char c = moteur[i];
+				for (NkString::SizeType i = 0; i < engine.Length(); ++i) {
+					const char c = engine[i];
 					e.Append((c >= 'a' && c <= 'z') ? static_cast<char>(c - 'a' + 'A') : c);
 				}
 				NkString r("moteur.");
-				r.Append(moteur);
-				if (*suffixe) {
+				r.Append(engine);
+				if (*suffix) {
 					e.Append("_");
-					e.Append(suffixe);
+					e.Append(suffix);
 					r.Append(".");
-					r.Append(suffixe);
+					r.Append(suffix);
 				}
 				const char *v = env::GetEnvVar(e.CStr());
 				if (v && *v)
 					return NkString(v);
-				return NkIaReglageMagasin(r.CStr());
+				return NkAIStoreSetting(r.CStr());
 			}
-			NkString Gabarit() const {
-				return gabarit.Empty() ? Reglage("") : gabarit;
+			/**
+			 * @brief Le gabarit de la commande : le champ gabarit, sinon le réglage du moteur.
+			 * @return le gabarit, ou une chaîne vide.
+			 */
+			NkString Template() const {
+				return commandTemplate.Empty() ? Setting("") : commandTemplate;
 			}
+			/**
+			 * @brief Le format d'échange avec la commande : « texte » (par défaut) ou « questions » (NKBoltTrain
+			 *        --repondre).
+			 * @return le format.
+			 */
 			NkString Format() const {
 				if (!format.Empty())
 					return format;
-				const NkString f = Reglage("FORMAT");
+				const NkString f = Setting("FORMAT");
 				return f.Empty() ? NkString("texte") : f;
 			}
-			const char *Nom() const override {
+			const char *Name() const override {
 				return "commande";
 			}
-			bool Sait(const NkIaModele &m) const override {
-				return m.moteur == moteur && !Gabarit().Empty();
+			bool Knows(const NkAIModel &m) const override {
+				return m.engine == engine && !Template().Empty();
 			}
 
-			/// L'invite au format de NKBoltTrain --repondre : une ligne, quatre champs.
-			static NkString Questions(const NkIaDemandeService &d) {
+			/**
+			 * @brief L'invite au format de NKBoltTrain --repondre, sur une ligne.
+			 * L'échange d'avant (question, réponse) précède la dernière question, séparé par « => ».
+			 * @param d la demande.
+			 * @return la ligne à envoyer.
+			 */
+			static NkString Questions(const NkAIServiceRequest &d) {
 				using namespace servicedetail;
 				NkString q;
 				// L'échange d'avant (question, réponse) s'il existe : « q => r => q ».
@@ -299,23 +401,28 @@ namespace nkentseu::converse {
 				while (u > 0 && d.messages[u - 1].role != "user")
 					--u;
 				if (u >= 3 && d.messages[u - 2].role == "assistant" && d.messages[u - 3].role == "user") {
-					q.Append(SurUneLigne(d.messages[u - 3].contenu));
+					q.Append(SingleLine(d.messages[u - 3].content));
 					q.Append(" => ");
-					q.Append(SurUneLigne(d.messages[u - 2].contenu));
+					q.Append(SingleLine(d.messages[u - 2].content));
 					q.Append(" => ");
 				}
-				q.Append(SurUneLigne(Dernier(d, "user")));
+				q.Append(SingleLine(Last(d, "user")));
 				return NkString("1 | fr | discuter | ") + q + "\n";
 			}
-			/// La réponse de NKBoltTrain : « 1 | <réponse> », les retours échappés en « \n ».
-			static NkString LireQuestions(const NkString &sortie) {
-				const NkString::SizeType b = sortie.Find("| ");
+			/**
+			 * @brief Lit la réponse de NKBoltTrain (« 1 | <réponse> », sauts de ligne échappés en « \n ») ; seule la
+			 *        première ligne compte.
+			 * @param output la sortie de la commande.
+			 * @return la réponse, ou une chaîne vide si la sortie n'a pas cette forme.
+			 */
+			static NkString ReadQuestions(const NkString &output) {
+				const NkString::SizeType b = output.Find("| ");
 				if (b == NkString::npos)
 					return NkString();
 				NkString o;
-				for (NkString::SizeType i = b + 2; i < sortie.Length(); ++i) {
-					const char c = sortie[i];
-					if (c == '\\' && i + 1 < sortie.Length() && sortie[i + 1] == 'n') {
+				for (NkString::SizeType i = b + 2; i < output.Length(); ++i) {
+					const char c = output[i];
+					if (c == '\\' && i + 1 < output.Length() && output[i + 1] == 'n') {
 						o.Append('\n');
 						++i;
 					} else if (c == '\n' || c == '\r') {
@@ -327,72 +434,77 @@ namespace nkentseu::converse {
 				o.Trim();
 				return o;
 			}
-			/// La conversation en texte (format « texte »).
-			static NkString Transcription(const NkIaDemandeService &d) {
+			/**
+			 * @brief La conversation en texte (format « texte ») : le message seul s'il n'y en a qu'un, sinon « rôle
+			 *        : contenu » par message.
+			 * @param d la demande.
+			 * @return le texte à envoyer.
+			 */
+			static NkString Transcription(const NkAIServiceRequest &d) {
 				if (d.messages.Size() == 1)
-					return d.messages[0].contenu;
+					return d.messages[0].content;
 				NkString t;
 				for (usize i = 0; i < d.messages.Size(); ++i) {
 					t.Append(d.messages[i].role);
 					t.Append(" : ");
-					t.Append(d.messages[i].contenu);
+					t.Append(d.messages[i].content);
 					t.Append("\n\n");
 				}
 				return t;
 			}
 
-			bool Generer(const NkIaModele &m, const NkIaDemandeService &d, const NkIaSurMorceau &sur,
-						 NkString &erreur) override {
+			bool Generate(const NkAIModel &m, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk,
+						 NkString &error) override {
 				using namespace servicedetail;
-				NkString poids, adaptateur;
-				if (const NkIaFichierModele *f = m.Fichier("poids"))
-					poids = f->resolu;
+				NkString weights, adapter;
+				if (const NkAIModelFile *f = m.File("poids"))
+					weights = f->resolved;
 				if (m.format == "adaptateur") {
-					if (const NkIaFichierModele *a = m.Fichier("adaptateur"))
-						adaptateur = a->resolu;
-					NkVector<NkIaModele> ms;
-					NkIaChercherModeles(ms);
-					const int32 b = NkIaTrouverModele(ms, m.base.CStr());
-					if (b < 0 || !ms[static_cast<usize>(b)].complet) {
-						erreur = NkString("la base « ") + m.base + " » de " + m.NomComplet() + " est absente ou incomplète";
+					if (const NkAIModelFile *a = m.File("adaptateur"))
+						adapter = a->resolved;
+					NkVector<NkAIModel> ms;
+					NkAISearchModels(ms);
+					const int32 b = NkAIFindModel(ms, m.base.CStr());
+					if (b < 0 || !ms[static_cast<usize>(b)].full) {
+						error = NkString("la base « ") + m.base + " » de " + m.FullName() + " est absente ou incomplète";
 						return false;
 					}
-					if (const NkIaFichierModele *bp = ms[static_cast<usize>(b)].Fichier("poids"))
-						poids = bp->resolu;
+					if (const NkAIModelFile *bp = ms[static_cast<usize>(b)].File("poids"))
+						weights = bp->resolved;
 				}
-				NkString g = Gabarit();
+				NkString g = Template();
 				if (g.Empty()) {
-					erreur = NkString("aucune commande pour le moteur « ") + moteur + " » (moteur." + moteur +
+					error = NkString("aucune commande pour le moteur « ") + engine + " » (moteur." + engine +
 							 " = ... dans reglages.txt)";
 					return false;
 				}
-				Remplir(g, "{poids}", poids);
-				Remplir(g, "{adaptateur}", adaptateur);
-				Remplir(g, "{modele}", m.NomComplet());
-				Remplir(g, "{tokens}", Entier(d.tokens > 0 ? d.tokens : 256));
-				Remplir(g, "{contexte}", Entier(d.contexte > 0 ? d.contexte : (m.contexte > 0 ? m.contexte : 4096)));
+				Fill(g, "{poids}", weights);
+				Fill(g, "{adaptateur}", adapter);
+				Fill(g, "{modele}", m.FullName());
+				Fill(g, "{tokens}", FormatInteger(d.tokens > 0 ? d.tokens : 256));
+				Fill(g, "{contexte}", FormatInteger(d.context > 0 ? d.context : (m.context > 0 ? m.context : 4096)));
 				const bool questions = Format() == "questions";
 				NkConverseRequest req;
 				req.prompt = questions ? Questions(d) : Transcription(d);
-				NkConverseBackendProcessus p;
-				p.nom = NkString("nkia-") + moteur;
-				p.gabarit = g;
-				p.invitePath = transportdetail::FichierTemporaire("nkia_invite.txt");
-				p.sortiePath = transportdetail::FichierTemporaire("nkia_sortie.txt");
+				NkConverseBackendProcess p;
+				p.name = NkString("nkia-") + engine;
+				p.commandTemplate = g;
+				p.promptPath = transportdetail::TemporaryFile("nkia_invite.txt");
+				p.outputPath = transportdetail::TemporaryFile("nkia_sortie.txt");
 				NkConverseReply out;
 				const bool ok = p.Complete(req, out);
-				NkFile::Delete(p.invitePath.CStr());
-				NkFile::Delete(p.sortiePath.CStr());
+				NkFile::Delete(p.promptPath.CStr());
+				NkFile::Delete(p.outputPath.CStr());
 				if (!ok) {
-					erreur = out.error;
+					error = out.error;
 					return false;
 				}
-				const NkString texte = questions ? LireQuestions(out.text) : out.text;
-				if (texte.Empty()) {
-					erreur = NkString("le moteur « ") + moteur + " » a rendu une réponse vide";
+				const NkString text = questions ? ReadQuestions(out.text) : out.text;
+				if (text.Empty()) {
+					error = NkString("le moteur « ") + engine + " » a rendu une réponse vide";
 					return false;
 				}
-				(void)sur(texte);
+				(void)onChunk(text);
 				return true;
 			}
 	};
@@ -400,184 +512,223 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LE SERVICE
 	// ═══════════════════════════════════════════════════════════════════════
-	class NkIaService {
+	/**
+	 * @brief Le service local de nos modèles (« NKIa servir ») : il parle le protocole d'Ollama sur 127.0.0.1.
+	 * Chaque modèle complet du magasin est calculé par le premier moteur qui le sait. Le service écrit service.txt
+	 * (adresse, pid) au démarrage et guette service.stop.
+	 * @ingroup ConverseModule
+	 */
+	class NkAIService {
 		public:
-			/// Les moteurs, dans l'ordre, NON possédés : le premier qui sait un modèle le calcule.
-			NkVector<NkIaMoteur *> moteurs;
-			/// Vrai : service.txt est écrit dans le magasin de l'utilisateur, et service.stop y est guetté.
-			bool ecrireFichier = true;
+			/** @brief Les moteurs, dans l'ordre, NON possédés : le premier qui sait un modèle le calcule. */
+			NkVector<NkAIEngine *> engines;
+			/** @brief Vrai : service.txt est écrit dans le magasin de l'utilisateur, et service.stop y est guetté. */
+			bool writeFile = true;
 			NkString version = NkString("0.1.0");
 
-			NkIaService() = default;
-			NkIaService(const NkIaService &) = delete;
-			NkIaService &operator=(const NkIaService &) = delete;
-			~NkIaService() {
-				Arreter();
+			NkAIService() = default;
+			NkAIService(const NkAIService &) = delete;
+			NkAIService &operator=(const NkAIService &) = delete;
+			~NkAIService() {
+				Stop();
 			}
 
-			/// Écoute sur 127.0.0.1:`port` (0 : le premier port libre à partir de 39480, pour les bancs). Refuse si un
-			/// autre service vivant a écrit service.txt, ou si le port est pris.
-			bool Demarrer(uint16 port, NkString &erreur) {
-				Arreter();
-				if (ecrireFichier) {
+			/**
+			 * @brief Démarre l'écoute et le fil du service.
+			 * @param port le port d'écoute ; 0 : le premier libre de 39480 à 39520 (pour les bancs).
+			 * @param error reçoit la raison d'un refus.
+			 * @return false si un autre service vivant a écrit service.txt, ou si le port est pris.
+			 */
+			bool Start(uint16 port, NkString &error) {
+				Stop();
+				if (writeFile) {
 					NkString a;
 					uint32 pid = 0u;
-					if (NkIaLireFichierService(a, pid) && pid != 0u && pid != NkIaPidCourant() && NkIaProcessusVivant(pid)) {
-						erreur = NkString("un service tourne déjà : ") + a + " (pid " + servicedetail::Entier(pid) +
+					if (NkAIReadServiceFile(a, pid) && pid != 0u && pid != NkAICurrentPid() && NkAIProcessAlive(pid)) {
+						error = NkString("un service tourne déjà : ") + a + " (pid " + servicedetail::FormatInteger(pid) +
 								 ") ; « NKIa arreter » l'arrête";
 						return false;
 					}
 				}
 				(void)net::NkSocket::PlatformInit();
-				const uint32 premier = port ? port : 39480u;
-				const uint32 dernier = port ? port : 39520u;
-				for (uint32 p = premier; p <= dernier; ++p) {
-					if (mEcoute.Create(net::NkAddress::Loopback(static_cast<uint16>(p)), net::NkSocket::Type::NK_Socket_TCP) !=
+				const uint32 first = port ? port : 39480u;
+				const uint32 last = port ? port : 39520u;
+				for (uint32 p = first; p <= last; ++p) {
+					if (mListener.Create(net::NkAddress::Loopback(static_cast<uint16>(p)), net::NkSocket::Type::NK_Socket_TCP) !=
 						net::NkNetResult::NK_NetResult_OK)
 						continue;
-					if (mEcoute.Listen(16u) != net::NkNetResult::NK_NetResult_OK) {
-						mEcoute.Close();
+					if (mListener.Listen(16u) != net::NkNetResult::NK_NetResult_OK) {
+						mListener.Close();
 						continue;
 					}
-					(void)mEcoute.SetNonBlocking(true);
+					(void)mListener.SetNonBlocking(true);
 					mPort = static_cast<uint16>(p);
 					break;
 				}
 				if (mPort == 0u) {
-					erreur = port ? NkString("le port ") + servicedetail::Entier(port) + " de 127.0.0.1 est pris"
+					error = port ? NkString("le port ") + servicedetail::FormatInteger(port) + " de 127.0.0.1 est pris"
 								  : NkString("aucun port libre sur 127.0.0.1");
 					return false;
 				}
-				if (ecrireFichier) {
-					const NkString u = NkIaMagasinUtilisateur();
+				if (writeFile) {
+					const NkString u = NkAIUserStore();
 					if (!NkDirectory::Exists(u.CStr()))
 						(void)NkDirectory::CreateRecursive(u.CStr());
-					const NkString stop = magasindetail::Joindre(u, "service.stop");
+					const NkString stop = storedetail::Join(u, "service.stop");
 					if (NkFile::Exists(stop.CStr()))
 						NkFile::Delete(stop.CStr());
 					const NkString t = NkString("# Écrit par NKIa servir à son démarrage, effacé à son arrêt.\nadresse = ") +
-									   Adresse() + "\npid = " + servicedetail::Entier(NkIaPidCourant()) + "\n";
-					if (!NkFile::WriteAllText(NkIaFichierService().CStr(), t.CStr())) {
-						erreur = NkString("service.txt non écrit dans ") + u;
-						mEcoute.Close();
+									   Address() + "\npid = " + servicedetail::FormatInteger(NkAICurrentPid()) + "\n";
+					if (!NkFile::WriteAllText(NkAIServiceFile().CStr(), t.CStr())) {
+						error = NkString("service.txt non écrit dans ") + u;
+						mListener.Close();
 						mPort = 0u;
 						return false;
 					}
 				}
 				mStop.Store(false);
-				mArretDemande.Store(false);
-				mFil = new threading::NkThread([this](void *) { Boucle(); });
+				mStopRequested.Store(false);
+				mThread = new threading::NkThread([this](void *) { Loop(); });
 				return true;
 			}
 
-			/// Arrête l'écoute, attend les demandes en cours (elles s'arrêtent au morceau suivant), efface service.txt
-			/// (s'il est le sien) et service.stop.
-			void Arreter() {
+			/**
+			 * @brief Arrête l'écoute, attend les demandes en cours (elles s'arrêtent au morceau suivant), efface service.txt
+			 * (s'il est le sien) et service.stop.
+			 */
+			void Stop() {
 				mStop.Store(true);
-				if (mFil) {
-					mFil->Join();
-					delete mFil;
-					mFil = nullptr;
+				if (mThread) {
+					mThread->Join();
+					delete mThread;
+					mThread = nullptr;
 				}
-				Ramasser(true);
-				mEcoute.Close();
-				if (mPort != 0u && ecrireFichier && !servicedetail::Muter("service-garde-fichier")) {
+				Collect(true);
+				mListener.Close();
+				if (mPort != 0u && writeFile && !servicedetail::IsMutated("service-garde-fichier")) {
 					NkString a;
 					uint32 pid = 0u;
-					if (NkIaLireFichierService(a, pid) && pid == NkIaPidCourant() && a == Adresse())
-						NkFile::Delete(NkIaFichierService().CStr());
-					const NkString stop = magasindetail::Joindre(NkIaMagasinUtilisateur(), "service.stop");
+					if (NkAIReadServiceFile(a, pid) && pid == NkAICurrentPid() && a == Address())
+						NkFile::Delete(NkAIServiceFile().CStr());
+					const NkString stop = storedetail::Join(NkAIUserStore(), "service.stop");
 					if (NkFile::Exists(stop.CStr()))
 						NkFile::Delete(stop.CStr());
 				}
 				mPort = 0u;
 			}
 
-			bool Tourne() const {
-				return mFil != nullptr;
+			/**
+			 * @brief Dit si le service tourne.
+			 * @return true entre Demarrer et Arreter.
+			 */
+			bool IsRunning() const {
+				return mThread != nullptr;
 			}
+			/**
+			 * @brief Le port d'écoute.
+			 * @return le port, ou 0 si le service est arrêté.
+			 */
 			uint16 Port() const {
 				return mPort;
 			}
-			NkString Adresse() const {
-				return NkString("http://127.0.0.1:") + servicedetail::Entier(mPort);
+			/**
+			 * @brief L'adresse du service : « http://127.0.0.1:<port> ».
+			 * @return l'adresse.
+			 */
+			NkString Address() const {
+				return NkString("http://127.0.0.1:") + servicedetail::FormatInteger(mPort);
 			}
-			/// Vrai quand service.stop a été vu (`NKIa arreter`) : le propriétaire appelle alors Arreter().
-			bool ArretDemande() const {
-				return mArretDemande.Load();
+			/**
+			 * @brief Dit si le fichier service.stop a été vu (« NKIa arreter ») ; le propriétaire appelle alors
+			 *        Stop().
+			 * @return true si l'arrêt est demandé.
+			 */
+			bool StopRequested() const {
+				return mStopRequested.Load();
 			}
-			/// Le nombre de conversations calculées (generate et chat).
+			/**
+			 * @brief Le nombre de conversations calculées (generate et chat).
+			 * @return le compte.
+			 */
 			uint32 Conversations() const {
 				return mConversations.Load();
 			}
-			/// Les modèles que ce service sait calculer : complets ET su par un moteur.
-			void Modeles(NkVector<NkIaModele> &out) const {
+			/**
+			 * @brief Les modèles que ce service sait calculer : complets dans le magasin, et sus par un moteur.
+			 * @param out vidé, puis reçoit les modèles.
+			 */
+			void Models(NkVector<NkAIModel> &out) const {
 				out.Clear();
-				NkVector<NkIaModele> ms;
-				NkIaChercherModeles(ms);
+				NkVector<NkAIModel> ms;
+				NkAISearchModels(ms);
 				for (usize i = 0; i < ms.Size(); ++i)
-					if (ms[i].complet && Moteur(ms[i]))
+					if (ms[i].full && Engine(ms[i]))
 						out.PushBack(ms[i]);
 			}
-			NkIaMoteur *Moteur(const NkIaModele &m) const {
-				for (usize i = 0; i < moteurs.Size(); ++i)
-					if (moteurs[i] && moteurs[i]->Sait(m))
-						return moteurs[i];
+			/**
+			 * @brief Le moteur qui calcule un modèle : le premier de la liste qui le sait.
+			 * @param m le modèle.
+			 * @return le moteur, ou nullptr si aucun ne le sait.
+			 */
+			NkAIEngine *Engine(const NkAIModel &m) const {
+				for (usize i = 0; i < engines.Size(); ++i)
+					if (engines[i] && engines[i]->Knows(m))
+						return engines[i];
 				return nullptr;
 			}
 
 		private:
-			struct Connexion {
+			struct Connection {
 					net::NkSocket s;
-					threading::NkThread *fil = nullptr;
-					NkAtomicBool fini{false};
+					threading::NkThread *thread = nullptr;
+					NkAtomicBool finished{false};
 			};
 
-			net::NkSocket mEcoute;
+			net::NkSocket mListener;
 			uint16 mPort = 0u;
-			threading::NkThread *mFil = nullptr;
+			threading::NkThread *mThread = nullptr;
 			NkAtomicBool mStop{false};
-			NkAtomicBool mArretDemande{false};
+			NkAtomicBool mStopRequested{false};
 			NkAtomicUInt32 mConversations{0u};
-			threading::NkMutex mCalcul; ///< un seul calcul à la fois (une carte graphique)
-			NkVector<Connexion *> mConnexions;
+			threading::NkMutex mComputeLock; ///< un seul calcul à la fois (une carte graphique)
+			NkVector<Connection *> mConnections;
 
-			void Ramasser(bool tous) {
-				for (usize i = mConnexions.Size(); i > 0; --i) {
-					Connexion *c = mConnexions[i - 1];
-					if (!tous && !c->fini.Load())
+			void Collect(bool all) {
+				for (usize i = mConnections.Size(); i > 0; --i) {
+					Connection *c = mConnections[i - 1];
+					if (!all && !c->finished.Load())
 						continue;
-					if (c->fil) {
-						c->fil->Join();
-						delete c->fil;
+					if (c->thread) {
+						c->thread->Join();
+						delete c->thread;
 					}
 					delete c;
-					mConnexions.Erase(mConnexions.Begin() + (i - 1));
+					mConnections.Erase(mConnections.Begin() + (i - 1));
 				}
 			}
 
-			void Boucle() {
-				Connexion *c = new Connexion();
-				uint32 tours = 0u;
+			void Loop() {
+				Connection *c = new Connection();
+				uint32 turns = 0u;
 				while (!mStop.Load()) {
-					net::NkAddress de;
-					if (mEcoute.Accept(c->s, de) == net::NkNetResult::NK_NetResult_OK && c->s.IsValid()) {
+					net::NkAddress from;
+					if (mListener.Accept(c->s, from) == net::NkNetResult::NK_NetResult_OK && c->s.IsValid()) {
 						(void)c->s.SetNonBlocking(false);
-						Connexion *x = c;
-						x->fil = new threading::NkThread([this, x](void *) {
-							Servir(x->s);
+						Connection *x = c;
+						x->thread = new threading::NkThread([this, x](void *) {
+							Serve(x->s);
 							x->s.Close();
-							x->fini.Store(true);
+							x->finished.Store(true);
 						});
-						mConnexions.PushBack(x);
-						c = new Connexion();
+						mConnections.PushBack(x);
+						c = new Connection();
 						continue;
 					}
-					Ramasser(false);
-					if (ecrireFichier && (++tours % 50u) == 0u) {
-						const NkString stop = magasindetail::Joindre(NkIaMagasinUtilisateur(), "service.stop");
+					Collect(false);
+					if (writeFile && (++turns % 50u) == 0u) {
+						const NkString stop = storedetail::Join(NkAIUserStore(), "service.stop");
 						if (NkFile::Exists(stop.CStr()))
-							mArretDemande.Store(true);
+							mStopRequested.Store(true);
 					}
 					NkChrono::Sleep(static_cast<int64>(5));
 				}
@@ -585,242 +736,245 @@ namespace nkentseu::converse {
 			}
 
 			// ── HTTP ──
-			static bool Envoyer(net::NkSocket &s, const NkString &t) {
+			static bool Send(net::NkSocket &s, const NkString &t) {
 				return t.Empty() || s.Send(t.CStr(), static_cast<uint32>(t.Length())) == net::NkNetResult::NK_NetResult_OK;
 			}
-			static void Repondre(net::NkSocket &s, uint32 statut, const char *type, const NkString &corps) {
+			static void Reply(net::NkSocket &s, uint32 status, const char *type, const NkString &body) {
 				char b[256];
 				snprintf(b, sizeof(b), "HTTP/1.1 %u %s\r\nContent-Type: %s\r\nContent-Length: %u\r\nConnection: close\r\n\r\n",
-						 static_cast<unsigned>(statut),
-						 statut == 200u ? "OK" : (statut == 404u ? "Not Found" : (statut == 400u ? "Bad Request" : "Error")),
-						 type, static_cast<unsigned>(corps.Length()));
-				(void)Envoyer(s, NkString(b));
-				(void)Envoyer(s, corps);
+						 static_cast<unsigned>(status),
+						 status == 200u ? "OK" : (status == 404u ? "Not Found" : (status == 400u ? "Bad Request" : "Error")),
+						 type, static_cast<unsigned>(body.Length()));
+				(void)Send(s, NkString(b));
+				(void)Send(s, body);
 			}
-			static void Erreur(net::NkSocket &s, uint32 statut, const NkString &message) {
+			static void Error(net::NkSocket &s, uint32 status, const NkString &message) {
 				NkString j("{\"error\":");
-				NkJsonChaine(message, j);
+				NkJsonString(message, j);
 				j.Append("}");
-				Repondre(s, statut, "application/json; charset=utf-8", j);
+				Reply(s, status, "application/json; charset=utf-8", j);
 			}
-			static bool DebutFlux(net::NkSocket &s) {
-				return Envoyer(s, NkString("HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nTransfer-Encoding: "
+			static bool StreamStart(net::NkSocket &s) {
+				return Send(s, NkString("HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nTransfer-Encoding: "
 										   "chunked\r\nConnection: close\r\n\r\n"));
 			}
-			static bool Morceau(net::NkSocket &s, const NkString &d) {
+			static bool Chunk(net::NkSocket &s, const NkString &d) {
 				char b[24];
 				snprintf(b, sizeof(b), "%X\r\n", static_cast<unsigned>(d.Length()));
 				NkString m(b);
 				m.Append(d);
 				m.Append("\r\n");
-				return Envoyer(s, m);
+				return Send(s, m);
 			}
-			static void FinFlux(net::NkSocket &s) {
-				(void)Envoyer(s, NkString("0\r\n\r\n"));
+			static void StreamEnd(net::NkSocket &s) {
+				(void)Send(s, NkString("0\r\n\r\n"));
 			}
-			static NkString Entete(const NkString &entetes, const char *nom) {
-				NkString bas = entetes;
-				bas.ToLower();
-				NkString cle("\r\n");
-				cle.Append(nom);
-				cle.Append(":");
-				const NkString::SizeType i = bas.Find(cle.CStr());
+			static NkString Header(const NkString &headers, const char *name) {
+				NkString low = headers;
+				low.ToLower();
+				NkString key("\r\n");
+				key.Append(name);
+				key.Append(":");
+				const NkString::SizeType i = low.Find(key.CStr());
 				if (i == NkString::npos)
 					return NkString();
-				const NkString::SizeType a = i + cle.Length();
-				const NkString::SizeType f = entetes.Find("\r\n", a);
-				NkString v = entetes.SubStr(a, (f == NkString::npos ? entetes.Length() : f) - a);
+				const NkString::SizeType a = i + key.Length();
+				const NkString::SizeType f = headers.Find("\r\n", a);
+				NkString v = headers.SubStr(a, (f == NkString::npos ? headers.Length() : f) - a);
 				v.Trim();
 				return v;
 			}
 
 			// ── LE JSON D'OLLAMA ──
-			static void Details(const NkIaModele &m, NkString &j) {
+			static void Details(const NkAIModel &m, NkString &j) {
 				j.Append("{\"parent_model\":");
-				NkJsonChaine(m.base, j);
+				NkJsonString(m.base, j);
 				j.Append(",\"format\":");
-				NkJsonChaine(m.format == "adaptateur" ? NkString("gguf") : m.format, j);
+				NkJsonString(m.format == "adaptateur" ? NkString("gguf") : m.format, j);
 				j.Append(",\"family\":");
-				NkJsonChaine(m.architecture, j);
+				NkJsonString(m.architecture, j);
 				j.Append(",\"families\":[");
-				NkJsonChaine(m.architecture, j);
+				NkJsonString(m.architecture, j);
 				j.Append("],\"parameter_size\":\"\",\"quantization_level\":\"\"}");
 			}
-			static int64 Taille(const NkIaModele &m) {
+			static int64 Size(const NkAIModel &m) {
 				int64 s = 0;
-				for (usize i = 0; i < m.fichiers.Size(); ++i)
-					s += m.fichiers[i].taille;
+				for (usize i = 0; i < m.files.Size(); ++i)
+					s += m.files[i].size;
 				return s;
 			}
-			/// Une ligne du flux, ou la réponse entière (`fin`).
-			static NkString Ligne(bool chat, const NkString &modele, const NkString &contenu, bool fin, uint32 morceaux,
+			/** @brief Une ligne du flux, ou la réponse entière (`fin`). */
+			static NkString Line(bool chat, const NkString &model, const NkString &content, bool end, uint32 chunks,
 								  int64 ns) {
 				NkString l("{\"model\":");
-				NkJsonChaine(modele, l);
+				NkJsonString(model, l);
 				l.Append(",\"created_at\":");
-				NkJsonChaine(servicedetail::Maintenant(), l);
+				NkJsonString(servicedetail::Now(), l);
 				if (chat) {
 					l.Append(",\"message\":{\"role\":\"assistant\",\"content\":");
-					NkJsonChaine(contenu, l);
+					NkJsonString(content, l);
 					l.Append("}");
 				} else {
 					l.Append(",\"response\":");
-					NkJsonChaine(contenu, l);
+					NkJsonString(content, l);
 				}
-				if (!fin) {
+				if (!end) {
 					l.Append(",\"done\":false}");
 					return l;
 				}
 				l.Append(",\"done\":true,\"done_reason\":\"stop\",\"total_duration\":");
-				l.Append(servicedetail::Entier(ns));
+				l.Append(servicedetail::FormatInteger(ns));
 				l.Append(",\"prompt_eval_count\":0,\"eval_count\":");
-				l.Append(servicedetail::Entier(morceaux));
+				l.Append(servicedetail::FormatInteger(chunks));
 				l.Append("}");
 				return l;
 			}
 
 			void Tags(net::NkSocket &s) const {
-				NkVector<NkIaModele> ms;
-				Modeles(ms);
+				NkVector<NkAIModel> ms;
+				Models(ms);
 				NkString j("{\"models\":[");
-				const NkString quand = servicedetail::Maintenant();
+				const NkString when = servicedetail::Now();
 				for (usize i = 0; i < ms.Size(); ++i) {
-					const NkIaModele &m = ms[i];
+					const NkAIModel &m = ms[i];
 					if (i)
 						j.Append(',');
 					j.Append("{\"name\":");
-					NkJsonChaine(m.NomComplet(), j);
+					NkJsonString(m.FullName(), j);
 					j.Append(",\"model\":");
-					NkJsonChaine(m.NomComplet(), j);
+					NkJsonString(m.FullName(), j);
 					j.Append(",\"modified_at\":");
-					NkJsonChaine(quand, j);
+					NkJsonString(when, j);
 					j.Append(",\"size\":");
-					j.Append(servicedetail::Entier(Taille(m)));
+					j.Append(servicedetail::FormatInteger(Size(m)));
 					j.Append(",\"digest\":");
-					const NkIaFichierModele *f = m.Fichier(m.format == "adaptateur" ? "adaptateur" : "poids");
-					NkJsonChaine(f ? f->empreinte : NkString(), j);
+					const NkAIModelFile *f = m.File(m.format == "adaptateur" ? "adaptateur" : "poids");
+					NkJsonString(f ? f->hash : NkString(), j);
 					j.Append(",\"details\":");
 					Details(m, j);
 					j.Append("}");
 				}
 				j.Append("]}");
-				Repondre(s, 200u, "application/json; charset=utf-8", j);
+				Reply(s, 200u, "application/json; charset=utf-8", j);
 			}
 
-			/// Le modèle demandé : -1 et la réponse 404 (le texte d'Ollama, que NkIaDiscuter reconnaît) s'il manque.
-			int32 Trouver(net::NkSocket &s, const NkString &nom, NkVector<NkIaModele> &ms) const {
-				NkIaChercherModeles(ms);
-				const int32 i = NkIaTrouverModele(ms, nom.CStr());
-				if (i >= 0 && ms[static_cast<usize>(i)].complet && Moteur(ms[static_cast<usize>(i)]))
+			/**
+			 * @brief Le modèle demandé : -1 et la réponse 404 (le texte d'Ollama, que NkAIChat reconnaît) s'il
+			 *        manque.
+			 */
+			int32 Find(net::NkSocket &s, const NkString &name, NkVector<NkAIModel> &ms) const {
+				NkAISearchModels(ms);
+				const int32 i = NkAIFindModel(ms, name.CStr());
+				if (i >= 0 && ms[static_cast<usize>(i)].full && Engine(ms[static_cast<usize>(i)]))
 					return i;
-				NkString e = NkString("model \"") + nom + "\" not found, try pulling it first";
-				if (i >= 0 && !ms[static_cast<usize>(i)].complet)
-					e = e + " (NKIa : incomplet, " + ms[static_cast<usize>(i)].motif + ")";
+				NkString e = NkString("model \"") + name + "\" not found, try pulling it first";
+				if (i >= 0 && !ms[static_cast<usize>(i)].full)
+					e = e + " (NKIa : incomplet, " + ms[static_cast<usize>(i)].pattern + ")";
 				else if (i >= 0)
-					e = e + " (NKIa : aucun moteur ne sait le calculer ; moteur = " + ms[static_cast<usize>(i)].moteur + ")";
-				Erreur(s, 404u, e);
+					e = e + " (NKIa : aucun moteur ne sait le calculer ; moteur = " + ms[static_cast<usize>(i)].engine + ")";
+				Error(s, 404u, e);
 				return -1;
 			}
 
 			void Show(net::NkSocket &s, const NkJsonDoc &d) const {
-				NkString nom = d.TexteDe(d.Racine(), "model");
-				if (nom.Empty())
-					nom = d.TexteDe(d.Racine(), "name");
-				NkVector<NkIaModele> ms;
-				const int32 i = Trouver(s, nom, ms);
+				NkString name = d.TextOf(d.Root(), "model");
+				if (name.Empty())
+					name = d.TextOf(d.Root(), "name");
+				NkVector<NkAIModel> ms;
+				const int32 i = Find(s, name, ms);
 				if (i < 0)
 					return;
-				const NkIaModele &m = ms[static_cast<usize>(i)];
+				const NkAIModel &m = ms[static_cast<usize>(i)];
 				NkString j("{\"license\":");
-				NkJsonChaine(m.licence, j);
+				NkJsonString(m.licence, j);
 				j.Append(",\"modelfile\":");
-				NkJsonChaine(NkIaEcrireManifeste(m), j);
+				NkJsonString(NkAIWriteManifest(m), j);
 				j.Append(",\"parameters\":\"\",\"template\":\"\",\"details\":");
 				Details(m, j);
 				j.Append(",\"model_info\":{\"general.architecture\":");
-				NkJsonChaine(m.architecture, j);
+				NkJsonString(m.architecture, j);
 				j.Append("},\"capabilities\":[\"completion\"]}");
-				Repondre(s, 200u, "application/json; charset=utf-8", j);
+				Reply(s, 200u, "application/json; charset=utf-8", j);
 			}
 
-			void Calculer(net::NkSocket &s, const NkJsonDoc &doc, bool chat) {
-				const int32 r = doc.Racine();
-				NkIaDemandeService d;
-				d.modele = doc.TexteDe(r, "model");
-				NkVector<NkIaModele> ms;
-				const int32 i = Trouver(s, d.modele, ms);
+			void Compute(net::NkSocket &s, const NkJsonDoc &doc, bool chat) {
+				const int32 r = doc.Root();
+				NkAIServiceRequest d;
+				d.model = doc.TextOf(r, "model");
+				NkVector<NkAIModel> ms;
+				const int32 i = Find(s, d.model, ms);
 				if (i < 0)
 					return;
-				const NkIaModele &m = ms[static_cast<usize>(i)];
+				const NkAIModel &m = ms[static_cast<usize>(i)];
 				if (chat) {
-					const int32 outils = doc.Membre(r, "tools");
-					if (doc.EstTableau(outils) && doc.Taille(outils) > 0u) {
+					const int32 tools = doc.Member(r, "tools");
+					if (doc.IsArray(tools) && doc.Size(tools) > 0u) {
 						// Le texte exact d'Ollama : l'hôte repasse alors aux outils décrits en texte.
-						Erreur(s, 400u, NkString("registry.ollama.ai/library/") + d.modele + " does not support tools");
+						Error(s, 400u, NkString("registry.ollama.ai/library/") + d.model + " does not support tools");
 						return;
 					}
-					const int32 msgs = doc.Membre(r, "messages");
-					for (uint32 k = 0; k < doc.Taille(msgs); ++k) {
+					const int32 msgs = doc.Member(r, "messages");
+					for (uint32 k = 0; k < doc.Size(msgs); ++k) {
 						const int32 x = doc.Element(msgs, k);
-						NkIaMessageService e;
-						e.role = doc.TexteDe(x, "role", "user");
-						e.contenu = doc.TexteDe(x, "content");
+						NkAIServiceMessage e;
+						e.role = doc.TextOf(x, "role", "user");
+						e.content = doc.TextOf(x, "content");
 						d.messages.PushBack(e);
 					}
 				} else {
-					const NkString sys = doc.TexteDe(r, "system"), prompt = doc.TexteDe(r, "prompt");
+					const NkString sys = doc.TextOf(r, "system"), prompt = doc.TextOf(r, "prompt");
 					if (!sys.Empty()) {
-						NkIaMessageService e;
+						NkAIServiceMessage e;
 						e.role = NkString("system");
-						e.contenu = sys;
+						e.content = sys;
 						d.messages.PushBack(e);
 					}
 					if (!prompt.Empty()) {
-						NkIaMessageService e;
+						NkAIServiceMessage e;
 						e.role = NkString("user");
-						e.contenu = prompt;
+						e.content = prompt;
 						d.messages.PushBack(e);
 					}
 				}
-				const int32 opt = doc.Membre(r, "options");
-				d.tokens = static_cast<int32>(doc.Nombre(doc.Membre(opt, "num_predict"), 0.0));
-				d.contexte = static_cast<int32>(doc.Nombre(doc.Membre(opt, "num_ctx"), 0.0));
-				d.temperature = static_cast<float32>(doc.Nombre(doc.Membre(opt, "temperature"), -1.0));
-				const bool flux = doc.Booleen(doc.Membre(r, "stream"), true);
-				if (servicedetail::Dernier(d, "user").Empty()) {
+				const int32 opt = doc.Member(r, "options");
+				d.tokens = static_cast<int32>(doc.Number(doc.Member(opt, "num_predict"), 0.0));
+				d.context = static_cast<int32>(doc.Number(doc.Member(opt, "num_ctx"), 0.0));
+				d.temperature = static_cast<float32>(doc.Number(doc.Member(opt, "temperature"), -1.0));
+				const bool stream = doc.Boolean(doc.Member(r, "stream"), true);
+				if (servicedetail::Last(d, "user").Empty()) {
 					// Ollama : une demande vide CHARGE le modèle et rend « done » (done_reason « load »).
-					NkString l = Ligne(chat, d.modele, NkString(), true, 0u, 0);
+					NkString l = Line(chat, d.model, NkString(), true, 0u, 0);
 					const NkString::SizeType p = l.Find("\"stop\"");
 					if (p != NkString::npos)
 						l.Replace(p, 6, "\"load\"");
-					if (flux) {
-						(void)DebutFlux(s);
-						(void)Morceau(s, l + "\n");
-						FinFlux(s);
+					if (stream) {
+						(void)StreamStart(s);
+						(void)Chunk(s, l + "\n");
+						StreamEnd(s);
 					} else {
-						Repondre(s, 200u, "application/json; charset=utf-8", l);
+						Reply(s, 200u, "application/json; charset=utf-8", l);
 					}
 					return;
 				}
-				NkIaMoteur *mo = Moteur(m);
-				NkString tout, err;
+				NkAIEngine *mo = Engine(m);
+				NkString all, err;
 				uint32 n = 0u;
-				bool entame = false, coupe = false;
-				threading::NkLockGuard verrou(mCalcul);
+				bool begun = false, cut = false;
+				threading::NkLockGuard lock(mComputeLock);
 				NkChrono h;
-				const bool ok = mo->Generer(
+				const bool ok = mo->Generate(
 					m, d,
 					[&](const NkString &t) -> bool {
 						if (mStop.Load())
 							return false;
 						++n;
-						tout.Append(t);
-						if (!flux)
+						all.Append(t);
+						if (!stream)
 							return true;
-						if (!entame)
-							entame = DebutFlux(s);
-						if (!Morceau(s, Ligne(chat, d.modele, t, false, 0u, 0) + "\n")) {
-							coupe = true;
+						if (!begun)
+							begun = StreamStart(s);
+						if (!Chunk(s, Line(chat, d.model, t, false, 0u, 0) + "\n")) {
+							cut = true;
 							return false;
 						}
 						return true;
@@ -829,128 +983,133 @@ namespace nkentseu::converse {
 				(void)mConversations.FetchAdd(1u);
 				const int64 ns = static_cast<int64>(h.Elapsed().ToSeconds() * 1.0e9);
 				if (!ok) {
-					if (!entame) {
-						Erreur(s, 500u, NkString("NKIa (moteur ") + mo->Nom() + ") : " + err);
+					if (!begun) {
+						Error(s, 500u, NkString("NKIa (moteur ") + mo->Name() + ") : " + err);
 						return;
 					}
 					NkString e("{\"error\":");
-					NkJsonChaine(err, e);
+					NkJsonString(err, e);
 					e.Append("}\n");
-					(void)Morceau(s, e);
-					FinFlux(s);
+					(void)Chunk(s, e);
+					StreamEnd(s);
 					return;
 				}
-				if (coupe)
+				if (cut)
 					return;
-				if (flux) {
-					if (!entame)
-						(void)DebutFlux(s);
-					(void)Morceau(s, Ligne(chat, d.modele, NkString(), true, n, ns) + "\n");
-					FinFlux(s);
+				if (stream) {
+					if (!begun)
+						(void)StreamStart(s);
+					(void)Chunk(s, Line(chat, d.model, NkString(), true, n, ns) + "\n");
+					StreamEnd(s);
 				} else {
-					Repondre(s, 200u, "application/json; charset=utf-8", Ligne(chat, d.modele, tout, true, n, ns));
+					Reply(s, 200u, "application/json; charset=utf-8", Line(chat, d.model, all, true, n, ns));
 				}
 			}
 
-			void Servir(net::NkSocket &s) {
+			void Serve(net::NkSocket &s) {
 				// ── LIRE la requête : les en-têtes, puis Content-Length octets (64 Mio au plus) ──
-				NkString brut;
+				NkString raw;
 				char buf[8192];
-				NkString::SizeType finEntetes = NkString::npos;
-				uint32 longueur = 0u;
-				NkChrono horloge;
+				NkString::SizeType headersEnd = NkString::npos;
+				uint32 length = 0u;
+				NkChrono clock;
 				for (;;) {
 					uint32 n = 0u;
 					if (s.Recv(buf, sizeof(buf), n) != net::NkNetResult::NK_NetResult_OK || n == 0u)
 						break;
-					brut.Append(buf, static_cast<NkString::SizeType>(n));
-					if (finEntetes == NkString::npos) {
-						const NkString::SizeType p = brut.Find("\r\n\r\n");
+					raw.Append(buf, static_cast<NkString::SizeType>(n));
+					if (headersEnd == NkString::npos) {
+						const NkString::SizeType p = raw.Find("\r\n\r\n");
 						if (p != NkString::npos) {
-							finEntetes = p + 4u;
-							longueur = static_cast<uint32>(atoi(Entete(NkString("\r\n") + brut.SubStr(0, p + 2), "content-length").CStr()));
+							headersEnd = p + 4u;
+							length = static_cast<uint32>(atoi(Header(NkString("\r\n") + raw.SubStr(0, p + 2), "content-length").CStr()));
 						}
 					}
-					if (finEntetes != NkString::npos && brut.Length() - finEntetes >= longueur)
+					if (headersEnd != NkString::npos && raw.Length() - headersEnd >= length)
 						break;
-					if (horloge.Elapsed().ToSeconds() > 10.0 || brut.Length() > 64u * 1024u * 1024u)
+					if (clock.Elapsed().ToSeconds() > 10.0 || raw.Length() > 64u * 1024u * 1024u)
 						break;
 				}
-				if (finEntetes == NkString::npos)
+				if (headersEnd == NkString::npos)
 					return;
-				const NkString corps = brut.SubStr(finEntetes);
-				const NkString::SizeType sp1 = brut.Find(' ');
-				const NkString::SizeType sp2 = brut.Find(' ', sp1 + 1);
+				const NkString body = raw.SubStr(headersEnd);
+				const NkString::SizeType sp1 = raw.Find(' ');
+				const NkString::SizeType sp2 = raw.Find(' ', sp1 + 1);
 				if (sp1 == NkString::npos || sp2 == NkString::npos)
 					return;
-				const NkString methode = brut.SubStr(0, sp1);
-				NkString chemin = brut.SubStr(sp1 + 1, sp2 - sp1 - 1);
-				const NkString::SizeType q = chemin.Find('?');
+				const NkString method = raw.SubStr(0, sp1);
+				NkString path = raw.SubStr(sp1 + 1, sp2 - sp1 - 1);
+				const NkString::SizeType q = path.Find('?');
 				if (q != NkString::npos)
-					chemin = chemin.SubStr(0, q);
+					path = path.SubStr(0, q);
 
-				if ((methode == "GET" || methode == "HEAD") && chemin == "/") {
-					Repondre(s, 200u, "text/plain; charset=utf-8", NkString("NKIa is running"));
+				if ((method == "GET" || method == "HEAD") && path == "/") {
+					Reply(s, 200u, "text/plain; charset=utf-8", NkString("NKIa is running"));
 					return;
 				}
-				if (methode == "GET" && chemin == "/api/version") {
+				if (method == "GET" && path == "/api/version") {
 					NkString j("{\"version\":");
-					NkJsonChaine(version, j);
+					NkJsonString(version, j);
 					j.Append(",\"service\":\"NKIa\"}");
-					Repondre(s, 200u, "application/json; charset=utf-8", j);
+					Reply(s, 200u, "application/json; charset=utf-8", j);
 					return;
 				}
-				if (methode == "GET" && chemin == "/api/tags") {
+				if (method == "GET" && path == "/api/tags") {
 					Tags(s);
 					return;
 				}
-				if (methode == "GET" && chemin == "/api/ps") {
-					Repondre(s, 200u, "application/json; charset=utf-8", NkString("{\"models\":[]}"));
+				if (method == "GET" && path == "/api/ps") {
+					Reply(s, 200u, "application/json; charset=utf-8", NkString("{\"models\":[]}"));
 					return;
 				}
-				const bool show = methode == "POST" && chemin == "/api/show";
-				const bool chat = methode == "POST" && chemin == "/api/chat";
-				const bool generate = methode == "POST" && chemin == "/api/generate";
+				const bool show = method == "POST" && path == "/api/show";
+				const bool chat = method == "POST" && path == "/api/chat";
+				const bool generate = method == "POST" && path == "/api/generate";
 				if (!show && !chat && !generate) {
-					Repondre(s, 404u, "text/plain; charset=utf-8", NkString("404 page not found"));
+					Reply(s, 404u, "text/plain; charset=utf-8", NkString("404 page not found"));
 					return;
 				}
 				NkJsonDoc d;
 				NkString err;
-				if (!d.Lire(corps, &err) || !d.EstObjet(d.Racine())) {
-					Erreur(s, 400u, NkString("invalid JSON body: ") + err);
+				if (!d.Read(body, &err) || !d.IsObject(d.Root())) {
+					Error(s, 400u, NkString("invalid JSON body: ") + err);
 					return;
 				}
 				if (show)
 					Show(s, d);
 				else
-					Calculer(s, d, chat);
+					Compute(s, d, chat);
 			}
 	};
 
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LANCER LE SERVICE (la première application qui en a besoin)
 	// ═══════════════════════════════════════════════════════════════════════
-	/// Lance `NKIa servir` DÉTACHÉ (sans console, il survit à l'application) s'il ne tourne pas, puis attend qu'il ait
-	/// écrit service.txt (`attenteMs` au plus). Rend l'adresse du service, VIDE si NKIa est introuvable ou muet.
-	inline NkString NkIaLancerService(NkString &erreur, uint32 attenteMs = 5000u) {
-		NkString a = NkIaServiceAdresse();
+	/**
+	 * @brief Lance « NKIa servir » détaché (sans console, il survit à l'application) s'il ne tourne pas, puis attend
+	 *        son adresse.
+	 * @param error reçoit la raison d'un échec.
+	 * @param pendingMs l'attente maximale de service.txt, en millisecondes.
+	 * @return l'adresse du service, ou une chaîne vide si NKIa est introuvable ou muet.
+	 */
+	inline NkString NkAILaunchService(NkString &error, uint32 pendingMs = 5000u) {
+		NkString a = NkAIServiceAddress();
 		if (!a.Empty())
 			return a;
-		const NkString nkia = NkIaCommandeNKIa();
+		const NkString nkia = NkAINKIaCommand();
 		if (nkia.Empty()) {
-			erreur = NkString("la commande NKIa est introuvable (NK_IA_COMMANDE, ou NKIa à côté de l'application)");
+			error = NkString("la commande NKIa est introuvable (NK_IA_COMMANDE, ou NKIa à côté de l'application)");
 			return NkString();
 		}
 #if defined(_WIN32)
-		const NkString ligne = NkString("\"") + nkia + "\" servir";
-		const int n = MultiByteToWideChar(CP_UTF8, 0, ligne.CStr(), -1, nullptr, 0);
+		const NkString line = NkString("\"") + nkia + "\" servir";
+		const int n = MultiByteToWideChar(CP_UTF8, 0, line.CStr(), -1, nullptr, 0);
 		if (n <= 0) {
-			erreur = NkString("ligne de commande illisible");
+			error = NkString("ligne de commande illisible");
 			return NkString();
 		}
 		wchar_t *w = new wchar_t[static_cast<usize>(n)];
-		(void)MultiByteToWideChar(CP_UTF8, 0, ligne.CStr(), -1, w, n);
+		(void)MultiByteToWideChar(CP_UTF8, 0, line.CStr(), -1, w, n);
 		STARTUPINFOW si;
 		PROCESS_INFORMATION pi;
 		memset(&si, 0, sizeof(si));
@@ -960,26 +1119,26 @@ namespace nkentseu::converse {
 									   CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP, nullptr, nullptr, &si, &pi);
 		delete[] w;
 		if (!ok) {
-			erreur = NkString("NKIa servir n'a pas pu être lancé : ") + ligne;
+			error = NkString("NKIa servir n'a pas pu être lancé : ") + line;
 			return NkString();
 		}
 		CloseHandle(pi.hThread);
 		CloseHandle(pi.hProcess);
 #else
-		const NkString ligne = NkString("\"") + nkia + "\" servir > /dev/null 2>&1 &";
-		if (system(ligne.CStr()) != 0) {
-			erreur = NkString("NKIa servir n'a pas pu être lancé : ") + ligne;
+		const NkString line = NkString("\"") + nkia + "\" servir > /dev/null 2>&1 &";
+		if (system(line.CStr()) != 0) {
+			error = NkString("NKIa servir n'a pas pu être lancé : ") + line;
 			return NkString();
 		}
 #endif
 		NkChrono h;
-		while (h.Elapsed().ToSeconds() * 1000.0 < static_cast<double>(attenteMs)) {
-			a = NkIaServiceAdresse();
+		while (h.Elapsed().ToSeconds() * 1000.0 < static_cast<double>(pendingMs)) {
+			a = NkAIServiceAddress();
 			if (!a.Empty())
 				return a;
 			NkChrono::Sleep(static_cast<int64>(50));
 		}
-		erreur = NkString("NKIa servir lancé, mais service.txt n'est pas apparu");
+		error = NkString("NKIa servir lancé, mais service.txt n'est pas apparu");
 		return NkString();
 	}
 

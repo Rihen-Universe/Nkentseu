@@ -9,10 +9,10 @@
 // format des outils est celui de CHACUN : natif quand le modele sait, sinon des blocs <outil> dans le
 // texte, et un refus des outils natifs fait repasser en texte sans perdre la demande.
 //
-// L'envoi est hors du fil (NkEnvoiChatIA) : Advance se lit a chaque image et ne bloque jamais.
+// L'envoi est hors du fil (NkAIChatSend) : Advance se lit a chaque image et ne bloque jamais.
 // Un en-tete seul, pour les hotes qui ont deja NKConverse (NKCraft, le banc) ; NkTexAgent n'en depend pas.
 
-#include "NKConverse/NkConverseChatFlux.h"
+#include "NKConverse/NkConverseChatStream.h"
 #include "NKTexture/NkTexAgent.h"
 
 namespace nkentseu {
@@ -42,7 +42,7 @@ namespace nkentseu {
 		class NkTexAgentThread {
 			public:
 				NkTexAgent agent; ///< l'assistant lui-meme (la boucle de messages et d'outils)
-				converse::NkReglagesFournisseur settings; ///< le fournisseur et le modele choisis
+				converse::NkProviderSettings settings; ///< le fournisseur et le modele choisis
 				NkString key;		   ///< en memoire seulement
 				int32 toolsModel = -1; ///< ce que le service dit du modele : 1 il appelle des outils, 0 non, -1 inconnu
 				int32 windowMax = 16384; ///< la plus grande fenetre qu'on demande a Ollama : elle coute de la memoire
@@ -66,8 +66,8 @@ namespace nkentseu {
 				 * @note Un autre modele que celui qui a refuse les outils natifs retente le natif.
 				 */
 				void Ask(const char *sentence) {
-					mSend.Annuler();
-					if (mText && !(mModelText == settings.modele)) // un autre modele : il aura sa chance en natif
+					mSend.Cancel();
+					if (mText && !(mModelText == settings.model)) // un autre modele : il aura sa chance en natif
 						mText = false;
 					agent.Ask(sentence);
 				}
@@ -75,7 +75,7 @@ namespace nkentseu {
 				 * @brief Arrete la demande en cours : la requete est coupee au paquet suivant, sans attendre.
 				 */
 				void Stop() {
-					mSend.Annuler(); // coupe la requete au paquet suivant, sans attendre
+					mSend.Cancel(); // coupe la requete au paquet suivant, sans attendre
 					agent.Stop();
 				}
 				/**
@@ -87,35 +87,35 @@ namespace nkentseu {
 						return false;
 					if (agent.State() == NkTexAgentState::NK_TexAgentState_Tools)
 						return agent.Advance();
-					if (!mSend.EnCours()) {
+					if (!mSend.InProgress()) {
 						Run();
 						return false;
 					}
-					converse::NkReponseIA r;
-					if (!mSend.Recolter(r))
+					converse::NkAIResponse r;
+					if (!mSend.Harvest(r))
 						return false;
 					if (!r.ok) {
-						if (r.diag == converse::NkDiagIA::NK_OUTILS_REFUSES && mNative) {
+						if (r.diag == converse::NkAIDiagnosis::NK_AIDiagnosis_Tools_Refused && mNative) {
 							mText = true; // le meme tour repart, les outils decrits dans la consigne
-							mModelText = settings.modele;
+							mModelText = settings.model;
 							return false;
 						}
 						diagnostic = r.diag;
-						agent.Fail(r.erreur);
+						agent.Fail(r.error);
 						return true;
 					}
 					NkVector<NkTexCall> calls;
-					for (usize i = 0; i < r.appels.Size(); ++i) {
+					for (usize i = 0; i < r.calls.Size(); ++i) {
 						NkTexCall a;
-						a.id = r.appels[i].id;
-						a.name = r.appels[i].nom;
-						a.arguments = r.appels[i].arguments;
+						a.id = r.calls[i].id;
+						a.name = r.calls[i].name;
+						a.arguments = r.calls[i].arguments;
 						calls.PushBack(a);
 					}
-					tokensInput += r.jetonsEntree;
-					tokensOutput += r.jetonsSortie;
-					seconds += mSend.Secondes();
-					agent.Receive(r.texte, calls);
+					tokensInput += r.inputTokens;
+					tokensOutput += r.outputTokens;
+					seconds += mSend.Seconds();
+					agent.Receive(r.text, calls);
 					return true;
 				}
 				/**
@@ -123,7 +123,7 @@ namespace nkentseu {
 				 * @return Le texte recu jusqu'ici ; vide si rien n'est en cours.
 				 */
 				NkString TextInProgress() {
-					return mSend.EnCours() ? converse::NkIaTexteSansOutils(mSend.TexteEnCours()) : NkString();
+					return mSend.InProgress() ? converse::NkAITextWithoutTools(mSend.TextInProgress()) : NkString();
 				}
 				/**
 				 * @brief Dit comment partent les outils.
@@ -133,7 +133,7 @@ namespace nkentseu {
 					return mNative;
 				}
 
-				converse::NkDiagIA diagnostic = converse::NkDiagIA::NK_OK; ///< pourquoi la derniere demande a echoue
+				converse::NkAIDiagnosis diagnostic = converse::NkAIDiagnosis::NK_AIDiagnosis_OK; ///< pourquoi la derniere demande a echoue
 				uint64 tokensInput = 0, tokensOutput = 0; ///< les jetons comptes par le service, cumules
 				float64 seconds = 0.0; ///< passees a attendre le modele
 
@@ -141,37 +141,37 @@ namespace nkentseu {
 				 * @brief Construit la requete telle qu'elle partira (le banc la lit).
 				 * @param q Recoit la requete : outils (reduits pour un petit modele), messages, images.
 				 */
-				void Query(converse::NkRequeteIA &q) {
-					mNative = !mText && converse::NkIaOutilsNatifs(settings, toolsModel);
-					q = converse::NkRequeteIA();
-					q.outilsNatifs = mNative;
+				void Query(converse::NkAIRequest &q) {
+					mNative = !mText && converse::NkAINativeTools(settings, toolsModel);
+					q = converse::NkAIRequest();
+					q.nativeTools = mNative;
 					for (uint32 i = 0; i < NkTexToolCount(); ++i) {
 						const NkTexTool &o = NkTexToolAt(i);
 						if (agent.reduced && !o.essential)
 							continue;
-						converse::NkOutilIA d;
-						d.nom = NkString(o.name);
+						converse::NkAITool d;
+						d.name = NkString(o.name);
 						d.description = NkString(o.description);
 						d.schema = NkString(o.schema);
-						q.outils.PushBack(d);
+						q.tools.PushBack(d);
 					}
 					NkVector<NkTexAgentMessage> m;
 					agent.Messages(m);
 					for (usize i = 0; i < m.Size(); ++i) {
-						converse::NkMessageIA c;
-						c.role = m[i].role == NkTexAgentRole::NK_TexAgentRole_System ? converse::NkRoleIA::NK_SYSTEME : m[i].role == NkTexAgentRole::NK_TexAgentRole_Assistant ? converse::NkRoleIA::NK_ASSISTANT : m[i].role == NkTexAgentRole::NK_TexAgentRole_Tool ? converse::NkRoleIA::NK_OUTIL : converse::NkRoleIA::NK_UTILISATEUR;
-						c.texte = m[i].text;
+						converse::NkAIMessage c;
+						c.role = m[i].role == NkTexAgentRole::NK_TexAgentRole_System ? converse::NkAIRole::NK_AIRole_System : m[i].role == NkTexAgentRole::NK_TexAgentRole_Assistant ? converse::NkAIRole::NK_AIRole_Assistant : m[i].role == NkTexAgentRole::NK_TexAgentRole_Tool ? converse::NkAIRole::NK_AIRole_Tool : converse::NkAIRole::NK_AIRole_User;
+						c.text = m[i].text;
 						if (i == 0 && !mNative)
-							converse::NkIaConsigneOutilsTexte(q.outils, c.texte);
+							converse::NkAITextToolsInstruction(q.tools, c.text);
 						for (usize k = 0; k < m[i].calls.Size(); ++k) {
-							converse::NkAppelOutil a;
+							converse::NkToolCall a;
 							a.id = m[i].calls[k].id;
-							a.nom = m[i].calls[k].name;
+							a.name = m[i].calls[k].name;
 							a.arguments = m[i].calls[k].arguments;
-							c.appels.PushBack(a);
+							c.calls.PushBack(a);
 						}
-						c.idAppel = m[i].idCall;
-						c.nomOutil = m[i].nameTool;
+						c.callId = m[i].idCall;
+						c.toolName = m[i].nameTool;
 						if (!m[i].image.Empty())
 							c.images.PushBack(m[i].image);
 						q.messages.PushBack(c);
@@ -180,27 +180,27 @@ namespace nkentseu {
 
 			private:
 				void Run() {
-					converse::NkRequeteIA q;
+					converse::NkAIRequest q;
 					Query(q);
-					converse::NkReglagesFournisseur r = settings;
-					if (r.genre == converse::NkGenreFournisseur::NK_OLLAMA && r.contexte > 0) {
+					converse::NkProviderSettings r = settings;
+					if (r.kind == converse::NkProviderKind::NK_ProviderKind_Ollama && r.context > 0) {
 						// la fenetre suit l'invite : trop courte, Ollama jette le DEBUT, donc la consigne (mesure d'Unkeny, 06/12)
 						usize n = 0;
 						for (usize i = 0; i < q.messages.Size(); ++i)
-							n += q.messages[i].texte.Length() + 64u + q.messages[i].images.Size() * 3000u;
-						for (usize i = 0; mNative && i < q.outils.Size(); ++i)
-							n += q.outils[i].nom.Length() + q.outils[i].description.Length() + q.outils[i].schema.Length();
+							n += q.messages[i].text.Length() + 64u + q.messages[i].images.Size() * 3000u;
+						for (usize i = 0; mNative && i < q.tools.Size(); ++i)
+							n += q.tools[i].name.Length() + q.tools[i].description.Length() + q.tools[i].schema.Length();
 						const int32 need = (int32)(n / 3u) + 1536;
-						while (r.contexte < need && r.contexte < windowMax)
-							r.contexte += 4096;
-						r.sortieMax = r.sortieMax > 0 && r.sortieMax < 1536 ? r.sortieMax : 1536; // un modele qui boucle s'arrete la
+						while (r.context < need && r.context < windowMax)
+							r.context += 4096;
+						r.maxOutput = r.maxOutput > 0 && r.maxOutput < 1536 ? r.maxOutput : 1536; // un modele qui boucle s'arrete la
 					}
 					NkString pq;
-					if (!mSend.Lancer(r, key, q, pq))
+					if (!mSend.Launch(r, key, q, pq))
 						agent.Fail(pq);
 				}
 
-				converse::NkEnvoiChatIA mSend;
+				converse::NkAIChatSend mSend;
 				bool mNative = true;
 				bool mText = false; ///< ce modele a refuse les outils natifs
 				NkString mModelText;

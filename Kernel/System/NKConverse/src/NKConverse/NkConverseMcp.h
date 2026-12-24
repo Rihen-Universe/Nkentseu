@@ -28,40 +28,71 @@
 // dit et s'arrête), les abonnements (« subscriptions/listen »), l'OAuth MCP (un jeton porteur se colle ; le coffre
 // le garde) ; en stdio, un processus PAR échange (l'ère moderne est sans état, c'est permis ; un processus gardé
 // ouvert viendra si un serveur lent à démarrer le demande).
-// LE LANCEUR stdio est posé par l'application (NkConverseLanceurApp, comme le coffre de NkIaPoserCoffre) : NKConverse
+// LE LANCEUR stdio est posé par l'application (NkConverseAppLauncher, comme le coffre de NkAISetVault) : NKConverse
 // ne crée aucun processus fenêtré ; NKEditorKit pose NkProcessusAvecEntree (sans fenêtre, entrée par tuyau).
 // ⚠️ Le jeton porteur n'est JAMAIS journalisé. Contre-épreuve du banc : NK_CONVERSE_MUTATION=mcp-sans-meta (le
 // _meta oublié : un serveur moderne doit refuser, le banc doit rougir).
 // =============================================================================
+
+/**
+ * @file NkConverseMcp.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le client MCP : brancher un serveur MCP (HTTP ou commande), lister et appeler ses outils, lire ses ressources.
+ * @ingroup ConverseModule
+ */
 #include "NKConverse/NkConverseTransport.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKPlatform/NkEnv.h"
 
 namespace nkentseu::converse {
 
-	/// Le lanceur d'une commande avec son entrée standard (posé par l'application) : `sortie` reçoit ce qu'elle écrit.
-	using NkLanceurEntree = bool (*)(const NkString &commande, const char *entree, usize n, NkString &sortie, int32 &code);
-	inline NkLanceurEntree &NkConverseLanceurApp() {
-		static NkLanceurEntree f = nullptr;
+	/**
+	 * @brief Le lanceur d'une commande avec son entrée standard (posé par l'application) : `output` reçoit ce qu'elle écrit.
+	 */
+	using NkLauncherEntry = bool (*)(const NkString &command, const char *input, usize n, NkString &output, int32 &code);
+	/**
+	 * @brief Le lanceur de commandes posé par l'application (nul tant qu'elle n'en a pas posé).
+	 * Les outils CLI, « ant » et les serveurs MCP par commande ne lancent rien eux-mêmes : ils passent par ce lanceur.
+	 * @return une référence vers le pointeur du lanceur.
+	 */
+	inline NkLauncherEntry &NkConverseAppLauncher() {
+		static NkLauncherEntry f = nullptr;
 		return f;
 	}
-	inline void NkConversePoserLanceur(NkLanceurEntree f) {
-		NkConverseLanceurApp() = f;
+	/**
+	 * @brief Pose le lanceur de commandes de l'application, une fois au démarrage.
+	 * @param f le lanceur (nul pour le retirer).
+	 */
+	inline void NkConverseSetLauncher(NkLauncherEntry f) {
+		NkConverseAppLauncher() = f;
 	}
 
-	struct NkMcpOutil {
-			NkString nom, description;
+	/**
+	 * @brief Un outil d'un serveur MCP : nom, description et schéma des arguments (JSON compact).
+	 * @ingroup ConverseModule
+	 */
+	struct NkMcpTool {
+			NkString name, description;
 			NkString schema; ///< inputSchema, réécrit en JSON compact
 	};
-	struct NkMcpRessource {
-			NkString uri, nom, type;
+	/**
+	 * @brief Une ressource d'un serveur MCP : adresse (uri), nom et type MIME.
+	 * @ingroup ConverseModule
+	 */
+	struct NkMcpResource {
+			NkString uri, name, type;
 	};
 
 	namespace mcpdetail {
-		inline constexpr const char *kModerne = "2026-07-28";
-		inline constexpr const char *kAncienne = "2025-11-25";
+		inline constexpr const char *kModern = "2026-07-28";
+		inline constexpr const char *kOld = "2025-11-25";
 
-		inline NkString Nombre(int64 v) {
+		/**
+		 * @brief Écrit un entier signé en décimal.
+		 * @param v la valeur.
+		 * @return le texte décimal de v.
+		 */
+		inline NkString Number(int64 v) {
 			char r[24] = {};
 			char b[24] = {};
 			uint32 n = 0;
@@ -78,12 +109,20 @@ namespace nkentseu::converse {
 				b[k++] = r[n - 1u - i];
 			return NkString(b);
 		}
-		/// Une copie en minuscules (les noms d'en-têtes se comparent sans la casse).
+		/**
+		 * @brief Une copie en minuscules (les noms d'en-têtes se comparent sans la casse).
+		 * @param s le texte.
+		 * @return la copie en minuscules.
+		 */
 		inline NkString Min(NkString s) {
 			s.ToLower();
 			return s;
 		}
-		/// Base64 standard (RFC 4648, avec bourrage) : l'en-tête « =?base64?...?= ».
+		/**
+		 * @brief Encode un texte en base64 standard (RFC 4648, avec bourrage), pour l'en-tête « =?base64?...?= ».
+		 * @param s le texte.
+		 * @return le texte encodé.
+		 */
 		inline NkString Base64(const NkString &s) {
 			static const char *k = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 			NkString o;
@@ -111,8 +150,13 @@ namespace nkentseu::converse {
 			}
 			return o;
 		}
-		/// La valeur d'un en-tête miroir : telle quelle si ASCII visible sans blanc en bord ni sentinelle, sinon base64.
-		inline NkString ValeurEntete(const NkString &v) {
+		/**
+		 * @brief La valeur d'un en-tête miroir : telle quelle si elle est sûre, sinon encodée « =?base64?...?= ».
+		 * Sûre : non vide, en ASCII visible (ou tabulation), sans espace au bord, et pas déjà de la forme encodée.
+		 * @param v la valeur.
+		 * @return la valeur à écrire dans l'en-tête.
+		 */
+		inline NkString HeaderValue(const NkString &v) {
 			bool sure = !v.Empty() && v.CStr()[0] != ' ' && v.CStr()[v.Length() - 1u] != ' ';
 			for (usize i = 0; sure && i < v.Length(); ++i) {
 				const uint8 c = static_cast<uint8>(v.CStr()[i]);
@@ -122,8 +166,12 @@ namespace nkentseu::converse {
 				sure = false;
 			return sure ? v : NkString("=?base64?") + Base64(v) + "?=";
 		}
-		/// Un nom d'en-tête (token RFC 9110) valide ?
-		inline bool JetonHttp(const NkString &s) {
+		/**
+		 * @brief Dit si un texte est un nom d'en-tête valide (« token » de la RFC 9110).
+		 * @param s le texte.
+		 * @return true s'il est non vide et ne contient que des caractères permis.
+		 */
+		inline bool HttpToken(const NkString &s) {
 			if (s.Empty())
 				return false;
 			for (usize i = 0; i < s.Length(); ++i) {
@@ -136,250 +184,301 @@ namespace nkentseu::converse {
 			}
 			return true;
 		}
-		/// Le corps d'une réponse : JSON direct, ou flux SSE (on garde le message qui porte `id`).
-		inline bool LireReponse(const NkString &corps, int64 id, NkJsonDoc &d) {
-			if (d.Lire(corps) && d.EstObjet(d.Racine()))
+		/**
+		 * @brief Lit le corps d'une réponse MCP : du JSON direct, ou un flux SSE dont on garde le message qui porte
+		 *        l'id.
+		 * @param body le corps de la réponse.
+		 * @param id l'identifiant de la requête attendue.
+		 * @param d reçoit le document JSON lu.
+		 * @return true si un objet JSON a été lu.
+		 */
+		inline bool ReadResponse(const NkString &body, int64 id, NkJsonDoc &d) {
+			if (d.Read(body) && d.IsObject(d.Root()))
 				return true;
 			// SSE : des événements séparés par une ligne vide ; leurs lignes « data: » mises bout à bout.
-			NkString donnees;
+			NkString data;
 			usize p = 0;
-			const NkString cherche = NkString("\"id\":") + Nombre(id);
-			while (p <= corps.Length()) {
-				usize fin = corps.Find('\n', p);
-				if (fin == NkString::npos)
-					fin = corps.Length();
-				NkString ligne = corps.SubStr(p, fin - p);
-				if (!ligne.Empty() && ligne.CStr()[ligne.Length() - 1u] == '\r')
-					ligne = ligne.SubStr(0, ligne.Length() - 1u);
-				if (ligne.StartsWith("data:")) {
-					NkString v = ligne.SubStr(5);
+			const NkString search = NkString("\"id\":") + Number(id);
+			while (p <= body.Length()) {
+				usize end = body.Find('\n', p);
+				if (end == NkString::npos)
+					end = body.Length();
+				NkString line = body.SubStr(p, end - p);
+				if (!line.Empty() && line.CStr()[line.Length() - 1u] == '\r')
+					line = line.SubStr(0, line.Length() - 1u);
+				if (line.StartsWith("data:")) {
+					NkString v = line.SubStr(5);
 					if (!v.Empty() && v.CStr()[0] == ' ')
 						v = v.SubStr(1);
-					if (!donnees.Empty())
-						donnees.PushBack('\n');
-					donnees += v;
-				} else if (ligne.Empty() && !donnees.Empty()) {
+					if (!data.Empty())
+						data.PushBack('\n');
+					data += v;
+				} else if (line.Empty() && !data.Empty()) {
 					NkJsonDoc e;
-					if (e.Lire(donnees) && e.EstObjet(e.Racine()) && (e.Membre(e.Racine(), "result") >= 0 || e.Membre(e.Racine(), "error") >= 0)) {
+					if (e.Read(data) && e.IsObject(e.Root()) && (e.Member(e.Root(), "result") >= 0 || e.Member(e.Root(), "error") >= 0)) {
 						NkString compact;
-						e.Ecrire(e.Racine(), compact);
-						if (compact.Contains(cherche.CStr()) || e.Nombre(e.Membre(e.Racine(), "id"), -1.0) == static_cast<double>(id))
-							return d.Lire(donnees);
+						e.Write(e.Root(), compact);
+						if (compact.Contains(search.CStr()) || e.Number(e.Member(e.Root(), "id"), -1.0) == static_cast<double>(id))
+							return d.Read(data);
 					}
-					donnees.Clear();
+					data.Clear();
 				}
-				if (fin >= corps.Length())
+				if (end >= body.Length())
 					break;
-				p = fin + 1;
+				p = end + 1;
 			}
-			if (!donnees.Empty()) {
+			if (!data.Empty()) {
 				NkJsonDoc e;
-				if (e.Lire(donnees) && e.Nombre(e.Membre(e.Racine(), "id"), -1.0) == static_cast<double>(id))
-					return d.Lire(donnees);
+				if (e.Read(data) && e.Number(e.Member(e.Root(), "id"), -1.0) == static_cast<double>(id))
+					return d.Read(data);
 			}
 			return false;
 		}
-		/// Une erreur moderne reconnue (le serveur est moderne : ne pas retomber sur l'ancienne ère) ?
-		inline bool ErreurModerne(const NkJsonDoc &d) {
-			const int32 e = d.Membre(d.Racine(), "error");
+		/**
+		 * @brief Dit si la réponse est une erreur que seul un serveur MCP moderne rend (codes -32020 à -32022).
+		 * Dans ce cas on ne retombe pas sur le protocole de l'ancienne ère.
+		 * @param d la réponse lue.
+		 * @return true pour une de ces erreurs.
+		 */
+		inline bool ModernError(const NkJsonDoc &d) {
+			const int32 e = d.Member(d.Root(), "error");
 			if (e < 0)
 				return false;
-			const double c = d.Nombre(d.Membre(e, "code"), 0.0);
+			const double c = d.Number(d.Member(e, "code"), 0.0);
 			return c == -32022.0 || c == -32020.0 || c == -32021.0;
 		}
-		/// Les « x-mcp-header » d'un schéma, par la seule chaîne des « properties » (spécification, Schema Extension) :
-		/// nom de l'en-tête, chemin des propriétés. Faux : une annotation invalide (l'outil est alors écarté).
-		inline bool EntetesParametres(const NkJsonDoc &d, int32 schema, const NkString &prefixe, NkVector<NkString> &noms,
-									  NkVector<NkString> &chemins, uint32 profondeur = 0u) {
-			if (profondeur > 8u)
+		/**
+		 * @brief Relève les annotations « x-mcp-header » d'un schéma d'outil : le nom de l'en-tête et le chemin de la
+		 *        propriété.
+		 * La recherche suit la seule chaîne des « properties », sur 8 niveaux au plus.
+		 * @param d le document qui contient le schéma.
+		 * @param schema le nœud du schéma.
+		 * @param prefix le chemin des propriétés parentes (vide à la racine).
+		 * @param names reçoit, à la suite, les noms d'en-têtes.
+		 * @param paths reçoit, à la suite, les chemins des propriétés.
+		 * @param depth le niveau courant (0 à l'appel).
+		 * @return false si une annotation est invalide : l'outil est alors écarté.
+		 */
+		inline bool ParameterHeaders(const NkJsonDoc &d, int32 schema, const NkString &prefix, NkVector<NkString> &names,
+									  NkVector<NkString> &paths, uint32 depth = 0u) {
+			if (depth > 8u)
 				return true;
-			const int32 props = d.Membre(schema, "properties");
-			if (!d.EstObjet(props))
+			const int32 props = d.Member(schema, "properties");
+			if (!d.IsObject(props))
 				return true;
-			for (uint32 k = 0; k < d.Taille(props); ++k) {
-				const char *cle = d.Cle(props, k);
+			for (uint32 k = 0; k < d.Size(props); ++k) {
+				const char *key = d.Key(props, k);
 				const int32 p = d.Element(props, k);
-				const NkString chemin = prefixe.Empty() ? NkString(cle) : prefixe + "." + cle;
-				const int32 x = d.Membre(p, "x-mcp-header");
+				const NkString path = prefix.Empty() ? NkString(key) : prefix + "." + key;
+				const int32 x = d.Member(p, "x-mcp-header");
 				if (x >= 0) {
-					const NkString nom = d.Texte(x);
-					const NkString type = d.TexteDe(p, "type");
-					if (!JetonHttp(nom) || !(type == "string" || type == "integer" || type == "boolean"))
+					const NkString name = d.Text(x);
+					const NkString type = d.TextOf(p, "type");
+					if (!HttpToken(name) || !(type == "string" || type == "integer" || type == "boolean"))
 						return false;
-					for (usize i = 0; i < noms.Size(); ++i)
-						if (Min(noms[i]) == Min(nom))
+					for (usize i = 0; i < names.Size(); ++i)
+						if (Min(names[i]) == Min(name))
 							return false;
-					noms.PushBack(nom);
-					chemins.PushBack(chemin);
+					names.PushBack(name);
+					paths.PushBack(path);
 				}
-				if (!EntetesParametres(d, p, chemin, noms, chemins, profondeur + 1u))
+				if (!ParameterHeaders(d, p, path, names, paths, depth + 1u))
 					return false;
 			}
 			return true;
 		}
 	} // namespace mcpdetail
 
-	/// UN serveur MCP : `cible` est une adresse « http(s)://... » (HTTP) ou une ligne de commande (stdio).
+	/**
+	 * @brief UN serveur MCP : `target` est une adresse « http(s)://... » (HTTP) ou une ligne de commande (stdio).
+	 * @ingroup ConverseModule
+	 */
 	class NkMcpClient {
 		public:
-			NkString cible;
-			NkString jeton;		  ///< facultatif : « Authorization: Bearer » (HTTP seulement) ; jamais journalisé
-			NkString erreur;	  ///< la dernière raison d'échec, lisible
+			NkString target;
+			NkString token;		  ///< facultatif : « Authorization: Bearer » (HTTP seulement) ; jamais journalisé
+			NkString error;	  ///< la dernière raison d'échec, lisible
 			NkString version;	  ///< la version parlée, une fois l'ère connue
-			bool moderne = true;  ///< l'ère, une fois connue
-			bool ereConnue = false;
-			uint32 delaiMs = 30000u;
+			bool modern = true;  ///< l'ère, une fois connue
+			bool eraKnown = false;
+			uint32 timeoutMs = 30000u;
 
-			bool EstHttp() const {
-				return cible.StartsWith("http://") || cible.StartsWith("https://");
+			/**
+			 * @brief Dit si la cible est un serveur HTTP (sinon c'est une commande à lancer).
+			 * @return true si la cible commence par « http:// » ou « https:// ».
+			 */
+			bool IsHttp() const {
+				return target.StartsWith("http://") || target.StartsWith("https://");
 			}
 
-			/// Les outils du serveur (toutes les pages). Un outil à l'annotation « x-mcp-header » invalide est écarté.
-			bool Outils(NkVector<NkMcpOutil> &out) {
+			/**
+			 * @brief Liste les outils du serveur, toutes les pages (20 au plus).
+			 * Un outil dont l'annotation « x-mcp-header » est invalide est écarté.
+			 * @param out vidé, puis reçoit les outils.
+			 * @return false si une requête échoue (erreur dit pourquoi).
+			 */
+			bool Tools(NkVector<NkMcpTool> &out) {
 				out.Clear();
-				mEntetesOutils.Clear();
-				NkString curseur;
+				mToolHeaders.Clear();
+				NkString cursor;
 				for (int32 page = 0; page < 20; ++page) {
 					NkString params;
-					if (!curseur.Empty()) {
+					if (!cursor.Empty()) {
 						params = "\"cursor\":";
-						NkJsonChaine(curseur, params);
+						NkJsonString(cursor, params);
 					}
 					NkJsonDoc d;
-					if (!Requete("tools/list", params, NkString(), d))
+					if (!Request("tools/list", params, NkString(), d))
 						return false;
-					const int32 res = d.Membre(d.Racine(), "result");
-					const int32 liste = d.Membre(res, "tools");
-					for (uint32 i = 0; i < d.Taille(liste); ++i) {
-						const int32 t = d.Element(liste, i);
-						NkMcpOutil o;
-						o.nom = d.TexteDe(t, "name");
-						o.description = d.TexteDe(t, "description");
-						const int32 sc = d.Membre(t, "inputSchema");
+					const int32 res = d.Member(d.Root(), "result");
+					const int32 list = d.Member(res, "tools");
+					for (uint32 i = 0; i < d.Size(list); ++i) {
+						const int32 t = d.Element(list, i);
+						NkMcpTool o;
+						o.name = d.TextOf(t, "name");
+						o.description = d.TextOf(t, "description");
+						const int32 sc = d.Member(t, "inputSchema");
 						if (sc >= 0)
-							d.Ecrire(sc, o.schema);
-						NkVector<NkString> noms, chemins;
-						if (o.nom.Empty() || !mcpdetail::EntetesParametres(d, sc, NkString(), noms, chemins))
+							d.Write(sc, o.schema);
+						NkVector<NkString> names, paths;
+						if (o.name.Empty() || !mcpdetail::ParameterHeaders(d, sc, NkString(), names, paths))
 							continue; // spécification : l'outil invalide est retiré de la liste
-						for (usize j = 0; j < noms.Size(); ++j)
-							mEntetesOutils.PushBack({o.nom, noms[j], chemins[j]});
+						for (usize j = 0; j < names.Size(); ++j)
+							mToolHeaders.PushBack({o.name, names[j], paths[j]});
 						out.PushBack(o);
 					}
-					curseur = d.TexteDe(res, "nextCursor");
-					if (curseur.Empty())
+					cursor = d.TextOf(res, "nextCursor");
+					if (cursor.Empty())
 						break;
 				}
 				return true;
 			}
 
-			/// Appelle l'outil `nom` avec `argumentsJson` (un objet JSON). `texte` : les morceaux de texte du résultat ;
-			/// `erreurOutil` : l'outil a dit « isError ».
-			bool Appeler(const NkString &nom, const NkString &argumentsJson, NkString &texte, bool &erreurOutil) {
-				texte.Clear();
-				erreurOutil = false;
+			/**
+			 * @brief Appelle un outil du serveur.
+			 * @param name le nom de l'outil.
+			 * @param argumentsJson les arguments, un objet JSON (« {} » si vide).
+			 * @param text vidé, puis reçoit les morceaux de texte du résultat.
+			 * @param toolError reçoit true si l'outil a répondu « isError ».
+			 * @return false si l'appel n'a pas abouti (arguments illisibles, requête échouée ; erreur dit pourquoi).
+			 */
+			bool Call(const NkString &name, const NkString &argumentsJson, NkString &text, bool &toolError) {
+				text.Clear();
+				toolError = false;
 				NkJsonDoc a;
-				if (!a.Lire(argumentsJson.Empty() ? NkString("{}") : argumentsJson) || !a.EstObjet(a.Racine())) {
-					erreur = "Les arguments de l'outil ne sont pas un objet JSON.";
+				if (!a.Read(argumentsJson.Empty() ? NkString("{}") : argumentsJson) || !a.IsObject(a.Root())) {
+					error = "Les arguments de l'outil ne sont pas un objet JSON.";
 					return false;
 				}
 				NkString params("\"name\":");
-				NkJsonChaine(nom, params);
+				NkJsonString(name, params);
 				params += ",\"arguments\":";
-				a.Ecrire(a.Racine(), params);
+				a.Write(a.Root(), params);
 				// les en-têtes « Mcp-Param-<Nom> » des paramètres annotés (HTTP)
 				NkString extra;
-				for (usize i = 0; i < mEntetesOutils.Size(); ++i) {
-					if (mEntetesOutils[i].outil != nom)
+				for (usize i = 0; i < mToolHeaders.Size(); ++i) {
+					if (mToolHeaders[i].tool != name)
 						continue;
-					const int32 v = a.Chemin(a.Racine(), mEntetesOutils[i].chemin.CStr());
-					if (v < 0 || a.GenreDe(v) == NkJsonDoc::NUL)
+					const int32 v = a.Path(a.Root(), mToolHeaders[i].path.CStr());
+					if (v < 0 || a.KindOf(v) == NkJsonDoc::NK_JsonDoc_Null)
 						continue;
-					NkString val = a.GenreDe(v) == NkJsonDoc::BOOLEEN ? NkString(a.Booleen(v) ? "true" : "false") : a.Texte(v);
-					if (a.GenreDe(v) == NkJsonDoc::NOMBRE)
-						val = a.N(v)->texte; // le lexème tel qu'écrit (« 42 »), pas un double reformaté
-					extra += NkString("Mcp-Param-") + mEntetesOutils[i].entete + "\n" + mcpdetail::ValeurEntete(val) + "\n";
+					NkString val = a.KindOf(v) == NkJsonDoc::NK_JsonDoc_Boolean ? NkString(a.Boolean(v) ? "true" : "false") : a.Text(v);
+					if (a.KindOf(v) == NkJsonDoc::NK_JsonDoc_Number)
+						val = a.N(v)->text; // le lexème tel qu'écrit (« 42 »), pas un double reformaté
+					extra += NkString("Mcp-Param-") + mToolHeaders[i].header + "\n" + mcpdetail::HeaderValue(val) + "\n";
 				}
 				NkJsonDoc d;
-				if (!Requete("tools/call", params, nom, d, extra))
+				if (!Request("tools/call", params, name, d, extra))
 					return false;
-				const int32 res = d.Membre(d.Racine(), "result");
-				if (d.TexteDe(res, "resultType", "complete") != "complete") {
-					erreur = "Le serveur demande une information de plus (input_required) : pas encore pris en charge.";
+				const int32 res = d.Member(d.Root(), "result");
+				if (d.TextOf(res, "resultType", "complete") != "complete") {
+					error = "Le serveur demande une information de plus (input_required) : pas encore pris en charge.";
 					return false;
 				}
-				erreurOutil = d.Booleen(d.Membre(res, "isError"));
-				const int32 contenu = d.Membre(res, "content");
-				for (uint32 i = 0; i < d.Taille(contenu); ++i) {
-					const int32 c = d.Element(contenu, i);
-					if (d.TexteDe(c, "type") == "text") {
-						if (!texte.Empty())
-							texte.PushBack('\n');
-						texte += d.TexteDe(c, "text");
+				toolError = d.Boolean(d.Member(res, "isError"));
+				const int32 content = d.Member(res, "content");
+				for (uint32 i = 0; i < d.Size(content); ++i) {
+					const int32 c = d.Element(content, i);
+					if (d.TextOf(c, "type") == "text") {
+						if (!text.Empty())
+							text.PushBack('\n');
+						text += d.TextOf(c, "text");
 					}
 				}
 				return true;
 			}
 
-			bool Ressources(NkVector<NkMcpRessource> &out) {
+			/**
+			 * @brief Liste les ressources du serveur, toutes les pages (20 au plus).
+			 * @param out vidé, puis reçoit les ressources.
+			 * @return false si une requête échoue.
+			 */
+			bool Resources(NkVector<NkMcpResource> &out) {
 				out.Clear();
-				NkString curseur;
+				NkString cursor;
 				for (int32 page = 0; page < 20; ++page) {
 					NkString params;
-					if (!curseur.Empty()) {
+					if (!cursor.Empty()) {
 						params = "\"cursor\":";
-						NkJsonChaine(curseur, params);
+						NkJsonString(cursor, params);
 					}
 					NkJsonDoc d;
-					if (!Requete("resources/list", params, NkString(), d))
+					if (!Request("resources/list", params, NkString(), d))
 						return false;
-					const int32 res = d.Membre(d.Racine(), "result");
-					const int32 liste = d.Membre(res, "resources");
-					for (uint32 i = 0; i < d.Taille(liste); ++i) {
-						const int32 r = d.Element(liste, i);
-						out.PushBack({d.TexteDe(r, "uri"), d.TexteDe(r, "name"), d.TexteDe(r, "mimeType")});
+					const int32 res = d.Member(d.Root(), "result");
+					const int32 list = d.Member(res, "resources");
+					for (uint32 i = 0; i < d.Size(list); ++i) {
+						const int32 r = d.Element(list, i);
+						out.PushBack({d.TextOf(r, "uri"), d.TextOf(r, "name"), d.TextOf(r, "mimeType")});
 					}
-					curseur = d.TexteDe(res, "nextCursor");
-					if (curseur.Empty())
+					cursor = d.TextOf(res, "nextCursor");
+					if (cursor.Empty())
 						break;
 				}
 				return true;
 			}
 
-			bool Lire(const NkString &uri, NkString &texte) {
-				texte.Clear();
+			/**
+			 * @brief Lit une ressource du serveur et met bout à bout ses textes.
+			 * @param uri l'adresse de la ressource.
+			 * @param text vidé, puis reçoit le texte.
+			 * @return false si la requête échoue.
+			 */
+			bool Read(const NkString &uri, NkString &text) {
+				text.Clear();
 				NkString params("\"uri\":");
-				NkJsonChaine(uri, params);
+				NkJsonString(uri, params);
 				NkJsonDoc d;
-				if (!Requete("resources/read", params, uri, d))
+				if (!Request("resources/read", params, uri, d))
 					return false;
-				const int32 liste = d.Chemin(d.Racine(), "result.contents");
-				for (uint32 i = 0; i < d.Taille(liste); ++i)
-					texte += d.TexteDe(d.Element(liste, i), "text");
+				const int32 list = d.Path(d.Root(), "result.contents");
+				for (uint32 i = 0; i < d.Size(list); ++i)
+					text += d.TextOf(d.Element(list, i), "text");
 				return true;
 			}
 
 		private:
-			struct EnteteOutil {
-					NkString outil, entete, chemin;
+			struct ToolHeader {
+					NkString tool, header, path;
 			};
-			NkVector<EnteteOutil> mEntetesOutils;
+			NkVector<ToolHeader> mToolHeaders;
 			NkString mSession; ///< ancienne ère, HTTP : « Mcp-Session-Id »
 			int64 mId = 0;
 
-			/// Le message JSON-RPC complet. `moderneMeta` : ajoute le _meta de l'ère moderne.
-			NkString Message(int64 id, const char *methode, const NkString &params, bool moderneMeta) const {
+			/** @brief Le message JSON-RPC complet. `modernMeta` : ajoute le _meta de l'ère moderne. */
+			NkString Message(int64 id, const char *method, const NkString &params, bool modernMeta) const {
 				NkString m("{\"jsonrpc\":\"2.0\",");
 				if (id >= 0)
-					m += NkString("\"id\":") + mcpdetail::Nombre(id) + ",";
+					m += NkString("\"id\":") + mcpdetail::Number(id) + ",";
 				m += "\"method\":";
-				NkJsonChaine(methode, m);
+				NkJsonString(method, m);
 				const char *mut = env::GetEnvVar("NK_CONVERSE_MUTATION");
-				const bool sansMeta = mut && NkString(mut) == "mcp-sans-meta"; // CONTRE-EPREUVE : le _meta oublié
+				const bool withoutMeta = mut && NkString(mut) == "mcp-sans-meta"; // CONTRE-EPREUVE : le _meta oublié
 				NkString p = params;
-				if (moderneMeta && !sansMeta) {
+				if (modernMeta && !withoutMeta) {
 					if (!p.Empty())
 						p += ",";
-					p += NkString("\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"") + mcpdetail::kModerne +
+					p += NkString("\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"") + mcpdetail::kModern +
 						 "\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"Nkentseu\",\"version\":\"1.0\"},"
 						 "\"io.modelcontextprotocol/clientCapabilities\":{}}";
 				}
@@ -388,25 +487,25 @@ namespace nkentseu::converse {
 			}
 			NkString Initialize(int64 id) const {
 				return Message(id, "initialize",
-							   NkString("\"protocolVersion\":\"") + mcpdetail::kAncienne +
+							   NkString("\"protocolVersion\":\"") + mcpdetail::kOld +
 								   "\",\"capabilities\":{},\"clientInfo\":{\"name\":\"Nkentseu\",\"version\":\"1.0\"}",
 							   false);
 			}
 
 			// ── HTTP ──
-			bool Poster(const NkString &corps, const char *methode, const NkString &nom, const NkString &extra, bool moderneEntetes,
-						NkResultatHttpIA &res) {
-				NkRequeteHttpIA rq;
+			bool Post(const NkString &body, const char *method, const NkString &name, const NkString &extra, bool modernHeaders,
+						NkAIHttpResult &res) {
+				NkAIHttpRequest rq;
 				rq.post = true;
-				rq.url = cible;
-				rq.delaiMs = delaiMs;
-				rq.corps = corps;
-				rq.entetes.PushBack({NkString("Accept"), NkString("application/json, text/event-stream")});
-				rq.entetes.PushBack({NkString("MCP-Protocol-Version"), NkString(moderneEntetes ? mcpdetail::kModerne : mcpdetail::kAncienne)});
-				if (moderneEntetes) {
-					rq.entetes.PushBack({NkString("Mcp-Method"), NkString(methode)});
-					if (!nom.Empty())
-						rq.entetes.PushBack({NkString("Mcp-Name"), mcpdetail::ValeurEntete(nom)});
+				rq.url = target;
+				rq.timeoutMs = timeoutMs;
+				rq.body = body;
+				rq.headers.PushBack({NkString("Accept"), NkString("application/json, text/event-stream")});
+				rq.headers.PushBack({NkString("MCP-Protocol-Version"), NkString(modernHeaders ? mcpdetail::kModern : mcpdetail::kOld)});
+				if (modernHeaders) {
+					rq.headers.PushBack({NkString("Mcp-Method"), NkString(method)});
+					if (!name.Empty())
+						rq.headers.PushBack({NkString("Mcp-Name"), mcpdetail::HeaderValue(name)});
 					// extra : « nom\nvaleur\n » répétés
 					usize p = 0;
 					while (p < extra.Length()) {
@@ -414,185 +513,191 @@ namespace nkentseu::converse {
 						const usize b = a == NkString::npos ? NkString::npos : extra.Find('\n', a + 1);
 						if (b == NkString::npos)
 							break;
-						rq.entetes.PushBack({extra.SubStr(p, a - p), extra.SubStr(a + 1, b - a - 1)});
+						rq.headers.PushBack({extra.SubStr(p, a - p), extra.SubStr(a + 1, b - a - 1)});
 						p = b + 1;
 					}
 				} else if (!mSession.Empty()) {
-					rq.entetes.PushBack({NkString("Mcp-Session-Id"), mSession});
+					rq.headers.PushBack({NkString("Mcp-Session-Id"), mSession});
 				}
-				if (!jeton.Empty())
-					rq.entetes.PushBack({NkString("Authorization"), NkString("Bearer ") + jeton});
-				const bool ok = NkHttpIA(rq, res);
-				for (usize i = 0; i < rq.entetes.Size(); ++i)
-					if (rq.entetes[i].cle == "Authorization")
-						rq.entetes[i].valeur.Clear();
+				if (!token.Empty())
+					rq.headers.PushBack({NkString("Authorization"), NkString("Bearer ") + token});
+				const bool ok = NkAIHttp(rq, res);
+				for (usize i = 0; i < rq.headers.Size(); ++i)
+					if (rq.headers[i].key == "Authorization")
+						rq.headers[i].value.Clear();
 				if (!ok)
-					erreur = NkString("Le serveur MCP ne répond pas : ") + res.erreur;
+					error = NkString("Le serveur MCP ne répond pas : ") + res.error;
 				return ok;
 			}
-			bool InitialiserHttp() {
-				NkResultatHttpIA res;
+			bool InitializeHttp() {
+				NkAIHttpResult res;
 				const int64 id = ++mId;
 				mSession.Clear();
-				if (!Poster(Initialize(id), "initialize", NkString(), NkString(), false, res))
+				if (!Post(Initialize(id), "initialize", NkString(), NkString(), false, res))
 					return false;
 				NkJsonDoc d;
-				if (res.statut != 200u || !mcpdetail::LireReponse(res.corps, id, d) || d.Membre(d.Racine(), "result") < 0) {
-					erreur = NkString("Le serveur MCP refuse « initialize » (statut ") + mcpdetail::Nombre(res.statut) + ").";
+				if (res.status != 200u || !mcpdetail::ReadResponse(res.body, id, d) || d.Member(d.Root(), "result") < 0) {
+					error = NkString("Le serveur MCP refuse « initialize » (statut ") + mcpdetail::Number(res.status) + ").";
 					return false;
 				}
-				version = d.TexteDe(d.Membre(d.Racine(), "result"), "protocolVersion", mcpdetail::kAncienne);
-				for (usize i = 0; i < res.entetesReponse.Size(); ++i)
-					if (mcpdetail::Min(res.entetesReponse[i].cle) == "mcp-session-id")
-						mSession = res.entetesReponse[i].valeur;
-				NkResultatHttpIA r2;
-				(void)Poster(Message(-1, "notifications/initialized", NkString(), false), "notifications/initialized", NkString(), NkString(),
+				version = d.TextOf(d.Member(d.Root(), "result"), "protocolVersion", mcpdetail::kOld);
+				for (usize i = 0; i < res.responseHeaders.Size(); ++i)
+					if (mcpdetail::Min(res.responseHeaders[i].key) == "mcp-session-id")
+						mSession = res.responseHeaders[i].value;
+				NkAIHttpResult r2;
+				(void)Post(Message(-1, "notifications/initialized", NkString(), false), "notifications/initialized", NkString(), NkString(),
 							 false, r2);
 				return true;
 			}
-			bool RequeteHttp(const char *methode, const NkString &params, const NkString &nom, NkJsonDoc &d, const NkString &extra) {
-				if (!ereConnue || moderne) {
+			bool HttpRequest(const char *method, const NkString &params, const NkString &name, NkJsonDoc &d, const NkString &extra) {
+				if (!eraKnown || modern) {
 					const int64 id = ++mId;
-					NkResultatHttpIA res;
-					if (!Poster(Message(id, methode, params, true), methode, nom, extra, true, res))
+					NkAIHttpResult res;
+					if (!Post(Message(id, method, params, true), method, name, extra, true, res))
 						return false;
-					const bool lu = mcpdetail::LireReponse(res.corps, id, d);
-					if (res.statut == 200u && lu) {
-						ereConnue = moderne = true;
-						version = mcpdetail::kModerne;
-						return Conclure(d);
+					const bool read = mcpdetail::ReadResponse(res.body, id, d);
+					if (res.status == 200u && read) {
+						eraKnown = modern = true;
+						version = mcpdetail::kModern;
+						return Conclude(d);
 					}
-					if (lu && mcpdetail::ErreurModerne(d)) {
-						ereConnue = moderne = true; // serveur moderne : on ne retombe pas, on dit pourquoi
-						return Conclure(d);
+					if (read && mcpdetail::ModernError(d)) {
+						eraKnown = modern = true; // serveur moderne : on ne retombe pas, on dit pourquoi
+						return Conclude(d);
 					}
-					if (ereConnue || res.statut < 400u || res.statut >= 500u) {
-						erreur = NkString("Réponse MCP inattendue (statut ") + mcpdetail::Nombre(res.statut) + ").";
+					if (eraKnown || res.status < 400u || res.status >= 500u) {
+						error = NkString("Réponse MCP inattendue (statut ") + mcpdetail::Number(res.status) + ").";
 						return false;
 					}
 					// 4xx sans erreur moderne : serveur de l'ancienne ère
-					ereConnue = true;
-					moderne = false;
-					if (!InitialiserHttp())
+					eraKnown = true;
+					modern = false;
+					if (!InitializeHttp())
 						return false;
 				}
-				if (mSession.Empty() && version.Empty() && !InitialiserHttp())
+				if (mSession.Empty() && version.Empty() && !InitializeHttp())
 					return false;
 				const int64 id = ++mId;
-				NkResultatHttpIA res;
-				if (!Poster(Message(id, methode, params, false), methode, nom, extra, false, res))
+				NkAIHttpResult res;
+				if (!Post(Message(id, method, params, false), method, name, extra, false, res))
 					return false;
-				if (!mcpdetail::LireReponse(res.corps, id, d)) {
-					erreur = NkString("Réponse MCP illisible (statut ") + mcpdetail::Nombre(res.statut) + ").";
+				if (!mcpdetail::ReadResponse(res.body, id, d)) {
+					error = NkString("Réponse MCP illisible (statut ") + mcpdetail::Number(res.status) + ").";
 					return false;
 				}
-				return Conclure(d);
+				return Conclude(d);
 			}
 
 			// ── stdio : un processus par échange, les messages par lignes ──
-			bool Lancer(const NkString &lignes, NkString &sortie) {
-				NkLanceurEntree f = NkConverseLanceurApp();
+			bool Launch(const NkString &lines, NkString &output) {
+				NkLauncherEntry f = NkConverseAppLauncher();
 				if (!f) {
-					erreur = "Cette application ne sait pas lancer un serveur MCP local (aucun lanceur posé).";
+					error = "Cette application ne sait pas lancer un serveur MCP local (aucun lanceur posé).";
 					return false;
 				}
 				int32 code = 0;
-				if (!f(cible, lignes.CStr(), lignes.Length(), sortie, code)) {
-					erreur = "Le serveur MCP local n'a pas pu être lancé.";
+				if (!f(target, lines.CStr(), lines.Length(), output, code)) {
+					error = "Le serveur MCP local n'a pas pu être lancé.";
 					return false;
 				}
 				return true;
 			}
-			/// La ligne de `sortie` qui porte la réponse `id`.
-			static bool Ligne(const NkString &sortie, int64 id, NkJsonDoc &d) {
+			/** @brief La ligne de `output` qui porte la réponse `id`. */
+			static bool Line(const NkString &output, int64 id, NkJsonDoc &d) {
 				usize p = 0;
-				while (p < sortie.Length()) {
-					usize fin = sortie.Find('\n', p);
-					if (fin == NkString::npos)
-						fin = sortie.Length();
-					const NkString l = sortie.SubStr(p, fin - p);
+				while (p < output.Length()) {
+					usize end = output.Find('\n', p);
+					if (end == NkString::npos)
+						end = output.Length();
+					const NkString l = output.SubStr(p, end - p);
 					NkJsonDoc e;
-					if (l.StartsWith("{") && e.Lire(l) && e.Nombre(e.Membre(e.Racine(), "id"), -1.0) == static_cast<double>(id))
-						return d.Lire(l);
-					p = fin + 1;
+					if (l.StartsWith("{") && e.Read(l) && e.Number(e.Member(e.Root(), "id"), -1.0) == static_cast<double>(id))
+						return d.Read(l);
+					p = end + 1;
 				}
 				return false;
 			}
-			bool RequeteStdio(const char *methode, const NkString &params, NkJsonDoc &d) {
-				if (!ereConnue || moderne) {
+			bool StdioRequest(const char *method, const NkString &params, NkJsonDoc &d) {
+				if (!eraKnown || modern) {
 					const int64 idD = ++mId, id = ++mId;
-					const NkString lignes = Message(idD, "server/discover", NkString(), true) + "\n" + Message(id, methode, params, true) + "\n";
-					NkString sortie;
-					if (!Lancer(lignes, sortie))
+					const NkString lines = Message(idD, "server/discover", NkString(), true) + "\n" + Message(id, method, params, true) + "\n";
+					NkString output;
+					if (!Launch(lines, output))
 						return false;
 					NkJsonDoc dd;
-					const bool vu = Ligne(sortie, idD, dd);
-					if (vu && (dd.Membre(dd.Racine(), "result") >= 0 || mcpdetail::ErreurModerne(dd))) {
-						ereConnue = moderne = true;
-						version = mcpdetail::kModerne;
-						if (!Ligne(sortie, id, d)) {
-							erreur = "Le serveur MCP n'a pas répondu à la requête.";
+					const bool seen = Line(output, idD, dd);
+					if (seen && (dd.Member(dd.Root(), "result") >= 0 || mcpdetail::ModernError(dd))) {
+						eraKnown = modern = true;
+						version = mcpdetail::kModern;
+						if (!Line(output, id, d)) {
+							error = "Le serveur MCP n'a pas répondu à la requête.";
 							return false;
 						}
-						return Conclure(d);
+						return Conclude(d);
 					}
-					ereConnue = true;
-					moderne = false; // toute autre réponse (ou aucune) : l'ancienne ère
+					eraKnown = true;
+					modern = false; // toute autre réponse (ou aucune) : l'ancienne ère
 				}
 				const int64 idI = ++mId, id = ++mId;
-				const NkString lignes = Initialize(idI) + "\n" + Message(-1, "notifications/initialized", NkString(), false) + "\n" +
-										Message(id, methode, params, false) + "\n";
-				NkString sortie;
-				if (!Lancer(lignes, sortie))
+				const NkString lines = Initialize(idI) + "\n" + Message(-1, "notifications/initialized", NkString(), false) + "\n" +
+										Message(id, method, params, false) + "\n";
+				NkString output;
+				if (!Launch(lines, output))
 					return false;
 				NkJsonDoc di;
-				if (!Ligne(sortie, idI, di) || di.Membre(di.Racine(), "result") < 0) {
-					erreur = "Le serveur MCP local ne répond ni à « server/discover » ni à « initialize ».";
+				if (!Line(output, idI, di) || di.Member(di.Root(), "result") < 0) {
+					error = "Le serveur MCP local ne répond ni à « server/discover » ni à « initialize ».";
 					return false;
 				}
-				version = di.TexteDe(di.Membre(di.Racine(), "result"), "protocolVersion", mcpdetail::kAncienne);
-				if (!Ligne(sortie, id, d)) {
-					erreur = "Le serveur MCP n'a pas répondu à la requête.";
+				version = di.TextOf(di.Member(di.Root(), "result"), "protocolVersion", mcpdetail::kOld);
+				if (!Line(output, id, d)) {
+					error = "Le serveur MCP n'a pas répondu à la requête.";
 					return false;
 				}
-				return Conclure(d);
+				return Conclude(d);
 			}
 
-			bool Requete(const char *methode, const NkString &params, const NkString &nom, NkJsonDoc &d, const NkString &extra = NkString()) {
-				erreur.Clear();
-				return EstHttp() ? RequeteHttp(methode, params, nom, d, extra) : RequeteStdio(methode, params, d);
+			bool Request(const char *method, const NkString &params, const NkString &name, NkJsonDoc &d, const NkString &extra = NkString()) {
+				error.Clear();
+				return IsHttp() ? HttpRequest(method, params, name, d, extra) : StdioRequest(method, params, d);
 			}
-			/// Une réponse lue : un résultat (vrai) ou une erreur JSON-RPC (faux, nommée).
-			bool Conclure(const NkJsonDoc &d) {
-				const int32 e = d.Membre(d.Racine(), "error");
+			/** @brief Une réponse lue : un résultat (vrai) ou une erreur JSON-RPC (faux, nommée). */
+			bool Conclude(const NkJsonDoc &d) {
+				const int32 e = d.Member(d.Root(), "error");
 				if (e >= 0) {
-					erreur = NkString("Erreur MCP ") + mcpdetail::Nombre(static_cast<int64>(d.Nombre(d.Membre(e, "code"), 0.0))) + " : " +
-							 d.TexteDe(e, "message");
+					error = NkString("Erreur MCP ") + mcpdetail::Number(static_cast<int64>(d.Number(d.Member(e, "code"), 0.0))) + " : " +
+							 d.TextOf(e, "message");
 					return false;
 				}
-				if (d.Membre(d.Racine(), "result") < 0) {
-					erreur = "Réponse MCP sans résultat.";
+				if (d.Member(d.Root(), "result") < 0) {
+					error = "Réponse MCP sans résultat.";
 					return false;
 				}
 				return true;
 			}
 	};
 
-	/// Service du kit (NkAiConnexionServices::mcpEssayer) : brancher `cible`, lister ses outils. `rapport` : « n outils :
-	/// a, b, c (version) » ; jamais le jeton.
-	inline bool NkMcpEssayer(const NkString &cible, const NkString &jeton, NkString &rapport, NkString &pourquoi) {
+	/**
+	 * @brief Branche un serveur MCP et liste ses outils (service mcpEssayer du kit).
+	 * @param target l'adresse HTTP ou la commande du serveur.
+	 * @param token le jeton d'accès, ou vide.
+	 * @param report reçoit « n outils : a, b, c (MCP version) », 8 noms au plus ; jamais le jeton.
+	 * @param why en cas d'échec, la raison.
+	 * @return true si la liste des outils a été lue.
+	 */
+	inline bool NkMcpTry(const NkString &target, const NkString &token, NkString &report, NkString &why) {
 		NkMcpClient c;
-		c.cible = cible;
-		c.jeton = jeton;
-		NkVector<NkMcpOutil> o;
-		if (!c.Outils(o)) {
-			pourquoi = c.erreur;
+		c.target = target;
+		c.token = token;
+		NkVector<NkMcpTool> o;
+		if (!c.Tools(o)) {
+			why = c.error;
 			return false;
 		}
-		rapport = mcpdetail::Nombre(static_cast<int64>(o.Size())) + (o.Size() > 1u ? " outils" : " outil");
+		report = mcpdetail::Number(static_cast<int64>(o.Size())) + (o.Size() > 1u ? " outils" : " outil");
 		for (usize i = 0; i < o.Size() && i < 8u; ++i)
-			rapport += (i == 0 ? NkString(" : ") : NkString(", ")) + o[i].nom;
-		rapport += NkString(" (MCP ") + c.version + ")";
+			report += (i == 0 ? NkString(" : ") : NkString(", ")) + o[i].name;
+		report += NkString(" (MCP ") + c.version + ")";
 		return true;
 	}
 

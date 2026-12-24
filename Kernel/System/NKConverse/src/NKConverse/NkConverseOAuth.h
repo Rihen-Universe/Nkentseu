@@ -10,14 +10,26 @@
 //   POST <adresse> {"code": ..., "code_verifier": ..., "code_challenge_method": "S256"}  ->  {"key": "..."}
 // ⚠️ La cle recue et le verificateur ne sont JAMAIS journalises ; `pourquoi` ne porte que le statut et un motif.
 // =============================================================================
+
+/**
+ * @file NkConverseOAuth.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief L'échange d'un code d'autorisation PKCE contre une clé, sans rien laisser du secret en mémoire.
+ * @ingroup ConverseModule
+ */
 #include "NKConverse/NkConverseTransport.h"
 
 namespace nkentseu {
 	namespace converse {
 
 		namespace oauthdetail {
-			/// Une valeur JSON sure : les guillemets et barres obliques inverses echappes, les controles retires.
-			inline void Echapper(const NkString &s, NkString &o) {
+			/**
+			 * @brief Ajoute un texte à une chaîne JSON en échappant guillemets et barres obliques inverses, et en
+			 *        retirant les caractères de contrôle.
+			 * @param s le texte à ajouter.
+			 * @param o la chaîne JSON qui reçoit le texte, à la suite de son contenu.
+			 */
+			inline void Escape(const NkString &s, NkString &o) {
 				for (usize i = 0; i < s.Length(); ++i) {
 					const char c = s.CStr()[i];
 					if (c == '"' || c == '\\') {
@@ -28,13 +40,20 @@ namespace nkentseu {
 					}
 				}
 			}
-			/// La valeur texte du champ `nom` (premier niveau, sans echappement complexe) ; faux s'il manque.
-			inline bool Champ(const NkString &json, const char *nom, NkString &v) {
-				const NkString motif = NkString("\"") + nom + "\"";
-				NkString::SizeType p = json.Find(motif.CStr());
+			/**
+			 * @brief Lit la valeur texte d'un champ JSON par une recherche simple, sans analyseur.
+			 * @param json le texte JSON.
+			 * @param name le nom du champ cherché (sa première occurrence).
+			 * @param v reçoit la valeur, sans les guillemets.
+			 * @return true si le champ existe et que sa valeur n'est pas vide.
+			 * @note Une séquence « \x » est lue comme x : cela suffit pour une clé, pas pour un texte quelconque.
+			 */
+			inline bool Field(const NkString &json, const char *name, NkString &v) {
+				const NkString pattern = NkString("\"") + name + "\"";
+				NkString::SizeType p = json.Find(pattern.CStr());
 				if (p == NkString::npos)
 					return false;
-				p = json.Find(':', p + motif.Length());
+				p = json.Find(':', p + pattern.Length());
 				if (p == NkString::npos)
 					return false;
 				p = json.Find('"', p + 1);
@@ -51,7 +70,11 @@ namespace nkentseu {
 				}
 				return false;
 			}
-			inline void Effacer(NkString &s) {
+			/**
+			 * @brief Écrase de zéros le contenu d'une chaîne, puis la vide, pour ne pas laisser un secret en mémoire.
+			 * @param s la chaîne à effacer.
+			 */
+			inline void Clear(NkString &s) {
 				char *d = const_cast<char *>(s.CStr());
 				for (usize i = 0; i < s.Length(); ++i)
 					d[i] = 0;
@@ -59,30 +82,40 @@ namespace nkentseu {
 			}
 		} // namespace oauthdetail
 
-		/// Echange `code` (+ `verificateur`) contre une cle a `adresseJeton`. Vrai : `cle` la porte (a ranger au coffre,
-		/// puis a effacer). Faux : `pourquoi` dit le statut, sans rien du secret.
-		inline bool NkOAuthEchangerCodePkce(const NkString &adresseJeton, const NkString &code, const NkString &verificateur,
-											NkString &cle, NkString &pourquoi) {
-			NkRequeteHttpIA rq;
+		/**
+		 * @brief Échange un code d'autorisation (avec son vérificateur PKCE) contre une clé, auprès de l'adresse du
+		 *        jeton.
+		 * La réponse du service est effacée de la mémoire après lecture.
+		 * @param tokenAddress l'adresse HTTPS du service qui délivre la clé.
+		 * @param code le code d'autorisation reçu après la connexion.
+		 * @param checker le vérificateur PKCE dont le défi a été envoyé à la connexion.
+		 * @param key reçoit la clé (champ « key ») : à ranger au coffre, puis à effacer.
+		 * @param why en cas d'échec, la raison (service muet, statut refusé, réponse sans clé), sans rien du
+		 *                 secret.
+		 * @return true si une clé a été reçue.
+		 */
+		inline bool NkOAuthExchangeCodePkce(const NkString &tokenAddress, const NkString &code, const NkString &checker,
+											NkString &key, NkString &why) {
+			NkAIHttpRequest rq;
 			rq.post = true;
-			rq.url = adresseJeton;
-			rq.delaiMs = 20000u;
-			rq.entetes.PushBack({NkString("Content-Type"), NkString("application/json")});
-			rq.corps = "{\"code\":\"";
-			oauthdetail::Echapper(code, rq.corps);
-			rq.corps += "\",\"code_verifier\":\"";
-			oauthdetail::Echapper(verificateur, rq.corps);
-			rq.corps += "\",\"code_challenge_method\":\"S256\"}";
-			NkResultatHttpIA res;
-			const bool joint = NkHttpIA(rq, res);
-			oauthdetail::Effacer(rq.corps); // le verificateur y etait
-			if (!joint || res.statut == 0u) {
-				pourquoi = NkString("Le service ne répond pas : ") + res.erreur;
+			rq.url = tokenAddress;
+			rq.timeoutMs = 20000u;
+			rq.headers.PushBack({NkString("Content-Type"), NkString("application/json")});
+			rq.body = "{\"code\":\"";
+			oauthdetail::Escape(code, rq.body);
+			rq.body += "\",\"code_verifier\":\"";
+			oauthdetail::Escape(checker, rq.body);
+			rq.body += "\",\"code_challenge_method\":\"S256\"}";
+			NkAIHttpResult res;
+			const bool joined = NkAIHttp(rq, res);
+			oauthdetail::Clear(rq.body); // le verificateur y etait
+			if (!joined || res.status == 0u) {
+				why = NkString("Le service ne répond pas : ") + res.error;
 				return false;
 			}
-			if (res.statut != 200u) {
+			if (res.status != 200u) {
 				char b[16] = {};
-				uint32 s = res.statut, n = 0;
+				uint32 s = res.status, n = 0;
 				char r[16] = {};
 				do {
 					r[n++] = static_cast<char>('0' + s % 10u);
@@ -90,15 +123,15 @@ namespace nkentseu {
 				} while (s && n < 15u);
 				for (uint32 i = 0; i < n; ++i)
 					b[i] = r[n - 1u - i];
-				pourquoi = NkString("Code refusé par le service (statut ") + b + ").";
+				why = NkString("Code refusé par le service (statut ") + b + ").";
 				return false;
 			}
-			if (!oauthdetail::Champ(res.corps, "key", cle)) {
-				oauthdetail::Effacer(res.corps);
-				pourquoi = "Réponse sans clé.";
+			if (!oauthdetail::Field(res.body, "key", key)) {
+				oauthdetail::Clear(res.body);
+				why = "Réponse sans clé.";
 				return false;
 			}
-			oauthdetail::Effacer(res.corps);
+			oauthdetail::Clear(res.body);
 			return true;
 		}
 

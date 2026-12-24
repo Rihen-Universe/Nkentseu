@@ -1,0 +1,15 @@
+echo a répondu : écho : Bonjour (réussi : true)
+invite gardée : Tu réponds en une phrase.
+moi> Je veux un menu simple.
+ia> Combien de joueurs ?
+moi> Deux joueurs.
+ia> Combien de joueurs ?
+4 tours, 2 appels au dorsal
+envoyé : false
+erreur : backend en conserve : rien a rendre
+5 tours
+menu-jeu (un menu de jeu) : 3 exigences
+exigence 1 : Un menu simple
+exigence 2 : Deux joueurs
+exigence 3 : Le son réglable
+relue : true, 3 exigences, 5 tours

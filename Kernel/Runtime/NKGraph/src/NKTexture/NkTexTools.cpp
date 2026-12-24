@@ -192,14 +192,14 @@ namespace nkentseu {
 					s.Trim();
 					if (s.Empty())
 						s = NkString("{}");
-					if (!j.Lire(s, &error) && !j.Lire(NkTexRepairJson(s.CStr())))
+					if (!j.Read(s, &error) && !j.Read(NkTexRepairJson(s.CStr())))
 						return false;
-					if (j.EstTexte(j.Racine())) { // un objet range dans une chaine : des modeles le font
-						const NkString d = j.Texte(j.Racine());
-						if (!j.Lire(d, &error) && !j.Lire(NkTexRepairJson(d.CStr())))
+					if (j.IsString(j.Root())) { // un objet range dans une chaine : des modeles le font
+						const NkString d = j.Text(j.Root());
+						if (!j.Read(d, &error) && !j.Read(NkTexRepairJson(d.CStr())))
 							return false;
 					}
-					if (!j.EstObjet(j.Racine())) {
+					if (!j.IsObject(j.Root())) {
 						error = NkString("il faut un objet");
 						return false;
 					}
@@ -207,9 +207,9 @@ namespace nkentseu {
 				}
 				/// Le premier de « a|b|c » qui est la, quelle que soit sa casse ; -1 sinon.
 				int32 Find(const char *names) const {
-					const int32 r = j.Racine();
-					for (uint32 k = 0; k < j.Taille(r); ++k)
-						if (In(names, NkTexNormalize(j.Cle(r, k))))
+					const int32 r = j.Root();
+					for (uint32 k = 0; k < j.Size(r); ++k)
+						if (In(names, NkTexNormalize(j.Key(r, k))))
 							return j.Element(r, k);
 					return -1;
 				}
@@ -222,21 +222,21 @@ namespace nkentseu {
 				NkString Value(int32 i) const {
 					if (i < 0)
 						return NkString();
-					if (j.GenreDe(i) == converse::NkJsonDoc::BOOLEEN)
-						return NkString(j.Booleen(i) ? "1" : "0");
-					if (j.EstTableau(i)) {
-						const uint32 n = j.Taille(i);
+					if (j.KindOf(i) == converse::NkJsonDoc::NK_JsonDoc_Boolean)
+						return NkString(j.Boolean(i) ? "1" : "0");
+					if (j.IsArray(i)) {
+						const uint32 n = j.Size(i);
 						NkString o;
 						for (uint32 k = 0; k < n; ++k) {
 							const int32 e = j.Element(i, k);
-							NkString v = j.Texte(e);
+							NkString v = j.Text(e);
 							NkString t;
-							if (j.EstObjet(e)) {
-								v = j.TexteDe(e, "couleur", j.TexteDe(e, "color").CStr());
-								t = j.TexteDe(e, "t", j.TexteDe(e, "position", j.TexteDe(e, "pos").CStr()).CStr());
-							} else if (j.EstTableau(e)) {
-								t = j.Texte(j.Element(e, 0));
-								v = j.Texte(j.Element(e, 1));
+							if (j.IsObject(e)) {
+								v = j.TextOf(e, "couleur", j.TextOf(e, "color").CStr());
+								t = j.TextOf(e, "t", j.TextOf(e, "position", j.TextOf(e, "pos").CStr()).CStr());
+							} else if (j.IsArray(e)) {
+								t = j.Text(j.Element(e, 0));
+								v = j.Text(j.Element(e, 1));
 							}
 							float32 c[3];
 							if (t.Empty() && NkTexReadColor(v.CStr(), c))
@@ -245,7 +245,7 @@ namespace nkentseu {
 						}
 						return o;
 					}
-					return j.Texte(i);
+					return j.Text(i);
 				}
 		};
 
@@ -410,16 +410,16 @@ namespace nkentseu {
 			static const char *const kAuto[][2] = {{"plus claire", "variante lumiere=1.35"}, {"plus sombre", "variante lumiere=0.6"}, {"plus chaude", "variante chaleur=0.7 saturation=1.1"}, {"un autre tirage", "variante graine=11"}};
 			NkVector<NkTexProposal> p;
 			const int32 l = a.Find("variantes|propositions|versions");
-			for (uint32 i = 0; i < a.j.Taille(l) && i < 4u; ++i) {
+			for (uint32 i = 0; i < a.j.Size(l) && i < 4u; ++i) {
 				const int32 v = a.j.Element(l, i);
 				NkTexProposal q;
-				q.title = a.j.TexteDe(v, "titre", a.j.TexteDe(v, "nom").CStr());
-				const int32 c = a.j.Membre(v, "commandes") >= 0 ? a.j.Membre(v, "commandes") : a.j.Membre(v, "commande");
-				if (a.j.EstTableau(c))
-					for (uint32 k = 0; k < a.j.Taille(c); ++k)
-						Append(q.commands, a.j.Texte(a.j.Element(c, k)).CStr(), "\n");
+				q.title = a.j.TextOf(v, "titre", a.j.TextOf(v, "nom").CStr());
+				const int32 c = a.j.Member(v, "commandes") >= 0 ? a.j.Member(v, "commandes") : a.j.Member(v, "commande");
+				if (a.j.IsArray(c))
+					for (uint32 k = 0; k < a.j.Size(c); ++k)
+						Append(q.commands, a.j.Text(a.j.Element(c, k)).CStr(), "\n");
 				else
-					q.commands = a.j.Texte(c, a.j.EstTexte(v) ? a.j.Texte(v).CStr() : "");
+					q.commands = a.j.Text(c, a.j.IsString(v) ? a.j.Text(v).CStr() : "");
 				p.PushBack(q);
 			}
 			if (p.Empty()) {
@@ -698,9 +698,9 @@ namespace nkentseu {
 			};
 			/// Les membres d'un objet en « cle=valeur », et la meme chose pour l'utilisateur.
 			auto Settings = [&](int32 objet, const char *sauf, NkString &cmd, NkString &vu) {
-				for (uint32 k = 0; k < a.j.Taille(objet); ++k) {
-					const NkString c = Ref(NkString(a.j.Cle(objet, k)));
-					if (c.Empty() || In(sauf, c) || a.j.GenreDe(a.j.Element(objet, k)) == converse::NkJsonDoc::NUL)
+				for (uint32 k = 0; k < a.j.Size(objet); ++k) {
+					const NkString c = Ref(NkString(a.j.Key(objet, k)));
+					if (c.Empty() || In(sauf, c) || a.j.KindOf(a.j.Element(objet, k)) == converse::NkJsonDoc::NK_JsonDoc_Null)
 						continue;
 					const NkString v = a.Value(a.j.Element(objet, k));
 					Append(cmd, " ", c.CStr(), "=", Cited(v).CStr());
@@ -888,13 +888,13 @@ namespace nkentseu {
 				}
 				Append(cmd, "ajouter ", nat->key, " ", named.CStr());
 				const int32 reg = a.Find("reglages|parametres|parameters|settings|proprietes|valeurs");
-				Settings(a.j.EstObjet(reg) ? reg : a.j.Racine(), a.j.EstObjet(reg) ? "" : "type|genre|kind|nom|name|id|entrees|inputs|vers|to|reglages|parametres|parameters|settings|proprietes|valeurs", cmd, seen);
-				if (a.j.EstTexte(reg) && a.j.Texte(reg).Find("\n", 0) == NkString::npos)
-					Append(cmd, " ", a.j.Texte(reg).CStr());
+				Settings(a.j.IsObject(reg) ? reg : a.j.Root(), a.j.IsObject(reg) ? "" : "type|genre|kind|nom|name|id|entrees|inputs|vers|to|reglages|parametres|parameters|settings|proprietes|valeurs", cmd, seen);
+				if (a.j.IsString(reg) && a.j.Text(reg).Find("\n", 0) == NkString::npos)
+					Append(cmd, " ", a.j.Text(reg).CStr());
 				cmd.Append("\n");
 				const int32 ent = a.Find("entrees|inputs|entree");
-				for (uint32 k = 0; k < a.j.Taille(ent); ++k) {
-					const NkString socket = Ref(NkString(a.j.Cle(ent, k))), v = a.Value(a.j.Element(ent, k));
+				for (uint32 k = 0; k < a.j.Size(ent); ++k) {
+					const NkString socket = Ref(NkString(a.j.Key(ent, k))), v = a.Value(a.j.Element(ent, k));
 					float32 x = 0.f, c[3];
 					if (socket.Empty() || v.Empty())
 						continue;
@@ -904,8 +904,8 @@ namespace nkentseu {
 						Append(cmd, "relier ", Ref(v).CStr(), " -> ", (named + NkString(".") + socket).CStr(), "\n");
 				}
 				const int32 to = a.Find("vers|to|sortie|alimente");
-				for (uint32 k = 0; k < (a.j.EstTableau(to) ? a.j.Taille(to) : to >= 0 ? 1u : 0u); ++k) {
-					const NkString v = Ref(a.j.Texte(a.j.EstTableau(to) ? a.j.Element(to, k) : to));
+				for (uint32 k = 0; k < (a.j.IsArray(to) ? a.j.Size(to) : to >= 0 ? 1u : 0u); ++k) {
+					const NkString v = Ref(a.j.Text(a.j.IsArray(to) ? a.j.Element(to, k) : to));
 					if (!v.Empty())
 						Append(cmd, "relier ", named.CStr(), " -> ", v.CStr(), "\n");
 				}
@@ -941,10 +941,10 @@ namespace nkentseu {
 				if (q.Empty())
 					return Missing("noeud");
 				const int32 reg = a.Find("reglages|parametres|parameters|settings|proprietes|valeurs");
-				if (a.j.EstTexte(reg)) // « colonnes=8 joint=0.05 », tel quel
-					Append(cmd, " ", a.j.Texte(reg).CStr());
+				if (a.j.IsString(reg)) // « colonnes=8 joint=0.05 », tel quel
+					Append(cmd, " ", a.j.Text(reg).CStr());
 				else
-					Settings(a.j.EstObjet(reg) ? reg : a.j.Racine(), a.j.EstObjet(reg) ? "" : "noeud|nom|node|name|id", cmd, seen);
+					Settings(a.j.IsObject(reg) ? reg : a.j.Root(), a.j.IsObject(reg) ? "" : "noeud|nom|node|name|id", cmd, seen);
 				const NkString one = a.Text("reglage|parametre|setting"); // {"noeud":..,"reglage":"joint","valeur":0.05}
 				if (!one.Empty() && a.Find("valeur|value") >= 0) {
 					const NkString v = a.Text("valeur|value");
@@ -978,11 +978,11 @@ namespace nkentseu {
 				if (!single)
 					mA.NewBlank();
 				NkString key;
-				for (uint32 k = 0; k < a.j.Taille(a.j.Racine()); ++k) { // « matiere » prend aussi un mot : parquet -> bois
-					const NkString c = Ref(NkString(a.j.Cle(a.j.Racine(), k)));
+				for (uint32 k = 0; k < a.j.Size(a.j.Root()); ++k) { // « matiere » prend aussi un mot : parquet -> bois
+					const NkString c = Ref(NkString(a.j.Key(a.j.Root(), k)));
 					if (In("nom|name|couche|layer", c))
 						continue;
-					NkString v = a.Value(a.j.Element(a.j.Racine(), k));
+					NkString v = a.Value(a.j.Element(a.j.Root(), k));
 					if (v.Empty())
 						continue;
 					if (In("matiere|material|modele", c) && !NkTexFindPreset(v.CStr()))
@@ -1011,16 +1011,16 @@ namespace nkentseu {
 					cmd = NkString("pile retirer ") + name;
 				else if (add && !copy.Empty())
 					cmd = NkString("pile dupliquer ") + Cited(copy) + NkString(" ") + name;
-				for (uint32 k = 0; k < a.j.Taille(a.j.Racine()) && cmd.Empty(); ++k) {
-					const int32 el = a.j.Element(a.j.Racine(), k);
-					const NkString c = Ref(NkString(a.j.Cle(a.j.Racine(), k)));
-					if (In("nom|name|calque|layer|titre|genre|type|kind|copie_de", c) || a.j.GenreDe(el) == converse::NkJsonDoc::NUL)
+				for (uint32 k = 0; k < a.j.Size(a.j.Root()) && cmd.Empty(); ++k) {
+					const int32 el = a.j.Element(a.j.Root(), k);
+					const NkString c = Ref(NkString(a.j.Key(a.j.Root(), k)));
+					if (In("nom|name|calque|layer|titre|genre|type|kind|copie_de", c) || a.j.KindOf(el) == converse::NkJsonDoc::NK_JsonDoc_Null)
 						continue;
 					NkString v = a.Value(el);
-					if (a.j.EstObjet(el)) { // « reglages » d'un filtre, « modes » par carte
+					if (a.j.IsObject(el)) { // « reglages » d'un filtre, « modes » par carte
 						const bool modes = In("modes|mode", c);
-						for (uint32 q = 0; q < a.j.Taille(el); ++q)
-							Append(said, modes ? " mode." : " ", Ref(NkString(a.j.Cle(el, q))).CStr(), "=", Cited(a.Value(a.j.Element(el, q))).CStr());
+						for (uint32 q = 0; q < a.j.Size(el); ++q)
+							Append(said, modes ? " mode." : " ", Ref(NkString(a.j.Key(el, q))).CStr(), "=", Cited(a.Value(a.j.Element(el, q))).CStr());
 						continue;
 					}
 					if (v.Empty())
@@ -1077,8 +1077,8 @@ namespace nkentseu {
 					Append(cmd, " ", q.CStr());
 				NkString alone;
 				int32 readItems = 0;
-				for (uint32 k = 0; k < (a.j.EstTableau(l) ? a.j.Taille(l) : 1u); ++k) {
-					const NkString c = a.j.Texte(a.j.EstTableau(l) ? a.j.Element(l, k) : l);
+				for (uint32 k = 0; k < (a.j.IsArray(l) ? a.j.Size(l) : 1u); ++k) {
+					const NkString c = a.j.Text(a.j.IsArray(l) ? a.j.Element(l, k) : l);
 					NkString one;
 					for (const char *p = c.CStr();; ++p) { // « #a ; #b » ou « rouge, noir » dans une seule chaine
 						if (*p && *p != ',' && *p != ';') {
@@ -1122,7 +1122,7 @@ namespace nkentseu {
 			if (Equals(n, "ajuster")) {
 				const NkString q = Ref(a.Text("noeud|couche|nom|node"));
 				const int32 reg = a.Find("reglages|parametres|settings|valeurs");
-				Settings(a.j.EstObjet(reg) ? reg : a.j.Racine(), "noeud|couche|nom|node", cmd, seen);
+				Settings(a.j.IsObject(reg) ? reg : a.j.Root(), "noeud|couche|nom|node", cmd, seen);
 				if (cmd.Empty())
 					return Reject(e, o, NkString("rien à ajuster : lumiere, saturation, teinte, chaleur, taille, nombre, mat, brillant, relief ou graine."));
 				Apply((q.Empty() || Equals(q, "sortie") ? NkString("variante") : NkString("regler ") + q) + cmd, NkString("Ajusté : ") + seen, e);
@@ -1142,11 +1142,11 @@ namespace nkentseu {
 			if (Equals(n, "executer")) {
 				const int32 c = a.Find("commandes|commande|lignes|texte|commands|script");
 				NkString t;
-				if (a.j.EstTableau(c))
-					for (uint32 k = 0; k < a.j.Taille(c); ++k)
-						Append(t, a.j.Texte(a.j.Element(c, k)).CStr(), "\n");
+				if (a.j.IsArray(c))
+					for (uint32 k = 0; k < a.j.Size(c); ++k)
+						Append(t, a.j.Text(a.j.Element(c, k)).CStr(), "\n");
 				else
-					t = a.j.Texte(c);
+					t = a.j.Text(c);
 				NkVector<NkString> lines;
 				NkString prose, r;
 				NkTexAIParseAnswer(mA.doc, t.CStr(), lines, prose);
