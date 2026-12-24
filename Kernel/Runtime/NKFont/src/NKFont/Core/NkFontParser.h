@@ -39,6 +39,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @fn NkReadU8
 		 * @brief Lit un octet non signé.
 		 * @param p Adresse de l'octet (non nulle, lisible).
 		 * @return L'octet.
@@ -49,6 +50,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkReadU16
 		 * @brief Lit un entier non signé de 16 bits rangé poids fort d'abord (ordre des polices).
 		 * @param p Adresse des 2 octets.
 		 * @return La valeur.
@@ -59,6 +61,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkReadU32
 		 * @brief Lit un entier non signé de 32 bits rangé poids fort d'abord.
 		 * @param p Adresse des 4 octets.
 		 * @return La valeur.
@@ -70,6 +73,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkReadI16
 		 * @brief Lit un entier signé de 16 bits rangé poids fort d'abord.
 		 * @param p Adresse des 2 octets.
 		 * @return La valeur.
@@ -80,6 +84,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkReadI32
 		 * @brief Lit un entier signé de 32 bits rangé poids fort d'abord.
 		 * @param p Adresse des 4 octets.
 		 * @return La valeur.
@@ -94,6 +99,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @struct NkFontDataSpan
 		 * @brief Une vue sur les octets d'une police : une adresse et une taille, sans possession.
 		 * @ingroup NKFont
 		 */
@@ -104,6 +110,7 @@ namespace nkentseu {
 				nkft_size size = 0;
 
 				/**
+				 * @fn IsValid
 				 * @brief Dit si len octets à partir de offset sont dans la vue.
 				 * @param offset Position du premier octet.
 				 * @param len Nombre d'octets à lire (1 par défaut).
@@ -114,6 +121,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn At
 				 * @brief L'adresse d'un octet de la vue, sans contrôle (vérifier avec IsValid).
 				 * @param offset Position de l'octet.
 				 * @return data + offset.
@@ -128,6 +136,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @struct NkFontFaceInfo
 		 * @brief Une police ouverte : où sont ses tables dans ses octets, et ses mesures générales.
 		 * @note Rempli par NkInitFontFace. Les octets ne sont pas copiés : garde-les vivants tant que tu t'en sers
 		 *       (sauf WOFF, décompressé dans woffBuffer, que NkFreeFontFace libère). Les positions sont en octets
@@ -246,6 +255,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @struct NkFontVertex
 		 * @brief Un sommet de contour, en unités de dessin : un déplacement, une ligne ou une courbe vers (x, y).
 		 * @ingroup NKFont
 		 */
@@ -284,6 +294,7 @@ namespace nkentseu {
 		static constexpr nkft_uint32 NK_FONT_MAX_VERTICES = 2048u;
 
 		/**
+		 * @struct NkFontVertexBuffer
 		 * @brief Tampon fixe de sommets (2048) qui reçoit le contour d'un glyphe.
 		 * @note Il pèse environ 28 Ko : à garder hors de la pile dans une boucle ou un fil au petit tas (static).
 		 * @ingroup NKFont
@@ -295,6 +306,7 @@ namespace nkentseu {
 				nkft_uint32 count = 0;
 
 				/**
+				 * @fn Push
 				 * @brief Ajoute un sommet à la fin.
 				 * @param v Le sommet.
 				 * @return false si le tampon est plein (le sommet est perdu).
@@ -307,6 +319,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Clear
 				 * @brief Vide le tampon (count = 0).
 				 */
 				void Clear() {
@@ -319,6 +332,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @fn NkInitFontFace
 		 * @brief Initialise depuis un buffer TTF/OTF/WOFF.
 		 * WOFF est décompressé automatiquement (buffer alloué dans info->woffBuffer).
 		 * Appelez FreeFontFace() pour libérer la mémoire WOFF.
@@ -339,6 +353,7 @@ namespace nkentseu {
 							bool cmapUnicodeRequired = true);
 
 		/**
+		 * @fn NkFindGlyphIndexSymbol
 		 * @brief (06/10) Glyphe d'une police SYMBOLIQUE (PDF, ISO 32000 9.6.6.4) : cmap
 		 * (3,0) avec le code puis 0xF000/0xF100/0xF200 + code, sinon (1,0). 0 si rien.
 		 * @param info La police.
@@ -349,6 +364,7 @@ namespace nkentseu {
 		NkGlyphId NkFindGlyphIndexSymbol(const NkFontFaceInfo *info, nkft_uint32 code);
 
 		/**
+		 * @fn NkFreeFontFace
 		 * @brief Libère les ressources allouées par InitFontFace (buffer WOFF).
 		 * @param info La police ; les octets donnés à NkInitFontFace restent à l'appelant.
 		 * @ingroup NKFont
@@ -356,6 +372,7 @@ namespace nkentseu {
 		void NkFreeFontFace(NkFontFaceInfo *info);
 
 		/**
+		 * @fn NkFindGlyphIndex
 		 * @brief Trouve le glyphe d'un caractère Unicode (cmap format 4 ou 12).
 		 * @param info La police.
 		 * @param cp Le point de code.
@@ -365,6 +382,7 @@ namespace nkentseu {
 		NkGlyphId NkFindGlyphIndex(const NkFontFaceInfo *info, NkFontCodepoint cp);
 
 		/**
+		 * @fn NkScaleForPixelHeight
 		 * @brief Le facteur qui donne une hauteur de px pixels de l'ascendant au descendant (convention de l'atlas).
 		 * @param info La police.
 		 * @param px La hauteur voulue en pixels.
@@ -373,6 +391,7 @@ namespace nkentseu {
 		 */
 		nkft_float32 NkScaleForPixelHeight(const NkFontFaceInfo *info, nkft_float32 px);
 		/**
+		 * @fn NkScaleForEmToPixels
 		 * @brief Le facteur qui donne un cadratin de px pixels (convention de CSS et SVG).
 		 * @param info La police.
 		 * @param px La taille du cadratin en pixels.
@@ -382,6 +401,7 @@ namespace nkentseu {
 		nkft_float32 NkScaleForEmToPixels(const NkFontFaceInfo *info, nkft_float32 px);
 
 		/**
+		 * @fn NkGetGlyphHMetrics
 		 * @brief L'avance et l'approche gauche d'un glyphe, en unités de dessin.
 		 * @param info La police.
 		 * @param glyph L'indice du glyphe.
@@ -393,6 +413,7 @@ namespace nkentseu {
 		void NkGetGlyphHMetrics(const NkFontFaceInfo *info, NkGlyphId glyph, nkft_int32 *aw, nkft_int32 *lsb);
 
 		/**
+		 * @fn NkGetGlyphBox
 		 * @brief La boîte englobante d'un glyphe, en unités de dessin (y vers le haut).
 		 * @param info La police.
 		 * @param glyph L'indice du glyphe.
@@ -407,6 +428,7 @@ namespace nkentseu {
 						   nkft_int32 *y1);
 
 		/**
+		 * @fn NkGetGlyphKernAdvance
 		 * @brief Le crénage entre deux glyphes voisins (table kern, format 0), en unités de dessin.
 		 * @param info La police.
 		 * @param g1 Le glyphe de gauche.
@@ -418,6 +440,7 @@ namespace nkentseu {
 		nkft_int32 NkGetGlyphKernAdvance(const NkFontFaceInfo *info, NkGlyphId g1, NkGlyphId g2);
 
 		/**
+		 * @fn NkGetGlyphShape
 		 * @brief Décode les contours d'un glyphe (TTF simple/composite, ou CFF Type 2).
 		 * @param info La police.
 		 * @param glyph L'indice du glyphe.
@@ -428,6 +451,7 @@ namespace nkentseu {
 		bool NkGetGlyphShape(const NkFontFaceInfo *info, NkGlyphId glyph, NkFontVertexBuffer *buf);
 
 		/**
+		 * @fn NkGetFontVMetrics
 		 * @brief Les mesures verticales générales, en unités de dessin.
 		 * @param info La police (rien n'est écrit si elle est nulle).
 		 * @param a Reçoit l'ascendant (facultatif).
@@ -438,6 +462,7 @@ namespace nkentseu {
 		void NkGetFontVMetrics(const NkFontFaceInfo *info, nkft_int32 *a, nkft_int32 *d, nkft_int32 *lg);
 
 		/**
+		 * @fn NkGetFontName
 		 * @brief Prévue pour lire un nom de la table name (famille, style...).
 		 * @param info La police.
 		 * @param nameID L'identifiant du nom (1 : famille, 2 : style, 4 : nom complet).
@@ -454,6 +479,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @fn NkGetGlyphBitmapBox
 		 * @brief Le rectangle de texels que couvre un glyphe à une échelle et un décalage donnés (y vers le bas).
 		 * @param info La police.
 		 * @param glyph L'indice du glyphe.
@@ -473,6 +499,7 @@ namespace nkentseu {
 								 nkft_int32 *iy1);
 
 		/**
+		 * @fn NkMakeGlyphBitmap
 		 * @brief Rasterise un glyphe : la couverture de chaque texel, de 0 à 255, anticrénelée.
 		 * @param info La police.
 		 * @param output Image de sortie (un octet par texel), possédée par l'appelant.
@@ -496,6 +523,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @struct NkVerticalSnapping
 		 * @brief Des noeuds, du plus bas au plus haut : un y de la face (en unites) et le y CALE (en unites, mais tombant sur
 		 * une rangee entiere de texels a l'echelle de la preparation). Entre deux noeuds : lineaire ; au-dela des
 		 * bouts : la pente 1 (le contour d'origine, decale).
@@ -521,6 +549,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkPrepareVerticalSnapping
 		 * @brief Les noeuds de `info` a l'echelle verticale `sy` (texels par unite, oversampleV compris) : la ligne de base,
 		 * la hauteur d'x (le haut de « x »), les capitales (« H »), les montantes (« d »), les descendantes (« p »),
 		 * et les depassements des rondes (« o », « O ») arrondis a part. false : aucune lettre de reference.
@@ -533,6 +562,7 @@ namespace nkentseu {
 		bool NkPrepareVerticalSnapping(const NkFontFaceInfo *info, nkft_float32 sy, NkVerticalSnapping *out);
 
 		/**
+		 * @fn NkSnapY
 		 * @brief Le y cale (en unites) de `y` (en unites).
 		 * @param c Les noeuds de NkPrepareVerticalSnapping.
 		 * @param y Un y de la police, en unités de dessin.
@@ -542,6 +572,7 @@ namespace nkentseu {
 		nkft_float32 NkSnapY(const NkVerticalSnapping &c, nkft_float32 y);
 
 		/**
+		 * @fn NkGetGlyphBitmapBoxSnapped
 		 * @brief NkGetGlyphBitmapBox et NkMakeGlyphBitmap, le contour cale par `c` (nul : exactement les fonctions d'avant).
 		 * @param info La police.
 		 * @param glyph L'indice du glyphe.
@@ -561,6 +592,7 @@ namespace nkentseu {
 									 nkft_int32 *ix1, nkft_int32 *iy1, const NkVerticalSnapping *c);
 
 		/**
+		 * @fn NkMakeGlyphBitmapSnapped
 		 * @brief Rasterise un glyphe dont le contour est d'abord calé par c (NkMakeGlyphBitmap si c est nul).
 		 * @param info La police.
 		 * @param output Image de sortie, possédée par l'appelant.
@@ -585,6 +617,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @fn NkMakeSDFFromBitmap
 		 * @brief Génère une texture SDF depuis un bitmap alpha 8 bits.
 		 *
 		 * Chaque pixel SDF contient la distance signée au contour du glyphe,
@@ -606,6 +639,7 @@ namespace nkentseu {
 								 nkft_int32 spread = 6);
 
 		/**
+		 * @fn NkMakeSDFFromBitmapStride
 		 * @brief (14/10/2026) Le meme SDF pour une image posee dans un tampon PLUS LARGE qu'elle (un glyphe dans
 		 * l'atlas) : `strideIn` et `strideOut` sont le nombre d'octets d'une ligne de `alpha` et de `sdfOut`
 		 * (au moins `w`). Seul le rectangle w x h de `sdfOut` est ecrit. NkMakeSDFFromBitmap est cette
@@ -628,6 +662,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @fn NkDilateGlyph
 		 * @brief Dilate un glyphe deja rasterise de `radius` pixels ecran (NkFontConfig::contourPx).
 		 *
 		 * `buf` (w x h texels, `stride` octets par ligne) porte la couverture du glyphe ; chaque texel recoit
@@ -654,6 +689,7 @@ namespace nkentseu {
 							 nkft_float32 stepY, nkft_float32 radius);
 
 		/**
+		 * @fn NkFilterSubpixel
 		 * @brief Filtre horizontal d'un pixel ecran pour un glyphe rasterise a `factor` fois la resolution
 		 * (NkFontConfig::subpixelH) : texel i = moyenne des texels [i - factor + 1, i]. Le texel i couvre alors le pixel
 		 * centre a (i + 0,5) - (factor - 1) / 2 texels : la face decale ses quads de -(factor - 1) / (2 factor) pixel.

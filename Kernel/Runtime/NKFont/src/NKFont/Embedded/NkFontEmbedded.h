@@ -57,6 +57,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @enum NkEmbeddedFontId
 	 * @brief Identifiant d'une police embarquée dans le binaire.
 	 * @ingroup NKFont
 	 */
@@ -104,6 +105,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @struct NkEmbeddedFontData
 	 * @brief Entrée du registre des polices intégrées.
 	 * @ingroup NKFont
 	 */
@@ -129,6 +131,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @class NkFontEmbedded
 	 * @brief Gestionnaire centralisé des polices embarquées dans le binaire.
 	 * @note Exemple compilé : Docs/exemples/Runtime/NKFont/premier_atlas.cpp (l'exemple qui était ici est gardé
 	 *       dans Docs/reference/fr/NKFont/NkFontEmbedded.md).
@@ -137,6 +140,7 @@ namespace nkentseu {
 	class NkFontEmbedded {
 		public:
 			/**
+			 * @fn IsAvailable
 			 * @brief Vérifie si une police est disponible dans ce build.
 			 *
 			 * Certaines polices peuvent être absentes si leurs données n'ont pas
@@ -147,6 +151,7 @@ namespace nkentseu {
 			static bool IsAvailable(NkEmbeddedFontId id);
 
 			/**
+			 * @fn GetData
 			 * @brief Retourne les informations d'une police intégrée.
 			 * @return nullptr si la police n'est pas disponible.
 			 * @param id La police.
@@ -154,6 +159,7 @@ namespace nkentseu {
 			static const NkEmbeddedFontData *GetData(NkEmbeddedFontId id);
 
 			/**
+			 * @fn AddToAtlas
 			 * @brief Décompresse et ajoute une police intégrée à l'atlas.
 			 *
 			 * @param atlas   Atlas cible ; il prend possession des octets décompressés.
@@ -167,6 +173,7 @@ namespace nkentseu {
 									  const NkFontConfig *cfg = nullptr);
 
 			/**
+			 * @fn AddDefaultFont
 			 * @brief Ajoute la police par défaut (ProggyClean 13px) à l'atlas.
 			 * Équivalent de AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_Default, 13.f).
 			 * @param atlas L'atlas cible.
@@ -176,6 +183,7 @@ namespace nkentseu {
 			static NkFont *AddDefaultFont(NkFontAtlas &atlas, const NkFontConfig *cfg = nullptr);
 
 			/**
+			 * @fn GetName
 			 * @brief Retourne le nom lisible d'une police.
 			 * @param id La police.
 			 * @return Son nom (texte statique), "Unknown" si id est hors de la liste.
@@ -183,6 +191,7 @@ namespace nkentseu {
 			static const char *GetName(NkEmbeddedFontId id);
 
 			/**
+			 * @fn GetAll
 			 * @brief Retourne la liste de toutes les polices disponibles.
 			 * @param outCount  Reçoit le nombre d'entrées (NkEmbeddedFontId::NK_EmbeddedFontId_Count) ; facultatif.
 			 * @return Le registre complet, dans l'ordre de NkEmbeddedFontId (une entrée sans données n'est pas sautée).
@@ -190,6 +199,7 @@ namespace nkentseu {
 			static const NkEmbeddedFontData *GetAll(nkft_int32 *outCount);
 
 			/**
+			 * @fn DecompressData
 			 * @brief Décompresse une police et rend ses octets TTF.
 			 * @param data L'entrée du registre (GetData ou GetAll).
 			 * @param outSize Reçoit la taille décompressée en octets ; facultatif.
@@ -197,6 +207,7 @@ namespace nkentseu {
 			 */
 			static nkft_uint8 *DecompressData(const NkEmbeddedFontData &data, nkft_uint32 *outSize = nullptr);
 			/**
+			 * @fn FreeDecompressedData
 			 * @brief Libère des octets rendus par DecompressData.
 			 * @param ptr Les octets (nullptr accepté).
 			 */
@@ -213,6 +224,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @class NkFontEmbedder
 	 * @brief Utilitaire pour générer le code C d'une police embarquée.
 	 *
 	 * Génère un fichier .h contenant les données compressées d'un TTF,
@@ -225,6 +237,7 @@ namespace nkentseu {
 	class NkFontEmbedder {
 		public:
 			/**
+			 * @fn GenerateHeader
 			 * @brief Génère un fichier .h avec les données compressées du TTF.
 			 *
 			 * Le fichier généré contient un tableau C de bytes compressés
@@ -239,6 +252,7 @@ namespace nkentseu {
 			static bool GenerateHeader(const char *inputPath, const char *fontName, const char *outputPath);
 
 			/**
+			 * @fn Compress
 			 * @brief Calcule les données compressées d'un buffer TTF.
 			 * Les données retournées doivent être libérées avec nkentseu::memory::NkFree().
 			 * @param data Les octets du TTF.

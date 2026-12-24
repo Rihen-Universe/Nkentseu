@@ -45,6 +45,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @struct NkFontSizeEntry
 	 * @brief Une fonte rastérisée à une taille spécifique dans le cache.
 	 * @ingroup NKFont
 	 */
@@ -68,6 +69,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @class NkFontSizeCache
 	 * @brief Gestionnaire de cache de fontes multi-tailles.
 	 *
 	 * Permet d'obtenir une NkFont* à n'importe quelle taille de façon
@@ -100,6 +102,7 @@ namespace nkentseu {
 			// ─── Initialisation ───────────────────────────────────────────────────
 
 			/**
+			 * @fn Init
 			 * @brief Attache le cache à un atlas et une police.
 			 *
 			 * @param atlas      Atlas géré par ce cache ; l'appelant le possède et le garde vivant.
@@ -114,6 +117,7 @@ namespace nkentseu {
 			// ─── Accès aux fontes ─────────────────────────────────────────────────
 
 			/**
+			 * @fn GetFont
 			 * @brief Retourne une NkFont* à la taille demandée.
 			 *
 			 * Si la taille n'est pas dans le cache :
@@ -129,6 +133,7 @@ namespace nkentseu {
 			NkFont *GetFont(nkft_float32 sizePx, nkft_uint64 frameIdx = 0);
 
 			/**
+			 * @fn BuildAtlasIfNeeded
 			 * @brief Construit (ou reconstruit) l'atlas si nécessaire.
 			 * @return true si l'atlas a été reconstruit (texture GPU à re-uploader).
 			 */
@@ -137,6 +142,7 @@ namespace nkentseu {
 			// ─── État ─────────────────────────────────────────────────────────────
 
 			/**
+			 * @fn NeedsGpuUpload
 			 * @brief true si l'atlas a été reconstruit depuis le dernier ClearGpuUploadFlag().
 			 * @return true tant que la texture reconstruite n'a pas été renvoyée à la carte graphique.
 			 */
@@ -144,12 +150,16 @@ namespace nkentseu {
 				return mNeedsGpuUpload;
 			}
 
-			/** @brief À appeler après avoir re-uploadé la texture GPU. */
+			/**
+			 * @fn ClearGpuUploadFlag
+			 * @brief À appeler après avoir re-uploadé la texture GPU.
+			 */
 			void ClearGpuUploadFlag() {
 				mNeedsGpuUpload = false;
 			}
 
 			/**
+			 * @fn GetAtlas
 			 * @brief Accède à l'atlas sous-jacent.
 			 * @return L'atlas donné à Init (nullptr avant).
 			 */
@@ -158,6 +168,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetCachedCount
 			 * @brief Nombre de tailles actuellement en cache.
 			 * @return De 0 à MAX_CACHED_SIZES.
 			 */
@@ -166,6 +177,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetProfile
 			 * @brief Retourne le profil détecté de la fonte.
 			 * @return Le profil lu par Init (un profil NK_FontKind_Unknown si le fichier ne s'est pas lu).
 			 */
@@ -174,6 +186,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ShouldUseNearestFilter
 			 * @brief Indique si le filtre GPU doit être NEAREST (pour cette fonte).
 			 * Pratique pour configurer le sampler automatiquement.
 			 * @return true pour une police à pixels (filtre au plus proche voisin).
@@ -202,6 +215,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @struct NkFontScaleRenderer
 	 * @brief Utilitaire pour afficher du texte à une taille arbitraire
 	 *        sans reconstruire l'atlas.
 	 *
@@ -216,6 +230,7 @@ namespace nkentseu {
 	 */
 	struct NkFontScaleRenderer {
 			/**
+			 * @fn ComputeScale
 			 * @brief Calcule le facteur d'échelle pour afficher une fonte de
 			 *        référence à une taille cible.
 			 *
@@ -230,6 +245,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CalcTextSizeX
 			 * @brief Calcule la largeur d'un texte affiché avec scale.
 			 * @param font La police de référence.
 			 * @param text Le texte UTF-8, terminé par un zéro.
@@ -243,6 +259,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetScaledGlyphQuad
 			 * @brief Retourne les dimensions du quad de rendu pour un glyphe scalé.
 			 *
 			 * @param glyph   Glyphe source (rien n'est écrit s'il est nul).

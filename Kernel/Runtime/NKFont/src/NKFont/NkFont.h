@@ -45,6 +45,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @struct NkFontGlyph
 	 * @brief Un glyphe rasterisé dans l'atlas : son avance, son rectangle à l'écran et ses coordonnées de texture.
 	 * @note Rempli par NkFontAtlas::Build. Le rectangle est en pixels écran, relatif au curseur posé sur la ligne de
 	 *       base, y vers le bas (y0 est négatif pour une lettre qui monte au-dessus de la ligne).
@@ -68,6 +69,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @struct NkFontConfig
 	 * @brief Comment rasteriser une police dans l'atlas : taille, suréchantillonnage, plages de caractères, netteté.
 	 * @note Les valeurs par défaut donnent l'atlas d'avant chaque option, à l'identique. L'histoire et l'effet mesuré
 	 *       de subpixelH, contourPx, coverageGamma, sharp, verticalSnapping, stemSnapping et coverageContrast :
@@ -159,6 +161,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @struct NkFontAtlasCustomRect
 	 * @brief Un rectangle réservé dans la texture de l'atlas pour tes propres pixels (icônes, curseurs).
 	 * @note Demandé par NkFontAtlas::AddCustomRect ; sa place (x, y, UV) est connue après Build.
 	 * @ingroup NKFont
@@ -194,6 +197,7 @@ namespace nkentseu {
 	static constexpr nkft_uint32 NK_FONT_ATLAS_MAX_CUSTOM_RECTS = 64u;
 
 	/**
+	 * @struct NkFontAtlas
 	 * @brief Une texture qui réunit les glyphes de plusieurs polices et tailles : on ajoute les polices, puis Build
 	 *        rasterise tout.
 	 * @note Copie interdite. NkFontAtlas n'est pas une NKIResource (plusieurs polices par texture) :
@@ -261,6 +265,7 @@ namespace nkentseu {
 			// ── API ──────────────────────────────────────────────────────────────
 
 			/**
+			 * @fn AddFontFromFile
 			 * @brief Lit une police depuis un fichier (ou un asset Android et HarmonyOS, par NkFile) et l'ajoute.
 			 * @param path Chemin du fichier TTF, OTF ou WOFF.
 			 * @param sizePixels Hauteur de l'ascendant au descendant, en pixels.
@@ -271,6 +276,7 @@ namespace nkentseu {
 			 */
 			NkFont *AddFontFromFile(const char *path, nkft_float32 sizePixels, const NkFontConfig *cfg = nullptr);
 			/**
+			 * @fn AddFontFromMemory
 			 * @brief Ajoute une police depuis des octets en mémoire, que l'atlas copie.
 			 * @param data Les octets ; tu les gardes, tu peux les libérer après l'appel.
 			 * @param dataSize Leur taille.
@@ -282,6 +288,7 @@ namespace nkentseu {
 			NkFont *AddFontFromMemory(const nkft_uint8 *data, nkft_size dataSize, nkft_float32 sizePixels,
 									  const NkFontConfig *cfg = nullptr);
 			/**
+			 * @fn AddFontFromMemoryOwned
 			 * @brief Ajoute une police dont l'atlas prend les octets (alloués par NkAlloc, libérés par Clear).
 			 * @param data Les octets, alloués par memory::NkAlloc.
 			 * @param dataSize Leur taille.
@@ -295,6 +302,7 @@ namespace nkentseu {
 										   const NkFontConfig *cfg = nullptr);
 
 			/**
+			 * @fn AddCustomRect
 			 * @brief Réserve un rectangle dans la texture, placé par le prochain Build.
 			 * @param w Largeur en texels.
 			 * @param h Hauteur en texels.
@@ -302,6 +310,7 @@ namespace nkentseu {
 			 */
 			nkft_int32 AddCustomRect(nkft_uint16 w, nkft_uint16 h);
 			/**
+			 * @fn GetCustomRect
 			 * @brief Un rectangle réservé.
 			 * @param idx L'indice rendu par AddCustomRect.
 			 * @return Le rectangle, nullptr si l'indice est hors des rectangles réservés.
@@ -309,26 +318,31 @@ namespace nkentseu {
 			const NkFontAtlasCustomRect *GetCustomRect(nkft_int32 idx) const;
 
 			/**
+			 * @fn GetGlyphRangesDefault
 			 * @brief Latin de base et Latin-1 : U+0020 à U+00FF.
 			 * @return Les plages, terminées par 0 (tableau statique).
 			 */
 			static const nkft_uint32 *GetGlyphRangesDefault();
 			/**
+			 * @fn GetGlyphRangesLatinExtA
 			 * @brief Latin étendu A et B : U+0100 à U+024F (sans le Latin de base).
 			 * @return Les plages, terminées par 0.
 			 */
 			static const nkft_uint32 *GetGlyphRangesLatinExtA();
 			/**
+			 * @fn GetGlyphRangesCyrillic
 			 * @brief Latin de base et Cyrillique (U+0400 à U+052F, U+2DE0 à U+2DFF, U+A640 à U+A69F).
 			 * @return Les plages, terminées par 0.
 			 */
 			static const nkft_uint32 *GetGlyphRangesCyrillic();
 			/**
+			 * @fn GetGlyphRangesGreek
 			 * @brief Latin de base et Grec (U+0370 à U+03FF).
 			 * @return Les plages, terminées par 0.
 			 */
 			static const nkft_uint32 *GetGlyphRangesGreek();
 			/**
+			 * @fn GetGlyphRangesChineseFull
 			 * @brief Latin de base, ponctuation, kana, pleine chasse et idéogrammes unifiés (U+4E00 à U+9FAF).
 			 * @return Les plages, terminées par 0.
 			 * @note Environ 21 000 caractères : une NkFont n'en garde que 4096 (AddGlyph ignore les suivants).
@@ -336,6 +350,7 @@ namespace nkentseu {
 			static const nkft_uint32 *GetGlyphRangesChineseFull();
 
 			/**
+			 * @fn Build
 			 * @brief Lit chaque police, rasterise ses glyphes et les range dans une texture.
 			 * @return false si l'atlas n'a aucune police, si une police ne se lit pas ou si les glyphes ne tiennent pas.
 			 * @note Prend NkFontLock. Les NkFont gardent un pointeur vers les faces lues ici, rangées dans un tableau
@@ -344,6 +359,7 @@ namespace nkentseu {
 			bool Build();
 
 			/**
+			 * @fn GetTexDataAsAlpha8
 			 * @brief La texture, un octet par texel.
 			 * @param op Reçoit l'adresse des texels (possédés par l'atlas) ; nullptr si l'atlas n'est pas prêt.
 			 * @param ow Reçoit la largeur (facultatif).
@@ -352,6 +368,7 @@ namespace nkentseu {
 			 */
 			void GetTexDataAsAlpha8(nkft_uint8 **op, nkft_int32 *ow, nkft_int32 *oh, nkft_int32 *ob = nullptr);
 			/**
+			 * @fn GetTexDataAsRGBA32
 			 * @brief La texture en RGBA, blanc (255, 255, 255) et la couverture dans l'alpha.
 			 * @param op Reçoit l'adresse des texels, dans une copie que l'atlas garde et libère.
 			 * @param ow Reçoit la largeur (facultatif).
@@ -362,16 +379,19 @@ namespace nkentseu {
 			void GetTexDataAsRGBA32(nkft_uint8 **op, nkft_int32 *ow, nkft_int32 *oh, nkft_int32 *ob = nullptr);
 
 			/**
+			 * @fn ClearTexData
 			 * @brief Libère les texels (alpha et RGBA) une fois la texture envoyée à la carte ; garde les polices.
 			 * @note L'atlas n'est plus prêt (texReady = false), mais les glyphes et leurs UV restent valables.
 			 */
 			void ClearTexData();
 			/**
+			 * @fn Clear
 			 * @brief Retire tout : texture, polices (chaque NkFont détruite une seule fois), octets, rectangles réservés.
 			 */
 			void Clear();
 
 			/**
+			 * @fn IsBuilt
 			 * @brief Dit si le dernier Build a réussi et si rien n'a été ajouté depuis.
 			 * @return texReady.
 			 */
@@ -400,6 +420,7 @@ namespace nkentseu {
 	static constexpr nkft_uint32 NK_FONT_INDEX_SIZE = 256u;
 
 	/**
+	 * @struct NkFontOutlineVertex
 	 * @brief Sommet de contour vectoriel d'un glyphe.
 	 * @ingroup NKFont
 	 */
@@ -415,6 +436,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @struct NkFontGlyph3DVertex
 	 * @brief Un sommet d'un glyphe extrudé en 3D.
 	 * @ingroup NKFont
 	 */
@@ -438,6 +460,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @struct NkFontGlyphMesh3D
 	 * @brief Le maillage d'un glyphe (ou d'un texte) extrudé : des triangles, trois sommets chacun.
 	 * @ingroup NKFont
 	 */
@@ -457,6 +480,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @typedef NkFont3DVertexCallback
 	 * @brief Reçoit des sommets d'un glyphe extrudé, au fil de leur production.
 	 * @note Paramètres : les sommets, leur nombre (3 pour un triangle, 6 pour deux), la donnée de l'appelant.
 	 * @ingroup NKFont
@@ -464,6 +488,7 @@ namespace nkentseu {
 	using NkFont3DVertexCallback = void (*)(const NkFontGlyph3DVertex *vertex, usize vertexCount, void *userData);
 
 	/**
+	 * @struct NkFont
 	 * @brief Une police à une taille, dans un atlas : ses glyphes, ses mesures, la mesure d'un texte, l'extrusion 3D.
 	 * @note Créée et possédée par un NkFontAtlas (AddFontFrom*), remplie par son Build.
 	 * @ingroup NKFont
@@ -507,12 +532,14 @@ namespace nkentseu {
 			~NkFont() = default;
 
 			/**
+			 * @fn FindGlyph
 			 * @brief Le glyphe d'un caractère, ou un glyphe de repli.
 			 * @param c Le caractère Unicode.
 			 * @return Le glyphe ; sinon fallbackGlyph ; sinon celui de '?' ; nullptr si rien de tout cela.
 			 */
 			const NkFontGlyph *FindGlyph(NkFontCodepoint c) const;
 			/**
+			 * @fn FindGlyphNoFallback
 			 * @brief Le glyphe d'un caractère, sans repli.
 			 * @param c Le caractère Unicode.
 			 * @return Le glyphe, nullptr si la police ne l'a pas.
@@ -520,6 +547,7 @@ namespace nkentseu {
 			const NkFontGlyph *FindGlyphNoFallback(NkFontCodepoint c) const;
 
 			/**
+			 * @fn GetCharAdvance
 			 * @brief L'avance d'un caractère (celle du repli s'il manque).
 			 * @param c Le caractère Unicode.
 			 * @return L'avance en pixels.
@@ -530,6 +558,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn CalcTextSizeX
 			 * @brief La largeur d'un texte UTF-8 sur une ligne : la somme des avances.
 			 * @param text Le texte.
 			 * @param textEnd La fin (exclue), ou nullptr pour un texte terminé par zéro.
@@ -539,6 +568,7 @@ namespace nkentseu {
 			 */
 			nkft_float32 CalcTextSizeX(const char *text, const char *textEnd = nullptr) const;
 			/**
+			 * @fn DecodeUTF8
 			 * @brief Décode un caractère UTF-8 et avance le curseur (NkFontDecodeUTF8).
 			 * @param text Le curseur, avancé après le caractère.
 			 * @param textEnd La fin, ou nullptr.
@@ -547,6 +577,7 @@ namespace nkentseu {
 			static NkFontCodepoint DecodeUTF8(const char **text, const char *textEnd);
 
 			/**
+			 * @fn GetGlyphOutlinePoints
 			 * @brief Récupère les contours vectoriels d'un glyphe.
 			 *
 			 * Les contours sont aplatis en segments de droite (tolérance 0.35 pixel)
@@ -562,22 +593,26 @@ namespace nkentseu {
 
 		public:
 			/**
+			 * @fn BuildLookupTable
 			 * @brief Reconstruit indexLookup depuis glyphs (appelée par Build).
 			 */
 			void BuildLookupTable();
 			/**
+			 * @fn AddGlyph
 			 * @brief Ajoute un glyphe et le range dans l'index trié.
 			 * @param g Le glyphe.
 			 * @note Ignoré si la police est pleine ou si le caractère a déjà un glyphe (le premier est gardé).
 			 */
 			void AddGlyph(const NkFontGlyph &g);
 			/**
+			 * @fn AddGlyphSorted
 			 * @brief Insère le glyphe à venir (indice glyphCount) dans l'index trié par caractère.
 			 * @param g Le glyphe.
 			 * @note Appelée par AddGlyph, avant qu'elle n'incrémente glyphCount.
 			 */
 			void AddGlyphSorted(const NkFontGlyph &g);
 			/**
+			 * @fn FindGlyphIndex
 			 * @brief L'indice du glyphe d'un caractère dans glyphs.
 			 * @param c Le caractère Unicode.
 			 * @return L'indice, -1 si absent.
@@ -596,6 +631,7 @@ namespace nkentseu {
 			// --- MÉTHODES 3D EXTRUSION ---
 
 			/**
+			 * @fn GenerateGlyphMesh3D
 			 * @brief Génère le mesh 3D complet pour un glyphe.
 			 * @param cp           Codepoint Unicode.
 			 * @param scale        Échelle de transformation (pixels → monde).
@@ -610,6 +646,7 @@ namespace nkentseu {
 												  const math::NkMat4f &worldMatrix, const math::NkVec4f &color) const;
 
 			/**
+			 * @fn GenerateTextMesh3D
 			 * @brief Génère le mesh 3D pour une chaîne de texte complète.
 			 * @param text         Texte UTF-8 à extruder.
 			 * @param scale        Échelle de transformation.
@@ -623,6 +660,7 @@ namespace nkentseu {
 												 const math::NkMat4f &worldMatrix, const math::NkVec4f &color) const;
 
 			/**
+			 * @fn ForEachGlyph3DVertex
 			 * @brief Version callback : appelle une fonction pour chaque vertex généré.
 			 *        Idéal pour streaming vers GPU sans allocation intermédiaire.
 			 * @param cp           Codepoint Unicode.
@@ -638,6 +676,7 @@ namespace nkentseu {
 									  NkFont3DVertexCallback callback, void *userData) const;
 
 			/**
+			 * @fn ForEachText3DVertex
 			 * @brief Version callback pour texte complet.
 			 * @param text Texte UTF-8 à extruder.
 			 * @param scale Échelle de transformation (pixels vers monde).
@@ -658,6 +697,7 @@ namespace nkentseu {
 	// ============================================================
 
 	/**
+	 * @fn NkFontDecodeUTF8
 	 * @brief Décode un caractère UTF-8 et avance le curseur.
 	 * @param str Le curseur, avancé après le caractère (ou arrêté sur l'octet fautif).
 	 * @param end La fin (exclue), ou nullptr pour un texte terminé par zéro.
@@ -667,6 +707,7 @@ namespace nkentseu {
 	 */
 	NkFontCodepoint NkFontDecodeUTF8(const char **str, const char *end);
 	/**
+	 * @fn NkFontEncodeUTF8
 	 * @brief Encode un caractère en UTF-8.
 	 * @param c Le caractère Unicode.
 	 * @param out Le tampon de sortie (pas de zéro final ajouté).

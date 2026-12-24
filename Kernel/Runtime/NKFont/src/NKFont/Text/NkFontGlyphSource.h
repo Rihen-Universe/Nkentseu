@@ -50,6 +50,7 @@ namespace nkentseu {
 	// a chaque glyphe.
 	// =========================================================================
 	/**
+	 * @class NkFontGlyphSource
 	 * @brief Source de glyphes pour NKImage : les polices embarquées, plus les coupes que l'application ajoute par fichier.
 	 * @note Les tailles sont en cadratin (font-size de CSS et SVG), pas en sizePixels d'atlas : à taille égale, le texte
 	 *       est plus grand qu'avec NkFontAtlas (1,25 fois pour Inter). Huit coupes au plus, gardées ouvertes.
@@ -118,6 +119,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn AddFontFile
 			 * @brief DECLARE UNE COUPE depuis un fichier (.ttf / .otf). Mesure du
 			 * 2026-09-05 : les dix polices embarquees dans NKFont sont TOUTES des
 			 * « Regular » -- il n'y a aucune graisse dans le binaire, et le codec

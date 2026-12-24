@@ -33,6 +33,7 @@ namespace nkentseu {
 	namespace nkfont {
 
 		/**
+		 * @fn NkCffInit
 		 * @brief Lit la table CFF situee a `cffOffset` (longueur `cffLen`) dans
 		 * `info->data` et remplit les champs cff* de `info`. Faux si illisible.
 		 * @param info La police dont `data` contient la table ; ses champs cff* sont remplis.
@@ -44,6 +45,7 @@ namespace nkentseu {
 		bool NkCffInit(NkFontFaceInfo *info, nkft_uint32 cffOffset, nkft_uint32 cffLen);
 
 		/**
+		 * @fn NkCffGlyphShape
 		 * @brief Contour du glyphe `glyph` (indice CharStrings), en unites de police.
 		 * @param info La police CFF, préparée par NkCffInit.
 		 * @param glyph Indice du glyphe dans les CharStrings.
@@ -54,6 +56,7 @@ namespace nkentseu {
 		bool NkCffGlyphShape(const NkFontFaceInfo *info, NkGlyphId glyph, NkFontVertexBuffer *buf);
 
 		/**
+		 * @fn NkCffGlyphCount
 		 * @brief Nombre de glyphes du programme.
 		 * @param info La police.
 		 * @return Le nombre de glyphes des CharStrings, 0 si la police n'est pas CFF.
@@ -62,6 +65,7 @@ namespace nkentseu {
 		nkft_int32 NkCffGlyphCount(const NkFontFaceInfo *info);
 
 		/**
+		 * @fn NkCffIsCID
 		 * @brief Police CID (ROS) : le charset y associe des CID, pas des noms.
 		 * @param info La police.
 		 * @return true pour une police CFF de type CID.
@@ -70,6 +74,7 @@ namespace nkentseu {
 		bool NkCffIsCID(const NkFontFaceInfo *info);
 
 		/**
+		 * @fn NkCffGlyphFromCID
 		 * @brief CID -> glyphe (polices CID). 0 si le CID n'existe pas.
 		 * @param info La police.
 		 * @param cid Le CID cherché.
@@ -79,6 +84,7 @@ namespace nkentseu {
 		NkGlyphId NkCffGlyphFromCID(const NkFontFaceInfo *info, nkft_uint32 cid);
 
 		/**
+		 * @fn NkCffGlyphFromName
 		 * @brief Nom de glyphe -> glyphe (polices nommees). 0 si inconnu.
 		 * @param info La police (nommée, pas CID).
 		 * @param name Le nom cherché, sans zéro final obligatoire.
@@ -89,6 +95,7 @@ namespace nkentseu {
 		NkGlyphId NkCffGlyphFromName(const NkFontFaceInfo *info, const char *name, nkft_int32 len);
 
 		/**
+		 * @fn NkCffGlyphName
 		 * @brief Nom du glyphe `glyph` dans `out` (termine par 0) ; rend sa longueur, 0 si
 		 * inconnu (police CID, ou hors charset).
 		 * @param info La police (nommée, pas CID).
@@ -101,6 +108,7 @@ namespace nkentseu {
 		nkft_int32 NkCffGlyphName(const NkFontFaceInfo *info, NkGlyphId glyph, char *out, nkft_int32 cap);
 
 		/**
+		 * @fn NkCffGlyphFromCode
 		 * @brief Code de l'encodage INTERNE (Standard ou propre a la police) -> glyphe.
 		 * 0 si le code n'y figure pas.
 		 * @param info La police.
