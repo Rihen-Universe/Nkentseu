@@ -445,7 +445,10 @@ def main():
             handle.write("module\tkind\told_name\tnew_name\tscope\tnote\n")
             for row in rows:
                 handle.write("\t".join(row) + "\n")
-        print(f"table : {os.path.relpath(out, root)} ({len(rows)} ligne(s))")
+        # (24/12) Une table écrite sur un autre disque que la racine n'a pas de chemin relatif.
+        shown = os.path.relpath(out, root) if os.path.splitdrive(os.path.abspath(out))[0].lower() == \
+            os.path.splitdrive(os.path.abspath(root))[0].lower() else os.path.abspath(out)
+        print(f"table : {shown} ({len(rows)} ligne(s))")
     else:
         for fault in faults[:20]:
             print("non conforme :", fault)
