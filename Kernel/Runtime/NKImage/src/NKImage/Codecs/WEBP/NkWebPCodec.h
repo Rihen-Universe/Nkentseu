@@ -11,7 +11,7 @@
  *    RIFF header (12 octets) → chunks VP8 / VP8L / VP8X / ANIM / ALPH
  *
  *  Implémentation :
- *    Lecture  : VP8L, VP8 avec pertes et sa transparence (NkWebPDecodeur.h).
+ *    Lecture  : VP8L, VP8 avec pertes et sa transparence (NkWebPDecoder.h).
  *    Écriture : VP8L (sans perte), codes littéraux et soustraction du vert.
  */
 
@@ -42,7 +42,7 @@ namespace nkentseu {
 
 			static bool EncodeVP8L(const NkImage &img, NkImageStream &out) noexcept;
 			static void BuildCanonicalHuff(const uint32 *freqs, int32 n, uint8 *codeLens,
-										   int32 longueurMax = 15) noexcept;
+										   int32 maxLength = 15) noexcept;
 			static void WriteHuffmanCode(VP8LBitWriter &bw, const uint8 *codeLens, int32 n) noexcept;
 	};
 

@@ -2885,9 +2885,9 @@ namespace nkentseu {
 						x1 = x0 + 1;
 					if (x1 > src.mWidth)
 						x1 = src.mWidth;
-					float64 sommeC[3] = {0.0, 0.0, 0.0};
-					float64 sommeCPlein[3] = {0.0, 0.0, 0.0}; // moyenne non pondérée (repli)
-					float64 sommeA = 0.0;
+					float64 sumC[3] = {0.0, 0.0, 0.0};
+					float64 sumCFull[3] = {0.0, 0.0, 0.0}; // moyenne non pondérée (repli)
+					float64 sumA = 0.0;
 					int32 n = 0;
 					for (int32 yy = y0; yy < y1; ++yy) {
 						const uint8 *row = src.RowPtr(yy);
@@ -2895,10 +2895,10 @@ namespace nkentseu {
 							const uint8 *p = row + xx * bpp;
 							const float64 a = aAlpha ? float64(p[nColor]) : 255.0;
 							for (int32 c = 0; c < nColor; ++c) {
-								sommeC[c] += float64(p[c]) * a;
-								sommeCPlein[c] += float64(p[c]);
+								sumC[c] += float64(p[c]) * a;
+								sumCFull[c] += float64(p[c]);
 							}
-							sommeA += a;
+							sumA += a;
 							++n;
 						}
 					}
@@ -2907,11 +2907,11 @@ namespace nkentseu {
 						continue;
 					}
 					for (int32 c = 0; c < nColor; ++c) {
-						const float64 v = (sommeA > 0.0) ? sommeC[c] / sommeA : sommeCPlein[c] / float64(n);
+						const float64 v = (sumA > 0.0) ? sumC[c] / sumA : sumCFull[c] / float64(n);
 						dp[c] = uint8(v + 0.5);
 					}
 					if (aAlpha) {
-						dp[nColor] = uint8(sommeA / float64(n) + 0.5);
+						dp[nColor] = uint8(sumA / float64(n) + 0.5);
 					}
 				}
 			}
@@ -2955,78 +2955,78 @@ namespace nkentseu {
 				return 3.0 * math::NkSin(px) * math::NkSin(px / 3.0) / (px * px);
 			};
 			// Les poids d'un axe : pour chaque pixel de destination, [premier, nombre)
-			// et ses poids normalises, ranges a la suite (au plus `largeurNoyau` par pixel).
-			struct Axe {
-					int32 *premier = nullptr;
-					int32 *nombre = nullptr;
-					float64 *poids = nullptr;
-					int32 largeurNoyau = 0;
+			// et ses poids normalises, ranges a la suite (au plus `kernelWidth` par pixel).
+			struct Axis {
+					int32 *first = nullptr;
+					int32 *count = nullptr;
+					float64 *weight = nullptr;
+					int32 kernelWidth = 0;
 			};
-			const auto batirAxe = [&lanczos](int32 debut, int32 tailleSrc, int32 tailleDst, int32 limiteSrc, Axe &a) -> bool {
-				const float64 scale = float64(tailleSrc) / float64(tailleDst);
-				const float64 echelleFiltre = scale > 1.0 ? scale : 1.0;
-				const float64 support = 3.0 * echelleFiltre;
-				a.largeurNoyau = int32(support * 2.0) + 3;
-				a.premier = static_cast<int32 *>(nkMalloc(usize(tailleDst) * sizeof(int32)));
-				a.nombre = static_cast<int32 *>(nkMalloc(usize(tailleDst) * sizeof(int32)));
-				a.poids = static_cast<float64 *>(nkMalloc(usize(tailleDst) * usize(a.largeurNoyau) * sizeof(float64)));
-				if (a.premier == nullptr || a.nombre == nullptr || a.poids == nullptr) {
+			const auto buildAxis = [&lanczos](int32 start, int32 sizeSrc, int32 sizeDst, int32 limitSrc, Axis &a) -> bool {
+				const float64 scale = float64(sizeSrc) / float64(sizeDst);
+				const float64 filterScale = scale > 1.0 ? scale : 1.0;
+				const float64 support = 3.0 * filterScale;
+				a.kernelWidth = int32(support * 2.0) + 3;
+				a.first = static_cast<int32 *>(nkMalloc(usize(sizeDst) * sizeof(int32)));
+				a.count = static_cast<int32 *>(nkMalloc(usize(sizeDst) * sizeof(int32)));
+				a.weight = static_cast<float64 *>(nkMalloc(usize(sizeDst) * usize(a.kernelWidth) * sizeof(float64)));
+				if (a.first == nullptr || a.count == nullptr || a.weight == nullptr) {
 					return false;
 				}
-				for (int32 d = 0; d < tailleDst; ++d) {
+				for (int32 d = 0; d < sizeDst; ++d) {
 					const float64 centre = (float64(d) + 0.5) * scale;
 					int32 x0 = int32(centre - support + 0.5);
 					int32 x1 = int32(centre + support + 0.5);
 					if (x0 < 0) {
 						x0 = 0;
 					}
-					if (x1 > tailleSrc) {
-						x1 = tailleSrc;
+					if (x1 > sizeSrc) {
+						x1 = sizeSrc;
 					}
-					if (debut + x1 > limiteSrc) {
-						x1 = limiteSrc - debut;
+					if (start + x1 > limitSrc) {
+						x1 = limitSrc - start;
 					}
-					if (x1 - x0 > a.largeurNoyau) {
-						x1 = x0 + a.largeurNoyau;
+					if (x1 - x0 > a.kernelWidth) {
+						x1 = x0 + a.kernelWidth;
 					}
-					float64 *w = a.poids + usize(d) * usize(a.largeurNoyau);
-					float64 somme = 0.0;
+					float64 *w = a.weight + usize(d) * usize(a.kernelWidth);
+					float64 sum = 0.0;
 					for (int32 k = 0; k < x1 - x0; ++k) {
-						w[k] = lanczos((float64(x0 + k) - centre + 0.5) / echelleFiltre);
-						somme += w[k];
+						w[k] = lanczos((float64(x0 + k) - centre + 0.5) / filterScale);
+						sum += w[k];
 					}
 					for (int32 k = 0; k < x1 - x0; ++k) {
-						w[k] = somme != 0.0 ? w[k] / somme : 0.0;
+						w[k] = sum != 0.0 ? w[k] / sum : 0.0;
 					}
-					a.premier[d] = debut + x0;
-					a.nombre[d] = x1 - x0 > 0 ? x1 - x0 : 0;
+					a.first[d] = start + x0;
+					a.count[d] = x1 - x0 > 0 ? x1 - x0 : 0;
 				}
 				return true;
 			};
-			const auto libererAxe = [](Axe &a) {
-				nkFree(a.premier);
-				nkFree(a.nombre);
-				nkFree(a.poids);
+			const auto freeAxis = [](Axis &a) {
+				nkFree(a.first);
+				nkFree(a.count);
+				nkFree(a.weight);
 			};
 			// Chaque passe rend des OCTETS (arrondis, bornes a 0..255), comme Pillow : ses lobes negatifs ne
 			// depassent pas d'une passe a l'autre. Mesure (tn25/lanczos_essai.py, 16x8 -> 7x5) : sans cette
 			// quantification, 12 niveaux d'ecart a Pillow sur la couleur et 7 sur l'alpha ; avec, 2 et 0.
-			const auto quantifier = [](float64 v) -> float64 {
+			const auto quantize = [](float64 v) -> float64 {
 				return v <= 0.0 ? 0.0 : (v >= 255.0 ? 255.0 : float64(int32(v + 0.5)));
 			};
-			Axe ax, ay;
-			bool ok = batirAxe(sX, sW, dW, src.mWidth, ax) && batirAxe(sY, sH, dH, src.mHeight, ay);
+			Axis ax, ay;
+			bool ok = buildAxis(sX, sW, dW, src.mWidth, ax) && buildAxis(sY, sH, dH, src.mHeight, ay);
 			// la passe horizontale : sH lignes de dW pixels, premultipliees, en flottants
-			float64 *passe = ok ? static_cast<float64 *>(nkMalloc(usize(sH) * usize(dW) * usize(ch) * sizeof(float64))) : nullptr;
-			ok = ok && passe != nullptr;
+			float64 *pass = ok ? static_cast<float64 *>(nkMalloc(usize(sH) * usize(dW) * usize(ch) * sizeof(float64))) : nullptr;
+			ok = ok && pass != nullptr;
 			if (ok) {
 				for (int32 y = 0; y < sH; ++y) {
 					const uint8 *row = src.RowPtr(sY + y);
 					for (int32 d = 0; d < dW; ++d) {
-						const float64 *w = ax.poids + usize(d) * usize(ax.largeurNoyau);
+						const float64 *w = ax.weight + usize(d) * usize(ax.kernelWidth);
 						float64 acc[4] = {0.0, 0.0, 0.0, 0.0};
-						for (int32 k = 0; k < ax.nombre[d]; ++k) {
-							const uint8 *p = row + (ax.premier[d] + k) * bpp;
+						for (int32 k = 0; k < ax.count[d]; ++k) {
+							const uint8 *p = row + (ax.first[d] + k) * bpp;
 							const float64 a = aAlpha ? float64(p[nColor]) / 255.0 : 1.0;
 							for (int32 c = 0; c < nColor; ++c) {
 								acc[c] += w[k] * float64(p[c]) * a;
@@ -3035,44 +3035,44 @@ namespace nkentseu {
 								acc[nColor] += w[k] * float64(p[nColor]);
 							}
 						}
-						float64 *o = passe + (usize(y) * usize(dW) + usize(d)) * usize(ch);
+						float64 *o = pass + (usize(y) * usize(dW) + usize(d)) * usize(ch);
 						for (int32 c = 0; c < ch; ++c) {
-							o[c] = quantifier(acc[c]);
+							o[c] = quantize(acc[c]);
 						}
 					}
 				}
 				// la passe verticale, puis la couleur divisee par l'alpha filtre, arrondie
 				for (int32 dy = 0; dy < dH; ++dy) {
-					const float64 *w = ay.poids + usize(dy) * usize(ay.largeurNoyau);
+					const float64 *w = ay.weight + usize(dy) * usize(ay.kernelWidth);
 					uint8 *dstRow = RowPtr(dY + dy) + dX * bpp;
 					for (int32 d = 0; d < dW; ++d) {
 						float64 acc[4] = {0.0, 0.0, 0.0, 0.0};
-						for (int32 k = 0; k < ay.nombre[dy]; ++k) {
-							const float64 *p = passe + (usize(ay.premier[dy] - sY + k) * usize(dW) + usize(d)) * usize(ch);
+						for (int32 k = 0; k < ay.count[dy]; ++k) {
+							const float64 *p = pass + (usize(ay.first[dy] - sY + k) * usize(dW) + usize(d)) * usize(ch);
 							for (int32 c = 0; c < ch; ++c) {
 								acc[c] += w[k] * p[c];
 							}
 						}
-						const auto octet = [](float64 v) -> uint8 {
+						const auto byte = [](float64 v) -> uint8 {
 							return v <= 0.0 ? uint8(0) : (v >= 255.0 ? uint8(255) : uint8(v + 0.5));
 						};
 						uint8 *dp = dstRow + d * bpp;
 						for (int32 c = 0; c < ch; ++c) {
-							acc[c] = quantifier(acc[c]);
+							acc[c] = quantize(acc[c]);
 						}
 						const float64 alpha = aAlpha ? acc[nColor] : 255.0;
 						for (int32 c = 0; c < nColor; ++c) {
-							dp[c] = alpha > 0.0 ? octet(acc[c] * 255.0 / alpha) : uint8(0);
+							dp[c] = alpha > 0.0 ? byte(acc[c] * 255.0 / alpha) : uint8(0);
 						}
 						if (aAlpha) {
-							dp[nColor] = octet(alpha);
+							dp[nColor] = byte(alpha);
 						}
 					}
 				}
 			}
-			nkFree(passe);
-			libererAxe(ax);
-			libererAxe(ay);
+			nkFree(pass);
+			freeAxis(ax);
+			freeAxis(ay);
 			return ok;
 		}
 
@@ -3250,7 +3250,7 @@ namespace nkentseu {
 		dst.mSrcFmt = mSrcFmt;
 
 		const int32 ch = ChannelsOf(mFormat);
-		const bool flottant = (mFormat == NkImagePixelFormat::NK_RGBA128F || mFormat == NkImagePixelFormat::NK_RGB96F);
+		const bool floatImage = (mFormat == NkImagePixelFormat::NK_RGBA128F || mFormat == NkImagePixelFormat::NK_RGB96F);
 
 		for (int32 y = 0; y < nh; ++y) {
 			// Les deux lignes sources du bloc. Sur une hauteur impaire la
@@ -3265,7 +3265,7 @@ namespace nkentseu {
 				const int32 x0 = (mWidth > 1) ? (x * 2) : 0;
 				const int32 x1 = (x0 + 1 < mWidth) ? (x0 + 1) : x0;
 
-				if (flottant) {
+				if (floatImage) {
 					const float32 *a = reinterpret_cast<const float32 *>(r0) + usize(x0) * ch;
 					const float32 *b = reinterpret_cast<const float32 *>(r0) + usize(x1) * ch;
 					const float32 *c = reinterpret_cast<const float32 *>(r1) + usize(x0) * ch;

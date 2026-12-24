@@ -261,7 +261,7 @@ namespace nkentseu {
 			/// vide en silence. NKImage ne connait aucune police ; c'est NKFont qui
 			/// fournit une source (`NkFontGlyphSource`), et l'application qui choisit.
 			static NkSVGImage *LoadFromMemory(const uint8 *data, usize size, const char *baseDir,
-											  NkIGlyphSource *glyphes) noexcept;
+											  NkIGlyphSource *glyphs) noexcept;
 
 			/// Rasterise les shapes a la resolution (outW, outH). Si outW=0 ou
 			/// outH=0, calcule la taille manquante en preservant l'aspect ratio.
@@ -325,7 +325,7 @@ namespace nkentseu {
 			/// Decode en disant le dossier du SVG (href relatifs) et la source de
 			/// glyphes (`<text>`). Les deux peuvent etre nuls -- ce qui manque est dit.
 			static NkImage Decode(const uint8 *data, usize size, int32 outW, int32 outH, const char *baseDir,
-								  NkIGlyphSource *glyphes) noexcept;
+								  NkIGlyphSource *glyphs) noexcept;
 
 			/// Lit un fichier .svg disque et le rasterise.
 			static NkImage DecodeFromFile(const char *path, int32 outW = 0, int32 outH = 0) noexcept;

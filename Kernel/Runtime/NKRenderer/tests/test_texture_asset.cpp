@@ -75,10 +75,10 @@ int main() {
 	NkImage ref = ImageReference(64, 48);
 	NkVector<nk_uint8> payload;
 	NkString err;
-	NkTexOvenReglages reglages;
+	NkTexOvenSettings reglages;
 	reglages.sRGB = true;
-	reglages.genererMips = true;
-	if (!ref.IsValid() || !NkTextureOven::Cuire(ref, reglages, payload, &err)) {
+	reglages.generateMips = true;
+	if (!ref.IsValid() || !NkTextureOven::Bake(ref, reglages, payload, &err)) {
 		Verdict("preparation / cuisson", false, err.CStr());
 		return 1;
 	}
@@ -213,7 +213,7 @@ int main() {
 	}
 
 	// -- 7. DE BOUT EN BOUT, sur un vrai PNG du depot, par le chemin EXACT du
-	//    four (`CuireFichier` + `NkWriteTextureAsset`) : c'est ce que fait
+	//    four (`BakeFile` + `NkWriteTextureAsset`) : c'est ce que fait
 	//    `Tools/NkTexBake`, ligne pour ligne. Sans ce temoin, le banc ne
 	//    prouverait que son propre aller-retour en memoire.
 	{
@@ -221,15 +221,15 @@ int main() {
 		const char *actifPng = "Build/nktex_test_pattern.nktex";
 		NkVector<nk_uint8> p2;
 		NkString e2;
-		NkTexOvenReglages r2;
+		NkTexOvenSettings r2;
 		r2.sRGB = true;
-		r2.genererMips = true;
+		r2.generateMips = true;
 		// BRUT explicitement : ce temoin juge la fidelite AU BIT de la chaine
 		// non compressee. Depuis que le defaut est `AUTO`, l'actif serait en BC1
 		// et comparer ses octets a des pixels n'aurait aucun sens — la perte de
 		// BC1 se juge au PSNR, temoin 10, pas au bit.
 		r2.compression = NKTEXFMT_UNKNOWN;
-		if (!NkTextureOven::CuireFichier(png, r2, p2, &e2)) {
+		if (!NkTextureOven::BakeFile(png, r2, p2, &e2)) {
 			Verdict("bout en bout / cuisson d'un PNG du depot", false, e2.CStr());
 		} else if (!NkWriteTextureAsset(p2.Data(), p2.Size(), actifPng, NkStringView("/Textures/TestPattern"),
 										 NkStringView(png), nullptr, &e2)) {
@@ -280,30 +280,30 @@ int main() {
 	// rien », jamais une erreur. Ce temoin est le garde-fou : les quatre champs
 	// qui entrent dans l'empreinte doivent etre IDENTIQUES des deux cotes.
 	{
-		const NkTexOvenReglages moteur = NkTextureLibrary::ReglagesDepuisOptions(NkLoadOptions{});
-		const NkTexOvenReglages four; // les defauts du four
-		const bool accord = (moteur.sRGB == four.sRGB) && (moteur.genererMips == four.genererMips) &&
+		const NkTexOvenSettings moteur = NkTextureLibrary::ReglagesDepuisOptions(NkLoadOptions{});
+		const NkTexOvenSettings four; // les defauts du four
+		const bool accord = (moteur.sRGB == four.sRGB) && (moteur.generateMips == four.generateMips) &&
 							(moteur.addressMode == four.addressMode) && (moteur.filterMode == four.filterMode);
 		std::snprintf(d, sizeof(d), "moteur[srgb=%d mips=%d addr=%u filtre=%u] four[srgb=%d mips=%d addr=%u filtre=%u]",
-					  moteur.sRGB ? 1 : 0, moteur.genererMips ? 1 : 0, moteur.addressMode, moteur.filterMode,
-					  four.sRGB ? 1 : 0, four.genererMips ? 1 : 0, four.addressMode, four.filterMode);
+					  moteur.sRGB ? 1 : 0, moteur.generateMips ? 1 : 0, moteur.addressMode, moteur.filterMode,
+					  four.sRGB ? 1 : 0, four.generateMips ? 1 : 0, four.addressMode, four.filterMode);
 		Verdict("accord four/moteur : memes reglages par defaut", accord, d);
 
 		// Et la consequence, mesuree sur une empreinte reelle : les deux cotes
 		// nomment le MEME fichier. Sans cette ligne, l'egalite des champs
 		// pourrait etre vraie et le nommage quand meme diverger.
 		const char *tmoin = "Resources/NKRenderer/Textures/Defaults/test_pattern.png";
-		const nk_uint64 e1 = NkTexCacheNommage::Empreinte(tmoin, moteur);
-		const nk_uint64 e2 = NkTexCacheNommage::Empreinte(tmoin, four);
+		const nk_uint64 e1 = NkTexCacheNaming::Fingerprint(tmoin, moteur);
+		const nk_uint64 e2 = NkTexCacheNaming::Fingerprint(tmoin, four);
 		std::snprintf(d, sizeof(d), "%016llX vs %016llX", (unsigned long long)e1, (unsigned long long)e2);
 		Verdict("accord four/moteur : meme fichier de cache vise", e1 != 0u && e1 == e2, d);
 
 		// Contre-epreuve : un reglage VRAIMENT different doit donner un autre
 		// nom. Sinon les deux lignes ci-dessus passeraient meme si l'empreinte
 		// ignorait les reglages.
-		NkTexOvenReglages autre = four;
+		NkTexOvenSettings autre = four;
 		autre.filterMode = NKTEXFILTER_NEAREST;
-		const nk_uint64 e3 = NkTexCacheNommage::Empreinte(tmoin, autre);
+		const nk_uint64 e3 = NkTexCacheNaming::Fingerprint(tmoin, autre);
 		std::snprintf(d, sizeof(d), "filtre change -> %016llX (etait %016llX)", (unsigned long long)e3,
 					  (unsigned long long)e1);
 		Verdict("accord four/moteur : contre-epreuve, un reglage different separe", e3 != e1 && e3 != 0u, d);
@@ -342,7 +342,7 @@ int main() {
 		if (!prets) {
 			Verdict("empreinte / preparation", false, "ecriture des deux fichiers impossible");
 		} else {
-			NkTexOvenReglages r;
+			NkTexOvenSettings r;
 			const nk_uint64 ea = NkTextureCache::Empreinte(fa, r);
 			const nk_uint64 eb = NkTextureCache::Empreinte(fb, r);
 			std::snprintf(d, sizeof(d), "%016llX vs %016llX, meme longueur (4096 o), 1 octet different",
@@ -357,7 +357,7 @@ int main() {
 
 			// Et les OPTIONS comptent : changer l'usage doit produire un autre
 			// actif, pas ecraser le precedent.
-			NkTexOvenReglages r2 = r;
+			NkTexOvenSettings r2 = r;
 			r2.sRGB = !r.sRGB;
 			const nk_uint64 eo = NkTextureCache::Empreinte(fa, r2);
 			std::snprintf(d, sizeof(d), "sRGB inverse -> %016llX (etait %016llX)", (unsigned long long)eo,
@@ -418,15 +418,15 @@ int main() {
 		// montage. Il efface donc maintenant SON actif avant de commencer, quelle
 		// que soit l'histoire du repertoire.
 		auto EffacerActifDe = [&](const char *source, bool srgb) {
-			NkTexOvenReglages r;
+			NkTexOvenSettings r;
 			r.sRGB = srgb;
-			r.genererMips = false;
+			r.generateMips = false;
 			r.filterMode = NKTEXFILTER_LINEAR;	  // ce que le temoin demandera
 			r.compression = NKTEXFMT_UNKNOWN;	  // idem : ce banc juge le CACHE,
 												  // pas la compression
-			const nk_uint64 emp = NkTexCacheNommage::Empreinte(source, r);
+			const nk_uint64 emp = NkTexCacheNaming::Fingerprint(source, r);
 			if (emp != 0u)
-				std::remove(NkTexCacheNommage::Chemin(emp).CStr());
+				std::remove(NkTexCacheNaming::Path(emp).CStr());
 		};
 
 		if (!NkTextureCache::Actif()) {
@@ -490,15 +490,15 @@ int main() {
 		if (!im.IsValid() || !im.SavePNG(pngInv)) {
 			Verdict("recuisson / preparation", false, "ecriture du PNG impossible");
 		} else {
-			NkTexOvenReglages r;
-			r.genererMips = false;
+			NkTexOvenSettings r;
+			r.generateMips = false;
 			r.compression = NKTEXFMT_UNKNOWN; // le sujet est la recuisson
-			const nk_uint64 emp = NkTexCacheNommage::Empreinte(pngInv, r);
+			const nk_uint64 emp = NkTexCacheNaming::Fingerprint(pngInv, r);
 			NkVector<nk_uint8> payload;
 			NkString e;
-			const NkString chemin = NkTexCacheNommage::Chemin(emp);
+			const NkString chemin = NkTexCacheNaming::Path(emp);
 
-			bool ecrit = (emp != 0u) && NkTextureOven::CuireFichier(pngInv, r, payload, &e) &&
+			bool ecrit = (emp != 0u) && NkTextureOven::BakeFile(pngInv, r, payload, &e) &&
 						 NkTextureCache::Ecrire(chemin, payload.Data(), payload.Size(), NkString(pngInv));
 			std::snprintf(d, sizeof(d), "actif %s %s", chemin.CStr(), ecrit ? "ecrit" : "NON ecrit");
 			Verdict("recuisson / preparation : un actif est dans le cache", ecrit && NkTextureCache::Existe(chemin), d);
@@ -520,7 +520,7 @@ int main() {
 
 			// Vider() : on remet un actif, puis on vide, puis on verifie qu'il
 			// n'en reste aucun.
-			if (NkTextureOven::CuireFichier(pngInv, r, payload, &e) &&
+			if (NkTextureOven::BakeFile(pngInv, r, payload, &e) &&
 				NkTextureCache::Ecrire(chemin, payload.Data(), payload.Size(), NkString(pngInv))) {
 				const nk_uint32 n = NkTextureCache::Vider();
 				const bool vide = !NkTextureCache::Existe(chemin);
@@ -555,13 +555,13 @@ int main() {
 	{
 		const char *src = "Resources/NKRenderer/Textures/Defaults/test_pattern.png";
 
-		NkTexOvenReglages brut;
+		NkTexOvenSettings brut;
 		brut.compression = NKTEXFMT_UNKNOWN;
-		NkTexOvenReglages various = brut;
+		NkTexOvenSettings various = brut;
 		various.compression = NKTEXFMT_AUTO;
 
-		const nk_uint64 eBrut = NkTexCacheNommage::Empreinte(src, brut);
-		const nk_uint64 eAuto = NkTexCacheNommage::Empreinte(src, various);
+		const nk_uint64 eBrut = NkTexCacheNaming::Fingerprint(src, brut);
+		const nk_uint64 eAuto = NkTexCacheNaming::Fingerprint(src, various);
 		std::snprintf(d, sizeof(d), "brut %016llX vs auto %016llX", (unsigned long long)eBrut,
 					  (unsigned long long)eAuto);
 		Verdict("defaut / brut et AUTO ne visent PAS le meme fichier", eBrut != 0u && eAuto != 0u && eBrut != eAuto,
@@ -572,9 +572,9 @@ int main() {
 		// empreinte n'existe pas.
 		NkVector<nk_uint8> p1;
 		NkString e1;
-		if (NkTextureOven::CuireFichier(src, brut, p1, &e1)) {
-			const NkString cBrut = NkTexCacheNommage::Chemin(eBrut);
-			const NkString cAuto = NkTexCacheNommage::Chemin(eAuto);
+		if (NkTextureOven::BakeFile(src, brut, p1, &e1)) {
+			const NkString cBrut = NkTexCacheNaming::Path(eBrut);
+			const NkString cAuto = NkTexCacheNaming::Path(eAuto);
 			std::remove(cAuto.CStr());
 			NkTextureCache::Ecrire(cBrut, p1.Data(), p1.Size(), NkString(src));
 			const bool brutLa = NkTextureCache::Existe(cBrut);
@@ -654,12 +654,12 @@ int main() {
 		const int32 W = 128, H = 96;
 		NkImage src = ImageReference(W, H);
 		NkVector<nk_uint8> serre;
-		NkTextureOven::SerrerLignes(src, serre);
+		NkTextureOven::PackRows(src, serre);
 
 		NkVector<nk_uint8> blocs;
 		NkBlockCompress::EncoderBC1(serre.Data(), uint32(W), uint32(H), blocs);
 
-		const nk_uint64 attendu = NkBlockCompress::TailleBC1(uint32(W), uint32(H));
+		const nk_uint64 attendu = NkBlockCompress::BC1Size(uint32(W), uint32(H));
 		std::snprintf(d, sizeof(d), "%llu o pour %dx%d (attendu %llu), contre %d o en RGBA8 : x%.1f",
 					  (unsigned long long)blocs.Size(), W, H, (unsigned long long)attendu, W * H * 4,
 					  double(W * H * 4) / double(blocs.Size() ? blocs.Size() : 1));
@@ -678,7 +678,7 @@ int main() {
 		NkVector<nk_uint8> decode;
 		NkBlockCompress::DecoderBC1(blocs.Data(), uint32(W), uint32(H), decode);
 		const float64 psnr = NkBlockCompress::PSNR(serre.Data(), decode.Data(), uint32(W), uint32(H));
-		const nk_uint32 pire = NkBlockCompress::EcartMax(serre.Data(), decode.Data(), uint32(W), uint32(H));
+		const nk_uint32 pire = NkBlockCompress::MaxDifference(serre.Data(), decode.Data(), uint32(W), uint32(H));
 		std::snprintf(d, sizeof(d), "PSNR %.2f dB (seuil 25), ecart max %u niveaux sur 255", psnr, pire);
 		Verdict("BC1 / perte mesuree : PSNR au-dessus du seuil", psnr >= 25.0, d);
 
@@ -692,13 +692,13 @@ int main() {
 		Verdict("BC1 / contre-epreuve : la metrique n'est pas bloquee", psnrIdentique > psnrBruit + 10.0, d);
 
 		// Le four produit-il un actif BC1 relisable ?
-		NkTexOvenReglages r;
+		NkTexOvenSettings r;
 		r.sRGB = true;
-		r.genererMips = true;
+		r.generateMips = true;
 		r.compression = NKTEXFMT_BC1_RGB_SRGB;
 		NkVector<nk_uint8> payloadBC1;
 		NkString e;
-		if (!NkTextureOven::Cuire(src, r, payloadBC1, &e)) {
+		if (!NkTextureOven::Bake(src, r, payloadBC1, &e)) {
 			Verdict("BC1 / le four produit un actif", false, e.CStr());
 		} else {
 			NkTexView vue;
@@ -735,11 +735,11 @@ int main() {
 
 		// Ce que le four REFUSE, et il le dit : BC7, ETC2, ASTC sont nommes, pas
 		// faits. Un refus muet laisserait croire a une compression appliquee.
-		NkTexOvenReglages r7 = r;
+		NkTexOvenSettings r7 = r;
 		r7.compression = NKTEXFMT_BC7_UNORM;
 		NkVector<nk_uint8> rien;
 		NkString e7;
-		const bool refuse = !NkTextureOven::Cuire(src, r7, rien, &e7);
+		const bool refuse = !NkTextureOven::Bake(src, r7, rien, &e7);
 		std::snprintf(d, sizeof(d), "refuse=%d, raison : « %s »", refuse ? 1 : 0, e7.CStr());
 		Verdict("BC1 / BC7 est refuse en le DISANT", refuse && e7.Length() > 0, d);
 	}

@@ -28,8 +28,8 @@ namespace nkentseu {
 
 	/// Intervalle [debut, fin[ de lignes ou de colonnes.
 	struct NkImageSpan {
-			int32 debut = 0;
-			int32 fin = 0; ///< exclu
+			int32 start = 0;
+			int32 end = 0; ///< exclu
 	};
 
 	/// Axe de projection pour Spans.
@@ -58,8 +58,8 @@ namespace nkentseu {
 			 * `sortie` reçoit l'image dont chaque pixel opaque est remplacé par son
 			 * centre ; l'alpha est conservé. `palette` (facultatif) reçoit les centres.
 			 */
-			static bool Quantize(const NkImage &source, int32 k, NkImage &sortie, NkVector<math::NkColor> *palette = nullptr,
-								 uint32 graine = 1u, int32 iterations = 12);
+			static bool Quantize(const NkImage &source, int32 k, NkImage &output, NkVector<math::NkColor> *palette = nullptr,
+								 uint32 seed = 1u, int32 iterations = 12);
 
 			/// Couleur de fond : médiane, canal par canal, des pixels du bord de l'image.
 			static math::NkColor EstimateBg(const NkImage &image);
@@ -71,20 +71,20 @@ namespace nkentseu {
 			 * (une assiette, un œil) reste donc opaque. L'image doit avoir un alpha ;
 			 * sinon elle est convertie en RGBA32. Rend le nombre de pixels effacés.
 			 */
-			static int32 RemoveBackground(NkImage &image, const math::NkColor &fond, int32 tolerance);
+			static int32 RemoveBackground(NkImage &image, const math::NkColor &background, int32 tolerance);
 
 			/**
 			 * Bandes occupées. Un pixel est « occupé » s'il est opaque (alpha >= 128)
 			 * et plus loin que `tolerance` du fond. Chaque ligne (axe NK_ROWS) ou
 			 * colonne est occupée si elle contient un pixel occupé dans `zone`
 			 * (image entière si nullptr). Des lignes occupées consécutives forment une
-			 * bande ; deux bandes séparées par moins de `ecartMin` lignes vides sont
+			 * bande ; deux bandes séparées par moins de `gapMin` lignes vides sont
 			 * fusionnées (un dessin à trous reste d'un seul tenant) ; une bande de
-			 * moins de `tailleMin` lignes est ignorée (poussière, filigrane fin).
+			 * moins de `sizeMin` lignes est ignorée (poussière, filigrane fin).
 			 * Les positions rendues sont dans le repère de l'image entière.
 			 */
-			static void Spans(const NkImage &image, const math::NkColor &fond, int32 tolerance, NkImageAxis axe,
-							  NkVector<NkImageSpan> &sortie, int32 ecartMin = 1, int32 tailleMin = 1,
+			static void Spans(const NkImage &image, const math::NkColor &background, int32 tolerance, NkImageAxis axis,
+							  NkVector<NkImageSpan> &output, int32 gapMin = 1, int32 sizeMin = 1,
 							  const math::NkIntRect *zone = nullptr);
 	};
 

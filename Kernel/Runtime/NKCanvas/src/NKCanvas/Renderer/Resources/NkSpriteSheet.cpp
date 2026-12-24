@@ -91,23 +91,23 @@ namespace nkentseu {
 			NkVector<NkImageSpan> bandes;
 			NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_ROWS, bandes, ecartMin, tailleMin);
 			for (usize b = 0; b < bandes.Size(); ++b) {
-				const math::NkIntRect zoneBande(0, bandes[b].debut, image.Width(), bandes[b].fin - bandes[b].debut);
+				const math::NkIntRect zoneBande(0, bandes[b].start, image.Width(), bandes[b].end - bandes[b].start);
 				NkVector<NkImageSpan> colonnes;
 				NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_COLUMNS, colonnes, ecartMin, tailleMin,
 									  &zoneBande);
 				for (usize c = 0; c < colonnes.Size(); ++c) {
 					// On resserre la hauteur sur ce qui est reellement occupe dans la colonne.
-					const math::NkIntRect zoneCase(colonnes[c].debut, bandes[b].debut, colonnes[c].fin - colonnes[c].debut,
-												   bandes[b].fin - bandes[b].debut);
+					const math::NkIntRect zoneCase(colonnes[c].start, bandes[b].start, colonnes[c].end - colonnes[c].start,
+												   bandes[b].end - bandes[b].start);
 					NkVector<NkImageSpan> hauteurs;
 					NkImagePalette::Spans(image, fond, tolerance, NkImageAxis::NK_ROWS, hauteurs, 1000000, 1, &zoneCase);
-					int32 y0 = bandes[b].debut, y1 = bandes[b].fin;
+					int32 y0 = bandes[b].start, y1 = bandes[b].end;
 					if (hauteurs.Size() > 0) {
-						y0 = hauteurs[0].debut;
-						y1 = hauteurs[hauteurs.Size() - 1].fin;
+						y0 = hauteurs[0].start;
+						y1 = hauteurs[hauteurs.Size() - 1].end;
 					}
 					NkSheetCell cell;
-					cell.rect = math::NkRect2i(colonnes[c].debut, y0, colonnes[c].fin - colonnes[c].debut, y1 - y0);
+					cell.rect = math::NkRect2i(colonnes[c].start, y0, colonnes[c].end - colonnes[c].start, y1 - y0);
 					mCases.PushBack(cell);
 				}
 			}
@@ -124,8 +124,8 @@ namespace nkentseu {
 				if (lig.Size() == 0 || col.Size() == 0) {
 					continue;
 				}
-				mCases[i].rect = math::NkRect2i(col[0].debut, lig[0].debut, col[0].fin - col[0].debut,
-												lig[0].fin - lig[0].debut);
+				mCases[i].rect = math::NkRect2i(col[0].start, lig[0].start, col[0].end - col[0].start,
+												lig[0].end - lig[0].start);
 			}
 		}
 

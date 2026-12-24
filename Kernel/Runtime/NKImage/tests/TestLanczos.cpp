@@ -24,18 +24,18 @@
 using namespace nkentseu;
 
 namespace {
-	int32 gEchecs = 0;
-	int32 gCas = 0;
+	int32 gFailures = 0;
+	int32 gCaseCount = 0;
 
-	void Temoin(bool ok, const NkString &nom) {
-		++gCas;
+	void Check(bool ok, const NkString &name) {
+		++gCaseCount;
 		if (!ok) {
-			++gEchecs;
+			++gFailures;
 		}
-		NkPrintln("{0} {1}", ok ? "  [ok]  " : "  [FAIL]", nom.CStr());
+		NkPrintln("{0} {1}", ok ? "  [ok]  " : "  [FAIL]", name.CStr());
 	}
 
-	int32 Ecart(int32 a, int32 b) {
+	int32 Gap(int32 a, int32 b) {
 		return a > b ? a - b : b - a;
 	}
 
@@ -71,25 +71,25 @@ int TestLanczos_Run() {
 	// 1. l'unie reste unie
 	{
 		NkImage u;
-		const bool cree = u.Create(200u, 120u, math::NkColor(10, 200, 30, 255), 4);
+		const bool create = u.Create(200u, 120u, math::NkColor(10, 200, 30, 255), 4);
 		const NkImage r = u.Resize(93, 56, NkResizeFilter::NK_LANCZOS3);
-		int32 pire = 999;
-		if (cree && r.Width() == 93 && r.Height() == 56) {
-			pire = 0;
+		int32 worst = 999;
+		if (create && r.Width() == 93 && r.Height() == 56) {
+			worst = 0;
 			for (int32 i = 0; i < 93 * 56; ++i) {
 				const uint8 *p = r.Pixels() + i * 4;
-				const int32 e = Ecart(p[0], 10) + Ecart(p[1], 200) + Ecart(p[2], 30) + Ecart(p[3], 255);
-				pire = e > pire ? e : pire;
+				const int32 e = Gap(p[0], 10) + Gap(p[1], 200) + Gap(p[2], 30) + Gap(p[3], 255);
+				worst = e > worst ? e : worst;
 			}
 		}
-		Temoin(pire == 0, NkFormat("une image unie 200x120 reduite a 93x56 reste unie (pire ecart {0})", pire));
+		Check(worst == 0, NkFormat("une image unie 200x120 reduite a 93x56 reste unie (pire ecart {0})", worst));
 	}
 
 	// 2. le damier : le Lanczos filtre, le bilineaire crenele
 	{
 		NkImage d;
-		bool cree = d.Create(128u, 128u, math::NkColor(0, 0, 0, 255), 4);
-		for (int32 y = 0; cree && y < 128; ++y) {
+		bool create = d.Create(128u, 128u, math::NkColor(0, 0, 0, 255), 4);
+		for (int32 y = 0; create && y < 128; ++y) {
 			for (int32 x = 0; x < 128; ++x) {
 				uint8 *p = d.Pixels() + (y * 128 + x) * 4;
 				const uint8 v = ((x + y) % 2 == 0) ? 255 : 0;
@@ -100,7 +100,7 @@ int TestLanczos_Run() {
 		const NkImage l = d.Resize(60, 60, NkResizeFilter::NK_LANCZOS3);
 		const NkImage b = d.Resize(60, 60, NkResizeFilter::NK_BILINEAR);
 		int32 minL = 255, maxL = 0, minB = 255, maxB = 0;
-		if (cree && l.Width() == 60 && b.Width() == 60) {
+		if (create && l.Width() == 60 && b.Width() == 60) {
 			for (int32 i = 0; i < 60 * 60; ++i) {
 				// loin des bords (3 pixels) : le noyau y est entier
 				const int32 x = i % 60, y = i / 60;
@@ -114,16 +114,16 @@ int TestLanczos_Run() {
 				maxB = vb > maxB ? vb : maxB;
 			}
 		}
-		Temoin(minL >= 112 && maxL <= 143,
+		Check(minL >= 112 && maxL <= 143,
 			   NkFormat("un damier de 1 px reduit de 128 a 60 : gris uniforme au Lanczos ({0} a {1}, attendu 112 a 143)", minL, maxL));
-		Temoin(maxB - minB > 60, NkFormat("NEGATIF : le bilineaire du meme banc crenele ({0} a {1}) : le banc voit le defaut", minB, maxB));
+		Check(maxB - minB > 60, NkFormat("NEGATIF : le bilineaire du meme banc crenele ({0} a {1}) : le banc voit le defaut", minB, maxB));
 	}
 
 	// 3. le bord transparent rouge ne deteint pas
 	{
 		NkImage t;
-		bool cree = t.Create(40u, 10u, math::NkColor(0, 0, 0, 0), 4);
-		for (int32 y = 0; cree && y < 10; ++y) {
+		bool create = t.Create(40u, 10u, math::NkColor(0, 0, 0, 0), 4);
+		for (int32 y = 0; create && y < 10; ++y) {
 			for (int32 x = 0; x < 40; ++x) {
 				uint8 *p = t.Pixels() + (y * 40 + x) * 4;
 				const bool opaque = x >= 20;
@@ -134,44 +134,44 @@ int TestLanczos_Run() {
 			}
 		}
 		const NkImage r = t.Resize(17, 5, NkResizeFilter::NK_LANCZOS3);
-		int32 rougeMax = 0;
-		if (cree && r.Width() == 17) {
+		int32 redMax = 0;
+		if (create && r.Width() == 17) {
 			for (int32 i = 0; i < 17 * 5; ++i) {
 				const uint8 *p = r.Pixels() + i * 4;
-				if (p[3] >= 16 && p[0] > rougeMax) {
-					rougeMax = p[0];
+				if (p[3] >= 16 && p[0] > redMax) {
+					redMax = p[0];
 				}
 			}
 		}
-		Temoin(cree && r.Width() == 17 && rougeMax <= 2,
-			   NkFormat("un bord transparent rouge ne deteint pas sur le bleu opaque (rouge au plus {0} ou l'alpha >= 16)", rougeMax));
+		Check(create && r.Width() == 17 && redMax <= 2,
+			   NkFormat("un bord transparent rouge ne deteint pas sur le bleu opaque (rouge au plus {0} ou l'alpha >= 16)", redMax));
 	}
 
 	// 4. la reference de Pillow
 	{
 		NkImage s;
-		const bool cree = Source16x8(s);
+		const bool create = Source16x8(s);
 		const NkImage r = s.Resize(7, 5, NkResizeFilter::NK_LANCZOS3);
-		int32 pireCouleur = 999, pireAlpha = 999;
-		if (cree && r.Width() == 7 && r.Height() == 5) {
-			pireCouleur = pireAlpha = 0;
+		int32 worstColor = 999, worstAlpha = 999;
+		if (create && r.Width() == 7 && r.Height() == 5) {
+			worstColor = worstAlpha = 0;
 			for (int32 i = 0; i < 7 * 5; ++i) {
 				const uint8 *p = r.Pixels() + i * 4;
 				const uint8 *q = REFERENCE_PILLOW + i * 4;
-				const int32 ea = Ecart(p[3], q[3]);
-				pireAlpha = ea > pireAlpha ? ea : pireAlpha;
+				const int32 ea = Gap(p[3], q[3]);
+				worstAlpha = ea > worstAlpha ? ea : worstAlpha;
 				if (q[3] >= 64) {
 					for (int32 c = 0; c < 3; ++c) {
-						const int32 e = Ecart(p[c], q[c]);
-						pireCouleur = e > pireCouleur ? e : pireCouleur;
+						const int32 e = Gap(p[c], q[c]);
+						worstColor = e > worstColor ? e : worstColor;
 					}
 				}
 			}
 		}
-		Temoin(pireCouleur <= 3 && pireAlpha <= 2,
-			   NkFormat("16x8 reduite a 7x5 = Pillow LANCZOS (pire ecart couleur {0} <= 3, alpha {1} <= 2)", pireCouleur, pireAlpha));
+		Check(worstColor <= 3 && worstAlpha <= 2,
+			   NkFormat("16x8 reduite a 7x5 = Pillow LANCZOS (pire ecart couleur {0} <= 3, alpha {1} <= 2)", worstColor, worstAlpha));
 	}
 
-	NkPrintln("LANCZOS : {0} / {1}", gCas - gEchecs, gCas);
-	return gEchecs == 0 ? 0 : 1;
+	NkPrintln("LANCZOS : {0} / {1}", gCaseCount - gFailures, gCaseCount);
+	return gFailures == 0 ? 0 : 1;
 }

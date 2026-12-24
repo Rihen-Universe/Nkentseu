@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NKImage/Codecs/WEBP/NkWebPDecodeur.h
+// NKImage/Codecs/WEBP/NkWebPDecoder.h
 // -----------------------------------------------------------------------------
 // Lecture d'un fichier WebP, telle que la norme la décrit (RFC 9649), sans
 // bibliothèque externe :
@@ -28,7 +28,7 @@ namespace nkentseu {
 		/// Lit un fichier WebP complet (en-tête RIFF compris). Rend une image
 		/// NK_RGBA32 si le fichier porte de la transparence, NK_RGB24 sinon, et une
 		/// image INVALIDE si le fichier est abîmé : jamais une image inventée.
-		NkImage NkWebPLire(const uint8 *donnees, usize taille) noexcept;
+		NkImage NkWebPRead(const uint8 *data, usize size) noexcept;
 
 	} // namespace webp
 } // namespace nkentseu

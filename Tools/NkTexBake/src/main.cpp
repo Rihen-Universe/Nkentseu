@@ -151,13 +151,13 @@ namespace {
 
 	// Cuit une image et l'ecrit LA OU LE MOTEUR IRA LA CHERCHER.
 	// Rend : 0 = ecrit, 1 = deja present (rien a faire), -1 = refuse.
-	int CuireVersCache(const char *entree, const NkTexOvenReglages &reglages, bool forcer, bool bavard) {
-		const nk_uint64 empreinte = NkTexCacheNommage::Empreinte(entree, reglages);
+	int CuireVersCache(const char *entree, const NkTexOvenSettings &reglages, bool forcer, bool bavard) {
+		const nk_uint64 empreinte = NkTexCacheNaming::Fingerprint(entree, reglages);
 		if (empreinte == 0u) {
 			std::printf("[NkTexBake] REFUS : source illisible (« %s »)\n", entree);
 			return -1;
 		}
-		const NkString chemin = NkTexCacheNommage::Chemin(empreinte);
+		const NkString chemin = NkTexCacheNaming::Path(empreinte);
 		if (!forcer && NkFile::Exists(chemin.CStr())) {
 			if (bavard)
 				std::printf("[NkTexBake] deja cuit : %s -> %s\n", entree, chemin.CStr());
@@ -166,13 +166,13 @@ namespace {
 
 		NkVector<nk_uint8> payload;
 		NkString err;
-		if (!NkTextureOven::CuireFichier(entree, reglages, payload, &err)) {
+		if (!NkTextureOven::BakeFile(entree, reglages, payload, &err)) {
 			std::printf("[NkTexBake] REFUS : %s (« %s »)\n", err.CStr(), entree);
 			return -1;
 		}
-		if (!NkDirectory::Exists(NkTexCacheNommage::Racine()) &&
-			!NkDirectory::CreateRecursive(NkTexCacheNommage::Racine())) {
-			std::printf("[NkTexBake] REFUS : impossible de creer %s\n", NkTexCacheNommage::Racine());
+		if (!NkDirectory::Exists(NkTexCacheNaming::RootDir()) &&
+			!NkDirectory::CreateRecursive(NkTexCacheNaming::RootDir())) {
+			std::printf("[NkTexBake] REFUS : impossible de creer %s\n", NkTexCacheNaming::RootDir());
 			return -1;
 		}
 		NkString logique = NkString("/Cache/");
@@ -303,11 +303,11 @@ int main(int argc, char **argv) {
 			return 1;
 		}
 		NkVector<nk_uint8> sa, sb;
-		NkTextureOven::SerrerLignes(ra, sa);
-		NkTextureOven::SerrerLignes(rb, sb);
+		NkTextureOven::PackRows(ra, sa);
+		NkTextureOven::PackRows(rb, sb);
 		const float64 psnr = NkBlockCompress::PSNR(sa.Data(), sb.Data(), nk_uint32(ra.Width()), nk_uint32(ra.Height()));
 		const nk_uint32 pire =
-			NkBlockCompress::EcartMax(sa.Data(), sb.Data(), nk_uint32(ra.Width()), nk_uint32(ra.Height()));
+			NkBlockCompress::MaxDifference(sa.Data(), sb.Data(), nk_uint32(ra.Width()), nk_uint32(ra.Height()));
 		// Combien de pixels NOIRS de chaque cote : une texture refusee par le
 		// pilote laisse du noir, et un PSNR seul ne le dirait pas assez fort.
 		nk_uint64 noirsA = 0, noirsB = 0;
@@ -355,7 +355,7 @@ int main(int argc, char **argv) {
 			return 1;
 		}
 		NkVector<nk_uint8> serre;
-		NkTextureOven::SerrerLignes(*src, serre);
+		NkTextureOven::PackRows(*src, serre);
 
 		// L'alpha est-il UTILE ? BC1 n'en a pas : le dire est aussi important que
 		// le PSNR, parce qu'une texture a alpha perdrait sa decoupe en silence.
@@ -370,9 +370,9 @@ int main(int argc, char **argv) {
 		const float64 psnr =
 			NkBlockCompress::PSNR(serre.Data(), decode.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()));
 		const nk_uint32 pire =
-			NkBlockCompress::EcartMax(serre.Data(), decode.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()));
+			NkBlockCompress::MaxDifference(serre.Data(), decode.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()));
 
-		const bool normale = NkTextureOven::RessembleAUneNormale(*src);
+		const bool normale = NkTextureOven::LooksLikeNormalMap(*src);
 		std::printf("%-52s %5dx%-5d %dc alpha=%-5s normale=%-3s PSNR %6.2f dB  ecart %3u  %7.2f -> %6.2f Mo\n",
 					entree, src->Width(), src->Height(), img.Channels(), alphaUtile ? "UTILE" : "plein",
 					normale ? "OUI" : "non", psnr, pire, double(serre.Size()) / 1048576.0,
@@ -399,9 +399,9 @@ int main(int argc, char **argv) {
 			if (!EstImage(f.CStr()))
 				continue;
 			const char *raison = nullptr;
-			NkTexOvenReglages r;
+			NkTexOvenSettings r;
 			r.sRGB = (usageCouleur >= 0) ? (usageCouleur == 1) : DevinerCouleur(f.CStr(), &raison);
-			r.genererMips = !sansMips;
+			r.generateMips = !sansMips;
 			r.addressMode = adressage;
 			r.filterMode = filtre;
 			const int e = CuireVersCache(f.CStr(), r, forcer, false);
@@ -413,7 +413,7 @@ int main(int argc, char **argv) {
 				++refuses;
 		}
 		std::printf("[NkTexBake] dossier « %s » : %d cuit(s), %d deja present(s), %d refuse(s) -> %s\n", dossier,
-					ecrits, deja, refuses, NkTexCacheNommage::Racine());
+					ecrits, deja, refuses, NkTexCacheNaming::RootDir());
 		// Un refus n'est pas une panne du four : un `.hdr` flottant n'est pas
 		// encore cuisinable, et il est DIT ligne par ligne au-dessus.
 		return 0;
@@ -453,9 +453,9 @@ int main(int argc, char **argv) {
 	}
 
 	// ── Cuisson ──
-	NkTexOvenReglages reglages;
+	NkTexOvenSettings reglages;
 	reglages.sRGB = couleur;
-	reglages.genererMips = !sansMips;
+	reglages.generateMips = !sansMips;
 	reglages.addressMode = adressage;
 	reglages.filterMode = filtre;
 
@@ -466,7 +466,7 @@ int main(int argc, char **argv) {
 
 	NkVector<nk_uint8> payload;
 	NkString err;
-	if (!NkTextureOven::CuireFichier(entree, reglages, payload, &err)) {
+	if (!NkTextureOven::BakeFile(entree, reglages, payload, &err)) {
 		std::printf("[NkTexBake] REFUS : %s (« %s »)\n", err.CStr(), entree);
 		return 1;
 	}

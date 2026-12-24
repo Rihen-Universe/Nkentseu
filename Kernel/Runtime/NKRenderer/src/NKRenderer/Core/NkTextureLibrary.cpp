@@ -406,7 +406,7 @@ namespace nkentseu {
 			// de cuisson. Source modifiee ou option changee -> autre nom -> autre
 			// fichier -> recuisson. Il n'existe donc pas d'etat « actif perime » :
 			// un actif perime n'est pas invalide, il est introuvable.
-			NkTexOvenReglages reglagesCuisson = ReglagesDepuisOptions(opts);
+			NkTexOvenSettings reglagesCuisson = ReglagesDepuisOptions(opts);
 			// NK_TEX_FORMAT=raw : forcer le BRUT partout. Le defaut est AUTO (le
 			// four regarde l'image et decide) ; cet interrupteur existe pour
 			// comparer, et pour le jour ou une compression abimerait quelque chose
@@ -617,7 +617,7 @@ namespace nkentseu {
 		// Cuisson d'un manque de cache
 		// =====================================================================
 		void NkTextureLibrary::CuireDansLeCache(const NkString &source, const NkString &cheminCuit,
-												const NkImageData &img, const NkTexOvenReglages &reglages) {
+												const NkImageData &img, const NkTexOvenSettings &reglages) {
 			// `LoadWithNKImage` rend TOUJOURS du RGBA dense : RGBA8 en LDR, RGBA128F
 			// en HDR. Le four n'a donc pas a redecouvrir le format.
 			const nk_uint8 *pixels =
@@ -632,15 +632,15 @@ namespace nkentseu {
 			// En HDR le chemin de televersement d'aujourd'hui ne pose qu'un seul
 			// niveau (`UploadHDRTexture`, mipLevels = 1) : l'actif doit dire la MEME
 			// chose, sinon le cache changerait le rendu au lieu de l'accelerer.
-			NkTexOvenReglages r = reglages;
+			NkTexOvenSettings r = reglages;
 			if (img.isHDR) {
 				r.sRGB = false;
-				r.genererMips = false;
+				r.generateMips = false;
 			}
 
 			NkVector<nk_uint8> payload;
 			NkString err;
-			if (!NkTextureOven::CuireDepuisPixels(pixels, img.width, img.height, fmt, 0u, r, payload, &err)) {
+			if (!NkTextureOven::BakeFromPixels(pixels, img.width, img.height, fmt, 0u, r, payload, &err)) {
 				static bool s_ditRefus = false;
 				if (!s_ditRefus) {
 					s_ditRefus = true;
@@ -651,13 +651,13 @@ namespace nkentseu {
 				NkTextureCache::CompterRefus();
 				return;
 			}
-			NkTextureCache::NoterDecision(NkTextureOven::DerniereDecision());
+			NkTextureCache::NoterDecision(NkTextureOven::LastDecision());
 			if (NkTextureCache::Ecrire(cheminCuit, payload.Data(), payload.Size(), source)) {
 				NkTextureCache::CompterManque();
 				// UNE LIGNE PAR CUISSON : c'est ce qui manquait. Sans elle, la
 				// premiere course est lente et personne ne sait pourquoi.
 				logger.Info("[NkTextureCache] cuit : {0} -> {1} ({2}, {3} Mo)\n", source.CStr(),
-							NkTextureOven::DerniereDecision().CStr(), cheminCuit.CStr(),
+							NkTextureOven::LastDecision().CStr(), cheminCuit.CStr(),
 							double(payload.Size()) / 1048576.0);
 			} else {
 				NkTextureCache::CompterRefus();

@@ -53,13 +53,13 @@ namespace nkentseu {
 	// Un banc garde cet accord (`NKRenderer_TextureAsset_Tests`, temoin
 	// « accord four/moteur ») : il compare champ par champ ce que
 	// `NkTextureLibrary::ReglagesDepuisOptions(NkLoadOptions{})` produit avec
-	// `NkTexOvenReglages{}`. Toucher a l'un sans l'autre le fait rougir.
-	struct NkTexOvenReglages {
+	// `NkTexOvenSettings{}`. Toucher a l'un sans l'autre le fait rougir.
+	struct NkTexOvenSettings {
 			// Vrai pour une carte de COULEUR (albedo, emission) — l'echantillonnage
 			// devra deliner. Faux pour une donnee (normale, rugosite, metallique,
 			// occlusion) : la deliner l'abimerait.
 			bool sRGB = true;                            // NkLoadOptions::srgb
-			bool genererMips = true;                     // NkLoadOptions::genMipmaps
+			bool generateMips = true;                     // NkLoadOptions::genMipmaps
 			nk_uint32 addressMode = NKTEXADDR_REPEAT;    // NkLoadOptions::useClampEdge == false
 			nk_uint32 filterMode = NKTEXFILTER_ANISO;    // NkLoadOptions::useAnisotropic == true
 
@@ -97,7 +97,7 @@ namespace nkentseu {
 			// moteur puisse l'IMPRIMER : une decision automatique qu'on ne voit pas
 			// est une decision qu'on ne peut pas contredire — et c'est exactement ce
 			// qui a fait que Rodolf n'a rien vu le 2026-09-05.
-			static NkString &DerniereDecision() noexcept {
+			static NkString &LastDecision() noexcept {
 				static NkString s;
 				return s;
 			}
@@ -125,7 +125,7 @@ namespace nkentseu {
 
 			// Le format vers lequel convertir une image que le GPU refuserait.
 			// Rend le format d'entree si aucune conversion n'est necessaire.
-			[[nodiscard]] static NkImagePixelFormat FormatTeleversable(NkImagePixelFormat f) noexcept {
+			[[nodiscard]] static NkImagePixelFormat UploadableFormat(NkImagePixelFormat f) noexcept {
 				switch (f) {
 					case NkImagePixelFormat::NK_RGB24:
 						return NkImagePixelFormat::NK_RGBA32; // pas de RGB8 cote GPU
@@ -138,12 +138,12 @@ namespace nkentseu {
 
 			// Recopie les lignes d'une image SERREES : `NkImage` aligne son pas de
 			// ligne sur 4 octets, le fichier porte un pas explicite et sans trou.
-			static void SerrerLignes(const NkImage &img, NkVector<nk_uint8> &out) noexcept {
-				const nk_size pas = nk_size(img.Width()) * nk_size(BytesPerPixelOf(img.Format()));
+			static void PackRows(const NkImage &img, NkVector<nk_uint8> &out) noexcept {
+				const nk_size step = nk_size(img.Width()) * nk_size(BytesPerPixelOf(img.Format()));
 				out.Clear();
-				out.Resize(pas * nk_size(img.Height()));
+				out.Resize(step * nk_size(img.Height()));
 				for (int32 y = 0; y < img.Height(); ++y)
-					memcpy(out.Data() + nk_size(y) * pas, img.RowPtr(y), pas);
+					memcpy(out.Data() + nk_size(y) * step, img.RowPtr(y), step);
 			}
 
 			// ── RECONNAITRE UNE CARTE DE NORMALES PAR SON CONTENU ────────────
@@ -166,7 +166,7 @@ namespace nkentseu {
 			// Echantillonne au plus 4096 pixels repartis : lire une 4K entiere pour
 			// une statistique ne changerait pas la reponse et couterait 67 Mo de
 			// parcours.
-			[[nodiscard]] static bool RessembleAUneNormale(const NkImage &img) noexcept {
+			[[nodiscard]] static bool LooksLikeNormalMap(const NkImage &img) noexcept {
 				if (!img.IsValid())
 					return false;
 				const int32 ch = ChannelsOf(img.Format());
@@ -175,14 +175,14 @@ namespace nkentseu {
 				if (img.Format() != NkImagePixelFormat::NK_RGB24 && img.Format() != NkImagePixelFormat::NK_RGBA32)
 					return false;
 
-				const int32 pas = (img.Width() * img.Height() > 4096) ? int32(img.Width() / 64 + 1) : 1;
-				nk_uint64 n = 0, bleuHaut = 0, rgCentre = 0;
-				for (int32 y = 0; y < img.Height(); y += pas) {
+				const int32 step = (img.Width() * img.Height() > 4096) ? int32(img.Width() / 64 + 1) : 1;
+				nk_uint64 n = 0, highBlue = 0, rgCentre = 0;
+				for (int32 y = 0; y < img.Height(); y += step) {
 					const uint8 *r = img.RowPtr(y);
-					for (int32 x = 0; x < img.Width(); x += pas) {
+					for (int32 x = 0; x < img.Width(); x += step) {
 						const uint8 *p = r + usize(x) * usize(ch);
 						if (p[2] >= 200u)
-							++bleuHaut;
+							++highBlue;
 						if (p[0] >= 78u && p[0] <= 178u && p[1] >= 78u && p[1] <= 178u)
 							++rgCentre;
 						++n;
@@ -193,20 +193,20 @@ namespace nkentseu {
 				// Les deux conditions ENSEMBLE : un ciel bleu a du bleu haut mais pas
 				// de R,G centres ; une photo grise a des R,G centres mais pas de bleu
 				// haut. Il faut les deux pour etre une normale.
-				return (bleuHaut * 100u / n) >= 70u && (rgCentre * 100u / n) >= 70u;
+				return (highBlue * 100u / n) >= 70u && (rgCentre * 100u / n) >= 70u;
 			}
 
 			// Que faire de cette image ? Rend le code de compression a appliquer, et
 			// remplit `raison` avec ce qui a decide — un choix silencieux est un choix
 			// qu'on ne peut pas contredire.
-			[[nodiscard]] static nk_uint32 ChoisirCompression(const NkImage &img, bool srgb,
-															 const char **raison) noexcept {
+			[[nodiscard]] static nk_uint32 ChooseCompression(const NkImage &img, bool srgb,
+															 const char **reason) noexcept {
 				const char *r = nullptr;
 				nk_uint32 code = NKTEXFMT_UNKNOWN;
 
-				if (AAlphaUtile(img)) {
+				if (HasUsefulAlpha(img)) {
 					r = "alpha utile : BC1 n'en a pas, il la mangerait en silence";
-				} else if (RessembleAUneNormale(img)) {
+				} else if (LooksLikeNormalMap(img)) {
 					r = "carte de normales : BC1 y laisse jusqu'a 155 niveaux d'ecart (mesure) — BC5 est fait pour "
 						"elles, il n'est pas livre";
 				} else if (img.Format() != NkImagePixelFormat::NK_RGB24 &&
@@ -218,15 +218,15 @@ namespace nkentseu {
 					code = srgb ? nk_uint32(NKTEXFMT_BC1_RGB_SRGB) : nk_uint32(NKTEXFMT_BC1_RGB_UNORM);
 					r = "BC1";
 				}
-				if (raison)
-					*raison = r;
+				if (reason)
+					*reason = r;
 				return code;
 			}
 
 			// L'alpha porte-t-il une information ? Un alpha entierement opaque n'en
 			// porte pas — le jeter ne perd rien. Un seul pixel translucide suffit a
 			// dire le contraire.
-			[[nodiscard]] static bool AAlphaUtile(const NkImage &img) noexcept {
+			[[nodiscard]] static bool HasUsefulAlpha(const NkImage &img) noexcept {
 				if (!img.IsValid())
 					return false;
 				const int32 ch = ChannelsOf(img.Format());
@@ -244,7 +244,7 @@ namespace nkentseu {
 
 			// Le format demande est-il livre ? Rend une raison si non — un refus
 			// muet ferait croire a une compression appliquee.
-			[[nodiscard]] static const char *RaisonRefusCompression(nk_uint32 code, NkImagePixelFormat fmt) noexcept {
+			[[nodiscard]] static const char *CompressionRejectReason(nk_uint32 code, NkImagePixelFormat fmt) noexcept {
 				if (code == NKTEXFMT_UNKNOWN)
 					return nullptr; // pas de compression demandee
 				if (code != nk_uint32(NKTEXFMT_BC1_RGB_UNORM) && code != nk_uint32(NKTEXFMT_BC1_RGB_SRGB))
@@ -257,46 +257,46 @@ namespace nkentseu {
 			// ── LE FOUR ──────────────────────────────────────────────────────
 			// `source` : une image decodee. `out` : le payload d'un `.nktex`.
 			// L'appelant l'ecrit ensuite dans un actif par `NkAssetIO::Write`.
-			[[nodiscard]] static nk_bool Cuire(const NkImage &source, const NkTexOvenReglages &reglages,
+			[[nodiscard]] static nk_bool Bake(const NkImage &source, const NkTexOvenSettings &settings,
 											   NkVector<nk_uint8> &out, NkString *err = nullptr) noexcept {
 				out.Clear();
 				if (!source.IsValid())
-					return Refus(err, "image source invalide");
+					return Reject(err, "image source invalide");
 
 				// 1. Amener l'image dans un format que le GPU accepte.
-				const NkImagePixelFormat cible = FormatTeleversable(source.Format());
-				NkImage travail = (cible == source.Format()) ? source.Copy() : source.Convert(cible);
-				if (!travail.IsValid())
-					return Refus(err, "conversion vers un format televersable impossible");
+				const NkImagePixelFormat target = UploadableFormat(source.Format());
+				NkImage work = (target == source.Format()) ? source.Copy() : source.Convert(target);
+				if (!work.IsValid())
+					return Reject(err, "conversion vers un format televersable impossible");
 
-				const nk_uint32 code = CodeFormat(travail.Format(), reglages.sRGB);
+				const nk_uint32 code = CodeFormat(work.Format(), settings.sRGB);
 				if (code == NKTEXFMT_UNKNOWN)
-					return Refus(err, "format de pixel non cuisinable");
-				const nk_uint32 bpp = nk_uint32(BytesPerPixelOf(travail.Format()));
+					return Reject(err, "format de pixel non cuisinable");
+				const nk_uint32 bpp = nk_uint32(BytesPerPixelOf(work.Format()));
 
 				// 2. La chaine de niveaux. Les octets sont ranges d'abord, en
 				//    entier, parce que les descripteurs pointeront dedans : le
 				//    tampon ne doit plus bouger ensuite.
-				const nk_uint32 nMax = reglages.genererMips
-										   ? NkTexturePayload::CountFullMips(nk_uint32(travail.Width()),
-																				 nk_uint32(travail.Height()))
+				const nk_uint32 nMax = settings.generateMips
+										   ? NkTexturePayload::CountFullMips(nk_uint32(work.Width()),
+																				 nk_uint32(work.Height()))
 										   : 1u;
-				NkVector<NkVector<nk_uint8>> octets;
-				octets.Resize(nk_size(nMax));
-				NkVector<nk_uint32> largeurs, hauteurs;
+				NkVector<NkVector<nk_uint8>> bytes;
+				bytes.Resize(nk_size(nMax));
+				NkVector<nk_uint32> widths, heights;
 
 				{
-					NkImage courant = std::move(travail);
+					NkImage current = std::move(work);
 					for (nk_uint32 i = 0; i < nMax; ++i) {
-						SerrerLignes(courant, octets[i]);
-						largeurs.PushBack(nk_uint32(courant.Width()));
-						hauteurs.PushBack(nk_uint32(courant.Height()));
+						PackRows(current, bytes[i]);
+						widths.PushBack(nk_uint32(current.Width()));
+						heights.PushBack(nk_uint32(current.Height()));
 						if (i + 1u == nMax)
 							break;
-						NkImage suivant = courant.ReduceHalf();
-						if (!suivant.IsValid())
+						NkImage next = current.ReduceHalf();
+						if (!next.IsValid())
 							break;
-						courant = std::move(suivant);
+						current = std::move(next);
 					}
 				}
 
@@ -305,61 +305,61 @@ namespace nkentseu {
 				// morceau du precedent, c'est une image a lui.
 				nk_uint32 codeFinal = code;
 				nk_uint32 bppFinal = bpp;
-				bool compresse = false;
+				bool compressed = false;
 				// `AUTO` se resout ICI, sur l'image reelle. La decision est rendue
 				// par `derniereDecision` : le moteur l'imprime, l'outil aussi.
-				nk_uint32 demande = reglages.compression;
-				if (demande == NKTEXFMT_AUTO) {
-					const char *raison = nullptr;
-					demande = ChoisirCompression(source, reglages.sRGB, &raison);
-					DerniereDecision() = raison ? raison : "";
+				nk_uint32 requested = settings.compression;
+				if (requested == NKTEXFMT_AUTO) {
+					const char *reason = nullptr;
+					requested = ChooseCompression(source, settings.sRGB, &reason);
+					LastDecision() = reason ? reason : "";
 				} else {
-					DerniereDecision() = (demande == NKTEXFMT_UNKNOWN) ? "brut demande" : "compression demandee";
+					LastDecision() = (requested == NKTEXFMT_UNKNOWN) ? "brut demande" : "compression demandee";
 				}
-				if (demande != NKTEXFMT_UNKNOWN) {
-					const char *refus = RaisonRefusCompression(demande, cible);
-					if (refus)
-						return Refus(err, refus);
+				if (requested != NKTEXFMT_UNKNOWN) {
+					const char *reject = CompressionRejectReason(requested, target);
+					if (reject)
+						return Reject(err, reject);
 					// L'encodeur BC1 veut du RGBA8 serre ; `cible` garantit deja
 					// RGBA32 (le RGB24 a ete converti en 1.).
-					for (nk_size i = 0; i < largeurs.Size(); ++i) {
-						NkVector<nk_uint8> blocs;
-						NkBlockCompress::EncoderBC1(octets[i].Data(), largeurs[i], hauteurs[i], blocs);
-						octets[i] = std::move(blocs);
+					for (nk_size i = 0; i < widths.Size(); ++i) {
+						NkVector<nk_uint8> blocks;
+						NkBlockCompress::EncoderBC1(bytes[i].Data(), widths[i], heights[i], blocks);
+						bytes[i] = std::move(blocks);
 					}
-					codeFinal = demande;
+					codeFinal = requested;
 					bppFinal = 0u; // un format par blocs n'a pas d'octet-par-pixel
-					compresse = true;
+					compressed = true;
 				}
 
 				// 3. Assembler et encoder.
-				const nk_size nNiveaux = largeurs.Size();
-				NkTexBakeSettings cuisson;
-				cuisson.formatCode = codeFinal;
-				cuisson.width = largeurs[0];
-				cuisson.height = hauteurs[0];
-				cuisson.depth = 1u;
-				cuisson.arrayLayers = 1u;
-				cuisson.flags = (reglages.sRGB && NkTexFormatIsSrgb(codeFinal) ? nk_uint32(NKTEXFLAG_SRGB) : 0u) |
-								(nNiveaux > 1u ? nk_uint32(NKTEXFLAG_PRECOMPUTED_MIPS) : 0u);
-				cuisson.addressMode = reglages.addressMode;
-				cuisson.filterMode = reglages.filterMode;
-				cuisson.rowAlignment = 1u;
-				for (nk_size i = 0; i < nNiveaux; ++i) {
+				const nk_size nLevels = widths.Size();
+				NkTexBakeSettings bake;
+				bake.formatCode = codeFinal;
+				bake.width = widths[0];
+				bake.height = heights[0];
+				bake.depth = 1u;
+				bake.arrayLayers = 1u;
+				bake.flags = (settings.sRGB && NkTexFormatIsSrgb(codeFinal) ? nk_uint32(NKTEXFLAG_SRGB) : 0u) |
+								(nLevels > 1u ? nk_uint32(NKTEXFLAG_PRECOMPUTED_MIPS) : 0u);
+				bake.addressMode = settings.addressMode;
+				bake.filterMode = settings.filterMode;
+				bake.rowAlignment = 1u;
+				for (nk_size i = 0; i < nLevels; ++i) {
 					NkTexSourceLevel n;
-					n.width = largeurs[i];
-					n.height = hauteurs[i];
+					n.width = widths[i];
+					n.height = heights[i];
 					n.depth = 1u;
 					// Pas de ligne : une rangee de BLOCS quand c'est compresse.
 					// Zero serait accepte par l'encodeur (il recalculerait
 					// largeur x octets-par-pixel = 0) et produirait un actif vide.
-					n.rowPitch = compresse ? nk_uint32(((largeurs[i] + 3u) / 4u) * NkBlockCompress::kOctetsParBlocBC1)
-										   : (largeurs[i] * bppFinal);
-					n.data = octets[i].Data();
-					n.size = nk_uint32(octets[i].Size());
-					cuisson.levels.PushBack(n);
+					n.rowPitch = compressed ? nk_uint32(((widths[i] + 3u) / 4u) * NkBlockCompress::kBytesPerBlockBC1)
+										   : (widths[i] * bppFinal);
+					n.data = bytes[i].Data();
+					n.size = nk_uint32(bytes[i].Size());
+					bake.levels.PushBack(n);
 				}
-				return NkTexturePayload::Encode(cuisson, out, err);
+				return NkTexturePayload::Encode(bake, out, err);
 			}
 
 			// Depuis des pixels DEJA decodes — le chemin de la cuisson paresseuse.
@@ -367,38 +367,38 @@ namespace nkentseu {
 			// televerser, une pour cuire.
 			//
 			// `pixels` n'est ni copie ni possede : `NkImage::Wrap` en fait une vue.
-			[[nodiscard]] static nk_bool CuireDepuisPixels(const nk_uint8 *pixels, nk_uint32 largeur, nk_uint32 hauteur,
-															   NkImagePixelFormat format, nk_uint32 pasDeLigne,
-															   const NkTexOvenReglages &reglages, NkVector<nk_uint8> &out,
+			[[nodiscard]] static nk_bool BakeFromPixels(const nk_uint8 *pixels, nk_uint32 width, nk_uint32 height,
+															   NkImagePixelFormat format, nk_uint32 rowStride,
+															   const NkTexOvenSettings &settings, NkVector<nk_uint8> &out,
 															   NkString *err = nullptr) noexcept {
-				if (!pixels || largeur == 0u || hauteur == 0u)
-					return Refus(err, "pixels absents ou dimensions nulles");
-				NkImage vue = NkImage::Wrap(const_cast<nk_uint8 *>(pixels), int32(largeur), int32(hauteur), format,
-											int32(pasDeLigne));
-				if (!vue.IsValid())
-					return Refus(err, "vue sur les pixels invalide");
-				return Cuire(vue, reglages, out, err);
+				if (!pixels || width == 0u || height == 0u)
+					return Reject(err, "pixels absents ou dimensions nulles");
+				NkImage view = NkImage::Wrap(const_cast<nk_uint8 *>(pixels), int32(width), int32(height), format,
+											int32(rowStride));
+				if (!view.IsValid())
+					return Reject(err, "vue sur les pixels invalide");
+				return Bake(view, settings, out, err);
 			}
 
 			// Commodite : depuis un fichier image sur disque.
-			[[nodiscard]] static nk_bool CuireFichier(const char *cheminImage, const NkTexOvenReglages &reglages,
+			[[nodiscard]] static nk_bool BakeFile(const char *imagePath, const NkTexOvenSettings &settings,
 													  NkVector<nk_uint8> &out, NkString *err = nullptr) noexcept {
 				NkImage img;
-				if (!cheminImage || !img.Load(cheminImage, 0))
-					return Refus(err, "image source illisible");
-				return Cuire(img, reglages, out, err);
+				if (!imagePath || !img.Load(imagePath, 0))
+					return Reject(err, "image source illisible");
+				return Bake(img, settings, out, err);
 			}
 
 		private:
-			static nk_bool Refus(NkString *err, const char *raison) noexcept {
+			static nk_bool Reject(NkString *err, const char *reason) noexcept {
 				if (err)
-					*err = NkString(raison);
+					*err = NkString(reason);
 				return false;
 			}
 	};
 
 	// =========================================================================
-	// NkTexCacheNommage — OU vit un actif cuit, et sous quel nom
+	// NkTexCacheNaming — OU vit un actif cuit, et sous quel nom
 	//
 	// 🔴 Ce nommage est partage par le FOUR (outil de ligne de commande, qui
 	// pre-cuit une distribution) et par le MOTEUR (qui cuit paresseusement au
@@ -413,25 +413,25 @@ namespace nkentseu {
 	// payload — changer l'une ou l'autre rend les actifs precedents introuvables
 	// au lieu de les servir a tort.
 	// =========================================================================
-	class NkTexCacheNommage {
+	class NkTexCacheNaming {
 		public:
-			static const char *Racine() noexcept {
+			static const char *RootDir() noexcept {
 				return "Build/Cache/Assets";
 			}
 
 			// Rend 0 si la source est illisible : l'appelant se passe alors du
 			// cache, il n'invente pas une empreinte.
-			[[nodiscard]] static nk_uint64 Empreinte(const char *cheminSource,
-													 const NkTexOvenReglages &reglages) noexcept {
-				if (!cheminSource)
+			[[nodiscard]] static nk_uint64 Fingerprint(const char *sourcePath,
+													 const NkTexOvenSettings &settings) noexcept {
+				if (!sourcePath)
 					return 0u;
-				std::FILE *f = std::fopen(cheminSource, "rb");
+				std::FILE *f = std::fopen(sourcePath, "rb");
 				if (!f)
 					return 0u;
 
 				constexpr nk_uint64 kBase = 14695981039346656037ULL;
 				constexpr nk_uint64 kPrime = 1099511628211ULL;
-				auto melanger = [](nk_uint64 h, const void *d, nk_size n) noexcept {
+				auto mix = [](nk_uint64 h, const void *d, nk_size n) noexcept {
 					const nk_uint8 *p = static_cast<const nk_uint8 *>(d);
 					for (nk_size i = 0; i < n; ++i)
 						h = (h ^ p[i]) * kPrime;
@@ -442,41 +442,41 @@ namespace nkentseu {
 				nk_uint64 total = 0u;
 				// Par blocs : une texture 8K en RGBA depasse la centaine de Mo,
 				// on ne la met pas entiere en memoire juste pour la hacher.
-				nk_uint8 tampon[64u * 1024u];
+				nk_uint8 buffer[64u * 1024u];
 				for (;;) {
-					const nk_size lu = std::fread(tampon, 1, sizeof(tampon), f);
+					const nk_size lu = std::fread(buffer, 1, sizeof(buffer), f);
 					if (lu == 0u)
 						break;
-					h = melanger(h, tampon, lu);
+					h = mix(h, buffer, lu);
 					total += lu;
 				}
-				const bool abime = (std::ferror(f) != 0);
+				const bool damaged = (std::ferror(f) != 0);
 				std::fclose(f);
-				if (abime || total == 0u)
+				if (damaged || total == 0u)
 					return 0u;
 
 				// La longueur, pour qu'aucune collision de suffixe ne rapproche
 				// deux contenus de tailles differentes.
-				h = melanger(h, &total, sizeof(total));
+				h = mix(h, &total, sizeof(total));
 
-				const nk_uint8 opts[4] = {nk_uint8(reglages.sRGB ? 1u : 0u),
-										  nk_uint8(reglages.genererMips ? 1u : 0u),
-										  nk_uint8(reglages.addressMode & 0xFFu),
-										  nk_uint8(reglages.filterMode & 0xFFu)};
-				h = melanger(h, opts, sizeof(opts));
+				const nk_uint8 opts[4] = {nk_uint8(settings.sRGB ? 1u : 0u),
+										  nk_uint8(settings.generateMips ? 1u : 0u),
+										  nk_uint8(settings.addressMode & 0xFFu),
+										  nk_uint8(settings.filterMode & 0xFFu)};
+				h = mix(h, opts, sizeof(opts));
 				// La compression aussi : un actif BC1 et un actif brut de la meme
 				// source sont deux fichiers, pas un seul qui changerait de sens.
-				const nk_uint32 comp = reglages.compression;
-				h = melanger(h, &comp, sizeof(comp));
+				const nk_uint32 comp = settings.compression;
+				h = mix(h, &comp, sizeof(comp));
 
 				const nk_uint32 v = kNkTexPayloadVersion;
-				h = melanger(h, &v, sizeof(v));
+				h = mix(h, &v, sizeof(v));
 
 				return h ? h : 1u; // 0 est reserve a « pas d'empreinte »
 			}
 
-			[[nodiscard]] static NkString Chemin(nk_uint64 empreinte) noexcept {
-				return NkString::Fmtf("%s/%016llX.nktex", Racine(), (unsigned long long)empreinte);
+			[[nodiscard]] static NkString Path(nk_uint64 fingerprint) noexcept {
+				return NkString::Fmtf("%s/%016llX.nktex", RootDir(), (unsigned long long)fingerprint);
 			}
 	};
 
