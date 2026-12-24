@@ -349,7 +349,7 @@ namespace nkentseu {
 		// qu'une fois, et on ne rend qu'une fois. Ce drapeau évite qu'un appel
 		// en double laisse une demande orpheline — c'est la différence entre un
 		// réglage et une fuite.
-		bool g_minuterieFine = false;
+		bool g_fineTimer = false;
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(_WIN32)
 		// Période RÉELLEMENT supportée par la machine, pas une valeur écrite en
@@ -361,23 +361,23 @@ namespace nkentseu {
 		// retenir `wPeriodMin`.
 		// La valeur est mémorisée : `Begin` et `End` DOIVENT présenter la même,
 		// sinon le compteur du système ne redescend pas.
-		unsigned int g_periodeMin = 0;
+		unsigned int g_minPeriod = 0;
 
 		unsigned int NkPeriodeMinimale() noexcept {
-			if (g_periodeMin != 0)
-				return g_periodeMin;
+			if (g_minPeriod != 0)
+				return g_minPeriod;
 			NkWinTimeCaps caps{0, 0};
 			if (::timeGetDevCaps(&caps, sizeof(NkWinTimeCaps)) == 0 && caps.wPeriodMin > 0)
-				g_periodeMin = caps.wPeriodMin;
+				g_minPeriod = caps.wPeriodMin;
 			else
-				g_periodeMin = 1; // repli : la machine n'a pas répondu, on demande le plus fin
-			return g_periodeMin;
+				g_minPeriod = 1; // repli : la machine n'a pas répondu, on demande le plus fin
+			return g_minPeriod;
 		}
 #endif
 	} // namespace
 
 	void NkChrono::BeginPreciseTiming() noexcept {
-		if (g_minuterieFine)
+		if (g_fineTimer)
 			return;
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(_WIN32)
 		// TIMERR_NOERROR == 0. Un refus du système ne doit rien marquer comme
@@ -389,22 +389,22 @@ namespace nkentseu {
 		// `IsPreciseTimingActive()` répond alors « oui, c'est demandé », ce qui
 		// est exact — la précision y vient de `clock_nanosleep`, sans réglage
 		// global à poser. Répondre « non » ferait croire à un échec.
-		g_minuterieFine = true;
+		g_fineTimer = true;
 	}
 
 	void NkChrono::EndPreciseTiming() noexcept {
-		if (!g_minuterieFine)
+		if (!g_fineTimer)
 			return;
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(_WIN32)
 		// MÊME période qu'à la demande : le système apparie par valeur, et un
 		// `End` avec une autre période laisserait le compteur en l'air.
 		::timeEndPeriod(NkPeriodeMinimale());
 #endif
-		g_minuterieFine = false;
+		g_fineTimer = false;
 	}
 
 	bool NkChrono::IsPreciseTimingActive() noexcept {
-		return g_minuterieFine;
+		return g_fineTimer;
 	}
 
 	void NkChrono::SleepMicroseconds(int64 us) noexcept {

@@ -360,3 +360,59 @@ NKLogger	local	nkentseu::NkFileSink::OpenFile()::ancien	previous	Kernel/System/N
 NKLogger	token	mDernierIntervalMs	mLastIntervalMs	Kernel/System/NKLogger/src/NKLogger/NkLogHeartbeat.h	champ lu par GetLastIntervalMs ; jeton car l'en-tête exige NKTime, absent des réglages de NKLogger
 NKLogger	token	ecoule	elapsed	Kernel/System/NKLogger/src/NKLogger/NkLogHeartbeat.h	variable locale de ShouldBeat ; jeton pour la même raison
 NKLogger	local	nkentseu::NkLogger::LogInternal()::siNkLoggerFormatter	sinkFormatter	Kernel/System/NKLogger/src/NKLogger/NkLogger.cpp	
+NKThreading	local	nkentseu::memory::NkSpinLock::LockSlow()::tours	spins	Kernel/System/NKThreading/src/NKThreading/NkSpinLock.cpp	tours d'attente active
+NKThreading	token	NKThreadingEnteteParapluie	NKThreadingUmbrellaHeader	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	nom de la suite de TEST_CASE (argument de macro)
+NKThreading	token	P1_VersionEtCoeurs	P1_VersionAndCores	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	token	P2_YieldEtPause	P2_YieldAndPause	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	token	P3_Verrous	P3_Locks	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	token	P4_FilEtFutur	P4_ThreadAndFuture	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	token	P5_SpinLockSousContention	P5_SpinLockUnderContention	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	local	NKThreadingEnteteParapluieP3_VerrousTestCase::Run()::garde	guard	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	
+NKThreading	local	NKThreadingEnteteParapluieP4_FilEtFuturTestCase::Run()::(lambda)::operator()()::garde	guard	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	
+NKThreading	local	NKThreadingEnteteParapluieP4_FilEtFuturTestCase::Run()::compteur	counter	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	
+NKThreading	local	NKThreadingEnteteParapluieP4_FilEtFuturTestCase::Run()::fil	thread	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	
+NKThreading	local	NKThreadingEnteteParapluieP4_FilEtFuturTestCase::Run()::futur	future	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	
+NKThreading	local	NKThreadingEnteteParapluieP4_FilEtFuturTestCase::Run()::promesse	promise	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	
+NKThreading	local	NKThreadingEnteteParapluieP5_SpinLockSousContentionTestCase::Run()::travail	work	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	
+NKThreading	local	NKThreadingEnteteParapluieP5_SpinLockSousContentionTestCase::Run()::verrou	lock	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	
+NKThreading	token	NKThreadingFutureFils	NKThreadingFutureThreads	Kernel/System/NKThreading/tests/test_future_fils.cpp	nom de la suite de TEST_CASE (argument de macro)
+NKThreading	token	T1_GetAttendLAutreFil	T1_GetWaitsForOtherThread	Kernel/System/NKThreading/tests/test_future_fils.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	token	T2_WaitVoidAttendLAutreFil	T2_WaitVoidWaitsForOtherThread	Kernel/System/NKThreading/tests/test_future_fils.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	token	T3_WaitForAttendSonDelai	T3_WaitForWaitsItsTimeout	Kernel/System/NKThreading/tests/test_future_fils.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	local	NKThreadingFutureFilsT1_GetAttendLAutreFilTestCase::Run()::promesse	promise	Kernel/System/NKThreading/tests/test_future_fils.cpp	
+NKThreading	local	NKThreadingFutureFilsT1_GetAttendLAutreFilTestCase::Run()::futur	future	Kernel/System/NKThreading/tests/test_future_fils.cpp	
+NKThreading	local	NKThreadingFutureFilsT1_GetAttendLAutreFilTestCase::Run()::lu	received	Kernel/System/NKThreading/tests/test_future_fils.cpp	
+NKThreading	local	NKThreadingFutureFilsT1_GetAttendLAutreFilTestCase::Run()::consommateur	consumer	Kernel/System/NKThreading/tests/test_future_fils.cpp	
+NKThreading	local	NKThreadingFutureFilsT2_WaitVoidAttendLAutreFilTestCase::Run()::promesse	promise	Kernel/System/NKThreading/tests/test_future_fils.cpp	
+NKThreading	local	NKThreadingFutureFilsT2_WaitVoidAttendLAutreFilTestCase::Run()::futur	future	Kernel/System/NKThreading/tests/test_future_fils.cpp	
+NKThreading	local	NKThreadingFutureFilsT2_WaitVoidAttendLAutreFilTestCase::Run()::vu	seen	Kernel/System/NKThreading/tests/test_future_fils.cpp	
+NKThreading	local	NKThreadingFutureFilsT2_WaitVoidAttendLAutreFilTestCase::Run()::consommateur	consumer	Kernel/System/NKThreading/tests/test_future_fils.cpp	
+NKThreading	local	NKThreadingFutureFilsT3_WaitForAttendSonDelaiTestCase::Run()::promesse	promise	Kernel/System/NKThreading/tests/test_future_fils.cpp	
+NKThreading	local	NKThreadingFutureFilsT3_WaitForAttendSonDelaiTestCase::Run()::futur	future	Kernel/System/NKThreading/tests/test_future_fils.cpp	
+NKThreading	local	NKThreadingFutureFilsT3_WaitForAttendSonDelaiTestCase::Run()::pret	ready	Kernel/System/NKThreading/tests/test_future_fils.cpp	
+NKThreading	token	NKThreadingFutureSeul	NKThreadingFutureStandalone	Kernel/System/NKThreading/tests/test_future_seul.cpp	nom de la suite de TEST_CASE (argument de macro)
+NKThreading	token	F1_FuturVide	F1_EmptyFuture	Kernel/System/NKThreading/tests/test_future_seul.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	token	F2_PromesseEntier	F2_IntPromise	Kernel/System/NKThreading/tests/test_future_seul.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	token	F3_ValeurDeplacee	F3_MovedValue	Kernel/System/NKThreading/tests/test_future_seul.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	token	F4_PromesseVide	F4_VoidPromise	Kernel/System/NKThreading/tests/test_future_seul.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	token	F6_CopiePartageLEtat	F6_CopySharesState	Kernel/System/NKThreading/tests/test_future_seul.cpp	nom du cas de TEST_CASE (argument de macro)
+NKThreading	local	NKThreadingFutureSeulF1_FuturVideTestCase::Run()::vide	empty	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF1_FuturVideTestCase::Run()::videV	emptyV	Kernel/System/NKThreading/tests/test_future_seul.cpp	NkFuture<void>
+NKThreading	local	NKThreadingFutureSeulF2_PromesseEntierTestCase::Run()::promesse	promise	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF2_PromesseEntierTestCase::Run()::futur	future	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF2_PromesseEntierTestCase::Run()::autre	other	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF3_ValeurDeplaceeTestCase::Run()::promesse	promise	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF3_ValeurDeplaceeTestCase::Run()::futur	future	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF4_PromesseVideTestCase::Run()::promesse	promise	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF4_PromesseVideTestCase::Run()::futur	future	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF5_ExceptionTestCase::Run()::temoin	witness	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF5_ExceptionTestCase::Run()::promesse	promise	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF5_ExceptionTestCase::Run()::futur	future	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF5_ExceptionTestCase::Run()::promesseV	promiseV	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF5_ExceptionTestCase::Run()::futurV	futureV	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKThreading	local	NKThreadingFutureSeulF6_CopiePartageLEtatTestCase::Run()::promesse	promise	Kernel/System/NKThreading/tests/test_future_seul.cpp	
+NKTime	function	nkentseu::(anonymous)::EcrirePadded	WritePadded	Kernel/System/NKTime/src/NKTime/NkSystemClock.cpp	
+NKTime	parameter	nkentseu::(anonymous)::EcrirePadded()::valeur	value	Kernel/System/NKTime/src/NKTime/NkSystemClock.cpp	
+NKTime	parameter	nkentseu::(anonymous)::EcrirePadded()::chiffres	digits	Kernel/System/NKTime/src/NKTime/NkSystemClock.cpp	
+NKTime	variable	nkentseu::(anonymous)::g_minuterieFine	g_fineTimer	Kernel/System/NKTime/src/NKTime/NkChrono.cpp	timeBeginPeriod déjà demandé
+NKTime	variable	nkentseu::(anonymous)::g_periodeMin	g_minPeriod	Kernel/System/NKTime/src/NKTime/NkChrono.cpp	

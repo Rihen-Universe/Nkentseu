@@ -38,68 +38,68 @@
 using namespace nkentseu;
 using namespace nkentseu::threading;
 
-TEST_CASE(NKThreadingFutureSeul, F1_FuturVide) {
-	NkFuture<int> vide;
-	ASSERT_FALSE(vide.IsReady());
-	ASSERT_FALSE(vide.WaitFor(1));
-	NkFuture<void> videV;
-	ASSERT_FALSE(videV.IsReady());
-	ASSERT_FALSE(videV.WaitFor(1));
+TEST_CASE(NKThreadingFutureStandalone, F1_EmptyFuture) {
+	NkFuture<int> empty;
+	ASSERT_FALSE(empty.IsReady());
+	ASSERT_FALSE(empty.WaitFor(1));
+	NkFuture<void> emptyV;
+	ASSERT_FALSE(emptyV.IsReady());
+	ASSERT_FALSE(emptyV.WaitFor(1));
 }
 
-TEST_CASE(NKThreadingFutureSeul, F2_PromesseEntier) {
-	NkPromise<int> promesse;
-	NkFuture<int> futur = promesse.GetFuture();
-	ASSERT_FALSE(futur.IsReady());
-	ASSERT_FALSE(futur.WaitFor(5));
-	promesse.SetValue(42);
-	ASSERT_TRUE(futur.IsReady());
-	ASSERT_EQUAL(42, futur.Get());
-	ASSERT_TRUE(futur.WaitFor(0));
-	const int autre = 7;
-	promesse.SetValue(autre); // deja satisfaite : ignore
-	ASSERT_EQUAL(42, futur.Get());
+TEST_CASE(NKThreadingFutureStandalone, F2_IntPromise) {
+	NkPromise<int> promise;
+	NkFuture<int> future = promise.GetFuture();
+	ASSERT_FALSE(future.IsReady());
+	ASSERT_FALSE(future.WaitFor(5));
+	promise.SetValue(42);
+	ASSERT_TRUE(future.IsReady());
+	ASSERT_EQUAL(42, future.Get());
+	ASSERT_TRUE(future.WaitFor(0));
+	const int other = 7;
+	promise.SetValue(other); // deja satisfaite : ignore
+	ASSERT_EQUAL(42, future.Get());
 }
 
-TEST_CASE(NKThreadingFutureSeul, F3_ValeurDeplacee) {
-	NkPromise<int> promesse;
-	NkFuture<int> futur = promesse.GetFuture();
+TEST_CASE(NKThreadingFutureStandalone, F3_MovedValue) {
+	NkPromise<int> promise;
+	NkFuture<int> future = promise.GetFuture();
 	int v = 1234;
-	promesse.SetValue(static_cast<int &&>(v));
-	futur.Wait();
-	ASSERT_EQUAL(1234, futur.Get());
+	promise.SetValue(static_cast<int &&>(v));
+	future.Wait();
+	ASSERT_EQUAL(1234, future.Get());
 }
 
-TEST_CASE(NKThreadingFutureSeul, F4_PromesseVide) {
-	NkPromise<void> promesse;
-	NkFuture<void> futur = promesse.GetFuture();
-	ASSERT_FALSE(futur.IsReady());
-	ASSERT_FALSE(futur.WaitFor(5));
-	promesse.SetValue();
-	ASSERT_TRUE(futur.IsReady());
-	futur.Wait();
-	ASSERT_TRUE(futur.WaitFor(0));
+TEST_CASE(NKThreadingFutureStandalone, F4_VoidPromise) {
+	NkPromise<void> promise;
+	NkFuture<void> future = promise.GetFuture();
+	ASSERT_FALSE(future.IsReady());
+	ASSERT_FALSE(future.WaitFor(5));
+	promise.SetValue();
+	ASSERT_TRUE(future.IsReady());
+	future.Wait();
+	ASSERT_TRUE(future.WaitFor(0));
 }
 
-TEST_CASE(NKThreadingFutureSeul, F5_Exception) {
-	static int temoin = 0;
-	NkPromise<int> promesse;
-	NkFuture<int> futur = promesse.GetFuture();
-	promesse.SetException(&temoin);
-	ASSERT_TRUE(futur.IsReady());
+TEST_CASE(NKThreadingFutureStandalone, F5_Exception) {
+	static int witness = 0;
+	NkPromise<int> promise;
+	NkFuture<int> future = promise.GetFuture();
+	promise.SetException(&witness);
+	ASSERT_TRUE(future.IsReady());
 
-	NkPromise<void> promesseV;
-	NkFuture<void> futurV = promesseV.GetFuture();
-	promesseV.SetException(&temoin);
-	ASSERT_TRUE(futurV.IsReady());
+	NkPromise<void> promiseV;
+	NkFuture<void> futureV = promiseV.GetFuture();
+	promiseV.SetException(&witness);
+	ASSERT_TRUE(futureV.IsReady());
 }
 
-TEST_CASE(NKThreadingFutureSeul, F6_CopiePartageLEtat) {
-	NkPromise<int> promesse;
-	NkFuture<int> a = promesse.GetFuture();
+TEST_CASE(NKThreadingFutureStandalone, F6_CopySharesState) {
+	NkPromise<int> promise;
+	NkFuture<int> a = promise.GetFuture();
 	NkFuture<int> b = a;
 	ASSERT_FALSE(b.IsReady());
-	promesse.SetValue(5);
+	promise.SetValue(5);
 	ASSERT_TRUE(a.IsReady());
 	ASSERT_TRUE(b.IsReady());
 	ASSERT_EQUAL(5, b.Get());

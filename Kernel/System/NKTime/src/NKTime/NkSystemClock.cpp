@@ -27,14 +27,14 @@ namespace nkentseu {
 		// Écrit un entier sur `chiffres` positions, zéros en tête, sans passer
 		// par `snprintf` — c'est précisément ce qu'on retire du moteur.
 		// Rend le nombre de caractères écrits.
-		usize EcrirePadded(char *out, int32 valeur, int32 chiffres) noexcept {
-			if (valeur < 0)
-				valeur = 0;
-			for (int32 i = chiffres - 1; i >= 0; --i) {
-				out[i] = (char)('0' + (valeur % 10));
-				valeur /= 10;
+		usize WritePadded(char *out, int32 value, int32 digits) noexcept {
+			if (value < 0)
+				value = 0;
+			for (int32 i = digits - 1; i >= 0; --i) {
+				out[i] = (char)('0' + (value % 10));
+				value /= 10;
 			}
-			return (usize)chiffres;
+			return (usize)digits;
 		}
 
 	} // namespace
@@ -138,13 +138,13 @@ namespace nkentseu {
 		}
 
 		usize k = 0;
-		k += EcrirePadded(out + k, d.year, 4);
-		k += EcrirePadded(out + k, d.month, 2);
-		k += EcrirePadded(out + k, d.day, 2);
+		k += WritePadded(out + k, d.year, 4);
+		k += WritePadded(out + k, d.month, 2);
+		k += WritePadded(out + k, d.day, 2);
 		out[k++] = '_';
-		k += EcrirePadded(out + k, d.hour, 2);
-		k += EcrirePadded(out + k, d.minute, 2);
-		k += EcrirePadded(out + k, d.second, 2);
+		k += WritePadded(out + k, d.hour, 2);
+		k += WritePadded(out + k, d.minute, 2);
+		k += WritePadded(out + k, d.second, 2);
 		out[k] = '\0';
 		return true;
 	}

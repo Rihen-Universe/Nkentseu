@@ -28,14 +28,14 @@
 
 using namespace nkentseu;
 
-TEST_CASE(NKThreadingEnteteParapluie, P1_VersionEtCoeurs) {
+TEST_CASE(NKThreadingUmbrellaHeader, P1_VersionAndCores) {
 	const nk_char *v = threading::GetVersionString();
 	ASSERT_TRUE(v != nullptr && v[0] != '\0');
 	ASSERT_TRUE(threading::GetHardwareConcurrency() >= 1u);
 	ASSERT_TRUE(GetHardwareConcurrency() >= 1u);
 }
 
-TEST_CASE(NKThreadingEnteteParapluie, P2_YieldEtPause) {
+TEST_CASE(NKThreadingUmbrellaHeader, P2_YieldAndPause) {
 	threading::Yield();
 	Yield();
 	threading::Pause();
@@ -43,10 +43,10 @@ TEST_CASE(NKThreadingEnteteParapluie, P2_YieldEtPause) {
 	ASSERT_TRUE(true);
 }
 
-TEST_CASE(NKThreadingEnteteParapluie, P3_Verrous) {
+TEST_CASE(NKThreadingUmbrellaHeader, P3_Locks) {
 	threading::NkMutex m;
 	{
-		threading::NkScopedLockMutex garde(m);
+		threading::NkScopedLockMutex guard(m);
 	}
 	memory::NkSpinLock s;
 	s.Lock();
@@ -54,38 +54,38 @@ TEST_CASE(NKThreadingEnteteParapluie, P3_Verrous) {
 	ASSERT_TRUE(true);
 }
 
-TEST_CASE(NKThreadingEnteteParapluie, P4_FilEtFutur) {
+TEST_CASE(NKThreadingUmbrellaHeader, P4_ThreadAndFuture) {
 	threading::NkMutex m;
-	int compteur = 0;
-	threading::NkThread fil([&](void *) {
+	int counter = 0;
+	threading::NkThread thread([&](void *) {
 		for (int i = 0; i < 1000; ++i) {
-			threading::NkScopedLockMutex garde(m);
-			++compteur;
+			threading::NkScopedLockMutex guard(m);
+			++counter;
 		}
 	});
-	fil.Join();
-	ASSERT_EQUAL(1000, compteur);
+	thread.Join();
+	ASSERT_EQUAL(1000, counter);
 
-	threading::NkPromise<int> promesse;
-	threading::NkFuture<int> futur = promesse.GetFuture();
-	promesse.SetValue(42);
-	ASSERT_EQUAL(42, futur.Get());
+	threading::NkPromise<int> promise;
+	threading::NkFuture<int> future = promise.GetFuture();
+	promise.SetValue(42);
+	ASSERT_EQUAL(42, future.Get());
 }
 
 // (p5, ajoute le 22/10) memory::NkSpinLock SOUS CONTENTION : deux fils, 100 000 increments chacun. Le
 // chemin lent (LockSlow) n'etait defini nulle part : ce test ne se liait pas. Il doit rendre 200 000.
-TEST_CASE(NKThreadingEnteteParapluie, P5_SpinLockSousContention) {
-	memory::NkSpinLock verrou;
+TEST_CASE(NKThreadingUmbrellaHeader, P5_SpinLockUnderContention) {
+	memory::NkSpinLock lock;
 	int total = 0;
-	auto travail = [&](void *) {
+	auto work = [&](void *) {
 		for (int i = 0; i < 100000; ++i) {
-			verrou.Lock();
+			lock.Lock();
 			++total;
-			verrou.Unlock();
+			lock.Unlock();
 		}
 	};
-	threading::NkThread a(travail);
-	threading::NkThread b(travail);
+	threading::NkThread a(work);
+	threading::NkThread b(work);
 	a.Join();
 	b.Join();
 	ASSERT_EQUAL(200000, total);

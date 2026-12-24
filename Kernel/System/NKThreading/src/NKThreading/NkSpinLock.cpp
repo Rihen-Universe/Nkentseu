@@ -21,14 +21,14 @@ namespace nkentseu {
 		// ceder le processeur au systeme apres 32 tours, et retenter l'echange atomique quand le verrou
 		// parait libre. Banc : NKThreading/tests/test_entete_parapluie.cpp (P3, P5).
 		void NkSpinLock::LockSlow() noexcept {
-			nk_uint32 tours = 0;
+			nk_uint32 spins = 0;
 			for (;;) {
 				while (mLocked.Load(NkMemoryOrder::NK_RELAXED)) {
-					if (++tours < 32u) {
+					if (++spins < 32u) {
 						PauseInstruction();
 					} else {
 						ThreadYield();
-						tours = 0;
+						spins = 0;
 					}
 				}
 				if (!mLocked.Exchange(true, NkMemoryOrder::NK_ACQUIRE)) {

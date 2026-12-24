@@ -24,35 +24,35 @@
 using namespace nkentseu;
 using namespace nkentseu::threading;
 
-TEST_CASE(NKThreadingFutureFils, T1_GetAttendLAutreFil) {
-	NkPromise<int> promesse;
-	NkFuture<int> futur = promesse.GetFuture();
-	int lu = 0;
-	NkThread consommateur([&](void *) { lu = futur.Get(); });
-	promesse.SetValue(99);
-	consommateur.Join();
-	ASSERT_EQUAL(99, lu);
+TEST_CASE(NKThreadingFutureThreads, T1_GetWaitsForOtherThread) {
+	NkPromise<int> promise;
+	NkFuture<int> future = promise.GetFuture();
+	int received = 0;
+	NkThread consumer([&](void *) { received = future.Get(); });
+	promise.SetValue(99);
+	consumer.Join();
+	ASSERT_EQUAL(99, received);
 }
 
-TEST_CASE(NKThreadingFutureFils, T2_WaitVoidAttendLAutreFil) {
-	NkPromise<void> promesse;
-	NkFuture<void> futur = promesse.GetFuture();
-	bool vu = false;
-	NkThread consommateur([&](void *) {
-		futur.Wait();
-		vu = futur.IsReady();
+TEST_CASE(NKThreadingFutureThreads, T2_WaitVoidWaitsForOtherThread) {
+	NkPromise<void> promise;
+	NkFuture<void> future = promise.GetFuture();
+	bool seen = false;
+	NkThread consumer([&](void *) {
+		future.Wait();
+		seen = future.IsReady();
 	});
-	promesse.SetValue();
-	consommateur.Join();
-	ASSERT_TRUE(vu);
+	promise.SetValue();
+	consumer.Join();
+	ASSERT_TRUE(seen);
 }
 
-TEST_CASE(NKThreadingFutureFils, T3_WaitForAttendSonDelai) {
-	NkPromise<int> promesse;
-	NkFuture<int> futur = promesse.GetFuture();
+TEST_CASE(NKThreadingFutureThreads, T3_WaitForWaitsItsTimeout) {
+	NkPromise<int> promise;
+	NkFuture<int> future = promise.GetFuture();
 	const nk_uint64 t0 = NkConditionVariable::GetMonotonicTimeMs();
-	const nk_bool pret = futur.WaitFor(30);
+	const nk_bool ready = future.WaitFor(30);
 	const nk_uint64 t1 = NkConditionVariable::GetMonotonicTimeMs();
-	ASSERT_FALSE(pret);
+	ASSERT_FALSE(ready);
 	ASSERT_TRUE(t1 - t0 >= 25u);
 }
