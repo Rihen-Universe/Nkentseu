@@ -134,10 +134,13 @@ def main():
 
     translate = None
     if options.renames:
-        # Seuls les genres qui apparaissent dans les noms de symboles comptent.
+        # Seuls les genres qui apparaissent dans les noms de symboles comptent. Une variable
+        # locale STATIQUE y figure (`_ZZ...E4etat`, et sa garde `_ZGVZ...`) : les locales sont
+        # traduites aussi. Sans risque de faux « identique » : un homonyme non renommé, traduit
+        # à tort côté référence, ne retrouve pas son nom côté travail et reste « différent ».
         renames = {}
         for row in load_table(options.renames):
-            if row.kind not in ("local", "parameter", "token"):
+            if row.kind not in ("parameter", "token"):
                 renames[row.old_short] = row.new_name.split("::")[-1]
         translate = nk_coff.make_translator(renames)
 
