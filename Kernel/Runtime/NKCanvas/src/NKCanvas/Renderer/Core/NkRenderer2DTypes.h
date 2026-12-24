@@ -10,23 +10,47 @@ namespace nkentseu {
 	namespace renderer {
 
 		// ── Color (RGBA, 0-255) ──────────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkColor2D = math::NkColor;
 
 		// ── 2D integer vector ────────────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkVec2i = math::NkVec2i;
 
 		// ── 2D float vector ──────────────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkVec2f = math::NkVec2f;
 
 		// ── Rectangles : noms canoniques domicilies dans NKMath, re-exportes ici ──
 		// (cf. NKMath/NkRectangle.h — ce sont des types purement math). NkRect2i et
 		// NkRect2f restent identiques a math::NkIntRect / NkFloatRect (meme NkRectT).
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkRect2i = math::NkRect2i; // int32  — clip, viewport, UI
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkRect2f = math::NkRect2f; // float32 — geometrie 2D
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkRect2u = math::NkRect2u; // uint32
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkRect2d = math::NkRect2d; // float64
 
 		// ── 2D transform (position, rotation in radians, scale, origin) ──────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkTransform2D {
 				NkVec2f position = {0.f, 0.f};
 				float32 rotation = 0.f; // radians
@@ -35,15 +59,26 @@ namespace nkentseu {
 
 				// Returns a 4x4 (column-major, but we store as float[16]) matrix
 				// compatible with standard OpenGL/Vulkan/DX uniform layouts.
+				/**
+				 * @brief À ÉCRIRE
+				 * @param out À ÉCRIRE
+				 */
 				void ToMatrix4(float32 out[16]) const;
 		};
 
 		// ── View (2D camera orthographic) ────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkView2D {
 				NkVec2f center = {0.f, 0.f};   // center of view in world coords
 				NkVec2f size = {800.f, 600.f}; // visible area
 				float32 rotation = 0.f;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param out À ÉCRIRE
+				 */
 				void ToProjectionMatrix(float32 out[16]) const;
 		};
 
@@ -58,6 +93,9 @@ namespace nkentseu {
 		// Les trois politiques d'ajustement travaillent par rapport a une TAILLE
 		// DE REFERENCE (design size) : la resolution pour laquelle le jeu est
 		// dessine. Sans elle, il n'y a rien a ajuster.
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkResizePolicy : uint8 {
 			/// Un pixel reste un pixel : la vue grandit avec la fenetre et l'on
 			/// VOIT PLUS DE MONDE. Aucune deformation, aucune bande.
@@ -94,7 +132,11 @@ namespace nkentseu {
 			NK_MANUAL,
 		};
 
-		/// Nom lisible d'une politique, pour les journaux et les rapports.
+		/**
+		 * @brief Nom lisible d'une politique, pour les journaux et les rapports.
+		 * @param p À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline const char *NkResizePolicyName(NkResizePolicy p) noexcept {
 			switch (p) {
 				case NkResizePolicy::NK_FOLLOW_WINDOW:
@@ -114,6 +156,9 @@ namespace nkentseu {
 		}
 
 		// ── Blending mode ────────────────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkBlendMode : uint8 {
 			NK_ALPHA,	 // standard alpha blending (premul src, 1-src_alpha dst)
 			NK_ADD,		 // additive (fire, glow effects)
@@ -135,6 +180,9 @@ namespace nkentseu {
 		// TRIANGLE_FAN. Pas de QUADS — les quads sont decomposes en 2 triangles
 		// par le batcher (compatible cross-API : Vulkan/DX/Metal n'ont pas de
 		// QUADS natif).
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkPrimitiveType : uint8 {
 			NK_POINTS = 0,
 			NK_LINES = 1,
@@ -145,6 +193,9 @@ namespace nkentseu {
 		};
 
 		// ── Vertex for 2D rendering ──────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkVertex2D {
 				float32 x, y;	  // position
 				float32 u, v;	  // texture coords
@@ -154,9 +205,15 @@ namespace nkentseu {
 		// Alias SFML-friendly : NkVertex (sans le « 2D ») pour les nouvelles APIs.
 		// NkVertex2D est conserve comme nom canonique du POD pour la compat des
 		// sous-systemes existants (NkIRenderer2D::DrawVertices, batchers, etc.).
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkVertex = NkVertex2D;
 
 		// ── Render stats (per frame) ─────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkRenderStats2D {
 				uint32 drawCalls = 0;
 				uint32 vertexCount = 0;

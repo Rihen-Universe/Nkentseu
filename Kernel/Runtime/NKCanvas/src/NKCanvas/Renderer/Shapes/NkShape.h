@@ -37,67 +37,124 @@ namespace nkentseu {
 		class NkRenderTarget;
 		class NkTexture;
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkShape : public NkTransformable, public NkDrawable {
 			public:
 				NkShape() noexcept = default;
 				~NkShape() noexcept override = default;
 
 				// ── Couleurs / contour ─────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param c À ÉCRIRE
+				 */
 				void SetFillColor(const NkColor2D &c) noexcept {
 					mFillColor = c;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkColor2D GetFillColor() const noexcept {
 					return mFillColor;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param c À ÉCRIRE
+				 */
 				void SetOutlineColor(const NkColor2D &c) noexcept {
 					mOutlineColor = c;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkColor2D GetOutlineColor() const noexcept {
 					return mOutlineColor;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 */
 				void SetOutlineThickness(float32 t) noexcept {
 					mOutlineThickness = t;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 GetOutlineThickness() const noexcept {
 					return mOutlineThickness;
 				}
 
 				// ── Texture ────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param tex À ÉCRIRE
+				 */
 				void SetTexture(const NkTexture *tex) noexcept {
 					mTexture = tex;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkTexture *GetTexture() const noexcept {
 					return mTexture;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param r À ÉCRIRE
+				 */
 				void SetTextureRect(const NkRect2f &r) noexcept {
 					mTextureRect = r;
 					mHasTextureRect = true;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkRect2f GetTextureRect() const noexcept {
 					return mTextureRect;
 				}
 
 				// ── Points (a override par les sous-classes) ───────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual uint32 GetPointCount() const = 0;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param index À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual NkVec2f GetPoint(uint32 index) const = 0;
 
-				/// Retourne l'UV (texture coord) du point i, dans l'espace
-				/// normalise [0..1]^2. Comportement par defaut :
-				///   - Si mTextureRect a ete defini par l'utilisateur, l'UV
-				///     est interpole entre les bornes du rect (en pixels
-				///     normalises 0..1 sur la texture).
-				///   - Sinon, l'UV est l'auto-mapping classique : point local
-				///     normalise sur la bounding box locale [0..1]^2.
-				/// Les sous-classes peuvent override pour des mappings custom
-				/// (ex. polaires, cylindriques, etc.).
+				/**
+				 * @brief Retourne l'UV (texture coord) du point i, dans l'espace
+				 * normalise [0..1]^2. Comportement par defaut :
+				 *   - Si mTextureRect a ete defini par l'utilisateur, l'UV
+				 *     est interpole entre les bornes du rect (en pixels
+				 *     normalises 0..1 sur la texture).
+				 *   - Sinon, l'UV est l'auto-mapping classique : point local
+				 *     normalise sur la bounding box locale [0..1]^2.
+				 * Les sous-classes peuvent override pour des mappings custom
+				 * (ex. polaires, cylindriques, etc.).
+				 * @param index À ÉCRIRE
+				 * @param localBounds À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual NkVec2f GetPointUV(uint32 index, const NkRect2f &localBounds) const noexcept {
 					const NkVec2f p = GetPoint(index);
 					if (mHasTextureRect) {
@@ -115,6 +172,10 @@ namespace nkentseu {
 				}
 
 				// ── Bounding box locale (avant transform) ──────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkRect2f GetLocalBounds() const noexcept {
 					const uint32 n = GetPointCount();
 					if (n == 0)
@@ -136,7 +197,10 @@ namespace nkentseu {
 					return NkRect2f(minX, minY, maxX - minX, maxY - minY);
 				}
 
-				/// Bounding box dans l'espace monde apres application du transform.
+				/**
+				 * @brief Bounding box dans l'espace monde apres application du transform.
+				 * @return À ÉCRIRE
+				 */
 				NkRect2f GetGlobalBounds() const noexcept {
 					return GetTransform().TransformRect(GetLocalBounds());
 				}

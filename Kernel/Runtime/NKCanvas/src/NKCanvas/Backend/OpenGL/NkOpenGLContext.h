@@ -11,6 +11,9 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	class NkOpenGLContext final : public NkIGraphicsContext {
 		public:
 			NkOpenGLContext() = default;
@@ -49,18 +52,35 @@ namespace nkentseu {
 
 			// Crée un contexte fils partageant les textures/buffers (asset loader thread)
 			// Caller prend ownership — nullptr si partage non supporté
+			/**
+			 * @brief À ÉCRIRE
+			 * @param window À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			NkOpenGLContext *CreateSharedContext(const NkWindow &window);
 
-			/// (03/12/2026, antialiasing-1) LA CAPTURE EN OPENGL : avant, NkRenderWindow::Capture rendait false sur
-			/// OpenGL, OpenGL ES et WebGL (la note « la capture du kit ne marche que sur DX11 »), et le lissage de ces
-			/// dorsaux ne se mesurait pas. `KeepLastFrame(true)` lit l'image JUSTE AVANT sa presentation
-			/// (glReadPixels sur le tampon arriere : apres l'echange, son contenu n'est plus defini), resolue si la
-			/// surface est multi-echantillonnee. Le cout (une synchronisation) n'est paye qu'apres la demande :
-			/// --capture, ou un banc. Meme contrat que NkMetalContext::KeepLastFrame.
+			/**
+			 * @brief (03/12/2026, antialiasing-1) LA CAPTURE EN OPENGL : avant, NkRenderWindow::Capture rendait false sur
+			 * OpenGL, OpenGL ES et WebGL (la note « la capture du kit ne marche que sur DX11 »), et le lissage de ces
+			 * dorsaux ne se mesurait pas. `KeepLastFrame(true)` lit l'image JUSTE AVANT sa presentation
+			 * (glReadPixels sur le tampon arriere : apres l'echange, son contenu n'est plus defini), resolue si la
+			 * surface est multi-echantillonnee. Le cout (une synchronisation) n'est paye qu'apres la demande :
+			 * --capture, ou un banc. Meme contrat que NkMetalContext::KeepLastFrame.
+			 * @param keep À ÉCRIRE
+			 */
 			void KeepLastFrame(bool keep);
-			/// L'image gardee, en RGBA8, rangee de HAUT en bas. Faux tant qu'aucune image n'a ete lue.
+			/**
+			 * @brief L'image gardee, en RGBA8, rangee de HAUT en bas. Faux tant qu'aucune image n'a ete lue.
+			 * @param rgba À ÉCRIRE
+			 * @param width À ÉCRIRE
+			 * @param height À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			bool ReadLastFrame(NkVector<uint8> &rgba, uint32 &width, uint32 &height) const;
-			/// Les echantillons du tampon par defaut, tels que le pilote les a donnes (GL_SAMPLES) : 0 ou 1 sans MSAA.
+			/**
+			 * @brief Les echantillons du tampon par defaut, tels que le pilote les a donnes (GL_SAMPLES) : 0 ou 1 sans MSAA.
+			 * @return À ÉCRIRE
+			 */
 			int32 EchantillonsObtenus() const noexcept {
 				return mEchantillonsObtenus;
 			}

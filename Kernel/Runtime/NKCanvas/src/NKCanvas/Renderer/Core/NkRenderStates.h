@@ -36,6 +36,9 @@ namespace nkentseu {
 		class NkTexture; // NKCanvas/Renderer/Resources/NkTexture.h
 		class NkShader;	 // pas encore implemente dans NKCanvas — placeholder
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkRenderStates {
 				NkTransform transform;
 				NkBlendMode blendMode = NkBlendMode::NK_ALPHA;
@@ -61,7 +64,10 @@ namespace nkentseu {
 				explicit NkRenderStates(const NkShader *sh) noexcept : shader(sh) {
 				}
 
-				/// Etat par defaut (factory accessible en const&).
+				/**
+				 * @brief Etat par defaut (factory accessible en const&).
+				 * @return À ÉCRIRE
+				 */
 				static const NkRenderStates &Default() noexcept {
 					static const NkRenderStates kDefault;
 					return kDefault;

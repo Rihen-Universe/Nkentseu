@@ -45,7 +45,9 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// Parametres d'une planche en grille reguliere.
+		/**
+		 * @brief Parametres d'une planche en grille reguliere.
+		 */
 		struct NkSheetGrid {
 				int32 colonnes = 1;
 				int32 lignes = 1;
@@ -55,41 +57,96 @@ namespace nkentseu {
 				float32 utileX = 0.f, utileY = 0.f, utileL = 1.f, utileH = 1.f;
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkSheetCell {
 				char nom[48] = {0};
 				math::NkRect2i rect;
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkSpriteSheet {
 			public:
-				/// Decoupe en grille. Rend le nombre de rectangles (colonnes x lignes), 0 si invalide.
+				/**
+				 * @brief Decoupe en grille. Rend le nombre de rectangles (colonnes x lignes), 0 si invalide.
+				 * @param largeurImage À ÉCRIRE
+				 * @param hauteurImage À ÉCRIRE
+				 * @param g À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				int32 BuildGrid(int32 largeurImage, int32 hauteurImage, const NkSheetGrid &g);
 
-				/// Detection sur fond uni (voir l'en-tete). `fond` : couleur du fond ;
-				/// `tolerance` : ecart par canal tolere ; `ecartMin` : lignes vides pour
-				/// separer deux dessins ; `tailleMin` : plus petite bande retenue.
+				/**
+				 * @brief Detection sur fond uni (voir l'en-tete). `fond` : couleur du fond ;
+				 * `tolerance` : ecart par canal tolere ; `ecartMin` : lignes vides pour
+				 * separer deux dessins ; `tailleMin` : plus petite bande retenue.
+				 * @param image À ÉCRIRE
+				 * @param fond À ÉCRIRE
+				 * @param tolerance À ÉCRIRE
+				 * @param ecartMin À ÉCRIRE
+				 * @param tailleMin À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				int32 BuildAuto(const NkImage &image, const math::NkColor &fond, int32 tolerance, int32 ecartMin = 3,
 								int32 tailleMin = 8);
 
-				/// Resserre chaque rectangle sur les pixels occupes (autres que le fond) qu'il
-				/// contient : retire les marges vides d'une zone utile trop genereuse.
-				/// Un rectangle sans aucun pixel occupe est laisse tel quel.
+				/**
+				 * @brief Resserre chaque rectangle sur les pixels occupes (autres que le fond) qu'il
+				 * contient : retire les marges vides d'une zone utile trop genereuse.
+				 * Un rectangle sans aucun pixel occupe est laisse tel quel.
+				 * @param image À ÉCRIRE
+				 * @param fond À ÉCRIRE
+				 * @param tolerance À ÉCRIRE
+				 */
 				void Tighten(const NkImage &image, const math::NkColor &fond, int32 tolerance);
 
-				/// (07/11, 1.5.8) EXTRAIT la sous-image `indice` de `image` : copie du rectangle, FOND retire (les pixels proches de `fond` ET reliés au bord par un
-				/// chemin de pixels de fond deviennent transparents ; les blancs INTERIEURS a l'icone restent opaques), puis recadrage serre sur le contenu (+1 pixel).
-				/// Faux si l'indice est hors planche, le rectangle trop petit (< 2 pixels) ou la sous-image entierement du fond. Vient de FoodHunt (SpriteSheet::Extract).
+				/**
+				 * @brief (07/11, 1.5.8) EXTRAIT la sous-image `indice` de `image` : copie du rectangle, FOND retire (les pixels proches de `fond` ET reliés au bord par un
+				 * chemin de pixels de fond deviennent transparents ; les blancs INTERIEURS a l'icone restent opaques), puis recadrage serre sur le contenu (+1 pixel).
+				 * Faux si l'indice est hors planche, le rectangle trop petit (< 2 pixels) ou la sous-image entierement du fond. Vient de FoodHunt (SpriteSheet::Extract).
+				 * @param image À ÉCRIRE
+				 * @param indice À ÉCRIRE
+				 * @param fond À ÉCRIRE
+				 * @param tolerance À ÉCRIRE
+				 * @param out À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool Extract(const NkImage &image, int32 indice, const math::NkColor &fond, int32 tolerance, NkImage &out) const;
 
-				/// Noms dans l'ordre de lecture : `noms[0]` pour le premier rectangle, etc.
+				/**
+				 * @brief Noms dans l'ordre de lecture : `noms[0]` pour le premier rectangle, etc.
+				 * @param noms À ÉCRIRE
+				 * @param n À ÉCRIRE
+				 */
 				void SetNames(const char *const *noms, int32 n);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param indice À ÉCRIRE
+				 * @param nom À ÉCRIRE
+				 */
 				void Rename(int32 indice, const char *nom);
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				int32 Count() const noexcept {
 					return static_cast<int32>(mCases.Size());
 				}
+				/**
+				 * @brief À ÉCRIRE
+				 * @param indice À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkSheetCell *Get(int32 indice) const noexcept;
-				/// Rectangle d'un nom, nullptr s'il n'existe pas.
+				/**
+				 * @brief Rectangle d'un nom, nullptr s'il n'existe pas.
+				 * @param nom À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const math::NkRect2i *Find(const char *nom) const noexcept;
 
 			private:

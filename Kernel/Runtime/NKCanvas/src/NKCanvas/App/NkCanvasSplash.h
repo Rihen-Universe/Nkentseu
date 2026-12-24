@@ -69,38 +69,47 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// L'ecran d'ouverture, commun a toutes les applications NkCanvasApp.
-		///
-		/// Emploi, et il tient en trois lignes :
-		/// ```
-		/// bool OnGuiInit() override { mSplash.PoserJeu("Ludo"); ... }
-		/// void OnTick(float32 dt) override { if (mSplash.Avancer(dt)) return; ... }
-		/// void OnDraw(NkGuiDrawList &dl) override {
-		///     if (!mSplash.Termine()) { mSplash.Dessiner(dl, titre, corps, petite, ecran); return; }
-		///     ...
-		/// }
-		/// bool OnPointer(const NkPointer &p) override {
-		///     if (!mSplash.Termine()) { if (p.phase == UP) mSplash.Sauter(); return true; }
-		///     ...
-		/// }
-		/// ```
+		/**
+		 * @brief L'ecran d'ouverture, commun a toutes les applications NkCanvasApp.
+		 *
+		 * Emploi, et il tient en trois lignes :
+		 * ```
+		 * bool OnGuiInit() override { mSplash.PoserJeu("Ludo"); ... }
+		 * void OnTick(float32 dt) override { if (mSplash.Avancer(dt)) return; ... }
+		 * void OnDraw(NkGuiDrawList &dl) override {
+		 *     if (!mSplash.Termine()) { mSplash.Dessiner(dl, titre, corps, petite, ecran); return; }
+		 *     ...
+		 * }
+		 * bool OnPointer(const NkPointer &p) override {
+		 *     if (!mSplash.Termine()) { if (p.phase == UP) mSplash.Sauter(); return true; }
+		 *     ...
+		 * }
+		 * ```
+		 */
 		class NkCanvasSplash {
 			public:
 				// ── Le SEUL reglage ──────────────────────────────────────────
-				/// Le nom du jeu, unique element qui differe d'une application a
-				/// l'autre.
-				///
-				/// ⚠️ La chaine n'est PAS copiee : elle doit survivre au splash.
-				/// Un litteral convient ; une NkString temporaire, non. Copier
-				/// obligerait a allouer dans un en-tete de dessin.
+				/**
+				 * @brief Le nom du jeu, unique element qui differe d'une application a
+				 * l'autre.
+				 *
+				 * ⚠️ La chaine n'est PAS copiee : elle doit survivre au splash.
+				 * Un litteral convient ; une NkString temporaire, non. Copier
+				 * obligerait a allouer dans un en-tete de dessin.
+				 * @param nomDuJeu À ÉCRIRE
+				 */
 				void PoserJeu(const char *nomDuJeu) noexcept {
 					mNom = (nomDuJeu != nullptr) ? nomDuJeu : "";
 					Reprendre();
 				}
 
 				// ── Deroulement ──────────────────────────────────────────────
-				/// Avance d'une trame. Rend `true` tant que l'ouverture tient
-				/// l'ecran — l'appelant s'arrete la.
+				/**
+				 * @brief Avance d'une trame. Rend `true` tant que l'ouverture tient
+				 * l'ecran — l'appelant s'arrete la.
+				 * @param deltaTime À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool Avancer(float32 deltaTime) noexcept {
 					if (mTermine) {
 						return false;
@@ -123,38 +132,57 @@ namespace nkentseu {
 					return true;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void Sauter() noexcept {
 					mTermine = true;
 					mVolet = kNbVolets;
 					mTemps = 0.f;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void Reprendre() noexcept {
 					mTermine = false;
 					mVolet = 0;
 					mTemps = 0.f;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool Termine() const noexcept {
 					return mTermine;
 				}
 
 				// ── Dessin ───────────────────────────────────────────────────
-				/// Peint le volet courant dans `ecran`.
-				///
-				/// Trois polices, parce que les trois tailles portent trois
-				/// niveaux de lecture. Elles peuvent etre identiques : on ne
-				/// suppose pas que l'appelant en a trois.
-				/// `logoTexId` est le symbole Rihen rasterise -- 0 si absent.
-				///
-				/// ⚠️ ZERO N'EST PAS UNE PANNE : le volet se dessine alors avec un
-				/// anneau trace en primitives. Un splash qui refuserait de
-				/// s'afficher parce qu'un decodage SVG a echoue transformerait un
-				/// defaut cosmetique en application morte.
-				/// `logoCompletTexId` est le LOGO COMPLET — le mot RIHEN dessine.
-				/// Zero n'est pas une panne non plus : le volet retombe alors sur
-				/// le symbole et le mot ecrit avec la police, c'est-a-dire sur ce
-				/// qui existait avant le 13 septembre 2026.
+				/**
+				 * @brief Peint le volet courant dans `ecran`.
+				 *
+				 * Trois polices, parce que les trois tailles portent trois
+				 * niveaux de lecture. Elles peuvent etre identiques : on ne
+				 * suppose pas que l'appelant en a trois.
+				 * `logoTexId` est le symbole Rihen rasterise -- 0 si absent.
+				 *
+				 * ⚠️ ZERO N'EST PAS UNE PANNE : le volet se dessine alors avec un
+				 * anneau trace en primitives. Un splash qui refuserait de
+				 * s'afficher parce qu'un decodage SVG a echoue transformerait un
+				 * defaut cosmetique en application morte.
+				 * `logoCompletTexId` est le LOGO COMPLET — le mot RIHEN dessine.
+				 * Zero n'est pas une panne non plus : le volet retombe alors sur
+				 * le symbole et le mot ecrit avec la police, c'est-a-dire sur ce
+				 * qui existait avant le 13 septembre 2026.
+				 * @param dl À ÉCRIRE
+				 * @param titre À ÉCRIRE
+				 * @param corps À ÉCRIRE
+				 * @param petite À ÉCRIRE
+				 * @param ecran À ÉCRIRE
+				 * @param logoTexId À ÉCRIRE
+				 * @param logoCompletTexId À ÉCRIRE
+				 */
 				void Dessiner(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *titre, nkgui::NkGuiFont *corps,
 							  nkgui::NkGuiFont *petite, const nkgui::NkRect &ecran,
 							  uint32 logoTexId = 0u, uint32 logoCompletTexId = 0u) const noexcept {

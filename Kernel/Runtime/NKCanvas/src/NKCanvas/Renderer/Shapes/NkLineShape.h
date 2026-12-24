@@ -27,6 +27,9 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkLineShape : public NkShape {
 			public:
 				NkLineShape() noexcept = default;
@@ -36,35 +39,64 @@ namespace nkentseu {
 					Recompute();
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param a À ÉCRIRE
+				 */
 				void SetA(NkVec2f a) noexcept {
 					mA = a;
 					Recompute();
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param b À ÉCRIRE
+				 */
 				void SetB(NkVec2f b) noexcept {
 					mB = b;
 					Recompute();
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param a À ÉCRIRE
+				 * @param b À ÉCRIRE
+				 */
 				void SetEndpoints(NkVec2f a, NkVec2f b) noexcept {
 					mA = a;
 					mB = b;
 					Recompute();
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 */
 				void SetThickness(float32 t) noexcept {
 					mThickness = t;
 					Recompute();
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVec2f GetA() const noexcept {
 					return mA;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVec2f GetB() const noexcept {
 					return mB;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 GetThickness() const noexcept {
 					return mThickness;
 				}

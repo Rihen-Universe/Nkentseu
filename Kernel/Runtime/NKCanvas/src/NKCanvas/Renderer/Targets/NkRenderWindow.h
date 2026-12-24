@@ -46,6 +46,9 @@ namespace nkentseu {
 
 		class NkIRenderer2D;
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkRenderWindow : public NkRenderTarget {
 			public:
 				/// Cree contexte + renderer pour la NkWindow donnee, avec la
@@ -69,7 +72,10 @@ namespace nkentseu {
 				NkRenderWindow &operator=(const NkRenderWindow &) = delete;
 
 				// ── Validite ───────────────────────────────────────────────────
-				/// Retourne true si le contexte + renderer ont ete cree avec succes.
+				/**
+				 * @brief Retourne true si le contexte + renderer ont ete cree avec succes.
+				 * @return À ÉCRIRE
+				 */
 				bool IsValid() const noexcept;
 
 				// ── NkRenderTarget : implementations virtuelles ────────────────
@@ -124,30 +130,53 @@ namespace nkentseu {
 				/// A appeler apres Display(). Cf. NkRenderWindowCapture.cpp.
 				bool Capture(const char *path) const override;
 
-				/// A appeler AVANT l'image a capturer (au moins une image avant) : les
-				/// dorsaux qui ne gardent pas l'image presentee s'y preparent (Metal :
-				/// copie CPU de chaque image presentee a partir de la). Sans effet
-				/// ailleurs. NkCanvasApp --capture et NK_CAPTURE_IMAGE l'appellent.
-				/// (21/12/2026) `garder` faux : on cesse de garder les images (la copie coute a chaque image).
+				/**
+				 * @brief A appeler AVANT l'image a capturer (au moins une image avant) : les
+				 * dorsaux qui ne gardent pas l'image presentee s'y preparent (Metal :
+				 * copie CPU de chaque image presentee a partir de la). Sans effet
+				 * ailleurs. NkCanvasApp --capture et NK_CAPTURE_IMAGE l'appellent.
+				 * (21/12/2026) `garder` faux : on cesse de garder les images (la copie coute a chaque image).
+				 * @param garder À ÉCRIRE
+				 */
 				void PrepareCapture(bool garder = true);
 
-				/// Capture le backbuffer présenté DANS `out` (RGBA32, en mémoire) au lieu d'un fichier —
-				/// pour enregistrer une vidéo du rendu (cf. NKMedia NkVideoRecorder). DX11 pour l'instant.
+				/**
+				 * @brief Capture le backbuffer présenté DANS `out` (RGBA32, en mémoire) au lieu d'un fichier —
+				 * pour enregistrer une vidéo du rendu (cf. NKMedia NkVideoRecorder). DX11 pour l'instant.
+				 * @param out À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool CaptureToImage(NkImage &out) const;
 
 				// ── Acces avance ───────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkIGraphicsContext *GetContext() noexcept {
 					return mContext;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkIGraphicsContext *GetContext() const noexcept {
 					return mContext;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkWindow &GetWindow() noexcept {
 					return *mWindow;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkWindow &GetWindow() const noexcept {
 					return *mWindow;
 				}
@@ -163,19 +192,30 @@ namespace nkentseu {
 				// session 20260529 : NkWindowDpiEvent et NkWindowResizeEvent
 				// doivent appeler la meme routine.
 
-				/// A appeler depuis le handler NkWindowResizeEvent.
-				/// width/height en pixels PHYSIQUES (post-DPI).
+				/**
+				 * @brief A appeler depuis le handler NkWindowResizeEvent.
+				 * width/height en pixels PHYSIQUES (post-DPI).
+				 * @param width À ÉCRIRE
+				 * @param height À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool OnResize(uint32 width, uint32 height) noexcept;
 
-				/// A appeler depuis le handler NkWindowDpiEvent. Recalcule la
-				/// taille physique courante via NkWindow::GetSize() et delegue
-				/// a OnResize. (Le NkWindow a deja absorbe le DPI change a ce
-				/// stade : sa GetSize() retourne la nouvelle taille pixel.)
+				/**
+				 * @brief A appeler depuis le handler NkWindowDpiEvent. Recalcule la
+				 * taille physique courante via NkWindow::GetSize() et delegue
+				 * a OnResize. (Le NkWindow a deja absorbe le DPI change a ce
+				 * stade : sa GetSize() retourne la nouvelle taille pixel.)
+				 * @return À ÉCRIRE
+				 */
 				bool OnDpiChange() noexcept;
 
-				/// À appeler au retour d'arrière-plan (Android : NkWindowShownEvent).
-				/// Recrée la surface de présentation depuis le native window courant
-				/// (sinon écran noir après un passage en arrière-plan).
+				/**
+				 * @brief À appeler au retour d'arrière-plan (Android : NkWindowShownEvent).
+				 * Recrée la surface de présentation depuis le native window courant
+				 * (sinon écran noir après un passage en arrière-plan).
+				 * @return À ÉCRIRE
+				 */
 				bool RecreateSurface() noexcept;
 
 			private:

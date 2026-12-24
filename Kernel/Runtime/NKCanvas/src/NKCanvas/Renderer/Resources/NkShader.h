@@ -97,13 +97,18 @@ namespace nkentseu {
 		class NkTexture;
 		class NkTransform;
 
-		/// Etage de shader (vertex / fragment). Pas de geometry/compute pour
-		/// l'instant (NKCanvas vise le 2D, NKRHI fournit le pipeline complet).
+		/**
+		 * @brief Etage de shader (vertex / fragment). Pas de geometry/compute pour
+		 * l'instant (NKCanvas vise le 2D, NKRHI fournit le pipeline complet).
+		 */
 		enum class NkShaderStage : uint8 {
 			NK_VERTEX = 0,
 			NK_FRAGMENT = 1,
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkShader {
 			public:
 				NkShader() noexcept = default;
@@ -118,41 +123,124 @@ namespace nkentseu {
 
 				// Movable.
 				NkShader(NkShader &&o) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param o À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkShader &operator=(NkShader &&o) noexcept;
 
 				// ── Sources par langage (set au moins une avant Compile) ────────
-				/// GLSL pour OpenGL/GLES. Donner les deux sources (vert + frag).
+				/**
+				 * @brief GLSL pour OpenGL/GLES. Donner les deux sources (vert + frag).
+				 * @param vertexSrc À ÉCRIRE
+				 * @param fragmentSrc À ÉCRIRE
+				 */
 				void SetSourceGLSL(const char *vertexSrc, const char *fragmentSrc);
-				/// HLSL pour DX11/DX12 (sm5 / sm5_1).
+				/**
+				 * @brief HLSL pour DX11/DX12 (sm5 / sm5_1).
+				 * @param vertexSrc À ÉCRIRE
+				 * @param fragmentSrc À ÉCRIRE
+				 */
 				void SetSourceHLSL(const char *vertexSrc, const char *fragmentSrc);
-				/// MSL pour Metal (macOS/iOS).
+				/**
+				 * @brief MSL pour Metal (macOS/iOS).
+				 * @param vertexSrc À ÉCRIRE
+				 * @param fragmentSrc À ÉCRIRE
+				 */
 				void SetSourceMSL(const char *vertexSrc, const char *fragmentSrc);
-				/// SPIR-V binaire pre-compile pour Vulkan (uint32_t words).
+				/**
+				 * @brief SPIR-V binaire pre-compile pour Vulkan (uint32_t words).
+				 * @param vertexCode À ÉCRIRE
+				 * @param vertexWords À ÉCRIRE
+				 * @param fragmentCode À ÉCRIRE
+				 * @param fragmentWords À ÉCRIRE
+				 */
 				void SetSourceSPIRV(const uint32 *vertexCode, usize vertexWords, const uint32 *fragmentCode,
 									usize fragmentWords);
 
-				/// Compile + link via le dispatch backend du renderer fourni.
-				/// Le renderer doit avoir appele NkShaderSetBackend() a son Init.
+				/**
+				 * @brief Compile + link via le dispatch backend du renderer fourni.
+				 * Le renderer doit avoir appele NkShaderSetBackend() a son Init.
+				 * @param renderer À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool Compile(NkIRenderer2D &renderer);
 
-				/// Libere le programme GPU (idempotent).
+				/**
+				 * @brief Libere le programme GPU (idempotent).
+				 */
 				void Destroy();
 
 				// ── Uniformes (set apres Compile, avant Draw) ──────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param v À ÉCRIRE
+				 */
 				void SetFloat(const char *name, float32 v);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param v À ÉCRIRE
+				 */
 				void SetVec2(const char *name, NkVec2f v);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param x À ÉCRIRE
+				 * @param y À ÉCRIRE
+				 * @param z À ÉCRIRE
+				 */
 				void SetVec3(const char *name, float32 x, float32 y, float32 z);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param x À ÉCRIRE
+				 * @param y À ÉCRIRE
+				 * @param z À ÉCRIRE
+				 * @param w À ÉCRIRE
+				 */
 				void SetVec4(const char *name, float32 x, float32 y, float32 z, float32 w);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param c À ÉCRIRE
+				 */
 				void SetColor(const char *name, const NkColor2D &c); // RGBA normalise [0..1]
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 */
 				void SetMat4(const char *name, const NkTransform &t);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param mat16 À ÉCRIRE
+				 */
 				void SetMat4(const char *name, const float32 *mat16); // raw 16 floats column-major
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param tex À ÉCRIRE
+				 * @param slot À ÉCRIRE
+				 */
 				void SetTexture(const char *name, const NkTexture *tex, uint32 slot = 0);
 
 				// ── Etat ────────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsValid() const noexcept {
 					return mGPUId != 0;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				uint32 GetGPUId() const noexcept {
 					return mGPUId;
 				}

@@ -44,67 +44,114 @@ namespace nkentseu {
 				}
 
 				// ── Type de primitive ───────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param type À ÉCRIRE
+				 */
 				void SetPrimitiveType(NkPrimitiveType type) noexcept {
 					mPrimitive = type;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkPrimitiveType GetPrimitiveType() const noexcept {
 					return mPrimitive;
 				}
 
 				// ── Taille / capacite ───────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				uint32 GetVertexCount() const noexcept {
 					return static_cast<uint32>(mVertices.Size());
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsEmpty() const noexcept {
 					return mVertices.Size() == 0;
 				}
 
-				/// Vide tous les vertices (conserve la capacite et le primitive type).
+				/**
+				 * @brief Vide tous les vertices (conserve la capacite et le primitive type).
+				 */
 				void Clear() noexcept {
 					mVertices.Clear();
 				}
 
-				/// Redimensionne le tableau a `count` vertices. Les nouveaux
-				/// elements sont laisses non initialises (NkVertex est un POD).
+				/**
+				 * @brief Redimensionne le tableau a `count` vertices. Les nouveaux
+				 * elements sont laisses non initialises (NkVertex est un POD).
+				 * @param count À ÉCRIRE
+				 */
 				void Resize(uint32 count) {
 					mVertices.Resize(count);
 				}
 
-				/// Reserve de la capacite sans changer la taille (pour eviter les
-				/// re-allocations sur un Append() en boucle).
+				/**
+				 * @brief Reserve de la capacite sans changer la taille (pour eviter les
+				 * re-allocations sur un Append() en boucle).
+				 * @param capacity À ÉCRIRE
+				 */
 				void Reserve(uint32 capacity) {
 					mVertices.Reserve(capacity);
 				}
 
-				/// Ajoute un vertex en fin (O(amorti) constant).
+				/**
+				 * @brief Ajoute un vertex en fin (O(amorti) constant).
+				 * @param v À ÉCRIRE
+				 */
 				void Append(const NkVertex &v) {
 					mVertices.PushBack(v);
 				}
 
 				// ── Acces ───────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param index À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVertex &operator[](uint32 index) noexcept {
 					return mVertices[index];
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param index À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkVertex &operator[](uint32 index) const noexcept {
 					return mVertices[index];
 				}
 
-				/// Pointeur sur le buffer contigu (pour upload backend).
+				/**
+				 * @brief Pointeur sur le buffer contigu (pour upload backend).
+				 * @return À ÉCRIRE
+				 */
 				NkVertex *Data() noexcept {
 					return mVertices.Data();
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkVertex *Data() const noexcept {
 					return mVertices.Data();
 				}
 
 				// ── Bounding box ────────────────────────────────────────────────
 
-				/// Calcule l'AABB englobante des positions de tous les vertices.
-				/// Retourne un rectangle vide (0,0,0,0) si le tableau est vide.
+				/**
+				 * @brief Calcule l'AABB englobante des positions de tous les vertices.
+				 * Retourne un rectangle vide (0,0,0,0) si le tableau est vide.
+				 * @return À ÉCRIRE
+				 */
 				NkRect2f GetBounds() const noexcept {
 					const uint32 n = GetVertexCount();
 					if (n == 0)

@@ -44,6 +44,9 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkTransform {
 			public:
 				// ── Construction ────────────────────────────────────────────────
@@ -65,32 +68,49 @@ namespace nkentseu {
 					mMatrix.data[13] = a12;
 				}
 
-				/// Singleton identite (equivalent sf::Transform::Identity).
+				/**
+				 * @brief Singleton identite (equivalent sf::Transform::Identity).
+				 * @return À ÉCRIRE
+				 */
 				static const NkTransform &Identity() noexcept {
 					static const NkTransform kId;
 					return kId;
 				}
 
 				// ── Accesseurs ──────────────────────────────────────────────────
-				/// Pointeur vers les 16 floats column-major (pour upload GPU).
+				/**
+				 * @brief Pointeur vers les 16 floats column-major (pour upload GPU).
+				 * @return À ÉCRIRE
+				 */
 				const float32 *GetMatrix() const noexcept {
 					return mMatrix.data;
 				}
 
-				/// Acces direct a la math::NkMat4f sous-jacente (interop NKRenderer/NKCamera).
+				/**
+				 * @brief Acces direct a la math::NkMat4f sous-jacente (interop NKRenderer/NKCamera).
+				 * @return À ÉCRIRE
+				 */
 				const math::NkMat4f &GetMatrix4() const noexcept {
 					return mMatrix;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				math::NkMat4f &GetMatrix4() noexcept {
 					return mMatrix;
 				}
 
 				// ── Operations 2D affines (mutent *this, retournent *this) ──────
 
-				/// Combine cette transformation avec `other` (this = this * other).
-				/// L'ordre d'application apres combine : `other` PUIS `this`.
-				/// 12 mul / 8 add (specialise 2D, vs 64 mul / 48 add pour Mat4 generale).
+				/**
+				 * @brief Combine cette transformation avec `other` (this = this * other).
+				 * L'ordre d'application apres combine : `other` PUIS `this`.
+				 * 12 mul / 8 add (specialise 2D, vs 64 mul / 48 add pour Mat4 generale).
+				 * @param other À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkTransform &Combine(const NkTransform &other) noexcept {
 					const float32 *a = mMatrix.data;
 					const float32 *b = other.mMatrix.data;
@@ -110,14 +130,22 @@ namespace nkentseu {
 					return *this;
 				}
 
-				/// Translation par `offset`.
+				/**
+				 * @brief Translation par `offset`.
+				 * @param offset À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkTransform &Translate(NkVec2f offset) noexcept {
 					mMatrix.data[12] += mMatrix.data[0] * offset.x + mMatrix.data[4] * offset.y;
 					mMatrix.data[13] += mMatrix.data[1] * offset.x + mMatrix.data[5] * offset.y;
 					return *this;
 				}
 
-				/// Rotation d'`angleRadians` autour de l'origine (0, 0).
+				/**
+				 * @brief Rotation d'`angleRadians` autour de l'origine (0, 0).
+				 * @param angleRadians À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkTransform &Rotate(float32 angleRadians) noexcept {
 					const float32 c = math::NkCos(angleRadians);
 					const float32 s = math::NkSin(angleRadians);
@@ -132,12 +160,21 @@ namespace nkentseu {
 					return *this;
 				}
 
-				/// Rotation d'`angleRadians` autour du point `center`.
+				/**
+				 * @brief Rotation d'`angleRadians` autour du point `center`.
+				 * @param angleRadians À ÉCRIRE
+				 * @param center À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkTransform &Rotate(float32 angleRadians, NkVec2f center) noexcept {
 					return Translate(center).Rotate(angleRadians).Translate({-center.x, -center.y});
 				}
 
-				/// Scale par `factors` autour de l'origine (0, 0).
+				/**
+				 * @brief Scale par `factors` autour de l'origine (0, 0).
+				 * @param factors À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkTransform &Scale(NkVec2f factors) noexcept {
 					mMatrix.data[0] *= factors.x;
 					mMatrix.data[4] *= factors.y;
@@ -146,21 +183,34 @@ namespace nkentseu {
 					return *this;
 				}
 
-				/// Scale par `factors` autour du point `center`.
+				/**
+				 * @brief Scale par `factors` autour du point `center`.
+				 * @param factors À ÉCRIRE
+				 * @param center À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkTransform &Scale(NkVec2f factors, NkVec2f center) noexcept {
 					return Translate(center).Scale(factors).Translate({-center.x, -center.y});
 				}
 
 				// ── Application de la transformation ────────────────────────────
 
-				/// Transforme un point 2D : retourne T * (point, 1).
+				/**
+				 * @brief Transforme un point 2D : retourne T * (point, 1).
+				 * @param point À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVec2f TransformPoint(NkVec2f point) const noexcept {
 					return NkVec2f(mMatrix.data[0] * point.x + mMatrix.data[4] * point.y + mMatrix.data[12],
 								   mMatrix.data[1] * point.x + mMatrix.data[5] * point.y + mMatrix.data[13]);
 				}
 
-				/// Transforme une AABB. Calcule la AABB englobante de la AABB
-				/// d'entree transformee (peut etre plus grande si rotation/skew).
+				/**
+				 * @brief Transforme une AABB. Calcule la AABB englobante de la AABB
+				 * d'entree transformee (peut etre plus grande si rotation/skew).
+				 * @param rect À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkRect2f TransformRect(const NkRect2f &rect) const noexcept {
 					const NkVec2f corners[4] = {TransformPoint({rect.left, rect.top}),
 												TransformPoint({rect.left + rect.width, rect.top}),
@@ -183,8 +233,11 @@ namespace nkentseu {
 
 				// ── Inverse ─────────────────────────────────────────────────────
 
-				/// Retourne la matrice inverse (transformation reciproque).
-				/// Specialisee 2D affine. Retourne l'identite si determinant nul.
+				/**
+				 * @brief Retourne la matrice inverse (transformation reciproque).
+				 * Specialisee 2D affine. Retourne l'identite si determinant nul.
+				 * @return À ÉCRIRE
+				 */
 				NkTransform GetInverse() const noexcept {
 					const float32 a = mMatrix.data[0], b = mMatrix.data[4];
 					const float32 c = mMatrix.data[1], d = mMatrix.data[5];
@@ -199,24 +252,40 @@ namespace nkentseu {
 
 				// ── Operateurs ──────────────────────────────────────────────────
 
-				/// Multiplication (composition) : retourne *this * other.
+				/**
+				 * @brief Multiplication (composition) : retourne *this * other.
+				 * @param other À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkTransform operator*(const NkTransform &other) const noexcept {
 					NkTransform r(*this);
 					r.Combine(other);
 					return r;
 				}
 
-				/// Composition en place : *this = *this * other.
+				/**
+				 * @brief Composition en place : *this = *this * other.
+				 * @param other À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkTransform &operator*=(const NkTransform &other) noexcept {
 					return Combine(other);
 				}
 
-				/// Transforme un point (raccourci).
+				/**
+				 * @brief Transforme un point (raccourci).
+				 * @param point À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVec2f operator*(NkVec2f point) const noexcept {
 					return TransformPoint(point);
 				}
 
-				/// Egalite stricte composante par composante.
+				/**
+				 * @brief Egalite stricte composante par composante.
+				 * @param other À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool operator==(const NkTransform &other) const noexcept {
 					for (int32 i = 0; i < 16; ++i)
 						if (mMatrix.data[i] != other.mMatrix.data[i])
@@ -224,6 +293,11 @@ namespace nkentseu {
 					return true;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param other À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool operator!=(const NkTransform &other) const noexcept {
 					return !(*this == other);
 				}

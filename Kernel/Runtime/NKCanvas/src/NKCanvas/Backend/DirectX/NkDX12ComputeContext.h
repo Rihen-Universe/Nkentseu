@@ -13,12 +13,24 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	class NkDX12ComputeContext final : public NkIComputeContext {
 		public:
 			NkDX12ComputeContext() = default;
 			~NkDX12ComputeContext() override;
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @param desc À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			bool Init(const NkContextDesc &desc);
+			/**
+			 * @brief À ÉCRIRE
+			 * @param gfx À ÉCRIRE
+			 */
 			void InitFromGraphicsContext(NkIGraphicsContext *gfx);
 
 			bool IsValid() const override;

@@ -33,6 +33,9 @@ namespace nkentseu {
 	// =========================================================================
 	// DX11
 	// =========================================================================
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkDX11ContextData {
 			ComPtr<ID3D11Device1> device;
 			ComPtr<ID3D11DeviceContext1> context;
@@ -59,6 +62,9 @@ namespace nkentseu {
 	// =========================================================================
 	// DX12
 	// =========================================================================
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkDX12ContextData {
 			ComPtr<IDXGIFactory6> factory;
 			ComPtr<IDXGIAdapter4> adapter;

@@ -4,6 +4,9 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkContextInfo {
 			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_NONE;
 			const char *renderer = "";

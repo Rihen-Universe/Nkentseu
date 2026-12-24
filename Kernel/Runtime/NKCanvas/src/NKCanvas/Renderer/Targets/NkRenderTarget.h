@@ -51,33 +51,63 @@ namespace nkentseu {
 
 				// ── Frame lifecycle ────────────────────────────────────────────
 
-				/// Vide le framebuffer avec la couleur indiquee.
+				/**
+				 * @brief Vide le framebuffer avec la couleur indiquee.
+				 * @param color À ÉCRIRE
+				 */
 				virtual void Clear(const NkColor2D &color = NkColor2D::Black) = 0;
 
-				/// Presente le rendu (swap buffers pour RenderWindow, finalise
-				/// pour RenderTexture). A appeler en fin de frame.
+				/**
+				 * @brief Presente le rendu (swap buffers pour RenderWindow, finalise
+				 * pour RenderTexture). A appeler en fin de frame.
+				 */
 				virtual void Display() = 0;
 
 				// ── Camera (view) ──────────────────────────────────────────────
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param view À ÉCRIRE
+				 */
 				virtual void SetView(const NkView2D &view) = 0;
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual NkView2D GetView() const = 0;
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual NkView2D GetDefaultView() const = 0;
 
-				/// Revient a la vue par defaut et reprend le suivi automatique du
-				/// redimensionnement, que SetView avait suspendu.
+				/**
+				 * @brief Revient a la vue par defaut et reprend le suivi automatique du
+				 * redimensionnement, que SetView avait suspendu.
+				 */
 				virtual void ResetView() {
 					SetView(GetDefaultView());
 				}
 
-				/// Vrai si une vue a ete posee par SetView depuis le dernier ResetView.
+				/**
+				 * @brief Vrai si une vue a ete posee par SetView depuis le dernier ResetView.
+				 * @return À ÉCRIRE
+				 */
 				virtual bool IsViewCustom() const {
 					return false;
 				}
 
 				// ── Viewport (sous-region pixel ou est rendu le view) ──────────
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param viewport À ÉCRIRE
+				 */
 				virtual void SetViewport(NkRect2i viewport) = 0;
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual NkRect2i GetViewport() const = 0;
 
 				// ── Politique de redimensionnement ─────────────────────────────
@@ -87,68 +117,131 @@ namespace nkentseu {
 				//
 				// designSize est la resolution de reference des ajustements ; a zero,
 				// on reprend la taille de la vue courante.
+				/**
+				 * @brief À ÉCRIRE
+				 * @param policy À ÉCRIRE
+				 * @param designSize À ÉCRIRE
+				 */
 				virtual void SetResizePolicy(NkResizePolicy policy, NkVec2f designSize = NkVec2f{0.f, 0.f}) {
 					(void)policy;
 					(void)designSize;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual NkResizePolicy GetResizePolicy() const {
 					return NkResizePolicy::NK_FOLLOW_WINDOW;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual NkVec2f GetDesignSize() const {
 					return NkVec2f{0.f, 0.f};
 				}
 
 				// ── Dimensions du target en pixels ─────────────────────────────
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual math::NkVec2u GetSize() const = 0;
 
 				// ── API Draw — nouvelle interface NkDrawable ───────────────────
 
-				/// Dessine un NkDrawable avec un etat compose donne. Le drawable
-				/// est responsable de l'appel a target.Draw(vertices, …).
+				/**
+				 * @brief Dessine un NkDrawable avec un etat compose donne. Le drawable
+				 * est responsable de l'appel a target.Draw(vertices, …).
+				 * @param drawable À ÉCRIRE
+				 * @param states À ÉCRIRE
+				 */
 				void Draw(const NkDrawable &drawable, const NkRenderStates &states = NkRenderStates::Default()) {
 					drawable.Draw(*this, states);
 				}
 
-				/// Dessine un NkVertexArray (raccourci : delegue au submit raw vertices).
+				/**
+				 * @brief Dessine un NkVertexArray (raccourci : delegue au submit raw vertices).
+				 * @param va À ÉCRIRE
+				 * @param states À ÉCRIRE
+				 */
 				void Draw(const NkVertexArray &va, const NkRenderStates &states = NkRenderStates::Default());
 
-				/// Submit raw : envoie un tableau de vertices au backend, en
-				/// appliquant le primitive + l'etat indique. C'est le point
-				/// d'entree bas niveau qu'utilisent NkDrawable::Draw().
+				/**
+				 * @brief Submit raw : envoie un tableau de vertices au backend, en
+				 * appliquant le primitive + l'etat indique. C'est le point
+				 * d'entree bas niveau qu'utilisent NkDrawable::Draw().
+				 * @param vertices À ÉCRIRE
+				 * @param count À ÉCRIRE
+				 * @param primitive À ÉCRIRE
+				 * @param states À ÉCRIRE
+				 */
 				virtual void Draw(const NkVertex *vertices, uint32 count, NkPrimitiveType primitive,
 								  const NkRenderStates &states = NkRenderStates::Default()) = 0;
 
 				// ── API Draw — compat ancienne interface NkIDrawable2D ─────────
 
-				/// Compat : un drawable ancien style (NkIDrawable2D::Draw(NkIRenderer2D&)).
-				/// Delegue au renderer interne. Sera retire quand NkSprite/NkText
-				/// auront migre vers NkDrawable (etape A.8).
+				/**
+				 * @brief Compat : un drawable ancien style (NkIDrawable2D::Draw(NkIRenderer2D&)).
+				 * Delegue au renderer interne. Sera retire quand NkSprite/NkText
+				 * auront migre vers NkDrawable (etape A.8).
+				 * @param drawable À ÉCRIRE
+				 */
 				void Draw(const NkIDrawable2D &drawable);
 
 				// ── Mapping pixel <-> coords monde ─────────────────────────────
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param pixel À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual NkVec2f MapPixelToCoords(NkVec2i pixel) const = 0;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param point À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual NkVec2i MapCoordsToPixel(NkVec2f point) const = 0;
 
 				// ── Acces au renderer bas niveau (avance / interop backends) ───
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual NkIRenderer2D *GetRenderer() noexcept = 0;
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual const NkIRenderer2D *GetRenderer() const noexcept = 0;
 
-				/// Acces a la facade user-facing NkRenderer2D (api SFML-friendly,
-				/// inclut Draw(NkDrawable&) avec dispatch correct vers *this).
+				/**
+				 * @brief Acces a la facade user-facing NkRenderer2D (api SFML-friendly,
+				 * inclut Draw(NkDrawable&) avec dispatch correct vers *this).
+				 * @return À ÉCRIRE
+				 */
 				virtual NkRenderer2D &GetRenderer2D() noexcept = 0;
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual const NkRenderer2D &GetRenderer2D() const noexcept = 0;
 
 				// ── Capture d'ecran (readback GPU -> fichier image) ─────────────
-				/// Lit le contenu rendu de la cible et l'enregistre dans `path`. Le
-				/// format est deduit de l'extension (.png/.jpg/.bmp/.tga/... via
-				/// NkImage). A appeler APRES Display() (la frame doit etre presentee).
-				/// Defaut : non supporte (false) ; surcharge par cible/backend.
-				/// Sert au debug par capture et a l'export d'image cote utilisateur.
+				/**
+				 * @brief Lit le contenu rendu de la cible et l'enregistre dans `path`. Le
+				 * format est deduit de l'extension (.png/.jpg/.bmp/.tga/... via
+				 * NkImage). A appeler APRES Display() (la frame doit etre presentee).
+				 * Defaut : non supporte (false) ; surcharge par cible/backend.
+				 * Sert au debug par capture et a l'export d'image cote utilisateur.
+				 * @param path À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				virtual bool Capture(const char *path) const {
 					return false;
 				}

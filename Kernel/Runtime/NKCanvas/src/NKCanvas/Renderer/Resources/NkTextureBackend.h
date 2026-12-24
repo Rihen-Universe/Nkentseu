@@ -36,9 +36,18 @@ namespace nkentseu {
 	namespace renderer {
 
 		// Forward decl des enums (definis dans NkTexture.h).
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkTextureFilter : uint8;
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkTextureWrap : uint8;
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkTextureBackend {
 				uint32 (*Create)(uint32 w, uint32 h, const uint8 *rgba) = nullptr;
 				void (*Update)(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba) = nullptr;
@@ -55,11 +64,14 @@ namespace nkentseu {
 				bool CPUSampling = false;
 		};
 
-		/// Enregistre la table de dispatch active. Appele par chaque backend
-		/// a la fin de son Initialize() ; remplace les callbacks precedents.
-		/// Un Initialize successif ecrase. Apres Shutdown, idealement on
-		/// re-appelle avec une table vide (callbacks null) ; les Destroy
-		/// ulterieurs sont alors no-op (protection dans NkTexture::Destroy).
+		/**
+		 * @brief Enregistre la table de dispatch active. Appele par chaque backend
+		 * a la fin de son Initialize() ; remplace les callbacks precedents.
+		 * Un Initialize successif ecrase. Apres Shutdown, idealement on
+		 * re-appelle avec une table vide (callbacks null) ; les Destroy
+		 * ulterieurs sont alors no-op (protection dans NkTexture::Destroy).
+		 * @param backend À ÉCRIRE
+		 */
 		void NkTextureSetBackend(const NkTextureBackend &backend);
 
 	} // namespace renderer

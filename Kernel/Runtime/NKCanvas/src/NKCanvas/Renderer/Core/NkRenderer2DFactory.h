@@ -24,8 +24,14 @@ namespace nkentseu {
 
 	namespace renderer {
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkGraphicsApi = graphics::NkGraphicsApi;
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkRenderer2DFactory {
 			public:
 				// Creates and initializes a 2D renderer backed by the given graphics context.
@@ -33,17 +39,36 @@ namespace nkentseu {
 				// Caller owns the returned pointer : le liberer via Destroy() (jamais `delete`)
 				// ou le confier a un NkUniquePtr.
 				// Returns nullptr if the API is not supported or initialization fails.
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static NkIRenderer2D *Create(NkIGraphicsContext *ctx);
 
 				// Detruit un renderer cree par Create() : Shutdown() + liberation via
 				// l'allocateur NKMemory (symetrique de Create). No-op si nullptr.
 				// IMPORTANT : ne JAMAIS faire `delete` sur le pointeur (alloue par NKMemory).
+				/**
+				 * @brief À ÉCRIRE
+				 * @param renderer À ÉCRIRE
+				 */
 				static void Destroy(NkIRenderer2D *renderer);
 
 				// Convenience: create and wrap in a unique pointer.
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static NkRenderer2DPtr CreateUnique(NkIGraphicsContext *ctx);
 
 				// Check if the given API has a 2D renderer implementation.
+				/**
+				 * @brief À ÉCRIRE
+				 * @param api À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool IsApiSupported(NkGraphicsApi api);
 		};
 

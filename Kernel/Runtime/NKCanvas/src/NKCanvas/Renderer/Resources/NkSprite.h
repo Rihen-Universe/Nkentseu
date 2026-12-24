@@ -44,13 +44,30 @@ namespace nkentseu {
 				NkSprite(const NkTexture &texture, const NkRect2i &textureRect);
 
 				// ── Texture ───────────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param texture À ÉCRIRE
+				 * @param resetRect À ÉCRIRE
+				 */
 				void SetTexture(const NkTexture &texture, bool resetRect = false);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param rect À ÉCRIRE
+				 */
 				void SetTextureRect(const NkRect2i &rect);
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkTexture *GetTexture() const {
 					return mTexture;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkRect2i GetTextureRect() const {
 					return mTextureRect;
 				}
@@ -62,34 +79,70 @@ namespace nkentseu {
 				// duplication qui creait l'ecart d'unite entre les deux familles.
 
 				// ── Color tint ────────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param color À ÉCRIRE
+				 */
 				void SetColor(const NkColor2D &color) {
 					mColor = color;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkColor2D GetColor() const {
 					return mColor;
 				}
 
 				// ── Flip ──────────────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param flip À ÉCRIRE
+				 */
 				void SetFlipX(bool flip) {
 					mFlipX = flip;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param flip À ÉCRIRE
+				 */
 				void SetFlipY(bool flip) {
 					mFlipY = flip;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool GetFlipX() const;
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool GetFlipY() const;
 
 				// ── Bounds ────────────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkRect2f GetLocalBounds() const;
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkRect2f GetGlobalBounds() const;
 
 				// ── Voie directe, conservee ───────────────────────────────────────────
 				// Prend le sprite par son type concret, donc sans ambiguite. C'est ce
 				// que les cinq backends implementent, et ce que le code anterieur
 				// appelle par NkIRenderer2D::Draw(sprite).
+				/**
+				 * @brief À ÉCRIRE
+				 * @param renderer À ÉCRIRE
+				 */
 				void Draw(NkIRenderer2D &renderer) const;
 
 				// ── NkDrawable ────────────────────────────────────────────────────────
@@ -115,21 +168,57 @@ namespace nkentseu {
 				NkText(const NkFont &font, const char *string, uint32 characterSize = 24);
 
 				// ── Content ───────────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param utf8String À ÉCRIRE
+				 */
 				void SetString(const char *utf8String);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 */
 				void SetFont(const NkFont &font);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param size À ÉCRIRE
+				 */
 				void SetCharacterSize(uint32 size);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param style À ÉCRIRE
+				 */
 				void SetStyle(NkTextStyle style);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param factor À ÉCRIRE
+				 */
 				void SetLetterSpacing(float32 factor); // multiplier on advance (1.0 = normal)
+				/**
+				 * @brief À ÉCRIRE
+				 * @param factor À ÉCRIRE
+				 */
 				void SetLineSpacing(float32 factor);   // multiplier on line height
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const char *GetString() const {
 					return mString.Data();
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				uint32 GetCharacterSize() const {
 					return mCharacterSize;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkTextStyle GetStyle() const {
 					return mStyle;
 				}
@@ -142,38 +231,79 @@ namespace nkentseu {
 				// sur l'unite d'angle. Unifie le 2026-09-05.
 
 				// ── Color ─────────────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param c À ÉCRIRE
+				 */
 				void SetFillColor(const NkColor2D &c) {
 					mFillColor = c;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param c À ÉCRIRE
+				 */
 				void SetOutlineColor(const NkColor2D &c) {
 					mOutlineColor = c;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 */
 				void SetOutlineThickness(float32 t) {
 					mOutlineThickness = t;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkColor2D GetFillColor() const {
 					return mFillColor;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkColor2D GetOutlineColor() const {
 					return mOutlineColor;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 GetOutlineThickness() const {
 					return mOutlineThickness;
 				}
 
 				// ── Bounds ────────────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkRect2f GetLocalBounds() const;
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkRect2f GetGlobalBounds() const;
 
 				// Find the index of the character at a given position
+				/**
+				 * @brief À ÉCRIRE
+				 * @param point À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				uint32 FindCharacterPos(NkVec2f point) const;
 
 				// ── Voie directe, conservee ───────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param renderer À ÉCRIRE
+				 */
 				void Draw(NkIRenderer2D &renderer) const;
 
 				// ── NkDrawable ────────────────────────────────────────────────────────
@@ -183,10 +313,17 @@ namespace nkentseu {
 				void Draw(NkRenderTarget &target, const NkRenderStates &states) const override;
 
 				// Internal: build vertex array for the current string
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				struct GlyphVertex {
 						NkVertex2D v[4];
 				};
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkVector<GlyphVertex> &GetVertices() const;
 
 			private:

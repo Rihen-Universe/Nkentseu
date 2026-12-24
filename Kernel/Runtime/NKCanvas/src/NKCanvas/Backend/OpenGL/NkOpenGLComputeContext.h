@@ -11,18 +11,38 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	class NkOpenGLComputeContext final : public NkIComputeContext {
 		public:
+			/**
+			 * @brief À ÉCRIRE
+			 */
 			using ProcAddressLoader = void *(*)(const char *);
 
 			NkOpenGLComputeContext() = default;
 			~NkOpenGLComputeContext() override;
 
 			// Standalone (crée un contexte GL headless sans fenêtre — optionnel)
+			/**
+			 * @brief À ÉCRIRE
+			 * @param desc À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			bool Init(const NkContextDesc &desc);
 
 			// Depuis contexte graphique existant (partage le contexte GL courant)
+			/**
+			 * @brief À ÉCRIRE
+			 * @param gfx À ÉCRIRE
+			 */
 			void InitFromGraphicsContext(NkIGraphicsContext *gfx);
+			/**
+			 * @brief À ÉCRIRE
+			 * @param loader À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			bool SetProcAddressLoader(ProcAddressLoader loader);
 
 			bool IsValid() const override;

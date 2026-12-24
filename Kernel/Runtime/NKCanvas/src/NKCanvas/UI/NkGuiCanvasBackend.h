@@ -35,6 +35,9 @@ namespace nkentseu {
 		// sa taille d'atlas (un texel par pixel). Un glyphe sans table, ou d'un texte a l'echelle (taille differente
 		// de son atlas), est simplement multiplie par k : juste, mais moins net.
 		// =============================================================================
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkGlypheEchelle {
 				nkentseu::uint32 cleU = 0u; ///< les bits de u0 (la cle, avec cleV)
 				nkentseu::uint32 cleV = 0u;
@@ -44,6 +47,11 @@ namespace nkentseu {
 				nkentseu::int32 hp = 0;
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 * @param f À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline nkentseu::uint32 NkEchelleBits(nkentseu::float32 f) noexcept {
 			nkentseu::uint32 u = 0u;
 			const unsigned char *s = reinterpret_cast<const unsigned char *>(&f);
@@ -54,13 +62,31 @@ namespace nkentseu {
 			return u;
 		}
 
+		/**
+		 * @brief À ÉCRIRE
+		 * @param v À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline nkentseu::float32 NkEchelleArrondi(nkentseu::float32 v) noexcept {
 			return static_cast<nkentseu::float32>(static_cast<nkentseu::int32>(v < 0.f ? v - 0.5f : v + 0.5f));
 		}
 
-		/// Le recalage d'UN quad de glyphe (pur, verifie par le banc de l'echelle). Entree : le quad en points tel
-		/// qu'AddText l'a pose. Sortie : le quad en pixels, coin entier, taille de l'atlas. Faux = pas un glyphe a
-		/// sa taille d'atlas (texte a l'echelle) : l'appelant garde la simple multiplication.
+		/**
+		 * @brief Le recalage d'UN quad de glyphe (pur, verifie par le banc de l'echelle). Entree : le quad en points tel
+		 * qu'AddText l'a pose. Sortie : le quad en pixels, coin entier, taille de l'atlas. Faux = pas un glyphe a
+		 * sa taille d'atlas (texte a l'echelle) : l'appelant garde la simple multiplication.
+		 * @param k À ÉCRIRE
+		 * @param g À ÉCRIRE
+		 * @param x0 À ÉCRIRE
+		 * @param y0 À ÉCRIRE
+		 * @param x1 À ÉCRIRE
+		 * @param y1 À ÉCRIRE
+		 * @param X0 À ÉCRIRE
+		 * @param Y0 À ÉCRIRE
+		 * @param X1 À ÉCRIRE
+		 * @param Y1 À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline bool NkEchelleCalerGlyphe(nkentseu::float32 k, const NkGlypheEchelle &g, nkentseu::float32 x0, nkentseu::float32 y0,
 										 nkentseu::float32 x1, nkentseu::float32 y1, nkentseu::float32 &X0, nkentseu::float32 &Y0,
 										 nkentseu::float32 &X1, nkentseu::float32 &Y1) noexcept {
@@ -78,7 +104,9 @@ namespace nkentseu {
 			return true;
 		}
 
-		/// La table d'une police convertie, par texId : une table de hachage ouverte (puissance de deux).
+		/**
+		 * @brief La table d'une police convertie, par texId : une table de hachage ouverte (puissance de deux).
+		 */
 		struct NkTableEchelle {
 				nkentseu::uint32 texId = 0u;
 				const ::nkentseu::NkFont *face = nullptr;
@@ -87,6 +115,12 @@ namespace nkentseu {
 				nkentseu::NkVector<NkGlypheEchelle> cases;
 				nkentseu::uint32 masque = 0u;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param u À ÉCRIRE
+				 * @param v À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkGlypheEchelle *Trouver(nkentseu::uint32 u, nkentseu::uint32 v) const noexcept {
 					if (cases.Size() == 0u) {
 						return nullptr;
@@ -106,8 +140,14 @@ namespace nkentseu {
 				}
 		};
 
-		/// Ramene une face rasterisee a sa taille PHYSIQUE en points (k > 1) et remplit sa table. Rend vrai si la face
-		/// a ete convertie (fausse si k vaut 1 ou si la face l'est deja).
+		/**
+		 * @brief Ramene une face rasterisee a sa taille PHYSIQUE en points (k > 1) et remplit sa table. Rend vrai si la face
+		 * a ete convertie (fausse si k vaut 1 ou si la face l'est deja).
+		 * @param face À ÉCRIRE
+		 * @param k À ÉCRIRE
+		 * @param t À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline bool NkEchelleConvertirFace(::nkentseu::NkFont &face, nkentseu::float32 k, NkTableEchelle &t) noexcept {
 			if (k > 0.999f && k < 1.001f) {
 				return false;
@@ -166,7 +206,13 @@ namespace nkentseu {
 			return true;
 		}
 
-		/// Convertit une police (rasterisee a sa taille physique) et range sa table sous son texId dans `tables`.
+		/**
+		 * @brief Convertit une police (rasterisee a sa taille physique) et range sa table sous son texId dans `tables`.
+		 * @param f À ÉCRIRE
+		 * @param k À ÉCRIRE
+		 * @param tables À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline bool NkEchelleConvertirPolice(nkgui::NkGuiFont &f, nkentseu::float32 k, nkentseu::NkVector<NkTableEchelle> &tables) noexcept {
 			if (f.face == nullptr || (k > 0.999f && k < 1.001f)) {
 				return false;
@@ -186,7 +232,13 @@ namespace nkentseu {
 			return NkEchelleConvertirFace(*f.face, k, *t);
 		}
 
-		/// La table d'un texId parmi `n` (nullptr si aucune).
+		/**
+		 * @brief La table d'un texId parmi `n` (nullptr si aucune).
+		 * @param tables À ÉCRIRE
+		 * @param n À ÉCRIRE
+		 * @param texId À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline const NkTableEchelle *NkEchelleTable(const NkTableEchelle *tables, nkentseu::uint32 n, nkentseu::uint32 texId) noexcept {
 			for (nkentseu::uint32 i = 0; tables != nullptr && i < n; ++i) {
 				if (tables[i].texId == texId) {
@@ -196,9 +248,16 @@ namespace nkentseu {
 			return nullptr;
 		}
 
-		/// (28/11/2026, blueprint-refonte-3) Une liste d'affichage en points -> en pixels, EN PLACE : les captures la
-		/// rasterisent ensuite a la taille physique (NkGuiDrawListRaster, NKGui). Le meme recalage des glyphes que le
-		/// dorsal (NkEchelleCalerGlyphe). Rend le nombre de glyphes recales.
+		/**
+		 * @brief (28/11/2026, blueprint-refonte-3) Une liste d'affichage en points -> en pixels, EN PLACE : les captures la
+		 * rasterisent ensuite a la taille physique (NkGuiDrawListRaster, NKGui). Le meme recalage des glyphes que le
+		 * dorsal (NkEchelleCalerGlyphe). Rend le nombre de glyphes recales.
+		 * @param dl À ÉCRIRE
+		 * @param k À ÉCRIRE
+		 * @param tables À ÉCRIRE
+		 * @param nTables À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline nkentseu::uint32 NkEchelleAppliquerListe(nkgui::NkGuiDrawList &dl, nkentseu::float32 k, const NkTableEchelle *tables,
 														nkentseu::uint32 nTables) noexcept {
 			using namespace nkentseu;
@@ -255,20 +314,39 @@ namespace nkentseu {
 			return recales;
 		}
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkGuiCanvasBackend {
 			public:
 				// (28/11/2026, blueprint-refonte-3) L'ECHELLE DE RENDU (voir NkGlypheEchelle) : 1 = l'identite.
+				/**
+				 * @brief À ÉCRIRE
+				 * @param k À ÉCRIRE
+				 */
 				void PoserEchelle(nkentseu::float32 k) noexcept {
 					mEchelle = (k > 0.f) ? k : 1.f;
 				}
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				nkentseu::float32 Echelle() const noexcept {
 					return mEchelle;
 				}
-				/// Convertit la police (rasterisee a sa taille physique) et garde sa table de recalage sous son texId.
+				/**
+				 * @brief Convertit la police (rasterisee a sa taille physique) et garde sa table de recalage sous son texId.
+				 * @param f À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool ConvertirPolice(nkgui::NkGuiFont &f) noexcept {
 					return NkEchelleConvertirPolice(f, mEchelle, mTables);
 				}
-				/// Pour les bancs : la table d'un texId (nullptr si aucune).
+				/**
+				 * @brief Pour les bancs : la table d'un texId (nullptr si aucune).
+				 * @param texId À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkTableEchelle *TableEchelle(nkentseu::uint32 texId) const noexcept {
 					for (nkentseu::uint32 i = 0; i < mTables.Size(); ++i) {
 						if (mTables[i].texId == texId) {
@@ -288,6 +366,11 @@ namespace nkentseu {
 							alloc.Delete(mImages[i].tex);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param renderer À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool Init(nkentseu::renderer::NkIRenderer2D *renderer) {
 					mRenderer = renderer;
 					return renderer != nullptr;
@@ -309,6 +392,9 @@ namespace nkentseu {
 				//     applications n'ont rien a retéléverser.
 				//  Rend le nombre de textures refaites ; `echecs` : celles qui n'ont
 				//  pas pu l'etre (pas de copie CPU, ou le dorsal refuse).
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void OublierGPU() noexcept {
 					for (nkentseu::uint32 i = 0; i < mFonts.Size(); ++i)
 						if (mFonts[i].tex) {
@@ -323,6 +409,12 @@ namespace nkentseu {
 					mRenderer = nullptr;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param renderer À ÉCRIRE
+				 * @param echecs À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				nkentseu::int32 RecreerGPU(nkentseu::renderer::NkIRenderer2D *renderer, nkentseu::int32 *echecs) noexcept {
 					mRenderer = renderer;
 					nkentseu::int32 refaites = 0, rates = 0;
@@ -346,24 +438,42 @@ namespace nkentseu {
 					return refaites;
 				}
 
-				/// Les textures que ce dorsal d'interface tient (polices + images) : un nombre STABLE quand une
-				/// application retéléverse sous les memes identifiants (les bancs de NKORA le mesurent).
+				/**
+				 * @brief Les textures que ce dorsal d'interface tient (polices + images) : un nombre STABLE quand une
+				 * application retéléverse sous les memes identifiants (les bancs de NKORA le mesurent).
+				 * @return À ÉCRIRE
+				 */
 				nkentseu::uint32 TexturesTenues() const noexcept {
 					return mFonts.Size() + mImages.Size();
 				}
 
-				/// (03/12/2026, antialiasing-2) LE TEXTE COUPE (NkCanvasApp::TexteCoupe, le pixel art « texte
-				/// compris ») : les atlas televerses APRES cet appel sont seuilles a 50 % (alpha 0 ou 255, rien entre)
-				/// et lus au plus proche. Faux (defaut) : la couverture de l'atlas telle quelle, lue en lineaire.
+				/**
+				 * @brief (03/12/2026, antialiasing-2) LE TEXTE COUPE (NkCanvasApp::TexteCoupe, le pixel art « texte
+				 * compris ») : les atlas televerses APRES cet appel sont seuilles a 50 % (alpha 0 ou 255, rien entre)
+				 * et lus au plus proche. Faux (defaut) : la couverture de l'atlas telle quelle, lue en lineaire.
+				 * @param coupe À ÉCRIRE
+				 */
 				void PoserTexteCoupe(bool coupe) noexcept {
 					mTexteCoupe = coupe;
 				}
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool TexteCoupe() const noexcept {
 					return mTexteCoupe;
 				}
 
 				// Upload (ou ré-upload) d'un atlas alpha8 sous l'id `texId` : étend gray ->
 				// RGBA (blanc + alpha = couverture du glyphe).
+				/**
+				 * @brief À ÉCRIRE
+				 * @param texId À ÉCRIRE
+				 * @param gray À ÉCRIRE
+				 * @param w À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool UploadFontGray8(nkentseu::uint32 texId, const nkentseu::uint8 *gray, nkentseu::int32 w,
 									 nkentseu::int32 h) {
 					using namespace nkentseu;
@@ -435,6 +545,9 @@ namespace nkentseu {
 				//   1. PreparerAtlas : l'extension gris -> RGBA (11 ms), STATIQUE, des pixels en memoire seulement (ni GPU, ni dorsal) :
 				//      appelable depuis un fil de fond ;
 				//   2. PoserAtlas : sur le fil de l'interface, UNE bande de lignes par appel (creation vide, puis envoi des bandes).
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				struct AtlasPrepare {
 						nkentseu::NkVector<nkentseu::uint8> rgba;
 						nkentseu::int32 w = 0, h = 0;
@@ -443,6 +556,14 @@ namespace nkentseu {
 				};
 
 				// (gels-13) STATIQUE : ne lit AUCUN membre du dorsal ; `coupe` (TexteCoupe) est lu par l'appelant sur le fil principal.
+				/**
+				 * @brief À ÉCRIRE
+				 * @param gray À ÉCRIRE
+				 * @param w À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 * @param coupe À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static AtlasPrepare *PreparerAtlas(const nkentseu::uint8 *gray, nkentseu::int32 w, nkentseu::int32 h, bool coupe) {
 					using namespace nkentseu;
 					if (!gray || w <= 0 || h <= 0)
@@ -466,13 +587,23 @@ namespace nkentseu {
 					return p;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param p À ÉCRIRE
+				 */
 				void LibererAtlas(AtlasPrepare *p) {
 					if (p)
 						nkentseu::memory::NkGetDefaultAllocator().Delete(p);
 				}
 
-				/// 1 = l'atlas est pose (p libere), 0 = encore des bandes (rappeler a l'image suivante), -1 = echec ou texte
-				/// coupe change entre-temps (p libere : l'appelant retombe sur UploadFontGray8).
+				/**
+				 * @brief 1 = l'atlas est pose (p libere), 0 = encore des bandes (rappeler a l'image suivante), -1 = echec ou texte
+				 * coupe change entre-temps (p libere : l'appelant retombe sur UploadFontGray8).
+				 * @param texId À ÉCRIRE
+				 * @param p À ÉCRIRE
+				 * @param bande À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				nkentseu::int32 PoserAtlas(nkentseu::uint32 texId, AtlasPrepare *&p, nkentseu::int32 bande = 128) {
 					using namespace nkentseu;
 					if (!p)
@@ -537,6 +668,14 @@ namespace nkentseu {
 
 				// Upload (ou ré-upload) d'une VRAIE image RGBA (4 octets/pixel, tight) sous
 				// `texId` → texture résolue par Submit pour les commandes Image().
+				/**
+				 * @brief À ÉCRIRE
+				 * @param texId À ÉCRIRE
+				 * @param rgba À ÉCRIRE
+				 * @param w À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool UploadImageRGBA(nkentseu::uint32 texId, const nkentseu::uint8 *rgba, nkentseu::int32 w,
 									 nkentseu::int32 h) {
 					using namespace nkentseu;
@@ -637,6 +776,9 @@ namespace nkentseu {
 				//     commande d'une attente du pilote. Les deux se produisent
 				//     derriere le meme appel. Ce qu'elle permet, c'est de savoir s'il
 				//     faut descendre la -- ou ailleurs.
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				struct NkReleveSubmit {
 						bool actif = false;
 						bool fin = false; ///< les chronos PAR COMMANDE (NK_PHASES=2)
@@ -688,15 +830,22 @@ namespace nkentseu {
 						nkentseu::int64 transTNul = 0, cmdsSansTexture = 0;
 						nkentseu::int64 transTNulRognageIdentique = 0;
 				};
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static NkReleveSubmit &Releve() {
 					static NkReleveSubmit r;
 					return r;
 				}
 
-				/// NK_ENVOI_AVANT : le chemin d'avant, garde pour COMPARER dans le meme binaire (1 : une decoupe par
-				/// commande ; 2 : un tampon neuf par envoi, dans le dorsal DirectX 11 ; 4 : une image neuve envoyee deux fois ;
-				/// 7 : tout). 8, la CONTRE-EPREUVE des bancs : la premiere decoupe posee n'est plus changee, l'image est
-				/// donc fausse, et une comparaison d'images doit le voir. Rien d'autre ne le lit.
+				/**
+				 * @brief NK_ENVOI_AVANT : le chemin d'avant, garde pour COMPARER dans le meme binaire (1 : une decoupe par
+				 * commande ; 2 : un tampon neuf par envoi, dans le dorsal DirectX 11 ; 4 : une image neuve envoyee deux fois ;
+				 * 7 : tout). 8, la CONTRE-EPREUVE des bancs : la premiere decoupe posee n'est plus changee, l'image est
+				 * donc fausse, et une comparaison d'images doit le voir. Rien d'autre ne le lit.
+				 * @return À ÉCRIRE
+				 */
 				static nkentseu::int32 EnvoiAvant() {
 					static const nkentseu::int32 v = [] {
 						const char *e = getenv("NK_ENVOI_AVANT");
@@ -705,6 +854,12 @@ namespace nkentseu {
 					return v;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param fbW À ÉCRIRE
+				 * @param fbH À ÉCRIRE
+				 */
 				void Submit(const nkentseu::nkgui::NkGuiDrawList &dl, nkentseu::uint32 fbW, nkentseu::uint32 fbH) {
 					using namespace nkentseu;
 					if (!mRenderer || dl.vtx.Size() == 0 || dl.idx.Size() == 0)

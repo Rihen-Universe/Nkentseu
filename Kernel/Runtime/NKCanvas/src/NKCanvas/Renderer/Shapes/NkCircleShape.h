@@ -18,6 +18,9 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkCircleShape : public NkShape {
 			public:
 				NkCircleShape() noexcept = default;
@@ -26,16 +29,27 @@ namespace nkentseu {
 					: mRadius(radius), mSegments(segments) {
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param r À ÉCRIRE
+				 */
 				void SetRadius(float32 r) noexcept {
 					mRadius = r;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 GetRadius() const noexcept {
 					return mRadius;
 				}
 
-				/// Nombre de segments (vertices du polygone). 30+ pour visuellement
-				/// lisse a taille moyenne ; 64 pour grand cercle.
+				/**
+				 * @brief Nombre de segments (vertices du polygone). 30+ pour visuellement
+				 * lisse a taille moyenne ; 64 pour grand cercle.
+				 * @param n À ÉCRIRE
+				 */
 				void SetPointCount(uint32 n) noexcept {
 					mSegments = n;
 				}

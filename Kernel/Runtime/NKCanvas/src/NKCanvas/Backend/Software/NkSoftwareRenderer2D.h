@@ -8,6 +8,9 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkSoftwareRenderer2D final : public NkBatchRenderer2D {
 			public:
 				NkSoftwareRenderer2D() = default;

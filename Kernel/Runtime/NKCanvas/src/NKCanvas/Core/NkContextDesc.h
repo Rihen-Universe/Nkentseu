@@ -6,12 +6,18 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	enum class NkGpuPreference : uint8 {
 		NK_DEFAULT = 0,
 		NK_LOW_POWER = 1,
 		NK_HIGH_PERFORMANCE = 2,
 	};
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	enum class NkGpuVendor : uint8 {
 		NK_ANY = 0,
 		NK_NVIDIA = 1,
@@ -23,6 +29,9 @@ namespace nkentseu {
 		NK_MICROSOFT = 7,
 	};
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkGpuSelectionDesc {
 			NkGpuPreference preference = NkGpuPreference::NK_DEFAULT;
 			int32 adapterIndex = -1; // -1  =  auto
@@ -31,6 +40,9 @@ namespace nkentseu {
 			bool enableOpenGLPlatformHints = true;
 	};
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkVulkanDesc {
 			const char *appName = "NkApp";
 			const char *engineName = "NkEngine";
@@ -49,6 +61,9 @@ namespace nkentseu {
 			uint32 extraDeviceExtCount = 0;
 	};
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkDirectX11Desc {
 			bool debugDevice = false;
 			bool vsync = true;
@@ -60,6 +75,9 @@ namespace nkentseu {
 			uint32 minFeatureLevel = 0; // 0 = D3D_FEATURE_LEVEL_11_0
 	};
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkDirectX12Desc {
 			bool debugDevice = false;
 			bool gpuValidation = false;
@@ -74,6 +92,9 @@ namespace nkentseu {
 			bool enableComputeQueue = true;
 	};
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkMetalDesc {
 			bool validation = false;
 			bool vsync = true;
@@ -85,6 +106,9 @@ namespace nkentseu {
 			bool srgb = false;
 	};
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkSoftwareDesc {
 			bool threading = true;
 			uint32 threadCount = 0; // 0 = hardware_concurrency
@@ -92,6 +116,9 @@ namespace nkentseu {
 			uint32 pixelFormat = 0; // 0 = RGBA8
 	};
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkComputeActivationDesc {
 			bool enable = false;
 			bool opengl = true;
@@ -102,6 +129,9 @@ namespace nkentseu {
 			bool software = true;
 	};
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkContextDesc {
 			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_NONE;
 			NkOpenGLDesc opengl;
@@ -113,6 +143,11 @@ namespace nkentseu {
 			NkComputeActivationDesc compute;
 			NkGpuSelectionDesc gpu;
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @param backendApi À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			bool IsComputeEnabledForApi(NkGraphicsApi backendApi) const {
 				if (!compute.enable)
 					return false;
@@ -135,6 +170,13 @@ namespace nkentseu {
 				}
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @param maj À ÉCRIRE
+			 * @param min À ÉCRIRE
+			 * @param dbg À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			static NkContextDesc MakeOpenGL(int maj = 4, int min = 6, bool dbg = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_OPENGL;
@@ -144,6 +186,12 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @param maj À ÉCRIRE
+			 * @param min À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			static NkContextDesc MakeOpenGLES(int maj = 3, int min = 2) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_OPENGLES;
@@ -153,6 +201,11 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @param val À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			static NkContextDesc MakeVulkan(bool val = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_VULKAN;
@@ -161,6 +214,11 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @param dbg À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			static NkContextDesc MakeDirectX11(bool dbg = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_DX11;
@@ -168,6 +226,11 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @param dbg À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			static NkContextDesc MakeDirectX12(bool dbg = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_DX12;
@@ -175,12 +238,21 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			static NkContextDesc MakeMetal() {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_METAL;
 				return d;
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @param threaded À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			static NkContextDesc MakeSoftware(bool threaded = true) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;

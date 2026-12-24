@@ -6,6 +6,9 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	enum class NkPFDFlags : uint32 {
 		NK_PFD_DRAW_TO_WINDOW = 0x00000004,
 		NK_PFD_DRAW_TO_BITMAP = 0x00000008,
@@ -29,10 +32,19 @@ namespace nkentseu {
 		DefaultSingle = NK_PFD_DEFAULT_SINGLE,
 	};
 
+	/**
+	 * @brief À ÉCRIRE
+	 * @param a À ÉCRIRE
+	 * @param b À ÉCRIRE
+	 * @return À ÉCRIRE
+	 */
 	inline NkPFDFlags operator|(NkPFDFlags a, NkPFDFlags b) {
 		return static_cast<NkPFDFlags>(uint32(a) | uint32(b));
 	}
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	enum class NkPFDPixelType : uint8 {
 		NK_PFD_PIXEL_RGBA = 0,
 		NK_PFD_PIXEL_COLOR_INDEX = 1,
@@ -42,6 +54,9 @@ namespace nkentseu {
 		ColorIndex = NK_PFD_PIXEL_COLOR_INDEX
 	};
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkWGLFallbackPixelFormat {
 			uint8 colorBits = 32;
 			uint8 alphaBits = 8;
@@ -53,6 +68,10 @@ namespace nkentseu {
 			NkPFDPixelType pixelType = NkPFDPixelType::RGBA;
 			NkPFDFlags flags = NkPFDFlags::Default;
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			static NkWGLFallbackPixelFormat Minimal() {
 				NkWGLFallbackPixelFormat f;
 				f.colorBits = 24;
@@ -62,10 +81,18 @@ namespace nkentseu {
 				return f;
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			static NkWGLFallbackPixelFormat Standard() {
 				return {};
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			static NkWGLFallbackPixelFormat HighPrecision() {
 				NkWGLFallbackPixelFormat f;
 				f.colorBits = 32;
@@ -73,6 +100,10 @@ namespace nkentseu {
 				return f;
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			static NkWGLFallbackPixelFormat SingleBuffer() {
 				NkWGLFallbackPixelFormat f;
 				f.flags = NkPFDFlags::DefaultSingle;

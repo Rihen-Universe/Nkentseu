@@ -82,11 +82,13 @@ namespace nkentseu {
 
 	namespace renderer {
 
-		/// Reglages lus UNE FOIS, avant la creation de la fenetre.
-		///
-		/// A remplir dans le constructeur de la classe derivee : c'est le seul
-		/// moment ou la fenetre n'existe pas encore. Modifier un champ apres
-		/// coup n'a aucun effet — et le journal le dit plutot que de l'ignorer.
+		/**
+		 * @brief Reglages lus UNE FOIS, avant la creation de la fenetre.
+		 *
+		 * A remplir dans le constructeur de la classe derivee : c'est le seul
+		 * moment ou la fenetre n'existe pas encore. Modifier un champ apres
+		 * coup n'a aucun effet — et le journal le dit plutot que de l'ignorer.
+		 */
 		struct NkCanvasAppConfig {
 				// ── LES SIX RACCOURCIS ────────────────────────────────────────
 				// Ils couvrent le cas courant et ne bougent pas : tout le code
@@ -183,14 +185,20 @@ namespace nkentseu {
 				int32 imagesParSeconde = 60;
 		};
 
-		/// Ce que la coquille a deja lu pour l'application a chaque changement
-		/// de taille — rotation comprise.
+		/**
+		 * @brief Ce que la coquille a deja lu pour l'application a chaque changement
+		 * de taille — rotation comprise.
+		 */
 		struct NkLayoutInfo {
 				uint32 width = 0;
 				uint32 height = 0;
 				NkSafeAreaInsets safeArea; ///< encoche, barre de statut, indicateur de geste
 				float32 density = 1.f;	   ///< facteur d'echelle de l'ecran (DPI)
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsPortrait() const noexcept {
 					return height >= width;
 				}
@@ -199,6 +207,9 @@ namespace nkentseu {
 		// =====================================================================
 		// NkCanvasApp
 		// =====================================================================
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkCanvasApp {
 			public:
 				NkCanvasApp() = default;
@@ -207,69 +218,112 @@ namespace nkentseu {
 				NkCanvasApp(const NkCanvasApp &) = delete;
 				NkCanvasApp &operator=(const NkCanvasApp &) = delete;
 
-				/// Point d'entree de la maniere moderne.
-				///
-				/// ⚠️ ON NE DEFINIT PAS DE NOUVEAU main. `nkmain` EST deja le
-				/// point d'entree portable du depot (NkEntry.h:311), avec seize
-				/// points d'entree de plateforme derriere lui. L'application
-				/// garde donc son nkmain et delegue en une ligne :
-				///
-				///     int nkmain(const NkEntryState &state) {
-				///         return renderer::NkCanvasApp::Run<MonJeu>(state);
-				///     }
-				///
-				/// Ecrire son nkmain n'est pas une corvee, c'est ce qui permet
-				/// a une application de repondre AVANT toute fenetre — c'est
-				/// ainsi que le banc de Gemcrush tourne sans ecran ni GPU.
-				/// OnCommandLine() offre le meme point d'arret ici.
+				/**
+				 * @brief Point d'entree de la maniere moderne.
+				 *
+				 * ⚠️ ON NE DEFINIT PAS DE NOUVEAU main. `nkmain` EST deja le
+				 * point d'entree portable du depot (NkEntry.h:311), avec seize
+				 * points d'entree de plateforme derriere lui. L'application
+				 * garde donc son nkmain et delegue en une ligne :
+				 *
+				 *     int nkmain(const NkEntryState &state) {
+				 *         return renderer::NkCanvasApp::Run<MonJeu>(state);
+				 *     }
+				 *
+				 * Ecrire son nkmain n'est pas une corvee, c'est ce qui permet
+				 * a une application de repondre AVANT toute fenetre — c'est
+				 * ainsi que le banc de Gemcrush tourne sans ecran ni GPU.
+				 * OnCommandLine() offre le meme point d'arret ici.
+				 * @param state À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				template <typename T> static int Run(const NkEntryState &state) {
 					T app;
 					return static_cast<NkCanvasApp &>(app).Execute(state);
 				}
 
 				// --- Services offerts a l'application -------------------------
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkCanvasAppConfig &Config() noexcept {
 					return mConfig;
 				}
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkCanvasAppConfig &Config() const noexcept {
 					return mConfig;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkWindow &Window() noexcept {
 					return mWindow;
 				}
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkRenderWindow &Target() noexcept {
 					return *mTarget;
 				}
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkLayoutInfo &Layout() const noexcept {
 					return mLayout;
 				}
 
-				/// (03/12/2026, antialiasing-1) LE LISSAGE EN VIGUEUR : 0 = coupe, sinon les echantillons voulus
-				/// (Config().lissage resolu par la ligne de commande, l'environnement et la plateforme).
+				/**
+				 * @brief (03/12/2026, antialiasing-1) LE LISSAGE EN VIGUEUR : 0 = coupe, sinon les echantillons voulus
+				 * (Config().lissage resolu par la ligne de commande, l'environnement et la plateforme).
+				 * @return À ÉCRIRE
+				 */
 				int32 Lissage() const noexcept {
 					return mLissage;
 				}
-				/// Les echantillons du MSAA VRAIMENT obtenus de la fenetre : 1 = sans (dorsal sans MSAA dans NKCanvas :
-				/// Vulkan, DX12, logiciel ; ou pilote qui l'a refuse). C'est ce chiffre que les bancs comparent.
+				/**
+				 * @brief Les echantillons du MSAA VRAIMENT obtenus de la fenetre : 1 = sans (dorsal sans MSAA dans NKCanvas :
+				 * Vulkan, DX12, logiciel ; ou pilote qui l'a refuse). C'est ce chiffre que les bancs comparent.
+				 * @return À ÉCRIRE
+				 */
 				int32 EchantillonsObtenus() const noexcept {
 					return mEchantillons;
 				}
-				/// Change le lissage EN COURS DE ROUTE (un menu, un script). La frange des traits suit tout de suite ;
-				/// le MSAA aussi sur DX11 et OpenGL de bureau. Rend faux quand une partie attend le prochain demarrage
-				/// (le dorsal ne sait pas changer ses echantillons sans recreer la fenetre) : le journal le dit.
+				/**
+				 * @brief Change le lissage EN COURS DE ROUTE (un menu, un script). La frange des traits suit tout de suite ;
+				 * le MSAA aussi sur DX11 et OpenGL de bureau. Rend faux quand une partie attend le prochain demarrage
+				 * (le dorsal ne sait pas changer ses echantillons sans recreer la fenetre) : le journal le dit.
+				 * @param lissage À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool ChangerLissage(int32 lissage);
-				/// Le defaut de la plateforme : 4 sur un ordinateur ; 2 sur un telephone (Android, iOS, HarmonyOS : un
-				/// ecran dense, ou 2 echantillons suffisent a l'oeil, pour la moitie de la memoire de la surface).
+				/**
+				 * @brief Le defaut de la plateforme : 4 sur un ordinateur ; 2 sur un telephone (Android, iOS, HarmonyOS : un
+				 * ecran dense, ou 2 echantillons suffisent a l'oeil, pour la moitie de la memoire de la surface).
+				 * @return À ÉCRIRE
+				 */
 				static int32 LissageParDefaut() noexcept;
-				/// (03/12/2026, antialiasing-2) LE TEXTE COUPE EN VIGUEUR (Config().texteCoupe resolu par la ligne de
-				/// commande et l'environnement).
+				/**
+				 * @brief (03/12/2026, antialiasing-2) LE TEXTE COUPE EN VIGUEUR (Config().texteCoupe resolu par la ligne de
+				 * commande et l'environnement).
+				 * @return À ÉCRIRE
+				 */
 				bool TexteCoupe() const noexcept {
 					return mTexteCoupe;
 				}
-				/// Change le texte coupe EN COURS DE ROUTE (un menu, un script) : NkCanvasGuiApp retéléverse ses trois
-				/// polices tout de suite (OnTexteCoupeChange) ; une police que l'application televerse elle-meme suit a
-				/// son prochain televersement.
+				/**
+				 * @brief Change le texte coupe EN COURS DE ROUTE (un menu, un script) : NkCanvasGuiApp retéléverse ses trois
+				 * polices tout de suite (OnTexteCoupeChange) ; une police que l'application televerse elle-meme suit a
+				 * son prochain televersement.
+				 * @param coupe À ÉCRIRE
+				 */
 				void ChangerTexteCoupe(bool coupe) {
 					if (coupe == mTexteCoupe) {
 						return;
@@ -277,32 +331,50 @@ namespace nkentseu {
 					mTexteCoupe = coupe;
 					OnTexteCoupeChange();
 				}
-				/// Ce que le dorsal d'interface doit appliquer : TexteCoupe(), sauf sous la contre-epreuve des bancs
-				/// NK_LISSAGE_MUTATION=texte-ignore (le reglage lu, mais jamais transmis : le banc doit rougir).
+				/**
+				 * @brief Ce que le dorsal d'interface doit appliquer : TexteCoupe(), sauf sous la contre-epreuve des bancs
+				 * NK_LISSAGE_MUTATION=texte-ignore (le reglage lu, mais jamais transmis : le banc doit rougir).
+				 * @return À ÉCRIRE
+				 */
 				bool TexteCoupePourLeDorsal() const noexcept;
 
-				/// (04/12/2026, unkeny-precompile-4) LE DORSAL DEMANDE et LE DORSAL RETENU (valables des OnInit). Ils
-				/// different seulement apres un REPLI DE DORSAL (Config().repliDeDorsal) : l'application peut alors le
-				/// dire dans SON journal (le journal du logger d'une version Release ne garde que les erreurs).
+				/**
+				 * @brief (04/12/2026, unkeny-precompile-4) LE DORSAL DEMANDE et LE DORSAL RETENU (valables des OnInit). Ils
+				 * different seulement apres un REPLI DE DORSAL (Config().repliDeDorsal) : l'application peut alors le
+				 * dire dans SON journal (le journal du logger d'une version Release ne garde que les erreurs).
+				 * @return À ÉCRIRE
+				 */
 				NkGraphicsApi DorsalDemande() const noexcept {
 					return mDorsalDemande;
 				}
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkGraphicsApi DorsalRetenu() const noexcept {
 					return mBackendResolu;
 				}
 
-				/// Secondes ecoulees depuis OnInit, plafond applique.
+				/**
+				 * @brief Secondes ecoulees depuis OnInit, plafond applique.
+				 * @return À ÉCRIRE
+				 */
 				float32 Time() const noexcept {
 					return mTime;
 				}
 
-				/// Demande l'arret. La trame courante se termine proprement.
+				/**
+				 * @brief Demande l'arret. La trame courante se termine proprement.
+				 */
 				void Quit() noexcept {
 					mRunning = false;
 				}
 
-				/// true entre OnPause et OnResume : la surface native n'existe
-				/// pas. Rien ne doit etre dessine dans cet etat.
+				/**
+				 * @brief true entre OnPause et OnResume : la surface native n'existe
+				 * pas. Rien ne doit etre dessine dans cet etat.
+				 * @return À ÉCRIRE
+				 */
 				bool IsSuspended() const noexcept {
 					return !mSurfaceAlive;
 				}

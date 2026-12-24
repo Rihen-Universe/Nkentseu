@@ -60,6 +60,9 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkCanvasGuiApp : public NkCanvasApp {
 			protected:
 				/// (27/11/2026, scripts-22, la nettete du texte) Les trois polices NETTES (NkGuiFont::nette : un texel

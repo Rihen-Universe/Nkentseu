@@ -25,14 +25,18 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// Un sommet tel que le balayage le lit : position en pixels, couleur 0..255, uv.
+		/**
+		 * @brief Un sommet tel que le balayage le lit : position en pixels, couleur 0..255, uv.
+		 */
 		struct NkSWSommet {
 				float32 x, y;
 				float32 r, g, b, a;
 				float32 u, v;
 		};
 
-		/// Les valeurs portees par une ligne au premier pixel couvert, et leur pas par pixel.
+		/**
+		 * @brief Les valeurs portees par une ligne au premier pixel couvert, et leur pas par pixel.
+		 */
 		struct NkSWSpan {
 				int32 y = 0;
 				int32 x0 = 0, x1 = -1; ///< pixels couverts, bornes comprises (x1 < x0 : aucun)
@@ -40,28 +44,51 @@ namespace nkentseu {
 				float32 dr = 0.f, dg = 0.f, db = 0.f, da = 0.f, du = 0.f, dv = 0.f; ///< par pixel
 		};
 
-		/// Les lignes dont le centre tombe dans [yHaut, yBas) : de `premiere` a `derniere` comprises.
+		/**
+		 * @brief Les lignes dont le centre tombe dans [yHaut, yBas) : de `premiere` a `derniere` comprises.
+		 * @param yHaut À ÉCRIRE
+		 * @param yBas À ÉCRIRE
+		 * @param premiere À ÉCRIRE
+		 * @param derniere À ÉCRIRE
+		 */
 		inline void NkSWLignesCouvertes(float32 yHaut, float32 yBas, int32 &premiere, int32 &derniere) noexcept {
 			premiere = static_cast<int32>(ceilf(yHaut - 0.5f));
 			derniere = static_cast<int32>(ceilf(yBas - 0.5f)) - 1;
 		}
 
-		/// Les pixels d'une ligne dont le centre tombe dans [xGauche, xDroite) : de `premier` a `dernier` compris.
+		/**
+		 * @brief Les pixels d'une ligne dont le centre tombe dans [xGauche, xDroite) : de `premier` a `dernier` compris.
+		 * @param xGauche À ÉCRIRE
+		 * @param xDroite À ÉCRIRE
+		 * @param premier À ÉCRIRE
+		 * @param dernier À ÉCRIRE
+		 */
 		inline void NkSWPixelsCouverts(float32 xGauche, float32 xDroite, int32 &premier, int32 &dernier) noexcept {
 			premier = static_cast<int32>(ceilf(xGauche - 0.5f));
 			dernier = static_cast<int32>(ceilf(xDroite - 0.5f)) - 1;
 		}
 
-		/// Un canal est UNI sur un span quand il varie de moins d'un demi-niveau sur TOUTE sa longueur (le chemin
-		/// rapide peint alors une seule valeur). Avant le 19/11, le test portait sur le pas PAR PIXEL : un degrade
-		/// lent (un halo qui s'eteint sur 150 pixels) passait pour uni et devenait un aplat par ligne.
+		/**
+		 * @brief Un canal est UNI sur un span quand il varie de moins d'un demi-niveau sur TOUTE sa longueur (le chemin
+		 * rapide peint alors une seule valeur). Avant le 19/11, le test portait sur le pas PAR PIXEL : un degrade
+		 * lent (un halo qui s'eteint sur 150 pixels) passait pour uni et devenait un aplat par ligne.
+		 * @param pasParPixel À ÉCRIRE
+		 * @param nbPixels À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline bool NkSWCanalUni(float32 pasParPixel, int32 nbPixels) noexcept {
 			const float32 n = nbPixels > 1 ? static_cast<float32>(nbPixels - 1) : 0.f;
 			return fabsf(pasParPixel) * n < 0.5f;
 		}
 
-		/// La valeur d'une arete (a -> b) a la hauteur y. Le parametre est borne a l'arete : une ligne n'est
-		/// balayee que si son centre est dans le triangle, mais l'arrondi peut deborder d'un epsilon.
+		/**
+		 * @brief La valeur d'une arete (a -> b) a la hauteur y. Le parametre est borne a l'arete : une ligne n'est
+		 * balayee que si son centre est dans le triangle, mais l'arrondi peut deborder d'un epsilon.
+		 * @param a À ÉCRIRE
+		 * @param b À ÉCRIRE
+		 * @param y À ÉCRIRE
+		 * @param o À ÉCRIRE
+		 */
 		inline void NkSWSurArete(const NkSWSommet &a, const NkSWSommet &b, float32 y, NkSWSommet &o) noexcept {
 			const float32 dy = b.y - a.y;
 			if (fabsf(dy) < 1e-6f) {
@@ -83,8 +110,18 @@ namespace nkentseu {
 			o.v = a.v + (b.v - a.v) * t;
 		}
 
-		/// Balaye un triangle dans la zone [cx0, cx1) x [cy0, cy1) et appelle `peindre(const NkSWSpan &)` pour
-		/// chaque ligne non vide.
+		/**
+		 * @brief Balaye un triangle dans la zone [cx0, cx1) x [cy0, cy1) et appelle `peindre(const NkSWSpan &)` pour
+		 * chaque ligne non vide.
+		 * @param s0 À ÉCRIRE
+		 * @param s1 À ÉCRIRE
+		 * @param s2 À ÉCRIRE
+		 * @param cx0 À ÉCRIRE
+		 * @param cy0 À ÉCRIRE
+		 * @param cx1 À ÉCRIRE
+		 * @param cy1 À ÉCRIRE
+		 * @param peindre À ÉCRIRE
+		 */
 		template <typename FnSpan>
 		inline void NkSWBalayerTriangle(const NkSWSommet &s0, const NkSWSommet &s1, const NkSWSommet &s2, int32 cx0,
 										int32 cy0, int32 cx1, int32 cy1, FnSpan &&peindre) {

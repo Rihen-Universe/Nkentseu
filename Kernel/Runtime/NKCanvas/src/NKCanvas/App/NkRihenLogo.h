@@ -31,11 +31,14 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// Le logo complet de Rihen, en SVG, tel quel. 1920x562.
-		///
-		/// ⚠️ Chaine BRUTE : le SVG contient des guillemets a chaque attribut.
-		/// Les echapper serait autant d'occasions d'en oublier un, et un SVG
-		/// casse ne se voit qu'a l'execution.
+		/**
+		 * @brief Le logo complet de Rihen, en SVG, tel quel. 1920x562.
+		 *
+		 * ⚠️ Chaine BRUTE : le SVG contient des guillemets a chaque attribut.
+		 * Les echapper serait autant d'occasions d'en oublier un, et un SVG
+		 * casse ne se voit qu'a l'execution.
+		 * @return À ÉCRIRE
+		 */
 		inline const char *NkRihenLogoSVG() noexcept {
 			return R"NKLOGO(<?xml version="1.0" encoding="utf-8"?>
 <svg width="1920" height="562.95" viewBox="0 0 1920 562.95" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -50,27 +53,36 @@ namespace nkentseu {
 </svg>)NKLOGO";
 		}
 
-		/// La largeur de rasterisation, en pixels.
-		///
-		/// 1024 px de large : le logo fait 1920x562, soit un rapport de 3,41. A
-		/// 1024 il reste net sur un ecran dense sans peser en memoire video, et
-		/// il n'est jamais agrandi au-dela de sa definition dans l'ouverture.
+		/**
+		 * @brief La largeur de rasterisation, en pixels.
+		 *
+		 * 1024 px de large : le logo fait 1920x562, soit un rapport de 3,41. A
+		 * 1024 il reste net sur un ecran dense sans peser en memoire video, et
+		 * il n'est jamais agrandi au-dela de sa definition dans l'ouverture.
+		 * @return À ÉCRIRE
+		 */
 		inline int32 NkRihenLogoLargeur() noexcept {
 			return 1024;
 		}
 
-		/// La hauteur de rasterisation, deduite du rapport d'origine.
+		/**
+		 * @brief La hauteur de rasterisation, deduite du rapport d'origine.
+		 * @return À ÉCRIRE
+		 */
 		inline int32 NkRihenLogoHauteur() noexcept {
 			return 300;
 		}
 
-		/// L'identifiant de texture, distinct de tous les autres.
-		///
-		/// ⚠️ Les polices de `NkCanvasGuiApp` occupent `0x4E4B4654` et les deux
-		/// suivants, et le symbole prend `0x4E4B524D`. Celui-ci est pris a
-		/// l'ecart des deux. Deux ressources qui partagent un identifiant ne
-		/// provoquent aucune erreur : la seconde ECRASE la premiere, et le
-		/// symptome est un texte qui devient une image, ou l'inverse.
+		/**
+		 * @brief L'identifiant de texture, distinct de tous les autres.
+		 *
+		 * ⚠️ Les polices de `NkCanvasGuiApp` occupent `0x4E4B4654` et les deux
+		 * suivants, et le symbole prend `0x4E4B524D`. Celui-ci est pris a
+		 * l'ecart des deux. Deux ressources qui partagent un identifiant ne
+		 * provoquent aucune erreur : la seconde ECRASE la premiere, et le
+		 * symptome est un texte qui devient une image, ou l'inverse.
+		 * @return À ÉCRIRE
+		 */
 		inline uint32 NkRihenLogoTexId() noexcept {
 			return 0x4E4B4C47u; // 'NKLG'
 		}

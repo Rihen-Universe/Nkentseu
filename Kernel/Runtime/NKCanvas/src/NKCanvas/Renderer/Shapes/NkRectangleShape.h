@@ -19,6 +19,9 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkRectangleShape : public NkShape {
 			public:
 				NkRectangleShape() noexcept = default;
@@ -26,10 +29,18 @@ namespace nkentseu {
 				explicit NkRectangleShape(NkVec2f size) noexcept : mSize(size) {
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param size À ÉCRIRE
+				 */
 				void SetSize(NkVec2f size) noexcept {
 					mSize = size;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVec2f GetSize() const noexcept {
 					return mSize;
 				}

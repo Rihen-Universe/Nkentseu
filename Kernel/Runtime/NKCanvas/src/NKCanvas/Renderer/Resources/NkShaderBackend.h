@@ -32,8 +32,10 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// Bundle de sources passees a Create. Chaque pointeur peut etre null
-		/// si la source pour ce langage n'est pas fournie.
+		/**
+		 * @brief Bundle de sources passees a Create. Chaque pointeur peut etre null
+		 * si la source pour ce langage n'est pas fournie.
+		 */
 		struct NkShaderSources {
 				const char *glslVert = nullptr;
 				const char *glslFrag = nullptr;
@@ -47,6 +49,9 @@ namespace nkentseu {
 				usize spirvFragWords = 0;
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkShaderBackend {
 				uint32 (*Create)(const NkShaderSources &sources) = nullptr;
 				void (*Destroy)(uint32 id) = nullptr;
@@ -61,15 +66,21 @@ namespace nkentseu {
 				void (*SetTexture)(uint32 id, const char *name, uint32 texGPUId, uint32 slot) = nullptr;
 		};
 
-		/// Enregistre la table de dispatch active (appele par chaque backend
-		/// renderer en fin d'Initialize). Remplace les callbacks precedents.
+		/**
+		 * @brief Enregistre la table de dispatch active (appele par chaque backend
+		 * renderer en fin d'Initialize). Remplace les callbacks precedents.
+		 * @param backend À ÉCRIRE
+		 */
 		void NkShaderSetBackend(const NkShaderBackend &backend);
 
-		/// Helper d'installation d'un backend stub pour les renderers qui n'ont
-		/// pas encore d'implementation shader user-custom (Software/Vulkan/
-		/// DX11/DX12/Metal au 2026-05-30). Tous les callbacks sont no-op (Create
-		/// retourne 0 → NkShader::Compile retourne false → l'app sait via
-		/// IsValid()). Le `backendName` est utilise pour un log unique.
+		/**
+		 * @brief Helper d'installation d'un backend stub pour les renderers qui n'ont
+		 * pas encore d'implementation shader user-custom (Software/Vulkan/
+		 * DX11/DX12/Metal au 2026-05-30). Tous les callbacks sont no-op (Create
+		 * retourne 0 → NkShader::Compile retourne false → l'app sait via
+		 * IsValid()). Le `backendName` est utilise pour un log unique.
+		 * @param backendName À ÉCRIRE
+		 */
 		void NkShaderInstallUnsupportedBackend(const char *backendName);
 
 	} // namespace renderer

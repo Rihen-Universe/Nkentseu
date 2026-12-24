@@ -20,6 +20,9 @@ namespace nkentseu {
 		class NkTexture;
 
 		// ── A single draw group (one GPU draw call) ──────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkBatchGroup {
 				const NkTexture *texture = nullptr;
 				NkBlendMode blendMode = NkBlendMode::NK_ALPHA;
@@ -28,6 +31,9 @@ namespace nkentseu {
 		};
 
 		// =========================================================================
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkBatchRenderer2D : public NkIRenderer2D {
 			public:
 				// Maximum vertices / indices before an automatic flush.
@@ -68,13 +74,19 @@ namespace nkentseu {
 					return mViewIsCustom;
 				}
 
-				/// Centre du rectangle de reference des politiques d'ajustement.
+				/**
+				 * @brief Centre du rectangle de reference des politiques d'ajustement.
+				 * @return À ÉCRIRE
+				 */
 				NkVec2f CentreDeReference() const noexcept;
 
-				/// Pose la vue SANS la marquer custom. Reserve a la machinerie interne
-				/// (NkRenderTexture installe la vue de sa cible offscreen le temps d'un
-				/// rendu, puis restaure) : marquer custom ici, ce serait confisquer le
-				/// suivi automatique de la fenetre a la premiere texture de rendu.
+				/**
+				 * @brief Pose la vue SANS la marquer custom. Reserve a la machinerie interne
+				 * (NkRenderTexture installe la vue de sa cible offscreen le temps d'un
+				 * rendu, puis restaure) : marquer custom ici, ce serait confisquer le
+				 * suivi automatique de la fenetre a la premiere texture de rendu.
+				 * @param view À ÉCRIRE
+				 */
 				void SetViewInternal(const NkView2D &view);
 
 				void SetViewport(const NkRect2i &vp) override {

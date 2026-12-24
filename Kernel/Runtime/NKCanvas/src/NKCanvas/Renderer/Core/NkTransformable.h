@@ -39,6 +39,9 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkTransformable {
 			public:
 				NkTransformable() noexcept = default;
@@ -46,90 +49,141 @@ namespace nkentseu {
 
 				NkTransformable(const NkTransformable &) = default;
 				NkTransformable(NkTransformable &&) noexcept = default;
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				NkTransformable &operator=(const NkTransformable &) = default;
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				NkTransformable &operator=(NkTransformable &&) noexcept = default;
 
 				// ── Setters ─────────────────────────────────────────────────────
 
-				/// Place le drawable a la position monde (x, y).
+				/**
+				 * @brief Place le drawable a la position monde (x, y).
+				 * @param position À ÉCRIRE
+				 */
 				void SetPosition(const NkVec2f &position) noexcept {
 					mPosition = position;
 					mDirty = true;
 					mInverseDirty = true;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param x À ÉCRIRE
+				 * @param y À ÉCRIRE
+				 */
 				void SetPosition(float32 x, float32 y) noexcept {
 					SetPosition({x, y});
 				}
 
-				/// Fixe l'angle de rotation autour de `origin`.
-				///
-				/// L'angle est un math::NkAngle, PAS un flottant : c'est le type qui
-				/// porte l'unite, et non une convention a retenir. `NkAngle(90.f)`
-				/// vaut quatre-vingt-dix degres, `NkAngle::FromRad(k)` des radians,
-				/// et le compilateur refuse de confondre les deux.
-				///
-				/// C'est deja la convention des rotations 3D du moteur —
-				/// `NkQuatf::RotateZ`, `NkMat4f::Rotation` prennent un NkAngle. La
-				/// couche 2D etait la seule a prendre un flottant nu, et elle en
-				/// prenait DEUX unites : radians pour NkShape, degres pour NkSprite
-				/// et NkText. Quatre auteurs sur quatre annotaient l'unite en
-				/// commentaire de fin de ligne, ce qui etait le symptome. Unifie le
-				/// 2026-09-05.
+				/**
+				 * @brief Fixe l'angle de rotation autour de `origin`.
+				 *
+				 * L'angle est un math::NkAngle, PAS un flottant : c'est le type qui
+				 * porte l'unite, et non une convention a retenir. `NkAngle(90.f)`
+				 * vaut quatre-vingt-dix degres, `NkAngle::FromRad(k)` des radians,
+				 * et le compilateur refuse de confondre les deux.
+				 *
+				 * C'est deja la convention des rotations 3D du moteur —
+				 * `NkQuatf::RotateZ`, `NkMat4f::Rotation` prennent un NkAngle. La
+				 * couche 2D etait la seule a prendre un flottant nu, et elle en
+				 * prenait DEUX unites : radians pour NkShape, degres pour NkSprite
+				 * et NkText. Quatre auteurs sur quatre annotaient l'unite en
+				 * commentaire de fin de ligne, ce qui etait le symptome. Unifie le
+				 * 2026-09-05.
+				 * @param angle À ÉCRIRE
+				 */
 				void SetRotation(const math::NkAngle &angle) noexcept {
 					mRotation = angle.Rad();
 					mDirty = true;
 					mInverseDirty = true;
 				}
 
-				/// Fixe les facteurs d'echelle autour de `origin`.
+				/**
+				 * @brief Fixe les facteurs d'echelle autour de `origin`.
+				 * @param scale À ÉCRIRE
+				 */
 				void SetScale(const NkVec2f &scale) noexcept {
 					mScale = scale;
 					mDirty = true;
 					mInverseDirty = true;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param sx À ÉCRIRE
+				 * @param sy À ÉCRIRE
+				 */
 				void SetScale(float32 sx, float32 sy) noexcept {
 					SetScale({sx, sy});
 				}
 
-				/// Fixe le pivot local (rotation et scale se font autour).
-				/// Exemple : pour un sprite 64x64 que tu veux faire tourner
-				/// autour de son centre, SetOrigin({32, 32}).
+				/**
+				 * @brief Fixe le pivot local (rotation et scale se font autour).
+				 * Exemple : pour un sprite 64x64 que tu veux faire tourner
+				 * autour de son centre, SetOrigin({32, 32}).
+				 * @param origin À ÉCRIRE
+				 */
 				void SetOrigin(const NkVec2f &origin) noexcept {
 					mOrigin = origin;
 					mDirty = true;
 					mInverseDirty = true;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param x À ÉCRIRE
+				 * @param y À ÉCRIRE
+				 */
 				void SetOrigin(float32 x, float32 y) noexcept {
 					SetOrigin({x, y});
 				}
 
 				// ── Getters ─────────────────────────────────────────────────────
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVec2f GetPosition() const noexcept {
 					return mPosition;
 				}
 
-				/// L'angle courant. Il est RAMENE dans (-180, 180] par NkAngle : un
-				/// objet qui a fait dix tours rend l'angle equivalent, pas le cumul.
-				/// Un jeu qui a besoin du nombre de tours le compte lui-meme.
+				/**
+				 * @brief L'angle courant. Il est RAMENE dans (-180, 180] par NkAngle : un
+				 * objet qui a fait dix tours rend l'angle equivalent, pas le cumul.
+				 * Un jeu qui a besoin du nombre de tours le compte lui-meme.
+				 * @return À ÉCRIRE
+				 */
 				math::NkAngle GetRotation() const noexcept {
 					return math::NkAngle::FromRad(mRotation);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVec2f GetScale() const noexcept {
 					return mScale;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVec2f GetOrigin() const noexcept {
 					return mOrigin;
 				}
 
 				// ── Mutators incrementaux ───────────────────────────────────────
 
-				/// Translation : position += offset.
+				/**
+				 * @brief Translation : position += offset.
+				 * @param offset À ÉCRIRE
+				 */
 				void Move(const NkVec2f &offset) noexcept {
 					mPosition.x += offset.x;
 					mPosition.y += offset.y;
@@ -137,21 +191,32 @@ namespace nkentseu {
 					mInverseDirty = true;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param dx À ÉCRIRE
+				 * @param dy À ÉCRIRE
+				 */
 				void Move(float32 dx, float32 dy) noexcept {
 					Move({dx, dy});
 				}
 
-				/// Rotation cumulative : rotation += delta.
-				/// Le cumul se fait en interne SANS ramener l'angle dans un
-				/// intervalle : mille petits pas restent exacts. C'est seulement
-				/// GetRotation() qui ramene le resultat.
+				/**
+				 * @brief Rotation cumulative : rotation += delta.
+				 * Le cumul se fait en interne SANS ramener l'angle dans un
+				 * intervalle : mille petits pas restent exacts. C'est seulement
+				 * GetRotation() qui ramene le resultat.
+				 * @param delta À ÉCRIRE
+				 */
 				void Rotate(const math::NkAngle &delta) noexcept {
 					mRotation += delta.Rad();
 					mDirty = true;
 					mInverseDirty = true;
 				}
 
-				/// Scale cumulatif (multiplicatif) : scale *= factors.
+				/**
+				 * @brief Scale cumulatif (multiplicatif) : scale *= factors.
+				 * @param factors À ÉCRIRE
+				 */
 				void Scale(const NkVec2f &factors) noexcept {
 					mScale.x *= factors.x;
 					mScale.y *= factors.y;
@@ -159,36 +224,44 @@ namespace nkentseu {
 					mInverseDirty = true;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param sx À ÉCRIRE
+				 * @param sy À ÉCRIRE
+				 */
 				void Scale(float32 sx, float32 sy) noexcept {
 					Scale({sx, sy});
 				}
 
 				// ── Acces a la transformation calculee (avec cache) ─────────────
 
-				/// Retourne la NkTransform combinee, recalculee si necessaire.
-				///
-				/// Matrice cible (SFML-style) :
-				///   T = Translate(position) * Rotate(rotation) * Scale(scale) * Translate(-origin)
-				///
-				/// Forme 3x3 affine developpee :
-				///   | sx*cos   -sy*sin   px - ox*sx*cos + oy*sy*sin |
-				///   | sx*sin    sy*cos   py - ox*sx*sin - oy*sy*cos |
-				///   |   0         0                  1                |
-				///
-				/// Le ctor NkTransform prend (a00, a01, a02, a10, a11, a12) :
-				///   a00 = sx*cos = sxc
-				///   a01 = -sy*sin = -sys     ← fix 2026-05-30 : etait -syc (FAUX, dégénerait)
-				///   a02 = tx
-				///   a10 = sx*sin = sxs
-				///   a11 = sy*cos = syc       ← fix 2026-05-30 : etait sys (FAUX, dégénerait)
-				///   a12 = ty
-				///
-				/// Bug d'origine : avec rotation=0, scale=(1,1) on obtenait sys=0
-				/// et syc=1, et le code mettait m01=-syc=-1, m11=sys=0 → matrice
-				/// dégénérée transformant tout en ligne Y=ty. Conséquence :
-				/// paddles NkRectangleShape invisibles (vertices alignés en ligne),
-				/// même symptôme sur ball/dashes/circles. Les scores marchent car
-				/// DrawFilledRect ne passe PAS par NkTransformable.
+				/**
+				 * @brief Retourne la NkTransform combinee, recalculee si necessaire.
+				 *
+				 * Matrice cible (SFML-style) :
+				 *   T = Translate(position) * Rotate(rotation) * Scale(scale) * Translate(-origin)
+				 *
+				 * Forme 3x3 affine developpee :
+				 *   | sx*cos   -sy*sin   px - ox*sx*cos + oy*sy*sin |
+				 *   | sx*sin    sy*cos   py - ox*sx*sin - oy*sy*cos |
+				 *   |   0         0                  1                |
+				 *
+				 * Le ctor NkTransform prend (a00, a01, a02, a10, a11, a12) :
+				 *   a00 = sx*cos = sxc
+				 *   a01 = -sy*sin = -sys     ← fix 2026-05-30 : etait -syc (FAUX, dégénerait)
+				 *   a02 = tx
+				 *   a10 = sx*sin = sxs
+				 *   a11 = sy*cos = syc       ← fix 2026-05-30 : etait sys (FAUX, dégénerait)
+				 *   a12 = ty
+				 *
+				 * Bug d'origine : avec rotation=0, scale=(1,1) on obtenait sys=0
+				 * et syc=1, et le code mettait m01=-syc=-1, m11=sys=0 → matrice
+				 * dégénérée transformant tout en ligne Y=ty. Conséquence :
+				 * paddles NkRectangleShape invisibles (vertices alignés en ligne),
+				 * même symptôme sur ball/dashes/circles. Les scores marchent car
+				 * DrawFilledRect ne passe PAS par NkTransformable.
+				 * @return À ÉCRIRE
+				 */
 				const NkTransform &GetTransform() const noexcept {
 					if (mDirty) {
 						const float32 c = math::NkCos(mRotation);
@@ -205,8 +278,11 @@ namespace nkentseu {
 					return mCachedTransform;
 				}
 
-				/// Retourne l'inverse de la transformation (utile pour mapper
-				/// des coords ecran vers local). Cache distinct.
+				/**
+				 * @brief Retourne l'inverse de la transformation (utile pour mapper
+				 * des coords ecran vers local). Cache distinct.
+				 * @return À ÉCRIRE
+				 */
 				const NkTransform &GetInverseTransform() const noexcept {
 					if (mInverseDirty) {
 						mCachedInverse = GetTransform().GetInverse();

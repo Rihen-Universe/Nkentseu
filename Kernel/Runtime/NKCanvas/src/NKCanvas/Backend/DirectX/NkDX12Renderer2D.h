@@ -26,6 +26,9 @@ using Microsoft::WRL::ComPtr;
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkDX12Renderer2D final : public NkBatchRenderer2D {
 			public:
 				NkDX12Renderer2D() = default;

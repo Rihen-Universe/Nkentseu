@@ -8,6 +8,11 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief À ÉCRIRE
+	 * @param api À ÉCRIRE
+	 * @return À ÉCRIRE
+	 */
 	inline const char *NkGraphicsApiName(NkGraphicsApi api) {
 		switch (api) {
 			case NkGraphicsApi::NK_GFX_API_OPENGL:
@@ -31,6 +36,11 @@ namespace nkentseu {
 		}
 	}
 
+	/**
+	 * @brief À ÉCRIRE
+	 * @param api À ÉCRIRE
+	 * @return À ÉCRIRE
+	 */
 	inline bool NkGraphicsApiIsAvailable(NkGraphicsApi api) {
 		switch (api) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)

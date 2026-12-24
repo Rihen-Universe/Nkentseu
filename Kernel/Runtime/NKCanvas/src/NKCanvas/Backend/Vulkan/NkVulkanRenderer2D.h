@@ -21,6 +21,9 @@ namespace nkentseu {
 
 #if NKENTSEU_HAS_VULKAN_HEADERS
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkVulkanRenderer2D final : public NkBatchRenderer2D {
 			public:
 				NkVulkanRenderer2D() = default;
@@ -40,6 +43,10 @@ namespace nkentseu {
 				void Clear(const NkColor2D &col) override;
 
 				// Texture ops (called by NkTexture integration)
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static VkSampler GetDefaultSampler() {
 					return sSampler;
 				}
@@ -48,10 +55,40 @@ namespace nkentseu {
 				// dispatch table — see NkTextureBackend.h).
 				// Les callbacks sont statiques : ils s'appuient sur une registry
 				// globale (gVkTexRegistry dans le .cpp) capturee a Initialize().
+				/**
+				 * @brief À ÉCRIRE
+				 * @param w À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 * @param rgba À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static uint32 CreateVulkanTexture(uint32 w, uint32 h, const uint8 *rgba);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @param x À ÉCRIRE
+				 * @param y À ÉCRIRE
+				 * @param w À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 * @param rgba À ÉCRIRE
+				 */
 				static void UpdateVulkanTexture(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 */
 				static void DeleteVulkanTexture(uint32 id);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @param f À ÉCRIRE
+				 */
 				static void SetVulkanTextureFilter(uint32 id, NkTextureFilter f);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @param w À ÉCRIRE
+				 */
 				static void SetVulkanTextureWrap(uint32 id, NkTextureWrap w);
 
 			protected:

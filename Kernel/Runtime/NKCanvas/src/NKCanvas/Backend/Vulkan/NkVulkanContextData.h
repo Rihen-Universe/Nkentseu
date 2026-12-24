@@ -36,6 +36,9 @@ namespace nkentseu {
 	static constexpr uint32 kNkVkMaxFrames = 3;
 	static constexpr uint32 kNkVkMaxImages = 8;
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkVulkanContextData {
 			// --- Instance & surface ---
 			VkInstance instance = VK_NULL_HANDLE;

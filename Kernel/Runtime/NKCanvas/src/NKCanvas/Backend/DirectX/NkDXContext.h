@@ -13,6 +13,9 @@ namespace nkentseu {
 	// =========================================================================
 	// DX11
 	// =========================================================================
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	class NkDX11Context final : public NkIGraphicsContext {
 		public:
 			NkDX11Context() = default;
@@ -34,10 +37,18 @@ namespace nkentseu {
 			void *GetNativeContextData() override;
 			bool SupportsCompute() const override;
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			ID3D11Device1 *GetDevice() {
 				return mData.device.Get();
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			ID3D11DeviceContext1 *GetContext() {
 				return mData.context.Get();
 			}
@@ -57,6 +68,9 @@ namespace nkentseu {
 	// =========================================================================
 	// DX12
 	// =========================================================================
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	class NkDX12Context final : public NkIGraphicsContext {
 		public:
 			NkDX12Context() = default;
@@ -77,31 +91,64 @@ namespace nkentseu {
 			void *GetNativeContextData() override;
 			bool SupportsCompute() const override;
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			ID3D12Device5 *GetDevice() {
 				return mData.device.Get();
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			ID3D12CommandQueue *GetCommandQueue() {
 				return mData.commandQueue.Get();
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			ID3D12GraphicsCommandList4 *GetCommandList() {
 				return mData.cmdList.Get();
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 */
 			void FlushGPU(); // WaitIdle — appeler avant Shutdown ou resize manuel
 
-			/// (03/12/2026, antialiasing-4) LA CAPTURE en DX12 (NkRenderWindow::PrepareCapture puis CaptureToImage) : la
-			/// chaine FLIP_DISCARD jette le contenu d'une image presentee ; avec `KeepLastFrame(true)`, EndFrame copie le
-			/// back buffer dans un tampon de relecture JUSTE AVANT de le presenter. Meme contrat que
-			/// NkOpenGLContext::KeepLastFrame. `LireDerniereImage` attend le GPU puis rend l'image en RGBA (w x h x 4).
-			/// Contre-epreuve : NK_LISSAGE_MUTATION=dx12-capture-ignoree (rien n'est garde : la capture echoue).
+			/**
+			 * @brief (03/12/2026, antialiasing-4) LA CAPTURE en DX12 (NkRenderWindow::PrepareCapture puis CaptureToImage) : la
+			 * chaine FLIP_DISCARD jette le contenu d'une image presentee ; avec `KeepLastFrame(true)`, EndFrame copie le
+			 * back buffer dans un tampon de relecture JUSTE AVANT de le presenter. Meme contrat que
+			 * NkOpenGLContext::KeepLastFrame. `LireDerniereImage` attend le GPU puis rend l'image en RGBA (w x h x 4).
+			 * Contre-epreuve : NK_LISSAGE_MUTATION=dx12-capture-ignoree (rien n'est garde : la capture echoue).
+			 * @param garder À ÉCRIRE
+			 */
 			void KeepLastFrame(bool garder);
+			/**
+			 * @brief À ÉCRIRE
+			 * @param rgba À ÉCRIRE
+			 * @param w À ÉCRIRE
+			 * @param h À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			bool LireDerniereImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h);
 
 			// Callback ID3D12InfoQueue1 : forwarde les messages debug GPU vers
 			// NkLogger (sans ca, les messages partent vers OutputDebugString et
 			// sont invisibles hors debugger). Signature stdcall imposee par DX12.
+			/**
+			 * @brief À ÉCRIRE
+			 * @param category À ÉCRIRE
+			 * @param severity À ÉCRIRE
+			 * @param id À ÉCRIRE
+			 * @param description À ÉCRIRE
+			 * @param context À ÉCRIRE
+			 */
 			static void __stdcall DebugMessageCallback(D3D12_MESSAGE_CATEGORY category, D3D12_MESSAGE_SEVERITY severity,
 													   D3D12_MESSAGE_ID id, LPCSTR description, void *context);
 

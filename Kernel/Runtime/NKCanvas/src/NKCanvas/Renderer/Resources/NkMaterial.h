@@ -73,6 +73,9 @@ namespace nkentseu {
 
 		class NkTexture;
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkMaterial {
 			public:
 				NkMaterial() noexcept = default;
@@ -82,69 +85,145 @@ namespace nkentseu {
 				// expliciter copy/move plus tard.
 				NkMaterial(const NkMaterial &) = default;
 				NkMaterial(NkMaterial &&) noexcept = default;
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				NkMaterial &operator=(const NkMaterial &) = default;
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				NkMaterial &operator=(NkMaterial &&) noexcept = default;
 
 				// ── Shader rattache ────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param s À ÉCRIRE
+				 */
 				void SetShader(NkShader *s) noexcept {
 					mShader = s;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkShader *GetShader() noexcept {
 					return mShader;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkShader *GetShader() const noexcept {
 					return mShader;
 				}
 
 				// ── Etats GPU par defaut ───────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param m À ÉCRIRE
+				 */
 				void SetBlendMode(NkBlendMode m) noexcept {
 					mBlendMode = m;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkBlendMode GetBlendMode() const noexcept {
 					return mBlendMode;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param tex À ÉCRIRE
+				 */
 				void SetMainTexture(const NkTexture *tex) noexcept {
 					mMainTexture = tex;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkTexture *GetMainTexture() const noexcept {
 					return mMainTexture;
 				}
 
 				// ── Uniformes scalaires/vectoriels (cumules, Apply() les pose) ─
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param v À ÉCRIRE
+				 */
 				void SetFloat(const char *name, float32 v) {
 					Push(Uniform::Float, name, &v, 1);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param x À ÉCRIRE
+				 * @param y À ÉCRIRE
+				 */
 				void SetVec2(const char *name, float32 x, float32 y) {
 					float32 d[2]{x, y};
 					Push(Uniform::Vec2, name, d, 2);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param x À ÉCRIRE
+				 * @param y À ÉCRIRE
+				 * @param z À ÉCRIRE
+				 */
 				void SetVec3(const char *name, float32 x, float32 y, float32 z) {
 					float32 d[3]{x, y, z};
 					Push(Uniform::Vec3, name, d, 3);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param x À ÉCRIRE
+				 * @param y À ÉCRIRE
+				 * @param z À ÉCRIRE
+				 * @param w À ÉCRIRE
+				 */
 				void SetVec4(const char *name, float32 x, float32 y, float32 z, float32 w) {
 					float32 d[4]{x, y, z, w};
 					Push(Uniform::Vec4, name, d, 4);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param c À ÉCRIRE
+				 */
 				void SetColor(const char *name, const NkColor2D &c) {
 					const float32 inv = 1.f / 255.f;
 					SetVec4(name, c.r * inv, c.g * inv, c.b * inv, c.a * inv);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param mat16 À ÉCRIRE
+				 */
 				void SetMat4(const char *name, const float32 *mat16) {
 					Push(Uniform::Mat4, name, mat16, 16);
 				}
 
 				// ── Uniforme texture (slot indexe) ─────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param tex À ÉCRIRE
+				 * @param slot À ÉCRIRE
+				 */
 				void SetTexture(const char *name, const NkTexture *tex, uint32 slot = 0) {
 					TextureBinding tb;
 					tb.name = name;
@@ -161,10 +240,12 @@ namespace nkentseu {
 				}
 
 				// ── Application des uniformes au shader (avant draw) ───────────
-				/// Upload tous les uniformes accumules sur le NkShader rattache.
-				/// Appele automatiquement par States() — l'app peut aussi
-				/// l'invoquer manuellement (ex. apres avoir change un uniform
-				/// dans la frame loop sans repasser par States()).
+				/**
+				 * @brief Upload tous les uniformes accumules sur le NkShader rattache.
+				 * Appele automatiquement par States() — l'app peut aussi
+				 * l'invoquer manuellement (ex. apres avoir change un uniform
+				 * dans la frame loop sans repasser par States()).
+				 */
 				void Apply() const {
 					if (!mShader || !mShader->IsValid())
 						return;
@@ -193,8 +274,11 @@ namespace nkentseu {
 					}
 				}
 
-				/// Retourne un NkRenderStates pret a passer a target.Draw(drawable, mat.States()).
-				/// L'Apply() est invoque implicitement (uniformes uploades juste avant).
+				/**
+				 * @brief Retourne un NkRenderStates pret a passer a target.Draw(drawable, mat.States()).
+				 * L'Apply() est invoque implicitement (uniformes uploades juste avant).
+				 * @return À ÉCRIRE
+				 */
 				NkRenderStates States() const {
 					Apply();
 					NkRenderStates s;
@@ -207,6 +291,9 @@ namespace nkentseu {
 
 			private:
 				struct Uniform {
+						/**
+						 * @brief À ÉCRIRE
+						 */
 						enum Kind : uint8 { Float, Vec2, Vec3, Vec4, Mat4 };
 
 						Kind kind = Float;

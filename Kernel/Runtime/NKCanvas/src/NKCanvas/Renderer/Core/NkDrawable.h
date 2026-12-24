@@ -40,14 +40,21 @@ namespace nkentseu {
 		class NkRenderTarget;  // NkRenderTarget.h — pas encore livre (etape A.5)
 		struct NkRenderStates; // NkRenderStates.h  — etat compose (etape A.2, fait)
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkDrawable {
 			public:
 				virtual ~NkDrawable() noexcept = default;
 
-				/// Methode de rendu : le drawable se dessine sur `target`, en
-				/// composant son propre etat avec `states`.
-				/// `const` : un drawable ne mute pas pendant son rendu ;
-				/// les caches mutables (NkTransformable) restent valides.
+				/**
+				 * @brief Methode de rendu : le drawable se dessine sur `target`, en
+				 * composant son propre etat avec `states`.
+				 * `const` : un drawable ne mute pas pendant son rendu ;
+				 * les caches mutables (NkTransformable) restent valides.
+				 * @param target À ÉCRIRE
+				 * @param states À ÉCRIRE
+				 */
 				virtual void Draw(NkRenderTarget &target, const NkRenderStates &states) const = 0;
 		};
 

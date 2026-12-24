@@ -44,19 +44,38 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// Largeur d'une chaine, en pixels. 0 si la police ou le texte manque.
+		/**
+		 * @brief Largeur d'une chaine, en pixels. 0 si la police ou le texte manque.
+		 * @param f À ÉCRIRE
+		 * @param s À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline float32 NkTexteLargeur(nkgui::NkGuiFont *f, const char *s) noexcept {
 			return (f != nullptr && s != nullptr) ? f->MeasureWidth(s) : 0.f;
 		}
 
-		/// Hauteur d'une ligne. `secours` sert quand la police n'est pas chargee —
-		/// une mise en page qui divise par zero est pire qu'une mise en page fausse.
+		/**
+		 * @brief Hauteur d'une ligne. `secours` sert quand la police n'est pas chargee —
+		 * une mise en page qui divise par zero est pire qu'une mise en page fausse.
+		 * @param f À ÉCRIRE
+		 * @param secours À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline float32 NkTexteHauteurLigne(nkgui::NkGuiFont *f, float32 secours) noexcept {
 			return (f != nullptr && f->Face() != nullptr) ? f->LineHeight() : secours;
 		}
 
-		/// Texte cale a gauche, `topY` etant le HAUT du texte.
-		/// `maxWidth >= 0` tronque proprement au lieu de deborder.
+		/**
+		 * @brief Texte cale a gauche, `topY` etant le HAUT du texte.
+		 * `maxWidth >= 0` tronque proprement au lieu de deborder.
+		 * @param dl À ÉCRIRE
+		 * @param f À ÉCRIRE
+		 * @param x À ÉCRIRE
+		 * @param topY À ÉCRIRE
+		 * @param s À ÉCRIRE
+		 * @param c À ÉCRIRE
+		 * @param maxWidth À ÉCRIRE
+		 */
 		inline void NkTexte(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 x, float32 topY, const char *s,
 							const nkgui::NkColor &c, float32 maxWidth = -1.f) noexcept {
 			if (f != nullptr && f->Face() != nullptr && s != nullptr) {
@@ -64,19 +83,36 @@ namespace nkentseu {
 			}
 		}
 
-		/// Texte centre horizontalement sur `cx`.
+		/**
+		 * @brief Texte centre horizontalement sur `cx`.
+		 * @param dl À ÉCRIRE
+		 * @param f À ÉCRIRE
+		 * @param cx À ÉCRIRE
+		 * @param topY À ÉCRIRE
+		 * @param s À ÉCRIRE
+		 * @param c À ÉCRIRE
+		 */
 		inline void NkTexteCentre(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 cx, float32 topY,
 								  const char *s, const nkgui::NkColor &c) noexcept {
 			NkTexte(dl, f, cx - NkTexteLargeur(f, s) * 0.5f, topY, s, c);
 		}
 
-		/// Texte centre horizontalement sur `cx`, a une TAILLE donnee (hauteur de ligne en
-		/// pixels). La police est chargee a une taille de base ; on l'echelonne par
-		///     echelle = taille / hauteur de ligne de base,
-		/// et la largeur mesuree est multipliee par la meme echelle pour le centrage
-		/// (sinon un texte agrandi serait decale vers la droite). `topY` est le haut du texte.
-		/// Pour un jeu : titres, scores et etiquettes de tailles variables, sans charger
-		/// une police par taille.
+		/**
+		 * @brief Texte centre horizontalement sur `cx`, a une TAILLE donnee (hauteur de ligne en
+		 * pixels). La police est chargee a une taille de base ; on l'echelonne par
+		 *     echelle = taille / hauteur de ligne de base,
+		 * et la largeur mesuree est multipliee par la meme echelle pour le centrage
+		 * (sinon un texte agrandi serait decale vers la droite). `topY` est le haut du texte.
+		 * Pour un jeu : titres, scores et etiquettes de tailles variables, sans charger
+		 * une police par taille.
+		 * @param dl À ÉCRIRE
+		 * @param f À ÉCRIRE
+		 * @param cx À ÉCRIRE
+		 * @param topY À ÉCRIRE
+		 * @param s À ÉCRIRE
+		 * @param c À ÉCRIRE
+		 * @param taille À ÉCRIRE
+		 */
 		inline void NkTexteCentreTaille(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 cx, float32 topY,
 										const char *s, const nkgui::NkColor &c, float32 taille) noexcept {
 			if (f == nullptr || f->Face() == nullptr || s == nullptr || taille <= 0.f) {
@@ -88,15 +124,30 @@ namespace nkentseu {
 			dl.AddTextScaled(f->Face(), f->TexId(), math::NkVec2f(x, topY + f->Ascent() * echelle), s, c, echelle);
 		}
 
-		/// Texte cale a droite de `droite`.
+		/**
+		 * @brief Texte cale a droite de `droite`.
+		 * @param dl À ÉCRIRE
+		 * @param f À ÉCRIRE
+		 * @param droite À ÉCRIRE
+		 * @param topY À ÉCRIRE
+		 * @param s À ÉCRIRE
+		 * @param c À ÉCRIRE
+		 */
 		inline void NkTexteADroite(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 droite, float32 topY,
 								   const char *s, const nkgui::NkColor &c) noexcept {
 			NkTexte(dl, f, droite - NkTexteLargeur(f, s), topY, s, c);
 		}
 
-		/// Centre dans une boite, horizontalement ET verticalement.
-		/// C'est la forme d'un libelle de bouton — celle qu'on veut neuf fois sur
-		/// dix, et que personne n'ecrit juste du premier coup.
+		/**
+		 * @brief Centre dans une boite, horizontalement ET verticalement.
+		 * C'est la forme d'un libelle de bouton — celle qu'on veut neuf fois sur
+		 * dix, et que personne n'ecrit juste du premier coup.
+		 * @param dl À ÉCRIRE
+		 * @param f À ÉCRIRE
+		 * @param box À ÉCRIRE
+		 * @param s À ÉCRIRE
+		 * @param c À ÉCRIRE
+		 */
 		inline void NkTexteDansBoite(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, const nkgui::NkRect &box,
 									 const char *s, const nkgui::NkColor &c) noexcept {
 			if (f == nullptr || f->Face() == nullptr) {

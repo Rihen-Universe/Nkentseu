@@ -112,10 +112,18 @@ namespace nkentseu {
 #else
 		// ── Pas de compilateur runtime : retourne {} ─────────────────────────────────
 		// Les shaders pré-compilés (NkRenderer2DVkSpv.inl) sont obligatoires.
+		/**
+		 * @brief À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline NkVector<uint32> NkCompileVertGLSL(const char *) {
 			return {};
 		}
 
+		/**
+		 * @brief À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		inline NkVector<uint32> NkCompileFragGLSL(const char *) {
 			return {};
 		}

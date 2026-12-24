@@ -38,6 +38,9 @@ namespace nkentseu {
 		class NkIRenderer2D;
 		class NkTexture;
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkRenderTexture : public NkRenderTarget {
 			public:
 				NkRenderTexture() noexcept = default;
@@ -49,24 +52,43 @@ namespace nkentseu {
 				NkRenderTexture(const NkRenderTexture &) = delete;
 				NkRenderTexture &operator=(const NkRenderTexture &) = delete;
 
-				/// Cree le framebuffer offscreen via le dispatch backend actif.
-				/// Le `renderer` du target principal doit avoir ete initialise
-				/// (il a installe le NkRenderTextureBackend par son Initialize).
+				/**
+				 * @brief Cree le framebuffer offscreen via le dispatch backend actif.
+				 * Le `renderer` du target principal doit avoir ete initialise
+				 * (il a installe le NkRenderTextureBackend par son Initialize).
+				 * @param renderer À ÉCRIRE
+				 * @param width À ÉCRIRE
+				 * @param height À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool Create(NkIRenderer2D &renderer, uint32 width, uint32 height);
 
-				/// Libere le framebuffer (idempotent).
+				/**
+				 * @brief Libere le framebuffer (idempotent).
+				 */
 				void Destroy();
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsValid() const noexcept {
 					return mHandle != 0;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				uint32 GetHandle() const noexcept {
 					return mHandle;
 				}
 
-				/// GPU id de la color texture (utilisable par NkTexture::SetGPUId
-				/// ou par un shader user qui veut la sampler).
+				/**
+				 * @brief GPU id de la color texture (utilisable par NkTexture::SetGPUId
+				 * ou par un shader user qui veut la sampler).
+				 * @return À ÉCRIRE
+				 */
 				uint32 GetColorTextureGPUId() const noexcept;
 
 				// ── NkRenderTarget : implementations ───────────────────────────

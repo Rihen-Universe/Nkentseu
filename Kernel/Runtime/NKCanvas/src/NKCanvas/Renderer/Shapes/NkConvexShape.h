@@ -29,6 +29,9 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkConvexShape : public NkShape {
 			public:
 				NkConvexShape() noexcept = default;
@@ -37,10 +40,19 @@ namespace nkentseu {
 					mPoints.Resize(pointCount);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param n À ÉCRIRE
+				 */
 				void SetPointCount(uint32 n) {
 					mPoints.Resize(n);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param index À ÉCRIRE
+				 * @param p À ÉCRIRE
+				 */
 				void SetPoint(uint32 index, NkVec2f p) {
 					if (index < mPoints.Size())
 						mPoints[index] = p;

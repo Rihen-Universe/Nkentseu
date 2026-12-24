@@ -13,6 +13,9 @@
 namespace nkentseu {
 
 #if NKENTSEU_HAS_VULKAN_HEADERS
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkVulkanComputeData {
 			VkDevice device = VK_NULL_HANDLE;
 			VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
@@ -25,12 +28,24 @@ namespace nkentseu {
 	};
 #endif
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	class NkVulkanComputeContext final : public NkIComputeContext {
 		public:
 			NkVulkanComputeContext() = default;
 			~NkVulkanComputeContext() override;
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @param desc À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			bool Init(const NkContextDesc &desc);
+			/**
+			 * @brief À ÉCRIRE
+			 * @param gfx À ÉCRIRE
+			 */
 			void InitFromGraphicsContext(NkIGraphicsContext *gfx);
 
 			bool IsValid() const override;

@@ -9,6 +9,9 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	class NkVulkanContext final : public NkIGraphicsContext {
 		public:
 			NkVulkanContext() = default;
@@ -36,30 +39,59 @@ namespace nkentseu {
 			void RemoveCleanUpCallback(NkSwapchainCallbackHandle h) override;
 			void RemoveRecreateCallback(NkSwapchainCallbackHandle h) override;
 
-			/// (21/12/2026, nkagency-22) LA CAPTURE EN VULKAN, comme en DirectX 12 (NkDX12Context) : l'image d'une chaine
-			/// n'appartient plus a l'application une fois presentee. `KeepLastFrame(true)` : EndFrame copie l'image
-			/// AVANT sa presentation ; `LireDerniereImage` la rend en RGBA (w x h x 4, rangee du haut d'abord).
+			/**
+			 * @brief (21/12/2026, nkagency-22) LA CAPTURE EN VULKAN, comme en DirectX 12 (NkDX12Context) : l'image d'une chaine
+			 * n'appartient plus a l'application une fois presentee. `KeepLastFrame(true)` : EndFrame copie l'image
+			 * AVANT sa presentation ; `LireDerniereImage` la rend en RGBA (w x h x 4, rangee du haut d'abord).
+			 * @param garder À ÉCRIRE
+			 */
 			void KeepLastFrame(bool garder);
+			/**
+			 * @brief À ÉCRIRE
+			 * @param rgba À ÉCRIRE
+			 * @param w À ÉCRIRE
+			 * @param h À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			bool LireDerniereImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h);
 
 #if NKENTSEU_HAS_VULKAN_HEADERS
 			// Direct typed access to avoid void* casts.
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			VkDevice GetDevice() const {
 				return mData.device;
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			VkRenderPass GetRenderPass() const {
 				return mData.renderPass;
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			VkCommandBuffer GetCurrentCommandBuffer() const {
 				return mData.commandBuffers[mData.currentFrame];
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 * @return À ÉCRIRE
+			 */
 			VkFramebuffer GetCurrentFramebuffer() const {
 				return mData.framebuffers[mData.currentImageIndex];
 			}
 
+			/**
+			 * @brief À ÉCRIRE
+			 */
 			void WaitIdle() const {
 				if (mData.device)
 					vkDeviceWaitIdle(mData.device);

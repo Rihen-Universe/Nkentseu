@@ -13,8 +13,17 @@
 #endif
 #include <windows.h>
 // Pointeurs de fonctions WGL ARB (utilisés quand NK_NO_GLAD2 est défini)
+/**
+ * @brief À ÉCRIRE
+ */
 using PFNWGLCREATECONTEXTATTRIBSARBPROC = HGLRC(WINAPI *)(HDC, HGLRC, const int *);
+/**
+ * @brief À ÉCRIRE
+ */
 using PFNWGLCHOOSEPIXELFORMATARBPROC = BOOL(WINAPI *)(HDC, const int *, const FLOAT *, UINT, int *, UINT *);
+/**
+ * @brief À ÉCRIRE
+ */
 using PFNWGLSWAPINTERVALEXTPROC = BOOL(WINAPI *)(int);
 
 #elif defined(NKENTSEU_WINDOWING_XLIB)
@@ -82,7 +91,13 @@ using UIView = struct objc_object;
 
 namespace nkentseu {
 
+	/**
+	 * @brief À ÉCRIRE
+	 */
 	struct NkOpenGLContextData {
+			/**
+			 * @brief À ÉCRIRE
+			 */
 			using ProcAddressFn = void *(*)(const char *);
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)

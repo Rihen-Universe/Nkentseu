@@ -43,6 +43,9 @@ namespace nkentseu {
 
 		// Bridge immediate-mode NKUI -> NKCanvas. Possede les textures uploadees
 		// (atlas police / images), indexees par le texId NKUI.
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		class NkUICanvasBackend {
 			public:
 				NkUICanvasBackend() = default;
@@ -55,17 +58,52 @@ namespace nkentseu {
 				NkUICanvasBackend &operator=(const NkUICanvasBackend &) = delete;
 
 				// renderer : NkIRenderer2D actif (cf. NkRenderWindow / NkRenderer2D).
+				/**
+				 * @brief À ÉCRIRE
+				 * @param renderer À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool Init(NkIRenderer2D *renderer);
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void Destroy();
 
 				// Rend toutes les couches du contexte NKUI. A appeler entre
 				// Begin()/End() de la cible. fbW/fbH = taille framebuffer (clip).
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @param fbW À ÉCRIRE
+				 * @param fbH À ÉCRIRE
+				 */
 				void Submit(const nkui::NkUIContext &ctx, uint32 fbW, uint32 fbH);
 
 				// Upload / mise a jour d'une texture NKUI (texId != 0).
 				// RGBA8 : data = w*h*4. Gray8 : data = w*h (etendu en RGBA blanc + alpha).
+				/**
+				 * @brief À ÉCRIRE
+				 * @param texId À ÉCRIRE
+				 * @param data À ÉCRIRE
+				 * @param width À ÉCRIRE
+				 * @param height À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool UploadTextureRGBA8(uint32 texId, const uint8 *data, int32 width, int32 height);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param texId À ÉCRIRE
+				 * @param data À ÉCRIRE
+				 * @param width À ÉCRIRE
+				 * @param height À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool UploadTextureGray8(uint32 texId, const uint8 *data, int32 width, int32 height);
+				/**
+				 * @brief À ÉCRIRE
+				 * @param texId À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool HasTexture(uint32 texId) const noexcept;
 
 			private:
