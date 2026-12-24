@@ -1,16 +1,18 @@
 // =============================================================================
-// NKMedia/Codecs/Opus/NkOpusDecoder.h
-// -----------------------------------------------------------------------------
-// Décodeur Opus complet (RFC 6716) — DISPATCHER. Analyse le TOC d'un paquet puis
-// route chaque trame Opus vers le bon décodeur :
-//   - CELT-only (config 16-31) → NkCeltDecoder (48 kHz natif) ;
-//   - SILK-only (config 0-11)  → NkSilkTop + NkSilkResampler (interne → 48 kHz) ;
-//   - Hybride (config 12-15)   → SILK bande basse + CELT bande haute (même range decoder).
-// Sortie PCM int16 à 48 kHz, entrelacée L R L R… en stéréo (DecodePacket renvoie le
-// nombre TOTAL de valeurs int16 écrites : échantillons × canaux). Zero-STL.
-//
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkOpusDecoder.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le décodeur Opus complet (RFC 6716) : il lit l'octet TOC de chaque paquet et envoie chaque trame à CELT,
+ *        à SILK ou aux deux (hybride).
+ * @ingroup MediaModule
+ * @note CELT seul (configurations 16 à 31) : NkCeltDecoder, à 48 kHz. SILK seul (0 à 11) : NkSilkTop puis
+ *       NkSilkResampler vers 48 kHz. Hybride (12 à 15) : SILK pour la bande basse, CELT pour la bande haute, sur le
+ *       même décodeur à plage. Sortie PCM int16 à 48 kHz, entrelacée en stéréo.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -22,6 +24,11 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief Le décodeur Opus d'un flux : l'état de SILK, de ses rééchantillonneurs et de CELT, gardé d'un paquet
+		 *        à l'autre.
+		 * @ingroup MediaModule
+		 */
 		struct NkOpusDecoder {
 				NkSilkTop mSilk;
 				NkSilkResampler mResampler;		// canal gauche (ou mono)
@@ -34,12 +41,29 @@ namespace nkentseu {
 				int32 mChannels = 1;
 				int32 mPrevMode = -1; // mode de la trame précédente (reset CELT au changement)
 
+				/**
+				 * @brief Prépare le décodeur pour un flux.
+				 * @param channels Le nombre de canaux de sortie (1 ou 2).
+				 */
 				void Init(int32 channels);
 
 				// Décode un paquet Opus → PCM int16 48 kHz (entrelacé si stéréo).
 				// Renvoie le nombre total de valeurs int16 écrites (échantillons × canaux).
+				/**
+				 * @brief Décode un paquet en PCM int16 à 48 kHz, entrelacé en stéréo.
+				 * @param data Le paquet.
+				 * @param len Sa taille en octets.
+				 * @param out48 La sortie ; prévoir 120 ms par canal (5760 valeurs par canal).
+				 * @return Le nombre total de valeurs écrites (échantillons x canaux) ; 0 si le paquet est malformé.
+				 * @note Dans un flux stéréo, une trame mono à composante CELT est sautée (le décodeur CELT a un nombre
+				 *       de canaux fixe) ; une trame SILK mono est dupliquée.
+				 */
 				int32 DecodePacket(const uint8 *data, int32 len, int16 *out48);
 
+				/**
+				 * @brief Décode un paquet CELT seul de silence forgé (20 ms, mono) et vérifie le nombre d'échantillons.
+				 * @return true si le décodage rend 960 échantillons.
+				 */
 				static bool SelfTest();
 		};
 

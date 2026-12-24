@@ -9,7 +9,7 @@
 #include "NKMedia/Codecs/Video/H264/NkH264Transform.h"
 #include "NKMedia/Codecs/Video/H264/NkH264Cavlc.h"
 #include "NKMemory/NKMemory.h"
-#include "NKTime/NkChrono.h" // (23/10) les chronos du profil (ActiverProfil)
+#include "NKTime/NkChrono.h" // (23/10) les chronos du profil (EnableProfile)
 #include "NKCore/NkAtomic.h"
 #include "NKThreading/NkThreadPool.h" // (23/10) les tranches encodees en parallele
 
@@ -19,10 +19,10 @@ namespace nkentseu {
 		namespace {
 			// (23/10) LES TRANCHES EN PARALLELE. Chaque fil encode UNE tranche (des rangees entieres de
 			// macroblocs) ; la norme rend indisponible tout voisin d'une AUTRE tranche (§7.4.3 et §6.4.8) :
-			// tlTrancheHaut est la premiere rangee de la tranche que CE fil encode (0 hors du parallele), et
-			// chaque test « le voisin du dessus existe » la compare au lieu de 0. tlProfil : le profil de la tranche.
-			thread_local int32 tlTrancheHaut = 0;
-			thread_local NkH264Encoder::Profil *tlProfil = nullptr;
+			// tlSliceTop est la premiere rangee de la tranche que CE fil encode (0 hors du parallele), et
+			// chaque test « le voisin du dessus existe » la compare au lieu de 0. tlProfile : le profil de la tranche.
+			thread_local int32 tlSliceTop = 0;
+			thread_local NkH264Encoder::Profile *tlProfile = nullptr;
 
 			threading::NkThreadPool &H264Pool() {
 				static threading::NkThreadPool pool(0u); // 0 = les coeurs logiques
@@ -33,30 +33,30 @@ namespace nkentseu {
 			/// indices sont pris DANS L'ORDRE (un indice n'est pris qu'apres tous ceux d'avant) : un indice peut donc
 			/// attendre la progression d'un indice plus petit sans risque d'interblocage (le front d'onde du
 			/// deblocage).
-			template <typename F> void H264EnParallele(int32 count, int32 fils, F &&fn) {
-				const int32 aides = (fils < count ? fils : count) - 1;
-				if (aides <= 0) {
+			template <typename F> void H264InParallel(int32 count, int32 threads, F &&fn) {
+				const int32 helpers = (threads < count ? threads : count) - 1;
+				if (helpers <= 0) {
 					for (int32 i = 0; i < count; ++i)
 						fn(i);
 					return;
 				}
-				NkAtomic<int32> suivant(0), faits(0), sortis(0);
-				auto travail = [&]() {
+				NkAtomic<int32> next(0), done(0), exited(0);
+				auto work = [&]() {
 					for (;;) {
-						const int32 i = suivant.FetchAdd(1);
+						const int32 i = next.FetchAdd(1);
 						if (i >= count)
 							break;
 						fn(i);
-						faits.FetchAdd(1);
+						done.FetchAdd(1);
 					}
 				};
-				for (int32 h = 0; h < aides; ++h)
-					H264Pool().Enqueue([&travail, &sortis]() {
-						travail();
-						sortis.FetchAdd(1);
+				for (int32 h = 0; h < helpers; ++h)
+					H264Pool().Enqueue([&work, &exited]() {
+						work();
+						exited.FetchAdd(1);
 					});
-				travail();
-				while (faits.Load() < count || sortis.Load() < aides)
+				work();
+				while (done.Load() < count || exited.Load() < helpers)
 					NkChrono::YieldThread();
 			}
 
@@ -299,8 +299,8 @@ namespace nkentseu {
 			mChromaW = mLumaW / 2;
 			mChromaH = mLumaH / 2;
 			mFrame = 0;
-			mDepuisIdr = 0;
-			mForcerIdr = false;
+			mSinceIdr = 0;
+			mForceIdr = false;
 
 			const usize lumaN = (usize)mLumaW * mLumaH, chromaN = (usize)mChromaW * mChromaH;
 			mY = (uint8 *)memory::NkAlloc(lumaN);
@@ -320,9 +320,9 @@ namespace nkentseu {
 			mMvY = (int32 *)memory::NkAlloc((usize)mMbW * mMbH * sizeof(int32));
 			mMbInter = (int32 *)memory::NkAlloc((usize)mMbW * mMbH * sizeof(int32));
 			// (23/10) les plans demi-pel de la reference et les vecteurs de l'image precedente (recherche rapide)
-			mPlanPas = mLumaW + 2 * kPlanMarge;
-			mPlanLignes = mLumaH + 2 * kPlanMarge;
-			const usize planN = (usize)mPlanPas * mPlanLignes;
+			mPlanPas = mLumaW + 2 * kPlaneMargin;
+			mPlaneLines = mLumaH + 2 * kPlaneMargin;
+			const usize planN = (usize)mPlanPas * mPlaneLines;
 			mPlanF = (uint8 *)memory::NkAlloc(planN);
 			mPlanB = (uint8 *)memory::NkAlloc(planN);
 			mPlanH = (uint8 *)memory::NkAlloc(planN);
@@ -330,7 +330,7 @@ namespace nkentseu {
 			mPlanHor = (int16 *)memory::NkAlloc(planN * sizeof(int16));
 			mMvPrecX = (int32 *)memory::NkAlloc((usize)mMbW * mMbH * sizeof(int32));
 			mMvPrecY = (int32 *)memory::NkAlloc((usize)mMbW * mMbH * sizeof(int32));
-			mPlansPrets = false;
+			mPlanesReady = false;
 			if (mMvPrecX && mMvPrecY)
 				for (int32 i = 0; i < mMbW * mMbH; ++i)
 					mMvPrecX[i] = mMvPrecY[i] = 0;
@@ -390,7 +390,7 @@ namespace nkentseu {
 			mPlanF = mPlanB = mPlanH = mPlanJ = nullptr;
 			mPlanHor = nullptr;
 			mMvPrecX = mMvPrecY = nullptr;
-			mPlansPrets = false;
+			mPlanesReady = false;
 			if (mLumaNz)
 				memory::NkFree(mLumaNz);
 			for (int32 c = 0; c < 2; ++c)
@@ -416,19 +416,19 @@ namespace nkentseu {
 
 		// --------------------------------------------------------------------------
 		void NkH264Encoder::ConvertToYuv(const uint8 *pixels, NkVideoInputFormat fmt) {
-			const int32 ibpp = (fmt == NkVideoInputFormat::RGBA32) ? 4 : 3;
+			const int32 ibpp = (fmt == NkVideoInputFormat::NK_VideoInputFormat_RGBA32) ? 4 : 3;
 			// (23/10) image deja multiple de 16 (720p, 1080p a 1088 pres...) : lignes lues directement, sans borner
 			// chaque pixel ni retester le format ; memes formules, memes valeurs.
 			if (mLumaW == mWidth && mLumaH == mHeight) {
-				const int32 ir = fmt == NkVideoInputFormat::BGR24 ? 2 : 0, ib = 2 - ir;
-				H264EnParallele(mMbH, TranchesEffectives(), [&](int32 bande) { // 16 lignes luma, 8 chroma
-					for (int32 y = bande * 16; y < bande * 16 + 16; ++y) {
+				const int32 ir = fmt == NkVideoInputFormat::NK_VideoInputFormat_BGR24 ? 2 : 0, ib = 2 - ir;
+				H264InParallel(mMbH, EffectiveSlices(), [&](int32 band) { // 16 lignes luma, 8 chroma
+					for (int32 y = band * 16; y < band * 16 + 16; ++y) {
 						const uint8 *p = pixels + (usize)y * mWidth * ibpp;
 						uint8 *d = mY + (usize)y * mLumaW;
 						for (int32 x = 0; x < mLumaW; ++x, p += ibpp)
 							d[x] = (uint8)ClampU8((77 * p[ir] + 150 * p[1] + 29 * p[ib]) >> 8);
 					}
-					for (int32 cy = bande * 8; cy < bande * 8 + 8; ++cy) {
+					for (int32 cy = band * 8; cy < band * 8 + 8; ++cy) {
 						const uint8 *p0 = pixels + (usize)(cy * 2) * mWidth * ibpp, *p1 = p0 + (usize)mWidth * ibpp;
 						uint8 *db = mCb + (usize)cy * mChromaW, *dr = mCr + (usize)cy * mChromaW;
 						for (int32 cx = 0; cx < mChromaW; ++cx, p0 += 2 * ibpp, p1 += 2 * ibpp) {
@@ -448,7 +448,7 @@ namespace nkentseu {
 					const int32 sx = Clamp(x, 0, mWidth - 1);
 					const uint8 *p = pixels + ((usize)sy * mWidth + sx) * ibpp;
 					int32 r, g, b;
-					if (fmt == NkVideoInputFormat::BGR24) {
+					if (fmt == NkVideoInputFormat::NK_VideoInputFormat_BGR24) {
 						b = p[0];
 						g = p[1];
 						r = p[2];
@@ -468,7 +468,7 @@ namespace nkentseu {
 							const int32 yy = Clamp(cy * 2 + dy, 0, mHeight - 1);
 							const int32 xx = Clamp(cx * 2 + dx, 0, mWidth - 1);
 							const uint8 *p = pixels + ((usize)yy * mWidth + xx) * ibpp;
-							if (fmt == NkVideoInputFormat::BGR24) {
+							if (fmt == NkVideoInputFormat::NK_VideoInputFormat_BGR24) {
 								sb += p[0];
 								sg += p[1];
 								sr += p[2];
@@ -489,7 +489,7 @@ namespace nkentseu {
 		// CAVLC, reconstruction. Chroma en prédiction DC seule (pas de résidu).
 		void NkH264Encoder::EncodeMacroblock(NkH264BitWriter &bs, int32 mbX, int32 mbY) {
 			const int32 px = mbX * 16, py = mbY * 16;
-			const bool availTop = mbY > tlTrancheHaut, availLeft = mbX > 0; // (23/10) pas au-dessus de la tranche
+			const bool availTop = mbY > tlSliceTop, availLeft = mbX > 0; // (23/10) pas au-dessus de la tranche
 			const int32 nzW = mMbW * 4;
 
 			// --- voisins luma reconstruits ---
@@ -628,7 +628,7 @@ namespace nkentseu {
 					// nC depuis les voisins (grille déjà remplie pour les blocs précédents)
 					const int32 nAx = bx - 1, nBy = by - 1;
 					const int32 nA = (bx > 0) ? mLumaNz[by * nzW + nAx] : -1;
-					const int32 nB = (by > tlTrancheHaut * 4) ? mLumaNz[nBy * nzW + bx] : -1;
+					const int32 nB = (by > tlSliceTop * 4) ? mLumaNz[nBy * nzW + bx] : -1;
 					const int32 nC = PredictNc(nA, nB);
 					int32 acScan[15];
 					for (int32 k = 1; k < 16; ++k)
@@ -767,7 +767,7 @@ namespace nkentseu {
 					int32 tc = 0;
 					if (c.cbp & 2) {
 						const int32 nA = (bx > 0) ? mChromaNz[comp][by * cnzW + (bx - 1)] : -1;
-						const int32 nB = (by > tlTrancheHaut * 2) ? mChromaNz[comp][(by - 1) * cnzW + bx] : -1;
+						const int32 nB = (by > tlSliceTop * 2) ? mChromaNz[comp][(by - 1) * cnzW + bx] : -1;
 						const int32 nC = PredictNc(nA, nB);
 						int32 acScan[15];
 						for (int32 k = 1; k < 16; ++k)
@@ -784,8 +784,8 @@ namespace nkentseu {
 		void NkH264Encoder::EncodeMbIntra4x4(NkH264BitWriter &bs, int32 mbX, int32 mbY) {
 			const int32 px = mbX * 16, py = mbY * 16;
 			const int32 nzW = mMbW * 4;
-			const bool availTop = mbY > tlTrancheHaut, availLeft = mbX > 0; // (23/10) pas au-dessus de la tranche
-			const bool availTrMb = (mbY > tlTrancheHaut) && (mbX < mMbW - 1);
+			const bool availTop = mbY > tlSliceTop, availLeft = mbX > 0; // (23/10) pas au-dessus de la tranche
+			const bool availTrMb = (mbY > tlSliceTop) && (mbX < mMbW - 1);
 
 			uint8 src[256];
 			for (int32 j = 0; j < 16; ++j)
@@ -868,7 +868,7 @@ namespace nkentseu {
 				// dcPredModePredictedFlag force les DEUX à DC(2) → predMode = 2 ; sinon min des deux.
 				const int32 bx = mbX * 4 + x4 / 4, by = mbY * 4 + y4 / 4;
 				int32 predMode;
-				if (bx == 0 || by == tlTrancheHaut * 4) { // (23/10) le bord de la tranche
+				if (bx == 0 || by == tlSliceTop * 4) { // (23/10) le bord de la tranche
 					predMode = 2;
 				} else {
 					const int32 intraA = mI4Mode[by * nzW + (bx - 1)];
@@ -932,7 +932,7 @@ namespace nkentseu {
 					LumaBlk(blk, x4, y4);
 					const int32 bx = mbX * 4 + x4 / 4, by = mbY * 4 + y4 / 4;
 					const int32 nA = (bx > 0) ? mLumaNz[by * nzW + (bx - 1)] : -1;
-					const int32 nB = (by > tlTrancheHaut * 4) ? mLumaNz[(by - 1) * nzW + bx] : -1;
+					const int32 nB = (by > tlSliceTop * 4) ? mLumaNz[(by - 1) * nzW + bx] : -1;
 					const int32 nC = PredictNc(nA, nB);
 					int32 scan[16];
 					for (int32 i = 0; i < 16; ++i)
@@ -1012,7 +1012,7 @@ namespace nkentseu {
 				}
 			};
 
-			auto deblocMb = [&](int32 mbX, int32 mbY) {
+			auto deblockMb = [&](int32 mbX, int32 mbY) {
 				int32 bS[4];
 				// --- luma : bords verticaux (par segment de 4 lignes) ---
 				for (int32 e = 0; e < 4; ++e) {
@@ -1078,25 +1078,25 @@ namespace nkentseu {
 			// et les 3 lignes du bas de celui du dessus ; ce dernier est lui-meme touche par le bord gauche de SON
 			// voisin de droite. Le macrobloc (x, y) attend donc que la rangee y-1 ait fini (x+1) : l'ordre de la norme
 			// (raster) est respecte pour chaque pixel, le resultat est le meme au bit pres.
-			const int32 fils = TranchesEffectives();
-			if (fils <= 1 || mMbH > 256) {
+			const int32 threads = EffectiveSlices();
+			if (threads <= 1 || mMbH > 256) {
 				for (int32 mbY = 0; mbY < mMbH; ++mbY)
 					for (int32 mbX = 0; mbX < mMbW; ++mbX)
-						deblocMb(mbX, mbY);
+						deblockMb(mbX, mbY);
 				return;
 			}
-			NkAtomic<int32> faits[256]; // macroblocs finis de chaque rangee
+			NkAtomic<int32> done[256]; // macroblocs finis de chaque rangee
 			for (int32 y = 0; y < mMbH; ++y)
-				faits[y].Store(0);
-			H264EnParallele(mMbH, fils, [&](int32 mbY) {
+				done[y].Store(0);
+			H264InParallel(mMbH, threads, [&](int32 mbY) {
 				for (int32 mbX = 0; mbX < mMbW; ++mbX) {
 					if (mbY > 0) {
-						const int32 attendu = mbX + 2 < mMbW ? mbX + 2 : mMbW;
-						while (faits[mbY - 1].Load() < attendu)
+						const int32 expected = mbX + 2 < mMbW ? mbX + 2 : mMbW;
+						while (done[mbY - 1].Load() < expected)
 							NkChrono::YieldThread();
 					}
-					deblocMb(mbX, mbY);
-					faits[mbY].Store(mbX + 1);
+					deblockMb(mbX, mbY);
+					done[mbY].Store(mbX + 1);
 				}
 			});
 		}
@@ -1105,22 +1105,22 @@ namespace nkentseu {
 		// Compensation de mouvement luma quart-pel (§8.4.2.2.1) : 6-tap demi-pel + moyenne quart-pel.
 		void NkH264Encoder::McLuma(int32 px, int32 py, int32 mvx, int32 mvy, uint8 out[256]) {
 			// (23/10) les plans demi-pel quand ils couvrent le bloc ; sinon la formule bornee (memes valeurs).
-			if (mPlansPrets && McLumaPlans(px, py, mvx, mvy, out))
+			if (mPlanesReady && McLumaPlans(px, py, mvx, mvy, out))
 				return;
-			McLumaBorne(px, py, mvx, mvy, out);
+			McLumaBounded(px, py, mvx, mvy, out);
 		}
 
-		// (23/10) LES PLANS. Origine (-kPlanMarge, -kPlanMarge) de l'image ; F = la reference lue BORNEE (ses
+		// (23/10) LES PLANS. Origine (-kPlaneMargin, -kPlaneMargin) de l'image ; F = la reference lue BORNEE (ses
 		// bords prolonges, exactement ce que lit R() ci-dessous) ; Hor = le filtre 6 prises horizontal brut ;
 		// b = Clip((Hor+16)>>5) ; h = Clip((Ver+16)>>5) ; j = Clip((6 prises verticales de Hor + 512)>>10).
 		// b, h et j sont valides sur [2, pas-3) de chaque axe du plan (les prises restent dans F).
-		void NkH264Encoder::PreparerPlans() {
-			const int32 M = kPlanMarge, W = mLumaW, H = mLumaH, PW = mPlanPas, PH = mPlanLignes;
-			const int32 bandes = (PH + 31) / 32, fils = TranchesEffectives();
+		void NkH264Encoder::PreparePlanes() {
+			const int32 M = kPlaneMargin, W = mLumaW, H = mLumaH, PW = mPlanPas, PH = mPlaneLines;
+			const int32 bands = (PH + 31) / 32, threads = EffectiveSlices();
 			// (23/10) passe 1, en parallele par bandes de 32 lignes : F, le filtre horizontal brut, b
-			H264EnParallele(bandes, fils, [&](int32 bande) {
-				const int32 yFin = bande * 32 + 32 < PH ? bande * 32 + 32 : PH;
-				for (int32 y = bande * 32; y < yFin; ++y) {
+			H264InParallel(bands, threads, [&](int32 band) {
+				const int32 yEnd = band * 32 + 32 < PH ? band * 32 + 32 : PH;
+				for (int32 y = band * 32; y < yEnd; ++y) {
 					const int32 sy = y - M < 0 ? 0 : (y - M >= H ? H - 1 : y - M);
 					const uint8 *s = mRefY + (usize)sy * W;
 					uint8 *d = mPlanF + (usize)y * PW;
@@ -1140,12 +1140,12 @@ namespace nkentseu {
 					}
 				}
 			});
-			const int32 arrondiJ = mutationPlansArrondi ? 513 : 512; // contre-epreuve h264-plans-arrondi
+			const int32 roundedJ = mutationRoundedPlanes ? 513 : 512; // contre-epreuve h264-plans-arrondi
 			// passe 2 (apres TOUTE la passe 1 : elle lit 2 lignes au-dessus et 3 au-dessous) : h, j
-			H264EnParallele(bandes, fils, [&](int32 bande) {
-				const int32 yDebut = bande * 32 < 2 ? 2 : bande * 32,
-							yFin = bande * 32 + 32 < PH - 3 ? bande * 32 + 32 : PH - 3;
-				for (int32 y = yDebut; y < yFin; ++y) {
+			H264InParallel(bands, threads, [&](int32 band) {
+				const int32 yStart = band * 32 < 2 ? 2 : band * 32,
+							yEnd = band * 32 + 32 < PH - 3 ? band * 32 + 32 : PH - 3;
+				for (int32 y = yStart; y < yEnd; ++y) {
 					const uint8 *f0 = mPlanF + (usize)(y - 2) * PW, *f1 = f0 + PW, *f2 = f1 + PW, *f3 = f2 + PW,
 								*f4 = f3 + PW, *f5 = f4 + PW;
 					uint8 *hv = mPlanH + (usize)y * PW;
@@ -1158,21 +1158,21 @@ namespace nkentseu {
 					uint8 *j = mPlanJ + (usize)y * PW;
 					for (int32 x = 2; x < PW - 3; ++x) {
 						const int32 v = h0[x] - 5 * h1[x] + 20 * h2[x] + 20 * h3[x] - 5 * h4[x] + h5[x];
-						j[x] = (uint8)ClampU8((v + arrondiJ) >> 10);
+						j[x] = (uint8)ClampU8((v + roundedJ) >> 10);
 					}
 				}
 			});
-			mPlansPrets = true;
+			mPlanesReady = true;
 		}
 
 		bool NkH264Encoder::McLumaPlans(int32 px, int32 py, int32 mvx, int32 mvy, uint8 out[256]) const {
-			const int32 M = kPlanMarge, PW = mPlanPas;
+			const int32 M = kPlaneMargin, PW = mPlanPas;
 			const int32 bx = px + (mvx >> 2), by = py + (mvy >> 2);
 			// lus : x de bx a bx+16, y de by a by+16 (le voisin de droite / du dessous des cas 3, 7, 11 a 15)
-			if (bx + M < 2 || by + M < 2 || bx + 16 + M >= PW - 3 || by + 16 + M >= mPlanLignes - 3)
+			if (bx + M < 2 || by + M < 2 || bx + 16 + M >= PW - 3 || by + 16 + M >= mPlaneLines - 3)
 				return false;
 			const usize o = (usize)(by + M) * PW + (usize)(bx + M);
-			// chaque cas de la norme (voir McLumaBorne) = un plan, ou la moyenne arrondie de deux
+			// chaque cas de la norme (voir McLumaBounded) = un plan, ou la moyenne arrondie de deux
 			const uint8 *F = mPlanF + o, *B = mPlanB + o, *Hp = mPlanH + o, *J = mPlanJ + o;
 			const uint8 *a = F, *c = nullptr;
 			switch ((mvy & 3) * 4 + (mvx & 3)) {
@@ -1238,7 +1238,7 @@ namespace nkentseu {
 		}
 
 		// La compensation luma de la norme (§8.4.2.2.1), chaque pixel lu BORNE dans la reference.
-		void NkH264Encoder::McLumaBorne(int32 px, int32 py, int32 mvx, int32 mvy, uint8 out[256]) {
+		void NkH264Encoder::McLumaBounded(int32 px, int32 py, int32 mvx, int32 mvy, uint8 out[256]) {
 			const int32 W = mLumaW, H = mLumaH;
 			const uint8 *ref = mRefY;
 			auto R = [&](int32 x, int32 y) -> int32 {
@@ -1321,7 +1321,7 @@ namespace nkentseu {
 		// Prédicteur médian de MV (§8.4.1.3) pour une partition 16×16.
 		void NkH264Encoder::PredictMv(int32 mbX, int32 mbY, int32 &pmx, int32 &pmy) {
 			auto NB = [&](int32 nx, int32 ny, bool &av, int32 &rf, int32 &mx, int32 &my) {
-				if (nx < 0 || ny < tlTrancheHaut || nx >= mMbW ||
+				if (nx < 0 || ny < tlSliceTop || nx >= mMbW ||
 					ny >= mMbH) { // (23/10) hors de la tranche : indisponible
 					av = false;
 					rf = -1;
@@ -1378,7 +1378,7 @@ namespace nkentseu {
 
 		// Prédicteur P_Skip (§8.4.1.1) : 0 si un voisin manque ou est inter à MV nul, sinon médian.
 		void NkH264Encoder::SkipMv(int32 mbX, int32 mbY, int32 &smx, int32 &smy) {
-			bool zero = (mbX == 0) || (mbY == tlTrancheHaut); // (23/10) la premiere rangee de la tranche
+			bool zero = (mbX == 0) || (mbY == tlSliceTop); // (23/10) la premiere rangee de la tranche
 			if (!zero) {
 				const int32 idA = mbY * mMbW + (mbX - 1), idB = (mbY - 1) * mMbW + mbX;
 				if (mMbInter[idA] && mMvX[idA] == 0 && mMvY[idA] == 0)
@@ -1439,17 +1439,17 @@ namespace nkentseu {
 		// losange (pas de 2) et un petit (pas de 1) tant qu'ils trouvent mieux, puis les 4 diagonales. Meme cout que
 		// la recherche exhaustive (SAD + 2 x |ecart au predicteur| en quart de pixel). Les positions restent dans
 		// les plans, affinage demi/quart compris. Rend le nombre de positions evaluees.
-		int32 NkH264Encoder::RechercheRapide(int32 mbX, int32 mbY, int32 pmx, int32 pmy, int32 &bix, int32 &biy) {
-			const int32 M = kPlanMarge, PW = mPlanPas, px = mbX * 16, py = mbY * 16;
+		int32 NkH264Encoder::FastSearch(int32 mbX, int32 mbY, int32 pmx, int32 pmy, int32 &bix, int32 &biy) {
+			const int32 M = kPlaneMargin, PW = mPlanPas, px = mbX * 16, py = mbY * 16;
 			const int32 ixMin = 3 - M - px, ixMax = PW - 20 - M - px, iyMin = 3 - M - py,
-						iyMax = mPlanLignes - 20 - M - py;
+						iyMax = mPlaneLines - 20 - M - py;
 			const uint8 *src = mY + (usize)py * mLumaW + px;
-			const int64 kInfini = (int64)1 << 60;
-			int64 best = kInfini;
+			const int64 kInfinity = (int64)1 << 60;
+			int64 best = kInfinity;
 			int32 n = 0;
-			auto cout = [&](int32 ix, int32 iy) -> int64 {
+			auto cost = [&](int32 ix, int32 iy) -> int64 {
 				if (ix < ixMin || ix > ixMax || iy < iyMin || iy > iyMax)
-					return kInfini;
+					return kInfinity;
 				++n;
 				const int32 cxq = ix * 4 - pmx, cyq = iy * 4 - pmy;
 				int64 s = 2 * ((cxq < 0 ? -cxq : cxq) + (cyq < 0 ? -cyq : cyq));
@@ -1467,54 +1467,54 @@ namespace nkentseu {
 				}
 				return s;
 			};
-			auto essayer = [&](int32 ix, int32 iy) {
-				const int64 c = cout(ix, iy);
+			auto tryCandidate = [&](int32 ix, int32 iy) {
+				const int64 c = cost(ix, iy);
 				if (c < best) {
 					best = c;
 					bix = ix;
 					biy = iy;
 				}
 			};
-			auto entier = [](int32 q) { return (q + 2) >> 2; }; // quart de pixel -> pixel le plus proche
-			if (mutationRechercheZero) { // contre-epreuve h264-recherche-zero : le vecteur nul seul
-				essayer(0, 0);
+			auto toInteger = [](int32 q) { return (q + 2) >> 2; }; // quart de pixel -> pixel le plus proche
+			if (mutationZeroSearch) { // contre-epreuve h264-recherche-zero : le vecteur nul seul
+				tryCandidate(0, 0);
 				return n;
 			}
-			essayer(entier(pmx), entier(pmy));
-			essayer(0, 0);
+			tryCandidate(toInteger(pmx), toInteger(pmy));
+			tryCandidate(0, 0);
 			const int32 id = mbY * mMbW + mbX;
 			if (mbX > 0)
-				essayer(entier(mMvX[id - 1]), entier(mMvY[id - 1]));
-			if (mbY > tlTrancheHaut) { // (23/10) une autre tranche s'ecrit en meme temps : pas ses vecteurs
-				essayer(entier(mMvX[id - mMbW]), entier(mMvY[id - mMbW]));
+				tryCandidate(toInteger(mMvX[id - 1]), toInteger(mMvY[id - 1]));
+			if (mbY > tlSliceTop) { // (23/10) une autre tranche s'ecrit en meme temps : pas ses vecteurs
+				tryCandidate(toInteger(mMvX[id - mMbW]), toInteger(mMvY[id - mMbW]));
 				if (mbX + 1 < mMbW)
-					essayer(entier(mMvX[id - mMbW + 1]), entier(mMvY[id - mMbW + 1]));
+					tryCandidate(toInteger(mMvX[id - mMbW + 1]), toInteger(mMvY[id - mMbW + 1]));
 			}
-			essayer(entier(mMvPrecX[id]), entier(mMvPrecY[id]));
+			tryCandidate(toInteger(mMvPrecX[id]), toInteger(mMvPrecY[id]));
 			if (mbX + 1 < mMbW)
-				essayer(entier(mMvPrecX[id + 1]), entier(mMvPrecY[id + 1]));
+				tryCandidate(toInteger(mMvPrecX[id + 1]), toInteger(mMvPrecY[id + 1]));
 			if (mbY + 1 < mMbH)
-				essayer(entier(mMvPrecX[id + mMbW]), entier(mMvPrecY[id + mMbW]));
-			if (best >= kInfini) { // aucun candidat dans les plans (n'arrive pas avec la marge) : le centre
+				tryCandidate(toInteger(mMvPrecX[id + mMbW]), toInteger(mMvPrecY[id + mMbW]));
+			if (best >= kInfinity) { // aucun candidat dans les plans (n'arrive pas avec la marge) : le centre
 				bix = 0;
 				biy = 0;
 				return n;
 			}
-			for (int32 pas = 2; pas >= 1; --pas)
+			for (int32 step = 2; step >= 1; --step)
 				for (int32 k = 0; k < 16; ++k) {
 					const int32 cx = bix, cy = biy;
-					essayer(cx + pas, cy);
-					essayer(cx - pas, cy);
-					essayer(cx, cy + pas);
-					essayer(cx, cy - pas);
+					tryCandidate(cx + step, cy);
+					tryCandidate(cx - step, cy);
+					tryCandidate(cx, cy + step);
+					tryCandidate(cx, cy - step);
 					if (bix == cx && biy == cy)
 						break;
 				}
 			const int32 cx = bix, cy = biy;
-			essayer(cx + 1, cy + 1);
-			essayer(cx - 1, cy + 1);
-			essayer(cx + 1, cy - 1);
-			essayer(cx - 1, cy - 1);
+			tryCandidate(cx + 1, cy + 1);
+			tryCandidate(cx - 1, cy + 1);
+			tryCandidate(cx + 1, cy - 1);
+			tryCandidate(cx - 1, cy - 1);
 			return n;
 		}
 
@@ -1522,7 +1522,7 @@ namespace nkentseu {
 			const int32 px = mbX * 16, py = mbY * 16, cpx = mbX * 8, cpy = mbY * 8, nzW = mMbW * 4;
 			int32 pmx, pmy;
 			PredictMv(mbX, mbY, pmx, pmy);
-			const float64 tMv0 = mProfilActif ? ProfilMaintenantMs() : 0.0;
+			const float64 tMv0 = mProfileActive ? ProfileNowMs() : 0.0;
 
 			auto SadAt = [&](int32 mvx, int32 mvy) -> int64 {
 				uint8 pr[256];
@@ -1538,8 +1538,8 @@ namespace nkentseu {
 			auto SadInt = [&](int32 ix, int32 iy) -> int64 {
 				int64 s = 0;
 				// (23/10) dans le plan F (la reference aux bords prolonges), sans borner chaque pixel : memes valeurs
-				const int32 fx = px + ix + kPlanMarge, fy = py + iy + kPlanMarge;
-				if (mPlansPrets && fx >= 0 && fy >= 0 && fx + 16 <= mPlanPas && fy + 16 <= mPlanLignes) {
+				const int32 fx = px + ix + kPlaneMargin, fy = py + iy + kPlaneMargin;
+				if (mPlanesReady && fx >= 0 && fy >= 0 && fx + 16 <= mPlanPas && fy + 16 <= mPlaneLines) {
 					for (int32 y = 0; y < 16; ++y) {
 						const uint8 *a = mY + (usize)(py + y) * mLumaW + px,
 									*b = mPlanF + (usize)(fy + y) * mPlanPas + fx;
@@ -1569,7 +1569,7 @@ namespace nkentseu {
 			// (23/10) La recherche EXHAUSTIVE +-16 (1 089 positions) ne tient pas le temps reel sur une image qui
 			// change en entier (4 s par image 720p, mesure NKMediaTest --mesure-h264) : elle reste la reference de
 			// qualite des bancs ; le direct prend la recherche RAPIDE (predicteurs, puis losanges).
-			const bool exhaustive = rechercheExhaustive || !mPlansPrets;
+			const bool exhaustive = exhaustiveSearch || !mPlanesReady;
 			if (exhaustive) {
 				int64 best = -1;
 				for (int32 dy = -Rng; dy <= Rng; ++dy)
@@ -1585,7 +1585,7 @@ namespace nkentseu {
 					}
 				positions = (int64)(2 * Rng + 1) * (2 * Rng + 1);
 			} else
-				positions = RechercheRapide(mbX, mbY, pmx, pmy, bix, biy);
+				positions = FastSearch(mbX, mbY, pmx, pmy, bix, biy);
 			int32 bmx = bix * 4, bmy = biy * 4;
 			// affinage demi-pel puis quart-pel.
 			for (int32 step = 2; step >= 1; --step) {
@@ -1606,10 +1606,10 @@ namespace nkentseu {
 				bmy = ny;
 			}
 
-			const float64 tMv1 = mProfilActif ? ProfilMaintenantMs() : 0.0;
-			if (mProfilActif) {
-				ProfilCourant().mouvementMs += tMv1 - tMv0;
-				ProfilCourant().positionsEntieres += positions;
+			const float64 tMv1 = mProfileActive ? ProfileNowMs() : 0.0;
+			if (mProfileActive) {
+				CurrentProfile().motionMs += tMv1 - tMv0;
+				CurrentProfile().integerPositions += positions;
 			}
 			uint8 predY[256], cPred[2][64];
 			McLuma(px, py, bmx, bmy, predY);
@@ -1671,7 +1671,7 @@ namespace nkentseu {
 					LumaBlk(blk, x4, y4);
 					const int32 bx = bx0 + x4 / 4, by = by0 + y4 / 4;
 					const int32 nA = (bx > 0) ? mLumaNz[by * nzW + (bx - 1)] : -1;
-					const int32 nB = (by > tlTrancheHaut * 4) ? mLumaNz[(by - 1) * nzW + bx] : -1;
+					const int32 nB = (by > tlSliceTop * 4) ? mLumaNz[(by - 1) * nzW + bx] : -1;
 					const int32 nC = PredictNc(nA, nB);
 					int32 scan[16];
 					for (int32 i = 0; i < 16; ++i)
@@ -1702,8 +1702,8 @@ namespace nkentseu {
 			mMvX[id] = bmx;
 			mMvY[id] = bmy;
 			mMbInter[id] = 1;
-			if (mProfilActif)
-				ProfilCourant().residuMs += ProfilMaintenantMs() - tMv1;
+			if (mProfileActive)
+				CurrentProfile().residualMs += ProfileNowMs() - tMv1;
 		}
 
 		// Trame P complète : une tranche P par groupe de rangées (mb_skip_run + P_L0_16×16), encodées en parallèle,
@@ -1725,43 +1725,43 @@ namespace nkentseu {
 				mMbInter[i] = 0;
 			}
 			// (23/10) les plans demi-pel de la reference, une fois pour toute l'image
-			if (mPlanF && mPlanB && mPlanH && mPlanJ && mPlanHor && mMvPrecX && mMvPrecY && !mPlansPrets) {
-				const float64 tPlans = mProfilActif ? ProfilMaintenantMs() : 0.0;
-				PreparerPlans();
-				if (mProfilActif)
-					ProfilCourant().plansMs += ProfilMaintenantMs() - tPlans;
+			if (mPlanF && mPlanB && mPlanH && mPlanJ && mPlanHor && mMvPrecX && mMvPrecY && !mPlanesReady) {
+				const float64 tPlans = mProfileActive ? ProfileNowMs() : 0.0;
+				PreparePlanes();
+				if (mProfileActive)
+					CurrentProfile().plansMs += ProfileNowMs() - tPlans;
 			}
-			const int32 n = TranchesEffectives();
+			const int32 n = EffectiveSlices();
 			NkVector<uint8> nals[8];
-			Profil profils[8];
-			H264EnParallele(n, n, [&](int32 k) {
-				tlProfil = mProfilActif ? &profils[k] : nullptr;
-				EncoderTrancheP(k * mMbH / n, (k + 1) * mMbH / n, nals[k]);
-				tlProfil = nullptr;
+			Profile profiles[8];
+			H264InParallel(n, n, [&](int32 k) {
+				tlProfile = mProfileActive ? &profiles[k] : nullptr;
+				EncodeSliceP(k * mMbH / n, (k + 1) * mMbH / n, nals[k]);
+				tlProfile = nullptr;
 			});
 			for (int32 k = 0; k < n; ++k) {
 				for (usize i = 0; i < nals[k].Size(); ++i)
 					out.PushBack(nals[k][i]);
-				if (mProfilActif) { // le temps CPU de chaque phase, toutes tranches additionnees
-					mProfil.sautMs += profils[k].sautMs;
-					mProfil.mouvementMs += profils[k].mouvementMs;
-					mProfil.residuMs += profils[k].residuMs;
-					mProfil.mbSautes += profils[k].mbSautes;
-					mProfil.mbCodes += profils[k].mbCodes;
-					mProfil.positionsEntieres += profils[k].positionsEntieres;
+				if (mProfileActive) { // le temps CPU de chaque phase, toutes tranches additionnees
+					mProfile.skipMs += profiles[k].skipMs;
+					mProfile.motionMs += profiles[k].motionMs;
+					mProfile.residualMs += profiles[k].residualMs;
+					mProfile.mbSkipped += profiles[k].mbSkipped;
+					mProfile.mbCodes += profiles[k].mbCodes;
+					mProfile.integerPositions += profiles[k].integerPositions;
 				}
 			}
-			const float64 tDeb = mProfilActif ? ProfilMaintenantMs() : 0.0;
+			const float64 tDeb = mProfileActive ? ProfileNowMs() : 0.0;
 			DeblockFrame();
-			if (mProfilActif)
-				ProfilCourant().deblocageMs += ProfilMaintenantMs() - tDeb;
+			if (mProfileActive)
+				CurrentProfile().deblockingMs += ProfileNowMs() - tDeb;
 		}
 
 		// Une tranche P : les rangées de macroblocs [r0, r1). Les voisins du dessus de r0 sont indisponibles.
-		void NkH264Encoder::EncoderTrancheP(int32 r0, int32 r1, NkVector<uint8> &nal) {
-			tlTrancheHaut = r0;
+		void NkH264Encoder::EncodeSliceP(int32 r0, int32 r1, NkVector<uint8> &nal) {
+			tlSliceTop = r0;
 			NkH264BitWriter bs;
-			EcrireEnteteTranche(bs, r0 * mMbW, false);
+			WriteSliceHeader(bs, r0 * mMbW, false);
 			const int32 total = r1 * mMbW;
 			int32 mbAddr = r0 * mMbW;
 			while (mbAddr < total) {
@@ -1769,13 +1769,13 @@ namespace nkentseu {
 				for (;;) { // (23/10) le profil compte le temps des essais P_Skip
 					if (mbAddr >= total)
 						break;
-					const float64 tSaut = mProfilActif ? ProfilMaintenantMs() : 0.0;
-					const bool saute = TryInterSkip(mbAddr % mMbW, mbAddr / mMbW);
-					if (mProfilActif) {
-						ProfilCourant().sautMs += ProfilMaintenantMs() - tSaut;
-						++(saute ? ProfilCourant().mbSautes : ProfilCourant().mbCodes);
+					const float64 tSkip = mProfileActive ? ProfileNowMs() : 0.0;
+					const bool skipped = TryInterSkip(mbAddr % mMbW, mbAddr / mMbW);
+					if (mProfileActive) {
+						CurrentProfile().skipMs += ProfileNowMs() - tSkip;
+						++(skipped ? CurrentProfile().mbSkipped : CurrentProfile().mbCodes);
 					}
-					if (!saute)
+					if (!skipped)
 						break;
 					++skipRun;
 					++mbAddr;
@@ -1788,21 +1788,21 @@ namespace nkentseu {
 			}
 			bs.TrailingBits();
 			bs.EmitNal(nal, 2, 1); // nal_ref_idc=2, nal_unit_type=1 (tranche non-IDR)
-			tlTrancheHaut = 0;
+			tlSliceTop = 0;
 		}
 
-		float64 NkH264Encoder::ProfilMaintenantMs() const {
+		float64 NkH264Encoder::ProfileNowMs() const {
 			return NkChrono::Now().milliseconds;
 		}
 
-		NkH264Encoder::Profil &NkH264Encoder::ProfilCourant() {
-			return tlProfil ? *tlProfil : mProfil;
+		NkH264Encoder::Profile &NkH264Encoder::CurrentProfile() {
+			return tlProfile ? *tlProfile : mProfile;
 		}
 
 		// (23/10) Le nombre de tranches d'une image : `tranches` s'il est pose, sinon une par coeur (8 au plus),
 		// chacune d'au moins 4 rangees de macroblocs (une petite image reste d'une seule tranche).
-		int32 NkH264Encoder::TranchesEffectives() const {
-			int32 n = tranches;
+		int32 NkH264Encoder::EffectiveSlices() const {
+			int32 n = slices;
 			if (n <= 0) {
 				n = (int32)H264Pool().GetNumWorkers() + 1;
 				if (n > 8)
@@ -1813,10 +1813,10 @@ namespace nkentseu {
 			return n < 1 ? 1 : n;
 		}
 
-		// En-tete d'une tranche (§7.3.3) qui commence au macrobloc `premierMb`.
-		void NkH264Encoder::EcrireEnteteTranche(NkH264BitWriter &bs, int32 premierMb, bool idr) {
+		// En-tete d'une tranche (§7.3.3) qui commence au macrobloc `firstMb`.
+		void NkH264Encoder::WriteSliceHeader(NkH264BitWriter &bs, int32 firstMb, bool idr) {
 			bs.Clear();
-			bs.Ue((uint32)premierMb);		  // first_mb_in_slice
+			bs.Ue((uint32)firstMb);		  // first_mb_in_slice
 			bs.Ue(idr ? 2u : 0u);			  // slice_type = I ou P
 			bs.Ue(0);						  // pic_parameter_set_id
 			bs.PutBits((uint32)mFrameNum, 8); // frame_num (IDR = 0)
@@ -1842,10 +1842,10 @@ namespace nkentseu {
 		// --------------------------------------------------------------------------
 		void NkH264Encoder::EncodeFrame(NkVector<uint8> &out) {
 			// Type de trame : IDR périodique (intra) sinon P (inter). La 1re trame est toujours IDR.
-			// (23/10) l intervalle se compte DEPUIS LA DERNIERE IDR (une IDR demandee par ForcerImageCle le remet a zero)
-			const bool idr = mFrame == 0 || mDepuisIdr >= mGop || mForcerIdr;
-			mForcerIdr = false;
-			mDepuisIdr = idr ? 1 : mDepuisIdr + 1;
+			// (23/10) l intervalle se compte DEPUIS LA DERNIERE IDR (une IDR demandee par ForceKeyFrame le remet a zero)
+			const bool idr = mFrame == 0 || mSinceIdr >= mGop || mForceIdr;
+			mForceIdr = false;
+			mSinceIdr = idr ? 1 : mSinceIdr + 1;
 			if (idr) {
 				mFrameNum = 0;
 				mPoc = 0;
@@ -1932,29 +1932,29 @@ namespace nkentseu {
 					mMbInter[i] = 0; // IDR = tout intra (pour la force de bord du déblocage)
 					mMvX[i] = mMvY[i] = 0;
 				}
-			const float64 tIntra = mProfilActif ? ProfilMaintenantMs() : 0.0;
-			const int32 n = TranchesEffectives();
+			const float64 tIntra = mProfileActive ? ProfileNowMs() : 0.0;
+			const int32 n = EffectiveSlices();
 			NkVector<uint8> nals[8];
-			H264EnParallele(n, n, [&](int32 k) { EncoderTrancheI(k * mMbH / n, (k + 1) * mMbH / n, nals[k]); });
+			H264InParallel(n, n, [&](int32 k) { EncodeSliceI(k * mMbH / n, (k + 1) * mMbH / n, nals[k]); });
 			for (int32 k = 0; k < n; ++k)
 				for (usize i = 0; i < nals[k].Size(); ++i)
 					out.PushBack(nals[k][i]);
 
 			// Déblocage en boucle : filtre la reconstruction (sortie + future référence P).
-			const float64 tDeb = mProfilActif ? ProfilMaintenantMs() : 0.0;
-			if (mProfilActif)
-				ProfilCourant().intraMs += tDeb - tIntra;
+			const float64 tDeb = mProfileActive ? ProfileNowMs() : 0.0;
+			if (mProfileActive)
+				CurrentProfile().intraMs += tDeb - tIntra;
 			DeblockFrame();
-			if (mProfilActif)
-				ProfilCourant().deblocageMs += ProfilMaintenantMs() - tDeb;
+			if (mProfileActive)
+				CurrentProfile().deblockingMs += ProfileNowMs() - tDeb;
 		}
 
 		// Une tranche IDR : les rangées de macroblocs [r0, r1), tous intra. Les voisins du dessus de r0 sont
 		// indisponibles.
-		void NkH264Encoder::EncoderTrancheI(int32 r0, int32 r1, NkVector<uint8> &nal) {
-			tlTrancheHaut = r0;
+		void NkH264Encoder::EncodeSliceI(int32 r0, int32 r1, NkVector<uint8> &nal) {
+			tlSliceTop = r0;
 			NkH264BitWriter bs;
-			EcrireEnteteTranche(bs, r0 * mMbW, true);
+			WriteSliceHeader(bs, r0 * mMbW, true);
 			for (int32 mbY = r0; mbY < r1; ++mbY)
 				for (int32 mbX = 0; mbX < mMbW; ++mbX) {
 					// Choix I_16×16 / I_4×4 par activité (détail fin des blocs 4×4). Heuristique simple :
@@ -1981,7 +1981,7 @@ namespace nkentseu {
 				}
 			bs.TrailingBits();
 			bs.EmitNal(nal, 3, 5);
-			tlTrancheHaut = 0;
+			tlSliceTop = 0;
 		}
 
 		// --------------------------------------------------------------------------
@@ -2013,20 +2013,20 @@ namespace nkentseu {
 		bool NkH264Encoder::WriteFrame(const uint8 *pixels, NkVideoInputFormat fmt) {
 			if (!mOpen || !pixels)
 				return false;
-			const float64 tProfil0 = mProfilActif ? ProfilMaintenantMs() : 0.0;
+			const float64 tProfile0 = mProfileActive ? ProfileNowMs() : 0.0;
 			ConvertToYuv(pixels, fmt);
-			const float64 tProfil1 = mProfilActif ? ProfilMaintenantMs() : 0.0;
+			const float64 tProfile1 = mProfileActive ? ProfileNowMs() : 0.0;
 			NkVector<uint8> out;
 			EncodeFrame(out);
-			if (mProfilActif) { // (23/10) le profil : conversion, puis la trame entiere selon son type
-				const float64 t2 = ProfilMaintenantMs();
-				ProfilCourant().conversionMs += tProfil1 - tProfil0;
-				if (mDepuisIdr == 1) {
-					ProfilCourant().totalIMs += t2 - tProfil1;
-					++ProfilCourant().imagesI;
+			if (mProfileActive) { // (23/10) le profil : conversion, puis la trame entiere selon son type
+				const float64 t2 = ProfileNowMs();
+				CurrentProfile().conversionMs += tProfile1 - tProfile0;
+				if (mSinceIdr == 1) {
+					CurrentProfile().totalIMs += t2 - tProfile1;
+					++CurrentProfile().imagesI;
 				} else {
-					ProfilCourant().totalPMs += t2 - tProfil1;
-					++ProfilCourant().imagesP;
+					CurrentProfile().totalPMs += t2 - tProfile1;
+					++CurrentProfile().imagesP;
 				}
 			}
 
@@ -2096,7 +2096,7 @@ namespace nkentseu {
 				mRefCb[i] = mRecCb[i];
 				mRefCr[i] = mRecCr[i];
 			}
-			mPlansPrets = false; // (23/10) nouvelle reference : ses plans seront recalcules par la prochaine image P
+			mPlanesReady = false; // (23/10) nouvelle reference : ses plans seront recalcules par la prochaine image P
 			mFrameNum = (mFrameNum + 1) & 0xFF;
 			mPoc = (mPoc + 2) & 0xFF;
 			++mFrame;

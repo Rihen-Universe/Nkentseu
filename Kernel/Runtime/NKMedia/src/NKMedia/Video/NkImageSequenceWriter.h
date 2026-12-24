@@ -1,15 +1,16 @@
 // =============================================================================
-// NKMedia/Video/NkImageSequenceWriter.h
-// -----------------------------------------------------------------------------
-// Export d'une SÉQUENCE D'IMAGES (comme Blender : frame_0001.png, frame_0002.png…).
-// Chaque trame RVB/RVBA est encodée via un codec image de NKImage (PNG/JPEG/BMP/TGA/
-// QOI) et écrite dans un fichier numéroté. Complète NkVideoWriter (fichiers vidéo AVI/
-// MOV) par le workflow « rendu → séquence d'images » très utilisé en production.
-//
-// Zero-STL, nkentseu::media.
-//
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkImageSequenceWriter.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Export d'une séquence d'images numérotées (frame_0001.png, frame_0002.png...), comme Blender.
+ * @ingroup MediaModule
+ * @note Chaque image RGB ou RGBA est encodée par un codec de NKImage (PNG, JPEG, BMP, TGA, QOI) puis écrite dans
+ *       son propre fichier. Complète NkVideoWriter (fichiers vidéo) par le flux « rendu, puis séquence d'images ».
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -18,28 +19,60 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief Le format de fichier de chaque image d'une séquence.
+		 * @ingroup MediaModule
+		 */
 		enum class NkImageSeqFormat {
-			PNG,  // sans perte
-			JPEG, // compressé
-			BMP,  // brut
-			TGA,  // brut/RLE
-			QOI,  // sans perte rapide
+			NK_ImageSeqFormat_PNG,  // sans perte
+			NK_ImageSeqFormat_JPEG, // compressé
+			NK_ImageSeqFormat_BMP,  // brut
+			NK_ImageSeqFormat_TGA,  // brut/RLE
+			NK_ImageSeqFormat_QOI,  // sans perte rapide
 		};
 
+		/**
+		 * @brief Écrit des images successives dans des fichiers numérotés dir/basename_0001.ext, dir/basename_0002.ext...
+		 * @ingroup MediaModule
+		 */
 		struct NkImageSequenceWriter {
 			public:
-				// `dir` = dossier de sortie ; `basename` = préfixe (ex. "frame"). Les fichiers seront
-				// `dir/basename_0001.png`, etc. `padding` = nombre de chiffres. `quality` pour JPEG.
+				/**
+				 * @brief Prépare la séquence ; aucun fichier n'est écrit avant la première image.
+				 * @param dir Dossier de sortie, qui doit exister (il n'est pas créé) ; nul vaut ".".
+				 * @param basename Préfixe des fichiers ; nul vaut "frame".
+				 * @param width Largeur des images, en pixels.
+				 * @param height Hauteur des images, en pixels.
+				 * @param fmt Le format de fichier ; il fixe l'extension (png, jpg, bmp, tga, qoi).
+				 * @param padding Nombre de chiffres du numéro, ramené entre 1 et 9.
+				 * @param quality Qualité JPEG ; ignorée par les autres formats.
+				 * @return Faux si une dimension n'est pas strictement positive ; vrai sinon. Le compteur repart à 0.
+				 */
 				bool Open(const char *dir, const char *basename, int32 width, int32 height, NkImageSeqFormat fmt,
 						  int32 padding = 4, int32 quality = 90);
 
-				// Écrit la trame suivante (numéro auto-incrémenté).
+				/**
+				 * @brief Encode une image et l'écrit dans le fichier du numéro suivant (le premier est 1).
+				 * @param pixels width x height pixels, lignes de haut en bas, dans la disposition fmt ; l'appelant garde
+				 *        la mémoire.
+				 * @param fmt La disposition des pixels ; une disposition avec alpha donne une image RGBA.
+				 * @return Faux si la séquence n'est pas ouverte, si pixels est nul, ou si l'encodage ou l'écriture du
+				 *         fichier échoue (le numéro n'avance alors pas) ; vrai sinon.
+				 */
 				bool WriteFrame(const uint8 *pixels, NkVideoInputFormat fmt);
 
+				/**
+				 * @brief Ferme la séquence ; les fichiers déjà écrits restent.
+				 * @return Toujours vrai.
+				 */
 				bool Close() {
 					mOpen = false;
 					return true;
 				}
+				/**
+				 * @brief Le nombre d'images écrites depuis Open.
+				 * @return Le compteur, aussi numéro du dernier fichier écrit.
+				 */
 				int32 FrameCount() const {
 					return mFrame;
 				}
@@ -49,7 +82,7 @@ namespace nkentseu {
 				char mBase[128] = {0};
 				const char *mExt = "png";
 				int32 mWidth = 0, mHeight = 0, mPadding = 4, mQuality = 90, mFrame = 0;
-				NkImageSeqFormat mFmt = NkImageSeqFormat::PNG;
+				NkImageSeqFormat mFmt = NkImageSeqFormat::NK_ImageSeqFormat_PNG;
 				bool mOpen = false;
 		};
 

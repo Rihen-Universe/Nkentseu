@@ -1,0 +1,262 @@
+module	kind	old_name	new_name	scope	note
+NKMedia	enumerator	nkentseu::media::NkAmrMode::NK_AMR_MR475	NK_AmrMode_MR475		préfixe commun retiré : Amr
+NKMedia	enumerator	nkentseu::media::NkAmrMode::NK_AMR_MR515	NK_AmrMode_MR515		préfixe commun retiré : Amr
+NKMedia	enumerator	nkentseu::media::NkAmrMode::NK_AMR_MR59	NK_AmrMode_MR59		préfixe commun retiré : Amr
+NKMedia	enumerator	nkentseu::media::NkAmrMode::NK_AMR_MR67	NK_AmrMode_MR67		préfixe commun retiré : Amr
+NKMedia	enumerator	nkentseu::media::NkAmrMode::NK_AMR_MR74	NK_AmrMode_MR74		préfixe commun retiré : Amr
+NKMedia	enumerator	nkentseu::media::NkAmrMode::NK_AMR_MR795	NK_AmrMode_MR795		préfixe commun retiré : Amr
+NKMedia	enumerator	nkentseu::media::NkAmrMode::NK_AMR_MR102	NK_AmrMode_MR102		préfixe commun retiré : Amr
+NKMedia	enumerator	nkentseu::media::NkAmrMode::NK_AMR_MR122	NK_AmrMode_MR122		préfixe commun retiré : Amr
+NKMedia	enumerator	nkentseu::media::NkAmrMode::NK_AMR_SID	NK_AmrMode_SID		préfixe commun retiré : Amr
+NKMedia	enumerator	nkentseu::media::NkAmrMode::NK_AMR_NO_DATA	NK_AmrMode_No_Data		préfixe commun retiré : Amr
+NKMedia	enumerator	nkentseu::media::NkOpusBandwidth::NK_NB	NK_OpusBandwidth_Nb		
+NKMedia	enumerator	nkentseu::media::NkOpusBandwidth::NK_MB	NK_OpusBandwidth_Mb		
+NKMedia	enumerator	nkentseu::media::NkOpusBandwidth::NK_WB	NK_OpusBandwidth_Wb		
+NKMedia	enumerator	nkentseu::media::NkOpusBandwidth::NK_SWB	NK_OpusBandwidth_Swb		
+NKMedia	enumerator	nkentseu::media::NkOpusBandwidth::NK_FB	NK_OpusBandwidth_Fb		
+NKMedia	enumerator	nkentseu::media::NkOpusMode::NK_SILK_ONLY	NK_OpusMode_Silk_Only		
+NKMedia	enumerator	nkentseu::media::NkOpusMode::NK_HYBRID	NK_OpusMode_Hybrid		
+NKMedia	enumerator	nkentseu::media::NkOpusMode::NK_CELT_ONLY	NK_OpusMode_Celt_Only		
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeNearestMv	NK_Av1InterYMode_Nearest_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeNearMv	NK_Av1InterYMode_Near_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeGlobalMv	NK_Av1InterYMode_Global_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeNewMv	NK_Av1InterYMode_New_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeNearestNearestMv	NK_Av1InterYMode_Nearest_Nearest_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeNearNearMv	NK_Av1InterYMode_Near_Near_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeNearestNewMv	NK_Av1InterYMode_Nearest_New_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeNewNearestMv	NK_Av1InterYMode_New_Nearest_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeNearNewMv	NK_Av1InterYMode_Near_New_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeNewNearMv	NK_Av1InterYMode_New_Near_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeGlobalGlobalMv	NK_Av1InterYMode_Global_Global_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1InterYMode::kModeNewNewMv	NK_Av1InterYMode_New_New_Mv	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1Partition::kPartNone	NK_Av1Partition_None	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1Partition::kPartHorz	NK_Av1Partition_Horz	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1Partition::kPartVert	NK_Av1Partition_Vert	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1Partition::kPartSplit	NK_Av1Partition_Split	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1Partition::kPartHorzA	NK_Av1Partition_Horz_A	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1Partition::kPartHorzB	NK_Av1Partition_Horz_B	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1Partition::kPartVertA	NK_Av1Partition_Vert_A	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1Partition::kPartVertB	NK_Av1Partition_Vert_B	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1Partition::kPartHorz4	NK_Av1Partition_Horz_4	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1Partition::kPartVert4	NK_Av1Partition_Vert_4	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx4x4	NK_Av1TxSize_4_X4	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx8x8	NK_Av1TxSize_8_X8	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx16x16	NK_Av1TxSize_16_X16	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx32x32	NK_Av1TxSize_32_X32	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx64x64	NK_Av1TxSize_64_X64	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx4x8	NK_Av1TxSize_4_X8	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx8x4	NK_Av1TxSize_8_X4	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx8x16	NK_Av1TxSize_8_X16	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx16x8	NK_Av1TxSize_16_X8	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx16x32	NK_Av1TxSize_16_X32	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx32x16	NK_Av1TxSize_32_X16	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx32x64	NK_Av1TxSize_32_X64	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx64x32	NK_Av1TxSize_64_X32	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx4x16	NK_Av1TxSize_4_X16	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx16x4	NK_Av1TxSize_16_X4	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx8x32	NK_Av1TxSize_8_X32	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx32x8	NK_Av1TxSize_32_X8	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx16x64	NK_Av1TxSize_16_X64	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxSize::kTx64x16	NK_Av1TxSize_64_X16	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxDCT_DCT	NK_Av1TxType_Dct_Dct	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxADST_DCT	NK_Av1TxType_Adst_Dct	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxDCT_ADST	NK_Av1TxType_Dct_Adst	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxADST_ADST	NK_Av1TxType_Adst_Adst	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxFLIPADST_DCT	NK_Av1TxType_Flipadst_Dct	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxDCT_FLIPADST	NK_Av1TxType_Dct_Flipadst	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxFLIPADST_FLIPADST	NK_Av1TxType_Flipadst_Flipadst	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxADST_FLIPADST	NK_Av1TxType_Adst_Flipadst	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxFLIPADST_ADST	NK_Av1TxType_Flipadst_Adst	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxIDTX	NK_Av1TxType_Idtx	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxV_DCT	NK_Av1TxType_V_Dct	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxH_DCT	NK_Av1TxType_H_Dct	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxV_ADST	NK_Av1TxType_V_Adst	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxH_ADST	NK_Av1TxType_H_Adst	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxV_FLIPADST	NK_Av1TxType_V_Flipadst	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1TxType::kTxH_FLIPADST	NK_Av1TxType_H_Flipadst	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeDC	NK_Av1YMode_Dc	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeV	NK_Av1YMode_V	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeH	NK_Av1YMode_H	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeD45	NK_Av1YMode_D45	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeD135	NK_Av1YMode_D135	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeD113	NK_Av1YMode_D113	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeD157	NK_Av1YMode_D157	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeD203	NK_Av1YMode_D203	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeD67	NK_Av1YMode_D67	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeSmooth	NK_Av1YMode_Smooth	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeSmoothV	NK_Av1YMode_Smooth_V	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeSmoothH	NK_Av1YMode_Smooth_H	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModePaeth	NK_Av1YMode_Paeth	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::NkAv1YMode::kModeUvCfl	NK_Av1YMode_UV_Cfl	kernel/runtime/nkmedia/src/nkmedia/codecs/video/av1/nkav1decoder.cpp	
+NKMedia	enumerator	nkentseu::media::NkAv1FrameType::kAv1KeyFrame	NK_Av1FrameType_Key_Frame		
+NKMedia	enumerator	nkentseu::media::NkAv1FrameType::kAv1InterFrame	NK_Av1FrameType_Inter_Frame		
+NKMedia	enumerator	nkentseu::media::NkAv1FrameType::kAv1IntraOnlyFrame	NK_Av1FrameType_Intra_Only_Frame		
+NKMedia	enumerator	nkentseu::media::NkAv1FrameType::kAv1SwitchFrame	NK_Av1FrameType_Switch_Frame		
+NKMedia	enumerator	nkentseu::media::NkAv1ObuType::kAv1ObuReserved0	NK_Av1ObuType_Reserved_0		
+NKMedia	enumerator	nkentseu::media::NkAv1ObuType::kAv1ObuSequenceHeader	NK_Av1ObuType_Sequence_Header		
+NKMedia	enumerator	nkentseu::media::NkAv1ObuType::kAv1ObuTemporalDelimiter	NK_Av1ObuType_Temporal_Delimiter		
+NKMedia	enumerator	nkentseu::media::NkAv1ObuType::kAv1ObuFrameHeader	NK_Av1ObuType_Frame_Header		
+NKMedia	enumerator	nkentseu::media::NkAv1ObuType::kAv1ObuTileGroup	NK_Av1ObuType_Tile_Group		
+NKMedia	enumerator	nkentseu::media::NkAv1ObuType::kAv1ObuMetadata	NK_Av1ObuType_Metadata		
+NKMedia	enumerator	nkentseu::media::NkAv1ObuType::kAv1ObuFrame	NK_Av1ObuType_Frame		
+NKMedia	enumerator	nkentseu::media::NkAv1ObuType::kAv1ObuRedundantFrameHeader	NK_Av1ObuType_Redundant_Frame_Header		
+NKMedia	enumerator	nkentseu::media::NkAv1ObuType::kAv1ObuTileList	NK_Av1ObuType_Tile_List		
+NKMedia	enumerator	nkentseu::media::NkAv1ObuType::kAv1ObuPadding	NK_Av1ObuType_Padding		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxSaoMergeFlag	NK_HevcCtxIdx_Sao_Merge_Flag		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxSaoTypeIdx	NK_HevcCtxIdx_Sao_Type_Idx		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxSplitCuFlag	NK_HevcCtxIdx_Split_Cu_Flag		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxCuTransquantBypass	NK_HevcCtxIdx_Cu_Transquant_Bypass		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxSkipFlag	NK_HevcCtxIdx_Skip_Flag		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxCuQpDelta	NK_HevcCtxIdx_Cu_Qp_Delta		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxPredModeFlag	NK_HevcCtxIdx_Pred_Mode_Flag		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxPartMode	NK_HevcCtxIdx_Part_Mode		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxPrevIntraLumaPred	NK_HevcCtxIdx_Prev_Intra_Luma_Pred		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxIntraChromaPredMode	NK_HevcCtxIdx_Intra_Chroma_Pred_Mode		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxMergeFlag	NK_HevcCtxIdx_Merge_Flag		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxMergeIdx	NK_HevcCtxIdx_Merge_Idx		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxInterPredIdc	NK_HevcCtxIdx_Inter_Pred_Idc		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxRefIdxL0	NK_HevcCtxIdx_Ref_Idx_L0		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxRefIdxL1	NK_HevcCtxIdx_Ref_Idx_L1		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxAbsMvdGreater0	NK_HevcCtxIdx_Abs_Mvd_Greater_0		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxAbsMvdGreater1	NK_HevcCtxIdx_Abs_Mvd_Greater_1		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxMvpLxFlag	NK_HevcCtxIdx_Mvp_LX_Flag		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxNoResidualData	NK_HevcCtxIdx_No_Residual_Data		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxSplitTransform	NK_HevcCtxIdx_Split_Transform		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxCbfLuma	NK_HevcCtxIdx_Cbf_Luma		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxCbfCbCr	NK_HevcCtxIdx_Cbf_Cb_CR		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxTransformSkip	NK_HevcCtxIdx_Transform_Skip		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxExplicitRdpcmFlag	NK_HevcCtxIdx_Explicit_Rdpcm_Flag		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxExplicitRdpcmDir	NK_HevcCtxIdx_Explicit_Rdpcm_Dir		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxLastSigCoeffXPrefix	NK_HevcCtxIdx_Last_Sig_Coeff_X_Prefix		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxLastSigCoeffYPrefix	NK_HevcCtxIdx_Last_Sig_Coeff_Y_Prefix		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxSigCoeffGroupFlag	NK_HevcCtxIdx_Sig_Coeff_Group_Flag		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxSigCoeffFlag	NK_HevcCtxIdx_Sig_Coeff_Flag		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxCoeffAbsGreater1	NK_HevcCtxIdx_Coeff_Abs_Greater_1		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxCoeffAbsGreater2	NK_HevcCtxIdx_Coeff_Abs_Greater_2		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxLog2ResScaleAbs	NK_HevcCtxIdx_Log_2_Res_Scale_Abs		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxResScaleSign	NK_HevcCtxIdx_Res_Scale_Sign		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxCuChromaQpOffsetFlag	NK_HevcCtxIdx_Cu_Chroma_Qp_Offset_Flag		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcCtxCuChromaQpOffsetIdx	NK_HevcCtxIdx_Cu_Chroma_Qp_Offset_Idx		
+NKMedia	enumerator	nkentseu::media::NkHevcCtxIdx::kHevcContextCount	NK_HevcCtxIdx_HEVC_Context_Count		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalTrailN	NK_HevcNalType_Trail_N		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalTrailR	NK_HevcNalType_Trail_R		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalTsaN	NK_HevcNalType_Tsa_N		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalTsaR	NK_HevcNalType_Tsa_R		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalStsaN	NK_HevcNalType_Stsa_N		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalStsaR	NK_HevcNalType_Stsa_R		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalRadlN	NK_HevcNalType_Radl_N		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalRadlR	NK_HevcNalType_Radl_R		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalRaslN	NK_HevcNalType_Rasl_N		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalRaslR	NK_HevcNalType_Rasl_R		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalBlaWLp	NK_HevcNalType_Bla_W_Lp		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalBlaWRadl	NK_HevcNalType_Bla_W_Radl		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalBlaNLp	NK_HevcNalType_Bla_N_Lp		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalIdrWRadl	NK_HevcNalType_Idr_W_Radl		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalIdrNLp	NK_HevcNalType_Idr_N_Lp		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalCra	NK_HevcNalType_Cra		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalVps	NK_HevcNalType_Vps		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalSps	NK_HevcNalType_Sps		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalPps	NK_HevcNalType_Pps		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalAud	NK_HevcNalType_Aud		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalEos	NK_HevcNalType_Eos		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalEob	NK_HevcNalType_Eob		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalFd	NK_HevcNalType_Fd		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalPrefixSei	NK_HevcNalType_Prefix_Sei		
+NKMedia	enumerator	nkentseu::media::NkHevcNalType::kHevcNalSuffixSei	NK_HevcNalType_Suffix_Sei		
+NKMedia	enumerator	nkentseu::media::NkHevcSliceType::kHevcSliceB	NK_HevcSliceType_B		
+NKMedia	enumerator	nkentseu::media::NkHevcSliceType::kHevcSliceP	NK_HevcSliceType_P		
+NKMedia	enumerator	nkentseu::media::NkHevcSliceType::kHevcSliceI	NK_HevcSliceType_I		
+NKMedia	enumerator	nkentseu::media::NkVp9FrameType::kVp9KeyFrame	NK_Vp9FrameType_Key_Frame		
+NKMedia	enumerator	nkentseu::media::NkVp9FrameType::kVp9NonKeyFrame	NK_Vp9FrameType_Non_Key_Frame		
+NKMedia	enumerator	nkentseu::media::NkVp9InterpFilter::kVp9Eighttap	NK_Vp9InterpFilter_Eight_Tap		
+NKMedia	enumerator	nkentseu::media::NkVp9InterpFilter::kVp9EighttapSmooth	NK_Vp9InterpFilter_Eight_Tap_Smooth		
+NKMedia	enumerator	nkentseu::media::NkVp9InterpFilter::kVp9EighttapSharp	NK_Vp9InterpFilter_Eight_Tap_Sharp		
+NKMedia	enumerator	nkentseu::media::NkVp9InterpFilter::kVp9Bilinear	NK_Vp9InterpFilter_Bilinear		
+NKMedia	enumerator	nkentseu::media::NkVp9InterpFilter::kVp9Switchable	NK_Vp9InterpFilter_Switchable		
+NKMedia	enumerator	nkentseu::media::NkVp9ReferenceMode::kVp9SingleReference	NK_Vp9ReferenceMode_Single_Reference		
+NKMedia	enumerator	nkentseu::media::NkVp9ReferenceMode::kVp9CompoundReference	NK_Vp9ReferenceMode_Compound_Reference		
+NKMedia	enumerator	nkentseu::media::NkVp9ReferenceMode::kVp9ReferenceModeSelect	NK_Vp9ReferenceMode_Select		
+NKMedia	enumerator	nkentseu::media::NkMediaContainer::NK_UNKNOWN	NK_MediaContainer_Unknown		
+NKMedia	enumerator	nkentseu::media::NkMediaContainer::NK_MP4	NK_MediaContainer_MP4		
+NKMedia	enumerator	nkentseu::media::NkMediaContainer::NK_WEBM	NK_MediaContainer_WebM		
+NKMedia	enumerator	nkentseu::media::NkMediaContainer::NK_WAV	NK_MediaContainer_WAV		
+NKMedia	enumerator	nkentseu::media::NkMediaContainer::NK_OGG	NK_MediaContainer_OGG		
+NKMedia	enumerator	nkentseu::media::NkMediaContainer::NK_MP3	NK_MediaContainer_MP3		
+NKMedia	enumerator	nkentseu::media::NkMediaContainer::NK_FLAC	NK_MediaContainer_FLAC		
+NKMedia	enumerator	nkentseu::media::NkMediaTrackType::NK_UNKNOWN	NK_MediaTrackType_Unknown		
+NKMedia	enumerator	nkentseu::media::NkMediaTrackType::NK_AUDIO	NK_MediaTrackType_Audio		
+NKMedia	enumerator	nkentseu::media::NkMediaTrackType::NK_VIDEO	NK_MediaTrackType_Video		
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfKind::NK_PDF_NULL	NK_PdfKind_Null		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfKind::NK_PDF_BOOL	NK_PdfKind_Bool		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfKind::NK_PDF_INT	NK_PdfKind_Int		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfKind::NK_PDF_REAL	NK_PdfKind_Real		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfKind::NK_PDF_STRING	NK_PdfKind_String		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfKind::NK_PDF_NAME	NK_PdfKind_Name		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfKind::NK_PDF_ARRAY	NK_PdfKind_Array		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfKind::NK_PDF_DICT	NK_PdfKind_Dict		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfKind::NK_PDF_STREAM	NK_PdfKind_Stream		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfKind::NK_PDF_REF	NK_PdfKind_Ref		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfStatus::NK_PDF_OK	NK_PdfStatus_OK		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfStatus::NK_PDF_ERR_OPEN	NK_PdfStatus_Err_Open		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfStatus::NK_PDF_ERR_SIGNATURE	NK_PdfStatus_Err_Signature		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfStatus::NK_PDF_ERR_XREF	NK_PdfStatus_Err_Xref		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfStatus::NK_PDF_ERR_ENCRYPTED	NK_PdfStatus_Err_Encrypted		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfStatus::NK_PDF_ERR_STRUCTURE	NK_PdfStatus_Err_Structure		préfixe commun retiré : PDF
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfFont::NkBaseEnc::NK_ENC_NONE	NK_BaseEnc_None		préfixe commun retiré : Enc
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfFont::NkBaseEnc::NK_ENC_WINANSI	NK_BaseEnc_Win_Ansi		préfixe commun retiré : Enc
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfFont::NkBaseEnc::NK_ENC_MACROMAN	NK_BaseEnc_Mac_Roman		préfixe commun retiré : Enc
+NKMedia	enumerator	nkentseu::media::pdf::NkPdfFont::NkBaseEnc::NK_ENC_STANDARD	NK_BaseEnc_Standard		préfixe commun retiré : Enc
+NKMedia	enumerator	nkentseu::media::pdf::(anonymous)::Tok::Kind::Num	NK_Tok_Num	kernel/runtime/nkmedia/src/nkmedia/pdf/nkpdfrender.cpp	
+NKMedia	enumerator	nkentseu::media::pdf::(anonymous)::Tok::Kind::Str	NK_Tok_Str	kernel/runtime/nkmedia/src/nkmedia/pdf/nkpdfrender.cpp	
+NKMedia	enumerator	nkentseu::media::pdf::(anonymous)::Tok::Kind::Name	NK_Tok_Name	kernel/runtime/nkmedia/src/nkmedia/pdf/nkpdfrender.cpp	
+NKMedia	enumerator	nkentseu::media::pdf::(anonymous)::Tok::Kind::ArrBeg	NK_Tok_Arr_Beg	kernel/runtime/nkmedia/src/nkmedia/pdf/nkpdfrender.cpp	
+NKMedia	enumerator	nkentseu::media::pdf::(anonymous)::Tok::Kind::ArrEnd	NK_Tok_Arr_End	kernel/runtime/nkmedia/src/nkmedia/pdf/nkpdfrender.cpp	
+NKMedia	enumerator	nkentseu::media::pdf::(anonymous)::Tok::Kind::Op	NK_Tok_Op	kernel/runtime/nkmedia/src/nkmedia/pdf/nkpdfrender.cpp	
+NKMedia	enumerator	nkentseu::media::pdf::(anonymous)::Tok::Kind::End	NK_Tok_End	kernel/runtime/nkmedia/src/nkmedia/pdf/nkpdfrender.cpp	
+NKMedia	enumerator	nkentseu::media::NkWebmAudioCodec::NONE	NK_WebmAudioCodec_None		
+NKMedia	enumerator	nkentseu::media::NkWebmAudioCodec::OPUS	NK_WebmAudioCodec_Opus		
+NKMedia	enumerator	nkentseu::media::NkWebmVideoCodec::NONE	NK_WebmVideoCodec_None		
+NKMedia	enumerator	nkentseu::media::NkWebmVideoCodec::VP8	NK_WebmVideoCodec_VP8		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKMedia	enumerator	nkentseu::media::NkWebmVideoCodec::VP9	NK_WebmVideoCodec_VP9		nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKMedia	enumerator	nkentseu::media::NkImageSeqFormat::PNG	NK_ImageSeqFormat_PNG		
+NKMedia	enumerator	nkentseu::media::NkImageSeqFormat::JPEG	NK_ImageSeqFormat_JPEG		
+NKMedia	enumerator	nkentseu::media::NkImageSeqFormat::BMP	NK_ImageSeqFormat_BMP		
+NKMedia	enumerator	nkentseu::media::NkImageSeqFormat::TGA	NK_ImageSeqFormat_TGA		
+NKMedia	enumerator	nkentseu::media::NkImageSeqFormat::QOI	NK_ImageSeqFormat_QOI		
+NKMedia	enumerator	nkentseu::media::(anonymous)::Backend::NONE	NK_Backend_None	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Backend::AVI	NK_Backend_AVI	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Backend::MOV	NK_Backend_MOV	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Backend::WEBM	NK_Backend_WebM	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Backend::TS	NK_Backend_TS	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Backend::FLV	NK_Backend_FLV	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKMedia	enumerator	nkentseu::media::(anonymous)::Backend::IVF	NK_Backend_IVF	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Backend::HEVC_ANNEXB	NK_Backend_HEVC_Annex_B	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Backend::MPEG2_ES	NK_Backend_MPEG2_ES	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Backend::OGV	NK_Backend_OGV	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Backend::SEQUENCE	NK_Backend_Sequence	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Codec::NONE	NK_Codec_None	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Codec::MJPEG	NK_Codec_MJPEG	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Codec::RAWRGB	NK_Codec_Raw_RGB	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Codec::H264	NK_Codec_H264	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Codec::VP8	NK_Codec_VP8	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKMedia	enumerator	nkentseu::media::(anonymous)::Codec::VP9	NK_Codec_VP9	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKMedia	enumerator	nkentseu::media::(anonymous)::Codec::HEVC	NK_Codec_HEVC	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKMedia	enumerator	nkentseu::media::(anonymous)::Codec::MPEG2	NK_Codec_MPEG2	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Codec::THEORA	NK_Codec_Theora	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::Codec::AV1	NK_Codec_AV1	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKMedia	enumerator	nkentseu::media::(anonymous)::YuvMatrix::BT601	NK_YuvMatrix_BT601	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::YuvMatrix::BT709	NK_YuvMatrix_BT709	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::YuvMatrix::BT2020	NK_YuvMatrix_BT2020	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::YuvMatrix::SMPTE240	NK_YuvMatrix_SMPTE240	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::(anonymous)::YuvMatrix::NK_COUNT	NK_YuvMatrix_Count	kernel/runtime/nkmedia/src/nkmedia/video/nkvideoreader.cpp	
+NKMedia	enumerator	nkentseu::media::NkRecorderCodec::H264	NK_RecorderCodec_H264		
+NKMedia	enumerator	nkentseu::media::NkRecorderCodec::MJPEG	NK_RecorderCodec_MJPEG		
+NKMedia	enumerator	nkentseu::media::NkVideoInputFormat::RGB24	NK_VideoInputFormat_RGB24		
+NKMedia	enumerator	nkentseu::media::NkVideoInputFormat::RGBA32	NK_VideoInputFormat_RGBA32		
+NKMedia	enumerator	nkentseu::media::NkVideoInputFormat::BGR24	NK_VideoInputFormat_BGR24		
+NKMedia	enumerator	nkentseu::media::NkVideoCodec::RAW_BGR	NK_VideoCodec_Raw_BGR		
+NKMedia	enumerator	nkentseu::media::NkVideoCodec::MJPEG	NK_VideoCodec_MJPEG		
+NKMedia	enumerator	nkentseu::media::NkVideoCodec::MPEG1	NK_VideoCodec_MPEG1		
+NKMedia	enumerator	nkentseu::media::NkVideoContainer::AVI	NK_VideoContainer_AVI		
+NKMedia	enumerator	nkentseu::media::NkVideoContainer::MOV	NK_VideoContainer_MOV		
+NKMedia	enumerator	nkentseu::media::NkVideoContainer::ELEMENTARY	NK_VideoContainer_Elementary		

@@ -44,7 +44,7 @@ namespace nkentseu {
 				mType = static_cast<int32>(ft.num);
 
 				const NkPdfVal dom = doc.DictGet(fn, "Domain");
-				if (dom.kind == NK_PDF_ARRAY && dom.b >= 2) {
+				if (dom.kind == NK_PdfKind_Array && dom.b >= 2) {
 					mD0 = doc.Num(doc.ArrayAt(dom, 0), 0.0);
 					mD1 = doc.Num(doc.ArrayAt(dom, 1), 1.0);
 				}
@@ -53,13 +53,13 @@ namespace nkentseu {
 					const NkPdfVal c0 = doc.DictGet(fn, "C0");
 					const NkPdfVal c1 = doc.DictGet(fn, "C1");
 					mOutN = 1;
-					if (c0.kind == NK_PDF_ARRAY) {
+					if (c0.kind == NK_PdfKind_Array) {
 						mOutN = c0.b < 8 ? c0.b : 8;
 						for (int32 i = 0; i < mOutN; ++i)
 							mC0[i] = doc.Num(doc.ArrayAt(c0, i), 0.0);
 					} else
 						mC0[0] = 0.0;
-					if (c1.kind == NK_PDF_ARRAY) {
+					if (c1.kind == NK_PdfKind_Array) {
 						const int32 n = c1.b < 8 ? c1.b : 8;
 						if (n > mOutN)
 							mOutN = n;
@@ -73,7 +73,7 @@ namespace nkentseu {
 
 				if (mType == 3) {
 					const NkPdfVal fns = doc.DictGet(fn, "Functions");
-					if (fns.kind != NK_PDF_ARRAY)
+					if (fns.kind != NK_PdfKind_Array)
 						return false;
 					for (int32 i = 0; i < fns.b; ++i) {
 						NkPdfFunction f;
@@ -84,26 +84,26 @@ namespace nkentseu {
 						}
 					}
 					const NkPdfVal bd = doc.DictGet(fn, "Bounds");
-					for (int32 i = 0; bd.kind == NK_PDF_ARRAY && i < bd.b; ++i)
+					for (int32 i = 0; bd.kind == NK_PdfKind_Array && i < bd.b; ++i)
 						mBounds.PushBack(doc.Num(doc.ArrayAt(bd, i), 0.0));
 					const NkPdfVal en = doc.DictGet(fn, "Encode");
-					for (int32 i = 0; en.kind == NK_PDF_ARRAY && i < en.b; ++i)
+					for (int32 i = 0; en.kind == NK_PdfKind_Array && i < en.b; ++i)
 						mEncode.PushBack(doc.Num(doc.ArrayAt(en, i), 0.0));
 					return !mSubs.Empty();
 				}
 
 				if (mType == 0) {
-					if (fn.kind != NK_PDF_STREAM)
+					if (fn.kind != NK_PdfKind_Stream)
 						return false;
 					const NkPdfVal sz = doc.DictGet(fn, "Size");
-					if (sz.kind != NK_PDF_ARRAY || sz.b < 1)
+					if (sz.kind != NK_PdfKind_Array || sz.b < 1)
 						return false;
 					mSize = static_cast<int32>(doc.Num(doc.ArrayAt(sz, 0), 0.0));
 					if (mSize < 2 || mSize > 100000)
 						return false;
 					const int32 bps = static_cast<int32>(doc.Num(doc.DictGet(fn, "BitsPerSample"), 8.0));
 					const NkPdfVal rg = doc.DictGet(fn, "Range");
-					if (rg.kind != NK_PDF_ARRAY || rg.b < 2)
+					if (rg.kind != NK_PdfKind_Array || rg.b < 2)
 						return false;
 					mOutN = rg.b / 2;
 					for (int32 i = 0; i < rg.b; ++i)
@@ -225,18 +225,18 @@ namespace nkentseu {
 
 				const NkPdfVal co = doc.DictGet(sh, "Coords");
 				const int32 need = (mType == 2) ? 4 : 6;
-				if (co.kind != NK_PDF_ARRAY || co.b < need)
+				if (co.kind != NK_PdfKind_Array || co.b < need)
 					return false;
 				for (int32 i = 0; i < need; ++i)
 					mCoords[i] = doc.Num(doc.ArrayAt(co, i), 0.0);
 
 				const NkPdfVal dm = doc.DictGet(sh, "Domain");
-				if (dm.kind == NK_PDF_ARRAY && dm.b >= 2) {
+				if (dm.kind == NK_PdfKind_Array && dm.b >= 2) {
 					mT0 = doc.Num(doc.ArrayAt(dm, 0), 0.0);
 					mT1 = doc.Num(doc.ArrayAt(dm, 1), 1.0);
 				}
 				const NkPdfVal ex = doc.DictGet(sh, "Extend");
-				if (ex.kind == NK_PDF_ARRAY && ex.b >= 2) {
+				if (ex.kind == NK_PdfKind_Array && ex.b >= 2) {
 					mExtend0 = doc.ArrayAt(ex, 0).num != 0.0;
 					mExtend1 = doc.ArrayAt(ex, 1).num != 0.0;
 				}
@@ -250,7 +250,7 @@ namespace nkentseu {
 					mComps = 3;
 
 				const NkPdfVal fn = doc.DictGet(sh, "Function");
-				if (fn.kind == NK_PDF_ARRAY) {
+				if (fn.kind == NK_PdfKind_Array) {
 					// Un tableau de fonctions : une par composante.
 					for (int32 i = 0; i < fn.b; ++i) {
 						NkPdfFunction f;

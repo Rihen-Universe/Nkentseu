@@ -58,6 +58,9 @@ ACRONYMS = (
     "MS",
     # Ordre des octets : petit et grand boutiste (UTF16_LE, UTF32_BE ; NKContainers).
     "LE", "BE",
+    # Codecs, conteneurs et normes audio et vidéo (NKMedia, 24/12) : HEVC, MJPEG, MPEG(-2 ES), AVI, MOV,
+    # FLV, IVF, OGV, TS (MPEG-TS), WebM ; SID (trame de silence AMR) ; SMPTE (matrice 240M).
+    "HEVC", "MJPEG", "MPEG", "ES", "AVI", "MOV", "FLV", "IVF", "OGV", "TS", "WebM", "SID", "SMPTE",
 )
 
 # Mots que suit un nombre collé, comme un nom de type : Vec2, Mat4, Int32 (pas Vec_2).

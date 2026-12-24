@@ -1,15 +1,17 @@
 // =============================================================================
-// NKMedia/Codecs/Aac/NkAacIcs.h
-// -----------------------------------------------------------------------------
-// Flux d'un canal AAC-LC (individual_channel_stream, ISO/IEC 14496-3 §4.4.2) :
-// global_gain + ics_info (séquence/forme de fenêtre, max_sfb, regroupement) +
-// section_data (codebook par bande) + scale_factor_data (facteurs différentiels,
-// +PNS/intensity) + pulse/tns (bits consommés, appliqués plus tard) + spectral_data
-// (coefficients quantifiés via Huffman). Un objet = l'état décodé d'UN canal pour
-// une trame. Zero-STL, nkentseu::media.
-//
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkAacIcs.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le flux d'un canal AAC-LC (individual_channel_stream, ISO/IEC 14496-3, §4.4.2) : gain global, ics_info,
+ *        sections, facteurs d'échelle, impulsions, TNS et coefficients quantifiés.
+ * @ingroup MediaModule
+ * @note Un objet est l'état décodé d'un canal pour une trame ; impulsions et TNS sont lus ici et appliqués plus
+ *       tard (NkAacDequant, NkAacTns).
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -19,6 +21,10 @@ namespace nkentseu {
 	namespace media {
 
 		// Données TNS brutes (coefficients non décodés ; application en brique TNS).
+		/**
+		 * @brief Les données TNS brutes d'un canal (coefficients non décodés), appliquées par NkAacTns.
+		 * @ingroup MediaModule
+		 */
 		struct NkAacTnsData {
 				uint8 nFilt[8];
 				uint8 coefRes[8];
@@ -30,6 +36,10 @@ namespace nkentseu {
 		};
 
 		// Données de pulses (ajout d'amplitude sur quelques coefficients ; appliqué en dequant).
+		/**
+		 * @brief Les impulsions d'un canal (amplitude ajoutée à quelques coefficients), appliquées par NkAacDequant.
+		 * @ingroup MediaModule
+		 */
 		struct NkAacPulseData {
 				uint8 numberPulse;	  // + 1 = nombre réel
 				uint8 pulseStartSfb;
@@ -37,6 +47,11 @@ namespace nkentseu {
 				uint8 pulseAmp[4];
 		};
 
+		/**
+		 * @brief L'état décodé d'un canal AAC pour une trame : fenêtres, sections, facteurs d'échelle et coefficients
+		 *        quantifiés.
+		 * @ingroup MediaModule
+		 */
 		struct NkAacIcs {
 			public:
 				static constexpr int32 kMaxSfb = 51;
@@ -80,12 +95,35 @@ namespace nkentseu {
 				// sampling_frequency_index (0..11). Si `shared` != nullptr (canal d'un CPE à
 				// fenêtre commune), l'ics_info n'est PAS relu : les champs de fenêtre/regroupement
 				// sont copiés depuis `shared`. Renvoie false si invalide / non-LC.
+				/**
+				 * @brief Lit le flux d'un canal.
+				 * @param br Le lecteur.
+				 * @param sfIndex Le sampling_frequency_index (0 à 11).
+				 * @param shared Pour un CPE à fenêtre commune, le canal dont copier les champs de fenêtre et de
+				 *        regroupement (l'ics_info n'est alors pas relu) ; nullptr sinon.
+				 * @return false si le bit réservé vaut 1, si max_sfb dépasse le nombre de bandes, si la prédiction ou
+				 *         le contrôle de gain (hors AAC-LC) sont présents, si une section est invalide (livre 12,
+				 *         débordement) ou si un facteur d'échelle sort de 0..255.
+				 */
 				bool ParseChannel(NkAacBitReader &br, int32 sfIndex, const NkAacIcs *shared = nullptr);
 
 				// Parse UNIQUEMENT l'ics_info (fenêtre + regroupement) — pour l'en-tête partagé
 				// d'un channel_pair_element à fenêtre commune.
+				/**
+				 * @brief Lit seulement l'ics_info (fenêtre et regroupement), pour l'en-tête partagé d'un CPE à fenêtre
+				 *        commune.
+				 * @param br Le lecteur.
+				 * @param sfIndex Le sampling_frequency_index (0 à 11).
+				 * @return false si le bit réservé vaut 1, si max_sfb dépasse le nombre de bandes ou si la prédiction
+				 *         est présente.
+				 */
 				bool ParseIcsInfoPublic(NkAacBitReader &br, int32 sfIndex);
 
+				/**
+				 * @brief Forge un canal long valide (44 100 Hz, 4 bandes, livre 1, 4 mots connus), le lit et vérifie
+				 *        chaque champ.
+				 * @return true si tout concorde.
+				 */
 				static bool SelfTest();
 
 			private:

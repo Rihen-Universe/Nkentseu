@@ -1,20 +1,18 @@
 // =============================================================================
-// NKMedia/Video/NkVideoReader.h
-// -----------------------------------------------------------------------------
-// LECTURE VIDÉO (démux + décodage frame par frame) — le pendant de NkVideoWriter.
-// NKMedia savait ENCODER (AVI/MP4/MOV, H264/MJPEG/MPEG1) mais pas LIRE. Ce module
-// ouvre un fichier vidéo et en sort les images décodées en RGBA8, une par une :
-//   - Conteneur AVI  : chunks 'movi' -> MJPEG (décodé via NKImage) ou RGB brut.
-//   - Conteneur MOV/MP4 (ISOBMFF) : piste vidéo -> MJPEG (mjpa/jpeg). H264 = à venir.
-// (14/12/2026, unkeny-video) En-tête ancien : le lecteur lit aujourd'hui aussi H.264, HEVC, VP8, VP9, AV1,
-// MPEG-2 et Theora (MP4, MOV, WebM, IVF, TS, FLV, Ogg) ; la couleur suit le flux pour H.264 et VP9 (V1).
-//   - Séquence d'images : un DOSSIER de PNG/JPEG/BMP joué comme une vidéo.
-// H264/AVC (MP4 courant) exige un décodeur complet (gros chantier séparé) : la
-// lecture d'une piste avc1 renvoie une erreur claire tant que le décodeur n'existe pas.
-// Zero-STL, namespace nkentseu::media. From-scratch.
-//
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkVideoReader.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Lecture d'une vidéo image par image (démultiplexage puis décodage en RGBA8), le pendant de NkVideoWriter.
+ * @ingroup MediaModule
+ * @note Conteneurs : AVI, MOV et MP4, WebM et Matroska, IVF, TS et M2TS, FLV, Ogg, flux élémentaires MPEG-2 et
+ *       HEVC, et un dossier d'images PNG, JPEG ou BMP joué comme une vidéo. Codecs : MJPEG, RGB brut, H.264, HEVC,
+ *       VP8, VP9, AV1, MPEG-2, Theora. La couleur suit ce que dit le flux pour H.264 et VP9 (14/12/2026,
+ *       unkeny-video, V1). L'ancien en-tête annonçait H.264 « à venir » : il est lu depuis.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -24,7 +22,12 @@
 namespace nkentseu {
 	namespace media {
 
-		// Une image décodée : pixels RGBA8 (width*height*4, row-major, haut->bas).
+		/**
+		 * @brief Une image décodée : width x height pixels RGBA8, ligne par ligne, de haut en bas.
+		 * @ingroup MediaModule
+		 * @note timestampMs vient de l'indice et des images par seconde (0 si la cadence est inconnue) ; index vaut -1
+		 *       tant que rien n'a été lu.
+		 */
 		struct NkVideoFrame {
 				NkVector<nk_uint8> rgba;
 				int32 width = 0;
@@ -33,7 +36,11 @@ namespace nkentseu {
 				int32 index = -1;
 		};
 
-		// Métadonnées de la vidéo ouverte.
+		/**
+		 * @brief Les métadonnées de la vidéo ouverte : dimensions, nombre d'images (-1 si inconnu), cadence, codec,
+		 *        conteneur, et la couleur que dit le flux.
+		 * @ingroup MediaModule
+		 */
 		struct NkVideoReaderInfo {
 				int32 width = 0;
 				int32 height = 0;
@@ -44,55 +51,117 @@ namespace nkentseu {
 				// (14/12/2026, unkeny-video, V1) LA COULEUR QUE DIT LE FLUX, et que suit la conversion en RGBA (H.264 :
 				// VUI matrix_coefficients et video_full_range_flag ; VP9 : color_space et color_range ; les autres
 				// codecs : BT.601 plage limitée, comme avant). Connue dès Open pour H.264 (avcC) et VP9.
-				const char *matrice = "bt601"; ///< "bt601" (aussi un flux qui ne dit rien), "bt709", "bt2020", "smpte240"
-				bool pleinePlage = false;		///< vrai : Y de 0 à 255 (JPEG, navigateur) ; faux : de 16 à 235 (télévision)
+				const char *matrix = "bt601"; ///< "bt601" (aussi un flux qui ne dit rien), "bt709", "bt2020", "smpte240"
+				bool fullRange = false;		///< vrai : Y de 0 à 255 (JPEG, navigateur) ; faux : de 16 à 235 (télévision)
 		};
 
+		/**
+		 * @brief Ouvre un fichier vidéo ou un dossier d'images, et en rend les images décodées une à une.
+		 * @ingroup MediaModule
+		 * @note Le fichier entier est lu en mémoire à l'ouverture. Un objet ne se copie pas.
+		 */
 		class NkVideoReader {
 			public:
+				/**
+				 * @brief Crée un lecteur fermé.
+				 */
 				NkVideoReader();
+				/**
+				 * @brief Ferme le lecteur et libère sa mémoire.
+				 */
 				~NkVideoReader();
 
+				/**
+				 * @brief Copie interdite : le lecteur possède son état de décodage.
+				 */
 				NkVideoReader(const NkVideoReader &) = delete;
+				/**
+				 * @brief Affectation interdite : le lecteur possède son état de décodage.
+				 * @return Rien : la fonction est supprimée.
+				 */
 				NkVideoReader &operator=(const NkVideoReader &) = delete;
 
-				// Ouvre un fichier (.avi/.mov/.mp4) OU un dossier de séquence d'images.
-				// Renvoie false si le format n'est pas (encore) lisible (ex. H264).
+				/**
+				 * @brief Ouvre un fichier vidéo, ou un dossier joué comme une séquence d'images ; ferme d'abord ce qui
+				 *        était ouvert.
+				 * @param path Chemin du fichier ou du dossier ; le format se reconnaît à ses premiers octets, pas
+				 *        à l'extension.
+				 * @return Faux si path est nul, si le fichier fait moins de 12 octets, si aucun format connu n'est
+				 *         reconnu, ou si le conteneur ou son codec ne se lit pas ; vrai sinon.
+				 */
 				bool Open(const char *path);
 
+				/**
+				 * @brief Dit si une vidéo est ouverte.
+				 * @return Vrai entre un Open réussi et Close.
+				 */
 				bool IsOpen() const;
+				/**
+				 * @brief Les métadonnées de la vidéo ouverte.
+				 * @return Une référence valable tant que le lecteur vit ; contenu par défaut si rien n'est ouvert.
+				 */
 				const NkVideoReaderInfo &Info() const;
 
-				// Lit la PROCHAINE image (séquentiel). false quand la vidéo est finie.
+				/**
+				 * @brief Lit l'image suivante, dans l'ordre d'affichage.
+				 * @param out Reçoit l'image, son indice et son horodatage.
+				 * @return Faux si rien n'est ouvert, à la fin de la vidéo, ou si le décodage échoue ; vrai sinon.
+				 */
 				bool ReadFrame(NkVideoFrame &out);
 
-				// Positionne la lecture sur l'image `index` (conteneurs à index : AVI/MOV/séquence).
+				/**
+				 * @brief Place la lecture sur l'image index.
+				 * @param index Indice d'image, de 0 à frameCount - 1.
+				 * @return Faux si rien n'est ouvert, si le nombre d'images est inconnu, ou si index est hors bornes ;
+				 *         vrai sinon.
+				 * @note En H.264 et HEVC, le décodage repart de la dernière image clé d'indice inférieur ou égal : la
+				 *       lecture suivante rend cette image clé, et les suivantes jusqu'à index.
+				 */
 				bool SeekFrame(int32 index);
 
+				/**
+				 * @brief L'indice de la prochaine image lue (ordre d'affichage en H.264 et HEVC).
+				 * @return L'indice ; -1 si le lecteur n'a pas d'état.
+				 */
 				int32 CurrentIndex() const;
+				/**
+				 * @brief Ferme la vidéo et remet le lecteur à zéro ; sans effet si rien n'est ouvert.
+				 */
 				void Close();
 
-				// Auto-test headless : écrit un petit AVI MJPEG (via NkVideoWriter) puis le relit
-				// et vérifie dimensions + nombre d'images + plausibilité des pixels.
+				/**
+				 * @brief Auto-test sans fenêtre : écrit un petit AVI MJPEG de 8 images 64 x 48 par NkVideoWriter, le
+				 *        relit, et vérifie les dimensions, le nombre d'images et que les pixels ne sont pas nuls.
+				 * @return Vrai si tout concorde.
+				 * @note Laisse nkvideoreader_selftest.avi dans le dossier courant.
+				 */
 				static bool SelfTest();
 
-				// (10/12/2026, unkeny-film-2) Aller-retour H.264 : NkH264Encoder écrit des mp4 à PLUSIEURS
-				// tranches (aplat rouge plein cadre, carré rouge sur fond sombre, carré qui bouge ; gop 1 puis
-				// 30), NkVideoReader les relit, chaque critère est vérifié. `dossier` : où écrire les mp4
-				// (gardés pour un témoin externe ; nullptr = dossier courant). `rapport` reçoit une ligne par
-				// critère. Renvoie le nombre de critères en échec (0 = vert).
+				/**
+				 * @brief Aller-retour H.264 : NkH264Encoder écrit des mp4 à plusieurs tranches (aplat rouge plein
+				 *        cadre, carré rouge sur fond sombre, carré qui bouge ; gop 1 puis 30), le lecteur les relit et
+				 *        chaque critère est vérifié (10/12/2026, unkeny-film-2).
+				 * @param dossier Où écrire les mp4, gardés pour un témoin externe ; nul vaut le dossier courant.
+				 * @param rapport Reçoit une ligne par critère, marquée [ OK ] ou [ECHEC].
+				 * @return Le nombre de critères en échec ; 0 si tout est vert.
+				 */
 				static int32 SelfTestH264(const char *dossier, NkString &rapport);
 
-				// (14/12/2026, unkeny-video, V1) BANC DES COULEURS : relit les deux mires versionnées de `dossier`
-				// (couleurs_bt709_vp9.webm, BT.709 pleine plage ; couleurs_bt709_h264.mp4, BT.709 plage limitée ; leur
-				// origine est écrite dans NkVideoReader.cpp) : matrice et plage lues, images lues, centres des 8 cases
-				// à 8 niveaux près. `rapport` reçoit une ligne par critère. Rend le nombre d'échecs (0 = vert).
-				static int32 SelfTestCouleurs(const char *dossier, NkString &rapport);
+				/**
+				 * @brief Banc des couleurs : relit les deux mires versionnées de dossier (couleurs_bt709_vp9.webm, BT.709
+				 *        pleine plage ; couleurs_bt709_h264.mp4, BT.709 plage limitée) et vérifie la matrice et la plage
+				 *        lues, le nombre d'images, et le centre des 8 cases à 8 niveaux près (14/12/2026,
+				 *        unkeny-video, V1).
+				 * @param dossier Le dossier des deux mires ; leur origine est écrite dans NkVideoReader.cpp.
+				 * @param rapport Reçoit une ligne par critère, marquée [ OK ] ou [ECHEC].
+				 * @return Le nombre de critères en échec ; 0 si tout est vert.
+				 */
+				static int32 SelfTestColors(const char *dossier, NkString &rapport);
 
 				// (14/12/2026, unkeny-video, V1) Contre-épreuves du banc des couleurs : 0 aucune ; 1 « video-bt601 »
 				// (la matrice du flux est ignorée : BT.601) ; 2 « video-plage-ignoree » (la plage du flux est
 				// ignorée : limitée). Posée par le banc seulement.
-				static int32 sMutationCouleurs;
+				static int32 sColorsMutation;
 
 			private:
 				struct Impl;

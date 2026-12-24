@@ -778,9 +778,9 @@ namespace nkentseu {
 									   tileIdMap[(usize)((ry - 1) * picWidthInCtbs + rx)] ==
 										   tileIdMap[(usize)(ry * picWidthInCtbs + rx)]);
 						if (leftInTile)
-							mergeLeft = Bin(kHevcCtxSaoMergeFlag) != 0;
+							mergeLeft = Bin(NK_HevcCtxIdx_Sao_Merge_Flag) != 0;
 						if (!mergeLeft && upInTile)
-							mergeUp = Bin(kHevcCtxSaoMergeFlag) != 0;
+							mergeUp = Bin(NK_HevcCtxIdx_Sao_Merge_Flag) != 0;
 						if (mergeLeft || mergeUp) {
 							if (cur)
 								*cur = mergeLeft ? saoCtb[(usize)(ry * picWidthInCtbs + rx - 1)]
@@ -794,7 +794,7 @@ namespace nkentseu {
 								continue;
 							int32 type;
 							if (cIdx == 0 || cIdx == 1) {
-								if (Bin(kHevcCtxSaoTypeIdx) == 0)
+								if (Bin(NK_HevcCtxIdx_Sao_Type_Idx) == 0)
 									type = 0;
 								else
 									type = Bypass() ? 2 : 1; // 1 = bande, 2 = contour
@@ -1807,7 +1807,7 @@ namespace nkentseu {
 
 						bool transformSkip = false;
 						if (pps->transformSkipEnabled && log2TrafoSize == 2 && !cuTransquantBypass)
-							transformSkip = Bin(kHevcCtxTransformSkip + (cIdx ? 1 : 0)) != 0;
+							transformSkip = Bin(NK_HevcCtxIdx_Transform_Skip + (cIdx ? 1 : 0)) != 0;
 
 						// scanIdx (§7.4.9.11) — intra seulement ici.
 						int32 scanIdx = kScanDiag;
@@ -1830,10 +1830,10 @@ namespace nkentseu {
 						}
 						int32 lastX = 0, lastY = 0;
 						while (lastX < maxPre &&
-							   Bin(kHevcCtxLastSigCoeffXPrefix + ctxOffset + (lastX >> ctxShift)))
+							   Bin(NK_HevcCtxIdx_Last_Sig_Coeff_X_Prefix + ctxOffset + (lastX >> ctxShift)))
 							++lastX;
 						while (lastY < maxPre &&
-							   Bin(kHevcCtxLastSigCoeffYPrefix + ctxOffset + (lastY >> ctxShift)))
+							   Bin(NK_HevcCtxIdx_Last_Sig_Coeff_Y_Prefix + ctxOffset + (lastY >> ctxShift)))
 							++lastY;
 						if (lastX > 3) {
 							const int32 nbits = (lastX >> 1) - 1;
@@ -1906,7 +1906,7 @@ namespace nkentseu {
 									ctxCg += sbFlag[xCg + 1][yCg];
 								if (yCg < (1 << (log2TrafoSize - 2)) - 1)
 									ctxCg += sbFlag[xCg][yCg + 1];
-								sbFlag[xCg][yCg] = (uint8)Bin(kHevcCtxSigCoeffGroupFlag +
+								sbFlag[xCg][yCg] = (uint8)Bin(NK_HevcCtxIdx_Sig_Coeff_Group_Flag +
 															 Min32(ctxCg, 1) + (cIdx ? 2 : 0));
 								implicitNonZero = 1;
 							} else {
@@ -1951,7 +1951,7 @@ namespace nkentseu {
 								}
 								const int32 nb0 = nbSig;
 								for (int32 n = nEnd; n > 0; --n) {
-									const int32 sig = (int32)Bin(kHevcCtxSigCoeffFlag + map[n] + scfOffset);
+									const int32 sig = (int32)Bin(NK_HevcCtxIdx_Sig_Coeff_Flag + map[n] + scfOffset);
 									sigIdx[nbSig] = (uint8)n;
 									nbSig += sig;
 								}
@@ -1964,7 +1964,7 @@ namespace nkentseu {
 									else
 										dcOffset = 2 + scfOffset;
 									sigIdx[nbSig] = 0;
-									nbSig += (int32)Bin(kHevcCtxSigCoeffFlag + dcOffset);
+									nbSig += (int32)Bin(NK_HevcCtxIdx_Sig_Coeff_Flag + dcOffset);
 								} else {
 									sigIdx[nbSig] = 0;
 									++nbSig;
@@ -1985,7 +1985,7 @@ namespace nkentseu {
 							const int32 nG1 = Min32(nbSig, 8);
 							for (int32 m = 0; m < nG1; ++m) {
 								const int32 inc = (ctxSet << 2) + greater1Ctx + (cIdx ? 16 : 0);
-								const int32 flag = (int32)Bin(kHevcCtxCoeffAbsGreater1 + inc);
+								const int32 flag = (int32)Bin(NK_HevcCtxIdx_Coeff_Abs_Greater_1 + inc);
 								g1[m] = (uint8)flag;
 								if (flag) {
 									if (firstG1 < 0)
@@ -2000,7 +2000,7 @@ namespace nkentseu {
 							const bool signHidden = !cuTransquantBypass && (lastNzPos - firstNzPos >= 4);
 							if (firstG1 >= 0)
 								g1[firstG1] = (uint8)(g1[firstG1] +
-													  Bin(kHevcCtxCoeffAbsGreater2 + ctxSet + (cIdx ? 4 : 0)));
+													  Bin(NK_HevcCtxIdx_Coeff_Abs_Greater_2 + ctxSet + (cIdx ? 4 : 0)));
 							const bool hide = pps->signDataHiding && signHidden;
 							const int32 nbSigns = hide ? (nbSig - 1) : nbSig;
 							const uint32 signBits = BypassBits(nbSigns);
@@ -2059,7 +2059,7 @@ namespace nkentseu {
 							cuIsIntra ? (maxTrafoDepthIntra + (intraSplit ? 1 : 0)) : maxTrafoDepthInter;
 						if (log2Size <= maxTbLog2 && log2Size > minTbLog2 && depth < maxDepth &&
 							!(intraSplit && depth == 0)) {
-							split = Bin(kHevcCtxSplitTransform + 5 - log2Size) != 0;
+							split = Bin(NK_HevcCtxIdx_Split_Transform + 5 - log2Size) != 0;
 						} else {
 							// inter_split (référence ffmpeg hls_transform_tree) : quand la
 							// profondeur inter max est 0 et le CU inter n'est PAS 2Nx2N, le
@@ -2072,11 +2072,11 @@ namespace nkentseu {
 						bool cbfCb = parentCbfCb, cbfCr = parentCbfCr;
 						if (log2Size > 2) { // 4:2:0
 							if (depth == 0 || parentCbfCb)
-								cbfCb = Bin(kHevcCtxCbfCbCr + depth) != 0;
+								cbfCb = Bin(NK_HevcCtxIdx_Cbf_Cb_CR + depth) != 0;
 							else
 								cbfCb = false;
 							if (depth == 0 || parentCbfCr)
-								cbfCr = Bin(kHevcCtxCbfCbCr + depth) != 0;
+								cbfCr = Bin(NK_HevcCtxIdx_Cbf_Cb_CR + depth) != 0;
 							else
 								cbfCr = false;
 						}
@@ -2098,12 +2098,12 @@ namespace nkentseu {
 						// implicitement présent, cf. hls_transform_unit de la référence).
 						bool cbfLuma = true;
 						if (cuIsIntra || depth != 0 || cbfCb || cbfCr)
-							cbfLuma = Bin(kHevcCtxCbfLuma + (depth == 0 ? 1 : 0)) != 0;
+							cbfLuma = Bin(NK_HevcCtxIdx_Cbf_Luma + (depth == 0 ? 1 : 0)) != 0;
 						if ((cbfLuma || cbfCb || cbfCr) && pps->cuQpDeltaEnabled && !isCuQpDeltaCoded) {
 							// cu_qp_delta_abs : préfixe TR contexté (bin0 ctx+0, suite ctx+1,
 							// cMax 5) + suffixe EG0 bypass, puis signe bypass si non nul.
 							int32 prefix = 0, inc = 0;
-							while (prefix < 5 && Bin(kHevcCtxCuQpDelta + inc)) {
+							while (prefix < 5 && Bin(NK_HevcCtxIdx_Cu_Qp_Delta + inc)) {
 								++prefix;
 								inc = 1;
 							}
@@ -2182,30 +2182,30 @@ namespace nkentseu {
 
 					// ---- part_mode (§9.3.3.7 — CU inter, cf. ff_hevc_part_mode_decode) -
 					int32 DecodePartMode(int32 log2CbSize) {
-						if (Bin(kHevcCtxPartMode + 0))
+						if (Bin(NK_HevcCtxIdx_Part_Mode + 0))
 							return kPart2Nx2N;
 						if (log2CbSize == minCbLog2) {
 							if (cuIsIntra)
 								return kPartNxN;
-							if (Bin(kHevcCtxPartMode + 1))
+							if (Bin(NK_HevcCtxIdx_Part_Mode + 1))
 								return kPart2NxN;
 							if (log2CbSize == 3)
 								return kPartNx2N;
-							if (Bin(kHevcCtxPartMode + 2))
+							if (Bin(NK_HevcCtxIdx_Part_Mode + 2))
 								return kPartNx2N;
 							return kPartNxN;
 						}
 						if (!sps->ampEnabled) {
-							if (Bin(kHevcCtxPartMode + 1))
+							if (Bin(NK_HevcCtxIdx_Part_Mode + 1))
 								return kPart2NxN;
 							return kPartNx2N;
 						}
-						if (Bin(kHevcCtxPartMode + 1)) {
-							if (Bin(kHevcCtxPartMode + 3))
+						if (Bin(NK_HevcCtxIdx_Part_Mode + 1)) {
+							if (Bin(NK_HevcCtxIdx_Part_Mode + 3))
 								return kPart2NxN;
 							return Bypass() ? kPart2NxnD : kPart2NxnU;
 						}
-						if (Bin(kHevcCtxPartMode + 3))
+						if (Bin(NK_HevcCtxIdx_Part_Mode + 3))
 							return kPartNx2N;
 						return Bypass() ? kPartnRx2N : kPartnLx2N;
 					}
@@ -2219,7 +2219,7 @@ namespace nkentseu {
 						int32 i = 0;
 						const int32 maxV = numRefIdxActive - 1;
 						const int32 maxCtx = Min32(maxV, 2);
-						while (i < maxCtx && Bin(kHevcCtxRefIdxL0 + i))
+						while (i < maxCtx && Bin(NK_HevcCtxIdx_Ref_Idx_L0 + i))
 							++i;
 						if (i == 2)
 							while (i < maxV && Bypass())
@@ -2248,10 +2248,10 @@ namespace nkentseu {
 						return Bypass() ? -mag : mag;
 					}
 					void DecodeMvd(int32 &dx, int32 &dy) {
-						const int32 gt0x = (int32)Bin(kHevcCtxAbsMvdGreater0 + 0);
-						const int32 gt0y = (int32)Bin(kHevcCtxAbsMvdGreater0 + 0);
-						const int32 gt1x = gt0x ? (int32)Bin(kHevcCtxAbsMvdGreater1 + 1) : 0;
-						const int32 gt1y = gt0y ? (int32)Bin(kHevcCtxAbsMvdGreater1 + 1) : 0;
+						const int32 gt0x = (int32)Bin(NK_HevcCtxIdx_Abs_Mvd_Greater_0 + 0);
+						const int32 gt0y = (int32)Bin(NK_HevcCtxIdx_Abs_Mvd_Greater_0 + 0);
+						const int32 gt1x = gt0x ? (int32)Bin(NK_HevcCtxIdx_Abs_Mvd_Greater_1 + 1) : 0;
+						const int32 gt1y = gt0y ? (int32)Bin(NK_HevcCtxIdx_Abs_Mvd_Greater_1 + 1) : 0;
 						dx = DecodeMvdComponent(gt0x, gt1x);
 						dy = DecodeMvdComponent(gt0y, gt1y);
 					}
@@ -2375,8 +2375,8 @@ namespace nkentseu {
 					// Régime de pondération actif (§8.5.3.3.4.2/3) : P -> weighted_pred_flag,
 					// B -> weighted_bipred_flag.
 					bool WeightedActive() const {
-						return (sh->sliceType == kHevcSliceP && pps->weightedPred) ||
-							   (sh->sliceType == kHevcSliceB && pps->weightedBipred);
+						return (sh->sliceType == NK_HevcSliceType_P && pps->weightedPred) ||
+							   (sh->sliceType == NK_HevcSliceType_B && pps->weightedBipred);
 					}
 					// mv_scale (ffmpeg mvs.c) — reproduit à l'identique : clip td/tb sur 8
 					// bits, scaleFactor sur 12 bits SIGNÉS ([-2048,2047], PAS [-4096,4095]),
@@ -2405,7 +2405,7 @@ namespace nkentseu {
 					void DeriveMergeCandidates(int32 x0, int32 y0, int32 nPbW, int32 nPbH,
 											   int32 partIdx, int32 partMode, MvField (&list)[5],
 											   int32 &numCand) {
-						const bool isB = (sh->sliceType == kHevcSliceB);
+						const bool isB = (sh->sliceType == NK_HevcSliceType_B);
 						const bool a1Excl = (partIdx == 1) && (partMode == kPartNx2N ||
 																partMode == kPartnLx2N ||
 																partMode == kPartnRx2N);
@@ -3175,13 +3175,13 @@ namespace nkentseu {
 											  int32 partIdx, bool isSkip) {
 						bool mergeFlag = isSkip;
 						if (!isSkip)
-							mergeFlag = Bin(kHevcCtxMergeFlag) != 0;
+							mergeFlag = Bin(NK_HevcCtxIdx_Merge_Flag) != 0;
 						MvField mvf;
 						bool haveMv = false;
 						if (mergeFlag) {
 							int32 idx = 0;
 							if (sh->maxNumMergeCand > 1) {
-								idx = (int32)Bin(kHevcCtxMergeIdx);
+								idx = (int32)Bin(NK_HevcCtxIdx_Merge_Idx);
 								if (idx != 0)
 									while (idx < sh->maxNumMergeCand - 1 && Bypass())
 										++idx;
@@ -3211,14 +3211,14 @@ namespace nkentseu {
 							}
 							return true;
 						}
-						int32 interPredIdc = 0; // 0=L0, 1=L1, 2=BI (NkHevcSliceType kHevcSliceB)
-						if (sh->sliceType == kHevcSliceB) {
+						int32 interPredIdc = 0; // 0=L0, 1=L1, 2=BI (NkHevcSliceType NK_HevcSliceType_B)
+						if (sh->sliceType == NK_HevcSliceType_B) {
 							if (pw + ph == 12)
-								interPredIdc = (int32)Bin(kHevcCtxInterPredIdc + 4);
-							else if (Bin(kHevcCtxInterPredIdc + depth))
+								interPredIdc = (int32)Bin(NK_HevcCtxIdx_Inter_Pred_Idc + 4);
+							else if (Bin(NK_HevcCtxIdx_Inter_Pred_Idc + depth))
 								interPredIdc = 2;
 							else
-								interPredIdc = (int32)Bin(kHevcCtxInterPredIdc + 4);
+								interPredIdc = (int32)Bin(NK_HevcCtxIdx_Inter_Pred_Idc + 4);
 						}
 						int32 refIdxL0Dec = 0, refIdxL1Dec = 0;
 						int32 mvdX0 = 0, mvdY0 = 0, mvdX1 = 0, mvdY1 = 0;
@@ -3226,13 +3226,13 @@ namespace nkentseu {
 						if (interPredIdc != 1) { // L0 présent
 							refIdxL0Dec = DecodeRefIdx(sh->numRefIdxL0Active);
 							DecodeMvd(mvdX0, mvdY0);
-							mvpFlag0 = (int32)Bin(kHevcCtxMvpLxFlag);
+							mvpFlag0 = (int32)Bin(NK_HevcCtxIdx_Mvp_LX_Flag);
 						}
 						if (interPredIdc != 0) { // L1 présent
 							refIdxL1Dec = DecodeRefIdx(sh->numRefIdxL1Active);
 							if (!(sh->mvdL1Zero && interPredIdc == 2))
 								DecodeMvd(mvdX1, mvdY1); // sinon mvd L1 = (0,0)
-							mvpFlag1 = (int32)Bin(kHevcCtxMvpLxFlag);
+							mvpFlag1 = (int32)Bin(NK_HevcCtxIdx_Mvp_LX_Flag);
 						}
 						if (frame) {
 							mvf.predFlag =
@@ -3274,18 +3274,18 @@ namespace nkentseu {
 						curCuLog2 = log2CbSize;
 						cuTransquantBypass = false;
 						if (pps->transquantBypassEnabled)
-							cuTransquantBypass = Bin(kHevcCtxCuTransquantBypass) != 0;
+							cuTransquantBypass = Bin(NK_HevcCtxIdx_Cu_Transquant_Bypass) != 0;
 
 						const int32 xCb = x0 >> minCbLog2, yCb = y0 >> minCbLog2;
 						const int32 nMinCu = (1 << log2CbSize) >> minCbLog2;
 						bool skipFlag = false;
-						if (sh->sliceType != kHevcSliceI) {
+						if (sh->sliceType != NK_HevcSliceType_I) {
 							int32 inc = 0;
 							if (x0 > 0 && SameTileLuma(x0, y0, x0 - 1, y0))
 								inc += skipFlagMap[(usize)(yCb * minCbWidth + xCb - 1)];
 							if (y0 > 0 && SameTileLuma(x0, y0, x0, y0 - 1))
 								inc += skipFlagMap[(usize)((yCb - 1) * minCbWidth + xCb)];
-							skipFlag = Bin(kHevcCtxSkipFlag + inc) != 0;
+							skipFlag = Bin(NK_HevcCtxIdx_Skip_Flag + inc) != 0;
 						}
 						for (int32 j = 0; j < nMinCu; ++j)
 							for (int32 i = 0; i < nMinCu; ++i) {
@@ -3306,8 +3306,8 @@ namespace nkentseu {
 							ParsePredictionUnit(x0, y0, cb, cb, depth, 0, true);
 							rqtRootCbf = false; // un CU skip n'a JAMAIS de résidu
 						} else {
-							if (sh->sliceType != kHevcSliceI)
-								cuIsIntra = Bin(kHevcCtxPredModeFlag) != 0; // 1 = MODE_INTRA
+							if (sh->sliceType != NK_HevcSliceType_I)
+								cuIsIntra = Bin(NK_HevcCtxIdx_Pred_Mode_Flag) != 0; // 1 = MODE_INTRA
 							if (!cuIsIntra || log2CbSize == minCbLog2)
 								partMode = DecodePartMode(log2CbSize);
 							intraSplit = (partMode == kPartNxN && cuIsIntra);
@@ -3335,7 +3335,7 @@ namespace nkentseu {
 								int32 mpmIdx[4] = {0, 0, 0, 0};
 								int32 rem[4] = {0, 0, 0, 0};
 								for (int32 p = 0; p < nParts; ++p)
-									prevFlag[p] = Bin(kHevcCtxPrevIntraLumaPred) != 0;
+									prevFlag[p] = Bin(NK_HevcCtxIdx_Prev_Intra_Luma_Pred) != 0;
 								for (int32 p = 0; p < nParts; ++p) {
 									if (prevFlag[p]) {
 										int32 v = 0;
@@ -3354,7 +3354,7 @@ namespace nkentseu {
 									StoreModes(xPb, yPb, pbSize, mode);
 								}
 								// intra_chroma_pred_mode (4:2:0 : un seul pour le CU).
-								if (Bin(kHevcCtxIntraChromaPredMode) == 0) {
+								if (Bin(NK_HevcCtxIdx_Intra_Chroma_Pred_Mode) == 0) {
 									curIntraModeC = curIntraModeY[0]; // DM
 								} else {
 									static const int32 kChromaModes[4] = {0, 26, 10, 1};
@@ -3425,7 +3425,7 @@ namespace nkentseu {
 										firstMerge = m;
 								}
 								if (!(partMode == kPart2Nx2N && firstMerge))
-									rqtRootCbf = Bin(kHevcCtxNoResidualData) != 0;
+									rqtRootCbf = Bin(NK_HevcCtxIdx_No_Residual_Data) != 0;
 								// (sinon rqtRootCbf reste à sa valeur par défaut TRUE, inférée
 								// sans lecture de bit — §7.4.9.8.)
 							}
@@ -3469,7 +3469,7 @@ namespace nkentseu {
 							if (y0 > 0 && SameTileLuma(x0, y0, x0, y0 - 1) &&
 								ctDepth[(usize)((yCb - 1) * minCbWidth + xCb)] > depth)
 								++inc;
-							split = Bin(kHevcCtxSplitCuFlag + inc) != 0;
+							split = Bin(NK_HevcCtxIdx_Split_Cu_Flag + inc) != 0;
 						} else {
 							split = log2CbSize > minCbLog2; // hors image : split forcé si possible
 						}
@@ -3526,14 +3526,14 @@ namespace nkentseu {
 					return false;
 				if (sh.dependentSliceSegment || !sh.firstSliceSegmentInPic)
 					return false; // slices multiples : brique suivante
-				if (sh.sliceType != kHevcSliceI && frame) {
+				if (sh.sliceType != NK_HevcSliceType_I && frame) {
 					// Reconstruction inter P/B : MC + MV spatiaux merge/AMVP (mise à l'échelle
 					// réelle) + candidat temporel bi-liste (§8.5.3.2.8/9) + bi-prédiction (B).
-					if (sh.sliceType != kHevcSliceP && sh.sliceType != kHevcSliceB)
+					if (sh.sliceType != NK_HevcSliceType_P && sh.sliceType != NK_HevcSliceType_B)
 						return false;
 					if (!refsL0 || numRefsL0 < sh.numRefIdxL0Active)
 						return false;
-					if (sh.sliceType == kHevcSliceB && (!refsL1 || numRefsL1 < sh.numRefIdxL1Active))
+					if (sh.sliceType == NK_HevcSliceType_B && (!refsL1 || numRefsL1 < sh.numRefIdxL1Active))
 						return false;
 					// log2_parallel_merge_level > 2 : géré (liste de fusion partagée des CU
 					// 8x8 §8.5.3.2.1 + exclusion MER des 5 voisins §8.5.3.2.3) — validé

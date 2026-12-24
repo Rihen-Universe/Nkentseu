@@ -102,7 +102,7 @@ namespace nkentseu {
 			// EXACTEMENT les entiers d'avant (298, 409, 100, 208, 516 et 359, 88, 183, 454) : un
 			// flux BT.601 sort au bit près comme avant.
 			// =================================================================
-			enum class MatriceYuv : int32 { BT601 = 0, BT709, BT2020, SMPTE240, NK_COUNT };
+			enum class YuvMatrix : int32 { NK_YuvMatrix_BT601 = 0, NK_YuvMatrix_BT709, NK_YuvMatrix_BT2020, NK_YuvMatrix_SMPTE240, NK_YuvMatrix_Count };
 
 			struct CoefsYuv {
 					int32 kY;	///< gain de Y (8.8)
@@ -110,75 +110,75 @@ namespace nkentseu {
 					int32 kRV, kGU, kGV, kBU;
 			};
 
-			const CoefsYuv &CoefsDe(MatriceYuv m, bool pleinePlage) {
-				static const CoefsYuv kTable[static_cast<int32>(MatriceYuv::NK_COUNT)][2] = {
+			const CoefsYuv &CoefsDe(YuvMatrix m, bool fullRange) {
+				static const CoefsYuv kTable[static_cast<int32>(YuvMatrix::NK_YuvMatrix_Count)][2] = {
 					{{298, 16, 409, 100, 208, 516}, {256, 0, 359, 88, 183, 454}}, // BT.601 (Kr 0,299 ; Kb 0,114)
 					{{298, 16, 459, 55, 136, 541}, {256, 0, 403, 48, 120, 475}},  // BT.709 (Kr 0,2126 ; Kb 0,0722)
 					{{298, 16, 430, 48, 167, 548}, {256, 0, 377, 42, 146, 482}},  // BT.2020 non constant (Kr 0,2627 ; Kb 0,0593)
 					{{298, 16, 459, 66, 139, 532}, {256, 0, 403, 58, 122, 467}},  // SMPTE 240M (Kr 0,212 ; Kb 0,087)
 				};
 				int32 i = static_cast<int32>(m);
-				if (i < 0 || i >= static_cast<int32>(MatriceYuv::NK_COUNT))
+				if (i < 0 || i >= static_cast<int32>(YuvMatrix::NK_YuvMatrix_Count))
 					i = 0;
-				return kTable[i][pleinePlage ? 1 : 0];
+				return kTable[i][fullRange ? 1 : 0];
 			}
 
 			/// H.264 / HEVC (ISO 23091-2, matrix_coefficients) : 1 BT.709 ; 7 SMPTE 240M ; 9 et 10 BT.2020
 			/// (10, la luminance constante, approchée par la non constante) ; 5, 6, 2 (non précisé) et le
 			/// reste : BT.601.
-			MatriceYuv MatriceDepuisH264(int32 matrixCoeffs) {
+			YuvMatrix MatrixFromH264(int32 matrixCoeffs) {
 				switch (matrixCoeffs) {
 					case 1:
-						return MatriceYuv::BT709;
+						return YuvMatrix::NK_YuvMatrix_BT709;
 					case 7:
-						return MatriceYuv::SMPTE240;
+						return YuvMatrix::NK_YuvMatrix_SMPTE240;
 					case 9:
 					case 10:
-						return MatriceYuv::BT2020;
+						return YuvMatrix::NK_YuvMatrix_BT2020;
 					default:
-						return MatriceYuv::BT601;
+						return YuvMatrix::NK_YuvMatrix_BT601;
 				}
 			}
 
 			/// VP9 (spec 7.2, color_space) : 2 CS_BT_709 ; 4 CS_SMPTE_240 ; 5 CS_BT_2020 ; 0 (inconnu),
 			/// 1 CS_BT_601, 3 CS_SMPTE_170 et le reste : BT.601. (7, CS_RGB, n'existe qu'en 4:4:4, profils
 			/// 1 et 3, que ce lecteur ne sort pas.)
-			MatriceYuv MatriceDepuisVp9(int32 colorSpace) {
+			YuvMatrix MatrixFromVp9(int32 colorSpace) {
 				switch (colorSpace) {
 					case 2:
-						return MatriceYuv::BT709;
+						return YuvMatrix::NK_YuvMatrix_BT709;
 					case 4:
-						return MatriceYuv::SMPTE240;
+						return YuvMatrix::NK_YuvMatrix_SMPTE240;
 					case 5:
-						return MatriceYuv::BT2020;
+						return YuvMatrix::NK_YuvMatrix_BT2020;
 					default:
-						return MatriceYuv::BT601;
+						return YuvMatrix::NK_YuvMatrix_BT601;
 				}
 			}
 
-			const char *NomMatrice(MatriceYuv m) {
+			const char *MatrixName(YuvMatrix m) {
 				switch (m) {
-					case MatriceYuv::BT709:
+					case YuvMatrix::NK_YuvMatrix_BT709:
 						return "bt709";
-					case MatriceYuv::BT2020:
+					case YuvMatrix::NK_YuvMatrix_BT2020:
 						return "bt2020";
-					case MatriceYuv::SMPTE240:
+					case YuvMatrix::NK_YuvMatrix_SMPTE240:
 						return "smpte240";
 					default:
 						return "bt601";
 				}
 			}
 
-			inline uint8 BornerOctet(int32 v) {
+			inline uint8 ClampByte(int32 v) {
 				return static_cast<uint8>(v < 0 ? 0 : (v > 255 ? 255 : v));
 			}
 
 			/// Un pixel YUV (8 bits) en RGBA opaque, dans `o` (4 octets).
-			inline void YuvVersRgba(const CoefsYuv &k, int32 Y, int32 U, int32 V, uint8 *o) {
+			inline void YuvToRgba(const CoefsYuv &k, int32 Y, int32 U, int32 V, uint8 *o) {
 				const int32 C = (Y - k.decY) * k.kY, D = U - 128, E = V - 128;
-				o[0] = BornerOctet((C + k.kRV * E + 128) >> 8);
-				o[1] = BornerOctet((C - k.kGU * D - k.kGV * E + 128) >> 8);
-				o[2] = BornerOctet((C + k.kBU * D + 128) >> 8);
+				o[0] = ClampByte((C + k.kRV * E + 128) >> 8);
+				o[1] = ClampByte((C - k.kGU * D - k.kGV * E + 128) >> 8);
+				o[2] = ClampByte((C + k.kBU * D + 128) >> 8);
 				o[3] = 255;
 			}
 
@@ -202,8 +202,8 @@ namespace nkentseu {
 				return ((uint64)RdU32BE(p) << 32) | (uint64)RdU32BE(p + 4);
 			}
 
-			enum class Backend { NONE, AVI, MOV, WEBM, TS, FLV, IVF, HEVC_ANNEXB, MPEG2_ES, OGV, SEQUENCE };
-			enum class Codec { NONE, MJPEG, RAWRGB, H264, VP8, VP9, HEVC, MPEG2, THEORA, AV1 };
+			enum class Backend { NK_Backend_None, NK_Backend_AVI, NK_Backend_MOV, NK_Backend_WebM, NK_Backend_TS, NK_Backend_FLV, NK_Backend_IVF, NK_Backend_HEVC_Annex_B, NK_Backend_MPEG2_ES, NK_Backend_OGV, NK_Backend_Sequence };
+			enum class Codec { NK_Codec_None, NK_Codec_MJPEG, NK_Codec_Raw_RGB, NK_Codec_H264, NK_Codec_VP8, NK_Codec_VP9, NK_Codec_HEVC, NK_Codec_MPEG2, NK_Codec_Theora, NK_Codec_AV1 };
 
 			// Table 6-4 ISO/IEC 13818-2 : frame_rate_code (sequence header) -> cadence.
 			double Mpeg2FrameRateFromCode(int32 code) {
@@ -559,14 +559,14 @@ namespace nkentseu {
 		} // namespace
 
 		struct NkVideoReader::Impl {
-				Backend backend = Backend::NONE;
-				Codec codec = Codec::NONE;
+				Backend backend = Backend::NK_Backend_None;
+				Codec codec = Codec::NK_Codec_None;
 				NkVector<nk_uint8> bytes;	// fichier complet (AVI/MOV)
 				NkVector<FrameRef> frames;	// table des images (offset dans `bytes`)
 				NkVector<NkString> seqPaths; // séquence : chemins des images triés
 				NkVideoReaderInfo info;
 				int32 cursor = 0;
-				int32 bitCount = 24;			 // RAWRGB
+				int32 bitCount = 24;			 // NK_Codec_Raw_RGB
 				NkVector<nk_uint8> h264Sps, h264Pps; // H264 : SPS/PPS extraits de l'avcC
 				int32 nalLenSize = 4;			 // taille du préfixe de longueur AVCC
 				NkVector<bool> h264Keyframe;	 // parallèle à `frames` : image clé (IDR) en ordre de décodage
@@ -781,17 +781,17 @@ namespace nkentseu {
 							return false;
 						const uint8 *payload = d + pos + oh.payloadOffset;
 						const usize plen = oh.payloadSize;
-						if (oh.type == kAv1ObuSequenceHeader) {
+						if (oh.type == NK_Av1ObuType_Sequence_Header) {
 							NkAv1SequenceHeader s;
 							if (NkAv1Decoder::ParseSequenceHeader(payload, plen, s)) {
 								seq = s;
 								haveSeq = true;
 							}
-						} else if (oh.type == kAv1ObuFrame || oh.type == kAv1ObuFrameHeader) {
+						} else if (oh.type == NK_Av1ObuType_Frame || oh.type == NK_Av1ObuType_Frame_Header) {
 							if (!haveSeq)
 								return false; // trame avant tout sequence header (in-band OU av1C)
 							bool showExisting = false, showFr = false;
-							int32 ftype = kAv1KeyFrame;
+							int32 ftype = NK_Av1FrameType_Key_Frame;
 							if (seq.reducedStillPictureHeader) {
 								showFr = true; // frame_type = KEY, show_frame = 1 (implicites)
 							} else {
@@ -809,7 +809,7 @@ namespace nkentseu {
 									++(*shownCount);
 							} else {
 								if (!seenFrame && randomAccess)
-									*randomAccess = (ftype == kAv1KeyFrame && showFr);
+									*randomAccess = (ftype == NK_Av1FrameType_Key_Frame && showFr);
 								seenFrame = true;
 								if (showFr && shownCount)
 									++(*shownCount);
@@ -930,7 +930,7 @@ namespace nkentseu {
 						NkHevcSliceHeader sh;
 						if (!NkHevcDecoder::ParseSliceHeader(nd, nsz, hevcSps, hevcPps, sh))
 							return false;
-						const bool isIdr = (nalType == kHevcNalIdrWRadl || nalType == kHevcNalIdrNLp);
+						const bool isIdr = (nalType == NK_HevcNalType_Idr_W_Radl || nalType == NK_HevcNalType_Idr_N_Lp);
 						const bool isIrap = (nalType >= 16 && nalType <= 23);
 						const int32 poc = NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, hevcSps.log2MaxPocLsb,
 																	isIdr, prevPocTid0);
@@ -940,11 +940,11 @@ namespace nkentseu {
 						hevcIsIdr[i] = isIdr;
 						hevcKeyframe[i] = isIrap;
 						hevcGlobalKey[i] = gopBase + (int64)poc;
-						const bool subNonRef = (nalType == kHevcNalTrailN || nalType == kHevcNalTsaN ||
-												nalType == kHevcNalStsaN || nalType == kHevcNalRadlN ||
-												nalType == kHevcNalRaslN);
-						const bool raslRadl = (nalType == kHevcNalRadlN || nalType == kHevcNalRadlR ||
-											   nalType == kHevcNalRaslN || nalType == kHevcNalRaslR);
+						const bool subNonRef = (nalType == NK_HevcNalType_Trail_N || nalType == NK_HevcNalType_Tsa_N ||
+												nalType == NK_HevcNalType_Stsa_N || nalType == NK_HevcNalType_Radl_N ||
+												nalType == NK_HevcNalType_Rasl_N);
+						const bool raslRadl = (nalType == NK_HevcNalType_Radl_N || nalType == NK_HevcNalType_Radl_R ||
+											   nalType == NK_HevcNalType_Rasl_N || nalType == NK_HevcNalType_Rasl_R);
 						if (temporalId == 0 && !subNonRef && !raslRadl)
 							prevPocTid0 = poc;
 						first = false;
@@ -1018,13 +1018,13 @@ namespace nkentseu {
 					NkHevcDecoder::SplitNalsAnnexB(bytes.Data(), (usize)bytes.Size(), nals);
 					for (uint64 i = 0; i < nals.Size(); ++i) {
 						const uint8 *nd = bytes.Data() + nals[i].offset;
-						if (nals[i].type == kHevcNalSps && !hevcHaveSps) {
+						if (nals[i].type == NK_HevcNalType_Sps && !hevcHaveSps) {
 							NkHevcSps s;
 							if (NkHevcDecoder::ParseSps(nd, nals[i].size, s)) {
 								hevcSps = s;
 								hevcHaveSps = true;
 							}
-						} else if (nals[i].type == kHevcNalPps && !hevcHavePps) {
+						} else if (nals[i].type == NK_HevcNalType_Pps && !hevcHavePps) {
 							NkHevcPps pp;
 							if (NkHevcDecoder::ParsePps(nd, nals[i].size, pp)) {
 								hevcPps = pp;
@@ -1051,7 +1051,7 @@ namespace nkentseu {
 					if (frames.Size() == 0)
 						return false;
 					hevcNalLenSize = 0; // Annex-B : NAL déjà isolés dans `frames[]`
-					codec = Codec::HEVC;
+					codec = Codec::NK_Codec_HEVC;
 					info.codec = NkString("hevc");
 					info.container = NkString("hevc");
 					info.fps = 25.0; // Annex-B : pas de cadence en bande -> repli 25
@@ -1070,8 +1070,8 @@ namespace nkentseu {
 				bool Vp9ScanUnits() {
 					vp9Units.Clear();
 					vp9DisplayUnits.Clear();
-					int32 couleurCourante = 0;		 // (V1) color_space de la dernière clé ou intra-only
-					bool pleinePlageCourante = false; // (V1) color_range de la même
+					int32 currentColor = 0;		 // (V1) color_space de la dernière clé ou intra-only
+					bool currentFullRange = false; // (V1) color_range de la même
 					for (uint64 i = 0; i < frames.Size(); ++i) {
 						const uint8 *blockData = bytes.Data() + frames[i].offset;
 						const usize blockSize = frames[i].size;
@@ -1091,7 +1091,7 @@ namespace nkentseu {
 							u.showExistingFrame = hdr.showExistingFrame;
 							u.frameToShowMapIdx = hdr.frameToShowMapIdx;
 							u.isKeyOrIntraOnly =
-								!hdr.showExistingFrame && (hdr.frameType == kVp9KeyFrame || hdr.intraOnly);
+								!hdr.showExistingFrame && (hdr.frameType == NK_Vp9FrameType_Key_Frame || hdr.intraOnly);
 							u.errorResilient = hdr.errorResilient;
 							u.refFrameIdx[0] = hdr.refFrameIdx[0];
 							u.refFrameIdx[1] = hdr.refFrameIdx[1];
@@ -1100,11 +1100,11 @@ namespace nkentseu {
 							u.width = hdr.width;
 							u.height = hdr.height;
 							if (u.isKeyOrIntraOnly) {
-								couleurCourante = hdr.colorSpace;
-								pleinePlageCourante = hdr.colorRangeFull;
+								currentColor = hdr.colorSpace;
+								currentFullRange = hdr.colorRangeFull;
 							}
-							u.colorSpace = couleurCourante;
-							u.colorRangeFull = pleinePlageCourante;
+							u.colorSpace = currentColor;
+							u.colorRangeFull = currentFullRange;
 							vp9Units.PushBack(u);
 							if (hdr.showFrame || hdr.showExistingFrame)
 								vp9DisplayUnits.PushBack((int32)(vp9Units.Size() - 1));
@@ -1112,9 +1112,9 @@ namespace nkentseu {
 					}
 					if (vp9DisplayUnits.Size() > 0) {
 						// (14/12/2026, unkeny-video, V1) la couleur que dit le flux, connue dès l'ouverture
-						const Vp9Unit &premiere = vp9Units[(uint64)vp9DisplayUnits[0]];
-						info.matrice = NomMatrice(MatriceDepuisVp9(premiere.colorSpace));
-						info.pleinePlage = premiere.colorRangeFull;
+						const Vp9Unit &first = vp9Units[(uint64)vp9DisplayUnits[0]];
+						info.matrix = MatrixName(MatrixFromVp9(first.colorSpace));
+						info.fullRange = first.colorRangeFull;
 					}
 					return vp9DisplayUnits.Size() > 0;
 				}
@@ -1161,8 +1161,8 @@ namespace nkentseu {
 						int32 rm = sps.numRefFrames;
 						h264ReorderMax = rm < 1 ? 1 : (rm > 16 ? 16 : rm);
 						// (14/12/2026, unkeny-video, V1) la couleur que dit le flux, connue dès l'ouverture
-						info.matrice = NomMatrice(MatriceDepuisH264(sps.matrixCoeffs));
-						info.pleinePlage = sps.fullRange != 0;
+						info.matrix = MatrixName(MatrixFromH264(sps.matrixCoeffs));
+						info.fullRange = sps.fullRange != 0;
 					}
 				}
 
@@ -1178,7 +1178,7 @@ namespace nkentseu {
 						const uint8 *s = bytes.Data() + frames[i].offset;
 						const usize sz = frames[i].size;
 						bool idr = false;
-						if (backend == Backend::TS) {
+						if (backend == Backend::NK_Backend_TS) {
 							NkVector<NkH264Nal> nals;
 							NkH264Decoder::SplitNalsAnnexB(s, sz, nals);
 							for (uint64 k = 0; k < nals.Size(); ++k)
@@ -1316,10 +1316,10 @@ namespace nkentseu {
 					uint8 cb[4] = {(uint8)(comp & 0xFF), (uint8)((comp >> 8) & 0xFF), (uint8)((comp >> 16) & 0xFF),
 								   (uint8)((comp >> 24) & 0xFF)};
 					if (Tag(cb, 'M', 'J', 'P', 'G') || Tag(cb, 'm', 'j', 'p', 'g')) {
-						codec = Codec::MJPEG;
+						codec = Codec::NK_Codec_MJPEG;
 						info.codec = NkString("mjpeg");
 					} else if (comp == 0) {
-						codec = Codec::RAWRGB;
+						codec = Codec::NK_Codec_Raw_RGB;
 						info.codec = NkString("rawrgb");
 					} else {
 						return false; // codec AVI non géré (ex. autre fourcc)
@@ -1561,8 +1561,8 @@ namespace nkentseu {
 							fps = (double)timescale * (double)nsamp / (double)total;
 					}
 
-					codec = isMjpeg ? Codec::MJPEG
-									: (isHevc ? Codec::HEVC : (isAv1 ? Codec::AV1 : Codec::H264));
+					codec = isMjpeg ? Codec::NK_Codec_MJPEG
+									: (isHevc ? Codec::NK_Codec_HEVC : (isAv1 ? Codec::NK_Codec_AV1 : Codec::NK_Codec_H264));
 					info.codec =
 						NkString(isMjpeg ? "mjpeg" : (isHevc ? "hevc" : (isAv1 ? "av1" : "h264")));
 					info.container = NkString("mov");
@@ -1570,7 +1570,7 @@ namespace nkentseu {
 					info.height = h;
 					info.frameCount = (int32)frames.Size();
 					info.fps = fps;
-					if (codec == Codec::AV1) {
+					if (codec == Codec::NK_Codec_AV1) {
 						// Un sample MP4 = une temporal unit AV1 en OBUs BRUTS (pas de préfixe
 						// de longueur façon AVCC ; le TD OBU, retiré au muxage, est de toute
 						// façon ignoré par le StreamDecoder). La table stsz/stco/stsc
@@ -1580,7 +1580,7 @@ namespace nkentseu {
 						info.frameCount = (int32)av1DisplayTu.Size();
 						return true;
 					}
-					if (codec == Codec::HEVC) {
+					if (codec == Codec::NK_Codec_HEVC) {
 						// `frames[]` = échantillons (AU) : les remplacer par les NAL de slice VCL,
 						// puis précalculer POC + clés d'affichage (réordonnancement B).
 						if (!hevcHaveSps || !hevcHavePps || !HevcSliceNalsFromSamples())
@@ -1591,10 +1591,10 @@ namespace nkentseu {
 						info.frameCount = (int32)frames.Size();
 						return true;
 					}
-					if (codec == Codec::H264)
+					if (codec == Codec::NK_Codec_H264)
 						ScanH264Keyframes();
 					// Dimensions manquantes + MJPEG : on décode la 1re image pour les obtenir.
-					if ((w <= 0 || h <= 0) && codec == Codec::MJPEG) {
+					if ((w <= 0 || h <= 0) && codec == Codec::NK_Codec_MJPEG) {
 						NkVideoFrame f0;
 						if (Decode(0, f0)) {
 							info.width = f0.width;
@@ -1676,7 +1676,7 @@ namespace nkentseu {
 					info.height = found.height;
 					info.fps = fps;
 					if (isHevc) {
-						codec = Codec::HEVC;
+						codec = Codec::NK_Codec_HEVC;
 						info.codec = NkString("hevc");
 						if (!HevcSliceNalsFromSamples() || !hevcHaveSps || !hevcHavePps)
 							return false;
@@ -1685,13 +1685,13 @@ namespace nkentseu {
 							return false;
 						info.frameCount = (int32)frames.Size();
 					} else if (isVp8) {
-						codec = Codec::VP8;
+						codec = Codec::NK_Codec_VP8;
 						info.codec = NkString("vp8");
 						if (!Vp8ScanBlocks())
 							return false;
 						info.frameCount = (int32)vp8DisplayBlocks.Size();
 					} else if (isVp9) {
-						codec = Codec::VP9;
+						codec = Codec::NK_Codec_VP9;
 						info.codec = NkString("vp9");
 						if (!Vp9ScanUnits())
 							return false;
@@ -1699,13 +1699,13 @@ namespace nkentseu {
 					} else if (isAv1) {
 						// Un bloc EBML = une temporal unit AV1 (le TD OBU est retiré au
 						// muxage, toléré par le StreamDecoder qui l'ignore de toute façon).
-						codec = Codec::AV1;
+						codec = Codec::NK_Codec_AV1;
 						info.codec = NkString("av1");
 						if (!Av1ScanTus())
 							return false;
 						info.frameCount = (int32)av1DisplayTu.Size();
 					} else {
-						codec = Codec::H264;
+						codec = Codec::NK_Codec_H264;
 						info.codec = NkString("h264");
 						info.frameCount = (int32)frames.Size();
 						ScanH264Keyframes();
@@ -1748,7 +1748,7 @@ namespace nkentseu {
 					if (isVp9) {
 						if (!Vp9ScanUnits())
 							return false;
-						codec = Codec::VP9;
+						codec = Codec::NK_Codec_VP9;
 						info.codec = NkString("vp9");
 						info.frameCount = (int32)vp9DisplayUnits.Size();
 					} else if (isAv1) {
@@ -1757,13 +1757,13 @@ namespace nkentseu {
 						// peut différer du nombre de TU — mapping construit par Av1ScanTus).
 						if (!Av1ScanTus())
 							return false;
-						codec = Codec::AV1;
+						codec = Codec::NK_Codec_AV1;
 						info.codec = NkString("av1");
 						info.frameCount = (int32)av1DisplayTu.Size();
 					} else {
 						if (!Vp8ScanBlocks())
 							return false;
-						codec = Codec::VP8;
+						codec = Codec::NK_Codec_VP8;
 						info.codec = NkString("vp8");
 						info.frameCount = (int32)vp8DisplayBlocks.Size();
 					}
@@ -1840,7 +1840,7 @@ namespace nkentseu {
 						if (esBytes.Size() == 0)
 							return false;
 						bytes = traits::NkMove(esBytes); // remplace les paquets TS bruts par l'ES
-						backend = Backend::TS;
+						backend = Backend::NK_Backend_TS;
 						return FinishMpeg2Es(bytes.Data(), (usize)bytes.Size(), "ts");
 					}
 
@@ -1940,8 +1940,8 @@ namespace nkentseu {
 						return false;
 
 					bytes = traits::NkMove(outBytes); // remplace les paquets TS bruts par l'ES assemblé
-					backend = Backend::TS;			   // AVANT ScanH264Keyframes (convention Annex-B)
-					codec = Codec::H264;
+					backend = Backend::NK_Backend_TS;			   // AVANT ScanH264Keyframes (convention Annex-B)
+					codec = Codec::NK_Codec_H264;
 					info.codec = NkString("h264");
 					info.container = NkString("ts");
 					// Dimensions via le dernier SPS vu (TS n'a pas d'équivalent PixelWidth/Height).
@@ -1982,7 +1982,7 @@ namespace nkentseu {
 						return false; // échec dur sans aucune image (ex. flux entrelacé refusé)
 					if (mpeg2Frames.Size() == 0)
 						return false;
-					codec = Codec::MPEG2;
+					codec = Codec::NK_Codec_MPEG2;
 					info.codec = NkString("mpeg2");
 					info.container = NkString(containerName);
 					info.width = mpeg2Frames[0].width > 0 ? mpeg2Frames[0].width : seqW;
@@ -2057,7 +2057,7 @@ namespace nkentseu {
 					}
 					if (packetCount <= 3)
 						return false;
-					codec = Codec::THEORA;
+					codec = Codec::NK_Codec_Theora;
 					info.codec = NkString("theora");
 					info.container = NkString("ogv");
 					info.width = theoraDec.PictureWidth();
@@ -2115,7 +2115,7 @@ namespace nkentseu {
 					double fps = 25.0;
 					if (ts.Size() >= 2 && ts[ts.Size() - 1] > ts[0])
 						fps = 1000.0 * (double)(ts.Size() - 1) / (double)(ts[ts.Size() - 1] - ts[0]);
-					codec = Codec::H264;
+					codec = Codec::NK_Codec_H264;
 					info.codec = NkString("h264");
 					info.container = NkString("flv");
 					info.frameCount = (int32)frames.Size();
@@ -2126,7 +2126,7 @@ namespace nkentseu {
 						info.width = sps.width;
 						info.height = sps.height;
 					}
-					backend = Backend::FLV; // avant ScanH264Keyframes (par cohérence, AVCC ici)
+					backend = Backend::NK_Backend_FLV; // avant ScanH264Keyframes (par cohérence, AVCC ici)
 					ScanH264Keyframes();
 					return true;
 				}
@@ -2214,7 +2214,7 @@ namespace nkentseu {
 
 				// Décode l'image `index` en RGBA dans `out`.
 				bool Decode(int32 index, NkVideoFrame &out) {
-					if (backend == Backend::SEQUENCE) {
+					if (backend == Backend::NK_Backend_Sequence) {
 						if (index < 0 || index >= (int32)seqPaths.Size())
 							return false;
 						return LoadImageFile(seqPaths[(uint64)index].CStr(), index, out);
@@ -2224,8 +2224,8 @@ namespace nkentseu {
 					// FinishMpeg2Es) — il ne reste que la conversion YUV -> RGBA. Accès
 					// direct par index : Seek O(1), pas de contrainte de séquentialité.
 					// (Placé AVANT le garde-fou `frames[]` : ce codec ne remplit pas la
-					// table des FrameRef, comme le chemin SEQUENCE.)
-					if (codec == Codec::MPEG2) {
+					// table des FrameRef, comme le chemin NK_Backend_Sequence.)
+					if (codec == Codec::NK_Codec_MPEG2) {
 						if (index < 0 || index >= (int32)mpeg2Frames.Size())
 							return false;
 						const NkMpeg2Frame &f = mpeg2Frames[(uint64)index];
@@ -2268,7 +2268,7 @@ namespace nkentseu {
 					// complet de l'état golden/previous du décodeur, qui ne sait pas
 					// repartir d'une image arbitraire) puis redécodage depuis le début.
 					// (Placé AVANT le garde-fou `frames[]`, comme MPEG-2.)
-					if (codec == Codec::THEORA) {
+					if (codec == Codec::NK_Codec_Theora) {
 						if (index < 0 || index >= info.frameCount)
 							return false;
 						if (index != theoraNextIndex) {
@@ -2324,7 +2324,7 @@ namespace nkentseu {
 					const FrameRef &fr = frames[(uint64)index];
 					const uint8 *src = bytes.Data() + fr.offset;
 
-					if (codec == Codec::MJPEG) {
+					if (codec == Codec::NK_Codec_MJPEG) {
 						NkImage img = NkJPEGCodec::Decode(src, fr.size);
 						if (!img.IsValid())
 							return false;
@@ -2348,7 +2348,7 @@ namespace nkentseu {
 						return true;
 					}
 
-					if (codec == Codec::RAWRGB) {
+					if (codec == Codec::NK_Codec_Raw_RGB) {
 						// DIB bottom-up, BGR(A), lignes alignées sur 4 octets.
 						const int32 w = info.width, h = info.height;
 						const int32 bpp = bitCount / 8;
@@ -2375,7 +2375,7 @@ namespace nkentseu {
 						return true;
 					}
 
-					if (codec == Codec::H264) {
+					if (codec == Codec::NK_Codec_H264) {
 						// Deux conventions selon le conteneur : MOV/WebM stockent SPS/PPS HORS BANDE
 						// (avcC/CodecPrivate) et les échantillons en AVCC longueur-préfixé -> il faut
 						// construire l'Annex-B (start codes + SPS/PPS + NAL). TS assemble DÉJÀ un
@@ -2385,7 +2385,7 @@ namespace nkentseu {
 						const uint8 *annexB;
 						usize annexBSize;
 						bool isIdr = false;
-						if (backend == Backend::TS) {
+						if (backend == Backend::NK_Backend_TS) {
 							annexB = src;
 							annexBSize = fr.size;
 							NkVector<NkH264Nal> nals;
@@ -2466,19 +2466,19 @@ namespace nkentseu {
 							// 0,714 / 1,772 ; sinon plage limitée comme avant. Lire nos mp4 en plage limitée
 							// assombrissait tout (fond 20,23,31 relu 3,9,16). La matrice reste BT.601 (la BT.709
 							// signalée par certains flux n'est pas encore suivie : ff.matrixCoeffs la porte).
-							// (Contre-épreuve h264-plage-limitee : sMutationBanc == 2 fait ignorer la VUI.)
+							// (Contre-épreuve h264-plage-limitee : sBenchMutation == 2 fait ignorer la VUI.)
 							// (14/12/2026, unkeny-video, V1) LA MATRICE AUSSI vient du flux (VUI matrix_coefficients :
-							// BT.709 pour la vidéo de Rihen) : CoefsDe / YuvVersRgba, en tête de fichier. Les coefficients
+							// BT.709 pour la vidéo de Rihen) : CoefsDe / YuvToRgba, en tête de fichier. Les coefficients
 							// BT.601 de la table sont ceux d'ici : nos mp4 (BT.601 pleine plage, matrix_coefficients 6)
-							// sortent au bit près comme avant. Contre-épreuves : NkVideoReader::sMutationCouleurs == 1
+							// sortent au bit près comme avant. Contre-épreuves : NkVideoReader::sColorsMutation == 1
 							// force le BT.601, == 2 la plage limitée.
-							const bool pleinePlage = ff.fullRange != 0 && NkH264Decoder::sMutationBanc != 2 &&
-													 NkVideoReader::sMutationCouleurs != 2;
-							const MatriceYuv matrice =
-								NkVideoReader::sMutationCouleurs == 1 ? MatriceYuv::BT601 : MatriceDepuisH264(ff.matrixCoeffs);
-							const CoefsYuv &coefs = CoefsDe(matrice, pleinePlage);
-							info.matrice = NomMatrice(MatriceDepuisH264(ff.matrixCoeffs));
-							info.pleinePlage = ff.fullRange != 0;
+							const bool fullRange = ff.fullRange != 0 && NkH264Decoder::sBenchMutation != 2 &&
+													 NkVideoReader::sColorsMutation != 2;
+							const YuvMatrix matrix =
+								NkVideoReader::sColorsMutation == 1 ? YuvMatrix::NK_YuvMatrix_BT601 : MatrixFromH264(ff.matrixCoeffs);
+							const CoefsYuv &coefs = CoefsDe(matrix, fullRange);
+							info.matrix = MatrixName(MatrixFromH264(ff.matrixCoeffs));
+							info.fullRange = ff.fullRange != 0;
 							ReaderParallelRun(nBands, convThreads, [&](int32 b) {
 								const int32 y0 = b * bandRows;
 								const int32 y1 = (y0 + bandRows < h) ? y0 + bandRows : h;
@@ -2487,7 +2487,7 @@ namespace nkentseu {
 										const int32 Y = ff.y[(usize)y * ff.lumaW + x];
 										const int32 U = ff.cb[(usize)(y / 2) * ff.chromaW + (x / 2)];
 										const int32 V = ff.cr[(usize)(y / 2) * ff.chromaW + (x / 2)];
-										YuvVersRgba(coefs, Y, U, V, o + ((usize)y * (usize)w + (usize)x) * 4);
+										YuvToRgba(coefs, Y, U, V, o + ((usize)y * (usize)w + (usize)x) * 4);
 										// Avant le 14/12 (V1), BT.601 en dur ; gardé pour mémoire (la table rend les mêmes
 										// entiers pour BT.601) : C = Y - 16, D = U - 128, E = V - 128 ;
 										// pleine plage : R = (256 Y + 359 E + 128) >> 8, G = (256 Y - 88 D - 183 E + 128) >> 8,
@@ -2518,7 +2518,7 @@ namespace nkentseu {
 						return true;
 					}
 
-					if (codec == Codec::VP8) {
+					if (codec == Codec::NK_Codec_VP8) {
 						if (index < 0 || index >= (int32)vp8DisplayBlocks.Size())
 							return false;
 						// Séquentiel : décoder les blocs depuis le dernier affiché (les altref
@@ -2569,7 +2569,7 @@ namespace nkentseu {
 						return true;
 					}
 
-					if (codec == Codec::VP9) {
+					if (codec == Codec::NK_Codec_VP9) {
 						if (index < 0 || index >= (int32)vp9DisplayUnits.Size())
 							return false;
 						// Séquentiel : continuer juste après la dernière sous-trame AFFICHÉE
@@ -2669,19 +2669,19 @@ namespace nkentseu {
 						// Avant : BT.601 plage limitée en dur, sur un seul fil ; les VP9 du navigateur (BT.709 pleine
 						// plage) sortaient le rouge 200,40,40 en 195,10,29 et le gris 24 en 9. Maintenant par BANDES
 						// de lignes comme H.264 (lignes de sortie disjointes : bit-exact, déterministe).
-						// Contre-épreuves : sMutationCouleurs == 1 force le BT.601, == 2 la plage limitée.
+						// Contre-épreuves : sColorsMutation == 1 force le BT.601, == 2 la plage limitée.
 						out.width = w;
 						out.height = h;
 						out.rgba.Resize((uint64)w * (uint64)h * 4u);
 						uint8 *o = out.rgba.Data();
 						{
 							const Vp9Unit &uc = vp9Units[(uint64)targetUnit];
-							const bool pleinePlage = uc.colorRangeFull && NkVideoReader::sMutationCouleurs != 2;
-							const MatriceYuv matrice =
-								NkVideoReader::sMutationCouleurs == 1 ? MatriceYuv::BT601 : MatriceDepuisVp9(uc.colorSpace);
-							const CoefsYuv &coefs = CoefsDe(matrice, pleinePlage);
-							info.matrice = NomMatrice(MatriceDepuisVp9(uc.colorSpace));
-							info.pleinePlage = uc.colorRangeFull;
+							const bool fullRange = uc.colorRangeFull && NkVideoReader::sColorsMutation != 2;
+							const YuvMatrix matrix =
+								NkVideoReader::sColorsMutation == 1 ? YuvMatrix::NK_YuvMatrix_BT601 : MatrixFromVp9(uc.colorSpace);
+							const CoefsYuv &coefs = CoefsDe(matrix, fullRange);
+							info.matrix = MatrixName(MatrixFromVp9(uc.colorSpace));
+							info.fullRange = uc.colorRangeFull;
 							const int32 convThreads = NkHevcDecoder::GetThreadCount();
 							const int32 bandRows = 64;
 							const int32 nBands = (h + bandRows - 1) / bandRows;
@@ -2695,7 +2695,7 @@ namespace nkentseu {
 									const nk_uint8 *lv = im.v.Data() + (usize)(y >> 1) * (usize)im.uvStride;
 									uint8 *lo = o + (usize)y * (usize)w * 4u;
 									for (int32 x = 0; x < w; ++x)
-										YuvVersRgba(coefs, ly[x], lu[x >> 1], lv[x >> 1], lo + (usize)x * 4u);
+										YuvToRgba(coefs, ly[x], lu[x >> 1], lv[x >> 1], lo + (usize)x * 4u);
 								}
 							});
 						}
@@ -2721,7 +2721,7 @@ namespace nkentseu {
 						return true;
 					}
 
-					if (codec == Codec::AV1) {
+					if (codec == Codec::NK_Codec_AV1) {
 						if (index < 0 || index >= (int32)av1DisplayTu.Size())
 							return false;
 						// Séquentiel : continuer à consommer les images en attente / passer
@@ -2804,7 +2804,7 @@ namespace nkentseu {
 						return true;
 					}
 
-					if (codec == Codec::HEVC) {
+					if (codec == Codec::NK_Codec_HEVC) {
 						// `frames[index]` = NAL de slice VCL (en-tête 2 octets inclus). Le décodeur
 						// ne stocke aucun DPB : on résout les références (POC->pointeur) dans
 						// `hevcDpb`. POC/type sont PRÉCALCULÉS (HevcBuildPocTables). Appelé en
@@ -2821,11 +2821,11 @@ namespace nkentseu {
 						frame.poc = poc; // lu par DecodeSliceP/B (curPoc AMVP) : posé AVANT l'appel
 						NkHevcSliceDataStats ds;
 						bool decOk = false;
-						if (sh.sliceType == kHevcSliceI) {
+						if (sh.sliceType == NK_HevcSliceType_I) {
 							decOk = NkHevcDecoder::DecodeSliceIntra(nalPtr, nalSize, hevcSps, hevcPps, sh,
 																	frame, ds);
 						} else {
-							const bool isB = (sh.sliceType == kHevcSliceB);
+							const bool isB = (sh.sliceType == NK_HevcSliceType_B);
 							NkHevcRefPicLists rpl;
 							NkHevcDecoder::BuildRefPicLists(sh.rps, poc, sh.numRefIdxL0Active,
 															sh.numRefIdxL1Active, isB, rpl);
@@ -2897,9 +2897,9 @@ namespace nkentseu {
 						// non-référence, jamais gardés au DPB). Éviction DPB par le RPS de la
 						// slice courante (§8.3.2 : le RPS énumère l'ENSEMBLE des images à
 						// conserver) : on garde les POC listés, on ajoute la courante si ref.
-						const bool nonRef = (nalType == kHevcNalTrailN || nalType == kHevcNalTsaN ||
-											 nalType == kHevcNalStsaN || nalType == kHevcNalRadlN ||
-											 nalType == kHevcNalRaslN);
+						const bool nonRef = (nalType == NK_HevcNalType_Trail_N || nalType == NK_HevcNalType_Tsa_N ||
+											 nalType == NK_HevcNalType_Stsa_N || nalType == NK_HevcNalType_Radl_N ||
+											 nalType == NK_HevcNalType_Rasl_N);
 						frame.isReference = !nonRef;
 						{
 							int32 keep[64];
@@ -2953,7 +2953,7 @@ namespace nkentseu {
 		}
 
 		bool NkVideoReader::IsOpen() const {
-			return mImpl && mImpl->backend != Backend::NONE;
+			return mImpl && mImpl->backend != Backend::NK_Backend_None;
 		}
 
 		const NkVideoReaderInfo &NkVideoReader::Info() const {
@@ -2969,9 +2969,9 @@ namespace nkentseu {
 			// (ex. rattrapage vidéo/audio de NkVideoPlayer) ne voyait JAMAIS de progression et
 			// bouclait donc à chaque tick jusqu'à épuiser son budget de temps, même une fois
 			// rattrapé (cause réelle de la lenteur perçue, indépendante du débit du décodeur).
-			if (mImpl->codec == Codec::H264)
+			if (mImpl->codec == Codec::NK_Codec_H264)
 				return mImpl->h264OutCount;
-			if (mImpl->codec == Codec::HEVC)
+			if (mImpl->codec == Codec::NK_Codec_HEVC)
 				return mImpl->hevcOutCount;
 			return mImpl->cursor;
 		}
@@ -2984,7 +2984,7 @@ namespace nkentseu {
 			// Dossier => séquence d'images.
 			if (NkDirectory::Exists(path)) {
 				if (mImpl->ParseSequence(path)) {
-					mImpl->backend = Backend::SEQUENCE;
+					mImpl->backend = Backend::NK_Backend_Sequence;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -2999,7 +2999,7 @@ namespace nkentseu {
 			// AVI (RIFF....AVI )
 			if (Tag(d, 'R', 'I', 'F', 'F') && Tag(d + 8, 'A', 'V', 'I', ' ')) {
 				if (mImpl->ParseAvi()) {
-					mImpl->backend = Backend::AVI;
+					mImpl->backend = Backend::NK_Backend_AVI;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -3010,7 +3010,7 @@ namespace nkentseu {
 			// seules pour l'instant, décodeur dédié à venir -> ReadFrame renverra false).
 			if (mImpl->bytes.Size() >= 12 && Tag(d + 4, 'f', 't', 'y', 'p')) {
 				if (mImpl->ParseMov()) {
-					mImpl->backend = Backend::MOV;
+					mImpl->backend = Backend::NK_Backend_MOV;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -3021,7 +3021,7 @@ namespace nkentseu {
 			// (autres codecs -> ParseWebm échoue proprement).
 			if (mImpl->bytes.Size() >= 4 && d[0] == 0x1A && d[1] == 0x45 && d[2] == 0xDF && d[3] == 0xA3) {
 				if (mImpl->ParseWebm()) {
-					mImpl->backend = Backend::WEBM;
+					mImpl->backend = Backend::NK_Backend_WebM;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -3042,7 +3042,7 @@ namespace nkentseu {
 			if (mImpl->bytes.Size() >= 32 && d[0] == 'D' && d[1] == 'K' && d[2] == 'I' &&
 				d[3] == 'F') {
 				if (mImpl->ParseIvf()) {
-					mImpl->backend = Backend::IVF;
+					mImpl->backend = Backend::NK_Backend_IVF;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -3053,7 +3053,7 @@ namespace nkentseu {
 			// audio pur (sans Theora) -> ParseOgv échoue proprement (Probe négatif).
 			if (mImpl->bytes.Size() >= 27 && d[0] == 'O' && d[1] == 'g' && d[2] == 'g' && d[3] == 'S') {
 				if (mImpl->ParseOgv()) {
-					mImpl->backend = Backend::OGV;
+					mImpl->backend = Backend::NK_Backend_OGV;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -3066,7 +3066,7 @@ namespace nkentseu {
 			if (mImpl->bytes.Size() >= 8 && d[0] == 0x00 && d[1] == 0x00 && d[2] == 0x01 &&
 				d[3] == 0xB3) {
 				if (mImpl->ParseMpeg2Es()) {
-					mImpl->backend = Backend::MPEG2_ES;
+					mImpl->backend = Backend::NK_Backend_MPEG2_ES;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -3088,7 +3088,7 @@ namespace nkentseu {
 				// 32/33). Placé en dernier : aucun magic de conteneur ci-dessus n'est masqué.
 				if (LooksLikeHevcAnnexB(d, mImpl->bytes.Size())) {
 					if (mImpl->ParseHevcAnnexB()) {
-						mImpl->backend = Backend::HEVC_ANNEXB;
+						mImpl->backend = Backend::NK_Backend_HEVC_Annex_B;
 						mImpl->cursor = 0;
 						return true;
 					}
@@ -3108,7 +3108,7 @@ namespace nkentseu {
 			// Le tri utilise un POC GLOBAL monotone (gopBase + poc) : l'IDR d'un nouveau GOP a poc=0
 			// mais un gopBase plus grand, donc il s'affiche APRÈS tout le GOP précédent. Le POC min
 			// du buffer est ainsi toujours la prochaine image à afficher, sans flush explicite.
-			if (m->codec == Codec::H264) {
+			if (m->codec == Codec::NK_Codec_H264) {
 				const int32 count = m->info.frameCount;
 				for (;;) {
 					// Sortir une image si le buffer est assez rempli (ou plus rien à décoder).
@@ -3166,7 +3166,7 @@ namespace nkentseu {
 			// décoder ne peut avoir une clé plus petite (min suffixe précalculé) — réordonnancement
 			// EXACT, sans heuristique de profondeur B. `Decode` est appelé en ORDRE DÉCODAGE (donc
 			// le DPB HEVC évolue correctement, comme pour H264).
-			if (m->codec == Codec::HEVC) {
+			if (m->codec == Codec::NK_Codec_HEVC) {
 				const int32 count = m->info.frameCount;
 				// Récolte du décodage-anticipé lancé au retour précédent : le résultat
 				// est intégré EXACTEMENT comme l'aurait fait le décodage synchrone
@@ -3249,7 +3249,7 @@ namespace nkentseu {
 				}
 			}
 
-			// ── Autres codecs (MJPEG, RAWRGB, séquences) : ordre décodage == affichage ──
+			// ── Autres codecs (MJPEG, RGB brut, séquences) : ordre décodage == affichage ──
 			if (m->cursor >= m->info.frameCount)
 				return false;
 			if (!m->Decode(m->cursor, out))
@@ -3267,7 +3267,7 @@ namespace nkentseu {
 			// lecture (ReadFrame) utilise un état de réordonnancement POC séparé qu'il faut
 			// repositionner explicitement, sinon SeekFrame est un no-op silencieux (bug trouvé et
 			// documenté 2026-07-21, voir ROADMAP).
-			if (m->codec == Codec::H264) {
+			if (m->codec == Codec::NK_Codec_H264) {
 				// Approximation ordre-décodage ≈ ordre-affichage (exacte aux limites de GOP ; l'écart
 				// ailleurs = au plus `h264ReorderMax` B en attente, quelques images) : cherche la
 				// DERNIÈRE image clé (IDR) à un index de décodage <= `index`, repart de là, puis
@@ -3282,7 +3282,7 @@ namespace nkentseu {
 				m->h264ReorderKey.Resize(0);
 				m->lastIsIdr = false; // redécouvert au 1er ReadFrame (décodera l'IDR -> vide h264Dpb)
 			}
-			if (m->codec == Codec::HEVC) {
+			if (m->codec == Codec::NK_Codec_HEVC) {
 				// Joindre + JETER un éventuel décodage-anticipé en vol : le DPB est
 				// vidé juste en dessous, l'état redevient cohérent quel que soit
 				// l'avancement de la tâche (elle ne touche que hevcDpb/prefetch*).
@@ -3316,8 +3316,8 @@ namespace nkentseu {
 				cfg.height = H;
 				cfg.fpsNum = 10;
 				cfg.fpsDen = 1;
-				cfg.codec = NkVideoCodec::MJPEG;
-				cfg.container = NkVideoContainer::AVI;
+				cfg.codec = NkVideoCodec::NK_VideoCodec_MJPEG;
+				cfg.container = NkVideoContainer::NK_VideoContainer_AVI;
 				cfg.quality = 92;
 				if (!wr.Open(path, cfg))
 					return false;
@@ -3330,7 +3330,7 @@ namespace nkentseu {
 						frame[(uint64)i * 4 + 2] = (uint8)((f * 32) & 0xFF);
 						frame[(uint64)i * 4 + 3] = 255;
 					}
-					if (!wr.WriteFrame(frame.Data(), NkVideoInputFormat::RGBA32))
+					if (!wr.WriteFrame(frame.Data(), NkVideoInputFormat::NK_VideoInputFormat_RGBA32))
 						return false;
 				}
 				wr.Close();
@@ -3371,33 +3371,33 @@ namespace nkentseu {
 		//    du carré R > 200, G < 60, B < 60 ; fond en (32,32), (32,300), (300,208) à 6 près par canal ;
 		//  - carré qui bouge de 8 px par image (gop 30, 12 images : 1 IDR + 11 P) : centre du carré à SA
 		//    position de chaque image R > 200, G < 60, B < 60 (les P sont bien appliquées).
-		int32 NkVideoReader::SelfTestH264(const char *dossier, NkString &rapport) {
+		int32 NkVideoReader::SelfTestH264(const char *folder, NkString &report) {
 			const int32 W = 320, H = 320;
-			const uint8 fondR = 20, fondG = 23, fondB = 31;
-			int32 echecs = 0;
-			auto critere = [&](bool ok, const NkString &texte) {
-				rapport += ok ? "  [ OK ] " : "  [ECHEC] ";
-				rapport += texte.CStr();
-				rapport += "\n";
+			const uint8 backgroundR = 20, backgroundG = 23, backgroundB = 31;
+			int32 failures = 0;
+			auto criterion = [&](bool ok, const NkString &text) {
+				report += ok ? "  [ OK ] " : "  [ECHEC] ";
+				report += text.CStr();
+				report += "\n";
 				if (!ok)
-					++echecs;
+					++failures;
 			};
 			// Une image source : fond (ou aplat rouge), carré rouge en (cx, 176) si cx >= 0.
-			auto source = [&](NkVector<nk_uint8> &rgb, bool aplat, int32 cx) {
+			auto source = [&](NkVector<nk_uint8> &rgb, bool flat, int32 cx) {
 				rgb.Resize((uint64)W * H * 3);
 				for (int32 y = 0; y < H; ++y)
 					for (int32 x = 0; x < W; ++x) {
-						const bool rouge = aplat || (cx >= 0 && x >= cx && x < cx + 64 && y >= 176 && y < 240);
+						const bool red = flat || (cx >= 0 && x >= cx && x < cx + 64 && y >= 176 && y < 240);
 						nk_uint8 *p = &rgb[((uint64)y * W + x) * 3];
-						p[0] = rouge ? 255 : fondR;
-						p[1] = rouge ? 0 : fondG;
-						p[2] = rouge ? 0 : fondB;
+						p[0] = red ? 255 : backgroundR;
+						p[1] = red ? 0 : backgroundG;
+						p[2] = red ? 0 : backgroundB;
 					}
 			};
 			struct Scenario {
-					const char *nom;
-					bool aplat;
-					int32 gop, images, pas; // pas : déplacement du carré par image (0 = fixe)
+					const char *name;
+					bool flat;
+					int32 gop, images, step; // pas : déplacement du carré par image (0 = fixe)
 			};
 			const Scenario sc[] = {
 				{"aplat_gop1", true, 1, 4, 0},
@@ -3406,88 +3406,88 @@ namespace nkentseu {
 				{"bouge_gop30", false, 30, 12, 8},
 			};
 			for (const Scenario &s : sc) {
-				const NkString chemin = NkString::Format("%s%snkvideoreader_h264_%s.mp4", dossier ? dossier : "",
-														 dossier ? "/" : "", s.nom);
-				auto xCarre = [&](int32 f) { return s.aplat ? -1 : (s.pas ? 16 + s.pas * f : 128); };
+				const NkString path = NkString::Format("%s%snkvideoreader_h264_%s.mp4", folder ? folder : "",
+														 folder ? "/" : "", s.name);
+				auto xSquare = [&](int32 f) { return s.flat ? -1 : (s.step ? 16 + s.step * f : 128); };
 				{
 					NkH264Encoder enc;
-					enc.tranches = 4; // plusieurs tranches par image : c'est ce que le lecteur ratait
-					if (!enc.Open(chemin.CStr(), W, H, 30, 1, 18, s.gop)) {
-						critere(false, NkString::Format("%s : ouverture de l'encodeur", s.nom));
+					enc.slices = 4; // plusieurs tranches par image : c'est ce que le lecteur ratait
+					if (!enc.Open(path.CStr(), W, H, 30, 1, 18, s.gop)) {
+						criterion(false, NkString::Format("%s : ouverture de l'encodeur", s.name));
 						continue;
 					}
 					NkVector<nk_uint8> rgb;
 					for (int32 f = 0; f < s.images; ++f) {
-						source(rgb, s.aplat, xCarre(f));
-						enc.WriteFrame(rgb.Data(), NkVideoInputFormat::RGB24);
+						source(rgb, s.flat, xSquare(f));
+						enc.WriteFrame(rgb.Data(), NkVideoInputFormat::NK_VideoInputFormat_RGB24);
 					}
 					enc.Close();
 				}
 				NkVideoReader rd;
-				if (!rd.Open(chemin.CStr())) {
-					critere(false, NkString::Format("%s : %s ne s'ouvre pas", s.nom, chemin.CStr()));
+				if (!rd.Open(path.CStr())) {
+					criterion(false, NkString::Format("%s : %s ne s'ouvre pas", s.name, path.CStr()));
 					continue;
 				}
 				NkVideoFrame fr;
 				NkVector<nk_uint8> rgb;
-				int32 lues = 0, tailleFausse = 0, ecartTrop = 0, rougeManque = 0, fondFaux = 0;
-				double pireEcart = 0.0;
+				int32 framesRead = 0, wrongSize = 0, deviationTooLarge = 0, redMissing = 0, backgroundWrong = 0;
+				double worstDeviation = 0.0;
 				NkString detail;
 				while (rd.ReadFrame(fr)) {
-					const int32 f = lues++;
+					const int32 f = framesRead++;
 					if (fr.width != W || fr.height != H || fr.rgba.Size() != (uint64)W * H * 4) {
-						++tailleFausse;
+						++wrongSize;
 						continue;
 					}
-					source(rgb, s.aplat, xCarre(f));
-					double somme = 0.0;
+					source(rgb, s.flat, xSquare(f));
+					double sum = 0.0;
 					for (int32 i = 0; i < W * H; ++i)
 						for (int32 k = 0; k < 3; ++k) {
 							const int32 d = (int32)fr.rgba[(uint64)i * 4 + k] - (int32)rgb[(uint64)i * 3 + k];
-							somme += (double)(d < 0 ? -d : d);
+							sum += (double)(d < 0 ? -d : d);
 						}
-					const double ecart = somme / (double)(W * H * 3);
-					if (ecart > pireEcart)
-						pireEcart = ecart;
-					if (ecart > 3.0)
-						++ecartTrop;
+					const double deviation = sum / (double)(W * H * 3);
+					if (deviation > worstDeviation)
+						worstDeviation = deviation;
+					if (deviation > 3.0)
+						++deviationTooLarge;
 					auto px = [&](int32 x, int32 y, int32 k) -> int32 { return fr.rgba[((uint64)y * W + x) * 4 + k]; };
-					auto estRouge = [&](int32 x, int32 y) {
-						return s.aplat ? (px(x, y, 0) >= 235 && px(x, y, 1) <= 20 && px(x, y, 2) <= 20)
+					auto isRed = [&](int32 x, int32 y) {
+						return s.flat ? (px(x, y, 0) >= 235 && px(x, y, 1) <= 20 && px(x, y, 2) <= 20)
 									   : (px(x, y, 0) > 200 && px(x, y, 1) < 60 && px(x, y, 2) < 60);
 					};
-					auto estFond = [&](int32 x, int32 y) {
-						auto pres = [](int32 a, int32 b) { return (a - b <= 6) && (b - a <= 6); };
-						return pres(px(x, y, 0), fondR) && pres(px(x, y, 1), fondG) && pres(px(x, y, 2), fondB);
+					auto isBackground = [&](int32 x, int32 y) {
+						auto isNear = [](int32 a, int32 b) { return (a - b <= 6) && (b - a <= 6); };
+						return isNear(px(x, y, 0), backgroundR) && isNear(px(x, y, 1), backgroundG) && isNear(px(x, y, 2), backgroundB);
 					};
-					const int32 cx = xCarre(f);
-					const int32 rx = s.aplat ? W / 2 : cx + 32, ry = s.aplat ? H / 2 : 208;
-					bool rougeOk = estRouge(rx, ry);
-					if (s.aplat)
-						rougeOk = rougeOk && estRouge(4, 4) && estRouge(W - 5, H - 5) && estRouge(4, H - 5);
-					if (!rougeOk) {
-						++rougeManque;
+					const int32 cx = xSquare(f);
+					const int32 rx = s.flat ? W / 2 : cx + 32, ry = s.flat ? H / 2 : 208;
+					bool redOk = isRed(rx, ry);
+					if (s.flat)
+						redOk = redOk && isRed(4, 4) && isRed(W - 5, H - 5) && isRed(4, H - 5);
+					if (!redOk) {
+						++redMissing;
 						if (detail.Empty())
 							detail = NkString::Format(" ; image %d, (%d,%d) = %d,%d,%d", (int)f, (int)rx, (int)ry,
 													  (int)px(rx, ry, 0), (int)px(rx, ry, 1), (int)px(rx, ry, 2));
 					}
-					if (!s.aplat && !s.pas && !(estFond(32, 32) && estFond(32, 300) && estFond(300, 208))) {
-						++fondFaux;
+					if (!s.flat && !s.step && !(isBackground(32, 32) && isBackground(32, 300) && isBackground(300, 208))) {
+						++backgroundWrong;
 						if (detail.Empty())
 							detail = NkString::Format(" ; image %d, fond (32,300) = %d,%d,%d", (int)f, (int)px(32, 300, 0),
 													  (int)px(32, 300, 1), (int)px(32, 300, 2));
 					}
 				}
-				critere(lues == s.images && tailleFausse == 0,
-						NkString::Format("%s : %d image(s) relue(s) sur %d, %d de taille fausse", s.nom, (int)lues,
-										 (int)s.images, (int)tailleFausse));
-				critere(lues > 0 && ecartTrop == 0, NkString::Format("%s : écart moyen <= 3,0 (pire %.2f, %d image(s) au-delà)",
-																	 s.nom, pireEcart, (int)ecartTrop));
-				critere(lues > 0 && rougeManque == 0 && fondFaux == 0,
-						NkString::Format("%s : rouge là où il doit (%d manque(s)), fond juste (%d faux)%s", s.nom,
-										 (int)rougeManque, (int)fondFaux, detail.CStr()));
+				criterion(framesRead == s.images && wrongSize == 0,
+						NkString::Format("%s : %d image(s) relue(s) sur %d, %d de taille fausse", s.name, (int)framesRead,
+										 (int)s.images, (int)wrongSize));
+				criterion(framesRead > 0 && deviationTooLarge == 0, NkString::Format("%s : écart moyen <= 3,0 (pire %.2f, %d image(s) au-delà)",
+																	 s.name, worstDeviation, (int)deviationTooLarge));
+				criterion(framesRead > 0 && redMissing == 0 && backgroundWrong == 0,
+						NkString::Format("%s : rouge là où il doit (%d manque(s)), fond juste (%d faux)%s", s.name,
+										 (int)redMissing, (int)backgroundWrong, detail.CStr()));
 			}
-			return echecs;
+			return failures;
 		}
 
 		// =============================================================================
@@ -3505,33 +3505,33 @@ namespace nkentseu {
 		// 6 niveaux près au plus ; l'ancien lecteur (BT.601 en dur) s'en écartait de 24 (H.264) et 30 (VP9).
 		// Critères par vidéo : elle s'ouvre ; la matrice et la plage lues sont celles du flux ; toutes ses images
 		// sont lues ; aux centres des 8 cases, la première et la dernière image sont à kTolerance près de la mire.
-		// Contre-épreuves : sMutationCouleurs = 1 (« video-bt601 ») et 2 (« video-plage-ignoree ») doivent
+		// Contre-épreuves : sColorsMutation = 1 (« video-bt601 ») et 2 (« video-plage-ignoree ») doivent
 		// faire rougir les critères de couleur.
 		// =============================================================================
-		int32 NkVideoReader::sMutationCouleurs = 0;
+		int32 NkVideoReader::sColorsMutation = 0;
 
-		int32 NkVideoReader::SelfTestCouleurs(const char *dossier, NkString &rapport) {
-			static const nk_uint8 kMire[8][3] = {{200, 40, 40},	 {40, 180, 60}, {40, 60, 200}, {220, 200, 40},
+		int32 NkVideoReader::SelfTestColors(const char *folder, NkString &report) {
+			static const nk_uint8 kTestPattern[8][3] = {{200, 40, 40},	 {40, 180, 60}, {40, 60, 200}, {220, 200, 40},
 												 {40, 190, 200}, {200, 50, 190}, {24, 24, 24},  {230, 230, 230}};
-			const int32 kCase = 48, kLargeur = 192, kHauteur = 96;
+			const int32 kCase = 48, kWidth = 192, kHeight = 96;
 			const int32 kTolerance = 8;
 			struct Media {
-					const char *fichier;
-					const char *matrice;
-					bool pleinePlage;
+					const char *file;
+					const char *matrix;
+					bool fullRange;
 					int32 images;
 			};
 			static const Media kMedias[2] = {{"couleurs_bt709_vp9.webm", "bt709", true, 40},
 											 {"couleurs_bt709_h264.mp4", "bt709", false, 30}};
-			int32 echecs = 0;
-			auto critere = [&](bool ok, const NkString &texte) {
-				rapport += ok ? "  [ OK ] " : "  [ECHEC] ";
-				rapport += texte.CStr();
-				rapport += "\n";
+			int32 failures = 0;
+			auto criterion = [&](bool ok, const NkString &text) {
+				report += ok ? "  [ OK ] " : "  [ECHEC] ";
+				report += text.CStr();
+				report += "\n";
 				if (!ok)
-					++echecs;
+					++failures;
 			};
-			auto memes = [](const char *a, const char *b) {
+			auto same = [](const char *a, const char *b) {
 				if (a == nullptr || b == nullptr)
 					return false;
 				while (*a != '\0' && *a == *b) {
@@ -3541,55 +3541,55 @@ namespace nkentseu {
 				return *a == *b;
 			};
 			for (const Media &m : kMedias) {
-				const NkString chemin =
-					NkString::Format("%s%s%s", dossier ? dossier : "", dossier ? "/" : "", m.fichier);
+				const NkString path =
+					NkString::Format("%s%s%s", folder ? folder : "", folder ? "/" : "", m.file);
 				NkVideoReader rd;
-				if (!rd.Open(chemin.CStr())) {
-					critere(false, NkString::Format("%s : ne s'ouvre pas (%s)", m.fichier, chemin.CStr()));
+				if (!rd.Open(path.CStr())) {
+					criterion(false, NkString::Format("%s : ne s'ouvre pas (%s)", m.file, path.CStr()));
 					continue;
 				}
 				const NkVideoReaderInfo &in = rd.Info();
-				critere(memes(in.matrice, m.matrice) && in.pleinePlage == m.pleinePlage,
-						NkString::Format("%s : couleur du flux lue %s, %s plage (attendu %s, %s plage)", m.fichier,
-										 in.matrice ? in.matrice : "?", in.pleinePlage ? "pleine" : "limitée", m.matrice,
-										 m.pleinePlage ? "pleine" : "limitée"));
+				criterion(same(in.matrix, m.matrix) && in.fullRange == m.fullRange,
+						NkString::Format("%s : couleur du flux lue %s, %s plage (attendu %s, %s plage)", m.file,
+										 in.matrix ? in.matrix : "?", in.fullRange ? "pleine" : "limitée", m.matrix,
+										 m.fullRange ? "pleine" : "limitée"));
 				NkVideoFrame fr;
-				int32 lues = 0, tailleFausse = 0, pire = 0, pireCase = -1, pireImage = -1;
-				NkString pireDetail;
+				int32 framesRead = 0, wrongSize = 0, worst = 0, worstCase = -1, worstImage = -1;
+				NkString worstDetail;
 				while (rd.ReadFrame(fr)) {
-					const int32 f = lues++;
-					if (fr.width != kLargeur || fr.height != kHauteur) {
-						++tailleFausse;
+					const int32 f = framesRead++;
+					if (fr.width != kWidth || fr.height != kHeight) {
+						++wrongSize;
 						continue;
 					}
 					if (f != 0 && f != m.images - 1)
 						continue;
 					for (int32 c = 0; c < 8; ++c) {
 						const int32 x = (c % 4) * kCase + kCase / 2, y = (c / 4) * kCase + kCase / 2;
-						const nk_uint8 *px = &fr.rgba[((uint64)y * (uint64)kLargeur + (uint64)x) * 4u];
+						const nk_uint8 *px = &fr.rgba[((uint64)y * (uint64)kWidth + (uint64)x) * 4u];
 						for (int32 k = 0; k < 3; ++k) {
-							const int32 d = (int32)px[k] - (int32)kMire[c][k];
+							const int32 d = (int32)px[k] - (int32)kTestPattern[c][k];
 							const int32 a = d < 0 ? -d : d;
-							if (a > pire) {
-								pire = a;
-								pireCase = c;
-								pireImage = f;
-								pireDetail = NkString::Format("lu %d,%d,%d pour %d,%d,%d", (int)px[0], (int)px[1],
-															  (int)px[2], (int)kMire[c][0], (int)kMire[c][1],
-															  (int)kMire[c][2]);
+							if (a > worst) {
+								worst = a;
+								worstCase = c;
+								worstImage = f;
+								worstDetail = NkString::Format("lu %d,%d,%d pour %d,%d,%d", (int)px[0], (int)px[1],
+															  (int)px[2], (int)kTestPattern[c][0], (int)kTestPattern[c][1],
+															  (int)kTestPattern[c][2]);
 							}
 						}
 					}
 				}
-				critere(lues == m.images && tailleFausse == 0,
-						NkString::Format("%s : %d images lues sur %d, %d de taille fausse", m.fichier, (int)lues,
-										 (int)m.images, (int)tailleFausse));
-				critere(lues == m.images && pire <= kTolerance,
+				criterion(framesRead == m.images && wrongSize == 0,
+						NkString::Format("%s : %d images lues sur %d, %d de taille fausse", m.file, (int)framesRead,
+										 (int)m.images, (int)wrongSize));
+				criterion(framesRead == m.images && worst <= kTolerance,
 						NkString::Format("%s : centres des 8 cases à %d niveaux près (pire écart %d, case %d, image %d : %s)",
-										 m.fichier, (int)kTolerance, (int)pire, (int)pireCase, (int)pireImage,
-										 pireDetail.CStr()));
+										 m.file, (int)kTolerance, (int)worst, (int)worstCase, (int)worstImage,
+										 worstDetail.CStr()));
 			}
-			return echecs;
+			return failures;
 		}
 
 	} // namespace media

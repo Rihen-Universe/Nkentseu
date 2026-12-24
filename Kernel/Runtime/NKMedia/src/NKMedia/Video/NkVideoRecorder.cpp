@@ -12,7 +12,7 @@ namespace nkentseu {
 
 		namespace {
 			inline int32 BppOf(NkVideoInputFormat f) {
-				return f == NkVideoInputFormat::RGBA32 ? 4 : 3;
+				return f == NkVideoInputFormat::NK_VideoInputFormat_RGBA32 ? 4 : 3;
 			}
 		} // namespace
 
@@ -33,7 +33,7 @@ namespace nkentseu {
 			mEncodedVideo = 0;
 			mEncodeFpsEma = 0.0;
 			mLastEncodeNs = 0;
-			mUseMjpeg = (codec == NkRecorderCodec::MJPEG);
+			mUseMjpeg = (codec == NkRecorderCodec::NK_RecorderCodec_MJPEG);
 			mMjpegQuality = (mjpegQuality < 1) ? 1 : (mjpegQuality > 100 ? 100 : mjpegQuality);
 			if (mUseMjpeg) {
 				// MJPEG : chaque trame = JPEG (codec NKImage), conteneur MOV/MP4, vidéo seule.
@@ -42,7 +42,7 @@ namespace nkentseu {
 				cfg.height = height;
 				cfg.fpsNum = fpsNum;
 				cfg.fpsDen = fpsDen;
-				cfg.codec = NkVideoCodec::MJPEG;
+				cfg.codec = NkVideoCodec::NK_VideoCodec_MJPEG;
 				// (07/10) Le conteneur suit l'EXTENSION demandee : « .avi » ecrit un AVI
 				// (RIFF), tout le reste un MOV comme avant. Un fichier nomme .avi qui
 				// contiendrait un MOV ne s'ouvre pas dans les lecteurs qui se fient au nom.
@@ -54,7 +54,7 @@ namespace nkentseu {
 					avi = l >= 4 && path[l - 4] == '.' && (path[l - 3] == 'a' || path[l - 3] == 'A') &&
 						  (path[l - 2] == 'v' || path[l - 2] == 'V') && (path[l - 1] == 'i' || path[l - 1] == 'I');
 				}
-				cfg.container = avi ? NkVideoContainer::AVI : NkVideoContainer::MOV;
+				cfg.container = avi ? NkVideoContainer::NK_VideoContainer_AVI : NkVideoContainer::NK_VideoContainer_MOV;
 				cfg.quality = mMjpegQuality;
 				if (!mMjpegWriter.Open(path, cfg))
 					return false;
@@ -82,7 +82,7 @@ namespace nkentseu {
 			return (mOpen && !mUseMjpeg) ? mEnc.AddSubtitleTrack(lang3) : -1;
 		}
 
-		bool NkVideoRecorder::PushVideo(const uint8 *pixels, NkVideoInputFormat fmt, bool flipVertical, bool imageCle) {
+		bool NkVideoRecorder::PushVideo(const uint8 *pixels, NkVideoInputFormat fmt, bool flipVertical, bool keyFrame) {
 			if (!mOpen || !pixels)
 				return false;
 
@@ -102,7 +102,7 @@ namespace nkentseu {
 			Item it;
 			it.type = 0;
 			it.fmt = fmt;
-			it.imageCle = imageCle;
+			it.keyFrame = keyFrame;
 			it.data.Resize(total);
 			uint8 *dst = it.data.Data();
 			if (!flipVertical) {
@@ -180,8 +180,8 @@ namespace nkentseu {
 					if (mUseMjpeg)
 						mMjpegWriter.WriteFrame(item.data.Data(), item.fmt);
 					else {
-						if (item.imageCle)
-							mEnc.ForcerImageCle();
+						if (item.keyFrame)
+							mEnc.ForceKeyFrame();
 						mEnc.WriteFrame(item.data.Data(), item.fmt);
 					}
 					const int64 nowNs = NkChrono::Now().ToNanoseconds();

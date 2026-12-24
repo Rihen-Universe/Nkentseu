@@ -1,13 +1,15 @@
 // =============================================================================
-// NKMedia/Codecs/Opus/Celt/NkCeltLaplace.h
-// -----------------------------------------------------------------------------
-// Décodeur Opus/CELT — sous-brique : CODEUR DE LAPLACE (laplace.c de libopus).
-// Utilisé par le décodage de l'ÉNERGIE GROSSIÈRE des bandes CELT (prédiction +
-// résidu Laplace via le range coder). Port fidèle : décodeur + encodeur, aller-
-// retour prouvé. Zero-STL, nkentseu::media.
-//
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkCeltLaplace.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le codeur de Laplace de CELT (laplace.c) : décodeur et encodeur, aller-retour prouvé.
+ * @ingroup MediaModule
+ * @note Il sert au résidu de l'énergie grossière des bandes, par le codeur à plage.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -16,13 +18,36 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief Le codage d'une valeur signée suivant une loi de Laplace discrète.
+		 * @ingroup MediaModule
+		 */
 		struct NkCeltLaplace {
 			public:
 				// Décode une valeur signée de loi de Laplace. `fs` = P(0) initiale (Q15), `decay` = décroissance.
+				/**
+				 * @brief Décode une valeur signée de loi de Laplace.
+				 * @param dec Le décodeur à plage.
+				 * @param fs La probabilité initiale de 0, en Q15.
+				 * @param decay La décroissance de la loi.
+				 * @return La valeur décodée.
+				 */
 				static int32 Decode(NkOpusRangeDecoder &dec, uint32 fs, int32 decay);
 				// Encode `value` (peut être clampé → écrit la valeur réellement codée dans *value).
+				/**
+				 * @brief Encode une valeur ; si elle dépasse ce que la loi peut coder, elle est bornée.
+				 * @param enc Le codeur à plage.
+				 * @param value La valeur à coder ; reçoit la valeur réellement codée.
+				 * @param fs La probabilité initiale de 0, en Q15.
+				 * @param decay La décroissance de la loi.
+				 */
 				static void Encode(NkOpusRangeEncoder &enc, int32 *value, uint32 fs, int32 decay);
 
+				/**
+				 * @brief Code puis décode des valeurs, grandes comprises, et vérifie que le décodeur rend la valeur
+				 *        réellement codée.
+				 * @return true si l'aller-retour est exact.
+				 */
 				static bool SelfTest();
 		};
 

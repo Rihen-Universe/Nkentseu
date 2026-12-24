@@ -116,7 +116,7 @@ namespace nkentseu {
 						local.PushBack(e);
 					}
 					NkPdfVal v;
-					v.kind = NK_PDF_DICT;
+					v.kind = NK_PdfKind_Dict;
 					v.a = static_cast<int32>(mEnts.Size());
 					v.b = static_cast<int32>(local.Size());
 					for (usize i = 0; i < local.Size(); ++i)
@@ -132,7 +132,7 @@ namespace nkentseu {
 							++q;
 						if (q < mBuf.Size() && mBuf[q] == '\n')
 							++q;
-						v.kind = NK_PDF_STREAM;
+						v.kind = NK_PdfKind_Stream;
 						v.rawOff = q;
 						v.rawLen = 0; // renseigne plus bas (/Length peut etre indirect)
 						p = q;		  // la longueur reelle est resolue par l'appelant
@@ -140,7 +140,7 @@ namespace nkentseu {
 					const int32 idx = static_cast<int32>(mVals.Size());
 					mVals.PushBack(v);
 
-					if (v.kind == NK_PDF_STREAM) {
+					if (v.kind == NK_PdfKind_Stream) {
 						// /Length peut etre une REFERENCE INDIRECTE : c'est le cas des
 						// generateurs qui ecrivent le flux avant d'en connaitre la taille.
 						// Il faut donc pouvoir resoudre AVANT d'avoir fini d'analyser.
@@ -202,7 +202,7 @@ namespace nkentseu {
 					if (p < mBuf.Size())
 						++p; // '>'
 					NkPdfVal v;
-					v.kind = NK_PDF_STRING;
+					v.kind = NK_PdfKind_String;
 					v.a = PoolPush(s.CStr(), static_cast<int32>(s.Size()));
 					v.b = static_cast<int32>(s.Size());
 					const int32 idx = static_cast<int32>(mVals.Size());
@@ -259,7 +259,7 @@ namespace nkentseu {
 						s += static_cast<char>(ch);
 					}
 					NkPdfVal v;
-					v.kind = NK_PDF_STRING;
+					v.kind = NK_PdfKind_String;
 					v.a = PoolPush(s.CStr(), static_cast<int32>(s.Size()));
 					v.b = static_cast<int32>(s.Size());
 					const int32 idx = static_cast<int32>(mVals.Size());
@@ -283,7 +283,7 @@ namespace nkentseu {
 						s += static_cast<char>(ch);
 					}
 					NkPdfVal v;
-					v.kind = NK_PDF_NAME;
+					v.kind = NK_PdfKind_Name;
 					v.a = PoolPush(s.CStr(), static_cast<int32>(s.Size()));
 					v.b = static_cast<int32>(s.Size());
 					const int32 idx = static_cast<int32>(mVals.Size());
@@ -309,7 +309,7 @@ namespace nkentseu {
 						local.PushBack(e);
 					}
 					NkPdfVal v;
-					v.kind = NK_PDF_ARRAY;
+					v.kind = NK_PdfKind_Array;
 					v.a = static_cast<int32>(mKids.Size());
 					v.b = static_cast<int32>(local.Size());
 					for (usize i = 0; i < local.Size(); ++i)
@@ -324,7 +324,7 @@ namespace nkentseu {
 					const bool val = mBuf[p] == 't';
 					p += val ? 4u : 5u;
 					NkPdfVal v;
-					v.kind = NK_PDF_BOOL;
+					v.kind = NK_PdfKind_Bool;
 					v.num = val ? 1.0 : 0.0;
 					const int32 idx = static_cast<int32>(mVals.Size());
 					mVals.PushBack(v);
@@ -389,7 +389,7 @@ namespace nkentseu {
 								(look2 + 1 >= mBuf.Size() || !IsReg(mBuf[look2 + 1]))) {
 								p = look2 + 1;
 								NkPdfVal v;
-								v.kind = NK_PDF_REF;
+								v.kind = NK_PdfKind_Ref;
 								v.a = static_cast<int32>(val);
 								v.b = gen;
 								const int32 idx = static_cast<int32>(mVals.Size());
@@ -399,7 +399,7 @@ namespace nkentseu {
 						}
 					}
 					NkPdfVal v;
-					v.kind = real ? NK_PDF_REAL : NK_PDF_INT;
+					v.kind = real ? NK_PdfKind_Real : NK_PdfKind_Int;
 					v.num = val;
 					const int32 idx = static_cast<int32>(mVals.Size());
 					mVals.PushBack(v);
@@ -423,7 +423,7 @@ namespace nkentseu {
 			NkPdfVal NkPdfDoc::Resolve(const NkPdfVal &v) const {
 				NkPdfVal cur = v;
 				for (int32 hop = 0; hop < 32; ++hop) { // borne : cycle de references possible
-					if (cur.kind != NK_PDF_REF)
+					if (cur.kind != NK_PdfKind_Ref)
 						return cur;
 					const int32 idx = LoadObject(cur.a);
 					if (idx < 0)
@@ -465,7 +465,7 @@ namespace nkentseu {
 			}
 
 			NkPdfVal NkPdfDoc::ArrayAt(const NkPdfVal &arr, int32 i) const {
-				if (arr.kind != NK_PDF_ARRAY || i < 0 || i >= arr.b)
+				if (arr.kind != NK_PdfKind_Array || i < 0 || i >= arr.b)
 					return NkPdfVal();
 				const usize ki = static_cast<usize>(arr.a + i);
 				if (ki >= mKids.Size())
@@ -474,7 +474,7 @@ namespace nkentseu {
 			}
 
 			const char *NkPdfDoc::Text(const NkPdfVal &v, int32 *len) const {
-				if (v.kind != NK_PDF_NAME && v.kind != NK_PDF_STRING) {
+				if (v.kind != NK_PdfKind_Name && v.kind != NK_PdfKind_String) {
 					if (len)
 						*len = 0;
 					return "";
@@ -485,7 +485,7 @@ namespace nkentseu {
 			}
 
 			bool NkPdfDoc::NameIs(const NkPdfVal &v, const char *name) const {
-				if (v.kind != NK_PDF_NAME)
+				if (v.kind != NK_PdfKind_Name)
 					return false;
 				int32 n = 0;
 				const char *s = Text(v, &n);

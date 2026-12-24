@@ -293,9 +293,9 @@ int main(int argc, char **argv) {
 	if (argc >= 3 && strcmp(argv[1], "--h264-aller-retour") == 0) {
 		if (argc >= 4) {
 			if (strcmp(argv[3], "h264-premiere-tranche") == 0)
-				NkH264Decoder::sMutationBanc = 1;
+				NkH264Decoder::sBenchMutation = 1;
 			else if (strcmp(argv[3], "h264-plage-limitee") == 0)
-				NkH264Decoder::sMutationBanc = 2;
+				NkH264Decoder::sBenchMutation = 2;
 			else {
 				printf("  [ERREUR] mutation inconnue : %s\n", argv[3]);
 				return 2;
@@ -311,7 +311,7 @@ int main(int argc, char **argv) {
 
 	// =========================================================================
 	// (14/12/2026, unkeny-video, V1) Mode --couleurs <dossier> [mutation] : le banc des couleurs
-	// (NkVideoReader::SelfTestCouleurs) sur les deux mires versionnees de <dossier>
+	// (NkVideoReader::SelfTestColors) sur les deux mires versionnees de <dossier>
 	// (Kernel/Runtime/NKMedia/tests/medias : VP9 BT.709 pleine plage fabriquee par Edge, H.264 BT.709
 	// plage limitee fabriquee par ffmpeg Media Foundation ; leur origine est ecrite dans NkVideoReader.cpp).
 	// Contre-epreuves dans CE binaire : video-bt601 (la matrice du flux ignoree) et video-plage-ignoree
@@ -320,9 +320,9 @@ int main(int argc, char **argv) {
 	if (argc >= 3 && strcmp(argv[1], "--couleurs") == 0) {
 		if (argc >= 4) {
 			if (strcmp(argv[3], "video-bt601") == 0)
-				NkVideoReader::sMutationCouleurs = 1;
+				NkVideoReader::sColorsMutation = 1;
 			else if (strcmp(argv[3], "video-plage-ignoree") == 0)
-				NkVideoReader::sMutationCouleurs = 2;
+				NkVideoReader::sColorsMutation = 2;
 			else {
 				printf("  [ERREUR] mutation inconnue : %s\n", argv[3]);
 				return 2;
@@ -330,7 +330,7 @@ int main(int argc, char **argv) {
 			printf("  CONTRE-EPREUVE : %s\n", argv[3]);
 		}
 		NkString rapport;
-		const int32 echecs = NkVideoReader::SelfTestCouleurs(argv[2], rapport);
+		const int32 echecs = NkVideoReader::SelfTestColors(argv[2], rapport);
 		printf("%s", rapport.CStr());
 		printf("=== couleurs : %d echec(s) ===\n", (int)echecs);
 		return echecs == 0 ? 0 : 1;
@@ -441,7 +441,7 @@ int main(int argc, char **argv) {
 			return 2;
 		}
 		printf("TAILLE %dx%d IMAGES %d IPS %.3f MATRICE %s\n", (int)rd.Info().width, (int)rd.Info().height,
-			   (int)rd.Info().frameCount, rd.Info().fps, rd.Info().matrice);
+			   (int)rd.Info().frameCount, rd.Info().fps, rd.Info().matrix);
 		NkVideoFrame fr;
 		int32 ecrites = 0;
 		for (int32 n = 0; n <= derniere && rd.ReadFrame(fr); ++n) {
@@ -483,12 +483,12 @@ int main(int argc, char **argv) {
 				int32 rate, ch;
 		};
 		const AvJob jobs[] = {
-			{"avmux_avi_mjpeg_m48.avi", NkVideoContainer::AVI, NkVideoCodec::MJPEG, 48000, 1},
-			{"avmux_avi_raw_s44.avi", NkVideoContainer::AVI, NkVideoCodec::RAW_BGR, 44100, 2},
-			{"avmux_mov_m48.mov", NkVideoContainer::MOV, NkVideoCodec::MJPEG, 48000, 1},
-			{"avmux_mov_s44.mov", NkVideoContainer::MOV, NkVideoCodec::MJPEG, 44100, 2},
-			{"avmux_mute.avi", NkVideoContainer::AVI, NkVideoCodec::MJPEG, 0, 0},
-			{"avmux_mute.mov", NkVideoContainer::MOV, NkVideoCodec::MJPEG, 0, 0},
+			{"avmux_avi_mjpeg_m48.avi", NkVideoContainer::NK_VideoContainer_AVI, NkVideoCodec::NK_VideoCodec_MJPEG, 48000, 1},
+			{"avmux_avi_raw_s44.avi", NkVideoContainer::NK_VideoContainer_AVI, NkVideoCodec::NK_VideoCodec_Raw_BGR, 44100, 2},
+			{"avmux_mov_m48.mov", NkVideoContainer::NK_VideoContainer_MOV, NkVideoCodec::NK_VideoCodec_MJPEG, 48000, 1},
+			{"avmux_mov_s44.mov", NkVideoContainer::NK_VideoContainer_MOV, NkVideoCodec::NK_VideoCodec_MJPEG, 44100, 2},
+			{"avmux_mute.avi", NkVideoContainer::NK_VideoContainer_AVI, NkVideoCodec::NK_VideoCodec_MJPEG, 0, 0},
+			{"avmux_mute.mov", NkVideoContainer::NK_VideoContainer_MOV, NkVideoCodec::NK_VideoCodec_MJPEG, 0, 0},
 		};
 		bool allOk = true;
 		for (usize j = 0; j < sizeof(jobs) / sizeof(jobs[0]); ++j) {
@@ -527,7 +527,7 @@ int main(int argc, char **argv) {
 						p[2] = (x >= bar && x < bar + 8) ? 255 : (uint8)(fr * 4);
 					}
 				}
-				ok = wr.WriteFrame(rgb.Data(), NkVideoInputFormat::RGB24);
+				ok = wr.WriteFrame(rgb.Data(), NkVideoInputFormat::NK_VideoInputFormat_RGB24);
 				if (ok && jb.rate > 0) {
 					// Trames audio de CETTE trame vidéo (accumulateur : total exact).
 					const int64 next = ((int64)jb.rate * (fr + 1)) / FPS;
@@ -817,11 +817,11 @@ int main(int argc, char **argv) {
 		printf("  paquets=%llu\n", (unsigned long long)in.pkts.Size());
 
 		NkWebmConfig cfg;
-		cfg.videoCodec = isVp8 ? NkWebmVideoCodec::VP8 : NkWebmVideoCodec::VP9;
+		cfg.videoCodec = isVp8 ? NkWebmVideoCodec::NK_WebmVideoCodec_VP8 : NkWebmVideoCodec::NK_WebmVideoCodec_VP9;
 		cfg.width = in.width;
 		cfg.height = in.height;
 		if (hasOpus) {
-			cfg.audioCodec = NkWebmAudioCodec::OPUS;
+			cfg.audioCodec = NkWebmAudioCodec::NK_WebmAudioCodec_Opus;
 			cfg.audioSampleRate = in.audioRate;
 			cfg.audioChannels = in.audioCh;
 			cfg.audioCodecPrivate = in.audioPriv.Data();
@@ -1420,7 +1420,7 @@ int main(int argc, char **argv) {
 				NkVp9Image img;
 				NkVp9Decoder::NkTileParseStats stats;
 				bool ok;
-				bool isIntra = (hdr.frameType == kVp9KeyFrame || hdr.intraOnly);
+				bool isIntra = (hdr.frameType == NK_Vp9FrameType_Key_Frame || hdr.intraOnly);
 				if (isIntra) {
 					ok = NkVp9Decoder::DecodeKeyFrame(fdata, fsize, img, entropy, &stats, true);
 				} else {
@@ -1821,7 +1821,7 @@ int main(int argc, char **argv) {
 				++nFrames;
 				if (h.showExistingFrame) {
 					++nShowExisting;
-				} else if (h.frameType == kVp9KeyFrame) {
+				} else if (h.frameType == NK_Vp9FrameType_Key_Frame) {
 					++nKey;
 					if (h.width != (int32)ivfW || h.height != (int32)ivfH) {
 						printf("  [KO] dims cle %dx%d != IVF %ux%u\n", h.width, h.height, ivfW, ivfH);
@@ -1856,7 +1856,7 @@ int main(int argc, char **argv) {
 					}
 					// Brique 3 : CONTENU des trames clés/intra (partitions + modes + tokens),
 					// critère = consommation exacte de chaque tile.
-					if ((h.frameType == kVp9KeyFrame || h.intraOnly) && !h.showExistingFrame) {
+					if ((h.frameType == NK_Vp9FrameType_Key_Frame || h.intraOnly) && !h.showExistingFrame) {
 						++nContentTotal;
 						const usize hdrBytes = (usize)h.uncompressedBytes + (usize)h.headerSizeBytes;
 						NkVp9Decoder::NkTileParseStats ts;
@@ -1880,7 +1880,7 @@ int main(int argc, char **argv) {
 						   "tiles=%dx%d hdrNC=%d hdrC=%d\n",
 						   nFrames - 1,
 						   h.showExistingFrame ? "SHOW_EXISTING"
-											   : (h.frameType == kVp9KeyFrame ? "CLE" : "INTER"),
+											   : (h.frameType == NK_Vp9FrameType_Key_Frame ? "CLE" : "INTER"),
 						   h.showFrame ? 1 : 0, h.width, h.height, h.profile, h.colorSpace,
 						   h.baseQIdx, h.lfLevel, 1 << h.tileColsLog2, 1 << h.tileRowsLog2,
 						   h.uncompressedBytes, h.headerSizeBytes);
@@ -1933,11 +1933,11 @@ int main(int argc, char **argv) {
 		for (uint64 i = 0; i < nals.Size() && !done; ++i) {
 			const NkHevcNal &nal = nals[i];
 			const uint8 *nd = buf.Data() + nal.offset;
-			if (nal.type == kHevcNalSps) {
+			if (nal.type == NK_HevcNalType_Sps) {
 				haveSps = NkHevcDecoder::ParseSps(nd, nal.size, sps);
 				continue;
 			}
-			if (nal.type == kHevcNalPps) {
+			if (nal.type == NK_HevcNalType_Pps) {
 				havePps = NkHevcDecoder::ParsePps(nd, nal.size, pps);
 				continue;
 			}
@@ -1946,11 +1946,11 @@ int main(int argc, char **argv) {
 			NkHevcSliceHeader sh;
 			if (!NkHevcDecoder::ParseSliceHeader(nd, nal.size, sps, pps, sh))
 				continue;
-			const bool isIdr = nal.type == kHevcNalIdrWRadl || nal.type == kHevcNalIdrNLp;
+			const bool isIdr = nal.type == NK_HevcNalType_Idr_W_Radl || nal.type == NK_HevcNalType_Idr_N_Lp;
 			const int32 poc =
 				NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, sps.log2MaxPocLsb, isIdr, prevPocTid0);
 			prevPocTid0 = poc;
-			if (poc != targetPoc || sh.sliceType != kHevcSliceP)
+			if (poc != targetPoc || sh.sliceType != NK_HevcSliceType_P)
 				continue;
 			NkVector<uint8> rbsp;
 			NkHevcDecoder::DeemulateRbsp(nd, nal.size, rbsp);
@@ -2003,14 +2003,14 @@ int main(int argc, char **argv) {
 		for (uint64 i = 0; i < nals.Size(); ++i) {
 			const NkHevcNal &nal = nals[i];
 			const uint8 *nd = buf.Data() + nal.offset;
-			if (nal.type == kHevcNalVps) {
+			if (nal.type == NK_HevcNalType_Vps) {
 				++nVps;
 				int32 vpsId;
 				NkHevcProfileTierLevel ptl;
 				if (NkHevcDecoder::ParseVps(nd, nal.size, vpsId, ptl))
 					printf("  VPS id=%d profil=%d niveau=%d.%d\n", vpsId, ptl.generalProfileIdc,
 						   ptl.generalLevelIdc / 30, (ptl.generalLevelIdc % 30) / 3);
-			} else if (nal.type == kHevcNalSps) {
+			} else if (nal.type == NK_HevcNalType_Sps) {
 				++nSps;
 				if (NkHevcDecoder::ParseSps(nd, nal.size, sps)) {
 					haveSps = true;
@@ -2028,7 +2028,7 @@ int main(int argc, char **argv) {
 				} else {
 					printf("  [KO] SPS %llu : parsing echoue\n", (unsigned long long)i);
 				}
-			} else if (nal.type == kHevcNalPps) {
+			} else if (nal.type == NK_HevcNalType_Pps) {
 				++nPps;
 				if (NkHevcDecoder::ParsePps(nd, nal.size, pps)) {
 					havePps = true;
@@ -2042,11 +2042,11 @@ int main(int argc, char **argv) {
 				} else {
 					printf("  [KO] PPS %llu : parsing echoue\n", (unsigned long long)i);
 				}
-			} else if (nal.type == kHevcNalIdrWRadl || nal.type == kHevcNalIdrNLp) {
+			} else if (nal.type == NK_HevcNalType_Idr_W_Radl || nal.type == NK_HevcNalType_Idr_N_Lp) {
 				++nIdr;
-			} else if (nal.type == kHevcNalCra) {
+			} else if (nal.type == NK_HevcNalType_Cra) {
 				++nCra;
-			} else if (nal.type <= kHevcNalRaslR) {
+			} else if (nal.type <= NK_HevcNalType_Rasl_R) {
 				++nTrail;
 			}
 			// Slice headers (briques 2+3) : parse et affiche TOUTES les slices — champs
@@ -2080,7 +2080,7 @@ int main(int argc, char **argv) {
 																 sh.isIdr, prevPocTid0);
 					NkHevcRefPicLists refLists;
 					NkHevcDecoder::BuildRefPicLists(sh.rps, poc, sh.numRefIdxL0Active, sh.numRefIdxL1Active,
-													sh.sliceType == kHevcSliceB, refLists);
+													sh.sliceType == NK_HevcSliceType_B, refLists);
 					char l0Buf[128] = "", l1Buf[128] = "";
 					for (int32 k = 0; k < refLists.numL0; ++k)
 						snprintf(l0Buf + strlen(l0Buf), sizeof(l0Buf) - strlen(l0Buf), "%s%d",
@@ -2252,14 +2252,14 @@ int main(int argc, char **argv) {
 		for (uint64 i = 0; i < nals.Size(); ++i) {
 			const NkHevcNal &nal = nals[i];
 			const uint8 *nd = buf.Data() + nal.offset;
-			if (nal.type == kHevcNalSps) {
+			if (nal.type == NK_HevcNalType_Sps) {
 				haveSps = NkHevcDecoder::ParseSps(nd, nal.size, sps);
-			} else if (nal.type == kHevcNalPps) {
+			} else if (nal.type == NK_HevcNalType_Pps) {
 				havePps = NkHevcDecoder::ParsePps(nd, nal.size, pps);
 			} else if (nal.type <= 31 && haveSps && havePps) {
 				NkHevcSliceHeader sh;
 				if (!NkHevcDecoder::ParseSliceHeader(nd, nal.size, sps, pps, sh) ||
-					sh.sliceType != kHevcSliceI)
+					sh.sliceType != NK_HevcSliceType_I)
 					continue;
 				NkHevcFrame frame;
 				NkHevcSliceDataStats ds;
@@ -2403,11 +2403,11 @@ int main(int argc, char **argv) {
 			for (uint64 i = 0; i < nals.Size() && !fail; ++i) {
 				const NkHevcNal &nal = nals[i];
 				const uint8 *nd = buf.Data() + nal.offset;
-				if (nal.type == kHevcNalSps) {
+				if (nal.type == NK_HevcNalType_Sps) {
 					haveSps = NkHevcDecoder::ParseSps(nd, nal.size, sps);
 					continue;
 				}
-				if (nal.type == kHevcNalPps) {
+				if (nal.type == NK_HevcNalType_Pps) {
 					havePps = NkHevcDecoder::ParsePps(nd, nal.size, pps);
 					continue;
 				}
@@ -2416,19 +2416,19 @@ int main(int argc, char **argv) {
 				NkHevcSliceHeader sh;
 				if (!NkHevcDecoder::ParseSliceHeader(nd, nal.size, sps, pps, sh))
 					continue;
-				const bool isIdr = nal.type == kHevcNalIdrWRadl || nal.type == kHevcNalIdrNLp;
+				const bool isIdr = nal.type == NK_HevcNalType_Idr_W_Radl || nal.type == NK_HevcNalType_Idr_N_Lp;
 				const int32 poc = NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, sps.log2MaxPocLsb,
 															isIdr, prevPocTid0);
 				NkHevcFrame &frame = ring[ringNext];
 				frame.poc = poc;
 				NkHevcSliceDataStats ds;
 				bool decOk = false;
-				if (sh.sliceType == kHevcSliceI) {
+				if (sh.sliceType == NK_HevcSliceType_I) {
 					const double t0 = nowSec();
 					decOk = NkHevcDecoder::DecodeSliceIntra(nd, nal.size, sps, pps, sh, frame, ds);
 					decSec += nowSec() - t0;
-				} else if (sh.sliceType == kHevcSliceP || sh.sliceType == kHevcSliceB) {
-					const bool isB = (sh.sliceType == kHevcSliceB);
+				} else if (sh.sliceType == NK_HevcSliceType_P || sh.sliceType == NK_HevcSliceType_B) {
+					const bool isB = (sh.sliceType == NK_HevcSliceType_B);
 					NkHevcRefPicLists rpl;
 					NkHevcDecoder::BuildRefPicLists(sh.rps, poc, sh.numRefIdxL0Active,
 													sh.numRefIdxL1Active, isB, rpl);
@@ -2473,11 +2473,11 @@ int main(int argc, char **argv) {
 				// prevPocTid0 : cf. --hevcinter (images TemporalId==0 non RASL/RADL/N).
 				{
 					const int32 nt = nal.type;
-					const bool subNonRef = (nt == kHevcNalTrailN || nt == kHevcNalTsaN ||
-											nt == kHevcNalStsaN || nt == kHevcNalRadlN ||
-											nt == kHevcNalRaslN);
-					const bool raslRadl = (nt == kHevcNalRadlN || nt == kHevcNalRadlR ||
-										   nt == kHevcNalRaslN || nt == kHevcNalRaslR);
+					const bool subNonRef = (nt == NK_HevcNalType_Trail_N || nt == NK_HevcNalType_Tsa_N ||
+											nt == NK_HevcNalType_Stsa_N || nt == NK_HevcNalType_Radl_N ||
+											nt == NK_HevcNalType_Rasl_N);
+					const bool raslRadl = (nt == NK_HevcNalType_Radl_N || nt == NK_HevcNalType_Radl_R ||
+										   nt == NK_HevcNalType_Rasl_N || nt == NK_HevcNalType_Rasl_R);
 					if (nal.temporalId == 0 && !subNonRef && !raslRadl)
 						prevPocTid0 = poc;
 				}
@@ -2572,11 +2572,11 @@ int main(int argc, char **argv) {
 		for (uint64 i = 0; i < nals.Size() && !hardFail; ++i) {
 			const NkHevcNal &nal = nals[i];
 			const uint8 *nd = buf.Data() + nal.offset;
-			if (nal.type == kHevcNalSps) {
+			if (nal.type == NK_HevcNalType_Sps) {
 				haveSps = NkHevcDecoder::ParseSps(nd, nal.size, sps);
 				continue;
 			}
-			if (nal.type == kHevcNalPps) {
+			if (nal.type == NK_HevcNalType_Pps) {
 				havePps = NkHevcDecoder::ParsePps(nd, nal.size, pps);
 				continue;
 			}
@@ -2585,10 +2585,10 @@ int main(int argc, char **argv) {
 			NkHevcSliceHeader sh;
 			if (!NkHevcDecoder::ParseSliceHeader(nd, nal.size, sps, pps, sh))
 				continue;
-			const bool isIdr = nal.type == kHevcNalIdrWRadl || nal.type == kHevcNalIdrNLp;
+			const bool isIdr = nal.type == NK_HevcNalType_Idr_W_Radl || nal.type == NK_HevcNalType_Idr_N_Lp;
 			const int32 poc =
 				NkHevcDecoder::ComputePoc(sh.picOrderCntLsb, sps.log2MaxPocLsb, isIdr, prevPocTid0);
-			if (sh.sliceType == kHevcSliceI) {
+			if (sh.sliceType == NK_HevcSliceType_I) {
 				NkHevcFrame frame;
 				frame.poc = poc;
 				NkHevcSliceDataStats ds;
@@ -2603,9 +2603,9 @@ int main(int argc, char **argv) {
 				dpb.PushBack(frame);
 				continue;
 			}
-			if (sh.sliceType != kHevcSliceP && sh.sliceType != kHevcSliceB)
+			if (sh.sliceType != NK_HevcSliceType_P && sh.sliceType != NK_HevcSliceType_B)
 				continue;
-			const bool isB = (sh.sliceType == kHevcSliceB);
+			const bool isB = (sh.sliceType == NK_HevcSliceType_B);
 			NkHevcRefPicLists rpl;
 			NkHevcDecoder::BuildRefPicLists(sh.rps, poc, sh.numRefIdxL0Active, sh.numRefIdxL1Active, isB,
 											rpl);
@@ -2652,11 +2652,11 @@ int main(int argc, char **argv) {
 			// (TemporalId>0) fausseraient la dérivation MSB des images suivantes.
 			{
 				const int32 nt = nal.type;
-				const bool subNonRef = (nt == kHevcNalTrailN || nt == kHevcNalTsaN ||
-										nt == kHevcNalStsaN || nt == kHevcNalRadlN ||
-										nt == kHevcNalRaslN);
-				const bool raslRadl = (nt == kHevcNalRadlN || nt == kHevcNalRadlR ||
-									   nt == kHevcNalRaslN || nt == kHevcNalRaslR);
+				const bool subNonRef = (nt == NK_HevcNalType_Trail_N || nt == NK_HevcNalType_Tsa_N ||
+										nt == NK_HevcNalType_Stsa_N || nt == NK_HevcNalType_Radl_N ||
+										nt == NK_HevcNalType_Rasl_N);
+				const bool raslRadl = (nt == NK_HevcNalType_Radl_N || nt == NK_HevcNalType_Radl_R ||
+									   nt == NK_HevcNalType_Rasl_N || nt == NK_HevcNalType_Rasl_R);
 				if (nal.temporalId == 0 && !subNonRef && !raslRadl)
 					prevPocTid0 = poc;
 			}

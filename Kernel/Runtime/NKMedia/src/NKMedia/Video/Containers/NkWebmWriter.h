@@ -1,29 +1,20 @@
 // =============================================================================
-// NKMedia/Video/Containers/NkWebmWriter.h
-// -----------------------------------------------------------------------------
-// Muxer conteneur WebM (EBML/Matroska) — écrit un fichier .webm from-scratch
-// (sans ffmpeg). Accepte des paquets vidéo DÉJÀ encodés (VP8 ou VP9) et,
-// optionnellement, des paquets audio Opus (le muxer N'ENCODE PAS : il empaquete
-// des octets bruts fournis par l'appelant, exactement comme NkAviWriter /
-// NkMovWriter / NkWavWriter). Structure produite :
-//
-//   [EBML Header]  (DocType "webm")
-//   [Segment]
-//     [Info]     TimestampScale (1 ms) + Duration + MuxingApp/WritingApp
-//     [Tracks]   TrackEntry vidéo (V_VP8/V_VP9) [+ TrackEntry audio A_OPUS]
-//     [Cluster]  Timestamp + SimpleBlock(s)   (un nouveau Cluster à chaque
-//                image-clé vidéo ou quand l'horodatage relatif int16 déborde)
-//     ...
-//
-// Les tailles EBML « inconnues » (Segment) sont réservées puis rapiécées à la
-// fermeture ; chaque Cluster est bufferisé en mémoire (borné à un cluster) et
-// écrit avec sa taille exacte. Complément du démux EBML déjà présent dans
-// NkVideoReader (ParseWebm / WalkWebmTracks / WalkWebmVideoClusters).
-//
-// Réf : spec Matroska/WebM (EBML). Zero-STL, nkentseu::media.
-//
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkWebmWriter.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Écriture d'un fichier WebM (EBML, Matroska) : une piste vidéo VP8 ou VP9 et une piste audio Opus facultative.
+ * @ingroup MediaModule
+ * @note Le muxer n'encode rien : il empaquette les paquets reçus. Structure : en-tête EBML (DocType « webm »), puis
+ *       Segment avec Info (échelle de temps 1 ms, durée), Tracks (V_VP8 ou V_VP9, et A_OPUS) et des Clusters
+ *       (horodatage et SimpleBlock). Un nouveau Cluster commence à chaque image-clé vidéo, ou quand l'horodatage
+ *       relatif (16 bits) déborde. La taille du Segment est réservée puis réécrite à la fermeture ; chaque Cluster est
+ *       gardé en mémoire (un seul à la fois) puis écrit avec sa taille exacte. Le démultiplexeur EBML correspondant est
+ *       dans NkVideoReader. Référence : spécification Matroska/WebM.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -33,19 +24,31 @@
 namespace nkentseu {
 	namespace media {
 
-		enum class NkWebmVideoCodec { NONE, VP8, VP9 };
-		enum class NkWebmAudioCodec { NONE, OPUS };
+		/**
+		 * @brief Le codec de la piste vidéo d'un WebM.
+		 * @ingroup MediaModule
+		 */
+		enum class NkWebmVideoCodec { NK_WebmVideoCodec_None, NK_WebmVideoCodec_VP8, NK_WebmVideoCodec_VP9 };
 
-		// Configuration passée à Open. La piste vidéo est obligatoire ; la piste
-		// audio Opus est optionnelle (audioCodec == OPUS + un OpusHead valide).
+		/**
+		 * @brief Le codec de la piste audio d'un WebM (aucune, ou Opus).
+		 * @ingroup MediaModule
+		 */
+		enum class NkWebmAudioCodec { NK_WebmAudioCodec_None, NK_WebmAudioCodec_Opus };
+
+		/**
+		 * @brief Les réglages passés à NkWebmWriter::Open : la piste vidéo (obligatoire) et la piste audio Opus (facultative).
+		 * @ingroup MediaModule
+		 * @note audioCodecPrivate n'est lu que pendant Open : il peut être libéré ensuite.
+		 */
 		struct NkWebmConfig {
 				// --- Vidéo (obligatoire) ---
-				NkWebmVideoCodec videoCodec = NkWebmVideoCodec::VP9;
+				NkWebmVideoCodec videoCodec = NkWebmVideoCodec::NK_WebmVideoCodec_VP9;
 				int32 width = 0;
 				int32 height = 0;
 
 				// --- Audio Opus (optionnel) ---
-				NkWebmAudioCodec audioCodec = NkWebmAudioCodec::NONE;
+				NkWebmAudioCodec audioCodec = NkWebmAudioCodec::NK_WebmAudioCodec_None;
 				int32 audioSampleRate = 48000;
 				int32 audioChannels = 2;
 				// CodecPrivate = en-tête « OpusHead » (magic "OpusHead" + version +
@@ -54,38 +57,77 @@ namespace nkentseu {
 				usize audioCodecPrivateSize = 0;
 		};
 
+		/**
+		 * @brief Écrit un .webm à partir de paquets déjà encodés (VP8 ou VP9, et Opus).
+		 * @ingroup MediaModule
+		 * @note Un seul fil à la fois. Les paquets s'ajoutent dans l'ordre croissant de leurs horodatages.
+		 */
 		struct NkWebmWriter {
 			public:
-				// Ouvre `path` et écrit l'en-tête EBML + Segment + Info + Tracks.
+				/**
+				 * @brief Ouvre (ou crée) le fichier et écrit l'en-tête EBML, le début du Segment, Info et Tracks.
+				 * @param path Chemin du fichier ; un fichier existant est vidé puis réécrit.
+				 * @param config Les pistes : codec vidéo (pas NONE) et dimensions strictement positives ; pour Opus, un
+				 *        en-tête OpusHead d'au moins 8 octets dans audioCodecPrivate.
+				 * @return Faux si la configuration est invalide ou si le fichier ne s'ouvre pas ; vrai sinon.
+				 */
 				bool Open(const char *path, const NkWebmConfig &config);
 
-				// Ajoute un paquet vidéo déjà encodé. `timestampMs` = horodatage de
-				// présentation en millisecondes. `isKeyframe` = image-clé (keyframe VP8/
-				// VP9). Les paquets doivent être fournis en ordre d'horodatage croissant.
+				/**
+				 * @brief Ajoute un paquet vidéo déjà encodé (un SimpleBlock de la piste 1).
+				 * @param data Les octets du paquet ; copiés dans le Cluster courant.
+				 * @param size Nombre d'octets de data (non nul).
+				 * @param timestampMs Horodatage de présentation, en millisecondes, croissant d'un paquet à l'autre.
+				 * @param isKeyframe Vrai pour une image-clé VP8 ou VP9 : elle ouvre un nouveau Cluster.
+				 * @return Faux si le fichier n'est pas ouvert, si data est nul ou si size vaut 0 ; vrai sinon.
+				 */
 				bool AddVideoFrame(const uint8 *data, usize size, int64 timestampMs, bool isKeyframe);
 
-				// Ajoute un paquet audio Opus déjà encodé (une trame Opus = 2.5..60 ms).
-				// Toujours marqué image-clé (l'audio Opus n'a pas de prédiction inter-trame
-				// côté conteneur). `timestampMs` en millisecondes.
+				/**
+				 * @brief Ajoute un paquet audio Opus déjà encodé (une trame de 2,5 à 60 ms), toujours marqué image-clé.
+				 * @param data Les octets du paquet ; copiés dans le Cluster courant.
+				 * @param size Nombre d'octets de data (non nul).
+				 * @param timestampMs Horodatage de présentation, en millisecondes.
+				 * @return Faux si la configuration n'a pas de piste Opus, si le fichier n'est pas ouvert, si data est nul
+				 *         ou si size vaut 0 ; vrai sinon.
+				 */
 				bool AddAudioFrame(const uint8 *data, usize size, int64 timestampMs);
 
-				// Flush du dernier Cluster + rapiéçage Duration/Segment. Ferme le fichier.
+				/**
+				 * @brief Écrit le dernier Cluster, réécrit la durée et la taille du Segment, puis ferme le fichier.
+				 * @return Faux si le fichier n'était pas ouvert ; vrai sinon.
+				 */
 				bool Finalize();
 
+				/**
+				 * @brief Dit si un fichier est ouvert en écriture.
+				 * @return Vrai entre un Open réussi et Finalize.
+				 */
 				bool IsOpen() const {
 					return mFile.IsOpen();
 				}
+
+				/**
+				 * @brief Donne le nombre de paquets vidéo ajoutés depuis Open.
+				 * @return Le nombre d'appels réussis à AddVideoFrame.
+				 */
 				int32 VideoFrameCount() const {
 					return mVideoFrames;
 				}
+
+				/**
+				 * @brief Donne le nombre de paquets audio ajoutés depuis Open.
+				 * @return Le nombre d'appels réussis à AddAudioFrame.
+				 */
 				int32 AudioFrameCount() const {
 					return mAudioFrames;
 				}
 
-				// Round-trip autonome : écrit un WebM à un flux VP9 minimal synthétique
-				// (deux « paquets » factices), relit les octets bruts et re-parse l'EBML
-				// pour vérifier la structure (EBML Header, Segment, Info, Tracks vidéo,
-				// Cluster/SimpleBlock avec le bon numéro de piste et le flag image-clé).
+				/**
+				 * @brief Banc du module : écrit un WebM de deux paquets VP9 factices, relit ses octets et vérifie sa
+				 *        structure EBML (en-tête, Segment, Info, Tracks, Cluster et SimpleBlock, numéro de piste, image-clé).
+				 * @return Vrai si tout est conforme.
+				 */
 				static bool SelfTest();
 
 			private:

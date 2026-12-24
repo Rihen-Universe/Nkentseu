@@ -13,17 +13,17 @@ namespace nkentseu {
 			// Récupère (r,g,b) d'un pixel d'entrée selon le format.
 			inline void FetchRGB(const uint8 *p, NkVideoInputFormat fmt, uint8 &r, uint8 &g, uint8 &b) {
 				switch (fmt) {
-					case NkVideoInputFormat::RGB24:
+					case NkVideoInputFormat::NK_VideoInputFormat_RGB24:
 						r = p[0];
 						g = p[1];
 						b = p[2];
 						break;
-					case NkVideoInputFormat::RGBA32:
+					case NkVideoInputFormat::NK_VideoInputFormat_RGBA32:
 						r = p[0];
 						g = p[1];
 						b = p[2];
 						break;
-					case NkVideoInputFormat::BGR24:
+					case NkVideoInputFormat::NK_VideoInputFormat_BGR24:
 						b = p[0];
 						g = p[1];
 						r = p[2];
@@ -35,7 +35,7 @@ namespace nkentseu {
 			}
 
 			inline int32 InputBpp(NkVideoInputFormat fmt) {
-				return (fmt == NkVideoInputFormat::RGBA32) ? 4 : 3;
+				return (fmt == NkVideoInputFormat::NK_VideoInputFormat_RGBA32) ? 4 : 3;
 			}
 		} // namespace
 
@@ -56,10 +56,10 @@ namespace nkentseu {
 
 			const bool wantAudio = (cfg.audioSampleRate > 0 && cfg.audioChannels > 0);
 			// L'audio n'a de sens que muxé dans un conteneur (AVI/MOV) — pas en flux élémentaire.
-			if (wantAudio && (cfg.codec == NkVideoCodec::MPEG1 || cfg.container == NkVideoContainer::ELEMENTARY))
+			if (wantAudio && (cfg.codec == NkVideoCodec::NK_VideoCodec_MPEG1 || cfg.container == NkVideoContainer::NK_VideoContainer_Elementary))
 				return false;
 
-			if (cfg.codec == NkVideoCodec::MPEG1) {
+			if (cfg.codec == NkVideoCodec::NK_VideoCodec_MPEG1) {
 				// MPEG-1 : flux élémentaire (.m1v). `quality` 1..100 → qscale 1..31 (inversé).
 				int32 qscale = 32 - (cfg.quality * 31) / 100;
 				if (qscale < 1)
@@ -72,9 +72,9 @@ namespace nkentseu {
 				return true;
 			}
 
-			if (cfg.container == NkVideoContainer::MOV) {
+			if (cfg.container == NkVideoContainer::NK_VideoContainer_MOV) {
 				// MOV/MP4 : MJPEG uniquement (pas de RAW dans ce conteneur pour l'instant).
-				if (cfg.codec != NkVideoCodec::MJPEG)
+				if (cfg.codec != NkVideoCodec::NK_VideoCodec_MJPEG)
 					return false;
 				if (!mMov.Open(path, cfg.width, cfg.height, cfg.fpsNum, cfg.fpsDen))
 					return false;
@@ -87,10 +87,10 @@ namespace nkentseu {
 			// --- AVI ---
 			uint32 fourcc = 0, compression = 0;
 			int32 bitCount = 24;
-			if (cfg.codec == NkVideoCodec::MJPEG) {
+			if (cfg.codec == NkVideoCodec::NK_VideoCodec_MJPEG) {
 				fourcc = NkAviCompressionMJPG();
 				compression = NkAviCompressionMJPG();
-			} else { // RAW_BGR
+			} else { // NK_VideoCodec_Raw_BGR
 				fourcc = 0;
 				compression = kAviCompressionRGB;
 			}
@@ -109,7 +109,7 @@ namespace nkentseu {
 				return false;
 			if (mCfg.audioSampleRate <= 0 || mCfg.audioChannels <= 0)
 				return false; // pas d'audio configuré à Open
-			if (mCfg.container == NkVideoContainer::MOV)
+			if (mCfg.container == NkVideoContainer::NK_VideoContainer_MOV)
 				return mMov.WriteAudio(interleaved, (uint32)frameCount);
 
 			// AVI : sérialise en PCM s16 little-endian dans le scratch (indépendant de l'hôte).
@@ -125,7 +125,7 @@ namespace nkentseu {
 		}
 
 		bool NkVideoWriter::WriteEncoded(const uint8 *data, uint32 size, uint32 /*chunkKind*/) {
-			if (mCfg.container == NkVideoContainer::MOV)
+			if (mCfg.container == NkVideoContainer::NK_VideoContainer_MOV)
 				return mMov.WriteFrame(data, size, true);
 			return mAvi.WriteFrame(data, size, true);
 		}
@@ -197,9 +197,9 @@ namespace nkentseu {
 		bool NkVideoWriter::WriteFrame(const uint8 *pixels, NkVideoInputFormat fmt) {
 			if (!mOpen || pixels == nullptr)
 				return false;
-			if (mCfg.codec == NkVideoCodec::MPEG1)
+			if (mCfg.codec == NkVideoCodec::NK_VideoCodec_MPEG1)
 				return mMpeg1.WriteFrame(pixels, fmt);
-			if (mCfg.codec == NkVideoCodec::MJPEG)
+			if (mCfg.codec == NkVideoCodec::NK_VideoCodec_MJPEG)
 				return WriteFrameMjpeg(pixels, fmt);
 			return WriteFrameRaw(pixels, fmt);
 		}
@@ -208,10 +208,10 @@ namespace nkentseu {
 			if (!mOpen)
 				return false;
 			bool ok;
-			if (mCfg.codec == NkVideoCodec::MPEG1)
+			if (mCfg.codec == NkVideoCodec::NK_VideoCodec_MPEG1)
 				ok = mMpeg1.Close();
 			else
-				ok = (mCfg.container == NkVideoContainer::MOV) ? mMov.Close() : mAvi.Close();
+				ok = (mCfg.container == NkVideoContainer::NK_VideoContainer_MOV) ? mMov.Close() : mAvi.Close();
 			if (mScratch) {
 				memory::NkFree(mScratch);
 				mScratch = nullptr;
