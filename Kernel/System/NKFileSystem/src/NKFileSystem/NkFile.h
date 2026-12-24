@@ -318,6 +318,7 @@ namespace nkentseu {
 			 * @return NkString contenant la ligne lue (sans le newline)
 			 * @note Retourne une chaîne vide à EOF ou en cas d'erreur
 			 * @note Gère automatiquement les newlines Windows (\r\n) et Unix (\n)
+			 * @note Une ligne de plus de 4095 octets est rendue en plusieurs morceaux (tampon interne de 4096)
 			 */
 			NkString ReadLine();
 
@@ -408,7 +409,7 @@ namespace nkentseu {
 			 * @fn GetSize
 			 * @brief Obtient la taille totale du fichier en octets.
 			 * @return Taille en octets, ou -1 en cas d'erreur
-			 * @note Effectue un Seek temporaire : peut modifier la position courante
+			 * @note DÃ©place temporairement la position Ã  la fin pour la mesurer, puis la rÃ©tablit : la position courante est inchangÃ©e
 			 */
 			nk_int64 GetSize() const;
 
@@ -455,6 +456,7 @@ namespace nkentseu {
 			 * @fn IsEOF
 			 * @brief Vérifie si la fin du fichier a été atteinte.
 			 * @return true si EOF, false sinon
+			 * @note Rend true aussi quand le fichier n'est pas ouvert
 			 * @note Peut retourner false même si Read() retournerait 0 (buffering)
 			 */
 			bool IsEOF() const;
