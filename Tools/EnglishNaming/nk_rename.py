@@ -1,0 +1,622 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+"""
+Renommage REJOUABLE des noms du code, d'après la table de correspondance.
+
+Pourquoi un outil plutôt qu'une fusion : le renommage se fait dans un arbre à part
+(branche `documentation-anglais`) pendant que d'autres travaux continuent sur main.
+Au moment du rattachement, on ne fusionne pas les renommages : on REJOUE cet outil
+sur le code du jour, avec la même table. Les nouveaux usages écrits entre-temps sont
+renommés comme les anciens.
+
+Comment il décide : le compilateur (libclang) analyse chaque fichier qui contient un
+ancien nom, avec les réglages de la vraie construction. Pour chaque jeton portant
+l'ancien nom, on demande au compilateur à quelle déclaration il renvoie ; on ne
+renomme que si cette déclaration est celle de la table (même nom qualifié, même genre).
+Un `Lire` d'une autre classe, homonyme, n'est pas touché.
+
+Ce que le compilateur ne peut pas trancher (code d'une autre plateforme écarté par
+`#if`, corps de macro, fichier hors de la base de compilation) :
+  - si l'ancien nom est DISTINCTIF (un seul sens dans toute la table, au moins
+    6 caractères), il est renommé comme texte, et compté à part dans le rapport ;
+  - sinon il est seulement signalé, pour une décision humaine.
+
+Usage :
+    python nk_rename.py apply <racine_arbre> [--table rename_table.tsv]
+        [--module NKCore] [--db compile_commands.json] [--db-root racine]
+        [--dry-run] [--jobs 4] [--report rapport.tsv]
+    python nk_rename.py check <racine_arbre> [--table ...] [--module ...]
+
+Table (`rename_table.tsv`, tabulations, une ligne d'en-tête) :
+    module  kind  old_name  new_name  scope  note
+  - old_name : nom qualifié tel que l'écrit `nk_survey.py`
+               (ex. `nkentseu::NkEnv::Lire`, `nkentseu::NkFoo::Bar()::taille`) ;
+  - new_name : le nouveau nom COURT (dernier composant seulement) ;
+  - kind     : class, struct, enum, enumerator, function, method, field, variable,
+               local, parameter, typedef, macro, token ;
+  - scope    : chemin (fichier ou dossier, relatif à la racine) où chercher ; vide = tout
+               l'arbre. Obligatoire pour `local`, `parameter` et `token` ;
+  - kind `token` : old_name est le jeton seul ; il est remplacé partout dans scope,
+               sans consulter le compilateur (arguments de macros de bancs, par exemple).
+"""
+
+import argparse
+import multiprocessing
+import os
+import re
+import sys
+
+_TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _TOOL_DIR)
+
+from nk_compile_db import CompileDatabase, normalize_path  # noqa: E402
+
+
+# Dossiers jamais parcourus : sorties de construction, tiers, historique git.
+_EXCLUDED_DIRS = {".git", "Build", "Externals", "node_modules", "__pycache__", ".vs"}
+
+_SOURCE_EXTENSIONS = (".h", ".hpp", ".inl", ".cpp", ".cc", ".cxx", ".c", ".mm", ".m")
+
+# Genres que le compilateur sait résoudre ; `token` se traite comme du texte.
+_COMPILER_KINDS = {
+    "class", "struct", "union", "enum", "enumerator", "function", "method", "field",
+    "variable", "local", "parameter", "typedef", "macro", "namespace",
+}
+
+# Genres compatibles : un `class` de la table accepte un curseur `struct` (même chose
+# en C++) et un modèle de classe.
+_COMPATIBLE_KINDS = {
+    "class": {"class", "struct"},
+    "struct": {"class", "struct"},
+}
+
+
+class RenameRow:
+    """
+    @brief Une ligne de la table de correspondance.
+    """
+
+    def __init__(self, module, kind, old_name, new_name, scope, note):
+        self.module = module
+        self.kind = kind
+        self.old_name = old_name
+        self.new_name = new_name
+        self.scope = scope
+        self.note = note
+
+        # Le dernier composant du nom qualifié, sans les `()` des fonctions.
+        self.old_short = old_name.split("::")[-1].replace("()", "")
+
+    def accepts_kind(self, kind):
+        """
+        @brief Vrai si un curseur de ce genre peut être la déclaration de la ligne.
+        @param kind Genre du curseur (vocabulaire de nk_clang.kind_name).
+        @return Booléen.
+        """
+        return kind in _COMPATIBLE_KINDS.get(self.kind, {self.kind})
+
+
+def load_table(path, module_filter=None):
+    """
+    @brief Lit la table de correspondance.
+    @param path          Chemin du fichier TSV.
+    @param module_filter Si donné, ne garde que les lignes de ce module.
+    @return Liste de RenameRow.
+    """
+    rows = []
+    with open(path, "r", encoding="utf-8") as handle:
+        header = handle.readline()
+        if not header.startswith("module"):
+            raise ValueError("table sans ligne d'en-tête : " + path)
+
+        for number, line in enumerate(handle, start=2):
+            line = line.rstrip("\r\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+
+            fields = line.split("\t")
+            while len(fields) < 6:
+                fields.append("")
+            module, kind, old_name, new_name, scope, note = fields[:6]
+
+            if module_filter and module != module_filter:
+                continue
+
+            if kind in ("local", "parameter", "token") and not scope:
+                raise ValueError(f"ligne {number} : le genre {kind} exige une portée (scope)")
+
+            rows.append(RenameRow(module, kind, old_name, new_name, scope, note))
+    return rows
+
+
+def distinctive_names(rows):
+    """
+    @brief Anciens noms courts qui n'ont qu'un sens dans la table et assez longs.
+
+    Un nom distinctif peut être renommé comme texte là où le compilateur ne voit pas
+    (code d'une autre plateforme, corps de macro, commentaire).
+
+    @param rows Lignes de la table.
+    @return Dictionnaire ancien nom court -> nouveau nom court.
+    """
+    meanings = {}
+    for row in rows:
+        meanings.setdefault(row.old_short, set()).add(row.new_name)
+
+    result = {}
+    for old_short, new_names in meanings.items():
+        # Un mot simple en minuscules (`valeur`, `nouveau`) se lit aussi dans les
+        # commentaires en français : il n'est jamais traité comme texte. Seul un nom
+        # composé (`LectureAnsi`, `nk_temoin`) est assez reconnaissable.
+        looks_like_code = "_" in old_short or any(char.isupper() for char in old_short[1:])
+        if len(new_names) == 1 and len(old_short) >= 6 and looks_like_code:
+            result[old_short] = next(iter(new_names))
+    return result
+
+
+def iter_source_files(root, scope):
+    """
+    @brief Fichiers C++ d'une portée.
+    @param root  Racine de l'arbre.
+    @param scope Fichier ou dossier relatif à la racine ; vide = toute la racine.
+    @return Générateur de chemins absolus.
+    """
+    start = os.path.join(root, scope) if scope else root
+    if os.path.isfile(start):
+        yield start
+        return
+
+    for current, dirs, files in os.walk(start):
+        dirs[:] = [name for name in dirs if name not in _EXCLUDED_DIRS]
+        for name in files:
+            if name.lower().endswith(_SOURCE_EXTENSIONS):
+                yield os.path.join(current, name)
+
+
+def find_candidates(root, rows):
+    """
+    @brief Associe à chaque fichier les lignes de la table dont il contient l'ancien nom.
+    @param root Racine de l'arbre.
+    @param rows Lignes de la table.
+    @return Dictionnaire chemin -> liste de RenameRow.
+    """
+    rows_by_scope = {}
+    for row in rows:
+        rows_by_scope.setdefault(row.scope, []).append(row)
+
+    candidates = {}
+    for scope, scope_rows in rows_by_scope.items():
+        names = sorted({row.old_short for row in scope_rows}, key=len, reverse=True)
+        pattern = re.compile(rb"\b(" + b"|".join(re.escape(n.encode()) for n in names) + rb")\b")
+        for path in iter_source_files(root, scope):
+            try:
+                with open(path, "rb") as handle:
+                    content = handle.read()
+            except OSError:
+                continue
+            found = set(match.group(1).decode() for match in pattern.finditer(content))
+            if not found:
+                continue
+            for row in scope_rows:
+                if row.old_short in found:
+                    candidates.setdefault(path, []).append(row)
+    return candidates
+
+
+# ---------------------------------------------------------------------------
+# Travail d'un fichier (exécuté dans un processus de la réserve)
+# ---------------------------------------------------------------------------
+
+def _class_bases(class_cursor, nk_clang, depth=0):
+    """
+    @brief Noms qualifiés de toutes les classes de base (récursif).
+    @param class_cursor Curseur de la classe.
+    @param nk_clang     Module nk_clang (importé dans le processus de travail).
+    @param depth        Profondeur courante (garde-fou contre les cycles).
+    @return Ensemble de noms qualifiés.
+    """
+    import clang.cindex as cindex
+
+    bases = set()
+    if depth > 16:
+        return bases
+    for child in class_cursor.get_children():
+        if child.kind != cindex.CursorKind.CXX_BASE_SPECIFIER:
+            continue
+        base = child.referenced
+        if base is None:
+            continue
+        definition = base.get_definition() or base
+        bases.add(nk_clang.qualified_name(definition))
+        bases |= _class_bases(definition, nk_clang, depth + 1)
+    return bases
+
+
+def _match_row(cursor, rows_by_short, nk_clang):
+    """
+    @brief Cherche la ligne de la table qui désigne la déclaration d'un curseur.
+
+    Le constructeur et le destructeur suivent leur classe. Une méthode virtuelle qui
+    redéfinit une méthode de la table (dans une classe dérivée) la suit aussi, sinon
+    le renommage casserait la redéfinition en silence.
+
+    @param cursor        Curseur déclaration (déjà résolu par `referenced`).
+    @param rows_by_short Dictionnaire ancien nom court -> lignes.
+    @param nk_clang      Module nk_clang.
+    @return La ligne trouvée, ou None.
+    """
+    import clang.cindex as cindex
+
+    if cursor.kind in nk_clang.CLASS_NAMED_KINDS:
+        cursor = cursor.semantic_parent
+
+    spelling = cursor.spelling
+    if cursor.kind == cindex.CursorKind.DESTRUCTOR:
+        spelling = spelling.lstrip("~")
+
+    candidates = rows_by_short.get(spelling)
+    if not candidates:
+        return None
+
+    kind = nk_clang.kind_name(cursor)
+    qualified = nk_clang.qualified_name(cursor)
+    for row in candidates:
+        if row.accepts_kind(kind) and row.old_name == qualified:
+            return row
+
+    # Méthode virtuelle redéfinie dans une classe dérivée.
+    if kind == "method" and cursor.is_virtual_method():
+        bases = _class_bases(cursor.semantic_parent, nk_clang)
+        for row in candidates:
+            if row.kind != "method":
+                continue
+            owner = row.old_name.rsplit("::", 1)[0]
+            if owner in bases:
+                return row
+    return None
+
+
+def _overloaded_targets(cursor):
+    """
+    @brief Déclarations candidates d'une référence à un ensemble de surcharges.
+
+    Dans un modèle, un appel `Lire(x)` dont l'argument dépend d'un paramètre ne choisit
+    pas encore sa surcharge : libclang donne la liste des candidates.
+
+    @param cursor Curseur OVERLOADED_DECL_REF.
+    @return Liste de curseurs déclarations.
+    """
+    import clang.cindex as cindex
+
+    count = cindex.conf.lib.clang_getNumOverloadedDecls(cursor)
+    return [cindex.conf.lib.clang_getOverloadedDecl(cursor, index) for index in range(count)]
+
+
+def _name_offset(content, offset, old_short):
+    """
+    @brief Décalage exact du nom à partir de la position donnée par le compilateur.
+
+    La position d'un destructeur désigne le `~` : le nom suit, éventuellement après
+    des espaces.
+
+    @param content   Octets du fichier.
+    @param offset    Position donnée par le compilateur.
+    @param old_short Nom attendu.
+    @return Décalage du nom, ou -1 si le nom n'est pas à cet endroit.
+    """
+    name = old_short.encode("utf-8")
+    if content[offset:offset + len(name)] == name:
+        return offset
+
+    if content[offset:offset + 1] == b"~":
+        cursor = offset + 1
+        while content[cursor:cursor + 1] in (b" ", b"\t"):
+            cursor += 1
+        if content[cursor:cursor + len(name)] == name:
+            return cursor
+    return -1
+
+
+def _process_file(job):
+    """
+    @brief Analyse un fichier candidat et calcule les remplacements qu'il permet.
+
+    Le compilateur analyse le fichier ; on parcourt son arbre syntaxique et, pour chaque
+    référence ou déclaration qui porte un ancien nom, on prend la position d'ÉCRITURE
+    du nom (celle du texte, même dans un argument de macro). Les remplacements peuvent
+    donc toucher un en-tête inclus, si cet en-tête est lui aussi candidat.
+
+    @param job Tuple (chemin, arguments ou None, est_en_tete, lignes, chemins candidats).
+    @return Dictionnaire :
+            - "edits"   : {(fichier normalisé, décalage): (ancien, nouveau)} ;
+            - "covered" : ensemble de (fichier normalisé, décalage) résolus par le
+                          compilateur (renommés ou homonymes laissés) ;
+            - "error"   : première erreur d'analyse, ou "".
+    """
+    path, arguments, is_header, rows, candidate_keys = job
+
+    import clang.cindex as cindex
+    import nk_clang
+
+    rows_by_short = {}
+    for row in rows:
+        if row.kind in _COMPILER_KINDS:
+            rows_by_short.setdefault(row.old_short, []).append(row)
+
+    result = {"edits": {}, "covered": set(), "error": ""}
+    if arguments is None or not rows_by_short:
+        return result
+
+    unit, errors = nk_clang.parse(path, arguments, header=is_header)
+    if errors:
+        result["error"] = errors[0]
+
+    contents = {}
+
+    def read_content(file_key):
+        if file_key not in contents:
+            with open(file_key, "rb") as handle:
+                contents[file_key] = handle.read()
+        return contents[file_key]
+
+    def record(cursor, target):
+        spelling = target.spelling.lstrip("~")
+        if spelling not in rows_by_short:
+            return
+
+        file_key, offset = nk_clang.spelling_location(cursor.location)
+        if file_key not in candidate_keys:
+            return
+
+        offset = _name_offset(read_content(file_key), offset, spelling)
+        if offset < 0:
+            return
+
+        result["covered"].add((file_key, offset))
+        row = _match_row(target, rows_by_short, nk_clang)
+        if row is not None:
+            result["edits"][(file_key, offset)] = (spelling, row.new_name)
+
+    for top in unit.cursor.get_children():
+        top_file = nk_clang.location_file(top)
+        if top_file not in candidate_keys:
+            continue
+
+        for cursor in top.walk_preorder():
+            kind = cursor.kind
+
+            if kind == cindex.CursorKind.OVERLOADED_DECL_REF:
+                if cursor.spelling in rows_by_short:
+                    targets = _overloaded_targets(cursor)
+                    matched = [t for t in targets if _match_row(t, rows_by_short, nk_clang) is not None]
+                    # Toutes les candidates doivent être de la table, sinon on ne tranche pas.
+                    if targets and len(matched) == len(targets):
+                        record(cursor, matched[0])
+                continue
+
+            if kind == cindex.CursorKind.MACRO_DEFINITION:
+                record(cursor, cursor)
+                continue
+
+            target = cursor.referenced
+            if target is None:
+                if kind.is_declaration():
+                    target = cursor
+                else:
+                    continue
+
+            if target.kind.is_declaration() or target.kind == cindex.CursorKind.MACRO_DEFINITION:
+                record(cursor, target)
+
+    return result
+
+
+def _scan_tokens(path, rows, distinctive):
+    """
+    @brief Lit les jetons d'un fichier (lexer seul, sans analyse) : les identifiants
+           qui portent un ancien nom, et les remplacements dans les commentaires.
+    @param path        Chemin du fichier.
+    @param rows        Lignes de la table qui concernent ce fichier.
+    @param distinctive Noms distinctifs (ancien -> nouveau).
+    @return Tuple (identifiants [(décalage, nom, ligne)], remplacements de commentaires
+            {décalage: (ancien, nouveau)}).
+    """
+    import clang.cindex as cindex
+
+    names = {row.old_short for row in rows}
+    unit = cindex.TranslationUnit.from_source(
+        path, args=["-x", "c++", "-nostdinc", "-w"],
+        options=cindex.TranslationUnit.PARSE_INCOMPLETE | cindex.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES,
+    )
+    source_file = unit.get_file(path)
+    extent = cindex.SourceRange.from_locations(
+        cindex.SourceLocation.from_offset(unit, source_file, 0),
+        cindex.SourceLocation.from_offset(unit, source_file, os.path.getsize(path)),
+    )
+
+    identifiers = []
+    comment_edits = {}
+    for token in unit.get_tokens(extent=extent):
+        spelling = token.spelling
+        start = token.extent.start.offset
+
+        if token.kind == cindex.TokenKind.COMMENT:
+            for old_short, new_short in distinctive.items():
+                if old_short not in spelling:
+                    continue
+                for match in re.finditer(r"\b" + re.escape(old_short) + r"\b", spelling):
+                    byte_start = start + len(spelling[:match.start()].encode("utf-8"))
+                    comment_edits[byte_start] = (old_short, new_short)
+            continue
+
+        if token.kind == cindex.TokenKind.IDENTIFIER and spelling in names:
+            identifiers.append((start, spelling, token.location.line))
+    return identifiers, comment_edits
+
+
+def apply_edits(path, edits):
+    """
+    @brief Écrit les remplacements dans un fichier, en octets (encodage et fins de
+           ligne inchangés).
+    @param path  Chemin du fichier.
+    @param edits Liste triée de (début, ancien, nouveau).
+    """
+    with open(path, "rb") as handle:
+        content = handle.read()
+
+    pieces = []
+    cursor = 0
+    for start, old, new in edits:
+        old_bytes = old.encode("utf-8")
+        end = start + len(old_bytes)
+        if content[start:end] != old_bytes:
+            raise RuntimeError(f"{path} : octet {start}, attendu {old!r}, lu {content[start:end]!r}")
+        if start < cursor:
+            raise RuntimeError(f"{path} : remplacements qui se chevauchent à l'octet {start}")
+        pieces.append(content[cursor:start])
+        pieces.append(new.encode("utf-8"))
+        cursor = end
+    pieces.append(content[cursor:])
+
+    with open(path, "wb") as handle:
+        handle.write(b"".join(pieces))
+
+
+def command_apply(options):
+    root = os.path.abspath(options.root)
+    rows = load_table(options.table, options.module)
+    if not rows:
+        print("table vide pour ce filtre : rien à faire")
+        return 0
+
+    db_path = options.db or os.path.join(root, "Build", "compile_commands.json")
+    database = CompileDatabase(db_path, options.db_root or root, root)
+    distinctive = distinctive_names(rows)
+    candidates = find_candidates(root, rows)
+    candidate_keys = {normalize_path(path): path for path in candidates}
+
+    # 1. Le compilateur : un travail par fichier candidat.
+    jobs = []
+    for path, file_rows in sorted(candidates.items()):
+        arguments = database.arguments_for(path)
+        is_header = False
+        if arguments is None:
+            arguments = database.arguments_near(path)
+            is_header = path.lower().endswith((".h", ".hpp", ".inl"))
+        # Toutes les lignes de la même portée : un fichier peut renommer dans ses en-têtes.
+        jobs.append((path, arguments, is_header, rows, set(candidate_keys)))
+
+    print(f"{len(rows)} lignes, {len(jobs)} fichiers candidats")
+
+    if options.jobs > 1 and len(jobs) > 1:
+        with multiprocessing.Pool(options.jobs) as pool:
+            results = pool.map(_process_file, jobs, chunksize=1)
+    else:
+        results = [_process_file(job) for job in jobs]
+
+    edits = {}
+    covered = set()
+    conflicts = []
+    report_lines = []
+    for job, result in zip(jobs, results):
+        covered |= result["covered"]
+        for key, value in result["edits"].items():
+            if key in edits and edits[key] != value:
+                conflicts.append((key, edits[key], value))
+            edits[key] = value
+        if result["error"]:
+            relative = os.path.relpath(job[0], root).replace("\\", "/")
+            report_lines.append(f"parse_error\t{relative}\t{result['error']}\t")
+
+    # 2. Les jetons que le compilateur n'a pas vus, et les commentaires.
+    totals = {"compiler": len(edits), "text": 0, "comment": 0}
+    token_rows = {row.old_short: row for row in rows if row.kind == "token"}
+    unresolved = 0
+    for file_key, path in sorted(candidate_keys.items()):
+        relative = os.path.relpath(path, root).replace("\\", "/")
+        identifiers, comment_edits = _scan_tokens(path, candidates[path], distinctive)
+
+        for offset, spelling, line in identifiers:
+            if (file_key, offset) in covered:
+                continue
+            if spelling in token_rows:
+                edits[(file_key, offset)] = (spelling, token_rows[spelling].new_name)
+                totals["text"] += 1
+                report_lines.append(f"token\t{relative}:{line}\t{spelling}\t{token_rows[spelling].new_name}")
+            elif spelling in distinctive:
+                edits[(file_key, offset)] = (spelling, distinctive[spelling])
+                totals["text"] += 1
+                report_lines.append(f"text\t{relative}:{line}\t{spelling}\t{distinctive[spelling]}")
+            else:
+                unresolved += 1
+                report_lines.append(f"unresolved\t{relative}:{line}\t{spelling}\t")
+
+        for offset, (old, new) in comment_edits.items():
+            edits[(file_key, offset)] = (old, new)
+            totals["comment"] += 1
+
+    for key, first, second in conflicts:
+        report_lines.append(f"conflict\t{key[0]}@{key[1]}\t{first}\t{second}")
+
+    print(f"remplacements : compilateur {totals['compiler']}, texte {totals['text']}, "
+          f"commentaires {totals['comment']} ; non résolus {unresolved} ; conflits {len(conflicts)}"
+          + (" (essai, rien écrit)" if options.dry_run else ""))
+
+    if options.report:
+        with open(options.report, "w", encoding="utf-8") as handle:
+            handle.write("mode\tlocation\told\tnew\n")
+            handle.write("\n".join(report_lines) + "\n")
+
+    if conflicts:
+        print("conflits : rien n'est écrit")
+        return 1
+
+    if not options.dry_run:
+        by_file = {}
+        for (file_key, offset), (old, new) in edits.items():
+            by_file.setdefault(file_key, []).append((offset, old, new))
+        for file_key, file_edits in by_file.items():
+            apply_edits(candidate_keys.get(file_key, file_key), sorted(file_edits))
+    return 0
+
+
+
+def command_check(options):
+    root = os.path.abspath(options.root)
+    rows = load_table(options.table, options.module)
+    candidates = find_candidates(root, rows)
+    remaining = {}
+    for path, file_rows in candidates.items():
+        for row in file_rows:
+            if row.kind in ("local", "parameter"):
+                continue
+            remaining.setdefault(row.old_short, []).append(os.path.relpath(path, root))
+    for old_short, paths in sorted(remaining.items()):
+        print(f"{old_short} : {len(paths)} fichier(s), ex. {paths[0]}")
+    print(f"{len(remaining)} ancien(s) nom(s) encore présents (texte, homonymes compris)")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Renommage rejouable d'après la table.")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    for name in ("apply", "check"):
+        command = sub.add_parser(name)
+        command.add_argument("root", help="racine de l'arbre à renommer")
+        command.add_argument("--table", default=os.path.join(_TOOL_DIR, "rename_table.tsv"))
+        command.add_argument("--module", default=None, help="ne traiter que ce module")
+        if name == "apply":
+            command.add_argument("--db", default=None)
+            command.add_argument("--db-root", default=None)
+            command.add_argument("--dry-run", action="store_true")
+            command.add_argument("--jobs", type=int, default=4)
+            command.add_argument("--report", default=None)
+
+    options = parser.parse_args()
+    if options.command == "apply":
+        return command_apply(options)
+    return command_check(options)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

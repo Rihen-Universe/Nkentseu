@@ -1,0 +1,25 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# Table de correspondance des noms (ancien -> nouveau), appliquée par nk_rename.py. Voir README.md à côté.
+# Colonnes séparées par des tabulations. Les lignes qui commencent par # sont des commentaires.
+#
+# ---------------------------------------------------------------------------------------------------------------
+# NKPlatform (Kernel/Foundation/NKPlatform)
+# ---------------------------------------------------------------------------------------------------------------
+NKPlatform	function	nkentseu::env::env_detail::LectureAnsi	IsAnsiReadMutation		contre-épreuve : lecture ANSI d'avant
+NKPlatform	function	nkentseu::env::env_detail::EcritureAnsi	IsAnsiWriteMutation		contre-épreuve : écriture ANSI d'avant
+NKPlatform	struct	nkentseu::env::env_detail::Utf8()::Case	Slot	Kernel/Foundation/NKPlatform/src/NKPlatform/NkEnv.h	case du cache UTF-8 par fil
+NKPlatform	field	nkentseu::env::env_detail::Utf8()::Case::nom	name	Kernel/Foundation/NKPlatform/src/NKPlatform/NkEnv.h
+NKPlatform	field	nkentseu::env::env_detail::Utf8()::Case::valeur	value	Kernel/Foundation/NKPlatform/src/NKPlatform/NkEnv.h
+NKPlatform	field	nkentseu::env::env_detail::Utf8()::Case::capacite	capacity	Kernel/Foundation/NKPlatform/src/NKPlatform/NkEnv.h
+NKPlatform	local	nkentseu::env::env_detail::Utf8()::cases	slots	Kernel/Foundation/NKPlatform/src/NKPlatform/NkEnv.h
+NKPlatform	local	nkentseu::env::env_detail::Utf8()::prochaine	nextSlot	Kernel/Foundation/NKPlatform/src/NKPlatform/NkEnv.h
+NKPlatform	local	nkentseu::env::env_detail::Utf8()::besoin	requiredBytes	Kernel/Foundation/NKPlatform/src/NKPlatform/NkEnv.h
+NKPlatform	local	nkentseu::env::env_detail::Utf8()::nouveau	grownBuffer	Kernel/Foundation/NKPlatform/src/NKPlatform/NkEnv.h
+NKPlatform	local	nkentseu::env::env_detail::Utf16()::suite	continuationCount	Kernel/Foundation/NKPlatform/src/NKPlatform/NkEnv.h
+NKPlatform	local	nkentseu::env::env_detail::Utf16()::tropLong	isOverlong	Kernel/Foundation/NKPlatform/src/NKPlatform/NkEnv.h	« overlong » : terme consacré de l'UTF-8
+NKPlatform	local	nkentseu::env::SetEnvVar()::tente	attempted	Kernel/Foundation/NKPlatform/src/NKPlatform/NkEnv.h
+NKPlatform	function	(anonymous)::Egal	SameString	Kernel/Foundation/NKPlatform/tests/test_env.cpp
+NKPlatform	token	EcrireLireRetirer	SetGetUnset	Kernel/Foundation/NKPlatform/tests/test_env.cpp	nom du cas de TEST_CASE (argument de macro)
+NKPlatform	local	NKPlatformEnvEcrireLireRetirerTestCase::Run()::nom	name	Kernel/Foundation/NKPlatform/tests/test_env.cpp
+NKPlatform	function	nkentseu_temoin_noms_additifs	nkentseu_additive_names_witness	Kernel/Foundation/NKPlatform/tests/temoin_noms_additifs.cpp	liaison C gardée

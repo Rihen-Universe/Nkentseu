@@ -1,0 +1,76 @@
+# EnglishNaming : des noms anglais pour le code de Nkentseu, par un renommage rejouable
+
+AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+## À quoi ça sert
+
+Le code de Nkentseu doit pouvoir être repris demain par n'importe quel développeur. Les noms du code (classes,
+structures, énumérations, fonctions, méthodes, variables) passent donc en anglais ; les commentaires de documentation
+restent en français (décision de Rodolf du 24/12/2026 : la documentation publiée aura des versions en plusieurs
+langues, tirées du français).
+
+Le renommage se prépare dans un arbre à part (branche `documentation-anglais`) pendant que le travail continue sur
+`main`. On ne fusionne pas les renommages : au moment du rattachement, on REJOUE l'outil sur le code du jour, avec la
+même table. Les usages écrits entre-temps sont renommés comme les anciens.
+
+## Les fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `rename_table.tsv` | La table de correspondance : module, genre, ancien nom qualifié, nouveau nom, portée, note. |
+| `nk_rename.py` | Applique la table (`apply`), ou liste les anciens noms encore présents (`check`). |
+| `nk_survey.py` | Inventaire d'un module : ses déclarations, les mots de ses noms (marque `FR`), et la couverture de la documentation de son interface publique. Sert à remplir la table. |
+| `nk_syntax_check.py` | `clang -fsyntax-only` sur les unités d'un dossier : erreurs et avertissements comptés (règle : zéro). |
+| `french_words.txt` | Les mots français déjà repérés dans des noms ; se complète module par module. |
+| `nk_clang.py`, `nk_compile_db.py` | Accès au compilateur (libclang) et à la base de compilation de Jenga. |
+
+## Prérequis
+
+- Le Python de MSYS2 : `C:/msys64/ucrt64/bin/python` (il a `clang.cindex` et `libclang.dll`) ;
+- une base de compilation à jour : `Build/compile_commands.json`, écrite par Jenga à chaque construction.
+
+## Comment le renommage décide
+
+1. Les fichiers candidats sont ceux qui contiennent un ancien nom (recherche de mot entier, dans la portée de la ligne).
+2. Le compilateur analyse chaque candidat avec les réglages de la vraie construction. Pour chaque référence ou
+   déclaration de l'arbre syntaxique qui porte un ancien nom, on prend la position où le nom est ÉCRIT (même dans un
+   argument de macro comme `ASSERT_TRUE(Egal(a, b))`), et on ne renomme que si la déclaration désignée est celle de la
+   table (même nom qualifié, même genre). Un homonyme d'une autre classe n'est pas touché.
+3. Le constructeur et le destructeur suivent leur classe ; une méthode virtuelle redéfinie dans une classe dérivée
+   suit la méthode de base (sinon la redéfinition casserait en silence).
+4. Ce que le compilateur ne voit pas (code d'une autre plateforme écarté par `#if`, corps de macro, fichier hors de
+   la base) : renommé comme texte seulement si l'ancien nom est composé et distinctif (`LectureAnsi`, pas `valeur`),
+   sinon signalé « unresolved » dans le rapport, pour une décision humaine.
+5. Les commentaires : seuls les noms composés et distinctifs y sont remplacés (un mot simple comme `valeur` est aussi
+   un mot du français des commentaires).
+6. Les remplacements s'écrivent en octets : encodage et fins de ligne restent tels quels.
+
+## Rejouer au rattachement
+
+Depuis n'importe quel dossier :
+
+```
+C:/msys64/ucrt64/bin/python Tools/EnglishNaming/nk_rename.py apply D:/Projets/2026/Nkentseu/Nkentseu --report rapport.tsv
+C:/msys64/ucrt64/bin/python Tools/EnglishNaming/nk_syntax_check.py D:/Projets/2026/Nkentseu/Nkentseu Kernel/Foundation
+```
+
+Puis lire les lignes `unresolved` et `parse_error` du rapport, construire, et lancer les bancs.
+`--dry-run` calcule sans rien écrire ; `--module NKPlatform` limite à un module.
+
+Dans l'arbre à part, qui ne construit pas tel quel, on prend la base de l'arbre de travail et on réécrit ses
+chemins : `--db D:/Projets/2026/Nkentseu/Nkentseu/Build/compile_commands.json --db-root D:/Projets/2026/Nkentseu/Nkentseu`.
+
+## Remplir la table pour un nouveau module
+
+1. `nk_survey.py <racine> Kernel/<Couche>/<Module> <dossier_sortie>` ;
+2. lire `<Module>_words.tsv` : les mots français y sautent aux yeux ; les ajouter à `french_words.txt` ;
+3. chercher leurs noms dans `<Module>_declarations.tsv` (nom qualifié exact, genre, emplacement) ;
+4. écrire une ligne par nom dans `rename_table.tsv` (les variables locales et paramètres exigent une portée) ;
+5. `nk_rename.py apply ... --module <Module> --dry-run`, puis sans `--dry-run` ;
+6. `nk_syntax_check.py` sur le module et ses appelants, puis construction et bancs.
+
+## Genres de la table
+
+`class`, `struct`, `union`, `enum`, `enumerator`, `function`, `method`, `field`, `variable`, `local`, `parameter`,
+`typedef`, `macro`, `namespace` : résolus par le compilateur. `token` : un jeton remplacé tel quel dans sa portée,
+sans le compilateur (par exemple le nom d'un cas de banc passé à la macro `TEST_CASE`).
