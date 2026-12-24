@@ -13,12 +13,28 @@
 //     monde et avance dans NkPhysicsWorld::Substep, au pas fixe. L'appelant
 //     n'a pas de bouton pour se tromper de cadence.
 // =============================================================================
+/**
+ * @file NkVehicle.h
+ * @brief Véhicule à roues par rayons, avancé par NkPhysicsWorld dans son sous-pas fixe.
+ * @ingroup PhysicsModule
+ */
 #include "NKPhysics/NkPhysicsWorld.h"
 
 namespace nkentseu {
 	namespace physics {
 
+		/**
+		 * @brief Une roue du véhicule : son ancrage de suspension (repère du châssis) et ses drapeaux, puis l'état
+		 *        écrit à chaque sous-pas et lu par le rendu et les bancs (contact, compression, angle et direction de
+		 *        braquage en monde, force de suspension, glissements, traînée de virage, chaussée sous la roue,
+		 *        adhérence employée).
+		 * @ingroup PhysicsModule
+		 */
 		struct NkWheel {
+				/**
+				 * @brief Drapeaux d'une roue : kSteered (directrice), kPowered (motrice ; seules les roues motrices
+				 *        reçoivent la force du moteur et le frein moteur).
+				 */
 				enum : uint32 { kSteered = 1u << 0, kPowered = 1u << 1 };
 				NkVec3f localPos{};		// ancrage de suspension, repère châssis
 				uint32 flags = 0;
@@ -73,6 +89,15 @@ namespace nkentseu {
 
 		class NkRoadSurface; // NkRoadSurface.h — la carte n'est lue que par le .cpp
 
+		/**
+		 * @brief Réglages d'un véhicule : suspension, rayon de roue, forces du moteur et du frein, direction,
+		 *        frottement du pneu sur la route et sensibilité à la charge, résistance au roulement, traînée de l'air,
+		 *        Ackermann, choix du solveur d'adhérence, frein moteur, amortissement du châssis. Raideur,
+		 *        amortissement de suspension, forces du moteur et du frein et mu laissés à 0 sont dérivés de la masse
+		 *        et des roues au premier sous-pas ; une aire frontale à 0 est tirée des demi-tailles du châssis à
+		 *        chaque sous-pas.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkVehicleTuning {
 				float32 restLength = 0.35f;		// course de suspension (m)
 				float32 wheelRadius = 0.35f;	// m
@@ -285,25 +310,89 @@ namespace nkentseu {
 				float32 linearDamping = 0.02f; // 1/s — v *= 1/(1 + linearDamping·dt)
 		};
 
+		/**
+		 * @brief Véhicule à roues par rayons : un châssis rigide et des roues, chacune un rayon vers le bas et trois
+		 *        forces (suspension, adhérence longitudinale et latérale) appliquées en un point du châssis. Il
+		 *        s'enregistre auprès du monde, qui l'avance dans son sous-pas fixe.
+		 * @note Conception : Engine/Noge/CONCEPTION_VEHICULE.md.
+		 * @ingroup PhysicsModule
+		 */
 		class NkVehicle {
 			public:
+				/**
+				 * @brief Crée un véhicule vide et l'enregistre auprès du monde.
+				 * @param world Monde qui l'avancera ; il doit vivre plus longtemps que le véhicule.
+				 */
 				explicit NkVehicle(NkPhysicsWorld &world) noexcept;
+				/**
+				 * @brief Retire le véhicule du monde. Le corps du châssis reste dans le monde.
+				 */
 				~NkVehicle();
 				NkVehicle(const NkVehicle &) = delete;
 				NkVehicle &operator=(const NkVehicle &) = delete;
 
 				// ── la surface — voir CONCEPTION_VEHICULE.md §5 (16 lignes) ──
+				/**
+				 * @brief Crée le corps du châssis : une boîte dynamique de masse massKg (la densité en est tirée), dans
+				 *        la couche kChassisLayer, amortissement angulaire 0,5 et linéaire Tuning().linearDamping. Un
+				 *        second appel crée un nouveau corps sans détruire l'ancien. Les réglages dérivés seront
+				 *        recalculés au prochain sous-pas.
+				 * @param worldPos Centre de la boîte, en repère monde.
+				 * @param halfExtents Demi-tailles de la boîte, en mètres (elles donnent aussi l'aire frontale dérivée).
+				 * @param massKg Masse du châssis, en kilogrammes.
+				 */
 				void SetChassisBox(const NkVec3f &worldPos, const NkVec3f &halfExtents, float32 massKg);
+				/**
+				 * @brief Ajoute une roue ; les réglages dérivés (forces, empattement, voie) seront recalculés au
+				 *        prochain sous-pas.
+				 * @param localPos Ancrage de la suspension, en repère du châssis (le rayon part de là vers le bas du
+				 *                 châssis).
+				 * @param flags Drapeaux NkWheel::kSteered et NkWheel::kPowered, combinables.
+				 * @return L'indice de la roue ajoutée.
+				 */
 				uint32 AddWheel(const NkVec3f &localPos, uint32 flags);
 				// steer ∈ [-1,1], throttle ∈ [-1,1] (négatif = marche arrière), brake ∈ [0,1]
+				/**
+				 * @brief Pose les commandes du conducteur, lues au prochain sous-pas ; chaque valeur est bornée à son
+				 *        intervalle.
+				 * @param steer Direction, de -1 à 1.
+				 * @param throttle Gaz, de -1 à 1 (négatif : marche arrière).
+				 * @param brake Frein, de 0 à 1.
+				 */
 				void SetInput(float32 steer, float32 throttle, float32 brake) noexcept;
 
 				// ── lecture ────────────────────────────────────────────────
+				/**
+				 * @brief Identifiant du corps du châssis.
+				 * @return L'identifiant, ou NK_INVALID_BODY avant SetChassisBox.
+				 */
 				NkBodyId Chassis() const noexcept { return mChassis; }
+				/**
+				 * @brief Nombre de roues ajoutées.
+				 * @return Ce nombre.
+				 */
 				uint32 WheelCount() const noexcept { return (uint32)mWheels.Size(); }
+				/**
+				 * @brief État d'une roue, tel que le dernier sous-pas l'a écrit.
+				 * @param i Indice de la roue, inférieur à WheelCount() (aucun contrôle).
+				 * @return La roue, en lecture seule.
+				 */
 				const NkWheel &Wheel(uint32 i) const noexcept { return mWheels[(NkVector<NkWheel>::SizeType)i]; }
+				/**
+				 * @brief Réglages modifiables. Une valeur changée est lue au sous-pas suivant ; linearDamping n'est
+				 *        reporté sur le châssis qu'au recalcul des valeurs dérivées (après SetChassisBox ou AddWheel).
+				 * @return Les réglages, en écriture.
+				 */
 				NkVehicleTuning &Tuning() noexcept { return mTuning; }
+				/**
+				 * @brief Réglages en lecture seule.
+				 * @return Les réglages.
+				 */
 				const NkVehicleTuning &Tuning() const noexcept { return mTuning; }
+				/**
+				 * @brief Vitesse du châssis le long de son axe avant (Forward() de son orientation).
+				 * @return La vitesse en m/s, signée (négative en marche arrière) ; 0 sans châssis.
+				 */
 				float32 ForwardSpeed() const noexcept; // m/s, signé, le long de l'axe du châssis
 
 				// ── la chaussée (16/11/2026) — voir NkRoadSurface.h ──
@@ -312,13 +401,31 @@ namespace nkentseu {
 				// n'est pas copiée : elle doit vivre plus longtemps que ce véhicule, ou
 				// être retirée (SetRoadSurface(nullptr)) avant d'être détruite.
 				// `tyreWidth` : largeur du pneu (m) sur laquelle l'enveloppe lit le relief.
+				/**
+				 * @brief Pose une carte de chaussée (relief, matières, eau) lue par les roues sur le sol que touchent
+				 *        leurs rayons. La carte n'est pas copiée : elle doit vivre plus longtemps que le véhicule, ou
+				 *        être retirée avant d'être détruite. nullptr (le défaut) rend le comportement sans carte.
+				 * @param road Carte de chaussée, non possédée, ou nullptr pour la retirer.
+				 * @param tyreWidth Largeur du pneu sur laquelle la roue lit le relief, en mètres (0,20 par défaut).
+				 */
 				void SetRoadSurface(const NkRoadSurface *road, float32 tyreWidth = 0.20f) noexcept {
 					mRoad = road;
 					mTyreWidth = tyreWidth;
 				}
+				/**
+				 * @brief Carte de chaussée posée.
+				 * @return La carte, ou nullptr.
+				 */
 				const NkRoadSurface *RoadSurface() const noexcept { return mRoad; }
 
 				// Appelé par le monde, DANS le sous-pas fixe. Pas par le jeu.
+				/**
+				 * @brief Avance le véhicule d'un sous-pas : recalcule les réglages dérivés si besoin, réveille le
+				 *        châssis, puis pour chaque roue lance le rayon, applique la suspension et l'adhérence au
+				 *        châssis. Appelé par NkPhysicsWorld dans son sous-pas fixe ; le jeu ne l'appelle pas. Ne fait
+				 *        rien sans châssis, sans roue ou si h n'est pas positif.
+				 * @param h Durée du sous-pas, en secondes.
+				 */
 				void StepFixed(float32 h);
 
 				// Couche de collision réservée aux châssis : les rayons des roues

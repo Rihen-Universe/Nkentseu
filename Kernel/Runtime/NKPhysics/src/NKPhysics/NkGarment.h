@@ -1,5 +1,11 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkGarment.h
+ * @brief Vêtements procéduraux sur un squelette (cape, foulard, jupe, t-shirt, chemise, robe, pantalon, chapeau) :
+ *        mesures du corps, construction en panneaux de tissu cousus et épinglés aux os.
+ * @ingroup PhysicsModule
+ */
 // =============================================================================
 // NkGarment.h — VÊTEMENTS PROCÉDURAUX sur un squelette (2026-09-05).
 // Rodolf : « tu génères des vêtements : robe, jupe, pantalon, chemise, t-shirt,
@@ -44,6 +50,12 @@ namespace nkentseu {
 	namespace physics {
 
 		// Les mesures d'un corps au repos, dans le monde. Tout ce que les vêtements lisent.
+		/**
+		 * @brief Mesures d'un corps au repos, en repère monde : repère du corps (haut, droite, avant), positions des
+		 *        joints utiles, longueurs (taille, épaules, hanches, torse, jambe, bras) et rayons lus sur les capsules
+		 *        du mannequin. C'est tout ce que les vêtements lisent du corps.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkBodyMeasures {
 				bool valid = false;
 				// repère du corps : haut, droite (de l'épaule gauche vers la droite), avant (up x right)
@@ -67,9 +79,25 @@ namespace nkentseu {
 
 		// Lit les mesures. Faux si la carte ne suffit pas (Resolve faux) ; les rayons manquants
 		// sont estimés depuis la taille (dits dans `estimatedRadii`).
+		/**
+		 * @brief Lit les mesures d'un corps au repos. Les joints absents de la carte sont remplacés par des voisins ou
+		 *        des proportions de la taille ; un rayon que le mannequin ne donne pas est estimé comme une fraction de
+		 *        la taille.
+		 * @param mannequin Mannequin dont les capsules donnent les rayons.
+		 * @param map Carte humanoïde ; hanches, poitrine, bras et cuisses (gauches et droits) y sont obligatoires.
+		 * @param skel Squelette au repos (positions des joints en monde).
+		 * @param out Mesures écrites ; out.valid vaut true en cas de réussite.
+		 * @param estimatedRadii Si non nul, reçoit le nombre de rayons estimés depuis la taille.
+		 * @return false si un joint obligatoire manque à la carte ; true sinon.
+		 */
 		bool NkMeasureBody(const NkMannequin &mannequin, const NkHumanoidMap &map, const NkSkeletonBind &skel,
 						   NkBodyMeasures &out, uint32 *estimatedRadii = nullptr);
 
+		/**
+		 * @brief Sortes de vêtements simulés : cape, foulard, jupe, t-shirt, chemise, robe, pantalon (NK_GARMENT_COUNT
+		 *        en donne le nombre).
+		 * @ingroup PhysicsModule
+		 */
 		enum NkGarmentKind : uint8 {
 			NK_GARMENT_CAPE = 0,
 			NK_GARMENT_FOULARD,
@@ -80,8 +108,21 @@ namespace nkentseu {
 			NK_GARMENT_PANTALON,
 			NK_GARMENT_COUNT
 		};
+		/**
+		 * @brief Nom court d'une sorte de vêtement.
+		 * @param k Sorte de vêtement.
+		 * @return « cape », « foulard », « jupe », « tshirt », « chemise », « robe » ou « pantalon » ; « ? » hors
+		 *         bornes.
+		 */
 		const char *NkGarmentName(NkGarmentKind k) noexcept;
 		// "cape" / "jupe" / ... -> genre ; faux si inconnu
+		/**
+		 * @brief Retrouve la sorte de vêtement d'après son nom court (celui de NkGarmentName) ; « t-shirt » est aussi
+		 *        accepté.
+		 * @param name Nom à reconnaître (sensible à la casse).
+		 * @param out Reçoit la sorte trouvée ; inchangé sinon.
+		 * @return true si le nom est reconnu ; false sinon, ou si name est nul.
+		 */
 		bool NkGarmentFromName(const char *name, NkGarmentKind &out) noexcept;
 
 		// COMMENT CE VÊTEMENT VOIT LE CORPS. Mesuré le 2026-09-05 dans les deux sens, sur la même
@@ -91,21 +132,50 @@ namespace nkentseu {
 		// champ fin sur sa boîte (0,18 % contre 28,93 %) parce que ses particules touchent en
 		// permanence et que la normale exacte saute d'un triangle à l'autre là où le champ lisse.
 		// Ce n'est donc pas un réglage global : c'est une propriété DE LA PIÈCE.
+		/**
+		 * @brief Manière dont un vêtement voit le corps pour ses collisions : NK_AUTO (décidée sur le serrage mesuré au
+		 *        repos), NK_FIELD (champ de distance fin sur la boîte du vêtement), NK_EXACT (distance exacte au
+		 *        maillage, par particule). C'est une propriété de la pièce, pas un réglage global.
+		 * @ingroup PhysicsModule
+		 */
 		enum class NkGarmentCollision : uint8 {
 			NK_AUTO = 0,	// décidé sur le SERRAGE mesuré au repos (voir NkGarmentAutoCollision)
 			NK_FIELD = 1,	// champ de distance fin sur la boîte du vêtement
 			NK_EXACT = 2,	// distance exacte au maillage, par particule
 		};
+		/**
+		 * @brief Nom lisible d'une manière de collision.
+		 * @param c Manière de collision.
+		 * @return « champ fin », « distance exacte » ou « auto ».
+		 */
 		const char *NkGarmentCollisionName(NkGarmentCollision c) noexcept;
 		// Le défaut de chaque pièce, avant toute mesure : serré -> champ, lâche -> exact.
+		/**
+		 * @brief Manière de collision par défaut d'une sorte de vêtement, avant toute mesure.
+		 * @param k Sorte de vêtement.
+		 * @return NK_FIELD pour le foulard, NK_EXACT pour la cape, la jupe et la robe, NK_AUTO pour les autres.
+		 */
 		NkGarmentCollision NkGarmentDefaultCollision(NkGarmentKind k) noexcept;
 		// La règle d'`NK_AUTO`, à partir du SERRAGE (distance moyenne des particules libres au corps,
 		// en mètres, mesurée au repos par l'appelant qui a le corps) : sous le seuil, le vêtement
 		// touche en permanence et veut un champ ; au-dessus, il pend et veut la distance exacte.
 		// Seuil mesuré : foulard 0,006 m -> champ ; cape 0,05 m -> exact.
+		/**
+		 * @brief Règle de NK_AUTO : un vêtement serré (sous le seuil) touche sans cesse le corps et prend le champ ; un
+		 *        vêtement lâche pend et prend la distance exacte.
+		 * @param meanClearance Serrage : distance moyenne des particules libres au corps, en mètres, mesurée au repos
+		 *                      par l'appelant.
+		 * @param threshold Seuil, en mètres (0,02 par défaut).
+		 * @return NK_FIELD si meanClearance est sous le seuil ; NK_EXACT sinon.
+		 */
 		NkGarmentCollision NkGarmentAutoCollision(float32 meanClearance, float32 threshold = 0.02f) noexcept;
 
 
+		/**
+		 * @brief Réglages de construction d'un vêtement : espacement des particules, densité surfacique, aisance,
+		 *        épaisseur, frottement, amortissement, sous-pas et itérations du tissu, auto-collision.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkGarmentParams {
 				float32 spacing = 0.03f;	  // m entre particules
 				float32 areaDensity = 0.2f;	  // kg/m² (coton léger 0,15-0,25)
@@ -123,12 +193,22 @@ namespace nkentseu {
 		};
 
 		// Une épingle : la particule suit `bone` rigidement (offset dans le repère de l'os au repos).
+		/**
+		 * @brief Épingle d'un vêtement : la particule suit l'os rigidement, à la position local exprimée dans le repère
+		 *        de l'os au repos.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkGarmentPin {
 				uint32 particle = 0;
 				int32 bone = -1;
 				NkVec3f local;
 		};
 
+		/**
+		 * @brief Vêtement simulé : un NkCloth fait d'un ou plusieurs panneaux cousus, épinglé aux os, avec sa manière
+		 *        de collision, son nombre de coutures, de panneaux et sa masse.
+		 * @ingroup PhysicsModule
+		 */
 		class NkGarment {
 			public:
 				NkGarmentKind kind = NK_GARMENT_CAPE;
@@ -161,12 +241,41 @@ namespace nkentseu {
 				// quantile de 0,9 à 1,0 ne fait tomber le compte que de 142 à 136. Le rayon d'une
 				// capsule ne peut pas décrire une section qui n'est pas un disque : c'est le maillage
 				// qui tranche.
+				/**
+				 * @brief Construit le vêtement sur le corps au repos, l'ajuste hors du corps (le long du rayon d'un
+				 *        anneau, de la normale d'une nappe ; une manche contre son bras, une jambe contre sa jambe),
+				 *        puis l'épingle. Les capsules du mannequin au repos sont copiées dans cloth.colliders. Remplace
+				 *        tout vêtement construit avant.
+				 * @param k Sorte de vêtement.
+				 * @param body Mesures du corps ; elles doivent être valides.
+				 * @param map Carte humanoïde.
+				 * @param skel Squelette au repos.
+				 * @param params Réglages de construction.
+				 * @param mannequin Mannequin facultatif : avec lui, chaque panneau est poussé hors des capsules avant
+				 *                  que ses longueurs de repos soient prises.
+				 * @param bodyMesh Peau au repos facultative : le patron est aussi poussé hors du maillage, pas
+				 *                 seulement hors des capsules.
+				 * @return true si le vêtement a au moins une particule ; false si les mesures ne sont pas valides ou si
+				 *         la sorte est inconnue.
+				 */
 				bool Build(NkGarmentKind k, const NkBodyMeasures &body, const NkHumanoidMap &map,
 						   const NkSkeletonBind &skel, const NkGarmentParams &params,
 						   const NkMannequin *mannequin = nullptr, const NkMeshInsideTester *bodyMesh = nullptr);
 				// Chaque image, AVANT cloth.Step : les cibles des épingles depuis la pose courante.
+				/**
+				 * @brief Met à jour les cibles des épingles depuis la pose courante ; à appeler à chaque image, avant
+				 *        cloth.Step.
+				 * @param jointWorld Matrices monde des joints, pose courante.
+				 * @param jointCount Nombre de matrices ; une épingle dont l'os est hors bornes est ignorée.
+				 */
 				void UpdatePins(const math::NkMat4f *jointWorld, uint32 jointCount);
 				// Une fois, au repos : pose les épingles exactement (sans trajet).
+				/**
+				 * @brief Pose les épingles exactement sur leur cible (position et cible), sans trajet ; à appeler une
+				 *        fois, au repos.
+				 * @param jointWorld Matrices monde des joints.
+				 * @param jointCount Nombre de matrices ; une épingle dont l'os est hors bornes est ignorée.
+				 */
 				void SnapPins(const math::NkMat4f *jointWorld, uint32 jointCount);
 
 			private:
@@ -205,11 +314,30 @@ namespace nkentseu {
 		};
 
 		// Chapeau rigide : un cylindre attaché à la tête.
+		/**
+		 * @brief Chapeau rigide, sans simulation : un cylindre attaché à l'os de la tête.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkHat {
 				int32 bone = -1;
 				math::NkMat4f local = math::NkMat4f::Identity(); // repère du chapeau dans celui de la tête (repos)
 				float32 radius = 0.f, height = 0.f;
+				/**
+				 * @brief Place le chapeau : os de la tête (ou du cou à défaut), rayon de la tête plus 2 cm, hauteur 12
+				 *        cm, posé sur le sommet du crâne.
+				 * @param body Mesures du corps ; elles doivent être valides.
+				 * @param map Carte humanoïde (tête ou cou).
+				 * @param skel Squelette au repos.
+				 * @return false si les mesures ne sont pas valides ou si aucun os de tête ou de cou n'est trouvé ; true
+				 *         sinon.
+				 */
 				bool Build(const NkBodyMeasures &body, const NkHumanoidMap &map, const NkSkeletonBind &skel);
+				/**
+				 * @brief Matrice monde du chapeau dans la pose courante.
+				 * @param jointWorld Matrices monde des joints, pose courante.
+				 * @param jointCount Nombre de matrices.
+				 * @return La matrice monde du chapeau ; l'identité si son os est hors bornes.
+				 */
 				math::NkMat4f World(const math::NkMat4f *jointWorld, uint32 jointCount) const;
 		};
 

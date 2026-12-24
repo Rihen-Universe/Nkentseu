@@ -8,6 +8,11 @@
 //   M7 cut 1 : DISTANCE (longueur cible) + BALL (point-à-point, 3 DOF) = épaule/hanche.
 //   À venir  : REVOLUTE (pivot 1 DOF + limites), PRISMATIC, WELD, + moteurs/drives (M8).
 // =============================================================================
+/**
+ * @file NkJoint.h
+ * @brief Articulations entre deux corps rigides (distance, rotule, charnière, soudure), résolues par NkPhysicsWorld.
+ * @ingroup PhysicsModule
+ */
 #include "NKPhysics/NkPhysicsTypes.h"
 #include "NKMath/NkQuat.h"
 
@@ -16,9 +21,18 @@ namespace nkentseu {
 
 		using NkQuatf = nkentseu::math::NkQuatf;
 
+		/**
+		 * @brief Identifiant d'une articulation, rendu par les fonctions Create*Joint de NkPhysicsWorld ; 0
+		 *        (NK_INVALID_JOINT) veut dire « aucune » (création refusée).
+		 */
 		using NkJointId = uint32;
 		static constexpr NkJointId NK_INVALID_JOINT = 0u;
 
+		/**
+		 * @brief Sorte d'articulation. DISTANCE, BALL, REVOLUTE et WELD sont créées et résolues par NkPhysicsWorld ;
+		 *        PRISMATIC est déclarée, mais aucune fonction ne la crée ni ne la résout à ce jour.
+		 * @ingroup PhysicsModule
+		 */
 		enum class NkJointType : uint8 {
 			DISTANCE = 0, // garde 2 ancres à une distance cible (corde, entretoise)
 			BALL,		  // point-à-point : les 2 ancres coïncident (épaule, hanche)
@@ -29,6 +43,12 @@ namespace nkentseu {
 
 		// Articulation entre les corps `a` et `b` (tous deux réels ; pour un point fixe,
 		// utiliser un corps STATIC comme ancre). Ancres en repère LOCAL (relatif au COM).
+		/**
+		 * @brief Articulation entre les corps a et b : ancres et axes en repère local (relatifs au centre de masse),
+		 *        longueur cible (DISTANCE), orientation relative de référence (WELD, REVOLUTE), impulsions accumulées
+		 *        du solveur, et pour REVOLUTE un moteur proportionnel vers un angle et des bornes d'angle.
+		 * @ingroup PhysicsModule
+		 */
 		struct NkJoint {
 				NkJointType type = NkJointType::BALL;
 				NkBodyId a = NK_INVALID_BODY, b = NK_INVALID_BODY;

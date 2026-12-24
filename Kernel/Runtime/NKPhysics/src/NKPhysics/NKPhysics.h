@@ -11,6 +11,20 @@
 // Posé sur NKCollision (détection). Bibliothèque de simulation PURE (sans ECS) :
 // l'intégration gameplay (composants) se fait dans Noge. Voir ROADMAP.md.
 // =============================================================================
+/**
+ * @file NKPhysics.h
+ * @brief En-tête unique du module NKPhysics : inclut les en-têtes publics de la dynamique.
+ * @ingroup PhysicsModule
+ */
+
+/**
+ * @defgroup PhysicsModule Module NKPhysics
+ * @brief Dynamique pour le jeu et la simulation : corps rigides et articulations, ragdoll, tissu, corps skinné et
+ *        vêtements, particules 2D (corps mous, fluides), véhicule et surface de route.
+ * @ingroup FrameworkModules
+ * @note Bibliothèque sans ECS, posée sur NKCollision. NkVehicle.h, NkVehicleSpec.h, NkRoadSurface.h et
+ *       NkSpatialHash.h ne sont pas inclus ici : ils s'incluent à part.
+ */
 #include "NKPhysics/NkPhysicsTypes.h"
 #include "NKPhysics/NkPhysicsMaterial.h"
 #include "NKPhysics/NkRigidBody.h"
