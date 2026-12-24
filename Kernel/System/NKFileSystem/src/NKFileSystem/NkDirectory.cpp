@@ -41,9 +41,9 @@
 #include "NKFileSystem/NkFsLarge.h" // (22/10) chemins UTF-8 -> API larges (UTF-16)
 // (22/10) Un dossier du systeme (profil, Documents, AppData...) en UTF-8 : l'API ANSI rendait le nom dans la page de
 // code locale (« C:\Users\Élodie » devenait illisible pour le reste du moteur, qui parle UTF-8).
-static bool NkDossierSpecialUtf8(int csidl, char *out, int cap) {
+static bool NkSpecialFolderUtf8(int csidl, char *out, int cap) {
 	wchar_t w[MAX_PATH];
-	return SHGetFolderPathW(NULL, csidl, NULL, 0, w) == S_OK && nkentseu::NkFsVersUtf8(w, out, cap);
+	return SHGetFolderPathW(NULL, csidl, NULL, 0, w) == S_OK && nkentseu::NkFsToUtf8(w, out, cap);
 }
 // Alias pour compatibilité : mkdir/rmdir sur Windows
 #define mkdir(path, mode) _mkdir(path)
@@ -225,23 +225,23 @@ namespace nkentseu {
 	// code, et un dossier declare vide a tort est precisement le defaut a eviter.
 	NkDirectory::NkDirProbe NkDirectory::Probe(const char *path, bool directoriesOnly, bool skipHidden) {
 		if (!path || !*path) {
-			return NkDirProbe::Illisible;
+			return NkDirProbe::NK_DirProbe_Unreadable;
 		}
 
 #ifdef _WIN32
 		const NkString searchPathU8 = NkString(path) + "\\*";
 		wchar_t wsearch[2048];
 		if (MultiByteToWideChar(CP_UTF8, 0, searchPathU8.CStr(), -1, wsearch, 2048) <= 0) {
-			return NkDirProbe::Illisible;
+			return NkDirProbe::NK_DirProbe_Unreadable;
 		}
 		WIN32_FIND_DATAW findData;
 		HANDLE hFind = FindFirstFileW(wsearch, &findData);
 		if (hFind == INVALID_HANDLE_VALUE) {
 			// ⚠️ ACCES REFUSE N'EST PAS VIDE. C'est tout l'objet du troisieme etat.
-			return NkDirProbe::Illisible;
+			return NkDirProbe::NK_DirProbe_Unreadable;
 		}
 
-		NkDirProbe verdict = NkDirProbe::Vide;
+		NkDirProbe result = NkDirProbe::NK_DirProbe_Empty;
 		do {
 			if (findData.cFileName[0] == L'.' &&
 				(findData.cFileName[1] == L'\0' || (findData.cFileName[1] == L'.' && findData.cFileName[2] == L'\0'))) {
@@ -260,19 +260,19 @@ namespace nkentseu {
 			}
 			// LE PREMIER SUFFIT : on ferme et on rend. C'est la raison d'etre de cette
 			// fonction -- ne pas payer l'enumeration complete pour une reponse binaire.
-			verdict = NkDirProbe::Plein;
+			result = NkDirProbe::NK_DirProbe_NotEmpty;
 			break;
 		} while (FindNextFileW(hFind, &findData));
 
 		FindClose(hFind);
-		return verdict;
+		return result;
 #else
 		DIR *dir = opendir(path);
 		if (!dir) {
-			return NkDirProbe::Illisible;
+			return NkDirProbe::NK_DirProbe_Unreadable;
 		}
 
-		NkDirProbe verdict = NkDirProbe::Vide;
+		NkDirProbe result = NkDirProbe::NK_DirProbe_Empty;
 		struct dirent *entry = nullptr;
 		while ((entry = readdir(dir)) != nullptr) {
 			if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
@@ -300,12 +300,12 @@ namespace nkentseu {
 					continue;
 				}
 			}
-			verdict = NkDirProbe::Plein;
+			result = NkDirProbe::NK_DirProbe_NotEmpty;
 			break;
 		}
 
 		closedir(dir);
-		return verdict;
+		return result;
 #endif
 	}
 
@@ -461,17 +461,17 @@ namespace nkentseu {
 			if (NkFsPointOuPoints(findData.cFileName)) {
 				continue;
 			}
-			char nom[1024];
-			if (!NkFsVersUtf8(findData.cFileName, nom, static_cast<int>(sizeof(nom)))) {
+			char name[1024];
+			if (!NkFsToUtf8(findData.cFileName, name, static_cast<int>(sizeof(name)))) {
 				continue;
 			}
 
 			// Filtrer : ne garder que les fichiers (pas les répertoires)
 			if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
 				// Appliquer le pattern de filtrage
-				if (MatchesPattern(nom, pattern)) {
+				if (MatchesPattern(name, pattern)) {
 					// Construction du chemin complet normalisé
-					NkPath fullPath = NkPath(path) / nom;
+					NkPath fullPath = NkPath(path) / name;
 					results.PushBack(fullPath.ToString());
 				}
 			}
@@ -553,15 +553,15 @@ namespace nkentseu {
 			if (NkFsPointOuPoints(findData.cFileName)) {
 				continue;
 			}
-			char nom[1024];
-			if (!NkFsVersUtf8(findData.cFileName, nom, static_cast<int>(sizeof(nom)))) {
+			char name[1024];
+			if (!NkFsToUtf8(findData.cFileName, name, static_cast<int>(sizeof(name)))) {
 				continue;
 			}
 
 			// Filtrer : ne garder que les répertoires
 			if (findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-				if (MatchesPattern(nom, pattern)) {
-					NkPath fullPath = NkPath(path) / nom;
+				if (MatchesPattern(name, pattern)) {
+					NkPath fullPath = NkPath(path) / name;
 					results.PushBack(fullPath.ToString());
 				}
 			}
@@ -907,7 +907,7 @@ namespace nkentseu {
 #ifdef _WIN32
 		// Windows : tentative via SHGetFolderPathA (API shell)
 		char path[MAX_PATH * 3];
-		if (NkDossierSpecialUtf8(CSIDL_PROFILE, path, static_cast<int>(sizeof(path)))) {
+		if (NkSpecialFolderUtf8(CSIDL_PROFILE, path, static_cast<int>(sizeof(path)))) {
 			return NkPath(path);
 		}
 
@@ -950,14 +950,14 @@ NkPath NkDirectory::GetUserFolder(NkUserFolder which) {
 		default: break; // Downloads : pas de CSIDL, voir plus bas
 	}
 	char path[MAX_PATH * 3];
-	if (csidl >= 0 && NkDossierSpecialUtf8(csidl, path, static_cast<int>(sizeof(path))) && Exists(path))
+	if (csidl >= 0 && NkSpecialFolderUtf8(csidl, path, static_cast<int>(sizeof(path))) && Exists(path))
 		return NkPath(path);
 	if (which == NkUserFolder::Downloads) {
 		// ⚠️ Windows n'a pas de CSIDL pour « Telechargements » (il n'existe que sous
 		//    la forme d'un KNOWNFOLDERID, qui demanderait ole32 pour liberer le
 		//    resultat). On le cherche sous le profil : un dossier DEPLACE ne sera
 		//    donc pas trouve, et on rend vide plutot qu'un chemin faux.
-		if (NkDossierSpecialUtf8(CSIDL_PROFILE, path, static_cast<int>(sizeof(path)))) {
+		if (NkSpecialFolderUtf8(CSIDL_PROFILE, path, static_cast<int>(sizeof(path)))) {
 			const NkPath p = NkPath(path) / "Downloads";
 			if (Exists(p))
 				return p;
@@ -1005,7 +1005,7 @@ NkPath NkDirectory::GetAppDataDirectory() {
 #ifdef _WIN32
 		// Windows : CSIDL_APPDATA pointe vers %APPDATA% (Roaming)
 		char path[MAX_PATH * 3];
-		if (NkDossierSpecialUtf8(CSIDL_APPDATA, path, static_cast<int>(sizeof(path)))) {
+		if (NkSpecialFolderUtf8(CSIDL_APPDATA, path, static_cast<int>(sizeof(path)))) {
 			return NkPath(path);
 		}
 #else

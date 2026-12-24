@@ -338,9 +338,9 @@ namespace nkentseu {
 			//    -- il annonce « vide » ce qu'il n'a pas pu lire. L'appelant doit pouvoir
 			//    dire « je ne sais pas », sinon l'interface ment.
 			enum class NkDirProbe : nkentseu::uint8 {
-				Illisible = 0, ///< le dossier n'existe pas, ou son ouverture est refusee
-				Vide,		   ///< ouvert, parcouru, rien qui compte
-				Plein		   ///< au moins un element qui compte -- on s'est arrete la
+				NK_DirProbe_Unreadable = 0, ///< le dossier n'existe pas, ou son ouverture est refusee
+				NK_DirProbe_Empty,		   ///< ouvert, parcouru, rien qui compte
+				NK_DirProbe_NotEmpty		   ///< au moins un element qui compte -- on s'est arrete la
 			};
 
 			/// Le dossier contient-il AU MOINS UN element ? Arret au premier trouve.
@@ -351,7 +351,7 @@ namespace nkentseu {
 			///        divergeraient au premier changement de regle.
 			/// @param skipHidden Ignorer les entrees cachees / systeme et celles dont le nom
 			///        commence par un point -- c'est ce que le selecteur affiche.
-			/// @return `Illisible`, `Vide` ou `Plein`.
+			/// @return `NK_DirProbe_Unreadable`, `NK_DirProbe_Empty` ou `NK_DirProbe_NotEmpty`.
 			static NkDirProbe Probe(const char *path, bool directoriesOnly, bool skipHidden = true);
 
 		private:

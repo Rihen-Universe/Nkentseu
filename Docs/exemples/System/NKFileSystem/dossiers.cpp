@@ -56,9 +56,9 @@ int main() {
 	NkDirectory::NkDirProbe plein = NkDirectory::Probe(racine.CStr(), false);
 	NkDirectory::NkDirProbe vide = NkDirectory::Probe((racine / "images" / "petites").CStr(), true);
 	NkDirectory::NkDirProbe absent = NkDirectory::Probe((racine / "inconnu").CStr(), false);
-	NkPrintln("racine : plein = {}", plein == NkDirectory::NkDirProbe::Plein);
-	NkPrintln("petites, sans sous-dossier : vide = {}", vide == NkDirectory::NkDirProbe::Vide);
-	NkPrintln("inconnu : illisible = {}", absent == NkDirectory::NkDirProbe::Illisible);
+	NkPrintln("racine : plein = {}", plein == NkDirectory::NkDirProbe::NK_DirProbe_NotEmpty);
+	NkPrintln("petites, sans sous-dossier : vide = {}", vide == NkDirectory::NkDirProbe::NK_DirProbe_Empty);
+	NkPrintln("inconnu : illisible = {}", absent == NkDirectory::NkDirProbe::NK_DirProbe_Unreadable);
 	// [/extrait]
 
 	// [extrait:copier_deplacer]

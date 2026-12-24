@@ -40,33 +40,33 @@ TEST_CASE(NKFileSystemSmoke, FileAndDirectoryOps) {
 // LocateResource : le dossier courant d'abord (chemin ABSOLU rendu), puis en
 // remontant ; une ressource absente rend une chaine vide.
 TEST_CASE(NKFileSystemSmoke, LocateResource) {
-	const char *kMarque = "nk_fs_locate_marque.txt";
-	const NkString racine = NkPath::GetCurrentDirectory().ToString();
-	ASSERT_TRUE(NkFile::WriteAllText(kMarque, "ici"));
+	const char *kMarker = "nk_fs_locate_marque.txt";
+	const NkString root = NkPath::GetCurrentDirectory().ToString();
+	ASSERT_TRUE(NkFile::WriteAllText(kMarker, "ici"));
 
 	// 1. Dans le dossier courant : trouvee, et en chemin absolu.
-	const NkString ici = NkPath::LocateResource(kMarque);
-	ASSERT_FALSE(ici.Empty());
-	ASSERT_TRUE(NkPath(ici).IsAbsolute());
-	ASSERT_TRUE(NkFile::ReadAllText(ici.CStr()) == "ici");
+	const NkString here = NkPath::LocateResource(kMarker);
+	ASSERT_FALSE(here.Empty());
+	ASSERT_TRUE(NkPath(here).IsAbsolute());
+	ASSERT_TRUE(NkFile::ReadAllText(here.CStr()) == "ici");
 
 	// 2. Deux dossiers plus bas : trouvee en REMONTANT, au meme endroit.
 	ASSERT_TRUE(NkDirectory::CreateRecursive("nk_fs_locate/a/b"));
 	ASSERT_TRUE(NkDirectory::SetCurrentDirectory("nk_fs_locate/a/b"));
-	const NkString enHaut = NkPath::LocateResource(kMarque);
+	const NkString fromAbove = NkPath::LocateResource(kMarker);
 	// 3. Les variantes : la premiere absente, la seconde trouvee.
-	const NkString variante = NkPath::LocateResource({"nk_fs_locate_absente.txt", kMarque});
+	const NkString variant = NkPath::LocateResource({"nk_fs_locate_absente.txt", kMarker});
 	// 4. Absente partout : vide (sans avertissement au journal ici).
-	const NkString absente = NkPath::LocateResource("nk_fs_locate_absente_9f3.txt", false);
-	ASSERT_TRUE(NkDirectory::SetCurrentDirectory(racine.CStr()));
+	const NkString missing = NkPath::LocateResource("nk_fs_locate_absente_9f3.txt", false);
+	ASSERT_TRUE(NkDirectory::SetCurrentDirectory(root.CStr()));
 
 	// (Comparer le CONTENU, pas la chaine : la casse de « C: » peut differer
 	// entre le dossier courant et celui de l'executable.)
-	ASSERT_TRUE(NkPath(enHaut).IsAbsolute());
-	ASSERT_TRUE(NkFile::ReadAllText(enHaut.CStr()) == "ici");
-	ASSERT_TRUE(NkFile::ReadAllText(variante.CStr()) == "ici");
-	ASSERT_TRUE(absente.Empty());
+	ASSERT_TRUE(NkPath(fromAbove).IsAbsolute());
+	ASSERT_TRUE(NkFile::ReadAllText(fromAbove.CStr()) == "ici");
+	ASSERT_TRUE(NkFile::ReadAllText(variant.CStr()) == "ici");
+	ASSERT_TRUE(missing.Empty());
 
-	ASSERT_TRUE(NkFile::Delete(kMarque));
+	ASSERT_TRUE(NkFile::Delete(kMarker));
 	ASSERT_TRUE(NkDirectory::Delete("nk_fs_locate", true));
 }

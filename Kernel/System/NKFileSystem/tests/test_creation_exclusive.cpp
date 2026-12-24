@@ -23,95 +23,95 @@
 using namespace nkentseu;
 
 namespace {
-	NkString NkTceRacine() {
+	NkString NkTceRoot() {
 		return NkPath::GetTempDirectory().ToString() + "/nk_fs_creation_exclusive";
 	}
 
-	bool NkTceMemesOctets(const NkVector<nk_uint8> &lu, const char *attendu, usize n) {
-		if (lu.Size() != n)
+	bool NkTceSameBytes(const NkVector<nk_uint8> &actual, const char *expected, usize n) {
+		if (actual.Size() != n)
 			return false;
 		for (usize i = 0; i < n; ++i)
-			if (lu[i] != static_cast<nk_uint8>(attendu[i]))
+			if (actual[i] != static_cast<nk_uint8>(expected[i]))
 				return false;
 		return true;
 	}
 } // namespace
 
-TEST_CASE(NKFileSystemExclusif, NomLibreNomPrisParentAbsent) {
-	const NkString racine = NkTceRacine() + "/simple";
-	NkDirectory::Delete(racine.CStr(), true);
-	ASSERT_TRUE(NkDirectory::CreateRecursive(racine.CStr()));
+TEST_CASE(NKFileSystemExclusive, FreeNameTakenNameMissingParent) {
+	const NkString root = NkTceRoot() + "/simple";
+	NkDirectory::Delete(root.CStr(), true);
+	ASSERT_TRUE(NkDirectory::CreateRecursive(root.CStr()));
 
-	const NkString f = racine + "/verrou.txt";
-	const char contenu[] = "agent: a\nsigne: 1\n";
-	const usize n = sizeof(contenu) - 1;
+	const NkString f = root + "/verrou.txt";
+	const char content[] = "agent: a\nsigne: 1\n";
+	const usize n = sizeof(content) - 1;
 
 	// nom libre : créé, contenu exact (LF reste LF)
-	ASSERT_TRUE(NkFileCreateExclusive(f.CStr(), contenu, n) == NkCreateExclusiveResult::NK_CREATED);
-	ASSERT_TRUE(NkTceMemesOctets(NkFile::ReadAllBytes(f.CStr()), contenu, n));
+	ASSERT_TRUE(NkFileCreateExclusive(f.CStr(), content, n) == NkCreateExclusiveResult::NK_CREATED);
+	ASSERT_TRUE(NkTceSameBytes(NkFile::ReadAllBytes(f.CStr()), content, n));
 
 	// nom pris : refus, et le contenu ne bouge pas
-	const char autre[] = "agent: b\n";
-	ASSERT_TRUE(NkFileCreateExclusive(f.CStr(), autre, sizeof(autre) - 1) == NkCreateExclusiveResult::NK_ALREADY_EXISTS);
-	ASSERT_TRUE(NkTceMemesOctets(NkFile::ReadAllBytes(f.CStr()), contenu, n));
+	const char other[] = "agent: b\n";
+	ASSERT_TRUE(NkFileCreateExclusive(f.CStr(), other, sizeof(other) - 1) == NkCreateExclusiveResult::NK_ALREADY_EXISTS);
+	ASSERT_TRUE(NkTceSameBytes(NkFile::ReadAllBytes(f.CStr()), content, n));
 
 	// un DOSSIER de ce nom : le nom est pris
-	const NkString d = racine + "/dossier";
+	const NkString d = root + "/dossier";
 	ASSERT_TRUE(NkDirectory::Create(d.CStr()));
-	ASSERT_TRUE(NkFileCreateExclusive(d.CStr(), autre, sizeof(autre) - 1) == NkCreateExclusiveResult::NK_ALREADY_EXISTS);
+	ASSERT_TRUE(NkFileCreateExclusive(d.CStr(), other, sizeof(other) - 1) == NkCreateExclusiveResult::NK_ALREADY_EXISTS);
 
 	// dossier parent absent : échec, rien ne reste
-	const NkString g = racine + "/absent/verrou.txt";
-	ASSERT_TRUE(NkFileCreateExclusive(g.CStr(), autre, sizeof(autre) - 1) == NkCreateExclusiveResult::NK_FAILED);
+	const NkString g = root + "/absent/verrou.txt";
+	ASSERT_TRUE(NkFileCreateExclusive(g.CStr(), other, sizeof(other) - 1) == NkCreateExclusiveResult::NK_FAILED);
 	ASSERT_TRUE(!NkFile::Exists(g.CStr()));
 
 	// contenu vide : permis
-	const NkString h = racine + "/vide.txt";
+	const NkString h = root + "/vide.txt";
 	ASSERT_TRUE(NkFileCreateExclusive(h.CStr(), nullptr, 0) == NkCreateExclusiveResult::NK_CREATED);
 	ASSERT_TRUE(NkFile::GetFileSize(h.CStr()) == 0);
 
-	NkDirectory::Delete(racine.CStr(), true);
+	NkDirectory::Delete(root.CStr(), true);
 }
 
-TEST_CASE(NKFileSystemExclusif, QuatreFilsUnSeulGagnantParManche) {
-	const NkString racine = NkTceRacine() + "/course";
-	NkDirectory::Delete(racine.CStr(), true);
-	ASSERT_TRUE(NkDirectory::CreateRecursive(racine.CStr()));
+TEST_CASE(NKFileSystemExclusive, FourThreadsSingleWinnerPerRound) {
+	const NkString root = NkTceRoot() + "/course";
+	NkDirectory::Delete(root.CStr(), true);
+	ASSERT_TRUE(NkDirectory::CreateRecursive(root.CStr()));
 
-	const int kManches = 300;
-	const int kFils = 4;
-	int manchesFausses = 0;
-	int plusieursGagnants = 0;
-	for (int m = 0; m < kManches; ++m) {
-		const NkString nom = racine + NkString::Format("/manche_%03d.verrou", m);
-		NkAtomic<int> depart(0);
-		NkAtomic<int> prets(0);
-		NkAtomic<int> gagnants(0);
-		threading::NkThread fils[kFils];
-		for (int k = 0; k < kFils; ++k) {
-			fils[k] = threading::NkThread([&nom, &depart, &prets, &gagnants](void *) {
-				prets.FetchAdd(1);
-				while (depart.Load() == 0) {
+	const int kRounds = 300;
+	const int kThreads = 4;
+	int badRounds = 0;
+	int multipleWinners = 0;
+	for (int m = 0; m < kRounds; ++m) {
+		const NkString name = root + NkString::Format("/manche_%03d.verrou", m);
+		NkAtomic<int> start(0);
+		NkAtomic<int> ready(0);
+		NkAtomic<int> winners(0);
+		threading::NkThread threads[kThreads];
+		for (int k = 0; k < kThreads; ++k) {
+			threads[k] = threading::NkThread([&name, &start, &ready, &winners](void *) {
+				ready.FetchAdd(1);
+				while (start.Load() == 0) {
 				}
 				const char c[] = "pris\n";
-				if (NkFileCreateExclusive(nom.CStr(), c, sizeof(c) - 1) == NkCreateExclusiveResult::NK_CREATED)
-					gagnants.FetchAdd(1);
+				if (NkFileCreateExclusive(name.CStr(), c, sizeof(c) - 1) == NkCreateExclusiveResult::NK_CREATED)
+					winners.FetchAdd(1);
 			});
 		}
-		while (prets.Load() < kFils) {
+		while (ready.Load() < kThreads) {
 		}
-		depart.Store(1); // les quatre partent ensemble
-		for (int k = 0; k < kFils; ++k)
-			fils[k].Join();
-		const int g = gagnants.Load();
+		start.Store(1); // les quatre partent ensemble
+		for (int k = 0; k < kThreads; ++k)
+			threads[k].Join();
+		const int g = winners.Load();
 		if (g != 1)
-			++manchesFausses;
+			++badRounds;
 		if (g > 1)
-			++plusieursGagnants;
+			++multipleWinners;
 	}
 	// ASSERT_EQUAL rend les deux valeurs : le nombre de manches fausses se lit dans le journal du banc.
-	ASSERT_EQUAL(0, manchesFausses);
-	ASSERT_EQUAL(0, plusieursGagnants);
+	ASSERT_EQUAL(0, badRounds);
+	ASSERT_EQUAL(0, multipleWinners);
 
-	NkDirectory::Delete(racine.CStr(), true);
+	NkDirectory::Delete(root.CStr(), true);
 }

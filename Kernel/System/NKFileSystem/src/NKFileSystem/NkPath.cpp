@@ -486,7 +486,7 @@ namespace nkentseu {
 		{
 			wchar_t wbuffer[4096];
 			const DWORD n = GetCurrentDirectoryW(4096, wbuffer);
-			if (n > 0 && n < 4096 && NkFsVersUtf8(wbuffer, buffer, static_cast<int>(sizeof(buffer))))
+			if (n > 0 && n < 4096 && NkFsToUtf8(wbuffer, buffer, static_cast<int>(sizeof(buffer))))
 				return NkPath(buffer);
 		}
 #endif
@@ -514,7 +514,7 @@ namespace nkentseu {
 		wchar_t wbuffer[4096];
 		char buffer[4096 * 3];
 		const DWORD len = GetModuleFileNameW(nullptr, wbuffer, 4096);
-		if (len == 0 || len >= 4096 || !NkFsVersUtf8(wbuffer, buffer, static_cast<int>(sizeof(buffer))))
+		if (len == 0 || len >= 4096 || !NkFsToUtf8(wbuffer, buffer, static_cast<int>(sizeof(buffer))))
 			return GetCurrentDirectory();
 		return NkPath(NkPath(buffer).GetDirectory());
 #elif defined(__APPLE__)
@@ -542,7 +542,7 @@ namespace nkentseu {
 		char buffer[(MAX_PATH + 1) * 3];
 
 		const DWORD n = GetTempPathW(MAX_PATH + 1, wbuffer);
-		if (n > 0 && n <= MAX_PATH && NkFsVersUtf8(wbuffer, buffer, static_cast<int>(sizeof(buffer)))) {
+		if (n > 0 && n <= MAX_PATH && NkFsToUtf8(wbuffer, buffer, static_cast<int>(sizeof(buffer)))) {
 			// Succès : retour du chemin obtenu
 			return NkPath(buffer);
 		}
@@ -571,7 +571,7 @@ namespace nkentseu {
 	namespace {
 		// Un dossier, separateurs '/', sans barre finale — sauf la racine elle-meme
 		// (« / », « C:/ »), qui la garde.
-		NkString DossierNet(const NkString &d) {
+		NkString NormalizeFolder(const NkString &d) {
 			NkString s;
 			for (usize i = 0; i < d.Length(); ++i)
 				s += (d[i] == '\\') ? '/' : d[i];
@@ -580,40 +580,40 @@ namespace nkentseu {
 			return s;
 		}
 
-		NkString Joindre(const NkString &dossier, const char *relatif) {
-			NkString r = dossier;
+		NkString JoinFolder(const NkString &folder, const char *relative) {
+			NkString r = folder;
 			if (!r.Empty() && r[r.Length() - 1] != '/')
 				r += '/';
-			r += relatif;
+			r += relative;
 			return r;
 		}
 
-		bool Existe(const char *p) {
+		bool PathExists(const char *p) {
 			return p && *p && (NkFile::Exists(p) || NkDirectory::Exists(p));
 		}
 
 		// Ajoute un dossier a la liste, sans doublon.
-		void Ajouter(NkVector<NkString> &dossiers, const NkString &d) {
-			const NkString s = DossierNet(d);
+		void AddFolder(NkVector<NkString> &folders, const NkString &d) {
+			const NkString s = NormalizeFolder(d);
 			if (s.Empty())
 				return;
-			for (usize i = 0; i < dossiers.Size(); ++i)
-				if (dossiers[i] == s)
+			for (usize i = 0; i < folders.Size(); ++i)
+				if (folders[i] == s)
 					return;
-			dossiers.PushBack(s);
+			folders.PushBack(s);
 		}
 
 		// Ajoute les parents de `d` (8 niveaux au plus), du plus proche au plus loin.
 		// ⚠️ BORNE : une remontee sans fin s'arreterait a la racine du disque, ou
 		//    n'importe quel « Resources/ » pourrait repondre a notre place.
-		void AjouterParents(NkVector<NkString> &dossiers, const NkString &d) {
-			NkString courant = DossierNet(d);
+		void AddParentFolders(NkVector<NkString> &folders, const NkString &d) {
+			NkString current = NormalizeFolder(d);
 			for (int32 k = 0; k < 8; ++k) {
-				const NkString parent = DossierNet(NkPath(courant).GetDirectory());
-				if (parent.Empty() || parent.Length() >= courant.Length())
+				const NkString parent = NormalizeFolder(NkPath(current).GetDirectory());
+				if (parent.Empty() || parent.Length() >= current.Length())
 					break;
-				Ajouter(dossiers, parent);
-				courant = parent;
+				AddFolder(folders, parent);
+				current = parent;
 			}
 		}
 	} // namespace
@@ -623,64 +623,64 @@ namespace nkentseu {
 	}
 
 	NkString NkPath::LocateResource(std::initializer_list<const char *> variants, bool warnIfMissing) {
-		const NkString cwd = DossierNet(GetCurrentDirectory().ToString());
-		const NkString exe = DossierNet(GetExecutableDirectory().ToString());
+		const NkString cwd = NormalizeFolder(GetCurrentDirectory().ToString());
+		const NkString exe = NormalizeFolder(GetExecutableDirectory().ToString());
 
 		// 0. Un chemin ABSOLU n'a qu'un endroit ou etre.
 		// 1. Tel quel, donc relatif au dossier courant : c'est le comportement
 		//    d'avant. NkFile y ajoute, sur Android/HarmonyOS, le paquet lui-meme
 		//    (chemin relatif seulement) : on rend alors le chemin tel quel.
 		for (const char *v : variants) {
-			if (!v || !*v || !Existe(v))
+			if (!v || !*v || !PathExists(v))
 				continue;
 			if (NkPath(v).IsAbsolute())
-				return DossierNet(NkString(v));
-			const NkString abs = Joindre(cwd, v);
-			return Existe(abs.CStr()) ? abs : NkString(v);
+				return NormalizeFolder(NkString(v));
+			const NkString abs = JoinFolder(cwd, v);
+			return PathExists(abs.CStr()) ? abs : NkString(v);
 		}
 
 		// 2-4. Le dossier de l'exe, puis les parents de l'exe, puis ceux du
 		//      dossier courant (le dossier courant lui-meme vient d'etre essaye).
-		NkVector<NkString> dossiers;
-		Ajouter(dossiers, cwd);
-		Ajouter(dossiers, exe);
-		AjouterParents(dossiers, exe);
-		AjouterParents(dossiers, cwd);
-		for (usize i = cwd.Empty() ? 0 : 1; i < dossiers.Size(); ++i) {
+		NkVector<NkString> folders;
+		AddFolder(folders, cwd);
+		AddFolder(folders, exe);
+		AddParentFolders(folders, exe);
+		AddParentFolders(folders, cwd);
+		for (usize i = cwd.Empty() ? 0 : 1; i < folders.Size(); ++i) {
 			for (const char *v : variants) {
 				if (!v || !*v || NkPath(v).IsAbsolute())
 					continue;
-				const NkString c = Joindre(dossiers[i], v);
-				if (Existe(c.CStr()))
+				const NkString c = JoinFolder(folders[i], v);
+				if (PathExists(c.CStr()))
 					return c;
 			}
 		}
 
 		if (warnIfMissing) {
-			NkString quoi;
+			NkString wanted;
 			for (const char *v : variants) {
 				if (!v || !*v)
 					continue;
-				if (!quoi.Empty())
-					quoi += "' ou '";
-				quoi += v;
+				if (!wanted.Empty())
+					wanted += "' ou '";
+				wanted += v;
 			}
-			NkString ou;
-			for (usize i = 0; i < dossiers.Size(); ++i) {
-				ou += "\n      ";
-				ou += dossiers[i];
-				if (dossiers[i] == cwd && dossiers[i] == exe)
-					ou += "   (dossier courant ET de l'executable)";
-				else if (dossiers[i] == cwd)
-					ou += "   (dossier courant)";
-				else if (dossiers[i] == exe)
-					ou += "   (dossier de l'executable)";
+			NkString searched;
+			for (usize i = 0; i < folders.Size(); ++i) {
+				searched += "\n      ";
+				searched += folders[i];
+				if (folders[i] == cwd && folders[i] == exe)
+					searched += "   (dossier courant ET de l'executable)";
+				else if (folders[i] == cwd)
+					searched += "   (dossier courant)";
+				else if (folders[i] == exe)
+					searched += "   (dossier de l'executable)";
 			}
 			logger.Warnf("[NkPath] ressource INTROUVABLE : '%s'\n"
 						 "    cherchee, dans cet ordre, sous :%s\n"
 						 "    -> lancer depuis un dossier qui la contient, ou la deployer a cote "
 						 "de l'executable.\n",
-						 quoi.CStr(), ou.CStr());
+						 wanted.CStr(), searched.CStr());
 		}
 		return NkString();
 	}

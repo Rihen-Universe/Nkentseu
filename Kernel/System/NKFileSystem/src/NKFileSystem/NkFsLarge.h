@@ -21,13 +21,13 @@ namespace nkentseu {
 
 	/// La contre-epreuve (NK_FS_MUTATION=ansi), lue une fois.
 	inline bool NkFsMutationAnsi() {
-		static int etat = -1;
-		if (etat < 0) {
+		static int state = -1;
+		if (state < 0) {
 			char v[16] = {0};
 			const DWORD n = GetEnvironmentVariableA("NK_FS_MUTATION", v, static_cast<DWORD>(sizeof(v)));
-			etat = (n > 0 && n < sizeof(v) && v[0] == 'a' && v[1] == 'n' && v[2] == 's' && v[3] == 'i' && v[4] == 0) ? 1 : 0;
+			state = (n > 0 && n < sizeof(v) && v[0] == 'a' && v[1] == 'n' && v[2] == 's' && v[3] == 'i' && v[4] == 0) ? 1 : 0;
 		}
-		return etat == 1;
+		return state == 1;
 	}
 
 	/// Un chemin UTF-8 en UTF-16 (repli : la page de code locale, comme l'API « A »). `ok` faux seulement pour un
@@ -47,7 +47,7 @@ namespace nkentseu {
 	};
 
 	/// UTF-16 vers UTF-8 (un nom rendu par une API large). Faux si la place manque.
-	inline bool NkFsVersUtf8(const wchar_t *w, char *out, int cap) noexcept {
+	inline bool NkFsToUtf8(const wchar_t *w, char *out, int cap) noexcept {
 		if (!w || !out || cap <= 1)
 			return false;
 		return WideCharToMultiByte(CP_UTF8, 0, w, -1, out, cap, nullptr, nullptr) > 0;
