@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NkGpuProbe — vérifie que le compute GPU NKRHI tourne headless (matmul via NkMLContext)."""
 from Jenga import *
 from jengaconfig import *
