@@ -18,7 +18,12 @@
 namespace nkentseu {
 	namespace textures {
 
-		/// Un petit modele (moins de 5 milliards de parametres) : il se perd dans vingt outils, on lui en donne moins.
+		/**
+		 * @brief Dit si un modele est petit (moins de 5 milliards de parametres) : il se perd dans vingt outils, on lui en donne moins.
+		 * @param parametres La taille annoncee par le service, par exemple « 3.8B » ou « 500M ».
+		 * @return Vrai pour moins de 5 B, ou une taille en M ; faux si le service ne dit pas sa taille.
+		 * @ingroup NKTexture
+		 */
 		inline bool NkTexPetitModele(const NkString &parametres) {
 			float32 v = 0.f;
 			const usize n = parametres.Length();
@@ -28,30 +33,55 @@ namespace nkentseu {
 			return NkTexLireNombre(NkString(parametres.CStr(), n - 1).CStr(), v) && (u == 'M' || u == 'm' || v < 5.f);
 		}
 
+		/**
+		 * @brief L'assistant des textures branche sur un modele de NKConverse, sans jamais bloquer l'image.
+		 * @note L'envoi est hors du fil (NkEnvoiChatIA) : appelle Avancer a chaque image. Les outils partent en natif
+		 *       quand le modele sait, sinon decrits dans la consigne ; un refus des outils natifs repasse en texte.
+		 * @ingroup NKTexture
+		 */
 		class NkTexAgentFil {
 			public:
-				NkTexAgent agent;
-				converse::NkReglagesFournisseur reglages;
+				NkTexAgent agent; ///< l'assistant lui-meme (la boucle de messages et d'outils)
+				converse::NkReglagesFournisseur reglages; ///< le fournisseur et le modele choisis
 				NkString cle;		   ///< en memoire seulement
 				int32 outilsModele = -1; ///< ce que le service dit du modele : 1 il appelle des outils, 0 non, -1 inconnu
 				int32 fenetreMax = 16384; ///< la plus grande fenetre qu'on demande a Ollama : elle coute de la memoire
 
+				/**
+				 * @brief Branche l'assistant sur un atelier.
+				 * @param a L'atelier que l'assistant modifie ; il doit vivre plus longtemps que le fil.
+				 */
 				explicit NkTexAgentFil(NkTexAtelier &a) : agent(a) {
 				}
+				/**
+				 * @brief Dit si une demande est en cours.
+				 * @return Vrai tant que l'assistant n'est pas au repos.
+				 */
 				bool Occupe() const {
 					return agent.Etat() != NkTexAgentEtat::NK_REPOS;
 				}
+				/**
+				 * @brief Lance une demande ; une requete en cours est annulee.
+				 * @param phrase La demande, en langue naturelle.
+				 * @note Un autre modele que celui qui a refuse les outils natifs retente le natif.
+				 */
 				void Demander(const char *phrase) {
 					mEnvoi.Annuler();
 					if (mTexte && !(mModeleTexte == reglages.modele)) // un autre modele : il aura sa chance en natif
 						mTexte = false;
 					agent.Demander(phrase);
 				}
+				/**
+				 * @brief Arrete la demande en cours : la requete est coupee au paquet suivant, sans attendre.
+				 */
 				void Arreter() {
 					mEnvoi.Annuler(); // coupe la requete au paquet suivant, sans attendre
 					agent.Arreter();
 				}
-				/// A chaque image. Vrai : quelque chose s'est passe (une reponse, une etape, la fin).
+				/**
+				 * @brief Fait avancer la demande ; a appeler a chaque image, ne bloque jamais.
+				 * @return Vrai si quelque chose s'est passe (une reponse, une etape, la fin).
+				 */
 				bool Avancer() {
 					if (!Occupe())
 						return false;
@@ -88,20 +118,29 @@ namespace nkentseu {
 					agent.Recevoir(r.texte, appels);
 					return true;
 				}
-				/// Ce que le modele est en train d'ecrire, sans ses blocs d'outils.
+				/**
+				 * @brief Ce que le modele est en train d'ecrire, sans ses blocs d'outils.
+				 * @return Le texte recu jusqu'ici ; vide si rien n'est en cours.
+				 */
 				NkString TexteEnCours() {
 					return mEnvoi.EnCours() ? converse::NkIaTexteSansOutils(mEnvoi.TexteEnCours()) : NkString();
 				}
-				/// Les outils partent-ils par l'interface du service (vrai), ou dans la consigne ?
+				/**
+				 * @brief Dit comment partent les outils.
+				 * @return Vrai : par l'interface du service ; faux : decrits dans la consigne.
+				 */
 				bool Natifs() const {
 					return mNatifs;
 				}
 
 				converse::NkDiagIA diagnostic = converse::NkDiagIA::NK_OK; ///< pourquoi la derniere demande a echoue
-				uint64 jetonsEntree = 0, jetonsSortie = 0;
+				uint64 jetonsEntree = 0, jetonsSortie = 0; ///< les jetons comptes par le service, cumules
 				float64 secondes = 0.0; ///< passees a attendre le modele
 
-				/// La requete telle qu'elle partira : le banc la lit.
+				/**
+				 * @brief Construit la requete telle qu'elle partira (le banc la lit).
+				 * @param q Recoit la requete : outils (reduits pour un petit modele), messages, images.
+				 */
 				void Requete(converse::NkRequeteIA &q) {
 					mNatifs = !mTexte && converse::NkIaOutilsNatifs(reglages, outilsModele);
 					q = converse::NkRequeteIA();
