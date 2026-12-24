@@ -59,7 +59,8 @@ def run(tool, root, check):
     @return Tuple (code de sortie, sortie).
     """
     command = [sys.executable, tool, root, "--path", "mod"] + (["--check"] if check else [])
-    done = subprocess.run(command, capture_output=True)
+    # (24/12) La sortie de l'outil est lue en UTF-8 : il doit l'écrire ainsi, quelle que soit la console.
+    done = subprocess.run(command, capture_output=True, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
     return done.returncode, done.stdout.decode("utf-8", "replace")
 
 

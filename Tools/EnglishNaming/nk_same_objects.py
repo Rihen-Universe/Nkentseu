@@ -23,9 +23,13 @@ des données et les octets du code qui les visent : l'unité est dite « différ
 que seul le texte d'un message a changé (vu sur NKPlatform/tests/test_env.cpp le 24/12).
 Le banc de l'unité tranche alors : il doit donner les mêmes résultats avant et après.
 
-Seuls les fichiers sources C et C++ sont échangés le temps de compiler la référence ;
-leurs copies de travail sont gardées dans un dossier temporaire tant que la remise en
-place n'est pas vérifiée (en cas d'échec, le banc dit où elles sont et ne l'efface pas).
+(24/12, décision du coordinateur) L'arbre n'est JAMAIS écrit. La référence se compile à
+travers une surcouche de fichiers de clang (`-ivfsoverlay`) : chaque source modifiée y est
+lue dans sa version de référence, copiée dans un dossier temporaire, sous le même nom
+(`use-external-names: false`, donc __FILE__ et les inclusions relatives ne bougent pas).
+Avant, les sources de l'arbre étaient remplacées le temps de compiler puis remises : une
+édition faite pendant ce temps se perdait, et un fichier verrouillé un instant restait dans
+sa version de référence (deux agents l'ont vu). Banc : banc_nk_same_objects.py.
 
 Usage :
     python nk_same_objects.py <racine_arbre> <dossier> [<dossier> ...]
@@ -36,6 +40,7 @@ Code de sortie : 0 si tous les objets sont identiques, 1 sinon.
 """
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -89,6 +94,37 @@ def changed_files(root, ref):
     return [line for line in result.stdout.splitlines() if line.strip()]
 
 
+def write_overlay(root, ref, changed, overlay_dir):
+    """
+    @brief Écrit la surcouche de clang qui montre les sources modifiées dans leur version de référence.
+
+    Chaque fichier est copié sous `overlay_dir/<chemin relatif>` (vide s'il n'existe pas dans la
+    référence, comme un fichier ajouté depuis) ; l'arbre lui-même n'est jamais écrit.
+
+    @param root        Racine du dépôt.
+    @param ref         Commit de référence.
+    @param changed     Chemins relatifs des sources modifiées.
+    @param overlay_dir Dossier temporaire de la surcouche.
+    @return Chemin du fichier de surcouche (JSON, que clang lit comme du YAML).
+    """
+    root_slash = root.replace("\\", "/")
+    entries = []
+    for relative in changed:
+        content = subprocess.run(["git", "-C", root, "show", f"{ref}:{relative}"],
+                                 capture_output=True, check=False).stdout
+        copy = os.path.join(overlay_dir, "ref", relative)
+        os.makedirs(os.path.dirname(copy), exist_ok=True)
+        with open(copy, "wb") as handle:
+            handle.write(content)
+        entries.append({"type": "file", "name": root_slash + "/" + relative,
+                        "external-contents": copy.replace("\\", "/")})
+    path = os.path.join(overlay_dir, "surcouche.yaml")
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump({"version": 0, "case-sensitive": "false", "use-external-names": False, "roots": entries},
+                  handle)
+    return path
+
+
 def compile_objects(jobs, output_dir, tag, workers):
     """
     @brief Compile chaque unité en objet, sans informations de débogage.
@@ -103,11 +139,12 @@ def compile_objects(jobs, output_dir, tag, workers):
         # renommée, pour la référence) ; le résultat reste rangé sous le chemin de l'unité.
         path, arguments, directory = job[:3]
         source = job[3] if len(job) > 3 else path
+        extra = list(job[4]) if len(job) > 4 else []
         # -g et ses variantes retirées : les numéros de ligne ne doivent pas compter.
         cleaned = [a for a in arguments if not a.startswith("-g")]
         name = path.replace(":", "").replace("\\", "_").replace("/", "_") + "." + tag + ".o"
         output = os.path.join(output_dir, name)
-        result = subprocess.run(["clang", "-c", "-g0"] + cleaned + [source, "-o", output],
+        result = subprocess.run(["clang", "-c", "-g0"] + cleaned + extra + [source, "-o", output],
                                 capture_output=True, text=True, cwd=directory,
                                 encoding="utf-8", errors="replace")
         if result.returncode != 0:
@@ -187,50 +224,26 @@ def main():
         return 0
 
     output_dir = tempfile.mkdtemp(prefix="nk_same_objects_")
-    backup_dir = tempfile.mkdtemp(prefix="nk_same_objects_backup_")
-    keep_backup = False
+    overlay_dir = tempfile.mkdtemp(prefix="nk_same_objects_ref_")
     try:
         # 1. La version de travail.
         work = compile_objects(jobs, output_dir, "work", options.jobs)
 
-        # 2. Les copies de travail sont mises à l'abri AVANT toute écriture.
-        saved_files = {}
-        absent_files = []
-        for relative in changed:
-            source = os.path.join(root, relative)
-            if os.path.exists(source):
-                saved = os.path.join(backup_dir, relative.replace("/", "_"))
-                if not _copy_with_retry(source, saved):
-                    print("ARRÊT : copie de sauvegarde impossible : " + relative)
-                    return 2
-                saved_files[relative] = saved
-            else:
-                absent_files.append(relative)
-
-        # 3. La version de référence : les fichiers modifiés sont remplacés le temps de compiler.
-        try:
-            for relative in changed:
-                content = subprocess.run(["git", "-C", root, "show", f"{options.ref}:{relative}"],
-                                         capture_output=True, check=False).stdout
-                with open(os.path.join(root, relative), "wb") as handle:
-                    handle.write(content)
-            reference = compile_objects(reference_jobs, output_dir, "ref", options.jobs)
-        finally:
-            # 4. Les fichiers de travail reviennent, quoi qu'il arrive, et c'est vérifié.
-            not_restored = []
-            for relative, saved in saved_files.items():
-                if not _copy_with_retry(saved, os.path.join(root, relative)):
-                    not_restored.append(relative)
-            for relative in absent_files:
-                try:
-                    os.remove(os.path.join(root, relative))
-                except OSError:
-                    not_restored.append(relative)
-            if not_restored:
-                keep_backup = True
-                print("ATTENTION : fichiers NON remis en place (copies gardées dans " + backup_dir + ") :")
-                for relative in not_restored:
-                    print("    " + relative)
+        # 2. La version de référence, à travers la surcouche : l'arbre n'est jamais écrit. Une unité
+        #    renommée dont l'ancien nom n'existe plus sur le disque se compile depuis sa copie, ses
+        #    inclusions entre guillemets cherchées aussi dans son ancien dossier, __FILE__ ramené à l'arbre.
+        overlay = write_overlay(root, options.ref, changed, overlay_dir)
+        overlay_root = os.path.join(overlay_dir, "ref").replace("\\", "/")
+        overlaid = []
+        for path, arguments, directory, source in reference_jobs:
+            extra = ["-ivfsoverlay", overlay]
+            if not os.path.exists(source):
+                relative = os.path.relpath(source, root).replace("\\", "/")
+                extra += ["-iquote", os.path.dirname(source),
+                          "-fmacro-prefix-map=" + overlay_root + "=" + root.replace("\\", "/")]
+                source = os.path.join(overlay_root, relative)
+            overlaid.append((path, arguments, directory, source, extra))
+        reference = compile_objects(overlaid, output_dir, "ref", options.jobs)
 
         identical = 0
         same_but_names = 0
@@ -266,13 +279,10 @@ def main():
         names_note = f", {same_but_names} identiques au nom près" if translate is not None else ""
         print(f"{len(jobs)} unités : {identical} identiques{names_note}, {len(different)} différentes, "
               f"{len(failed)} en échec (référence {options.ref}, {len(changed)} source(s) modifiée(s))")
-        if keep_backup:
-            return 2
         return 0 if not different and not failed else 1
     finally:
         shutil.rmtree(output_dir, ignore_errors=True)
-        if not keep_backup:
-            shutil.rmtree(backup_dir, ignore_errors=True)
+        shutil.rmtree(overlay_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":
