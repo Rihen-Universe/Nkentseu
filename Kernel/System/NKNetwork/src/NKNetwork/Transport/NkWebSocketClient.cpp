@@ -81,6 +81,7 @@ namespace nkentseu {
 		bool NkWebSocketClient::Connect(const NkAddress &serveur, const NkWebSocketClientOptions &options) {
 			Couper();
 			mErreur.Clear();
+			mTlsCertificatRefuse = false; // (nkora-enligne-17)
 			mEvenements.Clear();
 			mPremier = 0u;
 			mProtocole.Clear();
@@ -158,14 +159,30 @@ namespace nkentseu {
 			mMaintenant = maintenantMs > mMaintenant ? maintenantMs : mMaintenant;
 			if (mEtat == Etat::NK_WebSocketClientState_Connecting) {
 				NkNetResult r = NkNetResult::NK_NET_OK;
-				if (mPrise.ConnectionSettled(r)) {
+				// (nkora-enligne-17) Avant le 23/12 : `if (mPrise.ConnectionSettled(r))` seul ; la poignée de main TLS, par étapes,
+				// occupe maintenant plusieurs Poll après la connexion TCP.
+				if (!mTlsEnCours && mPrise.ConnectionSettled(r)) {
 					if (r != NkNetResult::NK_NET_OK) {
 						Finir(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal),
 							  r == NkNetResult::NK_NET_CONNECTION_REFUSED ? "aucun serveur n'écoute à cette adresse" : "le serveur est injoignable");
 						return;
 					}
-					mEtat = Etat::NK_WebSocketClientState_Opening;
-					DemanderOuverture();
+					if (mOptions.tls) {
+						mTlsEnCours = true;
+					} else {
+						mEtat = Etat::NK_WebSocketClientState_Opening;
+						DemanderOuverture();
+					}
+				}
+				if (mTlsEnCours) {
+					// (nkora-enligne-16) wss:// : le TLS d'abord ; un refus finit ici (l'événement Closed le nomme).
+					if (!OuvrirTls()) {
+						return;
+					}
+					if (!mTlsEnCours) {
+						mEtat = Etat::NK_WebSocketClientState_Opening;
+						DemanderOuverture();
+					}
 				}
 			}
 			Vider();
@@ -173,12 +190,66 @@ namespace nkentseu {
 			Delais();
 		}
 
+		// ── wss:// (nkora-enligne-16, 23/12/2026) ──
+
+		bool NkWebSocketClient::OuvrirTls() {
+			// La prise BLOQUANTE (Schannel et le moteur mbed-TLS l'attendent ainsi) ; elle n'est lue que prête (Select à 0 ms).
+			// (nkora-enligne-17) Un pas par Poll : faux = fini (l'événement Closed dit pourquoi) ; vrai = continuer, et mTlsEnCours
+			// devient faux quand la poignée de main est faite. Le temps total est borné par openingMs (Delais).
+			if (!mTls.IsOpen() && mPrise.SetNonBlocking(false) != NkNetResult::NK_NET_OK) {
+				Finir(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal), "TLS : la prise ne passe pas en mode bloquant");
+				return false;
+			}
+			const NkString nom = mOptions.host.Empty() ? mServeur.HostString() : mOptions.host;
+			const NkVector<uint8> &epingle = mOptions.tlsPinnedDer;
+			bool fini = false;
+			NkNetResult r = NkNetResult::NK_NET_OK;
+			if (mOptions.tlsMutationOneShot) {
+				// La conduite d'avant le 23/12 (contre-épreuve des bancs) : d'un seul tenant, dans le temps qui reste à l'ouverture.
+				// Contre un relais local : quelques millisecondes ; par Internet : quelques allers-retours, l'image du jeu arrêtée.
+				const uint64 passe = mMaintenant - mDepuis;
+				const uint32 reste = passe >= mOptions.openingMs ? 1u : static_cast<uint32>(mOptions.openingMs - passe);
+				r = mTls.Handshake(mPrise, nom.CStr(), epingle.Empty() ? nullptr : epingle.Data(), epingle.Size(), reste);
+				fini = r == NkNetResult::NK_NET_OK;
+			} else {
+				r = mTls.HandshakeStep(mPrise, nom.CStr(), epingle.Empty() ? nullptr : epingle.Data(), epingle.Size(), fini);
+			}
+			if (r != NkNetResult::NK_NET_OK) {
+				mTlsEnCours = false;
+				mTlsCertificatRefuse = mTls.CertificateRejected();
+				Finir(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal), mTls.LastError());
+				return false;
+			}
+			mTlsEnCours = !fini;
+			return true;
+		}
+
+		NkNetResult NkWebSocketClient::Recevoir(uint8 *octets, uint32 taille, uint32 &lus) {
+			if (!mOptions.tls) {
+				return mPrise.Recv(octets, taille, lus);
+			}
+			lus = 0u;
+			if (!mTls.IsOpen()) {
+				return NkNetResult::NK_NET_NOT_CONNECTED;
+			}
+			// La prise est bloquante : on ne la lit que si elle a quelque chose (ou si le TLS garde déjà des octets).
+			if (!mTls.Pending()) {
+				NkSocket *prises[1] = {&mPrise};
+				NkVector<uint32> pretes;
+				if (NkSocket::Select(NkSpan<NkSocket *>(prises, 1), 0u, pretes) != NkNetResult::NK_NET_OK || pretes.Empty()) {
+					return NkNetResult::NK_NET_OK;
+				}
+			}
+			return mTls.Recv(octets, taille, lus);
+		}
+
 		void NkWebSocketClient::Lire() {
 			uint32 reste = kLectureParTour;
 			const auto lisible = [this]() { return mEtat != Etat::NK_WebSocketClientState_Closed && mEtat != Etat::NK_WebSocketClientState_Connecting; };
 			while (reste > 0u && lisible() && mEvenements.Size() - mPremier < kEvenementsMax) {
 				uint32 lus = 0u;
-				const NkNetResult r = mPrise.Recv(mTampon.Data(), reste < kTampon ? reste : kTampon, lus);
+				// (nkora-enligne-16) avant : mPrise.Recv(...) ; Recevoir passe par le TLS en wss://, sinon c'est le même appel.
+				const NkNetResult r = Recevoir(mTampon.Data(), reste < kTampon ? reste : kTampon, lus);
 				if (r != NkNetResult::NK_NET_OK) {
 					const bool ouverture = mEtat == Etat::NK_WebSocketClientState_Opening;
 					Finir(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal),
@@ -355,6 +426,16 @@ namespace nkentseu {
 		}
 
 		void NkWebSocketClient::Vider() {
+			// (nkora-enligne-16) wss:// : la prise est bloquante, le TLS chiffre et envoie TOUT ; rien ne reste en file.
+			if (mOptions.tls && mTls.IsOpen() && mEtat != Etat::NK_WebSocketClientState_Closed) {
+				if (mEnvoyes < mSortie.Size()) {
+					// Un échec n'est pas jugé ici, comme ci-dessous : le serveur est peut-être parti ; Lire() conclura.
+					(void)mTls.Send(mSortie.Data() + mEnvoyes, static_cast<uint32>(mSortie.Size() - mEnvoyes));
+				}
+				mSortie.Clear();
+				mEnvoyes = 0u;
+				return;
+			}
 			while (mEtat != Etat::NK_WebSocketClientState_Closed && mEtat != Etat::NK_WebSocketClientState_Connecting && mEnvoyes < mSortie.Size()) {
 				const usize reste = mSortie.Size() - mEnvoyes;
 				uint32 partis = 0u;
@@ -432,6 +513,10 @@ namespace nkentseu {
 		}
 
 		void NkWebSocketClient::Couper() {
+			mTls.Close(); // (nkora-enligne-16) wss:// : le close_notify d'abord, la prise ensuite ; sans TLS, rien
+			// (nkora-enligne-18) Une poignée de main coupée en route (délai, Close) ne doit pas survivre : sinon la connexion
+			// suivante sauterait l'attente de la connexion TCP et commencerait le TLS sur une prise pas encore connectée.
+			mTlsEnCours = false;
 			mPrise.Close();
 			mSortie.Clear();
 			mEnvoyes = 0u;

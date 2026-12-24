@@ -7,6 +7,10 @@
 // Decision de Rodolf (23/10) : « oui » a Schannel, le TLS de WINDOWS -- aucune bibliotheque ajoutee, mbed-TLS
 // (Externals/Libs/NKMbedTLS, l'option de NkHTTPClient) n'est pas touche. Hors Windows, IsSupported() est faux et
 // Handshake() le dit (NK_NET_PLATFORM_UNSUPPORTED) : rien n'est promis.
+// (23/12/2026, nkora-enligne-16) SECOND MOTEUR, mbed-TLS, HORS Windows (Linux, Android ; le wss de NKORA) : quand
+// NKNetwork est construit avec NK_ENABLE_TLS=1 (il lie alors NKMbedTLS, licence Apache-2.0 retenue). Memes promesses
+// que Schannel : certificat verifie (autorites du systeme et nom d'hote), ou l'epingle ; TLS 1.2 et 1.3. Sans
+// NK_ENABLE_TLS, hors Windows, rien ne change (IsSupported() faux). Windows garde Schannel et sa disposition a l'octet.
 //
 //   NkSocket s;  s.Create(...); s.Connect(adresse);          // le TCP d'abord
 //   NkTlsClient tls;
@@ -20,6 +24,7 @@
 // jamais toucher au magasin de confiance de la machine.
 // TLS 1.2 (Facebook, YouTube et Twitch le servent ; TLS 1.3 viendra avec SCH_CREDENTIALS).
 // =============================================================================
+#include "NKPlatform/NkPlatformDetect.h" // (nkora-enligne-16) NKENTSEU_PLATFORM_WINDOWS : le membre du moteur mbed-TLS
 #include "NKNetwork/NkNetworkApi.h"
 #include "NKNetwork/Core/NkNetDefines.h"
 #include "NKNetwork/Transport/NkSocket.h"
@@ -45,6 +50,15 @@ namespace nkentseu {
 				[[nodiscard]] NkNetResult Handshake(NkSocket &socket, const char *host,
 													const uint8 *pinnedDer = nullptr, usize pinnedSize = 0,
 													uint32 timeoutMs = 10000) noexcept;
+
+				/// (nkora-enligne-17, 23/12/2026) LA MEME POIGNEE DE MAIN, PAR ETAPES (le jeu : son image ne s'arrete pas
+				/// pendant la connexion). Chaque appel avance avec les octets DEJA arrives (Select a 0 ms) et rend la main :
+				/// NK_NET_OK et `done` faux : rappeler plus tard (le meme socket, les memes host et epingle) ; NK_NET_OK et
+				/// `done` vrai : ouverte ; autre chose : refus (LastError, CertificateRejected). Le premier appel commence ;
+				/// le temps total est borne par l'appelant (NkWebSocketClient : openingMs). Seuls les calculs du TLS et
+				/// l'envoi de ses petits messages (socket bloquante, quelques centaines d'octets) prennent du temps.
+				[[nodiscard]] NkNetResult HandshakeStep(NkSocket &socket, const char *host, const uint8 *pinnedDer,
+														usize pinnedSize, bool &done) noexcept;
 
 				/// Chiffre et envoie TOUT `size` octets.
 				[[nodiscard]] NkNetResult Send(const void *data, uint32 size) noexcept;
@@ -94,7 +108,18 @@ namespace nkentseu {
 				uint64 mCtx[2] = {0, 0};
 				bool mCredOk = false, mCtxOk = false;
 				uint32 mHeader = 0, mTrailer = 0, mMaxMessage = 0;
+#if !defined(NKENTSEU_PLATFORM_WINDOWS)
+				// (nkora-enligne-16, 23/12/2026) L'etat du moteur mbed-TLS (contexte, configuration, alea, autorites),
+				// opaque ici, decrit dans le .cpp ; nul hors poignee de main. Hors Windows SEULEMENT : sous Windows la
+				// disposition de la classe ne change pas.
+				void *mMbed = nullptr;
+#endif
 				bool Fail(const char *what, int32 status, bool cert) noexcept;
+				// (nkora-enligne-17) Les deux moities de la poignee de main, partagees par Handshake (d'un seul tenant,
+				// attente `attenteMs` a chaque lecture) et HandshakeStep (par etapes, aucune attente) : un seul code.
+				NkNetResult Commencer(NkSocket &socket, const char *host, bool epingle) noexcept;
+				NkNetResult Avancer(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
+									uint32 attenteMs, bool etapes, bool &fini) noexcept;
 		};
 
 	} // namespace net
