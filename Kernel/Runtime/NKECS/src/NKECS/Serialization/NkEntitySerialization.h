@@ -1,3 +1,9 @@
+/**
+ * @file NkEntitySerialization.h
+ * @brief La sérialisation des entités et du monde dans une archive, références d'entités comprises (écrites en
+ *        identifiants locaux au fichier, recousues au chargement).
+ * @ingroup ECSReflection
+ */
 // =============================================================================
 // FICHIER: NKECS/Serialization/NkEntitySerialization.h
 // MODULE : NKECS (Runtime)
@@ -39,7 +45,7 @@
 //
 //   Zero-STL : NkArchive / NkString / NKMemory uniquement.
 //
-//   Auteur : Rihen — 2026-06-25 — Proprietary, free to use and modify.
+//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — 2026-06-25 — Proprietary, free to use and modify.
 // =============================================================================
 
 #pragma once
@@ -78,6 +84,7 @@ namespace nkentseu {
 			/**
 			 * @brief Retrouve le ComponentId d'un composant à partir de son nom
 			 *        (tel que stocké dans ComponentMeta.name, posé par NK_COMPONENT).
+			 * @param name Nom cherché (nul : introuvable).
 			 * @return Le ComponentId, ou kInvalidComponentId si introuvable.
 			 *
 			 * @note Recherche linéaire sur les types enregistrés (registre global).
@@ -102,6 +109,9 @@ namespace nkentseu {
 			/**
 			 * @brief Pointeur brut (void*) vers l'instance du composant `cid` porté
 			 *        par l'entité `id` dans le monde `world`.
+			 * @param world Monde de l'entité.
+			 * @param id    Entité.
+			 * @param cid   Numéro du composant.
 			 * @return Adresse de l'instance, ou nullptr si l'entité ne porte pas ce
 			 *         composant (ou si c'est un tag de taille nulle).
 			 */
@@ -136,6 +146,11 @@ namespace nkentseu {
 			 *       transition d'archétype (Graph().AddComponent / GetOrCreate),
 			 *       migration des composants communs (MigrateFrom), puis le nouveau
 			 *       composant est PushDefault par MigrateFrom (construction par défaut).
+			 * @param world Monde de l'entité.
+			 * @param id    Entité vivante.
+			 * @param cid   Numéro du composant à ajouter.
+			 * @return Adresse de l'instance (neuve ou existante) ; nullptr si `cid` est invalide ou sans
+			 *         métadonnées, si l'entité est morte, ou pour un tag de taille nulle.
 			 */
 			NKECS_INLINE void *AddComponentByIdRaw(NkWorld &world, NkEntityId id, NkComponentId cid) noexcept {
 				if (cid == kInvalidComponentId) {
@@ -209,6 +224,9 @@ namespace nkentseu {
 			 * instance dans un SOUS-ARCHIVE nommé par le nom du composant, puis on
 			 * attache ce sous-archive à `ar` sous cette clé.
 			 *
+			 * @param world Monde de l'entité.
+			 * @param id    Entité à écrire.
+			 * @param ar    Archive qui reçoit une clé par composant réfléchi.
 			 * @return true si l'entité est vivante et a été parcourue, false sinon.
 			 *         Les composants sans réflexion sont silencieusement sautés.
 			 */
@@ -267,6 +285,9 @@ namespace nkentseu {
 			 * @note Pré-requis : les TYPES des composants présents dans l'archive
 			 *       doivent avoir été enregistrés (NkRegisterComponentReflection<T>())
 			 *       AVANT l'appel, sinon FindComponentIdByName échoue (type inconnu).
+			 * @param world Monde de l'entité.
+			 * @param id    Entité vivante qui reçoit les composants.
+			 * @param ar    Archive de l'entité (un sous-objet par composant).
 			 */
 			NKECS_INLINE nk_bool DeserializeEntity(NkWorld &world, NkEntityId id,
 												   const ::nkentseu::NkArchive &ar) noexcept {
@@ -321,17 +342,25 @@ namespace nkentseu {
 			// BRUTS, et tout lecteur sans table (le prefab, ComponentMeta::deserialize seul) les relirait tels quels.
 			// Aujourd'hui il ne sait pas l'écrire : le champ est absent de l'archive du hook, nul à la relecture.
 
-			/// Le compte d'une (dé)sérialisation de références.
+			/**
+			 * @brief Le compte d'une (dé)sérialisation de références.
+			 */
 			struct NkEntityRefStats {
 					uint32 linked = 0;		///< vers une entité du fichier (écrites, ou recousues à la relecture)
 					uint32 nulls = 0;		///< nulles dès le départ
 					uint32 outsideFile = 0; ///< vers une entité hors du fichier (ou brutes, illisibles) : rendues NULLES
 			};
 
-			/// Écriture : entité du monde -> identifiant local (son rang dans le fichier, 1..N ; 0 = hors du fichier).
+			/**
+			 * @brief Écriture : entité du monde -> identifiant local (son rang dans le fichier, 1..N ; 0 = hors du fichier).
+			 */
 			class NkEntityRefWriter {
 				public:
-					/// L'identifiant local de `e`, donné au premier ajout (0 : entité invalide).
+					/**
+					 * @brief Inscrit une entité dans le fichier et rend son identifiant local.
+					 * @param e Entité du monde qui écrit.
+					 * @return Son identifiant local (1..N), le même si elle est déjà inscrite ; 0 si `e` est invalide.
+					 */
 					uint32 Add(NkEntityId e) noexcept {
 						if (!e.IsValid()) {
 							return 0u;
@@ -349,12 +378,21 @@ namespace nkentseu {
 						mGen[e.index] = e.gen;
 						return mCount;
 					}
+					/**
+					 * @brief L'identifiant local d'une entité déjà inscrite, sans rien inscrire.
+					 * @param e Entité du monde qui écrit.
+					 * @return Son identifiant local, ou 0 si elle n'est pas dans le fichier (ou d'une autre génération).
+					 */
 					[[nodiscard]] uint32 Local(NkEntityId e) const noexcept {
 						if (!e.IsValid() || e.index >= static_cast<uint32>(mLocal.Size()) || mGen[e.index] != e.gen) {
 							return 0u;
 						}
 						return mLocal[e.index];
 					}
+					/**
+					 * @brief Le nombre d'entités inscrites.
+					 * @return Ce nombre, qui est aussi le plus grand identifiant local donné.
+					 */
 					[[nodiscard]] uint32 Count() const noexcept {
 						return mCount;
 					}
@@ -365,13 +403,24 @@ namespace nkentseu {
 					uint32 mCount = 0u;
 			};
 
-			/// Lecture : identifiant local du fichier -> entité NEUVE du monde qui charge.
+			/**
+			 * @brief Lecture : identifiant local du fichier -> entité NEUVE du monde qui charge.
+			 */
 			class NkEntityRefReader {
 				public:
+					/**
+					 * @brief Prépare la table pour les entités du fichier, toutes encore sans entité neuve.
+					 * @param n Nombre d'entités du fichier.
+					 */
 					void Reserve(nk_size n) noexcept {
 						mNewIds.Resize(n, NkEntityId::Invalid());
 					}
-					/// Faux (et rien n'est posé) si `local` est 0, au-delà du fichier ou déjà pris.
+					/**
+					 * @brief Associe un identifiant local du fichier à l'entité neuve qui le remplace.
+					 * @param local Identifiant local (1..N).
+					 * @param newId Entité neuve du monde qui charge.
+					 * @return false, et rien n'est posé, si `local` est 0, au-delà du fichier ou déjà pris.
+					 */
 					bool Assign(nk_uint64 local, NkEntityId newId) noexcept {
 						if (local == 0u || local > static_cast<nk_uint64>(mNewIds.Size()) ||
 							mNewIds[static_cast<nk_size>(local - 1u)].IsValid()) {
@@ -380,6 +429,11 @@ namespace nkentseu {
 						mNewIds[static_cast<nk_size>(local - 1u)] = newId;
 						return true;
 					}
+					/**
+					 * @brief L'entité neuve d'un identifiant local.
+					 * @param local Identifiant local (1..N).
+					 * @return L'entité, ou NkEntityId::Invalid() si `local` est 0, hors du fichier ou pas encore associé.
+					 */
 					[[nodiscard]] NkEntityId Lookup(nk_uint64 local) const noexcept {
 						if (local == 0u || local > static_cast<nk_uint64>(mNewIds.Size())) {
 							return NkEntityId::Invalid();
@@ -596,9 +650,15 @@ namespace nkentseu {
 			} // namespace detail
 
 			/**
-			 * @brief (27/11/2026, ecs-std-6) Appelle fn(NkEntityId &) sur chaque référence d'entité de `inst` (même
-			 *        recherche que la table : type NkEntityId, NkEntityId[K], sous-structures). Le tampon de commandes
-			 *        entre fils (NkCommandBuffer.h) y recoud les entités provisoires. Rend le nombre de références vues.
+			 * @brief Appelle une fonction sur chaque référence d'entité d'une instance réfléchie : champs NkEntityId,
+			 *        tableaux NkEntityId[K] et sous-structures réfléchies.
+			 * @param cls   Classe de réflexion de l'instance (rien n'est fait si nulle).
+			 * @param inst  Adresse de l'instance (rien n'est fait si nulle).
+			 * @param fn    Fonction appelée avec chaque NkEntityId &, qu'elle peut réécrire.
+			 * @param depth Profondeur de descente courante ; au-delà de 8, rien n'est vu.
+			 * @return Le nombre de références vues.
+			 * @note Le tampon de commandes entre fils (NkCommandBuffer.h) s'en sert pour recoudre les entités
+			 *       provisoires. Les propriétés statiques et les conteneurs sont sautés.
 			 */
 			template <typename Fn>
 			uint32 ForEachEntityRef(const ::nkentseu::reflection::NkClass *cls, void *inst, Fn &&fn, uint32 depth = 0u) noexcept {
@@ -630,8 +690,15 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief SerializeEntity, puis les références d'entités de chaque composant rendues LOCALES par `table`
-			 *        (nullptr : toutes écrites nulles, comptées hors du fichier).
+			 * @brief Sérialise une entité (SerializeEntity), puis réécrit ses références d'entités en identifiants
+			 *        locaux du fichier.
+			 * @param world Monde de l'entité.
+			 * @param id    Entité à écrire.
+			 * @param ar    Archive de l'entité, complétée.
+			 * @param table Table des identifiants locaux ; nullptr : toutes les références sont écrites nulles et
+			 *              comptées hors du fichier.
+			 * @param s     Compte des références, augmenté.
+			 * @return false si l'entité n'est pas vivante, true sinon.
 			 */
 			NKECS_INLINE nk_bool SerializeEntityRefs(NkWorld &world, NkEntityId id, ::nkentseu::NkArchive &ar,
 													 const NkEntityRefWriter *table, NkEntityRefStats &s) noexcept {
@@ -666,7 +733,13 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Les références d'entités d'une entité déjà relue (DeserializeEntity), recousues par `table`.
+			 * @brief Recoud les références d'entités d'une entité déjà relue (DeserializeEntity) par la table.
+			 * @param world Monde qui charge.
+			 * @param id    Entité neuve, déjà pourvue de ses composants.
+			 * @param ar    Archive de cette entité.
+			 * @param table Table « identifiant local -> entité neuve ».
+			 * @param s     Compte des références, augmenté.
+			 * @return false si l'entité n'existe pas dans le monde, true sinon.
 			 */
 			NKECS_INLINE nk_bool DeserializeEntityRefs(NkWorld &world, NkEntityId id, const ::nkentseu::NkArchive &ar,
 													   const NkEntityRefReader *table, NkEntityRefStats &s) noexcept {
@@ -703,6 +776,11 @@ namespace nkentseu {
 			/**
 			 * @brief Sérialise les entités `ids` (vivantes, sans doublon, dans cet ordre) sous "entities". Une
 			 *        référence vers une entité hors de la liste est écrite NULLE, avec un avertissement.
+			 * @param world Monde des entités.
+			 * @param ids   Tableau des entités ; les mortes et les doublons sont sautés.
+			 * @param n     Nombre d'éléments de `ids`.
+			 * @param ar    Archive qui reçoit la clé "entities".
+			 * @param stats Si non nul, reçoit le compte des références.
 			 * @return true (une liste vide produit un tableau vide).
 			 */
 			NKECS_INLINE nk_bool SerializeEntities(NkWorld &world, const NkEntityId *ids, nk_size n, ::nkentseu::NkArchive &ar,
@@ -737,6 +815,9 @@ namespace nkentseu {
 			/**
 			 * @brief Sérialise toutes les entités vivantes du monde sous la clé
 			 *        "entities" (tableau d'objets entité).
+			 * @param world Monde à écrire.
+			 * @param ar    Archive qui reçoit la clé "entities".
+			 * @param stats Si non nul, reçoit le compte des références.
 			 * @return true (toujours : un monde vide produit un tableau vide).
 			 */
 			NKECS_INLINE nk_bool SerializeWorld(NkWorld &world, ::nkentseu::NkArchive &ar,
@@ -761,7 +842,10 @@ namespace nkentseu {
 			 * @brief Recrée les entités de la clé "entities" dans de NOUVELLES entités (passe 1 : composants), puis
 			 *        recoud chaque référence d'entité par la table « id local -> entité neuve » (passe 2 : toutes les
 			 *        entités existent). Hors du fichier, brute ou illisible : nulle, avec un avertissement.
-			 * @param out Si non nul : les entités neuves, dans l'ordre du fichier (ajoutées à la fin).
+			 * @param world Monde qui charge.
+			 * @param ar    Archive qui porte la clé "entities".
+			 * @param out   Si non nul : les entités neuves, dans l'ordre du fichier (ajoutées à la fin).
+			 * @param stats Si non nul, reçoit le compte des références.
 			 * @return true (un tableau absent/vide laisse le monde inchangé).
 			 */
 			NKECS_INLINE nk_bool DeserializeEntities(NkWorld &world, const ::nkentseu::NkArchive &ar,
@@ -807,6 +891,14 @@ namespace nkentseu {
 				return true;
 			}
 
+			/**
+			 * @brief Recrée dans le monde les entités d'une archive écrite par SerializeWorld
+			 *        (DeserializeEntities sans liste de sortie).
+			 * @param world Monde qui charge ; ses entités existantes restent.
+			 * @param ar    Archive qui porte la clé "entities".
+			 * @param stats Si non nul, reçoit le compte des références.
+			 * @return true (un tableau absent/vide laisse le monde inchangé).
+			 */
 			NKECS_INLINE nk_bool DeserializeWorld(NkWorld &world, const ::nkentseu::NkArchive &ar,
 												  NkEntityRefStats *stats = nullptr) noexcept {
 				return DeserializeEntities(world, ar, nullptr, stats);

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Storage/NkComponentPool.h
 // =============================================================================
@@ -33,8 +34,15 @@ namespace nkentseu {
 		// =====================================================================
 		// NkComponentPool
 		// =====================================================================
-		// Classe responsable du stockage et de la gestion de la mémoire pour
-		// un type de composant unique. Elle est instanciée par `NkArchetype`.
+		/**
+		 * @brief Le tableau contigu des valeurs d'UN type de composant dans un archétype.
+		 *
+		 * Le type n'est connu que par ses métadonnées (ComponentMeta : taille, alignement, crochets de
+		 * construction, copie, déplacement, destruction). Un composant de taille nulle (une étiquette)
+		 * n'occupe aucune mémoire : seule la taille logique compte.
+		 * @note La réserve possède son bloc (NkAlloc / NkFree). Elle est créée par NkArchetype ; non copiable.
+		 * @ingroup ECSStorage
+		 */
 		class NkComponentPool {
 			public:
 				// -----------------------------------------------------------------
@@ -74,7 +82,11 @@ namespace nkentseu {
 					o.mCapacity = 0;
 				}
 
-				// Opérateur d'affectation par déplacement (idiome copy-and-swap simplifié).
+				/**
+				 * @brief Détruit le contenu actuel, puis prend le bloc de `o`.
+				 * @param o Réserve source, laissée vide.
+				 * @return Cette réserve.
+				 */
 				NkComponentPool &operator=(NkComponentPool &&o) noexcept {
 					if (this != &o) {
 						// Destruction explicite de l'état actuel.
@@ -88,24 +100,43 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Accesseurs (lecture seule)
 				// -----------------------------------------------------------------
+				/**
+				 * @brief Le nombre de valeurs stockées.
+				 * @return La taille logique.
+				 */
 				[[nodiscard]] uint32 Size() const noexcept {
 					return mSize;
 				}
 
+				/**
+				 * @brief Le nombre de valeurs que le bloc actuel peut tenir sans réallouer.
+				 * @return La capacité (0 pour une étiquette).
+				 */
 				[[nodiscard]] uint32 Capacity() const noexcept {
 					return mCapacity;
 				}
 
+				/**
+				 * @brief Vrai si la réserve ne contient aucune valeur.
+				 * @return Size() == 0.
+				 */
 				[[nodiscard]] bool Empty() const noexcept {
 					return mSize == 0;
 				}
 
+				/**
+				 * @brief Les métadonnées du type stocké.
+				 * @return Le pointeur donné à la construction (nullptr pour une réserve par défaut).
+				 */
 				[[nodiscard]] const ComponentMeta *Meta() const noexcept {
 					return mMeta;
 				}
 
-				// Retourne un pointeur générique (void*) vers l'élément à l'index `index`.
-				// Si le composant est de taille nulle (tag), retourne nullptr.
+				/**
+				 * @brief L'adresse de la valeur `index`.
+				 * @param index Ligne, inférieure à Size() (assertion).
+				 * @return Son adresse ; nullptr pour une étiquette ou une réserve sans métadonnées.
+				 */
 				[[nodiscard]] void *At(uint32 index) const noexcept {
 					if (!mMeta)
 						return nullptr;
@@ -117,8 +148,12 @@ namespace nkentseu {
 					return static_cast<uint8 *>(mData) + static_cast<usize>(index) * mMeta->size;
 				}
 
-				// Version typée de `At()`.
-				// Précondition : T doit correspondre au type de la pool.
+				/**
+				 * @brief At(index) converti en T*.
+				 * @tparam T Type stocké ; non vérifié, il doit être celui des métadonnées.
+				 * @param index Ligne, inférieure à Size() (assertion).
+				 * @return Pointeur sur la valeur, ou nullptr comme At.
+				 */
 				template <typename T> [[nodiscard]] T *AtTyped(uint32 index) const noexcept {
 					return static_cast<T *>(At(index));
 				}
@@ -128,6 +163,11 @@ namespace nkentseu {
 				// construisent à la position mSize (PushDefault/PushCopy/PushMove)
 				// AVANT d'incrémenter la taille logique. La capacité doit être
 				// garantie au préalable (Reserve).
+				/**
+				 * @brief L'adresse de la case `index`, SANS contrôle par rapport à Size().
+				 * @param index Case, inférieure à Capacity() (à garantir par Reserve).
+				 * @return Son adresse ; nullptr pour une étiquette ou une réserve sans métadonnées.
+				 */
 				[[nodiscard]] void *Slot(uint32 index) const noexcept {
 					if (!mMeta || mMeta->isZeroSize) {
 						return nullptr;
@@ -135,8 +175,11 @@ namespace nkentseu {
 					return static_cast<uint8 *>(mData) + static_cast<usize>(index) * mMeta->size;
 				}
 
-				// Retourne un pointeur vers le tableau brut des éléments.
-				// Utilisé pour des itérations ultra-rapides ou des traitements SIMD.
+				/**
+				 * @brief Le tableau brut des valeurs, pour un parcours en masse.
+				 * @tparam T Type stocké ; non vérifié.
+				 * @return Pointeur sur la première valeur (nullptr si rien n'est alloué).
+				 */
 				template <typename T> [[nodiscard]] T *Data() const noexcept {
 					return static_cast<T *>(mData);
 				}
@@ -145,8 +188,10 @@ namespace nkentseu {
 				// Mutations (ajout, suppression, migration)
 				// -----------------------------------------------------------------
 
-				// Ajoute un nouvel élément construit par défaut à la fin de la pool.
-				// Retourne l'index du nouvel élément (identique à l'ancienne taille).
+				/**
+				 * @brief Ajoute à la fin une valeur construite par défaut (ou mise à zéro sans crochet).
+				 * @return La ligne de la nouvelle valeur (l'ancienne taille) ; sans métadonnées, Size() sans ajout.
+				 */
 				uint32 PushDefault() noexcept {
 					if (!mMeta)
 						return mSize;
@@ -164,7 +209,11 @@ namespace nkentseu {
 					return mSize++;
 				}
 
-				// Ajoute une copie de l'élément pointé par `src` à la fin de la pool.
+				/**
+				 * @brief Ajoute à la fin une copie de la valeur pointée par `src`.
+				 * @param src Valeur du même type ; si elle est nulle, la valeur est construite par défaut (ou à zéro).
+				 * @return La ligne de la nouvelle valeur ; sans métadonnées, Size() sans ajout.
+				 */
 				uint32 PushCopy(const void *src) noexcept {
 					if (!mMeta)
 						return mSize;
@@ -185,7 +234,11 @@ namespace nkentseu {
 					return mSize++;
 				}
 
-				// Ajoute un élément déplacé depuis `src` à la fin de la pool.
+				/**
+				 * @brief Ajoute à la fin une valeur déplacée depuis `src` (copie d'octets sans crochet).
+				 * @param src Valeur du même type, laissée dans l'état « déplacé » ; nulle : valeur par défaut.
+				 * @return La ligne de la nouvelle valeur ; sans métadonnées, Size() sans ajout.
+				 */
 				uint32 PushMove(void *src) noexcept {
 					if (!mMeta)
 						return mSize;
@@ -209,11 +262,13 @@ namespace nkentseu {
 				// supprimé était déjà le dernier (aucun swap n'a eu lieu).
 				static constexpr uint32 kSwapRemoveNoSwap = 0xFFFFFFFFu;
 
-				// Supprime l'élément à l'index `index` en utilisant la technique du
-				// swap-remove (échange avec le dernier élément puis destruction du dernier).
-				// Cette opération est en O(1) mais change l'ordre des éléments.
-				// Retourne l'index de l'élément qui a été déplacé vers `index`,
-				// ou `kSwapRemoveNoSwap` si aucun swap n'a eu lieu.
+				/**
+				 * @brief Retire la valeur `index` en O(1) : la dernière prend sa place, puis la dernière case
+				 *        est détruite. L'ordre des valeurs change.
+				 * @param index Ligne retirée, inférieure à Size() (assertion).
+				 * @return L'ANCIENNE ligne de la valeur déplacée vers `index` (Size() d'avant moins 1), ou
+				 *         kSwapRemoveNoSwap si `index` était la dernière.
+				 */
 				uint32 SwapRemove(uint32 index) noexcept {
 					NKECS_ASSERT(index < mSize);
 					const uint32 last = mSize - 1;
@@ -242,10 +297,12 @@ namespace nkentseu {
 					return (index != last) ? last : kSwapRemoveNoSwap;
 				}
 
-				// Déplace l'élément situé à l'index `srcIdx` dans la pool `srcPool`
-				// vers la fin de cette pool. Utilisé lors de la migration d'une entité
-				// entre archétypes.
-				// Précondition : les deux pools doivent gérer le même type de composant.
+				/**
+				 * @brief Ajoute à la fin la valeur `srcIdx` de `srcPool`, déplacée (migration entre archétypes).
+				 * @param srcPool Réserve du même type (assertion) ; sa case n'est PAS retirée ici.
+				 * @param srcIdx  Ligne de la valeur source.
+				 * @note L'appelant retire ensuite la case source (SwapRemove) pour finir la migration.
+				 */
 				void MoveFrom(NkComponentPool &srcPool, uint32 srcIdx) noexcept {
 					NKECS_ASSERT(srcPool.mMeta == mMeta);
 					if (mMeta->isZeroSize) {
@@ -264,8 +321,9 @@ namespace nkentseu {
 					++mSize;
 				}
 
-				// Détruit tous les éléments de la pool et remet la taille logique à zéro.
-				// La capacité mémoire reste inchangée (le buffer est conservé).
+				/**
+				 * @brief Détruit toutes les valeurs et remet la taille à zéro ; le bloc mémoire est gardé.
+				 */
 				void Clear() noexcept {
 					if (!mMeta) {
 						mSize = 0;
@@ -277,8 +335,10 @@ namespace nkentseu {
 					mSize = 0;
 				}
 
-				// Réalloue exactement `mSize` éléments, libérant la mémoire excédentaire.
-				// Sans effet si la pool est vide, si mMeta est null, ou si capacity == size.
+				/**
+				 * @brief Ramène la capacité à la taille : réalloue juste Size() valeurs (ou libère tout si vide).
+				 * @note Sans effet pour une étiquette, une réserve sans métadonnées ou déjà ajustée.
+				 */
 				void Shrink() noexcept {
 					if (!mMeta || mMeta->isZeroSize || mSize == mCapacity || mData == nullptr)
 						return;
@@ -305,9 +365,13 @@ namespace nkentseu {
 					mCapacity = mSize;
 				}
 
-				// Garantit que la pool peut contenir au moins `minCapacity` éléments.
-				// Si nécessaire, un nouveau bloc mémoire aligné est alloué et les
-				// éléments existants y sont déplacés (move) ou copiés (memcpy).
+				/**
+				 * @brief Garantit une capacité d'au moins `minCapacity` valeurs.
+				 *
+				 * Au besoin, un bloc aligné plus grand est alloué et les valeurs y sont déplacées (ou copiées
+				 * octet par octet sans crochet). Les adresses obtenues avant deviennent invalides.
+				 * @param minCapacity Capacité minimale voulue ; sans effet pour une étiquette.
+				 */
 				void Reserve(uint32 minCapacity) noexcept {
 					if (!mMeta)
 						return;

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKECS/NKECS.h
 // =============================================================================
@@ -10,6 +11,58 @@
 // sous-modules nécessaires
 // =============================================================================
 #pragma once
+
+/**
+ * @file NKECS.h
+ * @defgroup ECSModule Module NKECS
+ * @brief Le moteur entités-composants-systèmes : entités, composants rangés par archétypes, requêtes, systèmes
+ *        ordonnancés, événements, hiérarchie et sérialisation.
+ * @ingroup FrameworkModules
+ * @note Cet en-tête inclut tout le module ; chaque sous-dossier peut aussi s'inclure seul. Référence longue :
+ *       Docs/reference/fr/NKECS/.
+ */
+
+/**
+ * @defgroup ECSCore Cœur
+ * @brief Types de base (NkEntityId, numéros, constantes) et registre des types de composants.
+ * @ingroup ECSModule
+ */
+
+/**
+ * @defgroup ECSStorage Stockage
+ * @brief Pools de composants, archétypes, table des entités et graphe des archétypes.
+ * @ingroup ECSModule
+ */
+
+/**
+ * @defgroup ECSWorld Monde
+ * @brief NkWorld, ses constructeurs d'entités, ses tampons de commandes et son bus d'événements.
+ * @ingroup ECSModule
+ */
+
+/**
+ * @defgroup ECSQuery Requêtes
+ * @brief Parcours des entités qui portent une combinaison de composants.
+ * @ingroup ECSModule
+ */
+
+/**
+ * @defgroup ECSSystems Systèmes
+ * @brief Systèmes, leurs descriptions et l'ordonnanceur qui les joue par phases.
+ * @ingroup ECSModule
+ */
+
+/**
+ * @defgroup ECSHierarchy Hiérarchie
+ * @brief Liens parent-enfants entre entités.
+ * @ingroup ECSModule
+ */
+
+/**
+ * @defgroup ECSReflection Réflexion et sérialisation
+ * @brief Pont vers NKReflection, sérialisation des composants, des entités et du monde.
+ * @ingroup ECSModule
+ */
 
 // =============================================================================
 // 1. Définitions fondamentales et utilitaires
@@ -64,25 +117,60 @@ static_assert(sizeof(nkentseu::ecs::NkComponentMask) == nkentseu::ecs::kMaxCompo
 #ifndef NK_ECS_NO_ALIASES
 namespace nkentseu {
 	// --- Types fondamentaux de l'ECS ---
+	/**
+	 * @brief Raccourci de ecs::NkEntityId : l'identifiant d'une entité (index et génération).
+	 */
 	using NkEntityId = ecs::NkEntityId;			  // Identifiant unique d'une entité
+	/**
+	 * @brief Raccourci de ecs::NkComponentId : le numéro d'un type de composant dans le registre.
+	 */
 	using NkComponentId = ecs::NkComponentId;	  // Identifiant unique d'un type de composant
+	/**
+	 * @brief Raccourci de ecs::NkComponentMask : un bit par type de composant présent.
+	 */
 	using NkComponentMask = ecs::NkComponentMask; // Masque de bits représentant un ensemble de composants
 
 	// --- Conteneurs principaux ---
+	/**
+	 * @brief Raccourci de ecs::NkWorld : le monde qui possède les entités et leurs composants.
+	 */
 	using NkWorld = ecs::NkWorld; // Le monde ECS global
 	// NkScene/NkSceneGraph: Defined in Nkentseu (engine layer), not NKECS
 
 	// --- Gestion des systèmes ---
+	/**
+	 * @brief Raccourci de ecs::NkSystem : la classe de base d'un système.
+	 */
 	using NkSystem = ecs::NkSystem;			  // Système de base
+	/**
+	 * @brief Raccourci de ecs::NkSystemDesc : la description d'un système (nom, groupe, priorité, accès).
+	 */
 	using NkSystemDesc = ecs::NkSystemDesc;	  // Descripteur pour la configuration d'un système
-	using NkSystemGroup = ecs::NkSystemGroup; // Groupe de systèmes exécutés séquentiellement
+	/**
+	 * @brief Raccourci de ecs::NkSystemGroup : la phase de l'image où un système tourne (PreUpdate, Update...).
+	 */
+	using NkSystemGroup = ecs::NkSystemGroup; // Phase de l'image où tourne un système
+	/**
+	 * @brief Raccourci de ecs::NkScheduler : l'ordonnanceur qui fait tourner les systèmes groupe par groupe.
+	 */
 	using NkScheduler = ecs::NkScheduler;	  // Ordonnanceur gérant les dépendances entre systèmes
 
 	// --- Communication et utilitaires ---
+	/**
+	 * @brief Raccourci de ecs::NkGameplayEventBus : le bus des événements de jeu.
+	 */
 	using NkGameplayEventBus = ecs::NkGameplayEventBus; // Bus d'événements gameplay
+	/**
+	 * @brief Raccourci de ecs::NkTypeRegistry : le registre des métadonnées de chaque type de composant.
+	 */
 	using NkTypeRegistry = ecs::NkTypeRegistry;			// Registre de métadonnées des composants
 
 	// --- Fonction utilitaire pour obtenir l'ID d'un type de composant ---
+	/**
+	 * @brief Le numéro de composant du type T, enregistré au premier appel ; relaie ecs::NkIdOf<T>().
+	 * @tparam T Type du composant.
+	 * @return L'identifiant de T dans le registre global (le même à chaque appel).
+	 */
 	template <typename T> NkComponentId NkIdOf() noexcept {
 		// Délégation à la fonction interne de l'ECS
 		return ecs::NkIdOf<T>();

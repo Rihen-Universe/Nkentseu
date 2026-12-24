@@ -34,6 +34,15 @@
 namespace nkentseu {
 	namespace ecs {
 
+		/**
+		 * @brief Le tampon de commandes que des systèmes PARALLÈLES remplissent, joué ensuite sur le fil principal.
+		 *
+		 * Chaque fil écrit dans son propre tampon ; Playback fusionne dans l'ordre (clé, rang d'écriture), ce qui
+		 * donne le même monde quel que soit l'ordre des fils.
+		 * @note Une clé appartient à un seul travail à la fois ; Playback ne tourne pas pendant qu'un fil écrit.
+		 *       Détail : le bloc en tête de ce fichier.
+		 * @ingroup ECSWorld
+		 */
 		class NkParallelCommandBuffer {
 			public:
 				static constexpr uint32 kMaxThreadBuffers = 64u;					// au-delà : un tampon commun, sous verrou
@@ -45,12 +54,22 @@ namespace nkentseu {
 				NkParallelCommandBuffer(const NkParallelCommandBuffer &) = delete;
 				NkParallelCommandBuffer &operator=(const NkParallelCommandBuffer &) = delete;
 
+				/**
+				 * @brief Vrai si `e` est une entité provisoire rendue par CreateEntity.
+				 * @param e Identifiant testé.
+				 * @return true si sa génération vaut kProvisionalGen.
+				 */
 				[[nodiscard]] static bool IsProvisional(NkEntityId e) noexcept {
 					return e.gen == kProvisionalGen;
 				}
 
 				// ── Écriture : depuis N'IMPORTE QUEL fil ─────────────────────────────────────────────────────
-				/// Une entité PROVISOIRE (Invalid si le fil a déjà créé 2^24 entités dans cette époque).
+				/**
+				 * @brief Une entité PROVISOIRE (Invalid si le fil a déjà créé 2^24 entités dans cette époque).
+				 * @param key Clé de tri du travail qui écrit (par exemple l'index de l'entité traitée).
+				 * @return L'entité provisoire, utilisable dans les commandes suivantes ; Resolve donne la vraie
+				 *         après Playback.
+				 */
 				NkEntityId CreateEntity(uint32 key) noexcept {
 					const uint32 threadBuffer = CurrentThreadBuffer();
 					ThreadBuffer &f = mThreadBuffers[threadBuffer];
@@ -61,10 +80,25 @@ namespace nkentseu {
 					return CreateIn(f, threadBuffer, key);
 				}
 
+				/**
+				 * @brief Note la destruction de `e`, jouée par Playback.
+				 * @param key Clé de tri du travail qui écrit.
+				 * @param e   Entité réelle ou provisoire.
+				 */
 				void Destroy(uint32 key, NkEntityId e) noexcept {
 					Push(key, CommandKind::NK_CommandKind_Destroy, e, NkFunction<void(NkWorld &, NkEntityId)>());
 				}
 
+				/**
+				 * @brief Note l'ajout du composant T à `e`, joué par Playback.
+				 *
+				 * Au moment du jeu, les champs NkEntityId réfléchis de la valeur qui désignent des entités
+				 * provisoires sont recousus vers les vraies (ForEachEntityRef).
+				 * @tparam T Type du composant.
+				 * @param key   Clé de tri du travail qui écrit.
+				 * @param e     Entité réelle ou provisoire.
+				 * @param value Valeur copiée dans la commande (T{} par défaut).
+				 */
 				template <typename T> void Add(uint32 key, NkEntityId e, const T &value = T{}) noexcept {
 					NkParallelCommandBuffer *self = this;
 					Push(key, CommandKind::NK_CommandKind_Add, e, [value, self](NkWorld &w, NkEntityId target) {
@@ -81,18 +115,33 @@ namespace nkentseu {
 					});
 				}
 
+				/**
+				 * @brief Note le retrait du composant T de `e`, joué par Playback.
+				 * @tparam T Type du composant.
+				 * @param key Clé de tri du travail qui écrit.
+				 * @param e   Entité réelle ou provisoire.
+				 */
 				template <typename T> void Remove(uint32 key, NkEntityId e) noexcept {
 					Push(key, CommandKind::NK_CommandKind_Remove, e, [](NkWorld &w, NkEntityId target) { w.Remove<T>(target); });
 				}
 
-				/// Une commande libre (elle reçoit le monde ; Resoudre lui rend les vraies entités).
+				/**
+				 * @brief Une commande libre (elle reçoit le monde ; Resolve lui rend les vraies entités).
+				 * @param key     Clé de tri du travail qui écrit.
+				 * @param command Fonction appelée par Playback avec le monde ; déplacée dans la commande.
+				 */
 				void Call(uint32 key, NkFunction<void(NkWorld &)> command) noexcept {
 					Push(key, CommandKind::NK_CommandKind_Call, NkEntityId::Invalid(),
 							[c = traits::NkMove(command)](NkWorld &w, NkEntityId) mutable { c(w); });
 				}
 
 				// ── Lecture : le fil principal, aucun écrivain actif ─────────────────────────────────────────
-				/// La vraie entité d'une provisoire (après sa création par Playback ; Invalid avant) ; `e` sinon.
+				/**
+				 * @brief La vraie entité d'une provisoire (après sa création par Playback ; Invalid avant) ; `e` sinon.
+				 * @param e Entité provisoire ou réelle.
+				 * @return L'entité réelle correspondante, Invalid() si elle n'est pas encore créée, ou `e` tel quel
+				 *         s'il n'est pas provisoire.
+				 */
 				[[nodiscard]] NkEntityId Resolve(NkEntityId e) const noexcept {
 					if (!IsProvisional(e)) {
 						return e;
@@ -105,6 +154,10 @@ namespace nkentseu {
 					return mRealEntities[threadBuffer][k];
 				}
 
+				/**
+				 * @brief Le nombre de commandes en attente, tous fils confondus.
+				 * @return La somme des commandes des kMaxThreadBuffers + 1 tampons.
+				 */
 				[[nodiscard]] nk_usize Count() const noexcept {
 					nk_usize n = 0;
 					for (uint32 i = 0; i <= kMaxThreadBuffers; ++i) {
@@ -113,9 +166,13 @@ namespace nkentseu {
 					return n;
 				}
 
-				/// Joue toutes les commandes dans l'ordre (clé, rang d'écriture), puis vide les tampons et ouvre une
-				/// nouvelle époque. Rend le nombre de commandes jouées. Une commande sur une entité morte, ou sur une
-				/// provisoire pas encore créée (la clé de sa création vient APRÈS), est sautée et comptée.
+				/**
+				 * @brief Joue toutes les commandes dans l'ordre (clé, rang d'écriture), puis vide les tampons et ouvre une
+				 * nouvelle époque. Rend le nombre de commandes jouées. Une commande sur une entité morte, ou sur une
+				 * provisoire pas encore créée (la clé de sa création vient APRÈS), est sautée et comptée.
+				 * @param w Monde modifié ; sur le fil principal, aucun écrivain actif.
+				 * @return Le nombre de commandes jouées (les sautées sont données par Skipped()).
+				 */
 				uint32 Playback(NkWorld &w) noexcept {
 					NkVector<Ref> order;
 					for (uint32 threadBuffer = 0; threadBuffer <= kMaxThreadBuffers; ++threadBuffer) {
@@ -179,12 +236,19 @@ namespace nkentseu {
 					return played;
 				}
 
-				/// Les commandes sautées au dernier Playback (entité morte, ou provisoire créée trop tard).
+				/**
+				 * @brief Les commandes sautées au dernier Playback (entité morte, ou provisoire créée trop tard).
+				 * @return Leur nombre.
+				 */
 				[[nodiscard]] uint32 Skipped() const noexcept {
 					return mSkipped;
 				}
 
-				/// Le nombre de fils qui avaient écrit avant le dernier Playback (le banc : la preuve du parallèle).
+				/**
+				 * @brief Le nombre de fils qui avaient écrit avant le dernier Playback (le banc : la preuve du parallèle).
+				 * @return Le nombre de tampons de fil ouverts pendant l'époque jouée (kMaxThreadBuffers au plus ;
+				 *         au-delà, les fils partagent le tampon commun).
+				 */
 				[[nodiscard]] uint32 LastThreadBuffers() const noexcept {
 					return mLastThreadBuffers;
 				}

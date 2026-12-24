@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // FICHIER: NKECS/Reflect/NkReflect.h
 // DESCRIPTION: Système de réflexion complet avec métadonnées extensibles.
@@ -17,7 +18,12 @@ namespace nkentseu {
 	namespace ecs {
 		namespace reflect {
 
-			/// (scripts-7) Deux noms égaux (nul : jamais égal) ; remplace std::strcmp dans ce fichier.
+			/**
+			 * @brief (scripts-7) Deux noms égaux (nul : jamais égal) ; remplace std::strcmp dans ce fichier.
+			 * @param a Premier nom (chaîne terminée par un zéro).
+			 * @param b Second nom.
+			 * @return true si les deux sont non nuls et identiques octet par octet.
+			 */
 			[[nodiscard]] inline bool NkSameNames(const char *a, const char *b) noexcept {
 				if (a == nullptr || b == nullptr) {
 					return false;
@@ -32,6 +38,10 @@ namespace nkentseu {
 			// ============================================================================
 			// 1. TYPES DE CHAMPS SUPPORTÉS
 			// ============================================================================
+			/**
+			 * @brief La nature d'un champ décrit par la réflexion de NKECS (primitif, mathématique, ECS, composé).
+			 * @ingroup ECSReflection
+			 */
 			enum class NkFieldType : uint8 {
 				// ── Primitifs ────────────────────────────────────────────────────────
 				Unknown = 0,
@@ -70,6 +80,12 @@ namespace nkentseu {
 			// ============================================================================
 			// 2. MÉTADONNÉES EXTENSIBLES (FLAGS 64-BITS)
 			// ============================================================================
+			/**
+			 * @brief Les drapeaux d'un champ (visibilité, sérialisation, édition, script, réseau, affichage),
+			 *        un bit chacun, à combiner par `|` dans NkFieldInfo::metaFlags.
+			 * @note Les bits 56 à 63 (NkMeta_User0 à 7) sont laissés à l'utilisateur.
+			 * @ingroup ECSReflection
+			 */
 			enum NkMetaFlag : uint64 {
 				// ── Visibilité ───────────────────────────────────────────────────────
 				NkMeta_Visible = 1ULL << 0,
@@ -125,6 +141,12 @@ namespace nkentseu {
 			// ============================================================================
 			// 3. NkFieldInfo — Description d'un champ avec métadonnées
 			// ============================================================================
+			/**
+			 * @brief La description d'un champ d'un composant : nom, nature, position, taille, drapeaux et
+			 *        indications pour l'éditeur.
+			 * @note Les chaînes ne sont pas copiées : elles doivent vivre tout le programme (littéraux).
+			 * @ingroup ECSReflection
+			 */
 			struct NkFieldInfo {
 					const char *name = "<field>";
 					NkFieldType type = NkFieldType::Unknown;
@@ -150,18 +172,35 @@ namespace nkentseu {
 					const void *defaultValue = nullptr;
 
 					// ── Helpers ──────────────────────────────────────────────────────────
+					/**
+					 * @brief Vrai si le champ porte le drapeau donné.
+					 * @param flag Drapeau cherché (un bit, ou plusieurs : vrai si l'un d'eux est mis).
+					 * @return true si `metaFlags & flag` n'est pas nul.
+					 */
 					[[nodiscard]] bool HasFlag(NkMetaFlag flag) const noexcept {
 						return (metaFlags & static_cast<uint64>(flag)) != 0;
 					}
 
+					/**
+					 * @brief Vrai si le champ est un tableau.
+					 * @return true si count > 1 ou si sa nature est NkFieldType::Array.
+					 */
 					[[nodiscard]] bool IsArray() const noexcept {
 						return count > 1 || type == NkFieldType::Array;
 					}
 
+					/**
+					 * @brief Vrai si l'éditeur peut le modifier.
+					 * @return true sauf avec NkMeta_ReadOnly ou NkMeta_NoEdit.
+					 */
 					[[nodiscard]] bool IsEditable() const noexcept {
 						return !HasFlag(NkMeta_ReadOnly) && !HasFlag(NkMeta_NoEdit);
 					}
 
+					/**
+					 * @brief Vrai si le champ est écrit à la sérialisation.
+					 * @return true avec NkMeta_Serialize et sans NkMeta_NoSerialize.
+					 */
 					[[nodiscard]] bool IsSerializable() const noexcept {
 						return HasFlag(NkMeta_Serialize) && !HasFlag(NkMeta_NoSerialize);
 					}
@@ -170,6 +209,11 @@ namespace nkentseu {
 			// ============================================================================
 			// 4. NkTypeInfo — Informations de réflexion complètes pour un type
 			// ============================================================================
+			/**
+			 * @brief La réflexion complète d'un type de composant : nom, taille, champs, fonctions de cycle de
+			 *        vie et de sérialisation.
+			 * @ingroup ECSReflection
+			 */
 			struct NkTypeInfo {
 					NkComponentId componentId = kInvalidComponentId;
 					const char *name = "<type>";
@@ -179,9 +223,13 @@ namespace nkentseu {
 					uint32 fieldCount = 0;
 
 					// ── Fonctions de cycle de vie ────────────────────────────────────────
+					/** @brief Construit une valeur par défaut à l'adresse donnée. */
 					using CtorFn = void (*)(void *);
+					/** @brief Détruit la valeur à l'adresse donnée. */
 					using DtorFn = void (*)(void *);
+					/** @brief Construit par copie : (destination, source). */
 					using CopyFn = void (*)(void *, const void *);
+					/** @brief Construit par déplacement : (destination, source). */
 					using MoveFn = void (*)(void *, void *);
 
 					CtorFn defaultCtor = nullptr;
@@ -190,13 +238,20 @@ namespace nkentseu {
 					MoveFn moveCtor = nullptr;
 
 					// ── Sérialisation JSON ───────────────────────────────────────────────
+					/** @brief Écrit la valeur en texte : (valeur, tampon, taille du tampon) ; rend false en cas d'échec. */
 					using SerializeFn = bool (*)(const void *, char *, uint32);
+					/** @brief Relit la valeur depuis un texte terminé par un zéro ; rend false en cas d'échec. */
 					using DeserializeFn = bool (*)(void *, const char *);
 
 					SerializeFn serialize = nullptr;
 					DeserializeFn deserialize = nullptr;
 
 					// ── Helpers ──────────────────────────────────────────────────────────
+					/**
+					 * @brief Cherche un champ par son nom.
+					 * @param name Nom exact du champ.
+					 * @return Le premier champ de ce nom, ou nullptr.
+					 */
 					[[nodiscard]] const NkFieldInfo *FindField(const char *name) const noexcept {
 						for (uint32 i = 0; i < fieldCount; ++i) {
 							if (NkSameNames(fields[i].name, name)) {
@@ -206,6 +261,11 @@ namespace nkentseu {
 						return nullptr;
 					}
 
+					/**
+					 * @brief Vrai si le type a un champ de ce nom.
+					 * @param name Nom exact du champ.
+					 * @return FindField(name) != nullptr.
+					 */
 					[[nodiscard]] bool HasField(const char *name) const noexcept {
 						return FindField(name) != nullptr;
 					}
@@ -214,14 +274,26 @@ namespace nkentseu {
 			// ============================================================================
 			// 5. NkReflectRegistry — Registre global des types réfléchis
 			// ============================================================================
+			/**
+			 * @brief Le registre des réflexions de composants, rangées par numéro de composant.
+			 * @note Pas de verrou : enregistrer au démarrage, avant que des fils lisent.
+			 * @ingroup ECSReflection
+			 */
 			class NkReflectRegistry {
 				public:
+					/**
+					 * @brief Le registre unique du programme (variable statique locale).
+					 * @return Référence sur le registre.
+					 */
 					[[nodiscard]] static NkReflectRegistry &Global() noexcept {
 						static NkReflectRegistry instance;
 						return instance;
 					}
 
-					// Enregistre un type avec ses métadonnées
+					/**
+					 * @brief Range (ou remplace) la réflexion d'un type à la case de son componentId.
+					 * @param info Réflexion copiée ; ignorée si componentId >= kMaxComponentTypes.
+					 */
 					void Register(const NkTypeInfo &info) noexcept {
 						if (info.componentId >= kMaxComponentTypes) {
 							return;
@@ -232,7 +304,12 @@ namespace nkentseu {
 						}
 					}
 
-					// Récupère les infos d'un type par ComponentId
+					/**
+					 * @brief La réflexion rangée pour un numéro de composant.
+					 * @param id Numéro de composant.
+					 * @return La case, ou nullptr si `id` dépasse la plus haute case remplie. Une case jamais
+					 *         remplie mais en dessous porte le nom "<type>".
+					 */
 					[[nodiscard]] const NkTypeInfo *Get(NkComponentId id) const noexcept {
 						if (id >= mCount) {
 							return nullptr;
@@ -240,7 +317,11 @@ namespace nkentseu {
 						return &mTypes[id];
 					}
 
-					// Récupère les infos d'un type par nom
+					/**
+					 * @brief Cherche une réflexion par le nom du type (recherche linéaire).
+					 * @param name Nom exact du type.
+					 * @return La première réflexion de ce nom, ou nullptr.
+					 */
 					[[nodiscard]] const NkTypeInfo *GetByName(const char *name) const noexcept {
 						for (uint32 i = 0; i < mCount; ++i) {
 							if (NkSameNames(mTypes[i].name, name)) {
@@ -250,7 +331,11 @@ namespace nkentseu {
 						return nullptr;
 					}
 
-					// Itère sur tous les types enregistrés
+					/**
+					 * @brief Appelle fn sur chaque case de 0 à Count() - 1 dont le nom n'est pas nul.
+					 * @param fn Appelable `void(const NkTypeInfo &)`.
+					 * @note Les cases jamais remplies ont le nom "<type>" : elles sont aussi passées.
+					 */
 					template <typename Fn> void ForEach(Fn &&fn) const noexcept {
 						for (uint32 i = 0; i < mCount; ++i) {
 							if (mTypes[i].name) {
@@ -259,6 +344,10 @@ namespace nkentseu {
 						}
 					}
 
+					/**
+					 * @brief Le nombre de cases utiles : le plus haut componentId rangé, plus un.
+					 * @return Ce nombre.
+					 */
 					[[nodiscard]] uint32 Count() const noexcept {
 						return mCount;
 					}

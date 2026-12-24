@@ -1,3 +1,9 @@
+/**
+ * @file NkReflectBridge.h
+ * @brief Le pont entre les composants de l'ECS et NKReflection / NKSerialization : enregistrer la réflexion d'un
+ *        composant et ses crochets d'archive.
+ * @ingroup ECSReflection
+ */
 // =============================================================================
 // FICHIER: NKECS/Reflect/NkReflectBridge.h
 // MODULE : NKECS (Runtime) -> NKReflection / NKSerialization (System)
@@ -35,7 +41,7 @@
 //   Zero-STL : aucune dependance std:: ; allocations via les conteneurs maison
 //   et les registres a stockage statique de NKReflection.
 //
-//   Auteur : Rihen — 2026-06-24 — Proprietary, free to use and modify.
+//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — 2026-06-24 — Proprietary, free to use and modify.
 // =============================================================================
 
 #pragma once
@@ -78,6 +84,8 @@ namespace nkentseu {
 			 * des objets/structs (NK_STRUCT) ou des primitifs selon leur
 			 * representation. Ici on les mappe sur la categorie la plus
 			 * proche pour la (de)serialisation generique.
+			 * @param t Catégorie du champ dans la réflexion de NKECS.
+			 * @return La catégorie NKReflection la plus proche (voir le corps pour chaque cas).
 			 */
 			NKECS_INLINE ::nkentseu::reflection::NkTypeCategory FieldTypeToCategory(NkFieldType t) noexcept {
 				using C = ::nkentseu::reflection::NkTypeCategory;
@@ -141,6 +149,9 @@ namespace nkentseu {
 			/**
 			 * @brief Vrai si le champ est un scalaire primitif/chaine/enum
 			 *        directement (de)serialisable par NkReflectSerializer.
+			 * @param t Catégorie du champ dans la réflexion de NKECS.
+			 * @return true si sa catégorie NKReflection va de NK_BOOL à NK_FLOAT64, ou vaut NK_STRING
+			 *         ou NK_ENUM.
 			 */
 			NKECS_INLINE bool FieldTypeIsScalar(NkFieldType t) noexcept {
 				using C = ::nkentseu::reflection::NkTypeCategory;
@@ -157,6 +168,13 @@ namespace nkentseu {
 			// NkProperty, et l'instance NkClass. Le tout est instancie une
 			// seule fois (premiere invocation de NkRegisterComponentReflection<T>()).
 
+			/**
+			 * @brief Le bloc statique qui héberge, pour le composant T, ses NkType, ses NkProperty et
+			 *        son NkClass générés.
+			 * @tparam T Type du composant.
+			 * @note Un seul bloc par T (voir NkComponentStore) : NkClass garde des pointeurs sur ces
+			 *       tableaux, qui doivent donc vivre tout le programme. 64 champs au plus (kMaxFields).
+			 */
 			template <typename T> struct NkComponentReflectionStore {
 					static constexpr nk_usize kMaxFields = 64u;
 
@@ -174,15 +192,30 @@ namespace nkentseu {
 					nk_usize fieldCount = 0;
 					bool built = false;
 
+					/**
+					 * @brief La case du NkType du champ i dans le tampon (construit sur place par l'appelant).
+					 * @param i Rang du champ, de 0 à kMaxFields - 1 (non vérifié).
+					 * @return Adresse de la case.
+					 */
 					::nkentseu::reflection::NkType *TypeAt(nk_usize i) {
 						return reinterpret_cast<::nkentseu::reflection::NkType *>(typeBuf) + i;
 					}
 
+					/**
+					 * @brief La case de la NkProperty du champ i dans le tampon (construite sur place par l'appelant).
+					 * @param i Rang du champ, de 0 à kMaxFields - 1 (non vérifié).
+					 * @return Adresse de la case.
+					 */
 					::nkentseu::reflection::NkProperty *PropAt(nk_usize i) {
 						return reinterpret_cast<::nkentseu::reflection::NkProperty *>(propBuf) + i;
 					}
 			};
 
+			/**
+			 * @brief Le bloc de réflexion unique du composant T (variable statique locale).
+			 * @tparam T Type du composant.
+			 * @return Référence sur le bloc ; il est vide (cls nul) tant que la réflexion de T n'est pas enregistrée.
+			 */
 			template <typename T> NKECS_INLINE NkComponentReflectionStore<T> &NkComponentStore() {
 				static NkComponentReflectionStore<T> store;
 				return store;
@@ -194,6 +227,12 @@ namespace nkentseu {
 			// Branche ComponentMeta.serialize/deserialize sur le pont
 			// generique NkReflectSerializer en passant le reflectClass genere.
 
+			/**
+			 * @brief Crochet ComponentMeta::serialize : écrit les champs réfléchis d'un T dans une archive.
+			 * @tparam T Type du composant.
+			 * @param comp Adresse d'un T.
+			 * @param ar   Archive qui reçoit les champs ; rien n'est écrit si la réflexion de T manque.
+			 */
 			template <typename T>
 			NKECS_INLINE void NkComponentSerializeHook(const void *comp, ::nkentseu::NkArchive &ar) {
 				const ::nkentseu::reflection::NkClass *cls = NkComponentStore<T>().cls;
@@ -202,6 +241,12 @@ namespace nkentseu {
 				}
 			}
 
+			/**
+			 * @brief Crochet ComponentMeta::deserialize : relit les champs réfléchis d'un T depuis une archive.
+			 * @tparam T Type du composant.
+			 * @param comp Adresse d'un T déjà construit, mis à jour champ par champ.
+			 * @param ar   Archive lue ; rien n'est lu si la réflexion de T manque.
+			 */
 			template <typename T>
 			NKECS_INLINE void NkComponentDeserializeHook(void *comp, const ::nkentseu::NkArchive &ar) {
 				const ::nkentseu::reflection::NkClass *cls = NkComponentStore<T>().cls;

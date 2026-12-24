@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Storage/NkArchetypeGraph.h
 // =============================================================================
@@ -29,10 +30,15 @@ namespace nkentseu {
 		// =====================================================================
 		// NkArchetypeGraph
 		// =====================================================================
-		// Singleton implicite (un seul graphe par NkWorld). Responsable de :
-		//   - Allouer de nouveaux archétypes.
-		//   - Fournir l'archétype correspondant à un masque de composants.
-		//   - Accélérer les transitions (ajout/retrait de composant) via un cache.
+		/**
+		 * @brief Le graphe des archétypes d'un monde : il les crée, les retrouve par masque et mémorise les
+		 *        transitions d'ajout et de retrait de composant.
+		 *
+		 * Un seul graphe par NkWorld. L'archétype vide (aucun composant) est créé à la construction.
+		 * @note Le graphe possède ses archétypes (alloués par l'allocateur par défaut) : il n'est pas
+		 *       copiable, seulement déplaçable. kMaxArchetypes archétypes au plus (assertion au-delà).
+		 * @ingroup ECSStorage
+		 */
 		class NkArchetypeGraph {
 			public:
 				// -----------------------------------------------------------------
@@ -74,6 +80,11 @@ namespace nkentseu {
 					MoveFrom(other);
 				}
 
+				/**
+				 * @brief Libère les archétypes possédés, puis prend ceux de `other`.
+				 * @param other Graphe source, laissé vide (son destructeur ne libère rien deux fois).
+				 * @return Ce graphe.
+				 */
 				NkArchetypeGraph &operator=(NkArchetypeGraph &&other) noexcept {
 					if (this != &other) {
 						// Libère les archétypes actuellement possédés avant d'écraser.
@@ -91,6 +102,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Accès aux archétypes par identifiant
 				// -----------------------------------------------------------------
+				/**
+				 * @brief L'archétype de numéro `id`.
+				 * @param id Numéro d'archétype.
+				 * @return L'archétype, ou nullptr si `id` dépasse le nombre d'archétypes créés.
+				 */
 				[[nodiscard]] NkArchetype *Get(NkArchetypeId id) noexcept {
 					if (id >= mNumArchetypes) {
 						return nullptr;
@@ -98,6 +114,11 @@ namespace nkentseu {
 					return mArchetypes[id];
 				}
 
+				/**
+				 * @brief L'archétype de numéro `id`, en lecture.
+				 * @param id Numéro d'archétype.
+				 * @return L'archétype, ou nullptr si `id` dépasse le nombre d'archétypes créés.
+				 */
 				[[nodiscard]] const NkArchetype *Get(NkArchetypeId id) const noexcept {
 					if (id >= mNumArchetypes) {
 						return nullptr;
@@ -108,12 +129,18 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Propriétés du graphe
 				// -----------------------------------------------------------------
-				// Retourne l'identifiant de l'archétype vide.
+				/**
+				 * @brief Le numéro de l'archétype vide, où naissent les entités sans composant.
+				 * @return Le numéro créé à la construction (0 pour un graphe neuf).
+				 */
 				[[nodiscard]] NkArchetypeId EmptyId() const noexcept {
 					return mEmptyArchetypeId;
 				}
 
-				// Nombre total d'archétypes créés depuis le démarrage.
+				/**
+				 * @brief Le nombre d'archétypes créés depuis la construction (vide compris ; aucun n'est retiré).
+				 * @return Ce nombre.
+				 */
 				[[nodiscard]] uint32 Count() const noexcept {
 					return mNumArchetypes;
 				}
@@ -121,9 +148,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Recherche / création d'un archétype à partir d'un masque
 				// -----------------------------------------------------------------
-				// Retourne l'identifiant de l'archétype correspondant au masque `mask`.
-				// Si aucun archétype n'existe encore avec cette signature, il est créé
-				// et ajouté au cache.
+				/**
+				 * @brief L'archétype qui a exactement ces composants ; il est créé s'il n'existe pas.
+				 * @param mask Ensemble des composants (un bit par type).
+				 * @return Son numéro.
+				 */
 				NkArchetypeId GetOrCreate(const NkComponentMask &mask) noexcept {
 					const uint64 hash = mask.Hash();
 					const NkArchetypeId cached = MaskLookup(hash, mask);
@@ -136,9 +165,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Transition : ajout d'un composant
 				// -----------------------------------------------------------------
-				// Étant donné un archétype source `srcId` et un composant `cid`,
-				// retourne l'archétype destination après ajout de ce composant.
-				// Le résultat est mis en cache pour les appels ultérieurs.
+				/**
+				 * @brief L'archétype obtenu en ajoutant le composant `cid` à `srcId` (transition mémorisée).
+				 * @param srcId Archétype de départ ; il doit exister (assertion).
+				 * @param cid   Composant ajouté.
+				 * @return Le numéro de l'archétype d'arrivée (srcId lui-même si `cid` y est déjà).
+				 */
 				NkArchetypeId AddComponent(NkArchetypeId srcId, NkComponentId cid) noexcept {
 					// Construction de la clé de cache pour l'arête "add".
 					const uint64 edgeKey = EdgeKey(srcId, cid, true);
@@ -166,8 +198,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Transition : retrait d'un composant
 				// -----------------------------------------------------------------
-				// Symétrique de AddComponent : retourne l'archétype obtenu après
-				// suppression du composant `cid` de l'archétype source.
+				/**
+				 * @brief L'archétype obtenu en retirant le composant `cid` de `srcId` (transition mémorisée).
+				 * @param srcId Archétype de départ ; il doit exister (assertion).
+				 * @param cid   Composant retiré.
+				 * @return Le numéro de l'archétype d'arrivée (srcId lui-même si `cid` n'y est pas).
+				 */
 				NkArchetypeId RemoveComponent(NkArchetypeId srcId, NkComponentId cid) noexcept {
 					// Clé pour l'arête "remove".
 					const uint64 edgeKey = EdgeKey(srcId, cid, false);
@@ -190,10 +226,13 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Itération sur les archétypes correspondant à une requête
 				// -----------------------------------------------------------------
-				// Parcourt tous les archétypes non vides dont le masque :
-				//   - contient tous les bits de `required`,
-				//   - ne contient aucun bit de `excluded`.
-				// La fonction `fn` est appelée pour chaque archétype satisfaisant.
+				/**
+				 * @brief Appelle fn pour chaque archétype NON VIDE qui a tous les composants de `required` et
+				 *        aucun de `excluded`, dans l'ordre de création.
+				 * @param required Composants exigés.
+				 * @param excluded Composants interdits.
+				 * @param fn       Appelable `void(NkArchetype *)`.
+				 */
 				template <typename Fn>
 				void ForEachMatching(const NkComponentMask &required, const NkComponentMask &excluded,
 									 Fn &&fn) noexcept {

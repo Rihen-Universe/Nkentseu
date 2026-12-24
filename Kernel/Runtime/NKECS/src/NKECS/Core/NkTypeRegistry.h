@@ -1,3 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkTypeRegistry.h
+ * @brief Le registre des types de composants (ComponentMeta, NkTypeRegistry), le masque NkComponentMask et la
+ *        macro NK_COMPONENT.
+ * @ingroup ECSCore
+ */
 // =============================================================================
 // Core/NkTypeRegistry.h
 // Registre central de tous les types de components.
@@ -41,14 +48,15 @@ namespace nkentseu {
 		// =========================================================================
 		// ComponentMeta
 		// =========================================================================
-		// Structure qui décrit tout ce que l'ECS a besoin de savoir sur un type
-		// de composant sans avoir à connaître T à la compilation.
-		// Elle contient :
-		//   - un identifiant unique,
-		//   - des pointeurs sur fonctions pour les opérations de cycle de vie,
-		//   - la taille, l'alignement, et un hash du nom du type.
-		// Cette indirection permet de manipuler les données de composants de
-		// manière générique (par exemple dans les chunks de stockage).
+		/**
+		 * @brief Tout ce que l'ECS doit savoir d'un type de composant sans connaître T : numéro, nom, taille,
+		 *        alignement, fonctions de cycle de vie et crochets de réflexion.
+		 *
+		 * C'est par elle que NkComponentPool construit, copie, déplace et détruit des valeurs.
+		 * @note Un composant déclaré par un script (RegisterDynamic) n'a pas de fonctions de cycle de vie :
+		 *       il est traité comme des octets (copiés, ou mis à zéro).
+		 * @ingroup ECSCore
+		 */
 		struct ComponentMeta {
 				// Identifiant unique attribué par le registre.
 				NkComponentId id = kInvalidComponentId;
@@ -207,24 +215,32 @@ namespace nkentseu {
 		// =========================================================================
 		// NkTypeRegistry – Singleton global gérant l'enregistrement des types
 		// =========================================================================
-		// Cette classe est responsable de l'attribution des identifiants uniques
-		// (NkComponentId) pour chaque type de composant.
-		// Elle utilise un mécanisme d'enregistrement paresseux (lazy) :
-		// le premier appel à `IdOf<T>` ou `Register<T>` déclenche l'assignation.
-		// Les métadonnées associées sont stockées dans un tableau indexé par l'ID.
+		/**
+		 * @brief Le registre unique des types de composants : il donne un numéro à chaque type, au premier
+		 *        usage, et garde ses métadonnées (ComponentMeta) dans un tableau indexé par ce numéro.
+		 * @note kMaxComponentTypes types au plus. Register et RegisterDynamic sont sûrs entre fils (verrou
+		 *       interne) ; les numéros dépendent de l'ordre du premier usage.
+		 * @ingroup ECSCore
+		 */
 		class NkTypeRegistry {
 			public:
-				// Accès au singleton (thread‑safe en C++11 et ultérieur).
+				/**
+				 * @brief Le registre unique du programme (variable statique locale).
+				 * @return Référence sur le registre.
+				 */
 				static NkTypeRegistry &Global() noexcept {
 					static NkTypeRegistry sInstance;
 					return sInstance;
 				}
 
-				// ---------------------------------------------------------------------
-				// Enregistre le type T si ce n'est pas déjà fait et retourne son ID.
-				// Cette méthode est thread‑safe grâce à un double‑checked locking
-				// et un spinlock interne.
-				// ---------------------------------------------------------------------
+				/**
+				 * @brief Enregistre le type T s'il ne l'est pas encore et rend son numéro.
+				 *
+				 * Lecture sans verrou quand le numéro existe déjà ; sinon, sous le verrou, les métadonnées sont
+				 * remplies (nom typeid, taille, alignement, fonctions de cycle de vie de T).
+				 * @tparam T Type du composant (const et référence retirés).
+				 * @return Son numéro ; une assertion échoue au-delà de kMaxComponentTypes.
+				 */
 				template <typename T> NkComponentId Register() noexcept {
 					// Supprime les qualificateurs const et référence.
 					using TRaw = std::remove_const_t<std::remove_reference_t<T>>;
@@ -288,6 +304,15 @@ namespace nkentseu {
 				// rend kInvalidComponentId : pas d'écrasement silencieux.
 				// Le nom n'est PAS copié : il doit vivre aussi longtemps que le registre.
 				// ---------------------------------------------------------------------
+				/**
+				 * @brief Enregistre un composant déclaré à l'exécution (par un script), sans type C++.
+				 * @param name  Nom du composant ; non copié, il doit vivre aussi longtemps que le registre.
+				 * @param size  Taille en octets, non nulle.
+				 * @param align Alignement en octets, puissance de deux.
+				 * @return Son numéro : le même pour un même nom, une même taille et un même alignement ;
+				 *         kInvalidComponentId si un argument est invalide, si le nom est pris autrement ou si
+				 *         le registre est plein.
+				 */
 				NkComponentId RegisterDynamic(const char *name, uint32 size, uint32 align) noexcept {
 					if (name == nullptr || name[0] == '\0' || size == 0u || align == 0u || (align & (align - 1u)) != 0u) {
 						return kInvalidComponentId;
@@ -321,6 +346,12 @@ namespace nkentseu {
 				// (25/11/2026, scripts) Identifiant d'un composant par son NOM (celui de
 				// NK_COMPONENT, de SetName ou de RegisterDynamic) ; kInvalidComponentId sinon.
 				// ---------------------------------------------------------------------
+				/**
+				 * @brief Le numéro d'un composant enregistré, par son nom.
+				 * @param name Nom donné par NK_COMPONENT, SetName ou RegisterDynamic.
+				 * @return Son numéro, ou kInvalidComponentId (nom nul ou inconnu).
+				 * @note Lecture sans verrou.
+				 */
 				[[nodiscard]] NkComponentId FindByName(const char *name) const noexcept {
 					return FindByNameNoLock(name);
 				}
@@ -329,6 +360,11 @@ namespace nkentseu {
 				// Remplace le nom du composant par une chaîne plus lisible.
 				// Typiquement appelé par la macro NK_COMPONENT.
 				// ---------------------------------------------------------------------
+				/**
+				 * @brief Remplace le nom d'un composant par un nom lisible (macro NK_COMPONENT).
+				 * @param id   Numéro du composant ; ignoré au-delà de kMaxComponentTypes.
+				 * @param name Nouveau nom, non copié (un littéral).
+				 */
 				void SetName(NkComponentId id, const char *name) noexcept {
 					if (id < kMaxComponentTypes) {
 						mMetas[id].name = name;
@@ -339,6 +375,13 @@ namespace nkentseu {
 				// Renseigne les hooks de reflexion/serialisation d'un composant.
 				// Appele par le pont NkRegisterComponentReflection<T>() (Phase 4).
 				// ---------------------------------------------------------------------
+				/**
+				 * @brief Branche la réflexion et la sérialisation d'un composant (NkRegisterComponentReflection<T>).
+				 * @param id           Numéro du composant ; ignoré au-delà de kMaxComponentTypes.
+				 * @param reflectClass Classe NKReflection générée pour le composant.
+				 * @param serialize    Crochet qui écrit une valeur dans une archive.
+				 * @param deserialize  Crochet qui relit une valeur depuis une archive.
+				 */
 				void SetReflection(NkComponentId id, const ::nkentseu::reflection::NkClass *reflectClass,
 								   void (*serialize)(const void *, ::nkentseu::NkArchive &),
 								   void (*deserialize)(void *, const ::nkentseu::NkArchive &)) noexcept {
@@ -353,6 +396,11 @@ namespace nkentseu {
 				// Récupère les métadonnées d'un composant à partir de son ID.
 				// Retourne nullptr si l'ID est invalide ou non enregistré.
 				// ---------------------------------------------------------------------
+				/**
+				 * @brief Les métadonnées d'un composant.
+				 * @param id Numéro du composant.
+				 * @return Ses métadonnées, ou nullptr si `id` n'est pas inférieur à Count().
+				 */
 				[[nodiscard]] const ComponentMeta *Get(NkComponentId id) const noexcept {
 					if (id >= mNumRegistered) {
 						return nullptr;
@@ -363,6 +411,10 @@ namespace nkentseu {
 				// ---------------------------------------------------------------------
 				// Retourne le nombre total de types enregistrés jusqu'à présent.
 				// ---------------------------------------------------------------------
+				/**
+				 * @brief Le nombre de cases utiles : le plus haut numéro attribué, plus un.
+				 * @return Ce nombre.
+				 */
 				[[nodiscard]] uint32 Count() const noexcept {
 					return mNumRegistered;
 				}
@@ -370,6 +422,11 @@ namespace nkentseu {
 				// ---------------------------------------------------------------------
 				// Helper : retourne l'ID du type T (enregistre automatiquement si besoin).
 				// ---------------------------------------------------------------------
+				/**
+				 * @brief Le numéro du type T, enregistré au besoin (même chose que Register<T>()).
+				 * @tparam T Type du composant.
+				 * @return Son numéro.
+				 */
 				template <typename T> [[nodiscard]] NkComponentId IdOf() noexcept {
 					return Register<T>();
 				}
@@ -379,6 +436,11 @@ namespace nkentseu {
 				// Utilisé par la couche moteur (Noge : prefab/factory) comme clé de
 				// composant. Voir doc NkWorld.h (« typeid().name() -> TypeName<T>() »).
 				// ---------------------------------------------------------------------
+				/**
+				 * @brief Le nom du type T dans le registre (enregistré au besoin), clé de composant du moteur.
+				 * @tparam T Type du composant.
+				 * @return Son nom (celui de NK_COMPONENT s'il est posé, sinon celui de typeid), ou "".
+				 */
 				template <typename T> [[nodiscard]] const char *TypeName() noexcept {
 					const NkComponentId id = Register<T>();
 					return (id < kMaxComponentTypes && mMetas[id].name) ? mMetas[id].name : "";
@@ -388,6 +450,11 @@ namespace nkentseu {
 				// Version const – ne modifie pas l'état du registre.
 				// Si le type n'a jamais été enregistré, retourne kInvalidComponentId.
 				// ---------------------------------------------------------------------
+				/**
+				 * @brief Le numéro du type T s'il est déjà enregistré, sans rien enregistrer.
+				 * @tparam T Type du composant.
+				 * @return Son numéro, ou kInvalidComponentId s'il n'a jamais été enregistré.
+				 */
 				template <typename T> [[nodiscard]] NkComponentId IdOfConst() const noexcept {
 					using TRaw = std::remove_const_t<std::remove_reference_t<T>>;
 					const NkComponentId id = detail::ComponentIdStorage<TRaw>::value.load(std::memory_order_acquire);
@@ -441,6 +508,9 @@ namespace nkentseu {
 						std::atomic_flag flag = ATOMIC_FLAG_INIT;
 
 						// Boucle jusqu'à l'acquisition du verrou.
+						/**
+						 * @brief Prend le verrou, en attente active jusqu'à ce qu'il se libère.
+						 */
 						void lock() noexcept {
 							while (flag.test_and_set(std::memory_order_acquire)) {
 								// attente active
@@ -448,6 +518,9 @@ namespace nkentseu {
 						}
 
 						// Libère le verrou.
+						/**
+						 * @brief Rend le verrou.
+						 */
 						void unlock() noexcept {
 							flag.clear(std::memory_order_release);
 						}
@@ -473,12 +546,22 @@ namespace nkentseu {
 		// Helpers globaux – accès simplifié depuis n'importe où dans l'ECS
 		// =========================================================================
 
-		// Retourne l'identifiant de composant pour le type T.
+		/**
+		 * @brief Le numéro de composant du type T dans le registre global, enregistré au besoin.
+		 * @tparam T Type du composant.
+		 * @return Son numéro.
+		 * @ingroup ECSCore
+		 */
 		template <typename T> [[nodiscard]] NKECS_INLINE NkComponentId NkIdOf() noexcept {
 			return NkTypeRegistry::Global().IdOf<T>();
 		}
 
-		// Retourne un pointeur vers les métadonnées associées au type T.
+		/**
+		 * @brief Les métadonnées du type T dans le registre global, enregistré au besoin.
+		 * @tparam T Type du composant.
+		 * @return Ses métadonnées (jamais nul une fois T enregistré).
+		 * @ingroup ECSCore
+		 */
 		template <typename T> [[nodiscard]] NKECS_INLINE const ComponentMeta *NkMetaOf() noexcept {
 			const NkComponentId id = NkIdOf<T>();
 			return NkTypeRegistry::Global().Get(id);
@@ -490,6 +573,12 @@ namespace nkentseu {
 		// Utilisé pour définir les archétypes (signature d'une entité) et les
 		// requêtes (Query). Chaque bit correspond à un ComponentId.
 		// La taille est fixée à kMaxComponentTypes bits (256 bits → 4 mots de 64).
+		/**
+		 * @brief Un ensemble de numéros de composants, un bit par numéro (kMaxComponentTypes bits).
+		 * @note Sert de signature aux archétypes et de filtre aux requêtes. Un numéro hors bornes est ignoré
+		 *       par Set et Clear, et absent pour Has.
+		 * @ingroup ECSCore
+		 */
 		struct NkComponentMask {
 				// Nombre de mots de 64 bits nécessaires pour couvrir tous les composants.
 				static constexpr uint32 kWords = kMaxComponentTypes / 64u;
@@ -497,21 +586,31 @@ namespace nkentseu {
 				// Les bits sont stockés dans un tableau de uint64.
 				uint64 words[kWords] = {};
 
-				// Active le bit correspondant à l'ID `id`.
+				/**
+				 * @brief Ajoute un composant à l'ensemble.
+				 * @param id Numéro du composant.
+				 */
 				void Set(NkComponentId id) noexcept {
 					if (id < kMaxComponentTypes) {
 						words[id / 64u] |= (1ULL << (id % 64u));
 					}
 				}
 
-				// Désactive le bit correspondant à l'ID `id`.
+				/**
+				 * @brief Retire un composant de l'ensemble.
+				 * @param id Numéro du composant.
+				 */
 				void Clear(NkComponentId id) noexcept {
 					if (id < kMaxComponentTypes) {
 						words[id / 64u] &= ~(1ULL << (id % 64u));
 					}
 				}
 
-				// Teste si le bit correspondant à `id` est actif.
+				/**
+				 * @brief Dit si un composant est dans l'ensemble.
+				 * @param id Numéro du composant.
+				 * @return true s'il y est ; false s'il n'y est pas ou si `id` est hors bornes.
+				 */
 				[[nodiscard]] bool Has(NkComponentId id) const noexcept {
 					if (id >= kMaxComponentTypes) {
 						return false;
@@ -519,8 +618,11 @@ namespace nkentseu {
 					return (words[id / 64u] >> (id % 64u)) & 1ULL;
 				}
 
-				// Vérifie si ce masque contient **tous** les bits de `other`.
-				// (i.e. `this` est un sur‑ensemble de `other`).
+				/**
+				 * @brief Dit si cet ensemble contient tous les composants d'un autre.
+				 * @param other Ensemble cherché.
+				 * @return true si cet ensemble est un sur-ensemble de `other` (vrai aussi si `other` est vide).
+				 */
 				[[nodiscard]] bool ContainsAll(const NkComponentMask &other) const noexcept {
 					for (uint32 i = 0; i < kWords; ++i) {
 						if ((words[i] & other.words[i]) != other.words[i]) {
@@ -530,7 +632,11 @@ namespace nkentseu {
 					return true;
 				}
 
-				// Vérifie si ce masque et `other` partagent au moins un bit actif.
+				/**
+				 * @brief Dit si les deux ensembles ont au moins un composant en commun.
+				 * @param other Autre ensemble.
+				 * @return true s'ils se recoupent.
+				 */
 				[[nodiscard]] bool HasAny(const NkComponentMask &other) const noexcept {
 					for (uint32 i = 0; i < kWords; ++i) {
 						if (words[i] & other.words[i]) {
@@ -540,7 +646,10 @@ namespace nkentseu {
 					return false;
 				}
 
-				// Vrai si aucun bit n'est actif.
+				/**
+				 * @brief Dit si l'ensemble est vide.
+				 * @return true si aucun composant n'y est.
+				 */
 				[[nodiscard]] bool IsEmpty() const noexcept {
 					for (uint32 i = 0; i < kWords; ++i) {
 						if (words[i]) {
@@ -550,22 +659,36 @@ namespace nkentseu {
 					return true;
 				}
 
-				// Opérateurs de comparaison (utilisés pour l'égalité des archétypes).
+				/**
+				 * @brief Égalité bit à bit (deux archétypes de même signature).
+				 * @param o Autre ensemble.
+				 * @return true si les deux ensembles sont identiques.
+				 */
 				bool operator==(const NkComponentMask &o) const noexcept {
 					return std::memcmp(words, o.words, sizeof(words)) == 0;
 				}
 
+				/**
+				 * @brief Négation de l'égalité.
+				 * @param o Autre ensemble.
+				 * @return true si les deux ensembles diffèrent d'au moins un composant.
+				 */
 				bool operator!=(const NkComponentMask &o) const noexcept {
 					return !(*this == o);
 				}
 
-				// Calcule un hash 64 bits du masque (via FNV‑1a).
-				// Utilisé pour stocker les archétypes dans une table de hachage.
+				/**
+				 * @brief Empreinte 64 bits de l'ensemble (FNV-1a sur ses mots), clé de la table des archétypes.
+				 * @return L'empreinte.
+				 */
 				[[nodiscard]] uint64 Hash() const noexcept {
 					return detail::FNV1aBytes(reinterpret_cast<const uint8 *>(words), sizeof(words));
 				}
 
-				// Compte le nombre de bits à 1 (nombre de composants dans la signature).
+				/**
+				 * @brief Le nombre de composants dans l'ensemble.
+				 * @return Le nombre de bits à 1.
+				 */
 				[[nodiscard]] uint32 Count() const noexcept {
 					uint32 n = 0;
 					for (uint32 i = 0; i < kWords; ++i) {
@@ -574,8 +697,10 @@ namespace nkentseu {
 					return n;
 				}
 
-				// Parcourt tous les bits actifs et appelle la fonction `fn` avec l'ID.
-				// Utile pour itérer sur les composants d'un archétype.
+				/**
+				 * @brief Appelle une fonction pour chaque composant de l'ensemble, par numéro croissant.
+				 * @param fn Fonction appelée avec chaque NkComponentId.
+				 */
 				template <typename Fn> void ForEach(Fn &&fn) const noexcept {
 					for (uint32 w = 0; w < kWords; ++w) {
 						uint64 word = words[w];

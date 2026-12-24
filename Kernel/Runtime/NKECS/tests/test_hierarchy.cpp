@@ -15,7 +15,7 @@
 //     (h6) aucun plafond : 300 enfants sous un meme parent (Noge : 64)
 //   - Standalone, sans framework externe (comme les deux autres suites).
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
 

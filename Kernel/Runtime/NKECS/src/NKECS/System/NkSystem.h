@@ -1,3 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkSystem.h
+ * @brief La classe de base des systèmes (NkSystem), leur description (NkSystemDesc) et leurs phases
+ *        (NkSystemGroup).
+ * @ingroup ECSSystems
+ */
 // =============================================================================
 // System/NkSystem.h
 // =============================================================================
@@ -43,6 +50,11 @@ namespace nkentseu {
 		// de noms ANONYMES de deux unités de compilation ont la même empreinte (l'ancien type_index les
 		// distinguait) ; cela ne compte que s'ils vivent dans le même ordonnanceur et servent à After<> ou à
 		// SetEnabled<>. Les const et volatile sont retirés, comme typeid le faisait.
+		/**
+		 * @brief L'identité d'un type de système : une empreinte de 64 bits de son nom complet.
+		 * @note Même valeur dans l'exécutable et ses DLL. Deux types de même nom dans deux espaces de noms
+		 *       anonymes ont la même empreinte (voir le commentaire au-dessus).
+		 */
 		using NkSystemTypeId = uint64;
 
 		namespace detail {
@@ -52,6 +64,11 @@ namespace nkentseu {
 			}
 		} // namespace detail
 
+		/**
+		 * @brief L'empreinte du type de système T, const et volatile retirés (calculée une fois).
+		 * @tparam T Type de système.
+		 * @return Son NkSystemTypeId, utilisé par After<T>() et NkScheduler::SetEnabled<T>().
+		 */
 		template <typename T> [[nodiscard]] inline NkSystemTypeId NkSystemTypeKey() noexcept {
 			return detail::NkSystemTypeKeyRaw<traits::NkRemoveCV_t<T>>();
 		}
@@ -59,9 +76,12 @@ namespace nkentseu {
 		// =====================================================================
 		// NkSystemGroup
 		// =====================================================================
-		// Énumération des phases d'exécution dans une frame.
-		// L'ordre est fixe : PreUpdate → Update → PostUpdate → FixedUpdate → Render.
-		// Le scheduler exécute les systèmes groupe par groupe.
+		/**
+		 * @brief La phase de l'image où tourne un système.
+		 * @note NkScheduler::Run enchaîne PreUpdate, Update, PostUpdate puis Render ; FixedUpdate ne tourne
+		 *       que dans NkScheduler::RunFixed, que la boucle de jeu appelle à pas fixe.
+		 * @ingroup ECSSystems
+		 */
 		enum class NkSystemGroup : uint8 {
 			PreUpdate = 0,	 // Avant la logique principale (ex: traitement des entrées)
 			Update = 1,		 // Logique de jeu principale (déplacement, IA, etc.)
@@ -74,8 +94,13 @@ namespace nkentseu {
 		// =====================================================================
 		// NkSystemDesc
 		// =====================================================================
-		// Descripteur déclaratif des dépendances et propriétés d'un système.
-		// Utilisé par le scheduler pour l'ordonnancement et la parallélisation.
+		/**
+		 * @brief La description d'un système : ce qu'il lit et écrit, son groupe, sa priorité, ses dépendances.
+		 *
+		 * L'ordonnanceur s'en sert pour ordonner les systèmes d'un groupe et décider lesquels peuvent
+		 * tourner en même temps. Les méthodes se chaînent : `NkSystemDesc{}.Reads<A>().Writes<B>()`.
+		 * @ingroup ECSSystems
+		 */
 		struct NkSystemDesc {
 				// --- Masques de composants ---
 				NkComponentMask readMask;	 // Composants lus (accès en lecture seule)
@@ -95,51 +120,83 @@ namespace nkentseu {
 				// Méthodes de configuration (fluent API)
 				// -----------------------------------------------------------------
 
-				// Déclare que le système lit le composant T.
+				/**
+				 * @brief Déclare que le système lit le composant T.
+				 * @tparam T Composant (const ignoré).
+				 * @return Cette description, pour enchaîner.
+				 */
 				template <typename T> NkSystemDesc &Reads() noexcept {
 					readMask.Set(NkIdOf<traits::NkRemoveConst_t<T>>());
 					return *this;
 				}
 
-				// Déclare que le système écrit le composant T (implique aussi la lecture).
+				/**
+				 * @brief Déclare que le système écrit le composant T (et donc le lit aussi).
+				 * @tparam T Composant (const ignoré).
+				 * @return Cette description, pour enchaîner.
+				 */
 				template <typename T> NkSystemDesc &Writes() noexcept {
 					writeMask.Set(NkIdOf<traits::NkRemoveConst_t<T>>());
 					readMask.Set(NkIdOf<traits::NkRemoveConst_t<T>>()); // write implique read
 					return *this;
 				}
 
-				// Déclare que le système exclut les entités possédant T de ses requêtes.
+				/**
+				 * @brief Note le composant T dans le masque d'exclusion du système.
+				 * @tparam T Composant (const ignoré).
+				 * @return Cette description, pour enchaîner.
+				 * @note Le masque est une donnée pour le système ; l'ordonnanceur ne s'en sert pas pour ordonner.
+				 */
 				template <typename T> NkSystemDesc &Excludes() noexcept {
 					excludeMask.Set(NkIdOf<traits::NkRemoveConst_t<T>>());
 					return *this;
 				}
 
-				// Déclare une dépendance : ce système doit s'exécuter après `OtherSystem`.
 				// (ecs-std) était afterTypes.push_back(std::type_index(typeid(OtherSystem)))
+				/**
+				 * @brief Déclare que ce système tourne après le système de type OtherSystem (même groupe).
+				 * @tparam OtherSystem Type du système à attendre.
+				 * @return Cette description, pour enchaîner.
+				 */
 				template <typename OtherSystem> NkSystemDesc &After() noexcept {
 					afterTypes.PushBack(NkSystemTypeKey<OtherSystem>());
 					return *this;
 				}
 
-				// Définit le groupe d'exécution.
+				/**
+				 * @brief Choisit la phase de l'image où le système tourne.
+				 * @param g Groupe (Update par défaut).
+				 * @return Cette description, pour enchaîner.
+				 */
 				NkSystemDesc &InGroup(NkSystemGroup g) noexcept {
 					group = g;
 					return *this;
 				}
 
-				// Définit la priorité (affecte l'ordre au sein du groupe).
+				/**
+				 * @brief Fixe la priorité dans le groupe : la plus petite passe d'abord, à dépendances égales.
+				 * @param p Priorité (0 par défaut).
+				 * @return Cette description, pour enchaîner.
+				 */
 				NkSystemDesc &WithPriority(float32 p) noexcept {
 					priority = p;
 					return *this;
 				}
 
-				// Force l'exécution séquentielle (pas de parallélisation).
+				/**
+				 * @brief Interdit au système de tourner sur un fil de travail : il tourne sur le fil principal.
+				 * @return Cette description, pour enchaîner.
+				 */
 				NkSystemDesc &Sequential() noexcept {
 					runInParallel = false;
 					return *this;
 				}
 
-				// Donne un nom au système (pour les logs et le profilage).
+				/**
+				 * @brief Donne un nom au système, pour les journaux et le débogage.
+				 * @param n Chaîne qui doit vivre aussi longtemps que la description (non copiée).
+				 * @return Cette description, pour enchaîner.
+				 */
 				NkSystemDesc &Named(const char *n) noexcept {
 					name = n;
 					return *this;
@@ -148,9 +205,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Détection de conflit avec un autre descripteur
 				// -----------------------------------------------------------------
-				// Deux systèmes sont en conflit si l'un écrit un composant que
-				// l'autre lit ou écrit. Ils ne peuvent alors pas s'exécuter en
-				// parallèle et doivent être ordonnés.
+				/**
+				 * @brief Vrai si les deux systèmes ne peuvent pas tourner en même temps : l'un écrit un
+				 *        composant que l'autre lit ou écrit.
+				 * @param other Description de l'autre système.
+				 * @return true en cas de conflit ; l'ordonnanceur les met alors dans des vagues différentes.
+				 */
 				[[nodiscard]] bool ConflictsWith(const NkSystemDesc &other) const noexcept {
 					for (uint32 w = 0; w < NkComponentMask::kWords; ++w) {
 						// write vs read
@@ -173,38 +233,61 @@ namespace nkentseu {
 		// =====================================================================
 		// NkSystem
 		// =====================================================================
-		// Classe de base abstraite pour tous les systèmes.
-		// Un système doit implémenter `Describe()` et `Execute()`.
+		/**
+		 * @brief La classe de base d'un système : une logique qui tourne à chaque image sur le monde.
+		 *
+		 * Un système dérivé écrit Describe() (ce qu'il lit et écrit, son groupe) et Execute() (son travail).
+		 * Il s'enregistre par NkScheduler::AddSystem<T>(), qui le possède.
+		 * @note Un système parallèle peut tourner sur un fil de travail : il ne change pas la structure du
+		 *       monde directement (passer par les commandes différées).
+		 * @ingroup ECSSystems
+		 */
 		class NkSystem {
 			public:
 				virtual ~NkSystem() noexcept = default;
 
-				// Retourne le descripteur déclarant les dépendances du système.
-				// Appelé une seule fois lors de l'enregistrement dans le scheduler.
+				/**
+				 * @brief La description du système, lue une fois à son enregistrement.
+				 * @return Sa NkSystemDesc (accès, groupe, priorité, dépendances).
+				 */
 				[[nodiscard]] virtual NkSystemDesc Describe() const = 0;
 
-				// Fonction principale appelée à chaque frame par le scheduler.
-				// Reçoit une référence au monde et le temps écoulé depuis la dernière frame.
+				/**
+				 * @brief Le travail du système, appelé une fois par passage de son groupe s'il est actif.
+				 * @param world Monde sur lequel il travaille.
+				 * @param dt    Durée de l'image (ou du pas fixe), en secondes.
+				 */
 				virtual void Execute(NkWorld &world, float32 dt) = 0;
 
-				// --- Hooks optionnels (surchargeables) ---
-				// Appelé lorsque le système est ajouté à un monde.
+				/**
+				 * @brief Appelé une fois à l'initialisation de l'ordonnanceur (ou à l'ajout, s'il est déjà
+				 *        initialisé), que le système soit actif ou non. Ne fait rien par défaut.
+				 */
 				virtual void OnCreate(NkWorld & /*world*/) noexcept {
 				}
 
-				// Appelé lorsque le système est retiré du monde.
+				/**
+				 * @brief Appelé une fois par NkScheduler::Shutdown. Ne fait rien par défaut.
+				 */
 				virtual void OnDestroy(NkWorld & /*world*/) noexcept {
 				}
 
-				// Appelé lorsque le système est activé.
+				/**
+				 * @brief Appelé quand SetEnabled(true) réactive le système. Ne fait rien par défaut.
+				 */
 				virtual void OnEnable() noexcept {
 				}
 
-				// Appelé lorsque le système est désactivé.
+				/**
+				 * @brief Appelé quand SetEnabled(false) coupe le système. Ne fait rien par défaut.
+				 */
 				virtual void OnDisable() noexcept {
 				}
 
-				// --- Gestion de l'état actif/inactif ---
+				/**
+				 * @brief Vrai si le système tourne (actif par défaut).
+				 * @return L'état actif.
+				 */
 				[[nodiscard]] bool IsEnabled() const noexcept {
 					return mEnabled;
 				}
@@ -212,6 +295,10 @@ namespace nkentseu {
 				// (25/11/2026, scripts-2) Prévient le système d'un CHANGEMENT d'état (OnEnable / OnDisable),
 				// comme OnStartRunning / OnStopRunning d'Unity. Avant : OnEnable et OnDisable n'étaient
 				// appelés nulle part (banc Engine/Noge/tests/test_angelscript_banc_commun.cpp, s1).
+				/**
+				 * @brief Active ou coupe le système ; OnEnable ou OnDisable n'est appelé que si l'état change.
+				 * @param enabled true pour l'activer, false pour le couper.
+				 */
 				void SetEnabled(bool enabled) noexcept {
 					if (enabled == mEnabled) {
 						return;
@@ -238,11 +325,16 @@ namespace nkentseu {
 		// =====================================================================
 		// NkLambdaSystem
 		// =====================================================================
-		// Implémentation pratique d'un système à partir d'une lambda.
-		// Utile pour le prototypage rapide ou les petits systèmes.
+		/**
+		 * @brief Un système fait d'une description et d'une fonction, sans classe à écrire.
+		 * @note Créé par NkScheduler::AddLambda.
+		 * @ingroup ECSSystems
+		 */
 		class NkLambdaSystem final : public NkSystem {
 			public:
-				// Type de la fonction exécutée.
+				/**
+				 * @brief La fonction exécutée : `void(NkWorld &world, float32 dt)`.
+				 */
 				using ExecFn = NkFunction<void(NkWorld &, float32)>; // (ecs-std) était std::function
 
 				// Constructeur prenant un descripteur et une fonction.

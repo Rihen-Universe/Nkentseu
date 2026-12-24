@@ -25,7 +25,7 @@
  *    6. Intégration dans un éditeur (EditorLayer pattern)
  *    7. Bonnes pratiques et anti-patterns à éviter
  *
- * @author nkentseu
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @version 1.0
  * @date 2026
  */
@@ -2287,5 +2287,5 @@ void Example_SafeCleanupInEndPlay() {
  *
  * @version 1.0
  * @date 2026
- * @author nkentseu
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  */

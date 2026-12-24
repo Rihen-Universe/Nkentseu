@@ -1,3 +1,9 @@
+/**
+ * @file NkHierarchy.h
+ * @brief La hiérarchie des entités : le composant NkParent et les fonctions qui posent un parent, parcourent les
+ *        enfants et descendants, et détruisent un sous-arbre.
+ * @ingroup ECSHierarchy
+ */
 //
 // NkHierarchy.h
 // =============================================================================
@@ -33,7 +39,7 @@
 //     de la verite unique, assume ; un moteur qui en a besoin a chaque trame
 //     trie une fois par profondeur, cf. Unkeny)
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
 
@@ -49,20 +55,33 @@
 namespace nkentseu {
 	namespace ecs {
 
-		/// Profondeur au-dela de laquelle une chaine de parents est tenue pour
-		/// corrompue (boucle ecrite a la main dans le composant). Aucune scene
-		/// reelle n'en approche ; c'est un garde-fou, pas une limite de design.
+		/**
+		 * @brief Profondeur au-delà de laquelle une chaîne de parents est tenue pour corrompue.
+		 * @note Une boucle écrite à la main dans NkParent s'arrête là. Aucune scène réelle n'en
+		 *       approche : c'est un garde-fou, pas une limite de conception.
+		 */
 		static constexpr uint32 kMaxHierarchyDepth = 1024u;
 
 		// =====================================================================
 		// NkParent — le lien, porte par l'ENFANT. Invalid() = racine.
 		// =====================================================================
+		/**
+		 * @brief Le composant qui relie un enfant à son parent ; il est porté par l'ENFANT.
+		 * @note Une entité sans NkParent, ou dont `entity` vaut Invalid(), est une racine. Le lien
+		 *       se pose par NkSetParent, qui refuse les boucles.
+		 * @ingroup ECSHierarchy
+		 */
 		struct NkParent {
 				NkEntityId entity = NkEntityId::Invalid(); ///< Invalid() = racine
 		};
 		NK_COMPONENT(NkParent)
 
-		/// Le parent VIVANT de `e`, ou Invalid() (racine, ou parent detruit).
+		/**
+		 * @brief Le parent VIVANT de `e`, ou Invalid() (racine, ou parent detruit).
+		 * @param world Monde où vit l'entité.
+		 * @param e     Entité dont on cherche le parent.
+		 * @return Le parent s'il est vivant ; NkEntityId::Invalid() pour une racine ou un parent détruit.
+		 */
 		inline NkEntityId NkGetParent(const NkWorld &world, NkEntityId e) noexcept {
 			const NkParent *p = world.Get<NkParent>(e);
 			if (p == nullptr || !world.IsAlive(p->entity)) {
@@ -71,7 +90,14 @@ namespace nkentseu {
 			return p->entity;
 		}
 
-		/// `e` est-il `ancestor`, ou l'un de ses descendants ? (e == ancestor : vrai)
+		/**
+		 * @brief `e` est-il `ancestor`, ou l'un de ses descendants ? (e == ancestor : vrai)
+		 * @param world    Monde où vivent les entités.
+		 * @param e        Entité testée.
+		 * @param ancestor Ancêtre supposé.
+		 * @return true si `ancestor` est `e` ou se trouve en remontant ses parents vivants
+		 *         (kMaxHierarchyDepth pas au plus) ; false sinon, ou si `e` est mort.
+		 */
 		inline bool NkIsDescendantOf(const NkWorld &world, NkEntityId e, NkEntityId ancestor) noexcept {
 			NkEntityId cur = e;
 			for (uint32 d = 0; d <= kMaxHierarchyDepth && world.IsAlive(cur); ++d) {
@@ -83,7 +109,12 @@ namespace nkentseu {
 			return false;
 		}
 
-		/// Nombre de parents vivants au-dessus de `e` (0 = racine).
+		/**
+		 * @brief Nombre de parents vivants au-dessus de `e` (0 = racine).
+		 * @param world Monde où vit l'entité.
+		 * @param e     Entité mesurée.
+		 * @return La profondeur, bornée par kMaxHierarchyDepth.
+		 */
 		inline uint32 NkHierarchyDepth(const NkWorld &world, NkEntityId e) noexcept {
 			uint32 d = 0;
 			NkEntityId cur = NkGetParent(world, e);
@@ -94,10 +125,17 @@ namespace nkentseu {
 			return d;
 		}
 
-		/// Rattache `child` a `parent`. `parent` Invalid() = detacher (racine).
-		/// Refuse — rend false sans rien changer — une entite morte, un lien de
-		/// soi a soi, et tout lien qui fermerait une boucle (parent descendant
-		/// de child). C'est la garde que NkSceneGraph::SetParent n'avait pas.
+		/**
+		 * @brief Rattache `child` a `parent`. `parent` Invalid() = detacher (racine).
+		 * Refuse — rend false sans rien changer — une entite morte, un lien de
+		 * soi a soi, et tout lien qui fermerait une boucle (parent descendant
+		 * de child). C'est la garde que NkSceneGraph::SetParent n'avait pas.
+		 * @param world  Monde où vivent les entités (NkParent y est ajouté ou retiré).
+		 * @param child  Entité à rattacher ; elle doit être vivante.
+		 * @param parent Nouveau parent, ou NkEntityId::Invalid() pour faire de `child` une racine.
+		 * @return true si le lien est posé (ou retiré) ; false, sans rien changer, sinon.
+		 * @note Ajoute ou retire un composant : pas pendant le parcours d'une requête.
+		 */
 		inline bool NkSetParent(NkWorld &world, NkEntityId child, NkEntityId parent) noexcept {
 			if (!world.IsAlive(child)) {
 				return false;
@@ -117,7 +155,12 @@ namespace nkentseu {
 			return true;
 		}
 
-		/// Les enfants DIRECTS vivants de `parent`, dans l'ordre de la requete.
+		/**
+		 * @brief Les enfants DIRECTS vivants de `parent`, dans l'ordre de la requete.
+		 * @param world  Monde parcouru (une requête sur NkParent, O(n) par appel).
+		 * @param parent Entité dont on veut les enfants.
+		 * @param out    Vidé puis rempli avec les enfants trouvés.
+		 */
 		inline void NkCollectChildren(NkWorld &world, NkEntityId parent, NkVector<NkEntityId> &out) noexcept {
 			out.Clear();
 			world.Query<NkParent>().ForEach([&](NkEntityId id, NkParent &p) {
@@ -127,8 +170,13 @@ namespace nkentseu {
 			});
 		}
 
-		/// Tous les descendants vivants de `root` (sans lui), parents AVANT
-		/// enfants : l'ordre qu'il faut pour propager une transformation.
+		/**
+		 * @brief Tous les descendants vivants de `root` (sans lui), parents AVANT
+		 * enfants : l'ordre qu'il faut pour propager une transformation.
+		 * @param world Monde parcouru (une requête par entité rencontrée).
+		 * @param root  Racine du sous-arbre ; elle n'est pas mise dans `out`.
+		 * @param out   Vidé puis rempli niveau par niveau (kMaxHierarchyDepth niveaux au plus).
+		 */
 		inline void NkCollectDescendants(NkWorld &world, NkEntityId root, NkVector<NkEntityId> &out) noexcept {
 			out.Clear();
 			NkVector<NkEntityId> level;
@@ -148,9 +196,13 @@ namespace nkentseu {
 			}
 		}
 
-		/// Detruit `root` ET toute sa descendance, feuilles d'abord.
-		/// ⚠️ Pas pendant une iteration de Query : NkWorld::Destroy deplace les
-		///    lignes d'archetype (meme regle que Destroy).
+		/**
+		 * @brief Detruit `root` ET toute sa descendance, feuilles d'abord.
+		 * ⚠️ Pas pendant une iteration de Query : NkWorld::Destroy deplace les
+		 *    lignes d'archetype (meme regle que Destroy).
+		 * @param world Monde où les entités sont détruites.
+		 * @param root  Racine du sous-arbre ; rien n'est fait si elle est déjà morte.
+		 */
 		inline void NkDestroyRecursive(NkWorld &world, NkEntityId root) noexcept {
 			if (!world.IsAlive(root)) {
 				return;

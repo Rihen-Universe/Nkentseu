@@ -1,3 +1,8 @@
+/**
+ * @file NkJsonSerialization.h
+ * @brief La sérialisation d'un composant seul dans une archive, par sa réflexion (typée ou par ComponentMeta).
+ * @ingroup ECSReflection
+ */
 // =============================================================================
 // FICHIER: NKECS/Serialization/NkJsonSerialization.h
 // MODULE : NKECS (Runtime)
@@ -30,7 +35,7 @@
 //   archive <-> JSON texte se fait via NKSerialization/JSON (NkJSONWriter /
 //   NkJSONReader) côté appelant.
 //
-//   Auteur : Rihen — 2026-06-24 — Proprietary, free to use and modify.
+//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — 2026-06-24 — Proprietary, free to use and modify.
 // =============================================================================
 
 #pragma once
@@ -138,6 +143,9 @@ namespace nkentseu {
 			/**
 			 * @brief Vrai si le composant identifié par `id` expose la (de)sérialisation
 			 *        réfléchie (hooks branchés via NkRegisterComponentReflection).
+			 * @param id Identifiant du composant dans le registre global (NkTypeRegistry::Global()).
+			 * @return true si le composant est connu, a une classe réfléchie et ses deux crochets
+			 *         serialize et deserialize ; false sinon (y compris pour un id inconnu).
 			 */
 			NKECS_INLINE nk_bool ComponentHasReflection(NkComponentId id) noexcept {
 				const ComponentMeta *meta = NkTypeRegistry::Global().Get(id);

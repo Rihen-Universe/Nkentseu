@@ -1,3 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkQuery.h
+ * @brief Les requêtes typées : parcourir les entités qui portent (ou non) une combinaison de composants.
+ * @ingroup ECSQuery
+ */
 // =============================================================================
 // Query/NkQuery.h
 // =============================================================================
@@ -56,12 +62,16 @@ namespace nkentseu {
 		// =====================================================================
 		// NkQueryResult<Ts...>
 		// =====================================================================
-		// Représente le résultat d'une requête sur le monde ECS.
-		// Les types `Ts` définissent les composants que l'on souhaite manipuler
-		// dans la boucle de traitement.
-		//
-		// La classe est généralement construite par `NkWorld::Query<Ts...>()`.
-		// Elle est non copiable mais déplaçable (retournée par valeur).
+		/**
+		 * @brief Une requête sur le monde : les entités qui ont tous les composants Ts, plus des filtres.
+		 *
+		 * Construite par NkWorld::Query<Ts...>(). With<T>() et Without<T>() ajoutent des filtres ;
+		 * ForEach et ForEachBatch parcourent les archétypes qui correspondent, au moment de l'appel.
+		 * @tparam Ts Composants passés à la fonction de parcours ; `const T` les passe en lecture.
+		 * @note Ne pas ajouter ni retirer de composant pendant un parcours : passer par
+		 *       NkWorld::AddDeferred ou un tampon de commandes.
+		 * @ingroup ECSQuery
+		 */
 		template <typename... Ts> class NkQueryResult {
 			public:
 				// -----------------------------------------------------------------
@@ -84,8 +94,11 @@ namespace nkentseu {
 				// Filtres additionnels (fluent API)
 				// -----------------------------------------------------------------
 
-				// Ajoute le composant `T` comme requis pour la requête.
-				// Modifie le masque `mFinalInclude` en conséquence.
+				/**
+				 * @brief Exige aussi le composant T, sans le passer à la fonction de parcours.
+				 * @tparam T Composant exigé (const ignoré).
+				 * @return La requête elle-même, pour enchaîner les filtres.
+				 */
 				template <typename T> NkQueryResult &With() noexcept {
 					mWithFilter.Set(NkIdOf<std::remove_const_t<T>>());
 					// Recalcule le masque final.
@@ -95,7 +108,11 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// Exclut les entités possédant le composant `T`.
+				/**
+				 * @brief Écarte les entités qui ont le composant T.
+				 * @tparam T Composant exclu (const ignoré).
+				 * @return La requête elle-même, pour enchaîner les filtres.
+				 */
 				template <typename T> NkQueryResult &Without() noexcept {
 					mWithoutFilter.Set(NkIdOf<std::remove_const_t<T>>());
 					return *this;
@@ -104,11 +121,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// ForEach : itération entité par entité
 				// -----------------------------------------------------------------
-				// Parcourt toutes les entités correspondant aux critères et appelle
-				// `fn` pour chacune.
-				//
-				// Signature de `fn` : void(NkEntityId, T1&, T2&, ...)
-				// Si un composant est qualifié `const T`, il sera passé en `const T&`.
+				/**
+				 * @brief Appelle fn pour chaque entité qui correspond, archétype par archétype.
+				 * @param fn Appelable `void(NkEntityId, T1&, T2&, ...)` ; un `const T` arrive en `const T&`.
+				 *           Il est appelé sur le fil courant, ligne après ligne.
+				 */
 				template <typename Fn> void ForEach(Fn &&fn) noexcept {
 					mGraph.ForEachMatching(mFinalInclude, mWithoutFilter, [&](NkArchetype *arch) noexcept {
 						const uint32 count = arch->Count();
@@ -134,12 +151,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// ForEachBatch : itération par archétype (accès aux tableaux bruts)
 				// -----------------------------------------------------------------
-				// Parcourt les archétypes compatibles et appelle `fn` une fois par
-				// archétype avec les pointeurs vers les tableaux de données.
-				//
-				// Signature de `fn` : void(uint32 count, const NkEntityId* entities,
-				//                          T1* comp1, T2* comp2, ...)
-				// Idéal pour du traitement vectorisé (SIMD) ou des calculs en masse.
+				/**
+				 * @brief Appelle fn une fois par archétype non vide, avec ses tableaux de composants.
+				 * @param fn Appelable `void(uint32 count, const NkEntityId *entities, T1 *c1, T2 *c2, ...)` :
+				 *           count lignes, les tableaux sont contigus (bon pour le traitement en masse).
+				 */
 				template <typename Fn> void ForEachBatch(Fn &&fn) noexcept {
 					mGraph.ForEachMatching(mFinalInclude, mWithoutFilter, [&](NkArchetype *arch) noexcept {
 						const uint32 count = arch->Count();
@@ -154,7 +170,10 @@ namespace nkentseu {
 				// Utilitaires de statistiques
 				// -----------------------------------------------------------------
 
-				// Retourne le nombre total d'entités satisfaisant la requête.
+				/**
+				 * @brief Compte les entités qui correspondent (somme des archétypes compatibles).
+				 * @return Le nombre d'entités au moment de l'appel.
+				 */
 				[[nodiscard]] uint32 Count() const noexcept {
 					uint32 total = 0;
 					// On doit utiliser `const_cast` car `ForEachMatching` n'est pas const.
@@ -164,7 +183,10 @@ namespace nkentseu {
 					return total;
 				}
 
-				// Retourne l'identifiant de la première entité trouvée, ou `Invalid()`.
+				/**
+				 * @brief La première entité trouvée (ligne 0 du premier archétype non vide).
+				 * @return Son identifiant, ou NkEntityId::Invalid() si aucune ne correspond.
+				 */
 				[[nodiscard]] NkEntityId First() const noexcept {
 					NkEntityId result = NkEntityId::Invalid();
 					const_cast<NkArchetypeGraph &>(mGraph).ForEachMatching(
@@ -176,7 +198,10 @@ namespace nkentseu {
 					return result;
 				}
 
-				// Vérifie si au moins une entité correspond à la requête.
+				/**
+				 * @brief Vrai si au moins une entité correspond.
+				 * @return Count() > 0.
+				 */
 				[[nodiscard]] bool Any() const noexcept {
 					return Count() > 0;
 				}
