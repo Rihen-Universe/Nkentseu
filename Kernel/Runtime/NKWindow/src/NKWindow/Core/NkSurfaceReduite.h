@@ -1,5 +1,5 @@
 // =============================================================================
-// NKWindow/Core/NkSurfaceReduite.h
+// NKWindow/Core/NkReducedSurface.h
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // (16/12/2026, nkora-vitesse-10) UNE SURFACE PLUS PETITE QUE L'ÉCRAN, agrandie par le système (Android : le compositeur, sans
@@ -13,21 +13,21 @@
 
 namespace nkentseu {
 	/// La part de l'écran à dessiner (0,25 à 1) pour un petit côté de `px` pixels.
-	using NkRegleSurface = float32 (*)(uint32 px);
+	using NkSurfaceRule = float32 (*)(uint32 px);
 
-	struct NkSurfaceReduite {
-			NkRegleSurface regle = nullptr;
-			float32 echelle = 1.f; ///< en vigueur (posée par la fenêtre)
+	struct NkReducedSurface {
+			NkSurfaceRule rule = nullptr;
+			float32 scale = 1.f; ///< en vigueur (posée par la fenêtre)
 	};
-	inline NkSurfaceReduite &NkSurfaceReduiteEtat() noexcept {
-		static NkSurfaceReduite e;
+	inline NkReducedSurface &NkReducedSurfaceState() noexcept {
+		static NkReducedSurface e;
 		return e;
 	}
-	inline void NkPoserRegleSurface(NkRegleSurface regle) noexcept {
-		NkSurfaceReduiteEtat().regle = regle;
+	inline void NkSetSurfaceRule(NkSurfaceRule rule) noexcept {
+		NkReducedSurfaceState().rule = rule;
 	}
 	/// L'échelle en vigueur : 1 sans règle, ou avant la fenêtre.
-	inline float32 NkEchelleSurface() noexcept {
-		return NkSurfaceReduiteEtat().echelle;
+	inline float32 NkSurfaceScale() noexcept {
+		return NkReducedSurfaceState().scale;
 	}
 } // namespace nkentseu

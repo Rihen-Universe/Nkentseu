@@ -157,8 +157,8 @@ namespace nkentseu {
 			// Point 2 : via fonction d'accès
 			NkWin32UnregisterWindow(hwnd);
 			SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
-			NkWin32ImeOublier(hwnd); // les proprietes posees par SetTextInputArea
-			NkWin32OublierAvantPleinEcran(hwnd); // (17/12/2026, W1) ce que le plein ecran devait rendre
+			NkWin32ImeForget(hwnd); // les proprietes posees par SetTextInputArea
+			NkWin32ForgetBeforeFullscreen(hwnd); // (17/12/2026, W1) ce que le plein ecran devait rendre
 			return DefWindowProcW(hwnd, msg, wp, lp);
 		}
 
@@ -177,16 +177,16 @@ namespace nkentseu {
 				// l'ecran ou la fenetre s'agrandit : quelques pixels debordaient sur l'ecran voisin d'une autre echelle. Et
 				// une barre des taches masquee ne pouvait plus revenir sous une fenetre agrandie. L'ecran est celui du
 				// rectangle PROPOSE (la fenetre n'y est peut-etre pas encore). Essai K de NkWindowSonde (k2, k4).
-				// ANCIEN (jusqu'au 17/12), garde pour memoire -- c'est le repli de NkWin32RectAgrandi :
+				// ANCIEN (jusqu'au 17/12), garde pour memoire -- c'est le repli de NkWin32MaximizedRect :
 				//   p->rgrc[0].left += fx; p->rgrc[0].top += fy; p->rgrc[0].right -= fx; p->rgrc[0].bottom -= fy;
 				const int fx = GetSystemMetrics(SM_CXFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
 				const int fy = GetSystemMetrics(SM_CYFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
 				RECT &client = p->rgrc[0];
-				const HMONITOR ecran = MonitorFromRect(&client, MONITOR_DEFAULTTONEAREST);
+				const HMONITOR screen = MonitorFromRect(&client, MONITOR_DEFAULTTONEAREST);
 				MONITORINFO info{};
 				info.cbSize = sizeof(info);
-				if (ecran && GetMonitorInfoW(ecran, &info)) {
-					client = NkWin32RectAgrandi(client, info.rcWork, NkWin32BordsMasques(info.rcMonitor, info.rcWork), fx, fy);
+				if (screen && GetMonitorInfoW(screen, &info)) {
+					client = NkWin32MaximizedRect(client, info.rcWork, NkWin32HiddenBorders(info.rcMonitor, info.rcWork), fx, fy);
 				} else { // aucun ecran lisible : le calcul d'avant
 					client.left += fx;
 					client.top += fy;
@@ -205,9 +205,9 @@ namespace nkentseu {
 	// =============================================================================
 
 	/// (05/11) Contre-epreuves du bouton agrandir (tools/banc_snap.sh).
-	static bool NkWin32_MutationSnap(const char *nom) {
+	static bool NkWin32_MutationSnap(const char *name) {
 		const char *m = std::getenv("NK_NKCODE_MUTATION");
-		return m && std::strcmp(m, nom) == 0;
+		return m && std::strcmp(m, name) == 0;
 	}
 
 	static NkModifierState NkWin32_CurrentMods() {
@@ -356,14 +356,14 @@ namespace nkentseu {
 			//    qu'a elle. Sans cette preference, deux fenetres de meme `name`
 			//    ne pourraient toujours pas avoir deux fonds differents.
 			case WM_ERASEBKGND: {
-				HBRUSH brosse = reinterpret_cast<HBRUSH>(GetPropW(hwnd, kNkWin32PropFond));
-				if (brosse == nullptr)
-					brosse = reinterpret_cast<HBRUSH>(GetClassLongPtrW(hwnd, GCLP_HBRBACKGROUND));
+				HBRUSH brush = reinterpret_cast<HBRUSH>(GetPropW(hwnd, kNkWin32PropBackground));
+				if (brush == nullptr)
+					brush = reinterpret_cast<HBRUSH>(GetClassLongPtrW(hwnd, GCLP_HBRBACKGROUND));
 				HDC hdc = reinterpret_cast<HDC>(wp);
-				if (brosse != nullptr && hdc != nullptr) {
+				if (brush != nullptr && hdc != nullptr) {
 					RECT client = {};
 					if (GetClientRect(hwnd, &client))
-						FillRect(hdc, &client, brosse);
+						FillRect(hdc, &client, brush);
 				}
 				result = 1;
 				break;
@@ -550,8 +550,8 @@ namespace nkentseu {
 			case WM_MOUSEMOVE: {
 				// (05/11) Le pointeur est revenu dans la zone client : la sortie du bouton agrandir est deja reglee. Windows envoie
 				// WM_NCMOUSELEAVE APRES ce message, et ce rejeu effacait alors la vraie position du bouton voisin.
-				if (owner && owner->mData.mMaxBtnSurvol && !NkWin32_MutationSnap("snap-sortie-efface"))
-					owner->mData.mMaxBtnSurvol = false;
+				if (owner && owner->mData.mMaxBtnHover && !NkWin32_MutationSnap("snap-sortie-efface"))
+					owner->mData.mMaxBtnHover = false;
 				if (owner && !owner->mData.mMouseTracking) {
 					TRACKMOUSEEVENT tme{};
 					tme.cbSize = sizeof(tme);
@@ -778,18 +778,18 @@ namespace nkentseu {
 				//    NKGui y ecrivait deux losanges. On garde la premiere moitie,
 				//    et c'est la paire qui part. Tout le plan de base (le seul qui
 				//    passait correctement jusqu'ici) est inchange.
-				static UINT sDemiHaut = 0;
+				static UINT sHalfTop = 0;
 				if (cp >= 0xD800u && cp <= 0xDBFFu) {
-					sDemiHaut = cp;
+					sHalfTop = cp;
 					break;
 				}
 				if (cp >= 0xDC00u && cp <= 0xDFFFu) {
-					if (sDemiHaut == 0) {
+					if (sHalfTop == 0) {
 						break; // moitie basse orpheline : rien a emettre
 					}
-					cp = 0x10000u + ((sDemiHaut - 0xD800u) << 10) + (cp - 0xDC00u);
+					cp = 0x10000u + ((sHalfTop - 0xD800u) << 10) + (cp - 0xDC00u);
 				}
-				sDemiHaut = 0;
+				sHalfTop = 0;
 				if (cp >= 32 && cp != 127) {
 					NkTextInputEvent evt(cp, winId);
 					EnqueueForWindow(evt);
@@ -811,7 +811,7 @@ namespace nkentseu {
 				// L'application dessine la composition elle-meme : l'IME ne
 				// doit pas en afficher une seconde par-dessus. Sinon, rien ne
 				// change : son affichage reste celui de toujours.
-				if (wp == TRUE && NkWin32ImeEstInline(hwnd)) {
+				if (wp == TRUE && NkWin32ImeIsInline(hwnd)) {
 					lp &= ~static_cast<LPARAM>(ISC_SHOWUICOMPOSITIONWINDOW);
 					result = DefWindowProcW(hwnd, msg, wp, lp);
 					suppressDefaultProc = true;
@@ -820,12 +820,12 @@ namespace nkentseu {
 			}
 
 			case WM_IME_STARTCOMPOSITION: {
-				NkWin32ImeAppliquerZone(hwnd);
+				NkWin32ImeApplyZone(hwnd);
 				NkTextCompositionEvent e(NkCompositionPhase::NK_COMPOSITION_BEGIN, "", 0, winId);
 				EnqueueForWindow(e);
 				// En mode « dessinee par l'application », ne pas laisser l'IME
 				// ouvrir sa fenetre de composition (recette de Chromium et SDL).
-				if (NkWin32ImeEstInline(hwnd)) {
+				if (NkWin32ImeIsInline(hwnd)) {
 					suppressDefaultProc = true;
 				}
 				break;
@@ -835,13 +835,13 @@ namespace nkentseu {
 				// lp == 0 : certains IME effacent la composition sans drapeau.
 				// C'est une mise a jour vers le vide, pas un silence.
 				if ((lp & GCS_COMPSTR) != 0 || lp == 0) {
-					char texte[NkTextCompositionEvent::TEXT_CAPACITY];
-					int32 curseur = 0;
-					NkWin32ImeLireComposition(hwnd, texte, sizeof(texte), curseur);
-					NkTextCompositionEvent e(NkCompositionPhase::NK_COMPOSITION_UPDATE, texte, curseur, winId);
+					char text[NkTextCompositionEvent::TEXT_CAPACITY];
+					int32 cursor = 0;
+					NkWin32ImeReadComposition(hwnd, text, sizeof(text), cursor);
+					NkTextCompositionEvent e(NkCompositionPhase::NK_COMPOSITION_UPDATE, text, cursor, winId);
 					EnqueueForWindow(e);
 				}
-				NkWin32ImeAppliquerZone(hwnd);
+				NkWin32ImeApplyZone(hwnd);
 				// PAS de suppressDefaultProc : c'est DefWindowProc qui fait du
 				// resultat (GCS_RESULTSTR) les WM_CHAR que toute application lit.
 				break;
@@ -889,20 +889,20 @@ namespace nkentseu {
 					TrackMouseEvent(&tme);
 					// (05/11) Cette demande remplace le suivi de la zone client : le prochain WM_MOUSEMOVE doit le reposer.
 					owner->mData.mMouseTracking = false;
-					owner->mData.mMaxBtnSurvol = true;
+					owner->mData.mMaxBtnHover = true;
 					POINT pc = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 					POINT ps = pc;
 					ScreenToClient(hwnd, &pc);
-					NkMouseButtons rien;
-					NkMouseMoveEvent evt((int)pc.x, (int)pc.y, (int32)ps.x, (int32)ps.y, 0, 0, rien, NkWin32_CurrentMods(), winId);
+					NkMouseButtons nothing;
+					NkMouseMoveEvent evt((int)pc.x, (int)pc.y, (int32)ps.x, (int32)ps.y, 0, 0, nothing, NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
 				break;
 			case WM_NCMOUSELEAVE:
-				if (owner && owner->mData.mMaxBtnSurvol) {
-					owner->mData.mMaxBtnSurvol = false;
-					NkMouseButtons rien;
-					NkMouseMoveEvent evt(-100, -100, 0, 0, 0, 0, rien, NkWin32_CurrentMods(), winId); // hors du bouton : le survol s'efface
+				if (owner && owner->mData.mMaxBtnHover) {
+					owner->mData.mMaxBtnHover = false;
+					NkMouseButtons nothing;
+					NkMouseMoveEvent evt(-100, -100, 0, 0, 0, 0, nothing, NkWin32_CurrentMods(), winId); // hors du bouton : le survol s'efface
 					EnqueueForWindow(evt);
 				}
 				break;
@@ -940,9 +940,9 @@ namespace nkentseu {
 					mm->ptMinTrackSize.x = rcMin.right - rcMin.left;
 					mm->ptMinTrackSize.y = rcMin.bottom - rcMin.top;
 
-					const bool plafonne = (wc.maxWidth > 0 && wc.maxWidth < 0xFFFF) ||
+					const bool capped = (wc.maxWidth > 0 && wc.maxWidth < 0xFFFF) ||
 										  (wc.maxHeight > 0 && wc.maxHeight < 0xFFFF);
-					if (plafonne) {
+					if (capped) {
 						const LONG cw = (wc.maxWidth > 0 && wc.maxWidth < 0xFFFF) ? (LONG)wc.maxWidth : 0xFFFF;
 						const LONG ch = (wc.maxHeight > 0 && wc.maxHeight < 0xFFFF) ? (LONG)wc.maxHeight : 0xFFFF;
 						RECT rcMax = {0, 0, cw, ch};
@@ -957,7 +957,7 @@ namespace nkentseu {
 			// =====================================================================
 			// `closable` et `movable` : le style ne sait pas les dire
 			//
-			// Griser le menu systeme (NkWin32AppliquerMenuSysteme, cote Window)
+			// Griser le menu systeme (NkWin32ApplySystemMenu, cote Window)
 			// eteint le bouton X et les entrees du menu, mais NI Alt+F4, NI le
 			// double-clic sur la barre de titre, NI le glisser de titre ne passent
 			// par ce menu : ils envoient directement le WM_SYSCOMMAND. Les deux
@@ -996,13 +996,13 @@ namespace nkentseu {
 					const NkWindowConfig &wc = owner->GetConfig();
 					const UINT cmd = (UINT)(wp & 0xFFF0);
 
-					const bool interdit = (cmd == SC_CLOSE && !wc.closable) ||
+					const bool forbidden = (cmd == SC_CLOSE && !wc.closable) ||
 										  (cmd == SC_MOVE && !wc.movable) ||
 										  (cmd == SC_SIZE && !wc.resizable) ||
 										  (cmd == SC_MINIMIZE && !wc.minimizable) ||
 										  (cmd == SC_MAXIMIZE && (!wc.maximizable || !wc.resizable)) ||
 										  (cmd == SC_MAXIMIZE && !wc.canFullscreen);
-					if (interdit)
+					if (forbidden)
 						suppressDefaultProc = true;
 				}
 				break;
@@ -1029,9 +1029,9 @@ namespace nkentseu {
 					// eux-memes (NkBarreFenetre) et l'interface lit la position courante : un WM_NCMOUSELEAVE passe entre deux
 					// (le panneau des dispositions de Windows 11 qui s'ouvre, ou un pointeur qui n'est pas sur la fenetre) l'avait
 					// mise a (-100, -100), et le relachement tombait hors du bouton.
-					NkMouseButtons rienBas;
-					NkMouseMoveEvent ici((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, rienBas, NkWin32_CurrentMods(), winId);
-					EnqueueForWindow(ici);
+					NkMouseButtons nothingBottom;
+					NkMouseMoveEvent here((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, nothingBottom, NkWin32_CurrentMods(), winId);
+					EnqueueForWindow(here);
 					NkMouseButtonPressEvent evt(NkMouseButton::NK_MB_LEFT, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
@@ -1043,9 +1043,9 @@ namespace nkentseu {
 					POINT pt = sp;
 					ScreenToClient(hwnd, &pt);
 					// (17/12/2026, W3) le relachement aussi arrive avec sa position (voir l'appui, plus haut)
-					NkMouseButtons rienHaut;
-					NkMouseMoveEvent ici((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, rienHaut, NkWin32_CurrentMods(), winId);
-					EnqueueForWindow(ici);
+					NkMouseButtons nothingTop;
+					NkMouseMoveEvent here((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, nothingTop, NkWin32_CurrentMods(), winId);
+					EnqueueForWindow(here);
 					NkMouseButtonReleaseEvent evt(NkMouseButton::NK_MB_LEFT, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
@@ -1065,12 +1065,12 @@ namespace nkentseu {
 			// (08/11) La fin de session (extinction, redemarrage, deconnexion) : NkSession (Core/NkSession.h).
 			// DefWindowProc rend deja TRUE a WM_QUERYENDSESSION : on ne s'oppose a rien.
 			case WM_QUERYENDSESSION: {
-				NkSession::NotifierDemande();
+				NkSession::NotifyRequest();
 				break;
 			}
 
 			case WM_ENDSESSION: {
-				NkSession::NotifierFin(wp != 0); // wp != 0 : la session finit vraiment ; le rappel ecrit la memoire
+				NkSession::NotifyEnd(wp != 0); // wp != 0 : la session finit vraiment ; le rappel ecrit la memoire
 				break;
 			}
 

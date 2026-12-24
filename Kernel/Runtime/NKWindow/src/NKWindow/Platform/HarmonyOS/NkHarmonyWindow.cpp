@@ -862,7 +862,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuserUneFois(NkWindowProp::BgColor, "HarmonyOS",
+		NkWindowRefuseOnce(NkWindowProp::BgColor, "HarmonyOS",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");

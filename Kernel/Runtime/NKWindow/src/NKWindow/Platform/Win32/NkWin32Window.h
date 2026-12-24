@@ -61,7 +61,7 @@ namespace nkentseu {
 			// Windows 11 ouvre au survol le panneau des dispositions (Snap Layouts), comme pour VS Code.
 			int32 mMaxBtn[4] = {0, 0, 0, 0};
 			bool mMaxBtnValid = false;
-			bool mMaxBtnSurvol = false; ///< WM_NCMOUSEMOVE a vu le survol (WM_NCMOUSELEAVE le rend)
+			bool mMaxBtnHover = false; ///< WM_NCMOUSEMOVE a vu le survol (WM_NCMOUSELEAVE le rend)
 			HCURSOR mClientCursor = nullptr; // curseur courant de la zone client (WM_SETCURSOR)
 			NkSurfaceHints mAppliedHints{};
 	};
@@ -91,13 +91,13 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 
 	/// Nom de la propriete Win32 qui porte la brosse de fond d'UNE fenetre.
-	extern const wchar_t *kNkWin32PropFond;
+	extern const wchar_t *kNkWin32PropBackground;
 
 	/// Detruit la brosse de fond propre a cette fenetre, s'il y en a une.
 	/// A appeler avant la destruction de la fenetre. Sans effet sinon.
 	/// ⚠️ Ne touche JAMAIS a la brosse de la classe : celle-la appartient a la
 	///    classe et c'est UnregisterClass qui la detruit.
-	void NkWin32LibererFondFenetre(HWND hwnd);
+	void NkWin32ReleaseWindowBackground(HWND hwnd);
 
 	/// Retourne la dernière fenêtre enregistrée (utile pour les messages orphelins)
 	NkWindow *NkWin32GetLastWindow();

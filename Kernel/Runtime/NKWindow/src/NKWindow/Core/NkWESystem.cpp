@@ -197,7 +197,7 @@ namespace nkentseu {
 		// leur `Create` : c'est le seul endroit d'ou un refus nomme atteint les
 		// douze plateformes. Silencieux si l'appelant n'a rien demande d'autre
 		// que les defauts. Voir NkWindowAudit.h.
-		NkWindowAuditerDorsalCourant(win->GetConfig());
+		NkWindowAuditCurrentBackend(win->GetConfig());
 		if (mWindows.BucketCount() == 0) {
 			mWindows.Rehash(32);
 		}

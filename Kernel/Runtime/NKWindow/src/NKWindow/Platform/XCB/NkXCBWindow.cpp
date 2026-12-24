@@ -24,7 +24,7 @@
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
 #include "NKWindow/Platform/Common/NkSystemMemory.h" // NkXcbFree (wrappe le free() libc des replies libxcb)
-#include "NKWindow/Platform/Common/NkX11Icon.h"		 // NkX11EmballerIcones (_NET_WM_ICON)
+#include "NKWindow/Platform/Common/NkX11Icon.h"		 // NkX11WrapIcons (_NET_WM_ICON)
 #include "NKMemory/NkAllocator.h"					 // NkGetDefaultAllocator().New/Delete
 #include "NKCore/NkAtomic.h"
 
@@ -276,7 +276,7 @@ namespace nkentseu {
 			return;
 		if (config.iconImages.Empty()) {
 			if (!config.iconPath.Empty())
-				NkX11RefuserIcone("XCB", config.iconPath.CStr());
+				NkX11RefuseIcon("XCB", config.iconPath.CStr());
 			return;
 		}
 		// Plafond : la plus grande requete du serveur, en mots de 4 octets, moins
@@ -285,8 +285,8 @@ namespace nkentseu {
 		const usize plafond = maxRequete > 64u ? static_cast<usize>(maxRequete - 64u) : 0u;
 
 		NkVector<uint32> cardinaux;
-		if (NkX11EmballerIcones(config.iconImages, plafond, cardinaux) == 0u) {
-			NkX11RefuserIcone("XCB", nullptr);
+		if (NkX11WrapIcons(config.iconImages, plafond, cardinaux) == 0u) {
+			NkX11RefuseIcon("XCB", nullptr);
 			return;
 		}
 		const xcb_atom_t atome = NkXCBInternAtom(conn, "_NET_WM_ICON");
@@ -518,7 +518,7 @@ namespace nkentseu {
 		mIsOpen = true;
 		// (21/12/2026, fenetres-place-1) la place retenue (Core/NkWindowPlace.h, voie generique). Construite, NON PROUVEE
 		// sous X11 : le gestionnaire de fenetres peut decaler la position de son cadre.
-		NkPlaceRendreGenerique(*this, config);
+		NkPlaceReturnGeneric(*this, config);
 		return true;
 	}
 
@@ -529,7 +529,7 @@ namespace nkentseu {
 	void NkWindow::Close() {
 		if (!mIsOpen)
 			return;
-		NkPlaceRetenirGenerique(*this, mConfig); // (21/12/2026, fenetres-place-1) avant toute destruction
+		NkPlaceRetainGeneric(*this, mConfig); // (21/12/2026, fenetres-place-1) avant toute destruction
 		mIsOpen = false;
 
 		NkXCBUnregisterWindow(mData.mWindow);
@@ -1043,7 +1043,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuserUneFois(NkWindowProp::BgColor, "XCB",
+		NkWindowRefuseOnce(NkWindowProp::BgColor, "XCB",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");

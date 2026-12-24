@@ -25,7 +25,7 @@
 //    vert faute d'ecran ne dirait rien de l'icone.
 //
 // Contre-epreuves (08/10, WSL clang 18, Xvfb) -- chacune fait echouer le banc :
-//   R et B echanges dans NkX11EmballerIcones            -> (x1) a (x5)
+//   R et B echanges dans NkX11WrapIcons            -> (x1) a (x5)
 //   le tableau de uint32 passe tel quel a XChangeProperty -> (x5)
 //   l'appel NkXLibPoserIcone retire de Create             -> (x5)
 // =============================================================================
@@ -124,7 +124,7 @@ TEST_CASE(NKWindowIconeX11, X1_X2_Emballage) {
 	images.PushBack(Fabriquer(kL2, kH2));
 	NkVector<uint32> cardinaux;
 
-	ASSERT_EQUAL(2u, NkX11EmballerIcones(images, 1u << 20, cardinaux));
+	ASSERT_EQUAL(2u, NkX11WrapIcons(images, 1u << 20, cardinaux));
 	ASSERT_EQUAL(static_cast<uint32>(kN1 + kN2), static_cast<uint32>(cardinaux.Size()));
 	if (cardinaux.Size() == kN1 + kN2) {
 		ASSERT_EQUAL(0, Ecarts(cardinaux.Data(), 0u, kL1, kH1));
@@ -140,7 +140,7 @@ TEST_CASE(NKWindowIconeX11, X3_ImageInvalideSautee) {
 	images.PushBack(Fabriquer(kL1, kH1));
 	NkVector<uint32> cardinaux;
 
-	ASSERT_EQUAL(1u, NkX11EmballerIcones(images, 1u << 20, cardinaux));
+	ASSERT_EQUAL(1u, NkX11WrapIcons(images, 1u << 20, cardinaux));
 	ASSERT_EQUAL(static_cast<uint32>(kN1), static_cast<uint32>(cardinaux.Size()));
 	if (cardinaux.Size() == kN1) {
 		ASSERT_EQUAL(0, Ecarts(cardinaux.Data(), 0u, kL1, kH1));
@@ -153,13 +153,13 @@ TEST_CASE(NKWindowIconeX11, X4_Plafond) {
 	images.PushBack(Fabriquer(kL1, kH1)); // 17 cardinaux : tient
 	NkVector<uint32> cardinaux;
 
-	ASSERT_EQUAL(1u, NkX11EmballerIcones(images, 100u, cardinaux));
+	ASSERT_EQUAL(1u, NkX11WrapIcons(images, 100u, cardinaux));
 	ASSERT_EQUAL(static_cast<uint32>(kN1), static_cast<uint32>(cardinaux.Size()));
 	if (cardinaux.Size() == kN1) {
 		ASSERT_EQUAL(0, Ecarts(cardinaux.Data(), 0u, kL1, kH1));
 	}
 	// Rien ne tient : rien n'est emballe, et le tableau est vide.
-	ASSERT_EQUAL(0u, NkX11EmballerIcones(images, 10u, cardinaux));
+	ASSERT_EQUAL(0u, NkX11WrapIcons(images, 10u, cardinaux));
 	ASSERT_EQUAL(0u, static_cast<uint32>(cardinaux.Size()));
 }
 

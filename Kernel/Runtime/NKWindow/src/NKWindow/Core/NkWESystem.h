@@ -173,10 +173,10 @@ namespace nkentseu {
             //    registre qu'on est en train de lire. Collecte les identifiants
             //    d'abord, agis ensuite — c'est la meme prudence que pour un
             //    conteneur qu'on modifie en l'iterant.
-            template <typename Visiteur> void ForEachWindow(Visiteur &&visiteur) const {
+            template <typename Visiteur> void ForEachWindow(Visiteur &&visitor) const {
                 mWindows.ForEach([&](NkWindowId id, NkWindow *win) {
                     if (win != nullptr)
-                        visiteur(id, win);
+                        visitor(id, win);
                 });
             }
 

@@ -22,7 +22,7 @@
 #include "NKWindow/Platform/XLib/NkXLibWindow.h"
 #include "NKWindow/Platform/XLib/NkXLibDropTarget.h"
 #include "NKWindow/Platform/Common/NkSystemMemory.h" // NkX11Free (wrappe XFree)
-#include "NKWindow/Platform/Common/NkX11Icon.h"		 // NkX11EmballerIcones (_NET_WM_ICON)
+#include "NKWindow/Platform/Common/NkX11Icon.h"		 // NkX11WrapIcons (_NET_WM_ICON)
 #include "NKMemory/NkAllocator.h"					 // NkGetDefaultAllocator().New/Delete
 #include "NKCore/NkAtomic.h"
 
@@ -69,7 +69,7 @@ namespace nkentseu {
 		static XIM sIm = nullptr;
 		static ::Display *sPour = nullptr;
 		if (d && sPour != d) {
-			sIm = xlibsaisie::NkXsOuvrir(d);
+			sIm = xlibsaisie::NkXsOpen(d);
 			sPour = d;
 		}
 		return sIm;
@@ -81,8 +81,8 @@ namespace nkentseu {
 		return sTexte;
 	}
 
-	const xlibpp::NkPpAtomes &NkXLibAtomesPp(::Display *d) {
-		static xlibpp::NkPpAtomes sAtomes;
+	const xlibpp::NkPpAtoms &NkXLibAtomesPp(::Display *d) {
+		static xlibpp::NkPpAtoms sAtomes;
 		static ::Display *sPour = nullptr;
 		if (d && sPour != d) {
 			xlibpp::NkPpInit(d, sAtomes);
@@ -98,7 +98,7 @@ namespace nkentseu {
 		NkXLibTextePossede() = text;
 		::Display *d = mData.mDisplay;
 		if (d && mData.mXid)
-			(void)xlibpp::NkPpPrendre(d, mData.mXid, NkXLibAtomesPp(d));
+			(void)xlibpp::NkPpTake(d, mData.mXid, NkXLibAtomesPp(d));
 	}
 
 	// Coller : si une fenetre de CE processus possede CLIPBOARD, son texte ; sinon on le demande au
@@ -107,12 +107,12 @@ namespace nkentseu {
 		::Display *d = mData.mDisplay;
 		if (!d || !mData.mXid)
 			return NkXLibTextePossede();
-		const xlibpp::NkPpAtomes &a = NkXLibAtomesPp(d);
+		const xlibpp::NkPpAtoms &a = NkXLibAtomesPp(d);
 		const ::Window proprio = XGetSelectionOwner(d, a.clipboard);
 		if (proprio != None && NkXLibFindWindow(proprio))
 			return NkXLibTextePossede();
 		NkString lu;
-		const bool ok = xlibpp::NkPpLire(
+		const bool ok = xlibpp::NkPpRead(
 			d, mData.mXid, a, 500,
 			[](void *ctx, const unsigned char *octets, unsigned long n) {
 				static_cast<NkString *>(ctx)->Append(reinterpret_cast<const char *>(octets), static_cast<NkString::SizeType>(n));
@@ -295,7 +295,7 @@ namespace nkentseu {
 			return;
 		if (config.iconImages.Empty()) {
 			if (!config.iconPath.Empty())
-				NkX11RefuserIcone("XLib", config.iconPath.CStr());
+				NkX11RefuseIcon("XLib", config.iconPath.CStr());
 			return;
 		}
 		// Plafond : la plus grande requete du serveur, en mots de 4 octets, moins
@@ -306,8 +306,8 @@ namespace nkentseu {
 		const usize plafond = maxRequete > 64 ? static_cast<usize>(maxRequete - 64) : 0u;
 
 		NkVector<uint32> cardinaux;
-		if (NkX11EmballerIcones(config.iconImages, plafond, cardinaux) == 0u) {
-			NkX11RefuserIcone("XLib", nullptr);
+		if (NkX11WrapIcons(config.iconImages, plafond, cardinaux) == 0u) {
+			NkX11RefuseIcon("XLib", nullptr);
 			return;
 		}
 		NkVector<unsigned long> mots;
@@ -511,7 +511,7 @@ namespace nkentseu {
 		mId = NkWESystem::Instance().RegisterWindow(this);
 
 		// (21/10) le contexte de saisie : accents, touches mortes, Compose (NkXLibSaisie.h)
-		mData.mXic = xlibsaisie::NkXsContexte(NkXLibIm(mData.mDisplay), mData.mXid);
+		mData.mXic = xlibsaisie::NkXsContext(NkXLibIm(mData.mDisplay), mData.mXid);
 
 		// XDND drop target integration (events are forwarded to NkEventSystem queue).
 		mData.mDropTarget = memory::NkGetDefaultAllocator().New<NkXLibDropTarget>(mData.mDisplay, mData.mXid);
@@ -553,7 +553,7 @@ namespace nkentseu {
 		mIsOpen = true;
 		// (21/12/2026, fenetres-place-1) la place retenue (Core/NkWindowPlace.h, voie generique). Construite, NON PROUVEE
 		// sous X11 : le gestionnaire de fenetres peut decaler la position de son cadre.
-		NkPlaceRendreGenerique(*this, config);
+		NkPlaceReturnGeneric(*this, config);
 		return true;
 	}
 
@@ -565,7 +565,7 @@ namespace nkentseu {
 		if (!mIsOpen) {
 			return;
 		}
-		NkPlaceRetenirGenerique(*this, mConfig); // (21/12/2026, fenetres-place-1) avant toute destruction
+		NkPlaceRetainGeneric(*this, mConfig); // (21/12/2026, fenetres-place-1) avant toute destruction
 		mIsOpen = false;
 
 		NkXLibUnregisterWindow(mData.mXid);
@@ -1034,7 +1034,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuserUneFois(NkWindowProp::BgColor, "XLib",
+		NkWindowRefuseOnce(NkWindowProp::BgColor, "XLib",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");

@@ -872,7 +872,7 @@ namespace nkentseu {
 			NkCocoaSonderFenetre(mData.mNSWindow, "creation (sans cadre)");
 		// (21/12/2026, fenetres-place-1) la place retenue (Core/NkWindowPlace.h, voie generique, eprouvee sous Windows
 		// par l'essai L de NkWindowSonde). NON PROUVEE sur un Mac.
-		NkPlaceRendreGenerique(*this, config);
+		NkPlaceReturnGeneric(*this, config);
 		return true;
 	}
 
@@ -880,7 +880,7 @@ namespace nkentseu {
 		if (!mIsOpen) {
 			return;
 		}
-		NkPlaceRetenirGenerique(*this, mConfig); // (21/12/2026, fenetres-place-1) avant toute destruction
+		NkPlaceRetainGeneric(*this, mConfig); // (21/12/2026, fenetres-place-1) avant toute destruction
 
 		const NkWindowId closingId = mId;
 
@@ -1294,7 +1294,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuserUneFois(NkWindowProp::BgColor, "Cocoa",
+		NkWindowRefuseOnce(NkWindowProp::BgColor, "Cocoa",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");

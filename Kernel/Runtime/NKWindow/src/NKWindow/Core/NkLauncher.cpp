@@ -85,8 +85,8 @@ namespace nkentseu {
 		// porte : l'adresse est ecrite au journal, rien n'est lance, et l'appel reussit (le banc continue).
 		// (02/12/2026) NK_SANS_NAVIGATEUR=1: during a test, the URL is logged and no browser is started.
 		{
-			const char *sans = env::GetEnvVar("NK_SANS_NAVIGATEUR");
-			if (sans && sans[0] == '1' && sans[1] == '\0') {
+			const char *without = env::GetEnvVar("NK_SANS_NAVIGATEUR");
+			if (without && without[0] == '1' && without[1] == '\0') {
 				logger.Info("[NkLauncher] NK_SANS_NAVIGATEUR : navigateur non lance pour url={0}", url);
 				return true;
 			}

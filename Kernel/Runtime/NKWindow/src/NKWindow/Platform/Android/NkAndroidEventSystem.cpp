@@ -241,9 +241,9 @@ namespace nkentseu {
 		NkTouchPoint point;
 		point.id = static_cast<uint64>(AMotionEvent_getPointerId(ev, static_cast<size_t>(idx)));
 		point.phase = phase;
-		// (16/12/2026, nkora-vitesse-10) en pixels de la SURFACE (reduite ou non) ; avant : sans NkEchelleSurface()
-		point.clientX = AMotionEvent_getX(ev, static_cast<size_t>(idx)) * NkEchelleSurface();
-		point.clientY = AMotionEvent_getY(ev, static_cast<size_t>(idx)) * NkEchelleSurface();
+		// (16/12/2026, nkora-vitesse-10) en pixels de la SURFACE (reduite ou non) ; avant : sans NkSurfaceScale()
+		point.clientX = AMotionEvent_getX(ev, static_cast<size_t>(idx)) * NkSurfaceScale();
+		point.clientY = AMotionEvent_getY(ev, static_cast<size_t>(idx)) * NkSurfaceScale();
 		point.screenX = AMotionEvent_getRawX(ev, static_cast<size_t>(idx));
 		point.screenY = AMotionEvent_getRawY(ev, static_cast<size_t>(idx));
 		return point;
@@ -455,8 +455,8 @@ namespace nkentseu {
 			}
 
 			if (isMouseSource) {
-				const float x = AMotionEvent_getX(ev, 0) * NkEchelleSurface(); // (16/12/2026, nkora-vitesse-10)
-				const float y = AMotionEvent_getY(ev, 0) * NkEchelleSurface();
+				const float x = AMotionEvent_getX(ev, 0) * NkSurfaceScale(); // (16/12/2026, nkora-vitesse-10)
+				const float y = AMotionEvent_getY(ev, 0) * NkSurfaceScale();
 				switch (act) {
 					case AMOTION_EVENT_ACTION_MOVE: {
 						NkMouseMoveEvent event(static_cast<int32>(x), static_cast<int32>(y), static_cast<int32>(x),
@@ -545,7 +545,7 @@ namespace nkentseu {
 		}
 		const bool visible = (sNkContenuReposBas - bas) * 100 > fh * 15;
 		const uint32 hauteur =
-			visible && fh > bas ? static_cast<uint32>(static_cast<float32>(fh - bas) * NkEchelleSurface()) : 0u; // (16/12/2026, nkora-vitesse-10)
+			visible && fh > bas ? static_cast<uint32>(static_cast<float32>(fh - bas) * NkSurfaceScale()) : 0u; // (16/12/2026, nkora-vitesse-10)
 		if (visible == sNkClavierVisible && hauteur == sNkClavierHauteur) {
 			return;
 		}
@@ -584,7 +584,7 @@ namespace nkentseu {
 			NkAndroidPoserTampons(nw, cl, ch); // avant (16/12/2026, nkora-vitesse-10) : ANativeWindow_setBuffersGeometry(nw, cl, ch, ...)
 			sNkTamponsPoses = true;
 			quoi = "tampons poses a la taille du contenu (la decoupe)";
-		} else if (deuxCotes && (sNkTamponsPoses || (NkEchelleSurface() < 1.f && (cl > ch) != (fl > fh)))) {
+		} else if (deuxCotes && (sNkTamponsPoses || (NkSurfaceScale() < 1.f && (cl > ch) != (fl > fh)))) {
 			NkAndroidPoserTampons(nw, 0, 0); // avant (16/12/2026, nkora-vitesse-10) : ANativeWindow_setBuffersGeometry(nw, 0, 0, ...)
 			sNkTamponsPoses = false;
 			quoi = "taille posee rendue au defaut (rotation)";

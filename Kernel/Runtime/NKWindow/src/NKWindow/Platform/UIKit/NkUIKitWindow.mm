@@ -13,7 +13,7 @@
 #include "NKWindow/Platform/UIKit/NkUIKitWindow.h"
 #include "NKWindow/Platform/UIKit/NkUIKitScene.h" // (16/12/2026, nkora-ios-1) la fenetre vit dans la scene d'iOS
 #include "NKWindow/Core/NkWindow.h"
-// (15/10) refus NOMME (NkWindowProp, NkWindowRefuserUneFois), comme NkCocoaWindow.mm. Sans lui, la
+// (15/10) refus NOMME (NkWindowProp, NkWindowRefuseOnce), comme NkCocoaWindow.mm. Sans lui, la
 // construction iOS s'arretait sur « use of undeclared identifier 'NkWindowProp' » (ligne de
 // SetBackgroundColor) depuis le commit 938c8fa5 : build-gemcrush et build-jeux-plateau rouges.
 #include "NKWindow/Core/NkWindowAudit.h"
@@ -883,7 +883,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuserUneFois(NkWindowProp::BgColor, "UIKit",
+		NkWindowRefuseOnce(NkWindowProp::BgColor, "UIKit",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");

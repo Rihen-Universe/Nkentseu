@@ -16,7 +16,7 @@
 #include "NKWindow/Core/NkWindow.h"
 #include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
 #include "NKWindow/Core/NkWESystem.h"
-#include "NKWindow/Core/NkWindowAudit.h" // NkWindowProp, NkWindowRefuserUneFois (15/12/2026, serveur-unkeny-2 : manquait)
+#include "NKWindow/Core/NkWindowAudit.h" // NkWindowProp, NkWindowRefuseOnce (15/12/2026, serveur-unkeny-2 : manquait)
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkWindowEvent.h"
 #include "NKMath/NkFunctions.h"
@@ -159,7 +159,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuserUneFois(NkWindowProp::BgColor, "Noop",
+		NkWindowRefuseOnce(NkWindowProp::BgColor, "Noop",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");

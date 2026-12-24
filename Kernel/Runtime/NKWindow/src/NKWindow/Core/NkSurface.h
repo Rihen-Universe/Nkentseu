@@ -26,7 +26,7 @@
 #include "NKPlatform/NkPlatformDetect.h"
 
 // -----------------------------------------------------------------------------
-// NK_OBJC_NON_RETENU — pointeur Objective-C qui DESIGNE sans POSSEDER (2026-09-30)
+// NK_OBJC_NOT_RETAINED — pointeur Objective-C qui DESIGNE sans POSSEDER (2026-09-30)
 //
 // NKRHI et NKCanvas compilent leurs .mm sous ARC (objcarc() de Jenga 2.8.8),
 // NKWindow non (retain/release manuel). Sous ARC, un membre `NSView *` d'une
@@ -39,15 +39,15 @@
 // __unsafe_unretained garde la struct triviale et identique partout ; hors ARC
 // la macro est vide (rien ne change pour NKWindow ni pour le C++).
 // -----------------------------------------------------------------------------
-#ifndef NK_OBJC_NON_RETENU
+#ifndef NK_OBJC_NOT_RETAINED
 #if defined(__OBJC__) && defined(__clang__)
 #if __has_feature(objc_arc)
-#define NK_OBJC_NON_RETENU __unsafe_unretained
+#define NK_OBJC_NOT_RETAINED __unsafe_unretained
 #endif
 #endif
 #endif
-#ifndef NK_OBJC_NON_RETENU
-#define NK_OBJC_NON_RETENU
+#ifndef NK_OBJC_NOT_RETAINED
+#define NK_OBJC_NOT_RETAINED
 #endif
 
 // Inclusions natives conditionnelles
@@ -148,12 +148,12 @@ namespace nkentseu {
 			// HDC délibérément absent : il est éphémère.
 
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-			NSView *NK_OBJC_NON_RETENU view = nullptr;
-			CAMetalLayer *NK_OBJC_NON_RETENU metalLayer = nullptr;
+			NSView *NK_OBJC_NOT_RETAINED view = nullptr;
+			CAMetalLayer *NK_OBJC_NOT_RETAINED metalLayer = nullptr;
 
 #elif defined(NKENTSEU_PLATFORM_IOS)
-			UIView *NK_OBJC_NON_RETENU view = nullptr;
-			CAMetalLayer *NK_OBJC_NON_RETENU metalLayer = nullptr;
+			UIView *NK_OBJC_NOT_RETAINED view = nullptr;
+			CAMetalLayer *NK_OBJC_NOT_RETAINED metalLayer = nullptr;
 
 #elif defined(NKENTSEU_WINDOWING_XCB)
 			xcb_connection_t *connection = nullptr;

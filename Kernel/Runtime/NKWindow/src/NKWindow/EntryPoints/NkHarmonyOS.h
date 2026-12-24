@@ -108,23 +108,23 @@ namespace nkentseu {
 				return;
 			}
 
-			OH_NativeXComponent_TouchEvent brut{};
-			const int32_t lu = OH_NativeXComponent_GetTouchEvent(comp, window, &brut);
+			OH_NativeXComponent_TouchEvent raw{};
+			const int32_t read = OH_NativeXComponent_GetTouchEvent(comp, window, &raw);
 
 			// Trace du PREMIER contact recu. Sans elle, un tactile inerte laisse
 			// deux hypotheses indiscernables : le systeme ne delivre rien, ou nous
 			// recevons bien les evenements et c'est la suite de la chaine qui les
 			// perd. Une seule ligne, au premier appel.
 			{
-				static bool premier = true;
-				if (premier) {
-					premier = false;
-					NK_HARMONY_BOOTLOG("tactile : premier evenement recu (lecture=%d type=%d points=%u)", (int)lu,
-									   (int)brut.type, (unsigned)brut.numPoints);
+				static bool first = true;
+				if (first) {
+					first = false;
+					NK_HARMONY_BOOTLOG("tactile : premier evenement recu (lecture=%d type=%d points=%u)", (int)read,
+									   (int)raw.type, (unsigned)raw.numPoints);
 				}
 			}
 
-			if (lu != 0) {
+			if (read != 0) {
 				return;
 			}
 
@@ -136,7 +136,7 @@ namespace nkentseu {
 
 			// Le type porté par l'ÉVÉNEMENT décrit le geste dans son ensemble ;
 			// chaque point garde le sien pour le multi-touch.
-			const auto versPhase = [](OH_NativeXComponent_TouchEventType t) {
+			const auto toPhase = [](OH_NativeXComponent_TouchEventType t) {
 				switch (t) {
 					case OH_NATIVEXCOMPONENT_DOWN: return NkTouchPhase::NK_TOUCH_PHASE_BEGAN;
 					case OH_NATIVEXCOMPONENT_MOVE: return NkTouchPhase::NK_TOUCH_PHASE_MOVED;
@@ -148,12 +148,12 @@ namespace nkentseu {
 
 			NkTouchPoint points[NK_MAX_TOUCH_POINTS];
 			uint32 count = 0;
-			const uint32 total = brut.numPoints < NK_MAX_TOUCH_POINTS ? brut.numPoints : NK_MAX_TOUCH_POINTS;
+			const uint32 total = raw.numPoints < NK_MAX_TOUCH_POINTS ? raw.numPoints : NK_MAX_TOUCH_POINTS;
 			for (uint32 i = 0; i < total; ++i) {
-				const OH_NativeXComponent_TouchPoint &p = brut.touchPoints[i];
+				const OH_NativeXComponent_TouchPoint &p = raw.touchPoints[i];
 				NkTouchPoint &dst = points[count++];
 				dst.id = static_cast<uint64>(p.id);
-				dst.phase = versPhase(p.type);
+				dst.phase = toPhase(p.type);
 				dst.clientX = p.x; // coordonnees LOCALES au XComponent
 				dst.clientY = p.y;
 				dst.screenX = p.screenX;
@@ -166,15 +166,15 @@ namespace nkentseu {
 			if (count == 0) {
 				NkTouchPoint &dst = points[count++];
 				dst.id = 0;
-				dst.phase = versPhase(brut.type);
-				dst.clientX = brut.x;
-				dst.clientY = brut.y;
-				dst.screenX = brut.screenX;
-				dst.screenY = brut.screenY;
-				dst.pressure = brut.force;
+				dst.phase = toPhase(raw.type);
+				dst.clientX = raw.x;
+				dst.clientY = raw.y;
+				dst.screenX = raw.screenX;
+				dst.screenY = raw.screenY;
+				dst.pressure = raw.force;
 			}
 
-			switch (brut.type) {
+			switch (raw.type) {
 				case OH_NATIVEXCOMPONENT_DOWN: {
 					NkTouchBeginEvent evt(points, count);
 					NkWESystem::Events().Enqueue_Public(evt, win->GetId());
@@ -294,7 +294,7 @@ namespace {
 
 	// Lecture d'un argument numérique, avec repli à 0. Les valeurs viennent
 	// d'ArkTS où tout nombre est un double.
-	inline double NkHarmonyNapiNombre(napi_env env, napi_value v) {
+	inline double NkHarmonyNapiCount(napi_env env, napi_value v) {
 		double d = 0.0;
 		napi_get_value_double(env, v, &d);
 		return d;
@@ -339,10 +339,10 @@ namespace {
 		napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 		if (argc >= 4) {
 			nkentseu::NkHarmonyOnSafeAreaChanged(
-				static_cast<float>(NkHarmonyNapiNombre(env, args[0])),
-				static_cast<float>(NkHarmonyNapiNombre(env, args[1])),
-				static_cast<float>(NkHarmonyNapiNombre(env, args[2])),
-				static_cast<float>(NkHarmonyNapiNombre(env, args[3])));
+				static_cast<float>(NkHarmonyNapiCount(env, args[0])),
+				static_cast<float>(NkHarmonyNapiCount(env, args[1])),
+				static_cast<float>(NkHarmonyNapiCount(env, args[2])),
+				static_cast<float>(NkHarmonyNapiCount(env, args[3])));
 		}
 		return nullptr;
 	}
@@ -353,19 +353,19 @@ namespace {
 		napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 		if (argc >= 1) {
 			nkentseu::NkHarmonyOnOrientationChanged(
-				static_cast<nkentseu::int32>(NkHarmonyNapiNombre(env, args[0])));
+				static_cast<nkentseu::int32>(NkHarmonyNapiCount(env, args[0])));
 		}
 		return nullptr;
 	}
 
-	napi_value NkHarmonyNapiClavier(napi_env env, napi_callback_info info) {
+	napi_value NkHarmonyNapiKeyboard(napi_env env, napi_callback_info info) {
 		size_t argc = 2;
 		napi_value args[2] = {};
 		napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 		if (argc >= 2) {
 			nkentseu::NkHarmonyOnVirtualKeyboardChanged(
 				NkHarmonyNapiBool(env, args[0]),
-				static_cast<nkentseu::uint32>(NkHarmonyNapiNombre(env, args[1])));
+				static_cast<nkentseu::uint32>(NkHarmonyNapiCount(env, args[1])));
 		}
 		return nullptr;
 	}
@@ -380,17 +380,17 @@ namespace {
 		return nullptr;
 	}
 
-	napi_value NkHarmonyNapiMinimise(napi_env, napi_callback_info) {
+	napi_value NkHarmonyNapiMinimized(napi_env, napi_callback_info) {
 		nkentseu::NkHarmonyOnWindowMinimized();
 		return nullptr;
 	}
 
-	napi_value NkHarmonyNapiMaximise(napi_env, napi_callback_info) {
+	napi_value NkHarmonyNapiMaximized(napi_env, napi_callback_info) {
 		nkentseu::NkHarmonyOnWindowMaximized();
 		return nullptr;
 	}
 
-	napi_value NkHarmonyNapiRestaure(napi_env, napi_callback_info) {
+	napi_value NkHarmonyNapiRestore(napi_env, napi_callback_info) {
 		nkentseu::NkHarmonyOnWindowRestored();
 		return nullptr;
 	}
@@ -398,15 +398,15 @@ namespace {
 	// Les noms exposés doivent correspondre EXACTEMENT à ceux qu'appelle
 	// NkHarmonyBridge.ts : côté ArkTS l'appel est optionnel (`?.`), donc une
 	// faute de frappe ne produirait aucune erreur — juste un silence.
-	inline void NkHarmonyExporterPont(napi_env env, napi_value exports) {
+	inline void NkHarmonyExportBridge(napi_env env, napi_value exports) {
 		const napi_property_descriptor props[] = {
 			{"onSafeAreaChanged", nullptr, NkHarmonyNapiSafeArea, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
 			{"onOrientationChanged", nullptr, NkHarmonyNapiOrientation, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
-			{"onVirtualKeyboardChanged", nullptr, NkHarmonyNapiClavier, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
+			{"onVirtualKeyboardChanged", nullptr, NkHarmonyNapiKeyboard, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
 			{"onWindowFocusChanged", nullptr, NkHarmonyNapiFocus, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
-			{"onWindowMinimized", nullptr, NkHarmonyNapiMinimise, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
-			{"onWindowMaximized", nullptr, NkHarmonyNapiMaximise, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
-			{"onWindowRestored", nullptr, NkHarmonyNapiRestaure, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
+			{"onWindowMinimized", nullptr, NkHarmonyNapiMinimized, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
+			{"onWindowMaximized", nullptr, NkHarmonyNapiMaximized, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
+			{"onWindowRestored", nullptr, NkHarmonyNapiRestore, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
 			{"nkSetResMgr", nullptr, NkHarmonyNapiSetResMgr, nullptr, nullptr, nullptr, napi_enumerable, nullptr},
 		};
 		const napi_status st = napi_define_properties(env, exports, sizeof(props) / sizeof(props[0]), props);
@@ -433,7 +433,7 @@ static napi_value NkHarmonyNapiInit(napi_env env, napi_value exports) {
 	// ── Pont ArkTS : zone sure, orientation, clavier, focus, fenetrage PC ────
 	// Enregistre a CHAQUE chargement, avant toute garde : l'objet rendu au
 	// XComponent comme celui obtenu par import doivent porter ces fonctions.
-	NkHarmonyExporterPont(env, exports);
+	NkHarmonyExportBridge(env, exports);
 
 	// ── Exports applicatifs additionnels (hook faible, cf. ci-dessus) ────────
 	// Appele a CHAQUE chargement (avant la garde anti double-init) : les exports

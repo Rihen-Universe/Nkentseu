@@ -27,48 +27,48 @@ namespace nkentseu {
 
 	class NkWebView {
 		public:
-			enum class Etat : int32 { Creation = 0, Pret = 1, Echec = -1 };
+			enum class State : int32 { NK_WebViewState_Creating = 0, NK_WebViewState_Ready = 1, NK_WebViewState_Failed = -1 };
 
 			/// Une vue est-elle possible ici ? Faux : `motif` dit pourquoi (chargeur absent, runtime absent, plateforme).
-			static bool Disponible(NkString &motif);
+			static bool Available(NkString &reason);
 
 			/// Cree la vue, fille de `fenetre`, au rectangle client donne. nullptr (avec `motif`) si la plateforme ne sait pas.
-			/// `dossierDonnees` : le dossier du profil de la vue (cache, cookies) ; il est cree s'il manque.
-			static NkWebView *Creer(NkWindow &fenetre, int32 x, int32 y, int32 w, int32 h, const NkString &dossierDonnees,
-									NkString &motif);
+			/// `folderData` : le dossier du profil de la vue (cache, cookies) ; il est cree s'il manque.
+			static NkWebView *Create(NkWindow &window, int32 x, int32 y, int32 w, int32 h, const NkString &folderData,
+									NkString &reason);
 
 			~NkWebView();
 			NkWebView(const NkWebView &) = delete;
 			NkWebView &operator=(const NkWebView &) = delete;
 
-			Etat GetEtat() const;
-			const NkString &Motif() const; ///< Echec : pourquoi
+			State GetState() const;
+			const NkString &Reason() const; ///< Echec : pourquoi
 
-			void Naviguer(const NkString &url); ///< avant Pret : retenue, jouee des que la vue est prete
-			void Recharger();
-			void Precedent();
-			void Suivant();
+			void Navigate(const NkString &url); ///< avant Pret : retenue, jouee des que la vue est prete
+			void Reload();
+			void Previous();
+			void Next();
 			void Positionner(int32 x, int32 y, int32 w, int32 h);
-			void Montrer(bool visible);
-			bool EstVisible() const;
+			void Show(bool visible);
+			bool IsVisible() const;
 
-			const NkString &Adresse() const; ///< l'adresse affichee
-			const NkString &Titre() const;	 ///< le dernier titre lu (DemanderTitre ou le titre du document)
-			bool PeutReculer() const;
-			bool PeutAvancer() const;
-			bool Chargee() const;	  ///< la derniere navigation est terminee
-			bool EnErreur() const;	  ///< ... et elle a echoue (l'adresse ne repond pas)
+			const NkString &Address() const; ///< l'adresse affichee
+			const NkString &Title() const;	 ///< le dernier titre lu (RequestTitle ou le titre du document)
+			bool CanGoBack() const;
+			bool CanGoForward() const;
+			bool Loaded() const;	  ///< la derniere navigation est terminee
+			bool OnError() const;	  ///< ... et elle a echoue (l'adresse ne repond pas)
 			int32 Navigations() const; ///< combien de navigations terminees (les bancs)
 
 			/// Lance `document.title` dans la page ; le resultat arrive dans Titre() (asynchrone).
-			void DemanderTitre();
+			void RequestTitle();
 			/// Ecrit une capture PNG de la vue (asynchrone, marche meme fenetre cachee) ; faux si la vue n'est pas prete.
-			bool CapturerPng(const NkString &chemin);
-			bool CaptureFaite() const;
+			bool CapturePng(const NkString &path);
+			bool CaptureDone() const;
 			long CaptureCode() const; ///< HRESULT de la capture (1 : pas de reponse), pour les bancs
 
 			/// Ferme proprement (idempotent) : plus aucun rappel ne touche cette vue apres.
-			void Fermer();
+			void Close();
 
 			/// L'etat interne (opaque : defini dans la plateforme). Public pour que les rappels de la plateforme le nomment.
 			struct Impl;

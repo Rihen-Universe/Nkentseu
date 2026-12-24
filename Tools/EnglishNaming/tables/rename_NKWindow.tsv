@@ -1,0 +1,741 @@
+module	kind	old_name	new_name	scope	note
+NKWindow	parameter	(anonymous)::Bac::Bac()::(lambda)::operator()()::presse	clip	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	
+NKWindow	field	(anonymous)::Bac::sauts	skips	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	
+NKWindow	function	(anonymous)::Longueur	Length	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	struct	(anonymous)::NkFenetreDeBanc	NkBenchWindow	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	
+NKWindow	field	(anonymous)::NkFenetreDeBanc::fenetre	window	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	
+NKWindow	function	(anonymous)::NkHarmonyExporterPont	NkHarmonyExportBridge	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
+NKWindow	function	(anonymous)::NkHarmonyNapiClavier	NkHarmonyNapiKeyboard	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
+NKWindow	function	(anonymous)::NkHarmonyNapiMaximise	NkHarmonyNapiMaximized	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
+NKWindow	function	(anonymous)::NkHarmonyNapiMinimise	NkHarmonyNapiMinimized	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
+NKWindow	function	(anonymous)::NkHarmonyNapiNombre	NkHarmonyNapiCount	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
+NKWindow	function	(anonymous)::NkHarmonyNapiRestaure	NkHarmonyNapiRestore	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
+NKWindow	class	(anonymous)::NkManetteDeBanc	NkBenchGamepad	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	field	(anonymous)::NkManetteDeBanc::etat	state	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	struct	(anonymous)::NkManettes	NkGamepads	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	method	(anonymous)::NkManettes::Bouton	Button	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	parameter	(anonymous)::NkManettes::Bouton()::bas	bottom	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	method	(anonymous)::NkManettes::Brancher	Attach	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	field	(anonymous)::NkManettes::banc	bench	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	struct	(anonymous)::NkReleve	NkSurvey	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	
+NKWindow	field	(anonymous)::NkReleve::fenetres	windows	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	
+NKWindow	field	(anonymous)::NkReleve::nTexte	nText	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	
+NKWindow	local	(anonymous)::Pomper()::tour	turn	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	
+NKWindow	function	(anonymous)::Touche	Key	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	parameter	(anonymous)::Touche()::bas	bottom	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventBindingsAllerRetourEcritureRelectureTestCase::Run()::ecrit	written	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	
+NKWindow	local	NKEventBindingsAllerRetourEcritureRelectureTestCase::Run()::premier	first	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	
+NKWindow	local	NKEventBindingsAllerRetourEcritureRelectureTestCase::Run()::texte	text	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	
+NKWindow	local	NKEventBindingsChargementSimpleTestCase::Run()::texte	text	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	
+NKWindow	local	NKEventBindingsLignesFautivesSontRefuseesTestCase::Run()::texte	text	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	
+NKWindow	local	NKEventInputMapM10_RappelsTestCase::Run()::cours	progress	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM10_RappelsTestCase::Run()::debut	start	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM10_RappelsTestCase::Run()::fin	end	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM10_RappelsTestCase::Run()::jeton	token	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM11_SourisTestCase::Run()::regard	look	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM12_DoigtTestCase::Run()::bouge	moved	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM12_DoigtTestCase::Run()::bouge2	moved2	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM12_DoigtTestCase::Run()::bouger	move	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM12_DoigtTestCase::Run()::leve	raised	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM12_DoigtTestCase::Run()::pose	set	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM12_DoigtTestCase::Run()::pose2	set2	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM12_DoigtTestCase::Run()::sauter	skip	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM13_GestesTestCase::Run()::gauche	left	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM14_ValeurParProgrammeTestCase::Run()::libre	free	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM14_ValeurParProgrammeTestCase::Run()::liee	linked	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM14_ValeurParProgrammeTestCase::Run()::sauter	skip	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM1_TypesTestCase::Run()::avancer	forward	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM1_TypesTestCase::Run()::bouger	move	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM1_TypesTestCase::Run()::jeu	game	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM1_TypesTestCase::Run()::sauter	skip	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM2_StickZoneMorteRadialeTestCase::Run()::bouger	move	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM2_StickZoneMorteRadialeTestCase::Run()::jeu	game	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM3_ModificateursTestCase::Run()::bouger	move	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM3_ModificateursTestCase::Run()::courbe	curve	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM3_ModificateursTestCase::Run()::lisse	smooth	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM4_DeclencheursTestCase::Run()::presse	clip	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM4_DeclencheursTestCase::Run()::relache	release	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM4_DeclencheursTestCase::Run()::tape	typed	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM4_DeclencheursTestCase::Run()::tenu	held	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM5_AccordTestCase::Run()::reculer	back	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM6_ContextesTestCase::Run()::avancer	forward	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM6_ContextesTestCase::Run()::jeu	game	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM6_ContextesTestCase::Run()::monter	raise	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM7_JoueursTestCase::Run()::joueurs	players	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM7_JoueursTestCase::Run()::sauter	skip	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM8_CaptureTestCase::Run()::bouger	move	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM8_CaptureTestCase::Run()::regard	look	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM8_CaptureTestCase::Run()::sauter	skip	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM9_TexteTestCase::Run()::bouger	move	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM9_TexteTestCase::Run()::fautif	faulty	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM9_TexteTestCase::Run()::jeu	game	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM9_TexteTestCase::Run()::sauter	skip	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKEventInputMapM9_TexteTestCase::Run()::texte	text	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	
+NKWindow	local	NKWindowImeI3_PhasesDansLaFileTestCase::Run()::vide	empty	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	
+NKWindow	local	NKWindowImeI4_DemiCodesUtf16TestCase::Run()::vide	empty	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	
+NKWindow	local	NKWindowWinRTGamepadW2_ApiReelleTestCase::Run()::pret	ready	Kernel/Runtime/NKWindow/tests/test_winrt_gamepad.cpp	
+NKWindow	macro	NK_IDENTITE_WIN32	NK_IDENTITY_WIN32		
+NKWindow	macro	NK_OBJC_NON_RETENU	NK_OBJC_NOT_RETAINED		
+NKWindow	local	WinMain()::nkCompagnonCode	nkCompanionCode	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkWindowsDesktop.h	
+NKWindow	token	AllerRetourEcritureRelecture	RoundTripWriteRead	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	AxeRendUneSeuleValeur	AxisReturnsSingleValue	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	ChargementSimple	SimpleLoading	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	ClearVideTout	ClearEmptiesAll	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	LignesFautivesSontRefusees	FaultyLinesAreRefused	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	M10_Rappels	M10_Callbacks	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	M11_Souris	M11_Mouse	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	M12_Doigt	M12_Finger	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	M13_Gestes	M13_Gestures	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	M14_ValeurParProgramme	M14_ValueByProgram	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	M2_StickZoneMorteRadiale	M2_StickRadialDeadZone	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	M3_Modificateurs	M3_Modifiers	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	M4_Declencheurs	M4_Triggers	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	M6_Contextes	M6_Contexts	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	M7_Joueurs	M7_Players	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	M9_Texte	M9_Text	Kernel/Runtime/NKWindow/tests/test_input_map.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	I2_Troncature	I2_Truncation	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	I4_DemiCodesUtf16	I4_HalfCodesUtf16	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	I5_CompositionDessineeParLApplication	I5_CompositionDrawnByApplication	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	I6_EmballageZone	I6_ZoneWrapping	Kernel/Runtime/NKWindow/tests/test_ime_win32.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	W2_ApiReelle	W2_RealApi	Kernel/Runtime/NKWindow/tests/test_winrt_gamepad.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	token	W3_DerriereNkGamepadSystem	W3_BehindNkGamepadSystem	Kernel/Runtime/NKWindow/tests/test_winrt_gamepad.cpp	nom du cas de TEST_CASE (argument de macro)
+NKWindow	function	nkentseu::(anonymous)::AjouteC	AppendC	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::AjouteChemin	AppendPath	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::AjouteDate	AppendDate	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::AjouteDate()::heure	time	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::AjouteHex	AppendHex	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::AjouteHex()::chiffres	digits	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::AjouteNum	AppendNum	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::AjouteNum()::chiffresMin	digitsMin	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::AjouteU8	AppendU8	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::AjouteW	AppendW	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::Bas	Bottom	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::Borner	Clamp	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::Borner()::bas	bottom	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::Borner()::haut	top	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	struct	nkentseu::(anonymous)::Cadre	Frame	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	field	nkentseu::(anonymous)::Cadre::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	field	nkentseu::(anonymous)::Cadre::principal	main	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::CapturerPile	CaptureStack	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::CapturerPile()::acces	access	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::CapturerPile()::dernier	last	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::CapturerPile()::limite	limit	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::CapturerPile()::lus	read	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::CapturerPile()::nomMod	nameMod	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::ChargerLoader	LoadLoader	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::ChargerLoader()::motif	reason	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	function	nkentseu::(anonymous)::CommencePar	StartsWith	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::CommencePar()::debut	start	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::(anonymous)::CommenceParI	StartsWithI	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::CommenceParI()::prefixe	prefix	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::ComposerRelance	ComposeRelaunch	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::ConstruireDropFiles	BuildDropFiles	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::ConstruireDropFiles()::chemins	paths	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	local	nkentseu::(anonymous)::ConstruireDropFiles()::debut	start	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	local	nkentseu::(anonymous)::ConstruireDropFiles()::large	width	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::ConstruireDropFiles()::octets	bytes	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	function	nkentseu::(anonymous)::Copier	Copy	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::CopierChar	CopyChar	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::CopierEnGlobal	CopyToGlobal	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	function	nkentseu::(anonymous)::CopierWide	CopyWide	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::Demeler	Untangle	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Demeler()::dernier	last	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Demeler()::imbrique	nested	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Demeler()::pose	set	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Demeler()::premier	first	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::Dire	Report	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::Dire()::plateforme	platform	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::Dire()::raison	reason	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	function	nkentseu::(anonymous)::DireCause	ReportCause	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::DireCause()::avecContexte	avecContext	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::DossierDeBanc	BenchFolder	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::(anonymous)::EcransGeneriques	GenericScreens	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::(anonymous)::EcransGeneriques()::liste	list	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::(anonymous)::EcrireBmp	WriteBmp	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::EcrireBmp()::chemin	path	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::EcrireBmp()::haut	top	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::EcrireBmp()::larg	width	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::EcrireBmp()::octets	bytes	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::EcrireUtf8	WriteUtf8	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::EcrireUtf8()::chemin	path	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::EcrireUtf8()::ecrit	written	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::EcrireUtf8()::octets	bytes	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::EcrireUtf8()::texte	text	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::Egal	Equal	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::Egaux	AllEqual	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::(anonymous)::EnvNonVide	EnvNotEmpty	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::EnvNonVide()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::(anonymous)::EnvPosee	EnvIsSet	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::EnvPosee()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::EnvVaut	EnvEquals	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::EnvVaut()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::EnvVaut1	EnvEquals1	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::EnvVaut1()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::EstDemandee	IsRequested	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	function	nkentseu::(anonymous)::Etat	State	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	function	nkentseu::(anonymous)::FilEssai	TrialThread	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::FilEssai()::garantie	guaranteed	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::FilLancement	LaunchThread	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::FilLancement()::heriteTout	inheritsAll	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::FilLancement()::lance	launched	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::FilLancement()::ligne	line	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::FilLancement()::liste	list	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::FilLancement()::liste_ok	list_ok	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::FilLancement()::moi	me	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::FilLancement()::taille	size	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	typedef	nkentseu::(anonymous)::FnCreerEnv	FnCreateEnv	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	function	nkentseu::(anonymous)::FormatEffetPrefere	PreferredEffectFormat	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	function	nkentseu::(anonymous)::FormatNkInterne	FormatNkInternal	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	function	nkentseu::(anonymous)::HexAjouter	HexAppend	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::HexAjouter()::debut	start	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::LigneImposeTaille	LineImposesSize	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::(anonymous)::LigneImposeTaille()::motif	pattern	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::(anonymous)::LireEntier	ReadInteger	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::(anonymous)::LireEntier()::negatif	negative	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::(anonymous)::LireEnv	ReadEnv	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::LireEnv()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::LireEnv()::sortie	output	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::LireEssai	ReadTrial	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::LireEssai()::cle	key	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::LireEssai()::ligne	line	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::LireEssai()::sortie	output	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::LireHex	ReadHex	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::LireInfos	ReadInfos	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::LireInfos()::lus	read	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::LireQuatre	ReadFour	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::(anonymous)::Longueur	Length	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::MkdirRec()::chemin	path	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::Mutation()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::NkCopier	NkCopy	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::NkCopier()::taille	size	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	function	nkentseu::(anonymous)::NkDialogueRefuse	NkDialogRefused	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkDialogs.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::NkDialogueRefuse()::quoi	what	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkDialogs.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::NkDialogueRefuse()::titre	title	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkDialogs.cpp	
+NKWindow	class	nkentseu::(anonymous)::NkDonneesFichiers	NkFileData	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::NkDonneesFichiers::EnumFormatEtc()::sens	direction	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::NkDonneesFichiers::EnumFormatEtc()::sortie	output	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::NkDonneesFichiers::GetCanonicalFormatEtc()::sortie	output	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::NkDonneesFichiers::NkDonneesFichiers()::chemins	paths	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::NkDonneesFichiers::NkDonneesFichiers()::effetPrefere	effectPreferred	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::NkDonneesFichiers::NkDonneesFichiers()::interne	internal	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	local	nkentseu::(anonymous)::NkDonneesFichiers::QueryGetData()::connu	known	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	field	nkentseu::(anonymous)::NkDonneesFichiers::mEffet	mEffect	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	field	nkentseu::(anonymous)::NkDonneesFichiers::mInterne	mInternal	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	function	nkentseu::(anonymous)::NkEgal	NkEqual	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	struct	nkentseu::(anonymous)::NkEssai	NkTrial	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	field	nkentseu::(anonymous)::NkEssai::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::NkEstSur	NkIsOn	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	function	nkentseu::(anonymous)::NkPlantageEssaiAbort	NkCrashTrialAbort	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::NkPlantageEssaiFastfail	NkCrashTrialFastfail	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::NkPlantageEssaiFil	NkCrashTrialThread	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::NkPlantageEssaiNul	NkCrashTrialNull	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::NkPlantageEssaiPile	NkCrashTrialStack	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::NkPlantageEssaiPile()::tampon	buffer	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	function	nkentseu::(anonymous)::NkPlantageEssaiTas	NkCrashTrialHeap	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::(anonymous)::NkPlantageEssaiTas()::tas	heap	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	struct	nkentseu::(anonymous)::NkSessionEtat	NkSessionState	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	field	nkentseu::(anonymous)::NkSessionEtat::fin	end	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	field	nkentseu::(anonymous)::NkSessionEtat::rappel	callback	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	field	nkentseu::(anonymous)::NkSessionEtat::utilisateur	user	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	class	nkentseu::(anonymous)::NkSourceGlisser	NkSourceDrag	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::NkSourceGlisser::QueryContinueDrag()::cles	keys	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::NkSourceGlisser::QueryContinueDrag()::echap	escape	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	local	nkentseu::(anonymous)::NkUtf8De()::tampon	buffer	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	function	nkentseu::(anonymous)::NommerCadres	NameFrames	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::NommerCadres()::besoin	need	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::NommerCadres()::brut	raw	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::NommerCadres()::chaines	strings	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::NommerCadres()::cible	target	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::NommerCadres()::dos	back	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::NommerCadres()::lu	read	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::NommerCadres()::meilleur	best	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::NommerCadres()::quel	which	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::NommerCadres()::tailleChaines	sizeStrings	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::NommerCadres()::tailleSym	sizeSym	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::NommerCadres()::valeur	value	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::OuvrirFenetre	OpenWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::OuvrirFenetre()::(lambda)::operator()()::texte	text	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::OuvrirFenetre()::bouton	button	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::OuvrirFenetre()::ecran	screen	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::OuvrirFenetre()::lu	read	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::OuvrirFenetre()::nomTxt	nameTxt	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Photographier()::ancien	old	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::Photographier()::chemin	path	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Photographier()::ecran	screen	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Photographier()::haut	top	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Photographier()::larg	width	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::ProcFenetre	WindowProc	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	class	nkentseu::(anonymous)::RappelCapture	CaptureCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	local	nkentseu::(anonymous)::RappelCapture::Invoke()::chemin	path	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	local	nkentseu::(anonymous)::RappelCapture::Invoke()::ecrit	written	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	local	nkentseu::(anonymous)::RappelCapture::Invoke()::lu	read	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	local	nkentseu::(anonymous)::RappelCapture::Invoke()::tampon	buffer	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	class	nkentseu::(anonymous)::RappelControleur	ControllerCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	class	nkentseu::(anonymous)::RappelEnvironnement	EnvironmentCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	class	nkentseu::(anonymous)::RappelNavigation	NavigationCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	class	nkentseu::(anonymous)::RappelScript	ScriptCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	class	nkentseu::(anonymous)::RappelSource	SourceCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	class	nkentseu::(anonymous)::RappelTitre	TitleCallback	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	function	nkentseu::(anonymous)::Rapporter	Report	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::Rapporter()::avecPile	avecStack	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Rapporter()::cheminTmp	pathTmp	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Rapporter()::debut	start	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Rapporter()::dernier	last	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Rapporter()::dos	back	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::Rapporter()::dureeMs	durationMs	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Rapporter()::ecrit	written	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::Rapporter()::fin	end	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Rapporter()::lu	read	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Rapporter()::nomApp	nameApp	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::Rapporter()::sansFenetre	withoutWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Rapporter()::taille	size	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::Saine	Healthy	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::(anonymous)::Segment()::garde	guard	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::(anonymous)::Segment()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::(anonymous)::Signaler	Signal	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	struct	nkentseu::(anonymous)::Tampon	Buffer	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Verdict()::demande	request	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Verdict()::dureeMs	durationMs	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Verdict()::fin	end	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Verdict()::plantage	crash	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Verdict()::sansFenetre	withoutWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::(anonymous)::Verdict()::sortie	output	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::(anonymous)::VersLarge	ToWide	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	function	nkentseu::(anonymous)::VersLocal	ToLocal	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gActif	gActive	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gCadres	gFrames	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gCorps	gBody	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gDeclare	gDeclared	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gDejaDit	gAlreadyReported	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gDemande	gRequest	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gDernierVerdict	gLastVerdict	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gDossier	gFolder	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gEchelle	gScale	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gEnCours	gInProgress	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gEssai	gTrial	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gFenetreOuverte	gWindowOpen	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gInfosLues	gInfosRead	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gLu	gRead	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gMethDites	gMethodsReported	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gMutationChemin	gMutationPath	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gNCadres	gNFrames	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gNkDialoguesBloques	gNkBlockedDialogs	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkDialogs.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gNkDialoguesRefuses	gNkRefusedDialogs	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkDialogs.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gNul	gNull	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gPolice	gFont	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gPoliceGrasse	gFontBold	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gPose	gSet	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gPret	gReady	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gRapport	gReport	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gRelanceCmd	gRelaunchCmd	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gTexteRapport	gReportText	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gTitre	gTitle	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::gVigie	gSentinel	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	variable	nkentseu::(anonymous)::kArgumentRelance	kArgumentRelaunch	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	variable	nkentseu::(anonymous)::kAttenteMs	kWaitMs	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	variable	nkentseu::(anonymous)::kCadresMax	kFramesMax	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::kIidControleur	kIidController	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	variable	nkentseu::(anonymous)::kIidEnvironnement	kIidEnvironment	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	variable	nkentseu::(anonymous)::kIidTitre	kIidTitle	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	variable	nkentseu::(anonymous)::kNoms	kNames	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	variable	nkentseu::(anonymous)::kTailleMax	kSizeMax	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	variable	nkentseu::(anonymous)::kTailleMin	kSizeMin	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	variable	nkentseu::(anonymous)::kTamponTaille	kBufferSize	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	variable	nkentseu::(anonymous)::sEtat	sState	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	enumerator	nkentseu::(unnamed enum)::NK_WIN32_BORD_BAS	NK_WIN32_BORDER_BOTTOM		
+NKWindow	enumerator	nkentseu::(unnamed enum)::NK_WIN32_BORD_DROITE	NK_WIN32_BORDER_RIGHT		
+NKWindow	enumerator	nkentseu::(unnamed enum)::NK_WIN32_BORD_GAUCHE	NK_WIN32_BORDER_LEFT		
+NKWindow	enumerator	nkentseu::(unnamed enum)::NK_WIN32_BORD_HAUT	NK_WIN32_BORDER_TOP		
+NKWindow	local	nkentseu::NkDialogs::Blocked()::cachee	hidden	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkDialogs.cpp	
+NKWindow	function	nkentseu::NkEchelleSurface	NkSurfaceScale		
+NKWindow	local	nkentseu::NkLauncher::OpenURL()::sans	without	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkLauncher.cpp	
+NKWindow	function	nkentseu::NkPlaceAutorisee	NkPlaceAllowed		
+NKWindow	local	nkentseu::NkPlaceAutorisee()::motif	cause	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::NkPlaceAutorisee()::raison	reason	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::NkPlaceCharger	NkPlaceLoad		
+NKWindow	local	nkentseu::NkPlaceCharger()::chemin	path	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::NkPlaceCharger()::texte	text	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::NkPlaceChemin	NkPlacePath		
+NKWindow	local	nkentseu::NkPlaceChemin()::cle	key	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::NkPlaceChemin()::dossier	folder	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::NkPlaceDernierVerdict	NkPlaceLastVerdict		
+NKWindow	struct	nkentseu::NkPlaceEcran	NkPlaceScreen		
+NKWindow	field	nkentseu::NkPlaceEcran::hauteur	height	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlaceEcran::largeur	width	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlaceEcran::nom	name	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlaceEcran::principal	main	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::NkPlaceEcrire	NkPlaceWrite		
+NKWindow	local	nkentseu::NkPlaceEcrire()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::NkPlaceEnregistrer	NkPlaceSave		
+NKWindow	local	nkentseu::NkPlaceEnregistrer()::chemin	path	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::NkPlaceEnregistrer()::fichier	file	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	struct	nkentseu::NkPlaceFenetre	NkPlaceWindow		
+NKWindow	field	nkentseu::NkPlaceFenetre::agrandie	maximized	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlaceFenetre::ecran	screen	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlaceFenetre::hauteur	height	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlaceFenetre::largeur	width	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlaceFenetre::valide	valid	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::NkPlaceFenetrePrincipale	NkPlaceMainWindow		
+NKWindow	function	nkentseu::NkPlaceLire	NkPlaceRead		
+NKWindow	local	nkentseu::NkPlaceLire()::fenetre	window	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::NkPlaceLire()::ligne	line	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::NkPlaceLire()::texte	text	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::NkPlaceMutation()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::NkPlaceNomVerdict	NkPlaceVerdictName		
+NKWindow	function	nkentseu::NkPlaceNoterVerdict	NkPlaceRecordVerdict		
+NKWindow	function	nkentseu::NkPlaceRamener	NkPlaceRestore		
+NKWindow	local	nkentseu::NkPlaceRamener()::aire	area	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::NkPlaceRamener()::cible	target	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::NkPlaceRamener()::ecrans	screens	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::NkPlaceRamener()::nombre	count	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::NkPlaceRamener()::rendue	returned	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::NkPlaceRamener()::retenue	retained	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::NkPlaceRamener()::valides	valid	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::NkPlaceRamener()::vue	view	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::NkPlaceRendreGenerique	NkPlaceReturnGeneric		
+NKWindow	local	nkentseu::NkPlaceRendreGenerique()::ecrans	screens	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::NkPlaceRendreGenerique()::fenetre	window	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::NkPlaceRendreGenerique()::rendue	returned	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::NkPlaceRendreGenerique()::retenue	retained	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	function	nkentseu::NkPlaceRetenirGenerique	NkPlaceRetainGeneric		
+NKWindow	local	nkentseu::NkPlaceRetenirGenerique()::agrandie	maximized	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::NkPlaceRetenirGenerique()::ancienne	old	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	parameter	nkentseu::NkPlaceRetenirGenerique()::fenetre	window	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	local	nkentseu::NkPlaceRetenirGenerique()::taille	size	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowPlace.cpp	
+NKWindow	enumerator	nkentseu::NkPlaceVerdict::NK_PLACE_AUCUNE	NK_PLACE_NONE		
+NKWindow	enumerator	nkentseu::NkPlaceVerdict::NK_PLACE_ECRAN_DISPARU	NK_PLACE_SCREEN_GONE		
+NKWindow	enumerator	nkentseu::NkPlaceVerdict::NK_PLACE_RAMENEE	NK_PLACE_RESTORED		
+NKWindow	class	nkentseu::NkPlantage	NkCrash		
+NKWindow	method	nkentseu::NkPlantage::Activer	Enable		
+NKWindow	local	nkentseu::NkPlantage::Activer()::essai	trial	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	local	nkentseu::NkPlantage::Activer()::garantie	guaranteed	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	parameter	nkentseu::NkPlantage::Activer()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	method	nkentseu::NkPlantage::EstCompagnon	IsCompanion		
+NKWindow	method	nkentseu::NkPlantage::FermetureEnCours	ClosingInProgress		
+NKWindow	method	nkentseu::NkPlantage::FinDeSession	SessionEnd		
+NKWindow	method	nkentseu::NkPlantage::Noter	Record		
+NKWindow	parameter	nkentseu::NkPlantage::Noter()::libelleConstant	labelConstant	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	
+NKWindow	method	nkentseu::NkPlantage::PoserRelance	SetRelaunch		
+NKWindow	struct	nkentseu::NkPlantagePartage	NkCrashShared		
+NKWindow	field	nkentseu::NkPlantagePartage::commande	command	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlantagePartage::contexte	context	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlantagePartage::demande	request	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlantagePartage::dureeActiverUs	durationActivateUs	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlantagePartage::essai	trial	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlantagePartage::fermeture	closing	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlantagePartage::fil	thread	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlantagePartage::finSession	sessionEnd	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlantagePartage::magie	magic	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlantagePartage::nom	name	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkPlantagePartage::relance	relaunch	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::NkPlantageVigie	NkCrashSentinel		
+NKWindow	local	nkentseu::NkPlantageVigie()::cle	key	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	local	nkentseu::NkPlantageVigie()::garder	keep	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	
+NKWindow	function	nkentseu::NkPoserRegleSurface	NkSetSurfaceRule		
+NKWindow	parameter	nkentseu::NkPoserRegleSurface()::regle	rule	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSurfaceReduite.h	
+NKWindow	typedef	nkentseu::NkRegleSurface	NkSurfaceRule		
+NKWindow	method	nkentseu::NkSession::Activer	Enable		
+NKWindow	method	nkentseu::NkSession::ArgumentRelance	ArgumentRelaunch		
+NKWindow	method	nkentseu::NkSession::FinDeSessionAnnoncee	SessionEndAnnounced		
+NKWindow	method	nkentseu::NkSession::LanceParLeSysteme	LaunchedBySystem		
+NKWindow	method	nkentseu::NkSession::NotifierDemande	NotifyRequest		
+NKWindow	method	nkentseu::NkSession::NotifierFin	NotifyEnd		
+NKWindow	parameter	nkentseu::NkSession::NotifierFin()::reelle	real	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	typedef	nkentseu::NkSession::Rappel	Callback		
+NKWindow	method	nkentseu::NkSession::SurFinDeSession	OnSessionEnd		
+NKWindow	parameter	nkentseu::NkSession::SurFinDeSession()::rappel	callback	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	parameter	nkentseu::NkSession::SurFinDeSession()::utilisateur	user	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	method	nkentseu::NkSession::SystemeRelanceActive	SystemRelaunchActive		
+NKWindow	local	nkentseu::NkSession::SystemeRelanceActive()::actif	active	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	parameter	nkentseu::NkSession::SystemeRelanceActive()::connu	known	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	local	nkentseu::NkSession::SystemeRelanceActive()::taille	size	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	local	nkentseu::NkSession::SystemeRelanceActive()::valeur	value	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.cpp	
+NKWindow	enum	nkentseu::NkSessionRouvrir	NkSessionReopen		
+NKWindow	enumerator	nkentseu::NkSessionRouvrir::AuDoubleClic	NK_SessionReopen_OnDoubleClick		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKWindow	enumerator	nkentseu::NkSessionRouvrir::Aucun	NK_SessionReopen_None		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKWindow	struct	nkentseu::NkSurfaceReduite	NkReducedSurface		
+NKWindow	field	nkentseu::NkSurfaceReduite::echelle	scale	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkSurfaceReduite::regle	rule	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::NkSurfaceReduiteEtat	NkReducedSurfaceState		
+NKWindow	template_parameter	nkentseu::NkWESystem::ForEachWindow()::Visiteur	Visitor		
+NKWindow	parameter	nkentseu::NkWESystem::ForEachWindow()::visiteur	visitor	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWESystem.h	
+NKWindow	method	nkentseu::NkWebView::Adresse	Address		
+NKWindow	method	nkentseu::NkWebView::CaptureFaite	CaptureDone		
+NKWindow	method	nkentseu::NkWebView::CapturerPng	CapturePng		
+NKWindow	parameter	nkentseu::NkWebView::CapturerPng()::chemin	path	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWebView.h	
+NKWindow	local	nkentseu::NkWebView::CapturerPng()::flux	stream	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	method	nkentseu::NkWebView::Chargee	Loaded		
+NKWindow	method	nkentseu::NkWebView::Creer	Create		
+NKWindow	local	nkentseu::NkWebView::Creer()::creer	create	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	local	nkentseu::NkWebView::Creer()::dossier	folder	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32WebView.cpp	
+NKWindow	parameter	nkentseu::NkWebView::Creer()::dossierDonnees	folderData	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWebView.h	
+NKWindow	parameter	nkentseu::NkWebView::Creer()::fenetre	window	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWebView.h	
+NKWindow	parameter	nkentseu::NkWebView::Creer()::motif	reason	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWebView.h	
+NKWindow	method	nkentseu::NkWebView::DemanderTitre	RequestTitle		
+NKWindow	method	nkentseu::NkWebView::Disponible	Available		
+NKWindow	parameter	nkentseu::NkWebView::Disponible()::motif	reason	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWebView.h	
+NKWindow	method	nkentseu::NkWebView::EnErreur	OnError		
+NKWindow	method	nkentseu::NkWebView::EstVisible	IsVisible		
+NKWindow	enum	nkentseu::NkWebView::Etat	State		
+NKWindow	enumerator	nkentseu::NkWebView::Etat::Echec	NK_WebViewState_Failed		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKWindow	enumerator	nkentseu::NkWebView::Etat::Pret	NK_WebViewState_Ready		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKWindow	method	nkentseu::NkWebView::Fermer	Close		
+NKWindow	method	nkentseu::NkWebView::GetEtat	GetState		
+NKWindow	method	nkentseu::NkWebView::Impl::Appliquer	Apply		
+NKWindow	method	nkentseu::NkWebView::Impl::Majuscule	Uppercase		
+NKWindow	field	nkentseu::NkWebView::Impl::adresse	address	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::avancer	forward	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::bornes	bounds	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::captureChemin	capturePath	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::captureFaite	captureDone	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::controleur	controller	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::erreur	error	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::etat	state	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::flux	stream	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::jetonNav	tokenNav	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::jetonSource	tokenSource	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::jetonTitre	tokenTitle	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::motif	reason	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::reculer	back	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::titre	title	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::urlEnAttente	pendingUrl	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::vivant	alive	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWebView::Impl::vue	view	Kernel/Runtime/NKWindow	
+NKWindow	method	nkentseu::NkWebView::Montrer	Show		
+NKWindow	method	nkentseu::NkWebView::Motif	Reason		
+NKWindow	method	nkentseu::NkWebView::Naviguer	Navigate		
+NKWindow	method	nkentseu::NkWebView::PeutAvancer	CanGoForward		
+NKWindow	method	nkentseu::NkWebView::PeutReculer	CanGoBack		
+NKWindow	method	nkentseu::NkWebView::Precedent	Previous		
+NKWindow	method	nkentseu::NkWebView::Recharger	Reload		
+NKWindow	method	nkentseu::NkWebView::Suivant	Next		
+NKWindow	method	nkentseu::NkWebView::Titre	Title		
+NKWindow	function	nkentseu::NkWin32AppliquerMenuSysteme	NkWin32ApplySystemMenu		
+NKWindow	local	nkentseu::NkWin32AppliquerMenuSysteme()::eteint	off	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	struct	nkentseu::NkWin32AvantPleinEcran	NkWin32BeforeFullscreen		
+NKWindow	function	nkentseu::NkWin32BordsMasques	NkWin32HiddenBorders		
+NKWindow	local	nkentseu::NkWin32BordsMasques()::bords	borders	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	local	nkentseu::NkWin32BordsMasques()::cotes	sides	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	parameter	nkentseu::NkWin32BordsMasques()::ecran	screen	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	local	nkentseu::NkWin32BordsMasques()::libre	free	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	parameter	nkentseu::NkWin32BordsMasques()::travail	work	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	function	nkentseu::NkWin32ComposerStyle	NkWin32ComposeStyle		
+NKWindow	function	nkentseu::NkWin32CouleurDeFond	NkWin32BackgroundColor		
+NKWindow	function	nkentseu::NkWin32DirePlace	NkWin32ReportPlace		
+NKWindow	local	nkentseu::NkWin32DropTarget::Drop()::aDesFichiers	aDesFiles	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32DropTarget.h	
+NKWindow	local	nkentseu::NkWin32DropTarget::Drop()::effetFichiers	effectFiles	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32DropTarget.h	
+NKWindow	method	nkentseu::NkWin32DropTarget::EffetFichiers	FileEffect		
+NKWindow	parameter	nkentseu::NkWin32DropTarget::EffetFichiers()::cles	keys	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32DropTarget.h	
+NKWindow	parameter	nkentseu::NkWin32DropTarget::EffetFichiers()::permis	allowed	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32DropTarget.h	
+NKWindow	field	nkentseu::NkWin32DropTarget::mDonnees	mData	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::NkWin32ImeAppliquerZone	NkWin32ImeApplyZone		
+NKWindow	local	nkentseu::NkWin32ImeConvertir()::bas	bottom	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
+NKWindow	parameter	nkentseu::NkWin32ImeConvertir()::capacite	capacity	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
+NKWindow	parameter	nkentseu::NkWin32ImeConvertir()::curseur16	cursor16	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
+NKWindow	parameter	nkentseu::NkWin32ImeConvertir()::curseurCp	cursorCp	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
+NKWindow	parameter	nkentseu::NkWin32ImeConvertir()::sortie	output	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
+NKWindow	local	nkentseu::NkWin32ImeConvertir()::unites	units	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
+NKWindow	function	nkentseu::NkWin32ImeEstInline	NkWin32ImeIsInline		
+NKWindow	function	nkentseu::NkWin32ImeLireComposition	NkWin32ImeReadComposition		
+NKWindow	parameter	nkentseu::NkWin32ImeLireComposition()::capacite	capacity	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
+NKWindow	local	nkentseu::NkWin32ImeLireComposition()::curseur	cursor	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
+NKWindow	parameter	nkentseu::NkWin32ImeLireComposition()::curseurCp	cursorCp	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
+NKWindow	local	nkentseu::NkWin32ImeLireComposition()::octets	bytes	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
+NKWindow	parameter	nkentseu::NkWin32ImeLireComposition()::sortie	output	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Ime.h	
+NKWindow	function	nkentseu::NkWin32ImeOublier	NkWin32ImeForget		
+NKWindow	function	nkentseu::NkWin32LibererFondFenetre	NkWin32ReleaseWindowBackground		
+NKWindow	local	nkentseu::NkWin32LibererFondFenetre()::ancienne	old	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	struct	nkentseu::NkWin32ListeEcrans	NkWin32ScreenList		
+NKWindow	field	nkentseu::NkWin32ListeEcrans::ecrans	screens	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::NkWin32ListerEcrans	NkWin32ListScreens		
+NKWindow	parameter	nkentseu::NkWin32ListerEcrans()::ecrans	screens	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	parameter	nkentseu::NkWin32Mutation()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	local	nkentseu::NkWin32Mutation()::valeur	value	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	function	nkentseu::NkWin32OublierAvantPleinEcran	NkWin32ForgetBeforeFullscreen		
+NKWindow	local	nkentseu::NkWin32OublierAvantPleinEcran()::avant	before	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	function	nkentseu::NkWin32PlaceEcranProc	NkWin32PlaceScreenProc		
+NKWindow	function	nkentseu::NkWin32RectAgrandi	NkWin32MaximizedRect		
+NKWindow	parameter	nkentseu::NkWin32RectAgrandi()::bordsMasques	bordersMasks	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	parameter	nkentseu::NkWin32RectAgrandi()::cadreX	frameX	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	parameter	nkentseu::NkWin32RectAgrandi()::cadreY	frameY	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	local	nkentseu::NkWin32RectAgrandi()::couvre	covers	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	parameter	nkentseu::NkWin32RectAgrandi()::travail	work	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	
+NKWindow	function	nkentseu::NkWin32RemplirEcran	NkWin32FillScreen		
+NKWindow	local	nkentseu::NkWin32RemplirEcran()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	function	nkentseu::NkWin32RendrePlace	NkWin32ReturnPlace		
+NKWindow	parameter	nkentseu::NkWin32RendrePlace()::agrandie	maximized	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32RendrePlace()::ecrans	screens	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32RendrePlace()::raison	reason	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32RendrePlace()::rendue	returned	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32RendrePlace()::retenue	retained	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	function	nkentseu::NkWin32RetenirPlace	NkWin32RetainPlace		
+NKWindow	local	nkentseu::NkWin32RetenirPlace()::agrandie	maximized	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32RetenirPlace()::avant	before	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	parameter	nkentseu::NkWin32RetenirPlace()::configFenetre	configWindow	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32RetenirPlace()::ecran	screen	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32RetenirPlace()::ecranFenetre	screenWindow	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32RetenirPlace()::ecrite	written	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32RetenirPlace()::enAttente	enWait	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	parameter	nkentseu::NkWin32RetenirPlace()::externe	external	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32RetenirPlace()::raison	reason	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32RetenirPlace()::reduite	reduced	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	function	nkentseu::NkWin32TailleFenetreDepuisClient	NkWin32WindowSizeFromClient		
+NKWindow	parameter	nkentseu::NkWin32TailleFenetreDepuisClient()::fenetreH	windowH	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	parameter	nkentseu::NkWin32TailleFenetreDepuisClient()::fenetreW	windowW	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWin32WndProc()::ecran	screen	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	function	nkentseu::NkWin32_BoutonGaucheTenu	NkWin32_LeftButtonHeld		
+NKWindow	local	nkentseu::NkWin32_BoutonGaucheTenu()::touche	key	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	parameter	nkentseu::NkWin32_MutationSnap()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	local	nkentseu::NkWin32_ProcessMessage()::brosse	brush	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	local	nkentseu::NkWin32_ProcessMessage()::curseur	cursor	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	local	nkentseu::NkWin32_ProcessMessage()::ici	here	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	local	nkentseu::NkWin32_ProcessMessage()::interdit	forbidden	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	local	nkentseu::NkWin32_ProcessMessage()::plafonne	capped	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	local	nkentseu::NkWin32_ProcessMessage()::rien	nothing	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	local	nkentseu::NkWin32_ProcessMessage()::rienBas	nothingBottom	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	local	nkentseu::NkWin32_ProcessMessage()::rienHaut	nothingTop	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	local	nkentseu::NkWin32_ProcessMessage()::sDemiHaut	sHalfTop	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	local	nkentseu::NkWin32_ProcessMessage()::texte	text	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKWindow	method	nkentseu::NkWinRTGamepad::Disponible	Available		
+NKWindow	local	nkentseu::NkWinRTGamepad::Emplacement()::libre	free	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	local	nkentseu::NkWinRTGamepad::GetSnapshot()::vide	empty	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	method	nkentseu::NkWinRTGamepad::Identite	Identity		
+NKWindow	local	nkentseu::NkWinRTGamepad::Init()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	method	nkentseu::NkWinRTGamepad::Liberer	Release		
+NKWindow	local	nkentseu::NkWinRTGamepad::Poll()::lecture	reading	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	local	nkentseu::NkWinRTGamepad::Poll()::liste	list	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	local	nkentseu::NkWinRTGamepad::Poll()::maintenant	now	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	local	nkentseu::NkWinRTGamepad::Poll()::vue	view	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	field	nkentseu::NkWinRTGamepad::mFinVibration	mEndVibration	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::NkWinRTGamepad::mIdentites	mIdentities	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::NkWinRTRemplir	NkWinRTFill		
+NKWindow	parameter	nkentseu::NkWinRTRemplir()::(lambda)::operator()()::masque	mask	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	local	nkentseu::NkWinRTRemplir()::bas	bottom	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	local	nkentseu::NkWinRTRemplir()::bouton	button	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	local	nkentseu::NkWinRTRemplir()::droite	right	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	local	nkentseu::NkWinRTRemplir()::gauche	left	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	local	nkentseu::NkWinRTRemplir()::haut	top	Kernel/Runtime/NKWindow/src/NKWindow/Platform/UWP/NkWinRTGamepad.h	
+NKWindow	local	nkentseu::NkWindow::BeginDragMove()::agrandie	maximized	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::BeginDragMove()::largeurAgrandie	widthMaximized	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::BeginDragMove()::largeurNormale	widthNormale	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::BeginDragMove()::souris	mouse	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	parameter	nkentseu::NkWindow::BeginFileDrag()::autoriserDeplacer	allowMove	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindow.h	
+NKWindow	parameter	nkentseu::NkWindow::BeginFileDrag()::chemins	paths	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindow.h	
+NKWindow	parameter	nkentseu::NkWindow::BeginFileDrag()::effet	effect	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindow.h	
+NKWindow	local	nkentseu::NkWindow::BeginFileDrag()::obtenu	obtained	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	local	nkentseu::NkWindow::Create()::existante	existing	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::Create()::placeAgrandie	placeMaximized	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::Create()::pose	set	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::Create()::s_aumidDit	s_aumidSaid	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::Create()::voulue	wanted	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	parameter	nkentseu::NkWindow::GetClipboardFiles()::chemins	paths	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindow.h	
+NKWindow	parameter	nkentseu::NkWindow::GetClipboardFiles()::couper	cut	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindow.h	
+NKWindow	local	nkentseu::NkWindow::GetClipboardFiles()::taille	size	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	local	nkentseu::NkWindow::GetClipboardImage()::alphaNul	alphaNull	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::GetClipboardImage()::basEnHaut	bottomEnTop	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::GetClipboardImage()::decal	offset	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::GetClipboardImage()::ligne	line	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	parameter	nkentseu::NkWindow::GetClipboardImage()::motif	reason	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindow.h	
+NKWindow	local	nkentseu::NkWindow::GetClipboardImage()::taille	size	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::Maximize()::bascule	toggle	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	method	nkentseu::NkWindow::NativeCadreHauteur	NativeFrameHeight		
+NKWindow	local	nkentseu::NkWindow::NativeCadreHauteur()::fenetre	window	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	method	nkentseu::NkWindow::NativeSouris	NativeMouse		
+NKWindow	local	nkentseu::NkWindow::NativeSouris()::ecran	screen	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	
+NKWindow	parameter	nkentseu::NkWindow::NativeSouris()::geste	gesture	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindow.h	
+NKWindow	enum	nkentseu::NkWindow::NkSourisBanc	NkBenchMouse		
+NKWindow	enumerator	nkentseu::NkWindow::NkSourisBanc::Appui	NK_BenchMouse_Press		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKWindow	enumerator	nkentseu::NkWindow::NkSourisBanc::AppuiAgrandir	NK_BenchMouse_MaximizePress		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKWindow	enumerator	nkentseu::NkWindow::NkSourisBanc::Mouvement	NK_BenchMouse_Move		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKWindow	enumerator	nkentseu::NkWindow::NkSourisBanc::Relache	NK_BenchMouse_Release		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKWindow	enumerator	nkentseu::NkWindow::NkSourisBanc::RelacheAgrandir	NK_BenchMouse_MaximizeRelease		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKWindow	enumerator	nkentseu::NkWindow::NkSourisBanc::SortieAgrandir	NK_BenchMouse_MaximizeLeave		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKWindow	enumerator	nkentseu::NkWindow::NkSourisBanc::SurvolAgrandir	NK_BenchMouse_MaximizeHover		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKWindow	local	nkentseu::NkWindow::SetBackgroundColor()::nouvelle	newBrush	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	parameter	nkentseu::NkWindow::SetClipboardFiles()::chemins	paths	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindow.h	
+NKWindow	parameter	nkentseu::NkWindow::SetClipboardFiles()::couper	cut	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindow.h	
+NKWindow	local	nkentseu::NkWindow::SetFullscreen()::ancien	old	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::SetFullscreen()::avant	before	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::SetFullscreen()::ecran	screen	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::NkWindow::SetVisible()::agrandir	maximize	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	function	nkentseu::NkWindowAppliquerIdentite	NkWindowApplyIdentity		
+NKWindow	function	nkentseu::NkWindowAuditReinitialiser	NkWindowAuditReset		
+NKWindow	function	nkentseu::NkWindowAuditerConfig	NkWindowAuditConfig		
+NKWindow	local	nkentseu::NkWindowAuditerConfig()::defauts	defaults	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	parameter	nkentseu::NkWindowAuditerConfig()::plateforme	platform	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	parameter	nkentseu::NkWindowAuditerConfig()::sansObjet	withoutObjet	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	parameter	nkentseu::NkWindowAuditerConfig()::tenues	held	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	function	nkentseu::NkWindowAuditerDorsalCourant	NkWindowAuditCurrentBackend		
+NKWindow	local	nkentseu::NkWindowAuditerDorsalCourant()::kSansBureau	kWithoutDesktop	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	local	nkentseu::NkWindowAuditerDorsalCourant()::kSansMobile	kWithoutMobile	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	field	nkentseu::NkWindowData::mMaxBtnSurvol	mMaxBtnHover	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::NkWindowDeclarerIdentite	NkWindowDeclareIdentity		
+NKWindow	parameter	nkentseu::NkWindowDeclarerIdentite()::identifiant	identifier	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	function	nkentseu::NkWindowIdentiteCalculee	NkWindowComputedIdentity		
+NKWindow	function	nkentseu::NkWindowIdentitePosee	NkWindowSetIdentity		
+NKWindow	function	nkentseu::NkWindowIdentitePourExecutable	NkWindowIdentityForExecutable		
+NKWindow	parameter	nkentseu::NkWindowIdentitePourExecutable()::nomExecutable	nameExecutable	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	function	nkentseu::NkWindowNomExecutable	NkWindowExecutableName		
+NKWindow	local	nkentseu::NkWindowNomExecutable()::chemin	path	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	local	nkentseu::NkWindowNomExecutable()::debut	start	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	local	nkentseu::NkWindowNomExecutable()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	function	nkentseu::NkWindowPropNom	NkWindowPropName		
+NKWindow	parameter	nkentseu::NkWindowRefuserMethode()::plateforme	platform	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	parameter	nkentseu::NkWindowRefuserMethode()::raison	reason	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	function	nkentseu::NkWindowRefuserUneFois	NkWindowRefuseOnce		
+NKWindow	parameter	nkentseu::NkWindowRefuserUneFois()::plateforme	platform	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	parameter	nkentseu::NkWindowRefuserUneFois()::raison	reason	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowAudit.cpp	
+NKWindow	function	nkentseu::NkWindowSegmentIdentite	NkWindowIdentitySegment		
+NKWindow	parameter	nkentseu::NkWindowSegmentIdentite()::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	
+NKWindow	function	nkentseu::NkX11EmballerIcones	NkX11WrapIcons		
+NKWindow	local	nkentseu::NkX11EmballerIcones()::emballees	wrapped	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Common/NkX11Icon.h	
+NKWindow	parameter	nkentseu::NkX11EmballerIcones()::maxCardinaux	maxCardinal	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Common/NkX11Icon.h	
+NKWindow	function	nkentseu::NkX11RefuserIcone	NkX11RefuseIcon		
+NKWindow	parameter	nkentseu::NkX11RefuserIcone()::chemin	path	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Common/NkX11Icon.h	
+NKWindow	local	nkentseu::NkX11RefuserIcone()::dejaDit	alreadySaid	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Common/NkX11Icon.h	
+NKWindow	parameter	nkentseu::NkX11RefuserIcone()::dorsal	backend	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Common/NkX11Icon.h	
+NKWindow	local	nkentseu::SyncConfigFromWindow()::styleSeul	styleSingle	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	
+NKWindow	local	nkentseu::Win32PrepareFilter()::motif	pattern	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkDialogs.cpp	
+NKWindow	local	nkentseu::Win32PrepareFilter()::tous	all	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkDialogs.cpp	
+NKWindow	local	nkentseu::harmonydetail::OnDispatchTouchEventCB()::brut	raw	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
+NKWindow	local	nkentseu::harmonydetail::OnDispatchTouchEventCB()::lu	read	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
+NKWindow	local	nkentseu::harmonydetail::OnDispatchTouchEventCB()::premier	first	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
+NKWindow	local	nkentseu::harmonydetail::OnDispatchTouchEventCB()::versPhase	toPhase	Kernel/Runtime/NKWindow/src/NKWindow/EntryPoints/NkHarmonyOS.h	
+NKWindow	variable	nkentseu::kNkProprieteAvantPleinEcran	kNkPropertyBeforeFullscreen	Kernel/Runtime/NKWindow	
+NKWindow	variable	nkentseu::kNkProprietePlaceAgrandie	kNkPropertyPlaceMaximized	Kernel/Runtime/NKWindow	
+NKWindow	variable	nkentseu::kNkWin32MargeBarreMasquee	kNkWin32HiddenBarMargin	Kernel/Runtime/NKWindow	
+NKWindow	variable	nkentseu::kNkWin32PropFond	kNkWin32PropBackground	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::nk_imm_dyn::Disponible	Available		
+NKWindow	function	nkentseu::nk_imm_dyn::Fonctions	Functions		
+NKWindow	struct	nkentseu::nk_imm_dyn::NkImmFonctions	NkImmFunctions		
+NKWindow	function	nkentseu::nk_winrt_dyn::Fonctions	Functions		
+NKWindow	struct	nkentseu::nk_winrt_dyn::NkWinRTFonctions	NkWinRTFunctions		
+NKWindow	struct	nkentseu::xlibpp::NkPpAtomes	NkPpAtoms		
+NKWindow	field	nkentseu::xlibpp::NkPpAtomes::chaine	string	Kernel/Runtime/NKWindow	
+NKWindow	field	nkentseu::xlibpp::NkPpAtomes::propriete	property	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::xlibpp::NkPpAttendre	NkPpWait		
+NKWindow	parameter	nkentseu::xlibpp::NkPpAttendre()::delaiMs	delayMs	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	local	nkentseu::xlibpp::NkPpAttendre()::pas	step	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	local	nkentseu::xlibpp::NkPpAttendre()::reste	rest	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	parameter	nkentseu::xlibpp::NkPpAttendre()::sortie	output	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	variable	nkentseu::xlibpp::NkPpAucun	NkPpNone	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::xlibpp::NkPpLire	NkPpRead		
+NKWindow	local	nkentseu::xlibpp::NkPpLire()::apres	after	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	local	nkentseu::xlibpp::NkPpLire()::cibles	targets	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	parameter	nkentseu::xlibpp::NkPpLire()::delaiMs	delayMs	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	local	nkentseu::xlibpp::NkPpLire()::donnees	data	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	parameter	nkentseu::xlibpp::NkPpLire()::recevoir	receive	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	function	nkentseu::xlibpp::NkPpPrendre	NkPpTake		
+NKWindow	function	nkentseu::xlibpp::NkPpRepondre	NkPpReply		
+NKWindow	local	nkentseu::xlibpp::NkPpRepondre()::cibles	targets	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	parameter	nkentseu::xlibpp::NkPpRepondre()::texte	text	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	function	nkentseu::xlibsaisie::NkXsContexte	NkXsContext		
+NKWindow	function	nkentseu::xlibsaisie::NkXsEmettreUtf8	NkXsEmitUtf8		
+NKWindow	parameter	nkentseu::xlibsaisie::NkXsEmettreUtf8()::emettre	emit	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibSaisie.h	
+NKWindow	function	nkentseu::xlibsaisie::NkXsOuvrir	NkXsOpen		
+NKWindow	function	nkentseu::xlibsaisie::NkXsTexte	NkXsText		
+NKWindow	parameter	nkentseu::xlibsaisie::NkXsTexte()::emettre	emit	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibSaisie.h	
+NKWindow	parameter	octets	bytes	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKWindow	parameter	utilisateur	user	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSession.h	
+NKWindow	enumerator	nkentseu::NkSessionRouvrir::AuRedemarrage	NK_SessionReopen_OnRestart		convention NK_<Type>_<Mots>
+NKWindow	enumerator	nkentseu::NkWebView::Etat::Creation	NK_WebViewState_Creating		convention NK_<Type>_<Mots>

@@ -173,17 +173,17 @@ namespace nkentseu {
 			/// navigateur). RGBA 8 bits, du haut vers le bas. Win32 lit CF_DIBV5 puis
 			/// CF_DIB (24 et 32 bits) ; les autres plateformes rendent faux AVEC leur
 			/// motif (pas de silence).
-			bool GetClipboardImage(NkVector<uint8> &rgba, int32 &w, int32 &h, NkString &motif) const;
+			bool GetClipboardImage(NkVector<uint8> &rgba, int32 &w, int32 &h, NkString &reason) const;
 			/// (05/11) LES FICHIERS du presse-papiers, dans le format de l'Explorateur de Windows (CF_HDROP + « Preferred
 			/// DropEffect » : `couper` = deplacer au collage). Un SEUL presse-papiers : poser des fichiers remplace le texte,
 			/// poser du texte remplace les fichiers. Faux : la plateforme ne sait pas (un repli interne tient alors la liste).
-			bool SetClipboardFiles(const NkVector<NkString> &chemins, bool couper);
+			bool SetClipboardFiles(const NkVector<NkString> &paths, bool cut);
 			/// Les fichiers du presse-papiers (copies dans l'Explorateur, dans NKCode...). Faux : aucun.
-			bool GetClipboardFiles(NkVector<NkString> &chemins, bool &couper) const;
+			bool GetClipboardFiles(NkVector<NkString> &paths, bool &cut) const;
 			/// (05/11) Glisse ces fichiers HORS de la fenetre (OLE DoDragDrop, l'Explorateur, une autre instance, une autre
 			/// application) ; BLOQUE jusqu'au lacher. `effet` : 0 rien, 1 copie, 2 deplacement (la CIBLE l'a fait : l'appelant
-			/// ne touche pas aux originaux, il releit seulement). `autoriserDeplacer` faux : copie seule. Faux : indisponible.
-			bool BeginFileDrag(const NkVector<NkString> &chemins, bool autoriserDeplacer, int32 &effet);
+			/// ne touche pas aux originaux, il releit seulement). `allowMove` faux : copie seule. Faux : indisponible.
+			bool BeginFileDrag(const NkVector<NkString> &paths, bool allowMove, int32 &effect);
 			/// (05/11, point 18) LE BOUTON AGRANDIR de la barre de titre DESSINEE par l'application (fenetre sans cadre), en
 			/// pixels client ; a poser a chaque image. Windows 11 y ouvre au survol le panneau des dispositions (Snap Layouts) :
 			/// le systeme ne sait pas ou est un bouton qu'on dessine, sauf si WM_NCHITTEST lui rend HTMAXBUTTON. Largeur nulle :
@@ -196,10 +196,10 @@ namespace nkentseu {
 			void *NativeWindowHandle() const;
 			/// (05/11, bancs) Les vrais messages de souris de Windows, envoyes a la fenetre sans toucher au vrai pointeur : le
 			/// chemin complet que suit un utilisateur, depuis le systeme. Sans effet hors Windows.
-			enum class NkSourisBanc { SurvolAgrandir, AppuiAgrandir, RelacheAgrandir, SortieAgrandir, Mouvement, Appui, Relache };
-			void NativeSouris(NkSourisBanc geste, int32 x, int32 y);
+			enum class NkBenchMouse { NK_BenchMouse_MaximizeHover, NK_BenchMouse_MaximizePress, NK_BenchMouse_MaximizeRelease, NK_BenchMouse_MaximizeLeave, NK_BenchMouse_Move, NK_BenchMouse_Press, NK_BenchMouse_Release };
+			void NativeMouse(NkBenchMouse gesture, int32 x, int32 y);
 			/// (05/11, bancs) Hauteur de la fenetre moins celle de sa zone client. Hors Windows : 0.
-			int32 NativeCadreHauteur() const;
+			int32 NativeFrameHeight() const;
 			/// Bord de redimensionnement pour BeginResize (fenetre sans bordure).
 			enum class NkResizeEdge { Left, Right, Top, Bottom, TopLeft, TopRight, BottomLeft, BottomRight };
 			void BeginResize(NkResizeEdge edge); ///< hand-off natif du redimensionnement par un bord

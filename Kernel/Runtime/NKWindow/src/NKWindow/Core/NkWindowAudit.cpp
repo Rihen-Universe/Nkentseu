@@ -19,7 +19,7 @@ namespace nkentseu {
 		// Les noms sont ceux des CHAMPS de NkWindowConfig, pas des paraphrases :
 		// l'utilisateur doit pouvoir chercher la chaîne du journal dans son code
 		// et tomber sur la ligne qu'il a écrite.
-		const char *const kNoms[static_cast<uint32>(NkWindowProp::Count)] = {
+		const char *const kNames[static_cast<uint32>(NkWindowProp::Count)] = {
 			"resizable",   "movable",	   "closable",	  "minimizable",	   "maximizable",
 			"canFullscreen", "fullscreen", "modal",		  "centered",		   "dropEnabled",
 			"frame",	   "hasShadow",	   "transparent", "visible",		   "bgColor",
@@ -30,32 +30,32 @@ namespace nkentseu {
 		// « Déjà dit » : un seul dorsal est compilé par processus, donc un
 		// tableau plat par propriété suffit — le couple (propriété, plateforme)
 		// est déterminé par la propriété seule.
-		bool gDejaDit[static_cast<uint32>(NkWindowProp::Count)] = {};
+		bool gAlreadyReported[static_cast<uint32>(NkWindowProp::Count)] = {};
 
 		// Les methodes refusees deja dites. Un tableau de pointeurs sur les
 		// litteraux suffit : ils sont peu nombreux et vivent tout le programme.
 		// ⚠️ ON COMPARE LES CHAINES, pas les pointeurs : deux litteraux identiques
 		//    dans deux unites de compilation ne sont pas garantis d'etre la meme
 		//    adresse, et le refus se repeterait une fois par fichier appelant.
-		const char *gMethDites[16] = {};
+		const char *gMethodsReported[16] = {};
 		uint32 gMethCount = 0;
 
-		void Dire(NkWindowProp p, const char *plateforme, const char *raison) {
+		void Report(NkWindowProp p, const char *platform, const char *reason) {
 			const uint32 i = static_cast<uint32>(p);
-			if (i >= static_cast<uint32>(NkWindowProp::Count) || gDejaDit[i])
+			if (i >= static_cast<uint32>(NkWindowProp::Count) || gAlreadyReported[i])
 				return;
-			gDejaDit[i] = true;
+			gAlreadyReported[i] = true;
 			NkLog::Instance().Warnf("[NkWindow] REFUS : NkWindowConfig::%s n'est pas tenu par le dorsal %s — %s. "
 									"Le reglage a ete accepte, il n'aura AUCUN effet. "
 									"Table complete : wiki/Runtime/NKWindow/Proprietes-par-dorsal.md",
-									kNoms[i], plateforme ? plateforme : "?", raison);
+									kNames[i], platform ? platform : "?", reason);
 		}
 
 		// Demandé ≠ défaut. On compare au `NkWindowConfig` par défaut plutôt qu'à
 		// des constantes recopiées ici : une constante recopiée se périme le jour
 		// où le défaut du struct change, et le refus se mettrait à crier sur des
 		// applications qui n'ont rien demandé.
-		bool EstDemandee(NkWindowProp p, const NkWindowConfig &c, const NkWindowConfig &d) {
+		bool IsRequested(NkWindowProp p, const NkWindowConfig &c, const NkWindowConfig &d) {
 			switch (p) {
 				case NkWindowProp::Resizable:	 return c.resizable != d.resizable;
 				case NkWindowProp::Movable:		 return c.movable != d.movable;
@@ -88,50 +88,50 @@ namespace nkentseu {
 
 	} // namespace
 
-	const char *NkWindowPropNom(NkWindowProp p) {
+	const char *NkWindowPropName(NkWindowProp p) {
 		const uint32 i = static_cast<uint32>(p);
-		return i < static_cast<uint32>(NkWindowProp::Count) ? kNoms[i] : "?";
+		return i < static_cast<uint32>(NkWindowProp::Count) ? kNames[i] : "?";
 	}
 
-	void NkWindowRefuserMethode(const char *methode, const char *plateforme, const char *raison) {
+	void NkWindowRefuserMethode(const char *methode, const char *platform, const char *reason) {
 		if (!methode)
 			return;
 		for (uint32 i = 0; i < gMethCount; ++i) {
-			const char *a = gMethDites[i];
+			const char *a = gMethodsReported[i];
 			const char *b = methode;
 			while (*a && *a == *b) { ++a; ++b; }
 			if (*a == *b)
 				return; // deja dit
 		}
 		if (gMethCount < 16)
-			gMethDites[gMethCount++] = methode;
+			gMethodsReported[gMethCount++] = methode;
 		NkLog::Instance().Warnf("[NkWindow] REFUS : NkWindow::%s n'agit pas sur le dorsal %s. %s "
 								"L'appel a ete accepte, il n'aura AUCUN effet. "
 								"Table complete : wiki/Runtime/NKWindow/Curseur-par-dorsal.md",
-								methode, plateforme ? plateforme : "?", raison ? raison : "");
+								methode, platform ? platform : "?", reason ? reason : "");
 	}
 
-	void NkWindowAuditerConfig(const NkWindowConfig &config, const char *plateforme, uint64 tenues, uint64 sansObjet) {
+	void NkWindowAuditConfig(const NkWindowConfig &config, const char *platform, uint64 held, uint64 withoutObjet) {
 		// ⚠️ La référence est un défaut CONSTRUIT, pas une copie de `config` :
 		// tirer la référence de l'objet mesuré rendrait « rien n'a été demandé »
 		// quelle que soit la demande.
-		const NkWindowConfig defauts{};
+		const NkWindowConfig defaults{};
 
 		for (uint32 i = 0; i < static_cast<uint32>(NkWindowProp::Count); ++i) {
 			const NkWindowProp p = static_cast<NkWindowProp>(i);
 			const uint64 bit = NkWindowPropBit(p);
-			if (tenues & bit)
+			if (held & bit)
 				continue; // le dorsal l'honore : rien à dire
-			if (!EstDemandee(p, config, defauts))
+			if (!IsRequested(p, config, defaults))
 				continue; // valeur par défaut : l'appelant n'a rien demandé
-			Dire(p, plateforme,
-				 (sansObjet & bit) ? "cette plateforme n'a pas la notion correspondante"
+			Report(p, platform,
+				 (withoutObjet & bit) ? "cette plateforme n'a pas la notion correspondante"
 								   : "ce dorsal ne l'implemente pas encore");
 		}
 	}
 
 	// =========================================================================
-	// NkWindowAuditerDorsalCourant — LA TABLE DE VERITE, EN CODE
+	// NkWindowAuditCurrentBackend — LA TABLE DE VERITE, EN CODE
 	//
 	// Un SEUL endroit declare ce que chaque dorsal tient. La table lisible
 	// (wiki/Runtime/NKWindow/Proprietes-par-dorsal.md) et ce bloc doivent dire
@@ -145,14 +145,14 @@ namespace nkentseu {
 	// ⚠️ Ecrire une propriete dans `tenues` sans l'implementer remet le silence
 	//    en place par la porte de service. Ce masque est une PROMESSE.
 	// =========================================================================
-	void NkWindowAuditerDorsalCourant(const NkWindowConfig &config) {
+	void NkWindowAuditCurrentBackend(const NkWindowConfig &config) {
 		// Communs a tous les dorsaux qui ont une fenetre : le plein ecran et la
 		// visibilite sont honores partout.
 		constexpr uint64 kBase = NK_WPROP(Fullscreen) | NK_WPROP(Visible);
 
 		// Ce qu'un appareil sans bureau n'a pas : cadre, barre de titre, bords,
 		// empilement, curseur qui traverse. Une application plein ecran unique.
-		constexpr uint64 kSansBureau = NK_WPROP(Resizable) | NK_WPROP(Movable) | NK_WPROP(Closable) |
+		constexpr uint64 kWithoutDesktop = NK_WPROP(Resizable) | NK_WPROP(Movable) | NK_WPROP(Closable) |
 									   NK_WPROP(Minimizable) | NK_WPROP(Maximizable) | NK_WPROP(CanFullscreen) |
 									   NK_WPROP(Modal) | NK_WPROP(Centered) | NK_WPROP(Frame) |
 									   NK_WPROP(HasShadow) | NK_WPROP(DropEnabled) | NK_WPROP(MinSize) |
@@ -160,18 +160,18 @@ namespace nkentseu {
 									   NK_WPROP(Opacity) | NK_WPROP(NoActivate);
 
 		// Ce qu'un bureau n'a pas : rotation d'ecran, barre systeme, encoche.
-		constexpr uint64 kSansMobile = NK_WPROP(ScreenOrientation) | NK_WPROP(RespectSafeArea) |
+		constexpr uint64 kWithoutMobile = NK_WPROP(ScreenOrientation) | NK_WPROP(RespectSafeArea) |
 									   NK_WPROP(HideSystemUI) | NK_WPROP(LockOrientation);
 
 #if defined(NKENTSEU_FORCE_WINDOWING_NOOP_ONLY)
-		NkWindowAuditerConfig(config, "Noop", kBase, kSansBureau | kSansMobile | NK_WPROP(Transparent) | NK_WPROP(BgColor));
+		NkWindowAuditConfig(config, "Noop", kBase, kWithoutDesktop | kWithoutMobile | NK_WPROP(Transparent) | NK_WPROP(BgColor));
 
 #elif defined(NKENTSEU_PLATFORM_UWP)
-		NkWindowAuditerConfig(config, "UWP", kBase, kSansBureau | kSansMobile);
+		NkWindowAuditConfig(config, "UWP", kBase, kWithoutDesktop | kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_XBOX)
-		NkWindowAuditerConfig(config, "Xbox", kBase | NK_WPROP(Transparent) | NK_WPROP(BgColor),
-							  kSansBureau | kSansMobile);
+		NkWindowAuditConfig(config, "Xbox", kBase | NK_WPROP(Transparent) | NK_WPROP(BgColor),
+							  kWithoutDesktop | kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_WINDOWS)
 		// Win32 apres le correctif du 25/09 : le style DESCEND de la config, et
@@ -185,7 +185,7 @@ namespace nkentseu {
 		//    sait pas exprimer : la brosse appartient a la CLASSE de fenetre. Le
 		//    cas « deja enregistree avec une autre couleur » est donc refuse a son
 		//    propre site, dans NkWin32Window.cpp, la ou il se constate.
-		NkWindowAuditerConfig(config, "Win32",
+		NkWindowAuditConfig(config, "Win32",
 							  kBase | NK_WPROP(Resizable) | NK_WPROP(Movable) | NK_WPROP(Closable) |
 								  NK_WPROP(Minimizable) | NK_WPROP(Maximizable) | NK_WPROP(Centered) |
 								  NK_WPROP(DropEnabled) | NK_WPROP(Frame) | NK_WPROP(HasShadow) |
@@ -193,75 +193,75 @@ namespace nkentseu {
 								  NK_WPROP(Opacity) | NK_WPROP(NoActivate) | NK_WPROP(MinSize) |
 							  NK_WPROP(MaxSize) | NK_WPROP(BgColor) | NK_WPROP(Modal) |
 							  NK_WPROP(CanFullscreen),
-							  kSansMobile);
+							  kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_MACOS)
 		// Cocoa lit resizable et minimizable ; closable est pose SANS CONDITION
 		// avec le cadre (le champ n'est jamais relu), donc il n'est pas promis.
-		NkWindowAuditerConfig(config, "Cocoa",
+		NkWindowAuditConfig(config, "Cocoa",
 							  kBase | NK_WPROP(Resizable) | NK_WPROP(Minimizable) | NK_WPROP(Centered) |
 								  NK_WPROP(Frame) | NK_WPROP(HasShadow) | NK_WPROP(Transparent) |
 								  NK_WPROP(AlwaysOnTop) | NK_WPROP(ClickThrough) | NK_WPROP(Opacity),
-							  kSansMobile);
+							  kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_IOS)
-		NkWindowAuditerConfig(config, "UIKit",
+		NkWindowAuditConfig(config, "UIKit",
 							  kBase | NK_WPROP(Transparent) | NK_WPROP(ScreenOrientation),
-							  kSansBureau);
+							  kWithoutDesktop);
 
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-		NkWindowAuditerConfig(config, "Android",
+		NkWindowAuditConfig(config, "Android",
 							  kBase | NK_WPROP(ScreenOrientation) | NK_WPROP(RespectSafeArea) |
 								  NK_WPROP(HideSystemUI) | NK_WPROP(LockOrientation),
-							  kSansBureau);
+							  kWithoutDesktop);
 
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
-		NkWindowAuditerConfig(config, "HarmonyOS",
+		NkWindowAuditConfig(config, "HarmonyOS",
 							  kBase | NK_WPROP(ScreenOrientation) | NK_WPROP(HideSystemUI) |
 								  NK_WPROP(LockOrientation),
-							  kSansBureau);
+							  kWithoutDesktop);
 
 #elif defined(NKENTSEU_WINDOWING_WAYLAND)
 		// Wayland est le seul a honorer maxWidth/maxHeight. En revanche
 		// xdg-shell n'a ni positionnement client (centered), ni « toujours
 		// au-dessus », ni opacite par fenetre : ce sont des protocoles
 		// d'extension que nous n'implementons pas.
-		NkWindowAuditerConfig(config, "Wayland",
+		NkWindowAuditConfig(config, "Wayland",
 							  kBase | NK_WPROP(Resizable) | NK_WPROP(Frame) | NK_WPROP(Transparent) |
 								  NK_WPROP(DropEnabled) | NK_WPROP(ClickThrough) | NK_WPROP(MinSize) |
 								  NK_WPROP(MaxSize),
-							  kSansMobile | NK_WPROP(Centered));
+							  kWithoutMobile | NK_WPROP(Centered));
 
 #elif defined(NKENTSEU_WINDOWING_XCB)
-		NkWindowAuditerConfig(config, "XCB",
+		NkWindowAuditConfig(config, "XCB",
 							  kBase | NK_WPROP(Resizable) | NK_WPROP(Centered) | NK_WPROP(Frame) |
 								  NK_WPROP(Transparent) | NK_WPROP(BgColor) | NK_WPROP(AlwaysOnTop) |
 								  NK_WPROP(ClickThrough) | NK_WPROP(Opacity) | NK_WPROP(MinSize),
-							  kSansMobile);
+							  kWithoutMobile);
 
 #elif defined(NKENTSEU_WINDOWING_XLIB)
-		NkWindowAuditerConfig(config, "XLib",
+		NkWindowAuditConfig(config, "XLib",
 							  kBase | NK_WPROP(Resizable) | NK_WPROP(Centered) | NK_WPROP(Frame) |
 								  NK_WPROP(Transparent) | NK_WPROP(BgColor) | NK_WPROP(AlwaysOnTop) |
 								  NK_WPROP(ClickThrough) | NK_WPROP(Opacity) | NK_WPROP(MinSize),
-							  kSansMobile);
+							  kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-		NkWindowAuditerConfig(config, "Emscripten",
-							  kBase | NK_WPROP(Transparent) | NK_WPROP(ScreenOrientation), kSansBureau);
+		NkWindowAuditConfig(config, "Emscripten",
+							  kBase | NK_WPROP(Transparent) | NK_WPROP(ScreenOrientation), kWithoutDesktop);
 
 #else
-		NkWindowAuditerConfig(config, "Noop", kBase, kSansBureau | kSansMobile | NK_WPROP(Transparent) | NK_WPROP(BgColor));
+		NkWindowAuditConfig(config, "Noop", kBase, kWithoutDesktop | kWithoutMobile | NK_WPROP(Transparent) | NK_WPROP(BgColor));
 #endif
 	}
 
-	void NkWindowRefuserUneFois(NkWindowProp p, const char *plateforme, const char *raison) {
-		Dire(p, plateforme, raison ? raison : "non implemente");
+	void NkWindowRefuseOnce(NkWindowProp p, const char *platform, const char *reason) {
+		Report(p, platform, reason ? reason : "non implemente");
 	}
 
-	void NkWindowAuditReinitialiser() {
+	void NkWindowAuditReset() {
 		for (uint32 i = 0; i < static_cast<uint32>(NkWindowProp::Count); ++i)
-			gDejaDit[i] = false;
+			gAlreadyReported[i] = false;
 	}
 
 } // namespace nkentseu

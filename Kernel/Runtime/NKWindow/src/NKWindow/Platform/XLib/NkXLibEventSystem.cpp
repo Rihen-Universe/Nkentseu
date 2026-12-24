@@ -205,7 +205,7 @@ namespace nkentseu {
 								NkEventSystem *es;
 								NkWindowId id;
 						} cible{this, winId};
-						(void)xlibsaisie::NkXsTexte(
+						(void)xlibsaisie::NkXsText(
 							window ? window->mData.mXic : nullptr, &xev.xkey,
 							[](void *ctx, unsigned int cp) {
 								Cible &c = *static_cast<Cible *>(ctx);
@@ -428,7 +428,7 @@ namespace nkentseu {
 				// proprietaire ; GetClipboardText le voit par XGetSelectionOwner, rien a faire ici.
 				case SelectionRequest: {
 					const NkString &t = NkXLibTextePossede();
-					(void)xlibpp::NkPpRepondre(xev.xselectionrequest.display, xev.xselectionrequest,
+					(void)xlibpp::NkPpReply(xev.xselectionrequest.display, xev.xselectionrequest,
 											   NkXLibAtomesPp(xev.xselectionrequest.display), t.CStr(),
 											   static_cast<unsigned long>(t.Length()));
 					break;

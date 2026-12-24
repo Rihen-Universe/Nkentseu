@@ -50,10 +50,10 @@ namespace nkentseu {
 		return nullptr;
 	}
 
-	void NkWindow::NativeSouris(NkSourisBanc, int32, int32) {
+	void NkWindow::NativeMouse(NkBenchMouse, int32, int32) {
 	}
 
-	int32 NkWindow::NativeCadreHauteur() const {
+	int32 NkWindow::NativeFrameHeight() const {
 		return 0;
 	}
 

@@ -124,22 +124,22 @@ namespace nkentseu {
 				static UINT f = RegisterClipboardFormatW(L"NKCode.FichiersInterne");
 				return f;
 			}
-			static DWORD EffetFichiers(IDataObject *pData, DWORD cles, DWORD permis) {
+			static DWORD FileEffect(IDataObject *pData, DWORD keys, DWORD allowed) {
 				FORMATETC fmt = {static_cast<CLIPFORMAT>(FormatNk()), nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
 				const bool deNk = pData && SUCCEEDED(pData->QueryGetData(&fmt));
 				DWORD e = DROPEFFECT_COPY;
-				if (cles & MK_CONTROL)
+				if (keys & MK_CONTROL)
 					e = DROPEFFECT_COPY;
-				else if ((cles & MK_SHIFT) || deNk)
+				else if ((keys & MK_SHIFT) || deNk)
 					e = DROPEFFECT_MOVE;
-				if (!(permis & e))
-					e = (permis & DROPEFFECT_COPY) ? DROPEFFECT_COPY : (permis & DROPEFFECT_MOVE) ? DROPEFFECT_MOVE : DROPEFFECT_NONE;
+				if (!(allowed & e))
+					e = (allowed & DROPEFFECT_COPY) ? DROPEFFECT_COPY : (allowed & DROPEFFECT_MOVE) ? DROPEFFECT_MOVE : DROPEFFECT_NONE;
 				return e;
 			}
 
 			HRESULT STDMETHODCALLTYPE DragEnter(IDataObject *pData, DWORD grfKeyState, POINTL pt,
 												DWORD *pdwEffect) override {
-				mDonnees = pData;
+				mData = pData;
 				POINT cp = {pt.x, pt.y};
 				ScreenToClient(mHwnd, &cp);
 
@@ -158,18 +158,18 @@ namespace nkentseu {
 				if (mDropEnter)
 					mDropEnter(event);
 
-				*pdwEffect = numFiles > 0 ? EffetFichiers(pData, grfKeyState, *pdwEffect) : DROPEFFECT_COPY;
+				*pdwEffect = numFiles > 0 ? FileEffect(pData, grfKeyState, *pdwEffect) : DROPEFFECT_COPY;
 				return S_OK;
 			}
 
 			HRESULT STDMETHODCALLTYPE DragOver(DWORD grfKeyState, POINTL /*pt*/, DWORD *pdwEffect) override {
-				*pdwEffect = (mDonnees && CountFiles(mDonnees) > 0) ? EffetFichiers(mDonnees, grfKeyState, *pdwEffect)
+				*pdwEffect = (mData && CountFiles(mData) > 0) ? FileEffect(mData, grfKeyState, *pdwEffect)
 																	  : DROPEFFECT_COPY;
 				return S_OK;
 			}
 
 			HRESULT STDMETHODCALLTYPE DragLeave() override {
-				mDonnees = nullptr;
+				mData = nullptr;
 				NkDropLeaveEvent event;
 				if (mDropLeave)
 					mDropLeave(event);
@@ -178,8 +178,8 @@ namespace nkentseu {
 
 			HRESULT STDMETHODCALLTYPE Drop(IDataObject *pData, DWORD grfKeyState, POINTL pt,
 										   DWORD *pdwEffect) override {
-				mDonnees = nullptr;
-				const DWORD effetFichiers = EffetFichiers(pData, grfKeyState, *pdwEffect);
+				mData = nullptr;
+				const DWORD effectFiles = FileEffect(pData, grfKeyState, *pdwEffect);
 				POINT cp = {pt.x, pt.y};
 				ScreenToClient(mHwnd, &cp);
 				const int32 dropX = static_cast<int32>(cp.x);
@@ -187,13 +187,13 @@ namespace nkentseu {
 
 				// --- Fichiers ---
 				NkVector<NkString> files = ExtractFiles(pData);
-				const bool aDesFichiers = !files.Empty();
+				const bool aDesFiles = !files.Empty();
 				if (!files.Empty() && mDropFile) {
 					NkDropFileData data{};
 					data.x = dropX;
 					data.y = dropY;
 					data.paths = traits::NkMove(files);
-					data.move = (effetFichiers == DROPEFFECT_MOVE);
+					data.move = (effectFiles == DROPEFFECT_MOVE);
 					NkDropFileEvent event(data);
 					mDropFile(event);
 				}
@@ -210,12 +210,12 @@ namespace nkentseu {
 					mDropText(event);
 				}
 
-				*pdwEffect = aDesFichiers ? effetFichiers : DROPEFFECT_COPY;
+				*pdwEffect = aDesFiles ? effectFiles : DROPEFFECT_COPY;
 				return S_OK;
 			}
 
 		private:
-			IDataObject *mDonnees = nullptr; ///< (05/11) la source en cours de survol (DragEnter -> Drop / DragLeave)
+			IDataObject *mData = nullptr; ///< (05/11) la source en cours de survol (DragEnter -> Drop / DragLeave)
 			HWND mHwnd;
 			NkAtomic<ULONG> mRefCount;
 

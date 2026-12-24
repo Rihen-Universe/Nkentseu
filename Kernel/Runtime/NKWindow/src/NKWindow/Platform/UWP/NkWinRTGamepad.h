@@ -22,7 +22,7 @@
 //   - Vibration : WinRT n'a pas de duree ; elle est tenue ici et coupee au
 //     premier Poll apres l'echeance.
 //
-// ⚠️ NkWinRTRemplir est PURE (une lecture WinRT -> un NkGamepadSnapshot) : le
+// ⚠️ NkWinRTFill est PURE (une lecture WinRT -> un NkGamepadSnapshot) : le
 //    banc l'eprouve sans manette branchee.
 //
 // Auteur   : Rihen
@@ -58,7 +58,7 @@ namespace nkentseu {
 		using FnWindowsCreateString = HRESULT(WINAPI *)(LPCWSTR, UINT32, HSTRING *);
 		using FnWindowsDeleteString = HRESULT(WINAPI *)(HSTRING);
 
-		struct NkWinRTFonctions {
+		struct NkWinRTFunctions {
 				bool charge = false;
 				FnRoInitialize roInitialize = nullptr;
 				FnRoGetActivationFactory roGetActivationFactory = nullptr;
@@ -66,8 +66,8 @@ namespace nkentseu {
 				FnWindowsDeleteString windowsDeleteString = nullptr;
 		};
 
-		inline const NkWinRTFonctions &Fonctions() noexcept {
-			static NkWinRTFonctions f;
+		inline const NkWinRTFunctions &Functions() noexcept {
+			static NkWinRTFunctions f;
 			if (f.charge) {
 				return f;
 			}
@@ -97,32 +97,32 @@ namespace nkentseu {
 
 	/// Une lecture Windows.Gaming.Input -> un NkGamepadSnapshot (boutons et
 	/// axes seulement ; `connected` et `info` sont a l'appelant).
-	inline void NkWinRTRemplir(const ABI::Windows::Gaming::Input::GamepadReading &r, NkGamepadSnapshot &s) noexcept {
+	inline void NkWinRTFill(const ABI::Windows::Gaming::Input::GamepadReading &r, NkGamepadSnapshot &s) noexcept {
 		using B = NkGamepadButton;
 		using A = NkGamepadAxis;
 		const uint32 m = static_cast<uint32>(r.Buttons);
-		auto bouton = [&](B b, uint32 masque) { s.buttons[static_cast<uint32>(b)] = (m & masque) != 0u; };
-		bouton(B::NK_GP_SOUTH, 0x4u);	   // A
-		bouton(B::NK_GP_EAST, 0x8u);	   // B
-		bouton(B::NK_GP_WEST, 0x10u);	   // X
-		bouton(B::NK_GP_NORTH, 0x20u);	   // Y
-		bouton(B::NK_GP_START, 0x1u);	   // Menu
-		bouton(B::NK_GP_BACK, 0x2u);	   // View
-		bouton(B::NK_GP_DPAD_UP, 0x40u);
-		bouton(B::NK_GP_DPAD_DOWN, 0x80u);
-		bouton(B::NK_GP_DPAD_LEFT, 0x100u);
-		bouton(B::NK_GP_DPAD_RIGHT, 0x200u);
-		bouton(B::NK_GP_LB, 0x400u);
-		bouton(B::NK_GP_RB, 0x800u);
-		bouton(B::NK_GP_LSTICK, 0x1000u);
-		bouton(B::NK_GP_RSTICK, 0x2000u);
+		auto button = [&](B b, uint32 mask) { s.buttons[static_cast<uint32>(b)] = (m & mask) != 0u; };
+		button(B::NK_GP_SOUTH, 0x4u);	   // A
+		button(B::NK_GP_EAST, 0x8u);	   // B
+		button(B::NK_GP_WEST, 0x10u);	   // X
+		button(B::NK_GP_NORTH, 0x20u);	   // Y
+		button(B::NK_GP_START, 0x1u);	   // Menu
+		button(B::NK_GP_BACK, 0x2u);	   // View
+		button(B::NK_GP_DPAD_UP, 0x40u);
+		button(B::NK_GP_DPAD_DOWN, 0x80u);
+		button(B::NK_GP_DPAD_LEFT, 0x100u);
+		button(B::NK_GP_DPAD_RIGHT, 0x200u);
+		button(B::NK_GP_LB, 0x400u);
+		button(B::NK_GP_RB, 0x800u);
+		button(B::NK_GP_LSTICK, 0x1000u);
+		button(B::NK_GP_RSTICK, 0x2000u);
 		// Les palettes (manette Elite) : masques en clair, parce que l'enumeration
 		// ne les declare qu'a partir d'un contrat d'API (0x30000) que tous les
 		// en-tetes ne supposent pas.
-		bouton(B::NK_GP_PADDLE_1, 0x4000u);
-		bouton(B::NK_GP_PADDLE_2, 0x8000u);
-		bouton(B::NK_GP_PADDLE_3, 0x10000u);
-		bouton(B::NK_GP_PADDLE_4, 0x20000u);
+		button(B::NK_GP_PADDLE_1, 0x4000u);
+		button(B::NK_GP_PADDLE_2, 0x8000u);
+		button(B::NK_GP_PADDLE_3, 0x10000u);
+		button(B::NK_GP_PADDLE_4, 0x20000u);
 
 		const float32 lt = static_cast<float32>(r.LeftTrigger);
 		const float32 rt = static_cast<float32>(r.RightTrigger);
@@ -135,12 +135,12 @@ namespace nkentseu {
 		s.buttons[static_cast<uint32>(B::NK_GP_LT_DIGITAL)] = lt > 0.5f;
 		s.buttons[static_cast<uint32>(B::NK_GP_RT_DIGITAL)] = rt > 0.5f;
 		// La croix en axes aussi, dans la convention de NkWin32Gamepad (haut = +).
-		const bool droite = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_RIGHT)];
-		const bool gauche = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_LEFT)];
-		const bool haut = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_UP)];
-		const bool bas = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_DOWN)];
-		s.axes[static_cast<uint32>(A::NK_GP_AXIS_DPAD_X)] = droite ? 1.f : (gauche ? -1.f : 0.f);
-		s.axes[static_cast<uint32>(A::NK_GP_AXIS_DPAD_Y)] = haut ? 1.f : (bas ? -1.f : 0.f);
+		const bool right = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_RIGHT)];
+		const bool left = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_LEFT)];
+		const bool top = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_UP)];
+		const bool bottom = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_DOWN)];
+		s.axes[static_cast<uint32>(A::NK_GP_AXIS_DPAD_X)] = right ? 1.f : (left ? -1.f : 0.f);
+		s.axes[static_cast<uint32>(A::NK_GP_AXIS_DPAD_Y)] = top ? 1.f : (bottom ? -1.f : 0.f);
 	}
 
 	class NkWinRTGamepad : public NkIGamepad {
@@ -153,7 +153,7 @@ namespace nkentseu {
 				for (auto &s : mSnapshots) {
 					s.Clear();
 				}
-				const nk_winrt_dyn::NkWinRTFonctions &f = nk_winrt_dyn::Fonctions();
+				const nk_winrt_dyn::NkWinRTFunctions &f = nk_winrt_dyn::Functions();
 				if (f.roGetActivationFactory == nullptr || f.windowsCreateString == nullptr) {
 					return false;
 				}
@@ -164,8 +164,8 @@ namespace nkentseu {
 					f.roInitialize(RO_INIT_MULTITHREADED);
 				}
 				HSTRING classe = nullptr;
-				const wchar_t *nom = L"Windows.Gaming.Input.Gamepad";
-				if (FAILED(f.windowsCreateString(nom, static_cast<UINT32>(::wcslen(nom)), &classe))) {
+				const wchar_t *name = L"Windows.Gaming.Input.Gamepad";
+				if (FAILED(f.windowsCreateString(name, static_cast<UINT32>(::wcslen(name)), &classe))) {
 					return false;
 				}
 				// {8BBCE529-D49C-39E9-9560-E47DDE96B7C8} : IGamepadStatics, ecrit en
@@ -182,7 +182,7 @@ namespace nkentseu {
 
 			void Shutdown() override {
 				for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i) {
-					Liberer(i);
+					Release(i);
 				}
 				if (mStatics != nullptr) {
 					mStatics->Release();
@@ -196,16 +196,16 @@ namespace nkentseu {
 				}
 				using namespace ABI::Windows::Gaming::Input;
 				using ABI::Windows::Foundation::Collections::IVectorView;
-				IVectorView<Gamepad *> *liste = nullptr;
-				if (FAILED(mStatics->get_Gamepads(&liste)) || liste == nullptr) {
+				IVectorView<Gamepad *> *list = nullptr;
+				if (FAILED(mStatics->get_Gamepads(&list)) || list == nullptr) {
 					return;
 				}
 				UINT32 n = 0;
-				liste->get_Size(&n);
-				bool vue[NK_MAX_GAMEPADS] = {};
+				list->get_Size(&n);
+				bool view[NK_MAX_GAMEPADS] = {};
 				for (UINT32 k = 0; k < n; ++k) {
 					IGamepad *gp = nullptr;
-					if (FAILED(liste->GetAt(k, &gp)) || gp == nullptr) {
+					if (FAILED(list->GetAt(k, &gp)) || gp == nullptr) {
 						continue;
 					}
 					const int32 slot = Emplacement(gp);
@@ -213,31 +213,31 @@ namespace nkentseu {
 						gp->Release(); // plus de 8 manettes : la neuvieme attend
 						continue;
 					}
-					vue[slot] = true;
-					GamepadReading lecture{};
-					if (SUCCEEDED(mPads[slot]->GetCurrentReading(&lecture))) {
+					view[slot] = true;
+					GamepadReading reading{};
+					if (SUCCEEDED(mPads[slot]->GetCurrentReading(&reading))) {
 						NkGamepadSnapshot &s = mSnapshots[slot];
 						const NkGamepadInfo info = s.info;
 						s.Clear();
 						s.info = info;
 						s.connected = true;
-						NkWinRTRemplir(lecture, s);
+						NkWinRTFill(reading, s);
 					}
 					gp->Release();
 				}
-				liste->Release();
+				list->Release();
 				for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i) {
-					if (!vue[i] && mPads[i] != nullptr) {
-						Liberer(i);
+					if (!view[i] && mPads[i] != nullptr) {
+						Release(i);
 					}
 				}
 				// La vibration qui a fait son temps.
-				const uint64 maintenant = ::GetTickCount64();
+				const uint64 now = ::GetTickCount64();
 				for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i) {
-					if (mFinVibration[i] != 0u && maintenant >= mFinVibration[i] && mPads[i] != nullptr) {
+					if (mEndVibration[i] != 0u && now >= mEndVibration[i] && mPads[i] != nullptr) {
 						GamepadVibration zero{};
 						mPads[i]->put_Vibration(zero);
-						mFinVibration[i] = 0u;
+						mEndVibration[i] = 0u;
 					}
 				}
 			}
@@ -251,8 +251,8 @@ namespace nkentseu {
 			}
 
 			const NkGamepadSnapshot &GetSnapshot(uint32 idx) const override {
-				static const NkGamepadSnapshot vide{};
-				return idx < NK_MAX_GAMEPADS ? mSnapshots[idx] : vide;
+				static const NkGamepadSnapshot empty{};
+				return idx < NK_MAX_GAMEPADS ? mSnapshots[idx] : empty;
 			}
 
 			void Rumble(uint32 idx, float32 motorLow, float32 motorHigh, float32 triggerLeft, float32 triggerRight,
@@ -266,7 +266,7 @@ namespace nkentseu {
 				v.LeftTrigger = triggerLeft;
 				v.RightTrigger = triggerRight;
 				mPads[idx]->put_Vibration(v);
-				mFinVibration[idx] = durationMs > 0u ? ::GetTickCount64() + durationMs : 0u;
+				mEndVibration[idx] = durationMs > 0u ? ::GetTickCount64() + durationMs : 0u;
 			}
 
 			const char *GetName() const noexcept override {
@@ -274,7 +274,7 @@ namespace nkentseu {
 			}
 
 			/// Diagnostic : l'API a-t-elle repondu a Init ?
-			bool Disponible() const noexcept {
+			bool Available() const noexcept {
 				return mStatics != nullptr;
 			}
 
@@ -282,44 +282,44 @@ namespace nkentseu {
 			/// L'emplacement de cette manette : le sien si on la connait deja,
 			/// sinon le premier libre (et on la garde, AddRef). -1 si plein.
 			int32 Emplacement(ABI::Windows::Gaming::Input::IGamepad *gp) noexcept {
-				IUnknown *id = Identite(gp);
-				int32 libre = -1;
+				IUnknown *id = Identity(gp);
+				int32 free = -1;
 				for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i) {
-					if (mPads[i] != nullptr && mIdentites[i] == id) {
+					if (mPads[i] != nullptr && mIdentities[i] == id) {
 						if (id != nullptr) {
 							id->Release();
 						}
 						return static_cast<int32>(i);
 					}
-					if (mPads[i] == nullptr && libre < 0) {
-						libre = static_cast<int32>(i);
+					if (mPads[i] == nullptr && free < 0) {
+						free = static_cast<int32>(i);
 					}
 				}
-				if (libre < 0) {
+				if (free < 0) {
 					if (id != nullptr) {
 						id->Release();
 					}
 					return -1;
 				}
 				gp->AddRef();
-				mPads[libre] = gp;
-				mIdentites[libre] = id; // garde la reference d'Identite
-				NkGamepadSnapshot &s = mSnapshots[libre];
+				mPads[free] = gp;
+				mIdentities[free] = id; // garde la reference d'Identite
+				NkGamepadSnapshot &s = mSnapshots[free];
 				s.Clear();
-				s.info.index = static_cast<uint32>(libre);
+				s.info.index = static_cast<uint32>(free);
 				s.info.type = NkGamepadType::NK_GP_TYPE_XBOX;
 				s.info.numButtons = static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX);
 				s.info.numAxes = static_cast<uint32>(NkGamepadAxis::NK_GAMEPAD_AXIS_MAX);
 				s.info.hasRumble = true;
 				s.info.hasTriggerRumble = true;
-				std::snprintf(s.info.id, sizeof(s.info.id), "WGI_%d", libre);
+				std::snprintf(s.info.id, sizeof(s.info.id), "WGI_%d", free);
 				std::snprintf(s.info.name, sizeof(s.info.name), "Windows.Gaming.Input Gamepad");
-				return libre;
+				return free;
 			}
 
 			/// L'identite COM d'un objet : son IUnknown. Deux pointeurs d'interface
 			/// sur le MEME objet peuvent differer ; leurs IUnknown, jamais.
-			static IUnknown *Identite(IUnknown *p) noexcept {
+			static IUnknown *Identity(IUnknown *p) noexcept {
 				IUnknown *u = nullptr;
 				if (p == nullptr || FAILED(p->QueryInterface(__uuidof(IUnknown), reinterpret_cast<void **>(&u)))) {
 					return nullptr;
@@ -327,23 +327,23 @@ namespace nkentseu {
 				return u;
 			}
 
-			void Liberer(uint32 i) noexcept {
+			void Release(uint32 i) noexcept {
 				if (mPads[i] != nullptr) {
 					mPads[i]->Release();
 					mPads[i] = nullptr;
 				}
-				if (mIdentites[i] != nullptr) {
-					mIdentites[i]->Release();
-					mIdentites[i] = nullptr;
+				if (mIdentities[i] != nullptr) {
+					mIdentities[i]->Release();
+					mIdentities[i] = nullptr;
 				}
-				mFinVibration[i] = 0u;
+				mEndVibration[i] = 0u;
 				mSnapshots[i].Clear();
 			}
 
 			ABI::Windows::Gaming::Input::IGamepadStatics *mStatics = nullptr;
 			ABI::Windows::Gaming::Input::IGamepad *mPads[NK_MAX_GAMEPADS] = {};
-			IUnknown *mIdentites[NK_MAX_GAMEPADS] = {};
-			uint64 mFinVibration[NK_MAX_GAMEPADS] = {};
+			IUnknown *mIdentities[NK_MAX_GAMEPADS] = {};
+			uint64 mEndVibration[NK_MAX_GAMEPADS] = {};
 			NkArray<NkGamepadSnapshot, NK_MAX_GAMEPADS> mSnapshots{};
 	};
 

@@ -21,66 +21,66 @@
 namespace nkentseu {
 
 	namespace {
-		struct NkSessionEtat {
-				NkSessionRouvrir mode = NkSessionRouvrir::AuRedemarrage;
-				NkSession::Rappel rappel = nullptr;
-				void *utilisateur = nullptr;
-				bool fin = false;
+		struct NkSessionState {
+				NkSessionReopen mode = NkSessionReopen::NK_SessionReopen_OnRestart;
+				NkSession::Callback callback = nullptr;
+				void *user = nullptr;
+				bool end = false;
 		};
 		// Portee de fichier, initialisation constante : une statique DE FONCTION demanderait __cxa_guard_acquire
 		// (libstdc++), et l'edition de liens des applications ne tire pas cette bibliotheque.
-		NkSessionEtat sEtat;
-		NkSessionEtat &Etat() {
-			return sEtat;
+		NkSessionState sState;
+		NkSessionState &State() {
+			return sState;
 		}
-		constexpr const char *kArgumentRelance = "--reouvrir-session";
+		constexpr const char *kArgumentRelaunch = "--reouvrir-session";
 	} // namespace
 
-	const char *NkSession::ArgumentRelance() {
-		return kArgumentRelance;
+	const char *NkSession::ArgumentRelaunch() {
+		return kArgumentRelaunch;
 	}
 
-	NkSessionRouvrir NkSession::Mode() {
-		return Etat().mode;
+	NkSessionReopen NkSession::Mode() {
+		return State().mode;
 	}
 
-	void NkSession::SurFinDeSession(Rappel rappel, void *utilisateur) {
-		Etat().rappel = rappel;
-		Etat().utilisateur = utilisateur;
+	void NkSession::OnSessionEnd(Callback callback, void *user) {
+		State().callback = callback;
+		State().user = user;
 	}
 
-	bool NkSession::FinDeSessionAnnoncee() {
-		return Etat().fin;
+	bool NkSession::SessionEndAnnounced() {
+		return State().end;
 	}
 
-	bool NkSession::LanceParLeSysteme(int argc, const char *const *argv) {
+	bool NkSession::LaunchedBySystem(int argc, const char *const *argv) {
 		for (int i = 1; i < argc; ++i)
-			if (argv && argv[i] && std::strcmp(argv[i], kArgumentRelance) == 0)
+			if (argv && argv[i] && std::strcmp(argv[i], kArgumentRelaunch) == 0)
 				return true;
 		return false;
 	}
 
-	bool NkSession::NotifierDemande() {
+	bool NkSession::NotifyRequest() {
 		return true; // on ne s'oppose jamais a la fin de session : c'est le rappel de la FIN qui ecrit la memoire
 	}
 
-	void NkSession::NotifierFin(bool reelle) {
-		if (!reelle)
+	void NkSession::NotifyEnd(bool real) {
+		if (!real)
 			return; // la fin a ete annulee par un autre programme : rien ne s'arrete
-		NkSessionEtat &e = Etat();
-		if (e.fin)
+		NkSessionState &e = State();
+		if (e.end)
 			return; // une seule fois, meme si le systeme envoie le message deux fois
-		e.fin = true;
-		NkPlantage::FinDeSession(); // l'arret qui suit n'est pas un plantage (compagnon des plantages)
-		if (e.rappel)
-			e.rappel(e.utilisateur);
+		e.end = true;
+		NkCrash::SessionEnd(); // l'arret qui suit n'est pas un plantage (compagnon des plantages)
+		if (e.callback)
+			e.callback(e.user);
 	}
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 
-	bool NkSession::Activer(NkSessionRouvrir mode) {
-		Etat().mode = mode;
-		if (mode != NkSessionRouvrir::AuRedemarrage) {
+	bool NkSession::Enable(NkSessionReopen mode) {
+		State().mode = mode;
+		if (mode != NkSessionReopen::NK_SessionReopen_OnRestart) {
 			::UnregisterApplicationRestart();
 			return true;
 		}
@@ -90,41 +90,41 @@ namespace nkentseu {
 		return SUCCEEDED(hr);
 	}
 
-	bool NkSession::SystemeRelanceActive(bool *connu) {
+	bool NkSession::SystemRelaunchActive(bool *known) {
 		// Lecture seule : Parametres > Comptes > Options de connexion > « Redemarrer les applications ».
 		// advapi32 est charge a la demande : NKWindow n'a pas a l'ajouter a son edition de liens.
-		if (connu)
-			*connu = false;
+		if (known)
+			*known = false;
 		HMODULE adv = ::LoadLibraryW(L"advapi32.dll");
 		if (!adv)
 			return false;
 		using FnGet = LONG(WINAPI *)(HKEY, LPCWSTR, LPCWSTR, DWORD, LPDWORD, PVOID, LPDWORD);
 		FnGet get = reinterpret_cast<FnGet>(reinterpret_cast<void *>(::GetProcAddress(adv, "RegGetValueW")));
-		bool actif = false;
+		bool active = false;
 		if (get) {
-			DWORD valeur = 0, taille = sizeof(valeur);
+			DWORD value = 0, size = sizeof(value);
 			const LONG r = get(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon", L"RestartApps",
-							   0x00000010 /* RRF_RT_REG_DWORD */, nullptr, &valeur, &taille);
+							   0x00000010 /* RRF_RT_REG_DWORD */, nullptr, &value, &size);
 			if (r == 0) {
-				actif = valeur != 0;
-				if (connu)
-					*connu = true;
+				active = value != 0;
+				if (known)
+					*known = true;
 			}
 		}
 		::FreeLibrary(adv);
-		return actif;
+		return active;
 	}
 
 #else
 
-	bool NkSession::Activer(NkSessionRouvrir mode) {
-		Etat().mode = mode;
-		return mode != NkSessionRouvrir::AuRedemarrage; // aucune relance par le systeme ici
+	bool NkSession::Enable(NkSessionReopen mode) {
+		State().mode = mode;
+		return mode != NkSessionReopen::NK_SessionReopen_OnRestart; // aucune relance par le systeme ici
 	}
 
-	bool NkSession::SystemeRelanceActive(bool *connu) {
-		if (connu)
-			*connu = false;
+	bool NkSession::SystemRelaunchActive(bool *known) {
+		if (known)
+			*known = false;
 		return false;
 	}
 

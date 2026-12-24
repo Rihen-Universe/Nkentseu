@@ -14,7 +14,7 @@
 // LA REGLE, par ordre de priorite :
 //   1. la variable d'environnement `NkAppUserModelID` (installations
 //      multi-versions, deja promise par l'ancien code : elle reste) ;
-//   2. l'identifiant DECLARE par l'application (`NkWindowDeclarerIdentite`),
+//   2. l'identifiant DECLARE par l'application (`NkWindowDeclareIdentity`),
 //      avant sa premiere fenetre ;
 //   3. sinon `Rihen.Nkentseu.<NomDeL'exe>` : deux executables distincts ont
 //      donc TOUJOURS deux identites distinctes, sans qu'aucune application
@@ -36,30 +36,30 @@ namespace nkentseu {
 	/// Declare l'identifiant de l'application (AUMID sous Windows). A appeler
 	/// AVANT la premiere fenetre : l'OS lit l'identifiant du processus quand la
 	/// fenetre apparait. `nullptr` ou vide : retour au calcul par defaut.
-	void NkWindowDeclarerIdentite(const char *identifiant) noexcept;
+	void NkWindowDeclareIdentity(const char *identifier) noexcept;
 
 	/// Le nom de l'executable de CE processus, sans dossier ni extension
 	/// (« UnkenyEditor », « NKCode »). Vide si l'OS ne le dit pas.
-	NkString NkWindowNomExecutable() noexcept;
+	NkString NkWindowExecutableName() noexcept;
 
 	/// Un nom quelconque rendu en segment d'AUMID : lettres, chiffres, '.', '-'
 	/// gardes ; tout le reste devient '-' ; 64 caracteres au plus.
-	NkString NkWindowSegmentIdentite(const char *nom) noexcept;
+	NkString NkWindowIdentitySegment(const char *name) noexcept;
 
 	/// L'identifiant par defaut d'un executable : `Rihen.Nkentseu.<segment>`.
 	/// Fonction PURE : c'est elle que le banc compare pour deux noms.
-	NkString NkWindowIdentitePourExecutable(const char *nomExecutable) noexcept;
+	NkString NkWindowIdentityForExecutable(const char *nameExecutable) noexcept;
 
 	/// L'identifiant que CE processus prendra : environnement > declare > exe.
-	NkString NkWindowIdentiteCalculee() noexcept;
+	NkString NkWindowComputedIdentity() noexcept;
 
 	/// Pose l'identifiant calcule (une seule fois par processus ; les appels
 	/// suivants ne font rien). Rend vrai si l'OS l'a accepte. Sans objet hors
 	/// Windows (rend vrai).
-	bool NkWindowAppliquerIdentite() noexcept;
+	bool NkWindowApplyIdentity() noexcept;
 
 	/// L'identifiant effectivement tenu par l'OS pour ce processus (Windows :
 	/// GetCurrentProcessExplicitAppUserModelID). Vide s'il n'y en a pas.
-	NkString NkWindowIdentitePosee() noexcept;
+	NkString NkWindowSetIdentity() noexcept;
 
 } // namespace nkentseu

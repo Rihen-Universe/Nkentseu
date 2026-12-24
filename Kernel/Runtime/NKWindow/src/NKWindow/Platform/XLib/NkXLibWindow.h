@@ -44,7 +44,7 @@ namespace nkentseu {
 	// (21/10) Le presse-papiers systeme (CLIPBOARD, NkXLibPressePapiers.h) : le texte que NKWindow
 	// POSSEDE (sert les SelectionRequest de la boucle d'evenements) et les atomes du protocole.
 	NkString &NkXLibTextePossede();
-	const xlibpp::NkPpAtomes &NkXLibAtomesPp(::Display *d);
+	const xlibpp::NkPpAtoms &NkXLibAtomesPp(::Display *d);
 	// (21/10) La methode de saisie d'Xlib (une par connexion ; nullptr si aucune).
 	XIM NkXLibIm(::Display *d);
 

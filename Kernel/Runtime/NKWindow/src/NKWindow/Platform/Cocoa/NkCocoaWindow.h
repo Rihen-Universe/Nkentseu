@@ -20,22 +20,22 @@ typedef void CAMetalLayer;
 
 #include "NKWindow/Core/NkTypes.h"
 #include "NKWindow/Core/NkSurfaceHint.h"
-#include "NKWindow/Core/NkSurface.h" // NK_OBJC_NON_RETENU
+#include "NKWindow/Core/NkSurface.h" // NK_OBJC_NOT_RETAINED
 
 namespace nkentseu {
 
-	// Membres Objective-C en NK_OBJC_NON_RETENU (voir NkSurface.h) : NkWindow
+	// Membres Objective-C en NK_OBJC_NOT_RETAINED (voir NkSurface.h) : NkWindow
 	// est inclus par des unites ARC (NKCanvas, NKRHI) ; ses donnees doivent y
 	// garder la MEME definition triviale que dans NKWindow (retain/release
 	// manuel, ou ce sont ces membres qui portent les references).
 	struct NkWindowData {
-			NSWindow *NK_OBJC_NON_RETENU mNSWindow = nullptr;
-			NSView *NK_OBJC_NON_RETENU mNSView = nullptr;
-			CAMetalLayer *NK_OBJC_NON_RETENU mMetalLayer = nullptr;
-			NSWindow *NK_OBJC_NON_RETENU mParentWindow = nullptr;
+			NSWindow *NK_OBJC_NOT_RETAINED mNSWindow = nullptr;
+			NSView *NK_OBJC_NOT_RETAINED mNSView = nullptr;
+			CAMetalLayer *NK_OBJC_NOT_RETAINED mMetalLayer = nullptr;
+			NSWindow *NK_OBJC_NOT_RETAINED mParentWindow = nullptr;
 #ifdef __OBJC__
-			id NK_OBJC_NON_RETENU mDelegate = nil;		  // NkCocoaWindowDelegate*
-			id NK_OBJC_NON_RETENU mScreenObserver = nil; // token NSNotificationCenter (hot-plug écrans)
+			id NK_OBJC_NOT_RETAINED mDelegate = nil;		  // NkCocoaWindowDelegate*
+			id NK_OBJC_NOT_RETAINED mScreenObserver = nil; // token NSNotificationCenter (hot-plug écrans)
 #else
 			void *mDelegate = nullptr;
 			void *mScreenObserver = nullptr;

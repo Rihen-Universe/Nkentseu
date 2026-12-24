@@ -1021,7 +1021,7 @@ namespace {
 			DireRect(d, sizeof(d), "client", ClientEcran(h), attendu);
 			Critere("k2b cadre d'une autre echelle -> travail", MemeRect(ClientEcran(h), attendu), d);
 			std::printf("  (info) bords masques vus par le dorsal sur cet ecran : 0x%x\n",
-						NkWin32BordsMasques(mi.rcMonitor, mi.rcWork));
+						NkWin32HiddenBorders(mi.rcMonitor, mi.rcWork));
 			SetWindowLongPtrW(h, GWL_STYLE, GetWindowLongPtrW(h, GWL_STYLE) & ~static_cast<LONG_PTR>(WS_MAXIMIZE));
 			FermerFenetreK(w, h);
 		}
@@ -1078,20 +1078,20 @@ namespace {
 		{
 			const RECT travail = {0, 0, 1920, 1040};
 			const RECT propose = Elargi(travail, 8, 8);
-			const RECT r0 = NkWin32RectAgrandi(propose, travail, 0u, 8, 8);
+			const RECT r0 = NkWin32MaximizedRect(propose, travail, 0u, 8, 8);
 			DireRect(d, sizeof(d), "client", r0, travail);
 			Critere("k4a sans barre masquee -> travail", MemeRect(r0, travail), d);
 			const RECT attenduBas = {0, 0, 1920, 1038};
-			const RECT r1 = NkWin32RectAgrandi(propose, travail, NK_WIN32_BORD_BAS, 8, 8);
+			const RECT r1 = NkWin32MaximizedRect(propose, travail, NK_WIN32_BORDER_BOTTOM, 8, 8);
 			DireRect(d, sizeof(d), "client", r1, attenduBas);
 			Critere("k4b barre masquee en bas -> 2 px", MemeRect(r1, attenduBas), d);
 			const RECT attenduGH = {2, 2, 1920, 1040};
-			const RECT r2 = NkWin32RectAgrandi(propose, travail, NK_WIN32_BORD_GAUCHE | NK_WIN32_BORD_HAUT, 8, 8);
+			const RECT r2 = NkWin32MaximizedRect(propose, travail, NK_WIN32_BORDER_LEFT | NK_WIN32_BORDER_TOP, 8, 8);
 			DireRect(d, sizeof(d), "client", r2, attenduGH);
 			Critere("k4c barres masquees gauche+haut", MemeRect(r2, attenduGH), d);
 			const RECT borne = {100, 100, 900, 700}; // une taille maximale de l'application : le repli d'avant
 			const RECT attenduRepli = {108, 108, 892, 692};
-			const RECT r3 = NkWin32RectAgrandi(borne, travail, NK_WIN32_BORD_BAS, 8, 8);
+			const RECT r3 = NkWin32MaximizedRect(borne, travail, NK_WIN32_BORDER_BOTTOM, 8, 8);
 			DireRect(d, sizeof(d), "client", r3, attenduRepli);
 			Critere("k4d agrandi borne -> repli sur le cadre", MemeRect(r3, attenduRepli), d);
 		}
@@ -1211,106 +1211,106 @@ namespace {
 		return CallNextHookEx(gCrochetL, code, wp, lp);
 	}
 
-	NkPlaceEcran EcranSimule(const char *nom, int32 x, int32 y, int32 l, int32 h, bool principal) {
-		NkPlaceEcran e;
-		::snprintf(e.nom, sizeof(e.nom), "%s", nom);
+	NkPlaceScreen EcranSimule(const char *nom, int32 x, int32 y, int32 l, int32 h, bool principal) {
+		NkPlaceScreen e;
+		::snprintf(e.name, sizeof(e.name), "%s", nom);
 		e.x = x;
 		e.y = y;
-		e.largeur = l;
-		e.hauteur = h;
+		e.width = l;
+		e.height = h;
 		e.tx = x;
 		e.ty = y;
 		e.tlargeur = l;
 		e.thauteur = h - 40; // la barre des taches en bas
-		e.principal = principal;
+		e.main = principal;
 		return e;
 	}
-	NkPlaceFenetre PlaceSimulee(const NkPlaceEcran &e, int32 x, int32 y, int32 l, int32 h, bool agrandie) {
-		NkPlaceFenetre p;
-		p.valide = true;
-		::snprintf(p.ecran, sizeof(p.ecran), "%s", e.nom);
+	NkPlaceWindow PlaceSimulee(const NkPlaceScreen &e, int32 x, int32 y, int32 l, int32 h, bool agrandie) {
+		NkPlaceWindow p;
+		p.valid = true;
+		::snprintf(p.screen, sizeof(p.screen), "%s", e.name);
 		p.ex = e.x;
 		p.ey = e.y;
-		p.elargeur = e.largeur;
-		p.ehauteur = e.hauteur;
+		p.elargeur = e.width;
+		p.ehauteur = e.height;
 		p.x = x;
 		p.y = y;
-		p.largeur = l;
-		p.hauteur = h;
-		p.agrandie = agrandie;
+		p.width = l;
+		p.height = h;
+		p.maximized = agrandie;
 		return p;
 	}
-	bool DansZoneSimulee(const NkPlaceFenetre &p, const NkPlaceEcran &e) {
-		return p.x >= e.tx && p.y >= e.ty && p.x + p.largeur <= e.tx + e.tlargeur && p.y + p.hauteur <= e.ty + e.thauteur;
+	bool DansZoneSimulee(const NkPlaceWindow &p, const NkPlaceScreen &e) {
+		return p.x >= e.tx && p.y >= e.ty && p.x + p.width <= e.tx + e.tlargeur && p.y + p.height <= e.ty + e.thauteur;
 	}
-	void DirePlace(char *d, size_t n, const NkPlaceFenetre &p, NkPlaceVerdict v) {
-		::snprintf(d, n, "%s : (%d,%d) %dx%d agrandie=%d ecran=%s", NkPlaceNomVerdict(v), (int)p.x, (int)p.y, (int)p.largeur,
-				   (int)p.hauteur, p.agrandie ? 1 : 0, p.ecran);
+	void DirePlace(char *d, size_t n, const NkPlaceWindow &p, NkPlaceVerdict v) {
+		::snprintf(d, n, "%s : (%d,%d) %dx%d agrandie=%d ecran=%s", NkPlaceVerdictName(v), (int)p.x, (int)p.y, (int)p.width,
+				   (int)p.height, p.maximized ? 1 : 0, p.screen);
 	}
 
 	void EssaiPlacePure() {
 		char d[260];
-		const NkPlaceEcran A = EcranSimule("\\\\.\\DISPLAY1", 0, 0, 1920, 1080, true);
-		const NkPlaceEcran B = EcranSimule("\\\\.\\DISPLAY2", 1920, 0, 2560, 1440, false);
-		const NkPlaceEcran deux[2] = {A, B};
-		const NkPlaceEcran un[1] = {A};
-		NkPlaceFenetre r;
+		const NkPlaceScreen A = EcranSimule("\\\\.\\DISPLAY1", 0, 0, 1920, 1080, true);
+		const NkPlaceScreen B = EcranSimule("\\\\.\\DISPLAY2", 1920, 0, 2560, 1440, false);
+		const NkPlaceScreen deux[2] = {A, B};
+		const NkPlaceScreen un[1] = {A};
+		NkPlaceWindow r;
 		// l1 : deux ecrans, la fenetre sur le second -> telle quelle
 		{
-			const NkPlaceFenetre p = PlaceSimulee(B, 2100, 150, 1600, 900, false);
-			const NkPlaceVerdict v = NkPlaceRamener(p, deux, 2, r);
+			const NkPlaceWindow p = PlaceSimulee(B, 2100, 150, 1600, 900, false);
+			const NkPlaceVerdict v = NkPlaceRestore(p, deux, 2, r);
 			DirePlace(d, sizeof(d), r, v);
 			Critere("l1 deux ecrans -> rendue telle quelle",
-					v == NkPlaceVerdict::NK_PLACE_INTACTE && r.x == 2100 && r.y == 150 && r.largeur == 1600 && r.hauteur == 900, d);
+					v == NkPlaceVerdict::NK_PLACE_INTACTE && r.x == 2100 && r.y == 150 && r.width == 1600 && r.height == 900, d);
 		}
 		// l2 : le second debranche -> sur le principal, entierement dans sa zone de travail
 		{
-			const NkPlaceFenetre p = PlaceSimulee(B, 2100, 150, 1600, 900, false);
-			const NkPlaceVerdict v = NkPlaceRamener(p, un, 1, r);
+			const NkPlaceWindow p = PlaceSimulee(B, 2100, 150, 1600, 900, false);
+			const NkPlaceVerdict v = NkPlaceRestore(p, un, 1, r);
 			DirePlace(d, sizeof(d), r, v);
 			Critere("l2 ecran disparu -> principal, entiere",
-					v == NkPlaceVerdict::NK_PLACE_ECRAN_DISPARU && DansZoneSimulee(r, A) && lstrcmpA(r.ecran, A.nom) == 0, d);
+					v == NkPlaceVerdict::NK_PLACE_SCREEN_GONE && DansZoneSimulee(r, A) && lstrcmpA(r.screen, A.name) == 0, d);
 		}
 		// l3 : deux ecrans, la fenetre deborde a droite du second -> ramenee entiere sur lui
 		{
-			const NkPlaceFenetre p = PlaceSimulee(B, 4000, 100, 800, 600, false);
-			const NkPlaceVerdict v = NkPlaceRamener(p, deux, 2, r);
+			const NkPlaceWindow p = PlaceSimulee(B, 4000, 100, 800, 600, false);
+			const NkPlaceVerdict v = NkPlaceRestore(p, deux, 2, r);
 			DirePlace(d, sizeof(d), r, v);
 			Critere("l3 debord -> ramenee entiere, son ecran",
-					v == NkPlaceVerdict::NK_PLACE_RAMENEE && DansZoneSimulee(r, B) && r.largeur == 800 && r.hauteur == 600, d);
+					v == NkPlaceVerdict::NK_PLACE_RESTORED && DansZoneSimulee(r, B) && r.width == 800 && r.height == 600, d);
 		}
 		// l4 : plus grande que l'ecran -> bornee a sa zone de travail
 		{
-			const NkPlaceFenetre p = PlaceSimulee(A, -10, -10, 2500, 1500, false);
-			const NkPlaceVerdict v = NkPlaceRamener(p, un, 1, r);
+			const NkPlaceWindow p = PlaceSimulee(A, -10, -10, 2500, 1500, false);
+			const NkPlaceVerdict v = NkPlaceRestore(p, un, 1, r);
 			DirePlace(d, sizeof(d), r, v);
-			Critere("l4 trop grande -> bornee a la zone", DansZoneSimulee(r, A) && r.largeur == 1920 && r.hauteur == 1040, d);
+			Critere("l4 trop grande -> bornee a la zone", DansZoneSimulee(r, A) && r.width == 1920 && r.height == 1040, d);
 		}
 		// l5 : agrandie, ecran disparu -> agrandie sur le principal
 		{
-			const NkPlaceFenetre p = PlaceSimulee(B, 2100, 150, 1600, 900, true);
-			const NkPlaceVerdict v = NkPlaceRamener(p, un, 1, r);
+			const NkPlaceWindow p = PlaceSimulee(B, 2100, 150, 1600, 900, true);
+			const NkPlaceVerdict v = NkPlaceRestore(p, un, 1, r);
 			DirePlace(d, sizeof(d), r, v);
-			Critere("l5 agrandie gardee (ecran disparu)", r.agrandie && lstrcmpA(r.ecran, A.nom) == 0, d);
+			Critere("l5 agrandie gardee (ecran disparu)", r.maximized && lstrcmpA(r.screen, A.name) == 0, d);
 		}
 		// l6 : l'ecran a change de nom mais pas de place -> reconnu a son rectangle (pas le principal)
 		{
-			NkPlaceFenetre p = PlaceSimulee(B, 4000, 100, 800, 600, false);
-			::snprintf(p.ecran, sizeof(p.ecran), "%s", "\\\\.\\DISPLAY9");
-			const NkPlaceVerdict v = NkPlaceRamener(p, deux, 2, r);
+			NkPlaceWindow p = PlaceSimulee(B, 4000, 100, 800, 600, false);
+			::snprintf(p.screen, sizeof(p.screen), "%s", "\\\\.\\DISPLAY9");
+			const NkPlaceVerdict v = NkPlaceRestore(p, deux, 2, r);
 			DirePlace(d, sizeof(d), r, v);
-			Critere("l6 ecran renomme -> reconnu au rectangle", v == NkPlaceVerdict::NK_PLACE_RAMENEE && DansZoneSimulee(r, B), d);
+			Critere("l6 ecran renomme -> reconnu au rectangle", v == NkPlaceVerdict::NK_PLACE_RESTORED && DansZoneSimulee(r, B), d);
 		}
 		// l7 : le texte, aller et retour ; un texte abime est refuse
 		{
-			const NkPlaceFenetre p = PlaceSimulee(B, -1234, 56, 1600, 900, true);
-			NkPlaceFenetre q;
-			const bool lu = NkPlaceLire(NkPlaceEcrire(p).CStr(), q);
-			const bool egal = lu && q.x == p.x && q.y == p.y && q.largeur == p.largeur && q.hauteur == p.hauteur &&
-							  q.agrandie && q.ex == p.ex && q.elargeur == p.elargeur && lstrcmpA(q.ecran, p.ecran) == 0;
-			NkPlaceFenetre z;
-			const bool refuse = !NkPlaceLire("version=1\nfenetre=12|abc|3|4\n", z) && !NkPlaceLire("version=2\nfenetre=0|0|800|600\n", z) &&
-								!NkPlaceLire("version=1\nfenetre=0|0|0|600\n", z);
+			const NkPlaceWindow p = PlaceSimulee(B, -1234, 56, 1600, 900, true);
+			NkPlaceWindow q;
+			const bool lu = NkPlaceRead(NkPlaceWrite(p).CStr(), q);
+			const bool egal = lu && q.x == p.x && q.y == p.y && q.width == p.width && q.height == p.height &&
+							  q.maximized && q.ex == p.ex && q.elargeur == p.elargeur && lstrcmpA(q.screen, p.screen) == 0;
+			NkPlaceWindow z;
+			const bool refuse = !NkPlaceRead("version=1\nfenetre=12|abc|3|4\n", z) && !NkPlaceRead("version=2\nfenetre=0|0|800|600\n", z) &&
+								!NkPlaceRead("version=1\nfenetre=0|0|0|600\n", z);
 			::snprintf(d, sizeof(d), "relu %d, egal %d, textes abimes refuses %d", lu ? 1 : 0, egal ? 1 : 0, refuse ? 1 : 0);
 			Critere("l7 texte : aller-retour, abime refuse", egal && refuse, d);
 		}
@@ -1363,12 +1363,12 @@ namespace {
 		GetMonitorInfoW(MonitorFromPoint(POINT{0, 0}, MONITOR_DEFAULTTOPRIMARY), &mi);
 		return mi.rcWork;
 	}
-	bool LireFichierPlace(const NkWindowConfig &c, NkPlaceFenetre &p) {
-		return NkPlaceCharger(c, p);
+	bool LireFichierPlace(const NkWindowConfig &c, NkPlaceWindow &p) {
+		return NkPlaceLoad(c, p);
 	}
-	void EcrireFichierPlace(const NkWindowConfig &c, const NkPlaceFenetre &p) {
-		// directement (pas par NkPlaceEnregistrer, que la mutation `sans-sauvegarde` coupe) : c'est l'ETAT D'ENTREE du cas
-		(void)NkFile::WriteAllText(NkPath(NkPlaceChemin(c)), NkPlaceEcrire(p));
+	void EcrireFichierPlace(const NkWindowConfig &c, const NkPlaceWindow &p) {
+		// directement (pas par NkPlaceSave, que la mutation `sans-sauvegarde` coupe) : c'est l'ETAT D'ENTREE du cas
+		(void)NkFile::WriteAllText(NkPath(NkPlacePath(c)), NkPlaceWrite(p));
 	}
 
 	void EssaiPlaceWin32(const char *dossierBanc) {
@@ -1380,41 +1380,41 @@ namespace {
 			NkWindowConfig c = ConfigL("NkSondePlaceS");
 			c.resizable = false;
 			const char *raison = nullptr;
-			const bool autorisee = NkPlaceAutorisee(c, &raison);
+			const bool autorisee = NkPlaceAllowed(c, &raison);
 			NkWindow w;
 			HWND h = nullptr;
 			if (!OuvrirL(w, c, h))
 				return;
 			SetWindowPos(h, nullptr, travail.left + 40, travail.top + 40, 500, 400, SWP_NOZORDER | SWP_NOACTIVATE);
 			w.Close();
-			const bool fichier = NkFile::Exists(NkPlaceChemin(c).CStr());
+			const bool fichier = NkFile::Exists(NkPlacePath(c).CStr());
 			::snprintf(d, sizeof(d), "autorisee %d (%s), fichier ecrit %d", autorisee ? 1 : 0, raison ? raison : "?", fichier ? 1 : 0);
 			Critere("l13 fenetre fixe -> ni lue ni ecrite", !autorisee && !fichier, d);
 		}
 		if (gTailleImposee) {
 			// (l15) `--taille=` : une place existe, la fenetre ne la prend pas et la fermeture ne la reecrit pas
 			const NkWindowConfig c = ConfigL("NkSondePlaceT");
-			NkPlaceFenetre p;
-			p.valide = true;
+			NkPlaceWindow p;
+			p.valid = true;
 			p.x = travail.left + 111;
 			p.y = travail.top + 77;
-			p.largeur = 700;
-			p.hauteur = 500;
+			p.width = 700;
+			p.height = 500;
 			EcrireFichierPlace(c, p);
-			const NkString avant = NkFile::ReadAllText(NkPath(NkPlaceChemin(c)));
+			const NkString avant = NkFile::ReadAllText(NkPath(NkPlacePath(c)));
 			NkWindow w;
 			HWND h = nullptr;
 			if (!OuvrirL(w, c, h))
 				return;
 			const RECT r = FenetreEcran(h);
-			const NkPlaceVerdict v = NkPlaceDernierVerdict();
+			const NkPlaceVerdict v = NkPlaceLastVerdict();
 			SetWindowPos(h, nullptr, travail.left + 10, travail.top + 10, 900, 700, SWP_NOZORDER | SWP_NOACTIVATE);
 			w.Close();
-			const NkString apres = NkFile::ReadAllText(NkPath(NkPlaceChemin(c)));
+			const NkString apres = NkFile::ReadAllText(NkPath(NkPlacePath(c)));
 			const bool prise = r.left == p.x && r.top == p.y;
-			::snprintf(d, sizeof(d), "verdict %s, place prise %d, fichier inchange %d", NkPlaceNomVerdict(v), prise ? 1 : 0,
+			::snprintf(d, sizeof(d), "verdict %s, place prise %d, fichier inchange %d", NkPlaceVerdictName(v), prise ? 1 : 0,
 					   avant == apres ? 1 : 0);
-			Critere("l15 --taille= -> place ni lue ni ecrite", v == NkPlaceVerdict::NK_PLACE_AUCUNE && !prise && avant == apres, d);
+			Critere("l15 --taille= -> place ni lue ni ecrite", v == NkPlaceVerdict::NK_PLACE_NONE && !prise && avant == apres, d);
 			return;
 		}
 		// (l8) UNE SONDE N'ECRIT RIEN CHEZ L'UTILISATEUR : sans NK_PLACE_DOSSIER, sous NK_FENETRE_CACHEE
@@ -1422,10 +1422,10 @@ namespace {
 			(void)env::SetEnvVar("NK_PLACE_DOSSIER", "");
 			(void)env::SetEnvVar("NK_FENETRE_CACHEE", "1");
 			const NkWindowConfig c = ConfigL("NkSondePlaceU");
-			const NkString cheminUtilisateur = NkPlaceChemin(c);
+			const NkString cheminUtilisateur = NkPlacePath(c);
 			const bool avant = NkFile::Exists(cheminUtilisateur.CStr());
 			const char *raison = nullptr;
-			const bool autorisee = NkPlaceAutorisee(c, &raison);
+			const bool autorisee = NkPlaceAllowed(c, &raison);
 			NkWindow w;
 			HWND h = nullptr;
 			if (!OuvrirL(w, c, h))
@@ -1450,19 +1450,19 @@ namespace {
 				SetWindowPos(h, nullptr, voulu.left, voulu.top, 900, 600, SWP_NOZORDER | SWP_NOACTIVATE);
 				w.Close();
 			}
-			NkPlaceFenetre lu;
+			NkPlaceWindow lu;
 			const bool ecrit = LireFichierPlace(c, lu);
 			::snprintf(d, sizeof(d), "fichier %d : (%d,%d) %dx%d agrandie=%d ecran=%s", ecrit ? 1 : 0, (int)lu.x, (int)lu.y,
-					   (int)lu.largeur, (int)lu.hauteur, lu.agrandie ? 1 : 0, lu.ecran);
+					   (int)lu.width, (int)lu.height, lu.maximized ? 1 : 0, lu.screen);
 			Critere("l9a place retenue a la fermeture",
-					ecrit && lu.x == voulu.left && lu.y == voulu.top && lu.largeur == 900 && lu.hauteur == 600 && !lu.agrandie, d);
+					ecrit && lu.x == voulu.left && lu.y == voulu.top && lu.width == 900 && lu.height == 600 && !lu.maximized, d);
 			NkWindow w;
 			HWND h = nullptr;
 			if (!OuvrirL(w, c, h))
 				return;
 			const RECT r = FenetreEcran(h);
 			DireRect(d, sizeof(d), "fenetre", r, voulu);
-			Critere("l9b rendue a l'ouverture (meme place)", MemeRect(r, voulu) && NkPlaceDernierVerdict() == NkPlaceVerdict::NK_PLACE_INTACTE, d);
+			Critere("l9b rendue a l'ouverture (meme place)", MemeRect(r, voulu) && NkPlaceLastVerdict() == NkPlaceVerdict::NK_PLACE_INTACTE, d);
 			w.Close();
 		}
 		// (l10) AGRANDIE : la taille normale gardee ; nee cachee, agrandie a sa premiere apparition, jamais montree ici
@@ -1481,12 +1481,12 @@ namespace {
 				::snprintf(d, sizeof(d), "IsZoomed avant fermeture %d", zoome ? 1 : 0);
 				Critere("l10 (montage) agrandie sous la garde", zoome, d);
 			}
-			NkPlaceFenetre lu;
+			NkPlaceWindow lu;
 			const bool ecrit = LireFichierPlace(c, lu);
 			::snprintf(d, sizeof(d), "fichier %d : (%d,%d) %dx%d agrandie=%d (normale attendue (%ld,%ld) 800x560)", ecrit ? 1 : 0,
-					   (int)lu.x, (int)lu.y, (int)lu.largeur, (int)lu.hauteur, lu.agrandie ? 1 : 0, normal.left, normal.top);
+					   (int)lu.x, (int)lu.y, (int)lu.width, (int)lu.height, lu.maximized ? 1 : 0, normal.left, normal.top);
 			Critere("l10a agrandie retenue, taille normale gardee",
-					ecrit && lu.agrandie && lu.x == normal.left && lu.y == normal.top && lu.largeur == 800 && lu.hauteur == 560, d);
+					ecrit && lu.maximized && lu.x == normal.left && lu.y == normal.top && lu.width == 800 && lu.height == 560, d);
 			NkWindow w;
 			HWND h = nullptr;
 			if (!OuvrirL(w, c, h))
@@ -1508,33 +1508,33 @@ namespace {
 		// (l11) L'ECRAN RETENU N'EXISTE PLUS (reel) : ramenee entiere sur un ecran visible
 		{
 			const NkWindowConfig c = ConfigL("NkSondePlaceF");
-			NkPlaceFenetre p;
-			p.valide = true;
-			::snprintf(p.ecran, sizeof(p.ecran), "%s", "\\\\.\\NK_ECRAN_FANTOME");
+			NkPlaceWindow p;
+			p.valid = true;
+			::snprintf(p.screen, sizeof(p.screen), "%s", "\\\\.\\NK_ECRAN_FANTOME");
 			p.ex = -50000;
 			p.ey = -50000;
 			p.elargeur = 1920;
 			p.ehauteur = 1080;
 			p.x = -49800;
 			p.y = -49700;
-			p.largeur = 800;
-			p.hauteur = 600;
+			p.width = 800;
+			p.height = 600;
 			EcrireFichierPlace(c, p);
 			NkWindow w;
 			HWND h = nullptr;
 			if (!OuvrirL(w, c, h))
 				return;
 			const RECT r = FenetreEcran(h);
-			const NkPlaceVerdict v = NkPlaceDernierVerdict();
-			::snprintf(d, sizeof(d), "%s : (%ld,%ld)-(%ld,%ld)", NkPlaceNomVerdict(v), r.left, r.top, r.right, r.bottom);
+			const NkPlaceVerdict v = NkPlaceLastVerdict();
+			::snprintf(d, sizeof(d), "%s : (%ld,%ld)-(%ld,%ld)", NkPlaceVerdictName(v), r.left, r.top, r.right, r.bottom);
 			Critere("l11 ecran disparu (reel) -> entiere, visible",
-					v == NkPlaceVerdict::NK_PLACE_ECRAN_DISPARU && EntiereSurUnEcran(r) && r.right - r.left == 800, d);
+					v == NkPlaceVerdict::NK_PLACE_SCREEN_GONE && EntiereSurUnEcran(r) && r.right - r.left == 800, d);
 			w.Close();
 		}
 		// (l12) LA FENETRE DEBORDAIT DE SON ECRAN (reel) : ramenee entiere dans sa zone de travail
 		{
 			const NkWindowConfig c = ConfigL("NkSondePlaceD");
-			NkPlaceFenetre p;
+			NkPlaceWindow p;
 			{
 				NkWindow w; // l'ecran principal tel que le dorsal le nomme : une fenetre sur lui, retenue
 				HWND h = nullptr;
@@ -1544,25 +1544,25 @@ namespace {
 				w.Close();
 			}
 			(void)LireFichierPlace(c, p);
-			p.valide = true;
+			p.valid = true;
 			// 500 px AU-DELA DU BORD DROIT DU BUREAU VIRTUEL. (1er passage, 21/12 : « 500 px hors de l'ecran principal »
 			// tombait sur l'ecran voisin de Rodolf : a cheval sur deux ecrans branches, la place etait VISIBLE et rendue
 			// telle quelle -- juste. ANCIEN : p.x = travail.right - 300;)
 			p.x = GetSystemMetrics(SM_XVIRTUALSCREEN) + GetSystemMetrics(SM_CXVIRTUALSCREEN) - 300;
 			p.y = travail.top + 100;
-			p.largeur = 800;
-			p.hauteur = 500;
+			p.width = 800;
+			p.height = 500;
 			EcrireFichierPlace(c, p);
 			NkWindow w;
 			HWND h = nullptr;
 			if (!OuvrirL(w, c, h))
 				return;
 			const RECT r = FenetreEcran(h);
-			const NkPlaceVerdict v = NkPlaceDernierVerdict();
-			::snprintf(d, sizeof(d), "%s : (%ld,%ld)-(%ld,%ld), zone (%ld,%ld)-(%ld,%ld)", NkPlaceNomVerdict(v), r.left, r.top, r.right,
+			const NkPlaceVerdict v = NkPlaceLastVerdict();
+			::snprintf(d, sizeof(d), "%s : (%ld,%ld)-(%ld,%ld), zone (%ld,%ld)-(%ld,%ld)", NkPlaceVerdictName(v), r.left, r.top, r.right,
 					   r.bottom, travail.left, travail.top, travail.right, travail.bottom);
 			Critere("l12 debord (reel) -> entiere dans la zone",
-					v != NkPlaceVerdict::NK_PLACE_INTACTE && v != NkPlaceVerdict::NK_PLACE_AUCUNE && EntiereSurUnEcran(r) &&
+					v != NkPlaceVerdict::NK_PLACE_INTACTE && v != NkPlaceVerdict::NK_PLACE_NONE && EntiereSurUnEcran(r) &&
 						r.right - r.left == 800,
 					d);
 			w.Close();
@@ -1578,12 +1578,12 @@ namespace {
 					return;
 				w.SetSize(720u, 450u);
 				w.SetPosition(px, py);
-				NkPlaceRetenirGenerique(w, c);
+				NkPlaceRetainGeneric(w, c);
 				// la fermeture Win32 reecrit la place a sa facon (taille exterieure) : on garde le texte de la voie
 				// generique (taille cliente) et on le remet apres
-				const NkString texte = NkFile::ReadAllText(NkPath(NkPlaceChemin(c)));
+				const NkString texte = NkFile::ReadAllText(NkPath(NkPlacePath(c)));
 				w.Close();
-				(void)NkFile::WriteAllText(NkPath(NkPlaceChemin(c)), texte);
+				(void)NkFile::WriteAllText(NkPath(NkPlacePath(c)), texte);
 			}
 			NkWindow w;
 			HWND h = nullptr;
@@ -1591,10 +1591,10 @@ namespace {
 				return;
 			w.SetPosition((int32)travail.left + 5, (int32)travail.top + 5); // ailleurs, puis la voie generique la rend
 			w.SetSize(500u, 300u);
-			NkPlaceRendreGenerique(w, c);
+			NkPlaceReturnGeneric(w, c);
 			const auto pos = w.GetPosition();
 			const auto taille = w.GetSize();
-			::snprintf(d, sizeof(d), "%s : (%d,%d) client %ux%u, attendu (%d,%d) 720x450", NkPlaceNomVerdict(NkPlaceDernierVerdict()),
+			::snprintf(d, sizeof(d), "%s : (%d,%d) client %ux%u, attendu (%d,%d) 720x450", NkPlaceVerdictName(NkPlaceLastVerdict()),
 					   (int)(int32)pos.x, (int)(int32)pos.y, (unsigned)taille.x, (unsigned)taille.y, (int)px, (int)py);
 			Critere("l14 voie generique : retenir puis rendre",
 					(int32)pos.x == px && (int32)pos.y == py && taille.x == 720u && taille.y == 450u && CacheeL(h), d);

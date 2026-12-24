@@ -55,7 +55,7 @@ TEST_CASE(NKWindowIme, I1_Conversion) {
 	ASSERT_TRUE(static_cast<unsigned char>(s[1]) == 0xF0u);
 }
 
-TEST_CASE(NKWindowIme, I2_Troncature) {
+TEST_CASE(NKWindowIme, I2_Truncation) {
 	char s[5]; // 4 octets utiles
 	int32 c = 0;
 	const wchar_t nihon[] = {0x306B, 0x307B, 0};
@@ -66,11 +66,11 @@ TEST_CASE(NKWindowIme, I2_Troncature) {
 
 namespace {
 
-	struct NkFenetreDeBanc {
-			NkWindow fenetre;
+	struct NkBenchWindow {
+			NkWindow window;
 			bool ok = false;
 
-			NkFenetreDeBanc() {
+			NkBenchWindow() {
 				NkWESystem::Instance().Initialise();
 				NkWindowConfig cfg;
 				cfg.title = "NKWindow_Tests IME";
@@ -80,41 +80,41 @@ namespace {
 				// a la personne qui travaille devant l'ecran.
 				cfg.visible = false;
 				cfg.noActivate = true;
-				ok = fenetre.Create(cfg);
+				ok = window.Create(cfg);
 			}
 
-			~NkFenetreDeBanc() {
-				fenetre.Close();
+			~NkBenchWindow() {
+				window.Close();
 			}
 
 			HWND Hwnd() {
-				return fenetre.mData.mHwnd;
+				return window.mData.mHwnd;
 			}
 	};
 
 	/// Vide la file, en gardant ce qui interesse le banc.
-	struct NkReleve {
+	struct NkSurvey {
 			NkCompositionPhase phases[8];
-			uint64 fenetres[8];
+			uint64 windows[8];
 			uint32 nComp = 0;
 			uint32 codes[8];
-			uint32 nTexte = 0;
+			uint32 nText = 0;
 	};
 
-	void Pomper(NkReleve &r) {
+	void Pomper(NkSurvey &r) {
 		NkEventSystem &es = NkWESystem::Events();
-		for (int32 tour = 0; tour < 4; ++tour) {
+		for (int32 turn = 0; turn < 4; ++turn) {
 			NkEvent *e = nullptr;
 			while ((e = es.PollEvent()) != nullptr) {
 				if (auto *c = e->As<NkTextCompositionEvent>()) {
 					if (r.nComp < 8) {
 						r.phases[r.nComp] = c->GetPhase();
-						r.fenetres[r.nComp] = c->GetWindowId();
+						r.windows[r.nComp] = c->GetWindowId();
 						++r.nComp;
 					}
 				} else if (auto *t = e->As<NkTextInputEvent>()) {
-					if (r.nTexte < 8) {
-						r.codes[r.nTexte++] = t->GetCodepoint();
+					if (r.nText < 8) {
+						r.codes[r.nText++] = t->GetCodepoint();
 					}
 				}
 			}
@@ -124,49 +124,49 @@ namespace {
 } // namespace
 
 TEST_CASE(NKWindowIme, I3_PhasesDansLaFile) {
-	NkFenetreDeBanc f;
+	NkBenchWindow f;
 	ASSERT_TRUE(f.ok);
-	NkReleve vide;
-	Pomper(vide); // ce que la creation de la fenetre a pu laisser
+	NkSurvey empty;
+	Pomper(empty); // ce que la creation de la fenetre a pu laisser
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_IME_STARTCOMPOSITION, 0, 0) != 0);
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_IME_COMPOSITION, 0, GCS_COMPSTR) != 0);
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_IME_ENDCOMPOSITION, 0, 0) != 0);
-	NkReleve r;
+	NkSurvey r;
 	Pomper(r);
 	ASSERT_EQUAL(3u, r.nComp);
 	ASSERT_TRUE(r.phases[0] == NkCompositionPhase::NK_COMPOSITION_BEGIN);
 	ASSERT_TRUE(r.phases[1] == NkCompositionPhase::NK_COMPOSITION_UPDATE);
 	ASSERT_TRUE(r.phases[2] == NkCompositionPhase::NK_COMPOSITION_END);
-	ASSERT_EQUAL(f.fenetre.GetId(), r.fenetres[1]);
+	ASSERT_EQUAL(f.window.GetId(), r.windows[1]);
 }
 
-TEST_CASE(NKWindowIme, I4_DemiCodesUtf16) {
-	NkFenetreDeBanc f;
+TEST_CASE(NKWindowIme, I4_HalfCodesUtf16) {
+	NkBenchWindow f;
 	ASSERT_TRUE(f.ok);
-	NkReleve vide;
-	Pomper(vide);
+	NkSurvey empty;
+	Pomper(empty);
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_CHAR, 0xD83D, 0) != 0);
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_CHAR, 0xDE00, 0) != 0);
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_CHAR, L'a', 0) != 0);
-	NkReleve r;
+	NkSurvey r;
 	Pomper(r);
-	ASSERT_EQUAL(2u, r.nTexte);
+	ASSERT_EQUAL(2u, r.nText);
 	ASSERT_EQUAL(0x1F600u, r.codes[0]);
 	ASSERT_EQUAL(static_cast<uint32>('a'), r.codes[1]);
 }
 
-TEST_CASE(NKWindowIme, I5_CompositionDessineeParLApplication) {
-	NkFenetreDeBanc f;
+TEST_CASE(NKWindowIme, I5_CompositionDrawnByApplication) {
+	NkBenchWindow f;
 	ASSERT_TRUE(f.ok);
-	ASSERT_FALSE(f.fenetre.GetImeInlineComposition());
-	f.fenetre.SetImeInlineComposition(true);
-	ASSERT_TRUE(f.fenetre.GetImeInlineComposition());
-	f.fenetre.SetTextInputArea(10, 20, 100, 18);
-	f.fenetre.SetImeInlineComposition(false);
-	ASSERT_FALSE(f.fenetre.GetImeInlineComposition());
+	ASSERT_FALSE(f.window.GetImeInlineComposition());
+	f.window.SetImeInlineComposition(true);
+	ASSERT_TRUE(f.window.GetImeInlineComposition());
+	f.window.SetTextInputArea(10, 20, 100, 18);
+	f.window.SetImeInlineComposition(false);
+	ASSERT_FALSE(f.window.GetImeInlineComposition());
 }
 
-TEST_CASE(NKWindowIme, I6_EmballageZone) {
+TEST_CASE(NKWindowIme, I6_ZoneWrapping) {
 	int32 a = 0;
 	int32 b = 0;
 	ASSERT_TRUE(NkWin32ImeUnpack(NkWin32ImePack(-12, 700), a, b));

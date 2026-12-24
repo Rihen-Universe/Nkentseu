@@ -61,16 +61,16 @@ namespace nkentseu {
 	// (07/10/2026) FENETRE CACHEE = AUCUNE BOITE DU SYSTEME (voir NkDialogs.h)
 	// ===========================================================================
 	namespace {
-		bool gNkDialoguesBloques = false;
-		uint32 gNkDialoguesRefuses = 0;
+		bool gNkBlockedDialogs = false;
+		uint32 gNkRefusedDialogs = 0;
 
 		/// Vrai = la boite est REFUSEE : on ecrit laquelle, on ne montre rien.
 		/// C'est la PREMIERE ligne de chaque fonction qui ouvre une boite.
-		bool NkDialogueRefuse(const char *quoi, const NkString &titre, const char *message = nullptr) {
+		bool NkDialogRefused(const char *what, const NkString &title, const char *message = nullptr) {
 			if (!NkDialogs::Blocked())
 				return false;
-			++gNkDialoguesRefuses;
-			std::printf("[dialogues] BOITE DU SYSTEME REFUSEE (fenetre cachee) : %s \"%s\"%s%s\n", quoi, titre.CStr(),
+			++gNkRefusedDialogs;
+			std::printf("[dialogues] BOITE DU SYSTEME REFUSEE (fenetre cachee) : %s \"%s\"%s%s\n", what, title.CStr(),
 						message ? " : " : "", message ? message : "");
 			std::fflush(stdout);
 			return true;
@@ -78,19 +78,19 @@ namespace nkentseu {
 	} // namespace
 
 	bool NkDialogs::Blocked() {
-		if (gNkDialoguesBloques)
+		if (gNkBlockedDialogs)
 			return true;
 		// la meme lecture que la coquille du kit (NkFenetreCacheeDemandee)
-		const char *cachee = std::getenv("NK_FENETRE_CACHEE");
-		return cachee && cachee[0] && cachee[0] != '0';
+		const char *hidden = std::getenv("NK_FENETRE_CACHEE");
+		return hidden && hidden[0] && hidden[0] != '0';
 	}
 
 	void NkDialogs::SetBlocked(bool blocked) {
-		gNkDialoguesBloques = blocked;
+		gNkBlockedDialogs = blocked;
 	}
 
 	uint32 NkDialogs::RefusedCount() {
-		return gNkDialoguesRefuses;
+		return gNkRefusedDialogs;
 	}
 
 // ===========================================================================
@@ -112,27 +112,27 @@ namespace nkentseu {
 		//    Forme rendue : « description \0 motif \0 » + le zero final de la
 		//    chaine = la double terminaison attendue. Les « ; » du motif restent :
 		//    OPENFILENAME les accepte dans UN motif (« *.png;*.jpg »).
-		const bool tous = userFilter.Empty() || userFilter == "*.*";
+		const bool all = userFilter.Empty() || userFilter == "*.*";
 		NkString result;
 		result.Reserve(userFilter.Size() * 2u + 32u);
-		const char *description = tous ? "Tous les fichiers (*.*)" : "Fichiers (";
+		const char *description = all ? "Tous les fichiers (*.*)" : "Fichiers (";
 		for (const char *c = description; *c != '\0'; ++c)
 			result.Append(*c);
-		if (!tous) {
+		if (!all) {
 			for (usize k = 0; k < userFilter.Size(); ++k)
 				result.Append(userFilter[k]);
 			result.Append(')');
 		}
 		result.Append('\0');
-		const char *motif = tous ? "*.*" : userFilter.CStr();
-		for (const char *c = motif; *c != '\0'; ++c)
+		const char *pattern = all ? "*.*" : userFilter.CStr();
+		for (const char *c = pattern; *c != '\0'; ++c)
 			result.Append(*c);
 		result.Append('\0');
 		return result;
 	}
 
 	NkDialogResult NkDialogs::OpenFileDialog(const NkString &filter, const NkString &title) {
-		if (NkDialogueRefuse("OpenFileDialog", title))
+		if (NkDialogRefused("OpenFileDialog", title))
 			return NkDialogResult{};
 		char buf[MAX_PATH] = {};
 		OPENFILENAMEA ofn = {};
@@ -151,7 +151,7 @@ namespace nkentseu {
 	}
 
 	NkDialogResult NkDialogs::OpenFolderDialog(const NkString &title) {
-		if (NkDialogueRefuse("OpenFolderDialog", title))
+		if (NkDialogRefused("OpenFolderDialog", title))
 			return NkDialogResult{};
 		NkDialogResult r;
 		char path[MAX_PATH] = {};
@@ -174,7 +174,7 @@ namespace nkentseu {
 
 	NkDialogResult NkDialogs::SaveFileDialog(const NkString &defaultExt, const NkString &title,
 											 const NkString &initialDir) {
-		if (NkDialogueRefuse("SaveFileDialog", title))
+		if (NkDialogRefused("SaveFileDialog", title))
 			return NkDialogResult{};
 		char buf[MAX_PATH] = {};
 		OPENFILENAMEA ofn = {};
@@ -193,7 +193,7 @@ namespace nkentseu {
 	}
 
 	void NkDialogs::OpenMessageBox(const NkString &message, const NkString &title, int type) {
-		if (NkDialogueRefuse("OpenMessageBox", title, message.CStr()))
+		if (NkDialogRefused("OpenMessageBox", title, message.CStr()))
 			return;
 		UINT flags = MB_OK;
 		switch (type) {
@@ -211,7 +211,7 @@ namespace nkentseu {
 	}
 
 	NkDialogResult NkDialogs::ColorPicker(uint32 initial) {
-		if (NkDialogueRefuse("ColorPicker", NkString()))
+		if (NkDialogRefused("ColorPicker", NkString()))
 			return NkDialogResult{};
 		static COLORREF customColors[16] = {};
 		CHOOSECOLORA cc = {};
@@ -250,7 +250,7 @@ namespace nkentseu {
 	}
 
 	NkDialogResult NkDialogs::OpenFileDialog(const NkString &filter, const NkString &title) {
-		if (NkDialogueRefuse("OpenFileDialog", title))
+		if (NkDialogRefused("OpenFileDialog", title))
 			return NkDialogResult{};
 		NkDialogResult res;
 		// Construction de la commande zenity
@@ -270,7 +270,7 @@ namespace nkentseu {
 	}
 
 	NkDialogResult NkDialogs::OpenFolderDialog(const NkString &title) {
-		if (NkDialogueRefuse("OpenFolderDialog", title))
+		if (NkDialogRefused("OpenFolderDialog", title))
 			return NkDialogResult{};
 		NkDialogResult res;
 		NkString cmd = "zenity --file-selection --directory --title=\"";
@@ -284,7 +284,7 @@ namespace nkentseu {
 
 	NkDialogResult NkDialogs::SaveFileDialog(const NkString &defaultExt, const NkString &title,
 											 const NkString &initialDir) {
-		if (NkDialogueRefuse("SaveFileDialog", title))
+		if (NkDialogRefused("SaveFileDialog", title))
 			return NkDialogResult{};
 		NkDialogResult res;
 		NkString cmd = "zenity --file-selection --save --confirm-overwrite --title=\"";
@@ -331,7 +331,7 @@ namespace nkentseu {
 	}
 
 	void NkDialogs::OpenMessageBox(const NkString &message, const NkString &title, int type) {
-		if (NkDialogueRefuse("OpenMessageBox", title, message.CStr()))
+		if (NkDialogRefused("OpenMessageBox", title, message.CStr()))
 			return;
 		NkString cmd = "zenity --";
 		switch (type) {
@@ -354,7 +354,7 @@ namespace nkentseu {
 	}
 
 	NkDialogResult NkDialogs::ColorPicker(uint32 initial) {
-		if (NkDialogueRefuse("ColorPicker", NkString()))
+		if (NkDialogRefused("ColorPicker", NkString()))
 			return NkDialogResult{};
 		NkDialogResult res;
 		// Convertir initial en #RRGGBB pour zenity
@@ -398,7 +398,7 @@ namespace nkentseu {
 
 	// Pour les dialogues de fichiers, on utilise osascript (AppleScript)
 	NkDialogResult NkDialogs::OpenFileDialog(const NkString &filter, const NkString &title) {
-		if (NkDialogueRefuse("OpenFileDialog", title))
+		if (NkDialogRefused("OpenFileDialog", title))
 			return NkDialogResult{};
 		NkDialogResult res;
 		// Construction d'un script AppleScript pour choisir un fichier
@@ -443,7 +443,7 @@ namespace nkentseu {
 	}
 
 	NkDialogResult NkDialogs::OpenFolderDialog(const NkString &title) {
-		if (NkDialogueRefuse("OpenFolderDialog", title))
+		if (NkDialogRefused("OpenFolderDialog", title))
 			return NkDialogResult{};
 		NkDialogResult res;
 		NkString script = "osascript -e 'POSIX path of (choose folder with prompt \"" + title + "\")'";
@@ -455,7 +455,7 @@ namespace nkentseu {
 
 	NkDialogResult NkDialogs::SaveFileDialog(const NkString &defaultExt, const NkString &title,
 											 const NkString &initialDir) {
-		if (NkDialogueRefuse("SaveFileDialog", title))
+		if (NkDialogRefused("SaveFileDialog", title))
 			return NkDialogResult{};
 		NkDialogResult res;
 		NkString script = "osascript -e 'POSIX path of (choose file name with prompt \"" + title + "\"";
@@ -473,7 +473,7 @@ namespace nkentseu {
 	}
 
 	void NkDialogs::OpenMessageBox(const NkString &message, const NkString &title, int type) {
-		if (NkDialogueRefuse("OpenMessageBox", title, message.CStr()))
+		if (NkDialogRefused("OpenMessageBox", title, message.CStr()))
 			return;
 		NkString script = "osascript -e 'display dialog \"" + message + "\" with title \"" + title + "\"";
 		switch (type) {
@@ -492,7 +492,7 @@ namespace nkentseu {
 	}
 
 	NkDialogResult NkDialogs::ColorPicker(uint32 initial) {
-		if (NkDialogueRefuse("ColorPicker", NkString()))
+		if (NkDialogRefused("ColorPicker", NkString()))
 			return NkDialogResult{};
 		// Pas de color picker simple en ligne de commande sur macOS, on peut utiliser un script plus complexe.
 		// Pour simplifier, on renvoie un stub.

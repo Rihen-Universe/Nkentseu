@@ -21,68 +21,68 @@ namespace nkentseu {
 		delete mImpl;
 	}
 
-	bool NkWebView::Disponible(NkString &motif) {
+	bool NkWebView::Available(NkString &motif) {
 		motif = NkString("l'apercu integre n'existe que sous Windows (WebView2) : le navigateur du systeme est utilise");
 		return false;
 	}
-	NkWebView *NkWebView::Creer(NkWindow &, int32, int32, int32, int32, const NkString &, NkString &motif) {
+	NkWebView *NkWebView::Create(NkWindow &, int32, int32, int32, int32, const NkString &, NkString &motif) {
 		Disponible(motif);
 		return nullptr;
 	}
-	NkWebView::Etat NkWebView::GetEtat() const {
-		return Etat::Echec;
+	NkWebView::Etat NkWebView::GetState() const {
+		return Etat::NK_WebViewState_Failed;
 	}
-	const NkString &NkWebView::Motif() const {
+	const NkString &NkWebView::Reason() const {
 		return mImpl->vide;
 	}
-	void NkWebView::Naviguer(const NkString &) {
+	void NkWebView::Navigate(const NkString &) {
 	}
-	void NkWebView::Recharger() {
+	void NkWebView::Reload() {
 	}
-	void NkWebView::Precedent() {
+	void NkWebView::Previous() {
 	}
-	void NkWebView::Suivant() {
+	void NkWebView::Next() {
 	}
 	void NkWebView::Positionner(int32, int32, int32, int32) {
 	}
-	void NkWebView::Montrer(bool) {
+	void NkWebView::Show(bool) {
 	}
-	bool NkWebView::EstVisible() const {
+	bool NkWebView::IsVisible() const {
 		return false;
 	}
-	const NkString &NkWebView::Adresse() const {
+	const NkString &NkWebView::Address() const {
 		return mImpl->vide;
 	}
-	const NkString &NkWebView::Titre() const {
+	const NkString &NkWebView::Title() const {
 		return mImpl->vide;
 	}
-	bool NkWebView::PeutReculer() const {
+	bool NkWebView::CanGoBack() const {
 		return false;
 	}
-	bool NkWebView::PeutAvancer() const {
+	bool NkWebView::CanGoForward() const {
 		return false;
 	}
-	bool NkWebView::Chargee() const {
+	bool NkWebView::Loaded() const {
 		return false;
 	}
-	bool NkWebView::EnErreur() const {
+	bool NkWebView::OnError() const {
 		return false;
 	}
 	int32 NkWebView::Navigations() const {
 		return 0;
 	}
-	void NkWebView::DemanderTitre() {
+	void NkWebView::RequestTitle() {
 	}
-	bool NkWebView::CapturerPng(const NkString &) {
+	bool NkWebView::CapturePng(const NkString &) {
 		return false;
 	}
 	long NkWebView::CaptureCode() const {
 		return 1;
 	}
-	bool NkWebView::CaptureFaite() const {
+	bool NkWebView::CaptureDone() const {
 		return false;
 	}
-	void NkWebView::Fermer() {
+	void NkWebView::Close() {
 	}
 
 } // namespace nkentseu

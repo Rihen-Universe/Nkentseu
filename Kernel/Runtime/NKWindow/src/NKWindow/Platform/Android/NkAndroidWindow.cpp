@@ -774,7 +774,7 @@ namespace nkentseu {
 				env->DeleteLocalRef(cutout);
 			}
 		} while (false);
-		if (const float32 e = NkEchelleSurface(); e < 1.f) { // (16/12/2026, nkora-vitesse-10) en pixels de la surface
+		if (const float32 e = NkSurfaceScale(); e < 1.f) { // (16/12/2026, nkora-vitesse-10) en pixels de la surface
 			NkSafeAreaInsets &r = window.mData.mSafeArea;
 			r.top *= e;
 			r.bottom *= e;
@@ -1559,7 +1559,7 @@ namespace nkentseu {
 		if (density <= 0) {
 			return 1.0f;
 		}
-		return static_cast<float>(density) / 160.0f * NkEchelleSurface(); // (16/12/2026, nkora-vitesse-10) en pixels de la surface
+		return static_cast<float>(density) / 160.0f * NkSurfaceScale(); // (16/12/2026, nkora-vitesse-10) en pixels de la surface
 	}
 
 	NkVec2u NkWindow::GetDisplaySize() const {
@@ -1669,7 +1669,7 @@ namespace nkentseu {
 	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
-		NkWindowRefuserUneFois(NkWindowProp::BgColor, "Android",
+		NkWindowRefuseOnce(NkWindowProp::BgColor, "Android",
 							   "changer la couleur de fond APRES la creation n'est pas implemente sur ce "
 							   "dorsal : la valeur est conservee et relue, mais rien n'est repeint. "
 							   "Posez `bgColor` dans NkWindowConfig avant Create()");
@@ -2093,7 +2093,7 @@ namespace nkentseu {
 	}
 
 	// (14/12/2026, nkora-clavier-2) voir NkAndroidWindow.h
-	// (16/12/2026, nkora-vitesse-10) LA SURFACE REDUITE (NkSurfaceReduite.h) : voir NkAndroidWindow.h.
+	// (16/12/2026, nkora-vitesse-10) LA SURFACE REDUITE (NkReducedSurface.h) : voir NkAndroidWindow.h.
 	static int32 sNkReelL = 0; // la taille reelle de la fenetre, en pixels de l'ecran
 	static int32 sNkReelH = 0;
 	static int32 sNkTamponL = 0; // la taille des tampons quand ils sont reduits
@@ -2104,22 +2104,22 @@ namespace nkentseu {
 		if (nw == nullptr) {
 			return;
 		}
-		NkSurfaceReduite &s = NkSurfaceReduiteEtat();
+		NkReducedSurface &s = NkReducedSurfaceState();
 		ANativeWindow_setBuffersGeometry(nw, l, h, WINDOW_FORMAT_RGBA_8888); // (0, 0) : getWidth redit la taille de la fenetre
 		sNkReelL = l > 0 ? l : ANativeWindow_getWidth(nw);
 		sNkReelH = h > 0 ? h : ANativeWindow_getHeight(nw);
-		s.echelle = 1.f;
-		if (s.regle == nullptr || sNkReelL <= 0 || sNkReelH <= 0) {
+		s.scale = 1.f;
+		if (s.rule == nullptr || sNkReelL <= 0 || sNkReelH <= 0) {
 			return;
 		}
-		const float32 e = s.regle(static_cast<uint32>(sNkReelL < sNkReelH ? sNkReelL : sNkReelH));
+		const float32 e = s.rule(static_cast<uint32>(sNkReelL < sNkReelH ? sNkReelL : sNkReelH));
 		if (!(e >= 0.25f) || e >= 0.999f) {
 			return;
 		}
 		const int32 l2 = static_cast<int32>(static_cast<float32>(sNkReelL) * e + 0.5f);
 		const int32 h2 = static_cast<int32>(static_cast<float32>(sNkReelH) * e + 0.5f);
 		if (ANativeWindow_setBuffersGeometry(nw, l2, h2, WINDOW_FORMAT_RGBA_8888) == 0) {
-			s.echelle = e;
+			s.scale = e;
 			sNkTamponL = l2;
 			sNkTamponH = h2;
 			sNkDiteL = ANativeWindow_getWidth(nw);
@@ -2128,20 +2128,20 @@ namespace nkentseu {
 		}
 	}
 	void NkAndroidTailleReelle(ANativeWindow *nw, int32 &l, int32 &h) {
-		const bool reduite = NkEchelleSurface() < 1.f;
+		const bool reduite = NkSurfaceScale() < 1.f;
 		l = reduite ? sNkReelL : ANativeWindow_getWidth(nw);
 		h = reduite ? sNkReelH : ANativeWindow_getHeight(nw);
 	}
 	void NkAndroidTailleFenetre(ANativeWindow *nw, int32 &l, int32 &h) {
 		l = ANativeWindow_getWidth(nw);
 		h = ANativeWindow_getHeight(nw);
-		if (NkEchelleSurface() >= 1.f) {
+		if (NkSurfaceScale() >= 1.f) {
 			return;
 		}
 		if (l != sNkDiteL || h != sNkDiteH) { // la fenetre a change (decoupe, ecran plie, rotation) : reduire la nouvelle taille
 			NkAndroidPoserTampons(nw, 0, 0);
 		}
-		if (NkEchelleSurface() < 1.f) {
+		if (NkSurfaceScale() < 1.f) {
 			l = sNkTamponL;
 			h = sNkTamponH;
 		}

@@ -32,39 +32,39 @@ namespace nkentseu {
 
 	namespace {
 
-		UINT FormatEffetPrefere() {
+		UINT PreferredEffectFormat() {
 			static UINT f = RegisterClipboardFormatW(CFSTR_PREFERREDDROPEFFECT);
 			return f;
 		}
-		UINT FormatNkInterne() {
+		UINT FormatNkInternal() {
 			static UINT f = RegisterClipboardFormatW(L"NKCode.FichiersInterne");
 			return f;
 		}
 
 		/// La liste DROPFILES : l'en-tete, puis chaque chemin en UTF-16 (barres obliques inverses), un zero apres chacun, un zero final.
-		void ConstruireDropFiles(const NkVector<NkString> &chemins, NkVector<uint8> &octets) {
-			NkVector<wchar_t> large;
-			for (usize i = 0; i < chemins.Size(); ++i) {
-				const int n = MultiByteToWideChar(CP_UTF8, 0, chemins[i].CStr(), -1, nullptr, 0);
+		void BuildDropFiles(const NkVector<NkString> &paths, NkVector<uint8> &bytes) {
+			NkVector<wchar_t> width;
+			for (usize i = 0; i < paths.Size(); ++i) {
+				const int n = MultiByteToWideChar(CP_UTF8, 0, paths[i].CStr(), -1, nullptr, 0);
 				if (n <= 1)
 					continue;
-				const usize debut = large.Size();
-				large.Resize(debut + static_cast<usize>(n));
-				MultiByteToWideChar(CP_UTF8, 0, chemins[i].CStr(), -1, large.Data() + debut, n);
-				for (usize k = debut; k < large.Size(); ++k)
-					if (large[k] == L'/')
-						large[k] = L'\\';
+				const usize start = width.Size();
+				width.Resize(start + static_cast<usize>(n));
+				MultiByteToWideChar(CP_UTF8, 0, paths[i].CStr(), -1, width.Data() + start, n);
+				for (usize k = start; k < width.Size(); ++k)
+					if (width[k] == L'/')
+						width[k] = L'\\';
 			}
-			large.PushBack(L'\0'); // le zero final de la liste
+			width.PushBack(L'\0'); // le zero final de la liste
 			DROPFILES df = {};
 			df.pFiles = sizeof(DROPFILES);
 			df.fWide = TRUE;
-			octets.Resize(sizeof(DROPFILES) + large.Size() * sizeof(wchar_t));
-			memcpy(octets.Data(), &df, sizeof(DROPFILES));
-			memcpy(octets.Data() + sizeof(DROPFILES), large.Data(), large.Size() * sizeof(wchar_t));
+			bytes.Resize(sizeof(DROPFILES) + width.Size() * sizeof(wchar_t));
+			memcpy(bytes.Data(), &df, sizeof(DROPFILES));
+			memcpy(bytes.Data() + sizeof(DROPFILES), width.Data(), width.Size() * sizeof(wchar_t));
 		}
 
-		HGLOBAL CopierEnGlobal(const void *src, usize n) {
+		HGLOBAL CopyToGlobal(const void *src, usize n) {
 			HGLOBAL hg = GlobalAlloc(GMEM_MOVEABLE, n ? n : 1);
 			if (!hg)
 				return nullptr;
@@ -80,11 +80,11 @@ namespace nkentseu {
 		}
 
 		/// L'objet de donnees : CF_HDROP, « Preferred DropEffect », et, si la source est NKCode, le format prive.
-		class NkDonneesFichiers final : public IDataObject {
+		class NkFileData final : public IDataObject {
 			public:
-				NkDonneesFichiers(const NkVector<NkString> &chemins, DWORD effetPrefere, bool interne)
-					: mRef(1), mEffet(effetPrefere), mInterne(interne) {
-					ConstruireDropFiles(chemins, mDrop);
+				NkFileData(const NkVector<NkString> &paths, DWORD effectPreferred, bool internal)
+					: mRef(1), mEffect(effectPreferred), mInternal(internal) {
+					BuildDropFiles(paths, mDrop);
 				}
 				ULONG STDMETHODCALLTYPE AddRef() override {
 					return static_cast<ULONG>(InterlockedIncrement(&mRef));
@@ -111,12 +111,12 @@ namespace nkentseu {
 						return DV_E_TYMED;
 					HGLOBAL hg = nullptr;
 					if (f->cfFormat == CF_HDROP)
-						hg = CopierEnGlobal(mDrop.Data(), mDrop.Size());
-					else if (f->cfFormat == FormatEffetPrefere() && mEffet != 0)
-						hg = CopierEnGlobal(&mEffet, sizeof(DWORD));
-					else if (f->cfFormat == FormatNkInterne() && mInterne) {
+						hg = CopyToGlobal(mDrop.Data(), mDrop.Size());
+					else if (f->cfFormat == PreferredEffectFormat() && mEffect != 0)
+						hg = CopyToGlobal(&mEffect, sizeof(DWORD));
+					else if (f->cfFormat == FormatNkInternal() && mInternal) {
 						const uint8 un = 1;
-						hg = CopierEnGlobal(&un, 1);
+						hg = CopyToGlobal(&un, 1);
 					} else
 						return DV_E_FORMATETC;
 					if (!hg)
@@ -132,31 +132,31 @@ namespace nkentseu {
 				HRESULT STDMETHODCALLTYPE QueryGetData(FORMATETC *f) override {
 					if (!f)
 						return E_INVALIDARG;
-					const bool connu = f->cfFormat == CF_HDROP || (f->cfFormat == FormatEffetPrefere() && mEffet != 0) ||
-									   (f->cfFormat == FormatNkInterne() && mInterne);
-					if (!connu)
+					const bool known = f->cfFormat == CF_HDROP || (f->cfFormat == PreferredEffectFormat() && mEffect != 0) ||
+									   (f->cfFormat == FormatNkInternal() && mInternal);
+					if (!known)
 						return DV_E_FORMATETC;
 					return (f->tymed & TYMED_HGLOBAL) ? S_OK : DV_E_TYMED;
 				}
-				HRESULT STDMETHODCALLTYPE GetCanonicalFormatEtc(FORMATETC *, FORMATETC *sortie) override {
-					if (sortie)
-						sortie->ptd = nullptr;
+				HRESULT STDMETHODCALLTYPE GetCanonicalFormatEtc(FORMATETC *, FORMATETC *output) override {
+					if (output)
+						output->ptd = nullptr;
 					return DATA_S_SAMEFORMATETC;
 				}
 				HRESULT STDMETHODCALLTYPE SetData(FORMATETC *, STGMEDIUM *, BOOL) override {
 					return E_NOTIMPL;
 				}
-				HRESULT STDMETHODCALLTYPE EnumFormatEtc(DWORD sens, IEnumFORMATETC **sortie) override {
-					if (sens != DATADIR_GET || !sortie)
+				HRESULT STDMETHODCALLTYPE EnumFormatEtc(DWORD direction, IEnumFORMATETC **output) override {
+					if (direction != DATADIR_GET || !output)
 						return E_NOTIMPL;
 					FORMATETC fm[3];
 					UINT n = 0;
 					fm[n++] = {CF_HDROP, nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
-					if (mEffet != 0)
-						fm[n++] = {static_cast<CLIPFORMAT>(FormatEffetPrefere()), nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
-					if (mInterne)
-						fm[n++] = {static_cast<CLIPFORMAT>(FormatNkInterne()), nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
-					return SHCreateStdEnumFmtEtc(n, fm, sortie);
+					if (mEffect != 0)
+						fm[n++] = {static_cast<CLIPFORMAT>(PreferredEffectFormat()), nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+					if (mInternal)
+						fm[n++] = {static_cast<CLIPFORMAT>(FormatNkInternal()), nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+					return SHCreateStdEnumFmtEtc(n, fm, output);
 				}
 				HRESULT STDMETHODCALLTYPE DAdvise(FORMATETC *, DWORD, IAdviseSink *, DWORD *) override {
 					return OLE_E_ADVISENOTSUPPORTED;
@@ -170,13 +170,13 @@ namespace nkentseu {
 
 			private:
 				LONG mRef;
-				DWORD mEffet;
-				bool mInterne;
+				DWORD mEffect;
+				bool mInternal;
 				NkVector<uint8> mDrop;
 		};
 
 		/// La source du glisser : la souris gauche relachee = deposer ; Echap = annuler ; le curseur du systeme.
-		class NkSourceGlisser final : public IDropSource {
+		class NkSourceDrag final : public IDropSource {
 			public:
 				ULONG STDMETHODCALLTYPE AddRef() override {
 					return static_cast<ULONG>(InterlockedIncrement(&mRef));
@@ -196,10 +196,10 @@ namespace nkentseu {
 					*ppv = nullptr;
 					return E_NOINTERFACE;
 				}
-				HRESULT STDMETHODCALLTYPE QueryContinueDrag(BOOL echap, DWORD cles) override {
-					if (echap)
+				HRESULT STDMETHODCALLTYPE QueryContinueDrag(BOOL escape, DWORD keys) override {
+					if (escape)
 						return DRAGDROP_S_CANCEL;
-					if (!(cles & MK_LBUTTON))
+					if (!(keys & MK_LBUTTON))
 						return DRAGDROP_S_DROP;
 					return S_OK;
 				}
@@ -213,10 +213,10 @@ namespace nkentseu {
 
 	} // namespace
 
-	bool NkWindow::SetClipboardFiles(const NkVector<NkString> &chemins, bool couper) {
-		if (chemins.Empty())
+	bool NkWindow::SetClipboardFiles(const NkVector<NkString> &paths, bool cut) {
+		if (paths.Empty())
 			return false;
-		NkDonneesFichiers *d = new NkDonneesFichiers(chemins, couper ? DROPEFFECT_MOVE : DROPEFFECT_COPY, true);
+		NkFileData *d = new NkFileData(paths, cut ? DROPEFFECT_MOVE : DROPEFFECT_COPY, true);
 		const HRESULT hr = OleSetClipboard(d);
 		if (SUCCEEDED(hr))
 			OleFlushClipboard(); // les donnees restent au presse-papiers, meme si cet objet part
@@ -224,9 +224,9 @@ namespace nkentseu {
 		return SUCCEEDED(hr);
 	}
 
-	bool NkWindow::GetClipboardFiles(NkVector<NkString> &chemins, bool &couper) const {
-		chemins.Clear();
-		couper = false;
+	bool NkWindow::GetClipboardFiles(NkVector<NkString> &paths, bool &cut) const {
+		paths.Clear();
+		cut = false;
 		IDataObject *pdo = nullptr;
 		if (FAILED(OleGetClipboard(&pdo)) || !pdo)
 			return false;
@@ -241,45 +241,45 @@ namespace nkentseu {
 					NkVector<wchar_t> w;
 					w.Resize(static_cast<usize>(len) + 1);
 					DragQueryFileW(hd, i, w.Data(), len + 1);
-					const int taille = WideCharToMultiByte(CP_UTF8, 0, w.Data(), -1, nullptr, 0, nullptr, nullptr);
-					if (taille <= 1)
+					const int size = WideCharToMultiByte(CP_UTF8, 0, w.Data(), -1, nullptr, 0, nullptr, nullptr);
+					if (size <= 1)
 						continue;
 					NkVector<char> u;
-					u.Resize(static_cast<usize>(taille));
-					WideCharToMultiByte(CP_UTF8, 0, w.Data(), -1, u.Data(), taille, nullptr, nullptr);
-					chemins.PushBack(NkString(u.Data()));
+					u.Resize(static_cast<usize>(size));
+					WideCharToMultiByte(CP_UTF8, 0, w.Data(), -1, u.Data(), size, nullptr, nullptr);
+					paths.PushBack(NkString(u.Data()));
 				}
 				GlobalUnlock(stg.hGlobal);
 			}
 			ReleaseStgMedium(&stg);
 		}
-		FORMATETC fe = {static_cast<CLIPFORMAT>(FormatEffetPrefere()), nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+		FORMATETC fe = {static_cast<CLIPFORMAT>(PreferredEffectFormat()), nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
 		STGMEDIUM sm = {};
-		if (!chemins.Empty() && SUCCEEDED(pdo->GetData(&fe, &sm))) {
+		if (!paths.Empty() && SUCCEEDED(pdo->GetData(&fe, &sm))) {
 			const DWORD *e = static_cast<const DWORD *>(GlobalLock(sm.hGlobal));
 			if (e) {
-				couper = ((*e & DROPEFFECT_MOVE) != 0) && ((*e & DROPEFFECT_COPY) == 0);
+				cut = ((*e & DROPEFFECT_MOVE) != 0) && ((*e & DROPEFFECT_COPY) == 0);
 				GlobalUnlock(sm.hGlobal);
 			}
 			ReleaseStgMedium(&sm);
 		}
 		pdo->Release();
-		return !chemins.Empty();
+		return !paths.Empty();
 	}
 
-	bool NkWindow::BeginFileDrag(const NkVector<NkString> &chemins, bool autoriserDeplacer, int32 &effet) {
-		effet = 0;
-		if (chemins.Empty())
+	bool NkWindow::BeginFileDrag(const NkVector<NkString> &paths, bool allowMove, int32 &effect) {
+		effect = 0;
+		if (paths.Empty())
 			return false;
-		NkDonneesFichiers *d = new NkDonneesFichiers(chemins, 0, true);
-		NkSourceGlisser *src = new NkSourceGlisser();
-		DWORD obtenu = DROPEFFECT_NONE;
+		NkFileData *d = new NkFileData(paths, 0, true);
+		NkSourceDrag *src = new NkSourceDrag();
+		DWORD obtained = DROPEFFECT_NONE;
 		const HRESULT hr =
-			DoDragDrop(d, src, autoriserDeplacer ? (DROPEFFECT_COPY | DROPEFFECT_MOVE) : DROPEFFECT_COPY, &obtenu);
+			DoDragDrop(d, src, allowMove ? (DROPEFFECT_COPY | DROPEFFECT_MOVE) : DROPEFFECT_COPY, &obtained);
 		d->Release();
 		src->Release();
 		if (hr == DRAGDROP_S_DROP)
-			effet = (obtenu & DROPEFFECT_MOVE) ? 2 : ((obtenu & DROPEFFECT_COPY) ? 1 : 0);
+			effect = (obtained & DROPEFFECT_MOVE) ? 2 : ((obtained & DROPEFFECT_COPY) ? 1 : 0);
 		return hr == DRAGDROP_S_DROP || hr == DRAGDROP_S_CANCEL;
 	}
 
@@ -305,39 +305,39 @@ namespace nkentseu {
 		return static_cast<int32>(SendMessageW(mData.mHwnd, WM_NCHITTEST, 0, MAKELPARAM((short)p.x, (short)p.y)));
 	}
 
-	int32 NkWindow::NativeCadreHauteur() const {
-		RECT fenetre;
+	int32 NkWindow::NativeFrameHeight() const {
+		RECT window;
 		RECT client;
-		GetWindowRect(mData.mHwnd, &fenetre);
+		GetWindowRect(mData.mHwnd, &window);
 		GetClientRect(mData.mHwnd, &client);
-		return (fenetre.bottom - fenetre.top) - (client.bottom - client.top);
+		return (window.bottom - window.top) - (client.bottom - client.top);
 	}
 
-	void NkWindow::NativeSouris(NkSourisBanc geste, int32 x, int32 y) {
+	void NkWindow::NativeMouse(NkBenchMouse gesture, int32 x, int32 y) {
 		POINT p = {x, y};
 		ClientToScreen(mData.mHwnd, &p);
-		const LPARAM ecran = MAKELPARAM((short)p.x, (short)p.y);
+		const LPARAM screen = MAKELPARAM((short)p.x, (short)p.y);
 		const LPARAM client = MAKELPARAM((short)x, (short)y);
-		switch (geste) {
-			case NkSourisBanc::SurvolAgrandir:
-				SendMessageW(mData.mHwnd, WM_NCMOUSEMOVE, HTMAXBUTTON, ecran);
+		switch (gesture) {
+			case NkBenchMouse::NK_BenchMouse_MaximizeHover:
+				SendMessageW(mData.mHwnd, WM_NCMOUSEMOVE, HTMAXBUTTON, screen);
 				break;
-			case NkSourisBanc::AppuiAgrandir:
-				SendMessageW(mData.mHwnd, WM_NCLBUTTONDOWN, HTMAXBUTTON, ecran);
+			case NkBenchMouse::NK_BenchMouse_MaximizePress:
+				SendMessageW(mData.mHwnd, WM_NCLBUTTONDOWN, HTMAXBUTTON, screen);
 				break;
-			case NkSourisBanc::RelacheAgrandir:
-				SendMessageW(mData.mHwnd, WM_NCLBUTTONUP, HTMAXBUTTON, ecran);
+			case NkBenchMouse::NK_BenchMouse_MaximizeRelease:
+				SendMessageW(mData.mHwnd, WM_NCLBUTTONUP, HTMAXBUTTON, screen);
 				break;
-			case NkSourisBanc::SortieAgrandir:
+			case NkBenchMouse::NK_BenchMouse_MaximizeLeave:
 				SendMessageW(mData.mHwnd, WM_NCMOUSELEAVE, 0, 0);
 				break;
-			case NkSourisBanc::Mouvement:
+			case NkBenchMouse::NK_BenchMouse_Move:
 				SendMessageW(mData.mHwnd, WM_MOUSEMOVE, 0, client);
 				break;
-			case NkSourisBanc::Appui:
+			case NkBenchMouse::NK_BenchMouse_Press:
 				SendMessageW(mData.mHwnd, WM_LBUTTONDOWN, MK_LBUTTON, client);
 				break;
-			case NkSourisBanc::Relache:
+			case NkBenchMouse::NK_BenchMouse_Release:
 				SendMessageW(mData.mHwnd, WM_LBUTTONUP, 0, client);
 				break;
 		}

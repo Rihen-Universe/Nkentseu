@@ -13,7 +13,7 @@
 // propriété qui s'accepte sans agir est pire qu'une propriété absente —
 // l'absence se voit à la compilation, le silence se paie en heures perdues.
 //
-// Chaque dorsal appelle donc `NkWindowAuditerConfig` dans son `Create`, en
+// Chaque dorsal appelle donc `NkWindowAuditConfig` dans son `Create`, en
 // déclarant ce qu'il TIENT et ce qui est SANS OBJET chez lui. Tout le reste,
 // s'il a été demandé, sort au journal sous forme de REFUS NOMMÉ.
 //
@@ -74,10 +74,10 @@ namespace nkentseu {
 #define NK_WPROP(x) (::nkentseu::NkWindowPropBit(::nkentseu::NkWindowProp::x))
 
 	/// Nom lisible de la propriété, tel qu'il apparaît dans `NkWindowConfig`.
-	const char *NkWindowPropNom(NkWindowProp p);
+	const char *NkWindowPropName(NkWindowProp p);
 
 	// -------------------------------------------------------------------------
-	// NkWindowAuditerConfig
+	// NkWindowAuditConfig
 	//
 	// À appeler UNE FOIS par `NkWindow::Create`, une fois la fenêtre native
 	// obtenue (ou juste avant de rendre `false`).
@@ -88,33 +88,33 @@ namespace nkentseu {
 	// @param tenues      masque des propriétés que ce dorsal HONORE vraiment.
 	//                    Écrire ici une propriété qu'on ne tient pas, c'est
 	//                    remettre le silence en place par la porte de service.
-	// @param sansObjet   masque des propriétés qui n'ont pas de sens sur cette
+	// @param withoutObjet   masque des propriétés qui n'ont pas de sens sur cette
 	//                    plateforme. Elles sont dites aussi, mais avec leurs
 	//                    mots à elles : « sans objet » n'est pas « pas encore
 	//                    fait », et l'appelant n'a pas la même décision à
 	//                    prendre dans les deux cas.
 	// -------------------------------------------------------------------------
-	void NkWindowAuditerConfig(const NkWindowConfig &config, const char *plateforme, uint64 tenues,
-							   uint64 sansObjet = 0);
+	void NkWindowAuditConfig(const NkWindowConfig &config, const char *platform, uint64 held,
+							   uint64 withoutObjet = 0);
 
 	// -------------------------------------------------------------------------
-	// NkWindowRefuserUneFois
+	// NkWindowRefuseOnce
 	//
 	// Refus ponctuel, hors audit de création : un SETTER qui ne peut rien faire
 	// (`SetScreenOrientation` sur un bureau, `SetAlwaysOnTop` sous Wayland). Il
 	// parle une fois par propriété et par processus, comme l'audit.
 	// -------------------------------------------------------------------------
 	// -------------------------------------------------------------------------
-	// NkWindowAuditerDorsalCourant
+	// NkWindowAuditCurrentBackend
 	//
 	// L'audit du dorsal REELLEMENT compile, masques compris. Appele une fois par
 	// fenetre depuis `NkWESystem::RegisterWindow` — le seul point que les douze
 	// `NkWindow::Create` traversent tous. Les masques vivent dans
 	// NkWindowAudit.cpp : un seul endroit dit ce que chaque dorsal tient.
 	// -------------------------------------------------------------------------
-	void NkWindowAuditerDorsalCourant(const NkWindowConfig &config);
+	void NkWindowAuditCurrentBackend(const NkWindowConfig &config);
 
-	void NkWindowRefuserUneFois(NkWindowProp p, const char *plateforme, const char *raison);
+	void NkWindowRefuseOnce(NkWindowProp p, const char *platform, const char *reason);
 
 	// ── LE REFUS NOMME DES METHODES, a cote de celui des PROPRIETES ─────────
 	// Une propriete se declare a la construction ; une METHODE s'appelle a tout
@@ -133,11 +133,11 @@ namespace nkentseu {
 	// ⚠️ ET SEULEMENT SI ON A APPELE. Une application qui ne touche pas au
 	//    curseur ne doit voir aucun avertissement -- meme regle que les
 	//    proprietes : le journal ne parle que de ce qui a ete DEMANDE.
-	void NkWindowRefuserMethode(const char *methode, const char *plateforme, const char *raison);
+	void NkWindowRefuserMethode(const char *methode, const char *platform, const char *reason);
 
 	/// Remet les compteurs « déjà dit » à zéro. RÉSERVÉ AUX BANCS : une sonde qui
 	/// mesure plusieurs configurations dans un seul processus doit pouvoir
 	/// réentendre les refus de la deuxième.
-	void NkWindowAuditReinitialiser();
+	void NkWindowAuditReset();
 
 } // namespace nkentseu

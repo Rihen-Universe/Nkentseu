@@ -19,10 +19,10 @@
 // jamais : c'est la memoire de l'application qui le garantit (elle ne l'inscrit pas, ou
 // la desinscrit a la fermeture) ; ce service ne la rouvre pas lui-meme.
 //
-// TROIS CHOIX (NkSessionRouvrir) :
-//   AuRedemarrage : le systeme relance l'application ; un lancement ordinaire (double-clic)
+// TROIS CHOIX (NkSessionReopen) :
+//   NK_SessionReopen_OnRestart : le systeme relance l'application ; un lancement ordinaire (double-clic)
 //                   ne reprend rien ;
-//   AuDoubleClic  : aucune relance par le systeme ; un lancement ordinaire reprend ;
+//   NK_SessionReopen_OnDoubleClick  : aucune relance par le systeme ; un lancement ordinaire reprend ;
 //   Aucun         : ni l'un ni l'autre (l'application s'ouvre vide, ou sur le chemin demande).
 // Le choix est celui de l'application (son reglage) ; ce service l'applique cote systeme.
 //
@@ -30,53 +30,53 @@
 //   Windows : WM_QUERYENDSESSION / WM_ENDSESSION (NkWin32EventSystem.cpp) et
 //             RegisterApplicationRestart. N'ACTIVE AUCUN REGLAGE de Windows : si la personne
 //             a coupe « Redemarrer les applications » (Parametres > Comptes > Options de
-//             connexion), Windows ne relance rien -- `SystemeRelanceActive()` le dit.
+//             connexion), Windows ne relance rien -- `SystemRelaunchActive()` le dit.
 //   Autres  : repli qui compile : le rappel n'est jamais appele par le systeme, aucune relance
-//             n'est inscrite (`Activer` rend false pour AuRedemarrage), le reste fonctionne.
+//             n'est inscrite (`Activer` rend false pour NK_SessionReopen_OnRestart), le reste fonctionne.
 // =============================================================================
 
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
 
-	enum class NkSessionRouvrir : int32 {
-		AuRedemarrage = 0,
-		AuDoubleClic = 1,
-		Aucun = 2
+	enum class NkSessionReopen : int32 {
+		NK_SessionReopen_OnRestart = 0,
+		NK_SessionReopen_OnDoubleClick = 1,
+		NK_SessionReopen_None = 2
 	};
 
 	class NkSession {
 		public:
-			using Rappel = void (*)(void *utilisateur);
+			using Callback = void (*)(void *user);
 
 			/// L'argument que le systeme donne a l'application relancee.
-			static const char *ArgumentRelance();
+			static const char *ArgumentRelaunch();
 
-			/// Applique le choix cote systeme. AuRedemarrage inscrit la relance ; les deux autres la
+			/// Applique le choix cote systeme. NK_SessionReopen_OnRestart inscrit la relance ; les deux autres la
 			/// retirent. Rend vrai si le systeme a accepte (toujours vrai pour les deux autres).
-			static bool Activer(NkSessionRouvrir mode);
-			static NkSessionRouvrir Mode();
+			static bool Enable(NkSessionReopen mode);
+			static NkSessionReopen Mode();
 
 			/// Le rappel de la fin de session : appele une fois, de facon synchrone, quand le systeme
 			/// met fin a la session. Un seul rappel (le dernier remplace).
-			static void SurFinDeSession(Rappel rappel, void *utilisateur);
+			static void OnSessionEnd(Callback callback, void *user);
 
 			/// Vrai des que le systeme a mis fin a la session (le rappel a ete appele).
-			static bool FinDeSessionAnnoncee();
+			static bool SessionEndAnnounced();
 
 			/// Les arguments du lancement portent-ils `--reouvrir-session` ?
-			static bool LanceParLeSysteme(int argc, const char *const *argv);
+			static bool LaunchedBySystem(int argc, const char *const *argv);
 
 			/// Windows : le reglage « Redemarrer les applications » est-il active pour cette personne ?
 			/// (lecture seule du registre ; jamais modifie). Les autres systemes : faux.
 			/// @param connu mis a faux quand le systeme ne sait pas le dire.
-			static bool SystemeRelanceActive(bool *connu = nullptr);
+			static bool SystemRelaunchActive(bool *known = nullptr);
 
 			// ── Appeles par les dorsaux de plateforme (jamais par les applications) ──
 			/// Le systeme demande si la session peut finir. Rend vrai : NKWindow ne s'y oppose jamais.
-			static bool NotifierDemande();
+			static bool NotifyRequest();
 			/// Le systeme annonce la fin de session (`reelle` : elle aura bien lieu).
-			static void NotifierFin(bool reelle); // pas : le rappel de l application peut tout faire, et tirerait std::terminate (libstdc++)
+			static void NotifyEnd(bool real); // pas : le rappel de l application peut tout faire, et tirerait std::terminate (libstdc++)
 	};
 
 } // namespace nkentseu

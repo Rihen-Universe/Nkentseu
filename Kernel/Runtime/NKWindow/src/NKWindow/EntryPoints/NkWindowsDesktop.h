@@ -29,11 +29,11 @@ namespace nkentseu {
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
 	// (08/12/2026) LE COMPAGNON DES PLANTAGES : le meme exe lance avec `--nk-vigie` ne fait que veiller sur
-	// l'application qui l'a lance, avant console, memoire et fenetre (NkPlantage.h).
+	// l'application qui l'a lance, avant console, memoire et fenetre (NkCrash.h).
 	{
-		int nkCompagnonCode = 0;
-		if (nkentseu::NkPlantage::EstCompagnon(&nkCompagnonCode))
-			return nkCompagnonCode;
+		int nkCompanionCode = 0;
+		if (nkentseu::NkCrash::IsCompanion(&nkCompanionCode))
+			return nkCompanionCode;
 	}
 #if defined(_DEBUG) || defined(NKENTSEU_DEBUG_CONSOLE)
 	// ⚠️ NE PRENDRE UNE CONSOLE QUE SI L'APPELANT N'EN A PAS DONNE UNE.
@@ -90,7 +90,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	nkentseu::gState = &state;
 
 	int result = nkmain(state);
-	nkentseu::NkPlantage::FermetureEnCours(); // un plantage a partir d'ici donne un rapport, sans fenetre
+	nkentseu::NkCrash::ClosingInProgress(); // un plantage a partir d'ici donne un rapport, sans fenetre
 
 	nkentseu::gState = nullptr;
 	nkentseu::NkEntryRuntimeShutdown(true);

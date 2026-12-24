@@ -35,7 +35,7 @@ namespace nkentseu {
 		::SetPropW(hwnd, NkWin32ImePropWH(), NkWin32ImePack(width < 0 ? 0 : width, height < 0 ? 0 : height));
 		// Tout de suite, et pas seulement au prochain message IME : une liste de
 		// candidats DEJA ouverte doit suivre le curseur qui vient de bouger.
-		NkWin32ImeAppliquerZone(hwnd);
+		NkWin32ImeApplyZone(hwnd);
 	}
 
 	void NkWindow::SetImeInlineComposition(bool inlineComposition) {
@@ -55,7 +55,7 @@ namespace nkentseu {
 	}
 
 	bool NkWindow::GetImeInlineComposition() const {
-		return NkWin32ImeEstInline(mData.mHwnd);
+		return NkWin32ImeIsInline(mData.mHwnd);
 	}
 
 #else
