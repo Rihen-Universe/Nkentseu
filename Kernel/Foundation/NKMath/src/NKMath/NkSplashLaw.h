@@ -1,3 +1,10 @@
+/**
+ * @file NkSplashLaw.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Loi d'éclaboussure : des contacts publiés aux gouttes qui en naissent.
+ * @ingroup NKMath
+ */
+
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
@@ -63,18 +70,22 @@
 namespace nkentseu {
 	namespace math {
 
-		/// LES DEUX LOIS QUE RODOLF A DEMANDÉ DE LIVRER TOUTES LES DEUX, plus
-		/// l'échappatoire. Un `enum class` et pas un flottant : le flottant laissait
-		/// « la loi » sans nom, donc invisible dans un journal, dans une sérialisation
-		/// et dans une interface. Ici l'auteur écrit ce qu'il veut, pas un 2.
+		/**
+		 * @brief LES DEUX LOIS QUE RODOLF A DEMANDÉ DE LIVRER TOUTES LES DEUX, plus
+		 * l'échappatoire. Un `enum class` et pas un flottant : le flottant laissait
+		 * « la loi » sans nom, donc invisible dans un journal, dans une sérialisation
+		 * et dans une interface. Ici l'auteur écrit ce qu'il veut, pas un 2.
+		 */
 		enum class NkSplashLawKind : uint32 {
 			NK_SplashLawKind_Linear = 0u,	// q = 1 — DÉFAUT
 			NK_SplashLawKind_Energy = 1u,	// q = 2
 			NK_SplashLawKind_Power = 2u, // q = freeExponent
 		};
 
-		/// Paramètres de la loi de gouttes d'un impact : seuil de vitesse, vitesse de référence, gouttes par
-		/// référence, loi `law` et plafonds.
+		/**
+		 * @brief Paramètres de la loi de gouttes d'un impact : seuil de vitesse, vitesse de référence, gouttes par
+		 * référence, loi `law` et plafonds.
+		 */
 		struct NkSplashParams {
 				// Sous ce seuil d'impact, AUCUNE goutte (m/s). Le fluide au repos sur le
 				// fond touche en permanence : sans seuil, il pleuvrait des gouttes.
@@ -95,17 +106,24 @@ namespace nkentseu {
 				uint32 seed = 0x9E3779B9u;	 // graine du hachage (déterminisme)
 		};
 
-		/// Une goutte à créer. L'adaptateur du système d'effets la recopie dans un
-		/// NkParticleBirth ; rien ici ne connaît les particules.
+		/**
+		 * @brief Une goutte à créer. L'adaptateur du système d'effets la recopie dans un
+		 * NkParticleBirth ; rien ici ne connaît les particules.
+		 */
 		struct NkSplashDrop {
 				NkVec3f position = {0.f, 0.f, 0.f};
 				NkVec3f velocity = {0.f, 0.f, 0.f};
 				float32 life = 1.f;
 		};
 
-		/// Hachage 32 bits (Wang / « integer hash », variante xorshift-multiply) : deux
-		/// entiers dedans, une valeur bien répartie dehors, sans état ni allocation.
-		/// Il n'y a PAS d'aléa ici : le même événement rend toujours les mêmes gouttes.
+		/**
+		 * @brief Hachage 32 bits (Wang / « integer hash », variante xorshift-multiply) : deux
+		 * entiers dedans, une valeur bien répartie dehors, sans état ni allocation.
+		 * Il n'y a PAS d'aléa ici : le même événement rend toujours les mêmes gouttes.
+		 * @param a Premier entier à mélanger dans le hachage
+		 * @param b Second entier à mélanger dans le hachage
+		 * @return L'entier obtenu : hachage 32 bits (Wang / « integer hash », variante xorshift-multiply)
+		 */
 		NK_FORCE_INLINE uint32 NkSplashHash(uint32 a, uint32 b) noexcept {
 			uint32 x = a * 0x9E3779B1u ^ (b + 0x85EBCA6Bu + (a << 6) + (a >> 2));
 			x ^= x >> 16;
@@ -116,14 +134,23 @@ namespace nkentseu {
 			return x;
 		}
 
-		/// [0, 1)
+		/**
+		 * @brief [0, 1)
+		 * @param a Premier entier à mélanger dans le hachage
+		 * @param b Second entier à mélanger dans le hachage
+		 * @return Le hachage de `a` et `b`, ramené dans [0, 1)
+		 */
 		NK_FORCE_INLINE float32 NkSplashHash01(uint32 a, uint32 b) noexcept {
 			return (float32)(NkSplashHash(a, b) >> 8) * (1.f / 16777216.f);
 		}
 
-		/// LA SEULE PORTE qui traduit un choix de loi en exposant. Toute lecture de
-		/// `freeExponent` ailleurs serait une seconde source de vérité : il n'y en a
-		/// pas, et le témoin (b11) le vérifie par l'effet, pas par relecture.
+		/**
+		 * @brief LA SEULE PORTE qui traduit un choix de loi en exposant. Toute lecture de
+		 * `freeExponent` ailleurs serait une seconde source de vérité : il n'y en a
+		 * pas, et le témoin (b11) le vérifie par l'effet, pas par relecture.
+		 * @param p Paramètres de la loi d'éclaboussure
+		 * @return La valeur calculée : LA SEULE PORTE qui traduit un choix de loi en exposant
+		 */
 		NK_FORCE_INLINE float32 NkSplashExponent(const NkSplashParams &p) noexcept {
 			switch (p.law) {
 				case NkSplashLawKind::NK_SplashLawKind_Linear:
@@ -136,8 +163,12 @@ namespace nkentseu {
 			}
 		}
 
-		/// Le nom de la loi, pour un journal ou une interface. Sans lui, « la loi » ne
-		/// se lit nulle part et on la déduit d'un flottant — ce qu'on vient de retirer.
+		/**
+		 * @brief Le nom de la loi, pour un journal ou une interface. Sans lui, « la loi » ne
+		 * se lit nulle part et on la déduit d'un flottant — ce qu'on vient de retirer.
+		 * @param k Genre de loi d'éclaboussure
+		 * @return Le texte obtenu : le nom de la loi, pour un journal ou une interface
+		 */
 		NK_FORCE_INLINE const char *NkSplashLawName(NkSplashLawKind k) noexcept {
 			switch (k) {
 				case NkSplashLawKind::NK_SplashLawKind_Linear:
@@ -151,8 +182,13 @@ namespace nkentseu {
 			}
 		}
 
-		/// Le nombre RÉEL de gouttes que la loi demande (avant arrondi) : c'est CE
-		/// chiffre que le témoin de proportionnalité doit lire, pas un compte entier.
+		/**
+		 * @brief Le nombre RÉEL de gouttes que la loi demande (avant arrondi) : c'est CE
+		 * chiffre que le témoin de proportionnalité doit lire, pas un compte entier.
+		 * @param p Paramètres de la loi d'éclaboussure
+		 * @param normalSpeed Vitesse normale à la surface, en m/s
+		 * @return La valeur calculée : le nombre RÉEL de gouttes que la loi demande (avant arrondi)
+		 */
 		NK_FORCE_INLINE float32 NkSplashDropCountReal(const NkSplashParams &p, float32 normalSpeed) noexcept {
 			const float32 over = normalSpeed - p.speedThreshold;
 			if (over <= 0.f || p.speedRef <= 0.f)
@@ -175,7 +211,12 @@ namespace nkentseu {
 			return n > cap ? cap : n;
 		}
 
-		/// Le nombre ENTIER pour CET événement (arrondi stochastique déterministe).
+		/**
+		 * @brief Le nombre ENTIER pour CET événement (arrondi stochastique déterministe).
+		 * @param p Paramètres de la loi d'éclaboussure
+		 * @param e Événement de contact
+		 * @return L'entier obtenu : le nombre ENTIER pour CET événement (arrondi stochastique déterministe)
+		 */
 		NK_FORCE_INLINE uint32 NkSplashDropCount(const NkSplashParams &p, const NkContactEvent &e) noexcept {
 			const float32 n = NkSplashDropCountReal(p, e.normalSpeed);
 			if (n <= 0.f)
@@ -189,9 +230,16 @@ namespace nkentseu {
 			return k;
 		}
 
-		/// Écrit jusqu'à `maxOut` gouttes pour l'événement `e`. Rend le nombre écrit.
-		/// ⚠️ Si la loi en demande plus que `maxOut`, la différence est PERDUE : c'est
-		/// à l'appelant de la compter (NkSplashEmitter le fait).
+		/**
+		 * @brief Écrit jusqu'à `maxOut` gouttes pour l'événement `e`. Rend le nombre écrit.
+		 * ⚠️ Si la loi en demande plus que `maxOut`, la différence est PERDUE : c'est
+		 * à l'appelant de la compter (NkSplashEmitter le fait).
+		 * @param p Paramètres de la loi d'éclaboussure
+		 * @param e Événement de contact
+		 * @param out Reçoit le résultat
+		 * @param maxOut Nombre maximal de valeurs écrites
+		 * @return Nombre de gouttes écrites dans `out` (au plus `maxOut`)
+		 */
 		inline uint32 NkSplashEmit(const NkSplashParams &p, const NkContactEvent &e, NkSplashDrop *out,
 								   uint32 maxOut) noexcept {
 			const uint32 want = NkSplashDropCount(p, e);

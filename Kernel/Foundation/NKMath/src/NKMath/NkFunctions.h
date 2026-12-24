@@ -23,6 +23,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkFunctions.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Fonctions mathématiques scalaires : puissances, trigonométrie, arrondis, interpolation et manipulation de bits.
+ * @ingroup NKMath
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_MATH_NKFUNCTIONS_H
@@ -47,19 +54,9 @@
 // Undef des macros fonctionnelles qui entreraient en conflit avec nos fonctions.
 
 /**
- * @defgroup MathMacroCleanup Nettoyage des Macros Legacy
  * @brief Undef des macros NkMin/NkMax/NkClamp/NkAbs pour éviter les conflits
  * @ingroup MathUtilities
- * @internal
- *
- * NkMacros.h peut définir des macros fonctionnelles (NkMin(x,y), etc.)
- * qui entreraient en conflit avec nos fonctions NkMin<T>(x,y).
- * Ces undef garantissent que les appels résolvent vers nos fonctions.
- *
- * @note
- *   - Les macros sont undef uniquement dans ce scope de compilation
- *   - Le code legacy utilisant les macros doit inclure NkMacros.h après ce fichier
- *   - Préférer les fonctions templates pour type-safety et débogage amélioré
+ * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « symbole »)
  */
 /** @{ */
 
@@ -85,16 +82,8 @@
 
 /**
  * @brief Macro pour forcer l'inlining des fonctions mathématiques
- * @def NK_FORCE_INLINE
  * @ingroup MathUtilities
- * @note Alias vers NKENTSEU_FORCE_INLINE depuis NkPlatformInline.h
- *
- * @example
- * @code
- * NK_FORCE_INLINE float32 NkSquare(float32 x) noexcept {
- *     return x * x;  // Sera inliné même en mode debug si supporté
- * }
- * @endcode
+ * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « nkentseu »)
  */
 #ifndef NK_FORCE_INLINE
 #define NK_FORCE_INLINE NKENTSEU_FORCE_INLINE
@@ -116,29 +105,13 @@ namespace nkentseu {
 		// Constantes canoniques avec suffixes F/D pour float32/float64.
 
 		/**
-		 * @defgroup MathConstants Constantes Mathématiques et Physiques
 		 * @brief Constantes pré-calculées pour calculs numériques et physiques
 		 * @ingroup MathCore
 		 *
 		 * Ce namespace regroupe les constantes mathématiques fondamentales
 		 * avec une précision adaptée (float32 suffix F, float64 sans suffixe).
 		 *
-		 * @note
-		 *   - Toutes les constantes sont constexpr : évaluées à la compilation
-		 *   - Suffixes : kPiF (float32), kPi (float64) pour clarté
-		 *   - Précision : valeurs avec 20+ décimales pour minimiser l'erreur d'arrondi
-		 *
-		 * @example
-		 * @code
-		 * // Utilisation des constantes
-		 * float32 circumference = 2.0f * nkentseu::math::constants::kTauF * radius;
-		 * float64 energy = nkentseu::math::constants::kPlanck * frequency;
-		 *
-		 * // Comparaison avec epsilon adapté
-		 * if (nkentseu::math::NkFabs(a - b) < nkentseu::math::constants::kCompareAbsEpsilonF) {
-		 *     // a et b sont "égaux" en précision float32
-		 * }
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « π »)
 		 */
 		/** @{ */
 
@@ -273,23 +246,9 @@ namespace nkentseu {
 		// Aliases pour code legacy utilisant les anciens noms de constantes.
 
 		/**
-		 * @defgroup LegacyMathConstants Constantes Legacy pour Compatibilité
 		 * @brief Aliases vers constants::k* pour migration douce du code legacy
 		 * @ingroup MathCore
-		 * @deprecated Préférer nkentseu::math::constants::k* pour nouveau code
-		 *
-		 * Ces constantes sont fournies pour éviter de casser le code existant
-		 * qui utilise les noms legacy (NK_PI_F, PI, etc.). Elles seront
-		 * potentiellement supprimées dans une future version majeure.
-		 *
-		 * @example
-		 * @code
-		 * // Ancien code (encore supporté)
-		 * float area = NK_PI_F * radius * radius;
-		 *
-		 * // Nouveau code recommandé
-		 * float area = nkentseu::math::constants::kPiF * radius * radius;
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NK_PI_F »)
 		 */
 		/** @{ */
 
@@ -400,30 +359,13 @@ namespace nkentseu {
 		// Conversions degrés ↔ radians avec constantes pré-calculées.
 
 		/**
-		 * @defgroup AngleConversionHelpers Helpers de Conversion d'Angles
 		 * @brief Fonctions et constantes pour conversions degrés/radians
 		 * @ingroup MathUtilities
 		 *
 		 * Ces utilitaires facilitent les conversions entre degrés et radians,
 		 * opérations courantes en trigonométrie et graphisme.
 		 *
-		 * @note
-		 *   - DEG_TO_RAD_F/D : facteur de conversion degrés → radians
-		 *   - RAD_TO_DEG_F/D : facteur de conversion radians → degrés
-		 *   - Toutes les fonctions sont noexcept et NK_FORCE_INLINE
-		 *
-		 * @example
-		 * @code
-		 * // Conversion simple
-		 * float32 angleRad = nkentseu::math::NkRadiansFromDegrees(45.0f);
-		 * // angleRad == 0.785398... (π/4)
-		 *
-		 * // Conversion dans une expression trigonométrique
-		 * float32 elevationDeg = 30.0f;
-		 * float32 height = distance * nkentseu::math::NkSin(
-		 *     nkentseu::math::NkRadiansFromDegrees(elevationDeg)
-		 * );
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « radians »)
 		 */
 		/** @{ */
 
@@ -487,13 +429,19 @@ namespace nkentseu {
 		/**
 		 * @brief Alias legacy pour NkRadiansFromDegrees (float32)
 		 * @deprecated Préférer NkRadiansFromDegrees pour clarté sémantique
+		 * @param degrees Angle en degrés à convertir
+		 * @return La valeur calculée : alias legacy pour NkRadiansFromDegrees (float32)
 		 */
 		NK_FORCE_INLINE
 		float32 NkToRadians(float32 degrees) noexcept {
 			return NkRadiansFromDegrees(degrees);
 		}
 
-		/** @copydoc NkToRadians(float32) */
+		/**
+		 * @brief @copydoc NkToRadians(float32)
+		 * @param degrees Angle en degrés à convertir
+		 * @return La valeur calculée : alias legacy pour NkRadiansFromDegrees (float32)
+		 */
 		NK_FORCE_INLINE
 		float64 NkToRadians(float64 degrees) noexcept {
 			return NkRadiansFromDegrees(degrees);
@@ -502,13 +450,19 @@ namespace nkentseu {
 		/**
 		 * @brief Alias legacy pour NkDegreesFromRadians (float32)
 		 * @deprecated Préférer NkDegreesFromRadians pour clarté sémantique
+		 * @param radians Angle en radians à convertir
+		 * @return La valeur calculée : alias legacy pour NkDegreesFromRadians (float32)
 		 */
 		NK_FORCE_INLINE
 		float32 NkToDegrees(float32 radians) noexcept {
 			return NkDegreesFromRadians(radians);
 		}
 
-		/** @copydoc NkToDegrees(float32) */
+		/**
+		 * @brief @copydoc NkToDegrees(float32)
+		 * @param radians Angle en radians à convertir
+		 * @return La valeur calculée : alias legacy pour NkDegreesFromRadians (float32)
+		 */
 		NK_FORCE_INLINE
 		float64 NkToDegrees(float64 radians) noexcept {
 			return NkDegreesFromRadians(radians);
@@ -522,7 +476,6 @@ namespace nkentseu {
 		// Opérations fondamentales sur scalaires avec templates génériques.
 
 		/**
-		 * @defgroup BasicMathFunctions Fonctions Mathématiques de Base
 		 * @brief Opérations fondamentales : valeur absolue, min, max, clamp
 		 * @ingroup MathCore
 		 *
@@ -530,31 +483,13 @@ namespace nkentseu {
 		 * avec support template pour types génériques et surcharges pour
 		 * float32/float64 avec gestion correcte des signes.
 		 *
-		 * @note
-		 *   - NkAbs/NkFabs : distingués pour entiers (Abs) vs flottants (Fabs)
-		 *   - NkMin/NkMax : templates pour types comparables + surcharges initializer_list
-		 *   - NkClamp/NkSaturate : clamp générique et saturation [0,1] shortcut
-		 *
-		 * @example
-		 * @code
-		 * // Valeur absolue
-		 * int32 dist = nkentseu::math::NkAbs(position - target);
-		 * float32 magnitude = nkentseu::math::NkFabs(velocity);
-		 *
-		 * // Min/Max avec deux arguments
-		 * float32 clamped = nkentseu::math::NkMax(0.0f, nkentseu::math::NkMin(1.0f, value));
-		 *
-		 * // Min/Max avec liste d'arguments (C++11 initializer_list)
-		 * float32 minVal = nkentseu::math::NkMin({1.2f, -3.4f, 5.6f, -7.8f});  // -7.8f
-		 *
-		 * // Clamp générique
-		 * int32 index = nkentseu::math::NkClamp(userIndex, 0, arraySize - 1);
-		 *
-		 * // Saturation [0,1] pour facteurs de mélange
-		 * float32 t = nkentseu::math::NkSaturate(alpha);  // Équivalent à Clamp(alpha, 0, 1)
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkAbs »)
 		 */
-		/** @{ */
+		/**
+		 * @brief Valeur absolue de `t` (version générique).
+		 * @param t Valeur dont on prend la valeur absolue
+		 * @return Valeur absolue de `t`
+		 */
 
 		template <typename T> T NkAbs(const T &t) {
 			return t < (T)0 ? -t : t;
@@ -633,14 +568,7 @@ namespace nkentseu {
 		 * @tparam T Type comparable
 		 * @param list Liste d'initialisation de valeurs
 		 * @return Minimum de la liste, ou T{} si liste vide
-		 * @note
-		 *   - Complexité O(n) avec n = list.size()
-		 *   - Retourne T{} (valeur par défaut) si liste vide : comportement défini
-		 *
-		 * @example
-		 * @code
-		 * float32 minVal = nkentseu::math::NkMin({3.14f, 1.41f, 2.71f, 0.57f});  // 0.57f
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkMin »)
 		 */
 		template <typename T> NK_FORCE_INLINE T NkMin(std::initializer_list<T> list) noexcept {
 			if (list.size() == 0) {
@@ -683,18 +611,7 @@ namespace nkentseu {
 		 * @param lo Borne inférieure inclusive
 		 * @param hi Borne supérieure inclusive
 		 * @return lo si v < lo, hi si v > hi, v sinon
-		 * @note
-		 *   - Ne vérifie pas que lo <= hi : comportement indéfini si lo > hi
-		 *   - Préférer NkSaturate pour clamping [0,1] courant en graphisme
-		 *
-		 * @example
-		 * @code
-		 * // Clamp d'index de tableau
-		 * int32 safeIndex = nkentseu::math::NkClamp(userIndex, 0, arraySize - 1);
-		 *
-		 * // Clamp de paramètre de lerp
-		 * float32 t = nkentseu::math::NkClamp(interpolationFactor, 0.0f, 1.0f);
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkClamp »)
 		 */
 		template <typename T> NK_FORCE_INLINE T NkClamp(T v, T lo, T hi) noexcept {
 			return v < lo ? lo : (v > hi ? hi : v);
@@ -705,18 +622,7 @@ namespace nkentseu {
 		 * @tparam T Type numérique (doit supporter NkClamp)
 		 * @param v Valeur à saturer
 		 * @return 0 si v < 0, 1 si v > 1, v sinon
-		 * @note
-		 *   - Shortcut courant en graphisme pour facteurs de mélange, UV coords, etc.
-		 *   - Équivalent à NkClamp(v, static_cast<T>(0), static_cast<T>(1))
-		 *
-		 * @example
-		 * @code
-		 * // Saturation d'alpha pour blending
-		 * float32 alpha = nkentseu::math::NkSaturate(rawAlpha);
-		 *
-		 * // Saturation de coordonnées de texture
-		 * vec2 uv = nkentseu::math::NkSaturate(unclampedUV);
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkSaturate »)
 		 */
 		template <typename T> NK_FORCE_INLINE T NkSaturate(T v) noexcept {
 			return NkClamp<T>(v, static_cast<T>(0), static_cast<T>(1));
@@ -730,7 +636,6 @@ namespace nkentseu {
 		// Comparaisons robustes de flottants avec epsilon absolu/relatif.
 
 		/**
-		 * @defgroup FloatComparisonFunctions Comparaisons Flottantes Robustes
 		 * @brief Fonctions pour comparer des flottants avec tolérance d'erreur
 		 * @ingroup MathUtilities
 		 *
@@ -738,34 +643,7 @@ namespace nkentseu {
 		 * à cause des erreurs d'arrondi. Ces fonctions utilisent des epsilon
 		 * absolus et relatifs pour des comparaisons "presque égales".
 		 *
-		 * @note
-		 *   - NkIsNearlyZero : teste si |value| <= absEpsilon
-		 *   - NkNearlyEqual : teste |a-b| <= max(absEpsilon, relEpsilon * max(|a|,|b|))
-		 *   - Epsilon par défaut : constants::kCompareAbsEpsilon* et kCompareRelEpsilon*
-		 *
-		 * @warning
-		 *   - Ne pas utiliser pour comparer avec zéro exact : préférer NkIsNearlyZero
-		 *   - Les epsilon doivent être adaptés à l'échelle des valeurs comparées
-		 *
-		 * @example
-		 * @code
-		 * // Test de quasi-nullité
-		 * if (nkentseu::math::NkIsNearlyZero(velocity)) {
-		 *     // Objet considéré comme immobile
-		 *     StopPhysicsSimulation();
-		 * }
-		 *
-		 * // Comparaison avec tolérance adaptative
-		 * if (nkentseu::math::NkNearlyEqual(positionA, positionB)) {
-		 *     // Positions considérées comme identiques
-		 *     MergeEntities();
-		 * }
-		 *
-		 * // Comparaison avec epsilon personnalisé pour haute précision
-		 * if (nkentseu::math::NkNearlyEqual(a, b, 1e-10f, 1e-8f)) {
-		 *     // Comparaison plus stricte que le défaut
-		 * }
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « tolérance »)
 		 */
 		/** @{ */
 
@@ -801,10 +679,7 @@ namespace nkentseu {
 		 * @param absEpsilon Seuil absolu de tolérance (défaut: kCompareAbsEpsilonF)
 		 * @param relEpsilon Seuil relatif de tolérance (défaut: kCompareRelEpsilonF)
 		 * @return true si a et b sont "presque égaux"
-		 * @note
-		 *   - Algorithme : |a-b| <= max(absEpsilon, relEpsilon * max(|a|,|b|))
-		 *   - Gère correctement les cas où a ou b sont proches de zéro
-		 *   - Plus robuste que la simple comparaison |a-b| <= epsilon
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkNearlyEqual »)
 		 */
 		NK_FORCE_INLINE
 		nk_bool NkNearlyEqual(float32 a, float32 b, float32 absEpsilon = constants::kCompareAbsEpsilonF,
@@ -844,36 +719,13 @@ namespace nkentseu {
 		// Déclarations des fonctions d'arrondi avec macro NKENTSEU_MATH_API.
 
 		/**
-		 * @defgroup RoundingFunctions Fonctions d'Arrondi
 		 * @brief Arrondi vers le bas, haut, vers zéro, ou au plus proche
 		 * @ingroup MathCore
 		 *
 		 * Ces fonctions implémentent les opérations d'arrondi standards
 		 * avec comportement défini pour tous les cas (y compris NaN, Inf).
 		 *
-		 * @note
-		 *   - Implémentations dans NkFunctions.cpp avec export NKENTSEU_MATH_API
-		 *   - Comportement conforme à IEEE 754 quand possible
-		 *   - Retourne la valeur inchangée si déjà entière ou non-finie
-		 *
-		 * @example
-		 * @code
-		 * // Arrondi vers le bas (floor)
-		 * float32 f1 = nkentseu::math::NkFloor(3.7f);   // 3.0f
-		 * float32 f2 = nkentseu::math::NkFloor(-3.7f);  // -4.0f
-		 *
-		 * // Arrondi vers le haut (ceil)
-		 * float32 c1 = nkentseu::math::NkCeil(3.2f);    // 4.0f
-		 * float32 c2 = nkentseu::math::NkCeil(-3.2f);   // -3.0f
-		 *
-		 * // Arrondi vers zéro (trunc)
-		 * float32 t1 = nkentseu::math::NkTrunc(3.9f);   // 3.0f
-		 * float32 t2 = nkentseu::math::NkTrunc(-3.9f);  // -3.0f
-		 *
-		 * // Arrondi au plus proche (round, half-away-from-zero)
-		 * float32 r1 = nkentseu::math::NkRound(3.5f);   // 4.0f
-		 * float32 r2 = nkentseu::math::NkRound(-3.5f);  // -4.0f
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « inférieur »)
 		 */
 		/** @{ */
 
@@ -884,7 +736,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkFloor(float32 x) noexcept;
 
-		/** @copydoc NkFloor(float32) */
+		/**
+		 * @brief @copydoc NkFloor(float32)
+		 * @param x Argument réel de la fonction
+		 * @return Plus grand entier <= x
+		 */
 		NKENTSEU_MATH_API float64 NkFloor(float64 x) noexcept;
 
 		/**
@@ -894,7 +750,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkCeil(float32 x) noexcept;
 
-		/** @copydoc NkCeil(float32) */
+		/**
+		 * @brief @copydoc NkCeil(float32)
+		 * @param x Argument réel de la fonction
+		 * @return Plus petit entier >= x
+		 */
 		NKENTSEU_MATH_API float64 NkCeil(float64 x) noexcept;
 
 		/**
@@ -904,7 +764,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkTrunc(float32 x) noexcept;
 
-		/** @copydoc NkTrunc(float32) */
+		/**
+		 * @brief @copydoc NkTrunc(float32)
+		 * @param x Argument réel de la fonction
+		 * @return Partie entière de x avec signe préservé
+		 */
 		NKENTSEU_MATH_API float64 NkTrunc(float64 x) noexcept;
 
 		/**
@@ -914,7 +778,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkRound(float32 x) noexcept;
 
-		/** @copydoc NkRound(float32) */
+		/**
+		 * @brief @copydoc NkRound(float32)
+		 * @param x Argument réel de la fonction
+		 * @return Entier le plus proche de x (.5 arrondi vers l'infini en valeur absolue)
+		 */
 		NKENTSEU_MATH_API float64 NkRound(float64 x) noexcept;
 
 		/** @} */ // End of RoundingFunctions
@@ -925,39 +793,13 @@ namespace nkentseu {
 		// Fonctions de puissance, racines et logarithmes avec export.
 
 		/**
-		 * @defgroup PowerLogFunctions Fonctions de Puissance et Logarithmes
 		 * @brief Racines, exponentielles, logarithmes et puissances
 		 * @ingroup MathCore
 		 *
 		 * Ces fonctions couvrent les opérations mathématiques avancées
 		 * couramment utilisées en calcul numérique, physique et graphisme.
 		 *
-		 * @note
-		 *   - NkSqrt/NkRsqrt : racine carrée et inverse (optimisable via hardware)
-		 *   - NkExp/NkLog : exponentielle et logarithme naturel
-		 *   - NkLog10/NkLog2 : wrappers optimisés via NkLog et constantes
-		 *   - NkPow/NkPowInt : puissance réelle et puissance entière (plus rapide)
-		 *
-		 * @warning
-		 *   - NkSqrt/NkLog : comportement indéfini pour arguments négatifs
-		 *   - NkRsqrt : retourne Inf pour x=0, NaN pour x<0
-		 *   - Vérifier les préconditions avant appel pour éviter NaN/Inf
-		 *
-		 * @example
-		 * @code
-		 * // Distance euclidienne avec sqrt
-		 * float32 distance = nkentseu::math::NkSqrt(dx*dx + dy*dy + dz*dz);
-		 *
-		 * // Normalisation rapide avec rsqrt (1/sqrt(x))
-		 * float32 invLen = nkentseu::math::NkRsqrt(dotProduct);
-		 * vec3 normalized = velocity * invLen;
-		 *
-		 * // Calcul d'échelle exponentielle
-		 * float32 decay = nkentseu::math::NkExp(-time * decayRate);
-		 *
-		 * // Puissance entière optimisée (exponentiation par carrés)
-		 * float32 squared = nkentseu::math::NkPowInt(value, 2);  // Plus rapide que Pow(value, 2.0f)
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « carrée »)
 		 */
 		/** @{ */
 
@@ -968,7 +810,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkSqrt(float32 x) noexcept;
 
-		/** @copydoc NkSqrt(float32) */
+		/**
+		 * @brief @copydoc NkSqrt(float32)
+		 * @param x Argument réel de la fonction
+		 * @return √x
+		 */
 		NKENTSEU_MATH_API float64 NkSqrt(float64 x) noexcept;
 
 		/**
@@ -981,7 +827,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkRsqrt(float32 x) noexcept;
 
-		/** @copydoc NkRsqrt(float32) */
+		/**
+		 * @brief @copydoc NkRsqrt(float32)
+		 * @param x Argument réel de la fonction
+		 * @return 1/√x
+		 */
 		NKENTSEU_MATH_API float64 NkRsqrt(float64 x) noexcept;
 
 		/**
@@ -991,7 +841,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkCbrt(float32 x) noexcept;
 
-		/** @copydoc NkCbrt(float32) */
+		/**
+		 * @brief @copydoc NkCbrt(float32)
+		 * @param x Argument réel de la fonction
+		 * @return ∛x (supporte x négatif)
+		 */
 		NKENTSEU_MATH_API float64 NkCbrt(float64 x) noexcept;
 
 		/**
@@ -1001,7 +855,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkExp(float32 x) noexcept;
 
-		/** @copydoc NkExp(float32) */
+		/**
+		 * @brief @copydoc NkExp(float32)
+		 * @param x Argument réel de la fonction
+		 * @return e^x
+		 */
 		NKENTSEU_MATH_API float64 NkExp(float64 x) noexcept;
 
 		/**
@@ -1011,7 +869,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkLog(float32 x) noexcept;
 
-		/** @copydoc NkLog(float32) */
+		/**
+		 * @brief @copydoc NkLog(float32)
+		 * @param x Argument réel de la fonction
+		 * @return ln(x)
+		 */
 		NKENTSEU_MATH_API float64 NkLog(float64 x) noexcept;
 
 		/**
@@ -1025,7 +887,11 @@ namespace nkentseu {
 			return NkLog(x) / NK_LN10_F;
 		}
 
-		/** @copydoc NkLog10(float32) */
+		/**
+		 * @brief @copydoc NkLog10(float32)
+		 * @param x Argument réel de la fonction
+		 * @return log₁₀(x) = ln(x) / ln(10)
+		 */
 		NK_FORCE_INLINE
 		float64 NkLog10(float64 x) noexcept {
 			return NkLog(x) / NK_LN10_D;
@@ -1042,7 +908,11 @@ namespace nkentseu {
 			return NkLog(x) / NK_LN2_F;
 		}
 
-		/** @copydoc NkLog2(float32) */
+		/**
+		 * @brief @copydoc NkLog2(float32)
+		 * @param x Argument réel de la fonction
+		 * @return log₂(x) = ln(x) / ln(2)
+		 */
 		NK_FORCE_INLINE
 		float64 NkLog2(float64 x) noexcept {
 			return NkLog(x) / NK_LN2_D;
@@ -1051,7 +921,7 @@ namespace nkentseu {
 		/**
 		 * @brief Puissance réelle (x^y)
 		 * @param x Base
-		 * @param y Exposant réel
+		 * @param y Exposant
 		 * @return x^y = exp(y * ln(x))
 		 * @note
 		 *   - Plus lent que NkPowInt pour exposants entiers
@@ -1059,7 +929,12 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkPow(float32 x, float32 y) noexcept;
 
-		/** @copydoc NkPow(float32,float32) */
+		/**
+		 * @brief @copydoc NkPow(float32,float32)
+		 * @param x Base
+		 * @param y Exposant
+		 * @return x^y = exp(y * ln(x))
+		 */
 		NKENTSEU_MATH_API float64 NkPow(float64 x, float64 y) noexcept;
 
 		/**
@@ -1067,22 +942,16 @@ namespace nkentseu {
 		 * @param x Base
 		 * @param n Exposant entier (peut être négatif)
 		 * @return x^n via exponentiation par carrés (O(log n))
-		 * @note
-		 *   - Plus rapide que NkPow(x, static_cast<float>(n)) pour n entier
-		 *   - Gère n négatif : retourne 1 / PowInt(x, -n)
-		 *   - Cas n=0 : retourne 1 même si x=0 (convention mathématique)
-		 *
-		 * @example
-		 * @code
-		 * // Calcul de polynômes ou séries
-		 * float32 x2 = nkentseu::math::NkPowInt(x, 2);   // x²
-		 * float32 x3 = nkentseu::math::NkPowInt(x, 3);   // x³
-		 * float32 invX = nkentseu::math::NkPowInt(x, -1); // 1/x
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkPowInt »)
 		 */
 		NKENTSEU_MATH_API float32 NkPowInt(float32 x, int32 n) noexcept;
 
-		/** @copydoc NkPowInt(float32,int32) */
+		/**
+		 * @brief @copydoc NkPowInt(float32,int32)
+		 * @param x Base
+		 * @param n Exposant entier (peut être négatif)
+		 * @return x^n via exponentiation par carrés (O(log n))
+		 */
 		NKENTSEU_MATH_API float64 NkPowInt(float64 x, int32 n) noexcept;
 
 		/** @} */ // End of PowerLogFunctions
@@ -1093,7 +962,6 @@ namespace nkentseu {
 		// Sinus, cosinus, tangente et leurs inverses avec export.
 
 		/**
-		 * @defgroup TrigFunctions Fonctions Trigonométriques
 		 * @brief Sinus, cosinus, tangente, arcus et fonctions associées
 		 * @ingroup MathCore
 		 *
@@ -1101,26 +969,7 @@ namespace nkentseu {
 		 * Toutes les fonctions gèrent correctement les valeurs hors [-π,π]
 		 * via réduction d'argument interne.
 		 *
-		 * @note
-		 *   - Arguments en radians : utiliser NkRadiansFromDegrees si nécessaire
-		 *   - NkTan : implémenté via Sin/Cos avec protection division par zéro
-		 *   - Fonctions arcus : retour dans [-π/2,π/2] pour Asin/Atan, [0,π] pour Acos
-		 *
-		 * @example
-		 * @code
-		 * // Calcul de position circulaire
-		 * float32 angle = nkentseu::math::NkRadiansFromDegrees(45.0f);
-		 * float32 x = radius * nkentseu::math::NkCos(angle);
-		 * float32 y = radius * nkentseu::math::NkSin(angle);
-		 *
-		 * // Calcul d'angle depuis vecteur (Atan2 gère tous les quadrants)
-		 * float32 angle = nkentseu::math::NkAtan2(dy, dx);
-		 * float32 angleDeg = nkentseu::math::NkDegreesFromRadians(angle);
-		 *
-		 * // Protection contre division par zéro dans Tan
-		 * float32 tanVal = nkentseu::math::NkTan(nkentseu::math::constants::kHalfPiF);
-		 * // tanVal == 0.0f (protection, pas Inf)
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « Sinus »)
 		 */
 		/** @{ */
 
@@ -1131,7 +980,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkSin(float32 x) noexcept;
 
-		/** @copydoc NkSin(float32) */
+		/**
+		 * @brief @copydoc NkSin(float32)
+		 * @param x Argument réel de la fonction
+		 * @return sin(x) ∈ [-1, 1]
+		 */
 		NKENTSEU_MATH_API float64 NkSin(float64 x) noexcept;
 
 		/**
@@ -1141,7 +994,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkCos(float32 x) noexcept;
 
-		/** @copydoc NkCos(float32) */
+		/**
+		 * @brief @copydoc NkCos(float32)
+		 * @param x Argument réel de la fonction
+		 * @return cos(x) ∈ [-1, 1]
+		 */
 		NKENTSEU_MATH_API float64 NkCos(float64 x) noexcept;
 
 		/**
@@ -1158,7 +1015,11 @@ namespace nkentseu {
 			return c != 0.0f ? NkSin(x) / c : 0.0f;
 		}
 
-		/** @copydoc NkTan(float32) */
+		/**
+		 * @brief @copydoc NkTan(float32)
+		 * @param x Argument réel de la fonction
+		 * @return tan(x) = sin(x)/cos(x), ou 0 si cos(x) == 0
+		 */
 		NK_FORCE_INLINE
 		float64 NkTan(float64 x) noexcept {
 			const float64 c = NkCos(x);
@@ -1172,7 +1033,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkAtan(float32 x) noexcept;
 
-		/** @copydoc NkAtan(float32) */
+		/**
+		 * @brief @copydoc NkAtan(float32)
+		 * @param x Argument réel de la fonction
+		 * @return atan(x) ∈ [-π/2, π/2]
+		 */
 		NKENTSEU_MATH_API float64 NkAtan(float64 x) noexcept;
 
 		/**
@@ -1186,28 +1051,41 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkAtan2(float32 y, float32 x) noexcept;
 
-		/** @copydoc NkAtan2(float32,float32) */
+		/**
+		 * @brief @copydoc NkAtan2(float32,float32)
+		 * @param y Composante Y
+		 * @param x Argument réel de la fonction
+		 * @return atan2(y,x) ∈ [-π, π] (angle du vecteur (x,y))
+		 */
 		NKENTSEU_MATH_API float64 NkAtan2(float64 y, float64 x) noexcept;
 
 		/**
 		 * @brief Arc sinus (retour en radians)
-		 * @param a Valeur d'entrée (doit être ∈ [-1, 1])
+		 * @param a Valeur dont on prend l'arc (doit être dans [-1, 1])
 		 * @return asin(a) ∈ [-π/2, π/2]
 		 * @note Comportement indéfini si |a| > 1 : clamer l'input si nécessaire
 		 */
 		NKENTSEU_MATH_API float32 NkAsin(float32 a) noexcept;
 
-		/** @copydoc NkAsin(float32) */
+		/**
+		 * @brief @copydoc NkAsin(float32)
+		 * @param a Valeur dont on prend l'arc (doit être dans [-1, 1])
+		 * @return asin(a) ∈ [-π/2, π/2]
+		 */
 		NKENTSEU_MATH_API float64 NkAsin(float64 a) noexcept;
 
 		/**
 		 * @brief Arc cosinus (retour en radians)
-		 * @param a Valeur d'entrée (doit être ∈ [-1, 1])
+		 * @param a Valeur dont on prend l'arc (doit être dans [-1, 1])
 		 * @return acos(a) ∈ [0, π]
 		 */
 		NKENTSEU_MATH_API float32 NkAcos(float32 a) noexcept;
 
-		/** @copydoc NkAcos(float32) */
+		/**
+		 * @brief @copydoc NkAcos(float32)
+		 * @param a Valeur dont on prend l'arc (doit être dans [-1, 1])
+		 * @return acos(a) ∈ [0, π]
+		 */
 		NKENTSEU_MATH_API float64 NkAcos(float64 a) noexcept;
 
 		/** @} */ // End of TrigFunctions
@@ -1218,25 +1096,13 @@ namespace nkentseu {
 		// Sinus, cosinus, tangente hyperboliques avec export.
 
 		/**
-		 * @defgroup HyperbolicFunctions Fonctions Hyperboliques
 		 * @brief Sinh, Cosh, Tanh et leurs inverses (si besoin futur)
 		 * @ingroup MathCore
 		 *
 		 * Fonctions hyperboliques utiles en physique relativiste,
 		 * interpolation avancée, et réseaux de neurones (tanh activation).
 		 *
-		 * @note
-		 *   - Définitions : sinh(x)=(e^x-e^-x)/2, cosh(x)=(e^x+e^-x)/2, tanh=sinh/cosh
-		 *   - Tanh borné [-1,1] : utile comme fonction d'activation ou saturation douce
-		 *
-		 * @example
-		 * @code
-		 * // Fonction d'activation tanh pour réseau de neurones
-		 * float32 activation = nkentseu::math::NkTanh(neuronInput);
-		 *
-		 * // Interpolation avec courbure hyperbolique
-		 * float32 eased = nkentseu::math::NkTanh(t * 3.0f) * 0.5f + 0.5f;
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « sinh »)
 		 */
 		/** @{ */
 
@@ -1247,7 +1113,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkSinh(float32 x) noexcept;
 
-		/** @copydoc NkSinh(float32) */
+		/**
+		 * @brief @copydoc NkSinh(float32)
+		 * @param x Argument réel de la fonction
+		 * @return sinh(x) = (e^x - e^-x) / 2
+		 */
 		NKENTSEU_MATH_API float64 NkSinh(float64 x) noexcept;
 
 		/**
@@ -1257,7 +1127,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkCosh(float32 x) noexcept;
 
-		/** @copydoc NkCosh(float32) */
+		/**
+		 * @brief @copydoc NkCosh(float32)
+		 * @param x Argument réel de la fonction
+		 * @return cosh(x) = (e^x + e^-x) / 2 (toujours >= 1)
+		 */
 		NKENTSEU_MATH_API float64 NkCosh(float64 x) noexcept;
 
 		/**
@@ -1270,7 +1144,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkTanh(float32 x) noexcept;
 
-		/** @copydoc NkTanh(float32) */
+		/**
+		 * @brief @copydoc NkTanh(float32)
+		 * @param x Argument réel de la fonction
+		 * @return tanh(x) = sinh(x)/cosh(x) ∈ [-1, 1]
+		 */
 		NKENTSEU_MATH_API float64 NkTanh(float64 x) noexcept;
 
 		/** @} */ // End of HyperbolicFunctions
@@ -1281,7 +1159,6 @@ namespace nkentseu {
 		// Opérations bas-niveau sur la représentation des flottants avec export.
 
 		/**
-		 * @defgroup FloatUtilityFunctions Utilitaires Flottants Bas-Niveau
 		 * @brief Opérations sur la représentation IEEE 754 des flottants
 		 * @ingroup MathUtilities
 		 *
@@ -1289,28 +1166,7 @@ namespace nkentseu {
 		 * de bas niveau : reste flottant, test de finitude, décomposition
 		 * mantisse/exposant, extraction partie entière/fractionnaire.
 		 *
-		 * @note
-		 *   - NkIsFinite : test bitwise pour NaN/Inf sans dépendance <cmath>
-		 *   - NkFrexp/NkLdexp : décomposition/recomposition mantisse×2^exp
-		 *   - NkModf : séparation partie entière/fractionnaire avec pointeur output
-		 *
-		 * @example
-		 * @code
-		 * // Vérification de validité avant calcul
-		 * if (!nkentseu::math::NkIsFinite(inputValue)) {
-		 *     NK_FOUNDATION_LOG_WARNING("Invalid float input");
-		 *     return defaultValue;
-		 * }
-		 *
-		 * // Décomposition pour affichage scientifique
-		 * int32 exponent;
-		 * float32 mantissa = nkentseu::math::NkFrexp(largeValue, &exponent);
-		 * printf("%.6f × 2^%d\n", mantissa, exponent);
-		 *
-		 * // Extraction partie entière pour indexing
-		 * float32 fractional;
-		 * int32 index = static_cast<int32>(nkentseu::math::NkModf(position, &fractional));
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « flottante »)
 		 */
 		/** @{ */
 
@@ -1325,17 +1181,19 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkFmod(float32 x, float32 y) noexcept;
 
-		/** @copydoc NkFmod(float32,float32) */
+		/**
+		 * @brief @copydoc NkFmod(float32,float32)
+		 * @param x Argument réel de la fonction
+		 * @param y Composante Y
+		 * @return Reste de même signe que x, |result| < |y|
+		 */
 		NKENTSEU_MATH_API float64 NkFmod(float64 x, float64 y) noexcept;
 
 		/**
 		 * @brief Teste si un float32 est fini (ni NaN, ni Inf)
 		 * @param x Valeur à tester
 		 * @return true si x est un nombre fini normal/dénormé, false sinon
-		 * @note
-		 *   - Implémentation bitwise : vérifie que l'exposant != 0xFF
-		 *   - Plus rapide que std::isfinite sur certaines plateformes
-		 *   - Retourne false pour ±0.0 ? Non : ±0.0 est fini (exposant=0, mantisse=0)
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkIsFinite »)
 		 */
 		NK_FORCE_INLINE
 		nk_bool NkIsFinite(float32 x) noexcept {
@@ -1375,7 +1233,12 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkFrexp(float32 x, int32 *exp) noexcept;
 
-		/** @copydoc NkFrexp(float32,int32*) */
+		/**
+		 * @brief @copydoc NkFrexp(float32,int32*)
+		 * @param x Argument réel de la fonction
+		 * @param exp Reçoit l'exposant de la puissance de 2
+		 * @return Mantisse de `x`, avec `exp` pour l'exposant (x = mantisse * 2^exp)
+		 */
 		NKENTSEU_MATH_API float64 NkFrexp(float64 x, int32 *exp) noexcept;
 
 		/**
@@ -1389,7 +1252,12 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkLdexp(float32 x, int32 exp) noexcept;
 
-		/** @copydoc NkLdexp(float32,int32) */
+		/**
+		 * @brief @copydoc NkLdexp(float32,int32)
+		 * @param x Argument réel de la fonction
+		 * @param exp Exposant de la puissance de 2
+		 * @return x × 2^exp
+		 */
 		NKENTSEU_MATH_API float64 NkLdexp(float64 x, int32 exp) noexcept;
 
 		/**
@@ -1403,16 +1271,18 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkModf(float32 x, float32 *iptr) noexcept;
 
-		/** @copydoc NkModf(float32,float32*) */
+		/**
+		 * @brief @copydoc NkModf(float32,float32*)
+		 * @param x Argument réel de la fonction
+		 * @param iptr Reçoit la partie entière de `x`
+		 * @return Partie fractionnaire de `x` ; la partie entière est écrite dans `iptr`
+		 */
 		NKENTSEU_MATH_API float64 NkModf(float64 x, float64 *iptr) noexcept;
 
 		/**
 		 * @brief Structure de résultat pour division entière 64-bit avec reste
-		 * @struct Ldiv
 		 * @ingroup MathTypes
-		 * @note
-		 *   - quot : quotient de la division euclidienne
-		 *   - rem : reste (même signe que numerator, |rem| < |denominator|)
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « Dénominateur »)
 		 */
 		struct Ldiv {
 				int64 quot; ///< Quotient
@@ -1453,35 +1323,13 @@ namespace nkentseu {
 		// PGCD, PPCM, test puissance de 2, comptage de bits, etc. avec export.
 
 		/**
-		 * @defgroup IntegerBitUtilities Utilitaires Entiers et Manipulation de Bits
 		 * @brief PGCD, PPCM, puissances de 2, comptage de bits (popcount, clz, ctz)
 		 * @ingroup MathUtilities
 		 *
 		 * Ces fonctions fournissent des opérations courantes sur entiers
 		 * et bits, avec optimisations hardware quand disponibles.
 		 *
-		 * @note
-		 *   - NkGcd/NkLcm : algorithmes d'Euclide et relation lcm(a,b)=a*b/gcd(a,b)
-		 *   - NkIsPowerOf2 : test bitwise x && !(x&(x-1))
-		 *   - NkNextPowerOf2 : arrondi à la puissance de 2 supérieure
-		 *   - NkClz/NkCtz/NkPopcount : wrappers vers NkBits ou intrinsics compiler
-		 *
-		 * @example
-		 * @code
-		 * // Simplification de fraction
-		 * uint64 g = nkentseu::math::NkGcd(numerator, denominator);
-		 * numerator /= g;
-		 * denominator /= g;
-		 *
-		 * // Alignement à puissance de 2 pour allocation
-		 * uint64 alignedSize = nkentseu::math::NkNextPowerOf2(requestedSize);
-		 *
-		 * // Comptage de bits actifs pour heuristique
-		 * uint32 activeFlags = nkentseu::math::NkPopcount(featureMask);
-		 *
-		 * // Position du bit de poids fort pour normalisation
-		 * uint32 msbPos = 31 - nkentseu::math::NkClz(value);  // Pour uint32
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « Diviseur »)
 		 */
 		/** @{ */
 
@@ -1514,17 +1362,7 @@ namespace nkentseu {
 		 * @brief Teste si un entier est une puissance de 2 exacte
 		 * @param x Valeur à tester (>= 0)
 		 * @return true si x > 0 et x a exactement un bit à 1
-		 * @note
-		 *   - Test bitwise classique : x && !(x & (x-1))
-		 *   - O(1) : une seule opération AND et comparaison
-		 *
-		 * @example
-		 * @code
-		 * // Validation de taille de texture (doit être puissance de 2)
-		 * if (!nkentseu::math::NkIsPowerOf2(textureWidth)) {
-		 *     NK_FOUNDATION_LOG_WARNING("Texture width must be power of 2");
-		 * }
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkIsPowerOf2 »)
 		 */
 		NK_FORCE_INLINE
 		nk_bool NkIsPowerOf2(uint64 x) noexcept {
@@ -1535,22 +1373,13 @@ namespace nkentseu {
 		 * @brief Arrondit à la prochaine puissance de 2 supérieure ou égale
 		 * @param x Valeur d'entrée (>= 0)
 		 * @return Plus petite puissance de 2 >= x, ou 0 si x=0
-		 * @note
-		 *   - Algorithme bit-twiddling : propagation du bit de poids fort
-		 *   - Utile pour alignement mémoire, tailles de texture, hash tables, etc.
-		 *
-		 * @example
-		 * @code
-		 * // Allocation alignée pour performance cache
-		 * uint64 bufferSize = nkentseu::math::NkNextPowerOf2(requestedBytes);
-		 * void* buffer = NkAllocateAligned(bufferSize, bufferSize);
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkNextPowerOf2 »)
 		 */
 		NKENTSEU_MATH_API uint64 NkNextPowerOf2(uint64 x) noexcept;
 
 		/**
 		 * @brief Compte les zéros en tête (Count Leading Zeros) pour uint32
-		 * @param x Valeur d'entrée
+		 * @param x Entier non signé à examiner
 		 * @return Nombre de zéros avant le premier bit à 1 (0-32), 32 si x=0
 		 * @note
 		 *   - Wrapper vers NkBits::CountLeadingZeros ou intrinsics compiler
@@ -1558,24 +1387,32 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API uint32 NkClz(uint32 x) noexcept;
 
-		/** @copydoc NkClz(uint32) */
+		/**
+		 * @brief @copydoc NkClz(uint32)
+		 * @param x Entier non signé à examiner
+		 * @return Nombre de zéros avant le premier bit à 1 (0-32), 32 si x=0
+		 */
 		NKENTSEU_MATH_API uint32 NkClz(uint64 x) noexcept;
 
 		/**
 		 * @brief Compte les zéros en queue (Count Trailing Zeros) pour uint32
-		 * @param x Valeur d'entrée
+		 * @param x Entier non signé à examiner
 		 * @return Nombre de zéros après le dernier bit à 1 (0-32), 32 si x=0
 		 * @note
 		 *   - Utile pour trouver le premier bit actif, factorisation de puissances de 2
 		 */
 		NKENTSEU_MATH_API uint32 NkCtz(uint32 x) noexcept;
 
-		/** @copydoc NkCtz(uint32) */
+		/**
+		 * @brief @copydoc NkCtz(uint32)
+		 * @param x Entier non signé à examiner
+		 * @return Nombre de zéros après le dernier bit à 1 (0-32), 32 si x=0
+		 */
 		NKENTSEU_MATH_API uint32 NkCtz(uint64 x) noexcept;
 
 		/**
 		 * @brief Compte les bits à 1 (Population Count) pour uint32
-		 * @param x Valeur d'entrée
+		 * @param x Entier non signé à examiner
 		 * @return Nombre de bits positionnés à 1 (0-32)
 		 * @note
 		 *   - Wrapper vers NkBits::CountBits ou instruction POPCNT si disponible
@@ -1583,7 +1420,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API uint32 NkPopcount(uint32 x) noexcept;
 
-		/** @copydoc NkPopcount(uint32) */
+		/**
+		 * @brief @copydoc NkPopcount(uint32)
+		 * @param x Entier non signé à examiner
+		 * @return Nombre de bits positionnés à 1 (0-32)
+		 */
 		NKENTSEU_MATH_API uint32 NkPopcount(uint64 x) noexcept;
 
 		/** @} */ // End of IntegerBitUtilities
@@ -1594,31 +1435,13 @@ namespace nkentseu {
 		// Lerp, smoothstep, smootherstep pour animation et interpolation.
 
 		/**
-		 * @defgroup InterpolationFunctions Fonctions d'Interpolation et Lissage
 		 * @brief Lerp, mix, smoothstep pour interpolation linéaire et easing
 		 * @ingroup MathUtilities
 		 *
 		 * Ces fonctions sont essentielles pour l'animation, l'interpolation
 		 * de valeurs, et les transitions progressives en graphisme et UI.
 		 *
-		 * @note
-		 *   - NkLerp/NkMix : interpolation linéaire a + (b-a)*t, t ∈ [0,1]
-		 *   - NkSmoothstep : interpolation cubique Hermite (dérivées nulles aux bords)
-		 *   - NkSmootherstep : interpolation quintique (dérivées 1 et 2 nulles aux bords)
-		 *
-		 * @example
-		 * @code
-		 * // Interpolation linéaire de couleur
-		 * vec3 color = nkentseu::math::NkLerp(colorStart, colorEnd, progress);
-		 *
-		 * // Animation avec easing smoothstep (démarrage/arrêt doux)
-		 * float32 easedT = nkentseu::math::NkSmoothstep(progress);
-		 * position = NkLerp(startPos, endPos, easedT);
-		 *
-		 * // Transition ultra-douce avec smootherstep (pour caméra, etc.)
-		 * float32 ultraSmooth = nkentseu::math::NkSmootherstep(progress);
-		 * cameraZoom = NkLerp(zoomMin, zoomMax, ultraSmooth);
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « départ »)
 		 */
 		/** @{ */
 
@@ -1629,10 +1452,7 @@ namespace nkentseu {
 		 * @param b Valeur d'arrivée (t=1)
 		 * @param t Facteur d'interpolation (typiquement ∈ [0,1], non clamped)
 		 * @return a + (b - a) * t
-		 * @note
-		 *   - Fonctionne pour scalaires, vecteurs, couleurs, etc. si opérateurs définis
-		 *   - t hors [0,1] : extrapolation (comportement défini, pas d'erreur)
-		 *   - Préférer NkClamp(t,0,1) avant appel si extrapolation non désirée
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkLerp »)
 		 */
 		template <typename T> NK_FORCE_INLINE T NkLerp(T a, T b, float32 t) noexcept {
 			return a + (b - a) * t;
@@ -1655,43 +1475,30 @@ namespace nkentseu {
 		 * @brief Interpolation cubique Hermite (smoothstep)
 		 * @param t Valeur d'entrée (typiquement ∈ [0,1])
 		 * @return 3t² - 2t³ ∈ [0,1], avec dérivée nulle en t=0 et t=1
-		 * @note
-		 *   - Courbe en S : démarrage et arrêt progressifs
-		 *   - Dérivée première continue : pas de "cassure" de vitesse
-		 *   - Non clamped : valeurs hors [0,1] extrapolées (comportement défini)
-		 *
-		 * @example de courbe :
-		 * @code
-		 * t=0.0 → 0.0
-		 * t=0.5 → 0.5
-		 * t=1.0 → 1.0
-		 * Dérivée : 6t - 6t² → nulle en 0 et 1, max=1.5 en t=0.5
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkSmoothstep »)
 		 */
 		NKENTSEU_MATH_API float32 NkSmoothstep(float32 t) noexcept;
 
-		/** @copydoc NkSmoothstep(float32) */
+		/**
+		 * @brief @copydoc NkSmoothstep(float32)
+		 * @param t Paramètre d'interpolation (0 = départ, 1 = arrivée)
+		 * @return 3t² - 2t³ ∈ [0,1], avec dérivée nulle en t=0 et t=1
+		 */
 		NKENTSEU_MATH_API float64 NkSmoothstep(float64 t) noexcept;
 
 		/**
 		 * @brief Interpolation quintique (smootherstep)
 		 * @param t Valeur d'entrée (typiquement ∈ [0,1])
 		 * @return 6t⁵ - 15t⁴ + 10t³ ∈ [0,1], avec dérivées 1 et 2 nulles en 0 et 1
-		 * @note
-		 *   - Courbe encore plus douce : démarrage/arrêt très progressifs
-		 *   - Dérivées première et seconde continues : idéal pour caméra, animations premium
-		 *   - Plus coûteux que smoothstep (2 multiplications supplémentaires)
-		 *
-		 * @example de courbe :
-		 * @code
-		 * t=0.0 → 0.0  (dérivée=0, dérivée²=0)
-		 * t=0.5 → 0.5  (dérivée=1.875, dérivée²=0)
-		 * t=1.0 → 1.0  (dérivée=0, dérivée²=0)
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkSmootherstep »)
 		 */
 		NKENTSEU_MATH_API float32 NkSmootherstep(float32 t) noexcept;
 
-		/** @copydoc NkSmootherstep(float32) */
+		/**
+		 * @brief @copydoc NkSmootherstep(float32)
+		 * @param t Paramètre d'interpolation (0 = départ, 1 = arrivée)
+		 * @return 6t⁵ - 15t⁴ + 10t³ ∈ [0,1], avec dérivées 1 et 2 nulles en 0 et 1
+		 */
 		NKENTSEU_MATH_API float64 NkSmootherstep(float64 t) noexcept;
 
 		/** @} */ // End of InterpolationFunctions
@@ -1702,7 +1509,6 @@ namespace nkentseu {
 		// Extraction d'exposant et copie de signe bitwise avec export.
 
 		/**
-		 * @defgroup FloatExponentSignUtils Utilitaires Exposant et Signe Flottants
 		 * @brief Extraction d'exposant entier et copie de signe bitwise
 		 * @ingroup MathUtilities
 		 *
@@ -1710,21 +1516,7 @@ namespace nkentseu {
 		 * des flottants IEEE 754, utiles pour normalisation, génération
 		 * de nombres aléatoires, ou opérations bitwise sur flottants.
 		 *
-		 * @note
-		 *   - NkILogb : retourne l'exposant biaisé débiaisé (log2 de la magnitude)
-		 *   - NkCopysign : copie le bit de signe sans branche (bitwise)
-		 *
-		 * @example
-		 * @code
-		 * // Normalisation pour génération de bruit
-		 * int32 exponent;
-		 * float32 mantissa = nkentseu::math::NkFrexp(value, &exponent);
-		 * // mantissa ∈ [0.5, 1), value = mantissa * 2^exponent
-		 *
-		 * // Copie de signe pour correction directionnelle
-		 * float32 signedMagnitude = nkentseu::math::NkCopysign(absValue, direction);
-		 * // Équivalent à : absValue * sign(direction) mais sans branche
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « entier »)
 		 */
 		/** @{ */
 
@@ -1743,10 +1535,7 @@ namespace nkentseu {
 		 * @param number Valeur dont garder la magnitude
 		 * @param sign Valeur dont copier le bit de signe
 		 * @return |number| avec le signe de sign
-		 * @note
-		 *   - Implémentation bitwise : pas de branche, rapide
-		 *   - Équivalent à : NkFabs(number) * (sign < 0 ? -1 : 1) mais sans branche
-		 *   - Gère correctement les cas spéciaux : NaN, Inf, ±0.0
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkCopysign »)
 		 */
 		NKENTSEU_MATH_API float32 NkCopysign(float32 number, float32 sign) noexcept;
 
@@ -1758,14 +1547,9 @@ namespace nkentseu {
 		// Constantes legacy supplémentaires pour compatibilité maximale.
 
 		/**
-		 * @defgroup LegacyMathConstantsExtra Constantes Legacy Supplémentaires
 		 * @brief Constantes additionnelles pour code legacy très ancien
 		 * @ingroup MathCore
-		 * @deprecated Préférer constants::k* pour tout nouveau code
-		 *
-		 * Ces constantes sont conservées uniquement pour compatibilité
-		 * avec du code très ancien. Elles seront supprimées dans une
-		 * future version majeure sans avertissement.
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkPi »)
 		 */
 		/** @{ */
 
@@ -1813,7 +1597,6 @@ namespace nkentseu {
 		// Énumération pour identification de type primitif (réflexion, sérialisation).
 
 		/**
-		 * @defgroup MathTypeTags Tags de Types Primitifs
 		 * @brief Énumération pour identification de type primitif
 		 * @ingroup MathReflection
 		 *
@@ -1821,25 +1604,7 @@ namespace nkentseu {
 		 * valeur à runtime, utile pour la réflexion, la sérialisation,
 		 * ou les systèmes de scripting intégrés.
 		 *
-		 * @note
-		 *   - N'inclut pas les types composés (vecteurs, matrices, etc.)
-		 *   - Utiliser avec nkentseu::NkVariant ou système de réflexion pour typage dynamique
-		 *
-		 * @example
-		 * @code
-		 * // Sérialisation générique basée sur le type primitif
-		 * void SerializePrimitive(const void* value, nkentseu::math::NkPrimitiveType type) {
-		 *     switch (type) {
-		 *         case nkentseu::math::NkPrimitiveType::NK_FLOAT:
-		 *             WriteFloat(*static_cast<const float32*>(value));
-		 *             break;
-		 *         case nkentseu::math::NkPrimitiveType::NK_DOUBLE:
-		 *             WriteDouble(*static_cast<const float64*>(value));
-		 *             break;
-		 *         // ... autres cas ...
-		 *     }
-		 * }
-		 * @endcode
+		 * @note Détail : Docs/reference/fr/NKMath/NkFunctions.md (section « NkPrimitiveType »)
 		 */
 		/** @{ */
 
@@ -1852,21 +1617,21 @@ namespace nkentseu {
 		 * les utilitaires mathématiques du framework.
 		 */
 		enum class NkPrimitiveType {
-			NK_CHAR,			   ///< char (signedness platform-dependent)
-			NK_SIGNED_CHAR,		   ///< signed char
-			NK_UNSIGNED_CHAR,	   ///< unsigned char
-			NK_SHORT,			   ///< short
-			NK_UNSIGNED_SHORT,	   ///< unsigned short
-			NK_INT,				   ///< int
-			NK_UNSIGNED_INT,	   ///< unsigned int
-			NK_LONG,			   ///< long
-			NK_UNSIGNED_LONG,	   ///< unsigned long
-			NK_LONG_LONG,		   ///< long long
-			NK_UNSIGNED_LONG_LONG, ///< unsigned long long
-			NK_FLOAT,			   ///< float (float32)
-			NK_DOUBLE,			   ///< double (float64)
-			NK_LONG_DOUBLE,		   ///< long double (platform-dependent)
-			NK_BOOL				   ///< bool
+			NK_PrimitiveType_Char,			   ///< char (signedness platform-dependent)
+			NK_PrimitiveType_Signed_Char,		   ///< signed char
+			NK_PrimitiveType_Unsigned_Char,	   ///< unsigned char
+			NK_PrimitiveType_Short,			   ///< short
+			NK_PrimitiveType_Unsigned_Short,	   ///< unsigned short
+			NK_PrimitiveType_Int,				   ///< int
+			NK_PrimitiveType_Unsigned_Int,	   ///< unsigned int
+			NK_PrimitiveType_Long,			   ///< long
+			NK_PrimitiveType_Unsigned_Long,	   ///< unsigned long
+			NK_PrimitiveType_Long_Long,		   ///< long long
+			NK_PrimitiveType_Unsigned_Long_Long, ///< unsigned long long
+			NK_PrimitiveType_Float,			   ///< float (float32)
+			NK_PrimitiveType_Double,			   ///< double (float64)
+			NK_PrimitiveType_Long_Double,		   ///< long double (platform-dependent)
+			NK_PrimitiveType_Bool				   ///< bool
 		};
 
 		/** @} */ // End of MathTypeTags

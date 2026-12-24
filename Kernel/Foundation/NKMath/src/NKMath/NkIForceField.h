@@ -27,17 +27,26 @@
 namespace nkentseu {
 	namespace math {
 
-		/// CONTRAT (tranché par délégation, 05/09) : NEWTONS ; le consommateur divise par la masse de SA particule.
+		/**
+		 * @brief CONTRAT (tranché par délégation, 05/09) : NEWTONS ; le consommateur divise par la masse de SA particule.
+		 */
 		class NkIForceField {
 			public:
 				virtual ~NkIForceField() = default;
-				/// Force (N) sur une particule ponctuelle en `position` (m) à `time` (s) -- newtons ; le consommateur divise par sa masse.
+				/**
+				 * @brief Force (N) sur une particule ponctuelle en `position` (m) à `time` (s) -- newtons ; le consommateur divise par sa masse.
+				 * @param position Position dans le monde, en mètres
+				 * @param time Temps courant de la simulation, en secondes
+				 * @return La force subie par la particule, en newtons (N) sur une particule ponctuelle en `position` (m) à `time` (s) -- newtons
+				 */
 				virtual NkVec3f Force(const NkVec3f &position, float32 time) const = 0;
 		};
 
-		/// Champ UNIFORME : la même force partout, tout le temps. C'est le champ de
-		/// test du tissu (témoin (e)) ; le vent réel (rafales, vortex, curl) vient
-		/// de `NkForceField`, pas d'ici.
+		/**
+		 * @brief Champ UNIFORME : la même force partout, tout le temps. C'est le champ de
+		 * test du tissu (témoin (e)) ; le vent réel (rafales, vortex, curl) vient
+		 * de `NkForceField`, pas d'ici.
+		 */
 		class NkUniformForceField final : public NkIForceField {
 			public:
 				NkVec3f force = {0.f, 0.f, 0.f};

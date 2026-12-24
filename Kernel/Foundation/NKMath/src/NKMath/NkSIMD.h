@@ -36,6 +36,13 @@
 //
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkSIMD.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Vecteurs SIMD (SSE4.2, AVX2, NEON) et traitements par lots, avec repli scalaire.
+ * @ingroup NKMath
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_MATH_NKSIMD_H
@@ -111,23 +118,13 @@ namespace nkentseu {
 			// SECTION PUBLIQUE : TYPES VECTORIELS UNIFIÉS
 			// ====================================================================
 			/**
-			 * @defgroup SimdVectorTypes Types vectoriels unifiés pour portabilité
 			 * @brief Abstraction des types SIMD natifs pour code portable
 			 * @ingroup SimdCore
 			 *
 			 * Ces typedefs masquent les différences entre intrinsics x86 et ARM,
 			 * permettant d'écrire du code SIMD portable avec une API unique.
 			 *
-			 * @note
-			 *   - nk_simd_vec4f : 4 flottants en parallèle (SSE/NEON)
-			 *   - nk_simd_vec8f : 8 flottants en parallèle (AVX2 uniquement)
-			 *   - Alignement : les types natifs requièrent un alignement 16/32 bytes
-			 *   - ABI : les fonctions retournant ces types utilisent l'ABI vectoriel de la plateforme
-			 *
-			 * @warning
-			 *   - Ces types ne doivent pas être stockés dans des structures non-alignées
-			 *   - Pour un stockage générique, préférer nk_float32[4] ou nk_float32[8]
-			 *   - Les opérations sur ces types nécessitent des intrinsics, pas d'opérateurs C++ natifs
+			 * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « symbole »)
 			 */
 			///@{
 
@@ -143,12 +140,20 @@ namespace nkentseu {
 			struct nk_simd_vec4f {
 					nk_float32 data[4];
 
-					/// Accès à la composante d'indice `i`, sans contrôle de borne.
+					/**
+					 * @brief Accès à la composante d'indice `i`, sans contrôle de borne.
+					 * @param i Indice de la composante (lane)
+					 * @return La valeur rendue : accès à la composante d'indice `i`, sans contrôle de borne
+					 */
 					nk_float32 &operator[](int i) noexcept {
 						return data[i];
 					}
 
-					/// Accès à la composante d'indice `i`, sans contrôle de borne.
+					/**
+					 * @brief Accès à la composante d'indice `i`, sans contrôle de borne.
+					 * @param i Indice de la composante (lane)
+					 * @return La valeur rendue : accès à la composante d'indice `i`, sans contrôle de borne
+					 */
 					nk_float32 operator[](int i) const noexcept {
 						return data[i];
 					}
@@ -163,12 +168,20 @@ namespace nkentseu {
 			struct nk_simd_vec8f {
 					nk_float32 data[8];
 
-					/// Accès à la composante d'indice `i`, sans contrôle de borne.
+					/**
+					 * @brief Accès à la composante d'indice `i`, sans contrôle de borne.
+					 * @param i Indice de la composante (lane)
+					 * @return La valeur rendue : accès à la composante d'indice `i`, sans contrôle de borne
+					 */
 					nk_float32 &operator[](int i) noexcept {
 						return data[i];
 					}
 
-					/// Accès à la composante d'indice `i`, sans contrôle de borne.
+					/**
+					 * @brief Accès à la composante d'indice `i`, sans contrôle de borne.
+					 * @param i Indice de la composante (lane)
+					 * @return La valeur rendue : accès à la composante d'indice `i`, sans contrôle de borne
+					 */
 					nk_float32 operator[](int i) const noexcept {
 						return data[i];
 					}
@@ -181,16 +194,13 @@ namespace nkentseu {
 			// SECTION PUBLIQUE : CONSTANTES SIMD PRÉ-CALCULÉES
 			// ====================================================================
 			/**
-			 * @defgroup SimdConstants Constantes SIMD pour optimisation
 			 * @brief Constantes pré-chargées dans des registres vectoriels
 			 * @ingroup SimdCore
 			 *
 			 * Ces constantes évitent de recharger les mêmes valeurs scalaires
 			 * dans des registres vectoriels à chaque appel de fonction.
 			 *
-			 * @note
-			 *   - Les constantes sont définies uniquement si SIMD disponible
-			 *   - En fallback, utiliser les constantes scalaires de nkentseu::math::constants
+			 * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « NK_SIMD_CONST_HALF_8 »)
 			 */
 			///@{
 
@@ -242,14 +252,7 @@ namespace nkentseu {
  * @brief Racine carrée vectorisée pour 4 flottants (SSE4.2/NEON)
  * @param x Vecteur de 4 flottants d'entrée (doit être >= 0 pour résultat défini)
  * @return Vecteur de 4 résultats √x[i]
- * @note
- *   - Algorithme : approximation rsqrt + 3 itérations Newton-Raphson
- *   - Précision : ~7 ULP (Units in Last Place) après 3 itérations
- *   - Performance : ~12-18 cycles totaux soit 3-4.5 cycles/élément
- *   - vs scalaire : 25-30 cycles/élément → speedup 6-10x
- * @warning
- *   - Comportement pour x < 0 : retourne 0.0f (robustesse, pas NaN)
- *   - Nécessite un alignement 16 bytes des données d'entrée/sortie
+ * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « symbole »)
  */
 #if NK_SIMD_AVAILABLE && (NK_SIMD_HAS_SSE42 || NK_SIMD_HAS_NEON)
 			NKENTSEU_MATH_API_FORCE_INLINE
@@ -273,7 +276,11 @@ namespace nkentseu {
 #endif
 			}
 #else
-			/** @brief Fallback scalaire pour NkSqrtVec4 quand SIMD indisponible */
+			/**
+			 * @brief Fallback scalaire pour NkSqrtVec4 quand SIMD indisponible
+			 * @param x Vecteur SIMD de 4 flottants
+			 * @return Vecteur SIMD résultat de NkSqrtVec4
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec4f NkSqrtVec4(nk_simd_vec4f x) noexcept {
 				nk_simd_vec4f result;
@@ -288,13 +295,7 @@ namespace nkentseu {
  * @brief Racine carrée vectorisée pour 8 flottants (AVX2)
  * @param x Vecteur de 8 flottants d'entrée
  * @return Vecteur de 8 résultats √x[i]
- * @note
- *   - Même algorithme que NkSqrtVec4 mais avec registres 256-bit
- *   - Performance : ~20-28 cycles totaux soit 2.5-3.5 cycles/élément
- *   - vs scalaire : speedup 8-12x pour batch de 8 éléments
- * @warning
- *   - Requiert CPU avec support AVX2 (vérifié à la compilation)
- *   - Alignement 32 bytes requis pour les données
+ * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « NkSqrtVec8 »)
  */
 #if NK_SIMD_AVAILABLE && NK_SIMD_HAS_AVX2
 			NKENTSEU_MATH_API_FORCE_INLINE
@@ -313,7 +314,11 @@ namespace nkentseu {
 				return _mm256_mul_ps(x, y);
 			}
 #else
-			/** @brief Fallback scalaire pour NkSqrtVec8 quand AVX2 indisponible */
+			/**
+			 * @brief Fallback scalaire pour NkSqrtVec8 quand AVX2 indisponible
+			 * @param x Vecteur SIMD de 8 flottants
+			 * @return Vecteur SIMD résultat de NkSqrtVec8
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec8f NkSqrtVec8(nk_simd_vec8f x) noexcept {
 				nk_simd_vec8f result;
@@ -332,14 +337,7 @@ namespace nkentseu {
  * @brief Exponentielle rapide approximée pour 4 flottants (SSE4.2)
  * @param x Vecteur de 4 flottants d'entrée
  * @return Vecteur de 4 résultats ≈ e^x[i]
- * @note
- *   - Algorithme : réduction de range + polynôme de Chebyshev degré 4
- *   - Précision : ~7 ULP sur range [-ln(2), ln(2)] après réduction
- *   - Performance : ~25-35 cycles totaux soit 6-9 cycles/élément
- *   - vs std::exp : 50-80 cycles/élément → speedup 6-10x
- * @warning
- *   - Précision réduite vs exp() standard : ne pas utiliser pour calculs critiques
- *   - Overflow possible pour |x| > 80 : retourne FLT_MAX ou 0 selon le signe
+ * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « symbole »)
  */
 #if NK_SIMD_AVAILABLE && (NK_SIMD_HAS_SSE42 || NK_SIMD_HAS_NEON)
 			NKENTSEU_MATH_API_FORCE_INLINE
@@ -380,7 +378,11 @@ namespace nkentseu {
 #endif
 			}
 #else
-			/** @brief Fallback scalaire pour NkExpFastVec4 */
+			/**
+			 * @brief Fallback scalaire pour NkExpFastVec4
+			 * @param x Vecteur SIMD de 4 flottants
+			 * @return Vecteur SIMD résultat de NkExpFastVec4
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec4f NkExpFastVec4(nk_simd_vec4f x) noexcept {
 				nk_simd_vec4f result;
@@ -395,10 +397,7 @@ namespace nkentseu {
  * @brief Exponentielle rapide approximée pour 8 flottants (AVX2)
  * @param x Vecteur de 8 flottants d'entrée
  * @return Vecteur de 8 résultats ≈ e^x[i]
- * @note
- *   - Même algorithme que NkExpFastVec4 avec registres 256-bit
- *   - Performance : ~40-55 cycles totaux soit 5-7 cycles/élément
- *   - vs std::exp : speedup 8-15x pour batch de 8 éléments
+ * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « NkExpFastVec8 »)
  */
 #if NK_SIMD_AVAILABLE && NK_SIMD_HAS_AVX2
 			NKENTSEU_MATH_API_FORCE_INLINE
@@ -425,7 +424,11 @@ namespace nkentseu {
 				return p;
 			}
 #else
-			/** @brief Fallback scalaire pour NkExpFastVec8 */
+			/**
+			 * @brief Fallback scalaire pour NkExpFastVec8
+			 * @param x Vecteur SIMD de 8 flottants
+			 * @return Vecteur SIMD résultat de NkExpFastVec8
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec8f NkExpFastVec8(nk_simd_vec8f x) noexcept {
 				nk_simd_vec8f result;
@@ -444,14 +447,7 @@ namespace nkentseu {
  * @brief Sinus rapide approximé pour 4 flottants (SSE4.2/NEON)
  * @param x Vecteur de 4 angles en radians (n'importe quelle plage)
  * @return Vecteur de 4 résultats ≈ sin(x[i])
- * @note
- *   - Algorithme : réduction modulo 2π + interpolation LUT 4096 entrées + raffinement Chebyshev
- *   - Précision : ~5 ULP avec raffinement, ~2e-4 erreur max sans
- *   - Performance : ~30-45 cycles totaux soit 7-11 cycles/élément
- *   - vs std::sin : 80-120 cycles/élément → speedup 8-15x
- * @warning
- *   - Précision réduite : ne pas utiliser pour calculs géométriques critiques
- *   - La LUT n'est pas incluse ici : à lier séparément ou générer à la compilation
+ * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « symbole »)
  */
 #if NK_SIMD_AVAILABLE && (NK_SIMD_HAS_SSE42 || NK_SIMD_HAS_NEON)
 			NKENTSEU_MATH_API_FORCE_INLINE
@@ -496,7 +492,11 @@ namespace nkentseu {
 #endif
 			}
 #else
-			/** @brief Fallback scalaire pour NkSinFastVec4 */
+			/**
+			 * @brief Fallback scalaire pour NkSinFastVec4
+			 * @param x Vecteur SIMD de 4 flottants
+			 * @return Vecteur SIMD résultat de NkSinFastVec4
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec4f NkSinFastVec4(nk_simd_vec4f x) noexcept {
 				nk_simd_vec4f result;
@@ -527,7 +527,11 @@ namespace nkentseu {
 #endif
 			}
 #else
-			/** @brief Fallback scalaire pour NkCosFastVec4 */
+			/**
+			 * @brief Fallback scalaire pour NkCosFastVec4
+			 * @param x Vecteur SIMD de 4 flottants
+			 * @return Vecteur SIMD résultat de NkCosFastVec4
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec4f NkCosFastVec4(nk_simd_vec4f x) noexcept {
 				nk_simd_vec4f result;
@@ -542,10 +546,7 @@ namespace nkentseu {
  * @brief Sinus rapide approximé pour 8 flottants (AVX2)
  * @param x Vecteur de 8 angles en radians
  * @return Vecteur de 8 résultats ≈ sin(x[i])
- * @note
- *   - Même algorithme que NkSinFastVec4 avec registres 256-bit
- *   - Performance : ~50-70 cycles totaux soit 6-9 cycles/élément
- *   - vs std::sin : speedup 10-18x pour batch de 8 éléments
+ * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « NkSinFastVec8 »)
  */
 #if NK_SIMD_AVAILABLE && NK_SIMD_HAS_AVX2
 			NKENTSEU_MATH_API_FORCE_INLINE
@@ -576,7 +577,11 @@ namespace nkentseu {
 				return result;
 			}
 #else
-			/** @brief Fallback scalaire pour NkSinFastVec8 */
+			/**
+			 * @brief Fallback scalaire pour NkSinFastVec8
+			 * @param x Vecteur SIMD de 8 flottants
+			 * @return Vecteur SIMD résultat de NkSinFastVec8
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec8f NkSinFastVec8(nk_simd_vec8f x) noexcept {
 				nk_simd_vec8f result;
@@ -599,7 +604,11 @@ namespace nkentseu {
 				return NkSinFastVec8(_mm256_add_ps(x, pi_2));
 			}
 #else
-			/** @brief Fallback scalaire pour NkCosFastVec8 */
+			/**
+			 * @brief Fallback scalaire pour NkCosFastVec8
+			 * @param x Vecteur SIMD de 8 flottants
+			 * @return Vecteur SIMD résultat de NkCosFastVec8
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec8f NkCosFastVec8(nk_simd_vec8f x) noexcept {
 				nk_simd_vec8f result;
@@ -614,78 +623,49 @@ namespace nkentseu {
 			// SECTION PUBLIQUE : FONCTIONS BATCH EXPORTÉES (NON-INLINE)
 			// ====================================================================
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Traitement batch de racine carrée sur tableau de flottants (4-wide)
 			 * @param values Pointeur vers le tableau de flottants à traiter (aligné 16 bytes)
 			 * @param count Nombre d'éléments dans le tableau (doit être multiple de 4)
-			 * @note
-			 *   - Modifie le tableau in-place : values[i] = √values[i]
-			 *   - Utilise NkSqrtVec4 en boucle pour traiter par blocs de 4
-			 *   - Performance : ~3-4 cycles/élément vs 25-30 cycles en scalaire
-			 * @warning
-			 *   - Le tableau DOIT être aligné sur 16 bytes (utiliser NKENTSEU_ALIGN_16)
-			 *   - count DOIT être multiple de 4 : les éléments excédentaires sont ignorés
-			 *   - Comportement indéfini si values[i] < 0 : retourne 0.0f (robustesse)
+			 * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « NkSqrtBatch4 »)
 			 */
-			NKENTSEU_MATH_API
 			void NkSqrtBatch4(nk_float32 *NKENTSEU_RESTRICT values, nk_uint32 count) noexcept;
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Traitement batch de racine carrée sur tableau de flottants (8-wide AVX2)
 			 * @param values Pointeur vers le tableau de flottants à traiter (aligné 32 bytes)
 			 * @param count Nombre d'éléments dans le tableau (doit être multiple de 8)
-			 * @note
-			 *   - Modifie le tableau in-place : values[i] = √values[i]
-			 *   - Utilise NkSqrtVec8 en boucle pour traiter par blocs de 8
-			 *   - Performance : ~2.5-3.5 cycles/élément vs 25-30 cycles en scalaire
-			 * @warning
-			 *   - Requiert CPU avec support AVX2 (vérifié à la compilation)
-			 *   - Le tableau DOIT être aligné sur 32 bytes (utiliser NKENTSEU_ALIGN_32)
-			 *   - count DOIT être multiple de 8 : les éléments excédentaires sont ignorés
+			 * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « NkSqrtBatch8 »)
 			 */
-			NKENTSEU_MATH_API
 			void NkSqrtBatch8(nk_float32 *NKENTSEU_RESTRICT values, nk_uint32 count) noexcept;
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Traitement batch d'exponentielle rapide sur tableau (8-wide AVX2)
 			 * @param values Pointeur vers le tableau de flottants à traiter (aligné 32 bytes)
 			 * @param count Nombre d'éléments dans le tableau (doit être multiple de 8)
-			 * @note
-			 *   - Modifie le tableau in-place : values[i] ≈ e^values[i]
-			 *   - Utilise NkExpFastVec8 en boucle pour traiter par blocs de 8
-			 *   - Précision : ~7 ULP, suffisant pour graphisme/physique approximative
-			 * @warning
-			 *   - Précision réduite vs std::exp : ne pas utiliser pour calculs financiers/scientifiques
-			 *   - Overflow possible pour |x| > 80 : retourne FLT_MAX ou 0 selon le signe
+			 * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « NkExpBatch8 »)
 			 */
-			NKENTSEU_MATH_API
 			void NkExpBatch8(nk_float32 *NKENTSEU_RESTRICT values, nk_uint32 count) noexcept;
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Traitement batch de sinus rapide sur tableau (8-wide AVX2)
 			 * @param values Pointeur vers le tableau d'angles en radians (aligné 32 bytes)
 			 * @param count Nombre d'éléments dans le tableau (doit être multiple de 8)
-			 * @note
-			 *   - Modifie le tableau in-place : values[i] ≈ sin(values[i])
-			 *   - Utilise NkSinFastVec8 en boucle pour traiter par blocs de 8
-			 *   - Précision : ~5 ULP avec raffinement Chebyshev
-			 * @warning
-			 *   - Précision réduite vs std::sin : ne pas utiliser pour géométrie critique
-			 *   - La LUT 4096 entrées doit être liée séparément ou générée à la compilation
+			 * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « NkSinBatch8 »)
 			 */
-			NKENTSEU_MATH_API
 			void NkSinBatch8(nk_float32 *NKENTSEU_RESTRICT values, nk_uint32 count) noexcept;
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Traitement batch de cosinus rapide sur tableau (8-wide AVX2)
 			 * @param values Pointeur vers le tableau d'angles en radians (aligné 32 bytes)
 			 * @param count Nombre d'éléments dans le tableau (doit être multiple de 8)
-			 * @note
-			 *   - Modifie le tableau in-place : values[i] ≈ cos(values[i])
-			 *   - Utilise NkCosFastVec8 en boucle pour traiter par blocs de 8
-			 *   - Même précision et performance que NkSinBatch8
+			 * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « NkCosBatch8 »)
 			 */
-			NKENTSEU_MATH_API
 			void NkCosBatch8(nk_float32 *NKENTSEU_RESTRICT values, nk_uint32 count) noexcept;
 
 			// ====================================================================
@@ -695,16 +675,14 @@ namespace nkentseu {
 			/**
 			 * @brief Vérifie si les extensions SIMD sont disponibles à l'exécution
 			 * @return true si au moins un backend SIMD (SSE4.2/AVX2/NEON) est actif
-			 * @note
-			 *   - Vérifie les defines de compilation, pas les capacités CPU runtime
-			 *   - Pour une détection runtime CPU, utiliser NKPlatform/NkCpuDetect.h
-			 *   - Utile pour choisir dynamiquement entre fallback et SIMD dans du code générique
+			 * @note Détail : Docs/reference/fr/NKMath/NkSIMD.md (section « NkSimdIsAvailable »)
 			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_bool NkSimdIsAvailable() noexcept {
 				return NK_SIMD_AVAILABLE != 0;
 			}
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Retourne le backend SIMD actif sous forme de chaîne lisible
 			 * @return "AVX2", "SSE4.2", "NEON", ou "Fallback" selon la configuration
@@ -712,7 +690,6 @@ namespace nkentseu {
 			 *   - Utile pour le logging de performance ou le debugging
 			 *   - Ne pas utiliser dans du code critique en performance (allocation de string)
 			 */
-			NKENTSEU_MATH_API
 			const char *NkSimdGetBackendName() noexcept;
 
 			/**

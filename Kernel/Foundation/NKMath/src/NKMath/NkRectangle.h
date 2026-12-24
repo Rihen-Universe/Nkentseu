@@ -20,6 +20,13 @@
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkRectangle.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Rectangle 2D aligné sur les axes : géométrie, englobement et tests.
+ * @ingroup NKMath
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_RECTANGLE_H__
@@ -63,8 +70,10 @@ namespace nkentseu {
 		//
 		// Note : Les coordonnées Y croissent vers le bas (convention écran)
 		// =================================================================
-		/// Rectangle aligné sur les axes (AABB) en float32, avec opérations géométriques pour la collision, le
-		/// culling et la mise en page ; origine en haut à gauche, Y vers le bas.
+		/**
+		 * @brief Rectangle aligné sur les axes (AABB) en float32, avec opérations géométriques pour la collision, le
+		 * culling et la mise en page ; origine en haut à gauche, Y vers le bas.
+		 */
 		class NkRectangle {
 				// -----------------------------------------------------------------
 				// Section : Membres publics (interface)
@@ -97,42 +106,81 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Opérateur d'affectation
 				// -----------------------------------------------------------------
-				/// Affectation d'un rectangle à un autre (retour par référence)
+				/**
+				 * @brief Affectation d'un rectangle à un autre (retour par référence)
+				 * @param other Autre rectangle, opérande de l'opération
+				 * @return Référence vers l'objet courant, modifié
+				 */
 				NkRectangle &operator=(const NkRectangle &other);
 
 				// -----------------------------------------------------------------
 				// Sous-section : Méthodes géométriques (définies dans .cpp)
 				// -----------------------------------------------------------------
-				/// Clamp : projette un point dans les limites du rectangle
+				/**
+				 * @brief Clamp : projette un point dans les limites du rectangle
+				 * @param point Point 2D concerné
+				 * @return Le vecteur obtenu, par l'opération : projette un point dans les limites du rectangle
+				 */
 				NkVector2f Clamp(const NkVector2f &point);
 
-				/// Corner : retourne le Nième coin du rectangle (0-3, cyclique)
-				/// 0: droit, 1: bas-droit, 2: bas, 3: gauche (origine)
+				/**
+				 * @brief Corner : retourne le Nième coin du rectangle (0-3, cyclique)
+				 * 0: droit, 1: bas-droit, 2: bas, 3: gauche (origine)
+				 * @param cornerIndex Indice du coin
+				 * @return Le vecteur obtenu : nième coin du rectangle
+				 */
 				NkVector2f Corner(int cornerIndex);
 
-				/// SeparatingAxis : test de séparation SAT pour collision
-				/// Retourne true si l'axe sépare ce rectangle d'un autre
+				/**
+				 * @brief SeparatingAxis : test de séparation SAT pour collision
+				 * Retourne true si l'axe sépare ce rectangle d'un autre
+				 * @param axis Axe de rotation
+				 * @return Vrai si la condition décrite par le résumé est satisfaite, faux sinon
+				 */
 				bool SeparatingAxis(const NkSegment &axis);
 
-				/// Enlarge (point) : étend le rectangle pour inclure un point
+				/**
+				 * @brief Enlarge (point) : étend le rectangle pour inclure un point
+				 * @param point Point 2D concerné
+				 * @return Le rectangle obtenu : étend le rectangle pour inclure un point
+				 */
 				NkRectangle Enlarge(const NkVector2f &point);
 
-				/// Enlarge (rectangle) : étend ce rectangle pour inclure un autre
+				/**
+				 * @brief Enlarge (rectangle) : étend ce rectangle pour inclure un autre
+				 * @param extender Élément à étendre
+				 * @return Le rectangle obtenu : étend ce rectangle pour inclure un autre
+				 */
 				NkRectangle Enlarge(const NkRectangle &extender);
 
-				/// AABB : calcule l'enveloppe axis-aligned de plusieurs rectangles
+				/**
+				 * @brief AABB : calcule l'enveloppe axis-aligned de plusieurs rectangles
+				 * @param rectangleArray Tableau de rectangles
+				 * @param rectangleCount Nombre de rectangles
+				 * @return Le rectangle obtenu, par l'opération : calcule l'enveloppe axis-aligned de plusieurs rectangles
+				 */
 				static NkRectangle AABB(const NkRectangle *rectangleArray, int rectangleCount);
 
-				/// Center : retourne le point central du rectangle
+				/**
+				 * @brief Center : retourne le point central du rectangle
+				 * @return Le vecteur obtenu : point central du rectangle
+				 */
 				NkVector2f Center();
 
 				// -----------------------------------------------------------------
 				// Sous-section : Sérialisation et E/S
 				// -----------------------------------------------------------------
-				/// ToString : conversion en chaîne formatée pour débogage
+				/**
+				 * @brief ToString : conversion en chaîne formatée pour débogage
+				 * @return La chaîne obtenue : conversion en chaîne formatée pour débogage
+				 */
 				NkString ToString() const;
 
-				/// Surcharge globale de ToString pour appel fonctionnel libre
+				/**
+				 * @brief Surcharge globale de ToString pour appel fonctionnel libre
+				 * @param rectangle Rectangle concerné
+				 * @return La chaîne obtenue : surcharge globale de ToString pour appel fonctionnel libre
+				 */
 				friend NkString ToString(const NkRectangle &rectangle);
 
 		}; // class NkRectangle
@@ -149,8 +197,10 @@ namespace nkentseu {
 		//
 		// Conçu pour : UI layout, grille de tuiles, collision discrète
 		// =================================================================
-		/// Rectangle générique sur `T` (position et taille, avec alias de nom : x/left, y/top, width, height) ;
-		/// l'axe Y croît vers le bas (convention écran).
+		/**
+		 * @brief Rectangle générique sur `T` (position et taille, avec alias de nom : x/left, y/top, width, height) ;
+		 * l'axe Y croît vers le bas (convention écran).
+		 */
 		template <typename T> class NkRectT {
 				// -----------------------------------------------------------------
 				// Section : Membres publics (interface)
@@ -159,32 +209,50 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Union de données (accès flexible)
 				// -----------------------------------------------------------------
-				/// Accès aux mêmes données par plusieurs noms (x/left, y/top, width, height) ou par tableau.
+				/**
+				 * @brief Accès aux mêmes données par plusieurs noms (x/left, y/top, width, height) ou par tableau.
+				 */
 				union {
-						/// Vue scalaire avec alias sémantiques multiples
+						/**
+						 * @brief Vue scalaire avec alias sémantiques multiples
+						 */
 						struct {
+								/**
+								 * @brief Position X du rectangle, accessible sous les noms `x` et `left` (bord gauche)
+								 */
 								union {
 										T x;
 										T left;
 								}; ///< Position X ou bord gauche
 
+								/**
+								 * @brief Position Y du rectangle, accessible sous les noms `y` et `top` (bord haut)
+								 */
 								union {
 										T y;
 										T top;
 								}; ///< Position Y ou bord haut
 
+								/**
+								 * @brief Largeur du rectangle, accessible sous les noms `width` et `w`
+								 */
 								union {
 										T width;
 										T w;
 								}; ///< Largeur du rectangle
 
+								/**
+								 * @brief Hauteur du rectangle, accessible sous les noms `height` et `h`
+								 */
 								union {
 										T height;
 										T h;
 								}; ///< Hauteur du rectangle
 						};
 
-						/// Vue vectorielle : position et taille comme vecteurs 2D
+						/**
+						 * @brief Vue vectorielle : position et taille comme vecteurs 2D
+						 */
 						struct {
 								NkVec2T<T> position; ///< Position (x, y) du coin supérieur gauche
 								NkVec2T<T> size;	 ///< Dimensions (width, height)
@@ -212,13 +280,20 @@ namespace nkentseu {
 				NkRectT(const NkRectT &source) : position(source.position), size(source.size) {
 				}
 
-				/// Constructeur de conversion cross-type (U → T)
+				/**
+				 * @brief Constructeur de conversion cross-type (U → T)
+				 * @param sourcePosition Position du rectangle source
+				 * @param sourceSize Taille du rectangle source
+				 */
 				template <typename U>
 				NkRectT(const NkVec2T<U> &sourcePosition, const NkVec2T<U> &sourceSize)
 					: position(sourcePosition), size(sourceSize) {
 				}
 
-				/// Constructeur de conversion cross-type depuis NkRectT<U>
+				/**
+				 * @brief Constructeur de conversion cross-type depuis NkRectT<U>
+				 * @param source Objet source de la conversion
+				 */
 				template <typename U>
 				NkRectT(const NkRectT<U> &source)
 					: position(static_cast<NkVec2T<T>>(source.position)), size(static_cast<NkVec2T<T>>(source.size)) {
@@ -227,7 +302,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Opérateur d'affectation
 				// -----------------------------------------------------------------
-				/// Affectation depuis un NkRectT de même type T
+				/**
+				 * @brief Affectation depuis un NkRectT de même type T
+				 * @param source Objet source de la conversion
+				 * @return Référence vers l'objet courant, modifié
+				 */
 				NkRectT &operator=(const NkRectT &source) {
 					x = source.x;
 					y = source.y;
@@ -239,17 +318,26 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Accesseurs géométriques
 				// -----------------------------------------------------------------
-				/// GetCenter : retourne le point central du rectangle
+				/**
+				 * @brief GetCenter : retourne le point central du rectangle
+				 * @return Le vecteur obtenu : point central du rectangle
+				 */
 				NkVec2T<T> GetCenter() const {
 					return NkVec2T<T>(x + width / static_cast<T>(2), y + height / static_cast<T>(2));
 				}
 
-				/// GetCenterX : retourne la coordonnée X du centre
+				/**
+				 * @brief GetCenterX : retourne la coordonnée X du centre
+				 * @return La valeur calculée : coordonnée X du centre
+				 */
 				T GetCenterX() const {
 					return x + width / static_cast<T>(2);
 				}
 
-				/// GetCenterY : retourne la coordonnée Y du centre
+				/**
+				 * @brief GetCenterY : retourne la coordonnée Y du centre
+				 * @return La valeur calculée : coordonnée Y du centre
+				 */
 				T GetCenterY() const {
 					return y + height / static_cast<T>(2);
 				}
@@ -257,13 +345,22 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Requêtes de containment
 				// -----------------------------------------------------------------
-				/// Contains (scalaire) : teste si un point (px, py) est dans le rectangle
-				/// Note : bord droit et bas exclusifs (convention demi-ouvert)
+				/**
+				 * @brief Contains (scalaire) : teste si un point (px, py) est dans le rectangle
+				 * Note : bord droit et bas exclusifs (convention demi-ouvert)
+				 * @param pointX Coordonnée X du point
+				 * @param pointY Coordonnée Y du point
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : teste si un point (px, py) est dans le rectangle Note
+				 */
 				bool Contains(T pointX, T pointY) const {
 					return (pointX >= x) && (pointX < (x + width)) && (pointY >= y) && (pointY < (y + height));
 				}
 
-				/// Contains (vectoriel) : teste si un point vectoriel est dans le rectangle
+				/**
+				 * @brief Contains (vectoriel) : teste si un point vectoriel est dans le rectangle
+				 * @param point Point testé ou transformé
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : teste si un point vectoriel est dans le rectangle
+				 */
 				template <typename U> bool Contains(const NkVec2T<U> &point) const {
 					return Contains(static_cast<T>(point.x), static_cast<T>(point.y));
 				}
@@ -271,13 +368,23 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Opérateurs de comparaison
 				// -----------------------------------------------------------------
-				/// Égalité : comparaison stricte des quatre composantes
+				/**
+				 * @brief Égalité : comparaison stricte des quatre composantes
+				 * @param left Opérande de gauche
+				 * @param right Opérande de droite
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison stricte des quatre composantes
+				 */
 				friend bool operator==(const NkRectT &left, const NkRectT &right) noexcept {
 					return (left.x == right.x) && (left.y == right.y) && (left.width == right.width) &&
 						   (left.height == right.height);
 				}
 
-				/// Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
+				/**
+				 * @brief Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
+				 * @param left Opérande de gauche
+				 * @param right Opérande de droite
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité (principe DRY)
+				 */
 				friend bool operator!=(const NkRectT &left, const NkRectT &right) noexcept {
 					return !(left == right);
 				}
@@ -285,7 +392,10 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Sérialisation et E/S
 				// -----------------------------------------------------------------
-				/// ToString : conversion en chaîne formatée pour débogage
+				/**
+				 * @brief ToString : conversion en chaîne formatée pour débogage
+				 * @return La chaîne obtenue : conversion en chaîne formatée pour débogage
+				 */
 				NkString ToString() const {
 					return NkFormat("NkRectT[pos({0}, {1}); size({2}, {3})]", x, y, width, height);
 				}
@@ -295,35 +405,63 @@ namespace nkentseu {
 		// =================================================================
 		// Aliases de types pour NkRectT<T>
 		// =================================================================
-		/// Alias de `NkRectT<int32>`.
+		/**
+		 * @brief Alias de `NkRectT<int32>`.
+		 */
 		using NkIntRect = NkRectT<int32>;	  // Rectangle entier pour UI/grid
-		/// Alias de `NkRectT<float32>`.
+		/**
+		 * @brief Alias de `NkRectT<float32>`.
+		 */
 		using NkFloatRect = NkRectT<float32>; // Rectangle float pour géométrie
-		/// Noms canoniques 2D (utilises par NKCanvas/NKUI/NKRenderer). Domicilies
-		/// ici car ce sont des types purement math ; NKCanvas ne fait que les
-		/// re-exporter dans le namespace renderer pour la commodite.
+		/**
+		 * @brief Noms canoniques 2D (utilises par NKCanvas/NKUI/NKRenderer). Domicilies
+		 * ici car ce sont des types purement math ; NKCanvas ne fait que les
+		 * re-exporter dans le namespace renderer pour la commodite.
+		 */
 		using NkRect2i = NkRectT<int32>;   // alias 2D entier (clip, viewport, UI)
-		/// Alias de `NkRectT<float32>`.
+		/**
+		 * @brief Alias de `NkRectT<float32>`.
+		 */
 		using NkRect2f = NkRectT<float32>; // alias 2D float (geometrie 2D)
-		/// Alias de `NkRectT<float64>`.
+		/**
+		 * @brief Alias de `NkRectT<float64>`.
+		 */
 		using NkRect2d = NkRectT<float64>;
-		/// Alias de `NkRectT<uint32>`.
+		/**
+		 * @brief Alias de `NkRectT<uint32>`.
+		 */
 		using NkRect2u = NkRectT<uint32>;
-		/// Alias de `NkRectT<float32>`.
+		/**
+		 * @brief Alias de `NkRectT<float32>`.
+		 */
 		using NkRectF = NkRectT<float32>;
-		/// Alias de `NkRectT<float64>`.
+		/**
+		 * @brief Alias de `NkRectT<float64>`.
+		 */
 		using NkRectD = NkRectT<float64>;
-		/// Alias de `NkRectT<int32>`.
+		/**
+		 * @brief Alias de `NkRectT<int32>`.
+		 */
 		using NkRectI = NkRectT<int32>;
-		/// Alias de `NkRectT<uint32>`.
+		/**
+		 * @brief Alias de `NkRectT<uint32>`.
+		 */
 		using NkRectU = NkRectT<uint32>;
-		/// Alias de `NkRectT<float32>`.
+		/**
+		 * @brief Alias de `NkRectT<float32>`.
+		 */
 		using NkRectf = NkRectT<float32>;
-		/// Alias de `NkRectT<float64>`.
+		/**
+		 * @brief Alias de `NkRectT<float64>`.
+		 */
 		using NkRectd = NkRectT<float64>;
-		/// Alias de `NkRectT<int32>`.
+		/**
+		 * @brief Alias de `NkRectT<int32>`.
+		 */
 		using NkRecti = NkRectT<int32>;
-		/// Alias de `NkRectT<uint32>`.
+		/**
+		 * @brief Alias de `NkRectT<uint32>`.
+		 */
 		using NkRectu = NkRectT<uint32>;
 
 		// =================================================================
@@ -342,9 +480,14 @@ namespace nkentseu {
 		// respire et une qui a l'air inachevee.
 		// =================================================================
 
-		/// NkBoundingRect : le plus petit rectangle contenant les `count` premiers
-		/// rectangles pointes par `rects`. Rend un rectangle nul si `count`
-		/// vaut 0 -- un appelant qui n'a rien a englober n'a rien a centrer.
+		/**
+		 * @brief NkBoundingRect : le plus petit rectangle contenant les `count` premiers
+		 * rectangles pointes par `rects`. Rend un rectangle nul si `count`
+		 * vaut 0 -- un appelant qui n'a rien a englober n'a rien a centrer.
+		 * @param rects Tableau de pointeurs vers les rectangles
+		 * @param count Nombre d'éléments
+		 * @return Le rectangle obtenu : le plus petit rectangle contenant les `count` premiers rectangles pointes par `rects`
+		 */
 		template <typename T>
 		inline NkRectT<T> NkBoundingRect(NkRectT<T> *const *rects, uint32 count) {
 			if (rects == nullptr || count == 0) {
@@ -372,13 +515,15 @@ namespace nkentseu {
 			return NkRectT<T>(left, top, right - left, bottom - top);
 		}
 
-		/// NkCenterWithin : translate TOUS les rectangles pour que leur boite
-		/// englobante soit centree dans `region`. Les tailles et les positions
-		/// RELATIVES sont conservees exactement -- c'est une translation, pas
-		/// une mise a l'echelle.
-		///
-		/// 📌 Le decalage se calcule une fois sur la boite, puis s'applique a
-		/// tous : centrer chaque rectangle separement les empilerait.
+		/**
+		 * @brief NkCenterWithin : translate TOUS les rectangles pour que leur boite
+		 * englobante soit centree dans `region`. Les tailles et les positions
+		 * RELATIVES sont conservees exactement -- c'est une translation, pas
+		 * @param rects Tableau de pointeurs vers les rectangles
+		 * @param count Nombre d'éléments
+		 * @param region Rectangle dans lequel on centre
+		 * @note Détail : Docs/reference/fr/NKMath/NkRectangle.md (section « NkCenterWithin »)
+		 */
 		template <typename T>
 		inline void NkCenterWithin(NkRectT<T> *const *rects, uint32 count, const NkRectT<T> &region) {
 			if (rects == nullptr || count == 0) {
@@ -401,13 +546,23 @@ namespace nkentseu {
 	// Permet d'utiliser NkRectT<T> et NkRectangle avec NkFormat() et les
 	// utilitaires d'E/S du projet, avec support des options de formatage.
 	// =====================================================================
-	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	/**
+	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	 * @param rectangle Rectangle concerné
+	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkRectT<T> &rectangle, const NkFormatProps &formatProperties = {}) {
 		return formatProperties.ApplyWidth(NkStringView(rectangle.ToString()), false);
 	}
 
-	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	/**
+	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	 * @param rectangle Rectangle concerné
+	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 */
 	inline NkString NkToString(const math::NkRectangle &rectangle, const NkFormatProps &formatProperties = {}) {
 		return formatProperties.ApplyWidth(NkStringView(rectangle.ToString()), false);
 	}

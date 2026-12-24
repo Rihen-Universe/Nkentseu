@@ -1,4 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkConvexHull2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Enveloppe convexe d'un nuage de points 2D (chaîne monotone d'Andrew), en en-tête seul.
+ * @ingroup NKMath
+ */
+
 #pragma once
 // =============================================================================
 // NkConvexHull2D.h — enveloppe convexe d'un nuage de points 2D (en-tete seul).
@@ -46,7 +53,12 @@ namespace nkentseu {
 
 	} // namespace detail
 
-	/// Enveloppe convexe de `n` points ; `output` recoit les sommets en ordre anti-horaire.
+	/**
+	 * @brief Enveloppe convexe de `n` points ; `output` recoit les sommets en ordre anti-horaire.
+	 * @param points Points à traiter
+	 * @param n Nombre de points du tableau `points`
+	 * @param output Reçoit (sortie) : tableau de sortie, rempli par la fonction
+	 */
 	inline void NkConvexHull2D(const NkVec2f *points, usize n, NkVector<NkVec2f> &output) {
 		output.Clear();
 		if (n == 0 || points == nullptr) {
@@ -101,7 +113,11 @@ namespace nkentseu {
 		}
 	}
 
-	/// Variante sur un NkVector.
+	/**
+	 * @brief Variante sur un NkVector.
+	 * @param points Points à traiter
+	 * @param output Reçoit (sortie) : tableau de sortie, rempli par la fonction
+	 */
 	inline void NkConvexHull2D(const NkVector<NkVec2f> &points, NkVector<NkVec2f> &output) {
 		NkConvexHull2D(points.Data(), points.Size(), output);
 	}
