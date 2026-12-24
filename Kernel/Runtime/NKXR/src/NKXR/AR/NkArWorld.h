@@ -82,10 +82,12 @@ namespace nkentseu {
 			// connu entre dans la carte. Sans cela, seul le premier marqueur
 			// compte et l'on ne peut pas parcourir une pièce.
 			bool extendMap = true;
+
 			// Un marqueur vu de très loin ou de trop biais donne une pose
 			// imprécise : l'inscrire dans la carte propagerait l'erreur à tout
 			// ce qui sera posé ensuite. On exige une taille minimale à l'image.
 			float32 minEdgePixelsToMap = 60.f;
+
 			// Nombre d'images consécutives pendant lesquelles un marqueur doit
 			// être vu AVANT qu'on ne lui confie quoi que ce soit.
 			//
@@ -98,12 +100,14 @@ namespace nkentseu {
 			// suivre la caméra. Une fausse détection est fugace ; un vrai
 			// marqueur persiste. Exiger la durée les sépare sans rien coûter.
 			uint32 minFramesToTrust = 5;
+
 			// Suivre la ROTATION de la caméra par l'image quand aucun marqueur
 			// n'est visible. Sans cela, l'objet reste collé à l'écran dès qu'on
 			// pivote — le défaut le plus voyant de l'AR par marqueurs. Ne couvre
 			// PAS la translation (voir NkArFlow, qui l'explique).
 			bool trackByImage = true;
 			NkArFlowConfig flow;
+
 			// Préférer les CAPTEURS à l'image quand l'appareil en a. Un
 			// gyroscope mesure la rotation sans texture, sans lumière, et sans
 			// se laisser tromper par quelqu'un qui traverse le champ ; tout le
@@ -121,10 +125,12 @@ namespace nkentseu {
 			// À rebasculer le jour où l'IMU tournera sur son propre fil, avec sa
 			// propre boucle d'événements.
 			bool preferSensors = false;
+
 			// Au-delà de ce résidu d'ajustement, on refuse le mouvement estimé :
 			// la scène a changé (objet qui passe, forte parallaxe) plutôt que la
 			// caméra. Mieux vaut figer que partir n'importe où.
 			float32 maxFlowResidualPixels = 2.5f;
+
 			// Images sans aucun repère AVANT de déclarer la pose perdue. 0 =
 			// jamais. Passé ce délai, une pose entretenue à l'estime ne vaut
 			// plus rien : l'afficher tromperait l'utilisateur.
@@ -144,7 +150,10 @@ namespace nkentseu {
 				 * @brief Pose les réglages ; ne touche pas à la carte (voir Reset).
 				 * @param config Les réglages (copiés).
 				 */
-				void Initialize(const NkArWorldConfig &config) { mConfig = config; }
+				void Initialize(const NkArWorldConfig &config) {
+					mConfig = config;
+				}
+
 				/**
 				 * @brief Oublie le monde : carte, objets, pose de la caméra (identité), suivi par l'image et compteurs.
 				 */
@@ -167,22 +176,33 @@ namespace nkentseu {
 				 * @brief La pose de la caméra dans le monde ; une pose ancienne reste utilisable, IsLocalizedNow dit si elle est fraîche.
 				 * @return La dernière pose connue (identité avant la première localisation).
 				 */
-				const NkXrPose &GetCameraPose() const { return mCameraInWorld; }
+				const NkXrPose &GetCameraPose() const {
+					return mCameraInWorld;
+				}
+
 				/**
 				 * @brief Dit si la caméra a été localisée par un marqueur à cette image.
 				 * @return La valeur rendue par le dernier Update.
 				 */
-				bool IsLocalizedNow() const { return mLocalizedThisFrame; }
+				bool IsLocalizedNow() const {
+					return mLocalizedThisFrame;
+				}
+
 				/**
 				 * @brief Dit si le monde a une origine, c'est-à-dire si la caméra a déjà été localisée une fois.
 				 * @return true après la première localisation.
 				 */
-				bool HasEverLocalized() const { return mHasOrigin; }
+				bool HasEverLocalized() const {
+					return mHasOrigin;
+				}
+
 				/**
 				 * @brief Le nombre d'images depuis la dernière localisation par marqueur.
 				 * @return 0 à l'image où la caméra est localisée.
 				 */
-				uint32 GetFramesSinceLocalized() const { return mFramesSinceLocalized; }
+				uint32 GetFramesSinceLocalized() const {
+					return mFramesSinceLocalized;
+				}
 
 				// La caméra est suivie PAR L'IMAGE à cette image : aucun
 				// marqueur en vue, mais sa rotation vient d'être mesurée. La
@@ -192,7 +212,10 @@ namespace nkentseu {
 				 * @brief Dit si la rotation de la caméra a été mesurée PAR L'IMAGE à cette image (aucun marqueur en vue) : crédible en rotation, dérive en translation.
 				 * @return true si le suivi par l'image a servi à cette image.
 				 */
-				bool IsTrackingByImage() const { return mFlowThisFrame; }
+				bool IsTrackingByImage() const {
+					return mFlowThisFrame;
+				}
+
 				/**
 				 * @brief La rotation vient-elle des CAPTEURS à cette image ? Le dire
 				 * permet à l'application d'afficher sur quoi elle s'appuie —
@@ -200,17 +223,26 @@ namespace nkentseu {
 				 * dans le noir, un suivi par image ne l'est pas.
 				 * @return true si les capteurs ont donné la rotation à cette image.
 				 */
-				bool IsTrackingBySensors() const { return mImuThisFrame; }
+				bool IsTrackingBySensors() const {
+					return mImuThisFrame;
+				}
+
 				/**
 				 * @brief La centrale inertielle du monde, pour l'interroger ou l'arrêter.
 				 * @return Une référence sur la centrale.
 				 */
-				NkArImu &Imu() { return mImu; }
+				NkArImu &Imu() {
+					return mImu;
+				}
+
 				/**
 				 * @brief Le dernier résultat du suivi par l'image.
 				 * @return Le résultat du dernier Track.
 				 */
-				const NkArFlowResult &GetLastFlow() const { return mLastFlow; }
+				const NkArFlowResult &GetLastFlow() const {
+					return mLastFlow;
+				}
+
 				// Rotation CUMULÉE depuis la dernière localisation par marqueur,
 				// en degrés (lacet, tangage, roulis). Le chiffre à comparer au
 				// geste réel : c'est lui, et non l'estimation d'une seule image,
@@ -220,6 +252,7 @@ namespace nkentseu {
 				 * @return Lacet, tangage, roulis, en degrés.
 				 */
 				NkVec3f GetBlindRotationDeg() const;
+
 				// La pose est-elle encore utilisable ? Faux quand plus rien ne
 				// l'entretient depuis trop longtemps : l'application doit alors
 				// CACHER ses objets plutôt que d'afficher une place inventée.
@@ -249,18 +282,21 @@ namespace nkentseu {
 				 * @return Le handle de l'objet, ou 0 si le monde n'a pas encore d'origine.
 				 */
 				uint32 PlaceInFrontOfCamera(float32 metersAhead);
+
 				/**
 				 * @brief Pose un objet à une pose donnée du monde.
 				 * @param poseInWorld La pose de l'objet dans le monde.
 				 * @return Le handle de l'objet, non nul.
 				 */
 				uint32 Place(const NkXrPose &poseInWorld);
+
 				/**
 				 * @brief Retire un objet posé.
 				 * @param handle Le handle rendu par Place ou PlaceInFrontOfCamera.
 				 * @return true si l'objet existait et a été retiré.
 				 */
 				bool Remove(uint32 handle);
+
 				/**
 				 * @brief Retire tous les objets posés ; la carte reste.
 				 */
@@ -298,18 +334,25 @@ namespace nkentseu {
 				 * @param id Le code du marqueur.
 				 * @return L'entrée de la carte, ou nullptr si le marqueur n'y est pas ; valide jusqu'au prochain Update ou Reset.
 				 */
-				const NkArMapEntry *Find(int32 id) const { return FindMapEntry(id); }
+				const NkArMapEntry *Find(int32 id) const {
+					return FindMapEntry(id);
+				}
 
 				/**
 				 * @brief Les objets posés dans le monde.
 				 * @return La liste des objets.
 				 */
-				const NkVector<NkArAnchor> &GetAnchors() const { return mAnchors; }
+				const NkVector<NkArAnchor> &GetAnchors() const {
+					return mAnchors;
+				}
+
 				/**
 				 * @brief Les marqueurs de la carte.
 				 * @return La liste des marqueurs situés dans le monde.
 				 */
-				const NkVector<NkArMapEntry> &GetMap() const { return mMap; }
+				const NkVector<NkArMapEntry> &GetMap() const {
+					return mMap;
+				}
 
 			private:
 				const NkArMapEntry *FindMapEntry(int32 id) const;

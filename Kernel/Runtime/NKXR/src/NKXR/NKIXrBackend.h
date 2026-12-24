@@ -63,6 +63,7 @@ namespace nkentseu {
 			float32 yawDegrees = 0.f;
 			float32 pitchDegrees = 0.f;
 			NkVec3f position{ 0.f, 1.70f, 0.f };
+
 			// FOV imposé (sinon symétrique, dérivé de l'aspect de la fenêtre).
 			bool fovOverride = false;
 			NkXrFov fov{};
@@ -79,11 +80,13 @@ namespace nkentseu {
 		 */
 		struct NkXrSessionDesc {
 			NkXrBackendType backend = NkXrBackendType::NK_XR_BACKEND_SIMULATOR;
+
 			// Fenêtre hôte du simulateur (stéréo côte à côte + souris/clavier).
 			// nullptr accepté : mode « sans tête » pour les tests numériques —
 			// le simulateur tourne alors sur sa pose scriptée, sans entrées.
 			NkWindow *window = nullptr;
 			float32 ipdMeters = 0.063f;  ///< Écart interpupillaire.
+
 			// Profondeur de la projection recommandée par GetSystemInfo — le
 			// backend n'impose rien, il mémorise pour qui la lui demande.
 			bool depthZeroToOne = false;
@@ -97,6 +100,7 @@ namespace nkentseu {
 			bool halfRate = true;                ///< verrou demi-cadence (régularité)
 			bool submitDepthLayer = true;        ///< profondeur au compositeur
 			float32 requestedRefreshRateHz = 0.f;///< 0 = laisser le runtime décider
+
 			// Chemin d'un loader OpenXR à charger en priorité (nullptr = auto).
 			const char *openXrLoaderPath = nullptr;
 			bool listExtensions = false;         ///< journaliser les extensions du runtime
@@ -195,6 +199,7 @@ namespace nkentseu {
 				 * @return false si le backend ne peut pas servir (pas de runtime, pas de casque) ; la fabrique le détruit alors.
 				 */
 				virtual bool Initialize(const NkXrSessionDesc &desc) = 0;
+
 				/**
 				 * @brief Arrête le backend et libère ses ressources ; appelé par NkXrBackendFactory::Destroy.
 				 */
@@ -214,6 +219,7 @@ namespace nkentseu {
 					outRequirements = NkXrVulkanRequirements{};
 					return true;
 				}
+
 				/**
 				 * @brief Le VkPhysicalDevice qu'impose le runtime, à utiliser PENDANT la création du device NKRHI.
 				 *   Par défaut : nullptr (aucune contrainte).
@@ -224,6 +230,7 @@ namespace nkentseu {
 					(void)vkInstance;
 					return nullptr;
 				}
+
 				/**
 				 * @brief Remet au backend les handles Vulkan créés par l'application, APRÈS la création du device. Par défaut : accepté sans effet.
 				 * @param binding L'instance, le device physique, le device et la file graphique.
@@ -251,6 +258,7 @@ namespace nkentseu {
 					(void)height;
 					return true;
 				}
+
 				// depthLeft/Right = 0 : pas de profondeur soumise. La fournir
 				// permet au compositeur une reprojection POSITIONNELLE (et
 				// pas seulement en rotation) : une frame manquée se voit
@@ -290,11 +298,13 @@ namespace nkentseu {
 				 * @return Le nom, la taille recommandée par œil et l'écart des pupilles.
 				 */
 				virtual NkXrSystemInfo GetSystemInfo() const = 0;
+
 				/**
 				 * @brief L'état courant de la session, selon la machine d'états d'OpenXR.
 				 * @return L'état de IDLE à EXITING.
 				 */
 				virtual NkXrSessionState GetState() const = 0;
+
 				/**
 				 * @brief Retire l'événement de session le plus ancien de la file.
 				 * @param outEvent Reçoit l'événement (inchangé si la file est vide).
@@ -307,11 +317,13 @@ namespace nkentseu {
 				 * @return false si la session n'est pas READY ou si le runtime refuse.
 				 */
 				virtual bool BeginSession() = 0;
+
 				/**
 				 * @brief Termine la session ; l'état doit être STOPPING.
 				 * @return false si la session n'est pas STOPPING ou si le runtime refuse.
 				 */
 				virtual bool EndSession() = 0;
+
 				/**
 				 * @brief Demande la fin définitive de la session ; l'état passe ensuite à STOPPING puis EXITING, par événements.
 				 */
@@ -323,11 +335,13 @@ namespace nkentseu {
 				 * @return false si la session n'est pas dans un état où la boucle de frame tourne.
 				 */
 				virtual bool WaitFrame(NkXrFrameState &outState) = 0;
+
 				/**
 				 * @brief Ouvre la frame courante, après WaitFrame.
 				 * @return false si le runtime refuse l'ouverture.
 				 */
 				virtual bool BeginFrame() = 0;
+
 				/**
 				 * @brief Soumet les couches de la frame ouverte au compositeur et la ferme.
 				 * @param info L'instant d'affichage de la frame et ses couches (lues pendant l'appel seulement).
@@ -363,12 +377,14 @@ namespace nkentseu {
 				 * @param count Le nombre de déclarations.
 				 */
 				virtual void AttachActions(const NkXrActionDesc *actions, uint32 count) = 0;
+
 				/**
 				 * @brief Relit le matériel et met à jour l'état de toutes les actions attachées.
 				 * @param now L'instant de la synchronisation.
 				 * @return false si la synchronisation échoue.
 				 */
 				virtual bool SyncActions(NkXrTime now) = 0;
+
 				// Vibration (action NK_XR_ACTION_HAPTIC). amplitude [0,1],
 				// durée en secondes, fréquence 0 = au choix du runtime.
 				// Défaut neutre : le simulateur n'a rien à faire vibrer.
@@ -388,6 +404,7 @@ namespace nkentseu {
 					(void)frequencyHz;
 					return true;
 				}
+
 				/**
 				 * @brief L'état d'une action booléenne, après le dernier SyncActions.
 				 * @param handle L'action.
@@ -395,6 +412,7 @@ namespace nkentseu {
 				 * @return false si le handle est invalide.
 				 */
 				virtual bool GetActionStateBool(NkXrActionHandle handle, NkXrActionStateBool &outState) = 0;
+
 				/**
 				 * @brief L'état d'une action flottante, après le dernier SyncActions.
 				 * @param handle L'action.
@@ -402,6 +420,7 @@ namespace nkentseu {
 				 * @return false si le handle est invalide.
 				 */
 				virtual bool GetActionStateFloat(NkXrActionHandle handle, NkXrActionStateFloat &outState) = 0;
+
 				/**
 				 * @brief L'état d'une action 2D, après le dernier SyncActions.
 				 * @param handle L'action.
@@ -409,6 +428,7 @@ namespace nkentseu {
 				 * @return false si le handle est invalide.
 				 */
 				virtual bool GetActionStateVec2(NkXrActionHandle handle, NkXrActionStateVec2 &outState) = 0;
+
 				/**
 				 * @brief La pose d'une action de type pose (visée ou paume), exprimée dans l'espace demandé, à l'instant time.
 				 * @param handle L'action, de type NK_XR_ACTION_POSE.
@@ -432,6 +452,7 @@ namespace nkentseu {
 					outMetrics = NkXrPerfMetrics{};
 					return false;
 				}
+
 				// Cadences d'affichage proposées / courante / demandée.
 				/**
 				 * @brief Les cadences d'affichage que propose le runtime. Par défaut : aucune.
@@ -444,6 +465,7 @@ namespace nkentseu {
 					(void)capacity;
 					return 0;
 				}
+
 				/**
 				 * @brief La cadence d'affichage courante. Par défaut : 0.
 				 * @return La cadence en Hz, ou 0 si elle est inconnue.
@@ -451,6 +473,7 @@ namespace nkentseu {
 				virtual float32 GetDisplayRefreshRate() {
 					return 0.f;
 				}
+
 				/**
 				 * @brief Demande une cadence d'affichage au runtime. Par défaut : refusé.
 				 * @param hz La cadence voulue, en Hz, parmi celles que rend GetDisplayRefreshRates.
@@ -460,6 +483,7 @@ namespace nkentseu {
 					(void)hz;
 					return false;
 				}
+
 				// Masque de visibilité d'un œil (zones jamais vues).
 				/**
 				 * @brief Le masque de visibilité d'un œil (zones jamais vues à travers la lentille). Par défaut : aucun.
@@ -503,6 +527,7 @@ namespace nkentseu {
 				 * @return Le backend prêt, possédé par l'appelant (à rendre par Destroy), ou nullptr si Initialize a échoué.
 				 */
 				static NKIXrBackend *Create(const NkXrSessionDesc &desc);
+
 				// Référence de pointeur : Shutdown + libération + nullptr, pour
 				// qu'un backend détruit ne puisse pas survivre par une copie
 				// oubliée du pointeur.

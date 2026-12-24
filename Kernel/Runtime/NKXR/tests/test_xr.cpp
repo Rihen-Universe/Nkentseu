@@ -79,6 +79,7 @@ int main() {
 		clip = MulPoint(projGl, { 0.f, 0.f, -nearP, 1.f });
 		CHECK(Near(clip.z / clip.w, -1.f), "proj asym [-1,1] : near -> -1");
 	}
+
 	{
 		// Cas symétrique : doit coïncider coefficient par coefficient avec la
 		// Perspective du moteur (même FOV vertical, aspect depuis les tangentes)
@@ -94,6 +95,7 @@ int main() {
 				same = false;
 			}
 		}
+
 		CHECK(same, "proj symétrique == NkMat4::Perspective (16 coefficients)");
 	}
 
@@ -123,6 +125,7 @@ int main() {
 				}
 			}
 		}
+
 		CHECK(isIdentity, "ToViewMatrix * ToMat4 == identité");
 
 		// pose * pose^-1 == identité (position ET orientation).
@@ -136,6 +139,7 @@ int main() {
 		const NkQuatf from{};
 		const NkQuatf to = NkQuatf(math::NkMat4f::RotationY(math::NkAngle::FromRad(30.f * kDeg))).Normalized();
 		const math::NkVec3f omega = NkXrAngularVelocity(from, to, 0.1f);
+
 		// 30° en 0,1 s = 5,236 rad/s autour de Y — le signe de l'axe compte.
 		CHECK(Near(omega.y, (30.f * kDeg) / 0.1f, 1e-2f) && Near(omega.x, 0.f) && Near(omega.z, 0.f),
 			  "vitesse angulaire : 30°/0,1s autour de +Y");
@@ -179,6 +183,7 @@ int main() {
 		backend.DebugSetHead(90.f * kDeg, 0.f, { 0.f, 1.7f, 0.f });
 		CHECK(backend.LocateViews(NkXrSpaceType::NK_XR_SPACE_STAGE, NkXrSession::Now(), views), "LocateViews yaw 90°");
 		const math::NkVec3f gap = views[1].position - views[0].position;
+
 		// Tête tournée de +90° : droite locale (+X) pointe vers -Z monde.
 		CHECK(Near(gap.Len(), desc.ipdMeters, 1e-4f), "écart des yeux == IPD");
 		CHECK(Near(gap.z, -desc.ipdMeters, 1e-4f) && Near(gap.x, 0.f, 1e-4f), "écart porté par la droite TOURNÉE de la tête");
@@ -197,6 +202,7 @@ int main() {
 				++stateEvents;
 			}
 		}
+
 		// READY + SYNCHRONIZED + VISIBLE + FOCUSED = 4 transitions annoncées.
 		CHECK(stateEvents == 4, "4 événements d'état (READY..FOCUSED)");
 

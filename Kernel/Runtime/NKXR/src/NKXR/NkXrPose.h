@@ -139,17 +139,21 @@ namespace nkentseu {
 			if (dtSeconds <= 0.f) {
 				return NkVec3f(0.f, 0.f, 0.f);
 			}
+
 			NkQuatf delta = (to * from.Conjugate()).Normalized();
+
 			// Les deux hémisphères du quaternion codent la même rotation ; on
 			// force le chemin court, sinon un delta minuscule peut se lire
 			// comme un tour presque complet dans l'autre sens.
 			if (delta.w < 0.f) {
 				delta = NkQuatf(-delta.x, -delta.y, -delta.z, -delta.w);
 			}
+
 			const float32 angleRad = delta.Angle().Rad();
 			if (angleRad <= 1e-6f) {
 				return NkVec3f(0.f, 0.f, 0.f);
 			}
+
 			return delta.Axis() * (angleRad / dtSeconds);
 		}
 
@@ -167,11 +171,13 @@ namespace nkentseu {
 			const float32 speedRad = velocity.angular.Len();
 			if (speedRad > 1e-6f) {
 				const NkVec3f axis = velocity.angular * (1.f / speedRad);
+
 				// Delta en espace de BASE : il se compose à GAUCHE de
 				// l'orientation courante (même convention que la mesure).
 				const NkQuatf delta(math::NkAngle::FromRad(speedRad * dtSeconds), axis);
 				result.orientation = (delta * pose.orientation).Normalized();
 			}
+
 			return result;
 		}
 

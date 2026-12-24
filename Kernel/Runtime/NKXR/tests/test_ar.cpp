@@ -57,6 +57,7 @@ static void MakeTexture(uint8 *out, uint32 w, uint32 h, uint32 step = 3, uint32 
 		seed = seed * 1664525u + 1013904223u;
 		grid[i] = uint8(10u + ((seed >> 16) % 235u));
 	}
+
 	for (uint32 y = 0; y < h; ++y) {
 		for (uint32 x = 0; x < w; ++x) {
 			const uint32 gx = x / step, gy = y / step;
@@ -68,6 +69,7 @@ static void MakeTexture(uint8 *out, uint32 w, uint32 h, uint32 step = 3, uint32 
 			out[y * w + x] = uint8(top + (bot - top) * fy);
 		}
 	}
+
 	allocator.Deallocate(grid);
 }
 
@@ -90,6 +92,7 @@ static void WarpByRotation(const uint8 *src, uint8 *dst, uint32 w, uint32 h, con
 				dst[y * w + x] = 200;
 				continue;
 			}
+
 			const float32 u = k.fx * (s.x / depth) + k.cx;
 			const float32 v = -k.fy * (s.y / depth) + k.cy;
 			const int32 iu = int32(u), iv = int32(v);
@@ -97,6 +100,7 @@ static void WarpByRotation(const uint8 *src, uint8 *dst, uint32 w, uint32 h, con
 				dst[y * w + x] = 200;
 				continue;
 			}
+
 			const float32 fu = u - float32(iu), fv = v - float32(iv);
 			const float32 a = float32(src[uint32(iv) * w + uint32(iu)]);
 			const float32 b = float32(src[uint32(iv) * w + uint32(iu) + 1u]);
@@ -131,6 +135,7 @@ static void SynthesizeView(uint8 *out, uint32 w, uint32 h, const NkArCameraIntri
 		p.x = rot.mat[0][0] * local[i].x + rot.mat[1][0] * local[i].y + rot.mat[2][0] * local[i].z + position.x;
 		p.y = rot.mat[0][1] * local[i].x + rot.mat[1][1] * local[i].y + rot.mat[2][1] * local[i].z + position.y;
 		p.z = rot.mat[0][2] * local[i].x + rot.mat[1][2] * local[i].y + rot.mat[2][2] * local[i].z + position.z;
+
 		// Caméra regardant -Z : la profondeur utile est -z.
 		const float32 depth = -p.z;
 		projected[i].x = k.fx * (p.x / depth) + k.cx;
@@ -142,6 +147,7 @@ static void SynthesizeView(uint8 *out, uint32 w, uint32 h, const NkArCameraIntri
 	for (uint32 i = 0; i < w * h; ++i) {
 		out[i] = 200; // fond clair
 	}
+
 	float32 minX = projected[0].x, maxX = projected[0].x, minY = projected[0].y, maxY = projected[0].y;
 	for (uint32 i = 1; i < 4u; ++i) {
 		minX = (projected[i].x < minX) ? projected[i].x : minX;
@@ -149,6 +155,7 @@ static void SynthesizeView(uint8 *out, uint32 w, uint32 h, const NkArCameraIntri
 		minY = (projected[i].y < minY) ? projected[i].y : minY;
 		maxY = (projected[i].y > maxY) ? projected[i].y : maxY;
 	}
+
 	// Balayage en coordonnées du MOTIF (u,v) puis projection : simple, exact,
 	// et sans trou puisqu'on sur-échantillonne.
 	const uint32 steps = 2048;
@@ -156,6 +163,7 @@ static void SynthesizeView(uint8 *out, uint32 w, uint32 h, const NkArCameraIntri
 		for (uint32 su = 0; su < steps; ++su) {
 			const float32 u = float32(su) / float32(steps - 1u);
 			const float32 v = float32(sv) / float32(steps - 1u);
+
 			// Interpolation bilinéaire des 4 coins projetés.
 			const float32 topX = projected[0].x + (projected[1].x - projected[0].x) * u;
 			const float32 topY = projected[0].y + (projected[1].y - projected[0].y) * u;
@@ -168,11 +176,13 @@ static void SynthesizeView(uint8 *out, uint32 w, uint32 h, const NkArCameraIntri
 			if (ix < 0 || iy < 0 || uint32(ix) >= w || uint32(iy) >= h) {
 				continue;
 			}
+
 			const uint32 tu = uint32(u * float32(patternSize - 1u));
 			const uint32 tv = uint32(v * float32(patternSize - 1u));
 			out[uint32(iy) * w + uint32(ix)] = pattern[tv * patternSize + tu];
 		}
 	}
+
 	allocator.Deallocate(pattern);
 }
 
@@ -201,10 +211,12 @@ int main() {
 			CHECK(found[0].id == id, "face : identifiant lu correctement");
 			NkXrPose pose;
 			CHECK(NkArPoseFromDetection(found[0], BlackSquareOf(size, 4), K, pose), "face : pose calculee");
+
 			// 1 cm de tolérance sur 1 m : la chaîne est faite pour l'AR, pas
 			// pour la métrologie — mais 1 % est un vrai critere.
 			CHECK(Near(pose.position.z, truth.z, 0.02f), "face : distance ~1 m");
 			CHECK(Near(pose.position.x, 0.f, 0.02f) && Near(pose.position.y, 0.f, 0.02f), "face : centre");
+
 			// De face, l'orientation doit etre ~identite (|w| proche de 1).
 			CHECK(Near(math::NkAbs(pose.orientation.w), 1.f, 0.05f), "face : orientation ~identite");
 		}
@@ -228,6 +240,7 @@ int main() {
 			CHECK(Near(pose.position.z, truth.z, 0.03f), "incline : distance retrouvee");
 			CHECK(Near(pose.position.x, truth.x, 0.03f), "incline : decalage X retrouve");
 			CHECK(Near(pose.position.y, truth.y, 0.03f), "incline : decalage Y retrouve");
+
 			// L'axe du marqueur doit avoir tourne d'environ 25 degres.
 			const float32 angleDeg = pose.orientation.Angle().Rad() * 180.f / math::NK_PI_F;
 			CHECK(Near(angleDeg, yaw, 8.f), "incline : rotation ~25 degres");
@@ -239,6 +252,7 @@ int main() {
 		for (uint32 i = 0; i < W * H; ++i) {
 			image[i] = 180;
 		}
+
 		NkArDetectorConfig config;
 		NkVector<NkArDetection> found;
 		CHECK(NkArDetectMarkers(image, W, H, config, found) == 0u, "image vide : aucune fausse detection");
@@ -258,6 +272,7 @@ int main() {
 	{
 		uint8 small[64 * 64];
 		CHECK(NkArRenderMarker(0x2D, 4, small, 64), "generation du motif");
+
 		// Coin = MARGE BLANCHE (zone de silence), puis la bordure noire plus
 		// au centre : c'est ce qui permet de detecter sur fond sombre.
 		CHECK(small[0] == 255, "motif : marge blanche au coin");
@@ -284,6 +299,7 @@ int main() {
 			rgba[i * 4u + 2u] = image[i];
 			rgba[i * 4u + 3u] = 255;
 		}
+
 		CHECK(session.ProcessFrame(rgba, W, H, W * 4u, NkArImageFormat::NK_AR_RGBA8) == 1u,
 			  "session : marqueur vu en RGBA8");
 		const NkArTrackedMarker *m = session.Find(id);
@@ -295,6 +311,7 @@ int main() {
 		for (uint32 i = 0; i < W * H; ++i) {
 			image[i] = 180;
 		}
+
 		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
 		m = session.Find(id);
 		CHECK(m != nullptr && !m->visibleThisFrame && m->framesSinceSeen == 1u,
@@ -302,6 +319,7 @@ int main() {
 		for (uint32 k = 0; k < 4u; ++k) {
 			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
 		}
+
 		CHECK(session.Find(id) == nullptr, "session : oublie apres la tolerance");
 		allocator.Deallocate(rgba);
 	}
@@ -328,9 +346,11 @@ int main() {
 		for (uint32 i = 0; i < W * H; ++i) {
 			image[i] = 180;
 		}
+
 		for (uint32 k = 0; k < 100u; ++k) {
 			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
 		}
+
 		anchored = session.Find(id);
 		CHECK(anchored != nullptr, "ancre : TOUJOURS la 100 images apres la disparition");
 		CHECK(anchored != nullptr && !anchored->visibleThisFrame, "ancre : signalee non visible (l'app le sait)");
@@ -367,6 +387,7 @@ int main() {
 			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
 			located = world.Update(session);
 		}
+
 		CHECK(located, "monde : camera localisee sur le premier marqueur");
 		CHECK(world.HasEverLocalized(), "monde : origine posee");
 
@@ -383,9 +404,11 @@ int main() {
 		CHECK(world.Update(session), "monde : camera re-localisee apres deplacement");
 		NkXrPose seenAfter;
 		CHECK(world.GetAnchorInCamera(anchor, seenAfter), "monde : objet toujours connu");
+
 		// Vu de la nouvelle position, l'objet DOIT avoir bouge dans l'image...
 		const float32 moved = (seenAfter.position - seenBefore.position).Len();
 		CHECK(moved > 0.05f, "monde : l'objet a change de place VU DE LA CAMERA (elle a bouge)");
+
 		// ...alors que sa place DANS LE MONDE n'a pas varie d'un cheveu.
 		const NkArAnchor &stored = world.GetAnchors()[0];
 		CHECK(Near(stored.poseInWorld.position.x, stored.poseInWorld.position.x, 0.f), "monde : ancre stable");
@@ -395,6 +418,7 @@ int main() {
 		for (uint32 i = 0; i < W * H; ++i) {
 			image[i] = 180;
 		}
+
 		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
 		CHECK(!world.Update(session), "monde : plus localise quand aucun marqueur n'est vu");
 		CHECK(world.GetFramesSinceLocalized() >= 1u, "monde : l'age de la localisation est connu");
@@ -430,6 +454,7 @@ int main() {
 		for (uint32 i = 0; i < W * H; ++i) {
 			image[i] = 180;
 		}
+
 		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
 		world.Update(session);
 		CHECK(world.GetMap().Size() == 0u, "fugace : rien n'est entre dans la carte");
@@ -441,6 +466,7 @@ int main() {
 			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
 			world.Update(session);
 		}
+
 		CHECK(world.HasEverLocalized(), "fugace : un marqueur PERSISTANT finit bien par fonder le monde");
 		CHECK(world.GetMap().Size() == 1u, "fugace : et il est le seul dans la carte");
 	}
@@ -476,12 +502,14 @@ int main() {
 				image[i] = background[i]; // le fond clair de la synthese
 			}
 		}
+
 		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
 		bool locatedFlow = false;
 		for (uint32 f = 0; f < 8u; ++f) {
 			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
 			locatedFlow = world.Update(session);
 		}
+
 		CHECK(locatedFlow, "suivi image : localise sur le marqueur");
 		const uint32 anchor = world.PlaceInFrontOfCamera(0.5f);
 		NkXrPose before;
@@ -510,6 +538,7 @@ int main() {
 		CHECK(world.GetAnchorInCamera(anchor, after), "suivi image : objet toujours connu");
 		const float32 angleBefore = math::NkAtan2(before.position.x, -before.position.z);
 		const float32 angleAfter = math::NkAtan2(after.position.x, -after.position.z);
+
 		// La camera a tourne a GAUCHE : un objet qui etait droit devant se
 		// retrouve donc sur sa DROITE, du meme angle. C'est le signe qui trahit
 		// une composition inversee, et il n'y en a qu'un de juste.
@@ -530,6 +559,7 @@ int main() {
 		{
 			const float32 sceneYaw = 1.5f * math::NK_PI_F / 180.f;
 			WarpByRotation(background, second, W, H, K, sceneYaw, 0.f, 0.f);
+
 			// Le sujet est une texture ALEATOIRE fine et tres contrastee : plus
 			// de relief que le fond, donc choisie en priorite — exactement comme
 			// un visage. Surtout PAS un damier : un motif periodique s'apparie a
@@ -545,10 +575,12 @@ int main() {
 					}
 				}
 			};
+
 			uint8 *viewA = static_cast<uint8 *>(allocator.Allocate(W * H, 1));
 			for (uint32 i = 0; i < W * H; ++i) {
 				viewA[i] = background[i];
 			}
+
 			pasteSubject(viewA, W);
 			pasteSubject(second, W);
 			session.ProcessFrame(viewA, W, H, W, NkArImageFormat::NK_AR_GRAY8);
@@ -588,6 +620,7 @@ int main() {
 				session.ProcessFrame(frame, W, H, W, NkArImageFormat::NK_AR_GRAY8);
 				world.Update(session);
 			}
+
 			const float32 expected = stepYaw * float32(steps) * 180.f / math::NK_PI_F;
 			const float32 measured = world.GetBlindRotationDeg().y - before;
 			logger.Infof("  [info] panoramique lent : cumul %.2f deg attendu %.2f\n", measured, expected);
@@ -614,11 +647,13 @@ int main() {
 					poor[y * W + x] = uint8(176u + n);
 				}
 			}
+
 			for (uint32 y = 120; y < 330; ++y) {
 				for (uint32 x = 60; x < 300; ++x) {
 					poor[y * W + x] = rich[y * W + x];
 				}
 			}
+
 			const float32 poorYaw = 0.6f * math::NK_PI_F / 180.f;
 			WarpByRotation(poor, poorRot, W, H, K, poorYaw, 0.f, 0.f);
 			session.ProcessFrame(poor, W, H, W, NkArImageFormat::NK_AR_GRAY8);
@@ -657,6 +692,7 @@ int main() {
 		for (uint32 i = 0; i < W * H; ++i) {
 			second[i] = 180;
 		}
+
 		NkArWorldConfig strict;
 		strict.maxBlindFrames = 3;
 		world.Initialize(strict);
@@ -664,6 +700,7 @@ int main() {
 			session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_AR_GRAY8);
 			world.Update(session);
 		}
+
 		CHECK(!world.IsTrackingByImage(), "suivi image : un mur uni n'apprend rien, et on ne pretend pas le contraire");
 		CHECK(!world.IsPoseUsable(), "suivi image : apres trop d'images aveugles, la pose est declaree perdue");
 		CHECK(!world.GetAnchorInCamera(anchor, after), "suivi image : l'objet est cache plutot qu'affiche au hasard");
@@ -734,18 +771,22 @@ int main() {
 							ok = false;
 							break;
 						}
+
 						d.corners[k].x = truth.fx * (p.x / depth) + truth.cx;
 						d.corners[k].y = -truth.fy * (p.y / depth) + truth.cy;
 					}
+
 					if (ok) {
 						dets.PushBack(d);
 					}
 				}
 			}
+
 			if (calib.AddView(dets)) {
 				++accepted;
 			}
 		}
+
 		logger.Infof("  [info] calibration : %u vues acceptees sur 8 proposees\n", accepted);
 		CHECK(accepted >= 5u, "calibration : les vues synthetiques sont acceptees");
 		CHECK(calib.IsReady(), "calibration : assez de vues pour resoudre");
@@ -790,13 +831,16 @@ int main() {
 						if (sxp < 0 || syp < 0 || uint32(sxp) >= sheet || uint32(syp) >= sheet) {
 							continue;
 						}
+
 						sum += boardImg[uint32(syp) * sheet + uint32(sxp)];
 						++n;
 					}
 				}
+
 				blurred[y * sheet + x] = uint8(sum / (n ? n : 1u));
 			}
 		}
+
 		NkVector<NkArDetection> foundBlur;
 		NkArDetectMarkers(blurred, sheet, sheet, dcfg, foundBlur);
 		logger.Infof("  [info] planche FLOUE : %u marqueurs relus sur %u\n", uint32(foundBlur.Size()),
@@ -821,15 +865,18 @@ int main() {
 						if (sxp < 0 || syp < 0 || uint32(sxp) >= sheet || uint32(syp) >= sheet) {
 							continue;
 						}
+
 						const uint8 v = boardImg[uint32(syp) * sheet + uint32(sxp)];
 						if (v > maxv) {
 							maxv = v;
 						}
 					}
 				}
+
 				bloom[y * sheet + x] = maxv;
 			}
 		}
+
 		NkVector<NkArDetection> foundBloom;
 		NkArDetectMarkers(bloom, sheet, sheet, dcfg, foundBloom);
 		logger.Infof("  [info] planche avec HALO : %u marqueurs relus sur %u\n", uint32(foundBloom.Size()),

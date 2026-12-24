@@ -43,6 +43,7 @@ namespace nkentseu {
 
 		bool NkXrSimulatorBackend::Initialize(const NkXrSessionDesc &desc) {
 			mDesc = desc;
+
 			// TOUT vient de la description : aucune lecture d'environnement
 			// ici. Une application règle par le code ; le développeur qui veut
 			// l'environnement appelle NkXrApplyEnvOverrides AVANT de créer la
@@ -68,6 +69,7 @@ namespace nkentseu {
 				logger.Infof("[NKXR/Sim] Pose figée (yaw %.1f°, pitch %.1f°).\n", desc.simulator.yawDegrees,
 							 desc.simulator.pitchDegrees);
 			}
+
 			if (desc.simulator.fovOverride) {
 				mFovFromEnv = true;
 				mLeftFov = desc.simulator.fov;
@@ -104,6 +106,7 @@ namespace nkentseu {
 			NkXrSystemInfo info;
 			info.systemName = "NKXR Simulator";
 			info.ipdMeters = mIpdMeters;
+
 			// Recommandation : une moitié de fenêtre par œil — c'est la
 			// définition même du côte à côte.
 			uint32 width = 1280u;
@@ -113,10 +116,12 @@ namespace nkentseu {
 				width = size.width;
 				height = size.height;
 			}
+
 			for (uint32 eye = 0u; eye < NK_XR_EYE_COUNT; ++eye) {
 				info.views[eye].recommendedWidth = width / 2u;
 				info.views[eye].recommendedHeight = height;
 			}
+
 			return info;
 		}
 
@@ -134,6 +139,7 @@ namespace nkentseu {
 				logger.Warnf("[NKXR/Sim] File d'événements pleine, événement d'état %d perdu.\n", int(newState));
 				return;
 			}
+
 			const uint32 tail = (mEventHead + mEventCount) % kMaxEvents;
 			mEvents[tail].type = NkXrEventType::NK_XR_EVENT_STATE_CHANGED;
 			mEvents[tail].state = newState;
@@ -145,6 +151,7 @@ namespace nkentseu {
 			if (mEventCount == 0u) {
 				return false;
 			}
+
 			outEvent = mEvents[mEventHead];
 			mEventHead = (mEventHead + 1u) % kMaxEvents;
 			--mEventCount;
@@ -157,13 +164,16 @@ namespace nkentseu {
 			if (mState != NkXrSessionState::NK_XR_STATE_READY) {
 				return false;
 			}
+
 			const NkXrTime now = NkXrNowNs();
+
 			// L'ancre LOCAL est la tête au Begin, YAW SEUL : LOCAL reste
 			// aligné sur la gravité même si l'utilisateur regarde le sol au
 			// moment du Begin (sinon tout le monde local serait penché).
 			const NkXrTimedPose &sample = SampleAt(now);
 			mLocalAnchor.position = sample.pose.position;
 			mLocalAnchor.orientation = NkQuatf(NkMat4f::RotationY(math::NkAngle::FromRad(mYawRad))).Normalized();
+
 			// La progression SYNCHRONIZED → VISIBLE → FOCUSED est immédiate
 			// ici, mais l'app la voit passer événement par événement — la
 			// même séquence qu'un vrai runtime, dans le même ordre.
@@ -179,6 +189,7 @@ namespace nkentseu {
 			if (mState != NkXrSessionState::NK_XR_STATE_STOPPING) {
 				return false;
 			}
+
 			QueueStateChange(NkXrSessionState::NK_XR_STATE_EXITING, NkXrNowNs());
 			return true;
 		}
@@ -214,11 +225,13 @@ namespace nkentseu {
 				mState != NkXrSessionState::NK_XR_STATE_STOPPING) {
 				return false;
 			}
+
 			const NkXrTime now = NkXrNowNs();
 			float32 dt = float32(float64(now - mLastWaitTime) * 1e-9);
 			if (mLastWaitTime == 0 || dt <= 0.f || dt > 0.25f) {
 				dt = float32(float64(mDisplayPeriod) * 1e-9);
 			}
+
 			mLastWaitTime = now;
 
 			// Consommer l'accumulateur souris À CHAQUE WaitFrame, même quand
@@ -244,31 +257,39 @@ namespace nkentseu {
 				const NkVec3f right(cosYaw, 0.f, -sinYaw);
 
 				NkVec3f move(0.f, 0.f, 0.f);
+
 				// ZQSD accepté à côté de WASD : le clavier de Rihen est AZERTY.
 				if (NkInput.IsKeyDown(NkKey::NK_W) || NkInput.IsKeyDown(NkKey::NK_Z)) {
 					move = move + forward;
 				}
+
 				if (NkInput.IsKeyDown(NkKey::NK_S)) {
 					move = move - forward;
 				}
+
 				if (NkInput.IsKeyDown(NkKey::NK_D)) {
 					move = move + right;
 				}
+
 				if (NkInput.IsKeyDown(NkKey::NK_A) || NkInput.IsKeyDown(NkKey::NK_Q)) {
 					move = move - right;
 				}
+
 				if (NkInput.IsKeyDown(NkKey::NK_SPACE)) {
 					move.y += 1.f;
 				}
+
 				if (NkInput.IsKeyDown(NkKey::NK_C)) {
 					move.y -= 1.f;
 				}
+
 				const float32 lenSq = move.LenSq();
 				if (lenSq > 1e-6f) {
 					float32 speed = mMoveSpeed;
 					if (NkInput.IsShiftDown()) {
 						speed *= 3.f;
 					}
+
 					move = move * (speed * dt / math::NkSqrt(lenSq));
 					mPositionStage = mPositionStage + move;
 				}
@@ -296,7 +317,9 @@ namespace nkentseu {
 			if (!mFrameBegun) {
 				return false;
 			}
+
 			mFrameBegun = false;
+
 			// Le simulateur ne compose pas (l'app rend déjà côte à côte dans
 			// la fenêtre) : il VALIDE. Une projection sans swapchains est une
 			// soumission vide déguisée — la dire tout de suite.
@@ -307,6 +330,7 @@ namespace nkentseu {
 					}
 				}
 			}
+
 			return true;
 		}
 
@@ -338,6 +362,7 @@ namespace nkentseu {
 					sample.velocity = previous.velocity;
 				}
 			}
+
 			mSampleHead = (mSampleCount == 0u) ? 0u : (mSampleHead + 1u) % kMaxSamples;
 			mSamples[mSampleHead] = sample;
 			if (mSampleCount < kMaxSamples) {
@@ -350,6 +375,7 @@ namespace nkentseu {
 			mPitchRad = math::NkClamp(pitchRad, -kPitchLimitRad, kPitchLimitRad);
 			mPositionStage = positionStage;
 			PushHeadSample(NkXrNowNs());
+
 			// Poser la tête est une TÉLÉPORTATION de test : la vitesse déduite
 			// du saut serait énorme et l'extrapolation la reprojetterait sur
 			// les poses suivantes — un test deviendrait flou par contagion.
@@ -361,6 +387,7 @@ namespace nkentseu {
 			if (mLatencySeconds <= 0.f || mSampleCount <= 1u) {
 				return mSamples[mSampleHead];
 			}
+
 			// Latence simulée : on rend l'échantillon d'il y a « latence »
 			// secondes — la prédiction doit alors combler l'écart, et c'est
 			// exactement ce qu'un test mesure.
@@ -370,8 +397,10 @@ namespace nkentseu {
 				if (mSamples[index].time <= target) {
 					return mSamples[index];
 				}
+
 				index = (index + kMaxSamples - 1u) % kMaxSamples;
 			}
+
 			// Plus vieux disponible : l'historique ne remonte pas si loin.
 			return mSamples[(mSampleHead + kMaxSamples - (mSampleCount - 1u)) % kMaxSamples];
 		}
@@ -392,10 +421,12 @@ namespace nkentseu {
 					if (mSampleCount == 0u) {
 						return false;
 					}
+
 					outPose = SampleAt(NkXrNowNs()).PredictAt(time);
 					return true;
 				}
 			}
+
 			return false;
 		}
 
@@ -405,6 +436,7 @@ namespace nkentseu {
 			if (!SpaceInStage(space, time, spaceInStage) || !SpaceInStage(base, time, baseInStage)) {
 				return false;
 			}
+
 			outPose = baseInStage.Inverted() * spaceInStage;
 			return true;
 		}
@@ -414,6 +446,7 @@ namespace nkentseu {
 				if (eye == NkXrEye::NK_XR_EYE_LEFT) {
 					return mLeftFov;
 				}
+
 				// Miroir horizontal : l'œil droit voit large vers SA tempe.
 				NkXrFov right;
 				right.angleLeft = -mLeftFov.angleRight;
@@ -422,6 +455,7 @@ namespace nkentseu {
 				right.angleDown = mLeftFov.angleDown;
 				return right;
 			}
+
 			// Défaut : symétrique, horizontal dérivé de l'aspect d'une moitié
 			// de fenêtre — pixels carrés, image non étirée. C'est HONNÊTE pour
 			// l'étage 0 : NKRenderer ne sait consommer que des frustums
@@ -433,6 +467,7 @@ namespace nkentseu {
 					aspect = (float32(size.width) * 0.5f) / float32(size.height);
 				}
 			}
+
 			const float32 halfV = kDefaultHalfFovVRad;
 			const float32 halfH = math::NkAtan(math::NkTan(halfV) * aspect);
 			(void)eye;
@@ -443,6 +478,7 @@ namespace nkentseu {
 			if (mSampleCount == 0u) {
 				return false;
 			}
+
 			const NkXrPose headStage = SampleAt(NkXrNowNs()).PredictAt(displayTime);
 
 			NkXrPose head;
@@ -468,6 +504,7 @@ namespace nkentseu {
 				outViews[eye].orientation = head.orientation;
 				outViews[eye].fov = EyeFov(NkXrEye(eye));
 			}
+
 			return true;
 		}
 
@@ -514,12 +551,15 @@ namespace nkentseu {
 							if (NkInput.IsKeyDown(NkKey::NK_RIGHT)) {
 								vec2Value.x += 1.f;
 							}
+
 							if (NkInput.IsKeyDown(NkKey::NK_LEFT)) {
 								vec2Value.x -= 1.f;
 							}
+
 							if (NkInput.IsKeyDown(NkKey::NK_UP)) {
 								vec2Value.y += 1.f;
 							}
+
 							if (NkInput.IsKeyDown(NkKey::NK_DOWN)) {
 								vec2Value.y -= 1.f;
 							}
@@ -549,12 +589,15 @@ namespace nkentseu {
 							if (NkInput.IsKeyDown(NkKey::NK_L)) {
 								vec2Value.x += 1.f;
 							}
+
 							if (NkInput.IsKeyDown(NkKey::NK_J)) {
 								vec2Value.x -= 1.f;
 							}
+
 							if (NkInput.IsKeyDown(NkKey::NK_I)) {
 								vec2Value.y += 1.f;
 							}
+
 							if (NkInput.IsKeyDown(NkKey::NK_K)) {
 								vec2Value.y -= 1.f;
 							}
@@ -567,11 +610,13 @@ namespace nkentseu {
 						}
 					}
 				}
+
 				NkXrActionStateBool &boolState = mBoolStates[i];
 				boolState.changed = (boolValue != boolState.current);
 				if (boolState.changed) {
 					boolState.lastChangeTime = now;
 				}
+
 				boolState.current = boolValue;
 				boolState.active = bound;
 
@@ -586,6 +631,7 @@ namespace nkentseu {
 				vec2State.current = vec2Value;
 				vec2State.active = bound;
 			}
+
 			return true;
 		}
 
@@ -593,6 +639,7 @@ namespace nkentseu {
 			if (handle == NK_XR_ACTION_INVALID || handle > mBoolStates.Size()) {
 				return false;
 			}
+
 			outState = mBoolStates[handle - 1u];
 			return true;
 		}
@@ -601,6 +648,7 @@ namespace nkentseu {
 			if (handle == NK_XR_ACTION_INVALID || handle > mFloatStates.Size()) {
 				return false;
 			}
+
 			outState = mFloatStates[handle - 1u];
 			return true;
 		}
@@ -609,6 +657,7 @@ namespace nkentseu {
 			if (handle == NK_XR_ACTION_INVALID || handle > mVec2States.Size()) {
 				return false;
 			}
+
 			outState = mVec2States[handle - 1u];
 			return true;
 		}
@@ -617,13 +666,16 @@ namespace nkentseu {
 			if (handle == NK_XR_ACTION_INVALID || handle > mActions.Size()) {
 				return false;
 			}
+
 			const NkXrActionDesc &action = mActions[handle - 1u];
 			if (action.type != NkXrActionType::NK_XR_ACTION_POSE) {
 				return false;
 			}
+
 			if (mSampleCount == 0u) {
 				return false;
 			}
+
 			// Main droite simulée, accrochée à la tête : visée un peu devant
 			// et sous le regard, paume plus près du corps. Assez pour exercer
 			// tout le chemin « pose d'action » de bout en bout.
@@ -639,6 +691,7 @@ namespace nkentseu {
 			else {
 				offset.position = NkVec3f(side * 0.18f, -0.25f, -0.40f);
 			}
+
 			const NkXrPose headStage = SampleAt(NkXrNowNs()).PredictAt(time);
 			const NkXrPose handStage = headStage * offset;
 
@@ -646,6 +699,7 @@ namespace nkentseu {
 			if (!SpaceInStage(space, time, baseInStage)) {
 				return false;
 			}
+
 			outPose = baseInStage.Inverted() * handStage;
 			return true;
 		}

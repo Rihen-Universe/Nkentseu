@@ -64,9 +64,11 @@ namespace nkentseu {
 			uint32 rows = 3;
 			uint32 gridBits = 4;
 			int32 firstId = 100;
+
 			/// Côté du CARRÉ NOIR d'un marqueur, en mètres, tel qu'il est
 			/// affiché ou imprimé. C'est lui qui donne l'échelle.
 			float32 markerSizeMeters = 0.04f;
+
 			/// Distance entre les CENTRES de deux marqueurs voisins.
 			float32 spacingMeters = 0.06f;
 
@@ -89,11 +91,13 @@ namespace nkentseu {
 			bool valid = false;
 			NkArCameraIntrinsics intrinsics{};
 			uint32 viewsUsed = 0;
+
 			/// Erreur moyenne de reprojection, en pixels. C'est LE chiffre qui
 			/// dit si la calibration vaut quelque chose : sous un pixel, elle
 			/// est bonne ; au-delà de trois, quelque chose cloche (planche non
 			/// plane, vues trop semblables, détections fausses).
 			float32 reprojectionErrorPixels = 0.f;
+
 			/// Champ horizontal correspondant, en degrés — pour comparer d'un
 			/// coup d'œil à la valeur qu'on supposait.
 			float32 fovXDegrees = 0.f;
@@ -115,6 +119,7 @@ namespace nkentseu {
 				 * @param imageHeight La hauteur des images, en pixels.
 				 */
 				void Initialize(const NkArCalibrationBoard &board, uint32 imageWidth, uint32 imageHeight);
+
 				/**
 				 * @brief Oublie les vues déjà prises ; garde la planche et la taille des images.
 				 */
@@ -135,13 +140,18 @@ namespace nkentseu {
 				 * @brief Le nombre de vues retenues.
 				 * @return Le nombre de vues.
 				 */
-				uint32 GetViewCount() const { return uint32(mViews.Size()); }
+				uint32 GetViewCount() const {
+					return uint32(mViews.Size());
+				}
+
 				/**
 				 * @brief Trois vues suffisent en théorie ; on en demande davantage,
 				 * car chacune est bruitée et la moyenne vaut mieux qu'un pari.
 				 * @return true dès que le nombre de vues retenues atteint le minimum demandé (6).
 				 */
-				bool IsReady() const { return mViews.Size() >= mMinViews; }
+				bool IsReady() const {
+					return mViews.Size() >= mMinViews;
+				}
 
 				/**
 				 * @brief Résout la géométrie de l'objectif. À appeler quand IsReady().
@@ -155,7 +165,9 @@ namespace nkentseu {
 				 * @note Pourquoi : Docs/reference/fr/NKXR/NkArCalibration.md.
 				 * @param centered true (défaut) : centre supposé au milieu, seules les focales sont résolues ; false : le centre est résolu aussi.
 				 */
-				void SetAssumeCenteredPrincipalPoint(bool centered) { mAssumeCentered = centered; }
+				void SetAssumeCenteredPrincipalPoint(bool centered) {
+					mAssumeCentered = centered;
+				}
 
 				// Volontairement SANS lecture ni écriture de fichier : un module
 				// de calcul géométrique n'a pas à connaître le disque, et NKXR ne
@@ -174,6 +186,7 @@ namespace nkentseu {
 				uint32 mWidth = 0;
 				uint32 mHeight = 0;
 				uint32 mMinViews = 6;
+
 				/// Différence minimale de FORME entre deux vues retenues, une fois
 				/// leur centre et leur échelle retirés.
 				///

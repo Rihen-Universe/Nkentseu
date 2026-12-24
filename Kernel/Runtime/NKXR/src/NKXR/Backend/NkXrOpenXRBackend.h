@@ -52,25 +52,31 @@ namespace nkentseu {
 			public:
 				/** @brief Construit un backend OpenXR inactif ; la fabrique l'initialise. */
 				NkXrOpenXRBackend() = default;
+
 				/** @brief Détruit le backend OpenXR ; appelle Shutdown, qui libère ce qui reste de son état. */
 				~NkXrOpenXRBackend() override;
 
 				/** @brief Version OpenXR de NKIXrBackend::Initialize (le contrat y est décrit). */
 				bool Initialize(const NkXrSessionDesc &desc) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::Shutdown (le contrat y est décrit). */
 				void Shutdown() override;
 
 				// Liaison Vulkan (étape 2b) : le runtime dicte, NKRHI exécute.
 				/** @brief Version OpenXR de NKIXrBackend::GetVulkanRequirements (le contrat y est décrit). */
 				bool GetVulkanRequirements(NkXrVulkanRequirements &outRequirements) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::GetVulkanPhysicalDevice (le contrat y est décrit). */
 				void *GetVulkanPhysicalDevice(void *vkInstance) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::BindVulkan (le contrat y est décrit). */
 				bool BindVulkan(const NkXrVulkanBinding &binding) override;
+
 				// 2b.2 : les images du compositeur + la copie de nos yeux vers
 				// elles + la couche de projection au EndFrame.
 				/** @brief Version OpenXR de NKIXrBackend::CreateHmdSwapchains (le contrat y est décrit). */
 				bool CreateHmdSwapchains(uint32 width, uint32 height) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::SubmitEyes (le contrat y est décrit). */
 				bool SubmitEyes(const NkXrView views[NK_XR_EYE_COUNT], uint64 nativeImageLeft,
 								uint64 nativeImageRight, uint32 width, uint32 height, uint64 depthLeft,
@@ -78,55 +84,73 @@ namespace nkentseu {
 
 				/** @brief Version OpenXR de NKIXrBackend::GetSystemInfo (le contrat y est décrit). */
 				NkXrSystemInfo GetSystemInfo() const override;
+
 				/** @brief Version OpenXR de NKIXrBackend::GetState (le contrat y est décrit). */
 				NkXrSessionState GetState() const override;
+
 				/** @brief Version OpenXR de NKIXrBackend::PollEvent (le contrat y est décrit). */
 				bool PollEvent(NkXrEvent &outEvent) override;
 
 				/** @brief Version OpenXR de NKIXrBackend::BeginSession (le contrat y est décrit). */
 				bool BeginSession() override;
+
 				/** @brief Version OpenXR de NKIXrBackend::EndSession (le contrat y est décrit). */
 				bool EndSession() override;
+
 				/** @brief Version OpenXR de NKIXrBackend::RequestExit (le contrat y est décrit). */
 				void RequestExit() override;
 
 				/** @brief Version OpenXR de NKIXrBackend::WaitFrame (le contrat y est décrit). */
 				bool WaitFrame(NkXrFrameState &outState) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::BeginFrame (le contrat y est décrit). */
 				bool BeginFrame() override;
+
 				/** @brief Version OpenXR de NKIXrBackend::EndFrame (le contrat y est décrit). */
 				bool EndFrame(const NkXrFrameEndInfo &info) override;
 
 				/** @brief Version OpenXR de NKIXrBackend::LocateViews (le contrat y est décrit). */
 				bool LocateViews(NkXrSpaceType space, NkXrTime displayTime, NkXrView outViews[NK_XR_EYE_COUNT]) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::LocateSpace (le contrat y est décrit). */
 				bool LocateSpace(NkXrSpaceType space, NkXrSpaceType base, NkXrTime time, NkXrPose &outPose) override;
 
 				/** @brief Version OpenXR de NKIXrBackend::AttachActions (le contrat y est décrit). */
 				void AttachActions(const NkXrActionDesc *actions, uint32 count) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::SyncActions (le contrat y est décrit). */
 				bool SyncActions(NkXrTime now) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::ApplyHaptic (le contrat y est décrit). */
 				bool ApplyHaptic(NkXrActionHandle handle, float32 amplitude, float32 durationSeconds,
 								 float32 frequencyHz) override;
 				/** @brief Version OpenXR de NKIXrBackend::LocateHand (le contrat y est décrit). */
 				bool LocateHand(NkXrHandSide side, NkXrSpaceType space, NkXrTime time, NkXrHand &outHand) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::GetPerfMetrics (le contrat y est décrit). */
 				bool GetPerfMetrics(NkXrPerfMetrics &outMetrics) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::GetDisplayRefreshRates (le contrat y est décrit). */
 				uint32 GetDisplayRefreshRates(float32 *outRates, uint32 capacity) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::GetDisplayRefreshRate (le contrat y est décrit). */
 				float32 GetDisplayRefreshRate() override;
+
 				/** @brief Version OpenXR de NKIXrBackend::RequestDisplayRefreshRate (le contrat y est décrit). */
 				bool RequestDisplayRefreshRate(float32 hz) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::GetVisibilityMask (le contrat y est décrit). */
 				bool GetVisibilityMask(NkXrEye eye, NkXrVisibilityMask &outMask) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::GetActionStateBool (le contrat y est décrit). */
 				bool GetActionStateBool(NkXrActionHandle handle, NkXrActionStateBool &outState) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::GetActionStateFloat (le contrat y est décrit). */
 				bool GetActionStateFloat(NkXrActionHandle handle, NkXrActionStateFloat &outState) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::GetActionStateVec2 (le contrat y est décrit). */
 				bool GetActionStateVec2(NkXrActionHandle handle, NkXrActionStateVec2 &outState) override;
+
 				/** @brief Version OpenXR de NKIXrBackend::LocateActionPose (le contrat y est décrit). */
 				bool LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time, NkXrPose &outPose) override;
 

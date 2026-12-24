@@ -75,6 +75,7 @@ namespace nkentseu {
 			NK_XR_EYE_LEFT = 0,
 			NK_XR_EYE_RIGHT = 1,
 		};
+
 		/** @brief Le nombre d'yeux d'une vue stéréo (2), taille des tableaux de vues. */
 		inline constexpr uint32 NK_XR_EYE_COUNT = 2u;
 
@@ -190,6 +191,7 @@ namespace nkentseu {
 			// est en retard d'une frame sur la tête (la nausée vient de là).
 			NkXrTime predictedDisplayTime = 0;
 			NkXrTime predictedDisplayPeriod = 0;
+
 			// false = ne pas rendre (fenêtre réduite, casque posé) : soumettre
 			// quand même EndFrame pour garder la boucle synchronisée.
 			bool shouldRender = false;
@@ -228,6 +230,7 @@ namespace nkentseu {
 		NK_FORCE_INLINE NkVec3f NkXrForward(const NkQuatf &orientation) noexcept {
 			return orientation * NkVec3f(0.f, 0.f, -1.f);
 		}
+
 		/**
 		 * @brief Le haut d'une orientation XR : l'axe +Y tourné.
 		 * @param orientation L'orientation de la pose.
@@ -236,6 +239,7 @@ namespace nkentseu {
 		NK_FORCE_INLINE NkVec3f NkXrUp(const NkQuatf &orientation) noexcept {
 			return orientation * NkVec3f(0.f, 1.f, 0.f);
 		}
+
 		/**
 		 * @brief La droite d'une orientation XR : l'axe +X tourné.
 		 * @param orientation L'orientation de la pose.
@@ -274,6 +278,7 @@ namespace nkentseu {
 			NkMat4f result;
 			result.mat[0][0] = 2.f / tanWidth;
 			result.mat[1][1] = 2.f / tanHeight;
+
 			// Le décentrage vit dans la 3e colonne : il se multiplie par z_vue
 			// et déplace le centre du frustum sans cisailler l'image.
 			result.mat[2][0] = (tanRight + tanLeft) / tanWidth;
@@ -287,6 +292,7 @@ namespace nkentseu {
 				result.mat[2][2] = (farPlane + nearPlane) / (nearPlane - farPlane);
 				result.mat[3][2] = (2.f * farPlane * nearPlane) / (nearPlane - farPlane);
 			}
+
 			return result;
 		}
 

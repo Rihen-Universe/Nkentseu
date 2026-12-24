@@ -61,50 +61,64 @@ namespace nkentseu {
 			public:
 				/** @brief Construit un casque simulé inactif ; la fabrique l'initialise. */
 				NkXrSimulatorBackend() = default;
+
 				/** @brief Détruit le casque simulé ; la fabrique appelle Shutdown avant. */
 				~NkXrSimulatorBackend() override = default;
 
 				/** @brief Version simulateur de NKIXrBackend::Initialize (le contrat y est décrit). */
 				bool Initialize(const NkXrSessionDesc &desc) override;
+
 				/** @brief Version simulateur de NKIXrBackend::Shutdown (le contrat y est décrit). */
 				void Shutdown() override;
 
 				/** @brief Version simulateur de NKIXrBackend::GetSystemInfo (le contrat y est décrit). */
 				NkXrSystemInfo GetSystemInfo() const override;
+
 				/** @brief Version simulateur de NKIXrBackend::GetState (le contrat y est décrit). */
 				NkXrSessionState GetState() const override;
+
 				/** @brief Version simulateur de NKIXrBackend::PollEvent (le contrat y est décrit). */
 				bool PollEvent(NkXrEvent &outEvent) override;
 
 				/** @brief Version simulateur de NKIXrBackend::BeginSession (le contrat y est décrit). */
 				bool BeginSession() override;
+
 				/** @brief Version simulateur de NKIXrBackend::EndSession (le contrat y est décrit). */
 				bool EndSession() override;
+
 				/** @brief Version simulateur de NKIXrBackend::RequestExit (le contrat y est décrit). */
 				void RequestExit() override;
 
 				/** @brief Version simulateur de NKIXrBackend::WaitFrame (le contrat y est décrit). */
 				bool WaitFrame(NkXrFrameState &outState) override;
+
 				/** @brief Version simulateur de NKIXrBackend::BeginFrame (le contrat y est décrit). */
 				bool BeginFrame() override;
+
 				/** @brief Version simulateur de NKIXrBackend::EndFrame (le contrat y est décrit). */
 				bool EndFrame(const NkXrFrameEndInfo &info) override;
 
 				/** @brief Version simulateur de NKIXrBackend::LocateViews (le contrat y est décrit). */
 				bool LocateViews(NkXrSpaceType space, NkXrTime displayTime, NkXrView outViews[NK_XR_EYE_COUNT]) override;
+
 				/** @brief Version simulateur de NKIXrBackend::LocateSpace (le contrat y est décrit). */
 				bool LocateSpace(NkXrSpaceType space, NkXrSpaceType base, NkXrTime time, NkXrPose &outPose) override;
 
 				/** @brief Version simulateur de NKIXrBackend::AttachActions (le contrat y est décrit). */
 				void AttachActions(const NkXrActionDesc *actions, uint32 count) override;
+
 				/** @brief Version simulateur de NKIXrBackend::SyncActions (le contrat y est décrit). */
 				bool SyncActions(NkXrTime now) override;
+
 				/** @brief Version simulateur de NKIXrBackend::GetActionStateBool (le contrat y est décrit). */
 				bool GetActionStateBool(NkXrActionHandle handle, NkXrActionStateBool &outState) override;
+
 				/** @brief Version simulateur de NKIXrBackend::GetActionStateFloat (le contrat y est décrit). */
 				bool GetActionStateFloat(NkXrActionHandle handle, NkXrActionStateFloat &outState) override;
+
 				/** @brief Version simulateur de NKIXrBackend::GetActionStateVec2 (le contrat y est décrit). */
 				bool GetActionStateVec2(NkXrActionHandle handle, NkXrActionStateVec2 &outState) override;
+
 				/** @brief Version simulateur de NKIXrBackend::LocateActionPose (le contrat y est décrit). */
 				bool LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time, NkXrPose &outPose) override;
 
@@ -118,6 +132,7 @@ namespace nkentseu {
 				 * @param positionStage La position de la tête dans l'espace STAGE, en mètres.
 				 */
 				void DebugSetHead(float32 yawRad, float32 pitchRad, const NkVec3f &positionStage);
+
 				// Injecter un échantillon de tracking horodaté (pour tester la
 				// prédiction sans dépendre de l'horloge réelle).
 				/**
@@ -131,9 +146,11 @@ namespace nkentseu {
 				// Recalcule la pose de tête depuis yaw/pitch/position et pousse
 				// l'échantillon horodaté (vitesses déduites du précédent).
 				void PushHeadSample(NkXrTime now);
+
 				// Échantillon de tracking effectif à « now » compte tenu de la
 				// latence simulée.
 				const NkXrTimedPose &SampleAt(NkXrTime now) const;
+
 				// Pose de l'origine de « space » exprimée en STAGE, à « time ».
 				bool SpaceInStage(NkXrSpaceType space, NkXrTime time, NkXrPose &outPose) const;
 				void QueueStateChange(NkXrSessionState newState, NkXrTime now);

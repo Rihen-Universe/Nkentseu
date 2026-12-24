@@ -42,6 +42,7 @@ namespace nkentseu {
 		struct NkXrSwapchainDesc {
 			uint32 width = 0;
 			uint32 height = 0;
+
 			// 1 image = rendu direct dans une cible unique (le cas simulateur :
 			// le compositeur lit la cible après le rendu, pas en parallèle).
 			uint32 imageCount = 1;
@@ -69,15 +70,18 @@ namespace nkentseu {
 					if (desc.width == 0u || desc.height == 0u) {
 						return false;
 					}
+
 					if (desc.imageCount == 0u || desc.imageCount > kMaxImages) {
 						return false;
 					}
+
 					mDesc = desc;
 					mNextImage = 0u;
 					mAcquired = false;
 					for (uint32 i = 0u; i < kMaxImages; ++i) {
 						mNativeImages[i] = 0u;
 					}
+
 					return true;
 				}
 
@@ -85,22 +89,33 @@ namespace nkentseu {
 				 * @brief La largeur des images.
 				 * @return La largeur en pixels.
 				 */
-				uint32 GetWidth() const noexcept { return mDesc.width; }
+				uint32 GetWidth() const noexcept {
+					return mDesc.width;
+				}
+
 				/**
 				 * @brief La hauteur des images.
 				 * @return La hauteur en pixels.
 				 */
-				uint32 GetHeight() const noexcept { return mDesc.height; }
+				uint32 GetHeight() const noexcept {
+					return mDesc.height;
+				}
+
 				/**
 				 * @brief Le nombre d'images de la file.
 				 * @return Entre 1 et kMaxImages après un Init réussi.
 				 */
-				uint32 GetImageCount() const noexcept { return mDesc.imageCount; }
+				uint32 GetImageCount() const noexcept {
+					return mDesc.imageCount;
+				}
+
 				/**
 				 * @brief L'œil que sert cette swapchain.
 				 * @return NK_XR_EYE_LEFT ou NK_XR_EYE_RIGHT.
 				 */
-				NkXrEye GetEye() const noexcept { return mDesc.eye; }
+				NkXrEye GetEye() const noexcept {
+					return mDesc.eye;
+				}
 
 				// L'application enregistre SES images GPU (handle opaque —
 				// NkTexHandle, id RHI, peu importe : la swapchain ne les
@@ -136,6 +151,7 @@ namespace nkentseu {
 					if (mAcquired) {
 						return false;
 					}
+
 					outIndex = mNextImage;
 					mAcquired = true;
 					return true;
@@ -149,6 +165,7 @@ namespace nkentseu {
 					if (!mAcquired) {
 						return false;
 					}
+
 					mNextImage = (mNextImage + 1u) % mDesc.imageCount;
 					mAcquired = false;
 					return true;
@@ -158,7 +175,9 @@ namespace nkentseu {
 				 * @brief Dit si une image est acquise et pas encore relâchée.
 				 * @return true entre AcquireImage et ReleaseImage.
 				 */
-				bool IsAcquired() const noexcept { return mAcquired; }
+				bool IsAcquired() const noexcept {
+					return mAcquired;
+				}
 
 				// Index de la DERNIÈRE image relâchée : celle qu'une couche
 				// peut légitimement référencer à EndFrame.

@@ -48,10 +48,12 @@ namespace nkentseu {
 		 */
 		struct NkArImuSample {
 			bool valid = false;
+
 			/// Rotation accumulée depuis la dernière lecture, dans le repère de
 			/// l'appareil. C'est un INCRÉMENT : l'appelant le compose, il ne le
 			/// remplace pas.
 			NkQuatf deltaRotation{};
+
 			/// Direction de la pesanteur dans le repère de l'appareil, normalisée.
 			/// Utile telle quelle : elle dit où est le bas, donc l'inclinaison
 			/// réelle de l'appareil, sans aucune image.
@@ -77,15 +79,19 @@ namespace nkentseu {
 				 * @return false hors d'Android, ou si l'appareil n'a ni gyroscope ni accéléromètre, ou si la file est refusée (journalisé).
 				 */
 				bool Initialize();
+
 				/**
 				 * @brief Ferme les capteurs et la file ; la centrale n'est plus disponible.
 				 */
 				void Shutdown();
+
 				/**
 				 * @brief Dit si la centrale a été ouverte avec succès.
 				 * @return true après un Initialize réussi et avant Shutdown.
 				 */
-				bool IsAvailable() const { return mAvailable; }
+				bool IsAvailable() const {
+					return mAvailable;
+				}
 
 				/**
 				 * @brief Consomme les mesures arrivées depuis l'appel précédent et rend

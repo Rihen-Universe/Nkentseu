@@ -40,10 +40,12 @@ namespace nkentseu {
 					break;
 				}
 			}
+
 			if (backend != nullptr && !backend->Initialize(desc)) {
 				memory::NkGetDefaultAllocator().Delete(backend);
 				return nullptr;
 			}
+
 			return backend;
 		}
 
@@ -51,6 +53,7 @@ namespace nkentseu {
 			if (backend == nullptr) {
 				return;
 			}
+
 			backend->Shutdown();
 			memory::NkGetDefaultAllocator().Delete(backend);
 			backend = nullptr;
@@ -63,11 +66,13 @@ namespace nkentseu {
 			if (backend == nullptr) {
 				return nullptr;
 			}
+
 			NkXrSession *session = memory::NkGetDefaultAllocator().New<NkXrSession>();
 			if (session == nullptr) {
 				NkXrBackendFactory::Destroy(backend);
 				return nullptr;
 			}
+
 			session->mBackend = backend;
 			logger.Infof("[NKXR] Session créée — système : %s\n", session->GetSystemInfo().systemName);
 			return session;
@@ -77,6 +82,7 @@ namespace nkentseu {
 			if (session == nullptr) {
 				return;
 			}
+
 			// Les swapchains survivantes sont libérées ici : l'app qui oublie
 			// les siennes ne fuit pas, mais le journal le dit — c'est un bug
 			// d'app, pas un service.
@@ -87,6 +93,7 @@ namespace nkentseu {
 					memory::NkGetDefaultAllocator().Delete(session->mSwapchains[i]);
 				}
 			}
+
 			NkXrBackendFactory::Destroy(session->mBackend);
 			memory::NkGetDefaultAllocator().Delete(session);
 			session = nullptr;
@@ -132,6 +139,7 @@ namespace nkentseu {
 				logger.Errorf("[NKXR] Begin() refusé : la session n'est pas READY (état %d).\n", int(mBackend->GetState()));
 				return false;
 			}
+
 			return mBackend->BeginSession();
 		}
 
@@ -141,6 +149,7 @@ namespace nkentseu {
 				logger.Errorf("[NKXR] End() refusé : attendu en STOPPING seulement (état %d).\n", int(state));
 				return false;
 			}
+
 			return mBackend->EndSession();
 		}
 
@@ -155,6 +164,7 @@ namespace nkentseu {
 				logger.Errorf("[NKXR] WaitFrame() refusé : la frame précédente n'a pas été soumise (EndFrame manquant).\n");
 				return false;
 			}
+
 			return mBackend->WaitFrame(outState);
 		}
 
@@ -163,9 +173,11 @@ namespace nkentseu {
 				logger.Errorf("[NKXR] BeginFrame() refusé : frame déjà ouverte.\n");
 				return false;
 			}
+
 			if (!mBackend->BeginFrame()) {
 				return false;
 			}
+
 			mFrameOpen = true;
 			return true;
 		}
@@ -175,6 +187,7 @@ namespace nkentseu {
 				logger.Errorf("[NKXR] EndFrame() refusé : aucune frame ouverte.\n");
 				return false;
 			}
+
 			// Une couche qui référence une image encore acquise est le bug de
 			// synchronisation classique : l'attraper ICI, où il est nommable,
 			// plutôt que comme un scintillement inexpliqué à l'écran.
@@ -188,6 +201,7 @@ namespace nkentseu {
 					}
 				}
 			}
+
 			mFrameOpen = false;
 			return mBackend->EndFrame(info);
 		}
@@ -209,12 +223,14 @@ namespace nkentseu {
 			if (swapchain == nullptr) {
 				return nullptr;
 			}
+
 			if (!swapchain->Init(desc)) {
 				logger.Errorf("[NKXR] CreateSwapchain refusé : desc invalide (%ux%u, %u images).\n",
 							  desc.width, desc.height, desc.imageCount);
 				memory::NkGetDefaultAllocator().Delete(swapchain);
 				return nullptr;
 			}
+
 			mSwapchains.PushBack(swapchain);
 			return swapchain;
 		}
@@ -223,6 +239,7 @@ namespace nkentseu {
 			if (swapchain == nullptr) {
 				return;
 			}
+
 			for (nk_size i = 0; i < mSwapchains.Size(); ++i) {
 				if (mSwapchains[i] == swapchain) {
 					mSwapchains[i] = mSwapchains[mSwapchains.Size() - 1u];
@@ -230,6 +247,7 @@ namespace nkentseu {
 					break;
 				}
 			}
+
 			memory::NkGetDefaultAllocator().Delete(swapchain);
 			swapchain = nullptr;
 		}
@@ -243,6 +261,7 @@ namespace nkentseu {
 				logger.Errorf("[NKXR] AttachActionSet refusé : un jeu d'actions est déjà attaché.\n");
 				return false;
 			}
+
 			mBackend->AttachActions(set.Data(), set.Count());
 			mActionsAttached = true;
 			return true;
@@ -252,12 +271,14 @@ namespace nkentseu {
 			if (!mActionsAttached) {
 				return false;
 			}
+
 			// Les entrées ne sont routées qu'en FOCUSED — c'est le contrat qui
 			// évite qu'une app reçoive les clics pendant qu'un menu système
 			// (ou une autre app du casque) a la main.
 			if (mBackend->GetState() != NkXrSessionState::NK_XR_STATE_FOCUSED) {
 				return false;
 			}
+
 			return mBackend->SyncActions(Now());
 		}
 

@@ -50,6 +50,7 @@ namespace nkentseu {
 				 * @return La session, à rendre par Destroy, ou nullptr si le backend n'a pas pu démarrer.
 				 */
 				static NkXrSession *Create(const NkXrSessionDesc &desc);
+
 				/**
 				 * @brief Détruit une session : libère les swapchains oubliées (avec un avertissement au journal), le backend, puis remet le pointeur à nullptr.
 				 * @param session Le pointeur de la session, remis à nullptr ; sans effet sur nullptr.
@@ -66,18 +67,21 @@ namespace nkentseu {
 				 * @return false si le backend exige une liaison et ne peut pas rendre ses exigences.
 				 */
 				bool GetVulkanRequirements(NkXrVulkanRequirements &outRequirements);
+
 				/**
 				 * @brief Le VkPhysicalDevice qu'impose le runtime (à utiliser PENDANT la création du device, par NkVulkanDesc.pickPhysicalDevice).
 				 * @param vkInstance La VkInstance de l'application, en void*.
 				 * @return Le VkPhysicalDevice imposé en void*, ou nullptr si aucun n'est imposé.
 				 */
 				void *GetVulkanPhysicalDevice(void *vkInstance);
+
 				/**
 				 * @brief Remet au backend les handles Vulkan créés par l'application (APRÈS la création du device).
 				 * @param binding L'instance, le device physique, le device et la file graphique.
 				 * @return false si la liaison est refusée.
 				 */
 				bool BindVulkan(const NkXrVulkanBinding &binding);
+
 				/**
 				 * @brief Crée les swapchains du casque, possédées par le backend (sans effet sur le simulateur).
 				 * @param width La largeur d'image par œil, en pixels.
@@ -85,6 +89,7 @@ namespace nkentseu {
 				 * @return false si le runtime refuse la création.
 				 */
 				bool CreateHmdSwapchains(uint32 width, uint32 height);
+
 				/**
 				 * @brief Remet au compositeur les images d'œil rendues par l'application, composées au prochain EndFrame ; délégué au backend.
 				 * @param views Les vues (pose et champ) utilisées au rendu, une par œil.
@@ -108,11 +113,13 @@ namespace nkentseu {
 				 * @return Le nom, la taille recommandée par œil et l'écart des pupilles.
 				 */
 				NkXrSystemInfo GetSystemInfo() const;
+
 				/**
 				 * @brief L'état courant de la session.
 				 * @return L'état de IDLE à EXITING.
 				 */
 				NkXrSessionState GetState() const;
+
 				/**
 				 * @brief Retire l'événement de session le plus ancien ; à appeler à chaque tour de boucle jusqu'à false.
 				 * @param outEvent Reçoit l'événement (inchangé si la file est vide).
@@ -126,11 +133,13 @@ namespace nkentseu {
 				 * @return false si la session n'est pas READY ou si le backend refuse.
 				 */
 				bool Begin();
+
 				/**
 				 * @brief Termine la session ; refusé (et journalisé) hors de l'état STOPPING.
 				 * @return false si la session n'est pas STOPPING ou si le backend refuse.
 				 */
 				bool End();
+
 				/**
 				 * @brief Demande la fin définitive de la session ; les états STOPPING puis EXITING arrivent par PollEvent.
 				 */
@@ -143,11 +152,13 @@ namespace nkentseu {
 				 * @return false si une frame est encore ouverte ou si le backend refuse.
 				 */
 				bool WaitFrame(NkXrFrameState &outState);
+
 				/**
 				 * @brief Ouvre la frame courante ; refusé (et journalisé) si une frame est déjà ouverte.
 				 * @return false si une frame est déjà ouverte ou si le backend refuse.
 				 */
 				bool BeginFrame();
+
 				/**
 				 * @brief Soumet les couches et ferme la frame ; refusé si aucune frame n'est ouverte ou si une swapchain de la projection est encore acquise.
 				 *   Dans ce dernier cas, la frame est fermée sans soumission et le refus est journalisé.
@@ -165,6 +176,7 @@ namespace nkentseu {
 				 * @return false si le tracking n'a encore aucune pose à rendre.
 				 */
 				bool LocateViews(const NkXrSpace &space, NkXrTime displayTime, NkXrView outViews[NK_XR_EYE_COUNT]);
+
 				/**
 				 * @brief La pose de l'origine de space exprimée dans base, à l'instant time.
 				 * @param space L'espace à localiser.
@@ -182,6 +194,7 @@ namespace nkentseu {
 				 * @return La swapchain, à rendre par DestroySwapchain, ou nullptr si la description est refusée.
 				 */
 				NkXrSwapchain *CreateSwapchain(const NkXrSwapchainDesc &desc);
+
 				/**
 				 * @brief Détruit une swapchain de la session et remet le pointeur à nullptr ; sans effet sur nullptr.
 				 * @param swapchain Le pointeur de la swapchain, remis à nullptr.
@@ -197,11 +210,13 @@ namespace nkentseu {
 				 * @return false si un jeu est déjà attaché.
 				 */
 				bool AttachActionSet(const NkXrActionSet &set);
+
 				/**
 				 * @brief Relit le matériel et met à jour l'état des actions ; les entrées ne sont routées qu'en état FOCUSED.
 				 * @return false si aucun jeu n'est attaché, si la session n'est pas FOCUSED, ou si le backend échoue.
 				 */
 				bool SyncActions();
+
 				/**
 				 * @brief L'état d'une action booléenne, après le dernier SyncActions.
 				 * @param handle L'action.
@@ -209,6 +224,7 @@ namespace nkentseu {
 				 * @return false si le handle est invalide.
 				 */
 				bool GetActionStateBool(NkXrActionHandle handle, NkXrActionStateBool &outState);
+
 				/**
 				 * @brief L'état d'une action flottante, après le dernier SyncActions.
 				 * @param handle L'action.
@@ -216,6 +232,7 @@ namespace nkentseu {
 				 * @return false si le handle est invalide.
 				 */
 				bool GetActionStateFloat(NkXrActionHandle handle, NkXrActionStateFloat &outState);
+
 				/**
 				 * @brief L'état d'une action 2D, après le dernier SyncActions.
 				 * @param handle L'action.
@@ -223,6 +240,7 @@ namespace nkentseu {
 				 * @return false si le handle est invalide.
 				 */
 				bool GetActionStateVec2(NkXrActionHandle handle, NkXrActionStateVec2 &outState);
+
 				/**
 				 * @brief La pose d'une action de type pose (visée ou paume), exprimée dans space, à l'instant time.
 				 * @param handle L'action, de type NK_XR_ACTION_POSE.
@@ -232,6 +250,7 @@ namespace nkentseu {
 				 * @return false si le handle est invalide, si l'action n'est pas une pose, ou si le tracking n'a aucune pose.
 				 */
 				bool LocateActionPose(NkXrActionHandle handle, const NkXrSpace &space, NkXrTime time, NkXrPose &outPose);
+
 				/**
 				 * @brief Fait vibrer la manette liée à une action NK_XR_ACTION_HAPTIC (sans effet sur le simulateur).
 				 * @param handle L'action de vibration.
@@ -241,6 +260,7 @@ namespace nkentseu {
 				 * @return false si la vibration est refusée.
 				 */
 				bool ApplyHaptic(NkXrActionHandle handle, float32 amplitude, float32 durationSeconds, float32 frequencyHz = 0.f);
+
 				// Vraies mains (sans manettes) — false si le tracking des mains
 				// n'existe pas ou ne voit pas la main : retomber sur les manettes.
 				/**
@@ -260,6 +280,7 @@ namespace nkentseu {
 				 * @return true si le runtime sert ces mesures.
 				 */
 				bool GetPerfMetrics(NkXrPerfMetrics &outMetrics);
+
 				/**
 				 * @brief Les cadences d'affichage que propose le runtime.
 				 * @param outRates Reçoit les cadences, en Hz.
@@ -267,17 +288,20 @@ namespace nkentseu {
 				 * @return Le nombre de cadences proposées (0 si le runtime n'en propose pas).
 				 */
 				uint32 GetDisplayRefreshRates(float32 *outRates, uint32 capacity);
+
 				/**
 				 * @brief La cadence d'affichage courante.
 				 * @return La cadence en Hz, ou 0 si elle est inconnue.
 				 */
 				float32 GetDisplayRefreshRate();
+
 				/**
 				 * @brief Demande une cadence d'affichage au runtime.
 				 * @param hz La cadence voulue, en Hz.
 				 * @return true si le runtime a accepté la demande.
 				 */
 				bool RequestDisplayRefreshRate(float32 hz);
+
 				/**
 				 * @brief Le masque de visibilité d'un œil (zones jamais vues à travers la lentille).
 				 * @param eye L'œil.
@@ -298,6 +322,7 @@ namespace nkentseu {
 				// reste Create/Destroy, qui seuls gèrent backend et swapchains.
 				/** @brief Constructeur public pour l'allocateur seulement : passer par Create. */
 				NkXrSession() = default;
+
 				/** @brief Destructeur public pour l'allocateur seulement : passer par Destroy. */
 				~NkXrSession() = default;
 

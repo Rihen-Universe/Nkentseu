@@ -42,10 +42,14 @@ namespace {
 			uint8 *ld = dst + (usize)y * w;
 			for (uint32 x = 0; x < w; ++x) {
 				int32 sx = (int32)x - dx;
-				if (sx < 0)
+				if (sx < 0) {
 					sx = 0;
-				if (sx >= (int32)w)
+				}
+
+				if (sx >= (int32)w) {
 					sx = (int32)w - 1;
+				}
+
 				ld[x] = ls[sx];
 			}
 		}
@@ -59,6 +63,7 @@ int main() {
 		std::printf("ECHEC : image de reference introuvable (nkar_diag_gris.png)\n");
 		return 2;
 	}
+
 	const uint32 w = (uint32)img.Width();
 	const uint32 h = (uint32)img.Height();
 	const uint32 canaux = (uint32)img.Channels();
@@ -67,11 +72,12 @@ int main() {
 	gris.Resize((usize)w * h);
 	const uint8 *px = img.Pixels();
 	for (usize i = 0; i < (usize)w * h; ++i) {
-		if (canaux >= 3)
+		if (canaux >= 3) {
 			gris[i] = (uint8)(((uint32)px[i * canaux] * 77 + (uint32)px[i * canaux + 1] * 150 +
 							   (uint32)px[i * canaux + 2] * 29) >> 8);
-		else
+		} else {
 			gris[i] = px[i * canaux];
+		}
 	}
 
 	// Intrinsèques mesurées sur ce téléphone le 13/08 (calibration de Zhang,
@@ -119,12 +125,14 @@ int main() {
 
 		if (r.valid) {
 			++valides;
+
 			// Tolérance : 15 % de l'angle imposé, plancher à 0,05 deg pour les
 			// tout petits décalages où la quantification domine.
 			const float32 tol = (veriteDeg < 0.f ? -veriteDeg : veriteDeg) * 0.15f + 0.05f;
 			const float32 err = erreurDeg < 0.f ? -erreurDeg : erreurDeg;
-			if (err > tol)
+			if (err > tol) {
 				++echecs;
+			}
 		}
 	}
 

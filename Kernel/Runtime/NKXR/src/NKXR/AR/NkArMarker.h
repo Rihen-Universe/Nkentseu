@@ -100,6 +100,7 @@ namespace nkentseu {
 			uint32 gridBits = 4;          ///< Grille du code (4x4 utiles + bordure).
 			uint32 minEdgePixels = 24;    ///< Sous cette taille, le code est illisible.
 			uint32 samplesPerCell = 3;    ///< Échantillons par cellule (médiane).
+
 			// ── Seuillage ────────────────────────────────────────────────
 			// OTSU GLOBAL par défaut : éprouvé (23/23 au self-test), rapide,
 			// suffisant sous éclairage uniforme.
@@ -117,6 +118,7 @@ namespace nkentseu {
 			int32 adaptiveBias = 7;       ///< marge sous la moyenne locale
 			bool useOtsu = true;          ///< si adaptive == false
 			uint8 fixedThreshold = 128;
+
 			// Journalise OÙ la chaîne abandonne (contours, quads, bordure,
 			// code). Un champ et non une variable d'environnement : une
 			// application doit pouvoir l'allumer depuis son interface.

@@ -83,6 +83,7 @@ namespace nkentseu {
 		 * @brief Le handle opaque d'une action : indice + 1 dans son jeu ; 0 (NK_XR_ACTION_INVALID) = invalide.
 		 */
 		using NkXrActionHandle = uint32;
+
 		/** @brief Le handle d'action invalide (0). */
 		inline constexpr NkXrActionHandle NK_XR_ACTION_INVALID = 0u;
 
@@ -183,6 +184,7 @@ namespace nkentseu {
 				 */
 				NkXrActionHandle CreateAction(const NkXrActionDesc &desc) {
 					mActions.PushBack(desc);
+
 					// Le handle est l'index + 1 : stable car un jeu d'actions
 					// est déclaratif — on n'y retire jamais rien.
 					return NkXrActionHandle(mActions.Size());

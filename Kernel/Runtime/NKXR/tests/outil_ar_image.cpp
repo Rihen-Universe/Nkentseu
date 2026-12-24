@@ -49,11 +49,13 @@ int main(int argc, char **argv) {
 		logger.Error("usage: outil_ar_image <image.png> [gridBits] [minEdgePixels]\n");
 		return 1;
 	}
+
 	NkImage img;
 	if (!img.LoadFromFile(argv[1])) {
 		logger.Errorf("Impossible de lire %s\n", argv[1]);
 		return 2;
 	}
+
 	const uint32 w = img.Width();
 	const uint32 h = img.Height();
 	logger.Infof("Image %ux%u, %u canaux\n", w, h, img.Channels());
@@ -81,6 +83,7 @@ int main(int argc, char **argv) {
 		logger.Infof("  id %d, cote moyen %.1f px, coin0 (%.0f,%.0f)\n", found[i].id, found[i].edgeLength,
 					 found[i].corners[0].x, found[i].corners[0].y);
 	}
+
 	allocator.Deallocate(gray);
 	return 0;
 }

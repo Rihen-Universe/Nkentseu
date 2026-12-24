@@ -26,14 +26,17 @@ namespace nkentseu {
 				for (uint32 i = 0; i < count; ++i) {
 					++histogram[gray[i]];
 				}
+
 				float64 total = float64(count);
 				float64 sumAll = 0.0;
 				for (uint32 i = 0; i < 256u; ++i) {
 					sumAll += float64(i) * float64(histogram[i]);
 				}
+
 				float64 sumBack = 0.0;
 				float64 weightBack = 0.0;
 				float64 bestVariance = -1.0;
+
 				// Le maximum d'Otsu est souvent un PLATEAU (aucun pixel n'a de
 				// valeur entre les deux modes : tous ces seuils séparent
 				// pareil). Prendre le premier donnerait ici 0 — et « plus
@@ -46,10 +49,12 @@ namespace nkentseu {
 					if (weightBack == 0.0) {
 						continue;
 					}
+
 					const float64 weightFore = total - weightBack;
 					if (weightFore == 0.0) {
 						break;
 					}
+
 					sumBack += float64(t) * float64(histogram[t]);
 					const float64 meanBack = sumBack / weightBack;
 					const float64 meanFore = (sumAll - sumBack) / weightFore;
@@ -64,6 +69,7 @@ namespace nkentseu {
 						plateauLast = t;
 					}
 				}
+
 				return uint8((plateauFirst + plateauLast) / 2u);
 			}
 
@@ -82,8 +88,10 @@ namespace nkentseu {
 					for (nk_size i = 0; i < count; ++i) {
 						outMask[i] = (gray[i] < 128u) ? 1u : 0u;
 					}
+
 					return;
 				}
+
 				for (uint32 y = 0; y < height; ++y) {
 					uint64 rowSum = 0;
 					for (uint32 x = 0; x < width; ++x) {
@@ -91,6 +99,7 @@ namespace nkentseu {
 						integral[nk_size(y) * width + x] = rowSum + ((y > 0u) ? integral[nk_size(y - 1u) * width + x] : 0u);
 					}
 				}
+
 				const int32 half = int32(window / 2u);
 				for (uint32 y = 0; y < height; ++y) {
 					for (uint32 x = 0; x < width; ++x) {
@@ -108,6 +117,7 @@ namespace nkentseu {
 						outMask[nk_size(y) * width + x] = (int32(gray[nk_size(y) * width + x]) < mean - bias) ? 1u : 0u;
 					}
 				}
+
 				allocator.Deallocate(integral);
 			}
 
@@ -123,36 +133,45 @@ namespace nkentseu {
 							pivot = row;
 						}
 					}
+
 					if (best < 1e-12) {
 						return false; // système dégénéré : 4 points alignés
 					}
+
 					if (pivot != col) {
 						for (uint32 k = 0; k < n; ++k) {
 							const float64 tmp = a[col * n + k];
 							a[col * n + k] = a[pivot * n + k];
 							a[pivot * n + k] = tmp;
 						}
+
 						const float64 tmp = b[col];
 						b[col] = b[pivot];
 						b[pivot] = tmp;
 					}
+
 					for (uint32 row = 0; row < n; ++row) {
 						if (row == col) {
 							continue;
 						}
+
 						const float64 factor = a[row * n + col] / a[col * n + col];
 						if (factor == 0.0) {
 							continue;
 						}
+
 						for (uint32 k = col; k < n; ++k) {
 							a[row * n + k] -= factor * a[col * n + k];
 						}
+
 						b[row] -= factor * b[col];
 					}
 				}
+
 				for (uint32 i = 0; i < n; ++i) {
 					b[i] /= a[i * n + i];
 				}
+
 				return true;
 			}
 
@@ -169,22 +188,35 @@ namespace nkentseu {
 					const float64 u = float64(to[i].x);
 					const float64 v = float64(to[i].y);
 					float64 *row0 = &a[(i * 2u) * 8u];
-					row0[0] = x;  row0[1] = y;  row0[2] = 1.0;
-					row0[3] = 0.0; row0[4] = 0.0; row0[5] = 0.0;
-					row0[6] = -u * x; row0[7] = -u * y;
+					row0[0] = x;
+					row0[1] = y;
+					row0[2] = 1.0;
+					row0[3] = 0.0;
+					row0[4] = 0.0;
+					row0[5] = 0.0;
+					row0[6] = -u * x;
+					row0[7] = -u * y;
 					b[i * 2u] = u;
 					float64 *row1 = &a[(i * 2u + 1u) * 8u];
-					row1[0] = 0.0; row1[1] = 0.0; row1[2] = 0.0;
-					row1[3] = x;  row1[4] = y;  row1[5] = 1.0;
-					row1[6] = -v * x; row1[7] = -v * y;
+					row1[0] = 0.0;
+					row1[1] = 0.0;
+					row1[2] = 0.0;
+					row1[3] = x;
+					row1[4] = y;
+					row1[5] = 1.0;
+					row1[6] = -v * x;
+					row1[7] = -v * y;
 					b[i * 2u + 1u] = v;
 				}
+
 				if (!SolveLinear(a, b, 8u)) {
 					return false;
 				}
+
 				for (uint32 i = 0; i < 8u; ++i) {
 					outH[i] = b[i];
 				}
+
 				outH[8] = 1.0;
 				return true;
 			}
@@ -206,6 +238,7 @@ namespace nkentseu {
 					const NkVec2f &b = points[(i + 1u) % count];
 					area += a.x * b.y - b.x * a.y;
 				}
+
 				return area * 0.5f;
 			}
 
@@ -218,6 +251,7 @@ namespace nkentseu {
 					const float32 ey = p.y - a.y;
 					return math::NkSqrt(ex * ex + ey * ey);
 				}
+
 				float32 t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq;
 				t = math::NkClamp(t, 0.f, 1.f);
 				const float32 px = a.x + t * dx - p.x;
@@ -254,12 +288,15 @@ namespace nkentseu {
 						if (NkArCellIsReserved(x, y, gridBits)) {
 							continue;
 						}
+
 						if (x == gx && y == gy) {
 							return index;
 						}
+
 						++index;
 					}
 				}
+
 				return 0xFFFFFFFFu;
 			}
 
@@ -274,6 +311,7 @@ namespace nkentseu {
 			if (outGray == nullptr || gridBits == 0u || size == 0u) {
 				return false;
 			}
+
 			// MARGE BLANCHE (« zone de silence ») d'une cellule tout autour,
 			// puis la bordure noire, puis les cellules utiles.
 			// Elle n'est pas décorative : sans elle, un marqueur affiché sur un
@@ -287,11 +325,13 @@ namespace nkentseu {
 				for (uint32 x = 0; x < size; ++x) {
 					const uint32 cellX = (x * cells) / size;
 					const uint32 cellY = (y * cells) / size;
+
 					// Marge extérieure : BLANCHE.
 					if (cellX == 0u || cellY == 0u || cellX == cells - 1u || cellY == cells - 1u) {
 						outGray[y * size + x] = 255;
 						continue;
 					}
+
 					uint8 value = 0; // bordure : noire
 					if (cellX >= 2u && cellX <= gridBits + 1u && cellY >= 2u && cellY <= gridBits + 1u) {
 						const uint32 gx = cellX - 2u;
@@ -302,9 +342,11 @@ namespace nkentseu {
 										   ? 0
 										   : (NkArIdBitAt(uint32(id), gx, gy, gridBits) ? 255 : 0));
 					}
+
 					outGray[y * size + x] = value;
 				}
 			}
+
 			return true;
 		}
 
@@ -317,8 +359,10 @@ namespace nkentseu {
 			if (gray == nullptr || width < 8u || height < 8u) {
 				return 0;
 			}
+
 			const uint32 pixelCount = width * height;
 			const uint8 threshold = config.useOtsu ? OtsuThreshold(gray, pixelCount) : config.fixedThreshold;
+
 			// Dire OÙ la chaîne abandonne : un détecteur muet qui rend zéro est
 			// indébogable, chaque rejet a une raison. Champ de configuration
 			// et non variable d'environnement (principe moteur n°4).
@@ -337,11 +381,14 @@ namespace nkentseu {
 				if (mask != nullptr) {
 					allocator.Deallocate(mask);
 				}
+
 				if (visited != nullptr) {
 					allocator.Deallocate(visited);
 				}
+
 				return 0;
 			}
+
 			if (config.adaptive) {
 				const uint32 window = (config.adaptiveWindow | 1u); // impair obligatoire
 				AdaptiveThreshold(gray, width, height, window, config.adaptiveBias, mask, allocator);
@@ -351,9 +398,11 @@ namespace nkentseu {
 					mask[i] = (gray[i] < threshold) ? 1u : 0u;
 				}
 			}
+
 			for (uint32 i = 0; i < pixelCount; ++i) {
 				visited[i] = 0u;
 			}
+
 			if (outMask != nullptr) {
 				for (uint32 i = 0; i < pixelCount; ++i) {
 					outMask[i] = mask[i] ? 255u : 0u;
@@ -378,6 +427,7 @@ namespace nkentseu {
 					int32 startY = int32(y);
 					int32 curX = startX;
 					int32 curY = startY;
+
 					// Voisinage 8, sens horaire, en partant de l'ouest.
 					const int32 dx8[8] = { -1, -1, 0, 1, 1, 1, 0, -1 };
 					const int32 dy8[8] = { 0, -1, -1, -1, 0, 1, 1, 1 };
@@ -396,20 +446,25 @@ namespace nkentseu {
 							if (nx < 0 || ny < 0 || uint32(nx) >= width || uint32(ny) >= height) {
 								continue;
 							}
+
 							if (mask[uint32(ny) * width + uint32(nx)] == 0u) {
 								continue;
 							}
+
 							curX = nx;
 							curY = ny;
+
 							// Repartir « en arrière » du sens d'arrivée : la
 							// règle de Moore qui garantit de longer le bord.
 							dir = (probe + 6u) % 8u;
 							moved = true;
 							break;
 						}
+
 						if (!moved) {
 							break; // pixel isolé
 						}
+
 						++steps;
 						if (curX == startX && curY == startY) {
 							closed = true;
@@ -421,6 +476,7 @@ namespace nkentseu {
 						++dbgTooShort;
 						continue;
 					}
+
 					++dbgContours;
 
 					// ── Réduction en quadrilatère ────────────────────────────
@@ -440,6 +496,7 @@ namespace nkentseu {
 							idx0 = i;
 						}
 					}
+
 					uint32 idx1 = 0;
 					bestDist = -1.f;
 					for (uint32 i = 0; i < n; ++i) {
@@ -451,6 +508,7 @@ namespace nkentseu {
 							idx1 = i;
 						}
 					}
+
 					// Deux coins opposés connus : les deux autres sont les plus
 					// éloignés de la droite qui les joint, de part et d'autre.
 					uint32 idx2 = 0;
@@ -472,10 +530,12 @@ namespace nkentseu {
 							idx3 = i;
 						}
 					}
+
 					if (bestA < 3.f || bestB < 3.f) {
 						++dbgNotQuad;
 						continue; // pas un quadrilatère : trop plat
 					}
+
 					// Ordonner les quatre coins par indice le long du contour :
 					// ils sont alors dans l'ordre de parcours, donc cohérents.
 					uint32 corners[4] = { idx0, idx1, idx2, idx3 };
@@ -488,10 +548,12 @@ namespace nkentseu {
 							}
 						}
 					}
+
 					NkVec2f quad[4];
 					for (uint32 i = 0; i < 4u; ++i) {
 						quad[i] = contour[corners[i]];
 					}
+
 					// Sens horaire imposé (repère de lecture stable).
 					if (SignedArea(quad, 4u) < 0.f) {
 						const NkVec2f tmp = quad[1];
@@ -505,6 +567,7 @@ namespace nkentseu {
 						const NkVec2f &b = quad[(i + 1u) % 4u];
 						perimeter += math::NkSqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
 					}
+
 					const float32 edge = perimeter * 0.25f;
 					if (edge < float32(config.minEdgePixels)) {
 						++dbgTooSmall;
@@ -520,6 +583,7 @@ namespace nkentseu {
 					if (!ComputeHomography(unit, quad, h)) {
 						continue;
 					}
+
 					// La bordure DOIT être sombre : c'est ce qui distingue un
 					// marqueur d'un rectangle quelconque de la scène.
 					bool borderOk = true;
@@ -530,6 +594,7 @@ namespace nkentseu {
 															  float32(checks[k][1]) + 0.5f);
 							const int32 px = int32(p.x);
 							const int32 py = int32(p.y);
+
 							// Lire le MASQUE (donc le seuil local) et non le seuil
 							// global : sinon un marqueur bien seuillé localement
 							// serait rejeté par une luminosité d'ensemble.
@@ -540,6 +605,7 @@ namespace nkentseu {
 							}
 						}
 					}
+
 					if (!borderOk) {
 						++dbgBorder;
 						continue;
@@ -550,6 +616,7 @@ namespace nkentseu {
 					uint32 bits[64] = {};
 					const uint32 gridBits = config.gridBits;
 					bool readOk = (gridBits * gridBits) <= 64u;
+
 					// VOTE sur plusieurs points du CENTRE de chaque cellule, au
 					// lieu d'un point unique : sur un marqueur affiché à
 					// l'écran, les cases blanches saturent et BAVENT sur leurs
@@ -561,6 +628,7 @@ namespace nkentseu {
 						for (uint32 gx = 0; gx < gridBits; ++gx) {
 							uint32 lightVotes = 0;
 							uint32 castVotes = 0;
+
 							// ── Les cellules du BORD sont échantillonnées vers
 							// l'INTÉRIEUR ────────────────────────────────────────
 							// La bordure noire jouxte les cellules du pourtour sur
@@ -592,19 +660,23 @@ namespace nkentseu {
 									if (px < 0 || py < 0 || uint32(px) >= width || uint32(py) >= height) {
 										continue;
 									}
+
 									++castVotes;
 									if (mask[uint32(py) * width + uint32(px)] == 0u) {
 										++lightVotes;
 									}
 								}
 							}
+
 							if (castVotes == 0u) {
 								readOk = false;
 								break;
 							}
+
 							bits[gy * gridBits + gx] = (lightVotes * 2u > castVotes) ? 1u : 0u;
 						}
 					}
+
 					if (!readOk) {
 						continue;
 					}
@@ -622,10 +694,12 @@ namespace nkentseu {
 							for (uint32 gx = 0; gx < gridBits && gx < 15u; ++gx) {
 								row[gx] = bits[gy * gridBits + gx] ? '1' : '0';
 							}
+
 							row[(gridBits < 15u) ? gridBits : 15u] = 0;
 							logger.Infof("[NkAr]   grille lue : %s\n", row);
 						}
 					}
+
 					// Signature des coins : (0,0) clair, les trois autres
 					// sombres. On note CHAQUE rotation sur 4 et on retient la
 					// meilleure, à condition qu'elle soit STRICTEMENT meilleure
@@ -644,6 +718,7 @@ namespace nkentseu {
 								if (!NkArCellIsReserved(gx, gy, gridBits)) {
 									continue;
 								}
+
 								uint32 sx = gx;
 								uint32 sy = gy;
 								for (uint32 r = 0; r < rot; ++r) {
@@ -651,12 +726,14 @@ namespace nkentseu {
 									sx = gridBits - 1u - sy;
 									sy = tx;
 								}
+
 								const bool light = (bits[sy * gridBits + sx] != 0u);
 								if (light == NkArCellIsOrientation(gx, gy, gridBits)) {
 									++score;
 								}
 							}
 						}
+
 						if (score > bestScore) {
 							bestScore = score;
 							bestRot = rot;
@@ -666,10 +743,12 @@ namespace nkentseu {
 							++bestCount;
 						}
 					}
+
 					if (debug) {
 						logger.Infof("[NkAr]   signature : meilleure %u/4 (rotation %u, %u ex aequo)\n",
 									 bestScore, bestRot, bestCount);
 					}
+
 					// 3 coins sur 4 suffisent SI la meilleure est unique.
 					if (bestScore >= 3u && bestCount == 1u) {
 						const uint32 rot = bestRot;
@@ -679,6 +758,7 @@ namespace nkentseu {
 								if (NkArCellIsReserved(gx, gy, gridBits)) {
 									continue;
 								}
+
 								uint32 sx = gx;
 								uint32 sy = gy;
 								for (uint32 r = 0; r < rot; ++r) {
@@ -686,17 +766,20 @@ namespace nkentseu {
 									sx = gridBits - 1u - sy;
 									sy = tx;
 								}
+
 								const uint32 bitIndex = NkArBitIndexOf(gx, gy, gridBits);
 								if (bitIndex < 32u && bits[sy * gridBits + sx] != 0u) {
 									value |= (1u << bitIndex);
 								}
 							}
 						}
+
 						detection.id = int32(value);
 						for (uint32 i = 0; i < 4u; ++i) {
 							detection.corners[i] = quad[(i + rot) % 4u];
 						}
 					}
+
 					if (detection.id >= 0) {
 						outDetections.PushBack(detection);
 					}
@@ -711,6 +794,7 @@ namespace nkentseu {
 							 dbgContours, dbgTooShort, dbgNotQuad, dbgTooSmall, dbgBorder, dbgNoCode,
 							 uint32(outDetections.Size()));
 			}
+
 			allocator.Deallocate(mask);
 			allocator.Deallocate(visited);
 			return uint32(outDetections.Size());
@@ -723,6 +807,7 @@ namespace nkentseu {
 			if (sizeMeters <= 0.f || intrinsics.fx <= 0.f || intrinsics.fy <= 0.f) {
 				return false;
 			}
+
 			// Le marqueur : carré centré, dans le plan z = 0, en mètres.
 			const float32 half = sizeMeters * 0.5f;
 			const NkVec2f object[4] = { NkVec2f(-half, half), NkVec2f(half, half), NkVec2f(half, -half),
@@ -731,6 +816,7 @@ namespace nkentseu {
 			if (!ComputeHomography(object, detection.corners, h)) {
 				return false;
 			}
+
 			// K^-1 * H : on retire l'effet de la caméra pour ne garder que la
 			// pose. K^-1 = [[1/fx, 0, -cx/fx], [0, 1/fy, -cy/fy], [0, 0, 1]].
 			const float64 invFx = 1.0 / float64(intrinsics.fx);
@@ -741,6 +827,7 @@ namespace nkentseu {
 				m[1 * 3u + col] = (h[1 * 3u + col] - float64(intrinsics.cy) * h[2 * 3u + col]) * invFy;
 				m[2 * 3u + col] = h[2 * 3u + col];
 			}
+
 			// Les deux premières colonnes sont deux axes de rotation à un
 			// facteur d'échelle près — commun aux deux, donc moyenné.
 			const float64 n1 = math::NkSqrt(m[0] * m[0] + m[3] * m[3] + m[6] * m[6]);
@@ -748,10 +835,12 @@ namespace nkentseu {
 			if (n1 < 1e-9 || n2 < 1e-9) {
 				return false;
 			}
+
 			const float64 scale = 2.0 / (n1 + n2);
 			NkVec3f r1(float32(m[0] * scale), float32(m[3] * scale), float32(m[6] * scale));
 			NkVec3f r2(float32(m[1] * scale), float32(m[4] * scale), float32(m[7] * scale));
 			NkVec3f t(float32(m[2] * scale), float32(m[5] * scale), float32(m[8] * scale));
+
 			// Ici on est encore dans le repère PINHOLE STANDARD (Y vers le
 			// BAS, +Z devant) : c'est celui qu'impose la formule des pixels.
 			// Le marqueur est devant, donc t.z doit y être POSITIF — sinon
@@ -761,6 +850,7 @@ namespace nkentseu {
 				r2 = r2 * -1.f;
 				t = t * -1.f;
 			}
+
 			// Réorthonormalisation : le bruit rend r1 et r2 non exactement
 			// perpendiculaires ; sans cette étape le quaternion serait faux.
 			NkVec3f x = r1.Normalized();
@@ -780,9 +870,15 @@ namespace nkentseu {
 			t = NkVec3f(t.x, -t.y, -t.z);
 
 			NkMat4f rotation = NkMat4f::Identity();
-			rotation.mat[0][0] = x.x;  rotation.mat[0][1] = x.y;  rotation.mat[0][2] = x.z;
-			rotation.mat[1][0] = y.x;  rotation.mat[1][1] = y.y;  rotation.mat[1][2] = y.z;
-			rotation.mat[2][0] = z.x;  rotation.mat[2][1] = z.y;  rotation.mat[2][2] = z.z;
+			rotation.mat[0][0] = x.x;
+			rotation.mat[0][1] = x.y;
+			rotation.mat[0][2] = x.z;
+			rotation.mat[1][0] = y.x;
+			rotation.mat[1][1] = y.y;
+			rotation.mat[1][2] = y.z;
+			rotation.mat[2][0] = z.x;
+			rotation.mat[2][1] = z.y;
+			rotation.mat[2][2] = z.z;
 
 			outPose.position = t;
 			outPose.orientation = NkQuatf(rotation).Normalized();

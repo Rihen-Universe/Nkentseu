@@ -85,18 +85,22 @@ namespace nkentseu {
 			NkArCameraIntrinsics intrinsics;   ///< fx=0 → déduites du FOV ci-dessous
 			float32 fallbackFovXDegrees = 60.f;///< champ supposé si non calibrée
 			float32 markerSizeMeters = 0.10f;  ///< côté du marqueur imprimé
+
 			// Combien d'images un marqueur survit sans être revu. 0 = il
 			// disparaît dès la première image ratée (scintillement garanti).
 			uint32 lostToleranceFrames = 8;
+
 			// Lissage : 0 = pose brute (tremble), 1 = figée. 0,35 tient le
 			// compromis entre stabilité et réactivité, mesuré à l'œil.
 			float32 smoothing = 0.35f;
+
 			// Déplacement à partir duquel le lissage s'efface COMPLÈTEMENT.
 			// En deçà, l'écart est traité comme du bruit et fortement filtré ;
 			// au-delà, comme un vrai geste et suivi sans retard. 2 cm sépare
 			// bien les deux à distance de bras : le tremblement d'une pose
 			// mesurée reste millimétrique, un mouvement de la main non.
 			float32 motionReferenceMeters = 0.015f;
+
 			// Même principe pour la ROTATION, avec sa propre référence : vue de
 			// face, un marqueur plan contraint mal son inclinaison, et un bruit
 			// d'un pixel sur un coin fait basculer l'objet de plusieurs degrés.
@@ -136,6 +140,7 @@ namespace nkentseu {
 				 * @return false si l'image est trop petite.
 				 */
 				bool Initialize(const NkArSessionConfig &config, uint32 imageWidth, uint32 imageHeight);
+
 				/**
 				 * @brief Libère les tampons et oublie tous les marqueurs suivis.
 				 */
@@ -161,7 +166,10 @@ namespace nkentseu {
 				 * @brief Tous les marqueurs suivis, y compris ceux momentanément perdus (framesSinceSeen > 0) : l'application décide de les afficher.
 				 * @return La liste des marqueurs suivis, valide jusqu'au prochain ProcessFrame.
 				 */
-				const NkVector<NkArTrackedMarker> &GetTracked() const { return mTracked; }
+				const NkVector<NkArTrackedMarker> &GetTracked() const {
+					return mTracked;
+				}
+
 				/**
 				 * @brief Cherche un marqueur suivi par son code.
 				 * @param id Le code du marqueur.
@@ -176,7 +184,9 @@ namespace nkentseu {
 				 * reviendrait à calibrer le filtre en même temps que l'optique.
 				 * @return Les détections de la dernière image.
 				 */
-				const NkVector<NkArDetection> &GetDetections() const { return mDetections; }
+				const NkVector<NkArDetection> &GetDetections() const {
+					return mDetections;
+				}
 
 				// Oublier une ancre (ou toutes) : le pendant indispensable du
 				// mode ANCRÉ — sans lui, une scène posée par erreur ne
@@ -187,6 +197,7 @@ namespace nkentseu {
 				 * @return true si le marqueur était suivi et a été oublié.
 				 */
 				bool Forget(int32 id);
+
 				/**
 				 * @brief Oublie tous les marqueurs suivis.
 				 */
@@ -198,7 +209,10 @@ namespace nkentseu {
 				 * @brief L'image en niveaux de gris de la dernière frame, pour voir ce que la détection a vu.
 				 * @return GetGrayWidth() × GetGrayHeight() octets, ou nullptr avant Initialize.
 				 */
-				const uint8 *GetGray() const { return mGray.Size() ? &mGray[0] : nullptr; }
+				const uint8 *GetGray() const {
+					return mGray.Size() ? &mGray[0] : nullptr;
+				}
+
 				// Masque après seuillage (255 = encre) : à enregistrer en image
 				// quand un marqueur n'est pas vu — c'est le seul moyen de
 				// savoir si le problème est le seuillage ou la géométrie.
@@ -206,28 +220,41 @@ namespace nkentseu {
 				 * @brief Le masque de la dernière frame après seuillage (255 = encre), pour savoir si un échec vient du seuillage ou de la géométrie.
 				 * @return GetGrayWidth() × GetGrayHeight() octets, ou nullptr avant Initialize.
 				 */
-				const uint8 *GetMask() const { return mMask.Size() ? &mMask[0] : nullptr; }
+				const uint8 *GetMask() const {
+					return mMask.Size() ? &mMask[0] : nullptr;
+				}
+
 				/**
 				 * @brief La largeur des images traitées.
 				 * @return La largeur en pixels donnée à Initialize.
 				 */
-				uint32 GetGrayWidth() const { return mWidth; }
+				uint32 GetGrayWidth() const {
+					return mWidth;
+				}
+
 				/**
 				 * @brief La hauteur des images traitées.
 				 * @return La hauteur en pixels donnée à Initialize.
 				 */
-				uint32 GetGrayHeight() const { return mHeight; }
+				uint32 GetGrayHeight() const {
+					return mHeight;
+				}
 
 				/**
 				 * @brief Les réglages, modifiables en cours de route (lissage, tolérance, mode d'ancrage).
 				 * @return Une référence sur les réglages de la session.
 				 */
-				NkArSessionConfig &Config() { return mConfig; }
+				NkArSessionConfig &Config() {
+					return mConfig;
+				}
+
 				/**
 				 * @brief Les intrinsèques utilisées pour les poses (données, ou déduites du champ supposé).
 				 * @return Les intrinsèques de la session.
 				 */
-				const NkArCameraIntrinsics &GetIntrinsics() const { return mIntrinsics; }
+				const NkArCameraIntrinsics &GetIntrinsics() const {
+					return mIntrinsics;
+				}
 
 			private:
 				NkArSessionConfig mConfig{};
