@@ -479,7 +479,9 @@ namespace nkentseu {
 
 			NkString data;
 
-			data += NkFormatf("{\n  \"results\": [\n");
+			// Ancien appel (NkFormatf n'existe plus ; en-tête non compilé, 24/12) :
+			// data += NkFormatf("{\n  \"results\": [\n");
+			data += NkString::Fmtf("{\n  \"results\": [\n");
 
 			for (nk_size i = 0u; i < results.Size(); ++i) {
 				const BenchmarkResult &r = results[i];
@@ -489,24 +491,40 @@ namespace nkentseu {
 					formatName = fmtNames[fi];
 				}
 
-				data += NkFormatf("    {\n");
-				data += NkFormatf("      \"format\": \"%s\",\n", formatName);
-				data += NkFormatf("      \"success\": %s,\n", r.success ? "true" : "false");
-				data += NkFormatf("      \"originalSize\": %zu,\n", r.originalSize);
-				data += NkFormatf("      \"serializedSize\": %zu,\n", r.serializedSize);
-				data += NkFormatf("      \"serializeMs\": %.4f,\n", r.serializeMs);
-				data += NkFormatf("      \"deserializeMs\": %.4f,\n", r.deserializeMs);
-				data += NkFormatf("      \"compressionRatio\": %.3f,\n", r.compressionRatio);
-				data += NkFormatf("      \"throughputMBs\": %.2f\n", r.ThroughputMBs());
+				// Anciens appels (NkFormatf n'existe plus ; en-tête non compilé, 24/12) :
+				// data += NkFormatf("    {\n");
+				// data += NkFormatf("      \"format\": \"%s\",\n", formatName);
+				// data += NkFormatf("      \"success\": %s,\n", r.success ? "true" : "false");
+				// data += NkFormatf("      \"originalSize\": %zu,\n", r.originalSize);
+				// data += NkFormatf("      \"serializedSize\": %zu,\n", r.serializedSize);
+				// data += NkFormatf("      \"serializeMs\": %.4f,\n", r.serializeMs);
+				// data += NkFormatf("      \"deserializeMs\": %.4f,\n", r.deserializeMs);
+				// data += NkFormatf("      \"compressionRatio\": %.3f,\n", r.compressionRatio);
+				// data += NkFormatf("      \"throughputMBs\": %.2f\n", r.ThroughputMBs());
+				data += NkString::Fmtf("    {\n");
+				data += NkString::Fmtf("      \"format\": \"%s\",\n", formatName);
+				data += NkString::Fmtf("      \"success\": %s,\n", r.success ? "true" : "false");
+				data += NkString::Fmtf("      \"originalSize\": %zu,\n", r.originalSize);
+				data += NkString::Fmtf("      \"serializedSize\": %zu,\n", r.serializedSize);
+				data += NkString::Fmtf("      \"serializeMs\": %.4f,\n", r.serializeMs);
+				data += NkString::Fmtf("      \"deserializeMs\": %.4f,\n", r.deserializeMs);
+				data += NkString::Fmtf("      \"compressionRatio\": %.3f,\n", r.compressionRatio);
+				data += NkString::Fmtf("      \"throughputMBs\": %.2f\n", r.ThroughputMBs());
 
 				if (i + 1u < results.Size()) {
-					data += NkFormatf("    },\n");
+					// Ancien appel (NkFormatf n'existe plus ; en-tête non compilé, 24/12) :
+					// data += NkFormatf("    },\n");
+					data += NkString::Fmtf("    },\n");
 				} else {
-					data += NkFormatf("    }\n");
+					// Ancien appel (NkFormatf n'existe plus ; en-tête non compilé, 24/12) :
+					// data += NkFormatf("    }\n");
+					data += NkString::Fmtf("    }\n");
 				}
 			}
 
-			data += NkFormatf("  ]\n}\n");
+			// Ancien appel (NkFormatf n'existe plus ; en-tête non compilé, 24/12) :
+			// data += NkFormatf("  ]\n}\n");
+			data += NkString::Fmtf("  ]\n}\n");
 
 			nk_size written = file.Write(data.CStr(), data.Length());
 
@@ -659,7 +677,9 @@ namespace nkentseu {
 			// Generer des donnees de test representatives
 			for (nkentseu::nk_int32 i = 0; i < 100; ++i) {
 				numbers.PushBack(i * 12345);
-				texts.PushBack(nkentseu::NkFormatf("Item #%d with some text", i));
+				// Ancien appel (NkFormatf n'existe plus ; en-tête non compilé, 24/12) :
+				// texts.PushBack(nkentseu::NkFormatf("Item #%d with some text", i));
+				texts.PushBack(nkentseu::NkString::Fmtf("Item #%d with some text", i));
 			}
 		}
 
