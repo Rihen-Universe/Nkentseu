@@ -64,14 +64,18 @@ namespace nkentseu {
 		};
 
 		// Opérateurs bitwise pour combiner les flags
+
+		/// @brief Union de deux ensembles de drapeaux (READ | WRITE).
 		constexpr NkMemoryFlag operator|(NkMemoryFlag a, NkMemoryFlag b) noexcept {
 			return static_cast<NkMemoryFlag>(static_cast<nk_uint32>(a) | static_cast<nk_uint32>(b));
 		}
 
+		/// @brief Intersection de deux ensembles de drapeaux (pour tester un drapeau : (f & READ) != NONE).
 		constexpr NkMemoryFlag operator&(NkMemoryFlag a, NkMemoryFlag b) noexcept {
 			return static_cast<NkMemoryFlag>(static_cast<nk_uint32>(a) & static_cast<nk_uint32>(b));
 		}
 
+		/// @brief Ajoute les drapeaux de `b` à `a` ; rend `a`.
 		constexpr NkMemoryFlag &operator|=(NkMemoryFlag &a, NkMemoryFlag b) noexcept {
 			return a = a | b;
 		}
@@ -102,8 +106,13 @@ namespace nkentseu {
 
 				// Non-copyable, non-movable pour sécurité mémoire
 				NkAllocatorBase(const NkAllocatorBase &) = delete;
+
+				/// @brief Interdit : un allocateur possède ses blocs, il ne se copie pas.
 				NkAllocatorBase &operator=(const NkAllocatorBase &) = delete;
+
 				NkAllocatorBase(NkAllocatorBase &&) = delete;
+
+				/// @brief Interdit : un allocateur ne se déplace pas (les conteneurs gardent son adresse, NkVector::mAllocator).
 				NkAllocatorBase &operator=(NkAllocatorBase &&) = delete;
 
 				/**
@@ -138,9 +147,9 @@ namespace nkentseu {
 		class NKENTSEU_MEMORY_CLASS_EXPORT NkAllocator : public NkAllocatorBase {
 			public:
 				// Types pour compatibilité et clarté
-				using Pointer = void *;
-				using SizeType = nk_size;
-				using AlignType = nk_size;
+				using Pointer = void *;	   ///< Adresse d'un bloc rendu par l'allocateur.
+				using SizeType = nk_size;  ///< Taille d'un bloc, en octets.
+				using AlignType = nk_size; ///< Alignement d'un bloc, en octets (puissance de deux).
 
 				/** @brief Constructeur avec nom */
 				explicit NkAllocator(const nk_char *name = "NkAllocator") noexcept : NkAllocatorBase(name) {
@@ -151,6 +160,8 @@ namespace nkentseu {
 
 				// Non-copyable pour sécurité
 				NkAllocator(const NkAllocator &) = delete;
+
+				/// @brief Interdit : un allocateur possède ses blocs, il ne se copie pas.
 				NkAllocator &operator=(const NkAllocator &) = delete;
 
 				// =================================================================
@@ -498,10 +509,12 @@ namespace nkentseu {
 				const nk_char *Name() const noexcept override;
 				void Reset() noexcept override;
 
+				/// @brief Capacité totale de la pile, en octets.
 				[[nodiscard]] SizeType Capacity() const noexcept {
 					return mCapacity;
 				}
 
+				/// @brief Octets occupés depuis le bas de la pile (position du sommet).
 				[[nodiscard]] SizeType Used() const noexcept {
 					return mOffset;
 				}
@@ -548,10 +561,12 @@ namespace nkentseu {
 				const nk_char *Name() const noexcept override;
 				void Reset() noexcept override;
 
+				/// @brief Taille d'un bloc du pool, en octets (tous les blocs ont la même).
 				[[nodiscard]] SizeType BlockSize() const noexcept {
 					return mBlockSize;
 				}
 
+				/// @brief Nombre de blocs du pool (libres et occupés).
 				[[nodiscard]] SizeType BlockCount() const noexcept {
 					return mBlockCount;
 				}
@@ -592,6 +607,7 @@ namespace nkentseu {
 				const nk_char *Name() const noexcept override;
 				void Reset() noexcept override;
 
+				/// @brief Capacité totale du tampon géré, en octets (en-têtes de blocs compris).
 				[[nodiscard]] SizeType Capacity() const noexcept {
 					return mCapacity;
 				}

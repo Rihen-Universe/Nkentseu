@@ -238,6 +238,20 @@ namespace nkentseu {
 		// -------------------------------------------------------------------------
 		// SECTION 4 : CLASSE PRINCIPALE NkSharedPtr
 		// -------------------------------------------------------------------------
+
+		/**
+		 * @brief Vrai si un U* se convertit IMPLICITEMENT en T* (Derivee -> Base, T -> const T)
+		 * @note Sans <type_traits> : la surcharge (T*) n'est choisie que si la conversion existe.
+		 */
+		template <typename U, typename T> struct NkIsPointerConvertible {
+			private:
+				static char Probe(T *) noexcept;
+				static long Probe(...) noexcept;
+
+			public:
+				static constexpr nk_bool value = sizeof(Probe(static_cast<U *>(nullptr))) == sizeof(char);
+		};
+
 		/**
 		 * @class NkSharedPtr
 		 * @brief Smart pointer à référence comptée thread-safe avec allocateur personnalisé
@@ -255,19 +269,6 @@ namespace nkentseu {
 		 * @note Pour éviter l'allocation séparée, envisager NkMakeShared (optimisation future)
 		 * @note Thread-safe pour les opérations de référence counting, pas pour l'accès à l'objet
 		 */
-		/**
-		 * @brief Vrai si un U* se convertit IMPLICITEMENT en T* (Derivee -> Base, T -> const T)
-		 * @note Sans <type_traits> : la surcharge (T*) n'est choisie que si la conversion existe.
-		 */
-		template <typename U, typename T> struct NkIsPointerConvertible {
-			private:
-				static char Probe(T *) noexcept;
-				static long Probe(...) noexcept;
-
-			public:
-				static constexpr nk_bool value = sizeof(Probe(static_cast<U *>(nullptr))) == sizeof(char);
-		};
-
 		template <typename T> class NkSharedPtr {
 			public:
 				using element_type = T; ///< Type de l'élément géré (pour compatibilité générique)
@@ -590,6 +591,7 @@ namespace nkentseu {
 				// @name Opérateurs d'assignation
 				// =================================================================
 
+				/** @brief Assignation par copie : observe le même objet que `other` (le compteur faible suit) */
 				NkWeakPtr &operator=(const NkWeakPtr &other) noexcept {
 					if (this != &other) {
 						NkWeakPtr(other).Swap(*this);
@@ -603,6 +605,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/** @brief Assignation par déplacement : reprend l'observation de `other`, qui devient vide */
 				NkWeakPtr &operator=(NkWeakPtr &&other) noexcept {
 					if (this != &other) {
 						NkWeakPtr(traits::NkMove(other)).Swap(*this);

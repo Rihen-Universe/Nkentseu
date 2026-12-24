@@ -18,7 +18,7 @@
 //        dans la base (le bloc de controle garde NkSharedControlBlock<Derivee>)
 //   (c4) Derivee -> const Base, et pointeur nul converti reste nul
 //   (c5) la conversion n'existe QUE si Derivee* -> Base* existe : deux
-//        surcharges Choisir(NkSharedPtr<A>) et Choisir(NkSharedPtr<B>), un
+//        surcharges Pick(NkSharedPtr<A>) et Pick(NkSharedPtr<B>), un
 //        NkSharedPtr<DerivedFromA> choisit A sans ambiguite (une conversion non
 //        contrainte rendrait l'appel ambigu : erreur de compilation)
 // Contre-epreuve : retirer les deux constructeurs de conversion -> ce fichier

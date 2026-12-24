@@ -142,7 +142,7 @@ namespace nkentseu {
 				 * @note Requis par std::allocator_traits pour conteneurs comme std::list<T>::node_type
 				 */
 				template <typename U> struct rebind {
-						using other = NkStlAdapter<U, AllocatorType>;
+						using other = NkStlAdapter<U, AllocatorType>; ///< Adaptateur du même allocateur pour le type U
 				};
 
 				// =================================================================
@@ -281,6 +281,11 @@ namespace nkentseu {
 				}
 
 #if __cpp_impl_three_way_comparison < 201907L
+				/**
+				 * @brief Négation de operator== (inutile en C++20, qui la déduit)
+				 * @param other Autre adaptateur à comparer
+				 * @return true si les deux adaptateurs pointent vers des allocateurs différents
+				 */
 				[[nodiscard]] bool operator!=(const NkStlAdapter &other) const noexcept {
 					return !(*this == other);
 				}

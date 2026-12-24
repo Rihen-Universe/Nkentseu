@@ -1,5 +1,5 @@
 // =============================================================================
-// NKMemory/NkMemory.h
+// NKMemory/NKMemory.h
 // Point d'entrée unifié du module NKMemory : allocation, tracking, GC, profiling.
 //
 // Design :

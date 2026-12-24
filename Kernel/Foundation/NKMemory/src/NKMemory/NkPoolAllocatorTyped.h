@@ -105,10 +105,10 @@ namespace nkentseu {
 				static_assert(NumBlocks > 0, "NumBlocks must be > 0");
 
 				// Types pour compatibilité générique
-				using PoolType = NkFixedPoolAllocator<BlockSize, NumBlocks>;
-				using ElementType = T;
-				using Pointer = T *;
-				using ConstPointer = const T *;
+				using PoolType = NkFixedPoolAllocator<BlockSize, NumBlocks>; ///< Le pool d'octets sous-jacent.
+				using ElementType = T;										 ///< Type des objets du pool.
+				using Pointer = T *;										 ///< Pointeur vers un objet du pool.
+				using ConstPointer = const T *;								 ///< Pointeur constant vers un objet du pool.
 
 				// =================================================================
 				// @name Constructeur / Destructeur

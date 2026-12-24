@@ -512,7 +512,7 @@ void operator delete[](void *ptr, std::size_t size, std::align_val_t) noexcept {
 	Pour utiliser les allocateurs NKMemory avec new/delete :
 
 	Option 1 : Utiliser les macros NK_MEM_NEW/NK_MEM_DELETE (recommandé)
-		#include "NKMemory/NkMemory.h"
+		#include "NKMemory/NKMemory.h"
 		auto* obj = NK_MEM_NEW(MyClass, args...);  // Utilise NkMemorySystem
 		NK_MEM_DELETE(obj);
 

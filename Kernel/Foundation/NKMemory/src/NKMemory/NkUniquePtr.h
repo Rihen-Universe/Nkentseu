@@ -133,9 +133,9 @@ namespace nkentseu {
 		template <typename T, typename Deleter = NkDefaultDelete<T>> class NkUniquePtr {
 			public:
 				// Types standards pour compatibilité générique
-				using element_type = T;
-				using pointer = T *;
-				using deleter_type = Deleter;
+				using element_type = T;		  ///< Type de l'objet possédé (d'un élément, pour un tableau).
+				using pointer = T *;		  ///< Pointeur brut vers l'objet possédé.
+				using deleter_type = Deleter; ///< Type du destructeur appelé à la libération.
 
 				// =================================================================
 				// @name Constructeurs
@@ -231,6 +231,7 @@ namespace nkentseu {
 					return mDeleter;
 				}
 
+				/** @brief Retourne une référence constante au deleter (lecture seule) */
 				[[nodiscard]] const Deleter &GetDeleter() const noexcept {
 					return mDeleter;
 				}
@@ -326,9 +327,9 @@ namespace nkentseu {
 		 */
 		template <typename T, typename Deleter> class NkUniquePtr<T[], Deleter> {
 			public:
-				using element_type = T;
-				using pointer = T *;
-				using deleter_type = Deleter;
+				using element_type = T;		  ///< Type de l'objet possédé (d'un élément, pour un tableau).
+				using pointer = T *;		  ///< Pointeur brut vers l'objet possédé.
+				using deleter_type = Deleter; ///< Type du destructeur appelé à la libération.
 
 				// =================================================================
 				// @name Constructeurs (identiques à la version non-tableau)
@@ -372,6 +373,7 @@ namespace nkentseu {
 					return mDeleter;
 				}
 
+				/** @brief Retourne une référence constante au deleter (lecture seule) */
 				[[nodiscard]] const Deleter &GetDeleter() const noexcept {
 					return mDeleter;
 				}

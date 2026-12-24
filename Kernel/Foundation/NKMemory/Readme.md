@@ -7,6 +7,69 @@
 
 ---
 
+## En bref (24/12/2026)
+
+**Rôle.** Allocateurs (linéaire, pile, pool, liste libre, allocateur par défaut), système mémoire suivi
+(`NkMemorySystem` : fuites, statistiques, profilage), pointeurs intelligents (`NkUniquePtr`, `NkSharedPtr`,
+`NkWeakPtr`, `NkIntrusivePtr`) et utilitaires (`NkHash`, ramasse-miettes `NkGc`).
+
+**Dépendances.** `NKCore` et `NKPlatform` (déclarées dans `NKMemory.jenga` par `nkentseudependson`). La
+construction passe par Jenga (`jenga build`, depuis la racine) ; les passages « CMake » plus bas datent d'avant
+et ne décrivent plus la construction. Les en-têtes attendent le placement new de `<new>`, que l'en-tête
+précompilé `pch/pch.h` du module fournit : un fichier hors module l'inclut avant eux.
+
+**Exemple** (compilé avec les drapeaux du module et `-Wall -Wextra` : aucun diagnostic ; exécuté : code 0) :
+
+```cpp
+#include <new>                      // placement new, fourni d'ordinaire par pch/pch.h
+#include "NKMemory/NKMemory.h"      // casse exacte du fichier, sinon introuvable sous Linux
+#include "NKMemory/NkUniquePtr.h"
+#include "NKMemory/NkSharedPtr.h"
+
+using namespace nkentseu;
+using namespace nkentseu::memory;
+
+struct Texture {
+    nk_int32 largeur;
+    explicit Texture(nk_int32 l) : largeur(l) {}
+};
+
+int main() {
+    NkMemorySystem &memoire = NkMemorySystem::Instance();
+    memoire.Initialize();                          // allocateur par défaut
+
+    void *tampon = NK_MEM_ALLOC(256);              // suivi : fichier, ligne, fonction
+    nk_size suivies = memoire.GetStats().liveAllocations;   // 1
+    NK_MEM_FREE(tampon);
+
+    Texture *brute = NK_MEM_NEW(Texture, 512);     // constructeur appelé
+    NK_MEM_DELETE(brute);                          // destructeur puis libération
+
+    nk_bool justes = false;
+    {
+        NkUniquePtr<Texture> seule = NkMakeUnique<Texture>(64);   // propriétaire unique
+        NkSharedPtr<Texture> a = NkMakeShared<Texture>(128);      // propriété partagée
+        NkSharedPtr<Texture> b = a;                               // UseCount() == 2
+        justes = seule->largeur == 64 && b.UseCount() == 2;
+    }                                              // tout est rendu ici
+
+    nk_size restantes = memoire.GetStats().liveAllocations;  // 0
+    memoire.Shutdown(true);                        // rapporte les fuites restantes
+    return (justes && suivies == 1 && restantes == 0) ? 0 : 1;
+}
+```
+
+`NkMakeUnique` et `NkMakeShared` passent par l'allocateur par défaut, pas par le suivi de `NkMemorySystem` :
+ils ne comptent pas dans `liveAllocations`.
+
+**Noms en anglais.** `NkPointeurConvertible` s'appelle désormais `NkIsPointerConvertible` (`NkSharedPtr.h`,
+sa sonde interne `Essai` devient `Probe`). La table complète est `Tools/EnglishNaming/rename_table.tsv`.
+
+**Ce qui reste.** `NkStlAdapter.h` ne compile pas une fois inclus (spécialisation partielle de
+`std::allocator_traits` hors de `std`) ; personne ne l'inclut aujourd'hui.
+
+---
+
 ## 📋 Table des Matières
 
 1. [Aperçu](#-aperçu)
@@ -204,7 +267,7 @@ target_compile_definitions(VotreCible PRIVATE
 ### 1. Initialisation (Recommandé)
 
 ```cpp
-#include "NKMemory/NkMemory.h"
+#include "NKMemory/NKMemory.h"
 
 int main() {
     // Initialiser le système mémoire (optionnel mais recommandé)
@@ -221,7 +284,7 @@ int main() {
 ### 2. Allocation de Base avec Macros
 
 ```cpp
-#include "NKMemory/NkMemory.h"
+#include "NKMemory/NKMemory.h"
 
 // Allocation brute avec tracking automatique
 void* buffer = NK_MEM_ALLOC(1024);  // Injecte __FILE__, __LINE__, __func__
@@ -286,7 +349,7 @@ void Example() {
 ### 5. Profiling et Debugging
 
 ```cpp
-#include "NKMemory/NkMemory.h"
+#include "NKMemory/NKMemory.h"
 
 // Stats globales
 auto stats = nkentseu::memory::NkMemorySystem::Instance().GetStats();
@@ -716,7 +779,7 @@ target_include_directories(GameExample PRIVATE src include)
 ```cpp
 #pragma once
 
-#include "NKMemory/NkMemory.h"
+#include "NKMemory/NKMemory.h"
 #include "NKMemory/NkMultiLevelAllocator.h"
 #include "NKMemory/NkContainerAllocator.h"
 #include "NKMemory/NkPoolAllocator.h"
@@ -1479,7 +1542,7 @@ install(TARGETS GameExample RUNTIME DESTINATION bin)
 #ifndef GAMEMEMORY_H
 #define GAMEMEMORY_H
 
-    #include "NKMemory/NkMemory.h"
+    #include "NKMemory/NKMemory.h"
     #include "NKMemory/NkMultiLevelAllocator.h"
     #include "NKMemory/NkContainerAllocator.h"
     #include "NKMemory/NkPoolAllocator.h"

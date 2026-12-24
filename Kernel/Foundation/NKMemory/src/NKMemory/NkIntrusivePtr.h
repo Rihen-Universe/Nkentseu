@@ -51,19 +51,19 @@ namespace nkentseu {
 		 * @code
 		 * class MyResource : public nkentseu::memory::NkIntrusiveRefCounted {
 		 * public:
-		 *     void Load() { /* ... */
-			/
-	}
-
-	*
-};
-
-** // Usage avec NkIntrusivePtr
- *auto ptr = nkentseu::memory::NkMakeIntrusive<MyResource>();
-*ptr->Load(); // Accès via operator->
-
-* // Destruction automatique quand dernier ptr disparaît
-	*@endcode * /
+		 *     void Load() { // ...
+		 *     }
+		 * };
+		 *
+		 * // Usage avec NkIntrusivePtr
+		 * auto ptr = nkentseu::memory::NkMakeIntrusive<MyResource>();
+		 * ptr->Load();  // Accès via operator->
+		 * // Destruction automatique quand dernier ptr disparaît
+		 * @endcode
+		 *
+		 * (24/12 : exemple rétabli d'après dc605e249 ; son commentaire en étoile fermait ce bloc,
+		 * puis le reformatage l'avait mis en pièces, et l'en-tête ne compilait plus.)
+		 */
 	class NkIntrusiveRefCounted {
 	public:
 		// =================================================================
@@ -185,26 +185,28 @@ namespace nkentseu {
  * @code
  * class Entity : public nkentseu::memory::NkIntrusiveRefCounted {
  * public:
- *     void Update() { /* ... */
-	/
-}
-*
-}
-;
-** // Création via factory
- *auto entity = nkentseu::memory::NkMakeIntrusive<Entity>();
-*entity->Update();		 // Accès direct via operator->
-**						 // Partage de référence
- *auto entity2 = entity; // Copie : incrémente ref_count
-
-*	   // Les deux pointeurs partagent le même objet
-	** // Transfert d'ownership
-	 *void TakeOwnership(nkentseu::memory::NkIntrusivePtr<Entity> ptr) {
-	*ptr->DoWork();
-	*
-} // Destruction automatique à la sortie si dernier propriétaire
-
-*@endcode * / template <typename T> class NkIntrusivePtr {
+ *     void Update() { // ...
+ *     }
+ * };
+ *
+ * // Création via factory
+ * auto entity = nkentseu::memory::NkMakeIntrusive<Entity>();
+ * entity->Update();  // Accès direct via operator->
+ *
+ * // Partage de référence
+ * auto entity2 = entity;  // Copie : incrémente ref_count
+ * // Les deux pointeurs partagent le même objet
+ *
+ * // Transfert d'ownership
+ * void TakeOwnership(nkentseu::memory::NkIntrusivePtr<Entity> ptr) {
+ *     ptr->DoWork();
+ * } // Destruction automatique à la sortie si dernier propriétaire
+ * @endcode
+ *
+ * (24/12 : exemple rétabli d'après dc605e249 ; son commentaire en étoile fermait ce bloc,
+ * puis le reformatage l'avait mis en pièces, et l'en-tête ne compilait plus.)
+ */
+template <typename T> class NkIntrusivePtr {
 		// SFINAE-friendly : s'assure que T hérite bien de NkIntrusiveRefCounted
 		static_assert(std::is_base_of<NkIntrusiveRefCounted, T>::value,
 					  "NkIntrusivePtr<T> requires T to inherit from NkIntrusiveRefCounted");
@@ -463,14 +465,17 @@ template <typename T> [[nodiscard]] nk_bool operator==(const NkIntrusivePtr<T> &
 	return ptr.Get() == raw;
 }
 
+/** @brief Compare un pointeur brut avec un NkIntrusivePtr (ordre inverse du précédent) */
 template <typename T> [[nodiscard]] nk_bool operator==(T *raw, const NkIntrusivePtr<T> &ptr) noexcept {
 	return raw == ptr.Get();
 }
 
+/** @brief Vrai si le NkIntrusivePtr ne pointe pas vers l'objet brut donné */
 template <typename T> [[nodiscard]] nk_bool operator!=(const NkIntrusivePtr<T> &ptr, T *raw) noexcept {
 	return !(ptr == raw);
 }
 
+/** @brief Vrai si le pointeur brut n'est pas l'objet du NkIntrusivePtr (ordre inverse) */
 template <typename T> [[nodiscard]] nk_bool operator!=(T *raw, const NkIntrusivePtr<T> &ptr) noexcept {
 	return !(raw == ptr);
 }
@@ -483,14 +488,17 @@ template <typename T> [[nodiscard]] nk_bool operator==(const NkIntrusivePtr<T> &
 	return ptr.Get() == nullptr;
 }
 
+/** @brief Vrai si le NkIntrusivePtr est vide (nullptr à gauche) */
 template <typename T> [[nodiscard]] nk_bool operator==(decltype(nullptr), const NkIntrusivePtr<T> &ptr) noexcept {
 	return nullptr == ptr.Get();
 }
 
+/** @brief Vrai si le NkIntrusivePtr gère un objet */
 template <typename T> [[nodiscard]] nk_bool operator!=(const NkIntrusivePtr<T> &ptr, decltype(nullptr)) noexcept {
 	return !(ptr == nullptr);
 }
 
+/** @brief Vrai si le NkIntrusivePtr gère un objet (nullptr à gauche) */
 template <typename T> [[nodiscard]] nk_bool operator!=(decltype(nullptr), const NkIntrusivePtr<T> &ptr) noexcept {
 	return !(nullptr == ptr);
 }
@@ -504,13 +512,16 @@ template <typename T> [[nodiscard]] nk_bool operator!=(decltype(nullptr), const 
 // NOTES D'UTILISATION
 // =============================================================================
 /*
+	// (24/12 : les corps de ces exemples portaient un commentaire en étoile, dont la fermeture
+	// fermait aussi ce bloc, et l'en-tête ne compilait plus une fois inclus ; ils portent
+	// désormais un commentaire en double barre.)
+
 	// Exemple 1 : Classe de base avec référence counting
 	class Resource : public nkentseu::memory::NkIntrusiveRefCounted {
 	public:
 		Resource(const char* name) : mName(name) {}
-		void Load() { /* chargement ... */
-	/
-}
+		void Load() { // chargement ...
+		}
 
 const char *GetName() const {
 	return mName;
@@ -576,8 +587,7 @@ class Texture : public Resource {
 		Texture(const char *path, int width, int height) : Resource(path), mWidth(width), mHeight(height) {
 		}
 
-		void UploadToGPU() { /* ... */
-			/
+		void UploadToGPU() { // ...
 		}
 
 	private:

@@ -196,6 +196,8 @@ namespace nkentseu {
 
 				// Non-copiable : sémantique de possession unique des buffers
 				NkPointerHashSet(const NkPointerHashSet &) = delete;
+
+				/// @brief Interdit : l'ensemble possède son tableau d'entrées, il ne se copie pas.
 				NkPointerHashSet &operator=(const NkPointerHashSet &) = delete;
 
 				// =================================================================
@@ -417,22 +419,38 @@ namespace nkentseu {
 				~NkPointerHashMap();
 
 				NkPointerHashMap(const NkPointerHashMap &) = delete;
+
+				/// @brief Interdit : la carte possède son tableau d'entrées, elle ne se copie pas.
 				NkPointerHashMap &operator=(const NkPointerHashMap &) = delete;
 
 				// =================================================================
 				// @name Initialisation et Cycle de Vie
 				// =================================================================
 
+				/**
+				 * @brief Alloue la table. Sans effet (et vrai) si elle l'est déjà.
+				 * @param initialCapacity Capacité souhaitée, en entrées.
+				 * @param allocator       Allocateur à utiliser à la place de celui du constructeur ; nul : garder
+				 *                        celui-là (ou l'allocateur malloc s'il n'y en a aucun).
+				 * @return true si la table est prête, false si l'allocation a échoué.
+				 */
 				nk_bool Initialize(nk_size initialCapacity = 64u, NkAllocator *allocator = nullptr) noexcept;
 
+				/// @brief Rend le tableau d'entrées à l'allocateur et remet la carte à vide (Initialize la relance).
 				void Shutdown() noexcept;
 
 				// =================================================================
 				// @name Gestion de Capacité
 				// =================================================================
 
+				/**
+				 * @brief Garantit la place pour `requestedCapacity` entrées (initialise la carte si besoin).
+				 * @param requestedCapacity Nombre d'entrées voulu.
+				 * @return true si la place est là, false si l'allocation a échoué.
+				 */
 				nk_bool Reserve(nk_size requestedCapacity) noexcept;
 
+				/// @brief Retire toutes les entrées et garde le tableau alloué (Size() revient à 0).
 				void Clear() noexcept;
 
 				// =================================================================
@@ -494,18 +512,22 @@ namespace nkentseu {
 				// @name Interrogation d'État
 				// =================================================================
 
+				/// @brief Vrai si la table est allouée (après Initialize ou Reserve, avant Shutdown).
 				[[nodiscard]] nk_bool IsInitialized() const noexcept {
 					return mEntries != nullptr;
 				}
 
+				/// @brief Nombre de paires clé/valeur présentes.
 				[[nodiscard]] nk_size Size() const noexcept {
 					return mSize;
 				}
 
+				/// @brief Nombre d'entrées du tableau (occupées, libres ou effacées).
 				[[nodiscard]] nk_size Capacity() const noexcept {
 					return mCapacity;
 				}
 
+				/// @brief Taux de remplissage Size() / Capacity(), entre 0 et 1 ; 0 si la table n'est pas allouée.
 				[[nodiscard]] float LoadFactor() const noexcept {
 					return (mCapacity > 0) ? static_cast<float>(mSize) / static_cast<float>(mCapacity) : 0.0f;
 				}

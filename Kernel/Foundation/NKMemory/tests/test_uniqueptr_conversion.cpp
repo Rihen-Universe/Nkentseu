@@ -37,7 +37,7 @@ namespace {
 	};
 	struct Unrelated {};
 
-	// Vrai si NkUniquePtr<A> se construit depuis NkUniquePtr<B>&& (comme Essai de NkSharedPtr)
+	// Vrai si NkUniquePtr<A> se construit depuis NkUniquePtr<B>&& (comme Probe de NkIsPointerConvertible, NkSharedPtr.h)
 	template <typename A, typename B> struct Convertible {
 		private:
 			static char Probe(NkUniquePtr<A>) noexcept;

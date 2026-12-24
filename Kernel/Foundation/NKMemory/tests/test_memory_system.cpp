@@ -2,7 +2,7 @@
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
-#include "NKMemory/NkMemory.h"
+#include "NKMemory/NKMemory.h" // casse exacte du fichier (24/12 : -Wnonportable-include-path, introuvable sous Linux)
 
 using namespace nkentseu::memory;
 using namespace nkentseu;
