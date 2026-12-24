@@ -1120,25 +1120,25 @@ namespace nkentseu {
 			}
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			// select() dit un refus par la liste des erreurs, une réussite par celle des écritures.
-			fd_set ecritures;
-			fd_set erreurs;
-			FD_ZERO(&ecritures);
-			FD_ZERO(&erreurs);
-			FD_SET(mHandle, &ecritures);
-			FD_SET(mHandle, &erreurs);
+			fd_set writes;
+			fd_set errors;
+			FD_ZERO(&writes);
+			FD_ZERO(&errors);
+			FD_SET(mHandle, &writes);
+			FD_SET(mHandle, &errors);
 			const timeval aussitot = {};
-			const int prets = ::select(0, nullptr, &ecritures, &erreurs, &aussitot);
+			const int ready = ::select(0, nullptr, &writes, &errors, &aussitot);
 #else
 			// poll() et non select() : FD_SET écrit hors de sa table dès qu'un descripteur passe 1024.
 			pollfd attente = {};
 			attente.fd = mHandle;
 			attente.events = POLLOUT;
-			const int prets = ::poll(&attente, 1, 0);
+			const int ready = ::poll(&attente, 1, 0);
 #endif
-			if (prets == 0) {
+			if (ready == 0) {
 				return false;
 			}
-			if (prets < 0) {
+			if (ready < 0) {
 				return true;
 			}
 			int code = 0;
@@ -1147,13 +1147,13 @@ namespace nkentseu {
 				return true;
 			}
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			const bool refusee = code == WSAECONNREFUSED;
+			const bool refused = code == WSAECONNREFUSED;
 #else
-			const bool refusee = code == ECONNREFUSED;
+			const bool refused = code == ECONNREFUSED;
 #endif
 			if (code == 0) {
 				outResult = NkNetResult::NK_NET_OK;
-			} else if (refusee) {
+			} else if (refused) {
 				outResult = NkNetResult::NK_NET_CONNECTION_REFUSED;
 			}
 			return true;

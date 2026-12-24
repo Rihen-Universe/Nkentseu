@@ -13,17 +13,17 @@ namespace nkentseu {
 			/// (15/11) NK_NKCODE_MUTATION=ide-client-mort-garde : la regle d'avant (une erreur de socket ne lache pas
 			/// le client). Lue une fois. Contre-epreuve de tools/banc_claude_ide_reel.sh --tuer.
 			bool MutationDeadClientGuard() {
-				static int sLu = -1;
-				if (sLu < 0) {
+				static int sRead = -1;
+				if (sRead < 0) {
 					const char *m = env::GetEnvVar("NK_NKCODE_MUTATION");
 					const char *v = "ide-client-mort-garde";
 					bool equal = m != nullptr;
 					usize i = 0;
 					for (; equal && v[i]; ++i)
 						equal = m[i] == v[i];
-					sLu = (equal && m[i] == '\0') ? 1 : 0;
+					sRead = (equal && m[i] == '\0') ? 1 : 0;
 				}
-				return sLu == 1;
+				return sRead == 1;
 			}
 
 			// GUID impose par la RFC 6455 §4.2.2 : concatene a la cle du client avant
@@ -49,18 +49,18 @@ namespace nkentseu {
 			Stop();
 		}
 
-		void NkWebSocketServer::AccepterSousProtocole(const char *name) noexcept {
-			mProtocoleAccepte = (name && *name) ? NkString(name) : NkString();
+		void NkWebSocketServer::AcceptSubprotocol(const char *name) noexcept {
+			mProtocolAccepted = (name && *name) ? NkString(name) : NkString();
 		}
 
-		void NkWebSocketServer::ExigerEnTete(const char *name, const NkString &value) noexcept {
+		void NkWebSocketServer::RequireHeader(const char *name, const NkString &value) noexcept {
 			mRequiredHeader = (name && *name) ? NkString(name) : NkString();
 			mRequiredValue = mRequiredHeader.Empty() ? NkString() : value;
 		}
 
 		bool NkWebSocketServer::Start(uint16 port) noexcept {
 			Stop();
-			mRefusAuth = 0;
+			mAuthRefusal = 0;
 			// Winsock EXIGE WSAStartup avant tout appel socket ; sans lui, socket()
 			// echoue en boucle. PlatformInit() s'en charge et est idempotent : on
 			// l'appelle ici plutot que d'exiger de l'appelant qu'il y pense — un
@@ -153,15 +153,15 @@ namespace nkentseu {
 				mHasClient = false;
 				return false;
 			}
-			// (22/10) L'EN-TETE EXIGE (ExigerEnTete) : absent ou faux -> 401, fermeture, et la place reste libre.
+			// (22/10) L'EN-TETE EXIGE (RequireHeader) : absent ou faux -> 401, fermeture, et la place reste libre.
 			if (!mRequiredHeader.Empty() && !(RequestHeader(mRequiredHeader.CStr()) == mRequiredValue)) {
-				static const char kRefus[] = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
-				(void)mClient.Send(kRefus, static_cast<uint32>(sizeof(kRefus) - 1));
+				static const char kRefusal[] = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+				(void)mClient.Send(kRefusal, static_cast<uint32>(sizeof(kRefusal) - 1));
 				mClient.Close();
 				mHasClient = false;
 				mHandshakeRequest.Clear();
 				mRxRaw.Clear();
-				++mRefusAuth;
+				++mAuthRefusal;
 				return false;
 			}
 			// Accept = base64( SHA1( cle + GUID ) ) — RFC 6455 §4.2.2.
@@ -176,13 +176,13 @@ namespace nkentseu {
 							"Sec-WebSocket-Accept: ";
 			resp += accept;
 			resp += "\r\n";
-			// (22/10) le sous-protocole demande, s'il est accepte (AccepterSousProtocole) : on le RENVOIE.
-			mProtocoleRetenu.Clear();
-			if (!mProtocoleAccepte.Empty()) {
-				const NkString demandes = RequestHeader("Sec-WebSocket-Protocol");
+			// (22/10) le sous-protocole demande, s'il est accepte (AcceptSubprotocol) : on le RENVOIE.
+			mProtocolKept.Clear();
+			if (!mProtocolAccepted.Empty()) {
+				const NkString requests = RequestHeader("Sec-WebSocket-Protocol");
 				// « mcp » ou « a, mcp, b » : une liste separee par des virgules (espaces autour toleres).
-				const char *p = demandes.CStr();
-				while (*p && mProtocoleRetenu.Empty()) {
+				const char *p = requests.CStr();
+				while (*p && mProtocolKept.Empty()) {
 					while (*p == ' ' || *p == '\t' || *p == ',')
 						++p;
 					NkString token;
@@ -190,12 +190,12 @@ namespace nkentseu {
 						token += *p++;
 					while (!token.Empty() && (token.CStr()[token.Length() - 1] == ' ' || token.CStr()[token.Length() - 1] == '\t'))
 						token = token.SubStr(0, token.Length() - 1);
-					if (token == mProtocoleAccepte)
-						mProtocoleRetenu = token;
+					if (token == mProtocolAccepted)
+						mProtocolKept = token;
 				}
-				if (!mProtocoleRetenu.Empty()) {
+				if (!mProtocolKept.Empty()) {
 					resp += "Sec-WebSocket-Protocol: ";
-					resp += mProtocoleRetenu;
+					resp += mProtocolKept;
 					resp += "\r\n";
 				}
 			}

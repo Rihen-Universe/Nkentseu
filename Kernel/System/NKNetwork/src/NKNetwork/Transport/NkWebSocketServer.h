@@ -132,15 +132,15 @@ namespace nkentseu {
 				 * @param name le nom de l'en-tete, du protocole ou de l'interface
 				 * @param value la valeur exigee
 				 */
-				void ExigerEnTete(const char *name, const NkString &value) noexcept;
+				void RequireHeader(const char *name, const NkString &value) noexcept;
 
-				// Combien de clients ont ete refuses par ExigerEnTete depuis Start (bancs, journal).
+				// Combien de clients ont ete refuses par RequireHeader depuis Start (bancs, journal).
 				/**
 				 * @brief Rend le nombre de clients refuses faute de l'en-tete exige.
 				 * @return le nombre de refus
 				 */
-				uint32 RefusAuthentification() const noexcept {
-					return mRefusAuth;
+				uint32 AuthenticationRefusal() const noexcept {
+					return mAuthRefusal;
 				}
 
 				// (22/10) ACCEPTER UN SOUS-PROTOCOLE (RFC 6455 §4.2.2) : quand le client en demande une liste
@@ -152,15 +152,15 @@ namespace nkentseu {
 				 * @brief Accepte un sous-protocole que le client peut demander.
 				 * @param name le nom de l'en-tete, du protocole ou de l'interface
 				 */
-				void AccepterSousProtocole(const char *name) noexcept;
+				void AcceptSubprotocol(const char *name) noexcept;
 
 				// Le sous-protocole retenu pour le client courant (vide : aucun).
 				/**
 				 * @brief Rend le sous-protocole retenu pour le client courant.
 				 * @return le nom retenu, vide si aucun
 				 */
-				const NkString &SousProtocole() const noexcept {
-					return mProtocoleRetenu;
+				const NkString &Subprotocol() const noexcept {
+					return mProtocolKept;
 				}
 
 			private:
@@ -182,9 +182,9 @@ namespace nkentseu {
 				NkString mHandshakeRequest;		 // requete HTTP d'ouverture (pour RequestHeader)
 				NkString mRequiredHeader;			 // (22/10) vide : aucune exigence (le comportement d'avant)
 				NkString mRequiredValue;
-				uint32 mRefusAuth = 0;
-				NkString mProtocoleAccepte; // (22/10) vide : aucun sous-protocole renvoye (le comportement d'avant)
-				NkString mProtocoleRetenu;
+				uint32 mAuthRefusal = 0;
+				NkString mProtocolAccepted; // (22/10) vide : aucun sous-protocole renvoye (le comportement d'avant)
+				NkString mProtocolKept;
 		};
 
 	} // namespace net

@@ -281,9 +281,9 @@ namespace {
 		//    On ne libere PAS (`WSACleanup`) : la pile vit aussi longtemps que le
 		//    processus, et un compteur de liberation partage entre appelants
 		//    couperait le reseau du premier qui finit sous les pieds des autres.
-		static const bool pileDemarree =
+		static const bool stackStarted =
 			(nkentseu::net::NkSocket::PlatformInit() == nkentseu::net::NkNetResult::NK_NET_OK);
-		if (!pileDemarree)
+		if (!stackStarted)
 			return kInvalidSocket; // le message du dessus dira lequel des deux
 		
 		// Résolution DNS
@@ -409,15 +409,15 @@ namespace {
 	/// Cherche `motif` (deja en minuscules) dans `[0, fin)` de `texte`, sans
 	/// tenir compte de la casse. Rend l'indice, ou `npos`.
 	NkString::SizeType NkFindCaseInsensitive(const NkString &text, NkString::SizeType end,
-										 const char *motif) noexcept {
+										 const char *pattern) noexcept {
 		NkString::SizeType n = 0;
-		while (motif[n] != '\0')
+		while (pattern[n] != '\0')
 			++n;
 		if (n == 0 || end < n)
 			return NkString::npos;
 		for (NkString::SizeType i = 0; i + n <= end; ++i) {
 			NkString::SizeType k = 0;
-			while (k < n && NkBasMin(text.Data()[i + k]) == motif[k])
+			while (k < n && NkBasMin(text.Data()[i + k]) == pattern[k])
 				++k;
 			if (k == n)
 				return i;
@@ -535,13 +535,13 @@ namespace {
 	struct NkBodyStream {
 			const NkFunction<bool(uint32, const char *, uint32)> *cb = nullptr;
 			uint32 status = 0u;
-			bool pret = false;
+			bool ready = false;
 			bool chunked = false;
 			NkString::SizeType pos = 0;
 			uint32 chunkRemaining = 0u;
 			bool sauterCRLF = false;
 			bool finished = false;
-			bool arrete = false;
+			bool stopped = false;
 
 			bool Active() const noexcept {
 				return cb != nullptr && *cb != nullptr;
@@ -556,25 +556,25 @@ namespace {
 					v = v * 10u + static_cast<uint32>(raw.Data()[i] - '0');
 				return v;
 			}
-			void Begin(const NkString &raw, NkString::SizeType headersEnd, bool morceaux) noexcept {
+			void Begin(const NkString &raw, NkString::SizeType headersEnd, bool chunks) noexcept {
 				status = ReadStatus(raw);
 				pos = headersEnd;
-				chunked = morceaux;
-				pret = true;
+				chunked = chunks;
+				ready = true;
 			}
 			bool Rendre(const char *d, uint32 n) noexcept {
 				if (n == 0u)
 					return true;
 				if (!(*cb)(status, d, n)) {
-					arrete = true;
+					stopped = true;
 					return false;
 				}
 				return true;
 			}
 			/// Rend false si l'appelant a demande l'arret.
-			bool Avancer(const NkString &raw) noexcept {
-				if (!pret || !Active() || finished || arrete)
-					return !arrete;
+			bool Advance(const NkString &raw) noexcept {
+				if (!ready || !Active() || finished || stopped)
+					return !stopped;
 				const char *d = raw.Data();
 				const NkString::SizeType n = raw.Length();
 				if (!chunked) {
@@ -587,10 +587,10 @@ namespace {
 				}
 				for (;;) {
 					if (chunkRemaining > 0u) {
-						const NkString::SizeType dispo = n - pos;
-						if (dispo == 0u)
+						const NkString::SizeType available = n - pos;
+						if (available == 0u)
 							return true;
-						const uint32 take = dispo < chunkRemaining ? static_cast<uint32>(dispo) : chunkRemaining;
+						const uint32 take = available < chunkRemaining ? static_cast<uint32>(available) : chunkRemaining;
 						const NkString::SizeType start = pos;
 						pos += take;
 						chunkRemaining -= take;
@@ -668,7 +668,7 @@ namespace {
 							stream->Begin(out, headersEnd, chunked);
 					}
 				}
-				if (streaming && headersEnd != NkString::npos && !stream->Avancer(out))
+				if (streaming && headersEnd != NkString::npos && !stream->Advance(out))
 					return false; // l'appelant a coupe le flux
 				if (headersEnd != NkString::npos && BodyComplete(out, headersEnd, expected,
 															   chunked, knownLength))
@@ -1208,14 +1208,14 @@ namespace nkentseu {
 					continue;
 				NkString recolle;
 				NkString::SizeType i = 0;
-				bool sain = true;
+				bool healthy = true;
 				while (i < resp.body.Length()) {
 					NkString::SizeType j = i;
 					while (j + 1 < resp.body.Length() &&
 						   !(resp.body.Data()[j] == '\r' && resp.body.Data()[j + 1] == '\n'))
 						++j;
 					if (j + 1 >= resp.body.Length()) {
-						sain = false;
+						healthy = false;
 						break;
 					}
 					uint32 size = 0u;
@@ -1230,19 +1230,19 @@ namespace nkentseu {
 						else if (m == ';')
 							break;
 						else {
-							sain = false;
+							healthy = false;
 							break;
 						}
 						unChiffre = true;
 					}
-					if (!sain || !unChiffre) {
-						sain = false;
+					if (!healthy || !unChiffre) {
+						healthy = false;
 						break;
 					}
 					if (size == 0u)
 						break; // morceau terminal
 					if (j + 2u + size > resp.body.Length()) {
-						sain = false;
+						healthy = false;
 						break;
 					}
 					recolle.Append(resp.body.Data() + j + 2u, size);
@@ -1251,7 +1251,7 @@ namespace nkentseu {
 				// ⚠️ ON NE REMPLACE QUE SI LE RECOLLAGE A ABOUTI. Rendre un corps
 				//    vide sur un decoupage qu'on n'a pas su lire transformerait un
 				//    defaut d'analyse en « le serveur n'a rien dit ».
-				if (sain)
+				if (healthy)
 					resp.body = recolle;
 				break;
 			}
@@ -1417,8 +1417,8 @@ namespace nkentseu {
 			if (!RecvWithTimeout(sock, rawResponse, kMaxResponseSize, req.timeoutMs, &stream)) {
 				// L'arret demande par le lecteur du flux n'est pas un delai depasse :
 				// les deux se reparent a deux endroits differents.
-				response.error = stream.arrete ? "flux arrete par l'appelant" : "Receive timeout";
-				response.statusCode = stream.arrete ? stream.status : 0u;
+				response.error = stream.stopped ? "flux arrete par l'appelant" : "Receive timeout";
+				response.statusCode = stream.stopped ? stream.status : 0u;
 				NkCloseSocket(sock);
 				return response;
 			}
@@ -1591,12 +1591,12 @@ namespace nkentseu {
 						if (p != NkString::npos) {
 							headersEnd = p + 4u;
 							uint32 expected = 0u;
-							bool morceaux = false;
-							(void)ReadFraming(rawResponse, headersEnd, expected, morceaux);
-							stream.Begin(rawResponse, headersEnd, morceaux);
+							bool chunks = false;
+							(void)ReadFraming(rawResponse, headersEnd, expected, chunks);
+							stream.Begin(rawResponse, headersEnd, chunks);
 						}
 					}
-					if (headersEnd != NkString::npos && !stream.Avancer(rawResponse)) {
+					if (headersEnd != NkString::npos && !stream.Advance(rawResponse)) {
 						cleanup();
 						response.error = "flux arrete par l'appelant";
 						response.statusCode = stream.status;

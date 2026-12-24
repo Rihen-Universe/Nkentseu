@@ -164,10 +164,10 @@ namespace nkentseu {
 #endif
 				bool Fail(const char *what, int32 status, bool cert) noexcept;
 				// (nkora-enligne-17) Les deux moities de la poignee de main, partagees par Handshake (d'un seul tenant,
-				// attente `attenteMs` a chaque lecture) et HandshakeStep (par etapes, aucune attente) : un seul code.
-				NkNetResult Commencer(NkSocket &socket, const char *host, bool pin) noexcept;
-				NkNetResult Avancer(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
-									uint32 attenteMs, bool etapes, bool &finished) noexcept;
+				// attente `waitMs` a chaque lecture) et HandshakeStep (par etapes, aucune attente) : un seul code.
+				NkNetResult Begin(NkSocket &socket, const char *host, bool pin) noexcept;
+				NkNetResult Advance(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
+									uint32 waitMs, bool steps, bool &finished) noexcept;
 		};
 
 	} // namespace net
