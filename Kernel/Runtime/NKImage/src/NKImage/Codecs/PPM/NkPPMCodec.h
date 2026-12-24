@@ -9,6 +9,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Codec Netpbm (PBM, PGM, PPM) : lecture des variantes P1 à P6 en mémoire,
+	 *        écriture binaire P5 ou P6 dans un fichier.
+	 */
 	class NKENTSEU_IMAGE_API NkPPMCodec {
 		public:
 			/**

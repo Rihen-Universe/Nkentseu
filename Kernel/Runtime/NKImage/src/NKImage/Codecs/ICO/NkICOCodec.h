@@ -11,6 +11,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Codec ICO et CUR : lecture seule, en mémoire.
+	 * @note Garde l'entrée de plus grande résolution ; elle peut être un PNG ou un BMP DIB.
+	 */
 	class NKENTSEU_IMAGE_API NkICOCodec {
 		public:
 			/**
